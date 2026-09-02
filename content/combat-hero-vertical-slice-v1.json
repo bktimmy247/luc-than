@@ -1,0 +1,26 @@
+{
+  "schema": "hon-viet-combat-hero-vslice/v1",
+  "id": "dinh-loi-combat-hero-v1",
+  "heroId": "dinh-loi",
+  "skillId": "dinh-loi.skill1",
+  "skillManifest": "assets/characters/dinh-loi/skill1/skill.json",
+  "timeline": [
+    { "event": "cast", "part": "cast", "offsetMs": 0 },
+    { "event": "release", "part": "wave", "offsetMs": 1500 },
+    { "event": "impact", "part": "impact", "offsetMs": 2200 },
+    { "event": "status", "part": "shield", "offsetMs": 3100 },
+    { "event": "sfx", "part": "impact", "offsetMs": 2200 }
+  ],
+  "progression": {
+    "actions": ["levelUp", "starUp", "awaken"],
+    "primaryAction": "levelUp",
+    "levelCap": 30,
+    "delegatesToExistingRuntime": true
+  },
+  "runtime": {
+    "speedModes": [1, 2, 3],
+    "preserveAllFrames": true,
+    "anchorDriven": true,
+    "logicOwner": "runtime"
+  }
+}
