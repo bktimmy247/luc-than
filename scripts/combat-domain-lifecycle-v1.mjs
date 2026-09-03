@@ -16,7 +16,10 @@ const runtime=`<script id="hv-combat-domain-lifecycle-v1">
     const event=Object.freeze({schema:'hon-viet-domain-lifecycle-event/v1',key,seq:events.length+1,...detail});
     seen.add(key);events.push(event);window.__HV_DOMAIN_LIFECYCLE=events.slice();return event;
   }
-  window.HonVietCombatLifecycleV1=Object.freeze({contract,record,snapshot:()=>events.slice()});
+  function normalized(){const seenKeys=new Set();return events.map((event,index)=>{const copy=clone(event),battleId=String(copy.battleId||'unknown'),type=String(copy.type||'unknown'),sequence=String(copy.sequence??copy.action??copy.move??index);return {...copy,battleId,type,sequence,key:copy.key||battleId+':'+type+':'+sequence,_index:index};}).filter(event=>{if(seenKeys.has(event.key))return false;seenKeys.add(event.key);return true;}).sort((a,b)=>Number(a.seq??a._index)-Number(b.seq??b._index)||a._index-b._index).map(({_index,...event})=>event);}
+  function report(){const timeline=normalized(),outcome=timeline.filter(event=>event.type==='outcome').slice(-1)[0]||null;return {schema:'hon-viet-battle-report/v1',battleId:timeline.find(event=>event.battleId)?.battleId||'unknown',session:timeline.find(event=>event.type==='session_start')||null,summary:{rounds:timeline.filter(event=>event.type==='round_start').length,moves:timeline.filter(event=>event.type==='move_start').length,actions:timeline.filter(event=>event.type==='action_start').length,results:timeline.filter(event=>event.type==='action_result').length,outcome:outcome?.outcome||'ongoing'},actions:timeline.filter(event=>event.type==='action_start'),results:timeline.filter(event=>event.type==='action_result'),outcome,timeline};}
+  function replay(){const eventsSnapshot=normalized();return {schema:'hon-viet-replay-profile/v1',battleId:eventsSnapshot.find(event=>event.battleId)?.battleId||'unknown',eventCount:eventsSnapshot.length,events:eventsSnapshot};}
+  window.HonVietCombatLifecycleV1=Object.freeze({contract,record,snapshot:()=>events.slice(),report,replay});
   window.addEventListener('honviet:domain-lifecycle',event=>record(event.detail||{}));
 })();
 </script>`;
