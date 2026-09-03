@@ -1,0 +1,14 @@
+{
+  "schema": "hon-viet-combat-domain/v1",
+  "phases": ["session", "round", "move", "action", "result"],
+  "commands": ["BeginBattleSession", "BeginRound", "BeginMove", "UseCombatAction", "CommitCombatResult", "EndBattle"],
+  "resultTypes": ["damage", "heal", "status", "death"],
+  "modules": ["BattleSession", "BattleTeams", "FighterState", "RoundManager", "MoveCtx", "ActionCtx", "ActionPipeline", "SkillSystem", "StatusSystem", "CooldownSystem", "TargetSelector", "BattleOutcome", "ReplayRecorder"],
+  "invariants": {
+    "logicOwner": "domain",
+    "targetSelectionOwner": "domain",
+    "rendererReadsEvents": true,
+    "legacyBattleRemainsFallback": true,
+    "damageMathAndTurnClock": "preserve-existing"
+  }
+}
