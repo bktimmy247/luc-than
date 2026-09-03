@@ -1,0 +1,15 @@
+{
+  "schema": "hon-viet-legacy-combat-bridge/v1",
+  "eventName": "honviet:legacy-action",
+  "source": "battle.html",
+  "target": "CombatDomainV1",
+  "actionKinds": ["basic"],
+  "requiredFields": ["battleId", "round", "move", "action", "actorId", "targetIds", "results"],
+  "resultTypes": ["damage", "heal", "status", "death"],
+  "dedupeKey": ["battleId", "action"],
+  "ownership": {
+    "legacyMath": "preserve-existing",
+    "domain": "session-round-move-action-result-replay",
+    "renderer": "legacy-runtime"
+  }
+}

@@ -14,6 +14,7 @@ import {
 
 const root = new URL('../', import.meta.url);
 const domainContract = JSON.parse(await readFile(new URL('content/combat-domain-v1.json', root), 'utf8'));
+const bridgeContract = JSON.parse(await readFile(new URL('content/legacy-combat-bridge-v1.json', root), 'utf8'));
 const campaign = await readFile(new URL('index.html', root), 'utf8');
 const build = await readFile(new URL('scripts/build-static.mjs', root), 'utf8');
 const adapter = await readFile(new URL('scripts/combat-domain-adapter-v1.mjs', root), 'utf8');
@@ -31,6 +32,15 @@ test('Combat Domain v1 exposes the planned ownership boundaries', () => {
   assert.equal(domainContract.invariants.logicOwner, 'domain');
   assert.equal(domainContract.invariants.targetSelectionOwner, 'domain');
   assert.equal(domainContract.invariants.damageMathAndTurnClock, 'preserve-existing');
+});
+
+test('legacy bridge contract owns one Basic action and a stable dedupe key', () => {
+  assert.equal(bridgeContract.schema, 'hon-viet-legacy-combat-bridge/v1');
+  assert.equal(bridgeContract.eventName, 'honviet:legacy-action');
+  assert.deepEqual(bridgeContract.dedupeKey, ['battleId', 'action']);
+  assert.deepEqual(bridgeContract.requiredFields, ['battleId', 'round', 'move', 'action', 'actorId', 'targetIds', 'results']);
+  assert.match(adapter, /seen\.has\(key\)/);
+  assert.match(adapter, /state\.__hvDomainBasicActions/);
 });
 
 test('BattleSession → Round → Move → Action → CombatResult → Outcome is pure and replayable', () => {
@@ -79,6 +89,8 @@ test('legacy campaign flow remains protected while the adapter is added', () => 
   assert.match(campaign, /continuous-mission-card/);
   assert.match(campaign, /P\.campaignStages\[idx\]=stageIndex\+1/);
   assert.match(build, /combat-domain-adapter-v1\.mjs/);
+  assert.match(adapter, /legacy-combat-bridge-v1\.json/);
   assert.match(adapter, /window\.HonVietCombatDomainV1/);
   assert.match(adapter, /honviet:legacy-action/);
+  assert.match(adapter, /data-hv-domain-basic-bridge/);
 });
