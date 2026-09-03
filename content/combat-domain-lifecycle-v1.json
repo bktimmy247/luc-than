@@ -1,0 +1,13 @@
+{
+  "schema": "hon-viet-combat-domain-lifecycle/v1",
+  "eventName": "honviet:domain-lifecycle",
+  "events": ["session_start", "round_start", "move_start", "action_start", "action_result", "outcome"],
+  "requiredFields": ["battleId", "type"],
+  "dedupeKey": ["battleId", "type", "sequence"],
+  "ownership": {
+    "legacyScheduler": "preserve-existing",
+    "legacyDamageMath": "preserve-existing",
+    "domain": "lifecycle-event-recording",
+    "renderer": "legacy-runtime"
+  }
+}
