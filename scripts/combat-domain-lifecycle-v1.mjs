@@ -25,6 +25,12 @@ const runtime=`<script id="hv-combat-domain-lifecycle-v1">
 </script>`;
 const path=join(root,'dist','battle.html');
 let html=readFileSync(path,'utf8');
+if(!html.includes('data-hv-domain-snapshot-read-model')){
+  const resultMarker='    return Object.freeze({victory:Boolean(victory),winner:victory?TEAM_PLAYER:TEAM_ENEMY,round:state.round,actionCount:state.actionCount,grade,playerAlive,enemyAlive,intel,rewards,progression,player,enemy,capturedAt:Date.now()});';
+  if(!html.includes(resultMarker))throw new Error('Combat Domain Lifecycle: result snapshot hook not found');
+  const resultReplacement=resultMarker.replace('capturedAt:Date.now()','domainReport:window.HonVietCombatLifecycleV1?.report?.()||null,domainReplay:window.HonVietCombatLifecycleV1?.replay?.()||null,capturedAt:Date.now()');
+  html=html.replace(resultMarker,resultReplacement+'\n    /* data-hv-domain-snapshot-read-model */');
+}
 const add=(marker,insertion,label)=>{
   if(html.includes(label))return;
   if(!html.includes(marker))throw new Error('Combat Domain Lifecycle: hook not found '+label);
@@ -36,6 +42,7 @@ add('    state.currentId = actor.id;\n    gainEnergy(actor, 6 + Math.min(4, Math
 add('    state.actionCount += 1;','    /* data-hv-domain-action-start */\n    window.dispatchEvent(new CustomEvent("honviet:domain-lifecycle",{detail:{type:"action_start",battleId:state.battleId,round:state.round,move:state.actionCount,action:state.actionCount,sequence:state.actionCount,actorId:actor.id,actionKind:action,targetIds:target?[target.id]:[]}}));','data-hv-domain-action-start');
 add('    resolveAction(actor, action, target);','    /* data-hv-domain-action-result */\n    if(window.HonVietCombatLifecycleV1){const domainDamage=Math.max(0,(Number(actionRec?.damage)||0)-actionTotalsBefore.damage),domainHealing=Math.max(0,(Number(actionRec?.healing)||0)-actionTotalsBefore.healing);window.dispatchEvent(new CustomEvent("honviet:domain-lifecycle",{detail:{type:"action_result",battleId:state.battleId,round:state.round,move:state.actionCount,action:state.actionCount,sequence:state.actionCount,actorId:actor.id,targetId:target?.id,resultType:domainDamage>0?"damage":domainHealing>0?"heal":"none",amount:domainDamage||domainHealing}}));}','data-hv-domain-action-result');
 add('    state.mode = "result";','    /* data-hv-domain-outcome */\n    window.dispatchEvent(new CustomEvent("honviet:domain-lifecycle",{detail:{type:"outcome",battleId:state.battleId,round:state.round,action:state.actionCount,sequence:state.actionCount+1,outcome:winner===TEAM_PLAYER?"victory":"defeat",reason:objectiveReason||null}}));','data-hv-domain-outcome');
+add('    state.resultSnapshot = buildResultSnapshot(victory);','    /* data-hv-domain-report-ready */\n    if(window.HonVietCombatLifecycleV1?.report&&state.__hvDomainReportReadyBattleId!==state.battleId){state.__hvDomainReportReadyBattleId=state.battleId;const snap=state.resultSnapshot;window.dispatchEvent(new CustomEvent("honviet:battle-report-ready",{detail:{battleId:state.battleId,outcome:victory?"victory":"defeat",report:snap.domainReport,replay:snap.domainReplay}}));}','data-hv-domain-report-ready');
 if(!html.includes('id="hv-combat-domain-lifecycle-v1"'))html=html.replace('</body>',runtime+'\n</body>');
 writeFileSync(path,html);
 console.log('Combat Domain Lifecycle v1: session/round/move/action/result/outcome event bridge added');

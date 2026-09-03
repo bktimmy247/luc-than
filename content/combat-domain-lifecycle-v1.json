@@ -4,6 +4,9 @@
   "events": ["session_start", "round_start", "move_start", "action_start", "action_result", "outcome"],
   "requiredFields": ["battleId", "type"],
   "dedupeKey": ["battleId", "type", "sequence"],
+  "reportReadyEventName": "honviet:battle-report-ready",
+  "snapshotFields": ["domainReport", "domainReplay"],
+  "reportReadyOncePerBattle": true,
   "ownership": {
     "legacyScheduler": "preserve-existing",
     "legacyDamageMath": "preserve-existing",
