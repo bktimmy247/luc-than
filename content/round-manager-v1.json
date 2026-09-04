@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-round-manager/v1",
+  "phases": ["session", "round", "move", "action", "result"],
+  "operations": ["begin", "advance", "end", "atLimit"],
+  "clock": "round-index",
+  "maxRoundsDefault": 15,
+  "ownership": {"turnScheduler": "legacy-runtime", "round-state": "RoundManager", "renderer": "legacy-runtime"}
+}

@@ -1,6 +1,8 @@
 import { armCooldown, cooldownReady } from './cooldown-system.mjs';
 import { normalizeCombatResult, outcomeFromTeams, reduceCombatResults } from './combat-result.mjs';
 import { createBattleTeams, findTeamFighter } from './battle-teams.mjs';
+import { createRoundManager, beginManagedRound } from './round-manager.mjs';
+import { completeActionContext, createActionContext, createMoveContext } from './combat-context.mjs';
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
@@ -8,7 +10,7 @@ export function createBattleSession({ battleId, allies = [], enemies = [], mode 
   if (!battleId) throw new Error('BattleSession requires battleId');
   return {
     schema: 'hon-viet-battle-session/v1', battleId, mode, maxRounds,
-    phase: 'session', round: 0, move: 0, action: 0,
+    phase: 'session', round: 0, move: 0, action: 0, roundManager: createRoundManager({ maxRounds }),
     teams: createBattleTeams({ allies, enemies }),
     pending: null, results: [], outcome: null,
     replay: { schema: 'hon-viet-replay/v1', events: [] }, cooldowns: {},
@@ -17,14 +19,17 @@ export function createBattleSession({ battleId, allies = [], enemies = [], mode 
 
 export function beginRound(session, round = session.round + 1) {
   if (session.outcome) return session;
-  if (round > session.maxRounds) return { ...session, phase: 'result', outcome: { type: 'draw', reason: 'round_limit' } };
-  return { ...session, phase: 'round', round, move: 0, pending: null };
+  const roundManager = beginManagedRound(session.roundManager, round);
+  if (roundManager.ended) return { ...session, phase: 'result', roundManager, outcome: roundManager.outcome };
+  return { ...session, phase: 'round', round: roundManager.round, move: 0, pending: null, roundManager };
 }
 
 export function beginMove(session, actorId) {
   if (session.phase !== 'round' && session.phase !== 'move') throw new Error('Move must begin inside a round');
   if (!findFighter(session, actorId)) throw new Error(`Unknown fighter: ${actorId}`);
-  return { ...session, phase: 'move', move: session.move + 1, pending: { actorId, actionId: null, kind: null, targetIds: [] } };
+  const move = session.move + 1;
+  const moveContext = createMoveContext({ battleId: session.battleId, round: session.round, move, actorId });
+  return { ...session, phase: 'move', move, pending: { ...moveContext, actionId: null, kind: null, targetIds: [] } };
 }
 
 export function beginAction(session, { actionId, kind = 'basic', skillId = null, targetIds = [], cooldownKey = null, cooldownActions = 0 } = {}) {
@@ -32,7 +37,9 @@ export function beginAction(session, { actionId, kind = 'basic', skillId = null,
   const actorId = session.pending?.actorId;
   if (!actorId || !actionId) throw new Error('Action requires actorId and actionId');
   if (cooldownKey && !cooldownReady(session.cooldowns, cooldownKey, session.action)) return { ...session, error: 'cooldown' };
-  const next = { ...session, phase: 'action', action: session.action + 1, pending: { ...session.pending, actionId, kind, skillId, targetIds } };
+  const actionIndex = session.action + 1;
+  const actionContext = createActionContext(session.pending, { actionIndex, actionId, action: kind, kind, skillId, targetIds });
+  const next = { ...session, phase: 'action', action: actionIndex, pending: actionContext };
   return cooldownKey ? { ...next, cooldowns: armCooldown(session.cooldowns, cooldownKey, session.action, cooldownActions) } : next;
 }
 
@@ -40,7 +47,8 @@ export function commitAction(session, { results = [], events = [], nextPhase = '
   if (session.phase !== 'action') throw new Error('Cannot commit outside an action');
   const normalized = results.map((result, index) => normalizeCombatResult(result, { actionId: session.pending.actionId, index }));
   const reduced = reduceCombatResults(session.teams, normalized);
-  let next = { ...session, phase: nextPhase, pending: null, results: [...session.results, ...reduced.applied], teams: reduced.teams };
+  const completedContext = completeActionContext(session.pending, { resultCount: reduced.applied.length });
+  let next = { ...session, phase: nextPhase, pending: null, lastActionContext: completedContext, results: [...session.results, ...reduced.applied], teams: reduced.teams };
   next = recordReplay(next, { type: 'action', actionId: normalized[0]?.actionId || null, actorId: session.pending.actorId, kind: session.pending.kind, results: normalized });
   return evaluateOutcome(next);
 }

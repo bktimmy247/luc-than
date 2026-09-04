@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-combat-context/v1",
+  "contexts": ["MoveCtx", "ActionCtx"],
+  "moveFields": ["battleId", "round", "move", "actorId", "phase"],
+  "actionFields": ["battleId", "round", "move", "action", "actionId", "kind", "skillId", "actorId", "targetIds", "phase"],
+  "phaseTransitions": ["move → action", "action → result"],
+  "invariants": ["contexts are immutable snapshots", "renderer is not an owner", "legacy executor remains compatible"]
+}
