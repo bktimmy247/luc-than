@@ -1,0 +1,10 @@
+{
+  "schema": "hon-viet-ui-read-model/v1",
+  "screens": {
+    "team": { "source": "RosterState + Formation", "mount": "teamScreen", "fields": ["ownedCount", "formationSize", "slotOrder", "validation"] },
+    "bag": { "source": "InventoryState + ItemDomain", "mount": "bagScreen", "fields": ["resources", "itemCount", "itemKinds", "validation"] }
+  },
+  "storageKey": "mong_gioi_save_v1",
+  "readOnly": true,
+  "ownership": {"snapshot": "domain-adapter", "write": "legacy-runtime"}
+}

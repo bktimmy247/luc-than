@@ -59,4 +59,5 @@ await import('./hero-command-adapter-v1.mjs');
 await import('./roster-formation-adapter-v1.mjs');
 await import('./inventory-adapter-v1.mjs');
 await import('./hub-icon-dedupe-v1.mjs');
+await import('./ui-domain-readmodel-v1.mjs');
 console.log(`Static preview written to ${out}`);
