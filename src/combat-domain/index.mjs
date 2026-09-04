@@ -17,6 +17,7 @@ export * from './hero-progression.mjs';
 export * from './hero-command-bus.mjs';
 export * from './roster-state.mjs';
 export * from './formation.mjs';
+export * from './initiative-queue.mjs';
 export * from './inventory-state.mjs';
 export * from './item-domain.mjs';
 export * from './formation-command-bus.mjs';

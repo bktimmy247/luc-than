@@ -51,6 +51,7 @@ await import('./hero-roster-v4-runtime-fix-v1.mjs');
 await import('./combat-hero-vertical-slice-v1.mjs');
 await import('./combat-domain-adapter-v1.mjs');
 await import('./combat-domain-lifecycle-v1.mjs');
+await import('./initiative-queue-adapter-v1.mjs');
 await import('./combat-command-adapter-v1.mjs');
 await import('./skill-system-adapter-v1.mjs');
 await import('./status-cooldown-adapter-v1.mjs');
