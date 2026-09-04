@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createCombatCommandBus, createUseCombatActionCommand, validateUseCombatAction } from '../src/combat-domain/index.mjs';
+import { createCombatCommandBus, createSelectCombatTargetCommand, createUseCombatActionCommand, validateSelectCombatTarget, validateUseCombatAction } from '../src/combat-domain/index.mjs';
 
 const root = new URL('../', import.meta.url);
 const contract = JSON.parse(await readFile(new URL('content/combat-command-v1.json', root), 'utf8'));
@@ -17,13 +17,26 @@ const validContext = { phase: 'move', currentActorId: 'dinh-loi', fighters, lega
 
  test('UseCombatAction command contract separates application validation from legacy execution', () => {
   assert.equal(contract.schema, 'hon-viet-combat-command/v1');
-  assert.equal(contract.commands[0], 'UseCombatAction');
+  assert.deepEqual(contract.commands, ['SelectCombatTarget', 'UseCombatAction']);
   assert.deepEqual(contract.actionKinds, ['basic', 'ultimate']);
   assert.equal(contract.manualUiEventName, 'honviet:manual-action-request');
+  assert.equal(contract.targetUiEventName, 'honviet:target-selection-request');
+  assert.equal(contract.targetAcceptedEvent, 'honviet:target-selected');
   assert.match(contract.commandIdFormat, /manual-action:<action>/);
   assert.equal(contract.ownership.commandValidation, 'application');
   assert.equal(contract.ownership.execution, 'legacy-adapter');
   assert.equal(contract.ownership.damageMath, 'legacy-runtime');
+});
+
+test('SelectCombatTarget is accepted before action execution', () => {
+  const bus = createCombatCommandBus();
+  const command = createSelectCombatTargetCommand({ commandId: 'target-1', battleId: 'b1', actorId: 'dinh-loi', action: 'ultimate', targetId: 'shadow' });
+  const context = { ...validContext, targetTeam: 'enemy' };
+  const result = bus.dispatch(command, context);
+  assert.equal(result.accepted, true);
+  assert.equal(result.event.type, 'SelectCombatTargetAccepted');
+  assert.equal(result.event.targetId, 'shadow');
+  assert.equal(validateSelectCombatTarget({ ...command, targetId: 'dinh-loi' }, context).reason, 'invalid-target');
 });
 
 test('valid Basic command is accepted as a typed event', () => {
@@ -66,6 +79,8 @@ test('runtime command adapter is build-wired and campaign remains unchanged', ()
   assert.match(adapter, /dispatchManualAction/);
   assert.match(adapter, /honviet:use-combat-action/);
   assert.match(adapter, /honviet:manual-action-request/);
+  assert.match(adapter, /honviet:target-selection-request/);
+  assert.match(adapter, /dispatchTargetSelection/);
   assert.match(adapter, /data-hv-command-manual-action/);
   assert.equal(contract.acceptedEvent, 'honviet:combat-command-accepted');
   assert.match(adapter, /acceptedEvent/);
