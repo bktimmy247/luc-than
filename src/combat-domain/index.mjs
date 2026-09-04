@@ -8,3 +8,4 @@ export * from './battle-report.mjs';
 export * from './session-projection.mjs';
 export * from './combat-command-bus.mjs';
 export * from './skill-system.mjs';
+export * from './combat-result.mjs';

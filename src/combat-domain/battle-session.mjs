@@ -1,5 +1,5 @@
-import { addStatus } from './status-system.mjs';
 import { armCooldown, cooldownReady } from './cooldown-system.mjs';
+import { normalizeCombatResult, outcomeFromTeams, reduceCombatResults } from './combat-result.mjs';
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
@@ -37,11 +37,9 @@ export function beginAction(session, { actionId, kind = 'basic', skillId = null,
 
 export function commitAction(session, { results = [], events = [], nextPhase = 'round' } = {}) {
   if (session.phase !== 'action') throw new Error('Cannot commit outside an action');
-  const normalized = results.map((result, index) => ({
-    schema: 'hon-viet-combat-result/v1', index, actionId: session.pending.actionId,
-    ...clone(result),
-  }));
-  let next = { ...session, phase: nextPhase, pending: null, results: [...session.results, ...normalized], teams: applyResults(session.teams, normalized) };
+  const normalized = results.map((result, index) => normalizeCombatResult(result, { actionId: session.pending.actionId, index }));
+  const reduced = reduceCombatResults(session.teams, normalized);
+  let next = { ...session, phase: nextPhase, pending: null, results: [...session.results, ...reduced.applied], teams: reduced.teams };
   next = recordReplay(next, { type: 'action', actionId: normalized[0]?.actionId || null, actorId: session.pending.actorId, kind: session.pending.kind, results: normalized });
   return evaluateOutcome(next);
 }
@@ -55,25 +53,9 @@ export function findFighter(session, fighterId) {
   return [...session.teams.allies, ...session.teams.enemies].find((fighter) => fighter.id === fighterId) || null;
 }
 
-function applyResults(teams, results) {
-  const next = clone(teams);
-  for (const result of results) {
-    const all = [...next.allies, ...next.enemies];
-    const fighter = all.find((item) => item.id === result.targetId);
-    if (!fighter) continue;
-    if (result.type === 'damage') fighter.hp = Math.max(0, Number(fighter.hp) - Math.max(0, Number(result.amount) || 0));
-    if (result.type === 'heal') fighter.hp = Math.min(Number(fighter.hpMax ?? fighter.maxHp ?? fighter.hp), Number(fighter.hp) + Math.max(0, Number(result.amount) || 0));
-    if (result.type === 'status') Object.assign(fighter, addStatus(fighter, result.status));
-    if (fighter.hp <= 0) fighter.dead = true;
-  }
-  return next;
-}
-
 function evaluateOutcome(session) {
-  const alliesAlive = session.teams.allies.some((fighter) => Number(fighter.hp) > 0 && !fighter.dead);
-  const enemiesAlive = session.teams.enemies.some((fighter) => Number(fighter.hp) > 0 && !fighter.dead);
-  if (!enemiesAlive) return { ...session, phase: 'result', outcome: { type: 'victory', reason: 'enemies_defeated' } };
-  if (!alliesAlive) return { ...session, phase: 'result', outcome: { type: 'defeat', reason: 'allies_defeated' } };
+  const outcome = outcomeFromTeams(session.teams);
+  if (outcome) return { ...session, phase: 'result', outcome };
   if (session.round >= session.maxRounds) return { ...session, phase: 'result', outcome: { type: 'draw', reason: 'round_limit' } };
   return session;
 }

@@ -1,0 +1,13 @@
+{
+  "schema": "hon-viet-combat-result/v1",
+  "types": ["damage", "heal", "status", "death"],
+  "requiredFields": ["type", "targetId"],
+  "numericFields": ["amount"],
+  "ownership": {
+    "calculation": "legacy-runtime",
+    "normalization": "CombatResult",
+    "application": "CombatResult",
+    "renderer": "legacy-runtime",
+    "replay": "ReplayRecorder"
+  }
+}
