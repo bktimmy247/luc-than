@@ -83,4 +83,5 @@ await import('./ui-domain-readmodel-v1.mjs');
 await import('./combat-report-ui-v1.mjs');
 await import('./formation-command-adapter-v1.mjs');
 await import('./save-migration-adapter-v1.mjs');
+await import('./season-reward-adapter-v1.mjs');
 console.log(`Static preview written to ${out}`);

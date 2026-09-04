@@ -39,7 +39,7 @@
 - [x] Guild mission claim preflight.
 - [x] Add PvE mode command/read models for Expedition, Tower and World Boss (preflight contract/adapter).
 - [ ] Add GuildWar/Boss attempt preflight without online backend.
-- [ ] Add season/rank reward read model while keeping settlement legacy-owned.
+- [x] Add season/rank reward read model while keeping settlement legacy-owned.
 
 ### Phase D — Social and presentation
 

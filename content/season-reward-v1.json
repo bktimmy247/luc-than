@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-season-reward/v1",
+  "command": "ClaimSeasonMilestone",
+  "requiredFields": ["commandId", "seasonIndex", "lp"],
+  "acceptedEvent": "SeasonMilestoneClaimed",
+  "rejections": ["invalid-schema", "invalid-season", "unknown-milestone", "milestone-not-ready", "milestone-already-claimed", "duplicate-command"],
+  "ownership": {"validation": "application", "rewardPreview": "SeasonDomain", "rankSettlement": "legacy-runtime", "rewardGrant": "legacy-runtime", "persistence": "legacy-runtime"}
+}
