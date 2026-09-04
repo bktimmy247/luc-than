@@ -65,6 +65,7 @@ await import('./enhance-command-adapter-v1.mjs');
 await import('./equip-command-adapter-v1.mjs');
 await import('./salvage-command-adapter-v1.mjs');
 await import('./summon-command-adapter-v1.mjs');
+await import('./quest-command-adapter-v1.mjs');
 await import('./hero-ui-readmodel-v1.mjs');
 await import('./hub-icon-dedupe-v1.mjs');
 await import('./ui-domain-readmodel-v1.mjs');

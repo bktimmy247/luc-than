@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-quest-command/v1",
+  "command": "ClaimQuest",
+  "requiredFields": ["commandId", "questId"],
+  "acceptedEvent": "QuestRewardClaimed",
+  "rejections": ["invalid-schema", "unknown-quest", "quest-not-ready", "quest-already-claimed", "duplicate-command"],
+  "ownership": {"validation": "application", "rewardPreview": "QuestDomain", "progressMutation": "legacy-runtime", "rewardGrant": "legacy-runtime", "persistence": "legacy-runtime"}
+}
