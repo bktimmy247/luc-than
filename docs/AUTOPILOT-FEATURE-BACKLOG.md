@@ -44,7 +44,7 @@
 ### Phase D — Social and presentation
 
 - [x] Add Mail/Inbox read model and claim command.
-- [ ] Add Friend/Social command boundaries.
+- [x] Add Friend/Social command boundaries.
 - [x] Result report and replay event log.
 - [ ] Add placeholder-safe asset manifest slots for future character/VFX replacement.
 
