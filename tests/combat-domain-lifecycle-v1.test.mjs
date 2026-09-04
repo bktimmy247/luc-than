@@ -37,6 +37,7 @@ test('lifecycle patch hooks reset, round, move, action, result and outcome in or
 
 test('lifecycle recorder deduplicates by battle/type/sequence and preserves legacy adapter', () => {
   assert.match(patch, /seen\.has\(key\)/);
+  assert.match(patch, /const clone=value=>JSON\.parse\(JSON\.stringify\(value\)\)/);
   assert.match(patch, /schema:'hon-viet-domain-lifecycle-event\/v1'/);
   assert.match(adapter, /honviet:legacy-action/);
   assert.match(adapter, /data-hv-domain-basic-bridge/);

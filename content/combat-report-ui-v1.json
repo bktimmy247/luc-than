@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-combat-report-ui/v1",
+  "mount": "resultPanel",
+  "source": ["domainReport", "domainReplay"],
+  "fields": ["rounds", "moves", "actions", "results", "outcome", "damage", "healing", "replayEvents"],
+  "readOnly": true,
+  "fallback": "legacy result snapshot",
+  "ownership": {"data": "BattleReport/ReplayProfile", "renderer": "result UI", "combatLogic": "legacy-runtime"}
+}

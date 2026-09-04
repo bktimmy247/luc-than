@@ -10,6 +10,7 @@ const runtime=`<script id="hv-combat-domain-lifecycle-v1">
   const contract=Object.freeze(${payload});
   const events=[];
   const seen=new Set();
+  const clone=value=>JSON.parse(JSON.stringify(value));
   function record(detail={}){
     const battleId=String(detail.battleId||'unknown'),type=String(detail.type||'unknown'),sequence=String(detail.sequence??detail.action??detail.move??0),key=battleId+':'+type+':'+sequence;
     if(seen.has(key))return events.find(event=>event.key===key)||null;
