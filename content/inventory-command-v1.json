@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-inventory-command/v1",
+  "commands": ["SpendResource", "MergeItem"],
+  "requiredFields": ["commandId", "type"],
+  "acceptedEvents": {"SpendResource": "ResourceSpent", "MergeItem": "ItemMerged"},
+  "rejections": ["invalid-schema", "unsupported-command", "unknown-resource", "invalid-amount", "insufficient-resource", "invalid-recipe", "insufficient-item", "duplicate-command"],
+  "ownership": {"validation": "application", "stateRules": "InventoryState + ItemDomain", "execution": "legacy-handler", "persistence": "legacy-runtime"}
+}
