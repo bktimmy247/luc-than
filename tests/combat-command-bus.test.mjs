@@ -18,8 +18,9 @@ const validContext = { phase: 'move', currentActorId: 'dinh-loi', fighters, lega
  test('UseCombatAction command contract separates application validation from legacy execution', () => {
   assert.equal(contract.schema, 'hon-viet-combat-command/v1');
   assert.equal(contract.commands[0], 'UseCombatAction');
-  assert.equal(contract.manualUiEventName, 'honviet:manual-basic-request');
-  assert.match(contract.commandIdFormat, /manual-basic/);
+  assert.deepEqual(contract.actionKinds, ['basic', 'ultimate']);
+  assert.equal(contract.manualUiEventName, 'honviet:manual-action-request');
+  assert.match(contract.commandIdFormat, /manual-action:<action>/);
   assert.equal(contract.ownership.commandValidation, 'application');
   assert.equal(contract.ownership.execution, 'legacy-adapter');
   assert.equal(contract.ownership.damageMath, 'legacy-runtime');
@@ -34,10 +35,18 @@ test('valid Basic command is accepted as a typed event', () => {
   assert.equal(result.event.targetId, 'shadow');
 });
 
+test('valid Ultimate command uses the same validation contract', () => {
+  const bus = createCombatCommandBus();
+  const command = createUseCombatActionCommand({ commandId: 'cmd-ultimate-1', battleId: 'b1', actorId: 'dinh-loi', action: 'ultimate', targetId: 'shadow' });
+  const result = bus.dispatch(command, validContext);
+  assert.equal(result.accepted, true);
+  assert.equal(result.event.action, 'ultimate');
+});
+
 test('invalid phase, action, actor and target are rejected before execution', () => {
   const command = createUseCombatActionCommand({ commandId: 'cmd-2', battleId: 'b1', actorId: 'dinh-loi', targetId: 'shadow' });
   assert.equal(validateUseCombatAction(command, { ...validContext, phase: 'result' }).reason, 'invalid-phase');
-  assert.equal(validateUseCombatAction({ ...command, action: 'ultimate' }, validContext).reason, 'unsupported-action');
+  assert.equal(validateUseCombatAction({ ...command, action: 'skill' }, validContext).reason, 'unsupported-action');
   assert.equal(validateUseCombatAction({ ...command, actorId: 'missing' }, validContext).reason, 'unknown-actor');
   assert.equal(validateUseCombatAction({ ...command, targetId: 'dinh-loi' }, validContext).reason, 'invalid-target');
   assert.equal(validateUseCombatAction({ ...command, targetId: 'shadow' }, { ...validContext, canUseAction: () => false }).reason, 'action-unavailable');
@@ -54,9 +63,10 @@ test('duplicate command IDs are rejected without duplicating accepted events', (
 
 test('runtime command adapter is build-wired and campaign remains unchanged', () => {
   assert.match(adapter, /window\.HonVietCombatCommandV1/);
-  assert.match(adapter, /dispatchManualBasic/);
+  assert.match(adapter, /dispatchManualAction/);
   assert.match(adapter, /honviet:use-combat-action/);
-  assert.match(adapter, /data-hv-command-manual-basic/);
+  assert.match(adapter, /honviet:manual-action-request/);
+  assert.match(adapter, /data-hv-command-manual-action/);
   assert.equal(contract.acceptedEvent, 'honviet:combat-command-accepted');
   assert.match(adapter, /acceptedEvent/);
   assert.match(build, /combat-command-adapter-v1\.mjs/);

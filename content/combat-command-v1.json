@@ -1,12 +1,12 @@
 {
   "schema": "hon-viet-combat-command/v1",
   "commands": ["UseCombatAction"],
-  "actionKinds": ["basic"],
+  "actionKinds": ["basic", "ultimate"],
   "requiredFields": ["commandId", "battleId", "actorId", "action", "targetId"],
   "rejections": ["invalid-schema", "unsupported-action", "invalid-phase", "unknown-actor", "invalid-target", "action-unavailable", "duplicate-command"],
   "acceptedEvent": "honviet:combat-command-accepted",
-  "manualUiEventName": "honviet:manual-basic-request",
-  "commandIdFormat": "manual-basic:<battleId>:<actionCount>:<actorId>:<targetId>",
+  "manualUiEventName": "honviet:manual-action-request",
+  "commandIdFormat": "manual-action:<action>:<battleId>:<actionCount>:<actorId>:<targetId>",
   "legacyFallback": "performAction",
   "ownership": {
     "commandValidation": "application",

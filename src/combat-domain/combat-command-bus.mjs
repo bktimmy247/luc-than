@@ -7,7 +7,7 @@ export function createUseCombatActionCommand({ commandId, battleId, actorId, act
 export function validateUseCombatAction(command, context = {}) {
   const reject = (reason, detail = {}) => ({ accepted: false, reason, ...detail });
   if (command?.schema !== 'hon-viet-combat-command/v1' || command?.type !== 'UseCombatAction') return reject('invalid-schema');
-  if (command.action !== 'basic') return reject('unsupported-action', { action: command.action });
+  if (!['basic', 'ultimate'].includes(command.action)) return reject('unsupported-action', { action: command.action });
   if (!['move', 'action'].includes(context.phase)) return reject('invalid-phase', { phase: context.phase });
   if (!command.actorId || command.actorId !== context.currentActorId) return reject('unknown-actor');
   const actor = context.fighters?.find((fighter) => fighter.id === command.actorId);

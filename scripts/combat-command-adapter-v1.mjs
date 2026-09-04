@@ -13,7 +13,7 @@ const runtime=`<script id="hv-combat-command-v1">
   function create(input={}){return {schema:'hon-viet-combat-command/v1',type:'UseCombatAction',commandId:input.commandId,battleId:input.battleId,actorId:input.actorId,action:input.action||'basic',targetId:input.targetId};}
   function validate(command,context={}){
     if(command?.schema!==contract.schema||command?.type!=='UseCombatAction')return reject('invalid-schema');
-    if(command.action!=='basic')return reject('unsupported-action',{action:command.action});
+    if(!['basic','ultimate'].includes(command.action))return reject('unsupported-action',{action:command.action});
     if(!['move','action'].includes(context.phase))return reject('invalid-phase',{phase:context.phase});
     if(!command.actorId||command.actorId!==context.currentActorId)return reject('unknown-actor');
     const actor=(context.fighters||[]).find(f=>f.id===command.actorId),target=(context.fighters||[]).find(f=>f.id===command.targetId);
@@ -28,17 +28,17 @@ const runtime=`<script id="hv-combat-command-v1">
     const checked=validate(command,context);if(!checked.accepted)return {...checked,key};seen.add(key);
     return {accepted:true,key,event:{schema:'hon-viet-combat-command-event/v1',type:'UseCombatActionAccepted',commandId:command.commandId,battleId:command.battleId,actorId:command.actorId,targetId:command.targetId,action:command.action}};
   }
-  function dispatchManualBasic(detail={}){const input=detail.command||{},command=create({...input,action:'basic'}),result=dispatch(command,detail.context||{});detail.command=command;detail.result=result;if(result.accepted)window.dispatchEvent(new CustomEvent(contract.acceptedEvent,{detail:result.event}));return result;}
-  window.HonVietCombatCommandV1=Object.freeze({contract,create,validate,dispatch,dispatchManualBasic});
+  function dispatchManualAction(detail={}){const input=detail.command||{},command=create({...input,action:input.action||'basic'}),result=dispatch(command,detail.context||{});detail.command=command;detail.result=result;if(result.accepted)window.dispatchEvent(new CustomEvent(contract.acceptedEvent,{detail:result.event}));return result;}
+  window.HonVietCombatCommandV1=Object.freeze({contract,create,validate,dispatch,dispatchManualAction,dispatchManualBasic:dispatchManualAction});
   window.addEventListener('honviet:use-combat-action',event=>{const detail=event.detail||{},result=dispatch(detail.command,detail.context||{});detail.result=result;if(result.accepted)window.dispatchEvent(new CustomEvent(contract.acceptedEvent,{detail:result.event}));});
   window.addEventListener(contract.manualUiEventName,event=>dispatchManualBasic(event.detail||{}));
 })();
 </script>`;
 const path=join(root,'dist','battle.html');
 let html=readFileSync(path,'utf8');
-if(!html.includes('data-hv-command-manual-basic')){
+if(!html.includes('data-hv-command-manual-action')){
   const marker='    updateTargetReadout(target);\n    void performAction(actor, state.selectedAction, target);';
-  const manualHook='    updateTargetReadout(target);\n    /* data-hv-command-manual-basic */\n    if(state.selectedAction==="basic"&&window.HonVietCombatCommandV1){const manualDetail={command:{commandId:"manual-basic:"+state.battleId+":"+(state.actionCount+1)+":"+actor.id+":"+target.id,battleId:state.battleId,actorId:actor.id,targetId:target.id},context:{phase:"move",currentActorId:actor.id,fighters:units,legalTargetIds:targetIds,canUseAction:(unit,kind)=>Core.canUseAction(unit,kind)}};window.dispatchEvent(new CustomEvent("honviet:manual-basic-request",{detail:manualDetail}));if(!manualDetail.result?.accepted){setStatus("Lệnh đánh thường chưa hợp lệ");return;}}\n    void performAction(actor, state.selectedAction, target);';
+  const manualHook='    updateTargetReadout(target);\n    /* data-hv-command-manual-action */\n    if((state.selectedAction==="basic"||state.selectedAction==="ultimate")&&window.HonVietCombatCommandV1){const manualDetail={command:{commandId:"manual-action:"+state.selectedAction+":"+state.battleId+":"+(state.actionCount+1)+":"+actor.id+":"+target.id,battleId:state.battleId,actorId:actor.id,targetId:target.id,action:state.selectedAction},context:{phase:"move",currentActorId:actor.id,fighters:units,legalTargetIds:targetIds,canUseAction:(unit,kind)=>Core.canUseAction(unit,kind)}};window.dispatchEvent(new CustomEvent("honviet:manual-action-request",{detail:manualDetail}));if(!manualDetail.result?.accepted){setStatus("Lệnh đánh thường chưa hợp lệ");return;}}\n    void performAction(actor, state.selectedAction, target);';
   if(!html.includes(marker))throw new Error('Combat Command Adapter: manual target hook not found');
   html=html.replace(marker,manualHook);
 }
