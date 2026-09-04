@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-guild-war-command/v1",
+  "command": "GuildWarAttempt",
+  "requiredFields": ["commandId", "guildId", "rivalId", "attempts", "team"],
+  "maxDailyAttempts": 3,
+  "acceptedEvent": "GuildWarAccepted",
+  "rejections": ["invalid-schema", "not-member", "attempt-limit", "unknown-rival", "invalid-team", "duplicate-command"],
+  "ownership": {"validation": "application", "battleExecution": "legacy-runtime", "ratingSettlement": "legacy-runtime", "persistence": "legacy-runtime"}
+}

@@ -38,3 +38,4 @@ export * from './weekly-milestone-command-bus.mjs';
 export * from './season-reward-bus.mjs';
 export * from './arena-command-bus.mjs';
 export * from './guild-mission-command-bus.mjs';
+export * from './guild-war-command-bus.mjs';
