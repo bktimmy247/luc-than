@@ -1,0 +1,10 @@
+{
+  "schema": "hon-viet-summon-command/v1",
+  "command": "SummonHero",
+  "counts": [1, 10],
+  "costs": {"one": 80, "ten": 720, "free": 0},
+  "requiredFields": ["commandId", "count", "free"],
+  "acceptedEvent": "SummonHeroAccepted",
+  "rejections": ["invalid-schema", "invalid-count", "insufficient-gems", "duplicate-command"],
+  "ownership": {"preflight": "InventoryCommand", "pityAndDrop": "legacy-runtime", "heroGrant": "legacy-runtime", "persistence": "legacy-runtime"}
+}
