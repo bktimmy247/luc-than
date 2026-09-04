@@ -68,6 +68,7 @@ await import('./summon-command-adapter-v1.mjs');
 await import('./quest-command-adapter-v1.mjs');
 await import('./signin-command-adapter-v1.mjs');
 await import('./activity-milestone-adapter-v1.mjs');
+await import('./weekly-milestone-adapter-v1.mjs');
 await import('./hero-ui-readmodel-v1.mjs');
 await import('./hub-icon-dedupe-v1.mjs');
 await import('./ui-domain-readmodel-v1.mjs');

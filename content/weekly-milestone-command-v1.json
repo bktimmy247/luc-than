@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-weekly-milestone-command/v1",
+  "command": "ClaimWeeklyMilestone",
+  "requiredFields": ["commandId", "weekIndex", "points"],
+  "acceptedEvent": "WeeklyMilestoneClaimed",
+  "rejections": ["invalid-schema", "invalid-week", "unknown-milestone", "milestone-not-ready", "milestone-already-claimed", "duplicate-command"],
+  "ownership": {"validation": "application", "rewardPreview": "WeeklyDomain", "progressMutation": "legacy-runtime", "rewardGrant": "legacy-runtime", "persistence": "legacy-runtime"}
+}
