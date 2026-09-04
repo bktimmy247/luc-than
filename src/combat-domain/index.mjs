@@ -21,6 +21,7 @@ export * from './initiative-queue.mjs';
 export * from './action-policy.mjs';
 export * from './ai-decision.mjs';
 export * from './combat-event-catalog.mjs';
+export * from './pve-encounter-bus.mjs';
 export * from './inventory-state.mjs';
 export * from './item-domain.mjs';
 export * from './formation-command-bus.mjs';

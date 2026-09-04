@@ -30,14 +30,14 @@
 - [x] Roster, Formation, HeroProgression.
 - [x] Inventory, ItemDomain, craft/enhance/equip/salvage commands.
 - [x] Summon and daily/weekly quest/milestone commands.
-- [ ] Add deterministic save/recovery migration and schema version checks.
-- [ ] Add placeholder-safe Shop/Forge/Progression read models with empty/error states.
+- [x] Add deterministic save/recovery migration and schema version checks.
+- [x] Add placeholder-safe Shop/Forge/Progression read models with empty/error states.
 
 ### Phase C — Modes and live-ops
 
 - [x] ArenaMatch preflight.
 - [x] Guild mission claim preflight.
-- [ ] Add PvE mode command/read models for Expedition, Tower and World Boss.
+- [x] Add PvE mode command/read models for Expedition, Tower and World Boss (preflight contract/adapter).
 - [ ] Add GuildWar/Boss attempt preflight without online backend.
 - [ ] Add season/rank reward read model while keeping settlement legacy-owned.
 

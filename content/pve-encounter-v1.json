@@ -1,0 +1,10 @@
+{
+  "schema": "hon-viet-pve-encounter/v1",
+  "command": "StartPveEncounter",
+  "modes": ["expedition", "tower", "worldBoss"],
+  "requiredFields": ["commandId", "mode", "stageId", "staminaCost", "team"],
+  "maxTeamSize": 6,
+  "acceptedEvent": "PveEncounterAccepted",
+  "rejections": ["invalid-schema", "invalid-mode", "missing-stage", "stage-locked", "invalid-team", "insufficient-stamina", "duplicate-command"],
+  "ownership": {"validation": "application", "battleExecution": "legacy-runtime", "rewardSettlement": "legacy-runtime", "persistence": "legacy-runtime"}
+}
