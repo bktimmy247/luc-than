@@ -6,3 +6,4 @@ export * from './cooldown-system.mjs';
 export * from './replay-recorder.mjs';
 export * from './battle-report.mjs';
 export * from './session-projection.mjs';
+export * from './combat-command-bus.mjs';

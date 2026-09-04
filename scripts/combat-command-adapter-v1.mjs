@@ -1,0 +1,39 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root=process.cwd();
+const contract=JSON.parse(readFileSync(join(root,'content','combat-command-v1.json'),'utf8'));
+const payload=JSON.stringify(contract).replace(/</g,'\\u003c');
+const runtime=`<script id="hv-combat-command-v1">
+(()=>{
+  if(window.HonVietCombatCommandV1)return;
+  const contract=Object.freeze(${payload});
+  const seen=new Set();
+  const reject=(reason,detail={})=>({accepted:false,reason,...detail});
+  function create(input={}){return {schema:'hon-viet-combat-command/v1',type:'UseCombatAction',commandId:input.commandId,battleId:input.battleId,actorId:input.actorId,action:input.action||'basic',targetId:input.targetId};}
+  function validate(command,context={}){
+    if(command?.schema!==contract.schema||command?.type!=='UseCombatAction')return reject('invalid-schema');
+    if(command.action!=='basic')return reject('unsupported-action',{action:command.action});
+    if(!['move','action'].includes(context.phase))return reject('invalid-phase',{phase:context.phase});
+    if(!command.actorId||command.actorId!==context.currentActorId)return reject('unknown-actor');
+    const actor=(context.fighters||[]).find(f=>f.id===command.actorId),target=(context.fighters||[]).find(f=>f.id===command.targetId);
+    if(!actor||Number(actor.hp??0)<=0||actor.dead)return reject('unknown-actor');
+    if(!target||Number(target.hp??0)<=0||target.dead||target.team===actor.team||!(context.legalTargetIds||[]).includes(target.id))return reject('invalid-target');
+    if(typeof context.canUseAction==='function'&&!context.canUseAction(actor,command.action))return reject('action-unavailable');
+    return {accepted:true,actor,target};
+  }
+  function dispatch(command,context={}){
+    const key=String(command?.battleId||'unknown')+':'+String(command?.commandId||'unknown');
+    if(seen.has(key))return reject('duplicate-command',{key});
+    const checked=validate(command,context);if(!checked.accepted)return {...checked,key};seen.add(key);
+    return {accepted:true,key,event:{schema:'hon-viet-combat-command-event/v1',type:'UseCombatActionAccepted',commandId:command.commandId,battleId:command.battleId,actorId:command.actorId,targetId:command.targetId,action:command.action}};
+  }
+  window.HonVietCombatCommandV1=Object.freeze({contract,create,validate,dispatch});
+  window.addEventListener('honviet:use-combat-action',event=>{const detail=event.detail||{},result=dispatch(detail.command,detail.context||{});detail.result=result;if(result.accepted)window.dispatchEvent(new CustomEvent(contract.acceptedEvent,{detail:result.event}));});
+})();
+</script>`;
+const path=join(root,'dist','battle.html');
+let html=readFileSync(path,'utf8');
+if(!html.includes('id="hv-combat-command-v1"'))html=html.replace('</body>',runtime+'\n</body>');
+writeFileSync(path,html);
+console.log('Combat Command Adapter v1: UseCombatAction validation/event bridge added without replacing legacy executor');

@@ -1,0 +1,14 @@
+{
+  "schema": "hon-viet-combat-command/v1",
+  "commands": ["UseCombatAction"],
+  "actionKinds": ["basic"],
+  "requiredFields": ["commandId", "battleId", "actorId", "action", "targetId"],
+  "rejections": ["invalid-schema", "unsupported-action", "invalid-phase", "unknown-actor", "invalid-target", "action-unavailable", "duplicate-command"],
+  "acceptedEvent": "honviet:combat-command-accepted",
+  "ownership": {
+    "commandValidation": "application",
+    "targetValidation": "domain",
+    "execution": "legacy-adapter",
+    "damageMath": "legacy-runtime"
+  }
+}

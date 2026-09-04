@@ -51,4 +51,5 @@ await import('./hero-roster-v4-runtime-fix-v1.mjs');
 await import('./combat-hero-vertical-slice-v1.mjs');
 await import('./combat-domain-adapter-v1.mjs');
 await import('./combat-domain-lifecycle-v1.mjs');
+await import('./combat-command-adapter-v1.mjs');
 console.log(`Static preview written to ${out}`);
