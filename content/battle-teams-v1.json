@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-battle-teams/v1",
+  "teamKeys": ["allies", "enemies"],
+  "teamValues": ["ally", "enemy"],
+  "maxTeamSize": 6,
+  "operations": ["create", "find", "living", "summary", "validate"],
+  "invariants": ["fighter ids are unique", "team size is 1..6", "ally and enemy are explicit"],
+  "ownership": {"formation": "legacy-runtime", "team-state": "BattleTeams", "outcome": "CombatResult"}
+}

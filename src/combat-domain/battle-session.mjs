@@ -1,5 +1,6 @@
 import { armCooldown, cooldownReady } from './cooldown-system.mjs';
 import { normalizeCombatResult, outcomeFromTeams, reduceCombatResults } from './combat-result.mjs';
+import { createBattleTeams, findTeamFighter } from './battle-teams.mjs';
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
 
@@ -8,7 +9,7 @@ export function createBattleSession({ battleId, allies = [], enemies = [], mode 
   return {
     schema: 'hon-viet-battle-session/v1', battleId, mode, maxRounds,
     phase: 'session', round: 0, move: 0, action: 0,
-    teams: { allies: clone(allies), enemies: clone(enemies) },
+    teams: createBattleTeams({ allies, enemies }),
     pending: null, results: [], outcome: null,
     replay: { schema: 'hon-viet-replay/v1', events: [] }, cooldowns: {},
   };
@@ -50,7 +51,7 @@ export function recordReplay(session, event) {
 }
 
 export function findFighter(session, fighterId) {
-  return [...session.teams.allies, ...session.teams.enemies].find((fighter) => fighter.id === fighterId) || null;
+  return findTeamFighter(session.teams, fighterId);
 }
 
 function evaluateOutcome(session) {

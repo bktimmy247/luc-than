@@ -1,4 +1,6 @@
 import { applyStatus } from './status-system.mjs';
+import { findTeamFighter, normalizeBattleTeams } from './battle-teams.mjs';
+import { markFighterDead, setFighterHp } from './fighter-state.mjs';
 
 const TYPES = new Set(['damage', 'heal', 'status', 'death']);
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -20,23 +22,20 @@ export function normalizeCombatResult(result, { actionId = null, index = 0 } = {
 
 export function applyCombatResult(fighter, result) {
   if (!fighter || !result) return fighter;
-  const next = clone(fighter);
-  if (result.type === 'damage') next.hp = Math.max(0, Number(next.hp) - Math.max(0, Number(result.amount) || 0));
-  if (result.type === 'heal') next.hp = Math.min(Number(next.hpMax ?? next.maxHp ?? next.hp), Number(next.hp) + Math.max(0, Number(result.amount) || 0));
-  if (result.type === 'status') return applyStatus(next, result.status);
-  if (result.type === 'death') { next.hp = 0; next.dead = true; }
-  if (next.hp <= 0) next.dead = true;
-  return next;
+  if (result.type === 'damage') return setFighterHp(fighter, Number(fighter.hp) - Math.max(0, Number(result.amount) || 0));
+  if (result.type === 'heal') return setFighterHp(fighter, Number(fighter.hp) + Math.max(0, Number(result.amount) || 0));
+  if (result.type === 'status') return applyStatus(fighter, result.status);
+  if (result.type === 'death') return markFighterDead(fighter);
+  return fighter;
 }
 
 export function reduceCombatResults(teams, results = []) {
-  const nextTeams = clone(teams);
+  const nextTeams = normalizeBattleTeams(teams);
   const applied = [], unknownTargets = [], defeatedIds = [];
   const totals = { damage: 0, healing: 0 };
   for (const raw of results) {
     const result = normalizeCombatResult(raw, { actionId: raw.actionId, index: raw.index ?? applied.length });
-    const all = [...nextTeams.allies, ...nextTeams.enemies];
-    const target = all.find((fighter) => fighter.id === result.targetId);
+    const target = findTeamFighter(nextTeams, result.targetId);
     if (!target) { unknownTargets.push(result.targetId); continue; }
     const beforeHp = Number(target.hp);
     const updated = applyCombatResult(target, result);

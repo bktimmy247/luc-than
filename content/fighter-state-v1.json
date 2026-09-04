@@ -1,0 +1,7 @@
+{
+  "schema": "hon-viet-fighter-state/v1",
+  "requiredFields": ["id", "team", "slot", "hp", "hpMax", "dead", "statuses", "cooldowns"],
+  "teamValues": ["ally", "enemy"],
+  "invariants": ["hp is clamped to 0..hpMax", "dead when hp reaches 0", "statuses/cooldowns are explicit state"],
+  "ownership": {"combatMath": "legacy-runtime", "state-normalization": "FighterState", "renderer": "legacy-runtime"}
+}
