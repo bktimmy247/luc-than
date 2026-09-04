@@ -31,3 +31,4 @@ export * from './quest-command-bus.mjs';
 export * from './signin-command-bus.mjs';
 export * from './activity-milestone-command-bus.mjs';
 export * from './weekly-milestone-command-bus.mjs';
+export * from './arena-command-bus.mjs';

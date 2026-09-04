@@ -1,0 +1,10 @@
+{
+  "schema": "hon-viet-arena-command/v1",
+  "command": "ArenaMatch",
+  "modes": ["arena", "season"],
+  "requiredFields": ["commandId", "mode", "opponentId", "staminaCost", "team"],
+  "maxTeamSize": 6,
+  "acceptedEvent": "ArenaMatchAccepted",
+  "rejections": ["invalid-schema", "invalid-mode", "missing-opponent", "invalid-team", "insufficient-stamina", "duplicate-command"],
+  "ownership": {"validation": "application", "battleExecution": "legacy-runtime", "rankSettlement": "legacy-runtime", "persistence": "legacy-runtime"}
+}
