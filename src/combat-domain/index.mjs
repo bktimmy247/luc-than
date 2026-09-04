@@ -22,3 +22,4 @@ export * from './item-domain.mjs';
 export * from './formation-command-bus.mjs';
 export * from './inventory-command-bus.mjs';
 export * from './forge-command-bus.mjs';
+export * from './enhance-command-bus.mjs';

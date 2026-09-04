@@ -1,0 +1,11 @@
+{
+  "schema": "hon-viet-enhance-command/v1",
+  "command": "EnhanceItem",
+  "requiredFields": ["commandId", "uid", "costs"],
+  "levelCap": 15,
+  "costs": {"gold": "80 * (level + 1) * rarityFactor", "hoat": "4 * (level + 1)"},
+  "acceptedEvent": "EnhanceItemAccepted",
+  "rejections": ["invalid-schema", "unknown-item", "level-cap", "invalid-costs", "insufficient-resource", "duplicate-command"],
+  "invariant": "preflight all costs before legacy item level mutation",
+  "ownership": {"validation": "InventoryCommand", "itemMutation": "legacy-runtime", "persistence": "legacy-runtime"}
+}
