@@ -19,6 +19,7 @@ const fighters = [
 test('InitiativeQueue contract locks deterministic speed/slot/id ordering', () => {
   assert.deepEqual(contract.ordering, ['speed-desc', 'slot-asc', 'id-asc']);
   assert.deepEqual(contract.speedFields, ['speed', 'spd']);
+  assert.equal(contract.runtimeEvent, 'honviet:initiative-snapshot');
   assert.equal(contract.ownership.scheduler, 'legacy-runtime');
 });
 
@@ -49,7 +50,9 @@ test('remove and refresh preserve current identity when possible', () => {
 
 test('adapter exposes queue snapshot without replacing legacy scheduler', () => {
   assert.match(adapter, /HonVietInitiativeQueueV1/);
-  assert.match(adapter, /legacy scheduler/);
+  assert.match(adapter, /runtimeSnapshot/);
+  assert.match(adapter, /honviet:initiative-snapshot/);
+  assert.match(adapter, /data-hv-initiative-runtime-snapshot/);
   assert.match(build, /initiative-queue-adapter-v1\.mjs/);
   assert.match(campaign, /P\.campaignStages\[idx\]=stageIndex\+1/);
 });

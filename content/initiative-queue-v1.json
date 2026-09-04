@@ -2,6 +2,7 @@
   "schema": "hon-viet-initiative-queue/v1",
   "ordering": ["speed-desc", "slot-asc", "id-asc"],
   "operations": ["create", "peek", "advance", "remove", "refresh", "snapshot"],
+  "runtimeEvent": "honviet:initiative-snapshot",
   "speedFields": ["speed", "spd"],
   "invariants": ["dead fighters are excluded", "ties are deterministic", "queue is read-only domain state"],
   "ownership": {"scheduler": "legacy-runtime", "queueReadModel": "InitiativeQueue", "renderer": "legacy-runtime"}
