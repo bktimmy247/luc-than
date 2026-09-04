@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-action-policy/v1",
+  "actions": ["basic", "skill", "ultimate"],
+  "costs": {"basic": 0, "skill": 25, "ultimate": 60},
+  "priority": "ultimate-when-ready-otherwise-skill-then-basic",
+  "targeting": "TargetSelector",
+  "requiredContext": ["actor", "allies", "enemies", "cooldownReady"],
+  "ownership": {"decision": "ActionPolicy", "execution": "legacy-runtime", "damageMath": "legacy-runtime", "renderer": "legacy-runtime"}
+}
