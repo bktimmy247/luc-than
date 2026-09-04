@@ -5,6 +5,9 @@
   "requiredFields": ["commandId", "battleId", "actorId", "action", "targetId"],
   "rejections": ["invalid-schema", "unsupported-action", "invalid-phase", "unknown-actor", "invalid-target", "action-unavailable", "duplicate-command"],
   "acceptedEvent": "honviet:combat-command-accepted",
+  "manualUiEventName": "honviet:manual-basic-request",
+  "commandIdFormat": "manual-basic:<battleId>:<actionCount>:<actorId>:<targetId>",
+  "legacyFallback": "performAction",
   "ownership": {
     "commandValidation": "application",
     "targetValidation": "domain",

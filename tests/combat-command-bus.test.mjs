@@ -18,6 +18,8 @@ const validContext = { phase: 'move', currentActorId: 'dinh-loi', fighters, lega
  test('UseCombatAction command contract separates application validation from legacy execution', () => {
   assert.equal(contract.schema, 'hon-viet-combat-command/v1');
   assert.equal(contract.commands[0], 'UseCombatAction');
+  assert.equal(contract.manualUiEventName, 'honviet:manual-basic-request');
+  assert.match(contract.commandIdFormat, /manual-basic/);
   assert.equal(contract.ownership.commandValidation, 'application');
   assert.equal(contract.ownership.execution, 'legacy-adapter');
   assert.equal(contract.ownership.damageMath, 'legacy-runtime');
@@ -52,7 +54,9 @@ test('duplicate command IDs are rejected without duplicating accepted events', (
 
 test('runtime command adapter is build-wired and campaign remains unchanged', () => {
   assert.match(adapter, /window\.HonVietCombatCommandV1/);
+  assert.match(adapter, /dispatchManualBasic/);
   assert.match(adapter, /honviet:use-combat-action/);
+  assert.match(adapter, /data-hv-command-manual-basic/);
   assert.equal(contract.acceptedEvent, 'honviet:combat-command-accepted');
   assert.match(adapter, /acceptedEvent/);
   assert.match(build, /combat-command-adapter-v1\.mjs/);
