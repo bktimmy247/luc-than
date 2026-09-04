@@ -78,6 +78,7 @@ await import('./weekly-milestone-adapter-v1.mjs');
 await import('./arena-command-adapter-v1.mjs');
 await import('./guild-mission-adapter-v1.mjs');
 await import('./guild-war-command-adapter-v1.mjs');
+await import('./guild-boss-command-adapter-v1.mjs');
 await import('./hero-ui-readmodel-v1.mjs');
 await import('./hub-icon-dedupe-v1.mjs');
 await import('./ui-domain-readmodel-v1.mjs');

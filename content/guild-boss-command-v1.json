@@ -1,0 +1,10 @@
+{
+  "schema": "hon-viet-guild-boss-command/v1",
+  "command": "GuildBossAttempt",
+  "requiredFields": ["commandId", "guildId", "phase", "attempts", "team"],
+  "phases": [1, 2, 3],
+  "maxDailyAttempts": 2,
+  "acceptedEvent": "GuildBossAccepted",
+  "rejections": ["invalid-schema", "not-member", "attempt-limit", "invalid-phase", "invalid-team", "duplicate-command"],
+  "ownership": {"validation": "application", "battleExecution": "legacy-runtime", "phaseProgression": "legacy-runtime", "persistence": "legacy-runtime"}
+}
