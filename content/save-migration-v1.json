@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-save-migration/v1",
+  "from": [1],
+  "to": "hon-viet-save/v2",
+  "operations": ["validate", "migrate", "recover"],
+  "requiredOutputs": ["schema", "resources", "formation", "meta.previousVersion", "meta.migration"],
+  "invariants": ["migration is immutable", "unsupported versions reject", "legacy state remains recoverable"],
+  "ownership": {"migration": "SaveMigration", "persistence": "legacy-runtime", "ui": "legacy-runtime"}
+}

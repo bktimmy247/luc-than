@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-combat-qa-inspector/v1",
+  "mode": "query.qa=1",
+  "sections": ["session", "initiative", "decisions", "events", "report", "violations"],
+  "maxEventRows": 12,
+  "readOnly": true,
+  "ownership": {"data": "domain adapters", "display": "QA inspector", "combatLogic": "legacy-runtime"}
+}

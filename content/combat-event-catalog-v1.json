@@ -1,0 +1,10 @@
+{
+  "schema": "hon-viet-combat-event-catalog/v1",
+  "eventSchema": "hon-viet-combat-event/v1",
+  "types": ["session", "session_start", "round", "round_start", "move", "move_start", "action", "action_start", "action_result", "damage", "heal", "status", "death", "outcome"],
+  "requiredFields": ["battleId", "type", "round", "action"],
+  "summaryFields": ["damage", "healing", "statuses", "deaths", "actions", "outcomes"],
+  "multiHit": "preserve-each-event",
+  "readOnly": true,
+  "ownership": {"catalog": "CombatEventCatalog", "execution": "legacy-runtime", "renderer": "legacy-runtime", "replay": "ReplayRecorder"}
+}
