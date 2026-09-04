@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-signin-command/v1",
+  "command": "DailySignIn",
+  "requiredFields": ["commandId", "day", "reward"],
+  "acceptedEvent": "DailySignInAccepted",
+  "rejections": ["invalid-schema", "invalid-day", "already-claimed", "missing-reward", "duplicate-command"],
+  "ownership": {"validation": "application", "rewardAndStreak": "legacy-runtime", "petBonus": "legacy-runtime", "persistence": "legacy-runtime"}
+}
