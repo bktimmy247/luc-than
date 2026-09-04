@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-shop-spend-bridge/v1",
+  "source": "buyShop",
+  "command": "SpendResource",
+  "currencyFields": ["gold", "gems"],
+  "invariant": "validate all costs before legacy purchase; no partial spend",
+  "commandIdFormat": "shop-spend:<day>:<itemKey>:<resource>",
+  "ownership": {"validation": "InventoryCommand", "stockReward": "legacy-shop", "persistence": "legacy-runtime"}
+}
