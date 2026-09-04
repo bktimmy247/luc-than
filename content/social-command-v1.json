@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-social-command/v1",
+  "operations": ["addFriend"],
+  "legacyHandler": "friendAddSuggested",
+  "requiredFields": ["commandId", "operation", "targetId"],
+  "acceptedEvent": "FriendAdded",
+  "rejections": ["invalid-schema", "unsupported-operation", "missing-target", "self-target", "blocked-target", "already-friend", "duplicate-command"],
+  "ownership": {"validation": "application", "friendPersistence": "legacy-runtime", "chat": "legacy-runtime"}
+}
