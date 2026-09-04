@@ -57,4 +57,5 @@ await import('./status-cooldown-adapter-v1.mjs');
 await import('./hero-progression-adapter-v1.mjs');
 await import('./hero-command-adapter-v1.mjs');
 await import('./roster-formation-adapter-v1.mjs');
+await import('./inventory-adapter-v1.mjs');
 console.log(`Static preview written to ${out}`);

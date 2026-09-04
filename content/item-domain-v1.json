@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-item-domain/v1",
+  "itemFields": ["itemId", "quantity", "kind"],
+  "operations": ["add", "spend", "merge", "has", "snapshot"],
+  "mergeRule": "explicit recipe only",
+  "invariants": ["quantity is a non-negative integer", "merge consumes inputs before producing output", "insufficient items reject without mutation"],
+  "ownership": {"domain": "ItemDomain", "shopForge": "legacy-runtime", "persistence": "legacy-runtime"}
+}

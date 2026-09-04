@@ -1,0 +1,7 @@
+{
+  "schema": "hon-viet-inventory-state/v1",
+  "resources": ["gold", "gems", "shards", "dreamEssence", "spark", "tinh", "hoat"],
+  "operations": ["normalize", "add", "spend", "has", "snapshot"],
+  "invariants": ["resource values are non-negative integers", "spend cannot overdraw", "unknown resource is rejected"],
+  "ownership": {"domain": "InventoryState", "persistence": "legacy-runtime", "ui": "legacy-handler"}
+}
