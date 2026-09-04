@@ -53,4 +53,5 @@ await import('./combat-domain-adapter-v1.mjs');
 await import('./combat-domain-lifecycle-v1.mjs');
 await import('./combat-command-adapter-v1.mjs');
 await import('./skill-system-adapter-v1.mjs');
+await import('./status-cooldown-adapter-v1.mjs');
 console.log(`Static preview written to ${out}`);

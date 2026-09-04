@@ -1,0 +1,7 @@
+{
+  "schema": "hon-viet-cooldown-system/v1",
+  "clock": "action-index",
+  "operations": ["arm", "ready", "tick", "reset"],
+  "invariants": ["ready when readyAt <= actionIndex", "never negative", "reset clears all keys"],
+  "ownership": {"scheduler": "legacy-runtime", "availability": "cooldown-system", "renderer": "legacy-runtime"}
+}

@@ -1,0 +1,7 @@
+{
+  "schema": "hon-viet-status-system/v1",
+  "operations": ["apply", "refresh", "stack", "tick", "expire", "remove"],
+  "statusFields": ["type", "polarity", "turns", "power", "sourceId"],
+  "policies": {"defaultStack": "replace-stronger-and-refresh", "expiryOwner": "status-system"},
+  "ownership": {"combatMath": "legacy-runtime", "renderer": "legacy-runtime", "events": "domain-result"}
+}
