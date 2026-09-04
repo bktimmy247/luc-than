@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-activity-milestone-command/v1",
+  "command": "ClaimActivityMilestone",
+  "requiredFields": ["commandId", "points"],
+  "acceptedEvent": "ActivityMilestoneClaimed",
+  "rejections": ["invalid-schema", "unknown-milestone", "milestone-not-ready", "milestone-already-claimed", "duplicate-command"],
+  "ownership": {"validation": "application", "rewardPreview": "ActivityDomain", "progressMutation": "legacy-runtime", "rewardGrant": "legacy-runtime", "persistence": "legacy-runtime"}
+}
