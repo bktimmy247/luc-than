@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-guild-mission-command/v1",
+  "command": "ClaimGuildMission",
+  "requiredFields": ["commandId", "guildId", "missionId"],
+  "acceptedEvent": "GuildMissionClaimed",
+  "rejections": ["invalid-schema", "not-member", "unknown-mission", "mission-not-ready", "mission-already-claimed", "duplicate-command"],
+  "rewardMapping": "guildPoints = definition.reward; gold = definition.reward * 4",
+  "ownership": {"validation": "application", "progressMutation": "legacy-runtime", "rewardGrant": "legacy-runtime", "persistence": "legacy-runtime"}
+}
