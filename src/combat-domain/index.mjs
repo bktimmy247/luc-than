@@ -13,3 +13,4 @@ export * from './fighter-state.mjs';
 export * from './battle-teams.mjs';
 export * from './round-manager.mjs';
 export * from './combat-context.mjs';
+export * from './hero-progression.mjs';

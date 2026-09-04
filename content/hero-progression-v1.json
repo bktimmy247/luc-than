@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-hero-progression/v1",
+  "operations": ["levelUp", "starUp", "awaken"],
+  "caps": {"level": 30, "stars": 6, "awakening": 3},
+  "costs": {"levelUp": "60 * currentLevel gold", "starUp": "20 * currentStars shards", "awaken": [30, 50, 80]},
+  "gates": {"awaken": "level >= 30 and stars >= 6"},
+  "resources": ["gold", "shards", "dreamEssence"],
+  "ownership": {"state": "HeroProgression", "ui": "legacy-handler", "save": "legacy-runtime", "combatStats": "legacy-runtime"}
+}
