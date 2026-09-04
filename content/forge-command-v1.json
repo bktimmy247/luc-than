@@ -1,0 +1,10 @@
+{
+  "schema": "hon-viet-forge-command/v1",
+  "command": "CraftItem",
+  "requiredFields": ["commandId", "slot", "costs"],
+  "defaultCosts": {"gold": 200, "tinh": 20},
+  "acceptedEvent": "CraftItemAccepted",
+  "rejections": ["invalid-schema", "invalid-slot", "invalid-costs", "insufficient-resource", "duplicate-command"],
+  "invariant": "validate all costs before legacy forge deduction; no partial spend",
+  "ownership": {"validation": "InventoryCommand", "rarityRoll": "legacy-runtime", "itemCreation": "legacy-runtime", "persistence": "legacy-runtime"}
+}

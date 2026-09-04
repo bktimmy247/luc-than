@@ -31,6 +31,16 @@ export function spendResource(state, resource, amount) {
   return { ok: true, resource, delta: -cost, state: next };
 }
 
+export function spendResourcesAtomically(state, costs = {}) {
+  const next = normalizeInventoryState(state);
+  const entries = Object.entries(costs).map(([resource, amount]) => [resource, Number(amount)]);
+  if (entries.some(([resource, amount]) => !RESOURCE_KEYS.includes(resource) || !Number.isInteger(amount) || amount < 0)) return fail(next, 'invalid-costs');
+  const missing = entries.find(([resource, amount]) => next.resources[resource] < amount);
+  if (missing) return fail(next, 'insufficient-resource', { resource: missing[0], required: missing[1], available: next.resources[missing[0]] });
+  for (const [resource, amount] of entries) next.resources[resource] -= amount;
+  return { ok: true, costs: Object.fromEntries(entries), state: next };
+}
+
 export function hasResource(state, resource, amount = 1) {
   const next = normalizeInventoryState(state);
   return RESOURCE_KEYS.includes(resource) && next.resources[resource] >= integer(amount);
