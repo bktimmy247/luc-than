@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-formation-command/v1",
+  "commands": ["SaveFormation"],
+  "requiredFields": ["commandId", "formation"],
+  "acceptedEvent": "honviet:formation-saved",
+  "uiEventName": "honviet:save-formation-request",
+  "rejections": ["invalid-schema", "formation-incomplete", "formation-invalid", "hero-not-owned", "duplicate-command"],
+  "ownership": {"validation": "application", "formationRules": "Formation", "execution": "legacy-handler", "persistence": "legacy-runtime"}
+}

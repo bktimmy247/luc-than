@@ -62,4 +62,5 @@ await import('./hero-ui-readmodel-v1.mjs');
 await import('./hub-icon-dedupe-v1.mjs');
 await import('./ui-domain-readmodel-v1.mjs');
 await import('./combat-report-ui-v1.mjs');
+await import('./formation-command-adapter-v1.mjs');
 console.log(`Static preview written to ${out}`);
