@@ -1,0 +1,10 @@
+{
+  "schema": "hon-viet-salvage-command/v1",
+  "command": "SalvageItem",
+  "requiredFields": ["commandId", "uid"],
+  "rarityBase": {"b": 5, "a": 8, "s": 12, "ss": 18, "ssr": 28},
+  "levelBonus": "2 * item.level",
+  "acceptedEvent": "SalvageItemAccepted",
+  "rejections": ["invalid-schema", "unknown-item", "item-equipped", "duplicate-command"],
+  "ownership": {"validation": "application", "rewardPreview": "SalvageItem", "deleteAndGrant": "legacy-runtime", "persistence": "legacy-runtime"}
+}
