@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-equip-command/v1",
+  "command": "EquipItem",
+  "requiredFields": ["commandId", "uid", "heroId"],
+  "acceptedEvent": "EquipItemAccepted",
+  "rejections": ["invalid-schema", "unknown-item", "unknown-hero", "hero-not-owned", "invalid-slot", "duplicate-command"],
+  "invariant": "legacy replace semantics remain; domain validates identity and ownership first",
+  "ownership": {"validation": "application", "replaceSlot": "legacy-runtime", "persistence": "legacy-runtime"}
+}
