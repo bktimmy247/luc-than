@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-ai-decision/v1",
+  "fields": ["battleId", "round", "action", "actorId", "targetId", "reason", "energy", "priority"],
+  "eventName": "honviet:ai-decision",
+  "eventType": "ai_decision",
+  "dedupeKey": ["battleId", "round", "actorId", "actionCount"],
+  "ownership": {"decision": "ActionPolicy/legacy AI", "telemetry": "AiDecision", "execution": "legacy-runtime", "renderer": "legacy-runtime"}
+}
