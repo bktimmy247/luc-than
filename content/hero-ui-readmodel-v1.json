@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-hero-ui-read-model/v1",
+  "screen": "heroDetailScreen",
+  "source": "HeroProgression",
+  "fields": ["heroId", "level", "stars", "awakening", "nextLevelCost", "nextStarCost", "nextAwakenCost", "awakeningGate"],
+  "readOnly": true,
+  "storageKey": "mong_gioi_save_v1",
+  "ownership": {"snapshot": "domain-adapter", "buttons": "legacy-handler", "persistence": "legacy-runtime"}
+}
