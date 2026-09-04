@@ -1,0 +1,14 @@
+{
+  "schema": "hon-viet-skill-system/v1",
+  "definitionSchema": "hon-viet-skill/v1",
+  "lookup": ["getById", "get(heroId, kind)", "listHero", "listAll"],
+  "planEvents": ["cast", "release", "impact", "status", "sfx"],
+  "requiredDefinitionFields": ["id", "heroId", "kind", "parts", "timing", "targeting"],
+  "ownership": {
+    "skillDefinition": "content",
+    "targetResolution": "TargetSelector",
+    "combatExecution": "legacy-adapter",
+    "damageMath": "legacy-runtime",
+    "animationRenderer": "legacy-runtime"
+  }
+}
