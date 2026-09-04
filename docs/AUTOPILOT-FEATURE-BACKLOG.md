@@ -38,12 +38,12 @@
 - [x] ArenaMatch preflight.
 - [x] Guild mission claim preflight.
 - [x] Add PvE mode command/read models for Expedition, Tower and World Boss (preflight contract/adapter).
-- [ ] Add GuildWar/Boss attempt preflight without online backend. (GuildWar attempt preflight is done; Boss attempt remains.)
+- [x] Add GuildWar/Boss attempt preflight without online backend.
 - [x] Add season/rank reward read model while keeping settlement legacy-owned.
 
 ### Phase D — Social and presentation
 
-- [ ] Add Mail/Inbox read model and claim command.
+- [x] Add Mail/Inbox read model and claim command.
 - [ ] Add Friend/Social command boundaries.
 - [x] Result report and replay event log.
 - [ ] Add placeholder-safe asset manifest slots for future character/VFX replacement.

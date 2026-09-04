@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-mail-command/v1",
+  "command": "ClaimMail",
+  "requiredFields": ["commandId", "mailId"],
+  "acceptedEvent": "MailClaimed",
+  "rejections": ["invalid-schema", "unknown-mail", "mail-already-claimed", "duplicate-command"],
+  "ownership": {"validation": "application", "inboxReadModel": "legacy-runtime", "rewardGrant": "legacy-runtime", "persistence": "legacy-runtime"}
+}
