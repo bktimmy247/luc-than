@@ -1,0 +1,12 @@
+{
+  "schema": "hon-viet-asset-slot-manifest/v1",
+  "kinds": ["character", "vfx", "icon", "result"],
+  "approvalRequired": true,
+  "slots": {
+    "hero.dinh-loi.idle": {"kind":"character","status":"placeholder","fallback":"assets/placeholder/hero-idle.webp","logicalSize":{"w":480,"h":480},"pivot":{"x":0.5,"y":1}},
+    "hero.dinh-loi.skill1": {"kind":"character","status":"placeholder","fallback":"assets/placeholder/hero-skill.webp","logicalSize":{"w":480,"h":480},"pivot":{"x":0.5,"y":1}},
+    "vfx.dinh-loi.skill1.impact": {"kind":"vfx","status":"unapproved","fallback":"assets/placeholder/vfx-impact.webp","logicalSize":{"w":480,"h":480},"pivot":{"x":0.5,"y":1}},
+    "ui.menu.quests": {"kind":"icon","status":"unapproved","fallback":"assets/ui/menu-v3233/icons/quests.svg","logicalSize":{"w":96,"h":96},"pivot":{"x":0.5,"y":0.5}},
+    "result.victory.banner": {"kind":"result","status":"placeholder","fallback":"assets/placeholder/result-victory.webp","logicalSize":{"w":592,"h":1280},"pivot":{"x":0.5,"y":0.5}}
+  }
+}
