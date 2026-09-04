@@ -3,6 +3,7 @@
   "mount": "resultPanel",
   "source": ["domainReport", "domainReplay"],
   "fields": ["rounds", "moves", "actions", "results", "outcome", "damage", "healing", "replayEvents"],
+  "replayLog": { "maxEvents": 12, "eventFields": ["seq", "type", "actorId", "targetId", "resultType", "amount"], "collapsible": true },
   "readOnly": true,
   "fallback": "legacy result snapshot",
   "ownership": {"data": "BattleReport/ReplayProfile", "renderer": "result UI", "combatLogic": "legacy-runtime"}

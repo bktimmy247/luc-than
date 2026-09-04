@@ -12,6 +12,8 @@ test('Combat Report UI contract maps the domain read models to resultPanel', () 
   assert.equal(contract.schema, 'hon-viet-combat-report-ui/v1');
   assert.equal(contract.mount, 'resultPanel');
   assert.deepEqual(contract.source, ['domainReport', 'domainReplay']);
+  assert.equal(contract.replayLog.maxEvents, 12);
+  assert.deepEqual(contract.replayLog.eventFields, ['seq', 'type', 'actorId', 'targetId', 'resultType', 'amount']);
   assert.equal(contract.readOnly, true);
 });
 
@@ -30,6 +32,15 @@ test('result UI adapter renders report/replay summary without owning combat logi
   assert.match(battle, /id="resultPanel"/);
   assert.match(battle, /id="resultIntel"/);
   assert.match(battle, /id="resultSheet"/);
+});
+
+test('replay log is collapsible, bounded and escapes event fields', () => {
+  assert.match(adapter, /hv-cr-replay-toggle/);
+  assert.match(adapter, /hv-cr-replay-log/);
+  assert.match(adapter, /slice\(-12\)/);
+  assert.match(adapter, /data-hv-replay-toggle/);
+  assert.match(adapter, /data-hv-replay-log/);
+  assert.match(adapter, /const esc=value/);
 });
 
 test('report panel keeps the existing Victory/Defeat result and reward composition', () => {
