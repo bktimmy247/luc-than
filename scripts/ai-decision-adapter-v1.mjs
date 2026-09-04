@@ -16,6 +16,12 @@ const runtime=`<script id="hv-ai-decision-v1">
 </script>`;
 const path=join(root,'dist','battle.html');
 let html=readFileSync(path,'utf8');
+if(!html.includes('data-hv-ai-intent-hook')){
+  const marker='          const intent = decideAi(actor);';
+  const replacement='          const intent = decideAi(actor);\n          /* data-hv-ai-intent-hook */\n          if(window.HonVietAiDecisionV1){window.dispatchEvent(new CustomEvent("honviet:ai-decision",{detail:{battleId:state.battleId,round:state.round,action:intent?.action||null,actorId:actor.id,targetId:intent?.target?.id||null,reason:intent?.reason||"legacy-intent",energy:actor.energy||0,priority:actor.teamTactics?.targetPriority||"opposite",actionCount:state.actionCount}}));}';
+  if(!html.includes(marker))throw new Error('AI Decision Adapter: AI intent hook not found');
+  html=html.replace(marker,replacement);
+}
 if(!html.includes('id="hv-ai-decision-v1"'))html=html.replace('</body>',runtime+'\n</body>');
 writeFileSync(path,html);
 console.log('AI Decision Adapter v1: typed AI decision snapshots exposed for replay/QA without changing legacy AI');

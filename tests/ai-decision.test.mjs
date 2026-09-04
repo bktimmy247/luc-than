@@ -26,3 +26,10 @@ test('runtime adapter is wired to the AI intent call site without changing battl
   assert.equal(contract.eventType, 'ai_decision');
   assert.match(battle, /selectAiIntent/);
 });
+
+test('RED: AI intent call-site hook emits the decision snapshot after legacy intent selection', () => {
+  assert.match(adapter, /data-hv-ai-intent-hook/);
+  assert.match(adapter, /honviet:ai-decision/);
+  assert.match(adapter, /decideAi/);
+  assert.match(adapter, /actionCount/);
+});
