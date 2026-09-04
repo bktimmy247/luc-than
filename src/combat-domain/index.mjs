@@ -15,3 +15,5 @@ export * from './round-manager.mjs';
 export * from './combat-context.mjs';
 export * from './hero-progression.mjs';
 export * from './hero-command-bus.mjs';
+export * from './roster-state.mjs';
+export * from './formation.mjs';

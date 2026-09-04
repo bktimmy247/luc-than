@@ -1,0 +1,6 @@
+{
+  "schema": "hon-viet-roster-state/v1",
+  "operations": ["normalize", "owned", "unlock", "snapshot"],
+  "requiredHeroFields": ["heroId", "owned", "level", "stars"],
+  "ownership": {"roster": "RosterState", "progression": "HeroProgression", "persistence": "legacy-runtime", "ui": "legacy-handler"}
+}

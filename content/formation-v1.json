@@ -1,0 +1,9 @@
+{
+  "schema": "hon-viet-formation/v1",
+  "team": "ally",
+  "slotRange": [0, 5],
+  "maxSize": 6,
+  "operations": ["normalize", "assign", "replace", "validate", "snapshot"],
+  "invariants": ["one hero per slot", "one slot per hero", "owned heroes only", "stable slot order"],
+  "ownership": {"formationState": "Formation", "battleExecutor": "legacy-runtime", "renderer": "legacy-runtime"}
+}
