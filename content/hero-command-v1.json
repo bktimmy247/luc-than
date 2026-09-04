@@ -1,0 +1,10 @@
+{
+  "schema": "hon-viet-progression-command/v1",
+  "commands": ["UpgradeHero"],
+  "operations": ["levelUp", "starUp", "awaken"],
+  "requiredFields": ["commandId", "heroId", "operation"],
+  "rejections": ["invalid-schema", "unsupported-operation", "unknown-hero", "hero-not-owned", "level-cap", "star-cap", "awakening-cap", "awakening-gate", "insufficient-gold", "insufficient-shards", "insufficient-dream-essence", "duplicate-command"],
+  "acceptedEvent": "honviet:hero-upgrade-accepted",
+  "uiEventName": "honviet:upgrade-hero-request",
+  "ownership": {"validation": "application", "progressionRules": "HeroProgression", "execution": "legacy-handler", "persistence": "legacy-runtime"}
+}
