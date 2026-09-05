@@ -1,0 +1,8 @@
+{
+  "schema": "hon-viet-guild-shop-command/v1",
+  "command": "GuildShopBuy",
+  "requiredFields": ["commandId", "guildId", "itemKey", "cost"],
+  "acceptedEvent": "GuildShopBought",
+  "rejections": ["invalid-schema", "not-member", "unknown-item", "insufficient-contribution", "already-bought", "duplicate-command"],
+  "ownership": {"validation": "application", "rewardRoll": "legacy-runtime", "itemGrant": "legacy-runtime", "persistence": "legacy-runtime"}
+}

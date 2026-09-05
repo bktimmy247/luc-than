@@ -40,3 +40,4 @@ export * from './arena-command-bus.mjs';
 export * from './guild-mission-command-bus.mjs';
 export * from './guild-war-command-bus.mjs';
 export * from './guild-boss-command-bus.mjs';
+export * from './guild-shop-command-bus.mjs';
