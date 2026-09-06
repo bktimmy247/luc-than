@@ -70,7 +70,7 @@ html = html.replace(levelPattern, newLevel);
 
 const questPattern = /function claimQuest\(id\)\{[\s\S]*?\nfunction claimActMilestone/;
 if (!questPattern.test(html)) throw new Error('Quest claim function shape not found');
-const newQuest = \`function claimQuest(id,commandId){
+const newQuest = `function claimQuest(id,commandId){
   const commandKey=commandId || 'quest.claim:'+id+':'+(P.revision||0);
   const duplicate=hvReceiptForCommand(commandKey);
   if(duplicate) return duplicate.ok;
@@ -89,7 +89,7 @@ const newQuest = \`function claimQuest(id,commandId){
   if(!tx.duplicate) clanAddXp(5);
   return true;
 }
-function claimActMilestone\`;
+function claimActMilestone`;
 html = html.replace(questPattern, newQuest);
 
 const mailPattern = /function claimMail\(id\)\{[\s\S]*?\nfunction claimAllMail/;
