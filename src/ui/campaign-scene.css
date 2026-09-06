@@ -1,6 +1,6 @@
-body.hv-campaign-active{overflow:hidden!important;background:#182b2c!important}
+body.hv-campaign-active{overflow:hidden!important;background:#182b2c!important;filter:none!important;height:100dvh!important}
 body.hv-campaign-active #campaignScreen{visibility:hidden!important}
-#hvCampaignScene{--cs-ink:#263e38;--cs-muted:#69766b;--cs-gold:#c18a39;box-sizing:border-box;position:fixed;inset:0;z-index:100000;margin:auto;width:min(100%,620px);color:var(--cs-ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4eddb;box-shadow:0 0 100px #081714aa;isolation:isolate}
+#hvCampaignScene{--cs-ink:#263e38;--cs-muted:#69766b;--cs-gold:#c18a39;box-sizing:border-box;position:fixed;inset:0;z-index:100000;margin:auto;width:min(100vw,620px);height:100dvh;color:var(--cs-ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4eddb;box-shadow:0 0 100px #081714aa;isolation:isolate}
 #hvCampaignScene *,#hvCampaignScene *:before,#hvCampaignScene *:after{box-sizing:border-box}
 #hvCampaignScene [hidden],#hvCampaignScene[hidden]{display:none!important}
 #hvCampaignScene button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -31,7 +31,7 @@ body.hv-campaign-active #campaignScreen{visibility:hidden!important}
 #hvCampaignScene .cs-milestones [aria-current] span{background:#e9c572;border-color:#a2722c;color:#613f1c;box-shadow:0 0 0 3px #f5e1a385}
 #hvCampaignScene .cs-milestones .is-complete span{background:#416f58;color:#fff8df;border-color:#416f58}
 #hvCampaignScene .cs-canvas{position:absolute;inset:40px 0 18px;width:100%;height:calc(100% - 58px);pointer-events:none}
-#hvCampaignScene .cs-field-caption{position:absolute;bottom:12px;left:17px;right:17px;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:#46624d}
+#hvCampaignScene .cs-field-caption{position:absolute;bottom:12px;left:17px;right:17px;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:#334f3d;text-shadow:0 1px 3px #fff9df,0 0 7px #fff9df}
 #hvCampaignScene .cs-live-dot{width:6px;height:6px;display:block;border-radius:50%;background:#4c8761;box-shadow:0 0 0 3px #5f8a5220}
 #hvCampaignScene .cs-field-caption button{margin-left:auto;padding:7px 10px;border-radius:6px;border:1px solid #9fa681;background:#f8f1dcdd;color:#435c46;font-size:10px}
 #hvCampaignScene .cs-content{padding:0 15px 8px;background:linear-gradient(#eee5cc,#f5efdf)}

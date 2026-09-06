@@ -168,6 +168,7 @@ function onSceneRoute(name) {
     if (sceneState.root) { sceneState.root.querySelector('dialog').close(); sceneState.root.hidden = true; }
     return;
   }
+  sceneState.draft = null; sceneState.checkpoint = null; sceneState.launching = false;
   renderScene(); sceneState.root.hidden = false;
   sceneState.root.querySelector('.cs-home').hidden = false;
   sceneState.root.querySelector('.cs-prepare').hidden = true;
