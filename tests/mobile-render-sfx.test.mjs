@@ -129,12 +129,18 @@ test('other MVP heroes reuse the loaded battle portrait renderer', () => {
   assert.ok(start >= 0 && end > start);
   const canvas = {}, mvp = { id: 'archer', name: 'Nữ Cung Thủ Tre', slot: 2, damage: 1552, alive: true };
   let rendered;
-  const context = vm.createContext({
-    heroFor: () => ({ archetype: 'ranged', accent: '#d7aa57' }),
-    paintAuthoredMvpPortrait: () => false,
+  const window = {};
+  const engine = vm.createContext({
+    window, HEROES: [{ id: 'archer', archetype: 'ranged', accent: '#d7aa57' }],
     drawReportPortrait: (target, entry) => { rendered = { target, entry }; },
-    TEAM_PLAYER: 'player', canvas, mvp
+    TEAM_PLAYER: 'player'
   });
+  const bridgeStart = battle.indexOf('  window.__HV_DRAW_MVP_PORTRAIT=');
+  const bridgeEnd = battle.indexOf("  resultPortraitRecord('ong_hang_pho',()=>{});", bridgeStart);
+  assert.ok(bridgeStart >= 0 && bridgeEnd > bridgeStart);
+  vm.runInContext(battle.slice(bridgeStart, bridgeEnd), engine);
+  // The result UI must not depend on engine lexical globals.
+  const context = vm.createContext({ window, canvas, mvp, paintAuthoredMvpPortrait: () => false });
   vm.runInContext(battle.slice(start, end) + '\npaintHero(canvas,mvp);', context);
   assert.equal(rendered.target, canvas);
   assert.equal(rendered.entry.unit.archetype, 'ranged');

@@ -66,6 +66,14 @@ if (!battle.includes(marker)) {
       context.fillStyle=unit.accent||'#d7aa57';context.font='700 42px Georgia';context.textAlign='center';context.textBaseline='middle';context.fillText(String(unit.name||'?').charAt(0),width/2,height/2);
     }; paint();
   }
+  // Keep engine-scoped heroes, atlases and team constants behind one drawing bridge.
+  window.__HV_DRAW_MVP_PORTRAIT=(canvas,m)=>{
+    const hero=HEROES.find(h=>String(h.id)===String(m?.id)||String(h.sourceId||h.id)===String(m?.sourceId||m?.id))||{};
+    drawReportPortrait(canvas,{
+      unit:{id:m?.id,sourceId:m?.sourceId||m?.id,name:m?.name||hero.name,slot:Number(m?.slot)||0,team:TEAM_PLAYER,hp:Number(m?.hp)||1,maxHp:Number(m?.maxHp)||1,archetype:hero.archetype||'balanced',accent:hero.accent||'#d7aa57'},
+      hero,rec:{damage:Number(m?.damage)||0,kills:Number(m?.kills)||0},alive:Boolean(m?.alive)
+    });
+  };
   resultPortraitRecord('ong_hang_pho',()=>{});
 `;
   battle = battle.slice(0, portraitStart) + portrait + battle.slice(portraitEnd);
@@ -115,11 +123,7 @@ if (!battle.includes(marker)) {
   const id=String(m?.sourceId||m?.id||'');
   if(id==='luc_anh'){drawLucAnhIdle(canvas);return;}
   if(paintAuthoredMvpPortrait(canvas,m))return;
-  const hero=heroFor(m);
-  drawReportPortrait(canvas,{
-   unit:{id:m?.id,sourceId:m?.sourceId||m?.id,name:m?.name||hero?.name,slot:Number(m?.slot)||0,team:TEAM_PLAYER,hp:Number(m?.hp)||1,maxHp:Number(m?.maxHp)||1,archetype:hero?.archetype||'balanced',accent:hero?.accent||'#d7aa57'},
-   hero:hero||{},rec:{damage:Number(m?.damage)||0,kills:Number(m?.kills)||0},alive:Boolean(m?.alive)
-  });
+  window.__HV_DRAW_MVP_PORTRAIT(canvas,m);
  }
 `;
   battle=battle.slice(0,integratedStart)+integratedPainter+battle.slice(integratedEnd);
