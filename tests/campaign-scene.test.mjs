@@ -52,6 +52,7 @@ function runtimeHarness() {
     window: { matchMedia: () => ({ matches: false }), addEventListener() {} },
     document: { readyState: 'loading', addEventListener() {} },
     P: player(), DATA: { heroes: catalog, chapters, daily: { chapterCost: 6, stamCap: 120 } },
+    OFFICIAL_ROSTER_12_IDS: Object.keys(catalog),
     chapterBattleSequence: sequence, refreshStamina() {}, toast() {}, prepareFormationChange,
     saveFormationCommand: () => ({ ok: true }), starts: 0,
     startChapter: () => runInContext('starts++; sceneState.active = false;', context)
@@ -87,4 +88,14 @@ test('changing row swaps the paired slots and keeps the exact three-by-three bat
   assert.equal(draft.filter(pick => pick.row === 'front').length, 3);
   assert.equal(draft.filter(pick => pick.row === 'back').length, 3);
   assert.deepEqual(swapCampaignRows(draft, 5), squad);
+});
+
+test('legacy chapter reward heroes do not enter the official preparation bench', () => {
+  const context = runtimeHarness();
+  context.DATA = { ...context.DATA, heroes: { ...catalog, legacy_reward: { name: 'Legacy reward' } } };
+  context.P.heroes.legacy_reward = { owned: true };
+  context.P.heroes.reserve.owned = false;
+  const ids = Array.from(runInContext('ownedSceneHeroIds()', context));
+  assert.deepEqual(ids, squad.map(pick => pick.id));
+  assert.deepEqual(replaceCampaignSlot(squad, 0, 'legacy_reward', ids), squad);
 });

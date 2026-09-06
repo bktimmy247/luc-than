@@ -20,6 +20,7 @@ const spriteSpecs = {
 };
 
 function currentCheckpoint() { return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence); }
+function ownedSceneHeroIds() { return OFFICIAL_ROSTER_12_IDS.filter(id => DATA.heroes[id] && P.heroes[id]?.owned); }
 function savedSceneSquad() {
   const picks = normalizeSquad(P.squad, P, true).map(pick => ({ ...pick }));
   // Use the combat owner's six-slot layout on copies, never change the save here.
@@ -200,7 +201,7 @@ function renderPreparation(focusSelector) {
   const draft = sceneState.draft; if (!draft) return;
   setSceneText('[data-prep-power]', sceneNumber(scenePower(draft)));
   sceneState.root.querySelector('[data-prep-slots]').innerHTML = draft.map((pick, index) => `<div class="cs-slot ${index === sceneState.slot ? 'is-selected' : ''}"><button class="cs-slot-pick" data-scene-slot="${index}" aria-pressed="${index === sceneState.slot}" aria-label="Vị trí ${index + 1}: ${escapeScene(DATA.heroes[pick.id].name)}"><span class="cs-slot-number">${index + 1}</span><img src="${escapeScene(portraitSrc(pick.id, 'card'))}" alt=""><b>${escapeScene(DATA.heroes[pick.id].name)}</b><small>Cấp ${heroLevel(pick.id)}</small></button><button class="cs-row" data-scene-row="${index}" aria-label="Đổi hàng của ${escapeScene(DATA.heroes[pick.id].name)}">${pick.row === 'front' ? 'Hàng trước' : 'Hàng sau'} ⇄</button></div>`).join('');
-  const owned = Object.keys(DATA.heroes).filter(id => P.heroes[id]?.owned);
+  const owned = ownedSceneHeroIds();
   setSceneText('[data-prep-owned-count]', owned.length + ' tướng');
   sceneState.root.querySelector('[data-prep-bench]').innerHTML = owned.map(id => `<button data-scene-hero="${escapeScene(id)}" class="cs-bench-hero ${draft.some(pick => pick.id === id) ? 'is-deployed' : ''}" aria-label="Đổi vị trí ${sceneState.slot + 1} thành ${escapeScene(DATA.heroes[id].name)}"><img src="${escapeScene(portraitSrc(id, 'card'))}" alt=""><b>${escapeScene(DATA.heroes[id].name)}</b><small>${draft.some(pick => pick.id === id) ? 'Đang ra trận' : 'Cấp ' + heroLevel(id)}</small></button>`).join('');
   updateLaunchState();
@@ -271,7 +272,7 @@ function sceneClick(event) {
   if (!sceneState.draft) return;
   if (button.hasAttribute('data-scene-slot')) { sceneState.slot = Number(button.dataset.sceneSlot); renderPreparation('[data-scene-slot="' + sceneState.slot + '"]'); }
   else if (button.hasAttribute('data-scene-row')) { const index = Number(button.dataset.sceneRow); sceneState.draft = swapCampaignRows(sceneState.draft, index); sceneState.slot = index < 3 ? index + 3 : index - 3; renderPreparation('[data-scene-row="' + sceneState.slot + '"]'); }
-  else if (button.dataset.sceneHero) { sceneState.draft = replaceCampaignSlot(sceneState.draft, sceneState.slot, button.dataset.sceneHero, Object.keys(DATA.heroes).filter(id => P.heroes[id]?.owned)); renderPreparation('[data-scene-hero="' + button.dataset.sceneHero + '"]'); }
+  else if (button.dataset.sceneHero) { sceneState.draft = replaceCampaignSlot(sceneState.draft, sceneState.slot, button.dataset.sceneHero, ownedSceneHeroIds()); renderPreparation('[data-scene-hero="' + button.dataset.sceneHero + '"]'); }
 }
 window.HonVietCampaignScene = Object.freeze({ render: renderScene, onRoute: onSceneRoute, prepare: openPreparation });
 // Preserve the existing AFK debug contract for saves and QA tools.
