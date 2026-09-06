@@ -6,6 +6,8 @@ import {
   TRANSACTION_CONTRACT_SCHEMA,
   executeLocalTransaction,
   getTransactionReceipt,
+  rewardToLedgerDelta,
+  settleRewardTransaction,
   validateTransactionRequest
 } from '../src/domain/transaction/receipt-contract.mjs';
 
@@ -41,6 +43,45 @@ test('successful transaction debits and records one receipt plus a ledger delta'
   assert.deepEqual(state.ledger[0].delta, { gold: -40 });
   assert.equal(state.ledger[0].source, 'hero.level-up');
   assert.equal(getTransactionReceipt(state, tx.receipt.commandId).status, 'success');
+});
+
+test('reward settlement applies reward once and records positive ledger delta', () => {
+  const state = fixture();
+  const tx = settleRewardTransaction({
+    state,
+    commandId: 'quest.claim:daily-1:4',
+    expectedRevision: 4,
+    reward: { gold: 50, gems: 2, shards: 3, shardHero: 'ong_hang_pho' },
+    source: 'quest.claim',
+    applyReward: reward => {
+      state.gold += reward.gold;
+      state.gems += reward.gems;
+      state.shards = state.shards || {};
+      state.shards[reward.shardHero] = reward.shards;
+    },
+    mutate: current => {
+      current.mail[0].claimed = true;
+      return { ok: true, questId: 'daily-1' };
+    },
+    now: 1234567891
+  });
+
+  assert.equal(tx.ok, true);
+  assert.deepEqual(rewardToLedgerDelta({
+    gold: 50, gems: 2, shards: 3, shardHero: 'ong_hang_pho'
+  }), {
+    gold: 50,
+    gems: 2,
+    'shards:ong_hang_pho': 3
+  });
+  assert.deepEqual(tx.receipt.delta, {
+    gold: 50,
+    gems: 2,
+    'shards:ong_hang_pho': 3
+  });
+  assert.deepEqual(state.ledger[0].delta, tx.receipt.delta);
+  assert.equal(state.gold, 150);
+  assert.equal(state.mail[0].claimed, true);
 });
 
 test('duplicate command returns the original receipt without running mutation twice', () => {
