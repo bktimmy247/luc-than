@@ -34,7 +34,7 @@ test('battle bridge protocol annotates every parent message and remains syntacti
   );
 
   const scriptBodies = [];
-  const scriptPattern = /<script[^>]*>([\\s\\S]*?)<\\/script>/g;
+  const scriptPattern = /<script[^>]*>([\s\S]*?)<\/script>/g;
   let scriptMatch;
   while ((scriptMatch = scriptPattern.exec(patched))) scriptBodies.push(scriptMatch[1]);
   for (const body of scriptBodies) new Function(body);
