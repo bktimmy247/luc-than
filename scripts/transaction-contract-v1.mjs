@@ -44,7 +44,7 @@ html = html.replace(
   '/* Hồn Việt R07: local transaction receipts */\n' + helper
 );
 
-const levelPattern = /function levelUpHero\(id\)\{[\\s\\S]*?\nfunction starUpHero/;
+const levelPattern = /function levelUpHero\(id\)\{[\s\S]*?\nfunction starUpHero/;
 if (!levelPattern.test(html)) throw new Error('Hero upgrade function shape not found');
 const newLevel = `function levelUpHero(id,commandId){
   const commandKey=commandId || 'hero.level-up:'+id+':'+(P.revision||0);
@@ -67,7 +67,7 @@ const newLevel = `function levelUpHero(id,commandId){
 function starUpHero`;
 html = html.replace(levelPattern, newLevel);
 
-const mailPattern = /function claimMail\(id\)\{[\\s\\S]*?\nfunction claimAllMail/;
+const mailPattern = /function claimMail\(id\)\{[\s\S]*?\nfunction claimAllMail/;
 if (!mailPattern.test(html)) throw new Error('Mail claim function shape not found');
 const newMail = `function claimMail(id,commandId){
   const commandKey=commandId || 'mail.claim:'+id+':'+(P.revision||0);
