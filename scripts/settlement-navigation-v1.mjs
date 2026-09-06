@@ -20,37 +20,37 @@ const hookPattern = /function applyLegacyMetaWinHooks\(payload\) \{[\s\S]*?\n  \
 if (!hookPattern.test(index)) throw new Error('Battle settlement hook marker not found');
 const newHooks = [
 'function applyLegacyMetaWinHooks(payload) {',
-'    const playerUnits=Array.isArray(payload.units)?payload.units.filter(u=>u&&u.team===\\'player\\'):[];',
+'    const playerUnits=Array.isArray(payload.units)?payload.units.filter(u=>u&&u.team==="player"):[];',
 '    const survivors=playerUnits.filter(u=>Number(u.hp)>0).length;',
-'    const petBond=typeof petBondActivity===\\'function\\'?petBondActivity(\\'battle\\',{win:Boolean(payload.win),alive:survivors,mode:ST.mode||null}):null;',
+'    const petBond=typeof petBondActivity==="function"?petBondActivity("battle",{win:Boolean(payload.win),alive:survivors,mode:ST.mode||null}):null;',
 '    if (!payload.win) return;',
-'    const payloadGold = Array.isArray(payload.rewards) ? payload.rewards.find(r=>r&&r.id===\\'gold\\') : null;',
-'    const gold = Math.max(0, Math.round(Number(payloadGold?.value) || (ST.mode === \\\"train\\\" ? 140 : 180)));',
-'    const battleSession=safeText(payload.sessionId,safeText(payload.battleId,\\'battle\\'));',
-'    const commandId=\\'battle.settlement:\\'+battleSession+\\':\\'+safeText(payload.battleId,\\'battle\\');',
+'    const payloadGold = Array.isArray(payload.rewards) ? payload.rewards.find(r=>r&&r.id==="gold") : null;',
+'    const gold = Math.max(0, Math.round(Number(payloadGold?.value) || (ST.mode === "train" ? 140 : 180)));',
+'    const battleSession=safeText(payload.sessionId,safeText(payload.battleId,"battle"));',
+'    const commandId="battle.settlement:"+battleSession+":"+safeText(payload.battleId,"battle");',
 '    const transaction=window.HonVietTransaction?.commit?.({',
 '      commandId,',
 '      transactionId:commandId,',
 '      reward:{gold},',
-'      source:\\'battle.settlement\\',',
-'      mutate:()=>({ok:true,battleId:safeText(payload.battleId,\\'battle\\'),win:true})',
+'      source:"battle.settlement",',
+'      mutate:()=>({ok:true,battleId:safeText(payload.battleId,"battle"),win:true})',
 '    });',
 '    if (!transaction?.ok) {',
-'      if (typeof toast===\\'function\\') toast(\\'Kết quả trận chưa được lưu; chưa phát phần thưởng.\\');',
+'      if (typeof toast==="function") toast("Kết quả trận chưa được lưu; chưa phát phần thưởng.");',
 '      return;',
 '    }',
-'    if (!transaction.duplicate && typeof questProgress === \\\"function\\\") {',
-'      questProgress(\\\"win\\\", 1);',
+'    if (!transaction.duplicate && typeof questProgress === "function") {',
+'      questProgress("win", 1);',
 '      const signatureCount = Math.max(0, Math.round(payload.playerSignatureActions || 0));',
-'      if (signatureCount) questProgress(\\\"skill\\\", signatureCount);',
-'      if (ST.mode === \\\"train\\\") questProgress(\\\"train\\\", 1);',
+'      if (signatureCount) questProgress("skill", signatureCount);',
+'      if (ST.mode === "train") questProgress("train", 1);',
 '    }',
-'    if (typeof refreshResbar === \\\"function\\\") refreshResbar();',
-'    if (typeof toast === \\\"function\\\") toast(\\\"Thắng trận bằng engine Hồn Việt · +🪙 \\\"+gold+(typeof petBondSuffix===\\\"function\\\"?petBondSuffix(petBond):\\\"\\\"));',
+'    if (typeof refreshResbar === "function") refreshResbar();',
+'    if (typeof toast === "function") toast("Thắng trận bằng engine Hồn Việt · +🪙 "+gold+(typeof petBondSuffix==="function"?petBondSuffix(petBond):""));',
 '  }',
 '',
 '  function closeOverlay'
-].join("\\n");
+].join("\n");
 index = index.replace(hookPattern, newHooks);
 
 if (index.includes('id="samkok-r08-settlement-navigation"')) {
@@ -98,8 +98,8 @@ const controller = [
 '  window.HonVietSettlementController=Object.freeze({state:()=>({...status})});',
 '})();',
 '</script>'
-].join("\\n");
+].join("\n");
 if (!index.includes('</body>')) throw new Error('Document body marker not found');
-index = index.replace('</body>', controller + '\\n</body>');
+index = index.replace('</body>', controller + '\n</body>');
 writeFileSync(indexPath, index);
 console.log('R08 settlement/navigation installed: protocol guard, one-result controller and reward commit');
