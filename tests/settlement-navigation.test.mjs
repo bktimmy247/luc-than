@@ -26,12 +26,18 @@ test('battle bridge protocol annotates every parent message and remains syntacti
   const messageCount = (battle.match(/parent\.postMessage\(\{/g) || []).length;
   assert.ok(messageCount >= 8);
 
-  const protocolPrefix = 'parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:';
+  const protocolPrefix = 'parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,';
   const patched = battle.split('parent.postMessage({').join(protocolPrefix);
   assert.equal(
     (patched.match(/schema:"hon-viet-battle\/v1"/g) || []).length,
     messageCount
   );
+
+  const scriptBodies = [];
+  const scriptPattern = /<script[^>]*>([\\s\\S]*?)<\\/script>/g;
+  let scriptMatch;
+  while ((scriptMatch = scriptPattern.exec(patched))) scriptBodies.push(scriptMatch[1]);
+  for (const body of scriptBodies) new Function(body);
 
   const scriptBodies = [];
   const scriptPattern = /<script[^>]*>([\s\S]*?)<\/script>/g;
