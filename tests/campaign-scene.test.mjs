@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
-import { campaignCheckpoint, replaceCampaignSlot } from '../src/domain/campaign/campaign-view.mjs';
+import { campaignCheckpoint, replaceCampaignSlot, swapCampaignRows } from '../src/domain/campaign/campaign-view.mjs';
 import { prepareFormationChange } from '../src/domain/hero/loadout.mjs';
 
 const chapters = [{ idx: 0, title: 'Mộng phố' }, { idx: 1, title: 'Bến sông' }, { idx: 2, title: 'Rừng thiêng' }];
@@ -78,4 +78,13 @@ test('a changed campaign cursor cancels preparation before any save or stamina c
   const context = runtimeHarness(); context.P.campaignStages[1] = 0;
   runInContext('cancelPreparation = () => { sceneState.draft = null; }; launchPreparedBattle();', context);
   assert.equal(context.starts, 0); assert.equal(runInContext('sceneState.draft', context), null);
+});
+
+test('changing row swaps the paired slots and keeps the exact three-by-three battle layout', () => {
+  const draft = swapCampaignRows(squad, 2);
+  assert.equal(draft[5].id, 'c'); assert.equal(draft[5].row, 'back');
+  assert.equal(draft[2].id, 'f'); assert.equal(draft[2].row, 'front');
+  assert.equal(draft.filter(pick => pick.row === 'front').length, 3);
+  assert.equal(draft.filter(pick => pick.row === 'back').length, 3);
+  assert.deepEqual(swapCampaignRows(draft, 5), squad);
 });

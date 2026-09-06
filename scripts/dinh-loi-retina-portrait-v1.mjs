@@ -115,9 +115,11 @@ if (!battle.includes(marker)) {
   const id=String(m?.sourceId||m?.id||'');
   if(id==='luc_anh'){drawLucAnhIdle(canvas);return;}
   if(paintAuthoredMvpPortrait(canvas,m))return;
-  const ctx=canvas.getContext('2d');if(!ctx)return;
-  const bg=ctx.createLinearGradient(0,0,0,canvas.height);bg.addColorStop(0,'#1d4b43');bg.addColorStop(1,'#110d0a');ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#f5df9a';ctx.font='900 28px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(m?.name||'Chiến tướng').slice(0,2),canvas.width/2,canvas.height/2);
+  const hero=heroFor(m);
+  drawReportPortrait(canvas,{
+   unit:{id:m?.id,sourceId:m?.sourceId||m?.id,name:m?.name||hero?.name,slot:Number(m?.slot)||0,team:TEAM_PLAYER,hp:Number(m?.hp)||1,maxHp:Number(m?.maxHp)||1,archetype:hero?.archetype||'balanced',accent:hero?.accent||'#d7aa57'},
+   hero:hero||{},rec:{damage:Number(m?.damage)||0,kills:Number(m?.kills)||0},alive:Boolean(m?.alive)
+  });
  }
 `;
   battle=battle.slice(0,integratedStart)+integratedPainter+battle.slice(integratedEnd);

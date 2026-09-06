@@ -1,5 +1,6 @@
 body.hv-campaign-active{overflow:hidden!important;background:#182b2c!important;filter:none!important;height:100dvh!important}
-body.hv-campaign-active #campaignScreen{visibility:hidden!important}
+body.hv-campaign-active>.wrap{visibility:hidden!important}
+body.hv-campaign-active #toast{z-index:100001}
 #hvCampaignScene{--cs-ink:#263e38;--cs-muted:#69766b;--cs-gold:#c18a39;box-sizing:border-box;position:fixed;inset:0;z-index:100000;margin:auto;width:min(100vw,620px);height:100dvh;color:var(--cs-ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4eddb;box-shadow:0 0 100px #081714aa;isolation:isolate}
 #hvCampaignScene *,#hvCampaignScene *:before,#hvCampaignScene *:after{box-sizing:border-box}
 #hvCampaignScene [hidden],#hvCampaignScene[hidden]{display:none!important}

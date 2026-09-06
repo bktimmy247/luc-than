@@ -27,3 +27,11 @@ export function replaceCampaignSlot(squad, index, heroId, ownedIds) {
   if (existing >= 0) draft[existing].id = previous;
   return draft;
 }
+
+// Match the combat board's three front / three back positions. A row change
+// exchanges the paired positions, so battle will not silently spill another hero.
+export function swapCampaignRows(squad, index) {
+  if (squad.length !== 6 || !Number.isInteger(index) || index < 0 || index > 5) return squad.map(pick => ({ ...pick }));
+  const target = index < 3 ? index + 3 : index - 3;
+  return replaceCampaignSlot(squad, target, squad[index].id, squad.map(pick => pick.id));
+}

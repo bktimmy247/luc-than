@@ -122,6 +122,27 @@ test('integrated victory result paints authored Ông Phở MVP art', () => {
   assert.match(builtBattle, /paintAuthoredMvpPortrait/);
 });
 
+test('other MVP heroes reuse the loaded battle portrait renderer', () => {
+  const battle = read('dist/battle.html');
+  const start = battle.indexOf(' function paintHero(canvas,m){');
+  const end = battle.indexOf(' function nav(target){', start);
+  assert.ok(start >= 0 && end > start);
+  const canvas = {}, mvp = { id: 'archer', name: 'Nữ Cung Thủ Tre', slot: 2, damage: 1552, alive: true };
+  let rendered;
+  const context = vm.createContext({
+    heroFor: () => ({ archetype: 'ranged', accent: '#d7aa57' }),
+    paintAuthoredMvpPortrait: () => false,
+    drawReportPortrait: (target, entry) => { rendered = { target, entry }; },
+    TEAM_PLAYER: 'player', canvas, mvp
+  });
+  vm.runInContext(battle.slice(start, end) + '\npaintHero(canvas,mvp);', context);
+  assert.equal(rendered.target, canvas);
+  assert.equal(rendered.entry.unit.archetype, 'ranged');
+  assert.equal(rendered.entry.unit.slot, 2);
+  assert.equal(rendered.entry.unit.name, mvp.name);
+  assert.equal(rendered.entry.rec.damage, 1552);
+});
+
 test('roster portal has one grid scroll owner and explicit visibility on route changes', () => {
   const ui = read('src/ui/hero-roster-runtime.js'), css = read('scripts/hero-roster-phase-a-v4.mjs');
   assert.match(ui, /document\.body\.append\(root\)/);
