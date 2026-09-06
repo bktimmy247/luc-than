@@ -27,6 +27,47 @@ function failure(code, message, extra = {}) {
   return { ok: false, code, message, ...extra };
 }
 
+function normalizeLedgerDelta(delta) {
+  if (delta === null || delta === undefined) {
+    return { ok: true, value: null };
+  }
+  if (!isRecord(delta)) {
+    return failure('INVALID_LEDGER_DELTA', 'Ledger delta không hợp lệ.');
+  }
+
+  const normalized = {};
+  for (const [resource, rawAmount] of Object.entries(delta)) {
+    const amount = Number(rawAmount);
+    if (!Number.isInteger(amount) || !Number.isFinite(amount)) {
+      return failure('INVALID_LEDGER_DELTA', 'Ledger delta không hợp lệ.', { resource });
+    }
+    if (amount !== 0) normalized[resource] = amount;
+  }
+  return { ok: true, value: normalized };
+}
+
+export function rewardToLedgerDelta(reward) {
+  if (!isRecord(reward)) return {};
+  const delta = {};
+  for (const resource of ['gold', 'gems', 'tinh', 'hoat']) {
+    const amount = Number(reward[resource] ?? 0);
+    if (Number.isInteger(amount) && Number.isFinite(amount) && amount !== 0) {
+      delta[resource] = amount;
+    }
+  }
+  const shards = Number(reward.shards ?? 0);
+  if (
+    Number.isInteger(shards) &&
+    Number.isFinite(shards) &&
+    shards !== 0 &&
+    typeof reward.shardHero === 'string' &&
+    reward.shardHero
+  ) {
+    delta['shards:' + reward.shardHero] = shards;
+  }
+  return delta;
+}
+
 export function validateTransactionRequest({
   commandId,
   expectedRevision = null,
@@ -108,6 +149,7 @@ export function executeLocalTransaction({
   expectedRevision = null,
   cost = {},
   balances = {},
+  delta = null,
   source = 'unknown',
   reason = 'mutation',
   mutate,
@@ -137,6 +179,12 @@ export function executeLocalTransaction({
     balances
   });
   if (!validation.ok) return validation;
+
+  const normalizedDelta = normalizeLedgerDelta(delta);
+  if (!normalizedDelta.ok) return normalizedDelta;
+  const ledgerDelta = normalizedDelta.value ?? Object.fromEntries(
+    Object.entries(validation.cost).map(([resource, amount]) => [resource, -amount])
+  );
 
   let snapshot;
   try {
@@ -173,6 +221,7 @@ export function executeLocalTransaction({
       source,
       reason,
       cost: cloneJson(validation.cost),
+      delta: cloneJson(ledgerDelta),
       result: cloneJson(result ?? { ok: true }),
       revision,
       createdAt
@@ -190,15 +239,11 @@ export function executeLocalTransaction({
     }
     state.receipts = receipts;
 
-    const delta = {};
-    for (const [resource, amount] of Object.entries(validation.cost)) {
-      delta[resource] = -amount;
-    }
     const ledger = Array.isArray(state.ledger) ? state.ledger : [];
     ledger.push({
       commandId,
       transactionId: receipt.transactionId,
-      delta,
+      delta: cloneJson(ledgerDelta),
       reason,
       source,
       rulesVersion: TRANSACTION_CONTRACT_SCHEMA,
@@ -221,4 +266,44 @@ export function executeLocalTransaction({
     try { restoreStateInPlace(state, snapshot); } catch {}
     return failure('TRANSACTION_FAILED', 'Giao dịch không hoàn tất.');
   }
+}
+
+export function settleRewardTransaction({
+  state,
+  commandId,
+  transactionId = commandId,
+  expectedRevision = null,
+  reward = {},
+  applyReward,
+  source = 'unknown',
+  mutate,
+  now = Date.now(),
+  receiptLimit = RECEIPT_LIMIT,
+  ledgerLimit = LEDGER_LIMIT
+} = {}) {
+  if (typeof applyReward !== 'function') {
+    return failure('MISSING_REWARD_APPLIER', 'Thiếu bộ áp dụng phần thưởng.');
+  }
+
+  return executeLocalTransaction({
+    state,
+    commandId,
+    transactionId,
+    expectedRevision,
+    source,
+    reason: 'reward',
+    delta: rewardToLedgerDelta(reward),
+    mutate: current => {
+      const applied = applyReward(reward, current);
+      if (applied === false) {
+        return failure('REWARD_REJECTED', 'Phần thưởng chưa được áp dụng.');
+      }
+      return typeof mutate === 'function'
+        ? mutate(current)
+        : { ok: true, reward: cloneJson(reward) };
+    },
+    now,
+    receiptLimit,
+    ledgerLimit
+  });
 }
