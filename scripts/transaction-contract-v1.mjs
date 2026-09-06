@@ -21,14 +21,15 @@ const helper = `function hvReceiptForCommand(commandId){
   const receipt = getTransactionReceipt(P,commandId);
   return receipt ? {ok:receipt.status==='success',duplicate:true,receipt,result:receipt.result} : null;
 }
-function hvRunCommittedTransaction({commandId,cost={},balances={},source,reason,mutate}){
+function hvRunCommittedTransaction({commandId,cost={},balances={},source,reason,reward,applyRewardFn,mutate}){
   let before;
   try { before=JSON.stringify(P); } catch(e) {
     return {ok:false,code:'STATE_NOT_SERIALIZABLE',message:'Không thể chuẩn bị giao dịch.'};
   }
-  const tx=executeLocalTransaction({
-    state:P,commandId,expectedRevision:P?.revision,cost,balances,source,reason,mutate
-  });
+  const txOptions={state:P,commandId,expectedRevision:P?.revision,cost,balances,source,reason,mutate};
+  const tx=reward
+    ? settleRewardTransaction({...txOptions,reward,applyReward:applyRewardFn||applyReward})
+    : executeLocalTransaction(txOptions);
   if(!tx.ok || tx.duplicate) return tx;
   if(typeof persist!=='function' || !persist()){
     try { P=JSON.parse(before); } catch(e) {}
@@ -67,6 +68,30 @@ const newLevel = `function levelUpHero(id,commandId){
 function starUpHero`;
 html = html.replace(levelPattern, newLevel);
 
+const questPattern = /function claimQuest\(id\)\{[\s\S]*?\nfunction claimActMilestone/;
+if (!questPattern.test(html)) throw new Error('Quest claim function shape not found');
+const newQuest = \`function claimQuest(id,commandId){
+  const commandKey=commandId || 'quest.claim:'+id+':'+(P.revision||0);
+  const duplicate=hvReceiptForCommand(commandKey);
+  if(duplicate) return duplicate.ok;
+  const q=P.daily.quests.find(x=>x.id===id), def=DATA.daily.quests.find(x=>x.id===id);
+  if(!q||!def||q.claimed||q.progress<def.goal) return false;
+  const tx=hvRunCommittedTransaction({
+    commandId:commandKey,source:'quest.claim',reason:'reward',
+    reward:def.reward,applyRewardFn:applyReward,
+    mutate:()=>{
+      q.claimed=true;
+      P.daily.activityPoints=(P.daily.activityPoints||0)+def.pts;
+      return {ok:true,questId:id};
+    }
+  });
+  if(!tx.ok) return false;
+  if(!tx.duplicate) clanAddXp(5);
+  return true;
+}
+function claimActMilestone\`;
+html = html.replace(questPattern, newQuest);
+
 const mailPattern = /function claimMail\(id\)\{[\s\S]*?\nfunction claimAllMail/;
 if (!mailPattern.test(html)) throw new Error('Mail claim function shape not found');
 const newMail = `function claimMail(id,commandId){
@@ -77,7 +102,8 @@ const newMail = `function claimMail(id,commandId){
   if(!m||m.claimed) return false;
   const tx=hvRunCommittedTransaction({
     commandId:commandKey,source:'mail.claim',reason:'reward',
-    mutate:()=>{ if(m.reward) applyReward(m.reward); m.claimed=true; return {ok:true,mailId:id}; }
+    reward:m.reward,applyRewardFn:applyReward,
+    mutate:()=>{ m.claimed=true; return {ok:true,mailId:id}; }
   });
   if(!tx.ok) return false;
   refreshResbar();
