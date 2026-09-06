@@ -206,6 +206,7 @@ test('static build wires the contract after the save contract and patches both s
 
   assert.match(patch, /executeLocalTransaction/);
   assert.match(patch, /function levelUpHero\(id,commandId\)/);
+  assert.match(patch, /function claimQuest\(id,commandId\)/);
   assert.match(patch, /function claimMail\(id,commandId\)/);
   assert.match(build, /await import\('\.\/save-contract-v1\.mjs'\);/);
   assert.match(build, /await import\('\.\/transaction-contract-v1\.mjs'\);/);
