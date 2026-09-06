@@ -131,7 +131,7 @@ test('other MVP heroes reuse the loaded battle portrait renderer', () => {
   let rendered;
   const window = {};
   const engine = vm.createContext({
-    window, HEROES: [{ id: 'archer', archetype: 'ranged', accent: '#d7aa57' }],
+    window, HEROES: [{ id: 'archer', sourceId: 'cung_thu_tre', archetype: 'ranged', accent: '#d7aa57' }],
     drawReportPortrait: (target, entry) => { rendered = { target, entry }; },
     TEAM_PLAYER: 'player'
   });
@@ -144,9 +144,15 @@ test('other MVP heroes reuse the loaded battle portrait renderer', () => {
   vm.runInContext(battle.slice(start, end) + '\npaintHero(canvas,mvp);', context);
   assert.equal(rendered.target, canvas);
   assert.equal(rendered.entry.unit.archetype, 'ranged');
+  assert.equal(rendered.entry.unit.sourceId, 'cung_thu_tre');
   assert.equal(rendered.entry.unit.slot, 2);
   assert.equal(rendered.entry.unit.name, mvp.name);
   assert.equal(rendered.entry.rec.damage, 1552);
+  const sourcesStart = battle.indexOf('  const RESULT_PORTRAIT_SOURCES=');
+  const sourcesEnd = battle.indexOf('  const RESULT_PORTRAIT_CACHE=', sourcesStart);
+  const sources = vm.runInNewContext(battle.slice(sourcesStart, sourcesEnd) + '\nRESULT_PORTRAIT_SOURCES');
+  assert.equal(sources.cung_thu_tre, 'assets/heroes-concept/crops/ranger-00.png');
+  for (const source of Object.values(sources)) assert.ok(readFileSync(new URL('../' + source, import.meta.url)).length > 0);
 });
 
 test('roster portal has one grid scroll owner and explicit visibility on route changes', () => {
