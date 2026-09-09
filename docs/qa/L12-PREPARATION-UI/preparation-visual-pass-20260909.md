@@ -19,7 +19,7 @@ Lát cắt này tiếp tục đúng luồng chủ dự án đã mô tả: Chinh 
 - Documentation commit: `26cf0b31850f17e7d21e08b2b73562726cb44064`
 - Files: `src/ui/campaign-scene.js`, `src/ui/campaign-scene.css`
 - Preview: https://luc-than-ofuzhksre-cuong-duc-ai-s-projects.vercel.app
-- Deployment: `dpl_2J4qafuJBCUFqitf9ygBoNhLCgv3`, READY, exact branch-head SHA verified.
+- Deployment: `dpl_2J4qafuJBCUFqitf9ygBoNhLCgv3`, READY, exact source commit and documentation parent SHA verified; later evidence-only commits do not change this preview.
 - Vercel build log: Build Completed in 5s.
 
 ## Review status
