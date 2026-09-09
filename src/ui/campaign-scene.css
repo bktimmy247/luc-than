@@ -142,3 +142,43 @@ body.hv-campaign-active #toast{z-index:100001}
 #hvCampaignScene .cs-primary{border:0;border-radius:0;box-shadow:none;background:transparent url('assets/ui/campaign-v1/bronze-button-v1.webp') center/100% 180% no-repeat;color:#5c3b13;text-shadow:0 1px #ffeb99;min-height:48px}
 #hvCampaignScene .cs-opponent{background:transparent url('assets/ui/campaign-v1/jade-paper-panel-v1.webp') center/100% 100% no-repeat;border:0;border-radius:0;padding:20px}
 #hvCampaignScene .cs-receipt{background:transparent url('assets/ui/campaign-v1/jade-paper-panel-v1.webp') center/100% 100% no-repeat;border:0;border-radius:0;padding:28px 23px 24px}
+
+/* L12 preparation visual pass: keep the reference battlefield readable while the DOM owns controls. */
+#hvCampaignScene .cs-prep-header{display:grid;grid-template-columns:44px minmax(70px,1fr) auto auto;align-items:center;gap:9px;min-height:72px;padding:9px 11px;background:linear-gradient(115deg,#f7e8bf 0%,#e8e2c9 45%,#dce8d8 100%);border-bottom:1px solid #b59a5c;box-shadow:0 3px 12px #2e3b2b22}
+#hvCampaignScene .cs-prep-heading{min-width:0}
+#hvCampaignScene .cs-prep-heading h2{font-size:20px;line-height:1.05;color:#503c20}
+#hvCampaignScene .cs-prep-heading span{display:block;max-width:132px;margin-top:4px;overflow:hidden;color:#7c765d;font-size:9px;line-height:1.15;text-overflow:ellipsis;white-space:nowrap}
+#hvCampaignScene .cs-prep-matchup{display:flex;align-items:center;gap:5px;min-width:116px;padding:5px 7px;border:1px solid #c2aa6c;border-radius:13px;background:#fff8df99;box-shadow:inset 0 1px #fff8}
+#hvCampaignScene .cs-prep-side{display:grid;min-width:43px;gap:2px;text-align:center}
+#hvCampaignScene .cs-prep-side small{color:#627459;font-size:7px;font-weight:800;letter-spacing:.08em}
+#hvCampaignScene .cs-prep-side b{color:#6a451d;font-size:12px;line-height:1}
+#hvCampaignScene .cs-prep-side-enemy b{color:#8d3e32}
+#hvCampaignScene .cs-prep-vs{color:#b1863b;font-size:9px;font-weight:900}
+#hvCampaignScene .cs-prep-header .cs-team-count{margin-left:0;padding:5px 6px;border:1px solid #bba06a;border-radius:11px;background:#fff7df;color:#607255;font-size:10px}
+#hvCampaignScene .cs-battlefield{border-bottom:1px solid #b3a77d;box-shadow:inset 0 -25px 40px #101b1b1c}
+#hvCampaignScene .cs-field-unit{border-radius:50%;transition:filter .16s ease,transform .16s ease}
+#hvCampaignScene .cs-field-unit::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:7px;border-radius:50%;background:#0d1e1c66;box-shadow:0 0 0 1px #f4d27d55}
+#hvCampaignScene .cs-field-unit.is-selected{filter:drop-shadow(0 0 7px #ffdb68);transform:translate(-50%,-100%) scale(1.04)}
+#hvCampaignScene .cs-field-unit.is-selected span{background:#6b4b1fcc;color:#fff5ca}
+#hvCampaignScene .cs-bench{padding-top:2px}
+#hvCampaignScene .cs-bench-hero{min-height:105px;border:1px solid #b88a3e;border-radius:10px;background:linear-gradient(155deg,#fff3c9,#e9d6a2);box-shadow:0 3px 7px #3d2a1426;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+#hvCampaignScene .cs-bench-hero:active{transform:translateY(1px) scale(.98)}
+#hvCampaignScene .cs-bench-hero.is-deployed{border-color:#5e9a61;background:linear-gradient(155deg,#e4efcf,#bbd5af);box-shadow:0 0 0 2px #79c76b66,0 3px 8px #345b302e}
+#hvCampaignScene .cs-bench-hero img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;background:#d5c08d}
+#hvCampaignScene .cs-bench-hero b{padding:2px 3px 0;color:#4c3b22;font-size:9px}
+#hvCampaignScene .cs-bench-hero small{padding-bottom:3px;color:#6c745b;font-size:8px}
+#hvCampaignScene .cs-bench-rank,#hvCampaignScene .cs-bench-element{position:absolute;z-index:1;top:4px;display:grid;place-items:center;min-width:19px;height:19px;padding:0 3px;border:1px solid #f5d278;border-radius:6px;background:#a94635dd;color:#fff5d0;font-size:8px;font-weight:900;line-height:1}
+#hvCampaignScene .cs-bench-rank{left:4px}
+#hvCampaignScene .cs-bench-element{right:4px;border-color:#d5e4cc;background:#325f51dd;font-size:7px}
+#hvCampaignScene .cs-deployed-tick{inset:0 0 28%;font-size:clamp(26px,8vw,50px);line-height:1}
+#hvCampaignScene .cs-bench-hero.is-deployed .cs-deployed-tick{background:#1f8f3c22;text-shadow:0 2px 4px #173b1c}
+@media(max-width:360px){
+  #hvCampaignScene .cs-prep-header{grid-template-columns:40px minmax(58px,1fr) auto auto;gap:5px;padding-inline:8px}
+  #hvCampaignScene .cs-prep-heading h2{font-size:17px}
+  #hvCampaignScene .cs-prep-heading span{max-width:86px}
+  #hvCampaignScene .cs-prep-matchup{min-width:98px;gap:2px;padding-inline:4px}
+  #hvCampaignScene .cs-prep-side{min-width:35px}
+  #hvCampaignScene .cs-prep-side b{font-size:10px}
+  #hvCampaignScene .cs-prep-header .cs-team-count{font-size:9px;padding-inline:4px}
+  #hvCampaignScene .cs-bench-hero{min-height:92px}
+}

@@ -42,6 +42,17 @@ function savedSceneSquad() {
   return picks.sort((a, b) => a.slot - b.slot).map(({ id, row }) => ({ id, row }));
 }
 function scenePower(squad) { return squad.reduce((sum, pick) => sum + heroPower(pick.id), 0); }
+function preparationEnemyPower() {
+  return preparationEnemies().reduce((sum, enemy) => {
+    const explicit = Number(enemy.power ?? enemy.combatPower ?? enemy.fightPower);
+    if (Number.isFinite(explicit) && explicit > 0) return sum + explicit;
+    return sum + (DATA.heroes[enemy.id] ? heroPower(enemy.id) : 0);
+  }, 0);
+}
+function preparationEnemyNames() {
+  const names = [...new Set(preparationEnemies().map(enemy => enemy.name).filter(Boolean))];
+  return names.length ? names.join(' · ') : 'Đối thủ trên mộng lộ';
+}
 function setSceneText(selector, value) { const el = sceneState.root?.querySelector(selector); if (el && el.textContent !== String(value)) el.textContent = value; }
 function imageForScene(src) {
   let image = sceneImages.get(src);
@@ -232,7 +243,7 @@ function observeSceneCanvas() {
 }
 function mountPreparationView() {
   const panel = sceneState.root.querySelector('.cs-prepare');
-  panel.innerHTML = `<header class="cs-prep-header"><button class="cs-back" data-scene-action="cancel" aria-label="Về Chinh chiến">‹</button><div><small data-prep-stage></small><h2 id="csPrepareTitle">Bày trận</h2></div><span>Lực chiến <b data-prep-power></b></span><b class="cs-team-count"></b></header>
+  panel.innerHTML = `<header class="cs-prep-header"><button class="cs-back" data-scene-action="cancel" aria-label="Về Chinh chiến">‹</button><div class="cs-prep-heading"><small data-prep-stage></small><h2 id="csPrepareTitle">Bày trận</h2><span data-prep-enemy-name>Đối thủ trên mộng lộ</span></div><div class="cs-prep-matchup" aria-label="So sánh lực chiến"><div class="cs-prep-side"><small>BẠN</small><b data-prep-power>0</b></div><span class="cs-prep-vs" aria-hidden="true">VS</span><div class="cs-prep-side cs-prep-side-enemy"><small>ĐỐI THỦ</small><b data-prep-enemy-power>0</b></div></div><b class="cs-team-count">0 / 6</b></header>
     <div class="cs-battlefield"><div data-prep-slots class="cs-slots"></div><div class="cs-enemy-labels" data-prep-enemy-labels></div></div>
     <div class="cs-prep-scroll"><p class="cs-instruction">Bấm tích xanh để gỡ tướng. Chọn dự bị để thêm. Kéo tướng trên sân để đổi chỗ.</p><div class="cs-element-filter" role="group" aria-label="Lọc hệ"></div><div class="cs-bench" data-prep-bench></div></div>
     <footer class="cs-prep-footer"><p data-prep-status role="status"></p><div class="cs-prep-actions"><button class="cs-primary" data-scene-action="quick">Ra trận nhanh</button><button class="cs-primary" data-scene-action="launch">Xuất chiến</button></div><small>Đội hình được lưu khi Xuất chiến.</small></footer>`;
@@ -275,7 +286,8 @@ function renderPreparationField() {
   setSceneText('.cs-team-count', draft.length + ' / 6');
   sceneState.root.querySelector('[data-prep-slots]').innerHTML = draft.map((pick,index) => {
     const rowIndex = counts[pick.row]++;
-    return `<button class="cs-field-unit" data-scene-slot="${index}" style="left:${pick.row === 'front' ? 35 : 12}%;top:${38 + rowIndex * 27}%" aria-label="Đổi vị trí ${escapeScene(DATA.heroes[pick.id].name)}"><span>${'★'.repeat(heroStars(pick.id))} · Lv${heroLevel(pick.id)}</span><small>${escapeScene(DATA.heroes[pick.id].name)}</small></button>`;
+    const selected = sceneState.slot === index;
+    return `<button class="cs-field-unit${selected ? ' is-selected' : ''}" data-scene-slot="${index}" style="left:${pick.row === 'front' ? 35 : 12}%;top:${38 + rowIndex * 27}%" aria-pressed="${selected}" aria-label="Đổi vị trí ${escapeScene(DATA.heroes[pick.id].name)}"><span>${'★'.repeat(heroStars(pick.id))} · Lv${heroLevel(pick.id)}</span><small>${escapeScene(DATA.heroes[pick.id].name)}</small></button>`;
   }).join('');
   const enemyCounts = { front: 0, back: 0 };
   sceneState.root.querySelector('[data-prep-enemy-labels]').innerHTML = preparationEnemies().map(enemy => {
@@ -352,10 +364,18 @@ function openPreparation() {
 function renderPreparation(focusSelector) {
   const draft = sceneState.draft; if (!draft) return;
   setSceneText('[data-prep-power]', sceneNumber(scenePower(draft)));
+  setSceneText('[data-prep-enemy-power]', sceneNumber(preparationEnemyPower()));
+  setSceneText('[data-prep-enemy-name]', preparationEnemyNames());
 
   const owned = ownedSceneHeroIds();
   setSceneText('[data-prep-owned-count]', owned.length + ' tướng');
-  sceneState.root.querySelector('[data-prep-bench]').innerHTML = owned.map(id => `<button data-scene-hero="${escapeScene(id)}" class="cs-bench-hero ${draft.some(pick => pick.id === id) ? 'is-deployed' : ''}" aria-label="Đổi vị trí ${sceneState.slot + 1} thành ${escapeScene(DATA.heroes[id].name)}"><img src="${escapeScene(portraitSrc(id, 'card'))}" alt=""><b>${escapeScene(DATA.heroes[id].name)}</b><small>${draft.some(pick => pick.id === id) ? 'Đang ra trận' : 'Cấp ' + heroLevel(id)}</small></button>`).join('');
+  sceneState.root.querySelector('[data-prep-bench]').innerHTML = owned.map(id => {
+    const hero = DATA.heroes[id] || {};
+    const deployed = draft.some(pick => pick.id === id);
+    const grade = typeof hero.grade === 'string' ? hero.grade : typeof hero.rank === 'string' ? hero.rank : '';
+    const element = HE[hero.he]?.nm || hero.he || '';
+    return `<button data-scene-hero="${escapeScene(id)}" class="cs-bench-hero ${deployed ? 'is-deployed' : ''}" aria-pressed="${deployed}" aria-label="${deployed ? 'Gỡ ' : 'Ra trận '} ${escapeScene(hero.name)}"><span class="cs-bench-rank" aria-hidden="true">${escapeScene(grade)}</span><span class="cs-bench-element" aria-hidden="true">${escapeScene(element)}</span><img src="${escapeScene(portraitSrc(id, 'card'))}" alt=""><b>${escapeScene(hero.name)}</b><small>${deployed ? 'Đang ra trận' : 'Cấp ' + heroLevel(id)}</small></button>`;
+  }).join('');
   updateLaunchState();
   renderPreparationField();
   if (focusSelector) sceneState.root.querySelector(focusSelector)?.focus();
