@@ -13,6 +13,13 @@ const sceneDiagnosticsEnabled = (() => {
 })();
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let preparationDrag = null, suppressSlotClick = false;
+function clearPreparationDrag() {
+  const drag = preparationDrag;
+  preparationDrag = null;
+  // Release after clearing the owner: capture loss can fire during cleanup.
+  if (drag?.button.hasPointerCapture(drag.pointer)) drag.button.releasePointerCapture(drag.pointer);
+  if (drag?.moved && reducedMotion.matches) drawScene(performance.now());
+}
 function preparationEnemies() {
   const encounter = DATA.encounters[sceneState.checkpoint?.battleId];
   return Array.isArray(encounter) ? encounter.slice(0,6).map(enemy => ({ ...enemy, id: enemy.sourceHeroId || enemy.heroId || enemy.id, enemy: true })) : [];
@@ -246,9 +253,9 @@ function mountPreparationView() {
   }
   panel.addEventListener('pointerdown', event => {
     const button = event.target.closest('[data-scene-slot]');
-    if (!button || event.button !== 0 || !sceneState.draft) return;
+    if (!button || event.button !== 0 || event.isPrimary === false || preparationDrag || !sceneState.draft) return;
     suppressSlotClick = false;
-    preparationDrag = { pointer: event.pointerId, from: Number(button.dataset.sceneSlot), heroId: sceneState.draft[Number(button.dataset.sceneSlot)]?.id, x: event.clientX, y: event.clientY, moved: false };
+    preparationDrag = { pointer: event.pointerId, button, from: Number(button.dataset.sceneSlot), heroId: sceneState.draft[Number(button.dataset.sceneSlot)]?.id, x: event.clientX, y: event.clientY, moved: false };
     button.setPointerCapture(event.pointerId);
   });
   panel.addEventListener('pointermove', event => {
@@ -258,8 +265,10 @@ function mountPreparationView() {
     if (preparationDrag.moved) { event.preventDefault(); if (reducedMotion.matches) drawScene(performance.now()); }
   });
   panel.addEventListener('pointerup', event => {
-    const drag = preparationDrag; preparationDrag = null;
-    if (!drag || drag.pointer !== event.pointerId || !drag.moved || !sceneState.draft) return;
+    const drag = preparationDrag;
+    if (!drag || drag.pointer !== event.pointerId) return;
+    clearPreparationDrag();
+    if (!drag.moved || !sceneState.draft) return;
     suppressSlotClick = true;
     const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-scene-slot]');
     if (target) {
@@ -267,7 +276,9 @@ function mountPreparationView() {
       renderPreparation();
     }
   });
-  panel.addEventListener('pointercancel', () => { preparationDrag = null; });
+  const cancelDrag = event => { if (preparationDrag?.pointer === event.pointerId) clearPreparationDrag(); };
+  panel.addEventListener('pointercancel', cancelDrag);
+  panel.addEventListener('lostpointercapture', cancelDrag);
 }
 
 function renderPreparationField() {
@@ -312,7 +323,7 @@ function onSceneRoute(name) {
   sceneState.active = name === 'campaign';
   document.body.classList.toggle('hv-campaign-active', sceneState.active);
   if (!sceneState.active) {
-    preparationDrag = null; suppressSlotClick = false;
+    clearPreparationDrag(); suppressSlotClick = false;
     stopSceneClock(); sceneState.draft = null; sceneState.launching = false;
     sceneState.scope?.dispose(); sceneState.scope = null;
     if (sceneState.root) { sceneState.root.querySelector('dialog').close(); sceneState.root.hidden = true; }
@@ -370,7 +381,7 @@ function updateLaunchState() {
   setSceneText('[data-prep-status]', !validation.ok ? validation.message : !enough ? 'Cần thêm ' + (cost - P.stamina) + ' thể lực để xuất chiến.' : 'Sẵn sàng · thể lực hiện có ' + P.stamina + '/' + DATA.daily.stamCap);
 }
 function cancelPreparation() {
-  preparationDrag = null; suppressSlotClick = false;
+  clearPreparationDrag(); suppressSlotClick = false;
   sceneState.draft = null; sceneState.checkpoint = null;
   sceneState.root.querySelector('.cs-prepare').hidden = true;
   sceneState.root.querySelector('.cs-home').hidden = false;
