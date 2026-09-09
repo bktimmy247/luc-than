@@ -15,10 +15,11 @@ Lát cắt này tiếp tục đúng luồng chủ dự án đã mô tả: Chinh 
 ## Source và preview
 
 - Branch: `work/l12-preparation-ui-20260909`
-- Commit: `74b39762f048422932e2fe269fca6466e0e84982`
+- Source commit: `74b39762f048422932e2fe269fca6466e0e84982`
+- Documentation commit: `26cf0b31850f17e7d21e08b2b73562726cb44064`
 - Files: `src/ui/campaign-scene.js`, `src/ui/campaign-scene.css`
 - Preview: https://luc-than-ofuzhksre-cuong-duc-ai-s-projects.vercel.app
-- Deployment: `dpl_9GcBjsBi1oexxvAAHRwXmbYX3zxZ`, READY, exact SHA verified.
+- Deployment: `dpl_2J4qafuJBCUFqitf9ygBoNhLCgv3`, READY, exact branch-head SHA verified.
 - Vercel build log: Build Completed in 5s.
 
 ## Review status
