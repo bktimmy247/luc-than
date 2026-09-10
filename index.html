@@ -2209,10 +2209,14 @@ function rollQuests(){ return DATA.daily.quests.map(q=>({id:q.id,progress:0,clai
 
 function normalizeSquad(squad, owner, fill){
   const profile=owner||P||{}; const owned=profile.heroes||{}; const out=[]; const seen=new Set();
-  const source=Array.isArray(squad)?squad:[];
+  const source=Array.isArray(squad)?squad:[]; const usedSlots=new Set();
   for(const raw of source){ const id=String(raw&&raw.id||'');
     if(!id||seen.has(id)||!DATA.heroes[id]||!owned[id]||!owned[id].owned) continue;
-    seen.add(id); out.push({id,row:raw.row==='back'?'back':'front'}); if(out.length>=6) break; }
+    seen.add(id);
+    const pick={id,row:raw.row==='back'?'back':'front'};
+    const slot=Number(raw.slot);
+    if(Number.isInteger(slot)&&slot>=0&&slot<6&&!usedSlots.has(slot)){ pick.slot=slot; usedSlots.add(slot); }
+    out.push(pick); if(out.length>=6) break; }
   if(fill){
     const preferred=[...(defaultPlayer().squad||[]).map(x=>x.id),...Object.keys(DATA.heroes)];
     for(const id of preferred){ if(out.length>=6) break;
@@ -2691,10 +2695,11 @@ function formationSlotPos(side,i){ const ys=[130,240,350], front=i<3;
   return {x:side==='ally'?(front?300:175):(front?600:725),y:ys[i%3]+(front?14:-14)}; }
 function allySlotPos(i){ return formationSlotPos('ally',i); }
 function assignFormationSlots(list,side){ const slots=new Array(6), spill=[];
-  const front=list.filter(c=>c.row==='front'), back=list.filter(c=>c.row!=='front');
-  front.forEach((c,i)=>{ if(i<3) slots[i]=c; else spill.push(c); });
-  back.forEach((c,i)=>{ if(i<3) slots[i+3]=c; else spill.push(c); });
-  spill.forEach(c=>{ const i=slots.findIndex(x=>!x); if(i>=0) slots[i]=c; });
+  list.forEach(c=>{ const s=Number(c.slot); if(Number.isInteger(s)&&s>=0&&s<6&&!slots[s]) slots[s]=c; else spill.push(c); });
+  const leftover=[];
+  spill.filter(c=>c.row==='front').forEach(c=>{ const i=slots.findIndex((x,idx)=>!x&&idx<3); if(i>=0) slots[i]=c; else leftover.push(c); });
+  spill.filter(c=>c.row!=='front').forEach(c=>{ const i=slots.findIndex((x,idx)=>!x&&idx>=3); if(i>=0) slots[i]=c; else leftover.push(c); });
+  leftover.forEach(c=>{ const i=slots.findIndex(x=>!x); if(i>=0) slots[i]=c; });
   slots.forEach((c,i)=>{ if(!c) return; c.slot=i; c.row=i<3?'front':'back'; const p=formationSlotPos(side,i); c.x=p.x; c.y=p.y; }); }
 function assignAllySlots(){ assignFormationSlots(S.allies,'ally'); }
 function assignFoeSlots(){ assignFormationSlots(S.foes,'foe'); }

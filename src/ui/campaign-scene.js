@@ -71,9 +71,9 @@ function currentCheckpoint() { return campaignCheckpoint(P, DATA.chapters, chapt
 function ownedSceneHeroIds() { return OFFICIAL_ROSTER_12_IDS.filter(id => DATA.heroes[id] && P.heroes[id]?.owned); }
 function savedSceneSquad() {
   const picks = normalizeSquad(P.squad, P, false).map(pick => ({ ...pick }));
-  // Use the combat owner's six-slot layout on copies, never change the save here.
-  assignFormationSlots(picks, 'ally');
-  return picks.sort((a, b) => a.slot - b.slot).map(({ id, row }) => ({ id, row }));
+  // Combat copies may fill missing slots; keep authored holes when slot is unique.
+  if (!picks.every(pick => Number.isInteger(Number(pick.slot)))) assignFormationSlots(picks, 'ally');
+  return compactCampaignBoard(expandCampaignBoard(picks));
 }
 function scenePower(squad) { return squad.reduce((sum, pick) => sum + heroPower(pick.id), 0); }
 function setSceneText(selector, value) { const el = sceneState.root?.querySelector(selector); if (el && el.textContent !== String(value)) el.textContent = value; }
@@ -115,7 +115,12 @@ function drawScene(time) {
   const enemies = preparing ? preparationEnemies() : [];
   const picks = preparing ? [...sceneState.draft, ...enemies] : savedSceneSquad();
   const rowCounts = { front: 0, back: 0, enemyfront: 0, enemyback: 0 };
-  picks.map(pick => ({ ...pick, rowIndex: rowCounts[(pick.enemy ? 'enemy' : '') + pick.row]++ }))
+  picks.map(pick => {
+    const key = (pick.enemy ? 'enemy' : '') + pick.row;
+    const slot = Number(pick.slot);
+    const rowIndex = preparing && Number.isInteger(slot) ? slot % 3 : rowCounts[key]++;
+    return { ...pick, rowIndex };
+  })
     .sort((a, b) => (a.row === 'back' ? 0 : 1) - (b.row === 'back' ? 0 : 1))
     .forEach(pick => {
       const count = rowCounts[pick.row];
@@ -274,7 +279,7 @@ function mountPreparationView() {
   const panel = sceneState.root.querySelector('.cs-prepare');
   panel.innerHTML = `<header class="cs-prep-header"><button class="cs-back" data-scene-action="cancel" aria-label="Về Chinh chiến">‹</button><div><small data-prep-stage></small><h2 id="csPrepareTitle">Bày trận</h2></div><span aria-label="Lực chiến hai đội">Ta <b data-prep-power></b><br>Địch <b data-prep-enemy-power></b></span><b class="cs-team-count"></b></header>
     <div class="cs-battlefield"><div data-prep-slots class="cs-slots"></div><div class="cs-enemy-labels" data-prep-enemy-labels></div></div>
-    <div class="cs-prep-scroll"><p class="cs-instruction">Bấm tích xanh để gỡ tướng. Chọn dự bị để thêm. Kéo tướng trên sân để đổi chỗ.</p><div class="cs-element-filter" role="group" aria-label="Lọc hệ"></div><div class="cs-bench" data-prep-bench></div></div>
+    <div class="cs-prep-scroll"><p class="cs-instruction">Bấm tích xanh để gỡ tướng. Chọn dự bị để thêm. Kéo tướng trên sân để đổi chỗ hoặc thả vào ô trống.</p><div class="cs-element-filter" role="group" aria-label="Lọc hệ"></div><div class="cs-bench" data-prep-bench></div></div>
     <footer class="cs-prep-footer"><p data-prep-status role="status"></p><div class="cs-prep-actions"><button class="cs-primary" data-scene-action="quick">Ra trận nhanh</button><button class="cs-primary" data-scene-action="launch">Xuất chiến</button></div><small>Đội hình được lưu khi Xuất chiến.</small></footer>`;
   const filter = panel.querySelector('.cs-element-filter');
   const elements = [...new Set(ownedSceneHeroIds().map(id => DATA.heroes[id].he))];
@@ -287,8 +292,11 @@ function mountPreparationView() {
   panel.addEventListener('pointerdown', event => {
     const button = event.target.closest('[data-scene-slot]');
     if (!button || event.button !== 0 || event.isPrimary === false || preparationDrag || !sceneState.draft) return;
+    const from = Number(button.dataset.sceneSlot);
+    const heroId = expandCampaignBoard(sceneState.draft)[from]?.id;
+    if (!heroId) return;
     suppressSlotClick = false;
-    preparationDrag = { pointer: event.pointerId, button, from: Number(button.dataset.sceneSlot), heroId: sceneState.draft[Number(button.dataset.sceneSlot)]?.id, x: event.clientX, y: event.clientY, moved: false };
+    preparationDrag = { pointer: event.pointerId, button, from, heroId, x: event.clientX, y: event.clientY, moved: false };
     button.setPointerCapture(event.pointerId);
   });
   panel.addEventListener('pointermove', event => {
@@ -315,15 +323,18 @@ function mountPreparationView() {
 }
 
 function renderPreparationField() {
-  const draft = sceneState.draft, counts = { front: 0, back: 0 };
+  const draft = sceneState.draft, board = expandCampaignBoard(draft);
   setSceneText('.cs-team-count', draft.length + ' / 6');
-  sceneState.root.querySelector('[data-prep-slots]').innerHTML = draft.map((pick,index) => {
-    const rowIndex = counts[pick.row]++;
-    return `<button class="cs-field-unit" data-scene-slot="${index}" style="left:${pick.row === 'front' ? 35 : 12}%;top:${38 + rowIndex * 27}%" aria-label="Đổi vị trí ${escapeScene(DATA.heroes[pick.id].name)}"><span>${'★'.repeat(heroStars(pick.id))} · Lv${heroLevel(pick.id)}</span><small>${escapeScene(DATA.heroes[pick.id].name)}</small></button>`;
+  sceneState.root.querySelector('[data-prep-slots]').innerHTML = board.map((pick, index) => {
+    const left = index < 3 ? 35 : 12, top = 38 + (index % 3) * 27;
+    const selected = sceneState.slot === index ? ' is-selected' : '';
+    if (!pick) {
+      return `<button class="cs-field-unit is-empty${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Ô trống ${index < 3 ? 'hàng trước' : 'hàng sau'} ${(index % 3) + 1}"></button>`;
+    }
+    return `<button class="cs-field-unit${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Đổi vị trí ${escapeScene(DATA.heroes[pick.id].name)}"><span>${'★'.repeat(heroStars(pick.id))} · Lv${heroLevel(pick.id)}</span><small>${escapeScene(DATA.heroes[pick.id].name)}</small></button>`;
   }).join('');
-  const enemyCounts = { front: 0, back: 0 };
   sceneState.root.querySelector('[data-prep-enemy-labels]').innerHTML = preparationEnemies().map(enemy => {
-    const rowIndex = enemyCounts[enemy.row]++;
+    const rowIndex = Number.isInteger(Number(enemy.slot)) ? Number(enemy.slot) % 3 : 0;
     return `<span class="cs-field-enemy" style="left:${enemy.row === 'front' ? 65 : 88}%;top:${38 + rowIndex * 27}%">${escapeScene(enemy.name)}</span>`;
   }).join('');
   for (const button of sceneState.root.querySelectorAll('[data-scene-hero]')) {
@@ -476,7 +487,7 @@ function sceneClick(event) {
     renderPreparation(); return;
   }
   if (button.dataset.sceneAction === 'quick') {
-    sceneState.draft = ownedSceneHeroIds().sort((a,b) => heroPower(b) - heroPower(a)).slice(0,6).map((id,i) => ({ id, row: i < 3 ? 'front' : 'back' }));
+    sceneState.draft = ownedSceneHeroIds().sort((a,b) => heroPower(b) - heroPower(a)).slice(0,6).map((id,i) => ({ id, row: i < 3 ? 'front' : 'back', slot: i }));
     renderPreparation(); return;
   }
   if (button.hasAttribute('data-scene-slot')) {
@@ -489,9 +500,18 @@ function sceneClick(event) {
   else if (button.hasAttribute('data-scene-row')) { const index = Number(button.dataset.sceneRow); sceneState.draft = swapCampaignRows(sceneState.draft, index); sceneState.slot = index < 3 ? index + 3 : index - 3; renderPreparation('[data-scene-row="' + sceneState.slot + '"]'); }
   else if (button.dataset.sceneHero) {
     const id = button.dataset.sceneHero;
+    const board = expandCampaignBoard(sceneState.draft);
+    const selected = sceneState.slot;
+    if (Number.isInteger(selected) && selected >= 0 && selected < 6 && !board[selected] && !sceneState.draft.some(pick => pick.id === id)) {
+      if (sceneState.draft.length === 6) { toast('Số lượng tướng ra trận đã đủ.'); return; }
+      sceneState.draft = replaceCampaignSlot(sceneState.draft, selected, id, ownedSceneHeroIds());
+      sceneState.slot = -1;
+      renderPreparation('[data-scene-hero="' + id + '"]');
+      return;
+    }
     if (sceneState.draft.length === 6 && !sceneState.draft.some(pick => pick.id === id)) { toast('Số lượng tướng ra trận đã đủ.'); return; }
     sceneState.draft = toggleCampaignHero(sceneState.draft, id, ownedSceneHeroIds());
-    sceneState.slot = Math.min(sceneState.slot, Math.max(0, sceneState.draft.length - 1));
+    sceneState.slot = Math.min(sceneState.slot, 5);
     renderPreparation('[data-scene-hero="' + id + '"]');
   }
 }

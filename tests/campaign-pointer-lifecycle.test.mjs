@@ -2,12 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createContext, runInContext } from 'node:vm';
-import { swapCampaignPositions } from '../src/domain/campaign/campaign-view.mjs';
+import { expandCampaignBoard, swapCampaignPositions } from '../src/domain/campaign/campaign-view.mjs';
 
 const source = readFileSync(new URL('../src/ui/campaign-scene.js', import.meta.url), 'utf8');
-function harness() {
+function harness(draft = [{ id: 'a', row: 'front', slot: 0 }, { id: 'b', row: 'back', slot: 3 }]) {
   const listeners = new Map(), captures = new Map(), redraws = [], swaps = [];
-  const draft = [{ id: 'a', row: 'front' }, { id: 'b', row: 'back' }];
   const panel = { innerHTML: '', querySelector: () => ({ append() {} }), addEventListener: (type, fn) => listeners.set(type, fn) };
   const root = { querySelector: selector => selector === '.cs-prepare' ? panel : { close() {}, append() {}, focus() {} } };
   const context = createContext({
@@ -17,7 +16,7 @@ function harness() {
     performance: { now: () => 10 }, DATA: { heroes: {} }, P: { heroes: {} }, OFFICIAL_ROSTER_12_IDS: [],
     LUC_ANH_IDLE_1080: {}, AFK_THAY_MO_IDLE_DURATIONS: [], AFK_CHEST_SCHEMA: 1, AFK_CAP_SECONDS: 54000,
     createAfkChestState() {}, normalizeAfkChestState() {}, accrueAfkChest() {}, getAfkChestView() {}, claimAfkChest() {},
-    swapCampaignPositions: (...args) => { swaps.push(args); return swapCampaignPositions(...args); },
+    expandCampaignBoard, swapCampaignPositions: (...args) => { swaps.push(args); return swapCampaignPositions(...args); },
     root, draft, redraws, dropTarget: null
   });
   runInContext(source + `
@@ -26,7 +25,7 @@ function harness() {
     renderPreparation = () => drawScene(); renderScene = () => {}; startSceneClock = () => {};
     mountPreparationView();
   `, context);
-  const slots = [0, 1].map(index => ({
+  const slots = [0, 3, 2].map(index => ({
     dataset: { sceneSlot: String(index) }, closest() { return this; },
     setPointerCapture(id) { captures.set(id, this); }, hasPointerCapture(id) { return captures.get(id) === this; },
     releasePointerCapture(id) { captures.delete(id); listeners.get('lostpointercapture')?.({ pointerId: id }); }
@@ -71,4 +70,15 @@ test('L12-P1: primary drag swaps once, releases capture, and ignores late captur
   const h = harness(); h.move(); h.context.dropTarget = h.slots[1]; h.event('pointerup'); h.event('lostpointercapture');
   assert.equal(h.swaps.length, 1); assert.equal(h.captures.size, 0);
   assert.deepEqual(Array.from(h.state().draft, p => p.id), ['b', 'a']);
+});
+test('L12-S9: occupied drag onto an empty slot moves without compacting', () => {
+  const h = harness([{ id: 'a', row: 'front', slot: 0 }]);
+  h.move(); h.context.dropTarget = h.slots[2]; h.event('pointerup');
+  assert.deepEqual(h.state().draft, [{ id: 'a', row: 'front', slot: 2 }]);
+});
+test('L12-S9: empty slots cannot start a drag', () => {
+  const h = harness([{ id: 'a', row: 'front', slot: 0 }]);
+  h.event('pointerdown', 1, { target: h.slots[2] });
+  assert.equal(h.state().drag, null);
+  assert.equal(h.captures.size, 0);
 });

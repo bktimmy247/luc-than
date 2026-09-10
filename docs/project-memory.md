@@ -1,3 +1,7 @@
+## 10/09/2026 — ô trống cố định trên Bày trận (TKT-0003)
+
+Nhánh `work/l12-fixed-slots-20260910` từ `9a81e00`. Bảng 6 ô cố định: gỡ tướng để lỗ, kéo vào ô trống không dồn hàng, save giữ `slot` duy nhất, save cũ không slot vẫn pack theo hàng. 67 focused campaign/loadout/save/lifetime PASS; build PASS. Chrome QA sandbox xác nhận lỗ 0/3/4 và kéo 5→3. Visual pass `74b3976` không khôi phục. Main/production không đổi. Safari/device NOT_RUN.
+
 ## 10/09/2026 — sửa âm rèn trong trận (TKT-0002)
 
 Code `235c66699a0340f36300b1d3c54d4039217ede8f`, nhánh `work/l12-pointer-lifecycle-20260909`. Tách `forge-reveal` riêng cho rèn; bỏ shared impact sound khỏi combat và chặn sự kiện rèn trong battle channel. Âm ra chiêu giữ nguyên; không thêm âm thay thế, không sửa asset/VFX/damage timing/UI/balance.
