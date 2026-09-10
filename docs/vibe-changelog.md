@@ -1,3 +1,7 @@
+## 10/09/2026 — kéo thả không nuốt lần chạm ô trống (TKT-0004)
+
+Nhánh `work/l12-drag-tap-20260910`. Pointerdown trên ô trống gỡ `suppressSlotClick`; drop xóa selection. Không redesign Bày trận. 13/13 pointer tests; 44 focused PASS; Chrome sandbox checked; Safari/device NOT_RUN; main unchanged.
+
 ## 10/09/2026 — ô trống cố định trên Bày trận (TKT-0003)
 
 Nhánh `work/l12-fixed-slots-20260910`. Campaign board 6 ô cố định, kéo vào lỗ trống, save `slot`. Không redesign Bày trận. 67 focused PASS; Chrome sandbox checked; Safari/device NOT_RUN; main unchanged.

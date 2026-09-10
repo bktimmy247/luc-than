@@ -294,10 +294,10 @@ function mountPreparationView() {
     if (!button || event.button !== 0 || event.isPrimary === false || preparationDrag || !sceneState.draft) return;
     const from = Number(button.dataset.sceneSlot);
     const heroId = expandCampaignBoard(sceneState.draft)[from]?.id;
-    if (!heroId) return;
     suppressSlotClick = false;
+    if (!heroId) return;
     preparationDrag = { pointer: event.pointerId, button, from, heroId, x: event.clientX, y: event.clientY, moved: false };
-    button.setPointerCapture(event.pointerId);
+    try { button.setPointerCapture(event.pointerId); } catch (_) {}
   });
   panel.addEventListener('pointermove', event => {
     if (!preparationDrag || preparationDrag.pointer !== event.pointerId) return;
@@ -314,6 +314,7 @@ function mountPreparationView() {
     const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-scene-slot]');
     if (target) {
       sceneState.draft = swapCampaignPositions(sceneState.draft, drag.from, Number(target.dataset.sceneSlot));
+      sceneState.slot = -1;
       renderPreparation();
     }
   });

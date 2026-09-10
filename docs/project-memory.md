@@ -1,3 +1,7 @@
+## 10/09/2026 — kéo thả không nuốt lần chạm ô trống (TKT-0004)
+
+Nhánh `work/l12-drag-tap-20260910` từ `ec5297f`. Sau kéo tướng, lần chạm đầu vào ô trống không còn bị nuốt; drop xóa ô đang chọn. 44 focused PASS; build PASS. Chrome 390×844 xác nhận kéo 5→3 rồi chạm ô trống lần đầu. Visual pass `74b3976` không khôi phục. Main/production không đổi. Safari/device NOT_RUN.
+
 ## 10/09/2026 — ô trống cố định trên Bày trận (TKT-0003)
 
 Nhánh `work/l12-fixed-slots-20260910` từ `9a81e00`. Bảng 6 ô cố định: gỡ tướng để lỗ, kéo vào ô trống không dồn hàng, save giữ `slot` duy nhất, save cũ không slot vẫn pack theo hàng. 67 focused campaign/loadout/save/lifetime PASS; build PASS. Chrome QA sandbox xác nhận lỗ 0/3/4 và kéo 5→3. Visual pass `74b3976` không khôi phục. Main/production không đổi. Safari/device NOT_RUN.

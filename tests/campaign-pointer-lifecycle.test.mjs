@@ -33,7 +33,7 @@ function harness(draft = [{ id: 'a', row: 'front', slot: 0 }, { id: 'b', row: 'b
   function event(type, pointerId = 1, extra = {}) {
     listeners.get(type)?.({ pointerId, isPrimary: true, button: 0, clientX: 0, clientY: 0, target: slots[0], preventDefault() {}, ...extra });
   }
-  const state = () => runInContext('({ drag: preparationDrag, draft: sceneState.draft })', context);
+  const state = () => runInContext('({ drag: preparationDrag, draft: sceneState.draft, suppress: suppressSlotClick, slot: sceneState.slot })', context);
   function move() { event('pointerdown'); event('pointermove', 1, { clientX: 20, clientY: 20 }); }
   return { context, slots, captures, redraws, swaps, event, state, move };
 }
@@ -81,4 +81,19 @@ test('L12-S9: empty slots cannot start a drag', () => {
   h.event('pointerdown', 1, { target: h.slots[2] });
   assert.equal(h.state().drag, null);
   assert.equal(h.captures.size, 0);
+});
+test('L12-D1: a completed drag does not swallow the next empty-slot tap', () => {
+  const h = harness([{ id: 'a', row: 'front', slot: 0 }]);
+  h.move(); h.context.dropTarget = h.slots[2]; h.event('pointerup');
+  assert.equal(h.state().suppress, true, 'trailing click after innerHTML rebuild may never arrive');
+  h.event('pointerdown', 1, { target: h.slots[0] });
+  assert.equal(h.state().drag, null);
+  assert.equal(h.state().suppress, false);
+});
+test('L12-D2: a moved drop clears the selected slot so the vacated hole is not still armed', () => {
+  const h = harness([{ id: 'a', row: 'front', slot: 0 }]);
+  runInContext('sceneState.slot = 0', h.context);
+  h.move(); h.context.dropTarget = h.slots[2]; h.event('pointerup');
+  assert.equal(h.state().slot, -1);
+  assert.deepEqual(h.state().draft, [{ id: 'a', row: 'front', slot: 2 }]);
 });
