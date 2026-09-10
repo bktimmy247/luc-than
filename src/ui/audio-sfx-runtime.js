@@ -5,7 +5,7 @@
     ui: 'se_button_click.mp3', select: 'se_icon_click.wav',
     victory: 'se_battlewin.mp3', defeat: 'se_battlelose.mp3', heal: 'se_gift.mp3',
     basic: '201800_se_atk.wav', skill: '201800_se_s1.wav',
-    ultimate: '201800_se_s2.wav', impact: '400500_se_s1_beaten.wav'
+    ultimate: '201800_se_s2.wav', 'forge-reveal': '400500_se_s1_beaten.wav'
   };
   const assetBase = new URL('assets/audio/sfx/', document.baseURI).href;
   let parentBus = null;
@@ -87,7 +87,7 @@
     stamp('sfxBattleActive', true);
     const ownsSession = () => !disposed && session === battleSession;
     return {
-      play: (event, options = {}) => ownsSession()
+      play: (event, options = {}) => ownsSession() && event !== 'forge-reveal'
         ? play(event, { ...options, group: ['ui', 'select'].includes(event) ? 'ui' : 'combat', battleSession: session })
         : Promise.resolve(false),
       unlock: () => ownsSession() ? unlock() : Promise.resolve(false),
@@ -112,6 +112,8 @@
     if (!isBattleActive()) return false;
     if (parentBus) return parentBus.play(event, options);
     if (!files[event]) return false;
+    // Forge audio belongs to an explicit shell UI command, never combat.
+    if (event === 'forge-reveal' && options.group !== 'ui') return false;
     const group = options.group || (['ui', 'select'].includes(event) ? 'ui' : 'combat');
     if (options.battleSession !== undefined && options.battleSession !== battleSession) return false;
     if (group === 'combat' && !combatEnabled) return false;
@@ -120,7 +122,7 @@
     // Do not queue stale auto-battle effects behind an iOS autoplay lock.
     if (!c || c.state !== 'running') return false;
     const now = performance.now(), key = group + ':' + event;
-    if (now - (last.get(key) ?? -Infinity) < (event === 'impact' ? 120 : 70)) return false;
+    if (now - (last.get(key) ?? -Infinity) < (event === 'forge-reveal' ? 120 : 70)) return false;
     last.set(key, now);
     const ticket = combatEpoch;
     try {
@@ -135,7 +137,7 @@
       }
       const source = c.createBufferSource(), gain = c.createGain();
       source.buffer = buffer;
-      gain.gain.value = event === 'impact' ? 0.22 : group === 'ui' ? 0.3 : 0.38;
+      gain.gain.value = event === 'forge-reveal' ? 0.22 : group === 'ui' ? 0.3 : 0.38;
       source.connect(gain); gain.connect(c.destination);
       const voice = { source, group, cleanup() {
         if (!active.delete(voice)) return;
@@ -157,5 +159,5 @@
     void unlock().then(ready => { if (ready) void play(control.matches('select') ? 'select' : 'ui', { group: 'ui' }); });
   }, { capture: true });
   window.addEventListener('pagehide', parentBus ? dispose : endBattle);
-  stamp('sfxVersion', 'battle-lifecycle-v2');
+  stamp('sfxVersion', 'forge-isolation-v3');
 })();
