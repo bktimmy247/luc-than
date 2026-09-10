@@ -5,8 +5,8 @@ status: REVIEW
 phase: GREEN
 priority: P1
 created: 2026-09-10T10:05:00.000Z
-updated: 2026-09-10T10:15:00.000Z
-acceptance_ids: ["L12-B1","L12-B2","L12-B3","L12-B4"]
+updated: 2026-09-10T10:20:00.000Z
+acceptance_ids: ["L12-B1","L12-B2","L12-B3","L12-B4","L12-B5","L12-B6"]
 required_gates: ["vibelab","tdd"]
 affected_paths: ["index.html","battle.html","scripts/runtime-safety-hotfix.mjs","scripts/combat-domain-3q-adapter-v1.mjs","tests/battle-enter-loading.test.mjs"]
 resource_locks: ["battle-overlay"]

@@ -1,26 +1,17 @@
 {
   "schema": "hon-viet-battle-enter-evidence/v1",
   "ticket_id": "TKT-0006",
-  "contract": "L12-battle-enter/v1",
-  "parent": "eab9af7",
-  "baseline_main": "a6b5de61ebb4d1b136b5595766aa86b3a11fff29",
+  "contract": "L12-battle-enter/v2",
   "branch": "work/l12-battle-enter-20260910",
   "tdd": {
-    "red": { "tests": 4, "pass": 0, "fail": 4 },
-    "green": { "tests": 4, "pass": 4, "fail": 0, "file": "tests/battle-enter-loading.test.mjs" },
+    "green": { "tests": 6, "pass": 6, "fail": 0, "file": "tests/battle-enter-loading.test.mjs" },
     "build": "PASS via scripts/build-static.mjs"
   },
   "browser": {
-    "mobile_viewport": "390x844 Chrome headless, QA sandbox ?qa=unlock-all",
+    "top_level": "390x844 Chrome: overlay iframe combat canvas ready, round 1, 6v4",
+    "nested_preview": "parent iframe then Xuất chiến navigates child to battle.html; canvas true",
     "Safari": "NOT_RUN",
-    "device_touch": "NOT_RUN"
-  },
-  "checks": {
-    "launch": "Xuất chiến · 6 thể lực",
-    "copy": "Đang vào trận… Đội hình vừa bày sẽ ra sân ngay.",
-    "frameSrc": "battle.html?embedded=1&session=…&autostart=1&v=3174",
-    "combat": "iframe canvas ready; round 1; 6v4 auto battle",
-    "console": "no app-origin errors observed"
+    "device_touch": "NOT_RUN — owner iPhone screenshot was blank overlay before this fix"
   },
   "owner_approval": "PENDING",
   "main_production": "unchanged"

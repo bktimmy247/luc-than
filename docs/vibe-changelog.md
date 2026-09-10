@@ -1,3 +1,7 @@
+## 10/09/2026 — màn tối preview iPhone (TKT-0006b)
+
+Xuất chiến trong preview iframe đi thẳng vào battle.html. 6/6 tests; nested canvas PASS; Safari NOT_RUN.
+
 ## 10/09/2026 — vào trận sau Bày trận (TKT-0006)
 
 Nhánh `work/l12-battle-enter-20260910`. Xuất chiến vào trận thật; lớp che không kẹt vì thiếu contentDocument/config. 4/4 tests; Chrome sandbox checked; Safari/device NOT_RUN; main unchanged.

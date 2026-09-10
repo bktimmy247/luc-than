@@ -1,3 +1,7 @@
+## 10/09/2026 — màn tối preview iPhone (TKT-0006b)
+
+Nested Grok iframe mở battle.html full-page; không tắt veil khi load. Chrome nested canvas PASS. Safari NOT_RUN.
+
 ## 10/09/2026 — vào trận sau Bày trận (TKT-0006)
 
 Nhánh `work/l12-battle-enter-20260910` từ `eab9af7`. Lớp che Xuất chiến không còn copy engine; tắt khi iframe load; autostart=1. Chrome 390×844 vào trận 6v4. Safari/device NOT_RUN. Main không đổi.

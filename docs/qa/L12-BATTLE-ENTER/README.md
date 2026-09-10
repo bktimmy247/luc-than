@@ -1,12 +1,12 @@
 # L12 — vào trận sau Bày trận
 
-Màn xanh “Đang dựng chiến trường…” không phải chỗ xếp tướng. Đó là lớp che khi `battle.html` đang tải. Xếp tướng xong ở Bày trận, bấm Xuất chiến là vào trận thật.
+Màn xanh/tối sau Xuất chiến không phải chỗ xếp tướng. Đó là lớp che khi tải trận.
 
-Sửa:
+iPhone Grok preview: game nằm trong iframe, iframe trận lồng thêm bị trống. Xuất chiến lúc này mở `battle.html` thành trang đầy đủ trong preview.
 
-- Đổi copy thành “Đang vào trận… / Đội hình vừa bày sẽ ra sân ngay.”
-- Tắt lớp che khi iframe `load`, kể cả khi không đọc được `contentDocument`.
-- URL trận có `autostart=1`; trận nhúng tự bắt đầu dù Safari không đọc được config.
-- Hiện **Rút lui** khi còn đang tải.
+- Copy: “Đang vào trận… / Đội hình vừa bày sẽ ra sân ngay.”
+- Không tắt lớp che khi iframe `load`; chỉ tắt khi `battle-ready`.
+- Preview lồng iframe → `location.assign(battle.html)`.
+- Chrome top-level: overlay 6v4. Nested preview: canvas trận hiện.
 
-Chrome 390×844: Xuất chiến → trận 6v4, hiệp 1, tự động. Safari/device NOT_RUN.
+Safari/device NOT_RUN.
