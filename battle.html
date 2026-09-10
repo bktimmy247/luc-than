@@ -4779,9 +4779,13 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   }
 
   function initAudio() {
-    if (!state.sound || audioContext) return;
-    const AudioCtor = globalThis.AudioContext || globalThis.webkitAudioContext;
-    if (AudioCtor) audioContext = new AudioCtor();
+    if (!state.sound) return;
+    if (!audioContext) {
+      const AudioCtor = globalThis.AudioContext || globalThis.webkitAudioContext;
+      audioContext = window.__HV_EARLY_CTX || (AudioCtor ? new AudioCtor() : null);
+      if (audioContext) window.__HV_EARLY_CTX = audioContext;
+    }
+    if (audioContext?.state === "suspended") audioContext.resume().catch(() => {});
   }
 
   function tone(frequency, duration = 0.08, type = "sine", volume = 0.035, delay = 0) {
@@ -6480,6 +6484,23 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 
   function beginBattle() {
     initAudio();
+    window.HonVietAudio?.unlock?.();
+    window.HonVietSfx?.unlock?.();
+    if (EMBEDDED) {
+      const bgm = window.__HV_BATTLE_BGM || new Audio("assets/audio/bgm-combat-new.mp3");
+      bgm.loop = true;
+      bgm.volume = 0.42;
+      bgm.setAttribute("playsinline", "");
+      bgm.onerror = () => {
+        if (!bgm.dataset.fallback) {
+          bgm.dataset.fallback = "1";
+          bgm.src = "assets/audio/bgm-combat.mp3";
+          bgm.play().catch(() => {});
+        }
+      };
+      window.__HV_BATTLE_BGM = bgm;
+      bgm.play().catch(() => {});
+    }
     resetBattleState("battle");
     /* Reference battle loop is auto-resolve by default: enter the stage,
        watch the six-versus-six exchange, then adjust speed or reclaim manual

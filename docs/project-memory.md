@@ -1,3 +1,7 @@
+## 10/09/2026 — tiếng trận iPhone (TKT-0006c)
+
+Full-page battle mở loa bằng early AudioContext, BGM combat và nút Bật tiếng.
+
 ## 10/09/2026 — màn tối preview iPhone (TKT-0006b)
 
 Nested Grok iframe mở battle.html full-page; không tắt veil khi load. Chrome nested canvas PASS. Safari NOT_RUN.

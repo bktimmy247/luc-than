@@ -20,8 +20,13 @@
   let battleSession = 0, disposed = false;
   const stamp = (key, value) => { document.documentElement.dataset[key] = String(value); };
   function context() {
+    const early = window.__HV_EARLY_CTX;
     const shared = window.HonVietAudio?.context();
     if (shared) return shared;
+    if (early) {
+      ownContext = ownContext || early;
+      return ownContext;
+    }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!ownContext && AC) ownContext = new AC();
     return ownContext;
