@@ -22,7 +22,34 @@ function clearPreparationDrag() {
 }
 function preparationEnemies() {
   const encounter = DATA.encounters[sceneState.checkpoint?.battleId];
-  return Array.isArray(encounter) ? encounter.slice(0,6).map(enemy => ({ ...enemy, id: enemy.sourceHeroId || enemy.heroId || enemy.id, enemy: true })) : [];
+  if (!Array.isArray(encounter)) return [];
+  const seen = new Set();
+  const enemies = encounter.map(enemy => ({ ...enemy, stats: { ...enemy.stats },
+    id: enemy.sourceHeroId || enemy.heroId || enemy.id, row: enemy.row || 'front',
+    archetype: inferArchetype(enemy), enemy: true })).filter(enemy => {
+      if (seen.has(enemy.id)) return false;
+      seen.add(enemy.id); return true;
+    }).slice(0, 6);
+  assignFormationSlots(enemies, 'foe');
+  return enemies.sort((a, b) => a.slot - b.slot);
+}
+function preparationEnemyPower() {
+  if (!Array.isArray(DATA.encounters[sceneState.checkpoint?.battleId])) return null;
+  const enemies = preparationEnemies();
+  if (!enemies.length || enemies.some(e => ['hp','atk','def','spd'].some(k => !Number.isFinite(e.stats[k])))) return null;
+  // Same displayed-score formula as heroPower, but only encounter-owned stats.
+  return enemies.reduce((sum, e) => sum + Math.round(e.stats.hp / 8 + e.stats.atk * 4 + e.stats.def * 3 + e.stats.spd * 2), 0);
+}
+function preparationEnemyArt(pick, enemies) {
+  // Match drawGeneratedHero's enemy idle row and duplicate-role slot fallback.
+  const poses = { guardian: '05', ranger: '06', healer: '07', striker: '08', duelist: '09', mystic: '10' };
+  const repeated = enemies.some(e => e.slot < pick.slot && e.archetype === pick.archetype);
+  if (!repeated && poses[pick.archetype]) return {
+    src: 'assets/battle-runtime/embedded-' + poses[pick.archetype] + '.webp',
+    cols: 4, rows: 2, column: 0, row: 1, mirror: true
+  };
+  return { src: 'assets/battle-runtime/embedded-04.webp', cols: 3, rows: 2,
+    column: pick.slot % 3, row: Math.floor(pick.slot / 3), mirror: false };
 }
 const escapeScene = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sceneNumber = value => new Intl.NumberFormat('vi-VN').format(Math.max(0, Number(value) || 0));
@@ -85,7 +112,8 @@ function drawScene(time) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   const preparing = Boolean(sceneState.draft);
-  const picks = preparing ? [...sceneState.draft, ...preparationEnemies()] : savedSceneSquad();
+  const enemies = preparing ? preparationEnemies() : [];
+  const picks = preparing ? [...sceneState.draft, ...enemies] : savedSceneSquad();
   const rowCounts = { front: 0, back: 0, enemyfront: 0, enemyback: 0 };
   picks.map(pick => ({ ...pick, rowIndex: rowCounts[(pick.enemy ? 'enemy' : '') + pick.row]++ }))
     .sort((a, b) => (a.row === 'back' ? 0 : 1) - (b.row === 'back' ? 0 : 1))
@@ -99,15 +127,20 @@ function drawScene(time) {
       const bodyH = preparing ? Math.min(w * .23, h * .28) : Math.min(108, w * .24, h * .34) * (pick.row === 'back' ? .86 : 1);
       ctx.fillStyle = 'rgba(15,30,23,.24)'; ctx.beginPath(); ctx.ellipse(x, y, bodyH * .31, bodyH * .075, 0, 0, Math.PI * 2); ctx.fill();
       const spec = spriteSpecs[pick.id];
-      const image = imageForScene(spec?.src || portraitSrc(pick.id, 'master'));
+      const enemyArt = pick.enemy && !spec ? preparationEnemyArt(pick, enemies) : null;
+      const image = imageForScene(spec?.src || enemyArt?.src || portraitSrc(pick.id, 'master'));
       if (!image.complete || image.naturalWidth < 1) return;
       ctx.save();
-      if (pick.enemy) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
+      if (pick.enemy && (!enemyArt || enemyArt.mirror)) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
       if (spec) {
         const frame = frameAt(spec, time), scale = bodyH / spec.body;
         const sx = frame % spec.cols * (spec.strideW || spec.cellW) + (spec.pad || 0);
         const sy = Math.floor(frame / spec.cols) * (spec.strideH || spec.cellH) + (spec.pad || 0);
         ctx.drawImage(image, sx, sy, spec.cellW, spec.cellH, x - spec.pivot * scale, y - spec.foot * scale, spec.cellW * scale, spec.cellH * scale);
+      } else if (enemyArt) {
+        const cw = image.naturalWidth / enemyArt.cols, ch = image.naturalHeight / enemyArt.rows;
+        const drawW = bodyH * cw / ch;
+        ctx.drawImage(image, enemyArt.column * cw, enemyArt.row * ch, cw, ch, x - drawW / 2, y - bodyH, drawW, bodyH);
       } else {
         const scale = bodyH / image.naturalHeight;
         ctx.drawImage(image, x - image.naturalWidth * scale / 2, y - bodyH, image.naturalWidth * scale, bodyH);
@@ -239,7 +272,7 @@ function observeSceneCanvas() {
 }
 function mountPreparationView() {
   const panel = sceneState.root.querySelector('.cs-prepare');
-  panel.innerHTML = `<header class="cs-prep-header"><button class="cs-back" data-scene-action="cancel" aria-label="Về Chinh chiến">‹</button><div><small data-prep-stage></small><h2 id="csPrepareTitle">Bày trận</h2></div><span>Lực chiến <b data-prep-power></b></span><b class="cs-team-count"></b></header>
+  panel.innerHTML = `<header class="cs-prep-header"><button class="cs-back" data-scene-action="cancel" aria-label="Về Chinh chiến">‹</button><div><small data-prep-stage></small><h2 id="csPrepareTitle">Bày trận</h2></div><span aria-label="Lực chiến hai đội">Ta <b data-prep-power></b><br>Địch <b data-prep-enemy-power></b></span><b class="cs-team-count"></b></header>
     <div class="cs-battlefield"><div data-prep-slots class="cs-slots"></div><div class="cs-enemy-labels" data-prep-enemy-labels></div></div>
     <div class="cs-prep-scroll"><p class="cs-instruction">Bấm tích xanh để gỡ tướng. Chọn dự bị để thêm. Kéo tướng trên sân để đổi chỗ.</p><div class="cs-element-filter" role="group" aria-label="Lọc hệ"></div><div class="cs-bench" data-prep-bench></div></div>
     <footer class="cs-prep-footer"><p data-prep-status role="status"></p><div class="cs-prep-actions"><button class="cs-primary" data-scene-action="quick">Ra trận nhanh</button><button class="cs-primary" data-scene-action="launch">Xuất chiến</button></div><small>Đội hình được lưu khi Xuất chiến.</small></footer>`;
@@ -363,6 +396,8 @@ function openPreparation() {
 function renderPreparation(focusSelector) {
   const draft = sceneState.draft; if (!draft) return;
   setSceneText('[data-prep-power]', sceneNumber(scenePower(draft)));
+  const enemyPower = preparationEnemyPower();
+  setSceneText('[data-prep-enemy-power]', enemyPower === null ? '—' : sceneNumber(enemyPower));
 
   const owned = ownedSceneHeroIds();
   setSceneText('[data-prep-owned-count]', owned.length + ' tướng');
