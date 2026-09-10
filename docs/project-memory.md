@@ -1,3 +1,7 @@
+## 10/09/2026 — chạm tướng trên sân để gỡ (TKT-0005)
+
+Nhánh `work/l12-field-tap-remove-20260910` từ `0a9db3e`. Một lần chạm tướng trên sân Bày trận gỡ khỏi đội, giữ lỗ; ô trống vẫn chọn; kéo vẫn đổi chỗ. 26 focused PASS. Chrome 390×844 xác nhận gỡ Ông Phở ô 0. Visual pass `74b3976` không khôi phục. Main/production không đổi. Safari/device NOT_RUN.
+
 ## 10/09/2026 — kéo thả không nuốt lần chạm ô trống (TKT-0004)
 
 Nhánh `work/l12-drag-tap-20260910` từ `ec5297f`. Sau kéo tướng, lần chạm đầu vào ô trống không còn bị nuốt; drop xóa ô đang chọn. 44 focused PASS; build PASS. Chrome 390×844 xác nhận kéo 5→3 rồi chạm ô trống lần đầu. Visual pass `74b3976` không khôi phục. Main/production không đổi. Safari/device NOT_RUN.

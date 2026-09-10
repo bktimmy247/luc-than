@@ -279,7 +279,7 @@ function mountPreparationView() {
   const panel = sceneState.root.querySelector('.cs-prepare');
   panel.innerHTML = `<header class="cs-prep-header"><button class="cs-back" data-scene-action="cancel" aria-label="Về Chinh chiến">‹</button><div><small data-prep-stage></small><h2 id="csPrepareTitle">Bày trận</h2></div><span aria-label="Lực chiến hai đội">Ta <b data-prep-power></b><br>Địch <b data-prep-enemy-power></b></span><b class="cs-team-count"></b></header>
     <div class="cs-battlefield"><div data-prep-slots class="cs-slots"></div><div class="cs-enemy-labels" data-prep-enemy-labels></div></div>
-    <div class="cs-prep-scroll"><p class="cs-instruction">Bấm tích xanh để gỡ tướng. Chọn dự bị để thêm. Kéo tướng trên sân để đổi chỗ hoặc thả vào ô trống.</p><div class="cs-element-filter" role="group" aria-label="Lọc hệ"></div><div class="cs-bench" data-prep-bench></div></div>
+    <div class="cs-prep-scroll"><p class="cs-instruction">Bấm tướng trên sân để gỡ. Chọn ô trống rồi chọn dự bị để thêm. Kéo tướng trên sân để đổi chỗ.</p><div class="cs-element-filter" role="group" aria-label="Lọc hệ"></div><div class="cs-bench" data-prep-bench></div></div>
     <footer class="cs-prep-footer"><p data-prep-status role="status"></p><div class="cs-prep-actions"><button class="cs-primary" data-scene-action="quick">Ra trận nhanh</button><button class="cs-primary" data-scene-action="launch">Xuất chiến</button></div><small>Đội hình được lưu khi Xuất chiến.</small></footer>`;
   const filter = panel.querySelector('.cs-element-filter');
   const elements = [...new Set(ownedSceneHeroIds().map(id => DATA.heroes[id].he))];
@@ -332,7 +332,7 @@ function renderPreparationField() {
     if (!pick) {
       return `<button class="cs-field-unit is-empty${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Ô trống ${index < 3 ? 'hàng trước' : 'hàng sau'} ${(index % 3) + 1}"></button>`;
     }
-    return `<button class="cs-field-unit${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Đổi vị trí ${escapeScene(DATA.heroes[pick.id].name)}"><span>${'★'.repeat(heroStars(pick.id))} · Lv${heroLevel(pick.id)}</span><small>${escapeScene(DATA.heroes[pick.id].name)}</small></button>`;
+    return `<button class="cs-field-unit${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Gỡ ${escapeScene(DATA.heroes[pick.id].name)} khỏi đội hình"><span>${'★'.repeat(heroStars(pick.id))} · Lv${heroLevel(pick.id)}</span><small>${escapeScene(DATA.heroes[pick.id].name)}</small></button>`;
   }).join('');
   sceneState.root.querySelector('[data-prep-enemy-labels]').innerHTML = preparationEnemies().map(enemy => {
     const rowIndex = Number.isInteger(Number(enemy.slot)) ? Number(enemy.slot) % 3 : 0;
@@ -494,8 +494,14 @@ function sceneClick(event) {
   if (button.hasAttribute('data-scene-slot')) {
     if (suppressSlotClick) { suppressSlotClick = false; return; }
     const index = Number(button.dataset.sceneSlot);
-    if (sceneState.slot >= 0 && sceneState.slot !== index) { sceneState.draft = swapCampaignPositions(sceneState.draft, sceneState.slot, index); sceneState.slot = -1; }
-    else sceneState.slot = index;
+    const pick = expandCampaignBoard(sceneState.draft)[index];
+    if (pick) {
+      sceneState.draft = toggleCampaignHero(sceneState.draft, pick.id, ownedSceneHeroIds());
+      sceneState.slot = -1;
+      renderPreparation();
+      return;
+    }
+    sceneState.slot = index;
     renderPreparation('[data-scene-slot="' + index + '"]');
   }
   else if (button.hasAttribute('data-scene-row')) { const index = Number(button.dataset.sceneRow); sceneState.draft = swapCampaignRows(sceneState.draft, index); sceneState.slot = index < 3 ? index + 3 : index - 3; renderPreparation('[data-scene-row="' + sceneState.slot + '"]'); }
