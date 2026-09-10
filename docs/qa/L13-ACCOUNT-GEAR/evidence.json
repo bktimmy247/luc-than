@@ -1,0 +1,23 @@
+{
+  "ticket": "TKT-0007",
+  "acceptance": {
+    "L13-G1": "PASS — Trợ trận dock opens assist wheel (wheel-390x844.png)",
+    "L13-G2": "PASS — 12/12 slots fill via Mặc nhanh; Cường hóa and Cường hóa nhanh wired",
+    "L13-G3": "PASS — account gear bonus applied in heroStats wrap (HP/ATK/DEF/SPD on wear tab)",
+    "L13-G4": "PASS — title Bậc Thầy Trang Bị visible at y=511 on 390×844"
+  },
+  "slotCount": 12,
+  "filled": 12,
+  "master": "0",
+  "titleVisible": true,
+  "titleBox": { "x": 12, "y": 511.265625, "width": 366, "height": 23 },
+  "appErrors": [],
+  "viewport": "390x844",
+  "chrome": "PASS",
+  "safari": "NOT_RUN",
+  "screenshots": [
+    "wheel-390x844.png",
+    "board-390x844.png",
+    "board-wear-390x844.png"
+  ]
+}
