@@ -1,3 +1,7 @@
+## 10/09/2026 — vào trận sau Bày trận (TKT-0006)
+
+Nhánh `work/l12-battle-enter-20260910` từ `eab9af7`. Lớp che Xuất chiến không còn copy engine; tắt khi iframe load; autostart=1. Chrome 390×844 vào trận 6v4. Safari/device NOT_RUN. Main không đổi.
+
 ## 10/09/2026 — chạm tướng trên sân để gỡ (TKT-0005)
 
 Nhánh `work/l12-field-tap-remove-20260910` từ `0a9db3e`. Một lần chạm tướng trên sân Bày trận gỡ khỏi đội, giữ lỗ; ô trống vẫn chọn; kéo vẫn đổi chỗ. 26 focused PASS. Chrome 390×844 xác nhận gỡ Ông Phở ô 0. Visual pass `74b3976` không khôi phục. Main/production không đổi. Safari/device NOT_RUN.

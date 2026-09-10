@@ -1,3 +1,7 @@
+## 10/09/2026 — vào trận sau Bày trận (TKT-0006)
+
+Nhánh `work/l12-battle-enter-20260910`. Xuất chiến vào trận thật; lớp che không kẹt vì thiếu contentDocument/config. 4/4 tests; Chrome sandbox checked; Safari/device NOT_RUN; main unchanged.
+
 ## 10/09/2026 — chạm tướng trên sân để gỡ (TKT-0005)
 
 Nhánh `work/l12-field-tap-remove-20260910`. Chạm tướng đang ra trận trên Bày trận gỡ ngay, không cần tích xanh dưới chân dung. 4/4 field-remove tests; 26 focused PASS; Chrome sandbox checked; Safari/device NOT_RUN; main unchanged.

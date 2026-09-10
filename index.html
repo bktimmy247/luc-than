@@ -434,7 +434,8 @@ canvas{width:100%;height:100%;display:block}
 .hv-battle-loading{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#153f3b,#071c1c 62%,#031010);color:#f4dfaa;text-align:center;padding:24px;font-weight:800;letter-spacing:.02em}
 .hv-battle-loading[hidden]{display:none}
 .hv-battle-loading span{display:block;margin-top:8px;color:#91b8ae;font-size:12px;font-weight:600}
-.hv-battle-exit{display:none}
+.hv-battle-exit{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;z-index:3;min-height:44px;padding:8px 14px;border:1px solid #d7c07a99;border-radius:12px;background:#102826e6;color:#f4dfaa;font-weight:700;display:none}
+#hvBattleOverlay.is-loading .hv-battle-exit{display:block}
 .hv-battle-exit:focus-visible{outline:2px solid #f2b544;outline-offset:2px}
 @media (max-width:540px){.hv-engine-pill{display:none}.hv-brandbar{padding:8px 10px}}
 
@@ -5238,7 +5239,7 @@ renderCampaign = function(){
   overlay.setAttribute("aria-label", "Chiến trường Hồn Việt");
   overlay.innerHTML = `
     <button class="hv-battle-exit" id="hvBattleExit" type="button" aria-label="Rút khỏi trận và về sảnh">Rút lui</button>
-    <div class="hv-battle-loading" id="hvBattleLoading">Đang dựng chiến trường Hồn Việt…<span>Giữ nguyên đội hình và chỉ thay engine chiến đấu.</span></div>
+    <div class="hv-battle-loading" id="hvBattleLoading">Đang vào trận…<span>Đội hình vừa bày sẽ ra sân ngay.</span></div>
     <iframe id="hvBattleFrame" title="Hồn Việt — Trận Chiến Lục Vị" allow="autoplay"></iframe>`;
   document.body.appendChild(overlay);
 
@@ -5248,11 +5249,12 @@ renderCampaign = function(){
   let activeBattle = null;
 
   function markBattleDocumentLoaded() {
-    if (!activeBattle || !frame.contentDocument) return;
-    // iOS Safari can complete the same-origin iframe document before the
-    // postMessage READY handshake is delivered. The deployment screen is
-    // already interactive at this point, so never leave the loading veil on top.
+    if (!activeBattle) return;
+    // iOS Safari can complete the iframe before postMessage, and contentDocument
+    // is null when the nested frame is treated as cross-origin. Hide the veil
+    // on load anyway so the player is never stranded on the loading copy.
     loading.hidden = true;
+    overlay.classList.remove("is-loading");
     if (activeBattle.loadWatchdog) { clearTimeout(activeBattle.loadWatchdog); activeBattle.loadWatchdog = null; }
     if (activeBattle.hardLoadNotice) { clearTimeout(activeBattle.hardLoadNotice); activeBattle.hardLoadNotice = null; }
   }
@@ -5529,8 +5531,8 @@ renderCampaign = function(){
     };
     S.onBattleEnd = null;
     loading.hidden = false;
-    loading.firstChild.textContent = "Đang dựng chiến trường Hồn Việt…";
-    overlay.classList.add("is-open");
+    loading.firstChild.textContent = "Đang vào trận…";
+    overlay.classList.add("is-open", "is-loading");
     document.documentElement.style.overflow = "hidden";
     const battleConfig = integratedConfig(sessionId, battleId);
     const serializedBattleConfig = JSON.stringify(battleConfig);
@@ -5548,7 +5550,7 @@ renderCampaign = function(){
     const qaSuffix = pageParams.get("qa") === "status-icons" ? "&qa=status-icons" :
       (pageParams.get("qaThayMoIdle") === "1" ? "&qaThayMoIdle=1" :
       (pageParams.get("qaThayMoBasic") === "1" ? "&qaThayMoBasic=1" : ""));
-    frame.src = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&v=3173${qaSuffix}`;
+    frame.src = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&autostart=1&v=3174${qaSuffix}`;
     if (activeBattle) {
       // Never reload a still-parsing battle document. On mobile/4G the old 6.5s watchdog
       // could continuously restart a 17MB battle.html and make the battle impossible to enter.
@@ -5597,7 +5599,7 @@ renderCampaign = function(){
   function closeOverlay() {
     if (activeBattle?.loadWatchdog) { clearTimeout(activeBattle.loadWatchdog); activeBattle.loadWatchdog = null; }
     if (activeBattle?.hardLoadNotice) { clearTimeout(activeBattle.hardLoadNotice); activeBattle.hardLoadNotice = null; }
-    overlay.classList.remove("is-open");
+    overlay.classList.remove("is-open", "is-loading");
     document.documentElement.style.overflow = "";
     loading.hidden = false;
     frame.removeAttribute("srcdoc");
@@ -5691,10 +5693,13 @@ renderCampaign = function(){
       }
       return;
     }
-    if (message.type === "battle-ready" && message.payload?.sessionId === activeBattle.sessionId) {
+    if (message.type === "battle-ready") {
+      const sid = message.payload?.sessionId;
+      if (sid && sid !== activeBattle.sessionId) return;
       if (activeBattle.loadWatchdog) { clearTimeout(activeBattle.loadWatchdog); activeBattle.loadWatchdog = null; }
       if (activeBattle.hardLoadNotice) { clearTimeout(activeBattle.hardLoadNotice); activeBattle.hardLoadNotice = null; }
       loading.hidden = true;
+      overlay.classList.remove("is-loading");
       return;
     }
     if (message.type === "battle-nav" && message.payload?.sessionId === activeBattle.sessionId) {

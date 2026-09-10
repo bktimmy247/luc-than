@@ -8490,9 +8490,9 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     parent.postMessage({
       source: "hon-viet-battle",
       type: "battle-ready",
-      payload: { sessionId: EMBED_CONFIG.sessionId || "", heroCount: HEROES.length }
+      payload: { sessionId: EMBED_CONFIG.sessionId || new URLSearchParams(location.search).get("session") || "", heroCount: HEROES.length }
     }, "*");
-    if (EMBED_CONFIG.autoStart) setTimeout(beginBattle, 250);
+    if (EMBED_CONFIG.autoStart || EMBEDDED) setTimeout(beginBattle, 250);
   }
   if (STATUS_ICON_QA && !EMBEDDED) setTimeout(beginBattle, 180);
 })();
