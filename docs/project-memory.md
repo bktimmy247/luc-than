@@ -1,6 +1,7 @@
 ## 12/09/2026 — TKT-0035 Màn Tướng hiện lại REVIEW
 
-Roster `#hvHeroRosterV4` mount trong `#heroesScreen`. Portal flex `inset:0` + pixel height `visualViewport` — không `height:auto` (lát 1 còn header, mất thẻ trên iOS/Grok). 12 ID / `heroStats` / nan không đổi. Không merge tới khi owner nói `live`.
+Roster `#hvHeroRosterV4` gắn `document.body` như `#hvGearRoot`. overflow auto + min-height thẻ/lưới — không mount trong `.wrap > #heroesScreen` (iOS/Grok clip lưới về 0). 12 ID / `heroStats` / nan không đổi. Không merge tới khi owner nói `live`.
+
 
 
 ## 12/09/2026 — TKT-0033 + TKT-0034 LIVE

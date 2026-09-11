@@ -45,13 +45,12 @@ async function probe(viewport, tag) {
       return b ? { x: b.x, y: b.y, w: b.width, h: b.height } : null;
     };
     return {
-      parentIsScreen: !!(root && screen && screen.contains(root)),
+      parentIsBody: !!(root && root.parentElement === document.body),
       screenDisplay: cs?.display || '',
-      screenPosition: cs?.position || '',
-      screenHeight: cs?.height || '',
       rootDisplay: cr?.display || '',
       rootPosition: cr?.position || '',
       rootHidden: !!(root && root.hidden),
+      rootOpen: !!(root && root.classList.contains('is-open')),
       bodyClass: document.body.classList.contains('hero-roster-active'),
       cards: root ? root.querySelectorAll('.v4-card').length : 0,
       screenBox: box(screen),
@@ -65,14 +64,14 @@ async function probe(viewport, tag) {
   await page.screenshot({ path: join(out, `roster-${tag}.png`), fullPage: false });
   const appErrors = errors.filter(text => !/extension|favicon|Failed to load resource/i.test(text));
   await page.close();
-  const tall = !!(shot.rootBox && shot.rootBox.h > 400 && shot.screenBox && shot.screenBox.h > 400);
+  const tall = !!(shot.rootBox && shot.rootBox.h > 400);
   const cardsVisible = !!(shot.cardBox && shot.cardBox.h > 80 && shot.gridBox && shot.gridBox.h > 200);
   const chromeVisible = !!(shot.filterBox && shot.filterBox.h > 20 && shot.dockBox && shot.dockBox.h > 20);
   const pass = hubHeroes >= 1
-    && shot.parentIsScreen === true
-    && shot.screenDisplay !== 'none'
+    && shot.parentIsBody === true
     && shot.rootDisplay !== 'none'
     && shot.rootHidden === false
+    && shot.rootOpen === true
     && shot.bodyClass === true
     && shot.cards === 12
     && tall === true
@@ -84,13 +83,49 @@ async function probe(viewport, tag) {
 
 const phone = await probe({ width: 390, height: 844 }, '390x844');
 const tablet = await probe({ width: 768, height: 1024 }, '768x1024');
-const result = { phone, tablet, pass: phone.pass && tablet.pass };
+
+async function probeIframe() {
+  const errors = [];
+  const page = await browser.newPage({ viewport: { width: 768, height: 1024 } });
+  page.on('pageerror', err => errors.push(String(err)));
+  await page.setContent(
+    `<iframe id="pv" src="${origin}/" style="position:fixed;inset:0;width:100%;height:100%;border:0"></iframe>`,
+    { waitUntil: 'domcontentloaded', timeout: 30000 }
+  );
+  const frame = page.frameLocator('#pv');
+  await page.waitForTimeout(900);
+  await frame.locator('#hubScreen [data-art-go="heroes"]').first().click({ force: true });
+  await page.waitForTimeout(600);
+  await frame.locator('#hvHeroRosterV4 .v4-card').first().waitFor({ timeout: 6000 });
+  const child = page.frames().find(f => f !== page.mainFrame() && /127\.0\.0\.1|localhost/.test(f.url()));
+  if (!child) throw new Error('preview iframe missing');
+  const shot = await child.evaluate(() => {
+    const root = document.getElementById('hvHeroRosterV4');
+    const card = root && root.querySelector('.v4-card');
+    const rb = root && root.getBoundingClientRect();
+    const cb = card && card.getBoundingClientRect();
+    return {
+      cards: root ? root.querySelectorAll('.v4-card').length : 0,
+      parentIsBody: !!(root && root.parentElement === document.body),
+      rootOpen: !!(root && root.classList.contains('is-open')),
+      rootH: rb ? rb.height : 0,
+      cardH: cb ? cb.height : 0
+    };
+  });
+  await page.screenshot({ path: join(out, 'roster-iframe-768.png'), fullPage: false });
+  await page.close();
+  const pass = shot.cards === 12 && shot.parentIsBody && shot.rootOpen && shot.rootH > 400 && shot.cardH > 80;
+  return { ...shot, pass, appErrors: errors };
+}
+
+const iframe = await probeIframe();
+const result = { phone, tablet, iframe, pass: phone.pass && tablet.pass && iframe.pass };
 writeFileSync(join(out, 'evidence.json'), JSON.stringify(result, null, 2));
 writeFileSync(join(out, 'notes.md'), [
   '# L24-HERO-ROSTER',
   '',
-  '- Dock Tướng → `#heroesScreen` portal flex inset-0 (pattern Trợ trận). Không `height:auto`. Pixel height từ visualViewport.',
-  `- Chrome 390×844 ${phone.pass ? 'PASS' : 'FAIL'}; 768×1024 ${tablet.pass ? 'PASS' : 'FAIL'}.`,
+  '- Dock Tướng → overlay `#hvHeroRosterV4` gắn body như Trợ trận. overflow auto, thẻ min-height 150, lưới min-height 420. Không `height:auto`.',
+  `- Chrome 390×844 ${phone.pass ? 'PASS' : 'FAIL'}; 768×1024 ${tablet.pass ? 'PASS' : 'FAIL'}; iframe 768 ${iframe.pass ? 'PASS' : 'FAIL'}.`,
   '- Safari / device: NOT_RUN.'
 ].join('\n'));
 await browser.close();

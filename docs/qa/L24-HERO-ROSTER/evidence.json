@@ -5,20 +5,19 @@
       "height": 844
     },
     "hubHeroes": 1,
-    "parentIsScreen": true,
-    "screenDisplay": "flex",
-    "screenPosition": "fixed",
-    "screenHeight": "844px",
+    "parentIsBody": true,
+    "screenDisplay": "block",
     "rootDisplay": "flex",
-    "rootPosition": "relative",
+    "rootPosition": "fixed",
     "rootHidden": false,
+    "rootOpen": true,
     "bodyClass": true,
     "cards": 12,
     "screenBox": {
-      "x": 0,
-      "y": 0,
-      "w": 390,
-      "h": 844
+      "x": 8,
+      "y": 10,
+      "w": 374,
+      "h": 716
     },
     "rootBox": {
       "x": 0,
@@ -47,8 +46,8 @@
     "cardBox": {
       "x": 7,
       "y": 167,
-      "w": 89.5,
-      "h": 152.09375
+      "w": 102,
+      "h": 150
     },
     "tall": true,
     "cardsVisible": true,
@@ -62,20 +61,19 @@
       "height": 1024
     },
     "hubHeroes": 1,
-    "parentIsScreen": true,
-    "screenDisplay": "flex",
-    "screenPosition": "fixed",
-    "screenHeight": "1024px",
+    "parentIsBody": true,
+    "screenDisplay": "block",
     "rootDisplay": "flex",
-    "rootPosition": "relative",
+    "rootPosition": "fixed",
     "rootHidden": false,
+    "rootOpen": true,
     "bodyClass": true,
     "cards": 12,
     "screenBox": {
-      "x": 0,
-      "y": 0,
-      "w": 768,
-      "h": 1024
+      "x": 14,
+      "y": 10,
+      "w": 740,
+      "h": 896
     },
     "rootBox": {
       "x": 0,
@@ -105,13 +103,22 @@
       "x": 7,
       "y": 167,
       "w": 184,
-      "h": 258
+      "h": 270.578125
     },
     "tall": true,
     "cardsVisible": true,
     "chromeVisible": true,
     "appErrors": [],
     "pass": true
+  },
+  "iframe": {
+    "cards": 12,
+    "parentIsBody": true,
+    "rootOpen": true,
+    "rootH": 1024,
+    "cardH": 270.578125,
+    "pass": true,
+    "appErrors": []
   },
   "pass": true
 }

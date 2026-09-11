@@ -5,7 +5,8 @@ const p = join(process.cwd(), 'dist', 'index.html');
 let html = readFileSync(p, 'utf8');
 
 const css = `<style id="hero-roster-phase-a-v4-css">
-#hvHeroRosterV4{position:relative;flex:1 1 auto;min-height:0;width:100%;height:100%;z-index:1;background:linear-gradient(180deg,#bddce7 0 110px,#f7edd8 110px 100%);color:#2d251f;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column}
+#hvHeroRosterV4{position:fixed;inset:0;z-index:99999;display:none;flex-direction:column;background:linear-gradient(180deg,#bddce7 0 110px,#f7edd8 110px 100%);color:#2d251f;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top) 0 0;box-sizing:border-box}
+#hvHeroRosterV4.is-open{display:flex}
 #hvHeroRosterV4[hidden]{display:none!important}
 #hvHeroRosterV4 .v4-top{position:relative;top:0;z-index:5;flex:0 0 auto;background:linear-gradient(180deg,rgba(188,220,231,.985),rgba(236,231,208,.985));border-bottom:1px solid #d7b883;box-shadow:0 2px 8px rgba(79,58,27,.14)}
 #hvHeroRosterV4 .v4-profile{height:70px;display:grid;grid-template-columns:54px 1fr auto;gap:8px;align-items:center;padding:7px 10px}
@@ -15,8 +16,8 @@ const css = `<style id="hero-roster-phase-a-v4-css">
 #hvHeroRosterV4 .v4-tabs{height:40px;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:0 7px;align-items:end}
 #hvHeroRosterV4 .v4-tab{height:33px;border:1px solid #b8844d;border-bottom:0;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#956240,#75492f);color:#f5e1c5;font-size:9.5px;font-weight:900;display:flex;align-items:center;justify-content:center}
 #hvHeroRosterV4 .v4-tab.active{height:39px;background:linear-gradient(180deg,#ffe8be,#f0c692);color:#9f5b35;box-shadow:inset 0 1px 0 #fff8e9}
-#hvHeroRosterV4 .v4-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 7px 58px;flex:1 1 auto;min-height:0}
-#hvHeroRosterV4 .v4-card{position:relative;aspect-ratio:.68;border:3px solid #d88d17;border-radius:6px;background:linear-gradient(180deg,#fff7df,#f3c97d);box-shadow:0 2px 5px rgba(89,54,10,.25),inset 0 0 0 1px rgba(255,255,255,.8);overflow:hidden;padding:0;margin:0;color:inherit;min-width:0;touch-action:manipulation}
+#hvHeroRosterV4 .v4-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:8px 7px 16px;flex:1 1 auto;min-height:420px;min-width:0}
+#hvHeroRosterV4 .v4-card{position:relative;aspect-ratio:.68;min-height:150px;border:3px solid #d88d17;border-radius:6px;background:linear-gradient(180deg,#fff7df,#f3c97d);box-shadow:0 2px 5px rgba(89,54,10,.25),inset 0 0 0 1px rgba(255,255,255,.8);overflow:hidden;padding:0;margin:0;color:inherit;min-width:0;touch-action:manipulation}
 #hvHeroRosterV4 .v4-art{position:absolute;left:3px;right:3px;top:3px;bottom:31px;border-radius:4px;overflow:hidden;background:linear-gradient(180deg,#cde9df,#acd2c1);border:1px solid rgba(255,255,255,.9)}
 #hvHeroRosterV4 .v4-art img{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
 #hvHeroRosterV4 .v4-grade{position:absolute;left:2px;top:2px;z-index:3;min-width:24px;height:24px;padding:0 4px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#be2830;border:2px solid #ffe2a5;color:#fff6da;font-size:9.5px;font-weight:1000}
@@ -37,20 +38,19 @@ const runtimeSource = readFileSync(join(process.cwd(), 'src/ui/hero-roster-runti
 const jsBody = '(()=>{\n' + moduleSource + '\n' + runtimeSource + '\n})();';
 new Function(jsBody);
 const cssState = `<style id="hero-roster-state-v1-css">
-/* Screen is the viewport portal (pattern #hvGearRoot). Flex column, no height:auto. */
-body.hero-roster-active{overflow:hidden;height:100%}
+/* Body overlay like #hvGearRoot. Overflow auto so iOS cannot clip the 12 cards. */
+body.hero-roster-active{overflow:hidden}
 body.hero-roster-active .hv-brandbar,body.hero-roster-active #resbar{display:none!important}
-body.hero-roster-active #heroesScreen{display:flex!important;flex-direction:column!important;position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;margin:0!important;height:100%!important;min-height:100%!important;max-height:none!important;padding:0!important;border-radius:0!important;overflow:hidden!important;z-index:99999!important;background:linear-gradient(180deg,#bddce7 0 110px,#f7edd8 110px 100%)!important}
 body.hero-roster-active #heroesScreen:before,body.hero-roster-active #heroesScreen:after{display:none!important}
-#hvHeroRosterV4{position:relative!important;inset:auto!important;flex:1 1 auto!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;max-width:none;margin:0;z-index:1;display:flex!important;flex-direction:column!important;overflow:hidden;padding:env(safe-area-inset-top) 0 0;box-sizing:border-box;isolation:isolate;-webkit-overflow-scrolling:auto}
+#hvHeroRosterV4.is-open{display:flex}
 #hvHeroRosterV4 .v4-top{position:relative;top:auto;min-width:0;flex:0 0 auto}
 #hvHeroRosterV4 .v4-tabs{grid-template-columns:1fr 1fr 1.4fr}
 #hvHeroRosterV4 .v4-sort{font-size:11px;align-self:center;text-align:right}
 #hvHeroRosterV4 select{max-width:104px;background:#fff4df;border:1px solid #b8844d;border-radius:5px;font:inherit;padding:5px}
 #hvHeroRosterV4 .v4-filter{position:static;height:46px;gap:8px;box-shadow:none}
 #hvHeroRosterV4 .v4-filter button{min-width:32px;min-height:34px;cursor:pointer}
-#hvHeroRosterV4 .v4-grid{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:clamp(150px,39vw,258px);padding:10px 7px 16px;align-content:start}
-#hvHeroRosterV4 .v4-card{aspect-ratio:auto;height:100%;cursor:pointer}
+#hvHeroRosterV4 .v4-grid{flex:1 1 auto;min-height:420px;min-width:0;overflow:visible;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(150px,auto);padding:10px 7px 16px;align-content:start}
+#hvHeroRosterV4 .v4-card{aspect-ratio:.68;min-height:150px;height:auto;cursor:pointer}
 #hvHeroRosterV4 .v4-art{bottom:42px}
 #hvHeroRosterV4 .v4-power{bottom:36px;font-size:10px}
 #hvHeroRosterV4 .v4-stars{bottom:24px;font-size:12px}

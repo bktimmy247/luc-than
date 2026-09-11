@@ -1,6 +1,7 @@
 ## 12/09/2026 — Màn Tướng hiện lại (TKT-0035)
 
-Nhánh `work/l24-hero-roster-visible-20260912`. Owner: màn Tướng không hiện, rồi «vẫn thế» (header còn, lưới thẻ trắng). Portal flex inset-0 pattern Trợ trận, không `height:auto`, khóa pixel từ visualViewport. Chrome 390 + 768 PASS (12 thẻ + filter + dock); Safari NOT_RUN. Builder dừng REVIEW.
+Nhánh `work/l24-hero-roster-visible-20260912`. Owner «vẫn thế» / «vẫn ko hiện»: header còn, 12 thẻ trắng trên iOS/Grok. Overlay gắn `document.body` như Trợ trận (`position:fixed;inset:0;overflow:auto`), thẻ `min-height:150`, lưới `min-height:420`. Không flex-1fr, không `height:auto`, không visualViewport. Chrome 390 + 768 + iframe 768 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+
 
 
 ## 12/09/2026 — TKT-0033 + TKT-0034 LIVE

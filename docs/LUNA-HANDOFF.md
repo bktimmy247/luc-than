@@ -1,10 +1,11 @@
 ## 2026-09-12 — TKT-0035 Màn Tướng hiện lại · REVIEW
 
-Nhánh `work/l24-hero-roster-visible-20260912` từ main `8282bc1`. Owner: «màn Tướng bị lỗi gì rồi ko hiện ra», rồi «vẫn thế» với ảnh header + vùng trắng. Lát 1 mount trong `#heroesScreen` vẫn `height:auto` → Safari/iframe co lưới `1fr` về 0. Lát 2: flex `inset:0` (pattern Trợ trận), không `height:auto`, khóa height từ `visualViewport`. 12 ID / một route owner không đổi. Chrome 390×844 + 768×1024 PASS (12 thẻ, filter, dock); Safari/device NOT_RUN.
+Nhánh `work/l24-hero-roster-visible-20260912` từ main `8282bc1`. Owner «vẫn ko hiện». Overlay `#hvHeroRosterV4` gắn `document.body` như `#hvGearRoot` (`position:fixed;inset:0;overflow:auto;is-open`), thẻ min-height 150, lưới min-height 420. Không mount trong `#heroesScreen`. Chrome 390×844 + 768×1024 + iframe 768 PASS; Safari/device NOT_RUN.
 
-Rollback: quay `src/ui/hero-roster-runtime.js` + `scripts/hero-roster-phase-a-v4.mjs` trên main `8282bc1`. Không merge trừ khi owner gõ `live`. Việc kế sau `live`: chờ `tiếp` (Rèn / Túi / Mail / Bang).
+Rollback: quay `src/ui/hero-roster-runtime.js` + `scripts/hero-roster-phase-a-v4.mjs` trên main `8282bc1`. Không merge trừ khi owner gõ `live`.
 
 Contract: [tickets/TKT-0035](../tickets/TKT-0035/ticket.md). Evidence: [qa/L24-HERO-ROSTER](qa/L24-HERO-ROSTER/).
+
 
 
 ## 2026-09-12 — TKT-0033 + TKT-0034 LIVE
