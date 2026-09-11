@@ -97,6 +97,47 @@ export const LIVE_DAILY = Object.freeze({
   weekly: Object.freeze(WEEKLY_MILESTONES.map(m => m.p))
 });
 
+export const LICH_LUYEN_SPOKES = Object.freeze([
+  Object.freeze({ key: 'campaign', label: 'Qua Ải Mộng', sub: 'Trảm Tướng', go: 'campaign', ch: 0, angle: 0, icon: 'story' }),
+  Object.freeze({ key: 'train', label: 'Giáo Trường', sub: 'Luyện Tâm', go: 'train', ch: 0, angle: 33, icon: 'daily' }),
+  Object.freeze({ key: 'tower', label: 'Tháp Trắng Đêm', sub: 'Bảo Vệ', go: 'tower', ch: 1, angle: 65, icon: 'expedition' }),
+  Object.freeze({ key: 'hold', label: 'Trì Thủ Phố Đêm', sub: 'Sắp mở', go: null, ch: 99, angle: 98, icon: 'guild' }),
+  Object.freeze({ key: 'arena', label: 'Đấu Trường', sub: 'Đoạt Kỳ', go: 'arena', ch: 3, angle: 131, icon: 'arena' }),
+  Object.freeze({ key: 'expedition', label: 'Mộng Lộ', sub: 'Khám Phá', go: 'expedition', ch: 2, angle: 164, icon: 'expedition' }),
+  Object.freeze({ key: 'forgegate', label: 'Lò Ải Thiên Công', sub: 'Sắp mở', go: null, ch: 99, angle: 196, icon: 'forge' }),
+  Object.freeze({ key: 'hunt', label: 'Săn Boss', sub: 'Bí Mật', go: 'hunt', ch: 3, angle: 229, icon: 'hunt' }),
+  Object.freeze({ key: 'abyss', label: 'Vực Sâu Tiềm Long', sub: 'Sắp mở', go: null, ch: 99, angle: 262, icon: 'summon' }),
+  Object.freeze({ key: 'palace', label: 'Vận Cơ Thiên Cung', sub: 'Sắp mở', go: null, ch: 99, angle: 295, icon: 'festival' }),
+  Object.freeze({ key: 'drill', label: 'Chỉnh Lý Liệt Binh', sub: 'Sắp mở', go: null, ch: 99, angle: 327, icon: 'team' })
+]);
+
+export const LICH_LUYEN_SPOKE_COUNT = LICH_LUYEN_SPOKES.length;
+export const LICH_LUYEN_KEYS = Object.freeze(LICH_LUYEN_SPOKES.map(s => s.key));
+
+export function lichSpokeLocked(spoke, clearedCount = 0) {
+  if (!spoke || spoke.go == null) return true;
+  return asInt(clearedCount, 0) < asInt(spoke.ch, 0);
+}
+
+export function prepareLichEnter(player, key) {
+  const spoke = LICH_LUYEN_SPOKES.find(s => s.key === key);
+  if (!spoke) return dailyFail('UNKNOWN_GATE', 'Cổng ải này không có trên bánh xe.');
+  const n = Array.isArray(player?.clearedChapters) ? player.clearedChapters.length : 0;
+  if (lichSpokeLocked(spoke, n)) {
+    const need = asInt(spoke.ch, 1);
+    const msg = spoke.go == null
+      ? ('🔒 ' + spoke.label + ' — sắp mở.')
+      : ('🔒 ' + spoke.label + ' mở sau khi vượt ' + need + ' chương.');
+    return dailyFail('LOCKED', msg);
+  }
+  return {
+    ok: true,
+    spoke,
+    go: spoke.go,
+    clearedChapters: Array.isArray(player?.clearedChapters) ? player.clearedChapters.slice() : []
+  };
+}
+
 function asInt(value, fallback = 0) {
   const n = Math.floor(Number(value));
   return Number.isFinite(n) ? n : fallback;

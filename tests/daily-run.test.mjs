@@ -16,6 +16,8 @@ import {
   DAILY_QUEST_COUNT,
   DAILY_QUESTS,
   DAILY_STAM_CAP,
+  LICH_LUYEN_SPOKE_COUNT,
+  LICH_LUYEN_SPOKES,
   LIVE_DAILY,
   WEEKLY_MILESTONES,
   WEEKLY_QUEST_COUNT,
@@ -24,6 +26,7 @@ import {
   dailyDayIndex,
   emptyDaily,
   idlePreview,
+  lichSpokeLocked,
   napWindowOpen,
   prepareClaimActMilestone,
   prepareClaimIdle,
@@ -31,6 +34,7 @@ import {
   prepareClaimWeeklyMilestone,
   prepareClaimWeeklyQuest,
   prepareDailyOpen,
+  prepareLichEnter,
   prepareNap,
   prepareSignIn,
   rollQuests,
@@ -299,22 +303,64 @@ const uiPath = new URL('../src/ui/daily-runtime.js', import.meta.url);
 const cssPath = new URL('../src/ui/daily-screen.css', import.meta.url);
 const injectPath = new URL('../scripts/daily-runtime-v1.mjs', import.meta.url);
 
-test('L21-P4: lacquer #hvDailyRoot; no second hub landmark; inject after festival', () => {
+test('L21-P4: lacquer journal + Lịch Luyện wheel; no second hub landmark; inject after festival', () => {
   const ui = readFileSync(uiPath, 'utf8');
   const css = readFileSync(cssPath, 'utf8');
   const inject = readFileSync(injectPath, 'utf8');
   assert.match(ui, /prepareSignIn/);
   assert.match(ui, /prepareNap/);
   assert.match(ui, /prepareClaimIdle/);
+  assert.match(ui, /prepareLichEnter/);
   assert.match(ui, /Nhật Ký Mơ/);
+  assert.match(ui, /Lịch luyện/);
   assert.match(ui, /data-daily-sign/);
-  assert.doesNotMatch(ui, /data-art-go="daily"/);
+  assert.match(ui, /data-lich-spoke/);
+  assert.match(ui, /art-dock \[data-art-go="daily"\]/);
+  assert.doesNotMatch(ui, /data-art-go="lichluyen"/);
   assert.match(css, /#hvDailyRoot/);
+  assert.match(css, /#hvLichRoot/);
   assert.match(css, /[.]hv-daily-cal/);
+  assert.match(css, /[.]hv-lich-spoke/);
   assert.match(inject, /daily-run[.]mjs/);
   new Function(ui);
   const build = join(root, 'scripts/build-static.mjs');
   if (existsSync(build)) {
     assert.match(readFileSync(build, 'utf8'), /festival-runtime-v1[\s\S]*daily-runtime-v1/);
   }
+});
+
+test('L21-P5: 11 ải spokes; night-1 opens Qua Ải + Luyện; Tháp after ch.1; locked stay locked', () => {
+  assert.equal(LICH_LUYEN_SPOKE_COUNT, 11);
+  assert.equal(LICH_LUYEN_SPOKES.length, 11);
+  const byKey = Object.fromEntries(LICH_LUYEN_SPOKES.map(s => [s.key, s]));
+  assert.equal(byKey.campaign.go, 'campaign');
+  assert.equal(byKey.campaign.ch, 0);
+  assert.equal(byKey.train.go, 'train');
+  assert.equal(byKey.tower.go, 'tower');
+  assert.equal(byKey.tower.ch, 1);
+  assert.equal(byKey.expedition.ch, 2);
+  assert.equal(byKey.hunt.ch, 3);
+  assert.equal(byKey.arena.ch, 3);
+  assert.equal(byKey.abyss.go, null);
+  assert.equal(lichSpokeLocked(byKey.campaign, 0), false);
+  assert.equal(lichSpokeLocked(byKey.train, 0), false);
+  assert.equal(lichSpokeLocked(byKey.tower, 0), true);
+  assert.equal(lichSpokeLocked(byKey.tower, 1), false);
+  assert.equal(lichSpokeLocked(byKey.hold, 9), true);
+  const src = player({ clearedChapters: [] });
+  const open = prepareLichEnter(src, 'campaign');
+  assert.equal(open.ok, true);
+  assert.equal(open.go, 'campaign');
+  assert.deepEqual(open.clearedChapters, []);
+  assert.equal(src.clearedChapters.length, 0);
+  const train = prepareLichEnter(src, 'train');
+  assert.equal(train.ok, true);
+  assert.equal(train.go, 'train');
+  const towerShut = prepareLichEnter(src, 'tower');
+  assert.equal(towerShut.code, 'LOCKED');
+  const towerOpen = prepareLichEnter(player({ clearedChapters: [0] }), 'tower');
+  assert.equal(towerOpen.ok, true);
+  const abyss = prepareLichEnter(player({ clearedChapters: [0, 1, 2, 3, 4] }), 'abyss');
+  assert.equal(abyss.code, 'LOCKED');
+  assert.equal(prepareLichEnter(src, 'nope').code, 'UNKNOWN_GATE');
 });

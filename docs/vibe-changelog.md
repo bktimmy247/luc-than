@@ -1,6 +1,7 @@
-## 12/09/2026 — Lịch Luyện sơn mài + domain Nhật Ký Mơ (TKT-0032)
+## 12/09/2026 — Lịch Luyện bánh xe đi ải + Nhật Ký Mơ (TKT-0032)
 
-Nhánh `work/l21-daily-onto-main` từ main `42b0e24`. Giữ điểm danh 28 ngày, nap +50⚡ khung 11–14 / 18–21, Ca Trực Đêm 12h × 🪙60 × hệ số chương, 14 việc vặt, Sôi Nổi 20/40/60/80, 5 việc tuần, Danh Vọng 25/50/75/100, nhật ký 40 dòng. Domain thuần bất biến, màn sơn mài như Tháp / Mộng Lộ / Chợ / Gọi Mộng / Đấu Trường / Săn Boss / Lễ Hội. Điểm danh + nap + idle + nhận việc qua transaction. Không thêm nút hub thứ hai. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+Nhánh `work/l21-daily-onto-main`. Owner chỉ mẫu: Lịch Luyện là bánh xe ải, không phải nhật ký. Dock mở 11 nan trên Thành Chính. Nhiệm vụ giữ Nhật Ký Mơ. Qua Ải + Luyện mở đêm 1. Không thêm nút hub, không ải combat mới. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+
 
 ## 12/09/2026 — Lễ Hội lên main (TKT-0031)
 

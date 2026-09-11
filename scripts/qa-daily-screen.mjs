@@ -26,23 +26,6 @@ await page.evaluate(() => {
   document.getElementById('hvQaFullAccess')?.remove();
 });
 
-const hubDock = page.locator('#hubScreen .art-dock [data-art-go="daily"]').first();
-const hubMarks = await page.locator('#hubScreen [data-art-go="daily"]').count();
-const hubDockCount = await page.locator('#hubScreen .art-dock [data-art-go="daily"]').count();
-const hubSideCount = await page.locator('#hubScreen .art-side [data-art-go="daily"]').count();
-await page.screenshot({ path: join(out, 'hub-daily-390x844.png'), fullPage: false });
-await hubDock.click();
-await page.waitForSelector('#hvDailyRoot', { timeout: 6000 });
-await page.waitForTimeout(250);
-const title = await page.locator('[data-daily-title]').textContent();
-const calDays = await page.locator('[data-daily-day]').count();
-const questCount = await page.locator('[data-daily-quest]').count();
-const weeklyCount = await page.locator('[data-daily-week]').count();
-await page.screenshot({ path: join(out, 'daily-idle-390x844.png'), fullPage: false });
-
-const goldBefore = await page.evaluate(() => Number(P.gold || 0));
-const soBefore = await page.evaluate(() => Number(P.so || 0));
-const chaptersBefore = await page.evaluate(() => Array.isArray(P.clearedChapters) ? P.clearedChapters.slice() : []);
 async function closeCeremony() {
   await page.evaluate(() => {
     const v = document.getElementById('rewardVeil');
@@ -52,6 +35,47 @@ async function closeCeremony() {
     }
   });
 }
+
+const hubMarks = await page.locator('#hubScreen [data-art-go="daily"]').count();
+const hubDockCount = await page.locator('#hubScreen .art-dock [data-art-go="daily"]').count();
+const hubSideCount = await page.locator('#hubScreen .art-side [data-art-go="daily"]').count();
+await page.screenshot({ path: join(out, 'hub-daily-390x844.png'), fullPage: false });
+
+await page.locator('#hubScreen .art-dock [data-art-go="daily"]').first().click();
+await page.waitForSelector('#hvLichRoot.is-open', { timeout: 6000 });
+await page.waitForTimeout(250);
+const lichTitle = await page.locator('[data-lich-title]').textContent();
+const spokeCount = await page.locator('[data-lich-spoke]').count();
+const campaignLocked = await page.locator('[data-lich-spoke="campaign"].is-locked').count();
+const towerLocked = await page.locator('[data-lich-spoke="tower"].is-locked').count();
+const trainLocked = await page.locator('[data-lich-spoke="train"].is-locked').count();
+await page.screenshot({ path: join(out, 'lich-wheel-390x844.png'), fullPage: false });
+
+const chaptersBefore = await page.evaluate(() => Array.isArray(P.clearedChapters) ? P.clearedChapters.slice() : []);
+await page.locator('[data-lich-spoke="campaign"]').click();
+await page.waitForTimeout(400);
+const campaignVisible = await page.evaluate(() => ST?.screen === 'campaign' || !!document.getElementById('campaignScreen')?.classList.contains('on') || !!document.getElementById('campaignScreen')?.classList.contains('show'));
+const campaignScreen = await page.evaluate(() => ST?.screen || '');
+await page.screenshot({ path: join(out, 'lich-campaign-390x844.png'), fullPage: false });
+
+await page.evaluate(() => { if (typeof navTo === 'function') navTo('hub'); });
+await page.waitForTimeout(400);
+const wheelClosed = await page.evaluate(() => {
+  const el = document.getElementById('hvLichRoot');
+  return !el || el.hidden || !el.classList.contains('is-open');
+});
+
+await page.locator('#hubScreen .art-side [data-art-go="daily"]').first().click({ force: true });
+await page.waitForSelector('#hvDailyRoot', { timeout: 6000 });
+await page.waitForTimeout(250);
+const journalTitle = await page.locator('[data-daily-title]').textContent();
+const calDays = await page.locator('[data-daily-day]').count();
+const questCount = await page.locator('[data-daily-quest]').count();
+const weeklyCount = await page.locator('[data-daily-week]').count();
+await page.screenshot({ path: join(out, 'daily-idle-390x844.png'), fullPage: false });
+
+const goldBefore = await page.evaluate(() => Number(P.gold || 0));
+const soBefore = await page.evaluate(() => Number(P.so || 0));
 await page.locator('[data-daily-sign]').click();
 await page.waitForTimeout(300);
 await closeCeremony();
@@ -102,7 +126,15 @@ const result = {
   hubMarks,
   hubDockCount,
   hubSideCount,
-  title,
+  lichTitle,
+  spokeCount,
+  campaignLocked,
+  towerLocked,
+  trainLocked,
+  campaignScreen,
+  campaignVisible,
+  wheelClosed,
+  journalTitle,
   calDays,
   questCount,
   weeklyCount,
@@ -121,10 +153,17 @@ const result = {
   chaptersUntouched: JSON.stringify(chapters) === JSON.stringify(chaptersBefore),
   hubAfter,
   appErrors,
-  pass: hubDockCount === 1
+  pass: hubMarks === 2
+    && hubDockCount === 1
     && hubSideCount === 1
-    && hubMarks === 2
-    && /Nhật Ký Mơ/.test(title || '')
+    && /Lịch luyện/.test(lichTitle || '')
+    && spokeCount === 11
+    && campaignLocked === 0
+    && trainLocked === 0
+    && towerLocked === 1
+    && campaignScreen === 'campaign'
+    && wheelClosed === true
+    && /Nhật Ký Mơ/.test(journalTitle || '')
     && calDays === 28
     && questCount === 14
     && weeklyCount === 5

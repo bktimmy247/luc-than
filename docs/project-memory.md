@@ -1,6 +1,7 @@
 ## 12/09/2026 — TKT-0032 Lịch Luyện REVIEW
 
-Domain `src/domain/daily/daily-run.mjs` owns điểm danh / nap / idle / 14 việc vặt / Sôi Nổi / việc tuần / nhật ký. Runtime wraps `renderDaily` / `claimSignIn` / `nap` / `claimIdle` / `claimQuest` / `claimActMilestone` / `claimWeeklyQuest` / `claimWeeklyMilestone` / `checkDailyReset`, không thêm `data-art-go="daily"`. Transaction `hvRunCommittedTransaction`. Build: `scripts/daily-runtime-v1.mjs` sau festival. Không đổi 🪙120/💎30/60/120, nap 50, idle 12h×60, 14 quests. Không merge cho tới khi owner nói `live`.
+Dock Lịch Luyện mở bánh xe 11 nan đi ải trên Thành Chính (`#hvLichRoot`), cùng pattern Trợ trận. Nan sống: Qua Ải Mộng, Giáo Trường Luyện, Tháp (ch.1), Mộng Lộ (ch.2), Đấu Trường + Săn Boss (ch.3). 5 nan sắp mở. Side Nhiệm vụ giữ Nhật Ký Mơ. Domain daily không đổi công thức điểm danh/nap/idle. Không thêm `data-art-go`. Không merge cho tới khi owner nói `live`.
+
 
 ## 12/09/2026 — TKT-0031 Lễ Hội LIVE
 

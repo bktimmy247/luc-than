@@ -382,6 +382,111 @@
     sign: honVietSignIn,
     nap: honVietNap,
     idle: honVietIdle,
-    quest: honVietQuest
+    quest: honVietQuest,
+    openLich: openLichWheel,
+    closeLich: hideLichWheel
   };
+
+  function spokeIcon(spoke) {
+    const name = spoke.icon || 'story';
+    return 'assets/ui/menu-v3233/icons/' + name + '.png';
+  }
+
+  function clearedN() {
+    return Array.isArray(P?.clearedChapters) ? P.clearedChapters.length : 0;
+  }
+
+  function paintLichWheel() {
+    const root = document.getElementById('hvLichRoot');
+    const ring = root?.querySelector('[data-lich-ring]');
+    if (!ring || typeof LICH_LUYEN_SPOKES === 'undefined') return;
+    const n = clearedN();
+    ring.innerHTML = LICH_LUYEN_SPOKES.map(spoke => {
+      const locked = typeof lichSpokeLocked === 'function' ? lichSpokeLocked(spoke, n) : true;
+      return '<button type="button" class="hv-lich-spoke' + (locked ? ' is-locked' : '') + (spoke.key === 'campaign' ? ' is-on' : '') + '" data-lich-spoke="' + spoke.key + '" style="transform:rotate(' + spoke.angle + 'deg) translate(0, calc(-1 * var(--lich-r))) rotate(-' + spoke.angle + 'deg)" aria-label="' + spoke.label + '"><span><img src="' + spokeIcon(spoke) + '" alt="">' + (locked ? '<i class="hv-lich-lock" aria-hidden="true">🔒</i>' : '') + '</span><small><b>' + spoke.label + '</b>' + spoke.sub + '</small></button>';
+    }).join('');
+  }
+
+  function ensureLichRoot() {
+    let root = document.getElementById('hvLichRoot');
+    if (root) return root;
+    root = document.createElement('div');
+    root.id = 'hvLichRoot';
+    root.hidden = true;
+    root.innerHTML = '<div class="hv-lich-wheel" data-testid="hv-lich">'
+      + '<div class="hv-lich-ring" data-lich-ring></div>'
+      + '<div class="hv-lich-core" data-lich-core><b data-lich-title>Lịch luyện</b></div>'
+      + '</div>';
+    document.body.appendChild(root);
+    root.addEventListener('click', event => {
+      const spoke = event.target.closest('[data-lich-spoke]');
+      if (spoke) {
+        enterLichSpoke(spoke.dataset.lichSpoke);
+        return;
+      }
+      if (event.target === root) hideLichWheel();
+    });
+    return root;
+  }
+
+  function markDockDaily(on) {
+    document.querySelectorAll('#hubScreen .art-dock [data-art-go]').forEach(el => {
+      el.classList.toggle('active', on ? el.dataset.artGo === 'daily' : el.dataset.artGo === 'hub');
+    });
+  }
+
+  function openLichWheel() {
+    const root = ensureLichRoot();
+    paintLichWheel();
+    root.hidden = false;
+    root.classList.add('is-open');
+    document.body.classList.add('hv-lich-open');
+    markDockDaily(true);
+  }
+
+  function hideLichWheel() {
+    const root = document.getElementById('hvLichRoot');
+    if (!root) return;
+    root.hidden = true;
+    root.classList.remove('is-open');
+    document.body.classList.remove('hv-lich-open');
+    markDockDaily(false);
+  }
+
+  function enterLichSpoke(key) {
+    const result = typeof prepareLichEnter === 'function'
+      ? prepareLichEnter(P, key)
+      : { ok: false, message: 'Chưa mở cổng ải.' };
+    if (!result.ok) {
+      toast?.(result.message);
+      return;
+    }
+    hideLichWheel();
+    if (result.go === 'train') {
+      if (typeof startTraining === 'function') startTraining();
+      else toast?.('Giáo Trường Luyện Tâm.');
+      return;
+    }
+    navTo?.(result.go);
+  }
+
+  document.addEventListener('click', event => {
+    const dockDaily = event.target.closest('#hubScreen .art-dock [data-art-go="daily"]');
+    if (dockDaily) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openLichWheel();
+      return;
+    }
+    const dockHub = event.target.closest('#hubScreen .art-dock [data-art-go="hub"]');
+    if (dockHub) hideLichWheel();
+  }, true);
+
+  const baseNav = typeof navTo === 'function' ? navTo : null;
+  if (baseNav) {
+    navTo = function honVietLichNav(name) {
+      hideLichWheel();
+      return baseNav(name);
+    };
+  }
 })();
