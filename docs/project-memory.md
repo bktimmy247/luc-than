@@ -1,3 +1,7 @@
+## 12/09/2026 — TKT-0032 Lịch Luyện REVIEW
+
+Domain `src/domain/daily/daily-run.mjs` owns điểm danh / nap / idle / 14 việc vặt / Sôi Nổi / việc tuần / nhật ký. Runtime wraps `renderDaily` / `claimSignIn` / `nap` / `claimIdle` / `claimQuest` / `claimActMilestone` / `claimWeeklyQuest` / `claimWeeklyMilestone` / `checkDailyReset`, không thêm `data-art-go="daily"`. Transaction `hvRunCommittedTransaction`. Build: `scripts/daily-runtime-v1.mjs` sau festival. Không đổi 🪙120/💎30/60/120, nap 50, idle 12h×60, 14 quests. Không merge cho tới khi owner nói `live`.
+
 ## 12/09/2026 — TKT-0031 Lễ Hội LIVE
 
 Main `3baffa8`, PR #32 squash-merge. Vercel production READY `dpl_CQjwBHTMpwKjPW7zu83pMeRovupz`. Domain festival + lacquer trên production. Inject sau hunt. Mở từ đêm đầu. Formulas frozen.
