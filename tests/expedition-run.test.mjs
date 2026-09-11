@@ -187,13 +187,13 @@ test('L15-P4: lacquer screen is wired and does not add a second hub landmark', (
   assert.match(ui, /prepareRogueStart/);
   assert.match(ui, /prepareRogueWin/);
   assert.match(ui, /Mộng Lộ/);
-  assert.doesNotMatch(ui, /data-art-go=\"expedition\"/);
+  assert.doesNotMatch(ui, /data-art-go="expedition"/);
   assert.match(css, /#hvExpeditionRoot/);
-  assert.match(css, /\.hv-exp-path/);
-  assert.match(inject, /expedition-run\.mjs/);
+  assert.match(css, /[.]hv-exp-path/);
+  assert.match(inject, /expedition-run[.]mjs/);
   new Function(ui);
   const build = join(root, 'scripts/build-static.mjs');
   if (existsSync(build)) {
-    assert.match(readFileSync(build, 'utf8'), /expedition-runtime-v1\.mjs/);
+    assert.match(readFileSync(build, 'utf8'), /expedition-runtime-v1[.]mjs/);
   }
 });
