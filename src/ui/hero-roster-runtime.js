@@ -6,8 +6,8 @@
   root.id = 'hvHeroRosterV4';
   root.setAttribute('aria-label', 'Danh sách tướng');
   // Mount inside #heroesScreen so showScreen(display) owns visibility.
-  // The screen is the viewport portal (fixed inset 0). A body-level 100dvh
-  // layer can collapse to 0 in iOS/iframe webviews and leave a blank Tướng.
+  // The screen is a flex inset-0 portal (pattern #hvGearRoot). Pixel height
+  // comes from visualViewport so iOS/Grok iframe cannot collapse the card grid.
   screen.replaceChildren(root);
   root.hidden = ST.screen !== 'heroes';
   const scrollSurface = () => root.querySelector('.v4-grid');
@@ -75,6 +75,20 @@
   root.addEventListener('scroll', () => { if (ST.screen === 'heroes') rememberScroll(); }, { capture: true, passive: true });
 
   // Keep one route owner; the portal is hidden whenever another screen opens.
+  // iOS/Grok iframe: lock pixel size from visualViewport so flex children
+  // (header / card grid / dock) get a definite height. CSS height:auto + 1fr
+  // collapses to header-only on WebKit, which is the blank Tướng the owner saw.
+  const frameRoster = () => {
+    if (!screen || ST.screen !== 'heroes') return;
+    const vv = window.visualViewport;
+    const h = Math.round((vv && vv.height) || window.innerHeight || 0);
+    const w = Math.round((vv && vv.width) || window.innerWidth || 0);
+    if (h < 200 || w < 160) return;
+    screen.style.setProperty('top', '0px', 'important');
+    screen.style.setProperty('left', '0px', 'important');
+    screen.style.setProperty('width', w + 'px', 'important');
+    screen.style.setProperty('height', h + 'px', 'important');
+  };
   const baseShowScreen = showScreen;
   showScreen = function showScreenWithRosterState(name) {
     const fromDetail = ST.screen === 'heroDetail';
@@ -86,12 +100,16 @@
     root.hidden = ST.screen !== 'heroes';
     document.body.classList.toggle('hero-roster-active', ST.screen === 'heroes');
     if (name === 'heroes') {
+      frameRoster();
       if (scrollSurface()) scrollSurface().scrollTop = state.scrollTop;
       if (fromDetail && state.selectedId) {
         root.querySelector(`[data-hero-id="${state.selectedId}"]`)?.focus({ preventScroll: true });
       }
     }
   };
+  const vv = window.visualViewport;
+  if (vv) vv.addEventListener('resize', frameRoster);
+
   const baseRefresh = refreshResbar;
   refreshResbar = function refreshRosterResources() {
     baseRefresh();
@@ -128,5 +146,5 @@
     back.addEventListener('click', () => navTo('heroes')); oldBack.replaceWith(back);
   }
   document.body.classList.toggle('hero-roster-active', ST.screen === 'heroes');
-  if (ST.screen === 'heroes') renderHeroes();
+  if (ST.screen === 'heroes') { renderHeroes(); frameRoster(); }
 })();

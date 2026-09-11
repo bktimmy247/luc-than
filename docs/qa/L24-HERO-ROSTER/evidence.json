@@ -6,10 +6,11 @@
     },
     "hubHeroes": 1,
     "parentIsScreen": true,
-    "screenDisplay": "block",
+    "screenDisplay": "flex",
     "screenPosition": "fixed",
-    "rootDisplay": "grid",
-    "rootPosition": "absolute",
+    "screenHeight": "844px",
+    "rootDisplay": "flex",
+    "rootPosition": "relative",
     "rootHidden": false,
     "bodyClass": true,
     "cards": 12,
@@ -25,7 +26,33 @@
       "w": 390,
       "h": 844
     },
+    "gridBox": {
+      "x": 0,
+      "y": 157,
+      "w": 390,
+      "h": 624
+    },
+    "filterBox": {
+      "x": 0,
+      "y": 110,
+      "w": 390,
+      "h": 46
+    },
+    "dockBox": {
+      "x": 0,
+      "y": 781,
+      "w": 390,
+      "h": 63
+    },
+    "cardBox": {
+      "x": 7,
+      "y": 167,
+      "w": 89.5,
+      "h": 152.09375
+    },
     "tall": true,
+    "cardsVisible": true,
+    "chromeVisible": true,
     "appErrors": [],
     "pass": true
   },
@@ -36,26 +63,53 @@
     },
     "hubHeroes": 1,
     "parentIsScreen": true,
-    "screenDisplay": "block",
+    "screenDisplay": "flex",
     "screenPosition": "fixed",
-    "rootDisplay": "grid",
-    "rootPosition": "absolute",
+    "screenHeight": "1024px",
+    "rootDisplay": "flex",
+    "rootPosition": "relative",
     "rootHidden": false,
     "bodyClass": true,
     "cards": 12,
     "screenBox": {
-      "x": 44,
+      "x": 0,
       "y": 0,
-      "w": 680,
+      "w": 768,
       "h": 1024
     },
     "rootBox": {
-      "x": 44,
+      "x": 0,
       "y": 0,
-      "w": 680,
+      "w": 768,
       "h": 1024
     },
+    "gridBox": {
+      "x": 0,
+      "y": 157,
+      "w": 768,
+      "h": 804
+    },
+    "filterBox": {
+      "x": 0,
+      "y": 110,
+      "w": 768,
+      "h": 46
+    },
+    "dockBox": {
+      "x": 0,
+      "y": 961,
+      "w": 768,
+      "h": 63
+    },
+    "cardBox": {
+      "x": 7,
+      "y": 167,
+      "w": 184,
+      "h": 258
+    },
     "tall": true,
+    "cardsVisible": true,
+    "chromeVisible": true,
     "appErrors": [],
     "pass": true
   },
