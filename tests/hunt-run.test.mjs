@@ -81,6 +81,10 @@ test('L19-T2: todayBoss / HP / encounter keep live formulas', () => {
   assert.equal(enc[1].skill.fx.kind, 'shield');
   assert.equal(enc[1].skill.fx.target, 'aoe_ally');
   assert.equal(enc[2].stats.atk, Math.round(105 * 1.3));
+  assert.equal(enc[1].huntForm, 'ca_voi_nuot_trang');
+  assert.equal(enc[1].huntScale > 1.5, true);
+  assert.equal(enc[0].huntForm, 'crystal');
+  assert.equal(enc[2].huntForm, 'crystal');
 });
 
 test('L19-T3: settle vàng/mảnh theo ST; hạ gục +💎40; không mutate input', () => {
@@ -183,9 +187,39 @@ test('L19-P4: lacquer screen is wired and does not add a second hub landmark', (
   assert.match(css, /#hvHuntRoot/);
   assert.match(css, /[.]hv-hunt-card/);
   assert.match(inject, /hunt-run[.]mjs/);
+  assert.match(inject, /hunt-battle-visual/);
+  assert.match(inject, /hv-hunt-draw/);
+  assert.match(inject, /honVietDrawHuntUnit/);
   new Function(ui);
   const build = join(root, 'scripts/build-static.mjs');
   if (existsSync(build)) {
     assert.match(readFileSync(build, 'utf8'), /arena-runtime-v1[\s\S]*hunt-runtime-v1/);
+  }
+});
+
+test('L19-P5: hunt battle draws beasts in-engine and keeps 60-round HUD', () => {
+  const visual = readFileSync(new URL('../src/ui/hunt-battle-visual.js', import.meta.url), 'utf8');
+  const inject = readFileSync(injectPath, 'utf8');
+  assert.match(visual, /window\.honVietDrawHuntUnit/);
+  assert.match(visual, /honVietInferHuntForm/);
+  assert.match(visual, /nhen_det_ac_mong/);
+  assert.match(visual, /ca_voi_nuot_trang/);
+  assert.match(visual, /dong_ho_cat_vo/);
+  assert.match(visual, /crystal/);
+  assert.match(visual, /assets\/hunt\/dong-ho-cat-vo\.png/);
+  assert.match(visual, /assets\/hunt\/mong-tinh\.png/);
+  assert.match(inject, /\/\*hv-hunt-draw\*\//);
+  assert.match(inject, /HIỆP \$\{String\(shown\)\.padStart\(2,"0"\)\}\/\$\{String\(cap\)\.padStart\(2,"0"\)\}/);
+  assert.match(inject, /roundCap=Number\(raw\.maxRounds\)>=60\?60/);
+  assert.match(inject, /hvHuntBattleConfig/);
+  new Function(visual);
+  const battle = join(root, 'dist/battle.html');
+  if (existsSync(battle)) {
+    const html = readFileSync(battle, 'utf8');
+    if (html.includes('hv-hunt-battle-js')) {
+      assert.match(html, /\/\*hv-hunt-draw\*\//);
+      assert.match(html, /honVietDrawHuntUnit/);
+      assert.match(html, /cap=hunt\?60:15/);
+    }
   }
 });

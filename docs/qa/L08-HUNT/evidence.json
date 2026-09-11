@@ -18,5 +18,11 @@
   "chaptersUntouched": true,
   "hubAfter": 1,
   "appErrors": [],
-  "pass": true
+  "pass": true,
+  "battleVisual": {
+    "roundLabel": "HIỆP 01/60",
+    "enemyRibbon": "Đồng Hồ Cát Vỡ",
+    "art": "painted PNG tokens (whale/spider/hourglass/crystal)",
+    "shot": "hunt-battle-390x844.png"
+  }
 }

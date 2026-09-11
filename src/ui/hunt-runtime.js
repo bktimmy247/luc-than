@@ -200,6 +200,19 @@
     body.querySelector('[data-hunt-go]')?.addEventListener('click', () => honVietStart());
   }
 
+  const baseMake = typeof makeCombatant === 'function' ? makeCombatant : null;
+  if (baseMake) {
+    makeCombatant = function honVietMakeCombatant(def, side, isHero) {
+      const unit = baseMake(def, side, isHero);
+      if (def && def.huntForm) {
+        unit.huntForm = def.huntForm;
+        unit.huntScale = Number(def.huntScale) || 1;
+      }
+      if (def && Number.isInteger(def.slot)) unit.slot = def.slot;
+      return unit;
+    };
+  }
+
   const baseEnsure = typeof ensureHunt === 'function' ? ensureHunt : null;
   ensureHunt = function honVietEnsureHunt() {
     adoptDay();

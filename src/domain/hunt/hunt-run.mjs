@@ -171,7 +171,10 @@ export function huntEncounter(day, chapters) {
       id: 'add1',
       name: 'Mộng Tinh',
       col: '#6a6f9a',
-      row: 'front',
+      row: 'back',
+      slot: 3,
+      huntForm: 'crystal',
+      huntScale: 0.38,
       skill: null,
       stats: Object.freeze({ hp: HUNT_ADD_HP, atk: Math.round(110 * am), def: 50, spd: 96 })
     }),
@@ -180,7 +183,10 @@ export function huntEncounter(day, chapters) {
       name: bz.name,
       col: bz.col,
       row: 'front',
+      slot: 1,
       role: 'Boss Mộng',
+      huntForm: bz.id,
+      huntScale: 2.45,
       stats: Object.freeze({
         hp: huntBossHp(chapters),
         atk: Math.round(150 * am),
@@ -194,6 +200,9 @@ export function huntEncounter(day, chapters) {
       name: 'Mộng Tinh',
       col: '#6a6f9a',
       row: 'back',
+      slot: 5,
+      huntForm: 'crystal',
+      huntScale: 0.38,
       skill: null,
       stats: Object.freeze({ hp: HUNT_ADD_HP, atk: Math.round(105 * am), def: 50, spd: 92 })
     })
