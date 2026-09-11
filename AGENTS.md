@@ -2,7 +2,7 @@
 
 Đọc `docs/LUNA-HANDOFF.md` trước khi sửa game. Tài liệu có bản đồ nguồn, pipeline asset, các lỗi đã gặp, cách kiểm tra và quy trình deploy.
 
-Bàn giao mới nhất 11/09/2026: Thần Binh (TKT-0016) + Cửu Ứ Chiến Linh (TKT-0015) + Linh Thú (TKT-0014) + bánh xe (TKT-0013) + Bảo Vật (TKT-0012) trên `work/l13-relics-20260911`. HUD sơn mài / Bậc Thầy / Dung luyện / bảng 12 ô đã lên live `luc-than.vercel.app`. Safari/device vẫn NOT_RUN.
+Bàn giao mới nhất 11/09/2026: Tướng Tinh (TKT-0017) + Thần Binh (TKT-0016) + Cửu Ứ Chiến Linh (TKT-0015) + Linh Thú (TKT-0014) + bánh xe (TKT-0013) + Bảo Vật (TKT-0012) trên `work/l13-relics-20260911`. HUD sơn mài / Bậc Thầy / Dung luyện / bảng 12 ô đã lên live `luc-than.vercel.app`. Safari/device vẫn NOT_RUN.
 
 - **Được tái sử dụng code mẫu theo yêu cầu của anh.** Đọc `docs/HERMES-CODE-REUSE-GUIDE.md`: bản đồ 27 phương thức, dependency, lỗi cần sửa và quy trình port từ archive người dùng đã gửi. Quy tắc này thay chỉ dẫn cũ cấm toàn bộ source mẫu. Nối vào owner Lục Thần, ghi khác biệt và test; giữ identity/save/art/luật đã chốt. Repo chứa hướng dẫn; mã gốc chưa được đưa lên GitHub và chưa tích hợp runtime.
 - Runtime production được tạo bởi `scripts/build-static.mjs`. Sửa nguồn hoặc patch sinh ra runtime; không dùng chỉnh sửa riêng trong `dist/` làm kết quả bàn giao.

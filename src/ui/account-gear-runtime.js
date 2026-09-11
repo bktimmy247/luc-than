@@ -30,7 +30,7 @@
     { key: 'pet', label: 'Linh Thú', angle: 98, open: 'pet' },
     { key: 'spirit', label: 'Cửu Ứ Chiến Linh', angle: 131, open: 'spirit' },
     { key: 'divine', label: 'Thần Binh', angle: 164, open: 'divine' },
-    { key: 'star', label: 'Tướng Tinh', angle: 196 },
+    { key: 'star', label: 'Tướng Tinh', angle: 196, open: 'star' },
     { key: 'antique', label: 'Cổ Vật', angle: 229 },
     { key: 'luck', label: 'Tuệ Vận', angle: 262 },
     { key: 'illusion', label: 'Ảo Hình', angle: 295 },
@@ -255,6 +255,35 @@
         </div>
       </div>
     </section>
+    <section class="hv-gear-screen" data-gear-view="star">
+      <div class="hv-gear-stage">
+        <img class="hv-gear-hero" alt="" data-gear-hero>
+        <div class="hv-gear-float" data-gear-float hidden></div>
+        <div class="hv-star-grid" data-star-grid></div>
+      </div>
+      <div class="hv-gear-top">
+        <button type="button" class="hv-gear-back" data-gear-wheel aria-label="Quay lại">‹</button>
+        <div class="hv-gear-chips">
+          <span class="hv-gear-chip"><img src="assets/items/materials/gold.png" alt=""><b data-gear-gold>0</b></span>
+          <span class="hv-gear-chip"><b data-star-shards>0</b> mảnh</span>
+        </div>
+        <span></span>
+      </div>
+      <div class="hv-gear-panel hv-star-panel">
+        <div class="hv-gear-power" data-gear-power></div>
+        <h2 class="hv-gear-title">Bậc Thầy Tướng Tinh: ★<span data-star-master>0</span></h2>
+        <div class="hv-gear-master-track">
+          <span data-star-master-progress>0/1</span>
+          <i class="hv-gear-master-bar"><b data-star-master-fill></b></i>
+        </div>
+        <p class="hv-gear-copy" data-star-master-copy>Mỗi sao tăng 12% chỉ số gốc của tướng đó</p>
+        <div class="hv-gear-tab-body" data-star-tab-body></div>
+        <div class="hv-gear-tabs">
+          <button type="button" data-star-tab="enhance">Thăng sao</button>
+          <button type="button" data-star-tab="codex">Đồ giám</button>
+        </div>
+      </div>
+    </section>
   `;
   document.body.append(root);
 
@@ -268,7 +297,9 @@
   const spiritMax = typeof SPIRIT_MAX_LEVEL === 'number' ? SPIRIT_MAX_LEVEL : 15;
   const divines = typeof ACCOUNT_DIVINES !== 'undefined' ? ACCOUNT_DIVINES : [];
   const divineMax = typeof DIVINE_MAX_LEVEL === 'number' ? DIVINE_MAX_LEVEL : 15;
-  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance', pet: pets[0]?.id || 'kim-quy', petTab: 'enhance', spirit: spirits[0]?.id || 'son-tinh', spiritTab: 'enhance', divine: divines[0]?.id || 'cam-quan', divineTab: 'enhance' };
+  const starIds = typeof STAR_ROSTER_IDS !== 'undefined' ? STAR_ROSTER_IDS : (typeof OFFICIAL_ROSTER_12_IDS !== 'undefined' ? OFFICIAL_ROSTER_12_IDS : []);
+  const starMax = typeof STAR_MAX === 'number' ? STAR_MAX : 6;
+  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance', pet: pets[0]?.id || 'kim-quy', petTab: 'enhance', spirit: spirits[0]?.id || 'son-tinh', spiritTab: 'enhance', divine: divines[0]?.id || 'cam-quan', divineTab: 'enhance', star: starIds[0] || 'ong_hang_pho', starTab: 'enhance' };
 
   function leadId() {
     return P?.squad?.[0]?.id || Object.keys(P?.heroes || {}).find(id => P.heroes[id]?.owned) || null;
@@ -434,6 +465,25 @@
     root.querySelectorAll('[data-gear-gold]').forEach(node => { node.textContent = Number(P.gold || 0).toLocaleString('vi-VN'); });
     root.querySelectorAll('[data-gear-hoat]').forEach(node => { node.textContent = Number(P.hoat || 0).toLocaleString('vi-VN'); });
     root.querySelectorAll('[data-gear-tinh]').forEach(node => { node.textContent = Number(P.tinh || 0).toLocaleString('vi-VN'); });
+    root.querySelectorAll('[data-star-shards]').forEach(node => { node.textContent = Number((P.shards || {})[state.star] || 0).toLocaleString('vi-VN'); });
+  }
+  function commitStars(next, commandId, source) {
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    if (!run) {
+      P.heroes = next.heroes;
+      P.shards = next.shards;
+      persist?.();
+      return { ok: true };
+    }
+    return run({
+      commandId: commandId || (source + ':' + (P.revision || 0)),
+      source, reason: 'account-stars',
+      mutate: player => {
+        player.heroes = next.heroes;
+        player.shards = next.shards;
+        return { ok: true };
+      }
+    });
   }
   function isWornUid(uid) {
     if (Object.values(board()).includes(uid)) return true;
@@ -768,6 +818,53 @@
     }
   }
 
+  function renderStar() {
+    const ids = starIds.length ? starIds : (typeof OFFICIAL_ROSTER_12_IDS !== 'undefined' ? OFFICIAL_ROSTER_12_IDS : []);
+    const master = typeof accountStarMasterLevel === 'function' ? accountStarMasterLevel(P, ids) : 0;
+    const progress = typeof accountStarMasterProgress === 'function'
+      ? accountStarMasterProgress(P, ids)
+      : { level: master, next: master + 1, ready: 0, need: 12, active: master > 0 };
+    fillChips();
+    root.querySelector('[data-gear-view="star"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-star-master]').textContent = String(master);
+    root.querySelector('[data-star-master-progress]').textContent = progress.level + '/' + progress.next;
+    const fill = root.querySelector('[data-star-master-fill]');
+    if (fill) fill.style.width = (progress.next ? Math.round((progress.level / progress.next) * 100) : 0) + '%';
+    root.querySelector('[data-star-master-copy]').textContent = progress.active
+      ? ('Đội hình Tinh ★' + master + ' · mỗi sao +12% chỉ số gốc')
+      : ('Sở hữu đủ 12 tướng ★' + progress.next + ' sẽ ghi nhận (' + progress.ready + '/' + progress.need + ')');
+    root.querySelectorAll('[data-gear-hero]').forEach(img => { img.src = portrait(); });
+    const grid = root.querySelector('[data-star-grid]');
+    grid.innerHTML = ids.map(id => {
+      const owned = !!P.heroes?.[id]?.owned;
+      const stars = owned ? (typeof heroStarCount === 'function' ? heroStarCount(P, id) : (P.heroes[id].stars || 1)) : 0;
+      const src = (typeof portraitSrc === 'function' && (portraitSrc(id, 'card') || portraitSrc(id, 'avatar') || portraitSrc(id, 'master'))) || '';
+      const name = (DATA?.heroes?.[id]?.name || id).split(' — ')[0];
+      return '<button type="button" class="hv-star-cell' + (state.star === id ? ' is-on' : '') + (owned ? '' : ' is-off') + '" data-star="' + id + '" aria-label="' + name + '">'
+        + (src ? '<img src="' + src + '" alt="">' : '<span>' + name.slice(0, 1) + '</span>')
+        + '<small class="lvl">' + (owned ? ('★' + stars) : '🔒') + '</small></button>';
+    }).join('');
+    root.querySelectorAll('[data-star-tab]').forEach(button => button.classList.toggle('is-on', button.dataset.starTab === state.starTab));
+    const id = state.star;
+    const owned = !!P.heroes?.[id]?.owned;
+    const stars = owned ? (typeof heroStarCount === 'function' ? heroStarCount(P, id) : (P.heroes[id]?.stars || 1)) : 0;
+    const have = Number((P.shards || {})[id] || 0);
+    const cost = typeof starUpCost === 'function' ? starUpCost(Math.max(1, stars || 1)) : 20;
+    const name = (DATA?.heroes?.[id]?.name || 'Tướng').split(' — ')[0];
+    const body = root.querySelector('[data-star-tab-body]');
+    if (state.starTab === 'codex') {
+      const ownedCount = ids.filter(key => P.heroes?.[key]?.owned).length;
+      body.innerHTML = '<p class="hv-gear-copy">Thăng sao dùng mảnh hồn của đúng tướng. Mỗi sao +12% HP/Công/Thủ gốc.</p>'
+        + '<p class="hv-gear-copy">Sở hữu ' + ownedCount + '/' + ids.length + ' · Bậc Thầy ★' + master + '</p>';
+    } else {
+      const can = owned && stars < starMax && have >= cost;
+      const pips = owned ? ('★'.repeat(stars) + '☆'.repeat(Math.max(0, starMax - stars))) : 'Chưa sở hữu';
+      body.innerHTML = '<p class="hv-star-name">' + name + '</p>'
+        + '<div class="hv-gear-cost"><span>' + pips + '</span><span>' + have + ' / ' + cost + ' mảnh</span></div>'
+        + '<div class="hv-gear-actions"><button type="button" data-star-up ' + (can ? '' : 'disabled') + '>Thăng sao</button></div>';
+    }
+  }
+
   function show(view) {
     state.view = view;
     root.hidden = false;
@@ -779,6 +876,7 @@
     else if (view === 'pet') renderPet();
     else if (view === 'spirit') renderSpirit();
     else if (view === 'divine') renderDivine();
+    else if (view === 'star') renderStar();
     else renderBoard();
   }
   function hide() {
@@ -792,6 +890,7 @@
   function openPet() { if (!state.pet) state.pet = pets[0]?.id || 'kim-quy'; show('pet'); }
   function openSpirit() { if (!state.spirit) state.spirit = spirits[0]?.id || 'son-tinh'; show('spirit'); }
   function openDivine() { if (!state.divine) state.divine = divines[0]?.id || 'cam-quan'; show('divine'); }
+  function openStar() { if (!state.star) state.star = starIds[0] || 'ong_hang_pho'; show('star'); }
   function openSmelt() {
     closePicker();
     state.smeltTab = state.smeltTab || 'smelt';
@@ -894,6 +993,7 @@
       if (assist.dataset.assist === 'pet') { openPet(); return; }
       if (assist.dataset.assist === 'spirit') { openSpirit(); return; }
       if (assist.dataset.assist === 'divine') { openDivine(); return; }
+      if (assist.dataset.assist === 'star') { openStar(); return; }
       if (assist.dataset.assist === 'formation') {
         hide();
         ST.hvOpenFormation = true;
@@ -1091,6 +1191,32 @@
     };
     if (event.target.closest('[data-divine-enhance]')) { runDivine(1); return; }
     if (event.target.closest('[data-divine-enhance-all]')) { runDivine(divineMax); return; }
+    const starPick = event.target.closest('[data-star]');
+    if (starPick) {
+      state.star = starPick.dataset.star;
+      renderStar();
+      return;
+    }
+    const starTab = event.target.closest('[data-star-tab]');
+    if (starTab) { state.starTab = starTab.dataset.starTab; renderStar(); return; }
+    if (event.target.closest('[data-star-up]')) {
+      if (typeof prepareStarUp !== 'function') return;
+      const result = prepareStarUp(P, { id: state.star });
+      if (!result.ok) { toast?.(result.message || 'Không thăng sao được.'); return; }
+      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      if (commitStars(result, 'star.up:' + result.id + ':' + result.stars, 'star.up').ok) {
+        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const floater = root.querySelector('[data-gear-view="star"] [data-gear-float]');
+        if (gained && floater) {
+          floater.hidden = false;
+          floater.textContent = '+' + gained;
+          floater.replaceWith(floater.cloneNode(true));
+        }
+        toast?.('Thăng sao ' + ((DATA?.heroes?.[result.id]?.name || '').split(' — ')[0] || 'Tướng') + ' ★' + result.stars);
+        renderStar();
+      }
+      return;
+    }
     const tab = event.target.closest('[data-gear-tab]');
     if (tab) { state.tab = tab.dataset.gearTab; renderBoard(); }
   });
@@ -1124,5 +1250,5 @@
     };
   }
 
-  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, openPet, openSpirit, openDivine, close: hide, slots };
+  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, openPet, openSpirit, openDivine, openStar, close: hide, slots };
 })();

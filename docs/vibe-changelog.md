@@ -1,3 +1,7 @@
+## 11/09/2026 — Trợ trận → Tướng Tinh (TKT-0017)
+
+Mở nan Tướng Tinh: 12 tướng chính thức, thăng sao bằng mảnh hồn (20 × ★ hiện tại, trần 6★). Dùng `P.heroes[id].stars` sẵn có — mỗi sao +12% chỉ số gốc. Không wrap thêm heroStats.
+
 ## 11/09/2026 — Trợ trận → Thần Binh (TKT-0016)
 
 Bốn đạo quân (Cấm Quân, Nỏ Binh, Voi Chiến, Thủy Quân) buff **%** HP/Công/Thủ/Tốc toàn đội. Cả 4 luôn hiệu lực. Cường hóa vàng + Hoạt Lực. Bậc Thầy khi cả 4 cùng cấp.
