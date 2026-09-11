@@ -1,3 +1,7 @@
+## 12/09/2026 — Màn Tướng hiện lại (TKT-0035)
+
+Nhánh `work/l24-hero-roster-visible-20260912`. Owner: màn Tướng không hiện. Gắn roster vào `#heroesScreen`, không ẩn màn, không body 100dvh. Chrome 390 + 768 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+
 ## 12/09/2026 — TKT-0033 + TKT-0034 LIVE
 
 Squash-merge PR #35 → main `b5a91f6`. Vercel CD production. Trợ trận + Lịch Luyện giả 3D tươi. Owner gõ `live`. Ticket kế: chờ `tiếp`.

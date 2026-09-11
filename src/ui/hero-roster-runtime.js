@@ -5,11 +5,11 @@
   const root = document.createElement('section');
   root.id = 'hvHeroRosterV4';
   root.setAttribute('aria-label', 'Danh sách tướng');
-  // A viewport portal avoids legacy screen pseudo-elements and WebKit's nested
-  // fixed/overflow compositing. The existing router still owns visibility.
-  screen.replaceChildren();
+  // Mount inside #heroesScreen so showScreen(display) owns visibility.
+  // The screen is the viewport portal (fixed inset 0). A body-level 100dvh
+  // layer can collapse to 0 in iOS/iframe webviews and leave a blank Tướng.
+  screen.replaceChildren(root);
   root.hidden = ST.screen !== 'heroes';
-  document.body.append(root);
   const scrollSurface = () => root.querySelector('.v4-grid');
   const rememberScroll = () => { state.scrollTop = scrollSurface()?.scrollTop || 0; };
   const esc = value => String(value ?? '').replace(/[&<>"']/g, ch =>

@@ -1,3 +1,7 @@
+## 12/09/2026 — TKT-0035 Màn Tướng hiện lại REVIEW
+
+Roster `#hvHeroRosterV4` mount trong `#heroesScreen`. Màn là portal fixed inset 0. Không `display:none` khi active. Không đổi 12 ID / `heroStats` / nan. Không merge tới khi owner nói `live`.
+
 ## 12/09/2026 — TKT-0033 + TKT-0034 LIVE
 
 Main `b5a91f6`, PR #35 squash-merge. Owner gõ `live`. Trợ trận + Lịch Luyện icon/nền giả 3D tươi trên production. Không đổi `heroStats` / daily formulas. Ticket kế: chờ `tiếp` (Rèn hall hoặc shell Túi/Mail/Bang).

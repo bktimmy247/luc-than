@@ -5,7 +5,7 @@ const p = join(process.cwd(), 'dist', 'index.html');
 let html = readFileSync(p, 'utf8');
 
 const css = `<style id="hero-roster-phase-a-v4-css">
-#hvHeroRosterV4{position:fixed;inset:0 0 74px;z-index:99999;background:linear-gradient(180deg,#bddce7 0 110px,#f7edd8 110px 100%);color:#2d251f;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto;-webkit-overflow-scrolling:touch}
+#hvHeroRosterV4{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,#bddce7 0 110px,#f7edd8 110px 100%);color:#2d251f;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto;-webkit-overflow-scrolling:touch}
 #hvHeroRosterV4[hidden]{display:none!important}
 #hvHeroRosterV4 .v4-top{position:relative;top:0;z-index:5;background:linear-gradient(180deg,rgba(188,220,231,.985),rgba(236,231,208,.985));border-bottom:1px solid #d7b883;box-shadow:0 2px 8px rgba(79,58,27,.14)}
 #hvHeroRosterV4 .v4-profile{height:70px;display:grid;grid-template-columns:54px 1fr auto;gap:8px;align-items:center;padding:7px 10px}
@@ -37,12 +37,12 @@ const runtimeSource = readFileSync(join(process.cwd(), 'src/ui/hero-roster-runti
 const jsBody = '(()=>{\n' + moduleSource + '\n' + runtimeSource + '\n})();';
 new Function(jsBody);
 const cssState = `<style id="hero-roster-state-v1-css">
-/* The roster is a body-level viewport, outside legacy screen paint layers.
-   Only the card grid scrolls. Header and dock remain ordinary grid rows. */
+/* The screen is the viewport portal. Roster fills it; only the card grid scrolls. */
 body.hero-roster-active{overflow:hidden}
 body.hero-roster-active .hv-brandbar,body.hero-roster-active #resbar{display:none!important}
-body.hero-roster-active #heroesScreen{display:none!important}
-#hvHeroRosterV4{position:fixed;inset:0;width:100%;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:none!important;max-width:680px;margin:0 auto;z-index:99999;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;padding:env(safe-area-inset-top) 0 0;box-sizing:border-box;isolation:isolate;-webkit-overflow-scrolling:auto}
+body.hero-roster-active #heroesScreen{display:block!important;position:fixed!important;inset:0!important;width:100%!important;max-width:680px!important;margin:0 auto!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;border-radius:0!important;overflow:hidden!important;z-index:99999!important;background:linear-gradient(180deg,#bddce7 0 110px,#f7edd8 110px 100%)!important}
+body.hero-roster-active #heroesScreen:before,body.hero-roster-active #heroesScreen:after{display:none!important}
+#hvHeroRosterV4{position:absolute!important;inset:0!important;width:100%;height:100vh!important;height:100dvh!important;height:auto!important;min-height:0!important;max-height:none!important;max-width:none;margin:0;z-index:1;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;padding:env(safe-area-inset-top) 0 0;box-sizing:border-box;isolation:isolate;-webkit-overflow-scrolling:auto}
 #hvHeroRosterV4 .v4-top{position:relative;top:auto;min-width:0}
 #hvHeroRosterV4 .v4-tabs{grid-template-columns:1fr 1fr 1.4fr}
 #hvHeroRosterV4 .v4-sort{font-size:11px;align-self:center;text-align:right}

@@ -157,7 +157,7 @@ test('other MVP heroes reuse the loaded battle portrait renderer', () => {
 
 test('roster portal has one grid scroll owner and explicit visibility on route changes', () => {
   const ui = read('src/ui/hero-roster-runtime.js'), css = read('scripts/hero-roster-phase-a-v4.mjs');
-  assert.match(ui, /document\.body\.append\(root\)/);
+  assert.match(ui, /screen\.replaceChildren\(root\)/);
   assert.match(ui, /root\.hidden = ST\.screen !== 'heroes'/);
   assert.match(ui, /root\.querySelector\('\.v4-grid'\)/);
   assert.match(css, /grid-template-rows:auto minmax\(0,1fr\) auto/);
