@@ -135,5 +135,7 @@ test('assist wheel and 12-slot board are the Trợ trận equipment surface', ()
   assert.match(css, /hv-gear-slots/);
   assert.match(css, /\.hv-gear-stage/);
   assert.match(css, /margin-top:\s*auto/);
+  assert.match(css, /\.hv-gear-hero/);
+  assert.match(css, /object-position:\s*42% 0/);
   new Function(ui);
 });
