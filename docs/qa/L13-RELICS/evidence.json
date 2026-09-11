@@ -1,6 +1,8 @@
 {
   "slotCount": 8,
   "relicLocked": 0,
+  "badgeCount": 11,
+  "badgeOverlap": 0,
   "titleVisible": true,
   "heroFillsPortrait": true,
   "spent": true,

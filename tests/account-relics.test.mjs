@@ -100,9 +100,21 @@ const inject = readFileSync(new URL('../scripts/account-gear-v1.mjs', import.met
 
 test('L13-R4: wheel opens Bảo Vật as a flanking relic board', () => {
   assert.match(ui, /open:\s*'relic'/);
-  assert.match(ui, /angle: 248/);
   const angles = [...ui.matchAll(/angle:\s*(-?\d+)/g)].map(match => ((Number(match[1]) % 360) + 360) % 360);
-  assert.equal(new Set(angles).size, angles.length);
+  assert.equal(angles.length, 11);
+  assert.equal(new Set(angles).size, 11);
+  let minGap = 360;
+  for (let i = 0; i < angles.length; i++) {
+    for (let j = i + 1; j < angles.length; j++) {
+      const delta = Math.abs(angles[i] - angles[j]) % 360;
+      minGap = Math.min(minGap, Math.min(delta, 360 - delta));
+    }
+  }
+  assert.ok(minGap >= 32, 'wheel gap ' + minGap);
+  assert.match(css, /--wheel-r:min\(40vw/);
+  assert.match(css, /\.hv-assist-spoke\{[^}]*pointer-events:\s*none/);
+  assert.match(css, /\.hv-assist-spoke span\{[^}]*pointer-events:\s*auto/);
+  assert.match(css, /-webkit-line-clamp:\s*2/);
   assert.match(ui, /data-gear-view="relic"/);
   assert.match(ui, /data-relic="/);
   assert.match(ui, /Bậc Thầy Bảo Vật/);

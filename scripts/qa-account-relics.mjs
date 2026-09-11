@@ -20,6 +20,18 @@ await page.evaluate(() => {
 await page.locator('#hubScreen [data-art-go="team"]').click({ force: true });
 await page.waitForSelector('#hvGearRoot.is-open [data-gear-view="wheel"].is-active', { timeout: 5000 });
 const relicLocked = await page.locator('[data-assist="relic"].is-locked').count();
+const badges = await page.locator('[data-assist] span').evaluateAll(nodes => nodes.map(node => {
+  const box = node.getBoundingClientRect();
+  return { key: node.parentElement?.dataset.assist, x: box.x, y: box.y, w: box.width, h: box.height };
+}));
+let badgeOverlap = 0;
+for (let i = 0; i < badges.length; i++) {
+  for (let j = i + 1; j < badges.length; j++) {
+    const a = badges[i], b = badges[j];
+    const hit = a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+    if (hit) badgeOverlap++;
+  }
+}
 await page.screenshot({ path: join(out, 'wheel-390x844.png'), fullPage: false });
 await page.locator('[data-assist="relic"]').click({ force: true });
 await page.waitForSelector('[data-gear-view="relic"].is-active', { timeout: 5000 });
@@ -57,6 +69,8 @@ const appErrors = errors.filter(text => !/extension|favicon|Failed to load resou
 const result = {
   slotCount,
   relicLocked,
+  badgeCount: badges.length,
+  badgeOverlap,
   titleVisible,
   heroFillsPortrait,
   spent,
@@ -67,7 +81,7 @@ const result = {
   goldBefore,
   goldAfter,
   appErrors,
-  pass: slotCount === 8 && relicLocked === 0 && titleVisible && spent && levelOne === '+1' && setVisible && masterOn && appErrors.length === 0
+  pass: slotCount === 8 && relicLocked === 0 && badges.length === 11 && badgeOverlap === 0 && titleVisible && spent && levelOne === '+1' && setVisible && masterOn && appErrors.length === 0
 };
 writeFileSync(join(out, 'evidence.json'), JSON.stringify(result, null, 2));
 console.log(JSON.stringify(result, null, 2));

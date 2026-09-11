@@ -1,8 +1,9 @@
-# L13-RELICS — Trợ trận → Bảo Vật
+# L13-RELICS — Trợ trận → Bảo Vật + wheel spacing
 
 Chrome 390×844 `?qa=unlock-all`.
 
-- Wheel: spoke Bảo Vật không khóa; 11 góc bánh xe không trùng.
+- Wheel: 11 spokes, min gap ≥32°, badge overlap 0.
+- Spoke Bảo Vật không khóa.
 - Board: 8 ô tròn hai bên chân dung, Cường hóa trừ vàng 500→420, Trống Đồng +1.
 - Đồ giám hiện bộ Lạc Việt / Đế Vương.
 - Bậc Thầy Bảo Vật Lv1 + **Đã kích hoạt** khi cả 8 ở +1.

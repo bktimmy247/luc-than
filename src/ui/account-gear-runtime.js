@@ -24,17 +24,17 @@
     formation: '<path d="M12 3l8 4v6.2c0 4.6-3.4 7.2-8 8.8-4.6-1.6-8-4.2-8-8.8V7z"/>'
   };
   const WHEEL = [
-    { key: 'relic', label: 'Bảo Vật', angle: -90, open: 'relic' },
-    { key: 'gear', label: 'Trang bị', angle: -55, open: 'board' },
-    { key: 'fish', label: 'Đồ Giám Cẩu Cá', angle: -18 },
-    { key: 'pet', label: 'Linh Thú', angle: 22 },
-    { key: 'spirit', label: 'Cửu Ứ Chiến Linh', angle: 58 },
-    { key: 'divine', label: 'Thần Binh', angle: 90 },
-    { key: 'star', label: 'Tướng Tinh', angle: 122 },
-    { key: 'antique', label: 'Cổ Vật', angle: 158 },
-    { key: 'luck', label: 'Tuệ Vận', angle: 198 },
-    { key: 'illusion', label: 'Ảo Hình', angle: 234 },
-    { key: 'formation', label: 'Quân Trận', angle: 248, open: 'formation' }
+    { key: 'relic', label: 'Bảo Vật', angle: 0, open: 'relic' },
+    { key: 'gear', label: 'Trang bị', angle: 33, open: 'board' },
+    { key: 'fish', label: 'Đồ Giám Cẩu Cá', angle: 65 },
+    { key: 'pet', label: 'Linh Thú', angle: 98 },
+    { key: 'spirit', label: 'Cửu Ứ Chiến Linh', angle: 131 },
+    { key: 'divine', label: 'Thần Binh', angle: 164 },
+    { key: 'star', label: 'Tướng Tinh', angle: 196 },
+    { key: 'antique', label: 'Cổ Vật', angle: 229 },
+    { key: 'luck', label: 'Tuệ Vận', angle: 262 },
+    { key: 'illusion', label: 'Ảo Hình', angle: 295 },
+    { key: 'formation', label: 'Quân Trận', angle: 327, open: 'formation' }
   ];
 
   function spokeGlyph(key) {

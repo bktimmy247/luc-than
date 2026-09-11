@@ -1,3 +1,7 @@
+## 11/09/2026 — Bánh xe Trợ trận không đè icon (TKT-0013)
+
+11 nan xếp đều ≥32°. Huy hiệu 54px không chồng; chỉ vòng tròn nhận chạm. Nhãn tối đa 2 dòng.
+
 ## 11/09/2026 — Trợ trận → Bảo Vật (TKT-0012)
 
 Nhánh `work/l13-relics-20260911`. Spoke Bảo Vật mở bảng 8 bảo vật hai bên chân dung. Cường hóa bằng vàng/Hoạt Lực. Bộ Lạc Việt / Đế Vương và Bậc Thầy Bảo Vật cộng vào toàn đội. Không đổi seed/reward/rèn.

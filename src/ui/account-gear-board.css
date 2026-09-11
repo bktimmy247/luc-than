@@ -36,25 +36,30 @@
   transform:translateX(-50%);object-fit:contain;object-position:42% 0;
   filter:drop-shadow(0 12px 18px rgba(0,0,0,.45));pointer-events:none;z-index:1;
 }
-.hv-assist-wheel{position:absolute;left:50%;bottom:0;width:min(460px,100%);height:min(500px,66%);transform:translateX(-50%);z-index:2;--wheel-r:min(42vw,168px)}
+.hv-assist-wheel{position:absolute;left:50%;bottom:0;width:min(460px,100%);height:min(520px,70%);transform:translateX(-50%);z-index:2;--wheel-r:min(40vw,160px)}
 .hv-assist-core{
-  position:absolute;left:50%;top:44%;width:124px;height:124px;transform:translate(-50%,-50%);
+  position:absolute;left:50%;top:50%;width:112px;height:112px;transform:translate(-50%,-50%);
   border-radius:50%;display:grid;place-items:center;text-align:center;color:#f8e7b2;
-  font-weight:900;letter-spacing:.04em;font-size:15px;line-height:1.15;
+  font-weight:900;letter-spacing:.04em;font-size:14px;line-height:1.15;
   background:url('assets/ui/account-gear/assist-core.webp') center/cover no-repeat,#4a2c14;
-  box-shadow:0 0 0 5px #2b1a12,0 0 0 7px #d7a04a,inset 0 0 0 40px rgba(20,10,6,.28);
+  box-shadow:0 0 0 5px #2b1a12,0 0 0 7px #d7a04a,inset 0 0 0 36px rgba(20,10,6,.28);
+  pointer-events:none;
 }
 .hv-assist-spoke{
-  position:absolute;left:50%;top:44%;width:74px;margin-left:-37px;margin-top:-42px;
-  display:grid;justify-items:center;gap:3px;background:none;border:0;color:#f0dfb6;font:800 9px/1.15 inherit;
+  position:absolute;left:50%;top:50%;width:56px;margin-left:-28px;margin-top:-28px;
+  display:grid;justify-items:center;gap:2px;background:none;border:0;color:#f0dfb6;font:800 8px/1.15 inherit;
+  pointer-events:none;
 }
 .hv-assist-spoke span{
   width:54px;height:54px;border-radius:50%;display:grid;place-items:center;
   background:radial-gradient(circle at 50% 28%,#5b4334,#241610);
-  box-shadow:0 0 0 2px #c4a06a;color:#f3d48a;
+  box-shadow:0 0 0 2px #c4a06a;color:#f3d48a;pointer-events:auto;
 }
-.hv-assist-spoke svg{width:26px;height:26px;fill:currentColor;pointer-events:none}
-.hv-assist-spoke small{max-width:76px;text-align:center;text-shadow:0 1px 2px #000;pointer-events:none}
+.hv-assist-spoke svg{width:24px;height:24px;fill:currentColor;pointer-events:none}
+.hv-assist-spoke small{
+  max-width:58px;max-height:22px;text-align:center;text-shadow:0 1px 2px #000;pointer-events:none;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
 .hv-assist-spoke.is-on span{background:radial-gradient(circle at 50% 28%,#d9a23c,#6a3d14);box-shadow:0 0 0 3px #f0c66a,0 0 16px rgba(240,180,70,.45);color:#fff4c8}
 .hv-assist-spoke.is-on{color:#ffe7a4}
 .hv-assist-spoke.is-locked{opacity:.55}
@@ -169,7 +174,8 @@
 }
 @media(max-width:380px){
   .hv-gear-slots{gap:5px}
-  .hv-assist-spoke{width:64px;margin-left:-32px}
+  .hv-assist-spoke{width:52px;margin-left:-26px;margin-top:-26px}
+  .hv-assist-spoke span{width:50px;height:50px}
   .hv-gear-title{font-size:15px}
   .hv-gear-chips{gap:4px}
   .hv-gear-chip{padding:0 7px}
