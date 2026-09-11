@@ -8,11 +8,14 @@ const relics = readFileSync(join(process.cwd(), 'src/domain/equipment/account-re
   .replace(/^export /gm, '');
 const pets = readFileSync(join(process.cwd(), 'src/domain/equipment/account-pets.mjs'), 'utf8')
   .replace(/^export /gm, '');
+const spirits = readFileSync(join(process.cwd(), 'src/domain/equipment/account-spirits.mjs'), 'utf8')
+  .replace(/^export /gm, '');
 const runtime = readFileSync(join(process.cwd(), 'src/ui/account-gear-runtime.js'), 'utf8');
 const css = readFileSync(join(process.cwd(), 'src/ui/account-gear-board.css'), 'utf8');
 new Function(domain);
 new Function(relics);
 new Function(pets);
+new Function(spirits);
 new Function(runtime);
 
 let html = readFileSync(target, 'utf8');
@@ -21,7 +24,7 @@ html = html.replace('</head>', `<style id="hv-account-gear-css">${css}</style>\n
 const end = html.lastIndexOf('</body>');
 if (end < 0) throw new Error('Account gear shell body end missing');
 html = html.slice(0, end)
-  + `<script id="hv-account-gear-js">(()=>{\n${domain}\n${relics}\n${pets}\n${runtime}\n})();</script>\n`
+  + `<script id="hv-account-gear-js">(()=>{\n${domain}\n${relics}\n${pets}\n${spirits}\n${runtime}\n})();</script>\n`
   + html.slice(end);
 writeFileSync(target, html);
-console.log('Account gear board installed: Trợ trận wheel + 12-slot enhance/equip + Dung luyện + Bảo Vật + Linh Thú');
+console.log('Account gear board installed: Trợ trận wheel + 12-slot enhance/equip + Dung luyện + Bảo Vật + Linh Thú + Chiến Linh');

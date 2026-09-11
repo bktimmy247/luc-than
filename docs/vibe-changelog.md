@@ -1,3 +1,7 @@
+## 11/09/2026 — Trợ trận → Cửu Ứ Chiến Linh (TKT-0015)
+
+Chín chiến linh (Sơn Thủy / Tiên Thánh / Hồng Bàng). An vị 3 ô — chỉ ô đã an mới cộng chỉ số. Bộ 3 cùng hệ thêm bonus. Cường hóa vàng + Hoạt Lực.
+
 ## 11/09/2026 — Trợ trận → Linh Thú (TKT-0014)
 
 Sáu thú Việt (Kim Quy, Rồng Lạc, Hổ Thiêng, Hạc Trắng, Cá Chép, Trâu Vàng). Xuất chiến 1 con = 100% chỉ số, thú khác 25%. Cường hóa vàng + Hoạt Lực. Bậc Thầy khi cả 6 cùng cấp.
