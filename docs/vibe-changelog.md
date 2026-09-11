@@ -1,4 +1,9 @@
+## 11/09/2026 — bỏ chrome Rút lui / Bật tiếng (TKT-0010)
+
+Nhánh `work/l12-hide-chrome-20260911`. Gỡ overlay **Rút lui** và floating **Bật tiếng**. Loa vẫn unlock khi chạm. HUD Âm/tốc độ/tự động giữ; HUD Rút lui luôn ẩn. 11/11 tests; Chrome 390×844 không còn hai nút góc; Safari NOT_RUN.
+
 ## 11/09/2026 — Bậc Thầy Trang Bị kích hoạt (TKT-0009)
+
 
 Nhánh `work/l13-gear-master-20260911`. 12 ô cùng +N (N≥1) cộng HP 40N / Công 4N / Thủ 3N / Tốc 1N cho toàn đội. Thanh 0/1 → 15/15. 14/14 tests; Chrome 390×844 Lv1 **Đã kích hoạt**; Safari NOT_RUN.
 

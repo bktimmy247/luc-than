@@ -4236,7 +4236,6 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     if (introCopy && EMBED_CONFIG.introCopy) introCopy.textContent = EMBED_CONFIG.introCopy;
     if (startLabel && EMBEDDED) startLabel.textContent = EMBED_CONFIG.startLabel || "Xuất chiến";
     if (resultLabel && EMBEDDED) resultLabel.textContent = EMBED_CONFIG.continueLabel || "Tiếp tục hành trình";
-    if (dom.exitBattleButton) dom.exitBattleButton.hidden = !EMBEDDED;
     document.title = `${chapterTitle}: ${battleTitle}`;
   }
 

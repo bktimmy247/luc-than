@@ -1,4 +1,9 @@
+## 11/09/2026 — bỏ chrome Rút lui / Bật tiếng (TKT-0010)
+
+Overlay `#hvBattleExit` và floating `#hvUnmuteAudio` đã gỡ. Loa vẫn unlock khi chạm. HUD Âm giữ; HUD Rút lui luôn ẩn.
+
 ## 10/09/2026 — tiếng trận iPhone (TKT-0006c)
+
 
 Full-page battle mở loa bằng early AudioContext, BGM combat và nút Bật tiếng.
 
