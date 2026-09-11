@@ -43,3 +43,163 @@ export const HUNT_BOSSES = Object.freeze([
     mech: Object.freeze({ name: 'Cát Chảy Ngược', fx: Object.freeze({ kind: 'haste', target: 'aoe_ally', power: 1.0 }) })
   })
 ]);
+
+export const HUNT_CONTRACTS = Object.freeze({
+  break_core: Object.freeze({
+    name: 'Phá Lõi',
+    icon: '🎯',
+    desc: 'Trong một lần săn, gây ít nhất 30% Máu tối đa của boss.',
+    marks: 1,
+    reward: 'Hoàn thành: +1 Săn Ấn · +25% vàng của lần săn.'
+  }),
+  clean_field: Object.freeze({
+    name: 'Quét Mộng Tinh',
+    icon: '🧹',
+    desc: 'Hạ cả hai Mộng Tinh phụ trợ trong cùng một lần săn.',
+    marks: 1,
+    reward: 'Hoàn thành: +1 Săn Ấn · +1 mảnh tướng boss.'
+  }),
+  finisher: Object.freeze({
+    name: 'Đoạt Mệnh',
+    icon: '☠️',
+    desc: 'Hạ gục boss trong chính lần săn này.',
+    marks: 2,
+    reward: 'Hoàn thành: +2 Săn Ấn · +20 ngọc.'
+  })
+});
+
+export const HUNT_CONTRACT_IDS = Object.freeze(Object.keys(HUNT_CONTRACTS));
+
+export const HUNT_MARK_MILESTONES = Object.freeze({
+  3: Object.freeze({ gold: 250, gems: 5, label: 'Đọc Nhịp' }),
+  7: Object.freeze({ gold: 500, gems: 10, shards: 1, label: 'Bóc Mộng' }),
+  12: Object.freeze({ gold: 900, gems: 20, shards: 2, label: 'Thợ Săn Đêm' })
+});
+
+export const HUNT_MARK_KEYS = Object.freeze([3, 7, 12]);
+
+export const LIVE_HUNT = Object.freeze({
+  cost: HUNT_COST,
+  attemptsPerDay: HUNT_ATTEMPTS_PER_DAY,
+  turnLimit: HUNT_TURN_LIMIT,
+  bosses: HUNT_BOSSES.length,
+  contracts: HUNT_CONTRACT_IDS.length
+});
+
+function asInt(value, fallback = 0) {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function cloneMap(src) {
+  const out = {};
+  if (src && typeof src === 'object') {
+    for (const key of Object.keys(src)) {
+      const val = src[key];
+      out[key] = val && typeof val === 'object' && !Array.isArray(val) ? { ...val } : val;
+    }
+  }
+  return out;
+}
+
+function cloneClaimed(src) {
+  const out = {};
+  if (src && typeof src === 'object') {
+    for (const key of Object.keys(src)) {
+      out[key] = Array.isArray(src[key]) ? src[key].slice() : [];
+    }
+  }
+  return out;
+}
+
+export function emptyHunt() {
+  return {
+    day: -1,
+    attempts: HUNT_ATTEMPTS_PER_DAY,
+    contract: null,
+    contractDone: false,
+    best: {},
+    marks: {},
+    claimedMarks: {}
+  };
+}
+
+export function normalizeHunt(src, day) {
+  const h = src && typeof src === 'object' ? src : {};
+  const next = {
+    day: asInt(h.day, -1),
+    attempts: Math.max(0, asInt(h.attempts, HUNT_ATTEMPTS_PER_DAY)),
+    contract: HUNT_CONTRACTS[h.contract] ? h.contract : null,
+    contractDone: !!h.contractDone,
+    best: cloneMap(h.best),
+    marks: cloneMap(h.marks),
+    claimedMarks: cloneClaimed(h.claimedMarks)
+  };
+  const d = asInt(day, next.day);
+  if (next.day !== d) {
+    next.day = d;
+    next.attempts = HUNT_ATTEMPTS_PER_DAY;
+    next.contract = null;
+    next.contractDone = false;
+  }
+  return next;
+}
+
+export function todayBoss(day = 0) {
+  const n = HUNT_BOSSES.length;
+  const idx = ((asInt(day, 0) % n) + n) % n;
+  return HUNT_BOSSES[idx];
+}
+
+export function chapterCount(chapters) {
+  return Array.isArray(chapters) ? chapters.length : asInt(chapters, 0);
+}
+
+export function huntBossHp(chapters) {
+  return Math.round(HUNT_BOSS_HP_BASE * (1 + HUNT_BOSS_HP_PER_CHAPTER * chapterCount(chapters)));
+}
+
+export function huntAtkMult(chapters) {
+  return 1 + HUNT_ATK_PER_CHAPTER * chapterCount(chapters);
+}
+
+export function huntEncounter(day, chapters) {
+  const bz = todayBoss(day);
+  const am = huntAtkMult(chapters);
+  return Object.freeze([
+    Object.freeze({
+      id: 'add1',
+      name: 'Mộng Tinh',
+      col: '#6a6f9a',
+      row: 'front',
+      skill: null,
+      stats: Object.freeze({ hp: HUNT_ADD_HP, atk: Math.round(110 * am), def: 50, spd: 96 })
+    }),
+    Object.freeze({
+      id: 'huntboss',
+      name: bz.name,
+      col: bz.col,
+      row: 'front',
+      role: 'Boss Mộng',
+      stats: Object.freeze({
+        hp: huntBossHp(chapters),
+        atk: Math.round(150 * am),
+        def: 95,
+        spd: 85
+      }),
+      skill: bz.mech
+    }),
+    Object.freeze({
+      id: 'add2',
+      name: 'Mộng Tinh',
+      col: '#6a6f9a',
+      row: 'back',
+      skill: null,
+      stats: Object.freeze({ hp: HUNT_ADD_HP, atk: Math.round(105 * am), def: 50, spd: 92 })
+    })
+  ]);
+}
+
+export function huntMarkCount(hunt, bossId) {
+  return asInt(hunt && hunt.marks && hunt.marks[bossId], 0);
+}
