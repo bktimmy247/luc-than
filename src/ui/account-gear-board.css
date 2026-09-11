@@ -19,7 +19,9 @@
 .hv-gear-smelt:active,
 .hv-gear-back:active,
 .hv-gear-slot:active,
-.hv-gear-choice:active{transform:scale(.98)}
+.hv-gear-choice:active,
+.hv-smelt-cell:active,
+.hv-smelt-filters button:active{transform:scale(.98)}
 .hv-gear-screen{display:none;flex:1;min-height:0;flex-direction:column;position:relative}
 .hv-gear-screen.is-active{display:flex}
 
@@ -88,6 +90,7 @@
 .hv-gear-chip img{width:18px;height:18px;object-fit:contain}
 .hv-gear-smelt{
   background:linear-gradient(180deg,#f0d078,#c4892c)!important;color:#4a2c0d!important;min-height:40px;font-weight:900;
+  display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:0 12px;
 }
 .hv-gear-panel{
   position:relative;z-index:2;margin-top:auto;flex:0 1 auto;max-height:58%;
@@ -154,15 +157,61 @@
   .hv-gear-tabs button:active,
   .hv-gear-smelt:active,
   .hv-gear-back:active,
-  .hv-gear-slot:active{transform:none}
+  .hv-gear-slot:active,
+  .hv-smelt-cell:active,
+  .hv-smelt-filters button:active{transform:none}
 }
 @media(max-width:380px){
   .hv-gear-slots{gap:5px}
   .hv-assist-spoke{width:64px;margin-left:-32px}
   .hv-gear-title{font-size:15px}
+  .hv-gear-chips{gap:4px}
+  .hv-gear-chip{padding:0 7px}
 }
 @media(min-height:780px){
   .hv-gear-panel{max-height:52%}
   .hv-gear-hero{top:-6%;height:80%}
   .hv-assist-hero{height:66%}
+}
+
+.hv-smelt-screen{background:#16100c}
+.hv-smelt-body{
+  flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;
+  padding:4px 12px 8px;overflow:auto;
+}
+.hv-smelt-screen .hv-gear-title{background:none;position:static;padding:4px 0 0}
+.hv-smelt-tray,.hv-smelt-bag{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.hv-smelt-tray{flex:0 0 auto}
+.hv-smelt-bag{flex:1}
+.hv-smelt-gain{margin:0;min-height:16px;text-align:center;color:#9dffb0;font-size:12px;font-weight:800}
+.hv-smelt-filters{display:flex;gap:6px;overflow:auto;padding:2px 0 6px;flex-shrink:0}
+.hv-smelt-filters button{
+  flex:1;min-width:0;min-height:36px;border:0;border-radius:10px;padding:0 8px;
+  background:#2a1f16;color:#d9c39a;font:800 12px inherit;white-space:nowrap;
+}
+.hv-smelt-filters button.is-on{background:linear-gradient(180deg,#f0c56a,#c4892c);color:#4a2c0d}
+.hv-smelt-cell{
+  position:relative;aspect-ratio:1;min-height:44px;padding:0;border:1px solid #b0894c;border-radius:12px;
+  background:linear-gradient(180deg,#3a2a1c,#24180f);color:#f3e0b4;
+}
+.hv-smelt-cell img{width:72%;height:72%;object-fit:contain;margin-top:10%}
+.hv-smelt-cell .lvl{position:absolute;right:3px;top:3px;font-size:9px;color:#9dffb0;font-weight:900}
+.hv-smelt-cell .plus{
+  position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:5px;
+  background:#3d9a46;color:#fff;font-weight:900;line-height:18px;font-style:normal;font-size:13px;
+}
+.hv-smelt-cell.is-empty{background:linear-gradient(180deg,#2d2218,#1a140f);border-color:#6a5640}
+.hv-smelt-cell.is-on{box-shadow:0 0 0 2px #f0c66a,0 0 12px rgba(240,180,70,.35)}
+.hv-smelt-cell.rar-ssr{border-color:#f0c66a}
+.hv-smelt-cell.rar-ss{border-color:#c48ae6}
+.hv-smelt-cell.rar-s{border-color:#6aa4e6}
+.hv-smelt-cell.rar-a{border-color:#6cbf6a}
+.hv-smelt-cell.rar-b{border-color:#9a8a72}
+.hv-smelt-cell em{
+  position:absolute;left:3px;bottom:3px;font-style:normal;font-size:8px;font-weight:800;
+  color:#ffe7a8;background:#5a3510;border-radius:4px;padding:1px 4px;
+}
+.hv-smelt-foot{
+  flex-shrink:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,#2a1b12,#1c130e);border-top:1px solid var(--gear-line);
 }

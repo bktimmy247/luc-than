@@ -1,28 +1,38 @@
 {
-  "ticket": "TKT-0007",
-  "revision": "hero-scale-v2",
+  "ticket": "TKT-0008",
   "viewport": "390x844",
-  "acceptance": {
-    "L13-G1": "PASS — Trợ trận opens assist wheel; Ông Phở fills the upper stage",
-    "L13-G2": "PASS — 12/12 slots, enhance / mặc nhanh / tháo nhanh",
-    "L13-G3": "PASS — board bonus HP 1360 / ATK 136 / DEF 109 / SPD 40 on the live roster",
-    "L13-G4": "PASS — title visible at y=511; hero box y=-51 height=675 (80% viewport), head under the resource bar, feet into the panel"
-  },
-  "tests": {
-    "account-gear-board.test.mjs": "10/10 PASS",
-    "build": "PASS — Account gear board installed",
-    "chrome_390x844": "PASS — titleVisible, heroFillsPortrait, appErrors []",
-    "safari_device": "NOT_RUN"
+  "slotCount": 12,
+  "filled": 12,
+  "master": "0",
+  "titleVisible": true,
+  "titleBox": {
+    "x": 12,
+    "y": 511.265625,
+    "width": 366,
+    "height": 23
   },
   "heroBox": {
-    "x": -142.6,
-    "y": -50.6,
-    "width": 675.2,
-    "height": 675.2
+    "x": -142.59375,
+    "y": -50.625,
+    "width": 675.1875,
+    "height": 675.1875
   },
+  "heroFillsPortrait": true,
+  "emptyToast": "Hãy chọn trang bị!",
+  "emptyToastOk": true,
+  "bagCount": 20,
+  "tinhBefore": "60",
+  "tinhAfter": "65",
+  "smelted": true,
+  "smeltToast": "Dung luyện → +5 Tinh Lực",
+  "enhanceOnce": 1,
+  "appErrors": [],
   "screenshots": [
     "wheel-390x844.png",
     "board-390x844.png",
-    "board-wear-390x844.png"
+    "board-wear-390x844.png",
+    "smelt-empty-390x844.png",
+    "smelt-390x844.png",
+    "smelt-enhance-390x844.png"
   ]
 }

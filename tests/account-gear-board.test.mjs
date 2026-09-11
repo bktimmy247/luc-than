@@ -10,7 +10,9 @@ import {
   prepareAccountGearChange,
   prepareQuickEquip,
   prepareQuickUnequip,
-  rankGearItem
+  prepareSmeltSelection,
+  rankGearItem,
+  smeltCandidates
 } from '../src/domain/equipment/account-board.mjs';
 
 const rarOrder = { ssr: 0, ss: 1, s: 2, a: 3, b: 4 };
@@ -121,6 +123,39 @@ test('ssr outranks a higher-level common piece when ranking bag items', () => {
   assert.ok(rankGearItem({ rar: 'ssr', lvl: 0 }, rarOrder) > rankGearItem({ rar: 'b', lvl: 15 }, rarOrder));
 });
 
+
+test('smelt rejects empty picks, worn board pieces and locked bag items', () => {
+  const state = player({
+    gear: { ...emptyAccountGear(), XII: 2 },
+    inventory: player().inventory.concat([{ uid: 6, slot: 'boots', rar: 'a', lvl: 0, locked: true }])
+  });
+  assert.equal(prepareSmeltSelection(state, []).code, 'NO_SELECTION');
+  assert.equal(prepareSmeltSelection(state, []).message, 'Hãy chọn trang bị!');
+  assert.equal(prepareSmeltSelection(state, [2]).code, 'EQUIPMENT_WORN');
+  assert.equal(prepareSmeltSelection(state, [6]).code, 'ITEM_LOCKED');
+  assert.equal(smeltCandidates(state).some(item => item.uid === 6), false);
+  const heroWorn = player({
+    gear: emptyAccountGear(),
+    equip: { 'ong-pho': { weapon: 2 } }
+  });
+  assert.equal(prepareSmeltSelection(heroWorn, [2]).code, 'EQUIPMENT_WORN');
+});
+
+test('smelt quotes tinh for unused extras and sums a batch without touching worn uids', () => {
+  const state = player({ gear: { ...emptyAccountGear(), XII: 2 } });
+  const bag = smeltCandidates(state);
+  assert.deepEqual(bag.map(item => item.uid), [1, 3, 4, 5]);
+  assert.deepEqual(smeltCandidates(state, { kind: 'weapon' }).map(item => item.uid), [5]);
+  const one = prepareSmeltSelection(state, [5]);
+  assert.equal(one.ok, true);
+  assert.equal(one.gain, 23);
+  assert.deepEqual(one.uids, [5]);
+  assert.equal(one.quotes[0].gain, 23);
+  const batch = prepareSmeltSelection(state, [1, 3, 5]);
+  assert.equal(batch.ok, true);
+  assert.equal(batch.gain, 18 + 10 + 23);
+  assert.deepEqual(batch.uids, [1, 3, 5]);
+});
 const ui = readFileSync(new URL('../src/ui/account-gear-runtime.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/ui/account-gear-board.css', import.meta.url), 'utf8');
 
@@ -130,6 +165,11 @@ test('assist wheel and 12-slot board are the Trợ trận equipment surface', ()
   assert.match(ui, /Tháo nhanh/);
   assert.match(ui, /Cường hóa nhanh/);
   assert.match(ui, /Bậc Thầy Trang Bị/);
+  assert.match(ui, /Dung luyện x1/);
+  assert.match(ui, /Hãy chọn trang bị/);
+  assert.match(ui, /Cường hóa x1/);
+  assert.match(ui, /data-gear-view="smelt"/);
+  assert.match(ui, /openSmelt/);
   assert.match(ui, /openAssistWheel/);
   assert.match(ui, /navTo\('team'/);
   assert.match(css, /hv-gear-slots/);
@@ -137,5 +177,6 @@ test('assist wheel and 12-slot board are the Trợ trận equipment surface', ()
   assert.match(css, /margin-top:\s*auto/);
   assert.match(css, /\.hv-gear-hero/);
   assert.match(css, /object-position:\s*42% 0/);
+  assert.match(css, /\.hv-smelt-bag/);
   new Function(ui);
 });

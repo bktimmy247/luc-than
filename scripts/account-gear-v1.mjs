@@ -18,4 +18,4 @@ html = html.slice(0, end)
   + `<script id="hv-account-gear-js">(()=>{\n${domain}\n${runtime}\n})();</script>\n`
   + html.slice(end);
 writeFileSync(target, html);
-console.log('Account gear board installed: Trợ trận wheel + 12-slot enhance/equip');
+console.log('Account gear board installed: Trợ trận wheel + 12-slot enhance/equip + Dung luyện');

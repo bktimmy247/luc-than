@@ -151,3 +151,64 @@ export function accountGearBonus(gear, inventory, { statMap = {}, itemStat = () 
   }
   return out;
 }
+
+export const SMELT_GAIN = Object.freeze({ b: 5, a: 8, s: 12, ss: 18, ssr: 28 });
+export const SMELT_TRAY_SIZE = 8;
+
+function isLockedItem(item) {
+  return Boolean(item?.locked || item?.lock);
+}
+
+function allWornUids(player) {
+  const used = wornUids(player?.gear);
+  for (const links of Object.values(player?.equip || {})) {
+    for (const uid of Object.values(links || {})) {
+      if (Number.isSafeInteger(uid) && uid > 0) used.add(uid);
+    }
+  }
+  return used;
+}
+
+function smeltGainFor(item) {
+  if (!item || !Object.hasOwn(SMELT_GAIN, item.rar)) return null;
+  return SMELT_GAIN[item.rar] + (Number(item.lvl) || 0) * 2;
+}
+
+export function smeltCandidates(player, { kind = 'all' } = {}) {
+  const used = allWornUids(player);
+  return (player?.inventory || []).filter(item => {
+    if (!item || !Number.isSafeInteger(item.uid) || used.has(item.uid) || isLockedItem(item)) return false;
+    if (smeltGainFor(item) == null) return false;
+    if (kind && kind !== 'all' && item.slot !== kind) return false;
+    return true;
+  });
+}
+
+export function prepareSmeltSelection(player, uids) {
+  const unique = [];
+  const seen = new Set();
+  for (const raw of Array.isArray(uids) ? uids : []) {
+    const uid = Number(raw);
+    if (!Number.isSafeInteger(uid) || uid <= 0 || seen.has(uid)) continue;
+    seen.add(uid);
+    unique.push(uid);
+  }
+  if (!unique.length) return failure('NO_SELECTION', 'Hãy chọn trang bị!');
+  if (unique.length > SMELT_TRAY_SIZE) return failure('TOO_MANY_SELECTED', 'Chỉ dung luyện tối đa 8 món.');
+  const used = allWornUids(player);
+  const quotes = [];
+  for (const uid of unique) {
+    const item = inventoryItem(player, uid);
+    const gain = smeltGainFor(item);
+    if (!item || gain == null) return failure('INVALID_EQUIPMENT', 'Không tìm thấy trang bị hợp lệ trong kho.');
+    if (isLockedItem(item)) return failure('ITEM_LOCKED', 'Mở khóa trang bị trước khi dung luyện.');
+    if (used.has(uid)) return failure('EQUIPMENT_WORN', 'Tháo trang bị trước khi dung luyện.');
+    quotes.push({ uid, slot: item.slot, rar: item.rar, lvl: item.lvl, gain });
+  }
+  return {
+    ok: true,
+    uids: unique,
+    quotes,
+    gain: quotes.reduce((sum, quote) => sum + quote.gain, 0)
+  };
+}

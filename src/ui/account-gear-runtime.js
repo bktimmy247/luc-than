@@ -2,6 +2,14 @@
   if (typeof document === 'undefined' || !document.body) return;
   const slots = typeof ACCOUNT_GEAR_SLOTS !== 'undefined' ? ACCOUNT_GEAR_SLOTS : [];
   const rarOrder = typeof RAR_ORDER === 'object' && RAR_ORDER ? RAR_ORDER : { ssr: 0, ss: 1, s: 2, a: 3, b: 4 };
+  const traySize = typeof SMELT_TRAY_SIZE === 'number' ? SMELT_TRAY_SIZE : 8;
+  const SMELT_FILTERS = [
+    { kind: 'all', label: 'Tất cả' },
+    { kind: 'weapon', label: 'Vũ khí' },
+    { kind: 'armor', label: 'Giáp' },
+    { kind: 'charm', label: 'Phụ kiện' },
+    { kind: 'boots', label: 'Giày' }
+  ];
   const ICONS = {
     relic: '<path d="M12 3l2.2 5.4H20l-4.6 3.4 1.8 5.5L12 14.2 6.8 17.3l1.8-5.5L4 8.4h5.8z"/>',
     gear: '<path d="M13 3l1.2 4.2 3.6-2.4-2.4 3.6L20 10l-4.2 1.2 2.4 3.6-3.6-2.4L13 17l-1.2-4.2-3.6 2.4 2.4-3.6L6 10l4.2-1.2-2.4-3.6 3.6 2.4z"/><path d="M8 20h3l7-16h-3z"/>',
@@ -93,10 +101,37 @@
         </div>
       </div>
     </section>
+    <section class="hv-gear-screen hv-smelt-screen" data-gear-view="smelt">
+      <div class="hv-gear-top">
+        <button type="button" class="hv-gear-back" data-gear-board aria-label="Quay lại">‹</button>
+        <div class="hv-gear-chips">
+          <span class="hv-gear-chip"><img src="assets/items/materials/gold.png" alt=""><b data-gear-gold>0</b></span>
+          <span class="hv-gear-chip"><img src="assets/items/materials/hoat-luc.png" alt=""><b data-gear-hoat>0</b></span>
+          <span class="hv-gear-chip"><img src="assets/items/materials/tinh-luc.png" alt=""><b data-gear-tinh>0</b></span>
+        </div>
+        <span class="hv-gear-smelt">Dung luyện</span>
+      </div>
+      <div class="hv-smelt-body">
+        <h2 class="hv-gear-title">Chọn trang bị</h2>
+        <div class="hv-smelt-tray" data-smelt-tray></div>
+        <p class="hv-smelt-gain" data-smelt-gain></p>
+        <div class="hv-smelt-filters">
+          ${SMELT_FILTERS.map(item => `<button type="button" data-smelt-kind="${item.kind}">${item.label}</button>`).join('')}
+        </div>
+        <div class="hv-smelt-bag" data-smelt-bag></div>
+      </div>
+      <div class="hv-smelt-foot">
+        <div class="hv-gear-actions" data-smelt-actions></div>
+        <div class="hv-gear-tabs">
+          <button type="button" data-smelt-tab="smelt">Dung luyện</button>
+          <button type="button" data-smelt-tab="enhance">Cường hóa</button>
+        </div>
+      </div>
+    </section>
   `;
   document.body.append(root);
 
-  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null };
+  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [] };
 
   function leadId() {
     return P?.squad?.[0]?.id || Object.keys(P?.heroes || {}).find(id => P.heroes[id]?.owned) || null;
@@ -138,6 +173,21 @@
     return (typeof normalizeSquad === 'function' ? normalizeSquad(P.squad, P, true) : (P.squad || []))
       .reduce((sum, pick) => sum + (typeof heroStats === 'function' ? heroStats(pick.id).hp : 0), 0);
   }
+  function fillChips() {
+    root.querySelectorAll('[data-gear-gold]').forEach(node => { node.textContent = Number(P.gold || 0).toLocaleString('vi-VN'); });
+    root.querySelectorAll('[data-gear-hoat]').forEach(node => { node.textContent = Number(P.hoat || 0).toLocaleString('vi-VN'); });
+    root.querySelectorAll('[data-gear-tinh]').forEach(node => { node.textContent = Number(P.tinh || 0).toLocaleString('vi-VN'); });
+  }
+  function isWornUid(uid) {
+    if (Object.values(board()).includes(uid)) return true;
+    return Object.values(P.equip || {}).some(links => Object.values(links || {}).includes(uid));
+  }
+  function itemCell(item, selected) {
+    if (!item) return '<span class="hv-smelt-cell is-empty"><i class="plus">+</i></span>';
+    const name = typeof itemName === 'function' ? itemName(item) : item.slot;
+    const worn = isWornUid(item.uid) ? '<em>Mặc</em>' : '';
+    return `<button type="button" class="hv-smelt-cell rar-${item.rar || 'b'}${selected ? ' is-on' : ''}" data-smelt-item="${item.uid}" aria-label="${name}"><img src="${artFor(item)}" alt=""><small class="lvl">+${item.lvl}</small>${worn}</button>`;
+  }
 
   function renderWheel() {
     root.querySelectorAll('[data-gear-hero]').forEach(img => { img.src = portrait(); img.alt = DATA?.heroes?.[leadId()]?.name || ''; });
@@ -147,8 +197,7 @@
     const gear = board();
     const master = accountGearMasterLevel(gear, P.inventory || []);
     root.querySelector('[data-gear-master]').textContent = String(master);
-    root.querySelector('[data-gear-gold]').textContent = Number(P.gold || 0).toLocaleString('vi-VN');
-    root.querySelector('[data-gear-hoat]').textContent = Number(P.hoat || 0).toLocaleString('vi-VN');
+    fillChips();
     const power = typeof teamPower === 'function' ? teamPower() : 0;
     root.querySelector('[data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + power.toLocaleString('vi-VN');
     root.querySelectorAll('[data-gear-hero]').forEach(img => { img.src = portrait(); });
@@ -199,12 +248,44 @@
     }
   }
 
+  function renderSmelt() {
+    fillChips();
+    const smelting = state.smeltTab !== 'enhance';
+    const bag = smelting
+      ? smeltCandidates(P, { kind: state.smeltKind })
+      : (P.inventory || []).filter(item => item && Number.isSafeInteger(item.uid) && (!state.smeltKind || state.smeltKind === 'all' || item.slot === state.smeltKind));
+    const picks = state.smeltPicks.map(uid => itemOf(uid)).filter(Boolean);
+    state.smeltPicks = picks.map(item => item.uid);
+    const tray = root.querySelector('[data-smelt-tray]');
+    const cells = [];
+    for (let index = 0; index < traySize; index++) {
+      const item = picks[index];
+      cells.push(item
+        ? `<button type="button" class="hv-smelt-cell is-on rar-${item.rar || 'b'}" data-smelt-item="${item.uid}"><img src="${artFor(item)}" alt=""><small class="lvl">+${item.lvl}</small></button>`
+        : '<span class="hv-smelt-cell is-empty"><i class="plus">+</i></span>');
+    }
+    tray.innerHTML = cells.join('');
+    const quoted = smelting && picks.length ? prepareSmeltSelection(P, state.smeltPicks) : null;
+    root.querySelector('[data-smelt-gain]').textContent = quoted?.ok ? ('Nhận +' + quoted.gain + ' Tinh Lực') : '';
+    root.querySelectorAll('[data-smelt-kind]').forEach(button => button.classList.toggle('is-on', button.dataset.smeltKind === state.smeltKind));
+    const bagBox = root.querySelector('[data-smelt-bag]');
+    const selected = new Set(state.smeltPicks);
+    const shown = bag.map(item => itemCell(item, selected.has(item.uid)));
+    while (shown.length < 16) shown.push('<span class="hv-smelt-cell is-empty"></span>');
+    bagBox.innerHTML = shown.join('');
+    root.querySelectorAll('[data-smelt-tab]').forEach(button => button.classList.toggle('is-on', button.dataset.smeltTab === state.smeltTab));
+    root.querySelector('[data-smelt-actions]').innerHTML = smelting
+      ? '<button type="button" class="ghost" data-smelt-once>Dung luyện x1</button><button type="button" data-smelt-all>Dung luyện</button>'
+      : '<button type="button" class="ghost" data-smelt-enhance>Cường hóa x1</button><button type="button" data-smelt-enhance-all>Cường hóa nhanh</button>';
+  }
+
   function show(view) {
     state.view = view;
     root.hidden = false;
     root.classList.add('is-open');
     root.querySelectorAll('.hv-gear-screen').forEach(screen => screen.classList.toggle('is-active', screen.dataset.gearView === view));
     if (view === 'wheel') renderWheel();
+    else if (view === 'smelt') renderSmelt();
     else renderBoard();
   }
   function hide() {
@@ -214,6 +295,13 @@
   }
   function openAssistWheel() { show('wheel'); }
   function openBoard() { if (!state.slot) state.slot = 'I'; show('board'); }
+  function openSmelt() {
+    closePicker();
+    state.smeltTab = state.smeltTab || 'smelt';
+    state.smeltKind = state.smeltKind || 'all';
+    if (!Array.isArray(state.smeltPicks)) state.smeltPicks = [];
+    show('smelt');
+  }
   function closePicker() {
     root.querySelector('[data-gear-picker]').classList.remove('is-open');
     state.picker = null;
@@ -231,15 +319,77 @@
     root.querySelector('[data-gear-picker]').classList.add('is-open');
     renderBoard();
   }
+  function toggleSmeltPick(uid) {
+    const index = state.smeltPicks.indexOf(uid);
+    if (index >= 0) {
+      state.smeltPicks.splice(index, 1);
+      return;
+    }
+    if (state.smeltTab === 'enhance') {
+      state.smeltPicks = [uid];
+      return;
+    }
+    if (state.smeltPicks.length >= traySize) {
+      toast?.('Chỉ dung luyện tối đa 8 món.');
+      return;
+    }
+    state.smeltPicks.push(uid);
+  }
+  function runSmelt(limit) {
+    const uids = state.smeltPicks.slice(0, limit);
+    const prepared = prepareSmeltSelection(P, uids);
+    if (!prepared.ok) { toast?.(prepared.message || 'Hãy chọn trang bị!'); return; }
+    if (typeof forgeCommand !== 'function') { toast?.('Chưa dung luyện được.'); return; }
+    let gained = 0;
+    for (const quote of prepared.quotes) {
+      const result = forgeCommand('salvage', { uid: quote.uid, quote }, 'forge.salvage:' + quote.uid + ':' + (P.revision || 0));
+      if (!result.ok) { toast?.(result.message || 'Chưa dung luyện được.'); break; }
+      gained += quote.gain;
+    }
+    state.smeltPicks = state.smeltPicks.filter(uid => itemOf(uid));
+    if (gained) toast?.('Dung luyện → +' + gained + ' Tinh Lực');
+    if (typeof refreshResbar === 'function') refreshResbar();
+    renderSmelt();
+  }
+  function runEnhance(fast) {
+    const uid = state.smeltPicks[0];
+    if (!uid || !itemOf(uid)) { toast?.('Hãy chọn trang bị!'); return; }
+    if (typeof enhanceItem !== 'function') return;
+    if (!fast) { enhanceItem(uid); renderSmelt(); return; }
+    let n = 0;
+    while (n < 15 && enhanceItem(uid)) n++;
+    if (!n) toast?.('Không đủ nguyên liệu để cường hóa.');
+    renderSmelt();
+  }
 
   root.addEventListener('click', event => {
     const close = event.target.closest('[data-gear-close]');
     if (close) { hide(); if (typeof navTo === 'function') navTo('hub'); return; }
     if (event.target.closest('[data-gear-wheel]')) { closePicker(); show('wheel'); return; }
+    if (event.target.closest('[data-gear-board]')) { show('board'); return; }
     if (event.target.closest('[data-gear-picker-close]')) { closePicker(); return; }
     if (event.target.matches('[data-gear-picker]')) { closePicker(); return; }
     const smelt = event.target.closest('[data-gear-smelt]');
-    if (smelt) { toast?.('Dung luyện chưa mở trong lát cắt này.'); return; }
+    if (smelt) { openSmelt(); return; }
+    const smeltTab = event.target.closest('[data-smelt-tab]');
+    if (smeltTab) {
+      state.smeltTab = smeltTab.dataset.smeltTab;
+      state.smeltPicks = [];
+      renderSmelt();
+      return;
+    }
+    const kind = event.target.closest('[data-smelt-kind]');
+    if (kind) { state.smeltKind = kind.dataset.smeltKind; renderSmelt(); return; }
+    const smeltItem = event.target.closest('[data-smelt-item]');
+    if (smeltItem) {
+      toggleSmeltPick(+smeltItem.dataset.smeltItem);
+      renderSmelt();
+      return;
+    }
+    if (event.target.closest('[data-smelt-once]')) { runSmelt(1); return; }
+    if (event.target.closest('[data-smelt-all]')) { runSmelt(traySize); return; }
+    if (event.target.closest('[data-smelt-enhance]')) { runEnhance(false); return; }
+    if (event.target.closest('[data-smelt-enhance-all]')) { runEnhance(true); return; }
     const assist = event.target.closest('[data-assist]');
     if (assist) {
       if (assist.dataset.assist === 'gear') { openBoard(); return; }
@@ -332,5 +482,5 @@
     };
   }
 
-  window.HonVietAccountGear = { openAssistWheel, openBoard, close: hide, slots };
+  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, close: hide, slots };
 })();
