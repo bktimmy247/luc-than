@@ -1,3 +1,7 @@
+## 11/09/2026 — Trợ trận → Tuệ Vận (TKT-0019)
+
+Năm ấn ngũ phúc. Chọn đúng một vận, buff **%**. Cường hóa vàng + Hoạt Lực. Bậc Thầy khi cả 5 cùng cấp.
+
 ## 11/09/2026 — Trợ trận → Cổ Vật (TKT-0018)
 
 Sáu cổ vật Việt, an vị đúng một. Chỉ món đang an vị cộng chỉ số. Cường hóa vàng + Hoạt Lực. Bậc Thầy khi cả 6 cùng cấp.

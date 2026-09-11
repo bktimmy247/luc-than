@@ -32,7 +32,7 @@
     { key: 'divine', label: 'Thần Binh', angle: 164, open: 'divine' },
     { key: 'star', label: 'Tướng Tinh', angle: 196, open: 'star' },
     { key: 'antique', label: 'Cổ Vật', angle: 229, open: 'antique' },
-    { key: 'luck', label: 'Tuệ Vận', angle: 262 },
+    { key: 'luck', label: 'Tuệ Vận', angle: 262, open: 'luck' },
     { key: 'illusion', label: 'Ảo Hình', angle: 295 },
     { key: 'formation', label: 'Quân Trận', angle: 327, open: 'formation' }
   ];
@@ -313,6 +313,35 @@
         </div>
       </div>
     </section>
+    <section class="hv-gear-screen" data-gear-view="luck">
+      <div class="hv-gear-stage">
+        <img class="hv-gear-hero" alt="" data-gear-hero>
+        <div class="hv-gear-float" data-gear-float hidden></div>
+        <div class="hv-luck-row" data-luck-row></div>
+      </div>
+      <div class="hv-gear-top">
+        <button type="button" class="hv-gear-back" data-gear-wheel aria-label="Quay lại">‹</button>
+        <div class="hv-gear-chips">
+          <span class="hv-gear-chip"><img src="assets/items/materials/gold.png" alt=""><b data-gear-gold>0</b></span>
+          <span class="hv-gear-chip"><img src="assets/items/materials/hoat-luc.png" alt=""><b data-gear-hoat>0</b></span>
+        </div>
+        <span></span>
+      </div>
+      <div class="hv-gear-panel hv-luck-panel">
+        <div class="hv-gear-power" data-gear-power></div>
+        <h2 class="hv-gear-title">Bậc Thầy Tuệ Vận: Lv<span data-luck-master>0</span></h2>
+        <div class="hv-gear-master-track">
+          <span data-luck-master-progress>0/1</span>
+          <i class="hv-gear-master-bar"><b data-luck-master-fill></b></i>
+        </div>
+        <p class="hv-gear-copy" data-luck-master-copy>Tất cả vận đạt cùng cấp sẽ kích hoạt</p>
+        <div class="hv-gear-tab-body" data-luck-tab-body></div>
+        <div class="hv-gear-tabs">
+          <button type="button" data-luck-tab="enhance">Cường hóa</button>
+          <button type="button" data-luck-tab="slot">Chọn vận</button>
+        </div>
+      </div>
+    </section>
   `;
   document.body.append(root);
 
@@ -330,7 +359,9 @@
   const starMax = typeof STAR_MAX === 'number' ? STAR_MAX : 6;
   const antiques = typeof ACCOUNT_ANTIQUES !== 'undefined' ? ACCOUNT_ANTIQUES : [];
   const antiqueMax = typeof ANTIQUE_MAX_LEVEL === 'number' ? ANTIQUE_MAX_LEVEL : 15;
-  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance', pet: pets[0]?.id || 'kim-quy', petTab: 'enhance', spirit: spirits[0]?.id || 'son-tinh', spiritTab: 'enhance', divine: divines[0]?.id || 'cam-quan', divineTab: 'enhance', star: starIds[0] || 'ong_hang_pho', starTab: 'enhance', antique: antiques[0]?.id || 'bia-tien-si', antiqueTab: 'enhance' };
+  const lucks = typeof ACCOUNT_LUCKS !== 'undefined' ? ACCOUNT_LUCKS : [];
+  const luckMax = typeof LUCK_MAX_LEVEL === 'number' ? LUCK_MAX_LEVEL : 15;
+  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance', pet: pets[0]?.id || 'kim-quy', petTab: 'enhance', spirit: spirits[0]?.id || 'son-tinh', spiritTab: 'enhance', divine: divines[0]?.id || 'cam-quan', divineTab: 'enhance', star: starIds[0] || 'ong_hang_pho', starTab: 'enhance', antique: antiques[0]?.id || 'bia-tien-si', antiqueTab: 'enhance', luck: lucks[0]?.id || 'van-phu', luckTab: 'enhance' };
 
   function leadId() {
     return P?.squad?.[0]?.id || Object.keys(P?.heroes || {}).find(id => P.heroes[id]?.owned) || null;
@@ -540,6 +571,36 @@
       source, reason: 'account-antiques',
       mutate: player => {
         player.antiques = next.antiques;
+        if (next.gold != null) player.gold = next.gold;
+        if (next.hoat != null) player.hoat = next.hoat;
+        return { ok: true };
+      }
+    });
+  }
+  function luckBoard() {
+    P.luck = typeof normalizeAccountLuck === 'function' ? normalizeAccountLuck(P.luck) : (P.luck || { chosen: null, levels: {} });
+    return P.luck;
+  }
+  function luckBonus() {
+    return typeof accountLuckBonus === 'function' ? accountLuckBonus(luckBoard()) : { hp: 0, atk: 0, def: 0, spd: 0 };
+  }
+  function selectedLuck() {
+    return (typeof findAccountLuck === 'function' ? findAccountLuck(state.luck) : null) || lucks[0] || null;
+  }
+  function commitLuck(next, commandId, source) {
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    if (!run) {
+      P.luck = next.luck;
+      if (next.gold != null) P.gold = next.gold;
+      if (next.hoat != null) P.hoat = next.hoat;
+      persist?.();
+      return { ok: true };
+    }
+    return run({
+      commandId: commandId || (source + ':' + (P.revision || 0)),
+      source, reason: 'account-luck',
+      mutate: player => {
+        player.luck = next.luck;
         if (next.gold != null) player.gold = next.gold;
         if (next.hoat != null) player.hoat = next.hoat;
         return { ok: true };
@@ -970,6 +1031,54 @@
     }
   }
 
+  function renderLuck() {
+    const boardState = luckBoard();
+    const master = typeof accountLuckMasterLevel === 'function' ? accountLuckMasterLevel(boardState) : 0;
+    const progress = typeof accountLuckMasterProgress === 'function'
+      ? accountLuckMasterProgress(boardState)
+      : { level: master, next: master + 1, ready: 0, need: 5, active: master > 0 };
+    const masterAdd = typeof accountLuckMasterBonus === 'function' ? accountLuckMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
+    fillChips();
+    root.querySelector('[data-gear-view="luck"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-luck-master]').textContent = String(master);
+    root.querySelector('[data-luck-master-progress]').textContent = progress.level + '/' + progress.next;
+    const fill = root.querySelector('[data-luck-master-fill]');
+    if (fill) fill.style.width = (progress.next ? Math.round((progress.level / progress.next) * 100) : 0) + '%';
+    root.querySelector('[data-luck-master-copy]').textContent = progress.active
+      ? ('Đã kích hoạt · ' + pctLine(masterAdd))
+      : ('Tất cả vận đạt +' + progress.next + ' sẽ kích hoạt (' + progress.ready + '/' + progress.need + ')');
+    root.querySelectorAll('[data-gear-hero]').forEach(img => { img.src = portrait(); });
+    const row = root.querySelector('[data-luck-row]');
+    row.innerHTML = lucks.slice().sort((a, b) => a.cell - b.cell).map(item => {
+      const level = boardState.levels?.[item.id]?.lvl || 0;
+      const art = typeof luckArt === 'function' ? luckArt(item.id) : ('assets/ui/account-luck/' + item.id + '.png');
+      const chosen = boardState.chosen === item.id;
+      return '<button type="button" class="hv-luck-seal' + (state.luck === item.id ? ' is-on' : '') + (level ? '' : ' is-off') + (chosen ? ' is-slotted' : '') + '" data-luck="' + item.id + '" aria-label="' + item.name + '"><img src="' + art + '" alt=""><b>' + item.name.replace('Vận ', '') + '</b><small class="lvl">+' + level + '</small>' + (chosen ? '<em>Vận</em>' : '') + '</button>';
+    }).join('');
+    root.querySelectorAll('[data-luck-tab]').forEach(button => button.classList.toggle('is-on', button.dataset.luckTab === state.luckTab));
+    const picked = selectedLuck();
+    const level = picked ? (boardState.levels?.[picked.id]?.lvl || 0) : 0;
+    const add = luckBonus();
+    const body = root.querySelector('[data-luck-tab-body]');
+    if (state.luckTab === 'slot') {
+      const chosen = lucks.find(item => item.id === boardState.chosen);
+      body.innerHTML = '<p class="hv-gear-copy">Chỉ một vận hiệu lực. Đang chọn: <b>' + (chosen ? chosen.name : 'trống') + '</b></p>'
+        + '<p class="hv-gear-copy">Hiện tại · ' + pctLine(add) + '</p>'
+        + '<div class="hv-gear-actions"><button type="button" data-luck-choose>Chọn vận</button></div>';
+    } else {
+      const cost = typeof luckEnhanceCost === 'function' ? luckEnhanceCost(level) : { gold: 0, hoat: 0 };
+      const can = picked && level < luckMax;
+      const per = picked && picked.stat === 'all'
+        ? LUCK_ALL_PCT_PER_LEVEL
+        : (picked && typeof LUCK_PCT_PER_LEVEL === 'object' ? LUCK_PCT_PER_LEVEL[picked.stat] || 0 : 0);
+      const label = picked ? (picked.stat === 'all' ? 'ALL' : picked.stat.toUpperCase()) : '';
+      body.innerHTML = '<p class="hv-luck-name">' + (picked ? picked.name : 'Tuệ Vận') + '</p>'
+        + '<div class="hv-gear-cost"><span>Lv ' + level + ' → ' + (can ? level + 1 : luckMax) + '</span><span>' + (picked ? (label + ' +' + ((per * Math.max(1, level || 1)) * 100).toFixed(1).replace(/\.0$/, '') + '%') : '') + '</span></div>'
+        + '<div class="hv-gear-cost"><span><img src="assets/items/materials/gold.png" alt="">' + cost.gold + '</span><span><img src="assets/items/materials/hoat-luc.png" alt="">' + cost.hoat + '</span></div>'
+        + '<div class="hv-gear-actions"><button type="button" data-luck-enhance ' + (can ? '' : 'disabled') + '>Cường hóa</button><button type="button" data-luck-enhance-all ' + (picked ? '' : 'disabled') + '>Cường hóa nhanh</button></div>';
+    }
+  }
+
   function show(view) {
     state.view = view;
     root.hidden = false;
@@ -983,6 +1092,7 @@
     else if (view === 'divine') renderDivine();
     else if (view === 'star') renderStar();
     else if (view === 'antique') renderAntique();
+    else if (view === 'luck') renderLuck();
     else renderBoard();
   }
   function hide() {
@@ -998,6 +1108,7 @@
   function openDivine() { if (!state.divine) state.divine = divines[0]?.id || 'cam-quan'; show('divine'); }
   function openStar() { if (!state.star) state.star = starIds[0] || 'ong_hang_pho'; show('star'); }
   function openAntique() { if (!state.antique) state.antique = antiques[0]?.id || 'bia-tien-si'; show('antique'); }
+  function openLuck() { if (!state.luck) state.luck = lucks[0]?.id || 'van-phu'; show('luck'); }
   function openSmelt() {
     closePicker();
     state.smeltTab = state.smeltTab || 'smelt';
@@ -1102,6 +1213,7 @@
       if (assist.dataset.assist === 'divine') { openDivine(); return; }
       if (assist.dataset.assist === 'star') { openStar(); return; }
       if (assist.dataset.assist === 'antique') { openAntique(); return; }
+      if (assist.dataset.assist === 'luck') { openLuck(); return; }
       if (assist.dataset.assist === 'formation') {
         hide();
         ST.hvOpenFormation = true;
@@ -1359,6 +1471,40 @@
     };
     if (event.target.closest('[data-antique-enhance]')) { runAntique(1); return; }
     if (event.target.closest('[data-antique-enhance-all]')) { runAntique(antiqueMax); return; }
+    const luckPick = event.target.closest('[data-luck]');
+    if (luckPick) {
+      state.luck = luckPick.dataset.luck;
+      renderLuck();
+      return;
+    }
+    const luckTab = event.target.closest('[data-luck-tab]');
+    if (luckTab) { state.luckTab = luckTab.dataset.luckTab; renderLuck(); return; }
+    if (event.target.closest('[data-luck-choose]')) {
+      if (typeof prepareLuckChoose !== 'function') return;
+      const result = prepareLuckChoose(P, { id: state.luck });
+      if (!result.ok) { toast?.(result.message || 'Không chọn vận được.'); return; }
+      if (commitLuck(result, 'luck.choose:' + (result.id || 'off'), 'luck.choose').ok) renderLuck();
+      return;
+    }
+    const runLuck = times => {
+      if (typeof prepareLuckEnhance !== 'function') return;
+      const result = prepareLuckEnhance(P, { id: state.luck, times });
+      if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
+      if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
+      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      if (commitLuck(result, 'luck.enhance:' + result.id + ':' + result.level, 'luck.enhance').ok) {
+        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const floater = root.querySelector('[data-gear-view="luck"] [data-gear-float]');
+        if (gained && floater) {
+          floater.hidden = false;
+          floater.textContent = '+' + gained;
+          floater.replaceWith(floater.cloneNode(true));
+        }
+        renderLuck();
+      }
+    };
+    if (event.target.closest('[data-luck-enhance]')) { runLuck(1); return; }
+    if (event.target.closest('[data-luck-enhance-all]')) { runLuck(luckMax); return; }
     const tab = event.target.closest('[data-gear-tab]');
     if (tab) { state.tab = tab.dataset.gearTab; renderBoard(); }
   });
@@ -1383,15 +1529,16 @@
       const spiritsAdd = spiritBonus();
       const divineAdd = divineBonus();
       const antiquesAdd = antiqueBonus();
+      const luckAdd = luckBonus();
       return {
         ...stats,
-        hp: Math.round((stats.hp + add.hp + relicsAdd.hp + petsAdd.hp + spiritsAdd.hp + antiquesAdd.hp) * (1 + divineAdd.hp)),
-        atk: Math.round((stats.atk + add.atk + relicsAdd.atk + petsAdd.atk + spiritsAdd.atk + antiquesAdd.atk) * (1 + divineAdd.atk)),
-        def: Math.round((stats.def + add.def + relicsAdd.def + petsAdd.def + spiritsAdd.def + antiquesAdd.def) * (1 + divineAdd.def)),
-        spd: Math.round((stats.spd + add.spd + relicsAdd.spd + petsAdd.spd + spiritsAdd.spd + antiquesAdd.spd) * (1 + divineAdd.spd))
+        hp: Math.round((stats.hp + add.hp + relicsAdd.hp + petsAdd.hp + spiritsAdd.hp + antiquesAdd.hp) * (1 + divineAdd.hp + luckAdd.hp)),
+        atk: Math.round((stats.atk + add.atk + relicsAdd.atk + petsAdd.atk + spiritsAdd.atk + antiquesAdd.atk) * (1 + divineAdd.atk + luckAdd.atk)),
+        def: Math.round((stats.def + add.def + relicsAdd.def + petsAdd.def + spiritsAdd.def + antiquesAdd.def) * (1 + divineAdd.def + luckAdd.def)),
+        spd: Math.round((stats.spd + add.spd + relicsAdd.spd + petsAdd.spd + spiritsAdd.spd + antiquesAdd.spd) * (1 + divineAdd.spd + luckAdd.spd))
       };
     };
   }
 
-  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, openPet, openSpirit, openDivine, openStar, openAntique, close: hide, slots };
+  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, openPet, openSpirit, openDivine, openStar, openAntique, openLuck, close: hide, slots };
 })();

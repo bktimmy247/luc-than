@@ -379,6 +379,31 @@
 .hv-antique-cell.is-slotted{box-shadow:0 0 0 2px #9dffb0,0 6px 12px rgba(0,0,0,.35)}
 .hv-antique-panel{max-height:38%}
 .hv-antique-name{margin:4px 0 2px;text-align:center;color:#f6e2b0;font-size:15px;font-weight:800}
+.hv-luck-row{
+  position:absolute;left:50%;top:10%;transform:translateX(-50%);
+  width:min(340px,94%);display:flex;justify-content:center;gap:6px;flex-wrap:nowrap;
+  pointer-events:none;z-index:2;
+}
+.hv-luck-seal{
+  width:58px;padding:4px 2px 6px;border:0;border-radius:50% 50% 14px 14px;color:#f3e0b4;
+  background:linear-gradient(180deg,#3a2a1c,#24180f);box-shadow:0 0 0 2px #c4a06a,0 6px 12px rgba(0,0,0,.35);
+  pointer-events:auto;display:grid;justify-items:center;gap:2px;position:relative;
+}
+.hv-luck-seal img{width:46px;height:46px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px #8a6a3c}
+.hv-luck-seal b{font-size:10px;font-weight:800}
+.hv-luck-seal .lvl{
+  position:absolute;right:2px;bottom:2px;font-size:9px;font-weight:900;color:#9dffb0;
+  background:#1a120c;border-radius:8px;padding:0 4px;box-shadow:0 0 0 1px #8a6a3c;
+}
+.hv-luck-seal em{
+  position:absolute;left:2px;top:2px;font-size:8px;font-style:normal;font-weight:900;color:#1a120c;
+  background:#f0c66a;border-radius:7px;padding:0 4px;
+}
+.hv-luck-seal.is-on{box-shadow:0 0 0 3px #f0c66a,0 0 14px rgba(240,180,70,.45)}
+.hv-luck-seal.is-off{opacity:.55}
+.hv-luck-seal.is-slotted{box-shadow:0 0 0 2px #9dffb0,0 6px 12px rgba(0,0,0,.35)}
+.hv-luck-panel{max-height:38%}
+.hv-luck-name{margin:4px 0 2px;text-align:center;color:#f6e2b0;font-size:15px;font-weight:800}
 @media(max-width:380px){
   .hv-relic-slot{width:52px;height:52px;min-width:52px;min-height:52px}
   .hv-relic-col{width:56px}
