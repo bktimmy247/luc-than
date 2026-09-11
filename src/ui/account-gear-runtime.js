@@ -33,7 +33,7 @@
     { key: 'star', label: 'Tướng Tinh', angle: 196, open: 'star' },
     { key: 'antique', label: 'Cổ Vật', angle: 229, open: 'antique' },
     { key: 'luck', label: 'Tuệ Vận', angle: 262, open: 'luck' },
-    { key: 'illusion', label: 'Ảo Hình', angle: 295 },
+    { key: 'illusion', label: 'Ảo Hình', angle: 295, open: 'illusion' },
     { key: 'formation', label: 'Quân Trận', angle: 327, open: 'formation' }
   ];
 
@@ -342,6 +342,36 @@
         </div>
       </div>
     </section>
+    <section class="hv-gear-screen" data-gear-view="illusion">
+      <div class="hv-gear-stage">
+        <img class="hv-gear-hero" alt="" data-gear-hero>
+        <div class="hv-gear-float" data-gear-float hidden></div>
+        <div class="hv-illusion-grid" data-illusion-grid></div>
+      </div>
+      <div class="hv-gear-top">
+        <button type="button" class="hv-gear-back" data-gear-wheel aria-label="Quay lại">‹</button>
+        <div class="hv-gear-chips">
+          <span class="hv-gear-chip"><img src="assets/items/materials/gold.png" alt=""><b data-gear-gold>0</b></span>
+          <span class="hv-gear-chip"><img src="assets/items/materials/hoat-luc.png" alt=""><b data-gear-hoat>0</b></span>
+        </div>
+        <span></span>
+      </div>
+      <div class="hv-gear-panel hv-illusion-panel">
+        <div class="hv-gear-power" data-gear-power></div>
+        <h2 class="hv-gear-title">Bậc Thầy Ảo Hình: Lv<span data-illusion-master>0</span></h2>
+        <div class="hv-gear-master-track">
+          <span data-illusion-master-progress>0/1</span>
+          <i class="hv-gear-master-bar"><b data-illusion-master-fill></b></i>
+        </div>
+        <p class="hv-gear-copy" data-illusion-master-copy>Tất cả ảo hình đạt cùng cấp sẽ kích hoạt</p>
+        <div class="hv-illusion-loadout" data-illusion-loadout></div>
+        <div class="hv-gear-tab-body" data-illusion-tab-body></div>
+        <div class="hv-gear-tabs">
+          <button type="button" data-illusion-tab="enhance">Cường hóa</button>
+          <button type="button" data-illusion-tab="slot">An vị</button>
+        </div>
+      </div>
+    </section>
   `;
   document.body.append(root);
 
@@ -361,7 +391,9 @@
   const antiqueMax = typeof ANTIQUE_MAX_LEVEL === 'number' ? ANTIQUE_MAX_LEVEL : 15;
   const lucks = typeof ACCOUNT_LUCKS !== 'undefined' ? ACCOUNT_LUCKS : [];
   const luckMax = typeof LUCK_MAX_LEVEL === 'number' ? LUCK_MAX_LEVEL : 15;
-  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance', pet: pets[0]?.id || 'kim-quy', petTab: 'enhance', spirit: spirits[0]?.id || 'son-tinh', spiritTab: 'enhance', divine: divines[0]?.id || 'cam-quan', divineTab: 'enhance', star: starIds[0] || 'ong_hang_pho', starTab: 'enhance', antique: antiques[0]?.id || 'bia-tien-si', antiqueTab: 'enhance', luck: lucks[0]?.id || 'van-phu', luckTab: 'enhance' };
+  const illusions = typeof ACCOUNT_ILLUSIONS !== 'undefined' ? ACCOUNT_ILLUSIONS : [];
+  const illusionMax = typeof ILLUSION_MAX_LEVEL === 'number' ? ILLUSION_MAX_LEVEL : 15;
+  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance', pet: pets[0]?.id || 'kim-quy', petTab: 'enhance', spirit: spirits[0]?.id || 'son-tinh', spiritTab: 'enhance', divine: divines[0]?.id || 'cam-quan', divineTab: 'enhance', star: starIds[0] || 'ong_hang_pho', starTab: 'enhance', antique: antiques[0]?.id || 'bia-tien-si', antiqueTab: 'enhance', luck: lucks[0]?.id || 'van-phu', luckTab: 'enhance', illusion: illusions[0]?.id || 'hon-trang', illusionTab: 'enhance' };
 
   function leadId() {
     return P?.squad?.[0]?.id || Object.keys(P?.heroes || {}).find(id => P.heroes[id]?.owned) || null;
@@ -601,6 +633,36 @@
       source, reason: 'account-luck',
       mutate: player => {
         player.luck = next.luck;
+        if (next.gold != null) player.gold = next.gold;
+        if (next.hoat != null) player.hoat = next.hoat;
+        return { ok: true };
+      }
+    });
+  }
+  function illusionBoard() {
+    P.illusions = typeof normalizeAccountIllusions === 'function' ? normalizeAccountIllusions(P.illusions) : (P.illusions || { slots: [null, null], levels: {} });
+    return P.illusions;
+  }
+  function illusionBonus() {
+    return typeof accountIllusionBonus === 'function' ? accountIllusionBonus(illusionBoard()) : { hp: 0, atk: 0, def: 0, spd: 0 };
+  }
+  function selectedIllusion() {
+    return (typeof findAccountIllusion === 'function' ? findAccountIllusion(state.illusion) : null) || illusions[0] || null;
+  }
+  function commitIllusions(next, commandId, source) {
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    if (!run) {
+      P.illusions = next.illusions;
+      if (next.gold != null) P.gold = next.gold;
+      if (next.hoat != null) P.hoat = next.hoat;
+      persist?.();
+      return { ok: true };
+    }
+    return run({
+      commandId: commandId || (source + ':' + (P.revision || 0)),
+      source, reason: 'account-illusions',
+      mutate: player => {
+        player.illusions = next.illusions;
         if (next.gold != null) player.gold = next.gold;
         if (next.hoat != null) player.hoat = next.hoat;
         return { ok: true };
@@ -1079,6 +1141,58 @@
     }
   }
 
+  function renderIllusion() {
+    const boardState = illusionBoard();
+    const master = typeof accountIllusionMasterLevel === 'function' ? accountIllusionMasterLevel(boardState) : 0;
+    const progress = typeof accountIllusionMasterProgress === 'function'
+      ? accountIllusionMasterProgress(boardState)
+      : { level: master, next: master + 1, ready: 0, need: 6, active: master > 0 };
+    const masterAdd = typeof accountIllusionMasterBonus === 'function' ? accountIllusionMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
+    fillChips();
+    root.querySelector('[data-gear-view="illusion"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-illusion-master]').textContent = String(master);
+    root.querySelector('[data-illusion-master-progress]').textContent = progress.level + '/' + progress.next;
+    const fill = root.querySelector('[data-illusion-master-fill]');
+    if (fill) fill.style.width = (progress.next ? Math.round((progress.level / progress.next) * 100) : 0) + '%';
+    root.querySelector('[data-illusion-master-copy]').textContent = progress.active
+      ? ('Đã kích hoạt · ' + statLine(masterAdd))
+      : ('Tất cả ảo hình đạt +' + progress.next + ' sẽ kích hoạt (' + progress.ready + '/' + progress.need + ')');
+    root.querySelectorAll('[data-gear-hero]').forEach(img => { img.src = portrait(); });
+    const grid = root.querySelector('[data-illusion-grid]');
+    grid.innerHTML = illusions.slice().sort((a, b) => a.cell - b.cell).map(item => {
+      const level = boardState.levels?.[item.id]?.lvl || 0;
+      const art = typeof illusionArt === 'function' ? illusionArt(item.id) : ('assets/ui/account-illusions/' + item.id + '.png');
+      const worn = (boardState.slots || []).indexOf(item.id);
+      return '<button type="button" class="hv-illusion-cell' + (state.illusion === item.id ? ' is-on' : '') + (level ? '' : ' is-off') + (worn >= 0 ? ' is-slotted' : '') + '" data-illusion="' + item.id + '" aria-label="' + item.name + '"><img src="' + art + '" alt=""><small class="lvl">+' + level + '</small>' + (worn === 0 ? '<em>Chính</em>' : worn === 1 ? '<em>Phụ</em>' : '') + '</button>';
+    }).join('');
+    const loadout = root.querySelector('[data-illusion-loadout]');
+    loadout.innerHTML = [0, 1].map(index => {
+      const id = boardState.slots?.[index];
+      const item = illusions.find(ill => ill.id === id);
+      const label = index === 0 ? 'Chính' : 'Phụ';
+      if (!item) return '<button type="button" class="hv-illusion-slot is-empty" data-illusion-slot="' + index + '"><i>+</i><small>' + label + '</small></button>';
+      const art = typeof illusionArt === 'function' ? illusionArt(item.id) : ('assets/ui/account-illusions/' + item.id + '.png');
+      return '<button type="button" class="hv-illusion-slot' + (state.illusion === item.id ? ' is-on' : '') + '" data-illusion-slot="' + index + '"><img src="' + art + '" alt=""><small>' + label + '</small></button>';
+    }).join('');
+    root.querySelectorAll('[data-illusion-tab]').forEach(button => button.classList.toggle('is-on', button.dataset.illusionTab === state.illusionTab));
+    const picked = selectedIllusion();
+    const level = picked ? (boardState.levels?.[picked.id]?.lvl || 0) : 0;
+    const add = illusionBonus();
+    const body = root.querySelector('[data-illusion-tab-body]');
+    if (state.illusionTab === 'slot') {
+      body.innerHTML = '<p class="hv-gear-copy">Chính 100% · Phụ 50%. An vị để đeo hoặc gỡ.</p>'
+        + '<div class="hv-gear-stats"><div>HP <b>' + Number(add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
+        + '<div class="hv-gear-actions"><button type="button" data-illusion-anvi>An vị</button></div>';
+    } else {
+      const cost = typeof illusionEnhanceCost === 'function' ? illusionEnhanceCost(level) : { gold: 0, hoat: 0 };
+      const can = picked && level < illusionMax;
+      body.innerHTML = '<p class="hv-illusion-name">' + (picked ? picked.name : 'Ảo Hình') + '</p>'
+        + '<div class="hv-gear-cost"><span>Lv ' + level + ' → ' + (can ? level + 1 : illusionMax) + '</span><span>' + (picked ? (picked.stat.toUpperCase() + ' +' + ((typeof ILLUSION_STAT_PER_LEVEL === 'object' && ILLUSION_STAT_PER_LEVEL[picked.stat] || 0) * Math.max(1, level || 1))) : '') + '</span></div>'
+        + '<div class="hv-gear-cost"><span><img src="assets/items/materials/gold.png" alt="">' + cost.gold + '</span><span><img src="assets/items/materials/hoat-luc.png" alt="">' + cost.hoat + '</span></div>'
+        + '<div class="hv-gear-actions"><button type="button" data-illusion-enhance ' + (can ? '' : 'disabled') + '>Cường hóa</button><button type="button" data-illusion-enhance-all ' + (picked ? '' : 'disabled') + '>Cường hóa nhanh</button></div>';
+    }
+  }
+
   function show(view) {
     state.view = view;
     root.hidden = false;
@@ -1093,6 +1207,7 @@
     else if (view === 'star') renderStar();
     else if (view === 'antique') renderAntique();
     else if (view === 'luck') renderLuck();
+    else if (view === 'illusion') renderIllusion();
     else renderBoard();
   }
   function hide() {
@@ -1109,6 +1224,7 @@
   function openStar() { if (!state.star) state.star = starIds[0] || 'ong_hang_pho'; show('star'); }
   function openAntique() { if (!state.antique) state.antique = antiques[0]?.id || 'bia-tien-si'; show('antique'); }
   function openLuck() { if (!state.luck) state.luck = lucks[0]?.id || 'van-phu'; show('luck'); }
+  function openIllusion() { if (!state.illusion) state.illusion = illusions[0]?.id || 'hon-trang'; show('illusion'); }
   function openSmelt() {
     closePicker();
     state.smeltTab = state.smeltTab || 'smelt';
@@ -1214,6 +1330,7 @@
       if (assist.dataset.assist === 'star') { openStar(); return; }
       if (assist.dataset.assist === 'antique') { openAntique(); return; }
       if (assist.dataset.assist === 'luck') { openLuck(); return; }
+      if (assist.dataset.assist === 'illusion') { openIllusion(); return; }
       if (assist.dataset.assist === 'formation') {
         hide();
         ST.hvOpenFormation = true;
@@ -1505,6 +1622,48 @@
     };
     if (event.target.closest('[data-luck-enhance]')) { runLuck(1); return; }
     if (event.target.closest('[data-luck-enhance-all]')) { runLuck(luckMax); return; }
+    const illusionPick = event.target.closest('[data-illusion]');
+    if (illusionPick) {
+      state.illusion = illusionPick.dataset.illusion;
+      renderIllusion();
+      return;
+    }
+    const illusionTab = event.target.closest('[data-illusion-tab]');
+    if (illusionTab) { state.illusionTab = illusionTab.dataset.illusionTab; renderIllusion(); return; }
+    const illusionSlot = event.target.closest('[data-illusion-slot]');
+    if (illusionSlot) {
+      const index = Number(illusionSlot.dataset.illusionSlot);
+      const id = (P.illusions?.slots || [])[index];
+      if (id) state.illusion = id;
+      renderIllusion();
+      return;
+    }
+    if (event.target.closest('[data-illusion-anvi]')) {
+      if (typeof prepareIllusionSlot !== 'function') return;
+      const result = prepareIllusionSlot(P, { id: state.illusion });
+      if (!result.ok) { toast?.(result.message || 'Không an vị được.'); return; }
+      if (commitIllusions(result, 'illusion.slot:' + result.id, 'illusion.slot').ok) renderIllusion();
+      return;
+    }
+    const runIllusion = times => {
+      if (typeof prepareIllusionEnhance !== 'function') return;
+      const result = prepareIllusionEnhance(P, { id: state.illusion, times });
+      if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
+      if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
+      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      if (commitIllusions(result, 'illusion.enhance:' + result.id + ':' + result.level, 'illusion.enhance').ok) {
+        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const floater = root.querySelector('[data-gear-view="illusion"] [data-gear-float]');
+        if (gained && floater) {
+          floater.hidden = false;
+          floater.textContent = '+' + gained;
+          floater.replaceWith(floater.cloneNode(true));
+        }
+        renderIllusion();
+      }
+    };
+    if (event.target.closest('[data-illusion-enhance]')) { runIllusion(1); return; }
+    if (event.target.closest('[data-illusion-enhance-all]')) { runIllusion(illusionMax); return; }
     const tab = event.target.closest('[data-gear-tab]');
     if (tab) { state.tab = tab.dataset.gearTab; renderBoard(); }
   });
@@ -1530,15 +1689,16 @@
       const divineAdd = divineBonus();
       const antiquesAdd = antiqueBonus();
       const luckAdd = luckBonus();
+      const illusionsAdd = illusionBonus();
       return {
         ...stats,
-        hp: Math.round((stats.hp + add.hp + relicsAdd.hp + petsAdd.hp + spiritsAdd.hp + antiquesAdd.hp) * (1 + divineAdd.hp + luckAdd.hp)),
-        atk: Math.round((stats.atk + add.atk + relicsAdd.atk + petsAdd.atk + spiritsAdd.atk + antiquesAdd.atk) * (1 + divineAdd.atk + luckAdd.atk)),
-        def: Math.round((stats.def + add.def + relicsAdd.def + petsAdd.def + spiritsAdd.def + antiquesAdd.def) * (1 + divineAdd.def + luckAdd.def)),
-        spd: Math.round((stats.spd + add.spd + relicsAdd.spd + petsAdd.spd + spiritsAdd.spd + antiquesAdd.spd) * (1 + divineAdd.spd + luckAdd.spd))
+        hp: Math.round((stats.hp + add.hp + relicsAdd.hp + petsAdd.hp + spiritsAdd.hp + antiquesAdd.hp + illusionsAdd.hp) * (1 + divineAdd.hp + luckAdd.hp)),
+        atk: Math.round((stats.atk + add.atk + relicsAdd.atk + petsAdd.atk + spiritsAdd.atk + antiquesAdd.atk + illusionsAdd.atk) * (1 + divineAdd.atk + luckAdd.atk)),
+        def: Math.round((stats.def + add.def + relicsAdd.def + petsAdd.def + spiritsAdd.def + antiquesAdd.def + illusionsAdd.def) * (1 + divineAdd.def + luckAdd.def)),
+        spd: Math.round((stats.spd + add.spd + relicsAdd.spd + petsAdd.spd + spiritsAdd.spd + antiquesAdd.spd + illusionsAdd.spd) * (1 + divineAdd.spd + luckAdd.spd))
       };
     };
   }
 
-  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, openPet, openSpirit, openDivine, openStar, openAntique, openLuck, close: hide, slots };
+  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, openPet, openSpirit, openDivine, openStar, openAntique, openLuck, openIllusion, close: hide, slots };
 })();

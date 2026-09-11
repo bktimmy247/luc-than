@@ -1,3 +1,7 @@
+## 11/09/2026 — Trợ trận → Ảo Hình (TKT-0020)
+
+Sáu ảo ảnh tuồng/chèo. An vị **chính 100% + phụ 50%**. Cường hóa vàng + Hoạt Lực. Bậc Thầy khi cả 6 cùng cấp.
+
 ## 11/09/2026 — Trợ trận → Tuệ Vận (TKT-0019)
 
 Năm ấn ngũ phúc. Chọn đúng một vận, buff **%**. Cường hóa vàng + Hoạt Lực. Bậc Thầy khi cả 5 cùng cấp.
