@@ -123,19 +123,49 @@
 }
 
 #hvLichRoot{
-  position:fixed;left:0;right:0;top:0;
-  bottom:calc(76px + env(safe-area-inset-bottom,0px));
-  z-index:24;display:none;pointer-events:none;
+  --lich-ink:#f6e6c0;
+  --lich-muted:#cbb48a;
+  --lich-gold:#e2b45a;
+  position:fixed;inset:0;z-index:80;display:none;flex-direction:column;
+  background:#140e0a;color:var(--lich-ink);font-family:inherit;
+  overflow:hidden;touch-action:manipulation;
 }
-#hvLichRoot.is-open{display:block}
+#hvLichRoot.is-open{display:flex}
 #hvLichRoot[hidden]{display:none!important}
-body.hv-lich-open .art-side,
-body.hv-lich-open .art-center-links{visibility:hidden!important;pointer-events:none!important}
+#hvLichRoot button{font:inherit;color:inherit;cursor:pointer}
+#hvLichRoot button:disabled{opacity:.45;cursor:default}
+.hv-lich-screen{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+.hv-lich-top{
+  position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 10px 6px;
+  background:linear-gradient(180deg,rgba(20,12,8,.88),rgba(20,12,8,.15) 86%,transparent);
+}
+.hv-lich-top b{font-size:16px;letter-spacing:.04em;color:#fff4d4}
+.hv-lich-back{
+  min-width:44px;min-height:44px;border:0;border-radius:50%;
+  background:rgba(24,16,10,.72);box-shadow:0 0 0 1px rgba(215,179,106,.45);
+  font-size:22px;line-height:1;
+}
+.hv-lich-back:not(:disabled):active{transform:scale(.98)}
+.hv-lich-chips{display:flex;gap:6px;min-width:0}
+.hv-lich-chip{
+  min-height:28px;padding:4px 8px;border-radius:999px;
+  background:rgba(20,12,8,.72);box-shadow:0 0 0 1px rgba(215,179,106,.35);
+  font-size:11px;font-weight:800;
+}
+.hv-lich-stage{
+  flex:1;min-height:0;position:relative;overflow:hidden;
+  background:#1c120c url('assets/daily/lich-hall.jpg') center 38%/cover no-repeat;
+}
+.hv-lich-stage:before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(18,10,8,.32) 0%,rgba(12,8,7,.06) 20%,rgba(14,8,6,.08) 58%,rgba(10,7,5,.28) 100%);
+}
 .hv-lich-wheel{
-  pointer-events:auto;position:absolute;left:50%;bottom:0;
-  width:min(460px,100%);height:min(430px,64%);
+  pointer-events:auto;position:absolute;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2;
+  width:min(460px,100%);height:min(540px,76%);
   transform:translateX(-50%);
-  --lich-r:min(38vw,148px);
+  --lich-r:min(41vw,162px);
 }
 .hv-lich-ring{position:absolute;inset:0}
 .hv-lich-core{
@@ -154,27 +184,37 @@ body.hv-lich-open .art-center-links{visibility:hidden!important;pointer-events:n
   font:800 8px/1.15 inherit;pointer-events:none;
 }
 .hv-lich-spoke span{
-  position:relative;width:54px;height:54px;border-radius:50%;
-  display:grid;place-items:center;pointer-events:auto;
-  background:radial-gradient(circle at 50% 28%,#5b4334,#241610);
+  position:relative;width:58px;height:58px;border-radius:50%;overflow:hidden;
+  display:grid;place-items:center;pointer-events:auto;padding:0;
+  background:#1a120c;
   box-shadow:0 0 0 2px #c4a06a;
 }
-.hv-lich-spoke img{width:32px;height:32px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
+.hv-lich-spoke img{
+  width:100%;height:100%;object-fit:cover;border-radius:50%;
+  pointer-events:none;display:block;
+}
 .hv-lich-spoke small{
-  max-width:72px;text-align:center;text-shadow:0 1px 2px #000;pointer-events:none;
+  max-width:76px;text-align:center;text-shadow:0 1px 2px #000;pointer-events:none;
   display:block;font-size:8px;line-height:1.15;font-weight:800;
 }
 .hv-lich-spoke small b{display:block;font-size:9px;color:#ffe7a4}
-.hv-lich-spoke.is-on span{background:radial-gradient(circle at 50% 28%,#d9a23c,#6a3d14);box-shadow:0 0 0 3px #f0c66a,0 0 16px rgba(240,180,70,.45)}
-.hv-lich-spoke.is-locked{opacity:.72}
-.hv-lich-spoke.is-locked span{box-shadow:0 0 0 2px #7a6550}
+.hv-lich-spoke.is-on span{box-shadow:0 0 0 3px #f0c66a,0 0 16px rgba(240,180,70,.45)}
+.hv-lich-spoke.is-locked{opacity:.78}
+.hv-lich-spoke.is-locked span:after{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:rgba(10,7,5,.42);pointer-events:none;
+}
 .hv-lich-lock{
-  position:absolute;right:-2px;top:-2px;width:18px;height:18px;border-radius:50%;
+  position:absolute;right:0;top:0;z-index:1;width:18px;height:18px;border-radius:50%;
   background:#1a120c;box-shadow:0 0 0 1px #c4a06a;font-size:10px;line-height:18px;font-style:normal;
 }
 @media(max-width:360px){
   .hv-lich-spoke{width:58px;margin-left:-29px;margin-top:-29px}
-  .hv-lich-spoke span{width:50px;height:50px}
+  .hv-lich-spoke span{width:52px;height:52px}
   .hv-lich-core{width:104px;height:104px;font-size:13px}
+  .hv-lich-chip{padding:4px 6px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hv-lich-back:not(:disabled):active{transform:none}
 }
 

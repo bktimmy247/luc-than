@@ -315,12 +315,19 @@ test('L21-P4: lacquer journal + Lịch Luyện wheel; no second hub landmark; in
   assert.match(ui, /Lịch luyện/);
   assert.match(ui, /data-daily-sign/);
   assert.match(ui, /data-lich-spoke/);
+  assert.match(ui, /data-lich-back/);
   assert.match(ui, /art-dock \[data-art-go="daily"\]/);
+  assert.match(ui, /assets\/daily\/spokes\//);
   assert.doesNotMatch(ui, /data-art-go="lichluyen"/);
+  assert.doesNotMatch(ui, /menu-v3233/);
   assert.match(css, /#hvDailyRoot/);
   assert.match(css, /#hvLichRoot/);
   assert.match(css, /[.]hv-daily-cal/);
   assert.match(css, /[.]hv-lich-spoke/);
+  assert.match(css, /lich-hall\.jpg/);
+  assert.match(css, /#hvLichRoot\{[^}]*inset:\s*0/);
+  assert.match(css, /#hvLichRoot\{[^}]*z-index:\s*80/);
+  assert.doesNotMatch(css, /bottom:calc\(76px/);
   assert.match(inject, /daily-run[.]mjs/);
   new Function(ui);
   const build = join(root, 'scripts/build-static.mjs');
@@ -363,4 +370,13 @@ test('L21-P5: 11 ải spokes; night-1 opens Qua Ải + Luyện; Tháp after ch.1
   const abyss = prepareLichEnter(player({ clearedChapters: [0, 1, 2, 3, 4] }), 'abyss');
   assert.equal(abyss.code, 'LOCKED');
   assert.equal(prepareLichEnter(src, 'nope').code, 'UNKNOWN_GATE');
+  const hall = join(root, 'assets/daily/lich-hall.jpg');
+  assert.equal(existsSync(hall), true);
+  const icons = new Set();
+  for (const spoke of LICH_LUYEN_SPOKES) {
+    assert.equal(spoke.icon, spoke.key);
+    icons.add(spoke.icon);
+    assert.equal(existsSync(join(root, 'assets/daily/spokes', spoke.key + '.jpg')), true, spoke.key);
+  }
+  assert.equal(icons.size, 11);
 });

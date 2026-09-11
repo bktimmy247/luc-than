@@ -49,6 +49,21 @@ const spokeCount = await page.locator('[data-lich-spoke]').count();
 const campaignLocked = await page.locator('[data-lich-spoke="campaign"].is-locked').count();
 const towerLocked = await page.locator('[data-lich-spoke="tower"].is-locked').count();
 const trainLocked = await page.locator('[data-lich-spoke="train"].is-locked').count();
+const lichBack = await page.locator('[data-lich-back]').count();
+const spokeSrcs = await page.$$eval('[data-lich-spoke] img', els => els.map(el => el.getAttribute('src') || ''));
+const uniquePainted = spokeSrcs.length === 11
+  && new Set(spokeSrcs).size === 11
+  && spokeSrcs.every(src => /assets\/daily\/spokes\/[a-z]+\.jpg$/.test(src));
+const lichBox = await page.locator('#hvLichRoot').boundingBox();
+const lichFull = !!(lichBox && lichBox.x <= 1 && lichBox.y <= 1 && lichBox.width >= 388 && lichBox.height >= 840);
+const hubDockCovered = await page.evaluate(() => {
+  const lich = document.getElementById('hvLichRoot');
+  const dock = document.querySelector('#hubScreen .art-dock');
+  if (!lich || !dock) return false;
+  const lr = lich.getBoundingClientRect();
+  const dr = dock.getBoundingClientRect();
+  return lr.bottom >= dr.bottom - 1 && lr.top <= 1;
+});
 await page.screenshot({ path: join(out, 'lich-wheel-390x844.png'), fullPage: false });
 
 const chaptersBefore = await page.evaluate(() => Array.isArray(P.clearedChapters) ? P.clearedChapters.slice() : []);
@@ -131,6 +146,10 @@ const result = {
   campaignLocked,
   towerLocked,
   trainLocked,
+  lichBack,
+  uniquePainted,
+  lichFull,
+  hubDockCovered,
   campaignScreen,
   campaignVisible,
   wheelClosed,
@@ -158,6 +177,10 @@ const result = {
     && hubSideCount === 1
     && /Lịch luyện/.test(lichTitle || '')
     && spokeCount === 11
+    && uniquePainted === true
+    && lichBack === 1
+    && lichFull === true
+    && hubDockCovered === true
     && campaignLocked === 0
     && trainLocked === 0
     && towerLocked === 1

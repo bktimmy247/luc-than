@@ -98,17 +98,17 @@ export const LIVE_DAILY = Object.freeze({
 });
 
 export const LICH_LUYEN_SPOKES = Object.freeze([
-  Object.freeze({ key: 'campaign', label: 'Qua Ải Mộng', sub: 'Trảm Tướng', go: 'campaign', ch: 0, angle: 0, icon: 'story' }),
-  Object.freeze({ key: 'train', label: 'Giáo Trường', sub: 'Luyện Tâm', go: 'train', ch: 0, angle: 33, icon: 'daily' }),
-  Object.freeze({ key: 'tower', label: 'Tháp Trắng Đêm', sub: 'Bảo Vệ', go: 'tower', ch: 1, angle: 65, icon: 'expedition' }),
-  Object.freeze({ key: 'hold', label: 'Trì Thủ Phố Đêm', sub: 'Sắp mở', go: null, ch: 99, angle: 98, icon: 'guild' }),
+  Object.freeze({ key: 'campaign', label: 'Qua Ải Mộng', sub: 'Trảm Tướng', go: 'campaign', ch: 0, angle: 0, icon: 'campaign' }),
+  Object.freeze({ key: 'train', label: 'Giáo Trường', sub: 'Luyện Tâm', go: 'train', ch: 0, angle: 33, icon: 'train' }),
+  Object.freeze({ key: 'tower', label: 'Tháp Trắng Đêm', sub: 'Bảo Vệ', go: 'tower', ch: 1, angle: 65, icon: 'tower' }),
+  Object.freeze({ key: 'hold', label: 'Trì Thủ Phố Đêm', sub: 'Sắp mở', go: null, ch: 99, angle: 98, icon: 'hold' }),
   Object.freeze({ key: 'arena', label: 'Đấu Trường', sub: 'Đoạt Kỳ', go: 'arena', ch: 3, angle: 131, icon: 'arena' }),
   Object.freeze({ key: 'expedition', label: 'Mộng Lộ', sub: 'Khám Phá', go: 'expedition', ch: 2, angle: 164, icon: 'expedition' }),
-  Object.freeze({ key: 'forgegate', label: 'Lò Ải Thiên Công', sub: 'Sắp mở', go: null, ch: 99, angle: 196, icon: 'forge' }),
+  Object.freeze({ key: 'forgegate', label: 'Lò Ải Thiên Công', sub: 'Sắp mở', go: null, ch: 99, angle: 196, icon: 'forgegate' }),
   Object.freeze({ key: 'hunt', label: 'Săn Boss', sub: 'Bí Mật', go: 'hunt', ch: 3, angle: 229, icon: 'hunt' }),
-  Object.freeze({ key: 'abyss', label: 'Vực Sâu Tiềm Long', sub: 'Sắp mở', go: null, ch: 99, angle: 262, icon: 'summon' }),
-  Object.freeze({ key: 'palace', label: 'Vận Cơ Thiên Cung', sub: 'Sắp mở', go: null, ch: 99, angle: 295, icon: 'festival' }),
-  Object.freeze({ key: 'drill', label: 'Chỉnh Lý Liệt Binh', sub: 'Sắp mở', go: null, ch: 99, angle: 327, icon: 'team' })
+  Object.freeze({ key: 'abyss', label: 'Vực Sâu Tiềm Long', sub: 'Sắp mở', go: null, ch: 99, angle: 262, icon: 'abyss' }),
+  Object.freeze({ key: 'palace', label: 'Vận Cơ Thiên Cung', sub: 'Sắp mở', go: null, ch: 99, angle: 295, icon: 'palace' }),
+  Object.freeze({ key: 'drill', label: 'Chỉnh Lý Liệt Binh', sub: 'Sắp mở', go: null, ch: 99, angle: 327, icon: 'drill' })
 ]);
 
 export const LICH_LUYEN_SPOKE_COUNT = LICH_LUYEN_SPOKES.length;

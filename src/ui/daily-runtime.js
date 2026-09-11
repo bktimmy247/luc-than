@@ -138,7 +138,7 @@
       <div id="hvDailyRoot" data-testid="hv-daily">
         <div class="hv-daily-top">
           <button type="button" class="hv-daily-back" data-daily-back aria-label="Về Thành Chính">‹</button>
-          <b>Lịch Luyện</b>
+          <b>Nhật Ký Mơ</b>
           <div class="hv-daily-chips">
             <span class="hv-daily-chip" data-daily-gold>🪙 ${fmt(P.gold)}</span>
             <span class="hv-daily-chip" data-daily-gems>💎 ${fmt(P.gems)}</span>
@@ -388,12 +388,21 @@
   };
 
   function spokeIcon(spoke) {
-    const name = spoke.icon || 'story';
-    return 'assets/ui/menu-v3233/icons/' + name + '.png';
+    const name = spoke.key || spoke.icon || 'campaign';
+    return 'assets/daily/spokes/' + name + '.jpg';
   }
 
   function clearedN() {
     return Array.isArray(P?.clearedChapters) ? P.clearedChapters.length : 0;
+  }
+
+  function fillLichChips(root) {
+    const gold = root.querySelector('[data-lich-gold]');
+    const gems = root.querySelector('[data-lich-gems]');
+    const stam = root.querySelector('[data-lich-stam]');
+    if (gold) gold.textContent = '🪙 ' + fmt(P.gold);
+    if (gems) gems.textContent = '💎 ' + fmt(P.gems);
+    if (stam) stam.textContent = '⚡ ' + fmt(P.stamina);
   }
 
   function paintLichWheel() {
@@ -405,6 +414,7 @@
       const locked = typeof lichSpokeLocked === 'function' ? lichSpokeLocked(spoke, n) : true;
       return '<button type="button" class="hv-lich-spoke' + (locked ? ' is-locked' : '') + (spoke.key === 'campaign' ? ' is-on' : '') + '" data-lich-spoke="' + spoke.key + '" style="transform:rotate(' + spoke.angle + 'deg) translate(0, calc(-1 * var(--lich-r))) rotate(-' + spoke.angle + 'deg)" aria-label="' + spoke.label + '"><span><img src="' + spokeIcon(spoke) + '" alt="">' + (locked ? '<i class="hv-lich-lock" aria-hidden="true">🔒</i>' : '') + '</span><small><b>' + spoke.label + '</b>' + spoke.sub + '</small></button>';
     }).join('');
+    fillLichChips(root);
   }
 
   function ensureLichRoot() {
@@ -413,18 +423,28 @@
     root = document.createElement('div');
     root.id = 'hvLichRoot';
     root.hidden = true;
-    root.innerHTML = '<div class="hv-lich-wheel" data-testid="hv-lich">'
+    root.innerHTML = '<section class="hv-lich-screen">'
+      + '<div class="hv-lich-top">'
+      + '<button type="button" class="hv-lich-back" data-lich-back aria-label="Về Thành Chính">‹</button>'
+      + '<b>Lịch luyện</b>'
+      + '<div class="hv-lich-chips">'
+      + '<span class="hv-lich-chip" data-lich-gold>🪙 0</span>'
+      + '<span class="hv-lich-chip" data-lich-gems>💎 0</span>'
+      + '<span class="hv-lich-chip" data-lich-stam>⚡ 0</span>'
+      + '</div></div>'
+      + '<div class="hv-lich-stage">'
+      + '<div class="hv-lich-wheel" data-testid="hv-lich">'
       + '<div class="hv-lich-ring" data-lich-ring></div>'
       + '<div class="hv-lich-core" data-lich-core><b data-lich-title>Lịch luyện</b></div>'
-      + '</div>';
+      + '</div></div></section>';
     document.body.appendChild(root);
     root.addEventListener('click', event => {
-      const spoke = event.target.closest('[data-lich-spoke]');
-      if (spoke) {
-        enterLichSpoke(spoke.dataset.lichSpoke);
+      if (event.target.closest('[data-lich-back]')) {
+        hideLichWheel();
         return;
       }
-      if (event.target === root) hideLichWheel();
+      const spoke = event.target.closest('[data-lich-spoke]');
+      if (spoke) enterLichSpoke(spoke.dataset.lichSpoke);
     });
     return root;
   }
@@ -437,6 +457,7 @@
 
   function openLichWheel() {
     const root = ensureLichRoot();
+    if (typeof refreshStamina === 'function') refreshStamina();
     paintLichWheel();
     root.hidden = false;
     root.classList.add('is-open');
