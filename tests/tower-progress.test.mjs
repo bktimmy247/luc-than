@@ -2,20 +2,28 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
+  TOWER_CATCHUP_MAX_DAYS,
+  TOWER_CATCHUP_PER_DAY,
   TOWER_CLIMB_STAMINA,
+  TOWER_DAY_MS,
   TOWER_GOLD_BASE,
   TOWER_GOLD_PER_FLOOR,
   TOWER_GEMS_AMOUNT,
+  TOWER_POWER_BASE,
+  TOWER_POWER_PER_FLOOR,
   TOWER_SHARDS_AMOUNT,
   TOWER_TRIALS,
   emptyTower,
   normalizeTower,
+  prepareTowerAttempt,
   prepareTowerClaimMilestone,
   prepareTowerClear,
   prepareTowerClimb,
   prepareTowerSelectTrial,
   towerEncounterUnits,
   towerFloorGold,
+  towerPowerGate,
+  towerRequiredPower,
   towerTrialOffer
 } from '../src/domain/tower/tower-progress.mjs';
 
@@ -114,6 +122,64 @@ test('L22-T3: rotating trials, bonus on success, milestone claim rejects duplica
   assert.equal(prepareTowerClaimMilestone(player(), 3).code, 'NOT_ENOUGH_SIGILS');
 });
 
+test('L22-P1: required power rises with the floor and floor 1 sits under a 6-hero start', () => {
+  assert.equal(towerRequiredPower(1), TOWER_POWER_BASE);
+  assert.equal(towerRequiredPower(2), TOWER_POWER_BASE + TOWER_POWER_PER_FLOOR);
+  assert.equal(towerRequiredPower(10) > towerRequiredPower(2), true);
+  assert.equal(TOWER_POWER_BASE < 4800, true);
+});
+
+test('L22-P2: under-power attempt spends stamina, keeps the floor, and records the stuck clock', () => {
+  const now = 1_700_000_000_000;
+  const state = player({ tower: { ...emptyTower(), floor: 12 } });
+  const required = towerRequiredPower(12);
+  const weak = Math.floor(required * 0.7);
+  const gate = towerPowerGate(state, { teamPower: weak, now });
+  assert.equal(gate.pass, false);
+  const attempt = prepareTowerAttempt(state, { teamPower: weak, now });
+  assert.equal(attempt.ok, true);
+  assert.equal(attempt.passed, false);
+  assert.equal(attempt.stamina, 20 - TOWER_CLIMB_STAMINA);
+  assert.equal(attempt.tower.floor, 12);
+  assert.equal(attempt.tower.stuckFloor, 12);
+  assert.equal(attempt.tower.stuckSince, now);
+  assert.equal(attempt.gold, 200);
+  assert.deepEqual(attempt.clearedChapters, [0]);
+  assert.equal(state.tower.floor, 12);
+  assert.equal(state.stamina, 20);
+  assert.equal(prepareTowerAttempt(player({ stamina: 0 }), { teamPower: 99999 }).code, 'INSUFFICIENT_STAMINA');
+  const later = now + TOWER_DAY_MS;
+  const again = prepareTowerAttempt(
+    { ...state, tower: attempt.tower, stamina: 15 },
+    { teamPower: weak, now: later }
+  );
+  assert.equal(again.passed, false);
+  assert.equal(again.tower.stuckSince, now);
+  assert.equal(again.tower.floor, 12);
+});
+
+test('L22-P3: a near-miss can pass after a few catch-up days and the bonus caps', () => {
+  const now = 1_700_000_000_000;
+  const floor = 8;
+  const required = towerRequiredPower(floor);
+  const power = Math.floor(required * 0.82);
+  const stuck = { ...emptyTower(), floor, stuckFloor: floor, stuckSince: now };
+  const day0 = prepareTowerAttempt(player({ tower: stuck }), { teamPower: power, now });
+  assert.equal(day0.passed, false);
+  const later = now + 3 * TOWER_DAY_MS;
+  const day3 = prepareTowerAttempt(player({ tower: stuck }), { teamPower: power, now: later });
+  assert.equal(day3.passed, true);
+  assert.equal(day3.tower.floor, floor + 1);
+  assert.equal(day3.tower.stuckSince, 0);
+  assert.equal(day3.gate.days, 3);
+  assert.equal(day3.gate.effective, Math.round(power * (1 + TOWER_CATCHUP_PER_DAY * 3)));
+  const capped = towerPowerGate(player({ tower: stuck }), {
+    teamPower: power,
+    now: now + 20 * TOWER_DAY_MS
+  });
+  assert.equal(capped.days, TOWER_CATCHUP_MAX_DAYS);
+});
+
 const ui = readFileSync(new URL('../src/ui/tower-runtime.js', import.meta.url), 'utf8');
 const css = readFileSync(new URL('../src/ui/tower-screen.css', import.meta.url), 'utf8');
 const inject = readFileSync(new URL('../scripts/tower-runtime-v1.mjs', import.meta.url), 'utf8');
@@ -121,11 +187,21 @@ const inject = readFileSync(new URL('../scripts/tower-runtime-v1.mjs', import.me
 test('L22-T4: hub landmark and lacquer climb screen are wired', () => {
   assert.match(ui, /data-tower-climb/);
   assert.match(ui, /data-art-go="tower"/);
-  assert.match(ui, /prepareTowerClear/);
+  assert.match(ui, /prepareTowerAttempt/);
   assert.match(ui, /prepareTowerClimb/);
   assert.match(ui, /Leo tầng/);
   assert.match(css, /#hvTowerRoot/);
   assert.match(css, /\.hv-tower-climb/);
   assert.match(inject, /tower-progress\.mjs/);
+  new Function(ui);
+});
+
+test('L22-P4: climb screen shows the power gate and auto-resolves attempts', () => {
+  assert.match(ui, /prepareTowerAttempt/);
+  assert.match(ui, /towerPowerGate/);
+  assert.match(ui, /data-tower-power/);
+  assert.match(ui, /Lực chiến/);
+  assert.match(css, /\.hv-tower-power/);
+  assert.match(css, /\.hv-tower-power-bar/);
   new Function(ui);
 });

@@ -1,3 +1,7 @@
+## 11/09/2026 — Tháp khóa lực chiến + bù ngày (TKT-0023)
+
+`prepareTowerAttempt` auto-resolve theo `teamPower`. `stuckFloor`/`stuckSince` ghi lần fail đầu. Campaign không đụng. Công thức vàng/ấn/5⚡ giữ nguyên.
+
 ## 11/09/2026 — Tháp Trắng Đêm sơn mài (TKT-0022)
 
 Domain `tower-progress` + màn leo tầng sơn mài. Hub landmark Tháp. Giữ công thức vàng/ấn/5⚡. Không đổi campaign/seed.

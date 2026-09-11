@@ -7,6 +7,11 @@ export const TOWER_GEMS_EVERY = 5;
 export const TOWER_GEMS_AMOUNT = 15;
 export const TOWER_SHARDS_EVERY = 10;
 export const TOWER_SHARDS_AMOUNT = 8;
+export const TOWER_POWER_BASE = 3800;
+export const TOWER_POWER_PER_FLOOR = 420;
+export const TOWER_CATCHUP_PER_DAY = 0.12;
+export const TOWER_CATCHUP_MAX_DAYS = 5;
+export const TOWER_DAY_MS = 86400000;
 
 export const TOWER_TRIALS = Object.freeze({
   intact: Object.freeze({
@@ -64,7 +69,9 @@ export function emptyTower() {
     sigils: 0,
     selectedTrial: null,
     mastery: {},
-    claimedSigils: []
+    claimedSigils: [],
+    stuckFloor: 0,
+    stuckSince: 0
   };
 }
 
@@ -85,6 +92,8 @@ export function normalizeTower(tower) {
   next.claimedSigils = Array.isArray(tower.claimedSigils)
     ? tower.claimedSigils.map(n => asInt(n, 0)).filter(n => n > 0)
     : [];
+  next.stuckFloor = Math.max(0, asInt(tower.stuckFloor, 0));
+  next.stuckSince = Math.max(0, asInt(tower.stuckSince, 0));
   return next;
 }
 
@@ -114,6 +123,52 @@ export function towerTrialMet(trial, report) {
 
 export function towerFloorGold(floor) {
   return TOWER_GOLD_BASE + Math.max(1, asInt(floor, 1)) * TOWER_GOLD_PER_FLOOR;
+}
+
+export function towerRequiredPower(floor) {
+  const f = Math.max(1, asInt(floor, 1));
+  return TOWER_POWER_BASE + (f - 1) * TOWER_POWER_PER_FLOOR;
+}
+
+export function towerStuckDays(tower, now = Date.now()) {
+  const t = normalizeTower(tower);
+  if (!t.stuckSince || t.stuckFloor !== t.floor) return 0;
+  const days = Math.floor((asInt(now, Date.now()) - t.stuckSince) / TOWER_DAY_MS);
+  return Math.max(0, Math.min(TOWER_CATCHUP_MAX_DAYS, days));
+}
+
+export function towerEffectivePower(teamPower, days) {
+  const power = Math.max(0, asInt(teamPower, 0));
+  const d = Math.max(0, Math.min(TOWER_CATCHUP_MAX_DAYS, asInt(days, 0)));
+  return Math.round(power * (1 + TOWER_CATCHUP_PER_DAY * d));
+}
+
+export function towerPowerGate(player, { teamPower, now } = {}) {
+  const tower = normalizeTower(player?.tower);
+  const required = towerRequiredPower(tower.floor);
+  const power = Math.max(0, asInt(teamPower, 0));
+  const days = towerStuckDays(tower, now);
+  const effective = towerEffectivePower(power, days);
+  return {
+    floor: tower.floor,
+    required,
+    power,
+    days,
+    effective,
+    pass: effective >= required,
+    missing: Math.max(0, required - effective)
+  };
+}
+
+export function towerPowerWinReport() {
+  return {
+    win: true,
+    playerAlive: 6,
+    playerTotal: 6,
+    round: 3,
+    supportCall: { used: false },
+    endEnergyAvg: 40
+  };
 }
 
 export function towerEncounterUnits(floor) {
@@ -193,6 +248,16 @@ export function prepareTowerClimb(player) {
   };
 }
 
+export function prepareTowerFail(player, { now } = {}) {
+  const tower = normalizeTower(player?.tower);
+  const ts = asInt(now, Date.now());
+  if (tower.stuckFloor !== tower.floor || !tower.stuckSince) {
+    tower.stuckFloor = tower.floor;
+    tower.stuckSince = ts;
+  }
+  return { ok: true, passed: false, tower };
+}
+
 export function prepareTowerClear(player, { floor, report, rng, ssrPool, now, trialId } = {}) {
   const tower = normalizeTower(player?.tower);
   const fought = Math.max(1, asInt(floor, tower.floor));
@@ -240,6 +305,8 @@ export function prepareTowerClear(player, { floor, report, rng, ssrPool, now, tr
   tower.floor = fought + 1;
   tower.best = Math.max(tower.best, fought);
   tower.selectedTrial = null;
+  tower.stuckFloor = 0;
+  tower.stuckSince = 0;
   return {
     ok: true,
     tower,
@@ -255,6 +322,43 @@ export function prepareTowerClear(player, { floor, report, rng, ssrPool, now, tr
     floorCleared: fought,
     nextFloor: tower.floor,
     clearedChapters: chapters
+  };
+}
+
+export function prepareTowerAttempt(player, { teamPower, now, rng, ssrPool, trialId } = {}) {
+  const climb = prepareTowerClimb(player);
+  if (!climb.ok) return climb;
+  const gate = towerPowerGate(player, { teamPower, now });
+  if (!gate.pass) {
+    const fail = prepareTowerFail(player, { now });
+    return {
+      ok: true,
+      passed: false,
+      stamina: climb.stamina,
+      spentStamina: climb.spentStamina,
+      tower: fail.tower,
+      gold: Math.max(0, asInt(player?.gold, 0)),
+      gems: Math.max(0, asInt(player?.gems, 0)),
+      shards: shardsOf(player),
+      gate,
+      clearedChapters: Array.isArray(player?.clearedChapters) ? player.clearedChapters.slice() : []
+    };
+  }
+  const clear = prepareTowerClear(player, {
+    floor: climb.floor,
+    trialId: trialId !== undefined ? trialId : climb.trial?.id,
+    report: towerPowerWinReport(),
+    rng,
+    ssrPool,
+    now
+  });
+  if (!clear.ok) return clear;
+  return {
+    ...clear,
+    passed: true,
+    stamina: climb.stamina,
+    spentStamina: climb.spentStamina,
+    gate
   };
 }
 
