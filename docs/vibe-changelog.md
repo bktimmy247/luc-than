@@ -1,6 +1,7 @@
-## 11/09/2026 — Đấu Trường sơn mài + domain hạng/mùa/võ đài (TKT-0029)
+## 11/09/2026 — Gọi Mộng sơn mài + domain triệu hồi (TKT-0028)
 
-Nhánh `work/l18-arena-20260911`. Giữ 5⚡, thắng chiếm hạng +220g, thua không tụt, LP mùa 34/−18, Võ Đài 8 tầng. Domain thuần bất biến, màn sơn mài như Tháp / Mộng Lộ / Chợ. Settle + mốc LP qua transaction. Không thêm nút hub thứ hai, không đổi net PvP. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+
+Nhánh `work/l17-summon-20260911`. Giữ cost 80/720, pity 60, tỉ lệ 3/9/18/30/40, Hồi Ức 120. Domain thuần bất biến, màn sơn mài như Tháp / Mộng Lộ / Chợ. Pull + spark qua transaction. Không thêm nút hub thứ hai, không đổi seed/banner D01/D02. Pool 12 SSR-only vẫn khóa gacha như live. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
 
 ## 11/09/2026 — Chợ Mộng lên main (TKT-0027)
 
