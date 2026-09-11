@@ -1,3 +1,7 @@
+## 11/09/2026 — Trợ trận → Cổ Vật (TKT-0018)
+
+Sáu cổ vật Việt, an vị đúng một. Chỉ món đang an vị cộng chỉ số. Cường hóa vàng + Hoạt Lực. Bậc Thầy khi cả 6 cùng cấp.
+
 ## 11/09/2026 — Trợ trận → Tướng Tinh (TKT-0017)
 
 Mở nan Tướng Tinh: 12 tướng chính thức, thăng sao bằng mảnh hồn (20 × ★ hiện tại, trần 6★). Dùng `P.heroes[id].stars` sẵn có — mỗi sao +12% chỉ số gốc. Không wrap thêm heroStats.

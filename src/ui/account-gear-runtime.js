@@ -31,7 +31,7 @@
     { key: 'spirit', label: 'Cửu Ứ Chiến Linh', angle: 131, open: 'spirit' },
     { key: 'divine', label: 'Thần Binh', angle: 164, open: 'divine' },
     { key: 'star', label: 'Tướng Tinh', angle: 196, open: 'star' },
-    { key: 'antique', label: 'Cổ Vật', angle: 229 },
+    { key: 'antique', label: 'Cổ Vật', angle: 229, open: 'antique' },
     { key: 'luck', label: 'Tuệ Vận', angle: 262 },
     { key: 'illusion', label: 'Ảo Hình', angle: 295 },
     { key: 'formation', label: 'Quân Trận', angle: 327, open: 'formation' }
@@ -284,6 +284,35 @@
         </div>
       </div>
     </section>
+    <section class="hv-gear-screen" data-gear-view="antique">
+      <div class="hv-gear-stage">
+        <img class="hv-gear-hero" alt="" data-gear-hero>
+        <div class="hv-gear-float" data-gear-float hidden></div>
+        <div class="hv-antique-grid" data-antique-grid></div>
+      </div>
+      <div class="hv-gear-top">
+        <button type="button" class="hv-gear-back" data-gear-wheel aria-label="Quay lại">‹</button>
+        <div class="hv-gear-chips">
+          <span class="hv-gear-chip"><img src="assets/items/materials/gold.png" alt=""><b data-gear-gold>0</b></span>
+          <span class="hv-gear-chip"><img src="assets/items/materials/hoat-luc.png" alt=""><b data-gear-hoat>0</b></span>
+        </div>
+        <span></span>
+      </div>
+      <div class="hv-gear-panel hv-antique-panel">
+        <div class="hv-gear-power" data-gear-power></div>
+        <h2 class="hv-gear-title">Bậc Thầy Cổ Vật: Lv<span data-antique-master>0</span></h2>
+        <div class="hv-gear-master-track">
+          <span data-antique-master-progress>0/1</span>
+          <i class="hv-gear-master-bar"><b data-antique-master-fill></b></i>
+        </div>
+        <p class="hv-gear-copy" data-antique-master-copy>Tất cả cổ vật đạt cùng cấp sẽ kích hoạt</p>
+        <div class="hv-gear-tab-body" data-antique-tab-body></div>
+        <div class="hv-gear-tabs">
+          <button type="button" data-antique-tab="enhance">Cường hóa</button>
+          <button type="button" data-antique-tab="slot">An vị</button>
+        </div>
+      </div>
+    </section>
   `;
   document.body.append(root);
 
@@ -299,7 +328,9 @@
   const divineMax = typeof DIVINE_MAX_LEVEL === 'number' ? DIVINE_MAX_LEVEL : 15;
   const starIds = typeof STAR_ROSTER_IDS !== 'undefined' ? STAR_ROSTER_IDS : (typeof OFFICIAL_ROSTER_12_IDS !== 'undefined' ? OFFICIAL_ROSTER_12_IDS : []);
   const starMax = typeof STAR_MAX === 'number' ? STAR_MAX : 6;
-  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance', pet: pets[0]?.id || 'kim-quy', petTab: 'enhance', spirit: spirits[0]?.id || 'son-tinh', spiritTab: 'enhance', divine: divines[0]?.id || 'cam-quan', divineTab: 'enhance', star: starIds[0] || 'ong_hang_pho', starTab: 'enhance' };
+  const antiques = typeof ACCOUNT_ANTIQUES !== 'undefined' ? ACCOUNT_ANTIQUES : [];
+  const antiqueMax = typeof ANTIQUE_MAX_LEVEL === 'number' ? ANTIQUE_MAX_LEVEL : 15;
+  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance', pet: pets[0]?.id || 'kim-quy', petTab: 'enhance', spirit: spirits[0]?.id || 'son-tinh', spiritTab: 'enhance', divine: divines[0]?.id || 'cam-quan', divineTab: 'enhance', star: starIds[0] || 'ong_hang_pho', starTab: 'enhance', antique: antiques[0]?.id || 'bia-tien-si', antiqueTab: 'enhance' };
 
   function leadId() {
     return P?.squad?.[0]?.id || Object.keys(P?.heroes || {}).find(id => P.heroes[id]?.owned) || null;
@@ -481,6 +512,36 @@
       mutate: player => {
         player.heroes = next.heroes;
         player.shards = next.shards;
+        return { ok: true };
+      }
+    });
+  }
+  function antiqueBoard() {
+    P.antiques = typeof normalizeAccountAntiques === 'function' ? normalizeAccountAntiques(P.antiques) : (P.antiques || emptyAccountAntiques?.() || { equipped: null, levels: {} });
+    return P.antiques;
+  }
+  function antiqueBonus() {
+    return typeof accountAntiqueBonus === 'function' ? accountAntiqueBonus(antiqueBoard()) : { hp: 0, atk: 0, def: 0, spd: 0 };
+  }
+  function selectedAntique() {
+    return (typeof findAccountAntique === 'function' ? findAccountAntique(state.antique) : null) || antiques[0] || null;
+  }
+  function commitAntiques(next, commandId, source) {
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    if (!run) {
+      P.antiques = next.antiques;
+      if (next.gold != null) P.gold = next.gold;
+      if (next.hoat != null) P.hoat = next.hoat;
+      persist?.();
+      return { ok: true };
+    }
+    return run({
+      commandId: commandId || (source + ':' + (P.revision || 0)),
+      source, reason: 'account-antiques',
+      mutate: player => {
+        player.antiques = next.antiques;
+        if (next.gold != null) player.gold = next.gold;
+        if (next.hoat != null) player.hoat = next.hoat;
         return { ok: true };
       }
     });
@@ -865,6 +926,50 @@
     }
   }
 
+  function renderAntique() {
+    const boardState = antiqueBoard();
+    const master = typeof accountAntiqueMasterLevel === 'function' ? accountAntiqueMasterLevel(boardState) : 0;
+    const progress = typeof accountAntiqueMasterProgress === 'function'
+      ? accountAntiqueMasterProgress(boardState)
+      : { level: master, next: master + 1, ready: 0, need: 6, active: master > 0 };
+    const masterAdd = typeof accountAntiqueMasterBonus === 'function' ? accountAntiqueMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
+    fillChips();
+    root.querySelector('[data-gear-view="antique"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-antique-master]').textContent = String(master);
+    root.querySelector('[data-antique-master-progress]').textContent = progress.level + '/' + progress.next;
+    const fill = root.querySelector('[data-antique-master-fill]');
+    if (fill) fill.style.width = (progress.next ? Math.round((progress.level / progress.next) * 100) : 0) + '%';
+    root.querySelector('[data-antique-master-copy]').textContent = progress.active
+      ? ('Đã kích hoạt · ' + statLine(masterAdd))
+      : ('Tất cả cổ vật đạt +' + progress.next + ' sẽ kích hoạt (' + progress.ready + '/' + progress.need + ')');
+    root.querySelectorAll('[data-gear-hero]').forEach(img => { img.src = portrait(); });
+    const grid = root.querySelector('[data-antique-grid]');
+    grid.innerHTML = antiques.slice().sort((a, b) => a.cell - b.cell).map(item => {
+      const level = boardState.levels?.[item.id]?.lvl || 0;
+      const art = typeof antiqueArt === 'function' ? antiqueArt(item.id) : ('assets/ui/account-antiques/' + item.id + '.png');
+      const equipped = boardState.equipped === item.id;
+      return '<button type="button" class="hv-antique-cell' + (state.antique === item.id ? ' is-on' : '') + (level ? '' : ' is-off') + (equipped ? ' is-slotted' : '') + '" data-antique="' + item.id + '" aria-label="' + item.name + '"><img src="' + art + '" alt=""><small class="lvl">+' + level + '</small>' + (equipped ? '<em>An</em>' : '') + '</button>';
+    }).join('');
+    root.querySelectorAll('[data-antique-tab]').forEach(button => button.classList.toggle('is-on', button.dataset.antiqueTab === state.antiqueTab));
+    const picked = selectedAntique();
+    const level = picked ? (boardState.levels?.[picked.id]?.lvl || 0) : 0;
+    const add = antiqueBonus();
+    const body = root.querySelector('[data-antique-tab-body]');
+    if (state.antiqueTab === 'slot') {
+      const equipped = antiques.find(item => item.id === boardState.equipped);
+      body.innerHTML = '<p class="hv-gear-copy">Chỉ một cổ vật an vị. Đang dùng: <b>' + (equipped ? equipped.name : 'trống') + '</b></p>'
+        + '<div class="hv-gear-stats"><div>HP <b>' + Number(add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
+        + '<div class="hv-gear-actions"><button type="button" data-antique-anvi>An vị</button></div>';
+    } else {
+      const cost = typeof antiqueEnhanceCost === 'function' ? antiqueEnhanceCost(level) : { gold: 0, hoat: 0 };
+      const can = picked && level < antiqueMax;
+      body.innerHTML = '<p class="hv-antique-name">' + (picked ? picked.name : 'Cổ Vật') + '</p>'
+        + '<div class="hv-gear-cost"><span>Lv ' + level + ' → ' + (can ? level + 1 : antiqueMax) + '</span><span>' + (picked ? (picked.stat.toUpperCase() + ' +' + ((typeof ANTIQUE_STAT_PER_LEVEL === 'object' && ANTIQUE_STAT_PER_LEVEL[picked.stat] || 0) * Math.max(1, level || 1))) : '') + '</span></div>'
+        + '<div class="hv-gear-cost"><span><img src="assets/items/materials/gold.png" alt="">' + cost.gold + '</span><span><img src="assets/items/materials/hoat-luc.png" alt="">' + cost.hoat + '</span></div>'
+        + '<div class="hv-gear-actions"><button type="button" data-antique-enhance ' + (can ? '' : 'disabled') + '>Cường hóa</button><button type="button" data-antique-enhance-all ' + (picked ? '' : 'disabled') + '>Cường hóa nhanh</button></div>';
+    }
+  }
+
   function show(view) {
     state.view = view;
     root.hidden = false;
@@ -877,6 +982,7 @@
     else if (view === 'spirit') renderSpirit();
     else if (view === 'divine') renderDivine();
     else if (view === 'star') renderStar();
+    else if (view === 'antique') renderAntique();
     else renderBoard();
   }
   function hide() {
@@ -891,6 +997,7 @@
   function openSpirit() { if (!state.spirit) state.spirit = spirits[0]?.id || 'son-tinh'; show('spirit'); }
   function openDivine() { if (!state.divine) state.divine = divines[0]?.id || 'cam-quan'; show('divine'); }
   function openStar() { if (!state.star) state.star = starIds[0] || 'ong_hang_pho'; show('star'); }
+  function openAntique() { if (!state.antique) state.antique = antiques[0]?.id || 'bia-tien-si'; show('antique'); }
   function openSmelt() {
     closePicker();
     state.smeltTab = state.smeltTab || 'smelt';
@@ -994,6 +1101,7 @@
       if (assist.dataset.assist === 'spirit') { openSpirit(); return; }
       if (assist.dataset.assist === 'divine') { openDivine(); return; }
       if (assist.dataset.assist === 'star') { openStar(); return; }
+      if (assist.dataset.assist === 'antique') { openAntique(); return; }
       if (assist.dataset.assist === 'formation') {
         hide();
         ST.hvOpenFormation = true;
@@ -1217,6 +1325,40 @@
       }
       return;
     }
+    const antiquePick = event.target.closest('[data-antique]');
+    if (antiquePick) {
+      state.antique = antiquePick.dataset.antique;
+      renderAntique();
+      return;
+    }
+    const antiqueTab = event.target.closest('[data-antique-tab]');
+    if (antiqueTab) { state.antiqueTab = antiqueTab.dataset.antiqueTab; renderAntique(); return; }
+    if (event.target.closest('[data-antique-anvi]')) {
+      if (typeof prepareAntiqueEquip !== 'function') return;
+      const result = prepareAntiqueEquip(P, { id: state.antique });
+      if (!result.ok) { toast?.(result.message || 'Không an vị được.'); return; }
+      if (commitAntiques(result, 'antique.equip:' + (result.id || 'off'), 'antique.equip').ok) renderAntique();
+      return;
+    }
+    const runAntique = times => {
+      if (typeof prepareAntiqueEnhance !== 'function') return;
+      const result = prepareAntiqueEnhance(P, { id: state.antique, times });
+      if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
+      if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
+      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      if (commitAntiques(result, 'antique.enhance:' + result.id + ':' + result.level, 'antique.enhance').ok) {
+        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const floater = root.querySelector('[data-gear-view="antique"] [data-gear-float]');
+        if (gained && floater) {
+          floater.hidden = false;
+          floater.textContent = '+' + gained;
+          floater.replaceWith(floater.cloneNode(true));
+        }
+        renderAntique();
+      }
+    };
+    if (event.target.closest('[data-antique-enhance]')) { runAntique(1); return; }
+    if (event.target.closest('[data-antique-enhance-all]')) { runAntique(antiqueMax); return; }
     const tab = event.target.closest('[data-gear-tab]');
     if (tab) { state.tab = tab.dataset.gearTab; renderBoard(); }
   });
@@ -1240,15 +1382,16 @@
       const petsAdd = petBonus();
       const spiritsAdd = spiritBonus();
       const divineAdd = divineBonus();
+      const antiquesAdd = antiqueBonus();
       return {
         ...stats,
-        hp: Math.round((stats.hp + add.hp + relicsAdd.hp + petsAdd.hp + spiritsAdd.hp) * (1 + divineAdd.hp)),
-        atk: Math.round((stats.atk + add.atk + relicsAdd.atk + petsAdd.atk + spiritsAdd.atk) * (1 + divineAdd.atk)),
-        def: Math.round((stats.def + add.def + relicsAdd.def + petsAdd.def + spiritsAdd.def) * (1 + divineAdd.def)),
-        spd: Math.round((stats.spd + add.spd + relicsAdd.spd + petsAdd.spd + spiritsAdd.spd) * (1 + divineAdd.spd))
+        hp: Math.round((stats.hp + add.hp + relicsAdd.hp + petsAdd.hp + spiritsAdd.hp + antiquesAdd.hp) * (1 + divineAdd.hp)),
+        atk: Math.round((stats.atk + add.atk + relicsAdd.atk + petsAdd.atk + spiritsAdd.atk + antiquesAdd.atk) * (1 + divineAdd.atk)),
+        def: Math.round((stats.def + add.def + relicsAdd.def + petsAdd.def + spiritsAdd.def + antiquesAdd.def) * (1 + divineAdd.def)),
+        spd: Math.round((stats.spd + add.spd + relicsAdd.spd + petsAdd.spd + spiritsAdd.spd + antiquesAdd.spd) * (1 + divineAdd.spd))
       };
     };
   }
 
-  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, openPet, openSpirit, openDivine, openStar, close: hide, slots };
+  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, openPet, openSpirit, openDivine, openStar, openAntique, close: hide, slots };
 })();

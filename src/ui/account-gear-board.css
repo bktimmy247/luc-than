@@ -354,6 +354,31 @@
 .hv-star-panel{max-height:38%}
 .hv-star-name{margin:4px 0 2px;text-align:center;color:#f6e2b0;font-size:15px;font-weight:800}
 [data-gear-view="star"] .hv-gear-hero{opacity:.22}
+.hv-antique-grid{
+  position:absolute;left:50%;top:6%;transform:translateX(-50%);
+  width:min(280px,78%);display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  pointer-events:none;z-index:2;
+}
+.hv-antique-cell{
+  width:72px;height:72px;min-width:72px;min-height:72px;margin:0 auto;padding:0;border:0;
+  border-radius:16px;position:relative;overflow:hidden;pointer-events:auto;
+  background:radial-gradient(circle at 50% 28%,#5b4334,#241610);
+  box-shadow:0 0 0 2px #c4a06a,0 6px 12px rgba(0,0,0,.35);
+}
+.hv-antique-cell img{width:100%;height:100%;object-fit:cover}
+.hv-antique-cell .lvl{
+  position:absolute;right:4px;bottom:3px;font-size:10px;font-weight:900;color:#9dffb0;
+  background:#1a120c;border-radius:8px;padding:0 5px;box-shadow:0 0 0 1px #8a6a3c;
+}
+.hv-antique-cell em{
+  position:absolute;left:4px;top:3px;font-size:9px;font-style:normal;font-weight:900;color:#1a120c;
+  background:#f0c66a;border-radius:7px;padding:0 5px;
+}
+.hv-antique-cell.is-on{box-shadow:0 0 0 3px #f0c66a,0 0 14px rgba(240,180,70,.45)}
+.hv-antique-cell.is-off{opacity:.55}
+.hv-antique-cell.is-slotted{box-shadow:0 0 0 2px #9dffb0,0 6px 12px rgba(0,0,0,.35)}
+.hv-antique-panel{max-height:38%}
+.hv-antique-name{margin:4px 0 2px;text-align:center;color:#f6e2b0;font-size:15px;font-weight:800}
 @media(max-width:380px){
   .hv-relic-slot{width:52px;height:52px;min-width:52px;min-height:52px}
   .hv-relic-col{width:56px}
