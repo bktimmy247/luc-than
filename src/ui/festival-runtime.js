@@ -344,4 +344,15 @@
     spin: honVietSpinAnimated,
     open: honVietOpen
   };
+
+  // Hoa đăng là sự kiện đêm đầu — mở từ Thành Chính như Chợ, không chờ Chương 1.
+  if (typeof JOURNEY_UNLOCK === 'object' && JOURNEY_UNLOCK.festival) {
+    JOURNEY_UNLOCK.festival.ch = 0;
+  }
+  document.querySelectorAll('.art-label-action[aria-label="Sự kiện"], .ebtn[data-go="festival"]').forEach(el => {
+    el.classList.remove('is-locked', 'locked');
+  });
+  if (typeof ST === 'object' && ST.screen === 'hub' && typeof renderHub === 'function') {
+    renderHub();
+  }
 })();

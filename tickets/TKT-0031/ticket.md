@@ -44,7 +44,7 @@ Builder moves this ticket to REVIEW. Do not mark MERGED/DONE.
 ## Result
 
 - GREEN 7/7 `tests/festival-run.test.mjs` (L20-T1..T3 + L20-P1..P4)
-- Chrome 390×844 `?qa=unlock-all`: evidence in `docs/qa/L08-FESTIVAL/`
+- Chrome 390×844 save mới (không `qa=unlock-all`): Sự kiện không khóa, vào Tam Nguyện Sông Mơ. Evidence `docs/qa/L08-FESTIVAL/`
 - Safari / device: NOT_RUN
 - Deploy: not done — owner gõ `live` mới squash-merge
 - Ticket Board: TICKET_BOARD_NOT_AVAILABLE — không giả claim

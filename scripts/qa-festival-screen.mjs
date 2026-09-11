@@ -12,16 +12,25 @@ page.on('pageerror', err => errors.push(String(err)));
 page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
 
 const origin = process.env.FESTIVAL_QA_ORIGIN || 'http://127.0.0.1:8080';
-await page.goto(origin + '/?qa=unlock-all', { waitUntil: 'domcontentloaded', timeout: 30000 });
+await page.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
+await page.waitForTimeout(900);
+await page.evaluate(() => {
+  document.getElementById('__mgDiag')?.remove();
+  document.getElementById('hvQaFullAccess')?.remove();
+  try { localStorage.removeItem('mong_gioi_save_v1'); } catch (_) {}
+});
+await page.reload({ waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(900);
 await page.evaluate(() => {
   document.getElementById('__mgDiag')?.remove();
   document.getElementById('hvQaFullAccess')?.remove();
 });
 
+const hubBtn = page.locator('#hubScreen [data-art-go="festival"]').first();
 const hubMarks = await page.locator('#hubScreen [data-art-go="festival"]').count();
+const hubLocked = await hubBtn.evaluate(el => el.classList.contains('is-locked') || el.classList.contains('locked'));
 await page.screenshot({ path: join(out, 'hub-festival-390x844.png'), fullPage: false });
-await page.locator('#hubScreen [data-art-go="festival"]').first().click({ force: true });
+await hubBtn.click();
 await page.waitForSelector('#hvFestivalRoot', { timeout: 6000 });
 await page.waitForTimeout(250);
 const title = await page.locator('[data-fest-title]').textContent();
@@ -72,6 +81,7 @@ const hubAfter = await page.locator('#hubScreen [data-art-go="festival"]').count
 const appErrors = errors.filter(text => !/extension|favicon|Failed to load resource|net::ERR/i.test(text));
 const result = {
   hubMarks,
+  hubLocked,
   title,
   themeCount,
   wheelCells,
@@ -89,6 +99,7 @@ const result = {
   hubAfter,
   appErrors,
   pass: hubMarks === 1
+    && hubLocked === false
     && /Tam Nguyện Sông Mơ/.test(title || '')
     && themeCount === 3
     && wheelCells === 20

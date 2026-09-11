@@ -226,6 +226,8 @@ test('L20-P4: lacquer #hvFestivalRoot; no second hub landmark; inject after hunt
   assert.match(ui, /Tam Nguyện Sông Mơ/);
   assert.match(ui, /data-fest-release/);
   assert.doesNotMatch(ui, /data-art-go="festival"/);
+  assert.match(ui, /JOURNEY_UNLOCK\.festival/);
+  assert.match(ui, /festival\.ch = 0/);
   assert.match(css, /#hvFestivalRoot/);
   assert.match(css, /[.]hv-fest-wheel/);
   assert.match(inject, /festival-run[.]mjs/);
