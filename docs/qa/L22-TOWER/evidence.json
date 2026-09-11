@@ -1,0 +1,15 @@
+{
+  "hubTower": 1,
+  "trialCount": 3,
+  "floorText": "Tầng 1",
+  "trialOn": 1,
+  "stamBefore": 120,
+  "stamAfter": 115,
+  "spentStamina": true,
+  "battles": 1,
+  "floorAfter": "Tầng 2",
+  "goldSpentOrGained": 680,
+  "backOnHub": 1,
+  "appErrors": [],
+  "pass": true
+}
