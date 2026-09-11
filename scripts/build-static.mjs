@@ -75,9 +75,8 @@ await import('./expedition-runtime-v1.mjs');
 await import('./shop-runtime-v1.mjs');
 await import('./summon-runtime-v1.mjs');
 await import('./arena-runtime-v1.mjs');
-// The integrated battle is loaded from this embedded payload in production.
-// Keep it byte-identical to the patched battle.html; otherwise the visible
-// preview and the iframe can silently run different engines.
+await import('./hunt-runtime-v1.mjs');
+
 const embeddedBattle = readFileSync(join(out, 'battle.html'));
 let embeddedIndex = readFileSync(join(out, 'index.html'), 'utf8');
 const encodedBattle = Buffer.from(embeddedBattle, 'utf8').toString('base64');
