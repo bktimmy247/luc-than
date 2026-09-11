@@ -1,11 +1,18 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const target = join(process.cwd(), 'dist/index.html');
-const domain = readFileSync(join(process.cwd(), 'src/domain/hunt/hunt-run.mjs'), 'utf8')
-  .replace(/^export /gm, '');
-const runtime = readFileSync(join(process.cwd(), 'src/ui/hunt-runtime.js'), 'utf8');
-const css = readFileSync(join(process.cwd(), 'src/ui/hunt-screen.css'), 'utf8');
+const root = process.cwd();
+const target = join(root, 'dist/index.html');
+function loadHunt(name) {
+  return readFileSync(join(root, 'src/domain/hunt', name), 'utf8')
+    .replace(/^import[\s\S]*?from '\.\/[^']+\.mjs';\n/gm, '')
+    .replace(/^export \{[\s\S]*?\} from '\.\/[^']+\.mjs';\n/gm, '')
+    .replace(/^export /gm, '')
+    .replace(/const huntFail/g, 'var huntFail');
+}
+const domain = ['hunt-run.mjs', 'hunt-day.mjs', 'hunt-settle.mjs'].map(loadHunt).join('\n');
+const runtime = readFileSync(join(root, 'src/ui/hunt-runtime.js'), 'utf8');
+const css = readFileSync(join(root, 'src/ui/hunt-screen.css'), 'utf8');
 new Function(domain);
 new Function(runtime);
 
