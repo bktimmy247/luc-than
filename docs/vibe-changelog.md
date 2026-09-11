@@ -8,7 +8,6 @@ Thành Chính có địa danh Tháp. Leo tầng bất biến: 5⚡, vàng 120+t�
 
 ## 11/09/2026 — Trợ trận bánh xe đủ 11 nan (TKT-0021)
 
-
 Mở **Đồ Giám Cẩu Cá**: 8 loài, Câu vàng + Hoạt Lực, ngẫu nhiên +1. Cả đàn cộng chỉ số. Bậc Thầy khi cả 8 cùng cấp. Không còn nan khóa.
 
 ## 11/09/2026 — Trợ trận → Ảo Hình (TKT-0020)
