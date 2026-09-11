@@ -1,3 +1,7 @@
+## 11/09/2026 — Trợ trận → Linh Thú (TKT-0014)
+
+Sáu thú Việt (Kim Quy, Rồng Lạc, Hổ Thiêng, Hạc Trắng, Cá Chép, Trâu Vàng). Xuất chiến 1 con = 100% chỉ số, thú khác 25%. Cường hóa vàng + Hoạt Lực. Bậc Thầy khi cả 6 cùng cấp.
+
 ## 11/09/2026 — Bánh xe Trợ trận không đè icon (TKT-0013)
 
 11 nan xếp đều ≥32°. Huy hiệu 54px không chồng; chỉ vòng tròn nhận chạm. Nhãn tối đa 2 dòng.

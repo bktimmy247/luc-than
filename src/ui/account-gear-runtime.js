@@ -27,7 +27,7 @@
     { key: 'relic', label: 'Bảo Vật', angle: 0, open: 'relic' },
     { key: 'gear', label: 'Trang bị', angle: 33, open: 'board' },
     { key: 'fish', label: 'Đồ Giám Cẩu Cá', angle: 65 },
-    { key: 'pet', label: 'Linh Thú', angle: 98 },
+    { key: 'pet', label: 'Linh Thú', angle: 98, open: 'pet' },
     { key: 'spirit', label: 'Cửu Ứ Chiến Linh', angle: 131 },
     { key: 'divine', label: 'Thần Binh', angle: 164 },
     { key: 'star', label: 'Tướng Tinh', angle: 196 },
@@ -164,13 +164,47 @@
         </div>
       </div>
     </section>
+    <section class="hv-gear-screen" data-gear-view="pet">
+      <div class="hv-gear-stage">
+        <img class="hv-gear-hero" alt="" data-gear-hero>
+        <div class="hv-gear-float" data-gear-float hidden></div>
+        <div class="hv-pet-cols">
+          <div class="hv-pet-col" data-pet-col="left"></div>
+          <div class="hv-pet-col" data-pet-col="right"></div>
+        </div>
+      </div>
+      <div class="hv-gear-top">
+        <button type="button" class="hv-gear-back" data-gear-wheel aria-label="Quay lại">‹</button>
+        <div class="hv-gear-chips">
+          <span class="hv-gear-chip"><img src="assets/items/materials/gold.png" alt=""><b data-gear-gold>0</b></span>
+          <span class="hv-gear-chip"><img src="assets/items/materials/hoat-luc.png" alt=""><b data-gear-hoat>0</b></span>
+        </div>
+        <span></span>
+      </div>
+      <div class="hv-gear-panel hv-pet-panel">
+        <div class="hv-gear-power" data-gear-power></div>
+        <h2 class="hv-gear-title">Bậc Thầy Linh Thú: Lv<span data-pet-master>0</span></h2>
+        <div class="hv-gear-master-track">
+          <span data-pet-master-progress>0/1</span>
+          <i class="hv-gear-master-bar"><b data-pet-master-fill></b></i>
+        </div>
+        <p class="hv-gear-copy" data-pet-master-copy>Tất cả linh thú đạt cùng cấp sẽ kích hoạt</p>
+        <div class="hv-gear-tab-body" data-pet-tab-body></div>
+        <div class="hv-gear-tabs">
+          <button type="button" data-pet-tab="enhance">Cường hóa</button>
+          <button type="button" data-pet-tab="deploy">Xuất chiến</button>
+        </div>
+      </div>
+    </section>
   `;
   document.body.append(root);
 
   const relics = typeof ACCOUNT_RELICS !== 'undefined' ? ACCOUNT_RELICS : [];
   const relicSets = typeof RELIC_SETS !== 'undefined' ? RELIC_SETS : [];
   const relicMax = typeof RELIC_MAX_LEVEL === 'number' ? RELIC_MAX_LEVEL : 15;
-  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance' };
+  const pets = typeof ACCOUNT_PETS !== 'undefined' ? ACCOUNT_PETS : [];
+  const petMax = typeof PET_MAX_LEVEL === 'number' ? PET_MAX_LEVEL : 15;
+  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance', pet: pets[0]?.id || 'kim-quy', petTab: 'enhance' };
 
   function leadId() {
     return P?.squad?.[0]?.id || Object.keys(P?.heroes || {}).find(id => P.heroes[id]?.owned) || null;
@@ -214,6 +248,36 @@
   }
   function relicBonus() {
     return typeof accountRelicBonus === 'function' ? accountRelicBonus(relicBoard()) : { hp: 0, atk: 0, def: 0, spd: 0 };
+  }
+  function petBoard() {
+    P.pets = typeof normalizeAccountPets === 'function' ? normalizeAccountPets(P.pets) : (P.pets || {});
+    return P.pets;
+  }
+  function petBonus() {
+    return typeof accountPetBonus === 'function' ? accountPetBonus(petBoard()) : { hp: 0, atk: 0, def: 0, spd: 0 };
+  }
+  function selectedPet() {
+    return (typeof findAccountPet === 'function' ? findAccountPet(state.pet) : null) || pets[0] || null;
+  }
+  function commitPets(next, commandId, source) {
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    if (!run) {
+      P.pets = next.pets;
+      if (next.gold != null) P.gold = next.gold;
+      if (next.hoat != null) P.hoat = next.hoat;
+      persist?.();
+      return { ok: true };
+    }
+    return run({
+      commandId: commandId || (source + ':' + (P.revision || 0)),
+      source, reason: 'account-pets',
+      mutate: player => {
+        player.pets = next.pets;
+        if (next.gold != null) player.gold = next.gold;
+        if (next.hoat != null) player.hoat = next.hoat;
+        return { ok: true };
+      }
+    });
   }
   function selectedRelic() {
     return (typeof findAccountRelic === 'function' ? findAccountRelic(state.relic) : null) || relics[0] || null;
@@ -424,6 +488,55 @@
     }
   }
 
+  function renderPet() {
+    const boardState = petBoard();
+    const catalog = pets.slice().sort((a, b) => a.column === b.column ? a.order - b.order : (a.column === 'left' ? -1 : 1));
+    const master = typeof accountPetMasterLevel === 'function' ? accountPetMasterLevel(boardState) : 0;
+    const progress = typeof accountPetMasterProgress === 'function'
+      ? accountPetMasterProgress(boardState)
+      : { level: master, next: master + 1, ready: 0, need: 6, active: master > 0 };
+    const masterAdd = typeof accountPetMasterBonus === 'function' ? accountPetMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
+    fillChips();
+    root.querySelector('[data-gear-view="pet"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-pet-master]').textContent = String(master);
+    root.querySelector('[data-pet-master-progress]').textContent = progress.level + '/' + progress.next;
+    const fill = root.querySelector('[data-pet-master-fill]');
+    if (fill) fill.style.width = (progress.next ? Math.round((progress.level / progress.next) * 100) : 0) + '%';
+    root.querySelector('[data-pet-master-copy]').textContent = progress.active
+      ? ('Đã kích hoạt · ' + statLine(masterAdd))
+      : ('Tất cả linh thú đạt +' + progress.next + ' sẽ kích hoạt (' + progress.ready + '/' + progress.need + ')');
+    root.querySelectorAll('[data-gear-hero]').forEach(img => { img.src = portrait(); });
+    for (const side of ['left', 'right']) {
+      const col = root.querySelector('[data-pet-col="' + side + '"]');
+      if (!col) continue;
+      col.innerHTML = catalog.filter(item => item.column === side).map(item => {
+        const level = boardState.levels?.[item.id]?.lvl || 0;
+        const art = typeof petArt === 'function' ? petArt(item.id) : ('assets/ui/account-pets/' + item.id + '.png');
+        const deployed = boardState.deployed === item.id;
+        return '<button type="button" class="hv-pet-slot' + (state.pet === item.id ? ' is-on' : '') + (level ? '' : ' is-off') + (deployed ? ' is-deployed' : '') + '" data-pet="' + item.id + '" aria-label="' + item.name + '"><img src="' + art + '" alt=""><small class="lvl">+' + level + '</small>' + (deployed ? '<em>Chiến</em>' : '') + '</button>';
+      }).join('');
+    }
+    root.querySelectorAll('[data-pet-tab]').forEach(button => button.classList.toggle('is-on', button.dataset.petTab === state.petTab));
+    const picked = selectedPet();
+    const level = picked ? (boardState.levels?.[picked.id]?.lvl || 0) : 0;
+    const add = petBonus();
+    const body = root.querySelector('[data-pet-tab-body]');
+    if (state.petTab === 'deploy') {
+      const deployed = catalog.find(item => item.id === boardState.deployed);
+      body.innerHTML = '<div class="hv-gear-stats"><div>HP <b>' + Number(add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
+        + '<p class="hv-pet-name">' + (picked ? picked.name : 'Linh Thú') + '</p>'
+        + '<p class="hv-gear-copy">Xuất chiến: ' + (deployed ? deployed.name : 'Chưa chọn') + ' · thú khác +' + Math.round((typeof PET_SUPPORT_RATIO === 'number' ? PET_SUPPORT_RATIO : 0.25) * 100) + '% chỉ số</p>'
+        + '<div class="hv-gear-actions"><button type="button" data-pet-deploy ' + (picked && boardState.deployed !== picked.id ? '' : 'disabled') + '>Xuất chiến</button></div>';
+    } else {
+      const cost = typeof petEnhanceCost === 'function' ? petEnhanceCost(level) : { gold: 0, hoat: 0 };
+      const can = picked && level < petMax;
+      body.innerHTML = '<p class="hv-pet-name">' + (picked ? picked.name : 'Linh Thú') + '</p>'
+        + '<div class="hv-gear-cost"><span>Lv ' + level + ' → ' + (can ? level + 1 : petMax) + '</span><span>' + (picked ? (picked.stat.toUpperCase() + ' +' + ((typeof PET_STAT_PER_LEVEL === 'object' && PET_STAT_PER_LEVEL[picked.stat] || 0) * Math.max(1, level || 1))) : '') + '</span></div>'
+        + '<div class="hv-gear-cost"><span><img src="assets/items/materials/gold.png" alt="">' + cost.gold + '</span><span><img src="assets/items/materials/hoat-luc.png" alt="">' + cost.hoat + '</span></div>'
+        + '<div class="hv-gear-actions"><button type="button" data-pet-enhance ' + (can ? '' : 'disabled') + '>Cường hóa</button><button type="button" data-pet-enhance-all ' + (picked ? '' : 'disabled') + '>Cường hóa nhanh</button></div>';
+    }
+  }
+
   function show(view) {
     state.view = view;
     root.hidden = false;
@@ -432,6 +545,7 @@
     if (view === 'wheel') renderWheel();
     else if (view === 'smelt') renderSmelt();
     else if (view === 'relic') renderRelic();
+    else if (view === 'pet') renderPet();
     else renderBoard();
   }
   function hide() {
@@ -442,6 +556,7 @@
   function openAssistWheel() { show('wheel'); }
   function openBoard() { if (!state.slot) state.slot = 'I'; show('board'); }
   function openRelic() { if (!state.relic) state.relic = relics[0]?.id || 'trong-dong'; show('relic'); }
+  function openPet() { if (!state.pet) state.pet = pets[0]?.id || 'kim-quy'; show('pet'); }
   function openSmelt() {
     closePicker();
     state.smeltTab = state.smeltTab || 'smelt';
@@ -541,6 +656,7 @@
     if (assist) {
       if (assist.dataset.assist === 'gear') { openBoard(); return; }
       if (assist.dataset.assist === 'relic') { openRelic(); return; }
+      if (assist.dataset.assist === 'pet') { openPet(); return; }
       if (assist.dataset.assist === 'formation') {
         hide();
         ST.hvOpenFormation = true;
@@ -634,6 +750,43 @@
     };
     if (event.target.closest('[data-relic-enhance]')) { runRelic(1); return; }
     if (event.target.closest('[data-relic-enhance-all]')) { runRelic(relicMax); return; }
+    const petPick = event.target.closest('[data-pet]');
+    if (petPick) {
+      state.pet = petPick.dataset.pet;
+      renderPet();
+      return;
+    }
+    const petTab = event.target.closest('[data-pet-tab]');
+    if (petTab) { state.petTab = petTab.dataset.petTab; renderPet(); return; }
+    if (event.target.closest('[data-pet-deploy]')) {
+      if (typeof preparePetDeploy !== 'function') return;
+      const result = preparePetDeploy(P, { id: state.pet });
+      if (!result.ok) { toast?.(result.message || 'Không xuất chiến được.'); return; }
+      if (commitPets(result, 'pet.deploy:' + result.id, 'pet.deploy').ok) {
+        toast?.('Đã xuất chiến ' + (selectedPet()?.name || 'Linh Thú') + '.');
+        renderPet();
+      }
+      return;
+    }
+    const runPet = times => {
+      if (typeof preparePetEnhance !== 'function') return;
+      const result = preparePetEnhance(P, { id: state.pet, times });
+      if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
+      if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
+      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      if (commitPets(result, 'pet.enhance:' + result.id + ':' + result.level, 'pet.enhance').ok) {
+        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const floater = root.querySelector('[data-gear-view="pet"] [data-gear-float]');
+        if (gained && floater) {
+          floater.hidden = false;
+          floater.textContent = '+' + gained;
+          floater.replaceWith(floater.cloneNode(true));
+        }
+        renderPet();
+      }
+    };
+    if (event.target.closest('[data-pet-enhance]')) { runPet(1); return; }
+    if (event.target.closest('[data-pet-enhance-all]')) { runPet(petMax); return; }
     const tab = event.target.closest('[data-gear-tab]');
     if (tab) { state.tab = tab.dataset.gearTab; renderBoard(); }
   });
@@ -654,15 +807,16 @@
       const stats = baseStats(id);
       const add = bonus();
       const relicsAdd = relicBonus();
+      const petsAdd = petBonus();
       return {
         ...stats,
-        hp: stats.hp + add.hp + relicsAdd.hp,
-        atk: stats.atk + add.atk + relicsAdd.atk,
-        def: stats.def + add.def + relicsAdd.def,
-        spd: stats.spd + add.spd + relicsAdd.spd
+        hp: stats.hp + add.hp + relicsAdd.hp + petsAdd.hp,
+        atk: stats.atk + add.atk + relicsAdd.atk + petsAdd.atk,
+        def: stats.def + add.def + relicsAdd.def + petsAdd.def,
+        spd: stats.spd + add.spd + relicsAdd.spd + petsAdd.spd
       };
     };
   }
 
-  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, close: hide, slots };
+  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, openPet, close: hide, slots };
 })();
