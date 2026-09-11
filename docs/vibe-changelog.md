@@ -1,3 +1,7 @@
+## 11/09/2026 — Trợ trận bánh xe đủ 11 nan (TKT-0021)
+
+Mở **Đồ Giám Cẩu Cá**: 8 loài, Câu vàng + Hoạt Lực, ngẫu nhiên +1. Cả đàn cộng chỉ số. Bậc Thầy khi cả 8 cùng cấp. Không còn nan khóa.
+
 ## 11/09/2026 — Trợ trận → Ảo Hình (TKT-0020)
 
 Sáu ảo ảnh tuồng/chèo. An vị **chính 100% + phụ 50%**. Cường hóa vàng + Hoạt Lực. Bậc Thầy khi cả 6 cùng cấp.
