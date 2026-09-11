@@ -24,7 +24,7 @@
     formation: '<path d="M12 3l8 4v6.2c0 4.6-3.4 7.2-8 8.8-4.6-1.6-8-4.2-8-8.8V7z"/>'
   };
   const WHEEL = [
-    { key: 'relic', label: 'Bảo Vật', angle: -90 },
+    { key: 'relic', label: 'Bảo Vật', angle: -90, open: 'relic' },
     { key: 'gear', label: 'Trang bị', angle: -55, open: 'board' },
     { key: 'fish', label: 'Đồ Giám Cẩu Cá', angle: -18 },
     { key: 'pet', label: 'Linh Thú', angle: 22 },
@@ -34,7 +34,7 @@
     { key: 'antique', label: 'Cổ Vật', angle: 158 },
     { key: 'luck', label: 'Tuệ Vận', angle: 198 },
     { key: 'illusion', label: 'Ảo Hình', angle: 234 },
-    { key: 'formation', label: 'Quân Trận', angle: 270, open: 'formation' }
+    { key: 'formation', label: 'Quân Trận', angle: 248, open: 'formation' }
   ];
 
   function spokeGlyph(key) {
@@ -132,10 +132,45 @@
         </div>
       </div>
     </section>
+    <section class="hv-gear-screen" data-gear-view="relic">
+      <div class="hv-gear-stage">
+        <img class="hv-gear-hero" alt="" data-gear-hero>
+        <div class="hv-gear-float" data-gear-float hidden></div>
+        <div class="hv-relic-cols">
+          <div class="hv-relic-col" data-relic-col="left"></div>
+          <div class="hv-relic-col" data-relic-col="right"></div>
+        </div>
+      </div>
+      <div class="hv-gear-top">
+        <button type="button" class="hv-gear-back" data-gear-wheel aria-label="Quay lại">‹</button>
+        <div class="hv-gear-chips">
+          <span class="hv-gear-chip"><img src="assets/items/materials/gold.png" alt=""><b data-gear-gold>0</b></span>
+          <span class="hv-gear-chip"><img src="assets/items/materials/hoat-luc.png" alt=""><b data-gear-hoat>0</b></span>
+        </div>
+        <span></span>
+      </div>
+      <div class="hv-gear-panel hv-relic-panel">
+        <div class="hv-gear-power" data-gear-power></div>
+        <h2 class="hv-gear-title">Bậc Thầy Bảo Vật: Lv<span data-relic-master>0</span></h2>
+        <div class="hv-gear-master-track">
+          <span data-relic-master-progress>0/1</span>
+          <i class="hv-gear-master-bar"><b data-relic-master-fill></b></i>
+        </div>
+        <p class="hv-gear-copy" data-relic-master-copy>Tất cả bảo vật đạt cùng cấp sẽ kích hoạt</p>
+        <div class="hv-gear-tab-body" data-relic-tab-body></div>
+        <div class="hv-gear-tabs">
+          <button type="button" data-relic-tab="enhance">Cường hóa</button>
+          <button type="button" data-relic-tab="codex">Đồ giám</button>
+        </div>
+      </div>
+    </section>
   `;
   document.body.append(root);
 
-  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [] };
+  const relics = typeof ACCOUNT_RELICS !== 'undefined' ? ACCOUNT_RELICS : [];
+  const relicSets = typeof RELIC_SETS !== 'undefined' ? RELIC_SETS : [];
+  const relicMax = typeof RELIC_MAX_LEVEL === 'number' ? RELIC_MAX_LEVEL : 15;
+  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance' };
 
   function leadId() {
     return P?.squad?.[0]?.id || Object.keys(P?.heroes || {}).find(id => P.heroes[id]?.owned) || null;
@@ -171,6 +206,36 @@
     return accountGearBonus(board(), P.inventory || [], {
       statMap: DATA?.items?.statMap || { weapon: 'atk', armor: 'hp', charm: 'def', boots: 'spd' },
       itemStat: typeof itemStat === 'function' ? itemStat : (() => 0)
+    });
+  }
+  function relicBoard() {
+    P.relics = typeof normalizeAccountRelics === 'function' ? normalizeAccountRelics(P.relics) : (P.relics || {});
+    return P.relics;
+  }
+  function relicBonus() {
+    return typeof accountRelicBonus === 'function' ? accountRelicBonus(relicBoard()) : { hp: 0, atk: 0, def: 0, spd: 0 };
+  }
+  function selectedRelic() {
+    return (typeof findAccountRelic === 'function' ? findAccountRelic(state.relic) : null) || relics[0] || null;
+  }
+  function commitRelics(next, commandId, source) {
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    if (!run) {
+      P.relics = next.relics;
+      P.gold = next.gold;
+      P.hoat = next.hoat;
+      persist?.();
+      return { ok: true };
+    }
+    return run({
+      commandId: commandId || (source + ':' + (P.revision || 0)),
+      source, reason: 'account-relics',
+      mutate: player => {
+        player.relics = next.relics;
+        player.gold = next.gold;
+        player.hoat = next.hoat;
+        return { ok: true };
+      }
     });
   }
   function teamHp() {
@@ -304,6 +369,61 @@
       : '<button type="button" class="ghost" data-smelt-enhance>Cường hóa x1</button><button type="button" data-smelt-enhance-all>Cường hóa nhanh</button>';
   }
 
+  function statLine(stats) {
+    return 'HP +' + Number(stats.hp || 0).toLocaleString('vi-VN')
+      + ' · Công +' + Number(stats.atk || 0).toLocaleString('vi-VN')
+      + ' · Thủ +' + Number(stats.def || 0).toLocaleString('vi-VN')
+      + ' · Tốc +' + Number(stats.spd || 0).toLocaleString('vi-VN');
+  }
+
+  function renderRelic() {
+    const boardState = relicBoard();
+    const catalog = relics.slice().sort((a, b) => a.column === b.column ? a.order - b.order : (a.column === 'left' ? -1 : 1));
+    const master = typeof accountRelicMasterLevel === 'function' ? accountRelicMasterLevel(boardState) : 0;
+    const progress = typeof accountRelicMasterProgress === 'function'
+      ? accountRelicMasterProgress(boardState)
+      : { level: master, next: master + 1, ready: 0, need: 8, active: master > 0 };
+    const masterAdd = typeof accountRelicMasterBonus === 'function' ? accountRelicMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
+    fillChips();
+    root.querySelector('[data-gear-view="relic"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-relic-master]').textContent = String(master);
+    root.querySelector('[data-relic-master-progress]').textContent = progress.level + '/' + progress.next;
+    const fill = root.querySelector('[data-relic-master-fill]');
+    if (fill) fill.style.width = (progress.next ? Math.round((progress.level / progress.next) * 100) : 0) + '%';
+    root.querySelector('[data-relic-master-copy]').textContent = progress.active
+      ? ('Đã kích hoạt · ' + statLine(masterAdd))
+      : ('Tất cả bảo vật đạt +' + progress.next + ' sẽ kích hoạt (' + progress.ready + '/' + progress.need + ')');
+    root.querySelectorAll('[data-gear-hero]').forEach(img => { img.src = portrait(); });
+    for (const side of ['left', 'right']) {
+      const col = root.querySelector('[data-relic-col="' + side + '"]');
+      if (!col) continue;
+      col.innerHTML = catalog.filter(item => item.column === side).map(item => {
+        const level = boardState[item.id]?.lvl || 0;
+        const art = typeof relicArt === 'function' ? relicArt(item.id) : ('assets/ui/account-relics/' + item.id + '.png');
+        return '<button type="button" class="hv-relic-slot' + (state.relic === item.id ? ' is-on' : '') + (level ? '' : ' is-off') + '" data-relic="' + item.id + '" aria-label="' + item.name + '"><img src="' + art + '" alt=""><small class="lvl">+' + level + '</small></button>';
+      }).join('');
+    }
+    root.querySelectorAll('[data-relic-tab]').forEach(button => button.classList.toggle('is-on', button.dataset.relicTab === state.relicTab));
+    const picked = selectedRelic();
+    const level = picked ? (boardState[picked.id]?.lvl || 0) : 0;
+    const add = relicBonus();
+    const body = root.querySelector('[data-relic-tab-body]');
+    if (state.relicTab === 'codex') {
+      body.innerHTML = '<div class="hv-gear-stats"><div>HP <b>' + Number(add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
+        + relicSets.map(set => {
+          const ready = catalog.filter(item => item.set === set.id && (boardState[item.id]?.lvl || 0) >= 1).length;
+          return '<p class="hv-gear-copy">' + set.name + ' ' + ready + '/4 · 2 món ' + statLine(set.two) + ' · 4 món ' + statLine(set.four) + '</p>';
+        }).join('');
+    } else {
+      const cost = typeof relicEnhanceCost === 'function' ? relicEnhanceCost(level) : { gold: 0, hoat: 0 };
+      const can = picked && level < relicMax;
+      body.innerHTML = '<p class="hv-relic-name">' + (picked ? picked.name : 'Bảo Vật') + '</p>'
+        + '<div class="hv-gear-cost"><span>Lv ' + level + ' → ' + (can ? level + 1 : relicMax) + '</span><span>' + (picked ? (picked.stat.toUpperCase() + ' +' + ((typeof RELIC_STAT_PER_LEVEL === 'object' && RELIC_STAT_PER_LEVEL[picked.stat] || 0) * Math.max(1, level || 1))) : '') + '</span></div>'
+        + '<div class="hv-gear-cost"><span><img src="assets/items/materials/gold.png" alt="">' + cost.gold + '</span><span><img src="assets/items/materials/hoat-luc.png" alt="">' + cost.hoat + '</span></div>'
+        + '<div class="hv-gear-actions"><button type="button" data-relic-enhance ' + (can ? '' : 'disabled') + '>Cường hóa</button><button type="button" data-relic-enhance-all ' + (picked ? '' : 'disabled') + '>Cường hóa nhanh</button></div>';
+    }
+  }
+
   function show(view) {
     state.view = view;
     root.hidden = false;
@@ -311,6 +431,7 @@
     root.querySelectorAll('.hv-gear-screen').forEach(screen => screen.classList.toggle('is-active', screen.dataset.gearView === view));
     if (view === 'wheel') renderWheel();
     else if (view === 'smelt') renderSmelt();
+    else if (view === 'relic') renderRelic();
     else renderBoard();
   }
   function hide() {
@@ -320,6 +441,7 @@
   }
   function openAssistWheel() { show('wheel'); }
   function openBoard() { if (!state.slot) state.slot = 'I'; show('board'); }
+  function openRelic() { if (!state.relic) state.relic = relics[0]?.id || 'trong-dong'; show('relic'); }
   function openSmelt() {
     closePicker();
     state.smeltTab = state.smeltTab || 'smelt';
@@ -418,6 +540,7 @@
     const assist = event.target.closest('[data-assist]');
     if (assist) {
       if (assist.dataset.assist === 'gear') { openBoard(); return; }
+      if (assist.dataset.assist === 'relic') { openRelic(); return; }
       if (assist.dataset.assist === 'formation') {
         hide();
         ST.hvOpenFormation = true;
@@ -484,6 +607,33 @@
       renderBoard();
       return;
     }
+    const relicPick = event.target.closest('[data-relic]');
+    if (relicPick) {
+      state.relic = relicPick.dataset.relic;
+      renderRelic();
+      return;
+    }
+    const relicTab = event.target.closest('[data-relic-tab]');
+    if (relicTab) { state.relicTab = relicTab.dataset.relicTab; renderRelic(); return; }
+    const runRelic = times => {
+      if (typeof prepareRelicEnhance !== 'function') return;
+      const result = prepareRelicEnhance(P, { id: state.relic, times });
+      if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
+      if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
+      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      if (commitRelics(result, 'relic.enhance:' + result.id + ':' + result.level, 'relic.enhance').ok) {
+        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const floater = root.querySelector('[data-gear-view="relic"] [data-gear-float]');
+        if (gained && floater) {
+          floater.hidden = false;
+          floater.textContent = '+' + gained;
+          floater.replaceWith(floater.cloneNode(true));
+        }
+        renderRelic();
+      }
+    };
+    if (event.target.closest('[data-relic-enhance]')) { runRelic(1); return; }
+    if (event.target.closest('[data-relic-enhance-all]')) { runRelic(relicMax); return; }
     const tab = event.target.closest('[data-gear-tab]');
     if (tab) { state.tab = tab.dataset.gearTab; renderBoard(); }
   });
@@ -503,9 +653,16 @@
     heroStats = function accountGearHeroStats(id) {
       const stats = baseStats(id);
       const add = bonus();
-      return { ...stats, hp: stats.hp + add.hp, atk: stats.atk + add.atk, def: stats.def + add.def, spd: stats.spd + add.spd };
+      const relicsAdd = relicBonus();
+      return {
+        ...stats,
+        hp: stats.hp + add.hp + relicsAdd.hp,
+        atk: stats.atk + add.atk + relicsAdd.atk,
+        def: stats.def + add.def + relicsAdd.def,
+        spd: stats.spd + add.spd + relicsAdd.spd
+      };
     };
   }
 
-  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, close: hide, slots };
+  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, close: hide, slots };
 })();

@@ -1,3 +1,7 @@
+## 11/09/2026 — Trợ trận → Bảo Vật (TKT-0012)
+
+Nhánh `work/l13-relics-20260911`. Spoke Bảo Vật mở bảng 8 bảo vật hai bên chân dung. Cường hóa bằng vàng/Hoạt Lực. Bộ Lạc Việt / Đế Vương và Bậc Thầy Bảo Vật cộng vào toàn đội. Không đổi seed/reward/rèn.
+
 ## 11/09/2026 — HUD trận sơn mài gọn (TKT-0011)
 
 Nhánh `work/l12-hud-css-20260911`. Trận nhúng ẩn topbar Âm/1×/Tự động; ribbon 48px đêm/đồng; tốc độ và tua là chip tròn 44px. Bỏ identity mint `#e7f4ef`. 3/3 HUD CSS tests; Chrome 390×844 ribbon 48 / speed 44 / skip 44; Safari NOT_RUN.
