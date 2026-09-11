@@ -1,3 +1,7 @@
+## 11/09/2026 — Trợ trận → Thần Binh (TKT-0016)
+
+Bốn đạo quân (Cấm Quân, Nỏ Binh, Voi Chiến, Thủy Quân) buff **%** HP/Công/Thủ/Tốc toàn đội. Cả 4 luôn hiệu lực. Cường hóa vàng + Hoạt Lực. Bậc Thầy khi cả 4 cùng cấp.
+
 ## 11/09/2026 — Trợ trận → Cửu Ứ Chiến Linh (TKT-0015)
 
 Chín chiến linh (Sơn Thủy / Tiên Thánh / Hồng Bàng). An vị 3 ô — chỉ ô đã an mới cộng chỉ số. Bộ 3 cùng hệ thêm bonus. Cường hóa vàng + Hoạt Lực.

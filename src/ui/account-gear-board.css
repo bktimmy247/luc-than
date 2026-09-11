@@ -313,6 +313,26 @@
 .hv-spirit-slot small{position:absolute;right:3px;bottom:2px;font-size:9px;font-weight:900;color:#f3d48a}
 .hv-spirit-slot.is-empty{color:#c4a06a}
 .hv-spirit-slot.is-empty i{font-style:normal;font-size:22px;font-weight:900;line-height:52px}
+.hv-divine-grid{
+  position:absolute;left:50%;top:4%;transform:translateX(-50%);
+  width:min(260px,70%);display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  pointer-events:none;z-index:2;
+}
+.hv-divine-banner{
+  position:relative;padding:6px 4px 8px;border:0;border-radius:14px;color:#f3e0b4;
+  background:linear-gradient(180deg,#3a2a1c,#24180f);box-shadow:0 0 0 2px #c4a06a,0 8px 14px rgba(0,0,0,.35);
+  pointer-events:auto;display:grid;justify-items:center;gap:2px;
+}
+.hv-divine-banner img{width:56px;height:56px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px #8a6a3c}
+.hv-divine-banner b{font-size:12px;font-weight:800;letter-spacing:.02em}
+.hv-divine-banner .lvl{
+  position:absolute;right:6px;bottom:6px;font-size:10px;font-weight:900;color:#9dffb0;
+  background:#1a120c;border-radius:8px;padding:0 5px;box-shadow:0 0 0 1px #8a6a3c;
+}
+.hv-divine-banner.is-on{box-shadow:0 0 0 3px #f0c66a,0 0 16px rgba(240,180,70,.45)}
+.hv-divine-banner.is-off{opacity:.7}
+.hv-divine-panel{max-height:38%}
+.hv-divine-name{margin:4px 0 2px;text-align:center;color:#f6e2b0;font-size:15px;font-weight:800}
 @media(max-width:380px){
   .hv-relic-slot{width:52px;height:52px;min-width:52px;min-height:52px}
   .hv-relic-col{width:56px}
@@ -327,5 +347,7 @@
   .hv-pet-panel{max-height:38%}
   .hv-spirit-grid{top:8%}
   .hv-spirit-panel{max-height:40%}
+  .hv-divine-grid{top:6%}
+  .hv-divine-panel{max-height:36%}
 }
 

@@ -29,7 +29,7 @@
     { key: 'fish', label: 'Đồ Giám Cẩu Cá', angle: 65 },
     { key: 'pet', label: 'Linh Thú', angle: 98, open: 'pet' },
     { key: 'spirit', label: 'Cửu Ứ Chiến Linh', angle: 131, open: 'spirit' },
-    { key: 'divine', label: 'Thần Binh', angle: 164 },
+    { key: 'divine', label: 'Thần Binh', angle: 164, open: 'divine' },
     { key: 'star', label: 'Tướng Tinh', angle: 196 },
     { key: 'antique', label: 'Cổ Vật', angle: 229 },
     { key: 'luck', label: 'Tuệ Vận', angle: 262 },
@@ -226,6 +226,35 @@
         </div>
       </div>
     </section>
+    <section class="hv-gear-screen" data-gear-view="divine">
+      <div class="hv-gear-stage">
+        <img class="hv-gear-hero" alt="" data-gear-hero>
+        <div class="hv-gear-float" data-gear-float hidden></div>
+        <div class="hv-divine-grid" data-divine-grid></div>
+      </div>
+      <div class="hv-gear-top">
+        <button type="button" class="hv-gear-back" data-gear-wheel aria-label="Quay lại">‹</button>
+        <div class="hv-gear-chips">
+          <span class="hv-gear-chip"><img src="assets/items/materials/gold.png" alt=""><b data-gear-gold>0</b></span>
+          <span class="hv-gear-chip"><img src="assets/items/materials/hoat-luc.png" alt=""><b data-gear-hoat>0</b></span>
+        </div>
+        <span></span>
+      </div>
+      <div class="hv-gear-panel hv-divine-panel">
+        <div class="hv-gear-power" data-gear-power></div>
+        <h2 class="hv-gear-title">Bậc Thầy Thần Binh: Lv<span data-divine-master>0</span></h2>
+        <div class="hv-gear-master-track">
+          <span data-divine-master-progress>0/1</span>
+          <i class="hv-gear-master-bar"><b data-divine-master-fill></b></i>
+        </div>
+        <p class="hv-gear-copy" data-divine-master-copy>Tất cả thần binh đạt cùng cấp sẽ kích hoạt</p>
+        <div class="hv-gear-tab-body" data-divine-tab-body></div>
+        <div class="hv-gear-tabs">
+          <button type="button" data-divine-tab="enhance">Cường hóa</button>
+          <button type="button" data-divine-tab="codex">Đồ giám</button>
+        </div>
+      </div>
+    </section>
   `;
   document.body.append(root);
 
@@ -237,7 +266,9 @@
   const spirits = typeof ACCOUNT_SPIRITS !== 'undefined' ? ACCOUNT_SPIRITS : [];
   const spiritSets = typeof SPIRIT_SETS !== 'undefined' ? SPIRIT_SETS : [];
   const spiritMax = typeof SPIRIT_MAX_LEVEL === 'number' ? SPIRIT_MAX_LEVEL : 15;
-  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance', pet: pets[0]?.id || 'kim-quy', petTab: 'enhance', spirit: spirits[0]?.id || 'son-tinh', spiritTab: 'enhance' };
+  const divines = typeof ACCOUNT_DIVINES !== 'undefined' ? ACCOUNT_DIVINES : [];
+  const divineMax = typeof DIVINE_MAX_LEVEL === 'number' ? DIVINE_MAX_LEVEL : 15;
+  const state = { view: 'wheel', tab: 'enhance', slot: 'I', picker: null, smeltTab: 'smelt', smeltKind: 'all', smeltPicks: [], relic: relics[0]?.id || 'trong-dong', relicTab: 'enhance', pet: pets[0]?.id || 'kim-quy', petTab: 'enhance', spirit: spirits[0]?.id || 'son-tinh', spiritTab: 'enhance', divine: divines[0]?.id || 'cam-quan', divineTab: 'enhance' };
 
   function leadId() {
     return P?.squad?.[0]?.id || Object.keys(P?.heroes || {}).find(id => P.heroes[id]?.owned) || null;
@@ -316,6 +347,36 @@
       source, reason: 'account-spirits',
       mutate: player => {
         player.spirits = next.spirits;
+        if (next.gold != null) player.gold = next.gold;
+        if (next.hoat != null) player.hoat = next.hoat;
+        return { ok: true };
+      }
+    });
+  }
+  function divineBoard() {
+    P.divines = typeof normalizeAccountDivines === 'function' ? normalizeAccountDivines(P.divines) : (P.divines || {});
+    return P.divines;
+  }
+  function divineBonus() {
+    return typeof accountDivineBonus === 'function' ? accountDivineBonus(divineBoard()) : { hp: 0, atk: 0, def: 0, spd: 0 };
+  }
+  function selectedDivine() {
+    return (typeof findAccountDivine === 'function' ? findAccountDivine(state.divine) : null) || divines[0] || null;
+  }
+  function commitDivines(next, commandId, source) {
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    if (!run) {
+      P.divines = next.divines;
+      if (next.gold != null) P.gold = next.gold;
+      if (next.hoat != null) P.hoat = next.hoat;
+      persist?.();
+      return { ok: true };
+    }
+    return run({
+      commandId: commandId || (source + ':' + (P.revision || 0)),
+      source, reason: 'account-divines',
+      mutate: player => {
+        player.divines = next.divines;
         if (next.gold != null) player.gold = next.gold;
         if (next.hoat != null) player.hoat = next.hoat;
         return { ok: true };
@@ -660,6 +721,53 @@
     }
   }
 
+  function pctLine(stats) {
+    const fmt = n => ((Number(n) || 0) * 100).toFixed(1).replace(/\.0$/, '') + '%';
+    return 'HP +' + fmt(stats.hp) + ' · Công +' + fmt(stats.atk) + ' · Thủ +' + fmt(stats.def) + ' · Tốc +' + fmt(stats.spd);
+  }
+
+  function renderDivine() {
+    const boardState = divineBoard();
+    const master = typeof accountDivineMasterLevel === 'function' ? accountDivineMasterLevel(boardState) : 0;
+    const progress = typeof accountDivineMasterProgress === 'function'
+      ? accountDivineMasterProgress(boardState)
+      : { level: master, next: master + 1, ready: 0, need: 4, active: master > 0 };
+    const masterAdd = typeof accountDivineMasterBonus === 'function' ? accountDivineMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
+    fillChips();
+    root.querySelector('[data-gear-view="divine"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-divine-master]').textContent = String(master);
+    root.querySelector('[data-divine-master-progress]').textContent = progress.level + '/' + progress.next;
+    const fill = root.querySelector('[data-divine-master-fill]');
+    if (fill) fill.style.width = (progress.next ? Math.round((progress.level / progress.next) * 100) : 0) + '%';
+    root.querySelector('[data-divine-master-copy]').textContent = progress.active
+      ? ('Đã kích hoạt · ' + pctLine(masterAdd))
+      : ('Tất cả thần binh đạt +' + progress.next + ' sẽ kích hoạt (' + progress.ready + '/' + progress.need + ')');
+    root.querySelectorAll('[data-gear-hero]').forEach(img => { img.src = portrait(); });
+    const grid = root.querySelector('[data-divine-grid]');
+    grid.innerHTML = divines.slice().sort((a, b) => a.cell - b.cell).map(item => {
+      const level = boardState[item.id]?.lvl || 0;
+      const art = typeof divineArt === 'function' ? divineArt(item.id) : ('assets/ui/account-divines/' + item.id + '.png');
+      return '<button type="button" class="hv-divine-banner' + (state.divine === item.id ? ' is-on' : '') + (level ? '' : ' is-off') + '" data-divine="' + item.id + '" aria-label="' + item.name + '"><img src="' + art + '" alt=""><b>' + item.name + '</b><small class="lvl">+' + level + '</small></button>';
+    }).join('');
+    root.querySelectorAll('[data-divine-tab]').forEach(button => button.classList.toggle('is-on', button.dataset.divineTab === state.divineTab));
+    const picked = selectedDivine();
+    const level = picked ? (boardState[picked.id]?.lvl || 0) : 0;
+    const add = divineBonus();
+    const body = root.querySelector('[data-divine-tab-body]');
+    if (state.divineTab === 'codex') {
+      body.innerHTML = '<p class="hv-gear-copy">Buff % thuộc tính toàn đội. Cộng dồn với trang bị, bảo vật, linh thú và chiến linh.</p>'
+        + '<p class="hv-gear-copy">Hiện tại · ' + pctLine(add) + '</p>';
+    } else {
+      const cost = typeof divineEnhanceCost === 'function' ? divineEnhanceCost(level) : { gold: 0, hoat: 0 };
+      const can = picked && level < divineMax;
+      const per = picked && typeof DIVINE_PCT_PER_LEVEL === 'object' ? DIVINE_PCT_PER_LEVEL[picked.stat] || 0 : 0;
+      body.innerHTML = '<p class="hv-divine-name">' + (picked ? picked.name : 'Thần Binh') + '</p>'
+        + '<div class="hv-gear-cost"><span>Lv ' + level + ' → ' + (can ? level + 1 : divineMax) + '</span><span>' + (picked ? (picked.stat.toUpperCase() + ' +' + ((per * Math.max(1, level || 1)) * 100).toFixed(1).replace(/\.0$/, '') + '%') : '') + '</span></div>'
+        + '<div class="hv-gear-cost"><span><img src="assets/items/materials/gold.png" alt="">' + cost.gold + '</span><span><img src="assets/items/materials/hoat-luc.png" alt="">' + cost.hoat + '</span></div>'
+        + '<div class="hv-gear-actions"><button type="button" data-divine-enhance ' + (can ? '' : 'disabled') + '>Cường hóa</button><button type="button" data-divine-enhance-all ' + (picked ? '' : 'disabled') + '>Cường hóa nhanh</button></div>';
+    }
+  }
+
   function show(view) {
     state.view = view;
     root.hidden = false;
@@ -670,6 +778,7 @@
     else if (view === 'relic') renderRelic();
     else if (view === 'pet') renderPet();
     else if (view === 'spirit') renderSpirit();
+    else if (view === 'divine') renderDivine();
     else renderBoard();
   }
   function hide() {
@@ -682,6 +791,7 @@
   function openRelic() { if (!state.relic) state.relic = relics[0]?.id || 'trong-dong'; show('relic'); }
   function openPet() { if (!state.pet) state.pet = pets[0]?.id || 'kim-quy'; show('pet'); }
   function openSpirit() { if (!state.spirit) state.spirit = spirits[0]?.id || 'son-tinh'; show('spirit'); }
+  function openDivine() { if (!state.divine) state.divine = divines[0]?.id || 'cam-quan'; show('divine'); }
   function openSmelt() {
     closePicker();
     state.smeltTab = state.smeltTab || 'smelt';
@@ -783,6 +893,7 @@
       if (assist.dataset.assist === 'relic') { openRelic(); return; }
       if (assist.dataset.assist === 'pet') { openPet(); return; }
       if (assist.dataset.assist === 'spirit') { openSpirit(); return; }
+      if (assist.dataset.assist === 'divine') { openDivine(); return; }
       if (assist.dataset.assist === 'formation') {
         hide();
         ST.hvOpenFormation = true;
@@ -953,6 +1064,33 @@
     };
     if (event.target.closest('[data-spirit-enhance]')) { runSpirit(1); return; }
     if (event.target.closest('[data-spirit-enhance-all]')) { runSpirit(spiritMax); return; }
+    const divinePick = event.target.closest('[data-divine]');
+    if (divinePick) {
+      state.divine = divinePick.dataset.divine;
+      renderDivine();
+      return;
+    }
+    const divineTab = event.target.closest('[data-divine-tab]');
+    if (divineTab) { state.divineTab = divineTab.dataset.divineTab; renderDivine(); return; }
+    const runDivine = times => {
+      if (typeof prepareDivineEnhance !== 'function') return;
+      const result = prepareDivineEnhance(P, { id: state.divine, times });
+      if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
+      if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
+      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      if (commitDivines(result, 'divine.enhance:' + result.id + ':' + result.level, 'divine.enhance').ok) {
+        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const floater = root.querySelector('[data-gear-view="divine"] [data-gear-float]');
+        if (gained && floater) {
+          floater.hidden = false;
+          floater.textContent = '+' + gained;
+          floater.replaceWith(floater.cloneNode(true));
+        }
+        renderDivine();
+      }
+    };
+    if (event.target.closest('[data-divine-enhance]')) { runDivine(1); return; }
+    if (event.target.closest('[data-divine-enhance-all]')) { runDivine(divineMax); return; }
     const tab = event.target.closest('[data-gear-tab]');
     if (tab) { state.tab = tab.dataset.gearTab; renderBoard(); }
   });
@@ -975,15 +1113,16 @@
       const relicsAdd = relicBonus();
       const petsAdd = petBonus();
       const spiritsAdd = spiritBonus();
+      const divineAdd = divineBonus();
       return {
         ...stats,
-        hp: stats.hp + add.hp + relicsAdd.hp + petsAdd.hp + spiritsAdd.hp,
-        atk: stats.atk + add.atk + relicsAdd.atk + petsAdd.atk + spiritsAdd.atk,
-        def: stats.def + add.def + relicsAdd.def + petsAdd.def + spiritsAdd.def,
-        spd: stats.spd + add.spd + relicsAdd.spd + petsAdd.spd + spiritsAdd.spd
+        hp: Math.round((stats.hp + add.hp + relicsAdd.hp + petsAdd.hp + spiritsAdd.hp) * (1 + divineAdd.hp)),
+        atk: Math.round((stats.atk + add.atk + relicsAdd.atk + petsAdd.atk + spiritsAdd.atk) * (1 + divineAdd.atk)),
+        def: Math.round((stats.def + add.def + relicsAdd.def + petsAdd.def + spiritsAdd.def) * (1 + divineAdd.def)),
+        spd: Math.round((stats.spd + add.spd + relicsAdd.spd + petsAdd.spd + spiritsAdd.spd) * (1 + divineAdd.spd))
       };
     };
   }
 
-  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, openPet, openSpirit, close: hide, slots };
+  window.HonVietAccountGear = { openAssistWheel, openBoard, openSmelt, openRelic, openPet, openSpirit, openDivine, close: hide, slots };
 })();
