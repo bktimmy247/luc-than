@@ -1,6 +1,7 @@
-## 11/09/2026 — TKT-0029 Đấu Trường REVIEW
+## 11/09/2026 — TKT-0028 Gọi Mộng REVIEW
 
-Domain `src/domain/arena/arena-match.mjs` owns rank/season/võ đài settle. Runtime wraps `renderArena` / `arenaSettle` / `seasonSettle` / `pveSettle`, không thêm `data-art-go="arena"`. Settle qua `hvRunCommittedTransaction`. Build: `scripts/arena-runtime-v1.mjs` sau shop. Không đổi 5⚡/LP/mốc. Không merge cho tới khi owner nói `live`.
+
+Domain `src/domain/summon/summon-pull.mjs` owns pull/pity/spark. Runtime wraps `doSummon` / `renderSummon` / `sparkSelectHero`, không thêm `data-art-go="summon"`. Pull qua `hvRunCommittedTransaction`. Build: `scripts/summon-runtime-v1.mjs` sau shop. Không đổi tỉ lệ/pity. Không merge cho tới khi owner nói `live`.
 
 ## 11/09/2026 — TKT-0027 Chợ Mộng LIVE
 
