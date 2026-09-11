@@ -2,3 +2,75 @@
 
 Cùng nhánh `work/l23-assist-spoke-icons-20260912`. Owner hỏi «lịch luyện đã đổi theo chưa» — chưa, art TKT-0032 còn sơn mài tối. Đổi 11 nan + hall + lõi sang token giả 3D tươi, không reuse icon hub. Công thức daily đóng băng. Chrome 390 PASS; Safari NOT_RUN.
 
+## 12/09/2026 — Icon sơn 11 nan Trợ trận (TKT-0033)
+
+Nhánh `work/l23-assist-spoke-icons-20260912` từ main `82f1c61`. Owner: «ngay bên trợ trận cũng ko có icon» rồi chốt icon/nền phải **tươi, giả 3D, nhiều lớp** — không sơn dầu tối. 11 nan lấy token 3D sẵn có (trống đồng, giáp SSR, cá lóc, kim quy…). Hall `assist-hall-day.jpg` sáng như Thành Chính / Mộng Lộ. `heroStats` / 11 nan / `data-art-go` không đổi. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+
+
+## 12/09/2026 — Lịch Luyện lên main + bàn giao (TKT-0032)
+
+Squash-merge PR #33 → main `a1f936a`. Vercel CD production READY `dpl_G49Q6XjU29UzEYczLLRfvvq7VSpk`. Inject hunt → festival → daily. Snapshot [HANDOFF-2026-09-12.md](HANDOFF-2026-09-12.md) cho agent sau. Ticket kế TKT-0033.
+
+## 12/09/2026 — Lịch Luyện bánh xe đi ải + Nhật Ký Mơ (TKT-0032)
+
+Nhánh `work/l21-daily-onto-main`. Owner: Lịch Luyện là bánh xe ải trên **màn riêng**, mỗi nan icon sơn độc lập — không overlay Thành Chính, không tái icon hub. Nhiệm vụ giữ Nhật Ký Mơ. Qua Ải + Luyện mở đêm 1. Không thêm nút hub, không ải combat mới. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+
+
+
+
+## 12/09/2026 — Lễ Hội lên main (TKT-0031)
+
+Squash-merge PR #32 → main `3baffa8`. Vercel CD production READY. Inject hunt → festival. Mở từ đêm đầu như Chợ.
+
+## 12/09/2026 — Lễ Hội sơn mài + domain hoa đăng / Bách Bảo (TKT-0031)
+
+
+Nhánh `work/l20-festival-onto-main` từ main `d62dea1`. Giữ 5 đèn/ngày, đèn đầu miễn phí, 🪙100, 3 hướng An Khang / Duyên Phố / Khai Lộ, Tam Nguyện +1 ấn +🪙150 +💎5, mốc 3/7/12, Bách Bảo 20 ô 1🐚, bảng Rương Báu / Chí Bảo. Domain thuần bất biến, màn sơn mài như Tháp / Mộng Lộ / Chợ / Gọi Mộng / Đấu Trường / Săn Boss. Thả đèn + quay + mở rương qua transaction. Không thêm nút hub thứ hai. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+
+## 12/09/2026 — Săn Boss lên main (TKT-0030)
+
+Squash-merge PR #31 → main `f96e53d`. Vercel CD production READY. Inject arena → hunt. Painted boss tokens + 60-round hunt battle. Unlock still after 3 chapters.
+
+## 11/09/2026 — Săn Boss sơn mài + domain khế/ấn (TKT-0030)
+
+Nhánh `work/l19-hunt-onto-main` từ main `1139ef4`. Giữ 6⚡, 2 lượt/ngày, 3 boss xoay, Săn Khế Phá Lõi/Quét/Đoạt Mệnh, mốc ấn 3/7/12. Domain thuần bất biến, màn sơn mài như Tháp / Mộng Lộ / Chợ / Gọi Mộng / Đấu Trường. Chọn khế + settle qua transaction. Không thêm nút hub thứ hai, không đổi trận 60 lượt. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+
+## 11/09/2026 — Đấu Trường lên main (TKT-0029)
+
+Squash-merge PR #30 → main `9bd266a`. Vercel CD. Inject shop → summon → arena.
+
+## 11/09/2026 — Gọi Mộng lên main (TKT-0028)
+
+Squash-merge PR #29 → main `4deed0e`. Vercel CD.
+
+## 11/09/2026 — Đấu Trường sơn mài + domain hạng/mùa/võ đài (TKT-0029)
+
+Nhánh `work/l18-arena-20260911`. Giữ 5⚡, thắng chiếm hạng +220g, thua không tụt, LP mùa 34/−18, Võ Đài 8 tầng. Domain thuần bất biến, màn sơn mài như Tháp / Mộng Lộ / Chợ. Settle + mốc LP qua transaction. Không thêm nút hub thứ hai, không đổi net PvP. Chrome 390 PASS; Safari NOT_RUN.
+
+## 11/09/2026 — Gọi Mộng sơn mài + domain triệu hồi (TKT-0028)
+
+Nhánh `work/l17-summon-20260911`. Giữ cost 80/720, pity 60, tỉ lệ 3/9/18/30/40, Hồi Ức 120. Domain thuần bất biến, màn sơn mài như Tháp / Mộng Lộ / Chợ. Pull + spark qua transaction. Không thêm nút hub thứ hai, không đổi seed/banner D01/D02. Pool 12 SSR-only vẫn khóa gacha như live. Chrome 390 PASS; Safari NOT_RUN.
+
+## 11/09/2026 — Chợ Mộng lên main (TKT-0027)
+
+Squash-merge PR #28 → main `febfd5ec`. Vercel CD.
+
+## 11/09/2026 — Chợ Mộng sơn mài + quầy ngày (TKT-0027)
+
+Nhánh `work/l16-shop-20260911`. Giữ 5 quầy live, 1 lần/ngày, giá 320g / 60💎 / 160g / 40💎 / 220g. Domain thuần bất biến, màn sơn mài như Tháp / Mộng Lộ. Mua qua transaction. Không thêm nút hub thứ hai, không bán lực chiến. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+
+## 11/09/2026 — Mộng Lộ lên main (TKT-0026)
+
+Squash-merge PR #27 → main `571dd264`. Vercel CD.
+
+## 11/09/2026 — Mộng Lộ sơn mài + domain run (TKT-0026)
+
+Nhánh `work/l15-expedition-20260911`. Giữ rogue 5 tầng live: Ngã Rẽ / Phúc Mộng / Mộng Ấn / checkpoint. Domain thuần bất biến, màn sơn mài như Tháp. Công thức vàng/ấn/gem không đổi. Không thêm nút hub thứ hai. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+
+## 11/09/2026 — Bàn giao toàn bộ tiến độ cho agent sau
+
+Snapshot [HANDOFF-2026-09-11.md](HANDOFF-2026-09-11.md): live, PR #18–#25, bánh xe 11 nan, Tháp, deploy, CI. Ticket kế TKT-0026. Không đổi runtime.
+
+## 11/09/2026 — CI/CD tự động (TKT-0025)
+
+GitHub Actions: mỗi PR và mỗi lần đẩy `main` chạy cài đặt → build → test. Vercel vẫn tự deploy live. Job production xác nhận luc-than.vercel.app trả 200. Cổng CI 537/537 PASS.
