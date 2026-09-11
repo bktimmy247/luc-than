@@ -1,3 +1,11 @@
+## 11/09/2026 — TKT-0029 Đấu Trường REVIEW
+
+Domain `src/domain/arena/arena-match.mjs` owns rank/season/võ đài settle. Runtime wraps `renderArena` / `arenaSettle` / `seasonSettle` / `pveSettle`, không thêm `data-art-go="arena"`. Settle qua `hvRunCommittedTransaction`. Build: `scripts/arena-runtime-v1.mjs` sau shop. Không đổi 5⚡/LP/mốc. Không merge cho tới khi owner nói `live`.
+
+## 11/09/2026 — TKT-0027 Chợ Mộng LIVE
+
+Main `febfd5ec`, PR #28 squash-merge. Domain shop + lacquer đã trên production.
+
 ## 11/09/2026 — TKT-0027 Chợ Mộng REVIEW
 
 Domain `src/domain/shop/shop-day.mjs` owns open/buy/day. Runtime wraps `ensureShop` / `buyShop` / `renderShop`, không thêm `data-art-go="shop"`. Mua qua `hvRunCommittedTransaction`. Build: `scripts/shop-runtime-v1.mjs` sau expedition. Không merge cho tới khi owner nói `live`.
