@@ -2,7 +2,7 @@
 
 ## 2026-09-12 — TKT-0033 Icon sơn Trợ trận · REVIEW
 
-Nhánh `work/l23-assist-spoke-icons-20260912` từ main `82f1c61`. 11 nan Trợ trận dùng ảnh sơn `assets/ui/account-gear/spokes/{key}.jpg`, bỏ `spokeGlyph` SVG. Hall `assist-hall.webp` giữ. `heroStats` / 11 nan / dock `act('team')` không đổi. Chrome 390×844 PASS; Safari/device NOT_RUN.
+Nhánh `work/l23-assist-spoke-icons-20260912` từ main `82f1c61`. Owner chốt icon/nền **tươi, giả 3D, nhiều lớp**. 11 nan dùng token 3D sẵn có `assets/ui/account-gear/spokes/{key}.jpg`. Hall `assist-hall-day.jpg` (lacquer `assist-hall.webp` giữ rollback). `heroStats` / 11 nan / dock `act('team')` không đổi. Chrome 390×844 PASS; Safari/device NOT_RUN.
 
 Rollback: quay runtime sang SVG `spokeGlyph` trên main `82f1c61`. Không merge trừ khi owner gõ `live`. Việc kế sau `live`: Rèn hall sơn, hoặc shell Túi/Giao việc/Mail/Bang.
 

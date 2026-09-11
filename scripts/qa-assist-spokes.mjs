@@ -43,7 +43,7 @@ const hallBg = await page.evaluate(() => {
   if (!el) return '';
   return getComputedStyle(el).backgroundImage || '';
 });
-const hallKept = /assist-hall\.webp/.test(hallBg);
+const hallKept = /assist-hall-day\.jpg/.test(hallBg);
 const gearRoot = await page.locator('#hvGearRoot').boundingBox();
 const fullScreen = !!(gearRoot && gearRoot.x <= 1 && gearRoot.y <= 1 && gearRoot.width >= 388 && gearRoot.height >= 840);
 await page.screenshot({ path: join(out, 'wheel-painted-390x844.png'), fullPage: false });
@@ -97,8 +97,8 @@ writeFileSync(join(out, 'evidence.json'), JSON.stringify(result, null, 2));
 writeFileSync(join(out, 'notes.md'), [
   '# L23-ASSIST-SPOKES',
   '',
-  '- Dock Trợ trận → `#hvGearRoot` hall giữ `assist-hall.webp`.',
-  '- 11 nan icon sơn `assets/ui/account-gear/spokes/{key}.jpg`. Không còn SVG `spokeGlyph`.',
+  '- Dock Trợ trận → `#hvGearRoot` hall sáng 3D `assist-hall-day.jpg`.',
+  '- 11 nan icon 3D từ art sẵn có `assets/ui/account-gear/spokes/{key}.jpg`. Không còn SVG `spokeGlyph`.',
   '- Nan Trang bị / Bảo Vật vẫn mở board / relic. Quân Trận không đổi.',
   `- Chrome 390×844 ${result.pass ? 'PASS' : 'FAIL'}. Safari / device: NOT_RUN.`
 ].join('\n'));

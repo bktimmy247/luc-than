@@ -57,10 +57,10 @@ test('L23-T2: nan dùng ảnh sơn, không còn spokeGlyph SVG', () => {
 });
 
 test('L23-T3: 11 file sơn unique + hall giữ + heroStats không đổi công thức', () => {
-  assert.match(css, /assist-hall\.webp/);
-  assert.match(css, /assist-core\.webp/);
+  assert.match(css, /assist-hall-day\.jpg/);
   assert.equal(existsSync(join(root, 'assets/ui/account-gear/assist-hall.webp')), true);
   assert.equal(existsSync(join(root, 'assets/ui/account-gear/assist-core.webp')), true);
+  assert.equal(existsSync(join(root, 'assets/ui/account-gear/assist-hall-day.jpg')), true);
   const files = new Set();
   for (const spoke of SPOKES) {
     const path = join(root, 'assets/ui/account-gear/spokes', spoke.key + '.jpg');

@@ -1,6 +1,7 @@
 ## 12/09/2026 — Icon sơn 11 nan Trợ trận (TKT-0033)
 
-Nhánh `work/l23-assist-spoke-icons-20260912` từ main `82f1c61`. Owner: «ngay bên trợ trận cũng ko có icon». Pattern Lịch Luyện — 11 file sơn `assets/ui/account-gear/spokes/{key}.jpg` thay SVG `spokeGlyph`. Hall `assist-hall.webp` giữ. 11 nan / `heroStats` / `data-art-go` không đổi. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+Nhánh `work/l23-assist-spoke-icons-20260912` từ main `82f1c61`. Owner: «ngay bên trợ trận cũng ko có icon» rồi chốt icon/nền phải **tươi, giả 3D, nhiều lớp** — không sơn dầu tối. 11 nan lấy token 3D sẵn có (trống đồng, giáp SSR, cá lóc, kim quy…). Hall `assist-hall-day.jpg` sáng như Thành Chính / Mộng Lộ. `heroStats` / 11 nan / `data-art-go` không đổi. Chrome 390 PASS; Safari NOT_RUN. Builder dừng REVIEW.
+
 
 ## 12/09/2026 — Lịch Luyện lên main + bàn giao (TKT-0032)
 

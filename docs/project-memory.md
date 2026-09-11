@@ -1,6 +1,7 @@
 ## 12/09/2026 — TKT-0033 Icon sơn Trợ trận REVIEW
 
-Dock Trợ trận vẫn `#hvGearRoot` hall `assist-hall.webp`. 11 nan mỗi hệ một icon sơn `assets/ui/account-gear/spokes/{key}.jpg`, không còn SVG `spokeGlyph`. WHEEL 11 keys / góc / `open` giữ. `heroStats` không đổi công thức. Không thêm `data-art-go`. Không merge cho tới khi owner nói `live`.
+Dock Trợ trận `#hvGearRoot`. Owner chốt: icon + nền **tươi, giả 3D, nhiều lớp** (art sẵn có), không sơn dầu tối. 11 nan `assets/ui/account-gear/spokes/{key}.jpg` từ token account/item. Hall `assist-hall-day.jpg`. WHEEL / `heroStats` không đổi. Không thêm `data-art-go`. Không merge tới khi owner nói `live`.
+
 
 ## 12/09/2026 — TKT-0032 Lịch Luyện LIVE + bàn giao agent sau
 

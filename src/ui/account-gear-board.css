@@ -28,9 +28,9 @@
 
 .hv-assist-stage{
   flex:1;min-height:0;position:relative;overflow:hidden;
-  background:#2a1c14 url('assets/ui/account-gear/assist-hall.webp') center/cover no-repeat;
+  background:#cbb58a url('assets/ui/account-gear/assist-hall-day.jpg') center/cover no-repeat;
 }
-.hv-assist-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,10,8,.18),rgba(12,8,7,.28) 42%,rgba(14,8,6,.72))}
+.hv-assist-stage:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,244,214,.10),rgba(18,10,8,.06) 48%,rgba(14,8,6,.32))}
 .hv-assist-hero{
   position:absolute;left:50%;top:0;height:64%;width:auto;max-width:none;
   transform:translateX(-50%);object-fit:contain;object-position:42% 0;
@@ -46,13 +46,13 @@
   pointer-events:none;
 }
 .hv-assist-spoke{
-  position:absolute;left:50%;top:50%;width:56px;margin-left:-28px;margin-top:-28px;
+  position:absolute;left:50%;top:50%;width:64px;margin-left:-32px;margin-top:-32px;
   display:grid;justify-items:center;gap:2px;background:none;border:0;color:#f0dfb6;font:800 8px/1.15 inherit;
   pointer-events:none;
 }
 .hv-assist-spoke span{
-  width:54px;height:54px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
-  background:#1a120c;box-shadow:0 0 0 2px #c4a06a;pointer-events:auto;padding:0;
+  width:58px;height:58px;border-radius:50%;overflow:hidden;display:grid;place-items:center;
+  background:#1a120c;box-shadow:0 0 0 2px #e2c07a,0 2px 8px rgba(0,0,0,.35);pointer-events:auto;padding:0;
 }
 .hv-assist-spoke img{width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none;display:block}
 .hv-assist-spoke small{

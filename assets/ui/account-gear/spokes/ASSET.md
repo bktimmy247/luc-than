@@ -1,19 +1,20 @@
 # Trợ trận spoke icons — TKT-0033
 
-Painted lacquer stills. No UI text in the images; labels stay DOM.
+Bright fake-3D tokens composited from owner account/item art (not oil-paint lacquer).
+Labels stay DOM. CSS clips to a circle.
 
 | file | nan | source |
 | --- | --- | --- |
-| `relic.jpg` | Bảo Vật | Imagine T2I Đông Sơn bronze drum |
-| `gear.jpg` | Trang bị | Imagine T2I bronze armor + helmet |
-| `fish.jpg` | Đồ Giám Cẩu Cá | Imagine T2I golden koi |
-| `pet.jpg` | Linh Thú | Imagine T2I spirit fox-beast |
-| `spirit.jpg` | Cửu Ứ Chiến Linh | Imagine T2I war spirit + incense |
-| `divine.jpg` | Thần Binh | Imagine T2I divine spear halo |
-| `star.jpg` | Tướng Tinh | Imagine T2I gold hero-star medal |
-| `antique.jpg` | Cổ Vật | Imagine T2I celadon vase + incense |
-| `luck.jpg` | Tuệ Vận | Imagine T2I fortune coin + peach blossom |
-| `illusion.jpg` | Ảo Hình | Imagine T2I moonlit bronze mirror |
-| `formation.jpg` | Quân Trận | Imagine T2I six war banners |
+| `relic.jpg` | Bảo Vật | `account-relics/trong-dong.png` |
+| `gear.jpg` | Trang bị | `items/equipment/armor-ssr.png` |
+| `fish.jpg` | Đồ Giám Cẩu Cá | `account-fish/ca-loc.png` |
+| `pet.jpg` | Linh Thú | `account-pets/kim-quy.png` |
+| `spirit.jpg` | Cửu Ứ Chiến Linh | `account-spirits/thanh-giong.png` |
+| `divine.jpg` | Thần Binh | `account-divines/voi-chien.png` |
+| `star.jpg` | Tướng Tinh | `menu-v3233/icons/heroes.png` |
+| `antique.jpg` | Cổ Vật | `account-antiques/chuong-mot-cot.png` |
+| `luck.jpg` | Tuệ Vận | `account-luck/van-phu.png` |
+| `illusion.jpg` | Ảo Hình | `account-illusions/mat-na-tuong.png` |
+| `formation.jpg` | Quân Trận | `menu-v3233/icons/team.png` |
 
-Style: painterly Hồn Việt folklore, red-black-gold lacquer. Each nan has a unique painted token — CSS clips to a circle. Do not reuse hub `menu-v3233` or SVG `spokeGlyph`.
+Hall: `assist-hall-day.jpg` — bright layered 3D đình (hub/Mộng Lộ lighting). Old lacquer `assist-hall.webp` kept for rollback.
