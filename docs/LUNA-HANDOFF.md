@@ -1,5 +1,13 @@
 # Bàn giao Lục Thần / Hồn Việt cho Luna và các model tiếp theo
 
+## 2026-09-12 — TKT-0033 Icon sơn Trợ trận · REVIEW
+
+Nhánh `work/l23-assist-spoke-icons-20260912` từ main `82f1c61`. 11 nan Trợ trận dùng ảnh sơn `assets/ui/account-gear/spokes/{key}.jpg`, bỏ `spokeGlyph` SVG. Hall `assist-hall.webp` giữ. `heroStats` / 11 nan / dock `act('team')` không đổi. Chrome 390×844 PASS; Safari/device NOT_RUN.
+
+Rollback: quay runtime sang SVG `spokeGlyph` trên main `82f1c61`. Không merge trừ khi owner gõ `live`. Việc kế sau `live`: Rèn hall sơn, hoặc shell Túi/Giao việc/Mail/Bang.
+
+Contract: [tickets/TKT-0033](../tickets/TKT-0033/ticket.md). Evidence: [qa/L23-ASSIST-SPOKES](qa/L23-ASSIST-SPOKES/).
+
 ## 2026-09-12 — Snapshot toàn bộ · điểm vào agent sau
 
 **Đọc [HANDOFF-2026-09-12.md](HANDOFF-2026-09-12.md) trước mọi mục dưới.** File đó là nguồn sự thật cho việc đang live, file owner, PR #18–#33, hub còn lại và TKT-0033.

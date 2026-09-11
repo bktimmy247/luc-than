@@ -1,3 +1,7 @@
+## 12/09/2026 — TKT-0033 Icon sơn Trợ trận REVIEW
+
+Dock Trợ trận vẫn `#hvGearRoot` hall `assist-hall.webp`. 11 nan mỗi hệ một icon sơn `assets/ui/account-gear/spokes/{key}.jpg`, không còn SVG `spokeGlyph`. WHEEL 11 keys / góc / `open` giữ. `heroStats` không đổi công thức. Không thêm `data-art-go`. Không merge cho tới khi owner nói `live`.
+
 ## 12/09/2026 — TKT-0032 Lịch Luyện LIVE + bàn giao agent sau
 
 Main `a1f936a`, PR #33 squash-merge. Vercel production READY `dpl_G49Q6XjU29UzEYczLLRfvvq7VSpk`. Dock Lịch Luyện mở `#hvLichRoot` hall riêng 11 nan sơn; Nhiệm vụ giữ Nhật Ký Mơ. Snapshot [HANDOFF-2026-09-12.md](HANDOFF-2026-09-12.md). Ticket kế TKT-0033 (gợi ý icon sơn Trợ trận). Không đổi runtime trong commit docs bàn giao.
