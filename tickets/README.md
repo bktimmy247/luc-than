@@ -54,6 +54,8 @@ Board GitHub không có. File `tickets/TKT-00xx/ticket.md` là nguồn sự th�
 | TKT-0084 | K | Owner tự thêm mã quà (JSON + env Vercel) | LIVE (#72) |
 | TKT-0085 | K | Mã quà mảnh tướng + tinh/hoạt/sò | REVIEW |
 
+Cách tạo gift code (owner): [docs/GIFT-CODES.md](../docs/GIFT-CODES.md)
+
 
 
 
