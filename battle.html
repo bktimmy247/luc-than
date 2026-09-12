@@ -7298,6 +7298,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     const defeated = unit.hp <= 0;
     const drawWidth = 620; const drawHeight = drawWidth * (270 / 480);
     context.save();
+    if (unit.team === TEAM_ENEMY) context.scale(-1, 1);
     context.shadowColor = "rgba(246,203,112,.28)";
     context.shadowBlur = (attacking || skill1 || ultimate) ? 12 : 5;
     if (defeated) {
