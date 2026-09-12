@@ -27,7 +27,10 @@
     root.hidden = !open;
     root.classList.toggle('is-open', open);
     document.body.classList.toggle('forge-hall-active', open);
-    if (open) paintPity();
+    if (open) {
+      paintPity();
+      window.HonVietSfx?.unlock?.();
+    }
   };
 
   const baseShowScreen = showScreen;

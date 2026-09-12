@@ -10,6 +10,10 @@ Owner gõ `live` rồi cho agent chạy song song. Squash-merge PR [#38](https:/
 ## 12/09/2026 — Làn song song TKT-0037…0045
 
 Owner: rà soát chức năng còn thiếu, tách ticket độc lập cho nhiều agent. 8 hall Wave A (Túi / Thư / Việc / Bang / Bạn / Chat / Tộc / Kho) + 1 Wave B kit v2. Stub `scripts/lanes/tkt-00xx-*.mjs` đã import sẵn — agent không sửa `build-static.mjs`. Cấm đụng Combat V2, nan `go:null`, Bày trận visual, Auth/DB.
+## 12/09/2026 — Tiếng rèn unlock iOS rồi mới gõ
+
+Owner «tiếng rèn bị mất». `hvForgeReveal` gọi `HonVietSfx.unlock` trước `forge-reveal`. Hall mở cũng unlock. Gain 0.22→0.4. Combat vẫn chặn forge-reveal.
+
 ## 12/09/2026 — Preview tạm mở khóa hành trình
 
 
