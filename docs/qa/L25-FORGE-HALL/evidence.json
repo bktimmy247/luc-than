@@ -16,13 +16,13 @@
       "x": 0,
       "y": 0,
       "w": 390,
-      "h": 844
+      "h": 816
     },
     "bodyBox": {
       "x": 10,
       "y": 67,
       "w": 370,
-      "h": 5591.046875
+      "h": 1354.640625
     },
     "hallBg": "url(\"http://127.0.0.1:8080/assets/ui/forge/forge-hall.jpg\")",
     "appErrors": [],
@@ -45,13 +45,13 @@
       "x": 0,
       "y": 0,
       "w": 768,
-      "h": 1024
+      "h": 996
     },
     "bodyBox": {
       "x": 10,
       "y": 67,
       "w": 748,
-      "h": 4050.875
+      "h": 838.671875
     },
     "hallBg": "url(\"http://127.0.0.1:8080/assets/ui/forge/forge-hall.jpg\")",
     "appErrors": [],

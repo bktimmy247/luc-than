@@ -11,7 +11,7 @@ async function probe(viewport, label) {
   const errors = [];
   const page = await browser.newPage({ viewport });
   page.on('pageerror', err => errors.push(String(err)));
-  await page.goto(origin + '/?qa=unlock-all', { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 30000 });
   await page.waitForTimeout(700);
   await page.locator('#hubScreen [data-art-go="forge"]').first().click({ force: true });
   await page.waitForTimeout(500);

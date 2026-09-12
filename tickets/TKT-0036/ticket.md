@@ -33,6 +33,7 @@ Branch: `work/l25-forge-hall-20260912` from main `32b32de`.
 - L25-T4: inject after daily
 - L25-T5: dedicated hall, not menu-v3233
 - L25-P1: Chrome 390 + 768 — overlay mở từ Rèn, khuôn + slot hiện, thẻ min-height
+- L26: preview (không phải luc-than.vercel.app) tạm `featLocked=false` để owner test; JOURNEY_UNLOCK không đổi; live vẫn khóa theo chương
 
 Builder moves this ticket to REVIEW. Do not mark MERGED/DONE.
 
