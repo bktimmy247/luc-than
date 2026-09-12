@@ -2,7 +2,7 @@
 
 Đọc `docs/HANDOFF-2026-09-12.md` rồi `docs/LUNA-HANDOFF.md` trước khi sửa game.
 
-Bàn giao mới nhất **12/09/2026 tối**: TKT-0065 Tháp trận NPC **REVIEW** nhánh `work/l65-tower-battle-20260912` — cấm auto-win, 6 NPC + iframe. Không merge tới `live`. Wave J: [TKT-0076](tickets/TKT-0076/ticket.md) Neon, [TKT-0077](tickets/TKT-0077/ticket.md) OAuth chờ owner, [TKT-0078](tickets/TKT-0078/ticket.md) Vercel sau 13/09 17:15 +07. 72 tướng = wave sau.
+Bàn giao mới nhất **12/09/2026 tối**: owner hết quota session. Prompt dán [docs/AGENT-PROMPT.md](docs/AGENT-PROMPT.md). Snapshot [docs/HANDOFF-2026-09-12.md](docs/HANDOFF-2026-09-12.md). TKT-0075 LIVE [#57](https://github.com/bktimmy247/luc-than/pull/57) `ce1a0e1`. **Agent tiếp = TKT-0065** Tháp trận NPC (stub). Wave J: [TKT-0076](tickets/TKT-0076/ticket.md) Neon, [TKT-0077](tickets/TKT-0077/ticket.md) OAuth chờ owner, [TKT-0078](tickets/TKT-0078/ticket.md) Vercel sau 13/09 17:15 +07. Alias luc-than.vercel.app còn kẹt login `282df9d`. 72 tướng = wave sau.
 
 
 
