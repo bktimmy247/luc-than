@@ -3,4 +3,4 @@ id: TKT-0108
 title: Cốt truyện Lục Thần — Chinh chiến sáu ấn
 status: REVIEW
 ---
-Tên game Lục Thần. Bỏ Hồn Việt/Mộng Giới trên UI. Chinh chiến = đóng sáu ấn. Không sửa index.html.
+Tên game Lục Thần. Sáu ấn × 18 ải. Kinh tế: S-rank = bang/boss/săn/đấu trường.

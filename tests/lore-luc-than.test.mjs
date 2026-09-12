@@ -26,6 +26,9 @@ test('L108: Lục Thần lore overlay — sáu ấn, không sửa index.html', (
   assert.match(ui, /lt_seal_/);
   assert.match(ui, /chapterBattleSequence/);
   assert.match(ui, /stageLoot/);
-  assert.match(lore, /18 ải/);
+  assert.match(ui, /guildBoss/);
+  assert.match(ui, /guildWar/);
+  assert.match(ui, /prepareHuntSettle/);
+  assert.match(read('docs/ECONOMY-LUC-THAN.md'), /Bậc giá trị/);
   assert.doesNotMatch(read('index.html').slice(0, 200), /id="hv-lore-js"/);
 });

@@ -163,8 +163,70 @@
     }
   }
 
+  function pickShardHero() {
+    const pool = (DATA && DATA.heroes) ? Object.keys(DATA.heroes) : [];
+    return pool[(Math.random() * pool.length) | 0];
+  }
+
+  function boostCompete() {
+    if (typeof runBattle === 'function') {
+      const prev = runBattle;
+      runBattle = function runBattleCompeteLoot(battleId, cb) {
+        return prev(battleId, win => {
+          if (win && typeof P === 'object' && typeof ST === 'object') {
+            if (ST.mode === 'guildBoss') {
+              P.gold = (P.gold || 0) + 850;
+              P.gems = (P.gems || 0) + 40;
+              const hid = pickShardHero();
+              if (hid) { P.shards = P.shards || {}; P.shards[hid] = (P.shards[hid] || 0) + 8; }
+              if (typeof persist === 'function') persist();
+              if (typeof refreshResbar === 'function') refreshResbar();
+              if (typeof toast === 'function') toast('Hổ Trấn · +🪙1200 +💎40 +🧩8');
+            }
+            if (ST.mode === 'guildWar') {
+              P.gold = (P.gold || 0) + 580;
+              P.gems = (P.gems || 0) + 20;
+              const hid = pickShardHero();
+              if (hid) { P.shards = P.shards || {}; P.shards[hid] = (P.shards[hid] || 0) + 4; }
+              if (typeof persist === 'function') persist();
+              if (typeof refreshResbar === 'function') refreshResbar();
+              if (typeof toast === 'function') toast('Bang Chiến · +🪙800 +💎20 +🧩4');
+            }
+          }
+          if (typeof cb === 'function') cb(win);
+        });
+      };
+    }
+    if (typeof prepareHuntSettle === 'function') {
+      const baseHunt = prepareHuntSettle;
+      prepareHuntSettle = function prepareHuntSettleValuable(player, opts) {
+        const r = baseHunt(player, opts);
+        if (!r || r.ok === false) return r;
+        if (r.killed) {
+          r.gems = (r.gems || 0) + 40;
+          r.gold = (r.gold || 0) + 400;
+          r.goldGain = (r.goldGain || 0) + 400;
+        }
+        return r;
+      };
+    }
+    if (typeof prepareArenaSettle === 'function') {
+      const baseAr = prepareArenaSettle;
+      prepareArenaSettle = function prepareArenaSettleValuable(player, opts) {
+        const r = baseAr(player, opts);
+        if (!r || r.ok === false) return r;
+        if (opts && opts.win) {
+          r.gold = (r.gold || 0) + 180;
+          r.gems = (r.gems || 0) + 8;
+        }
+        return r;
+      };
+    }
+  }
+
   patchData();
   expandSeals();
+  boostCompete();
   paintBrand();
 
   const login = document.getElementById('hvLoginRoot');
