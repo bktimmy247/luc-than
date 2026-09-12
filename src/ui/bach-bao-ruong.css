@@ -20,14 +20,21 @@
 .hv-bbr-stack.n3 img:nth-child(3){left:10px;top:0;z-index:3}
 .hv-bbr-hub{grid-column:2/7;grid-row:2/6;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 20%,#fffdf6,#f3e4c4);border:1px solid #d7b36a;border-radius:10px;padding:6px;min-height:0}
 .hv-bbr-hub-chest{width:48px;height:48px;object-fit:contain;background:transparent;border-radius:8px}
-.hv-bbr-side{flex:1 1 150px;background:#fff8e8;color:#3a2414;border-radius:10px;padding:8px}
-.hv-bbr-actions{display:flex;gap:6px;margin:6px 0}
-.hv-bbr-actions button{flex:1;min-height:40px;font-weight:800}
+.hv-bbr-side{flex:1 1 150px;background:#5a3a22;color:#fff4d4;border-radius:10px;padding:10px}
+.hv-bbr-tabs,.hv-bbr-mid,.hv-bbr-sub,.hv-bbr-bets{display:flex;gap:6px;margin:6px 0}
+.hv-bbr-tabs button,.hv-bbr-mid button,.hv-bbr-sub button{flex:1;min-height:40px;font-weight:800}
+.hv-bbr-go{
+  width:100%;min-height:56px;margin:8px 0;border:0;border-radius:12px;cursor:pointer;
+  background:linear-gradient(180deg,#f0d48a,#c09028);color:#2a1608;font:900 18px/1 inherit;
+  box-shadow:0 4px 0 #7a5a18,0 0 0 1px #e2b45a;
+}
+.hv-bbr-go:disabled{opacity:.45}
+.hv-bbr-pts{margin:6px 0;font-weight:800}
+.hv-bbr-shop{display:flex;flex-direction:column;gap:6px;margin:6px 0}
 #hvBbrDesk .hv-bbr-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0;font-size:12px;color:#3a2414}
-#hvBbrDesk .hv-bbr-bets,#hvBbrDesk .hv-bbr-shop{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
-#hvBbrDesk button{min-height:32px;padding:4px 10px;border:0;border-radius:8px;background:#fff8e8;color:#3a2414;font:700 11px/1 inherit;cursor:pointer;box-shadow:0 0 0 1px #d7b36a}
-#hvBbrDesk .hv-bbr-bet.is-on{background:linear-gradient(180deg,#e2b45a,#c09028);color:#2a1608}
-#hvBbrDesk .hv-bbr-note,#hvBbrDesk .hv-bbr-now{margin:4px 0;font-size:11px;color:#6a4a28}
+#hvBbrDesk button{min-height:36px;padding:6px 10px;border:0;border-radius:8px;background:#fff8e8;color:#3a2414;font:700 12px/1 inherit;cursor:pointer;box-shadow:0 0 0 1px #d7b36a}
+#hvBbrDesk .hv-bbr-tabs button.is-on,#hvBbrDesk .hv-bbr-bet.is-on{background:linear-gradient(180deg,#e2b45a,#c09028);color:#2a1608}
+#hvBbrDesk .hv-bbr-now{margin:4px 0;font-size:12px;color:#f3e4c4;line-height:1.35}
 .hv-bbr-hub .hv-bbr-stars{margin:4px 0 0;padding:4px 6px;list-style:none;width:100%;background:#fff8e8cc;border-radius:6px}
 .hv-bbr-hub .hv-bbr-star{font-size:10px;line-height:1.4;color:#6a4a28;text-align:center}
 .hv-bbr-hub .hv-bbr-star.is-on{background:#e2b45a;color:#2a1608;font-weight:800;border-radius:4px}
