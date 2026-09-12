@@ -1,3 +1,7 @@
+## 12/09/2026 — Wave F TKT-0056…0057 REVIEW
+
+Owner gõ `tiếp`. Hành trình + Kết quả/reward veil restyle hall giả 3D overlay body. Không merge tới `live`.
+
 ## 12/09/2026 — Wave E TKT-0054…0055 LIVE
 
 Owner gõ `live`. Squash [#50](https://github.com/bktimmy247/luc-than/pull/50) → main `f43545e`. Nhật Ký Mơ + Chinh chiến AFK home overlay body. Bày trận đóng băng.

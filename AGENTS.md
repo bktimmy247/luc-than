@@ -2,7 +2,7 @@
 
 Đọc `docs/HANDOFF-2026-09-12.md` rồi `docs/LUNA-HANDOFF.md` trước khi sửa game.
 
-Bàn giao mới nhất **12/09/2026**: **LIVE** TKT-0054…0055 Nhật Ký Mơ + Chinh chiến AFK hall giả 3D. Main `f43545e`. Đọc `docs/HANDOFF-2026-09-12.md`.
+Bàn giao mới nhất **12/09/2026**: **REVIEW** TKT-0056…0057 Hành trình + Kết quả hall giả 3D. Nhánh `work/l46-wave-f-3d-20260912`. Đọc `docs/HANDOFF-2026-09-12.md`. Không merge tới `live`.
 
 
 
