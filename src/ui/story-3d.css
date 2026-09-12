@@ -6,7 +6,7 @@
   background:#d7eef5 url('assets/ui/story/story-hall.jpg') center top/cover no-repeat;
   color:var(--hall-ink);font-family:inherit;box-sizing:border-box;
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-  width:100vw;height:100vh;min-height:100vh;
+  width:100vw;height:100vh;min-height:100vh;height:100dvh;min-height:-webkit-fill-available;
 }
 #hvStoryRoot.is-open{display:flex}
 #hvStoryRoot[hidden]{display:none!important}

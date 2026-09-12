@@ -1,3 +1,7 @@
+## 12/09/2026 — Safari overlay = night filter containing-block
+
+Owner iOS: overlay WebKit co vì `body.night{filter}` + `html overflow-x:hidden`. Pin `visualViewport`, `hv-overlay-open{filter:none}`. Safari device vẫn NOT_RUN (sandbox không WebKit).
+
 ## 12/09/2026 — Wave G halls TKT-0058…0060 REVIEW
 
 Cốt truyện / Trực Tuyến / Trận Hình overlay `#hv{Story,Net,Team}Root` body, 100vh + `filter:none`. Không merge tới `live`. 72 tướng vẫn wave sau.

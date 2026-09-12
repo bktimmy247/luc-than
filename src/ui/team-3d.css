@@ -6,7 +6,7 @@
   background:#d7eef5 url('assets/ui/team/team-hall.jpg') center top/cover no-repeat!important;
   color:var(--hall-ink)!important;font-family:inherit;box-sizing:border-box;
   padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
-  width:100vw;height:100vh;min-height:100vh;
+  width:100vw;height:100vh;min-height:100vh;height:100dvh;min-height:-webkit-fill-available;
   isolation:auto!important;
 }
 #hvTeamRoot.is-open{display:flex}

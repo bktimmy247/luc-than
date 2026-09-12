@@ -1,3 +1,7 @@
+## 2026-09-12 — TKT-0064 Safari overlay pin · REVIEW
+
+Nhánh `work/l48-wave-g-3d-20260912`. Inject `overlay-safari-hotfix-v1` sau Wave G stubs. `visualViewport` pin `#hv*.is-open` trên body; `html.hv-overlay-open` `filter:none` + `100dvh` + `overflow-x:clip`. `viewport-fit=cover` trên dist. Chrome 390/768 + iframe PASS; Safari device NOT_RUN. Không sửa `index.html` nguồn / `.cs-prepare`. Không merge tới `live`.
+
 ## 2026-09-12 — TKT-0058…0060 Wave G halls · REVIEW
 
 Nhánh `work/l48-wave-g-3d-20260912` từ main `6b50a5b`. Overlay `#hvStoryRoot` / `#hvNetRoot` / `#hvTeamRoot` `position:fixed;inset:0;overflow:auto` + `width:100vw;height:100vh;min-height:100vh` + `body.{story,net,team}-3d-active{filter:none}`. Stub lane điền, không thêm import `build-static.mjs`. Auth/DB OFF. Bày trận đóng băng. Chrome 390×844 + 768×1024 PASS; Safari NOT_RUN.
