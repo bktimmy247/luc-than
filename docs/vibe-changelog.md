@@ -1,3 +1,7 @@
+## 12/09/2026 — TKT-0067 Giáo Trường hall giả 3D REVIEW
+
+Wrap startTraining mở hall trước, Luyện mới trừ stamina + iframe luyen_tap, xong trận về hall. Chrome 390×844 + 768×1024 PASS. Safari NOT_RUN. Không merge tới live.
+
 ## 12/09/2026 tối — Wave J tickets + handoff
 
 Owner hết quota session. TKT-0076 Neon READY · TKT-0077 OAuth WAITING_OWNER · TKT-0078 alias WAITING_QUOTA. Prompt `docs/AGENT-PROMPT.md`. Việc kế agent mới: TKT-0065.
