@@ -1,3 +1,7 @@
+## 12/09/2026 — Wave H TKT-0065…0073 coordinator READY
+
+Owner «tổng huy động, tạo tkt chia agent». Stub `scripts/lanes/tkt-0065`…`0073` + ticket. P0: Tháp wrap `startTower` 6 NPC + iframe (cấm auto-win); nút Thành Chính chỗ thiếu. Hall Giáo Trường / Thử Thách / ấn D 3 tướng vàng. 4 WAITING_ASSET plug quái + NPC. Overlay chưa làm. Wave F #51 không trộn. Không merge tới `live`.
+
 ## 12/09/2026 — TKT-0061…0063 ấn UI skill seals LIVE
 
 Owner gõ `live`. Squash [#54](https://github.com/bktimmy247/luc-than/pull/54) → main `d94f8a3`. 27 medallion hồ sơ 9 tướng. Wave F #51 không trộn. 72 tướng vẫn wave sau.
