@@ -12,10 +12,10 @@
 }
 #hvLoginRoot .hv-login-veil{
   position:absolute;inset:0;z-index:1;
-  background:linear-gradient(180deg,rgba(20,24,36,.18),rgba(20,24,36,.42) 55%,rgba(18,16,28,.55));
+  background:linear-gradient(180deg,rgba(20,24,36,.12),rgba(20,24,36,.38) 55%,rgba(18,16,28,.52));
 }
 #hvLoginRoot .hv-login-card{
-  position:relative;z-index:2;width:min(400px,100%);
+  position:relative;z-index:2;width:min(400px,100%);max-height:92dvh;overflow:auto;
   background:linear-gradient(180deg,rgba(255,250,240,.94),rgba(247,237,216,.92));
   border:1px solid #d7b883;border-radius:22px;padding:22px 20px 18px;
   box-shadow:0 18px 40px rgba(40,28,12,.28);box-sizing:border-box;
@@ -37,6 +37,16 @@
   background:#fffaf0;border:1px solid #d7b883;border-radius:12px;
   color:#2d251f;padding:12px 12px;font-size:15px;font-family:inherit;
 }
+#hvLoginRoot .hv-login-check{
+  display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4;margin:0 0 8px;color:#5a3a18;
+}
+#hvLoginRoot .hv-login-check input{
+  display:inline-block;width:18px;height:18px;margin:1px 0 0;padding:0;flex:0 0 18px;accent-color:#c4892b;
+}
+#hvLoginRoot .hv-login-link{
+  display:inline;padding:0;margin:0;border:0;background:none;color:#8a4f12;text-decoration:underline;
+  font:inherit;cursor:pointer;
+}
 #hvLoginRoot .hv-login-err{margin:0 0 10px;color:#9a2f1a;font-size:12.5px;text-align:center}
 #hvLoginRoot .hv-login-row{display:flex;gap:8px;flex-wrap:wrap}
 #hvLoginRoot .hv-login-btn{
@@ -50,6 +60,16 @@
   width:100%;margin-top:10px;min-height:44px;border-radius:14px;border:1px solid #d7b883;
   background:linear-gradient(180deg,#fff,#f3efe4);color:#5a3a18;font:inherit;cursor:pointer;
 }
+#hvLoginRoot .hv-login-sheet{
+  position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(400px,92vw);max-height:80dvh;overflow:auto;
+  background:linear-gradient(180deg,#fffaf0,#f4e6c8);border:1px solid #d7b883;border-radius:18px;
+  padding:18px;box-shadow:0 18px 40px rgba(40,28,12,.3);
+}
+#hvLoginRoot .hv-login-sheet[hidden]{display:none!important}
+#hvLoginRoot .hv-login-sheet h2{margin:0 0 10px;color:#5a3a18;font-size:18px;text-align:center}
+#hvLoginRoot .hv-login-sheet-body{font-size:13.5px;line-height:1.5;color:#4a3a28;margin-bottom:14px}
+#hvLoginRoot .hv-login-sheet-body p{margin:0 0 10px}
 body.login-gate-open{filter:none;overflow:hidden}
 body.login-gate-open .hv-brandbar,
 body.login-gate-open #resbar,

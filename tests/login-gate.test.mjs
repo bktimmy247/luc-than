@@ -18,6 +18,11 @@ test('L75-T1: login gate wraps navTo, mounts overlay, no document click', () => 
   assert.match(ui, /login-bg\.mp4/);
   assert.match(ui, /playsinline/);
   assert.match(ui, /muted/);
+  assert.match(ui, /hvLoginRemember/);
+  assert.match(ui, /hvLoginTerms/);
+  assert.match(ui, /điều khoản/);
+  assert.match(ui, /playBgm\(['"]maincity['"]\)/);
+  assert.match(ui, /Tạo tài khoản xong/);
   assert.doesNotMatch(ui, /document\.addEventListener\(['"]click['"]/);
   assert.doesNotMatch(ui, /campaign-scene/);
 });
