@@ -55,7 +55,6 @@
     </video>
     <div class="hv-login-veil"></div>
     <p class="hv-login-age"><b>18+</b> Chơi quá 180 phút một ngày sẽ ảnh hưởng xấu đến sức khỏe</p>
-    <img class="hv-login-hero" src="assets/ui/auth/login-hero.webp" alt="">
     <div class="hv-login-stage">
       <div class="hv-login-frame">
         <div data-panel="welcome" id="hvLoginWelcome">

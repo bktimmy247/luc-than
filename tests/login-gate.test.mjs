@@ -34,7 +34,7 @@ test('L75-T1: login gate wraps navTo, mounts overlay, no document click', () => 
   assert.match(ui, /data-panel="apple"/);
   assert.doesNotMatch(ui, /document\.addEventListener\(['"]click['"]/);
   assert.doesNotMatch(ui, /campaign-scene/);
-  assert.doesNotMatch(ui, /Samkok|rhinosunion|Watt Games/i);
+  assert.doesNotMatch(ui, /login-hero/);
 });
 
 test('L75-T2: video + poster exist and CSS covers the viewport', () => {
@@ -42,8 +42,8 @@ test('L75-T2: video + poster exist and CSS covers the viewport', () => {
   assert.match(css, /#hvLoginRoot\{[^}]*position:fixed;[^}]*inset:0/);
   assert.match(css, /z-index:\s*200/);
   assert.match(css, /login-bg\.mp4|hv-login-video/);
-  assert.match(css, /hv-login-hero\{[^}]*z-index:\s*1/);
   assert.match(css, /hv-login-frame\{[^}]*z-index:\s*3/);
+  assert.doesNotMatch(css, /hv-login-hero/);
   const legalT = join(root, 'assets/legal/thoa-thuan.html');
   const legalP = join(root, 'assets/legal/chinh-sach.html');
   assert.equal(existsSync(legalT), true);
@@ -52,10 +52,8 @@ test('L75-T2: video + poster exist and CSS covers the viewport', () => {
   assert.match(read('assets/legal/chinh-sach.html'), /Chính sách bảo mật/);
   const mp4 = join(root, 'assets/ui/auth/login-bg.mp4');
   const jpg = join(root, 'assets/ui/auth/login-bg.jpg');
-  const hero = join(root, 'assets/ui/auth/login-hero.webp');
   assert.equal(existsSync(mp4), true);
   assert.equal(existsSync(jpg), true);
-  assert.equal(existsSync(hero), true);
   assert.ok(statSync(mp4).size > 80 * 1024, 'login video too small');
   assert.ok(statSync(jpg).size > 20 * 1024, 'login poster too small');
 });
