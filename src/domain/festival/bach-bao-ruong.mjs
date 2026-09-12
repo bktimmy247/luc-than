@@ -38,7 +38,8 @@ function rng01(rng) {
 export function emptyBbr() {
   return {
     bet: 2, lastType: '', streak: 0, stars: 1, pts: 0, crafted: 0, craftDay: -1,
-    pool: 12000, spins: 0, chests: 0, supreme: 0, opened: 0, history: [], pending: null
+    pool: 12000, spins: 0, chests: 0, supreme: 0, opened: 0, history: [], pending: null,
+    spent: 0, pityAt: 0, poolMark: 2
   };
 }
 
@@ -105,17 +106,28 @@ export const BBR_SO_CONVERT = Object.freeze({
   supreme: Object.freeze([0, 8, 16, 32, 70, 150, 360])
 });
 
-/** Tỷ lệ: vàng thường, Chí Bảo rất hiếm. */
+/** Tỷ lệ mặc định: đồ thường 50 · S/S+ 30 · Rương Báu 15 · Chí Bảo 5. */
+export const BBR_BUCKET = Object.freeze({ common: 50, shard: 30, chest: 15, supreme: 5 });
+export const BBR_PITY_SO = 200;
+export const BBR_POOL_STEP = 5000;
+export const BBR_POOL_CYCLE = Object.freeze(['sh_ss', 'chest', 'supreme', 'sh_ssr', 'chest', 'supreme']);
 export const BBR_WEIGHT = Object.freeze({
-  gold: Object.freeze({ 1: 14, 2: 10, 3: 6 }),
-  gems: Object.freeze({ 1: 10, 2: 6, 3: 3 }),
-  tinh: Object.freeze({ 1: 10, 2: 6, 3: 3 }),
-  hoat: Object.freeze({ 1: 10, 2: 6, 3: 3 }),
-  sh_ss: Object.freeze({ 1: 6, 2: 3, 3: 2 }),
-  sh_ssr: Object.freeze({ 1: 3, 2: 2, 3: 1 }),
-  chest: Object.freeze({ 1: 2 }),
+  gold: Object.freeze({ 1: 5, 2: 3, 3: 2 }),
+  gems: Object.freeze({ 1: 5, 2: 3, 3: 2 }),
+  tinh: Object.freeze({ 1: 5, 2: 3, 3: 2 }),
+  hoat: Object.freeze({ 1: 5, 2: 3, 3: 2 }),
+  sh_ss: Object.freeze({ 1: 5, 2: 3, 3: 2 }),
+  sh_ssr: Object.freeze({ 1: 5, 2: 3, 3: 2 }),
+  chest: Object.freeze({ 1: 1 }),
   supreme: Object.freeze({ 1: 1 })
 });
+
+function bucketOf(t) {
+  if (t === 'supreme') return 'supreme';
+  if (t === 'chest') return 'chest';
+  if (t === 'sh_ss' || t === 'sh_ssr') return 'shard';
+  return 'common';
+}
 
 export function cellWeight(cell) {
   const row = BBR_WEIGHT[cell?.t];
@@ -123,15 +135,58 @@ export function cellWeight(cell) {
   return Math.max(1, asInt(row && row[n], 1));
 }
 
-export function pickBoardIdx(rng, board) {
-  const list = Array.isArray(board) && board.length ? board : BBR_BOARD;
-  const w = list.map(cellWeight);
-  let r = rng01(rng) * w.reduce((a, b) => a + b, 0);
-  for (let i = 0; i < list.length; i++) {
-    r -= w[i];
-    if (r < 0) return i;
+function firstType(list, type) {
+  const i = list.findIndex(c => c.t === type);
+  return i < 0 ? 0 : i;
+}
+
+function pickInBucket(rng, list, bucket) {
+  const idx = [];
+  const w = [];
+  list.forEach((c, i) => {
+    if (bucketOf(c.t) === bucket) {
+      idx.push(i);
+      w.push(cellWeight(c));
+    }
+  });
+  if (!idx.length) {
+    const all = list.map(cellWeight);
+    let r = rng01(rng) * Math.max(1, all.reduce((a, b) => a + b, 0));
+    for (let i = 0; i < list.length; i++) {
+      r -= all[i];
+      if (r < 0) return i;
+    }
+    return list.length - 1;
   }
-  return list.length - 1;
+  let r = rng01(rng) * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < idx.length; i++) {
+    r -= w[i];
+    if (r < 0) return idx[i];
+  }
+  return idx[idx.length - 1];
+}
+
+export function pickBoardIdx(rng, board, bbr) {
+  const list = Array.isArray(board) && board.length ? board : BBR_BOARD;
+  const continuing = !!(bbr && bbr.pending);
+  const spent = asInt(bbr?.spent, 0);
+  const pityAt = asInt(bbr?.pityAt, 0);
+  if (!continuing && spent - pityAt >= BBR_PITY_SO) return firstType(list, 'supreme');
+  const pool = asInt(bbr?.pool, 12000);
+  const mark = asInt(bbr?.poolMark, Math.floor(12000 / BBR_POOL_STEP));
+  const now = Math.floor(pool / BBR_POOL_STEP);
+  if (!continuing && now > mark) {
+    const t = BBR_POOL_CYCLE[(now - 1 + BBR_POOL_CYCLE.length) % BBR_POOL_CYCLE.length];
+    return firstType(list, t);
+  }
+  const keys = ['common', 'shard', 'chest', 'supreme'];
+  let r = rng01(rng) * 100;
+  let bucket = 'common';
+  for (let i = 0; i < keys.length; i++) {
+    r -= BBR_BUCKET[keys[i]];
+    if (r < 0) { bucket = keys[i]; break; }
+  }
+  return pickInBucket(rng, list, bucket);
 }
 
 export function spinStep(player, { bet, rng, day, board } = {}) {
@@ -139,16 +194,28 @@ export function spinStep(player, { bet, rng, day, board } = {}) {
   const so = asInt(player?.so, 0);
   if (so < stake) return fail('INSUFFICIENT_SO', 'Không đủ sò. Cược ' + stake + '.');
   const list = Array.isArray(board) && board.length ? board : BBR_BOARD;
-  const idx = pickBoardIdx(rng, list);
-  const cell = list[idx] || { t: 'gold', n: 1 };
   const bbr = normalizeBbr(player?.bachBao, day);
-  const n = Math.max(1, Math.min(3, asInt(cell.n, 1)));
-  const type = cell.t || 'gold';
   const continuing = !!bbr.pending;
-  const same = !!(continuing && bbr.pending.t === type);
   bbr.bet = stake;
   bbr.spins = asInt(bbr.spins, 0) + 1;
+  bbr.spent = asInt(bbr.spent, 0) + stake;
   bbr.pool += stake;
+  const pityDue = !continuing && (bbr.spent - asInt(bbr.pityAt, 0) >= BBR_PITY_SO);
+  const mark = asInt(bbr.poolMark, Math.floor(12000 / BBR_POOL_STEP));
+  const now = Math.floor(bbr.pool / BBR_POOL_STEP);
+  const poolDue = !continuing && now > mark;
+  const idx = pickBoardIdx(rng, list, bbr);
+  const cell = list[idx] || { t: 'gold', n: 1 };
+  const n = Math.max(1, Math.min(3, asInt(cell.n, 1)));
+  const type = cell.t || 'gold';
+  let bonusSup = 0;
+  if (pityDue) {
+    bbr.pityAt = bbr.spent;
+    bonusSup = rng01(rng) < 0.5 ? 2 : 1;
+    if (bonusSup === 2) bbr.supreme = asInt(bbr.supreme, 0) + 1;
+  }
+  if (poolDue) bbr.poolMark = now;
+  const same = !!(continuing && bbr.pending.t === type);
   if (continuing && !same) {
     bbr.pending = null;
     bbr.lastType = '';
@@ -156,6 +223,7 @@ export function spinStep(player, { bet, rng, day, board } = {}) {
     return {
       ok: true,
       bust: true,
+      pity: false,
       idx,
       cell,
       type,
@@ -175,6 +243,9 @@ export function spinStep(player, { bet, rng, day, board } = {}) {
   return {
     ok: true,
     bust: false,
+    pity: pityDue,
+    poolHit: poolDue,
+    bonusSup,
     idx,
     cell,
     type,
@@ -184,7 +255,9 @@ export function spinStep(player, { bet, rng, day, board } = {}) {
     stake,
     so: so - stake,
     bachBao: bbr,
-    msg: (same ? 'Cộng ' + n + ' → ' : '') + stars + '★ ' + type
+    msg: pityDue
+      ? ('Pity ' + bonusSup + ' Rương Chí Bảo')
+      : ((same ? 'Cộng ' + n + ' → ' : '') + stars + '★ ' + type)
   };
 }
 

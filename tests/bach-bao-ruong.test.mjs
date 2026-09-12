@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  BBR_BETS, BBR_CRAFT, BBR_UNLOCK, BBR_BOARD, BBR_SO_CONVERT, BBR_WEIGHT, spinBbr, spinStep, takeBbr,
+  BBR_BETS, BBR_CRAFT, BBR_UNLOCK, BBR_BOARD, BBR_SO_CONVERT, BBR_WEIGHT, BBR_BUCKET, BBR_PITY_SO,
+  spinBbr, spinStep, takeBbr,
   convertBbr, craftShells, buyBbrShop, rollStars, payAt, pickBoardIdx
 } from '../src/domain/festival/bach-bao-ruong.mjs';
 
@@ -35,8 +36,19 @@ test('L109: cược 2/10/50, sao nhân, chế sò Tinh/Hoạt, shop điểm', ()
   assert.equal(bust.bust, true);
   assert.equal(bust.bachBao.pending, null);
   assert.equal(bust.so, 18);
-  assert.ok(BBR_WEIGHT.gold[1] > BBR_WEIGHT.supreme[1]);
-  assert.ok(BBR_WEIGHT.tinh[1] > BBR_WEIGHT.sh_ssr[3]);
+  assert.ok(BBR_WEIGHT.gold[1] > BBR_WEIGHT.gold[3]);
+  assert.equal(BBR_BUCKET.common, 50);
+  assert.equal(BBR_BUCKET.shard, 30);
+  assert.equal(BBR_BUCKET.chest, 15);
+  assert.equal(BBR_BUCKET.supreme, 5);
+  assert.equal(BBR_PITY_SO, 200);
+  const pity = spinStep(
+    { so: 400, bachBao: { spent: 198, pityAt: 0, bet: 2, pool: 12000, poolMark: 2 } },
+    { bet: 2, rng: () => 0, day: 1 }
+  );
+  assert.equal(pity.cell.t, 'supreme');
+  assert.equal(pity.pity, true);
+  assert.ok(pity.bonusSup === 1 || pity.bonusSup === 2);
   assert.equal(pickBoardIdx(() => 0, [{ t: 'gold', n: 1 }]), 0);
   const take = takeBbr({ gold: 0, so: s2.so, bachBao: s2.bachBao }, { day: 1 });
   assert.equal(take.ok, true);

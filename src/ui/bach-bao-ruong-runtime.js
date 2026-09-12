@@ -78,21 +78,52 @@
     return Math.round((row[stars] || 0) * ((bet || 2) / 2));
   }
 
-  const W = {
-    gold: { 1: 14, 2: 10, 3: 6 }, gems: { 1: 10, 2: 6, 3: 3 },
-    tinh: { 1: 10, 2: 6, 3: 3 }, hoat: { 1: 10, 2: 6, 3: 3 },
-    sh_ss: { 1: 6, 2: 3, 3: 2 }, sh_ssr: { 1: 3, 2: 2, 3: 1 },
-    chest: { 1: 2 }, supreme: { 1: 1 }
-  };
+  const BUCKET = { common: 50, shard: 30, chest: 15, supreme: 5 };
+  const WN = { 1: 5, 2: 3, 3: 2 };
+  const CYCLE = ['sh_ss', 'chest', 'supreme', 'sh_ssr', 'chest', 'supreme'];
+
+  function bucketOf(t) {
+    if (t === 'supreme') return 'supreme';
+    if (t === 'chest') return 'chest';
+    if (t === 'sh_ss' || t === 'sh_ssr') return 'shard';
+    return 'common';
+  }
+
+  function firstType(t) {
+    const i = BOARD.findIndex(c => c.t === t);
+    return i < 0 ? 0 : i;
+  }
 
   function pickIdx() {
-    const w = BOARD.map(c => (W[c.t] && W[c.t][c.n]) || 1);
-    let r = Math.random() * w.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < w.length; i++) {
-      r -= w[i];
-      if (r < 0) return i;
+    const b = st();
+    const bet = b.bet || 2;
+    const continuing = !!b.pending;
+    const spent = (b.spent || 0) + bet;
+    if (!continuing && spent - (b.pityAt || 0) >= 200) return firstType('supreme');
+    const pool = (b.pool || 12000) + bet;
+    const mark = b.poolMark != null ? b.poolMark : 2;
+    const now = Math.floor(pool / 5000);
+    if (!continuing && now > mark) {
+      return firstType(CYCLE[(now - 1 + CYCLE.length) % CYCLE.length]);
     }
-    return BOARD.length - 1;
+    const keys = ['common', 'shard', 'chest', 'supreme'];
+    let r = Math.random() * 100;
+    let bucket = 'common';
+    for (let i = 0; i < keys.length; i++) {
+      r -= BUCKET[keys[i]];
+      if (r < 0) { bucket = keys[i]; break; }
+    }
+    const hits = [];
+    BOARD.forEach((c, i) => { if (bucketOf(c.t) === bucket) hits.push(i); });
+    const poolHits = hits.length ? hits : BOARD.map((_, i) => i);
+    let s = 0;
+    const ww = poolHits.map(i => { const x = WN[BOARD[i].n] || 1; s += x; return x; });
+    let x = Math.random() * s;
+    for (let i = 0; i < poolHits.length; i++) {
+      x -= ww[i];
+      if (x < 0) return poolHits[i];
+    }
+    return poolHits[poolHits.length - 1];
   }
 
   function cellFace(c) {
@@ -133,7 +164,19 @@
     const continuing = !!b.pending;
     const same = !!(continuing && b.pending.t === cell.t);
     b.spins = (b.spins || 0) + 1;
+    b.spent = (b.spent || 0) + bet;
     b.pool = (b.pool || 12000) + bet;
+    let pity = false;
+    let bonusSup = 0;
+    if (!continuing && b.spent - (b.pityAt || 0) >= 200) {
+      pity = true;
+      b.pityAt = b.spent;
+      bonusSup = Math.random() < 0.5 ? 2 : 1;
+      if (bonusSup === 2) b.supreme = (b.supreme || 0) + 1;
+    }
+    const mark = b.poolMark != null ? b.poolMark : 2;
+    const now = Math.floor(b.pool / 5000);
+    if (!continuing && now > mark) b.poolMark = now;
     if (continuing && !same) {
       b.pending = null;
       b.lastType = '';
@@ -141,7 +184,7 @@
       persist?.();
       refreshResbar?.();
       questProgress?.('spin', 1);
-      return { idx, cell, same: false, stars: 0, bust: true };
+      return { idx, cell, same: false, stars: 0, bust: true, pity: false };
     }
     const stars = same ? Math.min(6, b.pending.stars + cell.n) : cell.n;
     b.pending = { t: cell.t, stars, n: cell.n };
@@ -150,7 +193,7 @@
     persist?.();
     refreshResbar?.();
     questProgress?.('spin', 1);
-    return { idx, cell, same, stars, bust: false };
+    return { idx, cell, same, stars, bust: false, pity, bonusSup };
   }
 
   let spinning = false;
@@ -190,7 +233,9 @@
     if (r) {
       toast?.(r.bust
         ? 'Trượt cùng loại. Mất sò lượt này.'
-        : (r.same ? ('Cộng ' + r.cell.n + ' → ' + r.stars + '★ ' + LAB[r.cell.t]) : (r.stars + '★ ' + LAB[r.cell.t])));
+        : (r.pity
+          ? ('Pity · ' + r.bonusSup + ' Rương Chí Bảo')
+          : (r.same ? ('Cộng ' + r.cell.n + ' → ' + r.stars + '★ ' + LAB[r.cell.t]) : (r.stars + '★ ' + LAB[r.cell.t]))));
     }
     paintDesk();
   }
@@ -328,7 +373,7 @@
     shell.innerHTML = `<div id="hvBbrDesk" class="hv-bbr-kt">
       <div class="hv-bbr-kt-head">
         <h3>Bách Bảo Rương</h3>
-        <div class="hv-bbr-row"><b>${SO_IC} ${P.so || 0}</b><span>Hũ ${b.pool}</span><span>Điểm ${b.pts || 0}</span>
+        <div class="hv-bbr-row"><b>${SO_IC} ${P.so || 0}</b><span>Hũ ${b.pool}</span><span>Pity ${Math.min(200, (b.spent || 0) - (b.pityAt || 0))}/200</span><span>Điểm ${b.pts || 0}</span>
           <span>🎁 ${b.chests || 0}</span><span>👑 ${b.supreme || 0}</span></div>
       </div>
       <div class="hv-bbr-kt-body">
