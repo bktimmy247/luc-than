@@ -32,6 +32,11 @@ test('L75-T1: login gate wraps navTo, mounts overlay, no document click', () => 
   assert.match(ui, /data-panel="google"/);
   assert.match(ui, /data-panel="facebook"/);
   assert.match(ui, /data-panel="apple"/);
+  assert.match(ui, /hvLoginLegalBody/);
+  assert.match(ui, /accounts\.google\.com\/gsi\/client/);
+  assert.match(ui, /FB\.login/);
+  assert.match(ui, /AppleID/);
+  assert.doesNotMatch(ui, /<iframe/);
   assert.doesNotMatch(ui, /document\.addEventListener\(['"]click['"]/);
   assert.doesNotMatch(ui, /campaign-scene/);
   assert.doesNotMatch(ui, /login-hero/);

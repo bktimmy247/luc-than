@@ -91,7 +91,12 @@ export function createApp(deps) {
         providers: {
           google: Boolean(google.clientId && google.clientSecret),
           facebook: Boolean(facebook.appId && facebook.appSecret),
-          apple: Boolean(apple.clientId && apple.teamId && apple.keyId)
+          apple: Boolean(apple.clientId)
+        },
+        clients: {
+          google: google.clientId || '',
+          facebook: facebook.appId || '',
+          apple: apple.clientId || ''
         }
       });
     }
@@ -203,6 +208,16 @@ export function createApp(deps) {
     }
 
     async function finishOauthUser(email, provider) {
+      const net = await issueOauthUser(email, provider);
+      return { status: 302, redirect: origin + '/?net_code=' + encodeURIComponent(net), json: { ok: true } };
+    }
+
+    async function finishOauthJson(email, provider) {
+      const user = await upsertOauthUser(email, provider);
+      return ok({ user: user.user, token: signToken({ sub: user.id, user: user.user }, secret, now()) });
+    }
+
+    async function upsertOauthUser(email, provider) {
       let user = await store.findUserByEmail(email);
       if (!user) {
         const name = await uniqueUsername(store, usernameFromEmail(email));
@@ -217,9 +232,25 @@ export function createApp(deps) {
         await store.createUser(user);
         await ensureProfile(user);
       }
+      return user;
+    }
+
+    async function issueOauthUser(email, provider) {
+      const user = await upsertOauthUser(email, provider);
       const netCode = randomId(18);
       await store.putOauthCode(netCode, { userId: user.id, createdAt: now() });
-      return { status: 302, redirect: origin + '/?net_code=' + encodeURIComponent(netCode), json: { ok: true } };
+      return netCode;
+    }
+
+    function emailFromJwt(idToken) {
+      try {
+        const payload = JSON.parse(Buffer.from(String(idToken).split('.')[1], 'base64url').toString('utf8'));
+        if (apple.clientId && payload.aud && payload.aud !== apple.clientId) return '';
+        if (payload.iss && payload.iss !== 'https://appleid.apple.com') return '';
+        return String(payload.email || '').trim().toLowerCase();
+      } catch {
+        return '';
+      }
     }
 
     if (m === 'GET' && path === '/api/auth/oauth/facebook') {
@@ -263,7 +294,85 @@ export function createApp(deps) {
     }
 
     if (m === 'GET' && path === '/api/auth/oauth/apple') {
-      return fail(501, 'Chưa gắn Sign in with Apple.');
+      if (!apple.clientId) return fail(501, 'Chưa gắn Sign in with Apple.');
+      const state = randomId();
+      await store.putOauthState(state, { createdAt: now(), provider: 'apple' });
+      const redirectUri = origin + '/api/auth/oauth/apple/callback';
+      const url = new URL('https://appleid.apple.com/auth/authorize');
+      url.searchParams.set('client_id', apple.clientId);
+      url.searchParams.set('redirect_uri', redirectUri);
+      url.searchParams.set('response_type', 'code id_token');
+      url.searchParams.set('response_mode', 'form_post');
+      url.searchParams.set('scope', 'name email');
+      url.searchParams.set('state', state);
+      return { status: 302, redirect: url.toString(), json: { ok: true } };
+    }
+
+    if ((m === 'POST' || m === 'GET') && path === '/api/auth/oauth/apple/callback') {
+      if (!apple.clientId) return fail(501, 'Chưa gắn Sign in with Apple.');
+      const state = String(body.state || query.state || '');
+      const idToken = String(body.id_token || query.id_token || '');
+      const st = await store.takeOauthState(state);
+      if (!st) return fail(400, 'Phiên Apple hết hạn. Thử lại.');
+      const email = emailFromJwt(idToken);
+      if (!email) return fail(401, 'Tài khoản Apple không có email.');
+      return finishOauthUser(email, 'apple');
+    }
+
+    if (m === 'POST' && path === '/api/auth/oauth/google/code') {
+      if (!google.clientId || !google.clientSecret) return fail(501, 'Chưa gắn Google Client ID trên Vercel.');
+      const code = String(body.code || '');
+      if (!code) return fail(400, 'Thiếu mã Google.');
+      const tokenRes = await fetchImpl('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code,
+          client_id: google.clientId,
+          client_secret: google.clientSecret,
+          redirect_uri: 'postmessage',
+          grant_type: 'authorization_code'
+        }).toString()
+      });
+      if (!tokenRes.ok) return fail(401, 'Google từ chối mã đăng nhập.');
+      const tokenJson = await tokenRes.json();
+      const infoRes = await fetchImpl('https://openidconnect.googleapis.com/v1/userinfo', {
+        headers: { Authorization: 'Bearer ' + tokenJson.access_token }
+      });
+      if (!infoRes.ok) return fail(401, 'Không đọc được email Google.');
+      const info = await infoRes.json();
+      const email = String(info.email || '').trim().toLowerCase();
+      if (!email) return fail(401, 'Tài khoản Google không có email.');
+      return finishOauthJson(email, 'google');
+    }
+
+    if (m === 'POST' && path === '/api/auth/oauth/facebook/token') {
+      if (!facebook.appId || !facebook.appSecret) return fail(501, 'Chưa gắn Facebook App ID.');
+      const accessToken = String(body.accessToken || body.access_token || '');
+      if (!accessToken) return fail(400, 'Thiếu mã Facebook.');
+      const debugUrl = new URL('https://graph.facebook.com/debug_token');
+      debugUrl.searchParams.set('input_token', accessToken);
+      debugUrl.searchParams.set('access_token', facebook.appId + '|' + facebook.appSecret);
+      const debugRes = await fetchImpl(debugUrl.toString());
+      const debugJson = debugRes.ok ? await debugRes.json() : {};
+      if (!debugJson?.data?.is_valid) return fail(401, 'Facebook từ chối mã đăng nhập.');
+      const meUrl = new URL('https://graph.facebook.com/me');
+      meUrl.searchParams.set('fields', 'id,name,email');
+      meUrl.searchParams.set('access_token', accessToken);
+      const meRes = await fetchImpl(meUrl.toString());
+      if (!meRes.ok) return fail(401, 'Không đọc được tài khoản Facebook.');
+      const me = await meRes.json();
+      const email = String(me.email || (me.id ? 'fb_' + me.id + '@facebook.local' : '')).trim().toLowerCase();
+      if (!email) return fail(401, 'Tài khoản Facebook không có email.');
+      return finishOauthJson(email, 'facebook');
+    }
+
+    if (m === 'POST' && path === '/api/auth/oauth/apple/token') {
+      if (!apple.clientId) return fail(501, 'Chưa gắn Sign in with Apple.');
+      const idToken = String(body.id_token || body.idToken || '');
+      const email = emailFromJwt(idToken);
+      if (!email) return fail(401, 'Tài khoản Apple không có email.');
+      return finishOauthJson(email, 'apple');
     }
 
     if (m === 'POST' && path === '/api/auth/oauth/exchange') {

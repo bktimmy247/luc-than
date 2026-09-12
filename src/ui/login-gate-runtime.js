@@ -9,6 +9,7 @@
   const I_GG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.6h5.1c-.2 1.2-1.5 3.6-5.1 3.6-3.1 0-5.6-2.5-5.6-5.6S8.9 6.2 12 6.2c1.8 0 3 .7 3.7 1.4l2.5-2.4C16.7 3.7 14.6 2.8 12 2.8 6.9 2.8 2.8 6.9 2.8 12S6.9 21.2 12 21.2c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.8H12z"/><path fill="#34A853" d="M3.9 7.4l3 2.2C7.7 7.3 9.7 6.2 12 6.2c1.8 0 3 .7 3.7 1.4l2.5-2.4C16.7 3.7 14.6 2.8 12 2.8 8.2 2.8 4.9 4.9 3.9 7.4z"/><path fill="#FBBC05" d="M12 21.2c2.5 0 4.6-.8 6.1-2.2l-2.8-2.2c-.8.5-1.8.9-3.3.9-3.5 0-4.9-2.4-5.1-3.6H3.8v2.3C5 19.3 8.2 21.2 12 21.2z"/><path fill="#4285F4" d="M21.1 12c0-.6-.1-1.1-.2-1.8H12v3.6h5.1c-.3 1.4-1.2 2.4-2.4 3.1l2.8 2.2c1.6-1.5 2.6-3.7 2.6-7.1z"/></svg>';
   const I_MAIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#8a5a22" d="M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2 8 5 8-5H4z"/></svg>';
   const I_GUEST = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="#8a5a22"/><path fill="#8a5a22" d="M5 19c.6-3.4 3.4-5.2 7-5.2s6.4 1.8 7 5.2"/></svg>';
+  const TERMS_CHECK = '<label class="hv-login-check"><input type="checkbox" data-terms checked> Tôi đồng ý với "<button type="button" class="hv-login-link" data-legal="terms">Thỏa thuận người dùng</button>" và "<button type="button" class="hv-login-link" data-legal="privacy">Chính sách bảo mật</button>"</label>';
 
   function origin() {
     try { return location.origin; } catch { return ''; }
@@ -71,6 +72,7 @@
           <button type="button" class="hv-login-pill" data-oauth="apple">${I_APPLE} Tiếp tục bằng Apple</button>
           <button type="button" class="hv-login-pill" data-oauth="google">${I_GG} Tiếp tục bằng Google</button>
           <button type="button" class="hv-login-cta" id="hvLoginContinue">Tiếp tục chơi game</button>
+          ${TERMS_CHECK}
         </div>
         <div data-panel="methods" id="hvLoginMethods" hidden>
           <header class="hv-login-head"><b>Đăng nhập</b><button type="button" class="hv-login-x" data-go="welcome" aria-label="Đóng">×</button></header>
@@ -154,18 +156,70 @@
     </div>
     <section class="hv-login-legal" id="hvLoginLegal" hidden>
       <header><span id="hvLoginLegalTitle">Thỏa thuận người dùng</span><button type="button" class="hv-login-x" data-legal-close aria-label="Đóng">×</button></header>
-      <iframe id="hvLoginLegalFrame" title="Điều khoản cho người chơi" src="about:blank"></iframe>
+      <article class="hv-login-legal-body" id="hvLoginLegalBody"></article>
     </section>`;
   document.body.append(root);
 
   const video = root.querySelector('video');
   const errEl = root.querySelector('#hvLoginErr');
   const legalBox = root.querySelector('#hvLoginLegal');
-  const legalFrame = root.querySelector('#hvLoginLegalFrame');
+  const legalBody = root.querySelector('#hvLoginLegalBody');
   const legalTitle = root.querySelector('#hvLoginLegalTitle');
   let pending = '';
   let providers = { google: false, facebook: false, apple: false };
+  let clients = { google: '', facebook: '', apple: '' };
   let entered = false;
+  const legalCache = { terms: '', privacy: '' };
+
+  function loadSdk(src, id) {
+    return new Promise((resolve, reject) => {
+      if (id && document.getElementById(id)) return resolve();
+      if ([...document.scripts].some(s => s.src === src)) return resolve();
+      const s = document.createElement('script');
+      if (id) s.id = id;
+      s.src = src;
+      s.async = true;
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+  function preloadOauthSdk() {
+    if (clients.google) loadSdk('https://accounts.google.com/gsi/client', 'hvGsi').catch(() => {});
+    if (clients.facebook) {
+      window.fbAsyncInit = function () {
+        if (window.FB) window.FB.init({ appId: clients.facebook, cookie: true, xfbml: false, version: 'v21.0' });
+      };
+      loadSdk('https://connect.facebook.net/vi_VN/sdk.js', 'hvFbSdk').catch(() => {});
+    }
+    if (clients.apple) loadSdk('https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js', 'hvAppleSdk').catch(() => {});
+  }
+  function stripLegal(html) {
+    return String(html || '')
+      .replace(/<!doctype[^>]*>/i, '')
+      .replace(/<meta[^>]*>/gi, '')
+      .replace(/<title>[\s\S]*?<\/title>/i, '')
+      .replace(/<style>[\s\S]*?<\/style>/i, '');
+  }
+  async function openLegal(kind) {
+    const privacy = kind === 'privacy';
+    if (legalTitle) legalTitle.textContent = privacy ? 'Chính sách bảo mật' : 'Thỏa thuận người dùng';
+    if (legalBox) legalBox.hidden = false;
+    const key = privacy ? 'privacy' : 'terms';
+    const src = privacy ? 'assets/legal/chinh-sach.html' : 'assets/legal/thoa-thuan.html';
+    if (legalCache[key]) {
+      if (legalBody) legalBody.innerHTML = legalCache[key];
+      return;
+    }
+    if (legalBody) legalBody.innerHTML = '<p>Đang tải điều khoản…</p>';
+    try {
+      const t = stripLegal(await fetch(src).then(r => r.text()));
+      legalCache[key] = t;
+      if (legalBody) legalBody.innerHTML = t;
+    } catch {
+      if (legalBody) legalBody.innerHTML = '<p>Không tải được bản điều khoản. Thử lại.</p>';
+    }
+  }
 
   function setErr(msg) {
     errEl.hidden = !msg;
@@ -268,12 +322,53 @@
     }
   }
   async function startOauth(kind) {
-    const panel = [...root.querySelectorAll('[data-panel]')].find(el => !el.hidden);
-    if (panel && panel.querySelector('[data-terms]') && !termsOk()) {
+    if (!termsOk()) {
       setErr('Cần đồng ý Thỏa thuận người dùng và Chính sách bảo mật.');
       return;
     }
-    if (providers[kind]) {
+    if (kind === 'google' && clients.google && window.google && window.google.accounts && window.google.accounts.oauth2) {
+      window.google.accounts.oauth2.initCodeClient({
+        client_id: clients.google,
+        scope: 'openid email profile',
+        ux_mode: 'popup',
+        callback: async (response) => {
+          if (!response || !response.code) return;
+          try {
+            const j = await postAuth('/api/auth/oauth/google/code', { code: response.code });
+            await applyAuth(j);
+          } catch (e) { setErr((e && e.message) || 'Google từ chối.'); }
+        }
+      }).requestCode();
+      return;
+    }
+    if (kind === 'facebook' && clients.facebook && window.FB && typeof window.FB.login === 'function') {
+      window.FB.login(async function (response) {
+        const token = response && response.authResponse && response.authResponse.accessToken;
+        if (!token) return;
+        try {
+          const j = await postAuth('/api/auth/oauth/facebook/token', { accessToken: token });
+          await applyAuth(j);
+        } catch (e) { setErr((e && e.message) || 'Facebook từ chối.'); }
+      }, { scope: 'public_profile,email' });
+      return;
+    }
+    if (kind === 'apple' && clients.apple && window.AppleID && window.AppleID.auth) {
+      try {
+        window.AppleID.auth.init({
+          clientId: clients.apple,
+          scope: 'name email',
+          redirectURI: origin() + '/api/auth/oauth/apple/callback',
+          usePopup: true
+        });
+        const res = await window.AppleID.auth.signIn();
+        const idToken = res && res.authorization && res.authorization.id_token;
+        if (!idToken) throw new Error('Apple không trả mã.');
+        const j = await postAuth('/api/auth/oauth/apple/token', { id_token: idToken });
+        await applyAuth(j);
+      } catch (e) { setErr((e && e.message) || 'Apple từ chối.'); }
+      return;
+    }
+    if (providers[kind] || clients[kind]) {
       location.href = origin() + '/api/auth/oauth/' + kind;
       return;
     }
@@ -290,19 +385,14 @@
   root.querySelectorAll('[data-legal]').forEach(btn => {
     btn.addEventListener('click', ev => {
       ev.preventDefault();
-      const kind = btn.getAttribute('data-legal');
-      const terms = kind === 'privacy'
-        ? { title: 'Chính sách bảo mật', src: 'assets/legal/chinh-sach.html' }
-        : { title: 'Thỏa thuận người dùng', src: 'assets/legal/thoa-thuan.html' };
-      if (legalTitle) legalTitle.textContent = terms.title;
-      if (legalFrame) legalFrame.src = terms.src;
-      if (legalBox) legalBox.hidden = false;
+      ev.stopPropagation();
+      openLegal(btn.getAttribute('data-legal'));
     });
   });
   root.querySelectorAll('[data-legal-close]').forEach(btn => {
     btn.addEventListener('click', () => {
       if (legalBox) legalBox.hidden = true;
-      if (legalFrame) legalFrame.src = 'about:blank';
+      if (legalBody) legalBody.innerHTML = '';
     });
   });
   root.querySelectorAll('[data-eye]').forEach(btn => {
@@ -320,6 +410,7 @@
     });
   });
   root.querySelector('#hvLoginContinue').addEventListener('click', () => {
+    if (!termsOk()) { setErr('Cần đồng ý Thỏa thuận người dùng và Chính sách bảo mật.'); return; }
     if (hasSession()) enterGame();
     else enterGuest();
   });
@@ -391,8 +482,12 @@
 
   fetch(origin() + '/api/health').then(r => r.json()).then(j => {
     providers = Object.assign(providers, j && j.providers);
+    clients = Object.assign(clients, j && j.clients);
     if (j && j.oauth) providers.google = true;
+    preloadOauthSdk();
   }).catch(() => {});
+  fetch('assets/legal/thoa-thuan.html').then(r => r.text()).then(t => { legalCache.terms = stripLegal(t); }).catch(() => {});
+  fetch('assets/legal/chinh-sach.html').then(r => r.text()).then(t => { legalCache.privacy = stripLegal(t); }).catch(() => {});
 
   if (typeof navTo === 'function') {
     const baseNav = navTo;

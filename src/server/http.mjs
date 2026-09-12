@@ -49,6 +49,10 @@ async function readBody(req) {
   if (!chunks.length) return {};
   const raw = Buffer.concat(chunks.map(c => Buffer.isBuffer(c) ? c : Buffer.from(c))).toString('utf8');
   if (!raw) return {};
+  const ctype = String((req.headers && (req.headers['content-type'] || req.headers['Content-Type'])) || '');
+  if (ctype.includes('application/x-www-form-urlencoded')) {
+    return Object.fromEntries(new URLSearchParams(raw));
+  }
   try { return JSON.parse(raw); } catch { return {}; }
 }
 

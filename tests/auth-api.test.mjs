@@ -13,6 +13,8 @@ function app(extra = {}) {
     now: extra.now || (() => NOW),
     publicBase: 'https://luc-than.vercel.app',
     google: extra.google || { clientId: 'cid.apps.googleusercontent.com', clientSecret: 'csec' },
+    facebook: extra.facebook || {},
+    apple: extra.apple || {},
     fetchImpl: extra.fetchImpl
   });
 }
@@ -121,6 +123,31 @@ test('L74-T4b: OAuth is disabled when Google env is missing', async () => {
   assert.equal(health.json.oauth, false);
   const start = await json(handle, 'GET', '/api/auth/oauth/google');
   assert.equal(start.status, 501);
+});
+
+test('L74-T4c: Facebook token login and public client ids on health', async () => {
+  const fetchImpl = async (url) => {
+    const href = String(url);
+    if (href.includes('debug_token')) {
+      return { ok: true, json: async () => ({ data: { is_valid: true, app_id: 'fb-app' } }) };
+    }
+    if (href.includes('graph.facebook.com/me')) {
+      return { ok: true, json: async () => ({ id: '1001', name: 'Yen', email: 'yen.fb@example.com' }) };
+    }
+    throw new Error('unexpected fetch ' + href);
+  };
+  const handle = app({
+    facebook: { appId: 'fb-app', appSecret: 'fb-sec' },
+    fetchImpl
+  });
+  const health = await json(handle, 'GET', '/api/health');
+  assert.equal(health.json.providers.facebook, true);
+  assert.equal(health.json.clients.facebook, 'fb-app');
+  const login = await json(handle, 'POST', '/api/auth/oauth/facebook/token', { body: { accessToken: 'user-token' } });
+  assert.equal(login.status, 200);
+  assert.equal(typeof login.json.token, 'string');
+  const me = await json(handle, 'GET', '/api/auth/me', { token: login.json.token });
+  assert.equal(me.json.email, 'yen.fb@example.com');
 });
 
 test('L74-T5: profile, rivals, chat, leaderboard, arena swap match live client', async () => {
