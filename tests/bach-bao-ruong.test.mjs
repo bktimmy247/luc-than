@@ -50,9 +50,12 @@ test('L109: cược 2/10/50, sao nhân, chế sò Tinh/Hoạt, shop điểm', ()
   assert.equal(BBR_UNLOCK.b, 10);
   assert.match(ui, /so-icon\.jpg/);
   assert.match(ui, /S\+/);
-  assert.equal(BBR_BOARD.length, 24);
+  assert.equal(BBR_BOARD.length, 22);
   assert.equal(BBR_BOARD.filter(c => c.t === 'so').length, 0);
-  for (const t of ['gold', 'gems', 'tinh', 'hoat', 'sh_ss', 'sh_ssr', 'chest', 'supreme']) {
+  assert.ok(BBR_BOARD.filter(c => c.t === 'supreme').every(c => c.n === 1));
+  assert.equal(BBR_BOARD.filter(c => c.t === 'supreme').length, 2);
+  assert.ok(BBR_BOARD.filter(c => c.t === 'chest').every(c => c.n === 1));
+  for (const t of ['gold', 'gems', 'tinh', 'hoat', 'sh_ss', 'sh_ssr']) {
     assert.deepEqual([...new Set(BBR_BOARD.filter(c => c.t === t).map(c => c.n))].sort(), [1, 2, 3]);
   }
   const conv = convertBbr({ so: 0, bachBao: { pending: { t: 'gold', stars: 3 }, bet: 2 } }, { day: 1 });
@@ -62,7 +65,7 @@ test('L109: cược 2/10/50, sao nhân, chế sò Tinh/Hoạt, shop điểm', ()
   assert.match(ui, /spinDelay/);
   assert.match(ui, /gold\.png/);
   assert.match(ui, /supreme\.png/);
-  assert.match(ui, /hv-bbr-stack/);
+  assert.doesNotMatch(ui, /<small>\$\{c\.n\}<\/small>/);
   assert.match(ui, /data-bbr-convert/);
   assert.match(ui, /hvCraftSo/);
   assert.doesNotMatch(ui, /data-bbr-craft/);

@@ -16,18 +16,18 @@
   };
   const BOARD = (typeof BBR_BOARD !== 'undefined') ? BBR_BOARD : [
     { t: 'tinh', n: 1 }, { t: 'gold', n: 2 }, { t: 'gold', n: 1 },
-    { t: 'supreme', n: 1 }, { t: 'hoat', n: 1 }, { t: 'gold', n: 3 },
-    { t: 'gems', n: 2 }, { t: 'gems', n: 3 },
-    { t: 'gems', n: 1 }, { t: 'tinh', n: 2 }, { t: 'hoat', n: 2 }, { t: 'sh_ssr', n: 1 },
-    { t: 'sh_ss', n: 1 }, { t: 'sh_ss', n: 3 }, { t: 'chest', n: 3 },
-    { t: 'supreme', n: 2 }, { t: 'supreme', n: 3 }, { t: 'chest', n: 1 },
-    { t: 'chest', n: 2 }, { t: 'sh_ss', n: 2 },
-    { t: 'hoat', n: 3 }, { t: 'tinh', n: 3 }, { t: 'sh_ssr', n: 2 }, { t: 'sh_ssr', n: 3 }
+    { t: 'supreme', n: 1 },
+    { t: 'hoat', n: 1 }, { t: 'gold', n: 1 }, { t: 'gems', n: 3 },
+    { t: 'gems', n: 1 }, { t: 'sh_ss', n: 1 }, { t: 'tinh', n: 2 }, { t: 'chest', n: 1 },
+    { t: 'sh_ssr', n: 3 }, { t: 'sh_ss', n: 3 }, { t: 'sh_ssr', n: 1 },
+    { t: 'supreme', n: 1 },
+    { t: 'hoat', n: 2 }, { t: 'gems', n: 2 }, { t: 'sh_ss', n: 2 },
+    { t: 'hoat', n: 3 }, { t: 'gold', n: 3 }, { t: 'sh_ssr', n: 2 }, { t: 'tinh', n: 3 }
   ];
   const RING = [
-    [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1],
-    [8, 2], [8, 3], [8, 4], [8, 5],
-    [8, 6], [7, 6], [6, 6], [5, 6], [4, 6], [3, 6], [2, 6], [1, 6],
+    [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1],
+    [7, 2], [7, 3], [7, 4], [7, 5],
+    [7, 6], [6, 6], [5, 6], [4, 6], [3, 6], [2, 6], [1, 6],
     [1, 5], [1, 4], [1, 3], [1, 2]
   ];
   const SO_CV = {
@@ -136,10 +136,10 @@
 
   function spinDelay(k, total) {
     const t = k / Math.max(1, total - 1);
-    if (t < 0.2) return 210 - t * 800;
-    if (t < 0.62) return 28;
-    const u = (t - 0.62) / 0.38;
-    return 28 + u * u * 260;
+    if (t < 0.22) return 340 - t * 900;
+    if (t < 0.58) return 90;
+    const u = (t - 0.58) / 0.42;
+    return 90 + u * u * 360;
   }
 
   async function runSpin() {
@@ -151,7 +151,7 @@
     const idx = Math.floor(Math.random() * BOARD.length);
     const n = BOARD.length;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const total = reduced ? Math.max(8, idx + 1) : (n * 3 + idx + 1);
+    const total = reduced ? Math.max(8, idx + 1) : (n * 2 + idx + 1);
     for (let k = 0; k < total; k++) {
       light(k % n);
       await delay(reduced ? 70 : spinDelay(k, total));
@@ -307,7 +307,7 @@
             const hot = pend && pend.t === c.t && pend.n === c.n;
             const kind = c.t === 'supreme' ? ' is-sup' : (c.t === 'chest' ? ' is-chest' : '');
             return `<button type="button" class="hv-bbr-cell${hot ? ' is-win' : ''}${kind}" data-bbr-cell="${i}" style="grid-column:${pos[0]};grid-row:${pos[1]}" disabled>
-              ${cellFace(c)}<small>${c.n}</small>
+              ${cellFace(c)}
             </button>`;
           }).join('')}
           <div class="hv-bbr-hub">
