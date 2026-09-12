@@ -1,3 +1,7 @@
+## 12/09/2026 tối — TKT-0065 Tháp trận NPC REVIEW
+
+Wrap `startTower`: 6 NPC unique roster 12 + `runBattle('__tower')` iframe. Cấm auto-win / `towerPowerWinReport` trên path live. Power thấp vẫn vào trận (toast). L65-T1…T4 + Chrome 390/768 PASS. Safari NOT_RUN. Không merge tới `live`.
+
 ## 12/09/2026 tối — Wave J tickets + handoff
 
 Owner hết quota session. TKT-0076 Neon READY · TKT-0077 OAuth WAITING_OWNER · TKT-0078 alias WAITING_QUOTA. Prompt `docs/AGENT-PROMPT.md`. Việc kế agent mới: TKT-0065.
