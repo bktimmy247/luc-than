@@ -23,4 +23,25 @@ Người chơi là **Người Giữ Ấn**. Ông Hàng Phở gánh nồi — n�
 
 ## Giữ nguyên
 
-12 tướng, 6 trận/chương, thưởng, battleId. Chỉ đổi tên, mô tả, lời dẫn.
+## Ải tự sinh + thưởng tăng dần
+
+Mỗi ấn = **18 ải**. 6 ấn × 18 = **108 ải** chính tuyến. Biên Niên+ chơi lại, quái mạnh hơn theo cycle.
+
+| Loại ải | Khi nào | Nguồn quái |
+|---|---|---|
+| Thường | ải 1–17 | Clone trận gốc chương đó, scale HP/ATK |
+| Mini-boss | mỗi 6 ải | Clone boss chương |
+| Boss ấn | ải 18 | Boss gốc chương, scale mạnh nhất |
+
+Công thức sức mạnh: `1 + chương×0.22 + ải×0.05`
+
+Thưởng mỗi ải thắng:
+- Vàng: `80 × (1 + chương×0.4 + ải×0.08)`
+- Ngọc: mỗi 5 ải (không phải ải cuối)
+- Mảnh: mỗi 4 ải
+- Ải 18: thưởng chương gốc (endChapter) — không cộng mảnh generator
+
+Cốt thoại chỉ ở đầu/cuối ấn. Ải giữa là chiến đấu, không cắt VN.
+
+Wave sau: 12 ấn, ải phụ, 72 tướng.
+

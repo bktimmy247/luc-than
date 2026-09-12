@@ -76,7 +76,95 @@
     });
   }
 
+  const SEAL_STAGES = 18;
+
+  function mul(n, m) {
+    return Math.max(1, Math.round(Number(n || 0) * m));
+  }
+
+  function cloneWave(foes, ch, stage, tag) {
+    const m = 1 + ch * 0.22 + stage * 0.05;
+    return (foes || []).map((f, i) => ({
+      ...f,
+      id: tag + '_' + i,
+      stats: {
+        hp: mul(f.stats && f.stats.hp, m),
+        atk: mul(f.stats && f.stats.atk, m),
+        def: mul(f.stats && f.stats.def, m * 0.92),
+        spd: (f.stats && f.stats.spd) || 90
+      }
+    }));
+  }
+
+  function stageLoot(ch, stage) {
+    const last = stage === SEAL_STAGES - 1;
+    return {
+      gold: Math.round(80 * (1 + ch * 0.4 + stage * 0.08)),
+      gems: ((stage + 1) % 5 === 0 && !last) ? (6 + ch * 2) : 0,
+      shards: (!last && (stage + 1) % 4 === 0) ? (4 + ch) : 0
+    };
+  }
+
+  function grantLoot(loot) {
+    if (typeof P !== 'object' || !loot) return;
+    if (loot.gold) P.gold = (P.gold || 0) + loot.gold;
+    if (loot.gems) P.gems = (P.gems || 0) + loot.gems;
+    if (loot.shards && DATA && DATA.heroes) {
+      const pool = Object.keys(DATA.heroes);
+      const hid = pool[(Math.random() * pool.length) | 0];
+      P.shards = P.shards || {};
+      P.shards[hid] = (P.shards[hid] || 0) + loot.shards;
+    }
+    if (typeof persist === 'function') persist();
+    if (typeof refreshResbar === 'function') refreshResbar();
+  }
+
+  function expandSeals() {
+    if (typeof DATA !== 'object' || !DATA.encounters) return;
+    if (typeof chapterBattleSequence !== 'function') return;
+    const baseSeq = chapterBattleSequence;
+    chapterBattleSequence = function lucThanSealSequence(idx) {
+      const ch = Math.max(0, Math.min(5, Number(idx) || 0));
+      const authored = baseSeq(ch) || [];
+      const templates = authored.map(id => DATA.encounters[id]).filter(Boolean);
+      const fallback = DATA.encounters.luyen_tap || DATA.encounters.ch01_fight_street_mobs || [];
+      const out = [];
+      for (let s = 0; s < SEAL_STAGES; s++) {
+        const id = 'lt_seal_' + ch + '_' + s;
+        if (!DATA.encounters[id]) {
+          const isBoss = s === SEAL_STAGES - 1 || (s + 1) % 6 === 0;
+          const src = isBoss && templates.length
+            ? templates[templates.length - 1]
+            : (templates[s % Math.max(1, templates.length)] || fallback);
+          DATA.encounters[id] = cloneWave(src, ch, s, id);
+        }
+        out.push(id);
+      }
+      return out;
+    };
+    if (typeof runBattle === 'function') {
+      const baseBattle = runBattle;
+      runBattle = function runBattleWithSealLoot(battleId, cb) {
+        return baseBattle(battleId, win => {
+          if (win && typeof ST === 'object' && ST.mode === 'campaign') {
+            const ch = Number(ST.chapterIdx || 0);
+            const s = Number(ST.campaignBattleIndex || 0);
+            const loot = stageLoot(ch, s);
+            grantLoot(loot);
+            if (typeof toast === 'function') {
+              toast('Ải ' + (s + 1) + '/' + SEAL_STAGES + ' · +🪙' + loot.gold
+                + (loot.gems ? ' +💎' + loot.gems : '')
+                + (loot.shards ? ' +🧩' + loot.shards : ''));
+            }
+          }
+          if (typeof cb === 'function') cb(win);
+        });
+      };
+    }
+  }
+
   patchData();
+  expandSeals();
   paintBrand();
 
   const login = document.getElementById('hvLoginRoot');

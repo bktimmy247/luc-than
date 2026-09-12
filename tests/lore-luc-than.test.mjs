@@ -22,6 +22,10 @@ test('L108: Lục Thần lore overlay — sáu ấn, không sửa index.html', (
   assert.match(lane, /lore-luc-than-v1/);
   assert.match(build, /tkt-0108-lore/);
   assert.ok(build.indexOf('tkt-0108-lore') > build.indexOf('tkt-0083-profile'));
-  assert.match(lore, /sáu ấn/i);
+  assert.match(ui, /SEAL_STAGES = 18/);
+  assert.match(ui, /lt_seal_/);
+  assert.match(ui, /chapterBattleSequence/);
+  assert.match(ui, /stageLoot/);
+  assert.match(lore, /18 ải/);
   assert.doesNotMatch(read('index.html').slice(0, 200), /id="hv-lore-js"/);
 });
