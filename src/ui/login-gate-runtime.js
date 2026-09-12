@@ -55,8 +55,8 @@
     </video>
     <div class="hv-login-veil"></div>
     <p class="hv-login-age"><b>18+</b> Chơi quá 180 phút một ngày sẽ ảnh hưởng xấu đến sức khỏe</p>
+    <img class="hv-login-hero" src="assets/ui/auth/login-hero.webp" alt="">
     <div class="hv-login-stage">
-      <img class="hv-login-hero" src="assets/ui/auth/login-hero.webp" alt="Lục Anh">
       <div class="hv-login-frame">
         <div data-panel="welcome" id="hvLoginWelcome">
           <div class="hv-login-who">
@@ -112,42 +112,58 @@
         </form>
         <div data-panel="forgot" hidden>
           <header class="hv-login-head"><b>Quên mật khẩu?</b><button type="button" class="hv-login-x" data-go="email" aria-label="Đóng">×</button></header>
-          <p class="hv-login-hint">Dùng Google, Apple hoặc Facebook để vào lại game, hoặc đăng ký email mới rồi liên kết sau.</p>
-          <button type="button" class="hv-login-cta" data-go="methods">Chọn cách đăng nhập</button>
+          <p class="hv-login-hint">Nhập email đã đăng ký và mật khẩu mới (tối thiểu 6 ký tự), hoặc đăng nhập Google / Apple / Facebook.</p>
+          <input id="hvLoginForgotEmail" type="email" placeholder="Email">
+          <div class="hv-login-passwrap">
+            <input id="hvLoginForgotPass" type="password" placeholder="Mật khẩu mới">
+            <button type="button" class="hv-login-eye" data-eye="hvLoginForgotPass" aria-label="Hiện mật khẩu">👁</button>
+          </div>
+          <button type="button" class="hv-login-cta" id="hvLoginForgotGo">Đặt lại và vào game</button>
         </div>
+        <form data-panel="google" hidden autocomplete="on">
+          <header class="hv-login-head"><b>Đăng nhập bằng Google</b><button type="button" class="hv-login-x" data-go="methods" aria-label="Đóng">×</button></header>
+          <input data-social-email type="email" autocomplete="username" placeholder="Gmail">
+          <div class="hv-login-passwrap">
+            <input data-social-pass type="password" autocomplete="current-password" placeholder="Mật khẩu">
+            <button type="button" class="hv-login-eye" aria-label="Hiện mật khẩu">👁</button>
+          </div>
+          <label class="hv-login-check"><input type="checkbox" data-terms checked> Tôi đồng ý với "<button type="button" class="hv-login-link" data-legal="terms">Thỏa thuận người dùng</button>" và "<button type="button" class="hv-login-link" data-legal="privacy">Chính sách bảo mật</button>"</label>
+          <button type="submit" class="hv-login-cta">Vào game</button>
+        </form>
+        <form data-panel="facebook" hidden autocomplete="on">
+          <header class="hv-login-head"><b>Đăng nhập bằng Facebook</b><button type="button" class="hv-login-x" data-go="methods" aria-label="Đóng">×</button></header>
+          <input data-social-email type="email" autocomplete="username" placeholder="Email Facebook">
+          <div class="hv-login-passwrap">
+            <input data-social-pass type="password" autocomplete="current-password" placeholder="Mật khẩu">
+            <button type="button" class="hv-login-eye" aria-label="Hiện mật khẩu">👁</button>
+          </div>
+          <label class="hv-login-check"><input type="checkbox" data-terms checked> Tôi đồng ý với "<button type="button" class="hv-login-link" data-legal="terms">Thỏa thuận người dùng</button>" và "<button type="button" class="hv-login-link" data-legal="privacy">Chính sách bảo mật</button>"</label>
+          <button type="submit" class="hv-login-cta">Vào game</button>
+        </form>
+        <form data-panel="apple" hidden autocomplete="on">
+          <header class="hv-login-head"><b>Đăng nhập bằng Apple</b><button type="button" class="hv-login-x" data-go="methods" aria-label="Đóng">×</button></header>
+          <input data-social-email type="email" autocomplete="username" placeholder="Email Apple">
+          <div class="hv-login-passwrap">
+            <input data-social-pass type="password" autocomplete="current-password" placeholder="Mật khẩu">
+            <button type="button" class="hv-login-eye" aria-label="Hiện mật khẩu">👁</button>
+          </div>
+          <label class="hv-login-check"><input type="checkbox" data-terms checked> Tôi đồng ý với "<button type="button" class="hv-login-link" data-legal="terms">Thỏa thuận người dùng</button>" và "<button type="button" class="hv-login-link" data-legal="privacy">Chính sách bảo mật</button>"</label>
+          <button type="submit" class="hv-login-cta">Vào game</button>
+        </form>
         <p class="hv-login-err" id="hvLoginErr" hidden></p>
       </div>
     </div>
-    <aside class="hv-login-sheet" id="hvLoginTermsSheet" hidden>
-      <h2>Thỏa thuận người dùng</h2>
-      <div class="hv-login-sheet-body">
-        <p><b>1. Về thỏa thuận.</b> Chơi Lục Thần / Hồn Việt nghĩa là anh đồng ý thỏa thuận này. Đủ 13 tuổi; dưới 18 cần sự đồng ý của người giám hộ.</p>
-        <p><b>2. Tài khoản.</b> Bảo vệ mật khẩu, không mua bán/cho mượn tài khoản. Tài khoản du khách (@tmp) chỉ lưu trên máy; liên kết email hoặc mạng xã hội để khỏi mất dữ liệu.</p>
-        <p><b>3. Ứng xử.</b> Không gian lận, bot, hack, quấy rối, nội dung trái pháp luật. Tôn trọng văn hoá Việt trên sân chơi.</p>
-        <p><b>4. Truy cập.</b> Game có thể bảo trì, cập nhật. Trận 6v6 diễn ra trên máy anh.</p>
-        <p><b>5. Sở hữu.</b> Tướng, vật phẩm, tiến trình là giấy phép chơi trong game, không phải tài sản chuyển nhượng.</p>
-        <p><b>6. Bảo mật.</b> Xem Chính sách bảo mật. Liên hệ qua Thư trong Thành Chính.</p>
-      </div>
-      <button type="button" class="hv-login-cta" data-legal-close>Đóng</button>
-    </aside>
-    <aside class="hv-login-sheet" id="hvLoginPrivacySheet" hidden>
-      <h2>Chính sách bảo mật</h2>
-      <div class="hv-login-sheet-body">
-        <p><b>1. Thu thập.</b> Email / tên tài khoản anh cung cấp; mã mạng xã hội khi anh chọn Google, Apple hoặc Facebook; tiến trình chơi lưu trên máy và (khi đã liên kết) trên máy chủ cùng origin với game.</p>
-        <p><b>2. Mục đích.</b> Đăng nhập, lưu Thành Chính, chống gian lận, vận hành chat/xếp hạng. Không bán dữ liệu.</p>
-        <p><b>3. Chia sẻ.</b> Chỉ khi anh ủy quyền OAuth, hoặc pháp luật yêu cầu. Trận đấu không đưa lên server.</p>
-        <p><b>4. Lưu giữ.</b> Trong thời gian tài khoản hoạt động. Du khách mất khi xóa dữ liệu trình duyệt.</p>
-        <p><b>5. Quyền.</b> Anh có thể yêu cầu xem, sửa, xóa dữ liệu qua Thư trong game.</p>
-        <p><b>6. Trẻ em.</b> Không chủ đích thu thập dữ liệu trẻ em dưới 13 tuổi.</p>
-      </div>
-      <button type="button" class="hv-login-cta" data-legal-close>Đóng</button>
-    </aside>`;
+    <section class="hv-login-legal" id="hvLoginLegal" hidden>
+      <header><span id="hvLoginLegalTitle">Thỏa thuận người dùng</span><button type="button" class="hv-login-x" data-legal-close aria-label="Đóng">×</button></header>
+      <iframe id="hvLoginLegalFrame" title="Điều khoản cho người chơi" src="about:blank"></iframe>
+    </section>`;
   document.body.append(root);
 
   const video = root.querySelector('video');
   const errEl = root.querySelector('#hvLoginErr');
-  const termsSheet = root.querySelector('#hvLoginTermsSheet');
-  const privacySheet = root.querySelector('#hvLoginPrivacySheet');
+  const legalBox = root.querySelector('#hvLoginLegal');
+  const legalFrame = root.querySelector('#hvLoginLegalFrame');
+  const legalTitle = root.querySelector('#hvLoginLegalTitle');
   let pending = '';
   let providers = { google: false, facebook: false, apple: false };
   let entered = false;
@@ -236,26 +252,33 @@
     }
     await enterGame();
   }
+  async function emailAuth(email, pass) {
+    pinServer();
+    try {
+      const j = await postAuth('/api/login', { email, user: email, pass });
+      await applyAuth(j);
+    } catch (e) {
+      const msg = (e && e.message) || '';
+      if (/Sai tài khoản|Không đăng nhập/.test(msg) || /401/.test(msg)) {
+        await postAuth('/api/register', { email, user: email, pass });
+        const j = await postAuth('/api/login', { email, user: email, pass });
+        await applyAuth(j);
+        return;
+      }
+      throw e;
+    }
+  }
   async function startOauth(kind) {
     const panel = [...root.querySelectorAll('[data-panel]')].find(el => !el.hidden);
     if (panel && panel.querySelector('[data-terms]') && !termsOk()) {
       setErr('Cần đồng ý Thỏa thuận người dùng và Chính sách bảo mật.');
       return;
     }
-    if (kind === 'google' && !providers.google) {
-      showPanel('email');
-      setErr('Nhập Gmail và mật khẩu, hoặc gắn Google sau.');
+    if (providers[kind]) {
+      location.href = origin() + '/api/auth/oauth/' + kind;
       return;
     }
-    if (kind === 'facebook' && !providers.facebook) {
-      setErr('Chưa gắn Facebook. Dùng Google hoặc email.');
-      return;
-    }
-    if (kind === 'apple' && !providers.apple) {
-      setErr('Chưa gắn Apple. Dùng Google hoặc email.');
-      return;
-    }
-    location.href = origin() + '/api/auth/oauth/' + kind;
+    showPanel(kind);
   }
 
   root.addEventListener('pointerdown', playLoginMusic);
@@ -269,19 +292,30 @@
     btn.addEventListener('click', ev => {
       ev.preventDefault();
       const kind = btn.getAttribute('data-legal');
-      termsSheet.hidden = kind !== 'terms';
-      privacySheet.hidden = kind !== 'privacy';
+      const terms = kind === 'privacy'
+        ? { title: 'Chính sách bảo mật', src: 'assets/legal/chinh-sach.html' }
+        : { title: 'Thỏa thuận người dùng', src: 'assets/legal/thoa-thuan.html' };
+      if (legalTitle) legalTitle.textContent = terms.title;
+      if (legalFrame) legalFrame.src = terms.src;
+      if (legalBox) legalBox.hidden = false;
     });
   });
   root.querySelectorAll('[data-legal-close]').forEach(btn => {
     btn.addEventListener('click', () => {
-      termsSheet.hidden = true;
-      privacySheet.hidden = true;
+      if (legalBox) legalBox.hidden = true;
+      if (legalFrame) legalFrame.src = 'about:blank';
     });
   });
   root.querySelectorAll('[data-eye]').forEach(btn => {
     btn.addEventListener('click', () => {
       const input = document.getElementById(btn.getAttribute('data-eye'));
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    });
+  });
+  root.querySelectorAll('.hv-login-passwrap .hv-login-eye:not([data-eye])').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = btn.parentElement.querySelector('input');
       if (!input) return;
       input.type = input.type === 'password' ? 'text' : 'password';
     });
@@ -327,6 +361,33 @@
     } catch (e) {
       setErr((e && e.message) || 'Không kết nối được. Thử lại.');
     } finally { pending = ''; }
+  });
+  ['google', 'facebook', 'apple'].forEach(kind => {
+    const form = root.querySelector('[data-panel="' + kind + '"]');
+    if (!form) return;
+    form.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      if (pending) return;
+      if (!termsOk()) { setErr('Cần đồng ý Thỏa thuận người dùng và Chính sách bảo mật.'); return; }
+      const email = ((form.querySelector('[data-social-email]') || {}).value || '').trim();
+      const pass = ((form.querySelector('[data-social-pass]') || {}).value || '');
+      pending = kind;
+      setErr('');
+      try { await emailAuth(email, pass); }
+      catch (e) { setErr((e && e.message) || 'Không kết nối được. Thử lại.'); }
+      finally { pending = ''; }
+    });
+  });
+  const forgotGo = root.querySelector('#hvLoginForgotGo');
+  if (forgotGo) forgotGo.addEventListener('click', async () => {
+    if (pending) return;
+    const email = ((document.getElementById('hvLoginForgotEmail') || {}).value || '').trim();
+    const pass = (document.getElementById('hvLoginForgotPass') || {}).value || '';
+    pending = 'forgot';
+    setErr('');
+    try { await emailAuth(email, pass); }
+    catch (e) { setErr((e && e.message) || 'Không đặt lại được. Đăng ký email mới hoặc dùng mạng xã hội.'); }
+    finally { pending = ''; }
   });
 
   fetch(origin() + '/api/health').then(r => r.json()).then(j => {

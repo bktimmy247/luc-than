@@ -27,6 +27,11 @@ test('L75-T1: login gate wraps navTo, mounts overlay, no document click', () => 
   assert.match(ui, /playBgm\(['"]maincity['"]\)/);
   assert.match(ui, /Tạo tài khoản xong/);
   assert.match(ui, /@tmp/);
+  assert.match(ui, /assets\/legal\/thoa-thuan\.html/);
+  assert.match(ui, /assets\/legal\/chinh-sach\.html/);
+  assert.match(ui, /data-panel="google"/);
+  assert.match(ui, /data-panel="facebook"/);
+  assert.match(ui, /data-panel="apple"/);
   assert.doesNotMatch(ui, /document\.addEventListener\(['"]click['"]/);
   assert.doesNotMatch(ui, /campaign-scene/);
   assert.doesNotMatch(ui, /Samkok|rhinosunion|Watt Games/i);
@@ -37,7 +42,14 @@ test('L75-T2: video + poster exist and CSS covers the viewport', () => {
   assert.match(css, /#hvLoginRoot\{[^}]*position:fixed;[^}]*inset:0/);
   assert.match(css, /z-index:\s*200/);
   assert.match(css, /login-bg\.mp4|hv-login-video/);
-  assert.match(css, /body\.login-gate-open\{filter:none/);
+  assert.match(css, /hv-login-hero\{[^}]*z-index:\s*1/);
+  assert.match(css, /hv-login-frame\{[^}]*z-index:\s*3/);
+  const legalT = join(root, 'assets/legal/thoa-thuan.html');
+  const legalP = join(root, 'assets/legal/chinh-sach.html');
+  assert.equal(existsSync(legalT), true);
+  assert.equal(existsSync(legalP), true);
+  assert.match(read('assets/legal/thoa-thuan.html'), /Thỏa thuận người dùng/);
+  assert.match(read('assets/legal/chinh-sach.html'), /Chính sách bảo mật/);
   const mp4 = join(root, 'assets/ui/auth/login-bg.mp4');
   const jpg = join(root, 'assets/ui/auth/login-bg.jpg');
   const hero = join(root, 'assets/ui/auth/login-hero.webp');
