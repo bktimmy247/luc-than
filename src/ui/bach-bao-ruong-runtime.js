@@ -16,16 +16,25 @@
     supreme: [0, 1, 1, 1, 2, 2, 3]
   };
   const TYPE_L = {
-    gold: 'Vàng', gems: 'Ngọc', so: 'Vỏ sò', tinh: 'Tinh', hoat: 'Hoạt',
-    stam: 'Tỉnh', sh_ss: 'Mảnh SS', sh_ssr: 'Mảnh SSR', chest: 'Rương Báu', supreme: 'Chí Bảo'
+    gold: 'Vàng', gems: 'Ngọc', so: 'Sò', tinh: 'Tinh', hoat: 'Hoạt',
+    stam: 'Tỉnh', sh_ss: 'Mảnh S', sh_ssr: 'Mảnh S+', chest: 'Rương Báu', supreme: 'Chí Bảo'
   };
+  const UNLOCK_AT = { b: 10, a: 20, s: 30, ss: 50, ssr: 50 };
+  const SO_IC = '<img class="hv-so-ic" src="assets/ui/festival/so-icon.jpg" alt="sò">';
+
+  function rarLabel(rar) {
+    if (rar === 'ssr' || rar === 'ss') return 'S+';
+    if (rar === 's') return 'S';
+    if (rar === 'a') return 'A';
+    return 'B';
+  }
   const SHOP = [
-    { id: 'ss8', pts: 100, sh_ss: 8, name: '8 mảnh SS' },
-    { id: 'ssr12', pts: 250, sh_ssr: 12, name: '12 mảnh SSR' },
+    { id: 'ss8', pts: 100, sh_ss: 8, name: '8 mảnh S' },
+    { id: 'ssr12', pts: 250, sh_ssr: 12, name: '12 mảnh S+' },
     { id: 'chest', pts: 400, chest: 1, name: 'Rương Báu' },
     { id: 'gems40', pts: 800, gems: 40, name: '40 Ngọc' },
     { id: 'supreme', pts: 1500, supreme: 1, name: 'Rương Chí Bảo' },
-    { id: 'ssr40', pts: 3000, sh_ssr: 40, name: '40 mảnh SSR' }
+    { id: 'ssr40', pts: 3000, sh_ssr: 40, name: '40 mảnh S+' }
   ];
 
   function st() {
@@ -38,6 +47,26 @@
     b.crafted = b.crafted || 0;
     b.supPity = b.supPity || 0;
     return b;
+  }
+
+  if (typeof giveHeroShards === 'function') {
+    giveHeroShards = function giveHeroShardsUnlock(rar, n) {
+      const pool = typeof rareHeroPool === 'function' ? rareHeroPool(rar) : [];
+      const id = (pool.length && typeof randOf === 'function')
+        ? randOf(pool)
+        : (DATA && DATA.heroes ? Object.keys(DATA.heroes)[0] : null);
+      if (!id) return n + ' mảnh ' + rarLabel(rar);
+      P.shards = P.shards || {};
+      P.shards[id] = (P.shards[id] || 0) + n;
+      let extra = '';
+      const need = UNLOCK_AT[rar] || 30;
+      if (P.heroes && P.heroes[id] && !P.heroes[id].owned && P.shards[id] >= need) {
+        P.heroes[id].owned = true;
+        P.shards[id] -= need;
+        extra = ' · mở tướng';
+      }
+      return n + ' mảnh ' + (DATA.heroes[id].name) + ' (' + rarLabel(rar) + ')' + extra;
+    };
   }
 
   function slots() {
@@ -78,7 +107,7 @@
     const b = st();
     const bet = b.bet || 2;
     const list = slots();
-    if ((P.so || 0) < bet) return { ok: false, msg: 'Không đủ vỏ sò. Cược ' + bet + '🐚.' };
+    if ((P.so || 0) < bet) return { ok: false, msg: 'Không đủ sò. Cược ' + bet + '.' };
     if (!list.length) return { ok: false, msg: 'Luân chưa sẵn.' };
     P.so -= bet;
     const idx = Math.floor(Math.random() * list.length);
@@ -149,7 +178,7 @@
     if (status) status.innerHTML = 'Dừng <strong>' + r.stars + '★ ' + r.z.l + '</strong> · ' + r.msg;
     if (btn) {
       btn.classList.remove('is-spinning', 'spinning');
-      btn.textContent = 'QUAY · ' + st().bet + '🐚';
+      btn.innerHTML = 'QUAY · ' + st().bet + ' ' + SO_IC;
       btn.disabled = (P.so || 0) < st().bet;
     }
     toast?.('🎡 ' + r.msg);
@@ -168,23 +197,23 @@
     if (b.supPity >= 8) { r = 99; b.supPity = 0; }
     let msg = '', ic = '👑';
     if (r < 50) {
-      msg = typeof giveHeroShards === 'function' ? giveHeroShards('ssr', 80) : '80 mảnh SSR';
+      msg = typeof giveHeroShards === 'function' ? giveHeroShards('ssr', 80) : '80 mảnh S+';
       ic = '🌟';
     } else if (r < 72) {
-      msg = typeof grantExtremeEquipment === 'function' ? grantExtremeEquipment(12) : 'SSR +12';
+      msg = typeof grantExtremeEquipment === 'function' ? grantExtremeEquipment(12) : 'S+ +12';
       ic = '⚔️';
     } else if (r < 87) {
       P.gems = (P.gems || 0) + 150;
       if (typeof giveHeroShards === 'function') giveHeroShards('ssr', 20);
-      msg = '💎150 + 20 mảnh SSR';
+      msg = '💎150 + 20 mảnh S+';
       ic = '💎';
     } else if (r < 95) {
-      msg = typeof grantExtremeEquipment === 'function' ? grantExtremeEquipment(15) : 'SSR +15';
+      msg = typeof grantExtremeEquipment === 'function' ? grantExtremeEquipment(15) : 'S+ +15';
       ic = '🗡️';
     } else {
       b.supPity = 0;
       P.gems = (P.gems || 0) + 200;
-      msg = (typeof giveHeroShards === 'function' ? giveHeroShards('ssr', 60) : '60 mảnh SSR') + ' + 💎200';
+      msg = (typeof giveHeroShards === 'function' ? giveHeroShards('ssr', 60) : '60 mảnh S+') + ' + 💎200';
       ic = '👑';
     }
     b.history = b.history || [];
@@ -216,7 +245,7 @@
     return [1, 2, 3, 4, 5, 6].map(s => {
       const g = qty('gold', s, bet);
       const on = last === s ? ' is-on' : '';
-      return '<li class="hv-bbr-star' + on + '">' + '★'.repeat(s) + ' · 🪙' + g + ' · 💎' + qty('gems', s, bet) + ' · 🐚' + qty('so', s, bet) + '</li>';
+      return '<li class="hv-bbr-star' + on + '">' + '★'.repeat(s) + ' · 🪙' + g + ' · 💎' + qty('gems', s, bet) + ' · ' + SO_IC + qty('so', s, bet) + '</li>';
     }).join('');
   }
 
@@ -227,8 +256,8 @@
       if (z) el.textContent = TYPE_L[z.t] || z.l;
     });
     document.querySelectorAll('.hv-fest-chest p').forEach((p, i) => {
-      if (i === 0) p.textContent = 'SS/SSR thường · trang bị +5';
-      if (i === 1) p.textContent = 'Hiếm: 80 SSR · +12/+15 · jackpot 💎200 · pity 8';
+      if (i === 0) p.textContent = 'Mảnh S/S+ · trang bị +5';
+      if (i === 1) p.textContent = 'Hiếm: 80 S+ · +12/+15 · jackpot 💎200 · pity 8';
     });
   }
 
@@ -258,7 +287,7 @@
             return;
           }
           P.tinh -= 25; P.hoat -= 25; P.so = (P.so || 0) + 10; b.crafted++;
-          persist?.(); refreshResbar?.(); toast?.('Chế 10🐚.');
+          persist?.(); refreshResbar?.(); toast?.('Chế 10 sò.');
           paintDesk();
           return;
         }
@@ -280,22 +309,25 @@
       });
     }
     const b = st();
-    desk.innerHTML = `<div class="hv-bbr-row"><b>Vỏ sò ${P.so || 0}</b><span>Hũ ${b.pool}</span><span>Điểm ${b.pts || 0}</span></div>
+    desk.innerHTML = `<div class="hv-bbr-row"><b>${SO_IC} ${P.so || 0}</b><span>Hũ ${b.pool}</span><span>Điểm ${b.pts || 0}</span></div>
       <div class="hv-bbr-bets">${BETS.map(n =>
-        `<button type="button" class="hv-bbr-bet${b.bet === n ? ' is-on' : ''}" data-bbr-bet="${n}">${n} 🐚</button>`
+        `<button type="button" class="hv-bbr-bet${b.bet === n ? ' is-on' : ''}" data-bbr-bet="${n}">${n} ${SO_IC}</button>`
       ).join('')}</div>
       <ul class="hv-bbr-stars">${starRows()}</ul>
-      <div class="hv-bbr-row"><button type="button" data-bbr-craft>Chế 10🐚 · 25⚗+25🔥 (${b.crafted || 0}/2)</button></div>
+      <div class="hv-bbr-row"><button type="button" data-bbr-craft>Chế 10 ${SO_IC} · 25⚗+25🔥 (${b.crafted || 0}/2)</button></div>
       <div class="hv-bbr-shop">${SHOP.map(it =>
         `<button type="button" data-bbr-buy="${it.id}">${it.name} · ${it.pts}đ</button>`
       ).join('')}</div>
-      <p class="hv-bbr-note">Cùng loại +1★. 3★ cộng điểm. Chí Bảo: pity 8 = jackpot.</p>`;
+      <p class="hv-bbr-note">Mở tướng: B 10 · A 20 · S 30 · S+ 50 mảnh. 6★ thêm 300.</p>`;
     const btn = document.querySelector('[data-fest-spin], #bbwSpin');
     if (btn) {
-      btn.textContent = 'QUAY · ' + b.bet + '🐚';
+      btn.innerHTML = 'QUAY · ' + b.bet + ' ' + SO_IC;
       btn.disabled = (P.so || 0) < b.bet;
     }
     relabelCells();
+    document.querySelectorAll('[data-fest-so]').forEach(el => {
+      el.innerHTML = SO_IC + ' ' + (P.so || 0);
+    });
   }
 
   function bindCapture(root) {
