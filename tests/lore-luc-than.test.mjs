@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const read = rel => readFileSync(join(root, rel), 'utf8');
+
+test('L108: Lục Thần lore overlay — sáu ấn, không sửa index.html', () => {
+  const ui = read('src/ui/lore-luc-than-runtime.js');
+  const css = read('src/ui/lore-luc-than.css');
+  const build = read('scripts/build-static.mjs');
+  const lane = read('scripts/lanes/tkt-0108-lore.mjs');
+  const lore = read('docs/COT-TRUYEN-LUC-THAN.md');
+  assert.match(ui, /Ấn Phố/);
+  assert.match(ui, /Lục Thần/);
+  assert.match(ui, /Kẻ Trộm Ấn/);
+  assert.match(ui, /document\.title = 'Lục Thần'/);
+  assert.doesNotMatch(ui, /document\.addEventListener\(['"](?:click|pointerdown|pointerup)/);
+  assert.match(css, /\.hv-lore-title/);
+  assert.match(lane, /lore-luc-than-v1/);
+  assert.match(build, /tkt-0108-lore/);
+  assert.ok(build.indexOf('tkt-0108-lore') > build.indexOf('tkt-0083-profile'));
+  assert.match(lore, /sáu ấn/i);
+  assert.doesNotMatch(read('index.html').slice(0, 200), /id="hv-lore-js"/);
+});
