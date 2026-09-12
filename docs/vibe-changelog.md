@@ -1,6 +1,10 @@
-## 12/09/2026 — Wave H TKT-0065…0073 coordinator READY
+## 12/09/2026 — TKT-0074 màn đăng nhập + tài khoản LIVE
 
-Owner «tổng huy động, tạo tkt chia agent». Stub `scripts/lanes/tkt-0065`…`0073` + ticket. P0: Tháp wrap `startTower` 6 NPC + iframe (cấm auto-win); nút Thành Chính chỗ thiếu. Hall Giáo Trường / Thử Thách / ấn D 3 tướng vàng. 4 WAITING_ASSET plug quái + NPC. Overlay chưa làm. Wave F #51 không trộn. Không merge tới `live`.
+Owner merge. Squash [#56](https://github.com/bktimmy247/luc-than/pull/56) → main `282df9d`. Overlay `#hvLoginRoot`, email/du khách, OAuth chờ App ID, điều khoản tiếng Việt. Wave F #51 không trộn.
+
+## 12/09/2026 — TKT-0074 tài khoản + API cùng Vercel REVIEW
+
+Owner: bật tài khoản, một project Vercel, user/pass + OAuth Google (email). Gateway `api/[...path].js` + wrap Trực Tuyến same-origin. Không sửa `index.html` / `battle.html`. Chưa live — cần env Neon + Google. Wave F #51 không trộn.
 
 ## 12/09/2026 — TKT-0061…0063 ấn UI skill seals LIVE
 

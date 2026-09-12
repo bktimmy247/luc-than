@@ -32,9 +32,9 @@ Board GitHub không có. File `tickets/TKT-00xx/ticket.md` là nguồn sự th�
 | TKT-0058 | G | Cốt truyện VN giả 3D overlay body | LIVE (#53) |
 | TKT-0059 | G | Trực Tuyến giả 3D overlay body | LIVE (#53) |
 | TKT-0060 | G | Trận Hình legacy giả 3D overlay body | LIVE (#53) |
-| TKT-0061 | G | Ấn kỹ năng UI Lạc Yên · Cung Thủ Tre · Cô Đào | READY (stub LIVE #52) |
-| TKT-0062 | G | Ấn kỹ năng UI Phong Tử · Thủy Nương · Hồng Liên | READY (stub LIVE #52) |
-| TKT-0063 | G | Ấn kỹ năng UI Thạch Quyền · Đình Lôi · Tố Điệp | READY (stub LIVE #52) |
+| TKT-0061 | G | Ấn kỹ năng UI Lạc Yên · Cung Thủ Tre · Cô Đào | LIVE (#54) |
+| TKT-0062 | G | Ấn kỹ năng UI Phong Tử · Thủy Nương · Hồng Liên | LIVE (#54) |
+| TKT-0063 | G | Ấn kỹ năng UI Thạch Quyền · Đình Lôi · Tố Điệp | LIVE (#54) |
 | TKT-0064 | G | Safari overlay pin (night filter + 100dvh) | LIVE (#53) |
 | TKT-0065 | H | Tháp đội NPC + trận iframe thật | READY |
 | TKT-0066 | H | Nút Thành Chính chỗ thiếu | READY |
@@ -45,5 +45,8 @@ Board GitHub không có. File `tickets/TKT-00xx/ticket.md` là nguồn sự th�
 | TKT-0071 | H | Thân quái ch.3–4 | WAITING_ASSET |
 | TKT-0072 | H | Thân quái ch.5–6 | WAITING_ASSET |
 | TKT-0073 | H | Chân dung thoại NPC | WAITING_ASSET |
+| TKT-0074 | I | Màn đăng nhập + tài khoản cùng Vercel | LIVE (#56) |
+
+
 
 

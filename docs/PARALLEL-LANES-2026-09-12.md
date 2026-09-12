@@ -20,7 +20,7 @@ Owner: rà soát chức năng còn thiếu, tách ticket **độc lập** để 
 
 **Wave G coordinator LIVE** 12/09: owner gõ `live`. Squash [#52](https://github.com/bktimmy247/luc-than/pull/52) → main `b77f35a`. Stub + ticket. **72 tướng full-asset = wave sau, không phải 12 hiện tại.**
 
-**Wave H coordinator REVIEW** 12/09: TKT-0065…0073 stub + ticket. Tháp trận thật P0 + nút Thành Chính + Giáo Trường/Thử Thách/ấn D + 4 WAITING_ASSET. **Không merge** tới `live`. Wave F #51 không trộn.
+**Wave I REVIEW** 12/09: TKT-0074 tài khoản + `/api` cùng project Vercel (user/pass + Google email). **Không merge** tới `live`. Dán env trước khi lên production. Wave F #51 không trộn.
 
 
 
@@ -37,9 +37,9 @@ Owner: rà soát chức năng còn thiếu, tách ticket **độc lập** để 
 | Wave E | **LIVE** TKT-0054…0055 (#50) Nhật Ký Mơ + Chinh chiến AFK home giả 3D |
 | Wave F | **REVIEW** TKT-0056…0057 (#51) Hành trình + Kết quả — nhánh riêng, không trộn G |
 | Wave G | **Halls LIVE** TKT-0058…0060 + Safari pin TKT-0064 (#53). **Ấn UI LIVE** 0061…0063 (#54) |
-| Wave H | **REVIEW** TKT-0065…0073 coordinator — Tháp trận NPC + hub-back + Giáo Trường/Thử Thách/ấn D + WAITING_ASSET. Chưa điền overlay |
+| Wave I | **REVIEW** TKT-0074 Auth API một project Vercel — user/pass + Google. Chưa live |
 
-| Không mở ticket | Combat V2 / 42 S+ · **72 tướng full-asset (wave sau, ID mới, không phải 12 hiện tại)** · 5 nan Lịch `go:null` · visual Bày trận · seed/banner/roster 12 · Auth/DB online · L02c reward (chờ owner) · Hermes 27 · atlas skill trận |
+| Không mở ticket | Combat V2 / 42 S+ · **72 tướng full-asset (wave sau, ID mới, không phải 12 hiện tại)** · 5 nan Lịch `go:null` · visual Bày trận · seed/banner/roster 12 · L02c reward (chờ owner) · Hermes 27 · atlas skill trận |
 
 ---
 
@@ -123,9 +123,14 @@ Không sửa `hero-detail-tabs.js` / 3 PNG Ông Phở · Lục Ảnh · Thầy M
 
 Chỉ sửa file `*-3d.*` + hall jpg. **Không** sửa `daily-runtime.js` / `campaign-scene.js`. TKT-0055 **không** restyle `.cs-prepare`.
 
-## 3e. Wave F — REVIEW riêng (#51)
+## 3e. Wave F — 2 lane giấy/sơn mài → giả 3D
 
-Hành trình + Kết quả. **Không** nhận việc Wave F trên nhánh Wave G. Không sửa file `journey-3d` / `end-3d`.
+| Ticket | Màn | Stub | Khóa | Hub |
+|---|---|---|---|---|
+| [TKT-0056](../tickets/TKT-0056/ticket.md) | Hành trình | `tkt-0056-journey.mjs` | `journey-3d` | `navTo('journey')` / đích `featLocked` |
+| [TKT-0057](../tickets/TKT-0057/ticket.md) | Kết quả + reward veil | `tkt-0057-end.mjs` | `end-3d` | `showScreen('end')` |
+
+Chỉ sửa file `*-3d.*` + hall jpg. **Không** sửa `index.html` / `JOURNEY_UNLOCK`. TKT-0057 restyle `.rewardveil` CSS-only.
 
 ## 3f. Wave G — 3 hall + 3 lane ấn UI
 
@@ -146,7 +151,7 @@ Ghép Wave F: origin/main kết thúc `tkt-0055-campaign.mjs`. F chèn 0056/0057
 
 ## 3g. Wave H — trận tháp + nút hub + hall còn thiếu + WAITING_ASSET
 
-Stub **sau** `overlay-safari-hotfix-v1.mjs`. Filling **không** thêm import `build-static.mjs`. Không sửa `journey-3d` / `end-3d`.
+Stub **sau** `overlay-safari-hotfix-v1.mjs`, **trước** TKT-0074 auth. Filling **không** thêm import `build-static.mjs`. Không sửa `journey-3d` / `end-3d`.
 
 | Ticket | Việc | Stub | Khóa | Status |
 |---|---|---|---|---|

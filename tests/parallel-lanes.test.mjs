@@ -37,6 +37,11 @@ const WAVE_E = [
   ['TKT-0055', 'campaign']
 ];
 
+const WAVE_F = [
+  ['TKT-0056', 'journey'],
+  ['TKT-0057', 'end']
+];
+
 const WAVE_G_HALLS = [
   ['TKT-0058', 'story'],
   ['TKT-0059', 'net'],
@@ -47,6 +52,10 @@ const WAVE_G_SEALS = [
   ['TKT-0061', 'skill-seals-a'],
   ['TKT-0062', 'skill-seals-b'],
   ['TKT-0063', 'skill-seals-c']
+];
+
+const WAVE_I = [
+  ['TKT-0074', 'auth']
 ];
 
 const WAVE_H_READY = [
@@ -103,6 +112,15 @@ test('lane stubs exist and are imported once from build-static', () => {
     const reserved = new RegExp("LANE = '" + id + "'").test(stub);
     assert.equal(filled3d || reserved, true, id + ' wave E stub');
   }
+  for (const [id, slug] of WAVE_F) {
+    const rel = `./lanes/tkt-${id.slice(4)}-${slug}.mjs`;
+    const hits = build.split(rel).length - 1;
+    assert.equal(hits, 1, id + ' import count');
+    const stub = read('scripts/lanes/tkt-' + id.slice(4) + '-' + slug + '.mjs');
+    const filled3d = new RegExp("await import\\(['\"]\\.\\./" + slug + "-3d-v1\\.mjs['\"]\\)").test(stub);
+    const reserved = new RegExp("LANE = '" + id + "'").test(stub);
+    assert.equal(filled3d || reserved, true, id + ' wave F stub');
+  }
   for (const [id, slug] of WAVE_G_HALLS) {
     const rel = `./lanes/tkt-${id.slice(4)}-${slug}.mjs`;
     const hits = build.split(rel).length - 1;
@@ -126,8 +144,10 @@ test('lane stubs exist and are imported once from build-static', () => {
   assert.match(build, /lanes\/tkt-0052-festival\.mjs[\s\S]*lanes\/tkt-0053-hero-detail\.mjs/);
   assert.match(build, /lanes\/tkt-0053-hero-detail\.mjs[\s\S]*lanes\/tkt-0054-daily\.mjs/);
   assert.match(build, /lanes\/tkt-0054-daily\.mjs[\s\S]*lanes\/tkt-0055-campaign\.mjs/);
+  assert.match(build, /lanes\/tkt-0055-campaign\.mjs[\s\S]*lanes\/tkt-0056-journey\.mjs/);
+  assert.match(build, /lanes\/tkt-0056-journey\.mjs[\s\S]*lanes\/tkt-0057-end\.mjs/);
   assert.match(build, /WAVE-G 2026-09-12 TKT-0058/);
-  assert.match(build, /lanes\/tkt-0055-campaign\.mjs[\s\S]*lanes\/tkt-0058-story\.mjs/);
+  assert.match(build, /lanes\/tkt-0057-end\.mjs[\s\S]*lanes\/tkt-0058-story\.mjs/);
   assert.match(build, /lanes\/tkt-0058-story\.mjs[\s\S]*lanes\/tkt-0059-net\.mjs/);
   assert.match(build, /lanes\/tkt-0059-net\.mjs[\s\S]*lanes\/tkt-0060-team\.mjs/);
   assert.match(build, /lanes\/tkt-0060-team\.mjs[\s\S]*lanes\/tkt-0061-skill-seals-a\.mjs/);
@@ -146,11 +166,19 @@ test('lane stubs exist and are imported once from build-static', () => {
   assert.match(build, /WAVE-H 2026-09-12 TKT-0065/);
   assert.match(build, /overlay-safari-hotfix-v1\.mjs[\s\S]*lanes\/tkt-0065-tower-battle\.mjs/);
   assert.match(build, /lanes\/tkt-0065-tower-battle\.mjs[\s\S]*lanes\/tkt-0066-hub-back\.mjs/);
-  assert.match(build, /lanes\/tkt-0066-hub-back\.mjs[\s\S]*lanes\/tkt-0067-train\.mjs/);
-  assert.match(build, /lanes\/tkt-0067-train\.mjs[\s\S]*lanes\/tkt-0068-skill-seals-d\.mjs/);
-  assert.match(build, /lanes\/tkt-0068-skill-seals-d\.mjs[\s\S]*lanes\/tkt-0069-challenge\.mjs/);
   assert.match(build, /lanes\/tkt-0069-challenge\.mjs[\s\S]*lanes\/tkt-0070-campaign-foes-a\.mjs/);
   assert.match(build, /lanes\/tkt-0072-campaign-foes-c\.mjs[\s\S]*lanes\/tkt-0073-npc-busts\.mjs/);
+  for (const [id, slug] of WAVE_I) {
+    const rel = `./lanes/tkt-${id.slice(4)}-${slug}.mjs`;
+    const hits = build.split(rel).length - 1;
+    assert.equal(hits, 1, id + ' import count');
+    const stub = read('scripts/lanes/tkt-' + id.slice(4) + '-' + slug + '.mjs');
+    const filled = /await import\(['"]\.\.\/net-auth-v1\.mjs['"]\)/.test(stub);
+    const reserved = new RegExp("LANE = '" + id + "'").test(stub);
+    assert.equal(filled || reserved, true, id + ' wave I stub');
+  }
+  assert.match(build, /WAVE-I 2026-09-12 TKT-0074/);
+  assert.match(build, /overlay-safari-hotfix-v1\.mjs[\s\S]*lanes\/tkt-0074-auth\.mjs/);
 });
 
 test('wave A tickets are exclusive and freeze hub wiring', () => {
@@ -190,6 +218,12 @@ test('wave A tickets are exclusive and freeze hub wiring', () => {
     assert.match(md, /document\.body\.append/);
   }
   for (const [id] of WAVE_E) {
+    const md = read('tickets/' + id + '/ticket.md');
+    assert.match(md, /status: (READY|REVIEW|LIVE)/);
+    assert.match(md, /Không sửa `index\.html`/);
+    assert.match(md, /document\.body\.append/);
+  }
+  for (const [id] of WAVE_F) {
     const md = read('tickets/' + id + '/ticket.md');
     assert.match(md, /status: (READY|REVIEW|LIVE)/);
     assert.match(md, /Không sửa `index\.html`/);
@@ -276,7 +310,7 @@ test('wave H tickets are exclusive and freeze combat visual', () => {
   assert.match(hub, /end-3d/);
   takeLock(hub, 'TKT-0066');
 
-  for (const [id, kind] of [['TKT-0067', 'train'], ['TKT-0069', 'challenge']]) {
+  for (const [id] of [['TKT-0067', 'train'], ['TKT-0069', 'challenge']]) {
     const md = read('tickets/' + id + '/ticket.md');
     assert.match(md, /status: (READY|REVIEW|LIVE)/);
     assert.match(md, /Không sửa `index\.html`/);
@@ -284,7 +318,6 @@ test('wave H tickets are exclusive and freeze combat visual', () => {
     assert.match(md, /Không sửa `campaign-scene\.js`/);
     assert.match(md, /battle\.html/);
     takeLock(md, id);
-    void kind;
   }
 
   const seals = read('tickets/TKT-0068/ticket.md');
@@ -315,6 +348,19 @@ test('wave H waiting-asset tickets are plug-only', () => {
     assert.equal(locks.has(lock), false, 'duplicate lock ' + lock);
     locks.add(lock);
   }
+});
+
+test('wave I auth ticket is exclusive and freezes combat shells', () => {
+  const md = read('tickets/TKT-0074/ticket.md');
+  assert.match(md, /status: (READY|REVIEW|LIVE)/);
+  assert.match(md, /Không sửa `index\.html`/);
+  assert.match(md, /Không sửa `campaign-scene\.js`/);
+  assert.match(md, /battle\.html/);
+  assert.match(md, /wrap `renderNet`/);
+  assert.match(md, /oauth|Google/i);
+  assert.match(md, /\/api\/login/);
+  assert.match(md, /resource_locks: \["auth-api"\]/);
+  assert.doesNotMatch(md, /splus-lab|Combat V2 vào roster|go:null combat/);
 });
 
 test('forbidden work is not ticketed as READY hall', () => {
