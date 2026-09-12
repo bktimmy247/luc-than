@@ -12,8 +12,8 @@ export const BBR_PAY = Object.freeze({
   sh_ss: Object.freeze([0, 2, 4, 8, 18, 40, 90]),
   sh_ssr: Object.freeze([0, 1, 2, 5, 12, 28, 70]),
   stam: Object.freeze([0, 4, 10, 20, 40, 80, 160]),
-  chest: Object.freeze([0, 0, 0, 1, 1, 2, 2]),
-  supreme: Object.freeze([0, 0, 0, 0, 1, 1, 2])
+  chest: Object.freeze([0, 1, 1, 1, 1, 2, 3]),
+  supreme: Object.freeze([0, 1, 1, 1, 2, 2, 3])
 });
 export const BBR_SHOP = Object.freeze([
   Object.freeze({ id: 'ss8', pts: 100, sh_ss: 8, name: '8 mảnh SS' }),

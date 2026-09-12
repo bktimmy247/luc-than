@@ -38,6 +38,10 @@ test('L109: cược 2/10/50, sao nhân, chế sò Tinh/Hoạt, shop điểm', ()
   assert.equal(rollStars(() => 0.99, false), 6);
   const ui = readFileSync(join(root, 'src/ui/bach-bao-ruong-runtime.js'), 'utf8');
   assert.match(ui, /data-bbr-bet/);
+  assert.match(ui, /data-fest-spin/);
+  assert.match(ui, /openSupreme/);
+  assert.match(ui, /supPity/);
+  assert.match(ui, /grantExtremeEquipment/);
   assert.match(ui, /spinBachBaoCore/);
   assert.doesNotMatch(ui, /document\.addEventListener\(['"](?:click|pointerdown)/);
   const build = readFileSync(join(root, 'scripts/build-static.mjs'), 'utf8');
