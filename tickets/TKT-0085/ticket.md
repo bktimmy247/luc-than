@@ -11,4 +11,4 @@ affected_paths: ['src/domain/profile/gift-codes.mjs', 'src/server/app.mjs', 'src
 ---
 # TKT-0085 — Catalog thưởng không chỉ vàng/ngọc
 
-Owner event: mảnh tướng, tinh, hoạt, sò, essence. JSON/env `shards`. Client `applyGift` ghi `P.shards`.
+Owner event: mảnh tướng, tinh, item, pet. Index `GET /api/gift` tự lấy DATA.heroes + equipment registry — tướng/vật phẩm mới không cần sửa module mã.

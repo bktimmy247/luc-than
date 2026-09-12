@@ -29,6 +29,29 @@ export function parseGiftEnv(raw) {
   }
 }
 
+export function normalizeItems(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [id, n] of Object.entries(raw)) {
+    const iid = String(id || '').trim().toLowerCase().replace(/[^a-z0-9._-]/g, '');
+    const c = Math.floor(Number(n) || 0);
+    if (iid && c > 0) out[iid] = c;
+  }
+  return out;
+}
+
+export function normalizePets(raw) {
+  const out = {};
+  if (Array.isArray(raw)) {
+    raw.forEach(id => {
+      const p = String(id || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (p) out[p] = 1;
+    });
+    return out;
+  }
+  return normalizeItems(raw);
+}
+
 export function normalizeShards(raw) {
   const out = {};
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -42,7 +65,7 @@ export function normalizeShards(raw) {
 
 export function normalizeReward(v) {
   if (!v || typeof v !== 'object') {
-    return { label: '', gold: 0, gems: 0, stam: 0, tinh: 0, hoat: 0, so: 0, essence: 0, shards: {} };
+    return { label: '', gold: 0, gems: 0, stam: 0, tinh: 0, hoat: 0, so: 0, essence: 0, shards: {}, items: {}, pets: {} };
   }
   return {
     label: String(v.label || ''),
@@ -53,7 +76,9 @@ export function normalizeReward(v) {
     hoat: Math.max(0, Number(v.hoat) || 0),
     so: Math.max(0, Number(v.so) || 0),
     essence: Math.max(0, Number(v.essence) || 0),
-    shards: normalizeShards(v.shards)
+    shards: normalizeShards(v.shards),
+    items: normalizeItems(v.items),
+    pets: normalizePets(v.pets)
   };
 }
 
@@ -105,6 +130,18 @@ export function applyGiftToPlayer(player, reward) {
     for (const [id, n] of Object.entries(g.shards)) shards[id] = (shards[id] || 0) + n;
     next.shards = shards;
   }
+  if (Object.keys(g.items).length) {
+    const bag = { ...(next.bag || {}) };
+    for (const [id, n] of Object.entries(g.items)) bag[id] = (bag[id] || 0) + n;
+    next.bag = bag;
+  }
+  if (Object.keys(g.pets).length) {
+    const pet = { ...(next.pet || {}) };
+    const owned = { ...(pet.owned || {}) };
+    for (const id of Object.keys(g.pets)) owned[id] = true;
+    pet.owned = owned;
+    next.pet = pet;
+  }
   return { player: next, reward: g };
 }
 
@@ -119,6 +156,8 @@ export function giftToast(reward) {
   if (g.so) bits.push('🐚' + g.so);
   if (g.essence) bits.push('✨' + g.essence);
   for (const [id, n] of Object.entries(g.shards)) bits.push(id + ' ×' + n + ' mảnh');
+  for (const [id, n] of Object.entries(g.items)) bits.push(id + ' ×' + n);
+  for (const id of Object.keys(g.pets)) bits.push('pet:' + id);
   return bits.join(' · ');
 }
 

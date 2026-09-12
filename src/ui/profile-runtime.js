@@ -116,6 +116,18 @@
         if (id && n > 0) P.shards[id] = (P.shards[id] || 0) + n;
       });
     }
+    if (g.items && typeof g.items === 'object') {
+      P.bag = P.bag || {};
+      Object.keys(g.items).forEach(id => {
+        const n = Math.floor(Number(g.items[id]) || 0);
+        if (id && n > 0) P.bag[id] = (P.bag[id] || 0) + n;
+      });
+    }
+    if (g.pets && typeof g.pets === 'object') {
+      P.pet = P.pet || { owned: {} };
+      P.pet.owned = P.pet.owned || {};
+      Object.keys(g.pets).forEach(id => { if (id) P.pet.owned[id] = true; });
+    }
     if (typeof refreshStamina === 'function') refreshStamina();
     if (g.stam && P.stamina != null && typeof DATA === 'object') {
       P.stamina = Math.min((DATA.daily && DATA.daily.stamCap) || 120, (P.stamina || 0) + (g.stam || 0));
@@ -133,6 +145,8 @@
     if (g.so) bits.push('🐚' + g.so);
     if (g.essence) bits.push('✨' + g.essence);
     if (g.shards) Object.keys(g.shards).forEach(id => bits.push(id + ' ×' + g.shards[id] + ' mảnh'));
+    if (g.items) Object.keys(g.items).forEach(id => bits.push(id + ' ×' + g.items[id]));
+    if (g.pets) Object.keys(g.pets).forEach(id => bits.push('pet:' + id));
     return bits.join(' · ');
   }
   async function redeem(str) {
@@ -169,7 +183,9 @@
         hoat: j.hoat,
         so: j.so,
         essence: j.essence,
-        shards: j.shards
+        shards: j.shards,
+        items: j.items,
+        pets: j.pets
       });
     } catch (e) {
       return { ok: false, msg: 'Không đổi mã được. Thử lại.' };

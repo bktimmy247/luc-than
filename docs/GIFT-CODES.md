@@ -1,61 +1,33 @@
 # Thêm mã quà tặng người chơi
 
-Hai cách. **Không cần sửa game.** Mỗi mã mỗi tài khoản một lần.
+Hai cách. Mỗi mã mỗi tài khoản một lần.
 
-## Cách 1 — Vercel (mã bí mật, nhanh)
+Danh sách thưởng **tự lớn** khi anh thêm tướng vào `DATA.heroes` hoặc vật phẩm vào registry/item defs. Không cần sửa module mã quà.
 
-1. Mở project gamma trên Vercel → **Settings** → **Environment Variables**.
-2. Key: `GIFT_CODES`
-3. Type: **Secret**
-4. Value (một dòng JSON). Ví dụ sự kiện mảnh tướng:
+Xem list hiện tại (sau live): mở  
+`https://hon-viet-mong-gioi-v3-25-4-dinh-loi-gamma.vercel.app/api/gift`  
+JSON `rewards.heroes` / `rewards.items` / `rewards.pets` / `rewards.currencies`.
 
-```json
-{"ANH20":{"label":"Sự kiện Lục Ảnh","gold":1000,"gems":80,"stam":20,"shards":{"luc_anh":20},"tinh":30}}
-```
+## Cách 1 — Vercel
 
-5. Environments: **Production** + **Preview**
-6. Save → Deployments → bản Production đang Ready → **⋯** → **Redeploy**
-
-Mã chỉ chữ/số. `ANH-20` = `ANH20`. Env **đè** file nếu trùng tên.
-
-## Trường thưởng (chỉ ghi cái cần)
-
-| Field | Ý |
-|---|---|
-| `label` | Tên hiện khi đổi |
-| `gold` | Vàng |
-| `gems` | Ngọc |
-| `stam` | Thể lực |
-| `tinh` | Tinh (rèn) |
-| `hoat` | Hoạt |
-| `so` | Sò |
-| `essence` | Tinh hoa mộng |
-| `shards` | Mảnh tướng `{ "id_tuong": số }` |
-
-### ID 12 tướng live
-
-`ong_hang_pho` `thay_mo` `lac_yen` `cung_thu_tre` `co_dao_ganh_hoi` `phong_tu` `thuy_nuong_roi_nuoc` `hong_lien_dao_nuong` `thach_quyen` `dinh_loi` `luc_anh` `to_diep`
-
-Ví dụ chỉ mảnh, không vàng:
+Settings → Environment Variables → `GIFT_CODES` (Secret, Production + Preview) → Redeploy.
 
 ```json
-{"PHO10":{"label":"Mảnh Ông Phở","shards":{"ong_hang_pho":10}}}
+{"ANH20":{"label":"Sự kiện Lục Ảnh","shards":{"luc_anh":20},"items":{"equipment.weapon.ssr":1},"pets":{"kim-quy":1},"gems":80}}
 ```
 
-Nhiều tướng một mã:
+## Trường thưởng
 
-```json
-{"WAVE1":{"label":"Quà wave","shards":{"luc_anh":15,"thay_mo":10},"gems":200,"tinh":50}}
-```
+| Field | Ý | Tự bổ sung từ đâu |
+|---|---|---|
+| `gold` `gems` `stam` `tinh` `hoat` `so` `essence` | Tiền / nguyên liệu | Cố định |
+| `shards` | Mảnh tướng `{ "id": số }` | Mọi id trong `DATA.heroes` (12 nay, 72 sau) |
+| `items` | Vật phẩm `{ "id": số }` ghi `P.bag` | Equipment registry + `DATA.items.defs` mới |
+| `pets` | Pet `{ "id": 1 }` | `ACCOUNT_PETS` + pet mới |
 
-72 tướng (wave sau): ghi đúng `id` lúc mở, cùng field `shards`.
+Tướng mới: thêm vào roster/`DATA.heroes` rồi dùng đúng `id` trong `shards`.  
+Vật phẩm mới: thêm registry/defs rồi dùng đúng `id` trong `items`.
 
-## Cách 2 — file trong repo
+## Cách 2 — `gift-codes.json` trong repo
 
-Sửa [`gift-codes.json`](../gift-codes.json). Commit / bảo em push.
-
-## Người chơi
-
-Hồ sơ (bấm Ông Phở) → **Mã đổi** → gõ mã → Xác định.
-
-Mã cũ: `MONGGIOI` `ONGHANGPHO` `XOMDEM` `CATRUCDEM` `LUCTHAN` `THANHCHINH`.
+Commit / bảo em push. Env Vercel đè file nếu trùng mã.
