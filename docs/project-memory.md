@@ -1,3 +1,31 @@
+## 12/09/2026 — TKT-0074 màn đăng nhập LIVE
+
+Owner merge [#56](https://github.com/bktimmy247/luc-than/pull/56) → `282df9d`. Mở game = login video rồi Thành Chính. Email + Du khách chạy mọi máy. Google/Facebook/Apple native cần App ID Vercel. Agent tiếp: Tháp có trận NPC, nút về Thành Chính, Wave F #51.
+
+## 12/09/2026 — TKT-0061…0063 ấn UI skill seals REVIEW
+
+Wrap `renderHeroDetail` sau tabs. 9 tướng × 3 ấn jpg `assets/ui/skill-seals/{id}/`. CSS `#hdBody[data-hero-id]`. Ông Phở / Lục Ảnh / Thầy Mo giữ emoji. 72 tướng vẫn wave sau. Không merge tới `live`.
+
+## 12/09/2026 — TKT-0061…0063 ấn UI skill seals LIVE
+
+Owner `live` [#54](https://github.com/bktimmy247/luc-than/pull/54) → `d94f8a3`. 27 medallion UI 9 tướng. Wave F #51 không trộn. 72 tướng vẫn wave sau.
+
+## 12/09/2026 — Wave G halls + Safari pin LIVE
+
+Owner `live` [#53](https://github.com/bktimmy247/luc-than/pull/53) → `b0d6d9d`. Cốt truyện / Trực Tuyến / Trận Hình overlay body. Pin Safari `visualViewport`. 72 tướng vẫn wave sau.
+
+## 12/09/2026 — Safari overlay = night filter containing-block
+
+Owner iOS: overlay WebKit co vì `body.night{filter}` + `html overflow-x:hidden`. Pin `visualViewport`, `hv-overlay-open{filter:none}`. Safari device vẫn NOT_RUN (sandbox không WebKit).
+
+## 12/09/2026 — Wave G halls TKT-0058…0060 REVIEW
+
+Cốt truyện / Trực Tuyến / Trận Hình overlay `#hv{Story,Net,Team}Root` body, 100vh + `filter:none`. Không merge tới `live`. 72 tướng vẫn wave sau.
+
+## 12/09/2026 — 72 tướng full-asset = wave sau
+
+Owner `live` Wave G coordinator: «sau này mới bổ sung 72 tướng với asset đầy đủ chứ ko phải mấy nhân vật hiện tại». Roster playable **12**. Không nới 12 → 72. Không idle/combat/portrait sheet đầy đủ cho ID live. 42 S+ lab vẫn không vào production.
+
 ## 12/09/2026 — TKT-0036 Rèn hall REVIEW
 
 `#hvForgeRoot` body overlay + hall 3D tươi. Giữ `forgeCommand`. Không merge tới khi owner gõ `live`.

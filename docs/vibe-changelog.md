@@ -1,6 +1,38 @@
-## 12/09/2026 — Wave F TKT-0056…0057 REVIEW
+## 12/09/2026 — TKT-0074 màn đăng nhập + tài khoản LIVE
 
-Owner gõ `tiếp`. Hành trình + Kết quả/reward veil restyle hall giả 3D overlay body. Không merge tới `live`.
+Owner merge. Squash [#56](https://github.com/bktimmy247/luc-than/pull/56) → main `282df9d`. Overlay `#hvLoginRoot`, email/du khách, OAuth chờ App ID, điều khoản tiếng Việt. Wave F #51 không trộn.
+
+## 12/09/2026 — TKT-0074 tài khoản + API cùng Vercel REVIEW
+
+Owner: bật tài khoản, một project Vercel, user/pass + OAuth Google (email). Gateway `api/[...path].js` + wrap Trực Tuyến same-origin. Không sửa `index.html` / `battle.html`. Chưa live — cần env Neon + Google. Wave F #51 không trộn.
+
+## 12/09/2026 — TKT-0061…0063 ấn UI skill seals LIVE
+
+Owner gõ `live`. Squash [#54](https://github.com/bktimmy247/luc-than/pull/54) → main `d94f8a3`. 27 medallion hồ sơ 9 tướng. Wave F #51 không trộn. 72 tướng vẫn wave sau.
+
+## 12/09/2026 — TKT-0061…0063 ấn UI skill seals REVIEW
+
+Owner gõ `tiếp`. Wrap `renderHeroDetail`, 27 medallion jpg exclusive, CSS scoped `[data-hero-id]`. Không sửa `hero-detail-tabs.js` / `index.html` / `battle.html`. Chrome 390×844 + 768×1024 PASS. Safari NOT_RUN. Wave F #51 không trộn. Không merge tới `live`.
+
+## 12/09/2026 — TKT-0058…0060 Wave G halls + TKT-0064 Safari pin LIVE
+
+Owner gõ `live`. Squash [#53](https://github.com/bktimmy247/luc-than/pull/53) → main `b0d6d9d`. Cốt truyện / Trực Tuyến / Trận Hình overlay body + pin Safari. Ấn UI 0061–0063 còn READY. Wave F #51 không trộn.
+
+## 12/09/2026 — TKT-0064 Safari overlay pin REVIEW
+
+Owner «Debug Safari overlay rendering». `body.night{filter}` + `overflow-x:hidden` chứa `position:fixed` trên WebKit; hall dời DOM → overlay ~100px. Pin `visualViewport` + `filter:none` + `100dvh`. Không sửa `index.html` nguồn / Bày trận. Không merge tới `live`.
+
+## 12/09/2026 — Wave G TKT-0058…0060 halls REVIEW
+
+Owner gõ `tiếp`. Cốt truyện / Trực Tuyến / Trận Hình overlay body giả 3D. Stub lane điền, không thêm import `build-static.mjs`. 100vh + `filter:none`. Auth/DB OFF. Bày trận đóng băng. 72 tướng không đụng. Không merge tới `live`.
+
+## 12/09/2026 — Wave G TKT-0058…0063 coordinator LIVE
+
+Owner gõ `live`. Squash [#52](https://github.com/bktimmy247/luc-than/pull/52) → main `b77f35a`. Stub + ticket READY. 6 agent điền overlay/ấn. Owner: 72 tướng + asset đầy đủ là wave sau, **không** phải 12 nhân vật hiện tại. Wave F #51 không trộn.
+
+## 12/09/2026 — Wave G TKT-0058…0063 coordinator READY
+
+Owner «tạo tkt chia agent». Stub `scripts/lanes/tkt-0058`…`0063` + ticket READY. 3 hall (Cốt truyện / Online / Trận Hình) + 9 ấn UI 3×3. Overlay chưa làm. Wave F #51 không trộn. Không merge tới `live`.
 
 ## 12/09/2026 — Wave E TKT-0054…0055 LIVE
 

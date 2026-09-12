@@ -1,3 +1,31 @@
+## 2026-09-12 — TKT-0074 màn đăng nhập + tài khoản · LIVE
+
+Owner merge. Squash [#56](https://github.com/bktimmy247/luc-than/pull/56) → main `282df9d`. `#hvLoginRoot` video + email/du khách. MXH Google/Facebook/Apple cần App ID. Điều khoản overlay. Wave F #51 không trộn. 72 tướng vẫn wave sau.
+
+## 2026-09-12 — TKT-0061…0063 ấn UI skill seals · LIVE
+
+Owner gõ `live`. Squash [#54](https://github.com/bktimmy247/luc-than/pull/54) → main `d94f8a3`. 27 medallion hồ sơ 9 tướng. Safari device NOT_RUN. Wave F #51 không trộn. 72 tướng vẫn wave sau.
+
+## 2026-09-12 — TKT-0061…0063 ấn UI skill seals · REVIEW
+
+Nhánh `work/l51-skill-seals-20260912`. Wrap `renderHeroDetail` sau tabs; 27 jpg `assets/ui/skill-seals/{id}/{basic,ultimate,passive}.jpg`; CSS `#hdBody[data-hero-id]`. Chrome 390×844 + 768×1024 PASS (Lạc Yên / Phong Tử / Đình Lôi). Safari NOT_RUN. Không sửa `hero-detail-tabs.js` / `index.html` / `battle.html` / `campaign-scene.js`. 72 tướng vẫn wave sau. Không merge tới `live`.
+
+## 2026-09-12 — TKT-0058…0060 Wave G halls + TKT-0064 Safari pin · LIVE
+
+Owner gõ `live`. Squash [#53](https://github.com/bktimmy247/luc-than/pull/53) → main `b0d6d9d`. Overlay Cốt truyện / Trực Tuyến / Trận Hình + pin `visualViewport`. Safari device NOT_RUN. Ấn UI 0061–0063 READY. Wave F #51 không trộn.
+
+## 2026-09-12 — TKT-0064 Safari overlay pin · REVIEW
+
+Nhánh `work/l48-wave-g-3d-20260912`. Inject `overlay-safari-hotfix-v1` sau Wave G stubs. `visualViewport` pin `#hv*.is-open` trên body; `html.hv-overlay-open` `filter:none` + `100dvh` + `overflow-x:clip`. `viewport-fit=cover` trên dist. Chrome 390/768 + iframe PASS; Safari device NOT_RUN. Không sửa `index.html` nguồn / `.cs-prepare`. Không merge tới `live`.
+
+## 2026-09-12 — TKT-0058…0060 Wave G halls · REVIEW
+
+Nhánh `work/l48-wave-g-3d-20260912` từ main `6b50a5b`. Overlay `#hvStoryRoot` / `#hvNetRoot` / `#hvTeamRoot` `position:fixed;inset:0;overflow:auto` + `width:100vw;height:100vh;min-height:100vh` + `body.{story,net,team}-3d-active{filter:none}`. Stub lane điền, không thêm import `build-static.mjs`. Auth/DB OFF. Bày trận đóng băng. Chrome 390×844 + 768×1024 PASS; Safari NOT_RUN.
+
+Rollback: xóa `src/ui/{story,net,team}-3d-*` + inject + hall jpg, trả stub về LANE-only. Không merge trừ khi owner gõ `live`.
+
+Việc kế: Ấn UI TKT-0061…0063 (medallion, không full-asset 72). Wave F #51 `live` riêng.
+
 ## 2026-09-12 — TKT-0036 Rèn hall · REVIEW
 
 Nhánh `work/l25-forge-hall-20260912` từ main `32b32de`. Overlay `#hvForgeRoot` `position:fixed;inset:0;overflow:auto` gắn `document.body`. Hall `assets/ui/forge/forge-hall.jpg` giả 3D tươi. Wrap `showScreen`, không thêm `data-art-go` / document click. CRAFT/DUAL/pity/+15 đóng băng. Chrome 390×844 + 768×1024 PASS; Safari NOT_RUN.
