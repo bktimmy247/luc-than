@@ -84,7 +84,9 @@ test('L109: cược 2/10/50, sao nhân, chế sò Tinh/Hoạt, shop điểm', ()
   assert.equal(conv.ok, true);
   assert.equal(conv.so, BBR_SO_CONVERT.gold[3]);
   assert.equal(BBR_BOARD[3].t, 'supreme');
-  assert.match(ui, /hv-bbr-go/);
+  assert.match(ui, /lastIdx/);
+  assert.match(ui, /is-run/);
+  assert.match(ui, /Đang quay/);
   assert.match(ui, /data-bbr-pane/);
   assert.match(ui, /data-bbr-pts/);
   assert.match(ui, /scoreBbr|doScore/);

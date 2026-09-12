@@ -39,7 +39,7 @@ export function emptyBbr() {
   return {
     bet: 2, lastType: '', streak: 0, stars: 1, pts: 0, crafted: 0, craftDay: -1,
     pool: 12000, spins: 0, chests: 0, supreme: 0, opened: 0, history: [], pending: null,
-    spent: 0, pityAt: 0, poolMark: 2
+    spent: 0, pityAt: 0, poolMark: 2, lastIdx: 0
   };
 }
 
