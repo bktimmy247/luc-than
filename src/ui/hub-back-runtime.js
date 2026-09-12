@@ -34,7 +34,8 @@
     return !!(root && !root.hidden && root.classList.contains('is-open'));
   }
   function needed() {
-    return overlayOpen() || endOpen() || gearInner() || lichOpen();
+    if (lichOpen()) return false;
+    return overlayOpen() || endOpen() || gearInner();
   }
   function sync() {
     chip.classList.toggle('is-on', needed());

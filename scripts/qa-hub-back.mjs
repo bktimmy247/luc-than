@@ -115,8 +115,22 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
   await page.waitForSelector('#hvLichRoot.is-open', { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(200);
   const lich = await chipOn(page);
+  const lichBack = await page.evaluate(() => {
+    const btn = document.querySelector('#hvLichRoot.is-open [data-lich-back]');
+    const cs = btn ? getComputedStyle(btn) : null;
+    return {
+      exists: !!btn,
+      visible: !!(btn && cs && cs.display !== 'none' && cs.visibility !== 'hidden'),
+      label: (btn && (btn.getAttribute('aria-label') || btn.textContent || '')).trim()
+    };
+  });
   await page.screenshot({ path: join(out, 'lich-' + label + '.png') });
-  if (lich.visible) await tapChip(page);
+  if (lichBack.visible) {
+    await page.locator('#hvLichRoot.is-open [data-lich-back]').click({ force: true });
+    await page.waitForTimeout(350);
+  } else if (lich.visible) {
+    await tapChip(page);
+  }
   const afterLich = await page.evaluate(() => ({
     lichOpen: document.getElementById('hvLichRoot')?.classList.contains('is-open') && !document.getElementById('hvLichRoot')?.hidden,
     body: document.body.classList.contains('hv-lich-open'),
@@ -138,20 +152,21 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
     && !afterBattle.overlay
     && gear.visible
     && afterGear.screen === 'hub'
-    && lich.visible
+    && !lich.visible
+    && lichBack.visible
     && afterLich.screen === 'hub'
     && !afterLich.lichOpen
     && end.visible
     && afterEnd === 'hub'
     && appErrors.length === 0;
-  summary.push({ label, ok, battle, afterBattle, gear, afterGear, lich, afterLich, end, afterEnd, appErrors });
-  console.log(ok ? 'PASS' : 'FAIL', label, JSON.stringify({ battle, afterBattle, gear, afterGear, lich, afterLich, end, afterEnd, appErrors }));
+  summary.push({ label, ok, battle, afterBattle, gear, afterGear, lich, lichBack, afterLich, end, afterEnd, appErrors });
+  console.log(ok ? 'PASS' : 'FAIL', label, JSON.stringify({ battle, afterBattle, gear, afterGear, lich, lichBack, afterLich, end, afterEnd, appErrors }));
 }
 
 await browser.close();
 server.close();
 const result = { summary, safari: 'NOT_RUN', pass: summary.every(row => row.ok) };
 writeFileSync(join(out, 'evidence.json'), JSON.stringify(result, null, 2));
-writeFileSync(join(out, 'notes.md'), '# L66-HUB-BACK\n\nChrome 390×844 + 768×1024. Safari NOT_RUN.\nChip Thành Chính trên trận iframe, nan Trợ trận inner, Lịch Luyện, kết quả.\n');
+writeFileSync(join(out, 'notes.md'), '# L66-HUB-BACK\n\nChrome 390×844 + 768×1024. Safari NOT_RUN.\nChip Thành Chính trên trận iframe, nan Trợ trận inner, kết quả.\nLịch Luyện: ẩn chip, dùng mũi tên ‹ `[data-lich-back]`.\n');
 console.log(JSON.stringify({ pass: result.pass, safari: result.safari }, null, 2));
 if (!result.pass) process.exit(1);

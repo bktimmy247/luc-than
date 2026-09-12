@@ -7,3 +7,4 @@
 }
 #hvHubBackChip.is-on{display:block}
 body.hub-back-hide-chip #hvHubBackChip{display:none!important}
+body.hv-lich-open #hvHubBackChip{display:none!important}
