@@ -52,6 +52,7 @@ Board GitHub không có. File `tickets/TKT-00xx/ticket.md` là nguồn sự th�
 | TKT-0078 | J | Retrigger Vercel alias sau Hobby reset | SUPERSEDED — chơi thuhoavu |
 | TKT-0083 | K | Hồ sơ avatar + mã quà + cài đặt | LIVE (#69) |
 | TKT-0084 | K | Owner tự thêm mã quà (JSON + env Vercel) | LIVE (#72) |
+| TKT-0085 | K | Mã quà mảnh tướng + tinh/hoạt/sò | REVIEW |
 
 
 

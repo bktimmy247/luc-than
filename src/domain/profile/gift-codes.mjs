@@ -29,18 +29,43 @@ export function parseGiftEnv(raw) {
   }
 }
 
+export function normalizeShards(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [id, n] of Object.entries(raw)) {
+    const hid = String(id || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+    const c = Math.floor(Number(n) || 0);
+    if (hid && c > 0) out[hid] = c;
+  }
+  return out;
+}
+
+export function normalizeReward(v) {
+  if (!v || typeof v !== 'object') {
+    return { label: '', gold: 0, gems: 0, stam: 0, tinh: 0, hoat: 0, so: 0, essence: 0, shards: {} };
+  }
+  return {
+    label: String(v.label || ''),
+    gold: Math.max(0, Number(v.gold) || 0),
+    gems: Math.max(0, Number(v.gems) || 0),
+    stam: Math.max(0, Number(v.stam) || 0),
+    tinh: Math.max(0, Number(v.tinh) || 0),
+    hoat: Math.max(0, Number(v.hoat) || 0),
+    so: Math.max(0, Number(v.so) || 0),
+    essence: Math.max(0, Number(v.essence) || 0),
+    shards: normalizeShards(v.shards)
+  };
+}
+
 export function normalizeCatalog(obj) {
   const out = {};
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return out;
   for (const [k, v] of Object.entries(obj)) {
     const key = normalizeGiftKey(k);
     if (!key || !v || typeof v !== 'object') continue;
-    out[key] = {
-      label: String(v.label || key),
-      gold: Math.max(0, Number(v.gold) || 0),
-      gems: Math.max(0, Number(v.gems) || 0),
-      stam: Math.max(0, Number(v.stam) || 0)
-    };
+    const reward = normalizeReward(v);
+    reward.label = reward.label || key;
+    out[key] = reward;
   }
   return out;
 }
@@ -61,6 +86,42 @@ export function loadGiftCatalog({ file, envRaw } = {}) {
   };
 }
 
+export function applyGiftToPlayer(player, reward) {
+  const g = normalizeReward(reward);
+  const next = { ...(player || {}) };
+  next.gold = (next.gold || 0) + g.gold;
+  next.gems = (next.gems || 0) + g.gems;
+  next.tinh = (next.tinh || 0) + g.tinh;
+  next.hoat = (next.hoat || 0) + g.hoat;
+  next.so = (next.so || 0) + g.so;
+  if (g.stam) next.stamina = (next.stamina || 0) + g.stam;
+  if (g.essence) {
+    const econ = { ...(next.economy || {}) };
+    econ.dreamEssence = (econ.dreamEssence || 0) + g.essence;
+    next.economy = econ;
+  }
+  if (Object.keys(g.shards).length) {
+    const shards = { ...(next.shards || {}) };
+    for (const [id, n] of Object.entries(g.shards)) shards[id] = (shards[id] || 0) + n;
+    next.shards = shards;
+  }
+  return { player: next, reward: g };
+}
+
+export function giftToast(reward) {
+  const g = normalizeReward(reward);
+  const bits = [g.label].filter(Boolean);
+  if (g.gold) bits.push('🪙' + g.gold);
+  if (g.gems) bits.push('💎' + g.gems);
+  if (g.stam) bits.push('⚡' + g.stam);
+  if (g.tinh) bits.push('⚗' + g.tinh);
+  if (g.hoat) bits.push('🔥' + g.hoat);
+  if (g.so) bits.push('🐚' + g.so);
+  if (g.essence) bits.push('✨' + g.essence);
+  for (const [id, n] of Object.entries(g.shards)) bits.push(id + ' ×' + n + ' mảnh');
+  return bits.join(' · ');
+}
+
 export function redeemGiftCode(player, str, catalog) {
   const k = normalizeGiftKey(str);
   if (!k) return { ok: false, msg: 'Chưa nhập mã.' };
@@ -70,19 +131,12 @@ export function redeemGiftCode(player, str, catalog) {
   const codes = Array.isArray(next.codes) ? next.codes.slice() : [];
   if (codes.includes(k)) return { ok: false, msg: 'Mã này đã nhận rồi.' };
   codes.push(k);
+  const applied = applyGiftToPlayer({ ...next, codes }, g);
   return {
     ok: true,
     key: k,
-    label: g.label,
-    gold: g.gold || 0,
-    gems: g.gems || 0,
-    stam: g.stam || 0,
-    player: {
-      ...next,
-      codes,
-      gold: (next.gold || 0) + (g.gold || 0),
-      gems: (next.gems || 0) + (g.gems || 0)
-    }
+    ...applied.reward,
+    player: applied.player
   };
 }
 

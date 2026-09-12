@@ -396,7 +396,12 @@ export function createApp(deps) {
         label: preview.label,
         gold: preview.gold,
         gems: preview.gems,
-        stam: preview.stam
+        stam: preview.stam,
+        tinh: preview.tinh || 0,
+        hoat: preview.hoat || 0,
+        so: preview.so || 0,
+        essence: preview.essence || 0,
+        shards: preview.shards || {}
       });
     }
 
