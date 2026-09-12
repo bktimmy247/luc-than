@@ -1,3 +1,7 @@
+## 13/09/2026 — Wave N city halls REVIEW
+
+Bang Hội + Nhật Ký + Lễ Hội: lưới nhà isometric, ấn ô mở hoạt động.
+
 ## 13/09/2026 — Wave N Bang Hội city REVIEW
 
 Lưới 8 ô isometric (Gia Tộc, Võ Đường, Kho Bảo, Hổ Trấn, Chiến Dịch, Bang Chiến, Công Vụ, Bang Thương). Dock Nhật ký / Quản lý / Thông tin.
