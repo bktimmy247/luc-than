@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  BBR_BETS, BBR_CRAFT, BBR_UNLOCK, BBR_BOARD, BBR_SO_CONVERT, spinBbr, spinStep, takeBbr,
-  convertBbr, craftShells, buyBbrShop, rollStars, payAt
+  BBR_BETS, BBR_CRAFT, BBR_UNLOCK, BBR_BOARD, BBR_SO_CONVERT, BBR_WEIGHT, spinBbr, spinStep, takeBbr,
+  convertBbr, craftShells, buyBbrShop, rollStars, payAt, pickBoardIdx
 } from '../src/domain/festival/bach-bao-ruong.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,6 +28,16 @@ test('L109: cược 2/10/50, sao nhân, chế sò Tinh/Hoạt, shop điểm', ()
   const s2 = spinStep({ ...p0, so: s1.so, bachBao: s1.bachBao }, { bet: 2, rng: () => 0.9, board, day: 1 });
   assert.equal(s2.stars, 5);
   assert.equal(s2.same, true);
+  const bust = spinStep(
+    { so: 20, bachBao: { pending: { t: 'hoat', stars: 2 }, bet: 2 } },
+    { bet: 2, rng: () => 0, board: [{ t: 'gold', n: 1 }, { t: 'hoat', n: 1 }], day: 1 }
+  );
+  assert.equal(bust.bust, true);
+  assert.equal(bust.bachBao.pending, null);
+  assert.equal(bust.so, 18);
+  assert.ok(BBR_WEIGHT.gold[1] > BBR_WEIGHT.supreme[1]);
+  assert.ok(BBR_WEIGHT.tinh[1] > BBR_WEIGHT.sh_ssr[3]);
+  assert.equal(pickBoardIdx(() => 0, [{ t: 'gold', n: 1 }]), 0);
   const take = takeBbr({ gold: 0, so: s2.so, bachBao: s2.bachBao }, { day: 1 });
   assert.equal(take.ok, true);
   assert.equal(take.stars, 5);
@@ -62,7 +72,8 @@ test('L109: cược 2/10/50, sao nhân, chế sò Tinh/Hoạt, shop điểm', ()
   assert.equal(conv.ok, true);
   assert.equal(conv.so, BBR_SO_CONVERT.gold[3]);
   assert.equal(BBR_BOARD[3].t, 'supreme');
-  assert.match(ui, /spinDelay/);
+  assert.match(ui, /pickIdx/);
+  assert.match(ui, /bust/);
   assert.match(ui, /gold\.png/);
   assert.match(ui, /supreme\.png/);
   assert.doesNotMatch(ui, /<small>\$\{c\.n\}<\/small>/);

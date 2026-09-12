@@ -78,6 +78,23 @@
     return Math.round((row[stars] || 0) * ((bet || 2) / 2));
   }
 
+  const W = {
+    gold: { 1: 14, 2: 10, 3: 6 }, gems: { 1: 10, 2: 6, 3: 3 },
+    tinh: { 1: 10, 2: 6, 3: 3 }, hoat: { 1: 10, 2: 6, 3: 3 },
+    sh_ss: { 1: 6, 2: 3, 3: 2 }, sh_ssr: { 1: 3, 2: 2, 3: 1 },
+    chest: { 1: 2 }, supreme: { 1: 1 }
+  };
+
+  function pickIdx() {
+    const w = BOARD.map(c => (W[c.t] && W[c.t][c.n]) || 1);
+    let r = Math.random() * w.reduce((a, b) => a + b, 0);
+    for (let i = 0; i < w.length; i++) {
+      r -= w[i];
+      if (r < 0) return i;
+    }
+    return BOARD.length - 1;
+  }
+
   function cellFace(c) {
     const src = ART[c.t] || ART.gold;
     const n = Math.max(1, Math.min(3, c.n || 1));
@@ -113,17 +130,27 @@
     if ((P.so || 0) < bet) { toast?.('Không đủ sò. Cược ' + bet + '.'); return null; }
     P.so -= bet;
     const cell = BOARD[idx];
-    const same = !!(b.pending && b.pending.t === cell.t);
+    const continuing = !!b.pending;
+    const same = !!(continuing && b.pending.t === cell.t);
+    b.spins = (b.spins || 0) + 1;
+    b.pool = (b.pool || 12000) + bet;
+    if (continuing && !same) {
+      b.pending = null;
+      b.lastType = '';
+      b.stars = 1;
+      persist?.();
+      refreshResbar?.();
+      questProgress?.('spin', 1);
+      return { idx, cell, same: false, stars: 0, bust: true };
+    }
     const stars = same ? Math.min(6, b.pending.stars + cell.n) : cell.n;
     b.pending = { t: cell.t, stars, n: cell.n };
     b.stars = stars;
     b.lastType = cell.t;
-    b.spins = (b.spins || 0) + 1;
-    b.pool = (b.pool || 12000) + bet;
     persist?.();
     refreshResbar?.();
     questProgress?.('spin', 1);
-    return { idx, cell, same, stars };
+    return { idx, cell, same, stars, bust: false };
   }
 
   let spinning = false;
@@ -148,7 +175,7 @@
     if ((P.so || 0) < bet) { toast?.('Không đủ sò. Cược ' + bet + '.'); return; }
     spinning = true;
     document.querySelectorAll('[data-bbr-step]').forEach(b => { b.disabled = true; });
-    const idx = Math.floor(Math.random() * BOARD.length);
+    const idx = pickIdx();
     const n = BOARD.length;
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const total = reduced ? Math.max(8, idx + 1) : (n * 2 + idx + 1);
@@ -160,12 +187,16 @@
     const r = applyIdx(idx);
     await delay(280);
     spinning = false;
-    if (r) toast?.(r.same ? ('Cộng ' + r.cell.n + ' → ' + r.stars + '★ ' + LAB[r.cell.t]) : (r.stars + '★ ' + LAB[r.cell.t]));
+    if (r) {
+      toast?.(r.bust
+        ? 'Trượt cùng loại. Mất sò lượt này.'
+        : (r.same ? ('Cộng ' + r.cell.n + ' → ' + r.stars + '★ ' + LAB[r.cell.t]) : (r.stars + '★ ' + LAB[r.cell.t])));
+    }
     paintDesk();
   }
 
   function doStep() {
-    return applyIdx(Math.floor(Math.random() * BOARD.length));
+    return applyIdx(pickIdx());
   }
 
   function doTake() {
@@ -319,7 +350,7 @@
           <div class="hv-bbr-bets">${BETS.map(n =>
             `<button type="button" class="hv-bbr-bet${bet === n ? ' is-on' : ''}" data-bbr-bet="${n}">${n} ${SO_IC}</button>`
           ).join('')}</div>
-          <p class="hv-bbr-now">${pend ? (pend.stars + '★ ' + LAB[pend.t] + ' · Tiếp cộng cục cùng loại') : 'Quay — trúng 2 cục rồi Tiếp trúng 3 = 5★'}</p>
+          <p class="hv-bbr-now">${pend ? (pend.stars + '★ ' + LAB[pend.t] + ' · Tiếp cùng loại. Trượt = mất sò + mất thưởng') : 'Quay. Tiếp cùng loại cộng sao. Trượt thì mất sò.'}</p>
           <div class="hv-bbr-actions">
             <button type="button" data-bbr-step ${((P.so || 0) < bet) ? 'disabled' : ''}>${pend ? 'Tiếp' : 'Quay'} · ${bet} ${SO_IC}</button>
             <button type="button" data-bbr-take ${pend ? '' : 'disabled'}>Thưởng</button>
@@ -328,7 +359,7 @@
           <div class="hv-bbr-shop">${SHOP.map(it =>
             `<button type="button" data-bbr-buy="${it.id}">${it.name} · ${it.pts}đ</button>`
           ).join('')}</div>
-          <p class="hv-bbr-note">Không nhận thì Đổi sò. Chế sò ở Rèn (25 Tinh + 25 Hoạt).</p>
+          <p class="hv-bbr-note">Tiếp trúng cùng loại thì cộng sao. Trượt thì mất sò, mất thưởng, cược lại.</p>
         </div>
       </div>
     </div>`;

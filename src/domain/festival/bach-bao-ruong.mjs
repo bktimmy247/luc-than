@@ -105,26 +105,76 @@ export const BBR_SO_CONVERT = Object.freeze({
   supreme: Object.freeze([0, 8, 16, 32, 70, 150, 360])
 });
 
+/** Tỷ lệ: vàng thường, Chí Bảo rất hiếm. */
+export const BBR_WEIGHT = Object.freeze({
+  gold: Object.freeze({ 1: 14, 2: 10, 3: 6 }),
+  gems: Object.freeze({ 1: 10, 2: 6, 3: 3 }),
+  tinh: Object.freeze({ 1: 10, 2: 6, 3: 3 }),
+  hoat: Object.freeze({ 1: 10, 2: 6, 3: 3 }),
+  sh_ss: Object.freeze({ 1: 6, 2: 3, 3: 2 }),
+  sh_ssr: Object.freeze({ 1: 3, 2: 2, 3: 1 }),
+  chest: Object.freeze({ 1: 2 }),
+  supreme: Object.freeze({ 1: 1 })
+});
+
+export function cellWeight(cell) {
+  const row = BBR_WEIGHT[cell?.t];
+  const n = Math.max(1, Math.min(3, asInt(cell?.n, 1)));
+  return Math.max(1, asInt(row && row[n], 1));
+}
+
+export function pickBoardIdx(rng, board) {
+  const list = Array.isArray(board) && board.length ? board : BBR_BOARD;
+  const w = list.map(cellWeight);
+  let r = rng01(rng) * w.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < list.length; i++) {
+    r -= w[i];
+    if (r < 0) return i;
+  }
+  return list.length - 1;
+}
+
 export function spinStep(player, { bet, rng, day, board } = {}) {
   const stake = BBR_BETS.includes(asInt(bet, 2)) ? asInt(bet, 2) : 2;
   const so = asInt(player?.so, 0);
   if (so < stake) return fail('INSUFFICIENT_SO', 'Không đủ sò. Cược ' + stake + '.');
   const list = Array.isArray(board) && board.length ? board : BBR_BOARD;
-  const idx = Math.floor(rng01(rng) * list.length) % list.length;
+  const idx = pickBoardIdx(rng, list);
   const cell = list[idx] || { t: 'gold', n: 1 };
   const bbr = normalizeBbr(player?.bachBao, day);
   const n = Math.max(1, Math.min(3, asInt(cell.n, 1)));
   const type = cell.t || 'gold';
-  const same = !!(bbr.pending && bbr.pending.t === type);
+  const continuing = !!bbr.pending;
+  const same = !!(continuing && bbr.pending.t === type);
+  bbr.bet = stake;
+  bbr.spins = asInt(bbr.spins, 0) + 1;
+  bbr.pool += stake;
+  if (continuing && !same) {
+    bbr.pending = null;
+    bbr.lastType = '';
+    bbr.stars = 1;
+    return {
+      ok: true,
+      bust: true,
+      idx,
+      cell,
+      type,
+      n,
+      stars: 0,
+      same: false,
+      stake,
+      so: so - stake,
+      bachBao: bbr,
+      msg: 'Trượt! Mất sò lượt này.'
+    };
+  }
   const stars = same ? Math.min(6, asInt(bbr.pending.stars, 1) + n) : n;
   bbr.pending = { t: type, stars, n };
   bbr.lastType = type;
   bbr.stars = stars;
-  bbr.bet = stake;
-  bbr.spins = asInt(bbr.spins, 0) + 1;
-  bbr.pool += stake;
   return {
     ok: true,
+    bust: false,
     idx,
     cell,
     type,
