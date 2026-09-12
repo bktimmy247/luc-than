@@ -1,44 +1,45 @@
 ---
 id: TKT-0080
-title: Ông Phở phe địch lật mặt sang trái
+title: Cơ chế địch bên phải nhìn trái — mọi tướng
 status: REVIEW
 phase: REVIEW
 priority: P0
 created: 2026-09-12T12:15:00.000Z
-updated: 2026-09-12T12:15:00.000Z
+updated: 2026-09-12T12:22:00.000Z
 acceptance_ids: ['L80-T1', 'L80-T2', 'L80-T3', 'L80-P1']
 required_gates: ["vibelab","tdd"]
-affected_paths: ['battle.html', 'tests/ong-pho-enemy-flip.test.mjs', 'scripts/qa-ong-pho-enemy-flip.mjs', 'docs/qa/L80-ONG-PHO-FLIP/', 'tickets/TKT-0080/ticket.md']
-resource_locks: ["ong-pho-draw"]
+affected_paths: ['battle.html', 'scripts/luc-anh-runtime-patch.mjs', 'scripts/runtime-qa-polish-v2.mjs', 'scripts/luc-anh-spatial-pipeline-v1.mjs', 'scripts/luc-anh-retina-sharpness-patch.mjs', 'tests/ong-pho-enemy-flip.test.mjs', 'scripts/qa-ong-pho-enemy-flip.mjs', 'docs/qa/L80-ONG-PHO-FLIP/', 'tickets/TKT-0080/ticket.md']
+resource_locks: ["battle-facing"]
 parallel_wave: J
 depends_on: ['TKT-0065']
 conflicts_with: []
 branch_hint: work/l80-ong-pho-enemy-flip-20260912
 ---
-# TKT-0080 — Ông Phở bên địch lật sang trái
+# TKT-0080 — Địch bên phải nhìn trái (cơ chế team)
 
-Owner 12/09: Tháp tầng 1 NPC `ong_hang_pho` vẽ sheet đứng nhìn phải (cùng hướng phe ta). Lục Ảnh / Đinh Lôi đã `flip` khi `TEAM_ENEMY`. `drawOngPhoGifHero` thiếu.
+Owner: không riêng Ông Phở. Team địch đứng phải → luôn nhìn trái.
 
 ## Goal
 
-Trong `drawOngPhoGifHero`, sau `context.save()`: `if (unit.team === TEAM_ENEMY) context.scale(-1, 1)`. Phe ta không lật. `isOngPho` giữ `sourceHeroId`.
+`drawUnit` sau lean: `if (unit.team === TEAM_ENEMY) context.scale(-1, 1)` rồi mới vẽ thân. Sheet authored nhìn phải. Phe ta không lật.
+
+Gỡ lật rời ở Ông Phở / Đinh Lôi / Lục Ảnh body / pose atlas / stick — tránh lật hai lần. VFX đạn Lục Ảnh (world space) giữ `flip:actor.team`.
 
 ## Keep
 
-- Sheet idle/attack/skill/ultimate/hit/fall
-- Pivot, cell 240×135
-- Lục Ảnh / Đinh Lôi flip sẵn
+- Pivot, sheet, HUD
 - Campaign `#cs-prepare` đã mirror spec
+- Projectile / impact world-space
 
 ## Non-goals
 
-Không sửa `index.html` / `campaign-scene.js` / `tower-3d`. Không 72 tướng. Không merge tới `live`.
+Không sửa `index.html` / `campaign-scene.js`. Không 72 tướng. Không merge tới `live`.
 
 ## Acceptance
 
-- L80-T1: `drawOngPhoGifHero` scale −1 khi `TEAM_ENEMY`
-- L80-T2: phe ta không scale trong hàm đó (chỉ nhánh địch)
-- L80-T3: `isOngPho` nhận `sourceHeroId` (NPC Tháp `tw1_ong_hang_pho`)
-- L80-P1: Chrome 390×844 Tháp tầng 1 — Ông Phở địch mặt trái
+- L80-T1: `drawUnit` scale −1 địch trước `drawOngPhoGifHero` chain
+- L80-T2: drawer thân không scale thêm
+- L80-T3: `isOngPho` nhận `sourceHeroId`
+- L80-P1: Chrome 390×844 Tháp — địch nhìn trái
 
-Builder → REVIEW. L80-T1…T3 GREEN. Chrome 390×844 + 768×1024 PASS. Safari NOT_RUN. Không merge tới `live`.
+Builder → REVIEW. Không merge tới `live`.

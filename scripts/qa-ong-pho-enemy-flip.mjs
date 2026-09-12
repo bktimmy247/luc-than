@@ -78,11 +78,11 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
     const frame = document.getElementById('hvBattleFrame');
     let src = '';
     try { src = frame?.contentDocument?.documentElement?.innerHTML || ''; } catch {}
-    const fn = (src.match(/function drawOngPhoGifHero[\s\S]*?function drawThayMoIdleQa/) || [''])[0];
+    const fn = (src.match(/function drawUnit\([\s\S]*?function drawUnitHud/) || [''])[0];
     const foes = Array.isArray(DATA?.encounters?.__tower) ? DATA.encounters.__tower : [];
     return {
       overlay: document.getElementById('hvBattleOverlay')?.classList.contains('is-open') || false,
-      flipInFn: /unit\.team === TEAM_ENEMY\) context\.scale\(-1, 1\)/.test(fn),
+      flipInFn: /if \(unit\.team === TEAM_ENEMY\) context\.scale\(-1, 1\);\s*if \(drawOngPhoGifHero/.test(fn),
       phoFoe: foes.some(u => String(u?.sourceHeroId || u?.id || '').includes('ong_hang_pho'))
     };
   });

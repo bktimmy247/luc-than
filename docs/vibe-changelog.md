@@ -1,3 +1,7 @@
+## 12/09/2026 — TKT-0080 cơ chế địch nhìn trái
+
+Owner: không riêng Ông Phở. `drawUnit` lật mọi thân `TEAM_ENEMY`. Drawer sheet không lật lần hai. VFX đạn giữ flip world-space. Không merge tới live.
+
 ## 12/09/2026 — TKT-0080 Ông Phở địch lật sang trái
 
 Owner: Tháp NPC Ông Phở nhìn cùng hướng phe ta. `drawOngPhoGifHero` `scale(-1,1)` khi `TEAM_ENEMY`. Phe ta không lật. Không merge tới live.
