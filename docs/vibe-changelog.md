@@ -1,3 +1,7 @@
+## 12/09/2026 — TKT-0068 ấn UI Ông Phở · Lục Ảnh · Thầy Mo REVIEW
+
+9 medallion jpg exclusive, wrap renderHeroDetail. Chrome 390×844 + 768×1024 PASS. Safari NOT_RUN. Không merge tới live.
+
 ## 12/09/2026 tối — Wave J tickets + handoff
 
 Owner hết quota session. TKT-0076 Neon READY · TKT-0077 OAuth WAITING_OWNER · TKT-0078 alias WAITING_QUOTA. Prompt `docs/AGENT-PROMPT.md`. Việc kế agent mới: TKT-0065.
