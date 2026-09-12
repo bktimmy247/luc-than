@@ -54,6 +54,16 @@ test('L74-T2b: username and password are validated', async () => {
   assert.equal(weird.status, 400);
 });
 
+test('L74-T2c: email register then login', async () => {
+  const handle = app();
+  const reg = await json(handle, 'POST', '/api/register', { body: { email: 'lac.yen@gmail.com', pass: 'matkhau1' } });
+  assert.equal(reg.status, 200);
+  assert.match(reg.json.user, /^[A-Za-z0-9_]{3,16}$/);
+  const login = await json(handle, 'POST', '/api/login', { body: { email: 'lac.yen@gmail.com', pass: 'matkhau1' } });
+  assert.equal(login.status, 200);
+  assert.equal(login.json.user, reg.json.user);
+});
+
 test('L74-T3: cloud save round-trips behind bearer token', async () => {
   const handle = app();
   const { json: auth } = await json(handle, 'POST', '/api/register', { body: { user: 'LuuMay', pass: 'matkhau1' } });

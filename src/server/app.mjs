@@ -1,6 +1,7 @@
 import { hashPassword, randomId, signToken, usernameFromEmail, verifyPassword, verifyToken } from './crypto.mjs';
 
 const USER_RE = /^[A-Za-z0-9_]{3,16}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SAVE_LIMIT = 400 * 1024;
 
 function fail(status, error) {
@@ -43,6 +44,8 @@ export function createApp(deps) {
   const now = deps.now || Date.now;
   const publicBase = String(deps.publicBase || '').replace(/\/+$/, '');
   const google = deps.google || {};
+  const facebook = deps.facebook || {};
+  const apple = deps.apple || {};
   const fetchImpl = deps.fetchImpl || globalThis.fetch;
 
   async function currentUser(ctx) {
@@ -84,21 +87,34 @@ export function createApp(deps) {
         ok: true,
         auth: true,
         persist: store.kind || 'memory',
-        oauth: Boolean(google.clientId && google.clientSecret)
+        oauth: Boolean(google.clientId && google.clientSecret),
+        providers: {
+          google: Boolean(google.clientId && google.clientSecret),
+          facebook: Boolean(facebook.appId && facebook.appSecret),
+          apple: Boolean(apple.clientId && apple.teamId && apple.keyId)
+        }
       });
     }
 
     if (m === 'POST' && (path === '/api/register' || path === '/api/auth/register')) {
-      const user = String(body.user || '').trim();
       const pass = String(body.pass || '');
-      if (!USER_RE.test(user)) return fail(400, 'Tên tài khoản 3–16 chữ/số/_.');
       if (pass.length < 6) return fail(400, 'Mật khẩu tối thiểu 6 ký tự.');
-      if (await store.findUserByName(user)) return fail(409, 'Tên tài khoản đã có người dùng.');
+      const emailRaw = String(body.email || body.user || '').trim().toLowerCase();
+      const userRaw = String(body.user || '').trim();
+      const email = EMAIL_RE.test(emailRaw) ? emailRaw : '';
+      let user = userRaw;
+      if (email) {
+        if (await store.findUserByEmail(email)) return fail(409, 'Email đã có tài khoản.');
+        user = await uniqueUsername(store, usernameFromEmail(email));
+      } else if (!USER_RE.test(user)) {
+        return fail(400, 'Nhập email hoặc tên tài khoản 3–16 chữ/số/_.');
+      }
+      if (!email && await store.findUserByName(user)) return fail(409, 'Tên tài khoản đã có người dùng.');
       const row = {
         id: randomId(),
         user,
         passHash: await hashPassword(pass),
-        email: null,
+        email: email || null,
         provider: 'password',
         createdAt: now()
       };
@@ -108,11 +124,13 @@ export function createApp(deps) {
     }
 
     if (m === 'POST' && (path === '/api/login' || path === '/api/auth/login')) {
-      const user = String(body.user || '').trim();
+      const ident = String(body.email || body.user || '').trim();
       const pass = String(body.pass || '');
-      const row = await store.findUserByName(user);
+      const row = EMAIL_RE.test(ident)
+        ? await store.findUserByEmail(ident.toLowerCase())
+        : await store.findUserByName(ident);
       if (!row) return fail(401, 'Sai tài khoản hoặc mật khẩu.');
-      if (row.provider === 'google' && !row.passHash) return fail(401, 'Tài khoản này đăng nhập bằng Google.');
+      if (!row.passHash) return fail(401, 'Tài khoản này đăng nhập bằng ' + (row.provider || 'mạng xã hội') + '.');
       if (!(await verifyPassword(pass, row.passHash))) return fail(401, 'Sai tài khoản hoặc mật khẩu.');
       return ok({ user: row.user, token: signToken({ sub: row.id, user: row.user }, secret, now()) });
     }
@@ -182,6 +200,70 @@ export function createApp(deps) {
       const netCode = randomId(18);
       await store.putOauthCode(netCode, { userId: user.id, createdAt: now() });
       return { status: 302, redirect: origin + '/?net_code=' + encodeURIComponent(netCode), json: { ok: true } };
+    }
+
+    async function finishOauthUser(email, provider) {
+      let user = await store.findUserByEmail(email);
+      if (!user) {
+        const name = await uniqueUsername(store, usernameFromEmail(email));
+        user = {
+          id: randomId(),
+          user: name,
+          passHash: null,
+          email,
+          provider,
+          createdAt: now()
+        };
+        await store.createUser(user);
+        await ensureProfile(user);
+      }
+      const netCode = randomId(18);
+      await store.putOauthCode(netCode, { userId: user.id, createdAt: now() });
+      return { status: 302, redirect: origin + '/?net_code=' + encodeURIComponent(netCode), json: { ok: true } };
+    }
+
+    if (m === 'GET' && path === '/api/auth/oauth/facebook') {
+      if (!facebook.appId || !facebook.appSecret) return fail(501, 'Chưa gắn Facebook App ID.');
+      const state = randomId();
+      await store.putOauthState(state, { createdAt: now(), provider: 'facebook' });
+      const redirectUri = origin + '/api/auth/oauth/facebook/callback';
+      const url = new URL('https://www.facebook.com/v21.0/dialog/oauth');
+      url.searchParams.set('client_id', facebook.appId);
+      url.searchParams.set('redirect_uri', redirectUri);
+      url.searchParams.set('state', state);
+      url.searchParams.set('scope', 'email,public_profile');
+      url.searchParams.set('response_type', 'code');
+      return { status: 302, redirect: url.toString(), json: { ok: true } };
+    }
+
+    if (m === 'GET' && path === '/api/auth/oauth/facebook/callback') {
+      if (!facebook.appId || !facebook.appSecret) return fail(501, 'Chưa gắn Facebook App ID.');
+      const state = String(query.state || '');
+      const code = String(query.code || '');
+      const st = await store.takeOauthState(state);
+      if (!st || !code) return fail(400, 'Phiên Facebook hết hạn. Thử lại.');
+      const redirectUri = origin + '/api/auth/oauth/facebook/callback';
+      const tokenUrl = new URL('https://graph.facebook.com/v21.0/oauth/access_token');
+      tokenUrl.searchParams.set('client_id', facebook.appId);
+      tokenUrl.searchParams.set('client_secret', facebook.appSecret);
+      tokenUrl.searchParams.set('redirect_uri', redirectUri);
+      tokenUrl.searchParams.set('code', code);
+      const tokenRes = await fetchImpl(tokenUrl.toString());
+      if (!tokenRes.ok) return fail(401, 'Facebook từ chối mã đăng nhập.');
+      const tokenJson = await tokenRes.json();
+      const meUrl = new URL('https://graph.facebook.com/me');
+      meUrl.searchParams.set('fields', 'id,name,email');
+      meUrl.searchParams.set('access_token', tokenJson.access_token);
+      const meRes = await fetchImpl(meUrl.toString());
+      if (!meRes.ok) return fail(401, 'Không đọc được tài khoản Facebook.');
+      const me = await meRes.json();
+      const email = String(me.email || (me.id ? 'fb_' + me.id + '@facebook.local' : '')).trim().toLowerCase();
+      if (!email) return fail(401, 'Tài khoản Facebook không có email.');
+      return finishOauthUser(email, 'facebook');
+    }
+
+    if (m === 'GET' && path === '/api/auth/oauth/apple') {
+      return fail(501, 'Chưa gắn Sign in with Apple.');
     }
 
     if (m === 'POST' && path === '/api/auth/oauth/exchange') {

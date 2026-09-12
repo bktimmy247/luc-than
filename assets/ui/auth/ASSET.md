@@ -1,8 +1,9 @@
 # Login gate art — TKT-0074 / L75
 
-| File | Kind | Prompt / note | Date |
-|---|---|---|---|
-| `login-bg.mp4` | 9:16 10s 720p loop | Epic citadel crane: bronze drums, whipping flags, empty gate, sun shafts, no people/text/UI | 2026-09-12 |
-| `login-bg.jpg` | 9:16 poster | Festival courtyard still, same world, living UI not baked in | 2026-09-12 |
+| File | Kind | Note |
+|---|---|---|
+| `login-bg.mp4` | 9:16 loop | Citadel crane, no people/text |
+| `login-bg.jpg` | poster | Fallback |
+| `login-hero.webp` | bust | Official Lục Anh `assets/characters/luc-anh/master.webp` |
 
-Nhạc: `playBgm('maincity')` (cùng Thành Chính), không nhúng audio vào video (iOS autoplay).
+Nhạc: `playBgm('maincity')`. Thỏa thuận / bảo mật là văn bản Lục Thần, không dùng điều khoản game khác.

@@ -18,13 +18,18 @@ test('L75-T1: login gate wraps navTo, mounts overlay, no document click', () => 
   assert.match(ui, /login-bg\.mp4/);
   assert.match(ui, /playsinline/);
   assert.match(ui, /muted/);
-  assert.match(ui, /hvLoginRemember/);
-  assert.match(ui, /hvLoginTerms/);
-  assert.match(ui, /điều khoản/);
+  assert.match(ui, /hvLoginWelcome/);
+  assert.match(ui, /hvLoginMethods/);
+  assert.match(ui, /Tiếp tục chơi game/);
+  assert.match(ui, /Du khách/);
+  assert.match(ui, /Thỏa thuận người dùng/);
+  assert.match(ui, /Chính sách bảo mật/);
   assert.match(ui, /playBgm\(['"]maincity['"]\)/);
   assert.match(ui, /Tạo tài khoản xong/);
+  assert.match(ui, /@tmp/);
   assert.doesNotMatch(ui, /document\.addEventListener\(['"]click['"]/);
   assert.doesNotMatch(ui, /campaign-scene/);
+  assert.doesNotMatch(ui, /Samkok|rhinosunion|Watt Games/i);
 });
 
 test('L75-T2: video + poster exist and CSS covers the viewport', () => {
@@ -35,8 +40,10 @@ test('L75-T2: video + poster exist and CSS covers the viewport', () => {
   assert.match(css, /body\.login-gate-open\{filter:none/);
   const mp4 = join(root, 'assets/ui/auth/login-bg.mp4');
   const jpg = join(root, 'assets/ui/auth/login-bg.jpg');
+  const hero = join(root, 'assets/ui/auth/login-hero.webp');
   assert.equal(existsSync(mp4), true);
   assert.equal(existsSync(jpg), true);
+  assert.equal(existsSync(hero), true);
   assert.ok(statSync(mp4).size > 80 * 1024, 'login video too small');
   assert.ok(statSync(jpg).size > 20 * 1024, 'login poster too small');
 });
