@@ -489,12 +489,12 @@
         <p class="hv-bbr-pts-note">Điểm tích luỹ <b>${b.pts || 0}</b> · tự động nhận sau khi tiêu mỗi 100 sò</p>
       </div>
       <div class="hv-bbr-kt-body">
-        <div class="hv-bbr-ring" data-bbr-grid>
+        <div class="hv-bbr-ring${pend ? ' is-hold' : ''}" data-bbr-grid>
           ${BOARD.map((c, i) => {
             const pos = RING[i] || [1, 1];
-            const hot = pend && pend.t === c.t && pend.n === c.n;
+            const lit = !!(pend && asInt(b.lastIdx, -1) === i);
             const kind = c.t === 'supreme' ? ' is-sup' : (c.t === 'chest' ? ' is-chest' : '');
-            return `<button type="button" class="hv-bbr-cell${hot ? ' is-win' : ''}${kind}" data-bbr-cell="${i}" style="grid-column:${pos[0]};grid-row:${pos[1]}" disabled>
+            return `<button type="button" class="hv-bbr-cell${lit ? ' is-hot is-win' : ''}${kind}" data-bbr-cell="${i}" style="grid-column:${pos[0]};grid-row:${pos[1]}" disabled>
               ${cellFace(c)}
             </button>`;
           }).join('')}

@@ -92,6 +92,7 @@ Board GitHub không có. File `tickets/TKT-00xx/ticket.md` là nguồn sự th�
 | TKT-0128 | — | Rương không đổi sò · điểm tự cộng · shop icon | LIVE (#122) |
 | TKT-0129 | — | Chợ 2 ô · rương mở nắp chroma rồi loot | LIVE (#123) |
 | TKT-0130 | — | Đổi sò icon cowrie, không ốc | REVIEW |
+| TKT-0131 | — | Spotlight dừng trên ô trúng, tắt khi Thưởng/Đổi sò | REVIEW |
 
 
 Cách tạo gift code (owner): [docs/GIFT-CODES.md](../docs/GIFT-CODES.md)
