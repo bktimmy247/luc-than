@@ -1,3 +1,8 @@
+## 13/09 — TKT-0130: Đổi sò hiện icon sò cowrie, không ốc
+
+Owner iOS: đổi sò ra icon ốc (`so-icon.jpg` / 🐚). `SO_IC` + overlay nhận dùng `assets/ui/festival/bbr/so.png` (cowrie túi Đạo cụ). Overlay `#hvSoFx` khung như rương. Không toast 🐚. Cược/convertQty không đổi.
+RED 3 fail → GREEN 3/3 L130 + npm test. Chrome 390×844 L130-P1 PASS. Safari NOT_RUN. PR REVIEW. Owner gõ live rồi tự `git pull && vercel --prod`.
+
 ## 13/09 — TKT-0129: Chợ 2 ô, rương mở nắp chroma rồi loot
 
 Owner iOS: Chợ Mộng grid Chợ Đêm + Shop điểm; bỏ icon shop trên màn quay BBR. Rương live còn hộp đen + loot sớm. Sprite RGBA 12×145 60fps (magenta key), nắp mở bung vàng rồi mới khung thưởng. Cược/shop giá không đổi.
