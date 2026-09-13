@@ -25,21 +25,16 @@
   content:none;animation:none;pointer-events:none
 }
 .hv-bbr-ring.is-hold .hv-bbr-cell.is-hot:after{
-  content:"";position:absolute;inset:0;z-index:9;
-  background:linear-gradient(135deg,
-    transparent 0 18%,
-    rgba(255,255,255,.35) 32%,
-    #fff 46%,
-    #ffe566 52%,
-    #fff 58%,
-    rgba(255,255,255,.35) 70%,
-    transparent 84% 100%);
-  background-size:250% 250%;
-  animation:bbrSheen 1.5s linear infinite;opacity:1;pointer-events:none
+  content:"";position:absolute;top:-80%;left:-40%;width:42%;height:260%;z-index:9;
+  background:linear-gradient(90deg,transparent 0 18%,#ffd36a 40%,#fff 50%,#ffcc33 60%,transparent 82%);
+  box-shadow:0 0 10px 3px rgba(255,220,80,.8);
+  transform:rotate(45deg) translate3d(-240%,0,0);
+  animation:bbrSheen 1.5s linear infinite;opacity:1;pointer-events:none;will-change:transform
 }
 @keyframes bbrSheen{
-  0%{background-position:120% -20%}
-  100%{background-position:-20% 120%}
+  0%{transform:rotate(45deg) translate3d(-240%,0,0)}
+  78%{transform:rotate(45deg) translate3d(260%,0,0)}
+  100%{transform:rotate(45deg) translate3d(260%,0,0)}
 }
 @media (prefers-reduced-motion:reduce){
   /* bbrSheen */
