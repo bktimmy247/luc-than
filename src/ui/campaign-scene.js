@@ -1,7 +1,7 @@
 /* Presentation owner for Chinh chiến. Rewards and battles keep their domain owners. */
 const sceneState = { root: null, canvas: null, active: false, scope: null, resizeObserver: null,
   raf: 0, rafRelease: null, timer: 0, timerRelease: null, booted: false,
-  lastFrame: 0, width: 390, height: 300, draft: null, slot: 0, checkpoint: null, launching: false,
+  lastFrame: 0, farmTime: 0, width: 390, height: 300, draft: null, slot: 0, checkpoint: null, launching: false,
   claiming: false, activationGeneration: 0 };
 const sceneImages = new Map();
 const sceneDiagnosticsEnabled = (() => {
@@ -65,6 +65,14 @@ const spriteSpecs = {
   luc_anh: { ...LUC_ANH_IDLE_1080, pivot: 240, foot: 427, body: 398 },
   thay_mo: { src: 'assets/characters/thay-mo/idle-v3193-atlas.png', frames: 96, cols: 12, cellW: 235, cellH: 264, strideW: 241, strideH: 270, pad: 3, durations: AFK_THAY_MO_IDLE_DURATIONS, pivot: 117.5, foot: 260, body: 250 },
   dinh_loi: { src: 'assets/characters/dinh-loi/idle-atlas.png', frames: 64, cols: 8, cellW: 480, cellH: 270, ms: 62.5, pivot: 265, foot: 258, body: 233 }
+};
+
+// Authored Basic atlases. Fixed pivots measured once, never recentered per frame.
+const farmAttackSpecs = {
+  ong_hang_pho: { src:'assets/battle-runtime/embedded-11.png', frames:61, cols:10, cellW:240, cellH:135, ms:2500/61, pivot:100, foot:125, body:119 },
+  luc_anh: { src:'assets/characters/luc-anh/basic-atlas.webp', frames:64, cols:8, cellW:240, cellH:240, ms:38, pivot:120, foot:190, body:148 },
+  thay_mo: { src:'assets/characters/thay-mo/basic-cast-v3198-atlas.png', frames:96, cols:12, cellW:307, cellH:270, strideW:313, strideH:276, pad:3, durations:[60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60], ms:62.5, pivot:117.5, foot:265, body:263 },
+  dinh_loi: { src:'assets/characters/dinh-loi/basic-cast-atlas.png', frames:64, cols:8, cellW:480, cellH:270, ms:62.5, pivot:265, foot:255, body:235 }
 };
 
 function currentCheckpoint() { return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence); }
@@ -161,6 +169,64 @@ function syncCampaignMap(w, h) {
       width:map.viewport.width*100+'%',height:map.viewport.height*100+'%'});
   }
 }
+// Pure visual timeline: never touches inventory, progression, RNG or battle scheduling.
+function sampleCampaignFarm(time, squad, quiet = false, specs = {}) {
+  if (quiet || !squad.length) return null;
+  const tick = Math.max(0, Number(time) || 0);
+  const cycle = Math.floor(tick / 10000), elapsed = tick % 10000;
+  const hero = squad[cycle % squad.length];
+  const spec = specs[hero.id];
+  const duration = spec ? spec.frames * spec.ms : 1200;
+  const hitAt = 1600 + duration * .68;
+  const dissolveAt = hitAt + 250;
+  const phase = elapsed < 1400 ? 'spawn' : elapsed < dissolveAt ? 'attack' : elapsed < dissolveAt+1200 ? 'dissolve' : 'rest';
+  const alpha = phase === 'spawn' ? Math.min(1, elapsed / 650) : phase === 'dissolve' ? 1-(elapsed-dissolveAt)/1200 : phase === 'rest' ? 0 : 1;
+  const attackTime = elapsed - 1600;
+  return { hero, cycle, elapsed, phase, alpha, attackTime, duration,
+    hp: elapsed < hitAt ? 1 : 0 };
+}
+function drawCampaignFarm(ctx, farm, w, h) {
+  if (!farm || farm.phase === 'rest') return;
+  if (farmAttackSpecs[farm.hero.id]) imageForScene(farmAttackSpecs[farm.hero.id].src);
+  const hero = homePartyPose(farm.hero, w, h);
+  const size = hero.bodyH * .60;
+  const x = Math.min(w - size * .55, hero.x + hero.bodyH * .76);
+  const y = hero.y + hero.bodyH * .18;
+  const approach = farm.phase === 'spawn' ? (1-Math.min(1,farm.elapsed/1400))*size*.4 : 0;
+  const hop = farm.phase === 'spawn' ? Math.abs(Math.sin(farm.elapsed/1400*Math.PI*2))*size*.14 : 0;
+  const pulse = Math.sin(farm.elapsed / 240) * .025;
+  const image = imageForScene('assets/ui/campaign/farm-moss-v1.webp');
+  if (!image.complete || !image.naturalWidth) return;
+  ctx.save(); ctx.globalAlpha = farm.alpha;
+  ctx.fillStyle='rgba(20,35,22,.22)'; ctx.beginPath(); ctx.ellipse(x+approach,y,size*.36,size*.075,0,0,Math.PI*2);ctx.fill();
+  // Original RGBA bounds: body x248..1015, y135..1093 in a 1254px canvas.
+  const scale = size / 958;
+  const shrink = farm.phase === 'dissolve' ? Math.max(.05,farm.alpha) : 1;
+  ctx.translate(x+approach,y-hop);ctx.scale(1+pulse,shrink*(1-pulse));
+  ctx.drawImage(image,-631*scale,-1093*scale,1254*scale,1254*scale);
+  ctx.restore();
+  if (farm.phase === 'attack') {
+    // Health is a local visual cue, not a combat HP value.
+    ctx.save();ctx.fillStyle='#302d26aa';ctx.fillRect(x-size*.32,y-size-7,size*.64,3);
+    ctx.fillStyle='#c25c3f';ctx.fillRect(x-size*.32,y-size-7,size*.64*farm.hp,3);ctx.restore();
+    const spec = farmAttackSpecs[farm.hero.id];
+    const duration = spec ? spec.frames * spec.ms : 1200;
+    const beat = farm.attackTime / duration;
+    const impact = Math.max(0,1-Math.abs(beat-.68)/.08);
+    if (impact > 0) {
+      ctx.save();ctx.globalAlpha=impact;ctx.strokeStyle='#fff4b5';ctx.lineWidth=2;
+      ctx.beginPath();ctx.arc(x,y-size*.48,size*.32*(2-impact),0,Math.PI*2);ctx.stroke();
+      for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.beginPath();ctx.moveTo(x+Math.cos(a)*size*.15,y-size*.48+Math.sin(a)*size*.15);ctx.lineTo(x+Math.cos(a)*size*.46,y-size*.48+Math.sin(a)*size*.46);ctx.stroke();}
+      ctx.restore();
+    }
+    // A short trail links the acting hero to the target; it carries no reward.
+    if (beat>.48 && beat<.68) {
+      const t=(beat-.48)/.2, sx=hero.x+hero.bodyH*.22, sy=hero.y-hero.bodyH*.45;
+      ctx.save();ctx.strokeStyle='#ffe9a6';ctx.lineWidth=2;ctx.globalAlpha=.8;
+      ctx.beginPath();ctx.moveTo(sx+(x-sx)*Math.max(0,t-.14),sy+(y-size*.48-sy)*Math.max(0,t-.14));ctx.lineTo(sx+(x-sx)*t,sy+(y-size*.48-sy)*t);ctx.stroke();ctx.restore();
+    }
+  }
+}
 function drawScene(time) {
   const canvas = sceneState.canvas;
   if (!canvas || !sceneState.active) return;
@@ -171,6 +237,7 @@ function drawScene(time) {
   const preparing = Boolean(sceneState.draft);
   const enemies = preparing ? preparationEnemies() : [];
   const picks = preparing ? [...sceneState.draft, ...enemies] : savedSceneSquad();
+  const farm = preparing ? null : sampleCampaignFarm(sceneState.farmTime, picks, reducedMotion.matches, farmAttackSpecs);
   const rowCounts = { front: 0, back: 0, enemyfront: 0, enemyback: 0 };
   picks.map(pick => {
     const key = (pick.enemy ? 'enemy' : '') + pick.row;
@@ -195,14 +262,21 @@ function drawScene(time) {
         x += preparationDrag.dx || 0; y += preparationDrag.dy || 0;
       }
       ctx.fillStyle = 'rgba(15,30,23,.24)'; ctx.beginPath(); ctx.ellipse(x, y, bodyH * .31, bodyH * .075, 0, 0, Math.PI * 2); ctx.fill();
-      const spec = specForAfk(pick);
+      const attack = farm && farm.attackTime >= 0 && farm.hero.id === pick.id && farm.attackTime < (farmAttackSpecs[pick.id]?.frames * farmAttackSpecs[pick.id]?.ms || 0);
+      const attackImage = attack ? imageForScene(farmAttackSpecs[pick.id].src) : null;
+      const readyAttack = attackImage?.complete && attackImage.naturalWidth > 0;
+      const spec = readyAttack ? farmAttackSpecs[pick.id] : farm ? spriteSpecs[pick.id] : specForAfk(pick);
       const enemyArt = pick.enemy && !spec ? preparationEnemyArt(pick, enemies) : null;
       const image = imageForScene(spec?.src || enemyArt?.src || portraitSrc(pick.id, 'master'));
       if (!image.complete || image.naturalWidth < 1) return;
       ctx.save();
+      if (farm?.hero.id === pick.id && !farmAttackSpecs[pick.id] && farm.attackTime > 0 && farm.attackTime < farm.duration) {
+        const lean = Math.sin(farm.attackTime / farm.duration * Math.PI) * .055;
+        ctx.translate(x,y); ctx.rotate(lean); ctx.translate(-x,-y);
+      }
       if (pick.enemy && (!enemyArt || enemyArt.mirror)) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
       if (spec) {
-        const frame = frameAt(spec, time), scale = bodyH / spec.body;
+        const frame = frameAt(spec, readyAttack ? farm.attackTime : time), scale = bodyH / spec.body;
         const sx = frame % spec.cols * (spec.strideW || spec.cellW) + (spec.pad || 0);
         const sy = Math.floor(frame / spec.cols) * (spec.strideH || spec.cellH) + (spec.pad || 0);
         ctx.drawImage(image, sx, sy, spec.cellW, spec.cellH, x - spec.pivot * scale, y - spec.foot * scale, spec.cellW * scale, spec.cellH * scale);
@@ -216,12 +290,16 @@ function drawScene(time) {
       }
       ctx.restore();
     });
+  drawCampaignFarm(ctx, farm, w, h);
 }
 function sceneTick(time) {
   sceneState.rafRelease?.(); sceneState.rafRelease = null;
   sceneState.raf = 0;
   if (!sceneState.active || document.hidden) return;
-  if (time - sceneState.lastFrame >= 32) { drawScene(time); sceneState.lastFrame = time; }
+  if (time - sceneState.lastFrame >= 32) {
+    if (!sceneState.draft && !reducedMotion.matches) sceneState.farmTime += Math.min(100, time - sceneState.lastFrame);
+    drawScene(time); sceneState.lastFrame = time;
+  }
   if (!reducedMotion.matches) sceneState.raf = scheduleSceneFrame();
 }
 function resizeScene() {
@@ -283,6 +361,7 @@ if (sceneDiagnosticsEnabled) {
 function startSceneClock() {
   stopSceneClock();
   if (!sceneState.active || document.hidden) return;
+  sceneState.lastFrame = performance.now();
   resizeScene(); updateSceneNumbers();
   trackSceneTimer();
   if (!reducedMotion.matches) sceneState.raf = scheduleSceneFrame();
@@ -459,6 +538,7 @@ function onSceneRoute(name) {
   if (!sceneState.scope?.isActive()) {
     sceneState.scope = createSceneLifetime('campaign');
     sceneState.activationGeneration += 1;
+    sceneState.farmTime = 0;
   }
   sceneState.draft = null; sceneState.checkpoint = null; sceneState.launching = false;
   renderScene(); sceneState.root.hidden = false;

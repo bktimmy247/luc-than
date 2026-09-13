@@ -6,7 +6,7 @@ phase: EVIDENCE
 priority: P0
 created: 2026-09-13T02:30:00.000Z
 updated: 2026-09-13T02:30:00.000Z
-acceptance_ids: ['AC01','AC02','AC03','AC04','AC05','AC06','AC07','AC08','AC09','AC10','AC11']
+acceptance_ids: ['AC01','AC02','AC03','AC04','AC05','AC06','AC07','AC08','AC09','AC10','AC11','AC12']
 required_gates: ["vibelab","tdd"]
 affected_paths:
   - src/ui/campaign-scene.js
@@ -16,6 +16,9 @@ affected_paths:
   - tests/campaign-3d.test.mjs
   - tests/campaign-grounding.test.mjs
   - tests/campaign-map.test.mjs
+  - tests/campaign-farm.test.mjs
+  - assets/ui/campaign/farm-moss-v1.webp
+  - assets/ui/campaign/farm-moss-v1.meta.json
   - assets/ui/campaign/campaign-map-v3.webp
   - assets/ui/campaign/campaign-map-v3.meta.json
   - assets/ui/campaign/campaign-road-v2.webp
@@ -58,3 +61,6 @@ Owner từ chối nền sân v2, yêu cầu bám góc nhìn bản đồ của vi
 76/76 test Chinh chiến/AFK PASS sau RED 2 lỗi thiếu map. Syntax PASS. Chờ CI revision mới. Chrome visual/actions vẫn BLOCKED do preview yêu cầu đăng nhập Vercel đã bị auto-review từ chối; Safari NOT_RUN. Chưa nghiệm thu thẩm mỹ.
 Tiếp tục PR108, không merge hoặc deploy. AC11: mini map đồng nhất cảnh, mở/đóng được qua handler cũ. Thuật toán được kiểm thử; thao tác UI thật chưa được kiểm chứng.
 
+
+## AC12 — AFK farm presentation, owner 13/09
+Owner yêu cầu đội có nhân vật, quái xuất hiện tự nhiên và tự farm, chỉ diễn hoạt. Bổ sung vòng spawn → đánh → tan → nghỉ; luân phiên đúng đội hình đã lưu. Dùng Basic đã có và quái rêu nhỏ riêng cho cảnh này; không mở ticket quái/NPC khác. Không gọi reward, save, progression hoặc combat; dùng RAF và lifecycle hiện có. Reduced motion giữ cảnh tĩnh. Run vẫn WAITING_ASSET. Chrome gate tiếp tục BLOCKED; không xác nhận visual PASS.
