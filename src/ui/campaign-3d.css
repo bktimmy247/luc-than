@@ -15,7 +15,12 @@
   background:transparent!important;
 }
 #hvCampaignScene.hv-campaign-3d .cs-landscape{
-  background:linear-gradient(0deg,rgba(247,237,216,.28) 0%,transparent 16%,transparent 78%,rgba(228,236,226,.2) 100%)!important;
+  background:transparent!important;
+  min-height:52dvh;
+  flex:1 1 auto;
+}
+#hvCampaignScene{
+  background-position:center 42%!important;
 }
 #hvCampaignScene.hv-campaign-3d .cs-content{
   background:transparent!important;

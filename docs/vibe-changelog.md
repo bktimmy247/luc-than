@@ -1,3 +1,7 @@
+## 13/09/2026 — Wave X TKT-0114 REVIEW
+
+Chinh chiến: cảnh đội chiếm màn, rương fab + popup, pill ải. Idle trên đường. Run WAITING_ASSET.
+
 ## 13/09/2026 — HANDOFF 06:07 +07
 
 Snapshot [docs/HANDOFF-2026-09-13.md](HANDOFF-2026-09-13.md) · prompt [docs/AGENT-PROMPT.md](AGENT-PROMPT.md). Main `92e6708`. PR mở: không.

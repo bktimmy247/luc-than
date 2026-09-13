@@ -1,0 +1,42 @@
+---
+id: TKT-0114
+title: Chinh chiến — cảnh hành quân, rương gọn, popup thưởng
+status: REVIEW
+phase: GREEN
+priority: P0
+created: 2026-09-13T02:30:00.000Z
+updated: 2026-09-13T02:30:00.000Z
+acceptance_ids: ['AC01','AC02','AC03','AC04','AC05','AC06','AC07','AC08','AC09','AC10']
+required_gates: ["vibelab","tdd"]
+affected_paths:
+  - src/ui/campaign-scene.js
+  - src/ui/campaign-scene.css
+  - src/ui/campaign-3d.css
+  - tests/campaign-afk-ui.test.mjs
+  - docs/qa/L114-CAMPAIGN-AFK-UI/
+resource_locks: ["campaign-afk-home"]
+branch_hint: work/l114-campaign-afk-ui-20260913
+---
+# TKT-0114 — Cảnh hành quân Chinh chiến
+
+Owner 13/09: đội đứng rời, rương AFK che cảnh, dãy ải rối. Lấy đội hành quân làm vùng chính. Rương gọn + popup. Không giả Run.
+
+## Keep
+- Cap 15h, claimAfkChest, Khiêu chiến → Bày trận → Xuất trận
+- `.cs-prepare` visual
+- Roster 12, save, công thức AFK
+
+## Non-goals
+Run animation (WAITING_ASSET). Combat V2. 72 tướng. IAP/tác chiến nhanh. Đổi công thức. Phủ kem Thành chính.
+
+## AC
+- AC01 bố cục cảnh chính, không bảng rương lớn
+- AC02 đội đúng, đổi đội cập nhật
+- AC03 chân trên mặt đường
+- AC04 chạm rương → popup
+- AC05 nhận không trùng
+- AC06 cap 15h
+- AC07 Khiêu chiến / Đổi đội hình
+- AC08 vòng đời màn
+- AC09 hook Run, thiếu = Idle
+- AC10 không đổi kinh tế/combat
