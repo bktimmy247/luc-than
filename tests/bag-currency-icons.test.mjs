@@ -1,23 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => readFileSync(join(root, rel), 'utf8');
 
-function pngCenter(rel) {
-  const script = [
-    'from PIL import Image',
-    'import json',
-    `im=Image.open(${JSON.stringify(join(root, rel))}).convert("RGBA")`,
-    'c=im.getpixel((im.size[0]//2, im.size[1]//2))',
-    'k=im.getpixel((0,0))',
-    'print(json.dumps({"w":im.size[0],"h":im.size[1],"r":c[0],"g":c[1],"b":c[2],"a":c[3],"cornerA":k[3]}))'
-  ].join('\n');
-  return JSON.parse(execFileSync('python3', ['-c', script], { encoding: 'utf8' }));
+async function pngCenter(rel) {
+  const { data, info } = await sharp(join(root, rel)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const x = Math.floor(info.width / 2);
+  const y = Math.floor(info.height / 2);
+  const i = (info.width * y + x) * info.channels;
+  return {
+    w: info.width,
+    h: info.height,
+    r: data[i],
+    g: data[i + 1],
+    b: data[i + 2],
+    a: data[i + 3],
+    cornerA: data[3]
+  };
 }
 
 test('L121-T1: túi Đạo cụ dùng PNG chung, không lửa Hoạt lực', () => {
@@ -33,15 +37,15 @@ test('L121-T1: túi Đạo cụ dùng PNG chung, không lửa Hoạt lực', () 
   assert.doesNotMatch(ui, /document\.addEventListener\(['"](?:click|pointerdown)/);
 });
 
-test('L121-T2: Hoạt lực là bình đỏ cùng dáng Tinh, không đống lửa', () => {
+test('L121-T2: Hoạt lực là bình đỏ cùng dáng Tinh, không đống lửa', async () => {
   const hoatPath = 'assets/items/materials/hoat-luc.png';
   const bbrPath = 'assets/ui/festival/bbr/hoat.png';
   const tinhPath = 'assets/items/materials/tinh-luc.png';
   assert.equal(existsSync(join(root, hoatPath)), true);
   assert.equal(existsSync(join(root, bbrPath)), true);
-  const hoat = pngCenter(hoatPath);
-  const bbr = pngCenter(bbrPath);
-  const tinh = pngCenter(tinhPath);
+  const hoat = await pngCenter(hoatPath);
+  const bbr = await pngCenter(bbrPath);
+  const tinh = await pngCenter(tinhPath);
   assert.equal(hoat.w, 256);
   assert.equal(hoat.h, 256);
   assert.equal(tinh.w, 256);
