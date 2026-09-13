@@ -66,10 +66,10 @@ test('AC09: điểm nối Run theo ID, thiếu thì Idle, không bịa FPS', () 
 test('AC03: đường giữa màn, chân theo slot, prepare không đổi', () => {
   const ui = js();
   const style = css();
-  const road = join(root, 'assets/ui/campaign/campaign-road-v2.webp');
+  const road = join(root, 'assets/ui/campaign/campaign-map-v3.webp');
   assert.equal(existsSync(road), true);
   assert.ok(readFileSync(road).length > 50000, 'road webp must be a real painted path');
-  assert.match(style, /campaign-road-v2\.webp/);
+  assert.match(style, /campaign-map-v3\.webp/);
   assert.match(ui, /HOME_SLOT/);
   assert.match(ui, /homePartyPose/);
   assert.match(ui, /h \* \(\.38 \+ \.27 \* pick\.rowIndex\)/);

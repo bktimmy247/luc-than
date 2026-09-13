@@ -6,7 +6,7 @@ phase: EVIDENCE
 priority: P0
 created: 2026-09-13T02:30:00.000Z
 updated: 2026-09-13T02:30:00.000Z
-acceptance_ids: ['AC01','AC02','AC03','AC04','AC05','AC06','AC07','AC08','AC09','AC10']
+acceptance_ids: ['AC01','AC02','AC03','AC04','AC05','AC06','AC07','AC08','AC09','AC10','AC11']
 required_gates: ["vibelab","tdd"]
 affected_paths:
   - src/ui/campaign-scene.js
@@ -15,6 +15,9 @@ affected_paths:
   - tests/campaign-afk-ui.test.mjs
   - tests/campaign-3d.test.mjs
   - tests/campaign-grounding.test.mjs
+  - tests/campaign-map.test.mjs
+  - assets/ui/campaign/campaign-map-v3.webp
+  - assets/ui/campaign/campaign-map-v3.meta.json
   - assets/ui/campaign/campaign-road-v2.webp
   - assets/ui/campaign/campaign-road-v2.meta.json
   - docs/qa/L114-CAMPAIGN-AFK-UI/
@@ -48,3 +51,10 @@ Run animation (WAITING_ASSET). Combat V2. 72 tướng. IAP/tác chiến nhanh. �
 ## Correction 13/09 — owner rejected visual; Codex takeover
 
 See docs/qa/L114-CAMPAIGN-AFK-UI/correction-contract.md. New road environment, full-height canvas, fixed staggered slots projected onto the road. 74 focused tests PASS; RED 3/3 failed before change. Run WAITING_ASSET. Browser visual gate currently BLOCKED; do not treat prior screenshots as evidence for this correction. No merge or deployment.
+
+## 13/09/2026 — TKT-0114 bản đồ hành quân + mini map
+
+Owner từ chối nền sân v2, yêu cầu bám góc nhìn bản đồ của video. Bản v3 nhìn từ trên xuống có đường nối cầu/làng/cổng; cảnh chính, mini map và bản đồ mở rộng dùng cùng một ảnh. Viewport và dấu đội dùng đúng phép chiếu; không mô phỏng tiến ải. Thiếu Run: giữ Idle và camera tĩnh.
+76/76 test Chinh chiến/AFK PASS sau RED 2 lỗi thiếu map. Syntax PASS. Chờ CI revision mới. Chrome visual/actions vẫn BLOCKED do preview yêu cầu đăng nhập Vercel đã bị auto-review từ chối; Safari NOT_RUN. Chưa nghiệm thu thẩm mỹ.
+Tiếp tục PR108, không merge hoặc deploy. AC11: mini map đồng nhất cảnh, mở/đóng được qua handler cũ. Thuật toán được kiểm thử; thao tác UI thật chưa được kiểm chứng.
+

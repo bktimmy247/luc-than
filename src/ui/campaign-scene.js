@@ -111,25 +111,55 @@ function specForAfk(pick) {
   return spriteSpecs[pick.id];
 }
 const HOME_SLOT = [
-  { x: 0.28, y: 0.69, s: 1.00 },
-  { x: 0.52, y: 0.665, s: 1.00 },
-  { x: 0.76, y: 0.64, s: 1.00 },
-  { x: 0.20, y: 0.585, s: 0.88 },
-  { x: 0.44, y: 0.56, s: 0.88 },
-  { x: 0.68, y: 0.535, s: 0.88 }
+  { x: 0.32, y: 0.57, s: 1.00 },
+  { x: 0.45, y: 0.535, s: 1.00 },
+  { x: 0.58, y: 0.50, s: 1.00 },
+  { x: 0.32, y: 0.525, s: 0.88 },
+  { x: 0.45, y: 0.49, s: 0.88 },
+  { x: 0.58, y: 0.455, s: 0.88 }
 ];
+// Authored map coordinates, independent of chapter progress and reward time.
+// No camera travel until the owner supplies the party's Run assets.
+function campaignMapView(w, h) {
+  const width = Math.max(w, Math.min(Math.max(w, h * 9 / 16) * 1.8, h * 2.4 * 9 / 16));
+  const height = width * 16 / 9;
+  const left = w / 2 - .45 * width;
+  const top = h * .625 - .515 * height;
+  return { width, height, left, top,
+    viewport: { x: -left / width, y: -top / height, width: w / width, height: h / height } };
+}
 function homePartyPose(pick, w, h) {
   const slot = Number.isInteger(Number(pick.slot)) ? Math.max(0, Math.min(5, Number(pick.slot))) : (pick.row === 'back' ? 3 : 0);
   const pose = HOME_SLOT[slot];
-  // CSS draws the road with cover/center. Project feet through the same
-  // 9:16 image plane, so changing viewport aspect cannot lift them off it.
-  const roadHeight = Math.max(h, w * 16 / 9);
+  const map = campaignMapView(w, h);
   const plaza = {
-    x: w * pose.x,
-    y: h / 2 + (pose.y - .5) * roadHeight,
+    x: map.left + pose.x * map.width,
+    y: map.top + pose.y * map.height,
+    worldX: pose.x, worldY: pose.y,
     bodyH: Math.min(118, w * .24, h * .19) * pose.s
   };
   return plaza;
+}
+function syncCampaignMap(w, h) {
+  const map = campaignMapView(w, h);
+  const landscape = sceneState.root?.querySelector('.cs-landscape');
+  if (!landscape) return;
+  landscape.style.setProperty('--cs-map-size', map.width + 'px ' + map.height + 'px');
+  landscape.style.setProperty('--cs-map-position', map.left + 'px ' + map.top + 'px');
+  const squad = savedSceneSquad();
+  const center = squad.reduce((p, hero) => {
+    const pose = homePartyPose(hero, w, h);
+    return { x: p.x + pose.worldX, y: p.y + pose.worldY };
+  }, {x:0,y:0});
+  for (const marker of sceneState.root.querySelectorAll('[data-map-party]')) {
+    marker.hidden = !squad.length;
+    marker.style.left = (center.x / (squad.length || 1) * 100) + '%';
+    marker.style.top = (center.y / (squad.length || 1) * 100) + '%';
+  }
+  for (const viewport of sceneState.root.querySelectorAll('[data-map-viewport]')) {
+    Object.assign(viewport.style, {left:map.viewport.x*100+'%',top:map.viewport.y*100+'%',
+      width:map.viewport.width*100+'%',height:map.viewport.height*100+'%'});
+  }
 }
 function drawScene(time) {
   const canvas = sceneState.canvas;
@@ -199,6 +229,7 @@ function resizeScene() {
   const box = sceneState.canvas.getBoundingClientRect();
   if (!box.width || !box.height) return;
   sceneState.width = box.width; sceneState.height = box.height;
+  if (!sceneState.draft) syncCampaignMap(box.width, box.height);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const width = Math.round(box.width * dpr), height = Math.round(box.height * dpr);
   if (sceneState.canvas.width !== width || sceneState.canvas.height !== height) {
@@ -295,10 +326,11 @@ function mountScene() {
   const root = document.createElement('section'); root.id = 'hvCampaignScene'; root.hidden = true;
   root.setAttribute('aria-label', 'Chinh chiến');
   root.innerHTML = `<div class="cs-home"><header class="cs-header"><img class="cs-avatar" data-scene-avatar src="assets/ui/menu-v3233/icons/profile-ong-pho-imagen.png" alt=""><div><span class="cs-eyebrow">LỤC THẦN</span><b class="cs-leader" data-scene-leader></b><small>Lực chiến <strong data-scene-power></strong></small></div><div class="cs-wallet"><span><img src="assets/ui/menu-v3233/icons/resource-gold-imagen.png" alt="Vàng"><b data-scene-gold></b></span><span><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="Ngọc"><b data-scene-gems></b></span><span><img src="assets/ui/menu-v3233/icons/resource-energy-imagen.png" alt="Thể lực"><b data-scene-stamina></b></span></div></header>
-    <main class="cs-scroll"><section class="cs-landscape"><div class="cs-route"><span class="cs-eyebrow" data-scene-chapter></span><h1 data-scene-title></h1><button type="button" class="cs-stage-pill" data-scene-action="open-stages" aria-label="Xem tiến độ ải">Ải <b data-scene-stage-label>—</b></button></div><canvas class="cs-canvas" aria-label="Đội tướng đang thám hiểm"></canvas><div class="cs-hud"><button type="button" class="cs-chest-fab" data-scene-action="open-chest" aria-label="Rương treo máy"><img src="assets/ui/campaign-v1/afk-chest-v1.webp" alt=""><time data-afk-time>00:00:00</time><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress></button><button type="button" class="cs-swap" data-scene-action="prepare">Đổi đội hình</button><button type="button" class="cs-primary" data-hv-afk-challenge>Khiêu chiến</button></div></section></main>
+    <main class="cs-scroll"><section class="cs-landscape"><div class="cs-route"><span class="cs-eyebrow" data-scene-chapter></span><h1 data-scene-title></h1><button type="button" class="cs-stage-pill" data-scene-action="open-stages" aria-label="Xem tiến độ ải">Ải <b data-scene-stage-label>—</b></button></div><button type="button" class="cs-minimap" data-scene-action="open-map" aria-label="Mở bản đồ hành quân"><span class="cs-map-art"><img src="assets/ui/campaign/campaign-map-v3.webp" alt="Tuyến đường qua làng và cổng thành"><i data-map-viewport aria-hidden="true"></i><i data-map-party aria-hidden="true"></i></span><span>Bản đồ</span></button><canvas class="cs-canvas" aria-label="Đội tướng đang thám hiểm"></canvas><div class="cs-hud"><button type="button" class="cs-chest-fab" data-scene-action="open-chest" aria-label="Rương treo máy"><img src="assets/ui/campaign-v1/afk-chest-v1.webp" alt=""><time data-afk-time>00:00:00</time><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress></button><button type="button" class="cs-swap" data-scene-action="prepare">Đổi đội hình</button><button type="button" class="cs-primary" data-hv-afk-challenge>Khiêu chiến</button></div></section></main>
     <nav class="cs-dock" aria-label="Điều hướng game">${sceneDock.map(([target, icon, label]) => `<button data-scene-nav="${target}" ${target === 'campaign' ? 'aria-current="page"' : ''}><img src="assets/ui/menu-v3233/icons/${icon}.png" alt="">${label}</button>`).join('')}</nav></div>
     <section class="cs-prepare" hidden aria-labelledby="csPrepareTitle"></section>
     <dialog class="cs-chest-sheet" aria-labelledby="csChestTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-chest" aria-label="Đóng">×</button><span class="cs-eyebrow">THU HOẠCH TREO MÁY</span><h2 id="csChestTitle">Rương treo máy</h2><p data-afk-status></p><div class="cs-time"><time data-afk-time>00:00:00</time><span>/ 15:00:00</span></div><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress><p class="cs-cap-note">Tối đa 15 giờ</p><div class="cs-rewards">${sceneRewards.map(([key, name, src]) => `<div><img src="${src}" alt=""><b data-afk-amount="${key}">0</b><small>${name}</small></div>`).join('')}</div><button type="button" class="cs-secondary cs-claim" data-hv-afk-claim disabled>Nhận thưởng</button></dialog>
+    <dialog class="cs-map-sheet" aria-labelledby="csMapTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-map" aria-label="Đóng bản đồ">×</button><h2 id="csMapTitle">Đường hành quân</h2><span class="cs-map-art"><img src="assets/ui/campaign/campaign-map-v3.webp" alt="Tuyến đường qua làng và cổng thành"><i data-map-viewport aria-hidden="true"></i><i data-map-party aria-hidden="true"></i></span><p>Điểm vàng: đội hình · Khung sáng: vùng đang xem</p></dialog>
     <dialog class="cs-stages-sheet" aria-labelledby="csStagesTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-stages" aria-label="Đóng">×</button><h2 id="csStagesTitle">Tiến độ chương</h2><ol class="cs-milestones" aria-label="Tiến độ chương" data-scene-stages></ol></dialog>
     <dialog class="cs-receipt" aria-labelledby="csReceiptTitle"><span class="cs-eyebrow">THU HOẠCH TREO MÁY</span><h2 id="csReceiptTitle">Đã nhận thưởng</h2><p>Hành trang đã được bổ sung.<br>Đội tiếp tục tích lũy cho chuyến đi mới.</p><div class="cs-rewards" data-claim-receipt></div><button type="button" class="cs-primary" data-scene-action="close-receipt">Tiếp tục</button></dialog>`;
   document.body.appendChild(root); sceneState.root = root; sceneState.canvas = root.querySelector('canvas');
@@ -539,6 +571,12 @@ function sceneClick(event) {
     return;
   }
   if (button.dataset.sceneAction === 'close-chest') { sceneState.root.querySelector('.cs-chest-sheet')?.close(); return; }
+  if (button.dataset.sceneAction === 'open-map') {
+    const sheet = sceneState.root.querySelector('.cs-map-sheet');
+    if (sheet && !sheet.open) sheet.showModal();
+    return;
+  }
+  if (button.dataset.sceneAction === 'close-map') { sceneState.root.querySelector('.cs-map-sheet')?.close(); return; }
   if (button.dataset.sceneAction === 'open-stages') {
     const sheet = sceneState.root.querySelector('.cs-stages-sheet');
     if (sheet && !sheet.open) sheet.showModal();
