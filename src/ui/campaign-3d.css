@@ -15,7 +15,7 @@
   background:transparent!important;
 }
 #hvCampaignScene.hv-campaign-3d .cs-landscape{
-  background:transparent!important;
+  background:linear-gradient(180deg,rgba(24,36,30,.16) 0%,transparent 14%,transparent 80%,rgba(18,16,12,.16) 100%),url('assets/ui/campaign/campaign-road-v1.jpg') center 48%/cover no-repeat!important;
   min-height:52dvh;
   flex:1 1 auto;
 }

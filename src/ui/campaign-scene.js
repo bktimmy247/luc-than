@@ -110,14 +110,21 @@ function specForAfk(pick) {
   if (run && run.src && Number(run.frames) > 0 && run.cellW && run.cellH && run.pivot && run.foot && run.body) return run;
   return spriteSpecs[pick.id];
 }
+const HOME_SLOT = [
+  { x: 0.32, y: 0.84, s: 1.00 },
+  { x: 0.50, y: 0.90, s: 1.06 },
+  { x: 0.68, y: 0.84, s: 1.00 },
+  { x: 0.38, y: 0.58, s: 0.78 },
+  { x: 0.52, y: 0.52, s: 0.74 },
+  { x: 0.64, y: 0.58, s: 0.78 }
+];
 function homePartyPose(pick, w, h) {
-  const slot = Number.isInteger(Number(pick.slot)) ? Number(pick.slot) : (pick.row === 'back' ? 3 : 0);
-  const col = slot % 3;
-  const back = slot >= 3 || pick.row === 'back';
+  const slot = Number.isInteger(Number(pick.slot)) ? Math.max(0, Math.min(5, Number(pick.slot))) : (pick.row === 'back' ? 3 : 0);
+  const pose = HOME_SLOT[slot];
   const plaza = {
-    x: w * (0.34 + col * 0.14 + (back ? 0.03 : 0)),
-    y: h * (back ? 0.70 : 0.86),
-    bodyH: Math.min(118, w * .25, h * .30) * (back ? .88 : 1)
+    x: w * pose.x,
+    y: h * pose.y,
+    bodyH: Math.min(120, w * .27, h * .34) * pose.s
   };
   return plaza;
 }
