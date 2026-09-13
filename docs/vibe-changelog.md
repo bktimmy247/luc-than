@@ -1,3 +1,8 @@
+## 13/09 — TKT-0124: Hoạt lực cùng PNG, ô Bách Bảo Rương, hoa văn tâm vành
+
+Owner: túi Hoạt lực ≠ vành; ô sự kiện thiếu chữ Rương; tâm vành trống. ART.hoat = `materials/hoat-luc.png` (bình đỏ). Tile `Bách Bảo Rương`. Tâm: khung son, rương chìm, chữ 寶 mờ. Cược/pay không đổi.
+RED 3 fail → GREEN 4/4 L124 + npm test 890. Chrome 390×844 + 768×1024 L124-P1 PASS. Safari NOT_RUN. REVIEW, chờ owner gõ `live`.
+
 ## 13/09 — TKT-0122: đồng vàng một PNG chung
 
 Owner: vàng lệch giữa Thành chính (đồng tròn), Túi (thỏi), Bách Bảo (đống xu). Gộp về `assets/items/materials/gold.png`. Copy cùng bytes sang ví Chinh chiến + file BBR. Chip Chợ dùng img. Không đổi số vàng/cược.
