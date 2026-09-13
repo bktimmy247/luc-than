@@ -24,10 +24,15 @@
 .hv-bbr-cell.is-hot:after{
   content:none;animation:none;pointer-events:none
 }
+.hv-bbr-ring.is-hold .hv-bbr-cell.is-hot{
+  background:#2a4050!important;filter:brightness(1.25)
+}
+.hv-bbr-ring.is-hold .hv-bbr-cell.is-hot.is-chest{background:#2a2218!important}
+.hv-bbr-ring.is-hold .hv-bbr-cell.is-hot.is-sup{background:#3a2a10!important}
 .hv-bbr-ring.is-hold .hv-bbr-cell.is-hot:after{
-  content:"";position:absolute;top:-80%;left:-40%;width:42%;height:260%;z-index:9;
-  background:linear-gradient(90deg,transparent 0 18%,#ffd36a 40%,#fff 50%,#ffcc33 60%,transparent 82%);
-  box-shadow:0 0 10px 3px rgba(255,220,80,.8);
+  content:"";position:absolute;top:-80%;left:-40%;width:36%;height:260%;z-index:9;
+  background:linear-gradient(90deg,transparent 0 22%,rgba(255,255,255,.35) 38%,#fff 50%,rgba(255,255,255,.35) 62%,transparent 78%);
+  box-shadow:0 0 12px 3px rgba(255,255,255,.85);
   transform:rotate(45deg) translate3d(-240%,0,0);
   animation:bbrSheen 1.5s linear infinite;opacity:1;pointer-events:none;will-change:transform
 }
