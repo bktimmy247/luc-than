@@ -11,8 +11,10 @@ required_gates: ["vibelab","tdd"]
 affected_paths:
   - src/ui/festival-3d.css
   - src/ui/festival-3d-runtime.js
-  - assets/ui/festival/fx/chest-open.mp4
-  - assets/ui/festival/fx/supreme-open.mp4
+  - assets/ui/festival/fx/chest-open.webp
+  - assets/ui/festival/fx/supreme-open.webp
+  - assets/ui/festival/fx/png/
+  - scripts/blender-chest-chroma.py
   - tests/fest-chest-chroma.test.mjs
   - docs/qa/L126-CHEST-CHROMA/
 resource_locks: ["festival-chest-fx"]

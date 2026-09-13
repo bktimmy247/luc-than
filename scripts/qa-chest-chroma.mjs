@@ -64,12 +64,13 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
     const el = document.getElementById('hvChestFx');
     const stage = el && el.querySelector('.hv-chest-fx-stage');
     const frame = el && el.querySelector('.hv-chest-fx-frame');
-    const cv = el && el.querySelector('canvas');
+    const seq = el && el.querySelector('.hv-chest-fx-seq');
     const sr = stage ? stage.getBoundingClientRect() : { width: 0 };
     const fr = frame ? frame.getBoundingClientRect() : { width: 0 };
     return {
       open: !!(el && el.classList.contains('is-open')),
-      cv: !!cv,
+      seq: !!(seq && seq.getAttribute('src')),
+      canvas: !!el?.querySelector('canvas'),
       stageW: sr.width,
       frameW: fr.width
     };
@@ -80,10 +81,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 
   await page.close();
 
   const appErrors = errors.filter(text => !/extension|favicon|Failed to load resource|play\(\)/i.test(text));
-  const ok = lamp.bright && fx.open && fx.cv && fx.stageW <= 230 && fx.frameW >= 100 && appErrors.length === 0;
+  const ok = lamp.bright && fx.open && fx.seq && !fx.canvas && fx.stageW <= 230 && fx.frameW >= 100 && appErrors.length === 0;
   summary.push({ label, ok, lamp, fx, appErrors });
   console.log(ok ? 'PASS' : 'FAIL', 'L126-P1', label, JSON.stringify({
-    bright: lamp.bright, cv: fx.cv, stage: Math.round(fx.stageW), frame: Math.round(fx.frameW), err: appErrors[0] || ''
+    bright: lamp.bright, seq: fx.seq, stage: Math.round(fx.stageW), frame: Math.round(fx.frameW), err: appErrors[0] || ''
   }));
 }
 

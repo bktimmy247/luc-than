@@ -10,8 +10,9 @@
       },
       "fx": {
         "open": true,
-        "cv": true,
-        "stageW": 203.23153686523438,
+        "seq": true,
+        "canvas": false,
+        "stageW": 200.01681518554688,
         "frameW": 108
       },
       "appErrors": []
@@ -25,13 +26,14 @@
       },
       "fx": {
         "open": true,
-        "cv": true,
-        "stageW": 200.90521240234375,
+        "seq": true,
+        "canvas": false,
+        "stageW": 200.00271606445312,
         "frameW": 108
       },
       "appErrors": []
     }
   ],
   "safari": "NOT_RUN",
-  "ts": "2026-09-13T12:39:46.819Z"
+  "ts": "2026-09-13T12:50:50.229Z"
 }
