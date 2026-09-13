@@ -1,8 +1,8 @@
 ---
 id: TKT-0114
 title: Chinh chiến — cảnh hành quân, rương gọn, popup thưởng
-status: REVIEW
-phase: GREEN
+status: IN_PROGRESS
+phase: EVIDENCE
 priority: P0
 created: 2026-09-13T02:30:00.000Z
 updated: 2026-09-13T02:30:00.000Z
@@ -13,6 +13,10 @@ affected_paths:
   - src/ui/campaign-scene.css
   - src/ui/campaign-3d.css
   - tests/campaign-afk-ui.test.mjs
+  - tests/campaign-3d.test.mjs
+  - tests/campaign-grounding.test.mjs
+  - assets/ui/campaign/campaign-road-v2.webp
+  - assets/ui/campaign/campaign-road-v2.meta.json
   - docs/qa/L114-CAMPAIGN-AFK-UI/
 resource_locks: ["campaign-afk-home"]
 branch_hint: work/l114-campaign-afk-ui-20260913
@@ -40,3 +44,7 @@ Run animation (WAITING_ASSET). Combat V2. 72 tướng. IAP/tác chiến nhanh. �
 - AC08 vòng đời màn
 - AC09 hook Run, thiếu = Idle
 - AC10 không đổi kinh tế/combat
+
+## Correction 13/09 — owner rejected visual; Codex takeover
+
+See docs/qa/L114-CAMPAIGN-AFK-UI/correction-contract.md. New road environment, full-height canvas, fixed staggered slots projected onto the road. 74 focused tests PASS; RED 3/3 failed before change. Run WAITING_ASSET. Browser visual gate currently BLOCKED; do not treat prior screenshots as evidence for this correction. No merge or deployment.

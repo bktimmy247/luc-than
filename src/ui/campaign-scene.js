@@ -111,20 +111,23 @@ function specForAfk(pick) {
   return spriteSpecs[pick.id];
 }
 const HOME_SLOT = [
-  { x: 0.32, y: 0.84, s: 1.00 },
-  { x: 0.50, y: 0.90, s: 1.06 },
-  { x: 0.68, y: 0.84, s: 1.00 },
-  { x: 0.38, y: 0.58, s: 0.78 },
-  { x: 0.52, y: 0.52, s: 0.74 },
-  { x: 0.64, y: 0.58, s: 0.78 }
+  { x: 0.28, y: 0.69, s: 1.00 },
+  { x: 0.52, y: 0.665, s: 1.00 },
+  { x: 0.76, y: 0.64, s: 1.00 },
+  { x: 0.20, y: 0.585, s: 0.88 },
+  { x: 0.44, y: 0.56, s: 0.88 },
+  { x: 0.68, y: 0.535, s: 0.88 }
 ];
 function homePartyPose(pick, w, h) {
   const slot = Number.isInteger(Number(pick.slot)) ? Math.max(0, Math.min(5, Number(pick.slot))) : (pick.row === 'back' ? 3 : 0);
   const pose = HOME_SLOT[slot];
+  // CSS draws the road with cover/center. Project feet through the same
+  // 9:16 image plane, so changing viewport aspect cannot lift them off it.
+  const roadHeight = Math.max(h, w * 16 / 9);
   const plaza = {
     x: w * pose.x,
-    y: h * pose.y,
-    bodyH: Math.min(120, w * .27, h * .34) * pose.s
+    y: h / 2 + (pose.y - .5) * roadHeight,
+    bodyH: Math.min(118, w * .24, h * .19) * pose.s
   };
   return plaza;
 }

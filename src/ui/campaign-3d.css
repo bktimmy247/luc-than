@@ -1,6 +1,6 @@
 #hvCampaignScene{
   position:fixed;inset:0;z-index:100000;
-  background:#d7eef5 url('assets/ui/campaign/campaign-hall.jpg') center top/cover no-repeat!important;
+  background:#d7dfc8!important;
   color:#2d251f!important;
 }
 #hvCampaignScene.is-open{display:flex;flex-direction:column}
@@ -15,12 +15,9 @@
   background:transparent!important;
 }
 #hvCampaignScene.hv-campaign-3d .cs-landscape{
-  background:linear-gradient(180deg,rgba(24,36,30,.16) 0%,transparent 14%,transparent 80%,rgba(18,16,12,.16) 100%),url('assets/ui/campaign/campaign-road-v1.jpg') center 48%/cover no-repeat!important;
+  background:#c9d8bd url('assets/ui/campaign/campaign-road-v2.webp') center/cover no-repeat!important;
   min-height:52dvh;
   flex:1 1 auto;
-}
-#hvCampaignScene{
-  background-position:center 42%!important;
 }
 #hvCampaignScene.hv-campaign-3d .cs-content{
   background:transparent!important;
