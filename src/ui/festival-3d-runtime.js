@@ -98,6 +98,43 @@
     return kind === 'supreme' ? 'assets/ui/festival/bbr/supreme.png' : 'assets/ui/festival/bbr/chest.png';
   }
 
+  const FX_FPS = 60;
+  let fxRaf = 0;
+
+  function keyGreen(data) {
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      if (g > 68 && g > r + 22 && g > b + 18) {
+        const spill = Math.min(1, (g - Math.max(r, b) - 18) / 50);
+        data[i + 3] = (data[i + 3] * (1 - spill)) | 0;
+        if (data[i + 3] > 0 && g > r) data[i + 1] = r + Math.min(18, (g - r) * 0.25);
+      }
+    }
+  }
+
+  function stopKey() {
+    if (fxRaf) cancelAnimationFrame(fxRaf);
+    fxRaf = 0;
+  }
+
+  function startKey(vid, cv) {
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    const w = cv.width = 480, h = cv.height = 480;
+    stopKey();
+    const tick = () => {
+      if (vid.ended && vid.paused) { fxRaf = 0; return; }
+      if (vid.readyState >= 2) {
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(vid, 0, 0, w, h);
+        const img = ctx.getImageData(0, 0, w, h);
+        keyGreen(img.data);
+        ctx.putImageData(img, 0, 0);
+      }
+      fxRaf = requestAnimationFrame(tick);
+    };
+    fxRaf = requestAnimationFrame(tick);
+  }
+
   function ensureFx() {
     let fx = document.getElementById('hvChestFx');
     if (fx) return fx;
@@ -105,9 +142,12 @@
     fx.id = 'hvChestFx';
     fx.innerHTML = `
       <div class="hv-chest-fx-card">
-        <video class="hv-chest-fx-vid" playsinline muted></video>
+        <div class="hv-chest-fx-stage">
+          <video class="hv-chest-fx-vid" playsinline muted></video>
+          <canvas class="hv-chest-fx-cv" width="480" height="480"></canvas>
+        </div>
         <div class="hv-chest-fx-loot" hidden>
-          <img alt="">
+          <span class="hv-chest-fx-frame"><img alt=""></span>
           <b></b>
         </div>
         <button type="button" data-chest-fx-done>Nhận</button>
@@ -116,7 +156,10 @@
     fx.addEventListener('click', ev => {
       if (!ev.target.closest('[data-chest-fx-done]') && ev.target !== fx) return;
       const vid = fx.querySelector('video');
+      const stage = fx.querySelector('.hv-chest-fx-stage');
+      stopKey();
       if (vid) { vid.pause(); vid.removeAttribute('src'); }
+      stage?.classList.remove('is-shake');
       fx.classList.remove('is-open');
     });
     return fx;
@@ -125,6 +168,8 @@
   function playChestFx(kind, result) {
     const fx = ensureFx();
     const vid = fx.querySelector('video');
+    const cv = fx.querySelector('.hv-chest-fx-cv');
+    const stage = fx.querySelector('.hv-chest-fx-stage');
     const loot = fx.querySelector('.hv-chest-fx-loot');
     const img = loot.querySelector('img');
     const lab = loot.querySelector('b');
@@ -133,7 +178,7 @@
     loot.hidden = true;
     fx.classList.add('is-open');
     const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const showLoot = () => { loot.hidden = false; };
+    const showLoot = () => { loot.hidden = false; stage.classList.remove('is-shake'); };
     const src = kind === 'supreme'
       ? 'assets/ui/festival/fx/supreme-open.mp4'
       : 'assets/ui/festival/fx/chest-open.mp4';
@@ -144,6 +189,9 @@
       return;
     }
     vid.src = src;
+    stage.classList.add('is-shake');
+    setTimeout(() => stage.classList.remove('is-shake'), 1200);
+    startKey(vid, cv);
     const t = setTimeout(showLoot, 2200);
     vid.onended = () => { clearTimeout(t); showLoot(); };
     vid.play().catch(() => { clearTimeout(t); showLoot(); });
