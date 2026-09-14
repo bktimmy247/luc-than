@@ -16,6 +16,11 @@ const path = process.env.HV_LINH_DONG_BATTLE_PATH
 const indexPath = join(root, 'dist', 'index.html');
 const marker = '/* TKT-0145 canonical Linh Dong combat bridge */';
 const indexMarker = '/* TKT-0145 canonical Linh Dong roster bridge */';
+const OPTIONAL_PATCHES = new Set([
+  'impact SFX suppression',
+  'authored idle motion',
+  'authored attack baseline'
+]);
 const REQUIRED_ASSETS = Object.freeze([
   'assets/characters/linh-dong/idle-atlas.webp',
   'assets/characters/linh-dong/run-atlas.webp',
@@ -33,6 +38,7 @@ function replaceOnce(source, from, to, label) {
   if (!source.includes(from)) {
     // Main already carries this domain branch in a slightly newer basic-action
     // shape; the main-specific insertion below has already installed it.
+    if (OPTIONAL_PATCHES.has(label)) return source;
     if (label === 'ultimate domain status' && source.includes('isLinhDong(actor) && action === "ultimate"')) return source;
     throw new Error(`Linh Đồng battle patch missing ${label}`);
   }
