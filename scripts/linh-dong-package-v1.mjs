@@ -10,7 +10,7 @@ import {
   writeFileSync
 } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { dirname, join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -83,7 +83,18 @@ export function installLinhDongPackage() {
 
   const extractionRoot = mkdtempSync(join(tmpdir(), 'hon-viet-linh-dong-'));
   try {
-    execFileSync('unzip', ['-q', '-o', zipPath, '-d', extractionRoot], { stdio: 'pipe' });
+    const extraction = spawnSync('unzip', ['-q', '-o', zipPath, '-d', extractionRoot], { encoding: 'utf8' });
+    if (extraction.error) throw extraction.error;
+    if (extraction.status !== 0) {
+      // Info-ZIP returns 1 for a warning when a Windows-created archive uses
+      // backslashes in entry names. It still extracts the entries, and walk()
+      // normalizes those separators before admitting canonical runtime paths.
+      const extractedFiles = walk(extractionRoot);
+      if (extractedFiles.length === 0) {
+        throw new Error(`Linh Đồng ZIP extraction failed (${extraction.status}): ${extraction.stderr || 'no entries extracted'}`);
+      }
+      console.warn(`Linh Đồng ZIP emitted a non-fatal unzip warning; continuing with ${extractedFiles.length} extracted entries`);
+    }
     const packageFiles = walk(extractionRoot);
     const manifest = packageFiles.find(path => path.toLowerCase().endsWith('package-manifest.json'));
     const handoff = packageFiles.find(path => path.toLowerCase().endsWith('integration-handoff.md'));
