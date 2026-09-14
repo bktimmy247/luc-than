@@ -4,7 +4,7 @@ Baseline `3accc0ed82261cba2c8adeb34a6dc9771abbb37e`. Linh Đồng lazy atlas cac
 
 - RED: 8 fail. GREEN: 8/8 pass. Related regression: 46/46 pass.
 - Build and embedded battle byte parity PASS (1,458,341 bytes).
-- Full local suite: 897 pass / 73 fail; checkout lacks upstream assets and supporting files. Not a full-suite PASS. GitHub CI pending. Owner explicitly approved uploading task source/docs/test logs to private bktimmy247/luc-than and creating a PR on 2026-09-14.
+- Full local suite: 897 pass / 73 fail; checkout lacks upstream assets and supporting files. Not a full-suite PASS. GitHub CI PASS: build + 970/970 tests on runtime f3f071490c072278a9c5e4b52c5b79acd6de69fb, run 34820015965, PR #138. Owner explicitly approved uploading task source/docs/test logs to private bktimmy247/luc-than and creating a PR on 2026-09-14.
 - Candidate browser BLOCKED (`net::ERR_BLOCKED_BY_CLIENT`); Safari/iPhone NOT_RUN; production NOT_DEPLOYED.
 - Evidence: [L144 evidence](../../docs/qa/L144-LINH-DONG-MEMORY/evidence.json). [Handoff](../../docs/HANDOFF-LINH-DONG-CRASH-2026-09-14.md).
 

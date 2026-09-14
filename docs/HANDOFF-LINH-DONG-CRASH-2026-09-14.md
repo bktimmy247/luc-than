@@ -27,6 +27,6 @@ Baseline: `3accc0ed82261cba2c8adeb34a6dc9771abbb37e`. Bản sửa đang EVIDENCE
 
 ## Tiếp tục / release
 
-Owner đã xác nhận «ok a cho phép» ngày 14/09 cho việc đưa bản sửa, tài liệu và log lên private repo bktimmy247/luc-than, tạo PR và chạy CI. CI đang chờ. Theo bàn giao 13/09, owner chọn live và tự deploy PC. Sau deploy kiểm trên iPhone: mở/đóng hồ sơ Linh Đồng; Chinh chiến → Bày trận đủ chân; xuất chiến, xem S1/Ultimate, thoát và vào lại ít nhất 3 lần; chuyển app rồi quay lại. Không tuyên bố hết crash iPhone trước bước này.
+Owner đã xác nhận «ok a cho phép» ngày 14/09 cho việc đưa bản sửa, tài liệu và log lên private repo bktimmy247/luc-than, tạo PR và chạy CI. CI PASS: build + 970/970 trên runtime f3f0714, run 34820015965, PR #138. Theo bàn giao 13/09, owner chọn live và tự deploy PC. Sau deploy kiểm trên iPhone: mở/đóng hồ sơ Linh Đồng; Chinh chiến → Bày trận đủ chân; xuất chiến, xem S1/Ultimate, thoát và vào lại ít nhất 3 lần; chuyển app rồi quay lại. Không tuyên bố hết crash iPhone trước bước này.
 
 Ticket Board không khả dụng; dùng ticket-file fallback đã được owner cho phép. Không giả claim/lease hay MERGED/DONE. Nguồn fingerprint và bằng chứng nằm trong `docs/qa/L144-LINH-DONG-MEMORY/`. Rollback bằng revert commit, không xóa save.
