@@ -158,10 +158,7 @@ function playLinhDongSfx(action,info){
   const normalized=normalizeLinhDongAction(action);if(!normalized||info?.sfxPlayed||!state.sound)return false;
   if(info)info.sfxPlayed=true;
   try{
-    const src=LINH_DONG_SFX_BASE+(normalized==='ultimate'?'ult.wav':'atk.wav');
-    let audio=LINH_DONG_AUDIO.get(normalized);
-    if(!audio){audio=new Audio(src);audio.preload='auto';LINH_DONG_AUDIO.set(normalized,audio);}
-    audio.currentTime=0;audio.volume=0.92;const playing=audio.play();playing?.catch?.(()=>{});
+    window.HonVietSfx?.play(normalized==='ultimate'?'linh-dong-ult':'linh-dong-atk',{group:'combat'});
     document.documentElement.dataset.linhDongSfx=normalized;return true;
   }catch(_){return false;}
 }
@@ -282,18 +279,24 @@ export function patchLinhDongBattle(input) {
   html = replaceOnce(html, '    const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;', '    const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isLinhDong(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;', 'authored hit motion');
   html = replaceOnce(html, '    if (!isOngPho(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));', '    if (!isOngPho(unit) && !isLinhDong(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));', 'authored attack baseline');
   html = replaceOnce(html, '    if (!alive && !isOngPho(unit)) {', '    if (!alive && !isOngPho(unit) && !isLinhDong(unit)) {', 'authored fall baseline');
-  const performAnchor = [
-    '  async function performAction(actor, action, target) {',
+  const adapterAnchor = [
+    '  async function __hvPerformAction3qAdapter(actor, action, target) {',
     '    if (state.locked || state.mode !== "battle" || actor.id !== state.currentId || !Core.canUseAction(actor, action)) return;'
   ].join('\n');
-  const performReplacement = [
+  const adapterReplacement = [
     runtime,
     '',
-    '  async function performAction(actor, action, target) {',
+    '  async function __hvPerformAction3qAdapter(actor, action, target) {',
     '    if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;',
     '    if (state.locked || state.mode !== "battle" || actor.id !== state.currentId || !Core.canUseAction(actor, action)) return;'
   ].join('\n');
-  html = replaceOnce(html, performAnchor, performReplacement, 'runtime insertion and action aliases');
+  html = replaceOnce(html, adapterAnchor, adapterReplacement, 'runtime insertion and action aliases');
+  html = replaceOnce(
+    html,
+    '  async function performAction(actor, action, target) {\n    if(splusCombat()){',
+    '  async function performAction(actor, action, target) {\n    if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;\n    if(splusCombat()){',
+    'performAction alias'
+  );
   return html;
 }
 
