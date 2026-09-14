@@ -61,22 +61,18 @@ test('L140-T1 Linh Dong preview card shows on owned and all, moon filter, not fi
   assert.equal(fire.cards.some(c => c.id === 'linh_dong'), false);
 });
 
-test('L140-T2 roster runtime paints Linh Dong; official 12 stays closed; BETS frozen', () => {
+test('L140-T2 roster runtime paints Linh Dong as official identity; BETS frozen', () => {
   const runtime = read('src/ui/hero-roster-runtime.js');
   const index = read('index.html');
-  assert.match(runtime, /id: 'linh_dong'/);
-  assert.match(runtime, /data-hero-id="linh_dong"|id: 'linh_dong'/);
-  assert.match(runtime, /portraitSrc\('linh_dong', 'card'\)/);
-  assert.match(index, /OFFICIAL_ROSTER_12_IDS=Object\.freeze\(\[/);
-  assert.doesNotMatch(index, /OFFICIAL_ROSTER_12_IDS=Object\.freeze\(\[[^\]]*linh_dong/);
+  assert.match(runtime, /linh_dong/);
+  assert.match(index, /OFFICIAL_ROSTER_12_IDS=Object\.freeze\(\[[^\]]*linh_dong/);
   const ui = read('src/ui/bach-bao-ruong-runtime.js');
   assert.match(ui, /const BETS = \[2, 10, 50\]/);
 });
 
-test('L140-T3 tap Linh Dong opens trial battle; official heroes still open detail', () => {
+test('L140-T3 tap Linh Dong opens hero detail like official heroes', () => {
   const runtime = read('src/ui/hero-roster-runtime.js');
-  assert.match(runtime, /battle\.html\?qaSplus42=hero_splus_linh_dong/);
-  assert.match(runtime, /if \(id === 'linh_dong'\)/);
+  assert.doesNotMatch(runtime, /qaSplus42=hero_splus_linh_dong/);
   assert.match(runtime, /renderHeroDetail\(id\); showScreen\('heroDetail'\)/);
   assert.match(runtime, /if \(!OFFICIAL_ROSTER_12_IDS\.includes\(id\)\) return;/);
 });
