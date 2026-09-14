@@ -1,0 +1,35 @@
+{
+  "schema": "hon-viet-linh-dong-combat-contract/v1",
+  "heroId": "hero_splus_linh_dong",
+  "aliases": ["linh_dong", "linh-dong", "hero_splus_linh_dong"],
+  "states": ["idle", "run", "hit", "fall"],
+  "actions": {
+    "atk": {
+      "character": "assets/characters/linh-dong/basic-atlas.webp",
+      "combinedVfx": "assets/characters/linh-dong/skill1_vfx-atlas.webp",
+      "sfx": "assets/audio/sfx/linh-dong/atk.wav",
+      "releaseMs": 420,
+      "impactMs": 1320,
+      "recoveryEndMs": 1496
+    },
+    "ultimate": {
+      "character": "assets/characters/linh-dong/ultimate-atlas.webp",
+      "combinedVfx": "assets/characters/linh-dong/ultimate_vfx-atlas.webp",
+      "sfx": "assets/audio/sfx/linh-dong/ult.wav",
+      "releaseMs": 400,
+      "impactMs": 1600,
+      "recoveryEndMs": 1980
+    }
+  },
+  "flow": [
+    "animation:start",
+    "release:sfx+combinedVfx",
+    "impact:damage+status",
+    "recovery:end"
+  ],
+  "legacyAliases": {
+    "basic": "atk",
+    "normal": "atk",
+    "skill1": "atk"
+  }
+}

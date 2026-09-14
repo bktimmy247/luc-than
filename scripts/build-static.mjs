@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, rmSync, existsSync, copyFileSync, statSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync, existsSync, copyFileSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = process.cwd();
@@ -31,6 +31,7 @@ for (const entry of entries) {
   else { mkdirSync(join(dest, '..'), { recursive: true }); copyFileSync(src, dest); }
 }
 
+await import('./linh-dong-package-v1.mjs');
 await import('./luc-anh-runtime-patch.mjs');
 await import('./runtime-safety-hotfix.mjs');
 await import('./bgm-runtime-patch.mjs');
@@ -90,4 +91,16 @@ await import('./season-reward-adapter-v1.mjs');
 await import('./mail-command-adapter-v1.mjs');
 await import('./social-command-adapter-v1.mjs');
 await import('./asset-slot-manifest-adapter-v1.mjs');
+await import('./linh-dong-index-v1.mjs');
+await import('./linh-dong-runtime-v1.mjs');
+
+// Keep the integrated iframe on the same patched battle document as the direct route.
+const embeddedBattle = readFileSync(join(out, 'battle.html'));
+let embeddedIndex = readFileSync(join(out, 'index.html'), 'utf8');
+const encodedBattle = Buffer.from(embeddedBattle, 'utf8').toString('base64');
+const embeddedExpression = /const BATTLE_HTML_BASE64 = "[A-Za-z0-9+/=]+";/;
+if (!embeddedExpression.test(embeddedIndex)) throw new Error('Embedded battle payload marker not found');
+embeddedIndex = embeddedIndex.replace(embeddedExpression, `const BATTLE_HTML_BASE64 = "${encodedBattle}";`);
+writeFileSync(join(out, 'index.html'), embeddedIndex);
+console.log(`Embedded battle payload synced: ${embeddedBattle.length} bytes`);
 console.log(`Static preview written to ${out}`);

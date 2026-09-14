@@ -1,0 +1,217 @@
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  LINH_DONG_CANONICAL_ID,
+  LINH_DONG_REGISTRY,
+  LINH_DONG_TIMELINE,
+  buildLinhDongMarkerSequence,
+  createLinhDongTimelineController
+} from '../src/combat-domain/linh-dong-presentation.mjs';
+
+const root = process.cwd();
+const path = join(root, 'dist', 'battle.html');
+const marker = '/* TKT-0145 canonical Linh Dong combat bridge */';
+
+function replaceOnce(source, from, to, label) {
+  if (!source.includes(from)) throw new Error(`Linh Đồng battle patch missing ${label}`);
+  return source.replace(from, to);
+}
+
+const registryJson = JSON.stringify(LINH_DONG_REGISTRY);
+const timelineJson = JSON.stringify(LINH_DONG_TIMELINE);
+const controllerSource = createLinhDongTimelineController.toString();
+
+const runtime = `${marker}
+const LINH_DONG_CANONICAL_ID=${JSON.stringify(LINH_DONG_CANONICAL_ID)};
+const LINH_DONG_REGISTRY=Object.freeze(${registryJson});
+const LINH_DONG_TIMELINE=Object.freeze(${timelineJson});
+const buildLinhDongMarkerSequence=${buildLinhDongMarkerSequence.toString()};
+const createLinhDongTimelineController=${controllerSource};
+const LINH_DONG_CLIPS=Object.freeze({
+  idle:{file:"idle-atlas.webp",frames:96,cols:8,w:347,h:320,ms:42,loop:true,durationMs:4032},
+  run:{file:"run-atlas.webp",frames:96,cols:8,w:347,h:320,ms:42,loop:true,durationMs:4032},
+  hit:{file:"hit-atlas.webp",frames:96,cols:8,w:347,h:320,ms:42,loop:false,durationMs:4032},
+  fall:{file:"fall-atlas.webp",frames:96,cols:8,w:347,h:320,ms:42,loop:false,durationMs:4032},
+  attack:{file:"basic-atlas.webp",frames:44,cols:8,w:347,h:320,ms:34,loop:false,durationMs:1496},
+  ultimate:{file:"ultimate-atlas.webp",frames:60,cols:8,w:347,h:320,ms:33,loop:false,durationMs:1980},
+  atkVfx:{file:"skill1_vfx-atlas.webp",frames:120,cols:10,w:320,h:180,ms:33,loop:false,durationMs:3960},
+  ultimateVfx:{file:"ultimate_vfx-atlas.webp",frames:120,cols:10,w:320,h:180,ms:33,loop:false,durationMs:3960}
+});
+const LINH_DONG_ASSET_BASE="assets/characters/linh-dong/";
+const LINH_DONG_SFX_BASE="assets/audio/sfx/linh-dong/";
+const LINH_DONG_IMAGES=new Map();
+const LINH_DONG_AUDIO=new Map();
+function normalizeLinhDongHeroId(value){
+  const raw=String(value??'').trim();
+  return /^(?:linh_dong|linh-dong|hero_splus_linh_dong)$/i.test(raw)?LINH_DONG_CANONICAL_ID:raw;
+}
+function normalizeLinhDongAction(value){
+  const token=String(value??'').trim().toLowerCase();
+  if(['atk','basic','normal','skill','skill1'].includes(token))return 'atk';
+  if(['ultimate','ult'].includes(token))return 'ultimate';
+  return null;
+}
+function linhDongLegacyAction(value){return normalizeLinhDongAction(value)==='atk'?'basic':normalizeLinhDongAction(value);}
+function isLinhDong(unit){return !!unit&&normalizeLinhDongHeroId(unit.sourceId||unit.sourceHeroId||unit.id)===LINH_DONG_CANONICAL_ID;}
+function linhDongActionMs(key){
+  const normalized=key==='atk'?'attack':key==='ultimate'?'ultimate':key;
+  return Number(LINH_DONG_CLIPS[normalized]?.durationMs)||1496;
+}
+function setLinhDongState(unit,nextState,duration=800,startedAt=performance.now()){
+  if(!unit)return;
+  const stateName=nextState==='skill1'?'attack':nextState==='hurt'?'hurt':nextState||'idle';
+  unit.state=stateName;unit.stateStarted=startedAt;unit.stateDuration=Math.max(1,Number(duration)||800);
+}
+function linhDongImage(key){
+  if(LINH_DONG_IMAGES.has(key))return LINH_DONG_IMAGES.get(key);
+  const clip=LINH_DONG_CLIPS[key];
+  if(!clip)return null;
+  const image=new Image();image.decoding='async';image.src=LINH_DONG_ASSET_BASE+clip.file;LINH_DONG_IMAGES.set(key,image);return image;
+}
+function linhDongFrame(key,elapsed,loop=false){
+  const clip=LINH_DONG_CLIPS[key]||LINH_DONG_CLIPS.idle;
+  const raw=Math.max(0,Math.floor((Number(elapsed)||0)/Math.max(1,clip.ms)));
+  return loop?raw%clip.frames:Math.min(clip.frames-1,raw);
+}
+function drawLinhDongAtlas(context,key,frame,x,y,width,height,options={}){
+  const clip=LINH_DONG_CLIPS[key],image=linhDongImage(key);
+  if(!clip||!image?.complete||image.naturalWidth<2)return false;
+  const sx=(frame%clip.cols)*clip.w,sy=Math.floor(frame/clip.cols)*clip.h;
+  context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';context.translate(x,y);
+  if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;
+  if(options.blend)context.globalCompositeOperation=options.blend;
+  context.drawImage(image,sx,sy,clip.w,clip.h,-width*.5,-height+(options.baseline??48),width,height);context.restore();return true;
+}
+function drawLinhDongHero(context,unit,time){
+  if(!isLinhDong(unit))return false;
+  let key='idle',loop=true;
+  if(unit.hp<=0){key='fall';loop=false;}
+  else if(unit.state==='hurt'||unit.state==='hit'){key='hit';loop=false;}
+  else if(unit.state==='run'){key='run';loop=true;}
+  else if(unit.state==='attack'||unit.state==='skill1'){key='attack';loop=false;}
+  else if(unit.state==='ultimate'){key='ultimate';loop=false;}
+  const actionClock=unit._linhDongAction?.clock;
+  const elapsed=actionClock&&['attack','ultimate'].includes(key)?actionClock.elapsedMs():key==='idle'?time:Math.max(0,time-(unit.stateStarted||time));
+  const frame=linhDongFrame(key,elapsed,loop);
+  context.save();context.shadowColor='rgba(120,150,210,.32)';context.shadowBlur=['attack','ultimate'].includes(key)?14:5;
+  const drawn=drawLinhDongAtlas(context,key,frame,0,0,477,440,{baseline:64,flip:unit.team===TEAM_ENEMY});context.restore();return drawn;
+}
+let linhDongFx=null;
+function beginLinhDongAction(actor,action,target,battleId){
+  const normalized=normalizeLinhDongAction(action),timeline=LINH_DONG_TIMELINE[normalized];
+  if(!normalized||!timeline)throw new Error('Missing Linh Đồng timeline for '+action);
+  const info={action:normalized,actorId:actor.id,targetId:target?.id||null,battleId,startedAt:performance.now(),releasePlayed:false,impactResolved:false,clock:null};
+  info.clock=createLinhDongTimelineController(normalized,{timeline,onMarker:marker=>{info.lastMarker=marker.type;}});
+  info.clock.advance(0);actor._linhDongAction=info;setLinhDongState(actor,normalized==='ultimate'?'ultimate':'attack',timeline.character.durationMs,info.startedAt);return info;
+}
+async function waitLinhDongMarker(info,markerType,battleId){
+  if(!info)return false;
+  const timeline=LINH_DONG_TIMELINE[info.action];
+  const targetMs=markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
+  while(state.battleId===battleId){
+    const elapsed=info.clock.advance(performance.now()-info.startedAt);
+    const remaining=targetMs-elapsed;
+    if(remaining<=0){info.clock.advance(targetMs);return true;}
+    if(!await sleepVisualMilliseconds(Math.min(remaining,40),battleId))return false;
+  }
+  return false;
+}
+function emitLinhDongRelease(info){
+  if(!info||info.releasePlayed)return false;
+  info.releasePlayed=true;info.clock.advance(LINH_DONG_TIMELINE[info.action].releaseMs);startLinhDongFx(info.action,getUnit(info.actorId),getUnit(info.targetId),info);playLinhDongSfx(info.action,info);return true;
+}
+function finishLinhDongAction(info){
+  if(!info)return;
+  info.clock.advance(LINH_DONG_TIMELINE[info.action].recoveryEndMs);
+  if(linhDongFx?.actorId===info.actorId)linhDongFx=null;
+  const actor=getUnit(info.actorId);if(actor?._linhDongAction===info)delete actor._linhDongAction;
+}
+function playLinhDongSfx(action,info){
+  const normalized=normalizeLinhDongAction(action);if(!normalized||info?.sfxPlayed||!state.sound)return false;
+  if(info)info.sfxPlayed=true;
+  try{
+    const src=LINH_DONG_SFX_BASE+(normalized==='ultimate'?'ult.wav':'atk.wav');
+    let audio=LINH_DONG_AUDIO.get(normalized);
+    if(!audio){audio=new Audio(src);audio.preload='auto';LINH_DONG_AUDIO.set(normalized,audio);}
+    audio.currentTime=0;audio.volume=0.92;const playing=audio.play();playing?.catch?.(()=>{});
+    document.documentElement.dataset.linhDongSfx=normalized;return true;
+  }catch(_){return false;}
+}
+function startLinhDongFx(action,actor,target=null,info=null){
+  const normalized=normalizeLinhDongAction(action);if(!normalized||!actor)return false;
+  const timeline=LINH_DONG_TIMELINE[normalized];
+  linhDongFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createLinhDongTimelineController(normalized,{timeline}),startedAt:info?.startedAt||performance.now(),releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
+  return true;
+}
+function drawLinhDongFx(context,time){
+  const fx=linhDongFx;if(!fx)return;
+  const elapsed=fx.clock.advance(Math.max(0,performance.now()-fx.startedAt));
+  if(elapsed>=fx.recoveryEndMs){linhDongFx=null;return;}
+  const actor=getUnit(fx.actorId);if(!actor)return;
+  const target=getUnit(fx.targetId),vfxElapsed=Math.max(0,elapsed-fx.releaseMs),vfxDuration=Math.max(1,fx.recoveryEndMs-fx.releaseMs),frame=linhDongFrame(fx.kind,vfxElapsed,false),p=Math.max(0,Math.min(1,vfxElapsed/vfxDuration));
+  if(fx.kind==='atkVfx'){
+    const foe=target||units.find(unit=>unit.team!==actor.team&&unit.hp>0);if(!foe)return;
+    const travel=Math.min(1,p*1.35),x=actor.x+(foe.x-actor.x)*travel,y=actor.y-70+(foe.y-actor.y)*travel;
+    drawLinhDongAtlas(context,fx.kind,frame,x,y,360,202,{baseline:101,flip:actor.team===TEAM_ENEMY,blend:'source-over',alpha:.94});
+  }else{
+    const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(unit=>unit.team===enemyTeam&&unit.hp>0);
+    const cx=slots.length?slots.reduce((sum,unit)=>sum+unit.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28);
+    const cy=slots.length?slots.reduce((sum,unit)=>sum+unit.y,0)/slots.length:WORLD.height*.52;
+    drawLinhDongAtlas(context,fx.kind,frame,cx,cy,720,405,{baseline:202,blend:'source-over',alpha:.96});
+  }
+}
+function applyLinhDongBasicPassive(actor,target){
+  if(!actor||!target||target.hp<=0||typeof addStatus!=='function')return;
+  addStatus(target,{type:'healDown',turns:2,power:.2,sourceId:actor.id,sourceHeroId:LINH_DONG_CANONICAL_ID});
+  const marks=target.statuses||[],existing=marks.find(status=>status.type==='spiritMark'&&status.sourceId===actor.id);
+  if(existing)existing.stacks=Math.min(3,(Number(existing.stacks)||1)+1);
+  else addStatus(target,{type:'spiritMark',stacks:1,maxStacks:3,turns:3,sourceId:actor.id,sourceHeroId:LINH_DONG_CANONICAL_ID});
+  const mark=(target.statuses||[]).find(status=>status.type==='spiritMark'&&status.sourceId===actor.id);
+  if(mark?.stacks>=3){target.statuses=target.statuses.filter(status=>status!==mark);target.energy=Math.max(0,(target.energy||0)-15);addFloater(target,'−15 NỘ','#8bd8ff',true);}
+}
+function applyLinhDongUltimateStatus(actor,foes){
+  if(typeof addStatus!=='function')return;
+  for(const foe of foes){if(foe?.hp>0)addStatus(foe,{type:'silence',turns:1,sourceId:actor.id,sourceHeroId:LINH_DONG_CANONICAL_ID});}
+}
+window.drawLinhDongHero=drawLinhDongHero;window.drawLinhDongFx=drawLinhDongFx;window.isLinhDong=isLinhDong;window.startLinhDongFx=startLinhDongFx;window.playLinhDongSfx=playLinhDongSfx;
+window.__HV_LINH_DONG_QA={
+  registry:LINH_DONG_REGISTRY,
+  timeline:action=>LINH_DONG_TIMELINE[normalizeLinhDongAction(action)],
+  snapshot:()=>units.filter(isLinhDong).map(unit=>({id:unit.id,sourceId:normalizeLinhDongHeroId(unit.sourceId),state:unit.state,action:unit._linhDongAction?.action||null,elapsedMs:unit._linhDongAction?.clock?.elapsedMs?.()||0})),
+  force:async(action='atk')=>{const actor=units.find(unit=>isLinhDong(unit)&&unit.hp>0),target=units.find(unit=>actor&&unit.team!==actor.team&&unit.hp>0);if(!actor||!target)return false;state.mode='battle';state.currentId=actor.id;state.locked=false;return performAction(actor,linhDongLegacyAction(action),target);}
+};
+`;
+
+export function patchLinhDongBattle(input) {
+  if (input.includes(marker)) return input;
+  let html = input;
+  html = replaceOnce(html, 'let HEROES = Core.dedupeTeamRoster(configuredHeroes);', `let HEROES = Core.dedupeTeamRoster(configuredHeroes);\n  if(new URLSearchParams(location.search).has('linhDongQa')){const qaHero=HEROES.find(hero=>hero.team===TEAM_PLAYER&&hero.slot===5)||HEROES.find(hero=>hero.team===TEAM_PLAYER);if(qaHero)Object.assign(qaHero,{sourceId:'hero_splus_linh_dong',name:'Linh Đồng',title:'Mộng thuật / Khống chế',initial:'L',he:'mong',archetype:'mystic',weapon:'staff',skillName:'Oan Linh Tỏa',skillKind:'debuff',skillMultiplier:1.05,ultimateName:'Bách Quỷ Dạ Hành',ultimateKind:'aoe',ultimateMultiplier:1.18});}`, 'QA roster hook');
+  html = replaceOnce(html, 'const sourceId = String(hero?.sourceId || hero?.id || `${requestedTeam}-${requestedSlot}`);', 'const sourceId = /^(?:linh_dong|linh-dong|hero_splus_linh_dong)$/i.test(String(hero?.sourceId || hero?.id || `${requestedTeam}-${requestedSlot}`)) ? "hero_splus_linh_dong" : String(hero?.sourceId || hero?.id || `${requestedTeam}-${requestedSlot}`);', 'configured hero identity');
+  html = replaceOnce(html, 'function setUnitState(unit, nextState, duration = 800) {\n    // v3.00:', 'function setUnitState(unit, nextState, duration = 800) {\n    if(typeof isLinhDong===\'function\'&&isLinhDong(unit)){setLinhDongState(unit,nextState,duration);return;}\n    // v3.00:', 'state bridge');
+  html = replaceOnce(html, 'const authoredFallMs=isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:DEFEAT_FALL_MS;', 'const authoredFallMs=isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:isLinhDong(unit)?linhDongActionMs(\'fall\'):DEFEAT_FALL_MS;', 'fall state');
+  html = replaceOnce(html, '    const usesLucAnh = isLucAnh(actor);\n    const usesThayMoBasicQa', '    const usesLucAnh = isLucAnh(actor);\n    const usesLinhDong = isLinhDong(actor);\n    const usesThayMoBasicQa', 'action identity');
+  html = replaceOnce(html, '    } else if (usesThayMoBasicQa) {', `    } else if (usesLinhDong) {\n      actor.x=actor.baseX;actor.y=actor.baseY;\n      const linhAction=beginLinhDongAction(actor,action,target,battleId);\n      setStatus(actor.name+' '+(action==='ultimate'?'khai Bách Quỷ Dạ Hành':'rung chuông Oan Linh Tỏa'));\n      dom.phaseLabel.textContent=action==='ultimate'?'Tuyệt kỹ • Bách Quỷ Dạ Hành':'ATK • Oan Linh Tỏa';\n      if(!await waitLinhDongMarker(linhAction,'release',battleId))return;\n      emitLinhDongRelease(linhAction);\n      dom.phaseLabel.textContent=action==='ultimate'?'Tuyệt kỹ • Linh quỷ xuất thế':'ATK • Âm ty';\n      if(!await waitLinhDongMarker(linhAction,'impact',battleId))return;\n      dom.phaseLabel.textContent='Va chạm • Linh Đồng';\n    } else if (usesThayMoBasicQa) {`, 'Linh Đồng action bridge');
+  html = replaceOnce(html, '    resolveAction(actor, action, target);\n    if(!usesLucAnh) triggerImpactPresentation(actor, target, action);', '    resolveAction(actor, action, target);\n    if(!usesLucAnh && !usesLinhDong) triggerImpactPresentation(actor, target, action);', 'combined VFX only');
+  html = replaceOnce(html, '    const hitStop = REDUCED_MOTION ? 0 : (action === "ultimate" ? 150 : action === "skill" ? 90 : 55);', '    const hitStop = usesLinhDong ? 0 : (REDUCED_MOTION ? 0 : (action === "ultimate" ? 150 : action === "skill" ? 90 : 55));', 'shared action clock');
+  html = replaceOnce(html, '    if (usesOngPhoGif) {\n      if (usesOngPhoSkill1) {', '    if (usesLinhDong) {\n      const linhAction=actor._linhDongAction;\n      if(!await waitLinhDongMarker(linhAction,\'recovery:end\',battleId))return;\n      finishLinhDongAction(linhAction);\n    } else if (usesOngPhoGif) {\n      if (usesOngPhoSkill1) {', 'recovery boundary');
+  html = replaceOnce(html, '    if (actor.hp > 0) {\n      if (usesDinhLoi) {', '    if (actor.hp > 0) {\n      if (usesLinhDong) {\n        actor.x=origin.x;actor.y=origin.y;dom.phaseLabel.textContent="Thu thế";setUnitState(actor,"idle",800);\n      } else if (usesDinhLoi) {', 'recovery state reset');
+  html = replaceOnce(html, '      const hurtMs = isOngPho(target) ? ONG_PHO_HIT_MS : isDinhLoi(target) ? DINH_LOI_HIT_MS : isLucAnh(target) ? LUC_ANH_META.hurt.frames*LUC_ANH_META.hurt.ms : 230;', '      const hurtMs = isOngPho(target) ? ONG_PHO_HIT_MS : isDinhLoi(target) ? DINH_LOI_HIT_MS : isLucAnh(target) ? LUC_ANH_META.hurt.frames*LUC_ANH_META.hurt.ms : isLinhDong(target) ? linhDongActionMs(\'hit\') : 230;', 'hit clip timing');
+  html = replaceOnce(html, '      }else if(isLucAnh(target)){\n        setTimeout(()=>{ if(target.hp>0&&target.state==="hurt") setUnitState(target,"idle",800); }, motionDuration(LUC_ANH_META.hurt.frames*LUC_ANH_META.hurt.ms));\n      }', '      }else if(isLucAnh(target)){\n        setTimeout(()=>{ if(target.hp>0&&target.state==="hurt") setUnitState(target,"idle",800); }, motionDuration(LUC_ANH_META.hurt.frames*LUC_ANH_META.hurt.ms));\n      }else if(isLinhDong(target)){\n        setTimeout(()=>{ if(target.hp>0&&target.state==="hurt") setUnitState(target,"idle",800); }, linhDongActionMs(\'hit\'));\n      }', 'hit reset');
+  html = replaceOnce(html, '    tone(critical ? 105 : 135, critical ? 0.16 : 0.09, "square", 0.035);', '    if(!isLinhDong(actor)) tone(critical ? 105 : 135, critical ? 0.16 : 0.09, "square", 0.035);', 'impact SFX suppression');
+  html = replaceOnce(html, '    burst(target.x, target.y, options.color || actor.accent, critical ? 25 : 15);', '    if(!isLinhDong(actor)) burst(target.x, target.y, options.color || actor.accent, critical ? 25 : 15);', 'impact VFX suppression');
+  html = replaceOnce(html, '    if (action === "basic") {\n      const amount = applyDamage(actor, target, 1);', `    if (isLinhDong(actor) && action === "ultimate") {\n      for(const foe of foes){if(foe.hp>0)applyDamage(actor,foe,multiplier,{color:"#839cff"});}\n      applyLinhDongUltimateStatus(actor,foes);\n      return;\n    }\n\n    if (action === "basic") {\n      const amount = applyDamage(actor, target, 1);`, 'ultimate domain status');
+  html = replaceOnce(html, '      addLog(`${actor.name} đánh ${target.name}, gây ${amount} sát thương. +${15+tempoBonus} nộ.`);\n      return;', '      addLog(`${actor.name} đánh ${target.name}, gây ${amount} sát thương. +${15+tempoBonus} nộ.`);\n      if(isLinhDong(actor)&&target?.hp>0)applyLinhDongBasicPassive(actor,target);\n      return;', 'ATK passive');
+  html = replaceOnce(html, '    if (drawOngPhoGifHero(context, unit) || drawDinhLoiHero(context,unit,time) || drawLucAnhHero(context,unit,time) || drawThayMoIdleQa(context, unit) || drawGeneratedHero(context, unit, time, progress)) {', '    if (drawOngPhoGifHero(context, unit) || drawDinhLoiHero(context,unit,time) || drawLucAnhHero(context,unit,time) || drawLinhDongHero(context,unit,time) || drawThayMoIdleQa(context, unit) || drawGeneratedHero(context, unit, time, progress)) {', 'character renderer');
+  html = replaceOnce(html, '    drawLucAnhFx(ctx,time);\n    drawThayMoRangedFx(ctx,time);', '    drawLucAnhFx(ctx,time);\n    drawLinhDongFx(ctx,time);\n    drawThayMoRangedFx(ctx,time);', 'VFX renderer');
+  html = replaceOnce(html, '    const idleBob = REDUCED_MOTION ? 0 : Math.sin(time * 0.0032 + unit.phase) * 3.2;', '    const idleBob = REDUCED_MOTION || isLinhDong(unit) ? 0 : Math.sin(time * 0.0032 + unit.phase) * 3.2;', 'authored idle motion');
+  html = replaceOnce(html, '    const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;', '    const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isLinhDong(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;', 'authored hit motion');
+  html = replaceOnce(html, '    if (!isOngPho(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));', '    if (!isOngPho(unit) && !isLinhDong(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));', 'authored attack baseline');
+  const performAnchor = '  async function performAction(actor, action, target) {';
+  html = replaceOnce(html, performAnchor, `${runtime}\n\n${performAnchor}`, 'runtime insertion');
+  return html;
+}
+
+if (process.env.HV_SKIP_LINH_DONG_BUILD_PATCH !== '1' && existsSync(path)) {
+  writeFileSync(path, patchLinhDongBattle(readFileSync(path, 'utf8')));
+  console.log('Linh Đồng runtime bridge, shared clock and canonical action registry installed');
+}
