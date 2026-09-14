@@ -1,3 +1,8 @@
+## 14/09 — TKT-0140: Hiện thẻ Linh Đồng trên Tướng và Đồ Giám
+
+Owner iOS: Tướng và Đồ Giám 12/12 không có Linh Đồng. Thẻ portrait extras, không vào `OFFICIAL_ROSTER_12_IDS`. Chạm thẻ mở trận thử atlas. Cược/loot/công thức không đổi.
+RED 3 fail → GREEN 3/3 L140 + npm test 947. Chrome 390×844 L140-P1 PASS. Safari NOT_RUN. PR REVIEW. Owner gõ live rồi tự `git pull && vercel --prod`.
+
 ## 14/09 — TKT-0139: Bind Linh Đồng authored animation, VFX, SFX
 
 Owner: lấy pack Drive RGBA isolated-pass tích hợp vào trận thử S+. Atlas lưới đồng nhất 328×320 char / 320×180 VFX, không crop từng frame, không key đen. Portrait đồ giám. Roster 12 đóng. Cược/loot/công thức không đổi.

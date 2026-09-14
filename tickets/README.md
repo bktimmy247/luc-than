@@ -101,6 +101,7 @@ Board GitHub không có. File `tickets/TKT-00xx/ticket.md` là nguồn sự th�
 | TKT-0137 | — | Vệt sáng trắng, không đường vàng | LIVE (#130) |
 | TKT-0138 | — | Vệt sáng loop mượt, không khựng | LIVE (#131) |
 | TKT-0139 | — | Bind Linh Đồng authored animation, VFX, SFX | LIVE (#133) |
+| TKT-0140 | — | Hiện thẻ Linh Đồng trên Tướng và Đồ Giám | REVIEW |
 
 
 Cách tạo gift code (owner): [docs/GIFT-CODES.md](../docs/GIFT-CODES.md)

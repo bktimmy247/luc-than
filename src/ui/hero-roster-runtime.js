@@ -22,7 +22,23 @@
 
   renderHeroes = function renderPlayerRoster() {
     const view = buildRosterView({ ids: OFFICIAL_ROSTER_12_IDS, heroes: DATA.heroes, player: P,
-      powerFor: heroPower, portraitFor: id => portraitSrc(id, 'card'), ...state });
+      powerFor: heroPower, portraitFor: id => portraitSrc(id, 'card'),
+      extras: [{
+        id: 'linh_dong',
+        name: 'Linh Đồng',
+        shortName: 'Linh Đồng',
+        element: 'mong',
+        role: 'Pháp sư / Khống chế',
+        rarity: 'SSR',
+        owned: true,
+        level: 1,
+        stars: 1,
+        power: 0,
+        portrait: portraitSrc('linh_dong', 'card'),
+        inSquad: false,
+        preview: true
+      }],
+      ...state });
     root.innerHTML = `<header class="v4-top"><div class="v4-profile">
       <button class="v4-avatar" data-roster-nav="hub" aria-label="Về Thành Chính">‹</button>
       <div><div class="v4-name">Hồn Việt</div><div class="v4-sub">Sở hữu ${view.owned}/${view.total} tướng</div>
@@ -73,6 +89,10 @@
       state.scrollTop = 0; renderHeroes(); return;
     }
     const id = button.dataset.heroId;
+    if (id === 'linh_dong') {
+      location.assign('battle.html?qaSplus42=hero_splus_linh_dong');
+      return;
+    }
     if (!OFFICIAL_ROSTER_12_IDS.includes(id)) return;
     if (!P.heroes[id]?.owned) { toast('Chưa sở hữu tướng này.'); return; }
     state.selectedId = id; rememberScroll();
