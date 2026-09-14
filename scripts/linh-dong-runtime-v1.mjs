@@ -191,7 +191,12 @@ export function patchLinhDongBattle(input) {
   html = replaceOnce(html, 'const authoredFallMs=isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:DEFEAT_FALL_MS;', 'const authoredFallMs=isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:isLinhDong(unit)?linhDongActionMs(\'fall\'):DEFEAT_FALL_MS;', 'fall state');
   html = replaceOnce(html, '    const usesLucAnh = isLucAnh(actor);\n    const usesThayMoBasicQa', '    const usesLucAnh = isLucAnh(actor);\n    const usesLinhDong = isLinhDong(actor);\n    const usesThayMoBasicQa', 'action identity');
   html = replaceOnce(html, '    } else if (usesThayMoBasicQa) {', `    } else if (usesLinhDong) {\n      actor.x=actor.baseX;actor.y=actor.baseY;\n      const linhAction=beginLinhDongAction(actor,action,target,battleId);\n      setStatus(actor.name+' '+(action==='ultimate'?'khai Bách Quỷ Dạ Hành':'rung chuông Oan Linh Tỏa'));\n      dom.phaseLabel.textContent=action==='ultimate'?'Tuyệt kỹ • Bách Quỷ Dạ Hành':'ATK • Oan Linh Tỏa';\n      if(!await waitLinhDongMarker(linhAction,'release',battleId))return;\n      emitLinhDongRelease(linhAction);\n      dom.phaseLabel.textContent=action==='ultimate'?'Tuyệt kỹ • Linh quỷ xuất thế':'ATK • Âm ty';\n      if(!await waitLinhDongMarker(linhAction,'impact',battleId))return;\n      dom.phaseLabel.textContent='Va chạm • Linh Đồng';\n    } else if (usesThayMoBasicQa) {`, 'Linh Đồng action bridge');
-  html = replaceOnce(html, '    resolveAction(actor, action, target);\n    if(!usesLucAnh) triggerImpactPresentation(actor, target, action);', '    resolveAction(actor, action, target);\n    if(!usesLucAnh && !usesLinhDong) triggerImpactPresentation(actor, target, action);', 'combined VFX only');
+  html = replaceOnce(
+    html,
+    '    resolveAction(actor, action, target);\n    if(!usesLucAnh) triggerImpactPresentation(actor, target, action);',
+    '    const linhImpact=usesLinhDong?actor._linhDongAction:null;\n    const resolveAtImpact=!linhImpact||!linhImpact.impactResolved;\n    if(linhImpact){linhImpact.clock.advance(LINH_DONG_TIMELINE[linhImpact.action].impactMs);linhImpact.impactResolved=true;}\n    if(resolveAtImpact) resolveAction(actor, action, target);\n    if(!usesLucAnh && !usesLinhDong) triggerImpactPresentation(actor, target, action);',
+    'combined VFX only and impact dedupe'
+  );
   html = replaceOnce(html, '    const hitStop = REDUCED_MOTION ? 0 : (action === "ultimate" ? 150 : action === "skill" ? 90 : 55);', '    const hitStop = usesLinhDong ? 0 : (REDUCED_MOTION ? 0 : (action === "ultimate" ? 150 : action === "skill" ? 90 : 55));', 'shared action clock');
   html = replaceOnce(html, '    if (usesOngPhoGif) {\n      if (usesOngPhoSkill1) {', '    if (usesLinhDong) {\n      const linhAction=actor._linhDongAction;\n      if(!await waitLinhDongMarker(linhAction,\'recovery:end\',battleId))return;\n      finishLinhDongAction(linhAction);\n    } else if (usesOngPhoGif) {\n      if (usesOngPhoSkill1) {', 'recovery boundary');
   html = replaceOnce(html, '    if (actor.hp > 0) {\n      if (usesDinhLoi) {', '    if (actor.hp > 0) {\n      if (usesLinhDong) {\n        actor.x=origin.x;actor.y=origin.y;dom.phaseLabel.textContent="Thu thế";setUnitState(actor,"idle",800);\n      } else if (usesDinhLoi) {', 'recovery state reset');
@@ -206,8 +211,18 @@ export function patchLinhDongBattle(input) {
   html = replaceOnce(html, '    const idleBob = REDUCED_MOTION ? 0 : Math.sin(time * 0.0032 + unit.phase) * 3.2;', '    const idleBob = REDUCED_MOTION || isLinhDong(unit) ? 0 : Math.sin(time * 0.0032 + unit.phase) * 3.2;', 'authored idle motion');
   html = replaceOnce(html, '    const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;', '    const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isLinhDong(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;', 'authored hit motion');
   html = replaceOnce(html, '    if (!isOngPho(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));', '    if (!isOngPho(unit) && !isLinhDong(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));', 'authored attack baseline');
-  const performAnchor = '  async function performAction(actor, action, target) {';
-  html = replaceOnce(html, performAnchor, `${runtime}\n\n${performAnchor}`, 'runtime insertion');
+  const performAnchor = [
+    '  async function performAction(actor, action, target) {',
+    '    if (state.locked || state.mode !== "battle" || actor.id !== state.currentId || !Core.canUseAction(actor, action)) return;'
+  ].join('\n');
+  const performReplacement = [
+    runtime,
+    '',
+    '  async function performAction(actor, action, target) {',
+    '    if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;',
+    '    if (state.locked || state.mode !== "battle" || actor.id !== state.currentId || !Core.canUseAction(actor, action)) return;'
+  ].join('\n');
+  html = replaceOnce(html, performAnchor, performReplacement, 'runtime insertion and action aliases');
   return html;
 }
 
