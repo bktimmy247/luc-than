@@ -40,27 +40,63 @@ function walk(directory) {
   return files;
 }
 
+function canonicalRuntimeFilename(value) {
+  const basename = String(value || '').split('/').at(-1);
+  const extension = basename.slice(basename.lastIndexOf('.')).toLowerCase();
+  if (!['.webp', '.wav', '.ogg', '.png'].includes(extension)) return null;
+  let stem = basename.slice(0, -extension.length).toLowerCase();
+  stem = stem
+    .replace(/(?:[-_]?q80[-_]?580|[-_]?q82[-_]?640(?:px)?)$/, '')
+    .replace(/^(?:linh[-_ ]?dong|ld)[-_ ]+/, '')
+    .replaceAll('_', '-')
+    .replace(/-+/g, '-');
+  const aliases = new Map([
+    ['idle-atlas', 'idle-atlas.webp'],
+    ['run-atlas', 'run-atlas.webp'],
+    ['hit-atlas', 'hit-atlas.webp'],
+    ['fall-atlas', 'fall-atlas.webp'],
+    ['basic-atlas', 'basic-atlas.webp'],
+    ['ultimate-atlas', 'ultimate-atlas.webp'],
+    ['skill1-vfx-atlas', 'skill1_vfx-atlas.webp'],
+    ['ultimate-vfx-atlas', 'ultimate_vfx-atlas.webp'],
+    ['atk', 'atk.wav'],
+    ['atk-sfx', 'atk.wav'],
+    ['ult', 'ult.wav'],
+    ['ult-sfx', 'ult.wav']
+  ]);
+  const canonical = aliases.get(stem);
+  if (!canonical) return null;
+  if (canonical.endsWith('.webp') && extension !== '.webp') return null;
+  if (canonical.endsWith('.wav') && extension !== '.wav') return null;
+  return canonical;
+}
+
 function canonicalDestination(extractedRoot, file) {
   const rel = relative(extractedRoot, file).replaceAll('\\', '/');
-  if (rel.startsWith('assets/')) return join(out, rel);
-
-  const characterMarker = rel.indexOf('characters/linh-dong/');
-  if (characterMarker >= 0) {
-    return join(out, 'assets', rel.slice(characterMarker));
-  }
-  const audioMarker = rel.indexOf('audio/sfx/linh-dong/');
-  if (audioMarker >= 0) {
-    return join(out, 'assets', rel.slice(audioMarker));
-  }
-
   const lower = rel.toLowerCase();
+  const basename = rel.split('/').at(-1);
+  const characterMarker = lower.indexOf('characters/linh-dong/');
+  if (characterMarker >= 0) {
+    const canonical = canonicalRuntimeFilename(basename);
+    if (canonical) return join(out, 'assets', 'characters', 'linh-dong', canonical);
+    return join(out, 'assets', 'characters', 'linh-dong', basename);
+  }
+  const audioMarker = lower.indexOf('audio/sfx/linh-dong/');
+  if (audioMarker >= 0) {
+    const canonical = canonicalRuntimeFilename(basename);
+    if (canonical) return join(out, 'assets', 'audio', 'sfx', 'linh-dong', canonical);
+    return join(out, 'assets', 'audio', 'sfx', 'linh-dong', basename);
+  }
+
+  if (rel.startsWith('assets/')) return join(out, rel);
   if (lower.endsWith('package-manifest.json') || lower.endsWith('integration-handoff.md')) {
     return join(out, 'docs', 'linh-dong', rel.split('/').at(-1));
   }
   // Accept a package-root layout as well as the already-normalized assets/ layout.
   // Only known canonical runtime filenames are admitted; raw source frames are not
   // silently treated as runtime atlases.
-  const basename = rel.split('/').at(-1);
+  const canonical = canonicalRuntimeFilename(basename);
+  if (canonical) return join(out, canonical.endsWith('.wav') ? 'assets/audio/sfx/linh-dong' : 'assets/characters/linh-dong', canonical);
   const canonicalAtlases = new Set([
     'idle-atlas.webp', 'run-atlas.webp', 'hit-atlas.webp', 'fall-atlas.webp',
     'basic-atlas.webp', 'ultimate-atlas.webp', 'skill1_vfx-atlas.webp', 'ultimate_vfx-atlas.webp',
@@ -122,7 +158,8 @@ export function installLinhDongPackage() {
 
     const missing = required.filter(path => !existsSync(join(out, path)));
     if (missing.length) {
-      throw new Error(`Linh Đồng package did not produce required runtime files: ${missing.join(', ')}`);
+      const extractedNames = packageFiles.map(file => relative(extractionRoot, file).replaceAll('\\', '/'));
+      throw new Error(`Linh Đồng package did not produce required runtime files: ${missing.join(', ')}. Extracted entries: ${extractedNames.join(' | ')}`);
     }
 
     const fingerprint = {
