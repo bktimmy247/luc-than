@@ -1,3 +1,7 @@
+## 15/09 — TKT-0152: Bạch Diện extra S+ (REVIEW)
+
+`hero_splus_bach_dien` aliases bach_dien / bach-dien. Không phải hàng 43. Passive Diện Khúc Luân Hồi, S1 Huyễn Diện Trảm, Ult Ly Hồn Đoạt Phách 100 Nộ. Pack atlas chờ. Roster 12 đóng.
+
 ## 15/09 — TKT-0151: Canvas Sprite Runtime
 
 LIVE #147 `e8cd581`. Catalog resolve Linh Đồng + Lục Ảnh + Đình Lôi, không Image. Loader lazy, decoded LRU 128 MiB / maxLoading 2. Renderer metadata, trận 477×440. Timing-main bỏ eager forEach TKT-0150. L150-T2 đổi thành load VFX lúc ra chiêu. Safari NOT_RUN. Owner tự `git pull && vercel --prod`.

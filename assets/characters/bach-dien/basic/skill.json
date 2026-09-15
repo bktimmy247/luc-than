@@ -1,0 +1,27 @@
+{
+  "schema": "hon-viet-skill/v1",
+  "id": "bach-dien.basic",
+  "heroId": "bach-dien",
+  "kind": "basic",
+  "name": "Nhát quạt đoạn trần duyên",
+  "status": "awaiting-authored-pack",
+  "movement": {
+    "moveType": 0,
+    "stationary": true
+  },
+  "targeting": {
+    "type": "singleEnemy"
+  },
+  "audio": {
+    "cast": null,
+    "impact": null,
+    "profile": "bach-dien-atk-v1"
+  },
+  "chroma": "#00FF00",
+  "runtime": {
+    "speedModes": [1, 2, 3],
+    "preserveAllFrames": true,
+    "lockCharacterScale": true,
+    "awaitingAtlas": true
+  }
+}

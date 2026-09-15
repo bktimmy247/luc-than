@@ -1,0 +1,27 @@
+{
+  "schema": "hon-viet-skill/v1",
+  "id": "bach-dien.ultimate",
+  "heroId": "bach-dien",
+  "kind": "ultimate",
+  "name": "Ly Hồn Đoạt Phách",
+  "status": "awaiting-authored-pack",
+  "movement": {
+    "moveType": 0,
+    "stationary": true
+  },
+  "targeting": {
+    "type": "highestAtkEnemy"
+  },
+  "audio": {
+    "cast": null,
+    "impact": null,
+    "profile": "bach-dien-ult-v1"
+  },
+  "chroma": "#00FF00",
+  "runtime": {
+    "speedModes": [1, 2, 3],
+    "preserveAllFrames": true,
+    "lockCharacterScale": true,
+    "awaitingAtlas": true
+  }
+}

@@ -1,3 +1,8 @@
+## 15/09 — TKT-0152: Bạch Diện extra S+ (REVIEW)
+
+Khóa bible Bạch Diện Thần Quân. Extra ngoài lưới 42. Hỷ/Nộ, Thế Thân, S1 máu thấp 240%, Ult 100 Nộ cắp Công. Ảnh tham chiếu + 8 prompt chroma. Không atlas giả, không roster 12.
+RED module-not-found → GREEN 7/7 L152 + npm test 1021/1021. Safari NOT_RUN. Đợi `live`.
+
 ## 15/09 — TKT-0151: Canvas Sprite Runtime
 
 Catalog + lazy loader + LRU decoded 128 MiB + renderer metadata. Linh Đồng native 480×440, trận 477×440. Boot chỉ idle; ATK/VFX khi ra chiêu. Không Spine, không đổi công thức.
