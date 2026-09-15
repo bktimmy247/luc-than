@@ -2,6 +2,11 @@
 
 March dùng `run-atlas.webp`. Idle giữ cho Bày trận. Cell/pivot L144 không đổi. LIVE #149 `7c70c69`. Owner tự `git pull && vercel --prod`.
 
+## 15/09 — TKT-0152: Bạch Diện extra S+ (cơ chế)
+
+`hero_splus_bach_dien` aliases bach_dien / bach-dien. Không phải hàng 43. Passive Diện Khúc Luân Hồi, S1 Huyễn Diện Trảm, Ult Ly Hồn Đoạt Phách 100 Nộ. Roster 12 đóng. Pack atlas TKT-0154.
+
+
 ## 15/09 — TKT-0151: Canvas Sprite Runtime
 
 

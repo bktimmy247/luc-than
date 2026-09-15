@@ -2,6 +2,11 @@
 
 Owner gửi ảnh Ấn Phố đội đang đi. `specForAfk` nối `run-atlas.webp`. Bày trận vẫn Idle. Safari NOT_RUN. LIVE #149 `7c70c69`. Owner tự `git pull && vercel --prod`.
 
+## 15/09 — TKT-0152: Bạch Diện extra S+ (cơ chế)
+
+Khóa bible Bạch Diện Thần Quân. Extra ngoài lưới 42. Hỷ/Nộ, Thế Thân, S1 máu thấp 240%, Ult 100 Nộ cắp Công. Ảnh tham chiếu + 8 prompt chroma. Roster 12 đóng. Pack atlas TKT-0154.
+
+
 ## 15/09 — TKT-0151: Canvas Sprite Runtime
 
 
