@@ -43,4 +43,4 @@ Không đổi BETS 2/10/50, loot, Bách Bảo, Hồng Trầu. Không mở 42 S+,
 
 ## Result
 
-REVIEW. March `run-atlas.webp`. Draft/Bày trận Idle. RED L153-T1 fail idle-vs-run → GREEN 3/3 + npm test 1017/1017. Chrome/Safari NOT_RUN. Đợi owner `live`.
+REVIEW. March `run-atlas.webp`. Draft/Bày trận Idle. RED L153-T1 fail idle-vs-run → GREEN 3/3 + npm test 1017/1017. Chrome/Safari NOT_RUN. PR #149. Đợi owner `live`.
