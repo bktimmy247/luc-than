@@ -56,6 +56,6 @@ Không đổi BETS 2/10/50, loot, Bách Bảo, Hồng Trầu. Không mở 42 S+ 
 
 ## Result
 
-REVIEW. Extra `hero_splus_bach_dien` ngoài lưới 42. Mechanics Hỷ/Nộ, Thế Thân, S1/Ult theo bible. Ảnh tham chiếu + prompt chroma. Không atlas giả, không roster 12.
+REVIEW #148 `6d18ef2`. Extra `hero_splus_bach_dien` ngoài lưới 42. Mechanics Hỷ/Nộ, Thế Thân, S1/Ult theo bible. Ảnh tham chiếu + prompt chroma. Không atlas giả, không roster 12.
 RED `ERR_MODULE_NOT_FOUND` → GREEN L152 7/7 + npm test 1021/1021. Chrome chân dung tham chiếu. Safari/iPhone NOT_RUN.
 Đợi owner `live` rồi squash-merge. Owner tự `git pull && vercel --prod`. Pack atlas là ticket sau.
