@@ -4,7 +4,7 @@
   "heroId": "bach-dien",
   "kind": "basic",
   "name": "Nhát quạt đoạn trần duyên",
-  "status": "awaiting-authored-pack",
+  "status": "authored-pack-v1",
   "movement": {
     "moveType": 0,
     "stationary": true
@@ -13,7 +13,7 @@
     "type": "singleEnemy"
   },
   "audio": {
-    "cast": null,
+    "cast": "assets/audio/sfx/bach-dien/atk.wav",
     "impact": null,
     "profile": "bach-dien-atk-v1"
   },
@@ -22,6 +22,12 @@
     "speedModes": [1, 2, 3],
     "preserveAllFrames": true,
     "lockCharacterScale": true,
-    "awaitingAtlas": true
+    "awaitingAtlas": false,
+    "character": "assets/characters/bach-dien/basic-atlas.webp",
+    "combinedVfx": "assets/characters/bach-dien/skill1_vfx-atlas.webp",
+    "frames": 94,
+    "fps": 30,
+    "cellW": 480,
+    "cellH": 440
   }
 }

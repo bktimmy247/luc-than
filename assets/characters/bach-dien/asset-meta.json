@@ -2,11 +2,14 @@
   "schema": "hon-viet-asset-meta/v1",
   "heroId": "hero_splus_bach_dien",
   "aliases": ["bach_dien", "bach-dien"],
-  "ticket": "TKT-0152",
-  "status": "authored-reference-v1",
-  "encoding": "webp-q90",
+  "ticket": "TKT-0154",
+  "status": "canvas-sprite-runtime-v2",
+  "encoding": "webp-lossless-rgba-atlas-from-animated-q90",
   "chroma": "#00FF00",
-  "runtime": "canvas-sprite-pending-pack",
+  "runtime": "canvas-sprite-runtime/v2",
+  "pack": "artifacts/bach-dien/bach-dien-agent-assets-q90-480.zip",
+  "character": { "cellW": 480, "cellH": 440, "cols": 8, "rows": 12, "frames": 94, "fps": 30 },
+  "vfx": { "cellW": 440, "cellH": 248, "cols": 10, "rows": 10, "frames": 94, "fps": 30 },
   "sources": {
     "card": {
       "file": "card.webp",
@@ -16,9 +19,7 @@
     },
     "avatar": {
       "file": "avatar.webp",
-      "prompt": "Square bust porcelain tuồng mask, iron fan, three orbiting wooden masks",
-      "generator": "imagine_text_to_image",
-      "sourceJpg": "artifacts/imagine_images/19a526f6-200d-4f71-b402-849c8139a41c.jpg"
+      "source": "agent-pack-q90-480"
     },
     "hudIcon": {
       "file": "hud-icon.webp",

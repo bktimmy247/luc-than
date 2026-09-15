@@ -1,5 +1,5 @@
 // Authored S+ extras live outside the locked 42-hero / 7-per-element grid.
-// Bạch Diện is Tướng 03 S+ by owner bible 15/09; pack atlas is still incoming.
+// Bạch Diện is Tướng 03 S+ by owner bible 15/09; Canvas Sprite Runtime pack TKT-0154.
 
 const A = (name, shortName, target, description, effects, rules = {}) => ({
   name, shortName: shortName || name, target, description, effects, rules
@@ -60,13 +60,13 @@ export const SPLUS_EXTRA_HEROES = Object.freeze([
       defeat: 'Mặt nạ... vỡ rồi...'
     }),
     art: Object.freeze({
-      status: 'authored-reference-v1',
+      status: 'canvas-sprite-runtime-v2',
       facing: 'three-quarter-right',
       feet: 'flat-clean-floor',
       portrait: 'assets/characters/bach-dien/avatar.webp',
       card: 'assets/characters/bach-dien/card.webp',
       hudIcon: 'assets/characters/bach-dien/hud-icon.webp',
-      atlas: null
+      atlas: 'assets/characters/bach-dien/idle-atlas.webp'
     }),
     iconId: 'splus.bach_dien.passive',
     passiveName: 'Diện Khúc Luân Hồi',

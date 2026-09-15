@@ -1,3 +1,7 @@
+## 15/09 — TKT-0154: Bạch Diện Canvas Sprite Runtime
+
+Pack animated WebP 94@30fps đóng atlas 8×12 (480×440) / 10×10 (440×248), không 4×2. Catalog + lazy idle + LRU 128 MiB dùng chung. Extra S+ giữ mechanics TKT-0152. Roster 12 đóng.
+
 ## 15/09 — TKT-0153: Chinh chiến Linh Đồng Run
 
 March dùng `run-atlas.webp`. Idle giữ cho Bày trận. Cell/pivot L144 không đổi. LIVE #149 `7c70c69`. Owner tự `git pull && vercel --prod`.

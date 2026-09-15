@@ -147,7 +147,7 @@ test('L152-T5 Ult costs 100, hits highest ATK, steals and locks', () => {
   assert.equal(e.unit('2:0').hp, before);
 });
 
-test('L152-T6 reference art and prompts exist; no fake atlases', () => {
+test('L152-T6 reference art exists; TKT-0154 binds authored atlases', () => {
   for (const rel of [
     'assets/characters/bach-dien/ASSET.md',
     'assets/characters/bach-dien/PROMPTS.md',
@@ -158,23 +158,13 @@ test('L152-T6 reference art and prompts exist; no fake atlases', () => {
     'assets/characters/bach-dien/skill1/skill.json',
     'assets/characters/bach-dien/ultimate/skill.json'
   ]) assert.ok(exists(rel), rel);
-  for (const rel of [
-    'assets/characters/bach-dien/idle-atlas.webp',
-    'assets/characters/bach-dien/run-atlas.webp',
-    'assets/characters/bach-dien/hit-atlas.webp',
-    'assets/characters/bach-dien/fall-atlas.webp',
-    'assets/characters/bach-dien/basic-atlas.webp',
-    'assets/characters/bach-dien/ultimate-atlas.webp',
-    'assets/characters/bach-dien/skill1_vfx-atlas.webp',
-    'assets/characters/bach-dien/ultimate_vfx-atlas.webp'
-  ]) assert.equal(exists(rel), false, rel);
   const skill1 = JSON.parse(read('assets/characters/bach-dien/skill1/skill.json'));
   const ult = JSON.parse(read('assets/characters/bach-dien/ultimate/skill.json'));
   assert.equal(skill1.schema, 'hon-viet-skill/v1');
   assert.equal(skill1.id, 'bach-dien.skill1');
-  assert.equal(skill1.status, 'awaiting-authored-pack');
+  assert.equal(skill1.status, 'authored-pack-v1');
   assert.equal(ult.id, 'bach-dien.ultimate');
-  assert.equal(ult.audio.cast, null);
+  assert.equal(ult.audio.cast, 'assets/audio/sfx/bach-dien/ult.wav');
   const prompts = read('assets/characters/bach-dien/PROMPTS.md');
   assert.match(prompts, /#00FF00/);
   assert.match(prompts, /Huyễn Diện Trảm|iron fan/i);
