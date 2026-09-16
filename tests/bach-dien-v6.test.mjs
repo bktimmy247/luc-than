@@ -59,8 +59,9 @@ test('BACH-V6-2 build owner keeps the canonical runtime and avoids duplicate dec
   assert.doesNotMatch(owner, /const BACH_DIEN_META/);
 });
 
-test('BACH-V6-3 Ultra v5 fallback remains available outside the game repo', () => {
-  const fallback = path.resolve(root, '..', 'bach-dien-runtime-ultra-v5');
-  assert.ok(fs.existsSync(path.join(fallback, 'ULTRA-QA-REPORT.json')));
-  assert.ok(fs.existsSync(path.join(fallback, 'delivery', 'idle-bach-dien-ultra-q90.webp')));
+test('BACH-V6-3 v6 package stays self-contained and does not depend on Ultra v5', () => {
+  const meta = JSON.parse(read('assets/characters/bach-dien/runtime-meta.json'));
+  assert.equal(meta.version, 'extreme-v6');
+  assert.ok(Object.values(meta.clips).every(clip => clip.src.startsWith('assets/characters/bach-dien/')));
+  assert.equal(read('scripts/bach-dien-runtime-v6.mjs').includes('Ultra v5'), false);
 });
