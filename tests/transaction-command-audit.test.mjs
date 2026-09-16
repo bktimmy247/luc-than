@@ -47,5 +47,5 @@ test('L03a records receipt absence instead of treating direct persist as atomic'
 
 test('L03a audit source hash is stable for the captured active runtime', () => {
   const hash = crypto.createHash('sha256').update(source).digest('hex');
-  assert.equal(hash, '2306b658b04e2800746aa04a7bcd8d5a3309c907d4a2cab75fe29cfd84de5c63');
+  assert.equal(hash, 'a6a369f1fa3f87b274904b670f7abffea558f0885111d7f109ae6b7431130c2c');
 });

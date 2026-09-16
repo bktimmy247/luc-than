@@ -1,131 +1,299 @@
 {
-  "schema": "bach-dien-runtime/v6",
+  "schema": "canvas-sprite-runtime/v2",
   "heroId": "hero_splus_bach_dien",
-  "heroName": "Bạch Diện Thần Quân",
-  "version": "extreme-v6",
+  "aliases": [
+    "bach_dien",
+    "bach-dien"
+  ],
+  "quality": {
+    "desktop": "native",
+    "mobile": "native"
+  },
   "source": "Blender/cropped v1 frames, Extreme v6 sampling",
-  "encoding": "webp-lossy-rgba",
-  "canvas": {
-    "character": [
-      480,
-      440
-    ],
-    "vfx": [
-      440,
-      248
-    ]
-  },
-  "fps": 30,
-  "pivot": {
-    "character": {
-      "x": 240,
-      "y": 440
-    },
-    "vfx": {
-      "x": 220,
-      "y": 248
-    }
-  },
-  "totalFrames": 178,
-  "totalBytes": 8482186,
-  "clipFrameCounts": {
-    "idle": 22,
-    "run": 30,
-    "hit": 12,
-    "fall": 16,
-    "atk": 20,
-    "ultimate": 24,
-    "vfx_atk": 22,
-    "vfx_ultimate": 32
-  },
-  "records": [
-    {
-      "key": "idle",
+  "deliveryEncoding": "webp-lossy-rgba-atlas-extreme-v6",
+  "package": "assets/characters/bach-dien/",
+  "clips": {
+    "idle": {
       "file": "idle-atlas.webp",
+      "src": "assets/characters/bach-dien/idle-atlas.webp",
+      "kind": "character",
       "frames": 22,
       "cols": 6,
       "rows": 4,
+      "cellW": 480,
+      "cellH": 440,
       "w": 480,
       "h": 440,
-      "bytes": 1184248,
+      "fps": 30,
+      "ms": 33.333333333333336,
+      "durationMs": 733.3333333333334,
+      "loop": true,
+      "pivot": {
+        "x": 240,
+        "y": 440
+      },
+      "logicalSize": {
+        "w": 480,
+        "h": 440
+      },
+      "trimMode": "stable-union",
+      "blendMode": "source-over",
+      "atlasWidth": 2880,
+      "atlasHeight": 1760,
+      "decodedBytes": 20275200,
+      "compressedBytes": 1184248,
       "sha256": "d14806bcfad7e1170cf9589eddb3be7ba9d2d19cc4f3ef8a45c04d9f7fd992dc"
     },
-    {
-      "key": "run",
+    "run": {
       "file": "run-atlas.webp",
+      "src": "assets/characters/bach-dien/run-atlas.webp",
+      "kind": "character",
       "frames": 30,
       "cols": 6,
       "rows": 5,
+      "cellW": 480,
+      "cellH": 440,
       "w": 480,
       "h": 440,
-      "bytes": 1627312,
+      "fps": 30,
+      "ms": 33.333333333333336,
+      "durationMs": 1000.0000000000001,
+      "loop": true,
+      "pivot": {
+        "x": 240,
+        "y": 440
+      },
+      "logicalSize": {
+        "w": 480,
+        "h": 440
+      },
+      "trimMode": "stable-union",
+      "blendMode": "source-over",
+      "atlasWidth": 2880,
+      "atlasHeight": 2200,
+      "decodedBytes": 25344000,
+      "compressedBytes": 1627312,
       "sha256": "26440d42d62e6fb57465b03108b7a32c25dcdba897124b6acff50429e8c31841"
     },
-    {
-      "key": "hit",
+    "hurt": {
       "file": "hit-atlas.webp",
+      "src": "assets/characters/bach-dien/hit-atlas.webp",
+      "kind": "character",
       "frames": 12,
       "cols": 4,
       "rows": 3,
+      "cellW": 480,
+      "cellH": 440,
       "w": 480,
       "h": 440,
-      "bytes": 705080,
+      "fps": 30,
+      "ms": 33.333333333333336,
+      "durationMs": 400.0,
+      "loop": false,
+      "pivot": {
+        "x": 240,
+        "y": 440
+      },
+      "logicalSize": {
+        "w": 480,
+        "h": 440
+      },
+      "trimMode": "stable-union",
+      "blendMode": "source-over",
+      "atlasWidth": 1920,
+      "atlasHeight": 1320,
+      "decodedBytes": 10137600,
+      "compressedBytes": 705080,
       "sha256": "23e3bc8ad4d2ecea54e0323576d9e6f3ed54f4a20264d1a67b9de895b2a9e499"
     },
-    {
-      "key": "fall",
+    "defeated": {
       "file": "fall-atlas.webp",
+      "src": "assets/characters/bach-dien/fall-atlas.webp",
+      "kind": "character",
       "frames": 16,
       "cols": 4,
       "rows": 4,
+      "cellW": 480,
+      "cellH": 440,
       "w": 480,
       "h": 440,
-      "bytes": 786684,
+      "fps": 30,
+      "ms": 33.333333333333336,
+      "durationMs": 533.3333333333334,
+      "loop": false,
+      "pivot": {
+        "x": 240,
+        "y": 440
+      },
+      "logicalSize": {
+        "w": 480,
+        "h": 440
+      },
+      "trimMode": "stable-union",
+      "blendMode": "source-over",
+      "atlasWidth": 1920,
+      "atlasHeight": 1760,
+      "decodedBytes": 13516800,
+      "compressedBytes": 786684,
       "sha256": "1cfdf9724e35247cb0fee6ebd4beab759f2e484569a915ee581188b256407cb3"
     },
-    {
-      "key": "atk",
+    "attack": {
       "file": "basic-atlas.webp",
+      "src": "assets/characters/bach-dien/basic-atlas.webp",
+      "kind": "character",
       "frames": 20,
       "cols": 5,
       "rows": 4,
+      "cellW": 480,
+      "cellH": 440,
       "w": 480,
       "h": 440,
-      "bytes": 935322,
+      "fps": 30,
+      "ms": 33.333333333333336,
+      "durationMs": 666.6666666666667,
+      "loop": false,
+      "pivot": {
+        "x": 240,
+        "y": 440
+      },
+      "logicalSize": {
+        "w": 480,
+        "h": 440
+      },
+      "trimMode": "stable-union",
+      "blendMode": "source-over",
+      "atlasWidth": 2400,
+      "atlasHeight": 1760,
+      "decodedBytes": 16896000,
+      "compressedBytes": 935322,
       "sha256": "0bcd3a360996282af6838451eda1f30f68d8a9cc1ace932e799dca36fb2690af"
     },
-    {
-      "key": "ultimate",
+    "skill1": {
+      "file": "basic-atlas.webp",
+      "src": "assets/characters/bach-dien/basic-atlas.webp",
+      "kind": "character",
+      "frames": 20,
+      "cols": 5,
+      "rows": 4,
+      "cellW": 480,
+      "cellH": 440,
+      "w": 480,
+      "h": 440,
+      "fps": 30,
+      "ms": 33.333333333333336,
+      "durationMs": 666.6666666666667,
+      "loop": false,
+      "pivot": {
+        "x": 240,
+        "y": 440
+      },
+      "logicalSize": {
+        "w": 480,
+        "h": 440
+      },
+      "trimMode": "stable-union",
+      "blendMode": "source-over",
+      "atlasWidth": 2400,
+      "atlasHeight": 1760,
+      "decodedBytes": 16896000,
+      "compressedBytes": 935322,
+      "sha256": "0bcd3a360996282af6838451eda1f30f68d8a9cc1ace932e799dca36fb2690af"
+    },
+    "ultimate": {
       "file": "ultimate-atlas.webp",
+      "src": "assets/characters/bach-dien/ultimate-atlas.webp",
+      "kind": "character",
       "frames": 24,
       "cols": 6,
       "rows": 4,
+      "cellW": 480,
+      "cellH": 440,
       "w": 480,
       "h": 440,
-      "bytes": 1292042,
+      "fps": 30,
+      "ms": 33.333333333333336,
+      "durationMs": 800.0,
+      "loop": false,
+      "pivot": {
+        "x": 240,
+        "y": 440
+      },
+      "logicalSize": {
+        "w": 480,
+        "h": 440
+      },
+      "trimMode": "stable-union",
+      "blendMode": "source-over",
+      "atlasWidth": 2880,
+      "atlasHeight": 1760,
+      "decodedBytes": 20275200,
+      "compressedBytes": 1292042,
       "sha256": "6ccdadc68ce00492a2886f38dc8985a8e9bb18185ec542a8f1e27ec5f3033ee5"
     },
-    {
-      "key": "vfx_atk",
+    "skill1Vfx": {
       "file": "skill1_vfx-atlas.webp",
+      "src": "assets/characters/bach-dien/skill1_vfx-atlas.webp",
+      "kind": "vfx",
       "frames": 22,
       "cols": 6,
       "rows": 4,
+      "cellW": 440,
+      "cellH": 248,
       "w": 440,
       "h": 248,
-      "bytes": 667634,
+      "fps": 30,
+      "ms": 33.333333333333336,
+      "durationMs": 733.3333333333334,
+      "loop": false,
+      "pivot": {
+        "x": 220,
+        "y": 248
+      },
+      "logicalSize": {
+        "w": 440,
+        "h": 248
+      },
+      "trimMode": "stable-union",
+      "blendMode": "source-over",
+      "atlasWidth": 2640,
+      "atlasHeight": 992,
+      "decodedBytes": 10475520,
+      "compressedBytes": 667634,
       "sha256": "ac4c163d476199274a50318d403c65b0098f217c9793f0b2605124efa3072277"
     },
-    {
-      "key": "vfx_ultimate",
+    "ultimateVfx": {
       "file": "ultimate_vfx-atlas.webp",
+      "src": "assets/characters/bach-dien/ultimate_vfx-atlas.webp",
+      "kind": "vfx",
       "frames": 32,
       "cols": 8,
       "rows": 4,
+      "cellW": 440,
+      "cellH": 248,
       "w": 440,
       "h": 248,
-      "bytes": 1283864,
+      "fps": 30,
+      "ms": 33.333333333333336,
+      "durationMs": 1066.6666666666667,
+      "loop": false,
+      "pivot": {
+        "x": 220,
+        "y": 248
+      },
+      "logicalSize": {
+        "w": 440,
+        "h": 248
+      },
+      "trimMode": "stable-union",
+      "blendMode": "source-over",
+      "atlasWidth": 3520,
+      "atlasHeight": 992,
+      "decodedBytes": 13967360,
+      "compressedBytes": 1283864,
       "sha256": "abca10c07be13e8078d8363415a1a69a39e27a73d615d6601e7fb2d340965e79"
     }
-  ]
+  },
+  "version": "extreme-v6",
+  "totalFrames": 198,
+  "totalCompressedBytes": 9417508
 }

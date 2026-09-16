@@ -18,45 +18,45 @@ const atlasFiles = [
   'assets/characters/bach-dien/skill1_vfx-atlas.webp',
   'assets/characters/bach-dien/ultimate_vfx-atlas.webp',
   'assets/characters/bach-dien/avatar.webp',
-  'assets/audio/bach-dien/atk.m4a',
-  'assets/audio/bach-dien/ultimate.m4a'
+  'assets/audio/sfx/bach-dien/atk.wav',
+  'assets/audio/sfx/bach-dien/ult.wav'
 ];
 
 test('BACH-V6-0 Extreme v6 assets and runtime metadata are complete', () => {
   for (const rel of atlasFiles) assert.ok(exists(rel), rel);
   const meta = JSON.parse(read('assets/characters/bach-dien/runtime-meta.json'));
-  assert.equal(meta.schema, 'bach-dien-runtime/v6');
+  assert.equal(meta.schema, 'canvas-sprite-runtime/v2');
   assert.equal(meta.heroId, 'hero_splus_bach_dien');
-  assert.equal(meta.encoding, 'webp-lossy-rgba');
-  assert.equal(meta.totalFrames, 178);
-  assert.equal(meta.records.length, 8);
-  assert.deepEqual(meta.clipFrameCounts, {
-    idle: 22, run: 30, hit: 12, fall: 16, atk: 20,
-    ultimate: 24, vfx_atk: 22, vfx_ultimate: 32
+  assert.equal(meta.version, 'extreme-v6');
+  assert.equal(meta.deliveryEncoding, 'webp-lossy-rgba-atlas-extreme-v6');
+  assert.equal(Object.keys(meta.clips).length, 9);
+  assert.deepEqual(Object.fromEntries(Object.entries(meta.clips).map(([key, clip]) => [key, clip.frames])), {
+    idle: 22, run: 30, hurt: 12, defeated: 16, attack: 20,
+    skill1: 20, ultimate: 24, skill1Vfx: 22, ultimateVfx: 32
   });
 });
 
-test('BACH-V6-1 battle runtime binds Bạch Diện and all v6 states', () => {
+test('BACH-V6-1 battle runtime binds Bạch Diện through the canonical Canvas Sprite owner', () => {
   const battle = read('battle.html');
-  assert.match(battle, /function isBachDien\(/);
-  assert.match(battle, /function drawBachDienHero\(/);
-  assert.match(battle, /function drawBachDienFx\(/);
-  assert.match(battle, /function startBachDienFx\(/);
-  assert.match(battle, /BACH_DIEN_ASSET_BASE="assets\/characters\/bach-dien\/"/);
-  assert.match(battle, /id: "bach_dien", sourceId: "hero_splus_bach_dien"/);
-  assert.match(battle, /drawLinhDongHero\(context,unit,time\) \|\| drawBachDienHero/);
-  assert.match(battle, /drawLinhDongFx\(ctx,time\);\s*drawBachDienFx\(ctx,time\);/);
-  assert.match(battle, /isBachDien\(actor\)&&action==="skill"/);
-  assert.match(battle, /isBachDien\(actor\)&&action==="ultimate"/);
+  const runtime = read('scripts/bach-dien-canvas-runtime-v1.mjs');
+  const roster = read('src/domain/hero/roster-view.mjs');
+  assert.match(roster, /id: 'bach_dien'/);
+  assert.match(battle, /drawGeneratedHero\(context, unit, time, progress\)/);
+  assert.match(runtime, /function drawBachDienHero\(/);
+  assert.match(runtime, /const BACH_DIEN_CLIPS=Object\.freeze/);
+  assert.match(runtime, /function drawBachDienHero\(/);
+  assert.match(runtime, /function drawBachDienFx\(/);
+  assert.match(runtime, /BACH_DIEN_ASSET_BASE="assets\/characters\/bach-dien\/"/);
+  assert.match(runtime, /BACH_DIEN_CANONICAL_ID/);
 });
 
-test('BACH-V6-2 build owner restores Bạch Diện helpers after legacy patch owners', () => {
+test('BACH-V6-2 build owner keeps the canonical runtime and avoids duplicate declarations', () => {
   const build = read('scripts/build-static.mjs');
   const owner = read('scripts/bach-dien-runtime-v6.mjs');
+  assert.match(build, /await import\('\.\/bach-dien-canvas-runtime-v1\.mjs'\)/);
   assert.match(build, /await import\('\.\/bach-dien-runtime-v6\.mjs'\)/);
-  assert.match(owner, /const start = '  \/\/ Bạch Diện Thần Quân — Extreme v6 atlas integration'/);
-  assert.match(owner, /const end = '  \/\/ v3\.13: authored status icon art/);
-  assert.match(owner, /source\.slice\(startIndex, endIndex\)/);
+  assert.match(owner, /TKT-0154 Bạch Diện Canvas Sprite Runtime/);
+  assert.doesNotMatch(owner, /const BACH_DIEN_META/);
 });
 
 test('BACH-V6-3 Ultra v5 fallback remains available outside the game repo', () => {
