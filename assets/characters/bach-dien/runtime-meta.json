@@ -1,9 +1,43 @@
 {
+  "schema": "bach-dien-runtime/v6",
   "heroId": "hero_splus_bach_dien",
   "heroName": "Bạch Diện Thần Quân",
   "version": "extreme-v6",
+  "source": "Blender/cropped v1 frames, Extreme v6 sampling",
+  "encoding": "webp-lossy-rgba",
+  "canvas": {
+    "character": [
+      480,
+      440
+    ],
+    "vfx": [
+      440,
+      248
+    ]
+  },
+  "fps": 30,
+  "pivot": {
+    "character": {
+      "x": 240,
+      "y": 440
+    },
+    "vfx": {
+      "x": 220,
+      "y": 248
+    }
+  },
   "totalFrames": 178,
   "totalBytes": 8482186,
+  "clipFrameCounts": {
+    "idle": 22,
+    "run": 30,
+    "hit": 12,
+    "fall": 16,
+    "atk": 20,
+    "ultimate": 24,
+    "vfx_atk": 22,
+    "vfx_ultimate": 32
+  },
   "records": [
     {
       "key": "idle",
