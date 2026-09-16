@@ -1,3 +1,15 @@
+# TKT-0155 — Baseline build/test cleanup
+
+Date: 2026-09-16T17:08:25.913342+00:00
+
+- Root causes fixed: CRLF-sensitive stale patch boundaries in `luc-anh-runtime-patch.mjs`, `player-progress-v1.mjs`, `linh-dong-timing-main-v1.mjs`, and `splus-runtime-v1.mjs`; already-integrated replacement handling added where needed.
+- Restored repo-local dependencies with `npm ci`; `sharp@0.34.3` now resolves from the lockfile.
+- Corrected Windows `file:///C:/...` path handling in `mobile-render-sfx.test.mjs` using `fileURLToPath`.
+- Refreshed the captured source hash assertion and normalized transaction integration test fixtures to compare LF text.
+- Added build-owner injection for Bạch Diện v6 after legacy patch owners so the generated `dist/battle.html` retains the v6 renderer.
+- Focused regression: **34/34 PASS**. Full `npm test`: **EXIT 0**. Static build: **PASS**, embedded battle synced and Bạch Diện definitions/assets present in `dist`.
+- Browser visual gate remains NOT_RUN/BLOCKED because the local AICoworker browser profile is attach-only and not running.
+
 # TKT-0154 — Bạch Diện Extreme v6 verification
 
 Date: 2026-09-16T16:24:25.341048+00:00

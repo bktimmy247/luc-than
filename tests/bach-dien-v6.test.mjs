@@ -50,7 +50,16 @@ test('BACH-V6-1 battle runtime binds Bạch Diện and all v6 states', () => {
   assert.match(battle, /isBachDien\(actor\)&&action==="ultimate"/);
 });
 
-test('BACH-V6-2 Ultra v5 fallback remains available outside the game repo', () => {
+test('BACH-V6-2 build owner restores Bạch Diện helpers after legacy patch owners', () => {
+  const build = read('scripts/build-static.mjs');
+  const owner = read('scripts/bach-dien-runtime-v6.mjs');
+  assert.match(build, /await import\('\.\/bach-dien-runtime-v6\.mjs'\)/);
+  assert.match(owner, /const start = '  \/\/ Bạch Diện Thần Quân — Extreme v6 atlas integration'/);
+  assert.match(owner, /const end = '  \/\/ v3\.13: authored status icon art/);
+  assert.match(owner, /source\.slice\(startIndex, endIndex\)/);
+});
+
+test('BACH-V6-3 Ultra v5 fallback remains available outside the game repo', () => {
   const fallback = path.resolve(root, '..', 'bach-dien-runtime-ultra-v5');
   assert.ok(fs.existsSync(path.join(fallback, 'ULTRA-QA-REPORT.json')));
   assert.ok(fs.existsSync(path.join(fallback, 'delivery', 'idle-bach-dien-ultra-q90.webp')));
