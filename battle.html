@@ -6137,6 +6137,9 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     actor.energy = Math.max(0, actor.energy - cost);
     state.actionCount += 1;
     const actionRec=intelUnit(actor);if(actionRec){actionRec.actions+=1;if(action==="ultimate")actionRec.ultimates+=1;}
+    const phase1Trace=window.__HV_BATTLE_PHASE1_TRACE;
+    const phase1ActionId=`${battleId}:action:${state.actionCount}:${actor.id}:${action}`;
+    phase1Trace?.begin({actionId:phase1ActionId,roundId:state.round,actorId:actor.id,targetIds:target?.id?[target.id]:[],skillId:action,position:{x:actor.x,y:actor.y}});
     const actionTotalsBefore={damage:Number(actionRec?.damage)||0,healing:Number(actionRec?.healing)||0};
     state.actionBreakdown[action] = (state.actionBreakdown[action] || 0) + 1;
     if (actor.team === TEAM_PLAYER && action !== "basic") state.playerSignatureActions += 1;
@@ -6291,8 +6294,10 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     }
 
     dom.phaseLabel.textContent = "Va chạm";
+    phase1Trace?.marker('release',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
     actor.slotComboReady=REFERENCE_SIMPLE?false:slotComboReady(actor,target);
     if(actor.slotComboReady) addLog(`Liên kết slot ${Core.linkedSlot(actor.slot)+1}↔${actor.slot+1}: ${actor.name} nối đòn!`);
+    phase1Trace?.marker('impact',{actionId:phase1ActionId,targetId:target?.id||null,position:{x:target?.x??actor.x,y:target?.y??actor.y}});
     resolveAction(actor, action, target);
     if(!usesLucAnh) triggerImpactPresentation(actor, target, action);
     if(usesOngPhoGif && action === "basic" && actor._ongPhoBasicSecondHitPlan){
@@ -6435,7 +6440,9 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
       }
     }
 
+    phase1Trace?.marker('recovery',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
     if(actionRec)showActionTotal((Number(actionRec.damage)||0)-actionTotalsBefore.damage,(Number(actionRec.healing)||0)-actionTotalsBefore.healing);
+    phase1Trace?.complete({actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
     actor._talentSkillActive=false;
     state.currentId = null;
     state.selectedAction = null;
