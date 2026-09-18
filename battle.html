@@ -3714,6 +3714,11 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     return {ensure,release,clear,inspect};
   })();
   window.__HV_NATIVE_ATLAS_CACHE=BATTLE_NATIVE_ATLAS_CACHE;
+  const PHASE01_QA_ENABLED=new URLSearchParams(location.search).has('qaPhase01');
+  const PHASE01_QA_EVENTS=[];
+  function phase01Snapshot(){return {enabled:PHASE01_QA_ENABLED,cache:BATTLE_NATIVE_ATLAS_CACHE.inspect(),units:Array.isArray(units)?units.map(unit=>({id:unit.id,sourceId:unit.sourceId||unit.sourceHeroId||null,team:unit.team,state:unit.state,hp:unit.hp,x:unit.x,y:unit.y})):[],battleId:state?.battleId??null,locked:state?.locked??false,currentId:state?.currentId??null};}
+  function phase01Record(type,payload={}){if(!PHASE01_QA_ENABLED)return;PHASE01_QA_EVENTS.push({at:performance.now(),type,...payload});if(PHASE01_QA_EVENTS.length>300)PHASE01_QA_EVENTS.shift();}
+  window.__HV_BATTLE_PHASE01={enabled:PHASE01_QA_ENABLED,snapshot:phase01Snapshot,events:()=>PHASE01_QA_EVENTS.slice()};
   window.addEventListener('pagehide',()=>BATTLE_NATIVE_ATLAS_CACHE.clear(),{once:true});
 
   // v3.25.5 — Đình Lôi Golden Character runtime. All supplied 64-frame GIFs are
