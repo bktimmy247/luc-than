@@ -11,10 +11,14 @@ test('campaign exposes one current mission instead of a chapter selector', () =>
   assert.doesNotMatch(activeOverride, /DATA\.chapters\.forEach\(ch=>\{/);
 });
 
-test('winning an encounter automatically starts the next mission', () => {
+test('Victory choice controls whether campaign returns or starts the next mission', () => {
+  assert.match(html, /runBattle\(battleId,\(win,resultAction='confirm'\)=>/);
+  assert.match(html, /const goNext=resultAction==='next'/);
   assert.match(html, /P\.campaignStages\[idx\]=stageIndex\+1/);
+  assert.match(html, /if\(goNext\)\{/);
   assert.match(html, /setTimeout\(\(\)=>startChapter\(idx,\{continuing:true\}\),360\)/);
-  assert.match(html, /endChapter\(\{referenceLoop:true,autoContinue:true\}\)/);
+  assert.match(html, /navTo\('campaign'\)/);
+  assert.match(html, /endChapter\(\{referenceLoop:true,autoContinue:goNext\}\)/);
 });
 
 test('campaign retains independent battles and the 15-round rule', () => {
@@ -30,12 +34,15 @@ test('loss stops the chain and exposes recovery routes', () => {
 });
 
 
-test('top-level mobile battle return preserves the continuous campaign loop', () => {
+test('top-level mobile battle return preserves Victory confirm versus next-stage choice', () => {
   const start = html.indexOf('(function consumeBattleReturn()');
   const end = html.indexOf('})();\n})();', start);
   assert.ok(start >= 0 && end > start, 'battle-return bridge must exist');
   const bridge = html.slice(start, end);
+  assert.match(bridge, /activeBattle\.onEnd = function \(win, resultAction = "confirm"\)/);
+  assert.match(bridge, /const goNext = resultAction === "next"/);
+  assert.match(bridge, /if \(goNext\) \{/);
   assert.match(bridge, /setTimeout\(\(\) => startChapter\(idx, \{ continuing: true \}\), 360\)/);
-  assert.match(bridge, /endChapter\(\{ referenceLoop: true, autoContinue: true \}\)/);
-  assert.doesNotMatch(bridge, /Mở Chinh chiến để khiêu chiến ải tiếp/);
+  assert.match(bridge, /navTo\("campaign"\)/);
+  assert.match(bridge, /endChapter\(\{ referenceLoop: true, autoContinue: goNext \}\)/);
 });
