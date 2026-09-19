@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   readiness:
-    if: github.head_ref == 'fix/battle-asset-readiness-20260918'
+    if: github.head_ref == 'fix/battle-asset-readiness-20260918' || github.head_ref == 'fix/victory-choice-after-battle-20260919'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -32,6 +32,11 @@ jobs:
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           dbus-run-session -- node scripts/qa-battle-readiness-host.mjs
+      - name: Victory choice browser checks
+        if: github.head_ref == 'fix/victory-choice-after-battle-20260919'
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          dbus-run-session -- node scripts/qa-victory-choice-browser.mjs
       - name: Record revision and final payload
         if: always()
         run: |
