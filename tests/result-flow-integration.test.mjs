@@ -50,6 +50,21 @@ test('result actions and all result assets are present', () => {
   }
 });
 
+
+
+test('Victory result preserves the player choice between Xác nhận and Ải sau', () => {
+  assert.match(battle, /function publishBattleResult\(resultAction="confirm"\)/);
+  assert.match(battle, /resultAction: resultAction === "next" \? "next" : "confirm"/);
+  assert.match(index, /callback\(Boolean\(payload\.win\), payload\.resultAction === "next" \? "next" : "confirm"\)/);
+  assert.match(index, /runBattle\(battleId,\(win,resultAction='confirm'\)=>/);
+  assert.match(index, /const goNext=resultAction==='next'/);
+
+  const builtBattle = fs.readFileSync(new URL('../dist/battle.html', import.meta.url), 'utf8');
+  assert.match(builtBattle, /publish:\(resultAction='confirm'\)=>/);
+  assert.match(builtBattle, /api\?\.publish\?\.\('confirm'\)/);
+  assert.match(builtBattle, /api\?\.publish\?\.\('next'\)/);
+});
+
 test('the embedded battle engine is byte-identical to battle.html', () => {
   // Production patches intentionally transform the source templates. Assert the
   // built files that Vercel actually serves, including the final embedded payload.
