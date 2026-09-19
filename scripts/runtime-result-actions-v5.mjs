@@ -9,7 +9,7 @@ let battle = readFileSync(battlePath, 'utf8');
 // closure-backed API from inside that engine before patching the outer bridges.
 const engineHook = "  if(dom.supportCallButton)dom.supportCallButton.addEventListener('click',useSupportCall);";
 if (!battle.includes(engineHook)) throw new Error('battle result engine hook not found');
-const engineApi = `  window.__HV_BATTLE_RESULT_API=Object.freeze({embedded:()=>EMBEDDED,sessionId:()=>EMBED_CONFIG.sessionId||'',publish:()=>{try{return publishBattleResult();}catch(error){console.error('Không thể gửi kết quả trận Hồn Việt.',error);return false;}},continue:()=>{try{return continueFromBattleResult();}catch(error){console.error('Không thể tiếp tục sau kết quả trận Hồn Việt.',error);return false;}}});\n${engineHook}`;
+const engineApi = `  window.__HV_BATTLE_RESULT_API=Object.freeze({embedded:()=>EMBEDDED,sessionId:()=>EMBED_CONFIG.sessionId||'',publish:(resultAction='confirm')=>{try{return publishBattleResult(resultAction);}catch(error){console.error('Không thể gửi kết quả trận Hồn Việt.',error);return false;}},continue:()=>{try{return continueFromBattleResult();}catch(error){console.error('Không thể tiếp tục sau kết quả trận Hồn Việt.',error);return false;}}});\n${engineHook}`;
 battle = battle.replace(engineHook, engineApi);
 
 // There is an older capture bridge from the result-v2 patch as well. It runs on
@@ -24,7 +24,7 @@ const v2CodeStart = battle.indexOf('>', v2Open) + 1;
 const v2End = battle.indexOf('</script>', v2MarkerAt);
 if (v2Open < 0 || v2CodeStart <= 0 || v2End < 0) throw new Error('qa-result-actions-v2 script boundary not found');
 const v2Bridge = `
-(()=>{if(window.__qaResultActionsV2)return;window.__qaResultActionsV2=true;const handle=(ev)=>{const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation?.();const a=b.dataset.resultAction,label=String(b.textContent||'').trim(),isNext=a==='next'||label==='Ải sau',api=window.__HV_BATTLE_RESULT_API,embedded=!!api?.embedded?.();if(a==='confirm'){if(embedded)api?.publish?.();else api?.continue?.();return;}if(isNext){try{if(embedded){api?.publish?.();window.__hideIntegratedResultV6?.();}else api?.continue?.();}catch(error){console.error('Không thể xử lý nút Ải sau.',error);}return;}if(a==='back'){try{if(embedded)parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:api?.sessionId?.()||'',target:'campaign'}},'*');else nav('campaign');}catch(_e){}}};document.addEventListener('click',handle,true);document.addEventListener('touchend',handle,{capture:true,passive:false});})();
+(()=>{if(window.__qaResultActionsV2)return;window.__qaResultActionsV2=true;const handle=(ev)=>{const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation?.();const a=b.dataset.resultAction,label=String(b.textContent||'').trim(),isNext=a==='next'||label==='Ải sau',api=window.__HV_BATTLE_RESULT_API,embedded=!!api?.embedded?.();if(a==='confirm'){if(embedded)api?.publish?.('confirm');else api?.continue?.();return;}if(isNext){try{if(embedded){api?.publish?.('next');window.__hideIntegratedResultV6?.();}else api?.continue?.();}catch(error){console.error('Không thể xử lý nút Ải sau.',error);}return;}if(a==='back'){try{if(embedded)parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:api?.sessionId?.()||'',target:'campaign'}},'*');else nav('campaign');}catch(_e){}}};document.addEventListener('click',handle,true);document.addEventListener('touchend',handle,{capture:true,passive:false});})();
 `;
 battle = battle.slice(0, v2CodeStart) + v2Bridge + battle.slice(v2End);
 
@@ -49,7 +49,7 @@ const embeddedConfirm = "try{if(embeddedByUrl){parent.postMessage({source:'hon-v
 if (!bridge.includes(embeddedConfirm)) throw new Error('embedded confirm handler not found');
 bridge = bridge.replace(
   embeddedConfirm,
-  "try{if(embeddedByUrl){api?.publish?.();return;}}catch(error){console.error('Không thể gửi kết quả trận Hồn Việt.',error);return;}"
+  "try{if(embeddedByUrl){api?.publish?.('confirm');return;}}catch(error){console.error('Không thể gửi kết quả trận Hồn Việt.',error);return;}"
 );
 
 if (!bridge.includes("if(a==='next'){")) throw new Error('next handler not found');
@@ -58,7 +58,7 @@ bridge = bridge.replace("if(a==='next'){", 'if(isVictoryNext){');
 bridge = bridge.replace("if(a==='back'){", 'if(isBack){');
 bridge = bridge.replace(
   "if(embeddedByUrl){state.resultPublished=false;publishBattleResult();return;}",
-  "if(embeddedByUrl){api?.publish?.();return;}"
+  "if(embeddedByUrl){api?.publish?.('next');return;}"
 );
 bridge = bridge.replace(
   "continueFromBattleResult();",
@@ -71,4 +71,4 @@ bridge = bridge.replace(
 
 battle = battle.slice(0, start) + bridge + battle.slice(end);
 writeFileSync(battlePath, battle);
-console.log('Result actions v5 applied: embedded confirm publishes the result and the visible Ải sau label always follows the next-stage path');
+console.log('Result actions v5 applied: Victory waits for choice; Xác nhận returns to campaign and Ải sau requests the next stage');
