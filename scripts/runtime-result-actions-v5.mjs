@@ -7,15 +7,27 @@ let battle = readFileSync(battlePath, 'utf8');
 // Victory must remain visible until the player explicitly chooses Xác nhận or
 // Ải sau. Carry that choice in the battle-result payload so the campaign host
 // can settle the clear without guessing from the win flag alone.
-const publishSignature = '  function publishBattleResult() {';
-if (!battle.includes(publishSignature)) throw new Error('publishBattleResult signature not found');
-battle = battle.replace(publishSignature, "  function publishBattleResult(resultAction='confirm') {");
-const publishPayloadAnchor = '      win: state.result === TEAM_PLAYER,\n      winner: state.result,';
-if (!battle.includes(publishPayloadAnchor)) throw new Error('battle-result payload anchor not found');
-battle = battle.replace(
-  publishPayloadAnchor,
-  "      win: state.result === TEAM_PLAYER,\n      winner: state.result,\n      resultAction: resultAction === 'next' ? 'next' : 'confirm',"
-);
+const oldPublishSignature = '  function publishBattleResult() {';
+const upgradedPublishSignatures = [
+  "  function publishBattleResult(resultAction='confirm') {",
+  '  function publishBattleResult(resultAction="confirm") {',
+  "  function publishBattleResult(resultAction = 'confirm') {",
+  '  function publishBattleResult(resultAction = "confirm") {'
+];
+if (battle.includes(oldPublishSignature)) {
+  battle = battle.replace(oldPublishSignature, "  function publishBattleResult(resultAction='confirm') {");
+} else if (!upgradedPublishSignatures.some(signature => battle.includes(signature))) {
+  throw new Error('publishBattleResult signature not found');
+}
+const resultActionPayloadPattern = /resultAction:\s*resultAction\s*===\s*["']next["']\s*\?\s*["']next["']\s*:\s*["']confirm["']/;
+if (!resultActionPayloadPattern.test(battle)) {
+  const publishPayloadAnchor = '      win: state.result === TEAM_PLAYER,\n      winner: state.result,';
+  if (!battle.includes(publishPayloadAnchor)) throw new Error('battle-result payload anchor not found');
+  battle = battle.replace(
+    publishPayloadAnchor,
+    "      win: state.result === TEAM_PLAYER,\n      winner: state.result,\n      resultAction: resultAction === 'next' ? 'next' : 'confirm',"
+  );
+}
 
 // The combat engine is wrapped in its own IIFE, so the result functions and
 // state are not visible to the older result-overlay scripts. Expose a narrow
