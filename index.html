@@ -3674,15 +3674,21 @@ function startChapter(idx,options={}){ const ch=DATA.chapters[idx];
   const battleId=sequence[stageIndex];
   refreshResbar(); ST.chapterIdx=idx; ST.mode='campaign'; ST.campaignRoute=null;
   ST.campaignBattles=sequence; ST.campaignBattleIndex=stageIndex;
-  runBattle(battleId,(win)=>{
+  runBattle(battleId,(win,payload={})=>{
     ST.mode=null; ST.campaignBattles=null; ST.campaignBattleIndex=0;
     if(!win){ navTo('campaign'); toast('Chưa vượt qua · có thể thử lại hoặc chỉnh đội hình.'); return; }
+    const resultAction=payload?.resultAction==="next"?"next":"confirm";
     if(stageIndex+1<sequence.length){
       P.campaignStages[idx]=stageIndex+1; persist(); refreshResbar();
-      toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · đang tới nhiệm vụ kế tiếp.`);
-      setTimeout(()=>startChapter(idx,{continuing:true}),360);
+      if(resultAction==="next"){
+        toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · đang tới nhiệm vụ kế tiếp.`);
+        setTimeout(()=>startChapter(idx,{continuing:true}),360);
+      }else{
+        navTo('campaign');
+        toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · chọn Khiêu chiến khi muốn vào ải tiếp.`);
+      }
     } else {
-      delete P.campaignStages[idx]; persist(); endChapter({referenceLoop:true,autoContinue:true});
+      delete P.campaignStages[idx]; persist(); endChapter({referenceLoop:true,autoContinue:resultAction==="next"});
     }
   });
 }
@@ -5688,7 +5694,7 @@ renderCampaign = function(){
     const callback = activeBattle.onEnd;
     activeBattle = null;
     closeOverlay();
-    if (typeof callback === "function") callback(Boolean(payload.win));
+    if (typeof callback === "function") callback(Boolean(payload.win), payload);
     else if (typeof navTo === "function") navTo("hub");
   }
 
@@ -5792,20 +5798,26 @@ renderCampaign = function(){
     if (message.type === "battle-result") {
       if (lease?.mode === "campaign") {
         const idx = lease.chapterIdx, stageIndex = Number(lease.campaignBattleIndex) || 0;
-        activeBattle.onEnd = function (win) {
+        activeBattle.onEnd = function (win, payload = {}) {
           ST.mode = null;
           if (!win) { navTo("campaign"); toast("Chưa vượt qua · có thể thử lại hoặc chỉnh đội hình."); return; }
+          const resultAction = payload?.resultAction === "next" ? "next" : "confirm";
           const sequence = typeof chapterBattleSequence === "function" ? chapterBattleSequence(idx) : [];
           if (Number.isInteger(idx) && stageIndex + 1 < sequence.length) {
             P.campaignStages = P.campaignStages || {};
             P.campaignStages[idx] = stageIndex + 1;
             persist();
             if (typeof refreshResbar === "function") refreshResbar();
-            toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · đang tới nhiệm vụ kế tiếp.`);
-            setTimeout(() => startChapter(idx, { continuing: true }), 360);
+            if (resultAction === "next") {
+              toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · đang tới nhiệm vụ kế tiếp.`);
+              setTimeout(() => startChapter(idx, { continuing: true }), 360);
+            } else {
+              navTo("campaign");
+              toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · chọn Khiêu chiến khi muốn vào ải tiếp.`);
+            }
           } else if (Number.isInteger(idx) && typeof endChapter === "function") {
             delete P.campaignStages[idx]; persist();
-            endChapter({ referenceLoop: true, autoContinue: true });
+            endChapter({ referenceLoop: true, autoContinue: resultAction === "next" });
           } else navTo("campaign");
         };
       }
