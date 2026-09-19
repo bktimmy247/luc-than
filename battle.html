@@ -6959,7 +6959,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     if (victory) tone(523, 0.35, "sine", 0.035, 0.18);
   }
 
-  function publishBattleResult() {
+  function publishBattleResult(resultAction="confirm") {
     if (!EMBEDDED || state.mode !== "result" || state.resultPublished) return false;
     state.resultPublished = true;
     const payload = {
@@ -6967,6 +6967,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
       battleId: EMBED_CONFIG.battleId || "",
       win: state.result === TEAM_PLAYER,
       winner: state.result,
+      resultAction: resultAction === "next" ? "next" : "confirm",
       rewards: (state.resultSnapshot?.rewards||state.resultRewards||[]).map(item=>({...item})),
       resultSnapshot: state.resultSnapshot ? {victory:state.resultSnapshot.victory,winner:state.resultSnapshot.winner,round:state.resultSnapshot.round,actionCount:state.resultSnapshot.actionCount,grade:state.resultSnapshot.grade,playerAlive:state.resultSnapshot.playerAlive,enemyAlive:state.resultSnapshot.enemyAlive,rewards:state.resultSnapshot.rewards.map(x=>({...x})),player:state.resultSnapshot.player.map(x=>({...x})),enemy:state.resultSnapshot.enemy.map(x=>({...x})),progression:{...state.resultSnapshot.progression},capturedAt:state.resultSnapshot.capturedAt} : null,
       round: state.round,
