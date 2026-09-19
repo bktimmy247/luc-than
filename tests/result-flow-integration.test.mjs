@@ -61,8 +61,8 @@ test('Victory result preserves the player choice between Xác nhận and Ải sa
 
   const builtBattle = fs.readFileSync(new URL('../dist/battle.html', import.meta.url), 'utf8');
   assert.match(builtBattle, /publish:\(resultAction='confirm'\)=>/);
-  assert.match(builtBattle, /api\?\.publish\?\.\('confirm'\)/);
-  assert.match(builtBattle, /api\?\.publish\?\.\('next'\)/);
+  assert.match(builtBattle, /if\(action==='confirm'\|\|action==='next'\)/);
+  assert.match(builtBattle, /api\?\.publish\?\.\(action\)/);
 });
 
 test('the embedded battle engine is byte-identical to battle.html', () => {
