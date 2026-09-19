@@ -27,8 +27,17 @@ jobs:
         run: npm install
       - name: Build latest game
         run: npm run build
+      - name: Upload downloadable game build
+        uses: actions/upload-artifact@v4
+        with:
+          name: luc-than-latest-dist
+          path: dist
+          retention-days: 7
+          compression-level: 0
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Upload game build
         uses: actions/upload-pages-artifact@v4
         with:
