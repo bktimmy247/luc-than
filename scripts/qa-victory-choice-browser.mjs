@@ -19,10 +19,14 @@ async function runCase(action){
     const config=await page.evaluate(expr);
     rec.sessionId=config.sessionId;
     await page.send('Page.navigate',{url:browser.origin+'/battle.html?embedded=1&session='+encodeURIComponent(sessionId)});
-    await page.wait("!!window.__HON_VIET__ && !!document.querySelector('#startBattle')",30000);
-    await page.click('#startBattle');
-    await page.wait("__HON_VIET__.getState().mode==='battle'",10000);
-    try{await page.click('#embeddedSpeedBadge');await page.click('#embeddedSpeedBadge');}catch{}
+    await page.wait("!!window.__HON_VIET__",30000);
+    const startReady="(()=>{const mode=__HON_VIET__.getState().mode;if(mode==='battle'||mode==='result')return true;const el=document.querySelector('#startBattle');if(!el)return false;const r=el.getBoundingClientRect(),cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.display!=='none'&&cs.visibility!=='hidden'&&cs.opacity!=='0';})()";
+    await page.wait(startReady,10000);
+    let mode=await page.evaluate("__HON_VIET__.getState().mode");
+    if(mode!=='battle'&&mode!=='result') await page.click('#startBattle');
+    await page.wait("['battle','result'].includes(__HON_VIET__.getState().mode)",10000);
+    mode=await page.evaluate("__HON_VIET__.getState().mode");
+    if(mode==='battle'){try{await page.click('#embeddedSpeedBadge');await page.click('#embeddedSpeedBadge');}catch{}}
     await page.wait("__HON_VIET__.getState().mode==='result' && !!document.querySelector('#integratedResultV6 [data-result-action=confirm]') && !!document.querySelector('#integratedResultV6 [data-result-action=next]')",45000);
     rec.labels=await page.evaluate("Array.from(document.querySelectorAll('#integratedResultV6 [data-result-action]'),b=>({action:b.dataset.resultAction,text:b.textContent.trim()}))");
     await page.screenshot(join(out,'victory-'+action+'-before.png'));
