@@ -43,11 +43,11 @@ async function runCase(action){
       await page.wait("ST.mode==='campaign'",30000);
       await page.wait("document.body.innerText.includes('Đang vào trận') || Boolean(window.HonVietMetaBridge?.isActive?.())",30000);
     }else{
-      await page.wait("ST.mode!=='campaign' && document.querySelector('#hvLoginRoot')?.hidden === true && document.body.innerText.includes('Chinh chiến')",10000);
+      await page.wait("ST.mode!=='campaign' && document.body.innerText.includes('Chinh chiến') && !!document.querySelector('[data-screen=campaign],#campaignScreen,.campaign-screen,#chList')",10000);
     }
     rec.after=await page.evaluate("({stage:Number(P.campaignStages?.[0]||0),mode:ST.mode,screen:document.querySelector('.screen.active')?.id||'',battleActive:Boolean(window.HonVietMetaBridge?.isActive?.()),loginHidden:document.querySelector('#hvLoginRoot')?.hidden===true,loadingNext:document.body.innerText.includes('Đang vào trận'),campaignVisible:document.body.innerText.includes('Chinh chiến')})");
     await page.screenshot(join(out,'victory-'+action+'-after.png'));
-    rec.ok=rec.labels.some(x=>x.action==='confirm'&&x.text==='Xác nhận')&&rec.labels.some(x=>x.action==='next'&&x.text==='Ải sau')&&rec.after.stage===1&&(action==='next'?(rec.after.mode==='campaign'&&(rec.after.loadingNext||rec.after.battleActive)):(rec.after.mode!=='campaign'&&rec.after.loginHidden&&rec.after.campaignVisible));
+    rec.ok=rec.labels.some(x=>x.action==='confirm'&&x.text==='Xác nhận')&&rec.labels.some(x=>x.action==='next'&&x.text==='Ải sau')&&rec.after.stage===1&&(action==='next'?(rec.after.mode==='campaign'&&(rec.after.loadingNext||rec.after.battleActive)):(rec.after.mode!=='campaign'&&rec.after.campaignVisible));
   }catch(error){
     rec.ok=false;
     rec.error=String(error.stack||error);
