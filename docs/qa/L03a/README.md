@@ -31,8 +31,8 @@ Source hash của runtime được audit:
 
 ~~~text
 index.html
-sha256: 99d24a2e91828f3df2bd946c0dfc1aafd76300223b1f3e667a469f469f2007b0
-chars: 1930737
+sha256: 78c5e7846910fd3c55e9868de189e22686cd7b7e4b5c5eac53a6849c58a72ffc
+chars: 1931250
 ~~~
 
 Trình tự hiện hành:
