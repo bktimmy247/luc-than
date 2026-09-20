@@ -174,6 +174,22 @@ function startBachDienFx(action,actor,target=null,info=null){
   bachDienFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createBachDienTimelineController(normalized,{timeline}),startedAt:info?.startedAt||performance.now(),releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
   return true;
 }
+function bachDienFeelWarp(p,impactP){
+  const clamped=Math.max(0,Math.min(1,p)),impact=Math.max(.28,Math.min(.72,impactP)),rushEnd=impact*.55;
+  if(clamped<=rushEnd){const t=clamped/Math.max(.001,rushEnd);return .44*(1-Math.pow(1-t,3));}
+  if(clamped<=impact){const t=(clamped-rushEnd)/Math.max(.001,impact-rushEnd),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;return .44+.24*e;}
+  const t=(clamped-impact)/Math.max(.001,1-impact);return .68+.32*(1-Math.pow(1-t,2));
+}
+function bachDienFeelTravel(p,impactP){
+  if(p>=impactP)return 1;
+  const t=Math.max(0,Math.min(1,p/Math.max(.001,impactP)));return 1-Math.pow(1-t,3);
+}
+function drawBachDienFeelImpact(context,x,y,p,impactP){
+  const pulse=Math.max(0,1-Math.abs(p-impactP)/.12);if(pulse<=0)return;
+  context.save();context.globalCompositeOperation='screen';context.strokeStyle='rgba(255,226,220,'+(.58*pulse)+')';context.lineWidth=2+5*pulse;
+  context.beginPath();context.arc(x,y,30+54*(1-pulse),0,Math.PI*2);context.stroke();
+  context.fillStyle='rgba(255,244,235,'+(.11*pulse)+')';context.beginPath();context.arc(x,y,24+20*pulse,0,Math.PI*2);context.fill();context.restore();
+}
 function drawBachDienFx(context,time){
   const fx=bachDienFx;if(!fx)return;
   const elapsed=fx.clock.advance(Math.max(0,performance.now()-fx.startedAt));
@@ -181,16 +197,21 @@ function drawBachDienFx(context,time){
   const actor=getUnit(fx.actorId);if(!actor)return;
   const clip=BACH_DIEN_CLIPS[fx.kind];
   const sourceVfxDuration=Math.max(1,Number(clip?.durationMs)||Math.max(1,fx.recoveryEndMs-fx.releaseMs));
-  // Skill 1 uses a dedicated short visual window. Ultimate keeps the shared
-  // VFX clock. Gameplay impact/recovery markers remain unchanged.
+  // Skill 1 keeps its approved 560ms window but uses a non-linear source clock.
   const vfxDuration=fx.kind==='atkVfx'?Math.min(560,Math.max(1,fx.recoveryEndMs-fx.releaseMs)):combatVfxMs(sourceVfxDuration);
   const vfxElapsed=Math.max(0,elapsed-fx.releaseMs);
   if(vfxElapsed>=vfxDuration){bachDienFx=null;return;}
-  const target=getUnit(fx.targetId),sourceElapsed=(vfxElapsed/vfxDuration)*sourceVfxDuration,frame=bachDienFrame(fx.kind,sourceElapsed,false),p=Math.max(0,Math.min(1,vfxElapsed/vfxDuration));
+  const target=getUnit(fx.targetId),p=Math.max(0,Math.min(1,vfxElapsed/vfxDuration));
+  const impactP=Math.max(.08,Math.min(.92,((Number(BACH_DIEN_TIMELINE[fx.action]?.impactMs)||fx.releaseMs)-fx.releaseMs)/vfxDuration));
+  const sourceP=fx.kind==='atkVfx'?bachDienFeelWarp(p,impactP):p;
+  const sourceElapsed=sourceP*sourceVfxDuration,frame=bachDienFrame(fx.kind,sourceElapsed,false);
   if(fx.kind==='atkVfx'){
     const foe=target||units.find(unit=>unit.team!==actor.team&&unit.hp>0);if(!foe)return;
-    const travel=Math.min(1,p*1.35),x=actor.x+(foe.x-actor.x)*travel,y=actor.y-70+(foe.y-actor.y)*travel;
-    drawBachDienAtlas(context,fx.kind,frame,x,y,360,202,{baseline:101,flip:actor.team===TEAM_ENEMY,blend:'source-over',alpha:.94});
+    for(let ghost=2;ghost>=1;ghost--){const gp=Math.max(0,p-ghost*.04),gsp=bachDienFeelWarp(gp,impactP),gframe=bachDienFrame(fx.kind,gsp*sourceVfxDuration,false),gtravel=bachDienFeelTravel(gp,impactP),gx=actor.x+(foe.x-actor.x)*gtravel,gy=actor.y-70+(foe.y-actor.y)*gtravel;drawBachDienAtlas(context,fx.kind,gframe,gx,gy,350,196,{baseline:98,flip:actor.team===TEAM_ENEMY,blend:'source-over',alpha:ghost===1?.12:.055});}
+    const travel=bachDienFeelTravel(p,impactP),x=actor.x+(foe.x-actor.x)*travel,y=actor.y-70+(foe.y-actor.y)*travel;
+    const pulse=Math.max(0,1-Math.abs(p-impactP)/.12),scale=1+.11*pulse;
+    drawBachDienAtlas(context,fx.kind,frame,x,y,360*scale,202*scale,{baseline:101*scale,flip:actor.team===TEAM_ENEMY,blend:'source-over',alpha:.95});
+    drawBachDienFeelImpact(context,foe.x,foe.y-70,p,impactP);
   }else{
     const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(unit=>unit.team===enemyTeam&&unit.hp>0);
     const cx=slots.length?slots.reduce((sum,unit)=>sum+unit.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28);
