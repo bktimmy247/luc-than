@@ -93,6 +93,7 @@ async function choose(key){token++;cancelAnimationFrame(raf);active=null;selecte
 async function play(feel){const local=++token,clip=HEROES[selected];cancelAnimationFrame(raf);active=null;base();modeLabel.textContent=feel?'Feel V2':'Bản hiện tại';statusEl.textContent='Đang tải VFX…';timingEl.textContent=clip.duration+' ms';try{const image=await img(clip.src);if(local!==token)return;statusEl.textContent=feel?'Time-warp + trail + impact punch':'Linear frame playback';active={image,clip,start:performance.now(),feel};raf=requestAnimationFrame(render)}catch{statusEl.textContent='Lỗi tải atlas'}}
 for(const [k,h] of Object.entries(HEROES)){const b=document.createElement('button');b.dataset.hero=k;b.textContent=h.name;b.onclick=()=>choose(k);document.getElementById('heroes').appendChild(b)}
 document.getElementById('currentBtn').onclick=()=>play(false);document.getElementById('feelBtn').onclick=()=>play(true);choose('linh');
+const params=new URLSearchParams(location.search);if(params.get('hero')==='bach')setTimeout(()=>choose('bach'),80);if(params.get('autoplay')==='feel')setTimeout(()=>play(true),650);if(params.get('autoplay')==='current')setTimeout(()=>play(false),650);
 </script>
 </body>
 </html>
