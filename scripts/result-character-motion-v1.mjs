@@ -68,6 +68,8 @@ const css = [
   '<style id="hv-result-character-motion-v1">',
   '@media (max-width:699px){#integratedResultV6.irv-defeat .irv-card{height:calc(100% - min(56.25vw,31.640625vh));object-fit:cover;object-position:center top}}',
   '#integratedResultV6.irv-authored-motion .irv-hero{image-rendering:auto;will-change:transform,opacity;transition:opacity 180ms ease}',
+  '#integratedResultV6.irv-authored-motion.irv-victory .irv-hero-wrap{top:min(15.75vw,8.859375vh)}',
+  '#integratedResultV6.irv-authored-motion.irv-defeat .irv-hero-wrap{top:min(4.5vw,2.53125vh)}',
   '#integratedResultV6.irv-authored-motion.irv-victory .irv-hero.run{opacity:1;transform:translateX(-118%);animation:none}',
   '#integratedResultV6.irv-authored-motion.irv-victory.irv-motion-run-active .irv-hero.run{animation:hvResultRunIn 1.2s .12s cubic-bezier(.2,.72,.2,1) forwards}',
   '#integratedResultV6.irv-authored-motion.irv-victory.irv-motion-idle .irv-hero.run{opacity:0}',
