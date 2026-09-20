@@ -1,0 +1,57 @@
+name: Package latest build for ChatGPT internal QA
+
+on:
+  push:
+    branches:
+      - deploy/latest-main-20260920
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Download latest built dist
+        uses: actions/download-artifact@v5
+        with:
+          name: luc-than-latest-dist
+          path: dist
+          github-token: ${{ github.token }}
+          run-id: 35463185850
+      - name: Split dist for ChatGPT container handoff
+        run: |
+          tar -cf dist.tar dist
+          split --numeric-suffixes=0 --suffix-length=2 -b 180M dist.tar dist.tar.part.
+          ls -lh dist.tar.part.*
+      - name: Upload part 00
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-dist-part-00
+          path: dist.tar.part.00
+          retention-days: 2
+          compression-level: 0
+      - name: Upload part 01
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-dist-part-01
+          path: dist.tar.part.01
+          retention-days: 2
+          compression-level: 0
+      - name: Upload part 02
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-dist-part-02
+          path: dist.tar.part.02
+          retention-days: 2
+          compression-level: 0
+      - name: Upload part 03
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-dist-part-03
+          path: dist.tar.part.03
+          retention-days: 2
+          compression-level: 0
+          if-no-files-found: ignore
