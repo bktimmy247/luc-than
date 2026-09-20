@@ -194,6 +194,22 @@ function startLinhDongFx(action,actor,target=null,info=null){
   linhDongFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createLinhDongTimelineController(normalized,{timeline}),startedAt:info?.startedAt||performance.now(),releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
   return true;
 }
+function linhDongFeelWarp(p,impactP){
+  const clamped=Math.max(0,Math.min(1,p)),impact=Math.max(.28,Math.min(.72,impactP)),rushEnd=impact*.58;
+  if(clamped<=rushEnd){const t=clamped/Math.max(.001,rushEnd);return .46*(1-Math.pow(1-t,3));}
+  if(clamped<=impact){const t=(clamped-rushEnd)/Math.max(.001,impact-rushEnd),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;return .46+.22*e;}
+  const t=(clamped-impact)/Math.max(.001,1-impact);return .68+.32*(1-Math.pow(1-t,2));
+}
+function linhDongFeelTravel(p,impactP){
+  if(p>=impactP)return 1;
+  const t=Math.max(0,Math.min(1,p/Math.max(.001,impactP)));return 1-Math.pow(1-t,3);
+}
+function drawLinhDongFeelImpact(context,x,y,p,impactP){
+  const pulse=Math.max(0,1-Math.abs(p-impactP)/.13);if(pulse<=0)return;
+  context.save();context.globalCompositeOperation='screen';context.strokeStyle='rgba(205,226,255,'+(.62*pulse)+')';context.lineWidth=2+5*pulse;
+  context.beginPath();context.arc(x,y,32+58*(1-pulse),0,Math.PI*2);context.stroke();
+  context.fillStyle='rgba(235,246,255,'+(.12*pulse)+')';context.beginPath();context.arc(x,y,26+18*pulse,0,Math.PI*2);context.fill();context.restore();
+}
 function drawLinhDongFx(context,time){
   const fx=linhDongFx;if(!fx)return;
   const elapsed=fx.clock.advance(Math.max(0,performance.now()-fx.startedAt));
@@ -201,21 +217,25 @@ function drawLinhDongFx(context,time){
   const actor=getUnit(fx.actorId);if(!actor)return;
   const timeline=LINH_DONG_TIMELINE[fx.action],clip=LINH_DONG_CLIPS[fx.kind];
   const recoveryWindow=Math.max(1,fx.recoveryEndMs-fx.releaseMs);
-  // Skill 1 needs a much snappier visual pass than the shared combat clock.
-  // Keep gameplay/impact markers owned by the canonical action timeline; only
-  // compress the authored atlas playback.
+  // Skill 1 keeps the approved duration but remaps its source frames into
+  // rush -> impact-read -> dissipate phases for a stronger game-feel cadence.
   const vfxDuration=fx.kind==='atkVfx'
     ? Math.min(recoveryWindow,620)
     : Math.min(recoveryWindow,combatVfxMs(recoveryWindow));
   const vfxElapsed=Math.max(0,elapsed-fx.releaseMs);
   if(vfxElapsed>=vfxDuration){linhDongFx=null;return;}
   const sourceDuration=Math.max(1,Number(clip?.durationMs)||Number(timeline?.combinedVfx?.sourceDurationMs)||4000);
-  const sourceElapsed=(vfxElapsed/vfxDuration)*sourceDuration;
-  const target=getUnit(fx.targetId),frame=linhDongFrame(fx.kind,sourceElapsed,false),p=Math.max(0,Math.min(1,vfxElapsed/vfxDuration));
+  const target=getUnit(fx.targetId),p=Math.max(0,Math.min(1,vfxElapsed/vfxDuration));
+  const impactP=Math.max(.08,Math.min(.92,((Number(timeline?.impactMs)||fx.releaseMs)-fx.releaseMs)/vfxDuration));
+  const sourceP=fx.kind==='atkVfx'?linhDongFeelWarp(p,impactP):p;
+  const sourceElapsed=sourceP*sourceDuration,frame=linhDongFrame(fx.kind,sourceElapsed,false);
   if(fx.kind==='atkVfx'){
     const foe=target||units.find(unit=>unit.team!==actor.team&&unit.hp>0);if(!foe)return;
-    const travel=Math.min(1,p*1.35),x=actor.x+(foe.x-actor.x)*travel,y=actor.y-70+(foe.y-actor.y)*travel;
-    drawLinhDongAtlas(context,fx.kind,frame,x,y,360,202,{baseline:101,flip:actor.team===TEAM_ENEMY,blend:'source-over',alpha:.94});
+    for(let ghost=2;ghost>=1;ghost--){const gp=Math.max(0,p-ghost*.045),gsp=linhDongFeelWarp(gp,impactP),gframe=linhDongFrame(fx.kind,gsp*sourceDuration,false),gtravel=linhDongFeelTravel(gp,impactP),gx=actor.x+(foe.x-actor.x)*gtravel,gy=actor.y-70+(foe.y-actor.y)*gtravel;drawLinhDongAtlas(context,fx.kind,gframe,gx,gy,350,196,{baseline:98,flip:actor.team===TEAM_ENEMY,blend:'source-over',alpha:ghost===1?.13:.06});}
+    const travel=linhDongFeelTravel(p,impactP),x=actor.x+(foe.x-actor.x)*travel,y=actor.y-70+(foe.y-actor.y)*travel;
+    const pulse=Math.max(0,1-Math.abs(p-impactP)/.13),scale=1+.10*pulse;
+    drawLinhDongAtlas(context,fx.kind,frame,x,y,360*scale,202*scale,{baseline:101*scale,flip:actor.team===TEAM_ENEMY,blend:'source-over',alpha:.95});
+    drawLinhDongFeelImpact(context,foe.x,foe.y-70,p,impactP);
   }else{
     const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(unit=>unit.team===enemyTeam&&unit.hp>0);
     const cx=slots.length?slots.reduce((sum,unit)=>sum+unit.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28);
