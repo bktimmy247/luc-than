@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lục Thần — VFX Lite QA</title>
+<style>
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f7ecd1;background:#0a0e0d}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 18%,#273630 0,#111715 42%,#080b0a 100%);overflow-x:hidden}
+main{max-width:980px;margin:0 auto;padding:12px 12px 28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+h1{font-size:18px;margin:0;font-weight:800;letter-spacing:.02em}
+.badge{font-size:12px;padding:6px 9px;border:1px solid #5f725f;border-radius:999px;background:#111c17;color:#c9d8bd}
+.stage{position:relative;border:1px solid #584f39;border-radius:14px;overflow:hidden;background:linear-gradient(#25342f 0 48%,#3f3b2b 49% 70%,#262a20 100%);box-shadow:0 16px 40px rgba(0,0,0,.28)}
+.stage:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.7%,rgba(255,238,181,.12) 50%,transparent 50.3%),radial-gradient(ellipse at 72% 68%,rgba(181,79,52,.15),transparent 32%),radial-gradient(ellipse at 28% 68%,rgba(84,161,135,.16),transparent 34%);pointer-events:none}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;position:relative;z-index:1}
+.hud{position:absolute;left:10px;right:10px;top:10px;z-index:2;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.hud span{background:rgba(6,10,8,.72);border:1px solid rgba(224,190,117,.3);border-radius:8px;padding:6px 8px;font-size:11px;backdrop-filter:blur(6px)}
+.panel{margin-top:10px;display:grid;gap:10px}
+.group{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+button{appearance:none;border:1px solid #5b5643;background:#151b18;color:#eee0bc;padding:11px 8px;border-radius:10px;font-weight:750;font-size:13px;min-height:44px}
+button:active{transform:scale(.985)}
+button.active{background:#6d4e1e;border-color:#c79d4a;color:#fff7dd}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.actions button{font-size:14px;background:#1d2e27;border-color:#557765}
+.actions button:last-child{background:#3a251c;border-color:#8b5f47}
+.status{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 10px;border:1px solid #3b453c;border-radius:10px;background:#0f1512;font-size:12px;color:#c8d0c5}
+.status strong{color:#f0d799}
+.note{font-size:12px;line-height:1.45;color:#aeb9ae;margin:0}
+@media(max-width:600px){
+ main{padding:8px 8px 20px}
+ .top{align-items:flex-start}
+ h1{font-size:16px}
+ .group{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hud span{font-size:10px;padding:5px 6px}
+ .stage{border-radius:10px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <h1>Lục Thần — VFX Lite QA</h1>
+    <span class="badge">PR #169 · VFX 0,74× duration</span>
+  </div>
+  <section class="stage">
+    <div class="hud"><span id="heroLabel">Lục Ảnh</span><span id="loadLabel">Chưa tải VFX</span></div>
+    <canvas id="c" width="960" height="540"></canvas>
+  </section>
+  <div class="panel">
+    <div class="group" id="heroes"></div>
+    <div class="actions">
+      <button id="skillBtn">▶ Skill 1</button>
+      <button id="ultBtn">⚡ Ultimate</button>
+    </div>
+    <div class="status"><span id="status">Chọn skill để phát.</span><strong id="duration">—</strong></div>
+    <p class="note">Bản này chỉ dùng để duyệt <b>tốc độ VFX mới</b>. Không tải Hub/Campaign/Idle/Run/Fall nên nhẹ hơn full game rất nhiều. Mỗi lần chỉ tải đúng 1 atlas hiệu ứng đã resize.</p>
+  </div>
+</main>
+<script>
+const HEROES={
+ luc:{name:'Lục Ảnh',avatar:'assets/luc-avatar.webp',skill:{src:'assets/luc-skill.webp',frames:64,cols:8,duration:1221,blend:'source-over',scale:1.0},ult:{src:'assets/luc-ult.webp',frames:64,cols:8,duration:1628,blend:'source-over',scale:1.32}},
+ linh:{name:'Linh Đồng',avatar:'assets/linh-avatar.webp',skill:{src:'assets/linh-skill.webp',frames:120,cols:10,duration:1020,blend:'source-over',scale:1.18},ult:{src:'assets/linh-ult.webp',frames:120,cols:10,duration:1320,blend:'source-over',scale:1.35}},
+ bach:{name:'Bạch Diện',avatar:'assets/bach-avatar.webp',skill:{src:'assets/bach-skill.webp',frames:36,cols:6,duration:888,blend:'source-over',scale:1.08},ult:{src:'assets/bach-ult.webp',frames:48,cols:8,duration:1184,blend:'source-over',scale:1.30}},
+ dinh:{name:'Đình Lôi',avatar:'assets/dinh-avatar.webp',skill:{src:'assets/dinh-skill.webp',frames:64,cols:8,duration:666,blend:'screen',scale:.95},ult:{src:'assets/dinh-ult.webp',frames:64,cols:8,duration:1406,blend:'screen',scale:1.55}}
+};
+const canvas=document.getElementById('c'),ctx=canvas.getContext('2d',{alpha:false});
+const statusEl=document.getElementById('status'),durationEl=document.getElementById('duration'),loadLabel=document.getElementById('loadLabel'),heroLabel=document.getElementById('heroLabel');
+let selected='luc',activeFx=null,avatar=null,raf=0,token=0;
+
+function image(src){
+ return new Promise((resolve,reject)=>{const im=new Image();im.decoding='async';im.onload=()=>resolve(im);im.onerror=reject;im.src=src;});
+}
+function drawBase(){
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+ const g=ctx.createLinearGradient(0,0,0,540);g.addColorStop(0,'#263c36');g.addColorStop(.48,'#1b2925');g.addColorStop(.49,'#55462f');g.addColorStop(1,'#24261d');ctx.fillStyle=g;ctx.fillRect(0,0,960,540);
+ ctx.strokeStyle='rgba(246,220,158,.13)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(480,94);ctx.lineTo(480,510);ctx.stroke();
+ for(const side of [0,1])for(let i=0;i<6;i++){const col=i%3,row=Math.floor(i/3);const x=(side?635:175)+col*72,y=286+row*92;ctx.fillStyle=side?'rgba(138,58,46,.26)':'rgba(52,128,104,.25)';ctx.beginPath();ctx.ellipse(x,y,38,14,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle=side?'rgba(226,117,91,.32)':'rgba(105,204,168,.28)';ctx.stroke();}
+ drawAvatar();
+}
+function drawAvatar(){
+ const x=265,y=322;
+ ctx.save();
+ ctx.fillStyle='rgba(7,11,9,.66)';ctx.strokeStyle='#d1ad60';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,57,0,Math.PI*2);ctx.fill();ctx.stroke();
+ if(avatar?.complete&&avatar.naturalWidth){ctx.beginPath();ctx.arc(x,y,53,0,Math.PI*2);ctx.clip();ctx.drawImage(avatar,x-53,y-53,106,106);}
+ else{ctx.fillStyle='#eed79d';ctx.font='800 31px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(HEROES[selected].name.slice(0,1),x,y);}
+ ctx.restore();
+ ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(185,391,160,25);ctx.fillStyle='#f4e2b4';ctx.font='700 15px system-ui';ctx.textAlign='center';ctx.fillText(HEROES[selected].name,265,409);
+}
+function drawFx(now){
+ drawBase();
+ if(!activeFx)return;
+ const {img,clip,start}=activeFx;
+ const p=Math.min(1,Math.max(0,(now-start)/clip.duration));
+ const frame=Math.min(clip.frames-1,Math.floor(p*clip.frames));
+ const rows=Math.ceil(clip.frames/clip.cols),sw=img.naturalWidth/clip.cols,sh=img.naturalHeight/rows,sx=(frame%clip.cols)*sw,sy=Math.floor(frame/clip.cols)*sh;
+ const targetX=690,targetY=318,baseW=460*clip.scale,baseH=(baseW*(sh/sw));
+ ctx.save();ctx.globalCompositeOperation=clip.blend;ctx.globalAlpha=.96;
+ if(selected==='dinh'&&clip===HEROES.dinh.ult){ctx.drawImage(img,sx,sy,sw,sh,70,35,820,460);}
+ else ctx.drawImage(img,sx,sy,sw,sh,targetX-baseW/2,targetY-baseH/2,baseW,baseH);
+ ctx.restore();
+ if(p>.62&&p<.86){ctx.save();ctx.fillStyle='#ff6c55';ctx.font='900 34px system-ui';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('−12840',690,208-(p-.62)*90);ctx.restore();}
+ if(p>=1){activeFx=null;statusEl.textContent='Đã phát xong. Bấm lại để xem tiếp.';return;}
+ raf=requestAnimationFrame(drawFx);
+}
+async function selectHero(key){
+ token++;selected=key;activeFx=null;cancelAnimationFrame(raf);avatar=null;drawBase();
+ document.querySelectorAll('[data-hero]').forEach(b=>b.classList.toggle('active',b.dataset.hero===key));
+ heroLabel.textContent=HEROES[key].name;loadLabel.textContent='Chưa tải VFX';statusEl.textContent='Chọn Skill 1 hoặc Ultimate.';durationEl.textContent='—';
+ const local=token;
+ try{const im=await image(HEROES[key].avatar);if(local===token){avatar=im;drawBase();}}catch{}
+}
+async function play(kind){
+ const local=++token,clip=HEROES[selected][kind];activeFx=null;cancelAnimationFrame(raf);drawBase();
+ statusEl.textContent='Đang tải đúng 1 VFX…';loadLabel.textContent='Đang tải';durationEl.textContent=clip.duration+' ms';
+ const t0=performance.now();
+ try{
+   const img=await image(clip.src);
+   if(local!==token)return;
+   const load=Math.round(performance.now()-t0);loadLabel.textContent='Tải '+load+' ms';statusEl.textContent='Đang phát '+(kind==='skill'?'Skill 1':'Ultimate')+' — tốc độ mới';
+   activeFx={img,clip,start:performance.now()};raf=requestAnimationFrame(drawFx);
+ }catch(e){if(local===token){loadLabel.textContent='Lỗi tải';statusEl.textContent='Không tải được atlas này.';}}
+}
+const heroBox=document.getElementById('heroes');
+for(const [key,h] of Object.entries(HEROES)){const b=document.createElement('button');b.dataset.hero=key;b.textContent=h.name;b.onclick=()=>selectHero(key);heroBox.appendChild(b);}
+document.getElementById('skillBtn').onclick=()=>play('skill');
+document.getElementById('ultBtn').onclick=()=>play('ult');
+selectHero('luc');
+</script>
+</body>
+</html>
