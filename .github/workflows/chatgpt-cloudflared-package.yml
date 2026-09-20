@@ -1,0 +1,28 @@
+name: Package cloudflared for ChatGPT QA
+
+on:
+  push:
+    branches:
+      - deploy/latest-main-20260920
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download cloudflared
+        run: |
+          curl -L --fail -o cloudflared https://github.com/cloudflare/cloudflared/releases/download/2026.9.1/cloudflared-linux-amd64
+          echo "03f1f25d1cc93b9ad6c60569d44060bc4f17ed97075760ed8cfca4b12dcd68cc  cloudflared" | sha256sum -c -
+          chmod +x cloudflared
+          ./cloudflared --version
+      - name: Upload cloudflared
+        uses: actions/upload-artifact@v4
+        with:
+          name: chatgpt-cloudflared-linux-amd64
+          path: cloudflared
+          retention-days: 1
+          compression-level: 0
