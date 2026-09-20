@@ -54,8 +54,8 @@ jobs:
           python3 -m http.server 8090 --directory site >qa-server.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8090/ >/dev/null && break; sleep 1; done
           CHROME="$(command -v google-chrome || command -v chromium)"
-          "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars --window-size=390,844 --virtual-time-budget=1250 --screenshot=evidence/linh-feel-mobile.png "http://127.0.0.1:8090/?hero=linh&autoplay=feel"
-          "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars --window-size=390,844 --virtual-time-budget=1250 --screenshot=evidence/bach-feel-mobile.png "http://127.0.0.1:8090/?hero=bach&autoplay=feel"
+          "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars --window-size=390,844 --virtual-time-budget=930 --screenshot=evidence/linh-feel-mobile.png "http://127.0.0.1:8090/?hero=linh&autoplay=feel"
+          "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars --window-size=390,844 --virtual-time-budget=930 --screenshot=evidence/bach-feel-mobile.png "http://127.0.0.1:8090/?hero=bach&autoplay=feel"
           test -s evidence/linh-feel-mobile.png
           test -s evidence/bach-feel-mobile.png
       - name: Upload visual evidence
