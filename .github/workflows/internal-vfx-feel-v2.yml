@@ -1,0 +1,137 @@
+name: Internal VFX Feel V2 preview
+
+on:
+  push:
+    branches:
+      - internal/vfx-feel-v2-preview-20260921
+
+permissions:
+  contents: read
+
+jobs:
+  serve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install image packer
+        run: npm install
+      - name: Build lightweight A/B site
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p site/assets evidence
+          cp internal/vfx-feel-v2.html site/index.html
+          node --input-type=module <<'NODE'
+          import sharp from 'sharp';
+          import { stat } from 'node:fs/promises';
+          const jobs=[
+            ['assets/characters/linh-dong/skill1_vfx-atlas.webp','site/assets/linh-skill.webp',.40],
+            ['assets/characters/bach-dien/skill1_vfx-atlas.webp','site/assets/bach-skill.webp',.55],
+            ['assets/characters/linh-dong/avatar.webp','site/assets/linh-avatar.webp',null],
+            ['assets/characters/bach-dien/avatar.webp','site/assets/bach-avatar.webp',null]
+          ];
+          for(const [src,dst,scale] of jobs){
+            const meta=await sharp(src).metadata();
+            let p=sharp(src);
+            if(scale)p=p.resize({width:Math.max(1,Math.round(meta.width*scale)),height:Math.max(1,Math.round(meta.height*scale)),fit:'fill'});
+            else p=p.resize({width:220,height:220,fit:'cover'});
+            await p.webp({quality:76,alphaQuality:88,effort:4}).toFile(dst);
+          }
+          let total=0;for(const [,dst] of jobs)total+=(await stat(dst)).size;
+          console.log('VFX_FEEL_SITE_ASSET_BYTES='+total);
+          if(total>6*1024*1024)throw new Error('Feel preview asset budget exceeded: '+total);
+          NODE
+          du -h site/assets/* | sort -h
+          du -sh site
+      - name: Visual smoke QA
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8090 --directory site >qa-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8090/ >/dev/null && break; sleep 1; done
+          CHROME="$(command -v google-chrome || command -v chromium)"
+          "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars --window-size=390,844 --virtual-time-budget=1250 --screenshot=evidence/linh-feel-mobile.png "http://127.0.0.1:8090/?hero=linh&autoplay=feel"
+          "$CHROME" --headless --disable-gpu --no-sandbox --hide-scrollbars --window-size=390,844 --virtual-time-budget=1250 --screenshot=evidence/bach-feel-mobile.png "http://127.0.0.1:8090/?hero=bach&autoplay=feel"
+          test -s evidence/linh-feel-mobile.png
+          test -s evidence/bach-feel-mobile.png
+      - name: Upload visual evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: vfx-feel-v2-evidence
+          path: evidence/
+          retention-days: 1
+          compression-level: 0
+      - name: Prepare token-locked server
+        shell: bash
+        run: |
+          set -euo pipefail
+          TOKEN="$(openssl rand -hex 18)"
+          printf '%s' "$TOKEN" > qa-token.txt
+          cat > auth_server.py <<'PY'
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from urllib.parse import urlsplit, parse_qs
+          import os
+          ROOT=os.path.abspath('site')
+          TOKEN=open('qa-token.txt').read().strip()
+          class Handler(SimpleHTTPRequestHandler):
+              def translate_path(self,path):
+                  old=os.getcwd(); os.chdir(ROOT)
+                  try: return super().translate_path(path)
+                  finally: os.chdir(old)
+              def _allowed(self):
+                  q=parse_qs(urlsplit(self.path).query)
+                  if q.get('qa',[''])[0]==TOKEN: return True,True
+                  return (f'hvqa={TOKEN}' in self.headers.get('Cookie','')),False
+              def do_GET(self):
+                  allowed,set_cookie=self._allowed()
+                  if not allowed:
+                      self.send_response(403); self.end_headers(); return
+                  if set_cookie:
+                      clean=urlsplit(self.path).path or '/'
+                      self.send_response(302)
+                      self.send_header('Set-Cookie',f'hvqa={TOKEN}; Path=/; HttpOnly; SameSite=Lax')
+                      self.send_header('Location',clean)
+                      self.end_headers(); return
+                  return super().do_GET()
+              def do_HEAD(self):
+                  allowed,_=self._allowed()
+                  if not allowed:
+                      self.send_response(403); self.end_headers(); return
+                  return super().do_HEAD()
+          os.chdir(ROOT)
+          ThreadingHTTPServer(('127.0.0.1',8080),Handler).serve_forever()
+          PY
+          nohup python3 auth_server.py >server.log 2>&1 &
+          sleep 1
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" = "403"
+      - name: Open temporary tunnel
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail -o cloudflared https://github.com/cloudflare/cloudflared/releases/download/2026.9.1/cloudflared-linux-amd64
+          echo "03f1f25d1cc93b9ad6c60569d44060bc4f17ed97075760ed8cfca4b12dcd68cc  cloudflared" | sha256sum -c -
+          chmod +x cloudflared
+          nohup ./cloudflared tunnel --url http://127.0.0.1:8080 --no-autoupdate >tunnel.log 2>&1 &
+          URL=""
+          for i in $(seq 1 90); do
+            URL="$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | tail -1 || true)"
+            [ -n "$URL" ] && break
+            sleep 1
+          done
+          test -n "$URL"
+          TOKEN="$(cat qa-token.txt)"
+          printf '%s/?qa=%s\n' "$URL" "$TOKEN" > play-url.txt
+          echo "VFX Feel V2 tunnel ready: $URL"
+      - name: Upload play URL
+        uses: actions/upload-artifact@v4
+        with:
+          name: vfx-feel-v2-play-url
+          path: play-url.txt
+          retention-days: 1
+          compression-level: 0
+      - name: Keep server alive for 60 minutes
+        run: sleep 3600
