@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lục Thần — Skill Test Lab</title>
+<style>
+  :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#fff;background:#090b0f}
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090b0f}
+  body{display:grid;grid-template-rows:minmax(0,1fr) auto}
+  .stage{position:relative;min-height:0;background:#000}
+  iframe{display:block;width:100%;height:100%;border:0;background:#000}
+  .loading{position:absolute;inset:0;display:grid;place-items:center;background:#0b0f14;color:#d7dde8;font-weight:700;z-index:3}
+  .loading[hidden]{display:none}
+  .panel{position:relative;z-index:5;padding:10px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:#10141b;border-top:1px solid #27303c;box-shadow:0 -8px 30px rgba(0,0,0,.35)}
+  .top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:9px}
+  .title{font-size:13px;font-weight:800;letter-spacing:.04em}
+  .status{font-size:12px;color:#9eabbc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52vw}
+  .rows{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px}
+  .group{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  button{appearance:none;border:1px solid #344051;background:#1a2230;color:#f6f8fb;border-radius:10px;min-height:46px;padding:8px 10px;font-weight:800;font-size:13px;touch-action:manipulation}
+  button:active{transform:translateY(1px)}
+  button.hero.active{border-color:#e7b65d;background:#4a3514;color:#ffe4a3}
+  button.action{background:#202b3b}
+  button.action.ultimate{border-color:#8f6dc7;background:#302246}
+  button.reset{min-width:92px;background:#2a1e1e;border-color:#694040}
+  button:disabled{opacity:.45}
+  .busy button.action{pointer-events:none;opacity:.45}
+  @media (max-width:760px){
+    .panel{padding-top:8px}
+    .rows{grid-template-columns:1fr}
+    .top{margin-bottom:7px}
+    button{min-height:44px;font-size:12px;padding:7px 6px}
+    .title{font-size:12px}
+    .status{max-width:45vw;font-size:11px}
+  }
+</style>
+</head>
+<body>
+  <main class="stage">
+    <div id="loading" class="loading">Đang nạp sân test skill…</div>
+    <iframe id="battle" title="Lục Thần skill test battle" allow="autoplay"></iframe>
+  </main>
+  <section id="panel" class="panel">
+    <div class="top">
+      <div>
+        <div class="title">SKILL TEST LAB · 6v6 runtime thật</div>
+        <div id="status" class="status">Chuẩn bị trận test…</div>
+      </div>
+      <button id="reset" class="reset" type="button">Reset trận</button>
+    </div>
+    <div class="rows">
+      <div class="group" aria-label="Chọn tướng">
+        <button class="hero active" data-hero="luc-anh" type="button">Lục Ảnh</button>
+        <button class="hero" data-hero="dinh-loi" type="button">Đình Lôi</button>
+        <button class="hero" data-hero="ong-pho" type="button">Ông Phở</button>
+      </div>
+      <div class="group" aria-label="Chọn kỹ năng">
+        <button class="action" data-action="basic" type="button">Basic</button>
+        <button class="action" data-action="skill" type="button">Skill</button>
+        <button class="action ultimate" data-action="ultimate" type="button">Ultimate</button>
+      </div>
+    </div>
+  </section>
+<script>
+(()=>{
+  const iframe=document.getElementById('battle');
+  const loading=document.getElementById('loading');
+  const panel=document.getElementById('panel');
+  const status=document.getElementById('status');
+  let selected='luc-anh';
+  let ready=false;
+  let busy=false;
+
+  const hero=(id,sourceId,name,team,slot,extra={})=>({
+    id,sourceId,name,team,slot,
+    hp:extra.hp||500000,atk:extra.atk||220,def:extra.def||80,speed:extra.speed||120,
+    accuracy:10000,evasion:0,crit:0,energy:100,level:30,stars:6,rarity:5
+  });
+
+  const config={
+    referenceSimple:true,
+    timingScale:1,
+    heroes:[
+      hero('qa-luc-anh','luc_anh','Lục Ảnh','player',0,{speed:180}),
+      hero('qa-dinh-loi','dinh_loi','Đình Lôi','player',1,{speed:170}),
+      hero('ong-pho-gif-test','ong_hang_pho','Ông Phở','player',2,{speed:160}),
+      hero('qa-player-3','dong_quan','Đồng Quân','player',3),
+      hero('qa-player-4','lam_vu','Lâm Vũ','player',4),
+      hero('qa-player-5','moc_an','Mộc An','player',5),
+      hero('qa-enemy-0','qa_enemy_0','Địch 1','enemy',0,{hp:999999,def:200}),
+      hero('qa-enemy-1','qa_enemy_1','Địch 2','enemy',1,{hp:999999,def:200}),
+      hero('qa-enemy-2','qa_enemy_2','Địch 3','enemy',2,{hp:999999,def:200}),
+      hero('qa-enemy-3','qa_enemy_3','Địch 4','enemy',3,{hp:999999,def:200}),
+      hero('qa-enemy-4','qa_enemy_4','Địch 5','enemy',4,{hp:999999,def:200}),
+      hero('qa-enemy-5','qa_enemy_5','Địch 6','enemy',5,{hp:999999,def:200})
+    ]
+  };
+
+  function setStatus(text){status.textContent=text;}
+  function heroLabel(){return selected==='luc-anh'?'Lục Ảnh':selected==='dinh-loi'?'Đình Lôi':'Ông Phở';}
+  function setBusy(value){
+    busy=value;
+    panel.classList.toggle('busy',value);
+    document.querySelectorAll('button.action').forEach(b=>b.disabled=value||!ready);
+  }
+
+  function api(){return iframe.contentWindow?.__HON_VIET__;}
+
+  async function waitFor(predicate,timeout=30000){
+    const start=performance.now();
+    while(performance.now()-start<timeout){
+      try{if(predicate())return true;}catch{}
+      await new Promise(r=>setTimeout(r,100));
+    }
+    return false;
+  }
+
+  async function boot(){
+    ready=false;setBusy(true);
+    loading.hidden=false;
+    setStatus('Đang nạp battle runtime…');
+    iframe.removeAttribute('src');
+    iframe.dataset.config=JSON.stringify(config);
+    iframe.src='battle.html?qaPhase01=1&skillLab=1&t='+Date.now();
+
+    const ok=await waitFor(()=>api()&&typeof api().start==='function',45000);
+    if(!ok){setStatus('Không nạp được battle runtime. Bấm Reset trận.');return;}
+    try{api().start();}catch{}
+    const battleReady=await waitFor(()=>api()?.getState?.().mode==='battle'&&api()?.getUnits?.().length===12,20000);
+    if(!battleReady){setStatus('Battle chưa vào trạng thái test. Bấm Reset trận.');return;}
+
+    ready=true;setBusy(false);loading.hidden=true;
+    setStatus('Sẵn sàng · '+heroLabel()+' · chọn Basic / Skill / Ultimate');
+  }
+
+  async function fire(action){
+    if(!ready||busy)return;
+    const battleApi=api();
+    if(!battleApi)return;
+    setBusy(true);
+    setStatus(heroLabel()+' · '+action.toUpperCase()+' đang chạy…');
+    let result=false;
+    try{
+      if(selected==='luc-anh') result=await battleApi.qaForceLucAnhAction(action);
+      else if(selected==='dinh-loi') result=await battleApi.qaForceDinhLoiAction(action);
+      else result=await battleApi.qaForceOngPhoAction(action);
+      if(result===false) throw new Error('QA trigger returned false');
+
+      const id=selected==='luc-anh'?'qa-luc-anh':selected==='dinh-loi'?'qa-dinh-loi':'ong-pho-gif-test';
+      await waitFor(()=>{
+        const u=battleApi.getUnits().find(x=>x.id===id);
+        return !!u&&u.hp>0&&Math.hypot(u.x-u.baseX,u.y-u.baseY)<=2&&u.state==='idle';
+      },30000);
+      setStatus(heroLabel()+' · '+action.toUpperCase()+' hoàn tất · đã về vị trí');
+    }catch(error){
+      console.error(error);
+      setStatus('Lỗi '+heroLabel()+' '+action+': '+(error?.message||error));
+    }finally{
+      setBusy(false);
+    }
+  }
+
+  document.querySelectorAll('button.hero').forEach(button=>button.addEventListener('click',()=>{
+    selected=button.dataset.hero;
+    document.querySelectorAll('button.hero').forEach(b=>b.classList.toggle('active',b===button));
+    setStatus('Đã chọn '+heroLabel()+' · chọn Basic / Skill / Ultimate');
+  }));
+  document.querySelectorAll('button.action').forEach(button=>button.addEventListener('click',()=>fire(button.dataset.action)));
+  document.getElementById('reset').addEventListener('click',boot);
+  boot();
+})();
+</script>
+</body>
+</html>
