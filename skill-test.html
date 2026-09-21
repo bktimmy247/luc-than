@@ -104,6 +104,7 @@
     busy=value;
     panel.classList.toggle('busy',value);
     document.querySelectorAll('button.action').forEach(b=>b.disabled=value||!ready);
+    document.querySelectorAll('button.hero').forEach(b=>b.disabled=value||!ready);
   }
 
   function api(){return iframe.contentWindow?.__HON_VIET__;}
@@ -138,25 +139,41 @@
   async function fire(action){
     if(!ready||busy)return;
     const battleApi=api();
-    if(!battleApi)return;
+    const trace=iframe.contentWindow?.__HV_BATTLE_PHASE1_TRACE;
+    if(!battleApi||!trace)return;
+    const chosen=selected;
+    const label=chosen==='luc-anh'?'Lục Ảnh':chosen==='dinh-loi'?'Đình Lôi':'Ông Phở';
+    const actorId=chosen==='luc-anh'?'qa-luc-anh':chosen==='dinh-loi'?'qa-dinh-loi':'ong-pho-gif-test';
     setBusy(true);
-    setStatus(heroLabel()+' · '+action.toUpperCase()+' đang chạy…');
-    let result=false;
+    setStatus(label+' · '+action.toUpperCase()+' đang chạy…');
     try{
-      if(selected==='luc-anh') result=await battleApi.qaForceLucAnhAction(action);
-      else if(selected==='dinh-loi') result=await battleApi.qaForceDinhLoiAction(action);
+      const before=trace.events().length;
+      let result=false;
+      if(chosen==='luc-anh') result=await battleApi.qaForceLucAnhAction(action);
+      else if(chosen==='dinh-loi') result=await battleApi.qaForceDinhLoiAction(action);
       else result=await battleApi.qaForceOngPhoAction(action);
       if(result===false) throw new Error('QA trigger returned false');
 
-      const id=selected==='luc-anh'?'qa-luc-anh':selected==='dinh-loi'?'qa-dinh-loi':'ong-pho-gif-test';
-      await waitFor(()=>{
-        const u=battleApi.getUnits().find(x=>x.id===id);
+      const started=await waitFor(()=>trace.events().slice(before).some(e=>e.type==='action:start'&&e.actorId===actorId),12000);
+      if(!started) throw new Error('Không thấy action:start');
+      const actionId=trace.events().slice(before).filter(e=>e.type==='action:start'&&e.actorId===actorId).at(-1)?.actionId;
+      if(!actionId) throw new Error('Không lấy được actionId');
+
+      const impacted=await waitFor(()=>trace.events().some(e=>e.actionId===actionId&&e.type==='marker:impact'),18000);
+      if(!impacted) throw new Error('Không thấy marker:impact');
+      setStatus(label+' · '+action.toUpperCase()+' đã IMPACT…');
+
+      const completed=await waitFor(()=>trace.events().some(e=>e.actionId===actionId&&e.type==='action:complete'),30000);
+      if(!completed) throw new Error('Không thấy action:complete');
+      const home=await waitFor(()=>{
+        const u=battleApi.getUnits().find(x=>x.id===actorId);
         return !!u&&u.hp>0&&Math.hypot(u.x-u.baseX,u.y-u.baseY)<=2&&u.state==='idle';
-      },30000);
-      setStatus(heroLabel()+' · '+action.toUpperCase()+' hoàn tất · đã về vị trí');
+      },12000);
+      if(!home) throw new Error('Tướng chưa trở về vị trí');
+      setStatus(label+' · '+action.toUpperCase()+' hoàn tất · đã về vị trí');
     }catch(error){
       console.error(error);
-      setStatus('Lỗi '+heroLabel()+' '+action+': '+(error?.message||error));
+      setStatus('Lỗi '+label+' '+action+': '+(error?.message||error));
     }finally{
       setBusy(false);
     }
