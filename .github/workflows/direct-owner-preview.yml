@@ -35,6 +35,18 @@ jobs:
       - name: Build verified static game
         run: npm run build
 
+      - name: Verify manual skill test lab
+        run: node scripts/qa-skill-test-lab-browser.mjs
+
+      - name: Upload skill test lab evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: skill-test-lab-evidence
+          path: evidence/skill-test-lab/
+          retention-days: 3
+          compression-level: 0
+
       - name: Start temporary direct-test preview
         id: preview
         shell: bash
