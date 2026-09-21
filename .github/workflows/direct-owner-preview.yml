@@ -119,9 +119,20 @@ jobs:
       - name: Keep preview alive for owner testing
         shell: bash
         run: |
-          set -euo pipefail
+          set -u
           echo "Keeping $PREVIEW_URL available for direct owner testing."
+          failures=0
           for i in $(seq 1 540); do
-            curl -fsS "$PREVIEW_URL/" > /dev/null
+            if curl -fsS --max-time 20 "$PREVIEW_URL/" > /dev/null; then
+              failures=0
+            else
+              failures=$((failures + 1))
+              echo "Transient preview probe failure $failures at iteration $i; keeping tunnel alive."
+            fi
+            if ! pgrep -f "cloudflared tunnel" > /dev/null; then
+              echo "cloudflared process exited unexpectedly."
+              cat /tmp/hv-cloudflared.log || true
+              exit 1
+            fi
             sleep 10
           done
