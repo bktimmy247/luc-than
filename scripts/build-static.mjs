@@ -11,6 +11,7 @@ mkdirSync(out, { recursive: true });
 const entries = [
   'index.html',
   'battle.html',
+  'skill-test.html',
   'qa-dinh-loi-spacing.html',
   'qa-runtime.html',
   'splus-lab.html',
