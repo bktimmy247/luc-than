@@ -1,0 +1,112 @@
+name: Skill Test Live Tunnel
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/skill-test-tunnel.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  live:
+    name: Host direct skill test
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install
+        run: npm install
+
+      - name: Build
+        run: npm run build
+
+      - name: Assert direct skill test surface
+        run: |
+          test -f dist/skill-test.html
+          test -f dist/battle.html
+
+      - name: Start static server
+        run: |
+          python3 -m http.server 4173 --directory dist --bind 127.0.0.1 >/tmp/skill-test-http.log 2>&1 &
+          echo $! >/tmp/skill-test-http.pid
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4173/skill-test.html || true)
+            if [ "$code" = "200" ]; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/skill-test-http.log
+          exit 1
+
+      - name: Start Cloudflare quick tunnel
+        id: tunnel
+        run: |
+          curl -L --fail --retry 3 -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          /tmp/cloudflared tunnel --url http://127.0.0.1:4173 --no-autoupdate >/tmp/cloudflared.log 2>&1 &
+          echo $! >/tmp/cloudflared.pid
+          url=""
+          for i in $(seq 1 60); do
+            url=$(grep -Eo 'https://[a-z0-9-]+\.trycloudflare\.com' /tmp/cloudflared.log | head -1 || true)
+            if [ -n "$url" ]; then break; fi
+            sleep 1
+          done
+          if [ -z "$url" ]; then
+            cat /tmp/cloudflared.log
+            exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Live tunnel: $url"
+
+      - name: Verify public skill test
+        env:
+          LIVE_URL: ${{ steps.tunnel.outputs.url }}
+        run: |
+          ok=0
+          for i in $(seq 1 30); do
+            code=$(curl -L -s -o /tmp/skill-test-public.html -w '%{http_code}' "$LIVE_URL/skill-test.html" || true)
+            echo "try $i status=$code"
+            if [ "$code" = "200" ] && grep -q 'Test Skill Trực Tiếp' /tmp/skill-test-public.html; then
+              ok=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ok" = "1"
+
+      - name: Publish live test URL
+        uses: actions/github-script@v7
+        env:
+          LIVE_URL: ${{ steps.tunnel.outputs.url }}
+        with:
+          script: |
+            const url = process.env.LIVE_URL + '/skill-test.html';
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body: 'DIRECT_SKILL_TEST_LIVE: ' + url + '\n\nVerified HTTP 200 from the runner. Temporary QA tunnel; source is the current PR merge of main + workflow-only change.'
+            });
+
+      - name: Keep tunnel alive for direct testing
+        env:
+          LIVE_URL: ${{ steps.tunnel.outputs.url }}
+        run: |
+          echo "Skill test is live at $LIVE_URL/skill-test.html"
+          while kill -0 "$(cat /tmp/cloudflared.pid)" 2>/dev/null && kill -0 "$(cat /tmp/skill-test-http.pid)" 2>/dev/null; do
+            sleep 30
+          done
+          echo "Tunnel process stopped unexpectedly"
+          cat /tmp/cloudflared.log
+          exit 1
