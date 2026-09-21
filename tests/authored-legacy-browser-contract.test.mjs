@@ -47,3 +47,15 @@ test('legacy authored browser QA proves gameplay effect resolution, not trace ma
   assert.ok(qa.includes("row.playerShieldAfter > row.playerShieldBefore"));
   assert.ok(qa.includes("row.effectResolved"));
 });
+
+
+test('direct skill test page exposes all authored heroes, actions and reset over the real battle runtime', () => {
+  const page = readFileSync(new URL('../skill-test.html', import.meta.url), 'utf8');
+  for (const hero of ['luc-anh','dinh-loi','ong-pho']) assert.ok(page.includes(`data-hero-tab="${hero}"`), hero);
+  for (const action of ['basic','skill','ultimate']) assert.ok(page.includes(`data-action="${action}"`), action);
+  for (const hook of ['qaForceLucAnhAction','qaForceDinhLoiAction','qaForceOngPhoAction']) assert.ok(page.includes(hook), hook);
+  assert.ok(page.includes('id="resetBattle"'));
+  assert.ok(page.includes('window.__SKILL_TEST_QA__'));
+  assert.ok(page.includes("e.type==='marker:impact'"));
+  assert.ok(page.includes("e.type==='action:complete'"));
+});
