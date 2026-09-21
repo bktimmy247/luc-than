@@ -1,0 +1,139 @@
+name: Direct skill test live preview
+
+on:
+  push:
+    branches: [preview/skill-test-live-20260921]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: direct-skill-test-live-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
+    steps:
+      - name: Checkout exact preview revision
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Build exact distributable
+        run: npm run build
+
+      - name: Start temporary owner preview
+        id: preview
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUNNER_TRACKING_ID="" nohup python3 -m http.server 4173 --directory dist > /tmp/hv-http.log 2>&1 &
+          curl -L --fail --retry 3 -o /tmp/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x /tmp/cloudflared
+          RUNNER_TRACKING_ID="" nohup /tmp/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:4173 > /tmp/hv-cloudflared.log 2>&1 &
+
+          URL=""
+          for i in $(seq 1 90); do
+            URL=$(grep -Eo 'https://[-a-z0-9]+\.trycloudflare\.com' /tmp/hv-cloudflared.log | head -n 1 || true)
+            if [ -n "$URL" ]; then
+              break
+            fi
+            sleep 1
+          done
+
+          if [ -z "$URL" ]; then
+            cat /tmp/hv-cloudflared.log
+            exit 1
+          fi
+
+          for i in $(seq 1 45); do
+            root_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL/" || true)
+            skill_code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL/skill-test.html" || true)
+            if [ "$root_code" = "200" ] && [ "$skill_code" = "200" ]; then
+              break
+            fi
+            sleep 2
+          done
+
+          if [ "${root_code:-000}" != "200" ] || [ "${skill_code:-000}" != "200" ]; then
+            echo "Preview readiness failed root=${root_code:-000} skill=${skill_code:-000}"
+            cat /tmp/hv-http.log || true
+            cat /tmp/hv-cloudflared.log || true
+            exit 1
+          fi
+
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "PREVIEW_URL=$URL" >> "$GITHUB_ENV"
+          echo "DIRECT_SKILL_TEST_URL=$URL/skill-test.html"
+          echo "Direct skill test: $URL/skill-test.html" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify live skill page in Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          mkdir -p evidence/live-preview
+          node --input-type=module <<'NODE'
+          import { startBrowser } from './scripts/qa-battle-readiness-browser.mjs';
+          const browser = await startBrowser();
+          const page = await browser.page(390,844,2);
+          try {
+            await page.send('Page.navigate',{url:process.env.PREVIEW_URL+'/skill-test.html'});
+            await page.wait('window.__SKILL_TEST_QA__?.ready===true',45000);
+            const initial = await page.evaluate('({title:document.title,overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,selected:window.__SKILL_TEST_QA__.selectedHero})');
+            if (initial.overflow > 1) throw new Error('live mobile preview has horizontal overflow');
+            await page.click('[data-hero-tab="luc-anh"]');
+            await page.click('[data-action="basic"]');
+            await page.wait('window.__SKILL_TEST_QA__.lastRun?.complete===true',45000);
+            const result = await page.evaluate('(()=>{const q=window.__SKILL_TEST_QA__,w=document.querySelector("#battleFrame").contentWindow,u=w.__HON_VIET__.getUnits().find(x=>x.id==="qa-luc-anh");return {run:q.lastRun,home:u?Math.hypot(u.x-u.baseX,u.y-u.baseY):9999,hp:u?.hp||0,status:document.querySelector("#status").dataset.phase};})()');
+            if (!result.run?.started || !result.run?.impact || !result.run?.complete || result.home > 2 || result.hp <= 0) throw new Error('live Luc Anh Basic interaction contract failed: '+JSON.stringify(result));
+            await page.screenshot('evidence/live-preview/mobile-luc-anh-basic.png');
+            const exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown');
+            const http=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&!e.params.response.url.includes('/favicon.ico'));
+            const net=page.events.filter(e=>e.method==='Network.loadingFailed'&&!(e.params.canceled===true&&e.params.type==='Media'));
+            if (exceptions.length || http.length || net.length) throw new Error('live runtime/network errors '+JSON.stringify({exceptions:exceptions.length,http,net:net.length}));
+            console.log(JSON.stringify({ok:true,url:process.env.PREVIEW_URL+'/skill-test.html',initial,result},null,2));
+          } finally {
+            await page.close();
+            await browser.close();
+          }
+          NODE
+
+      - name: Upload live preview evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: direct-skill-live-preview-evidence
+          path: evidence/live-preview/
+          retention-days: 2
+          compression-level: 0
+
+      - name: Keep preview alive for owner testing
+        shell: bash
+        run: |
+          set -u
+          echo "Keeping $PREVIEW_URL/skill-test.html available for direct owner testing."
+          failures=0
+          for i in $(seq 1 480); do
+            if curl -fsS --max-time 20 "$PREVIEW_URL/skill-test.html" > /dev/null; then
+              failures=0
+            else
+              failures=$((failures + 1))
+              echo "Transient preview probe failure $failures at iteration $i"
+            fi
+            if ! pgrep -f "cloudflared tunnel" > /dev/null; then
+              echo "cloudflared process exited unexpectedly."
+              cat /tmp/hv-cloudflared.log || true
+              exit 1
+            fi
+            sleep 10
+          done
