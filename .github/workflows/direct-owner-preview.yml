@@ -100,7 +100,8 @@ jobs:
             const sourceSha = context.sha;
             const body = `${marker}
             ## Direct test preview
-            **Open game:** ${process.env.PREVIEW_URL}
+            **Skill test lab:** ${process.env.PREVIEW_URL}/skill-test.html
+            **Full game preview:** ${process.env.PREVIEW_URL}/
 
             Source: \`\${sourceSha}\`
             Build: \`npm run build\`
