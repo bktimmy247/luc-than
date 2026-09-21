@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: direct-skill-test-live-preview
@@ -76,6 +77,24 @@ jobs:
           echo "PREVIEW_URL=$URL" >> "$GITHUB_ENV"
           echo "DIRECT_SKILL_TEST_URL=$URL/skill-test.html"
           echo "Direct skill test: $URL/skill-test.html" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish live skill-test URL
+        uses: actions/github-script@v7
+        env:
+          PREVIEW_URL: ${{ steps.preview.outputs.url }}
+        with:
+          script: |
+            const marker = '<!-- direct-skill-test-live-preview -->';
+            const issueNumber = 177;
+            const url = process.env.PREVIEW_URL + '/skill-test.html';
+            const body = marker + '\n## Skill test live\n**Mở test:** ' + url + '\n\nSource base: \`2a75e2b1e53fc755f2ee9616e6134c405d6cf9d1\`\nPreview workflow: \`' + context.sha + '\`\nĐây là tunnel QA tạm thời; không thay production.';
+            const {data: comments}=await github.rest.issues.listComments({owner:context.repo.owner,repo:context.repo.repo,issue_number:issueNumber,per_page:100});
+            const previous=comments.find(c=>c.body&&c.body.includes(marker));
+            if(previous){
+              await github.rest.issues.updateComment({owner:context.repo.owner,repo:context.repo.repo,comment_id:previous.id,body});
+            }else{
+              await github.rest.issues.createComment({owner:context.repo.owner,repo:context.repo.repo,issue_number:issueNumber,body});
+            }
 
       - name: Verify live skill page in Chromium
         shell: bash
