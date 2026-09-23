@@ -45,7 +45,8 @@ SEARCH_TERMS = (
 
 # Temporary sandbox verification gate. Vercel is considered READY only when
 # the selected real VFX bundle reaches this milestone.
-STRICT_GATE = "report"\nRUN_IL2CPP_DUMPER = False
+STRICT_GATE = "report"
+RUN_IL2CPP_DUMPER = False
 
 RESULT = {
     "stages": {},
