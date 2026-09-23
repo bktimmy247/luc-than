@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import time
+import traceback
 import urllib.parse
 import urllib.request
 import zipfile
@@ -148,6 +149,11 @@ def export_unity_bundle(bundle_path: Path, out_dir: Path) -> dict:
         timeout=300,
     )
     import UnityPy
+    try:
+        from UnityPy.helpers import TypeTreeHelper
+        TypeTreeHelper.read_typetree_boost = False
+    except Exception:
+        pass
     from PIL import Image, ImageOps, ImageDraw
 
     env = UnityPy.load(str(bundle_path))
@@ -325,4 +331,29 @@ figure{{margin:0;background:#1b1d26;padding:10px;border-radius:8px}} img{{width:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BaseException as exc:
+        DIST.mkdir(parents=True, exist_ok=True)
+        error = {
+            "error_type": type(exc).__name__,
+            "error": str(exc),
+            "traceback": traceback.format_exc(),
+            "target_bundle": TARGET_BUNDLE,
+            "apk_exists": TMP_APK.exists(),
+            "apk_bytes": TMP_APK.stat().st_size if TMP_APK.exists() else None,
+            "bundle_exists": TMP_BUNDLE.exists(),
+            "bundle_bytes": TMP_BUNDLE.stat().st_size if TMP_BUNDLE.exists() else None,
+        }
+        (DIST / "error.json").write_text(
+            json.dumps(error, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        (DIST / "index.html").write_text(
+            "<meta charset='utf-8'><h1>VFX probe error</h1><pre>"
+            + html.escape(error["traceback"])
+            + "</pre>",
+            encoding="utf-8",
+        )
+        print(error["traceback"], flush=True)
+        # Keep preview deployable so the research error can be inspected.
+        sys.exit(0)
