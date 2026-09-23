@@ -406,6 +406,68 @@ def find_unitycn_key(metadata_path: Path, native_path: Path | None, key_sig: byt
     return None, meta
 
 
+def scan_runtime_markers(metadata_path: Path, native_paths: list[Path] | None = None):
+    terms = (
+        b"SetAssetBundleDecryptKey",
+        b"AssetBundleDecryptKey",
+        b"AssetBundle",
+        b"Decrypt",
+        b"Encrypt",
+        b"UnityCN",
+        b"decrypt",
+        b"encrypt",
+        b"AES",
+        b"Key",
+    )
+    report = {"metadata": [], "native": []}
+
+    def scan_blob(data: bytes, source: str, target: list, cap_per_term: int = 24):
+        lower = data.lower()
+        for term in terms:
+            needle = term.lower()
+            start = 0
+            hits = 0
+            while hits < cap_per_term:
+                pos = lower.find(needle, start)
+                if pos < 0:
+                    break
+                lo = max(0, pos - 96)
+                hi = min(len(data), pos + len(term) + 192)
+                chunk = data[lo:hi]
+                printable = "".join(chr(b) if 32 <= b <= 126 else "." for b in chunk)
+                target.append({
+                    "source": source,
+                    "term": term.decode("ascii", "replace"),
+                    "offset": pos,
+                    "context_ascii": printable,
+                    "context_hex": chunk.hex(),
+                })
+                hits += 1
+                start = pos + 1
+
+    try:
+        scan_blob(metadata_path.read_bytes(), str(metadata_path), report["metadata"])
+    except Exception as exc:
+        report["metadata_error"] = f"{type(exc).__name__}: {exc}"
+
+    for p in native_paths or []:
+        try:
+            scan_blob(p.read_bytes(), str(p), report["native"])
+        except Exception as exc:
+            report.setdefault("native_errors", []).append({
+                "source": str(p),
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+
+    report["metadata_hit_count"] = len(report["metadata"])
+    report["native_hit_count"] = len(report["native"])
+    report["exact_setter_found"] = any(
+        item["term"] in ("SetAssetBundleDecryptKey", "AssetBundleDecryptKey")
+        for item in report["metadata"] + report["native"]
+    )
+    return report
+
+
 def run_il2cpp_dumper():
     info = {
         "ok": False,
@@ -660,6 +722,11 @@ def main() -> None:
         RESULT["errors"].append({"stage": "bundle-extract", "error": str(exc), "traceback": traceback.format_exc()})
         record_stage("bundle-extract", False, str(exc))
         return
+
+    if TMP_GLOBAL_METADATA.exists():
+        native_inputs = [TMP_IL2CPP] if TMP_IL2CPP.exists() else []
+        RESULT["runtime_markers"] = scan_runtime_markers(TMP_GLOBAL_METADATA, native_inputs)
+        record_stage("runtime-markers", True, RESULT["runtime_markers"])
 
     if RUN_IL2CPP_DUMPER and TMP_IL2CPP.exists() and TMP_GLOBAL_METADATA.exists():
         RESULT["il2cpp"] = run_il2cpp_dumper()
