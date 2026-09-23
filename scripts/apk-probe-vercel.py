@@ -628,7 +628,7 @@ def main() -> None:
                 "--target", str(deps_dir),
                 "--disable-pip-version-check",
                 "--no-cache-dir",
-                "UnityPy", "Pillow"
+                "UnityPy", "Pillow", "pycryptodome"
             ],
             check=False,
             timeout=300,
