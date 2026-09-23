@@ -583,7 +583,13 @@ def main() -> None:
 
     for index, obj in enumerate(objects):
         typ = obj.type.name
-        if typ not in ("Texture2D", "Sprite", "Material", "GameObject", "ParticleSystem", "ParticleSystemRenderer", "AnimationClip"):
+        if typ not in (
+            "Texture2D", "Sprite", "Material", "Shader",
+            "GameObject", "Transform", "RectTransform", "MonoBehaviour",
+            "ParticleSystem", "ParticleSystemRenderer",
+            "Mesh", "MeshRenderer", "SkinnedMeshRenderer",
+            "AnimationClip", "Animator", "AnimatorController",
+        ):
             continue
 
         detail = {"path_id": obj.path_id, "type": typ}
@@ -596,16 +602,21 @@ def main() -> None:
             object_details.append(detail)
             continue
 
-        if typ in ("Material", "ParticleSystem", "ParticleSystemRenderer", "AnimationClip", "GameObject"):
+        if typ in (
+            "Material", "Shader", "ParticleSystem", "ParticleSystemRenderer",
+            "AnimationClip", "Animator", "AnimatorController",
+            "GameObject", "Transform", "RectTransform", "MonoBehaviour",
+            "Mesh", "MeshRenderer", "SkinnedMeshRenderer",
+        ):
             try:
                 detail["typetree"] = simplify_typetree(obj.read_typetree())
             except Exception as exc:
                 detail["typetree_error"] = f"{type(exc).__name__}: {exc}"
 
-        if typ == "Texture2D":
+        if typ in ("Texture2D", "Sprite"):
             try:
                 image = data.image.convert("RGBA")
-                filename = f"{index:04d}_Texture2D_{safe_name(name, str(obj.path_id))}.png"
+                filename = f"{index:04d}_{typ}_{safe_name(name, str(obj.path_id))}.png"
                 image.save(texture_dir / filename)
                 detail["image"] = f"textures/{filename}"
                 detail["width"], detail["height"] = image.size
