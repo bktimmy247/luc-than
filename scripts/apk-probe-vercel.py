@@ -29,6 +29,7 @@ TMP_APK = Path("/tmp/HoiUcKiemThe.apk")
 TMP_BUNDLE = Path("/tmp/vfx-target.unity3d")
 TMP_BUNDLE_PATCHED = Path("/tmp/vfx-target-legacycn.unity3d")
 TMP_GLOBAL_METADATA = Path("/tmp/global-metadata.dat")
+TMP_IL2CPP = Path("/tmp/libil2cpp.so")
 GLOBAL_METADATA_PATH = "assets/bin/Data/Managed/Metadata/global-metadata.dat"
 
 DEFAULT_TARGET = "assets/Android/Data/Resources/Effect/fightskill/wudang/wd_120_wjgz_b.unity3d"
@@ -166,10 +167,76 @@ def object_name(data, obj) -> str:
     return f"{obj.type.name}_{obj.path_id}"
 
 
-def find_unitycn_key_from_global_metadata(metadata_path: Path, key_sig: bytes, data_sig: bytes, archive_mgr):
+def _verify_unitycn_candidates(candidates, key_sig: bytes, data_sig: bytes, archive_mgr, meta: dict):
+    seen = set()
+    checked = 0
+    source_counts = {}
+    preview = []
+
+    for cand, source in candidates:
+        if not isinstance(cand, (bytes, bytearray)) or len(cand) != 16:
+            continue
+        cand = bytes(cand)
+        if cand in seen:
+            continue
+        seen.add(cand)
+        checked += 1
+        source_counts[source] = source_counts.get(source, 0) + 1
+        if len(preview) < 80:
+            preview.append({"source": source, "hex": cand.hex()})
+        try:
+            sig = archive_mgr.decrypt_key(key_sig, data_sig, cand)
+        except Exception:
+            continue
+        if sig == archive_mgr.UNITY3D_SIGNATURE:
+            meta["checked_candidates"] = checked
+            meta["source_counts"] = source_counts
+            meta["candidate_preview"] = preview
+            meta["matched_key_hex"] = cand.hex()
+            meta["matched_source"] = source
+            try:
+                meta["matched_key_text"] = cand.decode("utf-8")
+            except Exception:
+                meta["matched_key_text"] = None
+            return cand
+
+    meta["checked_candidates"] = checked
+    meta["source_counts"] = source_counts
+    meta["candidate_preview"] = preview
+    return None
+
+
+def _generic_16_byte_candidates(data: bytes, source_prefix: str, cap: int = 60000):
+    yielded = 0
+
+    # Exact 16-byte C strings and 32-char hex strings are high-confidence candidates.
+    for raw in data.split(bytes([0])):
+        if len(raw) == 16:
+            yield raw, f"{source_prefix}:nul16"
+            yielded += 1
+        elif len(raw) == 32 and re.fullmatch(rb"[0-9A-Fa-f]{32}", raw):
+            try:
+                yield bytes.fromhex(raw.decode("ascii")), f"{source_prefix}:hex32"
+                yielded += 1
+            except Exception:
+                pass
+        if yielded >= cap:
+            return
+
+    # UnityPy's stock brute-force only considers \\w{16}; broaden this to
+    # printable ASCII so keys containing punctuation are not missed.
+    token_rx = re.compile(rb"(?=([!-~]{16}))")
+    for match in token_rx.finditer(data):
+        yield match.group(1), f"{source_prefix}:printable16"
+        yielded += 1
+        if yielded >= cap:
+            return
+
+
+def find_unitycn_key(metadata_path: Path, native_path: Path | None, key_sig: bytes, data_sig: bytes, archive_mgr):
     data = metadata_path.read_bytes()
     candidates = []
-    meta = {}
+    meta = {"sources": {}}
 
     # Standard IL2CPP global metadata header:
     # sanity, version, stringLiteralOffset, stringLiteralSize,
@@ -189,50 +256,78 @@ def find_unitycn_key_from_global_metadata(metadata_path: Path, key_sig: bytes, d
             "string_size": str_size,
         })
 
+        literal_count = 0
         if sanity == 0xFAB11BAF and 0 <= lit_off < len(data) and 0 <= lit_data_off < len(data):
             end = min(len(data), lit_off + lit_size)
+            literal_data_end = min(len(data), lit_data_off + lit_data_size)
             for pos in range(lit_off, end - 7, 8):
                 length, data_index = struct.unpack_from("<II", data, pos)
                 if length != 16:
                     continue
                 s = lit_data_off + data_index
                 e = s + 16
-                if s >= lit_data_off and e <= min(len(data), lit_data_off + lit_data_size):
-                    candidates.append(data[s:e])
+                if s >= lit_data_off and e <= literal_data_end:
+                    candidates.append((data[s:e], "metadata:string-literal16"))
+                    literal_count += 1
 
-        # Also inspect null-terminated metadata name/string table for exact 16-byte candidates.
+        string_count = 0
         if sanity == 0xFAB11BAF and 0 <= str_off < len(data):
             table = data[str_off:min(len(data), str_off + str_size)]
             for raw in table.split(bytes([0])):
                 if len(raw) == 16:
-                    candidates.append(raw)
+                    candidates.append((raw, "metadata:string-table16"))
+                    string_count += 1
+                elif len(raw) == 32 and re.fullmatch(rb"[0-9A-Fa-f]{32}", raw):
+                    try:
+                        candidates.append((bytes.fromhex(raw.decode("ascii")), "metadata:string-table-hex32"))
+                        string_count += 1
+                    except Exception:
+                        pass
 
-    # Stable dedupe, then verify cryptographically by decrypting the known UnityCN signature.
-    seen = set()
-    unique = []
-    for cand in candidates:
-        if cand in seen:
-            continue
-        seen.add(cand)
-        unique.append(cand)
+        meta["sources"]["metadata_structured"] = {
+            "literal16": literal_count,
+            "string_or_hex": string_count,
+        }
 
-    meta["candidate_count"] = len(unique)
-    meta["candidate_preview_hex"] = [x.hex() for x in unique[:50]]
+    candidates.extend(_generic_16_byte_candidates(data, "metadata", cap=70000))
+    key = _verify_unitycn_candidates(candidates, key_sig, data_sig, archive_mgr, meta)
+    if key:
+        return key, meta
 
-    for cand in unique:
-        try:
-            sig = archive_mgr.decrypt_key(key_sig, data_sig, cand)
-        except Exception:
-            continue
-        if sig == archive_mgr.UNITY3D_SIGNATURE:
-            meta["matched_key_hex"] = cand.hex()
-            try:
-                meta["matched_key_text"] = cand.decode("utf-8")
-            except Exception:
-                meta["matched_key_text"] = None
-            return cand, meta
+    if native_path is not None and native_path.exists():
+        native = native_path.read_bytes()
+        meta["sources"]["native_bytes"] = len(native)
+        native_candidates = _generic_16_byte_candidates(native, "libil2cpp", cap=90000)
+        key = _verify_unitycn_candidates(native_candidates, key_sig, data_sig, archive_mgr, meta)
+        if key:
+            return key, meta
 
     return None, meta
+
+
+def simplify_typetree(value, depth=0):
+    if depth > 5:
+        return "<depth-cap>"
+    if value is None or isinstance(value, (bool, int, float)):
+        return value
+    if isinstance(value, str):
+        return value if len(value) <= 1500 else value[:1500] + "..."
+    if isinstance(value, bytes):
+        return f"<bytes:{len(value)}>"
+    if isinstance(value, dict):
+        out = {}
+        for index, (key, item) in enumerate(value.items()):
+            if index >= 160:
+                out["<truncated>"] = f"{len(value) - 160} more keys"
+                break
+            out[str(key)] = simplify_typetree(item, depth + 1)
+        return out
+    if isinstance(value, (list, tuple)):
+        out = [simplify_typetree(item, depth + 1) for item in value[:160]]
+        if len(value) > 160:
+            out.append(f"<{len(value) - 160} more>")
+        return out
+    return str(value)[:1000]
 
 def main() -> None:
     start = time.time()
@@ -272,6 +367,16 @@ def main() -> None:
             with zf.open(gm_info) as src, TMP_GLOBAL_METADATA.open("wb") as dst:
                 shutil.copyfileobj(src, dst)
             RESULT["apk"]["global_metadata_bytes"] = gm_info.file_size
+
+            il2cpp_names = [n for n in names if n.lower().endswith("/libil2cpp.so")]
+            il2cpp_names.sort(key=lambda n: (0 if "arm64-v8a" in n.lower() else 1, len(n), n))
+            if il2cpp_names:
+                il2cpp_name = il2cpp_names[0]
+                il2cpp_info = zf.getinfo(il2cpp_name)
+                with zf.open(il2cpp_info) as src, TMP_IL2CPP.open("wb") as dst:
+                    shutil.copyfileobj(src, dst)
+                RESULT["apk"]["libil2cpp_path"] = il2cpp_name
+                RESULT["apk"]["libil2cpp_bytes"] = il2cpp_info.file_size
             RESULT["target"] = {
                 "path": target,
                 "bytes": info.file_size,
@@ -385,8 +490,9 @@ def main() -> None:
                 "raw_0_256_hex": raw[:256].hex(),
             }
 
-            key, metadata_probe = find_unitycn_key_from_global_metadata(
+            key, metadata_probe = find_unitycn_key(
                 TMP_GLOBAL_METADATA,
+                TMP_IL2CPP if TMP_IL2CPP.exists() else None,
                 key_sig,
                 data_sig,
                 ArchiveStorageManager,
@@ -490,6 +596,12 @@ def main() -> None:
             object_details.append(detail)
             continue
 
+        if typ in ("Material", "ParticleSystem", "ParticleSystemRenderer", "AnimationClip", "GameObject"):
+            try:
+                detail["typetree"] = simplify_typetree(obj.read_typetree())
+            except Exception as exc:
+                detail["typetree_error"] = f"{type(exc).__name__}: {exc}"
+
         if typ == "Texture2D":
             try:
                 image = data.image.convert("RGBA")
@@ -590,6 +702,7 @@ figcaption{{font-size:12px;overflow-wrap:anywhere}}
     TMP_BUNDLE.unlink(missing_ok=True)
     TMP_BUNDLE_PATCHED.unlink(missing_ok=True)
     TMP_GLOBAL_METADATA.unlink(missing_ok=True)
+    TMP_IL2CPP.unlink(missing_ok=True)
     TMP_APK.unlink(missing_ok=True)
     log("probe complete")
 
