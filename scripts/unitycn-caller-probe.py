@@ -468,6 +468,154 @@ def find_callers(script_payload):
     return {"targets": targets, "calls": calls, "caller_count": len(calls)}
 
 
+def analyze_selected_method_calls(payload):
+    selectors = [
+        ("MainGame", "Awake"),
+        ("TStudio.HUKT.Loader.ResourceLoader", "LoadAssetBundle"),
+        ("TStudio.HUKT.Utilities.KTResourceCrypto", "SetKey"),
+        ("TStudio.HUKT.Utilities.KTResourceCrypto", "Decrypt"),
+        ("TStudio.HUKT.Utilities.KTResourceCrypto", "Encrypt"),
+        ("TStudio.HUKT.Utilities.KTCrypto", ".cctor"),
+        ("TStudio.HUKT.Utilities.KTCrypto.Cryptography", ".cctor"),
+    ]
+    methods = []
+    for row in payload.get("ScriptMethod", []):
+        try:
+            addr = int(row.get("Address", 0))
+        except Exception:
+            continue
+        if addr <= 0:
+            continue
+        methods.append({
+            "address": addr,
+            "name": str(row.get("Name", "")),
+            "signature": str(row.get("Signature", "")),
+            "type_signature": str(row.get("TypeSignature", "")),
+        })
+    methods.sort(key=lambda x: x["address"])
+    addrs = [m["address"] for m in methods]
+    exact = {m["address"]: m for m in methods}
+    blob, secs = parse_exec_sections(IL2CPP)
+
+    def method_end(addr):
+        pos = bisect.bisect_right(addrs, addr)
+        return addrs[pos] if pos < len(addrs) else addr + 2048
+
+    results = []
+    for type_sig, name in selectors:
+        matches = [m for m in methods if m["type_signature"] == type_sig and m["name"] == name]
+        for m in matches:
+            off, sec = rva_to_file_offset(m["address"], secs)
+            if off is None:
+                results.append({**m, "error": "RVA not mapped"})
+                continue
+            end_addr = min(method_end(m["address"]), m["address"] + 4096)
+            size = max(4, end_addr - m["address"])
+            raw = blob[off:off + size]
+            calls = []
+            data_refs = []
+            for rel in range(0, len(raw) - 3, 4):
+                insn = struct.unpack_from("<I", raw, rel)[0]
+                pc = m["address"] + rel
+                if insn & 0xFC000000 == 0x94000000:
+                    imm26 = insn & 0x03FFFFFF
+                    target = pc + sign_extend(imm26 << 2, 28)
+                    calls.append({
+                        "pc": pc,
+                        "pc_hex": f"0x{pc:X}",
+                        "target": target,
+                        "target_hex": f"0x{target:X}",
+                        "resolved": exact.get(target),
+                    })
+                if insn & 0x9F000000 == 0x90000000:
+                    immlo = (insn >> 29) & 0x3
+                    immhi = (insn >> 5) & 0x7FFFF
+                    imm21 = (immhi << 2) | immlo
+                    page = (pc & ~0xFFF) + (sign_extend(imm21, 21) << 12)
+                    reg = insn & 0x1F
+                    for ahead in range(1, min(5, (len(raw)-rel)//4)):
+                        insn2 = struct.unpack_from("<I", raw, rel + ahead*4)[0]
+                        if insn2 & 0xFF000000 != 0x91000000:
+                            continue
+                        shift = (insn2 >> 22) & 1
+                        imm12 = (insn2 >> 10) & 0xFFF
+                        rn = (insn2 >> 5) & 0x1F
+                        rd = insn2 & 0x1F
+                        if rn != reg:
+                            continue
+                        target = page + (imm12 << (12 if shift else 0))
+                        toff, tsec = rva_to_file_offset(target, secs)
+                        preview = None
+                        if toff is not None:
+                            chunk = blob[toff:toff+96]
+                            preview = {
+                                "hex": chunk.hex(),
+                                "ascii": "".join(chr(x) if 32 <= x <= 126 else "." for x in chunk),
+                            }
+                        data_refs.append({
+                            "adrp_pc_hex": f"0x{pc:X}",
+                            "add_pc_hex": f"0x{pc+ahead*4:X}",
+                            "target_hex": f"0x{target:X}",
+                            "target_section": tsec["name"] if tsec else None,
+                            "preview": preview,
+                        })
+                        break
+            results.append({
+                **m,
+                "address_hex": f"0x{m['address']:X}",
+                "size": len(raw),
+                "code_hex": raw.hex(),
+                "direct_calls": calls,
+                "data_refs": data_refs[:80],
+            })
+    return results
+
+
+def write_compact(payload=None):
+    compact = {
+        "apk": RESULT.get("apk", {}),
+        "dumper": {
+            "ok": RESULT.get("dumper", {}).get("ok"),
+            "method_count": RESULT.get("dumper", {}).get("method_count"),
+            "setter_methods": RESULT.get("dumper", {}).get("setter_methods", []),
+            "interesting_methods": [
+                x for x in RESULT.get("dumper", {}).get("interesting_methods", [])
+                if (
+                    x.get("TypeSignature") in {
+                        "MainGame",
+                        "TStudio.HUKT.Loader.ResourceLoader",
+                        "TStudio.HUKT.Utilities.KTResourceCrypto",
+                        "TStudio.HUKT.Utilities.KTCrypto",
+                        "TStudio.HUKT.Utilities.KTCrypto.Cryptography",
+                    }
+                )
+            ][:120],
+            "strings": [
+                x for x in RESULT.get("dumper", {}).get("string_candidates", [])
+                if any(k in str(x.get("value","")).lower() for k in (
+                    "eabb22", "aselrias", "8947az", "assetbundledecrypt",
+                    "unitycn", "ktresource", "crypto"
+                ))
+            ][:120],
+        },
+        "exact_markers": {
+            name: [
+                x for x in RESULT.get("markers", {}).get(name, [])
+                if (
+                    "setassetbundledecryptkey" in str(x).lower()
+                    or "assetbundledecryptkey" in str(x).lower()
+                )
+            ][:40]
+            for name in ("metadata", "libil2cpp", "libunity")
+        },
+        "selected_callgraph": analyze_selected_method_calls(payload) if payload else [],
+        "errors": RESULT.get("errors", []),
+    }
+    (DIST / "compact.json").write_text(
+        json.dumps(compact, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
 def main():
     try:
         DIST.mkdir(parents=True, exist_ok=True)
@@ -499,12 +647,14 @@ def main():
 
         if payload:
             RESULT["callgraph"] = find_callers(payload)
+        write_compact(payload)
         write_result()
     except Exception as exc:
         RESULT["errors"].append({
             "error": f"{type(exc).__name__}: {exc}",
             "traceback": traceback.format_exc(),
         })
+        write_compact(None)
         write_result()
 
 
