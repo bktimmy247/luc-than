@@ -27,6 +27,9 @@ ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
 TMP_APK = Path("/tmp/HoiUcKiemThe.apk")
 TMP_BUNDLE = Path("/tmp/vfx-target.unity3d")
+TMP_BUNDLE_PATCHED = Path("/tmp/vfx-target-legacycn.unity3d")
+TMP_GLOBAL_METADATA = Path("/tmp/global-metadata.dat")
+GLOBAL_METADATA_PATH = "assets/bin/Data/Managed/Metadata/global-metadata.dat"
 
 DEFAULT_TARGET = "assets/Android/Data/Resources/Effect/fightskill/wudang/wd_120_wjgz_b.unity3d"
 SEARCH_TERMS = (
@@ -197,6 +200,10 @@ def main() -> None:
             info = zf.getinfo(target)
             with zf.open(info) as src, TMP_BUNDLE.open("wb") as dst:
                 shutil.copyfileobj(src, dst)
+            gm_info = zf.getinfo(GLOBAL_METADATA_PATH)
+            with zf.open(gm_info) as src, TMP_GLOBAL_METADATA.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
+            RESULT["apk"]["global_metadata_bytes"] = gm_info.file_size
             RESULT["target"] = {
                 "path": target,
                 "bytes": info.file_size,
@@ -253,30 +260,132 @@ def main() -> None:
         record_stage("unitypy-import", False, str(exc))
         return
 
+    env = None
+    objects = []
+    normal_error = None
     try:
         env = UnityPy.load(str(TMP_BUNDLE))
         objects = list(env.objects)
-        counts = {}
-        raw_objects = []
-        for obj in objects:
-            typ = obj.type.name
-            counts[typ] = counts.get(typ, 0) + 1
-            raw_objects.append({
-                "path_id": obj.path_id,
-                "type": typ,
-            })
-        RESULT["unity"]["load_ok"] = True
-        RESULT["unity"]["object_count"] = len(objects)
-        RESULT["unity"]["type_counts"] = dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
-        RESULT["unity"]["objects"] = raw_objects[:5000]
-        record_stage("unitypy-load", True, {
-            "object_count": len(objects),
-            "type_counts": RESULT["unity"]["type_counts"],
-        })
+        RESULT["unity"]["load_mode"] = "normal"
     except Exception as exc:
-        RESULT["errors"].append({"stage": "unitypy-load", "error": str(exc), "traceback": traceback.format_exc()})
-        record_stage("unitypy-load", False, str(exc))
-        return
+        normal_error = f"{type(exc).__name__}: {exc}"
+        RESULT["unity"]["normal_load_error"] = normal_error
+        RESULT["errors"].append({"stage": "unitypy-load-normal", "error": normal_error, "traceback": traceback.format_exc()})
+
+    if env is None:
+        try:
+            from UnityPy.helpers import ArchiveStorageManager
+
+            raw = TMP_BUNDLE.read_bytes()
+
+            def read_cstr(data: bytes, pos: int):
+                end = data.index(b"\\x00", pos)
+                return data[pos:end].decode("ascii", "replace"), end + 1
+
+            pos = 0
+            sig, pos = read_cstr(raw, pos)
+            fmt = int.from_bytes(raw[pos:pos+4], "big")
+            pos += 4
+            player_ver, pos = read_cstr(raw, pos)
+            engine_ver, pos = read_cstr(raw, pos)
+            pos += 8 + 4 + 4 + 4
+            header_end = pos
+
+            # Old UnityCN schema: u32 + data/key vector + signature/key vector.
+            enc_start = header_end
+            unknown_1 = int.from_bytes(raw[enc_start:enc_start+4], "big")
+            p = enc_start + 4
+            data_vec = raw[p:p+16]; p += 16
+            key_vec = raw[p:p+16]; p += 16
+            p += 1
+            data_sig = raw[p:p+16]; p += 16
+            key_sig = raw[p:p+16]; p += 16
+            p += 1
+
+            RESULT["unity"]["cn_probe"] = {
+                "signature": sig,
+                "format": fmt,
+                "player_version": player_ver,
+                "engine_version": engine_ver,
+                "header_end": header_end,
+                "unknown_1": unknown_1,
+                "data_hex": data_vec.hex(),
+                "key_hex": key_vec.hex(),
+                "data_sig_hex": data_sig.hex(),
+                "key_sig_hex": key_sig.hex(),
+                "post_cn_offset": p,
+                "raw_0_256_hex": raw[:256].hex(),
+            }
+
+            key = ArchiveStorageManager.brute_force_key(
+                str(TMP_GLOBAL_METADATA),
+                key_sig,
+                data_sig,
+                verbose=False,
+            )
+            RESULT["unity"]["cn_key_found"] = key.decode("ascii", "replace") if key else None
+            RESULT["unity"]["cn_key_hex"] = key.hex() if key else None
+
+            if not key:
+                raise LookupError("UnityCN key was not found in global-metadata.dat")
+
+            expected_sig = ArchiveStorageManager.decrypt_key(key_sig, data_sig, key)
+            RESULT["unity"]["cn_decrypted_signature"] = expected_sig.decode("ascii", "replace")
+            if expected_sig != ArchiveStorageManager.UNITY3D_SIGNATURE:
+                raise ValueError(f"candidate key produced wrong UnityCN signature: {expected_sig!r}")
+
+            UnityPy.set_assetbundle_decrypt_key(key)
+
+            # The bundle carries the old encryption flag (0x200) but a newer
+            # 2022.3 revision string. Force UnityPy's old-flag schema without
+            # changing byte offsets by replacing it with an equal-length version.
+            old_ver = engine_ver.encode("ascii")
+            forced_ver = b"2022.1.00f1"
+            if len(old_ver) != len(forced_ver):
+                raise ValueError(f"cannot equal-length patch engine version {engine_ver!r}")
+            patched = bytearray(raw)
+            ver_at = raw.find(old_ver)
+            if ver_at < 0:
+                raise ValueError("engine version bytes not found for compatibility patch")
+            patched[ver_at:ver_at+len(old_ver)] = forced_ver
+            TMP_BUNDLE_PATCHED.write_bytes(patched)
+
+            env = UnityPy.load(str(TMP_BUNDLE_PATCHED))
+            objects = list(env.objects)
+            RESULT["unity"]["load_mode"] = "legacy-unitycn-version-compat"
+            record_stage("unitycn-key", True, {
+                "key_hex": key.hex(),
+                "decrypted_signature": expected_sig.decode("ascii", "replace"),
+            })
+        except Exception as exc:
+            fallback_error = f"{type(exc).__name__}: {exc}"
+            RESULT["unity"]["cn_fallback_error"] = fallback_error
+            RESULT["errors"].append({"stage": "unitycn-fallback", "error": fallback_error, "traceback": traceback.format_exc()})
+            record_stage("unitycn-key", False, fallback_error)
+            record_stage("unitypy-load", False, {
+                "normal": normal_error,
+                "fallback": fallback_error,
+            })
+            return
+
+    counts = {}
+    raw_objects = []
+    for obj in objects:
+        typ = obj.type.name
+        counts[typ] = counts.get(typ, 0) + 1
+        raw_objects.append({
+            "path_id": obj.path_id,
+            "type": typ,
+        })
+    RESULT["unity"]["load_ok"] = True
+    RESULT["unity"]["object_count"] = len(objects)
+    RESULT["unity"]["type_counts"] = dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
+    RESULT["unity"]["objects"] = raw_objects[:5000]
+    record_stage("unitypy-load", True, {
+        "mode": RESULT["unity"].get("load_mode"),
+        "object_count": len(objects),
+        "type_counts": RESULT["unity"]["type_counts"],
+    })
 
     texture_dir = DIST / "textures"
     texture_dir.mkdir(exist_ok=True)
@@ -397,6 +506,8 @@ figcaption{{font-size:12px;overflow-wrap:anywhere}}
     (DIST / "index.html").write_text(page, encoding="utf-8")
 
     TMP_BUNDLE.unlink(missing_ok=True)
+    TMP_BUNDLE_PATCHED.unlink(missing_ok=True)
+    TMP_GLOBAL_METADATA.unlink(missing_ok=True)
     TMP_APK.unlink(missing_ok=True)
     log("probe complete")
 
