@@ -41,6 +41,10 @@ SEARCH_TERMS = (
     "Effect/fightskill/",
 )
 
+# Temporary sandbox verification gate. Vercel is considered READY only when
+# the selected real VFX bundle reaches this milestone.
+STRICT_GATE = "load"
+
 RESULT = {
     "stages": {},
     "apk": {},
@@ -719,9 +723,10 @@ figcaption{{font-size:12px;overflow-wrap:anywhere}}
 
 
 if __name__ == "__main__":
+    exit_code = 0
     try:
         main()
-    except BaseException as exc:
+    except Exception as exc:
         DIST.mkdir(parents=True, exist_ok=True)
         RESULT["errors"].append({
             "stage": "outer",
@@ -735,4 +740,11 @@ if __name__ == "__main__":
             encoding="utf-8",
         )
         print(traceback.format_exc(), flush=True)
-        sys.exit(0)
+        exit_code = 1
+
+    if STRICT_GATE == "load" and not RESULT["unity"].get("load_ok"):
+        print("[vfx-probe] STRICT_GATE load failed", flush=True)
+        exit_code = 20
+
+    if exit_code:
+        sys.exit(exit_code)
