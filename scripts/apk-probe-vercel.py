@@ -645,7 +645,7 @@ def main() -> None:
         from Crypto.Cipher import AES as _AES  # pycryptodome; required by UnityCN verifier
         RESULT["unity"]["import_ok"] = True
         RESULT["unity"]["version"] = getattr(UnityPy, "__version__", "unknown")
-        RESULT["unity"]["crypto_backend"] = _AES.__module__
+        RESULT["unity"]["crypto_backend"] = getattr(_AES, "__name__", "Crypto.Cipher.AES")
         record_stage("unitypy-import", True, {
             "version": RESULT["unity"]["version"],
             "pip_returncode": proc.returncode,
