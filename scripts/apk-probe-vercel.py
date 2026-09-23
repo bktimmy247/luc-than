@@ -46,7 +46,7 @@ SEARCH_TERMS = (
 # Temporary sandbox verification gate. Vercel is considered READY only when
 # the selected real VFX bundle reaches this milestone.
 STRICT_GATE = "report"
-RUN_IL2CPP_DUMPER = False
+RUN_IL2CPP_DUMPER = True
 
 RESULT = {
     "stages": {},
@@ -411,6 +411,9 @@ def run_il2cpp_dumper():
         "ok": False,
         "script_json": False,
         "decrypt_methods": [],
+        "assetbundle_methods": [],
+        "keyword_methods": [],
+        "keyword_excerpts": [],
         "error": None,
     }
     try:
@@ -429,15 +432,16 @@ def run_il2cpp_dumper():
             text=True,
         )
         info["clone_returncode"] = clone.returncode
-        info["clone_output"] = clone.stdout[-4000:]
+        info["clone_output"] = clone.stdout[-8000:]
         if clone.returncode != 0:
             raise RuntimeError("git clone failed")
 
+        req = TMP_IL2CPP_DUMPER / "requirements.txt"
         install = subprocess.run(
             [
                 sys.executable, "-m", "pip", "install",
                 "--quiet", "--disable-pip-version-check",
-                "-e", str(TMP_IL2CPP_DUMPER),
+                "-r", str(req),
             ],
             check=False,
             timeout=240,
@@ -446,11 +450,15 @@ def run_il2cpp_dumper():
             text=True,
         )
         info["install_returncode"] = install.returncode
-        info["install_output"] = install.stdout[-4000:]
+        info["install_output"] = install.stdout[-8000:]
         if install.returncode != 0:
-            raise RuntimeError("Il2CppDumper-Python install failed")
+            raise RuntimeError("Il2CppDumper-Python requirements install failed")
 
         TMP_IL2CPP_DUMP.mkdir(parents=True, exist_ok=True)
+        env = dict(__import__("os").environ)
+        old_pythonpath = env.get("PYTHONPATH", "")
+        env["PYTHONPATH"] = str(TMP_IL2CPP_DUMPER) + ((":" + old_pythonpath) if old_pythonpath else "")
+
         attempts = [
             [
                 sys.executable, "-m", "il2cpp_dumper_py",
@@ -461,30 +469,39 @@ def run_il2cpp_dumper():
                 str(TMP_IL2CPP), str(TMP_GLOBAL_METADATA), str(TMP_IL2CPP_DUMP),
             ],
         ]
+        attempt_results = []
         last = None
         for cmd in attempts:
             proc = subprocess.run(
                 cmd,
-                timeout=420,
+                cwd=str(TMP_IL2CPP_DUMPER),
+                env=env,
+                timeout=600,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 text=True,
             )
             last = proc
-            info["command"] = cmd
-            info["dumper_returncode"] = proc.returncode
-            info["dumper_output"] = proc.stdout[-12000:]
+            attempt_results.append({
+                "command": cmd,
+                "returncode": proc.returncode,
+                "output": proc.stdout[-20000:],
+            })
             if proc.returncode == 0:
                 break
+        info["attempts"] = attempt_results
         if last is None or last.returncode != 0:
             raise RuntimeError("Il2CppDumper command failed")
 
-        script_paths = list(TMP_IL2CPP_DUMP.rglob("script.json"))
-        info["output_files"] = sorted(
+        output_files = sorted(
             str(p.relative_to(TMP_IL2CPP_DUMP))
             for p in TMP_IL2CPP_DUMP.rglob("*")
             if p.is_file()
-        )[:300]
+        )
+        info["output_files"] = output_files[:500]
+        info["output_file_count"] = len(output_files)
+
+        script_paths = list(TMP_IL2CPP_DUMP.rglob("script.json"))
         if not script_paths:
             raise FileNotFoundError("Il2CppDumper produced no script.json")
 
@@ -492,25 +509,63 @@ def run_il2cpp_dumper():
         info["script_json"] = True
         data = json.loads(script_path.read_text(encoding="utf-8"))
         methods = data.get("ScriptMethod", [])
-        matches = []
+        info["method_count"] = len(methods)
+
+        decrypt_methods = []
+        assetbundle_methods = []
+        keyword_methods = []
         for item in methods:
             name = str(item.get("Name", ""))
-            if "SetAssetBundleDecryptKey" in name or (
-                "AssetBundle" in name and ("Decrypt" in name or "Encrypt" in name)
+            low = name.lower()
+            row = {
+                "name": name,
+                "address": item.get("Address"),
+                "signature": item.get("Signature"),
+            }
+            if "setassetbundledecryptkey" in low or (
+                "assetbundle" in low and ("decrypt" in low or "encrypt" in low)
             ):
-                matches.append({
-                    "name": name,
-                    "address": item.get("Address"),
-                    "signature": item.get("Signature"),
-                })
-        info["method_count"] = len(methods)
-        info["decrypt_methods"] = matches[:50]
-        info["ok"] = bool(matches)
-        if not matches:
-            info["error"] = "script.json parsed but no decrypt method matched"
+                decrypt_methods.append(row)
+            if "assetbundle" in low:
+                assetbundle_methods.append(row)
+            if any(token in low for token in ("decrypt", "encrypt", "crypt", "aes", "key")):
+                keyword_methods.append(row)
+
+        info["decrypt_methods"] = decrypt_methods[:100]
+        info["assetbundle_methods"] = assetbundle_methods[:250]
+        info["keyword_methods"] = keyword_methods[:500]
+
+        for name in ("dump.cs", "stringliteral.json", "il2cpp.h"):
+            p = TMP_IL2CPP_DUMP / name
+            if not p.exists():
+                continue
+            try:
+                txt = p.read_text(encoding="utf-8", errors="replace")
+            except Exception:
+                continue
+            lowtxt = txt.lower()
+            for term in (
+                "setassetbundledecryptkey",
+                "assetbundledecrypt",
+                "assetbundle",
+                "decrypt",
+                "encrypt",
+                "unitycn",
+            ):
+                pos = lowtxt.find(term)
+                if pos >= 0:
+                    info["keyword_excerpts"].append({
+                        "file": name,
+                        "term": term,
+                        "excerpt": txt[max(0, pos - 1500):pos + 3500],
+                    })
+
+        info["ok"] = bool(decrypt_methods or assetbundle_methods)
+        if not info["ok"]:
+            info["error"] = "IL2CPP dump succeeded but no AssetBundle/decrypt method matched"
     except Exception as exc:
         info["error"] = f"{type(exc).__name__}: {exc}"
-        info["traceback"] = traceback.format_exc()[-8000:]
+        info["traceback"] = traceback.format_exc()[-12000:]
     return info
 
 
