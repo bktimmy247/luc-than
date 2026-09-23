@@ -499,10 +499,14 @@ def run_il2cpp_dumper():
             raise RuntimeError("git clone failed")
 
         req = TMP_IL2CPP_DUMPER / "requirements.txt"
+        deps_dir = Path("/tmp/il2cppdumperdeps")
+        shutil.rmtree(deps_dir, ignore_errors=True)
+        deps_dir.mkdir(parents=True, exist_ok=True)
         install = subprocess.run(
             [
                 sys.executable, "-m", "pip", "install",
-                "--quiet", "--disable-pip-version-check",
+                "--quiet", "--disable-pip-version-check", "--no-cache-dir",
+                "--target", str(deps_dir),
                 "-r", str(req),
             ],
             check=False,
@@ -519,7 +523,10 @@ def run_il2cpp_dumper():
         TMP_IL2CPP_DUMP.mkdir(parents=True, exist_ok=True)
         env = dict(__import__("os").environ)
         old_pythonpath = env.get("PYTHONPATH", "")
-        env["PYTHONPATH"] = str(TMP_IL2CPP_DUMPER) + ((":" + old_pythonpath) if old_pythonpath else "")
+        python_parts = [str(TMP_IL2CPP_DUMPER), str(deps_dir)]
+        if old_pythonpath:
+            python_parts.append(old_pythonpath)
+        env["PYTHONPATH"] = ":".join(python_parts)
 
         attempts = [
             [
