@@ -218,15 +218,36 @@ def main() -> None:
         return
 
     try:
-        subprocess.run(
-            [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "UnityPy", "Pillow"],
-            check=True,
+        deps_dir = Path("/tmp/unitypydeps")
+        if deps_dir.exists():
+            shutil.rmtree(deps_dir)
+        deps_dir.mkdir(parents=True)
+        proc = subprocess.run(
+            [
+                sys.executable, "-m", "pip", "install",
+                "--target", str(deps_dir),
+                "--disable-pip-version-check",
+                "--no-cache-dir",
+                "UnityPy", "Pillow"
+            ],
+            check=False,
             timeout=300,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
         )
+        RESULT["unity"]["pip_output"] = proc.stdout[-20000:]
+        RESULT["unity"]["pip_returncode"] = proc.returncode
+        if proc.returncode != 0:
+            raise RuntimeError(f"pip --target failed with exit {proc.returncode}: {proc.stdout[-5000:]}")
+        sys.path.insert(0, str(deps_dir))
         import UnityPy
         RESULT["unity"]["import_ok"] = True
         RESULT["unity"]["version"] = getattr(UnityPy, "__version__", "unknown")
-        record_stage("unitypy-import", True, RESULT["unity"]["version"])
+        record_stage("unitypy-import", True, {
+            "version": RESULT["unity"]["version"],
+            "pip_returncode": proc.returncode,
+        })
     except Exception as exc:
         RESULT["errors"].append({"stage": "unitypy-import", "error": str(exc), "traceback": traceback.format_exc()})
         record_stage("unitypy-import", False, str(exc))
