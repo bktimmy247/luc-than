@@ -30,6 +30,7 @@ TMP_BUNDLE = Path("/tmp/vfx-target.unity3d")
 TMP_BUNDLE_PATCHED = Path("/tmp/vfx-target-legacycn.unity3d")
 TMP_GLOBAL_METADATA = Path("/tmp/global-metadata.dat")
 TMP_IL2CPP = Path("/tmp/libil2cpp.so")
+TMP_UNITY = Path("/tmp/libunity.so")
 TMP_IL2CPP_DUMPER = Path("/tmp/Il2CppDumper-Python")
 TMP_IL2CPP_DUMP = Path("/tmp/il2cpp-dump")
 GLOBAL_METADATA_PATH = "assets/bin/Data/Managed/Metadata/global-metadata.dat"
@@ -468,6 +469,89 @@ def scan_runtime_markers(metadata_path: Path, native_paths: list[Path] | None = 
     return report
 
 
+def scan_apk_runtime_markers(apk_path: Path):
+    terms = (
+        b"SetAssetBundleDecryptKey",
+        b"AssetBundleDecryptKey",
+        b"AssetBundle",
+        b"UnityCN",
+        b"Decrypt",
+        b"Encrypt",
+        b"decrypt",
+        b"encrypt",
+    )
+    out = {
+        "files_scanned": 0,
+        "bytes_scanned": 0,
+        "hits": [],
+        "native_inventory": [],
+    }
+    with zipfile.ZipFile(apk_path) as zf:
+        infos = []
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            low = info.filename.lower()
+            is_dex = Path(low).name.startswith("classes") and low.endswith(".dex")
+            is_native = low.startswith("lib/") and low.endswith(".so")
+            is_scriptish = (
+                info.file_size <= 16 * 1024 * 1024
+                and Path(low).suffix in {".lua", ".js", ".json", ".xml", ".txt", ".bytes", ".dat", ".cfg", ".ini"}
+            )
+            if is_native:
+                out["native_inventory"].append({
+                    "path": info.filename,
+                    "bytes": info.file_size,
+                    "compressed_bytes": info.compress_size,
+                })
+            if is_dex or is_native or is_scriptish:
+                infos.append(info)
+
+        out["native_inventory"].sort(
+            key=lambda item: (0 if "arm64-v8a" in item["path"].lower() else 1, item["path"])
+        )
+
+        for info in infos:
+            try:
+                data = zf.read(info)
+            except Exception:
+                continue
+            out["files_scanned"] += 1
+            out["bytes_scanned"] += len(data)
+            lower = data.lower()
+            for term in terms:
+                needle = term.lower()
+                start = 0
+                term_hits = 0
+                while term_hits < 12 and len(out["hits"]) < 240:
+                    pos = lower.find(needle, start)
+                    if pos < 0:
+                        break
+                    lo = max(0, pos - 160)
+                    hi = min(len(data), pos + len(term) + 384)
+                    chunk = data[lo:hi]
+                    out["hits"].append({
+                        "file": info.filename,
+                        "term": term.decode("ascii", "replace"),
+                        "offset": pos,
+                        "context_ascii": "".join(chr(b) if 32 <= b <= 126 else "." for b in chunk),
+                        "context_hex": chunk.hex(),
+                    })
+                    term_hits += 1
+                    start = pos + 1
+                if len(out["hits"]) >= 240:
+                    break
+            if len(out["hits"]) >= 240:
+                break
+
+    out["hit_count"] = len(out["hits"])
+    out["exact_setter_hits"] = [
+        item for item in out["hits"]
+        if item["term"] in ("SetAssetBundleDecryptKey", "AssetBundleDecryptKey")
+    ]
+    return out
+
+
 def run_il2cpp_dumper():
     info = {
         "ok": False,
@@ -710,6 +794,16 @@ def main() -> None:
                     shutil.copyfileobj(src, dst)
                 RESULT["apk"]["libil2cpp_path"] = il2cpp_name
                 RESULT["apk"]["libil2cpp_bytes"] = il2cpp_info.file_size
+
+            unity_names = [n for n in names if n.lower().endswith("/libunity.so")]
+            unity_names.sort(key=lambda n: (0 if "arm64-v8a" in n.lower() else 1, len(n), n))
+            if unity_names:
+                unity_name = unity_names[0]
+                unity_info = zf.getinfo(unity_name)
+                with zf.open(unity_info) as src, TMP_UNITY.open("wb") as dst:
+                    shutil.copyfileobj(src, dst)
+                RESULT["apk"]["libunity_path"] = unity_name
+                RESULT["apk"]["libunity_bytes"] = unity_info.file_size
             RESULT["target"] = {
                 "path": target,
                 "bytes": info.file_size,
@@ -731,9 +825,22 @@ def main() -> None:
         return
 
     if TMP_GLOBAL_METADATA.exists():
-        native_inputs = [TMP_IL2CPP] if TMP_IL2CPP.exists() else []
+        native_inputs = []
+        if TMP_IL2CPP.exists():
+            native_inputs.append(TMP_IL2CPP)
+        if TMP_UNITY.exists():
+            native_inputs.append(TMP_UNITY)
         RESULT["runtime_markers"] = scan_runtime_markers(TMP_GLOBAL_METADATA, native_inputs)
         record_stage("runtime-markers", True, RESULT["runtime_markers"])
+
+    RESULT["apk_runtime_markers"] = scan_apk_runtime_markers(TMP_APK)
+    record_stage("apk-runtime-markers", True, {
+        "files_scanned": RESULT["apk_runtime_markers"]["files_scanned"],
+        "bytes_scanned": RESULT["apk_runtime_markers"]["bytes_scanned"],
+        "hit_count": RESULT["apk_runtime_markers"]["hit_count"],
+        "exact_setter_hits": RESULT["apk_runtime_markers"]["exact_setter_hits"],
+        "native_inventory": RESULT["apk_runtime_markers"]["native_inventory"],
+    })
 
     if RUN_IL2CPP_DUMPER and TMP_IL2CPP.exists() and TMP_GLOBAL_METADATA.exists():
         RESULT["il2cpp"] = run_il2cpp_dumper()
