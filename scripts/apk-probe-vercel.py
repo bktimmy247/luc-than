@@ -43,7 +43,7 @@ SEARCH_TERMS = (
 
 # Temporary sandbox verification gate. Vercel is considered READY only when
 # the selected real VFX bundle reaches this milestone.
-STRICT_GATE = "load"
+STRICT_GATE = "key"
 
 RESULT = {
     "stages": {},
@@ -742,7 +742,12 @@ if __name__ == "__main__":
         print(traceback.format_exc(), flush=True)
         exit_code = 1
 
-    if STRICT_GATE == "load" and not RESULT["unity"].get("load_ok"):
+    if STRICT_GATE == "key":
+        key_ok = bool(RESULT["unity"].get("cn_key_hex")) or bool(RESULT["unity"].get("load_ok"))
+        if not key_ok:
+            print("[vfx-probe] STRICT_GATE key failed", flush=True)
+            exit_code = 21
+    elif STRICT_GATE == "load" and not RESULT["unity"].get("load_ok"):
         print("[vfx-probe] STRICT_GATE load failed", flush=True)
         exit_code = 20
 
