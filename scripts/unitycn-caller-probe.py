@@ -182,6 +182,129 @@ def marker_scan(path: Path, terms):
     return out
 
 
+def rva_to_file_offset(rva: int, sections):
+    for sec in sections:
+        start = sec["addr"]
+        end = start + sec["size"]
+        if start <= rva < end:
+            return sec["offset"] + (rva - start), sec
+    return None, None
+
+
+def collect_interesting_methods(payload, terms=None):
+    terms = terms or [
+        "KTResourceCrypto", "KTCrypto", "ResourceLoader", "MainGame",
+        "AssetBundle", "SetKey", "KeyBytesArray", "LoadAssetBundle",
+        "Encrypt", "Decrypt",
+    ]
+    rows = []
+    for row in payload.get("ScriptMethod", []):
+        text_value = " ".join([
+            str(row.get("Name", "")),
+            str(row.get("TypeSignature", "")),
+            str(row.get("Signature", "")),
+        ])
+        low = text_value.lower()
+        matched = [t for t in terms if t.lower() in low]
+        if not matched:
+            continue
+        rows.append({
+            "Address": row.get("Address"),
+            "AddressHex": f"0x{int(row.get('Address', 0)):X}" if row.get("Address") else None,
+            "Name": row.get("Name"),
+            "TypeSignature": row.get("TypeSignature"),
+            "Signature": row.get("Signature"),
+            "matched_terms": matched,
+        })
+    rows.sort(key=lambda x: int(x.get("Address") or 0))
+    return rows[:240]
+
+
+def add_method_code(methods):
+    blob, sections = parse_exec_sections(IL2CPP)
+    all_methods = []
+    for row in methods:
+        try:
+            addr = int(row.get("Address") or 0)
+        except Exception:
+            continue
+        if addr > 0:
+            all_methods.append(addr)
+    all_methods = sorted(set(all_methods))
+    out = []
+    for row in methods[:120]:
+        try:
+            addr = int(row.get("Address") or 0)
+        except Exception:
+            continue
+        off, sec = rva_to_file_offset(addr, sections)
+        if off is None:
+            out.append({**row, "code_error": "RVA not mapped to executable section"})
+            continue
+        import bisect as _bisect
+        pos = _bisect.bisect_right(all_methods, addr)
+        next_addr = all_methods[pos] if pos < len(all_methods) else addr + 512
+        size = max(4, min(512, next_addr - addr))
+        raw = blob[off:off + size]
+        out.append({
+            **row,
+            "section": sec["name"],
+            "code_bytes": len(raw),
+            "code_hex": raw.hex(),
+        })
+    return out
+
+
+def extract_dump_excerpts():
+    p = DUMP / "dump.cs"
+    if not p.exists():
+        return []
+    txt = p.read_text(encoding="utf-8", errors="replace")
+    terms = [
+        "KTResourceCrypto", "KTCrypto", "ResourceLoader",
+        "class MainGame", "SetAssetBundleDecryptKey",
+        "KeyBytesArray", "LoadAssetBundle",
+    ]
+    low = txt.lower()
+    out = []
+    for term in terms:
+        start = 0
+        hits = 0
+        needle = term.lower()
+        while hits < 6:
+            pos = low.find(needle, start)
+            if pos < 0:
+                break
+            out.append({
+                "term": term,
+                "offset": pos,
+                "excerpt": txt[max(0, pos - 1800):min(len(txt), pos + 7000)],
+            })
+            start = pos + len(needle)
+            hits += 1
+    return out[:40]
+
+
+def extract_string_candidates():
+    p = DUMP / "stringliteral.json"
+    if not p.exists():
+        return []
+    try:
+        data = json.loads(p.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    out = []
+    keywords = ("key", "crypto", "encrypt", "decrypt", "asset", "bundle", "unity", "password")
+    for row in data:
+        value = str(row.get("value", ""))
+        low = value.lower()
+        if any(k in low for k in keywords) or len(value.encode("utf-8", errors="ignore")) in (16, 32, 64, 128, 256):
+            out.append({"index": row.get("index"), "value": value})
+            if len(out) >= 500:
+                break
+    return out
+
+
 def run_dumper():
     info = {"ok": False}
     try:
@@ -256,6 +379,11 @@ def run_dumper():
         info["method_count"] = len(methods)
         info["setter_methods"] = exact
         info["related_methods"] = related[:100]
+        interesting = collect_interesting_methods(payload)
+        info["interesting_methods"] = interesting
+        info["interesting_method_code"] = add_method_code(interesting)
+        info["dump_excerpts"] = extract_dump_excerpts()
+        info["string_candidates"] = extract_string_candidates()
         info["ok"] = True
         return info, payload
     except Exception as exc:
