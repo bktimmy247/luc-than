@@ -237,6 +237,100 @@ def _generic_16_byte_candidates(data: bytes, source_prefix: str, cap: int = 6000
             return
 
 
+def _focused_string_candidates(data: bytes, source: str):
+    # Exact printable strings, typical DEX/native string constants.
+    for match in re.finditer(rb"[\x20-\x7e]{4,128}", data):
+        raw = match.group(0)
+        if len(raw) == 16:
+            yield raw, f"{source}:ascii16"
+        elif len(raw) == 32 and re.fullmatch(rb"[0-9A-Fa-f]{32}", raw):
+            try:
+                yield bytes.fromhex(raw.decode("ascii")), f"{source}:hex32"
+            except Exception:
+                pass
+
+        low = raw.lower()
+        if any(word in low for word in (b"key", b"decrypt", b"encrypt", b"assetbundle", b"unitycn", b"password")):
+            for token in re.split(rb"[^!-~]+|[=,:;{}\[\]\(\)\"']", raw):
+                if len(token) == 16:
+                    yield token, f"{source}:keyword-token16"
+                elif len(token) == 32 and re.fullmatch(rb"[0-9A-Fa-f]{32}", token):
+                    try:
+                        yield bytes.fromhex(token.decode("ascii")), f"{source}:keyword-hex32"
+                    except Exception:
+                        pass
+
+    # Some native binaries contain managed-looking constants as UTF-16LE.
+    for match in re.finditer(rb"(?:(?:[\x20-\x7e])\x00){16}", data):
+        yield match.group(0)[::2], f"{source}:utf16le16"
+
+
+def scan_apk_for_unitycn_key(apk_path: Path, key_sig: bytes, data_sig: bytes, archive_mgr):
+    probe = {
+        "files_scanned": 0,
+        "bytes_scanned": 0,
+        "categories": {},
+        "matched_source": None,
+    }
+    text_exts = {
+        ".json", ".xml", ".txt", ".ini", ".cfg", ".conf", ".lua", ".bytes",
+        ".dat", ".csv", ".tsv", ".yaml", ".yml", ".properties", ".js", ".config",
+    }
+    max_total = 420 * 1024 * 1024
+
+    with zipfile.ZipFile(apk_path) as zf:
+        infos = []
+        for info in zf.infolist():
+            if info.is_dir():
+                continue
+            name = info.filename
+            low = name.lower()
+            suffix = Path(low).suffix
+            is_dex = Path(low).name.startswith("classes") and low.endswith(".dex")
+            is_native = low.startswith("lib/") and low.endswith(".so")
+            is_text = suffix in text_exts
+            is_named = (
+                info.file_size <= 8 * 1024 * 1024
+                and any(word in low for word in ("key", "encrypt", "decrypt", "config", "setting", "patch", "version", "bundle"))
+                and not low.endswith(".unity3d")
+            )
+            if is_dex or is_native or is_text or is_named:
+                infos.append((0 if is_dex else 1 if is_native else 2, info))
+
+        infos.sort(key=lambda item: (item[0], item[1].file_size, item[1].filename))
+
+        for category, info in infos:
+            if probe["bytes_scanned"] >= max_total:
+                break
+            if info.file_size > 180 * 1024 * 1024:
+                continue
+            try:
+                data = zf.read(info)
+            except Exception:
+                continue
+
+            label = "dex" if category == 0 else "native" if category == 1 else "config"
+            probe["files_scanned"] += 1
+            probe["bytes_scanned"] += len(data)
+            probe["categories"][label] = probe["categories"].get(label, 0) + 1
+
+            submeta = {}
+            key = _verify_unitycn_candidates(
+                _focused_string_candidates(data, info.filename),
+                key_sig,
+                data_sig,
+                archive_mgr,
+                submeta,
+            )
+            if key:
+                probe["matched_source"] = submeta.get("matched_source")
+                probe["matched_key_hex"] = key.hex()
+                probe["matched_file"] = info.filename
+                return key, probe
+
+    return None, probe
+
+
 def find_unitycn_key(metadata_path: Path, native_path: Path | None, key_sig: bytes, data_sig: bytes, archive_mgr):
     data = metadata_path.read_bytes()
     candidates = []
@@ -503,7 +597,19 @@ def main() -> None:
             )
             RESULT["unity"]["metadata_key_probe"] = metadata_probe
 
-            # Conservative fallback: UnityPy's own overlapping word-candidate scan.
+            # Scan DEX/native/config strings in the APK before falling back.
+            if not key:
+                key, apk_key_probe = scan_apk_for_unitycn_key(
+                    TMP_APK,
+                    key_sig,
+                    data_sig,
+                    ArchiveStorageManager,
+                )
+                RESULT["unity"]["apk_key_probe"] = apk_key_probe
+                if key:
+                    RESULT["unity"]["key_source"] = "apk-static-string"
+
+            # Conservative fallback: UnityPy's own metadata word-candidate scan.
             if not key:
                 key = ArchiveStorageManager.brute_force_key(
                     str(TMP_GLOBAL_METADATA),
@@ -512,8 +618,8 @@ def main() -> None:
                     verbose=False,
                 )
                 RESULT["unity"]["key_source"] = "unitypy-bruteforce" if key else None
-            else:
-                RESULT["unity"]["key_source"] = "il2cpp-string-literals"
+            elif not RESULT["unity"].get("key_source"):
+                RESULT["unity"]["key_source"] = "il2cpp-or-native-string"
 
             RESULT["unity"]["cn_key_found"] = key.decode("ascii", "replace") if key else None
             RESULT["unity"]["cn_key_hex"] = key.hex() if key else None
