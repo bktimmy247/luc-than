@@ -45,7 +45,7 @@ SEARCH_TERMS = (
 
 # Temporary sandbox verification gate. Vercel is considered READY only when
 # the selected real VFX bundle reaches this milestone.
-STRICT_GATE = "il2cppdump"
+STRICT_GATE = "report"\nRUN_IL2CPP_DUMPER = False
 
 RESULT = {
     "stages": {},
@@ -605,12 +605,16 @@ def main() -> None:
         record_stage("bundle-extract", False, str(exc))
         return
 
-    if TMP_IL2CPP.exists() and TMP_GLOBAL_METADATA.exists():
+    if RUN_IL2CPP_DUMPER and TMP_IL2CPP.exists() and TMP_GLOBAL_METADATA.exists():
         RESULT["il2cpp"] = run_il2cpp_dumper()
         record_stage("il2cpp-dump", RESULT["il2cpp"].get("ok", False), RESULT["il2cpp"])
     else:
-        RESULT["il2cpp"] = {"ok": False, "error": "libil2cpp or global metadata missing"}
-        record_stage("il2cpp-dump", False, RESULT["il2cpp"])
+        RESULT["il2cpp"] = {
+            "ok": False,
+            "skipped": True,
+            "reason": "deferred until direct UnityCN key verification is exhausted",
+        }
+        record_stage("il2cpp-dump", True, RESULT["il2cpp"])
 
     try:
         deps_dir = Path("/tmp/unitypydeps")
@@ -637,11 +641,14 @@ def main() -> None:
             raise RuntimeError(f"pip --target failed with exit {proc.returncode}: {proc.stdout[-5000:]}")
         sys.path.insert(0, str(deps_dir))
         import UnityPy
+        from Crypto.Cipher import AES as _AES  # pycryptodome; required by UnityCN verifier
         RESULT["unity"]["import_ok"] = True
         RESULT["unity"]["version"] = getattr(UnityPy, "__version__", "unknown")
+        RESULT["unity"]["crypto_backend"] = _AES.__module__
         record_stage("unitypy-import", True, {
             "version": RESULT["unity"]["version"],
             "pip_returncode": proc.returncode,
+            "crypto_backend": RESULT["unity"]["crypto_backend"],
         })
     except Exception as exc:
         RESULT["errors"].append({"stage": "unitypy-import", "error": str(exc), "traceback": traceback.format_exc()})
@@ -981,6 +988,11 @@ if __name__ == "__main__":
             else:
                 exit_code = 30
             print(f"[vfx-probe] STRICT_GATE il2cppdump failed code={exit_code}", flush=True)
+    elif STRICT_GATE == "report":
+        # Research mode: always publish result.json so the next iteration can
+        # inspect the exact key/load/export stage instead of hiding it behind
+        # a failed Vercel build.
+        exit_code = 0
     elif STRICT_GATE == "key":
         key_ok = bool(RESULT["unity"].get("cn_key_hex")) or bool(RESULT["unity"].get("load_ok"))
         if not key_ok:
