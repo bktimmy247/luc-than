@@ -966,9 +966,21 @@ if __name__ == "__main__":
         exit_code = 1
 
     if STRICT_GATE == "il2cppdump":
-        if not RESULT.get("il2cpp", {}).get("ok"):
-            print("[vfx-probe] STRICT_GATE il2cppdump failed", flush=True)
-            exit_code = 30
+        il2 = RESULT.get("il2cpp", {})
+        if not il2.get("ok"):
+            if il2.get("clone_returncode", 0) != 0:
+                exit_code = 31
+            elif il2.get("install_returncode", 0) != 0:
+                exit_code = 32
+            elif il2.get("dumper_returncode", 0) != 0:
+                exit_code = 33
+            elif not il2.get("script_json"):
+                exit_code = 34
+            elif not il2.get("decrypt_methods"):
+                exit_code = 35
+            else:
+                exit_code = 30
+            print(f"[vfx-probe] STRICT_GATE il2cppdump failed code={exit_code}", flush=True)
     elif STRICT_GATE == "key":
         key_ok = bool(RESULT["unity"].get("cn_key_hex")) or bool(RESULT["unity"].get("load_ok"))
         if not key_ok:
