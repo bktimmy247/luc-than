@@ -1,11 +1,9 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-import collections
 import hashlib
 import html
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -26,35 +24,21 @@ DIRECT_URLS = [
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
-TMP = Path("/tmp/HoiUcKiemThe.apk")
+TMP_APK = Path("/tmp/HoiUcKiemThe.apk")
+TMP_BUNDLE = Path("/tmp/vfx-target.unity3d")
 
-INTEREST_WORDS = (
-    "effect", "vfx", "skill", "particle", "shader", "spine", "sprite",
-    "bundle", "assetbundle", "addressable", "streamingassets", "patch",
-    "update", "manifest", "catalog", "lua", "script", "config", "setting",
-    "audio", "sound", "res/", "assets/", "lib/", ".spr", ".pak"
-)
-
-MEDIA_EXTS = {
-    ".spr", ".pak", ".png", ".jpg", ".jpeg", ".webp", ".ktx", ".ktx2",
-    ".pvr", ".astc", ".dds", ".tga", ".atlas", ".skel", ".spine",
-    ".bundle", ".unity3d", ".asset", ".assets", ".ab", ".bytes",
-    ".prefab", ".mat", ".shader", ".wav", ".ogg", ".mp3", ".bank",
-}
-
-URL_BYTES_RE = re.compile(rb"https?://[^\x00\s\"'<>]{5,500}")
+TARGET_BUNDLE = "assets/Android/Data/Resources/Effect/fightskill/wudang/wd_120_wjgz_b.unity3d"
+SEARCH_TERMS = ["rjhy", "wd_90", "/wudang/", "/shaolin/", "fightskill"]
 
 
 def log(msg: str) -> None:
-    print(f"[apk-probe] {msg}", flush=True)
+    print(f"[vfx-probe] {msg}", flush=True)
 
 
 def stream_download(url: str, dest: Path) -> int:
     req = urllib.request.Request(
         url,
-        headers={
-            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
-        },
+        headers={"User-Agent": "Mozilla/5.0 AppleWebKit/537.36 Chrome/124 Safari/537.36"},
     )
     with urllib.request.urlopen(req, timeout=120) as resp, dest.open("wb") as out:
         total = 0
@@ -64,59 +48,43 @@ def stream_download(url: str, dest: Path) -> int:
                 break
             out.write(chunk)
             total += len(chunk)
-            if total and total % (128 * 1024 * 1024) < 8 * 1024 * 1024:
-                log(f"downloaded {total / 1024 / 1024:.0f} MiB")
         return total
 
 
 def download_apk() -> None:
-    TMP.unlink(missing_ok=True)
+    TMP_APK.unlink(missing_ok=True)
     errors = []
     for url in DIRECT_URLS:
         try:
-            log(f"trying direct Google Drive download: {urllib.parse.urlsplit(url).netloc}")
-            size = stream_download(url, TMP)
+            size = stream_download(url, TMP_APK)
             if size == EXPECTED_SIZE:
-                log("direct download size verified")
+                log(f"download verified: {size} bytes")
                 return
-            errors.append(f"{url}: got {size} bytes")
-            TMP.unlink(missing_ok=True)
+            errors.append(f"direct {urllib.parse.urlsplit(url).netloc}: {size} bytes")
+            TMP_APK.unlink(missing_ok=True)
         except Exception as exc:
-            errors.append(f"{url}: {type(exc).__name__}: {exc}")
-            TMP.unlink(missing_ok=True)
+            errors.append(f"direct: {type(exc).__name__}: {exc}")
+            TMP_APK.unlink(missing_ok=True)
 
-    log("direct download did not yield expected APK; falling back to gdown")
-    try:
-        subprocess.run(
-            [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "gdown"],
-            check=True,
-            timeout=180,
-        )
-        subprocess.run(
-            [sys.executable, "-m", "gdown", "--fuzzy", VIEW_URL, "-O", str(TMP)],
-            check=True,
-            timeout=1200,
-        )
-        size = TMP.stat().st_size
-        if size != EXPECTED_SIZE:
-            raise RuntimeError(f"gdown size mismatch: {size} != {EXPECTED_SIZE}")
-        log("gdown download size verified")
-        return
-    except Exception as exc:
-        errors.append(f"gdown: {type(exc).__name__}: {exc}")
+    log("direct download mismatch; trying gdown")
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "gdown"],
+        check=True,
+        timeout=180,
+    )
+    subprocess.run(
+        [sys.executable, "-m", "gdown", "--fuzzy", VIEW_URL, "-O", str(TMP_APK)],
+        check=True,
+        timeout=1200,
+    )
+    size = TMP_APK.stat().st_size
+    if size != EXPECTED_SIZE:
+        errors.append(f"gdown: {size} bytes")
         raise RuntimeError("APK download failed: " + " | ".join(errors))
+    log(f"gdown verified: {size} bytes")
 
 
-def human_bytes(n: int) -> str:
-    x = float(n)
-    for unit in ("B", "KiB", "MiB", "GiB"):
-        if x < 1024 or unit == "GiB":
-            return f"{x:.2f} {unit}"
-        x /= 1024
-    return str(n)
-
-
-def sha256_file(path: Path) -> str:
+def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
         for chunk in iter(lambda: f.read(8 * 1024 * 1024), b""):
@@ -124,203 +92,236 @@ def sha256_file(path: Path) -> str:
     return h.hexdigest()
 
 
-def sanitize_url(raw: str) -> str | None:
+def safe_name(s: str, fallback: str) -> str:
+    s = re.sub(r"[^A-Za-z0-9._-]+", "_", s).strip("_")
+    return (s or fallback)[:120]
+
+
+def obj_name(data, obj) -> str:
+    for key in ("m_Name", "name"):
+        value = getattr(data, key, None)
+        if isinstance(value, str) and value:
+            return value
     try:
-        p = urllib.parse.urlsplit(raw)
-        if p.scheme not in ("http", "https") or not p.netloc:
-            return None
-        path = p.path[:300]
-        return urllib.parse.urlunsplit((p.scheme, p.netloc, path, "", ""))
+        go_ptr = getattr(data, "m_GameObject", None)
+        if go_ptr is not None:
+            go = go_ptr.read()
+            for key in ("m_Name", "name"):
+                value = getattr(go, key, None)
+                if isinstance(value, str) and value:
+                    return value
     except Exception:
-        return None
+        pass
+    return f"{obj.type.name}_{obj.path_id}"
 
 
-def engine_fingerprints(names: list[str]) -> list[str]:
-    lows = [n.lower() for n in names]
-    joined = "\n".join(lows)
-    found = []
-    if "libunity.so" in joined or "assets/bin/data/" in joined or "global-metadata.dat" in joined:
-        found.append("Unity")
-    if "libil2cpp.so" in joined:
-        found.append("Unity IL2CPP")
-    if "libue4.so" in joined or ".ucas" in joined or ".utoc" in joined:
-        found.append("Unreal Engine")
-    if "libcocos2dcpp.so" in joined or "cocos2d" in joined:
-        found.append("Cocos2d-x")
-    if any(n.endswith(".skel") or n.endswith(".atlas") or "/spine/" in n for n in lows):
-        found.append("Spine assets")
-    return found
-
-
-def read_urls_from_member(zf: zipfile.ZipFile, info: zipfile.ZipInfo, cap: int = 300) -> set[str]:
-    result: set[str] = set()
-    try:
-        with zf.open(info) as f:
-            data = f.read()
-    except Exception:
-        return result
-    for m in URL_BYTES_RE.finditer(data):
-        raw = m.group().decode("utf-8", "ignore")
-        clean = sanitize_url(raw)
-        if clean:
-            result.add(clean)
-            if len(result) >= cap:
+def simplify(value, depth=0):
+    if depth > 4:
+        return "<depth-cap>"
+    if value is None or isinstance(value, (bool, int, float, str)):
+        if isinstance(value, str) and len(value) > 1000:
+            return value[:1000] + "..."
+        return value
+    if isinstance(value, bytes):
+        return f"<bytes:{len(value)}>"
+    if isinstance(value, dict):
+        out = {}
+        for idx, (k, v) in enumerate(value.items()):
+            if idx >= 120:
+                out["<truncated>"] = f"{len(value)-120} more keys"
                 break
-    return result
+            out[str(k)] = simplify(v, depth + 1)
+        return out
+    if isinstance(value, (list, tuple)):
+        vals = [simplify(v, depth + 1) for v in value[:120]]
+        if len(value) > 120:
+            vals.append(f"<{len(value)-120} more>")
+        return vals
+    return str(value)[:500]
+
+
+def export_unity_bundle(bundle_path: Path, out_dir: Path) -> dict:
+    log("installing UnityPy/Pillow")
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "UnityPy", "Pillow"],
+        check=True,
+        timeout=300,
+    )
+    import UnityPy
+    from PIL import Image, ImageOps, ImageDraw
+
+    env = UnityPy.load(str(bundle_path))
+    objects = list(env.objects)
+    type_counts = {}
+    entries = []
+    exported = []
+
+    export_dir = out_dir / "textures"
+    export_dir.mkdir(parents=True, exist_ok=True)
+
+    for idx, obj in enumerate(objects):
+        typ = obj.type.name
+        type_counts[typ] = type_counts.get(typ, 0) + 1
+        item = {"path_id": obj.path_id, "type": typ}
+        try:
+            data = obj.read()
+            name = obj_name(data, obj)
+            item["name"] = name
+
+            if typ in ("Texture2D", "Sprite"):
+                image = getattr(data, "image", None)
+                if image is not None:
+                    image = image.convert("RGBA")
+                    filename = f"{idx:03d}_{typ}_{safe_name(name, str(obj.path_id))}.png"
+                    dest = export_dir / filename
+                    image.save(dest)
+                    item["image"] = f"textures/{filename}"
+                    item["width"], item["height"] = image.size
+                    exported.append((filename, image.copy(), typ, name))
+
+            if typ in (
+                "ParticleSystem", "ParticleSystemRenderer", "Material",
+                "AnimationClip", "AnimatorController", "GameObject",
+                "MonoBehaviour", "MeshRenderer", "SkinnedMeshRenderer"
+            ):
+                try:
+                    tree = obj.read_typetree()
+                    item["typetree"] = simplify(tree)
+                except Exception as exc:
+                    item["typetree_error"] = f"{type(exc).__name__}: {exc}"
+        except Exception as exc:
+            item["read_error"] = f"{type(exc).__name__}: {exc}"
+
+        entries.append(item)
+
+    # Contact sheet of actual textures/sprites, for quick visual inspection.
+    thumbs = []
+    for filename, image, typ, name in exported[:80]:
+        im = image.copy()
+        im.thumbnail((180, 180))
+        tile = Image.new("RGBA", (220, 230), (24, 24, 28, 255))
+        x = (220 - im.width) // 2
+        y = 10 + (180 - im.height) // 2
+        tile.alpha_composite(im, (x, y))
+        draw = ImageDraw.Draw(tile)
+        label = f"{typ}: {name}"[:32]
+        draw.text((8, 198), label, fill=(240, 240, 240, 255))
+        thumbs.append(tile)
+
+    if thumbs:
+        cols = 4
+        rows = (len(thumbs) + cols - 1) // cols
+        sheet = Image.new("RGBA", (cols * 220, rows * 230), (12, 12, 16, 255))
+        for i, tile in enumerate(thumbs):
+            sheet.alpha_composite(tile, ((i % cols) * 220, (i // cols) * 230))
+        sheet.save(out_dir / "contact-sheet.png")
+
+    return {
+        "bundle": TARGET_BUNDLE,
+        "bundle_bytes": bundle_path.stat().st_size,
+        "object_count": len(objects),
+        "type_counts": dict(sorted(type_counts.items(), key=lambda kv: (-kv[1], kv[0]))),
+        "exported_image_count": len(exported),
+        "objects": entries,
+    }
 
 
 def main() -> None:
     start = time.time()
-    DIST.mkdir(parents=True, exist_ok=True)
-    for p in DIST.iterdir():
-        if p.is_dir():
-            shutil.rmtree(p)
-        else:
-            p.unlink()
+    if DIST.exists():
+        shutil.rmtree(DIST)
+    DIST.mkdir(parents=True)
+    out_dir = DIST / "vfx"
+    out_dir.mkdir()
 
     download_apk()
-    actual_size = TMP.stat().st_size
-    digest = sha256_file(TMP)
-    log(f"APK SHA-256 {digest}")
+    apk_hash = sha256(TMP_APK)
 
-    with zipfile.ZipFile(TMP) as zf:
-        infos = [i for i in zf.infolist() if not i.is_dir()]
-        names = [i.filename for i in infos]
-        engines = engine_fingerprints(names)
-        ext_count = collections.Counter()
-        ext_bytes = collections.Counter()
-        top_count = collections.Counter()
-        top_bytes = collections.Counter()
-        interesting = []
-        media = []
-        native_libs = []
-        urls: set[str] = set()
-
-        for info in infos:
-            name = info.filename
-            low = name.lower()
-            ext = Path(name).suffix.lower() or "<none>"
-            top = name.split("/", 1)[0]
-            ext_count[ext] += 1
-            ext_bytes[ext] += info.file_size
-            top_count[top] += 1
-            top_bytes[top] += info.file_size
-
-            if any(w in low for w in INTEREST_WORDS):
-                interesting.append(info)
-            if ext in MEDIA_EXTS:
-                media.append(info)
-            if low.startswith("lib/") and low.endswith(".so"):
-                native_libs.append(info)
-
-        # Scan only DEX + native libraries for URL/CDN/patch clues.
-        scan_targets = [
-            i for i in infos
-            if (Path(i.filename).name.startswith("classes") and i.filename.lower().endswith(".dex"))
-            or (i.filename.lower().startswith("lib/") and i.filename.lower().endswith(".so"))
-        ]
-        for idx, info in enumerate(scan_targets):
-            if info.file_size > 250 * 1024 * 1024:
-                continue
-            urls |= read_urls_from_member(zf, info, cap=2000)
-            if idx % 10 == 0:
-                log(f"URL scan {idx + 1}/{len(scan_targets)}")
-
-        largest = sorted(infos, key=lambda x: x.file_size, reverse=True)[:100]
-        media_ext_count = collections.Counter(Path(i.filename).suffix.lower() or "<none>" for i in media)
-        media_ext_bytes = collections.Counter()
-        for i in media:
-            media_ext_bytes[Path(i.filename).suffix.lower() or "<none>"] += i.file_size
-
-        report = {
-            "source": {
-                "drive_file_id": FILE_ID,
-                "expected_bytes": EXPECTED_SIZE,
-                "actual_bytes": actual_size,
-                "sha256": digest,
-            },
-            "zip_entries": len(infos),
-            "engine_fingerprints": engines,
-            "native_library_count": len(native_libs),
-            "interesting_path_count": len(interesting),
-            "media_asset_count": len(media),
-            "url_count": len(urls),
-            "elapsed_seconds": round(time.time() - start, 2),
-            "top_level": [
-                {"name": k, "files": top_count[k], "bytes": top_bytes[k]}
-                for k in sorted(top_count, key=lambda k: top_bytes[k], reverse=True)
-            ],
-            "extensions": [
-                {"ext": k, "files": ext_count[k], "bytes": ext_bytes[k]}
-                for k in sorted(ext_count, key=lambda k: ext_bytes[k], reverse=True)[:80]
-            ],
-            "media_extensions": [
-                {"ext": k, "files": media_ext_count[k], "bytes": media_ext_bytes[k]}
-                for k in sorted(media_ext_count, key=lambda k: media_ext_bytes[k], reverse=True)
-            ],
-            "largest_entries": [
-                {"path": i.filename, "bytes": i.file_size, "compressed_bytes": i.compress_size}
-                for i in largest
-            ],
-            "native_libraries": [
-                {"path": i.filename, "bytes": i.file_size, "compressed_bytes": i.compress_size}
-                for i in native_libs
-            ],
-            "interesting_paths": [
-                {"path": i.filename, "bytes": i.file_size}
-                for i in sorted(interesting, key=lambda x: x.file_size, reverse=True)[:8000]
-            ],
-            "urls": sorted(urls)[:5000],
+    with zipfile.ZipFile(TMP_APK) as zf:
+        names = [i.filename for i in zf.infolist() if not i.is_dir()]
+        searches = {
+            term: [n for n in names if term.lower() in n.lower()]
+            for term in SEARCH_TERMS
         }
+        info = zf.getinfo(TARGET_BUNDLE)
+        with zf.open(info) as src, TMP_BUNDLE.open("wb") as dst:
+            shutil.copyfileobj(src, dst)
+        log(f"extracted target bundle {TARGET_BUNDLE} ({info.file_size} bytes)")
 
-    (DIST / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    bundle_report = export_unity_bundle(TMP_BUNDLE, out_dir)
+    report = {
+        "apk": {
+            "bytes": TMP_APK.stat().st_size,
+            "sha256": apk_hash,
+            "zip_asset_search": searches,
+        },
+        "vfx": bundle_report,
+        "elapsed_seconds": round(time.time() - start, 2),
+    }
+    (DIST / "vfx-analysis.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
 
-    rows = "\n".join(
-        f"<tr><td><code>{html.escape(x['path'])}</code></td><td>{human_bytes(x['bytes'])}</td></tr>"
-        for x in report["largest_entries"][:60]
+    objects = bundle_report["objects"]
+    component_rows = []
+    for item in objects:
+        component_rows.append(
+            f"<tr><td>{item['path_id']}</td><td>{html.escape(item['type'])}</td>"
+            f"<td>{html.escape(str(item.get('name','')))}</td>"
+            f"<td>{html.escape(str(item.get('width','')))}x{html.escape(str(item.get('height','')))}</td></tr>"
+        )
+
+    img_cards = []
+    for item in objects:
+        if item.get("image"):
+            img_cards.append(
+                f"<figure><img src='/vfx/{html.escape(item['image'])}' loading='lazy'>"
+                f"<figcaption>{html.escape(item['type'])}: {html.escape(str(item.get('name','')))} "
+                f"({item.get('width','?')}×{item.get('height','?')})</figcaption></figure>"
+            )
+
+    type_list = "".join(
+        f"<li><code>{html.escape(k)}</code>: {v}</li>"
+        for k, v in bundle_report["type_counts"].items()
     )
-    media_rows = "\n".join(
-        f"<tr><td><code>{html.escape(x['ext'])}</code></td><td>{x['files']}</td><td>{human_bytes(x['bytes'])}</td></tr>"
-        for x in report["media_extensions"]
+    rjhy_list = "".join(
+        f"<li><code>{html.escape(p)}</code></li>"
+        for p in searches.get("rjhy", [])[:200]
     )
-    urls_html = "\n".join(f"<li><code>{html.escape(u)}</code></li>" for u in report["urls"][:300])
+    wd90_list = "".join(
+        f"<li><code>{html.escape(p)}</code></li>"
+        for p in searches.get("wd_90", [])[:300]
+    )
 
     page = f"""<!doctype html>
-<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hồi Ức Kiếm Thế APK static probe</title>
+<title>Kiếm Thế mobile — real VFX bundle probe</title>
 <style>
-body{{font-family:system-ui,sans-serif;max-width:1200px;margin:32px auto;padding:0 20px;line-height:1.5}}
-code{{overflow-wrap:anywhere}} table{{border-collapse:collapse;width:100%}} th,td{{border:1px solid #ccc;padding:6px;text-align:left}}
-.ok{{font-weight:700}} .muted{{opacity:.7}}
+body{{font-family:system-ui,sans-serif;background:#111218;color:#eee;max-width:1300px;margin:auto;padding:24px}}
+a{{color:#8fc7ff}} code{{overflow-wrap:anywhere}} table{{border-collapse:collapse;width:100%}} td,th{{border:1px solid #444;padding:6px}}
+.gallery{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}}
+figure{{margin:0;background:#1b1d26;padding:10px;border-radius:8px}} img{{width:100%;height:220px;object-fit:contain;background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 50%/20px 20px}} figcaption{{font-size:12px;overflow-wrap:anywhere}}
 </style>
-<h1>Hồi Ức Kiếm Thế APK — static probe</h1>
-<p class="ok">Static only: APK was downloaded, hashed and read as ZIP. Nothing from the APK was executed.</p>
-<ul>
-<li>Bytes: {actual_size:,}</li>
-<li>SHA-256: <code>{digest}</code></li>
-<li>ZIP entries: {len(infos):,}</li>
-<li>Engine: {html.escape(", ".join(engines) if engines else "not identified from paths")}</li>
-<li>Native libs: {len(native_libs)}</li>
-<li>Interesting paths: {len(interesting):,}</li>
-<li>Media-like assets: {len(media):,}</li>
-<li>URLs/CDN clues: {len(urls):,}</li>
-<li>Elapsed: {report["elapsed_seconds"]} s</li>
-</ul>
-<p><a href="/report.json">Full JSON report</a></p>
-<h2>Media/resource extensions</h2>
-<table><tr><th>Ext</th><th>Files</th><th>Bytes</th></tr>{media_rows}</table>
-<h2>Largest APK entries</h2>
-<table><tr><th>Path</th><th>Bytes</th></tr>{rows}</table>
-<h2>URLs / CDN / patch clues</h2>
-<ul>{urls_html}</ul>
-<p class="muted">Temporary research preview. No APK bytes are served.</p>
-</html>"""
+<h1>Real VFX bundle probe — Hồi Ức Kiếm Thế Mobile</h1>
+<p><b>Static extraction only.</b> Nothing from the APK was executed.</p>
+<p>APK SHA-256: <code>{apk_hash}</code></p>
+<p>Target: <code>{TARGET_BUNDLE}</code> ({bundle_report['bundle_bytes']:,} bytes)</p>
+<p>Unity objects: {bundle_report['object_count']} · exported Texture2D/Sprite: {bundle_report['exported_image_count']}</p>
+<p><a href="/vfx-analysis.json">Full object/type-tree JSON</a> · <a href="/vfx/contact-sheet.png">Contact sheet</a></p>
+<h2>Object types</h2><ul>{type_list}</ul>
+<h2>Actual textures/sprites from this VFX bundle</h2>
+<div class="gallery">{''.join(img_cards)}</div>
+<h2>Objects/components</h2>
+<table><tr><th>PathID</th><th>Type</th><th>Name/GameObject</th><th>Image</th></tr>{''.join(component_rows)}</table>
+<h2>Exact APK matches: rjhy</h2><ul>{rjhy_list or '<li>none</li>'}</ul>
+<h2>Exact APK matches: wd_90</h2><ul>{wd90_list or '<li>none</li>'}</ul>
+"""
     (DIST / "index.html").write_text(page, encoding="utf-8")
 
-    TMP.unlink(missing_ok=True)
-    log("probe complete; APK temp file removed")
+    TMP_BUNDLE.unlink(missing_ok=True)
+    TMP_APK.unlink(missing_ok=True)
+    log("target VFX analysis complete; temp APK removed")
 
 
 if __name__ == "__main__":
