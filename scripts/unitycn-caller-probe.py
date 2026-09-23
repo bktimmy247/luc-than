@@ -1,0 +1,384 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import bisect
+import hashlib
+import json
+import os
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import traceback
+import urllib.parse
+import urllib.request
+import zipfile
+from pathlib import Path
+
+FILE_ID = "1AE1YRl6lLdxu2ZS_f_COWGwthKphwIVY"
+EXPECTED_SIZE = 774_711_818
+DIRECT_URLS = [
+    f"https://drive.usercontent.google.com/download?id={FILE_ID}&export=download&confirm=t",
+    f"https://drive.google.com/uc?export=download&confirm=t&id={FILE_ID}",
+]
+VIEW_URL = f"https://drive.google.com/file/d/{FILE_ID}/view?usp=drivesdk"
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "dist"
+APK = Path("/tmp/HoiUcKiemThe.apk")
+METADATA = Path("/tmp/global-metadata.dat")
+IL2CPP = Path("/tmp/libil2cpp.so")
+UNITY = Path("/tmp/libunity.so")
+DUMPER = Path("/tmp/Il2CppDumper-Python")
+DUMP = Path("/tmp/il2cpp-dump")
+DEPS = Path("/tmp/il2cppdumperdeps")
+GLOBAL_METADATA_PATH = "assets/bin/Data/Managed/Metadata/global-metadata.dat"
+
+RESULT = {
+    "mode": "unitycn-caller-only",
+    "apk": {},
+    "target_header": {},
+    "native_inventory": [],
+    "markers": {},
+    "dumper": {},
+    "callgraph": {},
+    "errors": [],
+}
+
+
+def write_result():
+    DIST.mkdir(parents=True, exist_ok=True)
+    (DIST / "result.json").write_text(json.dumps(RESULT, ensure_ascii=False, indent=2), encoding="utf-8")
+    (DIST / "index.html").write_text(
+        "<!doctype html><meta charset=utf-8><title>UnityCN caller probe</title>"
+        "<pre id=o></pre><script>fetch('result.json').then(r=>r.json()).then(x=>"
+        "o.textContent=JSON.stringify(x,null,2))</script>",
+        encoding="utf-8",
+    )
+
+
+def stream_download(url: str, dest: Path):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 Chrome/124"})
+    with urllib.request.urlopen(req, timeout=180) as resp, dest.open("wb") as out:
+        total = 0
+        while True:
+            b = resp.read(8 * 1024 * 1024)
+            if not b:
+                break
+            out.write(b)
+            total += len(b)
+        return total
+
+
+def download_apk():
+    APK.unlink(missing_ok=True)
+    errors = []
+    for url in DIRECT_URLS:
+        try:
+            size = stream_download(url, APK)
+            if size == EXPECTED_SIZE:
+                return
+            errors.append(f"{urllib.parse.urlsplit(url).netloc}:{size}")
+        except Exception as exc:
+            errors.append(f"{urllib.parse.urlsplit(url).netloc}:{type(exc).__name__}:{exc}")
+        APK.unlink(missing_ok=True)
+
+    gdown_deps = Path("/tmp/gdown-deps")
+    shutil.rmtree(gdown_deps, ignore_errors=True)
+    gdown_deps.mkdir(parents=True)
+    install = subprocess.run(
+        [
+            sys.executable, "-m", "pip", "install", "--quiet",
+            "--disable-pip-version-check", "--no-cache-dir",
+            "--target", str(gdown_deps), "gdown",
+        ],
+        stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=240,
+    )
+    if install.returncode != 0:
+        raise RuntimeError("gdown install failed: " + install.stdout[-3000:])
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(gdown_deps) + ((":" + env["PYTHONPATH"]) if env.get("PYTHONPATH") else "")
+    proc = subprocess.run(
+        [sys.executable, "-m", "gdown", "--fuzzy", VIEW_URL, "-O", str(APK)],
+        env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=1200,
+    )
+    if proc.returncode != 0 or not APK.exists() or APK.stat().st_size != EXPECTED_SIZE:
+        raise RuntimeError("APK download failed: " + " | ".join(errors) + " | " + proc.stdout[-3000:])
+
+
+def sha256(path: Path):
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for b in iter(lambda: f.read(8 * 1024 * 1024), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def extract():
+    with zipfile.ZipFile(APK) as zf:
+        names = [x.filename for x in zf.infolist() if not x.is_dir()]
+        native = []
+        for n in names:
+            low = n.lower()
+            if low.startswith("lib/") and low.endswith(".so"):
+                i = zf.getinfo(n)
+                native.append({"path": n, "bytes": i.file_size, "compressed_bytes": i.compress_size})
+        native.sort(key=lambda x: (0 if "arm64-v8a" in x["path"].lower() else 1, x["path"]))
+        RESULT["native_inventory"] = native
+
+        with zf.open(GLOBAL_METADATA_PATH) as src, METADATA.open("wb") as dst:
+            shutil.copyfileobj(src, dst)
+
+        def pick(suffix: str):
+            found = [n for n in names if n.lower().endswith(suffix)]
+            found.sort(key=lambda n: (0 if "arm64-v8a" in n.lower() else 1, len(n), n))
+            return found[0] if found else None
+
+        il2cpp_name = pick("/libil2cpp.so")
+        unity_name = pick("/libunity.so")
+        if not il2cpp_name:
+            raise FileNotFoundError("libil2cpp.so missing")
+        with zf.open(il2cpp_name) as src, IL2CPP.open("wb") as dst:
+            shutil.copyfileobj(src, dst)
+        if unity_name:
+            with zf.open(unity_name) as src, UNITY.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
+
+        target = "assets/Android/Data/Resources/Effect/fightskill/wudang/wd_90_rjhy_a.unity3d"
+        raw = zf.read(target)[:160]
+        RESULT["target_header"] = {"path": target, "hex": raw.hex()}
+        RESULT["apk"].update({
+            "metadata_bytes": METADATA.stat().st_size,
+            "libil2cpp_path": il2cpp_name,
+            "libil2cpp_bytes": IL2CPP.stat().st_size,
+            "libunity_path": unity_name,
+            "libunity_bytes": UNITY.stat().st_size if UNITY.exists() else None,
+        })
+
+
+def marker_scan(path: Path, terms):
+    data = path.read_bytes()
+    lower = data.lower()
+    out = []
+    for term in terms:
+        needle = term.lower()
+        start = 0
+        count = 0
+        while count < 30:
+            pos = lower.find(needle, start)
+            if pos < 0:
+                break
+            lo = max(0, pos - 160)
+            hi = min(len(data), pos + len(term) + 400)
+            chunk = data[lo:hi]
+            out.append({
+                "term": term.decode("ascii", "replace"),
+                "offset": pos,
+                "context_ascii": "".join(chr(x) if 32 <= x <= 126 else "." for x in chunk),
+            })
+            start = pos + 1
+            count += 1
+    return out
+
+
+def run_dumper():
+    info = {"ok": False}
+    try:
+        shutil.rmtree(DUMPER, ignore_errors=True)
+        shutil.rmtree(DUMP, ignore_errors=True)
+        shutil.rmtree(DEPS, ignore_errors=True)
+        DUMP.mkdir(parents=True)
+        DEPS.mkdir(parents=True)
+
+        clone = subprocess.run(
+            ["git", "clone", "--depth", "1", "https://github.com/springmusk026/Il2CppDumper-Python.git", str(DUMPER)],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=180,
+        )
+        info["clone_returncode"] = clone.returncode
+        info["clone_output"] = clone.stdout[-5000:]
+        if clone.returncode:
+            raise RuntimeError("dumper clone failed")
+
+        install = subprocess.run(
+            [
+                sys.executable, "-m", "pip", "install", "--quiet",
+                "--disable-pip-version-check", "--no-cache-dir",
+                "--target", str(DEPS), "-r", str(DUMPER / "requirements.txt"),
+            ],
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=240,
+        )
+        info["install_returncode"] = install.returncode
+        info["install_output"] = install.stdout[-5000:]
+        if install.returncode:
+            raise RuntimeError("dumper deps install failed")
+
+        env = dict(os.environ)
+        pp = [str(DUMPER), str(DEPS)]
+        if env.get("PYTHONPATH"):
+            pp.append(env["PYTHONPATH"])
+        env["PYTHONPATH"] = ":".join(pp)
+
+        proc = subprocess.run(
+            [sys.executable, "-m", "il2cpp_dumper_py", str(IL2CPP), str(METADATA), str(DUMP)],
+            cwd=str(DUMPER), env=env,
+            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=720,
+        )
+        info["returncode"] = proc.returncode
+        info["output"] = proc.stdout[-30000:]
+        info["output_files"] = sorted(str(p.relative_to(DUMP)) for p in DUMP.rglob("*") if p.is_file())[:100]
+        if proc.returncode:
+            raise RuntimeError("dumper command failed")
+
+        script = DUMP / "script.json"
+        if not script.exists():
+            raise FileNotFoundError("script.json missing")
+        payload = json.loads(script.read_text(encoding="utf-8"))
+        methods = payload.get("ScriptMethod", [])
+        exact = []
+        related = []
+        for row in methods:
+            name = str(row.get("Name", ""))
+            type_sig = str(row.get("TypeSignature", ""))
+            sig = str(row.get("Signature", ""))
+            low = (name + " " + type_sig + " " + sig).lower()
+            item = {
+                "Address": row.get("Address"),
+                "Name": name,
+                "TypeSignature": type_sig,
+                "Signature": sig,
+            }
+            if "setassetbundledecryptkey" in low:
+                exact.append(item)
+            elif "assetbundle" in low and ("decrypt" in low or "key" in low):
+                related.append(item)
+
+        info["method_count"] = len(methods)
+        info["setter_methods"] = exact
+        info["related_methods"] = related[:100]
+        info["ok"] = True
+        return info, payload
+    except Exception as exc:
+        info["error"] = f"{type(exc).__name__}: {exc}"
+        info["traceback"] = traceback.format_exc()[-10000:]
+        return info, None
+
+
+def sign_extend(v: int, bits: int):
+    sign = 1 << (bits - 1)
+    return (v & (sign - 1)) - (v & sign)
+
+
+def parse_exec_sections(path: Path):
+    data = path.read_bytes()
+    if data[:4] != b"\x7fELF" or data[4] != 2 or data[5] != 1:
+        raise ValueError("expected little-endian ELF64")
+    shoff = struct.unpack_from("<Q", data, 0x28)[0]
+    shentsize = struct.unpack_from("<H", data, 0x3A)[0]
+    shnum = struct.unpack_from("<H", data, 0x3C)[0]
+    shstrndx = struct.unpack_from("<H", data, 0x3E)[0]
+    secs = []
+    for i in range(shnum):
+        off = shoff + i * shentsize
+        name, typ = struct.unpack_from("<II", data, off)
+        flags, addr, foff, size = struct.unpack_from("<QQQQ", data, off + 8)
+        secs.append({"name_off": name, "type": typ, "flags": flags, "addr": addr, "offset": foff, "size": size})
+    shstr = secs[shstrndx]
+    names = data[shstr["offset"]:shstr["offset"] + shstr["size"]]
+    for s in secs:
+        end = names.find(b"\x00", s["name_off"])
+        s["name"] = names[s["name_off"]:end if end >= 0 else len(names)].decode("utf-8", "replace")
+    return data, [s for s in secs if s["type"] == 1 and (s["flags"] & 4) and s["size"] >= 4]
+
+
+def find_callers(script_payload):
+    methods = []
+    for row in script_payload.get("ScriptMethod", []):
+        try:
+            addr = int(row.get("Address", 0))
+        except Exception:
+            continue
+        if addr <= 0:
+            continue
+        methods.append({
+            "address": addr,
+            "name": str(row.get("Name", "")),
+            "signature": str(row.get("Signature", "")),
+            "type_signature": str(row.get("TypeSignature", "")),
+        })
+    methods.sort(key=lambda x: x["address"])
+    starts = [x["address"] for x in methods]
+    targets = [m for m in methods if "setassetbundledecryptkey" in (m["name"] + " " + m["signature"] + " " + m["type_signature"]).lower()]
+    target_by_addr = {m["address"]: m for m in targets}
+
+    def owner(pc):
+        i = bisect.bisect_right(starts, pc) - 1
+        return methods[i] if i >= 0 else None
+
+    blob, secs = parse_exec_sections(IL2CPP)
+    calls = []
+    for sec in secs:
+        start = sec["offset"]
+        end = min(len(blob), start + sec["size"])
+        usable = end - ((end - start) % 4)
+        for off in range(start, usable, 4):
+            insn = struct.unpack_from("<I", blob, off)[0]
+            if insn & 0xFC000000 != 0x94000000:
+                continue
+            pc = sec["addr"] + (off - start)
+            imm26 = insn & 0x03FFFFFF
+            target = pc + sign_extend(imm26 << 2, 28)
+            if target not in target_by_addr:
+                continue
+            calls.append({
+                "call_rva": pc,
+                "call_rva_hex": f"0x{pc:X}",
+                "target_rva": target,
+                "target": target_by_addr[target],
+                "caller": owner(pc),
+            })
+    return {"targets": targets, "calls": calls, "caller_count": len(calls)}
+
+
+def main():
+    try:
+        DIST.mkdir(parents=True, exist_ok=True)
+        download_apk()
+        RESULT["apk"] = {
+            "bytes": APK.stat().st_size,
+            "sha256": sha256(APK),
+        }
+        write_result()
+
+        extract()
+        terms = [
+            b"SetAssetBundleDecryptKey",
+            b"AssetBundleDecryptKey",
+            b"AssetBundle",
+            b"UnityCN",
+            b"Decrypt",
+            b"Encrypt",
+        ]
+        RESULT["markers"]["metadata"] = marker_scan(METADATA, terms)
+        RESULT["markers"]["libil2cpp"] = marker_scan(IL2CPP, terms)
+        if UNITY.exists():
+            RESULT["markers"]["libunity"] = marker_scan(UNITY, terms)
+        write_result()
+
+        dumper, payload = run_dumper()
+        RESULT["dumper"] = dumper
+        write_result()
+
+        if payload:
+            RESULT["callgraph"] = find_callers(payload)
+        write_result()
+    except Exception as exc:
+        RESULT["errors"].append({
+            "error": f"{type(exc).__name__}: {exc}",
+            "traceback": traceback.format_exc(),
+        })
+        write_result()
+
+
+if __name__ == "__main__":
+    main()
