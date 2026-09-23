@@ -1,0 +1,56 @@
+name: APK VFX research capture
+
+on:
+  pull_request:
+    branches:
+      - research/apk-probe-ci-base-20260923
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: write
+  pull-requests: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Clone PR head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          git clone --branch "${HEAD_REF}" --single-branch "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" repo
+
+      - name: Run static APK VFX probe
+        run: |
+          set -euo pipefail
+          cd repo
+          python3 scripts/apk-probe-vercel.py
+
+      - name: Capture probe result back to sandbox branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          cd repo
+          mkdir -p research/apk-vfx-probe
+          cp dist/result.json research/apk-vfx-probe/result.json
+          cp dist/index.html research/apk-vfx-probe/index.html
+          if [ -f dist/contact-sheet.png ]; then
+            cp dist/contact-sheet.png research/apk-vfx-probe/contact-sheet.png
+          else
+            rm -f research/apk-vfx-probe/contact-sheet.png
+          fi
+          find dist -maxdepth 1 -type f -name 'stage-*.txt' -exec cp {} research/apk-vfx-probe/ \;
+          git config user.name "luc-than-research-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add research/apk-vfx-probe
+          if git diff --cached --quiet; then
+            echo "No probe result changes"
+            exit 0
+          fi
+          git commit -m "research: capture APK VFX probe result [skip ci]"
+          git push origin HEAD:"${HEAD_REF}"
