@@ -166,6 +166,74 @@ def object_name(data, obj) -> str:
     return f"{obj.type.name}_{obj.path_id}"
 
 
+def find_unitycn_key_from_global_metadata(metadata_path: Path, key_sig: bytes, data_sig: bytes, archive_mgr):
+    data = metadata_path.read_bytes()
+    candidates = []
+    meta = {}
+
+    # Standard IL2CPP global metadata header:
+    # sanity, version, stringLiteralOffset, stringLiteralSize,
+    # stringLiteralDataOffset, stringLiteralDataSize, stringOffset, stringSize.
+    if len(data) >= 32:
+        import struct
+        vals = struct.unpack_from("<8I", data, 0)
+        sanity, version, lit_off, lit_size, lit_data_off, lit_data_size, str_off, str_size = vals
+        meta.update({
+            "sanity_hex": f"{sanity:08x}",
+            "version": version,
+            "string_literal_offset": lit_off,
+            "string_literal_size": lit_size,
+            "string_literal_data_offset": lit_data_off,
+            "string_literal_data_size": lit_data_size,
+            "string_offset": str_off,
+            "string_size": str_size,
+        })
+
+        if sanity == 0xFAB11BAF and 0 <= lit_off < len(data) and 0 <= lit_data_off < len(data):
+            end = min(len(data), lit_off + lit_size)
+            for pos in range(lit_off, end - 7, 8):
+                length, data_index = struct.unpack_from("<II", data, pos)
+                if length != 16:
+                    continue
+                s = lit_data_off + data_index
+                e = s + 16
+                if s >= lit_data_off and e <= min(len(data), lit_data_off + lit_data_size):
+                    candidates.append(data[s:e])
+
+        # Also inspect null-terminated metadata name/string table for exact 16-byte candidates.
+        if sanity == 0xFAB11BAF and 0 <= str_off < len(data):
+            table = data[str_off:min(len(data), str_off + str_size)]
+            for raw in table.split(bytes([0])):
+                if len(raw) == 16:
+                    candidates.append(raw)
+
+    # Stable dedupe, then verify cryptographically by decrypting the known UnityCN signature.
+    seen = set()
+    unique = []
+    for cand in candidates:
+        if cand in seen:
+            continue
+        seen.add(cand)
+        unique.append(cand)
+
+    meta["candidate_count"] = len(unique)
+    meta["candidate_preview_hex"] = [x.hex() for x in unique[:50]]
+
+    for cand in unique:
+        try:
+            sig = archive_mgr.decrypt_key(key_sig, data_sig, cand)
+        except Exception:
+            continue
+        if sig == archive_mgr.UNITY3D_SIGNATURE:
+            meta["matched_key_hex"] = cand.hex()
+            try:
+                meta["matched_key_text"] = cand.decode("utf-8")
+            except Exception:
+                meta["matched_key_text"] = None
+            return cand, meta
+
+    return None, meta
+
 def main() -> None:
     start = time.time()
     if DIST.exists():
@@ -279,7 +347,7 @@ def main() -> None:
             raw = TMP_BUNDLE.read_bytes()
 
             def read_cstr(data: bytes, pos: int):
-                end = data.index(b"\\x00", pos)
+                end = data.index(bytes([0]), pos)
                 return data[pos:end].decode("ascii", "replace"), end + 1
 
             pos = 0
@@ -317,12 +385,26 @@ def main() -> None:
                 "raw_0_256_hex": raw[:256].hex(),
             }
 
-            key = ArchiveStorageManager.brute_force_key(
-                str(TMP_GLOBAL_METADATA),
+            key, metadata_probe = find_unitycn_key_from_global_metadata(
+                TMP_GLOBAL_METADATA,
                 key_sig,
                 data_sig,
-                verbose=False,
+                ArchiveStorageManager,
             )
+            RESULT["unity"]["metadata_key_probe"] = metadata_probe
+
+            # Conservative fallback: UnityPy's own overlapping word-candidate scan.
+            if not key:
+                key = ArchiveStorageManager.brute_force_key(
+                    str(TMP_GLOBAL_METADATA),
+                    key_sig,
+                    data_sig,
+                    verbose=False,
+                )
+                RESULT["unity"]["key_source"] = "unitypy-bruteforce" if key else None
+            else:
+                RESULT["unity"]["key_source"] = "il2cpp-string-literals"
+
             RESULT["unity"]["cn_key_found"] = key.decode("ascii", "replace") if key else None
             RESULT["unity"]["cn_key_hex"] = key.hex() if key else None
 
