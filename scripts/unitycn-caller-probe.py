@@ -616,6 +616,47 @@ def write_compact(payload=None):
     )
 
 
+def write_awake_probe(payload=None):
+    out = {
+        "apk": RESULT.get("apk", {}),
+        "native_inventory": RESULT.get("native_inventory", []),
+        "errors": RESULT.get("errors", []),
+        "methods": [],
+    }
+    if payload:
+        selected = analyze_selected_method_calls(payload)
+        keep = []
+        for item in selected:
+            typ = item.get("type_signature")
+            name = item.get("name")
+            if (
+                (typ == "MainGame" and name == "Awake")
+                or (
+                    typ == "TStudio.HUKT.Loader.ResourceLoader"
+                    and name == "LoadAssetBundle"
+                )
+                or (
+                    typ == "TStudio.HUKT.Utilities.KTResourceCrypto"
+                    and name == "SetKey"
+                )
+            ):
+                keep.append({
+                    "type_signature": typ,
+                    "name": name,
+                    "signature": item.get("signature"),
+                    "address": item.get("address"),
+                    "address_hex": item.get("address_hex"),
+                    "size": item.get("size"),
+                    "code_hex": item.get("code_hex"),
+                    "direct_calls": item.get("direct_calls", []),
+                    "data_refs": item.get("data_refs", []),
+                })
+        out["methods"] = keep
+    (DIST / "awake.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+
 def main():
     try:
         DIST.mkdir(parents=True, exist_ok=True)
@@ -647,6 +688,7 @@ def main():
 
         if payload:
             RESULT["callgraph"] = find_callers(payload)
+        write_awake_probe(payload)
         write_compact(payload)
         write_result()
     except Exception as exc:
@@ -654,6 +696,7 @@ def main():
             "error": f"{type(exc).__name__}: {exc}",
             "traceback": traceback.format_exc(),
         })
+        write_awake_probe(None)
         write_compact(None)
         write_result()
 
