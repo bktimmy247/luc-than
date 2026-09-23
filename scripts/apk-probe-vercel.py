@@ -30,6 +30,8 @@ TMP_BUNDLE = Path("/tmp/vfx-target.unity3d")
 TMP_BUNDLE_PATCHED = Path("/tmp/vfx-target-legacycn.unity3d")
 TMP_GLOBAL_METADATA = Path("/tmp/global-metadata.dat")
 TMP_IL2CPP = Path("/tmp/libil2cpp.so")
+TMP_IL2CPP_DUMPER = Path("/tmp/Il2CppDumper-Python")
+TMP_IL2CPP_DUMP = Path("/tmp/il2cpp-dump")
 GLOBAL_METADATA_PATH = "assets/bin/Data/Managed/Metadata/global-metadata.dat"
 
 DEFAULT_TARGET = "assets/Android/Data/Resources/Effect/fightskill/wudang/wd_120_wjgz_b.unity3d"
@@ -43,7 +45,7 @@ SEARCH_TERMS = (
 
 # Temporary sandbox verification gate. Vercel is considered READY only when
 # the selected real VFX bundle reaches this milestone.
-STRICT_GATE = "key"
+STRICT_GATE = "il2cppdump"
 
 RESULT = {
     "stages": {},
@@ -403,6 +405,114 @@ def find_unitycn_key(metadata_path: Path, native_path: Path | None, key_sig: byt
     return None, meta
 
 
+def run_il2cpp_dumper():
+    info = {
+        "ok": False,
+        "script_json": False,
+        "decrypt_methods": [],
+        "error": None,
+    }
+    try:
+        shutil.rmtree(TMP_IL2CPP_DUMPER, ignore_errors=True)
+        shutil.rmtree(TMP_IL2CPP_DUMP, ignore_errors=True)
+        clone = subprocess.run(
+            [
+                "git", "clone", "--depth", "1",
+                "https://github.com/springmusk026/Il2CppDumper-Python.git",
+                str(TMP_IL2CPP_DUMPER),
+            ],
+            check=False,
+            timeout=180,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        info["clone_returncode"] = clone.returncode
+        info["clone_output"] = clone.stdout[-4000:]
+        if clone.returncode != 0:
+            raise RuntimeError("git clone failed")
+
+        install = subprocess.run(
+            [
+                sys.executable, "-m", "pip", "install",
+                "--quiet", "--disable-pip-version-check",
+                "-e", str(TMP_IL2CPP_DUMPER),
+            ],
+            check=False,
+            timeout=240,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+        )
+        info["install_returncode"] = install.returncode
+        info["install_output"] = install.stdout[-4000:]
+        if install.returncode != 0:
+            raise RuntimeError("Il2CppDumper-Python install failed")
+
+        TMP_IL2CPP_DUMP.mkdir(parents=True, exist_ok=True)
+        attempts = [
+            [
+                sys.executable, "-m", "il2cpp_dumper_py",
+                str(TMP_IL2CPP), str(TMP_GLOBAL_METADATA), str(TMP_IL2CPP_DUMP),
+            ],
+            [
+                sys.executable, "-m", "il2cpp_dumper_py.cli",
+                str(TMP_IL2CPP), str(TMP_GLOBAL_METADATA), str(TMP_IL2CPP_DUMP),
+            ],
+        ]
+        last = None
+        for cmd in attempts:
+            proc = subprocess.run(
+                cmd,
+                timeout=420,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+            )
+            last = proc
+            info["command"] = cmd
+            info["dumper_returncode"] = proc.returncode
+            info["dumper_output"] = proc.stdout[-12000:]
+            if proc.returncode == 0:
+                break
+        if last is None or last.returncode != 0:
+            raise RuntimeError("Il2CppDumper command failed")
+
+        script_paths = list(TMP_IL2CPP_DUMP.rglob("script.json"))
+        info["output_files"] = sorted(
+            str(p.relative_to(TMP_IL2CPP_DUMP))
+            for p in TMP_IL2CPP_DUMP.rglob("*")
+            if p.is_file()
+        )[:300]
+        if not script_paths:
+            raise FileNotFoundError("Il2CppDumper produced no script.json")
+
+        script_path = script_paths[0]
+        info["script_json"] = True
+        data = json.loads(script_path.read_text(encoding="utf-8"))
+        methods = data.get("ScriptMethod", [])
+        matches = []
+        for item in methods:
+            name = str(item.get("Name", ""))
+            if "SetAssetBundleDecryptKey" in name or (
+                "AssetBundle" in name and ("Decrypt" in name or "Encrypt" in name)
+            ):
+                matches.append({
+                    "name": name,
+                    "address": item.get("Address"),
+                    "signature": item.get("Signature"),
+                })
+        info["method_count"] = len(methods)
+        info["decrypt_methods"] = matches[:50]
+        info["ok"] = bool(matches)
+        if not matches:
+            info["error"] = "script.json parsed but no decrypt method matched"
+    except Exception as exc:
+        info["error"] = f"{type(exc).__name__}: {exc}"
+        info["traceback"] = traceback.format_exc()[-8000:]
+    return info
+
+
 def simplify_typetree(value, depth=0):
     if depth > 5:
         return "<depth-cap>"
@@ -494,6 +604,13 @@ def main() -> None:
         RESULT["errors"].append({"stage": "bundle-extract", "error": str(exc), "traceback": traceback.format_exc()})
         record_stage("bundle-extract", False, str(exc))
         return
+
+    if TMP_IL2CPP.exists() and TMP_GLOBAL_METADATA.exists():
+        RESULT["il2cpp"] = run_il2cpp_dumper()
+        record_stage("il2cpp-dump", RESULT["il2cpp"].get("ok", False), RESULT["il2cpp"])
+    else:
+        RESULT["il2cpp"] = {"ok": False, "error": "libil2cpp or global metadata missing"}
+        record_stage("il2cpp-dump", False, RESULT["il2cpp"])
 
     try:
         deps_dir = Path("/tmp/unitypydeps")
@@ -848,7 +965,11 @@ if __name__ == "__main__":
         print(traceback.format_exc(), flush=True)
         exit_code = 1
 
-    if STRICT_GATE == "key":
+    if STRICT_GATE == "il2cppdump":
+        if not RESULT.get("il2cpp", {}).get("ok"):
+            print("[vfx-probe] STRICT_GATE il2cppdump failed", flush=True)
+            exit_code = 30
+    elif STRICT_GATE == "key":
         key_ok = bool(RESULT["unity"].get("cn_key_hex")) or bool(RESULT["unity"].get("load_ok"))
         if not key_ok:
             print("[vfx-probe] STRICT_GATE key failed", flush=True)
