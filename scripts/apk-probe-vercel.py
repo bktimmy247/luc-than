@@ -28,18 +28,61 @@ DIST = ROOT / "dist"
 TMP_APK = Path("/tmp/HoiUcKiemThe.apk")
 TMP_BUNDLE = Path("/tmp/vfx-target.unity3d")
 
-TARGET_BUNDLE = "assets/Android/Data/Resources/Effect/fightskill/wudang/wd_120_wjgz_b.unity3d"
-SEARCH_TERMS = ["rjhy", "wd_90", "/wudang/", "/shaolin/", "fightskill"]
+DEFAULT_TARGET = "assets/Android/Data/Resources/Effect/fightskill/wudang/wd_120_wjgz_b.unity3d"
+SEARCH_TERMS = (
+    "rjhy",
+    "wd_90",
+    "/wudang/",
+    "/shaolin/",
+    "Effect/fightskill/",
+)
+
+RESULT = {
+    "stages": {},
+    "apk": {},
+    "search": {},
+    "target": {},
+    "unity": {
+        "import_ok": False,
+        "load_ok": False,
+        "object_count": 0,
+        "type_counts": {},
+        "objects": [],
+        "texture_exports": [],
+    },
+    "errors": [],
+}
 
 
 def log(msg: str) -> None:
     print(f"[vfx-probe] {msg}", flush=True)
 
 
+def marker(name: str, text: str = "ok\n") -> None:
+    DIST.mkdir(parents=True, exist_ok=True)
+    (DIST / name).write_text(text, encoding="utf-8")
+
+
+def record_stage(stage: str, ok: bool, detail=None) -> None:
+    RESULT["stages"][stage] = {"ok": bool(ok), "detail": detail}
+    marker(f"stage-{stage}-{'ok' if ok else 'fail'}.txt", (json.dumps(detail, ensure_ascii=False) if detail is not None else "") + "\n")
+    write_result()
+
+
+def write_result() -> None:
+    DIST.mkdir(parents=True, exist_ok=True)
+    (DIST / "result.json").write_text(
+        json.dumps(RESULT, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+
 def stream_download(url: str, dest: Path) -> int:
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": "Mozilla/5.0 AppleWebKit/537.36 Chrome/124 Safari/537.36"},
+        headers={
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
+        },
     )
     with urllib.request.urlopen(req, timeout=120) as resp, dest.open("wb") as out:
         total = 0
@@ -59,15 +102,13 @@ def download_apk() -> None:
         try:
             size = stream_download(url, TMP_APK)
             if size == EXPECTED_SIZE:
-                log(f"download verified: {size} bytes")
                 return
-            errors.append(f"direct {urllib.parse.urlsplit(url).netloc}: {size} bytes")
+            errors.append(f"{urllib.parse.urlsplit(url).netloc}: {size} bytes")
             TMP_APK.unlink(missing_ok=True)
         except Exception as exc:
-            errors.append(f"direct: {type(exc).__name__}: {exc}")
+            errors.append(f"{urllib.parse.urlsplit(url).netloc}: {type(exc).__name__}: {exc}")
             TMP_APK.unlink(missing_ok=True)
 
-    log("direct download mismatch; trying gdown")
     subprocess.run(
         [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "gdown"],
         check=True,
@@ -81,8 +122,7 @@ def download_apk() -> None:
     size = TMP_APK.stat().st_size
     if size != EXPECTED_SIZE:
         errors.append(f"gdown: {size} bytes")
-        raise RuntimeError("APK download failed: " + " | ".join(errors))
-    log(f"gdown verified: {size} bytes")
+        raise RuntimeError("download size mismatch: " + " | ".join(errors))
 
 
 def sha256(path: Path) -> str:
@@ -93,143 +133,34 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def safe_name(s: str, fallback: str) -> str:
-    s = re.sub(r"[^A-Za-z0-9._-]+", "_", s).strip("_")
-    return (s or fallback)[:120]
+def safe_name(value: str, fallback: str) -> str:
+    value = re.sub(r"[^A-Za-z0-9._-]+", "_", value or "").strip("_")
+    return (value or fallback)[:120]
 
 
-def obj_name(data, obj) -> str:
+def choose_target(names: list[str]) -> str:
+    # Prefer the exact old-reference Nhân Kiếm Hợp Nhất stem when the mobile port retained it.
+    priority = [
+        re.compile(r"/wudang/.*rjhy.*\.unity3d$", re.I),
+        re.compile(r"/wudang/.*wd_90.*\.unity3d$", re.I),
+        re.compile(r"/wudang/.*\.unity3d$", re.I),
+    ]
+    for rx in priority:
+        matches = [n for n in names if rx.search(n)]
+        if matches:
+            return sorted(matches)[0]
+    return DEFAULT_TARGET
+
+
+def object_name(data, obj) -> str:
     for key in ("m_Name", "name"):
-        value = getattr(data, key, None)
-        if isinstance(value, str) and value:
-            return value
-    try:
-        go_ptr = getattr(data, "m_GameObject", None)
-        if go_ptr is not None:
-            go = go_ptr.read()
-            for key in ("m_Name", "name"):
-                value = getattr(go, key, None)
-                if isinstance(value, str) and value:
-                    return value
-    except Exception:
-        pass
-    return f"{obj.type.name}_{obj.path_id}"
-
-
-def simplify(value, depth=0):
-    if depth > 4:
-        return "<depth-cap>"
-    if value is None or isinstance(value, (bool, int, float, str)):
-        if isinstance(value, str) and len(value) > 1000:
-            return value[:1000] + "..."
-        return value
-    if isinstance(value, bytes):
-        return f"<bytes:{len(value)}>"
-    if isinstance(value, dict):
-        out = {}
-        for idx, (k, v) in enumerate(value.items()):
-            if idx >= 120:
-                out["<truncated>"] = f"{len(value)-120} more keys"
-                break
-            out[str(k)] = simplify(v, depth + 1)
-        return out
-    if isinstance(value, (list, tuple)):
-        vals = [simplify(v, depth + 1) for v in value[:120]]
-        if len(value) > 120:
-            vals.append(f"<{len(value)-120} more>")
-        return vals
-    return str(value)[:500]
-
-
-def export_unity_bundle(bundle_path: Path, out_dir: Path) -> dict:
-    log("installing UnityPy/Pillow")
-    subprocess.run(
-        [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "UnityPy", "Pillow"],
-        check=True,
-        timeout=300,
-    )
-    import UnityPy
-    try:
-        from UnityPy.helpers import TypeTreeHelper
-        TypeTreeHelper.read_typetree_boost = False
-    except Exception:
-        pass
-    from PIL import Image, ImageOps, ImageDraw
-
-    env = UnityPy.load(str(bundle_path))
-    objects = list(env.objects)
-    type_counts = {}
-    entries = []
-    exported = []
-
-    export_dir = out_dir / "textures"
-    export_dir.mkdir(parents=True, exist_ok=True)
-
-    for idx, obj in enumerate(objects):
-        typ = obj.type.name
-        type_counts[typ] = type_counts.get(typ, 0) + 1
-        item = {"path_id": obj.path_id, "type": typ}
         try:
-            data = obj.read()
-            name = obj_name(data, obj)
-            item["name"] = name
-
-            if typ in ("Texture2D", "Sprite"):
-                image = getattr(data, "image", None)
-                if image is not None:
-                    image = image.convert("RGBA")
-                    filename = f"{idx:03d}_{typ}_{safe_name(name, str(obj.path_id))}.png"
-                    dest = export_dir / filename
-                    image.save(dest)
-                    item["image"] = f"textures/{filename}"
-                    item["width"], item["height"] = image.size
-                    exported.append((filename, image.copy(), typ, name))
-
-            if typ in (
-                "ParticleSystem", "ParticleSystemRenderer", "Material",
-                "AnimationClip", "AnimatorController", "GameObject",
-                "MonoBehaviour", "MeshRenderer", "SkinnedMeshRenderer"
-            ):
-                try:
-                    tree = obj.read_typetree()
-                    item["typetree"] = simplify(tree)
-                except Exception as exc:
-                    item["typetree_error"] = f"{type(exc).__name__}: {exc}"
-        except Exception as exc:
-            item["read_error"] = f"{type(exc).__name__}: {exc}"
-
-        entries.append(item)
-
-    # Contact sheet of actual textures/sprites, for quick visual inspection.
-    thumbs = []
-    for filename, image, typ, name in exported[:80]:
-        im = image.copy()
-        im.thumbnail((180, 180))
-        tile = Image.new("RGBA", (220, 230), (24, 24, 28, 255))
-        x = (220 - im.width) // 2
-        y = 10 + (180 - im.height) // 2
-        tile.alpha_composite(im, (x, y))
-        draw = ImageDraw.Draw(tile)
-        label = f"{typ}: {name}"[:32]
-        draw.text((8, 198), label, fill=(240, 240, 240, 255))
-        thumbs.append(tile)
-
-    if thumbs:
-        cols = 4
-        rows = (len(thumbs) + cols - 1) // cols
-        sheet = Image.new("RGBA", (cols * 220, rows * 230), (12, 12, 16, 255))
-        for i, tile in enumerate(thumbs):
-            sheet.alpha_composite(tile, ((i % cols) * 220, (i // cols) * 230))
-        sheet.save(out_dir / "contact-sheet.png")
-
-    return {
-        "bundle": TARGET_BUNDLE,
-        "bundle_bytes": bundle_path.stat().st_size,
-        "object_count": len(objects),
-        "type_counts": dict(sorted(type_counts.items(), key=lambda kv: (-kv[1], kv[0]))),
-        "exported_image_count": len(exported),
-        "objects": entries,
-    }
+            value = getattr(data, key, None)
+            if isinstance(value, str) and value:
+                return value
+        except Exception:
+            pass
+    return f"{obj.type.name}_{obj.path_id}"
 
 
 def main() -> None:
@@ -237,97 +168,216 @@ def main() -> None:
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
-    out_dir = DIST / "vfx"
-    out_dir.mkdir()
+    write_result()
 
-    download_apk()
-    apk_hash = sha256(TMP_APK)
-
-    with zipfile.ZipFile(TMP_APK) as zf:
-        names = [i.filename for i in zf.infolist() if not i.is_dir()]
-        searches = {
-            term: [n for n in names if term.lower() in n.lower()]
-            for term in SEARCH_TERMS
-        }
-        info = zf.getinfo(TARGET_BUNDLE)
-        with zf.open(info) as src, TMP_BUNDLE.open("wb") as dst:
-            shutil.copyfileobj(src, dst)
-        log(f"extracted target bundle {TARGET_BUNDLE} ({info.file_size} bytes)")
-
-    bundle_report = export_unity_bundle(TMP_BUNDLE, out_dir)
-    report = {
-        "apk": {
+    try:
+        download_apk()
+        RESULT["apk"] = {
             "bytes": TMP_APK.stat().st_size,
-            "sha256": apk_hash,
-            "zip_asset_search": searches,
-        },
-        "vfx": bundle_report,
-        "elapsed_seconds": round(time.time() - start, 2),
-    }
-    (DIST / "vfx-analysis.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+            "sha256": sha256(TMP_APK),
+        }
+        record_stage("download", True, RESULT["apk"])
+    except Exception as exc:
+        RESULT["errors"].append({"stage": "download", "error": str(exc), "traceback": traceback.format_exc()})
+        record_stage("download", False, str(exc))
+        return
 
-    objects = bundle_report["objects"]
-    component_rows = []
-    for item in objects:
-        component_rows.append(
-            f"<tr><td>{item['path_id']}</td><td>{html.escape(item['type'])}</td>"
-            f"<td>{html.escape(str(item.get('name','')))}</td>"
-            f"<td>{html.escape(str(item.get('width','')))}x{html.escape(str(item.get('height','')))}</td></tr>"
+    target = None
+    names = []
+    try:
+        with zipfile.ZipFile(TMP_APK) as zf:
+            names = [i.filename for i in zf.infolist() if not i.is_dir()]
+            for term in SEARCH_TERMS:
+                matches = [n for n in names if term.lower() in n.lower()]
+                RESULT["search"][term] = {
+                    "count": len(matches),
+                    "matches": matches[:1500],
+                }
+            target = choose_target(names)
+            info = zf.getinfo(target)
+            with zf.open(info) as src, TMP_BUNDLE.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
+            RESULT["target"] = {
+                "path": target,
+                "bytes": info.file_size,
+                "compressed_bytes": info.compress_size,
+                "sha256": sha256(TMP_BUNDLE),
+                "header_hex": TMP_BUNDLE.read_bytes()[:64].hex(),
+            }
+        record_stage("zip-search", True, {
+            "rjhy": RESULT["search"].get("rjhy", {}).get("count"),
+            "wd_90": RESULT["search"].get("wd_90", {}).get("count"),
+            "wudang": RESULT["search"].get("/wudang/", {}).get("count"),
+            "fightskill": RESULT["search"].get("Effect/fightskill/", {}).get("count"),
+            "selected": target,
+        })
+        record_stage("bundle-extract", True, RESULT["target"])
+    except Exception as exc:
+        RESULT["errors"].append({"stage": "bundle-extract", "error": str(exc), "traceback": traceback.format_exc()})
+        record_stage("bundle-extract", False, str(exc))
+        return
+
+    try:
+        subprocess.run(
+            [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "UnityPy", "Pillow"],
+            check=True,
+            timeout=300,
         )
+        import UnityPy
+        RESULT["unity"]["import_ok"] = True
+        RESULT["unity"]["version"] = getattr(UnityPy, "__version__", "unknown")
+        record_stage("unitypy-import", True, RESULT["unity"]["version"])
+    except Exception as exc:
+        RESULT["errors"].append({"stage": "unitypy-import", "error": str(exc), "traceback": traceback.format_exc()})
+        record_stage("unitypy-import", False, str(exc))
+        return
 
-    img_cards = []
-    for item in objects:
-        if item.get("image"):
-            img_cards.append(
-                f"<figure><img src='/vfx/{html.escape(item['image'])}' loading='lazy'>"
-                f"<figcaption>{html.escape(item['type'])}: {html.escape(str(item.get('name','')))} "
-                f"({item.get('width','?')}×{item.get('height','?')})</figcaption></figure>"
-            )
+    try:
+        env = UnityPy.load(str(TMP_BUNDLE))
+        objects = list(env.objects)
+        counts = {}
+        raw_objects = []
+        for obj in objects:
+            typ = obj.type.name
+            counts[typ] = counts.get(typ, 0) + 1
+            raw_objects.append({
+                "path_id": obj.path_id,
+                "type": typ,
+            })
+        RESULT["unity"]["load_ok"] = True
+        RESULT["unity"]["object_count"] = len(objects)
+        RESULT["unity"]["type_counts"] = dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])))
+        RESULT["unity"]["objects"] = raw_objects[:5000]
+        record_stage("unitypy-load", True, {
+            "object_count": len(objects),
+            "type_counts": RESULT["unity"]["type_counts"],
+        })
+    except Exception as exc:
+        RESULT["errors"].append({"stage": "unitypy-load", "error": str(exc), "traceback": traceback.format_exc()})
+        record_stage("unitypy-load", False, str(exc))
+        return
 
-    type_list = "".join(
+    texture_dir = DIST / "textures"
+    texture_dir.mkdir(exist_ok=True)
+    texture_exports = []
+    object_details = []
+    texture_errors = []
+
+    for index, obj in enumerate(objects):
+        typ = obj.type.name
+        if typ not in ("Texture2D", "Sprite", "Material", "GameObject", "ParticleSystem", "ParticleSystemRenderer", "AnimationClip"):
+            continue
+
+        detail = {"path_id": obj.path_id, "type": typ}
+        try:
+            data = obj.read()
+            name = object_name(data, obj)
+            detail["name"] = name
+        except Exception as exc:
+            detail["read_error"] = f"{type(exc).__name__}: {exc}"
+            object_details.append(detail)
+            continue
+
+        if typ == "Texture2D":
+            try:
+                image = data.image.convert("RGBA")
+                filename = f"{index:04d}_Texture2D_{safe_name(name, str(obj.path_id))}.png"
+                image.save(texture_dir / filename)
+                detail["image"] = f"textures/{filename}"
+                detail["width"], detail["height"] = image.size
+                texture_exports.append({
+                    "path_id": obj.path_id,
+                    "type": typ,
+                    "name": name,
+                    "file": f"textures/{filename}",
+                    "width": image.width,
+                    "height": image.height,
+                })
+            except Exception as exc:
+                detail["texture_error"] = f"{type(exc).__name__}: {exc}"
+                texture_errors.append(detail["texture_error"])
+
+        object_details.append(detail)
+
+    RESULT["unity"]["object_details"] = object_details[:5000]
+    RESULT["unity"]["texture_exports"] = texture_exports
+    RESULT["unity"]["texture_errors"] = texture_errors[:200]
+    record_stage("texture-export", True, {
+        "exported": len(texture_exports),
+        "errors": len(texture_errors),
+    })
+
+    # Build a simple contact sheet from real exported textures.
+    if texture_exports:
+        try:
+            from PIL import Image, ImageDraw
+            tiles = []
+            for item in texture_exports[:80]:
+                im = Image.open(DIST / item["file"]).convert("RGBA")
+                im.thumbnail((180, 180))
+                tile = Image.new("RGBA", (220, 225), (20, 20, 24, 255))
+                tile.alpha_composite(im, ((220 - im.width) // 2, 8 + (180 - im.height) // 2))
+                draw = ImageDraw.Draw(tile)
+                label = f"{item['name']} {item['width']}x{item['height']}"[:38]
+                draw.text((6, 194), label, fill=(245, 245, 245, 255))
+                tiles.append(tile)
+            cols = 4
+            rows = (len(tiles) + cols - 1) // cols
+            sheet = Image.new("RGBA", (cols * 220, rows * 225), (12, 12, 16, 255))
+            for i, tile in enumerate(tiles):
+                sheet.alpha_composite(tile, ((i % cols) * 220, (i // cols) * 225))
+            sheet.save(DIST / "contact-sheet.png")
+            record_stage("contact-sheet", True, {"tiles": len(tiles)})
+        except Exception as exc:
+            RESULT["errors"].append({"stage": "contact-sheet", "error": str(exc), "traceback": traceback.format_exc()})
+            record_stage("contact-sheet", False, str(exc))
+
+    RESULT["elapsed_seconds"] = round(time.time() - start, 2)
+    write_result()
+
+    texture_html = "".join(
+        f"<figure><img src='/{html.escape(x['file'])}'><figcaption>{html.escape(x['name'])} — {x['width']}×{x['height']}</figcaption></figure>"
+        for x in texture_exports
+    )
+    stages_html = "".join(
+        f"<li><b>{html.escape(k)}</b>: {'OK' if v['ok'] else 'FAIL'} — {html.escape(str(v.get('detail',''))[:500])}</li>"
+        for k, v in RESULT["stages"].items()
+    )
+    type_html = "".join(
         f"<li><code>{html.escape(k)}</code>: {v}</li>"
-        for k, v in bundle_report["type_counts"].items()
+        for k, v in RESULT["unity"]["type_counts"].items()
     )
-    rjhy_list = "".join(
-        f"<li><code>{html.escape(p)}</code></li>"
-        for p in searches.get("rjhy", [])[:200]
-    )
-    wd90_list = "".join(
-        f"<li><code>{html.escape(p)}</code></li>"
-        for p in searches.get("wd_90", [])[:300]
-    )
+    exact_html = "".join(
+        f"<li><code>{html.escape(x)}</code></li>"
+        for x in RESULT["search"].get("rjhy", {}).get("matches", [])[:200]
+    ) or "<li>No rjhy filename found</li>"
 
     page = f"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kiếm Thế mobile — real VFX bundle probe</title>
+<title>Kiếm Thế real VFX probe</title>
 <style>
-body{{font-family:system-ui,sans-serif;background:#111218;color:#eee;max-width:1300px;margin:auto;padding:24px}}
-a{{color:#8fc7ff}} code{{overflow-wrap:anywhere}} table{{border-collapse:collapse;width:100%}} td,th{{border:1px solid #444;padding:6px}}
+body{{font-family:system-ui,sans-serif;background:#111218;color:#eee;max-width:1280px;margin:auto;padding:24px}}
+code{{overflow-wrap:anywhere}} a{{color:#9fd0ff}}
 .gallery{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}}
-figure{{margin:0;background:#1b1d26;padding:10px;border-radius:8px}} img{{width:100%;height:220px;object-fit:contain;background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 50%/20px 20px}} figcaption{{font-size:12px;overflow-wrap:anywhere}}
+figure{{margin:0;background:#1b1d26;padding:8px;border-radius:8px}}
+img{{width:100%;height:220px;object-fit:contain;background:repeating-conic-gradient(#333 0 25%,#222 0 50%) 50%/20px 20px}}
+figcaption{{font-size:12px;overflow-wrap:anywhere}}
 </style>
-<h1>Real VFX bundle probe — Hồi Ức Kiếm Thế Mobile</h1>
-<p><b>Static extraction only.</b> Nothing from the APK was executed.</p>
-<p>APK SHA-256: <code>{apk_hash}</code></p>
-<p>Target: <code>{TARGET_BUNDLE}</code> ({bundle_report['bundle_bytes']:,} bytes)</p>
-<p>Unity objects: {bundle_report['object_count']} · exported Texture2D/Sprite: {bundle_report['exported_image_count']}</p>
-<p><a href="/vfx-analysis.json">Full object/type-tree JSON</a> · <a href="/vfx/contact-sheet.png">Contact sheet</a></p>
-<h2>Object types</h2><ul>{type_list}</ul>
-<h2>Actual textures/sprites from this VFX bundle</h2>
-<div class="gallery">{''.join(img_cards)}</div>
-<h2>Objects/components</h2>
-<table><tr><th>PathID</th><th>Type</th><th>Name/GameObject</th><th>Image</th></tr>{''.join(component_rows)}</table>
-<h2>Exact APK matches: rjhy</h2><ul>{rjhy_list or '<li>none</li>'}</ul>
-<h2>Exact APK matches: wd_90</h2><ul>{wd90_list or '<li>none</li>'}</ul>
+<h1>Hồi Ức Kiếm Thế Mobile — real VFX asset probe</h1>
+<p><b>Static extraction only.</b> APK/native code was never installed or executed.</p>
+<p>Target bundle: <code>{html.escape(str(RESULT['target'].get('path','')))}</code></p>
+<p><a href="/result.json">Full result.json</a>{' · <a href="/contact-sheet.png">contact sheet</a>' if texture_exports else ''}</p>
+<h2>Stages</h2><ul>{stages_html}</ul>
+<h2>Unity object types</h2><ul>{type_html}</ul>
+<h2>Real textures from selected VFX bundle</h2><div class="gallery">{texture_html or '<p>No Texture2D exported in this bundle.</p>'}</div>
+<h2>Exact filename matches for old rjhy stem</h2><ul>{exact_html}</ul>
 """
     (DIST / "index.html").write_text(page, encoding="utf-8")
 
     TMP_BUNDLE.unlink(missing_ok=True)
     TMP_APK.unlink(missing_ok=True)
-    log("target VFX analysis complete; temp APK removed")
+    log("probe complete")
 
 
 if __name__ == "__main__":
@@ -335,25 +385,16 @@ if __name__ == "__main__":
         main()
     except BaseException as exc:
         DIST.mkdir(parents=True, exist_ok=True)
-        error = {
-            "error_type": type(exc).__name__,
-            "error": str(exc),
+        RESULT["errors"].append({
+            "stage": "outer",
+            "error": f"{type(exc).__name__}: {exc}",
             "traceback": traceback.format_exc(),
-            "target_bundle": TARGET_BUNDLE,
-            "apk_exists": TMP_APK.exists(),
-            "apk_bytes": TMP_APK.stat().st_size if TMP_APK.exists() else None,
-            "bundle_exists": TMP_BUNDLE.exists(),
-            "bundle_bytes": TMP_BUNDLE.stat().st_size if TMP_BUNDLE.exists() else None,
-        }
-        (DIST / "error.json").write_text(
-            json.dumps(error, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
+        })
+        write_result()
         (DIST / "index.html").write_text(
-            "<meta charset='utf-8'><h1>VFX probe error</h1><pre>"
-            + html.escape(error["traceback"])
-            + "</pre>",
+            "<meta charset='utf-8'><h1>Probe failed</h1><pre>" +
+            html.escape(traceback.format_exc()) + "</pre>",
             encoding="utf-8",
         )
-        print(error["traceback"], flush=True)
-        # Keep preview deployable so the research error can be inspected.
+        print(traceback.format_exc(), flush=True)
         sys.exit(0)
