@@ -18,13 +18,14 @@ const from = `    // Grok/iOS preview is itself an iframe; a nested battle ifram
       return;
     }`;
 
-const to = `    // iPhone/iPad stay in the host and load battle.html in the existing iframe first.
-    // Only nested previews enter directly; iOS gets a delayed full-page fallback if the iframe really stalls.
+const to = `    // iPhone/iPad open battle.html as the top-level document so Safari can release the heavy host page
+    // before parsing combat. The battle document now owns WebKit-safe Canvas creation and deferred autostart,
+    // so direct entry no longer depends on the older synchronous bootstrap.
     const __HV_IOS_DIRECT_BATTLE=(()=>{try{
       const n=navigator,ua=String(n?.userAgent||''),platform=String(n?.platform||''),touch=Number(n?.maxTouchPoints||0);
       return /iPad|iPhone|iPod/i.test(ua)||(platform==='MacIntel'&&touch>1);
     }catch(_){return false;}})();
-    if (window.parent !== window) {
+    if (window.parent !== window || __HV_IOS_DIRECT_BATTLE) {
       window.name = \`hvBattleConfig:\${encodeURIComponent(serializedBattleConfig)}\`;
       location.assign(url);
       return;
@@ -38,7 +39,7 @@ html = html.replace(from, to);
 html = replaceOnce(
   html,
   '&v=3175${qaSuffix}',
-  '&v=20260924-entry2${qaSuffix}',
+  '&v=20260924-entry3${qaSuffix}',
   'battle document cache token'
 );
 
