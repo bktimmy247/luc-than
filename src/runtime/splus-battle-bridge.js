@@ -148,7 +148,7 @@ function drawSplusToken(context, unit, time) {
   if(typeof isLinhDong==='function'&&isLinhDong(unit)&&typeof drawLinhDongHero==='function'){
     const lift=unit.splusAirborneUntil>time?Math.sin((1-(unit.splusAirborneUntil-time)/1000)*Math.PI)*40:0;
     const depthScale=0.83+(unit.y-290)/1500;
-    const identityScale=(innerWidth<600?0.52:0.74);
+    const identityScale=(innerWidth<600?0.40:0.74);
     context.save();context.translate(unit.x,unit.y-lift);context.scale(depthScale*identityScale,depthScale*identityScale);
     if(unit.team===TEAM_ENEMY)context.scale(-1,1);
     drawLinhDongHero(context,unit,time);context.restore();
@@ -158,7 +158,7 @@ function drawSplusToken(context, unit, time) {
   if(typeof isBachDien==='function'&&isBachDien(unit)&&typeof drawBachDienHero==='function'){
     const lift=unit.splusAirborneUntil>time?Math.sin((1-(unit.splusAirborneUntil-time)/1000)*Math.PI)*40:0;
     const depthScale=0.83+(unit.y-290)/1500;
-    const identityScale=(innerWidth<600?0.52:0.74);
+    const identityScale=(innerWidth<600?0.40:0.74);
     context.save();context.translate(unit.x,unit.y-lift);context.scale(depthScale*identityScale,depthScale*identityScale);
     if(unit.team===TEAM_ENEMY)context.scale(-1,1);
     drawBachDienHero(context,unit,time);context.restore();
