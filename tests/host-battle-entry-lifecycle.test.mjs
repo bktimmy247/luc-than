@@ -101,32 +101,35 @@ test('iPhone entry keeps the iframe first and hands off only after twelve second
   assert.match(desktop.copy, /vui lòng chờ thêm/);
 });
 
-test('iPhone Xuất chiến stays in the host iframe while nested previews still enter directly', () => {
+test('iPhone Xuất chiến enters battle.html directly while desktop keeps the iframe', () => {
   const ownerStart = html.indexOf('function openIntegratedBattle()');
-  const start = html.indexOf('    if (window.parent !== window) {', ownerStart);
+  const start = html.indexOf('    if (window.parent !== window || __HV_IOS_DIRECT_BATTLE) {', ownerStart);
   const end = html.indexOf('    window.__HV_HOST_ATLASES.suspend();', start);
-  assert.ok(ownerStart >= 0 && start > ownerStart && end > start, 'nested-only direct entry must run before iframe setup');
+  assert.ok(ownerStart >= 0 && start > ownerStart && end > start, 'direct iOS entry must run before iframe setup');
   const handoff = html.slice(start, end);
 
-  function run(nested = false) {
+  function run(isIos, nested = false) {
     let navigation = null;
     const window = {};
     window.parent = nested ? {} : window;
     const location = { assign: value => { navigation = value; } };
     const enter = new Function(
-      'window', 'location', 'serializedBattleConfig', 'url', 'encodeURIComponent',
+      'window', 'location', 'serializedBattleConfig', 'url', '__HV_IOS_DIRECT_BATTLE', 'encodeURIComponent',
       '(() => {' + handoff + '})()'
     );
     enter(window, location, '{"sessionId":"session-1"}',
-      'battle.html?embedded=1&session=session-1&autostart=1', encodeURIComponent);
+      'battle.html?embedded=1&session=session-1&autostart=1', isIos, encodeURIComponent);
     return { navigation, windowName: window.name || '' };
   }
 
-  const topLevel = run(false);
-  assert.equal(topLevel.navigation, null);
-  assert.equal(topLevel.windowName, '');
+  const ios = run(true);
+  assert.equal(ios.navigation, 'battle.html?embedded=1&session=session-1&autostart=1');
+  assert.match(ios.windowName, /^hvBattleConfig:/);
 
-  const nested = run(true);
+  const desktop = run(false);
+  assert.equal(desktop.navigation, null);
+  assert.equal(desktop.windowName, '');
+
+  const nested = run(false, true);
   assert.equal(nested.navigation, 'battle.html?embedded=1&session=session-1&autostart=1');
-  assert.match(nested.windowName, /^hvBattleConfig:/);
 });

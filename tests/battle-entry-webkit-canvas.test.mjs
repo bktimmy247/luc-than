@@ -41,7 +41,7 @@ test('embedded battle lets the render loop start before deferred autostart retri
   assert.doesNotMatch(entryPatch, /resetBattleState\("intro"\);[\s\S]*?beginBattle\(\);[\s\S]*?requestAnimationFrame\(render\);/);
 });
 
-test('iPhone iframe-first recovery uses a fresh battle document cache token', () => {
-  assert.match(iosEntryPatch, /'&v=3175\$\{qaSuffix\}'[\s\S]*?'&v=20260924-entry2\$\{qaSuffix\}'/);
-  assert.match(iosEntryPatch, /&v=20260924-entry2/);
+test('iPhone direct recovery uses a fresh battle document cache token', () => {
+  assert.match(iosEntryPatch, /'&v=3175\$\{qaSuffix\}'[\s\S]*?'&v=20260924-entry3\$\{qaSuffix\}'/);
+  assert.match(iosEntryPatch, /&v=20260924-entry3/);
 });
