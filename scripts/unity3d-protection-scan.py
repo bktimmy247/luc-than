@@ -219,8 +219,22 @@ def main() -> None:
         "<pre>static global unity3d protection scan complete</pre>",
         encoding="utf-8",
     )
+    route_report = {
+        "apk": report.get("apk"),
+        "total_unity3d_entries": report.get("total_unity3d_entries"),
+        "unityfs_supported": report.get("unityfs_supported"),
+        "protected_0x200": report.get("protected_0x200"),
+        "unprotected_no_0x200": report.get("unprotected_no_0x200"),
+        "unsupported_or_error": report.get("unsupported_or_error"),
+        "engines": report.get("engines"),
+        "flag_counts": report.get("flag_counts"),
+        "families": report.get("families"),
+        "shortlist_unprotected": (report.get("shortlist_unprotected") or [])[:20],
+        "shortlist_truncated": report.get("shortlist_truncated", 0),
+        "errors": report.get("errors"),
+    }
     packed = zlib.compress(
-        json.dumps(report, ensure_ascii=True, separators=(",", ":")).encode("utf-8"),
+        json.dumps(route_report, ensure_ascii=True, separators=(",", ":")).encode("utf-8"),
         9,
     )
     token = base64.urlsafe_b64encode(packed).decode("ascii").rstrip("=")
@@ -230,7 +244,7 @@ def main() -> None:
             {
                 "src": "/unity3d-scan-report",
                 "status": 307,
-                "headers": {"Location": "https://example.com/UNITY3DSCAN/" + token},
+                "headers": {"Location": "/__scanmeta/" + token},
             },
             {"handle": "filesystem"},
         ],
