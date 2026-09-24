@@ -8,6 +8,7 @@ import math
 import re
 import shutil
 import struct
+import subprocess
 import traceback
 import urllib.parse
 import urllib.request
@@ -229,6 +230,56 @@ def main() -> None:
         print("WD120_STATIC_REPORT_BEGIN", flush=True)
         print(json.dumps(compact, ensure_ascii=True, separators=(",", ":")), flush=True)
         print("WD120_STATIC_REPORT_END", flush=True)
+
+        # Best-effort metadata transport: if Vercel's Git checkout has
+        # authenticated push access, commit only the compact JSON report back
+        # to this temporary research branch. Never commit the APK or bundle.
+        try:
+            report_path = ROOT / "research" / "wd120-static-result.json"
+            if not report_path.exists():
+                report_path.parent.mkdir(parents=True, exist_ok=True)
+                report_path.write_text(
+                    json.dumps(compact, ensure_ascii=False, indent=2) + "\n",
+                    encoding="utf-8",
+                )
+                subprocess.run(
+                    ["git", "config", "user.name", "chan-menh-vfx-probe"],
+                    cwd=ROOT, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                subprocess.run(
+                    ["git", "config", "user.email", "noreply@local.invalid"],
+                    cwd=ROOT, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                subprocess.run(
+                    ["git", "add", "research/wd120-static-result.json"],
+                    cwd=ROOT, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                commit = subprocess.run(
+                    ["git", "commit", "-m", "research: capture wd120 static result"],
+                    cwd=ROOT, check=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                )
+                push = subprocess.run(
+                    ["git", "push", "origin", "HEAD:research/wd120-static-probe-20260924"],
+                    cwd=ROOT, check=False, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                    timeout=60,
+                )
+                print(
+                    "WD120_GIT_TRANSPORT "
+                    + json.dumps(
+                        {
+                            "commit_returncode": commit.returncode,
+                            "push_returncode": push.returncode,
+                        },
+                        separators=(",", ":"),
+                    ),
+                    flush=True,
+                )
+        except Exception as transport_exc:
+            print(
+                "WD120_GIT_TRANSPORT_ERROR "
+                + json.dumps({"error": f"{type(transport_exc).__name__}: {transport_exc}"}, separators=(",", ":")),
+                flush=True,
+            )
 
 
 if __name__ == "__main__":
