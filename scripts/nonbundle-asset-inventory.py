@@ -106,6 +106,9 @@ def main() -> None:
         "interesting_extension_counts": {},
         "vfx_related_plain_files": [],
         "interesting_plain_files": [],
+        "png_files": [],
+        "ogg_files": [],
+        "xml_prefix_counts": {},
         "errors": [],
     }
     try:
@@ -143,6 +146,31 @@ def main() -> None:
             report["interesting_extension_counts"] = dict(Counter(r["ext"] for r in interesting))
             report["interesting_plain_files_total"] = len(interesting)
             report["vfx_related_plain_files_total"] = len(vfx_related)
+
+            png_rows = []
+            ogg_rows = []
+            xml_prefixes = Counter()
+            for i in plain:
+                ext = ext_for(i.filename)
+                if ext == ".png":
+                    png_rows.append({
+                        "path": i.filename,
+                        "bytes": i.file_size,
+                        "compressed_bytes": i.compress_size,
+                    })
+                elif ext == ".ogg":
+                    ogg_rows.append({
+                        "path": i.filename,
+                        "bytes": i.file_size,
+                        "compressed_bytes": i.compress_size,
+                    })
+                elif ext == ".xml":
+                    parts = i.filename.split("/")
+                    prefix = "/".join(parts[:3]) if len(parts) >= 3 else i.filename
+                    xml_prefixes[prefix] += 1
+            report["png_files"] = sorted(png_rows, key=lambda r: (-r["bytes"], r["path"]))[:80]
+            report["ogg_files"] = sorted(ogg_rows, key=lambda r: r["path"])
+            report["xml_prefix_counts"] = dict(xml_prefixes)
             report["vfx_related_plain_files"] = sorted(
                 vfx_related, key=lambda r: (r["path"].lower(), r["bytes"])
             )[:120]
@@ -177,6 +205,9 @@ def main() -> None:
             {"path": r["path"], "bytes": r["bytes"], "ext": r["ext"]}
             for r in (report.get("vfx_related_plain_files") or [])[:20]
         ],
+        "png_files": (report.get("png_files") or [])[:50],
+        "ogg_files": report.get("ogg_files") or [],
+        "xml_prefix_counts": report.get("xml_prefix_counts") or {},
         "errors": report.get("errors"),
     }
     packed = zlib.compress(
