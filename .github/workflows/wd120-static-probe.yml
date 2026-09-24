@@ -1,0 +1,28 @@
+name: wd120 static probe
+
+on:
+  push:
+    branches:
+      - research/wd120-static-probe-20260924
+    paths:
+      - ".github/workflows/wd120-static-probe.yml"
+      - "scripts/wd120-static-probe.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run exact wd120 static-only probe
+        run: python3 scripts/wd120-static-probe.py
+      - name: Upload static report
+        uses: actions/upload-artifact@v4
+        with:
+          name: wd120-static-probe
+          path: dist/
+          if-no-files-found: error
