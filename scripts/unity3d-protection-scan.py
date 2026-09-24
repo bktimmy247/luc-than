@@ -105,8 +105,12 @@ def parse_header(raw: bytes) -> dict:
 
 
 def family_for(path: str) -> str:
-    rel = path[len(RESOURCE_PREFIX):] if path.startswith(RESOURCE_PREFIX) else path
-    return rel.split("/", 1)[0] if "/" in rel else "<root>"
+    if path.startswith(RESOURCE_PREFIX):
+        rel = path[len(RESOURCE_PREFIX):]
+        leaf = rel.split("/", 1)[0] if "/" in rel else "<root>"
+        return "Resources/" + leaf
+    parts = path.split("/")
+    return "/".join(parts[:4]) if len(parts) >= 4 else path
 
 
 def rank_candidate(row: dict):
@@ -121,7 +125,7 @@ def main() -> None:
     shutil.rmtree(OUTPUT_ROOT, ignore_errors=True)
     STATIC_ROOT.mkdir(parents=True, exist_ok=True)
     report = {
-        "scope": "Chân Mệnh static global Unity3D protection scan in temporary Lục Thần Vercel sandbox",
+        "scope": "Chân Mệnh static whole-APK Unity3D protection scan in temporary Lục Thần Vercel sandbox",
         "safety": "ZIP + UnityFS header inspection only; no native execution, no key discovery, no decryption.",
         "resource_prefix": RESOURCE_PREFIX,
         "apk": None,
@@ -142,7 +146,7 @@ def main() -> None:
         with zipfile.ZipFile(APK) as zf:
             infos = [
                 i for i in zf.infolist()
-                if i.filename.startswith(RESOURCE_PREFIX) and i.filename.endswith(".unity3d")
+                if i.filename.endswith(".unity3d")
             ]
             report["total_unity3d_entries"] = len(infos)
             for info in infos:
