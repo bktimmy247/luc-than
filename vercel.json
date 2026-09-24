@@ -50,6 +50,11 @@
       "source": "/wd120-transport-test",
       "destination": "https://example.com/WD120_ROUTE_OK",
       "permanent": false
+    },
+    {
+      "source": "/wd120-report",
+      "destination": "https://example.com/WD120_REPORT_PLACEHOLDER",
+      "permanent": false
     }
   ]
 }
