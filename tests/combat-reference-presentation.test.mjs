@@ -12,6 +12,7 @@ const battle = fs.readFileSync(new URL('../battle.html', import.meta.url), 'utf8
 const build = fs.readFileSync(new URL('../scripts/build-static.mjs', import.meta.url), 'utf8');
 const linhDongRender = fs.readFileSync(new URL('../scripts/linh-dong-timing-main-v1.mjs', import.meta.url), 'utf8');
 const bachDienRender = fs.readFileSync(new URL('../scripts/bach-dien-canvas-runtime-v1.mjs', import.meta.url), 'utf8');
+const splusBridge = fs.readFileSync(new URL('../src/runtime/splus-battle-bridge.js', import.meta.url), 'utf8');
 
 test('portrait formation matches reference edge margins and lane spacing inside the iPhone crop', () => {
   const width = 390;
@@ -47,7 +48,7 @@ test('portrait formation matches reference edge margins and lane spacing inside 
 });
 
 
-test('Linh Đồng and Bạch Diện render at the shared hero footprint', () => {
+test('Linh Đồng and Bạch Diện render at the shared hero footprint and mobile scale owner', () => {
   for (const [name, source] of [
     ['Linh Đồng', linhDongRender],
     ['Bạch Diện', bachDienRender],
@@ -58,6 +59,9 @@ test('Linh Đồng and Bạch Diện render at the shared hero footprint', () =>
       name + ' main and fallback poses should use the normalized frame',
     );
   }
+  const compactScaleOwners = splusBridge.match(/const identityScale=\(innerWidth<600\?0\.40:0\.74\);/g) || [];
+  assert.equal(compactScaleOwners.length, 2, 'both authored S+ render branches must use the same 0.40 mobile scale as drawUnit');
+  assert.doesNotMatch(splusBridge, /innerWidth<600\?0\.52:0\.74/, 'stale 0.52 mobile S+ scale must not survive');
 });
 
 test('contact movement clamps the approach distance to avoid crowding the target', () => {
