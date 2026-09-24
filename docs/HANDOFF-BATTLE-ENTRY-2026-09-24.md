@@ -50,3 +50,14 @@
 - Focused runtime harness against the actual deployed battle HTML forced AudioContext and `Audio` construction failures; battle reset still ran. Result: PASS. Vercel preview for `4ade11538ac86a4f5aeb2e213ac42f85256f28cc` was READY.
 - GitHub Actions run `36012473643` and its retry ended before any job step (`steps: null`); log retrieval returned Azure `BlobNotFound`. Full CI suite is not verified.
 - Physical iPhone Safari/WebKit interaction and full battle progression remain UNVERIFIED. The focused harness is not device QA.
+
+
+## Follow-up: iPhone WebKit Canvas bootstrap (PR #216)
+
+- Merged to `main` as `1a444642fc5b96ac2119f94108d91d133d403b29`.
+- Production deployment `dpl_Dd3nG5KkCNNZLXmywrQ3syBCLn7F` reached READY. The live `luc-than-amber.vercel.app/battle.html` now contains the WebKit-safe Canvas owner and immediate embedded autostart; a fresh direct production run reached `HIỆP 01/15` with the intro absent.
+- Device evidence showed the page had read the 6v6 configuration but stopped before the render loop and handlers: black arena, `HIỆP —/15`, intro still visible. The matching synchronous stop point was the single Canvas request using `{alpha:false, desynchronized:true}`, followed by a throw when no context was returned.
+- `scripts/battle-entry-fail-open-v1.mjs` now avoids `desynchronized` on low-memory/iOS profiles, retries safer Canvas configurations, and invokes `beginBattle()` immediately after intro state preparation while retaining the existing timer retries.
+- `scripts/ios-battle-direct-enter-v1.mjs` bumps the direct document token to `20260924-canvas1`.
+- Focused TDD: baseline 0/3, candidate 3/3; both changed patch modules pass `node --check`. Vercel preview `dpl_3TUZFoMAPysP4X1MREVBPZLu1JmS` reached READY.
+- GitHub Actions run `36018124099` failed before any step began (`steps: []`), so no Actions assertion ran. Physical iPhone/WebKit progression remains owner verification; responsive Chromium is not device evidence.
