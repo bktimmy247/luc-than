@@ -205,7 +205,7 @@ def main() -> None:
             {"path": r["path"], "bytes": r["bytes"], "ext": r["ext"]}
             for r in (report.get("vfx_related_plain_files") or [])[:20]
         ],
-        "png_files": (report.get("png_files") or [])[:50],
+        "png_files": (report.get("png_files") or [])[:12],
         "ogg_files": report.get("ogg_files") or [],
         "xml_prefix_counts": report.get("xml_prefix_counts") or {},
         "errors": report.get("errors"),
