@@ -13,17 +13,25 @@ const build = fs.readFileSync(new URL('../scripts/build-static.mjs', import.meta
 const linhDongRender = fs.readFileSync(new URL('../scripts/linh-dong-timing-main-v1.mjs', import.meta.url), 'utf8');
 const bachDienRender = fs.readFileSync(new URL('../scripts/bach-dien-canvas-runtime-v1.mjs', import.meta.url), 'utf8');
 
-test('portrait formation stays inside the iPhone camera crop with two visible rows', () => {
-  const formation = calculateMobileFormation({ width: 390, height: 780 });
-  const scale = Math.max(390 / 1600, 780 / 870);
-  const visibleLeft = 800 - 390 / scale / 2;
-  const visibleRight = 800 + 390 / scale / 2;
+test('portrait formation matches reference edge margins and lane spacing inside the iPhone crop', () => {
+  const width = 390;
+  const height = 630;
+  const formation = calculateMobileFormation({ width, height });
+  const scale = Math.max(width / 1600, height / 870);
+  const visibleWorldWidth = width / scale;
+  const visibleLeft = 800 - visibleWorldWidth / 2;
+  const visibleRight = 800 + visibleWorldWidth / 2;
   for (const unit of [...formation.player, ...formation.enemy]) {
     assert.ok(unit.x > visibleLeft && unit.x < visibleRight, `x=${unit.x} should fit ${visibleLeft}..${visibleRight}`);
   }
   assert.notEqual(formation.player[0].x, formation.player[3].x);
   assert.notEqual(formation.enemy[0].x, formation.enemy[3].x);
-  assert.deepEqual(formation.player.slice(0, 3).map(({ y }) => y), [340, 520, 700]);
+  assert.deepEqual(formation.player.slice(0, 3).map(({ y }) => y), [340, 528, 688]);
+  const outerEdgeInset = Math.max(68, visibleWorldWidth * 0.13);
+  assert.ok(Math.abs(formation.player[3].x - visibleLeft - outerEdgeInset) < 0.01);
+  assert.ok(Math.abs(visibleRight - formation.enemy[3].x - outerEdgeInset) < 0.01);
+  const horizontalColumnGap = formation.player[0].x - formation.player[3].x;
+  assert.ok(horizontalColumnGap > 100 && horizontalColumnGap < 110, `column gap=${horizontalColumnGap}`);
   const patched = applyCombatReferencePresentation(battle);
   assert.match(patched, /function mobileFormationForViewport\(\)/);
   assert.match(patched, /mobilePositions \|\| POSITIONS/);

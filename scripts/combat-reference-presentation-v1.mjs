@@ -21,10 +21,10 @@ export function calculateMobileFormation({ width, height, worldWidth = 1600, wor
   const safeHeight = Math.max(1, Number(height) || 1);
   const scale = Math.max(safeWidth / worldWidth, safeHeight / worldHeight);
   const visibleWorldWidth = Math.min(worldWidth, safeWidth / scale);
-  const rearOffset = Math.max(0, visibleWorldWidth / 2 - Math.max(82, visibleWorldWidth * 0.19));
+  // The reference keeps the outer columns near the screen edges and leaves a\n  // wider lane between front and rear heroes. Express the edge inset as a\n  // world-space margin so it remains stable across portrait viewport sizes.\n  const rearOffset = Math.max(0, visibleWorldWidth / 2 - Math.max(68, visibleWorldWidth * 0.13));
   const frontOffset = Math.min(92, rearOffset * 0.55);
   const center = worldWidth / 2;
-  const lanes = [340, 520, 700];
+  const lanes = [340, 528, 688];
   return {
     player: [
       ...lanes.map((y) => ({ x: center - frontOffset, y })),
