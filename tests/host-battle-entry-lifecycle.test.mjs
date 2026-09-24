@@ -67,11 +67,11 @@ test('close clears child before restoring host images', () => {
   assert.ok(close.indexOf('window.__HV_BATTLE_HOST_MEMORY_RESTORE?.();') > close.indexOf('frame.src = "about:blank";'));
 });
 
-test('iPhone entry hands off a stalled iframe to the full-page battle after six seconds', () => {
+test('iPhone entry keeps the iframe first and hands off only after twelve seconds', () => {
   const start = html.indexOf('      activeBattle.loadWatchdog = setTimeout(() => {');
-  const marker = '      }, 6000);';
+  const marker = '      }, 12000);';
   const end = html.indexOf(marker, start);
-  assert.ok(start >= 0 && end > start, 'six-second iOS fallback must be present in built host');
+  assert.ok(start >= 0 && end > start, 'twelve-second iOS fallback must be present in built host');
   const watchdog = html.slice(start, end + marker.length);
 
   function run(isIos) {
@@ -91,45 +91,42 @@ test('iPhone entry hands off a stalled iframe to the full-page battle after six 
   }
 
   const ios = run(true);
-  assert.equal(ios.delay, 6000);
+  assert.equal(ios.delay, 12000);
   assert.equal(ios.navigation, 'battle.html?embedded=1&session=session-1&autostart=1');
   assert.match(ios.windowName, /^hvBattleConfig:/);
 
   const desktop = run(false);
-  assert.equal(desktop.delay, 6000);
+  assert.equal(desktop.delay, 12000);
   assert.equal(desktop.navigation, null);
   assert.match(desktop.copy, /vui lòng chờ thêm/);
 });
 
-test('iPhone enters the battle document directly on Xuất chiến; desktop keeps the iframe', () => {
+test('iPhone Xuất chiến stays in the host iframe while nested previews still enter directly', () => {
   const ownerStart = html.indexOf('function openIntegratedBattle()');
-  const start = html.indexOf('    if (window.parent !== window || __HV_IOS_DIRECT_BATTLE) {', ownerStart);
+  const start = html.indexOf('    if (window.parent !== window) {', ownerStart);
   const end = html.indexOf('    window.__HV_HOST_ATLASES.suspend();', start);
-  assert.ok(ownerStart >= 0 && start > ownerStart && end > start, 'direct entry must run before iframe setup');
+  assert.ok(ownerStart >= 0 && start > ownerStart && end > start, 'nested-only direct entry must run before iframe setup');
   const handoff = html.slice(start, end);
 
-  function run(isIos, nested = false) {
+  function run(nested = false) {
     let navigation = null;
     const window = {};
     window.parent = nested ? {} : window;
     const location = { assign: value => { navigation = value; } };
     const enter = new Function(
-      'window', 'location', 'serializedBattleConfig', 'url', '__HV_IOS_DIRECT_BATTLE', 'encodeURIComponent', 'console',
+      'window', 'location', 'serializedBattleConfig', 'url', 'encodeURIComponent',
       '(() => {' + handoff + '})()'
     );
     enter(window, location, '{"sessionId":"session-1"}',
-      'battle.html?embedded=1&session=session-1&autostart=1', isIos, encodeURIComponent, { warn() {} });
+      'battle.html?embedded=1&session=session-1&autostart=1', encodeURIComponent);
     return { navigation, windowName: window.name || '' };
   }
 
-  const ios = run(true);
-  assert.equal(ios.navigation, 'battle.html?embedded=1&session=session-1&autostart=1');
-  assert.match(ios.windowName, /^hvBattleConfig:/);
+  const topLevel = run(false);
+  assert.equal(topLevel.navigation, null);
+  assert.equal(topLevel.windowName, '');
 
-  const desktop = run(false);
-  assert.equal(desktop.navigation, null);
-  assert.equal(desktop.windowName, '');
-
-  const nested = run(false, true);
+  const nested = run(true);
   assert.equal(nested.navigation, 'battle.html?embedded=1&session=session-1&autostart=1');
+  assert.match(nested.windowName, /^hvBattleConfig:/);
 });

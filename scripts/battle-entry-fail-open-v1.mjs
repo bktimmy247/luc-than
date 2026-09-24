@@ -65,18 +65,5 @@ html=replaceOne(
   'embedded autostart'
 );
 
-html=replaceOne(
-  html,
-  `  resetBattleState("intro");
-  requestAnimationFrame(render);`,
-  `  resetBattleState("intro");
-  if (EMBEDDED && !STATUS_ICON_QA) {
-    try { beginBattle(); }
-    catch (error) { console.error("Immediate battle autostart failed; scheduled retries remain active.", error); }
-  }
-  requestAnimationFrame(render);`,
-  'synchronous embedded autostart'
-);
-
 writeFileSync(target,html);
-console.log('P0 battle entry: WebKit-safe canvas + immediate fail-open autostart installed');
+console.log('P0 battle entry: WebKit-safe canvas + deferred fail-open autostart installed');
