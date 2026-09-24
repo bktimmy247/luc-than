@@ -100,3 +100,36 @@ test('iPhone entry hands off a stalled iframe to the full-page battle after six 
   assert.equal(desktop.navigation, null);
   assert.match(desktop.copy, /vui lòng chờ thêm/);
 });
+
+test('iPhone enters the battle document directly on Xuất chiến; desktop keeps the iframe', () => {
+  const ownerStart = html.indexOf('function openIntegratedBattle()');
+  const start = html.indexOf('    if (window.parent !== window || __HV_IOS_DIRECT_BATTLE) {', ownerStart);
+  const end = html.indexOf('    window.__HV_HOST_ATLASES.suspend();', start);
+  assert.ok(ownerStart >= 0 && start > ownerStart && end > start, 'direct entry must run before iframe setup');
+  const handoff = html.slice(start, end);
+
+  function run(isIos, nested = false) {
+    let navigation = null;
+    const window = {};
+    window.parent = nested ? {} : window;
+    const location = { assign: value => { navigation = value; } };
+    const enter = new Function(
+      'window', 'location', 'serializedBattleConfig', 'url', '__HV_IOS_DIRECT_BATTLE', 'encodeURIComponent', 'console',
+      '(() => {' + handoff + '})()'
+    );
+    enter(window, location, '{"sessionId":"session-1"}',
+      'battle.html?embedded=1&session=session-1&autostart=1', isIos, encodeURIComponent, { warn() {} });
+    return { navigation, windowName: window.name || '' };
+  }
+
+  const ios = run(true);
+  assert.equal(ios.navigation, 'battle.html?embedded=1&session=session-1&autostart=1');
+  assert.match(ios.windowName, /^hvBattleConfig:/);
+
+  const desktop = run(false);
+  assert.equal(desktop.navigation, null);
+  assert.equal(desktop.windowName, '');
+
+  const nested = run(false, true);
+  assert.equal(nested.navigation, 'battle.html?embedded=1&session=session-1&autostart=1');
+});
