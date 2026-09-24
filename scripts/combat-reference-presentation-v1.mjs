@@ -52,10 +52,10 @@ export function applyCombatReferencePresentation(source) {
     'portrait formation');
   html = replaceRequired(html,
     /(function createUnits\(\) \{\n    const synergies=currentTeamSynergies\(\);)/,
-    '$1\n    const mobilePositions = innerWidth < 600 ? mobileFormationForViewport() : null;',
+    '$1\n    const mobilePositions = (innerWidth < 600 || (innerHeight > innerWidth && innerWidth <= 1180)) ? mobileFormationForViewport() : null;',
     'viewport-aware formation selection');
   html = replaceRequired(html,
-    /const position = \(innerWidth < 600 \? MOBILE_POSITIONS : POSITIONS\)\[hero\.team\]\[hero\.slot\];/,
+    /(?:const position = \(innerWidth < 600 \? MOBILE_POSITIONS : POSITIONS\)\[hero\.team\]\[hero\.slot\];|const battleCompactViewport = innerWidth < 600 \|\| \(innerHeight > innerWidth && innerWidth <= 1180\);\s*const position = \(battleCompactViewport \? MOBILE_POSITIONS : POSITIONS\)\[hero\.team\]\[hero\.slot\];)/,
     'const position = (mobilePositions || POSITIONS)[hero.team][hero.slot];',
     'mobile formation lookup');
 
