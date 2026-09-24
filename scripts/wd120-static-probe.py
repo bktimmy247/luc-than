@@ -1,0 +1,216 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import hashlib
+import html
+import json
+import math
+import re
+import shutil
+import struct
+import traceback
+import urllib.parse
+import urllib.request
+import zipfile
+from collections import Counter
+from pathlib import Path
+
+FILE_ID = "1AE1YRl6lLdxu2ZS_f_COWGwthKphwIVY"
+EXPECTED_APK_SIZE = 774_711_818
+EXPECTED_APK_SHA256 = "0b68970e04728f62fbce8c86bf00dc1ef38097485b2e730d53a21cef1f3dc6c2"
+TARGET = "assets/Android/Data/Resources/Effect/fightskill/wudang/wd_120_wjgz_b.unity3d"
+EXPECTED_TARGET_SIZE = 935_001
+DIRECT_URLS = [
+    f"https://drive.usercontent.google.com/download?id={FILE_ID}&export=download&confirm=t",
+    f"https://drive.google.com/uc?export=download&confirm=t&id={FILE_ID}",
+]
+
+ROOT = Path(__file__).resolve().parents[1]
+DIST = ROOT / "dist"
+APK = Path("/tmp/HoiUcKiemThe.apk")
+
+
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(8 * 1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def stream_download(url: str, dest: Path) -> int:
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"},
+    )
+    with urllib.request.urlopen(req, timeout=180) as resp, dest.open("wb") as out:
+        total = 0
+        while True:
+            chunk = resp.read(8 * 1024 * 1024)
+            if not chunk:
+                break
+            out.write(chunk)
+            total += len(chunk)
+        return total
+
+
+def download_apk() -> dict:
+    APK.unlink(missing_ok=True)
+    errors = []
+    for url in DIRECT_URLS:
+        try:
+            size = stream_download(url, APK)
+            if size == EXPECTED_APK_SIZE:
+                digest = sha256_file(APK)
+                if digest != EXPECTED_APK_SHA256:
+                    raise ValueError(f"APK SHA-256 mismatch: {digest}")
+                return {
+                    "bytes": size,
+                    "sha256": digest,
+                    "source_host": urllib.parse.urlsplit(url).netloc,
+                }
+            errors.append(f"{urllib.parse.urlsplit(url).netloc}: {size} bytes")
+        except Exception as exc:
+            errors.append(f"{urllib.parse.urlsplit(url).netloc}: {type(exc).__name__}: {exc}")
+        APK.unlink(missing_ok=True)
+    raise RuntimeError("APK download failed: " + " | ".join(errors))
+
+
+def read_cstr(data: bytes, pos: int):
+    end = data.find(b"\x00", pos)
+    if end < 0:
+        raise ValueError("unterminated header string")
+    return data[pos:end].decode("ascii", "replace"), end + 1
+
+
+def shannon_entropy(data: bytes) -> float:
+    if not data:
+        return 0.0
+    counts = Counter(data)
+    n = len(data)
+    return -sum((c / n) * math.log2(c / n) for c in counts.values())
+
+
+def parse_unityfs_header(raw: bytes) -> dict:
+    pos = 0
+    sig, pos = read_cstr(raw, pos)
+    if sig != "UnityFS":
+        return {"signature": sig, "supported_header": False}
+    fmt = int.from_bytes(raw[pos:pos+4], "big"); pos += 4
+    player, pos = read_cstr(raw, pos)
+    engine, pos = read_cstr(raw, pos)
+    total_size = int.from_bytes(raw[pos:pos+8], "big"); pos += 8
+    compressed_info_size = int.from_bytes(raw[pos:pos+4], "big"); pos += 4
+    uncompressed_info_size = int.from_bytes(raw[pos:pos+4], "big"); pos += 4
+    flags = int.from_bytes(raw[pos:pos+4], "big"); pos += 4
+    out = {
+        "signature": sig,
+        "format": fmt,
+        "player_version": player,
+        "engine_version": engine,
+        "declared_total_size": total_size,
+        "compressed_block_info_size": compressed_info_size,
+        "uncompressed_block_info_size": uncompressed_info_size,
+        "flags": flags,
+        "flags_hex": f"0x{flags:08x}",
+        "header_end": pos,
+        "supported_header": True,
+        "encryption_flag_0x200": bool(flags & 0x200),
+    }
+
+    # Read-only recognition of the legacy Unity China wrapper shape. No key
+    # discovery or decryption is attempted by this probe.
+    if flags & 0x200 and pos + 70 <= len(raw):
+        p = pos
+        unknown_1 = int.from_bytes(raw[p:p+4], "big"); p += 4
+        data_vec = raw[p:p+16]; p += 16
+        key_vec = raw[p:p+16]; p += 16
+        sep1 = raw[p]; p += 1
+        data_sig = raw[p:p+16]; p += 16
+        key_sig = raw[p:p+16]; p += 16
+        sep2 = raw[p]; p += 1
+        out["unitycn_wrapper_shape"] = {
+            "recognized": True,
+            "unknown_1": unknown_1,
+            "data_vector_hex": data_vec.hex(),
+            "key_vector_hex": key_vec.hex(),
+            "separator_1": sep1,
+            "data_signature_hex": data_sig.hex(),
+            "key_signature_hex": key_sig.hex(),
+            "separator_2": sep2,
+            "post_wrapper_offset": p,
+        }
+    else:
+        out["unitycn_wrapper_shape"] = {"recognized": False}
+    return out
+
+
+def printable_strings(raw: bytes) -> dict:
+    vals = []
+    seen = set()
+    for m in re.finditer(rb"[\x20-\x7e]{4,160}", raw):
+        s = m.group(0).decode("ascii", "replace")
+        if s in seen:
+            continue
+        seen.add(s)
+        vals.append({"offset": m.start(), "text": s})
+    return {"count": len(vals), "first": vals[:300]}
+
+
+def write_page(report: dict) -> None:
+    DIST.mkdir(parents=True, exist_ok=True)
+    (DIST / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    body = html.escape(json.dumps(report, ensure_ascii=False, indent=2))
+    (DIST / "index.html").write_text(
+        "<!doctype html><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>"
+        "<title>wd_120_wjgz_b static probe</title>"
+        "<style>body{font-family:system-ui,sans-serif;background:#111;color:#eee;max-width:1200px;margin:auto;padding:24px}"
+        "pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#1b1b1b;padding:16px;border-radius:10px}</style>"
+        "<h1>wd_120_wjgz_b.unity3d — static-only probe</h1>"
+        "<p>No APK/native binary was executed. No decryption/key discovery is performed.</p>"
+        f"<pre>{body}</pre>",
+        encoding="utf-8",
+    )
+
+
+def main() -> None:
+    shutil.rmtree(DIST, ignore_errors=True)
+    DIST.mkdir(parents=True)
+    report = {
+        "scope": "Chân Mệnh research; temporary Lục Thần Vercel sandbox only",
+        "safety": "Static ZIP/bundle inspection only; no native execution; no decryption or key discovery.",
+        "target": TARGET,
+        "expected_target_bytes": EXPECTED_TARGET_SIZE,
+        "errors": [],
+    }
+    try:
+        report["apk"] = download_apk()
+        with zipfile.ZipFile(APK) as zf:
+            info = zf.getinfo(TARGET)
+            raw = zf.read(info)
+            report["target_zip_entry"] = {
+                "bytes": info.file_size,
+                "compressed_bytes": info.compress_size,
+                "zip_compress_type": info.compress_type,
+                "size_matches_expected": info.file_size == EXPECTED_TARGET_SIZE,
+            }
+        report["target_sha256"] = hashlib.sha256(raw).hexdigest()
+        report["unityfs_header"] = parse_unityfs_header(raw)
+        report["raw_prefix_512_hex"] = raw[:512].hex()
+        report["entropy"] = {
+            "whole_bundle_bits_per_byte": round(shannon_entropy(raw), 6),
+            "first_4096_bits_per_byte": round(shannon_entropy(raw[:4096]), 6),
+        }
+        report["printable_strings"] = printable_strings(raw)
+    except Exception as exc:
+        report["errors"].append({
+            "error": f"{type(exc).__name__}: {exc}",
+            "traceback": traceback.format_exc(),
+        })
+    finally:
+        APK.unlink(missing_ok=True)
+        write_page(report)
+
+
+if __name__ == "__main__":
+    main()
