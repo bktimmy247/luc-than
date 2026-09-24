@@ -18,7 +18,7 @@ Use the supplied 710 × 1536 portrait battle screenshots to tune hero scale and 
 - **RCP-3:** contact attacks stop within a bounded standoff range instead of collapsing toward the target from the current-distance ratio alone.
 - **RCP-4:** an Ultimate renders only its actor and its resolved presentation targets; single target actions show one target, multi-target actions show their complete resolved set.
 - **RCP-5:** focus clears after recovery and on battle reset. The combat resolver remains byte-for-byte unchanged.
-- **RCP-6:** the build patch is idempotent and runs after movement owners but before final battle readiness/build processing.
+- **RCP-6:** the build patch is idempotent and runs after every owner that rewrites `battle.html`, immediately before final battle payload handling.
 
 ## Evidence
 

@@ -170,9 +170,6 @@ await import('./ios-battle-direct-enter-v1.mjs');
 // Per-skill movement must follow canonical hero branches and precede iframe sync.
 await import('./battle-skill-movement-v1.mjs');
 
-// Reference combat spacing/focus presentation; keep after movement owners and before the final iframe asset sync.
-await import('./combat-reference-presentation-v1.mjs');
-
 // Readiness and build-sized atlases must precede the single iframe synchronization.
 const { buildBattleReadiness } = await import('./battle-asset-readiness-v1.mjs');
 await buildBattleReadiness(root);
@@ -195,6 +192,9 @@ installCampaignResourceLifecycle(root);
 
 // P0 iOS entry: battle state must start even when AudioContext fails.
 await import('./battle-entry-fail-open-v1.mjs');
+
+// Final battle-only presentation patch. Keep after every owner that rewrites battle.html.
+await import('./combat-reference-presentation-v1.mjs');
 
 // battle.html is now the single runtime source for iframe and iOS full-page combat.
 // Do not duplicate ~1.5 MB of battle markup as base64 inside index.html; on mobile

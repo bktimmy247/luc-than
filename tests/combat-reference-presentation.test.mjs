@@ -40,8 +40,8 @@ test('ultimate focus renders only the caster and resolved target set', () => {
   assert.match(patched, /if \(!isCombatFocusUnitVisible\(state\.ultimateFocus, unit\.id\)\) return;/);
   assert.match(patched, /state\.ultimateFocus = null;[\s\S]{0,120}phase1Trace\?\.marker\('recovery'/);
   assert.match(patched, /state\.ultimateFocus = null;/);
-  assert.ok(build.indexOf("await import('./battle-skill-movement-v1.mjs');") < build.indexOf("await import('./combat-reference-presentation-v1.mjs');"));
-  assert.ok(build.indexOf("await import('./combat-reference-presentation-v1.mjs');") < build.indexOf("await buildBattleReadiness(root);"));
+  assert.ok(build.indexOf("await import('./battle-entry-fail-open-v1.mjs');") < build.indexOf("await import('./combat-reference-presentation-v1.mjs');"));
+  assert.ok(build.indexOf("await import('./combat-reference-presentation-v1.mjs');") < build.indexOf("let embeddedIndex = readFileSync"));
 });
 
 test('presentation patch is idempotent and leaves combat resolution untouched', () => {
