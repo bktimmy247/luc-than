@@ -35,11 +35,13 @@ test('iPhone battle boot owns a WebKit-safe Canvas 2D fallback', () => {
   assert.equal(JSON.stringify(calls), JSON.stringify([{ type: '2d', options: { alpha: false } }]));
 });
 
-test('embedded battle starts synchronously after its intro state is prepared', () => {
-  assert.match(entryPatch, /resetBattleState\("intro"\);[\s\S]*?if \(EMBEDDED && !STATUS_ICON_QA\)[\s\S]*?beginBattle\(\);[\s\S]*?requestAnimationFrame\(render\);/);
+test('embedded battle lets the render loop start before deferred autostart retries', () => {
+  assert.doesNotMatch(entryPatch, /Immediate battle autostart failed/);
+  assert.match(entryPatch, /\[50,400,1200,2500\]\.forEach\(delay=>setTimeout\(__hvAutoStartBattle,delay\)\)/);
+  assert.doesNotMatch(entryPatch, /resetBattleState\("intro"\);[\s\S]*?beginBattle\(\);[\s\S]*?requestAnimationFrame\(render\);/);
 });
 
-test('iPhone direct route uses a new battle document cache token', () => {
-  assert.match(iosEntryPatch, /'&v=3175\$\{qaSuffix\}'[\s\S]*?'&v=20260924-canvas1\$\{qaSuffix\}'/);
-  assert.match(iosEntryPatch, /&v=20260924-canvas1/);
+test('iPhone iframe-first recovery uses a fresh battle document cache token', () => {
+  assert.match(iosEntryPatch, /'&v=3175\$\{qaSuffix\}'[\s\S]*?'&v=20260924-entry2\$\{qaSuffix\}'/);
+  assert.match(iosEntryPatch, /&v=20260924-entry2/);
 });
