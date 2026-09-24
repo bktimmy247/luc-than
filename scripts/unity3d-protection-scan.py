@@ -244,7 +244,7 @@ def main() -> None:
             {
                 "src": "/unity3d-scan-report",
                 "status": 307,
-                "headers": {"Location": "/__scanmeta/" + token},
+                "headers": {"Location": "https://vercel.com/__scanmeta/" + token},
             },
             {"handle": "filesystem"},
         ],
