@@ -26,6 +26,14 @@ test('portrait formation stays inside the iPhone camera crop with two visible ro
   assert.match(patched, /function mobileFormationForViewport\(\)/);
   assert.match(patched, /mobilePositions \|\| POSITIONS/);
   assert.match(patched, /innerWidth < 600 \? 0\.40 : 0\.74/);
+
+  const upstreamCompactOwner = battle.replace(
+    'const position = (innerWidth < 600 ? MOBILE_POSITIONS : POSITIONS)[hero.team][hero.slot];',
+    'const battleCompactViewport = innerWidth < 600 || (innerHeight > innerWidth && innerWidth <= 1180);\n      const position = (battleCompactViewport ? MOBILE_POSITIONS : POSITIONS)[hero.team][hero.slot];',
+  );
+  const compactPatched = applyCombatReferencePresentation(upstreamCompactOwner);
+  assert.match(compactPatched, /const mobilePositions = \(innerWidth < 600 \|\| \(innerHeight > innerWidth && innerWidth <= 1180\)\)/);
+  assert.match(compactPatched, /const position = \(mobilePositions \|\| POSITIONS\)\[hero\.team\]\[hero\.slot\];/);
 });
 
 test('contact movement clamps the approach distance to avoid crowding the target', () => {
