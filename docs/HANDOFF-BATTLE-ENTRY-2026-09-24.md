@@ -8,6 +8,13 @@
 - Production aliases include `luc-than-amber.vercel.app`; the live root returned HTTP 200 and includes the new host atlas owner/suspend path.
 - Scope: host battle atlas lifecycle and hidden rendering while integrated battle is open.
 
+## Follow-up: iOS entry recovery (PR #213)
+
+- Merged as `ff4b9af90adec7b2e19b1aed400fda5d912b86e0`; Vercel production deployment `dpl_CMBKbTdvU1ANCgXDdf9i3bNQtDTq` reached READY.
+- The generated production host now changes the iPhone loading message at 1.8s and performs a same-session full-page battle handoff after 6s if `battle-ready` has not arrived. Desktop keeps the iframe flow.
+- PR preview `dpl_9fZY5Gy5CGHmza1VJFrXkWSQu66d` reached READY. Focused fallback test passed 1/1; `node --check` passed for the build owner and test.
+- CI run `36006806522` failed before any job step (no runner/steps; log endpoint returned BlobNotFound). This matches the earlier runner issue. Physical iPhone Safari entry/return remains to be verified.
+
 ## What changed
 
 - `scripts/host-battle-resources-v1.mjs`: lazy host atlas owner, release/suspend/resume, render loop pause, iframe-first close ordering.
