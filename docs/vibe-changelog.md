@@ -1,3 +1,7 @@
+## 2026-09-24 — Đội hình trận dọc và khung Ultimate theo ảnh mẫu
+
+Dùng ảnh mẫu 710 × 1536 để giãn hai cột mobile mỗi bên, tăng nhẹ scale tướng portrait và giới hạn khoảng áp sát cận chiến. Trong Ultimate, chỉ caster và nhóm mục tiêu theo presentation resolver còn được vẽ; mọi tướng trở lại sau recovery/reset. Không đổi combat math hoặc luật target. Focused suite 4/4 PASS trên snapshot `3b2add0`; full build/CI/browser QA đang chờ checkout và evidence của PR.
+
 ## 2026-09-24 — Battle entry lifecycle optimized (PR #209)
 
 PR #209 merged to main at `9102b874f08966a3873c1cf3718c3c98aa586a2d`; Vercel production deployment `dpl_3dRP7nNQiM6oxNCWFcMNGCCwU8Rh` is READY and `luc-than-amber.vercel.app` serves the patched root (HTTP 200). Host battle atlases now load lazily, are released during integrated battle, and hidden legacy rendering pauses. Authored source resolution is preserved.

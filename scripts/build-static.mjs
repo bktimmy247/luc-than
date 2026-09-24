@@ -170,6 +170,9 @@ await import('./ios-battle-direct-enter-v1.mjs');
 // Per-skill movement must follow canonical hero branches and precede iframe sync.
 await import('./battle-skill-movement-v1.mjs');
 
+// Reference combat spacing/focus presentation; keep after movement owners and before the final iframe asset sync.
+await import('./combat-reference-presentation-v1.mjs');
+
 // Readiness and build-sized atlases must precede the single iframe synchronization.
 const { buildBattleReadiness } = await import('./battle-asset-readiness-v1.mjs');
 await buildBattleReadiness(root);
