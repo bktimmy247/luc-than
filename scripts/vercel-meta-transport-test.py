@@ -54,5 +54,14 @@ def main():
 
     print("WD120_META_TRANSPORT_TEST="+json.dumps(result, separators=(",", ":")), flush=True)
 
+    # Surface transport diagnosis through Vercel deployment.errorCode, which is
+    # readable even when build logs/source are not authorized to this agent.
+    if not cli:
+        raise SystemExit(20)
+    if result.get("version_rc") != 0:
+        raise SystemExit(21)
+    if result.get("deploy_rc") != 0:
+        raise SystemExit(22)
+
 if __name__ == "__main__":
     main()
