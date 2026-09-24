@@ -9,16 +9,13 @@ STATIC=OUT/"static"
 shutil.rmtree(OUT, ignore_errors=True)
 STATIC.mkdir(parents=True)
 (STATIC/"index.html").write_text("<!doctype html><title>transport</title>ok\n", encoding="utf-8")
+
+# Intentional post-build schema error used only to test whether Vercel's
+# deployment error metadata echoes an invalid value. Build exits 0.
+marker="WD120_ERR_TRANSPORT_TEST_A91C7F"
 config={
-  "version":3,
-  "routes":[
-    {
-      "src":"/wd120-build-output-report",
-      "status":307,
-      "headers":{"Location":"https://example.com/WD120_BUILD_OUTPUT_OK_20260924"}
-    },
-    {"handle":"filesystem"}
-  ]
+  "version": marker,
+  "routes":[{"src":"/","status":200}]
 }
 (OUT/"config.json").write_text(json.dumps(config, separators=(",",":")), encoding="utf-8")
-print("build-output transport marker written", flush=True)
+print("post-build validation transport test written", flush=True)
