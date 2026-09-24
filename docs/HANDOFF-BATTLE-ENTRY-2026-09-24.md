@@ -41,4 +41,12 @@
 4. Reconcile the four existing failures with their source owners. In particular, inspect the constrained-mobile idle pin: preserve authored image resolution and ensure idle visibility doesn't starve active action leases.
 5. Check battle and result audio through the actual interaction path after close/re-entry.
 6. Update this handoff with new commit/deploy/test evidence. Do not claim the user’s iPhone crash is resolved until tested on-device.
+## Follow-up: iPhone intro held by synchronous BGM setup (PR #215)
 
+- Merged to `main` as `0e552bde43120ef9a7038f4bbe9b8a49ceb900e6`; Vercel production deployment `dpl_2vLifVEq78JoS5kP9y7Af3bK2HyS` reached READY.
+- Production alias `luc-than-amber.vercel.app`: root and `/battle.html` returned HTTP 200; live battle HTML was modified at 2026-09-24 14:47 UTC and contains the fail-open BGM guard.
+- Root cause: on the iOS direct-battle page, a synchronous media setup exception occurred before `resetBattleState("battle")`. The auto-start retries caught the exception, leaving the intro visible.
+- `scripts/battle-enter-audio-v1.mjs` now contains the full BGM setup in a fail-open guard; `tests/battle-entry-autostart-audio.test.mjs` covers the synchronous failure.
+- Focused runtime harness against the actual deployed battle HTML forced AudioContext and `Audio` construction failures; battle reset still ran. Result: PASS. Vercel preview for `4ade11538ac86a4f5aeb2e213ac42f85256f28cc` was READY.
+- GitHub Actions run `36012473643` and its retry ended before any job step (`steps: null`); log retrieval returned Azure `BlobNotFound`. Full CI suite is not verified.
+- Physical iPhone Safari/WebKit interaction and full battle progression remain UNVERIFIED. The focused harness is not device QA.
