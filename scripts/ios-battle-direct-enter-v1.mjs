@@ -39,7 +39,7 @@ html = html.replace(from, to);
 html = replaceOnce(
   html,
   '&v=3175${qaSuffix}',
-  '&v=20260924-entry3${qaSuffix}',
+  '&v=20260924-entry4${qaSuffix}',
   'battle document cache token'
 );
 
