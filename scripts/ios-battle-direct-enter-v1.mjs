@@ -39,6 +39,13 @@ if (html.split(from).length !== 2) {
 }
 html = html.replace(from, to);
 
+html = replaceOnce(
+  html,
+  '&v=3175${qaSuffix}',
+  '&v=20260924-canvas1${qaSuffix}',
+  'battle document cache token'
+);
+
 const watchdogFrom = `      activeBattle.loadWatchdog = setTimeout(() => {
         if (!activeBattle || activeBattle.sessionId !== sessionId || loading.hidden) return;
         loading.firstChild.textContent = "Chiến trường đang khởi tạo — vui lòng chờ thêm…";
