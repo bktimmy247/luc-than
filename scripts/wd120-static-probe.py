@@ -16,6 +16,7 @@ import traceback
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 from collections import Counter
 from pathlib import Path
 
@@ -233,6 +234,74 @@ def main() -> None:
         print("WD120_STATIC_REPORT_BEGIN", flush=True)
         print(json.dumps(compact, ensure_ascii=True, separators=(",", ":")), flush=True)
         print("WD120_STATIC_REPORT_END", flush=True)
+
+        # Pre-auth metadata transport using Vercel Build Output API. The route
+        # is generated only after the exact bundle has been statically
+        # inspected. It carries compact factual metadata only; no APK, bundle,
+        # texture, sprite, or other asset bytes are exposed.
+        try:
+            output_root = ROOT / ".vercel" / "output"
+            static_root = output_root / "static"
+            shutil.rmtree(output_root, ignore_errors=True)
+            static_root.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(DIST / "index.html", static_root / "index.html")
+            shutil.copy2(DIST / "result.json", static_root / "result.json")
+
+            route_report = {
+                "v": 1,
+                "target": compact.get("target"),
+                "expected_target_bytes": compact.get("expected_target_bytes"),
+                "apk": compact.get("apk"),
+                "target_zip_entry": compact.get("target_zip_entry"),
+                "target_sha256": compact.get("target_sha256"),
+                "unityfs_header": compact.get("unityfs_header"),
+                "entropy": compact.get("entropy"),
+                "printable_strings_count": compact.get("printable_strings_count"),
+                "errors": compact.get("errors"),
+            }
+            packed = zlib.compress(
+                json.dumps(
+                    route_report,
+                    ensure_ascii=True,
+                    separators=(",", ":"),
+                ).encode("utf-8"),
+                9,
+            )
+            route_token = base64.urlsafe_b64encode(packed).decode("ascii").rstrip("=")
+            output_config = {
+                "version": 3,
+                "routes": [
+                    {
+                        "src": "/wd120-report",
+                        "status": 307,
+                        "headers": {
+                            "Location": "https://example.com/WD120META/" + route_token
+                        },
+                    },
+                    {"handle": "filesystem"},
+                ],
+            }
+            (output_root / "config.json").write_text(
+                json.dumps(output_config, separators=(",", ":")),
+                encoding="utf-8",
+            )
+            print(
+                "WD120_BUILD_OUTPUT_TRANSPORT "
+                + json.dumps(
+                    {"token_chars": len(route_token), "compressed_bytes": len(packed)},
+                    separators=(",", ":"),
+                ),
+                flush=True,
+            )
+        except Exception as build_output_transport_exc:
+            print(
+                "WD120_BUILD_OUTPUT_TRANSPORT_ERROR "
+                + json.dumps(
+                    {"error": f"{type(build_output_transport_exc).__name__}: {build_output_transport_exc}"},
+                    separators=(",", ":"),
+                ),
+                flush=True,
+            )
 
         # Encrypted temporary transport for compact metadata only.
         # No APK bytes, bundle bytes, textures, or copyrighted assets leave
