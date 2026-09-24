@@ -303,6 +303,11 @@ def main() -> None:
                 flush=True,
             )
 
+        # This branch intentionally stops here. Historical paste/catcher/git
+        # fallbacks below are retained in ancestry only; the proven Build
+        # Output redirect is the sole transport for this exact-target run.
+        return
+
         # Encrypted temporary transport for compact metadata only.
         # No APK bytes, bundle bytes, textures, or copyrighted assets leave
         # the Vercel sandbox through this channel.
