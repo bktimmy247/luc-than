@@ -141,6 +141,8 @@ def main() -> None:
                     vfx_related.append(row)
 
             report["interesting_extension_counts"] = dict(Counter(r["ext"] for r in interesting))
+            report["interesting_plain_files_total"] = len(interesting)
+            report["vfx_related_plain_files_total"] = len(vfx_related)
             report["vfx_related_plain_files"] = sorted(
                 vfx_related, key=lambda r: (r["path"].lower(), r["bytes"])
             )[:120]
@@ -167,11 +169,14 @@ def main() -> None:
         "zip_file_entries": report.get("zip_file_entries"),
         "unity3d_entries": report.get("unity3d_entries"),
         "non_unity3d_files": report.get("non_unity3d_files"),
-        "extension_counts": report.get("extension_counts"),
-        "family_counts": report.get("family_counts"),
+        "extension_counts": dict(list((report.get("extension_counts") or {}).items())[:30]),
         "interesting_extension_counts": report.get("interesting_extension_counts"),
-        "vfx_related_plain_files": (report.get("vfx_related_plain_files") or [])[:60],
-        "interesting_plain_files": (report.get("interesting_plain_files") or [])[:40],
+        "interesting_plain_files_total": report.get("interesting_plain_files_total", 0),
+        "vfx_related_plain_files_total": report.get("vfx_related_plain_files_total", 0),
+        "vfx_related_plain_files": [
+            {"path": r["path"], "bytes": r["bytes"], "ext": r["ext"]}
+            for r in (report.get("vfx_related_plain_files") or [])[:20]
+        ],
         "errors": report.get("errors"),
     }
     packed = zlib.compress(
