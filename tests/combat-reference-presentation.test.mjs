@@ -10,6 +10,8 @@ import {
 
 const battle = fs.readFileSync(new URL('../battle.html', import.meta.url), 'utf8');
 const build = fs.readFileSync(new URL('../scripts/build-static.mjs', import.meta.url), 'utf8');
+const linhDongRender = fs.readFileSync(new URL('../scripts/linh-dong-timing-main-v1.mjs', import.meta.url), 'utf8');
+const bachDienRender = fs.readFileSync(new URL('../scripts/bach-dien-canvas-runtime-v1.mjs', import.meta.url), 'utf8');
 
 test('portrait formation stays inside the iPhone camera crop with two visible rows', () => {
   const formation = calculateMobileFormation({ width: 390, height: 780 });
@@ -34,6 +36,20 @@ test('portrait formation stays inside the iPhone camera crop with two visible ro
   const compactPatched = applyCombatReferencePresentation(upstreamCompactOwner);
   assert.match(compactPatched, /const mobilePositions = \(innerWidth < 600 \|\| \(innerHeight > innerWidth && innerWidth <= 1180\)\)/);
   assert.match(compactPatched, /const position = \(mobilePositions \|\| POSITIONS\)\[hero\.team\]\[hero\.slot\];/);
+});
+
+
+test('Linh Đồng and Bạch Diện render at the shared hero footprint', () => {
+  for (const [name, source] of [
+    ['Linh Đồng', linhDongRender],
+    ['Bạch Diện', bachDienRender],
+  ]) {
+    assert.equal(
+      source.split('0,0,240,220,{baseline:32').length - 1,
+      2,
+      name + ' main and fallback poses should use the normalized frame',
+    );
+  }
 });
 
 test('contact movement clamps the approach distance to avoid crowding the target', () => {
