@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {
   applyCombatReferencePresentation,
+  calculateMobileFormation,
   createCombatUltimateFocus,
   isCombatFocusUnitVisible,
 } from '../scripts/combat-reference-presentation-v1.mjs';
@@ -10,11 +11,21 @@ import {
 const battle = fs.readFileSync(new URL('../battle.html', import.meta.url), 'utf8');
 const build = fs.readFileSync(new URL('../scripts/build-static.mjs', import.meta.url), 'utf8');
 
-test('portrait formation matches the reference spread and keeps sprites readable', () => {
+test('portrait formation stays inside the iPhone camera crop with two visible rows', () => {
+  const formation = calculateMobileFormation({ width: 390, height: 780 });
+  const scale = Math.max(390 / 1600, 780 / 870);
+  const visibleLeft = 800 - 390 / scale / 2;
+  const visibleRight = 800 + 390 / scale / 2;
+  for (const unit of [...formation.player, ...formation.enemy]) {
+    assert.ok(unit.x > visibleLeft && unit.x < visibleRight, `x=${unit.x} should fit ${visibleLeft}..${visibleRight}`);
+  }
+  assert.notEqual(formation.player[0].x, formation.player[3].x);
+  assert.notEqual(formation.enemy[0].x, formation.enemy[3].x);
+  assert.deepEqual(formation.player.slice(0, 3).map(({ y }) => y), [340, 520, 700]);
   const patched = applyCombatReferencePresentation(battle);
-  assert.match(patched, /player:\s*\[\s*\{ x: 650, y: 340 \}, \{ x: 650, y: 520 \}, \{ x: 650, y: 700 \},\s*\{ x: 470, y: 340 \}/);
-  assert.match(patched, /enemy:\s*\[\s*\{ x: 950, y: 340 \}, \{ x: 950, y: 520 \}, \{ x: 950, y: 700 \},\s*\{ x: 1130, y: 340 \}/);
-  assert.match(patched, /innerWidth < 600 \? 0\.57 : 0\.74/);
+  assert.match(patched, /function mobileFormationForViewport\(\)/);
+  assert.match(patched, /mobilePositions \|\| POSITIONS/);
+  assert.match(patched, /innerWidth < 600 \? 0\.40 : 0\.74/);
 });
 
 test('contact movement clamps the approach distance to avoid crowding the target', () => {
