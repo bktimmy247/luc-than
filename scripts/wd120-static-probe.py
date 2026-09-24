@@ -211,6 +211,25 @@ def main() -> None:
         APK.unlink(missing_ok=True)
         write_page(report)
 
+        # Emit a compact, machine-readable copy into Vercel build stdout so
+        # research evidence can be recovered without accessing the protected
+        # preview deployment. Keep this static-only and omit long string dumps.
+        compact = {
+            "target": report.get("target"),
+            "expected_target_bytes": report.get("expected_target_bytes"),
+            "apk": report.get("apk"),
+            "target_zip_entry": report.get("target_zip_entry"),
+            "target_sha256": report.get("target_sha256"),
+            "unityfs_header": report.get("unityfs_header"),
+            "entropy": report.get("entropy"),
+            "printable_strings_count": (report.get("printable_strings") or {}).get("count"),
+            "printable_strings_first": (report.get("printable_strings") or {}).get("first", [])[:20],
+            "errors": report.get("errors"),
+        }
+        print("WD120_STATIC_REPORT_BEGIN", flush=True)
+        print(json.dumps(compact, ensure_ascii=True, separators=(",", ":")), flush=True)
+        print("WD120_STATIC_REPORT_END", flush=True)
+
 
 if __name__ == "__main__":
     main()
