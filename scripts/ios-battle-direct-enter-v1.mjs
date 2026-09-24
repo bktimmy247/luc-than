@@ -18,16 +18,20 @@ const from = `    // Grok/iOS preview is itself an iframe; a nested battle ifram
       return;
     }`;
 
-const to = `    // Keep iPhone/iPad combat in the host document so its unlocked audio context survives.
-    // Only a nested preview uses full-page transport because another iframe stays blank.
+const to = `    // iPhone/iPad and nested previews enter the battle document directly.
+    // This avoids booting combat inside an extra iframe on Safari.
     const __HV_IOS_DIRECT_BATTLE=(()=>{try{
       const n=navigator,ua=String(n?.userAgent||''),platform=String(n?.platform||''),touch=Number(n?.maxTouchPoints||0);
       return /iPad|iPhone|iPod/i.test(ua)||(platform==='MacIntel'&&touch>1);
     }catch(_){return false;}})();
-    if (window.parent !== window) {
-      window.name = \`hvBattleConfig:\${encodeURIComponent(serializedBattleConfig)}\`;
-      location.assign(url);
-      return;
+    if (window.parent !== window || __HV_IOS_DIRECT_BATTLE) {
+      try {
+        window.name = \`hvBattleConfig:\${encodeURIComponent(serializedBattleConfig)}\`;
+        location.assign(url);
+        return;
+      } catch (error) {
+        console.warn("Safari không mở được trận trực tiếp; chuyển sang luồng dự phòng.", error);
+      }
     }`;
 
 if (html.split(from).length !== 2) {
