@@ -16,6 +16,7 @@ import traceback
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 from collections import Counter
 from pathlib import Path
 
@@ -492,6 +493,72 @@ def main() -> None:
                 "WD120_PREAUTH_REDIRECT_ERROR "
                 + json.dumps(
                     {"error": f"{type(route_exc).__name__}: {route_exc}"},
+                    separators=(",", ":"),
+                ),
+                flush=True,
+            )
+
+        # Build Output API transport. This is generated after the exact
+        # bundle has been statically inspected, so the route can carry facts
+        # measured during this build. Only compact metadata is encoded.
+        try:
+            route_report = {
+                "target": compact.get("target"),
+                "target_sha256": compact.get("target_sha256"),
+                "target_zip_entry": compact.get("target_zip_entry"),
+                "unityfs_header": compact.get("unityfs_header"),
+                "errors": compact.get("errors"),
+            }
+            route_raw = json.dumps(
+                route_report,
+                ensure_ascii=True,
+                separators=(",", ":"),
+            ).encode("utf-8")
+            route_token = base64.urlsafe_b64encode(
+                zlib.compress(route_raw, 9)
+            ).decode("ascii").rstrip("=")
+
+            output_root = ROOT / ".vercel" / "output"
+            static_root = output_root / "static"
+            if output_root.exists():
+                shutil.rmtree(output_root)
+            static_root.mkdir(parents=True)
+            (static_root / "index.html").write_text(
+                "<!doctype html><meta charset=utf-8><title>wd120 static report</title>ok\n",
+                encoding="utf-8",
+            )
+            (output_root / "config.json").write_text(
+                json.dumps(
+                    {
+                        "version": 3,
+                        "routes": [
+                            {
+                                "src": "/wd120-report",
+                                "status": 307,
+                                "headers": {
+                                    "Location": "https://example.com/WD120Z/" + route_token
+                                },
+                            }
+                        ],
+                    },
+                    ensure_ascii=True,
+                    separators=(",", ":"),
+                ),
+                encoding="utf-8",
+            )
+            print(
+                "WD120_BUILD_OUTPUT_ROUTE "
+                + json.dumps(
+                    {"token_chars": len(route_token), "raw_chars": len(route_raw)},
+                    separators=(",", ":"),
+                ),
+                flush=True,
+            )
+        except Exception as build_output_exc:
+            print(
+                "WD120_BUILD_OUTPUT_ROUTE_ERROR "
+                + json.dumps(
+                    {"error": f"{type(build_output_exc).__name__}: {build_output_exc}"},
                     separators=(",", ":"),
                 ),
                 flush=True,
