@@ -50,12 +50,27 @@ const watchdogTo = [
   "          } catch (_) {}",
   "        }",
   "        loading.firstChild.textContent = \"Chiến trường đang khởi tạo — vui lòng chờ thêm…\";",
-  "      }, 12000);"
+  "      }, 6000);"
 ].join("\n");
 if (html.split(watchdogFrom).length !== 2) {
   throw new Error('iOS direct battle fallback watchdog owner missing or ambiguous');
 }
 html = html.replace(watchdogFrom, watchdogTo);
+const fallbackFrom = [
+  "      activeBattle.enterFallback = setTimeout(() => {",
+  "        if (!activeBattle || activeBattle.sessionId !== sessionId || loading.hidden) return;",
+  "        loading.firstChild.textContent = \"Chiến trường đang khởi tạo — loa trận giữ trên màn hình này.\";",
+  "      }, 1800);"
+].join("\n");
+const fallbackTo = [
+  "      activeBattle.enterFallback = setTimeout(() => {",
+  "        if (!activeBattle || activeBattle.sessionId !== sessionId || loading.hidden) return;",
+  "        loading.firstChild.textContent = __HV_IOS_DIRECT_BATTLE",
+  "          ? \"Safari đang giữ nhạc trận — nếu iframe chưa sẵn sàng, trận sẽ tự mở trực tiếp.\"",
+  "          : \"Chiến trường đang khởi tạo — loa trận giữ trên màn hình này.\";",
+  "      }, 1800);"
+].join("\n");
+html = replaceOnce(html, fallbackFrom, fallbackTo, 'iOS loading handoff copy');
 const memoryOwner = `<script id="hv-ios-battle-host-memory-v1">
 (()=>{
   let released=false,images=[],videos=[];
