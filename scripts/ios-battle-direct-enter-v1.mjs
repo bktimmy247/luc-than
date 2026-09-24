@@ -18,20 +18,16 @@ const from = `    // Grok/iOS preview is itself an iframe; a nested battle ifram
       return;
     }`;
 
-const to = `    // iPhone/iPad and nested previews enter the battle document directly.
-    // This avoids booting combat inside an extra iframe on Safari.
+const to = `    // iPhone/iPad stay in the host and load battle.html in the existing iframe first.
+    // Only nested previews enter directly; iOS gets a delayed full-page fallback if the iframe really stalls.
     const __HV_IOS_DIRECT_BATTLE=(()=>{try{
       const n=navigator,ua=String(n?.userAgent||''),platform=String(n?.platform||''),touch=Number(n?.maxTouchPoints||0);
       return /iPad|iPhone|iPod/i.test(ua)||(platform==='MacIntel'&&touch>1);
     }catch(_){return false;}})();
-    if (window.parent !== window || __HV_IOS_DIRECT_BATTLE) {
-      try {
-        window.name = \`hvBattleConfig:\${encodeURIComponent(serializedBattleConfig)}\`;
-        location.assign(url);
-        return;
-      } catch (error) {
-        console.warn("Safari không mở được trận trực tiếp; chuyển sang luồng dự phòng.", error);
-      }
+    if (window.parent !== window) {
+      window.name = \`hvBattleConfig:\${encodeURIComponent(serializedBattleConfig)}\`;
+      location.assign(url);
+      return;
     }`;
 
 if (html.split(from).length !== 2) {
@@ -42,7 +38,7 @@ html = html.replace(from, to);
 html = replaceOnce(
   html,
   '&v=3175${qaSuffix}',
-  '&v=20260924-canvas1${qaSuffix}',
+  '&v=20260924-entry2${qaSuffix}',
   'battle document cache token'
 );
 
@@ -61,7 +57,7 @@ const watchdogTo = [
   "          } catch (_) {}",
   "        }",
   "        loading.firstChild.textContent = \"Chiến trường đang khởi tạo — vui lòng chờ thêm…\";",
-  "      }, 6000);"
+  "      }, 12000);"
 ].join("\n");
 if (html.split(watchdogFrom).length !== 2) {
   throw new Error('iOS direct battle fallback watchdog owner missing or ambiguous');
