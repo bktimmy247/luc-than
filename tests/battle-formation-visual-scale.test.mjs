@@ -46,16 +46,17 @@ test('portrait formation has six unique slots per side, compact rows and mirrore
   for(const team of ['player','enemy']){
     assert.equal(new Set(formation[team].map(p=>`${p.x.toFixed(3)}:${p.y}`)).size,6);
     const front=formation[team].slice(0,3),back=formation[team].slice(3);
-    assert.deepEqual(front.map((p,i)=>p.y-(i?front[i-1].y:front[0].y)),[0,186,186]);
-    assert.deepEqual(back.map((p,i)=>p.y-(i?back[i-1].y:back[0].y)),[0,186,186]);
+    assert.deepEqual(front.map((p,i)=>p.y-(i?front[i-1].y:front[0].y)),[0,158,158]);
+    assert.deepEqual(back.map((p,i)=>p.y-(i?back[i-1].y:back[0].y)),[0,158,158]);
     for(let row=0;row<3;row++)approx(Math.abs(front[row].x-back[row].x),PORTRAIT_FORMATION.columnGap);
   }
-  assert.deepEqual(PORTRAIT_FORMATION.rows,[288,474,660]);
-  assert.equal(PORTRAIT_FORMATION.columnGap,108);
-  // Screenshot-derived iPhone framing: keep the front column near the current contact line,
-  // move the rear column outward and expand the three rows around the middle row.
-  assert.equal(PORTRAIT_FORMATION.edgeInset,68);
-  assert.equal(PORTRAIT_FORMATION.edgeInset+PORTRAIT_FORMATION.columnGap,176);
+  assert.deepEqual(PORTRAIT_FORMATION.rows,[330,488,646]);
+  assert.equal(PORTRAIT_FORMATION.columnGap,120);
+  // Supplied-reference calibration on 390px portrait: the old 80-world gap rendered
+  // at ~58px visible-center separation, while the sample is ~85-95px. 120 world units
+  // plus a 36-world edge inset places the rear/front columns near the sample's ~10%/~33%.
+  assert.equal(PORTRAIT_FORMATION.edgeInset,36);
+  assert.equal(PORTRAIT_FORMATION.edgeInset+PORTRAIT_FORMATION.columnGap,156);
   for(let i=0;i<6;i++){
     approx(formation.player[i].x+formation.enemy[i].x,BATTLE_WORLD.width);
     assert.equal(formation.player[i].y,formation.enemy[i].y);
