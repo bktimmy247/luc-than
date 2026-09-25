@@ -25,6 +25,16 @@ export const HERO_VISUAL_SCALE = Object.freeze({
   hero_splus_linh_dong:0.57,
   hero_splus_bach_dien:0.61
 });
+// Linh Dong's authored idle is unusually wide. Preserve the requested 0.57
+// vertical presence while narrowing only the compact/mobile presentation.
+export const HERO_VISUAL_HORIZONTAL_SCALE = Object.freeze({
+  default:1,
+  hero_splus_linh_dong:0.9298245614
+});
+export const HERO_VISUAL_OFFSET_X = Object.freeze({
+  default:0,
+  hero_splus_linh_dong:4
+});
 
 export function battleWorldCropForViewport(width,height){
   const w=Math.max(1,Number(width)||BATTLE_WORLD.width);
@@ -73,10 +83,27 @@ export function battleCharacterScaleForViewport(unitOrId,width,height){
   const base=battleUsesCompactFormation(width,height)?BATTLE_CHARACTER_SCALE.portrait:BATTLE_CHARACTER_SCALE.desktop;
   return base*heroVisualScale(unitOrId);
 }
+export function battleCharacterHorizontalScaleForViewport(unitOrId,width,height){
+  if(!battleUsesCompactFormation(width,height))return 1;
+  const raw=typeof unitOrId==='object'&&unitOrId
+    ? (unitOrId.sourceId||unitOrId.sourceHeroId||unitOrId.id)
+    : unitOrId;
+  return HERO_VISUAL_HORIZONTAL_SCALE[canonicalBattleHeroId(raw)]??HERO_VISUAL_HORIZONTAL_SCALE.default;
+}
+export function battleCharacterVisualOffsetXForViewport(unitOrId,team,width,height){
+  if(!battleUsesCompactFormation(width,height))return 0;
+  const raw=typeof unitOrId==='object'&&unitOrId
+    ? (unitOrId.sourceId||unitOrId.sourceHeroId||unitOrId.id)
+    : unitOrId;
+  const amount=HERO_VISUAL_OFFSET_X[canonicalBattleHeroId(raw)]??HERO_VISUAL_OFFSET_X.default;
+  return team==='enemy'?-amount:amount;
+}
 
 const RUNTIME_LAYOUT=`const PORTRAIT_FORMATION=Object.freeze({rows:Object.freeze([285,480,675]),columnGap:114,edgeInset:63,compactCropWidth:1200});
   const BATTLE_CHARACTER_SCALE=Object.freeze({portrait:0.52,desktop:0.74});
   const HERO_VISUAL_SCALE=Object.freeze({default:1,hero_splus_linh_dong:0.57,hero_splus_bach_dien:0.61});
+  const HERO_VISUAL_HORIZONTAL_SCALE=Object.freeze({default:1,hero_splus_linh_dong:0.9298245614});
+  const HERO_VISUAL_OFFSET_X=Object.freeze({default:0,hero_splus_linh_dong:4});
   function battleWorldCropForViewport(width,height){
     const w=Math.max(1,Number(width)||WORLD.width),h=Math.max(1,Number(height)||WORLD.height);
     const scale=Math.max(w/WORLD.width,h/WORLD.height),offsetX=(w-WORLD.width*scale)/2,offsetY=(h-WORLD.height*scale)/2;
@@ -112,6 +139,19 @@ const RUNTIME_LAYOUT=`const PORTRAIT_FORMATION=Object.freeze({rows:Object.freeze
     const size=(typeof view!=="undefined"&&view.width>0&&view.height>0)?view:battleViewportSize();
     const base=battleUsesCompactFormation(size.width,size.height)?BATTLE_CHARACTER_SCALE.portrait:BATTLE_CHARACTER_SCALE.desktop;
     return base*battleHeroVisualScale(unit);
+  }
+  function battleCharacterHorizontalScale(unit){
+    const size=(typeof view!=="undefined"&&view.width>0&&view.height>0)?view:battleViewportSize();
+    if(!battleUsesCompactFormation(size.width,size.height))return 1;
+    const id=canonicalBattleHeroId(unit?.sourceId||unit?.sourceHeroId||unit?.id);
+    return HERO_VISUAL_HORIZONTAL_SCALE[id]??HERO_VISUAL_HORIZONTAL_SCALE.default;
+  }
+  function battleCharacterVisualOffsetX(unit){
+    const size=(typeof view!=="undefined"&&view.width>0&&view.height>0)?view:battleViewportSize();
+    if(!battleUsesCompactFormation(size.width,size.height))return 0;
+    const id=canonicalBattleHeroId(unit?.sourceId||unit?.sourceHeroId||unit?.id);
+    const amount=HERO_VISUAL_OFFSET_X[id]??HERO_VISUAL_OFFSET_X.default;
+    return unit?.team==="enemy"?-amount:amount;
   }`;
 
 function replaceOnce(source,replacementPattern,replacement,label){
@@ -154,6 +194,14 @@ export function applyBattleFormationScale(source){
   const count=s.split(splus).length-1;
   if(count!==2)throw new Error(`Battle layout patch expected 2 S+ scale owners, found ${count}`);
   s=s.split(splus).join('const identityScale=battleCharacterScale(unit);');
+  const visualTranslate='context.translate(unit.x + hurtJitter + dodgeRecoilX, unit.y + idleBob + runBob);';
+  const visualTranslateCount=s.split(visualTranslate).length-1;
+  if(visualTranslateCount<1)throw new Error('Battle layout patch missing character presentation translate owner');
+  s=s.split(visualTranslate).join('context.translate(unit.x + hurtJitter + dodgeRecoilX + battleCharacterVisualOffsetX(unit), unit.y + idleBob + runBob);');
+  const visualScale='context.scale(depthScale * identityScale, depthScale * identityScale);';
+  const visualScaleCount=s.split(visualScale).length-1;
+  if(visualScaleCount<1)throw new Error('Battle layout patch missing character presentation scale owner');
+  s=s.split(visualScale).join('context.scale(depthScale * identityScale * battleCharacterHorizontalScale(unit), depthScale * identityScale);');
   if(/innerWidth\s*<\s*600\s*\?\s*0\.(?:52|57)\s*:\s*0\.74/.test(s))throw new Error('Battle layout patch left a stale mobile character scale owner');
   return s;
 }
