@@ -16,8 +16,8 @@ safe=importlib.util.module_from_spec(spec); assert spec and spec.loader; spec.lo
 
 START=0x189FD8C
 END=0x189FFAC
-DIR16_X_TABLE_RVA=0x78F454
-DIR16_Y_TABLE_RVA=0x78F494
+DIR16_Y_TABLE_RVA=0x78F454
+DIR16_X_TABLE_RVA=0x78F494
 
 def install_capstone():
     d=Path("/tmp/cm-capstone-thresholds"); shutil.rmtree(d,ignore_errors=True); d.mkdir(parents=True)
