@@ -109,7 +109,9 @@ const hook=String.raw`
 })();
 `;
 
-new Function(hook);\n\nasync function runPage(browser,{name,width,height,dpr,url}){
+new Function(hook);
+
+async function runPage(browser,{name,width,height,dpr,url}){
   const page=await browser.page(width,height,dpr);
   const result={name,width,height,dpr,url,errors:[]};
   try{
