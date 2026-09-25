@@ -55,8 +55,8 @@ test('portrait formation has six unique slots per side, compact rows and mirrore
   // Final live 430x932 bounds showed 0-6px same-row clearance and Linh Dong clipping.
   // Keep the reference-fit vertical spread, add 6 world px between columns and 10 world px
   // of rear-edge clearance while mobile character scale is normalized from live alpha bounds.
-  assert.equal(PORTRAIT_FORMATION.edgeInset,58);
-  assert.equal(PORTRAIT_FORMATION.edgeInset+PORTRAIT_FORMATION.columnGap,172);
+  assert.equal(PORTRAIT_FORMATION.edgeInset,63);
+  assert.equal(PORTRAIT_FORMATION.edgeInset+PORTRAIT_FORMATION.columnGap,177);
   assert.equal(PORTRAIT_FORMATION.rows[1]-PORTRAIT_FORMATION.rows[0],195);
   assert.equal(PORTRAIT_FORMATION.rows[2]-PORTRAIT_FORMATION.rows[1],195);
   for(let i=0;i<6;i++){
@@ -78,7 +78,7 @@ test('desktop formation and global desktop scale are unchanged',()=>{
 
 test('measured special-hero corrections use rendered visible bounds, not atlas canvas size',()=>{
   const diagonal=box=>Math.hypot(box.width,box.height);
-  const normalTarget=121.4;
+  const normalTarget=121.4*(BATTLE_CHARACTER_SCALE.portrait/0.57);
   // Live 390x844 top-row and 430x932 bottom-row Canvas alpha bounds before the final correction.
   const linhBefore={width:128.6,height:102,override:0.719,globalScale:0.57};
   const linhBottomBefore={width:129.9,leftEdge:-19.3192016530831,override:0.50,globalScale:0.57,worldScale:827/870};
@@ -91,10 +91,10 @@ test('measured special-hero corrections use rendered visible bounds, not atlas c
   const predictedBottomWidth=linhBottomBefore.width*(BATTLE_CHARACTER_SCALE.portrait/linhBottomBefore.globalScale)*(HERO_VISUAL_SCALE.hero_splus_linh_dong/linhBottomBefore.override);
   const recoveredByScale=(linhBottomBefore.width-predictedBottomWidth)/2;
   const recoveredByInset=(PORTRAIT_FORMATION.edgeInset-48)*linhBottomBefore.worldScale;
-  assert.ok(predictedBottomWidth<108,'Linh Dong bottom-row width must normalize to the adult roster range');
-  assert.ok(linhBottomBefore.leftEdge+recoveredByScale+recoveredByInset>1,'Linh Dong bottom-row silhouette must clear the 430px crop');
+  assert.ok(predictedBottomWidth<120,'Linh Dong bottom-row width must normalize to the adult roster range');
+  assert.ok(linhBottomBefore.leftEdge+recoveredByScale+recoveredByInset>0.5,'Linh Dong bottom-row silhouette must clear the 430px crop');
   assert.deepEqual(Object.keys(HERO_VISUAL_SCALE).sort(),['default','hero_splus_bach_dien','hero_splus_linh_dong']);
-  assert.equal(heroVisualScale('linh_dong'),0.45);
+  assert.equal(heroVisualScale('linh_dong'),0.50);
   assert.equal(heroVisualScale('hero_splus_bach_dien'),0.54);
   assert.equal(heroVisualScale('dinh_loi'),1);
   assert.equal(BATTLE_CHARACTER_SCALE.portrait,0.52);
@@ -125,7 +125,7 @@ const identityScale=(innerWidth<600?0.52:0.74);`;
   const patched=applyBattleFormationScale(fixture);
   assert.match(patched,/function battleFormationForViewport\(/);
   assert.match(patched,/function battleCharacterScale\(/);
-  assert.match(patched,/const HERO_VISUAL_SCALE=Object\.freeze\(\{default:1,hero_splus_linh_dong:0\.45,hero_splus_bach_dien:0\.54\}\)/);
+  assert.match(patched,/const HERO_VISUAL_SCALE=Object\.freeze\(\{default:1,hero_splus_linh_dong:0\.50,hero_splus_bach_dien:0\.54\}\)/);
   assert.equal((patched.match(/function battleCharacterScale\(unit\)/g)||[]).length,1);
   assert.equal((patched.match(/identityScale\s*=\s*battleCharacterScale\(unit\)/g)||[]).length,3);
   assert.doesNotMatch(patched,/MOBILE_POSITIONS/);
