@@ -11,7 +11,7 @@ const hook=String.raw`
   const proto=CanvasRenderingContext2D.prototype;
   const original=proto.drawImage;
   const calls=[];
-  const wanted=src=>/assets\\/(?:characters\\/(?:linh-dong|bach-dien)\\/idle-atlas\\.webp|battle-runtime\\/embedded-(?:0[3-9]|10)\\.(?:webp|png))/i.test(src);
+  const wanted=src=>/assets\/(?:characters\/(?:linh-dong|bach-dien)\/idle-atlas\.webp|battle-runtime\/embedded-(?:0[3-9]|10)\.(?:webp|png))/i.test(src);
   proto.drawImage=function(image,...args){
     try{
       const src=String(image?.currentSrc||image?.src||'');
@@ -109,7 +109,7 @@ const hook=String.raw`
 })();
 `;
 
-async function runPage(browser,{name,width,height,dpr,url}){
+new Function(hook);\n\nasync function runPage(browser,{name,width,height,dpr,url}){
   const page=await browser.page(width,height,dpr);
   const result={name,width,height,dpr,url,errors:[]};
   try{
