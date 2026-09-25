@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
@@ -19,6 +19,20 @@ if(!chrome){
 }
 if(!chrome||!existsSync(chrome))throw new Error('QA verify could not resolve Chromium executable');
 env.CHROME_PATH=chrome;
+function collectSharedLibraryDirs(root,depth=0,out=new Set()){
+  if(depth>5||!existsSync(root))return out;
+  for(const entry of readdirSync(root,{withFileTypes:true})){
+    const full=join(root,entry.name);
+    if(entry.isDirectory()){collectSharedLibraryDirs(full,depth+1,out);continue;}
+    if(/^(?:libnspr4|libnss3|libnssutil3|libsmime3)\\.so/.test(entry.name))out.add(root);
+  }
+  return out;
+}
+const chromeLibDirs=[...collectSharedLibraryDirs('/tmp')];
+if(chromeLibDirs.length){
+  env.LD_LIBRARY_PATH=[...chromeLibDirs,env.LD_LIBRARY_PATH].filter(Boolean).join(':');
+  console.log('QA_VERIFY_CHROME_LIB_DIRS '+chromeLibDirs.join(':'));
+}
 console.log('QA_VERIFY_CHROME '+chrome);
 
 mkdirSync('dist/qa-verify/layout',{recursive:true});
