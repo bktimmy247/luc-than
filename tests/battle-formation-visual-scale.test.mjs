@@ -101,7 +101,7 @@ test('measured special-hero corrections use rendered visible bounds, not atlas c
 
   // Project the exact previously measured 390/393/430 alpha bounds through the
   // final mobile geometry. This preserves the requested 0.57 height, uses a
-  // 0.53-equivalent horizontal scale, and nudges only Linh Dong 4 world px inward.
+  // 0.525-equivalent horizontal scale, and nudges only Linh Dong 4.25 world px inward.
   const measured=[
     {screen:'390x844',width:390,height:739,linhLeft:-14.126339030687177,linhRightClear:291.191662755533,frontLeft:93.65046310923367},
     {screen:'393x852',width:393,height:747,linhLeft:-14.279283833107314,linhRightClear:292.5935362982068,frontLeft:94.66424765425349},
@@ -119,8 +119,8 @@ test('measured special-hero corrections use rendered visible bounds, not atlas c
     const oldRight=row.width-row.linhRightClear;
     const currentRight=newBack+inward+(oldRight-oldBack)*xRatio;
     const currentFrontLeft=newFront+(row.frontLeft-oldFront)*normalRatio;
-    assert.ok(currentLeft>0.5,`${row.screen} Linh Dong visible alpha must clear the left crop, got ${currentLeft}`);
-    assert.ok(currentFrontLeft-currentRight>1,`${row.screen} Linh Dong must keep >1px alpha-box clearance from the front-column hero`);
+    assert.ok(currentLeft>1.5,`${row.screen} Linh Dong visible alpha must clear the left crop with safety margin, got ${currentLeft}`);
+    assert.ok(currentFrontLeft-currentRight>1.5,`${row.screen} Linh Dong must keep >1.5px alpha-box clearance from the front-column hero`);
   }
 
   assert.deepEqual(Object.keys(HERO_VISUAL_SCALE).sort(),['default','hero_splus_bach_dien','hero_splus_linh_dong']);
@@ -129,15 +129,15 @@ test('measured special-hero corrections use rendered visible bounds, not atlas c
   assert.equal(heroVisualScale('dinh_loi'),1);
   assert.equal(BATTLE_CHARACTER_SCALE.portrait,0.52);
   assert.ok(Math.abs(HERO_VISUAL_HORIZONTAL_SCALE.hero_splus_linh_dong-(0.53/0.57))<1e-9);
-  assert.equal(HERO_VISUAL_OFFSET_X.hero_splus_linh_dong,4);
+  assert.equal(HERO_VISUAL_OFFSET_X.hero_splus_linh_dong,4.25);
   assert.ok(Math.abs(
     battleCharacterScaleForViewport('hero_splus_linh_dong',390,739)*
       battleCharacterHorizontalScaleForViewport('hero_splus_linh_dong',390,739) -
-    BATTLE_CHARACTER_SCALE.portrait*0.53
+    BATTLE_CHARACTER_SCALE.portrait*0.525
   )<1e-9);
   assert.equal(battleCharacterHorizontalScaleForViewport('hero_splus_linh_dong',1280,800),1);
-  assert.equal(battleCharacterVisualOffsetXForViewport('hero_splus_linh_dong','player',390,739),4);
-  assert.equal(battleCharacterVisualOffsetXForViewport('hero_splus_linh_dong','enemy',390,739),-4);
+  assert.equal(battleCharacterVisualOffsetXForViewport('hero_splus_linh_dong','player',390,739),4.25);
+  assert.equal(battleCharacterVisualOffsetXForViewport('hero_splus_linh_dong','enemy',390,739),-4.25);
   assert.equal(battleCharacterVisualOffsetXForViewport('hero_splus_linh_dong','player',1280,800),0);
 });
 
