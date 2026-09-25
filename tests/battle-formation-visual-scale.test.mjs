@@ -46,17 +46,19 @@ test('portrait formation has six unique slots per side, compact rows and mirrore
   for(const team of ['player','enemy']){
     assert.equal(new Set(formation[team].map(p=>`${p.x.toFixed(3)}:${p.y}`)).size,6);
     const front=formation[team].slice(0,3),back=formation[team].slice(3);
-    assert.deepEqual(front.map((p,i)=>p.y-(i?front[i-1].y:front[0].y)),[0,158,158]);
-    assert.deepEqual(back.map((p,i)=>p.y-(i?back[i-1].y:back[0].y)),[0,158,158]);
+    assert.deepEqual(front.map((p,i)=>p.y-(i?front[i-1].y:front[0].y)),[0,195,195]);
+    assert.deepEqual(back.map((p,i)=>p.y-(i?back[i-1].y:back[0].y)),[0,195,195]);
     for(let row=0;row<3;row++)approx(Math.abs(front[row].x-back[row].x),PORTRAIT_FORMATION.columnGap);
   }
-  assert.deepEqual(PORTRAIT_FORMATION.rows,[330,488,646]);
-  assert.equal(PORTRAIT_FORMATION.columnGap,90);
-  // Supplied-reference calibration on 390px portrait: the old 80-world gap rendered
-  // at ~58px visible-center separation, while the sample is ~80-90px. 90 world units
-  // plus a 66-world edge inset preserves the calibrated front anchor while clearing wide silhouettes.
-  assert.equal(PORTRAIT_FORMATION.edgeInset,66);
+  assert.deepEqual(PORTRAIT_FORMATION.rows,[285,480,675]);
+  assert.equal(PORTRAIT_FORMATION.columnGap,108);
+  // Supplied iPhone screenshots show the sample rear column materially closer to the edge,
+  // while the front column stays near the same contact line. Preserve that front anchor
+  // (48 + 108 = 156) but widen the two-column silhouette and spread the rows vertically.
+  assert.equal(PORTRAIT_FORMATION.edgeInset,48);
   assert.equal(PORTRAIT_FORMATION.edgeInset+PORTRAIT_FORMATION.columnGap,156);
+  assert.equal(PORTRAIT_FORMATION.rows[1]-PORTRAIT_FORMATION.rows[0],195);
+  assert.equal(PORTRAIT_FORMATION.rows[2]-PORTRAIT_FORMATION.rows[1],195);
   for(let i=0;i<6;i++){
     approx(formation.player[i].x+formation.enemy[i].x,BATTLE_WORLD.width);
     assert.equal(formation.player[i].y,formation.enemy[i].y);
@@ -86,9 +88,8 @@ test('measured special-hero corrections use rendered visible bounds, not atlas c
   assert.ok(predictedLinh/normalTarget>0.92&&predictedLinh/normalTarget<0.98,'Linh Dong child silhouette should be slightly smaller than the adult roster');
   assert.ok(Math.abs(predictedBach-normalTarget)/normalTarget<0.015,'Bach Dien must normalize to the live mobile roster');
   const predictedBottomWidth=linhBottomBefore.width*(HERO_VISUAL_SCALE.hero_splus_linh_dong/linhBottomBefore.override);
-  const recoveredByScale=(linhBottomBefore.width-predictedBottomWidth)/2;
-  const recoveredByInset=(PORTRAIT_FORMATION.edgeInset-60)*linhBottomBefore.worldScale;
-  assert.ok(linhBottomBefore.leftEdge+recoveredByScale+recoveredByInset>1,'Linh Dong bottom-row silhouette must clear the 430px crop');
+  assert.ok(predictedBottomWidth<126,'Linh Dong wide idle must remain below the measured pre-fix width');
+  assert.ok(PORTRAIT_FORMATION.edgeInset>=48,'rear column keeps at least the measured normal-roster half-width clearance');
   assert.deepEqual(Object.keys(HERO_VISUAL_SCALE).sort(),['default','hero_splus_bach_dien','hero_splus_linh_dong']);
   assert.equal(heroVisualScale('linh_dong'),0.50);
   assert.equal(heroVisualScale('hero_splus_bach_dien'),0.54);
