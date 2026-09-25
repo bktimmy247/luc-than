@@ -148,5 +148,5 @@ try{
 }finally{await browser.close();}
 report.ok=report.runs.every(r=>r.ok);
 writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));
-console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(r=>({name:r.name,ok:r.ok,units:r.measurement?.units?.map(u=>({id:u.id,sourceId:u.sourceId,slot:u.slot,w:+u.visibleWidth.toFixed(1),h:+u.visibleHeight.toFixed(1),edge:u.edge,hud:u.hud,gap:+u.nearestGap.toFixed(1)})),errors:r.errors}))},null,2));
+console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(r=>({name:r.name,ok:r.ok,units:r.measurement?.units?.map(u=>({id:u.id,sourceId:u.sourceId,slot:u.slot,w:+u.visibleWidth.toFixed(1),h:+u.visibleHeight.toFixed(1),edge:u.edge,hud:u.hud,gap:Number.isFinite(u.nearestGap)?+u.nearestGap.toFixed(1):null})),errors:r.errors}))},null,2));
 if(!report.ok)process.exitCode=1;
