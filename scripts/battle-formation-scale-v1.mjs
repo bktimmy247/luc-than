@@ -22,8 +22,8 @@ export const PORTRAIT_FORMATION = Object.freeze({
 export const BATTLE_CHARACTER_SCALE = Object.freeze({ portrait:0.52, desktop:0.74 });
 export const HERO_VISUAL_SCALE = Object.freeze({
   default:1,
-  hero_splus_linh_dong:0.50,
-  hero_splus_bach_dien:0.54
+  hero_splus_linh_dong:0.57,
+  hero_splus_bach_dien:0.61
 });
 
 export function battleWorldCropForViewport(width,height){
@@ -76,7 +76,7 @@ export function battleCharacterScaleForViewport(unitOrId,width,height){
 
 const RUNTIME_LAYOUT=`const PORTRAIT_FORMATION=Object.freeze({rows:Object.freeze([285,480,675]),columnGap:114,edgeInset:63,compactCropWidth:1200});
   const BATTLE_CHARACTER_SCALE=Object.freeze({portrait:0.52,desktop:0.74});
-  const HERO_VISUAL_SCALE=Object.freeze({default:1,hero_splus_linh_dong:0.50,hero_splus_bach_dien:0.54});
+  const HERO_VISUAL_SCALE=Object.freeze({default:1,hero_splus_linh_dong:0.57,hero_splus_bach_dien:0.61});
   function battleWorldCropForViewport(width,height){
     const w=Math.max(1,Number(width)||WORLD.width),h=Math.max(1,Number(height)||WORLD.height);
     const scale=Math.max(w/WORLD.width,h/WORLD.height),offsetX=(w-WORLD.width*scale)/2,offsetY=(h-WORLD.height*scale)/2;
