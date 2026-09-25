@@ -51,12 +51,12 @@ test('portrait formation has six unique slots per side, compact rows and mirrore
     for(let row=0;row<3;row++)approx(Math.abs(front[row].x-back[row].x),PORTRAIT_FORMATION.columnGap);
   }
   assert.deepEqual(PORTRAIT_FORMATION.rows,[285,480,675]);
-  assert.equal(PORTRAIT_FORMATION.columnGap,108);
-  // Supplied iPhone screenshots show the sample rear column materially closer to the edge,
-  // while the front column stays near the same contact line. Preserve that front anchor
-  // (48 + 108 = 156) but widen the two-column silhouette and spread the rows vertically.
-  assert.equal(PORTRAIT_FORMATION.edgeInset,48);
-  assert.equal(PORTRAIT_FORMATION.edgeInset+PORTRAIT_FORMATION.columnGap,156);
+  assert.equal(PORTRAIT_FORMATION.columnGap,114);
+  // Final live 430x932 bounds showed 0-6px same-row clearance and Linh Dong clipping.
+  // Keep the reference-fit vertical spread, add 6 world px between columns and 10 world px
+  // of rear-edge clearance while mobile character scale is normalized from live alpha bounds.
+  assert.equal(PORTRAIT_FORMATION.edgeInset,58);
+  assert.equal(PORTRAIT_FORMATION.edgeInset+PORTRAIT_FORMATION.columnGap,172);
   assert.equal(PORTRAIT_FORMATION.rows[1]-PORTRAIT_FORMATION.rows[0],195);
   assert.equal(PORTRAIT_FORMATION.rows[2]-PORTRAIT_FORMATION.rows[1],195);
   for(let i=0;i<6;i++){
@@ -80,21 +80,24 @@ test('measured special-hero corrections use rendered visible bounds, not atlas c
   const diagonal=box=>Math.hypot(box.width,box.height);
   const normalTarget=121.4;
   // Live 390x844 top-row and 430x932 bottom-row Canvas alpha bounds before the final correction.
-  const linhBefore={width:128.6,height:102,override:0.719};
-  const linhBottomBefore={width:132.7,leftEdge:-7.782067695170312,override:0.532,worldScale:827/870};
-  const bachBefore={width:100.8,height:156.2,override:0.828};
-  const predictedLinh=diagonal(linhBefore)*(HERO_VISUAL_SCALE.hero_splus_linh_dong/linhBefore.override);
-  const predictedBach=diagonal(bachBefore)*(HERO_VISUAL_SCALE.hero_splus_bach_dien/bachBefore.override);
+  const linhBefore={width:128.6,height:102,override:0.719,globalScale:0.57};
+  const linhBottomBefore={width:129.9,leftEdge:-19.3192016530831,override:0.50,globalScale:0.57,worldScale:827/870};
+  const bachBefore={width:100.8,height:156.2,override:0.828,globalScale:0.57};
+  const portraitRatio=BATTLE_CHARACTER_SCALE.portrait/linhBefore.globalScale;
+  const predictedLinh=diagonal(linhBefore)*portraitRatio*(HERO_VISUAL_SCALE.hero_splus_linh_dong/linhBefore.override);
+  const predictedBach=diagonal(bachBefore)*(BATTLE_CHARACTER_SCALE.portrait/bachBefore.globalScale)*(HERO_VISUAL_SCALE.hero_splus_bach_dien/bachBefore.override);
   assert.ok(predictedLinh/normalTarget>0.92&&predictedLinh/normalTarget<0.98,'Linh Dong child silhouette should be slightly smaller than the adult roster');
   assert.ok(Math.abs(predictedBach-normalTarget)/normalTarget<0.015,'Bach Dien must normalize to the live mobile roster');
-  const predictedBottomWidth=linhBottomBefore.width*(HERO_VISUAL_SCALE.hero_splus_linh_dong/linhBottomBefore.override);
-  assert.ok(predictedBottomWidth<126,'Linh Dong wide idle must remain below the measured pre-fix width');
-  assert.ok(PORTRAIT_FORMATION.edgeInset>=48,'rear column keeps at least the measured normal-roster half-width clearance');
+  const predictedBottomWidth=linhBottomBefore.width*(BATTLE_CHARACTER_SCALE.portrait/linhBottomBefore.globalScale)*(HERO_VISUAL_SCALE.hero_splus_linh_dong/linhBottomBefore.override);
+  const recoveredByScale=(linhBottomBefore.width-predictedBottomWidth)/2;
+  const recoveredByInset=(PORTRAIT_FORMATION.edgeInset-48)*linhBottomBefore.worldScale;
+  assert.ok(predictedBottomWidth<108,'Linh Dong bottom-row width must normalize to the adult roster range');
+  assert.ok(linhBottomBefore.leftEdge+recoveredByScale+recoveredByInset>1,'Linh Dong bottom-row silhouette must clear the 430px crop');
   assert.deepEqual(Object.keys(HERO_VISUAL_SCALE).sort(),['default','hero_splus_bach_dien','hero_splus_linh_dong']);
-  assert.equal(heroVisualScale('linh_dong'),0.50);
+  assert.equal(heroVisualScale('linh_dong'),0.45);
   assert.equal(heroVisualScale('hero_splus_bach_dien'),0.54);
   assert.equal(heroVisualScale('dinh_loi'),1);
-  assert.equal(BATTLE_CHARACTER_SCALE.portrait,0.57);
+  assert.equal(BATTLE_CHARACTER_SCALE.portrait,0.52);
 });
 
 test('final runtime patch removes stale formation breakpoints and all stacked scale owners',()=>{
@@ -122,7 +125,7 @@ const identityScale=(innerWidth<600?0.52:0.74);`;
   const patched=applyBattleFormationScale(fixture);
   assert.match(patched,/function battleFormationForViewport\(/);
   assert.match(patched,/function battleCharacterScale\(/);
-  assert.match(patched,/const HERO_VISUAL_SCALE=Object\.freeze\(\{default:1,hero_splus_linh_dong:0\.50,hero_splus_bach_dien:0\.54\}\)/);
+  assert.match(patched,/const HERO_VISUAL_SCALE=Object\.freeze\(\{default:1,hero_splus_linh_dong:0\.45,hero_splus_bach_dien:0\.54\}\)/);
   assert.equal((patched.match(/function battleCharacterScale\(unit\)/g)||[]).length,1);
   assert.equal((patched.match(/identityScale\s*=\s*battleCharacterScale\(unit\)/g)||[]).length,3);
   assert.doesNotMatch(patched,/MOBILE_POSITIONS/);
