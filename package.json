@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "python3 scripts/vfx-runtime-callgraph-safe.py",
+    "build": "python3 scripts/vfx-direction-disasm-safe.py",
     "preview": "npx serve dist",
     "preview:api": "node scripts/preview-with-api.mjs",
     "test": "npm run build && node --test --test-concurrency=1 tests/*.test.mjs",
