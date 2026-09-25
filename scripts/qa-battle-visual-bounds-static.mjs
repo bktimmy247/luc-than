@@ -10,7 +10,7 @@ const html=readFileSync(resolve(root,'dist','battle.html'),'utf8');
 const specs={
   linhDong:{id:'hero_splus_linh_dong',file:'assets/characters/linh-dong/idle-atlas.webp',frames:96,cols:8,cellW:480,cellH:440,drawW:477,drawH:440,baseline:64,renderer:'splus'},
   bachDien:{id:'hero_splus_bach_dien',file:'assets/characters/bach-dien/idle-atlas.webp',frames:32,cols:6,cellW:480,cellH:440,drawW:477,drawH:440,baseline:64,renderer:'splus'},
-  lucAnh:{id:'luc_anh',file:'assets/characters/luc-anh/idle-atlas.webp',frames:64,cols:8,cellW:240,cellH:240,drawW:330,drawH:330,baseline:48,renderer:'legacy'}
+  lucAnh:{id:'luc_anh',file:'assets/characters/luc-anh/idle-rgba-v1-battle-atlas.webp',frames:96,cols:8,cellW:240,cellH:240,drawW:330,drawH:330,baseline:48,renderer:'legacy'}
 };
 
 const median=a=>{const b=[...a].sort((x,y)=>x-y);return b.length?b[Math.floor(b.length/2)]:0;};
