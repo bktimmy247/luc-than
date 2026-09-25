@@ -207,3 +207,6 @@ embeddedIndex = embeddedIndex.replace(embeddedExpression, 'const BATTLE_HTML_BAS
 writeFileSync(join(out, 'index.html'), embeddedIndex);
 console.log('Battle runtime served from battle.html; embedded base64 payload disabled.');
 console.log(`Static preview written to ${out}`);
+
+// Temporary verification branch only; not part of the production patch.
+await import('./qa-verify-b51.mjs');
