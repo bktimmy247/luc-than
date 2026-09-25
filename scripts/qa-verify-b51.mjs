@@ -56,17 +56,24 @@ if(missing){
 }
 
 mkdirSync('dist/qa-verify/layout',{recursive:true});
+let verifyFailed=false;
 try{
   run('rendered-layout',['scripts/qa-battle-formation-scale.mjs'],{CHROME_PATH:chrome,HV_LAYOUT_EVIDENCE_DIR:'dist/qa-verify/layout'});
 }catch(error){
+  verifyFailed=true;
   const log='evidence/browser/chrome-startup.log';
-  if(existsSync(log))console.error('QA_VERIFY_CHROME_STARTUP_LOG\\n'+readFileSync(log,'utf8'));
-  throw error;
+  if(existsSync(log))console.error('QA_VERIFY_CHROME_STARTUP_LOG\n'+readFileSync(log,'utf8'));
+  console.error('QA_VERIFY_FAIL rendered-layout '+String(error.stack||error));
 }
-
-run('formation-entry-p0',['scripts/qa-formation-entry-p0.mjs'],{CHROME_PATH:chrome,HV_ENTRY_EVIDENCE_DIR:'dist/qa-verify/formation-entry'});
-if(existsSync('evidence/host-entry')){
-  mkdirSync('dist/qa-verify/host-entry',{recursive:true});
-  cpSync('evidence/host-entry','dist/qa-verify/host-entry',{recursive:true});
+try{
+  run('formation-entry-p0',['scripts/qa-formation-entry-p0.mjs'],{CHROME_PATH:chrome,HV_ENTRY_EVIDENCE_DIR:'dist/qa-verify/formation-entry'});
+}catch(error){
+  verifyFailed=true;
+  console.error('QA_VERIFY_FAIL formation-entry-p0 '+String(error.stack||error));
 }
-console.log('QA_VERIFY_ALL_PASS');
+if(verifyFailed){
+  console.error('QA_VERIFY_COMPLETE_WITH_FAILURES');
+  process.exitCode=1;
+}else{
+  console.log('QA_VERIFY_ALL_PASS');
+}
