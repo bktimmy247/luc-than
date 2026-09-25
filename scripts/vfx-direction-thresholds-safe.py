@@ -16,6 +16,8 @@ safe=importlib.util.module_from_spec(spec); assert spec and spec.loader; spec.lo
 
 START=0x189FD8C
 END=0x189FFAC
+DIR16_X_TABLE_RVA=0x78F454
+DIR16_Y_TABLE_RVA=0x78F494
 
 def install_capstone():
     d=Path("/tmp/cm-capstone-thresholds"); shutil.rmtree(d,ignore_errors=True); d.mkdir(parents=True)
@@ -25,10 +27,26 @@ def install_capstone():
 
 def f32_from_bits(v): return struct.unpack("<f",struct.pack("<I",v & 0xffffffff))[0]
 
+def parse_all_sections(path):
+    data=path.read_bytes()
+    shoff=struct.unpack_from("<Q",data,0x28)[0]
+    shentsize=struct.unpack_from("<H",data,0x3A)[0]
+    shnum=struct.unpack_from("<H",data,0x3C)[0]
+    sections=[]
+    for i in range(shnum):
+        off=shoff+i*shentsize
+        _name,typ=struct.unpack_from("<II",data,off)
+        flags,addr,foff,size=struct.unpack_from("<QQQQ",data,off+8)
+        if typ==1 and size:
+            sections.append({"addr":addr,"offset":foff,"size":size,"flags":flags})
+    return data,sections
+
 def read_f32_rva(blob,sections,rva):
-    off,_=safe.rva_to_file_offset(rva,sections)
-    if off is None: return None
-    return struct.unpack_from("<f",blob,off)[0]
+    for sec in sections:
+        if sec["addr"]<=rva<sec["addr"]+sec["size"]:
+            off=sec["offset"]+(rva-sec["addr"])
+            return struct.unpack_from("<f",blob,off)[0]
+    return None
 
 def main():
     try:
@@ -38,6 +56,16 @@ def main():
         install_capstone()
         from capstone import Cs,CS_ARCH_ARM64,CS_MODE_LITTLE_ENDIAN
         blob,sections=safe.parse_exec_sections(safe.IL2CPP)
+        all_blob,all_sections=parse_all_sections(safe.IL2CPP)
+        vector_table=[
+            {
+                "value":i,
+                "x":read_f32_rva(all_blob,all_sections,DIR16_X_TABLE_RVA+i*4),
+                "y":read_f32_rva(all_blob,all_sections,DIR16_Y_TABLE_RVA+i*4),
+            }
+            for i in range(16)
+        ]
+        print("CM_DIR16_VECTOR_TABLE="+json.dumps(vector_table,separators=(",",":")),flush=True)
         off,_=safe.rva_to_file_offset(START,sections)
         raw=blob[off:off+(END-START)]
         md=Cs(CS_ARCH_ARM64,CS_MODE_LITTLE_ENDIAN)
@@ -62,7 +90,7 @@ def main():
                 base=toks[0]; delta=0
                 if len(toks)>1 and toks[1].startswith("#"): delta=int(toks[1][1:],0)
                 if base in xaddr:
-                    val=read_f32_rva(blob,sections,xaddr[base]+delta)
+                    val=read_f32_rva(all_blob,all_sections,xaddr[base]+delta)
                     if val is not None: sval[dst]=val
             elif m in ("fcmp","fccmp"):
                 rhs=parts[1] if len(parts)>1 else None
