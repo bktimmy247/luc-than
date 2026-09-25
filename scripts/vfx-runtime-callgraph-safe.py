@@ -359,6 +359,79 @@ def analyze(payload: dict) -> None:
     RESULT["edges"] = edges[:220]
 
 
+
+def _extract_balanced_type_block(text: str, needle: str, max_chars: int = 16000):
+    pos = text.find(needle)
+    if pos < 0:
+        return None
+    line_start = text.rfind("\n", 0, pos) + 1
+    brace = text.find("{", pos)
+    if brace < 0:
+        return None
+    depth = 0
+    end = brace
+    for i in range(brace, min(len(text), brace + max_chars)):
+        ch = text[i]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+    return text[line_start:end]
+
+
+def extract_readable_type_metadata() -> None:
+    path = DUMP / "dump.cs"
+    if not path.exists():
+        RESULT["readable_type_metadata"] = {}
+        return
+    text_value = path.read_text(encoding="utf-8", errors="replace")
+    out = {}
+
+    direction_block = (
+        _extract_balanced_type_block(text_value, "enum Direction16")
+        or _extract_balanced_type_block(text_value, "Direction16")
+    )
+    if direction_block:
+        constants = []
+        for line in direction_block.splitlines():
+            stripped = line.strip()
+            if blocked(stripped):
+                continue
+            match = re.search(r"public const .*?\s+([A-Za-z0-9_]+)\s*=\s*(-?\d+)\s*;", stripped)
+            if match:
+                constants.append({"name": match.group(1), "value": int(match.group(2))})
+        out["Direction16"] = {
+            "constants": constants,
+            "excerpt": "\n".join(
+                line for line in direction_block.splitlines()
+                if not blocked(line)
+            )[:10000],
+        }
+
+    for type_name in ("BulletConfig", "SkillDataEx"):
+        block = _extract_balanced_type_block(text_value, f"class {type_name}")
+        if not block:
+            continue
+        fields = []
+        for line in block.splitlines():
+            stripped = line.strip()
+            if blocked(stripped):
+                continue
+            if stripped.startswith("public ") and ";" in stripped and "(" not in stripped:
+                fields.append(stripped[:500])
+        out[type_name] = {
+            "fields": fields[:120],
+            "excerpt": "\n".join(
+                line for line in block.splitlines()
+                if not blocked(line)
+            )[:12000],
+        }
+
+    RESULT["readable_type_metadata"] = out
+
 def emit_compact_log() -> None:
     summary = RESULT["summary"]
     print("CM_VFX_SAFE_SUMMARY=" + json.dumps(
@@ -380,6 +453,13 @@ def emit_compact_log() -> None:
 
     for edge in RESULT["edges"][:110]:
         print("CM_VFX_EDGE=" + json.dumps(edge, ensure_ascii=False, separators=(",", ":")), flush=True)
+
+    for name, metadata in RESULT.get("readable_type_metadata", {}).items():
+        print("CM_VFX_META=" + json.dumps(
+            {"type": name, **metadata},
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ), flush=True)
 
 
 def write_output() -> None:
@@ -407,6 +487,7 @@ def main() -> None:
         payload = run_dumper()
         log("building safe resource/VFX/audio/skill/missile callgraph")
         analyze(payload)
+        extract_readable_type_metadata()
         write_output()
         emit_compact_log()
         log("probe complete")
