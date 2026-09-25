@@ -46,15 +46,16 @@ test('portrait formation has six unique slots per side, compact rows and mirrore
   for(const team of ['player','enemy']){
     assert.equal(new Set(formation[team].map(p=>`${p.x.toFixed(3)}:${p.y}`)).size,6);
     const front=formation[team].slice(0,3),back=formation[team].slice(3);
-    assert.deepEqual(front.map((p,i)=>p.y-(i?front[i-1].y:front[0].y)),[0,158,158]);
-    assert.deepEqual(back.map((p,i)=>p.y-(i?back[i-1].y:back[0].y)),[0,158,158]);
+    assert.deepEqual(front.map((p,i)=>p.y-(i?front[i-1].y:front[0].y)),[0,186,186]);
+    assert.deepEqual(back.map((p,i)=>p.y-(i?back[i-1].y:back[0].y)),[0,186,186]);
     for(let row=0;row<3;row++)approx(Math.abs(front[row].x-back[row].x),PORTRAIT_FORMATION.columnGap);
   }
-  assert.deepEqual(PORTRAIT_FORMATION.rows,[330,488,646]);
-  assert.equal(PORTRAIT_FORMATION.columnGap,80);
-  // The original compact owner was 90 world px; the late reference patch accidentally doubled it to 180.
-  // 80 is 11.1% tighter than the intended compact owner while also bringing the back column back into the crop.
-  approx((90-PORTRAIT_FORMATION.columnGap)/90,1/9,1e-9);
+  assert.deepEqual(PORTRAIT_FORMATION.rows,[288,474,660]);
+  assert.equal(PORTRAIT_FORMATION.columnGap,108);
+  // Screenshot-derived iPhone framing: keep the front column near the current contact line,
+  // move the rear column outward and expand the three rows around the middle row.
+  assert.equal(PORTRAIT_FORMATION.edgeInset,68);
+  assert.equal(PORTRAIT_FORMATION.edgeInset+PORTRAIT_FORMATION.columnGap,176);
   for(let i=0;i<6;i++){
     approx(formation.player[i].x+formation.enemy[i].x,BATTLE_WORLD.width);
     assert.equal(formation.player[i].y,formation.enemy[i].y);
@@ -72,21 +73,25 @@ test('desktop formation and global desktop scale are unchanged',()=>{
   assert.equal(battleCharacterScaleForViewport('dinh_loi',1280,528),0.74);
 });
 
-test('measured Linh Dong and Bach Dien corrections normalize visible bounding-box diagonal',()=>{
-  const measured={
-    dinhLoi:{width:250.58333333333337,height:299.02222222222224},
-    linhDong:{width:424.33125,height:338},
-    bachDien:{width:261.35625,height:392}
-  };
+test('measured special-hero corrections use rendered visible bounds, not atlas canvas size',()=>{
   const diagonal=box=>Math.hypot(box.width,box.height);
-  const target=diagonal(measured.dinhLoi);
-  const correctedLinh=diagonal(measured.linhDong)*HERO_VISUAL_SCALE.hero_splus_linh_dong;
-  const correctedBach=diagonal(measured.bachDien)*HERO_VISUAL_SCALE.hero_splus_bach_dien;
-  assert.ok(Math.abs(correctedLinh-target)/target<0.001,'Linh Dong visible extent must match measured normal reference');
-  assert.ok(Math.abs(correctedBach-target)/target<0.001,'Bach Dien visible extent must match measured normal reference');
+  const staticMeasured={
+    dinhLoi:{width:250.58333333333337,height:299.02222222222224},
+    linhDong:{width:424.33125,height:338}
+  };
+  const correctedLinh=diagonal(staticMeasured.linhDong)*HERO_VISUAL_SCALE.hero_splus_linh_dong;
+  const linhTarget=diagonal(staticMeasured.dinhLoi);
+  assert.ok(Math.abs(correctedLinh-linhTarget)/linhTarget<0.001,'Linh Dong keeps the measured alpha-bound correction pending live fixture evidence');
+
+  // 390x844 rendered QA before this correction: normal roster median visible diagonal ~=121.4px,
+  // Bach Dien = 100.8x156.2px at override 0.828. Scaling to 0.54 predicts ~=121.3px.
+  const bachBefore={width:100.8,height:156.2,override:0.828};
+  const normalTarget=121.4;
+  const predicted=diagonal(bachBefore)*(HERO_VISUAL_SCALE.hero_splus_bach_dien/bachBefore.override);
+  assert.ok(Math.abs(predicted-normalTarget)/normalTarget<0.015,'Bach Dien must normalize to the live mobile roster');
   assert.deepEqual(Object.keys(HERO_VISUAL_SCALE).sort(),['default','hero_splus_bach_dien','hero_splus_linh_dong']);
   assert.equal(heroVisualScale('linh_dong'),0.719);
-  assert.equal(heroVisualScale('hero_splus_bach_dien'),0.828);
+  assert.equal(heroVisualScale('hero_splus_bach_dien'),0.54);
   assert.equal(heroVisualScale('dinh_loi'),1);
   assert.equal(BATTLE_CHARACTER_SCALE.portrait,0.57);
 });
@@ -116,7 +121,7 @@ const identityScale=(innerWidth<600?0.52:0.74);`;
   const patched=applyBattleFormationScale(fixture);
   assert.match(patched,/function battleFormationForViewport\(/);
   assert.match(patched,/function battleCharacterScale\(/);
-  assert.match(patched,/const HERO_VISUAL_SCALE=Object\.freeze\(\{default:1,hero_splus_linh_dong:0\.719,hero_splus_bach_dien:0\.828\}\)/);
+  assert.match(patched,/const HERO_VISUAL_SCALE=Object\.freeze\(\{default:1,hero_splus_linh_dong:0\.719,hero_splus_bach_dien:0\.54\}\)/);
   assert.equal((patched.match(/function battleCharacterScale\(unit\)/g)||[]).length,1);
   assert.equal((patched.match(/identityScale\s*=\s*battleCharacterScale\(unit\)/g)||[]).length,3);
   assert.doesNotMatch(patched,/MOBILE_POSITIONS/);
