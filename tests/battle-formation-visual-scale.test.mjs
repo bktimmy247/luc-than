@@ -128,7 +128,7 @@ test('measured special-hero corrections use rendered visible bounds, not atlas c
   assert.equal(heroVisualScale('hero_splus_bach_dien'),0.61);
   assert.equal(heroVisualScale('dinh_loi'),1);
   assert.equal(BATTLE_CHARACTER_SCALE.portrait,0.52);
-  assert.ok(Math.abs(HERO_VISUAL_HORIZONTAL_SCALE.hero_splus_linh_dong-(0.53/0.57))<1e-9);
+  assert.ok(Math.abs(HERO_VISUAL_HORIZONTAL_SCALE.hero_splus_linh_dong-(0.525/0.57))<1e-9);
   assert.equal(HERO_VISUAL_OFFSET_X.hero_splus_linh_dong,4.25);
   assert.ok(Math.abs(
     battleCharacterScaleForViewport('hero_splus_linh_dong',390,739)*
@@ -169,7 +169,7 @@ context.scale(depthScale * identityScale, depthScale * identityScale);`;
   assert.match(patched,/function battleFormationForViewport\(/);
   assert.match(patched,/function battleCharacterScale\(/);
   assert.match(patched,/const HERO_VISUAL_SCALE=Object\.freeze\(\{default:1,hero_splus_linh_dong:0\.57,hero_splus_bach_dien:0\.61\}\)/);
-  assert.match(patched,/hero_splus_linh_dong:0\.9298245614/);
+  assert.match(patched,/hero_splus_linh_dong:0\.9210526316/);
   assert.match(patched,/battleCharacterVisualOffsetX\(unit\)/);
   assert.match(patched,/battleCharacterHorizontalScale\(unit\)/);
   assert.match(patched,/context\.translate\(unit\.x \+ hurtJitter \+ dodgeRecoilX \+ battleCharacterVisualOffsetX\(unit\), unit\.y \+ idleBob \+ runBob\);/);
