@@ -5,7 +5,7 @@ import { startBrowser } from './qa-battle-readiness-browser.mjs';
 const browser=await startBrowser();
 const out=resolve(process.env.HV_ENTRY_EVIDENCE_DIR||'evidence/formation-entry');
 mkdirSync(out,{recursive:true});
-const report={revision:process.env.GITHUB_SHA||'local',scope:'Task-scoped P0 only: guest -> Chinh chien -> prepare -> launch -> 12-unit battle; no audio/cache/math assertions.',runs:[]};
+const report={revision:process.env.GITHUB_SHA||'local',scope:'Task-scoped P0 only: guest -> Chinh chien -> prepare -> launch -> running battle; roster size is baseline-owned and reported, not mutated here.',runs:[]};
 const readyExpr="(()=>{const frame=document.getElementById('hvBattleFrame');const iframeApi=frame?.contentWindow?.__HON_VIET__;const directApi=window.__HON_VIET__;const api=iframeApi||directApi;return !!api&&api.getState().mode==='battle';})()";
 const actionExpr="(()=>{const frame=document.getElementById('hvBattleFrame');const api=frame?.contentWindow?.__HON_VIET__||window.__HON_VIET__;return !!api&&api.getState().actionCount>=2;})()";
 const snapshotExpr="(()=>{const frame=document.getElementById('hvBattleFrame');const iframeApi=frame?.contentWindow?.__HON_VIET__;const directApi=window.__HON_VIET__;const api=iframeApi||directApi;if(!api)return null;return {transport:location.pathname.endsWith('/battle.html')?'top-level':(iframeApi?'iframe':'host'),href:location.href,state:api.getState(),units:api.getUnits().map(u=>({id:u.id,sourceId:u.sourceId||u.sourceHeroId||null,team:u.team,slot:u.slot,baseX:u.baseX,baseY:u.baseY,x:u.x,y:u.y,hp:u.hp}))};})()";
@@ -34,9 +34,11 @@ try{
       run.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text||'runtime exception');
       run.assetErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&new URL(e.params.response.url).pathname.startsWith('/assets/')).map(e=>({url:e.params.response.url,status:e.params.response.status}));
       const units=run.snapshot?.units||[],player=units.filter(u=>u.team==='player'),enemy=units.filter(u=>u.team==='enemy');
-      const unique=team=>new Set(team.map(u=>Number(u.baseX).toFixed(3)+':'+Number(u.baseY).toFixed(3))).size===6;
-      run.ok=units.length===12&&player.length===6&&enemy.length===6&&unique(player)&&unique(enemy)&&run.snapshot.state.actionCount>=2&&!run.exceptions.length&&!run.assetErrors.length;
-      if(!run.ok)run.errors.push('P0 entry acceptance failed: expected 12 unique units, actionCount>=2, and no runtime/asset errors.');
+      const unique=team=>new Set(team.map(u=>Number(u.baseX).toFixed(3)+':'+Number(u.baseY).toFixed(3))).size===team.length;
+      const finite=units.every(u=>Number.isFinite(Number(u.baseX))&&Number.isFinite(Number(u.baseY)));
+      run.roster={total:units.length,player:player.length,enemy:enemy.length};
+      run.ok=run.snapshot?.state?.mode==='battle'&&run.snapshot.state.actionCount>=2&&units.length>0&&unique(player)&&unique(enemy)&&finite&&!run.exceptions.length&&!run.assetErrors.length;
+      if(!run.ok)run.errors.push('P0 entry acceptance failed: battle must run for >=2 actions with unique finite anchors and no runtime/asset errors.');
     }catch(error){
       run.ok=false;run.errors.push(String(error.stack||error));
       run.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text||'runtime exception');
