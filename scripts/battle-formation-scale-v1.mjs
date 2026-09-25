@@ -128,9 +128,12 @@ export function applyBattleFormationScale(source){
     `  /* hv-patch:battle-formation-scale-v1 */\n  ${RUNTIME_LAYOUT}`,
     'mobile formation block'
   );
+  // Historical build patches changed the breakpoint helper more than once.
+  // Replace the final position owner itself and drop the optional stale helper.
+  s=s.replace(/    const battleCompactViewport = [^;\n]+;\n(?=    const position = )/,'');
   s=replaceOnce(
     s,
-    /    const battleCompactViewport = innerWidth < 600 \|\| \(innerHeight > innerWidth && innerWidth <= 1180\);\n    const position = \(battleCompactViewport \? MOBILE_POSITIONS : POSITIONS\)\[hero\.team\]\[hero\.slot\];/,
+    /    const position = [^;\n]*MOBILE_POSITIONS[^;\n]*POSITIONS[^;\n]*\[hero\.team\]\[hero\.slot\];/,
     `    const battleViewport=battleViewportSize();\n    const position=battleFormationForViewport(battleViewport.width,battleViewport.height)[hero.team][hero.slot];`,
     'formation selector'
   );
