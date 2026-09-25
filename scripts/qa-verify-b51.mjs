@@ -64,7 +64,7 @@ try{
   throw error;
 }
 
-run('host-campaign-entry',['scripts/qa-host-battle-entry.mjs'],{CHROME_PATH:chrome});
+run('formation-entry-p0',['scripts/qa-formation-entry-p0.mjs'],{CHROME_PATH:chrome,HV_ENTRY_EVIDENCE_DIR:'dist/qa-verify/formation-entry'});
 if(existsSync('evidence/host-entry')){
   mkdirSync('dist/qa-verify/host-entry',{recursive:true});
   cpSync('evidence/host-entry','dist/qa-verify/host-entry',{recursive:true});
