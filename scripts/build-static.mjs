@@ -208,5 +208,3 @@ writeFileSync(join(out, 'index.html'), embeddedIndex);
 console.log('Battle runtime served from battle.html; embedded base64 payload disabled.');
 console.log(`Static preview written to ${out}`);
 
-// TEMP VERIFY ONLY - removed after evidence is collected.
-await import('./qa-verify-b51.mjs');
