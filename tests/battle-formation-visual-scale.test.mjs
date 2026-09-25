@@ -51,11 +51,11 @@ test('portrait formation has six unique slots per side, compact rows and mirrore
     for(let row=0;row<3;row++)approx(Math.abs(front[row].x-back[row].x),PORTRAIT_FORMATION.columnGap);
   }
   assert.deepEqual(PORTRAIT_FORMATION.rows,[330,488,646]);
-  assert.equal(PORTRAIT_FORMATION.columnGap,120);
+  assert.equal(PORTRAIT_FORMATION.columnGap,108);
   // Supplied-reference calibration on 390px portrait: the old 80-world gap rendered
-  // at ~58px visible-center separation, while the sample is ~85-95px. 120 world units
-  // plus a 36-world edge inset places the rear/front columns near the sample's ~10%/~33%.
-  assert.equal(PORTRAIT_FORMATION.edgeInset,36);
+  // at ~58px visible-center separation, while the sample is ~80-90px. 108 world units
+  // plus a 48-world edge inset keeps the rear silhouette inside crop and the front near ~34%.
+  assert.equal(PORTRAIT_FORMATION.edgeInset,48);
   assert.equal(PORTRAIT_FORMATION.edgeInset+PORTRAIT_FORMATION.columnGap,156);
   for(let i=0;i<6;i++){
     approx(formation.player[i].x+formation.enemy[i].x,BATTLE_WORLD.width);
