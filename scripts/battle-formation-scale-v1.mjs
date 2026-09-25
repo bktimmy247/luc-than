@@ -12,6 +12,7 @@ export const DESKTOP_FORMATION = Object.freeze({
     Object.freeze({ x:1235,y:340 }),Object.freeze({ x:1235,y:520 }),Object.freeze({ x:1235,y:700 })
   ])
 });
+// Final mobile calibration uses live 390/393/430 Canvas alpha bounds.
 export const PORTRAIT_FORMATION = Object.freeze({
   rows: Object.freeze([285,480,675]),
   columnGap: 114,
