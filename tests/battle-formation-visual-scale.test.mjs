@@ -51,11 +51,11 @@ test('portrait formation has six unique slots per side, compact rows and mirrore
     for(let row=0;row<3;row++)approx(Math.abs(front[row].x-back[row].x),PORTRAIT_FORMATION.columnGap);
   }
   assert.deepEqual(PORTRAIT_FORMATION.rows,[330,488,646]);
-  assert.equal(PORTRAIT_FORMATION.columnGap,108);
+  assert.equal(PORTRAIT_FORMATION.columnGap,96);
   // Supplied-reference calibration on 390px portrait: the old 80-world gap rendered
-  // at ~58px visible-center separation, while the sample is ~80-90px. 108 world units
-  // plus a 48-world edge inset keeps the rear silhouette inside crop and the front near ~34%.
-  assert.equal(PORTRAIT_FORMATION.edgeInset,48);
+  // at ~58px visible-center separation, while the sample is ~80-90px. 96 world units
+  // plus a 60-world edge inset preserves the calibrated front anchor while clearing wide silhouettes.
+  assert.equal(PORTRAIT_FORMATION.edgeInset,60);
   assert.equal(PORTRAIT_FORMATION.edgeInset+PORTRAIT_FORMATION.columnGap,156);
   for(let i=0;i<6;i++){
     approx(formation.player[i].x+formation.enemy[i].x,BATTLE_WORLD.width);
@@ -76,22 +76,16 @@ test('desktop formation and global desktop scale are unchanged',()=>{
 
 test('measured special-hero corrections use rendered visible bounds, not atlas canvas size',()=>{
   const diagonal=box=>Math.hypot(box.width,box.height);
-  const staticMeasured={
-    dinhLoi:{width:250.58333333333337,height:299.02222222222224},
-    linhDong:{width:424.33125,height:338}
-  };
-  const correctedLinh=diagonal(staticMeasured.linhDong)*HERO_VISUAL_SCALE.hero_splus_linh_dong;
-  const linhTarget=diagonal(staticMeasured.dinhLoi);
-  assert.ok(Math.abs(correctedLinh-linhTarget)/linhTarget<0.001,'Linh Dong keeps the measured alpha-bound correction pending live fixture evidence');
-
-  // 390x844 rendered QA before this correction: normal roster median visible diagonal ~=121.4px,
-  // Bach Dien = 100.8x156.2px at override 0.828. Scaling to 0.54 predicts ~=121.3px.
-  const bachBefore={width:100.8,height:156.2,override:0.828};
   const normalTarget=121.4;
-  const predicted=diagonal(bachBefore)*(HERO_VISUAL_SCALE.hero_splus_bach_dien/bachBefore.override);
-  assert.ok(Math.abs(predicted-normalTarget)/normalTarget<0.015,'Bach Dien must normalize to the live mobile roster');
+  // Live 390x844 Canvas alpha bounds before the final correction.
+  const linhBefore={width:128.6,height:102,override:0.719};
+  const bachBefore={width:100.8,height:156.2,override:0.828};
+  const predictedLinh=diagonal(linhBefore)*(HERO_VISUAL_SCALE.hero_splus_linh_dong/linhBefore.override);
+  const predictedBach=diagonal(bachBefore)*(HERO_VISUAL_SCALE.hero_splus_bach_dien/bachBefore.override);
+  assert.ok(Math.abs(predictedLinh-normalTarget)/normalTarget<0.015,'Linh Dong must normalize to the live mobile roster');
+  assert.ok(Math.abs(predictedBach-normalTarget)/normalTarget<0.015,'Bach Dien must normalize to the live mobile roster');
   assert.deepEqual(Object.keys(HERO_VISUAL_SCALE).sort(),['default','hero_splus_bach_dien','hero_splus_linh_dong']);
-  assert.equal(heroVisualScale('linh_dong'),0.719);
+  assert.equal(heroVisualScale('linh_dong'),0.532);
   assert.equal(heroVisualScale('hero_splus_bach_dien'),0.54);
   assert.equal(heroVisualScale('dinh_loi'),1);
   assert.equal(BATTLE_CHARACTER_SCALE.portrait,0.57);
@@ -122,7 +116,7 @@ const identityScale=(innerWidth<600?0.52:0.74);`;
   const patched=applyBattleFormationScale(fixture);
   assert.match(patched,/function battleFormationForViewport\(/);
   assert.match(patched,/function battleCharacterScale\(/);
-  assert.match(patched,/const HERO_VISUAL_SCALE=Object\.freeze\(\{default:1,hero_splus_linh_dong:0\.719,hero_splus_bach_dien:0\.54\}\)/);
+  assert.match(patched,/const HERO_VISUAL_SCALE=Object\.freeze\(\{default:1,hero_splus_linh_dong:0\.532,hero_splus_bach_dien:0\.54\}\)/);
   assert.equal((patched.match(/function battleCharacterScale\(unit\)/g)||[]).length,1);
   assert.equal((patched.match(/identityScale\s*=\s*battleCharacterScale\(unit\)/g)||[]).length,3);
   assert.doesNotMatch(patched,/MOBILE_POSITIONS/);
