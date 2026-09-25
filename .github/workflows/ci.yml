@@ -3,7 +3,7 @@ name: CI/CD
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, qa/red-battle-layout-12e888a]
   workflow_dispatch:
 
 concurrency:
@@ -27,6 +27,26 @@ jobs:
         run: npm install
       - name: Build
         run: npm run build
+      - name: RED layout regression
+        continue-on-error: true
+        run: |
+          mkdir -p evidence/battle-layout
+          node --test tests/battle-formation-visual-scale.test.mjs > evidence/battle-layout/red.tap 2>&1
+          code=$?
+          cat evidence/battle-layout/red.tap
+          exit $code
+      - name: Measure baseline battle layout
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-battle-formation-scale.mjs
+      - name: Upload baseline battle layout evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: battle-layout-red-evidence
+          path: evidence/battle-layout/
+          retention-days: 7
+          compression-level: 0
       - name: Test
         run: node --test --test-concurrency=1 tests/*.test.mjs
       - name: Battle VFX browser QA
