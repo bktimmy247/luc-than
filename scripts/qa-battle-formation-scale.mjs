@@ -122,9 +122,12 @@ async function runPage(browser,{name,width,height,dpr,url}){
     if(await page.evaluate('!!document.querySelector("#startBattle") && !document.querySelector("#startBattle").disabled')){
       await page.click('#startBattle').catch(()=>{});
       await page.wait('__HON_VIET__.getState().mode === "battle"',15000).catch(()=>{});
-      await sleep(900);
+      await sleep(250);
+      if(await page.evaluate('__HON_VIET__.getState().auto')) await page.evaluate('__HON_VIET__.toggleAuto()');
+      await page.wait('__HON_VIET__.getUnits().every(u=>Math.abs(Number(u.x)-Number(u.baseX))<1&&Math.abs(Number(u.y)-Number(u.baseY))<1)',15000).catch(()=>{});
+      await sleep(450);
     }
-    if(url.includes('qaSplus42=')) await sleep(3500);
+    if(url.includes('qaSplus42=')) await sleep(2500);
     await page.wait('typeof window.__HV_LAYOUT_MEASURE === "function"',5000);
     result.measurement=await page.evaluate('__HV_LAYOUT_MEASURE()');
     result.state=await page.evaluate('__HON_VIET__.getState()');
