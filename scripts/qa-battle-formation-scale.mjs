@@ -143,8 +143,8 @@ try{
   for(const [name,w,h] of [['mobile-390',390,844],['mobile-393',393,852],['mobile-430',430,932],['desktop-1280',1280,800]]){
     report.runs.push(await runPage(browser,{name,width:w,height:h,dpr:w<600?2:1,url:'/battle.html?linhDongQa=1&bachDienQa=1&qaPhase01=1'}));
   }
-  report.runs.push(await runPage(browser,{name:'splus-linh-390',width:390,height:844,dpr:2,url:'/battle.html?linhDongQa=1&qaPhase01=1'}));
-  report.runs.push(await runPage(browser,{name:'splus-bach-390',width:390,height:844,dpr:2,url:'/battle.html?bachDienQa=1&qaPhase01=1'}));
+  report.runs.push(await runPage(browser,{name:'splus-linh-390',width:390,height:844,dpr:2,url:'/battle.html?qaSplus42=hero_splus_linh_dong'}));
+  report.runs.push(await runPage(browser,{name:'splus-bach-390',width:390,height:844,dpr:2,url:'/battle.html?qaSplus42=hero_splus_bach_dien&bachDienQa=1'}));
 }finally{await browser.close();}
 report.ok=report.runs.every(r=>r.ok);
 writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));
