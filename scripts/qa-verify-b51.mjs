@@ -1,3 +1,4 @@
+// FINAL_REFERENCE_FIT_VERIFY
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
