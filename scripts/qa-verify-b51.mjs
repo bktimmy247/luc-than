@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
@@ -22,7 +22,13 @@ env.CHROME_PATH=chrome;
 console.log('QA_VERIFY_CHROME '+chrome);
 
 mkdirSync('dist/qa-verify/layout',{recursive:true});
-run('rendered-layout',['scripts/qa-battle-formation-scale.mjs'],{CHROME_PATH:chrome,HV_LAYOUT_EVIDENCE_DIR:'dist/qa-verify/layout'});
+try{
+  run('rendered-layout',['scripts/qa-battle-formation-scale.mjs'],{CHROME_PATH:chrome,HV_LAYOUT_EVIDENCE_DIR:'dist/qa-verify/layout'});
+}catch(error){
+  const log='evidence/browser/chrome-startup.log';
+  if(existsSync(log))console.error('QA_VERIFY_CHROME_STARTUP_LOG\\n'+readFileSync(log,'utf8'));
+  throw error;
+}
 
 run('host-campaign-entry',['scripts/qa-host-battle-entry.mjs'],{CHROME_PATH:chrome});
 if(existsSync('evidence/host-entry')){
