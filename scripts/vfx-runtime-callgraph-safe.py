@@ -467,8 +467,13 @@ def emit_compact_log() -> None:
         print("CM_VFX_EDGE=" + json.dumps(edge, ensure_ascii=False, separators=(",", ":")), flush=True)
 
     for name, metadata in RESULT.get("readable_type_metadata", {}).items():
+        payload = {"type": name}
+        if isinstance(metadata, dict):
+            payload.update(metadata)
+        else:
+            payload["items"] = metadata
         print("CM_VFX_META=" + json.dumps(
-            {"type": name, **metadata},
+            payload,
             ensure_ascii=False,
             separators=(",", ":"),
         ), flush=True)
