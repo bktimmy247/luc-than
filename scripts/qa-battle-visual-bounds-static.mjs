@@ -146,3 +146,11 @@ console.log('BATTLE_LAYOUT_STATIC_REPORT '+JSON.stringify({
   measurements:report.measurements.map(m=>({viewport:m.viewport,canvas:m.canvas,worldCrop:m.worldCrop,comparison:Object.fromEntries(Object.entries(m.comparison).map(([k,v])=>[k,{screen:v.screen,charScale:v.charScale}]))}))
 }));
 console.log('Battle layout static QA written to dist/qa-layout');
+
+
+// GENERIC_POSE_REFERENCE: roster-standard authored pose atlas, not a special hero.
+const genericMeta=await sharp(resolve(root,'assets/battle-runtime/embedded-05.webp')).metadata();
+const genericSpec={id:'generic_guardian',file:'assets/battle-runtime/embedded-05.webp',frames:8,cols:4,cellW:genericMeta.width/4,cellH:genericMeta.height/2,drawH:232,baseline:5,renderer:'legacy'};
+genericSpec.drawW=genericSpec.drawH*(genericSpec.cellW/genericSpec.cellH);
+const genericVisual=await atlasBounds(genericSpec);
+console.log('GENERIC_POSE_REFERENCE '+JSON.stringify({spec:genericSpec,visual:{medianVisibleWidth:genericVisual.medianVisibleWidth,medianVisibleHeight:genericVisual.medianVisibleHeight,minVisibleWidth:genericVisual.minVisibleWidth,maxVisibleWidth:genericVisual.maxVisibleWidth,minVisibleHeight:genericVisual.minVisibleHeight,maxVisibleHeight:genericVisual.maxVisibleHeight,frame0:genericVisual.frame0}}));
