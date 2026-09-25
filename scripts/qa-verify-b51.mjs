@@ -44,7 +44,7 @@ try{
 if(missing){
   console.log('QA_VERIFY_MISSING_LIBS '+missing.replace(/\\n/g,','));
   console.log('QA_VERIFY_UID '+(process.getuid?.()??'unknown'));
-  const has=cmd=>{try{return Boolean(execFileSync('bash',['-lc'],{input:`command -v ${cmd}`,encoding:'utf8',env}).trim());}catch{return false;}};
+  const has=cmd=>{try{return Boolean(execFileSync('bash',['-lc',`command -v ${cmd}`],{encoding:'utf8',env}).trim());}catch{return false;}};
   if(has('apt-get')){
     sh('apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libnspr4 libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libasound2 libatspi2.0-0');
   }else if(has('dnf')){
