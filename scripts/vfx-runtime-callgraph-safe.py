@@ -392,7 +392,8 @@ def extract_readable_type_metadata() -> None:
     out = {}
 
     direction_block = (
-        _extract_balanced_type_block(text_value, "enum Direction16")
+        _extract_balanced_type_block(text_value, "public enum Enum.Direction16")
+        or _extract_balanced_type_block(text_value, "enum Direction16")
         or _extract_balanced_type_block(text_value, "Direction16")
     )
     if direction_block:
