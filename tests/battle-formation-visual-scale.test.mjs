@@ -6,9 +6,13 @@ import {
   BATTLE_CHARACTER_SCALE,
   DESKTOP_FORMATION,
   HERO_VISUAL_SCALE,
+  HERO_VISUAL_HORIZONTAL_SCALE,
+  HERO_VISUAL_OFFSET_X,
   PORTRAIT_FORMATION,
   applyBattleFormationScale,
+  battleCharacterHorizontalScaleForViewport,
   battleCharacterScaleForViewport,
+  battleCharacterVisualOffsetXForViewport,
   battleFormationForViewport,
   battleWorldCropForViewport,
   heroVisualScale
@@ -77,26 +81,64 @@ test('desktop formation and global desktop scale are unchanged',()=>{
 });
 
 test('measured special-hero corrections use rendered visible bounds, not atlas canvas size',()=>{
-  const diagonal=box=>Math.hypot(box.width,box.height);
+  const diagonal=(width,height)=>Math.hypot(width,height);
   const normalTarget=121.4*(BATTLE_CHARACTER_SCALE.portrait/0.57);
-  // Live 390x844 top-row and 430x932 bottom-row Canvas alpha bounds before the final correction.
+  // Live Canvas alpha bounds captured before the final correction.
   const linhBefore={width:128.6,height:102,override:0.719,globalScale:0.57};
-  const linhBottomBefore={width:129.9,leftEdge:-19.3192016530831,override:0.50,globalScale:0.57,worldScale:827/870};
   const bachBefore={width:100.8,height:156.2,override:0.828,globalScale:0.57};
   const portraitRatio=BATTLE_CHARACTER_SCALE.portrait/linhBefore.globalScale;
-  const predictedLinh=diagonal(linhBefore)*portraitRatio*(HERO_VISUAL_SCALE.hero_splus_linh_dong/linhBefore.override);
-  const predictedBach=diagonal(bachBefore)*(BATTLE_CHARACTER_SCALE.portrait/bachBefore.globalScale)*(HERO_VISUAL_SCALE.hero_splus_bach_dien/bachBefore.override);
-  // Screenshot review showed both special heroes were undersized at 0.50 / 0.54.
-  // Keep them close to the adult roster without allowing another oversized regression.
-  assert.ok(predictedLinh/normalTarget>1.04&&predictedLinh/normalTarget<1.10,'Linh Dong should read slightly larger than the adult median, not tiny');
+  const linhRatio=portraitRatio*(HERO_VISUAL_SCALE.hero_splus_linh_dong/linhBefore.override);
+  const predictedLinh=diagonal(
+    linhBefore.width*linhRatio*HERO_VISUAL_HORIZONTAL_SCALE.hero_splus_linh_dong,
+    linhBefore.height*linhRatio
+  );
+  const predictedBach=diagonal(
+    bachBefore.width*(BATTLE_CHARACTER_SCALE.portrait/bachBefore.globalScale)*(HERO_VISUAL_SCALE.hero_splus_bach_dien/bachBefore.override),
+    bachBefore.height*(BATTLE_CHARACTER_SCALE.portrait/bachBefore.globalScale)*(HERO_VISUAL_SCALE.hero_splus_bach_dien/bachBefore.override)
+  );
+  assert.ok(predictedLinh/normalTarget>1.00&&predictedLinh/normalTarget<1.06,'Linh Dong should keep adult-scale visual presence without the wide-idle crop');
   assert.ok(predictedBach/normalTarget>1.10&&predictedBach/normalTarget<1.16,'Bach Dien should recover visual presence without returning to the oversized baseline');
-  const predictedBottomWidth=linhBottomBefore.width*(BATTLE_CHARACTER_SCALE.portrait/linhBottomBefore.globalScale)*(HERO_VISUAL_SCALE.hero_splus_linh_dong/linhBottomBefore.override);
-  assert.ok(predictedBottomWidth<138,'Linh Dong wide idle must remain bounded after the screenshot-driven scale increase');
+
+  // Project the exact previously measured 390/393/430 alpha bounds through the
+  // final mobile geometry. This preserves the requested 0.57 height, uses a
+  // 0.53-equivalent horizontal scale, and nudges only Linh Dong 4 world px inward.
+  const measured=[
+    {screen:'390x844',width:390,height:739,linhLeft:-14.126339030687177,linhRightClear:291.191662755533,frontLeft:93.65046310923367},
+    {screen:'393x852',width:393,height:747,linhLeft:-14.279283833107314,linhRightClear:292.5935362982068,frontLeft:94.66424765425349},
+    {screen:'430x932',width:430,height:827,linhLeft:-19.3192016530831,linhRightClear:319.42565244536473,frontLeft:104.8022748992665}
+  ];
+  const oldEdge=48,oldGap=108,oldGlobal=0.57,oldLinh=0.50;
+  const xRatio=(BATTLE_CHARACTER_SCALE.portrait*HERO_VISUAL_SCALE.hero_splus_linh_dong*HERO_VISUAL_HORIZONTAL_SCALE.hero_splus_linh_dong)/(oldGlobal*oldLinh);
+  const normalRatio=BATTLE_CHARACTER_SCALE.portrait/oldGlobal;
+  for(const row of measured){
+    const worldScale=row.height/BATTLE_WORLD.height;
+    const oldBack=oldEdge*worldScale,newBack=PORTRAIT_FORMATION.edgeInset*worldScale;
+    const oldFront=(oldEdge+oldGap)*worldScale,newFront=(PORTRAIT_FORMATION.edgeInset+PORTRAIT_FORMATION.columnGap)*worldScale;
+    const inward=battleCharacterVisualOffsetXForViewport('hero_splus_linh_dong','player',row.width,row.height)*worldScale;
+    const currentLeft=newBack+inward+(row.linhLeft-oldBack)*xRatio;
+    const oldRight=row.width-row.linhRightClear;
+    const currentRight=newBack+inward+(oldRight-oldBack)*xRatio;
+    const currentFrontLeft=newFront+(row.frontLeft-oldFront)*normalRatio;
+    assert.ok(currentLeft>0.5,`${row.screen} Linh Dong visible alpha must clear the left crop, got ${currentLeft}`);
+    assert.ok(currentFrontLeft-currentRight>1,`${row.screen} Linh Dong must keep >1px alpha-box clearance from the front-column hero`);
+  }
+
   assert.deepEqual(Object.keys(HERO_VISUAL_SCALE).sort(),['default','hero_splus_bach_dien','hero_splus_linh_dong']);
   assert.equal(heroVisualScale('linh_dong'),0.57);
   assert.equal(heroVisualScale('hero_splus_bach_dien'),0.61);
   assert.equal(heroVisualScale('dinh_loi'),1);
   assert.equal(BATTLE_CHARACTER_SCALE.portrait,0.52);
+  assert.ok(Math.abs(HERO_VISUAL_HORIZONTAL_SCALE.hero_splus_linh_dong-(0.53/0.57))<1e-9);
+  assert.equal(HERO_VISUAL_OFFSET_X.hero_splus_linh_dong,4);
+  assert.ok(Math.abs(
+    battleCharacterScaleForViewport('hero_splus_linh_dong',390,739)*
+      battleCharacterHorizontalScaleForViewport('hero_splus_linh_dong',390,739) -
+    BATTLE_CHARACTER_SCALE.portrait*0.53
+  )<1e-9);
+  assert.equal(battleCharacterHorizontalScaleForViewport('hero_splus_linh_dong',1280,800),1);
+  assert.equal(battleCharacterVisualOffsetXForViewport('hero_splus_linh_dong','player',390,739),4);
+  assert.equal(battleCharacterVisualOffsetXForViewport('hero_splus_linh_dong','enemy',390,739),-4);
+  assert.equal(battleCharacterVisualOffsetXForViewport('hero_splus_linh_dong','player',1280,800),0);
 });
 
 test('final runtime patch removes stale formation breakpoints and all stacked scale owners',()=>{
@@ -120,11 +162,18 @@ test('final runtime patch removes stale formation breakpoints and all stacked sc
     const importedIdentity = Boolean(unit.visualSource && unit.visualSource !== "hon-viet");
     const identityScale = (innerWidth < 600 ? 0.57 : 0.74) * (importedIdentity ? (0.94 + (sourceSeed % 13) / 100) : 1);
 const identityScale=(innerWidth<600?0.52:0.74);
-const identityScale=(innerWidth<600?0.52:0.74);`;
+const identityScale=(innerWidth<600?0.52:0.74);
+context.translate(unit.x + hurtJitter + dodgeRecoilX, unit.y + idleBob + runBob);
+context.scale(depthScale * identityScale, depthScale * identityScale);`;
   const patched=applyBattleFormationScale(fixture);
   assert.match(patched,/function battleFormationForViewport\(/);
   assert.match(patched,/function battleCharacterScale\(/);
   assert.match(patched,/const HERO_VISUAL_SCALE=Object\.freeze\(\{default:1,hero_splus_linh_dong:0\.57,hero_splus_bach_dien:0\.61\}\)/);
+  assert.match(patched,/hero_splus_linh_dong:0\.9298245614/);
+  assert.match(patched,/battleCharacterVisualOffsetX\(unit\)/);
+  assert.match(patched,/battleCharacterHorizontalScale\(unit\)/);
+  assert.match(patched,/context\.translate\(unit\.x \+ hurtJitter \+ dodgeRecoilX \+ battleCharacterVisualOffsetX\(unit\), unit\.y \+ idleBob \+ runBob\);/);
+  assert.match(patched,/context\.scale\(depthScale \* identityScale \* battleCharacterHorizontalScale\(unit\), depthScale \* identityScale\);/);
   assert.equal((patched.match(/function battleCharacterScale\(unit\)/g)||[]).length,1);
   assert.equal((patched.match(/identityScale\s*=\s*battleCharacterScale\(unit\)/g)||[]).length,3);
   assert.doesNotMatch(patched,/MOBILE_POSITIONS/);
