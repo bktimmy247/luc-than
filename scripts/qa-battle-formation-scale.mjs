@@ -129,7 +129,10 @@ async function runPage(browser,{name,width,height,dpr,url}){
     result.state=await page.evaluate('__HON_VIET__.getState()');
     result.runtimeErrors=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.text||'runtime exception');
     const file=name+'.png'; await page.screenshot(join(out,file)); result.screenshot=file;
-    result.ok=Boolean(result.measurement?.units?.length)&&!result.runtimeErrors.length;
+    const measured=result.measurement?.units||[];
+    result.clipped=measured.filter(u=>Object.values(u.edge||{}).some(v=>Number.isFinite(v)&&v<-1)).map(u=>u.id);
+    result.overlaps=measured.filter(u=>Number.isFinite(u.nearestGap)&&u.nearestGap<1).map(u=>u.id);
+    result.ok=Boolean(measured.length)&&!result.runtimeErrors.length&&!result.clipped.length&&!result.overlaps.length;
   }catch(error){
     result.ok=false;result.errors.push(String(error.stack||error));
     try{await page.screenshot(join(out,name+'-failure.png'));}catch{}
@@ -148,5 +151,5 @@ try{
 }finally{await browser.close();}
 report.ok=report.runs.every(r=>r.ok);
 writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));
-console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(r=>({name:r.name,ok:r.ok,units:r.measurement?.units?.map(u=>({id:u.id,sourceId:u.sourceId,slot:u.slot,w:+u.visibleWidth.toFixed(1),h:+u.visibleHeight.toFixed(1),edge:u.edge,hud:u.hud,gap:Number.isFinite(u.nearestGap)?+u.nearestGap.toFixed(1):null})),errors:r.errors}))},null,2));
+console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(r=>({name:r.name,ok:r.ok,units:r.measurement?.units?.map(u=>({id:u.id,sourceId:u.sourceId,slot:u.slot,w:+u.visibleWidth.toFixed(1),h:+u.visibleHeight.toFixed(1),edge:u.edge,hud:u.hud,gap:Number.isFinite(u.nearestGap)?+u.nearestGap.toFixed(1):null})),errors:r.errors,clipped:r.clipped,overlaps:r.overlaps}))},null,2));
 if(!report.ok)process.exitCode=1;
