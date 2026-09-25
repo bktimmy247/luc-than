@@ -140,4 +140,8 @@ const report={
   measurements
 };
 writeFileSync(join(out,'baseline-measure.json'),JSON.stringify(report,null,2));
+console.log('BATTLE_LAYOUT_STATIC_REPORT '+JSON.stringify({
+  visuals:Object.fromEntries(Object.entries(report.visuals).map(([k,v])=>[k,{medianVisibleWidth:v.medianVisibleWidth,medianVisibleHeight:v.medianVisibleHeight,minVisibleWidth:v.minVisibleWidth,maxVisibleWidth:v.maxVisibleWidth,minVisibleHeight:v.minVisibleHeight,maxVisibleHeight:v.maxVisibleHeight,frame0:v.frame0}])),
+  measurements:report.measurements.map(m=>({viewport:m.viewport,canvas:m.canvas,worldCrop:m.worldCrop,comparison:Object.fromEntries(Object.entries(m.comparison).map(([k,v])=>[k,{screen:v.screen,charScale:v.charScale}]))}))
+}));
 console.log('Battle layout static QA written to dist/qa-layout');
