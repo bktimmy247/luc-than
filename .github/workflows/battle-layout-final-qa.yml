@@ -1,0 +1,32 @@
+name: Final Battle Layout QA
+
+on:
+  push:
+    branches:
+      - qa/final-battle-layout-3bdb
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install
+        run: npm install
+      - name: Final layout build and browser verification
+        run: npm run build
+      - name: Upload layout evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-battle-layout-evidence
+          path: dist/qa-verify/
+          retention-days: 7
+          compression-level: 0
