@@ -431,6 +431,17 @@ def extract_readable_type_metadata() -> None:
             )[:12000],
         }
 
+    direction_lines = []
+    lines = text_value.splitlines()
+    for index, line in enumerate(lines):
+        if "Direction16" not in line:
+            continue
+        window = lines[max(0, index - 2):min(len(lines), index + 4)]
+        filtered = [item for item in window if not blocked(item)]
+        direction_lines.append({"line": index + 1, "context": filtered})
+        if len(direction_lines) >= 80:
+            break
+    out["Direction16References"] = direction_lines
     RESULT["readable_type_metadata"] = out
 
 def emit_compact_log() -> None:
