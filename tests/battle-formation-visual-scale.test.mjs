@@ -1,63 +1,134 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {
+  BATTLE_WORLD,
+  BATTLE_CHARACTER_SCALE,
+  DESKTOP_FORMATION,
+  HERO_VISUAL_SCALE,
+  PORTRAIT_FORMATION,
+  applyBattleFormationScale,
+  battleCharacterScaleForViewport,
+  battleFormationForViewport,
+  battleWorldCropForViewport,
+  heroVisualScale
+} from '../scripts/battle-formation-scale-v1.mjs';
 
-const root = new URL('../', import.meta.url);
-const read = rel => fs.readFileSync(new URL(rel, root), 'utf8');
-const battle = read('battle.html');
-const patch = read('scripts/combat-reference-presentation-v1.mjs');
-const dist = fs.existsSync(new URL('dist/battle.html', root)) ? read('dist/battle.html') : battle;
+const build=fs.readFileSync(new URL('../scripts/build-static.mjs',import.meta.url),'utf8');
 
-function block(source, name) {
-  const match = source.match(new RegExp(`const ${name} = Object\\.freeze\\(\\{([\\s\\S]*?)\\n  \\}\\);`));
-  assert.ok(match, `${name} block must exist`);
-  return match[1];
+const mobileStages=[
+  {screen:'390x844',width:390,height:739},
+  {screen:'393x852',width:393,height:747},
+  {screen:'430x932',width:430,height:827}
+];
+
+function flatten(formation){return [...formation.player,...formation.enemy];}
+function approx(actual,expected,tolerance=1e-6,message=''){
+  assert.ok(Math.abs(actual-expected)<=tolerance,message||`${actual} ~= ${expected}`);
 }
-function points(source, name) {
-  return [...block(source, name).matchAll(/\{ x: (\d+), y: (\d+) \}/g)]
-    .map(match => ({ x: Number(match[1]), y: Number(match[2]) }));
-}
 
-test('RED: portrait formation is compact, lifted and symmetric', () => {
-  const mobile = points(dist, 'MOBILE_POSITIONS');
-  assert.equal(mobile.length, 12);
-  const player = mobile.slice(0, 6);
-  const enemy = mobile.slice(6);
-  const rowGaps = [player[1].y-player[0].y, player[2].y-player[1].y, player[4].y-player[3].y, player[5].y-player[4].y];
-  for (const gap of rowGaps) assert.ok(gap >= 153 && gap <= 162, `row gap ${gap} must be 10-15% tighter than 180`);
-  const playerColumnGap = player[0].x-player[3].x;
-  const enemyColumnGap = enemy[3].x-enemy[0].x;
-  assert.ok(playerColumnGap >= 158 && playerColumnGap <= 166, `player column gap ${playerColumnGap} must be 8-12% tighter than 180`);
-  assert.equal(enemyColumnGap, playerColumnGap);
-  assert.ok(Math.max(...player.map(p=>p.y)) <= 670, 'bottom row must be lifted away from the action HUD');
-  for (let i=0;i<6;i++) {
-    assert.equal(player[i].y, enemy[i].y);
-    assert.equal(player[i].x + enemy[i].x, 1600, `slot ${i+1} must mirror around world center`);
+test('portrait formation stays inside the actual cover-cropped world at all target phones',()=>{
+  for(const viewport of mobileStages){
+    const crop=battleWorldCropForViewport(viewport.width,viewport.height);
+    const formation=battleFormationForViewport(viewport.width,viewport.height);
+    assert.ok(crop.width<PORTRAIT_FORMATION.compactCropWidth,`${viewport.screen} must select compact formation from world crop`);
+    for(const [index,point] of flatten(formation).entries()){
+      assert.ok(point.x>=crop.left&&point.x<=crop.right,`${viewport.screen} slot ${index+1} x must stay in crop`);
+      assert.ok(point.y>=crop.top&&point.y<=crop.bottom,`${viewport.screen} slot ${index+1} y must stay in crop`);
+    }
+    approx(formation.player[3].x-crop.left,PORTRAIT_FORMATION.edgeInset);
+    approx(crop.right-formation.enemy[3].x,PORTRAIT_FORMATION.edgeInset);
   }
 });
 
-test('RED: portrait selection is based on the rendered world crop, not a narrow phone breakpoint', () => {
-  assert.match(dist, /function battleFormationForViewport\(/);
-  assert.doesNotMatch(dist, /\(innerWidth\s*<\s*600\s*\?\s*MOBILE_POSITIONS\s*:\s*POSITIONS\)/);
-  assert.match(dist, /battleFormationForViewport\(innerWidth,\s*innerHeight\)/);
+test('portrait formation has six unique slots per side, compact rows and mirrored columns',()=>{
+  const formation=battleFormationForViewport(390,739);
+  for(const team of ['player','enemy']){
+    assert.equal(new Set(formation[team].map(p=>`${p.x.toFixed(3)}:${p.y}`)).size,6);
+    const front=formation[team].slice(0,3),back=formation[team].slice(3);
+    assert.deepEqual(front.map((p,i)=>p.y-(i?front[i-1].y:front[0].y)),[0,158,158]);
+    assert.deepEqual(back.map((p,i)=>p.y-(i?back[i-1].y:back[0].y)),[0,158,158]);
+    for(let row=0;row<3;row++)approx(Math.abs(front[row].x-back[row].x),PORTRAIT_FORMATION.columnGap);
+  }
+  assert.deepEqual(PORTRAIT_FORMATION.rows,[330,488,646]);
+  assert.equal(PORTRAIT_FORMATION.columnGap,80);
+  // The original compact owner was 90 world px; the late reference patch accidentally doubled it to 180.
+  // 80 is 11.1% tighter than the intended compact owner while also bringing the back column back into the crop.
+  approx((90-PORTRAIT_FORMATION.columnGap)/90,1/9,1e-9);
+  for(let i=0;i<6;i++){
+    approx(formation.player[i].x+formation.enemy[i].x,BATTLE_WORLD.width);
+    assert.equal(formation.player[i].y,formation.enemy[i].y);
+  }
 });
 
-test('RED: character scale has one runtime owner with explicit measured hero corrections', () => {
-  assert.match(dist, /const HERO_VISUAL_SCALE = Object\.freeze\(/);
-  assert.match(dist, /hero_splus_linh_dong:/);
-  assert.match(dist, /hero_splus_bach_dien:/);
-  assert.equal((dist.match(/function battleCharacterScale\(/g)||[]).length, 1);
-  assert.doesNotMatch(dist, /innerWidth\s*<\s*600\s*\?\s*0\.(?:52|57)\s*:\s*0\.74/);
-  assert.doesNotMatch(dist, /sourceSeed\s*%\s*13/);
+test('desktop formation and global desktop scale are unchanged',()=>{
+  const formation=battleFormationForViewport(1280,528);
+  assert.equal(formation,DESKTOP_FORMATION);
+  assert.deepEqual(DESKTOP_FORMATION,{
+    player:[{x:535,y:340},{x:535,y:520},{x:535,y:700},{x:365,y:340},{x:365,y:520},{x:365,y:700}],
+    enemy:[{x:1065,y:340},{x:1065,y:520},{x:1065,y:700},{x:1235,y:340},{x:1235,y:520},{x:1235,y:700}]
+  });
+  assert.equal(BATTLE_CHARACTER_SCALE.desktop,0.74);
+  assert.equal(battleCharacterScaleForViewport('dinh_loi',1280,528),0.74);
 });
 
-test('RED: desktop formation and desktop global scale remain unchanged', () => {
-  const desktop = points(dist, 'POSITIONS');
-  assert.deepEqual(desktop, [
-    {x:535,y:340},{x:535,y:520},{x:535,y:700},
-    {x:365,y:340},{x:365,y:520},{x:365,y:700},
-    {x:1065,y:340},{x:1065,y:520},{x:1065,y:700},
-    {x:1235,y:340},{x:1235,y:520},{x:1235,y:700}
-  ]);
-  assert.match(patch, /0\.74/);
+test('measured Linh Dong and Bach Dien corrections normalize visible bounding-box diagonal',()=>{
+  const measured={
+    dinhLoi:{width:250.58333333333337,height:299.02222222222224},
+    linhDong:{width:424.33125,height:338},
+    bachDien:{width:261.35625,height:392}
+  };
+  const diagonal=box=>Math.hypot(box.width,box.height);
+  const target=diagonal(measured.dinhLoi);
+  const correctedLinh=diagonal(measured.linhDong)*HERO_VISUAL_SCALE.hero_splus_linh_dong;
+  const correctedBach=diagonal(measured.bachDien)*HERO_VISUAL_SCALE.hero_splus_bach_dien;
+  assert.ok(Math.abs(correctedLinh-target)/target<0.001,'Linh Dong visible extent must match measured normal reference');
+  assert.ok(Math.abs(correctedBach-target)/target<0.001,'Bach Dien visible extent must match measured normal reference');
+  assert.deepEqual(Object.keys(HERO_VISUAL_SCALE).sort(),['default','hero_splus_bach_dien','hero_splus_linh_dong']);
+  assert.equal(heroVisualScale('linh_dong'),0.719);
+  assert.equal(heroVisualScale('hero_splus_bach_dien'),0.828);
+  assert.equal(heroVisualScale('dinh_loi'),1);
+  assert.equal(BATTLE_CHARACTER_SCALE.portrait,0.57);
+});
+
+test('final runtime patch removes stale formation breakpoints and all stacked scale owners',()=>{
+  const fixture=`  const POSITIONS = Object.freeze({
+    player: [ { x: 535, y: 340 } ],
+    enemy: [ { x: 1065, y: 340 } ],
+  });
+  const MOBILE_POSITIONS = Object.freeze({
+    player: [
+      { x: 650, y: 340 }, { x: 650, y: 520 }, { x: 650, y: 700 },
+      { x: 470, y: 340 }, { x: 470, y: 520 }, { x: 470, y: 700 },
+    ],
+    enemy: [
+      { x: 950, y: 340 }, { x: 950, y: 520 }, { x: 950, y: 700 },
+      { x: 1130, y: 340 }, { x: 1130, y: 520 }, { x: 1130, y: 700 },
+    ],
+  });
+    const battleCompactViewport = innerWidth < 600 || (innerHeight > innerWidth && innerWidth <= 1180);
+    const position = (battleCompactViewport ? MOBILE_POSITIONS : POSITIONS)[hero.team][hero.slot];
+    const sourceSeed = Array.from(String(unit.sourceId || unit.id || "")).reduce((acc, ch) => ((acc * 33) ^ ch.charCodeAt(0)) >>> 0, 5381);
+    const importedIdentity = Boolean(unit.visualSource && unit.visualSource !== "hon-viet");
+    const identityScale = (innerWidth < 600 ? 0.57 : 0.74) * (importedIdentity ? (0.94 + (sourceSeed % 13) / 100) : 1);
+const identityScale=(innerWidth<600?0.52:0.74);
+const identityScale=(innerWidth<600?0.52:0.74);`;
+  const patched=applyBattleFormationScale(fixture);
+  assert.match(patched,/function battleFormationForViewport\(/);
+  assert.match(patched,/function battleCharacterScale\(/);
+  assert.match(patched,/const HERO_VISUAL_SCALE=Object\.freeze\(\{default:1,hero_splus_linh_dong:0\.719,hero_splus_bach_dien:0\.828\}\)/);
+  assert.equal((patched.match(/battleCharacterScale\(unit\)/g)||[]).length,3);
+  assert.doesNotMatch(patched,/MOBILE_POSITIONS/);
+  assert.doesNotMatch(patched,/battleCompactViewport/);
+  assert.doesNotMatch(patched,/sourceSeed|importedIdentity/);
+  assert.doesNotMatch(patched,/innerWidth\s*<\s*600\s*\?\s*0\.(?:52|57)\s*:\s*0\.74/);
+  assert.equal(applyBattleFormationScale(patched),patched,'patch must be idempotent');
+});
+
+test('build applies the scoped layout owner after reference presentation but before battle payload sync',()=>{
+  const refIndex=build.indexOf("await import('./combat-reference-presentation-v1.mjs');");
+  const layoutIndex=build.indexOf("await import('./battle-formation-scale-v1.mjs');");
+  const syncIndex=build.indexOf('let embeddedIndex = readFileSync');
+  assert.ok(refIndex>=0&&layoutIndex>refIndex,'layout owner must supersede the late reference formation/scale patch');
+  assert.ok(syncIndex<0||layoutIndex<syncIndex,'layout owner must run before any embedded payload sync');
 });
