@@ -15,11 +15,15 @@ test('direct skill test is part of the distributable build', () => {
   assert.ok(page.includes('window.__SKILL_TEST_QA__'));
 });
 
-test('direct skill test exposes all authored heroes and actions plus reset', () => {
-  for (const hero of ['luc-anh','dinh-loi','ong-pho']) assert.ok(page.includes(`data-hero-tab="${hero}"`), hero);
+test('direct skill test exposes legacy authored heroes plus Linh Đồng and Bạch Diện canonical actions', () => {
+  for (const hero of ['luc-anh','dinh-loi','ong-pho','linh-dong','bach-dien']) assert.ok(page.includes(`data-hero-tab="${hero}"`), hero);
   for (const action of ['basic','skill','ultimate']) assert.ok(page.includes(`data-action="${action}"`), action);
   assert.ok(page.includes('id="resetBattle"'));
   for (const hook of ['qaForceLucAnhAction','qaForceDinhLoiAction','qaForceOngPhoAction']) assert.ok(page.includes(hook), hook);
+  for (const owner of ['__HV_LINH_DONG_QA','__HV_BACH_DIEN_QA']) assert.ok(page.includes(owner), owner);
+  assert.match(page, /'linh-dong': \{[^\n]*actions:\['basic','ultimate'\]/);
+  assert.match(page, /'bach-dien': \{[^\n]*actions:\['basic','ultimate'\]/);
+  assert.ok(page.includes("button.disabled = value || !qa.ready || !supported.has(button.dataset.action)"));
 });
 
 test('direct skill test reports real trace progression and return home', () => {
@@ -29,9 +33,13 @@ test('direct skill test reports real trace progression and return home', () => {
   assert.ok(page.includes('Math.hypot(unit.x-unit.baseX,unit.y-unit.baseY)<=2'));
 });
 
-test('browser QA clicks all nine action controls on desktop and mobile', () => {
-  assert.ok(qa.includes("const ACTIONS = ['basic','skill','ultimate']"));
-  for (const hero of ['luc-anh','dinh-loi','ong-pho']) assert.ok(qa.includes(`['${hero}'`), hero);
+test('browser QA clicks 13 canonical action controls on desktop and mobile', () => {
+  assert.ok(qa.includes("['luc-anh','Lục Ảnh','qa-luc-anh',['basic','skill','ultimate']]"));
+  assert.ok(qa.includes("['dinh-loi','Đình Lôi','qa-dinh-loi',['basic','skill','ultimate']]"));
+  assert.ok(qa.includes("['ong-pho','Ông Phở','ong-pho-gif-test',['basic','skill','ultimate']]"));
+  assert.ok(qa.includes("['linh-dong','Linh Đồng','qa-linh-dong',['basic','ultimate']]"));
+  assert.ok(qa.includes("['bach-dien','Bạch Diện','qa-bach-dien',['basic','ultimate']]"));
+  assert.ok(qa.includes("for (const action of actions)"));
   assert.ok(qa.includes("['desktop',1280,800,1]"));
   assert.ok(qa.includes("['mobile',390,844,2]"));
   assert.ok(qa.includes("await page.click('#resetBattle')"));
