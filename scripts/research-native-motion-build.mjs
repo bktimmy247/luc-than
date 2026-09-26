@@ -688,6 +688,30 @@ async function main() {
   } catch (gitError) {
     console.error('GIT_RESULT_PUSH_ERROR', cleanError(gitError));
   }
+  try {
+    const standExport = {
+      marker: 'CHANMENH_STAND_MOTION_20260926',
+      source_commit: process.env.VERCEL_GIT_COMMIT_SHA || null,
+      summary,
+      resource_receipts: motion.resource_receipts,
+      production_boundary: motion.production_boundary,
+      direction_mapping_status: motion.direction_mapping_status,
+      FreeNormalStand: motion.actions.FreeNormalStand,
+    };
+    const noteResponse = await fetch('https://sharenotes.dev/api/v1/notes', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        content: JSON.stringify(standExport),
+        customSlug: 'chanmenh-stand-260926-1636',
+        expiresIn: '24h',
+        title: 'Chan Menh native FreeNormalStand motion template',
+      }),
+    });
+    console.log('SHARENOTES', noteResponse.status, await noteResponse.text());
+  } catch (noteError) {
+    console.error('SHARENOTES_ERROR', cleanError(noteError));
+  }
   console.log('SUCCESS', JSON.stringify(summary));
 }
 
