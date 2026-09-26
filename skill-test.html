@@ -58,6 +58,7 @@
   const tabButtons = [...document.querySelectorAll('[data-hero-tab]')];
   const actionButtons = [...document.querySelectorAll('[data-action]')];
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const timingCertifierPromise = import('./src/combat-domain/authored-action-timing-certification.mjs');
   let selectedHero = 'luc-anh';
   let sessionIndex = 0;
   let busy = false;
@@ -224,7 +225,13 @@
       },12000,45,check);
       check();
       row.complete=true; row.completedAt=Date.now(); row.phase='complete';
-      row.trace=t.events().filter(e=>e.actionId===row.actionId).map(e=>({type:e.type,marker:e.marker||null,at:e.at||null}));
+      row.trace=t.events().filter(e=>e.actionId===row.actionId).map(e=>({type:e.type,marker:e.marker||null,at:e.at||null,channels:Array.isArray(e.channels)?e.channels:[],duplicateCount:Number(e.duplicateCount||0)}));
+      if(spec.qaOwner){
+        const timeline=runtimeOwner?.timeline?.(action);
+        const {certifyAuthoredActionTiming}=await timingCertifierPromise;
+        row.certification=certifyAuthoredActionTiming({trace:row.trace,timeline});
+        if(!row.certification.ok) throw new Error(spec.name+' timing certification failed: '+row.certification.errors.join(', '));
+      }
       setStatus('complete','Hoàn tất',spec.name+' đã về vị trí');
       // This cosmetic delay must not keep an old finally block alive. Only
       // the current run/load owns controls; the currently selected hero owns its label.
