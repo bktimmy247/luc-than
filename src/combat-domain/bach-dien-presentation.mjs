@@ -106,7 +106,7 @@ export function createBachDienTimelineController(action, options = {}) {
   return {
     elapsedMs() { return elapsedMs; },
     advance(nextElapsed) {
-      elapsedMs = Math.max(0, Number(nextElapsed) || 0);
+      elapsedMs = Math.max(elapsedMs, Math.max(0, Number(nextElapsed) || 0));
       for (const marker of markers) {
         if (elapsedMs >= marker.at && !fired.has(marker.type)) {
           fired.add(marker.type);
