@@ -5,11 +5,12 @@ import { startBrowser } from './qa-battle-readiness-browser.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const HEROES = [
-  ['luc-anh','Lục Ảnh','qa-luc-anh'],
-  ['dinh-loi','Đình Lôi','qa-dinh-loi'],
-  ['ong-pho','Ông Phở','ong-pho-gif-test']
+  ['luc-anh','Lục Ảnh','qa-luc-anh',['basic','skill','ultimate']],
+  ['dinh-loi','Đình Lôi','qa-dinh-loi',['basic','skill','ultimate']],
+  ['ong-pho','Ông Phở','ong-pho-gif-test',['basic','skill','ultimate']],
+  ['linh-dong','Linh Đồng','qa-linh-dong',['basic','ultimate']],
+  ['bach-dien','Bạch Diện','qa-bach-dien',['basic','ultimate']]
 ];
-const ACTIONS = ['basic','skill','ultimate'];
 
 async function runViewport(browser,out,name,width,height,dpr,targetBase) {
   const page = await browser.page(width,height,dpr);
@@ -26,10 +27,14 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
     if (run.initial.body.w>run.initial.body.clientW+1) throw new Error('skill-test page overflows horizontally');
     if (run.initial.frame.w<300 || run.initial.frame.h<300) throw new Error('battle iframe too small for direct testing');
 
-    for (const [heroKey,heroName,heroId] of HEROES) {
+    for (const [heroKey,heroName,heroId,actions] of HEROES) {
       await page.click(`[data-hero-tab="${heroKey}"]`);
       await page.wait(`window.__SKILL_TEST_QA__.selectedHero===${JSON.stringify(heroKey)}`);
-      for (const action of ACTIONS) {
+      const skillDisabled = await page.evaluate(`document.querySelector('[data-action="skill"]').disabled`);
+      if (actions.includes('skill') ? skillDisabled : !skillDisabled) {
+        throw new Error(heroName+' skill availability does not match canonical runtime actions');
+      }
+      for (const action of actions) {
         const row = { hero:heroKey,heroName,action };
         run.actions.push(row);
         row.movementStart = await page.evaluate(`document.querySelector('#battleFrame').contentWindow.__HV_SKILL_MOVEMENT_QA?.events().length ?? 0`);
@@ -92,7 +97,7 @@ export async function run() {
   mkdirSync(out,{recursive:true});
   const browser=await startBrowser();
   const targetBase=(process.env.SKILL_TEST_BASE_URL||browser.origin).replace(/\/+$/,'');
-  const report={targetBase,scope:'Direct skill-test.html controller over real generated 6v6 battle runtime; all 3 authored heroes Basic/Skill/Ultimate plus Reset. Chromium only; not physical iPhone.',revision:process.env.GITHUB_SHA||'local',runs:[],ok:false};
+  const report={targetBase,scope:'Direct skill-test.html controller over real generated 6v6 battle runtime; 5 authored heroes, 13 canonical actions plus Reset. Linh Đồng/Bạch Diện expose Basic+Ultimate only. Chromium only; not physical iPhone.',revision:process.env.GITHUB_SHA||'local',runs:[],ok:false};
   try {
     for (const viewport of [['desktop',1280,800,1],['mobile',390,844,2]]) {
       report.runs.push(await runViewport(browser,out,...viewport,targetBase));
