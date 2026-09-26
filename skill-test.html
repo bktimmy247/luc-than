@@ -27,6 +27,8 @@
         <button class="hero-tab" type="button" data-hero-tab="luc-anh" aria-pressed="true">Lục Ảnh</button>
         <button class="hero-tab" type="button" data-hero-tab="dinh-loi" aria-pressed="false">Đình Lôi</button>
         <button class="hero-tab" type="button" data-hero-tab="ong-pho" aria-pressed="false">Ông Phở</button>
+        <button class="hero-tab" type="button" data-hero-tab="linh-dong" aria-pressed="false">Linh Đồng</button>
+        <button class="hero-tab" type="button" data-hero-tab="bach-dien" aria-pressed="false">Bạch Diện</button>
       </div>
       <div class="skill-buttons" role="group" aria-label="Kích hoạt skill">
         <button class="skill-button" type="button" data-action="basic">Basic</button>
@@ -43,9 +45,11 @@
 <script>
 (() => {
   const HEROES = {
-    'luc-anh': { id:'qa-luc-anh', sourceId:'luc_anh', name:'Lục Ảnh', force:'qaForceLucAnhAction' },
-    'dinh-loi': { id:'qa-dinh-loi', sourceId:'dinh_loi', name:'Đình Lôi', force:'qaForceDinhLoiAction' },
-    'ong-pho': { id:'ong-pho-gif-test', sourceId:'ong_hang_pho', name:'Ông Phở', force:'qaForceOngPhoAction' }
+    'luc-anh': { id:'qa-luc-anh', sourceId:'luc_anh', name:'Lục Ảnh', force:'qaForceLucAnhAction', actions:['basic','skill','ultimate'] },
+    'dinh-loi': { id:'qa-dinh-loi', sourceId:'dinh_loi', name:'Đình Lôi', force:'qaForceDinhLoiAction', actions:['basic','skill','ultimate'] },
+    'ong-pho': { id:'ong-pho-gif-test', sourceId:'ong_hang_pho', name:'Ông Phở', force:'qaForceOngPhoAction', actions:['basic','skill','ultimate'] },
+    'linh-dong': { id:'qa-linh-dong', sourceId:'hero_splus_linh_dong', name:'Linh Đồng', qaOwner:'__HV_LINH_DONG_QA', actions:['basic','ultimate'] },
+    'bach-dien': { id:'qa-bach-dien', sourceId:'hero_splus_bach_dien', name:'Bạch Diện', qaOwner:'__HV_BACH_DIEN_QA', actions:['basic','ultimate'] }
   };
   const frame = document.getElementById('battleFrame');
   const status = document.getElementById('status');
@@ -71,8 +75,8 @@
         hero('qa-luc-anh','luc_anh','Lục Ảnh','player',0,{speed:180}),
         hero('qa-dinh-loi','dinh_loi','Đình Lôi','player',1,{speed:170}),
         hero('ong-pho-gif-test','ong_hang_pho','Ông Phở','player',2,{speed:160}),
-        hero('qa-player-3','dong_quan','Đồng Quân','player',3),
-        hero('qa-player-4','lam_vu','Lâm Vũ','player',4),
+        hero('qa-linh-dong','hero_splus_linh_dong','Linh Đồng','player',3,{speed:150}),
+        hero('qa-bach-dien','hero_splus_bach_dien','Bạch Diện','player',4,{speed:145}),
         hero('qa-player-5','moc_an','Mộc An','player',5),
         hero('qa-enemy-0','qa_enemy_0','Địch 1','enemy',0,{hp:999999,def:200}),
         hero('qa-enemy-1','qa_enemy_1','Địch 2','enemy',1,{hp:999999,def:200}),
@@ -93,7 +97,11 @@
   }
   function setDisabled(value) {
     busy = value;
-    actionButtons.forEach(button => button.disabled = value || !qa.ready);
+    const supported = new Set(HEROES[selectedHero]?.actions || []);
+    actionButtons.forEach(button => {
+      button.disabled = value || !qa.ready || !supported.has(button.dataset.action);
+      button.title = supported.has(button.dataset.action) ? '' : 'Tướng này không có Skill 1 runtime riêng';
+    });
     tabButtons.forEach(button => button.disabled = value);
     resetButton.disabled = value;
   }
@@ -145,7 +153,7 @@
       check();
       await ensureBattleStarted(check);
       check();
-      await waitFor(() => ['qa-luc-anh','qa-dinh-loi','ong-pho-gif-test'].every(id => api().getUnits().some(unit => unit.id===id && unit.hp>0)), 12000, 45, check);
+      await waitFor(() => ['qa-luc-anh','qa-dinh-loi','ong-pho-gif-test','qa-linh-dong','qa-bach-dien'].every(id => api().getUnits().some(unit => unit.id===id && unit.hp>0)), 12000, 45, check);
       check();
       qa.ready = true;
       setDisabled(false);
@@ -164,12 +172,16 @@
     selectedHero = key;
     qa.selectedHero = key;
     tabButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.heroTab===key)));
-    if (qa.ready) setStatus('ready','Sẵn sàng',HEROES[key].name);
+    if (qa.ready) {
+      setDisabled(false);
+      setStatus('ready','Sẵn sàng',HEROES[key].name);
+    }
   }
   async function runAction(action) {
     if (!qa.ready || busy || !['basic','skill','ultimate'].includes(action)) return false;
     const token = loadToken;
     const spec = HEROES[selectedHero];
+    if (!spec?.actions?.includes(action)) return false;
     const row = qa.lastRun = { hero:selectedHero, heroName:spec.name, action, movement:selectedHero==='luc-anh'?'snap':null, phase:'starting', started:false, impact:false, complete:false, actionId:'', beforeEvents:0, startedAt:Date.now() };
     const ownsRun = () => token===loadToken && qa.lastRun===row;
     let actionFailed = false, actionError;
@@ -185,9 +197,11 @@
       const beforeEvents = row.beforeEvents = t.events().length;
       const unitBefore = a.getUnits().find(unit => unit.id===spec.id);
       if (!unitBefore || unitBefore.hp<=0) throw new Error(spec.name+' không còn sống trong trận test');
-      const force = a[spec.force];
-      if (typeof force !== 'function') throw new Error('Thiếu runtime hook '+spec.force);
-      Promise.resolve(force.call(a, action)).catch(error => {
+      const runtimeOwner = spec.qaOwner ? frame.contentWindow?.[spec.qaOwner] : a;
+      const force = spec.qaOwner ? runtimeOwner?.force : runtimeOwner?.[spec.force];
+      const hookName = spec.qaOwner ? spec.qaOwner+'.force' : spec.force;
+      if (typeof force !== 'function') throw new Error('Thiếu runtime hook '+hookName);
+      Promise.resolve(force.call(runtimeOwner, action)).catch(error => {
         actionFailed = true;
         actionError = error ?? new Error('Runtime từ chối action');
       });
