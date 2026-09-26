@@ -36,6 +36,13 @@ export function certifyAuthoredActionTiming(input={}) {
 
   if(impact&&Number(impact.duplicateCount||0)!==0)errors.push(`impact:duplicates=${Number(impact.duplicateCount||0)}`);
 
+  const requiredReleaseChannels=Array.isArray(input.requiredReleaseChannels)?input.requiredReleaseChannels:['combinedVfx','sfx'];
+  const requiredImpactChannels=Array.isArray(input.requiredImpactChannels)?input.requiredImpactChannels:['damage','status'];
+  const releaseChannels=new Set(Array.isArray(release?.channels)?release.channels:[]);
+  const impactChannels=new Set(Array.isArray(impact?.channels)?impact.channels:[]);
+  for(const channel of requiredReleaseChannels)if(!releaseChannels.has(channel))errors.push(`release:channel-missing=${channel}`);
+  for(const channel of requiredImpactChannels)if(!impactChannels.has(channel))errors.push(`impact:channel-missing=${channel}`);
+
   let actual=null,deltas=null;
   const expected={
     releaseMs:Number(timeline.releaseMs),
