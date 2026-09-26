@@ -9,10 +9,12 @@ const qa = readFileSync(new URL('../scripts/qa-skill-test-browser.mjs', import.m
 const build = readFileSync(new URL('../scripts/build-static.mjs', import.meta.url), 'utf8');
 const ci = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
 
-test('direct skill test is part of the distributable build', () => {
+test('direct skill test and timing certifier are part of the distributable build', () => {
   assert.ok(build.includes("'skill-test.html'"));
+  assert.ok(build.includes("'src/combat-domain/authored-action-timing-certification.mjs'"));
   assert.ok(page.includes('id="battleFrame"'));
   assert.ok(page.includes('window.__SKILL_TEST_QA__'));
+  assert.ok(page.includes("import('./src/combat-domain/authored-action-timing-certification.mjs')"));
 });
 
 test('direct skill test exposes legacy authored heroes plus Linh Đồng and Bạch Diện canonical actions', () => {
@@ -26,10 +28,12 @@ test('direct skill test exposes legacy authored heroes plus Linh Đồng and B�
   assert.ok(page.includes("button.disabled = value || !qa.ready || !supported.has(button.dataset.action)"));
 });
 
-test('direct skill test reports real trace progression and return home', () => {
+test('direct skill test reports trace progression, timing certification and return home', () => {
   assert.ok(page.includes("e.type==='action:start'"));
   assert.ok(page.includes("e.type==='marker:impact'"));
   assert.ok(page.includes("e.type==='action:complete'"));
+  assert.ok(page.includes('certifyAuthoredActionTiming({trace:row.trace,timeline})'));
+  assert.ok(page.includes("timing certification failed"));
   assert.ok(page.includes('Math.hypot(unit.x-unit.baseX,unit.y-unit.baseY)<=2'));
 });
 
@@ -40,6 +44,8 @@ test('browser QA clicks 13 canonical action controls on desktop and mobile', () 
   assert.ok(qa.includes("['linh-dong','Linh Đồng','qa-linh-dong',['basic','ultimate']]"));
   assert.ok(qa.includes("['bach-dien','Bạch Diện','qa-bach-dien',['basic','ultimate']]"));
   assert.ok(qa.includes("for (const action of actions)"));
+  assert.ok(qa.includes("row.certification=row.result.lastRun.certification||null"));
+  assert.ok(qa.includes("row.certification?.ok===true"));
   assert.ok(qa.includes("['desktop',1280,800,1]"));
   assert.ok(qa.includes("['mobile',390,844,2]"));
   assert.ok(qa.includes("await page.click('#resetBattle')"));
