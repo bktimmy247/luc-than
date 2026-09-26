@@ -18,7 +18,7 @@ export function createBattlePresentationController(options={}) {
     const actionId=String(input.actionId||''),state=actions.get(actionId);if(!state)return {ok:false,code:'ACTION_UNKNOWN'};
     const count=Number(state.markers.get(kind)||0)+1;state.markers.set(kind,count);
     if(kind==='impact'&&count>1){const previous=events.slice().reverse().find(e=>e.type==='marker:impact'&&e.actionId===actionId);if(previous)previous.duplicateCount=count-1;return {ok:false,code:'MARKER_DUPLICATE',duplicateCount:count-1};}
-    push({type:`marker:${kind}`,actionId,targetId:input.targetId||null,position:input.position||null,duplicateCount:0});return {ok:true,actionId};
+    push({type:`marker:${kind}`,actionId,targetId:input.targetId||null,position:input.position||null,channels:Array.isArray(input.channels)?input.channels:[],duplicateCount:0});return {ok:true,actionId};
   }
   function complete(input={}){
     if(!enabled)return disabled();
