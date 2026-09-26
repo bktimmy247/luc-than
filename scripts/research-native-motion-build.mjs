@@ -637,6 +637,33 @@ async function main() {
         .replaceAll('<', '&lt;') +
       '</pre>'
   );
+  const catcherPayload = {
+    marker: 'CHANMENH_NATIVE_MOTION_20260926_1618Z',
+    source_branch: 'research/chan-menh-native-motion-sandbox-20260926',
+    source_commit: process.env.VERCEL_GIT_COMMIT_SHA || null,
+    summary,
+    motion,
+  };
+  try {
+    const catcherResponse = await fetch(
+      'https://a.requestcatcher.com/chanmenh-native-motion-20260926',
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-chanmenh-marker': 'CHANMENH_NATIVE_MOTION_20260926_1618Z',
+        },
+        body: JSON.stringify(catcherPayload),
+      }
+    );
+    console.log(
+      'CATCHER',
+      catcherResponse.status,
+      await catcherResponse.text()
+    );
+  } catch (catcherError) {
+    console.error('CATCHER_ERROR', cleanError(catcherError));
+  }
   console.log('SUCCESS', JSON.stringify(summary));
 }
 
