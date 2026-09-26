@@ -14,6 +14,7 @@ const entries = [
   'qa-dinh-loi-spacing.html',
   'qa-runtime.html',
   'skill-test.html',
+  'src/combat-domain/authored-action-timing-certification.mjs',
   'splus-lab.html',
   'assets'
 ];
