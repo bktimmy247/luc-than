@@ -27,8 +27,8 @@ test('timing certifier accepts bounded real-world jitter and reports measured de
   const timeline=LINH_DONG_TIMELINE.atk;
   const trace=[
     {type:'action:start',at:1000},
-    {type:'marker:release',at:1178},
-    {type:'marker:impact',at:1535,duplicateCount:0},
+    {type:'marker:release',at:1178,channels:['combinedVfx','sfx']},
+    {type:'marker:impact',at:1535,channels:['damage','status'],duplicateCount:0},
     {type:'action:complete',at:1764}
   ];
   const result=certifyAuthoredActionTiming({trace,timeline});
@@ -42,9 +42,9 @@ test('timing certifier rejects missing, duplicate, early and out-of-order marker
   const result=certifyAuthoredActionTiming({
     trace:[
       {type:'action:start',at:1000},
-      {type:'marker:release',at:1010},
-      {type:'marker:release',at:1020},
-      {type:'marker:impact',at:1015,duplicateCount:1},
+      {type:'marker:release',at:1010,channels:['combinedVfx']},
+      {type:'marker:release',at:1020,channels:['combinedVfx','sfx']},
+      {type:'marker:impact',at:1015,channels:['damage'],duplicateCount:1},
       {type:'action:complete',at:1200}
     ],
     timeline
@@ -57,8 +57,8 @@ test('timing certifier rejects missing, duplicate, early and out-of-order marker
 });
 
 test('authored release trace is emitted at the real release boundary, not delayed until impact', () => {
-  assert.match(linhPatch,/emitLinhDongRelease\(linhAction\);\n\s*phase1Trace\?\.marker\('release'/);
-  assert.match(bachPatch,/emitBachDienRelease\(bachAction\);\n\s*phase1Trace\?\.marker\('release'/);
+  assert.match(linhPatch,/if\(emitLinhDongRelease\(linhAction\)\) phase1Trace\?\.marker\('release'.*channels:\['combinedVfx','sfx'\]/);
+  assert.match(bachPatch,/if\(emitBachDienRelease\(bachAction\)\) phase1Trace\?\.marker\(\\'release\\'.*channels:\[\\'combinedVfx\\',\\'sfx\\'\]/);
   assert.match(linhPatch,/if\(!usesLinhDong\) phase1Trace\?\.marker\('release'/);
   assert.match(bachPatch,/if\(!usesLinhDong&&!usesBachDien\) phase1Trace\?\.marker\('release'/);
 });
@@ -69,4 +69,18 @@ test('VFX and SFX share the same authored release clock and impact resolution is
   assert.match(linhPatch,/const resolveAtImpact=!linhImpact\|\|!linhImpact\.impactResolved/);
   assert.match(bachImpact,/const spriteImpact=linhImpact\|\|bachImpact/);
   assert.match(bachImpact,/const resolveAtImpact=!spriteImpact\|\|!spriteImpact\.impactResolved/);
+});
+
+
+test('Bạch Diện timeline controller never moves elapsed time backwards', async () => {
+  const { createBachDienTimelineController } = await import('../src/combat-domain/bach-dien-presentation.mjs');
+  const seen=[];
+  const clock=createBachDienTimelineController('atk',{onMarker:marker=>seen.push(marker.type)});
+  clock.advance(0);
+  clock.advance(500);
+  clock.advance(200);
+  assert.equal(clock.elapsedMs(),500);
+  clock.advance(680);
+  assert.equal(clock.elapsedMs(),680);
+  assert.deepEqual(seen,['release','impact','recovery:end']);
 });
