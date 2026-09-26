@@ -626,7 +626,7 @@ async function main() {
 
   writeFileSync(
     `${OUT_DIR}/summary.json`,
-    JSON.stringify(summary, null, 2)
+    JSON.stringify({ ...summary, motion }, null, 2)
   );
   writeFileSync(
     `${OUT_DIR}/index.html`,
