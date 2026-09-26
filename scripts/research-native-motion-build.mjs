@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 
 const DRIVE_ID = '1AvfO_rxKifNThdBA9huqr59ER0b0xnvF';
 const DRIVE_URL =
@@ -663,6 +664,29 @@ async function main() {
     );
   } catch (catcherError) {
     console.error('CATCHER_ERROR', cleanError(catcherError));
+  }
+  try {
+    const trackedMotionPath = 'research-sandbox/derived-native-actor-motion.json';
+    const trackedSummaryPath = 'research-sandbox/derived-native-actor-motion-summary.json';
+    writeFileSync(trackedMotionPath, JSON.stringify(motion, null, 2));
+    writeFileSync(trackedSummaryPath, JSON.stringify(summary, null, 2));
+    execFileSync('git', ['config', 'user.name', 'chan-menh-vercel-research-bot'], { stdio: 'inherit' });
+    execFileSync('git', ['config', 'user.email', 'actions@users.noreply.github.com'], { stdio: 'inherit' });
+    execFileSync('git', ['add', '-f', trackedMotionPath, trackedSummaryPath], { stdio: 'inherit' });
+    const staged = execFileSync('git', ['diff', '--cached', '--name-only'], { encoding: 'utf8' }).trim();
+    if (staged) {
+      execFileSync('git', ['commit', '-m', 'research sandbox: capture derived native actor motion'], { stdio: 'inherit' });
+      execFileSync(
+        'git',
+        ['push', 'origin', 'HEAD:refs/heads/research/chan-menh-native-motion-sandbox-20260926'],
+        { stdio: 'inherit' }
+      );
+      console.log('GIT_RESULT_PUSHED', trackedMotionPath);
+    } else {
+      console.log('GIT_RESULT_UNCHANGED');
+    }
+  } catch (gitError) {
+    console.error('GIT_RESULT_PUSH_ERROR', cleanError(gitError));
   }
   console.log('SUCCESS', JSON.stringify(summary));
 }
