@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 mkdirSync('dist', { recursive: true });
 
-const html = String.raw\`<!doctype html>
+const html = String.raw`<!doctype html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
@@ -76,7 +76,7 @@ async function full(){const id=++token;clearTimeout(timer);phase.textContent="PR
 Promise.all([load(A_URL),load(D_URL)]).then(([a,d])=>{imgs={a,d};full()}).catch(e=>{phase.textContent="LỖI TẢI ATLAS";console.error(e)});
 document.getElementById("full").onclick=full;document.getElementById("a").onclick=()=>phaseOnly("A");document.getElementById("d").onclick=()=>phaseOnly("D");
 </script>
-</body></html>\`;
+</body></html>`;
 
 writeFileSync('dist/index.html', html);
 writeFileSync('dist/metadata.json', JSON.stringify({
