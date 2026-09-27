@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/research-kunlun-9x-build.mjs",
+    "build": "node scripts/research-kunlun-9x-preview.mjs",
     "preview": "npx serve dist",
     "preview:api": "node scripts/preview-with-api.mjs",
     "test": "npm run build && node --test --test-concurrency=1 tests/*.test.mjs",
