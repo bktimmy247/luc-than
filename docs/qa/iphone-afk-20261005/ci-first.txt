@@ -1,0 +1,6 @@
+Head c1893368dfbb96f11a8deaa0ae925df75ff4a5e3, run 37334216424, job 111845269559.
+Build PASS. Full tests 1647 total: 1641 PASS / 6 FAIL.
+- battle-scale-integrity: .52 expected vs new portrait .40, identical shared calibration.
+- campaign-afk-ui: two literal lookup regex expectations still require pick.id instead of the canonical art-ID resolver.
+- linh-dong-campaign-run: three extracted-scope tests omit new campaignActorArtId dependency.
+Revision: update portrait expectation to owner-requested .40, require canonical resolver in source expectations and include its real function in extracted fixture. Original run/idle timing/layout and desktop checks retained. Add two runtime behavior cases for AFK approach/return and enemy projectile trajectory. Fresh full CI required; no bypass/disabled check.

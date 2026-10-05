@@ -15,3 +15,18 @@ test('Dinh Loi enemy projectile and wave blitters mirror at the draw owner',()=>
 test('AFK renderer uses attack pose/mob approach and authored VFX instead of token line',()=>{assert.ok(/function campaignFarmActorPose\(/.test(scene),'AFK approach/cast/return owner missing');assert.match(scene,/function drawCampaignBasicVfx\(/);assert.doesNotMatch(scene,/t-\.13/);assert.match(scene,/const farmAttackPacks =/);assert.match(scene,/campaignFarmActorPose\(pick/);});
 
 test('canonical semantic shield/debuff icons retain effect identity',async()=>{const {combatStatusIconType}=await import('../src/render/combat-status-presentation.mjs');for(const [a,b]of [['worldSubstitute','guard'],['armorDown','defDown'],['attackDown','atkDown'],['hardSilence','silence']])assert.equal(combatStatusIconType(a),b);assert.equal(combatStatusIconType('joyMask'),'joyMask');});
+
+test('AFK approach reaches its mob and returns without modifying sparse squad slots',()=>{
+ const api=vm.runInNewContext(scene.slice(scene.indexOf('const HOME_SLOT'),scene.indexOf('function drawCampaignFarm('))+'\n({sampleCampaignFarm,campaignFarmActorPose,homePartyPose});');
+ const squad=[{id:'hero_splus_linh_dong',slot:4,row:'back'}],before=JSON.stringify(squad),specs=campaign().attacks;
+ const poseAt=t=>{const farm=api.sampleCampaignFarm(t,squad,false,specs);return {home:api.homePartyPose(squad[0],390,696,farm),pose:api.campaignFarmActorPose(squad[0],390,696,farm)};};
+ const start=poseAt(6200),cast=poseAt(7200),end=poseAt(8395);
+ assert.equal(start.pose.x,start.home.x);assert.ok(Math.hypot(cast.pose.x-cast.home.x,cast.pose.y-cast.home.y)>10);assert.ok(cast.pose.castTime>=0);assert.ok(Math.hypot(end.pose.x-end.home.x,end.pose.y-end.home.y)<1);assert.equal(JSON.stringify(squad),before);
+});
+test('actual Dinh Loi projectile travels enemy-to-player and mirrors once',()=>{
+ const bach=read('scripts/bach-dien-canvas-runtime-v1.mjs');const input=read('battle.html')+'\n'+bach.slice(bach.indexOf('function drawBachDienFx('),bach.indexOf('window.drawBachDienHero='));const patched=patchBattleVfxDirection(input);
+ const code=patched.slice(patched.indexOf('function drawDinhLoiFx('),patched.indexOf('function drawDinhLoiPersistentShields('));
+ const calls=[],actor={id:'a',team:'enemy',x:900,y:520},target={id:'t',team:'player',x:600,y:520};
+ const context=vm.createContext({TEAM_ENEMY:'enemy',TEAM_PLAYER:'player',dinhLoiFx:{kind:'basicProjectile',actorId:'a',targetId:'t',started:0,duration:1000},getUnit:id=>id==='a'?actor:target,DINH_LOI_ACTION_MS:4000,DINH_LOI_IMAGES:{basicProjectile:{}},dinhLoiFrame:()=>0,drawDinhLoiAtlasFrame:(...args)=>calls.push(args)});
+ vm.runInContext(code,context);context.drawDinhLoiFx({},100);context.drawDinhLoiFx({},800);assert.ok(calls[1][3]<calls[0][3]);assert.equal(calls[0][7].flip,true);
+});

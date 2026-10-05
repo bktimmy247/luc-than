@@ -2,135 +2,147 @@ TAP version 13
 # Subtest: portrait formation gives opposing fronts room and stays inside every target crop
 ok 1 - portrait formation gives opposing fronts room and stays inside every target crop
   ---
-  duration_ms: 3.184947
+  duration_ms: 1.75632
   type: 'test'
   ...
 # Subtest: portrait formation keeps 55px team columns, 220px opposing frontline lane and mirrored rows
 ok 2 - portrait formation keeps 55px team columns, 220px opposing frontline lane and mirrored rows
   ---
-  duration_ms: 0.601969
+  duration_ms: 0.287043
   type: 'test'
   ...
 # Subtest: desktop formation and global desktop scale are unchanged
 ok 3 - desktop formation and global desktop scale are unchanged
   ---
-  duration_ms: 0.706537
+  duration_ms: 0.498943
   type: 'test'
   ...
 # Subtest: special heroes use body-height calibration while preserving compact layout offsets
 ok 4 - special heroes use body-height calibration while preserving compact layout offsets
   ---
-  duration_ms: 0.413534
+  duration_ms: 0.25852
   type: 'test'
   ...
 # Subtest: final runtime patch removes stale formation breakpoints and all stacked scale owners
 ok 5 - final runtime patch removes stale formation breakpoints and all stacked scale owners
   ---
-  duration_ms: 2.00723
+  duration_ms: 0.757853
   type: 'test'
   ...
 # Subtest: formation owner accepts the unmodified baseline 0.52 generic scale without a pre-patch scale rewrite
 ok 6 - formation owner accepts the unmodified baseline 0.52 generic scale without a pre-patch scale rewrite
   ---
-  duration_ms: 1.008142
+  duration_ms: 0.255887
   type: 'test'
   ...
 # Subtest: build applies the scoped layout owner after reference presentation but before battle payload sync
 ok 7 - build applies the scoped layout owner after reference presentation but before battle payload sync
   ---
-  duration_ms: 0.295305
+  duration_ms: 0.117377
   type: 'test'
   ...
 # Subtest: campaign never returns an empty hero image merely because a battle overlay state is stale
 ok 8 - campaign never returns an empty hero image merely because a battle overlay state is stale
   ---
-  duration_ms: 1.340824
+  duration_ms: 0.797984
   type: 'test'
   ...
 # Subtest: campaign drops failed resource handle and falls back to authored full-body poster before unregistered portrait instead of skipping actor
 ok 9 - campaign drops failed resource handle and falls back to authored full-body poster before unregistered portrait instead of skipping actor
   ---
-  duration_ms: 0.316698
+  duration_ms: 0.535338
   type: 'test'
   ...
 # Subtest: farm keeps sparse squad identities and authored fractional frame durations
 ok 10 - farm keeps sparse squad identities and authored fractional frame durations
   ---
-  duration_ms: 4.625622
+  duration_ms: 3.479631
   type: 'test'
   ...
 # Subtest: farm remains presentation-only and shares scene lifetime, no reward or combat owner
 ok 11 - farm remains presentation-only and shares scene lifetime, no reward or combat owner
   ---
-  duration_ms: 0.585814
+  duration_ms: 0.41088
   type: 'test'
   ...
 # Subtest: AC01 party travels continuously, pauses to fight, and reverses without teleporting
 ok 12 - AC01 party travels continuously, pauses to fight, and reverses without teleporting
   ---
-  duration_ms: 6.766322
+  duration_ms: 4.066567
   type: 'test'
   ...
 # Subtest: AC02-04 all squad attack multiple monsters, hits kill before loot drops and flies
 ok 13 - AC02-04 all squad attack multiple monsters, hits kill before loot drops and flies
   ---
-  duration_ms: 27.806461
+  duration_ms: 13.217717
   type: 'test'
   ...
 # Subtest: AC05 cosmetic sampler cannot access state or create clocks
 ok 14 - AC05 cosmetic sampler cannot access state or create clocks
   ---
-  duration_ms: 1.950364
+  duration_ms: 1.075132
   type: 'test'
   ...
 # Subtest: AC01 moving camera keeps squad and encounters inside mobile viewport and minimap projection
 ok 15 - AC01 moving camera keeps squad and encounters inside mobile viewport and minimap projection
   ---
-  duration_ms: 17.726546
+  duration_ms: 17.345947
   type: 'test'
   ...
 # Subtest: canonical and alias S+ IDs resolve full-body campaign idle/run/attack
 ok 16 - canonical and alias S+ IDs resolve full-body campaign idle/run/attack
   ---
-  duration_ms: 2.334203
+  duration_ms: 2.595226
   type: 'test'
   ...
 # Subtest: portrait fronts separate more with smaller consistent stature; desktop unchanged
 ok 17 - portrait fronts separate more with smaller consistent stature; desktop unchanged
   ---
-  duration_ms: 0.791264
+  duration_ms: 0.584201
   type: 'test'
   ...
 # Subtest: managed HUD stops suppressing semantic icon art or displaying source hero number
 ok 18 - managed HUD stops suppressing semantic icon art or displaying source hero number
   ---
-  duration_ms: 0.255355
+  duration_ms: 0.29158
   type: 'test'
   ...
 # Subtest: Dinh Loi enemy projectile and wave blitters mirror at the draw owner
 ok 19 - Dinh Loi enemy projectile and wave blitters mirror at the draw owner
   ---
-  duration_ms: 13.155326
+  duration_ms: 11.051287
   type: 'test'
   ...
 # Subtest: AFK renderer uses attack pose/mob approach and authored VFX instead of token line
 ok 20 - AFK renderer uses attack pose/mob approach and authored VFX instead of token line
   ---
-  duration_ms: 0.322927
+  duration_ms: 0.244529
   type: 'test'
   ...
 # Subtest: canonical semantic shield/debuff icons retain effect identity
 ok 21 - canonical semantic shield/debuff icons retain effect identity
   ---
-  duration_ms: 0.968492
+  duration_ms: 0.714008
   type: 'test'
   ...
-1..21
-# tests 21
+# Subtest: AFK approach reaches its mob and returns without modifying sparse squad slots
+ok 22 - AFK approach reaches its mob and returns without modifying sparse squad slots
+  ---
+  duration_ms: 2.711121
+  type: 'test'
+  ...
+# Subtest: actual Dinh Loi projectile travels enemy-to-player and mirrors once
+ok 23 - actual Dinh Loi projectile travels enemy-to-player and mirrors once
+  ---
+  duration_ms: 10.188305
+  type: 'test'
+  ...
+1..23
+# tests 23
 # suites 0
-# pass 21
+# pass 23
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 163.726384
+# duration_ms 132.119529
