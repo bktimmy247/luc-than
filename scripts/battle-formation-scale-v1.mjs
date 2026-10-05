@@ -17,10 +17,10 @@ export const DESKTOP_FORMATION = Object.freeze({
 export const PORTRAIT_FORMATION = Object.freeze({
   rows: Object.freeze([340,520,700]),
   frontOffsetX: 110,
-  backOffsetX: 165,
+  backOffsetX: 160,
   compactCropWidth: 1200
 });
-export const BATTLE_CHARACTER_SCALE = Object.freeze({ portrait:0.40, desktop:0.74 });
+export const BATTLE_CHARACTER_SCALE = Object.freeze({ portrait:0.34, desktop:0.74 });
 // Match the standing body of Ông Phở (310 world px) and Đình Lôi (~300),
 // measured from real first-frame alpha at their production draw sizes. The
 // registered S+ bodies are 335/395 px; cell size or silhouette diagonal is not
@@ -110,8 +110,8 @@ export function battleCharacterVisualOffsetXForViewport(unitOrId,team,width,heig
   return team==='enemy'?-amount:amount;
 }
 
-const RUNTIME_LAYOUT=`const PORTRAIT_FORMATION=Object.freeze({rows:Object.freeze([340,520,700]),frontOffsetX:110,backOffsetX:165,compactCropWidth:1200});
-  const BATTLE_CHARACTER_SCALE=Object.freeze({portrait:0.40,desktop:0.74});
+const RUNTIME_LAYOUT=`const PORTRAIT_FORMATION=Object.freeze({rows:Object.freeze([340,520,700]),frontOffsetX:110,backOffsetX:160,compactCropWidth:1200});
+  const BATTLE_CHARACTER_SCALE=Object.freeze({portrait:0.34,desktop:0.74});
   const HERO_VISUAL_SCALE=Object.freeze(${JSON.stringify(HERO_VISUAL_SCALE)});
   const HERO_VISUAL_HORIZONTAL_SCALE=Object.freeze({default:1,hero_splus_linh_dong:0.9210526316});
   const HERO_VISUAL_OFFSET_X=Object.freeze({default:0,hero_splus_linh_dong:4.25});

@@ -7,7 +7,8 @@ import {startBrowser} from './qa-battle-readiness-browser.mjs';
 import {createCampaignResourcePackCache,campaignResourceKey} from '../src/assets/campaign-resource-pack-cache.mjs';
 const original=readFileSync('scripts/qa-battle-formation-scale.mjs','utf8');
 let hook=rawRenderHook(original);
-hook=hook.replace('(?:linh-dong|bach-dien)','(?:linh-dong|bach-dien|dinh-loi|luc-anh|thay-mo)').replace('(?:0[3-9]|10)','(?:0[3-9]|10|12)').replace("const want=isSpecial(u,'linh_dong')?'linh-dong':isSpecial(u,'bach_dien')?'bach-dien':'embedded-';","const known=['linh_dong','bach_dien','dinh_loi','luc_anh','thay_mo'].find(id=>isSpecial(u,id));const want=known?known.replace('_','-'):isSpecial(u,'ong_hang_pho')?'embedded-12':'embedded-';");
+hook=hook.replace(/  const wanted=src=>[^\n]+;/,String.raw`  const wanted=src=>/assets\/(?:characters\/(?:linh-dong|bach-dien|dinh-loi|luc-anh|thay-mo)\/[^?#]*idle[^?#]*\.(?:webp|png)|characters\/battle-persistent-v1\/(?:luc-idle|dinh-idle)\/[^?#]*\.(?:webp|png)|battle-runtime\/embedded-(?:0[3-9]|10|12)\.(?:webp|png))/i.test(src);`)
+ .replace("const want=isSpecial(u,'linh_dong')?'linh-dong':isSpecial(u,'bach_dien')?'bach-dien':'embedded-';","const known=['linh_dong','bach_dien','dinh_loi','luc_anh','thay_mo'].find(id=>isSpecial(u,id));const want=known==='luc_anh'?'luc-idle':known==='dinh_loi'?'dinh-idle':known?known.replace('_','-'):isSpecial(u,'ong_hang_pho')?'embedded-12':'embedded-';");
 const html=readFileSync('dist/index.html','utf8');
 const declaration=name=>renderDeclaration(html,name);
 const start=html.indexOf('const sceneState ='),end=html.indexOf('function sceneTick(',start);
@@ -36,7 +37,7 @@ try{
    run.layout=await page.evaluate('__HV_LAYOUT_MEASURE()');
    const units=run.layout.units;run.clipped=units.filter(u=>Object.values(u.edge).some(x=>x<-1)).map(u=>u.id);
    run.opposingOverlap=units.filter(a=>units.some(b=>a.team!==b.team&&Math.min(a.bounds.right,b.bounds.right)>Math.max(a.bounds.left,b.bounds.left)&&Math.min(a.bounds.bottom,b.bounds.bottom)>Math.max(a.bounds.top,b.bounds.top))).map(u=>u.id);
-   await page.screenshot('evidence/iphone-afk/battle-'+w+'.png');
+   await page.screenshot('evidence/iphone-afk/battle-'+w+'.png');if(w===390){const image=await page.send('Page.captureScreenshot',{format:'jpeg',quality:55});console.log('HV_VISUAL_BATTLE_390='+image.data);}
    if(w<600){
     await page.send('Page.navigate',{url:browser.origin+'/qa-afk-visual.html'});await page.wait('!!window.__afkProbe');
     const seen=new Set(),vfx=new Set();let moved=false,peak=0;
@@ -51,7 +52,7 @@ try{
    }
    run.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails.exception?.description||e.params.exceptionDetails.text);
    run.httpErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400).map(e=>e.params.response.url);
-   run.ok=units.length>=6&&!run.clipped.length&&!run.opposingOverlap.length&&!run.exceptions.length&&!run.httpErrors.length&&(!run.afk||(run.afk.attacks.length===6&&run.afk.vfx.length>=4&&run.afk.moved&&run.afk.peak<=64*1024*1024));
+   run.ok=units.length===12&&!run.clipped.length&&!run.opposingOverlap.length&&!run.exceptions.length&&!run.httpErrors.length&&(!run.afk||(run.afk.attacks.length===6&&run.afk.vfx.length>=4&&run.afk.moved&&run.afk.peak<=64*1024*1024));
   }catch(e){run.ok=false;run.error=String(e.stack||e);}finally{await page.close();}
  }
 }finally{await browser.close();}
