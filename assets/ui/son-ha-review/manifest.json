@@ -1,0 +1,24 @@
+{
+  "title": "Sơn Hà linh giới",
+  "status": "OWNER_REVIEW_REQUIRED",
+  "created_at": "2026-10-06T00:05:43+07:00",
+  "source": "GPT Image",
+  "prompt": "Create a polished original game environment background for Hồn Việt Mộng Giới, Vietnamese folklore mobile RPG. Vertical 2:3 composition. A majestic ancient Vietnamese communal đình temple, curved traditional red-brown tiled roof, carved timber gold details, at center middle, on a floating stone terrace and broad stairs with bronze Dong Son drum sun motifs, luminous jade river below, layered misty northern Vietnamese limestone mountains and rice terraces, tall banyan tree and lotus pond, a few vermilion lanterns and ochre dusk sunlight. Atmospheric painterly premium 2.5D game art, cinematic highly detailed elegant but readable, jade teal emerald, antique bronze gold, warm ivory mist, restrained vermilion. Center building is beautiful focal object, upper 20% quiet jade mist / sky for live UI header, outer edges quiet for live functional icons, lower 20% stone stairs and softly shaded lotus foliage supporting live navigation overlay. Art should feel distinctly Vietnam, not Chinese pagodas, not generic anime palace. NO TEXT, NO LETTERS, NO UI, NO BUTTONS, NO LOGO, NO CHARACTERS. Not a screenshot or interface mockup. Actual reusable background artwork.",
+  "source_image": "exec-7e233086-4bfa-49e7-bcdd-77d0022f75a9.png",
+  "output": "temple.webp",
+  "dimensions": [
+    1024,
+    1536
+  ],
+  "conversion": "Pillow WebP quality86; preserves composition; no baked UI text",
+  "canonical_reuse": [
+    "assets/characters/linh-dong/card.webp",
+    "assets/characters/bach-dien/card.webp",
+    "assets/characters/luc-anh/card.webp",
+    "assets/characters/ong-pho/card.png",
+    "assets/ui/account-relics/trong-dong.png",
+    "assets/ui/account-relics/ngoc-bich.png",
+    "assets/ui/account-relics/no-than.png",
+    "assets/ui/account-antiques/sach-thien-nam.png"
+  ]
+}
