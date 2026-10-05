@@ -9,6 +9,9 @@ const original=readFileSync('scripts/qa-battle-formation-scale.mjs','utf8');
 let hook=rawRenderHook(original);
 hook=hook.replace(/  const wanted=src=>[^\n]+;/,String.raw`  const wanted=src=>/assets\/(?:characters\/(?:linh-dong|bach-dien|dinh-loi|luc-anh|thay-mo)\/[^?#]*idle[^?#]*\.(?:webp|png)|characters\/battle-persistent-v1\/(?:luc-idle|dinh-idle)\/[^?#]*\.(?:webp|png)|battle-runtime\/embedded-(?:0[3-9]|10|12)\.(?:webp|png))/i.test(src);`)
  .replace("const want=isSpecial(u,'linh_dong')?'linh-dong':isSpecial(u,'bach_dien')?'bach-dien':'embedded-';","const known=['linh_dong','bach_dien','dinh_loi','luc_anh','thay_mo'].find(id=>isSpecial(u,id));const want=known==='luc_anh'?'luc-idle':known==='dinh_loi'?'dinh-idle':known?known.replace('_','-'):isSpecial(u,'ong_hang_pho')?'embedded-12':'embedded-';");
+// Give the isolated static fixture an explicit icon; Chromium otherwise requests
+// an unrelated /favicon.ico absent from the game asset contract.
+hook+=`document.addEventListener('DOMContentLoaded',()=>{const icon=document.createElement('link');icon.rel='icon';icon.href='data:image/svg+xml,<svg xmlns=\"http://www.w3.org/2000/svg\"/>';document.head.append(icon);});`;
 const html=readFileSync('dist/index.html','utf8');
 const declaration=name=>renderDeclaration(html,name);
 const start=html.indexOf('const sceneState ='),end=html.indexOf('function sceneTick(',start);
@@ -33,7 +36,13 @@ try{
   try{
    await page.send('Page.addScriptToEvaluateOnNewDocument',{source:hook});
    await page.send('Page.navigate',{url:browser.origin+'/battle.html?linhDongQa=1&bachDienQa=1&qaPhase01=1'});
-   await page.wait('!!window.__HV_LAYOUT_MEASURE&&!!window.__HON_VIET__');await sleep(2500);
+   await page.wait('!!window.__HV_LAYOUT_MEASURE&&!!window.__HON_VIET__');await sleep(1800);
+   if(await page.evaluate('!!document.querySelector("#startBattle")&&!document.querySelector("#startBattle").disabled')){
+    await page.click('#startBattle');await page.wait('__HON_VIET__.getState().mode==="battle"');
+    if(await page.evaluate('__HON_VIET__.getState().auto'))await page.evaluate('__HON_VIET__.toggleAuto()');
+    await page.wait('__HON_VIET__.getUnits().every(u=>Math.abs(Number(u.x)-Number(u.baseX))<1&&Math.abs(Number(u.y)-Number(u.baseY))<1)');
+   }
+   await sleep(450);
    run.layout=await page.evaluate('__HV_LAYOUT_MEASURE()');
    const units=run.layout.units;run.clipped=units.filter(u=>Object.values(u.edge).some(x=>x<-1)).map(u=>u.id);
    run.opposingOverlap=units.filter(a=>units.some(b=>a.team!==b.team&&Math.min(a.bounds.right,b.bounds.right)>Math.max(a.bounds.left,b.bounds.left)&&Math.min(a.bounds.bottom,b.bounds.bottom)>Math.max(a.bounds.top,b.bounds.top))).map(u=>u.id);
