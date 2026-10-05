@@ -1,3 +1,12 @@
+## 2026-10-06 — Original UI review published, final QA queued
+Owner-facing private preview: https://son-ha-luc-than-review.kh-ng-gian-l-6623.chatgpt.site . Site source 786382346a5aef6353695e632e3d70acad8dc788; native deployment succeeded (appgdep_6ac3f9788ae881918ff67a2d36ec6179).
+Application revision af059ba405d93b76394159a8744a9a5d5ed99474. Draft PR284; no main merge or game production deployment. EVERY merge requires explicit owner approval.
+Original art/layout retained: cloud citadel, foreground gate, 23 menu/resource images; five shared tabs, roster/detail, formation, daily fixture rewards, mission preparation, help/report. No generated replacement art.
+Validation: focused RED preserved, 3/3 model tests and syntax PASS. Browser run37361829173 at1bdccde passed6/6 (375×667,390×844,393×852,430×932,1280×800,reduced motion); screenshot hierarchy/asset/control inspection completed. Full build +1644/1644 tests passed atfd7a70e; later combat checks cancelled/skipped, artifact upload failed quota. Physical Safari/iPhone NOT_RUN.
+Final change clears a formation toast on navigation and removes implementation language from visible copy. Its browser rerun37362701588/job111940854382 is QUEUED; do not represent that final recheck as PASS. VibeLab run20261005-150043-cs3ow3w remains evidence-review, not complete. Existing Ticket Board waiver retained.
+Next: retrieve final UI run logs and inspect report/screenshots; resolve failures if any; owner judges aesthetics. Canonical hero portrait styles remain mixed, unchanged. PR282 AFK/combat remains separate; PR283 Sơn Hà rejected direction.
+Evidence: docs/qa/original-ui-20261006/browser-report.json and asset-provenance.json.
+
 ## 2026-10-06 — Original UI refinement, owner review pending
 Owner rejected the overall Sơn Hà concept and asked to keep the original Lục Thần art/layout, improving consistency. Screenshot IMG_7690 and 91.86s video ScreenRecording_10-06-2026 01-51-40_1.mp4 informed stable navigation, screen hierarchy and responsive feedback; no reference art is copied.
 - Draft PR284, branch review/original-ui-20261006, baseline main 0cf636a. Isolated source src/original-review; explicit build scripts/build-original-review.mjs. Production build entry untouched.

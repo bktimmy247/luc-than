@@ -1,0 +1,131 @@
+{
+  "sourceRevision": "0cf636aca931265ac236f9f4eb8548c214c312d8",
+  "processing": "Sharp resize without enlargement, WebP quality 86; alpha retained; no keying or recolor",
+  "assets": [
+    {
+      "source": "assets/hub/background-v3240/vietnamese-cloud-citadel.png",
+      "sourceBlob": "f499a4581b2778c69e1c8d57db8175bf38297345",
+      "output": "art/city.webp"
+    },
+    {
+      "source": "assets/hub/foreground-v3240/vietnamese-gateway-foreground.png",
+      "sourceBlob": "7adaea0c2031ae9db1c8d4da46fa45e4980defd0",
+      "output": "art/foreground.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/arena.png",
+      "sourceBlob": "621abf3755216acf0b4dc998999504f8c573a6f6",
+      "output": "art/arena.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/bag.png",
+      "sourceBlob": "2286b0f15b67e7998bac1c5009dda0bbd7b92fee",
+      "output": "art/bag.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/chat.png",
+      "sourceBlob": "402986daaeac416d550344f650882d4060735565",
+      "output": "art/chat.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/daily.png",
+      "sourceBlob": "8f3632a0b89fee341daea95aa6cad80b3299173a",
+      "output": "art/daily.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/expedition.png",
+      "sourceBlob": "b9bdb2044476f436391c618647c1966886dcb502",
+      "output": "art/expedition.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/festival.png",
+      "sourceBlob": "c2edcb696786d2dc94b18418b48dbcfac213fa99",
+      "output": "art/festival.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/forge.png",
+      "sourceBlob": "ee81ea271b972875964f5ef76765e31d0880e86e",
+      "output": "art/forge.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/friends-v2.png",
+      "sourceBlob": "ab88292e5f209dbb1736d5cbf121bea9754d764b",
+      "output": "art/friends-v2.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/guild.png",
+      "sourceBlob": "ef5386942bb73b1aa9f8ed9fd99f9cc444e19a05",
+      "output": "art/guild.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/heroes.png",
+      "sourceBlob": "d6e480e611cf917bca2f89471b2f52e1520a658f",
+      "output": "art/heroes.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/hub.png",
+      "sourceBlob": "d002ba74ac6aa72e3eab5d6d23e7ca1601a86556",
+      "output": "art/hub.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/hunt.png",
+      "sourceBlob": "21d8d412a89c7cebf6b8655fd5004d83b8d37349",
+      "output": "art/hunt.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/jobs.png",
+      "sourceBlob": "61dae3dea79acdcca8e04866aae6dc2fc1a09d25",
+      "output": "art/jobs.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/mail.png",
+      "sourceBlob": "60c526f46b75781e42fc8e076e7825fbb1c1bff5",
+      "output": "art/mail.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/profile-ong-pho-imagen.png",
+      "sourceBlob": "f16637add328c5a79f09c770e7ed2f10b09a1be4",
+      "output": "art/profile-ong-pho-imagen.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/quests.png",
+      "sourceBlob": "2771d44087634afcabba6705cd5b9e74b08a2020",
+      "output": "art/quests.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/resource-energy-imagen.png",
+      "sourceBlob": "55d7fce91bb5940de2898a574d9b26cd3be9f60f",
+      "output": "art/resource-energy-imagen.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/resource-gem-imagen.png",
+      "sourceBlob": "8e44c718d246dd0073adcf77136cbf62c3d4ddfc",
+      "output": "art/resource-gem-imagen.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/resource-gold-imagen.png",
+      "sourceBlob": "f3c288b60831008e2e4377ab952e5b3b43e7c9c1",
+      "output": "art/resource-gold-imagen.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/shop.png",
+      "sourceBlob": "641084a2eacfd405be2d50d9bed526271dbcec15",
+      "output": "art/shop.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/story.png",
+      "sourceBlob": "b8542eb7b01ff30a38c1f9352860131b1972dd66",
+      "output": "art/story.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/summon.png",
+      "sourceBlob": "a2559299659fd97ba381243651f578d9e46fae0a",
+      "output": "art/summon.webp"
+    },
+    {
+      "source": "assets/ui/menu-v3233/icons/team.png",
+      "sourceBlob": "0849265caa908fd960a2191609433a9cf24d94f7",
+      "output": "art/team.webp"
+    }
+  ]
+}
