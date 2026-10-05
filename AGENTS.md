@@ -1,3 +1,6 @@
+## Owner review policy — 2026-10-06
+Every merge requires the owner's explicit approval of a concrete result. Keep proposals on isolated branches/Draft PRs. Historical automatic merge authorization no longer applies. No game production deployment before approval. Preserve the original Lục Thần UI direction; the Sơn Hà concept was rejected.
+
 # Hồn Việt / Lục Thần — hướng dẫn bắt đầu
 
 > **LATEST ENTRYPOINT — 21/09/2026**

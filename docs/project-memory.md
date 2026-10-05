@@ -1,3 +1,14 @@
+## 2026-10-06 — Original UI refinement, owner review pending
+Owner rejected the overall Sơn Hà concept and asked to keep the original Lục Thần art/layout, improving consistency. Screenshot IMG_7690 and 91.86s video ScreenRecording_10-06-2026 01-51-40_1.mp4 informed stable navigation, screen hierarchy and responsive feedback; no reference art is copied.
+- Draft PR284, branch review/original-ui-20261006, baseline main 0cf636a. Isolated source src/original-review; explicit build scripts/build-original-review.mjs. Production build entry untouched.
+- Original cloud citadel, transparent gateway foreground and 23 original menu/resource icons are reused as bounded WebP derivatives; four canonical hero cards reused. No new generated art integrated.
+- Five persistent tabs; roster/detail/back/filter, formation selection, atomic fixture reward, current-mission preparation, shared dialog/help/report. All data fixture-only and resets on reload; no real save/auth/economy/combat.
+- Focused RED recorded (missing model); GREEN 3/3 model tests and source syntax. Browser QA is queued/running, not yet PASS. No physical iPhone/Safari/FPS claim.
+- Source Site package 131695b3eb301f582821f45654f27763e6fa71c3 prepared; publication awaits browser review. Existing private Site ID retained.
+- PR282 combat/AFK stays separate and unmerged. PR283 Sơn Hà is not the accepted direction.
+- EVERY merge requires explicit owner approval. No automatic merge, no game production deployment. Ticket Board waiver retained; no claim/lease/lock or finished gate invented.
+Next: read six-viewport browser report and screenshots, fix observed defects, publish private review and request visual judgment.
+
 ## 2026-10-05 — Reaction status interoperability
 
 Continuation of PR #281 from `79f98af`; main `2ab4c9b`, REVIEW. Native reaction consumption now uses selected status removal accounting and remaining DOT tick damage. Native extension updates round expiry/tick budget through its owner, preserves provenance, respects buff bans and never shortens longer effects. Preview and resolution share eligibility/type aliases; legacy follow-ups cannot overwrite managed marks. Existing legacy amounts and reaction coefficients remain.
