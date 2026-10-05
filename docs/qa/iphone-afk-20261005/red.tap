@@ -1,0 +1,176 @@
+TAP version 13
+# Subtest: canonical and alias S+ IDs resolve full-body campaign idle/run/attack
+not ok 1 - canonical and alias S+ IDs resolve full-body campaign idle/run/attack
+  ---
+  duration_ms: 3.224135
+  type: 'test'
+  location: '/workspace/scratch/4f9857a8e8e1/projects/luc-than/tests/iphone-afk-visual.test.mjs:11:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'object'
+    - 'function'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'function'
+  actual: 'object'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/4f9857a8e8e1/projects/luc-than/tests/iphone-afk-visual.test.mjs:11:111)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.start (node:internal/test_runner/test:1242:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: portrait fronts separate more with smaller consistent stature; desktop unchanged
+not ok 2 - portrait fronts separate more with smaller consistent stature; desktop unchanged
+  ---
+  duration_ms: 4.400451
+  type: 'test'
+  location: '/workspace/scratch/4f9857a8e8e1/projects/luc-than/tests/iphone-afk-visual.test.mjs:12:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(f.enemy[0].x-f.player[0].x>=200)
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/4f9857a8e8e1/projects/luc-than/tests/iphone-afk-visual.test.mjs:12:192)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: managed HUD stops suppressing semantic icon art or displaying source hero number
+not ok 3 - managed HUD stops suppressing semantic icon art or displaying source hero number
+  ---
+  duration_ms: 0.266251
+  type: 'test'
+  location: '/workspace/scratch/4f9857a8e8e1/projects/luc-than/tests/iphone-afk-visual.test.mjs:13:1'
+  failureType: 'testCodeFailure'
+  error: 'S+ HUD suppresses icons and substitutes hero numbers'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/4f9857a8e8e1/projects/luc-than/tests/iphone-afk-visual.test.mjs:13:146)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: Dinh Loi enemy projectile and wave blitters mirror at the draw owner
+not ok 4 - Dinh Loi enemy projectile and wave blitters mirror at the draw owner
+  ---
+  duration_ms: 3.967858
+  type: 'test'
+  location: '/workspace/scratch/4f9857a8e8e1/projects/luc-than/tests/iphone-afk-visual.test.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The input did not match the regular expression /basicProjectile[^\n]*flip:actor.team===TEAM_ENEMY/. Input:
+    
+    '  function drawDinhLoiFx(context,time){\n' +
+      '    const fx=dinhLoiFx;if(!fx)return;const elapsed=time-fx.started;if(elapsed<0||elapsed>=fx.duration){dinhLoiFx=null;return;}\n' +
+      '    const actor=getUnit(fx.actorId),target=getUnit(fx.targetId);if(!actor)return;\n' +
+      '    const p=Math.max(0,Math.min(1,elapsed/fx.duration)),frame=dinhLoiFrame(elapsed/fx.duration*DINH_LOI_ACTION_MS,false);\n' +
+      '    if(fx.kind==="basicProjectile"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-82+(target.y-actor.y)*p;drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicProjectile,frame,x,y,300,169,{baseline:84});}\n' +
+      '    else if(fx.kind==="basicImpact"&&target)drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicImpact,frame,target.x,target.y,370,208,{baseline:104,screen:true});\n' +
+      '    else if(fx.kind==="skill1Wave"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-72+(target.y-actor.y)*p;drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.skill1Wave,frame,x,y,350,197,{baseline:98,screen:true});}\n' +
+      '    else if(fx.kind==="skill1Impact"&&target)drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.skill1Impact,frame,target.x,target.y,400,225,{baseline:112,screen:true});\n' +
+      '    else if(fx.kind==="ultimateVfx"){const image=DINH_LOI_IMAGES.ultimateVfx;if(image?.complete&&image.naturalWidth>1){const cellW=135,cellH=240,sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.92;context.drawImage(image,sx,sy,cellW,cellH,170,45,WORLD.width-340,WORLD.height-90);context.restore();}}\n' +
+      '    else if(fx.kind==="ultimateImpact"){const image=DINH_LOI_IMAGES.ultimateImpact;if(image?.complete&&image.naturalWidth>1){const cellW=135,cellH=240,sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.96;context.drawImage(image,sx,sy,cellW,cellH,120,10,WORLD.width-240,WORLD.height-20);context.restore();}}\n' +
+      '  }\n' +
+      '  function drawDinhLoiPersistentShields(context,time){\n' +
+      '    const image=DINH_LOI_IMAGES.skill1Shield;if(!image?.complete||image.naturalWidth<2)return;const frame=dinhLoiFrame(time,true);\n' +
+      '    for(const unit of living(TEAM_PLAYER).concat(living(TEAM_ENEMY))){if(!(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID))continue;drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});}\n' +
+      '  }\n' +
+      '\n' +
+      '  // v3.26.0 — Lục Ảnh Golden Character. Authored character/VFX atlases are kept\n' +
+      '  // separate: Character Cast stays on the home slot; Skill 1 places six effigies on\n' +
+      '  // enemy slots; Ultimate renders the toxic-cloud source at exactly 3x over the enemy team.\n'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+      function drawDinhLoiFx(context,time){
+        const fx=dinhLoiFx;if(!fx)return;const elapsed=time-fx.started;if(elapsed<0||elapsed>=fx.duration){dinhLoiFx=null;return;}
+        const actor=getUnit(fx.actorId),target=getUnit(fx.targetId);if(!actor)return;
+        const p=Math.max(0,Math.min(1,elapsed/fx.duration)),frame=dinhLoiFrame(elapsed/fx.duration*DINH_LOI_ACTION_MS,false);
+        if(fx.kind==="basicProjectile"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-82+(target.y-actor.y)*p;drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicProjectile,frame,x,y,300,169,{baseline:84});}
+        else if(fx.kind==="basicImpact"&&target)drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicImpact,frame,target.x,target.y,370,208,{baseline:104,screen:true});
+        else if(fx.kind==="skill1Wave"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-72+(target.y-actor.y)*p;drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.skill1Wave,frame,x,y,350,197,{baseline:98,screen:true});}
+        else if(fx.kind==="skill1Impact"&&target)drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.skill1Impact,frame,target.x,target.y,400,225,{baseline:112,screen:true});
+        else if(fx.kind==="ultimateVfx"){const image=DINH_LOI_IMAGES.ultimateVfx;if(image?.complete&&image.naturalWidth>1){const cellW=135,cellH=240,sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.92;context.drawImage(image,sx,sy,cellW,cellH,170,45,WORLD.width-340,WORLD.height-90);context.restore();}}
+        else if(fx.kind==="ultimateImpact"){const image=DINH_LOI_IMAGES.ultimateImpact;if(image?.complete&&image.naturalWidth>1){const cellW=135,cellH=240,sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.96;context.drawImage(image,sx,sy,cellW,cellH,120,10,WORLD.width-240,WORLD.height-20);context.restore();}}
+      }
+      function drawDinhLoiPersistentShields(context,time){
+        const image=DINH_LOI_IMAGES.skill1Shield;if(!image?.complete||image.naturalWidth<2)return;const frame=dinhLoiFrame(time,true);
+        for(const unit of living(TEAM_PLAYER).concat(living(TEAM_ENEMY))){if(!(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID))continue;drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});}
+      }
+    
+      // v3.26.0 — Lục Ảnh Golden Character. Authored character/VFX atlases are kept
+      // separate: Character Cast stays on the home slot; Skill 1 places six effigies on
+      // enemy slots; Ultimate renders the toxic-cloud source at exactly 3x over the enemy team.
+    
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/4f9857a8e8e1/projects/luc-than/tests/iphone-afk-visual.test.mjs:14:638)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: AFK renderer uses attack pose/mob approach and authored VFX instead of token line
+not ok 5 - AFK renderer uses attack pose/mob approach and authored VFX instead of token line
+  ---
+  duration_ms: 0.168604
+  type: 'test'
+  location: '/workspace/scratch/4f9857a8e8e1/projects/luc-than/tests/iphone-afk-visual.test.mjs:15:1'
+  failureType: 'testCodeFailure'
+  error: 'AFK approach/cast/return owner missing'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///workspace/scratch/4f9857a8e8e1/projects/luc-than/tests/iphone-afk-visual.test.mjs:15:102)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1382:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+    Test.postRun (node:internal/test_runner/test:1522:19)
+    Test.run (node:internal/test_runner/test:1447:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+  ...
+# Subtest: canonical semantic shield/debuff icons retain effect identity
+ok 6 - canonical semantic shield/debuff icons retain effect identity
+  ---
+  duration_ms: 0.726196
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 1
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 95.201059

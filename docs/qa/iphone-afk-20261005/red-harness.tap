@@ -1,0 +1,27 @@
+file:///workspace/scratch/4f9857a8e8e1/projects/luc-than/scripts/battle-formation-scale-v1.mjs:209
+  if(count!==2)throw new Error(`Battle layout patch expected 2 S+ scale owners, found ${count}`);
+                     ^
+
+Error: Battle layout patch expected 2 S+ scale owners, found 0
+    at applyBattleFormationScale (file:///workspace/scratch/4f9857a8e8e1/projects/luc-than/scripts/battle-formation-scale-v1.mjs:209:22)
+    at file:///workspace/scratch/4f9857a8e8e1/projects/luc-than/scripts/battle-formation-scale-v1.mjs:237:17
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:643:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.19.0
+✖ tests/iphone-afk-visual.test.mjs (134.663654ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.368355
+
+✖ failing tests:
+
+test at tests/iphone-afk-visual.test.mjs:1:1
+✖ tests/iphone-afk-visual.test.mjs (134.663654ms)
+  'test failed'

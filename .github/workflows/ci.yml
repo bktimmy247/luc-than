@@ -29,6 +29,10 @@ jobs:
         run: npm run build
       - name: Test
         run: node --test --test-concurrency=1 tests/*.test.mjs
+      - name: iPhone formation and AFK visual QA
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-iphone-afk-visual.mjs
       - name: Battle VFX browser QA
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
@@ -149,3 +153,4 @@ jobs:
           done
           echo "luc-than.vercel.app did not return 200"
           exit 1
+
