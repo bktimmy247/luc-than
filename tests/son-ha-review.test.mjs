@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createReviewState,navigate,claimReward,chooseHero,toggleSquad} from '../src/ui/son-ha-review/model.mjs';
+test('A2 navigation validates destinations and last selection wins',()=>{const s=createReviewState();navigate(s,'heroes');navigate(s,'campaign');assert.equal(s.route,'campaign');assert.throws(()=>navigate(s,'other'));assert.equal(s.route,'campaign');});
+test('A3 rewards grant once and locked/incomplete work grants nothing',()=>{const s=createReviewState(),before=s.coins;assert.equal(claimReward(s,'daily-login').ok,true);assert.equal(s.coins,before+500);assert.equal(claimReward(s,'daily-login').ok,false);assert.equal(s.coins,before+500);assert.equal(claimReward(s,'win-three').ok,false);assert.equal(claimReward(s,'unknown').ok,false);});
+test('A2 hero and squad selection uses owned identity with six-slot cap',()=>{const s=createReviewState();chooseHero(s,'hero_splus_bach_dien');assert.equal(s.hero,'hero_splus_bach_dien');assert.throws(()=>chooseHero(s,'missing'));const id=s.squad[0];toggleSquad(s,id);assert.ok(!s.squad.includes(id));toggleSquad(s,id);assert.ok(s.squad.includes(id));assert.equal(new Set(s.squad).size,s.squad.length);assert.ok(s.squad.length<=6);});
+test('A3 reward state is isolated to each preview session',()=>{const a=createReviewState(),b=createReviewState();claimReward(a,'daily-login');assert.notEqual(a.coins,b.coins);assert.equal(b.claimed.length,0);});

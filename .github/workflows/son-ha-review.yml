@@ -1,0 +1,29 @@
+name: Son Ha UI review
+on:
+  pull_request:
+    paths: ['src/ui/son-ha-review/**', 'scripts/son-ha-review-v1.mjs', 'scripts/qa-son-ha-review.mjs', 'assets/ui/son-ha-review/**', 'tests/son-ha-review.test.mjs', '.github/workflows/son-ha-review.yml']
+  workflow_dispatch:
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Model tests and syntax
+        run: |
+          node --test tests/son-ha-review.test.mjs
+          node --check src/ui/son-ha-review/app.mjs
+      - name: Build isolated review
+        run: node scripts/son-ha-review-v1.mjs dist
+      - name: Responsive interaction and visual QA
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-son-ha-review.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: son-ha-review-evidence
+          path: evidence/son-ha-review/
+          retention-days: 7

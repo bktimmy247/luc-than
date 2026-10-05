@@ -1,0 +1,12 @@
+✔ A2 navigation validates destinations and last selection wins (0.90884ms)
+✔ A3 rewards grant once and locked/incomplete work grants nothing (0.183152ms)
+✔ A2 hero and squad selection uses owned identity with six-slot cap (0.331613ms)
+✔ A3 reward state is isolated to each preview session (0.14106ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 77.191832
