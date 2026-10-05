@@ -30,3 +30,9 @@ test('actual Dinh Loi projectile travels enemy-to-player and mirrors once',()=>{
  const context=vm.createContext({TEAM_ENEMY:'enemy',TEAM_PLAYER:'player',dinhLoiFx:{kind:'basicProjectile',actorId:'a',targetId:'t',started:0,duration:1000},getUnit:id=>id==='a'?actor:target,DINH_LOI_ACTION_MS:4000,DINH_LOI_IMAGES:{basicProjectile:{}},dinhLoiFrame:()=>0,drawDinhLoiAtlasFrame:(...args)=>calls.push(args)});
  vm.runInContext(code,context);context.drawDinhLoiFx({},100);context.drawDinhLoiFx({},800);assert.ok(calls[1][3]<calls[0][3]);assert.equal(calls[0][7].flip,true);
 });
+
+test('browser fixture extracts the current hook despite intervening validation statement',async()=>{
+ const {rawRenderHook,renderDeclaration}=await import('../scripts/qa-render-source.mjs');
+ const hook=rawRenderHook(read('scripts/qa-battle-formation-scale.mjs'));assert.match(hook,/__HV_LAYOUT_MEASURE/);assert.ok(hook.endsWith('\n'));
+ assert.equal(renderDeclaration('const x = { /* semi;colon */ value: 1 }; next();','x'),'const x = { /* semi;colon */ value: 1 };');
+});

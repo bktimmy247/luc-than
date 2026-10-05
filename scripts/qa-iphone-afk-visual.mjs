@@ -2,14 +2,14 @@
 // a fixed squad/clock; it does not certify host routing, rewards or physical Safari.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import vm from 'node:vm';
+import {rawRenderHook,renderDeclaration} from './qa-render-source.mjs';
 import {startBrowser} from './qa-battle-readiness-browser.mjs';
 import {createCampaignResourcePackCache,campaignResourceKey} from '../src/assets/campaign-resource-pack-cache.mjs';
 const original=readFileSync('scripts/qa-battle-formation-scale.mjs','utf8');
-let hook=original.slice(original.indexOf('const hook=String.raw`')+'const hook=String.raw`'.length,original.indexOf('`;\n\nasync function runPage'));
-if(!hook.endsWith('\n'))throw Error('Layout measurement hook boundary');
+let hook=rawRenderHook(original);
 hook=hook.replace('(?:linh-dong|bach-dien)','(?:linh-dong|bach-dien|dinh-loi|luc-anh|thay-mo)').replace('(?:0[3-9]|10)','(?:0[3-9]|10|12)').replace("const want=isSpecial(u,'linh_dong')?'linh-dong':isSpecial(u,'bach_dien')?'bach-dien':'embedded-';","const known=['linh_dong','bach_dien','dinh_loi','luc_anh','thay_mo'].find(id=>isSpecial(u,id));const want=known?known.replace('_','-'):isSpecial(u,'ong_hang_pho')?'embedded-12':'embedded-';");
 const html=readFileSync('dist/index.html','utf8');
-function declaration(name){const a=html.indexOf('const '+name+' =');if(a<0)throw Error('Missing '+name);let b=a;while((b=html.indexOf(';',b+1))>=0){const text=html.slice(a,b+1);try{new vm.Script(text);return text;}catch{}}throw Error('Descriptor '+name);}
+const declaration=name=>renderDeclaration(html,name);
 const start=html.indexOf('const sceneState ='),end=html.indexOf('function sceneTick(',start);
 if(start<0||end<start)throw Error('Generated campaign renderer boundary');
 const squad=['hero_splus_linh_dong','hero_splus_bach_dien','ong_hang_pho','luc_anh','dinh_loi','thay_mo'].map((id,slot)=>({id,slot,row:slot<3?'front':'back'}));
@@ -21,6 +21,7 @@ portraitSrc=id=>{throw Error('Portrait fallback for registered hero '+id);};
 const paints=[];const native=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(image,...args){paints.push({src:image.src,args,flip:this.getTransform().a<0});return native.call(this,image,...args);};
 window.__afkProbe={draw(t){paints.length=0;sceneState.farmTime=t;drawScene(t);const farm=sampleCampaignFarm(t,savedSceneSquad(),false,farmAttackSpecs,sceneState.world);return {paints:paints.slice(),cache:sceneResourceCache.inspect(),phase:farm.phase,poses:farm.actors.map(a=>({id:a.id,home:homePartyPose(a,innerWidth,innerHeight,farm),pose:campaignFarmActorPose(a,innerWidth,innerHeight,farm)}))};}};__afkProbe.draw(7200);
 </script>`;
+new vm.Script(fixture.match(/<script>([\s\S]*)<\/script>/)[1]);
 writeFileSync('dist/qa-afk-visual.html',fixture);
 mkdirSync('evidence/iphone-afk',{recursive:true});
 const browser=await startBrowser(),report={revision:process.env.GITHUB_SHA||'local',scope:'Responsive Chromium; actual generated battle and isolated final AFK render owner, canonical assets; no physical Safari/host flow claim',runs:[]};
