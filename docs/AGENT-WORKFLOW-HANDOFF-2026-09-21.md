@@ -557,3 +557,14 @@ Baseline main `2ab4c9b` (PR #280). Branch `fix/primer-recovery-ownership-2026100
 Continuation of PR #281 from `79f98af`; main `2ab4c9b`, REVIEW. Native reaction consumption now uses selected status removal accounting and remaining DOT tick damage. Native extension updates round expiry/tick budget through its owner, preserves provenance, respects buff bans and never shortens longer effects. Preview and resolution share eligibility/type aliases; legacy follow-ups cannot overwrite managed marks. Existing legacy amounts and reaction coefficients remain.
 
 Validation: RED evidence followed by 97/97 focused tests, including 13 new generated-runtime cases; regenerated sparse inline scripts parse and diff checks pass. Local fixture is not a full build. Fresh full-suite/build/browser CI pending this commit; physical Safari and deployment NOT_RUN. Evidence: `docs/qa/reaction-status-20261005/`. Next: remaining tactical status/trace routes, canonical mixed campaign progression and activity receipt gates, final visual regression. Existing owner workflow waiver applies; no board claim asserted.
+
+## 2026-10-05 — iPhone combat HUD, VFX direction and authored AFK
+
+Baseline main `0cf636a` (merged PR #281). Owner reports IMG_7687/IMG_7685: native statuses appeared as source hero number/dot, portrait teams too close, enemy VFX orientation, AFK canonical heroes falling back to portraits/no ATK.
+
+- Existing S+ HUD now reuses shipped semantic status icons with aliases; unprovided unique artwork remains a compact text badge rather than a hero number. No new final HUD art claimed.
+- Portrait formation front offsets 110/back 165, global scale .40; desktop .74/geometry unchanged. Body calibration remains shared across clips. Opposing team separation/alpha bounds require fresh browser evidence.
+- Late VFX blitter patch flips directional authored effects for enemy casters, once. Thay Mo release/target offsets use team direction. No action clock/damage/audio changes.
+- Campaign art lookup resolves canonical/legacy IDs without changing saved squad identities. All six authored heroes now use ATK and approach/cast/return via existing cosmetic clock. Basic VFX reads canonical assets; Ong Pho keeps embedded ATK contact effect. Idle/run/ATK/VFX pages use 8-frame RGBA packs and the existing resource lifecycle/cache owner; no new animation clock or rewards.
+- RED against upstream owners: 5 behavior failures; initial sparse fixture import failure separately preserved. Focused GREEN: 21/21. Full clean build/suite and generated-render browser QA pending branch CI. New scoped browser step runs before artifact upload; existing failure gates remain intact.
+- REVIEW, no automatic main merge/deployment or physical Safari claim. Next: inspect three iPhone alpha bounds and AFK render evidence, fix any CI/visual failures, then owner review.
