@@ -1,0 +1,11 @@
+✔ navigation replaces previous intent and detail back returns to roster (0.877299ms)
+✔ fixture claim is atomic and idempotent; incomplete task cannot grant (0.137136ms)
+✔ formation toggles only known heroes; sessions stay independent (0.798821ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.670918

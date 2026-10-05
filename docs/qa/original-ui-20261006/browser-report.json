@@ -1,0 +1,502 @@
+{
+  "revision": "1bdccdea12b6c553943c4af9656bb25b4763ddfb",
+  "scope": "Isolated original-art UI review; fixture state, not physical Safari or combat verification",
+  "runs": [
+    {
+      "width": 375,
+      "height": 667,
+      "reduced": false,
+      "screens": [
+        {
+          "name": "hub",
+          "scroll": 375,
+          "screen": "hub",
+          "active": "hub",
+          "small": [],
+          "hud": 0,
+          "dock": 667
+        },
+        {
+          "name": "heroes",
+          "scroll": 375,
+          "screen": "heroes",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 667
+        },
+        {
+          "name": "hero-detail",
+          "scroll": 375,
+          "screen": "hero",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 667
+        },
+        {
+          "name": "team",
+          "scroll": 375,
+          "screen": "team",
+          "active": "team",
+          "small": [],
+          "hud": 0,
+          "dock": 667
+        },
+        {
+          "name": "daily",
+          "scroll": 375,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 667
+        },
+        {
+          "name": "reward",
+          "scroll": 375,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 667
+        },
+        {
+          "name": "campaign",
+          "scroll": 375,
+          "screen": "campaign",
+          "active": "campaign",
+          "small": [],
+          "hud": 0,
+          "dock": 667
+        }
+      ],
+      "empty": true,
+      "squad": true,
+      "claimOnce": true,
+      "help": true,
+      "latestWins": true,
+      "exceptions": [],
+      "httpErrors": [],
+      "ok": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "screens": [
+        {
+          "name": "hub",
+          "scroll": 390,
+          "screen": "hub",
+          "active": "hub",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "heroes",
+          "scroll": 390,
+          "screen": "heroes",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "hero-detail",
+          "scroll": 390,
+          "screen": "hero",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "team",
+          "scroll": 390,
+          "screen": "team",
+          "active": "team",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "daily",
+          "scroll": 390,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "reward",
+          "scroll": 390,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "campaign",
+          "scroll": 390,
+          "screen": "campaign",
+          "active": "campaign",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        }
+      ],
+      "empty": true,
+      "squad": true,
+      "claimOnce": true,
+      "help": true,
+      "latestWins": true,
+      "exceptions": [],
+      "httpErrors": [],
+      "ok": true
+    },
+    {
+      "width": 393,
+      "height": 852,
+      "reduced": false,
+      "screens": [
+        {
+          "name": "hub",
+          "scroll": 393,
+          "screen": "hub",
+          "active": "hub",
+          "small": [],
+          "hud": 0,
+          "dock": 852
+        },
+        {
+          "name": "heroes",
+          "scroll": 393,
+          "screen": "heroes",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 852
+        },
+        {
+          "name": "hero-detail",
+          "scroll": 393,
+          "screen": "hero",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 852
+        },
+        {
+          "name": "team",
+          "scroll": 393,
+          "screen": "team",
+          "active": "team",
+          "small": [],
+          "hud": 0,
+          "dock": 852
+        },
+        {
+          "name": "daily",
+          "scroll": 393,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 852
+        },
+        {
+          "name": "reward",
+          "scroll": 393,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 852
+        },
+        {
+          "name": "campaign",
+          "scroll": 393,
+          "screen": "campaign",
+          "active": "campaign",
+          "small": [],
+          "hud": 0,
+          "dock": 852
+        }
+      ],
+      "empty": true,
+      "squad": true,
+      "claimOnce": true,
+      "help": true,
+      "latestWins": true,
+      "exceptions": [],
+      "httpErrors": [],
+      "ok": true
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "reduced": false,
+      "screens": [
+        {
+          "name": "hub",
+          "scroll": 430,
+          "screen": "hub",
+          "active": "hub",
+          "small": [],
+          "hud": 0,
+          "dock": 932
+        },
+        {
+          "name": "heroes",
+          "scroll": 430,
+          "screen": "heroes",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 932
+        },
+        {
+          "name": "hero-detail",
+          "scroll": 430,
+          "screen": "hero",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 932
+        },
+        {
+          "name": "team",
+          "scroll": 430,
+          "screen": "team",
+          "active": "team",
+          "small": [],
+          "hud": 0,
+          "dock": 932
+        },
+        {
+          "name": "daily",
+          "scroll": 430,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 932
+        },
+        {
+          "name": "reward",
+          "scroll": 430,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 932
+        },
+        {
+          "name": "campaign",
+          "scroll": 430,
+          "screen": "campaign",
+          "active": "campaign",
+          "small": [],
+          "hud": 0,
+          "dock": 932
+        }
+      ],
+      "empty": true,
+      "squad": true,
+      "claimOnce": true,
+      "help": true,
+      "latestWins": true,
+      "exceptions": [],
+      "httpErrors": [],
+      "ok": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "reduced": false,
+      "screens": [
+        {
+          "name": "hub",
+          "scroll": 1280,
+          "screen": "hub",
+          "active": "hub",
+          "small": [],
+          "hud": 0,
+          "dock": 800
+        },
+        {
+          "name": "heroes",
+          "scroll": 1280,
+          "screen": "heroes",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 800
+        },
+        {
+          "name": "hero-detail",
+          "scroll": 1280,
+          "screen": "hero",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 800
+        },
+        {
+          "name": "team",
+          "scroll": 1280,
+          "screen": "team",
+          "active": "team",
+          "small": [],
+          "hud": 0,
+          "dock": 800
+        },
+        {
+          "name": "daily",
+          "scroll": 1280,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 800
+        },
+        {
+          "name": "reward",
+          "scroll": 1280,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 800
+        },
+        {
+          "name": "campaign",
+          "scroll": 1280,
+          "screen": "campaign",
+          "active": "campaign",
+          "small": [],
+          "hud": 0,
+          "dock": 800
+        }
+      ],
+      "empty": true,
+      "squad": true,
+      "claimOnce": true,
+      "help": true,
+      "latestWins": true,
+      "exceptions": [],
+      "httpErrors": [],
+      "ok": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "reduced": true,
+      "screens": [
+        {
+          "name": "hub",
+          "scroll": 390,
+          "screen": "hub",
+          "active": "hub",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "heroes",
+          "scroll": 390,
+          "screen": "heroes",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "hero-detail",
+          "scroll": 390,
+          "screen": "hero",
+          "active": "heroes",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "team",
+          "scroll": 390,
+          "screen": "team",
+          "active": "team",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "daily",
+          "scroll": 390,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "reward",
+          "scroll": 390,
+          "screen": "daily",
+          "active": "daily",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        },
+        {
+          "name": "campaign",
+          "scroll": 390,
+          "screen": "campaign",
+          "active": "campaign",
+          "small": [],
+          "hud": 0,
+          "dock": 844
+        }
+      ],
+      "empty": true,
+      "squad": true,
+      "claimOnce": true,
+      "help": true,
+      "latestWins": true,
+      "exceptions": [],
+      "httpErrors": [],
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "reviewedScreenshots": [
+    "hub",
+    "heroes",
+    "hero-detail",
+    "daily"
+  ],
+  "notes": [
+    "Original canonical scene and menu assets retained; clear spatial hub hierarchy and active dock.",
+    "Canonical hero cards have differing existing visual styles; unchanged and not claimed newly harmonized.",
+    "Stale formation toast observed on daily screenshot; fixed in final application revision, recheck queued."
+  ],
+  "finalApplicationRevision": "af059ba405d93b76394159a8744a9a5d5ed99474",
+  "privateSite": {
+    "url": "https://son-ha-luc-than-review.kh-ng-gian-l-6623.chatgpt.site",
+    "source": "786382346a5aef6353695e632e3d70acad8dc788",
+    "deployment": "appgdep_6ac3f9788ae881918ff67a2d36ec6179"
+  },
+  "fullSuite": {
+    "revision": "fd7a70e43121c2acc2a07f640a32daa0983b5ebb",
+    "tests": 1644,
+    "pass": 1644,
+    "build": "PASS",
+    "laterGates": "cancelled/skipped",
+    "artifactUpload": "quota failure"
+  },
+  "physicalSafari": "NOT_RUN",
+  "gate": "evidence-review pending final browser recheck; no complete-gate assertion"
+}

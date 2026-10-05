@@ -1,3 +1,23 @@
+## 2026-10-06 — Original UI review published, final QA queued
+Owner-facing private preview: https://son-ha-luc-than-review.kh-ng-gian-l-6623.chatgpt.site . Site source 786382346a5aef6353695e632e3d70acad8dc788; native deployment succeeded (appgdep_6ac3f9788ae881918ff67a2d36ec6179).
+Application revision af059ba405d93b76394159a8744a9a5d5ed99474. Draft PR284; no main merge or game production deployment. EVERY merge requires explicit owner approval.
+Original art/layout retained: cloud citadel, foreground gate, 23 menu/resource images; five shared tabs, roster/detail, formation, daily fixture rewards, mission preparation, help/report. No generated replacement art.
+Validation: focused RED preserved, 3/3 model tests and syntax PASS. Browser run37361829173 at1bdccde passed6/6 (375×667,390×844,393×852,430×932,1280×800,reduced motion); screenshot hierarchy/asset/control inspection completed. Full build +1644/1644 tests passed atfd7a70e; later combat checks cancelled/skipped, artifact upload failed quota. Physical Safari/iPhone NOT_RUN.
+Final change clears a formation toast on navigation and removes implementation language from visible copy. Its browser rerun37362701588/job111940854382 is QUEUED; do not represent that final recheck as PASS. VibeLab run20261005-150043-cs3ow3w remains evidence-review, not complete. Existing Ticket Board waiver retained.
+Next: retrieve final UI run logs and inspect report/screenshots; resolve failures if any; owner judges aesthetics. Canonical hero portrait styles remain mixed, unchanged. PR282 AFK/combat remains separate; PR283 Sơn Hà rejected direction.
+Evidence: docs/qa/original-ui-20261006/browser-report.json and asset-provenance.json.
+
+## 2026-10-06 — Original UI refinement, owner review pending
+Owner rejected the overall Sơn Hà concept and asked to keep the original Lục Thần art/layout, improving consistency. Screenshot IMG_7690 and 91.86s video ScreenRecording_10-06-2026 01-51-40_1.mp4 informed stable navigation, screen hierarchy and responsive feedback; no reference art is copied.
+- Draft PR284, branch review/original-ui-20261006, baseline main 0cf636a. Isolated source src/original-review; explicit build scripts/build-original-review.mjs. Production build entry untouched.
+- Original cloud citadel, transparent gateway foreground and 23 original menu/resource icons are reused as bounded WebP derivatives; four canonical hero cards reused. No new generated art integrated.
+- Five persistent tabs; roster/detail/back/filter, formation selection, atomic fixture reward, current-mission preparation, shared dialog/help/report. All data fixture-only and resets on reload; no real save/auth/economy/combat.
+- Focused RED recorded (missing model); GREEN 3/3 model tests and source syntax. Browser QA is queued/running, not yet PASS. No physical iPhone/Safari/FPS claim.
+- Source Site package 131695b3eb301f582821f45654f27763e6fa71c3 prepared; publication awaits browser review. Existing private Site ID retained.
+- PR282 combat/AFK stays separate and unmerged. PR283 Sơn Hà is not the accepted direction.
+- EVERY merge requires explicit owner approval. No automatic merge, no game production deployment. Ticket Board waiver retained; no claim/lease/lock or finished gate invented.
+Next: read six-viewport browser report and screenshots, fix observed defects, publish private review and request visual judgment.
+
 ## 26/09/2026 — Khôi phục authored combat, REVIEW / chưa merge
 
 Branch `fix/restore-mixed-roster-vfx-sfx-voice-20260926`, PR #231. Xem [audit đầy đủ từng tướng/action](COMBAT-AUTHORED-AUDIT-2026-09-26.md). Runtime checkpoint `5c009474ae8be7b36c1cd308cae61623df6ff16b`; QA viewport `1c10ecf258f942b48dde8601520c79d373077a25`.
