@@ -3,10 +3,10 @@
 Baseline main `0cf636a` (merged PR #281). Owner reports IMG_7687/IMG_7685: native statuses appeared as source hero number/dot, portrait teams too close, enemy VFX orientation, AFK canonical heroes falling back to portraits/no ATK.
 
 - Existing S+ HUD now reuses shipped semantic status icons with aliases; unprovided unique artwork remains a compact text badge rather than a hero number. No new final HUD art claimed.
-- Portrait formation front offsets 110/back 165, global scale .40; desktop .74/geometry unchanged. Body calibration remains shared across clips. Opposing team separation/alpha bounds require fresh browser evidence.
+- Portrait formation front offsets 110/back 160, global scale .34; desktop .74/geometry unchanged. Body calibration remains shared across clips. Opposing team separation/alpha bounds require fresh browser evidence.
 - Late VFX blitter patch flips directional authored effects for enemy casters, once. Thay Mo release/target offsets use team direction. No action clock/damage/audio changes.
 - Campaign art lookup resolves canonical/legacy IDs without changing saved squad identities. All six authored heroes now use ATK and approach/cast/return via existing cosmetic clock. Basic VFX reads canonical assets; Ong Pho keeps embedded ATK contact effect. Idle/run/ATK/VFX pages use 8-frame RGBA packs and the existing resource lifecycle/cache owner; no new animation clock or rewards.
-- RED against upstream owners: 5 behavior failures; initial sparse fixture import failure separately preserved. Focused GREEN: 23/23. Full clean build/suite and generated-render browser QA pending branch CI. New scoped browser step runs before artifact upload; existing failure gates remain intact.
+- RED against upstream owners: 5 behavior failures; initial sparse fixture import failure separately preserved. Focused GREEN: 23/23. Full suite reached 1650/1650 before the final alpha-clipping correction; latest exact-source build/suite and generated-render browser QA pending branch CI. New scoped browser step runs before artifact upload; existing failure gates remain intact.
 - REVIEW, no automatic main merge/deployment or physical Safari claim. Next: inspect three iPhone alpha bounds and AFK render evidence, fix any CI/visual failures, then owner review.
 
 ## 2026-10-05 — Reaction status interoperability
