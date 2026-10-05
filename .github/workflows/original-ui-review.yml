@@ -16,3 +16,13 @@ jobs:
       - run: npm ci
       - name: Prepare review assets
         run: node scripts/original-ui-assets.mjs
+      - name: Model and syntax
+        run: |
+          node --test tests/original-review.test.mjs
+          node --check src/original-review/app.mjs
+      - name: Isolated build
+        run: node scripts/build-original-review.mjs
+      - name: Browser interaction and visual QA
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-original-ui-review.mjs
