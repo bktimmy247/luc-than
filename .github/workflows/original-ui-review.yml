@@ -10,6 +10,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /package.json
+            /package-lock.json
+            /src/original-review/
+            /tests/original-review.test.mjs
+            /scripts/original-ui-assets.mjs
+            /scripts/build-original-review.mjs
+            /scripts/qa-original-ui-review.mjs
+            /scripts/qa-battle-readiness-browser.mjs
+            /assets/ui/menu-v3233/icons/
+            /assets/hub/background-v3240/
+            /assets/hub/foreground-v3240/
+            /assets/characters/linh-dong/card.webp
+            /assets/characters/bach-dien/card.webp
+            /assets/characters/luc-anh/card.webp
+            /assets/characters/ong-pho/card.png
       - uses: actions/setup-node@v4
         with:
           node-version: 22
