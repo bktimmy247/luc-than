@@ -1,0 +1,1936 @@
+{
+  "revision": "ddb3000b5a6a929567d7f7b2441a8877c6f63591",
+  "scope": "Responsive Chromium; actual generated battle and isolated final AFK render owner, canonical assets; no physical Safari/host flow claim",
+  "runs": [
+    {
+      "width": 390,
+      "height": 844,
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "canvasWidth": 390,
+          "canvasHeight": 738,
+          "worldScale": 0.8482758620689655,
+          "worldCrop": {
+            "left": 570.1219512195122,
+            "right": 1029.8780487804877,
+            "top": 0,
+            "bottom": 870
+          }
+        },
+        "topHud": {
+          "top": 5,
+          "bottom": 29,
+          "left": 354,
+          "right": 382
+        },
+        "bottomHud": {
+          "top": -105,
+          "bottom": -105,
+          "left": 0,
+          "right": 0
+        },
+        "units": [
+          {
+            "id": "dong-quan",
+            "sourceId": "dong-quan",
+            "team": "player",
+            "slot": 0,
+            "world": {
+              "x": 690,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-05.webp",
+            "anchor": {
+              "x": 101.56324577331543,
+              "y": 288.39565555471927
+            },
+            "bounds": {
+              "left": 70.87590577718443,
+              "top": 211.10191793946433,
+              "right": 132.0587898944706,
+              "bottom": 288.39565555471927
+            },
+            "visibleWidth": 61.18288411728618,
+            "visibleHeight": 77.29373761525494,
+            "distance": 0.12770398135656796,
+            "edge": {
+              "left": 70.87590577718443,
+              "right": 257.9412101055294,
+              "top": 211.10191793946433,
+              "bottom": 449.60434444528073
+            },
+            "hud": {
+              "topGap": 182.10191793946433,
+              "bottomGap": -393.39565555471927
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "lam-vu",
+            "sourceId": "lam-vu",
+            "team": "player",
+            "slot": 1,
+            "world": {
+              "x": 690,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-06.webp",
+            "anchor": {
+              "x": 101.56324577331543,
+              "y": 441.0983646760578
+            },
+            "bounds": {
+              "left": 63.3336618619105,
+              "top": 353.0610942972225,
+              "right": 140.8851035107605,
+              "bottom": 441.0983646760578
+            },
+            "visibleWidth": 77.55144164885,
+            "visibleHeight": 88.03727037883533,
+            "distance": 0.12651157720695033,
+            "edge": {
+              "left": 63.3336618619105,
+              "right": 249.1148964892395,
+              "top": 353.0610942972225,
+              "bottom": 296.9016353239422
+            },
+            "hud": {
+              "topGap": 324.0610942972225,
+              "bottomGap": -546.0983646760578
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "moc-an",
+            "sourceId": "moc-an",
+            "team": "player",
+            "slot": 2,
+            "world": {
+              "x": 690,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-07.webp",
+            "anchor": {
+              "x": 101.56324577331543,
+              "y": 593.8624062039307
+            },
+            "bounds": {
+              "left": 64.80235327967671,
+              "top": 495.081603061515,
+              "right": 136.74544963225802,
+              "bottom": 593.8624062039307
+            },
+            "visibleWidth": 71.9430963525813,
+            "visibleHeight": 98.78080314241572,
+            "distance": 0.1441603555828355,
+            "edge": {
+              "left": 64.80235327967671,
+              "right": 253.25455036774198,
+              "top": 495.081603061515,
+              "bottom": 144.13759379606927
+            },
+            "hud": {
+              "topGap": 466.081603061515,
+              "bottomGap": -698.8624062039307
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "hoa-ho",
+            "sourceId": "hoa-ho",
+            "team": "player",
+            "slot": 3,
+            "world": {
+              "x": 640,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-08.webp",
+            "anchor": {
+              "x": 59.09197998046875,
+              "y": 288.36794450544403
+            },
+            "bounds": {
+              "left": 28.129912015433497,
+              "top": 211.0742068901891,
+              "right": 103.15338439224968,
+              "bottom": 288.36794450544403
+            },
+            "visibleWidth": 75.02347237681619,
+            "visibleHeight": 77.29373761525494,
+            "distance": 0.18951178435356628,
+            "edge": {
+              "left": 28.129912015433497,
+              "right": 286.8466156077503,
+              "top": 211.0742068901891,
+              "bottom": 449.63205549455597
+            },
+            "hud": {
+              "topGap": 182.0742068901891,
+              "bottomGap": -393.36794450544403
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qa-bach-dien",
+            "sourceId": "hero_splus_bach_dien",
+            "team": "player",
+            "slot": 4,
+            "world": {
+              "x": 640,
+              "y": 520
+            },
+            "src": "assets/characters/bach-dien/idle-atlas.webp",
+            "anchor": {
+              "x": 59.09197998046875,
+              "y": 441.70116424560547
+            },
+            "bounds": {
+              "left": 31.18472074299278,
+              "top": 361.4646596994032,
+              "right": 89.43558724661325,
+              "bottom": 451.7307273138807
+            },
+            "visibleWidth": 58.25086650362047,
+            "visibleHeight": 90.26606761447749,
+            "distance": 0.6253614978204037,
+            "edge": {
+              "left": 31.18472074299278,
+              "right": 300.56441275338676,
+              "top": 361.4646596994032,
+              "bottom": 286.2692726861193
+            },
+            "hud": {
+              "topGap": 332.4646596994032,
+              "bottomGap": -556.7307273138807
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qa-linh-dong",
+            "sourceId": "hero_splus_linh_dong",
+            "team": "player",
+            "slot": 5,
+            "world": {
+              "x": 640,
+              "y": 700
+            },
+            "src": "assets/characters/linh-dong/ready-v1/idle-atlas.webp",
+            "anchor": {
+              "x": 62.70203757286072,
+              "y": 594.5977210998535
+            },
+            "bounds": {
+              "left": 6.024803790465739,
+              "top": 507.9065075678795,
+              "right": 123.15775360741537,
+              "bottom": 608.7513886152778
+            },
+            "visibleWidth": 117.13294981694963,
+            "visibleHeight": 100.84488104739836,
+            "distance": 3.519387467830462,
+            "edge": {
+              "left": 6.024803790465739,
+              "right": 266.8422463925846,
+              "top": 507.9065075678795,
+              "bottom": 129.24861138472215
+            },
+            "hud": {
+              "topGap": 478.9065075678795,
+              "bottomGap": -713.7513886152778
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "hac-giap",
+            "sourceId": "hac-giap",
+            "team": "enemy",
+            "slot": 0,
+            "world": {
+              "x": 910,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-05.webp",
+            "anchor": {
+              "x": 288.4368152618408,
+              "y": 288.44861502494314
+            },
+            "bounds": {
+              "left": 257.94127114068567,
+              "top": 211.1548774096882,
+              "right": 319.12415525797184,
+              "bottom": 288.44861502494314
+            },
+            "visibleWidth": 61.182884117286164,
+            "visibleHeight": 77.29373761525494,
+            "distance": 0.1311767393906142,
+            "edge": {
+              "left": 257.94127114068567,
+              "right": 70.87584474202816,
+              "top": 211.1548774096882,
+              "bottom": 449.55138497505686
+            },
+            "hud": {
+              "topGap": 182.1548774096882,
+              "bottomGap": -393.44861502494314
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qua-do",
+            "sourceId": "qua-do",
+            "team": "enemy",
+            "slot": 1,
+            "world": {
+              "x": 910,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-06.webp",
+            "anchor": {
+              "x": 288.4368152618408,
+              "y": 441.07861180463806
+            },
+            "bounds": {
+              "left": 249.11495752439575,
+              "top": 353.0413414258027,
+              "right": 326.66639917324574,
+              "bottom": 441.07861180463806
+            },
+            "visibleWidth": 77.55144164884999,
+            "visibleHeight": 88.03727037883533,
+            "distance": 0.12888607777189784,
+            "edge": {
+              "left": 249.11495752439575,
+              "right": 63.333600826754264,
+              "top": 353.0413414258027,
+              "bottom": 296.92138819536194
+            },
+            "hud": {
+              "topGap": 324.0413414258027,
+              "bottomGap": -546.0786118046381
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "da-lien",
+            "sourceId": "da-lien",
+            "team": "enemy",
+            "slot": 2,
+            "world": {
+              "x": 910,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-07.webp",
+            "anchor": {
+              "x": 288.4368152618408,
+              "y": 593.8110280003166
+            },
+            "bounds": {
+              "left": 253.25461140289823,
+              "top": 495.03022485790086,
+              "right": 325.19770775547954,
+              "bottom": 593.8110280003166
+            },
+            "visibleWidth": 71.9430963525813,
+            "visibleHeight": 98.78080314241572,
+            "distance": 0.12773433487680402,
+            "edge": {
+              "left": 253.25461140289823,
+              "right": 64.80229224452046,
+              "top": 495.03022485790086,
+              "bottom": 144.18897199968342
+            },
+            "hud": {
+              "topGap": 466.03022485790086,
+              "bottomGap": -698.8110280003166
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "xa-anh",
+            "sourceId": "xa-anh",
+            "team": "enemy",
+            "slot": 3,
+            "world": {
+              "x": 960,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-08.webp",
+            "anchor": {
+              "x": 330.9080810546875,
+              "y": 288.44843356811907
+            },
+            "bounds": {
+              "left": 286.8466766429066,
+              "top": 211.15469595286413,
+              "right": 361.87014901972276,
+              "bottom": 288.44843356811907
+            },
+            "visibleWidth": 75.02347237681619,
+            "visibleHeight": 77.29373761525494,
+            "distance": 0.18717647964372156,
+            "edge": {
+              "left": 286.8466766429066,
+              "right": 28.12985098027724,
+              "top": 211.15469595286413,
+              "bottom": 449.55156643188093
+            },
+            "hud": {
+              "topGap": 182.15469595286413,
+              "bottomGap": -393.44843356811907
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "kinh-phong",
+            "sourceId": "kinh-phong",
+            "team": "enemy",
+            "slot": 4,
+            "world": {
+              "x": 960,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-09.webp",
+            "anchor": {
+              "x": 330.9080810546875,
+              "y": 441.0521709531313
+            },
+            "bounds": {
+              "left": 272.1060789266552,
+              "top": 353.01490057429595,
+              "right": 361.1037037690825,
+              "bottom": 441.0521709531313
+            },
+            "visibleWidth": 88.99762484242729,
+            "visibleHeight": 88.03727037883533,
+            "distance": 0.1909566353014481,
+            "edge": {
+              "left": 272.1060789266552,
+              "right": 28.896296230917528,
+              "top": 353.01490057429595,
+              "bottom": 296.9478290468687
+            },
+            "hud": {
+              "topGap": 324.01490057429595,
+              "bottomGap": -546.0521709531313
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "tro-tan",
+            "sourceId": "tro-tan",
+            "team": "enemy",
+            "slot": 5,
+            "world": {
+              "x": 960,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-10.webp",
+            "anchor": {
+              "x": 330.9080810546875,
+              "y": 593.8005553493276
+            },
+            "bounds": {
+              "left": 291.4918968324097,
+              "top": 495.0197522069119,
+              "right": 367.9208394097532,
+              "bottom": 593.8005553493276
+            },
+            "visibleWidth": 76.42894257734355,
+            "visibleHeight": 98.78080314241572,
+            "distance": 0.18409400742146578,
+            "edge": {
+              "left": 291.4918968324097,
+              "right": 22.079160590246772,
+              "top": 495.0197522069119,
+              "bottom": 144.19944465067238
+            },
+            "hud": {
+              "topGap": 466.0197522069119,
+              "bottomGap": -698.8005553493276
+            },
+            "nearestGap": 0
+          }
+        ],
+        "seenSources": [
+          "assets/battle-runtime/embedded-05.webp",
+          "assets/battle-runtime/embedded-08.webp",
+          "assets/battle-runtime/embedded-06.webp",
+          "assets/characters/bach-dien/idle-atlas.webp",
+          "assets/battle-runtime/embedded-09.webp",
+          "assets/battle-runtime/embedded-07.webp",
+          "assets/characters/linh-dong/ready-v1/idle-atlas.webp",
+          "assets/battle-runtime/embedded-10.webp"
+        ]
+      },
+      "clipped": [],
+      "opposingOverlap": [],
+      "afk": {
+        "attacks": [
+          "thay_mo",
+          "bach_dien",
+          "dinh_loi",
+          "linh_dong",
+          "luc_anh",
+          "ong_hang_pho"
+        ],
+        "vfx": [
+          "bach_dien",
+          "linh_dong",
+          "luc_anh",
+          "dinh_loi",
+          "thay_mo"
+        ],
+        "moved": true,
+        "peak": 66700640
+      },
+      "exceptions": [],
+      "httpErrors": [],
+      "ok": true
+    },
+    {
+      "width": 393,
+      "height": 852,
+      "layout": {
+        "viewport": {
+          "width": 393,
+          "height": 852,
+          "canvasWidth": 393,
+          "canvasHeight": 746,
+          "worldScale": 0.8574712643678161,
+          "worldCrop": {
+            "left": 570.8378016085792,
+            "right": 1029.162198391421,
+            "top": 0,
+            "bottom": 870
+          }
+        },
+        "topHud": {
+          "top": 5,
+          "bottom": 29,
+          "left": 357,
+          "right": 385
+        },
+        "bottomHud": {
+          "top": -105,
+          "bottom": -105,
+          "left": 0,
+          "right": 0
+        },
+        "units": [
+          {
+            "id": "dong-quan",
+            "sourceId": "dong-quan",
+            "team": "player",
+            "slot": 0,
+            "world": {
+              "x": 690,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-05.webp",
+            "anchor": {
+              "x": 102.05173981189728,
+              "y": 291.5385439925831
+            },
+            "bounds": {
+              "left": 71.03219641524349,
+              "top": 213.40806906226135,
+              "right": 132.87741106232198,
+              "bottom": 291.5385439925831
+            },
+            "visibleWidth": 61.84521464707849,
+            "visibleHeight": 78.13047493032172,
+            "distance": 0.12643234827806796,
+            "edge": {
+              "left": 71.03219641524349,
+              "right": 260.122588937678,
+              "top": 213.40806906226135,
+              "bottom": 454.4614560074169
+            },
+            "hud": {
+              "topGap": 184.40806906226135,
+              "bottomGap": -396.5385439925831
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "lam-vu",
+            "sourceId": "lam-vu",
+            "team": "player",
+            "slot": 1,
+            "world": {
+              "x": 690,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-06.webp",
+            "anchor": {
+              "x": 102.05173981189728,
+              "y": 445.851167974688
+            },
+            "bounds": {
+              "left": 63.4083045279869,
+              "top": 356.86085700659726,
+              "right": 141.79927324677652,
+              "bottom": 445.851167974688
+            },
+            "visibleWidth": 78.39096871878962,
+            "visibleHeight": 88.99031096809074,
+            "distance": 0.13088466081199485,
+            "edge": {
+              "left": 63.4083045279869,
+              "right": 251.20072675322348,
+              "top": 356.86085700659726,
+              "bottom": 300.148832025312
+            },
+            "hud": {
+              "topGap": 327.86085700659726,
+              "bottomGap": -550.851167974688
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "moc-an",
+            "sourceId": "moc-an",
+            "team": "player",
+            "slot": 2,
+            "world": {
+              "x": 690,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-07.webp",
+            "anchor": {
+              "x": 102.05173981189728,
+              "y": 600.1965719403051
+            },
+            "bounds": {
+              "left": 64.89289514989925,
+              "top": 500.3464249344454,
+              "right": 137.61480586877883,
+              "bottom": 600.1965719403051
+            },
+            "visibleWidth": 72.72191071887958,
+            "visibleHeight": 99.85014700585975,
+            "distance": 0.1307366063235385,
+            "edge": {
+              "left": 64.89289514989925,
+              "right": 255.38519413122117,
+              "top": 500.3464249344454,
+              "bottom": 145.80342805969485
+            },
+            "hud": {
+              "topGap": 471.3464249344454,
+              "bottomGap": -705.1965719403051
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "hoa-ho",
+            "sourceId": "hoa-ho",
+            "team": "player",
+            "slot": 3,
+            "world": {
+              "x": 640,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-08.webp",
+            "anchor": {
+              "x": 59.120704650878906,
+              "y": 291.53836057141234
+            },
+            "bounds": {
+              "left": 27.82345923916697,
+              "top": 213.40788564109062,
+              "right": 103.65909235216128,
+              "bottom": 291.53836057141234
+            },
+            "visibleWidth": 75.83563311299432,
+            "visibleHeight": 78.13047493032172,
+            "distance": 0.18390255101900302,
+            "edge": {
+              "left": 27.82345923916697,
+              "right": 289.3409076478387,
+              "top": 213.40788564109062,
+              "bottom": 454.46163942858766
+            },
+            "hud": {
+              "topGap": 184.40788564109062,
+              "bottomGap": -396.53836057141234
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qa-bach-dien",
+            "sourceId": "hero_splus_bach_dien",
+            "team": "player",
+            "slot": 4,
+            "world": {
+              "x": 640,
+              "y": 520
+            },
+            "src": "assets/characters/bach-dien/idle-atlas.webp",
+            "anchor": {
+              "x": 59.120704650878906,
+              "y": 446.48276567459106
+            },
+            "bounds": {
+              "left": 29.5680343650227,
+              "top": 365.15237517949606,
+              "right": 89.79279426574482,
+              "bottom": 456.39561105349463
+            },
+            "visibleWidth": 60.22475990072212,
+            "visibleHeight": 91.24323587399857,
+            "distance": 0.6253572980799292,
+            "edge": {
+              "left": 29.5680343650227,
+              "right": 303.2072057342552,
+              "top": 365.15237517949606,
+              "bottom": 289.60438894650537
+            },
+            "hud": {
+              "topGap": 336.15237517949606,
+              "bottomGap": -561.3956110534946
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qa-linh-dong",
+            "sourceId": "hero_splus_linh_dong",
+            "team": "player",
+            "slot": 5,
+            "world": {
+              "x": 640,
+              "y": 700
+            },
+            "src": "assets/characters/linh-dong/ready-v1/idle-atlas.webp",
+            "anchor": {
+              "x": 62.76984263956547,
+              "y": 601.0344922542572
+            },
+            "bounds": {
+              "left": 4.933427333412737,
+              "top": 513.404809766212,
+              "right": 122.78876418368623,
+              "bottom": 615.3413791910809
+            },
+            "visibleWidth": 117.85533685027349,
+            "visibleHeight": 101.93656942486894,
+            "distance": 3.5574309865881797,
+            "edge": {
+              "left": 4.933427333412737,
+              "right": 270.2112358163138,
+              "top": 513.404809766212,
+              "bottom": 130.65862080891907
+            },
+            "hud": {
+              "topGap": 484.404809766212,
+              "bottomGap": -720.3413791910809
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "hac-giap",
+            "sourceId": "hac-giap",
+            "team": "enemy",
+            "slot": 0,
+            "world": {
+              "x": 910,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-05.webp",
+            "anchor": {
+              "x": 290.9482945203781,
+              "y": 291.59299387726605
+            },
+            "bounds": {
+              "left": 260.1226232699534,
+              "top": 213.46251894694433,
+              "right": 321.9678379170319,
+              "bottom": 291.59299387726605
+            },
+            "visibleWidth": 61.84521464707848,
+            "visibleHeight": 78.13047493032172,
+            "distance": 0.13702195867353742,
+            "edge": {
+              "left": 260.1226232699534,
+              "right": 71.03216208296811,
+              "top": 213.46251894694433,
+              "bottom": 454.40700612273395
+            },
+            "hud": {
+              "topGap": 184.46251894694433,
+              "bottomGap": -396.59299387726605
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qua-do",
+            "sourceId": "qua-do",
+            "team": "enemy",
+            "slot": 1,
+            "world": {
+              "x": 910,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-06.webp",
+            "anchor": {
+              "x": 290.9482945203781,
+              "y": 445.84828564200507
+            },
+            "bounds": {
+              "left": 251.20076108549887,
+              "top": 356.8579746739143,
+              "right": 329.5917298042885,
+              "bottom": 445.84828564200507
+            },
+            "visibleWidth": 78.39096871878962,
+            "visibleHeight": 88.99031096809074,
+            "distance": 0.13169337763159128,
+            "edge": {
+              "left": 251.20076108549887,
+              "right": 63.40827019571151,
+              "top": 356.8579746739143,
+              "bottom": 300.15171435799493
+            },
+            "hud": {
+              "topGap": 327.8579746739143,
+              "bottomGap": -550.8482856420051
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "da-lien",
+            "sourceId": "da-lien",
+            "team": "enemy",
+            "slot": 2,
+            "world": {
+              "x": 910,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-07.webp",
+            "anchor": {
+              "x": 290.9482945203781,
+              "y": 600.2182680445003
+            },
+            "bounds": {
+              "left": 255.38522846349656,
+              "top": 500.36812103864054,
+              "right": 328.10713918237616,
+              "bottom": 600.2182680445003
+            },
+            "visibleWidth": 72.7219107188796,
+            "visibleHeight": 99.85014700585975,
+            "distance": 0.12698792570677858,
+            "edge": {
+              "left": 255.38522846349656,
+              "right": 64.89286081762384,
+              "top": 500.36812103864054,
+              "bottom": 145.7817319554997
+            },
+            "hud": {
+              "topGap": 471.36812103864054,
+              "bottomGap": -705.2182680445003
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "xa-anh",
+            "sourceId": "xa-anh",
+            "team": "enemy",
+            "slot": 3,
+            "world": {
+              "x": 960,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-08.webp",
+            "anchor": {
+              "x": 333.8793296813965,
+              "y": 291.551697910827
+            },
+            "bounds": {
+              "left": 289.3409419801141,
+              "top": 213.42122298050526,
+              "right": 365.1765750931084,
+              "bottom": 291.551697910827
+            },
+            "visibleWidth": 75.83563311299429,
+            "visibleHeight": 78.13047493032172,
+            "distance": 0.18428455623106288,
+            "edge": {
+              "left": 289.3409419801141,
+              "right": 27.823424906891603,
+              "top": 213.42122298050526,
+              "bottom": 454.448302089173
+            },
+            "hud": {
+              "topGap": 184.42122298050526,
+              "bottomGap": -396.551697910827
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "kinh-phong",
+            "sourceId": "kinh-phong",
+            "team": "enemy",
+            "slot": 4,
+            "world": {
+              "x": 960,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-09.webp",
+            "anchor": {
+              "x": 333.8793296813965,
+              "y": 445.8481284238587
+            },
+            "bounds": {
+              "left": 274.44077107545036,
+              "top": 356.857817455768,
+              "right": 364.4018327493148,
+              "bottom": 445.8481284238587
+            },
+            "visibleWidth": 89.96106167386444,
+            "visibleHeight": 88.99031096809074,
+            "distance": 0.1875980719317672,
+            "edge": {
+              "left": 274.44077107545036,
+              "right": 28.598167250685208,
+              "top": 356.857817455768,
+              "bottom": 300.1518715761413
+            },
+            "hud": {
+              "topGap": 327.857817455768,
+              "bottomGap": -550.8481284238587
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "tro-tan",
+            "sourceId": "tro-tan",
+            "team": "enemy",
+            "slot": 5,
+            "world": {
+              "x": 960,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-10.webp",
+            "anchor": {
+              "x": 333.8793296813965,
+              "y": 600.2445234749393
+            },
+            "bounds": {
+              "left": 294.03644863769574,
+              "top": 500.3943764690796,
+              "right": 371.2927667590179,
+              "bottom": 600.2445234749393
+            },
+            "visibleWidth": 77.25631812132218,
+            "visibleHeight": 99.85014700585975,
+            "distance": 0.18450898437799204,
+            "edge": {
+              "left": 294.03644863769574,
+              "right": 21.707233240982077,
+              "top": 500.3943764690796,
+              "bottom": 145.75547652506066
+            },
+            "hud": {
+              "topGap": 471.3943764690796,
+              "bottomGap": -705.2445234749393
+            },
+            "nearestGap": 0
+          }
+        ],
+        "seenSources": [
+          "assets/battle-runtime/embedded-05.webp",
+          "assets/battle-runtime/embedded-08.webp",
+          "assets/battle-runtime/embedded-06.webp",
+          "assets/characters/bach-dien/idle-atlas.webp",
+          "assets/battle-runtime/embedded-09.webp",
+          "assets/battle-runtime/embedded-07.webp",
+          "assets/characters/linh-dong/ready-v1/idle-atlas.webp",
+          "assets/battle-runtime/embedded-10.webp"
+        ]
+      },
+      "clipped": [],
+      "opposingOverlap": [],
+      "afk": {
+        "attacks": [
+          "thay_mo",
+          "bach_dien",
+          "dinh_loi",
+          "linh_dong",
+          "luc_anh",
+          "ong_hang_pho"
+        ],
+        "vfx": [
+          "bach_dien",
+          "linh_dong",
+          "luc_anh",
+          "dinh_loi",
+          "thay_mo"
+        ],
+        "moved": true,
+        "peak": 66878240
+      },
+      "exceptions": [],
+      "httpErrors": [],
+      "ok": true
+    },
+    {
+      "width": 430,
+      "height": 932,
+      "layout": {
+        "viewport": {
+          "width": 430,
+          "height": 932,
+          "canvasWidth": 430,
+          "canvasHeight": 826,
+          "worldScale": 0.9494252873563218,
+          "worldCrop": {
+            "left": 573.547215496368,
+            "right": 1026.4527845036318,
+            "top": 0,
+            "bottom": 870
+          }
+        },
+        "topHud": {
+          "top": 5,
+          "bottom": 29,
+          "left": 394,
+          "right": 422
+        },
+        "bottomHud": {
+          "top": -105,
+          "bottom": -105,
+          "left": 0,
+          "right": 0
+        },
+        "units": [
+          {
+            "id": "dong-quan",
+            "sourceId": "dong-quan",
+            "team": "player",
+            "slot": 0,
+            "world": {
+              "x": 690,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-05.webp",
+            "anchor": {
+              "x": 110.43676245212555,
+              "y": 322.7516423549441
+            },
+            "bounds": {
+              "left": 76.09518074354855,
+              "top": 236.25378342646582,
+              "right": 144.56370927502394,
+              "bottom": 322.7516423549441
+            },
+            "visibleWidth": 68.46852853147539,
+            "visibleHeight": 86.49785892847831,
+            "distance": 0.13709621847058753,
+            "edge": {
+              "left": 76.09518074354855,
+              "right": 285.43629072497606,
+              "top": 236.25378342646582,
+              "bottom": 503.2483576450559
+            },
+            "hud": {
+              "topGap": 207.25378342646582,
+              "bottomGap": -427.7516423549441
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "lam-vu",
+            "sourceId": "lam-vu",
+            "team": "player",
+            "slot": 1,
+            "world": {
+              "x": 690,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-06.webp",
+            "anchor": {
+              "x": 110.43676245212555,
+              "y": 493.67659380781333
+            },
+            "bounds": {
+              "left": 67.65480807797854,
+              "top": 395.15586459192053,
+              "right": 154.44105837981962,
+              "bottom": 493.67659380781333
+            },
+            "visibleWidth": 86.78625030184108,
+            "visibleHeight": 98.5207292158928,
+            "distance": 0.12881802194080433,
+            "edge": {
+              "left": 67.65480807797854,
+              "right": 275.55894162018035,
+              "top": 395.15586459192053,
+              "bottom": 332.32340619218667
+            },
+            "hud": {
+              "topGap": 366.15586459192053,
+              "bottomGap": -598.6765938078133
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "moc-an",
+            "sourceId": "moc-an",
+            "team": "player",
+            "slot": 2,
+            "world": {
+              "x": 690,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-07.webp",
+            "anchor": {
+              "x": 110.43676245212555,
+              "y": 664.503813139374
+            },
+            "bounds": {
+              "left": 69.2983909474701,
+              "top": 553.9602136360667,
+              "right": 149.80845542590623,
+              "bottom": 664.503813139374
+            },
+            "visibleWidth": 80.51006447843614,
+            "visibleHeight": 110.54359950330729,
+            "distance": 0.15749940589919847,
+            "edge": {
+              "left": 69.2983909474701,
+              "right": 280.19154457409377,
+              "top": 553.9602136360667,
+              "bottom": 161.49618686062604
+            },
+            "hud": {
+              "topGap": 524.9602136360667,
+              "bottomGap": -769.503813139374
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "hoa-ho",
+            "sourceId": "hoa-ho",
+            "team": "player",
+            "slot": 3,
+            "world": {
+              "x": 640,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-08.webp",
+            "anchor": {
+              "x": 62.90802764892578,
+              "y": 322.751845419607
+            },
+            "bounds": {
+              "left": 28.25900342519607,
+              "top": 236.25398649112867,
+              "right": 112.21625442884883,
+              "bottom": 322.751845419607
+            },
+            "visibleWidth": 83.95725100365276,
+            "visibleHeight": 86.49785892847831,
+            "distance": 0.19134187801886907,
+            "edge": {
+              "left": 28.25900342519607,
+              "right": 317.78374557115114,
+              "top": 236.25398649112867,
+              "bottom": 503.248154580393
+            },
+            "hud": {
+              "topGap": 207.25398649112867,
+              "bottomGap": -427.751845419607
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qa-bach-dien",
+            "sourceId": "hero_splus_bach_dien",
+            "team": "player",
+            "slot": 4,
+            "world": {
+              "x": 640,
+              "y": 520
+            },
+            "src": "assets/characters/bach-dien/idle-atlas.webp",
+            "anchor": {
+              "x": 62.90802764892578,
+              "y": 494.2988419532776
+            },
+            "bounds": {
+              "left": 31.67757810565967,
+              "top": 404.5077920535008,
+              "right": 96.86494500946117,
+              "bottom": 505.5227231907497
+            },
+            "visibleWidth": 65.18736690380149,
+            "visibleHeight": 101.01493113724888,
+            "distance": 0.6253521160844062,
+            "edge": {
+              "left": 31.67757810565967,
+              "right": 333.13505499053883,
+              "top": 404.5077920535008,
+              "bottom": 320.4772768092503
+            },
+            "hud": {
+              "topGap": 375.5077920535008,
+              "bottomGap": -610.5227231907497
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qa-linh-dong",
+            "sourceId": "hero_splus_linh_dong",
+            "team": "player",
+            "slot": 5,
+            "world": {
+              "x": 640,
+              "y": 700
+            },
+            "src": "assets/characters/linh-dong/ready-v1/idle-atlas.webp",
+            "anchor": {
+              "x": 66.94797010719776,
+              "y": 665.4022872447968
+            },
+            "bounds": {
+              "left": 2.9175633223674993,
+              "top": 568.3879030296993,
+              "right": 133.99867909885964,
+              "bottom": 681.2413703819556
+            },
+            "visibleWidth": 131.08111577649214,
+            "visibleHeight": 112.8534673522563,
+            "distance": 3.9390631914892915,
+            "edge": {
+              "left": 2.9175633223674993,
+              "right": 296.0013209011404,
+              "top": 568.3879030296993,
+              "bottom": 144.75862961804444
+            },
+            "hud": {
+              "topGap": 539.3879030296993,
+              "bottomGap": -786.2413703819556
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "hac-giap",
+            "sourceId": "hac-giap",
+            "team": "enemy",
+            "slot": 0,
+            "world": {
+              "x": 910,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-05.webp",
+            "anchor": {
+              "x": 319.56319558620453,
+              "y": 322.90629060032734
+            },
+            "bounds": {
+              "left": 285.43624876330614,
+              "top": 236.40843167184903,
+              "right": 353.9047772947815,
+              "bottom": 322.90629060032734
+            },
+            "visibleWidth": 68.46852853147539,
+            "visibleHeight": 86.49785892847831,
+            "distance": 0.16224037514283457,
+            "edge": {
+              "left": 285.43624876330614,
+              "right": 76.09522270521848,
+              "top": 236.40843167184903,
+              "bottom": 503.09370939967266
+            },
+            "hud": {
+              "topGap": 207.40843167184903,
+              "bottomGap": -427.90629060032734
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qua-do",
+            "sourceId": "qua-do",
+            "team": "enemy",
+            "slot": 1,
+            "world": {
+              "x": 910,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-06.webp",
+            "anchor": {
+              "x": 319.56319558620453,
+              "y": 493.7755153078615
+            },
+            "bounds": {
+              "left": 275.5588996585105,
+              "top": 395.2547860919687,
+              "right": 362.34514996035153,
+              "bottom": 493.7755153078615
+            },
+            "visibleWidth": 86.78625030184105,
+            "visibleHeight": 98.5207292158928,
+            "distance": 0.14666553130954965,
+            "edge": {
+              "left": 275.5588996585105,
+              "right": 67.65485003964847,
+              "top": 395.2547860919687,
+              "bottom": 332.2244846921385
+            },
+            "hud": {
+              "topGap": 366.2547860919687,
+              "bottomGap": -598.7755153078615
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "da-lien",
+            "sourceId": "da-lien",
+            "team": "enemy",
+            "slot": 2,
+            "world": {
+              "x": 910,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-07.webp",
+            "anchor": {
+              "x": 319.56319558620453,
+              "y": 664.6142222974922
+            },
+            "bounds": {
+              "left": 280.19150261242385,
+              "top": 554.0706227941849,
+              "right": 360.70156709086,
+              "bottom": 664.6142222974922
+            },
+            "visibleWidth": 80.51006447843616,
+            "visibleHeight": 110.54359950330729,
+            "distance": 0.12748898743314616,
+            "edge": {
+              "left": 280.19150261242385,
+              "right": 69.29843290913999,
+              "top": 554.0706227941849,
+              "bottom": 161.38577770250777
+            },
+            "hud": {
+              "topGap": 525.0706227941849,
+              "bottomGap": -769.6142222974922
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "xa-anh",
+            "sourceId": "xa-anh",
+            "team": "enemy",
+            "slot": 3,
+            "world": {
+              "x": 960,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-08.webp",
+            "anchor": {
+              "x": 367.0919303894043,
+              "y": 322.8526815293335
+            },
+            "bounds": {
+              "left": 317.7837036094812,
+              "top": 236.3548226008552,
+              "right": 401.740954613134,
+              "bottom": 322.8526815293335
+            },
+            "visibleWidth": 83.9572510036528,
+            "visibleHeight": 86.49785892847831,
+            "distance": 0.19006717668728548,
+            "edge": {
+              "left": 317.7837036094812,
+              "right": 28.259045386865978,
+              "top": 236.3548226008552,
+              "bottom": 503.1473184706665
+            },
+            "hud": {
+              "topGap": 207.3548226008552,
+              "bottomGap": -427.8526815293335
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "kinh-phong",
+            "sourceId": "kinh-phong",
+            "team": "enemy",
+            "slot": 4,
+            "world": {
+              "x": 960,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-09.webp",
+            "anchor": {
+              "x": 367.0919303894043,
+              "y": 493.6459020344846
+            },
+            "bounds": {
+              "left": 301.2877987519819,
+              "top": 395.1251728185918,
+              "right": 400.8832412302428,
+              "bottom": 493.6459020344846
+            },
+            "visibleWidth": 99.5954424782609,
+            "visibleHeight": 98.5207292158928,
+            "distance": 0.19200456065299198,
+            "edge": {
+              "left": 301.2877987519819,
+              "right": 29.11675876975721,
+              "top": 395.1251728185918,
+              "bottom": 332.3540979655154
+            },
+            "hud": {
+              "topGap": 366.1251728185918,
+              "bottomGap": -598.6459020344846
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "tro-tan",
+            "sourceId": "tro-tan",
+            "team": "enemy",
+            "slot": 5,
+            "world": {
+              "x": 960,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-10.webp",
+            "anchor": {
+              "x": 367.0919303894043,
+              "y": 664.6016903068703
+            },
+            "bounds": {
+              "left": 322.9820755997634,
+              "top": 554.058090803563,
+              "right": 408.5121598869939,
+              "bottom": 664.6016903068703
+            },
+            "visibleWidth": 85.53008428723052,
+            "visibleHeight": 110.54359950330729,
+            "distance": 0.18392767735760038,
+            "edge": {
+              "left": 322.9820755997634,
+              "right": 21.487840113006087,
+              "top": 554.058090803563,
+              "bottom": 161.3983096931297
+            },
+            "hud": {
+              "topGap": 525.058090803563,
+              "bottomGap": -769.6016903068703
+            },
+            "nearestGap": 0
+          }
+        ],
+        "seenSources": [
+          "assets/battle-runtime/embedded-05.webp",
+          "assets/battle-runtime/embedded-08.webp",
+          "assets/battle-runtime/embedded-06.webp",
+          "assets/characters/bach-dien/idle-atlas.webp",
+          "assets/battle-runtime/embedded-09.webp",
+          "assets/battle-runtime/embedded-07.webp",
+          "assets/characters/linh-dong/ready-v1/idle-atlas.webp",
+          "assets/battle-runtime/embedded-10.webp"
+        ]
+      },
+      "clipped": [],
+      "opposingOverlap": [],
+      "afk": {
+        "attacks": [
+          "thay_mo",
+          "bach_dien",
+          "dinh_loi",
+          "linh_dong",
+          "luc_anh",
+          "ong_hang_pho"
+        ],
+        "vfx": [
+          "bach_dien",
+          "linh_dong",
+          "luc_anh",
+          "dinh_loi",
+          "thay_mo"
+        ],
+        "moved": true,
+        "peak": 67033440
+      },
+      "exceptions": [],
+      "httpErrors": [],
+      "ok": true
+    },
+    {
+      "width": 1280,
+      "height": 800,
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 800,
+          "canvasWidth": 1265,
+          "canvasHeight": 686.84375,
+          "worldScale": 0.790625,
+          "worldCrop": {
+            "left": 0,
+            "right": 1600,
+            "top": 0.6324110671936759,
+            "bottom": 869.3675889328063
+          }
+        },
+        "topHud": {
+          "top": 7,
+          "bottom": 34,
+          "left": 1226,
+          "right": 1257
+        },
+        "bottomHud": {
+          "top": -122,
+          "bottom": -122,
+          "left": 0,
+          "right": 0
+        },
+        "units": [
+          {
+            "id": "dong-quan",
+            "sourceId": "dong-quan",
+            "team": "player",
+            "slot": 0,
+            "world": {
+              "x": 535,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-05.webp",
+            "anchor": {
+              "x": 422.93679597973824,
+              "y": 268.2893982546375
+            },
+            "bounds": {
+              "left": 360.7560314801065,
+              "top": 111.67159767119017,
+              "right": 484.72893070124724,
+              "bottom": 268.2893982546375
+            },
+            "visibleWidth": 123.97289922114072,
+            "visibleHeight": 156.61780058344732,
+            "distance": 0.05289096149498183,
+            "edge": {
+              "left": 360.7560314801065,
+              "right": 780.2710692987528,
+              "top": 111.67159767119017,
+              "bottom": 418.5543517453625
+            },
+            "hud": {
+              "topGap": 77.67159767119017,
+              "bottomGap": -390.2893982546375
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "lam-vu",
+            "sourceId": "lam-vu",
+            "team": "player",
+            "slot": 1,
+            "world": {
+              "x": 535,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-06.webp",
+            "anchor": {
+              "x": 422.93679597973824,
+              "y": 410.62655624045874
+            },
+            "bounds": {
+              "left": 345.4734265976921,
+              "top": 232.23948274923245,
+              "right": 502.6134044869857,
+              "bottom": 410.62655624045874
+            },
+            "visibleWidth": 157.13997788929362,
+            "visibleHeight": 178.3870734912263,
+            "distance": 0.04760446463762426,
+            "edge": {
+              "left": 345.4734265976921,
+              "right": 762.3865955130143,
+              "top": 232.23948274923245,
+              "bottom": 276.21719375954126
+            },
+            "hud": {
+              "topGap": 198.23948274923245,
+              "bottomGap": -532.6265562404587
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "moc-an",
+            "sourceId": "moc-an",
+            "team": "player",
+            "slot": 2,
+            "world": {
+              "x": 535,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-07.webp",
+            "anchor": {
+              "x": 422.93679597973824,
+              "y": 552.9629419561388
+            },
+            "bounds": {
+              "left": 348.44938852988014,
+              "top": 352.80659555713356,
+              "right": 494.22535771089076,
+              "bottom": 552.9629419561388
+            },
+            "visibleWidth": 145.77596918101062,
+            "visibleHeight": 200.15634639900526,
+            "distance": 0.053954205593624106,
+            "edge": {
+              "left": 348.44938852988014,
+              "right": 770.7746422891092,
+              "top": 352.80659555713356,
+              "bottom": 133.88080804386118
+            },
+            "hud": {
+              "topGap": 318.80659555713356,
+              "bottomGap": -674.9629419561388
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "hoa-ho",
+            "sourceId": "hoa-ho",
+            "team": "player",
+            "slot": 3,
+            "world": {
+              "x": 365,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-08.webp",
+            "anchor": {
+              "x": 288.50000980496407,
+              "y": 268.2900257241272
+            },
+            "bounds": {
+              "left": 225.76257290759273,
+              "top": 111.67222514067987,
+              "right": 377.78020846660786,
+              "bottom": 268.2900257241272
+            },
+            "visibleWidth": 152.01763555901513,
+            "visibleHeight": 156.61780058344732,
+            "distance": 0.08128392689523088,
+            "edge": {
+              "left": 225.76257290759273,
+              "right": 887.2197915333921,
+              "top": 111.67222514067987,
+              "bottom": 418.5537242758728
+            },
+            "hud": {
+              "topGap": 77.67222514067987,
+              "bottomGap": -390.2900257241272
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qa-bach-dien",
+            "sourceId": "hero_splus_bach_dien",
+            "team": "player",
+            "slot": 4,
+            "world": {
+              "x": 365,
+              "y": 520
+            },
+            "src": "assets/characters/bach-dien/idle-atlas.webp",
+            "anchor": {
+              "x": 288.50000980496407,
+              "y": 411.21840476989746
+            },
+            "bounds": {
+              "left": 231.9524393045698,
+              "top": 248.63778877595166,
+              "right": 349.9842729680912,
+              "bottom": 431.54098176914067
+            },
+            "visibleWidth": 118.03183366352141,
+            "visibleHeight": 182.903192993189,
+            "distance": 0.5985241888449963,
+            "edge": {
+              "left": 231.9524393045698,
+              "right": 915.0157270319088,
+              "top": 248.63778877595166,
+              "bottom": 255.30276823085933
+            },
+            "hud": {
+              "topGap": 214.63778877595166,
+              "bottomGap": -553.5409817691407
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qa-linh-dong",
+            "sourceId": "hero_splus_linh_dong",
+            "team": "player",
+            "slot": 5,
+            "world": {
+              "x": 365,
+              "y": 700
+            },
+            "src": "assets/characters/linh-dong/ready-v1/idle-atlas.webp",
+            "anchor": {
+              "x": 288.50000980496407,
+              "y": 553.5632371902466
+            },
+            "bounds": {
+              "left": 162.62557074235332,
+              "top": 377.90364262797027,
+              "right": 420.311922408264,
+              "bottom": 582.2423546698019
+            },
+            "visibleWidth": 257.6863516659107,
+            "visibleHeight": 204.33871204183163,
+            "distance": 0.6305941761174054,
+            "edge": {
+              "left": 162.62557074235332,
+              "right": 844.6880775917359,
+              "top": 377.90364262797027,
+              "bottom": 104.6013953301981
+            },
+            "hud": {
+              "topGap": 343.90364262797027,
+              "bottomGap": -704.2423546698019
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "hac-giap",
+            "sourceId": "hac-giap",
+            "team": "enemy",
+            "slot": 0,
+            "world": {
+              "x": 1065,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-05.webp",
+            "anchor": {
+              "x": 842.0632469952106,
+              "y": 268.3395475469297
+            },
+            "bounds": {
+              "left": 780.2711122737016,
+              "top": 111.72174696348236,
+              "right": 904.2440114948423,
+              "bottom": 268.3395475469297
+            },
+            "visibleWidth": 123.97289922114066,
+            "visibleHeight": 156.61780058344732,
+            "distance": 0.054766999395221325,
+            "edge": {
+              "left": 780.2711122737016,
+              "right": 360.7559885051577,
+              "top": 111.72174696348236,
+              "bottom": 418.5042024530703
+            },
+            "hud": {
+              "topGap": 77.72174696348236,
+              "bottomGap": -390.3395475469297
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "qua-do",
+            "sourceId": "qua-do",
+            "team": "enemy",
+            "slot": 1,
+            "world": {
+              "x": 1065,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-06.webp",
+            "anchor": {
+              "x": 842.0632469952106,
+              "y": 410.67588499572594
+            },
+            "bounds": {
+              "left": 762.3866384879632,
+              "top": 232.28881150449965,
+              "right": 919.5266163772568,
+              "bottom": 410.67588499572594
+            },
+            "visibleWidth": 157.13997788929362,
+            "visibleHeight": 178.3870734912263,
+            "distance": 0.06969316478587831,
+            "edge": {
+              "left": 762.3866384879632,
+              "right": 345.4733836227432,
+              "top": 232.28881150449965,
+              "bottom": 276.16786500427406
+            },
+            "hud": {
+              "topGap": 198.28881150449965,
+              "bottomGap": -532.6758849957259
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "da-lien",
+            "sourceId": "da-lien",
+            "team": "enemy",
+            "slot": 2,
+            "world": {
+              "x": 1065,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-07.webp",
+            "anchor": {
+              "x": 842.0632469952106,
+              "y": 552.8985539331188
+            },
+            "bounds": {
+              "left": 770.7746852640581,
+              "top": 352.74220753411356,
+              "right": 916.5506544450687,
+              "bottom": 552.8985539331188
+            },
+            "visibleWidth": 145.77596918101062,
+            "visibleHeight": 200.15634639900526,
+            "distance": 0.061519513598177485,
+            "edge": {
+              "left": 770.7746852640581,
+              "right": 348.44934555493126,
+              "top": 352.74220753411356,
+              "bottom": 133.94519606688118
+            },
+            "hud": {
+              "topGap": 318.74220753411356,
+              "bottomGap": -674.8985539331188
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "xa-anh",
+            "sourceId": "xa-anh",
+            "team": "enemy",
+            "slot": 3,
+            "world": {
+              "x": 1235,
+              "y": 340
+            },
+            "src": "assets/battle-runtime/embedded-08.webp",
+            "anchor": {
+              "x": 976.5000331699848,
+              "y": 268.3394027462782
+            },
+            "bounds": {
+              "left": 887.219834508341,
+              "top": 111.72160216283089,
+              "right": 1039.237470067356,
+              "bottom": 268.3394027462782
+            },
+            "visibleWidth": 152.01763555901505,
+            "visibleHeight": 156.61780058344732,
+            "distance": 0.08265867947581428,
+            "edge": {
+              "left": 887.219834508341,
+              "right": 225.76252993264393,
+              "top": 111.72160216283089,
+              "bottom": 418.5043472537218
+            },
+            "hud": {
+              "topGap": 77.72160216283089,
+              "bottomGap": -390.3394027462782
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "kinh-phong",
+            "sourceId": "kinh-phong",
+            "team": "enemy",
+            "slot": 4,
+            "world": {
+              "x": 1235,
+              "y": 520
+            },
+            "src": "assets/battle-runtime/embedded-09.webp",
+            "anchor": {
+              "x": 976.5000331699848,
+              "y": 410.67574019507447
+            },
+            "bounds": {
+              "left": 857.351438149866,
+              "top": 232.28866670384818,
+              "right": 1037.6844468289646,
+              "bottom": 410.67574019507447
+            },
+            "visibleWidth": 180.3330086790986,
+            "visibleHeight": 178.3870734912263,
+            "distance": 0.09318404869703123,
+            "edge": {
+              "left": 857.351438149866,
+              "right": 227.3155531710354,
+              "top": 232.28866670384818,
+              "bottom": 276.16800980492553
+            },
+            "hud": {
+              "topGap": 198.28866670384818,
+              "bottomGap": -532.6757401950745
+            },
+            "nearestGap": 0
+          },
+          {
+            "id": "tro-tan",
+            "sourceId": "tro-tan",
+            "team": "enemy",
+            "slot": 5,
+            "world": {
+              "x": 1235,
+              "y": 700
+            },
+            "src": "assets/battle-runtime/embedded-10.webp",
+            "anchor": {
+              "x": 976.5000331699848,
+              "y": 552.9229769763333
+            },
+            "bounds": {
+              "left": 896.6322939742747,
+              "top": 352.76663057732804,
+              "right": 1051.4977882683957,
+              "bottom": 552.9229769763333
+            },
+            "visibleWidth": 154.86549429412094,
+            "visibleHeight": 200.15634639900526,
+            "distance": 0.07949602349677048,
+            "edge": {
+              "left": 896.6322939742747,
+              "right": 213.50221173160435,
+              "top": 352.76663057732804,
+              "bottom": 133.9207730236667
+            },
+            "hud": {
+              "topGap": 318.76663057732804,
+              "bottomGap": -674.9229769763333
+            },
+            "nearestGap": 0
+          }
+        ],
+        "seenSources": [
+          "assets/battle-runtime/embedded-05.webp",
+          "assets/battle-runtime/embedded-08.webp",
+          "assets/battle-runtime/embedded-06.webp",
+          "assets/battle-runtime/embedded-09.webp",
+          "assets/battle-runtime/embedded-07.webp",
+          "assets/characters/bach-dien/idle-atlas.webp",
+          "assets/characters/linh-dong/ready-v1/idle-atlas.webp",
+          "assets/battle-runtime/embedded-10.webp"
+        ]
+      },
+      "clipped": [],
+      "opposingOverlap": [],
+      "exceptions": [],
+      "httpErrors": [],
+      "ok": true
+    }
+  ],
+  "ok": true
+}
