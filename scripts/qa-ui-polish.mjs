@@ -15,8 +15,9 @@ try { for(const [width,height] of [[390,844],[320,740],[620,930],[1280,800]]) {
    if(route==='heroes') {
     const controls=await page.evaluate(`Array.from(document.querySelectorAll('#hvHeroRosterV4 .v4-tab,#hvHeroRosterV4 .v4-filter button,#hvHeroRosterV4 select')).map(e=>{const r=e.getBoundingClientRect();return {label:e.getAttribute('aria-label')||e.textContent,width:r.width,height:r.height};})`);
     row.controls=controls;row.checks.push({name:'roster controls at least 44px',ok:controls.length>=12&&controls.every(c=>c.width>=44&&c.height>=44)});
-    row.grid=await page.evaluate(`(()=>{const g=document.querySelector('#hvHeroRosterV4 .v4-grid'),r=g.getBoundingClientRect();return {client:g.clientWidth,scroll:g.scrollWidth,columns:getComputedStyle(g).gridTemplateColumns,cards:Array.from(g.querySelectorAll('.v4-card')).slice(0,4).map(c=>{const b=c.getBoundingClientRect();return {left:b.left,right:b.right,width:b.width,inside:b.left>=r.left&&b.right<=r.right};})};})()`);
+    row.grid=await page.evaluate(`(()=>{const g=document.querySelector('#hvHeroRosterV4 .v4-grid'),r=g.getBoundingClientRect();return {client:g.clientWidth,scroll:g.scrollWidth,columns:getComputedStyle(g).gridTemplateColumns,cards:Array.from(g.querySelectorAll('.v4-card')).slice(0,8).map(c=>{const b=c.getBoundingClientRect();return {left:b.left,right:b.right,top:b.top,bottom:b.bottom,width:b.width,inside:b.left>=r.left&&b.right<=r.right};})};})()`);
     row.checks.push({name:'all four roster columns inside viewport',ok:row.grid.scroll<=row.grid.client+1&&row.grid.cards.every(c=>c.inside)});
+    row.checks.push({name:'roster rows do not overlap',ok:row.grid.cards.length>=8&&row.grid.cards.slice(0,4).every((c,i)=>c.bottom<=row.grid.cards[i+4].top)});
     await page.click('[data-roster-scope="all"]');
     row.checks.push({name:'catalog tab works',ok:await page.evaluate('document.querySelector("[data-roster-scope=all]").getAttribute("aria-pressed")==="true"')});
     await page.click('[data-roster-nav="team"]');await pause(150);
