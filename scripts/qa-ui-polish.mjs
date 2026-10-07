@@ -30,7 +30,8 @@ try { for(const [width,height] of [[390,844],[320,740],[620,930],[1280,800]]) {
     row.checks.push({name:'equipment back returns to assist wheel',ok:await page.evaluate('ST.screen==="team"&&!document.getElementById("hvGearRoot").hidden&&document.querySelector("#hvGearRoot [data-gear-view=wheel]").classList.contains("is-active")')});
    }
    if(route==='campaign') {
-    row.dock=await page.evaluate(`(()=>{const e=document.querySelector('#hvCampaignScene .cs-dock');return {background:getComputedStyle(e).backgroundImage,color:getComputedStyle(e.querySelector('button')).color};})()`);
+    row.dock=await page.evaluate(`(()=>{const e=document.querySelector('#hvCampaignScene .cs-dock'),background=getComputedStyle(e).backgroundImage,color=getComputedStyle(e.querySelector('button')).color;const rgb=s=>(s.match(/[0-9.]+/g)||[]).slice(0,3).map(Number),L=c=>c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0),t=L(rgb(color)),contrasts=(background.match(/rgb\\([^)]+\\)/g)||[]).map(s=>{const b=L(rgb(s));return (Math.max(t,b)+.05)/(Math.min(t,b)+.05);});return {background,color,contrasts};})()`);
+    row.checks.push({name:'campaign dock readable contrast',ok:row.dock.contrasts.length>0&&row.dock.contrasts.every(c=>c>=4.5)});
     await page.click('.cs-chest-fab');await pause(200);
     row.checks.push({name:'afk reward sheet opens',ok:await page.evaluate('!!document.querySelector("#hvCampaignScene dialog[open]")')});
     await page.click('#hvCampaignScene dialog[open] .cs-sheet-close');await pause(150);
