@@ -1,7 +1,7 @@
 name: Pre-roster stabilization audit
 on:
   push:
-    branches: ['review/game-polish-20261007']
+    branches: ['review/game-polish-20261007-v2']
     paths: ['scripts/**','src/**','tests/**','index.html','.github/workflows/game-polish-audit.yml']
   workflow_dispatch:
 permissions: {contents: read}
