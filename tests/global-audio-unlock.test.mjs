@@ -105,3 +105,10 @@ test('old child lifecycle cannot stop the shared music or close the host context
   const child=fixture({parent:host.window});child.bus.stopMusic();child.bus.stopCombat();
   assert.equal(host.bus.music().url,'combat.mp3');assert.equal(host.bus.context().state,'running');
 });
+
+test('a later gesture does not replay a completed result sting',async()=>{
+  const f=fixture();await f.bus.unlock();await f.bus.playMusic('victory.mp3',{loop:false,category:'result'});
+  f.bus.music().source.onended();const count=f.sources.filter(s=>s.started&&s.buffer?.duration===3).length;
+  await f.gesture();assert.equal(f.bus.music(),null);
+  assert.equal(f.sources.filter(s=>s.started&&s.buffer?.duration===3).length,count);
+});

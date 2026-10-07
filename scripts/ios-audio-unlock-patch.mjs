@@ -85,7 +85,7 @@ const manager = String.raw`<script id="honviet-ios-audio-unlock">
       document.documentElement.dataset.audioUnlocked=unlocked?'1':'0';
       if(unlocked){
         if(!wasUnlocked)voiceUrls.forEach(u=>decode(u).catch(()=>{}));
-        if(musicIntent&&musicIntent.src!==musicCurrent?.url)void playMusic(musicIntent.src,musicIntent.options);
+        if(musicIntent?.pending&&musicIntent.src!==musicCurrent?.url)void playMusic(musicIntent.src,musicIntent.options);
       }
       return unlocked;
     };
@@ -146,28 +146,36 @@ const manager = String.raw`<script id="honviet-ios-audio-unlock">
     const volume=category==='bgm'?(options.volume==null?musicVolume:clampVolume(options.volume)):clampVolume(options.volume==null?1:options.volume);
     const fadeMs=Math.max(0,Math.min(1500,Number(options.fadeMs??260)||0));
     musicUrls.add(src);
-    musicIntent={src,options:{...options}};
+    musicIntent={src,options:{...options},pending:true};
+    if(category==='bgm')musicVolume=volume;
     const ticket=++musicEpoch,c=getCtx();
     if(!c||!unlocked||c.state!=='running')return false;
     if(musicCurrent?.url===src&&musicCurrent.loop===loop&&musicCurrent.category===category){
+      musicIntent.pending=false;
       if(category==='bgm')setMusicVolume(volume);
       return true;
     }
     let buffer;
-    try{buffer=await decode(src);}catch(_e){return false;}
+    try{buffer=await decode(src);}catch(_e){
+      if(ticket===musicEpoch&&options.fallback&&options.fallback!==src){
+        return playMusic(options.fallback,{...options,fallback:null});
+      }
+      return false;
+    }
     if(ticket!==musicEpoch||c.state!=='running'){
       if(src!==musicIntent?.src&&src!==musicCurrent?.url)buffers.delete(src);
       return false;
     }
     const source=c.createBufferSource(),gain=c.createGain(),old=musicCurrent;
     const now=Number(c.currentTime)||0,seconds=fadeMs/1000;
+    const startVolume=category==='bgm'?musicVolume:volume;
     source.buffer=buffer;source.loop=loop;gain.gain.value=0;
     source.connect(gain);gain.connect(c.destination);
     try{
       gain.gain.setValueAtTime?.(0,now);
-      if(seconds)gain.gain.linearRampToValueAtTime?.(volume,now+seconds);
-      else gain.gain.value=volume;
-    }catch(_e){gain.gain.value=volume;}
+      if(seconds)gain.gain.linearRampToValueAtTime?.(startVolume,now+seconds);
+      else gain.gain.value=startVolume;
+    }catch(_e){gain.gain.value=startVolume;}
     const track={source,gain,url:src,loop,category,volume};
     source.onended=()=>{
       try{source.disconnect();gain.disconnect();}catch(_e){}
@@ -175,6 +183,7 @@ const manager = String.raw`<script id="honviet-ios-audio-unlock">
     };
     musicCurrent=track;
     try{source.start(0);}catch(_e){musicCurrent=old;return false;}
+    musicIntent.pending=false;
     if(old)fadeTrack(old,fadeMs,now);
     // The fading source retains its own buffer; the cache keeps only current music.
     for(const url of musicUrls)if(url!==src)buffers.delete(url);
