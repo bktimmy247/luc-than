@@ -10,9 +10,9 @@ test('automatic top-level entry suppresses intro before body paint and retains b
  assert.equal(primeBattleEntry(e),true);assert.ok(e.classes.has('hv-auto-entry'));assert.ok(e.classes.has('hv-entry-boot'));assert.equal(e.props['--hv-entry-backdrop'],'url("assets/bg.webp")');
 });
 test('manual battle and status QA retain their deliberate intro/fixture surface',()=>{
- for(const search of ['', '?qa=status-icons&embedded=1']){const e=env(search);assert.equal(primeBattleEntry(e),false);assert.equal(e.classes.size,0);}
+ for(const search of ['', '?autostart=1', '?qa=status-icons&embedded=1']){const e=env(search);assert.equal(primeBattleEntry(e),false);assert.equal(e.classes.size,0);}
 });
 test('iframe config transport and unavailable storage both fail open',()=>{
- const e=env();e.frameElement={dataset:{config:JSON.stringify({autoStart:true})}};assert.equal(primeBattleEntry(e),true);
+ const e=env();e.frameElement={dataset:{config:JSON.stringify({autoStart:true,embedded:true})}};assert.equal(primeBattleEntry(e),true);
  const denied=env('?embedded=1&session=abc');denied.sessionStorage.getItem=()=>{throw Error('denied')};assert.equal(primeBattleEntry(denied),true);
 });

@@ -11,7 +11,7 @@ export function primeBattleEntry(env){
   else if(String(env.name||'').startsWith('hvBattleConfig:'))config=JSON.parse(decodeURIComponent(env.name.slice(15)));
   else if(params.get('session'))config=JSON.parse(env.sessionStorage.getItem('hvBattleConfig:'+params.get('session'))||'{}');
  }catch{}
- if(!(params.get('embedded')==='1'||params.get('autostart')==='1'||config.autoStart))return false;
+ if(!(params.get('embedded')==='1'||config.embedded))return false;
  const root=env.document.documentElement;
  root.classList.add('hv-auto-entry','hv-entry-boot');
  if(typeof config.entryBackdrop==='string')root.style.setProperty('--hv-entry-backdrop',config.entryBackdrop);
