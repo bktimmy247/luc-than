@@ -1,7 +1,7 @@
 import {startBrowser} from './qa-battle-readiness-browser.mjs';
 const browser=await startBrowser(), report={revision:process.env.GITHUB_SHA,runs:[]};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-try { for(const [width,height] of [[390,844],[320,740],[1280,800]]) {
+try { for(const [width,height] of [[390,844],[320,740],[620,930],[1280,800]]) {
  const page=await browser.page(width,height,1), row={width,height,checks:[]}; report.runs.push(row);
  try {
   await page.send('Page.navigate',{url:browser.origin+'/'});
@@ -20,6 +20,17 @@ try { for(const [width,height] of [[390,844],[320,740],[1280,800]]) {
     await page.click('[data-roster-nav="team"]');await pause(150);
     row.checks.push({name:'roster assist navigation works',ok:await page.evaluate('ST.screen==="team" && document.getElementById("hvHeroRosterV4").hidden')});
     await page.evaluate('navTo("heroes")');await pause(100);
+   }
+   if(route==='team') {
+    await page.click('[data-assist="gear"] span');await pause(200);
+    row.checks.push({name:'assist equipment opens',ok:await page.evaluate('document.querySelector("#hvGearRoot [data-gear-view=board]").classList.contains("is-active")')});
+    await page.click('[data-gear-wheel]');await pause(200);
+   }
+   if(route==='campaign') {
+    await page.click('.cs-chest-fab');await pause(200);
+    row.checks.push({name:'afk reward sheet opens',ok:await page.evaluate('!!document.querySelector("#hvCampaignScene dialog[open]")')});
+    await page.click('#hvCampaignScene dialog[open] .cs-sheet-close');await pause(150);
+    row.checks.push({name:'afk reward sheet closes',ok:await page.evaluate('!document.querySelector("#hvCampaignScene dialog[open]")')});
    }
    const shot=await page.send('Page.captureScreenshot',{format:'jpeg',quality:80});
    console.log('UI_POLISH_IMAGE:'+width+':'+route+':'+shot.data);
