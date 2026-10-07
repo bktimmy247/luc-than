@@ -14,6 +14,12 @@ jobs:
         with: {node-version: 22}
       - run: npm ci
       - run: npm run build
+      - run: node --test --test-concurrency=1 tests/*.test.mjs
       - run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node scripts/qa-entry-transition.mjs
+      - name: Entry re-entry and skip regression
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-formation-entry-p0.mjs
+          node scripts/qa-instant-skip-host.mjs
