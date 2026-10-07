@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../scripts/ios-audio-unlock-patch.mjs',import.meta.url),'utf8');
 const manager=source.match(/const manager = String.raw`<script[^>]*>([\s\S]*?)<\/script>`;/)[1];
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-function fixture({parent,blocked=false,holdResume=false}={}){
+function fixture({parent,blocked=false,holdResume=false,fetchAudio}={}){
   const sources=[],contexts=[],listeners={},pending=[];
   let allowed=!blocked,gesture=false;
   class Context{
@@ -24,7 +24,7 @@ function fixture({parent,blocked=false,holdResume=false}={}){
   }
   const window={AudioContext:Context};window.parent=parent||window;
   const document={documentElement:{dataset:{}},visibilityState:'visible',addEventListener(t,f){listeners[t]=f;}};
-  vm.runInNewContext(manager,{window,document,fetch:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)}),console,setTimeout,clearTimeout});
+  vm.runInNewContext(manager,{window,document,fetch:fetchAudio|| (async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})),console,setTimeout,clearTimeout});
   return {window,bus:window.HonVietAudio,contexts,sources,document,listeners,
     async gesture(){gesture=true;listeners.pointerdown?.();gesture=false;await tick();},
     allow(){allowed=true;}};
@@ -111,4 +111,14 @@ test('a later gesture does not replay a completed result sting',async()=>{
   f.bus.music().source.onended();const count=f.sources.filter(s=>s.started&&s.buffer?.duration===3).length;
   await f.gesture();assert.equal(f.bus.music(),null);
   assert.equal(f.sources.filter(s=>s.started&&s.buffer?.duration===3).length,count);
+});
+
+test('queued screen retains its fallback when the primary audio file cannot load',async()=>{
+  const f=routeFixture({blocked:true,fetchAudio:async url=>({ok:url!=='hero.mp3',status:404,arrayBuffer:async()=>new ArrayBuffer(1)})});
+  await f.c.playBgm('hero');await f.gesture();await tick();
+  assert.equal(f.bus.music().url,'hero-fallback.mp3');assert.equal(f.plays.length,0);
+});
+test('unsupported Web Audio keeps the original media fallback usable',async()=>{
+  const f=routeFixture();f.window.HonVietAudio=null;
+  assert.equal(await f.c.playBgm('hero'),true);assert.deepEqual(f.plays,['hero.mp3']);
 });

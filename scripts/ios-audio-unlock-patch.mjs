@@ -76,9 +76,11 @@ const manager = String.raw`<script id="honviet-ios-audio-unlock">
       // Always call resume synchronously in this gesture. An earlier call
       // outside a gesture may still be pending and must not swallow this one.
       resumed=c.state==='running'?Promise.resolve():c.resume();
+    }catch(_e){return Promise.resolve(false);}
+    try{
       const b=c.createBuffer(1,1,22050),s=c.createBufferSource();
       s.buffer=b;s.connect(c.destination);s.onended=()=>s.disconnect();s.start(0);
-    }catch(_e){return Promise.resolve(false);}
+    }catch(_e){}
     const settled=()=>{
       const wasUnlocked=unlocked;
       unlocked=c.state==='running';
