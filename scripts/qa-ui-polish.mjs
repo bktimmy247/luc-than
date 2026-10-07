@@ -1,0 +1,31 @@
+import {startBrowser} from './qa-battle-readiness-browser.mjs';
+const browser=await startBrowser(), report={revision:process.env.GITHUB_SHA,runs:[]};
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+try { for(const [width,height] of [[390,844],[320,740],[1280,800]]) {
+ const page=await browser.page(width,height,1), row={width,height,checks:[]}; report.runs.push(row);
+ try {
+  await page.send('Page.navigate',{url:browser.origin+'/'});
+  await page.wait('typeof navTo==="function" && !!document.getElementById("hvLoginContinue")');
+  await page.click('#hvLoginContinue');await page.wait('document.getElementById("hvLoginRoot").hidden');
+  for(const route of ['hub','heroes','team','campaign']) {
+   if(route!=='hub') await page.evaluate('navTo('+JSON.stringify(route)+')');
+   await pause(route==='campaign'?2300:800);
+   const snapshot=await page.evaluate(`(()=>{const sel=${JSON.stringify({hub:'#hubScreen',heroes:'#hvHeroRosterV4',team:'#hvGearRoot',campaign:'#hvCampaignScene'})}[${JSON.stringify(route)}],root=document.querySelector(sel);return {route:ST.screen,visible:!!root&&root.getBoundingClientRect().height>0,overflow:document.documentElement.scrollWidth>innerWidth,buttons:root?.querySelectorAll('button').length||0};})()`);
+   row.checks.push({name:route+' route',ok:snapshot.route===route&&snapshot.visible&&!snapshot.overflow,snapshot});
+   if(route==='heroes') {
+    const controls=await page.evaluate(`Array.from(document.querySelectorAll('#hvHeroRosterV4 .v4-tab,#hvHeroRosterV4 .v4-filter button,#hvHeroRosterV4 select')).map(e=>{const r=e.getBoundingClientRect();return {label:e.getAttribute('aria-label')||e.textContent,width:r.width,height:r.height};})`);
+    row.controls=controls;row.checks.push({name:'roster controls at least 44px',ok:controls.length>=12&&controls.every(c=>c.width>=44&&c.height>=44)});
+    await page.click('[data-roster-scope="all"]');
+    row.checks.push({name:'catalog tab works',ok:await page.evaluate('document.querySelector("[data-roster-scope=all]").getAttribute("aria-pressed")==="true"')});
+    await page.click('[data-roster-nav="team"]');await pause(150);
+    row.checks.push({name:'roster assist navigation works',ok:await page.evaluate('ST.screen==="team" && document.getElementById("hvHeroRosterV4").hidden')});
+    await page.evaluate('navTo("heroes")');await pause(100);
+   }
+   const shot=await page.send('Page.captureScreenshot',{format:'jpeg',quality:80});
+   console.log('UI_POLISH_IMAGE:'+width+':'+route+':'+shot.data);
+  }
+  row.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails.exception?.description||e.params.exceptionDetails.text);
+  row.ok=row.checks.every(x=>x.ok)&&!row.exceptions.length;
+ }catch(e){row.ok=false;row.error=String(e.stack||e);}finally{await page.close();}
+}}finally{await browser.close();}
+report.ok=report.runs.every(r=>r.ok);console.log('UI_POLISH_REPORT:'+JSON.stringify(report));if(!report.ok)process.exitCode=1;
