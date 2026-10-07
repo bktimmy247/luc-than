@@ -15,6 +15,8 @@ try { for(const [width,height] of [[390,844],[320,740],[620,930],[1280,800]]) {
    if(route==='heroes') {
     const controls=await page.evaluate(`Array.from(document.querySelectorAll('#hvHeroRosterV4 .v4-tab,#hvHeroRosterV4 .v4-filter button,#hvHeroRosterV4 select')).map(e=>{const r=e.getBoundingClientRect();return {label:e.getAttribute('aria-label')||e.textContent,width:r.width,height:r.height};})`);
     row.controls=controls;row.checks.push({name:'roster controls at least 44px',ok:controls.length>=12&&controls.every(c=>c.width>=44&&c.height>=44)});
+    row.grid=await page.evaluate(`(()=>{const g=document.querySelector('#hvHeroRosterV4 .v4-grid'),r=g.getBoundingClientRect();return {client:g.clientWidth,scroll:g.scrollWidth,columns:getComputedStyle(g).gridTemplateColumns,cards:Array.from(g.querySelectorAll('.v4-card')).slice(0,4).map(c=>{const b=c.getBoundingClientRect();return {left:b.left,right:b.right,width:b.width,inside:b.left>=r.left&&b.right<=r.right};})};})()`);
+    row.checks.push({name:'all four roster columns inside viewport',ok:row.grid.scroll<=row.grid.client+1&&row.grid.cards.every(c=>c.inside)});
     await page.click('[data-roster-scope="all"]');
     row.checks.push({name:'catalog tab works',ok:await page.evaluate('document.querySelector("[data-roster-scope=all]").getAttribute("aria-pressed")==="true"')});
     await page.click('[data-roster-nav="team"]');await pause(150);
@@ -22,11 +24,13 @@ try { for(const [width,height] of [[390,844],[320,740],[620,930],[1280,800]]) {
     await page.evaluate('navTo("heroes")');await pause(100);
    }
    if(route==='team') {
-    await page.click('[data-assist="gear"] span');await pause(200);
+    await page.click('[data-assist="gear"] small');await pause(200);
     row.checks.push({name:'assist equipment opens',ok:await page.evaluate('document.querySelector("#hvGearRoot [data-gear-view=board]").classList.contains("is-active")')});
     await page.click('[data-gear-wheel]');await pause(200);
+    row.checks.push({name:'equipment back returns to assist wheel',ok:await page.evaluate('ST.screen==="team"&&!document.getElementById("hvGearRoot").hidden&&document.querySelector("#hvGearRoot [data-gear-view=wheel]").classList.contains("is-active")')});
    }
    if(route==='campaign') {
+    row.dock=await page.evaluate(`(()=>{const e=document.querySelector('#hvCampaignScene .cs-dock');return {background:getComputedStyle(e).backgroundImage,color:getComputedStyle(e.querySelector('button')).color};})()`);
     await page.click('.cs-chest-fab');await pause(200);
     row.checks.push({name:'afk reward sheet opens',ok:await page.evaluate('!!document.querySelector("#hvCampaignScene dialog[open]")')});
     await page.click('#hvCampaignScene dialog[open] .cs-sheet-close');await pause(150);

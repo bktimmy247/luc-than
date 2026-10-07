@@ -19,14 +19,19 @@
 #hvHeroRosterV4 .v4-filter button{flex:0 0 44px;width:44px;height:44px;min-width:44px;min-height:44px;border:1px solid #cfb982;background:#fffaf0;font-size:17px;box-shadow:inset 0 1px #fff}
 #hvHeroRosterV4 .v4-filter button.active{outline:0;background:#f0d394;border:2px solid #a87c32;box-shadow:inset 0 0 0 2px #fff5d8}
 #hvHeroRosterV4 .v4-grid{gap:10px;padding:12px 12px 18px;grid-auto-rows:minmax(154px,auto);scroll-padding:12px;scrollbar-width:thin;scrollbar-color:#bda579 transparent;overscroll-behavior-y:contain}
+#hvHeroRosterV4 .v4-grid{box-sizing:border-box!important;width:100%!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;column-gap:10px!important;padding-inline:12px!important}
+#hvHeroRosterV4 .v4-card{box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important}
 #hvHeroRosterV4 .v4-card{min-height:154px;border-radius:9px;box-shadow:0 0 0 1px #a47a32,inset 0 0 0 1px #fff5d8,0 3px 6px #68481c22}
 #hvHeroRosterV4 .v4-veil{height:42%;padding:0 3px 6px;background:linear-gradient(transparent,#f9e5bda8 34%,#ecd098f5 73%)}
 #hvHeroRosterV4 .v4-cardname{font-size:11px;font-weight:750;line-height:1.22;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:27px;overflow:hidden;text-shadow:0 1px #fff1cf}
 #hvHeroRosterV4 .v4-level{font-size:10px;right:5px;top:6px}
 #hvHeroRosterV4 .v4-dock,#hvCampaignScene .cs-dock{background:linear-gradient(#3c5e50,#213c33);border-top:1px solid #c7a45d;box-shadow:0 -3px 10px #243f3220;padding-top:6px}
+#hvHeroRosterV4 .v4-dock,#hvCampaignScene .cs-dock{background:linear-gradient(#3c5e50,#213c33)!important}
 #hvHeroRosterV4 .v4-dock button,#hvCampaignScene .cs-dock button{min-height:60px;font-size:11px;line-height:1.35;color:#f3e7ca;border-radius:8px;padding:2px 0;touch-action:manipulation}
 #hvHeroRosterV4 .v4-dock [aria-current],#hvCampaignScene .cs-dock [aria-current]{color:#ffe1a0;background:linear-gradient(#d0ad5a35,#d0ad5a09);box-shadow:inset 0 2px #d9b86a;font-weight:800}
 #hvGearRoot [data-gear-view="wheel"]>.hv-gear-top{min-height:62px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top))}
+/* The gear header owns Back. The global home shortcut otherwise covers it. */
+body:has(#hvGearRoot.is-open:not([hidden])) #hvHubBackChip{display:none!important}
 #hvGearRoot [data-gear-view="wheel"]>.hv-gear-top>b{font:700 20px Georgia,"Times New Roman",serif;letter-spacing:.02em}
 #hvGearRoot .hv-gear-back{min-width:44px;min-height:44px;border:1px solid #b89455;border-radius:10px;font-size:26px}
 #hvGearRoot [data-gear-view="wheel"] .hv-gear-back{background:#fff8e7;color:#684b27;box-shadow:inset 0 1px #fff}
