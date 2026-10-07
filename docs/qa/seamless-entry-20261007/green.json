@@ -1,0 +1,26 @@
+{
+  "revision": "88b78e4861c89073438abb40db9e419b2813239c",
+  "runs": [
+    {
+      "name": "desktop",
+      "progressed": true,
+      "introSeen": false,
+      "fullscreenLoaderSeen": false,
+      "exceptions": [],
+      "paths": [
+        "/"
+      ]
+    },
+    {
+      "name": "ipad",
+      "progressed": true,
+      "introSeen": false,
+      "fullscreenLoaderSeen": false,
+      "exceptions": [],
+      "paths": [
+        "/",
+        "/battle.html"
+      ]
+    }
+  ]
+}

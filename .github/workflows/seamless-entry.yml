@@ -1,0 +1,25 @@
+name: Seamless entry QA
+on:
+  push:
+    branches: ['fix/seamless-battle-entry-20261007']
+    paths: ['scripts/**','src/**','tests/**','.github/workflows/seamless-entry.yml']
+permissions: {contents: read}
+jobs:
+  entry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm run build
+      - run: node --test --test-concurrency=1 tests/*.test.mjs
+      - run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-entry-transition.mjs
+      - name: Entry re-entry and skip regression
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-formation-entry-p0.mjs
+          node scripts/qa-instant-skip-host.mjs
