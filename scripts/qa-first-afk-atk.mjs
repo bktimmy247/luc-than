@@ -7,7 +7,7 @@ if(html.split(anchor).length!==2)throw Error('scene tick observation anchor drif
 writeFileSync(file,html.replace(anchor,()=>`
 window.__firstAfkSnapshot=()=>{
  const squad=savedSceneSquad(),farm=sampleCampaignFarm(sceneState.farmTime,squad,false,farmAttackSpecs,sceneState.world);
- return {active:sceneState.active,time:sceneState.farmTime,ready:sceneState.farmReady,
+ return {active:sceneState.active,time:sceneState.farmTime,ready:sceneState.farmReady,cache:sceneResourceCache.inspect(),
  actors:farm?.actors.map(a=>({id:a.id,art:campaignActorArtId(a.id),attackTime:a.attackTime,
  castTime:campaignFarmActorPose(a,sceneState.width,sceneState.height,farm).castTime,
  start:a.engageAt,duration:a.duration,hasAttack:!!farmAttackSpecs[campaignActorArtId(a.id)]}))||[]};

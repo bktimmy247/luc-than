@@ -439,6 +439,9 @@ function drawScene(time) {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   const preparing = Boolean(sceneState.draft);
+  // Keep every farm sprite on the held presentation clock. Wall-time idle
+  // pages otherwise keep entering the decode queue while first ATK is waiting.
+  const presentationTime = preparing ? time : sceneState.farmTime;
   // Only the visual farm clock waits. AFK accrual still uses its domain clock.
   sceneState.farmReady=true;
   const enemies = preparing ? preparationEnemies() : [];
@@ -476,9 +479,9 @@ function drawScene(time) {
       const attackImage=attackSprite?imageForScene(attackSprite.spec.src,attackSprite.spec):null;
       const readyAttack=attackImage?.complete&&attackImage.naturalWidth>0;
       if(attack&&!readyAttack)sceneState.farmReady=false;
-      const preparation=preparing||farm?.phase!=='march'?preparationSpriteFor(pick,time):null;
+      const preparation=preparing||farm?.phase!=='march'?preparationSpriteFor(pick,presentationTime):null;
       const running=pose?.moving||farm?.phase==='march';
-      const runBase=running?specForAfk(pick):null,runSprite=runBase&&farmRunPacks[artId]?campaignPagedSprite(runBase,farmRunPacks[artId],(time%(runBase.frames*runBase.ms))):null;
+      const runBase=running?specForAfk(pick):null,runSprite=runBase&&farmRunPacks[artId]?campaignPagedSprite(runBase,farmRunPacks[artId],(presentationTime%(runBase.frames*runBase.ms))):null;
       const spec=readyAttack?attackSprite.spec:running?(runSprite?.spec||runBase):preparation?.spec||spriteSpecs[artId];
       const enemyArt = pick.enemy && !spec ? preparationEnemyArt(pick, enemies) : null;
       let drawSpec = spec;
@@ -505,7 +508,7 @@ function drawScene(time) {
       }
       if ((pose && pose.facing < 0) || pick.enemy) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
       if (drawSpec) {
-        const frame = drawSpec.frameIndex ?? frameAt(drawSpec, readyAttack ? pose.castTime : time), scale = bodyH / drawSpec.body;
+        const frame = drawSpec.frameIndex ?? frameAt(drawSpec, readyAttack ? pose.castTime : presentationTime), scale = bodyH / drawSpec.body;
         const sx = frame % drawSpec.cols * (drawSpec.strideW || drawSpec.cellW) + (drawSpec.pad || 0);
         const sy = Math.floor(frame / drawSpec.cols) * (drawSpec.strideH || drawSpec.cellH) + (drawSpec.pad || 0);
         const registration=drawSpec.registration||{},registeredScale=registration.scale||1;
@@ -977,3 +980,4 @@ function bootCampaignScene() {
   });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootCampaignScene, { once: true }); else bootCampaignScene();
+
