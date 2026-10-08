@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../scripts/ios-audio-unlock-patch.mjs',import.meta.url),'utf8');
 const manager=source.match(/const manager = String.raw`<script[^>]*>([\s\S]*?)<\/script>`;/)[1];
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
-function fixture({parent,blocked=false,holdResume=false,fetchAudio}={}){
+function fixture({parent,blocked=false,holdResume=false,fetchAudio,audioSession}={}){
   const sources=[],contexts=[],listeners={},pending=[];
   let allowed=!blocked,gesture=false;
   class Context{
@@ -22,7 +22,7 @@ function fixture({parent,blocked=false,holdResume=false,fetchAudio}={}){
     createBufferSource(){const s={context:this,connect(){},disconnect(){},start(){this.started=true;},stop(){this.stopped=true;}};sources.push(s);return s;}
     createGain(){return {gain:{value:1,setValueAtTime(v){this.value=v;},linearRampToValueAtTime(v){this.value=v;},cancelScheduledValues(){}},connect(){},disconnect(){}};}
   }
-  const window={AudioContext:Context};window.parent=parent||window;
+  const window={AudioContext:Context,navigator:{audioSession}};window.parent=parent||window;
   const document={documentElement:{dataset:{}},visibilityState:'visible',addEventListener(t,f){listeners[t]=f;}};
   vm.runInNewContext(manager,{window,document,fetch:fetchAudio|| (async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})),console,setTimeout,clearTimeout});
   return {window,bus:window.HonVietAudio,contexts,sources,document,listeners,
@@ -121,4 +121,21 @@ test('queued screen retains its fallback when the primary audio file cannot load
 test('unsupported Web Audio keeps the original media fallback usable',async()=>{
   const f=routeFixture();f.window.HonVietAudio=null;
   assert.equal(await f.c.playBgm('hero'),true);assert.deepEqual(f.plays,['hero.mp3']);
+});
+
+
+ test('first audio unlock requests media playback for iPhone silent mode',async()=>{
+  const session={type:'auto'},f=fixture({blocked:true,audioSession:session});
+  assert.equal(session.type,'auto','do not claim media session before user interaction');
+  await f.gesture();
+  assert.equal(session.type,'playback');
+  assert.equal(f.bus.isUnlocked(),true);
+  assert.equal(f.contexts.length,1);
+});
+test('unsupported or rejected Audio Session API keeps existing unlock working',async()=>{
+  const session={get type(){return 'auto';},set type(_){throw new Error('unsupported');}};
+  for(const audioSession of [undefined,session]){
+    const f=fixture({blocked:true,audioSession});await f.gesture();
+    assert.equal(f.bus.isUnlocked(),true);
+  }
 });
