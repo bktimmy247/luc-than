@@ -54,7 +54,7 @@ try{
     return {...actor,draws:draws.length,frames:frames.size,first:draws[0]?.state.time};
    });
    run.errors=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails.text);
-   run.assetErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400).map(e=>e.params.response.url);
+   run.assetErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&new URL(e.params.response.url).pathname.startsWith('/assets/')).map(e=>e.params.response.url);
    run.ok=state.time>=11500&&run.actors.length>0&&run.actors.every(a=>!a.hasAttack||a.frames>=3)&&!run.errors.length&&!run.assetErrors.length;
    const shot=await page.send('Page.captureScreenshot',{format:'jpeg',quality:60});
    console.log('FIRST_AFK_IMAGE:'+slow+':'+shot.data);

@@ -1,0 +1,407 @@
+{
+  "revision": "cde5d14bb2125693584789c19c90fde0bb40690a",
+  "runs": [
+    {
+      "slow": false,
+      "initial": {
+        "active": true,
+        "time": 0,
+        "ready": true,
+        "actors": [
+          {
+            "id": "ong_hang_pho",
+            "art": "ong_hang_pho",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6200,
+            "duration": 3200,
+            "hasAttack": true
+          },
+          {
+            "id": "dinh_loi",
+            "art": "dinh_loi",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6310,
+            "duration": 4700,
+            "hasAttack": true
+          },
+          {
+            "id": "co_dao_ganh_hoi",
+            "art": "co_dao_ganh_hoi",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6420,
+            "duration": 1200,
+            "hasAttack": false
+          },
+          {
+            "id": "thay_mo",
+            "art": "thay_mo",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6530,
+            "duration": 6700,
+            "hasAttack": true
+          },
+          {
+            "id": "lac_yen",
+            "art": "lac_yen",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6640,
+            "duration": 1200,
+            "hasAttack": false
+          },
+          {
+            "id": "cung_thu_tre",
+            "art": "cung_thu_tre",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6750,
+            "duration": 1200,
+            "hasAttack": false
+          }
+        ]
+      },
+      "final": {
+        "active": true,
+        "time": 11982.8,
+        "ready": true,
+        "actors": [
+          {
+            "id": "ong_hang_pho",
+            "art": "ong_hang_pho",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6200,
+            "duration": 3200,
+            "hasAttack": true
+          },
+          {
+            "id": "dinh_loi",
+            "art": "dinh_loi",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6310,
+            "duration": 4700,
+            "hasAttack": true
+          },
+          {
+            "id": "co_dao_ganh_hoi",
+            "art": "co_dao_ganh_hoi",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6420,
+            "duration": 1200,
+            "hasAttack": false
+          },
+          {
+            "id": "thay_mo",
+            "art": "thay_mo",
+            "attackTime": 5452.799999999999,
+            "castTime": 5102.799999999999,
+            "start": 6530,
+            "duration": 6700,
+            "hasAttack": true
+          },
+          {
+            "id": "lac_yen",
+            "art": "lac_yen",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6640,
+            "duration": 1200,
+            "hasAttack": false
+          },
+          {
+            "id": "cung_thu_tre",
+            "art": "cung_thu_tre",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6750,
+            "duration": 1200,
+            "hasAttack": false
+          }
+        ]
+      },
+      "actors": [
+        {
+          "id": "ong_hang_pho",
+          "art": "ong_hang_pho",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6200,
+          "duration": 3200,
+          "hasAttack": true,
+          "draws": 85,
+          "frames": 61,
+          "first": 6583.1
+        },
+        {
+          "id": "dinh_loi",
+          "art": "dinh_loi",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6310,
+          "duration": 4700,
+          "hasAttack": true,
+          "draws": 143,
+          "frames": 64,
+          "first": 6683
+        },
+        {
+          "id": "co_dao_ganh_hoi",
+          "art": "co_dao_ganh_hoi",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6420,
+          "duration": 1200,
+          "hasAttack": false,
+          "draws": 0,
+          "frames": 0
+        },
+        {
+          "id": "thay_mo",
+          "art": "thay_mo",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6530,
+          "duration": 6700,
+          "hasAttack": true,
+          "draws": 182,
+          "frames": 82,
+          "first": 6883
+        },
+        {
+          "id": "lac_yen",
+          "art": "lac_yen",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6640,
+          "duration": 1200,
+          "hasAttack": false,
+          "draws": 0,
+          "frames": 0
+        },
+        {
+          "id": "cung_thu_tre",
+          "art": "cung_thu_tre",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6750,
+          "duration": 1200,
+          "hasAttack": false,
+          "draws": 0,
+          "frames": 0
+        }
+      ],
+      "errors": [],
+      "assetErrors": [
+        "http://127.0.0.1:39609/api/health"
+      ],
+      "ok": false
+    },
+    {
+      "slow": true,
+      "initial": {
+        "active": true,
+        "time": 0,
+        "ready": true,
+        "actors": [
+          {
+            "id": "ong_hang_pho",
+            "art": "ong_hang_pho",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6200,
+            "duration": 3200,
+            "hasAttack": true
+          },
+          {
+            "id": "dinh_loi",
+            "art": "dinh_loi",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6310,
+            "duration": 4700,
+            "hasAttack": true
+          },
+          {
+            "id": "co_dao_ganh_hoi",
+            "art": "co_dao_ganh_hoi",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6420,
+            "duration": 1200,
+            "hasAttack": false
+          },
+          {
+            "id": "thay_mo",
+            "art": "thay_mo",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6530,
+            "duration": 6700,
+            "hasAttack": true
+          },
+          {
+            "id": "lac_yen",
+            "art": "lac_yen",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6640,
+            "duration": 1200,
+            "hasAttack": false
+          },
+          {
+            "id": "cung_thu_tre",
+            "art": "cung_thu_tre",
+            "attackTime": -1,
+            "castTime": -1,
+            "start": 6750,
+            "duration": 1200,
+            "hasAttack": false
+          }
+        ]
+      },
+      "final": {
+        "active": true,
+        "time": 6888.100000000006,
+        "ready": false,
+        "actors": [
+          {
+            "id": "ong_hang_pho",
+            "art": "ong_hang_pho",
+            "attackTime": 688.1000000000058,
+            "castTime": 338.1000000000058,
+            "start": 6200,
+            "duration": 3200,
+            "hasAttack": true
+          },
+          {
+            "id": "dinh_loi",
+            "art": "dinh_loi",
+            "attackTime": 578.1000000000058,
+            "castTime": 228.10000000000582,
+            "start": 6310,
+            "duration": 4700,
+            "hasAttack": true
+          },
+          {
+            "id": "co_dao_ganh_hoi",
+            "art": "co_dao_ganh_hoi",
+            "attackTime": 468.1000000000058,
+            "castTime": -1,
+            "start": 6420,
+            "duration": 1200,
+            "hasAttack": false
+          },
+          {
+            "id": "thay_mo",
+            "art": "thay_mo",
+            "attackTime": 358.1000000000058,
+            "castTime": 8.10000000000582,
+            "start": 6530,
+            "duration": 6700,
+            "hasAttack": true
+          },
+          {
+            "id": "lac_yen",
+            "art": "lac_yen",
+            "attackTime": 248.10000000000582,
+            "castTime": -1,
+            "start": 6640,
+            "duration": 1200,
+            "hasAttack": false
+          },
+          {
+            "id": "cung_thu_tre",
+            "art": "cung_thu_tre",
+            "attackTime": 138.10000000000582,
+            "castTime": -1,
+            "start": 6750,
+            "duration": 1200,
+            "hasAttack": false
+          }
+        ]
+      },
+      "actors": [
+        {
+          "id": "ong_hang_pho",
+          "art": "ong_hang_pho",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6200,
+          "duration": 3200,
+          "hasAttack": true,
+          "draws": 185,
+          "frames": 8,
+          "first": 6554.8000000000175
+        },
+        {
+          "id": "dinh_loi",
+          "art": "dinh_loi",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6310,
+          "duration": 4700,
+          "hasAttack": true,
+          "draws": 72,
+          "frames": 4,
+          "first": 6688.200000000012
+        },
+        {
+          "id": "co_dao_ganh_hoi",
+          "art": "co_dao_ganh_hoi",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6420,
+          "duration": 1200,
+          "hasAttack": false,
+          "draws": 0,
+          "frames": 0
+        },
+        {
+          "id": "thay_mo",
+          "art": "thay_mo",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6530,
+          "duration": 6700,
+          "hasAttack": true,
+          "draws": 0,
+          "frames": 0
+        },
+        {
+          "id": "lac_yen",
+          "art": "lac_yen",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6640,
+          "duration": 1200,
+          "hasAttack": false,
+          "draws": 0,
+          "frames": 0
+        },
+        {
+          "id": "cung_thu_tre",
+          "art": "cung_thu_tre",
+          "attackTime": -1,
+          "castTime": -1,
+          "start": 6750,
+          "duration": 1200,
+          "hasAttack": false,
+          "draws": 0,
+          "frames": 0
+        }
+      ],
+      "errors": [],
+      "assetErrors": [
+        "http://127.0.0.1:39609/api/health"
+      ],
+      "ok": false
+    }
+  ],
+  "ok": false
+}
