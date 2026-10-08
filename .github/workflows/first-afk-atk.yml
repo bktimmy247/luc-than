@@ -1,0 +1,19 @@
+name: First AFK attack QA
+on:
+  push:
+    branches: ['fix/first-afk-atk-20261008']
+permissions: {contents: read}
+jobs:
+  first-attack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm ci
+      - run: npm run build
+      - name: Cold first encounter, normal and slow network
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-first-afk-atk.mjs
