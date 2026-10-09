@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,copyFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,copyFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 export function patchKyVanBattle(input,runtime,meta){
  if(input.includes('/* HV_KY_VAN_V1 */'))return input;
@@ -22,7 +22,16 @@ export function patchKyVanBattle(input,runtime,meta){
  once('function splusEvent(event) {', "function splusEvent(event) {\n  if(event.type==='damage'){const u=getUnit(event.targetId);if(isKyVan(u)&&u.hp>0){setUnitState(u,'hurt',KY_VAN_META.clips.hit.durationMs);kyVanImage('hit');}}\n  if(event.type==='death'){const u=getUnit(event.targetId);if(isKyVan(u))kyVanImage('fall-die');}");
  return s;
 }
-export function installKyVan(root){const out=join(root,'dist'),p=join(out,'battle.html');writeFileSync(p,patchKyVanBattle(readFileSync(p,'utf8'),readFileSync(join(root,'src/runtime/ky-van.js'),'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/ky-van/runtime-meta.json'),'utf8'))));const host=join(out,'index.html');writeFileSync(host,patchKyVanHost(readFileSync(host,'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/ky-van/runtime-meta.json'),'utf8')),readFileSync(join(root,'src/ui/ky-van-detail.js'),'utf8')));copyFileSync(join(root,'ky-van-test.html'),join(out,'ky-van-test.html'));}
+export async function buildKyVanCampaignAssets(root){
+ const {default:sharp}=await import('sharp');
+ const base=join(root,'dist/assets/characters/ky-van'),out=join(base,'campaign');mkdirSync(out,{recursive:true});
+ for(const key of ['idle-0','idle-1','idle-2','idle-3','idle-4','idle-5','run','basic']){
+  const source=sharp(join(base,key+'.webp')),info=await source.metadata();
+  await source.resize(info.width/2,info.height/2).webp({quality:90,alphaQuality:100}).toFile(join(out,key+'.webp'));
+ }
+ await sharp(join(base,'idle-0.webp')).extract({left:0,top:0,width:480,height:440}).resize(240,220).webp({quality:90,alphaQuality:100}).toFile(join(out,'idle-poster.webp'));
+}
+export async function installKyVan(root){await buildKyVanCampaignAssets(root);const out=join(root,'dist'),p=join(out,'battle.html');writeFileSync(p,patchKyVanBattle(readFileSync(p,'utf8'),readFileSync(join(root,'src/runtime/ky-van.js'),'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/ky-van/runtime-meta.json'),'utf8'))));const host=join(out,'index.html');writeFileSync(host,patchKyVanHost(readFileSync(host,'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/ky-van/runtime-meta.json'),'utf8')),readFileSync(join(root,'src/ui/ky-van-detail.js'),'utf8')));copyFileSync(join(root,'ky-van-test.html'),join(out,'ky-van-test.html'));}
 
 export function patchKyVanHost(input,meta,detailRuntime){
  if(input.includes('ky_van:{slug:'))return input;
@@ -33,10 +42,10 @@ export function patchKyVanHost(input,meta,detailRuntime){
  const roster='"linh_dong","bach_dien"]';
  if(s.split(roster).length!==4)throw Error('Ky Van roster owners changed');
  if(meta&&detailRuntime){
-  const base={src:'assets/characters/ky-van/idle-0.webp',frames:meta.idle.frames,cols:4,cellW:480,cellH:440,pivot:240,foot:431,body:419,durations:meta.idle.frameDurationsMs};
-  const descriptor=key=>{const c=meta.clips[key];return {src:'assets/characters/ky-van/'+c.file,frames:c.frames,cols:c.cols,cellW:480,cellH:440,pivot:240,foot:431,body:419,ms:c.durationMs/c.frames};};
+  const base={src:'assets/characters/ky-van/campaign/idle-0.webp',frames:meta.idle.frames,cols:4,cellW:240,cellH:220,pivot:120,foot:215.5,body:209.5,durations:meta.idle.frameDurationsMs};
+  const descriptor=key=>{const c=meta.clips[key];return {src:'assets/characters/ky-van/campaign/'+c.file,frames:c.frames,cols:c.cols,cellW:240,cellH:220,pivot:120,foot:215.5,body:209.5,ms:c.durationMs/c.frames};};
   const pages=Array.from({length:6},(_,i)=>({...descriptor('idle-'+i),rows:Math.ceil(meta.clips['idle-'+i].frames/4)}));
-  const pack={pageFrames:16,pages,poster:{...pages[0],frameIndex:0}};
+  const pack={pageFrames:16,pages,poster:{...pages[0],src:'assets/characters/ky-van/campaign/idle-poster.webp',cols:1,rows:1,frames:1,frameIndex:0}};
   once('function preparationSpriteFor(pick, time) {','Object.assign(spriteSpecs,{ky_van:'+JSON.stringify(base)+'});\nObject.assign(preparationIdlePacks,{ky_van:'+JSON.stringify(pack)+'});\nfunction preparationSpriteFor(pick, time) {');
   once('function frameAt(spec, time) {','Object.assign(runSpecs,{ky_van:'+JSON.stringify(descriptor('run'))+'});\nObject.assign(farmAttackSpecs,{ky_van:'+JSON.stringify(descriptor('basic'))+'});\nfunction frameAt(spec, time) {');
   once("const id=String(value||'').replace(/-/g,'_');", "const id=String(value||'').replace(/-/g,'_');if(id==='hero_splus_ky_van')return 'ky_van';");
