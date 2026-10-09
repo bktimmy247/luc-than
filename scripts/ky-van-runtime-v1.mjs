@@ -14,10 +14,10 @@ export function patchKyVanBattle(input,runtime,meta){
  once('function drawSplusToken(context, unit, time) {','function drawSplusToken(context, unit, time) {\n  if(isKyVan(unit))return drawKyVanHero(context,unit,time);');
  once('    drawBachDienFx(ctx,time);','    drawBachDienFx(ctx,time);\n    drawKyVanFx(ctx,time);');
  once('function splusReset(){','function splusReset(){\n  cancelKyVanActions();');
- once('  async function performAction(actor, action, target) {',"  async function performAction(actor, action, target) {\n    if(isKyVan(actor)&&action==='skill')action='basic';");
+ once('  async function performAction(actor, action, target) {',"  async function performAction(actor, action, target) {\n    if(typeof isKyVan==='function'&&isKyVan(actor)&&action==='skill')action='basic';");
  once("const slots=typeof isLinhDong==='function'&&isLinhDong(actor)?", "const slots=isKyVan(actor)||typeof isLinhDong==='function'&&isLinhDong(actor)?");
  once('  const h=normalizeConfiguredHero(raw,index),kit=',"  if(raw&&/^(?:ky_van|ky-van)$/i.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_ky_van'};\n  const h=normalizeConfiguredHero(raw,index),kit=");
- once('    const authoredFallMs=isOngPho(unit)?', "    const authoredFallMs=isKyVan(unit)?KY_VAN_META.clips['fall-die'].durationMs:isOngPho(unit)?");
+ once('    const authoredFallMs=isOngPho(unit)?', "    const authoredFallMs=typeof isKyVan==='function'&&isKyVan(unit)?KY_VAN_META.clips['fall-die'].durationMs:isOngPho(unit)?");
  once('function splusEvent(event) {', "function splusEvent(event) {\n  if(event.type==='damage'){const u=getUnit(event.targetId);if(isKyVan(u)&&u.hp>0){setUnitState(u,'hurt',KY_VAN_META.clips.hit.durationMs);kyVanImage('hit');}}\n  if(event.type==='death'){const u=getUnit(event.targetId);if(isKyVan(u))kyVanImage('fall-die');}");
  return s;
 }
