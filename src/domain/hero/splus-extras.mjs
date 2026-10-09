@@ -1,3 +1,4 @@
+import {KY_VAN_HERO} from './ky-van.mjs';
 // Authored S+ extras live outside the locked 42-hero / 7-per-element grid.
 // Bạch Diện is Tướng 03 S+ by owner bible 15/09; Canvas Sprite Runtime pack TKT-0154.
 
@@ -35,6 +36,7 @@ const bachDienSkills = Object.freeze({
 const skill = (slot, id, cost, cooldown) => Object.freeze({ ...bachDienSkills[slot], id, cost, cooldown });
 
 export const SPLUS_EXTRA_HEROES = Object.freeze([
+  KY_VAN_HERO,
   Object.freeze({
     id: 'hero_splus_bach_dien',
     key: 'bach_dien',
@@ -90,6 +92,7 @@ export const BACH_DIEN_ALIASES = Object.freeze({
 export function resolveSplusExtraId(id) {
   const raw = String(id || '').trim();
   if (!raw) return '';
+  if (/^(?:hero_splus_)?ky[_-]van$/i.test(raw)) return 'hero_splus_ky_van';
   if (Object.hasOwn(BACH_DIEN_ALIASES, raw)) return BACH_DIEN_ALIASES[raw];
   const lower = raw.toLowerCase();
   if (Object.hasOwn(BACH_DIEN_ALIASES, lower)) return BACH_DIEN_ALIASES[lower];
@@ -97,3 +100,4 @@ export function resolveSplusExtraId(id) {
   if (Object.hasOwn(BACH_DIEN_ALIASES, underscored)) return BACH_DIEN_ALIASES[underscored];
   return raw;
 }
+
