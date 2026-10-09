@@ -24,6 +24,7 @@ try{for(const [width,height]of [[390,844],[1280,800]]){
   await page.evaluate(`window.name='hvBattleConfig:'+encodeURIComponent(JSON.stringify({...JSON.parse(document.getElementById('battleFrame').dataset.config),embedded:false}))`);
   await page.send('Page.navigate',{url:browser.origin+'/battle.html?qaPhase01=1'});
   await page.wait('window.__HON_VIET__?.getUnits().length===12&&__kyDraws.length>8');
+  await page.click('#startBattle');await page.wait('__HON_VIET__.getState().mode==="battle"');await pause(400);
   run.battle=await page.evaluate(`(()=>{const canvas=document.querySelector('canvas'),r=canvas.getBoundingClientRect();return {width:r.width,height:r.height,display:getComputedStyle(canvas).display,draws:__kyDraws.length};})()`);
   await shot(page,'battle-'+width);
   run.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails.exception?.description||e.params.exceptionDetails.text);
