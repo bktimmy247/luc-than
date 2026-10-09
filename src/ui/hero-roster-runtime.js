@@ -126,16 +126,19 @@
     const startLucIdle = startLucAnhDetailIdle;
     const startLinhIdle = typeof startLinhDongDetailIdle === 'function' ? startLinhDongDetailIdle : null;
     const startBachIdle = typeof startBachDienDetailIdle === 'function' ? startBachDienDetailIdle : null;
+    const startKyIdle = typeof startKyVanDetailIdle === 'function' ? startKyVanDetailIdle : null;
     if (canvas) {
       startLucAnhDetailIdle = () => {};
       if (startLinhIdle) startLinhDongDetailIdle = () => {};
       if (startBachIdle) startBachDienDetailIdle = () => {};
+      if (startKyIdle) startKyVanDetailIdle = () => {};
     }
     try { baseDetail(id); }
     finally {
       startLucAnhDetailIdle = startLucIdle;
       if (startLinhIdle) startLinhDongDetailIdle = startLinhIdle;
       if (startBachIdle) startBachDienDetailIdle = startBachIdle;
+      if (startKyIdle) startKyVanDetailIdle = startKyIdle;
     }
     if (canvas) {
       const next = document.getElementById(canvas.id);

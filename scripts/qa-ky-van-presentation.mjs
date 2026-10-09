@@ -15,15 +15,15 @@ try{for(const [width,height]of [[390,844],[1280,800]]){
   await page.wait('__kyDraws.filter(x=>x.canvas==="kyVanDetailIdle").length>8');await pause(400);
   run.detail=await page.evaluate(`(()=>{const cv=document.getElementById('kyVanDetailIdle'),stage=cv.parentElement,r=cv.getBoundingClientRect(),s=stage.getBoundingClientRect(),name=stage.querySelector('.hsnm')?.getBoundingClientRect();return {frames:new Set(__kyDraws.filter(x=>x.canvas==='kyVanDetailIdle').map(x=>x.src+':'+x.cell)).size,bounds:{x:r.x,y:r.y,width:r.width,height:r.height},contained:r.left>=s.left&&r.right<=s.right&&r.top>=s.top&&r.bottom<=s.bottom,titleBelow:!name||name.top>=r.bottom,posterHidden:getComputedStyle(stage.querySelector('.hsava')).display==='none'};})()`);
   await shot(page,'detail-'+width);
-  await page.click('#hvHeroDetailRoot [data-hd-close]');await page.evaluate(`navTo('campaign')`);await page.wait('sceneState.active');
+  await page.click('#hvHeroDetailRoot [data-hd-close]');await page.evaluate(`navTo('campaign')`);await page.wait('!!document.querySelector("#hvCampaignScene")&&!document.querySelector("#hvCampaignScene").hidden');
   await pause(14000);
-  run.afk=await page.evaluate(`({squad:savedSceneSquad().map(x=>x.id),frames:new Set(__kyDraws.filter(x=>x.src.includes('/campaign/')).map(x=>x.src+':'+x.cell)).size,clips:[...new Set(__kyDraws.filter(x=>x.src.includes('/campaign/')).map(x=>x.src.split('/').pop()))]})`);await shot(page,'afk-'+width);
+  run.afk=await page.evaluate(`({squad:document.querySelector('#hvCampaignScene canvas')?.getAttribute('aria-label')||'',frames:new Set(__kyDraws.filter(x=>x.src.includes('/campaign/')).map(x=>x.src+':'+x.cell)).size,clips:[...new Set(__kyDraws.filter(x=>x.src.includes('/campaign/')).map(x=>x.src.split('/').pop()))]})`);await shot(page,'afk-'+width);
   await page.send('Page.navigate',{url:browser.origin+'/ky-van-test.html'});await page.wait('window.__SKILL_TEST_QA__?.ready');await pause(800);await shot(page,'battle-'+width);
   await page.click('[data-action="ultimate"]');await page.wait('window.__SKILL_TEST_QA__?.lastRun?.phase==="complete"',30000);
   run.ultimate=await page.evaluate('window.__SKILL_TEST_QA__.lastRun');
   run.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails.exception?.description||e.params.exceptionDetails.text);
   run.assetErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&new URL(e.params.response.url).pathname.startsWith('/assets/')).map(e=>e.params.response.url);
-  run.ok=run.detail.frames>1&&run.detail.contained&&run.detail.titleBelow&&run.detail.posterHidden&&run.afk.frames>2&&run.afk.squad.includes('ky_van')&&!run.exceptions.length&&!run.assetErrors.length;
+  run.ok=run.detail.frames>1&&run.detail.contained&&run.detail.titleBelow&&run.detail.posterHidden&&run.afk.frames>2&&run.afk.squad.includes('Kỷ Vân')&&!run.exceptions.length&&!run.assetErrors.length;
  }catch(error){run.ok=false;run.error=String(error.stack||error);}finally{await page.close();}
 }}finally{await browser.close();}
 const report={revision:process.env.GITHUB_SHA,runs,ok:runs.every(x=>x.ok),physicalIphone:'NOT_RUN'};writeFileSync(out+'/report.json',JSON.stringify(report,null,2));console.log('KY_VAN_REPORT:'+JSON.stringify(report));if(!report.ok)process.exitCode=1;
