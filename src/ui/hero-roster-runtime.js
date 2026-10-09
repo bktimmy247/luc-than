@@ -121,7 +121,7 @@
   const baseDetail = renderHeroDetail;
   renderHeroDetail = function renderDetailWithoutIdleRestart(id) {
     const canvas = ST.screen === 'heroDetail' && ST._heroDetailId === id
-      ? (document.getElementById('lucAnhDetailIdle') || document.getElementById('linhDongDetailIdle') || document.getElementById('bachDienDetailIdle')) : null;
+      ? (document.getElementById('lucAnhDetailIdle') || document.getElementById('linhDongDetailIdle') || document.getElementById('bachDienDetailIdle') || document.getElementById('kyVanDetailIdle')) : null;
     const raf = canvas ? _lucDetailRaf : 0;
     const startLucIdle = startLucAnhDetailIdle;
     const startLinhIdle = typeof startLinhDongDetailIdle === 'function' ? startLinhDongDetailIdle : null;
@@ -157,3 +157,4 @@
   root.classList.toggle('is-open', ST.screen === 'heroes');
   if (ST.screen === 'heroes') renderHeroes();
 })();
+

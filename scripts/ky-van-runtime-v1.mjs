@@ -17,13 +17,14 @@ export function patchKyVanBattle(input,runtime,meta){
  once('  async function performAction(actor, action, target) {',"  async function performAction(actor, action, target) {\n    if(typeof isKyVan==='function'&&isKyVan(actor)&&action==='skill')action='basic';");
  once("const slots=typeof isLinhDong==='function'&&isLinhDong(actor)?", "const slots=isKyVan(actor)||typeof isLinhDong==='function'&&isLinhDong(actor)?");
  once('  const h=normalizeConfiguredHero(raw,index),kit=',"  if(raw&&/^(?:ky_van|ky-van)$/i.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_ky_van'};\n  const h=normalizeConfiguredHero(raw,index),kit=");
- once('    const authoredFallMs=isOngPho(unit)?', "    const authoredFallMs=typeof isKyVan==='function'&&isKyVan(unit)?KY_VAN_META.clips['fall-die'].durationMs:isOngPho(unit)?");
+ once('    const authoredFallMs=isOngPho(unit)?', "    const authoredFallMs=typeof isKyVan==='function'&&isKyVan(unit)?kyVanFallDuration():isOngPho(unit)?");
+ once('unit.defeatHideDuration = defeatDuration(', "unit.defeatHideDuration = typeof isKyVan==='function'&&isKyVan(unit)?authoredFallMs+120/Math.max(1,state.speed):defeatDuration(");
  once('function splusEvent(event) {', "function splusEvent(event) {\n  if(event.type==='damage'){const u=getUnit(event.targetId);if(isKyVan(u)&&u.hp>0){setUnitState(u,'hurt',KY_VAN_META.clips.hit.durationMs);kyVanImage('hit');}}\n  if(event.type==='death'){const u=getUnit(event.targetId);if(isKyVan(u))kyVanImage('fall-die');}");
  return s;
 }
-export function installKyVan(root){const out=join(root,'dist'),p=join(out,'battle.html');writeFileSync(p,patchKyVanBattle(readFileSync(p,'utf8'),readFileSync(join(root,'src/runtime/ky-van.js'),'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/ky-van/runtime-meta.json'),'utf8'))));const host=join(out,'index.html');writeFileSync(host,patchKyVanHost(readFileSync(host,'utf8')));copyFileSync(join(root,'ky-van-test.html'),join(out,'ky-van-test.html'));}
+export function installKyVan(root){const out=join(root,'dist'),p=join(out,'battle.html');writeFileSync(p,patchKyVanBattle(readFileSync(p,'utf8'),readFileSync(join(root,'src/runtime/ky-van.js'),'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/ky-van/runtime-meta.json'),'utf8'))));const host=join(out,'index.html');writeFileSync(host,patchKyVanHost(readFileSync(host,'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/ky-van/runtime-meta.json'),'utf8')),readFileSync(join(root,'src/ui/ky-van-detail.js'),'utf8')));copyFileSync(join(root,'ky-van-test.html'),join(out,'ky-van-test.html'));}
 
-export function patchKyVanHost(input){
+export function patchKyVanHost(input,meta,detailRuntime){
  if(input.includes('ky_van:{slug:'))return input;
  let s=input;
  const once=(from,to)=>{if(s.split(from).length!==2)throw Error('Ky Van host anchor: '+from);s=s.replace(from,()=>to);};
@@ -31,5 +32,23 @@ export function patchKyVanHost(input){
  once(" bach_dien:{he:'soul'"," ky_van:{he:'kim',faction:'hoi_lang',archetype:'mystic',rarity:'ssr',name:'Kỷ Vân',role:'Lôi Châm Sư / Khống chế',col:'#b6d8e8',stats:{hp:900,mp:60,atk:122,def:52,spd:112},passive:{name:'Lôi Châm',desc:'Điều khiển phi châm dẫn sét.'},skill:{name:'Phi Châm',cost:0,vfx:'lightning',desc:'Phóng một phi châm dẫn sét.',fx:{kind:'damage',target:'enemy',power:1}},ultimate:{name:'Thiên Lôi Châm Trận',cost:60,vfx:'lightning',desc:'Sát thương toàn địch. 30% tỷ lệ mỗi địch bị choáng và cấm hồi máu trong một lượt. Thông số thử cân bằng.',fx:{kind:'damage',target:'aoe_enemy',power:1.2}}},"+"\n bach_dien:{he:'soul'");
  const roster='"linh_dong","bach_dien"]';
  if(s.split(roster).length!==4)throw Error('Ky Van roster owners changed');
+ if(meta&&detailRuntime){
+  const base={src:'assets/characters/ky-van/idle-0.webp',frames:meta.idle.frames,cols:4,cellW:480,cellH:440,pivot:240,foot:431,body:419,durations:meta.idle.frameDurationsMs};
+  const descriptor=key=>{const c=meta.clips[key];return {src:'assets/characters/ky-van/'+c.file,frames:c.frames,cols:c.cols,cellW:480,cellH:440,pivot:240,foot:431,body:419,ms:c.durationMs/c.frames};};
+  const pages=Array.from({length:6},(_,i)=>({...descriptor('idle-'+i),rows:Math.ceil(meta.clips['idle-'+i].frames/4)}));
+  const pack={pageFrames:16,pages,poster:{...pages[0],frameIndex:0}};
+  once('function preparationSpriteFor(pick, time) {','Object.assign(spriteSpecs,{ky_van:'+JSON.stringify(base)+'});\nObject.assign(preparationIdlePacks,{ky_van:'+JSON.stringify(pack)+'});\nfunction preparationSpriteFor(pick, time) {');
+  once('function frameAt(spec, time) {','Object.assign(runSpecs,{ky_van:'+JSON.stringify(descriptor('run'))+'});\nObject.assign(farmAttackSpecs,{ky_van:'+JSON.stringify(descriptor('basic'))+'});\nfunction frameAt(spec, time) {');
+  once("const id=String(value||'').replace(/-/g,'_');", "const id=String(value||'').replace(/-/g,'_');if(id==='hero_splus_ky_van')return 'ky_van';");
+  once("if(id==='bach_dien'){ startBachDienDetailIdle(); }", "if(id==='bach_dien'){ startBachDienDetailIdle(); }\n  if(id==='ky_van'){startKyVanDetailIdle();}");
+  once("id==='bach_dien'?'<canvas id=", "id==='ky_van'?'<canvas id=\"kyVanDetailIdle\" width=\"540\" height=\"496\" aria-label=\"Kỷ Vân idle\"></canvas>':id==='bach_dien'?'<canvas id=");
+  once('function startBachDienDetailIdle(){','const KY_VAN_DETAIL_META='+JSON.stringify(meta.idle)+';\n'+detailRuntime+'\nfunction startBachDienDetailIdle(){');
+  // The hall moves hdBody outside hero-detail-art-screen: scope to the actual stage.
+  once('</head>',`<style id="ky-van-detail-layout">
+  #hdBody .hstage[data-hero-id="ky_van"]{position:relative!important;overflow:hidden!important;padding-top:270px!important;box-sizing:border-box!important;}
+  #hdBody .hstage[data-hero-id="ky_van"]>.hsava{display:none!important;}
+  #kyVanDetailIdle{position:absolute!important;top:12px!important;left:50%!important;transform:translateX(-50%)!important;width:270px!important;height:248px!important;max-width:100%;pointer-events:none;}
+  </style></head>`);
+ }
  return s.split(roster).join('"linh_dong","bach_dien","ky_van"]');
 }
