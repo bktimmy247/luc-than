@@ -69,6 +69,12 @@ const manager = String.raw`<script id="honviet-ios-audio-unlock">
     loads.set(url,p);return p;
   }
   function unlock(){
+    // iOS 17+ otherwise treats Web Audio as ambient and obeys Ring/Silent.
+    // Select media playback at unlock; preserve the existing in-game volume.
+    try{
+      const session=window.navigator?.audioSession;
+      if(session&&session.type!=='playback')session.type='playback';
+    }catch(_e){} // Unsupported/restricted browsers retain the existing path.
     let c,resumed;
     try{
       c=getCtx();
@@ -259,4 +265,5 @@ battle=battle.replace(/function playLucAnhUltimateVoice\(\)\{[\s\S]*?\}\s*(?=fun
 `);
 writeFileSync(battlePath,battle);
 console.log('iOS audio unlock on first real interaction applied; no blocking gate');
+
 
