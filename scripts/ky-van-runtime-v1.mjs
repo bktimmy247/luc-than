@@ -21,4 +21,15 @@ export function patchKyVanBattle(input,runtime,meta){
  once('function splusEvent(event) {', "function splusEvent(event) {\n  if(event.type==='damage'){const u=getUnit(event.targetId);if(isKyVan(u)&&u.hp>0){setUnitState(u,'hurt',KY_VAN_META.clips.hit.durationMs);kyVanImage('hit');}}\n  if(event.type==='death'){const u=getUnit(event.targetId);if(isKyVan(u))kyVanImage('fall-die');}");
  return s;
 }
-export function installKyVan(root){const out=join(root,'dist'),p=join(out,'battle.html');writeFileSync(p,patchKyVanBattle(readFileSync(p,'utf8'),readFileSync(join(root,'src/runtime/ky-van.js'),'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/ky-van/runtime-meta.json'),'utf8'))));copyFileSync(join(root,'ky-van-test.html'),join(out,'ky-van-test.html'));}
+export function installKyVan(root){const out=join(root,'dist'),p=join(out,'battle.html');writeFileSync(p,patchKyVanBattle(readFileSync(p,'utf8'),readFileSync(join(root,'src/runtime/ky-van.js'),'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/ky-van/runtime-meta.json'),'utf8'))));const host=join(out,'index.html');writeFileSync(host,patchKyVanHost(readFileSync(host,'utf8')));copyFileSync(join(root,'ky-van-test.html'),join(out,'ky-van-test.html'));}
+
+export function patchKyVanHost(input){
+ if(input.includes('ky_van:{slug:'))return input;
+ let s=input;
+ const once=(from,to)=>{if(s.split(from).length!==2)throw Error('Ky Van host anchor: '+from);s=s.replace(from,()=>to);};
+ once('const CHARACTER_MANIFEST={','const CHARACTER_MANIFEST={\n'+"  ky_van:{slug:'ky-van',displayName:'Kỷ Vân',identityVersion:'partial-authored-review',reference:{master:'assets/characters/ky-van/standing.webp',runtime:true},assets:Object.fromEntries(['master','avatar','dialogue','card','icon','idle'].map(k=>[k,'assets/characters/ky-van/standing.webp'])),surfaces:['roster','formation','hero-detail','battle'],mechanics:{ultimate:'thien-loi-cham-tran'}},");
+ once(" bach_dien:{he:'soul'"," ky_van:{he:'kim',faction:'hoi_lang',archetype:'mystic',rarity:'ssr',name:'Kỷ Vân',role:'Lôi Châm Sư / Khống chế',col:'#b6d8e8',stats:{hp:900,mp:60,atk:122,def:52,spd:112},passive:{name:'Lôi Châm',desc:'Điều khiển phi châm dẫn sét.'},skill:{name:'Phi Châm',cost:0,vfx:'lightning',desc:'Phóng một phi châm dẫn sét.',fx:{kind:'damage',target:'enemy',power:1}},ultimate:{name:'Thiên Lôi Châm Trận',cost:60,vfx:'lightning',desc:'Sát thương toàn địch. 30% tỷ lệ mỗi địch bị choáng và cấm hồi máu trong một lượt. Thông số thử cân bằng.',fx:{kind:'damage',target:'aoe_enemy',power:1.2}}},"+"\n bach_dien:{he:'soul'");
+ const roster='"linh_dong","bach_dien"]';
+ if(s.split(roster).length!==4)throw Error('Ky Van roster owners changed');
+ return s.split(roster).join('"linh_dong","bach_dien","ky_van"]');
+}

@@ -10,3 +10,5 @@ Source provenance: character kiemthe-green-screen-assets-v2.5.zip file1403/1405;
 RED: four failures and one pass before implementation (red.txt). Focused domain tests subsequently 5/5 pass. Complete fresh build/full suite and browser evidence pending; sparse local source recovery is not a full checkout. No device/Safari or production certification.
 
 The handoff's existing owner workflow-gate waiver is retained; Ticket Board unavailable, no claim or ticket state invented. New October owner direction requires approval before merging. Branch only; do not merge or promote production without explicit approval.
+
+Owner authorized merge in chat on 2026-10-09; uploading complete source/assets first. Full build/CI must still be inspected. Host registration is installed by the checked source build owner rather than uploading a second 2 MB host file.

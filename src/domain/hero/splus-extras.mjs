@@ -36,7 +36,6 @@ const bachDienSkills = Object.freeze({
 const skill = (slot, id, cost, cooldown) => Object.freeze({ ...bachDienSkills[slot], id, cost, cooldown });
 
 export const SPLUS_EXTRA_HEROES = Object.freeze([
-  KY_VAN_HERO,
   Object.freeze({
     id: 'hero_splus_bach_dien',
     key: 'bach_dien',
@@ -78,7 +77,8 @@ export const SPLUS_EXTRA_HEROES = Object.freeze([
       ultimate: skill('ultimate', 'bach_dien.ultimate', 100, 0)
     }),
     passive: skill('passive', 'bach_dien.passive', 0, 0)
-  })
+  }),
+  KY_VAN_HERO
 ]);
 
 export const SPLUS_EXTRA_BY_ID = Object.freeze(Object.fromEntries(SPLUS_EXTRA_HEROES.map(h => [h.id, h])));

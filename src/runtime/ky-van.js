@@ -59,7 +59,7 @@ function drawKyVanFx(ctx){
   const age=kyVanElapsed(info),actor=info.actor;
   if(info.action==='basic'){
    const t=info.target;if(!t)continue;
-   if(age>=650&&age<1050){const p=(age-650)/400;ctx.save();ctx.translate(actor.x+(t.x-actor.x)*p,actor.y-80+(t.y-actor.y)*p);ctx.rotate(actor.team===TEAM_ENEMY?-Math.PI/2:Math.PI/2);kyVanPaint(ctx,'bolt',Math.min(14,Math.floor(p*15)),-34,-82,68,165);ctx.restore();}
+   if(age>=650&&age<1050){const p=(age-650)/400;ctx.save();ctx.translate(actor.x+(t.x-actor.x)*p,actor.y-80+(t.y-actor.y)*p);ctx.rotate(actor.team===TEAM_ENEMY?Math.PI/2:-Math.PI/2);kyVanPaint(ctx,'bolt',Math.min(14,Math.floor(p*15)),-34,-82,68,165);ctx.restore();}
    if(age>=1050&&age<1650)kyVanPaint(ctx,'impact',Math.floor((age-1050)/60),t.x-67,t.y-110,135,140);
   }else{
    // Same three waves as the approved clip, with three bolts per position.
