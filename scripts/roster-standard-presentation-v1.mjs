@@ -12,7 +12,7 @@ export function patchRosterStandard(input,runtime){
  once('const scaled = milliseconds * EMBED_TIMING_SCALE;','const scaled = milliseconds * EMBED_TIMING_SCALE / hvPaceFactor();');
  once('function sleepVisualMilliseconds(milliseconds, battleId = state.battleId) { return __hvSkipWait(Math.max(0, Number(milliseconds) || 0),battleId); }','function sleepVisualMilliseconds(milliseconds, battleId = state.battleId) { return __hvSkipWait(Math.max(0, Number(milliseconds) || 0)/hvPaceRate(),battleId); }');
  for(const hero of ['LinhDong','BachDien']){
-  body('begin'+hero+'Action','wait'+hero+'Marker',b=>b.replace('playbackRate:(typeof QA_SLOW_MOTION', 'playbackRate:hvPaceFactor(actor,action)*(typeof QA_SLOW_MOTION'));
+  body('begin'+hero+'Action','wait'+hero+'Marker',b=>b.replace('playbackRate:(typeof QA_SLOW_MOTION!=="undefined"&&QA_SLOW_MOTION)?0.05:([1,2,3].includes(Number(state.speed))?Number(state.speed):1),','playbackRate:hvPaceRate(actor,action),'));
   body('wait'+hero+'Marker','emit'+hero+'Release',b=>b.replaceAll('sleepVisualMilliseconds(', '__hvSkipWait('));
   body('play'+hero+'Sfx','start'+hero+'Fx',b=>b.replace("sampleCue:'onset'","sampleCue:'onset',playbackRate:item.playbackRate||1"));
  }

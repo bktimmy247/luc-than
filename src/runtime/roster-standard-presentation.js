@@ -16,6 +16,7 @@ function hvPaceFactor(actor=getUnit(state.currentId),action=state.selectedAction
  return actor._hvPace.factor;
 }
 function hvPaceRate(actor=getUnit(state.currentId),action=state.selectedAction){
+ if(!actor?._hvPace)return 1;
  const speed=actor?._hvPace?.speed??((typeof QA_SLOW_MOTION!=='undefined'&&QA_SLOW_MOTION)?0.05:Math.max(1,Number(state.speed)||1));
  return speed*hvPaceFactor(actor,action);
 }
