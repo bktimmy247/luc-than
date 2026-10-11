@@ -271,9 +271,11 @@
         ? Number(options.cuePerformanceMs)
         : Number.isFinite(Number(options.audibleAtPerformanceMs)) ? Number(options.audibleAtPerformanceMs) : null;
       const sampleCue = options.sampleCue === 'dominant' ? 'dominant' : 'onset';
-      const sampleCueOffsetMs = sampleCue === 'dominant' ? analysis.dominantCueMs : analysis.audibleLeadInMs;
+      const playbackRate=Math.max(.05,Math.min(16,Number(options.playbackRate)||1));
+      const sampleCueOffsetMs = (sampleCue === 'dominant' ? analysis.dominantCueMs : analysis.audibleLeadInMs)/playbackRate;
       const source = c.createBufferSource(), gain = c.createGain();
       source.buffer = buffer;
+      if(source.playbackRate)source.playbackRate.value=playbackRate;
       gain.gain.value = event === 'forge-reveal' ? 0.4 : group === 'ui' ? 0.3 : 0.38;
       source.connect(gain); gain.connect(c.destination);
       const voice = { source, group, cleanup: null, cancelled: false, timingEvent: null };

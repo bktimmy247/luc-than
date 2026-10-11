@@ -25,9 +25,12 @@ export const BATTLE_CHARACTER_SCALE = Object.freeze({ portrait:0.34, desktop:0.7
 // measured from real first-frame alpha at their production draw sizes. The
 // registered S+ bodies are 335/395 px; cell size or silhouette diagonal is not
 // a measure of character stature (Linh Đồng includes wide stray particles).
-export const BATTLE_HERO_BODY_HEIGHT = 310;
+export const BACH_DIEN_REFERENCE_BODY=Object.freeze({sourceHeight:395,renderScale:310/395});
+export const BATTLE_HERO_BODY_HEIGHT = BACH_DIEN_REFERENCE_BODY.sourceHeight*BACH_DIEN_REFERENCE_BODY.renderScale;
 export const HERO_VISUAL_SCALE = Object.freeze({
   default:1,
+  dinh_loi:BATTLE_HERO_BODY_HEIGHT/300,
+  ong_hang_pho:BATTLE_HERO_BODY_HEIGHT/310,
   hero_splus_tieu_phong:BATTLE_HERO_BODY_HEIGHT/419,
   hero_splus_ky_van:BATTLE_HERO_BODY_HEIGHT/419,
   luc_anh:BATTLE_HERO_BODY_HEIGHT/(330*199/240),
@@ -98,7 +101,7 @@ export function battleCharacterDepthScale(unit){
   // Approach/ultimate movement changes y. Keep the authored actor's size tied
   // to its formation slot throughout the animation, including the return.
   const anchor=[unit?.baseY,unit?.homeAnchor?.y,unit?.y].find(y=>y!=null&&Number.isFinite(Number(y)));
-  return 0.83+(Number(anchor??290)-290)/1500;
+  return 1; // Equal registered body height across both teams and all formation rows.
 }
 export function battleCharacterScaleForViewport(unitOrId,width,height){
   const base=battleUsesCompactFormation(width,height)?BATTLE_CHARACTER_SCALE.portrait:BATTLE_CHARACTER_SCALE.desktop;
