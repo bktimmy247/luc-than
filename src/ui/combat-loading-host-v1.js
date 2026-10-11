@@ -26,6 +26,7 @@
   if(!current)return;current.phase=phase;
   if(ui?.phase)ui.phase.textContent=phaseLabels[phase]||message||'Đang tải…';
   if(ui?.detail&&message)ui.detail.textContent=String(message).slice(0,110);
+  if(phase!=='RETRYABLE_ERROR')actions(false);
   emit('phase_changed',{phase});
  };
  const progress=(value)=>{
@@ -40,8 +41,8 @@
  };
  const begin=(sessionId,config)=>{
   if(!sessionId)return;
-  seq=0;
   const existing=read().find(s=>s.session_id===sessionId);
+  seq=existing?.events?.length||0;
   const attempt=(existing?.attempt_number||0)+1;
   current={session_id:sessionId,attempt_id:sessionId+':'+attempt,attempt_number:attempt,
    retry_count:existing?.retry_count||0,transport:'iframe',
@@ -64,8 +65,8 @@
   const retry=loading.querySelector('#hvClRetry'),back=loading.querySelector('#hvClBack');
   if(retry)retry.addEventListener('click',()=>{
    if(!current||current.outcome==='entered'||!frame.src||frame.src==='about:blank')return;
-   current.retry_count++;current.attempt_number++;current.attempt_id=current.session_id+':'+current.attempt_number;
-   current.verified=false;current.progress=0;seq=0;progress(0);actions(false);
+   current.retry_count++;current.attempt_number++;current.attempt_id=current.session_id+':'+current.attempt_number;current.outcome='loading';current.primary_failure=null;
+   current.verified=false;current.progress=0;progress(0);actions(false);
    emit('retry_requested',{retry_index:current.retry_count});
    status('PREFLIGHT','Đang thử nạp lại tài nguyên của trận này…');
    // Reuse the same host session and battle config. Do not call Xuất chiến again.
@@ -85,7 +86,7 @@
   if(name==='combat_load.phase_changed')status(data.phase||current.phase,data.detail||'');
   else if(name==='combat_load.progress_checkpoint')progress(Number(data.progress));
   else if(name==='combat_load.entry_ready'){if(data.first_frame_verified===true&&data.roster_count>0){current.verified=true;progress(100);status('ENTERING','Đã xác minh chiến trường và tài nguyên cần thiết.');}}
-  else if(name==='combat_load.entry_failed'){current.verified=false;status('RETRYABLE_ERROR','Không đủ điều kiện vào trận; vui lòng thử lại.');actions(true);}
+  else if(name==='combat_load.entry_failed'){current.verified=false;status('RETRYABLE_ERROR','Không đủ điều kiện vào trận; vui lòng thử lại.');finish('failed');actions(true);}
   // Asset and scene errors stay separate; final classification is only for terminal failures.
   emit(name,data,'battle');
   return true;
