@@ -54,7 +54,7 @@ const loaderMarkup=html([
 export function patchCombatLoadingHost(input,runtime){
  if(input.includes('id="hv-combat-loading-review-style"'))return input;
  let source=once(input,'</head>',loaderStyle+'\n<script id="hv-combat-loading-review-runtime">'+runtime+'</script></head>','host script');
- source=once(source,'    <div class="hv-battle-loading" id="hvBattleLoading">Đang vào trận…<span>Đội hình vừa bày sẽ ra sân ngay.</span></div>',loaderMarkup,'loading markup');
+ source=once(source,'    <div class="hv-battle-loading" id="hvBattleLoading">Đang tải…<span></span></div>',loaderMarkup,'loading markup');
  source=once(source,'  let activeBattle = null;',
   '  let activeBattle = null;\n  window.__HV_COMBAT_LOADING?.bind({loading,overlay,frame,abort:()=>abortIntegratedBattle("campaign")});','load handlers');
  source=once(source,'    const serializedBattleConfig = JSON.stringify(battleConfig);',
