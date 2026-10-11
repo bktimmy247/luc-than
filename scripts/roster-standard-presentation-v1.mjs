@@ -18,7 +18,17 @@ export function patchRosterStandard(input,runtime){
  once('const scaled = milliseconds * EMBED_TIMING_SCALE;','const scaled = milliseconds * EMBED_TIMING_SCALE / hvPaceMotionFactor();');
  once('function sleepVisualMilliseconds(milliseconds, battleId = state.battleId) { return __hvSkipWait(Math.max(0, Number(milliseconds) || 0),battleId); }','function sleepVisualMilliseconds(milliseconds, battleId = state.battleId) { return __hvSkipWait(Math.max(0, Number(milliseconds) || 0)/hvPaceRate(),battleId); }');
  for(const hero of ['LinhDong','BachDien']){
-  body('begin'+hero+'Action','wait'+hero+'Marker',b=>b.replace('playbackRate:(typeof QA_SLOW_MOTION!=="undefined"&&QA_SLOW_MOTION)?0.05:([1,2,3].includes(Number(state.speed))?Number(state.speed):1),','playbackRate:hvPaceRate(actor,action),'));
+  body('begin'+hero+'Action','wait'+hero+'Marker',b=>{
+    // The audio scheduler executes before the authored clock is constructed.
+    // Store the cast's immutable rate on info BEFORE scheduling the cue; both
+    // WebAudio buffer playback and animation must read the same snapshot.
+    const audio='void play'+hero+'Sfx(normalized,info);';
+    if(b.split(audio).length!==2)throw Error('Roster S+ audio clock missing '+hero);
+    let out=b.replace(audio,'info.playbackRate=hvPaceRate(actor,action);\\n  '+audio);
+    const original='playbackRate:(typeof QA_SLOW_MOTION!=="undefined"&&QA_SLOW_MOTION)?0.05:([1,2,3].includes(Number(state.speed))?Number(state.speed):1),';
+    if(out.split(original).length!==2)throw Error('Roster S+ animation clock missing '+hero);
+    return out.replace(original,'playbackRate:info.playbackRate,');
+  });
   body('wait'+hero+'Marker','emit'+hero+'Release',b=>b.replaceAll('sleepVisualMilliseconds(', '__hvSkipWait('));
   body('play'+hero+'Sfx','start'+hero+'Fx',b=>b.replace("sampleCue:'onset'","sampleCue:'onset',playbackRate:item.playbackRate||1"));
  }
