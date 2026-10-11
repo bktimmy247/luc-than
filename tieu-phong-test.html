@@ -79,7 +79,7 @@
   }
   function battleConfig(sessionId) {
     return {
-      embedded:true, autoStart:true, qaMode:true, referenceSimple:true, timingScale:1,
+      embedded:false, autoStart:true, qaMode:true, referenceSimple:true, timingScale:1,
       sessionId, battleId:sessionId, objective:{type:'challenge',maxRounds:15}, rewards:{items:[]},
       heroes:[
         hero('qa-luc-anh','luc_anh','Lục Ảnh','player',0,{speed:180}),
