@@ -1,0 +1,27 @@
+name: Combat Loading Review QA
+on:
+  push:
+    branches: [feat/combat-loading-telemetry-review-20261011]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Full build and unit tests
+        run: npm test
+      - name: Live loading desktop/mobile
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-combat-loading-review.mjs
+      - name: Verify preview dashboard is built
+        run: |
+          test -f dist/combat-loading-dashboard.html
+          grep -q 'Combat Loading' dist/combat-loading-dashboard.html
