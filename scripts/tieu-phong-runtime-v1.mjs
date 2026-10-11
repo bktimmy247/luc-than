@@ -1,5 +1,20 @@
 import {readFileSync,writeFileSync,copyFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
+/**
+ * Preserve the shared normalized 310px HUD owner. Older unnormalized builds
+ * use a Kỷ Vân-specific head offset and still need Tiêu Phong registered.
+ */
+export function patchTieuPhongHudAnchor(input){
+ const shared='const y = unit.y - (battleCharacterScale(unit)/battleHeroVisualScale(unit)*310*battleCharacterDepthScale(unit)+18);';
+ const legacy='isKyVan(unit)?battleCharacterScale(unit)*419';
+ if(input.includes(shared)){
+  if(input.split(shared).length!==2)throw Error('Tieu Phong normalized HUD owner ambiguous');
+  return input;
+ }
+ if(input.split(legacy).length!==2)throw Error('Tieu Phong legacy HUD anchor missing/ambiguous');
+ return input.replace(legacy,'(isKyVan(unit)||isTieuPhong(unit))?battleCharacterScale(unit)*419');
+}
+
 export function patchTieuPhongBattle(input,runtime,meta){
  if(input.includes('/* HV_TIEU_PHONG_V1 */'))return input;let s=input;
  const once=(from,to)=>{if(s.split(from).length!==2)throw Error('Tieu Phong anchor '+from.slice(0,80));s=s.replace(from,()=>to);};
@@ -12,7 +27,7 @@ export function patchTieuPhongBattle(input,runtime,meta){
  once('if(!kyAction&&!linhAction&&!bachAction)triggerImpactPresentation','if(!fanAction&&!kyAction&&!linhAction&&!bachAction)triggerImpactPresentation');
  once("  if(kyAction){\n    if(!await waitKyVanMarker(kyAction,'recovery:end',battleId))return;", "  if(fanAction){\n    if(!await waitTieuPhongMarker(fanAction,'recovery:end',battleId))return;\n    finishTieuPhongAction(fanAction);\n  }else if(kyAction){\n    if(!await waitKyVanMarker(kyAction,'recovery:end',battleId))return;");
  once('function drawSplusToken(context, unit, time) {','function drawSplusToken(context, unit, time) {\n  if(isTieuPhong(unit))return drawTieuPhongHero(context,unit,time);');
- once('isKyVan(unit)?battleCharacterScale(unit)*419', '(isKyVan(unit)||isTieuPhong(unit))?battleCharacterScale(unit)*419');
+ s=patchTieuPhongHudAnchor(s);
  once('drawKyVanFx(ctx,time);','drawKyVanFx(ctx,time);drawTieuPhongFx(ctx,time);');
  once('function splusReset(){','function splusReset(){cancelTieuPhongActions();');
  once('  async function performAction(actor, action, target) {',"  async function performAction(actor, action, target) {\n    if(typeof isTieuPhong==='function'&&isTieuPhong(actor)&&action==='skill')action='basic';");
