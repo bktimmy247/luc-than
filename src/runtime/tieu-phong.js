@@ -75,7 +75,10 @@ function drawTieuPhongFx(ctx){
   if(!info.startedAt||info.battleId!==state.battleId||__hvIsSkipping())continue;
   const age=tieuPhongElapsed(info),starts=info.action==='ultimate'?[800,1300,1800]:[216.667];
   const scale=battleCharacterScale(info.actor)*battleCharacterDepthScale(info.actor);
-  for(const at of starts){const p=(age-at)/(info.action==='ultimate'?400:300);if(p<0||p>=1)continue;const c=TIEU_PHONG_META.clips['wind-'+info.action],w=c.cellW*scale*1.5,h=c.cellH*scale*1.5;
+  for(const at of starts){const p=(age-at)/(info.action==='ultimate'?400:300);if(p<0||p>=1)continue;const c=TIEU_PHONG_META.clips['wind-'+info.action];
+   // Size ultimate to the enemy body, not the caster's atlas correction.
+   const targetHeights=info.targets.map(t=>getUnit(t.id)).filter(Boolean).map(t=>310*battleCharacterScale(t)*battleCharacterDepthScale(t)/(typeof battleHeroVisualScale==='function'?battleHeroVisualScale(t):1));
+   const h=info.action==='ultimate'?Math.max(...targetHeights,310*scale)*1.15:c.cellH*scale*1.5,w=h*c.cellW/c.cellH;
    tieuPhongPaint(ctx,'wind-'+info.action,Math.min(c.frames-1,Math.floor(p*c.frames)),info.fromX+(info.toX-info.fromX)*p-w/2,info.groundY-h,w,h);
   }
   for(const hit of info.impacts){const dt=age-hit.at;if(dt<0||dt>=150)continue;const target=getUnit(hit.targetId);if(!target)continue;const c=TIEU_PHONG_META.clips['impact-'+info.action],w=c.cellW*scale,h=c.cellH*scale;
