@@ -20,7 +20,7 @@
 <body>
   <section class="controller" aria-label="Bảng test skill">
     <div class="topline">
-      <div class="title"><b>Test Skill Trực Tiếp · Lục Thần</b><small data-movement-policy="snap">Trận thật 6v6 · Lục Ảnh dịch chuyển tức thời</small></div>
+      <div class="title"><b>Test Skill Trực Tiếp · Lục Thần</b><small data-movement-policy="snap">Trận thật 6v6 · Tiêu Phong · Ba lốc xuyên hàng</small></div>
       <label class="qa-viewport">Khung QA <select id="qaViewport" aria-label="Khung QA"><option value="desktop">Desktop</option><option value="mobile">390 × 844 (Chromium)</option></select></label>
       <div class="status" id="status" data-phase="loading"><strong>Đang tải</strong><span id="statusDetail">Khởi tạo battle...</span></div>
     </div>
@@ -149,7 +149,7 @@
       frame.name = 'skill-test';
       frame.dataset.config = JSON.stringify(cfg);
       sessionStorage.setItem('honVietBattleConfig:'+sessionId, JSON.stringify(cfg));
-      frame.src = 'battle.html?embedded=1&qaPhase01=1&session='+encodeURIComponent(sessionId)+'&skillTest='+sessionIndex;
+      frame.src = 'battle.html?qaPhase01=1&session='+encodeURIComponent(sessionId)+'&skillTest='+sessionIndex;
       await waitFor(() => {
         // Setting src does not replace contentWindow synchronously. Never
         // accept the previous battle's API as readiness for this new session.

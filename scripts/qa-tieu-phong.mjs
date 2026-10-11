@@ -27,9 +27,14 @@ try{for(const [width,height]of [[390,844],[1280,800]]){
   await page.click('#startBattle');await page.wait('__HON_VIET__.getState().mode==="battle"');await pause(400);
   run.battle=await page.evaluate(`(()=>{const canvas=document.querySelector('canvas'),r=canvas.getBoundingClientRect();return {width:r.width,height:r.height,display:getComputedStyle(canvas).display,draws:__kyDraws.length};})()`);
   await shot(page,'battle-'+width);
+  await page.evaluate("void(window.__fanForce=__HON_VIET__.qaForceAuthoredAction('qa-tieu-phong','ultimate'))");
+  await page.wait("__HON_VIET__.getUnits().some(u=>u._tieuPhongAction)");
+  await pause(760);await shot(page,'ground-ultimate-'+width);
+  run.ground=await page.evaluate(`({windDraws:__kyDraws.filter(x=>x.src.endsWith('wind-ultimate.webp')).length,manualUltimate:!!document.querySelector('[data-hero-id="hero_splus_tieu_phong"][data-splus-skill="ultimate"]')})`);
+  await page.evaluate('window.__fanForce');
   run.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails.exception?.description||e.params.exceptionDetails.text);
   run.assetErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&new URL(e.params.response.url).pathname.startsWith('/assets/')).map(e=>e.params.response.url);
-  run.ok=run.battle.width>0&&run.battle.height>0&&run.battle.display!=='none'&&run.detail.frames>1&&run.detail.contained&&run.detail.titleBelow&&run.detail.posterHidden&&run.afk.frames>2&&run.afk.squad.includes('Tiêu Phong')&&!run.exceptions.length&&!run.assetErrors.length;
+  run.ok=run.ground.windDraws>0&&run.ground.manualUltimate&&run.battle.width>0&&run.battle.height>0&&run.battle.display!=='none'&&run.detail.frames>1&&run.detail.contained&&run.detail.titleBelow&&run.detail.posterHidden&&run.afk.frames>2&&run.afk.squad.includes('Tiêu Phong')&&!run.exceptions.length&&!run.assetErrors.length;
  }catch(error){run.ok=false;run.error=String(error.stack||error);}finally{await page.close();}
 }}finally{await browser.close();}
 const report={revision:process.env.GITHUB_SHA,runs,ok:runs.every(x=>x.ok),physicalIphone:'NOT_RUN'};writeFileSync(out+'/report.json',JSON.stringify(report,null,2));console.log('TIEU_PHONG_REPORT:'+JSON.stringify(report));if(!report.ok)process.exitCode=1;

@@ -1,6 +1,11 @@
 // Injected in the production battle closure. Uses its scheduler, cache and SFX bus.
 const TIEU_PHONG_BASE='assets/characters/tieu-phong/';
 const tieuPhongActive=new Set();
+// Register the authored extra in the existing manual skill dialog owner.
+if(globalThis.SPLUS42?.profiles){
+ const hero=globalThis.SPLUS42.catalog.find(h=>h.id==='hero_splus_tieu_phong');
+ if(hero&&!globalThis.SPLUS42.profiles.profiles.some(h=>h.id===hero.id))globalThis.SPLUS42.profiles.profiles.push({...hero,skills:Object.fromEntries(['passive','ultimate'].map(slot=>{const skill=slot==='passive'?hero.passive:hero.actions[slot];return [slot,{...skill,slot,shortName:skill.name,effects:skill.effects||[],target:skill.target||'Bản thân'}];}))});
+}
 function isTieuPhong(u){return !!u&&[u.sourceId,u.sourceHeroId,u.id].some(x=>/^(?:hero_splus_)?tieu[_-]phong$/i.test(String(x)));}
 function tieuPhongClip(key){const c=TIEU_PHONG_META.clips[key];return {...c,src:TIEU_PHONG_BASE+c.file,rows:Math.ceil(c.frames/c.cols),decodedBytes:c.cols*c.cellW*Math.ceil(c.frames/c.cols)*c.cellH*4};}
 function tieuPhongImage(key){return BACH_DIEN_LOADER.ensure(tieuPhongClip(key),{scope:'battle',priority:'visible'}).image;}
@@ -59,7 +64,8 @@ function finishTieuPhongAction(info){if(!info)return;info.abort.abort();info.lea
 function cancelTieuPhongActions(){for(const info of [...tieuPhongActive])finishTieuPhongAction(info);}
 function tieuPhongLift(info){
  const age=tieuPhongElapsed(info),actor=info.actor,target=getUnit(info.targets[0]?.id);
- const height=(target?battleCharacterScale(target)*battleCharacterDepthScale(target):.5)*310;
+ const correction=target&&typeof battleHeroVisualScale==='function'?battleHeroVisualScale(target):1;
+ const height=(target?battleCharacterScale(target)*battleCharacterDepthScale(target)/correction:.5)*310;
  const max=Math.max(0,actor.y-(info.groundY-height));
  const points=[[0,0],[150,0],[500,1],[1200,1],[1650,0],[1800,0]];
  for(let i=1;i<points.length;i++){const [b,w]=points[i],[a,v]=points[i-1];if(age<=b){const p=Math.max(0,Math.min(1,(age-a)/(b-a)));return max*(v+(w-v)*p*p*(3-2*p));}}return 0;
