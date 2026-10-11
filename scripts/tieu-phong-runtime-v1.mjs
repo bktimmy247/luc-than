@@ -14,11 +14,11 @@ export function patchTieuPhongBattle(input,runtime,meta){
  once('function drawSplusToken(context, unit, time) {','function drawSplusToken(context, unit, time) {\n  if(isTieuPhong(unit))return drawTieuPhongHero(context,unit,time);');
  once('drawKyVanFx(ctx,time);','drawKyVanFx(ctx,time);drawTieuPhongFx(ctx,time);');
  once('function splusReset(){','function splusReset(){cancelTieuPhongActions();');
- once('  async function performAction(actor, action, target) {',"  async function performAction(actor, action, target) {\n    if(isTieuPhong(actor)&&action==='skill')action='basic';");
+ once('  async function performAction(actor, action, target) {',"  async function performAction(actor, action, target) {\n    if(typeof isTieuPhong==='function'&&isTieuPhong(actor)&&action==='skill')action='basic';");
  once('const slots=isKyVan(actor)||','const slots=isTieuPhong(actor)||isKyVan(actor)||');
  once('  const h=normalizeConfiguredHero(raw,index),kit=',"  if(raw&&/^(?:tieu_phong|tieu-phong)$/.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_tieu_phong'};\n  const h=normalizeConfiguredHero(raw,index),kit=");
- once('const authoredFallMs=typeof isKyVan', 'const authoredFallMs=isTieuPhong(unit)?tieuPhongFallDuration():typeof isKyVan');
- once('unit.defeatHideDuration = typeof isKyVan', 'unit.defeatHideDuration = isTieuPhong(unit)?authoredFallMs+120/Math.max(1,state.speed):typeof isKyVan');
+ once('const authoredFallMs=typeof isKyVan', 'const authoredFallMs=typeof isTieuPhong==="function"&&isTieuPhong(unit)?tieuPhongFallDuration():typeof isKyVan');
+ once('unit.defeatHideDuration = typeof isKyVan', 'unit.defeatHideDuration = typeof isTieuPhong==="function"&&isTieuPhong(unit)?authoredFallMs+120/Math.max(1,state.speed):typeof isKyVan');
  once('function splusEvent(event) {',`function splusEvent(event) {
   if(event.type==='damage'){const u=getUnit(event.targetId);if(isTieuPhong(u)&&u.hp>0&&!u._tieuPhongAction){setUnitState(u,'hurt',TIEU_PHONG_META.clips.hit.durationMs);tieuPhongImage('hit');}}
   if(event.type==='death'){const u=getUnit(event.targetId);if(isTieuPhong(u))tieuPhongImage('fall-die');}`);
@@ -38,11 +38,11 @@ export async function installTieuPhong(root){await buildTieuPhongCampaignAssets(
 export function patchTieuPhongHost(input,meta,detailRuntime){
  if(input.includes('tieu_phong:{slug:'))return input;
  let s=input;
- const once=(from,to)=>{if(s.split(from).length!==2)throw Error('Ky Van host anchor: '+from);s=s.replace(from,()=>to);};
- once('const CHARACTER_MANIFEST={','const CHARACTER_MANIFEST={\n'+"  tieu_phong:{slug:'tieu-phong',displayName:'Tiêu Phong',identityVersion:'partial-authored-review',reference:{master:'assets/characters/tieu-phong/standing.webp',runtime:true},assets:Object.fromEntries(['master','avatar','dialogue','card','icon','idle'].map(k=>[k,'assets/characters/tieu-phong/standing.webp'])),surfaces:['roster','formation','hero-detail','battle'],mechanics:{ultimate:'thien-loi-cham-tran'}},");
- once(" bach_dien:{he:'soul'"," tieu_phong:{he:'kim',faction:'hoi_lang',archetype:'mystic',rarity:'ssr',name:'Tiêu Phong',role:'Ngự Phong Công Tử / Khống chế',col:'#b6d8e8',stats:{hp:900,mp:60,atk:122,def:52,spd:112},passive:{name:'Thiết Phiến',desc:'Điều khiển phong bạo bằng thiết phiến.'},skill:{name:'Hô Phong',cost:0,vfx:'lightning',desc:'Lốc nhỏ chạy sát đất đến mục tiêu.',fx:{kind:'damage',target:'enemy',power:1}},ultimate:{name:'Thiên Thiết Phiến Trận',cost:60,vfx:'lightning',desc:'Ba lốc xuyên hàng: 50% choáng 1 lượt; 40% cấm hồi máu 2 lượt; 30% chí mạng 200% ATK cơ bản.',fx:{kind:'damage',target:'aoe_enemy',power:1.2}}},"+"\n bach_dien:{he:'soul'");
+ const once=(from,to)=>{if(s.split(from).length!==2)throw Error('Tieu Phong host anchor: '+from);s=s.replace(from,()=>to);};
+ once('const CHARACTER_MANIFEST={','const CHARACTER_MANIFEST={\n'+"  tieu_phong:{slug:'tieu-phong',displayName:'Tiêu Phong',identityVersion:'partial-authored-review',reference:{master:'assets/characters/tieu-phong/standing.webp',runtime:true},assets:Object.fromEntries(['master','avatar','dialogue','card','icon','idle'].map(k=>[k,'assets/characters/tieu-phong/standing.webp'])),surfaces:['roster','formation','hero-detail','battle'],mechanics:{ultimate:'tam-diep-phong-bao'}},");
+ once(" bach_dien:{he:'soul'"," tieu_phong:{he:'kim',faction:'hoi_lang',archetype:'mystic',rarity:'ssr',name:'Tiêu Phong',role:'Ngự Phong Công Tử / Khống chế',col:'#b6d8e8',stats:{hp:900,mp:60,atk:122,def:52,spd:112},passive:{name:'Thiết Phiến',desc:'Điều khiển phong bạo bằng thiết phiến.'},skill:{name:'Hô Phong',cost:0,vfx:'wind',desc:'Lốc nhỏ chạy sát đất đến mục tiêu.',fx:{kind:'damage',target:'enemy',power:1}},ultimate:{name:'Tam Điệp Phong Bạo',cost:60,vfx:'wind',desc:'Ba lốc xuyên hàng: 50% choáng 1 lượt; 40% cấm hồi máu 2 lượt; 30% chí mạng 200% ATK cơ bản.',fx:{kind:'damage',target:'aoe_enemy',power:1.2}}},"+"\n bach_dien:{he:'soul'");
  const roster='"linh_dong","bach_dien","ky_van"]';
- if(s.split(roster).length!==4)throw Error('Ky Van roster owners changed');
+ if(s.split(roster).length!==4)throw Error('Tieu Phong roster owners changed');
  if(meta&&detailRuntime){
   const base={src:'assets/characters/tieu-phong/campaign/idle-0.webp',frames:meta.idle.frames,cols:4,cellW:240,cellH:220,pivot:120,foot:215.5,body:209.5,durations:meta.idle.frameDurationsMs};
   const descriptor=key=>{const c=meta.clips[key];return {src:'assets/characters/tieu-phong/campaign/'+c.file,frames:c.frames,cols:c.cols,cellW:240,cellH:220,pivot:120,foot:215.5,body:209.5,ms:c.durationMs/c.frames};};
