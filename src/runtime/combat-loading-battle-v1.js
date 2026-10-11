@@ -24,7 +24,7 @@ const __HV_COMBAT_LOAD_GATE=(()=>{
   if(!embedded)return;
   const event={session_id:sessionId,attempt_id:sessionId+':'+attempt,event_name:'combat_load.'+event_name,payload};
   try{
-   if(parent!==window)parent.postMessage({source:'hon-viet-battle',type:'combat-load',payload:event},location.origin);
+   if(parent!==window)postToHonVietHost('combat-load',event);
    else{
     const key='hv:combat-loading:review:v1',rows=JSON.parse(sessionStorage.getItem(key)||'[]'),
       row=rows.find(x=>x.session_id===sessionId);
