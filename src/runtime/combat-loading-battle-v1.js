@@ -4,6 +4,22 @@ const __HV_COMBAT_LOAD_GATE=(()=>{
  let active=null,ready=false,entered=false,attempt=0,leases=[];
  const embedded=EMBEDDED&&!STATUS_ICON_QA;
  const sessionId=String(EMBED_CONFIG.sessionId||new URLSearchParams(location.search).get('session')||'');
+ const direct=embedded&&window.parent===window;
+ let directVeil=null;
+ const directUI=(phase,detail,progress)=>{
+  if(!direct)return;
+  if(!directVeil){
+   directVeil=document.createElement('section');directVeil.id='hvBattleDirectLoading';
+   directVeil.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:linear-gradient(145deg,#0b2427,#091719);color:#f4e1af;font:14px system-ui;padding:20px;text-align:center';
+   const panel=document.createElement('div');panel.style.cssText='width:min(440px,96vw);padding:26px 18px;border:1px solid #c4a56c;border-radius:16px;background:#0d272b';
+   panel.innerHTML='<strong style="font-size:23px">HỒN VIỆT · MỘNG GIỚI</strong><p id="hvBattleDirectPhase" style="margin:22px 0 12px">Đang tải chiến trường…</p><progress id="hvBattleDirectProgress" max="100" value="0" style="width:100%"></progress><div id="hvBattleDirectActions" hidden style="margin-top:18px"><button type="button" id="hvBattleDirectRetry" style="min-height:44px;margin:4px">Thử lại</button><button type="button" id="hvBattleDirectBack" style="min-height:44px;margin:4px">Quay lại</button></div>';
+   directVeil.append(panel);document.body.append(directVeil);
+   panel.querySelector('#hvBattleDirectRetry').onclick=()=>location.reload();
+   panel.querySelector('#hvBattleDirectBack').onclick=()=>location.assign('./');
+  }
+  const msg=directVeil.querySelector('#hvBattleDirectPhase'),bar=directVeil.querySelector('#hvBattleDirectProgress'),actions=directVeil.querySelector('#hvBattleDirectActions');
+  msg.textContent=detail||phase;bar.value=Math.max(bar.value,Math.min(100,progress||0));actions.hidden=phase!=='RETRYABLE_ERROR';
+ };
  const send=(event_name,payload={})=>{
   if(!embedded)return;
   const event={session_id:sessionId,attempt_id:sessionId+':'+attempt,event_name:'combat_load.'+event_name,payload};
@@ -16,7 +32,7 @@ const __HV_COMBAT_LOAD_GATE=(()=>{
    }
   }catch(_){}
  };
- const phase=(name,progress,detail)=>{send('phase_changed',{phase:name,detail:detail||''});send('progress_checkpoint',{progress});};
+ const phase=(name,progress,detail)=>{directUI(name,detail||name,progress);send('phase_changed',{phase:name,detail:detail||''});send('progress_checkpoint',{progress});};
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const alive=()=>active&&active.battleId===state.battleId&&!active.aborted&&!document.documentElement.dataset.hvCancelled;
  const idOf=unit=>String(unit.sourceId||unit.sourceHeroId||unit.id||'').toLowerCase().replaceAll('-','_');
@@ -43,7 +59,7 @@ const __HV_COMBAT_LOAD_GATE=(()=>{
    try{image=entry.read();}catch(error){throw Object.assign(Error('asset source failed'),{cause:error,assetId:entry.id,code:'AST_VALIDATION_FAILED'});}
    if(image===true||image&&(image.complete!==false)&&(image.naturalWidth>1||image.width>1)){
     if(image!==true&&image.decode&&image.complete===true){
-     try{await Promise.race([image.decode(),wait(1500).then(()=>{throw Error('decode timeout');})]);}
+     try{await Promise.race([image.decode(),wait(8000).then(()=>{throw Error('decode timeout');})]);}
      catch(error){throw Object.assign(Error('asset decode rejected'),{assetId:entry.id,code:'AST_DECODE_FAILED'});}
     }
     send('asset_step_finished',{asset_id:entry.id,priority:'P0',operation:'decode',status:'success',duration_ms:Math.round(performance.now()-start)});
@@ -61,6 +77,7 @@ const __HV_COMBAT_LOAD_GATE=(()=>{
  }
  async function admission(battleId,opening){
   attempt++;
+  try{const rows=JSON.parse(sessionStorage.getItem('hv:combat-loading:review:v1')||'[]'),row=rows.find(x=>x.session_id===sessionId);if(row?.attempt_number)attempt=row.attempt_number;}catch(_){}
   active={battleId,aborted:false};ready=false;entered=false;
   try{
    phase('MANIFEST_READY',8);
@@ -98,6 +115,7 @@ const __HV_COMBAT_LOAD_GATE=(()=>{
    ready=true;
    send('entry_ready',{first_frame_verified:true,roster_count:participants.length});
    if(typeof __hvNotifyBattleReady==='function')__hvNotifyBattleReady();
+   if(directVeil){directVeil.remove();directVeil=null;}
    await opening;
    if(!alive()||!ready||entered)return;
    entered=true;
