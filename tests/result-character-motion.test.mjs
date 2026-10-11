@@ -94,3 +94,13 @@ test('result heroes stay in the wing focus across victory and mobile defeat', ()
 });
 
 
+
+test('desktop Defeat card background bleeds beyond the viewport bottom without changing mobile or character anchors', () => {
+  const selector = '@media (min-width:700px){#integratedResultV6.irv-defeat .irv-card{';
+  const sizing = 'height:calc(100% - min(56.25vw,31.640625vh) + 4px);bottom:-4px;';
+  assert.ok(patch.includes(selector+sizing), 'late motion style covers desktop 3.33px gap without a second card owner');
+  assert.ok(battle.includes(selector+sizing), 'the built real battle must carry the fix');
+  assert.ok(patch.includes('@media (max-width:699px){#integratedResultV6.irv-defeat .irv-card{height:calc(100% - min(56.25vw,31.640625vh))'), 'mobile image framing stays unchanged');
+  assert.ok(patch.includes('irv-authored-motion.irv-victory .irv-hero-wrap{top:13.5%}'));
+  assert.ok(patch.includes('irv-authored-motion.irv-defeat .irv-hero-wrap{top:11.5%}'));
+});
