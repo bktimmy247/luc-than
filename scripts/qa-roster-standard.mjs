@@ -28,6 +28,6 @@ try{for(const [width,height] of [[390,844],[1280,800]])for(let offset=0;offset<i
  run.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails.exception?.description||e.params.exceptionDetails.text);
  run.assetErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&new URL(e.params.response.url).pathname.startsWith('/assets/')).map(e=>e.params.response.url);
  run.ok=run.actions.every(a=>a.ok)&&!run.exceptions.length&&!run.assetErrors.length;
- }catch(e){run.ok=false;run.error=String(e.stack||e);}finally{await page.close();}
+ }catch(e){run.ok=false;run.error=String(e.stack||e);run.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails.exception?.description||e.params.exceptionDetails.text);try{run.failure=await page.evaluate('({pace:!!window.__HV_ROSTER_PACE,game:!!window.__HON_VIET__,units:window.__HON_VIET__?.getUnits().length,text:document.body.innerText.slice(0,500)})');}catch{} }finally{await page.close();}
 }}finally{await browser.close();}
 console.log('ROSTER_REPORT:'+JSON.stringify({revision:process.env.GITHUB_SHA,runs,ok:runs.every(r=>r.ok)}));if(runs.some(r=>!r.ok))process.exitCode=1;
