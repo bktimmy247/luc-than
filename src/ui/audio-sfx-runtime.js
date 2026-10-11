@@ -338,11 +338,11 @@
           sourceStartContextTime = contextNow + Math.max(0, sourceScheduledPerformanceMs - sourceRequestPerformanceMs) / 1000;
         }
       }
-      const expectedAudiblePerformanceMs = sourceScheduledPerformanceMs + analysis.audibleLeadInMs;
+      const expectedAudiblePerformanceMs = sourceScheduledPerformanceMs + analysis.audibleLeadInMs/playbackRate;
       const expectedCuePerformanceMs = sourceScheduledPerformanceMs + sampleCueOffsetMs;
       const baseLatency = Number(c.baseLatency), outputLatency = Number(c.outputLatency);
       voice.timingEvent = recordTiming({
-        type: 'sfx:scheduled', event, group,
+        type: 'sfx:scheduled', event, group, playbackRate,
         battleSession: options.battleSession ?? battleSession,
         actionId: options.actionId || null, cue: options.cue || null, sampleCue,
         requestedPerformanceMs, decodedReadyPerformanceMs,

@@ -8,7 +8,7 @@ export function patchRosterStandard(input,runtime){
  const body=(name,next,edit)=>{const a=s.indexOf('function '+name+'('),b=s.indexOf('function '+next+'(',a+1);if(a<0||b<a)throw Error('Roster pace function '+name);s=s.slice(0,a)+edit(s.slice(a,b))+s.slice(b);};
  once('  async function performAction(actor, action, target) {','/* HV_ROSTER_STANDARD_V1 */\n'+runtime+'\n  async function performActionUnpaced(actor, action, target) {');
  once('  function setUnitState(unit, nextState, duration = 800) {', '  function setUnitState(unit, nextState, duration = 800) {\n    if(unit?._hvPace&&["attack","skill1","ultimate"].includes(nextState))unit._hvPace.castStarted=performance.now();');
- once('    } else if (usesDinhLoi) {\n      if(!await sleepVisualMilliseconds', '    } else if (usesDinhLoi) {\n      if(!await hvWaitCastEnd(actor,battleId))return;\n      if(!await sleepVisualMilliseconds');
+ once('if(!await sleepVisualMilliseconds(action==="ultimate"?760:920,battleId))return;', 'if(!await sleepVisualMilliseconds(action==="ultimate"?760:920,battleId))return;\n      if(!await hvWaitCastEnd(actor,battleId))return;');
  once('    if (actor.hp > 0) {\n      if (usesDinhLoi)', '    if(!await hvWaitCastEnd(actor,battleId))return;\n    if (actor.hp > 0) {\n      if (usesDinhLoi)');
  // Ordinary waits consume source milliseconds. Marker controllers already
  // compute wall milliseconds and use the existing skip-aware wall wait below.

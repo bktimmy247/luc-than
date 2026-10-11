@@ -26,6 +26,7 @@ function fixture() {
     createGain: () => ({ gain: { value: 1 }, connect() {}, disconnect() {} }),
     createBufferSource() {
       const node = {
+        playbackRate:{value:1},
         connect() {},
         disconnect() {},
         start(when = 0) { this.startedAt = when; starts.push(when); },
@@ -414,3 +415,5 @@ test('RED: browser QA records Lục Ảnh Ultimate voice lead separately from SF
   assert.match(qa,/voiceLeadMs\s*>=\s*0/,'Lục Ảnh voice must remain a lead, not be forced after the Ultimate visual release');
 });
 
+
+test('shared pace scales decoded lead-in and buffer rate together',async()=>{for(const rate of [0.75,2,3]){const f=fixture();await f.bus.prepare('basic');assert.equal(await f.bus.play('basic',{group:'combat',playbackRate:rate,cuePerformanceMs:1500,actionId:'paced'}),true);assert.equal(f.sources[0].playbackRate.value,rate);const e=f.bus.timingEvents().find(x=>x.actionId==='paced');assert.ok(Math.abs(e.expectedAudiblePerformanceMs-1500)<5);assert.ok(Math.abs(f.starts[0]-(10.5-.1/rate))<.02);}});
