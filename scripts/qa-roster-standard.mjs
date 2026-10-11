@@ -1,8 +1,11 @@
 import {startBrowser} from './qa-battle-readiness-browser.mjs';
 const browser=await startBrowser(),runs=[];
 const ids=['luc_anh','dinh_loi','ong_hang_pho','thay_mo','hero_splus_linh_dong','hero_splus_bach_dien','hero_splus_ky_van','hero_splus_tieu_phong','lac_yen','cung_thu_tre','co_dao_ganh_hoi','phong_tu','thuy_nuong_roi_nuoc','hong_lien_dao_nuong','thach_quyen','to_diep'];
-const unit=(sourceId,team,slot)=>({id:team+'-'+slot,sourceId,team,slot,name:sourceId,hp:99999999,atk:220,def:80,speed:100,accuracy:10000,evasion:0,crit:0,energy:100,level:30,stars:6});
-try{for(const [width,height] of [[390,844],[1280,800]])for(let offset=0;offset<ids.length;offset+=6){
+let roster={};
+const unit=(sourceId,team,slot)=>({...roster[sourceId],id:team+'-'+slot,sourceId,team,slot,hp:99999999,atk:220,def:80,speed:100,accuracy:10000,evasion:0,crit:0,energy:100,level:30,stars:6});
+try{
+ const catalog=await browser.page();try{await catalog.send('Page.navigate',{url:browser.origin+'/'});await catalog.wait('typeof DATA!=="undefined"&&typeof inferArchetype==="function"');roster=await catalog.evaluate(`Object.fromEntries(${JSON.stringify(ids)}.map(id=>{const def=DATA.heroes[id.replace(/^hero_splus_/,'')]||DATA.heroes[id];if(!def)throw Error('Missing real roster '+id);const archetype=inferArchetype(def);return [id,{name:def.name,archetype,weapon:({guardian:'shield',ranger:'bow',healer:'fan',striker:'gauntlet',duelist:'sword',mystic:'staff'})[archetype]||'sword'}];}))`);}finally{await catalog.close();}
+ for(const [width,height] of [[390,844],[1280,800]])for(let offset=0;offset<ids.length;offset+=6){
  const page=await browser.page(width,height,1),run={width,offset,actions:[]};runs.push(run);
  try{
  const batch=ids.slice(offset,offset+6);while(batch.length<6)batch.push(ids.find(id=>!batch.includes(id)));
@@ -20,8 +23,10 @@ try{for(const [width,height] of [[390,844],[1280,800]])for(let offset=0;offset<i
  const actionId=await page.evaluate(`__HV_BATTLE_PHASE1_TRACE.events().find(${fresh}).actionId`);
  await page.wait(`__HV_BATTLE_PHASE1_TRACE.events().some(e=>e.actionId===${JSON.stringify(actionId)}&&e.type==='action:complete')`,25000);
  row.trace=await page.evaluate(`__HV_BATTLE_PHASE1_TRACE.events().filter(e=>e.actionId===${JSON.stringify(actionId)}).map(e=>({type:e.type,at:e.at}))`);
- row.ok=row.trace.some(e=>e.type==='marker:impact');
- if(!row.ok)throw Error('Missing impact '+batch[i]);
+ row.elapsedMs=row.trace.at(-1).at-row.trace[0].at;
+ const budget=action==='ultimate'?2700:900;
+ row.ok=row.trace.some(e=>e.type==='marker:impact')&&row.elapsedMs>=budget/speed-150&&row.elapsedMs<=(budget+1600)/speed+200;
+ if(!row.ok)throw Error('Missing impact or cast exceeded its budget plus approach/return allowance: '+batch[i]+' '+row.elapsedMs+'ms');
  }
  }
  const shot=await page.send('Page.captureScreenshot',{format:'jpeg',quality:65});console.log('ROSTER_IMAGE:'+width+'-'+offset+':'+shot.data);

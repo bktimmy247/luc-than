@@ -15,7 +15,7 @@ export function patchRosterStandard(input,runtime){
  s=s.slice(0,returnStart)+'    if(!await hvWaitCastEnd(actor,battleId))return;\n'+s.slice(returnStart);
  // Ordinary waits consume source milliseconds. Marker controllers already
  // compute wall milliseconds and use the existing skip-aware wall wait below.
- once('const scaled = milliseconds * EMBED_TIMING_SCALE;','const scaled = milliseconds * EMBED_TIMING_SCALE / hvPaceFactor();');
+ once('const scaled = milliseconds * EMBED_TIMING_SCALE;','const scaled = milliseconds * EMBED_TIMING_SCALE / hvPaceMotionFactor();');
  once('function sleepVisualMilliseconds(milliseconds, battleId = state.battleId) { return __hvSkipWait(Math.max(0, Number(milliseconds) || 0),battleId); }','function sleepVisualMilliseconds(milliseconds, battleId = state.battleId) { return __hvSkipWait(Math.max(0, Number(milliseconds) || 0)/hvPaceRate(),battleId); }');
  for(const hero of ['LinhDong','BachDien']){
   body('begin'+hero+'Action','wait'+hero+'Marker',b=>b.replace('playbackRate:(typeof QA_SLOW_MOTION!=="undefined"&&QA_SLOW_MOTION)?0.05:([1,2,3].includes(Number(state.speed))?Number(state.speed):1),','playbackRate:hvPaceRate(actor,action),'));
