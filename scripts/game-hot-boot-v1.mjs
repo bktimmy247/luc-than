@@ -20,7 +20,7 @@ export function patchHotBattle(input,hotCode){
   const declaration=new RegExp('\\b(?:const|let)\\s+'+name+'\\s*=', 'g');
   const matches=[...s.matchAll(declaration)];
   if(matches.length!==1)throw Error('Hot-start declaration '+name+': '+matches.length+' matches');
-  s=s.replace(matches[0][0],matches[0][0].replace(/^const\\b/,'let'));
+  s=s.replace(matches[0][0],matches[0][0].replace(/^const/,'let'));
  }
  s=once(s,'    if (EMBED_CONFIG.autoStart || EMBEDDED) {',
  '    if (!__HV_BOOT_ONLY && (EMBED_CONFIG.autoStart || EMBEDDED)) {','disable auto battle at initial load');
