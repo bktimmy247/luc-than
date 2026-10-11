@@ -1,0 +1,91 @@
+// Injected in the production battle closure. Uses its scheduler, cache and SFX bus.
+const TIEU_PHONG_BASE='assets/characters/tieu-phong/';
+const tieuPhongActive=new Set();
+function isTieuPhong(u){return !!u&&[u.sourceId,u.sourceHeroId,u.id].some(x=>/^(?:hero_splus_)?tieu[_-]phong$/i.test(String(x)));}
+function tieuPhongClip(key){const c=TIEU_PHONG_META.clips[key];return {...c,src:TIEU_PHONG_BASE+c.file,rows:Math.ceil(c.frames/c.cols),decodedBytes:c.cols*c.cellW*Math.ceil(c.frames/c.cols)*c.cellH*4};}
+function tieuPhongImage(key){return BACH_DIEN_LOADER.ensure(tieuPhongClip(key),{scope:'battle',priority:'visible'}).image;}
+function tieuPhongPaint(ctx,key,frame,x,y,w,h){const c=TIEU_PHONG_META.clips[key],img=tieuPhongImage(key);if(!img||img.complete===false||img.naturalWidth===0)return false;ctx.save();ctx.globalCompositeOperation=c.blendMode;ctx.drawImage(img,(frame%c.cols)*c.cellW,Math.floor(frame/c.cols)*c.cellH,c.cellW,c.cellH,x,y,w,h);ctx.restore();return true;}
+function tieuPhongElapsed(info){return Math.max(0,(performance.now()-info.startedAt)*info.speed);}
+function tieuPhongFrame(durations,elapsed,loop){
+ const total=durations.reduce((a,b)=>a+b,0);let t=loop?elapsed%total:Math.min(elapsed,total-.001);
+ for(let i=0;i<durations.length;i++){t-=durations[i];if(t<0)return i;}return durations.length-1;
+}
+function tieuPhongFallDuration(){return 900/Math.max(1,Math.min(3,Number(state.speed)||1));}
+function drawTieuPhongHero(ctx,u,time){
+ if(!isTieuPhong(u))return false;
+ const info=u._tieuPhongAction,active=info&&info.battleId===state.battleId;
+ let key='idle',elapsed=time,loop=true,frame=0;
+ if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*TIEU_PHONG_META.clips['fall-die'].durationMs/(u.defeatFallDuration||tieuPhongFallDuration());loop=false;}
+ else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<TIEU_PHONG_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
+ else if(active){key=info.action;elapsed=tieuPhongElapsed(info);loop=false;}
+ else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
+ if(key==='idle'){
+  frame=tieuPhongFrame(TIEU_PHONG_META.idle.frameDurationsMs,elapsed,true);key='idle-'+Math.floor(frame/16);frame%=16;
+  // Request the next page before the current page runs out. Cache remains LRU-owned.
+  const next=(Number(key.slice(5))+1)%Math.ceil(TIEU_PHONG_META.idle.frames/16);tieuPhongImage('idle-'+next);
+ }else frame=tieuPhongFrame(TIEU_PHONG_META.clips[key].frameDurationsMs,elapsed,loop);
+ ctx.save();ctx.translate(u.x,u.y-(active&&info.action==='ultimate'?tieuPhongLift(info):0));const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
+ tieuPhongPaint(ctx,key,frame,-240,-440,480,440)||tieuPhongPaint(ctx,'standing',0,-240,-440,480,440);ctx.restore();if(u.hp>0)drawUnitHud(ctx,u,time,1);return true;
+}
+async function beginTieuPhongAction(actor,action,target,battleId){
+ const normalized=action==='ultimate'?'ultimate':'basic';
+ // Snapshot x1/x2/x3 for the whole cast so animation and the baked mix agree.
+ const speed=[1,2,3].reduce((a,b)=>Math.abs(b-state.speed)<Math.abs(a-state.speed)?b:a,1);
+ const info={actor,action:normalized,battleId,speed,target,startedAt:0,abort:new AbortController(),lease:null};tieuPhongActive.add(info);
+ try{
+  if(!__hvIsSkipping()){
+   info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire([normalized,'standing','wind-'+normalized,'impact-'+normalized].map(tieuPhongClip),{scope:'battle',owner:'tieu-phong:'+actor.id,signal:info.abort.signal}),battleId);
+   if(__hvIsSkipping())info.abort.abort();
+   await window.HonVietSfx?.prepare('tieu-phong-'+normalized+'-x'+speed,{signal:info.abort.signal});
+  }
+  if(battleId!==state.battleId){finishTieuPhongAction(info);return null;}
+  info.startedAt=performance.now();actor._tieuPhongAction=info;
+  actor.state=normalized==='ultimate'?'ultimate':'attack';actor.stateStarted=info.startedAt;
+  actor.stateDuration=TIEU_PHONG_META.clips[normalized].durationMs/speed;
+  info.targets=(normalized==='ultimate'?splusCombat().targets(actor,'ultimate'):[target]).filter(Boolean).map(u=>({id:u.id,x:u.x,y:u.y,slot:u.slot}));
+  const dir=actor.team===TEAM_ENEMY?-1:1;const sorted=info.targets.slice().sort((a,b)=>(a.x-b.x)*dir);
+  info.groundY=sorted[0]?.y??actor.y;info.fromX=(sorted[0]?.x??actor.x)-dir*90;info.toX=(sorted.at(-1)?.x??actor.x)+dir*70;
+  info.impacts=(normalized==='ultimate'?[700,1100,1500]:[216.667]).flatMap((at,wave)=>sorted.map(t=>({at:at+300*((t.x-info.fromX)/(info.toX-info.fromX)),wave,targetId:t.id}))).sort((a,b)=>a.at-b.at);
+  if(state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play('tieu-phong-'+normalized+'-x'+speed,{group:'combat',signal:info.abort.signal});
+  return info;
+ }catch(error){finishTieuPhongAction(info);if(error.name!=='AbortError')console.error('Tiêu Phong asset readiness failed',error);return null;}
+}
+async function waitTieuPhongMarker(info,marker,battleId){
+ const at=typeof marker==='number'?marker:marker==='release'?(info.action==='ultimate'?700:216.667):marker==='impact'?info.impacts[0].at:TIEU_PHONG_META.clips[info.action].durationMs;
+ while(state.battleId===battleId){if(__hvIsSkipping()||tieuPhongElapsed(info)>=at)return true;if(!await sleepVisualMilliseconds(Math.min(40,(at-tieuPhongElapsed(info))/info.speed),battleId))break;}
+ finishTieuPhongAction(info);return false;
+}
+function finishTieuPhongAction(info){if(!info)return;info.abort.abort();info.lease?.release();tieuPhongActive.delete(info);if(info.actor._tieuPhongAction===info)delete info.actor._tieuPhongAction;}
+function cancelTieuPhongActions(){for(const info of [...tieuPhongActive])finishTieuPhongAction(info);}
+function tieuPhongLift(info){
+ const age=tieuPhongElapsed(info),actor=info.actor,target=getUnit(info.targets[0]?.id);
+ const height=(target?battleCharacterScale(target)*battleCharacterDepthScale(target):.5)*310;
+ const max=Math.max(0,actor.y-(info.groundY-height));
+ const points=[[0,0],[150,0],[500,1],[1200,1],[1650,0],[1800,0]];
+ for(let i=1;i<points.length;i++){const [b,w]=points[i],[a,v]=points[i-1];if(age<=b){const p=Math.max(0,Math.min(1,(age-a)/(b-a)));return max*(v+(w-v)*p*p*(3-2*p));}}return 0;
+}
+function drawTieuPhongFx(ctx){
+ for(const info of tieuPhongActive){
+  if(!info.startedAt||info.battleId!==state.battleId||__hvIsSkipping())continue;
+  const age=tieuPhongElapsed(info),starts=info.action==='ultimate'?[700,1100,1500]:[216.667];
+  const scale=battleCharacterScale(info.actor)*battleCharacterDepthScale(info.actor);
+  for(const at of starts){const p=(age-at)/300;if(p<0||p>=1)continue;const c=TIEU_PHONG_META.clips['wind-'+info.action],w=c.cellW*scale*1.5,h=c.cellH*scale*1.5;
+   tieuPhongPaint(ctx,'wind-'+info.action,Math.min(c.frames-1,Math.floor(p*c.frames)),info.fromX+(info.toX-info.fromX)*p-w/2,info.groundY-h,w,h);
+  }
+  for(const hit of info.impacts){const dt=age-hit.at;if(dt<0||dt>=150)continue;const target=getUnit(hit.targetId);if(!target)continue;const c=TIEU_PHONG_META.clips['impact-'+info.action],w=c.cellW*scale,h=c.cellH*scale;
+   tieuPhongPaint(ctx,'impact-'+info.action,Math.min(c.frames-1,Math.floor(dt/150*c.frames)),target.x-w/2,target.y-h,w,h);
+  }
+ }
+}
+async function resolveTieuPhongCast(e,info,actor,action,target,battleId){
+ if(action!=='ultimate')return e.act(actor.id,action,target?.id);
+ const result=e.act(actor.id,action,target?.id,{deferTieuPhong:true});if(!result.ok)return result;
+ for(const hit of info.impacts){
+  if(!await waitTieuPhongMarker(info,hit.at,battleId))return {ok:false};
+  e.resolveTieuPhongImpact(actor,result.castId,hit.wave,hit.targetId);
+  // Show each pass as it contacts its own target, never aggregate all three.
+  if(splusPresentation){for(const entry of splusPresentation.values())splusFloater(entry.target,entry.amount,entry.healing,entry.critical);splusPresentation.clear();}
+  updateTeamCounters();splusStateView();
+ }
+ e.finishTieuPhongCast(actor,result.castId);return result;
+}
