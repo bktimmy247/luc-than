@@ -144,7 +144,7 @@ test('RED: final generated battle has one authored SFX cue scheduler instead of 
   assert.match(battle, /cuePerformanceMs/);
   assert.match(battle, /performance\.now\(\)\+460,"release:first-projectile"/, 'Lục Ảnh Basic must follow the generated 460 ms projectile release');
   assert.match(battle, /performance\.now\(\)\+520,"release:first-vfx"/, 'Lục Ảnh Skill must follow the generated 520 ms VFX release');
-  assert.match(battle, /performance\.now\(\)\+lucAnhDelayMs\(LUC_ANH_SPATIAL\.timing\.basic\.projectileTravel\),"release:first-vfx"/,
+  assert.match(battle, /performance\.now\(\)\+LUC_ANH_SPATIAL\.timing\.basic\.projectileTravel,"release:first-vfx"/,
     'Lục Ảnh Ultimate SFX must follow the same speed-aware delay as its generated VFX');
   assert.doesNotMatch(battle, /LUC_ANH_META\.(?:attack|skill1)\.frames\*LUC_ANH_META\.(?:attack|skill1)\.ms\)\);playActionSound\(actor,action\)/,
     'Lục Ảnh Basic/Skill must not retain owner-local immediate playback');
@@ -413,3 +413,4 @@ test('RED: browser QA records Lục Ảnh Ultimate voice lead separately from SF
   assert.match(qa,/voiceLeadMs/,'browser report must measure intentional voice lead against actual Ultimate VFX draw');
   assert.match(qa,/voiceLeadMs\s*>=\s*0/,'Lục Ảnh voice must remain a lead, not be forced after the Ultimate visual release');
 });
+

@@ -7,6 +7,9 @@ export function patchRosterStandard(input,runtime){
  const once=(a,b)=>{if(s.split(a).length!==2)throw Error('Roster pace anchor: '+a.slice(0,90));s=s.replace(a,()=>b);};
  const body=(name,next,edit)=>{const a=s.indexOf('function '+name+'('),b=s.indexOf('function '+next+'(',a+1);if(a<0||b<a)throw Error('Roster pace function '+name);s=s.slice(0,a)+edit(s.slice(a,b))+s.slice(b);};
  once('  async function performAction(actor, action, target) {','/* HV_ROSTER_STANDARD_V1 */\n'+runtime+'\n  async function performActionUnpaced(actor, action, target) {');
+ once('  function setUnitState(unit, nextState, duration = 800) {', '  function setUnitState(unit, nextState, duration = 800) {\n    if(unit?._hvPace&&["attack","skill1","ultimate"].includes(nextState))unit._hvPace.castStarted=performance.now();');
+ once('    } else if (usesDinhLoi) {\n      if(!await sleepVisualMilliseconds', '    } else if (usesDinhLoi) {\n      if(!await hvWaitCastEnd(actor,battleId))return;\n      if(!await sleepVisualMilliseconds');
+ once('    if (actor.hp > 0) {\n      if (usesDinhLoi)', '    if(!await hvWaitCastEnd(actor,battleId))return;\n    if (actor.hp > 0) {\n      if (usesDinhLoi)');
  // Ordinary waits consume source milliseconds. Marker controllers already
  // compute wall milliseconds and use the existing skip-aware wall wait below.
  once('const scaled = milliseconds * EMBED_TIMING_SCALE;','const scaled = milliseconds * EMBED_TIMING_SCALE / hvPaceFactor();');
@@ -29,7 +32,7 @@ export function patchRosterStandard(input,runtime){
  once('const item={visualAction,action,targetId:', 'const item={actorId:actor.id,visualAction,action,targetId:');
  body('drawThayMoAuthoredHero','drawThayMoAuthoredSkill1Fx',b=>b.replace('const e=Math.max(0,time-item.started);','const e=Math.max(0,time-item.started)*hvPaceRate(unit);'));
  body('drawThayMoAuthoredFx','drawThayMoIdleQa',b=>b.replace('const e=Math.max(0,time-item.started);','const e=Math.max(0,time-item.started)*hvPaceRate(actor);'));
- body('drawDinhLoiHero','startDinhLoiFx',b=>b.replace('const frame=key===',"const pace=['attack','skill1','ultimate'].includes(key)?hvPaceRate(unit):1;\n    const pacedElapsed=elapsed*pace;\n    const frame=key===").replace('Math.floor(elapsed/Math.max(1,duration)','Math.floor(pacedElapsed/Math.max(1,duration)'));
+ body('drawDinhLoiHero','startDinhLoiFx',b=>b.replace('const frame=key===',"const pace=['attack','skill1','ultimate'].includes(key)&&typeof hvPaceRate==='function'?hvPaceRate(unit):1;\n    const pacedElapsed=elapsed*pace;\n    const frame=key===").replace('Math.floor(elapsed/Math.max(1,duration)','Math.floor(pacedElapsed/Math.max(1,duration)'));
  body('startDinhLoiFx','drawDinhLoiFx',b=>b.replace('duration:combatVfxMs(duration)','duration:combatVfxMs(duration)/hvPaceRate(actor)'));
  body('drawOngPhoGifHero','drawGeneratedHero',b=>b.replaceAll('const elapsed = Math.max(0, performance.now() - unit.stateStarted);','const elapsed = Math.max(0, performance.now() - unit.stateStarted)*hvPaceRate(unit);'));
  // Future audio cues use the same conversion as the visual wait. The buffer

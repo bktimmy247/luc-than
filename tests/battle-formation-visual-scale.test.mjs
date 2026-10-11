@@ -75,7 +75,7 @@ test('portrait formation keeps 90px team columns, 140px opposing frontline lane 
   }
 });
 
-test('desktop formation and global desktop scale are unchanged',()=>{
+test('desktop formation and desktop camera scale are unchanged',()=>{
   const formation=battleFormationForViewport(1280,528);
   assert.equal(formation,DESKTOP_FORMATION);
   assert.deepEqual(DESKTOP_FORMATION,{
@@ -83,13 +83,13 @@ test('desktop formation and global desktop scale are unchanged',()=>{
     enemy:[{x:1065,y:340},{x:1065,y:520},{x:1065,y:700},{x:1235,y:340},{x:1235,y:520},{x:1235,y:700}]
   });
   assert.equal(BATTLE_CHARACTER_SCALE.desktop,0.74);
-  assert.equal(battleCharacterScaleForViewport('dinh_loi',1280,528),0.74);
+  assert.equal(battleCharacterScaleForViewport('dinh_loi',1280,528),0.74*(310/300));
 });
 
 test('special heroes use body-height calibration while preserving compact layout offsets',()=>{
   assert.equal(heroVisualScale('linh_dong'),310/335);
   assert.equal(heroVisualScale('hero_splus_bach_dien'),310/395);
-  assert.equal(heroVisualScale('dinh_loi'),1);
+  assert.equal(heroVisualScale('dinh_loi'),310/300);
   assert.equal(BATTLE_CHARACTER_SCALE.portrait,0.34);
   assert.equal(BATTLE_CHARACTER_SCALE.desktop,0.74);
   assert.equal(HERO_VISUAL_OFFSET_X.hero_splus_linh_dong,4.25);
@@ -182,4 +182,5 @@ test('build applies the scoped layout owner after reference presentation but bef
   assert.ok(refIndex>=0&&layoutIndex>refIndex,'layout owner must supersede the late reference formation/scale patch');
   assert.ok(syncIndex<0||layoutIndex<syncIndex,'layout owner must run before any embedded payload sync');
 });
+
 

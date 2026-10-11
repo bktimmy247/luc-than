@@ -28,3 +28,5 @@ async function performAction(actor,action,target){
  try{return await performActionUnpaced(actor,action,target);}finally{if(actor._hvPace===pace)delete actor._hvPace;}
 }
 window.__HV_ROSTER_PACE={targetMs:action=>action==='ultimate'?2700:900,sourceMs:hvPaceSourceMs,rate:hvPaceRate};
+
+function hvWaitCastEnd(actor,battleId){const p=actor?._hvPace;if(!p||p.castStarted===undefined)return Promise.resolve(state.battleId===battleId);return __hvSkipWait(Math.max(0,p.castStarted+p.targetMs/p.speed-performance.now()),battleId);}
