@@ -48,6 +48,7 @@ test('host patch requires child admission evidence before hiding loading veil',(
  assert.match(html,/isReady\(activeBattle\.sessionId\)/);
  assert.match(html,/window\.__HV_COMBAT_LOADING\?\.enter\(\)/);
  assert.match(html,/id="hvClMeter"/);
+ assert.match(html,/font-size:0!important/,'host legacy text node must be invisible above loading card');
  assert.match(html,/type="button" id="hvClRetry"/);
  assert.match(html,/type="button" id="hvClBack"/);
 });

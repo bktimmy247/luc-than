@@ -31,7 +31,7 @@ export function patchCombatLoadingBattle(input,runtime){
 const html=strings=>strings.join('\n');
 const loaderStyle=html([
 '<style id="hv-combat-loading-review-style">',
-'#hvBattleLoading{inset:0!important;opacity:1!important;animation:none!important;z-index:65!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:24px 18px max(30px,env(safe-area-inset-bottom))!important;text-align:center!important;background:linear-gradient(180deg,rgba(2,12,17,.6),rgba(5,18,20,.82))!important;box-sizing:border-box}',
+'#hvBattleLoading{inset:0!important;opacity:1!important;animation:none!important;z-index:65!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;padding:24px 18px max(30px,env(safe-area-inset-bottom))!important;text-align:center!important;font-size:0!important;background:linear-gradient(180deg,rgba(2,12,17,.6),rgba(5,18,20,.82))!important;box-sizing:border-box}',
 '#hvBattleLoading[hidden]{display:none!important}#hvBattleLoading>span{display:none!important}',
 '.hv-cl-panel{width:min(460px,94vw);border:1px solid rgba(236,200,126,.62);background:linear-gradient(160deg,rgba(12,33,32,.94),rgba(5,22,27,.97));border-radius:16px;padding:24px 20px;box-shadow:0 16px 50px rgba(0,0,0,.34);color:#f6ecd8;font:14px/1.5 system-ui,-apple-system,sans-serif}',
 '.hv-cl-kicker{font-size:11px;letter-spacing:.25em;color:#d9b66d}.hv-cl-panel h2{font-size:25px;letter-spacing:.1em;margin:8px 0 16px;color:#f4d997}',

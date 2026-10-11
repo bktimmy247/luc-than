@@ -32,6 +32,21 @@ const __HV_COMBAT_LOAD_GATE=(()=>{
    }
   }catch(_){}
  };
+ const persistDirectOutcome=(outcome,code)=>{
+  if(!direct||!sessionId)return;
+  try{
+   const key='hv:combat-loading:review:v1',rows=JSON.parse(sessionStorage.getItem(key)||'[]');
+   const row=rows.find(x=>x.session_id===sessionId);
+   if(!row||row.outcome==='entered')return;
+   row.outcome=outcome;
+   row.phase=outcome==='entered'?'ENTERING':'RETRYABLE_ERROR';
+   row.transport='direct';
+   if(outcome==='entered')row.entry_ms=Math.max(0,Date.now()-Date.parse(row.started_at||new Date().toISOString()));
+   if(outcome==='failed')row.primary_failure={
+    domain:String(code||'').startsWith('AST_')?'asset':'scene_boot',code:String(code||'BOOT_RUNTIME_EXCEPTION')};
+   sessionStorage.setItem(key,JSON.stringify(rows.slice(-24)));
+  }catch(_){}
+ };
  const phase=(name,progress,detail)=>{directUI(name,detail||name,progress);send('phase_changed',{phase:name,detail:detail||''});send('progress_checkpoint',{progress});};
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const alive=()=>active&&active.battleId===state.battleId&&!active.aborted&&!document.documentElement.dataset.hvCancelled;
@@ -119,6 +134,7 @@ const __HV_COMBAT_LOAD_GATE=(()=>{
    await opening;
    if(!alive()||!ready||entered)return;
    entered=true;
+   if(direct){send('entered',{transport:'direct'});persistDirectOutcome('entered');}
    // One owner invokes advanceTurn once; action readiness still guards its asset leases.
    void advanceTurn();
   }catch(error){
@@ -128,6 +144,7 @@ const __HV_COMBAT_LOAD_GATE=(()=>{
    if(!code.startsWith('AST_'))send('scene_boot_failed',{error_code:code});
    phase('RETRYABLE_ERROR',Math.min(97,80));
    send('entry_failed',{error_code:code});
+   persistDirectOutcome('failed',code);
   }
  }
  function arm(battleId){
