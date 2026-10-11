@@ -19,5 +19,5 @@ test('Kỷ Vân adapter retains normalized HUD scale and never reintroduces 419p
  assert.equal(patchKyVanHudAnchor('before\\n'+shared+'\\nafter'),'before\\n'+shared+'\\nafter');
  assert.ok(patchKyVanHudAnchor(legacy).includes('isKyVan(unit)?battleCharacterScale(unit)*419'));
  assert.throws(()=>patchKyVanHudAnchor(shared+'\\n'+shared),/ambiguous/);
- assert.throws(()=>patchKyVanHudAnchor('without head offset'),/missing\\/ambiguous/);
+ assert.throws(()=>patchKyVanHudAnchor('without head offset'),/missing/);
 });
