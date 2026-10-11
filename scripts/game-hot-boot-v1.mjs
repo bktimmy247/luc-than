@@ -57,8 +57,17 @@ export function patchHotHost(input,hostCode){
  '    overlay.classList.add("is-open");\n    overlay.classList.toggle("is-loading",!__hvHotController.enabled);','instant stage reveal');
  s=once(s,'    if (window.parent !== window) {\n      window.name = ',
  '    if (__hvHotController.enabled) {\n      if(!__hvHotController.activate(battleConfig)) abortIntegratedBattle("campaign");\n      return;\n    }\n    if (window.parent !== window) {\n      window.name = ','in-memory activation');
- s=once(s,'    frame.src = "about:blank";\n    delete frame.dataset.config;\n    frame.name = "";',
- '    if(!__hvHotController.enabled){\n      frame.src = "about:blank";\n      delete frame.dataset.config;\n      frame.name = "";\n    }','preserve resident iframe');
+ s=once(s,'  function closeOverlay() {',
+ `  function closeOverlay() {
+    if(__hvHotController.enabled){
+      if(activeBattle?.loadWatchdog)clearTimeout(activeBattle.loadWatchdog);
+      if(activeBattle?.hardLoadNotice)clearTimeout(activeBattle.hardLoadNotice);
+      if(activeBattle?.enterFallback)clearTimeout(activeBattle.enterFallback);
+      overlay.classList.remove("is-open", "is-loading");
+      document.documentElement.style.overflow="";
+      loading.hidden=true;
+      return;
+    }`,'preserve resident iframe');
  s=once(s,"  function abortIntegratedBattle(target='hub') {\n    if (!activeBattle) return;",
  "  function abortIntegratedBattle(target='hub') {\n    if (!activeBattle) return;\n    if(__hvHotController.enabled){\n      frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-suspend',payload:{sessionId:activeBattle.sessionId}},location.origin);\n    }",'safe suspend on abort');
  s=once(s,
