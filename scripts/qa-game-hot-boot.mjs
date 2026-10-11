@@ -12,6 +12,7 @@ try{
   const page=await browser.page(width,height,1),report={device,ok:false};
   result.cases.push(report);
   try{
+   await page.send('Page.addScriptToEvaluateOnNewDocument',{source:`window.__hotResults=[];window.addEventListener('message',e=>{if(e.source===document.getElementById('hvBattleFrame')?.contentWindow&&e.data?.type==='battle-result')__hotResults.push(e.data.payload);},true);`});
    await page.send('Page.navigate',{url:browser.origin+'/'});
    await page.wait('!!window.__HV_HOT_BOOT',60000);
    const initial=await page.evaluate('({started:!!window.__HV_HOT_BOOT,splash:!document.getElementById("hvGameBootCover")?.hidden,url:document.getElementById("hvBattleFrame")?.getAttribute("src")})');
@@ -32,7 +33,7 @@ try{
    // formation UI, encounter, combat, result and reward owners all run unchanged.
    await page.evaluate(`P.stamina=120;for(const id of ['ong_hang_pho','dinh_loi','thay_mo','luc_anh','linh_dong','bach_dien','ky_van','tieu_phong']){P.heroes[id].owned=true;P.heroes[id].level=30;}
     P.squad=['ong_hang_pho','dinh_loi','thay_mo','luc_anh','linh_dong','bach_dien'].map((id,slot)=>({id,slot,row:slot<3?'front':'back'}));
-    window.__hotResults=[];window.addEventListener('message',e=>{if(e.source===document.getElementById('hvBattleFrame').contentWindow&&e.data?.type==='battle-result')__hotResults.push(e.data.payload);});`);
+    `);
    async function childClick(selector){
     const point=await page.evaluate(`(()=>{const f=document.getElementById('hvBattleFrame'),el=f.contentDocument.querySelector(${JSON.stringify(selector)});if(!el)return null;const r=el.getBoundingClientRect(),p=f.getBoundingClientRect();return {x:p.x+r.x+r.width/2,y:p.y+r.y+r.height/2,w:r.width,h:r.height};})()`);
     assert.ok(point?.w&&point?.h,'visible child action '+selector);
@@ -115,7 +116,8 @@ try{
    report.ok=true;
   }catch(error){
    report.error=String(error?.stack||error);
-   try{report.debug=await page.evaluate('({boot:window.__HV_HOT_BOOT?.inspect?.(),session:document.getElementById("hvBattleFrame")?.contentWindow?.__HV_HOT_RUNTIME?.status?.(),login:document.getElementById("hvLoginRoot")?.hidden,overlay:document.getElementById("hvBattleOverlay")?.className})()')}catch(_){}
+   report.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text);
+   try{report.debug=await page.evaluate('({boot:window.__HV_HOT_BOOT?.inspect?.(),session:document.getElementById("hvBattleFrame")?.contentWindow?.__HV_HOT_RUNTIME?.status?.(),login:document.getElementById("hvLoginRoot")?.hidden,overlay:document.getElementById("hvBattleOverlay")?.className,settlement:window.HonVietSettlementController?.state?.(),active:window.HonVietMetaBridge?.active?.(),phase:typeof S!=="undefined"?S.phase:null})()')}catch(_){}
    await snap(page,device,'failure').catch(()=>{});
   }finally{await page.close();}
  }
