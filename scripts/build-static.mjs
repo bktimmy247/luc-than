@@ -222,6 +222,8 @@ await import('./authored-vfx-clock-v1.mjs');
 await import('./legacy-authored-readiness-v1.mjs');
 await import('./combat-authored-qa-v1.mjs');
 await import('./combat-authored-audio-sync-v1.mjs');
+const { patchAuthoredBattleSpeed } = await import('./authored-battle-speed-v1.mjs');
+writeFileSync(join(out, 'battle.html'), patchAuthoredBattleSpeed(readFileSync(join(out, 'battle.html'), 'utf8')));
 // Keep visible authored bodies when atlas eviction temporarily interrupts idle/hit.
 const { patchBattleCharacterVisibility } = await import('./battle-character-visibility-v1.mjs');
 const visibilityBattlePath = join(out, 'battle.html');
