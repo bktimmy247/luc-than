@@ -21,10 +21,7 @@ export const PORTRAIT_FORMATION = Object.freeze({
   compactCropWidth: 1200
 });
 export const BATTLE_CHARACTER_SCALE = Object.freeze({ portrait:0.34, desktop:0.74 });
-// Match the standing body of Ông Phở (310 world px) and Đình Lôi (~300),
-// measured from real first-frame alpha at their production draw sizes. The
-// registered S+ bodies are 335/395 px; cell size or silhouette diagonal is not
-// a measure of character stature (Linh Đồng includes wide stray particles).
+// Use Bạch Diện's registered body, excluding transparent margins and particles.
 export const BACH_DIEN_REFERENCE_BODY=Object.freeze({sourceHeight:395,renderScale:310/395});
 export const BATTLE_HERO_BODY_HEIGHT = BACH_DIEN_REFERENCE_BODY.sourceHeight*BACH_DIEN_REFERENCE_BODY.renderScale;
 export const HERO_VISUAL_SCALE = Object.freeze({
@@ -98,9 +95,6 @@ export function battleHeroVisualId(unitOrId){
   return normalized.find(id=>Object.prototype.hasOwnProperty.call(HERO_VISUAL_SCALE,id))||normalized[0]||'';
 }
 export function battleCharacterDepthScale(unit){
-  // Approach/ultimate movement changes y. Keep the authored actor's size tied
-  // to its formation slot throughout the animation, including the return.
-  const anchor=[unit?.baseY,unit?.homeAnchor?.y,unit?.y].find(y=>y!=null&&Number.isFinite(Number(y)));
   return 1; // Equal registered body height across both teams and all formation rows.
 }
 export function battleCharacterScaleForViewport(unitOrId,width,height){
@@ -236,13 +230,17 @@ export function applyBattleFormationScale(source){
     'if (unit.team === TEAM_ENEMY && !(typeof isLinhDong === "function" && isLinhDong(unit)) && !(typeof isBachDien === "function" && isBachDien(unit))) context.scale(-1, 1);');
   s=s.replace(/if\(unit\.team===TEAM_ENEMY\)context\.scale\(-1,1\);\s*(?=draw(?:LinhDong|BachDien)Hero\(context,unit,time\))/g,'');
   if(/innerWidth\s*<\s*600\s*\?\s*0\.(?:52|57)\s*:\s*0\.74/.test(s))throw new Error('Battle layout patch left a stale mobile character scale owner');
+  // The existing procedural fallback spans y=-133 through the foot stroke at
+  // y=+0.5 (~135px). Give unsupported art roles the same body scale too.
+  const fallback='    context.strokeStyle = "#2b2520";\n    context.lineWidth = 10;';
+  if(s.includes(fallback))s=s.replace(fallback,'    context.scale(310 / 135, 310 / 135); // registered fallback body\n'+fallback);
   return s.includes('function drawUnitHud(')?patchCompactBattleHud(s):s;
 }
 
 export function patchCompactBattleHud(source){
   if(source.includes('/* compact-column-hud-v2 */'))return source;
   const edits=[
-    ['const y = unit.y - (compact ? 132 : 164);','/* compact-column-hud-v2 */ const y = unit.y - (compact ? battleCharacterScale(unit)*310*battleCharacterDepthScale(unit)+18 : 164);'],
+    ['const y = unit.y - (compact ? 132 : 164);','/* compact-column-hud-v2 */ const y = unit.y - (battleCharacterScale(unit)/battleHeroVisualScale(unit)*310*battleCharacterDepthScale(unit)+18);'],
     ['const iconSize=compact?21:23, signatureSize=compact?24:26, gap=compact?25:28;','const iconSize=compact?16:23, signatureSize=compact?18:26, gap=compact?18:28;'],
     ['const statusY=y-(compact?25:28);','const statusY=y-(compact?17:28);']
   ];

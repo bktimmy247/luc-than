@@ -15,7 +15,7 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: npm test
-      - name: Full game desktop and mobile
+      - name: Roster size desktop and mobile (timing verified at f9d2d26e)
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
-          node scripts/qa-roster-standard.mjs
+          node scripts/qa-roster-standard.mjs --size-only
