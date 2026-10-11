@@ -16,12 +16,12 @@ export function patchHotBattle(input,hotCode){
  "  const EMBEDDED = Boolean(EMBED_CONFIG.embedded) || new URLSearchParams(location.search).get('embedded') === '1';",
  "  const EMBEDDED = Boolean(EMBED_CONFIG.embedded) || new URLSearchParams(location.search).get('embedded') === '1';\n  const __HV_BOOT_ONLY=new URLSearchParams(location.search).get('warm')==='1';",
  'warm flag');
- s=once(s,'  const REFERENCE_SIMPLE = Boolean(EMBED_CONFIG.referenceSimple);',
- '  let REFERENCE_SIMPLE = Boolean(EMBED_CONFIG.referenceSimple);','mutable match mode');
- s=once(s,'  const EMBED_TIMING_SCALE = Number.isFinite(Number(EMBED_CONFIG.timingScale))',
- '  let EMBED_TIMING_SCALE = Number.isFinite(Number(EMBED_CONFIG.timingScale))','mutable match speed');
- s=once(s,'  const HERO_POOL = Array.isArray(EMBED_CONFIG.heroPool)',
- '  let HERO_POOL = Array.isArray(EMBED_CONFIG.heroPool)','mutable pool');
+ for(const name of ['REFERENCE_SIMPLE','EMBED_TIMING_SCALE','HERO_POOL']){
+  const declaration=new RegExp('\\b(?:const|let)\\s+'+name+'\\s*=', 'g');
+  const matches=[...s.matchAll(declaration)];
+  if(matches.length!==1)throw Error('Hot-start declaration '+name+': '+matches.length+' matches');
+  s=s.replace(matches[0][0],matches[0][0].replace(/^const\\b/,'let'));
+ }
  s=once(s,'    if (EMBED_CONFIG.autoStart || EMBEDDED) {',
  '    if (!__HV_BOOT_ONLY && (EMBED_CONFIG.autoStart || EMBEDDED)) {','disable auto battle at initial load');
  const final="  if (EMBEDDED) {\n    if(STATUS_ICON_QA)__hvNotifyBattleReady();";
