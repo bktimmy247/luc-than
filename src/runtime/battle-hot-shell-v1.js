@@ -44,7 +44,9 @@ const __hvHotRuntime=(()=>{
   if(!bootComplete)throw Error('engine not warmed');
   if(!validConfig(config))throw Error('invalid battle configuration');
   if(previousSession===config.sessionId)return;
-  const incoming=Core.dedupeTeamRoster(config.heroes.map((hero,index)=>normalizeConfiguredHero(hero,index)));
+  // Use the same canonical adapter as cold entry. It resolves authored aliases
+  // and kit ownership before units/renderers are created for this encounter.
+  const incoming=Core.dedupeTeamRoster(config.heroes.map(splusHeroConfig));
   if(incoming.length!==config.heroes.length)throw Error('duplicate hero IDs in battle configuration');
   // Full per-match reset: all dynamic fight data is assigned *before* beginBattle.
   // Static module assets and native caches deliberately remain allocated.
@@ -56,7 +58,7 @@ const __hvHotRuntime=(()=>{
   for(const hero of HEROES)hero.teamTactics=hero.team===TEAM_PLAYER?
       Core.normalizeTactics(config.tactics||{}):Core.normalizeTactics({});
   HERO_POOL=Array.isArray(config.heroPool)?config.heroPool.map((hero,index)=>
-      normalizeConfiguredHero({...hero,team:TEAM_PLAYER,slot:Number.isInteger(hero?.slot)?hero.slot:index%6},index)):[];
+      splusHeroConfig({...hero,team:TEAM_PLAYER,slot:Number.isInteger(hero?.slot)?hero.slot:index%6},index)):[];
   document.body.classList.toggle('reference-simple',REFERENCE_SIMPLE);
   // Abort the old turn coroutine before resetting the current encounter. Every
   // old combat action already keys itself by state.battleId.
@@ -91,3 +93,4 @@ const __hvHotRuntime=(()=>{
  void boot();
  return window.__HV_HOT_RUNTIME;
 })();
+
