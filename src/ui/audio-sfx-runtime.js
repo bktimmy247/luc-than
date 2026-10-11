@@ -206,7 +206,7 @@
   }
   // Host-authorized activation of a resident document gets a fresh lease.
   // Ordinary unlock/setCombatEnabled calls must never revive an expired lease.
-  function beginBattle() {
+  function beginEncounter() {
     if (disposed) return false;
     if (parentBus) {
       const shared = window.parent.HonVietSfx;
@@ -376,7 +376,7 @@
       return true;
     } catch (error) { report(error); return false; }
   }
-  window.HonVietSfx = { play, prepare, unlock, stopCombat, setCombatEnabled, createBattleChannel, beginBattle, endBattle, dispose, isBattleActive, timingEvents };
+  window.HonVietSfx = { play, prepare, unlock, stopCombat, setCombatEnabled, createBattleChannel, beginEncounter, endBattle, dispose, isBattleActive, timingEvents };
   for (const event of ['pointerdown', 'touchend', 'keydown']) {
     document.addEventListener(event, () => { void unlock(); }, { capture: true, passive: true });
   }

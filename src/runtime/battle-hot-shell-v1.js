@@ -66,7 +66,7 @@ const __hvHotRuntime=(()=>{
   state.locked=true;
   state.mode='intro';
   __hvEntryReadySent=false;
-  window.HonVietSfx?.beginBattle?.();
+  window.HonVietSfx?.beginEncounter?.();
   previousSession=config.sessionId;
   activated++;
   beginBattle();

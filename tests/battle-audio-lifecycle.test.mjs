@@ -170,17 +170,17 @@ test('resident child renews SFX after settlement without reviving a stale channe
   const parent=fixture(), child=fixture({parent}), old=parent.bus.createBattleChannel();
   parent.bus.endBattle();
   assert.equal(await child.bus.play('basic'),false);
-  assert.equal(child.bus.beginBattle(),true);
+  assert.equal(child.bus.beginEncounter(),true);
   assert.equal(await child.bus.play('basic'),true);
   assert.equal(await old.play('skill'),false);
   child.bus.dispose();
-  assert.equal(child.bus.beginBattle(),false);
+  assert.equal(child.bus.beginEncounter(),false);
 });
 test('renewing a resident SFX channel cannot play an old pending decode', async () => {
   const pending=deferred(),parent=fixture({pending}),child=fixture({parent});
   const previous=child.bus.play('basic');
   parent.bus.endBattle();
-  assert.equal(child.bus.beginBattle(),true);
+  assert.equal(child.bus.beginEncounter(),true);
   pending.resolve(new ArrayBuffer(1));
   assert.equal(await previous,false);
   assert.equal(await child.bus.play('skill'),true);
