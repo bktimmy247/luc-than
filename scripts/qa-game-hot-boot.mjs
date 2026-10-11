@@ -34,9 +34,10 @@ try{
     await page.click('[data-hv-afk-challenge]');
     await page.wait('!document.querySelector(".cs-prepare").hidden',30000);
     await page.click('[data-scene-action="launch"]');
-    await page.wait('!!window.__HV_HOT_BOOT?.inspect().lastActivation',20000);
-    await page.wait('window.__HV_HOT_BOOT?.inspect().lastActivation?.entryMs!==null',20000);
-    await page.wait('document.getElementById("hvBattleFrame")?.contentWindow?.__HON_VIET__?.getState().actionCount>=1',45000);
+    await page.wait('window.HonVietMetaBridge?.isActive()===true',20000);
+    await page.wait('document.getElementById("hvBattleFrame")?.contentWindow?.__HV_HOT_RUNTIME?.status()?.activated>='+(first?1:2),20000);
+    await page.wait('(()=>{const host=window.__HV_HOT_BOOT?.inspect(),live=window.HonVietMetaBridge?.active?.();return live?.sessionId&&host?.lastActivation?.sessionId===live.sessionId&&host.lastActivation.entryMs!==null})()',20000);
+    await page.wait('document.getElementById("hvBattleFrame")?.contentWindow?.__HON_VIET__?.getState().actionCount>=1 && document.getElementById("hvBattleFrame")?.contentWindow?.__HON_VIET__?.getState().mode==="battle"',45000);
     return page.evaluate('(()=>{const frame=document.getElementById("hvBattleFrame"),child=frame.contentWindow,host=window.__HV_HOT_BOOT.inspect();return {url:frame.getAttribute("src"),hot:host,live:child.__HV_HOT_RUNTIME?.status(),mode:child.__HON_VIET__?.getState().mode,actions:child.__HON_VIET__?.getState().actionCount,loadingHidden:document.getElementById("hvBattleLoading").hidden,overlayClass:document.getElementById("hvBattleOverlay").className};})()');
    }
    report.first=await enter(true);
