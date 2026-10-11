@@ -43,7 +43,7 @@ test('battle patch holds the opening scheduler until verified readiness',()=>{
  assert.equal(patchCombatLoadingBattle(output,'another'),output,'patch is idempotent');
 });
 test('host patch requires child admission evidence before hiding loading veil',()=>{
- const fixture='</head><div class="hv-battle-loading" id="hvBattleLoading">Đang tải…<span></span></div>\n  let activeBattle = null;\n    const serializedBattleConfig = JSON.stringify(battleConfig);\n  function closeOverlay() {\n    if (message.type === "battle-ready") {';
+ const fixture='</head>    <div class="hv-battle-loading" id="hvBattleLoading">Đang tải…<span></span></div>\n  let activeBattle = null;\n    const serializedBattleConfig = JSON.stringify(battleConfig);\n  function closeOverlay() {\n    if (message.type === "battle-ready") {';
  const html=patchCombatLoadingHost(fixture,'window.__HV_COMBAT_LOADING={};');
  assert.match(html,/isReady\(activeBattle\.sessionId\)/);
  assert.match(html,/window\.__HV_COMBAT_LOADING\?\.enter\(\)/);
