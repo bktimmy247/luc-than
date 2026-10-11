@@ -5,8 +5,8 @@ const unit=(sourceId,team,slot)=>({id:team+'-'+slot,sourceId,team,slot,name:sour
 try{for(const [width,height] of [[390,844],[1280,800]])for(let offset=0;offset<ids.length;offset+=6){
  const page=await browser.page(width,height,1),run={width,offset,actions:[]};runs.push(run);
  try{
- const batch=ids.slice(offset,offset+6);while(batch.length<6)batch.push('lac_yen');
- const config={referenceSimple:true,timingScale:1,heroes:[...batch.map((id,i)=>unit(id,'player',i)),...Array.from({length:6},(_,i)=>unit('lac_yen','enemy',i))]};
+ const batch=ids.slice(offset,offset+6);while(batch.length<6)batch.push(ids.find(id=>!batch.includes(id)));
+ const config={referenceSimple:true,timingScale:1,heroes:[...batch.map((id,i)=>unit(id,'player',i)),...ids.slice(8,14).map((id,i)=>unit(id,'enemy',i))]};
  await page.send('Page.addScriptToEvaluateOnNewDocument',{source:`window.name='hvBattleConfig:'+encodeURIComponent(${JSON.stringify(JSON.stringify(config))});`});
  await page.send('Page.navigate',{url:browser.origin+'/battle.html?qaPhase01=1'});await page.wait('!!window.__HV_ROSTER_PACE&&__HON_VIET__.getUnits().length===12');await page.click('#startBattle');await page.wait('__HON_VIET__.getState().mode==="battle"');
  for(const speed of (width===390?[1,2,3]:[1])){
