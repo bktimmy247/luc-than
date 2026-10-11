@@ -24,7 +24,7 @@ export function patchRosterStandard(input,runtime){
     // WebAudio buffer playback and animation must read the same snapshot.
     const audio='void play'+hero+'Sfx(normalized,info);';
     if(b.split(audio).length!==2)throw Error('Roster S+ audio clock missing '+hero);
-    let out=b.replace(audio,'info.playbackRate=hvPaceRate(actor,action);\\n  '+audio);
+    let out=b.replace(audio,'info.playbackRate=hvPaceRate(actor,action);\n  '+audio);
     const original='playbackRate:(typeof QA_SLOW_MOTION!=="undefined"&&QA_SLOW_MOTION)?0.05:([1,2,3].includes(Number(state.speed))?Number(state.speed):1),';
     if(out.split(original).length!==2)throw Error('Roster S+ animation clock missing '+hero);
     return out.replace(original,'playbackRate:info.playbackRate,');
