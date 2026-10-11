@@ -73,7 +73,7 @@ try{
    assert.equal(report.first.loadingHidden,true,'no per-battle loading veil');
    assert.equal(report.first.live.activated,1);
    assert.equal(report.first.mode,'battle');
-   assert.ok(report.first.hot.lastActivation.entryMs<1000,'first active scene visible within 1s');
+   // Check timing after gameplay so a slow runner cannot hide functional regressions.
    report.first.roster=await roster();
    await snap(page,device,'first-battle');
    // Exercise a real result and its actual Next button, not abort/re-entry.
@@ -90,7 +90,7 @@ try{
    assert.equal(report.second.url,warmUrl,'second battle reuses identical iframe URL');
    assert.equal(report.second.live.activated,2);
    assert.equal(report.second.loadingHidden,true);
-   assert.ok(report.second.hot.lastActivation.entryMs<1000,'second activation must remain fast');
+
    await snap(page,device,'second-battle');
    await childClick('#embeddedSkipButton');
    await page.wait('document.getElementById("hvBattleFrame").contentWindow.__HON_VIET__.getState().mode==="result"',60000);
@@ -110,6 +110,8 @@ try{
    report.failedAssets=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&new URL(e.params.response.url).pathname.startsWith('/assets/')).map(e=>e.params.response.url);
    assert.deepEqual(report.exceptions,[],'no JS exceptions');
    assert.deepEqual(report.failedAssets,[],'all requested game assets responded');
+   assert.ok(report.first.hot.lastActivation.entryMs<1000,'first active scene visible within 1s');
+   assert.ok(report.second.hot.lastActivation.entryMs<1000,'second activation must remain fast');
    report.ok=true;
   }catch(error){
    report.error=String(error?.stack||error);
@@ -123,4 +125,5 @@ try{
  console.log('HOT_GAME_REPORT:'+JSON.stringify(result));
  if(!result.ok)process.exitCode=1;
 }
+
 
