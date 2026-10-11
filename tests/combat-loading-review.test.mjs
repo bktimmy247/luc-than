@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,existsSync} from 'node:fs';
 import {classifyCombatLoadFailure,percentile,summarizeCombatLoads,sanitizeCombatLoadEvent} from '../src/combat-domain/combat-loading-metrics.mjs';
-import {patchCombatLoadingBattle,patchCombatLoadingHost} from '../scripts/combat-loading-review-v1.mjs';
+import {patchHotBattle} from '../scripts/game-hot-boot-v1.mjs';
 
 const incident=(event_name,error_code,priority='P0')=>({event_id:'e1',event_name,payload:{priority,error_code}});
 test('terminal asset failure remains primary even when scene boot later fails',()=>{
@@ -34,31 +34,44 @@ test('event sanitizer does not expose URLs, session secrets or raw stacks',()=>{
  assert.equal(event.payload.http_status,404);
  assert.equal(JSON.stringify(event).includes('secret'),false);
 });
-test('battle patch holds the opening scheduler until verified readiness',()=>{
- const fixture='  function __hvNotifyBattleReady(){\n return true;\n }\n  function beginBattle() {\n    sleep(TIMING.battleOpening, battleId).then((active) => { if (active) void advanceTurn(); });\n  }';
- const output=patchCombatLoadingBattle(fixture,'const runtimeIsHere=true;');
- assert.match(output,/window\.__HV_COMBAT_LOAD_GATE\?\.arm\(battleId\)/);
- assert.match(output,/!window\.__HV_COMBAT_LOAD_GATE\?\.ready/);
- assert.match(output,/runtimeIsHere=true/);
- assert.equal(patchCombatLoadingBattle(output,'another'),output,'patch is idempotent');
+test('hot-start battle patch disables auto-battle at first game load',()=>{
+ const fixture=[
+ "  const EMBEDDED = Boolean(EMBED_CONFIG.embedded) || new URLSearchParams(location.search).get('embedded') === '1';",
+ '  const REFERENCE_SIMPLE = Boolean(EMBED_CONFIG.referenceSimple);',
+ '  const EMBED_TIMING_SCALE = Number.isFinite(Number(EMBED_CONFIG.timingScale))',
+ '  const HERO_POOL = Array.isArray(EMBED_CONFIG.heroPool)',
+ '    if (EMBED_CONFIG.autoStart || EMBEDDED) {',
+ '  if (EMBEDDED) {',
+ '    if(STATUS_ICON_QA)__hvNotifyBattleReady();'
+ ].join('\n');
+ const patched=patchHotBattle(fixture,'window.__HV_HOT_RUNTIME={};');
+ assert.match(patched,/const __HV_BOOT_ONLY=/);
+ assert.match(patched,/let REFERENCE_SIMPLE/);
+ assert.match(patched,/let EMBED_TIMING_SCALE/);
+ assert.match(patched,/let HERO_POOL/);
+ assert.match(patched,/!__HV_BOOT_ONLY &&/);
+ assert.match(patched,/window.__HV_HOT_RUNTIME/);
+ assert.equal(patchHotBattle(patched,'another'),patched,'idempotent');
 });
-test('host patch requires child admission evidence before hiding loading veil',()=>{
- const fixture='</head>    <div class="hv-battle-loading" id="hvBattleLoading">Đang tải…<span></span></div>\n  let activeBattle = null;\n    const serializedBattleConfig = JSON.stringify(battleConfig);\n  function closeOverlay() {\n    if (message.type === "battle-ready") {';
- const html=patchCombatLoadingHost(fixture,'window.__HV_COMBAT_LOADING={};');
- assert.match(html,/isReady\(activeBattle\.sessionId\)/);
- assert.match(html,/window\.__HV_COMBAT_LOADING\?\.enter\(\)/);
- assert.match(html,/id="hvClMeter"/);
- assert.match(html,/font-size:0!important/,'host legacy text node must be invisible above loading card');
- assert.match(html,/type="button" id="hvClRetry"/);
- assert.match(html,/type="button" id="hvClBack"/);
-});
-test('final build keeps original game and includes review dashboard and gate',()=>{
+test('review build only warms once; no legacy per-encounter gate',()=>{
  if(!existsSync(new URL('../dist/battle.html',import.meta.url)))return;
  const battle=readFileSync(new URL('../dist/battle.html',import.meta.url),'utf8'),
  host=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
- assert.match(battle,/HV_COMBAT_LOADING_REVIEW_V1/);
- assert.match(battle,/__HV_COMBAT_LOAD_GATE/);
- assert.match(host,/hv-combat-loading-review-style/);
- assert.match(host,/id="hvClPercent"/);
- assert.match(host,/postMessage/);
+ assert.match(battle,/HV_HOT_START_ONCE_V1/);
+ assert.match(battle,/__HV_HOT_RUNTIME/);
+ assert.match(battle,/!__HV_BOOT_ONLY && \(EMBED_CONFIG.autoStart \|\| EMBEDDED\)/);
+ assert.doesNotMatch(battle,/HV_COMBAT_LOADING_REVIEW_V1/);
+ assert.match(host,/hvGameBootCover/);
+ assert.match(host,/__HV_HOT_BOOT/);
+ assert.match(host,/type:'battle-activate'/);
+ assert.doesNotMatch(host,/hv-combat-loading-review-style/);
+ assert.doesNotMatch(host,/__HV_COMBAT_LOADING\?\.begin/);
+ assert.match(host,/battle-warm-ready/);
+});
+test('hot starter never destroys the resident iframe between matches',()=>{
+ const host=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
+ assert.match(host,/if\(!__hvHotController.enabled\)\{\s*frame.src = "about:blank"/);
+ assert.match(host,/if\(!__hvHotController.activate\(battleConfig\)\)/);
+ assert.match(host,/loading.hidden = __hvHotController.enabled/);
+ assert.match(host,/frame\.src=hotUrl\+'&boot='/);
 });

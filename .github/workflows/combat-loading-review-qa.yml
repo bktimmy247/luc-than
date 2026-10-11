@@ -1,4 +1,4 @@
-name: Combat Loading Review QA
+name: Hot Game Startup Review QA
 on:
   push:
     branches: [feat/combat-loading-telemetry-review-20261011]
@@ -17,11 +17,12 @@ jobs:
       - run: npm ci
       - name: Full build and unit tests
         run: npm test
-      - name: Live loading desktop/mobile
+      - name: Initial-only loading and two hot battles on desktop/mobile
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
-          node scripts/qa-combat-loading-review.mjs
-      - name: Verify preview dashboard is built
+          node scripts/qa-game-hot-boot.mjs
+      - name: Verify hot-entry build contract
         run: |
-          test -f dist/combat-loading-dashboard.html
-          grep -q 'Combat Loading' dist/combat-loading-dashboard.html
+          grep -q 'HV_HOT_START_ONCE_V1' dist/battle.html
+          grep -q 'hv-hot-start-style' dist/index.html
+          ! grep -q 'HV_COMBAT_LOADING_REVIEW_V1' dist/battle.html
