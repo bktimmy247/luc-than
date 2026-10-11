@@ -303,6 +303,10 @@ const { installCoreScreenPolish } = await import('./core-screen-polish-v1.mjs');
 installCoreScreenPolish(root);
 const { buildLoadingLossless } = await import('./loading-lossless-v1.mjs');
 await buildLoadingLossless(root);
+// Combat Loading V1 review is deliberately installed LAST: final battle entry
+// state, atlas owners and seamless UI must already exist before wiring admission.
+const {installCombatLoadingReview}=await import('./combat-loading-review-v1.mjs');
+installCombatLoadingReview(root);
 console.log(`Static preview written to ${out}`);
 
 
