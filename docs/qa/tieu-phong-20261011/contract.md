@@ -10,3 +10,5 @@ RED: new tieu-phong tests fail before implementation. GREEN focused combat tests
 Owner pacing revision: ultimate 2.7s at x1. Rise 0–500ms, first release 800ms, then 1300/1800ms; each ground traversal 400ms. Hold airborne through 2200ms, land by 2700ms. All 18 poses retained with piecewise retiming. Rebuild SFX at the same three release cues for x1/x2/x3. Basic remains 900ms.
 
 Owner VFX size revision: ultimate tornado height is 115% of the tallest enemy body in its selected lane, preserving aspect ratio and ground anchor. Basic VFX and 2.7s timing unchanged.
+
+Owner follow-up: apply the same 115% enemy-body height to basic tornado too; basic stays 900ms. Owner explicitly approved merge after this adjustment.
