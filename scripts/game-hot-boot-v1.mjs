@@ -57,17 +57,18 @@ export function patchHotHost(input,hostCode){
  '    overlay.classList.add("is-open");\n    overlay.classList.toggle("is-loading",!__hvHotController.enabled);','instant stage reveal');
  s=once(s,'    if (window.parent !== window) {\n      window.name = ',
  '    if (__hvHotController.enabled) {\n      if(!__hvHotController.activate(battleConfig)) abortIntegratedBattle("campaign");\n      return;\n    }\n    if (window.parent !== window) {\n      window.name = ','in-memory activation');
+ // Retain the canonical close owner: audio cancellation and host image/atlas
+ // restoration must run even when the battle document itself remains resident.
+ s=once(s,'    frame.src = "about:blank";',
+ '    if(!__hvHotController.enabled) frame.src = "about:blank";','retain resident document');
+ s=once(s,'frame.contentWindow?.HonVietSfx?.dispose();',
+ 'if(__hvHotController.enabled) frame.contentWindow?.HonVietSfx?.endBattle(); else frame.contentWindow?.HonVietSfx?.dispose();','retain reusable child audio');
  s=once(s,'  function closeOverlay() {',
  `  function closeOverlay() {
-    if(typeof __hvHotController!=="undefined" && __hvHotController?.enabled){
-      if(activeBattle?.loadWatchdog)clearTimeout(activeBattle.loadWatchdog);
-      if(activeBattle?.hardLoadNotice)clearTimeout(activeBattle.hardLoadNotice);
-      if(activeBattle?.enterFallback)clearTimeout(activeBattle.enterFallback);
-      overlay.classList.remove("is-open", "is-loading");
-      document.documentElement.style.overflow="";
-      loading.hidden=true;
-      return;
-    }`,'preserve resident iframe');
+    if(__hvHotController.enabled){
+      const sessionId=__hvHotController.inspect().lastActivation?.sessionId;
+      if(sessionId)frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-suspend',payload:{sessionId}},location.origin);
+    }`,'suspend settled encounter');
  s=once(s,"  function abortIntegratedBattle(target='hub') {\n    if (!activeBattle) return;",
  "  function abortIntegratedBattle(target='hub') {\n    if (!activeBattle) return;\n    if(__hvHotController.enabled){\n      frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-suspend',payload:{sessionId:activeBattle.sessionId}},location.origin);\n    }",'safe suspend on abort');
  s=once(s,
@@ -81,3 +82,4 @@ export function installGameHotBoot(root){
  writeFileSync(battle,patchHotBattle(readFileSync(battle,'utf8'),readFileSync(join(root,'src/runtime/battle-hot-shell-v1.js'),'utf8')));
  writeFileSync(host,patchHotHost(readFileSync(host,'utf8'),readFileSync(join(root,'src/runtime/game-hot-boot-host-v1.js'),'utf8')));
 }
+
