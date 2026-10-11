@@ -17,6 +17,12 @@ export function patchCombatLoadingBattle(input,runtime){
    '    sleep(TIMING.battleOpening, battleId).then((active) => { if (active) void advanceTurn(); });',
    '    if (EMBEDDED && !STATUS_ICON_QA && window.__HV_COMBAT_LOAD_GATE?.arm(battleId)) return;\n    sleep(TIMING.battleOpening, battleId).then((active) => { if (active) void advanceTurn(); });',
    'opening scheduler');
+ // On direct iOS entry the 8s fail-open must not reveal an unverified battle.
+ // The old fail-open still works if the battle coordinator failed to boot at all.
+ const directFailOpen="env.setTimeout?.(()=>root.classList.remove('hv-entry-boot'),8000);";
+ if(source.includes(directFailOpen))source=once(source,directFailOpen,
+  "env.setTimeout?.(()=>{if(!window.__HV_COMBAT_LOAD_GATE?.active)root.classList.remove('hv-entry-boot')},8000);",
+  'direct first-viewport gate');
  source=once(source,'  function __hvNotifyBattleReady(){',
   '  function __hvNotifyBattleReady(){\n    if(!STATUS_ICON_QA && !window.__HV_COMBAT_LOAD_GATE?.ready)return;',
   'battle-ready handshake');
