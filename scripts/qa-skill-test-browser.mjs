@@ -306,7 +306,9 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
     })()`);
     run.lifecycle.exit = {
       actionId:exitActionId,evidence:exitEvidence,
-      ok: exitEvidence.active==='0' && exitEvidence.timing?.cancelReason==='combat-stop' &&
+      // sfxActive also counts 'ui' click feedback from the Exit button; only combat
+      // voices must stop. The recorded action-specific cancellation is canonical.
+      ok: exitEvidence.timing?.group==='combat' && exitEvidence.timing?.cancelReason==='combat-stop' &&
         Number.isFinite(Number(exitEvidence.timing?.cancelledPerformanceMs))
     };
     if(!run.lifecycle.exit.ok) throw new Error('Battle exit did not synchronously cancel scheduled combat audio');
@@ -394,7 +396,18 @@ export async function run() {
     report.ok=report.runs.every(item=>item.ok);
     writeFileSync(resolve(out,'report.json'),JSON.stringify(report,null,2));
     console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(item=>({name:item.name,ok:item.ok,actions:item.actions.map(row=>({hero:row.hero,action:row.action,speed:row.speed,temperature:row.temperature,sessionIndex:row.sessionIndex,ok:row.ok,timingOk:row.timingOk,actionId:row.actionId,snapApproach:row.snapApproach,maxOffsetMs:row.timing?.visualCues?.length?Math.max(...row.timing.visualCues.map(c=>Math.abs(Number(c.visualSignedOffsetMs)||0))):null,schedulerOffsetMs:row.timing?.cues?.length?Math.max(...row.timing.cues.map(c=>Math.abs(Number(c.signedCueOffsetMs)||0))):null,timingCount:row.timing?.count||0})),lifecycle:item.lifecycle,afterReset:item.afterReset,errors:item.errors,exceptions:item.exceptions?.length,httpErrors:item.httpErrors?.length,criticalHttpErrors:item.criticalHttpErrors?.length,networkFailures:item.networkFailures?.length,criticalNetworkFailures:item.criticalNetworkFailures?.length,qaErrors:item.qaErrors?.length}))},null,2));
-    if(!report.ok) process.exitCode=1;
+    if(!report.ok){
+      for(const run of report.runs){
+        const failed=(run.actions||[]).filter(action=>!action.ok).map(action=>({
+          hero:action.hero,action:action.action,speed:action.speed,
+          timing:{ok:action.timing?.ok,visualBad:action.timing?.visualBad,visualCues:action.timing?.visualCues,bad:action.timing?.bad,
+            cues:(action.timing?.cues||[]).map(c=>({cue:c.cue,actionId:c.actionId,expectedCuePerformanceMs:c.expectedCuePerformanceMs,playbackRate:c.playbackRate,
+              sampleCue:c.sampleCue,sourceScheduledPerformanceMs:c.sourceScheduledPerformanceMs}))}
+        }));
+        console.log('SKILL_TIMING_DIAGNOSTIC:'+JSON.stringify({viewport:run.name,failed,lifecycle:run.lifecycle,errors:run.errors}));
+      }
+      process.exitCode=1;
+    }
   } finally {
     await browser.close();
   }
