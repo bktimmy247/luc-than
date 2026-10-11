@@ -70,8 +70,9 @@ test('review build only warms once; no legacy per-encounter gate',()=>{
 });
 test('hot starter never destroys the resident iframe between matches',()=>{
  const host=readFileSync(new URL('../dist/index.html',import.meta.url),'utf8');
- assert.match(host,/typeof __hvHotController!=="undefined" && __hvHotController\?\.enabled/);
+ assert.match(host,/if\(!__hvHotController\.enabled\) frame\.src = "about:blank"/);
  assert.match(host,/if\(!__hvHotController.activate\(battleConfig\)\)/);
  assert.match(host,/loading.hidden = __hvHotController.enabled/);
  assert.match(host,/frame\.src=hotUrl\+'&boot='/);
 });
+
