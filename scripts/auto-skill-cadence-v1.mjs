@@ -39,7 +39,8 @@ html = html.replace(anchor, branch + '\n' + anchor);
 // Deciding an intent or retrying a failed asset load must not spend this allowance.
 // One regular skill per ultimate cycle prevents repeated 25-rage spending from
 // starving the existing ultimate threshold; free talents retain their own rules.
-const debit = '    actor.energy = Math.max(0, actor.energy - cost);';
+const adapterDebit = '    __hvDebitActionEnergy3qAdapter(actor, cost, talentActivation);';
+const debit = html.includes(adapterDebit) ? adapterDebit : '    actor.energy = Math.max(0, actor.energy - cost);';
 if (html.split(debit).length !== 2) throw new Error('Auto cadence debit anchor missing or ambiguous');
 html = html.replace(debit, debit + '\n    if(action==="ultimate")actor._autoSkillSinceUltimate=false;\n    else if(action==="skill"&&cost>0)actor._autoSkillSinceUltimate=true;');
 

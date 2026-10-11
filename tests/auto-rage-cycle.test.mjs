@@ -20,7 +20,7 @@ function runtime() {
     const debit = html.slice(debitStart, html.indexOf('    state.actionCount += 1;', debitStart));
     const target = { id: 'enemy', hp: 1000, maxHp: 1000 };
     const context = {
-      isOngPhoCarry: () => false, splusCombat: () => null, TEAM_PLAYER: 'player', TEAM_ENEMY: 'enemy',
+      window: {}, isOngPhoCarry: () => false, splusCombat: () => null, TEAM_PLAYER: 'player', TEAM_ENEMY: 'enemy',
       Core: { canUseAction: (u,a) => u.energy >= ({basic:0,skill:25,ultimate:60}[a]), actionCost: a => ({basic:0,skill:25,ultimate:60}[a]), lowestHealth: xs=>xs[0], hpRatio:u=>u.hp/u.maxHp, rageUltimateThreshold:()=>70 },
       living:()=>[target], adaptiveTarget:()=>target, preferredTargetFor:()=>target,
       talentSkillIntent:()=>null, plannedAiIntent:()=>null, legalTargetsFor:()=>[], armTalentSkill:()=>null
