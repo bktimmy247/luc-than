@@ -157,8 +157,31 @@ test('built close owner stops both parent buses and the child before blanking th
   const context = vm.createContext({
     window: { HonVietSfx: { endBattle: () => order.push('sfx') }, __HV_RESULT_AUDIO: { stop: () => order.push('result') }, __HV_HOST_ATLASES: { resume() {} } },
     frame: { contentWindow: { HonVietSfx: { dispose: () => order.push('child') } }, removeAttribute() {}, dataset: {}, set src(v) { order.push(v); } },
+    __hvHotController: {enabled:false},
     activeBattle: null, overlay: { classList: { remove() {} } }, loading: {}, document: { documentElement: { style: {} } }
   });
   vm.runInContext(index.slice(start, end) + '\ncloseOverlay();', context);
   assert.deepEqual(order, ['sfx', 'result', 'child', 'about:blank']);
+});
+
+
+// A resident iframe explicitly starts a new channel only on host activation.
+test('resident child renews SFX after settlement without reviving a stale channel', async () => {
+  const parent=fixture(), child=fixture({parent}), old=parent.bus.createBattleChannel();
+  parent.bus.endBattle();
+  assert.equal(await child.bus.play('basic'),false);
+  assert.equal(child.bus.beginBattle(),true);
+  assert.equal(await child.bus.play('basic'),true);
+  assert.equal(await old.play('skill'),false);
+  child.bus.dispose();
+  assert.equal(child.bus.beginBattle(),false);
+});
+test('renewing a resident SFX channel cannot play an old pending decode', async () => {
+  const pending=deferred(),parent=fixture({pending}),child=fixture({parent});
+  const previous=child.bus.play('basic');
+  parent.bus.endBattle();
+  assert.equal(child.bus.beginBattle(),true);
+  pending.resolve(new ArrayBuffer(1));
+  assert.equal(await previous,false);
+  assert.equal(await child.bus.play('skill'),true);
 });

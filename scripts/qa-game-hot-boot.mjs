@@ -41,6 +41,7 @@ try{
     await page.send('Input.dispatchMouseEvent',{type:'mouseReleased',x:point.x,y:point.y,button:'left',clickCount:1});
    }
    async function roster(){
+    assert.equal(await page.evaluate(`document.getElementById('hvBattleFrame').contentWindow.HonVietSfx.isBattleActive()`),true,'each hot encounter owns a live audio channel');
     const rows=await page.evaluate(`document.getElementById('hvBattleFrame').contentWindow.__HON_VIET__.getUnits().filter(u=>u.team==='player').map(u=>({sourceId:u.sourceId,slot:u.slot,kitVersion:u.kitVersion}))`);
     for(const [id,slot] of [['hero_splus_ky_van',0],['hero_splus_tieu_phong',1]]){
      const hero=rows.find(u=>u.slot===slot);assert.equal(hero?.sourceId,id,'selected hero survives hot activation');assert.equal(hero?.kitVersion,'splus42-v2');

@@ -66,6 +66,7 @@ const __hvHotRuntime=(()=>{
   state.locked=true;
   state.mode='intro';
   __hvEntryReadySent=false;
+  window.HonVietSfx?.beginBattle?.();
   previousSession=config.sessionId;
   activated++;
   beginBattle();
@@ -93,4 +94,5 @@ const __hvHotRuntime=(()=>{
  void boot();
  return window.__HV_HOT_RUNTIME;
 })();
+
 
