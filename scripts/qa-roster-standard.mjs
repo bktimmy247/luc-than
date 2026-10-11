@@ -13,10 +13,11 @@ try{for(const [width,height] of [[390,844],[1280,800]])for(let offset=0;offset<i
  while(await page.evaluate('__HON_VIET__.getState().speed')!==speed)await page.click('#speedButton');
  for(let i=0;i<Math.min(6,ids.length-offset);i++)for(const action of ['basic','ultimate']){
  const row={hero:batch[i],speed,action};run.actions.push(row);
- const before=await page.evaluate('__HV_BATTLE_PHASE1_TRACE.events().length');
+ const before=await page.evaluate('__HV_BATTLE_PHASE1_TRACE.events().filter(e=>e.type==="action:start").map(e=>e.actionId)');
+ const fresh=`e=>e.type==='action:start'&&e.actorId==='player-${i}'&&e.skillId==='${action}'&&!${JSON.stringify(before)}.includes(e.actionId)`;
  await page.evaluate(`void(window.__paceCast=__HON_VIET__.qaForceAuthoredAction('player-${i}','${action}'))`);
- await page.wait(`__HV_BATTLE_PHASE1_TRACE.events().slice(${before}).some(e=>e.type==='action:start')`,20000);
- const actionId=await page.evaluate(`__HV_BATTLE_PHASE1_TRACE.events().slice(${before}).find(e=>e.type==='action:start').actionId`);
+ await page.wait(`__HV_BATTLE_PHASE1_TRACE.events().some(${fresh})`,20000);
+ const actionId=await page.evaluate(`__HV_BATTLE_PHASE1_TRACE.events().find(${fresh}).actionId`);
  await page.wait(`__HV_BATTLE_PHASE1_TRACE.events().some(e=>e.actionId===${JSON.stringify(actionId)}&&e.type==='action:complete')`,25000);
  row.trace=await page.evaluate(`__HV_BATTLE_PHASE1_TRACE.events().filter(e=>e.actionId===${JSON.stringify(actionId)}).map(e=>({type:e.type,at:e.at}))`);
  row.ok=row.trace.some(e=>e.type==='marker:impact');

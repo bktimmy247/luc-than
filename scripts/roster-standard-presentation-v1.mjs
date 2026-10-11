@@ -9,7 +9,10 @@ export function patchRosterStandard(input,runtime){
  once('  async function performAction(actor, action, target) {','/* HV_ROSTER_STANDARD_V1 */\n'+runtime+'\n  async function performActionUnpaced(actor, action, target) {');
  once('  function setUnitState(unit, nextState, duration = 800) {', '  function setUnitState(unit, nextState, duration = 800) {\n    if(unit?._hvPace&&["attack","skill1","ultimate"].includes(nextState))unit._hvPace.castStarted=performance.now();');
  once('if(!await sleepVisualMilliseconds(action==="ultimate"?760:920,battleId))return;', 'if(!await sleepVisualMilliseconds(action==="ultimate"?760:920,battleId))return;\n      if(!await hvWaitCastEnd(actor,battleId))return;');
- once("phase1Trace?.marker('recovery',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});", "if(!await hvWaitCastEnd(actor,battleId))return;\n    phase1Trace?.marker('recovery',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});");
+ const recovery=s.indexOf("phase1Trace?.marker('recovery',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});");
+ const returnStart=s.lastIndexOf('    if (actor.hp > 0) {',recovery);
+ if(recovery<0||returnStart<0)throw Error('Roster pace recovery owner missing');
+ s=s.slice(0,returnStart)+'    if(!await hvWaitCastEnd(actor,battleId))return;\n'+s.slice(returnStart);
  // Ordinary waits consume source milliseconds. Marker controllers already
  // compute wall milliseconds and use the existing skip-aware wall wait below.
  once('const scaled = milliseconds * EMBED_TIMING_SCALE;','const scaled = milliseconds * EMBED_TIMING_SCALE / hvPaceFactor();');
