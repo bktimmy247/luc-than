@@ -59,7 +59,7 @@ export function patchHotHost(input,hostCode){
  '    if (__hvHotController.enabled) {\n      if(!__hvHotController.activate(battleConfig)) abortIntegratedBattle("campaign");\n      return;\n    }\n    if (window.parent !== window) {\n      window.name = ','in-memory activation');
  s=once(s,'  function closeOverlay() {',
  `  function closeOverlay() {
-    if(__hvHotController.enabled){
+    if(typeof __hvHotController!=="undefined" && __hvHotController?.enabled){
       if(activeBattle?.loadWatchdog)clearTimeout(activeBattle.loadWatchdog);
       if(activeBattle?.hardLoadNotice)clearTimeout(activeBattle.hardLoadNotice);
       if(activeBattle?.enterFallback)clearTimeout(activeBattle.enterFallback);
