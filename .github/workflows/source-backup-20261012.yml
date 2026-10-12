@@ -1,0 +1,46 @@
+name: Source backup 20261012
+on:
+  push:
+    branches: [backup/source-drive-20261012]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 452558bd9651bdcff3c14eecccf31fe53845cb3f
+          fetch-depth: 1
+          persist-credentials: true
+      - name: Export exact source snapshots
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p backup
+          git fetch --depth=1 origin 512e461994a09b48d67bc562b19c56eb94f5c1e1
+          git archive --format=zip --prefix=luc-than-main/ 512e461994a09b48d67bc562b19c56eb94f5c1e1 -o backup/luc-than-main-512e461-20261012.zip
+          git archive --format=zip --prefix=luc-than-review/ 452558bd9651bdcff3c14eecccf31fe53845cb3f -o backup/luc-than-review-452558b-20261012.zip
+          cd backup
+          sha256sum *.zip > SHA256SUMS.txt
+          unzip -tq luc-than-main-512e461-20261012.zip
+          unzip -tq luc-than-review-452558b-20261012.zip
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luc-than-full-source-main-512e461
+          path: backup/luc-than-main-512e461-20261012.zip
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luc-than-full-source-review-452558b
+          path: backup/luc-than-review-452558b-20261012.zip
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luc-than-source-checksums
+          path: backup/SHA256SUMS.txt
+          retention-days: 7
