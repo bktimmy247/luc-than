@@ -20,13 +20,13 @@
 #hvHeroRosterV4 .lt-codex-focus{position:absolute;inset:12% 24% -2%;z-index:3;pointer-events:none}
 #hvHeroRosterV4 .lt-codex-focus:before{content:'';position:absolute;bottom:1%;left:12%;width:76%;height:12%;border-radius:50%;background:radial-gradient(ellipse,#132d3c77,transparent 70%)}
 #hvHeroRosterV4 .lt-codex-focus img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 8px #10212a66)}
-#hvHeroRosterV4 .lt-codex-peer{position:absolute;top:2%;width:30%;height:64%;padding:0;border:0;background:transparent;color:#fff5da;cursor:pointer;z-index:1;min-height:44px;min-width:44px;font:600 10px/1.3 system-ui}
+#hvHeroRosterV4 .lt-codex-peer{position:absolute;top:0;width:30%;height:44%;padding:0;border:0;background:transparent;color:#fff5da;cursor:pointer;z-index:1;min-height:44px;min-width:44px;font:600 10px/1.3 system-ui}
 #hvHeroRosterV4 .lt-codex-peer img{width:100%;height:calc(100% - 25px);object-fit:contain;filter:drop-shadow(0 4px 4px #17323c55)}
 #hvHeroRosterV4 .lt-codex-peer span{display:block;max-width:95%;margin:auto;padding:3px 5px;background:#163644b8;border:1px solid #f0deae55;border-radius:5px;box-sizing:border-box}
 #hvHeroRosterV4 .lt-codex-peer.peer-0{left:0}
 #hvHeroRosterV4 .lt-codex-peer.peer-1{right:0}
-#hvHeroRosterV4 .lt-codex-peer.peer-2{left:-1%;top:37%;width:28%;height:58%;z-index:2}
-#hvHeroRosterV4 .lt-codex-peer.peer-3{right:-1%;top:37%;width:28%;height:58%;z-index:2}
+#hvHeroRosterV4 .lt-codex-peer.peer-2{left:0;top:51%;width:28%;height:44%;z-index:2}
+#hvHeroRosterV4 .lt-codex-peer.peer-3{right:0;top:51%;width:28%;height:44%;z-index:2}
 #hvHeroRosterV4 .lt-codex-caption{position:relative;text-align:center;padding:8px 12px 20px;z-index:4}
 #hvHeroRosterV4 .lt-codex-rarity{color:var(--scene-accent);font-size:10px;letter-spacing:.1em;font-weight:800}
 #hvHeroRosterV4 .lt-codex-caption h2{font:700 clamp(21px,5vw,28px)/1.2 Georgia,'Times New Roman',serif;margin:5px 0;color:#fff6dc}

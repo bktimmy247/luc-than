@@ -14,7 +14,8 @@ try{
    await page.send('Page.navigate',{url:browser.origin+'/'});
    await page.wait('!!document.getElementById("hvLoginContinue")',60000);
    await tap(page,'#hvLoginContinue');await page.wait('document.getElementById("hvLoginRoot").hidden',30000);
-   await page.evaluate("navTo('heroes')");
+   // Isolated QA player: exercise locked presentation even when preview unlocks all heroes.
+   await page.evaluate("P.heroes[OFFICIAL_ROSTER_12_IDS.at(-1)].owned=false;navTo('heroes')");
    await page.wait('document.querySelector("#hvHeroRosterV4.is-open .v4-card")');
    await snap(page,label+'-owned-before');
    const save=await page.evaluate('JSON.stringify({heroes:P.heroes,gold:P.gold,gems:P.gems,squad:P.squad})');
@@ -38,10 +39,10 @@ try{
    await tap(page,'.lt-codex-open');await page.wait("ST.screen==='heroDetail'");
    assert.equal(await page.evaluate('ST._heroDetailId'),owned);
    await snap(page,label+'-detail');
-   await page.evaluate("navTo('heroes')");await page.wait('document.querySelector("#hvHeroRosterV4.lt-codex-active.is-open")');
+   await tap(page,'[data-hd-close]');await page.wait('document.querySelector("#hvHeroRosterV4.lt-codex-active.is-open")');
    assert.equal(await page.evaluate('document.querySelector("[data-codex-focus]").dataset.codexFocus'),owned);
    const locked=await page.evaluate('OFFICIAL_ROSTER_12_IDS.find(id=>!P.heroes[id]?.owned)');
-   if(locked){await tap(page,`.v4-card[data-hero-id="${locked}"]`);assert.equal(await page.evaluate('document.querySelector(".lt-codex-open").disabled'),true);}
+   assert.ok(locked);await tap(page,`.v4-card[data-hero-id="${locked}"]`);assert.equal(await page.evaluate('document.querySelector(".lt-codex-open").disabled'),true);
    assert.equal(await page.evaluate('JSON.stringify({heroes:P.heroes,gold:P.gold,gems:P.gems,squad:P.squad})'),save,'browsing preserves player save');
    await page.send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
    assert.equal(await page.evaluate('getComputedStyle(document.querySelector(".lt-codex-focus img")).animationName'),'none');
@@ -51,5 +52,9 @@ try{
    assert.deepEqual(report.exceptions,[]);report.ok=true;
   }catch(e){report.error=e.stack;report.layout=await page.evaluate(`[...document.querySelectorAll('.lt-codex,.lt-codex-caption,.lt-codex-open,.v4-grid')].map(e=>({class:e.className,rect:e.getBoundingClientRect().toJSON(),scrollTop:e.scrollTop,display:getComputedStyle(e).display,rows:getComputedStyle(e).gridTemplateRows}))`);await snap(page,label+'-failure');throw e;}finally{await page.close();}
  }
- const missing=browser.requestLog.filter(x=>x.url!=='/favicon.ico');assert.deepEqual(missing,[]);
+ // This harness serves dist only. The optional backend health probe has no handler;
+ // retain it in evidence separately, while every missing game asset remains fatal.
+ const expectedApiProbes=browser.requestLog.filter(x=>x.url==='/api/health');
+ console.log('CODEX_STATIC_API_PROBES:'+JSON.stringify(expectedApiProbes));
+ const missing=browser.requestLog.filter(x=>!['/favicon.ico','/api/health'].includes(x.url));assert.deepEqual(missing,[]);
 }finally{console.log('CODEX_REPORT:'+JSON.stringify({revision:process.env.GITHUB_SHA,reports}));await browser.close();}

@@ -305,7 +305,7 @@ const { buildLoadingLossless } = await import('./loading-lossless-v1.mjs');
 await buildLoadingLossless(root);
 console.log(`Static preview written to ${out}`);
 const { finalizeCodexPosters } = await import('./codex-scene-assets-v1.mjs');
-finalizeCodexPosters(root);
+await finalizeCodexPosters(root);
 
 
 

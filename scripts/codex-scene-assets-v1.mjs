@@ -9,12 +9,21 @@ export async function buildCodexScenes(root){
  }
 }
 
-export function finalizeCodexPosters(root){
+export async function finalizeCodexPosters(root){
+ const {default:sharp}=await import('sharp');
  const file=join(root,'dist/index.html'),html=readFileSync(file,'utf8');
  const match=html.match(/const preparationIdlePacks = (\{[^\n]+\});/);
  if(!match)throw Error('Codex: canonical preparation posters missing');
  const packs=JSON.parse(match[1]);
- const posters=Object.fromEntries(Object.entries(packs).filter(([,pack])=>pack.poster?.src).map(([id,pack])=>[id,pack.poster.src]));
+ const posters={};
+ for(const [id,pack] of Object.entries(packs)){
+  if(!pack.poster?.src)continue;
+  const dest=`assets/ui/codex-scenes/hero-${id}.webp`;
+  // Single static gallery image: trim transparent margins only. Never key a color,
+  // modify an animation frame registration, or rewrite the canonical poster.
+  await sharp(join(root,'dist',pack.poster.src)).trim({background:{r:0,g:0,b:0,alpha:0},threshold:1}).webp({lossless:true}).toFile(join(root,'dist',dest));
+  posters[id]=dest;
+ }
  const marker='const codexPosters = {}; // CODEX_POSTERS_BUILD';
  if(html.split(marker).length!==2)throw Error('Codex poster marker missing/ambiguous');
  writeFileSync(file,html.replace(marker,()=>`const codexPosters = ${JSON.stringify(posters)}; // CODEX_POSTERS_BUILD`));
