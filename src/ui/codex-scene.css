@@ -37,7 +37,7 @@
 #hvHeroRosterV4 .lt-codex-list-heading b{font:700 18px Georgia,serif}
 #hvHeroRosterV4 .lt-codex-list-heading span{font:10px/1.4 system-ui;text-align:right;color:#766344}
 #hvHeroRosterV4.lt-codex-active .v4-filter button{border-radius:9px}
-#hvHeroRosterV4.lt-codex-active .v4-grid{row-gap:12px!important}
+#hvHeroRosterV4.lt-codex-active .v4-grid{row-gap:12px!important;grid-auto-rows:max-content!important;overflow-anchor:none}
 #hvHeroRosterV4 .lt-codex-peer:focus-visible{outline:2px solid #fff2ba;outline-offset:-2px;border-radius:8px}
 @media(prefers-reduced-motion:no-preference){
  #hvHeroRosterV4.is-open .lt-codex{animation:lt-codex-reveal .32s ease-out both}

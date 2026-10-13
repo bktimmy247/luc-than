@@ -49,7 +49,7 @@ try{
    await tap(page,'[data-roster-nav="hub"]');await page.wait("ST.screen==='hub'");
    report.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails);
    assert.deepEqual(report.exceptions,[]);report.ok=true;
-  }catch(e){report.error=e.stack;await snap(page,label+'-failure');throw e;}finally{await page.close();}
+  }catch(e){report.error=e.stack;report.layout=await page.evaluate(`[...document.querySelectorAll('.lt-codex,.lt-codex-caption,.lt-codex-open,.v4-grid')].map(e=>({class:e.className,rect:e.getBoundingClientRect().toJSON(),scrollTop:e.scrollTop,display:getComputedStyle(e).display,rows:getComputedStyle(e).gridTemplateRows}))`);await snap(page,label+'-failure');throw e;}finally{await page.close();}
  }
  const missing=browser.requestLog.filter(x=>x.url!=='/favicon.ico');assert.deepEqual(missing,[]);
 }finally{console.log('CODEX_REPORT:'+JSON.stringify({revision:process.env.GITHUB_SHA,reports}));await browser.close();}

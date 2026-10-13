@@ -20,6 +20,7 @@
   const nav = [['hub', 'hub', 'Thành Chính'], ['heroes', 'heroes', 'Tướng'],
     ['team', 'team', 'Trợ trận'], ['daily', 'daily', 'Lịch Luyện'], ['campaign', 'expedition', 'Chinh chiến']];
 
+  const codexPosters = {}; // CODEX_POSTERS_BUILD
   const codexScenes = {
     all: ['mong', 'Lục Thần', 'Sáu miền linh khí · một cõi Hồn Việt'],
     kim: ['kim', 'Kim Khí', 'Hồn đồng thức giấc giữa làng nghề'],
@@ -35,7 +36,7 @@
     const stage = buildCodexStage(cards, state.selectedId);
     const [scene, title, verse] = codexScenes[state.element] || codexScenes.all;
     const hero = stage.focus;
-    const art = card => esc(characterAsset(card.id, 'master') || card.portrait);
+    const art = card => esc(codexPosters[card.id] || characterAsset(card.id, 'master') || card.portrait);
     return `<section class="lt-codex" data-scene="${scene}" aria-label="Cảnh trưng bày tướng">
       <div class="lt-codex-landscape" aria-hidden="true"></div>
       <header class="lt-codex-heading"><span>ĐỒ GIÁM HỒN VIỆT</span><h1>${title}</h1><p>${verse}</p></header>
