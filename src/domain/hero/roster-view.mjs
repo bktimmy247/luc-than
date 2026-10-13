@@ -1,5 +1,11 @@
 import { summarizeRosterCapacity } from './roster-plan.mjs';
 
+// Presentation only: no element reassignment, ownership grant or save writes.
+export function buildCodexStage(cards, selectedId) {
+  const focus = cards.find(card => card.id === selectedId) || cards[0] || null;
+  return { focus, peers: focus ? cards.filter(card => card.id !== focus.id).slice(0, 4) : [] };
+}
+
 export const LINH_DONG_ROSTER_PREVIEW = Object.freeze({
   id: 'linh_dong',
   name: 'Linh Đồng',
@@ -83,3 +89,4 @@ export function buildRosterView({ ids, heroes, player, powerFor, portraitFor,
     squadPower: cards.filter(card => card.inSquad).reduce((sum, card) => sum + card.power, 0),
     gold: player.gold, gems: player.gems, catalog };
 }
+

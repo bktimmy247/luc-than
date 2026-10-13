@@ -1,0 +1,48 @@
+/* Six authored landscapes, one roster owner; static character art never loads combat atlases. */
+#hvHeroRosterV4 .lt-codex{grid-column:1/-1;position:relative;isolation:isolate;overflow:hidden;border-radius:16px;background:#d9e4d2;color:#fff8e6;min-width:0;box-shadow:0 5px 18px #283c3433;--scene-accent:#d9c8fa}
+#hvHeroRosterV4 .lt-codex[data-scene=kim]{--scene-accent:#f8db88}
+#hvHeroRosterV4 .lt-codex[data-scene=soul]{--scene-accent:#e9b9ec}
+#hvHeroRosterV4 .lt-codex[data-scene=thuy]{--scene-accent:#aee9f2}
+#hvHeroRosterV4 .lt-codex[data-scene=hoa]{--scene-accent:#ffc69d}
+#hvHeroRosterV4 .lt-codex[data-scene=moc]{--scene-accent:#c3e6aa}
+#hvHeroRosterV4 .lt-codex-landscape{position:absolute;inset:0;z-index:-2;background:center/cover no-repeat url('assets/ui/codex-scenes/mong.webp')}
+#hvHeroRosterV4 [data-scene=kim] .lt-codex-landscape{background-image:url('assets/ui/codex-scenes/kim.webp')}
+#hvHeroRosterV4 [data-scene=soul] .lt-codex-landscape{background-image:url('assets/ui/codex-scenes/soul.webp')}
+#hvHeroRosterV4 [data-scene=thuy] .lt-codex-landscape{background-image:url('assets/ui/codex-scenes/thuy.webp')}
+#hvHeroRosterV4 [data-scene=hoa] .lt-codex-landscape{background-image:url('assets/ui/codex-scenes/hoa.webp')}
+#hvHeroRosterV4 [data-scene=moc] .lt-codex-landscape{background-image:url('assets/ui/codex-scenes/moc.webp')}
+#hvHeroRosterV4 .lt-codex:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#152c38b8,transparent 34%,#172b3422 54%,#112c38ed 82%);pointer-events:none}
+#hvHeroRosterV4 .lt-codex-heading{text-align:center;padding:20px 12px 0;text-shadow:0 2px 6px #16252b}
+#hvHeroRosterV4 .lt-codex-heading>span{font-size:9px;letter-spacing:.25em;color:var(--scene-accent);font-weight:700}
+#hvHeroRosterV4 .lt-codex-heading h1{font:700 clamp(28px,6vw,39px)/1.2 Georgia,'Times New Roman',serif;margin:6px 0;color:#fff6da}
+#hvHeroRosterV4 .lt-codex-heading p{font-size:11px;line-height:1.5;margin:0;color:#fff2d9}
+#hvHeroRosterV4 .lt-codex-stage{height:clamp(220px,53vw,310px);position:relative;margin-top:8px}
+#hvHeroRosterV4 .lt-codex-focus{position:absolute;inset:12% 24% -2%;z-index:3;pointer-events:none}
+#hvHeroRosterV4 .lt-codex-focus:before{content:'';position:absolute;bottom:1%;left:12%;width:76%;height:12%;border-radius:50%;background:radial-gradient(ellipse,#132d3c77,transparent 70%)}
+#hvHeroRosterV4 .lt-codex-focus img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 8px #10212a66)}
+#hvHeroRosterV4 .lt-codex-peer{position:absolute;top:2%;width:30%;height:64%;padding:0;border:0;background:transparent;color:#fff5da;cursor:pointer;z-index:1;min-height:44px;min-width:44px;font:600 10px/1.3 system-ui}
+#hvHeroRosterV4 .lt-codex-peer img{width:100%;height:calc(100% - 25px);object-fit:contain;filter:drop-shadow(0 4px 4px #17323c55)}
+#hvHeroRosterV4 .lt-codex-peer span{display:block;max-width:95%;margin:auto;padding:3px 5px;background:#163644b8;border:1px solid #f0deae55;border-radius:5px;box-sizing:border-box}
+#hvHeroRosterV4 .lt-codex-peer.peer-0{left:0}
+#hvHeroRosterV4 .lt-codex-peer.peer-1{right:0}
+#hvHeroRosterV4 .lt-codex-peer.peer-2{left:-1%;top:37%;width:28%;height:58%;z-index:2}
+#hvHeroRosterV4 .lt-codex-peer.peer-3{right:-1%;top:37%;width:28%;height:58%;z-index:2}
+#hvHeroRosterV4 .lt-codex-caption{position:relative;text-align:center;padding:8px 12px 20px;z-index:4}
+#hvHeroRosterV4 .lt-codex-rarity{color:var(--scene-accent);font-size:10px;letter-spacing:.1em;font-weight:800}
+#hvHeroRosterV4 .lt-codex-caption h2{font:700 clamp(21px,5vw,28px)/1.2 Georgia,'Times New Roman',serif;margin:5px 0;color:#fff6dc}
+#hvHeroRosterV4 .lt-codex-caption p{font-size:11px;line-height:1.5;margin:0 0 12px;color:#e6e9df}
+#hvHeroRosterV4 .lt-codex-open{min-height:44px;min-width:160px;padding:10px 24px;border:1px solid #f6dc92;border-radius:8px;background:linear-gradient(#f7e4ad,#d2ae68);color:#4d371d;font:700 13px system-ui;box-shadow:inset 0 1px #fff7d6,0 3px 9px #061c3355;cursor:pointer}
+#hvHeroRosterV4 .lt-codex-open:disabled{color:#eadbbd;background:#18343ecc;border-color:#9e937b;box-shadow:none;cursor:default}
+#hvHeroRosterV4 .lt-codex-list-heading{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 0;color:#4a3e2d}
+#hvHeroRosterV4 .lt-codex-list-heading b{font:700 18px Georgia,serif}
+#hvHeroRosterV4 .lt-codex-list-heading span{font:10px/1.4 system-ui;text-align:right;color:#766344}
+#hvHeroRosterV4.lt-codex-active .v4-filter button{border-radius:9px}
+#hvHeroRosterV4.lt-codex-active .v4-grid{row-gap:12px!important}
+#hvHeroRosterV4 .lt-codex-peer:focus-visible{outline:2px solid #fff2ba;outline-offset:-2px;border-radius:8px}
+@media(prefers-reduced-motion:no-preference){
+ #hvHeroRosterV4.is-open .lt-codex{animation:lt-codex-reveal .32s ease-out both}
+ #hvHeroRosterV4.is-open .lt-codex-focus img{animation:lt-codex-breathe 5s ease-in-out infinite}
+ @keyframes lt-codex-reveal{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:none}}
+ @keyframes lt-codex-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+}
+@media(max-width:360px){#hvHeroRosterV4 .lt-codex-heading{padding-top:15px}#hvHeroRosterV4 .lt-codex-heading p{font-size:10px}#hvHeroRosterV4 .lt-codex-stage{height:210px}#hvHeroRosterV4 .lt-codex-peer{font-size:9px}}

@@ -1,0 +1,21 @@
+name: Codex scene review
+on:
+  push:
+    branches: [feat/codex-six-realms-20261013]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - run: node --test --test-concurrency=1 tests/*.test.mjs
+      - run: node scripts/qa-codex-scene.mjs
