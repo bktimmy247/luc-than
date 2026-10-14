@@ -311,3 +311,7 @@ console.log(`Static preview written to ${out}`);
 
 const { finalizeSummonShowcase } = await import('./summon-showcase-assets-v1.mjs');
 await finalizeSummonShowcase(root);
+// One roster owner after all hero data and identity installers have completed.
+const { installOfficialHeroRegistry } = await import('./official-hero-registry-v1.mjs');
+installOfficialHeroRegistry(root);
+

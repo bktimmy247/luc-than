@@ -110,7 +110,11 @@ export function extractCatalogFromRuntimeSource(source, {
   }
 
   const data = asRecord(evaluateBinding(source, 'DATA'));
-  const playableIds = evaluateBinding(source, 'OFFICIAL_ROSTER_12_IDS');
+  // Older archived fixtures have a literal roster; current builds share the
+  // canonical binding with fresh-profile ownership and saved-profile migration.
+  const rosterContext = /const\s+OFFICIAL_HERO_IDS\s*=/.test(source)
+    ? { OFFICIAL_HERO_IDS: evaluateBinding(source, 'OFFICIAL_HERO_IDS') } : {};
+  const playableIds = evaluateBinding(source, 'OFFICIAL_ROSTER_12_IDS', rosterContext);
   const characterManifest = asRecord(evaluateBinding(source, 'CHARACTER_MANIFEST'));
   const roleArtSheets = asRecord(evaluateBinding(source, 'ROLE_ART_SHEETS'));
   const roleArtCrops = asRecord(evaluateBinding(source, 'ROLE_ART_CROPS', {
@@ -180,3 +184,4 @@ export function extractCatalogFromRuntimeSource(source, {
     }
   };
 }
+
