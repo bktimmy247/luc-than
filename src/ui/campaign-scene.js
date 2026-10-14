@@ -502,7 +502,7 @@ function drawScene(time) {
         // A hero must not disappear while its atlas is loading or was denied by
         // budget. Use a small authored portrait as a temporary visual fallback.
         const fullBody=preparationIdlePacks[artId]?.poster;
-        const fallback = imageForScene(fullBody?.src||portraitSrc(pick.id, 'master'),fullBody);
+        const fallback = imageForScene(fullBody?.src||portraitSrc(pick.id, 'master'),fullBody?{...fullBody,loadPriority:1}:null);
         if (fallback.complete && fallback.naturalWidth > 0) { image = fallback; drawSpec = fullBody?{...spriteSpecs[artId],...fullBody,frameIndex:0}:null; }
       }
       if (!image.complete || image.naturalWidth < 1) return;
