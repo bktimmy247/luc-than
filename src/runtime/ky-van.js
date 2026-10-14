@@ -2,7 +2,7 @@
 const KY_VAN_BASE='assets/characters/ky-van/';
 const kyVanActive=new Set();
 function isKyVan(u){return !!u&&[u.sourceId,u.sourceHeroId,u.id].some(x=>/^(?:hero_splus_)?ky[_-]van$/i.test(String(x)));}
-function kyVanClip(key){const c=KY_VAN_META.clips[key];return {...c,src:KY_VAN_BASE+c.file,rows:Math.ceil(c.frames/c.cols),decodedBytes:c.cols*c.cellW*Math.ceil(c.frames/c.cols)*c.cellH*4};}
+function kyVanClip(key){const c=KY_VAN_META.clips[key],rows=c.rows??Math.ceil(c.frames/c.cols);return {...c,src:KY_VAN_BASE+c.file,rows,decodedBytes:c.cols*c.cellW*rows*c.cellH*4};}
 function kyVanImage(key,priority='visible'){return BACH_DIEN_LOADER.ensure(kyVanClip(key),{scope:'battle',priority}).image;}
 function kyVanPaint(ctx,key,frame,x,y,w,h){const c=KY_VAN_META.clips[key],img=kyVanImage(key);if(!img||img.complete===false||img.naturalWidth===0)return false;ctx.save();ctx.globalCompositeOperation=c.blendMode;ctx.drawImage(img,(frame%c.cols)*c.cellW,Math.floor(frame/c.cols)*c.cellH,c.cellW,c.cellH,x,y,w,h);ctx.restore();return true;}
 function kyVanBoltBurst(ctx,frame,x,y,rotation){
@@ -29,14 +29,14 @@ function drawKyVanHero(ctx,u,time){
  else if(active){key=info.action;elapsed=kyVanElapsed(info);loop=false;}
  else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
  if(key==='idle'){
-  frame=kyVanFrame(KY_VAN_META.idle.frameDurationsMs,elapsed,true);key='idle-'+Math.floor(frame/16);frame%=16;
+  frame=kyVanFrame(KY_VAN_META.idleVisual.frameDurationsMs,elapsed,true);key='idle-authored-'+Math.floor(frame/KY_VAN_META.idleVisual.pageFrames);frame%=KY_VAN_META.idleVisual.pageFrames;
   // Paint the visible page before admitting speculative work to the shared LRU.
-  nextPage='idle-'+((Number(key.slice(5))+1)%Math.ceil(KY_VAN_META.idle.frames/16));
+  nextPage='idle-authored-'+((Number(key.slice(14))+1)%KY_VAN_META.idleVisual.pages);
  }else frame=kyVanFrame(KY_VAN_META.clips[key].frameDurationsMs,elapsed,loop);
  ctx.save();ctx.translate(u.x,u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
  // Keep a canonical, unscaled body frame in the shared visibility owner.
  // The outer transform owns position, depth and enemy mirroring exactly once.
- const paintBody=copy=>kyVanPaint(copy,key,frame,-240,-440,480,440)||(u.hp>0&&kyVanPaint(copy,'standing',0,-240,-440,480,440));
+ const paintBody=copy=>key.startsWith('idle-authored-')?kyVanPaint(copy,key,frame,-159,-492.5,318,492.5):kyVanPaint(copy,key,frame,-240,-440,480,440)||(u.hp>0&&kyVanPaint(copy,'standing',0,-240,-440,480,440));
  const drawn=__hvHeroVisibility.finish(ctx,'ky-van',u,time,paintBody(ctx),paintBody);
  ctx.restore();if(nextPage)kyVanImage(nextPage,'prefetch');if(u.hp>0)drawUnitHud(ctx,u,time,1);return drawn;
 }
