@@ -57,7 +57,8 @@ for(const [profile,width,height] of [['desktop',1280,800],['iphone-path',390,844
     const recovered=await page.evaluate(`(()=>{const w=${frame},b=__recoveryBefore;return {sameContext:HonVietAudio.context()===b.c,sameTrack:HonVietAudio.music()===b.track,sameDocument:w===b.child&&w.document===b.document,gestures:__audioProbe.gestures,contexts:__audioProbe.contexts.length,active:w.HonVietSfx.isBattleActive()};})()`);
     assert.equal(recovered.sameContext,true);assert.equal(recovered.sameTrack,true);assert.equal(recovered.sameDocument,true);
     assert.equal(recovered.gestures,1);assert.equal(recovered.contexts,1);assert.equal(recovered.active,true);
-    recovered.sfx=await page.evaluate(`${frame}.HonVietSfx.play('ui',{group:'ui'})`);assert.equal(recovered.sfx,true);
+    // Separate events respect the existing per-event 70 ms SFX throttle.
+    recovered.sfx=await page.evaluate(`${frame}.HonVietSfx.play(${JSON.stringify(interruption?'select':'ui')},{group:'ui'})`);assert.equal(recovered.sfx,true);
     entry.recovery.push(recovered);
    }
    await shot('battle-'+cycle);
