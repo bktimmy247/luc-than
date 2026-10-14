@@ -5,6 +5,14 @@ const browser=await startBrowser(),runs=[];
 try{for(const [width,height] of [[390,844],[1280,800]]){
   const page=await browser.page(width,height,1);
   try{
+    await page.send('Page.addScriptToEvaluateOnNewDocument',{source:`
+      window.__registryDetailDraws={};
+      const draw=CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+        if(this.canvas.id==='kyVanDetailIdle'||this.canvas.id==='tieuPhongDetailIdle')
+          window.__registryDetailDraws[this.canvas.id]=(window.__registryDetailDraws[this.canvas.id]||0)+1;
+        return draw.call(this,image,...args);
+      };`});
     await page.send('Page.navigate',{url:browser.origin+'/'});
     await page.wait('!!document.getElementById("hvLoginContinue")');
     await page.click('#hvLoginContinue');
@@ -28,6 +36,8 @@ try{for(const [width,height] of [[390,844],[1280,800]]){
       await page.evaluate(`document.querySelector('#hvHeroRosterV4 [data-hero-id="${id}"]').scrollIntoView({block:'center'})`);
       await page.click('#hvHeroRosterV4 [data-hero-id="'+id+'"]');
       await page.wait('!!document.querySelector("#hdBody .hstage[data-hero-id='+id+']")');
+      const canvasId=id==='ky_van'?'kyVanDetailIdle':'tieuPhongDetailIdle';
+      await page.wait('window.__registryDetailDraws["'+canvasId+'"]>3');
       details.push(id);
       const shot=await page.send('Page.captureScreenshot',{format:'jpeg',quality:65});
       console.log('HERO_REGISTRY_IMAGE:'+id+'-'+width+':'+shot.data);
