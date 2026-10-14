@@ -3,7 +3,7 @@ const KY_VAN_BASE='assets/characters/ky-van/';
 const kyVanActive=new Set();
 function isKyVan(u){return !!u&&[u.sourceId,u.sourceHeroId,u.id].some(x=>/^(?:hero_splus_)?ky[_-]van$/i.test(String(x)));}
 function kyVanClip(key){const c=KY_VAN_META.clips[key];return {...c,src:KY_VAN_BASE+c.file,rows:Math.ceil(c.frames/c.cols),decodedBytes:c.cols*c.cellW*Math.ceil(c.frames/c.cols)*c.cellH*4};}
-function kyVanImage(key){return BACH_DIEN_LOADER.ensure(kyVanClip(key),{scope:'battle',priority:'visible'}).image;}
+function kyVanImage(key,priority='visible'){return BACH_DIEN_LOADER.ensure(kyVanClip(key),{scope:'battle',priority}).image;}
 function kyVanPaint(ctx,key,frame,x,y,w,h){const c=KY_VAN_META.clips[key],img=kyVanImage(key);if(!img||img.complete===false||img.naturalWidth===0)return false;ctx.save();ctx.globalCompositeOperation=c.blendMode;ctx.drawImage(img,(frame%c.cols)*c.cellW,Math.floor(frame/c.cols)*c.cellH,c.cellW,c.cellH,x,y,w,h);ctx.restore();return true;}
 function kyVanElapsed(info){return Math.max(0,(performance.now()-info.startedAt)*info.speed);}
 function kyVanFrame(durations,elapsed,loop){
@@ -14,18 +14,22 @@ function kyVanFallDuration(){return 900/Math.max(1,Math.min(3,Number(state.speed
 function drawKyVanHero(ctx,u,time){
  if(!isKyVan(u))return false;
  const info=u._kyVanAction,active=info&&info.battleId===state.battleId;
- let key='idle',elapsed=time,loop=true,frame=0;
+ let key='idle',elapsed=time,loop=true,frame=0,nextPage=null;
  if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*KY_VAN_META.clips['fall-die'].durationMs/(u.defeatFallDuration||kyVanFallDuration());loop=false;}
  else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<KY_VAN_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
  else if(active){key=info.action;elapsed=kyVanElapsed(info);loop=false;}
  else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
  if(key==='idle'){
   frame=kyVanFrame(KY_VAN_META.idle.frameDurationsMs,elapsed,true);key='idle-'+Math.floor(frame/16);frame%=16;
-  // Request the next page before the current page runs out. Cache remains LRU-owned.
-  const next=(Number(key.slice(5))+1)%Math.ceil(KY_VAN_META.idle.frames/16);kyVanImage('idle-'+next);
+  // Paint the visible page before admitting speculative work to the shared LRU.
+  nextPage='idle-'+((Number(key.slice(5))+1)%Math.ceil(KY_VAN_META.idle.frames/16));
  }else frame=kyVanFrame(KY_VAN_META.clips[key].frameDurationsMs,elapsed,loop);
  ctx.save();ctx.translate(u.x,u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
- kyVanPaint(ctx,key,frame,-240,-440,480,440)||kyVanPaint(ctx,'standing',0,-240,-440,480,440);ctx.restore();if(u.hp>0)drawUnitHud(ctx,u,time,1);return true;
+ // Keep a canonical, unscaled body frame in the shared visibility owner.
+ // The outer transform owns position, depth and enemy mirroring exactly once.
+ const paintBody=copy=>kyVanPaint(copy,key,frame,-240,-440,480,440)||(u.hp>0&&kyVanPaint(copy,'standing',0,-240,-440,480,440));
+ const drawn=__hvHeroVisibility.finish(ctx,'ky-van',u,time,paintBody(ctx),paintBody);
+ ctx.restore();if(nextPage)kyVanImage(nextPage,'prefetch');if(u.hp>0)drawUnitHud(ctx,u,time,1);return drawn;
 }
 async function beginKyVanAction(actor,action,target,battleId){
  const normalized=action==='ultimate'?'ultimate':'basic';
@@ -72,3 +76,4 @@ function drawKyVanFx(ctx){
   }
  }
 }
+
