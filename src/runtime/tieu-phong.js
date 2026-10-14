@@ -82,10 +82,17 @@ function drawTieuPhongFx(ctx){
   for(const at of starts){const p=(age-at)/(info.action==='ultimate'?400:300);if(p<0||p>=1)continue;const c=TIEU_PHONG_META.clips['wind-'+info.action];
    // Size both tornado attacks to the enemy body, preserving the ground anchor.
    const targetHeights=info.targets.map(t=>getUnit(t.id)).filter(Boolean).map(t=>310*battleCharacterScale(t)*battleCharacterDepthScale(t)/(typeof battleHeroVisualScale==='function'?battleHeroVisualScale(t):1));
-   const h=Math.max(...targetHeights,310*scale)*1.15,w=h*c.cellW/c.cellH;
-   tieuPhongPaint(ctx,'wind-'+info.action,Math.min(c.frames-1,Math.floor(p*c.frames)),info.fromX+(info.toX-info.fromX)*p-w/2,info.groundY-h,w,h);
+   const h=Math.max(...targetHeights,310*scale)*1.45,w=h*c.cellW/c.cellH;
+   const frame=Math.min(c.frames-1,Math.floor(p*c.frames)),x=info.fromX+(info.toX-info.fromX)*p;
+   // Two offset, lighter spiral echoes broaden the ground-hugging gust while
+   // the larger authored vortex stays in front and keeps the same timing.
+   const echoH=h*.68,echoW=echoH*c.cellW/c.cellH,alpha=ctx.globalAlpha??1;
+   ctx.save();ctx.globalAlpha=alpha*.56;
+   tieuPhongPaint(ctx,'wind-'+info.action,Math.max(0,frame-2),x-w*.32-echoW/2,info.groundY-echoH,echoW,echoH);
+   tieuPhongPaint(ctx,'wind-'+info.action,Math.min(c.frames-1,frame+2),x+w*.32-echoW/2,info.groundY-echoH,echoW,echoH);
+   ctx.restore();tieuPhongPaint(ctx,'wind-'+info.action,frame,x-w/2,info.groundY-h,w,h);
   }
-  for(const hit of info.impacts){const dt=age-hit.at;if(dt<0||dt>=150)continue;const target=getUnit(hit.targetId);if(!target)continue;const c=TIEU_PHONG_META.clips['impact-'+info.action],w=c.cellW*scale,h=c.cellH*scale;
+  for(const hit of info.impacts){const dt=age-hit.at;if(dt<0||dt>=150)continue;const target=getUnit(hit.targetId);if(!target)continue;const c=TIEU_PHONG_META.clips['impact-'+info.action],w=c.cellW*scale*1.45,h=c.cellH*scale*1.45;
    tieuPhongPaint(ctx,'impact-'+info.action,Math.min(c.frames-1,Math.floor(dt/150*c.frames)),target.x-w/2,target.y-h,w,h);
   }
  }
