@@ -76,10 +76,10 @@ function drawKyVanFx(ctx){
    if(age>=650&&age<1050){const p=(age-650)/400,x=actor.x+(t.x-actor.x)*p,y=actor.y-80+(t.y-actor.y)*p;kyVanBoltBurst(ctx,Math.min(14,Math.floor(p*15)),x,y);}
    if(age>=1050&&age<1650)kyVanPaint(ctx,'impact',Math.floor((age-1050)/60),t.x-100,t.y-160,200,210);
   }else{
-   // Same three waves as the approved clip, with three bolts per position.
+   // Same three waves as the approved clip, with four staggered bolt bursts per position.
    const spots=info.targets,first=new Set([0,3,4]),last=new Set([1,2,5]);
    const clusters=[...spots.filter(t=>first.has(t.slot)).map(t=>({t,at:1730})),...spots.map((t,i)=>({t,at:2180+i*55})),...spots.filter(t=>last.has(t.slot)).map((t,i)=>({t,at:2860+i*75}))];
-   for(const {t,at} of clusters){for(const [j,dx,dy] of [[0,-20,0],[1,0,6],[2,20,-3]]){const dt=age-at-j*45;if(dt>=0&&dt<900)kyVanBoltBurst(ctx,Math.floor(dt/60),t.x+dx,t.y+dy-120);}
+   for(const {t,at} of clusters){for(const [j,dx,dy] of [[0,-30,0],[1,-10,6],[2,10,-3],[3,30,3]]){const dt=age-at-j*30;if(dt>=0&&dt<900)kyVanBoltBurst(ctx,Math.floor(dt/60),t.x+dx,t.y+dy-120);}
     const dt=age-at-60;if(dt>=0&&dt<600)kyVanPaint(ctx,'impact',Math.floor(dt/60),t.x-100,t.y-160,200,210);
    }
   }
