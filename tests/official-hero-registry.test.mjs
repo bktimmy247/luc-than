@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import {patchKyVanHost} from '../scripts/ky-van-runtime-v1.mjs';
 import {patchTieuPhongHost} from '../scripts/tieu-phong-runtime-v1.mjs';
 import {patchOfficialHeroRegistry} from '../scripts/official-hero-registry-v1.mjs';
-import {extractCatalogFromRuntimeSource} from '../src/domain/catalog/extract-catalog.mjs';
+import {extractCatalogFromRuntimeSource,readOfficialRosterIds} from '../src/domain/catalog/extract-catalog.mjs';
 const source=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const host=()=>patchTieuPhongHost(patchKyVanHost(source));
 function owners(html) {
@@ -46,4 +46,9 @@ test('Tiêu Phong host data no longer depends on Kỳ Vân extending a roster li
   const patched=patchTieuPhongHost(source);
   assert.match(patched,/tieu_phong:\{he:/);
   assert.equal(owners(patched).official.length,14,'only the shared final owner publishes the roster');
+});
+test('shared audit reader resolves old literal and new canonical roster bindings',()=>{
+  assert.equal(readOfficialRosterIds(source).length,14);
+  assert.equal(readOfficialRosterIds(patchOfficialHeroRegistry(host())).length,16);
+  assert.throws(()=>readOfficialRosterIds('const OFFICIAL_ROSTER_12_IDS=OFFICIAL_HERO_IDS;'),/OFFICIAL_HERO_IDS/);
 });

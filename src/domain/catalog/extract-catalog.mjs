@@ -101,6 +101,12 @@ function clone(value) {
  * Only literal/config bindings are evaluated in an isolated VM context. No
  * DOM, storage, network, runtime functions, or Cocos bundle is executed.
  */
+export function readOfficialRosterIds(source) {
+  const context = /const\s+OFFICIAL_HERO_IDS\s*=/.test(source)
+    ? { OFFICIAL_HERO_IDS: evaluateBinding(source, 'OFFICIAL_HERO_IDS') } : {};
+  return clone(evaluateBinding(source, 'OFFICIAL_ROSTER_12_IDS', context));
+}
+
 export function extractCatalogFromRuntimeSource(source, {
   availableAssetPaths = [],
   runtimePath = 'index.html'
@@ -112,9 +118,7 @@ export function extractCatalogFromRuntimeSource(source, {
   const data = asRecord(evaluateBinding(source, 'DATA'));
   // Older archived fixtures have a literal roster; current builds share the
   // canonical binding with fresh-profile ownership and saved-profile migration.
-  const rosterContext = /const\s+OFFICIAL_HERO_IDS\s*=/.test(source)
-    ? { OFFICIAL_HERO_IDS: evaluateBinding(source, 'OFFICIAL_HERO_IDS') } : {};
-  const playableIds = evaluateBinding(source, 'OFFICIAL_ROSTER_12_IDS', rosterContext);
+  const playableIds = readOfficialRosterIds(source);
   const characterManifest = asRecord(evaluateBinding(source, 'CHARACTER_MANIFEST'));
   const roleArtSheets = asRecord(evaluateBinding(source, 'ROLE_ART_SHEETS'));
   const roleArtCrops = asRecord(evaluateBinding(source, 'ROLE_ART_CROPS', {

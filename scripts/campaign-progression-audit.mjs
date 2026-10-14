@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {mapLegacyCombatSkill} from '../src/domain/combat/legacy-skill-map.mjs';
 import {rosterEnemy} from '../src/domain/combat/roster-enemies.mjs';
+import {readOfficialRosterIds} from '../src/domain/catalog/extract-catalog.mjs';
 const between=(s,a,b)=>{const start=s.indexOf(a),end=s.indexOf(b,start);if(start<0||end<0)throw new Error('Canonical host anchor missing: '+a);return s.slice(start,end);};
 export function loadCampaignContent(host=readFileSync('dist/index.html','utf8'),lore=readFileSync('src/ui/lore-luc-than-runtime.js','utf8')){
  const ctx=vm.createContext({window:{}});
@@ -13,9 +14,8 @@ export function loadCampaignContent(host=readFileSync('dist/index.html','utf8'),
  for(const m of assignments){const end=host.indexOf('\n});',m.index);if(end<0)throw new Error('Unclosed canonical data assignment');vm.runInContext(host.slice(m.index,end+4),ctx,{timeout:1000});}
  vm.runInContext(between(host,'function chapterBattleSequence(idx){','function startChapter('),ctx,{timeout:1000});
 
- vm.runInContext(between(host,'const OFFICIAL_ROSTER_12_IDS=','\n'),ctx,{timeout:1000});
- // A declaration returns undefined; read its value explicitly.
- const rosterIds=vm.runInContext('OFFICIAL_ROSTER_12_IDS.slice()',ctx);
+ const rosterIds=readOfficialRosterIds(host);
+ Object.assign(ctx,{OFFICIAL_HERO_IDS:rosterIds,OFFICIAL_ROSTER_12_IDS:rosterIds});
 
  const zero=()=>({hp:0,atk:0,def:0,spd:0,mp:0});
  Object.assign(ctx,{P:{heroes:{},squad:Array.from(rosterIds).slice(0,6).map(id=>({id}))},heroEquipBonus:zero,setPcts:()=>({pct:0,spd:0}),forgeMoldBonus:zero,guildPct:()=>({stat:null,pct:0}),clanPct:()=>0,awakeningRank:()=>0});
@@ -34,3 +34,4 @@ export function campaignProgressionAudit(content=loadCampaignContent()){
  return{mirrorBossSquad:content.ids.slice(0,6),scope:'Canonical generated-host content and bare hero-stat audit; NOT a win-rate or campaign combat simulation. Gear, guild, clan, awakening, relationship and mastery bonuses explicitly zero. Profiles are comparisons, not ownership or affordability claims. Seal loot excludes base battle, first-clear, quest, chapter, world, daily and AFK rewards.',chapters,profiles};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)console.log(JSON.stringify(campaignProgressionAudit(),null,2));
+
