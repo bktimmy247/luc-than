@@ -23,6 +23,8 @@ try {
       await page.wait('window.__SKILL_TEST_QA__?.ready');
       const state="document.getElementById('battleFrame').contentWindow.__bodyQA";
       await page.wait(state+'.live>12');
+      const visible=await page.evaluate(`(()=>{const w=document.getElementById('battleFrame').contentWindow,c=w.document.querySelector('canvas'),r=c.getBoundingClientRect();return r.width>0&&r.height>0&&w.getComputedStyle(c).visibility!=='hidden'&&w.getComputedStyle(c).display!=='none';})()`);
+      assert.equal(visible,true,'battle canvas must be visible before image-loss evidence');
       await page.evaluate(state+'.blocked=true');
       await page.wait(state+'.backup>12');
       const blocked=await page.evaluate('JSON.parse(JSON.stringify('+state+'))');
