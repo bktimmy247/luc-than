@@ -2,6 +2,23 @@
   if (typeof document === 'undefined' || !document.body) return;
   if (typeof prepareSummonPull !== 'function') return;
 
+  const summonPosters = {}; // SUMMON_POSTERS_BUILD
+  let showcaseIndex = 0;
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function paintShowcase() {
+    const stage = document.querySelector('[data-summon-showcase]');
+    if (!stage) return;
+    const scene = summonShowcase(showcaseIndex, catalog(), rosterIds(), summonPosters);
+    stage.dataset.scene = scene.key;
+    stage.innerHTML = `<div class="hv-sum-scene-copy"><span>${scene.eyebrow}</span><h2>${scene.title}</h2><p>Gặp những linh hồn của Mộng Giới</p></div>
+      <div class="hv-sum-cast">${scene.heroes.map((hero,i)=>`<figure class="hv-sum-figure cast-${i}"><img src="${escapeHtml(hero.src)}" alt="${escapeHtml(hero.name)}" decoding="async"><figcaption>${escapeHtml(hero.name)}</figcaption></figure>`).join('')}</div>
+      <div class="hv-sum-scene-nav" aria-label="Cảnh giới thiệu"><button type="button" data-scene-step="-1" aria-label="Cảnh trước">‹</button><div>${['Mộng Phố','Họa Ảnh','Phong Vân'].map((name,i)=>`<button type="button" data-scene-index="${i}" aria-label="${name}" aria-pressed="${i===scene.index}">${name}</button>`).join('')}</div><button type="button" data-scene-step="1" aria-label="Cảnh sau">›</button></div>`;
+    stage.querySelectorAll('[data-scene-index],[data-scene-step]').forEach(btn=>btn.addEventListener('click',()=>{
+      showcaseIndex=btn.hasAttribute('data-scene-index')?Number(btn.dataset.sceneIndex):showcaseIndex+Number(btn.dataset.sceneStep);
+      paintShowcase();
+    }));
+  }
+
   function commitSummon(next, commandId, source) {
     const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
     const apply = player => {
@@ -125,6 +142,7 @@
     const cost10 = (typeof GACHA === 'object' && GACHA.cost10) || GACHA_COST10;
     const locked = !banner.ok;
     const free = freeReady();
+    document.getElementById('hvSummonRoot')?.remove();
     body.innerHTML = `
       <div id="hvSummonRoot" data-testid="hv-summon">
         <div class="hv-sum-top">
@@ -135,13 +153,11 @@
             <span class="hv-sum-chip" data-summon-spark>🕯 ${fmt(spark)}/${sparkNeed}</span>
           </div>
         </div>
-        <div class="hv-sum-hero">
-          <div class="hv-sum-kicker">Mộng Phố · Linh hồn hội tụ</div>
-          <div class="hv-sum-title" data-summon-title>Vòng Gọi Mộng</div>
-          <div class="hv-sum-best">SSR 3% · Pity ${at} · ×10 có S+</div>
-        </div>
+        <section class="hv-sum-showcase" data-summon-showcase aria-label="Giới thiệu tướng"></section>
         <div class="hv-sum-panel">
-          ${locked ? `<p class="hv-sum-lock" data-summon-lock role="status">Gọi Mộng tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi. Ngọc, bảo hiểm và lượt miễn phí được giữ nguyên.</p>` : `<p class="hv-sum-copy">Mỗi lượt tăng Hồi Ức. Tướng trùng thành mảnh hồn + Mộng Tủy. Tỉ lệ và pity giữ nguyên.</p>`}
+          <div class="hv-sum-panel-heading"><div><span class="hv-sum-kicker">TRIỆU HỒI THƯỜNG</span><h2 data-summon-title>Vòng Gọi Mộng</h2></div><span class="hv-sum-best">×10 có S trở lên</span></div>
+          <p class="hv-sum-scene-note">Các cảnh giới thiệu dùng chung danh sách và tỉ lệ triệu hồi.</p>
+          ${locked ? `<p class="hv-sum-lock" data-summon-lock role="status">Gọi Mộng tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi. Ngọc, bảo hiểm và lượt miễn phí được giữ nguyên.</p>` : `<p class="hv-sum-copy">Mỗi lượt tích 1 Hồi Ức · Tướng trùng đổi thành mảnh hồn và Mộng Tủy.</p>`}
           <div class="hv-sum-meter">
             <div>Còn <b data-summon-pity>${left}</b> lượt nữa chắc chắn SSR</div>
             <i><u style="width:${pct}%"></u></i>
@@ -153,16 +169,26 @@
             <button type="button" class="hv-sum-btn" data-summon-pull="1" ${locked ? 'disabled' : ''}>Gọi ×1 · 💎${cost1}</button>
             <button type="button" class="hv-sum-btn is-gold" data-summon-pull="10" ${locked ? 'disabled' : ''}>Gọi ×10 · 💎${cost10}</button>
           </div>
-          <div class="hv-sum-spark">
+          <details class="hv-sum-spark"><summary>Hồi Ức Tuyển Chọn · ${fmt(spark)}/${sparkNeed}</summary>
             <div class="hv-sum-spark-h">🕯 Hồi Ức Tuyển Chọn · ${sparkNeed}</div>
             <small>Không reset theo banner. Đủ mốc thì tự chọn 1 SSR; đã sở hữu → 30 mảnh + 8 Mộng Tủy.</small>
             <div class="hv-sum-picks" data-summon-picks>
               ${ssrIds().map(id => `<button type="button" class="hv-sum-pick" data-summon-pick="${id}" ${spark < sparkNeed ? 'disabled' : ''}>${heroName(id)}</button>`).join('')}
             </div>
-          </div>
+          </details>
           <div class="hv-sum-grid" data-summon-grid></div>
         </div>
       </div>`;
+    paintShowcase();
+    const stage = body.querySelector('[data-summon-showcase]');
+    let down = null;
+    stage.addEventListener('pointerdown', e => { if (!e.target.closest('button')) down={x:e.clientX,y:e.clientY}; });
+    stage.addEventListener('pointercancel', () => { down=null; });
+    stage.addEventListener('pointerup', e => {
+      if (!down) return;
+      const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;
+      if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){showcaseIndex+=dx<0?1:-1;paintShowcase();}
+    });
     body.querySelector('[data-summon-back]')?.addEventListener('click', () => navTo('hub'));
     body.querySelectorAll('[data-summon-pull]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -250,3 +276,4 @@
     pick: honVietSparkSelect
   };
 })();
+

@@ -1,0 +1,36 @@
+name: Summon showcase review
+on:
+  push:
+    branches: ['feat/summon-showcase-20261014']
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: Baseline build and reference screenshot
+        run: |
+          cp src/ui/summon-runtime.js /tmp/summon-runtime-new.js
+          cp src/ui/summon-3d.css /tmp/summon-css-new.css
+          cp scripts/summon-runtime-v1.mjs /tmp/summon-inject-new.mjs
+          cp scripts/build-static.mjs /tmp/summon-build-new.mjs
+          git fetch origin 512e461994a09b48d67bc562b19c56eb94f5c1e1 --depth=1
+          git show 512e461994a09b48d67bc562b19c56eb94f5c1e1:src/ui/summon-runtime.js > src/ui/summon-runtime.js
+          git show 512e461994a09b48d67bc562b19c56eb94f5c1e1:src/ui/summon-3d.css > src/ui/summon-3d.css
+          git show 512e461994a09b48d67bc562b19c56eb94f5c1e1:scripts/summon-runtime-v1.mjs > scripts/summon-runtime-v1.mjs
+          git show 512e461994a09b48d67bc562b19c56eb94f5c1e1:scripts/build-static.mjs > scripts/build-static.mjs
+          npm run build
+          SUMMON_BEFORE=1 node scripts/qa-summon-showcase.mjs
+          cp /tmp/summon-runtime-new.js src/ui/summon-runtime.js
+          cp /tmp/summon-css-new.css src/ui/summon-3d.css
+          cp /tmp/summon-inject-new.mjs scripts/summon-runtime-v1.mjs
+          cp /tmp/summon-build-new.mjs scripts/build-static.mjs
+      - run: npm run build
+      - run: node --test --test-concurrency=1 tests/*.test.mjs
+      - run: node scripts/qa-summon-showcase.mjs
