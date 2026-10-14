@@ -25,7 +25,11 @@ function drawKyVanHero(ctx,u,time){
   const next=(Number(key.slice(5))+1)%Math.ceil(KY_VAN_META.idle.frames/16);kyVanImage('idle-'+next);
  }else frame=kyVanFrame(KY_VAN_META.clips[key].frameDurationsMs,elapsed,loop);
  ctx.save();ctx.translate(u.x,u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
- kyVanPaint(ctx,key,frame,-240,-440,480,440)||kyVanPaint(ctx,'standing',0,-240,-440,480,440);ctx.restore();if(u.hp>0)drawUnitHud(ctx,u,time,1);return true;
+ // Keep a canonical, unscaled body frame in the shared visibility owner.
+ // The outer transform owns position, depth and enemy mirroring exactly once.
+ const paintBody=copy=>kyVanPaint(copy,key,frame,-240,-440,480,440)||(u.hp>0&&kyVanPaint(copy,'standing',0,-240,-440,480,440));
+ const drawn=__hvHeroVisibility.finish(ctx,'ky-van',u,time,paintBody(ctx),paintBody);
+ ctx.restore();if(u.hp>0)drawUnitHud(ctx,u,time,1);return drawn;
 }
 async function beginKyVanAction(actor,action,target,battleId){
  const normalized=action==='ultimate'?'ultimate':'basic';
@@ -72,3 +76,4 @@ function drawKyVanFx(ctx){
   }
  }
 }
+
