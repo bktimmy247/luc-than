@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import {startBrowser} from './qa-battle-readiness-browser.mjs';
 const browser=await startBrowser(),runs=[];
 try {
