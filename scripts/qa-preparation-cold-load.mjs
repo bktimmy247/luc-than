@@ -22,7 +22,7 @@ try{for(const [width,height] of [[390,844],[1280,800]]){
      const src=String(image.src||'').replaceAll('-','_');
      const id=${JSON.stringify(ids)}.find(id=>src.includes('/'+id+'/'));
      if(id){__prepProbe.current.push(id);__prepProbe.first[id]??=performance.now()-__prepProbe.start;
-      if(/page_|idle_\\d/.test(src))__prepProbe.pages[id]=true;}
+      if(src.includes('/page_')||/\\/campaign\\/idle_\\d+\\.webp$/.test(src))__prepProbe.pages[id]=true;}
     }return result;
    };`});
   await page.send('Page.navigate',{url:browser.origin+'/'});
