@@ -32,10 +32,16 @@ try {
       await page.wait(state+'.live>'+ (blocked.live+12));
       await page.click('[data-action="ultimate"]');
       await page.wait('window.__SKILL_TEST_QA__?.lastRun?.phase==="complete"',30000);
+      const session=await page.evaluate('window.__SKILL_TEST_QA__.sessionIndex');
+      await page.click('#resetBattle');
+      await page.wait('window.__SKILL_TEST_QA__?.ready&&window.__SKILL_TEST_QA__.sessionIndex>'+session);
+      await page.wait(state+'.live>12');
+      await page.click('[data-action="basic"]');
+      await page.wait('window.__SKILL_TEST_QA__?.lastRun?.phase==="complete"',30000);
       const exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown');
       const assetErrors=page.events.filter(e=>e.method==='Network.responseReceived'&&e.params.response.status>=400&&e.params.response.url.includes('/assets/'));
       assert.equal(exceptions.length,0);assert.equal(assetErrors.length,0);
-      runs.push({slug,width,height,blocked,ultimate:'complete',exceptions:0,assetErrors:0});
+      runs.push({slug,width,height,blocked,ultimate:'complete',resetAndBasic:'complete',exceptions:0,assetErrors:0});
     } finally {await page.close();}
   }
 } finally {await browser.close();}

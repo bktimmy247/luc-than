@@ -41,4 +41,9 @@ for(const [slug,title] of [['ky-van','KyVan'],['tieu-phong','TieuPhong']]) {
     h.cache.clear();assert.equal(h.cache.inspect().bytes,0);assert.ok(h.canvases.every(c=>c.width===0));
     assert.equal(h.draw(),false);h.setReady(true);assert.equal(h.draw(),true);assert.equal(h.cache.inspect().count,1);
   });
+  test(slug+': cached living body is never reused after death',()=>{
+    const h=harness(slug,title);h.draw();assert.equal(h.cache.inspect().count,1);
+    h.unit.hp=0;h.unit.defeatedAt=0;h.setReady(false);
+    assert.equal(h.draw(),false);assert.equal(h.draws.length,0);
+  });
 }
