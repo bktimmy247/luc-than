@@ -5,12 +5,12 @@ function isKyVan(u){return !!u&&[u.sourceId,u.sourceHeroId,u.id].some(x=>/^(?:he
 function kyVanClip(key){const c=KY_VAN_META.clips[key],rows=c.rows??Math.ceil(c.frames/c.cols);return {...c,src:KY_VAN_BASE+c.file,rows,decodedBytes:c.cols*c.cellW*rows*c.cellH*4};}
 function kyVanImage(key,priority='visible'){return BACH_DIEN_LOADER.ensure(kyVanClip(key),{scope:'battle',priority}).image;}
 function kyVanPaint(ctx,key,frame,x,y,w,h){const c=KY_VAN_META.clips[key],img=kyVanImage(key);if(!img||img.complete===false||img.naturalWidth===0)return false;ctx.save();ctx.globalCompositeOperation=c.blendMode;ctx.drawImage(img,(frame%c.cols)*c.cellW,Math.floor(frame/c.cols)*c.cellH,c.cellW,c.cellH,x,y,w,h);ctx.restore();return true;}
-function kyVanBoltBurst(ctx,frame,x,y,rotation){
+function kyVanBoltBurst(ctx,frame,x,y){
  // Five parallel authored lightning sprites form one broad hit, with staggered
  // branches. The combat clock, authored frame rate, and target are unchanged.
  const beams=[[0,0,120,292,0],[ -45,-12,66,222,-.27],[-22,9,64,208,-.13],[23,-9,64,208,.13],[46,12,66,222,.27]];
  for(let i=0;i<beams.length;i++){
-  const [dx,dy,w,h,angle]=beams[i];ctx.save();ctx.translate(x+dx,y+dy);ctx.rotate(rotation+angle);
+  const [dx,dy,w,h,angle]=beams[i];ctx.save();ctx.translate(x+dx,y+dy);ctx.rotate(angle);
   kyVanPaint(ctx,'bolt',(frame+i*2)%15,-w/2,-h/2,w,h);ctx.restore();
  }
 }
@@ -73,13 +73,13 @@ function drawKyVanFx(ctx){
   const age=kyVanElapsed(info),actor=info.actor;
   if(info.action==='basic'){
    const t=info.target;if(!t)continue;
-   if(age>=650&&age<1050){const p=(age-650)/400,x=actor.x+(t.x-actor.x)*p,y=actor.y-80+(t.y-actor.y)*p;kyVanBoltBurst(ctx,Math.min(14,Math.floor(p*15)),x,y,actor.team===TEAM_ENEMY?Math.PI/2:-Math.PI/2);}
+   if(age>=650&&age<1050){const p=(age-650)/400,x=actor.x+(t.x-actor.x)*p,y=actor.y-80+(t.y-actor.y)*p;kyVanBoltBurst(ctx,Math.min(14,Math.floor(p*15)),x,y);}
    if(age>=1050&&age<1650)kyVanPaint(ctx,'impact',Math.floor((age-1050)/60),t.x-100,t.y-160,200,210);
   }else{
    // Same three waves as the approved clip, with three bolts per position.
    const spots=info.targets,first=new Set([0,3,4]),last=new Set([1,2,5]);
    const clusters=[...spots.filter(t=>first.has(t.slot)).map(t=>({t,at:1730})),...spots.map((t,i)=>({t,at:2180+i*55})),...spots.filter(t=>last.has(t.slot)).map((t,i)=>({t,at:2860+i*75}))];
-   for(const {t,at} of clusters){for(const [j,dx,dy] of [[0,-20,0],[1,0,6],[2,20,-3]]){const dt=age-at-j*45;if(dt>=0&&dt<900)kyVanBoltBurst(ctx,Math.floor(dt/60),t.x+dx,t.y+dy-120,actor.team===TEAM_ENEMY?Math.PI/2:-Math.PI/2);}
+   for(const {t,at} of clusters){for(const [j,dx,dy] of [[0,-20,0],[1,0,6],[2,20,-3]]){const dt=age-at-j*45;if(dt>=0&&dt<900)kyVanBoltBurst(ctx,Math.floor(dt/60),t.x+dx,t.y+dy-120);}
     const dt=age-at-60;if(dt>=0&&dt<600)kyVanPaint(ctx,'impact',Math.floor(dt/60),t.x-100,t.y-160,200,210);
    }
   }

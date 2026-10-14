@@ -21,7 +21,10 @@ for(const hero of ['ky-van','tieu-phong']){
   }
   assert.equal(frameTotal,30);
   const avatar=readFileSync(new URL('avatar.webp',base));assert.equal(avatar.toString('ascii',8,12),'WEBP');
-  assert.equal(JSON.parse(readFileSync(new URL('idle-authored-source.json',base),'utf8')).avatarFrame,12);
+  const source=JSON.parse(readFileSync(new URL('idle-authored-source.json',base),'utf8'));
+  assert.equal(source.avatarFrame,12);
+  assert.deepEqual(source.runtimeContentSize,[Math.round(source.sourceFrameSize[0]*idle.cellH/source.sourceFrameSize[1]),idle.cellH]);
+  assert.equal(source.fitPolicy,'contain, centered horizontally, bottom anchored');
  });
  test(`${hero} battle, hero detail, roster and portrait point to authored assets`,()=>{
   const runtime=readFileSync(new URL(`../src/runtime/${hero}.js`,import.meta.url),'utf8');

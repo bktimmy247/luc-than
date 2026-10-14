@@ -325,13 +325,18 @@
   ],
   "avatarFrame": 12,
   "avatarSha256": "64ea3ea31f5a47e06dca2b8cebcbdca5edac2cb36b910d52348837a77b7fb39f",
-  "encoding": "high-quality WebP (quality 92, alpha quality 100); frames normalized to 432x668 for mobile runtime",
+  "encoding": "high-quality WebP quality 92, alpha quality 100; full source silhouette preserved",
   "maxDecodedPageBytes": 10388736,
   "runtimeArtifactSha256": {
-    "idle-authored-0.webp": "ec1f4813a6f1cc6fa87e229a3833bf3a88d8d7f9c747524c826d34e19f969a22",
-    "idle-authored-1.webp": "67ac9489b65aa74fa8fb602be6ffdc7dd1b18c44a2d9e63352cd45a29d47302c",
-    "idle-authored-2.webp": "241db890ec227c891d07a8b19c60a6bfde2f18a7d4147a6d4f1123871281fab6",
-    "idle-authored-3.webp": "b1e8d6c33fec729b76032242b774edbd1aa38e8d3f63327e2569f937eaf58511",
+    "idle-authored-0.webp": "660c80056d9cd56e1b746ecc0a832c2939642890432020a626f7715a985f4b2d",
+    "idle-authored-1.webp": "2e6ae52e4adb3288bc845745dc07bf791b9c1d9face4994b1cc15708b5a20919",
+    "idle-authored-2.webp": "e75b27f9547983f33c3ed72f557e221a5c6c3cfe2ae8df01c31b5555ccf32167",
+    "idle-authored-3.webp": "569cd663702b980e69ea4578e5da9681654d1d2ee09f8ce6e302f9fc7d3f91da",
     "avatar.webp": "d15001dbdd84a1291b9f544a4593c1e7e59a82805939531c4c3f7c53faa7ba2b"
-  }
+  },
+  "runtimeContentSize": [
+    432,
+    668
+  ],
+  "fitPolicy": "contain, centered horizontally, bottom anchored"
 }
