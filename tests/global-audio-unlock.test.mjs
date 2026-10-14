@@ -11,8 +11,12 @@ function fixture({parent,blocked=false,holdResume=false,fetchAudio,audioSession}
   let allowed=!blocked,gesture=false;
   class Context{
     state=blocked?'suspended':'running';currentTime=1;destination={};
+    listeners={};resumeCalls=0;
+    addEventListener(t,f){this.listeners[t]=f;}
+    changeState(state){this.state=state;this.listeners.statechange?.();}
     constructor(){contexts.push(this);}
     resume(){
+      this.resumeCalls++;
       if(gesture||allowed){this.state='running';pending.splice(0).forEach(f=>f());return Promise.resolve();}
       if(holdResume)return new Promise(resolve=>pending.push(resolve));
       return Promise.reject(new Error('gesture required'));
@@ -27,8 +31,32 @@ function fixture({parent,blocked=false,holdResume=false,fetchAudio,audioSession}
   vm.runInNewContext(manager,{window,document,navigator:{audioSession},fetch:fetchAudio|| (async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(1)})),console,setTimeout,clearTimeout});
   return {window,bus:window.HonVietAudio,contexts,sources,document,listeners,
     async gesture(){gesture=true;listeners.pointerdown?.();gesture=false;await tick();},
-    allow(){allowed=true;}};
+    allow(){allowed=true;},block(){allowed=false;}};
 }
+
+test('visible mid-battle interruption resumes the same device and music without another gesture',async()=>{
+  const f=fixture();await f.bus.unlock();await f.bus.playMusic('combat.mp3');
+  const c=f.bus.context(),track=f.bus.music();
+  c.changeState('interrupted');await tick();
+  assert.equal(c.state,'running');assert.equal(f.bus.isUnlocked(),true);
+  assert.equal(f.bus.music(),track);assert.equal(f.contexts.length,1);
+});
+test('failed interruption recovery can retry on foreground and does not spin',async()=>{
+  const f=fixture();await f.bus.unlock();f.block();
+  const c=f.bus.context();c.changeState('interrupted');await tick();
+  assert.equal(c.resumeCalls,1);assert.equal(f.bus.isUnlocked(),false);
+  f.allow();f.listeners.visibilitychange();await tick();
+  assert.equal(c.state,'running');assert.equal(c.resumeCalls,2);
+});
+test('hidden or never-unlocked context does not auto-resume on statechange',async()=>{
+  const fresh=fixture({blocked:true});fresh.bus.context().changeState('suspended');await tick();
+  assert.equal(fresh.bus.context().resumeCalls,0);
+  const f=fixture();await f.bus.unlock();f.document.visibilityState='hidden';
+  f.bus.context().changeState('interrupted');await tick();
+  assert.equal(f.bus.context().resumeCalls,0);
+  f.document.visibilityState='visible';f.listeners.visibilitychange();await tick();
+  assert.equal(f.bus.context().state,'running');
+});
 
 test('rejected resume never certifies an unlocked context',async()=>{
   const f=fixture({blocked:true});
@@ -126,3 +154,4 @@ test('unsupported Web Audio keeps the original media fallback usable',async()=>{
 
 test('iOS playback routing is requested before playback and restored on gesture without a second context',async()=>{const session={type:'ambient'};const f=fixture({audioSession:session,blocked:true});assert.equal(session.type,'playback');session.type='ambient';await f.gesture();assert.equal(session.type,'playback');assert.equal(f.contexts.length,1);assert.equal(f.bus.isUnlocked(),true);});
 test('unsupported or read-only AudioSession does not break normal unlock',async()=>{const session={set type(v){throw new Error('unsupported');}};const f=fixture({audioSession:session});assert.equal(await f.bus.unlock(),true);});
+

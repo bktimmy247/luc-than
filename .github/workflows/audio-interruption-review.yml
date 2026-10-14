@@ -1,0 +1,25 @@
+name: Audio interruption review
+on:
+  pull_request:
+    paths:
+      - 'scripts/ios-audio-unlock-patch.mjs'
+      - 'tests/global-audio-unlock.test.mjs'
+      - 'scripts/qa-global-audio-unlock.mjs'
+      - '.github/workflows/audio-interruption-review.yml'
+permissions:
+  contents: read
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm test
+      - name: Full game audio interruption and battle re-entry
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-global-audio-unlock.mjs
