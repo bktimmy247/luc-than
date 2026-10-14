@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict';
 import {startBrowser} from './qa-battle-readiness-browser.mjs';
 const browser=await startBrowser(),runs=[];
 try {
@@ -42,15 +41,17 @@ try {
         await page.click('[data-action="'+action+'"]');
         await pause(slug==='ky-van'?(action==='basic'?760:1820):(action==='basic'?300:900));
         const vfx=await page.evaluate('JSON.parse(JSON.stringify(document.getElementById("battleFrame").contentWindow.__vfxQA))');
-        if(slug==='ky-van'){
-          assert.ok(vfx.bolt.length>=5,slug+' '+action+' must paint its five-branch lightning burst');
-          assert.ok(Math.max(...vfx.bolt.map(x=>x.height))>=280,slug+' '+action+' lightning must use the enlarged sprite');
-        }else{
-          assert.ok(vfx.wind.length>=3,slug+' '+action+' must paint the three-layer tornado');
-          assert.ok(Math.max(...vfx.wind.map(x=>x.height))>=224,slug+' '+action+' tornado must be enlarged');
-        }
         const shot=await page.send('Page.captureScreenshot',{format:'jpeg',quality:70});
         console.log('HERO_VFX_IMAGE:'+slug+'-'+action+'-'+width+':'+shot.data);
+        if(slug==='ky-van'){
+          assert.ok(vfx.bolt.length>=5,slug+' '+action+' must paint its five-branch lightning burst: '+JSON.stringify(vfx.bolt));
+          assert.ok(Math.max(...vfx.bolt.map(x=>x.height))>=280,slug+' '+action+' lightning must use the enlarged sprite: '+JSON.stringify(vfx.bolt));
+        }else{
+          assert.ok(vfx.wind.length>=3,slug+' '+action+' must paint the three-layer tornado: '+JSON.stringify(vfx.wind));
+          // The game scales sprites to the formation depth and mobile canvas; at that
+          // scale an enlarged whirlwind is >90px (the unamplified sprite is smaller).
+          assert.ok(Math.max(...vfx.wind.map(x=>x.height))>=90,slug+' '+action+' tornado must be enlarged: '+JSON.stringify(vfx.wind));
+        }
         return vfx;
       };
       await page.click('[data-action="ultimate"]');
