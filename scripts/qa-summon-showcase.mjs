@@ -15,7 +15,7 @@ try{
    await page.send('Page.navigate',{url:browser.origin+'/'});
    await page.wait('!!document.getElementById("hvLoginContinue")',60000);
    await tap(page,'#hvLoginContinue');await page.wait('document.getElementById("hvLoginRoot").hidden',30000);
-   await page.evaluate("navTo('summon')");
+   await page.evaluate("P.clearedChapters=[0];navTo('summon')");
    await page.wait('document.querySelector("#hvSummonRoot.is-open")');
    if(process.env.SUMMON_BEFORE){await snap(page,'before-reference');continue;}
    const save=await page.evaluate('JSON.stringify({heroes:P.heroes,gems:P.gems,pity:P.pity,economy:P.economy,summonCount:P.summonCount})');
