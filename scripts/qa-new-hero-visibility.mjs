@@ -40,8 +40,13 @@ try {
       const captureVfx=async action=>{
         await page.evaluate("document.getElementById('battleFrame').contentWindow.__vfxQA={bolt:[],wind:[]}");
         await page.click('[data-action="'+action+'"]');
-        await pause(slug==='ky-van'?(action==='basic'?760:1820):(action==='basic'?300:900));
-        const vfx=await page.evaluate('JSON.parse(JSON.stringify(document.getElementById("battleFrame").contentWindow.__vfxQA))');
+        const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+        const readVfx=()=>page.evaluate('JSON.parse(JSON.stringify(document.getElementById("battleFrame").contentWindow.__vfxQA))');
+        const hasBurst=vfx=>slug==='ky-van'?vfx.bolt.length>=5:vfx.wind.length>=3;
+        let vfx={bolt:[],wind:[]};const deadline=Date.now()+6000;
+        // Wait on observed canvas draws so x1/x2/x3 and page load variance cannot
+        // make a fixed screenshot delay miss the short authored VFX window.
+        while(Date.now()<deadline&&!hasBurst(vfx)){await pause(35);vfx=await readVfx();}
         const shot=await page.send('Page.captureScreenshot',{format:'jpeg',quality:70});
         console.log('HERO_VFX_IMAGE:'+slug+'-'+action+'-'+width+':'+shot.data);
         if(slug==='ky-van'){
@@ -53,6 +58,7 @@ try {
           // scale an enlarged whirlwind is >90px (the unamplified sprite is smaller).
           assert.ok(Math.max(...vfx.wind.map(x=>x.height))>=90,slug+' '+action+' tornado must be enlarged: '+JSON.stringify(vfx.wind));
         }
+        await page.wait('window.__SKILL_TEST_QA__?.lastRun?.phase==="complete"',30000);
         return vfx;
       };
       await page.click('[data-action="ultimate"]');
