@@ -205,6 +205,7 @@ test('final generated living-actor return awaits the movement owner for all four
       // 93f1489 inserts `state.ultimateFocus = null;` at the recovery boundary;
       // in battle.html `state` is the module-level battle state.
       state: { ultimateFocus: null },
+      hvWaitCastEnd: async () => true, // cast pacing is verified by roster-standard-presentation tests
       __hvSkillMovement: { returnHome: () => { calls++; return new Promise(resolve => { finish = resolve; }); } }
     });
     const result = vm.runInContext('(async()=>{' + block + ';return "after-return";})()', context, { timeout: 1000 });

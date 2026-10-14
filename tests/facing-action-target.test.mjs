@@ -14,7 +14,7 @@ function harness(team='player',slot=1,kind='damage'){
   isLinhDong:()=>false,isBachDien:()=>false,window:{},__hvPerformAction3qAdapter:async(a,act,t)=>{seen.push(t?.id);return t;},nemViStacks:()=>0});
  for(const name of ['actionKind','actionIgnoresFormation','usesFacingTarget','legalTargetsFor','preferredTargetFor','adaptiveTarget','ongPhoChainTarget','performAction']){
   if(name==='usesFacingTarget'&&!html.includes('function '+name+'('))continue;
-  vm.runInContext(extract(name),box);
+  vm.runInContext(name==='performAction'?extract('performActionUnpaced').replace('performActionUnpaced(','performAction('):extract(name),box);
  }
  return{box,actor,enemies,ally,seen};
 }
@@ -52,3 +52,4 @@ test('authored Bach Dien/Linh Dong Skill aliases retarget AFTER normalization to
   assert.deepEqual(actual,[{action:'basic',id:enemies[2].id}],hero+' must animate at the same target as resolved ATK');
  }
 });
+

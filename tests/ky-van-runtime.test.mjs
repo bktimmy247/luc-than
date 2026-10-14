@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+import {patchKyVanHudAnchor} from '../scripts/ky-van-runtime-v1.mjs';
 const meta=JSON.parse(readFileSync(new URL('../assets/characters/ky-van/runtime-meta.json',import.meta.url)));
 const runtime=readFileSync(new URL('../src/runtime/ky-van.js',import.meta.url),'utf8');
 function harness(){let now=0,releases=0;const draws=[],sounds=[];const actor={id:'ky',sourceId:'hero_splus_ky_van',team:'player',hp:100,x:200,y:400,state:'idle',stateStarted:0};const target={id:'enemy',team:'enemy',hp:100,x:600,y:400,slot:0};const c=vm.createContext({KY_VAN_META:meta,performance:{now:()=>now},state:{battleId:1,speed:1,sound:true},units:[actor,target],innerWidth:900,TEAM_ENEMY:'enemy',AbortController,console,BACH_DIEN_LOADER:{ensure:clip=>({image:{src:clip.src,complete:true,naturalWidth:2000}}),acquire:async()=>({release:()=>releases++})},window:{HonVietSfx:{prepare:async()=>true,play:(...a)=>sounds.push(a)}},__hvIsSkipping:()=>false,__hvSkipVisualAssets:fn=>fn(),battleCharacterDepthScale:()=>1,battleCharacterScale:()=>.34*310/419,drawUnitHud:()=>{}});vm.runInContext(runtime,c);const ctx={save(){},restore(){},translate(){},scale(){},rotate(){},drawImage(...args){draws.push(args)}};return {c,actor,target,ctx,draws,sounds,setTime:t=>now=t,releases:()=>releases};}
@@ -11,3 +12,12 @@ test('ultimate draws three separate bolts and one impact; cancellation releases 
 
 test('death finishes in 900/450/300ms at x1/x2/x3 and holds its last pose',()=>{for(const speed of [1,2,3]){const h=harness();h.c.state.speed=speed;assert.equal(h.c.kyVanFallDuration(),900/speed);h.actor.hp=0;h.actor.defeatedAt=0;h.actor.defeatFallDuration=900/speed;h.c.drawKyVanHero(h.ctx,h.actor,900/speed);assert.equal(h.draws.at(-1)[1],5*480);assert.equal(h.draws.at(-1)[2],2*440);}});
 test('battle body uses shared viewport and formation depth owners',()=>{const h=harness();const calls=[];h.c.battleCharacterDepthScale=u=>{assert.equal(u,h.actor);return .9;};h.c.battleCharacterScale=u=>{assert.equal(u,h.actor);return .25;};h.ctx.scale=(...v)=>calls.push(v);h.c.drawKyVanHero(h.ctx,h.actor,10);assert.deepEqual(calls[0],[.225,.225]);});
+
+test('Kỷ Vân adapter retains normalized HUD scale and never reintroduces 419px head offset',()=>{
+ const shared='const y = unit.y - (battleCharacterScale(unit)/battleHeroVisualScale(unit)*310*battleCharacterDepthScale(unit)+18);';
+ const legacy='const y = unit.y - (compact ? battleCharacterScale(unit)*310*battleCharacterDepthScale(unit)+18 : 164);';
+ assert.equal(patchKyVanHudAnchor('before\\n'+shared+'\\nafter'),'before\\n'+shared+'\\nafter');
+ assert.ok(patchKyVanHudAnchor(legacy).includes('isKyVan(unit)?battleCharacterScale(unit)*419'));
+ assert.throws(()=>patchKyVanHudAnchor(shared+'\\n'+shared),/ambiguous/);
+ assert.throws(()=>patchKyVanHudAnchor('without head offset'),/missing/);
+});

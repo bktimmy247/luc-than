@@ -288,6 +288,9 @@ await installTieuPhong(root);
 const { patchAuthoredBattleSpeed } = await import('./authored-battle-speed-v1.mjs');
 writeFileSync(join(out, 'battle.html'), patchAuthoredBattleSpeed(readFileSync(join(out, 'battle.html'), 'utf8')));
 
+const {installRosterStandard}=await import('./roster-standard-presentation-v1.mjs');
+installRosterStandard(root);
+
 // battle.html is now the single runtime source for iframe and iOS full-page combat.
 // Do not duplicate ~1.5 MB of battle markup as base64 inside index.html; on mobile
 // that keeps two copies alive exactly when the battle document starts parsing.

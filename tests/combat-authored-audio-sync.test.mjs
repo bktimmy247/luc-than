@@ -26,6 +26,7 @@ function fixture() {
     createGain: () => ({ gain: { value: 1 }, connect() {}, disconnect() {} }),
     createBufferSource() {
       const node = {
+        playbackRate:{value:1},
         connect() {},
         disconnect() {},
         start(when = 0) { this.startedAt = when; starts.push(when); },
@@ -144,7 +145,7 @@ test('RED: final generated battle has one authored SFX cue scheduler instead of 
   assert.match(battle, /cuePerformanceMs/);
   assert.match(battle, /performance\.now\(\)\+460,"release:first-projectile"/, 'Lục Ảnh Basic must follow the generated 460 ms projectile release');
   assert.match(battle, /performance\.now\(\)\+520,"release:first-vfx"/, 'Lục Ảnh Skill must follow the generated 520 ms VFX release');
-  assert.match(battle, /performance\.now\(\)\+lucAnhDelayMs\(LUC_ANH_SPATIAL\.timing\.basic\.projectileTravel\),"release:first-vfx"/,
+  assert.match(battle, /performance\.now\(\)\+LUC_ANH_SPATIAL\.timing\.basic\.projectileTravel,"release:first-vfx"/,
     'Lục Ảnh Ultimate SFX must follow the same speed-aware delay as its generated VFX');
   assert.doesNotMatch(battle, /LUC_ANH_META\.(?:attack|skill1)\.frames\*LUC_ANH_META\.(?:attack|skill1)\.ms\)\);playActionSound\(actor,action\)/,
     'Lục Ảnh Basic/Skill must not retain owner-local immediate playback');
@@ -413,3 +414,6 @@ test('RED: browser QA records Lục Ảnh Ultimate voice lead separately from SF
   assert.match(qa,/voiceLeadMs/,'browser report must measure intentional voice lead against actual Ultimate VFX draw');
   assert.match(qa,/voiceLeadMs\s*>=\s*0/,'Lục Ảnh voice must remain a lead, not be forced after the Ultimate visual release');
 });
+
+
+test('shared pace scales decoded lead-in and buffer rate together',async()=>{for(const rate of [0.75,2,3]){const f=fixture();await f.bus.prepare('basic');assert.equal(await f.bus.play('basic',{group:'combat',playbackRate:rate,cuePerformanceMs:1500,actionId:'paced'}),true);assert.equal(f.sources[0].playbackRate.value,rate);const e=f.bus.timingEvents().find(x=>x.actionId==='paced');assert.ok(Math.abs(e.expectedAudiblePerformanceMs-1500)<5);assert.ok(Math.abs(f.starts[0]-(10.5-.1/rate))<.02);}});

@@ -1,5 +1,21 @@
 import {readFileSync,writeFileSync,copyFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
+
+/**
+ * Preserve the normalized HUD offset when the formation scale patch runs
+ * before this hero adapter. The shared formula already includes Kỷ Vân's
+ * registered 310px body; applying the legacy 419px override would regress it.
+ */
+export function patchKyVanHudAnchor(input){
+ const shared='const y = unit.y - (battleCharacterScale(unit)/battleHeroVisualScale(unit)*310*battleCharacterDepthScale(unit)+18);';
+ const legacy='const y = unit.y - (compact ? battleCharacterScale(unit)*310*battleCharacterDepthScale(unit)+18 : 164);';
+ const count=(part)=>input.split(part).length-1;
+ if(count(shared)===1)return input;
+ if(count(shared)>1)throw Error('Ky Van normalized HUD owner ambiguous');
+ if(count(legacy)!==1)throw Error('Ky Van legacy HUD anchor missing/ambiguous');
+ return input.replace(legacy,'const y = unit.y - (isKyVan(unit)?battleCharacterScale(unit)*419*battleCharacterDepthScale(unit)+18:(compact ? battleCharacterScale(unit)*310*battleCharacterDepthScale(unit)+18 : 164));');
+}
+
 export function patchKyVanBattle(input,runtime,meta){
  if(input.includes('/* HV_KY_VAN_V1 */'))return input;
  let s=input;
@@ -12,7 +28,7 @@ export function patchKyVanBattle(input,runtime,meta){
  once('  if(!linhAction&&!bachAction)triggerImpactPresentation(actor,target,action);','  if(!kyAction&&!linhAction&&!bachAction)triggerImpactPresentation(actor,target,action);');
  once("  if(linhAction){\n    if(!await waitLinhDongMarker(linhAction,'recovery:end',battleId))return;", "  if(kyAction){\n    if(!await waitKyVanMarker(kyAction,'recovery:end',battleId))return;\n    finishKyVanAction(kyAction);\n  } else if(linhAction){\n    if(!await waitLinhDongMarker(linhAction,'recovery:end',battleId))return;");
  once('function drawSplusToken(context, unit, time) {','function drawSplusToken(context, unit, time) {\n  if(isKyVan(unit))return drawKyVanHero(context,unit,time);');
- once('const y = unit.y - (compact ? battleCharacterScale(unit)*310*battleCharacterDepthScale(unit)+18 : 164);', 'const y = unit.y - (isKyVan(unit)?battleCharacterScale(unit)*419*battleCharacterDepthScale(unit)+18:(compact ? battleCharacterScale(unit)*310*battleCharacterDepthScale(unit)+18 : 164));');
+ s=patchKyVanHudAnchor(s);
  once('    drawBachDienFx(ctx,time);' ,'    drawBachDienFx(ctx,time);\n    drawKyVanFx(ctx,time);');
  once('function splusReset(){','function splusReset(){\n  cancelKyVanActions();');
  once('  async function performAction(actor, action, target) {',"  async function performAction(actor, action, target) {\n    if(typeof isKyVan==='function'&&isKyVan(actor)&&action==='skill')action='basic';");

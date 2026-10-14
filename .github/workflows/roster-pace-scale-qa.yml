@@ -1,0 +1,108 @@
+name: Roster pace and scale QA
+on:
+  push:
+    branches: [fix/roster-pace-bach-dien-scale-20261011]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm test
+      - name: Roster size desktop and mobile (timing verified at f9d2d26e)
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-roster-standard.mjs --size-only
+
+  full-timing:
+    name: Final head — 128 actions at x1/x2/x3
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run build
+      - name: Verify all authored and generic action clocks in the real battle
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          "$CHROME_PATH" --version
+          node scripts/qa-roster-standard.mjs
+
+  post-artifact-entry:
+    name: Full game entry, legacy animation and skill regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run build
+      - name: Host battle entry and re-entry
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-host-battle-entry.mjs
+          node scripts/qa-formation-entry-p0.mjs
+      - name: Authored hero and direct skill test
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-authored-legacy-browser.mjs
+          node scripts/qa-skill-test-browser.mjs
+      - name: List evidence files retained in runner
+        if: always()
+        run: find evidence/host-entry evidence/formation-entry evidence/authored-legacy evidence/skill-test -type f 2>/dev/null | head -n 30 || true
+
+  post-artifact-results:
+    name: Full game Victory, Defeat and 15-round regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run build
+      - name: Result animation and confirm/next interaction
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-result-motion-browser.mjs
+      - name: Explain result gate on failure
+        if: failure()
+        run: |
+          node --input-type=module <<'NODE'
+          import {existsSync,readFileSync} from 'node:fs';
+          const p='evidence/result-motion/report.json';
+          if(!existsSync(p)){console.log('RESULT_DIAGNOSTIC:no report');process.exit(0);}
+          const report=JSON.parse(readFileSync(p,'utf8'));
+          for(const r of report.runs||[]){
+            const authored=Object.fromEntries(Object.entries(r.authored||{}).map(([id,v])=>[id,{ok:v.ok,victoryRun:v.victoryRun,victoryIdle:v.victoryIdle,victoryLayout:v.victoryLayout,defeatHold:v.defeatHold,defeatLayout:v.defeatLayout}]));
+            console.log('RESULT_DIAGNOSTIC:'+JSON.stringify({name:r.name,ok:r.ok,errors:r.errors,victoryRun:r.victoryRun,victoryIdle:r.victoryIdle,victoryRoot:r.victoryRoot,victoryConfirm:r.victoryConfirm,defeatHold:r.defeatHold,defeatRoot:r.defeatRoot,defeatConfirm:r.defeatConfirm,authored}));
+          }
+          NODE
+      - name: Real 15-round result flow
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-round15-result-flow.mjs
+      - name: Emit small result frames for inspection without artifact quota
+        if: always()
+        run: |
+          node --input-type=module <<'NODE'
+          import {existsSync,readFileSync} from 'node:fs';
+          import sharp from 'sharp';
+          for (const filename of ['evidence/result-motion/desktop-victory-idle.png','evidence/result-motion/mobile-defeat-hold.png']) {
+            if (!existsSync(filename)) continue;
+            const jpg=await sharp(readFileSync(filename)).resize({width:640,withoutEnlargement:true}).jpeg({quality:65}).toBuffer();
+            console.log('RESULT_IMAGE:'+filename+':'+jpg.toString('base64'));
+          }
+          NODE
