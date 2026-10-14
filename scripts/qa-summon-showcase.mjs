@@ -3,7 +3,7 @@ import {startBrowser} from './qa-battle-readiness-browser.mjs';
 const browser=await startBrowser(),reports=[];
 async function snap(page,label){const s=await page.send('Page.captureScreenshot',{format:'jpeg',quality:75});console.log('SUMMON_IMAGE:'+label+':'+s.data);}
 async function tap(page,selector){
- await page.evaluate(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest'})`);
+ await page.evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)return;const r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:'nearest'})})()`);
  await page.wait(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()`);
  await page.click(selector);
 }
@@ -17,6 +17,7 @@ try{
    await tap(page,'#hvLoginContinue');await page.wait('document.getElementById("hvLoginRoot").hidden',30000);
    await page.evaluate("P.clearedChapters=[0];navTo('summon')");
    await page.wait('document.querySelector("#hvSummonRoot.is-open")');
+   await page.evaluate('new Promise(r=>setTimeout(r,4000))');
    if(process.env.SUMMON_BEFORE){await snap(page,'before-reference');continue;}
    const save=await page.evaluate('JSON.stringify({heroes:P.heroes,gems:P.gems,pity:P.pity,economy:P.economy,summonCount:P.summonCount})');
    for(let i=0;i<3;i++){
@@ -24,7 +25,9 @@ try{
     await page.wait('[...document.querySelectorAll(".hv-sum-cast img")].length===3&&[...document.querySelectorAll(".hv-sum-cast img")].every(i=>i.complete&&i.naturalWidth>0)');
     await page.evaluate('new Promise(r=>setTimeout(r,400))');
     const info=await page.evaluate(`(()=>{const r=document.getElementById('hvSummonRoot');return {key:r.querySelector('[data-scene]').dataset.scene,overflow:r.scrollWidth>r.clientWidth+1,buttons:[...r.querySelectorAll('.hv-sum-scene-nav button,[data-summon-pull]')].map(e=>e.getBoundingClientRect().height)}})()`);
-    assert.equal(info.overflow,false);assert.ok(info.buttons.every(h=>h>=44));report.scenes.push(info);
+    assert.equal(info.overflow,false);
+    const labels=await page.evaluate('[...document.querySelectorAll(".hv-sum-figure figcaption")].map(e=>({fits:e.scrollWidth<=e.clientWidth+1,rect:e.getBoundingClientRect().toJSON()}))');
+    assert.ok(labels.every(x=>x.fits&&x.rect.x>=0&&x.rect.right<=w));assert.ok(info.buttons.every(h=>h>=44));report.scenes.push(info);
     await snap(page,label+'-scene-'+i);
    }
    await tap(page,'[data-scene-step="1"]');assert.equal(await page.evaluate('document.querySelector("[data-scene]").dataset.scene'),'hoi-tu');
@@ -36,7 +39,7 @@ try{
    await page.wait('document.querySelector("[data-scene]").dataset.scene==="net-mong"');
    assert.equal(await page.evaluate('JSON.stringify({heroes:P.heroes,gems:P.gems,pity:P.pity,economy:P.economy,summonCount:P.summonCount})'),save);
    report.locked=await page.evaluate('!!document.querySelector("[data-summon-lock]")');
-   if(report.locked){assert.equal(await page.evaluate('[...document.querySelectorAll("[data-summon-pull]")].every(b=>b.disabled)'),true);}
+   if(report.locked){assert.equal(await page.evaluate('[...document.querySelectorAll("[data-summon-pull]")].every(b=>b.disabled)'),true);await tap(page,'[data-summon-pull="1"]');assert.equal(await page.evaluate('JSON.stringify({heroes:P.heroes,gems:P.gems,pity:P.pity,economy:P.economy,summonCount:P.summonCount})'),save);}
    else{
     // Only the isolated QA player's balance is prepared; production transaction runs unchanged.
     await page.evaluate('P.gems=5000;P.freePullDay=-1;renderSummon()');

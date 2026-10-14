@@ -11,8 +11,8 @@
     const scene = summonShowcase(showcaseIndex, catalog(), rosterIds(), summonPosters);
     stage.dataset.scene = scene.key;
     stage.innerHTML = `<div class="hv-sum-scene-copy"><span>${scene.eyebrow}</span><h2>${scene.title}</h2><p>Gặp những linh hồn của Mộng Giới</p></div>
-      <div class="hv-sum-cast">${scene.heroes.map((hero,i)=>`<figure class="hv-sum-figure cast-${i}"><img src="${escapeHtml(hero.src)}" alt="${escapeHtml(hero.name)}" decoding="async"><figcaption>${escapeHtml(hero.name)}</figcaption></figure>`).join('')}</div>
-      <div class="hv-sum-scene-nav" aria-label="Cảnh giới thiệu"><button type="button" data-scene-step="-1" aria-label="Cảnh trước">‹</button><div>${['Mộng Phố','Họa Ảnh','Phong Vân'].map((name,i)=>`<button type="button" data-scene-index="${i}" aria-label="${name}" aria-pressed="${i===scene.index}">${name}</button>`).join('')}</div><button type="button" data-scene-step="1" aria-label="Cảnh sau">›</button></div>`;
+      <div class="hv-sum-cast">${scene.heroes.map((hero,i)=>`<figure class="hv-sum-figure cast-${i}"><img src="${escapeHtml(hero.src)}" alt="${escapeHtml(hero.name)}" decoding="async"><figcaption>${escapeHtml(hero.name.split(' — ')[0])}</figcaption></figure>`).join('')}</div>
+      <div class="hv-sum-scene-nav" aria-label="Cảnh giới thiệu"><button type="button" data-scene-step="-1" aria-label="Cảnh trước">‹</button><div>${['Mộng Phố','Ảnh Đăng','Phong Vân'].map((name,i)=>`<button type="button" data-scene-index="${i}" aria-label="${name}" aria-pressed="${i===scene.index}">${name}</button>`).join('')}</div><button type="button" data-scene-step="1" aria-label="Cảnh sau">›</button></div>`;
     stage.querySelectorAll('[data-scene-index],[data-scene-step]').forEach(btn=>btn.addEventListener('click',()=>{
       showcaseIndex=btn.hasAttribute('data-scene-index')?Number(btn.dataset.sceneIndex):showcaseIndex+Number(btn.dataset.sceneStep);
       paintShowcase();

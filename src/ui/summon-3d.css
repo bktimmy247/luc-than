@@ -41,7 +41,7 @@ body.summon-3d-active .hv-brandbar,body.summon-3d-active #resbar{display:none!im
 .hv-sum-cast{position:absolute;inset:85px 12px 49px}
 .hv-sum-figure{margin:0;position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;width:39%;height:84%}
 .hv-sum-figure img{width:100%;height:calc(100% - 24px);object-fit:contain;filter:drop-shadow(0 8px 7px #08111c88)}
-.hv-sum-figure figcaption{height:24px;white-space:nowrap;font-size:11px;line-height:24px;letter-spacing:.03em;color:#fff1ce;text-shadow:0 2px 4px #000}
+.hv-sum-figure figcaption{max-width:100%;overflow:hidden;text-overflow:ellipsis;height:24px;white-space:nowrap;font-size:11px;line-height:24px;letter-spacing:.03em;color:#fff1ce;text-shadow:0 2px 4px #000}
 .hv-sum-figure.cast-0{left:29%;width:42%;height:100%;z-index:2}
 .hv-sum-figure.cast-1{left:0;bottom:9px}
 .hv-sum-figure.cast-2{right:0;bottom:9px}
