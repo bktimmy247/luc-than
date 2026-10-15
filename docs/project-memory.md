@@ -1,3 +1,6 @@
+## 2026-10-15 — PR306 idle/action scale follow-up (REVIEW)
+Owner authorized updating PR306. Both authored idle loops now use one fixed registration matching the existing 413px action body and y=-12 ground. RED reproduced; GREEN 22/22 focused tests. Real-asset comparison inspected offline. Full build/browser CI pending; physical Safari and deployment NOT_RUN. See docs/qa/idle-action-scale-20261015.md. Existing Ticket Board exception retained; no merge authorization inferred.
+
 # Result identity correction — 2026-10-14
 
 PR306 follow-up at f8c8816e45f42fa2195361050f7f3f510ce9be43. User screenshot: Tiêu Phong MVP was painted with the generic female mystic. Cause: both new heroes were absent from the authored result manifest and fell through to archetype art. Existing result motion owner now uses each hero's actual Run, all six Idle pages with original fractional durations, and Fall; sourceHeroId is also recognized. No reward/settlement/combat/UI layout change.
