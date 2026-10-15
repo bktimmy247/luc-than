@@ -40,8 +40,6 @@ export function patchKyVanHost(input,meta,detailRuntime){
  const once=(from,to)=>{if(s.split(from).length!==2)throw Error('Ky Van host anchor: '+from);s=s.replace(from,()=>to);};
  once('const CHARACTER_MANIFEST={','const CHARACTER_MANIFEST={\n'+"  ky_van:{slug:'ky-van',displayName:'Kỷ Vân',identityVersion:'authored-idle-v1',reference:{master:'assets/characters/ky-van/avatar.webp',runtime:true},assets:Object.fromEntries(['master','avatar','dialogue','card','icon'].map(k=>[k,'assets/characters/ky-van/avatar.webp']).concat([['idle','assets/characters/ky-van/idle-authored-0.webp']])),surfaces:['roster','formation','hero-detail','battle'],mechanics:{ultimate:'thien-loi-cham-tran'}},");
  once(" bach_dien:{he:'soul'"," ky_van:{he:'kim',faction:'hoi_lang',archetype:'mystic',rarity:'ssr',name:'Kỷ Vân',role:'Lôi Châm Sư / Khống chế',col:'#b6d8e8',stats:{hp:900,mp:60,atk:122,def:52,spd:112},passive:{name:'Lôi Châm',desc:'Điều khiển phi châm dẫn sét.'},skill:{name:'Phi Châm',cost:0,vfx:'lightning',desc:'Phóng một phi châm dẫn sét.',fx:{kind:'damage',target:'enemy',power:1}},ultimate:{name:'Thiên Lôi Châm Trận',cost:60,vfx:'lightning',desc:'Sát thương toàn địch. 30% tỷ lệ mỗi địch bị choáng và cấm hồi máu trong một lượt. Thông số thử cân bằng.',fx:{kind:'damage',target:'aoe_enemy',power:1.2}}},"+"\n bach_dien:{he:'soul'");
- const roster='"linh_dong","bach_dien"]';
- if(s.split(roster).length!==4)throw Error('Ky Van roster owners changed');
  if(meta&&detailRuntime){
   const base={src:'assets/characters/ky-van/campaign/idle-0.webp',frames:meta.idle.frames,cols:4,cellW:240,cellH:220,pivot:120,foot:215.5,body:209.5,durations:meta.idle.frameDurationsMs};
   const descriptor=key=>{const c=meta.clips[key];return {src:'assets/characters/ky-van/campaign/'+c.file,frames:c.frames,cols:c.cols,cellW:240,cellH:220,pivot:120,foot:215.5,body:209.5,ms:c.durationMs/c.frames};};
@@ -60,6 +58,6 @@ export function patchKyVanHost(input,meta,detailRuntime){
   #kyVanDetailIdle{position:absolute!important;top:10px!important;left:50%!important;transform:translateX(-50%)!important;width:260px!important;height:402px!important;max-width:100%;pointer-events:none;}
   </style></head>`);
  }
- return s.split(roster).join('"linh_dong","bach_dien","ky_van"]');
+ return s;
 }
 

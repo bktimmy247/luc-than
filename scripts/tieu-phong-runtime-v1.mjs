@@ -42,8 +42,6 @@ export function patchTieuPhongHost(input,meta,detailRuntime){
  const once=(from,to)=>{if(s.split(from).length!==2)throw Error('Tieu Phong host anchor: '+from);s=s.replace(from,()=>to);};
  once('const CHARACTER_MANIFEST={','const CHARACTER_MANIFEST={\n'+"  tieu_phong:{slug:'tieu-phong',displayName:'Tiêu Phong',identityVersion:'authored-idle-v1',reference:{master:'assets/characters/tieu-phong/avatar.webp',runtime:true},assets:Object.fromEntries(['master','avatar','dialogue','card','icon'].map(k=>[k,'assets/characters/tieu-phong/avatar.webp']).concat([['idle','assets/characters/tieu-phong/idle-authored-0.webp']])),surfaces:['roster','formation','hero-detail','battle'],mechanics:{ultimate:'tam-diep-phong-bao'}},");
  once(" bach_dien:{he:'soul'"," tieu_phong:{he:'kim',faction:'hoi_lang',archetype:'mystic',rarity:'ssr',name:'Tiêu Phong',role:'Ngự Phong Công Tử / Khống chế',col:'#b6d8e8',stats:{hp:900,mp:60,atk:122,def:52,spd:112},passive:{name:'Thiết Phiến',desc:'Điều khiển phong bạo bằng thiết phiến.'},skill:{name:'Hô Phong',cost:0,vfx:'wind',desc:'Lốc nhỏ chạy sát đất đến mục tiêu.',fx:{kind:'damage',target:'enemy',power:1}},ultimate:{name:'Tam Điệp Phong Bạo',cost:60,vfx:'wind',desc:'Ba lốc xuyên hàng: 50% choáng 1 lượt; 40% cấm hồi máu 2 lượt; 30% chí mạng 200% ATK cơ bản.',fx:{kind:'damage',target:'aoe_enemy',power:1.2}}},"+"\n bach_dien:{he:'soul'");
- const roster='"linh_dong","bach_dien","ky_van"]';
- if(s.split(roster).length!==4)throw Error('Tieu Phong roster owners changed');
  if(meta&&detailRuntime){
   const base={src:'assets/characters/tieu-phong/campaign/idle-0.webp',frames:meta.idle.frames,cols:4,cellW:240,cellH:220,pivot:120,foot:215.5,body:209.5,durations:meta.idle.frameDurationsMs};
   const descriptor=key=>{const c=meta.clips[key];return {src:'assets/characters/tieu-phong/campaign/'+c.file,frames:c.frames,cols:c.cols,cellW:240,cellH:220,pivot:120,foot:215.5,body:209.5,ms:c.durationMs/c.frames};};
@@ -62,6 +60,6 @@ export function patchTieuPhongHost(input,meta,detailRuntime){
   #tieuPhongDetailIdle{position:absolute!important;top:10px!important;left:50%!important;transform:translateX(-50%)!important;width:260px!important;height:402px!important;max-width:100%;pointer-events:none;}
   </style></head>`);
  }
- return s.split(roster).join('"linh_dong","bach_dien","ky_van","tieu_phong"]');
+ return s;
 }
 
