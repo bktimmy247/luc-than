@@ -26,9 +26,9 @@ function harness(slug, title, team = 'player') {
 for(const [slug,title] of [['ky-van','KyVan'],['tieu-phong','TieuPhong']]) {
   test(slug+': visible page is requested before speculative next page',()=>{
     const h=harness(slug,title);h.draw();
-    assert.ok(h.requests[0].src.endsWith('/idle-0.webp'));
+    assert.ok(h.requests[0].src.endsWith('/idle-authored-0.webp'));
     assert.equal(h.requests[0].priority,'visible');
-    const next=h.requests.find(r=>r.src.endsWith('/idle-1.webp'));
+    const next=h.requests.find(r=>r.src.endsWith('/idle-authored-1.webp'));
     assert.equal(next?.priority,'prefetch');
   });
   for(const team of ['player','enemy']) test(slug+' '+team+': body survives atlas loss and resumes live frames',()=>{
