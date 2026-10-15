@@ -32,7 +32,10 @@ function drawTieuPhongHero(ctx,u,time){
  ctx.save();ctx.translate(u.x,u.y-(active&&info.action==='ultimate'?tieuPhongLift(info):0));const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
  // Keep a canonical, unscaled body frame in the shared visibility owner.
  // The outer transform owns position, depth and enemy mirroring exactly once.
- const paintBody=copy=>key.startsWith('idle-authored-')?tieuPhongPaint(copy,key,frame,-159,-492.5,318,492.5):tieuPhongPaint(copy,key,frame,-240,-440,480,440)||(u.hp>0&&tieuPhongPaint(copy,'standing',0,-240,-440,480,440));
+ // One registration for the entire authored idle loop, measured against the
+ // 413px standing/action body and its ground at y=-12. Never fit per frame.
+ const idleScale=413/648.5,idleW=432*idleScale,idleH=668*idleScale;
+ const paintBody=copy=>key.startsWith('idle-authored-')?tieuPhongPaint(copy,key,frame,-idleW/2,-12-658*idleScale,idleW,idleH):tieuPhongPaint(copy,key,frame,-240,-440,480,440)||(u.hp>0&&tieuPhongPaint(copy,'standing',0,-240,-440,480,440));
  const drawn=__hvHeroVisibility.finish(ctx,'tieu-phong',u,time,paintBody(ctx),paintBody);
  ctx.restore();if(nextPage)tieuPhongImage(nextPage,'prefetch');if(u.hp>0)drawUnitHud(ctx,u,time,1);return drawn;
 }
