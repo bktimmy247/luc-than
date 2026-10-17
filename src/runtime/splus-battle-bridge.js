@@ -83,6 +83,8 @@ function splusEvent(event) {
   }
   const t=getUnit(event.targetId),a=getUnit(event.sourceId);
   if(t&&event.type==='damage'&&!event.legacyImpact){splusFloater(t,event.amount,false,event.critical);t.hpTween=null;const rec=intelUnit(t);if(rec)rec.damageTaken+=event.amount;const ar=intelUnit(a);if(ar)ar.damage+=event.amount;if(typeof isLinhDong==='function'&&isLinhDong(t)&&t.hp>0&&typeof linhDongActionMs==='function'){const hurtMs=linhDongActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}else if(typeof isBachDien==='function'&&isBachDien(t)&&t.hp>0&&typeof bachDienActionMs==='function'){const hurtMs=bachDienActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}}
+  if(t?.sourceId==='hero_splus_co_nuong'&&event.type==='damage'&&t.hp>0)coNuongMotion.set(t.id,{kind:'hit',start:performance.now(),duration:850});
+  if(t?.sourceId==='hero_splus_co_nuong'&&event.type==='death')coNuongMotion.set(t.id,{kind:'fall-die',start:performance.now(),duration:4000});
   if(t&&event.type==='heal'&&!event.legacyImpact){splusFloater(t,event.amount,true);t.hpTween=null;const ar=intelUnit(a);if(ar)ar.healing+=event.amount;}
   if(t&&event.type==='death'&&!event.legacyImpact)markDefeated(t);
   if(t&&event.type==='resurrect'){t.defeatedAt=0;t.displayHp=t.hp;setUnitState(t,'idle',800);}
@@ -171,7 +173,7 @@ function coNuongAtlas(context,kind,x,y,elapsed,scale=1,mirror=false,once=false){
 }
 function coNuongRender(context,unit,time){
   const motion=coNuongMotion.get(unit.id),elapsed=motion?Math.max(0,time-motion.start):0;
-  if(motion&&elapsed>=motion.duration)coNuongMotion.delete(unit.id);
+  if(motion&&elapsed>=motion.duration&&motion.kind!=='fall-die')coNuongMotion.delete(unit.id);
   const kind=unit.hp<=0?'fall-die':motion&&elapsed<motion.duration?motion.kind:'idle';
   const scale=(innerWidth<600?0.25:0.34)*(0.83+(unit.y-290)/1500);
   coNuongAtlas(context,kind,unit.x,unit.y,kind==='idle'?time:elapsed,scale,unit.team===TEAM_ENEMY,kind!=='idle');
@@ -208,6 +210,7 @@ async function performSplusAction(actor, action, target) {
   }
   state.locked=true;state.selectedAction=action;clearTargets();updateActorHud(actor);
   const coNuong=actor.sourceId==='hero_splus_co_nuong';
+  const coNuongActionStart=coNuong?performance.now():0;
   if(coNuong){coNuongMotion.set(actor.id,{kind:action==='ultimate'?'ultimate':'basic',start:performance.now(),duration:4000});coNuongSound(action);}
   const title=globalThis.SPLUS42.catalog.find(h=>h.id===actor.sourceId)?.actions[action]?.name||action;
   setStatus(`${actor.name} · ${title}`);dom.phaseLabel.textContent=title;
@@ -246,12 +249,14 @@ async function performSplusAction(actor, action, target) {
     dom.phaseLabel.textContent=action==='ultimate'?'Tuyệt kỹ • Xuất chiêu':'Xuất chiêu';
     queueChargeEffect(actor,action);
     queueWeaponAnticipation(actor,action);
-    playActionSound(actor,action);
+    if(!coNuong)playActionSound(actor,action);
     if(!await sleep(TIMING.windup,battleId))return;
+    if(coNuong&&!await sleep(Math.max(0,(action==='ultimate'?1420:520)-(performance.now()-coNuongActionStart)),battleId))return;
     presentationTrace?.marker('release',{actionId:presentationId});
     if(!await launchWeaponEffect(actor,target||actor,action,battleId))return;
     fallbackPresentation={origin};
   }
+  if(coNuong&&!await sleep(Math.max(0,(action==='ultimate'?1780:980)-(performance.now()-coNuongActionStart)),battleId))return;
   const totals=new Map();let result;splusPresentation=totals;
   presentationTrace?.marker('impact',{actionId:presentationId,targetId:target?.id||null});
   if(coNuong&&target)coNuongImpacts.push({kind:action==='ultimate'?'vfx-ultimate':'vfx-basic',x:target.x,y:target.y-28,start:performance.now(),duration:action==='ultimate'?900:2880,scale:innerWidth<600?0.48:0.7});
@@ -281,6 +286,7 @@ async function performSplusAction(actor, action, target) {
     }
     if(!await sleep(TIMING.turnRest,battleId))return;
   }
+  if(coNuong&&!await sleep(Math.max(0,4000-(performance.now()-coNuongActionStart)),battleId))return;
   setUnitState(actor,'idle',800);state.currentId=null;state.locked=false;
   presentationTrace?.marker('recovery',{actionId:presentationId,position:{x:actor.x,y:actor.y}});
   presentationTrace?.complete({actionId:presentationId,position:{x:actor.x,y:actor.y}});
