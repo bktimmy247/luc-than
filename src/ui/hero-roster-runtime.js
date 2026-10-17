@@ -56,7 +56,6 @@
           <div class="v4-cardname" title="${esc(card.name)}">${esc(card.shortName)}</div>
         </div></button>`;
       }).join('')}
-      ${state.scope === 'all' && (state.element === 'all' || state.element === 'soul') ? `<button class="v4-card r-splus" data-co-nuong-preview="true" aria-label="Cổ Nương, tướng S+, thử chiến"><div class="v4-art"><img src="assets/characters/co-nuong/avatar.webp" alt="Cổ Nương" loading="lazy"></div><div class="v4-grade"><img src="assets/ui/heroes/grade-splus.png" alt="S+"></div><div class="v4-level">Thử</div><div class="v4-veil"><div class="v4-element">🎭</div><div class="v4-stars">★★★★★</div><div class="v4-cardname">Cổ Nương</div></div></button>` : ''}
       ${view.cards.length ? '' : '<p class="v4-empty" role="status">Chưa có tướng phù hợp với bộ lọc này.</p>'}</div>
       <nav class="v4-dock" aria-label="Điều hướng game">${nav.map(([target, icon, label]) =>
         `<button data-roster-nav="${target}" ${target === 'heroes' ? 'aria-current="page"' : ''}><img src="assets/ui/menu-v3233/icons/${icon}.png" alt="">${label}</button>`).join('')}</nav>`;
@@ -76,7 +75,6 @@
       if (button.dataset.rosterScope) state.scope = button.dataset.rosterScope;
       state.scrollTop = 0; renderHeroes(); return;
     }
-    if(button.dataset.coNuongPreview==='true'){window.location.href='battle.html?qaSplus42=hero_splus_co_nuong';return;}
     const id = button.dataset.heroId;
     if (!DATA.heroes[id]) return;
     if (!P.heroes[id]?.owned) { toast('Chưa sở hữu tướng này.'); return; }
