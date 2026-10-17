@@ -147,14 +147,14 @@ function splusStateView() {
 const coNuongImages=new Map(),coNuongMotion=new Map(),coNuongImpacts=[],coNuongActive=new Set();
 const coNuongClips=Object.freeze({
   idle:['assets/characters/co-nuong/idle.webp',30,8,480,440,100,224,432],
-  basic:['assets/characters/co-nuong/basic.webp',18,6,480,440,4000/18,215,431],
+  basic:['assets/characters/co-nuong/basic.webp',18,6,480,440,720/18,215,431],
   ultimate:['assets/characters/co-nuong/ultimate.webp',18,6,480,440,4000/18,228,428],
   run:['assets/characters/co-nuong/run.webp',18,6,480,440,4000/18,156,423],
   hit:['assets/characters/co-nuong/hit.webp',18,6,480,440,4000/18,223,424],
   'fall-die':['assets/characters/co-nuong/fall-die.webp',18,6,480,440,4000/18,278,418],
   'vfx-basic':['assets/vfx/co-nuong/vfx-basic.webp',48,8,212,162,60,106,81],
-  'vfx-ultimate':['assets/vfx/co-nuong/vfx-ultimate.webp',15,5,200,210,60,100,101],
-  'vfx-parasite':['assets/vfx/co-nuong/vfx-parasite-smoke.webp',15,5,156,138,60,78,69]
+  'vfx-ultimate':['assets/vfx/co-nuong/vfx-ultimate.webp',15,5,400,420,60,200,202],
+  'vfx-parasite':['assets/vfx/co-nuong/vfx-parasite-smoke.webp',15,5,224,224,60,112,112]
 });
 function coNuongImage(src){
   if(!coNuongImages.has(src)){const image=new Image();image.decoding='async';image.src=src;coNuongImages.set(src,image);}
@@ -166,7 +166,7 @@ function coNuongAtlas(context,kind,x,y,elapsed,scale=1,mirror=false,once=false,f
   if(!image.complete||!image.naturalWidth)return false;
   const tick=Math.max(0,Math.floor(elapsed/ms)),index=frameIndex==null?(once?Math.min(count-1,tick):tick%count):frameIndex;
   context.save();context.translate(x,y);context.scale(mirror?-scale:scale,scale);
-  if(kind.startsWith('vfx-'))context.globalCompositeOperation='screen';
+  if(kind.startsWith('vfx-'))context.globalCompositeOperation=kind==='vfx-parasite'?'source-over':'screen';
   context.drawImage(image,(index%cols)*w,Math.floor(index/cols)*h,w,h,-pivot,-foot,w,h);context.restore();
   return true;
 }
@@ -187,7 +187,7 @@ function coNuongBody(unit){
   return {centerX:unit.x,centerY:unit.y-height/2,footY:unit.y,height};
 }
 function coNuongSwordPose(fx,age,blade){
-  const t=age-blade*120;if(t<0||t>1280)return null;
+  const t=age/.85-blade*120;if(t<0||t>1280)return null;
   const body=coNuongBody(fx.target),caster=coNuongBody(fx.actor),dir=fx.actor.team===TEAM_ENEMY?-1:1;
   const origin=fx.origin||{x:caster.centerX+dir*caster.height*.18,y:caster.centerY+caster.height*.02};
   const near={x:body.centerX-dir*body.height*.38,y:body.centerY+(blade-1)*body.height*.14};
@@ -205,7 +205,7 @@ function drawCoNuongParasites(context,time){
     if(!marks.length)continue;
     const body=coNuongBody(target);
     // One cloud per victim even with multiple stacks/sources. HUD remains the stack owner.
-    coNuongAtlas(context,'vfx-parasite',body.centerX,body.centerY,time,body.height*.85/114,false,false);
+    coNuongAtlas(context,'vfx-parasite',body.centerX,body.centerY,time,body.height/200,false,false);
   }
 }
 // Render AFTER all actors. Follow live target coordinates; no detached screen-space stamps.
@@ -223,8 +223,8 @@ function drawCoNuongImpactOverlay(context,time){
       }
     }else{
       const body=fx.target?coNuongBody(fx.target):null;
-      // Fixed luminous union y=20..182 (162px), measured across all source frames.
-      coNuongAtlas(context,fx.kind,body?.centerX??fx.x,body?.centerY??fx.y,age,body?body.height/162:fx.scale,!!fx.mirror,true);
+      // 2x atlas: fixed luminous union y=40..364 (324px), never fit each frame.
+      coNuongAtlas(context,fx.kind,body?.centerX??fx.x,body?.centerY??fx.y,age,body?body.height/324:fx.scale,!!fx.mirror,true);
     }
   }
 }
@@ -258,27 +258,37 @@ async function performCoNuongAction(actor,action,target,e,battleId){
     }
     if(!current())return;
     info.start=performance.now();
-    coNuongMotion.set(actor.id,{kind,start:info.start,duration:4000,speed});
-    setUnitState(actor,kind==='ultimate'?'ultimate':'attack',4000/speed);
+    coNuongMotion.set(actor.id,{kind,start:info.start,duration:kind==='basic'?720:4200,speed});
+    setUnitState(actor,kind==='ultimate'?'ultimate':'attack',(kind==='basic'?720:4200)/speed);
     setStatus(`${actor.name} · ${title}`);dom.phaseLabel.textContent=title;
-    if(!await wait(kind==='ultimate'?1420:520))return;
+    if(!await wait(kind==='ultimate'?1060:600))return;
     if(kind==='basic'&&!__hvIsSkipping()){
       const victims=action==='basic'&&target?.hp>0?[target]:(e.targets?.(actor,action)||[target]).filter(Boolean);
       const body=coNuongBody(actor),dir=actor.team===TEAM_ENEMY?-1:1;
-      for(const victim of victims)coNuongImpacts.push({kind:'vfx-basic',battleId,actor,target:victim,origin:{x:body.centerX+dir*body.height*.18,y:body.centerY+body.height*.02},start:performance.now(),duration:1520,speed});
+      for(const victim of victims)coNuongImpacts.push({kind:'vfx-basic',battleId,actor,target:victim,origin:{x:body.centerX+dir*body.height*.18,y:body.centerY+body.height*.02},start:performance.now(),duration:1292,speed});
     }
-    if(state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play(cue,{group:'combat',signal:info.abort.signal,playbackRate:speed,maxDelayMs:120});
-    if(!await wait(kind==='ultimate'?1780:980)&&!(__hvIsSkipping()&&state.battleId===battleId))return;
+    if(kind==='basic'&&state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play(cue,{group:'combat',signal:info.abort.signal,playbackRate:speed,maxDelayMs:120});
+    if(!await wait(kind==='ultimate'?1380:991)&&!(__hvIsSkipping()&&state.battleId===battleId))return;
     if(state.battleId!==battleId)return;
     const totals=new Map();let result;splusPresentation=totals;
     try{result = e.act(actor.id,action,target?.id);}finally{splusPresentation=null;}
+    const ultimateVictims=[];
     for(const hit of totals.values()){
       splusFloater(hit.target,hit.amount,hit.healing,hit.critical);
-      if(kind==='ultimate'&&!hit.healing&&hit.target.team!==actor.team&&!__hvIsSkipping())coNuongImpacts.push({kind:'vfx-ultimate',battleId,target:hit.target,start:performance.now(),duration:900,speed,mirror:actor.team===TEAM_ENEMY});
+      if(kind==='ultimate'&&!hit.healing&&hit.target.team!==actor.team)ultimateVictims.push(hit.target);
     }
     if(result.ok){state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);}
     updateTeamCounters();splusStateView();updateActorHud(actor);
-    if(!await wait(4000)&&!(__hvIsSkipping()&&state.battleId===battleId))return;
+    // Three visual/audio waves, one domain action: no repeated damage or mark detonation.
+    if(kind==='ultimate')for(let wave=0;wave<3;wave++){
+      if(__hvIsSkipping())break;
+      if(!await wait(1380+wave*900)){if(__hvIsSkipping()&&state.battleId===battleId)break;return;}
+      if(!__hvIsSkipping()){
+        for(const victim of ultimateVictims)coNuongImpacts.push({kind:'vfx-ultimate',battleId,target:victim,start:performance.now(),duration:900,speed,mirror:actor.team===TEAM_ENEMY});
+        if(state.sound)void window.HonVietSfx?.play(cue,{group:'combat',signal:info.abort.signal,playbackRate:speed,maxDelayMs:120});
+      }
+    }
+    if(!await wait(kind==='ultimate'?4200:2000)&&!(__hvIsSkipping()&&state.battleId===battleId))return;
     if(state.battleId!==battleId)return;
     setUnitState(actor,'idle',800);state.currentId=null;state.locked=false;
     if(battleHasWinner()){if(!await waitForDefeatExit(battleId))return;if(checkBattleEnd()){splusStateView();return;}}

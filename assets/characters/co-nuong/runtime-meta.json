@@ -53,26 +53,26 @@
       "cellW": 480,
       "cellH": 440,
       "frameDurationsMs": [
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222,
-        222.222
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40,
+        40
       ],
-      "durationMs": 3999.996,
+      "durationMs": 720,
       "kind": "character"
     },
     "ultimate": {
@@ -226,23 +226,24 @@
             38
           ],
           "origin": "harp",
-          "visualOnly": true
+          "visualOnly": true,
+          "durationScale": 0.85
         }
       },
       "vfx-parasite": {
         "file": "vfx-parasite-smoke.webp",
-        "code": "zgm_110_hqps_b",
+        "code": "zgm_125_hmrx_a",
         "cols": 5,
         "rows": 3,
         "frames": 15,
-        "cellW": 156,
-        "cellH": 138,
+        "cellW": 224,
+        "cellH": 224,
         "fps": 16.666667,
         "intervalMs": 60,
         "kind": "vfx",
-        "blendMode": "screen",
+        "blendMode": "source-over",
         "display": {
-          "bodyHeightRatio": 0.85
+          "bodyHeightRatio": 1
         },
         "padding": 12,
         "lifetime": "combat parasite status"
@@ -253,27 +254,37 @@
         "cols": 5,
         "rows": 3,
         "frames": 15,
-        "cellW": 200,
-        "cellH": 210,
+        "cellW": 400,
+        "cellH": 420,
         "fps": 16.666667,
         "intervalMs": 60,
         "kind": "vfx",
         "blendMode": "screen",
         "display": {
           "bodyHeightRatio": 1,
-          "sourceContentHeight": 162,
-          "pivotY": 101,
-          "measurement": "union of screen-visible source pixels (RGB max * alpha / 255 > 12), y=20..182 across 15 frames; fixed scale, no frame fitting"
+          "sourceContentHeight": 324,
+          "pivotY": 202,
+          "measurement": "Fixed 2x source luminous union y=40..364; screen height equals target body height"
         },
-        "padding": 12
+        "padding": 24,
+        "upscale": 2,
+        "waves": 3,
+        "waveIntervalMs": 900
       }
     }
   },
   "timing": {
-    "basicReleaseMs": 520,
-    "basicImpactMs": 980,
-    "ultimateReleaseMs": 1420,
-    "ultimateImpactMs": 1780
+    "basicReleaseMs": 600,
+    "basicImpactMs": 991,
+    "ultimateReleaseMs": 1060,
+    "ultimateImpactMs": 1380,
+    "basicRecoveryMs": 2000,
+    "ultimateWaveStartsMs": [
+      1380,
+      2280,
+      3180
+    ],
+    "ultimateRecoveryMs": 4200
   },
   "sfx": {
     "basic": "tm_shyy_c.wav",

@@ -21,17 +21,17 @@ function fixture(speed=1,sound=true){
 }
 for(const speed of [1,2,3])test(`Cổ Nương x${speed}: authored impact/recovery, shared cue, all targets, no generic VFX`,async()=>{
  const f=fixture(speed);await f.run('ultimate');
- assert.ok(Math.abs(f.hits[0]-1780/speed)<.01,`impact ${f.hits[0]}`);
- assert.ok(Math.abs(f.calls.find(x=>x.type==='next').at-4000/speed)<.01);
- const cues=f.calls.filter(x=>x.type==='audio');assert.equal(cues.length,1);assert.equal(cues[0].key,'co-nuong-ultimate');assert.ok(Math.abs(cues[0].at-1420/speed)<.01);assert.equal(cues[0].options.playbackRate,speed);
- assert.equal(f.effects().filter(x=>x.kind==='vfx-ultimate').length,3);
+ assert.ok(Math.abs(f.hits[0]-1380/speed)<.01,`impact ${f.hits[0]}`);
+ assert.ok(Math.abs(f.calls.find(x=>x.type==='next').at-4200/speed)<.01);
+ const cues=f.calls.filter(x=>x.type==='audio');assert.equal(cues.length,3);assert.equal(cues[0].key,'co-nuong-ultimate');assert.ok(Math.abs(cues[0].at-1380/speed)<.01);assert.equal(cues[0].options.playbackRate,speed);
+ assert.equal(f.effects().filter(x=>x.kind==='vfx-ultimate').length,9);assert.equal(f.hits.length,1);for(let i=0;i<3;i++)assert.ok(Math.abs(cues[i].at-(1380+i*900)/speed)<.01);
  assert.equal(f.calls.filter(x=>['fallback','raw-audio'].includes(x.type)).length,0);
 });
 test('mute and skip do not create an independent audio player',async()=>{for(const mode of ['mute','skip']){const f=fixture(1,mode!=='mute');if(mode==='skip')f.setSkip();await f.run('basic');assert.equal(f.calls.filter(x=>/audio/.test(x.type)).length,0);if(mode==='skip')assert.equal(f.effects().length,0);}});
 test('cancel during readiness never settles damage or advances the next battle',async()=>{const f=fixture();f.context.window.HonVietSfx.prepare=async()=>{f.state.battleId=2;return true;};await f.run('ultimate');assert.equal(f.hits.length,0);assert.equal(f.calls.filter(x=>x.type==='next').length,0);});
-test('active cast keeps its captured speed when the speed control changes',async()=>{const f=fixture(2);const sleep=f.context.sleepVisualMilliseconds;f.context.sleepVisualMilliseconds=async ms=>{f.state.speed=3;return sleep(ms);};await f.run('basic');assert.ok(Math.abs(f.hits[0]-490)<.01);assert.ok(Math.abs(f.calls.find(x=>x.type==='next').at-2000)<.01);});
-test('exit after release aborts the shared cue and cannot hit or advance',async()=>{const f=fixture();f.context.window.HonVietSfx.play=(key,options)=>{f.calls.push({type:'audio',options});f.state.battleId=2;};await f.run('ultimate');assert.equal(f.hits.length,0);assert.equal(f.calls[0].options.signal.aborted,true);assert.equal(f.calls.filter(x=>x.type==='next').length,0);});
-test('enemy VFX mirrors once, uses screen blend and expires on the captured clock',async()=>{const f=fixture(3);f.actor.team='enemy';for(const t of f.foes)t.team='player';await f.run('ultimate');const effects=f.effects();assert.equal(effects.length,3);assert.ok(effects.every(x=>x.mirror&&x.speed===3));let mirrored=false,blend;const ctx={save(){},restore(){},translate(){},scale(x){mirrored=x<0;},drawImage(){blend=this.globalCompositeOperation;}};f.context.coNuongAtlas(ctx,'vfx-ultimate',0,0,100,.7,true,true);assert.equal(mirrored,true);assert.equal(blend,'screen');f.context.drawCoNuongImpactOverlay(ctx,effects[0].start+301);assert.equal(effects.length,0);});
+test('active cast keeps its captured speed when the speed control changes',async()=>{const f=fixture(2);const sleep=f.context.sleepVisualMilliseconds;f.context.sleepVisualMilliseconds=async ms=>{f.state.speed=3;return sleep(ms);};await f.run('basic');assert.ok(Math.abs(f.hits[0]-495.5)<.01);assert.ok(Math.abs(f.calls.find(x=>x.type==='next').at-1000)<.01);});
+test('exit after release aborts the shared cue and cannot hit or advance',async()=>{const f=fixture();f.context.window.HonVietSfx.play=(key,options)=>{f.calls.push({type:'audio',options});f.state.battleId=2;};await f.run('basic');assert.equal(f.hits.length,0);assert.equal(f.calls[0].options.signal.aborted,true);assert.equal(f.calls.filter(x=>x.type==='next').length,0);});
+test('enemy VFX mirrors once, uses screen blend and expires on the captured clock',async()=>{const f=fixture(3);f.actor.team='enemy';for(const t of f.foes)t.team='player';await f.run('ultimate');const effects=f.effects();assert.equal(effects.length,9);assert.ok(effects.every(x=>x.mirror&&x.speed===3));let mirrored=false,blend;const ctx={save(){},restore(){},translate(){},scale(x){mirrored=x<0;},drawImage(){blend=this.globalCompositeOperation;}};f.context.coNuongAtlas(ctx,'vfx-ultimate',0,0,100,.7,true,true);assert.equal(mirrored,true);assert.equal(blend,'screen');f.context.drawCoNuongImpactOverlay(ctx,effects[effects.length-1].start+301);assert.equal(effects.length,0);});
 
 test('real combat domain: Basic single, Skill front row, Ultimate all enemies',async()=>{
  const {createSplusCombat}=await import('../src/domain/combat/splus-mechanics.mjs');
@@ -41,7 +41,7 @@ test('real combat domain: Basic single, Skill front row, Ultimate all enemies',a
   const e=createSplusCombat({units:[f.actor,...f.foes],mutate:true,rng:()=>.99,onEvent:event=>f.context.splusEvent(event)});e.start();f.context.engine=e;
   await f.run(action);
   const hurt=f.foes.filter(t=>t.hp<100000);assert.equal(hurt.length,action==='basic'?1:action==='skill'?2:3);
-  const impact=f.effects().filter(x=>x.kind==='vfx-'+(action==='ultimate'?'ultimate':'basic'));assert.equal(impact.length,hurt.length);
+  const impact=f.effects().filter(x=>x.kind==='vfx-'+(action==='ultimate'?'ultimate':'basic'));assert.equal(impact.length,hurt.length*(action==='ultimate'?3:1));
   assert.equal(f.state.actionCount,1);
  }
 });
@@ -57,3 +57,10 @@ test('real parasite status owns smoke; shield-only hits add no mark and Ultimate
  f.context.drawCoNuongParasites(ctx,100000);assert.equal(images,1,'clock alone cannot expire a three-round mark');
  f.actor.energy=100;await f.run('ultimate');assert.equal(e.hud(f.foes[0]).filter(x=>x.type==='parasite').length,0);images=0;f.context.drawCoNuongParasites(ctx,100001);assert.equal(images,0);
 });
+
+test('leaving after first ultimate wave cancels remaining waves and turn advance',async()=>{
+ const f=fixture();const sleep=f.context.sleepVisualMilliseconds;f.context.sleepVisualMilliseconds=async ms=>{const result=await sleep(ms);if(f.calls.some(c=>c.type==='audio'))f.state.battleId=2;return result;};
+ await f.run('ultimate');assert.equal(f.hits.length,1);assert.equal(f.calls.filter(c=>c.type==='audio').length,1);assert.equal(f.calls.filter(c=>c.type==='next').length,0);assert.ok(f.calls.find(c=>c.type==='audio').options.signal.aborted);
+});
+
+test('skipped ultimate settles once and advances with no waves or audio',async()=>{const f=fixture();f.setSkip();await f.run('ultimate');assert.equal(f.hits.length,1);assert.equal(f.effects().length,0);assert.equal(f.calls.filter(c=>c.type==='audio').length,0);assert.equal(f.calls.filter(c=>c.type==='next').length,1);});
