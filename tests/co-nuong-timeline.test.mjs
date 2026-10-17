@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const source=readFileSync(new URL('../src/runtime/splus-battle-bridge.js',import.meta.url),'utf8');
+function fixture(speed=1,sound=true){
+ let now=0,skip=false;const calls=[],hits=[];
+ const actor={id:'a',sourceId:'hero_splus_co_nuong',team:'player',hp:100,x:100,y:400,baseX:100,baseY:400,name:'Cổ Nương'};
+ const foes=[0,1,2].map(i=>({id:'e'+i,team:'enemy',hp:100,x:500+i*50,y:400}));
+ const state={battleId:1,speed,sound,mode:'battle',currentId:'a',actionCount:0,actionBreakdown:{}};
+ const context={console,AbortController,setTimeout,clearTimeout,innerWidth:1280,performance:{now:()=>now},state,units:[actor,...foes],TEAM_ENEMY:'enemy',Image:class{complete=true;naturalWidth=100;decode(){return Promise.resolve();}},Audio:class{play(){calls.push({type:'raw-audio',at:now});return Promise.resolve();}},
+ window:{HonVietSfx:{prepare:async()=>true,play:(key,options)=>{calls.push({type:'audio',key,options,at:now});return Promise.resolve(true);}}},
+ __hvIsSkipping:()=>skip,sleepVisualMilliseconds:async ms=>{now+=ms;return state.battleId===1;},sleep:async ms=>{now+=ms/state.speed;return state.battleId===1;},
+ getUnit:id=>[actor,...foes].find(u=>u.id===id),intelUnit:()=>null,addFloater(){},setUnitState(){},clearTargets(){},updateActorHud(){},setStatus(){},dom:{phaseLabel:{}},updateTeamCounters(){},addLog(){},battleHasWinner:()=>false,advanceTurn:()=>calls.push({type:'next',at:now}),
+ combatPresentationProfileFor:()=> 'ranged',COMBAT_PRESENTATION_STANDARD:{profiles:{ranged:{}}},approachPoint:()=>({}),weaponFlightDuration:()=>100,TIMING:{windup:200,turnRest:100},queueChargeEffect:()=>calls.push({type:'fallback'}),queueWeaponAnticipation(){},playActionSound(){},launchWeaponEffect:async()=>{calls.push({type:'fallback'});return true;},triggerImpactPresentation:()=>calls.push({type:'fallback'})};
+ context.globalThis=context;context.SPLUS42={catalog:[{id:actor.sourceId,actions:{basic:{name:'basic'},ultimate:{name:'ult'}}}]};
+ vm.createContext(context);vm.runInContext(source,context);
+ context.engine={act:()=>{hits.push(now);for(const t of foes)vm.runInContext(`splusFloater(getUnit('${t.id}'),10)`,context);return {ok:true};}};
+ vm.runInContext('splusCombat=()=>engine;splusStateView=()=>{};',context);
+ return {context,actor,foes,calls,hits,state,run:action=>context.performSplusAction(actor,action,foes[0]),effects:()=>vm.runInContext('coNuongImpacts',context),setSkip:()=>{skip=true;}};
+}
+for(const speed of [1,2,3])test(`Cổ Nương x${speed}: authored impact/recovery, shared cue, all targets, no generic VFX`,async()=>{
+ const f=fixture(speed);await f.run('ultimate');
+ assert.ok(Math.abs(f.hits[0]-1780/speed)<.01,`impact ${f.hits[0]}`);
+ assert.ok(Math.abs(f.calls.find(x=>x.type==='next').at-4000/speed)<.01);
+ const cues=f.calls.filter(x=>x.type==='audio');assert.equal(cues.length,1);assert.equal(cues[0].key,'co-nuong-ultimate');assert.ok(Math.abs(cues[0].at-1420/speed)<.01);assert.equal(cues[0].options.playbackRate,speed);
+ assert.equal(f.effects().filter(x=>x.kind==='vfx-ultimate').length,3);
+ assert.equal(f.calls.filter(x=>['fallback','raw-audio'].includes(x.type)).length,0);
+});
+test('mute and skip do not create an independent audio player',async()=>{for(const mode of ['mute','skip']){const f=fixture(1,mode!=='mute');if(mode==='skip')f.setSkip();await f.run('basic');assert.equal(f.calls.filter(x=>/audio/.test(x.type)).length,0);if(mode==='skip')assert.equal(f.effects().length,0);}});
+test('cancel during readiness never settles damage or advances the next battle',async()=>{const f=fixture();f.context.window.HonVietSfx.prepare=async()=>{f.state.battleId=2;return true;};await f.run('ultimate');assert.equal(f.hits.length,0);assert.equal(f.calls.filter(x=>x.type==='next').length,0);});
+test('active cast keeps its captured speed when the speed control changes',async()=>{const f=fixture(2);const sleep=f.context.sleepVisualMilliseconds;f.context.sleepVisualMilliseconds=async ms=>{f.state.speed=3;return sleep(ms);};await f.run('basic');assert.ok(Math.abs(f.hits[0]-490)<.01);assert.ok(Math.abs(f.calls.find(x=>x.type==='next').at-2000)<.01);});
+test('exit after release aborts the shared cue and cannot hit or advance',async()=>{const f=fixture();f.context.window.HonVietSfx.play=(key,options)=>{f.calls.push({type:'audio',options});f.state.battleId=2;};await f.run('ultimate');assert.equal(f.hits.length,0);assert.equal(f.calls[0].options.signal.aborted,true);assert.equal(f.calls.filter(x=>x.type==='next').length,0);});
+test('enemy VFX mirrors once, uses screen blend and expires on the captured clock',async()=>{const f=fixture(3);f.actor.team='enemy';for(const t of f.foes)t.team='player';await f.run('ultimate');const effects=f.effects();assert.equal(effects.length,3);assert.ok(effects.every(x=>x.mirror&&x.speed===3));let mirrored=false,blend;const ctx={save(){},restore(){},translate(){},scale(x){mirrored=x<0;},drawImage(){blend=this.globalCompositeOperation;}};f.context.coNuongAtlas(ctx,'vfx-ultimate',0,0,100,.7,true,true);assert.equal(mirrored,true);assert.equal(blend,'screen');f.context.drawCoNuongImpactOverlay(ctx,effects[0].start+301);assert.equal(effects.length,0);});
+
+test('real combat domain: Basic single, Skill front row, Ultimate all enemies',async()=>{
+ const {createSplusCombat}=await import('../src/domain/combat/splus-mechanics.mjs');
+ for(const action of ['basic','skill','ultimate']){
+  const f=fixture();for(const [i,u] of [f.actor,...f.foes].entries())Object.assign(u,{sourceId:i? 'hero_splus_co_trong':u.sourceId,slot:i?i-1:0,hp:100000,maxHp:100000,atk:100,def:10,energy:100,accuracy:100,evasion:0,crit:0});
+  f.foes[2].slot=3;
+  const e=createSplusCombat({units:[f.actor,...f.foes],mutate:true,rng:()=>.99,onEvent:event=>f.context.splusEvent(event)});e.start();f.context.engine=e;
+  await f.run(action);
+  const hurt=f.foes.filter(t=>t.hp<100000);assert.equal(hurt.length,action==='basic'?1:action==='skill'?2:3);
+  const impact=f.effects().filter(x=>x.kind==='vfx-'+(action==='ultimate'?'ultimate':'basic'));assert.equal(impact.length,hurt.length);
+  assert.equal(f.state.actionCount,1);
+ }
+});

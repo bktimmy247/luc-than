@@ -557,3 +557,11 @@ Domain `tower-progress` + màn leo tầng sơn mài. Hub landmark Tháp. Giữ c
 ## 11/09/2026 — HUD trận sơn mài gọn (TKT-0011)
 
 Trận nhúng ẩn topbar; ribbon 48px đêm/đồng; tốc độ và tua chip tròn 44px trên dock.
+
+
+## 2026-10-18 — Cổ Nương source repair, PR314 draft
+
+Continuation at 340c6eb on verified main fac1d5f. Replaced independent Cổ Nương Audio with shared prepare/play at release, speed snapshot and cancellation; separated authored action from generic projectile fallback; matches VFX to real damage recipients with screen blend/enemy mirror. Combat rules/asset bytes unchanged. Repaired existing migration test harness without weakening assertions. 20 focused tests pass, including real domain targets and actual bus with WAV bytes; late installers compose. Full build blocked by sparse source, browser/device/listening NOT_RUN. See docs/qa/co-nuong-repair-20261018/. Existing board waiver retained; no merge, production or complete VibeLab gate claim. Next: remote CI/full normal-game browser QA before owner merge review.
+
+Delivery correction: automatic approval review rejected GitHub create_tree for insufficient explicit authorization to upload the source/docs payload. No remote commit/ref update succeeded, no CI triggered. Local patch only; ask owner for explicit push authorization to PR314, not merge permission.
+Owner subsequently explicitly approved pushing the prepared patch to PR314 (2026-10-18). Merge remains out of scope; remote CI and browser validation remain separate gates.

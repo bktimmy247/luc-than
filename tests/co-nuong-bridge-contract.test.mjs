@@ -23,3 +23,27 @@ test('Cổ Nương impact VFX is painted separately, after all combatants', () =
   assert.match(build,/drawCoNuongImpactOverlay\(ctx,time\)/);
   assert.match(bridge,/function drawSplusToken\(context, unit, time\)/);
 });
+
+
+test('Cổ Nương keeps the late Tiêu Phong settlement anchor unique',()=>{
+  assert.equal(read('src/runtime/splus-battle-bridge.js').split('result=e.act(actor.id,action,target?.id);').length-1,1);
+});
+
+test('late Kỷ Vân, Tiêu Phong and Tịch Dao installers compose with the new bridge',async()=>{
+  const {patchKyVanBattle}=await import('../scripts/ky-van-runtime-v1.mjs');
+  const {patchTieuPhongBattle}=await import('../scripts/tieu-phong-runtime-v1.mjs');
+  const {patchTichDaoBattle}=await import('../scripts/tich-dao-runtime-v1.mjs');
+  let html=read('src/runtime/splus-battle-bridge.js')+`
+    drawBachDienFx(ctx,time);
+  async function performAction(actor, action, target) {
+    const authoredFallMs=isOngPho(unit)?1:0;
+    unit.defeatHideDuration = defeatDuration(1);
+  }
+const STATUS_ICON_SOURCES = Object.freeze({});
+      if(isNemVi){}
+    drawEffects(ctx, time);
+`;
+  html=patchKyVanBattle(html,'',{});html=patchTieuPhongBattle(html,'',{});html=patchTichDaoBattle(html,'',{});
+  assert.ok(html.includes('return performCoNuongAction(actor,action,target,e,battleId)'));
+  assert.ok(html.includes('result=shadowAction?await resolveTichDaoCast'));
+});

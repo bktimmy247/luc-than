@@ -9,6 +9,9 @@ on:
       - 'src/runtime/splus-battle-bridge.js'
       - 'tests/co-nuong-main-registration.test.mjs'
       - 'tests/co-nuong-bridge-contract.test.mjs'
+      - 'tests/co-nuong-timeline.test.mjs'
+      - 'tests/co-nuong-audio.test.mjs'
+      - 'src/ui/audio-sfx-runtime.js'
       - '.github/workflows/co-nuong-qa.yml'
   workflow_dispatch:
 permissions:
@@ -26,7 +29,7 @@ jobs:
         run: mkdir -p evidence && echo "QA_RUNNER_STARTED" > evidence/co-nuong-build.txt
       - run: npm install
       - name: Unit registration and save migration
-        run: node --test tests/co-nuong-main-registration.test.mjs tests/co-nuong-bridge-contract.test.mjs
+        run: node --test tests/co-nuong*.test.mjs
       - name: Build playable game
         shell: bash
         run: |
@@ -50,3 +53,4 @@ jobs:
           name: co-nuong-qa-log
           path: evidence/co-nuong-build.txt
           retention-days: 7
+

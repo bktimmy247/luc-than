@@ -19,7 +19,7 @@ const fixture = [
 function inspect(){
   const patched=patchCoNuongMainIndex(fixture);
   const js=patched+'\nglobalThis.result={definition:DATA.heroes.co_nuong,art:CHARACTER_MANIFEST.co_nuong,roster:OFFICIAL_ROSTER_12_IDS,defaultSave:defaultPlayer(),migrate:migrateSave};';
-  return {patched,scope:vm.runInNewContext(js, {})};
+  const scope={};vm.runInNewContext(js,scope);return {patched,scope};
 }
 test('Cổ Nương is registered in the real main-game catalogue and portrait registry',()=>{
   const {scope}=inspect();
@@ -59,10 +59,10 @@ test('Cổ Nương registration survives save-contract-v1 migration header injec
       ' const saveValidation=validateSaveObject(p);',
       ' if(!saveValidation.ok) return buildRecoveryPlayer(saveValidation);',
       ' p = migrateSaveObject(p);'
-    ].join('\\n')
+    ].join('\n')
   );
   const patched=patchCoNuongMainIndex(liveFixture);
-  const migrate=vm.runInNewContext(patched+'\\n globalThis.migrate=migrateSave; migrate;', {});
+  const migrate=vm.runInNewContext(patched+'\n globalThis.migrate=migrateSave; migrate;', {});
   const save={heroes:{ong_hang_pho:{owned:true,level:12,stars:3}},flags:{unrelated:true},gold:567};
   const next=migrate(save);
   assert.equal(next.heroes.co_nuong.owned,true);
@@ -71,3 +71,4 @@ test('Cổ Nương registration survives save-contract-v1 migration header injec
   assert.equal(next.gold,567);
   assert.ok(patched.indexOf('p = migrateSaveObject(p);') < patched.indexOf('coNuongStarter20261018'));
 });
+
