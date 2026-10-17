@@ -1,5 +1,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { buildCodexScenes } from './codex-scene-assets-v1.mjs';
+
+await buildCodexScenes(process.cwd());
 
 const p = join(process.cwd(), 'dist', 'index.html');
 let html = readFileSync(p, 'utf8');
@@ -68,9 +71,11 @@ body.hero-roster-active #heroesScreen:before,body.hero-roster-active #heroesScre
 #heroDetailScreen button.back{background:transparent;border:0;color:inherit;font:inherit;font-size:30px;min-width:44px;min-height:44px;cursor:pointer}
 </style>`;
 const js = '<script id="hero-roster-state-v1-js">' + jsBody + '</script>';
-html = html.replace('</head>', css + '\n' + cssState + '\n</head>');
+const codexCss = '<style id="lt-codex-scene-css">' + readFileSync(join(process.cwd(), 'src/ui/codex-scene.css'), 'utf8') + '</style>';
+html = html.replace('</head>', css + '\n' + cssState + '\n' + codexCss + '\n</head>');
 const bodyEnd = html.lastIndexOf('</body>');
 if (bodyEnd < 0) throw new Error('Roster shell body end missing');
 html = html.slice(0, bodyEnd) + js + '\n' + html.slice(bodyEnd);
 writeFileSync(p, html);
 console.log('State-backed roster installed: official identities, live stats, one route owner');
+

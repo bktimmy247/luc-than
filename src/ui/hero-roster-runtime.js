@@ -20,12 +20,45 @@
   const nav = [['hub', 'hub', 'Thành Chính'], ['heroes', 'heroes', 'Tướng'],
     ['team', 'team', 'Trợ trận'], ['daily', 'daily', 'Lịch Luyện'], ['campaign', 'expedition', 'Chinh chiến']];
 
+  const codexPosters = {}; // CODEX_POSTERS_BUILD
+  const codexScenes = {
+    all: ['mong', 'Lục Thần', 'Sáu miền linh khí · một cõi Hồn Việt'],
+    kim: ['kim', 'Kim Khí', 'Hồn đồng thức giấc giữa làng nghề'],
+    soul: ['soul', 'Âm Hồn', 'Đèn soi lối cũ · hồn vọng ngàn năm'],
+    thuy: ['thuy', 'Thương Thủy', 'Bóng thủy đình in trên sóng biếc'],
+    hoa: ['hoa', 'Viêm Hỏa', 'Lửa giữ hồn làng · son thắm hội xuân'],
+    moc: ['moc', 'Mộc Tinh', 'Linh khí nảy mầm dưới tán cổ thụ'],
+    mong: ['mong', 'Hư Mộng', 'Một nét mực mở ngàn tầng mộng'],
+    phong: ['mong', 'Phong', 'Gió đưa bước khách qua miền mây'],
+    tho: ['kim', 'Thổ', 'Đá giữ lời thề · núi chở hồn thiêng']
+  };
+  function codexMarkup(cards) {
+    const stage = buildCodexStage(cards, state.selectedId);
+    const [scene, title, verse] = codexScenes[state.element] || codexScenes.all;
+    const hero = stage.focus;
+    const art = card => esc(codexPosters[card.id] || characterAsset(card.id, 'master') || card.portrait);
+    return `<section class="lt-codex" data-scene="${scene}" aria-label="Cảnh trưng bày tướng">
+      <div class="lt-codex-landscape" aria-hidden="true"></div>
+      <header class="lt-codex-heading"><span>ĐỒ GIÁM HỒN VIỆT</span><h1>${title}</h1><p>${verse}</p></header>
+      <div class="lt-codex-stage">
+        ${stage.peers.map((card, i) => `<button class="lt-codex-peer peer-${i}" data-codex-select="${esc(card.id)}" aria-label="Chọn ${esc(card.name)}"><img src="${art(card)}" alt="" decoding="async"><span>${esc(card.shortName)}</span></button>`).join('')}
+        ${hero ? `<div class="lt-codex-focus" data-codex-focus="${esc(hero.id)}"><img src="${art(hero)}" alt="${esc(hero.name)}" decoding="async"></div>` : ''}
+      </div>
+      <footer class="lt-codex-caption" aria-live="polite">
+        ${hero ? `<span class="lt-codex-rarity">${esc(hero.rarity === 'SSR' ? 'S+' : hero.rarity)} · ${esc(HE[hero.element]?.nm || hero.element)}</span>
+        <h2>${esc(hero.shortName)}</h2><p>${esc(hero.role)}</p>
+        <button class="lt-codex-open" data-codex-open="${esc(hero.id)}" ${hero.owned ? '' : 'disabled'}>${hero.owned ? 'Xem hồ sơ' : 'Chưa sở hữu'}</button>` : '<p>Chưa có tướng thuộc hệ này.</p>'}
+      </footer>
+    </section><div class="lt-codex-list-heading"><b>Hồn tướng ${cards.length ? '· ' + cards.length : ''}</b><span>Chạm để chọn tướng trưng bày</span></div>`;
+  }
+
   renderHeroes = function renderPlayerRoster() {
     const view = buildRosterView({
       ids: ['bach_dien', 'linh_dong', ...OFFICIAL_ROSTER_12_IDS.filter(id => id !== 'linh_dong' && id !== 'bach_dien')],
       heroes: DATA.heroes, player: P,
       powerFor: heroPower, portraitFor: id => portraitSrc(id, 'card'),
       ...state });
+    root.classList.toggle('lt-codex-active', state.scope === 'all');
     root.innerHTML = `<header class="v4-top"><div class="v4-profile">
       <button class="v4-avatar" data-roster-nav="hub" aria-label="Về Thành Chính">‹</button>
       <div><div class="v4-name">Hồn Việt</div><div class="v4-sub">Sở hữu ${view.owned}/${view.total} tướng</div>
@@ -42,6 +75,7 @@
       ${['all', 'hoa', 'kim', 'moc', 'phong', 'thuy', 'tho', 'mong', 'soul'].map(key =>
         `<button data-roster-element="${key}" class="${state.element === key ? 'active' : ''}" aria-label="${key === 'all' ? 'Tất cả hệ' : 'Hệ ' + HE[key].nm}" aria-pressed="${state.element === key}">${key === 'all' ? '▦' : HE[key].ic}</button>`).join('')}</div></header>
       <div class="v4-grid" aria-label="Thẻ tướng">
+      ${state.scope === 'all' ? codexMarkup(view.cards) : ''}
       ${view.cards.map(card => {
         const grade = ({ SSR: 'S+', SS: 'S', S: 'S', A: 'A', B: 'B' }[card.rarity] || 'B');
         const gradeFile = grade === 'S+' ? 'splus' : grade.toLowerCase();
@@ -70,13 +104,21 @@
     const button = event.target.closest('button');
     if (!button || !root.contains(button)) return;
     if (button.dataset.rosterNav) { navTo(button.dataset.rosterNav); return; }
+    if (button.dataset.codexSelect) {
+      state.selectedId = button.dataset.codexSelect; state.scrollTop = 0; renderHeroes();
+      root.querySelector('.lt-codex-open')?.focus({ preventScroll: true }); return;
+    }
     if (button.dataset.rosterElement || button.dataset.rosterScope) {
       if (button.dataset.rosterElement) state.element = button.dataset.rosterElement;
       if (button.dataset.rosterScope) state.scope = button.dataset.rosterScope;
       state.scrollTop = 0; renderHeroes(); return;
     }
-    const id = button.dataset.heroId;
+    const id = button.dataset.codexOpen || button.dataset.heroId;
     if (!OFFICIAL_ROSTER_12_IDS.includes(id)) return;
+    if (state.scope === 'all' && !button.dataset.codexOpen) {
+      state.selectedId = id; state.scrollTop = 0; renderHeroes();
+      root.querySelector('.lt-codex-open')?.focus({ preventScroll: true }); return;
+    }
     if (!P.heroes[id]?.owned) { toast('Chưa sở hữu tướng này.'); return; }
     state.selectedId = id; rememberScroll();
     renderHeroDetail(id); showScreen('heroDetail');
@@ -163,4 +205,5 @@
   root.classList.toggle('is-open', ST.screen === 'heroes');
   if (ST.screen === 'heroes') renderHeroes();
 })();
+
 
