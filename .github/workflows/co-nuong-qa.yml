@@ -8,6 +8,7 @@ on:
       - 'src/ui/hero-roster-runtime.js'
       - 'src/runtime/splus-battle-bridge.js'
       - 'tests/co-nuong-main-registration.test.mjs'
+      - 'tests/co-nuong-bridge-contract.test.mjs'
       - '.github/workflows/co-nuong-qa.yml'
   workflow_dispatch:
 permissions:
@@ -25,7 +26,7 @@ jobs:
         run: mkdir -p evidence && echo "QA_RUNNER_STARTED" > evidence/co-nuong-build.txt
       - run: npm install
       - name: Unit registration and save migration
-        run: node --test tests/co-nuong-main-registration.test.mjs
+        run: node --test tests/co-nuong-main-registration.test.mjs tests/co-nuong-bridge-contract.test.mjs
       - name: Build playable game
         shell: bash
         run: |
