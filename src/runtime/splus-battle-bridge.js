@@ -5,6 +5,7 @@ let splusPresentation = null;
 let splusSkillUI=null;
 let splusRuntimeDisabled=false;
 function splusReset(){
+  coNuongImpacts.length=0;coNuongMotion.clear();
   try{splusSkillUI?.destroy();}catch(error){console.warn('S+ optional UI cleanup skipped; battle continues.',error);}
   splusSkillUI=null;splusEngine=null;splusPresentation=null;splusRuntimeDisabled=false;
   document.getElementById('splus-battle-skills')?.remove();
@@ -174,21 +175,19 @@ function coNuongAtlas(context,kind,x,y,elapsed,scale=1,mirror=false,once=false){
 function coNuongRender(context,unit,time){
   const motion=coNuongMotion.get(unit.id),elapsed=motion?Math.max(0,time-motion.start):0;
   if(motion&&elapsed>=motion.duration&&motion.kind!=='fall-die')coNuongMotion.delete(unit.id);
-  const kind=unit.hp<=0?'fall-die':motion&&elapsed<motion.duration?motion.kind:'idle';
+  const kind=unit.hp<=0?'fall-die':unit.state==='run'?'run':motion&&elapsed<motion.duration?motion.kind:'idle';
   const scale=(innerWidth<600?0.25:0.34)*(0.83+(unit.y-290)/1500);
   coNuongAtlas(context,kind,unit.x,unit.y,kind==='idle'?time:elapsed,scale,unit.team===TEAM_ENEMY,kind!=='idle');
-  // Draw impacts only once per frame, independent of how many Co Nuong units render.
-  const frameKey=Math.floor(time/16);
-  if(coNuongRender.lastEffectsFrame!==frameKey){
-    coNuongRender.lastEffectsFrame=frameKey;
-    for(let i=coNuongImpacts.length-1;i>=0;i--){
+  if(unit.hp>0)drawUnitHud(context,unit,time,1);
+}
+// Render AFTER all actors, so impact and parasite never hide behind enemies.
+function drawCoNuongImpactOverlay(context,time){
+  for(let i=coNuongImpacts.length-1;i>=0;i--){
     const fx=coNuongImpacts[i],age=time-fx.start;
     if(age<0)continue;
     if(age>=fx.duration){coNuongImpacts.splice(i,1);continue;}
     coNuongAtlas(context,fx.kind,fx.x,fx.y,age,fx.scale,false,true);
-    }
   }
-  if(unit.hp>0)drawUnitHud(context,unit,time,1);
 }
 function coNuongSound(action){
   const src=action==='ultimate'?'assets/audio/sfx/co-nuong/tm_bylh_f.wav':'assets/audio/sfx/co-nuong/tm_shyy_c.wav';
