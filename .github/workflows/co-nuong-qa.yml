@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Start QA log
+        run: mkdir -p evidence && echo "QA_RUNNER_STARTED" > evidence/co-nuong-build.txt
       - run: npm install
       - name: Unit registration and save migration
         run: node --test tests/co-nuong-main-registration.test.mjs
