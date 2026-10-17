@@ -169,11 +169,16 @@ function coNuongRender(context,unit,time){
   const kind=unit.hp<=0?'fall-die':motion&&elapsed<motion.duration?motion.kind:'idle';
   const scale=(innerWidth<600?0.25:0.34)*(0.83+(unit.y-290)/1500);
   coNuongAtlas(context,kind,unit.x,unit.y,kind==='idle'?time:elapsed,scale,unit.team===TEAM_ENEMY,kind!=='idle');
-  for(let i=coNuongImpacts.length-1;i>=0;i--){
+  // Draw impacts only once per frame, independent of how many Co Nuong units render.
+  const frameKey=Math.floor(time/16);
+  if(coNuongRender.lastEffectsFrame!==frameKey){
+    coNuongRender.lastEffectsFrame=frameKey;
+    for(let i=coNuongImpacts.length-1;i>=0;i--){
     const fx=coNuongImpacts[i],age=time-fx.start;
     if(age<0)continue;
     if(age>=fx.duration){coNuongImpacts.splice(i,1);continue;}
     coNuongAtlas(context,fx.kind,fx.x,fx.y,age,fx.scale,false,true);
+    }
   }
   if(unit.hp>0)drawUnitHud(context,unit,time,1);
 }
