@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Lục Thần · Combat Loading QA</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f5e9d0;background:#07151a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 60% 0,#163c3b,#07151a 56%);min-height:100vh}
+main{max-width:1180px;margin:0 auto;padding:25px 18px 55px}
+h1{font:700 clamp(24px,3.4vw,36px) Georgia,serif;color:#f0d38c;letter-spacing:.035em;margin:9px 0}
+h2{font-size:17px;margin:0 0 13px;color:#f5e2b3}p{color:#bdc8c3;font-size:14px;line-height:1.6}
+header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:15px;padding-bottom:17px;border-bottom:1px solid #456059}
+a{color:#e8d18d}button{font:600 13px system-ui;padding:11px 15px;min-height:44px;background:#173e3a;border:1px solid #a58f62;border-radius:9px;color:#f6ebd7;cursor:pointer}button:hover{background:#26564e}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.note{border:1px solid #587265;background:#0e2828;border-radius:12px;padding:12px 16px;margin:18px 0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:22px 0}
+.card,.panel{background:#0e2529;border:1px solid #30514e;border-radius:13px;padding:17px;min-width:0}
+.card label{color:#c8d0ca;font-size:12px}.card strong{display:block;font-size:29px;color:#fae2a2;margin-top:11px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}
+th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #2f4b47;overflow-wrap:anywhere}
+th{color:#f4d695;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+tr[data-key]{cursor:pointer}tr[data-key]:hover{background:#173a38}
+.muted{color:#adbfba}.scroll{overflow:auto;max-height:420px}
+.empty{padding:29px;text-align:center;color:#cad5cd}
+.trace{display:grid;gap:8px;max-height:420px;overflow:auto}
+.trace article{border-left:3px solid #77b4a5;padding:8px 10px;background:#163233;border-radius:4px;font-size:12px}
+.trace article.failed{border-left-color:#dd8172}
+.trace small{display:block;color:#c7be9f;margin-top:4px}
+.pill{font-size:11px;border-radius:99px;padding:3px 8px;background:#274f46;color:#d5f3dd}
+.pill.failed{background:#64302c;color:#ffcfcc}.pill.loading{background:#4b4424}
+footer{padding-top:25px;color:#859f95;font-size:12px}
+@media(max-width:780px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}main{padding:19px 12px 35px}}
+@media(max-width:390px){.card strong{font-size:23px}.cards{gap:8px}.card{padding:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <section><div style="letter-spacing:.2em;font-size:11px;color:#c8af75">HỒN VIỆT · MỘNG GIỚI</div>
+    <h1>Combat Loading · QA</h1><p>Dashboard kiểm thử các phiên Xuất chiến trên tab hiện tại. Không sử dụng dữ liệu giả.</p>
+  </section>
+  <div class="actions"><button id="refresh" type="button">Làm mới</button><button id="export" type="button">Xuất JSON</button><a href="./" style="align-self:center">Về game</a></div>
+</header>
+<div class="note">Chế độ REVIEW — dữ liệu nằm trong <code>sessionStorage</code> của tab này, không phải thống kê production toàn người chơi. Khi mở dashboard ở tab khác có thể chưa có dữ liệu. Muốn kiểm trên iPhone, mở đường dashboard trong chính tab đã chơi thử.</div>
+<section class="cards" aria-label="KPI chính">
+  <div class="card"><label>Session hợp lệ</label><strong id="eligible">—</strong></div>
+  <div class="card"><label>Admission Success</label><strong id="success">—</strong></div>
+  <div class="card"><label>P95 vào trận</label><strong id="p95">—</strong></div>
+  <div class="card"><label>Technical Failure</label><strong id="failure">—</strong></div>
+</section>
+<section class="grid">
+ <div class="panel"><h2>Session Inspector</h2><div class="scroll"><table><thead><tr><th>Session</th><th>Kết quả</th><th>Vận chuyển</th><th>Thời gian</th><th>Lỗi gốc</th></tr></thead><tbody id="sessions"></tbody></table><div class="empty" id="noRows">Chưa có phiên tải nào được ghi nhận. Hãy vào Chinh chiến và bấm Xuất chiến.</div></div></div>
+ <div class="panel"><h2>Failure Classification</h2><div id="domains" class="trace" aria-label="Nguyên nhân lỗi"></div><p>Chỉ lấy <strong>primary_failure</strong> từ phiên thất bại cuối cùng; retry thành công không được tính là lỗi terminal.</p></div>
+</section>
+<section class="panel" aria-labelledby="traceTitle">
+ <h2 id="traceTitle">Timeline của phiên được chọn</h2><div class="trace" id="trace"></div>
+</section>
+<footer>Combat Loading System V1.0 · Báo cáo hỗ trợ nghiệm thu trước merge · Không thay thế monitoring backend.</footer>
+</main>
+<script>
+(()=>{
+ const key='hv:combat-loading:review:v1';
+ const $=id=>document.getElementById(id);
+ let selected=null;
+ const rows=()=>{try{const data=JSON.parse(sessionStorage.getItem(key)||'[]');return Array.isArray(data)?data:[]}catch{return []}};
+ const percentile=(vals,p)=>{vals=vals.filter(Number.isFinite).sort((a,b)=>a-b);return vals.length?vals[Math.max(0,Math.ceil(vals.length*p)-1)]:null};
+ const format=n=>Number.isFinite(n)?n.toLocaleString('vi-VN')+' ms':'—';
+ const percent=(n,d)=>d?((100*n/d).toFixed(1)+'%'):'—';
+ function draw(){
+  const data=rows(),eligible=data.filter(s=>s.outcome==='entered'||s.outcome==='failed'),
+   entered=eligible.filter(s=>s.outcome==='entered'),failed=eligible.filter(s=>s.outcome==='failed');
+  $('eligible').textContent=eligible.length.toLocaleString('vi-VN');
+  $('success').textContent=percent(entered.length,eligible.length);
+  $('failure').textContent=percent(failed.length,eligible.length);
+  $('p95').textContent=format(percentile(entered.map(s=>s.entry_ms),.95));
+  const body=$('sessions');body.replaceChildren();
+  for(const s of [...data].reverse()){
+   const row=document.createElement('tr');row.dataset.key=s.session_id;
+   const items=[String(s.session_id||'').slice(0,21),s.outcome||'loading',s.transport||'iframe',format(s.entry_ms),
+    s.primary_failure?String(s.primary_failure.domain)+' / '+String(s.primary_failure.code):'—'];
+   for(let i=0;i<items.length;i++){const cell=document.createElement('td');if(i===1){const span=document.createElement('span');span.className='pill '+s.outcome;span.textContent=items[i];cell.append(span)}else cell.textContent=items[i];row.append(cell);}
+   row.onclick=()=>{selected=s.session_id;drawTrace(data.find(x=>x.session_id===selected));};body.append(row);
+  }
+  $('noRows').hidden=Boolean(data.length);
+  const domain=$('domains');domain.replaceChildren();
+  for(const name of ['asset','scene_boot','transport','admission','unknown']){
+   const count=failed.filter(s=>s.primary_failure?.domain===name).length;
+   const item=document.createElement('article');item.className=count?'failed':'';
+   item.textContent=name+' — '+count+' session';domain.append(item);
+  }
+  if(!selected&&data.length)selected=data.at(-1).session_id;
+  drawTrace(data.find(x=>x.session_id===selected));
+ }
+ function drawTrace(s){
+  const trace=$('trace');trace.replaceChildren();
+  if(!s){const p=document.createElement('p');p.textContent='Chưa có dữ liệu.';trace.append(p);return}
+  for(const e of s.events||[]){
+   const item=document.createElement('article');item.className=/failed|error/.test(e.event_name)?'failed':'';
+   const title=document.createElement('strong');title.textContent=String(e.event_name||'');item.append(title);
+   const subtitle=document.createElement('small');subtitle.textContent=[e.occurred_at||'',e.phase||'',
+     e.payload?.asset_id||'',e.payload?.error_code||'',e.payload?.progress==null?'':e.payload.progress+'%'].filter(Boolean).join(' · ');
+   item.append(subtitle);trace.append(item);
+  }
+ }
+ $('refresh').onclick=draw;
+ $('export').onclick=()=>{
+  const blob=new Blob([JSON.stringify(rows(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='combat-loading-qa-sessions.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+ draw();
+})();
+</script>
+</body>
+</html>

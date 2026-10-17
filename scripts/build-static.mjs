@@ -311,6 +311,10 @@ const { installCoreScreenPolish } = await import('./core-screen-polish-v1.mjs');
 installCoreScreenPolish(root);
 const { buildLoadingLossless } = await import('./loading-lossless-v1.mjs');
 await buildLoadingLossless(root);
+// One-time game startup prepares the resident battle runtime. Never mount
+// the old per-encounter loading UI/gate. Main combat math is untouched.
+const {installGameHotBoot}=await import('./game-hot-boot-v1.mjs');
+installGameHotBoot(root);
 console.log(`Static preview written to ${out}`);
 
 

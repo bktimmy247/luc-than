@@ -1,0 +1,28 @@
+name: Hot Game Startup Review QA
+on:
+  push:
+    branches: [feat/combat-loading-telemetry-review-20261011]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: Full build and unit tests
+        run: npm test
+      - name: Initial-only loading and two hot battles on desktop/mobile
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-game-hot-boot.mjs
+      - name: Verify hot-entry build contract
+        run: |
+          grep -q 'HV_HOT_START_ONCE_V1' dist/battle.html
+          grep -q 'hv-hot-start-style' dist/index.html
+          ! grep -q 'HV_COMBAT_LOADING_REVIEW_V1' dist/battle.html
