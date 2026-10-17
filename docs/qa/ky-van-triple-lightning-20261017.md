@@ -1,10 +1,12 @@
-# Kỷ Vân Ultimate — three bolts per target with the complete SFX mix
+# Kỷ Vân Ultimate — three staggered bolt heads with the complete SFX mix
 
-Status: **DRAFT / REVIEW**, 2026-10-17. The owner requested merging PR #312, then increasing Ultimate to three lightning bolts above each struck enemy with full SFX. [PR #312](https://github.com/bktimmy247/luc-than/pull/312) was merged first at main `642dd78e3174dca902e4ea0deeebe009dfd6e83b`. This follow-up branch is `fix/ky-van-triple-lightning-sfx-20261017`; its source is not yet merged or deployed.
+Status: **DRAFT / REVIEW**, 2026-10-17. The owner requested merging PR #312, then increasing Ultimate to three lightning bolts above each struck enemy with full SFX. [PR #312](https://github.com/bktimmy247/luc-than/pull/312) was merged first at main `642dd78e3174dca902e4ea0deeebe009dfd6e83b`. This follow-up is [PR #313](https://github.com/bktimmy247/luc-than/pull/313), branch `fix/ky-van-triple-lightning-sfx-20261017`; its source is not yet merged or deployed. The latest owner feedback rejected the equal-height parallel arrangement. This revision offsets the three upper ends in height and horizontal spacing, following the original reference's irregular lightning silhouette.
 
 ## Visual contract and implementation
 
-`src/runtime/ky-van.js` now draws one group of three upright bolts for every active Ultimate target. The group uses the original bolt sprite at x offsets `[-spread, 0, +spread]`, where spread is 14% of the shared projected body height, clamped to 18–36 world units. The middle bolt stays on the existing target anchor; the two side bolts create three distinct paths above the head while retaining the source aspect ratio and common foot registration.
+`src/runtime/ky-van.js` draws one group of three upright bolts for every active Ultimate target. The original bolt sprite uses x offsets `[-spread, 0, +0.75 × spread]`, where spread is 14% of the shared projected body height, clamped to 18–36 world units. The middle strike stays on the target anchor; unequal side gaps keep the group close to the target center without a rigid, evenly spaced silhouette.
+
+The three whole-sprite height factors are `0.78 / 1.00 / 0.90`, applied to the existing nominal column height. Their order rotates by the snapshotted formation row (`slot % 3`), so the tallest head changes horizontal position between rows and stays stable throughout a cast. Width and height scale together around the original `(130, 540)` foot anchor; the heads differ by more than 15% of projected body height while each sprite keeps its aspect ratio. Even the shortest head remains above the character. This changes the bolt layout, not the shared hero-size contract. There is no random per-frame motion, skew, rotated fan or added timing delay.
 
 All three bolts share the same downward reveal, contact frame and tail clock. Target deduplication happens before expanding a group: a later wave replaces the prior group at that target, never stacking six bolts. Impact remains one effect per target, outside the three-bolt loop. At the six-target middle wave, the renderer emits exactly **18 bolts and 6 impacts**. Basic still emits one bolt and keeps the 650/1050 ms release/contact markers.
 
@@ -32,7 +34,9 @@ This is waveform and source-wiring verification, not a claim of physical-device 
 
 ## RED → GREEN and final tests
 
-Before the visual patch, the updated acceptance tests produced **5 failures / 9 passes**: one target rendered one bolt instead of three, the front wave rendered 3 instead of 9, and the middle wave rendered 6 instead of 18. After the patch the same group passed 14/14. Refactor keeps one shared single-column painter, with a small Ultimate-only group helper.
+The initial three-bolt patch produced **5 failures / 9 passes** before implementation: one target rendered one bolt instead of three, the front wave rendered 3 instead of 9, and the middle wave rendered 6 instead of 18. After that patch the same group passed 14/14.
+
+For the latest uneven-head revision, the updated layout suite first produced **1 failure / 6 passes** against PR #313's parallel source: its equal gaps failed the asymmetric-cluster contract. After implementation the same suite passed **7/7**, including distinct head heights, unequal x gaps, common foot contact and aspect ratio. Refactor retains the shared single-column painter with a default height factor of 1; only the Ultimate group supplies the three height factors.
 
 Final focused run: **34 passed, 0 failed**, across six files:
 
@@ -46,19 +50,20 @@ node --test --test-isolation=none \
   tests/ky-van.test.mjs
 ```
 
-Visual assertions cover both teams, compact/desktop projection, three distinct upright paths per target, a centered group, source pixel density, no premature ground contact, occupied-slot order, wave replacement, bounded tail, unchanged Basic, captured ×1/×2/×3 clocks, skip/cancel and body-scale/late-installer regressions. Domain tests preserve one Ultimate status roll per living enemy and existing recipient-turn behavior.
+Visual assertions cover both teams, compact/desktop projection, three visibly different upper heights and unequal x gaps per target, one strike on the target center, fixed per-bolt pixel scale, no premature ground contact, occupied-slot order, wave replacement, bounded tail, unchanged Basic, captured ×1/×2/×3 clocks, skip/cancel and body-scale/late-installer regressions. Domain tests preserve one Ultimate status roll per living enemy and existing recipient-turn behavior.
 
 The six new audio tests execute the full production audio bus and actor runtime in the same VM. They fetch the actual committed M4A bytes through the real event registry and parse their AAC track/container duration. They check one fetch/decode/voice, normal readiness, no double-speed playback, speed changes during a cast, all three render waves, mute, skip and one abort/stop. Web Audio hardware and decoding are controlled doubles in this test; actual waveform decoding is the separate ffmpeg check above. Syntax and whitespace checks also pass.
 
 ## Inspected evidence
 
-- [Three-wave contact sheet](ky-van-triple-lightning-20261017.png): 1950, 2520 and 3090 ms. The three upright paths are visible above each target group. Intersections lower in a formation column come from distinct targets occupying the same x coordinate, not duplicate old/new groups.
+- [Three-wave contact sheet](ky-van-triple-lightning-20261017.png): 1950, 2520 and 3090 ms, replaced with the uneven-head layout. Intersections lower in a formation column come from distinct targets occupying the same x coordinate, not duplicate old/new groups.
+- [Full-head detail](ky-van-triple-lightning-20261017-detail.png): the same runtime with one occupied target at slot 1, captured at 2250 ms just after contact. All three upper ends are inside the frame, exposing the different heights and gaps without neighboring groups covering them. This is an isolated target fixture, not a changed game camera or a battle screenshot.
 - [MP4 with full SFX](ky-van-triple-lightning-20261017.mp4): 1280×768, 30 fps, x1. The audio packets are copied directly from the approved x1 M4A; both packet streams have SHA-256 `019fbd683139b2123a1d17e87331150b46aec043d1a8eec37af313ccb1aa8652`. The video presents the source mix at its original level; it is not a device loopback recording of the bus gain or BGM.
 
-The captures execute the actual `drawKyVanHero` / `drawKyVanFx`, original sprites and shared body math on a neutral Canvas stage with six repeated Bạch Diện target fixtures. Loader/audio/visibility surroundings are controlled. The sheet and the full 2520 ms frame were inspected. These artifacts demonstrate this source presentation and its complete sound asset, not a substitute game preview or a full-game browser run.
+The captures execute the actual `drawKyVanHero` / `drawKyVanFx`, original sprites and shared body math on a neutral Canvas stage with Bạch Diện target fixtures. The video and sheet contain six repeated targets; the detail isolates one occupied row. Loader/audio/visibility surroundings are controlled. The sheet, full 2520 ms frame and isolated detail were inspected. These artifacts demonstrate this source presentation and its complete sound asset, not a substitute game preview or a full-game browser run.
 
 ## Limits and handoff
 
 The sparse checkout and existing CI/deployment access limitations remain. Full normal build, campaign interaction, browser playback, physical iPhone/iPad/Safari and production deployment are not certified for this revision. PR checks are reported separately from the 34 focused local tests. The existing Ticket Board/workflow waiver is retained; no ticket claim or DONE state is invented.
 
-Review this new PR and its audio preview, then use a full normal-game preview when available. Merge approval supplied for PR #312 has been fulfilled; it does not mark this subsequent source change merged.
+Review the updated PR #313 and its audio preview, then use a full normal-game preview when available. Merge approval supplied for PR #312 has been fulfilled; it does not mark this subsequent source change merged.

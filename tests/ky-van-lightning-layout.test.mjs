@@ -93,7 +93,7 @@ test('each ultimate strike reveals from the sky before opening its ground-contac
  }
 });
 
-test('ultimate centers three distinct upright bolts over every target on both teams and viewports',async()=>{
+test('ultimate staggers three bolt heads and horizontal gaps while anchoring every target on both teams and viewports',async()=>{
  for(const team of ['player','enemy'])for(const viewport of [[390,739],[1280,528]]){
   const h=harness({team,viewport});await h.c.beginKyVanAction(h.actor,'ultimate',h.targets[0],1);
   const ds=bolts(h.render(2520));assert.equal(ds.length,18);
@@ -102,8 +102,13 @@ test('ultimate centers three distinct upright bolts over every target on both te
    const b=h.body(target),group=ds.filter(d=>Math.abs(d.y+d.w/260*540-b.footY)<1e-7&&Math.abs(d.x+d.w/2-b.centerX)<=36.001);
    assert.equal(group.length,3,'exactly three bolts belong to this target');
    const xs=group.map(d=>d.x+d.w/2).sort((a,b)=>a-b);
-   assert.ok(xs[1]-xs[0]>=17.999&&xs[2]-xs[1]>=17.999,'three visible, distinct paths');
-   close(xs.reduce((a,b)=>a+b,0)/3,b.centerX,'group centered over the hero');
+   const gaps=[xs[1]-xs[0],xs[2]-xs[1]];
+   assert.ok(Math.min(...gaps)>=13,'three visible, distinct paths');
+   assert.ok(Math.abs(gaps[0]-gaps[1])>=4,'unequal horizontal spacing avoids a rigid parallel cluster');
+   close(xs[1],b.centerX,'middle strike stays anchored to the hero');
+   assert.ok(Math.abs(xs.reduce((a,b)=>a+b,0)/3-b.centerX)<4,'asymmetric group stays close to the target center');
+   const heads=group.map(d=>d.y).sort((a,b)=>a-b);
+   assert.ok(heads[1]-heads[0]>b.height*.15&&heads[2]-heads[1]>b.height*.15,'all three origins have visibly different heights');
    for(const d of group){close(d.matrix.b,0,'upright');close(d.matrix.c,0,'upright');close(d.h/d.sh,d.w/d.sw,'undistorted bolt');assert.ok(d.y<b.topY,'origin above the head');}
   }
  }

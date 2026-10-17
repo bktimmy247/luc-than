@@ -23,9 +23,9 @@ function kyVanLightningFrame(elapsed,contactDelay){
  // After contact, retain the source's 60ms tail without wrapping its frames.
  return Math.min(clip.frames-1,contact+Math.floor(Math.max(0,elapsed-contactDelay)/clip.ms));
 }
-function kyVanLightningColumn(ctx,frame,target,reveal=1,offsetX=0){
+function kyVanLightningColumn(ctx,frame,target,reveal=1,offsetX=0,heightFactor=1){
  const body=target.body||battleCharacterBody(target),clip=KY_VAN_META.clips.bolt;
- const height=Math.max(320,body.height*2.25),scale=height/clip.cellH;
+ const height=Math.max(320,body.height*2.25)*heightFactor,scale=height/clip.cellH;
  // One existing gold/white branching sprite stands above each target. The
  // source is cropped downward at fixed pixel density until the hit marker;
  // ground sparks appear only at contact. No actor travel or rotated fan.
@@ -34,9 +34,11 @@ function kyVanLightningColumn(ctx,frame,target,reveal=1,offsetX=0){
 }
 function kyVanUltimateLightning(ctx,frame,target,reveal){
  const body=target.body||battleCharacterBody(target),spread=Math.max(18,Math.min(36,body.height*.14));
- // Three parallel paths share one target strike, contact clock and impact.
- // Keep the group centered over the head at either viewport scale.
- for(const offsetX of [-spread,0,spread])kyVanLightningColumn(ctx,frame,target,reveal,offsetX);
+ // Uneven heads and gaps break up the repeated parallel silhouette. Scale
+ // each whole sprite uniformly around its foot contact, not by stretching.
+ // Rotate the height order by formation row; keep it stable across frames.
+ const heights=[.78,1,.90],row=Number.isInteger(target.slot)&&target.slot>=0?target.slot%3:0;
+ for(const [i,offsetX]of [-spread,0,spread*.75].entries())kyVanLightningColumn(ctx,frame,target,reveal,offsetX,heights[(i+row)%3]);
 }
 function kyVanLightningImpact(ctx,elapsed,target){
  const clip=KY_VAN_META.clips.impact;if(elapsed<0||elapsed>=clip.durationMs)return;

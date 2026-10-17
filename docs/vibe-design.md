@@ -1,8 +1,8 @@
 # 2026-10-17 — Cụm ba tia Ultimate Kỷ Vân (DRAFT / REVIEW)
 
-Mỗi target Ultimate có ba cột sét song song tại x = tâm thân ±spread và tâm thân; spread = 14% chiều cao thân đã project, giới hạn 18–36 world units. Cả ba giữ cùng độ cao, source density, contact và tail. Một target có một cụm, một impact; wave sau thay cụm cũ. Sáu target ở đợt giữa cho 18 bolt/6 impact. Basic vẫn một tia; nhóm VFX không tạo thêm damage.
+Sau phản hồi owner về ba tia song song quá đều, PR #313 dùng ba đầu tia cao thấp khác nhau: height factors 0.78/1.00/0.90 xoay thứ tự theo hàng slot%3, cố định qua các frame. X = tâm thân + [-1,0,0.75]×spread; spread = 14% chiều cao thân đã project, giới hạn 18–36 world units. Mỗi sprite scale đồng nhất hai chiều quanh foot anchor, giữ một tia giữa đúng tâm; cả ba chung contact và tail. Một target có một cụm, một impact; wave sau thay cụm cũ. Sáu target ở đợt giữa cho 18 bolt/6 impact. Basic vẫn một tia; nhóm VFX không tạo thêm damage.
 
-SFX phát một bản phối đủ tụ lực và ba đợt sét qua audio bus hiện có, chọn file đã bake ×1/×2/×3 từ speed lúc bắt đầu. Không nhân voice theo số tia. [Thiết kế/bằng chứng](qa/ky-van-triple-lightning-20261017.md) có 34 test PASS và preview offline có âm thanh. Baseline `642dd78` đã merge PR #312; bản ba tia còn REVIEW. Các mục bên dưới giữ trạng thái lịch sử.
+SFX phát một bản phối đủ tụ lực và ba đợt sét qua audio bus hiện có, chọn file đã bake ×1/×2/×3 từ speed lúc bắt đầu. Không nhân voice theo số tia. [Thiết kế/bằng chứng](qa/ky-van-triple-lightning-20261017.md) có 34 test PASS, preview offline có âm thanh và ảnh cận đủ ba đầu tia. Baseline `642dd78` đã merge PR #312; bản ba tia còn REVIEW. Các mục bên dưới giữ trạng thái lịch sử.
 
 ---
 
