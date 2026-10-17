@@ -137,6 +137,50 @@ function splusStateView() {
     return false;
   }
 }
+// Cổ Nương authored atlas player. Decode once; fixed foot registration prevents frame jitter.
+const coNuongImages=new Map(),coNuongMotion=new Map(),coNuongImpacts=[];
+const coNuongClips=Object.freeze({
+  idle:['assets/characters/co-nuong/idle.webp',30,8,480,440,100,224,432],
+  basic:['assets/characters/co-nuong/basic.webp',18,6,480,440,4000/18,215,431],
+  ultimate:['assets/characters/co-nuong/ultimate.webp',18,6,480,440,4000/18,228,428],
+  run:['assets/characters/co-nuong/run.webp',18,6,480,440,4000/18,156,423],
+  hit:['assets/characters/co-nuong/hit.webp',18,6,480,440,4000/18,223,424],
+  'fall-die':['assets/characters/co-nuong/fall-die.webp',18,6,480,440,4000/18,278,418],
+  'vfx-basic':['assets/vfx/co-nuong/vfx-basic.webp',48,8,212,162,60,106,81],
+  'vfx-ultimate':['assets/vfx/co-nuong/vfx-ultimate.webp',15,5,200,210,60,100,105],
+  'vfx-parasite':['assets/vfx/co-nuong/vfx-parasite.webp',20,5,273,424,60,136.5,212]
+});
+function coNuongImage(src){
+  if(!coNuongImages.has(src)){const image=new Image();image.decoding='async';image.src=src;coNuongImages.set(src,image);}
+  return coNuongImages.get(src);
+}
+function coNuongAtlas(context,kind,x,y,elapsed,scale=1,mirror=false,once=false){
+  const spec=coNuongClips[kind];if(!spec)return false;
+  const [src,count,cols,w,h,ms,pivot,foot]=spec,image=coNuongImage(src);
+  if(!image.complete||!image.naturalWidth)return false;
+  const tick=Math.max(0,Math.floor(elapsed/ms)),index=once?Math.min(count-1,tick):tick%count;
+  context.save();context.translate(x,y);context.scale(mirror?-scale:scale,scale);
+  context.drawImage(image,(index%cols)*w,Math.floor(index/cols)*h,w,h,-pivot,-foot,w,h);context.restore();
+  return true;
+}
+function coNuongRender(context,unit,time){
+  const motion=coNuongMotion.get(unit.id),elapsed=motion?Math.max(0,time-motion.start):0;
+  if(motion&&elapsed>=motion.duration)coNuongMotion.delete(unit.id);
+  const kind=unit.hp<=0?'fall-die':motion&&elapsed<motion.duration?motion.kind:'idle';
+  const scale=(innerWidth<600?0.25:0.34)*(0.83+(unit.y-290)/1500);
+  coNuongAtlas(context,kind,unit.x,unit.y,kind==='idle'?time:elapsed,scale,unit.team===TEAM_ENEMY,kind!=='idle');
+  for(let i=coNuongImpacts.length-1;i>=0;i--){
+    const fx=coNuongImpacts[i],age=time-fx.start;
+    if(age<0)continue;
+    if(age>=fx.duration){coNuongImpacts.splice(i,1);continue;}
+    coNuongAtlas(context,fx.kind,fx.x,fx.y,age,fx.scale,false,true);
+  }
+  if(unit.hp>0)drawUnitHud(context,unit,time,1);
+}
+function coNuongSound(action){
+  const src=action==='ultimate'?'assets/audio/sfx/co-nuong/tm_bylh_f.wav':'assets/audio/sfx/co-nuong/tm_shyy_c.wav';
+  try{const sound=new Audio(src);sound.volume=0.75;void sound.play().catch(()=>{});}catch(_){}
+}
 async function performSplusAction(actor, action, target) {
   const e=splusCombat(),battleId=state.battleId;
   const linh=typeof isLinhDong==='function'&&isLinhDong(actor);
@@ -152,6 +196,8 @@ async function performSplusAction(actor, action, target) {
     else if(normalized==='ultimate') action='ultimate';
   }
   state.locked=true;state.selectedAction=action;clearTargets();updateActorHud(actor);
+  const coNuong=actor.sourceId==='hero_splus_co_nuong';
+  if(coNuong){coNuongMotion.set(actor.id,{kind:action==='ultimate'?'ultimate':'basic',start:performance.now(),duration:4000});coNuongSound(action);}
   const title=globalThis.SPLUS42.catalog.find(h=>h.id===actor.sourceId)?.actions[action]?.name||action;
   setStatus(`${actor.name} · ${title}`);dom.phaseLabel.textContent=title;
   const presentationTrace=window.__HV_BATTLE_PHASE1_TRACE;
@@ -230,6 +276,7 @@ async function performSplusAction(actor, action, target) {
   void advanceTurn();
 }
 function drawSplusToken(context, unit, time) {
+  if(unit.sourceId==='hero_splus_co_nuong'){coNuongRender(context,unit,time);return;}
   if(typeof isLinhDong==='function'&&isLinhDong(unit)&&typeof drawLinhDongHero==='function'){
     const lift=unit.splusAirborneUntil>time?Math.sin((1-(unit.splusAirborneUntil-time)/1000)*Math.PI)*40:0;
     const depthScale=0.83+(unit.y-290)/1500;
