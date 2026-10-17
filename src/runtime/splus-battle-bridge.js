@@ -243,6 +243,7 @@ async function performSplusAction(actor, action, target) {
   }
   const totals=new Map();let result;splusPresentation=totals;
   presentationTrace?.marker('impact',{actionId:presentationId,targetId:target?.id||null});
+  if(coNuong&&target)coNuongImpacts.push({kind:action==='ultimate'?'vfx-ultimate':'vfx-basic',x:target.x,y:target.y-28,start:performance.now(),duration:action==='ultimate'?900:2880,scale:innerWidth<600?0.48:0.7});
   try{result=e.act(actor.id,action,target?.id);}finally{splusPresentation=null;}
   if(linhAction)linhAction.impactResolved=true;
   if(bachAction)bachAction.impactResolved=true;
