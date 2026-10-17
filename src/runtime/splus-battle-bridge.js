@@ -78,11 +78,7 @@ function splusHeroConfig(raw, index) {
   return {...h,name:kit.name,title:kit.elementName,initial:String(kit.number),archetype:kit.role,roleClass:kit.role,kitVersion:'splus42-v2',skillKit:null,passive:kit.passive.description,passiveIds:[kit.passive.id],basicId:kit.actions.basic.id,basicName:kit.actions.basic.name,basicDetail:kit.actions.basic.description,basicKind:'damage',skillName:kit.actions.skill.name,skillDetail:kit.actions.skill.description,skillKind:['healer','support'].includes(kit.role)?'heal':'damage',ultimateId:kit.actions.ultimate.id,ultimateName:kit.actions.ultimate.name,ultimateDetail:kit.actions.ultimate.description,ultimateKind:'aoe',visualId:kit.id,visualSource:kit.key==='linh_dong'?'linh-dong-authored':kit.key==='bach_dien'?'bach-dien-authored':kit.key==='co_nuong'?'co-nuong-authored':'splus-pending-art'};
 }
 function splusEvent(event) {
-  // A parasite mark is a target-side VFX, not an effect attached to the caster.
-  if(event.type==='status'&&event.effect==='parasite'&&event.targetId){
-    const victim=getUnit(event.targetId);
-    if(victim&&!__hvIsSkipping())coNuongImpacts.push({kind:'vfx-parasite',speed:[...coNuongActive].find(info=>info.actor.id===event.sourceId)?.speed||Math.max(1,Math.min(3,Number(state.speed)||1)),mirror:getUnit(event.sourceId)?.team===TEAM_ENEMY,x:victim.x,y:victim.y-35,start:performance.now(),duration:1200,scale:innerWidth<600?0.36:0.52});
-  }
+  // Persistent parasite art is derived from the combat HUD status, never a timed burst.
   const t=getUnit(event.targetId),a=getUnit(event.sourceId);
   if(t&&event.type==='damage'&&!event.legacyImpact){splusFloater(t,event.amount,false,event.critical);t.hpTween=null;const rec=intelUnit(t);if(rec)rec.damageTaken+=event.amount;const ar=intelUnit(a);if(ar)ar.damage+=event.amount;if(typeof isLinhDong==='function'&&isLinhDong(t)&&t.hp>0&&typeof linhDongActionMs==='function'){const hurtMs=linhDongActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}else if(typeof isBachDien==='function'&&isBachDien(t)&&t.hp>0&&typeof bachDienActionMs==='function'){const hurtMs=bachDienActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}}
   if(t?.sourceId==='hero_splus_co_nuong'&&event.type==='damage'&&t.hp>0)coNuongMotion.set(t.id,{kind:'hit',start:performance.now(),duration:850});
@@ -157,18 +153,18 @@ const coNuongClips=Object.freeze({
   hit:['assets/characters/co-nuong/hit.webp',18,6,480,440,4000/18,223,424],
   'fall-die':['assets/characters/co-nuong/fall-die.webp',18,6,480,440,4000/18,278,418],
   'vfx-basic':['assets/vfx/co-nuong/vfx-basic.webp',48,8,212,162,60,106,81],
-  'vfx-ultimate':['assets/vfx/co-nuong/vfx-ultimate.webp',15,5,200,210,60,100,105],
-  'vfx-parasite':['assets/vfx/co-nuong/vfx-parasite.webp',20,5,273,424,60,136.5,212]
+  'vfx-ultimate':['assets/vfx/co-nuong/vfx-ultimate.webp',15,5,200,210,60,100,101],
+  'vfx-parasite':['assets/vfx/co-nuong/vfx-parasite-smoke.webp',15,5,156,138,60,78,69]
 });
 function coNuongImage(src){
   if(!coNuongImages.has(src)){const image=new Image();image.decoding='async';image.src=src;coNuongImages.set(src,image);}
   return coNuongImages.get(src);
 }
-function coNuongAtlas(context,kind,x,y,elapsed,scale=1,mirror=false,once=false){
+function coNuongAtlas(context,kind,x,y,elapsed,scale=1,mirror=false,once=false,frameIndex=null){
   const spec=coNuongClips[kind];if(!spec)return false;
   const [src,count,cols,w,h,ms,pivot,foot]=spec,image=coNuongImage(src);
   if(!image.complete||!image.naturalWidth)return false;
-  const tick=Math.max(0,Math.floor(elapsed/ms)),index=once?Math.min(count-1,tick):tick%count;
+  const tick=Math.max(0,Math.floor(elapsed/ms)),index=frameIndex==null?(once?Math.min(count-1,tick):tick%count):frameIndex;
   context.save();context.translate(x,y);context.scale(mirror?-scale:scale,scale);
   if(kind.startsWith('vfx-'))context.globalCompositeOperation='screen';
   context.drawImage(image,(index%cols)*w,Math.floor(index/cols)*h,w,h,-pivot,-foot,w,h);context.restore();
@@ -178,17 +174,58 @@ function coNuongRender(context,unit,time){
   const motion=coNuongMotion.get(unit.id),elapsed=motion?Math.max(0,time-motion.start)*(motion.speed||1):0;
   if(motion&&elapsed>=motion.duration&&motion.kind!=='fall-die')coNuongMotion.delete(unit.id);
   const kind=unit.hp<=0?'fall-die':unit.state==='run'?'run':motion&&elapsed<motion.duration?motion.kind:'idle';
-  const scale=(innerWidth<600?0.25:0.34)*(0.83+(unit.y-290)/1500);
+  const scale=typeof battleCharacterScale==='function'&&typeof battleCharacterDepthScale==='function'?battleCharacterScale(unit)*battleCharacterDepthScale(unit):(innerWidth<600?0.25:0.34)*(0.83+(unit.y-290)/1500);
   coNuongAtlas(context,kind,unit.x,unit.y,kind==='idle'?time:elapsed,scale,unit.team===TEAM_ENEMY,kind!=='idle');
   if(unit.hp>0)drawUnitHud(context,unit,time,1);
 }
-// Render AFTER all actors, so impact and parasite never hide behind enemies.
+// Choreography is presentation-only: three blades, two complete out/back cycles each.
+// The inspected 48-cell source contains 16 headings x 3 shimmer frames.
+// Cells 36..38 face right; rotate those cells to the path tangent, never cycle headings.
+function coNuongBody(unit){
+  if(typeof battleCharacterBody==='function')return battleCharacterBody(unit);
+  const height=unit.sourceId==='hero_splus_co_nuong'?409*(innerWidth<600?.25:.34)*(.83+(unit.y-290)/1500):310*(innerWidth<600?.34:.74);
+  return {centerX:unit.x,centerY:unit.y-height/2,footY:unit.y,height};
+}
+function coNuongSwordPose(fx,age,blade){
+  const t=age-blade*120;if(t<0||t>1280)return null;
+  const body=coNuongBody(fx.target),caster=coNuongBody(fx.actor),dir=fx.actor.team===TEAM_ENEMY?-1:1;
+  const origin=fx.origin||{x:caster.centerX+dir*caster.height*.18,y:caster.centerY+caster.height*.02};
+  const near={x:body.centerX-dir*body.height*.38,y:body.centerY+(blade-1)*body.height*.14};
+  const far={x:body.centerX+dir*body.height*.38,y:body.centerY-(blade-1)*body.height*.14};
+  let from=origin,to=near,u=t/360;
+  if(t>=360){const pass=Math.min(3,Math.floor((t-360)/200));from=pass%2?far:near;to=pass%2?near:far;u=Math.min(1,(t-360-pass*200)/200);}
+  return {x:from.x+(to.x-from.x)*u,y:from.y+(to.y-from.y)*u,angle:Math.atan2(to.y-from.y,to.x-from.x),scale:body.height*.52/188,alpha:t>1160?Math.max(0,1-(t-1160)/120):1,frame:36+Math.floor(Math.max(0,t)/60)%3};
+}
+function drawCoNuongParasites(context,time){
+  if(__hvIsSkipping())return;
+  const combat=splusCombat();if(!combat)return;
+  for(const target of units){
+    if(target.hp<=0)continue;
+    const marks=combat.hud(target).filter(mark=>mark.type==='parasite'&&getUnit(mark.sourceId)?.sourceId==='hero_splus_co_nuong');
+    if(!marks.length)continue;
+    const body=coNuongBody(target);
+    // One cloud per victim even with multiple stacks/sources. HUD remains the stack owner.
+    coNuongAtlas(context,'vfx-parasite',body.centerX,body.centerY,time,body.height*.85/114,false,false);
+  }
+}
+// Render AFTER all actors. Follow live target coordinates; no detached screen-space stamps.
 function drawCoNuongImpactOverlay(context,time){
+  drawCoNuongParasites(context,time);
   for(let i=coNuongImpacts.length-1;i>=0;i--){
     const fx=coNuongImpacts[i],age=(time-fx.start)*(fx.speed||1);
     if(age<0)continue;
-    if(__hvIsSkipping()||age>=fx.duration){coNuongImpacts.splice(i,1);continue;}
-    coNuongAtlas(context,fx.kind,fx.x,fx.y,age,fx.scale,!!fx.mirror,true);
+    if(__hvIsSkipping()||(fx.battleId!=null&&fx.battleId!==state.battleId)||age>=fx.duration){coNuongImpacts.splice(i,1);continue;}
+    if(fx.kind==='vfx-basic'){
+      for(let blade=0;blade<3;blade++){
+        const pose=coNuongSwordPose(fx,age,blade);if(!pose)continue;
+        context.save();context.translate(pose.x,pose.y);context.rotate(pose.angle);context.globalAlpha=pose.alpha;
+        coNuongAtlas(context,'vfx-basic',0,0,age,pose.scale,false,true,pose.frame);context.restore();
+      }
+    }else{
+      const body=fx.target?coNuongBody(fx.target):null;
+      // Fixed luminous union y=20..182 (162px), measured across all source frames.
+      coNuongAtlas(context,fx.kind,body?.centerX??fx.x,body?.centerY??fx.y,age,body?body.height/162:fx.scale,!!fx.mirror,true);
+    }
   }
 }
 // Use the existing visual waiter and shared audio bus, with one speed snapshot per cast.
@@ -225,6 +262,11 @@ async function performCoNuongAction(actor,action,target,e,battleId){
     setUnitState(actor,kind==='ultimate'?'ultimate':'attack',4000/speed);
     setStatus(`${actor.name} · ${title}`);dom.phaseLabel.textContent=title;
     if(!await wait(kind==='ultimate'?1420:520))return;
+    if(kind==='basic'&&!__hvIsSkipping()){
+      const victims=action==='basic'&&target?.hp>0?[target]:(e.targets?.(actor,action)||[target]).filter(Boolean);
+      const body=coNuongBody(actor),dir=actor.team===TEAM_ENEMY?-1:1;
+      for(const victim of victims)coNuongImpacts.push({kind:'vfx-basic',battleId,actor,target:victim,origin:{x:body.centerX+dir*body.height*.18,y:body.centerY+body.height*.02},start:performance.now(),duration:1520,speed});
+    }
     if(state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play(cue,{group:'combat',signal:info.abort.signal,playbackRate:speed,maxDelayMs:120});
     if(!await wait(kind==='ultimate'?1780:980)&&!(__hvIsSkipping()&&state.battleId===battleId))return;
     if(state.battleId!==battleId)return;
@@ -232,7 +274,7 @@ async function performCoNuongAction(actor,action,target,e,battleId){
     try{result = e.act(actor.id,action,target?.id);}finally{splusPresentation=null;}
     for(const hit of totals.values()){
       splusFloater(hit.target,hit.amount,hit.healing,hit.critical);
-      if(!hit.healing&&hit.target.team!==actor.team&&!__hvIsSkipping())coNuongImpacts.push({kind:'vfx-'+kind,x:hit.target.x,y:hit.target.y-28,start:performance.now(),duration:kind==='ultimate'?900:2880,speed,mirror:actor.team===TEAM_ENEMY,scale:innerWidth<600?.48:.7});
+      if(kind==='ultimate'&&!hit.healing&&hit.target.team!==actor.team&&!__hvIsSkipping())coNuongImpacts.push({kind:'vfx-ultimate',battleId,target:hit.target,start:performance.now(),duration:900,speed,mirror:actor.team===TEAM_ENEMY});
     }
     if(result.ok){state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);}
     updateTeamCounters();splusStateView();updateActorHud(actor);

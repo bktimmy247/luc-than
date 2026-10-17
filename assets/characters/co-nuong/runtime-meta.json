@@ -213,24 +213,39 @@
         "display": {
           "heightPx": 190
         },
-        "padding": 12
+        "padding": 12,
+        "choreography": {
+          "count": 3,
+          "staggerMs": 120,
+          "flightMs": 360,
+          "passMs": 200,
+          "roundTrips": 2,
+          "headingFrames": [
+            36,
+            37,
+            38
+          ],
+          "origin": "harp",
+          "visualOnly": true
+        }
       },
       "vfx-parasite": {
-        "file": "vfx-parasite.webp",
-        "code": "jgm_110_ryue_e",
+        "file": "vfx-parasite-smoke.webp",
+        "code": "zgm_110_hqps_b",
         "cols": 5,
-        "rows": 4,
-        "frames": 20,
-        "cellW": 273,
-        "cellH": 424,
+        "rows": 3,
+        "frames": 15,
+        "cellW": 156,
+        "cellH": 138,
         "fps": 16.666667,
         "intervalMs": 60,
         "kind": "vfx",
         "blendMode": "screen",
         "display": {
-          "heightPx": 260
+          "bodyHeightRatio": 0.85
         },
-        "padding": 12
+        "padding": 12,
+        "lifetime": "combat parasite status"
       },
       "vfx-ultimate": {
         "file": "vfx-ultimate.webp",
@@ -245,7 +260,10 @@
         "kind": "vfx",
         "blendMode": "screen",
         "display": {
-          "heightPx": 230
+          "bodyHeightRatio": 1,
+          "sourceContentHeight": 162,
+          "pivotY": 101,
+          "measurement": "union of screen-visible source pixels (RGB max * alpha / 255 > 12), y=20..182 across 15 frames; fixed scale, no frame fitting"
         },
         "padding": 12
       }

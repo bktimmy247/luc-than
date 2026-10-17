@@ -565,3 +565,7 @@ Continuation at 340c6eb on verified main fac1d5f. Replaced independent Cổ Nư�
 
 Delivery correction: automatic approval review rejected GitHub create_tree for insufficient explicit authorization to upload the source/docs payload. No remote commit/ref update succeeded, no CI triggered. Local patch only; ask owner for explicit push authorization to PR314, not merge permission.
 Owner subsequently explicitly approved pushing the prepared patch to PR314 (2026-10-18). Merge remains out of scope; remote CI and browser validation remain separate gates.
+
+## 2026-10-18 — Owner corrected Cổ Nương sword/smoke/Ultimate choreography
+
+Prior patch misunderstood Basic VFX as a stationary impact. Implemented three staggered harp-origin swords with two full out/back passes each, right-facing atlas shimmer group rotated to path; no additional damage or parasite stacks. Replaced star-like parasite art with Cổ Mộ purple cloud zgm_110_hqps_b, loops while actual own parasite status exists. Ultimate scales to target body using fixed luminous source bounds. Cổ Nương renderer shares body scale with launch projection. 24 focused tests pass, including real domain stack/HP-damage/Ultimate removal. Offline motion study and provenance: docs/qa/co-nuong-choreography-20261018/. Actual instrument attachment/full-game/device validation still pending; keep PR314 draft. Owner authorized push, no merge.

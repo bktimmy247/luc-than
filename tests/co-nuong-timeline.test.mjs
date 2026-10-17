@@ -15,7 +15,7 @@ function fixture(speed=1,sound=true){
  combatPresentationProfileFor:()=> 'ranged',COMBAT_PRESENTATION_STANDARD:{profiles:{ranged:{}}},approachPoint:()=>({}),weaponFlightDuration:()=>100,TIMING:{windup:200,turnRest:100},queueChargeEffect:()=>calls.push({type:'fallback'}),queueWeaponAnticipation(){},playActionSound(){},launchWeaponEffect:async()=>{calls.push({type:'fallback'});return true;},triggerImpactPresentation:()=>calls.push({type:'fallback'})};
  context.globalThis=context;context.SPLUS42={catalog:[{id:actor.sourceId,actions:{basic:{name:'basic'},ultimate:{name:'ult'}}}]};
  vm.createContext(context);vm.runInContext(source,context);
- context.engine={act:()=>{hits.push(now);for(const t of foes)vm.runInContext(`splusFloater(getUnit('${t.id}'),10)`,context);return {ok:true};}};
+ context.engine={hud:()=>[],act:()=>{hits.push(now);for(const t of foes)vm.runInContext(`splusFloater(getUnit('${t.id}'),10)`,context);return {ok:true};}};
  vm.runInContext('splusCombat=()=>engine;splusStateView=()=>{};',context);
  return {context,actor,foes,calls,hits,state,run:action=>context.performSplusAction(actor,action,foes[0]),effects:()=>vm.runInContext('coNuongImpacts',context),setSkip:()=>{skip=true;}};
 }
@@ -44,4 +44,16 @@ test('real combat domain: Basic single, Skill front row, Ultimate all enemies',a
   const impact=f.effects().filter(x=>x.kind==='vfx-'+(action==='ultimate'?'ultimate':'basic'));assert.equal(impact.length,hurt.length);
   assert.equal(f.state.actionCount,1);
  }
+});
+
+test('real parasite status owns smoke; shield-only hits add no mark and Ultimate consumes own marks',async()=>{
+ const {createSplusCombat}=await import('../src/domain/combat/splus-mechanics.mjs');
+ const f=fixture();for(const [i,u] of [f.actor,...f.foes].entries())Object.assign(u,{sourceId:i?'hero_splus_co_trong':u.sourceId,slot:i?i-1:0,hp:100000,maxHp:100000,atk:100,def:10,energy:100,accuracy:100,evasion:0,crit:0});
+ const e=createSplusCombat({units:[f.actor,...f.foes],mutate:true,rng:()=>.99,onEvent:event=>f.context.splusEvent(event)});e.start();f.context.engine=e;
+ f.foes[0].shield=10000;await f.run('basic');assert.equal(e.hud(f.foes[0]).filter(x=>x.type==='parasite').length,0);
+ f.foes[0].shield=0;for(let i=0;i<4;i++)await f.run('basic');
+ const marks=e.hud(f.foes[0]).filter(x=>x.type==='parasite');assert.equal(marks.length,1);assert.equal(marks[0].stacks,3);assert.equal(marks[0].remainingRounds,3);
+ let images=0;const ctx={save(){},restore(){},translate(){},scale(){},drawImage(){images++;}};
+ f.context.drawCoNuongParasites(ctx,100000);assert.equal(images,1,'clock alone cannot expire a three-round mark');
+ f.actor.energy=100;await f.run('ultimate');assert.equal(e.hud(f.foes[0]).filter(x=>x.type==='parasite').length,0);images=0;f.context.drawCoNuongParasites(ctx,100001);assert.equal(images,0);
 });
