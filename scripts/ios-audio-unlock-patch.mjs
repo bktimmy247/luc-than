@@ -33,7 +33,7 @@ const manager = String.raw`<script id="honviet-ios-audio-unlock">
   }
   configurePlaybackSession();
   const AC=window.AudioContext||window.webkitAudioContext;
-  let ctx=window.__HV_EARLY_CTX||null, unlocked=false;
+  let ctx=window.__HV_EARLY_CTX||null, unlocked=false, hasRun=false, recoveryPending=null;
   try{
     if(!ctx&&AC)ctx=new AC();
     window.__HV_EARLY_CTX=ctx;
@@ -91,6 +91,7 @@ const manager = String.raw`<script id="honviet-ios-audio-unlock">
     const settled=()=>{
       const wasUnlocked=unlocked;
       unlocked=c.state==='running';
+      if(unlocked)hasRun=true;
       document.documentElement.dataset.audioUnlocked=unlocked?'1':'0';
       if(unlocked){
         if(!wasUnlocked)voiceUrls.forEach(u=>decode(u).catch(()=>{}));
@@ -212,6 +213,21 @@ const manager = String.raw`<script id="honviet-ios-audio-unlock">
   const getMusic=()=>musicCurrent;
   window.HonVietAudio={unlock,playVoice,beginCombat,stopCombat,playMusic,stopMusic,setMusicVolume,music:getMusic,musicRequest:()=>musicIntent?.src||null,preload:(u)=>decode(u),isUnlocked:()=>unlocked&&ctx?.state==='running',context:()=>getCtx()};
 
+  // An output interruption can happen while the battle remains visible. Recover
+  // the existing device once per event, without replacing the page or music.
+  // A failed resume must not erase the ability to retry on foreground/gesture.
+  function recoverAudio(){
+    if(!hasRun||document.visibilityState!=='visible'||!ctx||ctx.state==='closed')return;
+    if(recoveryPending)return recoveryPending;
+    recoveryPending=unlock().finally(()=>{recoveryPending=null;});
+    return recoveryPending;
+  }
+  ctx?.addEventListener?.('statechange',()=>{
+    unlocked=ctx.state==='running';
+    document.documentElement.dataset.audioUnlocked=unlocked?'1':'0';
+    if(ctx.state==='interrupted'||ctx.state==='suspended')void recoverAudio();
+  });
+
   // Keep unlocking on every gesture until the context is running. Full-page
   // battle.html on iOS often misses the original Xuất chiến tap.
   const firstGesture=()=>{
@@ -228,7 +244,7 @@ const manager = String.raw`<script id="honviet-ios-audio-unlock">
   // Resume again after iOS returns from background / tab switch.
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='visible'){
-      if(unlocked)void unlock();
+      void recoverAudio();
       try{const p=window.__HV_BATTLE_BGM?.play?.();p?.catch?.(()=>{});}catch(_e){}
     }
   });
@@ -266,5 +282,6 @@ battle=battle.replace(/function playLucAnhUltimateVoice\(\)\{[\s\S]*?\}\s*(?=fun
 `);
 writeFileSync(battlePath,battle);
 console.log('iOS audio unlock on first real interaction applied; no blocking gate');
+
 
 

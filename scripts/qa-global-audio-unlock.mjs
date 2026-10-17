@@ -47,6 +47,20 @@ for(const [profile,width,height] of [['desktop',1280,800],['iphone-path',390,844
    assert.equal(entry.cache.suspended,true);assert.equal(entry.cache.entries,0);
    if(profile==='iphone-path')assert.ok(Number(entry.released)>0);
    assert.ok(entry.sfx.length>0);assert.ok(entry.audio.pcm.some(p=>p.music?.includes('bgm-combat-')&&p.peak>0));
+   // Real Chromium suspension exercises statechange without a tab change or
+   // another gesture. The WebKit-only interrupted state is covered in Node;
+   // neither check simulates a physical device process crash.
+   entry.recovery=[];
+   for(let interruption=0;interruption<2;interruption++){
+    await page.evaluate(`(async()=>{const w=${frame},c=HonVietAudio.context();window.__recoveryBefore={c,track:HonVietAudio.music(),child:w,document:w.document,time:c.currentTime,count:w.__HON_VIET__.getState().actionCount};await c.suspend();})()`);
+    await page.wait('HonVietAudio.context().state===\"running\"&&HonVietAudio.context().currentTime>__recoveryBefore.time',5000);
+    const recovered=await page.evaluate(`(()=>{const w=${frame},b=__recoveryBefore;return {sameContext:HonVietAudio.context()===b.c,sameTrack:HonVietAudio.music()===b.track,sameDocument:w===b.child&&w.document===b.document,gestures:__audioProbe.gestures,contexts:__audioProbe.contexts.length,active:w.HonVietSfx.isBattleActive()};})()`);
+    assert.equal(recovered.sameContext,true);assert.equal(recovered.sameTrack,true);assert.equal(recovered.sameDocument,true);
+    assert.equal(recovered.gestures,1);assert.equal(recovered.contexts,1);assert.equal(recovered.active,true);
+    // Separate events respect the existing per-event 70 ms SFX throttle.
+    recovered.sfx=await page.evaluate(`${frame}.HonVietSfx.play(${JSON.stringify(interruption?'select':'ui')},{group:'ui'})`);assert.equal(recovered.sfx,true);
+    entry.recovery.push(recovered);
+   }
    await shot('battle-'+cycle);
    await page.evaluate(`${frame}.document.getElementById('embeddedSkipButton').click()`);
    await page.wait(`${frame}.__HON_VIET__.getState().mode==='result'`,100000);
@@ -66,3 +80,4 @@ for(const [profile,width,height] of [['desktop',1280,800],['iphone-path',390,844
  finally{await page.close();await browser.close();}
 }
 report.ok=report.runs.every(r=>r.ok);console.log('GLOBAL_AUDIO_REPORT:'+JSON.stringify(report));if(!report.ok)process.exitCode=1;
+
