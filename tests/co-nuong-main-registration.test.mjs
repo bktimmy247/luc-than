@@ -47,3 +47,27 @@ test('Build patch rejects duplicate installation or an unexpected owner shape',(
   assert.throws(()=>patchCoNuongMainIndex(patched),/CO_NUONG_ALREADY_PATCHED/);
   assert.throws(()=>patchCoNuongMainIndex(fixture.replace('let P=null, MEMORY_ONLY=false;','')),/CO_NUONG_MAIN_ANCHOR/);
 });
+
+test('Cổ Nương registration survives save-contract-v1 migration header injection',()=>{
+  const liveFixture=fixture.replace(
+    'function migrateSave(p){',
+    [
+      'function validateSaveObject(p){return {ok:!!p?.heroes};}',
+      'function buildRecoveryPlayer(){return {heroes:{}};}',
+      'function migrateSaveObject(p){return {...p};}',
+      'function migrateSave(p){',
+      ' const saveValidation=validateSaveObject(p);',
+      ' if(!saveValidation.ok) return buildRecoveryPlayer(saveValidation);',
+      ' p = migrateSaveObject(p);'
+    ].join('\\n')
+  );
+  const patched=patchCoNuongMainIndex(liveFixture);
+  const migrate=vm.runInNewContext(patched+'\\n globalThis.migrate=migrateSave; migrate;', {});
+  const save={heroes:{ong_hang_pho:{owned:true,level:12,stars:3}},flags:{unrelated:true},gold:567};
+  const next=migrate(save);
+  assert.equal(next.heroes.co_nuong.owned,true);
+  assert.equal(next.heroes.ong_hang_pho.level,12);
+  assert.equal(next.flags.unrelated,true);
+  assert.equal(next.gold,567);
+  assert.ok(patched.indexOf('p = migrateSaveObject(p);') < patched.indexOf('coNuongStarter20261018'));
+});

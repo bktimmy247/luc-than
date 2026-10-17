@@ -42,7 +42,8 @@ export function patchCoNuongMainIndex(input){
   html=once(html,'let P=null, MEMORY_ONLY=false;',registration+'let P=null, MEMORY_ONLY=false;');
   const init='const heroes={}; for(const id in DATA.heroes) heroes[id]={owned:false,level:1,stars:1};';
   html=once(html,init,init+'\n  heroes.co_nuong.owned=true;');
-  const migrate='function migrateSave(p){ for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,stars:1};';
+  // Save contract injects validation at migrateSave() entry; anchor after the hero-state fill.
+  const migrate='for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,stars:1};';
   html=once(html,migrate,migrate+'\n  if(!p.flags?.coNuongStarter20261018){p.heroes.co_nuong.owned=true;p.flags=p.flags||{};p.flags.coNuongStarter20261018=true;}');
   const roster='const OFFICIAL_ROSTER_12_IDS=Object.freeze(';
   const index=html.indexOf(roster),end=index>=0?html.indexOf(');',index):-1;
