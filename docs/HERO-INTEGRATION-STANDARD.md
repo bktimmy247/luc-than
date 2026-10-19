@@ -19,6 +19,7 @@ Trước đây, mỗi lần thêm tướng mới thì các lỗi dưới đây l
 | Trận đứng hình tới lượt tướng mới | Hàm chọn mục tiêu trả về `[x, undefined]`, làm crash HUD | Có test chọn mục tiêu; runtime tự bỏ lượt rõ ràng, không treo khóa |
 | Màn Tướng mờ | Màn chi tiết phóng to ảnh trong trận (đã bị giảm kích thước) | Ảnh `detail` riêng ở độ phân giải gốc |
 | Màn Victory không phải tướng mới | Màn kết quả có danh sách diễn hoạt khai tay | Màn kết quả tự lấy mọi tướng có `hero.json` |
+| Lúc chạy ra Victory bé hơn lúc đứng idle | Clip chạy sải bước dài làm khung bao phủ rộng, khi ép vào ô thì nhân vật bị nhỏ hơn clip idle | Khai báo `battle.victory.runVisualScale = chiều_cao_idle / chiều_cao_run` trong `hero.json` để cân bằng 100% |
 
 ---
 
@@ -127,6 +128,29 @@ Thêm `detail: {file, frames, cols, cellW, cellH, durationMs, atlasWidth, atlasH
 
 Thêm landmark vào `src/domain/hero/roster-portrait.mjs` theo dạng `[mắtX%, mắtY%, bề rộng má%]`, đo trên chính `avatar.webp`. Quy chuẩn ở `docs/ROSTER-PORTRAIT-STANDARD.md`.
 
+### 5.5 Cân bằng kích thước màn Victory (Run → Idle)
+
+Khi tướng làm MVP ở màn Victory, nhân vật sẽ chạy từ mép màn hình vào giữa (`canvas.run`), sau đó ẩn canvas chạy và hiện canvas đứng thở (`canvas.idle`).
+- Nếu clip chạy gốc có nhân vật sải bước dài hoặc vung vũ khí rộng, thuật toán đóng gói sẽ phải thu nhỏ toàn bộ khung hình để nhét vừa ô. Khi đó nhân vật lúc chạy sẽ thấp hơn nhân vật lúc đứng idle.
+- Hậu quả: Lúc chạy vào nhân vật bé tí, đến khi dừng lại chuyển sang idle thì đùng một cái to vọt lên (như trường hợp Khaos bị lệch tới 35%).
+- **Cách xử lý:**
+  1. Dùng script đo chiều cao nhân vật bên trong ô `run` và ô `idle` (đo trên alpha > 20):
+     ```python
+     # Đo chiều cao trung bình nhân vật bên trong ô (pixels)
+     hRun = measure_alpha(run_cell)    # ví dụ: 106 px (chiếm 48.1% ô)
+     hIdle = measure_alpha(idle_cell)  # ví dụ: 143 px (chiếm 65.0% ô)
+     scale = round(hIdle / hRun, 2)    # 143 / 106 = 1.35
+     ```
+  2. Khai báo vào `hero.json`:
+     ```json
+     "battle": {
+       "victory": {
+         "runVisualScale": 1.35
+       }
+     }
+     ```
+  3. Màn Victory tự động nhân `runVisualScale` khi vẽ canvas chạy và bám chân đáy sàn. Khi chạy xong chuyển sang idle, kích thước và vị trí chân sẽ khớp nhau từng pixel mà không bị giật to/bé.
+
 ---
 
 ## 6. Luật combat (domain)
@@ -185,7 +209,7 @@ Chạy `npm run build` rồi `node scripts/preview-with-api.mjs` (PORT tùy ch�
 | Màn chi tiết | Idle động, **nét**, đủ 3 chiêu |
 | Bày trận | Thân đúng cỡ, chân chạm đất, đúng hướng hai phe |
 | Trong trận | Idle, đánh thường, tuyệt kỹ, bị đánh, ngã; VFX đúng chỗ; trận không treo |
-| Victory / Defeat | MVP chạy vào rồi idle bằng chính hình tướng; Defeat ngã một lần rồi giữ |
+| Victory / Defeat | MVP chạy vào rồi idle bằng chính hình tướng; lúc chạy và lúc dừng idle cùng kích thước (không bị giật to/bé); Defeat ngã một lần rồi giữ |
 | Giả lập iPhone | DevTools: UA iPhone, CPU chậm 4×, mạng Fast 4G. Không có thông báo "Không tải đủ hình", không có thẻ trắng |
 
 Trong trận, mở console của iframe trận để xem:
@@ -218,5 +242,6 @@ Script dùng GraphQL `createCommitOnBranch` (cần `gh` đã đăng nhập), chi
 - [ ] `hero.json`, `runtime-meta.json`, `presentation.json`, landmark avatar
 - [ ] Domain: `AUTHORED_KITS` + `AUTHORED_HIT` + mô tả profile + bỏ luật cũ
 - [ ] Test mới; `npm test` không thêm fail so với `main`
-- [ ] Kiểm game thật đủ 6 bước ở mục 9, kể cả giả lập iPhone
+- [ ] Đo chiều cao nhân vật trong ô `run` vs `idle`, đặt `runVisualScale` nếu có độ lệch
+- [ ] Kiểm game thật đủ 6 bước ở mục 9, kể cả giả lập iPhone và màn Victory chuyển tiếp mượt
 - [ ] PR có ảnh bằng chứng, danh sách phần chưa kiểm, Vercel preview deploy thành công
