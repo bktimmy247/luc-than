@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LUC_ANH_IDLE_BATTLE } from '../src/domain/character/luc-anh-idle.mjs';
+import { loadAuthoredHeroes } from './authored-hero-install.mjs';
 
 const out = join(process.cwd(), 'dist');
 const battlePath = join(out, 'battle.html');
@@ -61,7 +62,23 @@ function beAnMotion(){
  const make=key=>{const c=m.clips[key];return {...c,ms:1000/24,pages:c.pages.map(p=>({...p,src:'assets/characters/be-an/'+p.file,ms:1000/24}))};};
  return {aliases:['be_an','be-an','hero_splus_be_an'],run:{...make('run'),playbackRate:1},idle:make('idle'),fall:make('fall-die')};
 }
+// Every hero described by assets/characters/<slug>/hero.json gets its Victory/Defeat motion here
+// automatically (Victory showed a generic portrait for Khaos, 19/10/2026). Idle uses the
+// full-resolution detail atlas when shipped; run/fall use the battle atlases.
+function authoredResultMotions(){
+ const out={};
+ for(const {hero,meta,base} of loadAuthoredHeroes(process.cwd())){
+  const make=key=>{const c=meta.clips[key];return {...c,ms:c.durationMs/c.frames,pages:c.pages.map(p=>({...p,src:base+p.file,ms:c.durationMs/c.frames}))};};
+  const d=meta.detail;
+  const idle=d?{frames:d.frames,cols:d.cols,cellW:d.cellW,cellH:d.cellH,durationMs:d.durationMs,pageFrames:d.frames,ms:d.durationMs/d.frames,
+    pivot:meta.clips.idle.pivot*d.cellW/meta.clips.idle.cellW,foot:meta.clips.idle.foot*d.cellH/meta.clips.idle.cellH,
+    pages:[{file:d.file,src:base+d.file,cols:d.cols,frames:d.frames,ms:d.durationMs/d.frames}]}:make('idle');
+  out[hero.id]={aliases:[hero.id,hero.slug,hero.sourceId],run:{...make('run'),playbackRate:1},idle,fall:make('fall-die')};
+ }
+ return out;
+}
 const manifest = {
+  ...authoredResultMotions(),
   be_an:beAnMotion(),
   co_nuong:newHeroMotion('co-nuong'),
   hong_thuong:newHeroMotion('hong-thuong'),
