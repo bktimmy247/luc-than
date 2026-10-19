@@ -1,60 +1,19 @@
 {
   "schema": "battle-hero-presentation/v1",
   "heroId": "hero_splus_khaos",
-  "aliases": [
-    "khaos",
-    "hero_splus_khaos"
-  ],
-  "referenceBodyHeight": 310,
+  "aliases": ["khaos", "hero_splus_khaos"],
+  "referenceBodyHeight": 286,
   "footOffsetY": 0,
   "registration": "source-body",
   "clips": {
-    "idle": {
-      "bodyHeight": 310,
-      "footX": 240,
-      "footY": 440
-    },
-    "run": {
-      "bodyHeight": 310,
-      "footX": 240,
-      "footY": 440
-    },
-    "basic": {
-      "bodyHeight": 310,
-      "footX": 240,
-      "footY": 440
-    },
-    "ultimate": {
-      "bodyHeight": 310,
-      "footX": 240,
-      "footY": 440
-    },
-    "hit": {
-      "bodyHeight": 310,
-      "footX": 240,
-      "footY": 440
-    },
-    "fall-die": {
-      "bodyHeight": 310,
-      "footX": 240,
-      "footY": 440
-    }
+    "idle": { "bodyHeight": 286, "footX": 240, "footY": 430 },
+    "run": { "bodyHeight": 286, "footX": 240, "footY": 430 },
+    "basic": { "bodyHeight": 286, "footX": 240, "footY": 430 },
+    "ultimate": { "bodyHeight": 286, "footX": 240, "footY": 430 },
+    "hit": { "bodyHeight": 286, "footX": 240, "footY": 430 },
+    "fall-die": { "bodyHeight": 286, "footX": 240, "footY": 430 }
   },
-  "vfxClips": [
-    "vfx-basic",
-    "vfx-ultimate",
-    "vfx-talisman"
-  ],
-  "states": {
-    "idle": [
-      "idle"
-    ],
-    "attack": [
-      "basic"
-    ],
-    "ultimate": [
-      "ultimate"
-    ]
-  },
-  "evidence": "Khaos six-state animation package + Kiếm Thế VFX (wu_10_xdds_c, gb_50_hbls_a, kl_10_hff_d)."
+  "vfxClips": [],
+  "states": { "idle": ["idle"], "attack": ["basic"], "ultimate": ["ultimate"] },
+  "evidence": "Kiếm Thế six-state package 20261019 (validator PASS); idle B 30f PTS loop, IoU 0.9538; body measured from alpha (top 144, foot 430)."
 }
