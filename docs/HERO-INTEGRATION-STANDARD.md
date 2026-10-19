@@ -100,6 +100,7 @@ assets/audio/sfx/<slug>/    WAV
 | `art.portrait` | Đường dẫn avatar |
 | `vfxBase` / `vfxMeta` | `assets/vfx/<slug>/` và `provenance.json` |
 | `battle.tempo` | Hệ số tốc độ phát clip cho `basic` / `ultimate` |
+| `battle.victory.runVisualScale` | Tỉ lệ phóng to cho clip chạy ở màn Victory (mặc định 1). Nếu clip chạy gốc có nhân vật nhỏ hơn idle (ví dụ Khaos chạy chỉ chiếm 48% chiều cao ô trong khi idle chiếm 65%), đặt hệ số này = 1.35 để lúc chạy vào và lúc dừng idle có đúng cùng kích thước |
 | `battle.actions.basic/ultimate` | `clip`, các mốc **ms trên clip gốc**: `release`, `hits[]`, `vfxEnd`, `recovery` (release ≤ hits ≤ recovery ≤ độ dài clip) |
 | `…projectile` | `{vfx, from:[tỉ lệ ngang, tỉ lệ cao so với thân], scale}`: bay từ tay tới mục tiêu |
 | `…impact` / `…area` | `{vfx, anchor:"body", scale}`: nổ tại mục tiêu / phủ từng địch |
