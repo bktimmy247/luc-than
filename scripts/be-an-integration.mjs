@@ -39,8 +39,8 @@ export function patchBeAnHost(input,meta){
  s=once(s,'function preparationSpriteFor(pick, time) {','Object.assign(spriteSpecs,{be_an:'+JSON.stringify(beAnCampaignDescriptor(meta,'idle'))+'});\nObject.assign(preparationIdlePacks,{be_an:'+JSON.stringify(beAnIdlePages(meta))+'});\nfunction preparationSpriteFor(pick, time) {');
  s=once(s,'function frameAt(spec, time) {','Object.assign(runSpecs,{be_an:'+JSON.stringify(beAnCampaignDescriptor(meta,'run'))+'});\nObject.assign(farmAttackSpecs,{be_an:'+JSON.stringify(beAnCampaignDescriptor(meta,'basic'))+'});\nfunction frameAt(spec, time) {');
  s=once(s,"if(id==='bach_dien'){ startBachDienDetailIdle(); }","if(id==='bach_dien'){ startBachDienDetailIdle(); }\nif(id==='be_an')startBeAnDetailIdle();");
- s=once(s,"id==='bach_dien'?'<canvas id=","id==='be_an'?'<canvas id=\"beAnDetailIdle\" width=\""+meta.clips.idle.cellW+"\" height=\""+meta.clips.idle.cellH+"\" aria-label=\"Bé An idle\"></canvas>':id==='bach_dien'?'<canvas id=");
- s=once(s,'function startBachDienDetailIdle(){',`const BE_AN_META_DETAIL=${JSON.stringify({cellW:meta.clips.idle.cellW,cellH:meta.clips.idle.cellH,cols:meta.clips.idle.pages[0].cols||meta.clips.idle.cols,frames:meta.clips.idle.frames,durationMs:meta.clips.idle.durationMs,src:'assets/characters/be-an/'+meta.clips.idle.pages[0].file})};
+ s=once(s,"id==='bach_dien'?'<canvas id=","id==='be_an'?'<canvas id=\"beAnDetailIdle\" width=\""+(meta.detail||meta.clips.idle).cellW+"\" height=\""+(meta.detail||meta.clips.idle).cellH+"\" aria-label=\"Bé An idle\"></canvas>':id==='bach_dien'?'<canvas id=");
+ s=once(s,'function startBachDienDetailIdle(){',`const BE_AN_META_DETAIL=${JSON.stringify(meta.detail?{cellW:meta.detail.cellW,cellH:meta.detail.cellH,cols:meta.detail.cols,frames:meta.detail.frames,durationMs:meta.detail.durationMs,src:'assets/characters/be-an/'+meta.detail.file}:{cellW:meta.clips.idle.cellW,cellH:meta.clips.idle.cellH,cols:meta.clips.idle.pages[0].cols||meta.clips.idle.cols,frames:meta.clips.idle.frames,durationMs:meta.clips.idle.durationMs,src:'assets/characters/be-an/'+meta.clips.idle.pages[0].file})};
  function startBeAnDetailIdle(){
  cancelAnimationFrame(_lucDetailRaf);const cv=document.getElementById('beAnDetailIdle');if(!cv)return;
  const cellW=BE_AN_META_DETAIL.cellW,cellH=BE_AN_META_DETAIL.cellH,ctx=cv.getContext('2d');
@@ -50,7 +50,7 @@ export function patchBeAnHost(input,meta){
  function tick(){if(!cv.isConnected){image.src='';return;}const frame=Math.floor((performance.now()-start)*rate)%BE_AN_META_DETAIL.frames;if(image.complete&&image.naturalWidth){ctx.clearRect(0,0,cellW,cellH);ctx.imageSmoothingQuality='high';ctx.drawImage(image,(frame%cols)*cellW,Math.floor(frame/cols)*cellH,cellW,cellH,0,0,cellW,cellH);}_lucDetailRaf=requestAnimationFrame(tick);}tick();
  }
  function startBachDienDetailIdle(){`);
- s=once(s,'</head>','<style>#hdBody .hstage[data-hero-id="be_an"]{position:relative!important;padding-top:420px!important}#hdBody .hstage[data-hero-id="be_an"]>.hsava{display:none!important}#beAnDetailIdle{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:600px;height:auto;aspect-ratio:1056/672;max-width:none;pointer-events:none}</style></head>');
+ s=once(s,'</head>','<style>#hdBody .hstage[data-hero-id="be_an"]{position:relative!important;padding-top:420px!important}#hdBody .hstage[data-hero-id="be_an"]>.hsava{display:none!important}#beAnDetailIdle{position:absolute;top:20px;left:50%;transform:translateX(-50%);width:600px;height:auto;aspect-ratio:11/7;max-width:none;pointer-events:none}</style></head>');
  return s;
 }
 export function installBeAn(root){

@@ -64,6 +64,12 @@ export async function doctorSource(root) {
       const r = await checkAtlas(root, p.src, { ...p, cellW: c.cellW, cellH: c.cellH }, fail, `${label}/${key}`);
       if (r) peak = Math.max(peak, r.bytes);
     }
+    if (meta.detail) {
+      const r = await checkAtlas(root, entry.base + meta.detail.file, { atlasWidth: meta.detail.atlasWidth, atlasHeight: meta.detail.atlasHeight, cols: meta.detail.cols, cellW: meta.detail.cellW, cellH: meta.detail.cellH }, () => {}, `${label}/detail`);
+      // Host-page only (one hero on screen): 32 MiB, not the battle working-set limits.
+      if (r && r.bytes > 32 * 1024 * 1024) fail(`${label}: detail atlas ${(r.bytes / 1048576).toFixed(1)} MiB > 32 MiB`);
+      if (!/-[0-9a-f]{8}\.webp$/.test(meta.detail.file)) fail(`${label}: detail atlas must be content-hash named`);
+    }
     if (!existsSync(join(root, hero.art.portrait))) fail(`${label}: missing portrait ${hero.art.portrait}`);
     for (const [cue, file] of Object.entries(hero.sfx || {})) if (!existsSync(join(root, 'assets/audio/sfx', file))) fail(`${label}: SFX ${cue} file missing assets/audio/sfx/${file}`);
     for (const kind of ['basic', 'ultimate']) {
@@ -97,7 +103,7 @@ export async function doctorSource(root) {
   authoredSfxMap(heroes);
   for (const slug of BUDGET_ENFORCED_LEGACY) {
     const dir = join(root, 'assets/characters', slug);
-    for (const name of readdirSync(dir).filter(n => n.endsWith('.webp') && !/campaign|^avatar|^card/.test(n))) await checkAtlas(root, `assets/characters/${slug}/${name}`, null, fail, slug);
+    for (const name of readdirSync(dir).filter(n => n.endsWith('.webp') && !/campaign|^avatar|^card|^detail-/.test(n))) await checkAtlas(root, `assets/characters/${slug}/${name}`, null, fail, slug);
   }
   return { errors, report, heroes };
 }

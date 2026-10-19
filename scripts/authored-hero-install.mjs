@@ -128,8 +128,12 @@ export function patchAuthoredHost(input, heroes) {
     if (d.clips.run) run[hero.id] = campaignDescriptor(d, 'run');
     if (d.clips.basic) farm[hero.id] = campaignDescriptor(d, 'basic');
     ids[hero.sourceId] = hero.id;
-    const c = d.clips.idle;
-    detail[hero.id] = { src: c.pages[0].src, cols: c.pages[0].cols, frames: c.frames, cellW: c.cellW, cellH: c.cellH, durationMs: c.durationMs, name: hero.host.name };
+    // Hero-detail shows one hero on the host page: use the full-resolution detail atlas when present
+    // (battle atlases are budget-scaled and looked blurry when enlarged here).
+    const c = d.clips.idle, full = heroes[i].meta.detail;
+    detail[hero.id] = full
+      ? { src: heroes[i].base + full.file, cols: full.cols, frames: full.frames, cellW: full.cellW, cellH: full.cellH, durationMs: full.durationMs, name: hero.host.name }
+      : { src: c.pages[0].src, cols: c.pages[0].cols, frames: c.frames, cellW: c.cellW, cellH: c.cellH, durationMs: c.durationMs, name: hero.host.name };
   }
   const list = Object.keys(data);
   let s = once(input, 'let P=null, MEMORY_ONLY=false;',

@@ -661,5 +661,16 @@
   "budget": {
     "reason": "iOS battle working set: idle page <= 8 MiB, any page <= 12 MiB (hero:doctor)",
     "date": "2026-10-19"
+  },
+  "detail": {
+    "file": "detail-8bded80b.webp",
+    "frames": 30,
+    "cols": 6,
+    "cellW": 528,
+    "cellH": 336,
+    "durationMs": 2833.333,
+    "atlasWidth": 3168,
+    "atlasHeight": 1680,
+    "note": "hero-detail screen only (full resolution); battle uses clips.idle"
   }
 }
