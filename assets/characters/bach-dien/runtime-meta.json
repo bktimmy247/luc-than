@@ -123,7 +123,7 @@
       "cols": 6,
       "cellW": 240,
       "cellH": 220,
-      "durationMs": 4000,
+      "durationMs": 2000,
       "pageFrames": 18,
       "pivot": {
         "x": 120,
@@ -147,7 +147,7 @@
       "atlasWidth": 1440,
       "atlasHeight": 660,
       "decodedBytes": 3801600,
-      "ms": 222.22222222222223,
+      "ms": 111.11111111111111,
       "registration": {
         "scale": 1,
         "offsetX": 0,
@@ -397,8 +397,8 @@
       "atlasHeight": 660,
       "decodedBytes": 3801600,
       "sha256": "94500b4ccb8447c3050c0356a5b7abeeb74f1d2d710c2c6c820b6a5c9721c64f",
-      "durationMs": 1800,
-      "ms": 100.0,
+      "durationMs": 1300,
+      "ms": 72.22222222222223,
       "loop": false,
       "pivot": {
         "x": 120,
@@ -416,7 +416,8 @@
           "sha256": "94500b4ccb8447c3050c0356a5b7abeeb74f1d2d710c2c6c820b6a5c9721c64f"
         }
       ],
-      "source": "vfxultibd---da1ca516-030d-4134-b440-fc5efb60f398.mp4"
+      "source": "vfxultibd---da1ca516-030d-4134-b440-fc5efb60f398.mp4",
+      "travelFrames": 13
     },
     "atkVfx": {
       "file": "vfx-basic-0-7a1450bf.webp",

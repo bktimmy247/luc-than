@@ -79,7 +79,11 @@ export async function doctorSource(root) {
       if (!clip) fail(`${label}: ${kind} uses unknown clip ${a.clip}`);
       const marks = [a.release, ...a.hits, a.recovery];
       if (!a.hits?.length || marks.some((m, i) => !(m >= 0) || (i && m < marks[i - 1]))) fail(`${label}: ${kind} markers must be release <= hits <= recovery`);
-      if (clip && a.recovery > clip.durationMs + 1) fail(`${label}: ${kind} recovery ${a.recovery} > clip ${clip.durationMs}ms`);
+      // The body clip owns recovery, except a projectile/area VFX released from it may finish after the body
+      // returns to idle (e.g. Bạch Diện throws the mask at the end of a 2s cast): allow release + VFX length.
+      const tailVfx = d.clips[a.projectile?.vfx || a.area?.vfx];
+      const limit = clip ? Math.max(clip.durationMs, tailVfx ? a.release + Number(tailVfx.durationMs || tailVfx.frames * (tailVfx.frameMs || 60)) : 0) : 0;
+      if (clip && a.recovery > limit + 1) fail(`${label}: ${kind} recovery ${a.recovery} > clip ${clip.durationMs}ms (+VFX tail ${limit}ms)`);
       for (const v of [a.projectile?.vfx, a.impact?.vfx, a.area?.vfx].filter(Boolean)) if (!d.clips[v]) fail(`${label}: ${kind} VFX ${v} not packaged`);
       for (const s of a.sfx || []) if (!hero.sfx?.[s.cue]) fail(`${label}: ${kind} cue ${s.cue} not declared in hero.sfx`);
       if (!(a.sfx || []).length) fail(`${label}: ${kind} has no SFX cue`);

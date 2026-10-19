@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Ly Hồn Đoạt Phách",
       "cost": 100,
-      "desc": "Ném mặt nạ chính diện, gây 420% Công, cắp 25% Công và khóa hành động.",
+      "desc": "Ném mặt nạ chính diện, gây 420% Công, cắp 25% Công. Nếu mục tiêu sống: Hoảng loạn, mất 1 lượt. Nếu mục tiêu chết: cả đội địch hoảng loạn 1 lượt (70% mất lượt, 30% đánh đồng đội).",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
@@ -93,25 +93,25 @@
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 1500,
+        "release": 1450,
         "hits": [
-          2200,
-          2700
+          2389
         ],
-        "vfxEnd": 3600,
-        "recovery": 4000,
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.25
-        },
+        "vfxEnd": 2750,
+        "recovery": 2750,
         "sfx": [
           {
             "cue": "bach-dien-ult",
             "at": "release",
             "lead": 180
           }
-        ]
+        ],
+        "projectile": {
+          "vfx": "vfx-ultimate",
+          "from": "mask",
+          "to": "target",
+          "travelFrames": 13
+        }
       }
     },
     "reactions": {
