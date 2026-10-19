@@ -6,44 +6,44 @@
     "be-an",
     "hero_splus_be_an"
   ],
-  "referenceBodyHeight": 240,
+  "referenceBodyHeight": 120,
   "footOffsetY": 0,
   "registration": "source-body",
   "clips": {
     "idle": {
-      "bodyHeight": 240,
-      "footX": 264,
-      "footY": 303
+      "bodyHeight": 120,
+      "footX": 132,
+      "footY": 151.5
     },
     "run": {
-      "bodyHeight": 240,
-      "footX": 264,
-      "footY": 303
+      "bodyHeight": 120,
+      "footX": 132,
+      "footY": 151.5
     },
     "basic": {
-      "bodyHeight": 240,
-      "footX": 264,
-      "footY": 303
+      "bodyHeight": 120,
+      "footX": 132,
+      "footY": 151.5
     },
     "ultimate": {
-      "bodyHeight": 240,
-      "footX": 264,
-      "footY": 303
+      "bodyHeight": 120,
+      "footX": 132,
+      "footY": 151.5
     },
     "hit": {
-      "bodyHeight": 240,
-      "footX": 264,
-      "footY": 303
+      "bodyHeight": 120,
+      "footX": 132,
+      "footY": 151.5
     },
     "fall-die": {
-      "bodyHeight": 240,
-      "footX": 264,
-      "footY": 303
+      "bodyHeight": 120,
+      "footX": 132,
+      "footY": 151.5
     },
     "special": {
-      "bodyHeight": 240,
-      "footX": 264,
-      "footY": 303
+      "bodyHeight": 120,
+      "footX": 132,
+      "footY": 151.5
     }
   },
   "vfxClips": [

@@ -12,7 +12,10 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { loadAuthoredHeroes, battleDescriptor, authoredSfxMap } from './authored-hero-install.mjs';
 
-export const LIMITS = Object.freeze({ maxEdge: 4096, maxDecodedBytes: 32 * 1024 * 1024 });
+// iOS battle cache is 64 MiB minus persistent pages (~44 MiB) shared by all 12 units, with one decode
+// at a time. A 26 MiB idle page left Khaos as a placeholder on iPhone (19/10/2026), so the limit is per
+// page of the in-battle working set, not per device texture size.
+export const LIMITS = Object.freeze({ maxEdge: 4096, maxDecodedBytes: 12 * 1024 * 1024, maxIdleBytes: 8 * 1024 * 1024 });
 export const REQUIRED_CLIPS = Object.freeze({ idle: 30, run: 18, basic: 18, ultimate: 18, hit: 18, 'fall-die': 18 });
 // Legacy heroes whose atlases must also respect the budget (not hero.json yet).
 export const BUDGET_ENFORCED_LEGACY = Object.freeze(['be-an']);
@@ -23,7 +26,8 @@ async function checkAtlas(root, src, expect, fail, label) {
   const { width, height } = await sharp(file).metadata();
   const bytes = width * height * 4;
   if (width > LIMITS.maxEdge || height > LIMITS.maxEdge) fail(`${label}: ${src} is ${width}x${height}, edge > ${LIMITS.maxEdge}px`);
-  if (bytes > LIMITS.maxDecodedBytes) fail(`${label}: ${src} decodes to ${(bytes / 1048576).toFixed(1)} MiB > 32 MiB`);
+  if (bytes > LIMITS.maxDecodedBytes) fail(`${label}: ${src} decodes to ${(bytes / 1048576).toFixed(1)} MiB > 12 MiB`);
+  if (/idle/.test(label + src) && !/campaign/.test(src) && bytes > LIMITS.maxIdleBytes) fail(`${label}: idle ${src} decodes to ${(bytes / 1048576).toFixed(1)} MiB > 8 MiB (always resident on iPhone)`);
   if (expect) {
     if (expect.atlasWidth && (expect.atlasWidth !== width || expect.atlasHeight !== height)) fail(`${label}: ${src} is ${width}x${height}, meta says ${expect.atlasWidth}x${expect.atlasHeight}`);
     if (expect.cols && expect.cellW && expect.cols * expect.cellW !== width) fail(`${label}: ${src} width ${width} != cols ${expect.cols} x cellW ${expect.cellW}`);

@@ -6,8 +6,8 @@
       "file": "idle-0.webp",
       "frames": 30,
       "cols": 6,
-      "cellW": 528,
-      "cellH": 336,
+      "cellW": 264,
+      "cellH": 168,
       "durationMs": 2833.333,
       "pageFrames": 30,
       "pages": [
@@ -18,13 +18,13 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 2833.333,
-          "atlasWidth": 3168,
-          "atlasHeight": 1680
+          "atlasWidth": 1584,
+          "atlasHeight": 840
         }
       ],
-      "pivot": 264,
-      "foot": 303,
-      "body": 240,
+      "pivot": 132,
+      "foot": 151.5,
+      "body": 120,
       "sourceFacing": 1,
       "registrationScale": 0.917782,
       "loop": {
@@ -34,14 +34,14 @@
         "durationSeconds": 2.833334,
         "alphaSilhouetteIoUStartEnd": 0.9774
       },
-      "budgetScale": 0.5
+      "budgetScale": 0.25
     },
     "run": {
       "file": "run-0.webp",
       "frames": 96,
       "cols": 6,
-      "cellW": 528,
-      "cellH": 336,
+      "cellW": 264,
+      "cellH": 168,
       "durationMs": 4000,
       "pageFrames": 24,
       "pages": [
@@ -52,8 +52,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "run-1.webp",
@@ -62,8 +62,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "run-2.webp",
@@ -72,8 +72,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "run-3.webp",
@@ -82,23 +82,23 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         }
       ],
-      "pivot": 264,
-      "foot": 303,
-      "body": 240,
+      "pivot": 132,
+      "foot": 151.5,
+      "body": 120,
       "sourceFacing": 1,
       "registrationScale": 0.9937888198757764,
-      "budgetScale": 0.5
+      "budgetScale": 0.25
     },
     "basic": {
       "file": "basic-0.webp",
       "frames": 96,
       "cols": 6,
-      "cellW": 528,
-      "cellH": 336,
+      "cellW": 264,
+      "cellH": 168,
       "durationMs": 4000,
       "pageFrames": 24,
       "pages": [
@@ -109,8 +109,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "basic-1.webp",
@@ -119,8 +119,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "basic-2.webp",
@@ -129,8 +129,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "basic-3.webp",
@@ -139,23 +139,23 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         }
       ],
-      "pivot": 264,
-      "foot": 303,
-      "body": 240,
+      "pivot": 132,
+      "foot": 151.5,
+      "body": 120,
       "sourceFacing": 1,
       "registrationScale": 0.9937888198757764,
-      "budgetScale": 0.5
+      "budgetScale": 0.25
     },
     "ultimate": {
       "file": "ultimate-0.webp",
       "frames": 96,
       "cols": 6,
-      "cellW": 528,
-      "cellH": 336,
+      "cellW": 264,
+      "cellH": 168,
       "durationMs": 4000,
       "pageFrames": 24,
       "pages": [
@@ -166,8 +166,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "ultimate-1.webp",
@@ -176,8 +176,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "ultimate-2.webp",
@@ -186,8 +186,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "ultimate-3.webp",
@@ -196,23 +196,23 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         }
       ],
-      "pivot": 264,
-      "foot": 303,
-      "body": 240,
+      "pivot": 132,
+      "foot": 151.5,
+      "body": 120,
       "sourceFacing": 1,
       "registrationScale": 1.0666666666666667,
-      "budgetScale": 0.5
+      "budgetScale": 0.25
     },
     "hit": {
       "file": "hit-0.webp",
       "frames": 96,
       "cols": 6,
-      "cellW": 528,
-      "cellH": 336,
+      "cellW": 264,
+      "cellH": 168,
       "durationMs": 4000,
       "pageFrames": 24,
       "pages": [
@@ -223,8 +223,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "hit-1.webp",
@@ -233,8 +233,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "hit-2.webp",
@@ -243,8 +243,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "hit-3.webp",
@@ -253,23 +253,23 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         }
       ],
-      "pivot": 264,
-      "foot": 303,
-      "body": 240,
+      "pivot": 132,
+      "foot": 151.5,
+      "body": 120,
       "sourceFacing": 1,
       "registrationScale": 0.935672514619883,
-      "budgetScale": 0.5
+      "budgetScale": 0.25
     },
     "fall-die": {
       "file": "fall-die-0.webp",
       "frames": 96,
       "cols": 6,
-      "cellW": 528,
-      "cellH": 336,
+      "cellW": 264,
+      "cellH": 168,
       "durationMs": 4000,
       "pageFrames": 24,
       "pages": [
@@ -280,8 +280,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "fall-die-1.webp",
@@ -290,8 +290,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "fall-die-2.webp",
@@ -300,8 +300,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "fall-die-3.webp",
@@ -310,23 +310,23 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         }
       ],
-      "pivot": 264,
-      "foot": 303,
-      "body": 240,
+      "pivot": 132,
+      "foot": 151.5,
+      "body": 120,
       "sourceFacing": 1,
       "registrationScale": 1.0126582278481013,
-      "budgetScale": 0.5
+      "budgetScale": 0.25
     },
     "special": {
       "file": "special-0.webp",
       "frames": 96,
       "cols": 6,
-      "cellW": 528,
-      "cellH": 336,
+      "cellW": 264,
+      "cellH": 168,
       "durationMs": 4000.0,
       "pageFrames": 24,
       "pages": [
@@ -337,8 +337,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "special-1.webp",
@@ -347,8 +347,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "special-2.webp",
@@ -357,8 +357,8 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         },
         {
           "file": "special-3.webp",
@@ -367,23 +367,23 @@
           "cellW": 1056,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3168,
-          "atlasHeight": 1344
+          "atlasWidth": 1584,
+          "atlasHeight": 672
         }
       ],
-      "pivot": 264.0,
-      "foot": 303,
-      "body": 240,
+      "pivot": 132.0,
+      "foot": 151.5,
+      "body": 120,
       "sourceFacing": 1,
       "registrationScale": 1.1428571428571428,
-      "budgetScale": 0.5
+      "budgetScale": 0.25
     },
     "vfx-basic": {
       "file": "vfx-basic-0.webp",
       "frames": 144,
       "cols": 6,
-      "cellW": 576,
-      "cellH": 336,
+      "cellW": 288,
+      "cellH": 168,
       "durationMs": 6000.0,
       "pageFrames": 24,
       "pages": [
@@ -394,8 +394,8 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         },
         {
           "file": "vfx-basic-1.webp",
@@ -404,8 +404,8 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         },
         {
           "file": "vfx-basic-2.webp",
@@ -414,8 +414,8 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         },
         {
           "file": "vfx-basic-3.webp",
@@ -424,8 +424,8 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         },
         {
           "file": "vfx-basic-4.webp",
@@ -434,8 +434,8 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         },
         {
           "file": "vfx-basic-5.webp",
@@ -444,23 +444,23 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         }
       ],
-      "pivot": 288.0,
-      "foot": 303,
-      "body": 240,
+      "pivot": 144.0,
+      "foot": 151.5,
+      "body": 120,
       "sourceFacing": 1,
       "registrationScale": 1,
-      "budgetScale": 0.5
+      "budgetScale": 0.25
     },
     "vfx-ultimate": {
       "file": "vfx-ultimate-0.webp",
       "frames": 144,
       "cols": 6,
-      "cellW": 576,
-      "cellH": 336,
+      "cellW": 288,
+      "cellH": 168,
       "durationMs": 6000.0,
       "pageFrames": 24,
       "pages": [
@@ -471,8 +471,8 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         },
         {
           "file": "vfx-ultimate-1.webp",
@@ -481,8 +481,8 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         },
         {
           "file": "vfx-ultimate-2.webp",
@@ -491,8 +491,8 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         },
         {
           "file": "vfx-ultimate-3.webp",
@@ -501,8 +501,8 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         },
         {
           "file": "vfx-ultimate-4.webp",
@@ -511,8 +511,8 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         },
         {
           "file": "vfx-ultimate-5.webp",
@@ -521,16 +521,16 @@
           "cellW": 1152,
           "cellH": 672,
           "durationMs": 1000.0,
-          "atlasWidth": 3456,
-          "atlasHeight": 1344
+          "atlasWidth": 1728,
+          "atlasHeight": 672
         }
       ],
-      "pivot": 288.0,
-      "foot": 303,
-      "body": 240,
+      "pivot": 144.0,
+      "foot": 151.5,
+      "body": 120,
       "sourceFacing": 1,
       "registrationScale": 1,
-      "budgetScale": 0.5
+      "budgetScale": 0.25
     },
     "shield": {
       "frames": 25,
@@ -659,8 +659,7 @@
     }
   },
   "budget": {
-    "scale": 0.5,
-    "reason": "hero:doctor limits: page edge <= 4096 px, decoded <= 32 MiB (iOS 64 MiB native cache)",
+    "reason": "iOS battle working set: idle page <= 8 MiB, any page <= 12 MiB (hero:doctor)",
     "date": "2026-10-19"
   }
 }

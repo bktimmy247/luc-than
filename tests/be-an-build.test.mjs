@@ -25,10 +25,10 @@ test('host composes after all authored hero owners; migration grants once withou
 
 test('Bé An formation uses native idle cells at the texture-budget scale (hero:doctor 4096 px / 32 MiB)',()=>{
  const desc=beAnCampaignDescriptor(meta,'idle'),pack=beAnIdlePages(meta);
- assert.equal(desc.cellW,528);assert.equal(desc.cellH,336);assert.equal(desc.body,240);
+ assert.equal(desc.cellW,264);assert.equal(desc.cellH,168);assert.equal(desc.body,120);
  assert.equal(pack.pageFrames,30);assert.equal(pack.pages.length,1);assert.equal(pack.pages[0].src,'assets/characters/be-an/idle-0.webp');
- assert.equal(pack.pages[0].cellW,528);assert.equal(pack.pages[0].cellH,336);
+ assert.equal(pack.pages[0].cellW,264);assert.equal(pack.pages[0].cellH,168);
  assert.equal(pack.poster,null);
 });
 
-test('Bé An full hi-res metadata, impact timing and untouched Kiếm Thế shield survive conversion',()=>{const required=['idle','run','basic','ultimate','hit','fall-die','special','vfx-basic','vfx-ultimate','shield'];for(const k of required)assert.ok(meta.clips[k],`missing ${k}`);for(const k of required.slice(0,7)){assert.equal(meta.clips[k].cellW,528);assert.equal(meta.clips[k].cellH,336);assert.equal(meta.clips[k].body,240);}assert.equal(meta.clips.shield.cellW,224);assert.equal(meta.clips.shield.sourceInfo.frames.length,25);assert.equal(meta.timeline.basic.hits.length,2);assert.equal(meta.timeline.ultimate.hits.length,3);});
+test('Bé An full hi-res metadata, impact timing and untouched Kiếm Thế shield survive conversion',()=>{const required=['idle','run','basic','ultimate','hit','fall-die','special','vfx-basic','vfx-ultimate','shield'];for(const k of required)assert.ok(meta.clips[k],`missing ${k}`);for(const k of required.slice(0,7)){assert.equal(meta.clips[k].cellW,264);assert.equal(meta.clips[k].cellH,168);assert.equal(meta.clips[k].body,120);}assert.equal(meta.clips.shield.cellW,224);assert.equal(meta.clips.shield.sourceInfo.frames.length,25);assert.equal(meta.timeline.basic.hits.length,2);assert.equal(meta.timeline.ultimate.hits.length,3);});

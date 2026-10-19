@@ -45,6 +45,7 @@ function authoredFacing(u){return u.team===TEAM_ENEMY?-1:1;}
 function warmAuthoredBattle(){
  const battleId=state.battleId;if(authoredWarmBattles.has(battleId))return;authoredWarmBattles.add(battleId);
  const defs=[...new Set(units.filter(isAuthoredHero).map(u=>u.sourceId))].map(id=>AUTHORED_HEROES[id]);
+ for(const d of defs)authoredPage(d,'idle',0);
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
@@ -82,10 +83,9 @@ function drawAuthoredHero(ctx,u,time){
  let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y,scale,mirror);
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(time*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale,mirror);
- if(!painted&&u.hp>0){
-  let im=authoredPage.fallback.get(def.portrait);if(!im){im=new Image();im.src=def.portrait;authoredPage.fallback.set(def.portrait,im);}
-  if(authoredReady(im)){const h=authoredBodyHeight(u);ctx.drawImage(im,u.x-h*.5,u.y-h,h,h);}
- }
+ // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
+ // is still decoding the slot shows only its HUD; pages are small enough to arrive in <1 s.
+ if(!painted)window.__HV_AUTHORED_UNPAINTED=(window.__HV_AUTHORED_UNPAINTED||0)+1;
  if(u.hp>0)drawUnitHud(ctx,u,time,1);
 }
 function authoredHeroEvent(event){
