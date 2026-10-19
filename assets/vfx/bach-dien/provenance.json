@@ -1,0 +1,38 @@
+{
+  "character": "bach-dien",
+  "revision": "vfx-authored-20261019",
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-0-7a1450bf.webp",
+      "frames": 18,
+      "cols": 6,
+      "rows": 3,
+      "cellW": 240,
+      "cellH": 220,
+      "atlasWidth": 1440,
+      "atlasHeight": 660,
+      "frameMs": 222.22,
+      "blend": null,
+      "pivot": 120,
+      "foot": 216.5,
+      "sourceCode": "vfxatkbd---8a38ebd6-ca23-4c03-b83e-bd07cd0963cf.mp4",
+      "role": "projectile + impact burst"
+    },
+    "vfx-ultimate": {
+      "file": "vfx-ultimate-0-94500b4c.webp",
+      "frames": 18,
+      "cols": 6,
+      "rows": 3,
+      "cellW": 240,
+      "cellH": 220,
+      "atlasWidth": 1440,
+      "atlasHeight": 660,
+      "frameMs": 330.55,
+      "blend": null,
+      "pivot": 120,
+      "foot": 216.5,
+      "sourceCode": "vfxultibd---da1ca516-030d-4134-b440-fc5efb60f398.mp4",
+      "role": "full arena mask explosion"
+    }
+  }
+}

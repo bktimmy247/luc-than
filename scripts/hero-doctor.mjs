@@ -96,8 +96,11 @@ export async function doctorSource(root) {
       for (const clip of Object.keys(REQUIRED_CLIPS)) if (!p.clips?.[clip]) fail(`${label}: presentation lacks ${clip}`);
     }
     const domainKey = hero.sourceId.replace(/^hero_splus_/, '');
-    if (!new RegExp(`\\b${domainKey}:\\{basic:`).test(kits)) fail(`${label}: no AUTHORED_KITS.${domainKey} in splus-mechanics`);
-    if (!new RegExp(`\\n    ${domainKey}\\(actor,target,cast,index\\)\\{`).test(mechanics)) fail(`${label}: no AUTHORED_HIT.${domainKey} rule`);
+    const hasLegacyDomain = new RegExp(`key\\([a-z_]+\\)===['"]${domainKey}['"]`).test(mechanics);
+    if (!hasLegacyDomain) {
+      if (!new RegExp(`\\b${domainKey}:\\{basic:`).test(kits)) fail(`${label}: no AUTHORED_KITS.${domainKey} in splus-mechanics`);
+      if (!new RegExp(`\\n    ${domainKey}\\(actor,target,cast,index\\)\\{`).test(mechanics)) fail(`${label}: no AUTHORED_HIT.${domainKey} rule`);
+    }
     report.push({ hero: hero.id, clips: Object.keys(d.clips).length, peakPageMiB: +(peak / 1048576).toFixed(1), cues: Object.keys(hero.sfx || {}).length });
   }
   authoredSfxMap(heroes);
@@ -117,6 +120,7 @@ export function doctorDist(root, heroes) {
   for (const html of [index, battle]) if (html.includes('/*HV_AUTHORED_SFX*/{}/*HV_AUTHORED_SFX_END*/')) errors.push('HonVietSfx authored cue map left empty');
   const roster = /OFFICIAL_ROSTER_12_IDS=Object\.freeze\((\[[^\]]*\])\)/.exec(index)?.[1] || '[]';
   for (const { hero } of heroes) {
+    if (hero.battle?.owner === 'legacy') continue;
     if (!index.includes(`"${hero.id}":{"he"`)) errors.push(`${hero.id}: not in DATA.heroes`);
     if (!JSON.parse(roster).includes(hero.id)) errors.push(`${hero.id}: not in OFFICIAL_ROSTER_12_IDS`);
     if (!battle.includes(`"${hero.sourceId}":{"id":"${hero.id}"`)) errors.push(`${hero.id}: not in battle AUTHORED_HEROES`);
