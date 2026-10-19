@@ -26,7 +26,7 @@ test('host composes after all authored hero owners; migration grants once withou
 test('Bé An formation uses native idle cells at the texture-budget scale (hero:doctor 4096 px / 32 MiB)',()=>{
  const desc=beAnCampaignDescriptor(meta,'idle'),pack=beAnIdlePages(meta);
  assert.equal(desc.cellW,264);assert.equal(desc.cellH,168);assert.equal(desc.body,120);
- assert.equal(pack.pageFrames,30);assert.equal(pack.pages.length,1);assert.equal(pack.pages[0].src,'assets/characters/be-an/idle-0.webp');
+ assert.equal(pack.pageFrames,30);assert.equal(pack.pages.length,1);assert.equal(pack.pages[0].src,'assets/characters/be-an/'+meta.clips.idle.pages[0].file);assert.match(meta.clips.idle.pages[0].file,/^idle-0-[0-9a-f]{8}\.webp$/);
  assert.equal(pack.pages[0].cellW,264);assert.equal(pack.pages[0].cellH,168);
  assert.equal(pack.poster,null);
 });

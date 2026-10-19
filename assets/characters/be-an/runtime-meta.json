@@ -3,7 +3,7 @@
   "assetRevision": "source24-20261018-hires3x",
   "clips": {
     "idle": {
-      "file": "idle-0.webp",
+      "file": "idle-0-35de8825.webp",
       "frames": 30,
       "cols": 6,
       "cellW": 264,
@@ -12,7 +12,7 @@
       "pageFrames": 30,
       "pages": [
         {
-          "file": "idle-0.webp",
+          "file": "idle-0-35de8825.webp",
           "frames": 30,
           "cols": 6,
           "cellW": 1056,
@@ -37,7 +37,7 @@
       "budgetScale": 0.25
     },
     "run": {
-      "file": "run-0.webp",
+      "file": "run-0-fb3123ce.webp",
       "frames": 96,
       "cols": 6,
       "cellW": 264,
@@ -46,7 +46,7 @@
       "pageFrames": 24,
       "pages": [
         {
-          "file": "run-0.webp",
+          "file": "run-0-fb3123ce.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -56,7 +56,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "run-1.webp",
+          "file": "run-1-a5c09fc0.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -66,7 +66,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "run-2.webp",
+          "file": "run-2-dee26eac.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -76,7 +76,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "run-3.webp",
+          "file": "run-3-6a0f65f8.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -94,7 +94,7 @@
       "budgetScale": 0.25
     },
     "basic": {
-      "file": "basic-0.webp",
+      "file": "basic-0-e1cea864.webp",
       "frames": 96,
       "cols": 6,
       "cellW": 264,
@@ -103,7 +103,7 @@
       "pageFrames": 24,
       "pages": [
         {
-          "file": "basic-0.webp",
+          "file": "basic-0-e1cea864.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -113,7 +113,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "basic-1.webp",
+          "file": "basic-1-02cffbd6.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -123,7 +123,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "basic-2.webp",
+          "file": "basic-2-4270dada.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -133,7 +133,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "basic-3.webp",
+          "file": "basic-3-5c8af256.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -151,7 +151,7 @@
       "budgetScale": 0.25
     },
     "ultimate": {
-      "file": "ultimate-0.webp",
+      "file": "ultimate-0-1c9cdd76.webp",
       "frames": 96,
       "cols": 6,
       "cellW": 264,
@@ -160,7 +160,7 @@
       "pageFrames": 24,
       "pages": [
         {
-          "file": "ultimate-0.webp",
+          "file": "ultimate-0-1c9cdd76.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -170,7 +170,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "ultimate-1.webp",
+          "file": "ultimate-1-792c1dac.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -180,7 +180,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "ultimate-2.webp",
+          "file": "ultimate-2-cc59b0e4.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -190,7 +190,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "ultimate-3.webp",
+          "file": "ultimate-3-c60532bb.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -208,7 +208,7 @@
       "budgetScale": 0.25
     },
     "hit": {
-      "file": "hit-0.webp",
+      "file": "hit-0-acc95b27.webp",
       "frames": 96,
       "cols": 6,
       "cellW": 264,
@@ -217,7 +217,7 @@
       "pageFrames": 24,
       "pages": [
         {
-          "file": "hit-0.webp",
+          "file": "hit-0-acc95b27.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -227,7 +227,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "hit-1.webp",
+          "file": "hit-1-150e7c5b.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -237,7 +237,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "hit-2.webp",
+          "file": "hit-2-437073d2.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -247,7 +247,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "hit-3.webp",
+          "file": "hit-3-2b7bd5d7.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -265,7 +265,7 @@
       "budgetScale": 0.25
     },
     "fall-die": {
-      "file": "fall-die-0.webp",
+      "file": "fall-die-0-f7e83044.webp",
       "frames": 96,
       "cols": 6,
       "cellW": 264,
@@ -274,7 +274,7 @@
       "pageFrames": 24,
       "pages": [
         {
-          "file": "fall-die-0.webp",
+          "file": "fall-die-0-f7e83044.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -284,7 +284,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "fall-die-1.webp",
+          "file": "fall-die-1-9f7564f7.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -294,7 +294,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "fall-die-2.webp",
+          "file": "fall-die-2-2d9bf514.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -304,7 +304,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "fall-die-3.webp",
+          "file": "fall-die-3-d79acd75.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -322,7 +322,7 @@
       "budgetScale": 0.25
     },
     "special": {
-      "file": "special-0.webp",
+      "file": "special-0-9d2773a1.webp",
       "frames": 96,
       "cols": 6,
       "cellW": 264,
@@ -331,7 +331,7 @@
       "pageFrames": 24,
       "pages": [
         {
-          "file": "special-0.webp",
+          "file": "special-0-9d2773a1.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -341,7 +341,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "special-1.webp",
+          "file": "special-1-f004873d.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -351,7 +351,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "special-2.webp",
+          "file": "special-2-29f2ed16.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -361,7 +361,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "special-3.webp",
+          "file": "special-3-4ee0deb7.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1056,
@@ -379,7 +379,7 @@
       "budgetScale": 0.25
     },
     "vfx-basic": {
-      "file": "vfx-basic-0.webp",
+      "file": "vfx-basic-0-9aa75e26.webp",
       "frames": 144,
       "cols": 6,
       "cellW": 288,
@@ -388,7 +388,7 @@
       "pageFrames": 24,
       "pages": [
         {
-          "file": "vfx-basic-0.webp",
+          "file": "vfx-basic-0-9aa75e26.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -398,7 +398,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "vfx-basic-1.webp",
+          "file": "vfx-basic-1-65b1d6a0.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -408,7 +408,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "vfx-basic-2.webp",
+          "file": "vfx-basic-2-61eb0ca4.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -418,7 +418,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "vfx-basic-3.webp",
+          "file": "vfx-basic-3-7da28130.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -428,7 +428,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "vfx-basic-4.webp",
+          "file": "vfx-basic-4-4651e0a1.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -438,7 +438,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "vfx-basic-5.webp",
+          "file": "vfx-basic-5-33db307e.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -456,7 +456,7 @@
       "budgetScale": 0.25
     },
     "vfx-ultimate": {
-      "file": "vfx-ultimate-0.webp",
+      "file": "vfx-ultimate-0-f4048242.webp",
       "frames": 144,
       "cols": 6,
       "cellW": 288,
@@ -465,7 +465,7 @@
       "pageFrames": 24,
       "pages": [
         {
-          "file": "vfx-ultimate-0.webp",
+          "file": "vfx-ultimate-0-f4048242.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -475,7 +475,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "vfx-ultimate-1.webp",
+          "file": "vfx-ultimate-1-dc9dba8e.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -485,7 +485,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "vfx-ultimate-2.webp",
+          "file": "vfx-ultimate-2-8a48d68a.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -495,7 +495,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "vfx-ultimate-3.webp",
+          "file": "vfx-ultimate-3-97c80d67.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -505,7 +505,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "vfx-ultimate-4.webp",
+          "file": "vfx-ultimate-4-404a5dc5.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -515,7 +515,7 @@
           "atlasHeight": 672
         },
         {
-          "file": "vfx-ultimate-5.webp",
+          "file": "vfx-ultimate-5-9e237fb7.webp",
           "frames": 24,
           "cols": 6,
           "cellW": 1152,
@@ -544,7 +544,7 @@
       "blend": "screen",
       "pages": [
         {
-          "file": "shield.webp",
+          "file": "shield-afd97a5a.webp",
           "frames": 25,
           "cols": 5
         }

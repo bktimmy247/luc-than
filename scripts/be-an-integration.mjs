@@ -27,7 +27,7 @@ export function beAnIdlePages(meta){const c=meta.clips.idle;return {pageFrames:c
 export function patchBeAnHost(input,meta){
  if(input.includes('/* BE_AN_HOST_V1 */'))return input;
  const h=BE_AN_HERO,hero={he:h.element,faction:'hu_mong',archetype:h.role,rarity:'ssr',name:h.name,role:'Hải cẩu / Phản kích / Hộ mệnh',col:'#e8dfc6',stats:{hp:1050,mp:60,atk:145,def:55,spd:112},passive:{name:h.passive.name,desc:h.passive.description},skill:{name:h.actions.basic.name,cost:0,desc:h.actions.basic.description,fx:{kind:'damage',target:'enemy',power:1.4}},ultimate:{name:h.actions.ultimate.name,cost:60,desc:h.actions.ultimate.description,fx:{kind:'damage',target:'aoe_enemy',power:3}}};
- const art={slug:'be-an',displayName:h.name,identityVersion:'source24-20261018',reference:{master:h.art.portrait,runtime:true},assets:Object.fromEntries(['master','avatar','card','dialogue','icon'].map(k=>[k,h.art.portrait]).concat([['idle','assets/characters/be-an/idle-0.webp']])),surfaces:['roster','formation','hero-detail','battle']};
+ const art={slug:'be-an',displayName:h.name,identityVersion:'source24-20261018',reference:{master:h.art.portrait,runtime:true},assets:Object.fromEntries(['master','avatar','card','dialogue','icon'].map(k=>[k,h.art.portrait]).concat([['idle','assets/characters/be-an/idle-0-35de8825.webp']])),surfaces:['roster','formation','hero-detail','battle']};
  let s=once(input,'let P=null, MEMORY_ONLY=false;','/* BE_AN_HOST_V1 */\nDATA.heroes.be_an='+JSON.stringify(hero)+';\nCHARACTER_MANIFEST.be_an='+JSON.stringify(art)+';\nlet P=null, MEMORY_ONLY=false;');
  const init='const heroes={}; for(const id in DATA.heroes) heroes[id]={owned:false,level:1,stars:1};';
  s=once(s,init,init+'\nheroes.be_an.owned=true;');

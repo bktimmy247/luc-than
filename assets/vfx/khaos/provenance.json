@@ -5,7 +5,7 @@
   },
   "clips": {
     "vfx-basic": {
-      "file": "vfx-basic.webp",
+      "file": "vfx-basic-847fd71d.webp",
       "frames": 1,
       "cols": 1,
       "rows": 1,
@@ -26,7 +26,7 @@
       "bytes": 8160
     },
     "vfx-impact": {
-      "file": "vfx-impact.webp",
+      "file": "vfx-impact-135f3d58.webp",
       "frames": 14,
       "cols": 8,
       "rows": 2,
@@ -60,7 +60,7 @@
       "bytes": 151136
     },
     "vfx-ultimate": {
-      "file": "vfx-ultimate.webp",
+      "file": "vfx-ultimate-6068b3be.webp",
       "frames": 19,
       "cols": 8,
       "rows": 3,

@@ -10,6 +10,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { createHash } from 'node:crypto';
 import { loadAuthoredHeroes, battleDescriptor, authoredSfxMap } from './authored-hero-install.mjs';
 
 // iOS battle cache is 64 MiB minus persistent pages (~44 MiB) shared by all 12 units, with one decode
@@ -23,6 +24,13 @@ export const BUDGET_ENFORCED_LEGACY = Object.freeze(['be-an']);
 async function checkAtlas(root, src, expect, fail, label) {
   const file = join(root, src);
   if (!existsSync(file)) return fail(`${label}: missing ${src}`);
+  // /assets is served max-age=1y immutable (vercel.json): a changed atlas under an old name stays
+  // cached on players' phones and is cut with the NEW cell grid (garbled Khaos/Bé An, 19/10/2026).
+  // Every atlas name therefore carries the first 8 hex of its SHA-256.
+  const hashed = /-([0-9a-f]{8})\.webp$/.exec(src);
+  const digest = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 8);
+  if (!hashed) fail(`${label}: ${src} must be named <name>-${digest}.webp (immutable asset cache)`);
+  else if (hashed[1] !== digest) fail(`${label}: ${src} content changed; rename to -${digest}.webp`);
   const { width, height } = await sharp(file).metadata();
   const bytes = width * height * 4;
   if (width > LIMITS.maxEdge || height > LIMITS.maxEdge) fail(`${label}: ${src} is ${width}x${height}, edge > ${LIMITS.maxEdge}px`);
@@ -89,7 +97,7 @@ export async function doctorSource(root) {
   authoredSfxMap(heroes);
   for (const slug of BUDGET_ENFORCED_LEGACY) {
     const dir = join(root, 'assets/characters', slug);
-    for (const name of readdirSync(dir).filter(n => n.endsWith('.webp'))) await checkAtlas(root, `assets/characters/${slug}/${name}`, null, fail, slug);
+    for (const name of readdirSync(dir).filter(n => n.endsWith('.webp') && !/campaign|^avatar|^card/.test(n))) await checkAtlas(root, `assets/characters/${slug}/${name}`, null, fail, slug);
   }
   return { errors, report, heroes };
 }
