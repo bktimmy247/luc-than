@@ -1,0 +1,206 @@
+{
+  "source": {
+    "vfx": "owner-supplied green-screen clips vfxatk7 / vfxulti7 / vfxnoitai7 (2026-10-20)",
+    "sfx": "audio tracks of the same owner clips"
+  },
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-25c62961.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 169,
+      "atlasWidth": 2400,
+      "atlasHeight": 338,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 84,
+      "sourceClip": "vfxatk7---286eb1e6-a9dd-483b-b2eb-4902e0a3f5e1.mp4",
+      "sourceFrames": [
+        0,
+        6,
+        13,
+        19,
+        25,
+        32,
+        38,
+        44,
+        51,
+        57,
+        63,
+        70,
+        76,
+        82,
+        89,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "keying": "difference matte vs border green, alpha 40..130, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX (owner clip vfxatk7)",
+      "sha256": "25c629613b0d224363b36c28d735730304c948496a384847abd30fc974654499",
+      "bytes": 290588
+    },
+    "vfx-ultimate": {
+      "file": "vfx-ultimate-556ce1df.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 202,
+      "cellH": 360,
+      "atlasWidth": 1616,
+      "atlasHeight": 1080,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 101,
+      "foot": 180,
+      "sourceClip": "vfxulti7---d27b2b29-aa88-47e8-ae01-587df97b902b.mp4",
+      "sourceFrames": [
+        0,
+        4,
+        8,
+        12,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        50,
+        54,
+        58,
+        62,
+        66,
+        70,
+        74,
+        78,
+        83,
+        87,
+        91,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        0,
+        1080,
+        1920
+      ],
+      "keying": "difference matte vs border green, alpha 40..130, unmix + spill clamp, Gemini corner masked",
+      "role": "ultimate VFX (owner clip vfxulti7, portrait 1080x1920)",
+      "sha256": "556ce1df874a3e110d3c4a8ee1081c751213ce57987fc478122ffd844da92a90",
+      "bytes": 545092
+    },
+    "vfx-passive": {
+      "file": "vfx-passive-f1a0b25b.webp",
+      "frames": 20,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 300,
+      "cellH": 169,
+      "atlasWidth": 2400,
+      "atlasHeight": 507,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 84,
+      "sourceClip": "vfxnoitai7---35a9f0fd-6f37-4cac-82ab-82c2f121cfd1.mp4",
+      "sourceFrames": [
+        0,
+        5,
+        10,
+        15,
+        20,
+        25,
+        30,
+        35,
+        40,
+        45,
+        50,
+        55,
+        60,
+        65,
+        70,
+        75,
+        80,
+        85,
+        90,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        0,
+        1920,
+        1080
+      ],
+      "keying": "difference matte vs border green, alpha 40..130, unmix + spill clamp, Gemini corner masked",
+      "role": "passive VFX (owner clip vfxnoitai7)",
+      "sha256": "f1a0b25b0d1ca570e6cd38d89835f9018c61f2a84aba28b865d4c278db968da7",
+      "bytes": 383250
+    }
+  },
+  "sfx": {
+    "nguyet-diep-basic": {
+      "file": "nguyet-diep/basic.wav",
+      "source": "vfxatk7.mp4 (owner clip 2026-10-20)",
+      "trim": [
+        0.0,
+        2.75
+      ],
+      "sha256": "35d042a5b4177516197e6cd1900dd525e1ac889b7b5f4f6f629d432ac910f071",
+      "durationMs": 2750,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh gốc clip vfxatk7 (owner yêu cầu lấy SFX của VFX đòn thường)"
+    },
+    "nguyet-diep-ultimate": {
+      "file": "nguyet-diep/ultimate.wav",
+      "source": "Ulti7.mp4 (owner clip 2026-10-20)",
+      "trim": [
+        0.0,
+        3.05
+      ],
+      "sha256": "62767f63bfb6d7abf0e8387584b73099363895ac8abd950760b3d08516de04c5",
+      "durationMs": 3050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh gốc clip Ulti7, cắt tới lúc chân chạm đất + kiếm cắm xuống"
+    },
+    "nguyet-diep-ultimate-vfx": {
+      "file": "nguyet-diep/ultimate-vfx.wav",
+      "source": "vfxulti7.mp4 (owner clip 2026-10-20)",
+      "trim": [
+        0.0,
+        4.0
+      ],
+      "sha256": "450b9cb0a9378f0032166e2053ae841e37aab754e9322bd4a0c3365b92b00824",
+      "durationMs": 4000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh gốc clip vfxulti7 (kiếm khổng lồ cắm xuống nổ)"
+    },
+    "nguyet-diep-passive": {
+      "file": "nguyet-diep/passive.wav",
+      "source": "vfxnoitai7.mp4 (owner clip 2026-10-20)",
+      "trim": [
+        0.0,
+        2.2
+      ],
+      "sha256": "86fdcbc2cbe3a8f6581f3b8d6d749528fc70192babfd8f6121fa1ff8500903b2",
+      "durationMs": 2200,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "âm thanh gốc clip vfxnoitai7 (Âm Dương Linh Kính)"
+    }
+  }
+}

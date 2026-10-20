@@ -1,0 +1,142 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "nguyet_diep",
+  "sourceId": "hero_splus_nguyet_diep",
+  "slug": "nguyet-diep",
+  "identityVersion": "kiemthe-sixstate-20261020-uniform-wide",
+  "host": {
+    "he": "soul",
+    "faction": "am_hon",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Nguyệt Diệp",
+    "role": "Pháp sư / Trảm kích / Thanh tẩy",
+    "col": "#5f8fb8",
+    "stats": {
+      "hp": 1040,
+      "mp": 60,
+      "atk": 150,
+      "def": 54,
+      "spd": 112
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Âm Dương Linh Kính",
+      "desc": "Đầu mỗi hiệp, Linh Kính xóa tối đa 2 hiệu ứng bất lợi cho 2 đồng minh đang bị khống chế hoặc ít máu nhất; đồng minh được thanh tẩy +15% Né tránh 1 hiệp và hồi máu bằng 60% Công của Nguyệt Diệp. Bản thân kháng 30% khống chế."
+    },
+    "basic": {
+      "name": "Thừa Phong Xuất Hồn",
+      "cost": 0,
+      "desc": "Hồn kiếm lao xuyên 1 địch hàng trước, 100% sát thương phép, giảm 15% Tốc độ và 10% Giáp 2 hiệp.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1
+      }
+    },
+    "ultimate": {
+      "name": "Nhân Kiếm Hợp Nhất",
+      "cost": 60,
+      "desc": "Vạn kiếm linh hồn lao xuống toàn bộ địch, 185% sát thương phép; bỏ qua 30% phòng ngự địch đang bị giảm giáp; 40% Câm Lặng 1 hiệp. Linh Kính hồi 100 Nộ cho đồng minh gây nhiều sát thương nhất.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 1.85
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/nguyet-diep/portrait-be8c9ab1.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/nguyet-diep/",
+  "vfxMeta": "assets/vfx/nguyet-diep/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.2,
+      "ultimate": 1.1
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1150,
+        "hits": [
+          1850
+        ],
+        "vfxEnd": 1850,
+        "recovery": 2708,
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1.35,
+          "shake": 4
+        },
+        "sfx": [
+          {
+            "cue": "nguyet-diep-basic",
+            "at": "release",
+            "lead": 1150
+          }
+        ]
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2300,
+        "hits": [
+          2800
+        ],
+        "vfxEnd": 3740,
+        "recovery": 3740,
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.9,
+          "shake": 8
+        },
+        "sfx": [
+          {
+            "cue": "nguyet-diep-ultimate",
+            "at": "release",
+            "lead": 2300
+          },
+          {
+            "cue": "nguyet-diep-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          }
+        ]
+      }
+    },
+    "reactions": {
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4000
+    },
+    "events": {
+      "linhKinh": {
+        "vfx": "vfx-passive",
+        "anchor": "body",
+        "scale": 1.3,
+        "sfx": "nguyet-diep-passive"
+      }
+    }
+  },
+  "sfx": {
+    "nguyet-diep-basic": "nguyet-diep/basic.wav",
+    "nguyet-diep-ultimate": "nguyet-diep/ultimate.wav",
+    "nguyet-diep-ultimate-vfx": "nguyet-diep/ultimate-vfx.wav",
+    "nguyet-diep-passive": "nguyet-diep/passive.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack 20261020-193216 (--framing uniform, wide cells for atk/ulti); atk cut at frame 64 (hồn bay về trước), ulti cut at frame 72 (chân + kiếm chạm đất) per owner",
+    "vfx": "owner clips keyed; owner review pending",
+    "sfx": "owner clip audio; owner review pending"
+  }
+}
