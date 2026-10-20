@@ -5,8 +5,8 @@ export const NGUYET_DIEP_KIT = Object.freeze({
   id: 'hero_splus_nguyet_diep',
   key: 'nguyet_diep',
   passive: Object.freeze({ name: 'Âm Dương Linh Kính', allies: 2, debuffsPerAlly: 2, evasion: 0.15, evasionTurns: 1, healAtk: 0.6, controlResist: 0.3 }),
-  basic: Object.freeze({ name: 'Thừa Phong Xuất Hồn', cost: 0, hits: 1, multiplier: 1, speedDown: 0.15, armorDown: 0.1, turns: 2 }),
-  ultimate: Object.freeze({ name: 'Nhân Kiếm Hợp Nhất', cost: 60, hits: 1, multiplier: 1.85, armorPierceOnBroken: 0.3, silenceChance: 0.4, silenceTurns: 1, allyRage: 100 })
+  basic: Object.freeze({ name: 'Thừa Phong Xuất Hồn', cost: 0, hits: 1, target: 'lane', multiplier: 1, speedDown: 0.15, armorDown: 0.1, turns: 2 }),
+  ultimate: Object.freeze({ name: 'Nhân Kiếm Hợp Nhất', cost: 60, hits: 3, waveMultipliers: [1.0571, 0.5286, 0.2643], multiplier: 1.85, armorPierceOnBroken: 0.3, silenceChance: 0.4, silenceTurns: 1, allyRage: 100 })
 });
 
 export const NGUYET_DIEP_HERO = Object.freeze({
@@ -22,10 +22,10 @@ export const NGUYET_DIEP_HERO = Object.freeze({
     description: 'Đầu mỗi hiệp, Linh Kính xóa tối đa 2 hiệu ứng bất lợi cho 2 đồng minh đang bị khống chế hoặc ít máu nhất. Đồng minh được thanh tẩy +15% Né tránh 1 hiệp và hồi máu bằng 60% Công của Nguyệt Diệp. Bản thân vĩnh viễn kháng 30% khống chế.',
     effects: ['Thanh tẩy 2 đồng minh mỗi hiệp', '+15% Né tránh + hồi máu', 'Kháng khống chế 30%'], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'nguyet_diep.basic', name: 'Thừa Phong Xuất Hồn', description: 'Hồn kiếm lao xuyên 1 địch hàng trước, 100% sát thương phép, giảm 15% Tốc độ và 10% Giáp 2 hiệp.', target: 'Một địch hàng trước', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'nguyet_diep.basic', name: 'Thừa Phong Xuất Hồn', description: 'Hai hồn kiếm nối đuôi xuyên cả hàng địch (trước rồi sau), mỗi hồn nổ ở 1 địch: 100% sát thương phép, giảm 15% Tốc độ và 10% Giáp 2 hiệp.', target: 'Cả hàng địch đối diện', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'nguyet_diep.skill', name: 'Thừa Phong Xuất Hồn', description: 'Alias hiển thị của đòn thường — Nguyệt Diệp không có Skill tiêu khí riêng.', target: 'Một địch hàng trước', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'nguyet_diep.ultimate', name: 'Nhân Kiếm Hợp Nhất', description: 'Vạn kiếm linh hồn lao xuống toàn bộ địch, 185% sát thương phép; bỏ qua 30% phòng ngự địch đang bị giảm giáp; 40% Câm Lặng 1 hiệp. Linh Kính hồi 100 Nộ cho đồng minh gây nhiều sát thương nhất.', target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'nguyet_diep.ultimate', name: 'Nhân Kiếm Hợp Nhất', description: 'Kiếm từ trời rơi xuống hàng trước rồi hàng sau, mỗi hàng 3 đợt, đợt sau bằng nửa đợt trước (tổng 185% sát thương phép); bỏ qua 30% phòng ngự địch đang bị giảm giáp; 40% Câm Lặng 1 hiệp. Linh Kính hồi 100 Nộ cho đồng minh gây nhiều sát thương nhất.', target: 'Toàn bộ địch',
       effects: ['185% sát thương phép toàn địch', 'Xuyên 30% phòng ngự địch bị giảm giáp', 'Câm Lặng 40%', '+100 Nộ cho đồng minh mạnh nhất'], cost: 60, cooldown: 0 })
   })
 });

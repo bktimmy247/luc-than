@@ -35,6 +35,10 @@ while (Date.now() - t0 < 75000) {
     seen.__burst = 1;
     for (let i = 0; i < 5; i++) { const f = `${OUT}/battle-${tag}-burst-${i}.png`; await c.shot(f); copyFileSync(f, `${PUB}/vp-${tag}-burst-${i}.png`); await new Promise(r => setTimeout(r, 70)); }
   }
+  if (keys.includes('vfx-ultimate') && !seen.__ultBurst) {
+    seen.__ultBurst = 1;
+    for (let i = 0; i < 8; i++) { const f = `${OUT}/battle-${tag}-ult-${i}.png`; await c.shot(f); copyFileSync(f, `${PUB}/vp-${tag}-ult-${i}.png`); await new Promise(r => setTimeout(r, 260)); }
+  }
   if (fresh) {
     const file = `${OUT}/battle-${tag}-${shots.length}-${fresh}.png`;
     await c.shot(file); copyFileSync(file, `${PUB}/vp-${tag}-${shots.length}-${fresh}.png`);

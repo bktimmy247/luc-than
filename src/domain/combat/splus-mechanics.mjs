@@ -140,7 +140,7 @@ export function createSplusMechanics(options={}) {
   // (scripts/authored-hero-install.mjs + src/runtime/authored-hero.js). A new authored
   // hero adds one AUTHORED_KITS entry and one AUTHORED_HIT rule; the runtime resolves each
   // hit on its animation marker through resolveAuthoredImpact, exactly once per target/hit.
-  const AUTHORED_KITS={khaos:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}}};
+  const AUTHORED_KITS={khaos:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}}};
   const INK_SET=new Set(['inkMark','speedDown','armorDown']);
   function khaosInk(actor,target){
     mark(actor,target,'inkMark',0,{turns:3,stack:true,maxStacks:3,polarity:'debuff',iconId:'inkMark'});
@@ -185,8 +185,9 @@ export function createSplusMechanics(options={}) {
         return;
       }
       const broken=statuses(target).some(s=>s.type==='armorDown');
-      const dealt=damage(actor,target,{multiplier:1.85,action:'ultimate',type:'elemental',armorPierce:broken?.3:0});
-      if(dealt>0&&alive(target)&&rng('splus.nguyet-diep-seal')<.4)buff(actor,target,'silence',0,1);
+      // Three sword waves per row, each half the previous; the three add up to 185%.
+      const dealt=damage(actor,target,{multiplier:[1.0571,.5286,.2643][index]??.2643,action:'ultimate',type:'elemental',armorPierce:broken?.3:0});
+      if(index===0&&dealt>0&&alive(target)&&rng('splus.nguyet-diep-seal')<.4)buff(actor,target,'silence',0,1);
       if(!cast.nguyetDiepRage){
         cast.nguyetDiepRage=true;
         const ally=friends(actor).filter(t=>t!==actor).sort((a,b)=>damageDealtBy(b)-damageDealtBy(a)||stat(b,'atk')-stat(a,'atk'))[0];
@@ -1048,7 +1049,8 @@ export function createSplusMechanics(options={}) {
     if(action==='basic'){
       if(k==='tich_dao')return one(farthestFrom(actor)(backOrAll(enemies))[0]);
       if(k==='co_nuong')return one(tankiest(enemyFront)[0]);
-      if(k==='nguyet_diep')return one(opposite(actor,enemyFront)||enemyFront[0]);
+      // Two astral souls pierce the whole lane: the front foe, then the one behind it.
+      if(k==='nguyet_diep'){const lane=oppositeTarget?.slot%3;return enemies.filter(t=>t.slot%3===lane).sort(bySlot);}
       return null;
     }
     if(action==='skill')switch(k){

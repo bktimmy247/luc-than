@@ -154,14 +154,14 @@
       "file": "nguyet-diep/basic.wav",
       "source": "vfxatk7.mp4 (owner clip 2026-10-20)",
       "trim": [
-        0.0,
-        2.75
+        1.0,
+        0.75
       ],
-      "sha256": "35d042a5b4177516197e6cd1900dd525e1ac889b7b5f4f6f629d432ac910f071",
-      "durationMs": 2750,
+      "sha256": "8ba9a0c5bd98c7e12fe36350d220f7cb2a942383fa5fc9d70c808170ca0b1af1",
+      "durationMs": 750,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "âm thanh gốc clip vfxatk7 (owner yêu cầu lấy SFX của VFX đòn thường)"
+      "provenance": "vfxatk7 âm thanh gốc 1.00-1.75s: hồn lao vút (phát lúc hồn bay ra)"
     },
     "nguyet-diep-ultimate": {
       "file": "nguyet-diep/ultimate.wav",
@@ -180,14 +180,14 @@
       "file": "nguyet-diep/ultimate-vfx.wav",
       "source": "vfxulti7.mp4 (owner clip 2026-10-20)",
       "trim": [
-        0.0,
-        4.0
+        1.1,
+        0.95
       ],
-      "sha256": "450b9cb0a9378f0032166e2053ae841e37aab754e9322bd4a0c3365b92b00824",
-      "durationMs": 4000,
+      "sha256": "a51dff80326dfb58fddff8a9f545268a8523d6b2731a277c5702204f27047b61",
+      "durationMs": 950,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "âm thanh gốc clip vfxulti7 (kiếm khổng lồ cắm xuống nổ)"
+      "provenance": "vfxulti7 âm thanh gốc 1.10-2.05s: kiếm từ trời lao xuống"
     },
     "nguyet-diep-passive": {
       "file": "nguyet-diep/passive.wav",
@@ -201,6 +201,32 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "âm thanh gốc clip vfxnoitai7 (Âm Dương Linh Kính)"
+    },
+    "nguyet-diep-basic-hit": {
+      "file": "nguyet-diep/basic-hit.wav",
+      "source": "vfxatk7.mp4 (owner clip 2026-10-20)",
+      "trim": [
+        1.85,
+        1.15
+      ],
+      "sha256": "c1772dbd6d1ac828e1488038f74a51ad00f295485966e3c54854be97bf6b59b1",
+      "durationMs": 1150,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "vfxatk7 âm thanh gốc 1.85-3.00s: kiếm khí nổ + bùa (phát đúng lúc mỗi hồn nổ ở địch)"
+    },
+    "nguyet-diep-ultimate-hit": {
+      "file": "nguyet-diep/ultimate-hit.wav",
+      "source": "vfxulti7.mp4 (owner clip 2026-10-20)",
+      "trim": [
+        2.05,
+        0.75
+      ],
+      "sha256": "894975ae5b6d9bd3079cb46daecf62f4a78702285634bec726e04552e924a643",
+      "durationMs": 750,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "vfxulti7 âm thanh gốc 2.05-2.80s: kiếm cắm đất nổ (mỗi lần kiếm rơi)"
     }
   }
 }

@@ -5,11 +5,18 @@ const H=(key,team=1,slot=0,extra={})=>({id:`${team}:${key}`,sourceId:`hero_splus
 const make=(heroes,rng=()=>.99)=>{const e=createSplusCombat({units:heroes,rng});e.start();return e;};
 const status=(e,id,type)=>e.unit(id).statuses.find(s=>s.type===type&&(s.expiresRound==null||s.expiresRound>e.round));
 
-test('Nguyet Diep basic: front-row target, 100% magic, -15% speed -10% armor for 2 rounds',()=>{
- const e=make([H('nguyet_diep',1,4),H('front',2,0,{maxHp:1e6,hp:1e6}),H('back',2,4,{maxHp:1e6,hp:1e6})]);
- e.act('1:nguyet_diep','basic','2:back');
- assert.ok(e.unit('2:front').hp<1e6,'front row is hit');assert.equal(e.unit('2:back').hp,1e6,'back row untouched');
- assert.equal(status(e,'2:front','speedDown').power,.15);assert.equal(status(e,'2:front','armorDown').power,.1);
+test('Nguyet Diep basic: two souls pierce the lane (front + back), 100% each, -15% speed -10% armor',()=>{
+ const e=make([H('nguyet_diep',1,4),H('front',2,1,{maxHp:1e6,hp:1e6}),H('back',2,4,{maxHp:1e6,hp:1e6}),H('side',2,0,{maxHp:1e6,hp:1e6})]);
+ e.act('1:nguyet_diep','basic','2:front');
+ assert.ok(e.unit('2:front').hp<1e6,'front of the lane is hit');assert.ok(e.unit('2:back').hp<1e6,'back of the lane is hit');
+ assert.equal(e.unit('2:side').hp,1e6,'other lane untouched');
+ for(const id of ['2:front','2:back']){assert.equal(status(e,id,'speedDown').power,.15);assert.equal(status(e,id,'armorDown').power,.1);}
+});
+test('Nguyet Diep ultimate: three sword waves per target, each half the previous (sum 185%)',()=>{
+ const e=make([H('nguyet_diep'),H('a',2,0,{maxHp:1e6,hp:1e6,def:0})],()=>.5);
+ e.act('1:nguyet_diep','ultimate');
+ const hits=e.events.filter(x=>x.type==='damage'&&x.targetId==='2:a'&&x.action==='ultimate').map(x=>x.amount);
+ assert.equal(hits.length,3);assert.ok(Math.abs(hits[1]/hits[0]-.5)<.02&&Math.abs(hits[2]/hits[1]-.5)<.02,JSON.stringify(hits));
 });
 test('Nguyet Diep ultimate: all enemies, pierce on armor-broken, 40% silence, +100 rage to top-damage ally',()=>{
  const e=make([H('nguyet_diep',1,4),H('carry',1,0,{energy:0}),H('weak',1,1,{energy:0}),H('a',2,0,{maxHp:1e6,hp:1e6}),H('b',2,1,{maxHp:1e6,hp:1e6})],()=>.1);

@@ -1,7 +1,7 @@
 {
   "schema": "authored-hero-assets/v1",
-  "assetRevision": "kiemthe-sixstate-20261020-193216-uniform",
-  "source": "kiemthe-animation-packager 20261020-193216 (--framing uniform, validate_package PASS)",
+  "assetRevision": "kiemthe-sixstate-20261020-201147-uniform",
+  "source": "kiemthe-animation-packager 20261020-201147 (--framing uniform, validate_package PASS)",
   "clips": {
     "idle": {
       "frames": 30,
@@ -103,19 +103,19 @@
     },
     "basic": {
       "frames": 18,
-      "cols": 4,
-      "cellW": 464,
+      "cols": 5,
+      "cellW": 408,
       "cellH": 220,
       "durationMs": 2708,
       "pageFrames": 18,
       "pages": [
         {
-          "file": "basic-0-ba03ecf4.webp",
+          "file": "basic-0-cf05f08f.webp",
           "frames": 18,
-          "cols": 4,
-          "rows": 5,
-          "atlasWidth": 1856,
-          "atlasHeight": 1100
+          "cols": 5,
+          "rows": 4,
+          "atlasWidth": 2040,
+          "atlasHeight": 880
         }
       ],
       "budgetScale": 0.5,
@@ -140,7 +140,7 @@
         150.463,
         150.463
       ],
-      "pivot": 232,
+      "pivot": 204,
       "foot": 203.3,
       "body": 187
     },

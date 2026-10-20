@@ -28,7 +28,7 @@
     "basic": {
       "name": "Thừa Phong Xuất Hồn",
       "cost": 0,
-      "desc": "Hồn kiếm lao xuyên 1 địch hàng trước, 100% sát thương phép, giảm 15% Tốc độ và 10% Giáp 2 hiệp.",
+      "desc": "Hai hồn kiếm nối đuôi xuyên cả hàng địch (trước rồi sau), mỗi hồn nổ ở 1 địch: 100% sát thương phép, giảm 15% Tốc độ và 10% Giáp 2 hiệp.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Nhân Kiếm Hợp Nhất",
       "cost": 60,
-      "desc": "Vạn kiếm linh hồn lao xuống toàn bộ địch, 185% sát thương phép; bỏ qua 30% phòng ngự địch đang bị giảm giáp; 40% Câm Lặng 1 hiệp. Linh Kính hồi 100 Nộ cho đồng minh gây nhiều sát thương nhất.",
+      "desc": "Kiếm từ trời rơi xuống hàng trước rồi hàng sau, mỗi hàng 3 đợt, đợt sau bằng nửa đợt trước (tổng 185% sát thương phép); bỏ qua 30% phòng ngự địch đang bị giảm giáp; 40% Câm Lặng 1 hiệp. Linh Kính hồi 100 Nộ cho đồng minh gây nhiều sát thương nhất.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
@@ -55,55 +55,96 @@
   "battle": {
     "tempo": {
       "basic": 1.2,
-      "ultimate": 1.1
+      "ultimate": 1
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1150,
+        "release": 1300,
         "hits": [
-          1850
+          1700,
+          2050
         ],
-        "vfxEnd": 1850,
+        "vfxEnd": 2050,
         "recovery": 2708,
+        "hitTargets": "sequential",
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.3,
+            0.55
+          ],
+          "scale": 1.35,
+          "arc": 0,
+          "frames": [
+            4,
+            7
+          ],
+          "perTarget": true,
+          "flight": 400
+        },
         "impact": {
           "vfx": "vfx-basic",
           "anchor": "body",
           "scale": 1.35,
+          "startFrame": 8,
           "shake": 4
         },
         "sfx": [
           {
             "cue": "nguyet-diep-basic",
             "at": "release",
-            "lead": 1150
+            "lead": 0
+          },
+          {
+            "cue": "nguyet-diep-basic-hit",
+            "at": "hit"
           }
         ]
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 2300,
+        "release": 2620,
         "hits": [
-          2800
+          3000,
+          3350,
+          3700,
+          4150,
+          4500,
+          4850
         ],
-        "vfxEnd": 3740,
-        "recovery": 3740,
+        "vfxEnd": 5510,
+        "recovery": 5510,
+        "hitTargets": "rows",
+        "waves": 3,
         "area": {
           "vfx": "vfx-ultimate",
           "anchor": "body",
           "scale": 1.9,
-          "shake": 8
+          "shake": 6,
+          "drop": {
+            "ms": 380,
+            "fallFrames": [
+              7,
+              11
+            ],
+            "landFrame": 13
+          }
         },
         "sfx": [
           {
             "cue": "nguyet-diep-ultimate",
             "at": "release",
-            "lead": 2300
+            "lead": 2620
           },
           {
             "cue": "nguyet-diep-ultimate-vfx",
             "at": "release",
             "lead": 0
+          },
+          {
+            "cue": "nguyet-diep-ultimate-hit",
+            "at": "hit"
           }
         ]
       }
@@ -124,8 +165,10 @@
   },
   "sfx": {
     "nguyet-diep-basic": "nguyet-diep/basic.wav",
+    "nguyet-diep-basic-hit": "nguyet-diep/basic-hit.wav",
     "nguyet-diep-ultimate": "nguyet-diep/ultimate.wav",
     "nguyet-diep-ultimate-vfx": "nguyet-diep/ultimate-vfx.wav",
+    "nguyet-diep-ultimate-hit": "nguyet-diep/ultimate-hit.wav",
     "nguyet-diep-passive": "nguyet-diep/passive.wav"
   },
   "surfaces": [

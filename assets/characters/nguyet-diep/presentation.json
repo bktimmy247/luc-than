@@ -22,7 +22,7 @@
     },
     "basic": {
       "bodyHeight": 187,
-      "footX": 232,
+      "footX": 204,
       "footY": 203.3
     },
     "ultimate": {
@@ -53,5 +53,5 @@
       "ultimate"
     ]
   },
-  "evidence": "Uniform-framed six-state pack 20261020-193216: one shared scale for every state; body 373px / foot line 406.665px measured from idle alpha at full cell, x0.5."
+  "evidence": "Uniform-framed six-state pack 20261020-201147: one shared scale for every state; body 373px / foot line 406.665px measured from idle alpha at full cell, x0.5."
 }
