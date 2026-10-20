@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Nhân Kiếm Hợp Nhất",
       "cost": 60,
-      "desc": "Kiếm từ trời rơi xuống hàng trước rồi hàng sau, mỗi hàng 3 đợt, đợt sau bằng nửa đợt trước (tổng 185% sát thương phép); bỏ qua 30% phòng ngự địch đang bị giảm giáp; 40% Câm Lặng 1 hiệp. Linh Kính hồi 100 Nộ cho đồng minh gây nhiều sát thương nhất.",
+      "desc": "Kiếm từ trời rơi lần lượt xuống vị trí 1-2-3-6-5-4, lặp 3 vòng, vòng sau bằng nửa vòng trước (tổng 185% sát thương phép); bỏ qua 30% phòng ngự địch đang bị giảm giáp; 40% Câm Lặng 1 hiệp. Linh Kính hồi 100 Nộ cho đồng minh gây nhiều sát thương nhất.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
@@ -106,24 +106,36 @@
         "clip": "ultimate",
         "release": 2620,
         "hits": [
-          3000,
-          3350,
-          3700,
-          4150,
-          4500,
-          4850
+          2950,
+          3120,
+          3290,
+          3460,
+          3630,
+          3800,
+          3970,
+          4140,
+          4310,
+          4480,
+          4650,
+          4820,
+          4990,
+          5160,
+          5330,
+          5500,
+          5670,
+          5840
         ],
-        "vfxEnd": 5510,
-        "recovery": 5510,
-        "hitTargets": "rows",
+        "vfxEnd": 6500,
+        "recovery": 6500,
+        "hitTargets": "slotOrder",
         "waves": 3,
         "area": {
           "vfx": "vfx-ultimate",
           "anchor": "body",
           "scale": 1.9,
-          "shake": 6,
+          "shake": 5,
           "drop": {
-            "ms": 380,
+            "ms": 420,
             "fallFrames": [
               7,
               11
@@ -146,6 +158,14 @@
             "cue": "nguyet-diep-ultimate-hit",
             "at": "hit"
           }
+        ],
+        "order": [
+          0,
+          1,
+          2,
+          5,
+          4,
+          3
         ]
       }
     },

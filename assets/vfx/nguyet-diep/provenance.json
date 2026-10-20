@@ -217,16 +217,25 @@
     },
     "nguyet-diep-ultimate-hit": {
       "file": "nguyet-diep/ultimate-hit.wav",
-      "source": "vfxulti7.mp4 (owner clip 2026-10-20)",
-      "trim": [
-        2.05,
-        0.75
-      ],
-      "sha256": "894975ae5b6d9bd3079cb46daecf62f4a78702285634bec726e04552e924a643",
-      "durationMs": 750,
+      "durationMs": 558,
       "sampleRate": 44100,
       "channels": 1,
-      "provenance": "vfxulti7 âm thanh gốc 2.05-2.80s: kiếm cắm đất nổ (mỗi lần kiếm rơi)"
+      "sha256": "60ca836ff0cf76886b29c899c19b87a9fe4baaf0f9d9cf4852a1a71f3d6d51fc",
+      "layers": [
+        {
+          "source": "SKILLPACK/sfx/wudang/wd_bjef_f.wav",
+          "note": "Kiếm Thế Võ Đang - kiếm khí trúng"
+        },
+        {
+          "source": "pixabay",
+          "title": "Hit Rock 02",
+          "page": "https://pixabay.com/sound-effects/film-special-effects-hit-rock-02-266304/",
+          "author": "u_xjrmmgxfru",
+          "url": "https://cdn.pixabay.com/download/audio/2024/11/19/audio_98ba777c64.mp3",
+          "sha256": "1e3d12a5204b7a65cfcd22434be3320005e65fe2dd23f4e14e0efd82ed0d79f2"
+        }
+      ],
+      "provenance": "kiếm cắm xuống đất: kim loại Võ Đang + tiếng đá vỡ (Pixabay, không bắt buộc ghi công); phát mỗi lần kiếm rơi"
     }
   }
 }

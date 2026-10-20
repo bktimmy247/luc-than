@@ -105,6 +105,13 @@ function authoredHeroEvent(event){
 function authoredHitPlan(spec,targetIds){
  const n=spec.hits.length,mode=spec.hitTargets;
  if(mode==='sequential')return spec.hits.map((_,i)=>({targets:targetIds[i]?[targetIds[i]]:[],index:0}));
+ // 'slotOrder': swords fall one by one in spec.order (formation slots), repeated spec.waves times;
+ // occupied slots are packed first so no beat is spent on an empty slot.
+ if(mode==='slotOrder'){
+  const waves=Math.max(1,Number(spec.waves)||1),order=spec.order||[0,1,2,5,4,3],units=targetIds.map(getUnit).filter(Boolean),steps=[];
+  for(let w=0;w<waves;w++)for(const slot of order){const u=units.find(x=>x.slot===slot);if(u)steps.push({targets:[u.id],index:w});}
+  return spec.hits.map((_,i)=>steps[i]||{targets:[],index:0});
+ }
  if(mode==='rows'){
   const waves=Math.max(1,Number(spec.waves)||1),units=targetIds.map(getUnit).filter(Boolean);
   const groups=[units.filter(u=>u.slot<3),units.filter(u=>u.slot>=3)].filter(g=>g.length).map(g=>g.map(u=>u.id));
@@ -199,6 +206,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   for(let hit=0;hit<spec.hits.length;hit++){
    if(!await wait(spec.hits[hit]))return;
    trace?.marker('impact',{actionId:presentationId,hit});
+   if(info.plan&&spec.hitTargets&&!info.plan[hit].targets.length)continue;
    for(const s of hitCues)authoredPlay(s.cue,info.abort.signal,speed);
    // hero.json impact.shake (px): short canvas jolt so a heavy hit lands with weight.
    const jolt=Number(spec.impact?.shake||spec.area?.shake)||0,cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
