@@ -314,6 +314,15 @@ const { installCoreScreenPolish } = await import('./core-screen-polish-v1.mjs');
 installCoreScreenPolish(root);
 const { buildLoadingLossless } = await import('./loading-lossless-v1.mjs');
 await buildLoadingLossless(root);
+// ---- Thành Chính Tour v1 (Nếp) -----------------------------------------------
+// Chạy cuối: chèn bàn tay chỉ nút + tour Khiêu chiến/Cường hoá vào index.html.
+{
+  const { patchHubTour } = await import('./hub-tour-v1.mjs');
+  const indexPath = join(out, 'index.html');
+  writeFileSync(indexPath, patchHubTour(readFileSync(indexPath, 'utf8'), root));
+  console.log('Hub tour v1 installed: guided hand over Khiêu chiến + cường hoá.');
+}
+
 console.log(`Static preview written to ${out}`);
 
 

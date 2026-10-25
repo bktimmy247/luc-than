@@ -2266,10 +2266,12 @@ function defaultPlayer(){
     world:{chapterChoices:{},sideQuests:{},affinity:{},flags:{},chronicle:[],cycle:1,legacies:[],echoes:{},dynamicBought:[],incident:null,incidentRep:0}, relationships:{}, relationshipDaily:{},
     pet:{owned:{meo_tam_the:true},active:null,bond:{},outings:{},claimed:{},daily:{day:today(),gained:{},touched:[],routineClaimed:false},log:[]},
     routes:{}, campaignStages:{}, rogue:{active:false,floor:0,maxFloor:5,blessings:[],wins:0,best:0,earnedGold:0,pending:false,route:null,sigils:0,rerolls:0,offer:[]},
-    uiSeen:{}, journal:[] };
+    uiSeen:{}, hubTour:{seen:false}, journal:[] };
 }
 function loadSave(){ try{ const s=SAFE_LS.getItem(SAVE_KEY); if(s){ const p=JSON.parse(s); if(p&&p.v===1) return migrateSave(p); } }catch(e){ MEMORY_ONLY=true; } return null; }
 function migrateSave(p){ for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,stars:1};
+  // Thành Chính Tour v1: save cũ coi như đã xem, chỉ tài khoản mới mới được hướng dẫn.
+  if(!p.hubTour) p.hubTour={seen:true};
   const officialRoster12=["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien"];
   officialRoster12.forEach(id=>{ if(p.heroes[id])p.heroes[id].owned=true; });
   const activeIds=(Array.isArray(p.squad)?p.squad:[]).map(x=>String(x?.id||''));
