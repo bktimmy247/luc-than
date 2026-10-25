@@ -126,3 +126,36 @@ tokens `--ui-` prefixed, six patterns present, install order, and the migrated
 mail markup including the empty state). Full suite `pass 2214 / fail 88` —
 same 88 baseline failures, no new ones.
 
+## 4. Hòm thư is a popup, not a takeover (owner request)
+
+The first migration made mail a full-screen screen (`position:fixed; inset:0`
+with a cream background). Owner asked for the opposite: a dialog that leaves
+Thành Chính visible above and below, with only the surrounding area dimmed.
+
+- `#hvMailRoot` is now the **scrim**: `background: rgba(16,11,6,.62)`, still
+  `position:fixed; inset:0; overflow:auto`.
+- `.hv-mail-panel` is the card: `max-width:560px`, `max-height:calc(100dvh - …)`,
+  `border-radius:16px`, cream `#f3e4c4`, internal scroll on `.hv-mail-stage`.
+- `role="dialog"` + `aria-modal="true"` on the card.
+- Clicking the dimmed area closes the popup; clicking inside the card does not.
+  Delegated on `#hvMailRoot`, never on `document`.
+- `body.mail-hall-active #hubScreen{display:block!important}` keeps the hub
+  painted behind the scrim — otherwise `showScreen('mail')` hides it and the
+  "dimmed area" would be empty body colour instead of the scene.
+
+Measured at 716x1466: panel 560x395 centred, **536px of dimmed hub above and
+536px below**, hub art still laid out behind (678x727), scrim
+`rgba(16,11,6,0.62)`, close ✕ 44x44.
+
+This matches the pattern already used by two other halls: `#hvChatRoot .hv-chat-panel`
+and `#hvBagRoot .hv-bag-panel` are cream cards, not full-screen backgrounds. So
+`tests/cream-halls.test.mjs` (L103) was updated for mail from
+`#hvMailRoot{…background:#f3e4c4}` to `#hvMailRoot .hv-mail-panel{…background:#f3e4c4}`
+— the same contract, moved to the card, which is where the cream surface now is.
+
+Tests: `tests/mail-popup.test.mjs` 3/3 (scrim is translucent, card is capped and
+rounded, stage scrolls, dialog semantics, scrim-vs-card click behaviour, no
+document listener). Full suite `pass 2217 / fail 88` — the 88 baseline
+failures, none new.
+
+
