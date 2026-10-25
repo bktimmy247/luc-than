@@ -314,6 +314,19 @@ const { installCoreScreenPolish } = await import('./core-screen-polish-v1.mjs');
 installCoreScreenPolish(root);
 const { buildLoadingLossless } = await import('./loading-lossless-v1.mjs');
 await buildLoadingLossless(root);
+
+// ---- Battle tutorial v1 (Nếp) -------------------------------------------------
+// Chạy CUỐI CÙNG: mọi owner khác đã ghi xong battle.html/index.html, nên cổng
+// beginBattle và hậu tố ?tutorial=1 không bị patch nào phía sau ghi đè.
+{
+  const { patchBattleTutorial, patchBattleShellUrl } = await import('./battle-tutorial-v1.mjs');
+  const battlePath = join(out, 'battle.html');
+  writeFileSync(battlePath, patchBattleTutorial(readFileSync(battlePath, 'utf8'), root));
+  const indexPath = join(out, 'index.html');
+  writeFileSync(indexPath, patchBattleShellUrl(readFileSync(indexPath, 'utf8')));
+  console.log('Battle tutorial v1 installed: first-battle coach marks (5 steps).');
+}
+
 console.log(`Static preview written to ${out}`);
 
 
