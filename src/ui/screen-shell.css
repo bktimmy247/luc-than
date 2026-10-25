@@ -1,0 +1,260 @@
+/* Screen shell — the six patterns every screen is assembled from.
+ *
+ * Derived from a 20-screenshot pass over a shipped Vietnamese RPG whose screens
+ * all feel like one product. What makes that work is not the art, it is that
+ * every screen is built from the same six pieces:
+ *
+ *   1. .ui-ribbon  — the title band, always top-left / top-centre
+ *   2. .ui-close   — ✕ for popups, ◄ for pushed content; always top-right, 44px
+ *   3. .ui-tabs    — pill row; the selected tab has a filled surface
+ *   4. .ui-row     — icon → title → meta → progress → reward → action
+ *   5. .ui-btn     — one filled primary + one outlined secondary, bottom bar
+ *   6. .ui-empty   — empty state WITH a sentence telling the player what to do
+ *
+ * Everything here reads from design-tokens.css. Nothing in this file is
+ * screen-specific; screens opt in by adding the class.
+ */
+
+/* 1 + 2 — screen shell -------------------------------------------------- */
+.ui-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  box-sizing: border-box;
+}
+
+.ui-ribbon {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: var(--ui-touch) 1fr var(--ui-touch);
+  align-items: center;
+  gap: var(--ui-sp-2);
+  padding: var(--ui-sp-2) var(--ui-sp-3);
+  background: linear-gradient(180deg, rgba(58, 30, 16, .92), rgba(40, 21, 11, .92));
+  color: var(--ui-ink-inverse);
+  box-shadow: var(--ui-shadow-1);
+}
+
+.ui-ribbon__title {
+  grid-column: 2;
+  justify-self: center;
+  font-size: var(--ui-fs-lg);
+  font-weight: var(--ui-fw-black);
+  letter-spacing: .03em;
+  text-align: center;
+  line-height: var(--ui-lh-tight);
+}
+
+.ui-ribbon__eyebrow {
+  grid-column: 2;
+  justify-self: center;
+  font-size: var(--ui-fs-xs);
+  opacity: .78;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.ui-close {
+  grid-column: 3;
+  justify-self: end;
+  width: var(--ui-touch);
+  height: var(--ui-touch);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-r-pill);
+  background: linear-gradient(160deg, #fff7df, #f0c692);
+  color: #6f4218;
+  font-size: var(--ui-fs-xl);
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ui-close:active { transform: scale(.94); }
+.ui-close:focus-visible { outline: none; box-shadow: var(--ui-focus); }
+
+/* 3 — tabs -------------------------------------------------------------- */
+.ui-tabs {
+  display: flex;
+  gap: var(--ui-sp-1);
+  padding: var(--ui-sp-2) var(--ui-sp-3);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.ui-tabs::-webkit-scrollbar { display: none; }
+
+.ui-tab {
+  flex: 0 0 auto;
+  min-height: var(--ui-touch);
+  padding: 0 var(--ui-sp-4);
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-r-pill);
+  background: var(--ui-surface-2);
+  color: var(--ui-ink-muted);
+  font-size: var(--ui-fs-sm);
+  font-weight: var(--ui-fw-bold);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ui-tab[aria-selected="true"],
+.ui-tab.is-active {
+  background: var(--ui-surface);
+  border-color: var(--ui-border-strong);
+  color: var(--ui-ink);
+  box-shadow: var(--ui-shadow-1);
+}
+
+/* 4 — list row ---------------------------------------------------------- */
+.ui-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--ui-sp-3);
+  padding: var(--ui-sp-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-r-md);
+  background: var(--ui-surface);
+  box-shadow: var(--ui-shadow-1);
+}
+
+.ui-row + .ui-row { margin-top: var(--ui-sp-2); }
+
+.ui-row__icon {
+  width: var(--ui-touch);
+  height: var(--ui-touch);
+  display: grid;
+  place-items: center;
+  border-radius: var(--ui-r-sm);
+  background: var(--ui-surface-2);
+  font-size: var(--ui-fs-xl);
+  line-height: 1;
+}
+
+.ui-row__body { min-width: 0; }
+
+.ui-row__title {
+  font-size: var(--ui-fs-md);
+  font-weight: var(--ui-fw-bold);
+  line-height: var(--ui-lh-tight);
+}
+
+.ui-row__meta {
+  margin-top: 2px;
+  font-size: var(--ui-fs-xs);
+  color: var(--ui-ink-muted);
+  line-height: var(--ui-lh-normal);
+}
+
+.ui-row__text {
+  margin-top: var(--ui-sp-1);
+  font-size: var(--ui-fs-sm);
+  line-height: var(--ui-lh-normal);
+}
+
+.ui-row__reward {
+  margin-top: var(--ui-sp-1);
+  font-size: var(--ui-fs-xs);
+  font-weight: var(--ui-fw-bold);
+  color: var(--ui-accent);
+}
+
+.ui-row.is-done { opacity: .58; }
+
+/* 5 — buttons ----------------------------------------------------------- */
+.ui-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-sp-1);
+  min-height: var(--ui-touch);
+  padding: 0 var(--ui-sp-4);
+  border-radius: var(--ui-r-pill);
+  font-size: var(--ui-fs-sm);
+  font-weight: var(--ui-fw-black);
+  letter-spacing: .02em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  white-space: nowrap;
+}
+
+.ui-btn--primary {
+  border: 1px solid #8a4f10;
+  background: linear-gradient(180deg, #e79b33, #c2761c);
+  color: var(--ui-accent-ink);
+  box-shadow: var(--ui-shadow-1);
+}
+
+.ui-btn--secondary {
+  border: 1px solid var(--ui-border-strong);
+  background: var(--ui-surface);
+  color: var(--ui-ink);
+}
+
+.ui-btn:disabled,
+.ui-btn[aria-disabled="true"] {
+  opacity: .5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.ui-btn:active:not(:disabled) { transform: translateY(1px); }
+.ui-btn:focus-visible { outline: none; box-shadow: var(--ui-focus); }
+
+.ui-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-sp-2);
+  padding: var(--ui-sp-3);
+}
+
+.ui-actions .ui-btn--primary { order: 2; }
+.ui-actions .ui-btn--secondary { order: 1; }
+
+/* 6 — empty state (the pattern the reference game is missing) ----------- */
+.ui-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--ui-sp-2);
+  padding: var(--ui-sp-6) var(--ui-sp-4);
+  text-align: center;
+  border: 1px dashed var(--ui-border-strong);
+  border-radius: var(--ui-r-md);
+  background: var(--ui-surface-2);
+  color: var(--ui-ink-muted);
+}
+
+.ui-empty__icon { font-size: var(--ui-fs-3xl); line-height: 1; }
+.ui-empty__title {
+  font-size: var(--ui-fs-md);
+  font-weight: var(--ui-fw-bold);
+  color: var(--ui-ink);
+}
+.ui-empty__hint { font-size: var(--ui-fs-sm); line-height: var(--ui-lh-normal); max-width: 34ch; }
+
+/* Small shared bits ---------------------------------------------------- */
+.ui-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  min-height: 20px;
+  padding: 0 6px;
+  border-radius: var(--ui-r-pill);
+  background: var(--ui-danger);
+  color: #fff;
+  font-size: var(--ui-fs-xs);
+  font-weight: var(--ui-fw-black);
+  line-height: 1;
+}

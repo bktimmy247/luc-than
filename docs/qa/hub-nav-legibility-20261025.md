@@ -80,3 +80,49 @@ badge box only. No image, no repositioning of the 2.5D hub art, no JS.
 - Full suite: `pass 2209 / fail 88`. Baseline `docs/qa/integrate/lang-chan-tests.log`
   is `pass 2188 / fail 88`; failure identities are identical (the only diff is the
   worktree path string) — no new failures.
+
+## 3. Shared UI system + first migrated screen (Hòm thư)
+
+Measured while auditing: `src/` holds **54 CSS files**, **34 distinct font sizes**
+(117 declarations below 11px), **27 different `hv-*-back` classes** for the same
+control and **24** action-button styles. Nothing is wrong with an individual
+screen — there is no shared scale to build from, so every feature invented its
+own. A 20-screenshot pass over a shipped Vietnamese RPG showed the opposite: that
+product is assembled from six repeated patterns, which is why it feels like one
+product.
+
+Added:
+
+- `src/ui/design-tokens.css` — one type scale (7 steps, smallest 11px), one
+  spacing scale (4/8/12/16/24/32), surfaces/ink/meaning colours, `--ui-touch: 44px`.
+  Every token is `--ui-` prefixed so it cannot collide with the old theme vars.
+- `src/ui/screen-shell.css` — the six patterns: `.ui-ribbon`, `.ui-close`,
+  `.ui-tabs`, `.ui-row`, `.ui-btn--primary/secondary`, `.ui-empty`.
+- `scripts/ui-system-v1.mjs` — installs both as the last style pass **before**
+  the legibility floor, so a screen may override a shell default but 11px/44px
+  still wins.
+
+First screen migrated: **Hòm thư** (`#hvMailRoot`), chosen because it exercises
+five of the six patterns with the least business risk.
+
+| | Before | After |
+| --- | --- | --- |
+| Close control | `‹` text, 44px circle | `✕` (popup semantics), 44x44 `ui-close` |
+| Header | plain centred `<b>Hòm thư</b>` | `ui-ribbon` title band |
+| Actions | one 34px button in a header card | `Đóng` (secondary) + `Nhận tất cả` (primary), one bottom bar, both 44px |
+| Mail item | inline-styled `div.section` | `ui-row`: icon → title → from → body → reward → action |
+| Empty state | text "Hòm thư trống." | `ui-empty`: icon + "Hòm thư đang trống" + a sentence telling the player where the first mail comes from |
+
+Measured on `dist/index.html` after the build:
+
+- 0 elements below 11px, 0 tap targets below 44px, no horizontal overflow.
+- Empty state renders at 180px tall with both title and guidance hint; the
+  primary action correctly disables itself when nothing is claimable.
+- Old `hv-*` hooks are kept, so existing handlers and `tests/mail-hall.test.mjs`
+  still pass unchanged.
+
+Tests: `tests/ui-system.test.mjs` 5/5 (token scale ascending and 11px floor, all
+tokens `--ui-` prefixed, six patterns present, install order, and the migrated
+mail markup including the empty state). Full suite `pass 2214 / fail 88` —
+same 88 baseline failures, no new ones.
+

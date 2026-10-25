@@ -352,8 +352,14 @@ installFarmAttackSpecs(root);
 const { installDinhLoiMobileAtlases } = await import('./dinh-loi-mobile-atlas-v1.mjs');
 installDinhLoiMobileAtlases(root);
 
-// Very last style pass: a legibility floor for hub navigation text. It has to run
-// after every other installer because each earlier theme layer shrinks the hub
-// labels on phones (down to 7.5px), and this block must win the cascade.
+// Shared UI system: design tokens + the six screen patterns. Runs after the
+// per-screen styles so a screen can override a shell default, and before the
+// legibility floor so 11px/44px still wins over everything.
+const { installUiSystem } = await import('./ui-system-v1.mjs');
+installUiSystem(root);
+
+// Very last style pass: a legibility floor for hub text and per-screen labels.
+// It has to run after every other installer because each earlier theme layer
+// shrinks labels on phones (down to 7.5px), and this block must win the cascade.
 const { installMobileLegibility } = await import('./mobile-legibility-v1.mjs');
 installMobileLegibility(root);

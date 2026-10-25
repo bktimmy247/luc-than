@@ -26,3 +26,46 @@
 #hvMailRoot #mailBody .section,#hvMailRoot #mailBody .quest,#hvMailRoot #mailBody .hcard{
   background:#fff8e8!important;color:#2d251f!important;border-color:#e2c48a!important;
 }
+
+/* ---- Mail screen assembled from the shared shell (ui-system-v1) ----------
+ * #hvMailRoot is the first screen migrated to the shared patterns. The old
+ * hv-* hooks stay in the DOM so existing tests and handlers keep working; these
+ * rules only re-dress them with the tokens.
+
+/* Toolbar: count on the left, secondary + primary on the right, same order
+ * everywhere (see .ui-actions in screen-shell.css). */
+#hvMailRoot #mailBody .ui-mail-bar{
+  display:flex;align-items:center;gap:var(--ui-sp-2,8px);flex-wrap:wrap;
+  padding:var(--ui-sp-2,8px) 0 var(--ui-sp-3,12px);
+  border-bottom:1px solid var(--ui-border,#e2c48a);margin-bottom:var(--ui-sp-3,12px);
+}
+#hvMailRoot .ui-mail-bar__count{
+  margin-right:auto;display:flex;align-items:center;gap:var(--ui-sp-2,8px);
+  font-size:var(--ui-fs-md,13px);color:var(--ui-ink,#2d251f);
+}
+#hvMailRoot .ui-mail-bar__count b{font-weight:var(--ui-fw-black,900);letter-spacing:.02em}
+#hvMailRoot .ui-mail-bar__zero{
+  font-size:var(--ui-fs-xs,11px);color:var(--ui-ink-muted,#6b5a48);font-weight:400;
+}
+
+/* Rows: keep the shell grid, drop the legacy .section chrome. */
+#hvMailRoot #mailBody .ui-row{
+  background:var(--ui-surface,#fff8e8)!important;
+  border-color:var(--ui-border,#e2c48a)!important;
+  color:var(--ui-ink,#2d251f)!important;
+}
+#hvMailRoot #mailBody .ui-row .ui-row__action{align-self:center}
+#hvMailRoot #mailBody .ui-row .mail-copy{white-space:pre-line}
+
+/* Empty state reads as guidance, not as a blank panel. */
+#hvMailRoot #mailBody .ui-empty{margin-top:var(--ui-sp-2,8px)}
+
+/* The ribbon keeps its painted background; only the close button is re-dressed
+ * to the 44px shell control so it matches every other popup. */
+#hvMailRoot .hv-mail-top{align-items:center}
+#hvMailRoot .hv-mail-back{
+  display:grid;place-items:center;
+  width:var(--ui-touch,44px);height:var(--ui-touch,44px);
+  font-size:var(--ui-fs-xl,18px);
+}
+#hvMailRoot .hv-mail-top b{font-size:var(--ui-fs-lg,15px);font-weight:var(--ui-fw-black,900)}

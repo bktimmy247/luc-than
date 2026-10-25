@@ -6,12 +6,13 @@
   const root = document.createElement('section');
   root.id = 'hvMailRoot';
   root.setAttribute('aria-label', 'Hòm thư');
-  root.innerHTML = `<header class="hv-mail-top">
-    <button type="button" class="hv-mail-back" data-mail-close aria-label="Đóng">‹</button>
-    <b>Hòm thư</b>
-    <span></span>
+  // Popup semantics: a functional screen closes with ✕, not with a back arrow.
+  // (Content screens that push a new level use ◄ — see screen-shell.css.)
+  root.innerHTML = `<header class="hv-mail-top ui-ribbon">
+    <b class="ui-ribbon__title">Thư tín</b>
+    <button type="button" class="hv-mail-back ui-close" data-mail-close aria-label="Đóng">✕</button>
   </header>
-  <div class="hv-mail-stage"></div>`;
+  <div class="hv-mail-stage ui-screen"></div>`;
   root.querySelector('.hv-mail-stage').append(body);
   document.body.append(root);
 
@@ -28,6 +29,12 @@
     syncOpen(ST.screen);
   };
 
-  root.querySelector('[data-mail-close]').addEventListener('click', () => navTo('hub'));
+  // Delegated on the hall itself (never on document): the close button also
+  // exists inside #mailBody, which renderMail() re-creates on every claim.
+  root.addEventListener('click', event => {
+    const closer = event.target.closest('[data-mail-close]');
+    if (closer && root.contains(closer)) navTo('hub');
+  });
+
   syncOpen(typeof ST === 'object' ? ST.screen : '');
 })();
