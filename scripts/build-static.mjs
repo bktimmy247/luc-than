@@ -351,3 +351,9 @@ installFarmAttackSpecs(root);
 // Đình Lôi glow sheets at half size on phones: his 443 MiB of atlases evicted our heroes' idle pages (flicker).
 const { installDinhLoiMobileAtlases } = await import('./dinh-loi-mobile-atlas-v1.mjs');
 installDinhLoiMobileAtlases(root);
+
+// Very last style pass: a legibility floor for hub navigation text. It has to run
+// after every other installer because each earlier theme layer shrinks the hub
+// labels on phones (down to 7.5px), and this block must win the cascade.
+const { installMobileLegibility } = await import('./mobile-legibility-v1.mjs');
+installMobileLegibility(root);

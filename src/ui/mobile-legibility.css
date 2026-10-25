@@ -1,0 +1,69 @@
+/* Hub navigation legibility floor.
+ *
+ * The hub theme was iterated several times (index.html inline layers plus
+ * core-screen-polish.css) and each pass shrank the navigation labels further on
+ * phones: 8px in index.html, 7.7px in the <=430px block, 7.5px in the <=380px
+ * block and 9px in core-screen-polish <=360px. Measured on dist/index.html the
+ * live values were 7.7-9px for the dock/landmark/side labels and 9px for the
+ * notification badges, which is well below the ~11px touch-UI readability floor:
+ * players cannot read the menu on a phone.
+ *
+ * This block is injected last (after core-screen-polish) so the final word in the
+ * cascade is legibility instead of the previous theme pass. It changes text
+ * metrics only - no geometry, no images, no JS - so the art direction is intact.
+ */
+
+/* Side action labels: 7.5-9.5px -> 11px */
+#hubScreen .art-side .art-label-text,
+#hubScreen .art-label-text {
+  font-size: 11px !important;
+  line-height: 1.12 !important;
+  letter-spacing: .1px !important;
+}
+
+/* At the larger size the longest label ("Trò chuyện", 58px at 11px) no longer
+   fits the 50px box the old 9px text needed, so the text was clipped. Let it
+   paint at full width instead - measured right edge 385px on a 390px viewport,
+   still inside the screen, and nothing else in the column moves. */
+#hubScreen .art-side .art-label-text,
+#hubScreen .art-side .art-label-action {
+  overflow: visible !important;
+}
+
+#hubScreen .art-side .art-label-text {
+  max-width: none !important;
+  white-space: nowrap !important;
+}
+
+/* Bottom dock labels: 7.7-8.5px -> 10.5px */
+.art-dock .art-action .label {
+  font-size: 10.5px !important;
+  line-height: 1.12 !important;
+}
+
+/* Landmark chips over the central building: 8-9px -> 10.5px */
+.art-center-links .art-landmark,
+.art-center-links .art-landmark .label {
+  font-size: 10.5px !important;
+  line-height: 1.12 !important;
+}
+
+/* Notification badges: 9px -> 10px, and keep the dot from collapsing */
+.art-badge,
+.art-label-action .art-badge {
+  font-size: 10px !important;
+  line-height: 1 !important;
+  min-width: 17px !important;
+  min-height: 17px !important;
+}
+
+/* Resource capsules read as data, not decoration: 9.5px -> 11px, taller chip */
+.art-res,
+.art-res .res-value {
+  font-size: 11px !important;
+  line-height: 1.15 !important;
+}
+
+.art-res {
+  min-height: 34px !important;
+}
