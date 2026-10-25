@@ -67,3 +67,56 @@
 .art-res {
   min-height: 34px !important;
 }
+
+/* ==========================================================================
+ * Per-screen floors
+ *
+ * Measured on the built document by opening every hub button and reading
+ * computed styles. Only the screens that render text below the floor are
+ * listed; each selector below is copied from the live element, not guessed.
+ * ======================================================================== */
+
+/* Tướng (hero roster): 4 stars + level + element glyph + name + dock label.
+ * .v4-level is also set to 10px by core-screen-polish.css, which is injected
+ * after the roster's own 11px rule - so it has to be re-asserted here. */
+#hvHeroRosterV4 .v4-stars { font-size: 11px !important; line-height: 1 !important; }
+#hvHeroRosterV4 .v4-level { font-size: 11px !important; }
+#hvHeroRosterV4 .v4-cardname { font-size: 11px !important; }
+#hvHeroRosterV4 .v4-dock button { font-size: 11px !important; }
+
+/* Element badge: the glyph was 8px inside a 14px circle. Give it room. */
+#hvHeroRosterV4 .v4-element {
+  width: 17px !important;
+  height: 17px !important;
+  font-size: 11px !important;
+}
+
+/* Filter dots are 31px; grow the hit area to 45px without moving the circle. */
+#hvHeroRosterV4 .v4-filter button { position: relative !important; }
+#hvHeroRosterV4 .v4-filter button::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+
+/* Lịch Luyện: spoke captions (Qua Ải Mộng, Giáo Trường, ...) at 9px. */
+#hvLichRoot .hv-lich-spoke > small,
+#hvLichRoot .hv-lich-spoke > small > b {
+  font-size: 11px !important;
+  line-height: 1.15 !important;
+}
+
+/* Chinh chiến: eyebrow labels, the chest countdown and the minimap caption. */
+#hvCampaignScene .cs-eyebrow { font-size: 11px !important; }
+#hvCampaignScene .cs-hud .cs-chest-fab time { font-size: 11px !important; }
+#hvCampaignScene .cs-minimap span { font-size: 11px !important; }
+
+/* Sự kiện / Nhiệm vụ / Chợ Mộng: the one kicker line above each hero block. */
+#hvFestivalRoot .hv-fest-kicker,
+#hvDailyRoot .hv-daily-kicker,
+#hvShopRoot .hv-shop-kicker { font-size: 11px !important; }
+
+/* Hòm thư: "Nhận tất cả" and "Nhận" were 34px tall - under the 44px touch floor. */
+#hvMailRoot #mailAll,
+#hvMailRoot .btn.sm { min-height: 44px !important; }
