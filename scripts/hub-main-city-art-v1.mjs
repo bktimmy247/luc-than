@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const MAIN_CITY_ART = 'assets/hub/an-ba-dao/main-city-v1.webp';
+export const MAIN_CITY_ART = 'assets/hub/an-ba-dao/main-city-manor-v2.webp';
 export function patchMainCityArt(html) {
   if (html.includes('id="hv-main-city-art-v1"')) return html;
   const background = /assets\/hub\/background-v3240\/vietnamese-cloud-citadel(?:\.lossless-v1\.webp|\.png)/g;
