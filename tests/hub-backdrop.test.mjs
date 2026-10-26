@@ -39,3 +39,13 @@ test('the built document serves the owner backdrop', () => {
   assert.ok(!dist.includes('vietnamese-cloud-citadel.lossless-v1.webp'),
     'dist must not still request the old lossless backdrop');
 });
+
+test('the old 2.5D hub layers are retired so they cannot cover the owner art', () => {
+  const css = read('src/ui/hub-backdrop.css');
+  // .hub-foreground-depth drew a gateway over the bottom half of the screen.
+  assert.match(css, /\.hub-foreground-depth\s*\{\s*display:\s*none\s*!important/);
+  assert.match(css, /\.hub-architecture\s*\{\s*display:\s*none\s*!important/);
+  assert.ok(dist.includes('id="lt-ui-hub"'), 'hub backdrop block must be installed into dist');
+  // The art files stay in the repo so this is one line to revert.
+  assert.ok(read('src/ui/hub-backdrop.css').includes('revert'));
+});

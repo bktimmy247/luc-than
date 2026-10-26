@@ -1,0 +1,21 @@
+/* Hub backdrop layers.
+ *
+ * The owner replaced the painted city behind Thành Chính with his own artwork
+ * (assets/hub/background-v20261026/thanh-chinh-owner-20261026.jpg). The 2.5D
+ * depth layers were authored to sit inside the PREVIOUS painting, so they now
+ * cover the new one: .hub-foreground-depth drew a painted gateway across the
+ * bottom half (measured 717x825 at y=641 on a 716x1466 viewport, i.e. ~56% of
+ * the screen) and the tower/gate art on top of it hid the owner's scene.
+ *
+ * The art files stay in assets/hub/v3240 so this is one line to revert.
+ */
+
+#hubScreen .hub-foreground-depth,
+.hub-foreground-depth {
+  display: none !important;
+}
+
+#hubScreen .hub-architecture,
+.hub-architecture {
+  display: none !important;
+}
