@@ -23,7 +23,10 @@ test('L103: hall chức năng nền kem, jpg chỉ dải trên; không đụng l
   assert.match(files.hunt, /#hvHuntRoot\{[^}]*background:#f3e4c4/);
   assert.match(files.expedition, /#hvExpeditionRoot\{[^}]*background:#f3e4c4/);
   assert.match(files.jobs, /#hvJobsRoot\{[^}]*background:#f3e4c4;/);
-  assert.match(files.mail, /#hvMailRoot\{[^}]*background:#f3e4c4;/);
+  // Mail is a popup over the hub now (owner request 2026-10-26): the cream
+  // surface lives on the card, exactly like chat and bag below. The hall root
+  // is only the dimming scrim.
+  assert.match(files.mail, /#hvMailRoot \.hv-mail-panel\{[^}]*background:#f3e4c4;/);
   const chat = read('src/ui/chat-hall.css');
   const bag = read('src/ui/bag-hall.css');
   assert.match(chat, /#hvChatRoot \.hv-chat-panel\{[^}]*background:#f3e4c4;/);

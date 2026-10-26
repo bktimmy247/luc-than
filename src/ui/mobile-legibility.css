@@ -1,0 +1,122 @@
+/* Hub navigation legibility floor.
+ *
+ * The hub theme was iterated several times (index.html inline layers plus
+ * core-screen-polish.css) and each pass shrank the navigation labels further on
+ * phones: 8px in index.html, 7.7px in the <=430px block, 7.5px in the <=380px
+ * block and 9px in core-screen-polish <=360px. Measured on dist/index.html the
+ * live values were 7.7-9px for the dock/landmark/side labels and 9px for the
+ * notification badges, which is well below the ~11px touch-UI readability floor:
+ * players cannot read the menu on a phone.
+ *
+ * This block is injected last (after core-screen-polish) so the final word in the
+ * cascade is legibility instead of the previous theme pass. It changes text
+ * metrics only - no geometry, no images, no JS - so the art direction is intact.
+ */
+
+/* Side action labels: 7.5-9.5px -> 11px */
+#hubScreen .art-side .art-label-text,
+#hubScreen .art-label-text {
+  font-size: 11px !important;
+  line-height: 1.12 !important;
+  letter-spacing: .1px !important;
+}
+
+/* At the larger size the longest label ("Trò chuyện", 58px at 11px) no longer
+   fits the 50px box the old 9px text needed, so the text was clipped. Let it
+   paint at full width instead - measured right edge 385px on a 390px viewport,
+   still inside the screen, and nothing else in the column moves. */
+#hubScreen .art-side .art-label-text,
+#hubScreen .art-side .art-label-action {
+  overflow: visible !important;
+}
+
+#hubScreen .art-side .art-label-text {
+  max-width: none !important;
+  white-space: nowrap !important;
+}
+
+/* Bottom dock labels: 7.7-8.5px -> 10.5px */
+.art-dock .art-action .label {
+  font-size: 10.5px !important;
+  line-height: 1.12 !important;
+}
+
+/* Landmark chips over the central building: 8-9px -> 10.5px */
+.art-center-links .art-landmark,
+.art-center-links .art-landmark .label {
+  font-size: 10.5px !important;
+  line-height: 1.12 !important;
+}
+
+/* Notification badges: 9px -> 10px, and keep the dot from collapsing */
+.art-badge,
+.art-label-action .art-badge {
+  font-size: 10px !important;
+  line-height: 1 !important;
+  min-width: 17px !important;
+  min-height: 17px !important;
+}
+
+/* Resource capsules read as data, not decoration: 9.5px -> 11px, taller chip */
+.art-res,
+.art-res .res-value {
+  font-size: 11px !important;
+  line-height: 1.15 !important;
+}
+
+.art-res {
+  min-height: 34px !important;
+}
+
+/* ==========================================================================
+ * Per-screen floors
+ *
+ * Measured on the built document by opening every hub button and reading
+ * computed styles. Only the screens that render text below the floor are
+ * listed; each selector below is copied from the live element, not guessed.
+ * ======================================================================== */
+
+/* Tướng (hero roster): 4 stars + level + element glyph + name + dock label.
+ * .v4-level is also set to 10px by core-screen-polish.css, which is injected
+ * after the roster's own 11px rule - so it has to be re-asserted here. */
+#hvHeroRosterV4 .v4-stars { font-size: 11px !important; line-height: 1 !important; }
+#hvHeroRosterV4 .v4-level { font-size: 11px !important; }
+#hvHeroRosterV4 .v4-cardname { font-size: 11px !important; }
+#hvHeroRosterV4 .v4-dock button { font-size: 11px !important; }
+
+/* Element badge: the glyph was 8px inside a 14px circle. Give it room. */
+#hvHeroRosterV4 .v4-element {
+  width: 17px !important;
+  height: 17px !important;
+  font-size: 11px !important;
+}
+
+/* Filter dots are 31px; grow the hit area to 45px without moving the circle. */
+#hvHeroRosterV4 .v4-filter button { position: relative !important; }
+#hvHeroRosterV4 .v4-filter button::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+
+/* Lịch Luyện: spoke captions (Qua Ải Mộng, Giáo Trường, ...) at 9px. */
+#hvLichRoot .hv-lich-spoke > small,
+#hvLichRoot .hv-lich-spoke > small > b {
+  font-size: 11px !important;
+  line-height: 1.15 !important;
+}
+
+/* Chinh chiến: eyebrow labels, the chest countdown and the minimap caption. */
+#hvCampaignScene .cs-eyebrow { font-size: 11px !important; }
+#hvCampaignScene .cs-hud .cs-chest-fab time { font-size: 11px !important; }
+#hvCampaignScene .cs-minimap span { font-size: 11px !important; }
+
+/* Sự kiện / Nhiệm vụ / Chợ Mộng: the one kicker line above each hero block. */
+#hvFestivalRoot .hv-fest-kicker,
+#hvDailyRoot .hv-daily-kicker,
+#hvShopRoot .hv-shop-kicker { font-size: 11px !important; }
+
+/* Hòm thư: "Nhận tất cả" and "Nhận" were 34px tall - under the 44px touch floor. */
+#hvMailRoot #mailAll,
+#hvMailRoot .btn.sm { min-height: 44px !important; }

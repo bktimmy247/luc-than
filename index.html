@@ -3515,7 +3515,7 @@ function renderArtHub(st){
   const nextText=next?`Chương ${next.idx+1} · ${next.name||'Hành trình tiếp theo'}`:'Biên Niên hiện tại đã hoàn tất';
   st.innerHTML=`<div class="art-hub" data-testid="art-hub-v3">
     <div class="hv-parallax" aria-label="Thành Chính Hồn Việt trên mây, kiến trúc Việt Nam trong nắng sớm">
-      <img class="hv-parallax-layer hv-daylight-base" src="assets/hub/background-v3240/vietnamese-cloud-citadel.png" alt="" draggable="false">
+      <img class="hv-parallax-layer hv-daylight-base" src="assets/hub/background-v20261026/thanh-chinh-owner-20261026.jpg" alt="" draggable="false">
     </div>
     <img class="hub-foreground-depth" src="assets/hub/foreground-v3240/vietnamese-gateway-foreground.png" alt="" draggable="false">
     <div class="art-top">
@@ -4845,17 +4845,27 @@ function fmtRw(rw){ if(!rw) return ''; const b=[]; if(rw.gold)b.push('🪙'+rw.g
   if(rw.tinh)b.push('⚗'+rw.tinh); if(rw.hoat)b.push('🔥'+rw.hoat);
   if(rw.shards&&rw.shardHero)b.push(rw.shards+' mảnh '+DATA.heroes[rw.shardHero].name); return b.join(' '); }
 function renderMail(){ const b=document.getElementById('mailBody');
-  const cards=(P.mail||[]).map(m=>`<div class="section" style="${m.claimed?'opacity:.55':''};margin-bottom:9px">
-    <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
-     <div><div style="font-weight:800;font-size:13.5px">${m.title}</div>
-      <div style="font-size:11px;color:var(--muted)">Từ: ${m.from}</div>
-      <div class="mail-copy" style="font-size:12.5px;margin-top:5px;line-height:1.6">${m.body}</div>
-      ${m.reward?`<div style="font-size:12px;margin-top:5px;color:#f2c14e">Đính kèm: ${fmtRw(m.reward)}</div>`:''}</div>
-     ${m.reward?`<button class="btn sm mailclaim" data-id="${m.id}" ${m.claimed?'disabled':''}>${m.claimed?'Đã nhận':'Nhận'}</button>`:''}
-    </div></div>`).join('');
-  b.innerHTML=`<div class="section"><h3>📮 Hòm Thư (${mailUnclaimed()} thư chưa nhận)</h3>
-   <button class="btn gold sm" id="mailAll" ${mailUnclaimed()?'':'disabled'}>Nhận tất cả</button></div>
-   ${cards||'<div style="color:var(--muted);font-size:12.5px;padding:0 4px">Hòm thư trống.</div>'}`;
+  const unread=mailUnclaimed();
+  const cards=(P.mail||[]).map(m=>`<div class="ui-row${m.claimed?' is-done':''}">
+    <div class="ui-row__icon">${m.claimed?'📭':'📬'}</div>
+    <div class="ui-row__body">
+      <div class="ui-row__title">${m.title}</div>
+      <div class="ui-row__meta">Từ: ${m.from}</div>
+      <div class="ui-row__text mail-copy">${m.body}</div>
+      ${m.reward?`<div class="ui-row__reward">Đính kèm: ${fmtRw(m.reward)}</div>`:''}
+    </div>
+    <div class="ui-row__action">${m.reward?`<button class="ui-btn ui-btn--primary mailclaim" data-id="${m.id}" ${m.claimed?'disabled':''}>${m.claimed?'Đã nhận':'Nhận'}</button>`:''}</div>
+  </div>`).join('');
+  b.innerHTML=`<div class="ui-mail-bar">
+     <div class="ui-mail-bar__count"><b>Hòm thư</b>${unread?`<span class="ui-badge">${unread}</span>`:'<span class="ui-mail-bar__zero">đã đọc hết</span>'}</div>
+     <button class="ui-btn ui-btn--secondary" data-mail-close>Đóng</button>
+     <button class="ui-btn ui-btn--primary" id="mailAll" ${unread?'':'disabled'}>Nhận tất cả</button>
+   </div>
+   ${cards||`<div class="ui-empty">
+     <div class="ui-empty__icon">📮</div>
+     <div class="ui-empty__title">Hòm thư đang trống</div>
+     <div class="ui-empty__hint">Thư và quà hệ thống sẽ được gửi về đây. Điểm danh mỗi ngày ở mục Nhiệm vụ để nhận thư đầu tiên nhé.</div>
+   </div>`}`;
   b.querySelectorAll('.mailclaim').forEach(x=>x.addEventListener('click',()=>{ if(claimMail(+x.dataset.id)){ toast('Đã nhận quà thư.'); renderMail(); } }));
   const ma=document.getElementById('mailAll'); if(ma) ma.addEventListener('click',()=>{ const n=claimAllMail(); if(n){ toast('Nhận '+n+' thư.'); renderMail(); } }); }
 /* ---- Kênh Xã Hội v2.64.0 — Social Channels Depth ---- */

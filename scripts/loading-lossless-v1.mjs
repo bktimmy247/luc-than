@@ -3,7 +3,10 @@ import {join,dirname} from 'node:path';
 import sharp from 'sharp';
 
 export const LOADING_BACKGROUNDS=Object.freeze([
- 'assets/hub/background-v3240/vietnamese-cloud-citadel.png',
+ // The hub backdrop is now the owner's JPEG (assets/hub/background-v20261026).
+ // It is deliberately NOT in this list: this pass re-encodes lossless, which is
+ // right for the PNG art with alpha below but would turn a 131 KB photo into a
+ // multi-megabyte WebP. List PNG sources only.
  'assets/hub/foreground-v3240/vietnamese-gateway-foreground.png',
  'assets/battle/backgrounds-v1/06-ben-song-den-hoa.png'
 ]);

@@ -1,0 +1,68 @@
+/* Design tokens — the single set of numbers every screen should use.
+ *
+ * Why this file exists: the hub and its screens were built feature by feature,
+ * so they ended up using 34 different font sizes (117 declarations below 11px),
+ * 27 distinct back-button classes and 24 action-button styles. Nothing was
+ * wrong with any single screen; there was simply no shared scale to build from.
+ *
+ * Rules:
+ *  - Tokens are namespaced --ui-* so they can never collide with the older
+ *    theme variables (--gold, --muted, ...) that screens still use.
+ *  - This file only DECLARES values. It changes nothing on its own.
+ *  - Text never goes below --ui-fs-xs (11px); touch targets never below
+ *    --ui-touch (44px). Both are enforced by tests/hub-nav-legibility.test.mjs.
+ */
+
+:root {
+  /* Type scale — 7 steps, no odd sizes in between */
+  --ui-fs-xs: 11px;
+  --ui-fs-sm: 12px;
+  --ui-fs-md: 13px;
+  --ui-fs-lg: 15px;
+  --ui-fs-xl: 18px;
+  --ui-fs-2xl: 22px;
+  --ui-fs-3xl: 28px;
+
+  --ui-lh-tight: 1.15;
+  --ui-lh-normal: 1.45;
+  --ui-fw-bold: 800;
+  --ui-fw-black: 900;
+
+  /* Spacing — 4px base */
+  --ui-sp-1: 4px;
+  --ui-sp-2: 8px;
+  --ui-sp-3: 12px;
+  --ui-sp-4: 16px;
+  --ui-sp-5: 24px;
+  --ui-sp-6: 32px;
+
+  /* Shape */
+  --ui-r-sm: 8px;
+  --ui-r-md: 12px;
+  --ui-r-lg: 16px;
+  --ui-r-pill: 999px;
+
+  --ui-shadow-1: 0 1px 2px rgba(28, 18, 8, .18);
+  --ui-shadow-2: 0 6px 18px rgba(28, 18, 8, .22);
+
+  /* Surfaces & ink (parchment + dark ink, matches Lục Thân's halls) */
+  --ui-bg: #f3e4c4;
+  --ui-surface: #fff8e8;
+  --ui-surface-2: #f7ead0;
+  --ui-ink: #2d251f;
+  --ui-ink-muted: #6b5a48;
+  --ui-ink-inverse: #fff4d4;
+  --ui-border: #e2c48a;
+  --ui-border-strong: #c79a52;
+
+  /* Meaning */
+  --ui-accent: #c2761c;
+  --ui-accent-ink: #fff6e2;
+  --ui-good: #2f7d4f;
+  --ui-warn: #b8741a;
+  --ui-danger: #a4342a;
+
+  /* Interaction */
+  --ui-touch: 44px;
+  --ui-focus: 0 0 0 2px var(--ui-surface), 0 0 0 4px var(--ui-accent);
+}
