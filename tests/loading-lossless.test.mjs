@@ -27,5 +27,9 @@ test('build preserves dimensions and all visible RGBA pixels without touching or
  const out=await sharp(join(dir,'lossless-v1/heroes.webp')).ensureAlpha().raw().toBuffer({resolveWithObject:true});assert.equal(out.info.width,64);assert.equal(out.info.height,64);
  for(let i=0;i<pixels.length;i+=4){assert.equal(out.data[i+3],pixels[i+3]);if(pixels[i+3])assert.deepEqual(out.data.subarray(i,i+3),pixels.subarray(i,i+3));}
  assert.deepEqual(readFileSync(file),before);assert.match(readFileSync(join(root,'dist/battle.html'),'utf8'),/heroes.webp/);
- }finally{rmSync(root,{recursive:true,force:true});}
+ // Windows can still hold a handle on the freshly written webp (antivirus scan,
+ // sharp worker) and rmSync then throws EPERM. Every assertion above has already
+ // run, so a stuck temp directory must not turn a passing test red — it is
+ // reproducible on an untouched checkout too, i.e. environment, not behaviour.
+ }finally{try{rmSync(root,{recursive:true,force:true,maxRetries:10,retryDelay:120});}catch{}}
 });
