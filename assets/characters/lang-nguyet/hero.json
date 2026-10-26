@@ -68,9 +68,18 @@
         "recovery": 4000,
         "sfx": [
           {
-            "cue": "lang-nguyet-basic",
+            "cue": "lang-nguyet-basic-1",
             "at": "release",
-            "lead": 270
+            "lead": 0
+          },
+          {
+            "cue": "lang-nguyet-basic-2",
+            "at": "release",
+            "lead": 200
+          },
+          {
+            "cue": "lang-nguyet-basic-3",
+            "at": "hit"
           },
           {
             "cue": "lang-nguyet-basic-hit",
@@ -151,7 +160,10 @@
     "lang-nguyet-ultimate-vfx": "lang-nguyet/ultimate-vfx.wav",
     "lang-nguyet-ultimate-hit": "lang-nguyet/ultimate-hit.wav",
     "lang-nguyet-hit": "lang-nguyet/hit.wav",
-    "lang-nguyet-passive": "lang-nguyet/passive.wav"
+    "lang-nguyet-passive": "lang-nguyet/passive.wav",
+    "lang-nguyet-basic-1": "lang-nguyet/basic-1.wav",
+    "lang-nguyet-basic-2": "lang-nguyet/basic-2.wav",
+    "lang-nguyet-basic-3": "lang-nguyet/basic-3.wav"
   },
   "surfaces": [
     "roster",
