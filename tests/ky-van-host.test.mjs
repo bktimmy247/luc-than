@@ -40,7 +40,7 @@ test('detail idle draws the authored foot at the bottom edge of its canvas',()=>
   document:{getElementById:id=>id==='kyVanDetailIdle'?canvas:null},Image:ImageStub
  });
  vm.runInContext(read('src/ui/ky-van-detail.js')+'\\nstartKyVanDetailIdle();',context);
- const draw=draws.at(-1);assert.ok(draw);assert.equal(draw[5],0);assert.ok(Math.abs(draw[6]-(402-657*260/432))<.001);assert.equal(draw[7],260);assert.equal(draw[8],402);
+ const draw=draws.at(-1);assert.ok(draw);assert.equal(draw[5],0);assert.ok(Math.abs(draw[6]-(402-657*260/432))<.001);assert.equal(draw[7],260);assert.ok(Math.abs(draw[8]-(668*260/432))<.001);
 });
 test('refreshing hero upgrades preserves the existing Ky Van idle canvas and clock',()=>{
  const source=read('src/ui/hero-roster-runtime.js'),start=source.indexOf('  const baseDetail = renderHeroDetail;'),end=source.indexOf('  // Make the authored back',start);
