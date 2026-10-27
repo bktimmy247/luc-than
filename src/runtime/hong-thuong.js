@@ -452,7 +452,7 @@ function drawHongThuongVfx(context,time){
   seg.push({start:cursor,dur:420,from:info.home,to:info.home,clip:'run'});
   info.segments=seg;info.actionTotalMs=cursor+420;
  }else{
-  // Owner 2026-10-26 (chốt): điểm bay là MỘT chỗ CỐ ĐỊNH ngay trước HÀNG GIỮA của đội địch,
+  // Owner 2026-10-26: điểm bay là MỘT chỗ CỐ ĐỊNH ở phía trước cụm địch,
   // không bám theo một địch cụ thể nào và không liên quan tới VFX.
   const firstBody=(typeof battleCharacterBody==='function'&&battleCharacterBody(first[0]))?battleCharacterBody(first[0]):null;
   const bodyH=Math.max(96,(firstBody&&firstBody.bodyH)||160);
@@ -461,10 +461,10 @@ function drawHongThuongVfx(context,time){
   const xsAll=first.map(u=>u.x).sort((a,b)=>a-b);
   const midX=xsAll[Math.floor(xsAll.length/2)];
   const dir=actor.team===TEAM_ENEMY?1:-1;
-  // đứng ngay trước hàng giữa (về phía đội mình), rồi bay THẲNG lên — dáng ngang như dưới đất
-  // Owner 2026-10-26 (chốt): đứng/bay Ở PHÍA TRƯỚC hàng giữa (về phía đội mình), không nằm trong cột địch.
-  const ground={x:midX+dir*bodyH*1.15,y:midY+bodyH*0.15};
-  const hover={x:ground.x,y:ground.y-bodyH*1.7};
+  // Đứng gần hàng trước hơn một chút rồi bay THẲNG lên — dáng ngang như dưới đất.
+  // Khoảng cách vẫn tính theo thân địch để giữ ổn định trên các kích thước màn hình.
+  const ground={x:midX+dir*bodyH*1.0,y:midY+bodyH*0.15};
+  const hover={x:ground.x,y:ground.y-bodyH*1.9};
   // đi tới điểm đứng trước mặt địch
   seg.push({start:cursor,dur:320,from:info.home,to:ground,clip:'run'});cursor+=320;
   // Owner 2026-10-26: 3 đợt, mỗi đợt 3 lần đánh, nhịp chậm hơn cho "đã tai".
