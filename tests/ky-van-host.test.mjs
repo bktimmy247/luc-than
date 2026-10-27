@@ -27,8 +27,20 @@ test('detail selects its canvas and bounds the portrait in the actual relocated 
  const output=patched();assert.match(output,/id==='ky_van'\?'<canvas id="kyVanDetailIdle"/);
  assert.match(output,/if\(id==='ky_van'\)\{startKyVanDetailIdle\(\);\}/);
  assert.match(output,/#hdBody \.hstage\[data-hero-id="ky_van"\]>\.hsava\{display:none!important;/);
- assert.match(output,/#kyVanDetailIdle\{[^}]*width:270px!important;height:248px!important/);
+ assert.match(output,/#kyVanDetailIdle\{[^}]*width:260px!important;height:402px!important/);
  new vm.Script(read('src/ui/ky-van-detail.js'));
+});
+test('detail idle draws the authored foot at the bottom edge of its canvas',()=>{
+ const draws=[];
+ const canvas={isConnected:true,getContext:()=>({setTransform(){},clearRect(){},drawImage(...args){draws.push(args);}})};
+ class ImageStub{constructor(){this.complete=true;this.naturalWidth=1;}set src(value){this._src=value;}get src(){return this._src;}}
+ const context=vm.createContext({
+  KY_VAN_DETAIL_META:meta.idleVisual,_lucDetailRaf:0,window:{devicePixelRatio:1},
+  cancelAnimationFrame(){},requestAnimationFrame(){return 1;},performance:{now:()=>0},
+  document:{getElementById:id=>id==='kyVanDetailIdle'?canvas:null},Image:ImageStub
+ });
+ vm.runInContext(read('src/ui/ky-van-detail.js')+'\\nstartKyVanDetailIdle();',context);
+ const draw=draws.at(-1);assert.ok(draw);assert.equal(draw[5],0);assert.ok(Math.abs(draw[6]-(402-657*260/432))<.001);assert.equal(draw[7],260);assert.equal(draw[8],402);
 });
 test('refreshing hero upgrades preserves the existing Ky Van idle canvas and clock',()=>{
  const source=read('src/ui/hero-roster-runtime.js'),start=source.indexOf('  const baseDetail = renderHeroDetail;'),end=source.indexOf('  // Make the authored back',start);
