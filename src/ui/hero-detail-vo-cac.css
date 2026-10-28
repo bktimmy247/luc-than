@@ -299,3 +299,129 @@
   top:7.6%!important;height:var(--vc-idle-h,48.2%)!important;width:auto!important;
   max-width:none!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;
   margin:0!important;padding:0!important;transform:translateX(-50%)!important;z-index:2}
+
+
+/* Hero detail action screens: focused skill popup + 6/6 equipment layout. */
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet .hv-detail-workspace.is-skill-popup{
+  padding-top:6px;
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet .is-skill-popup .hv-detail-panel{
+  display:block;
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet .is-skill-popup .hv-detail-panel > *{
+  margin:0!important;
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet .is-skill-popup .skillbox{
+  min-height:180px;
+  padding:18px!important;
+  border:1px solid #c7a260!important;
+  border-radius:14px!important;
+  background:linear-gradient(180deg,#fff7e8,#f3dfbb)!important;
+  box-shadow:inset 0 0 0 1px #fff9e8,0 8px 18px #76502b22!important;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-layout{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(72px,.58fr) minmax(0,1fr);
+  align-items:stretch;
+  gap:7px;
+  margin:4px 0 12px;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-side{
+  display:grid;
+  grid-template-rows:repeat(6,minmax(54px,1fr));
+  gap:6px;
+  min-width:0;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-center{
+  min-width:0;
+  min-height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border:1px solid #c49b5b;
+  border-radius:14px;
+  background:radial-gradient(circle at 50% 35%,#fff3ce 0,#e0b977 42%,#8a5b34 100%);
+  box-shadow:inset 0 0 0 2px #fff3c355,0 4px 12px #4d2c1d33;
+  color:#4a2a19!important;
+  text-align:center;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-center-mark{
+  width:42px;
+  height:42px;
+  display:grid;
+  place-items:center;
+  border:2px solid #ffe6a1;
+  border-radius:50%;
+  background:#4c2d1dcc;
+  color:#ffe8a8!important;
+  font:700 24px/1 'Times New Roman',serif;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-center strong{
+  max-width:70px;
+  color:#fff1c9!important;
+  font-size:9px!important;
+  line-height:1.25;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-side .hv-equipment-slot{
+  grid-template-columns:38px minmax(0,1fr);
+  align-items:center;
+  gap:5px;
+  min-width:0;
+  min-height:54px;
+  padding:5px!important;
+  border:1px solid #c7a260;
+  background:linear-gradient(135deg,#fff4d9,#ead0a0);
+  box-shadow:inset 0 0 0 1px #fff8e866;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-side.is-right .hv-equipment-slot{
+  text-align:right;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-side.is-right .hv-equipment-slot-art{
+  order:2;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-side.is-right .hv-equipment-copy{
+  order:1;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-slot-art{
+  width:36px!important;
+  height:36px!important;
+  object-fit:contain;
+  border-radius:7px;
+  background:#6c482b33;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-copy{
+  display:grid;
+  min-width:0;
+  gap:2px;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-copy b,
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-copy span,
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-copy small{
+  display:block;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-copy b{
+  color:#74421e!important;
+  font-size:9px!important;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-copy span{
+  color:#392719!important;
+  font-size:9px!important;
+}
+#hvHeroDetailRoot[data-vc-layout] .hv-equipment-copy small{
+  color:#815a35!important;
+  font-size:8px!important;
+}
+@media(max-width:390px){
+  #hvHeroDetailRoot[data-vc-layout] .hv-equipment-layout{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);gap:4px}
+  #hvHeroDetailRoot[data-vc-layout] .hv-equipment-side{gap:4px}
+  #hvHeroDetailRoot[data-vc-layout] .hv-equipment-side .hv-equipment-slot{grid-template-columns:30px minmax(0,1fr);padding:4px!important}
+  #hvHeroDetailRoot[data-vc-layout] .hv-equipment-slot-art{width:29px!important;height:29px!important}
+  #hvHeroDetailRoot[data-vc-layout] .hv-equipment-copy b{font-size:8px!important}
+  #hvHeroDetailRoot[data-vc-layout] .hv-equipment-copy span{font-size:8px!important}
+}
