@@ -425,3 +425,83 @@
   #hvHeroDetailRoot[data-vc-layout] .hv-equipment-copy b{font-size:8px!important}
   #hvHeroDetailRoot[data-vc-layout] .hv-equipment-copy span{font-size:8px!important}
 }
+
+
+/* Modal reference: open skill/equipment as a centered card over the hero scene. */
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet{
+  inset:50% auto auto 50%;
+  transform:translate(-50%,-50%);
+  width:min(88vw,560px);
+  max-width:560px;
+  max-height:min(82dvh,760px);
+  padding:0;
+  border:1px solid #d0a36a;
+  border-radius:12px;
+  overflow:hidden;
+  background:#f7f0e2;
+  box-shadow:0 12px 42px #080503aa,0 0 0 1px #fff0c622;
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet::backdrop{
+  background:rgba(8,7,6,.66);
+  backdrop-filter:blur(1.5px);
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-sheet-header{
+  min-height:70px;
+  display:grid;
+  grid-template-columns:58px minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border-bottom:1px solid #b78265;
+  background:linear-gradient(135deg,#d97768,#c9635a);
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-sheet-header h2{
+  min-width:0;
+  color:#fff7e8!important;
+  font:700 clamp(17px,4.5vw,23px)/1.15 'Noto Serif','Times New Roman',serif;
+  text-shadow:0 1px 2px #71312a;
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-sheet-icon{
+  width:54px;
+  height:54px;
+  display:grid;
+  place-items:center;
+  border:2px solid #f6c99a;
+  border-radius:50%;
+  background-color:#71322c;
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  color:#ffeab1!important;
+  font-size:25px;
+  box-shadow:0 0 0 3px #9d4d4599,inset 0 0 0 2px #fff1c455;
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-sheet-close{
+  min-width:44px;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:1px solid #f1c6a0;
+  border-radius:50%;
+  background:#642e2bcc;
+  color:#fff4e1;
+  font-size:0;
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-sheet-close::before{
+  content:'×';
+  font:400 28px/1 system-ui;
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[data-sheet-view="equipment"] .vc-sheet-header,
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[data-sheet-view="attributes"] .vc-sheet-header{
+  background:linear-gradient(135deg,#9b7046,#68462f);
+  border-bottom-color:#d2ae70;
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet .hv-detail-workspace{
+  max-height:calc(min(82dvh,760px) - 70px);
+  overflow:auto;
+  padding:14px 12px max(18px,env(safe-area-inset-bottom));
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet .is-skill-popup .hv-detail-panel .skillbox{
+  font-size:clamp(14px,3.7vw,18px);
+  line-height:1.65;
+}
