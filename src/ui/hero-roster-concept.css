@@ -1,5 +1,5 @@
 /* Roster concept: lacquered wood, compact gold-framed portraits, live search. */
-#hvHeroRosterV4[data-roster-concept="dark-hall"]{background:linear-gradient(#17100b66,#160f0bb3),url('assets/ui/account-gear/assist-hall.webp') center/cover;color:#efdfbc;padding:max(8px,env(safe-area-inset-top)) 8px 0;font-family:Georgia,'Times New Roman',serif;isolation:isolate}
+#hvHeroRosterV4[data-roster-concept="dark-hall"]{background:linear-gradient(#160e0755,#160e0766),url('assets/ui/an-ba-dao/hall-v1.webp') center/cover;color:#efdfbc;padding:max(6px,env(safe-area-inset-top)) 8px 0;font-family:'Noto Serif','Times New Roman',serif;isolation:isolate}
 #hvHeroRosterV4[data-roster-concept="dark-hall"]::before{content:'';position:absolute;inset:4px;z-index:-1;border:1px solid #b38c4b;border-radius:8px;box-shadow:inset 0 0 0 3px #20150e,inset 0 0 0 4px #b38c4b44;pointer-events:none}
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-top{padding:0 10px;background:none;border:0;box-shadow:none}
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-profile{height:40px;grid-template-columns:30px 1fr auto;padding:0;gap:7px}
@@ -41,9 +41,33 @@
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock [aria-current]{color:#ffe4a0;background:radial-gradient(ellipse,#ba8b3d44,transparent 70%)}
 
 #hvHeroRosterV4[data-roster-concept="dark-hall"]{width:min(100%,480px)!important;container-type:inline-size}
-#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-grid{grid-auto-rows:calc((100cqw - 54px)/2.8)!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-auto-rows:calc((100cqw - 50px)/2.2)!important;gap:9px!important;padding:3px 9px 12px!important}
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-card{height:100%!important;aspect-ratio:auto!important;min-height:0!important}
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-cardname{display:block!important;min-height:0!important;height:auto!important;white-space:nowrap!important;-webkit-line-clamp:unset!important;line-height:1.1!important}
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock{background:linear-gradient(#372619,#20160f)!important}
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-filter button.active{background:none!important;box-shadow:none!important;border:0!important}
+
+/* An Bá Đạo reference proportions. Keep overrides after the shared shell. */
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-name img{display:block;width:108px;height:40px;object-fit:contain}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-profile{grid-template-columns:18px 1fr auto!important;height:43px!important;gap:3px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-avatar{width:22px!important;height:36px!important;min-height:36px!important;border:0!important;background:none!important;font-size:23px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-roster-heading{height:35px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-roster-heading h1{font:600 24px/1.2 'Noto Serif',serif!important;letter-spacing:1px}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-roster-heading>span{color:#f1e4c6!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-tabs{height:24px!important;padding:0!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-tab{height:23px!important;min-height:23px!important;font-size:9px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-filter{justify-content:space-between!important;height:63px!important;padding:5px 0!important;gap:3px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-filter button{border:0!important;box-shadow:none!important;height:52px!important;min-height:44px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-filter button::before,#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-filter button::after{content:none!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-filter button i{width:32px!important;height:32px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-stars{bottom:22px!important;font-size:13px!important;letter-spacing:-1px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-cardname{font:600 12px/1.15 'Noto Serif',serif!important;bottom:6px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-grade{font-size:17px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-element{width:22px!important;height:22px!important;font-size:13px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-card{box-shadow:inset 0 0 0 2px #e1b86633,0 2px 3px #130b06!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;font-size:10px!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock i{font:24px/1 Georgia;color:#b9a078}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock [aria-current] i{color:#ffdc82}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock button:disabled{opacity:.65;background:none!important}
+
 

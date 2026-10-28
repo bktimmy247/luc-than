@@ -776,3 +776,48 @@
   outline:1px solid #c9a45d!important;outline-offset:2px!important;
 }
 
+/* An Bá Đạo concept pass. Only the open sub-screens are restyled. */
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open]{background:linear-gradient(#170c0633,#170c0655),url('assets/ui/an-ba-dao/hall-v1.webp') center/cover!important;font-family:'Noto Serif','Times New Roman',serif!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-brand-bar{height:48px;box-sizing:border-box;padding:6px 14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;background:linear-gradient(#100905a8,transparent)}
+#hvHeroDetailRoot[data-vc-layout] .vc-brand-bar>img{width:112px;height:40px;object-fit:contain}
+#hvHeroDetailRoot[data-vc-layout] .vc-wallet{display:flex;gap:7px;font:10px/1.2 system-ui;color:#f6e8c9}
+#hvHeroDetailRoot[data-vc-layout] .vc-wallet span{padding:3px 6px;border:1px solid #99764188;border-radius:12px;background:#160e09c9;white-space:nowrap}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-header{height:42px!important;min-height:42px!important;padding:0 18px!important;background:none!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-header h2{font:600 24px/1.2 'Noto Serif','Times New Roman',serif!important;letter-spacing:.5px!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .hv-detail-workspace{height:calc(100dvh - 90px)!important;max-height:calc(100dvh - 90px)!important;padding:0 18px 16px!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .hv-equipment-layout{height:clamp(290px,46dvh,390px)!important;grid-template-columns:64px minmax(0,1fr) 64px!important;gap:5px!important;margin:0 0 8px!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .hv-equipment-center :is(img,canvas){height:92%!important;align-self:end!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-item-details{min-height:145px!important;background:linear-gradient(#281c13ef,#1c140eea)!important;border-radius:3px!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-star-preview{height:clamp(185px,30dvh,265px)!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-star-track{padding:9px 0!important;background:#1b140eec!important;border-radius:4px 4px 0 0}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-attribute-table{background:#21180feb!important;border-color:#a5824a!important;padding:5px 10px!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-attribute-row{min-height:38px!important;font:12px/1.3 'Noto Serif',serif!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-advanced-actions .vc-attribute-row{min-height:29px!important;font-size:11px!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-fragment-card{margin:13px 0!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-profile-summary{grid-template-columns:105px minmax(0,1fr)!important;gap:12px!important;min-height:0!important;padding:14px 0 22px!important;border-radius:0!important;box-shadow:none!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-profile-portrait{width:105px!important;height:147px!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-profile-text h3{font:600 21px/1.25 'Noto Serif',serif!important;text-transform:none!important;letter-spacing:0!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-profile-text p,#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-profile-text .hsepi{color:#eadbbd!important;font:12px/1.45 'Noto Serif',serif!important;opacity:1!important;display:block!important;margin:7px 0!important;text-shadow:0 1px 2px #000!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-profile-text .vc-profile-stars{color:#ffd976!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .hv-detail-tablist{padding-bottom:9px!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .hv-detail-tablist button{font:11px/1.1 'Noto Serif',serif!important;min-height:39px!important;border-radius:3px!important;box-shadow:inset 0 0 0 2px #b38b3d18!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"]{background:linear-gradient(120deg,#2a2118,#100e0b)!important;border:1px solid #b58e49!important;box-shadow:inset 0 0 0 4px #0e0b08,inset 0 0 0 5px #b58e4955,0 10px 45px #0009!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[data-sheet-view="skills"] .vc-brand-bar{display:none!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .hv-detail-workspace{height:auto!important;max-height:calc(82dvh - 80px)!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-sheet-header{height:auto!important;min-height:80px!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-sheet-header h2{font-size:17px!important;text-transform:none!important}
+@media(max-width:350px){#hvHeroDetailRoot[data-vc-layout] .vc-wallet{gap:3px;font-size:9px}#hvHeroDetailRoot[data-vc-layout] .vc-brand-bar>img{width:98px}#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .hv-equipment-layout{grid-template-columns:55px minmax(0,1fr) 55px!important}}
+#hvHeroDetailRoot[data-vc-layout] .vc-popup-skills[hidden],#hvHeroDetailRoot[data-vc-layout] .vc-skill-understood[hidden]{display:none!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-popup-skills{display:flex;justify-content:center;gap:16px;margin:30px 20px 10px}
+#hvHeroDetailRoot[data-vc-layout] .vc-popup-skills .hv-scene-skill{width:58px!important;min-height:58px!important;flex:0 0 58px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;font-size:0!important;filter:grayscale(1);opacity:.7}
+#hvHeroDetailRoot[data-vc-layout] .vc-popup-skills .hv-scene-skill[aria-pressed="true"]{filter:none;opacity:1}
+#hvHeroDetailRoot[data-vc-layout] .vc-popup-skills .hv-scene-skill-seal{width:56px!important;height:56px!important;border:1px solid #b38c4d!important;border-radius:50%!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-popup-skills .hv-scene-skill-seal img{width:100%!important;height:100%!important;object-fit:contain}
+#hvHeroDetailRoot[data-vc-layout] .vc-popup-skills .hv-scene-skill>span:not(.hv-scene-skill-seal){display:none!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-sheet-icon{display:none!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-sheet-header{display:block!important;min-height:34px!important;padding:0 24px!important;text-align:center}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-sheet-close{position:absolute!important;top:8px;right:8px}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .hv-detail-workspace{max-height:calc(82dvh - 210px)!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-skill-understood{display:block;width:150px;margin:10px auto 24px}
+
+

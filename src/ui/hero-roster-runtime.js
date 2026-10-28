@@ -45,7 +45,7 @@
       (state.element === 'all' || (HE[card.element]?.nm || card.element) === (HE[state.element]?.nm || state.element)));
     root.innerHTML = `<header class="v4-top"><div class="v4-profile">
       <button class="v4-avatar" data-roster-nav="hub" aria-label="Về Thành Chính">‹</button>
-      <div><div class="v4-name">AN BÁ ĐẠO</div><div class="v4-sub">Bộ sưu tập tướng</div></div>
+      <div><div class="v4-name"><img src="assets/ui/an-ba-dao/logo-v1.webp" alt="An Bá Đạo"></div><div class="v4-sub">Bộ sưu tập tướng</div></div>
       <div class="v4-res"><span aria-label="Vàng" data-roster-gold>🪙 ${number(view.gold)}</span>
       <span aria-label="Ngọc" data-roster-gems>💎 ${number(view.gems)}</span></div></div>
       <div class="v4-roster-heading"><h1>TƯỚNG</h1><span>${view.owned}/${view.total}</span></div>
@@ -75,8 +75,8 @@
         </div></button>`;
       }).join('')}
       ${cards.length ? '' : '<p class="v4-empty" role="status">Chưa có tướng phù hợp với bộ lọc này.</p>'}</div>
-      <nav class="v4-dock" aria-label="Điều hướng game">${nav.map(([target, icon, label]) =>
-        `<button data-roster-nav="${target}" ${target === 'heroes' ? 'aria-current="page"' : ''}><img src="assets/ui/menu-v3233/icons/${icon}.png" alt="">${label}</button>`).join('')}</nav>`;
+      <nav class="v4-dock" aria-label="Quản lý tướng">${[['roster','♟','Tướng'],['skills','⚔','Kỹ năng'],['equipment','♜','Trang bị'],['star','★','Thăng sao'],['details','▤','Chi tiết']].map(([target, icon, label]) =>
+        `<button data-roster-action="${target}" ${target === 'roster' ? 'aria-current="page"' : !state.selectedId ? 'disabled title="Chọn một tướng trước"' : ''}><i aria-hidden="true">${icon}</i>${label}</button>`).join('')}</nav>`;
     root.dataset.rosterTargetTotal = String(view.catalog.targetTotal);
     root.dataset.rosterActiveTotal = String(view.catalog.activeTotal);
     root.dataset.rosterTargetCounts = JSON.stringify(view.catalog.targetCounts);
@@ -88,6 +88,15 @@
     const button = event.target.closest('button');
     if (!button || !root.contains(button)) return;
     if (button.dataset.rosterNav) { navTo(button.dataset.rosterNav); return; }
+    if (button.dataset.rosterAction) {
+      const action = button.dataset.rosterAction;
+      if (action === 'roster' || !state.selectedId || !P.heroes[state.selectedId]?.owned) return;
+      rememberScroll(); renderHeroDetail(state.selectedId); showScreen('heroDetail');
+      const detail = document.getElementById('hvHeroDetailRoot');
+      const target = action === 'skills' ? detail?.querySelector('.hv-scene-skill') :
+        detail?.querySelectorAll('.vc-feature')[{equipment:0,star:1,details:2}[action]];
+      target?.click(); return;
+    }
     if (button.dataset.rosterElement || button.dataset.rosterScope) {
       if (button.dataset.rosterElement) state.element = button.dataset.rosterElement;
       if (button.dataset.rosterScope) state.scope = button.dataset.rosterScope;
@@ -189,6 +198,7 @@
   root.classList.toggle('is-open', ST.screen === 'heroes');
   if (ST.screen === 'heroes') renderHeroes();
 })();
+
 
 
 

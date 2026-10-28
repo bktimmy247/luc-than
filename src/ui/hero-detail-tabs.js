@@ -544,6 +544,17 @@
       const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Đóng'; close.className = 'vc-sheet-close';
       close.setAttribute('aria-label', 'Đóng chi tiết');
       sheetHeader.append(sheetIcon, sheetTitle, close);
+      const brandBar = document.createElement('div'); brandBar.className = 'vc-brand-bar';
+      const brandLogo = document.createElement('img'); brandLogo.src = 'assets/ui/an-ba-dao/logo-v1.webp'; brandLogo.alt = 'An Bá Đạo';
+      const wallet = document.createElement('div'); wallet.className = 'vc-wallet';
+      brandBar.append(brandLogo, wallet);
+      const skillChoices = document.createElement('nav'); skillChoices.className = 'vc-popup-skills'; skillChoices.setAttribute('aria-label', 'Chọn kỹ năng');
+      for (const original of stage.querySelectorAll('.hv-scene-skill')) {
+        const choice = original.cloneNode(true); choice.removeAttribute('id');
+        choice.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+        choice.addEventListener('click', () => original.click()); skillChoices.append(choice);
+      }
+      const understood = document.createElement('button'); understood.type = 'button'; understood.className = 'btn vc-skill-understood'; understood.textContent = 'Đã hiểu'; understood.addEventListener('click', () => sheet.close());
       let sheetOpener = null;
       let skillPopupTarget = null;
       // Render a still of the current hero without moving or duplicating its live idle.
@@ -584,6 +595,13 @@
         restoreSkillPopup();
         activate(key); sheetOpener = opener || detailTrigger;
         sheet.dataset.sheetView = target === upgrades ? 'star' : key;
+        skillChoices.hidden = key !== 'skills'; understood.hidden = key !== 'skills';
+        [...skillChoices.children].forEach((choice,index) => choice.setAttribute('aria-pressed', String(stage.querySelectorAll('.hv-scene-skill')[index] === opener)));
+        wallet.replaceChildren();
+        for (const [icon, amount, label] of [['◉', P.gold, 'Vàng'], ['◈', P.gems, 'Ngọc']]) {
+          const chip = document.createElement('span'); chip.setAttribute('aria-label', label);
+          chip.textContent = icon + ' ' + Number(amount || 0).toLocaleString('vi-VN'); wallet.append(chip);
+        }
         strip.hidden = key === 'equipment' || target === upgrades || (key === 'skills' && !!target);
         const advancedSection = workspace.querySelector('.vc-advanced-actions');
         if (advancedSection) advancedSection.hidden = target !== upgrades;
@@ -623,7 +641,7 @@
           sheetIcon.textContent = '';
           sheetIcon.style.backgroundImage = '';
           sheetIcon.dataset.skillSlot = '';
-          sheetTitle.textContent = key === 'equipment' ? 'Trang bị' : target === upgrades ? 'Thăng sao' : 'Chi tiết tướng';
+          sheetTitle.textContent = key === 'equipment' ? 'Trang bị' : target === upgrades ? 'Thăng sao' : 'Chi tiết';
         }
         if (!sheet.open) sheet.showModal();
         sheetOpener.setAttribute('aria-expanded', 'true');
@@ -633,6 +651,8 @@
       revealBachDetails = reveal;
       close.addEventListener('click', () => sheet.close());
       sheet.addEventListener('close', () => {
+        // A queued close event must not reset a newly reopened skill popup.
+        if (sheet.open) return;
         restoreSkillPopup();
         sheet.dataset.sheetView = '';
         sheetIcon.hidden = true;
@@ -741,7 +761,7 @@
         panels.get('attributes').prepend(vcStatTable(heroStats(id)));
       }
       workspace.insertBefore(profileCopy, strip);
-      sheet.append(sheetHeader, workspace);
+      sheet.append(brandBar, skillChoices, sheetHeader, workspace, understood);
       body.replaceChildren(stage, medals, overview, features, sheet);
     } else body.replaceChildren(stage, dock, workspace);
 
@@ -780,5 +800,6 @@
   };
   if (ST.screen === 'heroDetail' && ST._heroDetailId) mount(ST._heroDetailId);
 })();
+
 
 
