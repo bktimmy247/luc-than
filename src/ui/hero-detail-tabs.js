@@ -52,6 +52,57 @@
   globalThis.HV_VC_HERO_PROFILES = VC_HERO_PROFILES;
   const body = document.getElementById('hdBody');
   let currentHero = null, selected = 'attributes', bachUpgradeCount = 1;
+  const vcNode = (tag, cls, text) => {
+    const node = document.createElement(tag); node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  function vcStatTable(stats, next = null) {
+    const table = vcNode('div', 'vc-attribute-table');
+    const rows = [['hp','♥','HP'],['atk','⚔','Công'],['def','◈','Thủ'],['spd','➟','Tốc độ']];
+    if (!next) rows.push(['crit','✧','Bạo kích'],['evasion','◇','Né tránh']);
+    for (const [key, icon, label] of rows) {
+      const row = vcNode('div', 'vc-attribute-row');
+      const value = Number(stats[key]) || 0;
+      const percent = key === 'crit' || key === 'evasion';
+      row.append(vcNode('i', '', icon), vcNode('span', '', label),
+        vcNode('b', '', value.toLocaleString('vi-VN') + (percent ? '%' : '')));
+      if (next) {
+        const after = Number(next[key]) || 0, gain = after - value;
+        row.append(vcNode('span', 'vc-stat-arrow', '→'),
+          vcNode('b', 'vc-stat-after', after.toLocaleString('vi-VN')),
+          vcNode('small', 'vc-stat-gain', (gain >= 0 ? '+' : '') + gain.toLocaleString('vi-VN')));
+      }
+      table.append(row);
+    }
+    return table;
+  }
+  // Mirror the canonical star-dependent base term; never modify P for a preview.
+  function vcNextStarStats(id) {
+    const base = DATA.heroes[id]?.stats;
+    if (!base || typeof heroStats !== 'function') return null;
+    const stars = heroStars(id), lm = 1 + .08 * (heroLevel(id) - 1);
+    const sm = 1 + .12 * (stars - 1), nextSm = stars >= 6 ? sm : sm + .12;
+    const sp = typeof setPcts === 'function' ? setPcts(id) : {pct:0};
+    const fm = typeof forgeMoldBonus === 'function' ? forgeMoldBonus(id) : {};
+    const guild = typeof guildPct === 'function' ? guildPct() : {};
+    const gt = typeof guildTechCombat === 'function' ? guildTechCombat() : {};
+    const rb = typeof relationshipStatBonus === 'function' ? relationshipStatBonus(id) : {};
+    const mb = typeof masteryBonus === 'function' ? masteryBonus(id) : {};
+    const dp = typeof breakthroughBonus === 'function' ? breakthroughBonus(P,id) : {};
+    const am = 1 + .02 * (typeof awakeningRank === 'function' ? awakeningRank(id) : 0);
+    const delta = {};
+    for (const key of ['hp','atk','def']) {
+      const clan = key === 'hp' && typeof clanPct === 'function' ? clanPct() :
+        key === 'atk' && typeof clanAtkBonus === 'function' ? clanAtkBonus() : 0;
+      const pct = (sp.pct || 0) + (fm[key] || 0) + (guild.stat === key ? guild.pct || 0 : 0) +
+        clan + (gt[key] || 0) + (rb[key] || 0) + (mb[key] || 0) + (dp[key] || 0);
+      const term = (Number(base[key]) || 0) * lm * (1 + pct) * am;
+      delta[key] = Math.round(term * nextSm) - Math.round(term * sm);
+    }
+    const projected = window.HonVietAccountGear?.heroDetailGear?.previewBaseDelta?.(id, delta);
+    return projected || null;
+  }
 
   function equipmentPanel(id) {
     const panel = document.createElement('section');
@@ -61,7 +112,8 @@
       if (text != null) node.textContent = text;
       return node;
     };
-    const slots = typeof ACCOUNT_GEAR_SLOTS !== 'undefined' ? ACCOUNT_GEAR_SLOTS : [];
+    const gearAPI = window.HonVietAccountGear?.heroDetailGear;
+    const slots = gearAPI?.slots || window.HonVietAccountGear?.slots || [];
     let selectedSlot = slots[0]?.id;
     let mode = 'info';
     const layout = el('div', 'hv-equipment-layout');
@@ -71,7 +123,7 @@
     center.dataset.heroPreview = id;
     layout.append(left, center, right);
     const details = el('div', 'vc-item-details');
-    const note = el('p', 'vc-screen-note', 'Trang bị dùng chung · hiệu lực cho toàn đội');
+    const note = el('p', 'vc-screen-note', 'Trang bị toàn đội');
     panel.append(note, layout, details);
     const itemOf = uid => (P.inventory || []).find(item => item.uid === uid);
     const artFor = (slot, item) => {
@@ -84,13 +136,8 @@
       node.addEventListener('click', action); return node;
     };
     const change = (uid, action) => {
-      const result = prepareAccountGearChange(P, { slotId:selectedSlot, uid, action });
-      if (!result.ok) { toast(result.message || 'Không đổi được trang bị.'); return; }
-      const saved = hvRunCommittedTransaction({
-        commandId:'gear.' + action + ':' + selectedSlot + ':' + uid + ':' + (P.revision || 0),
-        source:'gear.' + action, reason:'account-gear',
-        mutate:player => { player.gear = result.gear; return {ok:true}; }
-      });
+      const saved = gearAPI?.change(selectedSlot, uid, action);
+      if (!saved) { toast('Trang bị chưa sẵn sàng.'); return; }
       if (!saved.ok) { toast(saved.message || 'Chưa lưu được trang bị.'); return; }
       panel.dataset.changed = 'true';
       mode = 'info'; refreshResbar(); render();
@@ -103,7 +150,7 @@
         cell.className = 'hv-equipment-slot' + (selectedSlot === slot.id ? ' is-selected' : '');
         cell.setAttribute('aria-label', slot.name + (item ? ' · ' + itemName(item) : ' · Chưa trang bị'));
         cell.setAttribute('aria-pressed', String(selectedSlot === slot.id));
-        if (item) { const img = el('img', 'hv-equipment-slot-art'); img.src = artFor(slot.id, item); img.alt = ''; cell.append(img); }
+        if (item) { const img = el('img', 'hv-equipment-slot-art'); img.src = gearAPI?.art(slot.id, item) || artFor(slot.id, item); img.alt = ''; cell.append(img); }
         else cell.append(el('span', 'vc-empty-slot', '+'));
         cell.append(el('span', 'hv-equipment-copy', slot.name));
         (index < 6 ? left : right).append(cell);
@@ -113,12 +160,12 @@
       const item = itemOf(P.gear?.[selectedSlot]);
       details.append(el('h3', '', slot.name));
       if (mode === 'pick') {
-        const list = candidatesForGearSlot(P, selectedSlot, {
-          rarOrder: typeof RAR_ORDER !== 'undefined' ? RAR_ORDER : {ssr:0,ss:1,s:2,a:3,b:4}
-        });
+        const list = gearAPI?.candidates(selectedSlot) || [];
         if (!list.length) details.append(el('p', '', 'Chưa có trang bị phù hợp trong kho.'));
         for (const candidate of list) {
-          details.append(button(itemName(candidate) + ' +' + candidate.lvl, () => change(candidate.uid, 'equip')));
+          const choice = button(itemName(candidate) + ' +' + candidate.lvl, () => change(candidate.uid, 'equip'));
+          const art = el('img', 'vc-choice-art'); art.src = gearAPI.art(selectedSlot, candidate); art.alt = '';
+          choice.prepend(art); details.append(choice);
         }
         details.append(button('Quay lại', () => { mode = 'info'; render(); }));
         return;
@@ -129,6 +176,9 @@
         return;
       }
       details.append(el('h4', '', itemName(item) + ' +' + item.lvl + ' · ' + item.rar.toUpperCase()));
+      const selectedArt = el('img', 'vc-selected-item-art');
+      selectedArt.src = gearAPI?.art(selectedSlot, item) || artFor(selectedSlot, item); selectedArt.alt = '';
+      details.prepend(selectedArt);
       const stat = DATA.items.statName[item.slot] || '';
       details.append(el('p', '', stat + ' +' + itemStat(item)));
       if (mode === 'enhance') {
@@ -503,8 +553,18 @@
         const source = stage.querySelector('canvas');
         if (source?.width && source?.height) {
           const preview = document.createElement('canvas');
-          preview.width = source.width; preview.height = source.height;
-          preview.getContext('2d').drawImage(source, 0, 0);
+          let crop = {x:0,y:0,w:source.width,h:source.height};
+          try {
+            const pixels = source.getContext('2d').getImageData(0,0,source.width,source.height).data;
+            let x0=source.width,y0=source.height,x1=0,y1=0;
+            for (let y=0;y<source.height;y+=2) for (let x=0;x<source.width;x+=2) {
+              if (pixels[(y*source.width+x)*4+3] < 24) continue;
+              x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);
+            }
+            if (x1>x0 && y1>y0) crop={x:x0,y:y0,w:Math.min(source.width-x0,x1-x0+3),h:Math.min(source.height-y0,y1-y0+3)};
+          } catch (_) { /* cross-origin canvas: retain the original frame */ }
+          preview.width = crop.w; preview.height = crop.h;
+          preview.getContext('2d').drawImage(source,crop.x,crop.y,crop.w,crop.h,0,0,crop.w,crop.h);
           preview.setAttribute('aria-label', hero.name || 'Tướng');
           container.append(preview);
         } else if (typeof portraitSrc === 'function') {
@@ -527,6 +587,8 @@
         strip.hidden = key === 'equipment' || target === upgrades || (key === 'skills' && !!target);
         const advancedSection = workspace.querySelector('.vc-advanced-actions');
         if (advancedSection) advancedSection.hidden = target !== upgrades;
+        const summary = workspace.querySelector('.vc-profile-summary');
+        if (summary) summary.hidden = target === upgrades || key === 'equipment' || key === 'skills';
         if (target === upgrades) {
           for (const panel of panels.values()) panel.hidden = true;
         }
@@ -602,7 +664,8 @@
       const advanced = document.createElement('section');
       advanced.className = 'vc-advanced-actions';
       const advancedTitle = document.createElement('h3');
-      advancedTitle.textContent = 'Thăng sao';
+      advancedTitle.textContent = '';
+      advancedTitle.hidden = true;
       const starPreview = document.createElement('div'); starPreview.className = 'vc-star-preview';
       const starTrack = document.createElement('div'); starTrack.className = 'vc-star-track';
       const countStars = Math.max(0, heroStars(id));
@@ -610,23 +673,74 @@
       starTrack.textContent = '★'.repeat(countStars) + (countStars >= 6 ? ' · Tối đa' : ' → ' + '★'.repeat(countStars + 1));
       const shardCopy = document.createElement('p'); shardCopy.className = 'vc-shard-copy';
       const haveShards = Number(P.shards?.[id] || 0);
-      const needShards = typeof starUpCost === 'function' ? starUpCost(Math.max(1, countStars)) : null;
+      const needShards = typeof starCost === 'function' ? starCost(id) :
+        Number((starCommand?.textContent || '').match(/(\d+)\s*mảnh/)?.[1]) || 20 * countStars;
+      if (starCommand) {
+        starCommand.disabled = starCommand.disabled || countStars >= 6 || haveShards < needShards;
+        starCommand.title = countStars >= 6 ? 'Đã đạt 6 sao' : 'Cần ' + needShards + ' mảnh hồn';
+        starCommand.textContent = countStars >= 6 ? 'Đã tối đa' : haveShards < needShards ? 'Chưa đủ mảnh' : 'Thăng sao';
+      }
       shardCopy.textContent = 'Mảnh ' + String(hero.name || '').split(' — ')[0] + ': ' + haveShards +
         (needShards == null ? '' : '/' + needShards);
       const starHelp = document.createElement('p'); starHelp.className = 'vc-screen-note';
-      starHelp.textContent = 'Thăng sao tăng chỉ số gốc. Chi phí và điều kiện hiển thị trên nút xác nhận.';
-      advanced.append(advancedTitle, starPreview, starTrack, shardCopy, starHelp);
+      starHelp.textContent = '';
+      starHelp.hidden = true;
+      const fragment = vcNode('div', 'vc-fragment-card');
+      const fragmentArt = vcNode('img', '');
+      if (typeof portraitSrc === 'function') fragmentArt.src = portraitSrc(id, 'card') || '';
+      fragmentArt.alt = '';
+      const fragmentInfo = vcNode('div', '');
+      const progress = vcNode('progress', '');
+      progress.max = needShards || 1; progress.value = Math.min(haveShards, needShards);
+      progress.setAttribute('aria-label', 'Mảnh thăng sao');
+      fragmentInfo.append(shardCopy, progress);
+      fragment.append(fragmentArt, fragmentInfo);
+      advanced.append(advancedTitle, starPreview, starTrack);
+      if (typeof heroStats === 'function') {
+        const stats = heroStats(id), next = vcNextStarStats(id);
+        advanced.append(vcStatTable(stats, next || stats));
+      }
+      advanced.append(fragment);
       // Keep the original guarded command and its listener, isolate it from level/reset actions.
       if (starCommand) advanced.append(starCommand);
       else advanced.append(document.createTextNode('Chưa thể thăng sao.'));
+      const sources = vcNode('button', 'btn vc-shard-source', 'Nguồn mảnh'); sources.type = 'button';
+      const sourceList = vcNode('div', 'vc-shard-sources'); sourceList.hidden = true;
+      sourceList.append(vcNode('p', '', 'Nhận mảnh hồn qua Chiêu mộ và phần thưởng Chinh chiến.'));
+      for (const [route, text] of [['summon','Chiêu mộ'],['campaign','Chinh chiến']]) {
+        const go = vcNode('button', 'btn', text); go.type = 'button';
+        go.addEventListener('click', () => { sheet.close(); navTo(route); }); sourceList.append(go);
+      }
+      sources.addEventListener('click', () => {
+        sourceList.hidden = !sourceList.hidden;
+        sources.setAttribute('aria-expanded', String(!sourceList.hidden));
+      });
+      sources.setAttribute('aria-expanded', 'false');
+      advanced.append(sources, sourceList);
       upgrades.classList.add('vc-secondary-progression');
       panels.get('mastery').append(upgrades);
       workspace.append(advanced);
       const profileCopy = document.createElement('section'); profileCopy.className = 'section';
+      profileCopy.classList.add('vc-profile-summary');
+      const profileArt = vcNode('img', 'vc-profile-portrait');
+      if (typeof portraitSrc === 'function') profileArt.src = portraitSrc(id, 'card') || '';
+      profileArt.alt = '';
+      const profileText = vcNode('div', 'vc-profile-text');
+      profileText.append(vcNode('h3', '', String(hero.name || '').split(' — ')[0]),
+        vcNode('p', '', (VC_HERO_PROFILES[id]?.job || '') + ' · ' + (element?.textContent || '')),
+        vcNode('p', 'vc-profile-stars', '★'.repeat(countStars)));
+      profileCopy.append(profileArt, profileText);
       const quote = stage.querySelector('.hsepi');
-      if (quote) profileCopy.append(quote);
+      if (quote) profileText.append(quote);
       const affinityCopy = document.createElement('p'); affinityCopy.textContent = element?.title || element?.textContent || '';
-      profileCopy.append(affinityCopy); panels.get('attributes').prepend(profileCopy);
+      profileText.append(affinityCopy);
+      if (typeof heroStats === 'function') {
+        for (const node of panels.get('attributes').children) {
+          if (!node.querySelector('button,input,select')) node.classList.add('vc-legacy-info');
+        }
+        panels.get('attributes').prepend(vcStatTable(heroStats(id)));
+      }
+      workspace.insertBefore(profileCopy, strip);
       sheet.append(sheetHeader, workspace);
       body.replaceChildren(stage, medals, overview, features, sheet);
     } else body.replaceChildren(stage, dock, workspace);
