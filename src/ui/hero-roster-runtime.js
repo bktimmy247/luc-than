@@ -4,6 +4,7 @@
   const screen = document.getElementById('heroesScreen');
   const root = document.createElement('section');
   root.id = 'hvHeroRosterV4';
+  root.dataset.rosterConcept = 'dark-hall';
   root.setAttribute('aria-label', 'Danh sách tướng');
   // Same paint surface as Trợ trận: body-level fixed overlay. Mounting inside
   // #heroesScreen (a .wrap > .screen) lets iOS/Grok iframe clip the card grid
@@ -38,9 +39,10 @@
       ids: [...new Set(['bach_dien', 'linh_dong', ...OFFICIAL_ROSTER_12_IDS])].filter(id => DATA.heroes[id]),
       heroes: DATA.heroes, player: P,
       powerFor: heroPower, portraitFor: id => rosterPortraitSource(id, portraitSrc(id, 'card')),
-      ...state });
+      ...state, element: 'all' });
     const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
-    const cards = view.cards.filter(card => normalize(card.name).includes(normalize(state.query)));
+    const cards = view.cards.filter(card => normalize(card.name).includes(normalize(state.query)) &&
+      (state.element === 'all' || (HE[card.element]?.nm || card.element) === (HE[state.element]?.nm || state.element)));
     root.innerHTML = `<header class="v4-top"><div class="v4-profile">
       <button class="v4-avatar" data-roster-nav="hub" aria-label="Về Thành Chính">‹</button>
       <div><div class="v4-name">AN BÁ ĐẠO</div><div class="v4-sub">Bộ sưu tập tướng</div></div>
@@ -55,7 +57,7 @@
       ${[['default', 'Mặc định'], ['power', 'Lực chiến'], ['level', 'Cấp độ'], ['name', 'Tên']].map(([key, label]) =>
         `<option value="${key}" ${state.sort === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div>
       <div class="v4-filter" role="group" aria-label="Lọc hệ">
-      ${['all', 'hoa', 'kim', 'moc', 'phong', 'thuy', 'tho', 'mong', 'soul'].map(key =>
+      ${['all', 'hoa', 'kim', 'moc', 'thuy', 'tho'].map(key =>
         `<button data-roster-element="${key}" class="${state.element === key ? 'active' : ''}" aria-label="${key === 'all' ? 'Tất cả hệ' : 'Hệ ' + HE[key].nm}" aria-pressed="${state.element === key}"><i>${key === 'all' ? '✦' : HE[key].ic}</i><small>${key === 'all' ? 'Tất cả' : HE[key].nm}</small></button>`).join('')}</div></header>
       <div class="v4-grid" aria-label="Thẻ tướng">
       ${cards.map(card => {
