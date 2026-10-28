@@ -5,7 +5,9 @@ export function installCoreScreenPolish(root){
  if(!html.includes('</head>'))throw new Error('Core screen polish: head missing');
  if(html.includes('id="lt-core-screen-polish"'))throw new Error('Core screen polish installed twice');
  const css=readFileSync(join(root,'src/ui/core-screen-polish.css'),'utf8')+'\n'+readFileSync(join(root,'src/ui/hero-detail-vo-cac.css'),'utf8')+'\n'+readFileSync(join(root,'src/ui/hero-roster-concept.css'),'utf8');
- writeFileSync(path,html.replace('</head>','<style id="lt-core-screen-polish">\n'+css+'\n</style>\n</head>'));
+ // Owner-approved display brand; technical IDs, routes and save keys stay stable.
+ const branded=html.replace(/Lục Thần/g,'An Bá Đạo').replace(/LỤC THẦN/g,'AN BÁ ĐẠO');
+ writeFileSync(path,branded.replace('</head>','<style id="lt-core-screen-polish">\n'+css+'\n</style>\n</head>'));
 }
 
 
