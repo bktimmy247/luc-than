@@ -67,7 +67,7 @@
     const centerCopy = document.createElement('strong'); centerCopy.textContent = '12 Ô TRANG BỊ';
     center.append(centerMark, centerCopy);
     const cells = [];
-    for (const slot of DATA.items.slots.slice(0, 12)) {
+    for (const slot of DATA.items.slots) {
       const uid = P.equip?.[id]?.[slot];
       const item = uid == null ? null : (P.inventory || []).find(candidate => candidate.uid === uid);
       const cell = document.createElement('div'); cell.className = 'hv-equipment-slot';
@@ -475,7 +475,16 @@
       const reveal = (key, target, opener) => {
         restoreSkillPopup();
         activate(key); sheetOpener = opener || detailTrigger;
-        sheet.dataset.sheetView = key;
+        sheet.dataset.sheetView = target === upgrades ? 'star' : key;
+        strip.hidden = key === 'equipment' || target === upgrades || (key === 'skills' && !!target);
+        const advancedSection = workspace.querySelector('.vc-advanced-actions');
+        if (advancedSection) advancedSection.hidden = target !== upgrades;
+        if (target === upgrades) {
+          for (const panel of panels.values()) panel.hidden = true;
+        }
+        for (const [tabKey, tabButton] of buttons) {
+          tabButton.hidden = !['attributes', 'breakthrough', 'bonds', 'mastery'].includes(tabKey);
+        }
         if (key === 'skills' && target) {
           skillPopupTarget = target;
           for (const node of panels.get('skills')?.children || []) node.hidden = node !== target;
@@ -493,7 +502,7 @@
           sheetIcon.textContent = '';
           sheetIcon.style.backgroundImage = '';
           sheetIcon.dataset.skillSlot = '';
-          sheetTitle.textContent = key === 'equipment' ? 'Trang bị' : key === 'attributes' ? 'Thăng sao' : 'Chi tiết tướng';
+          sheetTitle.textContent = key === 'equipment' ? 'Trang bị' : target === upgrades ? 'Thăng sao' : 'Chi tiết tướng';
         }
         if (!sheet.open) sheet.showModal();
         detailTrigger.setAttribute('aria-expanded', 'true');
@@ -516,7 +525,7 @@
         const rect = sheet.getBoundingClientRect();
         if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) sheet.close();
       });
-      const detailTrigger = feature('Chi tiết', 'details', () => reveal(selected));
+      const detailTrigger = feature('Chi tiết', 'details', () => reveal('attributes', null, detailTrigger));
       detailTrigger.setAttribute('aria-controls', 'vc-detail-content');
       detailTrigger.setAttribute('aria-expanded', 'false');
       detailTrigger.setAttribute('aria-haspopup', 'dialog');
