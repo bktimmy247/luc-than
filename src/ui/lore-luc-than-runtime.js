@@ -249,7 +249,7 @@
   if (login && !login.querySelector('.hv-lore-title')) {
     const t = document.createElement('p');
     t.className = 'hv-lore-title';
-    t.textContent = 'Lục Thần';
+    t.textContent = 'An Bá Đạo';
     login.querySelector('.hv-login-stage')?.prepend(t);
   }
 
