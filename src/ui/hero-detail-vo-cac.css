@@ -819,5 +819,10 @@
 #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-sheet-close{position:absolute!important;top:8px;right:8px}
 #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .hv-detail-workspace{max-height:calc(82dvh - 210px)!important}
 #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-skill-understood{display:block;width:150px;margin:10px auto 24px}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-sheet-header{position:static!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .skillbox .sn{display:none!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="equipment"] .hv-detail-equipment{display:flex!important;flex-direction:column;height:100%;box-sizing:border-box}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="equipment"] .hv-equipment-layout{flex:1 0 300px!important;height:auto!important;max-height:none!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="equipment"] .vc-item-details{flex:0 0 24%;box-sizing:border-box}
 
 

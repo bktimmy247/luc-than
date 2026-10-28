@@ -635,7 +635,7 @@
           sheetIcon.style.backgroundImage = sourceIcon ? getComputedStyle(sourceIcon).backgroundImage : '';
           sheetIcon.dataset.skillSlot = target.dataset.skillSlot || '';
           sheetIcon.hidden = false;
-          sheetTitle.textContent = name || 'Kỹ năng';
+          sheetTitle.textContent = name ? name.replace(/^.*?—\s*/, '').replace(/\s*·\s*\d+\s*MP$/, '') : 'Kỹ năng';
         } else {
           sheetIcon.hidden = true;
           sheetIcon.textContent = '';
