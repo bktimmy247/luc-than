@@ -458,10 +458,11 @@
       sheet.className = 'vc-detail-sheet';
       sheet.setAttribute('aria-labelledby', 'vc-sheet-heading');
       const sheetHeader = document.createElement('header'); sheetHeader.className = 'vc-sheet-header';
+      const sheetIcon = document.createElement('span'); sheetIcon.className = 'vc-sheet-icon'; sheetIcon.setAttribute('aria-hidden', 'true');
       const sheetTitle = document.createElement('h2'); sheetTitle.id = 'vc-sheet-heading'; sheetTitle.textContent = 'Chi tiết tướng';
       const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Đóng'; close.className = 'vc-sheet-close';
       close.setAttribute('aria-label', 'Đóng chi tiết');
-      sheetHeader.append(sheetTitle, close);
+      sheetHeader.append(sheetIcon, sheetTitle, close);
       let sheetOpener = null;
       let skillPopupTarget = null;
       const restoreSkillPopup = () => {
@@ -474,14 +475,24 @@
       const reveal = (key, target, opener) => {
         restoreSkillPopup();
         activate(key); sheetOpener = opener || detailTrigger;
+        sheet.dataset.sheetView = key;
         if (key === 'skills' && target) {
           skillPopupTarget = target;
           for (const node of panels.get('skills')?.children || []) node.hidden = node !== target;
           strip.hidden = true;
           workspace.classList.add('is-skill-popup');
           const name = target.querySelector('.sn, h3, h4, strong')?.textContent?.trim();
+          const sourceIcon = opener?.querySelector('.hv-scene-skill-seal');
+          sheetIcon.textContent = sourceIcon?.textContent || '✦';
+          sheetIcon.style.backgroundImage = sourceIcon ? getComputedStyle(sourceIcon).backgroundImage : '';
+          sheetIcon.dataset.skillSlot = target.dataset.skillSlot || '';
+          sheetIcon.hidden = false;
           sheetTitle.textContent = name || 'Kỹ năng';
         } else {
+          sheetIcon.hidden = true;
+          sheetIcon.textContent = '';
+          sheetIcon.style.backgroundImage = '';
+          sheetIcon.dataset.skillSlot = '';
           sheetTitle.textContent = key === 'equipment' ? 'Trang bị' : key === 'attributes' ? 'Thăng sao' : 'Chi tiết tướng';
         }
         if (!sheet.open) sheet.showModal();
@@ -493,6 +504,9 @@
       close.addEventListener('click', () => sheet.close());
       sheet.addEventListener('close', () => {
         restoreSkillPopup();
+        sheet.dataset.sheetView = '';
+        sheetIcon.hidden = true;
+        sheetIcon.style.backgroundImage = '';
         sheetTitle.textContent = 'Chi tiết tướng';
         detailTrigger.setAttribute('aria-expanded', 'false');
         if (sheetOpener?.isConnected) sheetOpener.focus({preventScroll:true});
