@@ -40,8 +40,9 @@
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock button{color:#b8a481;font:10px Georgia;min-height:44px}
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock [aria-current]{color:#ffe4a0;background:radial-gradient(ellipse,#ba8b3d44,transparent 70%)}
 
-#hvHeroRosterV4[data-roster-concept="dark-hall"]{width:min(100%,480px)!important}
-#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-card{height:auto!important;aspect-ratio:.70!important;min-height:0!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"]{width:min(100%,480px)!important;container-type:inline-size}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-grid{grid-auto-rows:calc((100cqw - 54px)/2.8)!important}
+#hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-card{height:100%!important;aspect-ratio:auto!important;min-height:0!important}
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-cardname{display:block!important;min-height:0!important;height:auto!important;white-space:nowrap!important;-webkit-line-clamp:unset!important;line-height:1.1!important}
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock{background:linear-gradient(#372619,#20160f)!important}
 #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-filter button.active{background:none!important;box-shadow:none!important;border:0!important}
