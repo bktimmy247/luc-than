@@ -56,67 +56,98 @@
   function equipmentPanel(id) {
     const panel = document.createElement('section');
     panel.className = 'section hv-detail-equipment';
-    const heading = document.createElement('h3');
-    heading.textContent = 'Trang bị đang mặc'; panel.append(heading);
-    const layout = document.createElement('div'); layout.className = 'hv-equipment-layout';
-    const left = document.createElement('div'); left.className = 'hv-equipment-side is-left';
-    const right = document.createElement('div'); right.className = 'hv-equipment-side is-right';
-    const center = document.createElement('div'); center.className = 'hv-equipment-center';
-    const centerMark = document.createElement('span'); centerMark.className = 'hv-equipment-center-mark';
-    centerMark.textContent = '✦';
-    const centerCopy = document.createElement('strong'); centerCopy.textContent = '12 Ô TRANG BỊ';
-    center.append(centerMark, centerCopy);
-    const cells = [];
-    for (const slot of DATA.items.slots) {
-      const uid = P.equip?.[id]?.[slot];
-      const item = uid == null ? null : (P.inventory || []).find(candidate => candidate.uid === uid);
-      const cell = document.createElement('div'); cell.className = 'hv-equipment-slot';
-      const label = document.createElement('b'); label.textContent = DATA.items.slotName[slot];
-      if (item) {
-        const art = document.createElement('img');
-        art.className = 'hv-equipment-slot-art';
-        art.src = globalThis.honVietEquipmentAssetFor?.(item) || 'assets/ui/menu-v3233/icons/forge.png';
-        art.alt = itemName(item);
-        art.loading = 'lazy';
-        cell.append(art);
-      }
-      const copy = document.createElement('div'); copy.className = 'hv-equipment-copy';
-      const name = document.createElement('span');
-      name.textContent = item ? itemName(item) + ' +' + item.lvl : 'Chưa trang bị';
-      copy.append(label, name);
-      if (item) {
-        const stat = document.createElement('small');
-        stat.textContent = item.rar.toUpperCase() + ' · +' + itemStat(item) + ' ' + DATA.items.statName[slot];
-        copy.append(stat);
-      }
-      cell.append(copy);
-      cells.push(cell);
-    }
-    const half = Math.ceil(cells.length / 2);
-    left.append(...cells.slice(0, half)); right.append(...cells.slice(half));
+    const el = (tag, cls, text) => {
+      const node = document.createElement(tag); node.className = cls;
+      if (text != null) node.textContent = text;
+      return node;
+    };
+    const slots = typeof ACCOUNT_GEAR_SLOTS !== 'undefined' ? ACCOUNT_GEAR_SLOTS : [];
+    let selectedSlot = slots[0]?.id;
+    let mode = 'info';
+    const layout = el('div', 'hv-equipment-layout');
+    const left = el('div', 'hv-equipment-side is-left');
+    const right = el('div', 'hv-equipment-side is-right');
+    const center = el('div', 'hv-equipment-center');
+    center.dataset.heroPreview = id;
     layout.append(left, center, right);
-    panel.append(layout);
-    const set = document.createElement('p');
-    // Existing set descriptions are authored HTML; preserve their formatting.
-    set.innerHTML = setLine(id) || 'Chưa kích hoạt hiệu ứng bộ trang bị.';
-    panel.append(set);
-    const forge = document.createElement('button');
-    forge.type = 'button'; forge.className = 'btn gold sm'; forge.textContent = 'Mở Rèn Mộng';
-    forge.disabled = featLocked('forge');
-    forge.addEventListener('click', () => navTo('forge'));
-    panel.append(forge);
-    const board = document.createElement('button');
-    board.type = 'button'; board.className = 'btn sm'; board.textContent = 'Mở trang bị';
-    board.addEventListener('click', () => {
-      if (window.HonVietAccountGear?.openBoard) window.HonVietAccountGear.openBoard();
-      else navTo('team');
-    });
-    panel.append(board);
-    if (forge.disabled) {
-      const gate = document.createElement('p');
-      gate.textContent = 'Rèn Mộng mở sau khi vượt ' + (JOURNEY_UNLOCK.forge?.ch || 1) + ' chương.';
-      panel.append(gate);
+    const details = el('div', 'vc-item-details');
+    const note = el('p', 'vc-screen-note', 'Trang bị dùng chung · hiệu lực cho toàn đội');
+    panel.append(note, layout, details);
+    const itemOf = uid => (P.inventory || []).find(item => item.uid === uid);
+    const artFor = (slot, item) => {
+      const names = { I:'non', II:'dai', III:'day-chuyen', IV:'nhan', VI:'quan', VIII:'gang', IX:'ho-uyen', X:'khan' };
+      return names[slot] && item ? 'assets/items/equipment/slots/' + names[slot] + '-' + item.rar + '.webp'
+        : globalThis.honVietEquipmentAssetFor?.(item) || 'assets/ui/menu-v3233/icons/forge.png';
+    };
+    const button = (text, action, disabled = false) => {
+      const node = el('button', 'btn', text); node.type = 'button'; node.disabled = disabled;
+      node.addEventListener('click', action); return node;
+    };
+    const change = (uid, action) => {
+      const result = prepareAccountGearChange(P, { slotId:selectedSlot, uid, action });
+      if (!result.ok) { toast(result.message || 'Không đổi được trang bị.'); return; }
+      const saved = hvRunCommittedTransaction({
+        commandId:'gear.' + action + ':' + selectedSlot + ':' + uid + ':' + (P.revision || 0),
+        source:'gear.' + action, reason:'account-gear',
+        mutate:player => { player.gear = result.gear; return {ok:true}; }
+      });
+      if (!saved.ok) { toast(saved.message || 'Chưa lưu được trang bị.'); return; }
+      panel.dataset.changed = 'true';
+      mode = 'info'; refreshResbar(); render();
+    };
+    function render() {
+      left.replaceChildren(); right.replaceChildren(); details.replaceChildren();
+      slots.forEach((slot, index) => {
+        const item = itemOf(P.gear?.[slot.id]);
+        const cell = button('', () => { selectedSlot = slot.id; mode = item ? 'info' : 'pick'; render(); });
+        cell.className = 'hv-equipment-slot' + (selectedSlot === slot.id ? ' is-selected' : '');
+        cell.setAttribute('aria-label', slot.name + (item ? ' · ' + itemName(item) : ' · Chưa trang bị'));
+        cell.setAttribute('aria-pressed', String(selectedSlot === slot.id));
+        if (item) { const img = el('img', 'hv-equipment-slot-art'); img.src = artFor(slot.id, item); img.alt = ''; cell.append(img); }
+        else cell.append(el('span', 'vc-empty-slot', '+'));
+        cell.append(el('span', 'hv-equipment-copy', slot.name));
+        (index < 6 ? left : right).append(cell);
+      });
+      const slot = slots.find(value => value.id === selectedSlot);
+      if (!slot) { details.append(el('p', '', 'Chưa có dữ liệu trang bị.')); return; }
+      const item = itemOf(P.gear?.[selectedSlot]);
+      details.append(el('h3', '', slot.name));
+      if (mode === 'pick') {
+        const list = candidatesForGearSlot(P, selectedSlot, {
+          rarOrder: typeof RAR_ORDER !== 'undefined' ? RAR_ORDER : {ssr:0,ss:1,s:2,a:3,b:4}
+        });
+        if (!list.length) details.append(el('p', '', 'Chưa có trang bị phù hợp trong kho.'));
+        for (const candidate of list) {
+          details.append(button(itemName(candidate) + ' +' + candidate.lvl, () => change(candidate.uid, 'equip')));
+        }
+        details.append(button('Quay lại', () => { mode = 'info'; render(); }));
+        return;
+      }
+      if (!item) {
+        details.append(el('p', '', 'Ô trống · chọn trang bị từ kho để mặc.'));
+        details.append(button('Chọn trang bị', () => { mode = 'pick'; render(); }));
+        return;
+      }
+      details.append(el('h4', '', itemName(item) + ' +' + item.lvl + ' · ' + item.rar.toUpperCase()));
+      const stat = DATA.items.statName[item.slot] || '';
+      details.append(el('p', '', stat + ' +' + itemStat(item)));
+      if (mode === 'enhance') {
+        const max = gearMaxLvl(item), cost = enhCost(item);
+        const capped = item.lvl >= max;
+        details.append(el('p', 'vc-next-stat', capped ? 'Đã đạt cấp tối đa' :
+          stat + ' +' + itemStat(item) + ' → +' + itemStat({...item, lvl:item.lvl + 1})));
+        details.append(el('p', '', capped ? '' : 'Chi phí: ' + cost.gold + ' bạc · ' + cost.hoat + ' Hoạt lực'));
+        details.append(button('Cường hoá', () => {
+          if (enhanceItem(item.uid)) { panel.dataset.changed = 'true'; refreshResbar(); render(); }
+        }, capped || P.gold < cost.gold || (P.hoat || 0) < cost.hoat));
+        details.append(button('Quay lại', () => { mode = 'info'; render(); }));
+      } else {
+        details.append(button('Cường hoá', () => { mode = 'enhance'; render(); }));
+        details.append(button('Thay đồ', () => { mode = 'pick'; render(); }));
+        details.append(button('Tháo', () => change(item.uid, 'unequip')));
+      }
     }
+    render();
     return panel;
   }
 
@@ -465,6 +496,23 @@
       sheetHeader.append(sheetIcon, sheetTitle, close);
       let sheetOpener = null;
       let skillPopupTarget = null;
+      // Render a still of the current hero without moving or duplicating its live idle.
+      const updatePreview = container => {
+        if (!container) return;
+        container.replaceChildren();
+        const source = stage.querySelector('canvas');
+        if (source?.width && source?.height) {
+          const preview = document.createElement('canvas');
+          preview.width = source.width; preview.height = source.height;
+          preview.getContext('2d').drawImage(source, 0, 0);
+          preview.setAttribute('aria-label', hero.name || 'Tướng');
+          container.append(preview);
+        } else if (typeof portraitSrc === 'function') {
+          const image = document.createElement('img');
+          image.src = portraitSrc(id, 'master') || portraitSrc(id, 'card');
+          image.alt = hero.name || 'Tướng'; container.append(image);
+        }
+      };
       const restoreSkillPopup = () => {
         if (!skillPopupTarget) return;
         for (const node of panels.get('skills')?.children || []) node.hidden = false;
@@ -485,6 +533,12 @@
         for (const [tabKey, tabButton] of buttons) {
           tabButton.hidden = !['attributes', 'breakthrough', 'bonds', 'mastery'].includes(tabKey);
         }
+        if (key === 'equipment') {
+          const equipment = panels.get('equipment');
+          equipment.replaceChildren(equipmentPanel(id));
+          updatePreview(equipment.querySelector('[data-hero-preview]'));
+        }
+        if (target === upgrades) updatePreview(starPreview);
         if (key === 'skills' && target) {
           skillPopupTarget = target;
           for (const node of panels.get('skills')?.children || []) node.hidden = node !== target;
@@ -492,7 +546,12 @@
           workspace.classList.add('is-skill-popup');
           const name = target.querySelector('.sn, h3, h4, strong')?.textContent?.trim();
           const sourceIcon = opener?.querySelector('.hv-scene-skill-seal');
-          sheetIcon.textContent = sourceIcon?.textContent || '✦';
+          sheetIcon.replaceChildren();
+          const sourceImage = sourceIcon?.querySelector('img');
+          if (sourceImage) {
+            const image = document.createElement('img'); image.src = sourceImage.src; image.alt = '';
+            sheetIcon.append(image);
+          } else sheetIcon.textContent = sourceIcon?.textContent || '✦';
           sheetIcon.style.backgroundImage = sourceIcon ? getComputedStyle(sourceIcon).backgroundImage : '';
           sheetIcon.dataset.skillSlot = target.dataset.skillSlot || '';
           sheetIcon.hidden = false;
@@ -505,9 +564,9 @@
           sheetTitle.textContent = key === 'equipment' ? 'Trang bị' : target === upgrades ? 'Thăng sao' : 'Chi tiết tướng';
         }
         if (!sheet.open) sheet.showModal();
-        detailTrigger.setAttribute('aria-expanded', 'true');
-        if (key !== 'skills') buttons.get(key)?.focus({preventScroll:true});
-        if (target) target.scrollIntoView({block:'nearest'});
+        sheetOpener.setAttribute('aria-expanded', 'true');
+        workspace.scrollTop = 0;
+        close.focus({preventScroll:true});
       };
       revealBachDetails = reveal;
       close.addEventListener('click', () => sheet.close());
@@ -517,8 +576,12 @@
         sheetIcon.hidden = true;
         sheetIcon.style.backgroundImage = '';
         sheetTitle.textContent = 'Chi tiết tướng';
-        detailTrigger.setAttribute('aria-expanded', 'false');
+        sheetOpener?.setAttribute('aria-expanded', 'false');
         if (sheetOpener?.isConnected) sheetOpener.focus({preventScroll:true});
+        if (panels.get('equipment').querySelector('[data-changed="true"]')) {
+          renderHeroDetail(id);
+          body.querySelector('.vc-feature')?.focus({preventScroll:true});
+        }
       });
       sheet.addEventListener('click', event => {
         if (event.target !== sheet) return;
@@ -539,8 +602,25 @@
       const advanced = document.createElement('section');
       advanced.className = 'vc-advanced-actions';
       const advancedTitle = document.createElement('h3');
-      advancedTitle.textContent = 'Thăng sao & bồi dưỡng';
-      advanced.append(advancedTitle, upgrades);
+      advancedTitle.textContent = 'Thăng sao';
+      const starPreview = document.createElement('div'); starPreview.className = 'vc-star-preview';
+      const starTrack = document.createElement('div'); starTrack.className = 'vc-star-track';
+      const countStars = Math.max(0, heroStars(id));
+      const starCommand = upgrades.querySelector('#stBtn');
+      starTrack.textContent = '★'.repeat(countStars) + (countStars >= 6 ? ' · Tối đa' : ' → ' + '★'.repeat(countStars + 1));
+      const shardCopy = document.createElement('p'); shardCopy.className = 'vc-shard-copy';
+      const haveShards = Number(P.shards?.[id] || 0);
+      const needShards = typeof starUpCost === 'function' ? starUpCost(Math.max(1, countStars)) : null;
+      shardCopy.textContent = 'Mảnh ' + String(hero.name || '').split(' — ')[0] + ': ' + haveShards +
+        (needShards == null ? '' : '/' + needShards);
+      const starHelp = document.createElement('p'); starHelp.className = 'vc-screen-note';
+      starHelp.textContent = 'Thăng sao tăng chỉ số gốc. Chi phí và điều kiện hiển thị trên nút xác nhận.';
+      advanced.append(advancedTitle, starPreview, starTrack, shardCopy, starHelp);
+      // Keep the original guarded command and its listener, isolate it from level/reset actions.
+      if (starCommand) advanced.append(starCommand);
+      else advanced.append(document.createTextNode('Chưa thể thăng sao.'));
+      upgrades.classList.add('vc-secondary-progression');
+      panels.get('mastery').append(upgrades);
       workspace.append(advanced);
       const profileCopy = document.createElement('section'); profileCopy.className = 'section';
       const quote = stage.querySelector('.hsepi');
@@ -570,10 +650,11 @@
       const button = event.target.closest('[data-detail-tab]');
       if (!button || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
-      const index = tabs.findIndex(([key]) => key === button.dataset.detailTab);
-      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
-        : (index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
-      activate(tabs[next][0], true);
+      const visibleTabs = tabs.filter(([key]) => !buttons.get(key).hidden);
+      const index = visibleTabs.findIndex(([key]) => key === button.dataset.detailTab);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? visibleTabs.length - 1
+        : (index + (event.key === 'ArrowRight' ? 1 : -1) + visibleTabs.length) % visibleTabs.length;
+      activate(visibleTabs[next][0], true);
     });
     activate(selected);
   }
@@ -585,4 +666,5 @@
   };
   if (ST.screen === 'heroDetail' && ST._heroDetailId) mount(ST._heroDetailId);
 })();
+
 
