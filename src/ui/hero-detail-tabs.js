@@ -58,8 +58,16 @@
     panel.className = 'section hv-detail-equipment';
     const heading = document.createElement('h3');
     heading.textContent = 'Trang bị đang mặc'; panel.append(heading);
-    const slots = document.createElement('div'); slots.className = 'hv-equipment-slots';
-    for (const slot of DATA.items.slots) {
+    const layout = document.createElement('div'); layout.className = 'hv-equipment-layout';
+    const left = document.createElement('div'); left.className = 'hv-equipment-side is-left';
+    const right = document.createElement('div'); right.className = 'hv-equipment-side is-right';
+    const center = document.createElement('div'); center.className = 'hv-equipment-center';
+    const centerMark = document.createElement('span'); centerMark.className = 'hv-equipment-center-mark';
+    centerMark.textContent = '✦';
+    const centerCopy = document.createElement('strong'); centerCopy.textContent = '12 Ô TRANG BỊ';
+    center.append(centerMark, centerCopy);
+    const cells = [];
+    for (const slot of DATA.items.slots.slice(0, 12)) {
       const uid = P.equip?.[id]?.[slot];
       const item = uid == null ? null : (P.inventory || []).find(candidate => candidate.uid === uid);
       const cell = document.createElement('div'); cell.className = 'hv-equipment-slot';
@@ -82,9 +90,12 @@
         copy.append(stat);
       }
       cell.append(copy);
-      slots.append(cell);
+      cells.push(cell);
     }
-    panel.append(slots);
+    const half = Math.ceil(cells.length / 2);
+    left.append(...cells.slice(0, half)); right.append(...cells.slice(half));
+    layout.append(left, center, right);
+    panel.append(layout);
     const set = document.createElement('p');
     // Existing set descriptions are authored HTML; preserve their formatting.
     set.innerHTML = setLine(id) || 'Chưa kích hoạt hiệu ứng bộ trang bị.';
@@ -240,7 +251,7 @@
       icon.textContent = skill.dataset.skillIcon || '✦'; icon.setAttribute('aria-hidden', 'true');
       const label = document.createElement('span'); label.textContent = labels[slot] || 'Kỹ năng';
       button.setAttribute('aria-label', skill.querySelector('.sn')?.textContent || label.textContent);
-      button.setAttribute('aria-controls', 'hero-panel-skills');
+      button.setAttribute('aria-controls', vcEnabled(id) ? 'vc-detail-content' : 'hero-panel-skills');
       button.append(icon, label);
       button.addEventListener('click', () => {
         if (vcEnabled(id) && revealBachDetails) revealBachDetails('skills', skill, button);
@@ -452,16 +463,37 @@
       close.setAttribute('aria-label', 'Đóng chi tiết');
       sheetHeader.append(sheetTitle, close);
       let sheetOpener = null;
+      let skillPopupTarget = null;
+      const restoreSkillPopup = () => {
+        if (!skillPopupTarget) return;
+        for (const node of panels.get('skills')?.children || []) node.hidden = false;
+        strip.hidden = false;
+        workspace.classList.remove('is-skill-popup');
+        skillPopupTarget = null;
+      };
       const reveal = (key, target, opener) => {
+        restoreSkillPopup();
         activate(key); sheetOpener = opener || detailTrigger;
+        if (key === 'skills' && target) {
+          skillPopupTarget = target;
+          for (const node of panels.get('skills')?.children || []) node.hidden = node !== target;
+          strip.hidden = true;
+          workspace.classList.add('is-skill-popup');
+          const name = target.querySelector('.sn, h3, h4, strong')?.textContent?.trim();
+          sheetTitle.textContent = name || 'Kỹ năng';
+        } else {
+          sheetTitle.textContent = key === 'equipment' ? 'Trang bị' : key === 'attributes' ? 'Thăng sao' : 'Chi tiết tướng';
+        }
         if (!sheet.open) sheet.showModal();
         detailTrigger.setAttribute('aria-expanded', 'true');
-        buttons.get(key)?.focus({preventScroll:true});
+        if (key !== 'skills') buttons.get(key)?.focus({preventScroll:true});
         if (target) target.scrollIntoView({block:'nearest'});
       };
       revealBachDetails = reveal;
       close.addEventListener('click', () => sheet.close());
       sheet.addEventListener('close', () => {
+        restoreSkillPopup();
+        sheetTitle.textContent = 'Chi tiết tướng';
         detailTrigger.setAttribute('aria-expanded', 'false');
         if (sheetOpener?.isConnected) sheetOpener.focus({preventScroll:true});
       });
