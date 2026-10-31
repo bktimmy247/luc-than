@@ -4054,6 +4054,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   }
 
   function addFloater(unit, text, color, large = false) {
+    if (screenUlt) screenUltHit(unit);
     const now=performance.now();
     const lane=floaters.filter(item=>item.unitId===unit.id&&now-item.createdAt<520).length%3;
     floaters.push({
@@ -4813,6 +4814,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     const ongPhoSkillAnnounce = isOngPho(actor) && (action === "skill" || action === "ultimate") ? 140 : TIMING.actionAnnounce;
     setUnitState(actor, "idle", ongPhoSkillAnnounce);
     if (!await sleep(ongPhoSkillAnnounce, battleId)) return;
+    if (action === "ultimate") startScreenUltimate(actor);
 
     const origin = { x: actor.baseX, y: actor.baseY };
     const usesOngPhoGif = isOngPho(actor);
@@ -6962,6 +6964,114 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     }
   }
 
+
+  /* ---- Screen-layer ultimate VFX (owner 2026-11-01) --------------------------------------------
+     Atlas VFX are sized to one hero, so a full-team ultimate can only be faked by scaling a frame up.
+     This layer is drawn in code in WORLD space: it dims the field, throws rays from the caster, sweeps
+     two giant crescent slashes across the whole enemy side and pops a hit burst on EVERY enemy, synced
+     to the real damage floaters. Presentation only: it never touches HP, targets or timing. */
+  const SCREEN_ULT_HEROES = Object.freeze({
+    lang_van: { core: '255,255,255', hi: '160,235,255', mid: '64,170,235', deep: '10,40,90', edge: '20,90,160' }
+  });
+  let screenUlt = null;
+  function screenUltKey(unit){
+    const id = String(unit?.sourceId || unit?.sourceHeroId || unit?.id || '');
+    return Object.keys(SCREEN_ULT_HEROES).find(k => id.includes(k)) || null;
+  }
+  function startScreenUltimate(actor){
+    const key = screenUltKey(actor);
+    if (!key) return;
+    const foes = units.filter(u => u.team !== actor.team && u.hp > 0);
+    screenUlt = { key, pal: SCREEN_ULT_HEROES[key], team: actor.team, start: performance.now(),
+      ox: actor.x, oy: actor.y - 70, foes: foes.map(u => u.id), hits: [], lastHit: 0, auto: false };
+  }
+  function screenUltHit(unit){
+    const s = screenUlt;
+    if (!s || !unit || unit.team === s.team) return;
+    const now = performance.now();
+    if (now - s.start > 6000 || s.hits.some(h => h.id === unit.id && now - h.t < 380)) return;
+    const seed = (unit.id.length * 9301 + s.hits.length * 49297) % 233280;
+    s.hits.push({ id: unit.id, t: now, x: unit.x, y: unit.y - 70, seed });
+    s.lastHit = now;
+    if (!REDUCED_MOTION && typeof cameraShake === 'number') cameraShake = Math.max(cameraShake, 9);
+  }
+  function drawScreenUltimate(c, time){
+    const s = screenUlt;
+    if (!s) return;
+    const now = performance.now(), t = now - s.start, P = s.pal;
+    if (!s.auto && t > 760) {
+      s.auto = true;
+      units.filter(u => s.foes.includes(u.id) && u.hp > 0).forEach(screenUltHit);
+      if (!REDUCED_MOTION && typeof cameraShake === 'number') cameraShake = Math.max(cameraShake, 16);
+      if (typeof cameraFlash === 'number') { cameraFlash = Math.max(cameraFlash, .28); if (typeof cameraFlashColor !== 'undefined') cameraFlashColor = P.hi; }
+    }
+    const end = Math.max(2300, (s.lastHit ? s.lastHit - s.start : 0) + 700);
+    if (t > end + 450) { screenUlt = null; return; }
+    const fadeIn = Math.min(1, t / 240), fadeOut = Math.max(0, Math.min(1, (end + 450 - t) / 450));
+    const k = fadeIn * fadeOut, W = WORLD.width, H = WORLD.height;
+    c.save();
+    // 1. dim + element vignette
+    c.globalAlpha = .58 * k; c.fillStyle = 'rgb(4,8,16)'; c.fillRect(-100, -100, W + 200, H + 200);
+    const vg = c.createRadialGradient(W / 2, H / 2, H * .28, W / 2, H / 2, W * .72);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, `rgba(${P.edge},.75)`);
+    c.globalAlpha = k; c.fillStyle = vg; c.fillRect(-100, -100, W + 200, H + 200);
+    c.globalCompositeOperation = 'lighter';
+    // 2. rays from the caster
+    const rayK = Math.max(0, Math.min(1, (t - 120) / 260)) * Math.max(0, Math.min(1, (1500 - t) / 500));
+    if (rayK > 0) {
+      const n = 12, rot = t * .00018, R = W * .8;
+      for (let i = 0; i < n; i++) {
+        const a = rot + i * (Math.PI * 2 / n), w = (i % 2 ? .016 : .03);
+        const g = c.createLinearGradient(s.ox, s.oy, s.ox + Math.cos(a) * R, s.oy + Math.sin(a) * R);
+        g.addColorStop(0, `rgba(${P.core},${.32 * rayK})`); g.addColorStop(.3, `rgba(${P.hi},${.12 * rayK})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g; c.beginPath(); c.moveTo(s.ox, s.oy);
+        c.lineTo(s.ox + Math.cos(a - w) * R, s.oy + Math.sin(a - w) * R);
+        c.lineTo(s.ox + Math.cos(a + w) * R, s.oy + Math.sin(a + w) * R); c.closePath(); c.fill();
+      }
+      const core = c.createRadialGradient(s.ox, s.oy, 0, s.ox, s.oy, 170);
+      core.addColorStop(0, `rgba(${P.core},${.7 * rayK})`); core.addColorStop(.4, `rgba(${P.hi},${.3 * rayK})`); core.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = core; c.beginPath(); c.arc(s.ox, s.oy, 170, 0, Math.PI * 2); c.fill();
+    }
+    // 3. two crossing crescent slashes over the whole enemy side
+    const foeXs = units.filter(u => s.foes.includes(u.id)).map(u => u.x);
+    const fx = foeXs.length ? foeXs.reduce((a, b) => a + b, 0) / foeXs.length : W * .7;
+    const foeYs = units.filter(u => s.foes.includes(u.id)).map(u => u.y - 70);
+    const fy = foeYs.length ? foeYs.reduce((a, b) => a + b, 0) / foeYs.length : H * .5;
+    const slash = (delay, rot) => {
+      const p = (t - delay) / 300, life = 1 - Math.max(0, (t - delay - 300) / 560);
+      if (p <= 0 || life <= 0) return;
+      const prog = Math.min(1, p), R = H * .46, a0 = -Math.PI * .86, a1 = a0 + Math.PI * .72 * prog;
+      c.save(); c.translate(fx, fy); c.rotate(rot); c.scale(1.25, .5);
+      const layers = [[90, `rgba(${P.mid},${.16 * life})`], [44, `rgba(${P.hi},${.38 * life})`], [16, `rgba(${P.core},${.9 * life})`], [5, `rgba(255,255,255,${life})`]];
+      for (const [lw, col] of layers) { c.strokeStyle = col; c.lineWidth = lw; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, R, a0, a1); c.stroke(); }
+      c.restore();
+    };
+    slash(430, -.5); slash(560, .5 + Math.PI);
+    // 4. per-enemy hit bursts (water ring + sparks + droplets)
+    for (const h of s.hits) {
+      const age = (now - h.t) / 620;
+      if (age < 0 || age > 1) continue;
+      const e = 1 - Math.pow(1 - age, 3), a = 1 - age;
+      const fl = c.createRadialGradient(h.x, h.y, 0, h.x, h.y, 120 * (.4 + e));
+      fl.addColorStop(0, `rgba(${P.core},${.85 * a})`); fl.addColorStop(.3, `rgba(${P.hi},${.45 * a})`); fl.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = fl; c.beginPath(); c.arc(h.x, h.y, 120 * (.4 + e), 0, Math.PI * 2); c.fill();
+      c.strokeStyle = `rgba(${P.hi},${.9 * a})`; c.lineWidth = 6 * a + 1;
+      c.beginPath(); c.ellipse(h.x, h.y + 40, 40 + 110 * e, (40 + 110 * e) * .32, 0, 0, Math.PI * 2); c.stroke();
+      for (let i = 0; i < 12; i++) {
+        const ang = (h.seed % 360) / 57.3 + i * .5236, r0 = 18 + 60 * e, r1 = r0 + 34 * a + 8;
+        c.strokeStyle = `rgba(${i % 3 ? P.hi : P.core},${a})`; c.lineWidth = 3 * a + .5;
+        c.beginPath(); c.moveTo(h.x + Math.cos(ang) * r0, h.y + Math.sin(ang) * r0 * .8);
+        c.lineTo(h.x + Math.cos(ang) * r1, h.y + Math.sin(ang) * r1 * .8); c.stroke();
+      }
+      for (let i = 0; i < 8; i++) {
+        const ang = -Math.PI / 2 + (i - 3.5) * .32, sp = 150 + (h.seed * (i + 1)) % 90;
+        const px = h.x + Math.cos(ang) * sp * age, py = h.y + Math.sin(ang) * sp * age + 260 * age * age;
+        c.fillStyle = `rgba(${P.hi},${a})`; c.beginPath(); c.arc(px, py, 4 * a + 1.5, 0, Math.PI * 2); c.fill();
+      }
+    }
+    c.restore();
+  }
+  window.__HV_SCREEN_ULT={start:startScreenUltimate,hit:screenUltHit,units:()=>units,active:()=>!!screenUlt};
   function render(time) {
     resizeCanvas();
     const delta = Math.min(0.05, Math.max(0, (time - lastFrame) / 1000));
@@ -7001,6 +7111,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     drawThayMoSkill1ImpactFx(ctx,time);
     drawObjectiveMarker(ctx,time);
     drawEffects(ctx, time);
+    if (typeof drawScreenUltimate === 'function') drawScreenUltimate(ctx, time);
     drawVignette(ctx);
     if (cameraFlash > 0.01 && !REDUCED_MOTION) {
       ctx.save();
