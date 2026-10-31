@@ -83,3 +83,32 @@ body.end-3d-active #endScreen{background:transparent!important}
   background:linear-gradient(180deg,#ffe6a6,#e0a83c 62%,#c4892c)!important;color:#3a2408!important;
   font:700 16px/1 'Noto Serif','Times New Roman',serif!important;box-shadow:0 3px 0 #93641c!important;text-shadow:0 1px 0 #ffeec2!important;
 }
+/* Owner 2026-10-31: end-of-battle card joins the approved bright parchment family. */
+#hvEndRoot .card{
+  width:min(90vw,404px)!important;margin:22px 14px!important;padding:20px 18px 18px!important;
+  border:1px solid #b58e49!important;border-radius:8px!important;
+  background:linear-gradient(160deg,#fdf9ee,#f7edd6 46%,#efe0be)!important;
+  box-shadow:inset 0 0 0 4px #fffdf6,inset 0 0 0 5px #d9bc84,0 16px 44px rgba(20,12,4,.45)!important;
+  color:#4a3418!important;text-align:center!important;
+}
+#hvEndRoot .kicker{color:#8a6736!important;font:600 11px/1.4 'Noto Serif',serif!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+#hvEndRoot .title{color:#6a4a1e!important;font:700 26px/1.2 'Noto Serif','Times New Roman',serif!important;text-shadow:0 1px 0 #fffdf6!important;margin:6px 0 4px!important}
+#hvEndRoot .desc{color:#5a4426!important;font:14px/1.6 'Noto Serif',serif!important}
+#hvEndRoot .moon{
+  width:78px!important;height:78px!important;margin:0 auto 12px!important;border-radius:50%!important;
+  display:grid!important;place-items:center!important;font-size:36px!important;
+  background:radial-gradient(circle,#fff6cf 0 22%,#f2cd72 42%,#d7a63f 62%,#b6812a 100%)!important;
+  border:2px solid #e0b96a!important;
+  box-shadow:0 0 0 6px rgba(201,154,60,.18),0 0 26px rgba(214,164,58,.45)!important;color:#6a4a1e!important;
+}
+#hvEndRoot .btns{display:flex!important;gap:8px!important;flex-wrap:wrap!important;margin-top:14px!important}
+#hvEndRoot .btn{
+  flex:1 1 44%!important;min-height:46px!important;border-radius:6px!important;border:1px solid #c1a068!important;
+  background:#f6ead2!important;color:#5a4426!important;font:600 15px/1 'Noto Serif',serif!important;
+}
+#hvEndRoot .btns .btn:first-child{
+  background:linear-gradient(180deg,#ffe6a6,#e0a83c 62%,#c4892c)!important;color:#3a2408!important;
+  border-color:#c9963c!important;box-shadow:0 3px 0 #93641c!important;text-shadow:0 1px 0 #ffeec2!important;
+}
+#hvEndRoot .loot,#hvEndRoot .rewards,#hvEndRoot .items{color:#5a4426!important}
+#hvEndRoot .loot :is(b,strong),#hvEndRoot .rewards :is(b,strong){color:#8a5a12!important}
