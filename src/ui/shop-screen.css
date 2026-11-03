@@ -348,3 +348,30 @@ html body #hvShopRoot.hv-shopl .hv-shopc-x{display:none!important}
 html body #hvShopRoot .hv-ptsf-btn,html body #hvShopRoot .hv-shop-card button,html body #hvShopRoot [data-shop-buy]{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important;-webkit-appearance:none;appearance:none}
 html body #hvShopRoot .hv-ptsf-pill,html body #hvShopRoot .hv-shopf-pill{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important}
 html body #hvShopRoot .hv-ptsf-pill img,html body #hvShopRoot .hv-shopf-pill img{display:block;flex:0 0 auto}
+/* Owner 2026-11-03 15:00: pill vang/ngoc/so ngoi dung o, so nho lai */
+html body #hvShopRoot.hv-shopl .hv-shopf-pill{min-height:0!important;height:2.76%!important;top:12.14%!important;border-radius:0!important}
+html body #hvShopRoot.hv-shopl .hv-shopf-pill img{width:3.2cqw!important;height:3.2cqw!important}
+html body #hvShopRoot .hv-ptsf-pill img{width:3cqw!important;height:3cqw!important}
+html body #hvShopRoot .hv-ptsf-pill.p2 img{width:2.6cqw!important;height:2.6cqw!important}
+/* Owner 2026-11-03 15:20: nut X ngoc tron ven (sprite), lap lo nut ve san */
+html body #hvShopRoot .hv-cityf-x,html body #hvShopRoot .hv-ptsf-x,html body #hvShopRoot.hv-shopl .hv-shop-back{
+  background:url('assets/ui/shop/jade-x.png') center/100% 100% no-repeat!important;border-radius:50%!important;aspect-ratio:1/1;height:auto!important;
+  filter:drop-shadow(0 .4cqw .6cqw rgba(0,0,0,.45))}
+html body #hvShopRoot .hv-cityf-x{left:81.40%!important;top:0.60%!important;width:16.90%!important}
+html body #hvShopRoot .hv-ptsf-x{left:80.94%!important;top:0.60%!important;width:17.36%!important}
+html body #hvShopRoot .hv-shopl .hv-shop-back{left:81.35%!important;top:0.60%!important;width:16.95%!important}
+/* Owner 2026-11-03 15:30: xoa X ve san (sua anh), dung nut ngoc da duyet tu Giao viec */
+html body #hvShopRoot .hv-cityf-x,html body #hvShopRoot .hv-ptsf-x,html body #hvShopRoot.hv-shopl .hv-shop-back{
+  background:url('assets/ui/shop/jade-x.png') center/contain no-repeat!important;border-radius:50%!important;aspect-ratio:1/1;height:auto!important}
+html body #hvShopRoot .hv-cityf-x{left:86.60%!important;top:1.16%!important;width:11.6%!important}
+html body #hvShopRoot .hv-ptsf-x{left:86.60%!important;top:1.16%!important;width:11.6%!important}
+html body #hvShopRoot .hv-shopl .hv-shop-back{left:85.40%!important;top:1.01%!important;width:11.6%!important}
+/* Owner 2026-11-03 15:45: o "Da mua" co nen, X lui vao trong */
+html body #hvShopRoot.hv-shopl .hv-shopf-pill.p2{background:rgba(20,12,8,.82)!important;box-shadow:0 0 0 1px rgba(215,179,106,.5)!important}
+/* Owner 2026-11-03 16:00: chot vi tri X Hac Thi + nen o Da mua */
+html body #hvShopRoot.hv-shopl .hv-shop-back,html body #hvShopRoot .hv-shopl .hv-shop-back{left:85.2%!important;top:1.1%!important;width:11.6%!important;height:auto!important;aspect-ratio:1/1}
+html body #hvShopRoot.hv-shopl .hv-shopf-pill:nth-of-type(3),html body #hvShopRoot.hv-shopl .hv-shopf-pill.p2{background:rgba(20,12,8,.82)!important;box-shadow:0 0 0 1px rgba(215,179,106,.5)!important;border-radius:999px!important}
+/* Owner 2026-11-03 16:10: Hac Thi + man chon cho dung lai X ve san trong anh (da bo nut cu de khong con chong 2 lan) */
+html body #hvShopRoot .hv-cityf-x,html body #hvShopRoot.hv-shopl .hv-shop-back,html body #hvShopRoot .hv-shopl .hv-shop-back{background:transparent!important;box-shadow:none!important;border:0!important;font-size:0!important;color:transparent!important}
+html body #hvShopRoot .hv-cityf-x{left:85.6%!important;top:1.2%!important;width:11.4%!important}
+html body #hvShopRoot.hv-shopl .hv-shop-back,html body #hvShopRoot .hv-shopl .hv-shop-back{left:84.4%!important;top:1.1%!important;width:12.2%!important}
