@@ -28,7 +28,8 @@ test('L119-T2: Shop điểm là popup lưới thẻ có icon', () => {
   const css = read('src/ui/bach-bao-ruong.css');
   assert.match(ui, /hvBbrShop/);
   assert.match(ui, /hv-bbr-good/);
-  assert.match(ui, /shop-keep\.jpg/);
+  // Owner 2026-11-03: Shop điểm dựng trên khung concept đã duyệt (pts-frame.png) thay ảnh quầy cũ.
+  assert.match(ui, /hv-ptsf/);
   assert.match(css, /#hvFestivalRoot > #hvBbrShop/);
   assert.match(css, /#hvBbrShop\.is-open/);
   assert.match(css, /\.hv-bbr-good img/);
