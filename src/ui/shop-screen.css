@@ -300,7 +300,7 @@ html body #hvShopRoot.hv-shopl[data-scity="pts"] #hvShopPts{display:block!import
 .hv-ptsf-title{left:22.917%;top:2.326%;width:53.906%;height:5.378%}
 .hv-cityf-x,.hv-ptsf-x{border:0;border-radius:50%;background:transparent;cursor:pointer;padding:0}
 .hv-cityf-x{left:89.844%;top:1.744%;width:9.375%;height:5.233%}
-.hv-ptsf-x{left:89.844%;top:1.744%;width:9.375%;height:5.233%}
+.hv-ptsf-x{left:86.2%;top:2.1%;width:9.4%;height:5.2%}
 #hvShopCity .hv-cityf-card{display:block!important;flex-direction:initial!important;border:0!important;background:transparent!important;box-shadow:none!important;border-radius:1.4cqw!important;padding:0!important;margin:0!important;cursor:pointer}
 #hvShopCity .hv-cityf-card:active{filter:brightness(1.12)}
 #hvShopCity .hv-cityf-card.c0{left:10.156%;top:25.145%;width:80.729%;height:20.93%}
@@ -340,3 +340,6 @@ html body #hvShopRoot.hv-shopl.hv-city:not(.is-tile-open) .hv-shopc-title{displa
 .hv-ptsf .hv-ptsf-badge{display:flex!important;align-items:center;justify-content:center;gap:1cqw}
 .hv-ptsf .hv-ptsf-badge b{margin-left:0}
 
+
+/* Owner 2026-11-03: không đủ điểm thì nút ĐỔI mờ, không bấm được */
+html body #hvShopPts .hv-ptsf .hv-ptsf-btn:disabled{filter:grayscale(.85) brightness(.82);opacity:.6;cursor:default}
