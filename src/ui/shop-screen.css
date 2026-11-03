@@ -274,7 +274,7 @@ html body #hvShopRoot.hv-shopl[hidden]{display:none!important}
 #hvShopRoot.hv-shopl[data-scity="pts"]{justify-content:flex-start!important}
 #hvShopRoot.hv-shopl:not(.is-tile-open) .hv-shopc-x,
 #hvShopRoot.hv-shopl[data-scity="pts"] .hv-shopc-x{
-  display:grid!important;place-items:center;position:fixed!important;z-index:6;
+  display:none!important;place-items:center;position:fixed!important;z-index:6;
   top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%!important;padding:0!important;
   font-size:26px!important;font-weight:900;line-height:1;color:#f4fff6!important;
   background:radial-gradient(circle at 40% 35%,#3fae86,#145a44)!important;border:2px solid #e2b45a!important;
@@ -343,3 +343,8 @@ html body #hvShopRoot.hv-shopl.hv-city:not(.is-tile-open) .hv-shopc-title{displa
 
 /* Owner 2026-11-03: không đủ điểm thì nút ĐỔI mờ, không bấm được */
 html body #hvShopPts .hv-ptsf .hv-ptsf-btn:disabled{filter:grayscale(.85) brightness(.82);opacity:.6;cursor:default}
+/* Owner 2026-11-03 14:42: 1 nut X, chu nut + so tien can giua tren iOS */
+html body #hvShopRoot.hv-shopl .hv-shopc-x{display:none!important}
+html body #hvShopRoot .hv-ptsf-btn,html body #hvShopRoot .hv-shop-card button,html body #hvShopRoot [data-shop-buy]{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important;-webkit-appearance:none;appearance:none}
+html body #hvShopRoot .hv-ptsf-pill,html body #hvShopRoot .hv-shopf-pill{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important}
+html body #hvShopRoot .hv-ptsf-pill img,html body #hvShopRoot .hv-shopf-pill img{display:block;flex:0 0 auto}
