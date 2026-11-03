@@ -272,14 +272,6 @@ html body #hvShopRoot.hv-shopl[hidden]{display:none!important}
 #hvShopRoot.hv-shopl .hv-shopc-x,#hvShopRoot.hv-shopl .hv-shopc-title{display:none}
 #hvShopRoot.hv-shopl:not(.is-tile-open),#hvShopRoot.hv-shopl[data-scity="pts"]{flex-direction:column!important}
 #hvShopRoot.hv-shopl[data-scity="pts"]{justify-content:flex-start!important}
-#hvShopRoot.hv-shopl:not(.is-tile-open) .hv-shopc-x,
-#hvShopRoot.hv-shopl[data-scity="pts"] .hv-shopc-x{
-  display:none!important;place-items:center;position:fixed!important;z-index:6;
-  top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border-radius:50%!important;padding:0!important;
-  font-size:26px!important;font-weight:900;line-height:1;color:#f4fff6!important;
-  background:radial-gradient(circle at 40% 35%,#3fae86,#145a44)!important;border:2px solid #e2b45a!important;
-  box-shadow:0 3px 10px rgba(0,0,0,.5)!important;
-}
 #hvShopRoot.hv-shopl:not(.is-tile-open) .hv-shopc-title{
   display:block;margin:0 0 12px;font-size:22px;font-weight:900;letter-spacing:.08em;color:#ffe3a0;text-shadow:0 2px 6px #000;
 }
@@ -341,67 +333,68 @@ html body #hvShopRoot.hv-shopl.hv-city:not(.is-tile-open) .hv-shopc-title{displa
 .hv-ptsf .hv-ptsf-badge b{margin-left:0}
 
 
-/* Owner 2026-11-03: không đủ điểm thì nút ĐỔI mờ, không bấm được */
-html body #hvShopPts .hv-ptsf .hv-ptsf-btn:disabled{filter:grayscale(.85) brightness(.82);opacity:.6;cursor:default}
-/* Owner 2026-11-03 14:42: 1 nut X, chu nut + so tien can giua tren iOS */
-html body #hvShopRoot.hv-shopl .hv-shopc-x{display:none!important}
-html body #hvShopRoot .hv-ptsf-btn,html body #hvShopRoot .hv-shop-card button,html body #hvShopRoot [data-shop-buy]{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important;-webkit-appearance:none;appearance:none}
-html body #hvShopRoot .hv-ptsf-pill,html body #hvShopRoot .hv-shopf-pill{display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;padding-top:0!important;padding-bottom:0!important}
-html body #hvShopRoot .hv-ptsf-pill img,html body #hvShopRoot .hv-shopf-pill img{display:block;flex:0 0 auto}
-/* Owner 2026-11-03 15:00: pill vang/ngoc/so ngoi dung o, so nho lai */
-html body #hvShopRoot.hv-shopl .hv-shopf-pill{min-height:0!important;height:2.76%!important;top:12.14%!important;border-radius:0!important}
-html body #hvShopRoot.hv-shopl .hv-shopf-pill img{width:3.2cqw!important;height:3.2cqw!important}
-html body #hvShopRoot .hv-ptsf-pill img{width:3cqw!important;height:3cqw!important}
-html body #hvShopRoot .hv-ptsf-pill.p2 img{width:2.6cqw!important;height:2.6cqw!important}
-/* Owner 2026-11-03 15:20: nut X ngoc tron ven (sprite), lap lo nut ve san */
-html body #hvShopRoot .hv-cityf-x,html body #hvShopRoot .hv-ptsf-x,html body #hvShopRoot.hv-shopl .hv-shop-back{
-  background:url('assets/ui/shop/jade-x.png') center/100% 100% no-repeat!important;border-radius:50%!important;aspect-ratio:1/1;height:auto!important;
-  filter:drop-shadow(0 .4cqw .6cqw rgba(0,0,0,.45))}
-html body #hvShopRoot .hv-cityf-x{left:81.40%!important;top:0.60%!important;width:16.90%!important}
-html body #hvShopRoot .hv-ptsf-x{left:80.94%!important;top:0.60%!important;width:17.36%!important}
-html body #hvShopRoot .hv-shopl .hv-shop-back{left:81.35%!important;top:0.60%!important;width:16.95%!important}
-/* Owner 2026-11-03 15:30: xoa X ve san (sua anh), dung nut ngoc da duyet tu Giao viec */
-html body #hvShopRoot .hv-cityf-x,html body #hvShopRoot .hv-ptsf-x,html body #hvShopRoot.hv-shopl .hv-shop-back{
-  background:url('assets/ui/shop/jade-x.png') center/contain no-repeat!important;border-radius:50%!important;aspect-ratio:1/1;height:auto!important}
-html body #hvShopRoot .hv-cityf-x{left:86.60%!important;top:1.16%!important;width:11.6%!important}
-html body #hvShopRoot .hv-ptsf-x{left:86.60%!important;top:1.16%!important;width:11.6%!important}
-html body #hvShopRoot .hv-shopl .hv-shop-back{left:85.40%!important;top:1.01%!important;width:11.6%!important}
-/* Owner 2026-11-03 15:45: o "Da mua" co nen, X lui vao trong */
-html body #hvShopRoot.hv-shopl .hv-shopf-pill.p2{background:rgba(20,12,8,.82)!important;box-shadow:0 0 0 1px rgba(215,179,106,.5)!important}
-/* Owner 2026-11-03 16:00: chot vi tri X Hac Thi + nen o Da mua */
-html body #hvShopRoot.hv-shopl .hv-shop-back,html body #hvShopRoot .hv-shopl .hv-shop-back{left:85.2%!important;top:1.1%!important;width:11.6%!important;height:auto!important;aspect-ratio:1/1}
-html body #hvShopRoot.hv-shopl .hv-shopf-pill:nth-of-type(3),html body #hvShopRoot.hv-shopl .hv-shopf-pill.p2{background:rgba(20,12,8,.82)!important;box-shadow:0 0 0 1px rgba(215,179,106,.5)!important;border-radius:999px!important}
-/* Owner 2026-11-03 16:10: Hac Thi + man chon cho dung lai X ve san trong anh (da bo nut cu de khong con chong 2 lan) */
-html body #hvShopRoot .hv-cityf-x,html body #hvShopRoot.hv-shopl .hv-shop-back,html body #hvShopRoot .hv-shopl .hv-shop-back{background:transparent!important;box-shadow:none!important;border:0!important;font-size:0!important;color:transparent!important}
-html body #hvShopRoot .hv-cityf-x{left:85.6%!important;top:1.2%!important;width:11.4%!important}
-html body #hvShopRoot.hv-shopl .hv-shop-back,html body #hvShopRoot .hv-shopl .hv-shop-back{left:84.4%!important;top:1.1%!important;width:12.2%!important}
-/* Owner 2026-11-03 16:26: popup tren nen game, X giong Tu Bao Cac */
-html body #shopScreen.hv-shop-live,html body #hvShopRoot,html body #hvShopRoot.hv-shopl{background:#120c07 url('assets/ui/shop/city/concept-city.jpg') center top/cover no-repeat!important}
-html body #hvShopRoot:before,html body #hvShopRoot.hv-shopl:before{content:""!important;display:block!important;background:rgba(6,4,2,.58)!important}
-html body #hvShopRoot .hv-cityf,html body #hvShopRoot .hv-ptsf,html body #hvShopRoot .hv-shopf{filter:drop-shadow(0 10px 22px rgba(0,0,0,.75))}
-/* Owner 2026-11-03 16:50: X ngoc dong nhat, popup tren nen mo */
-html body #shopScreen.hv-shop-live,html body #hvShopRoot{background:#120c07 url('assets/ui/shop/city/concept-city.jpg') center top/cover no-repeat!important}
-html body #hvShopRoot:before{content:""!important;display:block!important;background:rgba(10,6,2,.30)!important}
-html body #hvShopRoot .hv-cityf,html body #hvShopRoot .hv-ptsf,html body #hvShopRoot .hv-shopf{filter:drop-shadow(0 12px 26px rgba(0,0,0,.8))}
-html body #hvShopRoot .hv-cityf-x,html body #hvShopRoot .hv-ptsf-x,html body #hvShopRoot .hv-shopf .hv-shop-back{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:50%!important;aspect-ratio:1/1;height:auto!important}
-html body #hvShopRoot .hv-cityf-x{left:84.75%!important;top:0.94%!important;width:11.5%!important}
-html body #hvShopRoot .hv-ptsf-x{left:84.75%!important;top:0.94%!important;width:11.5%!important}
-html body #hvShopRoot .hv-shopf .hv-shop-back{left:84.75%!important;top:0.94%!important;width:11.5%!important}
-/* Owner 2026-11-03 17:05: ten mon khong xuong dong, footer deu */
-html body #hvShopRoot .hv-ptsf-name b,html body #hvShopRoot .hv-shopf-name b{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-html body #hvShopRoot .hv-ptsf-name b{font-size:2.55cqw!important}
-html body #hvShopRoot .hv-cityf-note{gap:.6cqw!important}
-/* Owner 2026-11-03 17:20: nen popup = anh cho da duyet, mo + toi nhe */
-html body #shopScreen.hv-shop-live,html body #hvShopRoot{background:#0d0904 url('assets/ui/shop/city/concept-city.jpg') center center/cover no-repeat!important}
-html body #hvShopRoot:before{background:rgba(8,5,2,.46)!important;backdrop-filter:blur(2px)}
-/* Owner 2026-11-03 17:32: nen am, khong phang xi */
-html body #shopScreen.hv-shop-live,html body #hvShopRoot{background:
-  radial-gradient(120% 70% at 50% -10%, rgba(214,150,72,.34) 0%, rgba(120,72,28,.16) 38%, rgba(0,0,0,0) 70%),
-  radial-gradient(90% 55% at 50% 108%, rgba(150,96,40,.26) 0%, rgba(0,0,0,0) 65%),
-  linear-gradient(180deg,#2b1a0d 0%,#1b1008 46%,#0d0703 100%)!important}
-html body #hvShopRoot:before{background:
-  repeating-linear-gradient(90deg,rgba(255,215,150,.028) 0 2px,rgba(0,0,0,0) 2px 5px)!important;
-  backdrop-filter:none}
-/* Owner 2026-11-03 17:40: ten mon 2 dong */
-html body #hvShopRoot .hv-ptsf-name b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
-  display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.15;max-height:2.3em}
+
+/* CANONICAL_SHOP_MODAL: one overlay, authored frame, independent close control. */
+html body #hvShopRoot.hv-shopl{
+ position:fixed!important;inset:0!important;z-index:120!important;min-height:0!important;
+ height:100dvh!important;width:100%!important;box-sizing:border-box!important;
+ background:rgba(6,4,2,.68)!important;backdrop-filter:blur(3px) saturate(.85);-webkit-backdrop-filter:blur(3px) saturate(.85);padding:12px!important;overflow:auto!important;
+ align-items:center!important;justify-content:center!important;
+}
+html body #hvShopRoot.hv-shopl::before,html body #hvShopRoot.hv-shopl::after{display:none!important;content:none!important}
+html body #hvShopRoot.hv-shopl .hv-shopc-x,html body #hvShopRoot.hv-shopl .hv-shopc-title{display:none!important}
+html body #hvShopRoot .hv-cityf,html body #hvShopRoot .hv-ptsf{
+ width:min(calc(100vw - 24px),calc((100dvh - 24px) * 768 / 1376))!important;
+ flex:none;overflow:visible;filter:drop-shadow(0 8px 14px #0008);
+}
+html body #hvShopRoot.hv-shopl .hv-shopf{
+ width:min(calc(100vw - 24px),calc((100dvh - 24px) * 717 / 1194))!important;
+ flex:none;overflow:visible;filter:drop-shadow(0 8px 14px #0008);
+}
+html body #hvShopRoot .hv-cityf-x,html body #hvShopRoot .hv-ptsf-x,html body #hvShopRoot .hv-shopf .hv-shop-back{
+ position:absolute!important;left:auto!important;right:1.8%!important;top:1.4%!important;
+ width:11%!important;height:auto!important;min-height:0!important;aspect-ratio:1;
+ background:transparent url('assets/ui/jobs/jobs-close.png') center/contain no-repeat!important;
+ border:0!important;border-radius:50%!important;padding:0!important;margin:0!important;
+ box-shadow:none!important;z-index:10!important;font-size:0!important;line-height:1!important;
+ cursor:pointer;display:block!important;appearance:none;
+}
+html body #hvShopRoot .hv-shopf-pill,html body #hvShopRoot .hv-ptsf-pill{
+ min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;line-height:1!important;
+}
+html body #hvShopRoot .hv-shopf-pill img,html body #hvShopRoot .hv-ptsf-pill img{display:block;width:3cqw!important;height:3cqw!important;flex:none;object-fit:contain}
+html body #hvShopRoot .hv-shop-buy,html body #hvShopRoot .hv-ptsf-btn{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ min-height:0!important;min-width:0!important;margin:0!important;padding:0!important;line-height:1!important;appearance:none;
+}
+html body #hvShopRoot .hv-ptsf-btn:disabled{opacity:.55;filter:grayscale(1);cursor:default}
+html body #hvShopRoot .hv-ptsf-name b{font-size:2.9cqw;line-height:1.15;white-space:normal;overflow:hidden;max-height:2.3em}
+html body #hvShopRoot .hv-cityf-title{display:grid!important}
+html body #hvShopRoot .hv-shopf-pill.c{border-radius:99px!important;background:#1b100ccc!important;padding:0 .4cqw!important}
+/* CANONICAL_NIGHT_TRIM: frame has no slots for these legacy rows */
+html body #hvShopRoot.hv-shopl .hv-shopf-res,
+html body #hvShopRoot.hv-shopl .hv-shopf-pill.c,
+html body #hvShopRoot.hv-shopl .hv-shop-note{display:none!important}
+html body #hvShopRoot.hv-shopl .hv-shopf-pill.g{left:27.5%!important;width:19%!important}
+html body #hvShopRoot.hv-shopl .hv-shopf-pill.m{left:50.5%!important;width:19%!important}
+/* CANONICAL_BACKDROP: only the hub may show behind the modal */
+html body.shop-3d-active #hvBbrDesk,
+html body.shop-3d-active #hvBbrShop,
+html body.shop-3d-active #hvFestRoot,
+html body.shop-3d-active #hvShopPts,
+html body.shop-3d-active #hvShopCity{display:none!important}
+html body #hvShopRoot.is-open #hvShopPts,
+html body #hvShopRoot.is-open #hvShopCity{display:none!important}
+html body #hvShopRoot.hv-shopl .hv-cityf,
+html body #hvShopRoot.hv-shopl .hv-ptsf,
+html body #hvShopRoot.hv-shopl .hv-shopf{z-index:2}
+/* CANONICAL_NIGHT_NOTE: fill the frame blank band with real copy */
+html body #hvShopRoot.hv-shopl .hv-shop-note{display:flex!important;position:absolute!important;
+  left:12%!important;top:85.6%!important;width:76%!important;height:6.4%!important;padding:0!important;
+  align-items:center!important;justify-content:center!important;text-align:center!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  font-size:2.5cqw!important;line-height:1.35!important;color:#6a4520!important}
+html body #hvShopRoot.hv-shopl .hv-shopf-pill.c{display:flex!important;left:26%!important;top:92.4%!important;
+  width:48%!important;height:3%!important;border-radius:99px!important;background:#1b100ccc!important;
+  box-shadow:0 0 0 1px rgba(215,179,106,.45)!important;font-size:2.4cqw!important}
