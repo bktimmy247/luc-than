@@ -1,0 +1,46 @@
+/* Owner 2026-11-03 20:05: skin son mai cho man Ren (cung concept Cho / Nhat Ky Mo). */
+#hvForgeRoot{
+  --hv-ink:#3a2310; --hv-cream:#fdf6e6; --hv-gold:#b58e49; --hv-gold-hi:#ffd27a;
+  display:flex!important;flex-direction:column;height:100%!important;min-height:0;
+  background:radial-gradient(120% 60% at 50% 0%, rgba(120,82,34,.5), rgba(0,0,0,0) 70%),
+    linear-gradient(180deg,#2a1809 0%,#1b0f06 55%,#140b05 100%)!important;
+  padding:8px 8px calc(14px + env(safe-area-inset-bottom))!important;
+}
+#hvForgeRoot .hv-forge-stage{flex:1 1 auto!important;min-height:0!important;overflow:auto!important}
+#hvForgeRoot .hv-forge-top{
+  background:linear-gradient(180deg,rgba(58,34,14,.94),rgba(30,17,8,.94));
+  border:1px solid rgba(213,171,96,.55);border-radius:16px;
+  box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,225,160,.2);
+  display:flex;align-items:center;gap:8px;padding:8px 10px;margin:0 0 8px;
+}
+#hvForgeRoot .hv-forge-top b{
+  color:#ffe9b8;font-size:16px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;
+  text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px rgba(255,190,90,.3);
+}
+#hvForgeRoot .hv-forge-back{
+  width:38px;height:38px;border-radius:12px!important;border:1px solid rgba(255,225,160,.5)!important;
+  background:linear-gradient(180deg,#3f8a70,#1d4a3c)!important;color:#f6ffe9!important;
+  font-size:20px;line-height:1;box-shadow:0 4px 10px rgba(0,0,0,.45);
+}
+#hvForgeRoot .hv-forge-chip{
+  margin-left:auto;background:rgba(12,7,3,.72)!important;border:1px solid rgba(213,171,96,.5)!important;
+  color:#ffe9b8!important;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12px;
+}
+#hvForgeRoot .hv-forge-so{
+  border:1px solid #ffe6a6!important;border-radius:12px!important;
+  background:linear-gradient(180deg,#ffe6a6,#d7a94f)!important;color:#4a2a06!important;
+  font-weight:900;font-size:12px;padding:7px 10px;box-shadow:0 4px 10px rgba(0,0,0,.4);
+}
+#hvForgeRoot .hv-forge-stage{
+  flex:1;min-height:0;border:1px solid rgba(213,171,96,.5);border-radius:16px;
+  background:linear-gradient(180deg,#fdf6e6,#efe0c0);
+  box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7);
+  overflow:auto;padding:10px;color:#3a2310;
+}
+#hvForgeRoot .hv-forge-stage h1,#hvForgeRoot .hv-forge-stage h2,#hvForgeRoot .hv-forge-stage h3{color:#5a3412}
+#hvForgeRoot .hv-forge-stage .pagehdr,#hvForgeRoot .hv-forge-stage .mode-intro{display:none!important}
+#hvForgeRoot .hv-forge-stage button:not(.hv-forge-so){
+  border-radius:10px;border:1px solid rgba(181,142,73,.7);background:#fffdf6;color:#5a3a18;font-weight:800;
+}
+#hvForgeRoot .hv-forge-stage button:not(:disabled):active{transform:scale(.98)}
+#hvForgeRoot #hvForgeStrike{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}

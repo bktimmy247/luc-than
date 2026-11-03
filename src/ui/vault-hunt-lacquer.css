@@ -1,0 +1,48 @@
+/* Owner 2026-11-03 20:20: skin son mai cho Kho va San Boss (cung concept). */
+#hvVaultRoot, #huntScreen.hv-hunt-live{
+  --hv-ink:#3a2310; --hv-cream:#fdf6e6; --hv-gold:#b58e49; --hv-gold-hi:#ffd27a;
+  display:flex!important;flex-direction:column;height:100%!important;min-height:0;
+  background:radial-gradient(120% 60% at 50% 0%, rgba(120,82,34,.5), rgba(0,0,0,0) 70%),
+    linear-gradient(180deg,#2a1809 0%,#1b0f06 55%,#140b05 100%)!important;
+  padding:8px 8px calc(14px + env(safe-area-inset-bottom))!important;
+}
+#hvVaultRoot > header, #huntScreen.hv-hunt-live > header, #hvVaultRoot .hv-hall-top, #huntScreen.hv-hunt-live .hv-hall-top{
+  background:linear-gradient(180deg,rgba(58,34,14,.94),rgba(30,17,8,.94))!important;
+  border:1px solid rgba(213,171,96,.55)!important;border-radius:16px!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,225,160,.2)!important;
+  padding:8px 10px!important;color:#ffe9b8!important;
+}
+#hvVaultRoot header b, #huntScreen.hv-hunt-live header b, #hvVaultRoot header h1, #huntScreen.hv-hunt-live header h1{
+  color:#ffe9b8!important;font-weight:900;letter-spacing:.1em;text-transform:uppercase;
+  text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px rgba(255,190,90,.3)}
+#hvVaultRoot header button, #huntScreen.hv-hunt-live header button{
+  border-radius:12px!important;border:1px solid rgba(255,225,160,.5)!important;
+  background:linear-gradient(180deg,#3f8a70,#1d4a3c)!important;color:#f6ffe9!important;font-weight:900}
+#hvVaultRoot header span, #huntScreen.hv-hunt-live header span{
+  background:rgba(12,7,3,.72)!important;border:1px solid rgba(213,171,96,.5)!important;
+  color:#ffe9b8!important;border-radius:999px!important;padding:3px 9px!important;font-weight:800}
+#hvVaultRoot #vaultBody, #huntScreen.hv-hunt-live #huntBody{
+  flex:1 1 auto!important;min-height:0!important;overflow:auto!important;
+  border:1px solid rgba(213,171,96,.5)!important;border-radius:16px!important;
+  background:linear-gradient(180deg,#fdf6e6,#efe0c0)!important;color:#3a2310!important;
+  box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7)!important;
+  padding:10px!important;margin-top:8px;
+}
+#hvVaultRoot #vaultBody .pagehdr, #huntScreen.hv-hunt-live #huntBody .pagehdr,
+#hvVaultRoot #vaultBody .mode-intro, #huntScreen.hv-hunt-live #huntBody .mode-intro{display:none!important}
+#hvVaultRoot #vaultBody h1, #hvVaultRoot #vaultBody h2, #hvVaultRoot #vaultBody h3,
+#huntScreen.hv-hunt-live #huntBody h1, #huntScreen.hv-hunt-live #huntBody h2, #huntScreen.hv-hunt-live #huntBody h3{color:#5a3412!important}
+#hvVaultRoot #vaultBody button:not(:disabled), #huntScreen.hv-hunt-live #huntBody button:not(:disabled){
+  border-radius:10px!important;border:1px solid rgba(181,142,73,.7)!important;font-weight:800}
+
+/* Owner 2026-11-03 20:30: ep chu header sang mau vang + nut khong bi mo */
+#hvVaultRoot header *, #huntScreen.hv-hunt-live header *{color:#ffe9b8!important}
+#hvVaultRoot header h1, #huntScreen.hv-hunt-live header h1, #hvVaultRoot header b, #huntScreen.hv-hunt-live header b{color:#ffe9b8!important;text-shadow:0 2px 0 rgba(0,0,0,.6)!important}
+#hvVaultRoot #vaultBody button, #huntScreen.hv-hunt-live #huntBody button{opacity:1!important;color:#5a3a18!important;background:#fffdf6!important}
+#huntScreen.hv-hunt-live #huntBody button[disabled]{opacity:.55!important}
+
+
+/* Owner 2026-11-03 20:40: nut CTA San Boss tuong phan */
+#huntScreen.hv-hunt-live #huntBody button:not([disabled]){background:linear-gradient(180deg,#ffe6a6,#d7a94f)!important;color:#3a2310!important;border-color:#a8843c!important;opacity:1!important}
+#huntScreen.hv-hunt-live #huntBody button[disabled]{background:#efdfbe!important;color:#6a4a1e!important;border-color:#c9a86a!important;opacity:1!important}
+

@@ -1,0 +1,77 @@
+/* Owner 2026-11-03 19:20: skin son mai cho man Tuong (cung concept voi Cho / Nhat Ky Mo).
+   Chi dung CSS tren DOM san co: khong doi markup, khong doi logic. */
+#hvHeroRosterV4{
+  --hv-ink:#3a2310; --hv-cream:#fdf6e6; --hv-cream2:#f2e3c4; --hv-gold:#b58e49;
+  --hv-gold-hi:#ffd27a; --hv-lac:#241408; --hv-jade:#2f6b58;
+}
+#hvHeroRosterV4{background:
+  radial-gradient(120% 60% at 50% 0%, rgba(120,82,34,.55), rgba(0,0,0,0) 70%),
+  linear-gradient(180deg,#2a1809 0%,#1b0f06 55%,#140b05 100%)!important;
+  padding:10px 10px calc(84px + env(safe-area-inset-bottom))!important}
+#hvHeroRosterV4 .v4-top{background:linear-gradient(180deg,rgba(58,34,14,.92),rgba(30,17,8,.92));
+  border:1px solid rgba(213,171,96,.55);border-radius:16px;padding:10px 10px 12px;
+  box-shadow:0 10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,225,160,.22)}
+#hvHeroRosterV4 .v4-avatar{background:linear-gradient(180deg,#3f8a70,#1d4a3c)!important;color:#f6ffe9!important;
+  border:1px solid rgba(255,225,160,.55)!important;border-radius:12px!important;box-shadow:0 4px 10px rgba(0,0,0,.45)}
+#hvHeroRosterV4 .v4-name img{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6))}
+#hvHeroRosterV4 .v4-sub{color:#e8cf9c!important;letter-spacing:.06em;text-transform:none!important}
+#hvHeroRosterV4 .v4-res span{background:rgba(20,11,5,.75);border:1px solid rgba(213,171,96,.5);
+  border-radius:999px;padding:3px 9px;color:#ffe9b8!important;font-weight:800}
+#hvHeroRosterV4 .v4-roster-heading h1{color:#ffe9b8!important;letter-spacing:.14em;
+  text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 14px rgba(255,190,90,.35)}
+#hvHeroRosterV4 .v4-roster-heading span{color:#e8cf9c!important;font-weight:900}
+#hvHeroRosterV4 .v4-search{background:rgba(12,7,3,.72)!important;border:1px solid rgba(213,171,96,.5)!important;
+  border-radius:12px!important;color:#ffe9b8}
+#hvHeroRosterV4 .v4-search input{color:#ffe9b8!important}
+#hvHeroRosterV4 .v4-search input::placeholder{color:rgba(232,207,156,.65)!important}
+#hvHeroRosterV4 .v4-tab,#hvHeroRosterV4 .v4-sort{background:rgba(12,7,3,.6)!important;
+  border:1px solid rgba(213,171,96,.42)!important;color:#e8cf9c!important;border-radius:999px!important}
+#hvHeroRosterV4 .v4-tab.active{background:linear-gradient(180deg,#ffe6a6,#d7a94f)!important;
+  color:#4a2a06!important;border-color:#ffe6a6!important;font-weight:900}
+#hvHeroRosterV4 .v4-sort select{color:#ffe9b8!important;background:transparent!important}
+#hvHeroRosterV4 .v4-filter button{background:rgba(12,7,3,.6)!important;border:1px solid rgba(213,171,96,.38)!important;
+  color:#e8cf9c!important;border-radius:12px!important}
+#hvHeroRosterV4 .v4-filter button.active{background:linear-gradient(180deg,#ffe6a6,#d7a94f)!important;
+  color:#4a2a06!important;border-color:#ffe6a6!important}
+#hvHeroRosterV4 .v4-filter small{color:inherit!important;font-weight:800}
+#hvHeroRosterV4 .v4-card{background:linear-gradient(180deg,#fdf6e6,#e9d8b6)!important;
+  border:1px solid rgba(181,142,73,.85)!important;border-radius:14px!important;
+  box-shadow:0 6px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.6)!important}
+#hvHeroRosterV4 .v4-card .v4-grade{background:linear-gradient(180deg,#7a4a18,#4a2a0c)!important;
+  color:#ffe9b8!important;border-radius:8px!important;border:1px solid rgba(255,225,160,.5)}
+#hvHeroRosterV4 .v4-card .v4-level{background:rgba(12,7,3,.72)!important;color:#ffe9b8!important;border-radius:8px!important}
+#hvHeroRosterV4 .v4-card .v4-cardname{color:#2c1a0a!important;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+#hvHeroRosterV4 .v4-card .v4-stars i.on{color:#b8791a!important}
+#hvHeroRosterV4 .v4-card .v4-element{filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+#hvHeroRosterV4 .v4-empty{color:#e8cf9c!important}
+#hvHeroRosterV4 .v4-dock{background:linear-gradient(180deg,rgba(38,22,10,.95),rgba(18,10,4,.97))!important;
+  border:1px solid rgba(213,171,96,.5)!important;border-radius:18px!important;
+  box-shadow:0 -6px 20px rgba(0,0,0,.5)!important}
+#hvHeroRosterV4 .v4-dock button{color:#e8cf9c!important}
+#hvHeroRosterV4 .v4-dock button[aria-current="page"]{color:#ffe6a6!important}
+
+/* Owner 2026-11-03 19:35: bo emoji de tofu, dung cham mau theo he */
+#hvHeroRosterV4 .v4-ico{width:14px;height:14px;object-fit:contain;vertical-align:-2px;margin-right:2px}
+#hvHeroRosterV4 .v4-el-dot{display:inline-block;width:12px;height:12px;border-radius:50%;
+  background:#b58e49;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35),0 0 6px rgba(255,200,120,.35)}
+#hvHeroRosterV4 .v4-el-dot[data-el="all"]{background:transparent;box-shadow:none;color:#ffe6a6;font-style:normal}
+#hvHeroRosterV4 .v4-el-dot[data-el="all"]::before{content:"✦";font-style:normal}
+#hvHeroRosterV4 .v4-el-dot[data-el="kim"],#hvHeroRosterV4 .v4-el-dot[data-el="set"],#hvHeroRosterV4 .v4-el-dot[data-el="metal"]{background:linear-gradient(180deg,#e8eef5,#8fa3b8)}
+#hvHeroRosterV4 .v4-el-dot[data-el="moc"],#hvHeroRosterV4 .v4-el-dot[data-el="rau"],#hvHeroRosterV4 .v4-el-dot[data-el="phong"],#hvHeroRosterV4 .v4-el-dot[data-el="wood"]{background:linear-gradient(180deg,#9fe08a,#2f7a3c)}
+#hvHeroRosterV4 .v4-el-dot[data-el="thuy"],#hvHeroRosterV4 .v4-el-dot[data-el="suong"],#hvHeroRosterV4 .v4-el-dot[data-el="water"]{background:linear-gradient(180deg,#8fd4ff,#1d5f9e)}
+#hvHeroRosterV4 .v4-el-dot[data-el="hoa"],#hvHeroRosterV4 .v4-el-dot[data-el="than"],#hvHeroRosterV4 .v4-el-dot[data-el="soul"],#hvHeroRosterV4 .v4-el-dot[data-el="fire"]{background:linear-gradient(180deg,#ffc07a,#c8401a)}
+#hvHeroRosterV4 .v4-el-dot[data-el="tho"],#hvHeroRosterV4 .v4-el-dot[data-el="mong"],#hvHeroRosterV4 .v4-el-dot[data-el="dream"],#hvHeroRosterV4 .v4-el-dot[data-el="earth"]{background:linear-gradient(180deg,#e0c08a,#8a5a20)}
+#hvHeroRosterV4 .v4-filter button small{color:#e8cf9c!important}
+#hvHeroRosterV4 .v4-filter button.active small{color:#4a2a06!important;font-weight:900}
+#hvHeroRosterV4 .v4-cardname{outline:none!important;text-shadow:0 1px 0 rgba(255,255,255,.75)!important}
+
+/* Owner 2026-11-03 19:50: ep lai mau cham he + nen nut loc active (sheet khac dang de len) */
+#hvHeroRosterV4 .v4-filter button.active{background:linear-gradient(180deg,#ffe6a6,#d7a94f)!important;
+  border-color:#ffe6a6!important;color:#4a2a06!important}
+#hvHeroRosterV4 .v4-filter .v4-el-dot{background-image:none!important}
+#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="kim"],#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="set"]{background-image:linear-gradient(180deg,#e8eef5,#8fa3b8)!important}
+#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="moc"],#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="rau"],#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="phong"]{background-image:linear-gradient(180deg,#9fe08a,#2f7a3c)!important}
+#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="thuy"],#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="suong"]{background-image:linear-gradient(180deg,#8fd4ff,#1d5f9e)!important}
+#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="hoa"],#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="than"],#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="soul"]{background-image:linear-gradient(180deg,#ffc07a,#c8401a)!important}
+#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="tho"],#hvHeroRosterV4 .v4-filter .v4-el-dot[data-el="mong"]{background-image:linear-gradient(180deg,#e0c08a,#8a5a20)!important}
+#hvHeroRosterV4 .v4-res .v4-ico{width:15px;height:15px}

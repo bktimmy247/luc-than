@@ -46,7 +46,7 @@
     root.innerHTML = `<header class="v4-top"><div class="v4-profile">
       <button class="v4-avatar" data-roster-nav="hub" aria-label="Về Thành Chính">‹</button>
       <div><div class="v4-name"><img src="assets/ui/an-ba-dao/logo-v1.webp" alt="An Bá Đạo"></div><div class="v4-sub">Bộ sưu tập tướng</div></div>
-      <div class="v4-res"><span aria-label="Vàng" data-roster-gold>🪙 ${number(view.gold)}</span>
+      <div class="v4-res"><span aria-label="Vàng" data-roster-gold><img class="v4-ico" src="assets/items/materials/gold.png" alt=""> ${number(view.gold)}</span>
       <span aria-label="Ngọc" data-roster-gems>💎 ${number(view.gems)}</span></div></div>
       <div class="v4-roster-heading"><h1>TƯỚNG</h1><span>${view.owned}/${view.total}</span></div>
       <label class="v4-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Tìm kiếm tướng..." aria-label="Tìm kiếm tướng" value="${esc(state.query)}" data-roster-search></label>
@@ -58,7 +58,7 @@
         `<option value="${key}" ${state.sort === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div>
       <div class="v4-filter" role="group" aria-label="Lọc hệ">
       ${['all', 'hoa', 'kim', 'moc', 'thuy', 'tho'].map(key =>
-        `<button data-roster-element="${key}" class="${state.element === key ? 'active' : ''}" aria-label="${key === 'all' ? 'Tất cả hệ' : 'Hệ ' + HE[key].nm}" aria-pressed="${state.element === key}"><i>${key === 'all' ? '✦' : HE[key].ic}</i><small>${key === 'all' ? 'Tất cả' : HE[key].nm}</small></button>`).join('')}</div></header>
+        `<button data-roster-element="${key}" class="${state.element === key ? 'active' : ''}" aria-label="${key === 'all' ? 'Tất cả hệ' : 'Hệ ' + HE[key].nm}" aria-pressed="${state.element === key}"><i class="v4-el-dot" data-el="${key}">${key === 'all' ? '✦' : ''}</i><small>${key === 'all' ? 'Tất cả' : HE[key].nm}</small></button>`).join('')}</div></header>
       <div class="v4-grid" aria-label="Thẻ tướng">
       ${cards.map(card => {
         const grade = ({ SSR: 'S+', SS: 'S', S: 'S', A: 'A', B: 'B' }[card.rarity] || 'B');
@@ -69,7 +69,7 @@
         <div class="v4-art"><img src="${esc(card.portrait)}" style="${rosterPortraitStyle(card.portrait)}" data-portrait-reviewed="${Boolean(rosterPortraitLandmark(card.portrait))}" alt="" loading="lazy" decoding="async"></div>
         <div class="v4-grade">${esc(card.rarity)}</div><div class="v4-level">${card.owned ? 'Lv.' + card.level : '🔒'}</div>
         <div class="v4-veil">
-          <div class="v4-element">${card.element === 'soul' ? '🎭' : (HE[card.element]?.ic || '')}</div>
+          <div class="v4-element"><i class="v4-el-dot" data-el="${esc(card.element)}"></i></div>
           <div class="v4-stars">${stars}</div>
           <div class="v4-cardname" title="${esc(card.name)}">${esc(card.shortName)}</div>
         </div></button>`;
@@ -147,8 +147,8 @@
     baseRefresh();
     if (ST.screen !== 'heroes') return;
     const gold = root.querySelector('[data-roster-gold]'), gems = root.querySelector('[data-roster-gems]');
-    if (gold) gold.textContent = '🪙 ' + number(P.gold);
-    if (gems) gems.textContent = '💎 ' + number(P.gems);
+    if (gold) gold.innerHTML = '<img class="v4-ico" src="assets/items/materials/gold.png" alt=""> ' + number(P.gold);
+    if (gems) gems.innerHTML = '<img class="v4-ico" src="assets/ui/festival/bbr/gems.png" alt=""> ' + number(P.gems);
   };
 
   // Upgrade buttons used to redraw the entire detail on each click, restarting
