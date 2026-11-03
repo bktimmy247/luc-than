@@ -313,6 +313,8 @@ const { installSeamlessBattleEntry } = await import('./seamless-battle-entry-v1.
 installSeamlessBattleEntry(root);
 const { installCoreScreenPolish } = await import('./core-screen-polish-v1.mjs');
 installCoreScreenPolish(root);
+const { installLacquerHalls } = await import('./lacquer-halls-v1.mjs');
+installLacquerHalls(root);
 const { buildLoadingLossless } = await import('./loading-lossless-v1.mjs');
 await buildLoadingLossless(root);
 console.log(`Static preview written to ${out}`);
