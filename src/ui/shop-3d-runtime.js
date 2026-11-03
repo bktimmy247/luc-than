@@ -2,8 +2,8 @@
   if (typeof document === 'undefined' || !document.body) return;
 
   const TILES = [
-    { id: 'night', name: 'Chợ Đêm', img: 'assets/ui/shop/tiles/cho-dem.jpg' },
-    { id: 'pts', name: 'Shop điểm', img: 'assets/ui/festival/bbr/shop-girl.jpg' }
+    { id: 'night', name: 'Hắc Thị', img: 'assets/ui/shop/tiles/cho-dem.jpg' },
+    { id: 'pts', name: 'Tụ Bảo Các', img: 'assets/ui/festival/bbr/shop-girl.jpg' }
   ];
 
   let prevCity = '';
@@ -67,8 +67,8 @@
       <button type="button" class="hv-cityf-x" data-city-close aria-label="Đóng"></button>
       ${TILES.map((t, i) => `<button type="button" class="hv-stile hv-cityf-card c${i}" data-scity="${t.id}" aria-label="${t.name}" data-art="${t.img}"><span class="hv-cityf-plaque">${t.name}</span></button>`).join('')}
       <div class="hv-cityf-note">
-        <p><b>Chợ Đêm</b> · 8 món mỗi ngày, đổi hàng lúc nửa đêm</p>
-        <p><b>Shop điểm</b> · đổi Điểm tích từ Bách Bảo Rương</p>
+        <p><b>Hắc Thị</b> · chợ đen giang hồ, 8 món mỗi ngày, đổi hàng lúc nửa đêm</p>
+        <p><b>Tụ Bảo Các</b> · đổi Điểm tích từ Bách Bảo Rương lấy bảo vật</p>
         <p class="bal"><img src="assets/items/materials/gold.png" alt=""> ${fmtN(P.gold)} · <img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt=""> ${fmtN(P.gems)} · Điểm <b>${fmtN(bbrPts)}</b></p>
       </div>
     </div>`;

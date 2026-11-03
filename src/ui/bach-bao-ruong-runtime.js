@@ -439,7 +439,7 @@
     const box = r => `left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`;
     // Owner 2026-11-03: Shop điểm on the approved Concept frame; real goods, real points, buy via data-bbr-buy.
     host.innerHTML = `<div class="hv-ptsf">
-      <b class="hv-ptsf-title">Shop Điểm</b>
+      <b class="hv-ptsf-title">Tụ Bảo Các</b>
       <button type="button" class="hv-ptsf-x" data-pts-back aria-label="Về chọn chợ"></button>
       <span class="hv-ptsf-pill p0"><img src="assets/items/materials/gold.png" alt="">${fmtN(P.gold)}</span>
       <span class="hv-ptsf-pill p1"><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="">${fmtN(P.gems)}</span>
