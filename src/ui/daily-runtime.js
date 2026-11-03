@@ -174,7 +174,7 @@
             <div class="hv-dl-sheet">
               <div class="hv-dl-chips">
                 <span class="hv-daily-chip" data-daily-gold><img src="assets/items/materials/gold.png" alt=""> ${fmt(P.gold)}</span>
-                <span class="hv-daily-chip" data-daily-gems><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt=""> ${fmt(P.gems)}</span>
+                <span class="hv-daily-chip" data-daily-gems><img src="assets/ui/festival/bbr/gems.png" alt=""> ${fmt(P.gems)}</span>
                 <span class="hv-daily-chip"><img src="assets/ui/festival/bbr/so.png" alt=""> ${fmt(P.so || 0)}</span>
               </div>
               <button type="button" class="hv-dl-sign" data-daily-sign ${claimedToday ? 'disabled' : ''}>${claimedToday ? 'Đã điểm danh hôm nay ✓' : 'Điểm danh nhận thưởng'}</button>
