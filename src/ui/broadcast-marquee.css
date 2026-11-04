@@ -1,0 +1,22 @@
+/* Owner 2026-11-04: dong chu chay thong bao (kieu loa he thong game quoc te) */
+#hvMarquee{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 52vh);z-index:9000;width:min(96vw,640px);height:32px;
+  transform:translate(-50%,-8px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:6px;padding:0 10px 0 6px;
+  border-radius:16px;overflow:hidden;color:#fff1cf;font:600 13.5px/32px 'Noto Serif','Times New Roman',serif;
+  background:linear-gradient(90deg,rgba(26,10,4,.92),rgba(40,16,6,.94) 50%,rgba(26,10,4,.92));
+  border:1px solid rgba(232,194,122,.75);box-shadow:0 4px 14px rgba(0,0,0,.55),inset 0 0 12px rgba(255,190,90,.12);
+  transition:opacity .35s,transform .35s}
+#hvMarquee.on{opacity:1;transform:translate(-50%,0)}
+#hvMarquee .hv-mq-ic{font-style:normal;flex:0 0 auto;font-size:15px;filter:drop-shadow(0 0 4px rgba(255,200,90,.7))}
+#hvMarquee .hv-mq-track{position:relative;flex:1 1 auto;height:32px;overflow:hidden;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+#hvMarquee .hv-mq-txt{position:absolute;left:0;top:0;white-space:nowrap;text-shadow:0 1px 2px #000;will-change:transform}
+#hvMarquee .hv-mq-txt em{font-style:normal;font-weight:800;color:#ffcf6a}
+#hvMarquee .hv-mq-txt b{color:#ff8a4a}
+#hvMarquee[data-tone="ssr"]{border-color:#ff9a3d;box-shadow:0 4px 16px rgba(0,0,0,.55),0 0 14px rgba(255,120,40,.45)}
+#hvMarquee[data-tone="ssr"] .hv-mq-txt em{color:#ffb14a}
+#hvMarquee[data-tone="boss"]{border-color:#c48bff}
+#hvMarquee[data-tone="boss"] .hv-mq-txt em{color:#e2b8ff}
+#hvMarquee[data-tone="bbr"] .hv-mq-txt em{color:#ffe08a}
+#hvMarquee[data-tone="enh"]{border-color:#7fe0b8}
+#hvMarquee[data-tone="enh"] .hv-mq-txt em{color:#a8f0cf}
+@media (prefers-reduced-motion:reduce){#hvMarquee{transition:none}}
