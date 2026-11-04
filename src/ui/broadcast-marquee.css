@@ -8,7 +8,7 @@
 #hvMarquee .hv-mq-r{margin-left:calc(var(--h) * -.22)}
 #hvMarquee .hv-mq-l{margin-right:calc(var(--h) * -.12)}
 #hvMarquee .hv-mq-track{position:relative;overflow:hidden;background:0 0/auto 100% repeat-x;
-  -webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  }
 #hvMarquee .hv-mq-ic{display:none}
 #hvMarquee .hv-mq-txt{position:absolute;left:0;top:50%;transform:translateY(-50%);white-space:nowrap;will-change:transform;
   font:italic 700 clamp(13px,3.7vw,16px)/1 'Noto Serif','Times New Roman',Georgia,serif;color:#ffe9c4;
