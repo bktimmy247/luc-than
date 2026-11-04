@@ -21,7 +21,7 @@
   bar.id = 'hvMarquee';
   bar.setAttribute('role', 'status');
   bar.setAttribute('aria-live', 'polite');
-  bar.innerHTML = '<i class="hv-mq-ic">📢</i><div class="hv-mq-track"><span class="hv-mq-txt"></span></div>';
+  bar.innerHTML = '<i class="hv-mq-l"></i><div class="hv-mq-track"><span class="hv-mq-txt"></span></div><i class="hv-mq-r"></i>';
   document.body.append(bar);
   const txt = bar.querySelector('.hv-mq-txt');
   const track = bar.querySelector('.hv-mq-track');

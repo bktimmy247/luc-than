@@ -80,6 +80,22 @@ test('CH-T3: broadcast is server-composed, whitelisted, rate limited, fans out',
   assert.equal((await call(handle, 'POST', '/api/broadcast', { token: a, body: { event: 'bbr_jackpot', data: { prize: '1000 Ngọc' } } })).status, 200);
 });
 
+test('CH-T5: Hảo Hữu = private thread, only between friends', async () => {
+  const { handle } = setup();
+  const a = await reg(handle, 'HuynhDe');
+  const b = await reg(handle, 'TyMuoi');
+  const c = await reg(handle, 'NguoiNgoai');
+  assert.equal((await call(handle, 'POST', '/api/chat', { token: a, body: { text: 'x', channel: 'friend', peer: 'TyMuoi' } })).status, 403);
+  await call(handle, 'POST', '/api/friends', { token: a, body: { user: 'TyMuoi', action: 'add' } });
+  await call(handle, 'POST', '/api/friends', { token: b, body: { user: 'HuynhDe', action: 'accept' } });
+  clock += 1000;
+  assert.equal((await call(handle, 'POST', '/api/chat', { token: a, body: { text: 'Muội ơi!', channel: 'friend', peer: 'TyMuoi' } })).status, 200);
+  const got = await call(handle, 'GET', '/api/chat', { token: b, query: { channel: 'friend', peer: 'HuynhDe', since: 0 } });
+  assert.equal(got.json.messages.map(m => m.text).join(), 'Muội ơi!');
+  assert.equal((await call(handle, 'GET', '/api/chat', { token: c, query: { channel: 'friend', peer: 'HuynhDe' } })).status, 403);
+  assert.equal((await call(handle, 'GET', '/api/chat', { token: a, query: { since: 0 } })).json.messages.length, 0);
+});
+
 test('CH-T4: templates read well for 1 / 2 / 3 SSR and reject empty', () => {
   assert.match(buildBroadcast('ssr', { heroes: ['A'] }, 'X', 0).text, /Thiên mệnh chiếu rọi!/);
   assert.match(buildBroadcast('ssr', { heroes: ['A'] }, 'X', 1).text, /Long ngâm cửu thiên!/);

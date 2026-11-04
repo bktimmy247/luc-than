@@ -468,8 +468,16 @@ export function createApp(deps) {
     }
 
     // Owner 2026-11-04: kenh Thế Giới / Bang Hội / Gia Tộc / Hệ Thống + loa he thong + bang/gia toc tren server
-    const chatScope = async (u, channel) => {
+    const chatScope = async (u, channel, peer) => {
       if (channel === 'world' || channel === 'sys') return { ok: true, scope: '' };
+      if (channel === 'friend') {
+        const other = String(peer || '').trim();
+        if (!other) return { ok: false };
+        const mine = await ensureProfile(u);
+        const fr = Array.isArray(mine.friends) ? mine.friends : [];
+        if (!fr.some(x => x.toLowerCase() === other.toLowerCase())) return { ok: false, code: 'NOT_FRIEND' };
+        return { ok: true, scope: [u.user.toLowerCase(), other.toLowerCase()].sort().join('|') };
+      }
       if (channel !== 'guild' && channel !== 'clan') return { ok: false };
       const mb = await store.getMembership(u.id);
       const id = channel === 'guild' ? mb.guild : mb.clan;
@@ -479,8 +487,8 @@ export function createApp(deps) {
     if (m === 'GET' && path === '/api/chat') {
       if (!user) return fail(401, 'Chưa đăng nhập.');
       const channel = String(query.channel || 'world');
-      const sc = await chatScope(user, channel);
-      if (!sc.ok) return fail(sc.code === 'NOT_MEMBER' ? 403 : 400, sc.code === 'NOT_MEMBER' ? 'Chưa vào ' + (channel === 'guild' ? 'bang' : 'gia tộc') + '.' : 'Kênh không hợp lệ.');
+      const sc = await chatScope(user, channel, query.peer);
+      if (!sc.ok) return fail(sc.code ? 403 : 400, sc.code === 'NOT_FRIEND' ? 'Chưa kết hảo hữu.' : sc.code === 'NOT_MEMBER' ? 'Chưa vào ' + (channel === 'guild' ? 'bang' : 'gia tộc') + '.' : 'Kênh không hợp lệ.');
       const messages = await store.listChatSince(query.since, { channel, scope: sc.scope });
       const last = messages.reduce((acc, x) => Math.max(acc, x.t || 0), Number(query.since) || 0);
       return ok({ messages, last, channel });
@@ -492,8 +500,8 @@ export function createApp(deps) {
       if (!text) return fail(400, 'Trống.');
       const channel = String(body.channel || 'world');
       if (channel === 'sys') return fail(403, 'Kênh Hệ Thống chỉ để thông báo.');
-      const sc = await chatScope(user, channel);
-      if (!sc.ok) return fail(sc.code === 'NOT_MEMBER' ? 403 : 400, sc.code === 'NOT_MEMBER' ? 'Chưa vào ' + (channel === 'guild' ? 'bang' : 'gia tộc') + '.' : 'Kênh không hợp lệ.');
+      const sc = await chatScope(user, channel, body.peer);
+      if (!sc.ok) return fail(sc.code ? 403 : 400, sc.code === 'NOT_FRIEND' ? 'Chưa kết hảo hữu.' : sc.code === 'NOT_MEMBER' ? 'Chưa vào ' + (channel === 'guild' ? 'bang' : 'gia tộc') + '.' : 'Kênh không hợp lệ.');
       await store.appendChat({ user: user.user, text, t: now(), channel, scope: sc.scope, kind: 'chat' });
       return ok({ ok: true });
     }

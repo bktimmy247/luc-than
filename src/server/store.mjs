@@ -101,6 +101,9 @@ export function createMemoryStore() {
       const scope = opts.scope || '';
       return clone(chat.filter(m => m.t > t && (m.channel || 'world') === channel && (m.scope || '') === scope).slice(-80));
     },
+    async listAllChat() {
+      return clone(chat);
+    },
     async lastBroadcastAt(user) {
       let t = 0;
       for (const m of chat) if (m.kind === 'sys' && m.by === user && m.t > t) t = m.t;
@@ -179,11 +182,8 @@ export function createFileStore(filePath) {
       oauthState: [],
       oauthCodes: []
     };
-    for (const ch of ['world', 'sys']) data.chat.push(...await mem.listChatSince(0, { channel: ch }));
+    data.chat = await mem.listAllChat();
     const gs = await mem.listGuildState();
-    for (const g of gs.guilds) {
-      data.chat.push(...await mem.listChatSince(0, { channel: g.kind, scope: g.id }));
-    }
     data.guilds = gs.guilds;
     data.members = gs.members;
     const saves = [];
