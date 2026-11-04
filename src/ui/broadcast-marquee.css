@@ -4,7 +4,9 @@
   display:grid;grid-template-columns:calc(var(--h) * 1.517) 1fr calc(var(--h) * .563);
   filter:drop-shadow(0 6px 10px rgba(0,0,0,.65));transition:opacity .35s,transform .35s}
 #hvMarquee.on{opacity:1;transform:translate(-50%,0)}
-#hvMarquee .hv-mq-l,#hvMarquee .hv-mq-r{background:center/100% 100% no-repeat}
+#hvMarquee .hv-mq-l,#hvMarquee .hv-mq-r{position:relative;z-index:2;background:center/100% 100% no-repeat}
+#hvMarquee .hv-mq-r{margin-left:calc(var(--h) * -.22)}
+#hvMarquee .hv-mq-l{margin-right:calc(var(--h) * -.12)}
 #hvMarquee .hv-mq-track{position:relative;overflow:hidden;background:0 0/auto 100% repeat-x;
   -webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 #hvMarquee .hv-mq-ic{display:none}
