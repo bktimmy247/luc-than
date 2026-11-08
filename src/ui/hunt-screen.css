@@ -1,16 +1,18 @@
-/* Săn Boss — concept A "Sổ Săn Đêm" (owner chốt 08/11/2026, vòng 2 08/11).
-   Nền: assets/ui/hunt/concept/hunt-concept-a.webp (1024x1536).
-   Nút và khung: assets/ui/hunt/kit/*.webp — gen bằng gpt_image cùng tông concept A
-   (sơn mài đen + viền vàng + thuỷ mặc), tách nền bằng chroma-key. KHÔNG vẽ khung
-   bằng rgba/border-radius nữa (luật 1 của docs/ui-kit.md).
-   Toạ độ lấy từ đo luminance/detail trên ảnh concept (lưới 8x12):
-     - dải 0–14% tối + trơn  -> bảng tên + chip vàng
-     - cột phải y 24–50%     -> cụm 3 ô số liệu
-     - dải 74–100% tối + trơn -> khế săn + nút vào săn + nút quay về
-     - vùng 58–66% sáng nhất (trang sổ có đèn) để trống, không đặt chữ. */
+/* Săn Boss — concept A "Sổ Săn Đêm".
+   ĐỒNG BỘ MỘNG LỘ (owner 08/11): dùng đúng bộ thành phần của màn Mộng Lộ
+   (`src/ui/expedition-monglo.css`):
+     - nút chính  -> assets/ui/kit/btn-primary.webp  (19px, 800, #fff6e0)
+     - nút phụ    -> assets/ui/kit/btn-secondary.webp (15px, #eafff2)
+     - nút về     -> assets/ui/expedition/back-medal.webp (48px, tròn)
+     - bảng tên   -> assets/ui/expedition/floor-plaque.webp (chữ nâu #4a2408)
+     - chip/pill  -> rgba(40,18,6,.8) + 1px rgba(240,193,105,.6) + radius 999px
+     - chọn       -> vòng sáng 0 0 0 3px #ffd36a + quầng cam (như thẻ lối Mộng Lộ)
+   Toạ độ vùng đặt UI đo trên chính ảnh concept (lưới 8×12 ô):
+     0–14% tối/trơn -> bảng tên + chip vàng;  cột phải y 24–50% -> 3 ô số liệu;
+     58–66% sáng nhất (trang sổ có đèn) -> để trống;  74–100% tối/trơn -> khế + nút. */
 
 #huntScreen.hv-hunt-live{
-  background:#0d0906;
+  background:#120d08;
   padding:0;
   display:flex;
   flex-direction:column;
@@ -23,12 +25,11 @@
 }
 
 #hvHuntRoot{
-  --hvh-ink:#f8ebc9;
-  --hvh-muted:#d9c69f;
-  --hvh-gold:#e8bd63;
-  --hvh-edge:rgba(232,189,99,.55);
-  --hvh-panel:rgba(14,9,5,.74);
-  --kit:url('assets/ui/hunt/kit');
+  --hvh-ink:#fff3d6;
+  --hvh-muted:#e6cfa4;
+  --hvh-gold:#e9bd62;
+  --pill-bg:rgba(40,18,6,.8);
+  --pill-line:rgba(240,193,105,.6);
   position:relative;
   height:100%;
   min-height:100%;
@@ -39,7 +40,7 @@
 }
 #hvHuntRoot .hvh-stage{
   position:absolute;z-index:0;inset:0;
-  background:#0d0906 url('assets/ui/hunt/concept/hunt-concept-a.webp') center top/cover no-repeat;
+  background:#120d08 url('assets/ui/hunt/concept/hunt-concept-a.webp') center top/cover no-repeat;
 }
 #hvHuntRoot .hvh-stage:after{
   content:"";position:absolute;inset:0;
@@ -47,17 +48,15 @@
     rgba(8,6,4,.70) 0%,
     rgba(8,6,4,.16) 13%,
     rgba(8,6,4,0) 32%,
-    rgba(8,6,4,.22) 56%,
+    rgba(8,6,4,.20) 56%,
     rgba(8,6,4,.80) 77%,
     rgba(8,6,4,.96) 100%);
 }
-#hvHuntRoot > .hvh-stage{z-index:0}
 #hvHuntRoot button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-#hvHuntRoot button:disabled{opacity:.45;cursor:default}
 #hvHuntRoot button:not(:disabled):active{transform:translateY(1px)}
 #hvHuntRoot img{display:block}
 
-/* ---------- đầu màn: bảng tên + chip vàng ---------- */
+/* ---------- đầu màn: bảng tên (gỗ như Mộng Lộ) + chip vàng ---------- */
 .hvh-head{
   position:absolute;z-index:2;left:0;right:0;
   top:calc(2.4% + env(safe-area-inset-top));
@@ -65,59 +64,56 @@
   padding:0 4%;
 }
 .hvh-plaque{
-  display:inline-flex;align-items:center;justify-content:center;
-  min-height:56px;min-width:190px;padding:6px 30px;
-  border-style:solid;border-width:18px;border-color:transparent;
-  border-image:url('assets/ui/hunt/kit/plaque.webp') 212 fill / 18px / 0 stretch;
-  font-size:17px;font-weight:900;letter-spacing:.06em;
-  color:#fff3d2;text-shadow:0 1px 3px rgba(0,0,0,.85);
+  display:grid;place-items:center;
+  width:170px;height:52px;padding-top:2px;
+  background:url('assets/ui/expedition/floor-plaque.webp') center/100% 100% no-repeat;
+  font-size:15px;font-weight:800;color:#4a2408;letter-spacing:.2px;
 }
 .hvh-chip-gold{
-  position:absolute;right:4%;top:2px;
+  position:absolute;right:4%;top:6px;
   display:inline-flex;align-items:center;gap:5px;
-  min-height:34px;min-width:64px;padding:4px 12px;
-  border-style:solid;border-width:8px;border-color:transparent;
-  border-image:url('assets/ui/hunt/kit/chip.webp') 94 fill / 8px / 0 stretch;
-  font-size:13px;font-weight:800;color:#ffe9b0;
-  text-shadow:0 1px 2px rgba(0,0,0,.8);
+  min-height:34px;padding:5px 12px;border-radius:999px;
+  background:var(--pill-bg);border:1px solid var(--pill-line);
+  font-size:12.5px;font-weight:700;color:var(--hvh-ink);
+  text-shadow:0 1px 2px #000;
 }
 .hvh-chip-gold img{width:16px;height:16px;object-fit:contain}
 
 /* ---------- tên màn + boss ---------- */
 .hvh-boss{
-  position:absolute;z-index:2;left:5%;right:42%;top:13.5%;
+  position:absolute;z-index:2;left:5%;right:40%;top:13.5%;
 }
 .hvh-kicker{
-  font-size:12px;line-height:1.25;font-weight:800;letter-spacing:.14em;
-  text-transform:uppercase;color:#a9d8dd;text-shadow:0 1px 3px rgba(0,0,0,.9);
+  font-size:12.5px;line-height:1.25;font-weight:700;letter-spacing:.06em;
+  color:#ffe9b0;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.85);
 }
 .hvh-title{
-  margin:6px 0 0;font-size:21px;line-height:1.15;font-weight:900;
-  color:#fff4d4;text-shadow:0 2px 10px rgba(0,0,0,.92),0 0 18px rgba(0,0,0,.6);
+  margin:5px 0 0;font-size:19px;line-height:1.15;font-weight:900;
+  color:#fff6e0;text-shadow:0 1px 2px #3a0a02,0 0 8px rgba(0,0,0,.85);
 }
 .hvh-bossname{
-  display:inline-block;margin-top:9px;padding:7px 14px 8px;
-  border-style:solid;border-width:9px;border-color:transparent;
-  border-image:url('assets/ui/hunt/kit/chip-on.webp') 124 fill / 9px / 0 stretch;
+  display:inline-block;margin-top:8px;padding:4px 13px;border-radius:999px;
+  background:var(--pill-bg);border:1px solid var(--pill-line);
   font-size:13.5px;font-weight:800;
-  text-shadow:0 1px 3px rgba(0,0,0,.9);
+  text-shadow:0 1px 2px #000;
 }
 
-/* ---------- cụm số liệu (cột phải) ---------- */
+/* ---------- cụm số liệu (cột phải) — pill 1 dòng như chip Mộng Lộ ---------- */
 .hvh-stats{
-  position:absolute;z-index:2;right:4%;top:25%;width:31%;
-  display:flex;flex-direction:column;gap:9px;
+  position:absolute;z-index:2;right:4%;top:25%;width:33%;
+  display:flex;flex-direction:column;gap:8px;
 }
 .hvh-stat{
-  padding:5px 9px;
-  border-style:solid;border-width:10px;border-color:transparent;
-  border-image:url('assets/ui/hunt/kit/chip.webp') 94 fill / 10px / 0 stretch;
+  display:flex;align-items:baseline;grid-gap:6px;gap:6px;
+  padding:6px 11px;border-radius:999px;
+  background:var(--pill-bg);border:1px solid var(--pill-line);
+  text-shadow:0 1px 2px #000;
 }
-.hvh-stat span{display:block;font-size:12px;font-weight:700;color:#cdb489;letter-spacing:.04em}
-.hvh-stat b{display:block;font-size:16px;font-weight:900;color:#ffe9b0;line-height:1.15}
-.hvh-stat i{display:block;font-size:12px;font-style:normal;color:#b7a37c}
+.hvh-stat span{font-size:12.5px;font-weight:700;color:#e8cfa2;white-space:nowrap}
+.hvh-stat b{font-size:15px;font-weight:800;color:#ffe9b0}
+.hvh-stat i{display:none}
 
-/* ---------- đáy: khế săn + vào săn ---------- */
+/* ---------- đáy: khế săn (pill) + nút chính/phụ ---------- */
 .hvh-foot{
   position:absolute;z-index:2;left:0;right:0;bottom:0;
   padding:0 4% calc(2.6% + env(safe-area-inset-bottom));
@@ -125,44 +121,49 @@
 }
 .hvh-khe{display:flex;gap:8px}
 .hvh-khe button{
-  flex:1 1 0;min-height:56px;padding:4px 8px;
-  border-style:solid;border-width:10px;border-color:transparent;
-  border-image:url('assets/ui/hunt/kit/chip.webp') 94 fill / 10px / 0 stretch;
+  flex:1 1 0;min-height:52px;padding:5px 8px;border-radius:999px;
+  background:var(--pill-bg);border:1px solid var(--pill-line);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  color:#f2e2bd;font-size:13px;font-weight:800;line-height:1.15;text-align:center;
-  text-shadow:0 1px 2px rgba(0,0,0,.85);
+  color:var(--hvh-ink);font-size:13px;font-weight:800;line-height:1.15;text-align:center;
+  text-shadow:0 1px 2px #000;
+  transition:box-shadow .16s ease;
 }
-.hvh-khe button small{font-size:12px;font-weight:700;color:#bda98a}
+.hvh-khe button small{font-size:12px;font-weight:700;color:#d8bd90}
 .hvh-khe button.is-on{
-  border-image-source:url('assets/ui/hunt/kit/chip-on.webp');
   color:#fff6dd;
+  box-shadow:0 0 0 3px #ffd36a,0 0 0 5px rgba(140,60,10,.55),0 0 22px 8px rgba(255,196,80,.85);
 }
-.hvh-khe button.is-on small{color:#f5dda4}
+.hvh-khe button.is-on small{color:#ffe9b0}
 
 .hvh-actions{display:flex;align-items:stretch;gap:10px}
-.hvh-go{
-  flex:1 1 auto;min-height:58px;padding:6px 14px;
-  border-style:solid;border-width:15px;border-color:transparent;
-  border-image:url('assets/ui/hunt/kit/btn-primary.webp') 180 fill / 15px / 0 stretch;
-  display:flex;align-items:center;justify-content:center;gap:7px;
-  font-size:16px;font-weight:900;letter-spacing:.02em;
-  color:#fff6e0;text-shadow:0 1px 3px rgba(0,0,0,.9);
-}
-.hvh-go img{width:18px;height:18px;object-fit:contain}
 .hvh-info{
-  flex:0 0 58px;width:58px;min-height:58px;padding:0;
-  border-style:solid;border-width:11px;border-color:transparent;
-  border-image:url('assets/ui/hunt/kit/btn-secondary.webp') 142 fill / 11px / 0 stretch;
-  font-size:15px;font-weight:900;color:#eafff2;
-  text-shadow:0 1px 3px rgba(0,0,0,.9);
+  flex:0 0 84px;min-height:56px;padding:0 4px;
+  border:0;border-radius:0;
+  background:url('assets/ui/kit/btn-secondary.webp') center/100% 100% no-repeat;
+  font-size:15px;font-weight:800;color:#eafff2;
+  text-shadow:0 1px 2px #0d2a14;
 }
+.hvh-go{
+  flex:1 1 auto;min-height:56px;padding:0 10px;
+  border:0;border-radius:0;
+  background:url('assets/ui/kit/btn-primary.webp') center/100% 100% no-repeat;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  font-size:19px;font-weight:800;letter-spacing:.3px;
+  color:#fff6e0;text-shadow:0 1px 2px #4a0d02;
+}
+.hvh-go:disabled{filter:grayscale(.8) brightness(.75);cursor:default}
+.hvh-go img{width:20px;height:20px;object-fit:contain}
+
+/* nút về: huy hiệu vàng-sơn đỏ, cùng ảnh với Mộng Lộ */
 .hvh-back{
   position:absolute;z-index:3;
-  left:4%;top:calc(2.6% + env(safe-area-inset-top));
-  width:50px;height:50px;border:0;padding:0;
-  background:url('assets/ui/hunt/kit/back.webp') center/contain no-repeat;
-  filter:drop-shadow(0 3px 6px rgba(0,0,0,.65));
+  left:12px;top:calc(96px + env(safe-area-inset-top));
+  width:48px;height:48px;border:0;padding:0;
+  background:url('assets/ui/expedition/back-medal.webp') center/contain no-repeat;
+  color:transparent;font-size:0;
+  filter:drop-shadow(0 3px 5px rgba(0,0,0,.45));
 }
+.hvh-back:active{transform:scale(.93)}
 
 /* ---------- sheet: khế săn + mốc ấn ---------- */
 .hvh-sheet{
@@ -174,68 +175,69 @@
 .hvh-sheet[hidden]{display:none!important}
 .hvh-sheet-panel{
   position:relative;width:100%;max-width:430px;max-height:76vh;overflow:auto;
-  padding:24px 20px 20px;
-  background:url('assets/ui/hunt/kit/panel.webp') center/100% 100% no-repeat;
+  padding:18px 16px 16px;border-radius:14px;
+  background:rgba(24,14,8,.96);
+  border:1px solid var(--pill-line);
+  box-shadow:0 18px 40px rgba(0,0,0,.7);
 }
 .hvh-sheet-panel h2{
-  margin:0 0 10px;font-size:16px;font-weight:900;color:#ffe9b0;letter-spacing:.03em;
-  text-shadow:0 1px 3px rgba(0,0,0,.9);
+  margin:0 30px 10px 0;font-size:16px;font-weight:800;color:#ffe9b0;letter-spacing:.02em;
+  text-shadow:0 1px 2px #000;
 }
 .hvh-sheet-x{
   position:absolute;right:10px;top:10px;
-  width:46px;height:46px;border:0;padding:0;
-  background:url('assets/ui/hunt/kit/back.webp') center/contain no-repeat;
-  filter:drop-shadow(0 2px 4px rgba(0,0,0,.6));
+  width:44px;height:44px;border:0;padding:0;
+  background:url('assets/ui/expedition/back-medal.webp') center/contain no-repeat;
+  color:transparent;font-size:0;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.5));
 }
-.hvh-desc{margin:0 0 10px;font-size:13px;line-height:1.45;color:var(--hvh-muted)}
+.hvh-desc{margin:0 0 10px;font-size:12.5px;line-height:1.45;color:var(--hvh-muted);text-shadow:0 1px 2px #000}
 .hvh-desc b{color:#ffe9b0}
 .hvh-sub{
   display:block;margin:14px 0 8px;
-  font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#a9d8dd;
+  font-size:12.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#a9d8dd;
 }
 .hvh-miles{display:flex;flex-direction:column;gap:7px}
 .hvh-mile{
   display:flex;align-items:center;gap:8px;
-  padding:6px 11px;
-  border-style:solid;border-width:9px;border-color:transparent;
-  border-image:url('assets/ui/hunt/kit/chip.webp') 94 fill / 9px / 0 stretch;
-  font-size:13px;font-weight:700;color:#cbb78f;
+  padding:7px 12px;border-radius:999px;
+  background:var(--pill-bg);border:1px solid var(--pill-line);
+  font-size:12.5px;font-weight:700;color:#d8bd90;
+  text-shadow:0 1px 2px #000;
 }
-.hvh-mile.is-on{border-image-source:url('assets/ui/hunt/kit/chip-on.webp');color:#ffe9b0}
-.hvh-mile em{font-style:normal;font-size:12px;font-weight:800;color:#e8bd63}
+.hvh-mile.is-on{
+  color:#fff3d2;
+  box-shadow:0 0 0 2px #ffd36a,0 0 12px 3px rgba(255,196,80,.55);
+}
+.hvh-mile em{font-style:normal;font-size:12.5px;font-weight:800;color:#e9bd62}
 .hvh-khe-full{display:flex;flex-direction:column;gap:9px}
 .hvh-khe-full .hv-hunt-card{
-  padding:8px 12px;
-  border-style:solid;border-width:11px;border-color:transparent;
-  border-image:url('assets/ui/hunt/kit/chip.webp') 94 fill / 11px / 0 stretch;
+  padding:10px 13px;border-radius:12px;
+  background:var(--pill-bg);border:1px solid var(--pill-line);
 }
-.hvh-khe-full .hv-hunt-card.is-on{border-image-source:url('assets/ui/hunt/kit/chip-on.webp')}
+.hvh-khe-full .hv-hunt-card.is-on{
+  box-shadow:0 0 0 2px #ffd36a,0 0 14px 4px rgba(255,196,80,.5);
+}
 .hvh-khe-full .hv-hunt-card b{display:block;font-size:13.5px;color:#ffe9b0}
-.hvh-khe-full .hv-hunt-card small{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:#c3af8c}
-.hvh-khe-full .hv-hunt-card span{display:block;margin-top:6px;font-size:12px;font-weight:700;color:#e8bd63}
+.hvh-khe-full .hv-hunt-card small{display:block;margin-top:4px;font-size:12px;line-height:1.4;color:#d8bd90}
+.hvh-khe-full .hv-hunt-card span{display:block;margin-top:6px;font-size:12px;font-weight:700;color:#e9bd62}
 .hvh-khe-full .hv-hunt-card button{
-  margin-top:9px;width:100%;min-height:46px;
-  border-style:solid;border-width:9px;border-color:transparent;
-  border-image:url('assets/ui/hunt/kit/chip.webp') 94 fill / 9px / 0 stretch;
-  color:#f6e6c0;font-size:13.5px;font-weight:800;
-}
-.hvh-khe-full .hv-hunt-card button.is-on{
-  border-image-source:url('assets/ui/hunt/kit/btn-secondary.webp');
-  color:#eafff2;
+  margin-top:9px;width:100%;min-height:46px;border:0;border-radius:0;
+  background:url('assets/ui/kit/btn-secondary.webp') center/100% 100% no-repeat;
+  color:#eafff2;font-size:13.5px;font-weight:800;text-shadow:0 1px 2px #0d2a14;
 }
 
-/* Nút quay về của màn này là kit back (góc dưới trái). Nút FAB cũ do lớp
-   hunt-3d-runtime chèn ở góc trên trái là bản trùng — ẩn đi để không có 2 nút về. */
+/* nút FAB quay về cũ do lớp hunt-3d-runtime chèn — trùng với nút về phía trên */
 #hvHuntBackFab{display:none!important}
 
-/* màn hẹp: giữ mọi thứ trong 1 màn, không tràn ngang */
 @media (max-width:360px){
-  .hvh-title{font-size:19px}
-  .hvh-stats{width:33%}
-  .hvh-khe button{font-size:12px;min-height:52px}
-  .hvh-go{font-size:15px}
+  .hvh-title{font-size:17px}
+  .hvh-stats{width:35%}
+  .hvh-khe button{font-size:12px;min-height:50px}
+  .hvh-go{font-size:17px}
+  .hvh-plaque{width:150px;height:48px;font-size:14px}
 }
 @media (min-height:900px){
-  .hvh-khe button{min-height:60px}
-  .hvh-go{min-height:64px}
+  .hvh-khe button{min-height:56px}
+  .hvh-go{min-height:60px}
 }
