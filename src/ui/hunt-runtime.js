@@ -242,12 +242,12 @@
         <div class="hvh-foot">
           <div class="hvh-khe" data-hunt-contracts>${contracts}</div>
           <div class="hvh-actions">
+            <button type="button" class="hvh-info" data-hunt-open-sheet aria-label="Xem khế săn và mốc ấn">Sổ</button>
             <button type="button" class="hvh-go" data-hunt-go ${canGo ? '' : 'disabled'}>
               <span>${canGo ? 'Vào săn' : 'Chọn khế để săn'}</span>
               <img src="${ICON}resource-energy-imagen.png" alt="nộ">
               <span>${cost()}</span>
             </button>
-            <button type="button" class="hvh-info" data-hunt-open-sheet aria-label="Xem khế săn và mốc ấn">Sổ</button>
           </div>
         </div>
 
