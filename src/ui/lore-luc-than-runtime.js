@@ -15,7 +15,7 @@
     { name: 'Người Gác Mộng', desc: 'Trên đỉnh Cõi Mơ, Người Gác Mộng đang chờ. AN không đến để đánh. AN đến để đưa Ba về nhà.' }
   ];
 
-  const AN_NPC = { name: 'AN', col: '#ff8fb1', emblem: '' };
+  const AN_NPC = { name: 'AN', col: '#c2185b', emblem: '' };
 
   // id -> text | [speaker, text]. Giữ nguyên next/branch/battle của kịch bản gốc.
   const SCENE = {
