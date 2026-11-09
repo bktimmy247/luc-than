@@ -232,16 +232,33 @@
     const span = Math.max(120, Number(unit.stateDuration) || 800);
     return { key, p: Math.min(0.999, Math.max(0, (now - started) / span)) };
   }
+  function huntAnimDebug() {
+    const out = { draws: 0, fails: 0, lastForm: null, lastKey: null, lastState: null, lastErr: null, imgs: {} };
+    Object.keys(huntAnimImages).forEach((f) => {
+      out.imgs[f] = {};
+      Object.keys(huntAnimImages[f]).forEach((k) => {
+        const i = huntAnimImages[f][k];
+        out.imgs[f][k] = { ok: !!(i.complete && i.naturalWidth), w: i.naturalWidth || 0 };
+      });
+    });
+    return Object.assign(out, window.__HVBossStats || {});
+  }
+  window.huntAnimDebug = huntAnimDebug;
+  window.__HVBossStats = { draws: 0, fails: 0 };
+
   function drawHuntAnim(ctx, unit, time, form) {
     const spec = HUNT_ANIM[form];
     if (!spec) return false;
     const now = typeof performance !== "undefined" ? performance.now() : time;
+    const stats = window.__HVBossStats || (window.__HVBossStats = { draws: 0, fails: 0 });
+    stats.lastForm = form;
+    stats.lastState = String(unit.state || "idle");
     let pick = huntAnimClip(unit, now);
     let c = spec.clips[pick.key], img = huntAnimImages[form][pick.key];
     if (!c || !img || !img.complete || !img.naturalWidth) {
       pick = { key: "idle", t: now, loop: true };
       c = spec.clips.idle; img = huntAnimImages[form].idle;
-      if (!img || !img.complete || !img.naturalWidth) return false;
+      if (!img || !img.complete || !img.naturalWidth) { stats.fails += 1; return false; }
     }
     let frame;
     if (pick.loop) frame = Math.floor((pick.t % c.durationMs) / c.durationMs * c.frames);
@@ -252,8 +269,9 @@
     const targetH = mobile ? 200 : 270;
     const scale = targetH / c.cellH;
     ctx.save();
-    if (unit.team === "enemy") ctx.scale(-1, 1); // frame đã quay mặt sang trái
     ctx.scale(scale, scale);
+    stats.draws += 1;
+    stats.lastKey = pick.key;
     ctx.drawImage(img, (frame % c.cols) * c.cellW, Math.floor(frame / c.cols) * c.cellH, c.cellW, c.cellH, -c.pivot, -c.foot, c.cellW, c.cellH);
     ctx.restore();
     return true;

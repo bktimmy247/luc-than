@@ -90,7 +90,7 @@ export function patchRosterBattle(html, registrations) {
   html = html.slice(0, unitStart) + normalizedUnit + html.slice(unitEnd);
   // Old hunt inferencer can recognize legacy instance IDs even after roster conversion.
   html = replaceOne(html, 'if (unit && typeof honVietDrawHuntUnit === "function") {',
-    'if (unit && !unit.sourceId && typeof honVietDrawHuntUnit === "function") {');
+    'if (unit && (!unit.sourceId || unit.huntForm || (typeof honVietInferHuntForm === "function" && honVietInferHuntForm(unit))) && typeof honVietDrawHuntUnit === "function") {');
   return html;
 }
 export function patchRosterEnemySlots(host) {
