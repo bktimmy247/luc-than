@@ -261,6 +261,29 @@
   window.__HVBossStats = { draws: 0, fails: 0 };
 
 
+
+  // ---- VFX tu clip Flow (owner 10/11: VFX phai la clip, khong ve bang code) ----
+  const HUNT_VFX = Object.freeze({ 'hac-xa': { atk: { clip: {"src": "assets/hunt/hac-xa/vfx-spray.webp", "frames": 18, "cols": 6, "cellW": 463, "cellH": 260, "durationMs": 3920, "cx": 0.5, "cy": 0.5}, scale: 1.0 }, ultimate: { clip: {"src": "assets/hunt/hac-xa/vfx-spray.webp", "frames": 18, "cols": 6, "cellW": 463, "cellH": 260, "durationMs": 3920, "cx": 0.5, "cy": 0.5}, scale: 1.4 } } });
+  const huntVfxImages = {};
+  function huntVfxImage(src) {
+    if (!huntVfxImages[src]) { const im = new Image(); im.decoding = 'async'; im.src = src; huntVfxImages[src] = im; }
+    return huntVfxImages[src];
+  }
+  function drawHuntVfx(ctx, slug, key, p, c) {
+    const spec = HUNT_VFX[slug] && HUNT_VFX[slug][key];
+    if (!spec || !(p > 0) || p >= 1) return;
+    const v = spec.clip, img = huntVfxImage(v.src);
+    if (!img.complete || !img.naturalWidth) return;
+    const f = Math.max(0, Math.min(v.frames - 1, Math.floor(p * v.frames)));
+    const h = c.cellH * 0.9 * spec.scale, w = h * v.cellW / v.cellH;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // dat truoc mat boss (boss quay trai), ngang tam nguoi
+    const cx = -c.cellW * 0.55, cy = -c.cellH * 0.48;
+    ctx.drawImage(img, (f % v.cols) * v.cellW, Math.floor(f / v.cols) * v.cellH, v.cellW, v.cellH, cx - w / 2, cy - h / 2, w, h);
+    ctx.restore();
+  }
+
   function drawHuntAnim(ctx, unit, time, form) {
     const slug = bossSlug(unit);
     const spec = slug ? HUNT_ANIM[slug] : null;
@@ -289,6 +312,7 @@
     stats.draws += 1;
     stats.lastKey = pick.key;
     ctx.drawImage(img, (frame % c.cols) * c.cellW, Math.floor(frame / c.cols) * c.cellH, c.cellW, c.cellH, -c.pivot, -c.foot, c.cellW, c.cellH);
+    if (!pick.loop) drawHuntVfx(ctx, slug, pick.key, Math.max(0, Math.min(1, pick.hold ? pick.t / c.durationMs : pick.p)), c);
     ctx.restore();
     return true;
   }
