@@ -374,6 +374,21 @@
     }
   }
 
+  // Chân dung hội thoại: AN = Bé An, Ba = Người Gác Mộng (ảnh gpt_image 09/11).
+  const PORTRAIT = {
+    an: 'assets/characters/be-an/dialogue-bust-41cbe936.webp',
+    be_an: 'assets/characters/be-an/dialogue-bust-41cbe936.webp',
+    boss_nguoi_gac_mong: 'assets/characters/ba/dialogue-bust.webp',
+    ba: 'assets/characters/ba/dialogue-bust.webp'
+  };
+  if (typeof characterAsset === 'function') {
+    const baseAsset = characterAsset;
+    characterAsset = function characterAssetWithAnBaDao(id, kind) {
+      if (kind === 'dialogue' && PORTRAIT[id]) return PORTRAIT[id];
+      return baseAsset(id, kind);
+    };
+  }
+
   patchData();
   expandSeals();
   boostCompete();
