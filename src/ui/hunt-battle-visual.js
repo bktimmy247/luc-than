@@ -261,92 +261,6 @@
   window.__HVBossStats = { draws: 0, fails: 0 };
 
 
-  // ---- VFX nọc độc (owner 10/11: đòn thường và tuyệt kỹ phải có hiệu ứng) ----
-  // Vẽ bằng canvas, không cần clip VFX riêng. Toạ độ tính theo ô atlas (px ảnh).
-  function venomSeed(n) {
-    return Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
-  }
-
-  function drawVenomVfx(ctx, slug, key, p, c) {
-    if (slug !== 'hac-xa') return;
-    if (key !== 'atk' && key !== 'ultimate') return;
-    const cx = -c.pivot + c.cellW * 0.34;   // miệng rắn (spine quay trái)
-    const cy = -c.foot + c.cellH * 0.30;
-    const ulti = key === 'ultimate';
-    const t = Math.max(0, Math.min(1, p));
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-
-    if (ulti) {
-      // quầng sáng xanh bùng lên quanh đầu khi dựng thân
-      const glow = t < 0.35 ? t / 0.35 : Math.max(0, 1 - (t - 0.35) / 0.5);
-      if (glow > 0.02) {
-        const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, c.cellW * 0.42);
-        g.addColorStop(0, `rgba(150,255,120,${0.5 * glow})`);
-        g.addColorStop(0.55, `rgba(60,200,90,${0.22 * glow})`);
-        g.addColorStop(1, 'rgba(20,90,40,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(cx, cy, c.cellW * 0.42, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // vũng độc loang dưới đất
-      if (t > 0.55) {
-        const k = (t - 0.55) / 0.45;
-        ctx.fillStyle = `rgba(120,230,110,${0.28 * (1 - k)})`;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, c.cellW * (0.30 + 0.22 * k), c.cellH * (0.05 + 0.04 * k), 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    // luồng nọc bắn sang trái
-    const from = ulti ? 0.30 : 0.34, to = ulti ? 0.95 : 0.85;
-    if (t >= from && t <= to) {
-      const k = (t - from) / (to - from);
-      const reach = c.cellW * (ulti ? 0.95 : 0.7) * Math.min(1, k * 1.6);
-      const drops = ulti ? 26 : 14;
-      for (let i = 0; i < drops; i++) {
-        const r1 = venomSeed(i + drops);
-        const r2 = venomSeed(i * 3.7 + drops * 2.1);
-        const d = 0.15 + 0.85 * r1;
-        const x = cx - reach * d;
-        const y = cy + (r2 - 0.5) * c.cellH * (0.20 + 0.22 * d) + c.cellH * 0.10 * d * d;
-        const rad = (ulti ? 5.5 : 4.2) * (0.5 + r2);
-        const a = (1 - k) * (0.85 - 0.4 * d);
-        ctx.fillStyle = `rgba(${140 + 60 * r1 | 0},255,${90 + 40 * r2 | 0},${a})`;
-        ctx.beginPath();
-        ctx.arc(x, y, rad * (1 + 0.5 * k), 0, Math.PI * 2);
-        ctx.fill();
-      }
-      // vệt sương dọc đường bắn
-      const g2 = ctx.createLinearGradient(cx, cy, cx - reach, cy);
-      g2.addColorStop(0, `rgba(170,255,140,${0.35 * (1 - k)})`);
-      g2.addColorStop(1, 'rgba(60,180,80,0)');
-      ctx.strokeStyle = g2;
-      ctx.lineWidth = c.cellH * (ulti ? 0.05 : 0.035);
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(cx - reach, cy + c.cellH * 0.06);
-      ctx.stroke();
-    }
-
-    // mưa giọt độc cho tuyệt kỹ
-    if (ulti && t > 0.45) {
-      const k = Math.min(1, (t - 0.45) / 0.4);
-      for (let i = 0; i < 10; i++) {
-        const r1 = venomSeed(i * 5.1 + 11), r2 = venomSeed(i * 2.3 + 7);
-        const x = (r1 - 0.5) * c.cellW * 1.1;
-        const y = -c.foot * 0.9 + (k * c.cellH * 0.75 * (0.4 + r2));
-        ctx.fillStyle = `rgba(150,255,120,${0.55 * (1 - k)})`;
-        ctx.beginPath();
-        ctx.ellipse(x, y, 3.2, 6.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-    ctx.restore();
-  }
-
   function drawHuntAnim(ctx, unit, time, form) {
     const slug = bossSlug(unit);
     const spec = slug ? HUNT_ANIM[slug] : null;
@@ -375,8 +289,6 @@
     stats.draws += 1;
     stats.lastKey = pick.key;
     ctx.drawImage(img, (frame % c.cols) * c.cellW, Math.floor(frame / c.cols) * c.cellH, c.cellW, c.cellH, -c.pivot, -c.foot, c.cellW, c.cellH);
-    const vfxP = pick.loop ? 0 : Math.max(0, Math.min(1, pick.hold ? pick.t / c.durationMs : pick.p));
-    drawVenomVfx(ctx, slug, pick.key, vfxP, c);
     ctx.restore();
     return true;
   }
