@@ -61,7 +61,8 @@ for (const s of STATES) {
 const manifest = {
   packName: `${slug}-boss`,
   outputRoot: packRoot,
-  states: Object.fromEntries(STATES.map(s => [s, path.join(raw, `${s}-1080.mp4`)])),
+  // Boss không có clip chạy (owner 09/11) — packager đòi đủ 6 state nên dùng idle thế chỗ run.
+  states: { ...Object.fromEntries(STATES.map(s => [s, path.join(raw, `${s}-1080.mp4`)])), run: path.join(raw, 'idle-1080.mp4') },
   framing: 'uniform',
 };
 const manifestPath = path.join(raw, 'manifest.json');
@@ -72,7 +73,7 @@ run(PY, [PACKAGER, '--manifest', manifestPath, '--framing', 'uniform'], { env: {
 const packDir = fs.readdirSync(packRoot).filter(d => fs.statSync(path.join(packRoot, d)).isDirectory()).sort().pop();
 if (!packDir) { console.error('✖ không thấy thư mục pack'); process.exit(1); }
 run(PY, [path.join(ROOT, 'scripts', 'hero', 'boss-atlas.py'), '--slug', slug,
-  '--pack', path.join(packRoot, packDir), '--idle', idleFixed,
+  '--pack', path.join(packRoot, packDir), ...(fs.existsSync(idleFixed) ? ['--idle', idleFixed] : []),
   '--out', path.join(ROOT, 'assets', 'hunt', slug)]);
 
 // 5. SFX
