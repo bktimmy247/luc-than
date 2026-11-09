@@ -220,6 +220,15 @@
     const key = st === "ultimate" ? "ultimate" : (st === "attack" || st === "skill1") ? "atk" : st === "hurt" ? "hit" : "idle";
     if (key === "idle") return { key, t: now, loop: true };
     const started = Number(unit.stateStarted) || now;
+    // Tiếng đòn của boss (owner 09/11): mỗi lần vào state atk/ultimate chỉ phát 1 lần.
+    if ((key === "atk" || key === "ultimate") && unit._huntSfxAt !== started) {
+      unit._huntSfxAt = started;
+      const sfxForm = inferHuntForm(unit);
+      const cue = sfxForm === "ca_voi_nuot_trang" ? "bach-ho-" + key : "";
+      if (cue && window.HonVietSfx) {
+        try { void window.HonVietSfx.play(cue, { group: "combat" }); } catch (e) {}
+      }
+    }
     const span = Math.max(120, Number(unit.stateDuration) || 800);
     return { key, p: Math.min(0.999, Math.max(0, (now - started) / span)) };
   }
