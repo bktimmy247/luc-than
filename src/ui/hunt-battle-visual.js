@@ -197,6 +197,59 @@
     return true;
   }
 
+  // Boss có animation thật (owner 09/11): idle / atk / ultimate / hit / fall-die từ Google Flow,
+  // tách nền + cắt frame bằng kiemthe-animation-packager. Khung chọn theo unit.state của trận.
+  const HUNT_ANIM = Object.freeze({ ca_voi_nuot_trang: {"schema": "hunt-boss-anim/v1", "source": "Google Flow Omni 1.2 Flash + kiemthe-animation-packager uniform", "clips": {"idle": {"src": "assets/hunt/bach-ho/idle.webp", "frames": 30, "cols": 6, "cellW": 456, "cellH": 220, "pivot": 228, "foot": 217, "durationMs": 3042, "loop": true}, "atk": {"src": "assets/hunt/bach-ho/atk.webp", "frames": 18, "cols": 6, "cellW": 592, "cellH": 220, "pivot": 296, "foot": 217, "durationMs": 1500, "loop": false}, "ultimate": {"src": "assets/hunt/bach-ho/ultimate.webp", "frames": 18, "cols": 6, "cellW": 504, "cellH": 220, "pivot": 252, "foot": 217, "durationMs": 2600, "loop": false}, "hit": {"src": "assets/hunt/bach-ho/hit.webp", "frames": 18, "cols": 6, "cellW": 424, "cellH": 220, "pivot": 212, "foot": 217, "durationMs": 700, "loop": false}, "fall-die": {"src": "assets/hunt/bach-ho/fall-die.webp", "frames": 18, "cols": 6, "cellW": 464, "cellH": 220, "pivot": 232, "foot": 217, "durationMs": 1600, "loop": false}}} });
+  const huntAnimImages = {};
+  Object.keys(HUNT_ANIM).forEach((form) => {
+    huntAnimImages[form] = {};
+    Object.keys(HUNT_ANIM[form].clips).forEach((key) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.src = HUNT_ANIM[form].clips[key].src;
+      huntAnimImages[form][key] = img;
+    });
+  });
+  function huntAnimClip(unit, now) {
+    if ((unit.hp || 0) <= 0) {
+      if (!unit._huntFallAt) unit._huntFallAt = now;
+      return { key: "fall-die", t: now - unit._huntFallAt, hold: true };
+    }
+    unit._huntFallAt = 0;
+    const st = String(unit.state || "idle");
+    const key = st === "ultimate" ? "ultimate" : (st === "attack" || st === "skill1") ? "atk" : st === "hurt" ? "hit" : "idle";
+    if (key === "idle") return { key, t: now, loop: true };
+    const started = Number(unit.stateStarted) || now;
+    const span = Math.max(120, Number(unit.stateDuration) || 800);
+    return { key, p: Math.min(0.999, Math.max(0, (now - started) / span)) };
+  }
+  function drawHuntAnim(ctx, unit, time, form) {
+    const spec = HUNT_ANIM[form];
+    if (!spec) return false;
+    const now = typeof performance !== "undefined" ? performance.now() : time;
+    let pick = huntAnimClip(unit, now);
+    let c = spec.clips[pick.key], img = huntAnimImages[form][pick.key];
+    if (!c || !img || !img.complete || !img.naturalWidth) {
+      pick = { key: "idle", t: now, loop: true };
+      c = spec.clips.idle; img = huntAnimImages[form].idle;
+      if (!img || !img.complete || !img.naturalWidth) return false;
+    }
+    let frame;
+    if (pick.loop) frame = Math.floor((pick.t % c.durationMs) / c.durationMs * c.frames);
+    else if (pick.hold) frame = Math.min(c.frames - 1, Math.floor(pick.t / c.durationMs * c.frames));
+    else frame = Math.floor(pick.p * c.frames);
+    frame = Math.max(0, Math.min(c.frames - 1, frame));
+    const mobile = typeof innerWidth === "number" && innerWidth < 600;
+    const targetH = mobile ? 200 : 270;
+    const scale = targetH / c.cellH;
+    ctx.save();
+    if (unit.team === "enemy") ctx.scale(-1, 1); // frame đã quay mặt sang trái
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, (frame % c.cols) * c.cellW, Math.floor(frame / c.cols) * c.cellH, c.cellW, c.cellH, -c.pivot, -c.foot, c.cellW, c.cellH);
+    ctx.restore();
+    return true;
+  }
+
   function honVietDrawHuntUnit(context, unit, time, hooks) {
     const form = inferHuntForm(unit);
     if (!form) return false;
@@ -205,7 +258,7 @@
     const depthScale = 0.83 + ((unit.y || 520) - 290) / 1500;
     const shadowW = form === "crystal" ? 22 : 62;
     context.save();
-    context.globalAlpha = alive ? 1 : 0.35;
+    context.globalAlpha = (alive || HUNT_ANIM[form]) ? 1 : 0.35;
     context.fillStyle = "rgba(0,0,0,.38)";
     context.beginPath();
     context.ellipse(unit.x, unit.y + 8, shadowW * depthScale, (form === "crystal" ? 9 : 18) * depthScale, 0, 0, Math.PI * 2);
@@ -213,7 +266,7 @@
     context.translate(unit.x, unit.y);
     if (unit.team === "enemy") context.scale(-1, 1);
     context.scale(depthScale, depthScale);
-    if (!drawHuntArt(context, unit, time, form)) {
+    if (!drawHuntAnim(context, unit, time, form) && !drawHuntArt(context, unit, time, form)) {
       const scale = ((typeof innerWidth === "number" && innerWidth < 600) ? 0.64 : 0.86) * huntScaleFor(unit, form);
       context.scale(scale, scale);
       drawHuntFallback(context, unit, time, form);
@@ -240,7 +293,8 @@
   window.honVietInferHuntForm = inferHuntForm;
   window.honVietDrawHuntUnit = honVietDrawHuntUnit;
   window.honVietHuntVisual = Object.freeze({
-    version: 3,
+    version: 4,
+    animated: Object.freeze(Object.keys(HUNT_ANIM)),
     forms: Object.freeze(["crystal", "ca_voi_nuot_trang", "nhen_det_ac_mong", "dong_ho_cat_vo"]),
     art: HUNT_ART
   });
