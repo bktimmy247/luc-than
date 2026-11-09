@@ -199,15 +199,29 @@
 
   // Boss có animation thật (owner 09/11): idle / atk / ultimate / hit / fall-die từ Google Flow,
   // tách nền + cắt frame bằng kiemthe-animation-packager. Khung chọn theo unit.state của trận.
-  const HUNT_ANIM = Object.freeze({ ca_voi_nuot_trang: {"schema": "hunt-boss-anim/v1", "source": "Google Flow Omni 1.2 Flash + kiemthe-animation-packager uniform", "clips": {"idle": {"src": "assets/hunt/bach-ho/idle.webp", "frames": 30, "cols": 6, "cellW": 456, "cellH": 220, "pivot": 228, "foot": 217, "durationMs": 3042, "loop": true}, "atk": {"src": "assets/hunt/bach-ho/atk.webp", "frames": 18, "cols": 6, "cellW": 592, "cellH": 220, "pivot": 296, "foot": 217, "durationMs": 1500, "loop": false}, "ultimate": {"src": "assets/hunt/bach-ho/ultimate.webp", "frames": 18, "cols": 6, "cellW": 504, "cellH": 220, "pivot": 252, "foot": 217, "durationMs": 2600, "loop": false}, "hit": {"src": "assets/hunt/bach-ho/hit.webp", "frames": 18, "cols": 6, "cellW": 424, "cellH": 220, "pivot": 212, "foot": 217, "durationMs": 700, "loop": false}, "fall-die": {"src": "assets/hunt/bach-ho/fall-die.webp", "frames": 18, "cols": 6, "cellW": 464, "cellH": 220, "pivot": 232, "foot": 217, "durationMs": 1600, "loop": false}}} });
+  const HUNT_ANIM = Object.freeze({ 'bach-ho': {"schema": "hunt-boss-anim/v1", "source": "Google Flow Omni 1.2 Flash + kiemthe-animation-packager uniform", "clips": {"idle": {"src": "assets/hunt/bach-ho/idle.webp", "frames": 30, "cols": 6, "cellW": 456, "cellH": 220, "pivot": 228, "foot": 217, "durationMs": 3042, "loop": true}, "atk": {"src": "assets/hunt/bach-ho/atk.webp", "frames": 18, "cols": 6, "cellW": 592, "cellH": 220, "pivot": 296, "foot": 217, "durationMs": 1500, "loop": false}, "ultimate": {"src": "assets/hunt/bach-ho/ultimate.webp", "frames": 18, "cols": 6, "cellW": 504, "cellH": 220, "pivot": 252, "foot": 217, "durationMs": 2600, "loop": false}, "hit": {"src": "assets/hunt/bach-ho/hit.webp", "frames": 18, "cols": 6, "cellW": 424, "cellH": 220, "pivot": 212, "foot": 217, "durationMs": 700, "loop": false}, "fall-die": {"src": "assets/hunt/bach-ho/fall-die.webp", "frames": 18, "cols": 6, "cellW": 464, "cellH": 220, "pivot": 232, "foot": 217, "durationMs": 1600, "loop": false}}} });
+  // Mỗi boss Săn Boss có bộ animation riêng. Boss nhận theo tên hiển thị
+  // (tên do lớp lore đặt); boss chưa có atlas thì rơi về ảnh tĩnh.
+  const BOSS_SLUGS = [
+    [/Bạch Hổ/i, 'bach-ho'],
+    [/Hắc Xà/i, 'hac-xa'],
+    [/Thiết Giáp/i, 'thiet-giap-nguu']
+  ];
+  function bossSlug(unit) {
+    const name = String((unit && unit.name) || '');
+    for (const pair of BOSS_SLUGS) if (pair[0].test(name)) return pair[1];
+    const keys = Object.keys(HUNT_ANIM);
+    return keys.length ? keys[0] : null;
+  }
+
   const huntAnimImages = {};
-  Object.keys(HUNT_ANIM).forEach((form) => {
-    huntAnimImages[form] = {};
-    Object.keys(HUNT_ANIM[form].clips).forEach((key) => {
+  Object.keys(HUNT_ANIM).forEach((slugKey) => {
+    huntAnimImages[slugKey] = {};
+    Object.keys(HUNT_ANIM[slugKey].clips).forEach((key) => {
       const img = new Image();
       img.decoding = "async";
-      img.src = HUNT_ANIM[form].clips[key].src;
-      huntAnimImages[form][key] = img;
+      img.src = HUNT_ANIM[slugKey].clips[key].src;
+      huntAnimImages[slugKey][key] = img;
     });
   });
   function huntAnimClip(unit, now) {
@@ -246,18 +260,106 @@
   window.huntAnimDebug = huntAnimDebug;
   window.__HVBossStats = { draws: 0, fails: 0 };
 
+
+  // ---- VFX nọc độc (owner 10/11: đòn thường và tuyệt kỹ phải có hiệu ứng) ----
+  // Vẽ bằng canvas, không cần clip VFX riêng. Toạ độ tính theo ô atlas (px ảnh).
+  function venomSeed(n) {
+    return Math.abs(Math.sin(n * 12.9898) * 43758.5453) % 1;
+  }
+
+  function drawVenomVfx(ctx, slug, key, p, c) {
+    if (slug !== 'hac-xa') return;
+    if (key !== 'atk' && key !== 'ultimate') return;
+    const cx = -c.pivot + c.cellW * 0.34;   // miệng rắn (spine quay trái)
+    const cy = -c.foot + c.cellH * 0.30;
+    const ulti = key === 'ultimate';
+    const t = Math.max(0, Math.min(1, p));
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+
+    if (ulti) {
+      // quầng sáng xanh bùng lên quanh đầu khi dựng thân
+      const glow = t < 0.35 ? t / 0.35 : Math.max(0, 1 - (t - 0.35) / 0.5);
+      if (glow > 0.02) {
+        const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, c.cellW * 0.42);
+        g.addColorStop(0, `rgba(150,255,120,${0.5 * glow})`);
+        g.addColorStop(0.55, `rgba(60,200,90,${0.22 * glow})`);
+        g.addColorStop(1, 'rgba(20,90,40,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cx, cy, c.cellW * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // vũng độc loang dưới đất
+      if (t > 0.55) {
+        const k = (t - 0.55) / 0.45;
+        ctx.fillStyle = `rgba(120,230,110,${0.28 * (1 - k)})`;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, c.cellW * (0.30 + 0.22 * k), c.cellH * (0.05 + 0.04 * k), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // luồng nọc bắn sang trái
+    const from = ulti ? 0.30 : 0.34, to = ulti ? 0.95 : 0.85;
+    if (t >= from && t <= to) {
+      const k = (t - from) / (to - from);
+      const reach = c.cellW * (ulti ? 0.95 : 0.7) * Math.min(1, k * 1.6);
+      const drops = ulti ? 26 : 14;
+      for (let i = 0; i < drops; i++) {
+        const r1 = venomSeed(i + drops);
+        const r2 = venomSeed(i * 3.7 + drops * 2.1);
+        const d = 0.15 + 0.85 * r1;
+        const x = cx - reach * d;
+        const y = cy + (r2 - 0.5) * c.cellH * (0.20 + 0.22 * d) + c.cellH * 0.10 * d * d;
+        const rad = (ulti ? 5.5 : 4.2) * (0.5 + r2);
+        const a = (1 - k) * (0.85 - 0.4 * d);
+        ctx.fillStyle = `rgba(${140 + 60 * r1 | 0},255,${90 + 40 * r2 | 0},${a})`;
+        ctx.beginPath();
+        ctx.arc(x, y, rad * (1 + 0.5 * k), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // vệt sương dọc đường bắn
+      const g2 = ctx.createLinearGradient(cx, cy, cx - reach, cy);
+      g2.addColorStop(0, `rgba(170,255,140,${0.35 * (1 - k)})`);
+      g2.addColorStop(1, 'rgba(60,180,80,0)');
+      ctx.strokeStyle = g2;
+      ctx.lineWidth = c.cellH * (ulti ? 0.05 : 0.035);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx - reach, cy + c.cellH * 0.06);
+      ctx.stroke();
+    }
+
+    // mưa giọt độc cho tuyệt kỹ
+    if (ulti && t > 0.45) {
+      const k = Math.min(1, (t - 0.45) / 0.4);
+      for (let i = 0; i < 10; i++) {
+        const r1 = venomSeed(i * 5.1 + 11), r2 = venomSeed(i * 2.3 + 7);
+        const x = (r1 - 0.5) * c.cellW * 1.1;
+        const y = -c.foot * 0.9 + (k * c.cellH * 0.75 * (0.4 + r2));
+        ctx.fillStyle = `rgba(150,255,120,${0.55 * (1 - k)})`;
+        ctx.beginPath();
+        ctx.ellipse(x, y, 3.2, 6.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawHuntAnim(ctx, unit, time, form) {
-    const spec = HUNT_ANIM[form];
+    const slug = bossSlug(unit);
+    const spec = slug ? HUNT_ANIM[slug] : null;
     if (!spec) return false;
     const now = typeof performance !== "undefined" ? performance.now() : time;
     const stats = window.__HVBossStats || (window.__HVBossStats = { draws: 0, fails: 0 });
     stats.lastForm = form;
     stats.lastState = String(unit.state || "idle");
     let pick = huntAnimClip(unit, now);
-    let c = spec.clips[pick.key], img = huntAnimImages[form][pick.key];
+    let c = spec.clips[pick.key], img = huntAnimImages[slug][pick.key];
     if (!c || !img || !img.complete || !img.naturalWidth) {
       pick = { key: "idle", t: now, loop: true };
-      c = spec.clips.idle; img = huntAnimImages[form].idle;
+      c = spec.clips.idle; img = huntAnimImages[slug].idle;
       if (!img || !img.complete || !img.naturalWidth) { stats.fails += 1; return false; }
     }
     let frame;
@@ -273,6 +375,8 @@
     stats.draws += 1;
     stats.lastKey = pick.key;
     ctx.drawImage(img, (frame % c.cols) * c.cellW, Math.floor(frame / c.cols) * c.cellH, c.cellW, c.cellH, -c.pivot, -c.foot, c.cellW, c.cellH);
+    const vfxP = pick.loop ? 0 : Math.max(0, Math.min(1, pick.hold ? pick.t / c.durationMs : pick.p));
+    drawVenomVfx(ctx, slug, pick.key, vfxP, c);
     ctx.restore();
     return true;
   }
@@ -285,7 +389,8 @@
     const depthScale = 0.83 + ((unit.y || 520) - 290) / 1500;
     const shadowW = form === "crystal" ? 22 : 62;
     context.save();
-    context.globalAlpha = (alive || HUNT_ANIM[form]) ? 1 : 0.35;
+    const hasAnim = !!HUNT_ANIM[bossSlug(unit)];
+    context.globalAlpha = (alive || hasAnim) ? 1 : 0.35;
     context.fillStyle = "rgba(0,0,0,.38)";
     context.beginPath();
     context.ellipse(unit.x, unit.y + 8, shadowW * depthScale, (form === "crystal" ? 9 : 18) * depthScale, 0, 0, Math.PI * 2);
@@ -293,7 +398,7 @@
     context.translate(unit.x, unit.y);
     // Atlas animation của boss đã vẽ sẵn quay mặt sang trái (hướng về đội hình
     // người chơi) nên KHÔNG lật nữa; chỉ lật ảnh tĩnh legacy (owner 09/11).
-    if (unit.team === "enemy" && !HUNT_ANIM[form]) context.scale(-1, 1);
+    if (unit.team === "enemy" && !hasAnim) context.scale(-1, 1);
     context.scale(depthScale, depthScale);
     if (!drawHuntAnim(context, unit, time, form) && !drawHuntArt(context, unit, time, form)) {
       const scale = ((typeof innerWidth === "number" && innerWidth < 600) ? 0.64 : 0.86) * huntScaleFor(unit, form);
