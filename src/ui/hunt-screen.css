@@ -171,3 +171,9 @@
   .hvh-stat b{font-size:13px}
   .hvh-go{font-size:16px}
 }
+
+/* Mỗi boss trong ngày một nền riêng (cùng bố cục khung/nút, owner 09/11). */
+#hvHuntRoot[data-hunt-boss-id="nhen_det_ac_mong"] .hvh-stage,
+#hvHuntRoot[data-hunt-boss-id="nhen_det_ac_mong"] .hvh-bg{background-image:url('assets/ui/hunt/hunt-full-xa.webp')}
+#hvHuntRoot[data-hunt-boss-id="dong_ho_cat_vo"] .hvh-stage,
+#hvHuntRoot[data-hunt-boss-id="dong_ho_cat_vo"] .hvh-bg{background-image:url('assets/ui/hunt/hunt-full-nguu.webp')}
