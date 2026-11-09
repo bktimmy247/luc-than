@@ -190,14 +190,15 @@
     const hp = huntBossHp(P.clearedChapters);
     const dropName = heroName(bz.drop);
     const KH_NAMES = { break_core: 'Phá Lõi', clean_field: 'Quét Tinh', finisher: 'Đoạt Mệnh' };
-    const contracts = HUNT_CONTRACT_IDS.map(id => {
+    const contracts = HUNT_CONTRACT_IDS.map((id, i) => {
       const c = HUNT_CONTRACTS[id];
       const on = hunt.contract === id;
       const block = locked && !on;
       const shortKhe = KH_NAMES[id] || c.name;
-      return `<button type="button" class="hvh-khe-btn${on ? ' is-on' : ''}" data-hunt-contract="${id}" ${block ? 'disabled' : ''} aria-pressed="${on ? 'true' : 'false'}">
+      return `<button type="button" class="hvh-khe-btn hvh-k${i + 1}${on ? ' is-on' : ''}" data-hunt-contract="${id}" ${block ? 'disabled' : ''} aria-pressed="${on ? 'true' : 'false'}">
         <b>${shortKhe}</b>
         <small>+${c.marks} ấn</small>
+        <em>${on ? 'Đang chọn' : 'Chọn khế'}</em>
       </button>`;
     }).join('');
     const contractsFull = HUNT_CONTRACT_IDS.map(id => {
@@ -217,41 +218,32 @@
       return `<span class="hvh-mile${on ? ' is-on' : ''}" data-hunt-mile="${k}"><em>${k} ấn</em> ${r.label}${on ? ' · đã đạt' : ''}</span>`;
     }).join('');
     const canGo = attempts > 0 && !!hunt.contract;
-    const ICON = 'assets/ui/menu-v3233/icons/';
+    // Mẫu 3 (owner chốt 09/11): nút, khung, icon VẼ SẴN trong ảnh gpt_image
+    // (assets/ui/hunt/hunt-full.webp, 941x1672). Ở đây chỉ đặt chữ + vùng bấm
+    // trong suốt lên đúng toạ độ đo trên ảnh — giống Mộng Lộ.
     body.innerHTML = `
       <div id="hvHuntRoot" data-testid="hv-hunt">
-        <div class="hvh-stage" aria-hidden="true"></div>
-
-        <header class="hvh-head">
+        <div class="hvh-stage">
+          <button type="button" class="hvh-back" data-hunt-back aria-label="Về Thành Chính"></button>
           <span class="hvh-plaque">Săn Boss</span>
-          <span class="hvh-chip-gold"><img src="${ICON}resource-gold-imagen.png" alt="vàng"><b data-hunt-gold>${fmt(P.gold)}</b></span>
-        </header>
+          <span class="hvh-chip-gold"><b data-hunt-gold>${fmt(P.gold)}</b></span>
 
-        <section class="hvh-boss">
-          <div class="hvh-kicker">Săn Boss Mộng · ${perDay} lượt/ngày</div>
-          <h1 class="hvh-title" data-hunt-title>Sổ Săn Đêm</h1>
-          <div class="hvh-bossname" data-hunt-boss style="color:${bz.col}">${bz.name}</div>
-        </section>
+          <section class="hvh-boss">
+            <div class="hvh-bossname" data-hunt-boss>${bz.name}</div>
+            <div class="hvh-kicker"><span data-hunt-title>Sổ Săn Đêm</span> · ${perDay} lượt/ngày</div>
+          </section>
 
-        <aside class="hvh-stats">
-          <div class="hvh-stat"><span>Kỷ lục</span><b data-hunt-best>${fmt(best)}</b><i>sát thương</i></div>
-          <div class="hvh-stat"><span>Săn Ấn</span><b data-hunt-marks>${fmt(marks)}</b><i>ấn đã kiếm</i></div>
-          <div class="hvh-stat"><span>Lượt săn</span><b data-hunt-attempts>${attempts}/${perDay}</b><i>hôm nay</i></div>
-        </aside>
+          <div class="hvh-stat hvh-s1"><span>Kỷ lục</span><b data-hunt-best>${fmt(best)}</b></div>
+          <div class="hvh-stat hvh-s2"><span>Săn Ấn</span><b data-hunt-marks>${fmt(marks)}</b></div>
+          <div class="hvh-stat hvh-s3"><span>Lượt săn</span><b data-hunt-attempts>${attempts}/${perDay}</b></div>
 
-        <div class="hvh-foot">
           <div class="hvh-khe" data-hunt-contracts>${contracts}</div>
-          <div class="hvh-actions">
-            <button type="button" class="hvh-info" data-hunt-open-sheet aria-label="Xem khế săn và mốc ấn">Sổ</button>
-            <button type="button" class="hvh-go" data-hunt-go ${canGo ? '' : 'disabled'}>
-              <span>${canGo ? 'Vào săn' : 'Chọn khế để săn'}</span>
-              <img src="${ICON}resource-energy-imagen.png" alt="nộ">
-              <span>${cost()}</span>
-            </button>
-          </div>
-        </div>
 
-        <button type="button" class="hvh-back" data-hunt-back aria-label="Về Thành Chính"></button>
+          <button type="button" class="hvh-info" data-hunt-open-sheet aria-label="Sổ: khế săn và mốc ấn"></button>
+          <button type="button" class="hvh-go" data-hunt-go ${canGo ? '' : 'disabled'}>
+            <span>${canGo ? 'Vào săn · ' + cost() + ' nộ' : 'Chọn khế để săn'}</span>
+          </button>
+        </div>
 
         <div class="hvh-sheet" data-hunt-sheet${hvhSheetOpen ? '' : ' hidden'}>
           <div class="hvh-sheet-panel">
