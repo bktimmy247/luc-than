@@ -223,6 +223,7 @@
     // trong suốt lên đúng toạ độ đo trên ảnh — giống Mộng Lộ.
     body.innerHTML = `
       <div id="hvHuntRoot" data-testid="hv-hunt">
+        <div class="hvh-bg" aria-hidden="true"></div>
         <div class="hvh-stage">
           <button type="button" class="hvh-back" data-hunt-back aria-label="Về Thành Chính"></button>
           <span class="hvh-plaque">Săn Boss</span>
