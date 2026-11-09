@@ -484,7 +484,8 @@
     an: 'assets/characters/be-an/dialogue-bust-41cbe936.webp',
     be_an: 'assets/characters/be-an/dialogue-bust-41cbe936.webp',
     ba: 'assets/characters/ba/dialogue-bust-v4.webp',
-    bach_dien: 'assets/characters/bach-dien/dialogue-bust-v4.webp'
+    bach_dien: 'assets/characters/bach-dien/dialogue-bust-v4.webp',
+    khaos: 'assets/characters/khaos/dialogue-bust-v4.webp'
   };
   if (typeof characterAsset === 'function') {
     const baseAsset = characterAsset;
