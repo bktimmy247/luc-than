@@ -291,7 +291,9 @@
     context.ellipse(unit.x, unit.y + 8, shadowW * depthScale, (form === "crystal" ? 9 : 18) * depthScale, 0, 0, Math.PI * 2);
     context.fill();
     context.translate(unit.x, unit.y);
-    if (unit.team === "enemy") context.scale(-1, 1);
+    // Atlas animation của boss đã vẽ sẵn quay mặt sang trái (hướng về đội hình
+    // người chơi) nên KHÔNG lật nữa; chỉ lật ảnh tĩnh legacy (owner 09/11).
+    if (unit.team === "enemy" && !HUNT_ANIM[form]) context.scale(-1, 1);
     context.scale(depthScale, depthScale);
     if (!drawHuntAnim(context, unit, time, form) && !drawHuntArt(context, unit, time, form)) {
       const scale = ((typeof innerWidth === "number" && innerWidth < 600) ? 0.64 : 0.86) * huntScaleFor(unit, form);
