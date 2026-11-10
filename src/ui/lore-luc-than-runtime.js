@@ -516,10 +516,26 @@
     };
   }
 
+  // QA: ?qa=...&storyboss=1..6 mở thẳng trận boss cốt truyện chương đó (owner 10/11).
+  function qaStoryBattle() {
+    try {
+      const q = new URLSearchParams(location.search);
+      const n = Number(q.get('storyboss'));
+      if (!q.get('qa') || !(n >= 1 && n <= 6)) return;
+      const go = () => {
+        if (typeof P !== 'object' || !P || !P.heroes || typeof runBattle !== 'function') { setTimeout(go, 800); return; }
+        setTimeout(() => {
+          try { chapterBattleSequence(n - 1); ST.mode = 'campaign'; ST.chapterIdx = n - 1; runBattle('lt_seal_' + (n - 1) + '_17', () => {}); } catch (e) {}
+        }, 2500);
+      };
+      go();
+    } catch (e) {}
+  }
   patchData();
   expandSeals();
   boostCompete();
   paintBrand();
+  qaStoryBattle();
 
   const login = document.getElementById('hvLoginRoot');
   if (login && !login.querySelector('.hv-lore-title')) {
