@@ -269,20 +269,37 @@
     if (!huntVfxImages[src]) { const im = new Image(); im.decoding = 'async'; im.src = src; huntVfxImages[src] = im; }
     return huntVfxImages[src];
   }
-  function drawHuntVfx(ctx, slug, key, p, c) {
-    const spec = HUNT_VFX[slug] && HUNT_VFX[slug][key];
-    if (!spec || !(p > 0) || p >= 1) return;
+  // Noc phun toi 6 vi tri doi hinh nguoi choi (owner 10/11), ve bang clip Flow.
+  function huntVfxTargets(boss, units) {
+    const list = (Array.isArray(units) ? units : []).filter(u => u && u !== boss && u.team !== boss.team && (u.hp || 0) > 0 && Number.isFinite(u.x) && Number.isFinite(u.y));
+    return list.slice(0, 6);
+  }
+  function drawHuntVfxTargets(ctx, unit, units) {
+    const st = unit && unit.__hvVfx;
+    if (!st) return;
+    const spec = HUNT_VFX[st.slug] && HUNT_VFX[st.slug][st.key];
+    if (!spec) return;
     const v = spec.clip, img = huntVfxImage(v.src);
     if (!img.complete || !img.naturalWidth) return;
-    const f = Math.max(0, Math.min(v.frames - 1, Math.floor(p * v.frames)));
-    const h = c.cellH * 0.9 * spec.scale, w = h * v.cellW / v.cellH;
+    const mobile = typeof innerWidth === "number" && innerWidth < 600;
+    const h = (mobile ? 120 : 160) * spec.scale, w = h * v.cellW / v.cellH;
+    const targets = huntVfxTargets(unit, units);
+    const vs = window.__HVBossStats || (window.__HVBossStats = { draws: 0, fails: 0 });
+    vs.vfx = (vs.vfx || 0) + 1; vs.vfxTargets = targets.length; vs.vfxKey = st.key;
     ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    // dat truoc mat boss (boss quay trai), ngang tam nguoi
-    const cx = -c.cellW * 0.55, cy = -c.cellH * 0.48;
-    ctx.drawImage(img, (f % v.cols) * v.cellW, Math.floor(f / v.cols) * v.cellH, v.cellW, v.cellH, cx - w / 2, cy - h / 2, w, h);
+    ctx.globalCompositeOperation = "lighter";
+    targets.forEach((t, i) => {
+      const p = st.p - i * 0.035;               // phun lan luot tung o
+      if (!(p > 0) || p >= 1) return;
+      const f = Math.max(0, Math.min(v.frames - 1, Math.floor(p * v.frames)));
+      ctx.drawImage(img, (f % v.cols) * v.cellW, Math.floor(f / v.cols) * v.cellH, v.cellW, v.cellH,
+        t.x - w / 2, t.y - 80 - h / 2, w, h);
+    });
     ctx.restore();
   }
+
+  // Tat VFX ve bang code cua engine cho boss da co VFX clip (goi tu battle.html).
+  window.honVietHuntSkipFx = function (actor) { return !!(actor && HUNT_VFX[bossSlug(actor)]); };
 
   function drawHuntAnim(ctx, unit, time, form) {
     const slug = bossSlug(unit);
@@ -312,7 +329,7 @@
     stats.draws += 1;
     stats.lastKey = pick.key;
     ctx.drawImage(img, (frame % c.cols) * c.cellW, Math.floor(frame / c.cols) * c.cellH, c.cellW, c.cellH, -c.pivot, -c.foot, c.cellW, c.cellH);
-    if (!pick.loop) drawHuntVfx(ctx, slug, pick.key, Math.max(0, Math.min(1, pick.hold ? pick.t / c.durationMs : pick.p)), c);
+    unit.__hvVfx = pick.loop ? null : { slug, key: pick.key, p: Math.max(0, Math.min(1, pick.hold ? pick.t / c.durationMs : pick.p)) };
     ctx.restore();
     return true;
   }
@@ -342,6 +359,7 @@
       drawHuntFallback(context, unit, time, form);
     }
     context.restore();
+    drawHuntVfxTargets(context, unit, hooks && hooks.units);
     if (form !== "crystal") {
       context.save();
       context.globalAlpha = alive ? 0.95 : 0.4;
