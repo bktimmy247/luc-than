@@ -27,6 +27,7 @@
     // Boss cốt truyện có animation clip (owner 10/11).
     if (/Sơn Tặc Đầu Đảng/.test(String(unit.name || ""))) return "story_boss";
     if (/Hộ Pháp Ba Đầu/.test(String(unit.name || ""))) return "story_boss";
+    if (/Thủy Trại Chúa|Cua Hoàng Đế|Hương Chủ|Giám Đốc Máy Ấp Mơ|Thiên Ảnh|Người Gác Mộng|^Khaos/.test(String(unit.name || "")) && sid.indexOf("huntboss") < 0) return "story_boss";
     if (sid === "huntboss" || sid.indexOf("huntboss") >= 0) {
       const name = String(unit.name || "");
       if (name.indexOf("Nhện") >= 0) return "nhen_det_ac_mong";
