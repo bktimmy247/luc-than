@@ -352,13 +352,17 @@
     return Math.max(1, Math.round(Number(n || 0) * m));
   }
 
+  // Owner 10/11: boss cốt truyện KHÔNG được mạnh bằng boss thế giới (Săn Boss).
+  // Trần máu = 60% máu boss Săn Boss cùng chương (45000 x (1 + 0.35 x chương)).
+  const STORY_BOSS_HP_RATIO = 0.6;
+  function storyBossHpCap(ch) { return Math.round(45000 * (1 + 0.35 * ch) * STORY_BOSS_HP_RATIO); }
   function cloneWave(foes, ch, stage, tag) {
     const m = 1 + ch * 0.22 + stage * 0.05;
     return (foes || []).map((f, i) => ({
       ...f,
       id: tag + '_' + i,
       stats: {
-        hp: mul(f.stats && f.stats.hp, m),
+        hp: Math.min(mul(f.stats && f.stats.hp, m), storyBossHpCap(ch)),
         atk: mul(f.stats && f.stats.atk, m),
         def: mul(f.stats && f.stats.def, m * 0.92),
         spd: (f.stats && f.stats.spd) || 90
