@@ -284,14 +284,26 @@
     if (!huntVfxImages[src]) { const im = new Image(); im.decoding = 'async'; im.src = src; huntVfxImages[src] = im; }
     return huntVfxImages[src];
   }
-  // Noc phun toi 6 vi tri doi hinh nguoi choi (owner 10/11), ve bang clip Flow.
-  function huntVfxTargets(boss, units) {
+  // Đòn thường (atk) chỉ trúng ĐÚNG 1 mục tiêu boss đang đánh (owner 10/11).
+  // Tuyệt kỹ (ultimate) hoặc kỹ năng có cờ AoE (aoe/aoeBurn/aoeDebuff) mới phun cả đội.
+  function huntVfxTargets(boss, units, target, key, aoe) {
     const list = (Array.isArray(units) ? units : []).filter(u => u && u !== boss && u.team !== boss.team && (u.hp || 0) > 0 && Number.isFinite(u.x) && Number.isFinite(u.y));
+    if (key !== 'ultimate' && !aoe) {
+      const direct = target && target !== boss && target.team !== boss.team && (target.hp || 0) > 0 && Number.isFinite(target.x) && Number.isFinite(target.y) ? target : null;
+      if (direct) return [direct];
+      // Không có dữ liệu mục tiêu (bản build cũ): lấy tướng còn sống gần boss nhất.
+      let best = null, bestD = Infinity;
+      for (const u of list) {
+        const dx = u.x - boss.x, dy = u.y - boss.y, d = dx * dx + dy * dy;
+        if (d < bestD) { bestD = d; best = u; }
+      }
+      return best ? [best] : [];
+    }
     return list.slice(0, 6);
   }
   // Vi tri mieng ran trong o atlas (ti le 0..1). Chinh o day neu lech.
   const HUNT_MOUTH = { x: 0.14, y: 0.30, dx: -0.12, dy: -0.72 };
-  function drawHuntVfxTargets(ctx, unit, units) {
+  function drawHuntVfxTargets(ctx, unit, units, target, aoe) {
     const st = unit && unit.__hvVfx;
     if (!st) return;
     const spec = HUNT_VFX[st.slug] && HUNT_VFX[st.slug][st.key];
@@ -302,7 +314,7 @@
     // mieng ran theo dang dung idle (khong theo o atlas atk vi o ATK keo dai ngang)
     const H = ((typeof innerWidth === "number" && innerWidth < 600) ? 200 : 270) * depth;
     const ox = unit.x + HUNT_MOUTH.dx * H, oy = unit.y + HUNT_MOUTH.dy * H;
-    const targets = huntVfxTargets(unit, units);
+    const targets = huntVfxTargets(unit, units, target, st.key, aoe);
     const vs = window.__HVBossStats || (window.__HVBossStats = { draws: 0, fails: 0 });
     vs.vfx = (vs.vfx || 0) + 1; vs.vfxTargets = targets.length; vs.vfxKey = st.key; vs.mouth = [Math.round(ox), Math.round(oy)]; vs.boss = [Math.round(unit.x), Math.round(unit.y), +depth.toFixed(3)]; vs.tg = targets.map(q => [Math.round(q.x), Math.round(q.y)]); try { const m = ctx.getTransform(); vs.tf = [m.a, m.d, m.e, m.f].map(n => +n.toFixed(2)); } catch (e) {}
     ctx.save();
@@ -394,7 +406,7 @@
       drawHuntFallback(context, unit, time, form);
     }
     context.restore();
-    drawHuntVfxTargets(context, unit, hooks && hooks.units);
+    drawHuntVfxTargets(context, unit, hooks && hooks.units, (hooks && hooks.target) || unit.actionTarget || null, !!(hooks && hooks.aoe));
     if (form !== "crystal") {
       context.save();
       context.globalAlpha = alive ? 0.95 : 0.4;
