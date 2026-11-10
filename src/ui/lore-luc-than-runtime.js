@@ -432,6 +432,12 @@
             ? templates[templates.length - 1]
             : (regularTemplates[s % Math.max(1, regularTemplates.length)] || fallback);
           DATA.encounters[id] = cloneWave(src, ch, s, id);
+          // Chuong 5 (Thien Anh) khong co boss trong du lieu goc -> them boss o tran cuoi.
+          if (ch === 4 && s === SEAL_STAGES - 1 && !DATA.encounters[id].some(f => /Thiên Ảnh/.test(f.name || ''))) {
+            const m = 1 + ch * 0.22 + s * 0.05;
+            DATA.encounters[id].splice(1, 0, { id: id + '_boss', name: 'Thiên Ảnh Hắc Liên', col: '#5a3a7a', row: 'front',
+              stats: { hp: mul(14000, m), atk: mul(260, m), def: mul(110, m * 0.92), spd: 96 }, skill: null });
+          }
         }
         out.push(id);
       }
@@ -547,12 +553,31 @@
       let tries = 0;
       const go = () => {
         tries++;
-        const ready = typeof P === 'object' && P && P.heroes && typeof runBattle === 'function' && typeof chapterBattleSequence === 'function'
-          && !document.getElementById('hvLoginRoot')?.offsetParent && !document.getElementById('hvBoot');
-        if (!ready) { if (tries < 120) setTimeout(go, 1000); return; }
+        const boot = document.getElementById('hvBoot');
+        const login = document.getElementById('hvLoginRoot');
+        const st = {
+          tries,
+          P: typeof P === 'object' && !!P && !!P.heroes,
+          rb: typeof runBattle === 'function',
+          seq: typeof chapterBattleSequence === 'function',
+          login: !!(login && login.offsetParent),
+          boot: !!(boot && boot.offsetParent && getComputedStyle(boot).display !== 'none')
+        };
+        window.__qaBossDbg = st;
+        const ready = st.P && st.rb && st.seq && !st.login && !st.boot;
+        if (!ready) { if (tries < 180) setTimeout(go, 1000); return; }
         chapterBattleSequence(ch);
         if (typeof ST === 'object') { ST.mode = 'campaign'; ST.chapterIdx = ch; }
-        runBattle('lt_seal_' + ch + '_5', () => { if (typeof navTo === 'function') navTo('hub'); });
+        // QA: doi hinh rong thi khong vao tran duoc -> tu dien 5 tuong dau.
+        try {
+          if (typeof P === 'object' && P && Array.isArray(P.squad) && P.squad.length < 1 && typeof DATA === 'object' && DATA.heroes) {
+            P.squad = Object.keys(DATA.heroes).slice(0, 5);
+          }
+        } catch (e) {}
+        const bid = 'lt_seal_' + ch + '_17';
+        window.__qaBossDbg = Object.assign({}, window.__qaBossDbg, { fired: bid, enc: !!(DATA.encounters && DATA.encounters[bid]) });
+        try { runBattle(bid, () => { if (typeof navTo === 'function') navTo('hub'); }); }
+        catch (e) { window.__qaBossDbg.err = String(e).slice(0, 200); }
       };
       setTimeout(go, 2500);
     } catch (e) {}

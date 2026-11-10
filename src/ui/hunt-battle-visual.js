@@ -206,6 +206,11 @@
   // Mỗi boss Săn Boss có bộ animation riêng. Boss nhận theo tên hiển thị
   // (tên do lớp lore đặt); boss chưa có atlas thì rơi về ảnh tĩnh.
   const BOSS_SLUGS = [
+    [/Cua Hoàng Đế/i, 'thuy-trai-chua'],
+    [/Giám Đốc Máy Ấp Mơ/i, 'huong-chu-luyen-dan'],
+    [/Người Gác Mộng/i, 'khaos'],
+    [/Thiên Ảnh/i, 'thien-anh'],
+    [/Thủy Trại/i, 'thuy-trai-chua'],
     [/Khaos/i, 'khaos'],
     [/Hương Chủ/i, 'huong-chu-luyen-dan'],
     [/Thiên Ảnh/i, 'thien-anh'],
