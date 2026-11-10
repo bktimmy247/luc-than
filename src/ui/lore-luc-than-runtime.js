@@ -526,13 +526,38 @@
         if (typeof P !== 'object' || !P || !P.heroes || typeof runBattle !== 'function') { setTimeout(go, 800); return; }
         setTimeout(() => {
           try { chapterBattleSequence(n - 1); ST.mode = 'campaign'; ST.chapterIdx = n - 1; runBattle('lt_seal_' + (n - 1) + '_17', () => {}); } catch (e) {}
-        }, 2500);
+        }, 14000);
       };
       go();
     } catch (e) {}
   }
   patchData();
   expandSeals();
+
+  // QA (owner 10/11): ?qa=...&qaBoss=son-tac|ho-phap|thuy-trai|huong-chu|thien-anh|khaos
+  // -> vào thẳng trận boss cốt truyện của chương đó (chỉ khi có qa=).
+  (function qaBossJump() {
+    try {
+      const qs = new URLSearchParams(location.search);
+      const key = qs.get('qaBoss');
+      if (!qs.has('qa') || !key) return;
+      const CH = { 'son-tac': 0, 'ho-phap': 1, 'thuy-trai': 2, 'huong-chu': 3, 'thien-anh': 4, 'khaos': 5 };
+      const ch = CH[key];
+      if (ch === undefined) return;
+      let tries = 0;
+      const go = () => {
+        tries++;
+        const ready = typeof P === 'object' && P && P.heroes && typeof runBattle === 'function' && typeof chapterBattleSequence === 'function'
+          && !document.getElementById('hvLoginRoot')?.offsetParent && !document.getElementById('hvBoot');
+        if (!ready) { if (tries < 120) setTimeout(go, 1000); return; }
+        chapterBattleSequence(ch);
+        if (typeof ST === 'object') { ST.mode = 'campaign'; ST.chapterIdx = ch; }
+        runBattle('lt_seal_' + ch + '_5', () => { if (typeof navTo === 'function') navTo('hub'); });
+      };
+      setTimeout(go, 2500);
+    } catch (e) {}
+  })();
+
   boostCompete();
   paintBrand();
   qaStoryBattle();
