@@ -274,6 +274,8 @@
     const list = (Array.isArray(units) ? units : []).filter(u => u && u !== boss && u.team !== boss.team && (u.hp || 0) > 0 && Number.isFinite(u.x) && Number.isFinite(u.y));
     return list.slice(0, 6);
   }
+  // Vi tri mieng ran trong o atlas (ti le 0..1). Chinh o day neu lech.
+  const HUNT_MOUTH = { x: 0.14, y: 0.30, dx: -0.12, dy: -0.72 };
   function drawHuntVfxTargets(ctx, unit, units) {
     const st = unit && unit.__hvVfx;
     if (!st) return;
@@ -281,19 +283,29 @@
     if (!spec) return;
     const v = spec.clip, img = huntVfxImage(v.src);
     if (!img.complete || !img.naturalWidth) return;
-    const mobile = typeof innerWidth === "number" && innerWidth < 600;
-    const h = (mobile ? 120 : 160) * spec.scale, w = h * v.cellW / v.cellH;
+    const depth = 0.83 + ((unit.y || 520) - 290) / 1500;
+    // mieng ran theo dang dung idle (khong theo o atlas atk vi o ATK keo dai ngang)
+    const H = ((typeof innerWidth === "number" && innerWidth < 600) ? 200 : 270) * depth;
+    const ox = unit.x + HUNT_MOUTH.dx * H, oy = unit.y + HUNT_MOUTH.dy * H;
     const targets = huntVfxTargets(unit, units);
     const vs = window.__HVBossStats || (window.__HVBossStats = { draws: 0, fails: 0 });
-    vs.vfx = (vs.vfx || 0) + 1; vs.vfxTargets = targets.length; vs.vfxKey = st.key;
+    vs.vfx = (vs.vfx || 0) + 1; vs.vfxTargets = targets.length; vs.vfxKey = st.key; vs.mouth = [Math.round(ox), Math.round(oy)]; vs.boss = [Math.round(unit.x), Math.round(unit.y), +depth.toFixed(3)]; vs.tg = targets.map(q => [Math.round(q.x), Math.round(q.y)]); try { const m = ctx.getTransform(); vs.tf = [m.a, m.d, m.e, m.f].map(n => +n.toFixed(2)); } catch (e) {}
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    targets.forEach((t, i) => {
-      const p = st.p - i * 0.035;               // phun lan luot tung o
+    targets.forEach((tg, i) => {
+      const p = st.p - i * 0.03;                 // phun lan luot
       if (!(p > 0) || p >= 1) return;
       const f = Math.max(0, Math.min(v.frames - 1, Math.floor(p * v.frames)));
-      ctx.drawImage(img, (f % v.cols) * v.cellW, Math.floor(f / v.cols) * v.cellH, v.cellW, v.cellH,
-        t.x - w / 2, t.y - 80 - h / 2, w, h);
+      const tx = tg.x, ty = tg.y - 70;
+      const dx = tx - ox, dy = ty - oy, len = Math.hypot(dx, dy);
+      if (len < 10) return;
+      // clip phun tu PHAI sang TRAI: dau phun (mep phai) dat tai mieng, keo dai toi muc tieu
+      const w = len * 1.08, h = Math.min(w * v.cellH / v.cellW, 150) * spec.scale;
+      ctx.save();
+      ctx.translate(ox, oy);
+      ctx.rotate(Math.atan2(dy, dx) - Math.PI);
+      ctx.drawImage(img, (f % v.cols) * v.cellW, Math.floor(f / v.cols) * v.cellH, v.cellW, v.cellH, -w, -h / 2, w, h);
+      ctx.restore();
     });
     ctx.restore();
   }
@@ -329,7 +341,9 @@
     stats.draws += 1;
     stats.lastKey = pick.key;
     ctx.drawImage(img, (frame % c.cols) * c.cellW, Math.floor(frame / c.cols) * c.cellH, c.cellW, c.cellH, -c.pivot, -c.foot, c.cellW, c.cellH);
-    unit.__hvVfx = pick.loop ? null : { slug, key: pick.key, p: Math.max(0, Math.min(1, pick.hold ? pick.t / c.durationMs : pick.p)) };
+    unit.__hvVfx = pick.loop ? null : { slug, key: pick.key, p: Math.max(0, Math.min(1, pick.hold ? pick.t / c.durationMs : pick.p)),
+      // mieng ran: phia trai-tren cua o (boss quay trai), toa do tuong doi chan
+      mx: (-c.pivot + c.cellW * HUNT_MOUTH.x) * scale, my: (-c.foot + c.cellH * HUNT_MOUTH.y) * scale };
     ctx.restore();
     return true;
   }
