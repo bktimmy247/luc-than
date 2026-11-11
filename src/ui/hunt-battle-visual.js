@@ -423,7 +423,43 @@
     });
     ctx.restore();
   }
+  // Va cham (impact) bang clip frame tai tung muc tieu trung don (owner 11/11: bo hat/chop ve bang code).
+  // Tuyet ky da co lop 'impact' rieng nen khong them lan nua.
+  const hvImpacts = [];
+  window.honVietHuntImpact = function (actor, target) {
+    if (!actor || !target) return;
+    if (String(actor.state) === "ultimate") return;
+    const slug = bossSlug(actor);
+    const spec = HUNT_VFX[slug] || {};
+    const clip = spec.impactClip || HV_KHAOS_IMPACT;
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    hvImpacts.push({ target, t: now, clip, scale: Number(spec.impactScale) || 0.62 });
+    if (hvImpacts.length > 12) hvImpacts.shift();
+  };
+  function drawHuntImpacts(ctx) {
+    if (!hvImpacts.length) return;
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (let i = hvImpacts.length - 1; i >= 0; i--) {
+      const it = hvImpacts[i], v = it.clip, img = huntVfxImage(v.src);
+      const dur = Math.min(Number(v.durationMs) || 900, 900);
+      const local = now - it.t;
+      if (local > dur) { hvImpacts.splice(i, 1); continue; }
+      if (!img.complete || !img.naturalWidth) continue;
+      const cells = Math.max(1, Number(v.frames) || 1);
+      const f = Math.max(0, Math.min(cells - 1, Math.floor(local / dur * cells)));
+      const tg = it.target;
+      const depth = 0.83 + ((tg.y || 520) - 290) / 1500;
+      const h = 190 * it.scale * depth, w = h * v.cellW / v.cellH;
+      ctx.globalAlpha = 1;
+      ctx.drawImage(img, (f % v.cols) * v.cellW, Math.floor(f / v.cols) * v.cellH, v.cellW, v.cellH,
+        tg.x - w / 2, (tg.y - 50 * depth) - h / 2, w, h);
+    }
+    ctx.restore();
+  }
   function drawHuntVfxTargets(ctx, unit, units, target, aoe) {
+    drawHuntImpacts(ctx);
     const st = unit && unit.__hvVfx;
     if (!st) return;
     const spec = HUNT_VFX[st.slug] && HUNT_VFX[st.slug][st.key];

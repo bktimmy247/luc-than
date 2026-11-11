@@ -4447,9 +4447,12 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     qaGodHold(target);
     if(amount>0){const ar=intelUnit(actor),tr=intelUnit(target);if(ar)ar.damage+=amount;if(tr)tr.damageTaken+=amount; if(!REFERENCE_SIMPLE)applyAdaptiveEnemyOnHit(actor,target,amount);if(!REFERENCE_SIMPLE&&state.bossPhase?.bossId===actor?.id){const drain=Math.min(Core.bossPhaseEnergyDrain(state.bossPhase.phase,actor,tacticalAction),Math.max(0,Number(target.energy)||0));if(drain>0){target.energy=Math.max(0,target.energy-drain);addFloater(target,`PHÁ NHỊP −${drain} NỘ`,"#e5b8ff",true);}}}
     gainEnergy(target,Math.max(4,Math.min(12,Math.round(amount/Math.max(1,target.maxHp)*60))));
-    target.flashUntil = performance.now() + motionDuration(170);
+    // owner 11/11: boss co clip -> va cham bang clip frame (Flow), khong hat/chop ve bang code.
+    const hvClipBoss = typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor);
+    if (!hvClipBoss) target.flashUntil = performance.now() + motionDuration(170);
     if(amount>0) addFloater(target, critical?`BẠO KÍCH −${amount}`:`−${amount}`, critical ? COMBAT_PRESENTATION_STANDARD.colors.critical : COMBAT_PRESENTATION_STANDARD.colors.damage, critical);
-    burst(target.x, target.y, options.color || actor.accent, critical ? 25 : 15);
+    if (hvClipBoss) { if (typeof honVietHuntImpact === "function") honVietHuntImpact(actor, target); }
+    else burst(target.x, target.y, options.color || actor.accent, critical ? 25 : 15);
     cameraShake = Math.max(cameraShake, critical ? 10 : 5);
     tone(critical ? 105 : 135, critical ? 0.16 : 0.09, "square", 0.035);
     if (target.hp <= 0) {
