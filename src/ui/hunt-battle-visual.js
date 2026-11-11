@@ -417,6 +417,7 @@
         const w = h * v.cellW / v.cellH;
         const alpha = layer.alpha == null ? 1 : Number(layer.alpha);
         ctx.globalAlpha = Math.max(0, Math.min(1, Number.isFinite(alpha) ? alpha : 1));
+        console.log('[HVLAYER', layer.name, Math.round(px), Math.round(py), Math.round(w), Math.round(h), img.complete);
         ctx.drawImage(img, (f % v.cols) * v.cellW, Math.floor(f / v.cols) * v.cellH, v.cellW, v.cellH,
           px - w / 2, py - h / 2, w, h);
       });
