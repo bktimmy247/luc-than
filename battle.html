@@ -4451,8 +4451,8 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     const hvClipBoss = typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor);
     if (!hvClipBoss) target.flashUntil = performance.now() + motionDuration(170);
     if(amount>0) addFloater(target, critical?`BẠO KÍCH −${amount}`:`−${amount}`, critical ? COMBAT_PRESENTATION_STANDARD.colors.critical : COMBAT_PRESENTATION_STANDARD.colors.damage, critical);
-    if (hvClipBoss) { if (typeof honVietHuntImpact === "function") honVietHuntImpact(actor, target); }
-    else burst(target.x, target.y, options.color || actor.accent, critical ? 25 : 15);
+    if (hvClipBoss) { if (typeof honVietHuntImpact === "function") honVietHuntImpact(actor, target); } else
+    burst(target.x, target.y, options.color || actor.accent, critical ? 25 : 15);
     cameraShake = Math.max(cameraShake, critical ? 10 : 5);
     tone(critical ? 105 : 135, critical ? 0.16 : 0.09, "square", 0.035);
     if (target.hp <= 0) {
