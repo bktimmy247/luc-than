@@ -417,7 +417,7 @@
         const w = h * v.cellW / v.cellH;
         const alpha = layer.alpha == null ? 1 : Number(layer.alpha);
         ctx.globalAlpha = Math.max(0, Math.min(1, Number.isFinite(alpha) ? alpha : 1));
-        console.log('[HVLAYER', layer.name, Math.round(px), Math.round(py), Math.round(w), Math.round(h), img.complete);
+        console.log('[HVLAYER', layer.name, Math.round(px), Math.round(py));
         ctx.drawImage(img, (f % v.cols) * v.cellW, Math.floor(f / v.cols) * v.cellH, v.cellW, v.cellH,
           px - w / 2, py - h / 2, w, h);
       });
@@ -524,6 +524,7 @@
     const keepVfx = !!(prevVfx && prevSpec && Array.isArray(prevSpec.layers)
       && Number(prevVfx.started) > 0
       && (now - Number(prevVfx.started)) < prevTotal + 150);
+    console.log('[HVFXPICK', slug, pick.key);
     unit.__hvVfx = pick.loop ? (keepVfx ? prevVfx : null) : { slug, key: pick.key,
       started: Number(pick.started) || now, span: Number(pick.span) || 0,
       p: Math.max(0, Math.min(1, pick.hold ? pick.t / c.durationMs : pick.p)),

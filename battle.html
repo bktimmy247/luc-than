@@ -4212,6 +4212,8 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     cameraShake = Math.max(cameraShake, REDUCED_MOTION ? 0 : 3 + level * 8);
     cameraFlash = Math.max(cameraFlash, REDUCED_MOTION ? 0 : 0.08 + level * 0.18);
     cameraFlashColor = action === "ultimate" ? "255,218,126" : actor.team === TEAM_PLAYER ? "255,239,205" : "255,185,168";
+    // owner 11/11: boss co clip VFX -> chi rung, khong chop, khong vong tron ve bang code.
+    if (typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor)) { cameraFlash = 0; return; }
     combatEffects.push({
       kind: action === "ultimate" ? "ultimateImpact" : "impactRing",
       actorX: actor.x,
@@ -5037,7 +5039,9 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
       }
 
       const releaseDuration = weaponFlightDuration(actor);
-      setUnitState(actor, "attack", TIMING.windup + releaseDuration);
+      // owner 11/11: boss co clip VFX can state "ultimate" de ve dung clip + 4 lop tuyet ky (truoc day luon "attack").
+      const hvUltState = action === "ultimate" && typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor);
+      setUnitState(actor, hvUltState ? "ultimate" : "attack", TIMING.windup + releaseDuration);
       setStatus(`${actor.name} ${weaponReleaseLabel(actor)}`);
       dom.phaseLabel.textContent = action === "ultimate" ? "Tuyệt kỹ • Xuất chiêu" : "Xuất chiêu";
       queueChargeEffect(actor, action);
