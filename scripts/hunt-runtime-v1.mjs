@@ -118,6 +118,7 @@ if (existsSync(battleTarget)) {
       [/function queueChargeEffect\(actor, action\) \{/, 'function queueChargeEffect(actor, action) { if (typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor)) return;'],
       // owner 11/11: boss co clip phai vao state "ultimate" khi tung tuyet ky (engine cu luon dat "attack") -> 4 lop clip moi chay.
       [/setUnitState\(actor, "attack", TIMING\.windup \+ releaseDuration\);/, 'setUnitState(actor, (action === "ultimate" && typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor)) ? "ultimate" : "attack", TIMING.windup + releaseDuration);'],
+      // QA qaUlti=1: boss co clip luon tung tuyet ky (decideAi bi patch auto-skill chen truoc nen ep tai day).
       // owner 11/11: chi rung, khong chop, khong vong tron ve bang code cho boss co clip.
       [/function triggerImpactPresentation\(actor, target, action\) \{\s*if \(!actor\) return;/, 'function triggerImpactPresentation(actor, target, action) { if (!actor) return; if (typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor)) { cameraShake = Math.max(cameraShake, REDUCED_MOTION ? 0 : (action === "ultimate" ? 11 : 4)); return; }'],
     ];
