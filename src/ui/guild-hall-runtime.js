@@ -29,7 +29,6 @@
   document.body.append(root);
 
   const TILES = [
-    { id: 'clan', name: 'Gia Tộc', img: 'assets/ui/guild/tiles/gia-toc.jpg' },
     { id: 'tech', name: 'Võ Đường', img: 'assets/ui/guild/tiles/vo-duong.jpg' },
     { id: 'shop', name: 'Kho Bảo', img: 'assets/ui/guild/tiles/kho-bao.jpg' },
     { id: 'boss', name: 'Hổ Trấn', img: 'assets/ui/guild/tiles/ho-tran.jpg' },
@@ -64,7 +63,7 @@
         <div class="row"><button type="button" data-gact="list">Danh sách bang</button></div>`;
       ranks.innerHTML = '';
       city.innerHTML = (typeof GUILDS !== 'undefined' ? GUILDS : []).map(x =>
-        `<button type="button" class="hv-gtile" data-gact="join:${x.id}"><img src="assets/ui/guild/tiles/gia-toc.jpg" alt=""><b>${x.ic} ${x.name}</b></button>`
+        `<button type="button" class="hv-gtile" data-gact="join:${x.id}"><img src="assets/ui/guild/tiles/chien-dich.jpg" alt=""><b>${x.ic} ${x.name}</b></button>`
       ).join('');
       return;
     }
@@ -136,7 +135,6 @@
   }
 
   function openTile(id) {
-    if (id === 'clan') { navTo('clan'); return; }
     if (id === 'tech') openSheet('Võ Đường', htmlTech());
     if (id === 'shop' || id === 'honor') openSheet('Bang Thương', htmlShop());
     if (id === 'boss') openSheet('Hổ Trấn', htmlBoss());
