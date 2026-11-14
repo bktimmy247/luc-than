@@ -1,0 +1,42 @@
+/* Le Hoi / Su kien - mau B owner chot 13/11: danh sach bang-ron doc.
+   Khung, minh hoa, nut va ruy-bang la asset gen tu GPT (assets/ui/festival/ink/*.webp); CSS chi xep dong va dat chu. */
+#hvFestivalRoot.hv-city #hvFestCity{
+  display:flex!important;flex-direction:column!important;gap:10px!important;
+  position:static!important;width:100%!important;padding:8px 10px calc(14px + env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;overflow-y:auto!important;height:auto!important;background:transparent!important;
+}
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile{
+  position:relative!important;display:block!important;flex:0 0 auto!important;
+  width:100%!important;max-width:none!important;height:auto!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+  padding:0!important;overflow:visible!important;
+}
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile[data-fcity="lamp"]{background:url(assets/ui/festival/ink/lamp.webp) center/100% 100% no-repeat!important}
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile[data-fcity="wheel"]{background:url(assets/ui/festival/ink/wheel.webp) center/100% 100% no-repeat!important}
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile[data-fcity="chest"]{background:url(assets/ui/festival/ink/chest.webp) center/100% 100% no-repeat!important}
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile>img{display:none!important}
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile>b{
+  position:absolute!important;left:50%!important;right:6%!important;top:20%!important;bottom:auto!important;
+  margin:0!important;text-align:left!important;color:#8a1a12!important;
+  font:900 clamp(15px,4.4vw,20px)/1.1 Georgia,serif!important;letter-spacing:.01em;
+  text-shadow:0 1px 0 rgba(255,246,214,.9)!important;white-space:normal!important;
+}
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile>small{
+  position:absolute!important;left:50%!important;right:8%!important;top:44%!important;
+  text-align:left!important;color:#5b442a!important;font:600 clamp(10px,2.8vw,12.5px)/1.35 inherit!important;
+  white-space:normal!important;
+}
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile>i.hv-fest-ribbon{
+  position:absolute!important;left:50%!important;right:auto!important;top:8%!important;
+  padding:2px 9px;border-radius:999px;font-style:normal;font-weight:800;
+  font-size:clamp(9px,2.5vw,11px);color:#ffe9b0;background:rgba(74,18,8,.86);
+  border:1px solid rgba(232,193,105,.65);white-space:nowrap;
+}
+/* man dang mo 1 su kien: giu nguyen khung cu, chi an thanh tieu de trung */
+#hvFestivalRoot.hv-city.is-tile-open #hvFestCity{display:none!important}
+
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile[data-fcity="lamp"]{aspect-ratio:720/290}
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile[data-fcity="wheel"]{aspect-ratio:720/297}
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile[data-fcity="chest"]{aspect-ratio:720/308}
+
+#hvFestivalRoot.hv-city #hvFestCity .hv-ftile::after{content:'Tham gia';position:absolute;left:56%;width:30%;top:78%;color:#ffe9bd;font-weight:900;font-size:clamp(12px,3.5vw,16px);text-align:center;text-shadow:0 1px 2px #490b06;pointer-events:none}

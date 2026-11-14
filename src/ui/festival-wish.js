@@ -10,7 +10,7 @@
   const current = () => (typeof freeShardTarget === 'function' ? freeShardTarget() : P.wishHero);
 
   const initials = name => String(name || '?').split(/\s+|—/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  function scrollKey() { const id = current(); return [id, P.wishHero || '', id ? stars(id) : 0, id ? (P.shards[id] || 0) : 0].join('|'); }
+  function scrollKey() { const id = current(); const hd = P.hoadang || {}; return [id, P.wishHero || '', id ? stars(id) : 0, id ? (P.shards[id] || 0) : 0, hd.count || 0, hd.theme || '', hd.marks || 0].join('|'); }
   function scrollHtml() {
     const id = current();
     const h = id && DATA.heroes[id];
@@ -46,6 +46,25 @@
     </div></div>`;
   }
 
+
+  // Owner 2026-11-14: màn Hoa Đăng dựng đúng mẫu 3 đã duyệt (nền/nút cắt từ ảnh mẫu GPT), không dùng giao diện cũ.
+  const THEMES = [['ankhang', 31.1], ['duyenpho', 42.2], ['khailo', 54.1]];
+  function inkHtml() {
+    const hd = P.hoadang || {};
+    const per = (typeof HOADANG_PER_DAY === 'number' && HOADANG_PER_DAY) || (typeof HOADANG === 'object' && HOADANG.perDay) || 5;
+    const used = Math.min(hd.count || 0, per);
+    const theme = hd.theme || 'ankhang';
+    const marks = hd.marks || 0;
+    const next = [3, 7, 12].find(n => n > marks) || 12;
+    const plates = THEMES.map(([id, top]) => `<button type="button" class="hv-hd-theme${theme === id ? ' is-on' : ''}" data-hd-theme="${id}" style="top:${top}%" aria-label="${id}"></button>`).join('');
+    return `<div class="hv-hd" data-hd-ink>
+      <img class="hv-hd-bg" src="${A}hoadang-bg.webp" alt="">
+      <div class="hv-hd-status">Hôm nay <b>${used}/${per}</b> đèn${used === 0 ? ' · đèn đầu miễn phí' : ''} · Lễ Ấn <b>${marks}</b>/${next}</div>
+      ${plates}
+      <button type="button" class="hv-hd-release" data-hd-release ${used >= per ? 'disabled' : ''} aria-label="Thả Hoa Đăng"></button>
+      <div class="hv-hd-wishslot" data-hd-wishslot></div>
+    </div>`;
+  }
   function mount() {
     watch();
     const root = (document.getElementById('hvFestivalRoot') || document.getElementById('festivalBody'));
@@ -56,7 +75,22 @@
     root.querySelectorAll('[data-wish-root]').forEach(n => { if (!host || n.parentElement !== host || n.dataset.wishKey !== want) n.remove(); });
     if (!host || host.querySelector('[data-wish-root]')) return;
     host.classList.add('hv-wish-host');
-    host.insertAdjacentHTML('beforeend', scrollHtml());
+    host.classList.add('hv-hd-host');
+    host.querySelectorAll('[data-hd-ink]').forEach(n => n.remove());
+    host.insertAdjacentHTML('beforeend', inkHtml());
+    const slot = host.querySelector('[data-hd-wishslot]');
+    (slot || host).insertAdjacentHTML('beforeend', scrollHtml());
+    host.querySelectorAll('[data-hd-theme]').forEach(b => b.addEventListener('click', ev => {
+      ev.stopPropagation();
+      if (typeof setLanternTheme === 'function') setLanternTheme(b.dataset.hdTheme);
+      mount();
+    }));
+    const rel = host.querySelector('[data-hd-release]');
+    if (rel) rel.addEventListener('click', ev => {
+      ev.stopPropagation();
+      if (typeof releaseLantern === 'function') releaseLantern();
+      setTimeout(mount, 0);
+    });
     const ob = host.querySelector('[data-wish-open]');
     if (ob) ob.addEventListener('click', ev => { ev.stopPropagation(); openPicker(); });
   }
@@ -67,6 +101,7 @@
     const t = ev.target;
     if (t.closest('[data-fcity]')) { setTimeout(mount, 0); return; }
     if (t.closest('[data-wish-open]')) { openPicker(); return; }
+
     if (t.closest('[data-wish-close]') || t.matches('[data-wish-modal]')) { closePicker(); return; }
     const pick = t.closest('[data-wish-pick]');
     if (pick && typeof setWishHero === 'function') {

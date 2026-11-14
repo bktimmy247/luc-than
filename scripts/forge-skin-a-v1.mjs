@@ -29,6 +29,16 @@ new Function(guildJs);
 html = html.replace(/<style id="hv-guild-ink-css">[\s\S]*?<\/style>\n?/g, '');
 html = html.replace(/<script id="hv-guild-ink-js">[\s\S]*?<\/script>\n?/g, '');
 html = html.replace('</head>', `<style id="hv-guild-ink-css">${guildCss}</style>\n</head>`);
+const festJs = readFileSync(join(process.cwd(), 'src/ui/festival-ink.js'), 'utf8');
+const festCss = readFileSync(join(process.cwd(), 'src/ui/festival-ink.css'), 'utf8').replaceAll('../../assets/', 'assets/');
+new Function(festJs);
+html = html.replace(/<style id="hv-fest-ink-css">[\s\S]*?<\/style>\n?/g, '');
+html = html.replace(/<script id="hv-fest-ink-js">[\s\S]*?<\/script>\n?/g, '');
+html = html.replace('</head>', `<style id="hv-fest-ink-css">${festCss}</style>\n</head>`);
+{
+  const e = html.lastIndexOf('</body>');
+  html = html.slice(0, e) + `<script id="hv-fest-ink-js">${festJs}</script>\n` + html.slice(e);
+}
 const guildSheetCss = readFileSync(join(process.cwd(), 'src/ui/guild-sheet.css'), 'utf8');
 html = html.replace(/<style id="hv-guild-sheet-css">[\s\S]*?<\/style>\n?/g, '');
 html = html.replace('</head>', `<style id="hv-guild-sheet-css">${guildSheetCss}</style>\n</head>`);

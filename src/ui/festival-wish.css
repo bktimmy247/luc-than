@@ -32,3 +32,30 @@
 .hv-wish-ink{display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;color:rgba(60,30,18,.75);font-size:clamp(28px,4vw,54px);letter-spacing:.04em}
 .hv-wish-paper>.hv-wish-ink{position:absolute;inset:8% 0 30% 0}
 .hv-wish-tile-art.hv-wish-ink{font-size:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,250,236,.9),rgba(232,214,178,.6))}
+
+/* Màn Hoa Đăng mẫu 3 */
+.hv-hd-host{position:relative}
+.hv-hd-host>*:not([data-hd-ink]):not(.hv-lamp-sky){display:none!important}
+.hv-fest-panel.hv-wish-host.hv-hd-host{padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+.hv-hd{position:relative;width:min(100%,calc((100vh - 200px) * 1.7778));aspect-ratio:1440/810;margin:0 auto;container-type:inline-size}
+.hv-hd-bg{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:1.2cqw}
+.hv-hd-status{position:absolute;left:39.5%;width:30.5%;top:26.4%;text-align:center;color:#5a2416;font-size:max(10px,1.25cqw);line-height:1.2;white-space:nowrap}
+.hv-hd-status b{color:#9d1c12}
+.hv-hd-theme{position:absolute;left:49.5%;width:16%;height:8.8%;border:0;background:none;padding:0;cursor:pointer;border-radius:1cqw;transition:box-shadow .2s,filter .2s}
+.hv-hd-theme:not(.is-on){filter:none}
+.hv-hd-theme:hover{box-shadow:0 0 0 .25cqw rgba(232,190,96,.55)}
+.hv-hd-theme.is-on{box-shadow:0 0 0 .3cqw #f0c45a,0 0 2.2cqw .4cqw rgba(255,196,80,.75)}
+.hv-hd-theme.is-on::after{content:"";position:absolute;left:-2.4cqw;top:50%;width:1.6cqw;height:1.6cqw;margin-top:-.8cqw;border-radius:50%;background:radial-gradient(circle,#fff3c4,#f0a830 60%,rgba(240,168,48,0) 72%)}
+.hv-hd-release{position:absolute;left:39.2%;top:71.4%;width:31.2%;height:16.7%;border:0;background:none;padding:0;cursor:pointer;border-radius:2cqw;transition:transform .15s,filter .15s}
+.hv-hd-release:hover{filter:brightness(1.12) drop-shadow(0 0 1.2cqw rgba(255,200,90,.6))}
+.hv-hd-release:active{transform:scale(.97)}
+.hv-hd-release:disabled{cursor:default;backdrop-filter:grayscale(1);-webkit-backdrop-filter:grayscale(1)}
+.hv-hd-wishslot{position:absolute;left:70.2%;top:1%;width:28.8%;height:96%}
+.hv-hd-wishslot .hv-wish{position:absolute;inset:0;width:100%;top:0;right:auto;gap:0}
+.hv-hd-wishslot .hv-wish-scroll{width:100%}
+.hv-hd-wishslot .hv-wish-btn{position:absolute;bottom:10%;left:50%;width:62%;transform:translateX(-50%)}
+.hv-hd-wishslot .hv-wish-paper{bottom:17%}
+.hv-hd-wishslot .hv-wish-name{font-size:max(10px,1.5cqw)}
+.hv-hd-wishslot .hv-wish-sub{font-size:max(9px,1.05cqw)}
+
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-hd-host>.hv-fest-log,#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-hd-host>:not([data-hd-ink]):not(.hv-lamp-sky){display:none!important}
