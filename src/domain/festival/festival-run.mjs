@@ -275,7 +275,8 @@ export function rollLanternGrant(theme, rng, pools) {
   if (type === 'gold') return { type: 'gold', qty: val, label: '🪙 ' + val };
   if (type === 'gems') return { type: 'gems', qty: val, label: '💎 ' + val };
   if (type === 'stam') return { type: 'stam', qty: val, label: '⚡ ' + val };
-  const heroId = pickId((pools && pools.all) || [], rng) || pickId((pools && pools.ssr) || [], rng);
+  // Owner 2026-11-14: mảnh Hoa Đăng về Tướng Tâm Nguyện do người chơi chọn.
+  const heroId = (pools && pools.wish) || pickId((pools && pools.all) || [], rng) || pickId((pools && pools.ssr) || [], rng);
   return {
     type: 'shards',
     qty: val,
@@ -376,6 +377,12 @@ function claimMilestones(result) {
       result.toasts.push('🏅 ' + mark.name + ': +🪙' + mark.reward.gold + ' · +💎' + mark.reward.gems);
     }
   }
+  // Owner 2026-11-14: nhận xong mốc cuối thì vòng Lễ Ấn bắt đầu lại.
+  const last = FESTIVAL_MARKS[FESTIVAL_MARKS.length - 1].n;
+  if (result.hoadang.marks >= last && claimed.includes(last)) {
+    result.hoadang.marks -= last;
+    result.hoadang.claimedMarks = [];
+  }
   return got;
 }
 
@@ -413,6 +420,7 @@ export function prepareReleaseLantern(player, opts) {
   }
   const theme = LANTERN_THEMES[hoadang.theme] || LANTERN_THEMES.ankhang;
   const pools = heroPools(args.heroes, args.rosterIds);
+  if (args.wishHero && args.heroes && args.heroes[args.wishHero]) pools.wish = args.wishHero;
   const grant = rollLanternGrant(theme, args.rng, pools);
   const wish = pickId(HOADANG_WISHES, args.rng) || HOADANG_WISHES[0];
   const result = withFest(base, {

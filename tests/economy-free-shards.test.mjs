@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { prepareReleaseLantern, LANTERN_THEMES } from '../src/domain/festival/festival-run.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 function slice(start, end) {
@@ -63,3 +64,19 @@ test('Le An milestones restart after the last one is claimed', () => {
   assert.equal(c.applied.length, 2);
 });
 
+
+test('domain lantern release sends shards to the wish hero (live path)', () => {
+  const heroes = { a: { name: 'A', rarity: 's' }, b: { name: 'B', rarity: 'ssr' } };
+  const player = { gold: 1000, gems: 0, stamina: 0, shards: {}, hoadang: { day: 1, count: 0, theme: 'duyenpho', themesUsed: [], marks: 0, claimedMarks: [], wishLog: [], setClaimed: false } };
+  const r = prepareReleaseLantern(player, { day: 1, heroes, rosterIds: ['a', 'b'], rng: () => 0, stamCap: 120, wishHero: 'b' });
+  assert.equal(r.ok !== false, true);
+  assert.equal(r.grant.type, 'shards');
+  assert.equal(r.grant.heroId, 'b');
+  assert.equal(r.grant.qty, 5);
+  assert.equal(LANTERN_THEMES.duyenpho.weights[0][1], 5);
+});
+
+test('festival wish UI ships GPT assets and is installed by the build', () => {
+  for (const f of ['scroll', 'seal', 'btn-doi']) assert.ok(readFileSync(new URL(`../assets/ui/festival/wish/${f}.webp`, import.meta.url)).length > 1000);
+  assert.match(readFileSync(new URL('../scripts/build-static.mjs', import.meta.url), 'utf8'), /festival-wish-v1\.mjs/);
+});

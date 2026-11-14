@@ -384,3 +384,6 @@ await import('./expedition-concept-v1.mjs');
 
 // Owner 2026-11-11: Lo Ren mau A (anh gpt_image + thanh tien trinh ren).
 await import('./forge-skin-a-v1.mjs');
+
+// Owner 2026-11-14: Tâm Nguyện mẫu 3 (tranh cuộn + ấn trong chi tiết tướng).
+await import('./festival-wish-v1.mjs');

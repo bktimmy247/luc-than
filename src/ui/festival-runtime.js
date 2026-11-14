@@ -57,7 +57,8 @@
       rosterIds: rosterIds(),
       rng: Math.random.bind(Math),
       stamCap: DATA?.daily?.stamCap || FESTIVAL_STAM_CAP,
-      stamina: P.stamina
+      stamina: P.stamina,
+      wishHero: typeof freeShardTarget === 'function' ? freeShardTarget() : (P.wishHero || null)
     };
   }
 
