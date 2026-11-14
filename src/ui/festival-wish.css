@@ -59,3 +59,16 @@
 .hv-hd-wishslot .hv-wish-sub{font-size:max(9px,1.05cqw)}
 
 #hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-hd-host>.hv-fest-log,#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-hd-host>:not([data-hd-ink]):not(.hv-lamp-sky){display:none!important}
+
+/* Màn Hoa Đăng dọc — mẫu dọc 2 */
+.hv-hd.is-portrait{width:min(100%,calc((100vh - 170px) * 0.6255));aspect-ratio:900/1439}
+.hv-hd.is-portrait .hv-hd-status{left:10%;width:80%;top:96.2%;font-size:max(10px,2.6cqw)}
+.hv-hd.is-portrait .hv-hd-seal{top:68.4%;width:23.3%;height:12.9%;border-radius:50%}
+.hv-hd.is-portrait .hv-hd-seal.is-on{box-shadow:0 0 0 .6cqw #f0c45a,0 0 4cqw 1cqw rgba(255,196,80,.8)}
+.hv-hd.is-portrait .hv-hd-seal.is-on::after{display:none}
+.hv-hd.is-portrait .hv-hd-release{left:17.3%;top:85.5%;width:64.7%;height:10%;border-radius:4cqw}
+.hv-hd.is-portrait .hv-hd-wishslot{left:22.5%;top:12.6%;width:52%;height:57%}
+.hv-hd.is-portrait .hv-wish-name{font-size:max(12px,3.4cqw)}
+.hv-hd.is-portrait .hv-wish-sub{font-size:max(10px,2.4cqw)}
+.hv-hd.is-portrait .hv-hd-wishslot .hv-wish-paper{bottom:27%}
+.hv-hd.is-portrait .hv-hd-wishslot .hv-wish-btn{bottom:12%;width:58%}

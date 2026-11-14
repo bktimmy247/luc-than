@@ -10,7 +10,7 @@
   const current = () => (typeof freeShardTarget === 'function' ? freeShardTarget() : P.wishHero);
 
   const initials = name => String(name || '?').split(/\s+|—/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
-  function scrollKey() { const id = current(); const hd = P.hoadang || {}; return [id, P.wishHero || '', id ? stars(id) : 0, id ? (P.shards[id] || 0) : 0, hd.count || 0, hd.theme || '', hd.marks || 0].join('|'); }
+  function scrollKey() { const id = current(); const hd = P.hoadang || {}; return [id, P.wishHero || '', id ? stars(id) : 0, id ? (P.shards[id] || 0) : 0, hd.count || 0, hd.theme || '', hd.marks || 0, isPortrait() ? 'p' : 'l'].join('|'); }
   function scrollHtml() {
     const id = current();
     const h = id && DATA.heroes[id];
@@ -49,6 +49,13 @@
 
   // Owner 2026-11-14: màn Hoa Đăng dựng đúng mẫu 3 đã duyệt (nền/nút cắt từ ảnh mẫu GPT), không dùng giao diện cũ.
   const THEMES = [['ankhang', 31.1], ['duyenpho', 42.2], ['khailo', 54.1]];
+  const PORTRAIT_SEALS = [['ankhang', 9.3], ['duyenpho', 38.7], ['khailo', 67.3]];
+  const isPortrait = () => typeof window !== 'undefined' && window.innerWidth < window.innerHeight * 0.85;
+  let lastPortrait = null;
+  if (typeof window !== 'undefined') window.addEventListener('resize', () => {
+    const now = isPortrait();
+    if (now !== lastPortrait) { lastPortrait = now; document.querySelectorAll('[data-hd-ink]').forEach(n => n.remove()); document.querySelectorAll('[data-wish-root]').forEach(n => n.remove()); mount(); }
+  });
   function inkHtml() {
     const hd = P.hoadang || {};
     const per = (typeof HOADANG_PER_DAY === 'number' && HOADANG_PER_DAY) || (typeof HOADANG === 'object' && HOADANG.perDay) || 5;
@@ -56,9 +63,13 @@
     const theme = hd.theme || 'ankhang';
     const marks = hd.marks || 0;
     const next = [3, 7, 12].find(n => n > marks) || 12;
-    const plates = THEMES.map(([id, top]) => `<button type="button" class="hv-hd-theme${theme === id ? ' is-on' : ''}" data-hd-theme="${id}" style="top:${top}%" aria-label="${id}"></button>`).join('');
-    return `<div class="hv-hd" data-hd-ink>
-      <img class="hv-hd-bg" src="${A}hoadang-bg.webp" alt="">
+    // Owner 2026-11-14: màn dọc dùng mẫu dọc 2 (cả màn hồ đèn, 3 ấn tròn).
+    const portrait = isPortrait();
+    const plates = portrait
+      ? PORTRAIT_SEALS.map(([id, left]) => `<button type="button" class="hv-hd-theme hv-hd-seal${theme === id ? ' is-on' : ''}" data-hd-theme="${id}" style="left:${left}%" aria-label="${id}"></button>`).join('')
+      : THEMES.map(([id, top]) => `<button type="button" class="hv-hd-theme${theme === id ? ' is-on' : ''}" data-hd-theme="${id}" style="top:${top}%" aria-label="${id}"></button>`).join('');
+    return `<div class="hv-hd${portrait ? ' is-portrait' : ''}" data-hd-ink>
+      <img class="hv-hd-bg" src="${A}${portrait ? 'hoadang-bg-portrait.webp' : 'hoadang-bg.webp'}" alt="">
       <div class="hv-hd-status">Hôm nay <b>${used}/${per}</b> đèn${used === 0 ? ' · đèn đầu miễn phí' : ''} · Lễ Ấn <b>${marks}</b>/${next}</div>
       ${plates}
       <button type="button" class="hv-hd-release" data-hd-release ${used >= per ? 'disabled' : ''} aria-label="Thả Hoa Đăng"></button>
