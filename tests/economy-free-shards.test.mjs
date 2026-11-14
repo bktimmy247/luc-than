@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
@@ -10,7 +10,7 @@ function slice(start, end) {
   return html.slice(a, b);
 }
 const src = [
-  slice('function freeShardTarget(){', 'function lanternGrant('),
+  slice('function setWishHero(id){', 'function lanternGrant('),
   slice('function claimFestivalMarkMilestones(){', 'function releaseLantern('),
   'function heroStars(id){ return (P.heroes[id]&&P.heroes[id].stars)||1; }',
   'function randOf(list){ return list[0]; }'
@@ -22,6 +22,20 @@ function ctx(P) {
   c.applyReward = r => c.applied.push(r);
   vm.createContext(c); vm.runInContext(src, c); return c;
 }
+
+test('free shards go to the player-chosen wish hero', () => {
+  const P = { wishHero: 'a', squad: [{ id: 'b' }], heroes: { a: { owned: true, stars: 4 }, b: { owned: true, stars: 1 } } };
+  assert.equal(ctx(P).freeShardTarget(), 'a');
+});
+
+test('wish hero must be owned and below 6 stars, otherwise fallback', () => {
+  const P = { wishHero: 'a', squad: [{ id: 'b' }], heroes: { a: { owned: true, stars: 6 }, b: { owned: true, stars: 2 }, d: { owned: false } } };
+  const c = ctx(P);
+  assert.equal(c.freeShardTarget(), 'b');
+  assert.equal(c.setWishHero('d'), false);
+  assert.equal(c.setWishHero('b'), true);
+  assert.equal(P.wishHero, 'b');
+});
 
 test('free shards go to the weakest owned squad hero, never to an unowned hero', () => {
   const P = { squad: [{ id: 'a' }, { id: 'b' }], heroes: { a: { owned: true, stars: 4 }, b: { owned: true, stars: 2 }, c: { owned: true, stars: 1 }, d: { owned: false } } };
@@ -48,3 +62,4 @@ test('Le An milestones restart after the last one is claimed', () => {
   P.hoadang.marks = 3; c.claimFestivalMarkMilestones();
   assert.equal(c.applied.length, 2);
 });
+

@@ -4715,8 +4715,11 @@ const FESTIVAL_MARKS=[
 function ensureHoadang(){ const d=today(); if(P.hoadang.day!==d){ P.hoadang.day=d; P.hoadang.count=0; P.hoadang.themesUsed=[]; P.hoadang.setClaimed=false; persist(); }
   P.hoadang.theme=P.hoadang.theme||'ankhang'; P.hoadang.themesUsed=Array.isArray(P.hoadang.themesUsed)?P.hoadang.themesUsed:[]; P.hoadang.marks=P.hoadang.marks||0; P.hoadang.claimedMarks=Array.isArray(P.hoadang.claimedMarks)?P.hoadang.claimedMarks:[]; P.hoadang.wishLog=Array.isArray(P.hoadang.wishLog)?P.hoadang.wishLog:[]; }
 function setLanternTheme(id){ ensureHoadang(); if(!LANTERN_THEMES[id])return; P.hoadang.theme=id; persist(); renderFestival(); }
-// Owner 2026-11-14: mảnh miễn phí phải giúp đội mạnh lên — rơi vào tướng trong đội hình chưa tối đa sao, ưu tiên tướng ít sao nhất.
-function freeShardTarget(){ const owned=Object.keys(DATA.heroes).filter(id=>P.heroes[id]&&P.heroes[id].owned);
+// Owner 2026-11-14: người chơi tự chọn Tướng Tâm Nguyện để nhận mảnh miễn phí (Hoa Đăng).
+// Chưa chọn hoặc tướng đã 6 sao thì tạm rơi vào tướng ít sao nhất trong đội.
+function setWishHero(id){ if(!DATA.heroes[id]||!P.heroes[id]||!P.heroes[id].owned) return false; P.wishHero=id; if(typeof persist==='function')persist(); return true; }
+function freeShardTarget(){ const w=P.wishHero; if(w&&DATA.heroes[w]&&P.heroes[w]&&P.heroes[w].owned&&heroStars(w)<6) return w;
+  const owned=Object.keys(DATA.heroes).filter(id=>P.heroes[id]&&P.heroes[id].owned);
   const squad=(Array.isArray(P.squad)?P.squad:[]).map(s=>s&&typeof s==='object'?s.id:s).filter(id=>id&&DATA.heroes[id]&&P.heroes[id]&&P.heroes[id].owned);
   const need=list=>list.filter(id=>heroStars(id)<6);
   const pool=need(squad).length?need(squad):(need(owned).length?need(owned):(owned.length?owned:Object.keys(DATA.heroes)));
