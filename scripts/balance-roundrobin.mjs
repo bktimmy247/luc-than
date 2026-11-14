@@ -1,11 +1,15 @@
 // Owner 2026-11-14: đo cân bằng ở CÙNG mức đầu tư (mọi tướng cùng chỉ số nền) — chỉ cơ chế chiêu, vai trò, hệ quyết định.
 // node scripts/balance-roundrobin.mjs [teams=400] [seeds=3] > out.json
 import { createSplusCombat } from '../src/domain/combat/splus-mechanics.mjs';
-import { SPLUS_HEROES } from '../src/domain/hero/splus-catalog.mjs';
+import { SPLUS_HEROES as BASE_HEROES } from '../src/domain/hero/splus-catalog.mjs';
+import { SPLUS_EXTRA_HEROES } from '../src/domain/hero/splus-extras.mjs';
+const SPLUS_HEROES = [...BASE_HEROES, ...SPLUS_EXTRA_HEROES];
+// Owner 2026-11-14: roster mới 21 tướng (bỏ 42 tướng cũ); 16 tướng đã có kit trong splus engine.
+export const ROSTER_2026_11 = ['bach_dien','van_phong','be_an','co_nuong','hong_thuong','ky_van','lang_chan','lang_nguyet','lang_tieu','lang_van','linh_dong','nguyet_diep','tich_dao','tieu_linh','tieu_phong','tinh_mac'];
 import Core from '../src/domain/combat/hon-viet-core.mjs';
 import { pathToFileURL } from 'node:url';
 
-const byKey = new Map(SPLUS_HEROES.map(h => [h.key, h]));
+const byKey = new Map(); for (const h of SPLUS_HEROES) if (!byKey.has(h.key) || h.catalogKind) byKey.set(h.key, h);
 function rand(seed) { let x = seed >>> 0; return () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; }
 
 export function fight(A, B, seed = 1) {
@@ -39,8 +43,8 @@ export function fight(A, B, seed = 1) {
   return a > b ? 1 : a < b ? 0 : 0.5;
 }
 
-export function run(nTeams = 400, seeds = 3) {
-  const keys = SPLUS_HEROES.map(h => h.key), r = rand(20261114);
+export function run(nTeams = 400, seeds = 3, keys = ROSTER_2026_11) {
+  keys = keys.filter(k => byKey.has(k)); const r = rand(20261114);
   const pick = () => { const pool = keys.slice(), t = []; while (t.length < 6) t.push(pool.splice((r() * pool.length) | 0, 1)[0]); return t; };
   const stat = new Map(keys.map(k => [k, { w: 0, n: 0 }]));
   const roleStat = {}, elStat = {};
@@ -62,7 +66,7 @@ export function run(nTeams = 400, seeds = 3) {
     (roleStat[h.role] ||= []).push(h.winRate); (elStat[h.element] ||= []).push(h.winRate);
   }
   const avg = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, +(v.reduce((a, b) => a + b, 0) / v.length).toFixed(3)]));
-  return { scope: 'Cùng chỉ số nền cho mọi tướng (2000 HP/180 Công/50 Thủ); đội 6 tướng S+ ngẫu nhiên; đổi bên mỗi cặp.', games, heroes, byRole: avg(roleStat), byElement: avg(elStat) };
+  return { roster: keys, scope: 'Cùng chỉ số nền cho mọi tướng (2000 HP/180 Công/50 Thủ); đội 6 tướng S+ ngẫu nhiên; đổi bên mỗi cặp.', games, heroes, byRole: avg(roleStat), byElement: avg(elStat) };
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.log(JSON.stringify(run(+(process.argv[2] || 400), +(process.argv[3] || 3)), null, 1));
