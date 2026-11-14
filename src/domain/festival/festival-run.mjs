@@ -32,7 +32,7 @@ export const LANTERN_THEMES = Object.freeze({
     weights: Object.freeze([
       Object.freeze(['stam', 10, 40]),
       Object.freeze(['gold', 220, 35]),
-      Object.freeze(['shard', 3, 15]),
+      Object.freeze(['shard', 5, 15]),
       Object.freeze(['gems', 15, 10])
     ])
   }),
@@ -42,7 +42,7 @@ export const LANTERN_THEMES = Object.freeze({
     name: 'Duyên Phố',
     desc: 'Ước cho người và phố còn nhớ nhau. Thiên về mảnh tướng và ngọc.',
     weights: Object.freeze([
-      Object.freeze(['shard', 3, 40]),
+      Object.freeze(['shard', 5, 40]),
       Object.freeze(['gems', 15, 25]),
       Object.freeze(['gold', 220, 25]),
       Object.freeze(['stam', 10, 10])
@@ -57,7 +57,7 @@ export const LANTERN_THEMES = Object.freeze({
       Object.freeze(['gold', 220, 40]),
       Object.freeze(['gems', 15, 30]),
       Object.freeze(['stam', 10, 15]),
-      Object.freeze(['shard', 3, 15])
+      Object.freeze(['shard', 5, 15])
     ])
   })
 });

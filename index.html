@@ -4703,9 +4703,9 @@ function pveSettle(win,st){ if(!win){ toast('Chưa qua '+st.name+' — nâng đ�
 /* ---- Hoa Đăng · v2.69 Nguyện Ước & Lễ Ấn ---- */
 const HOADANG={perDay:5,cost:100,wishes:["Mong mai dậy không mệt.","Mong deadline tự xong.","Mong ai đó ngủ ngon đêm nay.","Mong nồi phở không bao giờ cạn.","Mong wifi cả xóm chạy êm.","Mong mưa xong trời có cầu vồng.","Mong người đi xa gọi về.","Mong giấc mơ xấu tan trước bình minh.","Mong chợ đêm còn mở mãi.","Mong thành phố sớm thức dậy."]};
 const LANTERN_THEMES=Object.freeze({
- ankhang:{ic:'🍵',name:'An Khang',desc:'Ước cho sức khỏe và một đêm yên. Thiên về Thể Lực và vàng.',weights:[['stam',10,40],['gold',220,35],['shard',3,15],['gems',15,10]]},
- duyenpho:{ic:'🧧',name:'Duyên Phố',desc:'Ước cho người và phố còn nhớ nhau. Thiên về mảnh tướng và ngọc.',weights:[['shard',3,40],['gems',15,25],['gold',220,25],['stam',10,10]]},
- khailo:{ic:'🪁',name:'Khai Lộ',desc:'Ước cho con đường ngày mai rộng hơn. Cân bằng vàng, ngọc và tài nguyên.',weights:[['gold',220,40],['gems',15,30],['stam',10,15],['shard',3,15]]}
+ ankhang:{ic:'🍵',name:'An Khang',desc:'Ước cho sức khỏe và một đêm yên. Thiên về Thể Lực và vàng.',weights:[['stam',10,40],['gold',220,35],['shard',5,15],['gems',15,10]]},
+ duyenpho:{ic:'🧧',name:'Duyên Phố',desc:'Ước cho người và phố còn nhớ nhau. Thiên về mảnh tướng và ngọc.',weights:[['shard',5,40],['gems',15,25],['gold',220,25],['stam',10,10]]},
+ khailo:{ic:'🪁',name:'Khai Lộ',desc:'Ước cho con đường ngày mai rộng hơn. Cân bằng vàng, ngọc và tài nguyên.',weights:[['gold',220,40],['gems',15,30],['stam',10,15],['shard',5,15]]}
 });
 const FESTIVAL_MARKS=[
  {n:3,name:'Người Giữ Đèn',reward:{gold:500,gems:15}},
@@ -4715,10 +4715,19 @@ const FESTIVAL_MARKS=[
 function ensureHoadang(){ const d=today(); if(P.hoadang.day!==d){ P.hoadang.day=d; P.hoadang.count=0; P.hoadang.themesUsed=[]; P.hoadang.setClaimed=false; persist(); }
   P.hoadang.theme=P.hoadang.theme||'ankhang'; P.hoadang.themesUsed=Array.isArray(P.hoadang.themesUsed)?P.hoadang.themesUsed:[]; P.hoadang.marks=P.hoadang.marks||0; P.hoadang.claimedMarks=Array.isArray(P.hoadang.claimedMarks)?P.hoadang.claimedMarks:[]; P.hoadang.wishLog=Array.isArray(P.hoadang.wishLog)?P.hoadang.wishLog:[]; }
 function setLanternTheme(id){ ensureHoadang(); if(!LANTERN_THEMES[id])return; P.hoadang.theme=id; persist(); renderFestival(); }
+// Owner 2026-11-14: mảnh miễn phí phải giúp đội mạnh lên — rơi vào tướng trong đội hình chưa tối đa sao, ưu tiên tướng ít sao nhất.
+function freeShardTarget(){ const owned=Object.keys(DATA.heroes).filter(id=>P.heroes[id]&&P.heroes[id].owned);
+  const squad=(Array.isArray(P.squad)?P.squad:[]).map(s=>s&&typeof s==='object'?s.id:s).filter(id=>id&&DATA.heroes[id]&&P.heroes[id]&&P.heroes[id].owned);
+  const need=list=>list.filter(id=>heroStars(id)<6);
+  const pool=need(squad).length?need(squad):(need(owned).length?need(owned):(owned.length?owned:Object.keys(DATA.heroes)));
+  const low=Math.min(...pool.map(heroStars)); return randOf(pool.filter(id=>heroStars(id)===low)); }
 function lanternGrant(theme){ const arr=theme.weights, total=arr.reduce((a,x)=>a+x[2],0); let r=Math.random()*total, pick=arr[0]; for(const x of arr){ if(r<x[2]){pick=x;break;} r-=x[2]; }
   const [type,val]=pick; if(type==='gold'){P.gold+=val;return '🪙 '+val;} if(type==='gems'){P.gems+=val;return '💎 '+val;} if(type==='stam'){refreshStamina();P.stamina=Math.min(DATA.daily.stamCap,P.stamina+val);return '⚡ '+val;}
-  const id=randOf(Object.keys(DATA.heroes)); P.shards[id]=(P.shards[id]||0)+val; return val+' mảnh '+DATA.heroes[id].name; }
-function claimFestivalMarkMilestones(){ const got=[]; for(const m of FESTIVAL_MARKS){ if(P.hoadang.marks>=m.n&&!P.hoadang.claimedMarks.includes(m.n)){ P.hoadang.claimedMarks.push(m.n); applyReward(m.reward); got.push(m); } } return got; }
+  const id=freeShardTarget(); P.shards[id]=(P.shards[id]||0)+val; return val+' mảnh '+DATA.heroes[id].name; }
+function claimFestivalMarkMilestones(){ const got=[]; for(const m of FESTIVAL_MARKS){ if(P.hoadang.marks>=m.n&&!P.hoadang.claimedMarks.includes(m.n)){ P.hoadang.claimedMarks.push(m.n); applyReward(m.reward); got.push(m); } }
+  // Owner 2026-11-14: đủ mốc cuối thì vòng Lễ Ấn quay lại từ đầu để Hoa Đăng còn giá trị lâu dài.
+  const last=FESTIVAL_MARKS[FESTIVAL_MARKS.length-1].n; if(P.hoadang.marks>=last&&P.hoadang.claimedMarks.includes(last)){ P.hoadang.marks-=last; P.hoadang.claimedMarks=[]; }
+  return got; }
 function releaseLantern(){ ensureHoadang();
   if(P.hoadang.count>=HOADANG.perDay){ toast('Hôm nay đã thả đủ '+HOADANG.perDay+' hoa đăng.'); return null; }
   const free=P.hoadang.count===0;
