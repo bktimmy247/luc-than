@@ -1,9 +1,11 @@
 import { SPLUS_HEROES, SPLUS_EXTRA_HEROES, SPLUS_REVIEW_DEFAULTS } from '../hero/splus-catalog.mjs';
 import { AUTHORED_EFFECTS } from './authored-effects-registry.mjs';
 import { createAuthoredEffects } from './authored-effects.mjs';
+import { ROSTER80_HEROES, ROSTER80_SPEC } from '../hero/roster80-kits.mjs';
+import { ROSTER80_TUNING } from '../hero/roster80-tuning.mjs';
 
 export function createSplusCombat(options={}) {
-  return createSplusMechanics({...options,catalog:options.catalog||[...SPLUS_HEROES,...SPLUS_EXTRA_HEROES],defaults:SPLUS_REVIEW_DEFAULTS,
+  return createSplusMechanics({...options,catalog:options.catalog||[...SPLUS_HEROES,...SPLUS_EXTRA_HEROES,...ROSTER80_HEROES],roster80Spec:options.roster80Spec||ROSTER80_SPEC,tuning:options.tuning||ROSTER80_TUNING,defaults:SPLUS_REVIEW_DEFAULTS,
     authoredEffects:options.authoredEffects||AUTHORED_EFFECTS,createAuthoredEffects});
 }
 
@@ -23,6 +25,12 @@ export function createSplusMechanics(options={}) {
   const key=u=>String(u?.sourceId||u?.id||'').replace(/^hero_splus_/,'');
   const unit=id=>typeof id==='object'?id:units.find(u=>u.id===id)||null;
   const def=u=>catalog.get(u?.sourceId||u?.id);
+  // Owner 2026-11-14: roster 80 — bộ chiêu dạng dữ liệu (roster80-kits.mjs).
+  // Không dùng biến module: hàm này được nhúng nguyên văn vào battle.html (splus-runtime-v1).
+  const ROSTER_SPEC=options.roster80Spec||{},ROSTER_TUNE=options.tuning||{};
+  const spec=u=>ROSTER_SPEC[key(u)]||null;
+  // Hệ số cân bằng theo tướng (roster80-tuning.mjs): nhân sát thương, hồi máu, khiên do tướng đó tạo ra.
+  const tune=u=>{const t=ROSTER_TUNE[key(u)];return Number.isFinite(t)?t:1;};
   const rules=(u,slot='passive')=>(slot==='passive'?def(u)?.passive:def(u)?.actions?.[slot])?.rules||{};
   const melee=u=>['guardian','striker','duelist'].includes(def(u)?.role);
   const alive=u=>Boolean(u&&u.hp>0&&!u.dead);
@@ -774,7 +782,7 @@ export function createSplusMechanics(options={}) {
   function shield(sourceId,targetId,amount,extra={}) {
     const source=unit(sourceId),target=unit(targetId);if(!alive(target))return 0;
     if(has(target,'shieldBan')){emit('shieldBlocked',source,target);return 0;}
-    const value=Math.max(0,Math.round(amount));
+    const value=Math.max(0,Math.round(amount*(source?tune(source):1)));
     // Reserve protection raises the unlayered shield floor, retaining its
     // original non-stacking, non-expiring semantics under engine bans.
     if(extra.floor){
@@ -801,7 +809,7 @@ export function createSplusMechanics(options={}) {
   function heal(sourceId,targetId,amount,extra={}) {
     const source=unit(sourceId),target=unit(targetId);if(!alive(target)||!(amount>0))return 0;
     const anti=Math.max(power(target,'antiHeal'),power(target,'healDown'),has(target,'wound')?0.8:0,zones.some(z=>z.team===target.team&&z.slot===target.slot&&z.expiresRound>round)?0.25:0);
-    const permitted=Math.max(0,Math.round(amount*(1-clamp(anti))));
+    const permitted=Math.max(0,Math.round(amount*(source?tune(source):1)*(1-clamp(anti))));
     const converted=source!==target&&has(target,'wound')?Math.round(permitted*0.5):0;
     const actual=Math.min(target.maxHp-target.hp,permitted-converted);target.hp+=actual;
     emit('heal',source,target,{amount:actual,requested:amount,blocked:Math.round(amount-permitted),iconId:def(source)?.iconId||null,...(extra.legacyImpact?{legacyImpact:true}:{})});
@@ -854,7 +862,7 @@ export function createSplusMechanics(options={}) {
       if(!specifiedRaw){
         const accuracy=clamp(stat(source,'accuracy')/100-stat(target,'evasion')/100*(key(source)==='tinh_mac'&&passive(source)?.5:1),0,1);
         consumeHitAttempt(source);
-        if(!options.forceHit&&rng('splus.hit')>=accuracy){emit('miss',source,target,{action});if(key(target)==='bach_dien')swapBachDienMask(target);if(key(target)==='van_phong'&&passive(target)&&!options.secondary&&!options.reflection)vanPhongCounter(target,source);return 0;}
+        if(!options.forceHit&&rng('splus.hit')>=accuracy){emit('miss',source,target,{action});if(spec(target)?.dodgeCounter&&passive(target)&&!options.secondary&&!options.reflection&&alive(source))damage(target,source,{multiplier:spec(target).dodgeCounter,secondary:true,noTriggers:true});if(key(target)==='bach_dien')swapBachDienMask(target);if(key(target)==='van_phong'&&passive(target)&&!options.secondary&&!options.reflection)vanPhongCounter(target,source);return 0;}
         let critChance=legacyStat(source,'crit',n(source.crit))/100+sm.crit-legacyStat(target,'critRes',n(target.critRes))/100;
         let critBonus=sm.critDamage+power(target,'bloodDebt');
         if(key(source)==='tieu_hon'&&source.splus.memory.rageCritReady){critBonus+=.3;source.splus.memory.rageCritReady=false;}
@@ -884,6 +892,7 @@ export function createSplusMechanics(options={}) {
       const suppression=action!=='basic'&&!options.secondary&&!options.dot&&holders(source,'minh_toa',true).find(h=>strongest(foes(h))[0]===source);
       if(suppression)amount*=0.75;
       amount*=1-clamp(tm.mitigation);
+      amount=specOutgoing(source,target,amount,options,action);
       const incomingMelee=options.melee??melee(source);
       if(passive(target)&&!options.dot&&!options.secondary){if(key(target)==='cuong_dong'&&!incomingMelee)amount*=.75;if(key(target)==='thiet_lanh')amount*=.8;}
       if(type==='elemental')amount*=1-clamp(power(target,'magicResist'));
@@ -919,7 +928,7 @@ export function createSplusMechanics(options={}) {
       if(dealt>0&&!options.dot&&has(target,'sleep'))remove(target,s=>s.type==='sleep','awaken');
       if(target.hp<=0&&!preventDeath(target,source)){
         target.hp=0;target.dead=true;target.splus.memory.deathSequence=events.length;source.kills=n(source.kills)+1;
-        emit('death',source,target,options.legacyImpact?{legacyImpact:true}:{});energy(source,source,12,'kill');fx.onKill(source,target);
+        emit('death',source,target,options.legacyImpact?{legacyImpact:true}:{});energy(source,source,12,'kill');fx.onKill(source,target);specOnDeath(target);
       } else rescueLow(target);
       if(dealt>0)tinhMacSoul(target,before);
       // Hoa Ấn: every landed Tịch Dao basic carve stamps one mark (max 3) on
@@ -938,6 +947,7 @@ export function createSplusMechanics(options={}) {
         if(dealt>0&&key(source)==='hac_pha'&&passive(source)&&ratio(source)<.5)shield(source,source,dealt*.15);
         onHit(source,target,{dealt,rawDamage:amount,action,critical,targetRatio});
         onReceive(target,source,dealt,incomingMelee,options.actionId);
+        specAfterHit(source,target,dealt,action,incomingMelee);
         if(alive(source)&&dealt>0){
           let reflect=power(target,'reflectAll');
           if(type==='physical')reflect=Math.max(reflect,power(target,'reflectPhysical'));
@@ -951,8 +961,122 @@ export function createSplusMechanics(options={}) {
     } finally {eventDepth--;currentAction=previousAction;}
   }
 
+
+  // ---- Roster 80: bộ chiêu dữ liệu ----
+  function specPick(actor,who,target){
+    const all=foes(actor),ours=friends(actor),ff=front(all).length?front(all):all,fb=back(all).length?back(all):all;
+    const taunter=unit(status(actor,'taunted')?.sourceId),forced=alive(taunter)&&taunter.team!==actor.team?taunter:null;
+    const one=v=>v?[v]:[];
+    switch(who){
+      case 'target':return one(alive(target)&&target.team!==actor.team?target:(forced||opposite(actor,all)));
+      case 'opp':return one(forced||opposite(actor,all));
+      case 'ff':return ff;case 'fb':return fb;case 'all':return all;
+      case 'weakFoe':return one(forced||weakest(all)[0]);
+      case 'strongFoe':return one(forced||strongest(all)[0]);
+      case 'backCarry':return one(forced||strongestBack(all));
+      case 'tankFoe':return one(forced||tankiest(all)[0]);
+      case 'two':return (forced?[forced]:[]).concat(strongest(all).filter(u=>u!==forced)).slice(0,2);
+      case 'bounce3':{const first=forced||opposite(actor,all);return first?[first,...adjacent(first,all)].slice(0,3):[];}
+      case 'lane':{const o=forced||opposite(actor,all);return o?all.filter(u=>u.slot%3===o.slot%3):[];}
+      case 'self':return [actor];case 'allies':return ours;
+      case 'weakAlly':return one(weakest(ours)[0]);
+      case 'strongAlly':return one(strongest(ours.filter(u=>u!==actor))[0]||actor);
+      case 'two_allies':return weakest(ours).slice(0,2);
+      case 'frontAllies':return front(ours).length?front(ours):ours;
+      case 'backAllies':return back(ours).length?back(ours):ours;
+      default:return [];
+    }
+  }
+  function runOps(actor,ops,target,action){
+    for(const op of ops||[]){
+      if(!alive(actor))return;
+      const list=op.who?specPick(actor,op.who,target).filter(alive):[];
+      switch(op.t){
+        case 'dmg':{const hits=Math.max(1,n(op.hits,1));for(let i=0;i<hits;i++)for(const t of list){if(!alive(t))continue;
+          let m=n(op.m,1);if(op.critIfStacks&&statuses(t).filter(s=>s.type===op.critIfStacks).reduce((a,s)=>a+n(s.stacks,1),0)>=5)damage(actor,t,{multiplier:m,action,forceCrit:true,armorPierce:n(op.pierce),area:list.length>1,spec:op});
+          else damage(actor,t,{multiplier:m,action,armorPierce:n(op.pierce),area:list.length>1,spec:op});}
+          break;}
+        case 'st':for(const t of list){
+          if(op.chance!=null&&rng('splus.spec')>=op.chance)continue;
+          if(hardCC.has(op.type)||op.type==='freeze'||op.type==='root'||op.type==='fear'){
+            if(has(t,'ccImmune'))continue;
+            if(op.stunCd&&n(t.splus.memory.stunLock)>round)continue;
+            if(op.stunCd)t.splus.memory.stunLock=round+op.stunCd+1;
+            const save=friends(t).find(h=>spec(h)?.ccSave&&passive(h)&&!h.splus.memory.ccSaved);
+            if(save){save.splus.memory.ccSaved=true;emit('ccSaved',save,t,{});continue;}
+          }
+          const type=op.type==='freeze'?'stun':op.type;
+          const add=Math.max(1,n(op.add,1));for(let i=0;i<add;i++)buff(actor,t,type,n(op.p),n(op.turns,2),op.stack?{stack:true,maxStacks:n(op.max,5),percentMaxHp:dots.has(type)?n(op.p):undefined}:(dots.has(type)?{percentMaxHp:n(op.p)}:{}));
+          if(op.type==='poison'&&spec(actor)?.poisonAntiHeal&&statuses(t).filter(s=>s.type==='poison').reduce((a,s)=>a+n(s.stacks,1),0)>=spec(actor).poisonAntiHeal)buff(actor,t,'antiHeal',1,2);
+        }break;
+        case 'heal':for(const t of list){const healed=heal(actor,t,t.maxHp*n(op.pct));if(op.shieldShare)shield(actor,t,t.maxHp*n(op.pct)*op.shieldShare);if(op.overShield&&ratio(t)>=0.999)shield(actor,t,t.maxHp*n(op.pct)*0.6);}break;
+        case 'shield':for(const t of list)shield(actor,t,actor.maxHp*n(op.pct));break;
+        case 'nrg':for(const t of list)energy(actor,t,n(op.v));break;
+        case 'siphon':{let total=0;for(const t of list)total+=siphon(actor,t,n(op.v));if(op.share&&total>0){const ours=friends(actor).filter(u=>u!==actor);for(const u of ours)energy(actor,u,total/Math.max(1,ours.length+1));}break;}
+        case 'cleanse':for(const t of list)cleanse(t,op.count||Infinity,op.only==='control'?(x=>control.has(x.type)):op.only?(x=>x.type===op.only):(x=>x.polarity==='debuff'));break;
+        case 'strip':for(const t of list)cleanse(t,Infinity,x=>x.polarity==='buff');break;
+        case 'taunt':for(const t of list)if(!has(t,'ccImmune'))buff(actor,t,'taunted',0,n(op.turns,1));break;
+        case 'breakShield':for(const t of list)if(typeof breakShield==='function')breakShield(actor,t);break;
+        case 'detonate':for(const t of list)detonate(t,x=>x.type===op.type,1.2);break;
+        case 'selfCost':{const cost=Math.min(actor.hp-1,actor.maxHp*n(op.pct));if(cost>0){actor.hp-=cost;emit('damage',actor,actor,{amount:cost,damageType:'true',secondary:true});}break;}
+        case 'slowLock':for(const t of foes(actor))if(n(t.splus.memory.slowedTurns)>=2&&!has(t,'ccImmune'))buff(actor,t,'stun',0,1);break;
+        default:break;
+      }
+    }
+  }
+  function specOutgoing(source,target,amount,options,action){
+    const ss=spec(source),ts=spec(target);
+    amount*=tune(source);
+    amount*=1+power(target,'vulnerable');
+    if(def(source)?.element==='metal')amount*=1+power(target,'vulnerableMetal');
+    if(ss&&passive(source)){
+      if(ss.berserk)amount*=1+ss.berserk*Math.floor((1-ratio(source))*10);
+      if(ss.growth)amount*=1+ss.growth*Math.min(6,n(source.splus.memory.specTurns));
+      if(ss.stealthBonus&&has(source,'stealth')&&!options.secondary){amount*=1+ss.stealthBonus;remove(source,x=>x.type==='stealth','attack');}
+    }
+    const op=options.spec;
+    if(op){
+      if(op.execute&&ratio(target)<op.execute)amount*=1.5;
+      if(op.bonusVs?.[def(target)?.role])amount*=1+op.bonusVs[def(target).role];
+      if(op.bonusIf&&has(target,op.bonusIf))amount*=1+n(op.bonus);
+      if(op.bonusPerStack)amount*=1+n(op.bonus)*statuses(target).filter(x=>x.type===op.bonusPerStack).reduce((a,x)=>a+n(x.stacks,1),0);
+      if(op.pctMax)amount+=target.maxHp*op.pctMax;
+    }
+    if(ts&&passive(target)){
+      if(ts.aoeReduce&&options.area)amount*=1-ts.aoeReduce;
+    }
+    if(!options.secondary&&!options.dot){
+      const sharer=friends(target).find(h=>h!==target&&spec(h)?.hurtShare&&passive(h));
+      if(sharer){const part=amount*spec(sharer).hurtShare;amount-=part;damage(source,sharer,{raw:part,secondary:true,noTriggers:true,type:'physical'});}
+      if(options.area){const wall=friends(target).find(h=>spec(h)?.aoeAbsorb&&passive(h)&&h.splus.memory.absorbRound!==round);if(wall&&wall!==target){wall.splus.memory.absorbRound=round;amount*=0.4;}}
+    }
+    return amount;
+  }
+  function specAfterHit(source,target,dealt,action,incomingMelee){
+    const ts=spec(target),ss=spec(source);
+    if(dealt<=0)return;
+    if(ts&&passive(target)&&alive(source)){
+      if(ts.reflect&&incomingMelee)damage(target,source,{raw:dealt*ts.reflect,reflection:true,secondary:true,noTriggers:true,type:'elemental'});
+      if(ts.counter&&action==='basic'&&rng('splus.counter')<ts.counter)damage(target,source,{multiplier:1,secondary:true,noTriggers:true});
+      if(ts.meleeBurn&&incomingMelee)buff(target,source,'burn',ts.meleeBurn,2,{stack:true,maxStacks:5,percentMaxHp:ts.meleeBurn});
+      if(ts.rageOnHit)buff(target,target,'attackUp',ts.rageOnHit,2,{stack:true,maxStacks:4});
+      if(ts.hitSlow)buff(target,source,'speedDown',ts.hitSlow,2);
+      if(ts.ccThorns&&statuses(target).some(x=>control.has(x.type)))damage(target,source,{raw:dealt*ts.ccThorns,reflection:true,secondary:true,noTriggers:true});
+    }
+    if(has(target,'speedDown'))target.splus.memory.slowedTurns=n(target.splus.memory.slowedTurns)+1;
+    if(ss&&passive(source)){
+      if(ss.critRage&&currentAction)for(const u of friends(source))energy(source,u,0);
+    }
+    if(alive(target)&&ratio(target)<0.3)for(const h of friends(target))if(spec(h)?.rescueTurn&&passive(h)&&!h.splus.memory.rescued){h.splus.memory.rescued=true;heal(h,target,target.maxHp*0.18);}
+  }
+  function specOnDeath(dead){
+    const ds=spec(dead);
+    if(ds?.deathBlast)for(const t of front(foes(dead)))damage(dead,t,{raw:dead.maxHp*ds.deathBlast,secondary:true,noTriggers:true,type:'elemental'});
+  }
+
   function onHit(source,target,hit) {
     if(!passive(source))return;
+    if(hit.action==='basic'&&spec(source)?.onBasic&&alive(target))runOps(source,spec(source).onBasic,target,'basic');
     fx.onHit(source,target,hit);
     if(key(source)==='lac_an')source.splus.memory.focus=Math.min(8,n(source.splus.memory.focus)+1);
     if(key(source)==='ha_lang'||(hit.action==='basic'&&key(source)==='hoa_tieu')){
@@ -1498,6 +1622,7 @@ export function createSplusMechanics(options={}) {
       if(key(actor)==='vong_co'){const t=strongest(foes(actor))[0];if(t)buff(actor,t,'cooldownDelay',1,1);}
       if(key(actor)==='bach_dien'){actor.splus.memory.masks=n(rules(actor).masks,3);actor.splus.memory.maskFace=null;}
     }
+    for(const actor of units.filter(passive)){const sp=spec(actor);if(sp?.start)runOps(actor,sp.start,null,'passive');if(sp)actor.splus.memory.specTurns=0;}
     emit('battleStart',null,null);
   }
   let lastFinished=0;
@@ -1521,6 +1646,10 @@ export function createSplusMechanics(options={}) {
     remove(target,s=>s.remainingTurns!=null&&--s.remainingTurns<=0,'turn-complete');
   }
   function finishRound() {
+    for(const u of units.filter(alive)){
+      const rg=power(u,'specRegen');if(rg>0)heal(unit(status(u,'specRegen')?.sourceId)||u,u,u.maxHp*rg);
+      const sp=spec(u);if(sp&&passive(u)){u.splus.memory.specTurns=n(u.splus.memory.specTurns)+1;}
+    }
     start();if(lastFinished===round)return;lastFinished=round;
     for(const source of units.filter(passive)){
       if(key(source)==='hoi_anh'&&round%2===0){const fs=random(front(foes(source))),bs=random(back(foes(source)));if(fs[0]&&bs[0]&&canMove(fs[0])&&canMove(bs[0])){const a=fs[0].slot,b=bs[0].slot;fs[0].slot=b;bs[0].slot=a;emit('swap',source,fs[0],{otherId:bs[0].id,from:a,to:b});}}
@@ -1662,6 +1791,7 @@ export function createSplusMechanics(options={}) {
     const strip=(targets,count=Infinity)=>{for(const t of targets)cleanse(t,count,s=>s.polarity==='buff');};
     const hits=(targets,count,total,extra={})=>{let totalDamage=0;for(let i=0;i<count&&alive(actor);i++)totalDamage+=D(targets,total/count,{...extra,hitIndex:i,hitCount:count});return totalDamage;};
     const k=key(actor);
+    if(spec(actor)?.[action]){runOps(actor,spec(actor)[action],target,action);return;}
     if(skill){
       switch(k){
         case 'co_trong':{const r=rules(actor,action),list=of.slice(0,r.count);S(list,r.shield);B(list,'resistUp',r.resist,r.turns);return;}

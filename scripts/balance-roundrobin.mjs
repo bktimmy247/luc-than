@@ -3,7 +3,8 @@
 import { createSplusCombat } from '../src/domain/combat/splus-mechanics.mjs';
 import { SPLUS_HEROES as BASE_HEROES } from '../src/domain/hero/splus-catalog.mjs';
 import { SPLUS_EXTRA_HEROES } from '../src/domain/hero/splus-extras.mjs';
-const SPLUS_HEROES = [...BASE_HEROES, ...SPLUS_EXTRA_HEROES];
+import { ROSTER80_HEROES, ROSTER80_KEYS } from '../src/domain/hero/roster80-kits.mjs';
+const SPLUS_HEROES = [...BASE_HEROES, ...SPLUS_EXTRA_HEROES, ...ROSTER80_HEROES];
 // Owner 2026-11-14: roster mới 21 tướng (bỏ 42 tướng cũ); 16 tướng đã có kit trong splus engine.
 export const ROSTER_2026_11 = ['bach_dien','van_phong','be_an','co_nuong','hong_thuong','ky_van','lang_chan','lang_nguyet','lang_tieu','lang_van','linh_dong','nguyet_diep','tich_dao','tieu_linh','tieu_phong','tinh_mac'];
 import Core from '../src/domain/combat/hon-viet-core.mjs';
@@ -12,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 const byKey = new Map(); for (const h of SPLUS_HEROES) if (!byKey.has(h.key) || h.catalogKind) byKey.set(h.key, h);
 function rand(seed) { let x = seed >>> 0; return () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; }; }
 
-export function fight(A, B, seed = 1) {
+export function fight(A, B, seed = 1, tuning) {
   const rng = rand(seed), units = [];
   for (const [team, keys] of [['player', A], ['enemy', B]]) keys.forEach((key, slot) => {
     const h = byKey.get(key);
@@ -20,7 +21,7 @@ export function fight(A, B, seed = 1) {
       hp: 2000, maxHp: 2000, atk: 180, def: 50, energy: 35, accuracy: 100, evasion: 0, crit: 10, critRes: 0, critDamage: 1.55, statuses: [] });
   });
   let queue = [];
-  const engine = createSplusCombat({ units, mutate: true, rng, onEvent: e => {
+  const engine = createSplusCombat({ units, mutate: true, rng, tuning, onEvent: e => {
     if (e.type === 'extraTurn') queue.unshift(e.sourceId);
     if (e.type === 'actionDelay') { const i = queue.indexOf(e.targetId); if (i >= 0) queue.push(...queue.splice(i, 1)); }
   } });
@@ -43,7 +44,7 @@ export function fight(A, B, seed = 1) {
   return a > b ? 1 : a < b ? 0 : 0.5;
 }
 
-export function run(nTeams = 400, seeds = 3, keys = ROSTER_2026_11) {
+export function run(nTeams = 400, seeds = 3, keys = ROSTER80_KEYS, tuning) {
   keys = keys.filter(k => byKey.has(k)); const r = rand(20261114);
   const pick = () => { const pool = keys.slice(), t = []; while (t.length < 6) t.push(pool.splice((r() * pool.length) | 0, 1)[0]); return t; };
   const stat = new Map(keys.map(k => [k, { w: 0, n: 0 }]));
@@ -54,7 +55,7 @@ export function run(nTeams = 400, seeds = 3, keys = ROSTER_2026_11) {
     for (let s = 1; s <= seeds; s++) {
       // đổi bên để triệt lợi thế đi trước
       for (const [X, Y] of [[A, B], [B, A]]) {
-        const res = fight(X, Y, i * 31 + s); games++;
+        const res = fight(X, Y, i * 31 + s, tuning); games++;
         for (const k of X) { const st = stat.get(k); st.w += res; st.n++; }
         for (const k of Y) { const st = stat.get(k); st.w += 1 - res; st.n++; }
       }
