@@ -345,7 +345,8 @@
       shortcuts.append(button);
     }
     stage.append(shortcuts);
-    const owned = OFFICIAL_ROSTER_12_IDS.filter(heroId => P.heroes[heroId]?.owned);
+    // Dùng cùng danh sách đã lọc tướng retired như màn tướng; save cũ vẫn giữ tướng đã loại nhưng không được hiện lại.
+    const owned = (typeof activeRosterIds === 'function' ? activeRosterIds() : OFFICIAL_ROSTER_12_IDS.filter(heroId => !(typeof isRetiredHero === 'function' && isRetiredHero(heroId)))).filter(heroId => P.heroes[heroId]?.owned);
     if (owned.length > 1 && owned.includes(id)) {
       for (const [delta, label, glyph] of [[-1, 'Tướng trước', '‹'], [1, 'Tướng sau', '›']]) {
         const arrow = document.createElement('button'); arrow.type = 'button';

@@ -12,9 +12,13 @@
   ];
   let open = false;
 
+  // Save lưu chương đã mở là MẢNG chỉ số ([0], push(idx+1)); vẫn đọc được kiểu số cũ.
   function unlocked() {
-    const u = (typeof P === 'object' && P && P.unlockedChapters) || 1;
-    return Math.max(1, Math.min(6, Number(u) || 1));
+    const u = (typeof P === 'object' && P) ? P.unlockedChapters : null;
+    const n = Array.isArray(u)
+      ? u.reduce((m, i) => (Number.isInteger(Number(i)) ? Math.max(m, Number(i) + 1) : m), 1)
+      : (Number(u) || 1);
+    return Math.max(1, Math.min(6, n));
   }
   function chapters() {
     return (typeof DATA === 'object' && Array.isArray(DATA.chapters)) ? DATA.chapters : [];

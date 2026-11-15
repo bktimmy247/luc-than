@@ -1,3 +1,13 @@
+## 2026-11-15 - Sửa bản đồ chương và mũi tên chi tiết tướng (REVIEW / chưa merge)
+
+Từ main GitHub `e48cba4`, nhánh `fix/campaign-map-roster-nav-20261115`.
+- Giang Hồ Đồ (`src/ui/campaign-map-runtime.js`): `unlocked()` đọc `P.unlockedChapters` như số nên save dạng mảng `[0,1,...]` luôn ra 1 chương → chương 2–6 bị khoá trên bản đồ. Nay đọc chỉ số lớn nhất +1 trong mảng, vẫn hiểu kiểu số cũ, tối đa 6.
+- Chi tiết tướng (`src/ui/hero-detail-tabs.js`): mũi tên trước/sau dùng `OFFICIAL_ROSTER_12_IDS` chưa lọc nên save cũ mở lại 8 tướng đã loại. Nay dùng `activeRosterIds()` như màn tướng.
+- RED trước khi sửa: 2/3 test mới fail (bản đồ trả 1 thay vì 2/6; mũi tên lộ 8 tướng retired). GREEN: `tests/campaign-map-roster-nav.test.mjs` 3/3; build PASS; 11 file test liên quan 51/51 PASS.
+- Chưa kiểm click trên trình duyệt/thiết bị thật, chưa full `npm test`, chưa deploy.
+
+---
+
 ## 2026-11-13 — Đổi toàn bộ chữ "Mộng" hiển thị sang tên giang hồ (DRAFT / REVIEW)
 
 Cốt truyện đã là giang hồ nên mọi chữ "Mộng" người chơi nhìn thấy được đổi theo bảng owner duyệt: Rèn Mộng→Rèn Binh, Mộng Lộ→Hành Tẩu, Gọi Mộng→Chiêu Mộ, Phúc Mộng→Phúc Duyên, Mộng Tủy→Nội Đan, Chợ Mộng→Hắc Thị, Đấu Trường Mộng→Lôi Đài, Kho Mộng→Kho Đồ, Mộng Giới/Mộng Phố→Giang Hồ, Người Gác Mộng→Khaos, nhóm "mộng" lẻ theo ngữ cảnh (Huyễn, Tà Phái, Hắc Ám...). 446 chỗ ở 81 file (index.html, battle.html, src, scripts, tests). Bảng canon 09/11 trong `lore-luc-than-runtime.js` giữ nguyên làm lớp bảo hiểm lúc chạy; `hunt-battle-visual.js` giữ chuỗi cũ vì đang so khớp tên boss.
