@@ -57,8 +57,8 @@
   function heroCatalog() {
     const data = typeof DATA === 'object' && DATA?.heroes ? DATA.heroes : {};
     const ids = (typeof OFFICIAL_ROSTER_12_IDS !== 'undefined' && OFFICIAL_ROSTER_12_IDS.length)
-      ? OFFICIAL_ROSTER_12_IDS.slice()
-      : Object.keys(data);
+      ? activeRosterIds()
+      : Object.keys(data).filter(id => !isRetiredHero(id));
     const ssr = ids.filter(id => data[id]?.rarity === 'ssr' || data[id]?.rarity === 'ss');
     const nonSsr = ids.filter(id => data[id] && data[id].rarity !== 'ssr' && data[id].rarity !== 'ss');
     return { nonSsr, ssr };

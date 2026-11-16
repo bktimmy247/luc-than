@@ -27,7 +27,7 @@ test('detail selects its canvas and bounds the portrait in the actual relocated 
  const output=patched();assert.match(output,/id==='ky_van'\?'<canvas id="kyVanDetailIdle"/);
  assert.match(output,/if\(id==='ky_van'\)\{startKyVanDetailIdle\(\);\}/);
  assert.match(output,/#hdBody \.hstage\[data-hero-id="ky_van"\]>\.hsava\{display:none!important;/);
- assert.match(output,/#kyVanDetailIdle\{[^}]*width:270px!important;height:248px!important/);
+ assert.match(output,/#kyVanDetailIdle\{[^}]*width:260px!important;height:402px!important;max-width:100%/);
  new vm.Script(read('src/ui/ky-van-detail.js'));
 });
 test('refreshing hero upgrades preserves the existing Ky Van idle canvas and clock',()=>{
@@ -35,7 +35,7 @@ test('refreshing hero upgrades preserves the existing Ky Van idle canvas and clo
  let starts=0,replacements=0;
  const oldCanvas={id:'kyVanDetailIdle'},nextCanvas={replaceWith(value){assert.equal(value,oldCanvas);replacements++;}};
  let refreshed=false;
- const ctx=vm.createContext({ST:{screen:'heroDetail',_heroDetailId:'ky_van'},_lucDetailRaf:42,
+ const ctx=vm.createContext({isRetiredHero:()=>false,ST:{screen:'heroDetail',_heroDetailId:'ky_van'},_lucDetailRaf:42,
   document:{getElementById:id=>id==='kyVanDetailIdle'?(refreshed?nextCanvas:oldCanvas):null},
   startLucAnhDetailIdle(){},startLinhDongDetailIdle(){},startBachDienDetailIdle(){},startKyVanDetailIdle(){starts++;}});
  vm.runInContext('function renderHeroDetail(){startKyVanDetailIdle();onRefresh();}',Object.assign(ctx,{onRefresh:()=>{refreshed=true;}}));

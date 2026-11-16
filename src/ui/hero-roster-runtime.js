@@ -36,7 +36,7 @@
   renderHeroes = function renderPlayerRoster() {
     const view = buildRosterView({
       // Owner 2026-10-24: the grid stopped at 24 cards. Show exactly the official roster (no legacy tail, no cap).
-      ids: [...new Set(['bach_dien', 'linh_dong', ...OFFICIAL_ROSTER_12_IDS])].filter(id => DATA.heroes[id]),
+      ids: [...new Set(['bach_dien', 'linh_dong', ...OFFICIAL_ROSTER_12_IDS])].filter(id => DATA.heroes[id] && !isRetiredHero(id)),
       heroes: DATA.heroes, player: P,
       powerFor: heroPower, portraitFor: id => rosterPortraitSource(id, portraitSrc(id, 'card')),
       ...state, element: 'all' });
@@ -104,6 +104,7 @@
     }
     const id = button.dataset.heroId;
     if (!DATA.heroes[id]) return;
+    if (isRetiredHero(id)) return;
     if (!P.heroes[id]?.owned) { toast('Chưa sở hữu tướng này.'); return; }
     state.selectedId = id; rememberScroll();
     renderHeroDetail(id); showScreen('heroDetail');
@@ -155,6 +156,7 @@
   // Lục Ảnh's idle loop. Move the existing canvas into the refreshed detail.
   const baseDetail = renderHeroDetail;
   renderHeroDetail = function renderDetailWithoutIdleRestart(id) {
+    if (isRetiredHero(id)) { navTo('heroes'); return; }
     const canvas = ST.screen === 'heroDetail' && ST._heroDetailId === id
       ? (document.getElementById('lucAnhDetailIdle') || document.getElementById('linhDongDetailIdle') || document.getElementById('bachDienDetailIdle') || document.getElementById('kyVanDetailIdle') || document.getElementById('tieuPhongDetailIdle')) : null;
     const raf = canvas ? _lucDetailRaf : 0;

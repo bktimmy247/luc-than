@@ -345,7 +345,7 @@
       shortcuts.append(button);
     }
     stage.append(shortcuts);
-    const owned = OFFICIAL_ROSTER_12_IDS.filter(heroId => P.heroes[heroId]?.owned);
+    const owned = OFFICIAL_ROSTER_12_IDS.filter(heroId => !isRetiredHero(heroId) && P.heroes[heroId]?.owned);
     if (owned.length > 1 && owned.includes(id)) {
       for (const [delta, label, glyph] of [[-1, 'Tướng trước', '‹'], [1, 'Tướng sau', '›']]) {
         const arrow = document.createElement('button'); arrow.type = 'button';
@@ -802,6 +802,7 @@
 
   const baseDetail = renderHeroDetail;
   renderHeroDetail = function renderTabbedHeroDetail(id) {
+    if (isRetiredHero(id)) { navTo('heroes'); return; }
     baseDetail(id);
     mount(id);
   };

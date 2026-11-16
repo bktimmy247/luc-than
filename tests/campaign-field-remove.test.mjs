@@ -11,6 +11,7 @@ const squad = ['a', 'b', 'c'].map((id, i) => ({ id, row: i < 3 ? 'front' : 'back
 function harness(draft = squad.map(pick => ({ ...pick }))) {
   const renders = [];
   const context = createContext({
+    isRetiredHero: () => false,
     window: { matchMedia: () => ({ matches: false }), addEventListener() {} },
     document: { readyState: 'loading', addEventListener() {}, createElement: () => ({ dataset: {}, setAttribute() {} }),
       body: { classList: { toggle() {} } }, querySelectorAll: () => [] },
