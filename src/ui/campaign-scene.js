@@ -149,9 +149,9 @@ const runSpecs = {
 };
 
 function currentCheckpoint() { return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence); }
-function ownedSceneHeroIds() { return [...new Set([...OFFICIAL_ROSTER_12_IDS])].filter(id => DATA.heroes[id] && P.heroes[id]?.owned); }
+function ownedSceneHeroIds() { return [...new Set([...OFFICIAL_ROSTER_12_IDS])].filter(id => !isRetiredHero(id) && DATA.heroes[id] && P.heroes[id]?.owned); }
 function savedSceneSquad() {
-  const picks = normalizeSquad(P.squad, P, false).map(pick => ({ ...pick }));
+  const picks = normalizeSquad(P.squad, P, false).filter(pick => !isRetiredHero(pick.id)).map(pick => ({ ...pick }));
   // Combat copies may fill missing slots; keep authored holes when slot is unique.
   if (!picks.every(pick => Number.isInteger(Number(pick.slot)))) assignFormationSlots(picks, 'ally');
   return compactCampaignBoard(expandCampaignBoard(picks));

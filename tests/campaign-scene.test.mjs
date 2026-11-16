@@ -48,7 +48,7 @@ test('reserve replacement and row edits remain a draft until confirmed; invalid 
 });
 
 function runtimeHarness() {
-  const context = createContext({ console, Intl, URLSearchParams, performance: { now: () => 0 },
+  const context = createContext({ isRetiredHero: () => false, console, Intl, URLSearchParams, performance: { now: () => 0 },
     window: { matchMedia: () => ({ matches: false }), addEventListener() {} },
     document: { readyState: 'loading', addEventListener() {} },
     P: player(), DATA: { heroes: catalog, chapters, daily: { chapterCost: 6, stamCap: 120 } },
@@ -97,6 +97,19 @@ test('3Q-derived campaign resource owner uses campaign-lite packs and a shared b
   assert.match(source, /tier: 'campaign-lite'/);
   assert.match(source, /sceneResourceCache\.release/);
   assert.match(source, /campaign-lite\/idle-atlas\.webp/);
+});
+
+test('retired owned heroes leave the preparation draft without deleting the saved squad', () => {
+  const context = runtimeHarness();
+  const host = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  runInContext(host.slice(host.indexOf('function normalizeSquad('), host.indexOf('function defaultPlayer(')), context);
+  const before = JSON.stringify(context.P);
+  const retired = context.P.squad[0].id;
+  context.isRetiredHero = id => id === retired;
+  const picks = Array.from(runInContext('savedSceneSquad()', context));
+  assert.equal(picks.some(pick => pick.id === retired), false);
+  assert.equal(JSON.stringify(context.P), before, 'opening preparation must not rewrite old save');
+  assert.equal(Array.from(runInContext('ownedSceneHeroIds()', context)).includes(retired), false);
 });
 
 test('legacy chapter reward heroes do not enter the official preparation bench', () => {

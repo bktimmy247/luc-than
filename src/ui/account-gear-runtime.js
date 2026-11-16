@@ -1065,7 +1065,7 @@
   }
 
   function renderStar() {
-    const ids = starIds.length ? starIds : (typeof OFFICIAL_ROSTER_12_IDS !== 'undefined' ? OFFICIAL_ROSTER_12_IDS : []);
+    const ids = (starIds.length ? starIds : (typeof OFFICIAL_ROSTER_12_IDS !== 'undefined' ? OFFICIAL_ROSTER_12_IDS : [])).filter(id => !isRetiredHero(id));
     const master = typeof accountStarMasterLevel === 'function' ? accountStarMasterLevel(P, ids) : 0;
     const progress = typeof accountStarMasterProgress === 'function'
       ? accountStarMasterProgress(P, ids)

@@ -45,9 +45,9 @@
 
   function rosterIds() {
     if (typeof OFFICIAL_ROSTER_12_IDS !== 'undefined' && Array.isArray(OFFICIAL_ROSTER_12_IDS)) {
-      return OFFICIAL_ROSTER_12_IDS.slice();
+      return activeRosterIds();
     }
-    return Object.keys(catalog());
+    return Object.keys(catalog()).filter(id => !isRetiredHero(id));
   }
 
   function openArgs() {
