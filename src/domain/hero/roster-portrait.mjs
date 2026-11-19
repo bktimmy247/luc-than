@@ -25,6 +25,7 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/bach-y-van-phong/portrait-*.webp':[50,21,15], // Authored blindfold: centre of the band; do not paint eyes.
   'assets/characters/khaos/portrait-*.webp':[62,27,11], // Authored blindfold (same as avatar.webp rule).
   'assets/characters/nguyet-diep/portrait-*.webp':[63,24,14],
+  'assets/characters/kinh-ho-yeu/portrait-*.webp':[50,20,10],
   'assets/characters/tinh-mac/portrait-*.webp':[54,30,11], // Authored blindfold, 3/4 profile.
   'assets/characters/lang-van/portrait-*.webp':[62,29,13],
   'assets/characters/lang-tieu/portrait-*.webp':[59,29,12],
