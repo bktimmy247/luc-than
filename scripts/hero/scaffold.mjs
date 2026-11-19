@@ -72,7 +72,10 @@ export async function buildHeroJson({ slug, brief, meta, prov, sfxRows, today })
   const h = async c => medianBodyHeight(join(base, meta.clips[c].pages[0].file), meta.clips[c].pages[0].cols, meta.clips[c].cellW, meta.clips[c].cellH, meta.clips[c].frames);
   const hIdle = await h('idle'), hRun = await h('run');
   if (hRun > 0 && hIdle / hRun >= 1.05) battle.victory = { runVisualScale: +(hIdle / hRun).toFixed(2) };
-  const sfx = Object.fromEntries(Object.entries(sfxRows).map(([cue, r]) => [cue, r.file]));
+  // Register only cues something triggers (tests/audio-cues.test.mjs): a library-filled passive cue has no event yet.
+  const usedCues = new Set([...sfxBasic, ...sfxUlt].map(e => e.cue));
+  if (battle.reactions.hitCue) usedCues.add(battle.reactions.hitCue);
+  const sfx = Object.fromEntries(Object.entries(sfxRows).filter(([cue]) => usedCues.has(cue)).map(([cue, r]) => [cue, r.file]));
   return {
     schema: 'luc-than-authored-hero/v1', id: key, sourceId: `hero_splus_${key}`, slug,
     identityVersion: meta.assetRevision || `kiemthe-sixstate-${today}`,
