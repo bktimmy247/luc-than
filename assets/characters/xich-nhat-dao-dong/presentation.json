@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_xich_nhat_dao_dong",
+  "aliases": [
+    "xich-nhat-dao-dong",
+    "hero_splus_xich_nhat_dao_dong",
+    "xich_nhat_dao_dong"
+  ],
+  "referenceBodyHeight": 174,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 174,
+      "footX": 120,
+      "footY": 204.9
+    },
+    "run": {
+      "bodyHeight": 174,
+      "footX": 140,
+      "footY": 204.9
+    },
+    "basic": {
+      "bodyHeight": 174,
+      "footX": 208,
+      "footY": 204.9
+    },
+    "ultimate": {
+      "bodyHeight": 174,
+      "footX": 140,
+      "footY": 204.9
+    },
+    "hit": {
+      "bodyHeight": 174,
+      "footX": 128,
+      "footY": 204.9
+    },
+    "fall-die": {
+      "bodyHeight": 174,
+      "footX": 148,
+      "footY": 204.9
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-203935: one shared scale for every state; body 348px / foot line 409.735px measured from idle alpha at full cell, x0.5."
+}

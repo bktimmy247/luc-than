@@ -1,0 +1,185 @@
+{
+  "source": {
+    "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+  },
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-2962f985.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 184,
+      "atlasWidth": 2400,
+      "atlasHeight": 368,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 92,
+      "sourceClip": "vfxatk.mp4",
+      "sourceFrames": [
+        0,
+        5,
+        9,
+        14,
+        19,
+        24,
+        28,
+        33,
+        38,
+        43,
+        47,
+        52,
+        57,
+        62,
+        66,
+        71
+      ],
+      "sourceFrameCount": 72,
+      "sourceRect": [
+        0,
+        0,
+        1175,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX (owner clip vfxatk)",
+      "sha256": "2962f985a19bb98e026f003a9f9123971d9c9af8d4063fc537b0705ea93abc40",
+      "bytes": 265764
+    },
+    "vfx-ultimate": {
+      "file": "vfx-ultimate-5fd72fdc.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 360,
+      "cellH": 202,
+      "atlasWidth": 2880,
+      "atlasHeight": 606,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 101,
+      "sourceClip": "vfxulti.mp4",
+      "sourceFrames": [
+        0,
+        4,
+        8,
+        12,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        50,
+        54,
+        58,
+        62,
+        66,
+        70,
+        74,
+        78,
+        83,
+        87,
+        91,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "ultimate VFX (owner clip vfxulti)",
+      "sha256": "5fd72fdcb5cf266a8beb8c298760ae40570c8385ac536e1247c350703eac1045",
+      "bytes": 580558
+    }
+  },
+  "sfx": {
+    "tam-ti-lao-mau-basic": {
+      "file": "tam-ti-lao-mau/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        3.44,
+        0.25
+      ],
+      "sha256": "da78f287e4b070efe0f2f6f773211e1309ceeabb8f34adb8e1c7698e3148be39",
+      "durationMs": 250,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "tam-ti-lao-mau-basic-hit": {
+      "file": "tam-ti-lao-mau/basic-hit.wav",
+      "source": "vfxatk.mp4",
+      "trim": [
+        2.48,
+        0.54
+      ],
+      "sha256": "1d5693f7aefac5b31adb36d1d3f488a9c421a2543cf2264f5e7d6ae296ddd61c",
+      "durationMs": 540,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "tam-ti-lao-mau-ultimate-vfx": {
+      "file": "tam-ti-lao-mau/ultimate-vfx.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        3.38,
+        0.65
+      ],
+      "sha256": "f8b91bab3c0402dfcee2d8ab77aaf2cf0ed80a8ba6c19d6e84cf8a6af68d22a3",
+      "durationMs": 650,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+    },
+    "tam-ti-lao-mau-hit": {
+      "file": "tam-ti-lao-mau/hit.wav",
+      "source": "hit.mp4",
+      "trim": [
+        0.59,
+        0.52
+      ],
+      "sha256": "84d4c313a8f50d16c4afdaa0b61a2aff8ae0f940eff88b7c43cf6525dc9c42c1",
+      "durationMs": 520,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip hit, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "tam-ti-lao-mau-ultimate": {
+      "file": "tam-ti-lao-mau/ultimate.wav",
+      "source": "SKILLPACK/sfx/public/sb013.wav",
+      "sha256": "0761edeeea0a5756a095bb185a5019bf602b533187cfd5458a9c67559bd1b9ee",
+      "durationMs": 211,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK sb013 (kho Kiếm Thế, phái mingjiao); owner review pending"
+    },
+    "tam-ti-lao-mau-ultimate-hit": {
+      "file": "tam-ti-lao-mau/ultimate-hit.wav",
+      "source": "SKILLPACK/sfx/public/sb014.wav",
+      "sha256": "fd4e81dd9a3926f44174aff8a23d5fd1bcb5c09e5183a67ee738aa11f63761ee",
+      "durationMs": 296,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK sb014 (kho Kiếm Thế, phái mingjiao); owner review pending"
+    },
+    "tam-ti-lao-mau-passive": {
+      "file": "tam-ti-lao-mau/passive.wav",
+      "source": "SKILLPACK/sfx/public/sb015.wav",
+      "sha256": "a3b26a08b4e5656b2e80a718734555efb8ca2a3e6fe22db52b43cbe6f75632a7",
+      "durationMs": 296,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK sb015 (kho Kiếm Thế, phái mingjiao); owner review pending"
+    }
+  }
+}

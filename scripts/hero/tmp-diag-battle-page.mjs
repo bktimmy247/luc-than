@@ -1,0 +1,13 @@
+import { launch, attach } from '../qa-run.mjs';
+const b = await launch({ width: 430, height: 900 });
+const list = await (await fetch(b.base + '/json/list')).json();
+const c = await attach(list.find(t => t.type === 'page').webSocketDebuggerUrl);
+const url = 'http://127.0.0.1:18091/battle.html?qa=1';
+const r = await fetch(url); console.log('http', r.status, (await r.text()).length);
+await c.goto(url, 6000);
+console.log('location', await c.eval('location.href'));
+console.log('title', await c.eval('document.title'));
+console.log('bodyLen', await c.eval('document.body ? document.body.innerText.length : -1'));
+console.log('hasStart', await c.eval(`!!document.querySelector('#startBattle')`));
+console.log('text', (await c.eval('document.body ? document.body.innerText.slice(0,300) : "no body"')).replace(/\n/g, ' | '));
+await b.kill(); process.exit(0);

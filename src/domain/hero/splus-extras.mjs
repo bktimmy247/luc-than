@@ -11,6 +11,24 @@ import {LANG_TIEU_HERO} from './lang-tieu.mjs';
 import {LANG_NGUYET_HERO} from './lang-nguyet.mjs';
 import {TIEU_LINH_HERO} from './tieu-linh.mjs';
 import {LANG_CHAN_HERO} from './lang-chan.mjs';
+import {KINH_HO_YEU_HERO} from './kinh-ho-yeu.mjs';
+import {BACH_NHAN_DONG_NHAN_HERO} from './bach-nhan-dong-nhan.mjs';
+import {BICH_DIEP_THUYEN_PHU_HERO} from './bich-diep-thuyen-phu.mjs';
+import {CAN_HON_PHAN_QUAN_HERO} from './can-hon-phan-quan.mjs';
+import {COT_LUAN_THIET_NU_HERO} from './cot-luan-thiet-nu.mjs';
+import {KHAC_AN_LAO_TUONG_HERO} from './khac-an-lao-tuong.mjs';
+import {MO_BIA_KIEM_KHACH_HERO} from './mo-bia-kiem-khach.mjs';
+import {MONG_DIEP_LANG_HERO} from './mong-diep-lang.mjs';
+import {QUA_NHAN_KHONG_MAT_HERO} from './qua-nhan-khong-mat.mjs';
+import {TAM_LO_HONG_NU_HERO} from './tam-lo-hong-nu.mjs';
+import {TAM_TI_LAO_MAU_HERO} from './tam-ti-lao-mau.mjs';
+import {THACH_THAI_MAU_HERO} from './thach-thai-mau.mjs';
+import {THIET_PHIEN_KE_NU_HERO} from './thiet-phien-ke-nu.mjs';
+import {TOA_LIEN_TU_NU_HERO} from './toa-lien-tu-nu.mjs';
+import {TOAN_BAN_THUONG_NHAN_HERO} from './toan-ban-thuong-nhan.mjs';
+import {TRIEU_COT_BA_BONG_HERO} from './trieu-cot-ba-bong.mjs';
+import {VAN_TUONG_SON_NHAN_HERO} from './van-tuong-son-nhan.mjs';
+import {XICH_NHAT_DAO_DONG_HERO} from './xich-nhat-dao-dong.mjs';
 /* @scaffold:import (scripts/hero/scaffold.mjs adds one import per new hero above this line) */
 // Authored S+ extras live outside the locked 42-hero / 7-per-element grid.
 // Bạch Diện is Tướng 03 S+ by owner bible 15/09; Canvas Sprite Runtime pack TKT-0154.
@@ -90,7 +108,7 @@ export const SPLUS_EXTRA_HEROES = Object.freeze([
     }),
     passive: skill('passive', 'bach_dien.passive', 0, 0)
   }),
-  KY_VAN_HERO, TIEU_PHONG_HERO, TICH_DAO_HERO, HONG_THUONG_HERO, BE_AN_HERO, VAN_PHONG_HERO, NGUYET_DIEP_HERO, TINH_MAC_HERO, LANG_VAN_HERO, LANG_TIEU_HERO, LANG_NGUYET_HERO, TIEU_LINH_HERO, LANG_CHAN_HERO, LANG_TIEU_HERO, LANG_NGUYET_HERO, TIEU_LINH_HERO, LANG_CHAN_HERO
+  KY_VAN_HERO, TIEU_PHONG_HERO, TICH_DAO_HERO, HONG_THUONG_HERO, BE_AN_HERO, VAN_PHONG_HERO, NGUYET_DIEP_HERO, TINH_MAC_HERO, LANG_VAN_HERO, LANG_TIEU_HERO, LANG_NGUYET_HERO, TIEU_LINH_HERO, LANG_CHAN_HERO, LANG_TIEU_HERO, LANG_NGUYET_HERO, TIEU_LINH_HERO, LANG_CHAN_HERO, KINH_HO_YEU_HERO, BACH_NHAN_DONG_NHAN_HERO, BICH_DIEP_THUYEN_PHU_HERO, CAN_HON_PHAN_QUAN_HERO, COT_LUAN_THIET_NU_HERO, KHAC_AN_LAO_TUONG_HERO, MO_BIA_KIEM_KHACH_HERO, MONG_DIEP_LANG_HERO, QUA_NHAN_KHONG_MAT_HERO, TAM_LO_HONG_NU_HERO, TAM_TI_LAO_MAU_HERO, THACH_THAI_MAU_HERO, THIET_PHIEN_KE_NU_HERO, TOA_LIEN_TU_NU_HERO, TOAN_BAN_THUONG_NHAN_HERO, TRIEU_COT_BA_BONG_HERO, VAN_TUONG_SON_NHAN_HERO, XICH_NHAT_DAO_DONG_HERO
   /* @scaffold:hero (one entry per new hero above this line) */
 ]);
 

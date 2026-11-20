@@ -1,0 +1,156 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "mong_diep_lang",
+  "sourceId": "hero_splus_mong_diep_lang",
+  "slug": "mong-diep-lang",
+  "identityVersion": "kiemthe-sixstate-20261120-182525-uniform",
+  "host": {
+    "he": "tho",
+    "faction": "luc_than",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Mộng Diệp Lang",
+    "role": "Pháp sư (gây ngủ)",
+    "col": "#a07a4a",
+    "stats": {
+      "hp": 1100,
+      "mp": 70,
+      "atk": 155,
+      "def": 60,
+      "spd": 101
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Mộng",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Mộng",
+      "cost": 0,
+      "desc": "Chàng lang quân phẩy quạt nhẹ nhàng, thổi một hơi về bên phải; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Mộng",
+      "cost": 60,
+      "desc": "Lang quân nhắm mắt xoay người như đang mơ, quạt mở rộng che mặt rồi hạ xuống; gây ngủ cho mục tiêu trong 1 lượt (50% xác suất).",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/mong-diep-lang/portrait-af879840.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/mong-diep-lang/",
+  "vfxMeta": "assets/vfx/mong-diep-lang/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2680,
+        "hits": [
+          3080
+        ],
+        "vfxEnd": 3640,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "mong-diep-lang-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "mong-diep-lang-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1210,
+        "hits": [
+          1610
+        ],
+        "vfxEnd": 3370,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "mong-diep-lang-ultimate",
+            "at": "release",
+            "lead": 50
+          },
+          {
+            "cue": "mong-diep-lang-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "mong-diep-lang-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "mong-diep-lang-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "mong-diep-lang-basic": "mong-diep-lang/basic.wav",
+    "mong-diep-lang-basic-hit": "mong-diep-lang/basic-hit.wav",
+    "mong-diep-lang-ultimate": "mong-diep-lang/ultimate.wav",
+    "mong-diep-lang-ultimate-vfx": "mong-diep-lang/ultimate-vfx.wav",
+    "mong-diep-lang-hit": "mong-diep-lang/hit.wav",
+    "mong-diep-lang-ultimate-hit": "mong-diep-lang/ultimate-hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-182525-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

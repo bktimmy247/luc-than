@@ -1,0 +1,162 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "can_hon_phan_quan",
+  "sourceId": "hero_splus_can_hon_phan_quan",
+  "slug": "can-hon-phan-quan",
+  "identityVersion": "kiemthe-sixstate-20261120-155723-uniform",
+  "host": {
+    "he": "hoa",
+    "faction": "luc_than",
+    "archetype": "striker",
+    "rarity": "ssr",
+    "name": "Cân Hồn Phán Quan",
+    "role": "Đột kích (xử trảm)",
+    "col": "#d4573b",
+    "stats": {
+      "hp": 1100,
+      "mp": 60,
+      "atk": 170,
+      "def": 60,
+      "spd": 108
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Cân",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Cân",
+      "cost": 0,
+      "desc": "Phán quan mở sổ sinh tử, cầm bút son gạch một nét mạnh về bên phải; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Cân",
+      "cost": 60,
+      "desc": "Phán quan đứng nghiêm, giơ cao lệnh bài rồi vung mạnh xuống như tuyên án; kết liễu kẻ dưới 22% máu.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 2.8
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/can-hon-phan-quan/portrait-6a6672c1.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/can-hon-phan-quan/",
+  "vfxMeta": "assets/vfx/can-hon-phan-quan/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2400,
+        "hits": [
+          2800
+        ],
+        "vfxEnd": 3360,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "can-hon-phan-quan-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "can-hon-phan-quan-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2440,
+        "hits": [
+          2840
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "can-hon-phan-quan-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "can-hon-phan-quan-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "can-hon-phan-quan-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "can-hon-phan-quan-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "can-hon-phan-quan-basic": "can-hon-phan-quan/basic.wav",
+    "can-hon-phan-quan-basic-hit": "can-hon-phan-quan/basic-hit.wav",
+    "can-hon-phan-quan-ultimate": "can-hon-phan-quan/ultimate.wav",
+    "can-hon-phan-quan-ultimate-vfx": "can-hon-phan-quan/ultimate-vfx.wav",
+    "can-hon-phan-quan-ultimate-hit": "can-hon-phan-quan/ultimate-hit.wav",
+    "can-hon-phan-quan-hit": "can-hon-phan-quan/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-155723-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

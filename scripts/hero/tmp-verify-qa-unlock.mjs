@@ -1,0 +1,13 @@
+import { launch, attach } from '../qa-run.mjs';
+const b = await launch({ width: 430, height: 900 });
+const t = (await (await fetch(b.base + '/json/list')).json()).find(x => x.type === 'page');
+const c = await attach(t.webSocketDebuggerUrl);
+await c.goto('http://127.0.0.1:18310/index.html?qa=unlock-all', 7000);
+const before = await c.eval(`(()=>{const ids=Object.keys(DATA.heroes);const owned=ids.filter(id=>P.heroes?.[id]?.owned);return JSON.stringify({total:ids.length,owned:owned.length,squad:(P.squad||[]).map(s=>s.id)})})()`);
+console.log('before', before);
+await new Promise(r => setTimeout(r, 3000));
+const after = await c.eval(`(()=>{const ids=Object.keys(DATA.heroes);const owned=ids.filter(id=>P.heroes?.[id]?.owned);return JSON.stringify({total:ids.length,owned:owned.length,squad:(P.squad||[]).map(s=>s.id)})})()`);
+console.log('after', after);
+const swap = await c.eval(`(()=>{const ids=Object.keys(DATA.heroes).filter(id=>P.heroes[id]?.owned);const pick=[ids[ids.length-1],ids[ids.length-2],ids[ids.length-3],ids[ids.length-4],ids[ids.length-5],ids[ids.length-6]].map((id,i)=>({id,row:i<3?'front':'back'}));const norm=normalizeSquad(pick,P,false);P.squad=norm;persist();return JSON.stringify({wanted:pick.map(p=>p.id),kept:(P.squad||[]).map(p=>p.id)})})()`);
+console.log('swap', swap);
+await b.kill(); process.exit(0);

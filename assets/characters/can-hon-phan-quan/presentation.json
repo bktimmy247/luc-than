@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_can_hon_phan_quan",
+  "aliases": [
+    "can-hon-phan-quan",
+    "hero_splus_can_hon_phan_quan",
+    "can_hon_phan_quan"
+  ],
+  "referenceBodyHeight": 179,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 179,
+      "footX": 136,
+      "footY": 203
+    },
+    "run": {
+      "bodyHeight": 179,
+      "footX": 132,
+      "footY": 203
+    },
+    "basic": {
+      "bodyHeight": 179,
+      "footX": 232,
+      "footY": 203
+    },
+    "ultimate": {
+      "bodyHeight": 179,
+      "footX": 132,
+      "footY": 203
+    },
+    "hit": {
+      "bodyHeight": 179,
+      "footX": 136,
+      "footY": 203
+    },
+    "fall-die": {
+      "bodyHeight": 179,
+      "footX": 152,
+      "footY": 203
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-155723: one shared scale for every state; body 358px / foot line 406.072px measured from idle alpha at full cell, x0.5."
+}

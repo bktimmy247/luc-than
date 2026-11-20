@@ -25,6 +25,25 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/bach-y-van-phong/portrait-*.webp':[50,21,15], // Authored blindfold: centre of the band; do not paint eyes.
   'assets/characters/khaos/portrait-*.webp':[62,27,11], // Authored blindfold (same as avatar.webp rule).
   'assets/characters/nguyet-diep/portrait-*.webp':[63,24,14],
+  'assets/characters/kinh-ho-yeu/portrait-*.webp':[50,20,10],
+  'assets/characters/bach-nhan-dong-nhan/portrait-*.webp':[56,24,18], // Authored gold face shield; centre of the shield.
+  'assets/characters/xich-nhat-dao-dong/portrait-*.webp':[50,33,18], // Eye centre below the sun mark.
+  'assets/characters/van-tuong-son-nhan/portrait-*.webp':[48,47,17], // Visible eye line from portrait grid.
+  'assets/characters/trieu-cot-ba-bong/portrait-*.webp':[52,18,14], // Eye centre from portrait grid.
+  'assets/characters/toan-ban-thuong-nhan/portrait-*.webp':[64,28,18], // Centre of authored smiling mask/eyes band.
+  'assets/characters/toa-lien-tu-nu/portrait-*.webp':[34,31,18], // Eye centre from portrait grid.
+  'assets/characters/thiet-phien-ke-nu/portrait-*.webp':[76,42,16], // Eye centre from portrait grid.
+  'assets/characters/thach-thai-mau/portrait-*.webp':[56,41,15], // Eye centre from portrait grid.
+  'assets/characters/tam-ti-lao-mau/portrait-*.webp':[53,22,18], // Eye centre from portrait grid.
+  'assets/characters/tam-lo-hong-nu/portrait-*.webp':[55,23,20], // Eye centre from portrait grid.
+  'assets/characters/qua-nhan-khong-mat/portrait-*.webp':[48,26,54], // Centre of featureless face-mask band; no eyes painted.
+  'assets/characters/mong-diep-lang/portrait-*.webp':[53,32,20], // Eye centre from portrait grid.
+  'assets/characters/mo-bia-kiem-khach/portrait-*.webp':[30,42,20], // Visible eye centre from portrait grid.
+  'assets/characters/khac-an-lao-tuong/portrait-*.webp':[44,42,22], // Eye centre/closed-eye line from portrait grid.
+  'assets/characters/cot-luan-thiet-nu/portrait-*.webp':[47,28,16], // Eye centre from portrait grid.
+  'assets/characters/bich-diep-thuyen-phu/portrait-*.webp':[66,19,15], // Eye centre from portrait grid.
+  'assets/characters/can-hon-phan-quan/portrait-*.webp':[49,34,21], // Eye centre from portrait grid.
+  'assets/characters/bich-diep-thuyen-phu/portrait-*.webp':[66,19,15], // Eye centre from authored portrait grid.
   'assets/characters/tinh-mac/portrait-*.webp':[54,30,11], // Authored blindfold, 3/4 profile.
   'assets/characters/lang-van/portrait-*.webp':[62,29,13],
   'assets/characters/lang-tieu/portrait-*.webp':[59,29,12],

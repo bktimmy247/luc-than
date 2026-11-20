@@ -1,0 +1,189 @@
+{
+  "source": {
+    "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+  },
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-31adc154.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 169,
+      "atlasWidth": 2400,
+      "atlasHeight": 338,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 84,
+      "sourceClip": "vfxatk.mp4",
+      "sourceFrames": [
+        0,
+        6,
+        13,
+        19,
+        25,
+        32,
+        38,
+        44,
+        51,
+        57,
+        63,
+        70,
+        76,
+        82,
+        89,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX (owner clip vfxatk)",
+      "sha256": "31adc154229ab7f8cba5700603a313ba0994b9b2e7bd84684547a4185e151404",
+      "bytes": 258390
+    },
+    "vfx-ultimate": {
+      "file": "vfx-ultimate-7e7d4aba.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 360,
+      "cellH": 215,
+      "atlasWidth": 2880,
+      "atlasHeight": 645,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 108,
+      "sourceClip": "vfxulti.mp4",
+      "sourceFrames": [
+        0,
+        4,
+        8,
+        12,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        50,
+        54,
+        58,
+        62,
+        66,
+        70,
+        74,
+        78,
+        83,
+        87,
+        91,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        76,
+        0,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "ultimate VFX (owner clip vfxulti)",
+      "sha256": "7e7d4abae79b77ade17c456985a349a972d2f1028e772bdfda5d942ead240417",
+      "bytes": 493308
+    }
+  },
+  "sfx": {
+    "mong-diep-lang-basic": {
+      "file": "mong-diep-lang/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.68,
+        0.57
+      ],
+      "sha256": "8c4a3e1900975c223f65b98169b2a7b7e970cdb3ea48a196ae1a85e523d5da49",
+      "durationMs": 570,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "mong-diep-lang-basic-hit": {
+      "file": "mong-diep-lang/basic-hit.wav",
+      "source": "vfxatk.mp4",
+      "trim": [
+        1.75,
+        0.91
+      ],
+      "sha256": "97486d934d800198b2cdb38d7fce449d699dcbb5e6861e4a5100caf3b622c976",
+      "durationMs": 910,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "mong-diep-lang-ultimate": {
+      "file": "mong-diep-lang/ultimate.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        1.16,
+        0.61
+      ],
+      "sha256": "383772b45954421aa7879c55c00c57f8af05bee586658d1db41bdf44692901cb",
+      "durationMs": 610,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "mong-diep-lang-ultimate-vfx": {
+      "file": "mong-diep-lang/ultimate-vfx.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        3.35,
+        0.67
+      ],
+      "sha256": "fb40d609e2f2cb7ef1e3b6137f85a0096affaf28c3e83307da124d9cf1ab3f18",
+      "durationMs": 670,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+    },
+    "mong-diep-lang-hit": {
+      "file": "mong-diep-lang/hit.wav",
+      "source": "hit.mp4",
+      "trim": [
+        2.18,
+        0.53
+      ],
+      "sha256": "4997633183ad03e13778661d8b0d69dff22c8d14865a4c63b53bbbf0432e85a9",
+      "durationMs": 530,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip hit, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "mong-diep-lang-ultimate-hit": {
+      "file": "mong-diep-lang/ultimate-hit.wav",
+      "source": "SKILLPACK/sfx/kunlun/kl_axxf_f.wav",
+      "sha256": "335e55f2bb38d4c920c3202eb4ccaaf5be624a27fa4aee5aea7603fd94bc07be",
+      "durationMs": 1900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK kl_axxf_f (kho Kiếm Thế, phái kunlun); owner review pending"
+    },
+    "mong-diep-lang-passive": {
+      "file": "mong-diep-lang/passive.wav",
+      "source": "SKILLPACK/sfx/kunlun/kl_axxf_c.wav",
+      "sha256": "af7e948c8e2fe68e16b0460db51b2836bf8d5acdd092b1a16d87fbf12c4433ad",
+      "durationMs": 1000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK kl_axxf_c (kho Kiếm Thế, phái kunlun); owner review pending"
+    }
+  }
+}

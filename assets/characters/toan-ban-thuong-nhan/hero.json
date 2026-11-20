@@ -1,0 +1,157 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "toan_ban_thuong_nhan",
+  "sourceId": "hero_splus_toan_ban_thuong_nhan",
+  "slug": "toan-ban-thuong-nhan",
+  "identityVersion": "kiemthe-sixstate-20261120-200859-uniform",
+  "host": {
+    "he": "kim",
+    "faction": "luc_than",
+    "archetype": "ranger",
+    "rarity": "ssr",
+    "name": "Toán Bàn Thương Nhân",
+    "role": "Xạ thủ (bạo kích)",
+    "col": "#c9a641",
+    "stats": {
+      "hp": 1050,
+      "mp": 60,
+      "atk": 165,
+      "def": 55,
+      "spd": 104
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Toán",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Toán",
+      "cost": 0,
+      "desc": "Tung đòn đánh đặc trưng; tăng bạo kích 10% cho bản thân trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Toán",
+      "cost": 60,
+      "desc": "Bộc phát tuyệt kỹ; tăng sát thương bạo kích 30% cho bản thân trong 2 lượt, kết liễu kẻ dưới 15% máu.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/toan-ban-thuong-nhan/portrait-c50fa3ad.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/toan-ban-thuong-nhan/",
+  "vfxMeta": "assets/vfx/toan-ban-thuong-nhan/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1030,
+        "hits": [
+          1430
+        ],
+        "vfxEnd": 1990,
+        "recovery": 3029,
+        "sfx": [
+          {
+            "cue": "toan-ban-thuong-nhan-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "toan-ban-thuong-nhan-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2120,
+        "hits": [
+          2520
+        ],
+        "vfxEnd": 3029,
+        "recovery": 3029,
+        "sfx": [
+          {
+            "cue": "toan-ban-thuong-nhan-ultimate",
+            "at": "hit",
+            "hit": 0,
+            "lead": 240
+          },
+          {
+            "cue": "toan-ban-thuong-nhan-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "toan-ban-thuong-nhan-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "toan-ban-thuong-nhan-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 3029
+    }
+  },
+  "sfx": {
+    "toan-ban-thuong-nhan-basic": "toan-ban-thuong-nhan/basic.wav",
+    "toan-ban-thuong-nhan-basic-hit": "toan-ban-thuong-nhan/basic-hit.wav",
+    "toan-ban-thuong-nhan-ultimate": "toan-ban-thuong-nhan/ultimate.wav",
+    "toan-ban-thuong-nhan-ultimate-vfx": "toan-ban-thuong-nhan/ultimate-vfx.wav",
+    "toan-ban-thuong-nhan-hit": "toan-ban-thuong-nhan/hit.wav",
+    "toan-ban-thuong-nhan-ultimate-hit": "toan-ban-thuong-nhan/ultimate-hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-200859-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

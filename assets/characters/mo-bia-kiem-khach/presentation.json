@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_mo_bia_kiem_khach",
+  "aliases": [
+    "mo-bia-kiem-khach",
+    "hero_splus_mo_bia_kiem_khach",
+    "mo_bia_kiem_khach"
+  ],
+  "referenceBodyHeight": 186,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 186,
+      "footX": 120,
+      "footY": 209.6
+    },
+    "run": {
+      "bodyHeight": 186,
+      "footX": 120,
+      "footY": 209.6
+    },
+    "basic": {
+      "bodyHeight": 186,
+      "footX": 200,
+      "footY": 209.6
+    },
+    "ultimate": {
+      "bodyHeight": 186,
+      "footX": 212,
+      "footY": 209.6
+    },
+    "hit": {
+      "bodyHeight": 186,
+      "footX": 120,
+      "footY": 209.6
+    },
+    "fall-die": {
+      "bodyHeight": 186,
+      "footX": 152,
+      "footY": 209.6
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-181751: one shared scale for every state; body 372px / foot line 419.258px measured from idle alpha at full cell, x0.5."
+}

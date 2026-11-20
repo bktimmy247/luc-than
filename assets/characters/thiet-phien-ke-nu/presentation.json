@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_thiet_phien_ke_nu",
+  "aliases": [
+    "thiet-phien-ke-nu",
+    "hero_splus_thiet_phien_ke_nu",
+    "thiet_phien_ke_nu"
+  ],
+  "referenceBodyHeight": 188,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 188,
+      "footX": 128,
+      "footY": 205.3
+    },
+    "run": {
+      "bodyHeight": 188,
+      "footX": 132,
+      "footY": 205.3
+    },
+    "basic": {
+      "bodyHeight": 188,
+      "footX": 196,
+      "footY": 205.3
+    },
+    "ultimate": {
+      "bodyHeight": 188,
+      "footX": 152,
+      "footY": 205.3
+    },
+    "hit": {
+      "bodyHeight": 188,
+      "footX": 152,
+      "footY": 205.3
+    },
+    "fall-die": {
+      "bodyHeight": 188,
+      "footX": 156,
+      "footY": 205.3
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-194942: one shared scale for every state; body 375px / foot line 410.561px measured from idle alpha at full cell, x0.5."
+}

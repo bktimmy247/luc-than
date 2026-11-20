@@ -1,0 +1,156 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "thiet_phien_ke_nu",
+  "sourceId": "hero_splus_thiet_phien_ke_nu",
+  "slug": "thiet-phien-ke-nu",
+  "identityVersion": "kiemthe-sixstate-20261120-194942-uniform",
+  "host": {
+    "he": "kim",
+    "faction": "luc_than",
+    "archetype": "ranger",
+    "rarity": "ssr",
+    "name": "Thiết Phiến Kê Nữ",
+    "role": "Xạ thủ",
+    "col": "#c9a641",
+    "stats": {
+      "hp": 1050,
+      "mp": 60,
+      "atk": 165,
+      "def": 55,
+      "spd": 104
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Thiết",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Thiết",
+      "cost": 0,
+      "desc": "Thiếu nữ xòe quạt sắt rồi phẩy mạnh một đường ngang về bên phải; tăng bạo kích 8% cho bản thân trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Thiết",
+      "cost": 60,
+      "desc": "Thiếu nữ múa quạt xoay tròn tại chỗ như điệu múa gà trống; giảm giáp 15% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/thiet-phien-ke-nu/portrait-f35fbfe2.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/thiet-phien-ke-nu/",
+  "vfxMeta": "assets/vfx/thiet-phien-ke-nu/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1770,
+        "hits": [
+          2170
+        ],
+        "vfxEnd": 2730,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "thiet-phien-ke-nu-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "thiet-phien-ke-nu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2240,
+        "hits": [
+          2640
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "thiet-phien-ke-nu-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "thiet-phien-ke-nu-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "thiet-phien-ke-nu-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "thiet-phien-ke-nu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "thiet-phien-ke-nu-basic": "thiet-phien-ke-nu/basic.wav",
+    "thiet-phien-ke-nu-basic-hit": "thiet-phien-ke-nu/basic-hit.wav",
+    "thiet-phien-ke-nu-ultimate": "thiet-phien-ke-nu/ultimate.wav",
+    "thiet-phien-ke-nu-ultimate-vfx": "thiet-phien-ke-nu/ultimate-vfx.wav",
+    "thiet-phien-ke-nu-ultimate-hit": "thiet-phien-ke-nu/ultimate-hit.wav",
+    "thiet-phien-ke-nu-hit": "thiet-phien-ke-nu/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-194942-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

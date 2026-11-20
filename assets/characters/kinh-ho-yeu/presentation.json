@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_kinh_ho_yeu",
+  "aliases": [
+    "kinh-ho-yeu",
+    "hero_splus_kinh_ho_yeu",
+    "kinh_ho_yeu"
+  ],
+  "referenceBodyHeight": 162,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 162,
+      "footX": 120,
+      "footY": 198.5
+    },
+    "run": {
+      "bodyHeight": 162,
+      "footX": 120,
+      "footY": 198.5
+    },
+    "basic": {
+      "bodyHeight": 162,
+      "footX": 200,
+      "footY": 198.5
+    },
+    "ultimate": {
+      "bodyHeight": 162,
+      "footX": 268,
+      "footY": 198.5
+    },
+    "hit": {
+      "bodyHeight": 162,
+      "footX": 120,
+      "footY": 198.5
+    },
+    "fall-die": {
+      "bodyHeight": 162,
+      "footX": 152,
+      "footY": 198.5
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-145040: one shared scale for every state; body 324px / foot line 397.082px measured from idle alpha at full cell, x0.5."
+}

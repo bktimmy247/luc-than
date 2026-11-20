@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_van_tuong_son_nhan",
+  "aliases": [
+    "van-tuong-son-nhan",
+    "hero_splus_van_tuong_son_nhan",
+    "van_tuong_son_nhan"
+  ],
+  "referenceBodyHeight": 201,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 201,
+      "footX": 120,
+      "footY": 212
+    },
+    "run": {
+      "bodyHeight": 201,
+      "footX": 120,
+      "footY": 212
+    },
+    "basic": {
+      "bodyHeight": 201,
+      "footX": 256,
+      "footY": 212
+    },
+    "ultimate": {
+      "bodyHeight": 201,
+      "footX": 120,
+      "footY": 212
+    },
+    "hit": {
+      "bodyHeight": 201,
+      "footX": 120,
+      "footY": 212
+    },
+    "fall-die": {
+      "bodyHeight": 201,
+      "footX": 136,
+      "footY": 212
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-202742: one shared scale for every state; body 401px / foot line 423.993px measured from idle alpha at full cell, x0.5."
+}

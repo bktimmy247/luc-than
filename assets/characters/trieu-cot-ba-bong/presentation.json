@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_trieu_cot_ba_bong",
+  "aliases": [
+    "trieu-cot-ba-bong",
+    "hero_splus_trieu_cot_ba_bong",
+    "trieu_cot_ba_bong"
+  ],
+  "referenceBodyHeight": 160,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 160,
+      "footX": 120,
+      "footY": 189
+    },
+    "run": {
+      "bodyHeight": 160,
+      "footX": 120,
+      "footY": 189
+    },
+    "basic": {
+      "bodyHeight": 160,
+      "footX": 164,
+      "footY": 189
+    },
+    "ultimate": {
+      "bodyHeight": 160,
+      "footX": 120,
+      "footY": 189
+    },
+    "hit": {
+      "bodyHeight": 160,
+      "footX": 120,
+      "footY": 189
+    },
+    "fall-die": {
+      "bodyHeight": 160,
+      "footX": 188,
+      "footY": 189
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-201730: one shared scale for every state; body 319px / foot line 377.986px measured from idle alpha at full cell, x0.5."
+}

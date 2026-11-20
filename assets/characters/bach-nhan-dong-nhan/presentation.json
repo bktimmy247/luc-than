@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_bach_nhan_dong_nhan",
+  "aliases": [
+    "bach-nhan-dong-nhan",
+    "hero_splus_bach_nhan_dong_nhan",
+    "bach_nhan_dong_nhan"
+  ],
+  "referenceBodyHeight": 201,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 201,
+      "footX": 120,
+      "footY": 203.1
+    },
+    "run": {
+      "bodyHeight": 201,
+      "footX": 120,
+      "footY": 203.1
+    },
+    "basic": {
+      "bodyHeight": 201,
+      "footX": 128,
+      "footY": 203.1
+    },
+    "ultimate": {
+      "bodyHeight": 201,
+      "footX": 136,
+      "footY": 203.1
+    },
+    "hit": {
+      "bodyHeight": 201,
+      "footX": 120,
+      "footY": 203.1
+    },
+    "fall-die": {
+      "bodyHeight": 201,
+      "footX": 176,
+      "footY": 203.1
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-153754: one shared scale for every state; body 402px / foot line 406.188px measured from idle alpha at full cell, x0.5."
+}

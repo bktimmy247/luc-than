@@ -40,6 +40,15 @@ node scripts/integrate-hero.mjs --slug <slug> --id hero_splus_<x> --pack <packDi
 
 Thêm `--allow-reuse` khi bộ video đó **đã từng pack cho tướng khác** (dùng để nghiệm thu, hoặc owner cố ý dùng lại).
 
+**Clip 720p từ Google Flow (owner duyệt 20/11/2026):** thêm `--res 720` để đưa thẳng clip 1280×720 vào packager, **không upscale 1080p**.
+Lý do: QA trận thật Kính Hồ Yêu 720p so với 1080p không thấy khác biệt, vì packager luôn thu tướng về ô 480×440 và trong trận tướng chỉ cao ~160px.
+Bằng chứng: `C:/lt/packs/_qa/720vs1080/*.png`. Không có `--res` thì intake vẫn đòi 1920×1080 như cũ.
+
+```powershell
+node scripts/integrate-hero.mjs --slug <slug> --id hero_splus_<x> --brief <brief.json> --res 720 \
+     --files <idle.mp4> <run.mp4> <atk.mp4> <ulti.mp4> <hit.mp4> <fall.mp4> <vfxatk.mp4> <vfxulti.mp4>
+```
+
 ### Bước C — lệnh tự chạy 16 bước, dừng ngay ở bước lỗi
 
 | # | Bước | Công cụ | Chặn lỗi gì |
