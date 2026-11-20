@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_tam_ti_lao_mau",
+  "aliases": [
+    "tam-ti-lao-mau",
+    "hero_splus_tam_ti_lao_mau",
+    "tam_ti_lao_mau"
+  ],
+  "referenceBodyHeight": 166,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 166,
+      "footX": 120,
+      "footY": 191.4
+    },
+    "run": {
+      "bodyHeight": 166,
+      "footX": 120,
+      "footY": 191.4
+    },
+    "basic": {
+      "bodyHeight": 166,
+      "footX": 204,
+      "footY": 191.4
+    },
+    "ultimate": {
+      "bodyHeight": 166,
+      "footX": 120,
+      "footY": 191.4
+    },
+    "hit": {
+      "bodyHeight": 166,
+      "footX": 120,
+      "footY": 191.4
+    },
+    "fall-die": {
+      "bodyHeight": 166,
+      "footX": 144,
+      "footY": 191.4
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-185900: one shared scale for every state; body 332px / foot line 382.845px measured from idle alpha at full cell, x0.5."
+}

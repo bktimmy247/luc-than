@@ -1,0 +1,162 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "xich_nhat_dao_dong",
+  "sourceId": "hero_splus_xich_nhat_dao_dong",
+  "slug": "xich-nhat-dao-dong",
+  "identityVersion": "kiemthe-sixstate-20261120-203935-uniform",
+  "host": {
+    "he": "hoa",
+    "faction": "luc_than",
+    "archetype": "striker",
+    "rarity": "ssr",
+    "name": "Xích Nhật Đao Đồng",
+    "role": "Đột kích (bạo kích)",
+    "col": "#d4573b",
+    "stats": {
+      "hp": 1100,
+      "mp": 60,
+      "atk": 170,
+      "def": 60,
+      "spd": 108
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Xích",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Xích",
+      "cost": 0,
+      "desc": "Cậu bé cầm đao lấy đà xoay người chém một nhát ngang thật mạnh về bên phải; tăng bạo kích 10% cho bản thân trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Xích",
+      "cost": 60,
+      "desc": "Cậu bé giương đao lên trời, nhảy vọt lên cao rồi bổ đao thẳng xuống; tăng sát thương bạo kích 30% cho bản thân trong 2 lượt, kết liễu kẻ dưới 15% máu.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 2.8
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/xich-nhat-dao-dong/portrait-aa2309ec.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/xich-nhat-dao-dong/",
+  "vfxMeta": "assets/vfx/xich-nhat-dao-dong/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1340,
+        "hits": [
+          1740
+        ],
+        "vfxEnd": 2300,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "xich-nhat-dao-dong-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "xich-nhat-dao-dong-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2170,
+        "hits": [
+          2570
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "xich-nhat-dao-dong-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "xich-nhat-dao-dong-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "xich-nhat-dao-dong-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "xich-nhat-dao-dong-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "xich-nhat-dao-dong-basic": "xich-nhat-dao-dong/basic.wav",
+    "xich-nhat-dao-dong-basic-hit": "xich-nhat-dao-dong/basic-hit.wav",
+    "xich-nhat-dao-dong-ultimate": "xich-nhat-dao-dong/ultimate.wav",
+    "xich-nhat-dao-dong-ultimate-vfx": "xich-nhat-dao-dong/ultimate-vfx.wav",
+    "xich-nhat-dao-dong-ultimate-hit": "xich-nhat-dao-dong/ultimate-hit.wav",
+    "xich-nhat-dao-dong-hit": "xich-nhat-dao-dong/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-203935-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "qua_nhan_khong_mat",
+  "sourceId": "hero_splus_qua_nhan_khong_mat",
+  "slug": "qua-nhan-khong-mat",
+  "identityVersion": "kiemthe-sixstate-20261120-183517-uniform",
+  "host": {
+    "he": "moc",
+    "faction": "luc_than",
+    "archetype": "healer",
+    "rarity": "ssr",
+    "name": "Quả Nhân Không Mặt",
+    "role": "Hồi máu (hút máu)",
+    "col": "#5f9f5a",
+    "stats": {
+      "hp": 1150,
+      "mp": 70,
+      "atk": 120,
+      "def": 70,
+      "spd": 100
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Quả",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Quả",
+      "cost": 0,
+      "desc": "Tướng không mặt giơ tay hái quả trên người rồi tung lên ném về bên phải; hồi máu bản thân bằng 30% công.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Quả",
+      "cost": 60,
+      "desc": "Tướng dang tay, thân mình mọc cành lá vươn cao rồi rung mạnh; hồi máu đồng đội bằng 60% công, hút máu 15% cho đồng đội trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/qua-nhan-khong-mat/portrait-4ea49bc6.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/qua-nhan-khong-mat/",
+  "vfxMeta": "assets/vfx/qua-nhan-khong-mat/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2822,
+        "hits": [
+          3222
+        ],
+        "vfxEnd": 3782,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "qua-nhan-khong-mat-basic",
+            "at": "hit",
+            "hit": 0
+          },
+          {
+            "cue": "qua-nhan-khong-mat-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1210,
+        "hits": [
+          1610
+        ],
+        "vfxEnd": 3370,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "qua-nhan-khong-mat-ultimate",
+            "at": "release",
+            "lead": 30
+          },
+          {
+            "cue": "qua-nhan-khong-mat-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "qua-nhan-khong-mat-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "qua-nhan-khong-mat-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "qua-nhan-khong-mat-basic": "qua-nhan-khong-mat/basic.wav",
+    "qua-nhan-khong-mat-basic-hit": "qua-nhan-khong-mat/basic-hit.wav",
+    "qua-nhan-khong-mat-ultimate": "qua-nhan-khong-mat/ultimate.wav",
+    "qua-nhan-khong-mat-ultimate-vfx": "qua-nhan-khong-mat/ultimate-vfx.wav",
+    "qua-nhan-khong-mat-ultimate-hit": "qua-nhan-khong-mat/ultimate-hit.wav",
+    "qua-nhan-khong-mat-hit": "qua-nhan-khong-mat/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-183517-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

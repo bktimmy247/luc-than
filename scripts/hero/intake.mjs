@@ -135,6 +135,11 @@ async function main() {
   const requireVfx = !argv.includes('--no-vfx');
   const allowReuse = argv.includes('--allow-reuse');
   const lock = (val('--lock') || 'atk').split(',').filter(Boolean);
+  // --res 720: owner 2026-11-20 accepted native 720p Flow clips (in-battle QA vs 1080p showed no visible loss),
+  // so the 720 pipeline skips the 1080p upscale. Default stays 1080 so existing runs are unchanged.
+  const res = String(val('--res') || '1080');
+  if (!['720', '1080'].includes(res)) { console.error('--res must be 720 or 1080'); process.exit(2); }
+  const [wantW, wantH] = res === '720' ? [1280, 720] : [1920, 1080];
 
   const paths = files ? files.map(f => resolve(f)) : readdirSync(from).filter(n => /\.(mp4|mov|webm)$/i.test(n)).map(n => join(from, n));
   const candidates = paths.map(p => ({ path: p, name: basename(p), mtimeMs: statSync(p).mtimeMs }));
@@ -149,7 +154,7 @@ async function main() {
     const digest = sha256(c.path);
     const green = await greenScreenRatio(c.path);
     sources[label] = { path: c.path, name: c.name, sha256: digest, ...info, greenBorder: +green.toFixed(3) };
-    if (info.width !== 1920 || info.height !== 1080) errors.push(`${label}: ${info.width}x${info.height}, cần 1920x1080`);
+    if (info.width !== wantW || info.height !== wantH) errors.push(`${label}: ${info.width}x${info.height}, cần ${wantW}x${wantH}${res === '1080' ? ' (clip 720p: thêm --res 720)' : ''}`);
     if (Math.abs(info.fps - 24) > 0.05) warnings.push(`${label}: ${info.fps} fps (chuẩn 24 fps)`);
     if (green < 0.8) errors.push(`${label}: viền khung đầu chỉ ${(green * 100).toFixed(0)}% là phông xanh (cần nền xanh để key)`);
     if (STATES.includes(label) && info.durationMs < 1000) errors.push(`${label}: chỉ ${info.durationMs}ms`);

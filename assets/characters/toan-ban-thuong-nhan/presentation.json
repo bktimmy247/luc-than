@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_toan_ban_thuong_nhan",
+  "aliases": [
+    "toan-ban-thuong-nhan",
+    "hero_splus_toan_ban_thuong_nhan",
+    "toan_ban_thuong_nhan"
+  ],
+  "referenceBodyHeight": 144,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 144,
+      "footX": 120,
+      "footY": 193.1
+    },
+    "run": {
+      "bodyHeight": 144,
+      "footX": 120,
+      "footY": 193.1
+    },
+    "basic": {
+      "bodyHeight": 144,
+      "footX": 176,
+      "footY": 193.1
+    },
+    "ultimate": {
+      "bodyHeight": 144,
+      "footX": 216,
+      "footY": 193.1
+    },
+    "hit": {
+      "bodyHeight": 144,
+      "footX": 120,
+      "footY": 193.1
+    },
+    "fall-die": {
+      "bodyHeight": 144,
+      "footX": 120,
+      "footY": 193.1
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-200859: one shared scale for every state; body 287px / foot line 386.187px measured from idle alpha at full cell, x0.5."
+}

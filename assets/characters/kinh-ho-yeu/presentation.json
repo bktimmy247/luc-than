@@ -6,39 +6,39 @@
     "hero_splus_kinh_ho_yeu",
     "kinh_ho_yeu"
   ],
-  "referenceBodyHeight": 155,
+  "referenceBodyHeight": 162,
   "footOffsetY": 0,
   "registration": "source-body",
   "clips": {
     "idle": {
-      "bodyHeight": 155,
+      "bodyHeight": 162,
       "footX": 120,
-      "footY": 200.2
+      "footY": 198.5
     },
     "run": {
-      "bodyHeight": 155,
+      "bodyHeight": 162,
       "footX": 120,
-      "footY": 200.2
+      "footY": 198.5
     },
     "basic": {
-      "bodyHeight": 155,
-      "footX": 192,
-      "footY": 200.2
+      "bodyHeight": 162,
+      "footX": 200,
+      "footY": 198.5
     },
     "ultimate": {
-      "bodyHeight": 155,
-      "footX": 256,
-      "footY": 200.2
+      "bodyHeight": 162,
+      "footX": 268,
+      "footY": 198.5
     },
     "hit": {
-      "bodyHeight": 155,
+      "bodyHeight": 162,
       "footX": 120,
-      "footY": 200.2
+      "footY": 198.5
     },
     "fall-die": {
-      "bodyHeight": 155,
-      "footX": 148,
-      "footY": 200.2
+      "bodyHeight": 162,
+      "footX": 152,
+      "footY": 198.5
     }
   },
   "vfxClips": [],
@@ -53,5 +53,5 @@
       "ultimate"
     ]
   },
-  "evidence": "Uniform-framed six-state pack 20261119-190725: one shared scale for every state; body 310px / foot line 400.345px measured from idle alpha at full cell, x0.5."
+  "evidence": "Uniform-framed six-state pack 20261120-145040: one shared scale for every state; body 324px / foot line 397.082px measured from idle alpha at full cell, x0.5."
 }

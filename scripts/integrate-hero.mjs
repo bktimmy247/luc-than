@@ -104,6 +104,8 @@ function staticServer() {
 if (!packDir && !manifestArg && (files || existsSync(bundle))) {
   // --allow-reuse: the clip was already packed for another hero (acceptance runs reuse the same owner videos).
   const reuse = flag('--allow-reuse') ? ['--allow-reuse'] : [];
+  // --res 720 feeds native 720p Flow clips straight to the packager (no 1080p upscale).
+  if (arg('--res')) reuse.push('--res', arg('--res'));
   if (files) step('intake', 'node', ['scripts/hero/intake.mjs', '--slug', slug, '--files', ...files, ...reuse, ...(noVfx ? ['--no-vfx'] : [])], { tail: 3, expect: /INTAKE PASS/ });
   else step('intake', 'node', ['scripts/hero/intake.mjs', '--slug', slug, '--from', arg('--from') || '', ...reuse, ...(noVfx ? ['--no-vfx'] : [])], { tail: 3, expect: /INTAKE PASS/ });
 }
@@ -169,6 +171,12 @@ else if (!existsSync(join(root, 'assets', 'characters', slug, 'hero.json'))) {
 step('portrait', 'node', ['scripts/hero-portrait-from-idle.mjs', slug], { tail: 1 });
 // 9b: no roster card ships without a reviewed face landmark (from Bé An on, nine heroes did and showed tiny).
 step('landmark', 'node', ['scripts/hero/portrait-landmark-check.mjs', slug], { tail: 6, expect: /LANDMARK PASS/ });
+// --stop-before build: batch integration (owner 19/11/2026: "batch build/test once for many heroes"). Every
+// per-hero gate up to the portrait landmark has run; build, test and battle QA then run ONCE for the whole batch.
+if (arg('--stop-before') === 'build') {
+  report.push({ name: 'stop-before-build', ok: true, sec: 0, tail: 'per-hero gates done; build/test/battle run once for the batch' });
+  finish(true);
+}
 step('build', 'node', ['scripts/build-static.mjs'], { tail: 1, expect: /HERO DOCTOR PASS/ });
 
 // 11 test gate: no NEW failing test vs the cached baseline (the baseline itself may already have older failures).

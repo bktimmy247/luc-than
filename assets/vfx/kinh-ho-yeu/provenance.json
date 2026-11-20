@@ -5,7 +5,7 @@
   },
   "clips": {
     "vfx-basic": {
-      "file": "vfx-basic-b0ca5537.webp",
+      "file": "vfx-basic-40869138.webp",
       "frames": 16,
       "cols": 8,
       "rows": 2,
@@ -40,27 +40,27 @@
       "sourceRect": [
         0,
         0,
-        1920,
-        1080
+        1280,
+        720
       ],
       "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
       "role": "basic VFX (owner clip vfxatk)",
-      "sha256": "b0ca5537bcc2d1388413bba35a3dadca199ca3e45ed485cfb54724612ed11e5c",
-      "bytes": 290344
+      "sha256": "408691389d4c4baab7453cc8e8175b9636770ff1a9c3f241b154e3c1d3cb892d",
+      "bytes": 286970
     },
     "vfx-ultimate": {
-      "file": "vfx-ultimate-61d7eea6.webp",
+      "file": "vfx-ultimate-b7413931.webp",
       "frames": 24,
       "cols": 8,
       "rows": 3,
       "cellW": 360,
-      "cellH": 204,
+      "cellH": 207,
       "atlasWidth": 2880,
-      "atlasHeight": 612,
+      "atlasHeight": 621,
       "frameMs": 90,
       "blend": "source-over",
       "pivot": 180,
-      "foot": 102,
+      "foot": 104,
       "sourceClip": "vfxulti.mp4",
       "sourceFrames": [
         0,
@@ -90,15 +90,15 @@
       ],
       "sourceFrameCount": 72,
       "sourceRect": [
-        17,
+        8,
         0,
-        1920,
-        1080
+        1260,
+        720
       ],
       "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
       "role": "ultimate VFX (owner clip vfxulti)",
-      "sha256": "61d7eea6f60e78f8fb7bc4dd05610b72f1c68687ef94eaf08e90f3b7b511e39c",
-      "bytes": 474774
+      "sha256": "b7413931d7a8cbb962cfb327aa2ee34ea9eb11551b179f10231dd2d1774fa023",
+      "bytes": 484626
     }
   },
   "sfx": {

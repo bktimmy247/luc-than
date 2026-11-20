@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_qua_nhan_khong_mat",
+  "aliases": [
+    "qua-nhan-khong-mat",
+    "hero_splus_qua_nhan_khong_mat",
+    "qua_nhan_khong_mat"
+  ],
+  "referenceBodyHeight": 177,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 177,
+      "footX": 120,
+      "footY": 207.4
+    },
+    "run": {
+      "bodyHeight": 177,
+      "footX": 120,
+      "footY": 207.4
+    },
+    "basic": {
+      "bodyHeight": 177,
+      "footX": 120,
+      "footY": 207.4
+    },
+    "ultimate": {
+      "bodyHeight": 177,
+      "footX": 136,
+      "footY": 207.4
+    },
+    "hit": {
+      "bodyHeight": 177,
+      "footX": 120,
+      "footY": 207.4
+    },
+    "fall-die": {
+      "bodyHeight": 177,
+      "footX": 152,
+      "footY": 207.4
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-183517: one shared scale for every state; body 353px / foot line 414.764px measured from idle alpha at full cell, x0.5."
+}

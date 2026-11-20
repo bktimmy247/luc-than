@@ -1,0 +1,156 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "bich_diep_thuyen_phu",
+  "sourceId": "hero_splus_bich_diep_thuyen_phu",
+  "slug": "bich-diep-thuyen-phu",
+  "identityVersion": "kiemthe-sixstate-20261120-154602-uniform",
+  "host": {
+    "he": "thuy",
+    "faction": "luc_than",
+    "archetype": "healer",
+    "rarity": "ssr",
+    "name": "Bích Diệp Thuyền Phu",
+    "role": "Hồi máu (giải hiệu ứng)",
+    "col": "#3f8fc8",
+    "stats": {
+      "hp": 1150,
+      "mp": 70,
+      "atk": 120,
+      "def": 70,
+      "spd": 100
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Bích",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Bích",
+      "cost": 0,
+      "desc": "Thuyền phu xoay mái chèo, hất mạnh mái chèo về bên phải; hồi máu đồng đội ít máu nhất bằng 40% công.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Bích",
+      "cost": 60,
+      "desc": "Thuyền phu đứng trên mũi thuyền, cắm sào xuống rồi đẩy mạnh; hồi máu đồng đội bằng 60% công, giải 1 hiệu ứng xấu cho đồng đội.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/bich-diep-thuyen-phu/portrait-6526e1a1.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/bich-diep-thuyen-phu/",
+  "vfxMeta": "assets/vfx/bich-diep-thuyen-phu/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2230,
+        "hits": [
+          2630
+        ],
+        "vfxEnd": 3190,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "bich-diep-thuyen-phu-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "bich-diep-thuyen-phu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1210,
+        "hits": [
+          1610
+        ],
+        "vfxEnd": 3370,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "bich-diep-thuyen-phu-ultimate",
+            "at": "release",
+            "lead": 30
+          },
+          {
+            "cue": "bich-diep-thuyen-phu-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "bich-diep-thuyen-phu-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "bich-diep-thuyen-phu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "bich-diep-thuyen-phu-basic": "bich-diep-thuyen-phu/basic.wav",
+    "bich-diep-thuyen-phu-basic-hit": "bich-diep-thuyen-phu/basic-hit.wav",
+    "bich-diep-thuyen-phu-ultimate": "bich-diep-thuyen-phu/ultimate.wav",
+    "bich-diep-thuyen-phu-ultimate-vfx": "bich-diep-thuyen-phu/ultimate-vfx.wav",
+    "bich-diep-thuyen-phu-hit": "bich-diep-thuyen-phu/hit.wav",
+    "bich-diep-thuyen-phu-ultimate-hit": "bich-diep-thuyen-phu/ultimate-hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-154602-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

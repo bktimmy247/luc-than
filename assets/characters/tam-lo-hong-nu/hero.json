@@ -1,0 +1,156 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "tam_lo_hong_nu",
+  "sourceId": "hero_splus_tam_lo_hong_nu",
+  "slug": "tam-lo-hong-nu",
+  "identityVersion": "kiemthe-sixstate-20261120-185143-uniform",
+  "host": {
+    "he": "hoa",
+    "faction": "luc_than",
+    "archetype": "healer",
+    "rarity": "ssr",
+    "name": "Tâm Lô Hồng Nữ",
+    "role": "Hồi máu (đổi máu)",
+    "col": "#d4573b",
+    "stats": {
+      "hp": 1150,
+      "mp": 70,
+      "atk": 120,
+      "def": 70,
+      "spd": 100
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Tâm",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Tâm",
+      "cost": 0,
+      "desc": "Thiếu nữ cầm quả bom lửa hình trái tim trên tay, rút ngòi bom rồi xoay người ném mạnh theo đường cầu vồng sang bên phải; hồi máu đồng đội ít máu nhất bằng 40% công.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Tâm",
+      "cost": 60,
+      "desc": "Thiếu nữ liên tục rút nhiều quả bom lửa hình trái tim, châm ngòi rồi ném thành từng loạt theo đường cầu vồng bao phủ phía bên phải; hồi máu đồng đội bằng 70% công, thiêu đốt 20% công mỗi lượt cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/tam-lo-hong-nu/portrait-267f20d2.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/tam-lo-hong-nu/",
+  "vfxMeta": "assets/vfx/tam-lo-hong-nu/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1630,
+        "hits": [
+          2030
+        ],
+        "vfxEnd": 2590,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "tam-lo-hong-nu-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "tam-lo-hong-nu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1430,
+        "hits": [
+          1830
+        ],
+        "vfxEnd": 3590,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "tam-lo-hong-nu-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "tam-lo-hong-nu-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "tam-lo-hong-nu-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "tam-lo-hong-nu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "tam-lo-hong-nu-basic": "tam-lo-hong-nu/basic.wav",
+    "tam-lo-hong-nu-basic-hit": "tam-lo-hong-nu/basic-hit.wav",
+    "tam-lo-hong-nu-ultimate": "tam-lo-hong-nu/ultimate.wav",
+    "tam-lo-hong-nu-ultimate-vfx": "tam-lo-hong-nu/ultimate-vfx.wav",
+    "tam-lo-hong-nu-ultimate-hit": "tam-lo-hong-nu/ultimate-hit.wav",
+    "tam-lo-hong-nu-hit": "tam-lo-hong-nu/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-185143-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

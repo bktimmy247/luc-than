@@ -1,0 +1,156 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "toa_lien_tu_nu",
+  "sourceId": "hero_splus_toa_lien_tu_nu",
+  "slug": "toa-lien-tu-nu",
+  "identityVersion": "kiemthe-sixstate-20261120-195830-uniform",
+  "host": {
+    "he": "kim",
+    "faction": "luc_than",
+    "archetype": "support",
+    "rarity": "ssr",
+    "name": "Tỏa Liên Tù Nữ",
+    "role": "Hỗ trợ (khống chế)",
+    "col": "#c9a641",
+    "stats": {
+      "hp": 1200,
+      "mp": 70,
+      "atk": 125,
+      "def": 75,
+      "spd": 103
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Tỏa",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Tỏa",
+      "cost": 0,
+      "desc": "Tù nữ giật mạnh sợi xích trên cổ tay, quăng vòng xích về bên phải; tước vũ khí cho mục tiêu trong 1 lượt (25% xác suất).",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Tỏa",
+      "cost": 60,
+      "desc": "Tù nữ gầm lên giật đứt toàn bộ xiềng xích trên người, hai tay dang rộng; choáng cho mục tiêu trong 1 lượt (40% xác suất), giảm tốc 20% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/toa-lien-tu-nu/portrait-f21cdad7.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/toa-lien-tu-nu/",
+  "vfxMeta": "assets/vfx/toa-lien-tu-nu/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1210,
+        "hits": [
+          1610
+        ],
+        "vfxEnd": 2170,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "toa-lien-tu-nu-basic",
+            "at": "release",
+            "lead": 60
+          },
+          {
+            "cue": "toa-lien-tu-nu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1260,
+        "hits": [
+          1660
+        ],
+        "vfxEnd": 3420,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "toa-lien-tu-nu-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "toa-lien-tu-nu-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "toa-lien-tu-nu-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "toa-lien-tu-nu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "toa-lien-tu-nu-basic": "toa-lien-tu-nu/basic.wav",
+    "toa-lien-tu-nu-basic-hit": "toa-lien-tu-nu/basic-hit.wav",
+    "toa-lien-tu-nu-ultimate": "toa-lien-tu-nu/ultimate.wav",
+    "toa-lien-tu-nu-ultimate-vfx": "toa-lien-tu-nu/ultimate-vfx.wav",
+    "toa-lien-tu-nu-ultimate-hit": "toa-lien-tu-nu/ultimate-hit.wav",
+    "toa-lien-tu-nu-hit": "toa-lien-tu-nu/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-195830-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

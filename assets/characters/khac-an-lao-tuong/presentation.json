@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_khac_an_lao_tuong",
+  "aliases": [
+    "khac-an-lao-tuong",
+    "hero_splus_khac_an_lao_tuong",
+    "khac_an_lao_tuong"
+  ],
+  "referenceBodyHeight": 166,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 166,
+      "footX": 120,
+      "footY": 197.5
+    },
+    "run": {
+      "bodyHeight": 166,
+      "footX": 120,
+      "footY": 197.5
+    },
+    "basic": {
+      "bodyHeight": 166,
+      "footX": 172,
+      "footY": 197.5
+    },
+    "ultimate": {
+      "bodyHeight": 166,
+      "footX": 120,
+      "footY": 197.5
+    },
+    "hit": {
+      "bodyHeight": 166,
+      "footX": 120,
+      "footY": 197.5
+    },
+    "fall-die": {
+      "bodyHeight": 166,
+      "footX": 168,
+      "footY": 197.5
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-180627: one shared scale for every state; body 332px / foot line 394.965px measured from idle alpha at full cell, x0.5."
+}

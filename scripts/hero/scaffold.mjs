@@ -45,16 +45,18 @@ const constName = key => key.toUpperCase();
 export async function buildHeroJson({ slug, brief, meta, prov, sfxRows, today }) {
   const b = brief, key = b.key, prefix = key.replace(/_/g, '-');
   const vfx = prov?.clips || {};
-  const cueStart = role => { const r = sfxRows[`${prefix}-${role}`]; return r ? Math.round(r.trim[0] * 1000) : null; };
+  // SKILLPACK/Pixabay cues have duration but no source-clip trim; keep them at release instead of indexing undefined.
+  const cueStart = role => { const r = sfxRows[`${prefix}-${role}`]; return Array.isArray(r?.trim) && Number.isFinite(r.trim[0]) ? Math.round(r.trim[0] * 1000) : null; };
+  const placeCue = (cue, startMs, m) => startMs == null ? { cue, at: 'release' } : cueAt(cue, startMs, m);
   const vfxMs = role => (vfx[role] ? vfx[role].frames * vfx[role].frameMs : 0);
   const hits = { basic: b.kit.basic.hits || 1, ultimate: b.kit.ultimate.hits || 1 };
   const mb = markers(meta.clips.basic.durationMs, hits.basic, cueStart('basic'), vfxMs('vfx-basic'));
   const mu = markers(meta.clips.ultimate.durationMs, hits.ultimate, cueStart('ultimate'), vfxMs('vfx-ultimate'));
   const has = role => Object.hasOwn(sfxRows, `${prefix}-${role}`);
   const sfxBasic = [], sfxUlt = [];
-  if (has('basic')) sfxBasic.push(cueAt(`${prefix}-basic`, cueStart('basic'), mb));
+  if (has('basic')) sfxBasic.push(placeCue(`${prefix}-basic`, cueStart('basic'), mb));
   if (has('basic-hit')) sfxBasic.push({ cue: `${prefix}-basic-hit`, at: 'hit' });
-  if (has('ultimate')) sfxUlt.push(cueAt(`${prefix}-ultimate`, cueStart('ultimate'), mu));
+  if (has('ultimate')) sfxUlt.push(placeCue(`${prefix}-ultimate`, cueStart('ultimate'), mu));
   if (has('ultimate-vfx')) sfxUlt.push({ cue: `${prefix}-ultimate-vfx`, at: 'release', lead: 0 });
   if (has('ultimate-hit')) sfxUlt.push({ cue: `${prefix}-ultimate-hit`, at: 'hit' });
   // Melee heroes (duelist/striker/guardian) close the distance on every action; ranged ones stay put.

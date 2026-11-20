@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_thach_thai_mau",
+  "aliases": [
+    "thach-thai-mau",
+    "hero_splus_thach_thai_mau",
+    "thach_thai_mau"
+  ],
+  "referenceBodyHeight": 172,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 172,
+      "footX": 120,
+      "footY": 193.4
+    },
+    "run": {
+      "bodyHeight": 172,
+      "footX": 120,
+      "footY": 193.4
+    },
+    "basic": {
+      "bodyHeight": 172,
+      "footX": 168,
+      "footY": 193.4
+    },
+    "ultimate": {
+      "bodyHeight": 172,
+      "footX": 120,
+      "footY": 193.4
+    },
+    "hit": {
+      "bodyHeight": 172,
+      "footX": 120,
+      "footY": 193.4
+    },
+    "fall-die": {
+      "bodyHeight": 172,
+      "footX": 148,
+      "footY": 193.4
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261120-193903: one shared scale for every state; body 344px / foot line 386.764px measured from idle alpha at full cell, x0.5."
+}

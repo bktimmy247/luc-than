@@ -1,0 +1,163 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "mo_bia_kiem_khach",
+  "sourceId": "hero_splus_mo_bia_kiem_khach",
+  "slug": "mo-bia-kiem-khach",
+  "identityVersion": "kiemthe-sixstate-20261120-181751-uniform",
+  "host": {
+    "he": "kim",
+    "faction": "luc_than",
+    "archetype": "striker",
+    "rarity": "ssr",
+    "name": "Mộ Bia Kiếm Khách",
+    "role": "Đột kích (xuyên giáp)",
+    "col": "#c9a641",
+    "stats": {
+      "hp": 1100,
+      "mp": 60,
+      "atk": 170,
+      "def": 60,
+      "spd": 108
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Mộ",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Mộ",
+      "cost": 0,
+      "desc": "Kiếm khách rút kiếm khỏi bia mộ, lướt bước chém ngang một đường về bên phải; giảm giáp 15% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Mộ",
+      "cost": 60,
+      "desc": "Kiếm khách cắm kiếm xuống đất, quỳ một gối rồi rút phắt kiếm lên chém chéo; giảm giáp 25% cho mục tiêu trong 2 lượt, kết liễu kẻ dưới 15% máu.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 2.8
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/mo-bia-kiem-khach/portrait-a48137fb.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/mo-bia-kiem-khach/",
+  "vfxMeta": "assets/vfx/mo-bia-kiem-khach/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2822,
+        "hits": [
+          3222
+        ],
+        "vfxEnd": 3782,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "mo-bia-kiem-khach-basic",
+            "at": "hit",
+            "hit": 0,
+            "lead": 372
+          },
+          {
+            "cue": "mo-bia-kiem-khach-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 909,
+        "hits": [
+          1309
+        ],
+        "vfxEnd": 3029,
+        "recovery": 3029,
+        "sfx": [
+          {
+            "cue": "mo-bia-kiem-khach-ultimate",
+            "at": "release",
+            "lead": 539
+          },
+          {
+            "cue": "mo-bia-kiem-khach-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "mo-bia-kiem-khach-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "mo-bia-kiem-khach-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 3029
+    }
+  },
+  "sfx": {
+    "mo-bia-kiem-khach-basic": "mo-bia-kiem-khach/basic.wav",
+    "mo-bia-kiem-khach-basic-hit": "mo-bia-kiem-khach/basic-hit.wav",
+    "mo-bia-kiem-khach-ultimate": "mo-bia-kiem-khach/ultimate.wav",
+    "mo-bia-kiem-khach-ultimate-vfx": "mo-bia-kiem-khach/ultimate-vfx.wav",
+    "mo-bia-kiem-khach-ultimate-hit": "mo-bia-kiem-khach/ultimate-hit.wav",
+    "mo-bia-kiem-khach-hit": "mo-bia-kiem-khach/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-181751-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

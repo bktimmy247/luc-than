@@ -1,0 +1,162 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "cot_luan_thiet_nu",
+  "sourceId": "hero_splus_cot_luan_thiet_nu",
+  "slug": "cot-luan-thiet-nu",
+  "identityVersion": "kiemthe-sixstate-20261120-172400-uniform",
+  "host": {
+    "he": "kim",
+    "faction": "luc_than",
+    "archetype": "duelist",
+    "rarity": "ssr",
+    "name": "Cốt Luân Thiết Nữ",
+    "role": "Đấu sĩ (chém vỡ khiên)",
+    "col": "#c9a641",
+    "stats": {
+      "hp": 1350,
+      "mp": 60,
+      "atk": 150,
+      "def": 85,
+      "spd": 100
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Cốt",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Cốt",
+      "cost": 0,
+      "desc": "Thiết nữ xoay người một vòng rồi ném mạnh bánh xe xương sắt về bên phải; cấm khiên cho mục tiêu trong 1 lượt (50% xác suất).",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Cốt",
+      "cost": 60,
+      "desc": "Thiết nữ nhảy lên cao xoay vòng tròn, hai tay quăng liên tiếp; cấm khiên cho mục tiêu trong 2 lượt, giảm giáp 20% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 2.8
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/cot-luan-thiet-nu/portrait-79a0fca2.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/cot-luan-thiet-nu/",
+  "vfxMeta": "assets/vfx/cot-luan-thiet-nu/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1470,
+        "hits": [
+          1870
+        ],
+        "vfxEnd": 2430,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "cot-luan-thiet-nu-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "cot-luan-thiet-nu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1300,
+        "hits": [
+          1700
+        ],
+        "vfxEnd": 3460,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "cot-luan-thiet-nu-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "cot-luan-thiet-nu-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "cot-luan-thiet-nu-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "cot-luan-thiet-nu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 3029
+    }
+  },
+  "sfx": {
+    "cot-luan-thiet-nu-basic": "cot-luan-thiet-nu/basic.wav",
+    "cot-luan-thiet-nu-basic-hit": "cot-luan-thiet-nu/basic-hit.wav",
+    "cot-luan-thiet-nu-ultimate": "cot-luan-thiet-nu/ultimate.wav",
+    "cot-luan-thiet-nu-ultimate-vfx": "cot-luan-thiet-nu/ultimate-vfx.wav",
+    "cot-luan-thiet-nu-hit": "cot-luan-thiet-nu/hit.wav",
+    "cot-luan-thiet-nu-ultimate-hit": "cot-luan-thiet-nu/ultimate-hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-172400-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

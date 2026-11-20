@@ -1,0 +1,155 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "tam_ti_lao_mau",
+  "sourceId": "hero_splus_tam_ti_lao_mau",
+  "slug": "tam-ti-lao-mau",
+  "identityVersion": "kiemthe-sixstate-20261120-185900-uniform",
+  "host": {
+    "he": "moc",
+    "faction": "luc_than",
+    "archetype": "support",
+    "rarity": "ssr",
+    "name": "Tàm Ti Lão Mẫu",
+    "role": "Hỗ trợ (trói)",
+    "col": "#5f9f5a",
+    "stats": {
+      "hp": 1200,
+      "mp": 70,
+      "atk": 125,
+      "def": 75,
+      "spd": 103
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Tàm",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Tàm",
+      "cost": 0,
+      "desc": "Bà lão sáu cánh tay đan múa như dệt cửi rồi cùng hất mạnh về bên phải; trói chân cho mục tiêu trong 1 lượt (30% xác suất).",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Tàm",
+      "cost": 60,
+      "desc": "Bà lão bay lơ lửng, sáu tay nâng kén tằm phát sáng lên cao rồi cùng đẩy mạnh về bên phải; trói chân cho mục tiêu trong 2 lượt (50% xác suất).",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/tam-ti-lao-mau/portrait-0de61c69.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/tam-ti-lao-mau/",
+  "vfxMeta": "assets/vfx/tam-ti-lao-mau/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2822,
+        "hits": [
+          3222
+        ],
+        "vfxEnd": 3782,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "tam-ti-lao-mau-basic",
+            "at": "hit",
+            "hit": 0
+          },
+          {
+            "cue": "tam-ti-lao-mau-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1814,
+        "hits": [
+          2214
+        ],
+        "vfxEnd": 3974,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "tam-ti-lao-mau-ultimate",
+            "at": "release"
+          },
+          {
+            "cue": "tam-ti-lao-mau-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "tam-ti-lao-mau-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "tam-ti-lao-mau-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 3029
+    }
+  },
+  "sfx": {
+    "tam-ti-lao-mau-basic": "tam-ti-lao-mau/basic.wav",
+    "tam-ti-lao-mau-basic-hit": "tam-ti-lao-mau/basic-hit.wav",
+    "tam-ti-lao-mau-ultimate-vfx": "tam-ti-lao-mau/ultimate-vfx.wav",
+    "tam-ti-lao-mau-hit": "tam-ti-lao-mau/hit.wav",
+    "tam-ti-lao-mau-ultimate": "tam-ti-lao-mau/ultimate.wav",
+    "tam-ti-lao-mau-ultimate-hit": "tam-ti-lao-mau/ultimate-hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261120-185900-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}
