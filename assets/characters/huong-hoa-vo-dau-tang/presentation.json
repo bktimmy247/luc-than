@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_huong_hoa_vo_dau_tang",
+  "aliases": [
+    "huong-hoa-vo-dau-tang",
+    "hero_splus_huong_hoa_vo_dau_tang",
+    "huong_hoa_vo_dau_tang"
+  ],
+  "referenceBodyHeight": 172,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 172,
+      "footX": 120,
+      "footY": 193.1
+    },
+    "run": {
+      "bodyHeight": 172,
+      "footX": 120,
+      "footY": 193.1
+    },
+    "basic": {
+      "bodyHeight": 172,
+      "footX": 212,
+      "footY": 193.1
+    },
+    "ultimate": {
+      "bodyHeight": 172,
+      "footX": 244,
+      "footY": 193.1
+    },
+    "hit": {
+      "bodyHeight": 172,
+      "footX": 120,
+      "footY": 193.1
+    },
+    "fall-die": {
+      "bodyHeight": 172,
+      "footX": 136,
+      "footY": 193.1
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261121-010931: one shared scale for every state; body 343px / foot line 386.243px measured from idle alpha at full cell, x0.5."
+}

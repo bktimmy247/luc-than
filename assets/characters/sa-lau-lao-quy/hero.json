@@ -1,0 +1,159 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "sa_lau_lao_quy",
+  "sourceId": "hero_splus_sa_lau_lao_quy",
+  "slug": "sa-lau-lao-quy",
+  "identityVersion": "kiemthe-sixstate-20261121-010434-uniform",
+  "host": {
+    "he": "tho",
+    "faction": "luc_than",
+    "archetype": "support",
+    "rarity": "ssr",
+    "name": "Sa Lậu Lão Quỷ",
+    "role": "Hỗ trợ (làm chậm)",
+    "col": "#a07a4a",
+    "stats": {
+      "hp": 1200,
+      "mp": 70,
+      "atk": 125,
+      "def": 75,
+      "spd": 103
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Sa",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Sa",
+      "cost": 0,
+      "desc": "Tung đòn đánh đặc trưng; giảm tốc 15% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Sa",
+      "cost": 60,
+      "desc": "Bộc phát tuyệt kỹ; giảm tốc 25% cho mục tiêu trong 2 lượt, chậm nộ 30% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/sa-lau-lao-quy/portrait-c5ddf3f8.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/sa-lau-lao-quy/",
+  "vfxMeta": "assets/vfx/sa-lau-lao-quy/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1340,
+        "hits": [
+          1740
+        ],
+        "vfxEnd": 2300,
+        "recovery": 3029,
+        "sfx": [
+          {
+            "cue": "sa-lau-lao-quy-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "sa-lau-lao-quy-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1270,
+        "hits": [
+          1670
+        ],
+        "vfxEnd": 3029,
+        "recovery": 3029,
+        "sfx": [
+          {
+            "cue": "sa-lau-lao-quy-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "sa-lau-lao-quy-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "sa-lau-lao-quy-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "sa-lau-lao-quy-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 3029
+    },
+    "victory": {
+      "runVisualScale": 1.07
+    }
+  },
+  "sfx": {
+    "sa-lau-lao-quy-basic": "sa-lau-lao-quy/basic.wav",
+    "sa-lau-lao-quy-basic-hit": "sa-lau-lao-quy/basic-hit.wav",
+    "sa-lau-lao-quy-ultimate": "sa-lau-lao-quy/ultimate.wav",
+    "sa-lau-lao-quy-ultimate-vfx": "sa-lau-lao-quy/ultimate-vfx.wav",
+    "sa-lau-lao-quy-ultimate-hit": "sa-lau-lao-quy/ultimate-hit.wav",
+    "sa-lau-lao-quy-hit": "sa-lau-lao-quy/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-010434-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

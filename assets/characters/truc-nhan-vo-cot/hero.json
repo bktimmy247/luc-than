@@ -1,0 +1,162 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "truc_nhan_vo_cot",
+  "sourceId": "hero_splus_truc_nhan_vo_cot",
+  "slug": "truc-nhan-vo-cot",
+  "identityVersion": "kiemthe-sixstate-20261121-005940-uniform",
+  "host": {
+    "he": "moc",
+    "faction": "luc_than",
+    "archetype": "striker",
+    "rarity": "ssr",
+    "name": "Trúc Nhân Vô Cốt",
+    "role": "Đột kích (né tránh)",
+    "col": "#5f9f5a",
+    "stats": {
+      "hp": 1100,
+      "mp": 60,
+      "atk": 170,
+      "def": 60,
+      "spd": 108
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Trúc",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Trúc",
+      "cost": 0,
+      "desc": "Người tre uốn dẻo thân mình như không xương rồi bật người tung cú đá về bên phải.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Trúc",
+      "cost": 60,
+      "desc": "Người tre tách thân thành nhiều đốt tre rồi ráp lại, xoay người lao lên; cộng 15 nộ của bản thân.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 2.8
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/truc-nhan-vo-cot/portrait-bbd36eab.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/truc-nhan-vo-cot/",
+  "vfxMeta": "assets/vfx/truc-nhan-vo-cot/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2180,
+        "hits": [
+          2580
+        ],
+        "vfxEnd": 3140,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "truc-nhan-vo-cot-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "truc-nhan-vo-cot-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2550,
+        "hits": [
+          2950
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "truc-nhan-vo-cot-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "truc-nhan-vo-cot-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "truc-nhan-vo-cot-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "truc-nhan-vo-cot-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "truc-nhan-vo-cot-basic": "truc-nhan-vo-cot/basic.wav",
+    "truc-nhan-vo-cot-basic-hit": "truc-nhan-vo-cot/basic-hit.wav",
+    "truc-nhan-vo-cot-ultimate": "truc-nhan-vo-cot/ultimate.wav",
+    "truc-nhan-vo-cot-ultimate-vfx": "truc-nhan-vo-cot/ultimate-vfx.wav",
+    "truc-nhan-vo-cot-ultimate-hit": "truc-nhan-vo-cot/ultimate-hit.wav",
+    "truc-nhan-vo-cot-hit": "truc-nhan-vo-cot/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-005940-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

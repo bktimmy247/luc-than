@@ -27,6 +27,10 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/nguyet-diep/portrait-*.webp':[63,24,14],
   'assets/characters/kinh-ho-yeu/portrait-*.webp':[50,20,10],
   'assets/characters/bach-nhan-dong-nhan/portrait-*.webp':[56,24,18], // Authored gold face shield; centre of the shield.
+  'assets/characters/huong-hoa-vo-dau-tang/portrait-*.webp':[52,13,30], // Headless monk: centre of the smoke mask eye band above the censer.
+  'assets/characters/sa-lau-lao-quy/portrait-*.webp':[63,19,14], // Eye centre of the old man (hourglass below is the prop).
+  'assets/characters/truc-nhan-vo-cot/portrait-*.webp':[49,22,16], // Eye centre on the bamboo head.
+  'assets/characters/ho-lo-thon-thien-dong/portrait-*.webp':[26,32,20], // Eye centre of the child beside the gourd (gourd is the prop, not the face).
   'assets/characters/xich-nhat-dao-dong/portrait-*.webp':[50,33,18], // Eye centre below the sun mark.
   'assets/characters/van-tuong-son-nhan/portrait-*.webp':[48,47,17], // Visible eye line from portrait grid.
   'assets/characters/trieu-cot-ba-bong/portrait-*.webp':[52,18,14], // Eye centre from portrait grid.
