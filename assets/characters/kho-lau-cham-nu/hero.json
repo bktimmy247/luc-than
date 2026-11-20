@@ -1,0 +1,157 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "kho_lau_cham_nu",
+  "sourceId": "hero_splus_kho_lau_cham_nu",
+  "slug": "kho-lau-cham-nu",
+  "identityVersion": "kiemthe-sixstate-20261121-061025-uniform",
+  "host": {
+    "he": "tho",
+    "faction": "luc_than",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Khô Lâu Chẩm Nữ",
+    "role": "Pháp sư (gây ngủ)",
+    "col": "#a07a4a",
+    "stats": {
+      "hp": 1100,
+      "mp": 70,
+      "atk": 155,
+      "def": 60,
+      "spd": 101
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Khô",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Khô",
+      "cost": 0,
+      "desc": "Tung đòn đánh đặc trưng; gây ngủ cho mục tiêu trong 1 lượt (25% xác suất).",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Khô",
+      "cost": 60,
+      "desc": "Bộc phát tuyệt kỹ; gây ngủ cho mục tiêu trong 1 lượt (50% xác suất).",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/kho-lau-cham-nu/portrait-53a059c2.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/kho-lau-cham-nu/",
+  "vfxMeta": "assets/vfx/kho-lau-cham-nu/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1270,
+        "hits": [
+          1670
+        ],
+        "vfxEnd": 2230,
+        "recovery": 3029,
+        "sfx": [
+          {
+            "cue": "kho-lau-cham-nu-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "kho-lau-cham-nu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2120,
+        "hits": [
+          2520
+        ],
+        "vfxEnd": 3029,
+        "recovery": 3029,
+        "sfx": [
+          {
+            "cue": "kho-lau-cham-nu-ultimate",
+            "at": "hit",
+            "hit": 0,
+            "lead": 300
+          },
+          {
+            "cue": "kho-lau-cham-nu-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "kho-lau-cham-nu-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "kho-lau-cham-nu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 3029
+    }
+  },
+  "sfx": {
+    "kho-lau-cham-nu-basic": "kho-lau-cham-nu/basic.wav",
+    "kho-lau-cham-nu-basic-hit": "kho-lau-cham-nu/basic-hit.wav",
+    "kho-lau-cham-nu-ultimate": "kho-lau-cham-nu/ultimate.wav",
+    "kho-lau-cham-nu-ultimate-vfx": "kho-lau-cham-nu/ultimate-vfx.wav",
+    "kho-lau-cham-nu-ultimate-hit": "kho-lau-cham-nu/ultimate-hit.wav",
+    "kho-lau-cham-nu-hit": "kho-lau-cham-nu/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-061025-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

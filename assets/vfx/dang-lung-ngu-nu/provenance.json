@@ -1,0 +1,189 @@
+{
+  "source": {
+    "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+  },
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-e35cc34e.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 157,
+      "atlasWidth": 2400,
+      "atlasHeight": 314,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 78,
+      "sourceClip": "vfxatk.mp4",
+      "sourceFrames": [
+        0,
+        5,
+        9,
+        14,
+        19,
+        24,
+        28,
+        33,
+        38,
+        43,
+        47,
+        52,
+        57,
+        62,
+        66,
+        71
+      ],
+      "sourceFrameCount": 72,
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        670
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX (owner clip vfxatk)",
+      "sha256": "e35cc34e39f8fa5ed9536219be58f97020e55941b558e9a01e751db6f8079e8e",
+      "bytes": 226432
+    },
+    "vfx-ultimate": {
+      "file": "vfx-ultimate-e451ca34.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 360,
+      "cellH": 202,
+      "atlasWidth": 2880,
+      "atlasHeight": 606,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 101,
+      "sourceClip": "vfxulti.mp4",
+      "sourceFrames": [
+        0,
+        3,
+        6,
+        9,
+        12,
+        15,
+        19,
+        22,
+        25,
+        28,
+        31,
+        34,
+        37,
+        40,
+        43,
+        46,
+        49,
+        52,
+        56,
+        59,
+        62,
+        65,
+        68,
+        71
+      ],
+      "sourceFrameCount": 72,
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "ultimate VFX (owner clip vfxulti)",
+      "sha256": "e451ca34be250eb79b2c1757cde6147f98e40bdafcb1e3a1654e7ab647713d18",
+      "bytes": 677898
+    }
+  },
+  "sfx": {
+    "dang-lung-ngu-nu-basic": {
+      "file": "dang-lung-ngu-nu/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.1,
+        0.37
+      ],
+      "sha256": "4b22479631e1167897207257c7ffb5f31d089ae7e5d708eb992900bbf2d20f2d",
+      "durationMs": 370,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "dang-lung-ngu-nu-basic-hit": {
+      "file": "dang-lung-ngu-nu/basic-hit.wav",
+      "source": "vfxatk.mp4",
+      "trim": [
+        2.01,
+        1.01
+      ],
+      "sha256": "a37d27ba60c3f82487b257d17bfaec6dcd963b10560b527e72bcb7de3348abd1",
+      "durationMs": 1010,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "dang-lung-ngu-nu-ultimate-vfx": {
+      "file": "dang-lung-ngu-nu/ultimate-vfx.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        1.18,
+        1.09
+      ],
+      "sha256": "6e0f6dc4711c633700b0b2a4cada01450d6702b65affa4a4424a22a2d4b51450",
+      "durationMs": 1090,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+    },
+    "dang-lung-ngu-nu-ultimate-hit": {
+      "file": "dang-lung-ngu-nu/ultimate-hit.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        2.25,
+        0.77
+      ],
+      "sha256": "40bb6efa4fb476c59507018684bfd5a5ec2acb6c9ee8b56b41b0df97cd298043",
+      "durationMs": 770,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked last sound event, trimmed (not mixed); owner review pending"
+    },
+    "dang-lung-ngu-nu-hit": {
+      "file": "dang-lung-ngu-nu/hit.wav",
+      "source": "hit.mp4",
+      "trim": [
+        0.57,
+        0.43
+      ],
+      "sha256": "3b6dddd22276dec6e09be7efd5746c6b30fc4e80d42eaf6a85e3c4f76dc14774",
+      "durationMs": 430,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip hit, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "dang-lung-ngu-nu-ultimate": {
+      "file": "dang-lung-ngu-nu/ultimate.wav",
+      "source": "SKILLPACK/sfx/cuiyan/cy_fjcx_c.wav",
+      "sha256": "77e281f970ec179507bdcd6e380a3d209033a7c5d94582a250b2145f270276e7",
+      "durationMs": 768,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK cy_fjcx_c (kho Kiếm Thế, phái emei); owner review pending"
+    },
+    "dang-lung-ngu-nu-passive": {
+      "file": "dang-lung-ngu-nu/passive.wav",
+      "source": "SKILLPACK/sfx/emei/em_chpd_c.wav",
+      "sha256": "da5dec62bbcd857f8458a4c2e14f158bfcc0180b7ee25a5dffff93de602f8091",
+      "durationMs": 1183,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK em_chpd_c (kho Kiếm Thế, phái emei); owner review pending"
+    }
+  }
+}

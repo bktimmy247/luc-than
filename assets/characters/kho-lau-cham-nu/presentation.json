@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_kho_lau_cham_nu",
+  "aliases": [
+    "kho-lau-cham-nu",
+    "hero_splus_kho_lau_cham_nu",
+    "kho_lau_cham_nu"
+  ],
+  "referenceBodyHeight": 132,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 132,
+      "footX": 120,
+      "footY": 189.4
+    },
+    "run": {
+      "bodyHeight": 132,
+      "footX": 120,
+      "footY": 189.4
+    },
+    "basic": {
+      "bodyHeight": 132,
+      "footX": 160,
+      "footY": 189.4
+    },
+    "ultimate": {
+      "bodyHeight": 132,
+      "footX": 228,
+      "footY": 189.4
+    },
+    "hit": {
+      "bodyHeight": 132,
+      "footX": 120,
+      "footY": 189.4
+    },
+    "fall-die": {
+      "bodyHeight": 132,
+      "footX": 120,
+      "footY": 189.4
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261121-061025: one shared scale for every state; body 264px / foot line 378.742px measured from idle alpha at full cell, x0.5."
+}
