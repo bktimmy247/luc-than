@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_thach_dien_phat_tu",
+  "aliases": [
+    "thach-dien-phat-tu",
+    "hero_splus_thach_dien_phat_tu",
+    "thach_dien_phat_tu"
+  ],
+  "referenceBodyHeight": 149,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 149,
+      "footX": 120,
+      "footY": 192.1
+    },
+    "run": {
+      "bodyHeight": 149,
+      "footX": 120,
+      "footY": 192.1
+    },
+    "basic": {
+      "bodyHeight": 149,
+      "footX": 120,
+      "footY": 192.1
+    },
+    "ultimate": {
+      "bodyHeight": 149,
+      "footX": 152,
+      "footY": 192.1
+    },
+    "hit": {
+      "bodyHeight": 149,
+      "footX": 120,
+      "footY": 192.1
+    },
+    "fall-die": {
+      "bodyHeight": 149,
+      "footX": 120,
+      "footY": 192.1
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261121-021531: one shared scale for every state; body 298px / foot line 384.298px measured from idle alpha at full cell, x0.5."
+}

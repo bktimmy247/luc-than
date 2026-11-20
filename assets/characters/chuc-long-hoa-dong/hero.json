@@ -1,0 +1,156 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "chuc_long_hoa_dong",
+  "sourceId": "hero_splus_chuc_long_hoa_dong",
+  "slug": "chuc-long-hoa-dong",
+  "identityVersion": "kiemthe-sixstate-20261121-020130-uniform",
+  "host": {
+    "he": "hoa",
+    "faction": "luc_than",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Chúc Long Hỏa Đồng",
+    "role": "Pháp sư (thiêu đốt)",
+    "col": "#d4573b",
+    "stats": {
+      "hp": 1100,
+      "mp": 70,
+      "atk": 155,
+      "def": 60,
+      "spd": 101
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Chúc",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Chúc",
+      "cost": 0,
+      "desc": "Cậu bé hít sâu phồng má rồi ngửa người phun mạnh về bên phải; thiêu đốt 20% công mỗi lượt cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Chúc",
+      "cost": 60,
+      "desc": "Cậu bé nhảy lên múa võ, hai tay kết ấn rồi chỉ thẳng về bên phải; thiêu đốt 30% công mỗi lượt cho mục tiêu trong 3 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/chuc-long-hoa-dong/portrait-f70d6008.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/chuc-long-hoa-dong/",
+  "vfxMeta": "assets/vfx/chuc-long-hoa-dong/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1250,
+        "hits": [
+          1650
+        ],
+        "vfxEnd": 2210,
+        "recovery": 3029,
+        "sfx": [
+          {
+            "cue": "chuc-long-hoa-dong-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "chuc-long-hoa-dong-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1130,
+        "hits": [
+          1530
+        ],
+        "vfxEnd": 3029,
+        "recovery": 3029,
+        "sfx": [
+          {
+            "cue": "chuc-long-hoa-dong-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "chuc-long-hoa-dong-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "chuc-long-hoa-dong-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "chuc-long-hoa-dong-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 3029
+    }
+  },
+  "sfx": {
+    "chuc-long-hoa-dong-basic": "chuc-long-hoa-dong/basic.wav",
+    "chuc-long-hoa-dong-basic-hit": "chuc-long-hoa-dong/basic-hit.wav",
+    "chuc-long-hoa-dong-ultimate": "chuc-long-hoa-dong/ultimate.wav",
+    "chuc-long-hoa-dong-ultimate-vfx": "chuc-long-hoa-dong/ultimate-vfx.wav",
+    "chuc-long-hoa-dong-ultimate-hit": "chuc-long-hoa-dong/ultimate-hit.wav",
+    "chuc-long-hoa-dong-hit": "chuc-long-hoa-dong/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-020130-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

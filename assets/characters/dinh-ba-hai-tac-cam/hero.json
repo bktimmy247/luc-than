@@ -1,0 +1,162 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "dinh_ba_hai_tac_cam",
+  "sourceId": "hero_splus_dinh_ba_hai_tac_cam",
+  "slug": "dinh-ba-hai-tac-cam",
+  "identityVersion": "kiemthe-sixstate-20261121-060539-uniform",
+  "host": {
+    "he": "thuy",
+    "faction": "luc_than",
+    "archetype": "duelist",
+    "rarity": "ssr",
+    "name": "Đinh Ba Hải Tặc Câm",
+    "role": "Đấu sĩ",
+    "col": "#3f8fc8",
+    "stats": {
+      "hp": 1350,
+      "mp": 60,
+      "atk": 150,
+      "def": 85,
+      "spd": 100
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Đinh",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Đinh",
+      "cost": 0,
+      "desc": "Tên hải tặc câm gầm không thành tiếng, lao người đâm đinh ba về bên phải; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Đinh",
+      "cost": 60,
+      "desc": "Hải tặc cắm đinh ba xuống, hai tay quay như quay bánh lái tàu; giảm giáp 20% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 2.8
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/dinh-ba-hai-tac-cam/portrait-21870000.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/dinh-ba-hai-tac-cam/",
+  "vfxMeta": "assets/vfx/dinh-ba-hai-tac-cam/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1340,
+        "hits": [
+          1740
+        ],
+        "vfxEnd": 2300,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "dinh-ba-hai-tac-cam-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "dinh-ba-hai-tac-cam-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1210,
+        "hits": [
+          1610
+        ],
+        "vfxEnd": 3370,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "dinh-ba-hai-tac-cam-ultimate",
+            "at": "release",
+            "lead": 970
+          },
+          {
+            "cue": "dinh-ba-hai-tac-cam-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "dinh-ba-hai-tac-cam-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "dinh-ba-hai-tac-cam-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "dinh-ba-hai-tac-cam-basic": "dinh-ba-hai-tac-cam/basic.wav",
+    "dinh-ba-hai-tac-cam-basic-hit": "dinh-ba-hai-tac-cam/basic-hit.wav",
+    "dinh-ba-hai-tac-cam-ultimate": "dinh-ba-hai-tac-cam/ultimate.wav",
+    "dinh-ba-hai-tac-cam-ultimate-vfx": "dinh-ba-hai-tac-cam/ultimate-vfx.wav",
+    "dinh-ba-hai-tac-cam-hit": "dinh-ba-hai-tac-cam/hit.wav",
+    "dinh-ba-hai-tac-cam-ultimate-hit": "dinh-ba-hai-tac-cam/ultimate-hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-060539-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

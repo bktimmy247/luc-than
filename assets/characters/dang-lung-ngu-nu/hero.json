@@ -1,0 +1,155 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "dang_lung_ngu_nu",
+  "sourceId": "hero_splus_dang_lung_ngu_nu",
+  "slug": "dang-lung-ngu-nu",
+  "identityVersion": "kiemthe-sixstate-20261121-054958-uniform",
+  "host": {
+    "he": "thuy",
+    "faction": "luc_than",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Đăng Lung Ngư Nữ",
+    "role": "Pháp sư (làm chậm)",
+    "col": "#3f8fc8",
+    "stats": {
+      "hp": 1100,
+      "mp": 70,
+      "atk": 155,
+      "def": 60,
+      "spd": 101
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Đăng",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Đăng",
+      "cost": 0,
+      "desc": "Thiếu nữ đuôi cá xoay người vung chiếc đèn lồng cá chép về bên phải; giảm tốc 15% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Đăng",
+      "cost": 60,
+      "desc": "Thiếu nữ nhảy vọt lên uốn đuôi cá, giơ cao đèn lồng rồi buông tay thả; giảm tốc 25% cho mục tiêu trong 2 lượt, chậm nộ 30% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/dang-lung-ngu-nu/portrait-90ce56c7.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/dang-lung-ngu-nu/",
+  "vfxMeta": "assets/vfx/dang-lung-ngu-nu/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2100,
+        "hits": [
+          2500
+        ],
+        "vfxEnd": 3060,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "dang-lung-ngu-nu-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "dang-lung-ngu-nu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1814,
+        "hits": [
+          2214
+        ],
+        "vfxEnd": 3974,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "dang-lung-ngu-nu-ultimate",
+            "at": "release"
+          },
+          {
+            "cue": "dang-lung-ngu-nu-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "dang-lung-ngu-nu-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "dang-lung-ngu-nu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 3029
+    }
+  },
+  "sfx": {
+    "dang-lung-ngu-nu-basic": "dang-lung-ngu-nu/basic.wav",
+    "dang-lung-ngu-nu-basic-hit": "dang-lung-ngu-nu/basic-hit.wav",
+    "dang-lung-ngu-nu-ultimate-vfx": "dang-lung-ngu-nu/ultimate-vfx.wav",
+    "dang-lung-ngu-nu-ultimate-hit": "dang-lung-ngu-nu/ultimate-hit.wav",
+    "dang-lung-ngu-nu-hit": "dang-lung-ngu-nu/hit.wav",
+    "dang-lung-ngu-nu-ultimate": "dang-lung-ngu-nu/ultimate.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-054958-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}

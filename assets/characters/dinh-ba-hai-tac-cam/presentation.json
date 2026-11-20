@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_dinh_ba_hai_tac_cam",
+  "aliases": [
+    "dinh-ba-hai-tac-cam",
+    "hero_splus_dinh_ba_hai_tac_cam",
+    "dinh_ba_hai_tac_cam"
+  ],
+  "referenceBodyHeight": 186,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 186,
+      "footX": 120,
+      "footY": 205.4
+    },
+    "run": {
+      "bodyHeight": 186,
+      "footX": 120,
+      "footY": 205.4
+    },
+    "basic": {
+      "bodyHeight": 186,
+      "footX": 224,
+      "footY": 205.4
+    },
+    "ultimate": {
+      "bodyHeight": 186,
+      "footX": 128,
+      "footY": 205.4
+    },
+    "hit": {
+      "bodyHeight": 186,
+      "footX": 120,
+      "footY": 205.4
+    },
+    "fall-die": {
+      "bodyHeight": 186,
+      "footX": 140,
+      "footY": 205.4
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261121-060539: one shared scale for every state; body 372px / foot line 410.886px measured from idle alpha at full cell, x0.5."
+}

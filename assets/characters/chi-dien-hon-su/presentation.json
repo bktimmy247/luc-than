@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_chi_dien_hon_su",
+  "aliases": [
+    "chi-dien-hon-su",
+    "hero_splus_chi_dien_hon_su",
+    "chi_dien_hon_su"
+  ],
+  "referenceBodyHeight": 191,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 191,
+      "footX": 120,
+      "footY": 201.5
+    },
+    "run": {
+      "bodyHeight": 191,
+      "footX": 120,
+      "footY": 201.5
+    },
+    "basic": {
+      "bodyHeight": 191,
+      "footX": 120,
+      "footY": 201.5
+    },
+    "ultimate": {
+      "bodyHeight": 191,
+      "footX": 120,
+      "footY": 201.5
+    },
+    "hit": {
+      "bodyHeight": 191,
+      "footX": 120,
+      "footY": 201.5
+    },
+    "fall-die": {
+      "bodyHeight": 191,
+      "footX": 124,
+      "footY": 201.5
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261121-055747: one shared scale for every state; body 381px / foot line 402.981px measured from idle alpha at full cell, x0.5."
+}

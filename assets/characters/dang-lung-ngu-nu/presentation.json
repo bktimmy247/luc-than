@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_dang_lung_ngu_nu",
+  "aliases": [
+    "dang-lung-ngu-nu",
+    "hero_splus_dang_lung_ngu_nu",
+    "dang_lung_ngu_nu"
+  ],
+  "referenceBodyHeight": 148,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 148,
+      "footX": 120,
+      "footY": 192
+    },
+    "run": {
+      "bodyHeight": 148,
+      "footX": 120,
+      "footY": 192
+    },
+    "basic": {
+      "bodyHeight": 148,
+      "footX": 120,
+      "footY": 192
+    },
+    "ultimate": {
+      "bodyHeight": 148,
+      "footX": 120,
+      "footY": 192
+    },
+    "hit": {
+      "bodyHeight": 148,
+      "footX": 120,
+      "footY": 192
+    },
+    "fall-die": {
+      "bodyHeight": 148,
+      "footX": 120,
+      "footY": 192
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261121-054958: one shared scale for every state; body 296px / foot line 383.949px measured from idle alpha at full cell, x0.5."
+}
