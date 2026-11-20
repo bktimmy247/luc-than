@@ -1,0 +1,156 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "ho_lo_thon_thien_dong",
+  "sourceId": "hero_splus_ho_lo_thon_thien_dong",
+  "slug": "ho-lo-thon-thien-dong",
+  "identityVersion": "kiemthe-sixstate-20261121-005519-uniform",
+  "host": {
+    "he": "tho",
+    "faction": "luc_than",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Hồ Lô Thôn Thiên Đồng",
+    "role": "Pháp sư (hút sát thương)",
+    "col": "#a07a4a",
+    "stats": {
+      "hp": 1100,
+      "mp": 70,
+      "atk": 155,
+      "def": 60,
+      "spd": 101
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Hồ",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Hồ",
+      "cost": 0,
+      "desc": "Cậu bé mở nắp hồ lô, chĩa miệng hồ lô về bên phải.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Hồ",
+      "cost": 60,
+      "desc": "Cậu bé ngửa cổ tu một hơi hồ lô, bụng phình to rồi chĩa hồ lô về phía trước; cộng 15 nộ của bản thân.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/ho-lo-thon-thien-dong/portrait-46b2c2f1.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/ho-lo-thon-thien-dong/",
+  "vfxMeta": "assets/vfx/ho-lo-thon-thien-dong/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2320,
+        "hits": [
+          2720
+        ],
+        "vfxEnd": 3280,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "ho-lo-thon-thien-dong-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "ho-lo-thon-thien-dong-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2822,
+        "hits": [
+          3222
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "ho-lo-thon-thien-dong-ultimate",
+            "at": "hit",
+            "hit": 0
+          },
+          {
+            "cue": "ho-lo-thon-thien-dong-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "ho-lo-thon-thien-dong-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "ho-lo-thon-thien-dong-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "ho-lo-thon-thien-dong-basic": "ho-lo-thon-thien-dong/basic.wav",
+    "ho-lo-thon-thien-dong-basic-hit": "ho-lo-thon-thien-dong/basic-hit.wav",
+    "ho-lo-thon-thien-dong-ultimate": "ho-lo-thon-thien-dong/ultimate.wav",
+    "ho-lo-thon-thien-dong-ultimate-vfx": "ho-lo-thon-thien-dong/ultimate-vfx.wav",
+    "ho-lo-thon-thien-dong-ultimate-hit": "ho-lo-thon-thien-dong/ultimate-hit.wav",
+    "ho-lo-thon-thien-dong-hit": "ho-lo-thon-thien-dong/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-005519-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-20); owner review pending"
+  }
+}
