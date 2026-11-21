@@ -1,0 +1,156 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "dang_phat_yeu_co",
+  "sourceId": "hero_splus_dang_phat_yeu_co",
+  "slug": "dang-phat-yeu-co",
+  "identityVersion": "kiemthe-sixstate-20261121-233441-uniform",
+  "host": {
+    "he": "moc",
+    "faction": "luc_than",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Đằng Phát Yêu Cơ",
+    "role": "Pháp sư (độc)",
+    "col": "#5f9f5a",
+    "stats": {
+      "hp": 1100,
+      "mp": 70,
+      "atk": 155,
+      "def": 60,
+      "spd": 101
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Đằng",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Đằng",
+      "cost": 0,
+      "desc": "Yêu cơ hất mạnh mái tóc dây leo, xoay đầu quất về bên phải.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Đằng",
+      "cost": 60,
+      "desc": "Yêu cơ để mái tóc dài tung bay như rắn, ngửa mặt cười, hai tay vẫy mời; cộng 15 nộ của bản thân.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/dang-phat-yeu-co/portrait-ca60565b.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/dang-phat-yeu-co/",
+  "vfxMeta": "assets/vfx/dang-phat-yeu-co/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1800,
+        "hits": [
+          2200
+        ],
+        "vfxEnd": 2760,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "dang-phat-yeu-co-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "dang-phat-yeu-co-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1490,
+        "hits": [
+          1890
+        ],
+        "vfxEnd": 3650,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "dang-phat-yeu-co-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "dang-phat-yeu-co-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "dang-phat-yeu-co-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "dang-phat-yeu-co-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "dang-phat-yeu-co-basic": "dang-phat-yeu-co/basic.wav",
+    "dang-phat-yeu-co-basic-hit": "dang-phat-yeu-co/basic-hit.wav",
+    "dang-phat-yeu-co-ultimate": "dang-phat-yeu-co/ultimate.wav",
+    "dang-phat-yeu-co-ultimate-vfx": "dang-phat-yeu-co/ultimate-vfx.wav",
+    "dang-phat-yeu-co-ultimate-hit": "dang-phat-yeu-co/ultimate-hit.wav",
+    "dang-phat-yeu-co-hit": "dang-phat-yeu-co/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-233441-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-21); owner review pending"
+  }
+}

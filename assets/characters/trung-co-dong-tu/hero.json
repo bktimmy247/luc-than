@@ -1,0 +1,156 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "trung_co_dong_tu",
+  "sourceId": "hero_splus_trung_co_dong_tu",
+  "slug": "trung-co-dong-tu",
+  "identityVersion": "kiemthe-sixstate-20261121-174923-uniform",
+  "host": {
+    "he": "moc",
+    "faction": "luc_than",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Trùng Cổ Đồng Tử",
+    "role": "Pháp sư (nguyền)",
+    "col": "#5f9f5a",
+    "stats": {
+      "hp": 1100,
+      "mp": 70,
+      "atk": 155,
+      "def": 60,
+      "spd": 101
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Trùng",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Trùng",
+      "cost": 0,
+      "desc": "Cậu bé mở cửa lồng tre trên lưng, đưa tay chỉ về bên phải ra lệnh; giảm công 10% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Trùng",
+      "cost": 60,
+      "desc": "Cậu bé hạ lồng tre xuống, giật tung nắp lồng rồi hai tay giơ cao gọi trùng; câm lặng cho mục tiêu trong 1 lượt (40% xác suất), giảm hồi máu 30% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/trung-co-dong-tu/portrait-aa1c88e5.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/trung-co-dong-tu/",
+  "vfxMeta": "assets/vfx/trung-co-dong-tu/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1770,
+        "hits": [
+          2170
+        ],
+        "vfxEnd": 2730,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "trung-co-dong-tu-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "trung-co-dong-tu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2620,
+        "hits": [
+          3020
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "trung-co-dong-tu-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "trung-co-dong-tu-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "trung-co-dong-tu-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "trung-co-dong-tu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "trung-co-dong-tu-basic": "trung-co-dong-tu/basic.wav",
+    "trung-co-dong-tu-basic-hit": "trung-co-dong-tu/basic-hit.wav",
+    "trung-co-dong-tu-ultimate": "trung-co-dong-tu/ultimate.wav",
+    "trung-co-dong-tu-ultimate-vfx": "trung-co-dong-tu/ultimate-vfx.wav",
+    "trung-co-dong-tu-ultimate-hit": "trung-co-dong-tu/ultimate-hit.wav",
+    "trung-co-dong-tu-hit": "trung-co-dong-tu/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-174923-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-21); owner review pending"
+  }
+}
