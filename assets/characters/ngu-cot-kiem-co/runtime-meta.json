@@ -1,0 +1,292 @@
+{
+  "schema": "authored-hero-assets/v1",
+  "assetRevision": "kiemthe-sixstate-20261121-210037-uniform",
+  "source": "kiemthe-animation-packager 20261121-210037 (--framing uniform, validate_package PASS)",
+  "clips": {
+    "idle": {
+      "frames": 30,
+      "cols": 8,
+      "cellW": 240,
+      "cellH": 220,
+      "durationMs": 3375,
+      "pageFrames": 30,
+      "pages": [
+        {
+          "file": "idle-0-4c2881b4.webp",
+          "frames": 30,
+          "cols": 8,
+          "rows": 4,
+          "atlasWidth": 1920,
+          "atlasHeight": 880
+        }
+      ],
+      "budgetScale": 0.5,
+      "sourceState": "idle",
+      "frameDurationsMs": [
+        125,
+        125,
+        83.333,
+        125,
+        125,
+        125,
+        83.334,
+        125,
+        125,
+        125,
+        83.333,
+        125,
+        125,
+        125,
+        83.333,
+        125,
+        125,
+        125,
+        83.334,
+        125,
+        125,
+        125,
+        83.333,
+        125,
+        125,
+        125,
+        83.333,
+        125,
+        125,
+        41.667
+      ],
+      "pivot": 120,
+      "foot": 194,
+      "body": 138
+    },
+    "run": {
+      "frames": 18,
+      "cols": 6,
+      "cellW": 240,
+      "cellH": 220,
+      "durationMs": 4032,
+      "pageFrames": 18,
+      "pages": [
+        {
+          "file": "run-0-cd1f3386.webp",
+          "frames": 18,
+          "cols": 6,
+          "rows": 3,
+          "atlasWidth": 1440,
+          "atlasHeight": 660
+        }
+      ],
+      "budgetScale": 0.5,
+      "sourceState": "run",
+      "frameDurationsMs": [
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224
+      ],
+      "pivot": 120,
+      "foot": 194,
+      "body": 138
+    },
+    "basic": {
+      "frames": 18,
+      "cols": 6,
+      "cellW": 264,
+      "cellH": 220,
+      "durationMs": 4032,
+      "pageFrames": 18,
+      "pages": [
+        {
+          "file": "basic-0-d43619f2.webp",
+          "frames": 18,
+          "cols": 6,
+          "rows": 3,
+          "atlasWidth": 1584,
+          "atlasHeight": 660
+        }
+      ],
+      "budgetScale": 0.5,
+      "sourceState": "atk",
+      "frameDurationsMs": [
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224
+      ],
+      "pivot": 132,
+      "foot": 194,
+      "body": 138
+    },
+    "ultimate": {
+      "frames": 18,
+      "cols": 6,
+      "cellW": 336,
+      "cellH": 220,
+      "durationMs": 4032,
+      "pageFrames": 18,
+      "pages": [
+        {
+          "file": "ultimate-0-5f30befe.webp",
+          "frames": 18,
+          "cols": 6,
+          "rows": 3,
+          "atlasWidth": 2016,
+          "atlasHeight": 660
+        }
+      ],
+      "budgetScale": 0.5,
+      "sourceState": "ultimate",
+      "frameDurationsMs": [
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224
+      ],
+      "pivot": 168,
+      "foot": 194,
+      "body": 138
+    },
+    "hit": {
+      "frames": 18,
+      "cols": 6,
+      "cellW": 240,
+      "cellH": 220,
+      "durationMs": 4032,
+      "pageFrames": 18,
+      "pages": [
+        {
+          "file": "hit-0-1d0cd988.webp",
+          "frames": 18,
+          "cols": 6,
+          "rows": 3,
+          "atlasWidth": 1440,
+          "atlasHeight": 660
+        }
+      ],
+      "budgetScale": 0.5,
+      "sourceState": "hit",
+      "frameDurationsMs": [
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224
+      ],
+      "pivot": 120,
+      "foot": 194,
+      "body": 138
+    },
+    "fall-die": {
+      "frames": 18,
+      "cols": 6,
+      "cellW": 240,
+      "cellH": 220,
+      "durationMs": 4032,
+      "pageFrames": 18,
+      "pages": [
+        {
+          "file": "fall-die-0-cf46c13e.webp",
+          "frames": 18,
+          "cols": 6,
+          "rows": 3,
+          "atlasWidth": 1440,
+          "atlasHeight": 660
+        }
+      ],
+      "budgetScale": 0.5,
+      "sourceState": "fall-die",
+      "frameDurationsMs": [
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224,
+        224
+      ],
+      "pivot": 120,
+      "foot": 194,
+      "body": 138
+    }
+  },
+  "budget": {
+    "reason": "iOS battle working set: idle page <= 8 MiB, any page <= 12 MiB (hero:doctor)",
+    "date": "2026-11-21"
+  },
+  "detail": {
+    "file": "detail-b6da6151.webp",
+    "frames": 30,
+    "cols": 8,
+    "cellW": 480,
+    "cellH": 440,
+    "durationMs": 3375,
+    "atlasWidth": 3840,
+    "atlasHeight": 1760,
+    "note": "hero-detail screen only (full resolution); battle uses clips.idle"
+  }
+}

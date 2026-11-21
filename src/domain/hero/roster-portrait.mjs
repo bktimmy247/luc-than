@@ -27,6 +27,10 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/nguyet-diep/portrait-*.webp':[63,24,14],
   'assets/characters/kinh-ho-yeu/portrait-*.webp':[50,20,10],
   'assets/characters/bach-nhan-dong-nhan/portrait-*.webp':[56,24,18], // Authored gold face shield; centre of the shield.
+  'assets/characters/dang-phat-yeu-co/portrait-*.webp':[45,34,10], // Eye centre of the vine-haired demon girl (profile, one eye visible).
+  'assets/characters/nam-doc-tieu-vu/portrait-*.webp':[44,32,12], // Eye centre of the mushroom-hat witch girl.
+  'assets/characters/ngu-cot-kiem-co/portrait-*.webp':[63,26,14], // Eye centre of the sword-maiden inside the water bubble.
+  'assets/characters/trung-co-dong-tu/portrait-*.webp':[49,29,14], // Eye centre of the horned boy with the drum.
   'assets/characters/hoa-nghiet-nu/portrait-*.webp':[47,31,13], // Eye centre of the girl under the flower-mouth parasol.
   'assets/characters/thiet-hac-dao-nhan/portrait-*.webp':[47,37,9], // Eye centre of the small old daoist between the crane wings (crane head is the prop).
   'assets/characters/chu-tuoc-hoa-than/portrait-*.webp':[47,30,14], // Eye centre from portrait grid.

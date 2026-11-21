@@ -1,0 +1,156 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "nam_doc_tieu_vu",
+  "sourceId": "hero_splus_nam_doc_tieu_vu",
+  "slug": "nam-doc-tieu-vu",
+  "identityVersion": "kiemthe-sixstate-20261121-222542-uniform",
+  "host": {
+    "he": "moc",
+    "faction": "luc_than",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Nấm Độc Tiểu Vu",
+    "role": "Pháp sư (độc lan)",
+    "col": "#5f9f5a",
+    "stats": {
+      "hp": 1100,
+      "mp": 70,
+      "atk": 155,
+      "def": 60,
+      "spd": 101
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Nấm",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Nấm",
+      "cost": 0,
+      "desc": "Cô bé phù thủy nhún nhảy, ném cây nấm trên tay theo đường vòng về bên phải.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Nấm",
+      "cost": 60,
+      "desc": "Cô bé vung gậy phù thủy, xoay vòng nhảy múa gọi nấm; cộng 15 nộ của bản thân.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/nam-doc-tieu-vu/portrait-46dec1bf.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/nam-doc-tieu-vu/",
+  "vfxMeta": "assets/vfx/nam-doc-tieu-vu/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1840,
+        "hits": [
+          2240
+        ],
+        "vfxEnd": 2800,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "nam-doc-tieu-vu-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "nam-doc-tieu-vu-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2280,
+        "hits": [
+          2680
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "nam-doc-tieu-vu-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "nam-doc-tieu-vu-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "nam-doc-tieu-vu-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "nam-doc-tieu-vu-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "nam-doc-tieu-vu-basic": "nam-doc-tieu-vu/basic.wav",
+    "nam-doc-tieu-vu-basic-hit": "nam-doc-tieu-vu/basic-hit.wav",
+    "nam-doc-tieu-vu-ultimate": "nam-doc-tieu-vu/ultimate.wav",
+    "nam-doc-tieu-vu-ultimate-vfx": "nam-doc-tieu-vu/ultimate-vfx.wav",
+    "nam-doc-tieu-vu-hit": "nam-doc-tieu-vu/hit.wav",
+    "nam-doc-tieu-vu-ultimate-hit": "nam-doc-tieu-vu/ultimate-hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-222542-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-21); owner review pending"
+  }
+}
