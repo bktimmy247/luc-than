@@ -27,6 +27,9 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/nguyet-diep/portrait-*.webp':[63,24,14],
   'assets/characters/kinh-ho-yeu/portrait-*.webp':[50,20,10],
   'assets/characters/bach-nhan-dong-nhan/portrait-*.webp':[56,24,18], // Authored gold face shield; centre of the shield.
+  'assets/characters/hoa-nghiet-nu/portrait-*.webp':[47,31,13], // Eye centre of the girl under the flower-mouth parasol.
+  'assets/characters/thiet-hac-dao-nhan/portrait-*.webp':[47,37,9], // Eye centre of the small old daoist between the crane wings (crane head is the prop).
+  'assets/characters/chu-tuoc-hoa-than/portrait-*.webp':[47,30,14], // Eye centre from portrait grid.
   'assets/characters/kho-lau-cham-nu/portrait-*.webp':[28,30,16], // Closed-eye line from portrait grid.
   'assets/characters/dinh-ba-hai-tac-cam/portrait-*.webp':[45,37,18], // Eye centre above the stitched mouth cloth.
   'assets/characters/dao-ngau-tuong-quan/portrait-*.webp':[51,28,16], // Eye centre from portrait grid.

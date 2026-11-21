@@ -1,0 +1,193 @@
+{
+  "source": {
+    "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+  },
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-68f50f0f.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 169,
+      "atlasWidth": 2400,
+      "atlasHeight": 338,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 84,
+      "sourceClip": "vfxatk.mp4",
+      "sourceFrames": [
+        0,
+        8,
+        16,
+        24,
+        32,
+        40,
+        48,
+        56,
+        63,
+        71,
+        79,
+        87,
+        95,
+        103,
+        111,
+        119
+      ],
+      "sourceFrameCount": 120,
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX (owner clip vfxatk)",
+      "sha256": "68f50f0f65040f6f89680030b50697d5eea63da98703c9013583f1fd0d136121",
+      "bytes": 273630
+    },
+    "vfx-ultimate": {
+      "file": "vfx-ultimate-d973abc0.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 360,
+      "cellH": 223,
+      "atlasWidth": 2880,
+      "atlasHeight": 669,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 112,
+      "sourceClip": "vfxulti.mp4",
+      "sourceFrames": [
+        0,
+        4,
+        8,
+        12,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        50,
+        54,
+        58,
+        62,
+        66,
+        70,
+        74,
+        78,
+        83,
+        87,
+        91,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        120,
+        0,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "ultimate VFX (owner clip vfxulti)",
+      "sha256": "d973abc05ab2c776e3bcaf953ec9b536175f377bf00879291b488824ab99780d",
+      "bytes": 521422
+    }
+  },
+  "sfx": {
+    "hoa-nghiet-nu-basic": {
+      "file": "hoa-nghiet-nu/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.2,
+        1.37
+      ],
+      "sha256": "769225535098f58a1be137e5260afd2e0b1018461f03411c611bc520fa2f8008",
+      "durationMs": 1370,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "hoa-nghiet-nu-basic-hit": {
+      "file": "hoa-nghiet-nu/basic-hit.wav",
+      "source": "vfxatk.mp4",
+      "trim": [
+        3.19,
+        1.37
+      ],
+      "sha256": "109f32ce245ee313f5bcb31c196335c64e905bff142b3f8e3a79503042aac2c2",
+      "durationMs": 1370,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "hoa-nghiet-nu-ultimate": {
+      "file": "hoa-nghiet-nu/ultimate.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        1.93,
+        1.04
+      ],
+      "sha256": "dcaa8d8921d9406606e4485f78f4405ccb0e2b1a01d4808ad719f25cda890604",
+      "durationMs": 1040,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "hoa-nghiet-nu-ultimate-vfx": {
+      "file": "hoa-nghiet-nu/ultimate-vfx.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        0.1,
+        0.78
+      ],
+      "sha256": "632e80ab490b8a23801eb20d4eb6c49a02eef46c4a4f45215aa04a08ab5a6a30",
+      "durationMs": 780,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+    },
+    "hoa-nghiet-nu-ultimate-hit": {
+      "file": "hoa-nghiet-nu/ultimate-hit.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        3.42,
+        0.61
+      ],
+      "sha256": "8d42c4922f6f96f82ce72149084620b431016cccc11011f0b1f0fc33efbcdfcf",
+      "durationMs": 610,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked last sound event, trimmed (not mixed); owner review pending"
+    },
+    "hoa-nghiet-nu-hit": {
+      "file": "hoa-nghiet-nu/hit.wav",
+      "source": "hit.mp4",
+      "trim": [
+        0.99,
+        1.18
+      ],
+      "sha256": "a74e817636fc4f1ad66f6c73e464eb42035858f79b7b553ec969542ffbcd575c",
+      "durationMs": 1180,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip hit, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "hoa-nghiet-nu-passive": {
+      "file": "hoa-nghiet-nu/passive.wav",
+      "source": "SKILLPACK/sfx/public/sb013.wav",
+      "sha256": "0761edeeea0a5756a095bb185a5019bf602b533187cfd5458a9c67559bd1b9ee",
+      "durationMs": 211,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK sb013 (kho Kiếm Thế, phái mingjiao); owner review pending"
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "thiet_hac_dao_nhan",
+  "sourceId": "hero_splus_thiet_hac_dao_nhan",
+  "slug": "thiet-hac-dao-nhan",
+  "identityVersion": "kiemthe-sixstate-20261121-124904-uniform",
+  "host": {
+    "he": "kim",
+    "faction": "luc_than",
+    "archetype": "striker",
+    "rarity": "ssr",
+    "name": "Thiết Hạc Đạo Nhân",
+    "role": "Đột kích (xuyên giáp)",
+    "col": "#c9a641",
+    "stats": {
+      "hp": 1100,
+      "mp": 60,
+      "atk": 170,
+      "def": 60,
+      "spd": 108
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Thiết",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Thiết",
+      "cost": 0,
+      "desc": "Đạo nhân ngồi trên hạc sắt, hạc sắt vỗ đôi cánh thép rồi lao mỏ nhọn mổ thẳng về bên phải; giảm giáp 15% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Thiết",
+      "cost": 60,
+      "desc": "Hạc sắt bay vút lên cao, xoay một vòng rồi cụp cánh bổ nhào thẳng xuống phía trước; giảm giáp 25% cho mục tiêu trong 2 lượt, kết liễu kẻ dưới 15% máu.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 2.8
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/thiet-hac-dao-nhan/portrait-b829e15b.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/thiet-hac-dao-nhan/",
+  "vfxMeta": "assets/vfx/thiet-hac-dao-nhan/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2520,
+        "hits": [
+          2920
+        ],
+        "vfxEnd": 3480,
+        "recovery": 5035,
+        "sfx": [
+          {
+            "cue": "thiet-hac-dao-nhan-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "thiet-hac-dao-nhan-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2266,
+        "hits": [
+          2666
+        ],
+        "vfxEnd": 4426,
+        "recovery": 5035,
+        "sfx": [
+          {
+            "cue": "thiet-hac-dao-nhan-ultimate",
+            "at": "release"
+          },
+          {
+            "cue": "thiet-hac-dao-nhan-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "thiet-hac-dao-nhan-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "thiet-hac-dao-nhan-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 5035
+    }
+  },
+  "sfx": {
+    "thiet-hac-dao-nhan-basic": "thiet-hac-dao-nhan/basic.wav",
+    "thiet-hac-dao-nhan-basic-hit": "thiet-hac-dao-nhan/basic-hit.wav",
+    "thiet-hac-dao-nhan-ultimate-vfx": "thiet-hac-dao-nhan/ultimate-vfx.wav",
+    "thiet-hac-dao-nhan-ultimate-hit": "thiet-hac-dao-nhan/ultimate-hit.wav",
+    "thiet-hac-dao-nhan-hit": "thiet-hac-dao-nhan/hit.wav",
+    "thiet-hac-dao-nhan-ultimate": "thiet-hac-dao-nhan/ultimate.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261121-124904-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-21); owner review pending"
+  }
+}
