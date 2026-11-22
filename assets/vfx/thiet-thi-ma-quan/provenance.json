@@ -1,0 +1,193 @@
+{
+  "source": {
+    "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+  },
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-ebf8d6f3.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 134,
+      "atlasWidth": 2400,
+      "atlasHeight": 268,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 67,
+      "sourceClip": "vfxatk.mp4",
+      "sourceFrames": [
+        0,
+        6,
+        13,
+        19,
+        25,
+        32,
+        38,
+        44,
+        51,
+        57,
+        63,
+        70,
+        76,
+        82,
+        89,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        148,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX (owner clip vfxatk)",
+      "sha256": "ebf8d6f379ae0f5794d507f15af9877e66bd4353b524d3a69cecee141d71b9cb",
+      "bytes": 243102
+    },
+    "vfx-ultimate": {
+      "file": "vfx-ultimate-2b67eb9d.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 360,
+      "cellH": 204,
+      "atlasWidth": 2880,
+      "atlasHeight": 612,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 102,
+      "sourceClip": "vfxulti.mp4",
+      "sourceFrames": [
+        0,
+        4,
+        8,
+        12,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        50,
+        54,
+        58,
+        62,
+        66,
+        70,
+        74,
+        78,
+        83,
+        87,
+        91,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        0,
+        1272,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "ultimate VFX (owner clip vfxulti)",
+      "sha256": "2b67eb9dc7cd1184f18391acfc6437e4296f54d784b5d45d363693583b7e1755",
+      "bytes": 530120
+    }
+  },
+  "sfx": {
+    "thiet-thi-ma-quan-basic": {
+      "file": "thiet-thi-ma-quan/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.98,
+        1.05
+      ],
+      "sha256": "0e44784707d4c3c81507c15ec06e172b12e1d66f686dc4a7fc92252ecd561fea",
+      "durationMs": 1050,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "thiet-thi-ma-quan-basic-hit": {
+      "file": "thiet-thi-ma-quan/basic-hit.wav",
+      "source": "vfxatk.mp4",
+      "trim": [
+        2.06,
+        1.36
+      ],
+      "sha256": "9fc8ec73373eb5dc7f4c6ffa7498ed9e5413502af46da8e2b0b01a2e2ef9cc2c",
+      "durationMs": 1360,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "thiet-thi-ma-quan-ultimate": {
+      "file": "thiet-thi-ma-quan/ultimate.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        1.96,
+        1.53
+      ],
+      "sha256": "044a7d169c4e14dbec0531913975fb9967a7f5f6787d19eed57dafdb8ca4ffaa",
+      "durationMs": 1530,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "thiet-thi-ma-quan-ultimate-vfx": {
+      "file": "thiet-thi-ma-quan/ultimate-vfx.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        1.11,
+        0.82
+      ],
+      "sha256": "f473f0e1628c64ed300a6060be9954ab1daeecdde7fd668e069953bf07e8d899",
+      "durationMs": 820,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+    },
+    "thiet-thi-ma-quan-ultimate-hit": {
+      "file": "thiet-thi-ma-quan/ultimate-hit.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        3.24,
+        0.79
+      ],
+      "sha256": "86773c61e848b48f3f20bc651e0a6f435360d07cf5ebd9b369bb928a29df4584",
+      "durationMs": 790,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked last sound event, trimmed (not mixed); owner review pending"
+    },
+    "thiet-thi-ma-quan-hit": {
+      "file": "thiet-thi-ma-quan/hit.wav",
+      "source": "hit.mp4",
+      "trim": [
+        1.09,
+        1.2
+      ],
+      "sha256": "16477982c4579b7a86090cac2b3a1f6bde3271417dfb8acf61de4b0653dc0861",
+      "durationMs": 1200,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip hit, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "thiet-thi-ma-quan-passive": {
+      "file": "thiet-thi-ma-quan/passive.wav",
+      "source": "SKILLPACK/sfx/shaolin/sl_bdmw_c.wav",
+      "sha256": "e3b3f3d07d3e07d77b221cceb405a7f13c30eec3d4326734e5dec9ee210ee8ed",
+      "durationMs": 1164,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK sl_bdmw_c (kho Kiếm Thế, phái shaolin); owner review pending"
+    }
+  }
+}

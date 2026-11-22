@@ -1,0 +1,165 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "kim_o_chien_than",
+  "sourceId": "hero_splus_kim_o_chien_than",
+  "slug": "kim-o-chien-than",
+  "identityVersion": "kiemthe-sixstate-20261122-104247-uniform",
+  "host": {
+    "he": "hoa",
+    "faction": "luc_than",
+    "archetype": "striker",
+    "rarity": "ssr",
+    "name": "Kim Ô Chiến Thần",
+    "role": "Đột kích (Thần Ma)",
+    "col": "#d4573b",
+    "stats": {
+      "hp": 1100,
+      "mp": 60,
+      "atk": 170,
+      "def": 60,
+      "spd": 108
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Kim",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Kim",
+      "cost": 0,
+      "desc": "Chiến thần giương phương thiên kích, lấy đà đâm mạnh về bên phải.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Kim",
+      "cost": 60,
+      "desc": "Chiến thần bay vút lên trời, cánh lửa sau lưng xòe rộng che kín bầu trời; cộng 15 nộ của bản thân.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 2.8
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/kim-o-chien-than/portrait-91b85cdd.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/kim-o-chien-than/",
+  "vfxMeta": "assets/vfx/kim-o-chien-than/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2100,
+        "hits": [
+          2500
+        ],
+        "vfxEnd": 3060,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "kim-o-chien-than-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "kim-o-chien-than-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2230,
+        "hits": [
+          2630
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "kim-o-chien-than-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "kim-o-chien-than-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "kim-o-chien-than-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "kim-o-chien-than-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 5035
+    },
+    "victory": {
+      "runVisualScale": 1.18
+    }
+  },
+  "sfx": {
+    "kim-o-chien-than-basic": "kim-o-chien-than/basic.wav",
+    "kim-o-chien-than-basic-hit": "kim-o-chien-than/basic-hit.wav",
+    "kim-o-chien-than-ultimate": "kim-o-chien-than/ultimate.wav",
+    "kim-o-chien-than-ultimate-vfx": "kim-o-chien-than/ultimate-vfx.wav",
+    "kim-o-chien-than-ultimate-hit": "kim-o-chien-than/ultimate-hit.wav",
+    "kim-o-chien-than-hit": "kim-o-chien-than/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261122-104247-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-22); owner review pending"
+  }
+}

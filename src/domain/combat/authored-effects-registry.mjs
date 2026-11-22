@@ -44,5 +44,8 @@ export const AUTHORED_EFFECTS = Object.freeze({
   ngu_cot_kiem_co: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"basic":{"effects":[{"do":"status","who":"target","status":"bleed","pctAtk":0.15,"turns":2}]},"ultimate":{"effects":[{"do":"execute","belowHp":0.22}]}},
   nam_doc_tieu_vu: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{"effects":[{"do":"energy","who":"self","value":15}]}},
   dang_phat_yeu_co: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{"effects":[{"do":"energy","who":"self","value":15}]}},
+  kim_o_chien_than: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{"effects":[{"do":"energy","who":"self","value":15}]}},
+  thiet_thi_ma_quan: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"basic":{"effects":[{"do":"status","who":"target","status":"bleed","pctAtk":0.15,"turns":2}]},"ultimate":{"effects":[{"do":"status","who":"target","status":"armorDown","value":0.2,"turns":2}]}},
+  thanh_de_xuan_than: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{"effects":[{"do":"energy","who":"self","value":15}]}},
   /* @scaffold:effects (one entry per hero above this line) */
 });

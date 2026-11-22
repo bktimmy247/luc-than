@@ -44,7 +44,8 @@ export async function attach(wsUrl) {
   const ws = new WebSocket(wsUrl);
   await new Promise((res, rej) => { ws.onopen = res; ws.onerror = () => rej(new Error('ws fail')); });
   let id = 0; const pending = new Map();
-  ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } };
+  const listeners = [];
+  ws.onmessage = ev => { const m = JSON.parse(ev.data); if (m.id && pending.has(m.id)) { pending.get(m.id)(m); pending.delete(m.id); } else if (m.method) for (const fn of listeners) fn(m); };
   const send = (method, params = {}, timeoutMs = 30000) => new Promise((res, rej) => {
     const myId = ++id;
     const timer = setTimeout(() => { pending.delete(myId); rej(new Error('timeout ' + method)); }, timeoutMs);
@@ -53,6 +54,7 @@ export async function attach(wsUrl) {
   });
   return {
     send, close: () => ws.close(),
+    onEvent(fn) { listeners.push(fn); },
     async eval(expr, { awaitPromise = true, timeoutMs = 40000 } = {}) {
       const r = await send('Runtime.evaluate', { expression: expr, awaitPromise, returnByValue: true, userGesture: true }, timeoutMs);
       if (r.exceptionDetails) throw new Error('eval: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));

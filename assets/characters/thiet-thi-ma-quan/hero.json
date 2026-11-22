@@ -1,0 +1,163 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "thiet_thi_ma_quan",
+  "sourceId": "hero_splus_thiet_thi_ma_quan",
+  "slug": "thiet-thi-ma-quan",
+  "identityVersion": "kiemthe-sixstate-20261122-191155-uniform",
+  "host": {
+    "he": "kim",
+    "faction": "luc_than",
+    "archetype": "duelist",
+    "rarity": "ssr",
+    "name": "Thiết Thi Ma Quân",
+    "role": "Đấu sĩ (Thần Ma)",
+    "col": "#c9a641",
+    "stats": {
+      "hp": 1350,
+      "mp": 60,
+      "atk": 150,
+      "def": 85,
+      "spd": 100
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Thiết",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Thiết",
+      "cost": 0,
+      "desc": "Ma quân giơ đại kiếm sắt đen lên cao rồi bổ mạnh xuống về bên phải; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Thiết",
+      "cost": 60,
+      "desc": "Ma quân cắm kiếm, gầm lên, đội quân thây ma sau lưng đứng dậy; giảm giáp 20% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 2.8
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/thiet-thi-ma-quan/portrait-d3b4b2b3.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/thiet-thi-ma-quan/",
+  "vfxMeta": "assets/vfx/thiet-thi-ma-quan/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2822,
+        "hits": [
+          3222
+        ],
+        "vfxEnd": 3782,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "thiet-thi-ma-quan-basic",
+            "at": "hit",
+            "hit": 0,
+            "lead": 242
+          },
+          {
+            "cue": "thiet-thi-ma-quan-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1960,
+        "hits": [
+          2360
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "thiet-thi-ma-quan-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "thiet-thi-ma-quan-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "thiet-thi-ma-quan-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "thiet-thi-ma-quan-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "thiet-thi-ma-quan-basic": "thiet-thi-ma-quan/basic.wav",
+    "thiet-thi-ma-quan-basic-hit": "thiet-thi-ma-quan/basic-hit.wav",
+    "thiet-thi-ma-quan-ultimate": "thiet-thi-ma-quan/ultimate.wav",
+    "thiet-thi-ma-quan-ultimate-vfx": "thiet-thi-ma-quan/ultimate-vfx.wav",
+    "thiet-thi-ma-quan-ultimate-hit": "thiet-thi-ma-quan/ultimate-hit.wav",
+    "thiet-thi-ma-quan-hit": "thiet-thi-ma-quan/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261122-191155-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-22); owner review pending"
+  }
+}
