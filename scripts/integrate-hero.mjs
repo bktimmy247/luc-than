@@ -145,7 +145,12 @@ step('parity', 'node', ['scripts/qa-idle-source-parity.mjs', packDir, ...(idleSr
   ...(parityOverride && parityOverride.alpha ? ['--alpha', String(parityOverride.alpha)] : [])], { tail: 5, expect: /IDLE PARITY PASS/ });
 // The idle keeps every 3rd frame of a 24 fps clip: a wrap that moves the picture much more than an ordinary packed
 // step is the hitch the owner sees at the seam ("nó bị khựng ở đoạn nối").
-step('seam', 'node', ['scripts/qa-idle-loop-seam.mjs', packDir], { tail: 4, expect: /LOOP SEAM PASS/ });
+// The brief may carry an owner-approved, recorded seam exception (seamOverride.max, e.g. 1.65) for a hero whose
+// best idle sits just over the limit; without it the gate stays at the default 1.6.
+const so = briefSpec && briefSpec.seamOverride;
+const seamOverride = so && Number(so.max) > 1.6 ? so : null;
+if (seamOverride) report.push({ name: 'seam-override', ok: true, sec: 0, tail: `max x${seamOverride.max}: ${seamOverride.reason || ''}` });
+step('seam', 'node', ['scripts/qa-idle-loop-seam.mjs', packDir, ...(seamOverride ? ['--max-ratio', String(seamOverride.max)] : [])], { tail: 4, expect: /LOOP SEAM PASS/ });
 step('import', 'node', ['scripts/import-sixstate-pack.mjs', packDir, slug, heroId], { tail: 1 });
 
 // 6..7 owner VFX + SFX (only when the clips are known, i.e. a bundle exists)

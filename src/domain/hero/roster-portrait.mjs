@@ -33,6 +33,9 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/trung-co-dong-tu/portrait-*.webp':[49,29,14], // Eye centre of the horned boy with the drum.
   'assets/characters/hoa-nghiet-nu/portrait-*.webp':[47,31,13], // Eye centre of the girl under the flower-mouth parasol.
   'assets/characters/thiet-hac-dao-nhan/portrait-*.webp':[47,37,9], // Eye centre of the small old daoist between the crane wings (crane head is the prop).
+  'assets/characters/kim-o-chien-than/portrait-*.webp':[54,35,12], // Eye centre of the gold-armoured sun warrior (Opencv res10 face box x47.7-59.4 / y30.2-40.9).
+  'assets/characters/thiet-thi-ma-quan/portrait-*.webp':[72,26,13], // Authored iron helmet: centre of the glowing red visor eye; do not paint a face.
+  'assets/characters/thanh-de-xuan-than/portrait-*.webp':[60,24,10], // Eye centre of the spring goddess under the peach-blossom crown (OpenCV res10 face box x55-65 / y20-30, conf 1.00).
   'assets/characters/chu-tuoc-hoa-than/portrait-*.webp':[47,30,14], // Eye centre from portrait grid.
   'assets/characters/kho-lau-cham-nu/portrait-*.webp':[28,30,16], // Closed-eye line from portrait grid.
   'assets/characters/dinh-ba-hai-tac-cam/portrait-*.webp':[45,37,18], // Eye centre above the stitched mouth cloth.
