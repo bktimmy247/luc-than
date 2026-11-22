@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_kim_o_chien_than",
+  "aliases": [
+    "kim-o-chien-than",
+    "hero_splus_kim_o_chien_than",
+    "kim_o_chien_than"
+  ],
+  "referenceBodyHeight": 182,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 182,
+      "footX": 120,
+      "footY": 190.3
+    },
+    "run": {
+      "bodyHeight": 182,
+      "footX": 132,
+      "footY": 190.3
+    },
+    "basic": {
+      "bodyHeight": 182,
+      "footX": 176,
+      "footY": 190.3
+    },
+    "ultimate": {
+      "bodyHeight": 182,
+      "footX": 232,
+      "footY": 190.3
+    },
+    "hit": {
+      "bodyHeight": 182,
+      "footX": 120,
+      "footY": 190.3
+    },
+    "fall-die": {
+      "bodyHeight": 182,
+      "footX": 120,
+      "footY": 190.3
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261122-104247: one shared scale for every state; body 363px / foot line 380.576px measured from idle alpha at full cell, x0.5."
+}

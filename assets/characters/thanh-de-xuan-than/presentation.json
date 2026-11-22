@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_thanh_de_xuan_than",
+  "aliases": [
+    "thanh-de-xuan-than",
+    "hero_splus_thanh_de_xuan_than",
+    "thanh_de_xuan_than"
+  ],
+  "referenceBodyHeight": 202,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 202,
+      "footX": 120,
+      "footY": 205.3
+    },
+    "run": {
+      "bodyHeight": 202,
+      "footX": 140,
+      "footY": 205.3
+    },
+    "basic": {
+      "bodyHeight": 202,
+      "footX": 184,
+      "footY": 205.3
+    },
+    "ultimate": {
+      "bodyHeight": 202,
+      "footX": 120,
+      "footY": 205.3
+    },
+    "hit": {
+      "bodyHeight": 202,
+      "footX": 120,
+      "footY": 205.3
+    },
+    "fall-die": {
+      "bodyHeight": 202,
+      "footX": 180,
+      "footY": 205.3
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261122-223258: one shared scale for every state; body 403px / foot line 410.624px measured from idle alpha at full cell, x0.5."
+}

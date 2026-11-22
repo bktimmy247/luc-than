@@ -1,0 +1,157 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "thanh_de_xuan_than",
+  "sourceId": "hero_splus_thanh_de_xuan_than",
+  "slug": "thanh-de-xuan-than",
+  "identityVersion": "kiemthe-sixstate-20261122-223258-uniform",
+  "host": {
+    "he": "moc",
+    "faction": "luc_than",
+    "archetype": "healer",
+    "rarity": "ssr",
+    "name": "Thanh Đế Xuân Thần",
+    "role": "Hồi máu (Thần Ma)",
+    "col": "#5f9f5a",
+    "stats": {
+      "hp": 1150,
+      "mp": 70,
+      "atk": 120,
+      "def": 70,
+      "spd": 100
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Thanh",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Thanh",
+      "cost": 0,
+      "desc": "Xuân thần phất tay áo dài thướt tha về bên phải.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Thanh",
+      "cost": 60,
+      "desc": "Xuân thần dang hai tay, muôn hoa nở rộ quanh người, ngẩng mặt đón nắng; cộng 15 nộ của bản thân.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/thanh-de-xuan-than/portrait-4bc11b40.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/thanh-de-xuan-than/",
+  "vfxMeta": "assets/vfx/thanh-de-xuan-than/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2822,
+        "hits": [
+          3222
+        ],
+        "vfxEnd": 3782,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "thanh-de-xuan-than-basic",
+            "at": "hit",
+            "hit": 0,
+            "lead": 242
+          },
+          {
+            "cue": "thanh-de-xuan-than-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 1450,
+        "hits": [
+          1850
+        ],
+        "vfxEnd": 3610,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "thanh-de-xuan-than-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "thanh-de-xuan-than-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "thanh-de-xuan-than-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "thanh-de-xuan-than-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "thanh-de-xuan-than-basic": "thanh-de-xuan-than/basic.wav",
+    "thanh-de-xuan-than-basic-hit": "thanh-de-xuan-than/basic-hit.wav",
+    "thanh-de-xuan-than-ultimate": "thanh-de-xuan-than/ultimate.wav",
+    "thanh-de-xuan-than-ultimate-vfx": "thanh-de-xuan-than/ultimate-vfx.wav",
+    "thanh-de-xuan-than-ultimate-hit": "thanh-de-xuan-than/ultimate-hit.wav",
+    "thanh-de-xuan-than-hit": "thanh-de-xuan-than/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261122-223258-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-22); owner review pending"
+  }
+}
