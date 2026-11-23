@@ -47,5 +47,6 @@ export const AUTHORED_EFFECTS = Object.freeze({
   kim_o_chien_than: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{"effects":[{"do":"energy","who":"self","value":15}]}},
   thiet_thi_ma_quan: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"basic":{"effects":[{"do":"status","who":"target","status":"bleed","pctAtk":0.15,"turns":2}]},"ultimate":{"effects":[{"do":"status","who":"target","status":"armorDown","value":0.2,"turns":2}]}},
   thanh_de_xuan_than: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{"effects":[{"do":"energy","who":"self","value":15}]}},
+  nghiep_hoa_tu_la: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"basic":{"effects":[{"do":"status","who":"target","status":"bleed","pctAtk":0.15,"turns":2}]},"ultimate":{"effects":[{"do":"status","who":"target","status":"armorDown","value":0.2,"turns":2}]}},
   /* @scaffold:effects (one entry per hero above this line) */
 });
