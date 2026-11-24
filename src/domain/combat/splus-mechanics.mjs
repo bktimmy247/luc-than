@@ -203,6 +203,37 @@ export function createSplusMechanics(options={}) {
     }
   }
   function damageDealtBy(u){let sum=0;for(const ev of events)if(ev.type==='damage'&&ev.sourceId===u.id)sum+=n(ev.amount);return sum;}
+  // Bạch Hổ Sát Thần — "Bản năng săn mồi" + "Hổ Ấn" (owner 24/11/2026 09:06 chọn cả hai).
+  // Săn mồi: Basic và Tuyệt kỹ luôn nhắm địch còn % máu thấp nhất (authoredTargets), mặc kệ chiến thuật đội.
+  //          Mục tiêu dưới preyHp máu nhận thêm preyBonus sát thương. Hạ gục -> vồ con mồi kế 1 đòn thường (1 lần/hành động).
+  // Hổ Ấn:   Basic (và cú vồ) để 1 vết vuốt, tối đa maxMarks. Tuyệt kỹ tiêu hết vết: nổ thêm burstPerMark x số vết.
+  // Con số là đề xuất chưa cân bằng — chỉnh ở đây.
+  const BACH_HO={preyHp:.30,preyBonus:.25,pounce:1.1,maxMarks:3,markTurns:3,burstPerMark:.40};
+  function bachHoMarks(target){
+    const m=target?.splus?.memory;if(!m)return 0;
+    if(n(m.hoAnRound)&&round-n(m.hoAnRound)>=BACH_HO.markTurns){m.hoAn=0;return 0;}
+    return Math.min(BACH_HO.maxMarks,Math.max(0,n(m.hoAn)));
+  }
+  function bachHoAddMark(source,target){
+    if(!alive(target))return 0;
+    const stacks=Math.min(BACH_HO.maxMarks,bachHoMarks(target)+1);
+    target.splus.memory.hoAn=stacks;target.splus.memory.hoAnRound=round;target.splus.memory.hoAnSourceId=source.id;
+    emit('hoAn',source,target,{stacks});
+    return stacks;
+  }
+  function bachHoStrike(actor,target,power,action,extra={}){
+    const prey=ratio(target)<BACH_HO.preyHp;
+    if(prey)emit('preyHunt',actor,target,{action});
+    return damage(actor,target,{multiplier:power*(prey?1+BACH_HO.preyBonus:1),action,type:'elemental',...extra});
+  }
+  function bachHoPounce(actor,cast,victim){
+    if(cast.pounced||alive(victim)||!alive(actor))return;
+    cast.pounced=true;
+    const next=weakest(foes(actor).filter(u=>!has(u,'stealth')))[0];if(!next)return;
+    emit('pounce',actor,next,{fromId:victim.id});
+    bachHoStrike(actor,next,BACH_HO.pounce,'basic',{secondary:true});
+    if(alive(next))bachHoAddMark(actor,next);
+  }
   const AUTHORED_HIT={
     // Lăng Vân (scaffold): default rule 115% / 200% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/lang-van.test.mjs.
@@ -910,11 +941,21 @@ export function createSplusMechanics(options={}) {
       const power=cast.kind==='basic'?1.1:2.8;
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
-    // Bạch Hổ Sát Thần (scaffold): default rule 110% / 280% elemental damage split over the hits.
-    // Write this hero's special mechanics HERE and extend tests/bach-ho-sat-than.test.mjs.
+    // Bạch Hổ Sát Thần: Săn mồi + Hổ Ấn (rules ở BACH_HO phía trên). Test: tests/bach-ho-sat-than.test.mjs.
     bach_ho_sat_than(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
-      damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
+      if(cast.kind==='basic'){
+        bachHoStrike(actor,target,1.1/cast.hits,'basic');
+        if(alive(target))bachHoAddMark(actor,target);
+      }else{
+        const marks=bachHoMarks(target);
+        bachHoStrike(actor,target,2.8/cast.hits,'ultimate');
+        if(marks>0){
+          target.splus.memory.hoAn=0;
+          emit('hoAnBurst',actor,target,{consumed:marks});
+          if(alive(target))damage(actor,target,{multiplier:BACH_HO.burstPerMark*marks,action:'ultimate',type:'elemental',secondary:true});
+        }
+      }
+      bachHoPounce(actor,cast,target);
     },
     tinh_mac(actor,target,cast,index){
       if(cast.kind==='basic'){
@@ -1813,6 +1854,7 @@ export function createSplusMechanics(options={}) {
     // Ảnh Bộ is an assassin Basic: it dives past the front line and carves
     // the deepest back-line foe (farthest column), not the weakest one.
     if(action==='basic'){
+      if(k==='bach_ho_sat_than')return one(weakest(enemies)[0]);
       if(k==='tich_dao')return one(farthestFrom(actor)(backOrAll(enemies))[0]);
       if(k==='co_nuong')return one(tankiest(enemyFront)[0]);
       // Two astral souls pierce the whole lane: the front foe, then the one behind it.
@@ -1847,6 +1889,7 @@ export function createSplusMechanics(options={}) {
       default:return null;
     }
     // AUTHORED_KITS ultimates target the enemy team; AUTHORED_KITS[k].ultimate.area picks all vs one.
+    if(k==='bach_ho_sat_than')return one(weakest(enemies)[0]);
     if(AUTHORED_KITS[k])return enemies;
     switch(k){
       case 'co_trong':case 'thiem_ngan':case 'muc_chieu':case 'thuy_co':case 'tram_chau':case 'hoa_duc':case 'mien_nuong':case 'kinh_nuong':case 'thach_mong':return allies;
@@ -1881,6 +1924,8 @@ export function createSplusMechanics(options={}) {
     if(key(target)==='be_an'&&target.splus.memory.sealSulks)entries.unshift({id:'sealSulks',type:'sealSulks',iconId:'sealPaw',name:'Dỗi',stacks:target.splus.memory.sealSulks,maxStacks:3,polarity:'buff'});
     const hoaAn=Math.min(3,n(target.splus.memory.hoaAn));
     if(hoaAn>0)entries.unshift({id:'hoaAn:'+target.id,type:'hoaAn',iconId:'hoaAn',name:'Hoa Ấn',sourceId:target.splus.memory.hoaAnSourceId||null,sourceHeroId:'hero_splus_tich_dao',polarity:'debuff',stacks:hoaAn,maxStacks:3,charges:null,remainingRounds:null});
+    const hoAn=bachHoMarks(target);
+    if(hoAn>0)entries.unshift({id:'hoAn:'+target.id,type:'hoAn',iconId:'hoAn',name:'Hổ Ấn',sourceId:target.splus.memory.hoAnSourceId||null,sourceHeroId:'hero_splus_bach_ho_sat_than',polarity:'debuff',stacks:hoAn,maxStacks:BACH_HO.maxMarks,charges:null,remainingRounds:Math.max(0,BACH_HO.markTurns-(round-n(target.splus.memory.hoAnRound)))});
     const soHo=hongThuongStacks(target);
     if(soHo>0){
       const turnsLeft=Math.max(1,n(def(target)?.passive?.rules?.soHoTurns,3));
