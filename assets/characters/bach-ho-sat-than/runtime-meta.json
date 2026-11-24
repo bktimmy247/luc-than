@@ -185,7 +185,8 @@
       ],
       "pivot": 124,
       "foot": 203.9,
-      "body": 202
+      "body": 202,
+      "scaleFix": 1.25
     },
     "hit": {
       "frames": 18,

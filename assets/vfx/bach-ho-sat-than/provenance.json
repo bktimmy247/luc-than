@@ -57,7 +57,7 @@
       "cellH": 202,
       "atlasWidth": 2880,
       "atlasHeight": 606,
-      "frameMs": 90,
+      "frameMs": 120,
       "blend": "source-over",
       "pivot": 180,
       "foot": 101,
@@ -99,6 +99,23 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "7912c6a8d23d18c9775b75a8648156592aec35abcf2e7e28dddd3e682c7080b4",
       "bytes": 805768
+    },
+    "vfx-sutu-hong": {
+      "file": "vfx-sutu-hong-7b3a6553.webp",
+      "frames": 18,
+      "cols": 4,
+      "rows": 5,
+      "cellW": 400,
+      "cellH": 292,
+      "atlasWidth": 1600,
+      "atlasHeight": 1460,
+      "frameMs": 60,
+      "blend": "screen",
+      "pivot": 200.0,
+      "foot": 146.0,
+      "source": "Kiếm Thế SKILLPACK vfx/shaolin/sl_50_szh_a",
+      "sha256": "7b3a65533c08818c47664efa15846c9985a2dd72cbc11d221ad0eabf7ada62da",
+      "bytes": 925206
     }
   },
   "sfx": {

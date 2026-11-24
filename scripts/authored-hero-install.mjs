@@ -56,6 +56,7 @@ export function battleDescriptor({ hero, meta, vfx, base }) {
   const clips = {};
   for (const [key, c] of Object.entries(meta.clips)) {
     clips[key] = { frames: c.frames, cellW: c.cellW, cellH: c.cellH, pivot: c.pivot, foot: c.foot, body: c.body,
+      ...(Number.isFinite(c.scaleFix) && c.scaleFix > 0 ? { scaleFix: c.scaleFix } : {}),
       durationMs: c.durationMs, pageFrames: c.pageFrames || c.frames,
       // idle ships a half-size page for phones (see import-sixstate-pack): keep it in the battle descriptor.
   ...(c.lite ? { lite: { ...c.lite, file: c.lite.file } } : {}),
