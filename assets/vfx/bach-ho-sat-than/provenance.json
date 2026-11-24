@@ -1,0 +1,189 @@
+{
+  "source": {
+    "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+  },
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-288faad6.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 169,
+      "atlasWidth": 2400,
+      "atlasHeight": 338,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 84,
+      "sourceClip": "vfxatk.mp4",
+      "sourceFrames": [
+        0,
+        5,
+        9,
+        14,
+        19,
+        24,
+        28,
+        33,
+        38,
+        43,
+        47,
+        52,
+        57,
+        62,
+        66,
+        71
+      ],
+      "sourceFrameCount": 72,
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX (owner clip vfxatk)",
+      "sha256": "288faad648631d0bd801bee2bcb85e33c31ef0dae6fdefe4b1cc13532e2e9006",
+      "bytes": 345818
+    },
+    "vfx-ultimate": {
+      "file": "vfx-ultimate-7912c6a8.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 360,
+      "cellH": 202,
+      "atlasWidth": 2880,
+      "atlasHeight": 606,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 101,
+      "sourceClip": "vfxulti.mp4",
+      "sourceFrames": [
+        0,
+        5,
+        10,
+        16,
+        21,
+        26,
+        31,
+        36,
+        41,
+        47,
+        52,
+        57,
+        62,
+        67,
+        72,
+        78,
+        83,
+        88,
+        93,
+        98,
+        103,
+        109,
+        114,
+        119
+      ],
+      "sourceFrameCount": 120,
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "ultimate VFX (owner clip vfxulti)",
+      "sha256": "7912c6a8d23d18c9775b75a8648156592aec35abcf2e7e28dddd3e682c7080b4",
+      "bytes": 805768
+    }
+  },
+  "sfx": {
+    "bach-ho-sat-than-basic": {
+      "file": "bach-ho-sat-than/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.23,
+        1.38
+      ],
+      "sha256": "97c327e38c0168213b124537d793acbe73adfc441c2a4bd0ab312f30fe554b09",
+      "durationMs": 1380,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "bach-ho-sat-than-basic-hit": {
+      "file": "bach-ho-sat-than/basic-hit.wav",
+      "source": "vfxatk.mp4",
+      "trim": [
+        1.68,
+        1.18
+      ],
+      "sha256": "38cb33e5e180e668f0b8517dd7ac58bbf5e005c2cfa527f38724da2fcb544f55",
+      "durationMs": 1180,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "bach-ho-sat-than-ultimate": {
+      "file": "bach-ho-sat-than/ultimate.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        1.33,
+        1.6
+      ],
+      "sha256": "b01047c0ef5075116e1fe83bb2d1bb66758b6c8580f181137560b48b8fe1a9eb",
+      "durationMs": 1600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "bach-ho-sat-than-ultimate-vfx": {
+      "file": "bach-ho-sat-than/ultimate-vfx.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        1.2,
+        1.27
+      ],
+      "sha256": "7ce8f0c03388d34e73352f1f2f282e8a490326fce50e796a2f4db60b8a0df2f2",
+      "durationMs": 1270,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+    },
+    "bach-ho-sat-than-ultimate-hit": {
+      "file": "bach-ho-sat-than/ultimate-hit.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        3.32,
+        1.02
+      ],
+      "sha256": "3eadcaa836cfa5d886c0c2e865dd6740bc109e4353c47579a1c801d5568e327e",
+      "durationMs": 1020,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked last sound event, trimmed (not mixed); owner review pending"
+    },
+    "bach-ho-sat-than-hit": {
+      "file": "bach-ho-sat-than/hit.wav",
+      "source": "SKILLPACK/sfx/shaolin/sl_bdmw_c.wav",
+      "sha256": "e3b3f3d07d3e07d77b221cceb405a7f13c30eec3d4326734e5dec9ee210ee8ed",
+      "durationMs": 1164,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK sl_bdmw_c (kho Kiếm Thế, phái shaolin); owner review pending"
+    },
+    "bach-ho-sat-than-passive": {
+      "file": "bach-ho-sat-than/passive.wav",
+      "source": "SKILLPACK/sfx/shaolin/sl_dmdj_c.wav",
+      "sha256": "931f81ff0e1e0a64e9eeac95c96a0ee7cd09dca68872454ba4fa86dc89851cc3",
+      "durationMs": 747,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK sl_dmdj_c (kho Kiếm Thế, phái shaolin); owner review pending"
+    }
+  }
+}
