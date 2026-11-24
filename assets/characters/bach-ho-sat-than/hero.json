@@ -86,15 +86,16 @@
             0.55,
             0.5
           ],
-          "scale": 1.25,
+          "scale": 1.55,
           "arc": 0,
-          "flight": 400
+          "flight": 400,
+          "animate": true
         },
         "impact": {
           "vfx": "vfx-basic",
           "anchor": "body",
-          "scale": 1,
-          "shake": 4
+          "scale": 1.55,
+          "shake": 7
         }
       },
       "ultimate": {
@@ -103,8 +104,8 @@
         "hits": [
           1730
         ],
-        "vfxEnd": 3490,
-        "recovery": 4032,
+        "vfxEnd": 4210,
+        "recovery": 4210,
         "sfx": [
           {
             "cue": "bach-ho-sat-than-ultimate",
@@ -119,16 +120,24 @@
           {
             "cue": "bach-ho-sat-than-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "bach-ho-sat-than-sutu-hong",
+            "at": "release",
+            "lead": 0
           }
         ],
-        "lunge": {
-          "dashMs": 240
-        },
         "area": {
           "vfx": "vfx-ultimate",
           "anchor": "body",
-          "scale": 1.6,
-          "shake": 7
+          "scale": 2.2,
+          "shake": 10,
+          "persistOnDefeat": true
+        },
+        "roar": {
+          "vfx": "vfx-sutu-hong",
+          "at": 350,
+          "scale": 1.9
         }
       }
     },
@@ -144,11 +153,12 @@
   },
   "sfx": {
     "bach-ho-sat-than-basic": "bach-ho-sat-than/basic.wav",
-    "bach-ho-sat-than-basic-hit": "bach-ho-sat-than/basic-hit.wav",
+    "bach-ho-sat-than-basic-hit": "bach-ho-sat-than/claw-kiemthe.wav",
     "bach-ho-sat-than-ultimate": "bach-ho-sat-than/ultimate.wav",
     "bach-ho-sat-than-ultimate-vfx": "bach-ho-sat-than/ultimate-vfx.wav",
     "bach-ho-sat-than-ultimate-hit": "bach-ho-sat-than/ultimate-hit.wav",
-    "bach-ho-sat-than-hit": "bach-ho-sat-than/hit.wav"
+    "bach-ho-sat-than-hit": "bach-ho-sat-than/hit.wav",
+    "bach-ho-sat-than-sutu-hong": "bach-ho-sat-than/sutu-hong.wav"
   },
   "surfaces": [
     "roster",

@@ -24,6 +24,7 @@ export function createHeroPresentationRegistry(manifests) {
     if (!/^[a-z][a-z0-9_-]*$/.test(id) || ['default', '__proto__', 'constructor', 'prototype'].includes(id)) fail('invalid heroId');
     if (Object.hasOwn(profiles, id)) fail('duplicate heroId');
     if (!positive(raw.referenceBodyHeight)) fail('reference body height must be a finite positive number');
+    if (raw.battleScale != null && (!positive(raw.battleScale) || raw.battleScale > 1.5)) fail('battleScale must be positive and at most 1.5');
     if (!finite(raw.footOffsetY)) fail('footOffsetY must be finite in registered local coordinates');
     if (!['source-body', 'pre-registered'].includes(raw.registration)) fail('unsupported registration');
     if (!Array.isArray(raw.aliases)) fail('aliases must be an array');
@@ -45,7 +46,7 @@ export function createHeroPresentationRegistry(manifests) {
     if (raw.compact && (!positive(raw.compact.scaleX) || !finite(raw.compact.offsetX))) fail('invalid compact presentation');
     const profile = Object.freeze({ ...raw, heroId: id, clips: Object.freeze({ ...clips }) });
     profiles[id] = profile;
-    scales[id] = BATTLE_HERO_BODY_HEIGHT / profile.referenceBodyHeight;
+    scales[id] = BATTLE_HERO_BODY_HEIGHT / profile.referenceBodyHeight * (profile.battleScale ?? 1);
     for (const value of [id, ...raw.aliases]) {
       const alias = presentationId(value);
       if (!/^[a-z][a-z0-9_-]*$/.test(alias)) fail(`invalid alias ${value}`);
