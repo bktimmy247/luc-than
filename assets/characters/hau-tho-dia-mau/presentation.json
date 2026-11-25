@@ -6,37 +6,37 @@
     "hero_splus_hau_tho_dia_mau",
     "hau_tho_dia_mau"
   ],
-  "referenceBodyHeight": 186,
+  "referenceBodyHeight": 197,
   "footOffsetY": 0,
   "registration": "source-body",
   "clips": {
     "idle": {
-      "bodyHeight": 186,
+      "bodyHeight": 197,
       "footX": 120,
       "footY": 196.6
     },
     "run": {
-      "bodyHeight": 186,
+      "bodyHeight": 197,
       "footX": 120,
       "footY": 196.6
     },
     "basic": {
-      "bodyHeight": 186,
+      "bodyHeight": 197,
       "footX": 144,
       "footY": 196.6
     },
     "ultimate": {
-      "bodyHeight": 186,
+      "bodyHeight": 197,
       "footX": 136,
       "footY": 196.6
     },
     "hit": {
-      "bodyHeight": 186,
+      "bodyHeight": 197,
       "footX": 120,
       "footY": 196.6
     },
     "fall-die": {
-      "bodyHeight": 186,
+      "bodyHeight": 197,
       "footX": 144,
       "footY": 196.6
     }
@@ -53,5 +53,5 @@
       "ultimate"
     ]
   },
-  "evidence": "Uniform-framed six-state pack 20261125-120343: one shared scale for every state; body 372px / foot line 393.133px measured from idle alpha at full cell, x0.5."
+  "evidence": "Uniform-framed six-state pack 20261125-135147: one shared scale for every state; body 393px / foot line 393.133px measured from idle alpha at full cell, x0.5."
 }

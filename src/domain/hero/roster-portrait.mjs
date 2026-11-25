@@ -36,7 +36,7 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/kim-o-chien-than/portrait-*.webp':[54,35,12], // Eye centre of the gold-armoured sun warrior (Opencv res10 face box x47.7-59.4 / y30.2-40.9).
   'assets/characters/thiet-thi-ma-quan/portrait-*.webp':[72,26,13], // Authored iron helmet: centre of the glowing red visor eye; do not paint a face.
   'assets/characters/thanh-de-xuan-than/portrait-*.webp':[60,24,10], // Eye centre of the spring goddess under the peach-blossom crown (OpenCV res10 face box x55-65 / y20-30, conf 1.00).
-  'assets/characters/hau-tho-dia-mau/portrait-*.webp':[50,21,17], // Eye centre from portrait grid (frontal, eyes closed; ignore the crown jewel above).
+  'assets/characters/hau-tho-dia-mau/portrait-*.webp':[54,24,16], // Eye centre on 3/4-right face, 5% grid; exclude crown.
   'assets/characters/bach-ho-sat-than/portrait-*.webp':[60,22,8], // Eye centre from portrait grid (3/4 profile facing right; tiger-head helm above, ignore its eyes).
   'assets/characters/nghiep-hoa-tu-la/portrait-*.webp':[55,32,9], // Eye centre of the front (middle) face of the three-faced asura (OpenCV res10 face box x51-60 / y29-37, conf 0.99).
   'assets/characters/chu-tuoc-hoa-than/portrait-*.webp':[47,30,14], // Eye centre from portrait grid.

@@ -1,18 +1,18 @@
 {
   "schema": "authored-hero-assets/v1",
-  "assetRevision": "kiemthe-sixstate-20261125-120343-uniform",
-  "source": "kiemthe-animation-packager 20261125-120343 (--framing uniform, validate_package PASS)",
+  "assetRevision": "kiemthe-sixstate-20261125-135147-uniform",
+  "source": "kiemthe-animation-packager 20261125-135147 (--framing uniform, validate_package PASS)",
   "clips": {
     "idle": {
       "frames": 30,
       "cols": 8,
       "cellW": 240,
       "cellH": 220,
-      "durationMs": 3166.667,
+      "durationMs": 3083.334,
       "pageFrames": 30,
       "pages": [
         {
-          "file": "idle-0-205446de.webp",
+          "file": "idle-0-15049d98.webp",
           "frames": 30,
           "cols": 8,
           "rows": 4,
@@ -24,10 +24,7 @@
       "sourceState": "idle",
       "frameDurationsMs": [
         125,
-        83.333,
-        125,
         83.334,
-        125,
         125,
         83.333,
         125,
@@ -35,11 +32,9 @@
         125,
         83.334,
         125,
-        125,
         83.333,
         125,
         83.333,
-        125,
         125,
         83.334,
         125,
@@ -47,6 +42,11 @@
         125,
         83.333,
         125,
+        83.334,
+        125,
+        83.333,
+        125,
+        83.333,
         125,
         83.334,
         125,
@@ -56,7 +56,7 @@
       ],
       "pivot": 120,
       "foot": 196.6,
-      "body": 186
+      "body": 197
     },
     "run": {
       "frames": 18,
@@ -99,7 +99,7 @@
       ],
       "pivot": 120,
       "foot": 196.6,
-      "body": 186
+      "body": 197
     },
     "basic": {
       "frames": 18,
@@ -142,7 +142,7 @@
       ],
       "pivot": 144,
       "foot": 196.6,
-      "body": 186
+      "body": 197
     },
     "ultimate": {
       "frames": 18,
@@ -185,7 +185,7 @@
       ],
       "pivot": 136,
       "foot": 196.6,
-      "body": 186
+      "body": 197
     },
     "hit": {
       "frames": 18,
@@ -228,7 +228,7 @@
       ],
       "pivot": 120,
       "foot": 196.6,
-      "body": 186
+      "body": 197
     },
     "fall-die": {
       "frames": 18,
@@ -271,7 +271,7 @@
       ],
       "pivot": 144,
       "foot": 196.6,
-      "body": 186
+      "body": 197
     }
   },
   "budget": {
@@ -279,12 +279,12 @@
     "date": "2026-11-25"
   },
   "detail": {
-    "file": "detail-b0ee4d0f.webp",
+    "file": "detail-6db778c1.webp",
     "frames": 30,
     "cols": 8,
     "cellW": 480,
     "cellH": 440,
-    "durationMs": 3166.667,
+    "durationMs": 3083.334,
     "atlasWidth": 3840,
     "atlasHeight": 1760,
     "note": "hero-detail screen only (full resolution); battle uses clips.idle"
