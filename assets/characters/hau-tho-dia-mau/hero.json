@@ -1,0 +1,162 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "hau_tho_dia_mau",
+  "sourceId": "hero_splus_hau_tho_dia_mau",
+  "slug": "hau-tho-dia-mau",
+  "identityVersion": "kiemthe-sixstate-20261125-115822-uniform",
+  "host": {
+    "he": "tho",
+    "faction": "luc_than",
+    "archetype": "guardian",
+    "rarity": "ssr",
+    "name": "Hậu Thổ Địa Mẫu",
+    "role": "Hộ vệ (Thần Ma)",
+    "col": "#a07a4a",
+    "stats": {
+      "hp": 1600,
+      "mp": 60,
+      "atk": 110,
+      "def": 110,
+      "spd": 92
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Thiên Phú Hậu",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+    },
+    "basic": {
+      "name": "Đòn Hậu",
+      "cost": 0,
+      "desc": "Địa mẫu cúi xuống đặt bàn tay lên mặt đất rồi hất mạnh lên.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 0.9
+      }
+    },
+    "ultimate": {
+      "name": "Tuyệt Kỹ Hậu",
+      "cost": 60,
+      "desc": "Địa mẫu ngồi xuống, hai tay ôm lấy mặt đất, đất rung chuyển dữ dội; cộng 15 nộ của bản thân.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/hau-tho-dia-mau/portrait-f0d3697c.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/hau-tho-dia-mau/",
+  "vfxMeta": "assets/vfx/hau-tho-dia-mau/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2140,
+        "hits": [
+          2540
+        ],
+        "vfxEnd": 3100,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "hau-tho-dia-mau-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "hau-tho-dia-mau-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2280,
+        "hits": [
+          2680
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "hau-tho-dia-mau-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "hau-tho-dia-mau-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "hau-tho-dia-mau-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "hau-tho-dia-mau-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "hau-tho-dia-mau-basic": "hau-tho-dia-mau/basic.wav",
+    "hau-tho-dia-mau-basic-hit": "hau-tho-dia-mau/basic-hit.wav",
+    "hau-tho-dia-mau-ultimate": "hau-tho-dia-mau/ultimate.wav",
+    "hau-tho-dia-mau-ultimate-vfx": "hau-tho-dia-mau/ultimate-vfx.wav",
+    "hau-tho-dia-mau-ultimate-hit": "hau-tho-dia-mau/ultimate-hit.wav",
+    "hau-tho-dia-mau-hit": "hau-tho-dia-mau/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261125-115822-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-25); owner review pending"
+  }
+}

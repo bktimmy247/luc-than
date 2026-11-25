@@ -1,0 +1,193 @@
+{
+  "source": {
+    "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4",
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+  },
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-75e09681.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 166,
+      "atlasWidth": 2400,
+      "atlasHeight": 332,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 83,
+      "sourceClip": "vfxatk.mp4",
+      "sourceFrames": [
+        0,
+        6,
+        13,
+        19,
+        25,
+        32,
+        38,
+        44,
+        51,
+        57,
+        63,
+        70,
+        76,
+        82,
+        89,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        708
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX (owner clip vfxatk)",
+      "sha256": "75e096819f4fef83a0e8dd9461a557d0deb4f41d63c6a4313692f108e74fec72",
+      "bytes": 193632
+    },
+    "vfx-ultimate": {
+      "file": "vfx-ultimate-55a5f179.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 360,
+      "cellH": 202,
+      "atlasWidth": 2880,
+      "atlasHeight": 606,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 101,
+      "sourceClip": "vfxulti.mp4",
+      "sourceFrames": [
+        0,
+        4,
+        8,
+        12,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        50,
+        54,
+        58,
+        62,
+        66,
+        70,
+        74,
+        78,
+        83,
+        87,
+        91,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "ultimate VFX (owner clip vfxulti)",
+      "sha256": "55a5f179e835b71cc3c289ec8e0a8557a15ef7bd25be5cc0f17394b6f660844e",
+      "bytes": 504578
+    }
+  },
+  "sfx": {
+    "hau-tho-dia-mau-basic": {
+      "file": "hau-tho-dia-mau/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.14,
+        1.6
+      ],
+      "sha256": "bfdcb77e3a721a4face4e7753eea9868ebbf3b429da182c6f150b02f746d478e",
+      "durationMs": 1600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "hau-tho-dia-mau-basic-hit": {
+      "file": "hau-tho-dia-mau/basic-hit.wav",
+      "source": "vfxatk.mp4",
+      "trim": [
+        2,
+        1.55
+      ],
+      "sha256": "4d41b3ba2c8d51eb193e7b2a2c689c27af484add8eabd003381b07d82bc1517b",
+      "durationMs": 1550,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "hau-tho-dia-mau-ultimate": {
+      "file": "hau-tho-dia-mau/ultimate.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        2.28,
+        1.6
+      ],
+      "sha256": "b1cbe8c293fbfb2a7161c01df1e2f7229a59aa7f01a59f916c5879d6c280ea36",
+      "durationMs": 1600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "hau-tho-dia-mau-ultimate-vfx": {
+      "file": "hau-tho-dia-mau/ultimate-vfx.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        0.84,
+        1.22
+      ],
+      "sha256": "0d606302c7b624401c913b4873010367f55fc35049cf00a3607d0da20ff51745",
+      "durationMs": 1220,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+    },
+    "hau-tho-dia-mau-ultimate-hit": {
+      "file": "hau-tho-dia-mau/ultimate-hit.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        1.84,
+        1.6
+      ],
+      "sha256": "2b741170a8b881e6d867ed6126ad4c1deb03352b17c5b5a9d878b2e8dbf8c016",
+      "durationMs": 1600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked last sound event, trimmed (not mixed); owner review pending"
+    },
+    "hau-tho-dia-mau-hit": {
+      "file": "hau-tho-dia-mau/hit.wav",
+      "source": "hit.mp4",
+      "trim": [
+        1.47,
+        0.27
+      ],
+      "sha256": "7725c0c758313c73690d2a9dcc7cf32d7bc7184151a9b719773a39aa46eeed30",
+      "durationMs": 270,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip hit, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "hau-tho-dia-mau-passive": {
+      "file": "hau-tho-dia-mau/passive.wav",
+      "source": "SKILLPACK/sfx/kunlun/kl_axxf_c.wav",
+      "sha256": "af7e948c8e2fe68e16b0460db51b2836bf8d5acdd092b1a16d87fbf12c4433ad",
+      "durationMs": 1000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK kl_axxf_c (kho Kiếm Thế, phái kunlun); owner review pending"
+    }
+  }
+}
