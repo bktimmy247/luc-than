@@ -49,5 +49,6 @@ export const AUTHORED_EFFECTS = Object.freeze({
   thanh_de_xuan_than: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{"effects":[{"do":"energy","who":"self","value":15}]}},
   nghiep_hoa_tu_la: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"basic":{"effects":[{"do":"status","who":"target","status":"bleed","pctAtk":0.15,"turns":2}]},"ultimate":{"effects":[{"do":"status","who":"target","status":"armorDown","value":0.2,"turns":2}]}},
   bach_ho_sat_than: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{"effects":[{"do":"energy","who":"self","value":15}]}},
+  hau_tho_dia_mau: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{"effects":[{"do":"energy","who":"self","value":15}]}},
   /* @scaffold:effects (one entry per hero above this line) */
 });
