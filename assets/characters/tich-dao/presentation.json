@@ -44,7 +44,8 @@
   "vfxClips": [
     "vanish",
     "appear",
-    "rain"
+    "rain",
+    "mist"
   ],
   "states": {
     "idle": [
