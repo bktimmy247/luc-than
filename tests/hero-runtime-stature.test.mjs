@@ -57,13 +57,13 @@ for (const [slug, name, prefix] of [
           const body = profile.clips[key];
           const cell = meta.clips[key] || meta.idleVisual;
           const sourceDensity = d.height / cell.cellH;
-          close(body.bodyHeight * sourceDensity * d.matrix.d, 310 * viewport * (.83 + (520 - 290) / 1500), 'world reference height');
+          close(body.bodyHeight * sourceDensity * d.matrix.d, 310 * viewport * (.83 + (520 - 290) / 1500) * (profile.battleScale || 1), 'world reference height');
           close(d.width / cell.cellW, sourceDensity, 'no aspect distortion');
           close((d.y + body.footY * sourceDensity) * d.matrix.d + d.matrix.y,
             unit.y + profile.footOffsetY * d.matrix.d, 'shared foot registration');
           close((d.x + body.footX * sourceDensity) * d.matrix.a + d.matrix.x, unit.x, 'single centered enemy mirror');
           assert.equal(Math.sign(d.matrix.a), team === 'enemy' ? -1 : 1);
-          close(context.battleCharacterBody(unit).height, 310 * viewport * (.83 + (520 - 290) / 1500), 'HUD/body height');
+          close(context.battleCharacterBody(unit).height, 310 * viewport * (.83 + (520 - 290) / 1500) * (profile.battleScale || 1), 'HUD/body height');
         }
       }
     }
