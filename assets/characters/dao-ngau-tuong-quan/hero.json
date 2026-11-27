@@ -133,6 +133,7 @@
         }
       }
     },
+    "drawOnTop": true,
     "reactions": {
       "hitCue": "dao-ngau-tuong-quan-hit",
       "hit": "hit",

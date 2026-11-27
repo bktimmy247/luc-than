@@ -110,6 +110,7 @@
         }
       }
     },
+    "drawOnTop": true,
     "reactions": {
       "hitCue": "hoa-tinh-lan-hit",
       "hit": "hit",

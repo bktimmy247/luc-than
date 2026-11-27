@@ -132,6 +132,7 @@
         }
       }
     },
+    "drawOnTop": true,
     "reactions": {
       "hitCue": "huong-hoa-vo-dau-tang-hit",
       "hit": "hit",

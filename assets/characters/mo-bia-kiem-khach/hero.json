@@ -133,6 +133,7 @@
         }
       }
     },
+    "drawOnTop": true,
     "reactions": {
       "hitCue": "mo-bia-kiem-khach-hit",
       "hit": "hit",

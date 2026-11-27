@@ -133,6 +133,7 @@
         }
       }
     },
+    "drawOnTop": true,
     "reactions": {
       "hitCue": "thiet-thi-ma-quan-hit",
       "hit": "hit",
