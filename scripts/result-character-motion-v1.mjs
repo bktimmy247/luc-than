@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+﻿import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LUC_ANH_IDLE_BATTLE } from '../src/domain/character/luc-anh-idle.mjs';
 import { loadAuthoredHeroes } from './authored-hero-install.mjs';
@@ -77,7 +77,7 @@ function authoredResultMotions(){
     return {src:base+file,frames:c.frames,cols:c.cols,cellW:c.cellW,cellH:c.cellH,ms,pivot:px,foot:py};
    }
    const pages=c.pages.map(p=>({cellW:c.cellW,cellH:c.cellH,cols:p.cols||c.cols,frames:p.frames,src:base+p.file,ms}));
-   return {...c,src:pages[0].src,ms,pages,pageFrames:c.pageFrames||c.frames};
+   return {...c,src:c.file?base+c.file:pages[0].src,ms,pages,pageFrames:c.pageFrames||c.frames};
   };
   const d=meta.detail;
   const idle=d?{src:base+d.file,frames:d.frames,cols:d.cols,cellW:d.cellW,cellH:d.cellH,durationMs:d.durationMs,ms:d.durationMs/d.frames,
@@ -152,7 +152,7 @@ const css = [
 if (!battle.includes('</head>')) throw new Error('Result motion: head boundary missing');
 battle = battle.replace('</head>', css + '\n</head>');
 
-// Legacy result painters can own their own RAF loops (notably Lục Ảnh idle).
+// Legacy result painters can own their own RAF loops (notably Lá»¥c áº¢nh idle).
 // Skip them only for heroes handled by this authored result animator, otherwise
 // they would paint over Run/Fall frames after show() returns.
 const oldLucAnhPainter = [
@@ -179,7 +179,7 @@ const runtimeLines = [
   'const GENERIC_ARCHETYPES={dong_quan:["guardian","assets/battle-runtime/embedded-05.webp"],lam_vu:["ranger","assets/battle-runtime/embedded-06.webp"],moc_an:["healer","assets/battle-runtime/embedded-07.webp"],hoa_ho:["striker","assets/battle-runtime/embedded-08.webp"],van_chi:["mystic","assets/battle-runtime/embedded-10.webp"]};',
   'const root=()=>document.getElementById("integratedResultV6");',
   'const normalize=value=>String(value||"").trim().toLowerCase().replace(/-/g,"_");',
-  'const keyFor=m=>{const raw=normalize(m?.sourceId||m?.sourceHeroId||m?.id||"");const name=String(m?.name||"").trim();for(const [key,entry] of Object.entries(MANIFEST)){if(entry.aliases.some(alias=>normalize(alias)===raw))return key;}if(name==="Thầy Mo")return "thay_mo";if(name==="Ông Phở")return "ong_pho";if(name==="Lục Ảnh")return "luc_anh";if(name==="Linh Đồng")return "linh_dong";if(name==="Bạch Diện")return "bach_dien";if(name==="Đình Lôi")return "dinh_loi";return "";};',
+  'const keyFor=m=>{const raw=normalize(m?.sourceId||m?.sourceHeroId||m?.id||"");const name=String(m?.name||"").trim();for(const [key,entry] of Object.entries(MANIFEST)){if(entry.aliases.some(alias=>normalize(alias)===raw))return key;}if(name==="Tháº§y Mo")return "thay_mo";if(name==="Ã”ng Phá»Ÿ")return "ong_pho";if(name==="Lá»¥c áº¢nh")return "luc_anh";if(name==="Linh Äá»“ng")return "linh_dong";if(name==="Báº¡ch Diá»‡n")return "bach_dien";if(name==="ÄÃ¬nh LÃ´i")return "dinh_loi";return "";};',
   'const genericFor=m=>{const raw=normalize(m?.sourceId||m?.sourceHeroId||m?.id||""),type=String(m?.archetype||""),sources={guardian:"assets/battle-runtime/embedded-05.webp",ranger:"assets/battle-runtime/embedded-06.webp",healer:"assets/battle-runtime/embedded-07.webp",striker:"assets/battle-runtime/embedded-08.webp",duelist:"assets/battle-runtime/embedded-09.webp",mystic:"assets/battle-runtime/embedded-10.webp"};const row=GENERIC_ARCHETYPES[raw]||(Object.hasOwn(sources,type)?[type,sources[type]]:null);return row?{key:"generic_"+row[0],archetype:row[0],src:row[1]}:null;};',
   'const mvp=snap=>(snap?.player||[]).slice().sort((a,b)=>(Number(b.damage)||0)-(Number(a.damage)||0)||(Number(b.kills)||0)-(Number(a.kills)||0))[0]||null;',
   'const imageCache=new Map();let epoch=0,animationStops=new Set(),timers=new Set();',
@@ -205,6 +205,7 @@ if (!battle.includes('</body>')) throw new Error('Result motion: body boundary m
 battle = battle.replace('</body>', runtime + '\n</body>');
 writeFileSync(battlePath, battle);
 console.log('Result character motion v1 applied: authored Victory entry -> Idle and one-shot Defeat Fall -> final-frame hold');
+
 
 
 
