@@ -1,4 +1,4 @@
-import test from 'node:test';
+﻿import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdtempSync,mkdirSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -21,7 +21,7 @@ const html=generated(),source=html.match(/<script id="hv-result-character-motion
 const c=vm.createContext({window:{},document:{},console});
 // Evaluate only the real manifest and identity resolver, before DOM installation.
 vm.runInContext(source.slice(source.indexOf('const MANIFEST='),source.indexOf('const mvp='))+';globalThis.resolveHero=keyFor;globalThis.manifest=MANIFEST;',c);
-for(const [slug,name] of [['ky-van','Kỷ Vân'],['tieu-phong','Tiêu Phong'],['tich-dao','Tích Đạo']]){
+for(const [slug,name] of [['ky-van','Ká»· VÃ¢n'],['tieu-phong','TiÃªu Phong'],['tich-dao','TÃ­ch Äáº¡o']]){
  test(slug+' result uses authored identity, run, every idle page and fall',()=>{
   const id=slug.replaceAll('-','_'),meta=JSON.parse(readFileSync(join(root,'assets/characters',slug,'runtime-meta.json')));
   for(const hero of [{sourceId:'hero_splus_'+id,name,archetype:'mystic'},{id, name},{sourceHeroId:'hero_splus_'+id,id:'battle-unit',name}]){
@@ -31,7 +31,7 @@ for(const [slug,name] of [['ky-van','Kỷ Vân'],['tieu-phong','Tiêu Phong'],['
   assert.ok(entry.run.src.split('?')[0].endsWith('/'+slug+'/run.webp'));
   assert.ok(entry.fall.src.split('?')[0].endsWith('/'+slug+'/fall-die.webp'));
   assert.equal(entry.idle.frames,meta.idle.frames);
-  assert.deepEqual(Array.from(entry.idle.durations),meta.idle.frameDurationsMs);
+  assert.deepEqual(Array.from(entry.idle.durations),meta.idleVisual?.frameDurationsMs||meta.idle.frameDurationsMs);
   // Repaginated packs page their authored idle through idleVisual; legacy
   // packs keep the 16-frame idle-N pages.
   const pf=meta.clips['idle-0']?16:meta.idleVisual.pageFrames;
@@ -56,3 +56,4 @@ for(const [slug,name] of [['ky-van','Kỷ Vân'],['tieu-phong','Tiêu Phong'],['
   }
  });
 }
+
