@@ -92,6 +92,8 @@ export async function doctorSource(root) {
       for (const s of a.sfx || []) if (!hero.sfx?.[s.cue]) fail(`${label}: ${kind} cue ${s.cue} not declared in hero.sfx`);
       if (!(a.sfx || []).length) fail(`${label}: ${kind} has no SFX cue`);
     }
+    const hasLunge = ['basic', 'ultimate'].some(kind => hero.battle?.actions?.[kind]?.lunge);
+    if (hasLunge && hero.battle?.drawOnTop !== true) fail(`${label}: melee lunge requires battle.drawOnTop=true`);
     for (const [type, spec] of Object.entries(hero.battle?.events || {})) {
       if (spec.vfx && !d.clips[spec.vfx]) fail(`${label}: event ${type} VFX ${spec.vfx} not packaged`);
       if (spec.sfx && !hero.sfx?.[spec.sfx]) fail(`${label}: event ${type} cue ${spec.sfx} not declared`);

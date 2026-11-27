@@ -132,6 +132,7 @@
         }
       }
     },
+    "drawOnTop": true,
     "reactions": {
       "hitCue": "thach-dien-phat-tu-hit",
       "hit": "hit",

@@ -131,6 +131,7 @@
         }
       }
     },
+    "drawOnTop": true,
     "reactions": {
       "hitCue": "thiet-hac-dao-nhan-hit",
       "hit": "hit",

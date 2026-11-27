@@ -132,6 +132,7 @@
         }
       }
     },
+    "drawOnTop": true,
     "reactions": {
       "hitCue": "cot-luan-thiet-nu-hit",
       "hit": "hit",

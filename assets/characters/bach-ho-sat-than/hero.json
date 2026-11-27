@@ -141,6 +141,7 @@
         }
       }
     },
+    "drawOnTop": true,
     "reactions": {
       "hitCue": "bach-ho-sat-than-hit",
       "hit": "hit",

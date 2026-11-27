@@ -132,6 +132,7 @@
         }
       }
     },
+    "drawOnTop": true,
     "reactions": {
       "hitCue": "truc-nhan-vo-cot-hit",
       "hit": "hit",

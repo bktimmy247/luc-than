@@ -132,6 +132,7 @@
         }
       }
     },
+    "drawOnTop": true,
     "reactions": {
       "hitCue": "ngu-cot-kiem-co-hit",
       "hit": "hit",

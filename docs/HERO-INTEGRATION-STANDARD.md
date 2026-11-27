@@ -546,3 +546,7 @@ game không có landmark nên thẻ hiện cả người nhỏ xíu. Từ nay `i
 `'assets/characters/<slug>/portrait-*.webp':[x,y,w]` (khoá theo mẫu vì hash đổi mỗi lần pack lại, hình dạng khung idle 0 thì không),
 rồi chạy lại. Tướng bịt mắt/đeo mặt nạ authored: lấy tâm dải băng, không vẽ thêm mắt. Duyệt bằng ảnh chụp thẻ thật trên màn Tướng.
 
+
+### Cận chiến lao tới mục tiêu
+
+Mọi tướng cận chiến có `battle.actions.basic.lunge` hoặc `battle.actions.ultimate.lunge` bắt buộc khai `battle.drawOnTop: true`, để nhân vật được vẽ đè lên mục tiêu trong lúc ra đòn.
