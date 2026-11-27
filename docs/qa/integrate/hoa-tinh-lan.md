@@ -28,3 +28,5 @@
 Fix the failing step and re-run the same command.
 
 PR #452 opened 27/11 -- https://github.com/bktimmy247/luc-than/pull/452 (gh pr create succeeded after fixing PATH so gh invokes real git.exe instead of depot_tools git.bat; commit ddc01227 already pushed to feat/hoa-tinh-lan)
+
+PR #452 merged 10:13 27/11 (2792/2792 tests pass; job fail duy nhất do artifact quota). Squash commit 456de5af on main.
