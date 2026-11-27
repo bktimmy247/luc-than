@@ -51,7 +51,7 @@ test('atk/ultimate use the shared fixed source-body registration, idle keeps its
  // idle: dest đúng 480x440 như cũ
  await h.c.beginTichDaoAction(h.actor,'basic',null,1);h.setTime(1+500);
  h.draw();
- const idle=h.draws.find(d=>d[0].src.endsWith('/basic.webp'));
+ const idle=h.draws.find(d=>d[0].src.endsWith('/basic-0-20f8c169.webp'));
  assert.ok(idle,'basic frame painted');
  const c=TICH_DAO_SCALE('basic');
  assert.ok(Math.abs((idle[8]||0)-440*c)<1,'basic height = 440×contentScale ('+c+'), got '+(idle[8]||0));
@@ -99,14 +99,14 @@ test('approved VFX/SFX: original clips and four event cues match pinned hashes',
 test('idle paints the 480x440 cell grid natively and prefetches the next page',()=>{
  const h=harness();h.draw();
  const body=h.draws[0];assert.ok(body[0].src.endsWith('/idle-authored-0.webp'));
- assert.deepEqual(body.slice(1,5),[0,0,480,440]);
- assert.deepEqual(body.slice(5),[-240,-440,480,440]);
+ assert.deepEqual(body.slice(1,5),[0,0,meta.idleVisual.cellW,meta.idleVisual.cellH]);
+ assert.deepEqual(body.slice(5),[-meta.idleVisual.cellW/2,-meta.idleVisual.cellH,meta.idleVisual.cellW,meta.idleVisual.cellH]);
  assert.ok(h.requests.some(src=>src.endsWith('/idle-authored-1.webp')));
 });
 test('ultimate plays its nine authored phases and hides the body in the two vanish gaps',async()=>{
  const h=harness();h.setTime(1);
  const info=await h.c.beginTichDaoAction(h.actor,'ultimate',null,1);
- assert.equal(h.actor.stateDuration,4000);
+ assert.equal(h.actor.stateDuration,meta.clips.ultimate.durationMs);
  const cellOf=phase=>meta.ultimateTimeline.phases.find(p=>p.id===phase).cells;
  // phase-02 dash-out: mid-phase sample
  h.setTime(1+700);assert.equal(h.draw(),true);
@@ -133,7 +133,7 @@ test('ultimate plays its nine authored phases and hides the body in the two vani
 test('waitTichDaoMarker releases at the authored strike and recovery clocks',async()=>{
  const h=harness();h.setTime(1);
  const info=await h.c.beginTichDaoAction(h.actor,'basic',null,1);
- assert.equal(h.actor.stateDuration,900);
+ assert.equal(h.actor.stateDuration,meta.clips.basic.durationMs);
  h.c.sleepVisualMilliseconds=async()=>false;
  assert.equal(await h.c.waitTichDaoMarker(info,'release',1),false,'an interrupted scheduler never passes the marker');
  assert.equal(info.abort.signal.aborted,true);

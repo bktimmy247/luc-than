@@ -59,6 +59,11 @@
       "bodyHeight": 423,
       "footX": 240,
       "footY": 440
+    },
+    "standing": {
+      "bodyHeight": 423,
+      "footX": 240,
+      "footY": 440
     }
   },
   "vfxClips": [

@@ -56,7 +56,8 @@
    ],
    "pivot": 120,
    "foot": 199.7,
-   "body": 200
+   "body": 200,
+   "file": "idle-0-fb32721c.webp"
   },
   "run": {
    "frames": 18,
@@ -104,7 +105,8 @@
     "frameHeightPx": 412,
     "scale": 1.03,
     "normalizedHeightPx": 424
-   }
+   },
+   "file": "run-0-c020aff0.webp"
   },
   "basic": {
    "frames": 18,
@@ -154,7 +156,8 @@
     "frameHeightPx": 350,
     "scale": 1.21,
     "normalizedHeightPx": 424
-   }
+   },
+   "file": "basic-0-20f8c169.webp"
   },
   "ultimate": {
    "frames": 18,
@@ -209,7 +212,8 @@
     "frameHeightPx": 328,
     "scale": 1.29,
     "normalizedHeightPx": 423
-   }
+   },
+   "file": "ultimate-0-6a532818.webp"
   },
   "hit": {
    "frames": 18,
@@ -257,7 +261,8 @@
     "frameHeightPx": 424,
     "scale": 1,
     "normalizedHeightPx": 424
-   }
+   },
+   "file": "hit-0-0644ba58.webp"
   },
   "fall-die": {
    "frames": 18,
@@ -305,7 +310,8 @@
     "frameHeightPx": 354,
     "scale": 1.19,
     "normalizedHeightPx": 421
-   }
+   },
+   "file": "fall-die-0-3fc70e79.webp"
   },
   "idle-authored-0": {
    "file": "idle-authored-0.webp",
@@ -396,6 +402,18 @@
     "frameHeightPx": 423,
     "scale": 1
    }
+  },
+  "standing": {
+   "file": "standing.webp",
+   "cols": 1,
+   "frames": 1,
+   "cellW": 480,
+   "cellH": 440,
+   "durationMs": 1000,
+   "frameDurationsMs": [
+    1000
+   ],
+   "blendMode": "source-over"
   }
  },
  "budget": {
@@ -480,7 +498,8 @@
     "display": {
      "heightPx": 386,
      "headAnchor": 0.78
-    }
+    },
+    "sha256": "902ccdcd794b817faf1aa1edb17109b683e6093dfd0dfc189e146dbd23e09ede"
    }
   }
  },
@@ -754,5 +773,27 @@
     ]
    }
   ]
+ },
+ "sfx": {
+  "blink": {
+   "file": "blink.wav",
+   "audio": "assets/audio/sfx/tich-dao/blink.wav",
+   "sha256": "123831684e78ce012d07152955c8a55d5c7045b937d0d5027adfb21a3a7cdff4"
+  },
+  "slash": {
+   "file": "slash.wav",
+   "audio": "assets/audio/sfx/tich-dao/slash.wav",
+   "sha256": "178202d5dff8b8168103721d857b09c2f87c2ae6089c356cf915c8e69c2aaa79"
+  },
+  "sword-rain": {
+   "file": "sword-rain.wav",
+   "audio": "assets/audio/sfx/tich-dao/sword-rain.wav",
+   "sha256": "fef3a3be15236fec02cb5bcebea683a39292dc43d9bfca850db0eb6599d4ccec"
+  },
+  "execute-impact": {
+   "file": "execute-impact.wav",
+   "audio": "assets/audio/sfx/tich-dao/execute-impact.wav",
+   "sha256": "e7d3430c85612f9877246dd76da967c9bdc10d0cbf6f77cfda719d081e0e1ef6"
+  }
  }
 }
