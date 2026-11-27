@@ -74,7 +74,8 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/lang-tieu/portrait-*.webp':[59,29,12],
   'assets/characters/lang-nguyet/portrait-*.webp':[59,30,13],
   'assets/characters/tieu-linh/portrait-*.webp':[60,31,10],
-  'assets/characters/lang-chan/portrait-*.webp':[67,30,15]
+  'assets/characters/lang-chan/portrait-*.webp':[67,30,15],
+  'assets/characters/hoa-tinh-lan/portrait-*.webp':[50,27,22] // Eye centre from portrait grid.
 });
 
 // Exact path first, then the hash-agnostic portrait-*.webp key of the same hero folder.
