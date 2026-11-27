@@ -1,0 +1,79 @@
+{
+  "source": {
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+  },
+  "clips": {},
+  "sfx": {
+    "hoa-tinh-lan-basic": {
+      "file": "hoa-tinh-lan/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.44,
+        1.59
+      ],
+      "sha256": "2aa7847d0b01431581256ff9ec997071066f4e24b282b97ee2158fd28eb6cf35",
+      "durationMs": 1590,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "hoa-tinh-lan-ultimate": {
+      "file": "hoa-tinh-lan/ultimate.wav",
+      "source": "ultimate.mp4",
+      "trim": [
+        4.19,
+        1.2
+      ],
+      "sha256": "d09b0f603eb6a62cf5fb1aa73a02ab3a85fb5d1488adf0ec8e5e474ac171c155",
+      "durationMs": 1200,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "hoa-tinh-lan-basic-hit": {
+      "file": "hoa-tinh-lan/basic-hit.wav",
+      "source": "SKILLPACK/sfx/tianren/tr_tsth_f.wav",
+      "sha256": "59d06c82ea5654c333f385af994fe00871339cbcfb19368363b49ea8dc35ccfb",
+      "durationMs": 1313,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK tr_tsth_f (kho Kiếm Thế, phái tianren); owner review pending"
+    },
+    "hoa-tinh-lan-ultimate-vfx": {
+      "file": "hoa-tinh-lan/ultimate-vfx.wav",
+      "source": "SKILLPACK/sfx/tianren/tr_twlx_f.wav",
+      "sha256": "0321d65591f8b1d33b651a9eed6b2c281e4461c2de184f86b6c0b7cf6dee75be",
+      "durationMs": 496,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK tr_twlx_f (kho Kiếm Thế, phái tianren); owner review pending"
+    },
+    "hoa-tinh-lan-ultimate-hit": {
+      "file": "hoa-tinh-lan/ultimate-hit.wav",
+      "source": "SKILLPACK/sfx/tianren/tr_tzly_f.wav",
+      "sha256": "0f1e73046b7591094b6d2975f69f366de669ea3c5771c6e12604ed9cb9d6bc34",
+      "durationMs": 351,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK tr_tzly_f (kho Kiếm Thế, phái tianren); owner review pending"
+    },
+    "hoa-tinh-lan-hit": {
+      "file": "hoa-tinh-lan/hit.wav",
+      "source": "SKILLPACK/sfx/tianren/tr_bsqf_c.wav",
+      "sha256": "50efc5a2a1b052acdc847bd738da79a736ba70275fa662d1445abd011df1db87",
+      "durationMs": 1490,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK tr_bsqf_c (kho Kiếm Thế, phái tianren); owner review pending"
+    },
+    "hoa-tinh-lan-passive": {
+      "file": "hoa-tinh-lan/passive.wav",
+      "source": "SKILLPACK/sfx/tianren/tr_cyrx_c.wav",
+      "sha256": "4aea46b92866da3924e8c1fb10280bb51f3997908aaf4abaec18194154adddc5",
+      "durationMs": 555,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK tr_cyrx_c (kho Kiếm Thế, phái tianren); owner review pending"
+    }
+  }
+}

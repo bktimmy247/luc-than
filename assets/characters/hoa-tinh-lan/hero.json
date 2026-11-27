@@ -1,0 +1,140 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "hoa_tinh_lan",
+  "sourceId": "hero_splus_hoa_tinh_lan",
+  "slug": "hoa-tinh-lan",
+  "identityVersion": "kiemthe-sixstate-20261127-080611-uniform",
+  "host": {
+    "he": "hoa",
+    "faction": "luc_than",
+    "archetype": "duelist",
+    "rarity": "ssr",
+    "name": "Hoả Tinh Lân",
+    "role": "Đấu sĩ (Lục Thần)",
+    "col": "#d84a1f",
+    "stats": {
+      "hp": 1350,
+      "mp": 60,
+      "atk": 175,
+      "def": 90,
+      "spd": 102
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Huyết Mạch Viêm Hầu",
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ cho bản thân."
+    },
+    "basic": {
+      "name": "Viêm Quyền Trách",
+      "cost": 0,
+      "desc": "Hoả Tinh Lân vung song quyền bốc lửa, tung một cú đấm thẳng bùng cháy vào mục tiêu.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.15
+      }
+    },
+    "ultimate": {
+      "name": "Liệt Diễm Trấn Địa",
+      "cost": 60,
+      "desc": "Hoả Tinh Lân bật nhảy lên không, giơ cao nắm đấm rực lửa rồi giáng mạnh xuống đất, một vụ nổ lửa bùng lên nứt toác mặt đất quanh mục tiêu; cộng 15 nộ cho bản thân.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2.15
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/hoa-tinh-lan/portrait-cb7cc18e.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/hoa-tinh-lan/",
+  "vfxMeta": "assets/vfx/hoa-tinh-lan/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2440,
+        "hits": [
+          2840
+        ],
+        "vfxEnd": 3540,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "hoa-tinh-lan-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "hoa-tinh-lan-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 4190,
+        "hits": [
+          4590
+        ],
+        "vfxEnd": 5290,
+        "recovery": 6037,
+        "sfx": [
+          {
+            "cue": "hoa-tinh-lan-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "hoa-tinh-lan-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "hoa-tinh-lan-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "hoa-tinh-lan-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    }
+  },
+  "sfx": {
+    "hoa-tinh-lan-basic": "hoa-tinh-lan/basic.wav",
+    "hoa-tinh-lan-ultimate": "hoa-tinh-lan/ultimate.wav",
+    "hoa-tinh-lan-basic-hit": "hoa-tinh-lan/basic-hit.wav",
+    "hoa-tinh-lan-ultimate-vfx": "hoa-tinh-lan/ultimate-vfx.wav",
+    "hoa-tinh-lan-ultimate-hit": "hoa-tinh-lan/ultimate-hit.wav",
+    "hoa-tinh-lan-hit": "hoa-tinh-lan/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261127-080611-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "no VFX clip supplied",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-27); owner review pending"
+  }
+}
