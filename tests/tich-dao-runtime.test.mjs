@@ -110,23 +110,23 @@ test('ultimate plays its nine authored phases and hides the body in the two vani
  const cellOf=phase=>meta.ultimateTimeline.phases.find(p=>p.id===phase).cells;
  // phase-02 dash-out: mid-phase sample
  h.setTime(1+700);assert.equal(h.draw(),true);
- const dash=h.draws.find(d=>d[0].src.endsWith('/ultimate.webp'));
+ const dash=h.draws.find(d=>d[0].src.endsWith('/ultimate-0-6a532818.webp'));
  assert.ok(dash,'phase-02 paints the dash sample');
- assert.deepEqual(dash.slice(1,5),[(cellOf('phase-02-dash-out')[1]%6)*480,Math.floor(cellOf('phase-02-dash-out')[1]/6)*440,480,440]);
+ assert.deepEqual(dash.slice(1,5),[(cellOf('phase-02-dash-out')[1]%meta.clips.ultimate.cols)*meta.clips.ultimate.cellW,Math.floor(cellOf('phase-02-dash-out')[1]/meta.clips.ultimate.cols)*meta.clips.ultimate.cellH,meta.clips.ultimate.cellW,meta.clips.ultimate.cellH]);
  // phase-03 vanish gap: no body frame at all, HUD keeps its anchor
  h.setTime(1+1040);assert.equal(h.draw(),true);
  assert.equal(h.draws.some(d=>d[0].src.endsWith('.webp')),false,'no sprite pixels in a vanish phase');
  assert.equal(h.huds.length,1,'HUD stays visible while hidden');
  // phase-04 reappear strike
  h.setTime(1+1200);assert.equal(h.draw(),true);
- const strike=h.draws.find(d=>d[0].src.endsWith('/ultimate.webp'));
+ const strike=h.draws.find(d=>d[0].src.endsWith('/ultimate-0-6a532818.webp'));
  assert.ok(strike,'phase-04 repaints the body');
- assert.deepEqual(strike.slice(1,5),[(cellOf('phase-04-reappear-strike-1')[0]%6)*480,Math.floor(cellOf('phase-04-reappear-strike-1')[0]/6)*440,480,440]);
+ assert.deepEqual(strike.slice(1,5),[(cellOf('phase-04-reappear-strike-1')[0]%meta.clips.ultimate.cols)*meta.clips.ultimate.cellW,Math.floor(cellOf('phase-04-reappear-strike-1')[0]/meta.clips.ultimate.cols)*meta.clips.ultimate.cellH,meta.clips.ultimate.cellW,meta.clips.ultimate.cellH]);
  // phase-05 second gap, then the combo returns
  h.setTime(1+1600);assert.equal(h.draw(),true);
  assert.equal(h.draws.some(d=>d[0].src.endsWith('.webp')),false);
  h.setTime(1+2000);assert.equal(h.draw(),true);
- assert.ok(h.draws.some(d=>d[0].src.endsWith('/ultimate.webp')));
+ assert.ok(h.draws.some(d=>d[0].src.endsWith('/ultimate-0-6a532818.webp')));
  h.c.cancelTichDaoActions();
  assert.equal(h.releases(),1);assert.equal(info.abort.signal.aborted,true);assert.equal(h.actor._tichDaoAction,undefined);
 });
@@ -140,7 +140,7 @@ test('waitTichDaoMarker releases at the authored strike and recovery clocks',asy
  const h2=harness();h2.setTime(1);const info2=await h2.c.beginTichDaoAction(h2.actor,'ultimate',null,1);
  h2.setTime(1+1200);
  assert.equal(await h2.c.waitTichDaoMarker(info2,'release',1),true,'ultimate release waits for the authored 1083ms strike');
- assert.equal(h2.actor.stateDuration,4000);
+ assert.equal(h2.actor.stateDuration,meta.clips.ultimate.durationMs);
 });
 test('battle patch composes on the real Kỷ Vân + Tiêu Phong text and is idempotent',()=>{
  const patched=patchTichDaoBattle(read('dist/battle.html'),read('src/runtime/tich-dao.js'),meta);
