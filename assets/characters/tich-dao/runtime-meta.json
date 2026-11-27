@@ -99,7 +99,12 @@
    ],
    "pivot": 120,
    "foot": 199.7,
-   "body": 200
+   "body": 200,
+   "content": {
+    "frameHeightPx": 412,
+    "scale": 1.03,
+    "normalizedHeightPx": 424
+   }
   },
   "basic": {
    "frames": 18,
@@ -142,7 +147,14 @@
    ],
    "pivot": 228,
    "foot": 199.7,
-   "body": 200
+   "body": 200,
+   "releaseMs": 300,
+   "impactMs": 450,
+   "content": {
+    "frameHeightPx": 350,
+    "scale": 1.21,
+    "normalizedHeightPx": 424
+   }
   },
   "ultimate": {
    "frames": 18,
@@ -185,7 +197,19 @@
    ],
    "pivot": 232,
    "foot": 199.7,
-   "body": 200
+   "body": 200,
+   "releaseMs": 1083,
+   "impactMs": 1083,
+   "strikeMs": [
+    1083,
+    1750,
+    2917
+   ],
+   "content": {
+    "frameHeightPx": 328,
+    "scale": 1.29,
+    "normalizedHeightPx": 423
+   }
   },
   "hit": {
    "frames": 18,
@@ -228,7 +252,12 @@
    ],
    "pivot": 120,
    "foot": 199.7,
-   "body": 200
+   "body": 200,
+   "content": {
+    "frameHeightPx": 424,
+    "scale": 1,
+    "normalizedHeightPx": 424
+   }
   },
   "fall-die": {
    "frames": 18,
@@ -271,7 +300,12 @@
    ],
    "pivot": 120,
    "foot": 199.7,
-   "body": 200
+   "body": 200,
+   "content": {
+    "frameHeightPx": 354,
+    "scale": 1.19,
+    "normalizedHeightPx": 421
+   }
   },
   "idle-authored-0": {
    "file": "idle-authored-0.webp",
@@ -580,5 +614,145 @@
   "pivot": 120,
   "foot": 199.7,
   "body": 200
+ },
+ "ultimateTimeline": {
+  "sourceFps": 24,
+  "sourceFrameCount": 96,
+  "sourceDurationSeconds": 4,
+  "boundaryConvention": "sourceFrameStart inclusive, sourceFrameEndInclusive inclusive, endPtsSecondsExclusive is next frame boundary",
+  "phases": [
+   {
+    "id": "phase-01-windup",
+    "label": "Wind-up / cast",
+    "startMs": 0,
+    "endMs": 458.33299999999997,
+    "sourceFrames": [
+     0,
+     10
+    ],
+    "visible": true,
+    "cells": [
+     0,
+     1
+    ]
+   },
+   {
+    "id": "phase-02-dash-out",
+    "label": "Dash-out / afterimage",
+    "startMs": 458.33299999999997,
+    "endMs": 1000,
+    "sourceFrames": [
+     11,
+     23
+    ],
+    "visible": true,
+    "cells": [
+     2,
+     3,
+     4
+    ]
+   },
+   {
+    "id": "phase-03-vanish-gap-1",
+    "label": "Vanish gap 1",
+    "startMs": 1000,
+    "endMs": 1083.333,
+    "sourceFrames": [
+     24,
+     25
+    ],
+    "visible": false,
+    "cells": []
+   },
+   {
+    "id": "phase-04-reappear-strike-1",
+    "label": "Reappear / strike 1",
+    "startMs": 1083.333,
+    "endMs": 1500,
+    "sourceFrames": [
+     26,
+     35
+    ],
+    "visible": true,
+    "cells": [
+     5,
+     6
+    ]
+   },
+   {
+    "id": "phase-05-vanish-gap-2",
+    "label": "Vanish gap 2",
+    "startMs": 1500,
+    "endMs": 1750,
+    "sourceFrames": [
+     36,
+     41
+    ],
+    "visible": false,
+    "cells": []
+   },
+   {
+    "id": "phase-06-reappear-combo",
+    "label": "Reappear / combo",
+    "startMs": 1750,
+    "endMs": 2458.333,
+    "sourceFrames": [
+     42,
+     58
+    ],
+    "visible": true,
+    "cells": [
+     8,
+     9,
+     10
+    ]
+   },
+   {
+    "id": "phase-07-settle",
+    "label": "Settle / bridge",
+    "startMs": 2458.333,
+    "endMs": 2916.667,
+    "sourceFrames": [
+     59,
+     69
+    ],
+    "visible": true,
+    "cells": [
+     11,
+     12,
+     13
+    ]
+   },
+   {
+    "id": "phase-08-final-strike",
+    "label": "Final strike",
+    "startMs": 2916.667,
+    "endMs": 3291.667,
+    "sourceFrames": [
+     70,
+     78
+    ],
+    "visible": true,
+    "cells": [
+     14
+    ]
+   },
+   {
+    "id": "phase-09-recovery",
+    "label": "Recovery",
+    "startMs": 3291.667,
+    "endMs": 4000,
+    "sourceFrames": [
+     79,
+     95
+    ],
+    "visible": true,
+    "cells": [
+     15,
+     16,
+     17
+    ]
+   }
+  ]
  }
 }
