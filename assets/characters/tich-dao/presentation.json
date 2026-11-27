@@ -39,6 +39,26 @@
       "bodyHeight": 200,
       "footX": 120,
       "footY": 199.7
+    },
+    "idle-authored-0": {
+      "bodyHeight": 423,
+      "footX": 240,
+      "footY": 440
+    },
+    "idle-authored-1": {
+      "bodyHeight": 423,
+      "footX": 240,
+      "footY": 440
+    },
+    "idle-authored-2": {
+      "bodyHeight": 423,
+      "footX": 240,
+      "footY": 440
+    },
+    "idle-authored-3": {
+      "bodyHeight": 423,
+      "footX": 240,
+      "footY": 440
     }
   },
   "vfxClips": [
