@@ -1,546 +1,293 @@
 {
- "schema": "tich-dao-authored/v1",
- "sourceCharacter": "tich-dao-six-state-phase-aware.zip",
- "sourcePackSha256": "3a4c6a63418cbb41eda7554368c890a3d0e6f16278ae4e57e5833ad3e64a2eab",
- "sourceVfx": null,
- "pending": [
-  "avatar.webp là ảnh tạm cắt từ idle frame 53 — portrait authored chờ owner",
-  "chưa có SFX authored cho basic/ultimate/hit"
- ],
+ "schema": "authored-hero-assets/v1",
+ "assetRevision": "kiemthe-sixstate-20261127-192239-uniform",
+ "source": "kiemthe-animation-packager 20261127-192239 (--framing uniform, validate_package PASS)",
  "clips": {
-  "basic": {
-   "file": "basic.webp",
-   "cols": 6,
-   "rows": 3,
-   "frames": 18,
-   "cellW": 480,
-   "cellH": 440,
-   "durationMs": 900,
-   "frameDurationsMs": [
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50,
-    50
+  "idle": {
+   "frames": 30,
+   "cols": 8,
+   "cellW": 240,
+   "cellH": 220,
+   "durationMs": 2750,
+   "pageFrames": 30,
+   "pages": [
+    {
+     "file": "idle-0-fb32721c.webp",
+     "frames": 30,
+     "cols": 8,
+     "rows": 4,
+     "atlasWidth": 1920,
+     "atlasHeight": 880
+    }
    ],
-   "releaseMs": 300,
-   "impactMs": 450,
-   "content": {
-    "frameHeightPx": 350,
-    "scale": 1.21,
-    "normalizedHeightPx": 424
-   }
-  },
-  "ultimate": {
-   "file": "ultimate.webp",
-   "cols": 6,
-   "rows": 3,
-   "frames": 18,
-   "cellW": 480,
-   "cellH": 440,
-   "durationMs": 4000,
+   "budgetScale": 0.5,
+   "sourceState": "idle",
    "frameDurationsMs": [
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223
-   ],
-   "strikeMs": [
-    1083,
-    1750,
-    2917
-   ],
-   "releaseMs": 1083,
-   "impactMs": 1083,
-   "content": {
-    "frameHeightPx": 328,
-    "scale": 1.29,
-    "normalizedHeightPx": 423
-   }
-  },
-  "hit": {
-   "file": "hit.webp",
-   "cols": 6,
-   "rows": 3,
-   "frames": 18,
-   "cellW": 480,
-   "cellH": 440,
-   "durationMs": 350,
-   "frameDurationsMs": [
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443,
-    19.444444444444443
-   ],
-   "content": {
-    "frameHeightPx": 424,
-    "scale": 1,
-    "normalizedHeightPx": 424
-   }
-  },
-  "run": {
-   "file": "run.webp",
-   "cols": 6,
-   "rows": 3,
-   "frames": 18,
-   "cellW": 480,
-   "cellH": 440,
-   "durationMs": 750,
-   "frameDurationsMs": [
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664,
-    41.666666666666664
-   ],
-   "content": {
-    "frameHeightPx": 412,
-    "scale": 1.03,
-    "normalizedHeightPx": 424
-   }
-  },
-  "fall-die": {
-   "file": "fall-die.webp",
-   "cols": 6,
-   "rows": 3,
-   "frames": 18,
-   "cellW": 480,
-   "cellH": 440,
-   "durationMs": 4000,
-   "frameDurationsMs": [
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223,
-    222.22222222222223
-   ],
-   "content": {
-    "frameHeightPx": 354,
-    "scale": 1.19,
-    "normalizedHeightPx": 421
-   }
-  },
-  "standing": {
-   "file": "standing.webp",
-   "cols": 1,
-   "rows": 1,
-   "frames": 1,
-   "cellW": 480,
-   "cellH": 440,
-   "durationMs": 0,
-   "frameDurationsMs": [
-    0
-   ]
-  },
-  "idle-authored-0": {
-   "file": "idle-authored-0.webp",
-   "cols": 3,
-   "rows": 3,
-   "frames": 9,
-   "cellW": 480,
-   "cellH": 440,
-   "durationMs": 1333.333,
-   "frameDurationsMs": [
-    166.666,
-    125.0,
-    166.667,
-    125.0,
-    166.667,
-    125.0,
-    166.666,
-    125.0,
-    166.667
-   ],
-   "content": {
-    "frameHeightPx": 423,
-    "scale": 1
-   }
-  },
-  "idle-authored-1": {
-   "file": "idle-authored-1.webp",
-   "cols": 3,
-   "rows": 3,
-   "frames": 9,
-   "cellW": 480,
-   "cellH": 440,
-   "durationMs": 1291.667,
-   "frameDurationsMs": [
-    125.0,
-    166.667,
-    125.0,
-    166.666,
-    125.0,
-    166.667,
-    125.0,
-    166.667,
-    125.0
-   ],
-   "content": {
-    "frameHeightPx": 423,
-    "scale": 1
-   }
-  },
-  "idle-authored-2": {
-   "file": "idle-authored-2.webp",
-   "cols": 3,
-   "rows": 3,
-   "frames": 9,
-   "cellW": 480,
-   "cellH": 440,
-   "durationMs": 1333.333,
-   "frameDurationsMs": [
-    166.666,
-    125.0,
-    166.667,
-    125.0,
-    166.667,
-    125.0,
-    166.666,
-    125.0,
-    166.667
-   ],
-   "content": {
-    "frameHeightPx": 423,
-    "scale": 1
-   }
-  },
-  "idle-authored-3": {
-   "file": "idle-authored-3.webp",
-   "cols": 3,
-   "rows": 1,
-   "frames": 3,
-   "cellW": 480,
-   "cellH": 440,
-   "durationMs": 333.33299999999997,
-   "frameDurationsMs": [
-    125.0,
-    166.667,
+    83.334,
+    83.333,
+    125,
+    83.333,
+    83.334,
+    83.333,
+    125,
+    83.333,
+    83.334,
+    83.333,
+    125,
+    83.333,
+    83.334,
+    83.333,
+    125,
+    83.333,
+    83.334,
+    83.333,
+    125,
+    83.333,
+    83.334,
+    83.333,
+    125,
+    83.333,
+    83.334,
+    83.333,
+    125,
+    83.333,
+    83.334,
     41.666
    ],
-   "content": {
-    "frameHeightPx": 423,
-    "scale": 1
-   }
+   "pivot": 120,
+   "foot": 199.7,
+   "body": 200
+  },
+  "run": {
+   "frames": 18,
+   "cols": 6,
+   "cellW": 240,
+   "cellH": 220,
+   "durationMs": 4032,
+   "pageFrames": 18,
+   "pages": [
+    {
+     "file": "run-0-c020aff0.webp",
+     "frames": 18,
+     "cols": 6,
+     "rows": 3,
+     "atlasWidth": 1440,
+     "atlasHeight": 660
+    }
+   ],
+   "budgetScale": 0.5,
+   "sourceState": "run",
+   "frameDurationsMs": [
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224
+   ],
+   "pivot": 120,
+   "foot": 199.7,
+   "body": 200
+  },
+  "basic": {
+   "frames": 18,
+   "cols": 4,
+   "cellW": 456,
+   "cellH": 220,
+   "durationMs": 4032,
+   "pageFrames": 18,
+   "pages": [
+    {
+     "file": "basic-0-20f8c169.webp",
+     "frames": 18,
+     "cols": 4,
+     "rows": 5,
+     "atlasWidth": 1824,
+     "atlasHeight": 1100
+    }
+   ],
+   "budgetScale": 0.5,
+   "sourceState": "atk",
+   "frameDurationsMs": [
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224
+   ],
+   "pivot": 228,
+   "foot": 199.7,
+   "body": 200
+  },
+  "ultimate": {
+   "frames": 18,
+   "cols": 4,
+   "cellW": 464,
+   "cellH": 220,
+   "durationMs": 4032,
+   "pageFrames": 18,
+   "pages": [
+    {
+     "file": "ultimate-0-6a532818.webp",
+     "frames": 18,
+     "cols": 4,
+     "rows": 5,
+     "atlasWidth": 1856,
+     "atlasHeight": 1100
+    }
+   ],
+   "budgetScale": 0.5,
+   "sourceState": "ultimate",
+   "frameDurationsMs": [
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224
+   ],
+   "pivot": 232,
+   "foot": 199.7,
+   "body": 200
+  },
+  "hit": {
+   "frames": 18,
+   "cols": 6,
+   "cellW": 240,
+   "cellH": 220,
+   "durationMs": 4032,
+   "pageFrames": 18,
+   "pages": [
+    {
+     "file": "hit-0-0644ba58.webp",
+     "frames": 18,
+     "cols": 6,
+     "rows": 3,
+     "atlasWidth": 1440,
+     "atlasHeight": 660
+    }
+   ],
+   "budgetScale": 0.5,
+   "sourceState": "hit",
+   "frameDurationsMs": [
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224
+   ],
+   "pivot": 120,
+   "foot": 199.7,
+   "body": 200
+  },
+  "fall-die": {
+   "frames": 18,
+   "cols": 6,
+   "cellW": 240,
+   "cellH": 220,
+   "durationMs": 4032,
+   "pageFrames": 18,
+   "pages": [
+    {
+     "file": "fall-die-0-3fc70e79.webp",
+     "frames": 18,
+     "cols": 6,
+     "rows": 3,
+     "atlasWidth": 1440,
+     "atlasHeight": 660
+    }
+   ],
+   "budgetScale": 0.5,
+   "sourceState": "fall-die",
+   "frameDurationsMs": [
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224,
+    224
+   ],
+   "pivot": 120,
+   "foot": 199.7,
+   "body": 200
   }
  },
- "idle": {
-  "frames": 30,
-  "durationMs": 4291.666,
-  "frameDurationsMs": [
-   166.666,
-   125.0,
-   166.667,
-   125.0,
-   166.667,
-   125.0,
-   166.666,
-   125.0,
-   166.667,
-   125.0,
-   166.667,
-   125.0,
-   166.666,
-   125.0,
-   166.667,
-   125.0,
-   166.667,
-   125.0,
-   166.666,
-   125.0,
-   166.667,
-   125.0,
-   166.667,
-   125.0,
-   166.666,
-   125.0,
-   166.667,
-   125.0,
-   166.667,
-   41.666
-  ]
+ "budget": {
+  "reason": "iOS battle working set: idle page <= 8 MiB, any page <= 12 MiB (hero:doctor)",
+  "date": "2026-11-27"
  },
- "idleVisual": {
-  "schema": "honviet.authored-idle/v1",
-  "sourcePack": "owner-video-2026-11-07 via kiemthe-animation-packager (idle only)",
-  "sourcePackSha256": "0e925bc0b6df7826359b6eef76f980e4c332f927cdc22c1b55711b2620af5cd8",
+ "detail": {
+  "file": "detail-a1213647.webp",
   "frames": 30,
-  "durationMs": 4291.666,
-  "frameDurationsMs": [
-   166.666,
-   125.0,
-   166.667,
-   125.0,
-   166.667,
-   125.0,
-   166.666,
-   125.0,
-   166.667,
-   125.0,
-   166.667,
-   125.0,
-   166.666,
-   125.0,
-   166.667,
-   125.0,
-   166.667,
-   125.0,
-   166.666,
-   125.0,
-   166.667,
-   125.0,
-   166.667,
-   125.0,
-   166.666,
-   125.0,
-   166.667,
-   125.0,
-   166.667,
-   41.666
-  ],
-  "pageFrames": 9,
-  "pages": 4,
-  "cols": 3,
+  "cols": 8,
   "cellW": 480,
   "cellH": 440,
-  "pivot": "bottom-center",
-  "contentOffset": [
-   60,
-   17
-  ],
-  "contentSize": [
-   360,
-   423
-  ],
-  "avatar": "avatar.webp",
-  "avatarFrame": 0,
-  "fitPolicy": "packager uniform pack, then one uniform scale 423/436 about the foot point; foot at cell bottom (440)",
-  "runtimeArtifactSha256": {
-   "basic.webp": "663cb10066ddc80dd11557ccf7bbbad4828952db501e6557db0287f9a47233f8",
-   "ultimate.webp": "8bc61360051fd4166af63b0a45df3e4ef4f747287c2b2f16930d9abc09a13047",
-   "hit.webp": "3280ecf62cb3215696f5a0bddaac409ac489883ee0a358c1e919459ef1c91001",
-   "run.webp": "eb2323e76c148af3bb885a5dc97cd914073836466582c4f0479d635cea6f7f6f",
-   "fall-die.webp": "87b69fb616f6b46544532ad9b87956f11a71c0baf8a9be50479296a2c3619f32",
-   "standing.webp": "b6a1d6de6813802436ab3fe26c1ef4790ebaf59e18aa023cd9562b7d996c7d98",
-   "avatar.webp": "61ef66249b9ebad90fbf84f87562ca5277dd24b9240c4a3dc3b5fe8734372e73",
-   "idle-authored-0.webp": "da54c7da84ce2ce5466857b21751008dedaf3e1692d484a2f0b226d0c6d32cba",
-   "idle-authored-1.webp": "5e4bcf21c3fc6364753923945fffb7ea2be8af103245e258b0fcece29e474c2d",
-   "idle-authored-2.webp": "5f54ff1c08ce133360d1e902ead809b614086e0e71f6a73c65c9c7960c8b9976",
-   "idle-authored-3.webp": "034b5994c738fe014043c6e5aceba34811bf6cab88518565a27c82df4a155dfc"
-  },
-  "avatarFileSha256": "61ef66249b9ebad90fbf84f87562ca5277dd24b9240c4a3dc3b5fe8734372e73",
-  "loop": {
-   "startSourceFrame": 20,
-   "endSourceFrameInclusive": 122,
-   "durationSeconds": 4.291666,
-   "alphaSilhouetteIoUStartEnd": 0.9722
-  }
- },
- "ultimateTimeline": {
-  "sourceFps": 24,
-  "sourceFrameCount": 96,
-  "sourceDurationSeconds": 4,
-  "boundaryConvention": "sourceFrameStart inclusive, sourceFrameEndInclusive inclusive, endPtsSecondsExclusive is next frame boundary",
-  "phases": [
-   {
-    "id": "phase-01-windup",
-    "label": "Wind-up / cast",
-    "startMs": 0,
-    "endMs": 458.33299999999997,
-    "sourceFrames": [
-     0,
-     10
-    ],
-    "visible": true,
-    "cells": [
-     0,
-     1
-    ]
-   },
-   {
-    "id": "phase-02-dash-out",
-    "label": "Dash-out / afterimage",
-    "startMs": 458.33299999999997,
-    "endMs": 1000,
-    "sourceFrames": [
-     11,
-     23
-    ],
-    "visible": true,
-    "cells": [
-     2,
-     3,
-     4
-    ]
-   },
-   {
-    "id": "phase-03-vanish-gap-1",
-    "label": "Vanish gap 1",
-    "startMs": 1000,
-    "endMs": 1083.333,
-    "sourceFrames": [
-     24,
-     25
-    ],
-    "visible": false,
-    "cells": []
-   },
-   {
-    "id": "phase-04-reappear-strike-1",
-    "label": "Reappear / strike 1",
-    "startMs": 1083.333,
-    "endMs": 1500,
-    "sourceFrames": [
-     26,
-     35
-    ],
-    "visible": true,
-    "cells": [
-     5,
-     6
-    ]
-   },
-   {
-    "id": "phase-05-vanish-gap-2",
-    "label": "Vanish gap 2",
-    "startMs": 1500,
-    "endMs": 1750,
-    "sourceFrames": [
-     36,
-     41
-    ],
-    "visible": false,
-    "cells": []
-   },
-   {
-    "id": "phase-06-reappear-combo",
-    "label": "Reappear / combo",
-    "startMs": 1750,
-    "endMs": 2458.333,
-    "sourceFrames": [
-     42,
-     58
-    ],
-    "visible": true,
-    "cells": [
-     8,
-     9,
-     10
-    ]
-   },
-   {
-    "id": "phase-07-settle",
-    "label": "Settle / bridge",
-    "startMs": 2458.333,
-    "endMs": 2916.667,
-    "sourceFrames": [
-     59,
-     69
-    ],
-    "visible": true,
-    "cells": [
-     11,
-     12,
-     13
-    ]
-   },
-   {
-    "id": "phase-08-final-strike",
-    "label": "Final strike",
-    "startMs": 2916.667,
-    "endMs": 3291.667,
-    "sourceFrames": [
-     70,
-     78
-    ],
-    "visible": true,
-    "cells": [
-     14
-    ]
-   },
-   {
-    "id": "phase-09-recovery",
-    "label": "Recovery",
-    "startMs": 3291.667,
-    "endMs": 4000,
-    "sourceFrames": [
-     79,
-     95
-    ],
-    "visible": true,
-    "cells": [
-     15,
-     16,
-     17
-    ]
-   }
-  ]
+  "durationMs": 2750,
+  "atlasWidth": 3840,
+  "atlasHeight": 1760,
+  "note": "hero-detail screen only (full resolution); battle uses clips.idle"
  },
  "vfx": {
   "provenance": {
@@ -596,41 +343,21 @@
      "headAnchor": 1
     },
     "sha256": "5901b4630e032759c1f84ff7d903738c14b47a623caccae10f1c099d592ed897"
+   },
+   "mist": {
+    "file": "mist.webp",
+    "frames": 15,
+    "cols": 5,
+    "rows": 3,
+    "cellW": 384,
+    "cellH": 386,
+    "blendMode": "screen",
+    "fps": 3.75,
+    "display": {
+     "heightPx": 386,
+     "headAnchor": 0.78
+    }
    }
-  }
- },
- "sfx": {
-  "provenance": {
-   "source": "tich-dao-vfx-sfx-v1 approved 2026-10-15",
-   "note": "Reused/mixed Đường Môn and Võ Đang; NOT verified as original Cổ Mộ audio",
-   "jx1PairTable": {
-    "note": "AUDIT 2026-10-16: bảng missile Cổ Mộ gốc (1fightskill/missile.txt, server 17-phái) — trả lời mốc 'NOT verified as original Co Mo audio'. Đây là cặp VFX+SFX NGUỒN GỐC; file blink/slash/sword-rain hiện tại là bản mix đã duyệt — swap 100% audio gốc theo bảng này nếu owner duyệt.",
-    "missile-518": "jgm_110_znwz_c + cy_mylx_f (SndFile2 phóng) + cy_mylx_c (SndFile4 trúng)",
-    "missile-522": "zgm_105_lgss_c + zgm_110_qzzh_c + sl_dmdj_c (Thiếu Lâm)",
-    "missile-547": "jgm_120_ftw_c + cy_bxxl_c (Thúy Yên)",
-    "missile-548/574": "jgm_50_byhw_c — không kèm tiếng",
-    "nguon_file_goc": "SKILLPACK/sfx/{cuiyan,shaolin}/*.wav (đã decode sẵn)"
-   }
-  },
-  "blink": {
-   "audio": "tich-dao-blink",
-   "file": "blink.wav",
-   "sha256": "123831684e78ce012d07152955c8a55d5c7045b937d0d5027adfb21a3a7cdff4"
-  },
-  "slash": {
-   "audio": "tich-dao-slash",
-   "file": "slash.wav",
-   "sha256": "178202d5dff8b8168103721d857b09c2f87c2ae6089c356cf915c8e69c2aaa79"
-  },
-  "sword-rain": {
-   "audio": "tich-dao-sword-rain",
-   "file": "sword-rain.wav",
-   "sha256": "fef3a3be15236fec02cb5bcebea683a39292dc43d9bfca850db0eb6599d4ccec"
-  },
-  "execute-impact": {
-   "audio": "tich-dao-execute-impact",
-   "file": "execute-impact.wav",
-   "sha256": "e7d3430c85612f9877246dd76da967c9bdc10d0cbf6f77cfda719d081e0e1ef6"
   }
  }
 }
