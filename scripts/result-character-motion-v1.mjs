@@ -73,7 +73,7 @@ function authoredResultMotions(){
    const ms=c.durationMs/c.frames;
    const px=typeof c.pivot==='object'?c.pivot.x:c.pivot,py=c.foot??(typeof c.pivot==='object'?c.pivot.y:c.cellH);
    if(!c.pages||c.pages.length<=1){
-    const file=c.pages?.[0]?.file||c.file;
+    const file=c.resultFile||c.file||c.pages?.[0]?.file;
     return {src:base+file,frames:c.frames,cols:c.cols,cellW:c.cellW,cellH:c.cellH,ms,pivot:px,foot:py};
    }
    const pages=c.pages.map(p=>({cellW:c.cellW,cellH:c.cellH,cols:p.cols||c.cols,frames:p.frames,src:base+p.file,ms}));

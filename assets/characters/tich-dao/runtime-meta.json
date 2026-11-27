@@ -106,7 +106,7 @@
     "scale": 1.03,
     "normalizedHeightPx": 424
    },
-   "file": "run-0-c020aff0.webp"
+   "file": "run.webp"
   },
   "basic": {
    "frames": 18,
@@ -499,7 +499,8 @@
      "heightPx": 386,
      "headAnchor": 0.78
     },
-    "sha256": "902ccdcd794b817faf1aa1edb17109b683e6093dfd0dfc189e146dbd23e09ede"
+    "sha256": "902ccdcd794b817faf1aa1edb17109b683e6093dfd0dfc189e146dbd23e09ede",
+    "sourceCode": "ho-nuong-clip-1"
    }
   }
  },
