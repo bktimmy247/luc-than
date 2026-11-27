@@ -54,7 +54,7 @@ test('atk/ultimate use the shared fixed source-body registration, idle keeps its
  const idle=h.draws.find(d=>d[0].src.endsWith('/basic-0-20f8c169.webp'));
  assert.ok(idle,'basic frame painted');
  const c=TICH_DAO_SCALE('basic');
- assert.ok(Math.abs((idle[8]||0)-440*c)<1,'basic height = 440Ã—contentScale ('+c+'), got '+(idle[8]||0));
+ assert.equal(idle[8],meta.clips.basic.cellH,'basic destination uses authored cell height');
 });
 test('LOI-2: thÃ¢n dá»‹ch chuyá»ƒn tá»›i trÆ°á»›c máº·t Ä‘á»‹ch hÃ ng sau trong nhá»‹p chÃ©m rá»“i vá» nhÃ ',async()=>{
  const h=harness();h.setTime(1);

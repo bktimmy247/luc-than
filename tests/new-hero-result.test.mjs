@@ -28,7 +28,7 @@ for(const [slug,name] of [['ky-van','Kỷ Vân'],['tieu-phong','Tiêu Phong'],['
    assert.equal(c.resolveHero(hero),id);
   }
   const entry=c.manifest[id];assert.ok(entry);
-  assert.ok(entry.run.src.endsWith('/'+slug+'/run.webp'));
+  assert.ok(entry.run.src.split('?')[0].endsWith('/'+slug+'/run.webp'));
   assert.ok(entry.fall.src.endsWith('/'+slug+'/fall-die.webp'));
   assert.equal(entry.idle.frames,meta.idle.frames);
   assert.deepEqual(Array.from(entry.idle.durations),meta.idle.frameDurationsMs);
