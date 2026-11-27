@@ -41,7 +41,11 @@
       "footY": 199.7
     }
   },
-  "vfxClips": [],
+  "vfxClips": [
+    "vanish",
+    "appear",
+    "rain"
+  ],
   "states": {
     "idle": [
       "idle"
