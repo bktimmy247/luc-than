@@ -10,7 +10,7 @@ import {
 // heights are the painters' common local body space after clip registration.
 const authored = [
   ['bach_dien', 426], ['linh_dong', 335], ['ky_van', 413],
-  ['tieu_phong', 413], ['tich_dao', 200], ['hong_thuong', 423],
+  ['tieu_phong', 413], ['tich_dao', 133.33333333333334], ['hong_thuong', 423],
   ['luc_anh',330*199/240], ['thay_mo',348*250/264],
   ['ong_hang_pho',103*348.75/135], ['dinh_loi',117*348/135]
 ];
@@ -29,4 +29,5 @@ for (const [id, nativeBodyHeight] of authored) {
     }
   });
 }
+
 

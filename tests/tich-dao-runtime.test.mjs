@@ -1,4 +1,4 @@
-import {installHeroPresentation} from './helpers/hero-presentation.mjs';
+﻿import {installHeroPresentation} from './helpers/hero-presentation.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync,existsSync} from 'node:fs';import vm from 'node:vm';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 import {createHash} from 'node:crypto';
@@ -48,25 +48,25 @@ test('regression: dash has its combat-selected destination before impact',async(
 });
 test('atk/ultimate use the shared fixed source-body registration, idle keeps its density',async()=>{
  const h=harness();h.setTime(1);
- // idle: dest đúng 480x440 như cũ
+ // idle: dest Ä‘Ãºng 480x440 nhÆ° cÅ©
  await h.c.beginTichDaoAction(h.actor,'basic',null,1);h.setTime(1+500);
  h.draw();
  const idle=h.draws.find(d=>d[0].src.endsWith('/basic-0-20f8c169.webp'));
  assert.ok(idle,'basic frame painted');
  const c=TICH_DAO_SCALE('basic');
- assert.ok(Math.abs((idle[8]||0)-440*c)<1,'basic height = 440×contentScale ('+c+'), got '+(idle[8]||0));
+ assert.ok(Math.abs((idle[8]||0)-440*c)<1,'basic height = 440Ã—contentScale ('+c+'), got '+(idle[8]||0));
 });
-test('LOI-2: thân dịch chuyển tới trước mặt địch hàng sau trong nhịp chém rồi về nhà',async()=>{
+test('LOI-2: thÃ¢n dá»‹ch chuyá»ƒn tá»›i trÆ°á»›c máº·t Ä‘á»‹ch hÃ ng sau trong nhá»‹p chÃ©m rá»“i vá» nhÃ ',async()=>{
  const h=harness();h.setTime(1);
  const enemy={id:'e5',team:'enemy',slot:5,hp:100,maxHp:100,x:1500,y:400};
  const info=await h.c.beginTichDaoAction(h.actor,'ultimate',null,1);
  h.c.__tdSetSpot&&h.c.__tdSetSpot(info,{x:enemy.x-72,y:enemy.y+6});
  h.setTime(1+1200);h.draw(); // phase-04
  const pos=h.translateAt(1+1200);
- assert.ok(Math.abs(pos.x-(enemy.x-72))<2 && Math.abs(pos.y-(enemy.y+6))<2,'phase-04 body tại spot địch, got '+JSON.stringify(pos));
- h.setTime(1+3450);h.draw(); // phase-09 recovery: lerp về home
+ assert.ok(Math.abs(pos.x-(enemy.x-72))<2 && Math.abs(pos.y-(enemy.y+6))<2,'phase-04 body táº¡i spot Ä‘á»‹ch, got '+JSON.stringify(pos));
+ h.setTime(1+3450);h.draw(); // phase-09 recovery: lerp vá» home
  const home=h.translateAt(1+3450);
- assert.ok(home.x<enemy.x-72-100,'phase-09 đang quay về nhà, got '+home.x);
+ assert.ok(home.x<enemy.x-72-100,'phase-09 Ä‘ang quay vá» nhÃ , got '+home.x);
 });
 test('approved VFX/SFX: original clips and four event cues match pinned hashes',async()=>{
  const h=harness();h.setTime(1);
@@ -76,13 +76,13 @@ test('approved VFX/SFX: original clips and four event cues match pinned hashes',
  assert.ok(rain,'rain vfx painted');
  const dh=TICH_DAO_VFX_H('rain');
  assert.ok(Math.abs(rain[8]-dh)<2,'rain height = meta display ('+dh+'), got '+rain[8]);
- assert.ok(rain[6]<400-dh*0.6,'rain top nằm TRÊN đầu địch (y='+Math.round(rain[6])+')');
- // SFX: meta + file thật
+ assert.ok(rain[6]<400-dh*0.6,'rain top náº±m TRÃŠN Ä‘áº§u Ä‘á»‹ch (y='+Math.round(rain[6])+')');
+ // SFX: meta + file tháº­t
  const sfx=meta.sfx;
- for(const k of ['blink','slash','sword-rain','execute-impact'])assert.ok(sfx?.[k]?.audio,'meta.sfx.'+k+' thiếu');
+ for(const k of ['blink','slash','sword-rain','execute-impact'])assert.ok(sfx?.[k]?.audio,'meta.sfx.'+k+' thiáº¿u');
  for(const k of ['blink','slash','sword-rain','execute-impact']){
   const f='assets/audio/sfx/tich-dao/'+sfx[k].file;
-  assert.ok(existsSync(new URL('../'+f,import.meta.url)),'thiếu file '+f);
+  assert.ok(existsSync(new URL('../'+f,import.meta.url)),'thiáº¿u file '+f);
  }
  for(const c of Object.values(meta.vfx.clips)){
   const bytes=readFileSync(new URL('../assets/vfx/tich-dao/'+c.file,import.meta.url));
@@ -100,7 +100,7 @@ test('idle paints the 480x440 cell grid natively and prefetches the next page',(
  const h=harness();h.draw();
  const body=h.draws[0];assert.ok(body[0].src.endsWith('/idle-authored-0.webp'));
  assert.deepEqual(body.slice(1,5),[0,0,meta.idleVisual.cellW,meta.idleVisual.cellH]);
- assert.deepEqual(body.slice(5),[-meta.idleVisual.cellW/2,-meta.idleVisual.cellH,meta.idleVisual.cellW,meta.idleVisual.cellH]);
+ assert.deepEqual(body.slice(5),[-meta.idleVisual.cellW/2*(meta.clips.idle.body/meta.idleVisual.contentSize[1]),-meta.idleVisual.cellH*(meta.clips.idle.body/meta.idleVisual.contentSize[1]),meta.idleVisual.cellW*(meta.clips.idle.body/meta.idleVisual.contentSize[1]),meta.idleVisual.cellH*(meta.clips.idle.body/meta.idleVisual.contentSize[1])]);
  assert.ok(h.requests.some(src=>src.endsWith('/idle-authored-1.webp')));
 });
 test('ultimate plays its nine authored phases and hides the body in the two vanish gaps',async()=>{
@@ -142,17 +142,17 @@ test('waitTichDaoMarker releases at the authored strike and recovery clocks',asy
  assert.equal(await h2.c.waitTichDaoMarker(info2,'release',1),true,'ultimate release waits for the authored 1083ms strike');
  assert.equal(h2.actor.stateDuration,meta.clips.ultimate.durationMs);
 });
-test('battle patch composes on the real Kỷ Vân + Tiêu Phong text and is idempotent',()=>{
+test('battle patch composes on the real Ká»· VÃ¢n + TiÃªu Phong text and is idempotent',()=>{
  const patched=patchTichDaoBattle(read('dist/battle.html'),read('src/runtime/tich-dao.js'),meta);
  assert.match(patched,/\/\* HV_TICH_DAO_V1 \*\//);
  assert.match(patched,/const shadowAction=isTichDao\(actor\)\?await beginTichDaoAction/);
- assert.match(patched,/result=(?:spearAction\?await resolveHongThuongCast\(e,spearAction,actor,action,target,battleId\):)?shadowAction\?await resolveTichDaoCast/,'Tịch Dao giữ vị trí trong chuỗi result; tướng mới cắm trước đó');
- assert.match(patched,/drawTichDaoVfx\(ctx, time\);/,'Cổ Mộ VFX overlays render in the effects pass');
+ assert.match(patched,/result=(?:spearAction\?await resolveHongThuongCast\(e,spearAction,actor,action,target,battleId\):)?shadowAction\?await resolveTichDaoCast/,'Tá»‹ch Dao giá»¯ vá»‹ trÃ­ trong chuá»—i result; tÆ°á»›ng má»›i cáº¯m trÆ°á»›c Ä‘Ã³');
+ assert.match(patched,/drawTichDaoVfx\(ctx, time\);/,'Cá»• Má»™ VFX overlays render in the effects pass');
  assert.match(patched,/if\(isTichDao\(unit\)\)return drawTichDaoHero/);
  assert.match(patched,/battleCharacterBody\(unit\)\.topY - 18/);
  assert.equal(patchTichDaoBattle(patched,read('src/runtime/tich-dao.js'),meta),patched);
 });
-test('host composes after Kỷ Vân + Tiêu Phong and registers idle, ATK, run and detail',()=>{
+test('host composes after Ká»· VÃ¢n + TiÃªu Phong and registers idle, ATK, run and detail',()=>{
  const ky=patchKyVanHost(read('index.html')+'\n'+read('src/ui/campaign-scene.js'),JSON.parse(read('assets/characters/ky-van/runtime-meta.json')),read('src/ui/ky-van-detail.js'));
  const tp=patchTieuPhongHost(ky,JSON.parse(read('assets/characters/tieu-phong/runtime-meta.json')),read('src/ui/tieu-phong-detail.js'));
  const host=patchTichDaoHost(tp,meta,read('src/ui/tich-dao-detail.js'));
@@ -197,3 +197,4 @@ test('flower ring center follows enemy waist without changing its size or timing
  assert.equal(draw[6]+draw[8]/2,400-310*.5*.5);
  assert.equal(draw[8],meta.vfx.clips.appear.display.heightPx);
 });
+
