@@ -525,5 +525,60 @@
    "durationSeconds": 4.291666,
    "alphaSilhouetteIoUStartEnd": 0.9722
   }
+ },
+ "idle": {
+  "frames": 30,
+  "cols": 8,
+  "cellW": 240,
+  "cellH": 220,
+  "durationMs": 2750,
+  "pageFrames": 30,
+  "pages": [
+   {
+    "file": "idle-0-fb32721c.webp",
+    "frames": 30,
+    "cols": 8,
+    "rows": 4,
+    "atlasWidth": 1920,
+    "atlasHeight": 880
+   }
+  ],
+  "budgetScale": 0.5,
+  "sourceState": "idle",
+  "frameDurationsMs": [
+   83.334,
+   83.333,
+   125,
+   83.333,
+   83.334,
+   83.333,
+   125,
+   83.333,
+   83.334,
+   83.333,
+   125,
+   83.333,
+   83.334,
+   83.333,
+   125,
+   83.333,
+   83.334,
+   83.333,
+   125,
+   83.333,
+   83.334,
+   83.333,
+   125,
+   83.333,
+   83.334,
+   83.333,
+   125,
+   83.333,
+   83.334,
+   41.666
+  ],
+  "pivot": 120,
+  "foot": 199.7,
+  "body": 200
  }
 }
