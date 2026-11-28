@@ -162,8 +162,8 @@ try {
       await c.eval(`(async()=>{if(typeof navTo==='function')navTo('heroes');await new Promise(r=>setTimeout(r,450));return 1;})()`);
       const opened = await c.eval(`new Promise(res=>{const t0=Date.now();const id=${JSON.stringify(id)};(function p(){const card=document.querySelector('[data-hero-id="'+id+'"]:not(.hstage)');if(card){card.click();return res(true);}if(Date.now()-t0>15000){return res(false);}if(typeof renderHeroes==='function'&&Date.now()-t0>2000)renderHeroes();setTimeout(p,300);})();})`);
       if (!opened) { rows.push({ heroId: id, fails: ['roster card missing'], gap: null }); continue; }
-      // Chờ bộ đo footline chạy xong (ok / pending / fail), tối đa 10s.
-      await c.eval(`new Promise(res=>{const t0=Date.now();const root=document.getElementById('hvHeroDetailRoot');(function p(){const st=root.dataset.vcIdleFit||'';if(st==='ok'||st==='fail'||Date.now()-t0>10000)return res(st);setTimeout(p,120);})();})`);
+      // Chờ canvas CỦA TƯỚNG NÀY đo xong (canvas được tạo lại mỗi lần mở), tối đa 10s.
+      await c.eval(`new Promise(res=>{const t0=Date.now();const id=${JSON.stringify(id)};(function p(){const stage=document.querySelector('#hdBody > .hstage');const cv=stage&&stage.querySelector(':scope > canvas');const st=cv&&cv.dataset.vcIdleFit;if(stage&&stage.dataset.heroId===id&&st==='ok')return res('ok');if(Date.now()-t0>10000)return res(st||'');setTimeout(p,120);})();})`);
       const row = await c.eval(PROBE);
       rows.push({ heroId: id, ...row });
     } catch (e) {
