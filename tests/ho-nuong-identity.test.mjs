@@ -116,7 +116,9 @@ test('Hồ Nương: built dist serves the new name and regenerated roster portra
   const page = readFileSync(html, 'utf8');
   assert.match(page, /tich_dao:\{slug:'tich-dao',displayName:'Hồ Nương'/);
   assert.match(page, /name:'Hồ Nương',role:'Ảnh Sát Song Kiếm'/);
-  assert.doesNotMatch(page, /Tịch Dao/);
+  // Chỉ DỮ LIỆU hiển thị phải mang tên mới: tên cũ không được còn là chuỗi literal nào
+  // (comment kỹ thuật vẫn nhắc "Tịch Dao" khi nói về khung chi tiết chuẩn).
+  assert.doesNotMatch(page, /(['\"])Tịch Dao\1/);
   const detailRuntime = page.match(/function startTichDaoDetailIdle/);
   assert.ok(detailRuntime, 'detail idle runtime installed');
   assert.match(page, /idle-authored-'\+page\+'\.webp/);

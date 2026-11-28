@@ -53,20 +53,21 @@ test('L43-T4: stub lane loads runtime and build-static keeps the reserved import
   assert.match(inject, /src\/ui\/hero-detail-hall\.css/);
 });
 
-test('L43-T5: nine remaining showcases are dedicated 3D files, not menu-v3233', () => {
+test('L43-T5: no hero paints its own showcase - the shared reference frame is the only stage', () => {
   const ui = read('src/ui/hero-detail-hall-runtime.js');
   const hall = join(root, 'assets/ui/hero-detail/hero-detail-hall.jpg');
+  // Nền dùng chung vẫn còn nguyên.
   assert.equal(existsSync(hall), true);
   assert.ok(readFileSync(hall).length > 50000);
+  // Owner 2026-11-28: bỏ nền showcase riêng của từng tướng. Ảnh cũ vẫn nằm trong assets
+  // nhưng runtime KHÔNG được trỏ tới nữa, và phải chủ động gỡ nền cũ khỏi .hstage.
   for (const slug of SHOWCASE) {
-    const file = join(root, 'assets/ui/hero-detail/' + slug + '-showcase-bg.jpg');
-    assert.equal(existsSync(file), true, slug);
-    assert.ok(readFileSync(file).length > 50000, slug + ' too small');
-    assert.match(ui, new RegExp(slug.replace(/-/g, '-') + '-showcase-bg\\.jpg'));
+    assert.equal(existsSync(join(root, 'assets/ui/hero-detail/' + slug + '-showcase-bg.jpg')), true, slug + ' asset kept on disk');
+    assert.doesNotMatch(ui, new RegExp(slug + '-showcase-bg'), slug + ' must not be referenced');
   }
-  assert.match(ui, /lac_yen:/);
-  assert.match(ui, /to_diep:/);
-  assert.doesNotMatch(ui, /ong_hang_pho:/);
-  assert.doesNotMatch(ui, /luc_anh:/);
-  assert.doesNotMatch(ui, /thay_mo:/);
+  assert.doesNotMatch(ui, /lac_yen:/);
+  assert.doesNotMatch(ui, /to_diep:/);
+  assert.match(ui, /clearShowcase/);
+  assert.match(ui, /classList\.remove\?\.\('hv-depth-bg'\)/);
+  assert.match(ui, /removeProperty\?\.\('--hero-detail-bg'\)/);
 });
