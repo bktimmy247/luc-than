@@ -46,7 +46,16 @@
       el.style.setProperty('font-size', size.toFixed(2) + 'px', 'important');
     }
   };
-  const vcEnabled = id => Object.prototype.hasOwnProperty.call(VC_HERO_PROFILES, id);
+  // 2026-11-28 (owner): CHỈ MỘT giao diện chi tiết cho toàn bộ roster. Bảng VC_HERO_PROFILES ở trên
+  // chỉ còn là dữ liệu trình bày TUỲ CHỌN (nghề ngắn, idleH/footline, 3 icon skill, showcase);
+  // tướng không có entry vẫn vào đúng khung này, giá trị thiếu suy ra từ DATA.heroes/roster.
+  const vcProfile = id => VC_HERO_PROFILES[id] || {};
+  // Bộ icon skill cũ (assets/ui/skill-seals/<id>/<slot>.jpg) — 12 tướng đã có art riêng.
+  const VC_SKILL_SEAL_HEROES = Object.freeze([
+    'lac_yen', 'cung_thu_tre', 'co_dao_ganh_hoi', 'phong_tu', 'thuy_nuong_roi_nuoc',
+    'hong_lien_dao_nuong', 'thach_quyen', 'dinh_loi', 'to_diep', 'ong_hang_pho', 'luc_anh', 'thay_mo'
+  ]);
+  const vcEnabled = id => !!id && !!(typeof DATA !== 'undefined' && DATA.heroes && DATA.heroes[id]);
   const VC_ELEMENT_KEY = Object.freeze({ 'Hỏa': 'hoa', 'Thủy': 'thuy', 'Thổ': 'tho', 'Kim': 'kim', 'Mộc': 'moc' });
   const vcElementKey = id => {
     const he = DATA.heroes[id]?.he;
@@ -269,18 +278,43 @@
     const vcRoot = document.getElementById('hvHeroDetailRoot');
     vcRoot?.toggleAttribute('data-vc-layout', vcEnabled(id));
     if (vcRoot) {
+      const profile = vcProfile(id);
       if (vcEnabled(id)) {
         vcRoot.dataset.vcElement = vcElementKey(id);
-        vcRoot.style.setProperty('--vc-idle-shift-u', String(VC_HERO_PROFILES[id].idleShiftU || 0));
-        vcRoot.style.setProperty('--vc-idle-scale', String(VC_HERO_PROFILES[id].idleScale || 1));
+        vcRoot.style.setProperty('--vc-idle-shift-u', String(profile.idleShiftU || 0));
+        vcRoot.style.setProperty('--vc-idle-scale', String(profile.idleScale || 1));
         // Canvas riêng của từng tướng: ép vào khung sân khấu chung (cao theo % khung) để không lệch khi đổi cỡ màn hình.
-        vcRoot.style.setProperty('--vc-idle-shift-x-u', String(VC_HERO_PROFILES[id].idleShiftXU || 0));
-        if (VC_HERO_PROFILES[id].idleH) vcRoot.style.setProperty('--vc-idle-h', VC_HERO_PROFILES[id].idleH + '%');
+        vcRoot.style.setProperty('--vc-idle-shift-x-u', String(profile.idleShiftXU || 0));
+        if (profile.idleH) vcRoot.style.setProperty('--vc-idle-h', profile.idleH + '%');
         else vcRoot.style.removeProperty('--vc-idle-h');
       } else { delete vcRoot.dataset.vcElement; vcRoot.style.removeProperty('--vc-idle-shift-u'); vcRoot.style.removeProperty('--vc-idle-scale'); vcRoot.style.removeProperty('--vc-idle-h'); vcRoot.style.removeProperty('--vc-idle-shift-x-u'); }
     }
     const children = Array.from(body.children), stage = body.querySelector('.hstage');
     const oldTabs = body.querySelector('.hero-art-tabs');
+    // Tướng chưa có canvas chuyển động (art role tĩnh, tướng legacy): vẫn render trong CÙNG khung
+    // 9:16 bằng canvas tĩnh vẽ ảnh master/role-art, để mọi tướng đi chung một đường render.
+    if (vcEnabled(id) && stage && !stage.querySelector('canvas')) {
+      const stillSrc = typeof portraitSrc === 'function' ? (portraitSrc(id, 'master') || portraitSrc(id, 'card') || '') : '';
+      if (stillSrc) {
+        const still = document.createElement('canvas');
+        still.id = 'hvStaticDetailIdle';
+        still.width = 480; still.height = 440;
+        still.className = 'hv-static-idle';
+        still.setAttribute('aria-label', (DATA.heroes[id]?.name || 'Tướng') + ' idle');
+        const stillContext = still.getContext('2d');
+        const stillArt = new Image();
+        stillArt.decoding = 'async';
+        stillArt.onload = () => {
+          if (!still.isConnected || !stillArt.naturalWidth) return;
+          const fit = Math.min(480 / stillArt.naturalWidth, 440 / stillArt.naturalHeight);
+          const drawW = stillArt.naturalWidth * fit, drawH = stillArt.naturalHeight * fit;
+          stillContext.clearRect(0, 0, 480, 440);
+          stillContext.drawImage(stillArt, (480 - drawW) / 2, 440 - drawH, drawW, drawH);
+        };
+        stillArt.src = stillSrc;
+        stage.append(still);
+      }
+    }
     const skills = children.filter(node => node.matches('.skillbox'));
     if (vcEnabled(id)) {
       // Player-facing wording; retain levels, costs, limits and counterplay.
@@ -466,7 +500,7 @@
       if (power) {
         const row = document.createElement('div'); row.className = 'vc-power-row';
         const role = document.createElement('span'); role.className = 'vc-role';
-        role.textContent = VC_HERO_PROFILES[id]?.job || hero.role || '';
+        role.textContent = vcProfile(id).job || hero.role || '';
         role.title = hero.role || '';
         setTimeout(() => vcFitText(role), 0);
         const value = document.createElement('span'); value.className = 'vc-power';
@@ -511,7 +545,7 @@
       for (const seal of shortcuts.querySelectorAll('.hv-scene-skill-seal')) {
         const slot = seal.closest('.hv-scene-skill')?.dataset.skillSlot;
         if (!['basic', 'ultimate', 'passive'].includes(slot)) continue;
-        const skillArt = VC_HERO_PROFILES[id]?.skillIcons;
+        const skillArt = vcProfile(id).skillIcons;
         if (skillArt === 'reference-v3') { seal.textContent = ''; seal.append(iconImg(slot)); seal.classList.add('has-art'); }
         // Mỗi tướng dùng icon riêng của mình, không bao giờ mượn icon Bạch Diện.
         else if (skillArt && skillArt[slot]) {
@@ -521,6 +555,15 @@
           img.decoding = 'async';
           seal.replaceChildren(img);
           seal.classList.remove('vc-native-skill');
+          seal.classList.add('has-art');
+        } else if (VC_SKILL_SEAL_HEROES.includes(id)) {
+          // Bộ icon riêng đã ship cho 12 tướng (assets/ui/skill-seals) — dùng ảnh, không dùng ấn chữ.
+          const img = document.createElement('img');
+          img.src = 'assets/ui/skill-seals/' + id + '/' + slot + '.jpg';
+          img.alt = '';
+          img.decoding = 'async';
+          seal.replaceChildren(img);
+          seal.classList.remove('vc-letter-seal', 'vc-native-skill');
           seal.classList.add('has-art');
         } else {
           // Chưa có icon riêng: ấn chữ đầu tên kỹ năng (tạm thời, KHÔNG dùng emoji).
@@ -758,7 +801,7 @@
       profileArt.alt = '';
       const profileText = vcNode('div', 'vc-profile-text');
       profileText.append(vcNode('h3', '', String(hero.name || '').split(' — ')[0]),
-        vcNode('p', '', (VC_HERO_PROFILES[id]?.job || '') + ' · ' + (element?.textContent || '')),
+        vcNode('p', '', (vcProfile(id).job || hero.role || '') + ' · ' + (element?.textContent || '')),
         vcNode('p', 'vc-profile-stars', '★'.repeat(countStars)));
       profileCopy.append(profileArt, profileText);
       const quote = stage.querySelector('.hsepi');
