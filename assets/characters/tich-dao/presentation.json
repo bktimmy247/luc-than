@@ -3,42 +3,42 @@
   "heroId": "hero_splus_tich_dao",
   "aliases": [
     "tich-dao",
-    "tich_dao",
-    "hero_splus_tich_dao"
+    "hero_splus_tich_dao",
+    "tich_dao"
   ],
-  "referenceBodyHeight": 423,
+  "referenceBodyHeight": 200,
   "footOffsetY": 0,
   "registration": "source-body",
   "clips": {
-    "basic": {
-      "bodyHeight": 350,
-      "footX": 240,
-      "footY": 440
-    },
-    "ultimate": {
-      "bodyHeight": 328,
-      "footX": 240,
-      "footY": 440
-    },
-    "hit": {
-      "bodyHeight": 424,
-      "footX": 240,
-      "footY": 440
+    "idle": {
+      "bodyHeight": 200,
+      "footX": 120,
+      "footY": 199.7
     },
     "run": {
-      "bodyHeight": 412,
-      "footX": 240,
-      "footY": 440
+      "bodyHeight": 200,
+      "footX": 120,
+      "footY": 199.7
+    },
+    "basic": {
+      "bodyHeight": 200,
+      "footX": 228,
+      "footY": 199.7
+    },
+    "ultimate": {
+      "bodyHeight": 200,
+      "footX": 232,
+      "footY": 199.7
+    },
+    "hit": {
+      "bodyHeight": 200,
+      "footX": 120,
+      "footY": 199.7
     },
     "fall-die": {
-      "bodyHeight": 354,
-      "footX": 240,
-      "footY": 440
-    },
-    "standing": {
-      "bodyHeight": 423,
-      "footX": 240,
-      "footY": 440
+      "bodyHeight": 200,
+      "footX": 120,
+      "footY": 199.7
     },
     "idle-authored-0": {
       "bodyHeight": 423,
@@ -59,20 +59,22 @@
       "bodyHeight": 423,
       "footX": 240,
       "footY": 440
+    },
+    "standing": {
+      "bodyHeight": 423,
+      "footX": 240,
+      "footY": 440
     }
   },
   "vfxClips": [
     "vanish",
     "appear",
-    "rain"
+    "rain",
+    "mist"
   ],
   "states": {
     "idle": [
-      "idle-authored-0",
-      "idle-authored-1",
-      "idle-authored-2",
-      "idle-authored-3",
-      "standing"
+      "idle"
     ],
     "attack": [
       "basic"
@@ -81,5 +83,6 @@
       "ultimate"
     ]
   },
-  "evidence": "runtime-meta.json records content.frameHeightPx for each authored clip; standing and idle use the 423px reference body. The existing paint owner uses the fixed 480x440 bottom-center anchor. These are clip-wide registrations, preserving crouch, fall and vanish phases without per-frame fitting."
+  "evidence": "Uniform-framed six-state pack 20261127-192239: one shared scale for every state; body 400px / foot line 399.332px measured from idle alpha at full cell, x0.5. Owner-approved 2026-11-27 stature multiplier 1.5x to match Bạch Diện body.",
+  "battleScale": 1.5
 }

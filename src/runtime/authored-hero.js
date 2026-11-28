@@ -135,6 +135,11 @@ function authoredCloneTargets(u){
 // 1 = paint after every normal unit (front layer). Opt-in per hero through battle.drawOnTop, and only while that
 // hero is actually performing, so idle positioning keeps the normal depth order.
 function authoredDrawPriority(u){
+ // Legacy Tịch Dao uses its own runtime but must still render over the target while lunging.
+ if(typeof isTichDao==='function'&&isTichDao(u)&&u._tichDaoAction){
+  const k=u._tichDaoAction.action;
+  return (k==='basic'||k==='ultimate')?1:0;
+ }
  const def=authoredDef(u);
  if(!def||def.battle?.drawOnTop!==true)return 0;
  const m=authoredMotions.get(u.id);
