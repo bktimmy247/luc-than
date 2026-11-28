@@ -10,30 +10,29 @@
   // skillIcons null = chưa có icon -> ấn chữ tạm (chờ bộ icon AI owner duyệt).
   const VC_HERO_PROFILES = Object.freeze({
     bach_dien: { job: 'Sát thủ phép', skillIcons: 'reference-v3' },
-    be_an: { idleH: 55.07, idleShiftU: -27, job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/be-an-basic.webp', ultimate: 'assets/ui/skills/be-an-ultimate.webp', passive: 'assets/ui/skills/be-an-passive.webp' } },
+    be_an: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/be-an-basic.webp', ultimate: 'assets/ui/skills/be-an-ultimate.webp', passive: 'assets/ui/skills/be-an-passive.webp' } },
     co_nuong: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/co-nuong-basic.webp', ultimate: 'assets/ui/skills/co-nuong-ultimate.webp', passive: 'assets/ui/skills/co-nuong-passive.webp' } },
-    dinh_loi: { idleH: 43.27, idleShiftU: 73, job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/dinh-loi-basic.webp', ultimate: 'assets/ui/skills/dinh-loi-ultimate.webp', passive: 'assets/ui/skills/dinh-loi-passive.webp' } },
-    // Hậu Thổ Địa Mẫu: detail cell 480x440, foot line 393.13px (89.35% cell) -> idleShiftU 79 in the
-    // 740.35px-tall 9:16 idle box; idleH is the figure's share of the 1536 artboard. Canary icons are
-    // cut from her own authored basic/ultimate clips until owner art arrives.
-    hau_tho_dia_mau: { idleH: 43.06, idleShiftU: 79, job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/hau-tho-dia-mau-basic.webp', ultimate: 'assets/ui/skills/hau-tho-dia-mau-ultimate.webp', passive: 'assets/ui/skills/hau-tho-dia-mau-passive.webp' } },
-    hong_thuong: { idleH: 62.02, idleShiftU: -203, job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/hong-thuong-basic.webp', ultimate: 'assets/ui/skills/hong-thuong-ultimate.webp', passive: 'assets/ui/skills/hong-thuong-passive.webp' } },
-    khaos: { idleShiftU: 66, job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/khaos-basic.webp', ultimate: 'assets/ui/skills/khaos-ultimate.webp', passive: 'assets/ui/skills/khaos-passive.webp' } },
-    ky_van: { idleShiftXU: 0, idleH: 48.7, idleShiftU: 0, job: 'Lôi Châm Sư', skillIcons: { basic: 'assets/ui/skills/ky-van-basic.webp', ultimate: 'assets/ui/skills/ky-van-ultimate.webp', passive: 'assets/ui/skills/ky-van-passive.webp' } },
+    dinh_loi: { job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/dinh-loi-basic.webp', ultimate: 'assets/ui/skills/dinh-loi-ultimate.webp', passive: 'assets/ui/skills/dinh-loi-passive.webp' } },
+    // Hậu Thổ Địa Mẫu: icon 3 kỹ năng cắt từ chính clip authored của cô ấy (khung nhân vật
+    // do hero-detail-idle-fit.js đo từ atlas, không khai tay trong bảng này).
+    hau_tho_dia_mau: { job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/hau-tho-dia-mau-basic.webp', ultimate: 'assets/ui/skills/hau-tho-dia-mau-ultimate.webp', passive: 'assets/ui/skills/hau-tho-dia-mau-passive.webp' } },
+    hong_thuong: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/hong-thuong-basic.webp', ultimate: 'assets/ui/skills/hong-thuong-ultimate.webp', passive: 'assets/ui/skills/hong-thuong-passive.webp' } },
+    khaos: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/khaos-basic.webp', ultimate: 'assets/ui/skills/khaos-ultimate.webp', passive: 'assets/ui/skills/khaos-passive.webp' } },
+    ky_van: { job: 'Lôi Châm Sư', skillIcons: { basic: 'assets/ui/skills/ky-van-basic.webp', ultimate: 'assets/ui/skills/ky-van-ultimate.webp', passive: 'assets/ui/skills/ky-van-passive.webp' } },
     lang_chan: { job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/lang-chan-basic.webp', ultimate: 'assets/ui/skills/lang-chan-ultimate.webp', passive: 'assets/ui/skills/lang-chan-passive.webp' } },
-    lang_nguyet: { idleShiftU: 202, job: 'Xạ thủ', skillIcons: { basic: 'assets/ui/skills/lang-nguyet-basic.webp', ultimate: 'assets/ui/skills/lang-nguyet-ultimate.webp', passive: 'assets/ui/skills/lang-nguyet-passive.webp' } },
-    lang_tieu: { idleShiftU: 47, job: 'Xạ thủ', skillIcons: { basic: 'assets/ui/skills/lang-tieu-basic.webp', ultimate: 'assets/ui/skills/lang-tieu-ultimate.webp', passive: 'assets/ui/skills/lang-tieu-passive.webp' } },
-    lang_van: { idleShiftU: 51, job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/lang-van-basic.webp', ultimate: 'assets/ui/skills/lang-van-ultimate.webp', passive: 'assets/ui/skills/lang-van-passive.webp' } },
-    linh_dong: { idleH: 38.94, idleShiftU: 150, job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/linh-dong-basic.webp', ultimate: 'assets/ui/skills/linh-dong-ultimate.webp', passive: 'assets/ui/skills/linh-dong-passive.webp' } },
-    luc_anh: { idleH: 37.5, idleShiftU: 213, job: 'Huyền thuật sư', skillIcons: { basic: 'assets/ui/skills/luc-anh-basic.webp', ultimate: 'assets/ui/skills/luc-anh-ultimate.webp', passive: 'assets/ui/skills/luc-anh-passive.webp' } },
-    nguyet_diep: { idleShiftU: 49, job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/nguyet-diep-basic.webp', ultimate: 'assets/ui/skills/nguyet-diep-ultimate.webp', passive: 'assets/ui/skills/nguyet-diep-passive.webp' } },
+    lang_nguyet: { job: 'Xạ thủ', skillIcons: { basic: 'assets/ui/skills/lang-nguyet-basic.webp', ultimate: 'assets/ui/skills/lang-nguyet-ultimate.webp', passive: 'assets/ui/skills/lang-nguyet-passive.webp' } },
+    lang_tieu: { job: 'Xạ thủ', skillIcons: { basic: 'assets/ui/skills/lang-tieu-basic.webp', ultimate: 'assets/ui/skills/lang-tieu-ultimate.webp', passive: 'assets/ui/skills/lang-tieu-passive.webp' } },
+    lang_van: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/lang-van-basic.webp', ultimate: 'assets/ui/skills/lang-van-ultimate.webp', passive: 'assets/ui/skills/lang-van-passive.webp' } },
+    linh_dong: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/linh-dong-basic.webp', ultimate: 'assets/ui/skills/linh-dong-ultimate.webp', passive: 'assets/ui/skills/linh-dong-passive.webp' } },
+    luc_anh: { job: 'Huyền thuật sư', skillIcons: { basic: 'assets/ui/skills/luc-anh-basic.webp', ultimate: 'assets/ui/skills/luc-anh-ultimate.webp', passive: 'assets/ui/skills/luc-anh-passive.webp' } },
+    nguyet_diep: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/nguyet-diep-basic.webp', ultimate: 'assets/ui/skills/nguyet-diep-ultimate.webp', passive: 'assets/ui/skills/nguyet-diep-passive.webp' } },
     ong_hang_pho: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/ong-pho-basic.webp', ultimate: 'assets/ui/skills/ong-pho-ultimate.webp', passive: 'assets/ui/skills/ong-pho-passive.webp' } },
-    thay_mo: { idleH: 43.27, idleShiftU: 72, job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/thay-mo-basic.webp', ultimate: 'assets/ui/skills/thay-mo-ultimate.webp', passive: 'assets/ui/skills/thay-mo-passive.webp' } },
-    tich_dao: { idleH: 57.98, idleShiftU: -154, job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/tich-dao-basic.webp', ultimate: 'assets/ui/skills/tich-dao-ultimate.webp', passive: 'assets/ui/skills/tich-dao-passive.webp' } },
-    tieu_linh: { idleShiftU: 65, job: 'Hỗ trợ', skillIcons: { basic: 'assets/ui/skills/tieu-linh-basic.webp', ultimate: 'assets/ui/skills/tieu-linh-ultimate.webp', passive: 'assets/ui/skills/tieu-linh-passive.webp' } },
-    tieu_phong: { idleShiftXU: 0, idleH: 48.7, idleShiftU: 0, job: 'Ngự Phong', skillIcons: { basic: 'assets/ui/skills/tieu-phong-basic.webp', ultimate: 'assets/ui/skills/tieu-phong-ultimate.webp', passive: 'assets/ui/skills/tieu-phong-passive.webp' } },
-    tinh_mac: { idleShiftU: 38, job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/tinh-mac-basic.webp', ultimate: 'assets/ui/skills/tinh-mac-ultimate.webp', passive: 'assets/ui/skills/tinh-mac-passive.webp' } },
-    van_phong: { idleShiftU: 131, job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/van-phong-basic.webp', ultimate: 'assets/ui/skills/van-phong-ultimate.webp', passive: 'assets/ui/skills/van-phong-passive.webp' } }
+    thay_mo: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/thay-mo-basic.webp', ultimate: 'assets/ui/skills/thay-mo-ultimate.webp', passive: 'assets/ui/skills/thay-mo-passive.webp' } },
+    tich_dao: { job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/tich-dao-basic.webp', ultimate: 'assets/ui/skills/tich-dao-ultimate.webp', passive: 'assets/ui/skills/tich-dao-passive.webp' } },
+    tieu_linh: { job: 'Hỗ trợ', skillIcons: { basic: 'assets/ui/skills/tieu-linh-basic.webp', ultimate: 'assets/ui/skills/tieu-linh-ultimate.webp', passive: 'assets/ui/skills/tieu-linh-passive.webp' } },
+    tieu_phong: { job: 'Ngự Phong', skillIcons: { basic: 'assets/ui/skills/tieu-phong-basic.webp', ultimate: 'assets/ui/skills/tieu-phong-ultimate.webp', passive: 'assets/ui/skills/tieu-phong-passive.webp' } },
+    tinh_mac: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/tinh-mac-basic.webp', ultimate: 'assets/ui/skills/tinh-mac-ultimate.webp', passive: 'assets/ui/skills/tinh-mac-passive.webp' } },
+    van_phong: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/van-phong-basic.webp', ultimate: 'assets/ui/skills/van-phong-ultimate.webp', passive: 'assets/ui/skills/van-phong-passive.webp' } }
   });
   // Co chữ cho vừa khung: giữ một dòng, giảm cỡ chữ tới tối đa 55% thay vì xuống dòng/cắt chữ.
   const vcFitText = el => {
@@ -47,8 +46,8 @@
     }
   };
   // 2026-11-28 (owner): CHỈ MỘT giao diện chi tiết cho toàn bộ roster. Bảng VC_HERO_PROFILES ở trên
-  // chỉ còn là dữ liệu trình bày TUỲ CHỌN (nghề ngắn, idleH/footline, 3 icon skill, showcase);
-  // tướng không có entry vẫn vào đúng khung này, giá trị thiếu suy ra từ DATA.heroes/roster.
+  // chỉ còn là dữ liệu trình bày TUỲ CHỌN (nghề ngắn, 3 icon skill);
+  // khung nhân vật do hero-detail-idle-fit.js đo từ atlas — không tướng nào có idleH riêng.
   const vcProfile = id => VC_HERO_PROFILES[id] || {};
   // Bộ icon skill cũ (assets/ui/skill-seals/<id>/<slot>.jpg) — 12 tướng đã có art riêng.
   const VC_SKILL_SEAL_HEROES = Object.freeze([
@@ -281,13 +280,14 @@
       const profile = vcProfile(id);
       if (vcEnabled(id)) {
         vcRoot.dataset.vcElement = vcElementKey(id);
-        vcRoot.style.setProperty('--vc-idle-shift-u', String(profile.idleShiftU || 0));
         vcRoot.style.setProperty('--vc-idle-scale', String(profile.idleScale || 1));
-        // Canvas riêng của từng tướng: ép vào khung sân khấu chung (cao theo % khung) để không lệch khi đổi cỡ màn hình.
-        vcRoot.style.setProperty('--vc-idle-shift-x-u', String(profile.idleShiftXU || 0));
-        if (profile.idleH) vcRoot.style.setProperty('--vc-idle-h', profile.idleH + '%');
-        else vcRoot.style.removeProperty('--vc-idle-h');
-      } else { delete vcRoot.dataset.vcElement; vcRoot.style.removeProperty('--vc-idle-shift-u'); vcRoot.style.removeProperty('--vc-idle-scale'); vcRoot.style.removeProperty('--vc-idle-h'); vcRoot.style.removeProperty('--vc-idle-shift-x-u'); }
+        // Khung nhân vật (cao/rộng/chân) KHÔNG lấy từ bảng profile nữa: hero-detail-idle-fit.js
+        // đo alpha của atlas (footline + chiều cao hình) rồi ghi --vc-idle-h/--vc-idle-shift-u,
+        // nên mọi tướng dùng đúng khung của Tịch Dao, không tướng nào có số cứng riêng.
+        vcRoot.style.removeProperty('--vc-idle-h');
+        vcRoot.style.removeProperty('--vc-idle-shift-u');
+        vcRoot.style.removeProperty('--vc-idle-shift-x-u');
+      } else { delete vcRoot.dataset.vcElement; vcRoot.style.removeProperty('--vc-idle-scale'); vcRoot.style.removeProperty('--vc-idle-h'); vcRoot.style.removeProperty('--vc-idle-shift-u'); vcRoot.style.removeProperty('--vc-idle-shift-x-u'); }
     }
     const children = Array.from(body.children), stage = body.querySelector('.hstage');
     const oldTabs = body.querySelector('.hero-art-tabs');

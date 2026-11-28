@@ -8,7 +8,6 @@
 #hvHeroDetailRoot[data-vc-layout] #hdBody>.hstage{display:flex!important;position:relative;flex-direction:column;align-items:center;min-height:0!important;width:calc(100% + 20px);margin:0 -10px!important;padding:12px 12px 10px!important;box-sizing:border-box;border:0!important;border-radius:0!important;box-shadow:none!important;background:linear-gradient(0deg,#392719 0%,transparent 35%),url('assets/ui/hero-detail/vo-cac-pavilion-v1.webp') center/cover no-repeat!important;isolation:isolate}
 #hvHeroDetailRoot[data-vc-layout] .hstage::before,#hvHeroDetailRoot[data-vc-layout] .hstage::after{content:none!important}
 #hvHeroDetailRoot[data-vc-layout] .hstage .hsava{display:none!important}
-#hvHeroDetailRoot[data-vc-layout] #bachDienDetailIdle{position:static!important;transform:none!important;width:min(240px,64vw)!important;height:auto!important;aspect-ratio:1;flex-shrink:0;margin:0 auto!important;order:1;filter:drop-shadow(0 8px 5px #281b1640)}
 #hvHeroDetailRoot[data-vc-layout] .hsrar{position:absolute!important;top:10px;left:10px;order:0;align-self:flex-start;margin:0!important;padding:5px 9px;border-radius:9px;background:#342515df;color:#ffd578;font-size:18px;z-index:1}
 #hvHeroDetailRoot[data-vc-layout] .hsnm{display:none;order:2;font:700 22px/1.2 Georgia,serif!important;color:#fff3ce!important;text-shadow:0 2px 3px #24170d;margin:0!important}
 #hvHeroDetailRoot[data-vc-layout] .hsepi{order:3;color:#fff0d3!important;font-size:12px;line-height:1.5;margin:4px 0;text-shadow:0 1px 3px #24170d}
@@ -42,11 +41,10 @@
 #hvHeroDetailRoot[data-vc-layout] button:disabled{opacity:.55;cursor:not-allowed}
 #hvHeroDetailRoot[data-vc-layout] button:focus-visible{outline:3px solid #51b9a2;outline-offset:2px}
 #hvHeroDetailRoot[data-vc-layout] button:active:not(:disabled){filter:brightness(1.12)}
-@media(min-width:760px){#hvHeroDetailRoot[data-vc-layout] #hdBody{max-width:620px}#hvHeroDetailRoot[data-vc-layout] #bachDienDetailIdle{width:260px!important}}
+@media(min-width:760px){#hvHeroDetailRoot[data-vc-layout] #hdBody{max-width:620px}}
 
 /* The shipping manifest selects this canvas before the legacy Bach Dien one.
    Keep its authored cell ratio and clock; constrain only the CSS display box. */
-#hvHeroDetailRoot[data-vc-layout] #authoredDetailIdle{position:static!important;transform:none!important;display:block!important;order:1;width:min(240px,64vw)!important;height:auto!important;aspect-ratio:var(--authored-idle-ar,480/440);flex-shrink:0;margin:18px auto 0!important;padding:0!important;object-fit:contain;border:0;filter:drop-shadow(0 7px 5px #281b1630)}
 #hvHeroDetailRoot[data-vc-layout] .btn::after{content:none!important;display:none!important}
 #hvHeroDetailRoot[data-vc-layout] .hv-detail-panel{scroll-margin-top:72px;scroll-margin-bottom:140px}
 #hvHeroDetailRoot[data-vc-layout] .skillbox .sn{font-size:14px;line-height:1.4}
@@ -54,7 +52,7 @@
 #hvHeroDetailRoot[data-vc-layout] .medalrow .medal{width:52px;height:52px;justify-self:center;aspect-ratio:auto}
 #hvHeroDetailRoot[data-vc-layout] .hv-scene-skill{min-height:52px;flex-direction:row;font-size:11px}
 #hvHeroDetailRoot[data-vc-layout] .hv-scene-skill-seal{width:24px;height:24px;flex-shrink:0;font-size:16px}
-@media(max-height:740px){#hvHeroDetailRoot[data-vc-layout] #authoredDetailIdle{width:min(205px,60vw)!important}#hvHeroDetailRoot[data-vc-layout] .hsepi{font-size:11px}}
+@media(max-height:740px){#hvHeroDetailRoot[data-vc-layout] .hsepi{font-size:11px}}
 
 /* ===== Owner-locked layout, 26 Oct (chat mock "Bạch Diện"), rev 2 =====
    Proportions taken from the mock (1200px tall): body head ~8%, feet ~54%,
@@ -69,7 +67,6 @@
 #hvHeroDetailRoot[data-vc-layout] .hv-hd-stage{padding:0!important;min-height:0!important}
 #hvHeroDetailRoot[data-vc-layout] #hdBody{display:flex!important;flex-direction:column;gap:clamp(4px,.9dvh,10px)!important;max-width:520px;min-height:100%!important;padding:0 10px max(8px,env(safe-area-inset-bottom))!important;background:none!important}
 #hvHeroDetailRoot[data-vc-layout] #hdBody>.hstage{order:0;flex:1 0 auto;min-height:0!important;padding:clamp(50px,7.5dvh,70px) 0 0!important;margin:0 -10px!important;width:calc(100% + 20px);justify-content:flex-end;background:none!important;overflow:hidden}
-#hvHeroDetailRoot[data-vc-layout] #authoredDetailIdle{width:min(98vw,calc(43dvh * 480 / 440),480px)!important;margin:0 auto -1.5dvh!important}
 #hvHeroDetailRoot[data-vc-layout] .hsrar{position:absolute!important;top:calc(env(safe-area-inset-top) + 50px)!important;left:68px!important;padding:0!important;background:none!important;display:flex;align-items:center;gap:8px;z-index:21}
 #hvHeroDetailRoot[data-vc-layout] .hsrar .rar{padding:2px 9px;border-radius:5px;background:linear-gradient(#ffe48f,#e0a636)!important;color:#4a2a08;font:800 13px/1.35 system-ui;box-shadow:0 1px 0 #7a4d12}
 #hvHeroDetailRoot[data-vc-layout] .hsrar .stars{color:#ffd451;font-size:19px;letter-spacing:1px;text-shadow:0 1px 2px #000a}
@@ -144,12 +141,10 @@
 #hvHeroDetailRoot[data-vc-layout] #hdBody{display:block!important;position:relative;width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;padding:0!important;margin:0!important;overflow:visible}
 #hvHeroDetailRoot[data-vc-layout] #hdBody>.hstage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;display:block!important;overflow:visible;background:none!important}
 #hvHeroDetailRoot[data-vc-layout] .hv-hd-top{position:absolute!important;left:50%!important;right:auto;top:calc((100% - var(--vc-h)) / 2)!important;transform:translateX(-50%);width:var(--vc-w)!important;max-width:none!important;height:calc(120 * var(--vc-u));padding:0!important;margin:0!important;display:block!important}
-#hvHeroDetailRoot[data-vc-layout] .hv-hd-top b{position:absolute;left:15.28%;top:calc(27 * var(--vc-u));width:25.93%;height:calc(57 * var(--vc-u));color:transparent!important;text-shadow:none!important;background:url('assets/ui/hero-detail/reference-v3/title.png') center/100% 100% no-repeat;font-size:0}
+#hvHeroDetailRoot[data-vc-layout] .hv-hd-top b{position:absolute;left:15.28%;top:calc(27 * var(--vc-u));width:25.93%;height:calc(57 * var(--vc-u));background:none!important;color:#fff0c7!important;font-size:calc(34 * var(--vc-u))!important;text-shadow:0 2px 4px #130b08!important;display:flex;align-items:center;justify-content:center}
 #hvHeroDetailRoot[data-vc-layout] .hv-hd-back{position:absolute;left:3.59%;top:calc(33 * var(--vc-u));width:calc(67 * var(--vc-u));height:calc(67 * var(--vc-u));min-width:0;min-height:0;flex:none;border:0!important;box-shadow:none!important;border-radius:0!important;background:url('assets/ui/hero-detail/reference-v3/back.png') center/contain no-repeat!important;color:transparent!important}
 #hvHeroDetailRoot[data-vc-layout] .hv-hd-back::before,#hvHeroDetailRoot[data-vc-layout] .hv-scene-arrow::before{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
-#hvHeroDetailRoot[data-vc-layout] #authoredDetailIdle,#hvHeroDetailRoot[data-vc-layout] #bachDienDetailIdle{position:absolute!important;left:50%!important;top:8.1%!important;transform:translateX(-50%)!important;height:47.2%!important;width:auto!important;max-width:none!important;aspect-ratio:480/440!important;margin:0!important;filter:drop-shadow(0 4px 3px #271b1640)}
 /* Tướng art tĩnh (không có canvas chuyển động): canvas vẽ ảnh master trong CÙNG khung với authored idle. */
-#hvHeroDetailRoot[data-vc-layout] #hvStaticDetailIdle{position:absolute!important;left:50%!important;top:8.1%!important;transform:translateX(-50%)!important;height:47.2%!important;width:auto!important;max-width:none!important;aspect-ratio:480/440!important;margin:0!important;filter:drop-shadow(0 4px 3px #271b1640)}
 #hvHeroDetailRoot[data-vc-layout] .hsrar{left:15.74%!important;top:5.6%!important;height:2.2%;gap:calc(14 * var(--vc-u));z-index:21}
 #hvHeroDetailRoot[data-vc-layout] .hsrar .rar{font-size:calc(25 * var(--vc-u));line-height:1.15;padding:0 calc(11 * var(--vc-u));border-radius:calc(8 * var(--vc-u))}
 #hvHeroDetailRoot[data-vc-layout] .hsrar .stars{display:flex;gap:calc(3 * var(--vc-u));font-size:0;line-height:1}
@@ -205,7 +200,6 @@
 /* Enlarge the small reference toggle upward, away from the Upgrade hit area. */
 #hvHeroDetailRoot[data-vc-layout] .vc-mode-btn::after{top:auto;bottom:0;transform:none}
 /* Authored cell has transparent margins: align its visible head/boot landmarks. */
-#hvHeroDetailRoot[data-vc-layout] #authoredDetailIdle,#hvHeroDetailRoot[data-vc-layout] #bachDienDetailIdle{top:7.6%!important;height:48.2%!important}
 
 /* The level rim may overflow its fixed stat track equally above/below, not grow it downward.
    Silver has its own backing; the 19px reference gap separates it from the count selector. */
@@ -216,28 +210,14 @@
 
 /* Lang Chan shares the exact Bach Dien reference-v3 artboard and background.
    Keep hero-specific text live rather than showing baked Bach Dien labels. */
-#hvHeroDetailRoot[data-vc-layout]:not([data-hero-id="bach_dien"]) .hv-hd-top b{background:none!important;color:#fff0c7!important;font-size:calc(34 * var(--vc-u))!important;text-shadow:0 2px 4px #130b08!important;display:flex;align-items:center;justify-content:center}
-#hvHeroDetailRoot[data-vc-layout]:not([data-hero-id="bach_dien"]) .hshe{background:linear-gradient(#143e48,#0b2434)!important;color:#e1faff!important;font-size:calc(24 * var(--vc-u))!important;display:flex;align-items:center;justify-content:center;border:1px solid #c6a873!important;border-radius:calc(12 * var(--vc-u))!important}
-#hvHeroDetailRoot[data-vc-layout]:not([data-hero-id="bach_dien"]) .vc-role{background:linear-gradient(#473221,#241710)!important;color:#fff0c7!important;font-size:calc(22 * var(--vc-u))!important;display:flex;align-items:center;justify-content:center;border:1px solid #b18c58!important;border-radius:calc(12 * var(--vc-u))!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hvHeroDetailRoot[data-hero-id="lang_chan"] #authoredDetailIdle{top:calc(8.1% + 0.7 * var(--vc-u))!important}
+#hvHeroDetailRoot[data-vc-layout] .hshe{background:linear-gradient(#143e48,#0b2434)!important;color:#e1faff!important;font-size:calc(24 * var(--vc-u))!important;display:flex;align-items:center;justify-content:center;border:1px solid #c6a873!important;border-radius:calc(12 * var(--vc-u))!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-role{background:linear-gradient(#473221,#241710)!important;color:#fff0c7!important;font-size:calc(22 * var(--vc-u))!important;display:flex;align-items:center;justify-content:center;border:1px solid #b18c58!important;border-radius:calc(12 * var(--vc-u))!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 /* Do not reuse Bạch Diện's three skill paintings for Lăng Chân. */
-#hvHeroDetailRoot[data-vc-layout]:not([data-hero-id="bach_dien"]) .hv-scene-skill-seal.vc-native-skill{display:flex!important;align-items:center;justify-content:center;font-size:calc(65 * var(--vc-u))!important;color:#d5faff!important;text-shadow:0 2px 6px #001f32;background:radial-gradient(circle,#205e78,#102735 70%,#080f19)!important;border:calc(4 * var(--vc-u)) solid #b69b69!important;border-radius:50%!important;box-sizing:border-box}
+#hvHeroDetailRoot[data-vc-layout] .hv-scene-skill-seal.vc-native-skill{display:flex!important;align-items:center;justify-content:center;font-size:calc(65 * var(--vc-u))!important;color:#d5faff!important;text-shadow:0 2px 6px #001f32;background:radial-gradient(circle,#205e78,#102735 70%,#080f19)!important;border:calc(4 * var(--vc-u)) solid #b69b69!important;border-radius:50%!important;box-sizing:border-box}
 
-/* Lang Chan: restore color separation on the large profile-only idle canvas.
-   Keep the authored 30-frame atlas, DPR rendering, transparency and anchors intact.
-   This is tonal tuning, not a replacement for higher-resolution source pixels. */
-#hvHeroDetailRoot[data-hero-id="lang_chan"] #authoredDetailIdle{
-  filter:brightness(1.065) contrast(1.11) saturate(1.20) drop-shadow(0 4px 3px #271b1640)!important;
-}
-
-/* Lang Chan parity: anchor the entire animated canvas lower so its magic-circle
-   foot line meets the wooden dais, rather than moving only one static frame. */
-#hvHeroDetailRoot[data-hero-id="lang_chan"] #authoredDetailIdle{
-  top:calc(8.1% + 5.2%)!important;
-}
 /* Khung Hệ sạch (đã xoá chữ in sẵn "Hệ Hỏa") + huy hiệu theo đúng hệ của tướng; chữ hệ sống. */
-#hvHeroDetailRoot[data-vc-layout]:not([data-hero-id="bach_dien"]) .hshe{
+#hvHeroDetailRoot[data-vc-layout] .hshe{
   background:var(--vc-elem-medal, none) left 0.6% center / 35.8% 97% no-repeat,
     url('assets/ui/hero-detail/reference-v3/element-frame.png') center/100% 100% no-repeat!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;
@@ -246,7 +226,7 @@
   text-shadow:0 1px 3px #061b25,0 0 3px #061b25!important;
 }
 /* Khung Nghề sạch (đã xoá chữ in sẵn "Sát thủ phép"), chữ nghề ngắn lấy từ manifest. */
-#hvHeroDetailRoot[data-vc-layout]:not([data-hero-id="bach_dien"]) .vc-role{
+#hvHeroDetailRoot[data-vc-layout] .vc-role{
   background:url('assets/ui/hero-detail/reference-v3/role-frame.png') center/100% 100% no-repeat!important;
   border:0!important;border-radius:0!important;box-shadow:none!important;
   padding:0 calc(8 * var(--vc-u)) 0 calc(58 * var(--vc-u))!important;box-sizing:border-box;
@@ -293,14 +273,14 @@
 #hvHeroDetailRoot[data-vc-layout] .hstage > canvas{
   scale:var(--vc-idle-scale,1);transform-origin:50% 92%}
 
-/* Canvas idle riêng của từng tướng (beAnDetailIdle, kyVanDetailIdle, canvas không id…): đặt vào CÙNG khung
-   sân khấu với #authoredDetailIdle — vị trí và chiều cao theo % khung — để chân đứng một chỗ ở mọi cỡ màn hình.
-   Chiều cao riêng qua --vc-idle-h (manifest idleH); bề ngang theo tỉ lệ gốc của canvas. */
-#hvHeroDetailRoot[data-vc-layout] .hstage > canvas:not(#authoredDetailIdle):not(#bachDienDetailIdle){
+/* Canvas idle của MỌI tướng (tichDaoDetailIdle, beAnDetailIdle, authoredDetailIdle, canvas tĩnh…):
+   cùng một nhánh như Tịch Dao — tuyệt đối trong sân khấu, chiều cao theo --vc-idle-h do script đo
+   footline từ atlas ghi vào, bề ngang auto theo tỉ lệ gốc của canvas, chân căn lên .vc-power-row. */
+#hvHeroDetailRoot[data-vc-layout] .hstage > canvas{
   position:absolute!important;left:50%!important;right:auto!important;bottom:auto!important;
-  top:7.6%!important;height:var(--vc-idle-h,48.2%)!important;width:auto!important;
+  top:7.6%!important;height:var(--vc-idle-h)!important;width:auto!important;
   max-width:none!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;
-  margin:0!important;padding:0!important;transform:translateX(-50%)!important;z-index:2}
+  margin:0!important;padding:0!important;transform:translateX(-50%)!important;z-index:2;display:block}
 
 
 /* Hero detail action screens: focused skill popup + 6/6 equipment layout. */
@@ -987,8 +967,11 @@
 #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"] .hv-detail-panel .btn{background:linear-gradient(#4a3a22,#2a2115)!important;color:#f3e2bd!important;border:1px solid #8d713f!important;border-radius:4px!important;font-size:12px!important;min-height:34px!important;padding:6px 12px!important}
 #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"] .hv-detail-panel .btn:disabled{opacity:.55!important}
 
-/* Canary 2026-11-28: the 9:16 layout sets #hdBody>.hstage{background:none!important}, so the SHOWCASE
-   image painted by hero-detail-hall-runtime never showed. Restore it only for ids that define one. */
-#hvHeroDetailRoot[data-vc-layout] #hdBody>.hstage.hv-depth-bg{
-  background:linear-gradient(180deg,#0000 0 52%,#1a0e0666 76%,#140a04b3 100%),var(--hero-detail-bg) center/cover no-repeat!important;
-}
+/* Owner 2026-11-28: MỘT khung chi tiết cho toàn roster — Tịch Dao là chuẩn.
+   Canvas nhân vật dùng đúng nhánh của Tịch Dao: tuyệt đối trong .hstage, cao theo
+   --vc-idle-h, rộng auto (theo tỉ lệ gốc của canvas), canh giữa, và đáy hình (footline)
+   được đo từ alpha của atlas rồi hạ/căn lên đường .vc-power-row (hero-detail-idle-fit.js).
+   --vc-idle-h dưới đây CHỈ là giá trị tạm trước khi đo; script đo ghi đè theo từng tướng,
+   nên không tướng nào còn cỡ cứng 48.2%/480x440. */
+#hvHeroDetailRoot[data-vc-layout]{--vc-idle-h:48%}
+#hvHeroDetailRoot[data-vc-layout] .hstage > canvas.vc-idle-fitting{opacity:0!important}

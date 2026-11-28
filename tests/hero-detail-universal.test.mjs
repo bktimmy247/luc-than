@@ -27,8 +27,12 @@ test('heroes without authored art still get an idle inside the same frame', () =
   assert.match(ui, /still\.id = 'hvStaticDetailIdle'/);
   assert.match(ui, /portraitSrc\(id, 'master'\) \|\| portraitSrc\(id, 'card'\)/);
   const css = read('src/ui/hero-detail-vo-cac.css');
-  assert.match(css, /#hvHeroDetailRoot\[data-vc-layout\] #hvStaticDetailIdle\{[^}]*height:47\.2%!important/,
-    'the static idle occupies the same 9:16 slot as authored idle canvases');
+  // Owner 2026-11-28: no separate box for the static canvas either - it takes the SAME
+  // measured branch as every authored canvas (Tich Dao's frame).
+  assert.doesNotMatch(css, /#hvStaticDetailIdle\{/,
+    'the static idle must not carry its own 480x440 / 47.2% box any more');
+  assert.match(css, /#hvHeroDetailRoot\[data-vc-layout\] \.hstage > canvas\{[^}]*height:var\(--vc-idle-h\)!important/,
+    'every idle canvas takes the generic measured branch');
 });
 
 test('every hero with shipped skill seals renders images instead of letter chips', () => {

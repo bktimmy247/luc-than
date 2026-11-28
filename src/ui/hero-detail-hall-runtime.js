@@ -15,33 +15,15 @@
   root.querySelector('.hv-hd-stage').append(body);
   document.body.append(root);
 
-  const SHOWCASE = Object.freeze({
-    lac_yen: 'assets/ui/hero-detail/lac-yen-showcase-bg.jpg',
-    cung_thu_tre: 'assets/ui/hero-detail/cung-thu-tre-showcase-bg.jpg',
-    co_dao_ganh_hoi: 'assets/ui/hero-detail/co-dao-ganh-hoi-showcase-bg.jpg',
-    phong_tu: 'assets/ui/hero-detail/phong-tu-showcase-bg.jpg',
-    thuy_nuong_roi_nuoc: 'assets/ui/hero-detail/thuy-nuong-roi-nuoc-showcase-bg.jpg',
-    hong_lien_dao_nuong: 'assets/ui/hero-detail/hong-lien-dao-nuong-showcase-bg.jpg',
-    thach_quyen: 'assets/ui/hero-detail/thach-quyen-showcase-bg.jpg',
-    dinh_loi: 'assets/ui/hero-detail/dinh-loi-showcase-bg.jpg',
-    hau_tho_dia_mau: 'assets/ui/hero-detail/hau-tho-dia-mau-showcase-bg.jpg',
-    to_diep: 'assets/ui/hero-detail/to-diep-showcase-bg.jpg'
-  });
-
-  const paintShowcase = () => {
+  // Owner 2026-11-28: the detail screen always shows the shared reference-v3 background,
+  // exactly like Tich Dao. The old per-hero SHOWCASE jpg (10 ids) is gone, so no hero can
+  // paint a different stage than the reference frame.
+  const clearShowcase = () => {
     const stage = body.querySelector('.hstage');
     if (!stage) return;
-    const id = stage.dataset.heroId;
-    root.dataset.heroId = id || '';
-    const existing = getComputedStyle(stage).getPropertyValue('--hero-detail-bg');
-    if (existing && existing.includes('url(')) {
-      stage.classList.add('hv-depth-bg');
-      return;
-    }
-    const url = SHOWCASE[id];
-    if (!url) return;
-    stage.classList.add('hv-depth-bg');
-    stage.style.setProperty('--hero-detail-bg', "url('" + url + "')");
+    stage.classList.remove?.('hv-depth-bg');
+    stage.style?.removeProperty?.('--hero-detail-bg');
+    if (stage.removeAttribute) stage.removeAttribute('style');
   };
 
   const syncOpen = name => {
@@ -55,7 +37,7 @@
       const chip = root.querySelector('[data-hd-title]');
       // Tướng dùng mẫu hồ sơ chung: chỉ hiện tên chính (bỏ danh hiệu sau ' — ').
       if (chip) chip.textContent = root.hasAttribute?.('data-vc-layout') ? title.split(' — ')[0].trim() : title;
-      paintShowcase();
+      clearShowcase();
     }
   };
 
@@ -69,7 +51,7 @@
     const baseRender = renderHeroDetail;
     renderHeroDetail = function renderHeroDetailWithHall(id) {
       baseRender.apply(this, arguments);
-      paintShowcase();
+      clearShowcase();
       syncOpen(typeof ST === 'object' ? ST.screen : 'heroDetail');
     };
   }
