@@ -63,6 +63,33 @@ test('a taller cell gets a bigger canvas so the visible figure keeps one height'
   assert.ok(Math.abs(narrow.heightPx * 0.85 - full.heightPx * 0.97) < 1, 'same visible figure height (' + visible(narrow).toFixed(1) + ')');
 });
 
+test('the floor anchor is the median foot band, not the lowest pixel of the loop', () => {
+  const { context } = fitRuntime();
+  const { combine } = context.window.__hvIdleFit;
+  assert.ok(typeof combine === 'function', 'combine must be exposed for the foot-line test');
+  // 3 khung: 2 khung chân ở hàng 50, 1 khung có tia VFX rơi xuống hàng 70 (như luc_anh).
+  const fig = combine([
+    { top: 4, bottom: 50, foot: 50 },
+    { top: 4, bottom: 70, foot: 50 },
+    { top: 6, bottom: 58, foot: 50 },
+  ], 100);
+  assert.ok(Math.abs(fig.foot - 0.51) < 1e-9, 'foot = median foot row (0.51), got ' + fig.foot);
+  assert.ok(Math.abs(fig.figBottom - 0.71) < 1e-9, 'height keeps the union bottom (0.71), got ' + fig.figBottom);
+  assert.ok(Math.abs(fig.figTop - 0.04) < 1e-9, 'height keeps the union top (0.04), got ' + fig.figTop);
+});
+
+test('fitBox pins the measured foot on the power row even when VFX reach lower', () => {
+  const { context } = fitRuntime();
+  const { fitBox } = context.window.__hvIdleFit;
+  const stageH = 746.66, powerTop = 414.62, u = 420 / 864;
+  const withVfx = fitBox({ stageW: 420, stageH, powerTop, figTop: 0.1, figBottom: 0.9688, foot: 0.8854 });
+  const noVfx = fitBox({ stageW: 420, stageH, powerTop, figTop: 0.1, figBottom: 0.8854, foot: 0.8854 });
+  assert.ok(withVfx && noVfx);
+  assert.ok(withVfx.heightPx < noVfx.heightPx, 'a lower VFX bottom shrinks the canvas, the foot still lands');
+  const topPx = (7.6 / 100) * stageH + withVfx.shiftU * u;
+  assert.ok(Math.abs(topPx + 0.8854 * withVfx.heightPx - powerTop) < 0.5, 'foot lands on the power row');
+});
+
 test('the shell installs the idle-fit runtime next to the tabs runtime', () => {
   const lane = read('scripts/hero-detail-tabs.mjs');
   assert.match(lane, /src\/ui\/hero-detail-idle-fit\.js/);

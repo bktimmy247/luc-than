@@ -4,7 +4,9 @@
 //   1. #hvHeroDetailRoot carries data-vc-layout (shared 9:16 frame)
 //   2. .hstage paints no per-hero showcase jpg (background-image: none)
 //   3. the idle canvas is visible (display, box, and real alpha pixels)
-//   4. the measured figure bottom (alpha) sits within 6px of .vc-power-row's top
+//   4. the measured foot line (median of the per-frame foot band sampled over one whole idle
+//      loop: opaque alpha, >=2px horizontal run, 15-85% of the cell width - sparks/ground
+//      haze at the canvas edge do not count) sits within 6px of .vc-power-row's top
 //   5. no broken image inside the detail root
 //   6. the header name is live text (font-size > 0, no background image)
 //
@@ -70,7 +72,7 @@ async function attach(wsUrl) {
 }
 
 // Assertion probe. Everything here is measured from the live DOM + canvas alpha.
-const PROBE = `(function(){
+const PROBE = `(async function(){
   const fails = [];
   const R = el => { const r = el.getBoundingClientRect(); return {x:+r.x.toFixed(2),y:+r.y.toFixed(2),w:+r.width.toFixed(2),h:+r.height.toFixed(2),top:+r.top.toFixed(2),bottom:+r.bottom.toFixed(2)}; };
   const root = document.getElementById('hvHeroDetailRoot');
@@ -83,7 +85,7 @@ const PROBE = `(function(){
   const power = stage.querySelector('.vc-power-row');
   if (!power) fails.push('no .vc-power-row');
   const canvas = stage.querySelector(':scope > canvas');
-  let art = null, gap = null, figH = null;
+  let art = null, gap = null, bboxGap = null, figH = null;
   if (!canvas) fails.push('no idle canvas');
   else {
     const cs = getComputedStyle(canvas);
@@ -92,18 +94,55 @@ const PROBE = `(function(){
     const sw = 96, sh = Math.max(8, Math.round(sw * canvas.height / canvas.width));
     const s = document.createElement('canvas'); s.width = sw; s.height = sh;
     const c = s.getContext('2d', {willReadFrequently:true});
-    c.drawImage(canvas, 0, 0, sw, sh);
-    const d = c.getImageData(0,0,sw,sh).data;
-    let top = -1, bottom = -1;
-    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) if (d[(y*sw+x)*4+3] > 8) { if (top < 0) top = y; bottom = y; break; }
-    if (bottom < 0) fails.push('canvas has no visible pixels');
+    const x0 = Math.floor(sw * 0.15), x1 = Math.ceil(sw * 0.85);
+    // The idle is animated: sample frames evenly over ONE WHOLE LOOP (metadata duration when
+    // there is an authored atlas, else ~2s) and take the MEDIAN foot line. A single spark, or
+    // the bobbing phase the probe happens to catch, can no longer decide the verdict.
+    const heroId = stage.dataset.heroId || '';
+    const meta = (typeof AUTHORED_DETAIL_IDLE === 'object' && AUTHORED_DETAIL_IDLE[heroId]) || null;
+    const loop = meta && meta.durationMs > 200 ? meta.durationMs : 0;
+    const N = loop ? 16 : 14;
+    const step = loop ? Math.min(400, Math.max(40, loop / N)) : 150;
+    const foots = [], bots = [], tops = [];
+    for (let i = 0; i < N; i++) {
+      c.clearRect(0, 0, sw, sh);
+      c.drawImage(canvas, 0, 0, sw, sh);
+      const d = c.getImageData(0,0,sw,sh).data;
+      let top = -1, bottom = -1, foot = -1;
+      for (let y = 0; y < sh; y++) {
+        let row = false, run = 0;
+        for (let x = 0; x < sw; x++) {
+          const a = d[(y*sw+x)*4+3];
+          if (a > 8) row = true;
+          if (x >= x0 && x < x1) { if (a > 90) { if (++run >= 2) foot = y; } else run = 0; }
+        }
+        if (!row) continue;
+        if (top < 0) top = y;
+        bottom = y;
+      }
+      if (bottom >= 0) {
+        tops.push(top / sh); bots.push((bottom + 1) / sh);
+        if (foot >= 0) foots.push((foot + 1) / sh);
+      }
+      await new Promise(r => setTimeout(r, step));
+    }
+    const med = a => { const v = [...a].sort((x, y) => x - y); const m = v.length >> 1; return v.length ? (v.length % 2 ? v[m] : (v[m-1] + v[m]) / 2) : null; };
+    const footMed = med(foots), bboxBotMed = med(bots);
+    if (bboxBotMed == null) fails.push('canvas has no visible pixels');
     else {
-      art = {figTop: +(top/sh).toFixed(4), figBottom: +((bottom+1)/sh).toFixed(4)};
-      figH = +((bottom - top + 1) / sh).toFixed(4);
+      art = {figTop: +(med(tops)).toFixed(4), figBottom: +bboxBotMed.toFixed(4), foot: footMed == null ? null : +footMed.toFixed(4),
+        frames: foots.length, loopMs: loop || null, footSpread: foots.length ? +(Math.max(...foots) - Math.min(...foots)).toFixed(4) : null};
+      figH = +((bboxBotMed - med(tops))).toFixed(4);
+      const anchor = footMed == null ? bboxBotMed : footMed;
       if (power) {
         const p = R(power);
-        gap = +((p.top - (box.top + art.figBottom * box.h))).toFixed(2);
+        gap = +((p.top - (box.top + anchor * box.h))).toFixed(2);
+        bboxGap = +((p.top - (box.top + bboxBotMed * box.h))).toFixed(2);
         if (Math.abs(gap) > ${MAX_GAP_PX}) fails.push('foot off power-row: ' + gap + 'px');
+        const declared = parseFloat(root.dataset.vcIdleFoot || '');
+        if (Number.isFinite(declared) && Math.abs(declared - anchor) > 0.03) {
+          fails.push('runtime foot ' + declared.toFixed(4) + ' vs live ' + anchor.toFixed(4));
+        }
       }
     }
     if (canvas.classList.contains('vc-idle-fitting')) fails.push('canvas still fitting');
@@ -122,7 +161,7 @@ const PROBE = `(function(){
   }
   return {
     heroId: stage.dataset.heroId || root.dataset.heroId || '',
-    fails, gap, figH, art,
+    fails, gap, bboxGap, figH, art,
     stage: R(stage), power: power ? R(power) : null,
     canvas: canvas ? {...R(canvas), id: canvas.id, iw: canvas.width, ih: canvas.height} : null,
     idleH: root.style.getPropertyValue('--vc-idle-h') || '',
@@ -182,10 +221,11 @@ const failed = rows.filter(r => (r.fails || []).length);
 const pad = s => String(s).padEnd(26);
 console.log('\nROSTER: ' + rosterSource);
 console.log('Tested: ' + rows.length + ' heroes, PASS ' + (rows.length - failed.length) + ', FAIL ' + failed.length + '\n');
-console.log(pad('HERO') + pad('HEIGHT%') + pad('SHIFT_U') + pad('FOOT GAP') + pad('TITLE') + 'RESULT');
+console.log(pad('HERO') + pad('HEIGHT%') + pad('SHIFT_U') + pad('FOOT GAP') + pad('SILH. GAP') + pad('FOOT') + pad('TITLE') + 'RESULT');
 for (const r of rows) {
   const ok = !(r.fails || []).length;
   console.log(pad(r.heroId) + pad(r.idleH || '-') + pad(r.shiftU || '-') + pad(r.gap == null ? '-' : r.gap + 'px') +
+    pad(r.bboxGap == null ? '-' : r.bboxGap + 'px') + pad(r.art && r.art.foot != null ? r.art.foot : '-') +
     pad(r.title && r.title.text ? 'text ' + r.title.fs + 'px' : '-') + (ok ? 'PASS' : 'FAIL: ' + r.fails.join('; ')));
 }
 writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), rosterSource, maxGapPx: MAX_GAP_PX, rows }, null, 2), 'utf8');
