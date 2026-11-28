@@ -9,21 +9,30 @@ const root=new URL('../',import.meta.url);
 const read=path=>readFileSync(new URL(path,root),'utf8');
 
 function hallHarness(){
-  const classes=()=>({toggle(){},add(){}});
-  const stage={dataset:{heroId:'bach_dien'},classList:classes(),style:{setProperty(){}}};
+  const classes=(on=[])=>{const t=new Set(on);return {toggle(n,v){if(v)this.add(n);else this.remove(n);},add(n){t.add(n);},remove(n){t.delete(n);},has(n){return t.has(n);}};};
+  const props=new Set(['--hero-detail-bg']);
+  const stage={dataset:{},classList:classes(['hv-depth-bg']),
+    style:{setProperty(){},removeProperty(n){props.delete(n);},getPropertyValue(n){return props.has(n)?'x':'';}},
+    removeAttribute(){}};
   const body={querySelector:()=>stage};
   const title={textContent:''},back={addEventListener(type,fn){this.click=fn;}};
   const overlay={dataset:{},classList:classes(),setAttribute(){},querySelector(selector){return selector==='.hv-hd-stage'?{append(node){assert.equal(node,body);}}:selector==='[data-hd-title]'?title:back;}};
-  let mounted=false,renderCount=0;const nav=[];
-  const context={document:{body:{append(node){assert.equal(node,overlay);mounted=true;},classList:classes()},getElementById(id){return id==='hdBody'?body:id==='hdName'?{textContent:stage.dataset.heroId}:id==='hvHeroDetailRoot'&&mounted?overlay:null;},createElement(){return overlay;}},getComputedStyle(){return {getPropertyValue(){return '';}};},ST:{screen:'hub'},showScreen(name){context.ST.screen=name;},renderHeroDetail(id){renderCount++;stage.dataset.heroId=id;},navTo(name){nav.push(name);}};
+  let mounted=false,renderCount=0,rendered='';const nav=[];
+  const context={document:{body:{append(node){assert.equal(node,overlay);mounted=true;},classList:classes()},getElementById(id){return id==='hdBody'?body:id==='hdName'?{textContent:rendered}:id==='hvHeroDetailRoot'&&mounted?overlay:null;},createElement(){return overlay;}},getComputedStyle(){return {getPropertyValue(){return '';}};},ST:{screen:'hub'},showScreen(name){context.ST.screen=name;},renderHeroDetail(id){renderCount++;rendered=id;},navTo(name){nav.push(name);}};
   vm.createContext(context);vm.runInContext(read('src/ui/hero-detail-hall-runtime.js'),context);
-  return {context,overlay,back,nav,get renderCount(){return renderCount;}};
+  return {context,overlay,stage,title,back,nav,get renderCount(){return renderCount;}};
 }
-test('hall scopes preview to currently rendered hero and clears it on switching',()=>{
+test('hall opens on the detail screen and clears any per-hero showcase',()=>{
+ // Owner 2026-11-28: không còn preview/nền riêng theo tướng - mọi tướng dùng một khung chung.
  const h=hallHarness();h.context.renderHeroDetail('bach_dien');h.context.showScreen('heroDetail');
- assert.equal(h.overlay.dataset.heroId,'bach_dien');assert.equal(h.overlay.hidden,false);
- h.context.renderHeroDetail('linh_dong');assert.equal(h.overlay.dataset.heroId,'linh_dong');assert.equal(h.renderCount,2);
- h.context.showScreen('hub');assert.equal(h.overlay.hidden,true);
+ assert.equal(h.overlay.hidden,false);assert.equal(h.overlay.classList.has('is-open'),true);
+ assert.equal(h.title.textContent,'bach_dien','chip tiêu đề = tên tướng đang mở (chữ, không ảnh)');
+ assert.deepEqual(Object.keys(h.overlay.dataset),[],'không gắn dataset riêng cho tướng nào');
+ assert.equal(h.stage.classList.has('hv-depth-bg'),false,'nền showcase riêng phải bị gỡ');
+ assert.equal(h.stage.style.getPropertyValue('--hero-detail-bg'),'','--hero-detail-bg phải bị gỡ');
+ h.context.renderHeroDetail('linh_dong');assert.equal(h.renderCount,2);
+ assert.equal(h.stage.classList.has('hv-depth-bg'),false);
+ h.context.showScreen('hub');assert.equal(h.overlay.hidden,true);assert.equal(h.overlay.classList.has('is-open'),false);
 });
 test('existing Back command still routes to roster; repeated install is guarded',()=>{
  const h=hallHarness();h.back.click();assert.deepEqual(h.nav,['heroes']);
