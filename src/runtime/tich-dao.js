@@ -204,7 +204,11 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
   tichDaoSfx('tich-dao-sword-rain',info);
   if(!await at(atMs+250))return {ok:false};
   const ex=e.resolveTichDaoExecution(actor,result.castId,victim.id);
-  if(ex.executed.length)tichDaoSfx('tich-dao-execute-impact',info);
+  if(ex.executed.length){
+   // Mist appears only on a successful execution, at the exact victim/rain anchor.
+   spawnTichDaoVfx('mist',visible.x,visible.y,info,visible);
+   tichDaoSfx('tich-dao-execute-impact',info);
+  }
   
   updateTeamCounters();splusStateView();
   if(!await at(atMs+600))return {ok:false};

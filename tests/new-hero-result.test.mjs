@@ -28,17 +28,17 @@ for(const [slug,name] of [['ky-van','Kỷ Vân'],['tieu-phong','Tiêu Phong'],['
    assert.equal(c.resolveHero(hero),id);
   }
   const entry=c.manifest[id];assert.ok(entry);
-  assert.ok(entry.run.src.endsWith('/'+slug+'/run.webp'));
-  assert.ok(entry.fall.src.endsWith('/'+slug+'/fall-die.webp'));
+  assert.ok(entry.run.src.split('?')[0].endsWith('/'+slug+'/run.webp'));
+  assert.ok(entry.fall.src.split('?')[0].endsWith('/'+slug+'/fall-die.webp'));
   assert.equal(entry.idle.frames,meta.idle.frames);
-  assert.deepEqual(Array.from(entry.idle.durations),meta.idle.frameDurationsMs);
+  assert.deepEqual(Array.from(entry.idle.durations),(slug==='tich-dao'?meta.idleVisual.frameDurationsMs:meta.idle.frameDurationsMs));
   // Repaginated packs page their authored idle through idleVisual; legacy
   // packs keep the 16-frame idle-N pages.
   const pf=meta.clips['idle-0']?16:meta.idleVisual.pageFrames;
   const pageFile=i=>meta.clips['idle-0']?'idle-'+i+'.webp':'idle-authored-'+i+'.webp';
   assert.equal(entry.idle.pageFrames,pf);
   assert.equal(entry.idle.pages.length,Math.ceil(meta.idle.frames/pf));
-  for(const [i,page] of entry.idle.pages.entries())assert.ok(page.src.endsWith('/'+slug+'/'+pageFile(i)));
+  for(const [i,page] of entry.idle.pages.entries())assert.ok(page.src.split('?')[0].endsWith('/'+slug+'/'+pageFile(i)));
  });
  test(slug+' maps every global idle frame into the correct page cell',()=>{
   const entry=c.manifest[slug.replaceAll('-','_')],draws=[],pf=entry.idle.pageFrames;

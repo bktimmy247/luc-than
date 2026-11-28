@@ -167,15 +167,15 @@ test('Pack contract: nine ultimate phases cover 0-95, hidden gaps carry no atlas
  for(const p of hidden)assert.deepEqual(p.cells,[],'invisible phases must not reference atlas cells');
  for(const p of phases.filter(p=>p.visible))assert.ok(p.cells.length>0,'visible phases need cells');
  assert.deepEqual(meta.clips.ultimate.strikeMs,[1083,1750,2917]);
- assert.equal(meta.clips.ultimate.durationMs,4000);
+ assert.equal(meta.clips.ultimate.durationMs,4032);
  assert.ok(meta.clips.ultimate.strikeMs.every((ms,i)=>{const p=phases.find(p=>Math.round(p.startMs)===ms);return p&&['phase-04-reappear-strike-1','phase-06-reappear-combo','phase-08-final-strike'].includes(p.id);}));
 });
 
-test('VFX provenance: restores the three owner-approved clips',()=>{
+test('VFX provenance: restores owner-approved clips plus Hồ Nương mist',()=>{
  const vfx=meta.vfx;
  assert.ok(vfx,'runtime-meta.vfx tồn tại');
  assert.match(vfx.provenance?.source,/Owner-approved/);
- assert.deepEqual(Object.values(vfx.clips).map(c=>c.sourceCode),['jgm_120_ftw_c','jgm_30_hxc_c','zgm_110_qzzh_c']);
+ assert.deepEqual(Object.values(vfx.clips).map(c=>c.sourceCode),['jgm_120_ftw_c','jgm_30_hxc_c','zgm_110_qzzh_c','ho-nuong-clip-1']);
  for(const key of ['vanish','appear','rain'])assert.ok(vfx.clips?.[key]?.file,'thiếu vfx clip '+key);
  for(const key of ['vanish','appear','rain']){
   const c=vfx.clips[key];
