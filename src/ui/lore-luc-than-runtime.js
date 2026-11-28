@@ -88,7 +88,7 @@
   const EVENTS = {
     ch01_event_cho_dem: { title: 'Hắc Thị', desc: 'Cả đội ghé chợ đêm giang hồ. AN mặc cả mua kẹo hồ lô từ 5 xu xuống 1 xu. Bạch Diện lặng lẽ trả nốt 4 xu, không ai thấy. (Khu chợ này giờ đã mở thật ở Thành Chính.)' },
     ch02_event: { title: 'Luyện Công Rừng Trúc', desc: 'Bốn anh em Lăng dạy AN múa côn. AN múa được ba vòng thì côn bay vào đầu Lăng Tiêu. Ông Phở nấu một nồi phở, cả rừng trúc khen… lịch sự.' },
-    ch03_event: { title: 'Câu Cá Bến Nguyệt', desc: 'Tịch Dao dạy AN câu cá. AN câu được cái nón của Thủy Tặc, Bạch Diện câu được con cá to nhất rồi lặng lẽ móc vào cần của AN.' },
+    ch03_event: { title: 'Câu Cá Bến Nguyệt', desc: 'Hồ Nương dạy AN câu cá. AN câu được cái nón của Thủy Tặc, Bạch Diện câu được con cá to nhất rồi lặng lẽ móc vào cần của AN.' },
     ch04_event: { title: 'Xin Quẻ Đầu Năm', desc: 'Thầy Mo gieo quẻ cho cả đội. Quẻ của Bạch Diện ghi đúng hai chữ: "Phụ Tử". Bạch Diện xé quẻ ăn luôn. Thầy Mo không dám hỏi.' },
     ch05_event: { title: 'Tỉ Thí Trên Ải', desc: 'Năm cao thủ thay nhau thách AN. AN thách lại: ai nhịn cười lâu hơn. Tiêu Phong thua đầu tiên. Bạch Diện đứng sau, mặt nạ vẫn trắng tinh mà vai thì rung.' }
   };
