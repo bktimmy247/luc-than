@@ -13,6 +13,10 @@
     be_an: { idleH: 55.07, idleShiftU: -27, job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/be-an-basic.webp', ultimate: 'assets/ui/skills/be-an-ultimate.webp', passive: 'assets/ui/skills/be-an-passive.webp' } },
     co_nuong: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/co-nuong-basic.webp', ultimate: 'assets/ui/skills/co-nuong-ultimate.webp', passive: 'assets/ui/skills/co-nuong-passive.webp' } },
     dinh_loi: { idleH: 43.27, idleShiftU: 73, job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/dinh-loi-basic.webp', ultimate: 'assets/ui/skills/dinh-loi-ultimate.webp', passive: 'assets/ui/skills/dinh-loi-passive.webp' } },
+    // Hậu Thổ Địa Mẫu: detail cell 480x440, foot line 393.13px (89.35% cell) -> idleShiftU 79 in the
+    // 740.35px-tall 9:16 idle box; idleH is the figure's share of the 1536 artboard. Canary icons are
+    // cut from her own authored basic/ultimate clips until owner art arrives.
+    hau_tho_dia_mau: { idleH: 43.06, idleShiftU: 79, job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/hau-tho-dia-mau-basic.webp', ultimate: 'assets/ui/skills/hau-tho-dia-mau-ultimate.webp', passive: 'assets/ui/skills/hau-tho-dia-mau-passive.webp' } },
     hong_thuong: { idleH: 62.02, idleShiftU: -203, job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/hong-thuong-basic.webp', ultimate: 'assets/ui/skills/hong-thuong-ultimate.webp', passive: 'assets/ui/skills/hong-thuong-passive.webp' } },
     khaos: { idleShiftU: 66, job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/khaos-basic.webp', ultimate: 'assets/ui/skills/khaos-ultimate.webp', passive: 'assets/ui/skills/khaos-passive.webp' } },
     ky_van: { idleShiftXU: 0, idleH: 48.7, idleShiftU: 0, job: 'Lôi Châm Sư', skillIcons: { basic: 'assets/ui/skills/ky-van-basic.webp', ultimate: 'assets/ui/skills/ky-van-ultimate.webp', passive: 'assets/ui/skills/ky-van-passive.webp' } },

@@ -984,3 +984,9 @@
 #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"] .hv-detail-panel progress::-webkit-progress-value{background:linear-gradient(90deg,#d9a83f,#ffe08a)!important}
 #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"] .hv-detail-panel .btn{background:linear-gradient(#4a3a22,#2a2115)!important;color:#f3e2bd!important;border:1px solid #8d713f!important;border-radius:4px!important;font-size:12px!important;min-height:34px!important;padding:6px 12px!important}
 #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"] .hv-detail-panel .btn:disabled{opacity:.55!important}
+
+/* Canary 2026-11-28: the 9:16 layout sets #hdBody>.hstage{background:none!important}, so the SHOWCASE
+   image painted by hero-detail-hall-runtime never showed. Restore it only for ids that define one. */
+#hvHeroDetailRoot[data-vc-layout] #hdBody>.hstage.hv-depth-bg{
+  background:linear-gradient(180deg,#0000 0 52%,#1a0e0666 76%,#140a04b3 100%),var(--hero-detail-bg) center/cover no-repeat!important;
+}

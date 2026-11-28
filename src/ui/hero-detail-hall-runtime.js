@@ -24,6 +24,7 @@
     hong_lien_dao_nuong: 'assets/ui/hero-detail/hong-lien-dao-nuong-showcase-bg.jpg',
     thach_quyen: 'assets/ui/hero-detail/thach-quyen-showcase-bg.jpg',
     dinh_loi: 'assets/ui/hero-detail/dinh-loi-showcase-bg.jpg',
+    hau_tho_dia_mau: 'assets/ui/hero-detail/hau-tho-dia-mau-showcase-bg.jpg',
     to_diep: 'assets/ui/hero-detail/to-diep-showcase-bg.jpg'
   });
 
