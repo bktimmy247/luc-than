@@ -27,10 +27,10 @@ test('regression: opening destination is read-only and respects targeting restri
  assert.equal(e.tichDaoOpeningTarget('shadow','ultimate')?.id,'e1');
 });
 
-test('Tịch Dao registry: locked kit — Basic Ảnh Bộ + Ultimate Tam Ảnh Đoạt Mệnh + passive Hoa Ấn',()=>{
+test('Hồ Nương registry: locked kit — Basic Ảnh Bộ + Ultimate Tam Ảnh Đoạt Mệnh + passive Hoa Ấn',()=>{
  const hero=getSplusHero('tich_dao');
- assert.equal(hero?.name,'Tịch Dao');
- assert.equal(hero?.fullName,'Ảnh Sát Song Kiếm — Tịch Dao');
+ assert.equal(hero?.name,'Hồ Nương');
+ assert.equal(hero?.fullName,'Ảnh Sát Song Kiếm — Hồ Nương');
  assert.equal(hero?.rarity,'S+');assert.equal(hero?.role,'duelist');assert.equal(hero?.element,'soul');
  assert.ok(SPLUS_EXTRA_HEROES.some(h=>h.id==='hero_splus_tich_dao'));
  assert.equal(resolveSplusExtraId('tich-dao'),'hero_splus_tich_dao');
