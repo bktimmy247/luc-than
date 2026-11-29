@@ -25,6 +25,7 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/bach-y-van-phong/portrait-*.webp':[50,21,15], // Authored blindfold: centre of the band; do not paint eyes.
   'assets/characters/khaos/portrait-*.webp':[62,27,11], // Authored blindfold (same as avatar.webp rule).
   'assets/characters/nguyet-diep/portrait-*.webp':[63,24,14],
+  'assets/characters/khiet-dan/portrait-*.webp':[54,24,16], // Face centre under the horned fur hat (measured on the packed portrait).
   'assets/characters/kinh-ho-yeu/portrait-*.webp':[50,20,10],
   'assets/characters/bach-nhan-dong-nhan/portrait-*.webp':[56,24,18], // Authored gold face shield; centre of the shield.
   'assets/characters/dang-phat-yeu-co/portrait-*.webp':[45,34,10], // Eye centre of the vine-haired demon girl (profile, one eye visible).

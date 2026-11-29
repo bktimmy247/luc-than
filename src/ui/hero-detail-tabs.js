@@ -36,6 +36,7 @@
     huong_hoa_vo_dau_tang: { job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/huong-hoa-vo-dau-tang-basic.webp', ultimate: 'assets/ui/skills/huong-hoa-vo-dau-tang-ultimate.webp', passive: 'assets/ui/skills/huong-hoa-vo-dau-tang-passive.webp' } },
     khac_an_lao_tuong: { job: 'Hỗ trợ', skillIcons: { basic: 'assets/ui/skills/khac-an-lao-tuong-basic.webp', ultimate: 'assets/ui/skills/khac-an-lao-tuong-ultimate.webp', passive: 'assets/ui/skills/khac-an-lao-tuong-passive.webp' } },
     khaos: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/khaos-basic.webp', ultimate: 'assets/ui/skills/khaos-ultimate.webp', passive: 'assets/ui/skills/khaos-passive.webp' } },
+    khiet_dan: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/khiet-dan-basic.webp', ultimate: 'assets/ui/skills/khiet-dan-ultimate.webp', passive: 'assets/ui/skills/khiet-dan-passive.webp' } },
     kho_lau_cham_nu: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/kho-lau-cham-nu-basic.webp', ultimate: 'assets/ui/skills/kho-lau-cham-nu-ultimate.webp', passive: 'assets/ui/skills/kho-lau-cham-nu-passive.webp' } },
     kim_o_chien_than: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/kim-o-chien-than-basic.webp', ultimate: 'assets/ui/skills/kim-o-chien-than-ultimate.webp', passive: 'assets/ui/skills/kim-o-chien-than-passive.webp' } },
     kinh_ho_yeu: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/kinh-ho-yeu-basic.webp', ultimate: 'assets/ui/skills/kinh-ho-yeu-ultimate.webp', passive: 'assets/ui/skills/kinh-ho-yeu-passive.webp' } },
