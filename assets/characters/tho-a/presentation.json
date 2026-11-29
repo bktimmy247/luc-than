@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_tho_a",
+  "aliases": [
+    "tho-a",
+    "hero_splus_tho_a",
+    "tho_a"
+  ],
+  "referenceBodyHeight": 193,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 193,
+      "footX": 120,
+      "footY": 201
+    },
+    "run": {
+      "bodyHeight": 193,
+      "footX": 120,
+      "footY": 201
+    },
+    "basic": {
+      "bodyHeight": 193,
+      "footX": 204,
+      "footY": 201
+    },
+    "ultimate": {
+      "bodyHeight": 193,
+      "footX": 156,
+      "footY": 201
+    },
+    "hit": {
+      "bodyHeight": 193,
+      "footX": 120,
+      "footY": 201
+    },
+    "fall-die": {
+      "bodyHeight": 193,
+      "footX": 144,
+      "footY": 201
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261129-153844: one shared scale for every state; body 385px / foot line 401.956px measured from idle alpha at full cell, x0.5."
+}

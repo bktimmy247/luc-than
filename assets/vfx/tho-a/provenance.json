@@ -1,0 +1,233 @@
+{
+  "source": {
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)",
+    "vfx": "owner-supplied green-screen clips vfxatk.mp4 / vfxulti.mp4 / vfxpassive.mp4"
+  },
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-8ff01800.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 230,
+      "atlasWidth": 2400,
+      "atlasHeight": 460,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 115,
+      "sourceClip": "vfxatk.mp4",
+      "sourceFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "sourceFrameCount": 17,
+      "sourceRect": [
+        116,
+        14,
+        1038,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX (owner clip vfxatk)",
+      "sha256": "8ff0180007317fc6a74a0c497f90ff1eb754d8a908cee76e261f20110d5075bf",
+      "bytes": 483182
+    },
+    "vfx-ultimate": {
+      "file": "vfx-ultimate-92ec8927.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 360,
+      "cellH": 202,
+      "atlasWidth": 2880,
+      "atlasHeight": 606,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 101,
+      "sourceClip": "vfxulti.mp4",
+      "sourceFrames": [
+        0,
+        4,
+        8,
+        12,
+        17,
+        21,
+        25,
+        29,
+        33,
+        37,
+        41,
+        45,
+        50,
+        54,
+        58,
+        62,
+        66,
+        70,
+        74,
+        78,
+        83,
+        87,
+        91,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "ultimate VFX (owner clip vfxulti)",
+      "sha256": "92ec8927c8d506d929b5db8fe1e945c9ebb327a38e77fca8b4feadb9979a3c1c",
+      "bytes": 549718
+    },
+    "vfx-passive": {
+      "file": "vfx-passive-ef38fcc4.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 276,
+      "cellH": 300,
+      "atlasWidth": 2208,
+      "atlasHeight": 600,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 138,
+      "foot": 150,
+      "sourceClip": "vfxpassive.mp4",
+      "sourceFrames": [
+        0,
+        6,
+        13,
+        19,
+        25,
+        32,
+        38,
+        44,
+        51,
+        57,
+        63,
+        70,
+        76,
+        82,
+        89,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        2,
+        660,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "passive VFX (owner clip vfxnoitai)",
+      "sha256": "ef38fcc4df5a9bd4be69e361ea32d3cab59e9f56eb8925570b927e2236f2e425",
+      "bytes": 465060
+    }
+  },
+  "sfx": {
+    "tho-a-basic": {
+      "file": "tho-a/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        4.64,
+        0.58
+      ],
+      "sha256": "2f723513f8d745005c9de99a4cfbcfacd2f05820f6d4b05ba880d1c1d2a40213",
+      "durationMs": 580,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "tho-a-ultimate": {
+      "file": "tho-a/ultimate.wav",
+      "source": "ultimate.mp4",
+      "trim": [
+        0.87,
+        0.42
+      ],
+      "sha256": "a879e5ee41a3b6ed69233010f57763755b10d3c9dab42211a605d54bcbecc043",
+      "durationMs": 420,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "tho-a-ultimate-vfx": {
+      "file": "tho-a/ultimate-vfx.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        1.07,
+        0.88
+      ],
+      "sha256": "4104bc4dc339ac9ad31f7e45ebdce0645decebd0af9c19e5f1c939c8d83b5db8",
+      "durationMs": 880,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+    },
+    "tho-a-ultimate-hit": {
+      "file": "tho-a/ultimate-hit.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        2.5,
+        0.74
+      ],
+      "sha256": "4be17bbf02bc2d9385edaa98e4cd6e1538fdd169ef8166859eccc85449f74bad",
+      "durationMs": 740,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked last sound event, trimmed (not mixed); owner review pending"
+    },
+    "tho-a-passive": {
+      "file": "tho-a/passive.wav",
+      "source": "vfxpassive.mp4",
+      "trim": [
+        2.54,
+        1.11
+      ],
+      "sha256": "bdc413493f692dad29fb175bdd349e272215e60a901875677118b7ea3a2f1bb0",
+      "durationMs": 1110,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-passive, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "tho-a-basic-hit": {
+      "file": "tho-a/basic-hit.wav",
+      "source": "SKILLPACK/sfx/kunlun/kl_axxf_f.wav",
+      "sha256": "335e55f2bb38d4c920c3202eb4ccaaf5be624a27fa4aee5aea7603fd94bc07be",
+      "durationMs": 1900,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK kl_axxf_f (kho Kiếm Thế, phái kunlun); owner review pending"
+    },
+    "tho-a-hit": {
+      "file": "tho-a/hit.wav",
+      "source": "SKILLPACK/sfx/kunlun/kl_axxf_c.wav",
+      "sha256": "af7e948c8e2fe68e16b0460db51b2836bf8d5acdd092b1a16d87fbf12c4433ad",
+      "durationMs": 1000,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK kl_axxf_c (kho Kiếm Thế, phái kunlun); owner review pending"
+    }
+  }
+}
