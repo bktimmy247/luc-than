@@ -1,0 +1,165 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "khiet_dan",
+  "sourceId": "hero_splus_khiet_dan",
+  "slug": "khiet-dan",
+  "identityVersion": "kiemthe-sixstate-20261129-153120-uniform",
+  "host": {
+    "he": "thuy",
+    "faction": "luc_than",
+    "archetype": "duelist",
+    "rarity": "ssr",
+    "name": "Khiết Đan",
+    "role": "Đấu sĩ (song phủ)",
+    "col": "#3f8fc8",
+    "stats": {
+      "hp": 1350,
+      "mp": 60,
+      "atk": 150,
+      "def": 85,
+      "spd": 100
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Song Phủ Băng Hồn",
+      "desc": "Mỗi lần đánh thường trúng đích; cộng 1 tầng Băng Hồn (tối đa 5 tầng), mỗi tầng cộng 4% công cho bản thân."
+    },
+    "basic": {
+      "name": "Băng Phủ Trảm",
+      "cost": 0,
+      "desc": "Khiết Đan xoay người, vung phủ băng tay phải chém ngang về bên phải, vệt băng xanh lạnh buốt lướt qua mục tiêu; giảm tốc 15% cho mục tiêu trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.1
+      }
+    },
+    "ultimate": {
+      "name": "Khiết Đan Băng Toàn",
+      "cost": 60,
+      "desc": "Khiết Đan triệu hồi mưa thiên thạch giáng xuống toàn bộ địch, giảm tốc 20% và giảm giáp 15% cho mục tiêu trong 2 lượt; cộng 15 nộ cho bản thân.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/khiet-dan/portrait-94a75abb.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/khiet-dan/",
+  "vfxMeta": "assets/vfx/khiet-dan/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "drawOnTop": true,
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1640,
+        "hits": [
+          2040
+        ],
+        "vfxEnd": 2600,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "khiet-dan-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "khiet-dan-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2700,
+        "hits": [
+          3100
+        ],
+        "vfxEnd": 4860,
+        "recovery": 6000,
+        "sfx": [
+          {
+            "cue": "khiet-dan-ultimate",
+            "at": "release"
+          },
+          {
+            "cue": "khiet-dan-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "khiet-dan-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "khiet-dan-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    },
+    "victory": {
+      "runVisualScale": 1.09
+    }
+  },
+  "sfx": {
+    "khiet-dan-basic": "khiet-dan/basic.wav",
+    "khiet-dan-basic-hit": "khiet-dan/basic-hit.wav",
+    "khiet-dan-ultimate-vfx": "khiet-dan/ultimate-vfx.wav",
+    "khiet-dan-ultimate-hit": "khiet-dan/ultimate-hit.wav",
+    "khiet-dan-hit": "khiet-dan/hit.wav",
+    "khiet-dan-ultimate": "khiet-dan/ultimate.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261129-153120-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-11-29); owner review pending"
+  }
+}
