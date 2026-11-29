@@ -147,6 +147,20 @@ const PROBE = `(async function(){
     }
     if (canvas.classList.contains('vc-idle-fitting')) fails.push('canvas still fitting');
   }
+  // Skill seals: the three detail shortcuts must show a real <img> (naturalWidth > 0),
+  // never a lettered seal — the owner-approved icon set replaced the letter placeholders.
+  const seals = [];
+  for (const slot of ['basic', 'ultimate', 'passive']) {
+    const cell = root.querySelector('.hv-scene-skill[data-skill-slot="' + slot + '"]');
+    const seal = cell && cell.querySelector('.hv-scene-skill-seal');
+    if (!seal) { seals.push({ slot, kind: 'missing' }); fails.push('seal missing: ' + slot); continue; }
+    const img = seal.querySelector('img');
+    const letter = seal.classList.contains('vc-letter-seal');
+    const loaded = !!(img && img.complete && img.naturalWidth > 0);
+    seals.push({ slot, kind: img ? 'img' : (letter ? 'letter' : 'empty'), letter,
+      src: img ? img.getAttribute('src') : null, nw: img ? img.naturalWidth : 0, text: img ? '' : (seal.textContent || '').trim() });
+    if (!loaded) fails.push('seal not loaded img: ' + slot + (img ? ' src=' + img.getAttribute('src') : ' (letter "' + (seal.textContent || '').trim() + '")'));
+  }
   const broken = [...root.querySelectorAll('img')].filter(i => !(i.complete && i.naturalWidth > 0)).map(i => i.getAttribute('src'));
   if (broken.length) fails.push('broken img: ' + broken.slice(0, 3).join(','));
   const title = root.querySelector('[data-hd-title]');
@@ -168,6 +182,8 @@ const PROBE = `(async function(){
     shiftU: root.style.getPropertyValue('--vc-idle-shift-u') || '',
     fit: root.dataset.vcIdleFit || '',
     title: titleInfo,
+    seals,
+    sealLetters: seals.filter(s => s.kind === 'letter').map(s => s.slot),
   };
 })()`;
 
@@ -221,13 +237,16 @@ const failed = rows.filter(r => (r.fails || []).length);
 const pad = s => String(s).padEnd(26);
 console.log('\nROSTER: ' + rosterSource);
 console.log('Tested: ' + rows.length + ' heroes, PASS ' + (rows.length - failed.length) + ', FAIL ' + failed.length + '\n');
-console.log(pad('HERO') + pad('HEIGHT%') + pad('SHIFT_U') + pad('FOOT GAP') + pad('SILH. GAP') + pad('FOOT') + pad('TITLE') + 'RESULT');
+console.log(pad('HERO') + pad('HEIGHT%') + pad('SHIFT_U') + pad('FOOT GAP') + pad('SILH. GAP') + pad('FOOT') + pad('TITLE') + pad('SEALS') + 'RESULT');
 for (const r of rows) {
   const ok = !(r.fails || []).length;
+  const seals = (r.seals || []).map(s => s.kind === 'img' ? s.slot[0] + ':' + s.nw : s.slot[0] + ':' + s.kind).join(' ');
   console.log(pad(r.heroId) + pad(r.idleH || '-') + pad(r.shiftU || '-') + pad(r.gap == null ? '-' : r.gap + 'px') +
     pad(r.bboxGap == null ? '-' : r.bboxGap + 'px') + pad(r.art && r.art.foot != null ? r.art.foot : '-') +
-    pad(r.title && r.title.text ? 'text ' + r.title.fs + 'px' : '-') + (ok ? 'PASS' : 'FAIL: ' + r.fails.join('; ')));
+    pad(r.title && r.title.text ? 'text ' + r.title.fs + 'px' : '-') + pad(seals || '-') + (ok ? 'PASS' : 'FAIL: ' + r.fails.join('; ')));
 }
+const letterRows = rows.filter(r => (r.sealLetters || []).length);
+console.log('\nSeal letters remaining (' + letterRows.length + '): ' + (letterRows.map(r => r.heroId + '[' + r.sealLetters.join('/') + ']').join(', ') || 'none'));
 writeFileSync(OUT, JSON.stringify({ at: new Date().toISOString(), rosterSource, maxGapPx: MAX_GAP_PX, rows }, null, 2), 'utf8');
 console.log('\nWrote ' + OUT);
 if (failed.length) {
