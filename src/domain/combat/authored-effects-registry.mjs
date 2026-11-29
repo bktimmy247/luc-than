@@ -51,5 +51,6 @@ export const AUTHORED_EFFECTS = Object.freeze({
   bach_ho_sat_than: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{"effects":[{"do":"energy","who":"self","value":15}]}},
   hau_tho_dia_mau: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{"effects":[{"do":"energy","who":"self","value":15}]}},
   hoa_tinh_lan: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"basic":{"effects":[{"do":"status","who":"target","status":"burn","pctAtk":0.2,"turns":2,"chance":0.3}]},"ultimate":{"effects":[{"do":"status","who":"target","status":"burn","pctAtk":0.25,"turns":2,"chance":0.4},{"do":"energy","who":"self","value":15}]}},
+  tho_a: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"basic":{"effects":[{"do":"shield","who":"self","pctMaxHp":0.08,"turns":2}]},"ultimate":{}},
   /* @scaffold:effects (one entry per hero above this line) */
 });

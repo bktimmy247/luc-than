@@ -64,6 +64,7 @@
     thiet_hac_dao_nhan: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/thiet-hac-dao-nhan-basic.webp', ultimate: 'assets/ui/skills/thiet-hac-dao-nhan-ultimate.webp', passive: 'assets/ui/skills/thiet-hac-dao-nhan-passive.webp' } },
     thiet_phien_ke_nu: { job: 'Xạ thủ', skillIcons: { basic: 'assets/ui/skills/thiet-phien-ke-nu-basic.webp', ultimate: 'assets/ui/skills/thiet-phien-ke-nu-ultimate.webp', passive: 'assets/ui/skills/thiet-phien-ke-nu-passive.webp' } },
     thiet_thi_ma_quan: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/thiet-thi-ma-quan-basic.webp', ultimate: 'assets/ui/skills/thiet-thi-ma-quan-ultimate.webp', passive: 'assets/ui/skills/thiet-thi-ma-quan-passive.webp' } },
+    tho_a: { job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/tho-a-basic.webp', ultimate: 'assets/ui/skills/tho-a-ultimate.webp', passive: 'assets/ui/skills/tho-a-passive.webp' } },
     tich_dao: { job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/tich-dao-basic.webp', ultimate: 'assets/ui/skills/tich-dao-ultimate.webp', passive: 'assets/ui/skills/tich-dao-passive.webp' } },
     tieu_linh: { job: 'Hỗ trợ', skillIcons: { basic: 'assets/ui/skills/tieu-linh-basic.webp', ultimate: 'assets/ui/skills/tieu-linh-ultimate.webp', passive: 'assets/ui/skills/tieu-linh-passive.webp' } },
     tieu_phong: { job: 'Ngự Phong', skillIcons: { basic: 'assets/ui/skills/tieu-phong-basic.webp', ultimate: 'assets/ui/skills/tieu-phong-ultimate.webp', passive: 'assets/ui/skills/tieu-phong-passive.webp' } },
