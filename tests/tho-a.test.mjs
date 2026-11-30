@@ -6,6 +6,38 @@
 // NO MORE enemy damage.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const visual=JSON.parse(readFileSync(new URL('../assets/characters/tho-a/hero.json',import.meta.url),'utf8')).battle;
+test('Thổ A presentation: one jump hover and white shields on the front line',()=>{
+ const b=visual.actions.basic,u=visual.actions.ultimate;
+ assert.equal(b.hover.height,2);assert.equal(b.hover.lastFrame,10);
+ assert.equal(b.release,b.hits[0]-b.projectile.flight);
+ assert.ok(b.lunge.distanceBodies>b.projectile.from[0]);
+ // Owner 2026-11-30: the VFX javelin must match the length of the spear she actually holds and
+ // start overlapping the one already drawn into her ATK departure frame (afterReleaseFrame),
+ // not a separate oversized duplicate. Locked to the hand-measured calibration (screen-space
+ // comparison against the embedded departure spear in basic-0-c64b1921.webp frame 11).
+ assert.equal(b.projectile.scale,0.45,'javelin is calibrated against the held spear in battle footage');
+ assert.ok(b.projectile.from[0]<0.5&&b.projectile.from[1]<0.5,'origin anchored near the hand, not a body-center offset');
+ assert.equal(b.projectile.vfx,'vfx-basic-javelin');assert.equal(b.impact.vfx,'vfx-ultimate');
+ assert.equal(u.persistentShield.vfx,'vfx-passive');assert.equal(u.persistentShield.bottom,275);
+ assert.ok((u.recovery-1333)/(visual.tempo.ultimate||1)>=1500);
+});
+test('Thổ A: authored renderer holds crouch final frame 1.5 seconds at normal speed',()=>{
+ const src=readFileSync(new URL('../src/runtime/authored-hero.js',import.meta.url),'utf8');
+ const fn=src.slice(src.indexOf('function authoredBodyFrame('),src.indexOf('// A melee hero walks'));
+ const frame=vm.runInNewContext(fn+';authoredBodyFrame');
+ const def={battle:visual,clips:{ultimate:{frames:18,durationMs:1333}}};
+ assert.equal(frame(def,{kind:'ultimate'},1333),17);
+ assert.equal(frame(def,{kind:'ultimate'},1333+1500*visual.tempo.ultimate-1),17);
+ assert.ok(visual.actions.ultimate.recovery>=1333+1500*visual.tempo.ultimate);
+ const b=visual.actions.basic;def.clips.basic={frames:18,durationMs:6037};
+ assert.ok(Math.abs(b.release-11*6037/18)<1,'release matches first detached-spear frame');
+ assert.equal(frame(def,{kind:'basic'},b.release-1),10);
+ assert.equal(frame(def,{kind:'basic'},b.release),11);
+ assert.equal(b.hover.afterReleaseClipRight,300);
+});
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 import {SPLUS_EXTRA_BY_ID, resolveSplusExtraId} from '../src/domain/hero/splus-extras.mjs';
 const H=(key,team=1,slot=0,extra={})=>({id:`${team}:${key}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e6,maxHp:1e6,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,statuses:[],...extra});
@@ -34,6 +66,30 @@ test('Thổ A basic: each javelin is true damage = 4% of target max HP (armour i
   assert.equal(Math.round(total),108000,'900000 * 12%');
 });
 
+test('Thổ A shield renderer follows active layer during idle and actions',()=>{
+ const src=readFileSync(new URL('../src/runtime/authored-hero.js',import.meta.url),'utf8');
+ const section=src.slice(src.indexOf('function drawAuthoredHeroVfx('),src.indexOf('// QA probe (read-only)'));
+ const def={battle:visual,clips:{'vfx-passive':{cellH:300,foot:150}}};
+ const owner={id:'owner'},ally={id:'ally',hp:100,team:1,x:100,y:300,statuses:[{type:'shieldLayer',sourceId:'owner',shieldRemaining:10}]};
+ let draws=0;const ctx={save(){},restore(){},filter:''};
+ const scope={units:[ally],getUnit:id=>id==='owner'?owner:null,authoredDef:()=>def,authoredBodyHeight:()=>100,authoredFacing:()=>1,authoredSprite:()=>{draws++},authoredBursts:[],authoredActions:[],state:{battleId:1}};
+ const draw=vm.runInNewContext(section+';drawAuthoredHeroVfx',scope);
+ for(const state of ['idle','attack','ultimate']){ally.state=state;draw(ctx,0)}
+ assert.equal(draws,3);ally.statuses[0].shieldRemaining=0;draw(ctx,0);assert.equal(draws,3);
+ ally.statuses=[];draw(ctx,0);assert.equal(draws,3);
+});
+
+test('Thổ A shield follows real layer lifecycle without locking ally actions',()=>{
+ const e=make([H('tho_a',1,0),H('bach_dien',1,1),H('f1',2,0)]);
+ assert.equal(e.act('1:tho_a','ultimate','2:f1').ok,true);
+ const ally=e.unit('1:bach_dien');const layer=()=>ally.statuses.find(s=>s.type==='shieldLayer'&&s.sourceId==='1:tho_a'&&s.shieldRemaining>0);
+ assert.ok(layer());assert.equal(layer().expiresRound,3);
+ assert.equal(e.act('1:bach_dien','basic','2:f1').ok,true);assert.ok(layer());
+ assert.equal(e.act('1:bach_dien','ultimate','2:f1').ok,true);assert.ok(layer());
+ e.beginRound(2);assert.ok(layer());
+ e.beginRound(3);assert.equal(layer(),undefined);
+});
+
 test('Thổ A ultimate: deals NO damage to anyone',()=>{
   const e=make([H('tho_a',1,0),H('ally',1,1),H('f1',2,0),H('f2',2,1),H('b1',2,3)]);
   e.act('1:tho_a','ultimate','2:f1');
@@ -51,4 +107,90 @@ test('Thổ A ultimate: shield 12% of own max HP on the 3 allied front row, not 
   assert.ok(!targets.includes('1:back'),'back row not shielded');
   assert.ok(!targets.includes('2:f1'),'enemy never shielded/targeted');
   assert.equal(Math.round(shields[0].amount),120000,'12% of 1e6 max HP');
+});
+
+// Owner confirmed: reflect 30% of mitigated damage absorbed by shields plus actual HP loss,
+// including the hit that breaks the layer. Reflections are secondary and cannot recurse.
+test('Thổ A shield reflect: 30% of the HP damage actually taken bounces to the attacker',()=>{
+  const e=make([H('tho_a',1,0),H('ally',1,1,{hp:1e5,maxHp:1e5}),H('enemy',2,0,{hp:1e5,maxHp:1e5})]);
+  e.act('1:tho_a','ultimate','2:enemy');
+  // bypassShield so the reflect basis under test is isolated from shield-absorption math
+  // (covered separately below); dealt is then exactly the raw amount.
+  const dealt=e.damage('2:enemy','1:ally',{raw:1000,type:'physical',forceHit:true,bypassShield:true});
+  assert.equal(dealt,1000,'bypassShield: the full amount lands on HP');
+  const reflected=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.targetId==='2:enemy'&&x.reflection);
+  assert.equal(reflected.length,1);
+  assert.equal(Math.round(reflected[0].amount),300,'30% of the 1000 HP actually taken');
+});
+
+test('Thổ A shield reflect: targets the attacker only, never a third party',()=>{
+  const e=make([H('tho_a',1,0),H('ally',1,1,{hp:1e5,maxHp:1e5}),H('enemy',2,0,{hp:1e5,maxHp:1e5}),H('bystander',2,1,{hp:1e5,maxHp:1e5})]);
+  e.act('1:tho_a','ultimate','2:enemy');
+  e.damage('2:enemy','1:ally',{raw:1000,type:'physical',forceHit:true,bypassShield:true});
+  const reflected=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.reflection);
+  assert.equal(reflected.length,1);
+  assert.equal(reflected[0].targetId,'2:enemy');
+  assert.ok(!e.events.some(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.targetId==='2:bystander'));
+});
+
+test('Thổ A shield reflect: requires an active Thổ A shield (no shield => no reflect)',()=>{
+  const e=make([H('ally',1,1,{hp:1e5,maxHp:1e5}),H('enemy',2,0,{hp:1e5,maxHp:1e5})]);
+  e.damage('2:enemy','1:ally',{raw:1000,type:'physical',forceHit:true});
+  assert.equal(e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.reflection).length,0,'no Thổ A shield present at all');
+});
+
+test('Thổ A shield reflect: a shieldLayer from a different source does not trigger it',()=>{
+  const e=make([H('tho_a',1,0),H('ally',1,1,{hp:1e5,maxHp:1e5}),H('enemy',2,0,{hp:1e5,maxHp:1e5})]);
+  e.shield('1:tho_a','1:ally',50000,{turns:2}); // layer sourced from tho_a id but let's also prove a non-tho_a source is inert
+  const other=e.unit('1:ally');other.statuses.push({type:'shieldLayer',sourceId:'2:enemy',shieldRemaining:9999,turns:2,active:true});
+  // Remove the real tho_a layer so only the foreign one remains active.
+  other.statuses=other.statuses.filter(s=>!(s.type==='shieldLayer'&&s.sourceId==='1:tho_a'));
+  e.damage('2:enemy','1:ally',{raw:1000,type:'physical',forceHit:true,bypassShield:true});
+  assert.equal(e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.reflection).length,0,'shieldLayer not sourced from tho_a must not reflect');
+});
+
+test('Thổ A shield reflect: stops the instant the shield layer expires',()=>{
+  const e=make([H('tho_a',1,0),H('ally',1,1,{hp:1e6,maxHp:1e6}),H('enemy',2,0,{hp:1e6,maxHp:1e6})]);
+  e.act('1:tho_a','ultimate','2:enemy');
+  e.damage('2:enemy','1:ally',{raw:1000,type:'physical',forceHit:true,bypassShield:true});
+  assert.equal(e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.reflection).length,1,'reflects while the shield is up');
+  const ally=e.unit('1:ally');
+  const layer=ally.statuses.find(s=>s.type==='shieldLayer'&&s.sourceId==='1:tho_a');
+  layer.shieldRemaining=0;ally.shield=0; // simulate the shield having just been fully absorbed/expired
+  e.damage('2:enemy','1:ally',{raw:1000,type:'physical',forceHit:true,bypassShield:true});
+  assert.equal(e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.reflection).length,1,'still only the one reflect from before the shield dropped');
+});
+
+test('Thổ A shield reflect: fully absorbed damage reflects 30 percent',()=>{
+  const e=make([H('tho_a',1,0),H('ally',1,1,{hp:1e5,maxHp:1e5}),H('enemy',2,0,{hp:1e5,maxHp:1e5})]);
+  e.act('1:tho_a','ultimate','2:enemy'); // shield = 12% of 1e6 = 120000, far more than the 1000 raw hit below
+  const dealt=e.damage('2:enemy','1:ally',{raw:1000,type:'physical',forceHit:true});
+  assert.equal(dealt,0,'the whole hit is absorbed by the shield, nothing reaches HP');
+  const reflected=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.reflection);
+  assert.equal(reflected.length,1);
+  assert.equal(reflected[0].amount,300);
+});
+
+test('Thổ A shield reflect: applies per hit on a multi-hit action',()=>{
+  const e=make([H('tho_a',1,0),H('ally',1,1,{hp:1e5,maxHp:1e5}),H('enemy',2,0,{hp:1e5,maxHp:1e5})]);
+  e.act('1:tho_a','ultimate','2:enemy');
+  // bypassShield so each test hit lands on HP directly (dealt=raw); shield-absorption itself is
+  // covered by the dedicated "basis excludes the portion the shield itself absorbed" test above.
+  for(let i=0;i<3;i++)e.damage('2:enemy','1:ally',{raw:200,type:'physical',forceHit:true,bypassShield:true});
+  const reflected=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.targetId==='2:enemy'&&x.reflection);
+  assert.equal(reflected.length,3,'each of the 3 hits reflects independently');
+  for(const r of reflected)assert.equal(Math.round(r.amount),60,'30% of 200 per hit');
+});
+
+test('Thổ A shield reflect: the reflected hit cannot itself trigger a second reflection (no recursion)',()=>{
+  // Shield both sides' front row so the attacker who gets hit by the reflect is ALSO under an
+  // active tho_a shieldLayer — if reflect ever re-entered on the reflected hit, this would recurse.
+  const e=make([H('tho_a',1,0),H('ally',1,1,{hp:1e5,maxHp:1e5}),H('tho_a2',2,0),H('enemy',2,1,{hp:1e5,maxHp:1e5})]);
+  e.act('1:tho_a','ultimate','2:enemy');   // shields 1:ally (and tho_a's own front row)
+  e.act('2:tho_a2','ultimate','1:ally');   // also shields 2:enemy (tho_a2's own front row) — both sides shielded now
+  e.damage('2:enemy','1:ally',{raw:1000,type:'physical',forceHit:true,bypassShield:true});
+  const fromAlly=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:ally'&&x.reflection);
+  const fromEnemyBack=e.events.filter(x=>x.type==='damage'&&x.sourceId==='2:enemy'&&x.targetId==='1:ally'&&x.reflection);
+  assert.equal(fromAlly.length,1,'exactly one reflect off the original hit');
+  assert.equal(fromEnemyBack.length,0,'the reflected hit itself never reflects again');
 });

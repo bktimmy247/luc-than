@@ -63,14 +63,15 @@
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1100,
+        "release": 3689,
         "hits": [
-          1400,
-          1750,
-          2100
+          4089,
+          4589,
+          5089
         ],
-        "vfxEnd": 2600,
-        "recovery": 6037,
+        "vfxEnd": 5700,
+        "recovery": 5800,
+        "hover": {"height": 2, "riseMs": 1900, "landMs": 450, "lastFrame": 10, "afterReleaseFrame": 11, "afterReleaseClipRight": 300},
         "sfx": [
           {
             "cue": "tho-a-basic",
@@ -83,19 +84,21 @@
           }
         ],
         "lunge": {
-          "dashMs": 240
+          "dashMs": 240,
+          "distanceBodies": 1.6
         },
         "projectile": {
-          "vfx": "vfx-basic",
-          "from": [0.55, 0.5],
-          "scale": 1,
-          "arc": 0.1,
-          "flight": 260,
-          "animate": true,
+          "vfx": "vfx-basic-javelin",
+          "from": [0.33, 0.3],
+          "scale": 0.45,
+          "arc": 0,
+          "flight": 400,
+          "animate": false,
           "perTarget": true
         },
         "impact": {
-          "vfx": "vfx-basic",
+          "vfx": "vfx-ultimate",
+          "startFrame": 15,
           "anchor": "body",
           "scale": 1,
           "shake": 3
@@ -107,8 +110,10 @@
         "hits": [
           1150
         ],
-        "vfxEnd": 1333,
-        "recovery": 1333,
+        "vfxEnd": 2400,
+        "recovery": 3133,
+        "holdLastMs": 1800,
+        "persistentShield": {"vfx": "vfx-passive", "scale": 1.1, "bottom": 275, "frontOffset": 0.12},
         "sfx": [
           {
             "cue": "tho-a-ultimate",

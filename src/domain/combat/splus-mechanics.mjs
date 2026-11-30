@@ -1237,7 +1237,9 @@ export function createSplusMechanics(options={}) {
         emit('reflectionMitigated',target,target,{amount:beforeReflect-amount,remaining:amount});
       }
       if(has(target,'damageToRage')){const converted=Math.round(amount*.5);amount-=converted;energy(target,target,converted/target.maxHp*100,'pearl-conversion');emit('damageConverted',target,target,{amount:converted});}
-      if(!options.bypassShield&&target.shield>0)amount-=absorbShield(source,target,amount);
+      const thoShieldActive=statuses(target).some(s=>s.type==='shieldLayer'&&s.shieldRemaining>0&&key(unit(s.sourceId))==='tho_a');
+      let absorbed=0;
+      if(!options.bypassShield&&target.shield>0){absorbed=absorbShield(source,target,amount);amount-=absorbed;}
       const before=target.hp;const dealt=Math.min(before,Math.max(0,amount));target.hp-=dealt;
       emit('damage',source,target,{amount:dealt,critical,damageType:type,action,dot:options.dot||false,reflection:options.reflection||false,secondary:options.secondary||false,...(options.legacyImpact?{legacyImpact:true}:{})});
       if(dealt>0&&!options.dot&&has(target,'sleep'))remove(target,s=>s.type==='sleep','awaken');
@@ -1262,12 +1264,14 @@ export function createSplusMechanics(options={}) {
         if(dealt>0&&key(source)==='hac_pha'&&passive(source)&&ratio(source)<.5)shield(source,source,dealt*.15);
         onHit(source,target,{dealt,rawDamage:amount,action,critical,targetRatio});
         onReceive(target,source,dealt,incomingMelee,options.actionId);
-        if(alive(source)&&dealt>0){
+        if(alive(source)&&(dealt>0||(thoShieldActive&&absorbed>0))){
           let reflect=power(target,'reflectAll');
           if(type==='physical')reflect=Math.max(reflect,power(target,'reflectPhysical'));
           if(action!=='basic')reflect=Math.max(reflect,power(target,'reflectSkills'));
           if(key(target)==='cuong_dong'&&passive(target))reflect=Math.max(reflect,0.3);
-          if(reflect>0)damage(target,source,{raw:Math.round(dealt*reflect),type:action!=='basic'&&has(target,'reflectSkills')?'true':'elemental',reflection:true,secondary:true,noTriggers:true});
+          // Keep strongest-reflect semantics; include absorption even when this hit breaks the layer.
+          const reflectAmount=Math.max(dealt*reflect,thoShieldActive?(dealt+absorbed)*0.3:0);
+          if(reflectAmount>0)damage(target,source,{raw:Math.round(reflectAmount),type:action!=='basic'&&has(target,'reflectSkills')?'true':'elemental',reflection:true,secondary:true,noTriggers:true});
           if(suppression&&alive(suppression)&&alive(source))damage(suppression,source,{raw:Math.round(dealt*0.2),reflection:true,secondary:true,noTriggers:true});
         }
       }
