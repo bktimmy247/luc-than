@@ -166,9 +166,11 @@ test('Pack contract: nine ultimate phases cover 0-95, hidden gaps carry no atlas
  assert.deepEqual(hidden.map(p=>p.id),['phase-03-vanish-gap-1','phase-05-vanish-gap-2']);
  for(const p of hidden)assert.deepEqual(p.cells,[],'invisible phases must not reference atlas cells');
  for(const p of phases.filter(p=>p.visible))assert.ok(p.cells.length>0,'visible phases need cells');
- assert.deepEqual(meta.clips.ultimate.strikeMs,[1083,1750,2917]);
- assert.equal(meta.clips.ultimate.durationMs,4032);
- assert.ok(meta.clips.ultimate.strikeMs.every((ms,i)=>{const p=phases.find(p=>Math.round(p.startMs)===ms);return p&&['phase-04-reappear-strike-1','phase-06-reappear-combo','phase-08-final-strike'].includes(p.id);}));
+ // 2026-11-30: redundant first-jump windup and overlong body-spin settle were cut (owner feedback:
+ // ultimate "does not really play"), shortening total duration; see runtime-meta ultimateTimeline.revision.
+ assert.deepEqual(meta.clips.ultimate.strikeMs,[775,1441.667,2330]);
+ assert.equal(meta.clips.ultimate.durationMs,3413.333);
+ assert.ok(meta.clips.ultimate.strikeMs.every((ms,i)=>{const p=phases.find(p=>Math.abs(p.startMs-ms)<0.01);return p&&['phase-04-reappear-strike-1','phase-06-reappear-combo','phase-08-final-strike'].includes(p.id);}));
 });
 
 test('VFX provenance: restores owner-approved clips plus Hồ Nương mist',()=>{

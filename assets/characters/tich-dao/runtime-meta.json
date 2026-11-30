@@ -164,7 +164,7 @@
    "cols": 4,
    "cellW": 464,
    "cellH": 220,
-   "durationMs": 4032,
+   "durationMs": 3413.333,
    "pageFrames": 18,
    "pages": [
     {
@@ -179,34 +179,34 @@
    "budgetScale": 0.5,
    "sourceState": "ultimate",
    "frameDurationsMs": [
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63,
+    189.63
    ],
    "pivot": 232,
    "foot": 199.7,
    "body": 200,
-   "releaseMs": 1083,
-   "impactMs": 1083,
+   "releaseMs": 775,
+   "impactMs": 775,
    "strikeMs": [
-    1083,
-    1750,
-    2917
+    775,
+    1441.667,
+    2330
    ],
    "content": {
     "frameHeightPx": 328,
@@ -563,8 +563,8 @@
    "basic.webp": "663cb10066ddc80dd11557ccf7bbbad4828952db501e6557db0287f9a47233f8",
    "ultimate.webp": "8bc61360051fd4166af63b0a45df3e4ef4f747287c2b2f16930d9abc09a13047",
    "hit.webp": "3280ecf62cb3215696f5a0bddaac409ac489883ee0a358c1e919459ef1c91001",
-   "run.webp": "eb2323e76c148af3bb885a5dc97cd914073836466582c4f0479d635cea6f7f6f",
-   "fall-die.webp": "87b69fb616f6b46544532ad9b87956f11a71c0baf8a9be50479296a2c3619f32",
+   "run.webp": "c020aff0e47293b88d947c0ac5f7a505ad4b2a35c4ee0ae3ef361f21c30e7536",
+   "fall-die.webp": "3fc70e79fc88c68b67e9733b8153844571412a49691f11d0f855b5cfa93b46c7",
    "standing.webp": "8d184f4c6a047a9299973a8eb1003bda201461466053d523b378626993af859e",
    "avatar.webp": "cadfac9ca1da80903997bc3ca02eadc9fcebef7d3e9b767bf8f8e0b65cfa5d2c",
    "idle-authored-0.webp": "a0329fd84d4e0ec63b7a1fb858623933f80a6016148df36bece7e00ab8a7a927",
@@ -634,12 +634,13 @@
   "sourceFrameCount": 96,
   "sourceDurationSeconds": 4,
   "boundaryConvention": "sourceFrameStart inclusive, sourceFrameEndInclusive inclusive, endPtsSecondsExclusive is next frame boundary",
+  "revision": "2026-11-30: owner report said the ultimate 'does not really play' - the first jump (old windup, 458ms of an idle-like stand) was redundant padding, and the final strike came too late after the body-spin to land as one beat. Windup cut to 150ms (just enough to read as a cast, not a second idle), the settle/body-spin (phase-07) cut from 458ms to 180ms so the final-strike cell (14) follows the spin (cell 13) immediately, and every later phase boundary shifts left by the same amount so strike timings and recovery keep their original durations.",
   "phases": [
    {
     "id": "phase-01-windup",
-    "label": "Wind-up / cast",
+    "label": "Wind-up / cast (shortened; no second idle-like jump)",
     "startMs": 0,
-    "endMs": 458.33299999999997,
+    "endMs": 150,
     "sourceFrames": [
      0,
      10
@@ -653,8 +654,8 @@
    {
     "id": "phase-02-dash-out",
     "label": "Dash-out / afterimage",
-    "startMs": 458.33299999999997,
-    "endMs": 1000,
+    "startMs": 150,
+    "endMs": 691.667,
     "sourceFrames": [
      11,
      23
@@ -669,8 +670,8 @@
    {
     "id": "phase-03-vanish-gap-1",
     "label": "Vanish gap 1",
-    "startMs": 1000,
-    "endMs": 1083.333,
+    "startMs": 691.667,
+    "endMs": 775,
     "sourceFrames": [
      24,
      25
@@ -681,8 +682,8 @@
    {
     "id": "phase-04-reappear-strike-1",
     "label": "Reappear / strike 1",
-    "startMs": 1083.333,
-    "endMs": 1500,
+    "startMs": 775,
+    "endMs": 1191.667,
     "sourceFrames": [
      26,
      35
@@ -696,8 +697,8 @@
    {
     "id": "phase-05-vanish-gap-2",
     "label": "Vanish gap 2",
-    "startMs": 1500,
-    "endMs": 1750,
+    "startMs": 1191.667,
+    "endMs": 1441.667,
     "sourceFrames": [
      36,
      41
@@ -708,8 +709,8 @@
    {
     "id": "phase-06-reappear-combo",
     "label": "Reappear / combo",
-    "startMs": 1750,
-    "endMs": 2458.333,
+    "startMs": 1441.667,
+    "endMs": 2150,
     "sourceFrames": [
      42,
      58
@@ -723,9 +724,9 @@
    },
    {
     "id": "phase-07-settle",
-    "label": "Settle / bridge",
-    "startMs": 2458.333,
-    "endMs": 2916.667,
+    "label": "Settle / body-spin (shortened so the final strike follows immediately)",
+    "startMs": 2150,
+    "endMs": 2330,
     "sourceFrames": [
      59,
      69
@@ -740,8 +741,8 @@
    {
     "id": "phase-08-final-strike",
     "label": "Final strike",
-    "startMs": 2916.667,
-    "endMs": 3291.667,
+    "startMs": 2330,
+    "endMs": 2705,
     "sourceFrames": [
      70,
      78
@@ -754,8 +755,8 @@
    {
     "id": "phase-09-recovery",
     "label": "Recovery",
-    "startMs": 3291.667,
-    "endMs": 4000,
+    "startMs": 2705,
+    "endMs": 3413.333,
     "sourceFrames": [
      79,
      95
