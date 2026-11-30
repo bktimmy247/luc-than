@@ -86,9 +86,11 @@ export async function doctorSource(root) {
       const tailVfx = d.clips[a.projectile?.vfx || a.area?.vfx];
       // A sky-drop area (area.drop) lands on every hit: its tail is the last hit + the landing frames.
       const dropTail = a.area?.drop && tailVfx ? a.hits[a.hits.length - 1] + (tailVfx.frames - (Number(a.area.drop.landFrame) || 0)) * (tailVfx.frameMs || 60) : 0;
-      const limit = clip ? Math.max(clip.durationMs, dropTail, tailVfx ? a.release + Number(tailVfx.durationMs || tailVfx.frames * (tailVfx.frameMs || 60)) : 0) : 0;
+      const holdLastMs=Number(a.holdLastMs||0);
+      if(!Number.isFinite(holdLastMs)||holdLastMs<0)fail(`${label}: ${kind} holdLastMs must be nonnegative`);
+      const limit = clip ? Math.max(clip.durationMs+holdLastMs, dropTail, tailVfx ? a.release + Number(tailVfx.durationMs || tailVfx.frames * (tailVfx.frameMs || 60)) : 0) : 0;
       if (clip && a.recovery > limit + 1) fail(`${label}: ${kind} recovery ${a.recovery} > clip ${clip.durationMs}ms (+VFX tail ${limit}ms)`);
-      for (const v of [a.projectile?.vfx, a.impact?.vfx, a.area?.vfx].filter(Boolean)) if (!d.clips[v]) fail(`${label}: ${kind} VFX ${v} not packaged`);
+      for (const v of [a.projectile?.vfx, a.impact?.vfx, a.area?.vfx, a.persistentShield?.vfx].filter(Boolean)) if (!d.clips[v]) fail(`${label}: ${kind} VFX ${v} not packaged`);
       for (const s of a.sfx || []) if (!hero.sfx?.[s.cue]) fail(`${label}: ${kind} cue ${s.cue} not declared in hero.sfx`);
       if (!(a.sfx || []).length) fail(`${label}: ${kind} has no SFX cue`);
     }

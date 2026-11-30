@@ -975,21 +975,18 @@ export function createSplusMechanics(options={}) {
       const power=cast.kind==='basic'?1.1:2;
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
-    // Thổ A (scaffold): default rule 90% / 200% elemental damage split over the hits.
-    // Thổ A: đánh thường = ba mũi giáo ném liên tiếp (0.3 mỗi mũi, tổng 90% công).
-    // Tuyệt kỹ = mưa giáo lên TOÀN BỘ hàng trước địch, sát thương chuẩn bằng 12% máu tối đa
-    // từng mục tiêu (bỏ qua giáp; địch nhiều máu thì ăn nhiều), rồi bật khiên 12% máu tối đa
-    // cho hàng trước phe mình. Hàng trước lấy bằng front() của engine (xem authoredTargets).
+    // Thổ A (2026-11-30 owner spec): đánh thường = ba mũi trường thương ném liên tiếp, mỗi mũi
+    // gây sát thương chuẩn (bỏ qua giáp) bằng 4% máu tối đa mục tiêu, tổng 12%.
+    // Tuyệt kỹ = KHÔNG còn sát thương; chỉ dựng khiên 12% máu tối đa Thổ A trong 2 lượt
+    // cho 3 đồng minh hàng trước (front(friends(actor))). Không còn nhắm vào địch.
     tho_a(actor,target,cast,index){
       if(cast.kind==='basic'){
-        damage(actor,target,{multiplier:.3,action:'basic',type:'elemental'});
+        damage(actor,target,{raw:target.maxHp*0.04,type:'true',action:'basic',forceHit:true});
         return;
       }
       if(!alive(target))return;
       const share=0.12;
-      damage(actor,target,{raw:target.maxHp*share,type:'true',action:'ultimate',forceHit:true});
-      emit('spearRain',actor,target,{amount:Math.round(target.maxHp*share)});
-      if(index===0)for(const u of front(friends(actor)))if(alive(u))shield(actor,u,actor.maxHp*share,{turns:2});
+      if(index===0)for(const u of front(friends(actor)).slice(0,3))if(alive(u))shield(actor,u,actor.maxHp*share,{turns:2});
     },
     tinh_mac(actor,target,cast,index){
       if(cast.kind==='basic'){
@@ -1240,7 +1237,9 @@ export function createSplusMechanics(options={}) {
         emit('reflectionMitigated',target,target,{amount:beforeReflect-amount,remaining:amount});
       }
       if(has(target,'damageToRage')){const converted=Math.round(amount*.5);amount-=converted;energy(target,target,converted/target.maxHp*100,'pearl-conversion');emit('damageConverted',target,target,{amount:converted});}
-      if(!options.bypassShield&&target.shield>0)amount-=absorbShield(source,target,amount);
+      const thoShieldActive=statuses(target).some(s=>s.type==='shieldLayer'&&s.shieldRemaining>0&&key(unit(s.sourceId))==='tho_a');
+      let absorbed=0;
+      if(!options.bypassShield&&target.shield>0){absorbed=absorbShield(source,target,amount);amount-=absorbed;}
       const before=target.hp;const dealt=Math.min(before,Math.max(0,amount));target.hp-=dealt;
       emit('damage',source,target,{amount:dealt,critical,damageType:type,action,dot:options.dot||false,reflection:options.reflection||false,secondary:options.secondary||false,...(options.legacyImpact?{legacyImpact:true}:{})});
       if(dealt>0&&!options.dot&&has(target,'sleep'))remove(target,s=>s.type==='sleep','awaken');
@@ -1265,12 +1264,14 @@ export function createSplusMechanics(options={}) {
         if(dealt>0&&key(source)==='hac_pha'&&passive(source)&&ratio(source)<.5)shield(source,source,dealt*.15);
         onHit(source,target,{dealt,rawDamage:amount,action,critical,targetRatio});
         onReceive(target,source,dealt,incomingMelee,options.actionId);
-        if(alive(source)&&dealt>0){
+        if(alive(source)&&(dealt>0||(thoShieldActive&&absorbed>0))){
           let reflect=power(target,'reflectAll');
           if(type==='physical')reflect=Math.max(reflect,power(target,'reflectPhysical'));
           if(action!=='basic')reflect=Math.max(reflect,power(target,'reflectSkills'));
           if(key(target)==='cuong_dong'&&passive(target))reflect=Math.max(reflect,0.3);
-          if(reflect>0)damage(target,source,{raw:Math.round(dealt*reflect),type:action!=='basic'&&has(target,'reflectSkills')?'true':'elemental',reflection:true,secondary:true,noTriggers:true});
+          // Keep strongest-reflect semantics; include absorption even when this hit breaks the layer.
+          const reflectAmount=Math.max(dealt*reflect,thoShieldActive?(dealt+absorbed)*0.3:0);
+          if(reflectAmount>0)damage(target,source,{raw:Math.round(reflectAmount),type:action!=='basic'&&has(target,'reflectSkills')?'true':'elemental',reflection:true,secondary:true,noTriggers:true});
           if(suppression&&alive(suppression)&&alive(source))damage(suppression,source,{raw:Math.round(dealt*0.2),reflection:true,secondary:true,noTriggers:true});
         }
       }
@@ -1924,9 +1925,9 @@ export function createSplusMechanics(options={}) {
     }
     // AUTHORED_KITS ultimates target the enemy team; AUTHORED_KITS[k].ultimate.area picks all vs one.
     if(k==='bach_ho_sat_than')return one(weakest(enemies)[0]);
-    // Thổ A rains spears on the ENEMY FRONT ROW only (and shields our own front row in the
-    // same hit); both row choices live in AUTHORED_HIT.tho_a, using the engine's own front().
-    if(k==='tho_a')return enemyFront;
+    // Thổ A (2026-11-30): tuyệt kỹ chỉ dựng khiên cho hàng trước phe mình, không còn nhắm
+    // địch; chọn allies front row ngay ở bước target (AUTHORED_HIT.tho_a dùng front() để áp dụng).
+    if(k==='tho_a')return allyFront;
     if(AUTHORED_KITS[k])return enemies;
     switch(k){
       case 'co_trong':case 'thiem_ngan':case 'muc_chieu':case 'thuy_co':case 'tram_chau':case 'hoa_duc':case 'mien_nuong':case 'kinh_nuong':case 'thach_mong':return allies;
