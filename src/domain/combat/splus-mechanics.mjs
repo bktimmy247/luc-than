@@ -975,21 +975,18 @@ export function createSplusMechanics(options={}) {
       const power=cast.kind==='basic'?1.1:2;
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
-    // Thổ A (scaffold): default rule 90% / 200% elemental damage split over the hits.
-    // Thổ A: đánh thường = ba mũi giáo ném liên tiếp (0.3 mỗi mũi, tổng 90% công).
-    // Tuyệt kỹ = mưa giáo lên TOÀN BỘ hàng trước địch, sát thương chuẩn bằng 12% máu tối đa
-    // từng mục tiêu (bỏ qua giáp; địch nhiều máu thì ăn nhiều), rồi bật khiên 12% máu tối đa
-    // cho hàng trước phe mình. Hàng trước lấy bằng front() của engine (xem authoredTargets).
+    // Thổ A (2026-11-30 owner spec): đánh thường = ba mũi trường thương ném liên tiếp, mỗi mũi
+    // gây sát thương chuẩn (bỏ qua giáp) bằng 4% máu tối đa mục tiêu, tổng 12%.
+    // Tuyệt kỹ = KHÔNG còn sát thương; chỉ dựng khiên 12% máu tối đa Thổ A trong 2 lượt
+    // cho 3 đồng minh hàng trước (front(friends(actor))). Không còn nhắm vào địch.
     tho_a(actor,target,cast,index){
       if(cast.kind==='basic'){
-        damage(actor,target,{multiplier:.3,action:'basic',type:'elemental'});
+        damage(actor,target,{raw:target.maxHp*0.04,type:'true',action:'basic',forceHit:true});
         return;
       }
       if(!alive(target))return;
       const share=0.12;
-      damage(actor,target,{raw:target.maxHp*share,type:'true',action:'ultimate',forceHit:true});
-      emit('spearRain',actor,target,{amount:Math.round(target.maxHp*share)});
-      if(index===0)for(const u of front(friends(actor)))if(alive(u))shield(actor,u,actor.maxHp*share,{turns:2});
+      if(index===0)for(const u of front(friends(actor)).slice(0,3))if(alive(u))shield(actor,u,actor.maxHp*share,{turns:2});
     },
     tinh_mac(actor,target,cast,index){
       if(cast.kind==='basic'){
@@ -1924,9 +1921,9 @@ export function createSplusMechanics(options={}) {
     }
     // AUTHORED_KITS ultimates target the enemy team; AUTHORED_KITS[k].ultimate.area picks all vs one.
     if(k==='bach_ho_sat_than')return one(weakest(enemies)[0]);
-    // Thổ A rains spears on the ENEMY FRONT ROW only (and shields our own front row in the
-    // same hit); both row choices live in AUTHORED_HIT.tho_a, using the engine's own front().
-    if(k==='tho_a')return enemyFront;
+    // Thổ A (2026-11-30): tuyệt kỹ chỉ dựng khiên cho hàng trước phe mình, không còn nhắm
+    // địch; chọn allies front row ngay ở bước target (AUTHORED_HIT.tho_a dùng front() để áp dụng).
+    if(k==='tho_a')return allyFront;
     if(AUTHORED_KITS[k])return enemies;
     switch(k){
       case 'co_trong':case 'thiem_ngan':case 'muc_chieu':case 'thuy_co':case 'tram_chau':case 'hoa_duc':case 'mien_nuong':case 'kinh_nuong':case 'thach_mong':return allies;

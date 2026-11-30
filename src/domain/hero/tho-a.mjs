@@ -4,8 +4,8 @@ export const THO_A_KIT = Object.freeze({
   id: 'hero_splus_tho_a',
   key: 'tho_a',
   passive: Object.freeze({ name: "Thạch Cốt Hộ Thân" }),
-  basic: Object.freeze({ name: "Thương Phá Sa Trường", cost: 0, hits: 3, target: 'enemy', multiplier: 0.9 }),
-  ultimate: Object.freeze({ name: "Sa Trường Thiết Bích", cost: 60, hits: 1, target: 'aoe_enemy', multiplier: 2 })
+  basic: Object.freeze({ name: "Thương Phá Sa Trường", cost: 0, hits: 3, target: 'enemy', trueDamagePctMaxHp: 0.04 }),
+  ultimate: Object.freeze({ name: "Sa Trường Thiết Bích", cost: 60, hits: 1, target: 'ally_front', shieldPctMaxHp: 0.12, turns: 2 })
 });
 
 export const THO_A_HERO = Object.freeze({
@@ -21,10 +21,10 @@ export const THO_A_HERO = Object.freeze({
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
     effects: [{"when":"roundStart","do":"energy","who":"self","value":5}], rules: {}, cost: 0, cooldown: 0 }),
   actions: Object.freeze({
-    basic: Object.freeze({ id: 'tho_a.basic', name: "Thương Phá Sa Trường", description: "Thổ A nhảy lên ném ba mũi trường thương bạc găm thẳng vào mục tiêu; tạo khiên 8% máu tối đa cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
+    basic: Object.freeze({ id: 'tho_a.basic', name: "Thương Phá Sa Trường", description: "Thổ A ném ba mũi trường thương bạc vào một mục tiêu; mỗi mũi gây sát thương chuẩn (bỏ qua giáp) bằng 4% máu tối đa mục tiêu, tổng 12%.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'tho_a.skill', name: "Thương Phá Sa Trường", description: "Alias hiển thị của đòn thường, Thổ A không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'tho_a.ultimate', name: "Sa Trường Thiết Bích", description: "Thổ A cắm thương xuống đất, cát vàng cuộn thành vòng quanh chân rồi khuỵu gối; khiên tròn bung sáng che hàng trước phe mình (khiên 12% máu tối đa, 2 lượt), rồi mưa giáo đâm chéo xuống toàn bộ hàng trước địch: sát thương chuẩn bằng 12% máu tối đa từng mục tiêu (bỏ qua giáp), địch càng nhiều máu thì càng đau.", target: 'Hàng trước địch',
+    ultimate: Object.freeze({ id: 'tho_a.ultimate', name: "Sa Trường Thiết Bích", description: "Thổ A cắm thương xuống đất, cát vàng cuộn thành vòng quanh chân rồi khuỵu gối; khiên tròn bung sáng che 3 đồng minh hàng trước (khiên 12% máu tối đa Thổ A, 2 lượt). Không gây sát thương.", target: '3 đồng minh hàng trước',
       effects: [], cost: 60, cooldown: 0 })
   })
 });

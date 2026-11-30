@@ -28,24 +28,23 @@
     "basic": {
       "name": "Thương Phá Sa Trường",
       "cost": 0,
-      "desc": "Thổ A nhảy lên ném ba mũi trường thương bạc găm thẳng vào mục tiêu; tạo khiên 8% máu tối đa cho bản thân trong 2 lượt.",
+      "desc": "Thổ A ném ba mũi trường thương bạc vào một mục tiêu; mỗi mũi gây sát thương chuẩn (bỏ qua giáp) bằng 4% máu tối đa mục tiêu, tổng 12%.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
-        "power": 0.9
+        "pctMaxHp": 0.04,
+        "damageType": "true"
       },
       "hits": 3
     },
     "ultimate": {
       "name": "Sa Trường Thiết Bích",
       "cost": 60,
-      "desc": "Thổ A cắm thương xuống đất, cát vàng cuộn thành vòng quanh chân rồi khuỵu gối; khiên tròn bung sáng che hàng trước phe mình (khiên 12% máu tối đa, 2 lượt), rồi mưa giáo đâm chéo xuống toàn bộ hàng trước địch: sát thương chuẩn bằng 12% máu tối đa từng mục tiêu (bỏ qua giáp).",
+      "desc": "Thổ A cắm thương xuống đất, cát vàng cuộn thành vòng quanh chân rồi khuỵu gối; khiên tròn bung sáng che 3 đồng minh hàng trước (khiên 12% máu tối đa Thổ A, 2 lượt). Không gây sát thương.",
       "fx": {
-        "kind": "damage",
-        "target": "aoe_enemy",
-        "power": 2,
-        "pctMaxHp": 0.12,
-        "damageType": "true"
+        "kind": "shield",
+        "target": "ally_front",
+        "pctMaxHp": 0.12
       }
     }
   },
@@ -85,6 +84,21 @@
         ],
         "lunge": {
           "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [0.55, 0.5],
+          "scale": 1,
+          "arc": 0.1,
+          "flight": 260,
+          "animate": true,
+          "perTarget": true
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 3
         }
       },
       "ultimate": {
