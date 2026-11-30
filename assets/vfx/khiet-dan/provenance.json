@@ -49,7 +49,7 @@
       "bytes": 225764
     },
     "vfx-ultimate": {
-      "file": "vfx-ultimate-d1526f10.webp",
+      "file": "vfx-ultimate-ee9655ba.webp",
       "frames": 24,
       "cols": 8,
       "rows": 3,
@@ -95,10 +95,10 @@
         720,
         1280
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "green-dominance-ratio matte vs border green, full-frame despill (excess mode), Gemini corner masked",
       "role": "ultimate VFX (owner clip vfxulti)",
-      "sha256": "d1526f109afa4f82dc78b6b8f401ca1aebfd5fb58883f0661579a0a9fcccf7ca",
-      "bytes": 634744
+      "sha256": "ee9655ba6634c5d0d3807ac87a680d7e5201a74d24042ef7994b4bf9dde326c3",
+      "bytes": 745158
     }
   },
   "sfx": {

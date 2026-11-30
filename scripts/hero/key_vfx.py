@@ -36,7 +36,12 @@ def frames_of(src, workdir, count):
     return [allf[i] for i in idx], idx, len(allf)
 
 
-def key(path):
+def key(path, despill='clamp', corner=250):
+    """despill='clamp' (default, unchanged output): green limited to max(R,B)+12 on semi-transparent pixels only.
+    despill='excess': green limited to max(R,B) on EVERY pixel (opaque near-white haze included) - for cold
+    blue/white effects that carry no legitimate green. corner: size of the masked Gemini sparkle corner (0 = off)."""
+    if despill == 'excess':
+        return _key_excess(path, corner)
     rgb = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
     h, w, _ = rgb.shape
     border = np.concatenate([rgb[:12].reshape(-1, 3), rgb[-12:].reshape(-1, 3), rgb[:, :12].reshape(-1, 3), rgb[:, -12:].reshape(-1, 3)])
@@ -52,11 +57,33 @@ def key(path):
     return np.dstack([col, a * 255]).astype(np.uint8)
 
 
-def build(role, src, out_dir, count, cell_max, frame_ms, note):
+def _key_excess(path, corner):
+    rgb = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    h, w, _ = rgb.shape
+    border = np.concatenate([rgb[:12].reshape(-1, 3), rgb[-12:].reshape(-1, 3), rgb[:, :12].reshape(-1, 3), rgb[:, -12:].reshape(-1, 3)])
+    gdom = border[:, 1] - np.maximum(border[:, 0], border[:, 2])
+    bg = np.median(border[gdom > 60], axis=0) if (gdom > 60).sum() > 50 else np.array([48, 177, 54], np.float32)
+    # Alpha from how much the green dominance dropped vs the backdrop: white/blue over green lowers G-max(R,B)
+    # far more reliably than the RGB distance, which under-rates bright haze.
+    # Ratio form so darker/shaded green backdrop still reads as backdrop.
+    g_bg = (bg[1] - max(bg[0], bg[2])) / max(bg[1], 1)
+    gd = (rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2])) / np.maximum(rgb[..., 1], 1)
+    a_dom = np.clip(1 - gd / max(g_bg, 1e-3), 0, 1)
+    a = a_dom
+    a = np.where(a < 0.06, 0, a)
+    if corner:
+        a[h - corner:, w - corner:] = 0
+    safe = np.maximum(a, 1e-3)[..., None]
+    col = np.clip((rgb - bg * (1 - a[..., None])) / safe, 0, 255)
+    col[..., 1] = np.minimum(col[..., 1], np.maximum(col[..., 0], col[..., 2]))
+    return np.dstack([col, a * 255]).astype(np.uint8)
+
+
+def build(role, src, out_dir, count, cell_max, frame_ms, note, despill='clamp'):
     work = Path(tempfile.mkdtemp(prefix=f'{role}-'))
     try:
         paths, idx, total = frames_of(src, work, count)
-        keyed = [key(p) for p in paths]
+        keyed = [key(p, despill=despill) for p in paths]
     finally:
         shutil.rmtree(work, ignore_errors=True)
     union = None
@@ -96,7 +123,9 @@ def build(role, src, out_dir, count, cell_max, frame_ms, note):
             'blend': 'source-over', 'pivot': round(cw / 2), 'foot': round(ch / 2),
             'sourceClip': src.name, 'sourceFrames': list(map(int, idx)), 'sourceFrameCount': total,
             'sourceRect': [int(x0), int(y0), int(x1), int(y1)],
-            'keying': 'difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked',
+            'keying': ('difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked'
+                       if despill == 'clamp' else
+                       'green-dominance-ratio matte vs border green, full-frame despill (excess mode), Gemini corner masked'),
             'role': note, 'sha256': sha, 'bytes': len(data)}
 
 
@@ -105,7 +134,16 @@ def main():
     ap.add_argument('--bundle', required=True)
     ap.add_argument('--slug', required=True)
     ap.add_argument('--root', default=str(Path(__file__).resolve().parents[2]))
+    ap.add_argument('--despill', default='', help='role=mode pairs, comma-separated, e.g. vfx-ultimate=excess. '
+                                                    'Unlisted roles keep the default clamp despill (byte-identical to before).')
     a = ap.parse_args()
+    despill_overrides = {}
+    for pair in a.despill.split(','):
+        pair = pair.strip()
+        if not pair:
+            continue
+        r, _, mode = pair.partition('=')
+        despill_overrides[r.strip()] = mode.strip() or 'clamp'
     bundle = json.loads(Path(a.bundle).read_text(encoding='utf-8'))
     out_dir = Path(a.root) / 'assets' / 'vfx' / a.slug
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -118,7 +156,8 @@ def main():
         src = bundle['sources'].get(label)
         if not src:
             continue
-        row = build(role, Path(src['path']), out_dir, count, cell_max, frame_ms, note)
+        row = build(role, Path(src['path']), out_dir, count, cell_max, frame_ms, note,
+                    despill=despill_overrides.get(role, 'clamp'))
         prov['clips'][role] = row
         made.append(role)
         print(f"{role}: {row['file']} {row['cellW']}x{row['cellH']} x{count} {row['bytes']}B")
