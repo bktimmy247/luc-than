@@ -2363,7 +2363,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   const DINH_LOI_ID="dinh_loi", DINH_LOI_FRAMES=64, DINH_LOI_COLS=8, DINH_LOI_CELL_W=240, DINH_LOI_CELL_H=135;
   const DINH_LOI_FRAME_MS=62.5, DINH_LOI_ACTION_MS=4000, DINH_LOI_HIT_MS=1000, DINH_LOI_FALL_MS=4000;
   const DINH_LOI_ASSET_BASE="assets/characters/dinh-loi/";
-  const DINH_LOI_ASSET_NAMES=Object.freeze({idle:"idle-atlas.png",run:"run-atlas.png",hurt:"hit-atlas.png",defeated:"fall-atlas.png",attack:"basic-cast-atlas.png",skill1:"skill1-cast-atlas.png",ultimate:"ultimate-cast-atlas.png",basicProjectile:"basic-projectile-atlas.png",basicImpact:"basic-impact-atlas.png",skill1Wave:"skill1-wave-atlas.png",skill1Impact:"skill1-impact-atlas.png",skill1Shield:"skill1-shield-atlas.png",ultimateVfx:"ultimate-vfx-atlas.png",ultimateImpact:"ultimate-impact-atlas.png"});
+  const DINH_LOI_ASSET_NAMES=Object.freeze({idle:"idle-atlas.png",run:"run-atlas.png",hurt:"hit-atlas.png",defeated:"fall-atlas.png",attack:"basic-cast-atlas.png",ultimate:"ultimate-cast-atlas.png",basicProjectile:"basic-projectile-atlas.png",basicImpact:"basic-impact-atlas.png",skill1Shield:"skill1-shield-atlas.png",ultimateVfx:"ultimate-vfx-atlas.png",ultimateImpact:"ultimate-impact-atlas.png"});
   const DINH_LOI_CLIPS=Object.fromEntries(Object.entries(DINH_LOI_ASSET_NAMES).map(([key,file])=>{const portrait=key==='ultimateVfx'||key==='ultimateImpact';const cellW=portrait?270:480,cellH=portrait?480:270;return [key,{src:DINH_LOI_ASSET_BASE+file,cols:8,rows:8,cellW,cellH,atlasWidth:cellW*8,atlasHeight:cellH*8}]}));
   function dinhLoiImage(key){const clip=DINH_LOI_CLIPS[key];return clip?BATTLE_NATIVE_ATLAS_CACHE.ensure('dinh-loi:'+key,clip):null;}
   const DINH_LOI_IMAGES=new Proxy({}, {get(_target,key){return dinhLoiImage(key);}});
@@ -2383,11 +2383,10 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     else if(unit.state==="hurt"){key="hurt";loop=false;duration=DINH_LOI_HIT_MS;}
     else if(unit.state==="run"){key="run";loop=true;}
     else if(unit.state==="attack"){key="attack";loop=false;}
-    else if(unit.state==="skill1"){key="skill1";loop=false;}
     else if(unit.state==="ultimate"){key="ultimate";loop=false;}
     const elapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time));
     const frame=key==="idle"?dinhLoiFrame(time,true):Math.min(DINH_LOI_FRAMES-1,Math.floor(elapsed/Math.max(1,duration)*DINH_LOI_FRAMES));
-    context.save();context.shadowColor="rgba(217,174,94,.30)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?14:5;
+    context.save();context.shadowColor="rgba(217,174,94,.30)";context.shadowBlur=["attack","ultimate"].includes(key)?14:5;
     drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES[key],frame,0,0,620,348,{baseline:42});context.restore();return true;
   }
   let dinhLoiFx=null;
@@ -2398,15 +2397,30 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     const p=Math.max(0,Math.min(1,elapsed/fx.duration)),frame=dinhLoiFrame(elapsed/fx.duration*DINH_LOI_ACTION_MS,false);
     if(fx.kind==="basicProjectile"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-82+(target.y-actor.y)*p;drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicProjectile,frame,x,y,300,169,{baseline:84});}
     else if(fx.kind==="basicImpact"&&target)drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicImpact,frame,target.x,target.y,370,208,{baseline:104,screen:true});
-    else if(fx.kind==="skill1Wave"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-72+(target.y-actor.y)*p;drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.skill1Wave,frame,x,y,350,197,{baseline:98,screen:true});}
-    else if(fx.kind==="skill1Impact"&&target)drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.skill1Impact,frame,target.x,target.y,400,225,{baseline:112,screen:true});
     else if(fx.kind==="ultimateVfx"){const image=DINH_LOI_IMAGES.ultimateVfx;if(image?.complete&&image.naturalWidth>1){const cellW=135,cellH=240,sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.92;context.drawImage(image,sx,sy,cellW,cellH,170,45,WORLD.width-340,WORLD.height-90);context.restore();}}
     else if(fx.kind==="ultimateImpact"){const image=DINH_LOI_IMAGES.ultimateImpact;if(image?.complete&&image.naturalWidth>1){const cellW=135,cellH=240,sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.96;context.drawImage(image,sx,sy,cellW,cellH,120,10,WORLD.width-240,WORLD.height-20);context.restore();}}
   }
   function drawDinhLoiPersistentShields(context,time){
     const image=DINH_LOI_IMAGES.skill1Shield;if(!image?.complete||image.naturalWidth<2)return;const frame=dinhLoiFrame(time,true);
-    for(const unit of living(TEAM_PLAYER).concat(living(TEAM_ENEMY))){if(!(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID))continue;drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});}
+    for(const unit of living(TEAM_PLAYER).concat(living(TEAM_ENEMY))){
+      if(!(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID))continue;
+      // Owner 2026-12-01: the guard shield belongs to the ally's standing slot, not to the moving body
+      // (same rule as the authored Tho A aura). Hidden while the ally runs/lunges/casts/is shoved;
+      // back on idle. Reuse the shared predicate from src/runtime/authored-hero.js (injected into this
+      // script at build) instead of keeping a second, drifting copy of the decision logic.
+      if(typeof window!=="undefined"&&typeof window.authoredShieldShownAtIdleSlot==="function"&&!window.authoredShieldShownAtIdleSlot(unit))continue;
+      drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});
+    }
   }
+  // QA probe (read-only): exposes the idle-slot decision per unit so a battle take can prove that the
+  // painted aura follows the slot, not the moving body. Never affects gameplay.
+  window.__HV_DINH_GUARD_QA=()=>{
+    const shown=typeof window.authoredShieldShownAtIdleSlot==="function"?window.authoredShieldShownAtIdleSlot:null;
+    return units.map(u=>({id:u.id,sourceId:u.sourceId||u.id,team:u.team,state:u.state||"idle",hp:u.hp,
+      x:Math.round(u.x),y:Math.round(u.y),homeX:u.homeAnchor?.x,homeY:u.homeAnchor?.y,
+      guard:(u.statuses||[]).filter(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID).length,
+      shieldIdle:shown?shown(u):null}));
+  };
 
   // v3.26.0 — Lục Ảnh Golden Character. Authored character/VFX atlases are kept
   // separate: Character Cast stays on the home slot; Skill 1 places six effigies on
@@ -2719,10 +2733,10 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
       basicDetail: basicAction ? `${basicAction.description} • Basic` : "Gây sát thương • +15 khí",
       basicKind: basicAction?.kind || "damage",
       basicMultiplier: Number(basicAction?.multiplier) || 1,
-      skillName: kit?.skillName || hero?.skillName || fallback.skillName,
-      skillDetail: kit?.skillDetail || hero?.skillDetail || fallback.skillDetail,
-      skillKind: kit?.skillKind || hero?.skillKind || fallback.skillKind,
-      skillMultiplier: Number(kit?.skillMultiplier || hero?.skillMultiplier) || fallback.skillMultiplier || 1.2,
+      skillName: sourceId === "dinh_loi" ? "" : kit?.skillName || hero?.skillName || fallback.skillName,
+      skillDetail: sourceId === "dinh_loi" ? "" : kit?.skillDetail || hero?.skillDetail || fallback.skillDetail,
+      skillKind: sourceId === "dinh_loi" ? "" : kit?.skillKind || hero?.skillKind || fallback.skillKind,
+      skillMultiplier: sourceId === "dinh_loi" ? 0 : Number(kit?.skillMultiplier || hero?.skillMultiplier) || fallback.skillMultiplier || 1.2,
       ultimateName: ultimateAction?.name || kit?.ultimateName || hero?.ultimateName || fallback.ultimateName,
       ultimateDetail: ultimateAction ? `${ultimateAction.description} • 60 khí` : kit?.ultimateDetail || hero?.ultimateDetail || fallback.ultimateDetail,
       ultimateKind: ultimateAction?.kind || kit?.ultimateKind || hero?.ultimateKind || fallback.ultimateKind,
@@ -3768,7 +3782,8 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 
     dom.actionButtons.forEach((button) => {
       const action = button.dataset.action;
-      button.disabled = !isPlayerTurn || state.locked || state.auto || !Core.canUseAction(actor, action);
+      button.hidden = action === "skill" && isDinhLoi(actor);
+      button.disabled = !isPlayerTurn || state.locked || state.auto || !Core.canUseAction(actor, action) || (action === "skill" && isDinhLoi(actor));
       button.classList.toggle("is-selected", state.selectedAction === action);
     });    renderBattleOrders();
   }
@@ -4624,6 +4639,16 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     const foes = living(actor.team === TEAM_PLAYER ? TEAM_ENEMY : TEAM_PLAYER);
     const friends = living(actor.team);
 
+    if(isDinhLoi(actor)&&action==="basic"){
+      if(!target||target.hp<=0||target.team===actor.team)return;
+      applyDamage(actor,target,multiplier);
+      gainEnergy(actor,15);
+      const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;
+      const recipients=[actor,protectedAlly].filter((unit,index,list)=>unit&&list.indexOf(unit)===index);
+      recipients.forEach(friend=>{const shield=Math.max(1,Math.round(friend.maxHp*.20));friend.shield=Math.max(friend.shield,shield);addStatus(friend,{type:"guard",turns:2,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`HỒI VĂN +${shield}`,"#e7bd68",true);});
+      actor.counterReady=true;actor._dinhLoiCounterSource=protectedAlly.id;
+      addLog(`◉ ${actor.name} dựng Hồi Văn Hộ Trận cho ${protectedAlly.name} và bản thân; mở thế Phản Vệ.`);return;
+    }
     if (action === "basic" && !(isVersionedSkillKit(actor) && isOngPhoCarry(actor))) {
       const amount = applyDamage(actor, target, isVersionedBasic(actor) ? multiplier : 1);
       if(isOngPhoCarry(actor) && target?.hp>0){
@@ -4672,13 +4697,6 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     if(isLinhDong(actor)&&action==="ultimate"){
       let total=0;foes.forEach(foe=>{if(foe.hp<=0)return;total+=applyDamage(actor,foe,multiplier*.72,{color:"#6a7eb8",forceHit:true});if(foe.hp>0){addStatus(foe,{type:"silence",turns:1,sourceId:actor.id,sourceHeroId:"linh_dong"});addFloater(foe,"CÂM LẶNG","#c9d4f0",true);}});
       addLog(`☠ ${actor.name} khai Bách Quỷ Dạ Hành: gây ${total} sát thương và Câm lặng toàn địch.`);return;
-    }
-    if(isDinhLoi(actor)&&action==="skill"){
-      const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;
-      const recipients=[actor,protectedAlly].filter((unit,index,list)=>unit&&list.indexOf(unit)===index);
-      recipients.forEach(friend=>{const shield=Math.max(1,Math.round(friend.maxHp*.20));friend.shield=Math.max(friend.shield,shield);addStatus(friend,{type:"guard",turns:2,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`HỒI VĂN +${shield}`,"#e7bd68",true);});
-      actor.counterReady=true;actor._dinhLoiCounterSource=protectedAlly.id;
-      addLog(`◉ ${actor.name} dựng Hồi Văn Hộ Trận cho ${protectedAlly.name} và bản thân; mở thế Phản Vệ.`);return;
     }
     if(isDinhLoi(actor)&&action==="ultimate"){
       let total=0;friends.forEach(friend=>{const shield=Math.max(1,Math.round(friend.maxHp*.28));friend.shield=Math.max(friend.shield,shield);friend.counterReady=true;addStatus(friend,{type:"guard",turns:2,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`ĐÔNG SƠN +${shield}`,"#f0c66f",true);});
@@ -4882,6 +4900,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 
   async function performAction(actor, action, target) {
     if (state.locked || state.mode !== "battle" || actor.id !== state.currentId || !Core.canUseAction(actor, action)) return;
+    if (isDinhLoi(actor) && action === "skill") return;
     const battleId = state.battleId;
     // hv-hunt-vfx-target: đòn thường chỉ trúng 1 mục tiêu, VFX cần biết đúng mục tiêu đó.
     actor.actionTarget = target || null;
@@ -4961,15 +4980,6 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
         startDinhLoiFx("basicProjectile",actor,target,650);dom.phaseLabel.textContent="Đánh thường • Hồi văn bay";
         if(!await sleepVisualMilliseconds(combatVfxMs(650),battleId))return;
         startDinhLoiFx("basicImpact",actor,target,800);dom.phaseLabel.textContent="Va chạm • Trấn kích";
-      }else if(action==="skill"){
-        const castPoint=referenceCombatAnchor(actor,target,action);
-        setStatus(`${actor.name} tiến vào tuyến hộ trận`);dom.phaseLabel.textContent="Kỹ năng nâng cấp • Vào tuyến";setUnitState(actor,"run",dinhLoiCastMoveMs);
-        if(!await tweenUnit(actor,castPoint.x,castPoint.y,dinhLoiCastMoveMs,battleId))return;
-        setStatus(`${actor.name} khai mở Hồi Văn Hộ Trận`);dom.phaseLabel.textContent="Kỹ năng nâng cấp • Tụ lực";setUnitState(actor,"skill1",DINH_LOI_ACTION_MS);playActionSound(actor,action);
-        if(!await sleepVisualMilliseconds(1500,battleId))return;
-        startDinhLoiFx("skill1Wave",actor,target,700);dom.phaseLabel.textContent="Kỹ năng nâng cấp • Hồi văn truyền khiên";
-        if(!await sleepVisualMilliseconds(combatVfxMs(700),battleId))return;
-        startDinhLoiFx("skill1Impact",actor,target,900);dom.phaseLabel.textContent="Va chạm • Hộ trận";
       }else{
         const castPoint=referenceCombatAnchor(actor,target,action);
         setStatus(`${actor.name} tiến vào tuyến lôi trận`);dom.phaseLabel.textContent="Tuyệt kỹ • Vào tuyến";setUnitState(actor,"run",dinhLoiCastMoveMs);
@@ -7359,13 +7369,14 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     },
     getDinhLoiAssets:(keys=Object.keys(DINH_LOI_ASSET_NAMES))=>Object.fromEntries((Array.isArray(keys)?keys:Object.keys(DINH_LOI_ASSET_NAMES)).filter((key)=>DINH_LOI_ASSET_NAMES[key]).map((key)=>{const image=DINH_LOI_IMAGES[key];return [key,Boolean(image?.complete&&image.naturalWidth>1)];})),
     qaForceDinhLoiAction:async(action="basic")=>{
+      if(action!=="basic"&&action!=="ultimate")return false;
       const actor=units.find(isDinhLoi);if(!actor||actor.hp<=0||state.mode!=="battle")return false;
       const foes=living(actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER),friends=living(actor.team);if(!foes.length||!friends.length)return false;
       const enemy=Core.preferredOppositeTarget(actor,foes,{ignoreFormation:true})||foes[0];
       const ally=friends.slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0]||actor;
       const target=action==="skill"?ally:enemy;
       state.battleId+=1;state.locked=false;state.currentId=actor.id;state.auto=false;actor.energy=100;actor.accuracy=10000;
-      if(action==="skill")actor._talentSkillActive=true;
+      if(!Core.canUseAction(actor,action))return false;
       updateActorHud(actor);await performAction(actor,action,target);return true;
     },
     qaRunDinhLoiShowcase:async()=>{

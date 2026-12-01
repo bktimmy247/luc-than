@@ -9,16 +9,6 @@
   "width": 1920,
   "height": 1080
  },
- "assets/characters/dinh-loi/skill1-wave-atlas.png": {
-  "src": "assets/characters/dinh-loi/mobile/skill1-wave-atlas.png",
-  "width": 1920,
-  "height": 1080
- },
- "assets/characters/dinh-loi/skill1-impact-atlas.png": {
-  "src": "assets/characters/dinh-loi/mobile/skill1-impact-atlas.png",
-  "width": 1920,
-  "height": 1080
- },
  "assets/characters/dinh-loi/skill1-shield-atlas.png": {
   "src": "assets/characters/dinh-loi/mobile/skill1-shield-atlas.png",
   "width": 1920,

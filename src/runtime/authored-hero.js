@@ -361,6 +361,10 @@ function authoredShieldShownAtIdleSlot(u){
  if(h&&Number.isFinite(h.y)&&Number.isFinite(u.y)&&Math.abs(u.y-h.y)>2)return false;
  return true;
 }
+// The authored runtime is injected inside the S+ runtime IIFE, while the legacy battle script (Đinh Lôi's
+// guard aura) lives in its own <script>. Publish the one predicate so every renderer shares it instead of
+// keeping a second, drifting copy of the idle-slot decision.
+if(typeof window!=='undefined')window.authoredShieldShownAtIdleSlot=authoredShieldShownAtIdleSlot;
 function drawAuthoredHeroVfx(ctx,time){
  // Render the actual live shield layer, not a cast timer: absorption, expiry,
  // removal and death therefore remove the visual at the same time as protection.

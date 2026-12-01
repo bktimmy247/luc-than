@@ -115,7 +115,15 @@ const DINH_LOI_ASSET_NAMES=Object.freeze({idle:"idle-atlas.png",skill1Shield:"sk
 const DINH_LOI_CLIPS=Object.fromEntries(Object.entries(DINH_LOI_ASSET_NAMES).map(([key,file])=>{const portrait=key==='ultimateVfx'||key==='ultimateImpact';const cellW=portrait?270:480,cellH=portrait?480:270;return [key,{src:DINH_LOI_ASSET_BASE+file,cols:8,rows:8,cellW,cellH,atlasWidth:cellW*8,atlasHeight:cellH*8}]}));
 function drawDinhLoiPersistentShields(context,time){
     const image=DINH_LOI_IMAGES.skill1Shield;if(!image?.complete||image.naturalWidth<2)return;const frame=dinhLoiFrame(time,true);
-    for(const unit of living(TEAM_PLAYER).concat(living(TEAM_ENEMY))){if(!(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID))continue;drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});}
+    for(const unit of living(TEAM_PLAYER).concat(living(TEAM_ENEMY))){
+      if(!(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID))continue;
+      // Owner 2026-12-01: the guard shield belongs to the ally's standing slot, not to the moving body
+      // (same rule as the authored Tho A aura). Hidden while the ally runs/lunges/casts/is shoved;
+      // back on idle. Reuse the shared predicate from src/runtime/authored-hero.js (injected into this
+      // script at build) instead of keeping a second, drifting copy of the decision logic.
+      if(typeof window!=="undefined"&&typeof window.authoredShieldShownAtIdleSlot==="function"&&!window.authoredShieldShownAtIdleSlot(unit))continue;
+      drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});
+    }
   }
 function drawGeneratedHero(context, unit, time, progress) {
     const sameAppearanceBefore = units.some((candidate) =>
