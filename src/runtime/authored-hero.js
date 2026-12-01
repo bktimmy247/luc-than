@@ -333,11 +333,41 @@ function drawAuthoredBanner(ctx,time){
   ctx.restore();
  }
 }
+// Owner 2026-12-01: the white shield + smoke belongs to the ALLY'S STANDING SLOT, not to the moving body.
+// While that ally runs, lunges, casts or gets shoved the aura is hidden; it returns the moment the ally is
+// idle on its slot again. Shield mechanics (absorption, 30% reflect, 2 turns) are untouched — this is only
+// whether the aura is painted this frame.
+// Must work for every ally renderer (authored hero.json, source-body atlases, dedicated runtimes), so it
+// reads the engine-wide per-unit state instead of one renderer's private clip map:
+//  * unit.state — setUnitState() is what every renderer (authored, Be An, Lục Ảnh, Đinh Lỗi, Linh Động,
+//    Ông Phỗ, source-body) switches to run/attack/skill1/ultimate/hurt/knockdown during an action.
+//  * displacement from homeAnchor — the lunge tween moves unit.x/y BEFORE the action state is set
+//    (performAuthoredAction), and skill-cast-movement slides a unit with only 'run' in between.
+//  * runtimes that animate an overlay without touching state (Tịch Đạo, Hồng Thương, Kỳ Vân, Tiêu Phong).
+function authoredShieldShownAtIdleSlot(u){
+ if(!u||u.hp<=0)return false;
+ // A flinch keeps the aura (the ally never leaves its slot); everything that moves or casts hides it.
+ const st=u.state||'idle';
+ if(st!=='idle'&&st!=='hurt')return false;
+ try{
+  const m=(typeof authoredMotions!=='undefined'&&authoredMotions)?authoredMotions.get(u.id):null;
+  // Ignore stale entries: only a motion that is still running can hide the aura, and a hit
+  // reaction is a flinch on the same slot, not an action away from it.
+  if(m&&m.kind!=='idle'&&m.kind!=='hit'&&m.kind!=='fall-die'&&(performance.now()-m.start)*m.speed<m.duration)return false;
+ }catch(_){}
+ for(const flag of ['_tichDaoAction','_hongThuongAction','_kyVanAction','_tieuPhongAction'])if(u[flag])return false;
+ const h=u.homeAnchor;
+ if(h&&Number.isFinite(h.x)&&Number.isFinite(u.x)&&Math.abs(u.x-h.x)>2)return false;
+ if(h&&Number.isFinite(h.y)&&Number.isFinite(u.y)&&Math.abs(u.y-h.y)>2)return false;
+ return true;
+}
 function drawAuthoredHeroVfx(ctx,time){
  // Render the actual live shield layer, not a cast timer: absorption, expiry,
  // removal and death therefore remove the visual at the same time as protection.
  for(const u of (typeof units==='undefined'?[]:units)){
   if(u.hp<=0)continue;
+  // Hidden while the shielded ally is away from its slot or mid-action (owner 2026-12-01).
+  if(!authoredShieldShownAtIdleSlot(u))continue;
   for(const layer of u.statuses||[]){
    if(layer.type!=='shieldLayer'||!(layer.shieldRemaining>0))continue;
    const source=getUnit(layer.sourceId),def=authoredDef(source),shield=def?.battle?.actions?.ultimate?.persistentShield,c=def?.clips?.[shield?.vfx];
@@ -348,6 +378,7 @@ function drawAuthoredHeroVfx(ctx,time){
    const loopFrame=c.frames>1?Math.floor(time/(c.frameMs||60))%c.frames:0;
    ctx.save();ctx.filter='grayscale(1) brightness(1.25)';
    authoredSprite(ctx,def,shield.vfx,loopFrame,x,y,s,face<0);
+   if(typeof window!=='undefined'){window.__HV_SHIELD_PAINTS=(window.__HV_SHIELD_PAINTS||0)+1;(window.__HV_SHIELD_LAST=window.__HV_SHIELD_LAST||{})[u.id]=time;} // QA counter: aura actually painted this frame
    ctx.restore();
   }
  }
@@ -490,7 +521,10 @@ function drawAuthoredHeroVfx(ctx,time){
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
  actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round((performance.now()-i.start)*i.speed):0,targets:i.targets})),
  pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12),
- units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range}))});
+ units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range,
+  // owner 2026-12-01: shield aura visibility is idle-slot only; expose the decision so QA can assert it.
+  state:u.state||'idle',homeX:u.homeAnchor?.x,homeY:u.homeAnchor?.y,shieldIdle:authoredShieldShownAtIdleSlot(u),
+  shields:(u.statuses||[]).filter(s=>s.type==='shieldLayer'&&s.shieldRemaining>0).length}))});
 var authoredPending=[],authoredLog=[];
 function authoredTrace(info,stage){info.stage=stage;authoredLog.push(info.actor.id+':'+info.kind+':'+stage);if(authoredLog.length>60)authoredLog.splice(0,20);}
 // Explicitly consume a turn the S+ engine says cannot act (hard control). Never leave the
