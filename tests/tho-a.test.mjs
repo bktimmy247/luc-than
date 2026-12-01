@@ -66,17 +66,44 @@ test('Thổ A basic: each javelin is true damage = 4% of target max HP (armour i
   assert.equal(Math.round(total),108000,'900000 * 12%');
 });
 
-test('Thổ A shield renderer follows active layer during idle and actions',()=>{
+test('Thổ A shield renderer: aura only while the ally stands idle on its slot, for every renderer type',()=>{
  const src=readFileSync(new URL('../src/runtime/authored-hero.js',import.meta.url),'utf8');
- const section=src.slice(src.indexOf('function drawAuthoredHeroVfx('),src.indexOf('// QA probe (read-only)'));
+ const section=src.slice(src.indexOf('function authoredShieldShownAtIdleSlot('),src.indexOf('// QA probe (read-only)'));
  const def={battle:visual,clips:{'vfx-passive':{cellH:300,foot:150}}};
- const owner={id:'owner'},ally={id:'ally',hp:100,team:1,x:100,y:300,statuses:[{type:'shieldLayer',sourceId:'owner',shieldRemaining:10}]};
+ const owner={id:'owner'};
+ // Three shielded allies, one per renderer family the battle can use: authored hero.json,
+ // source-body atlas, dedicated runtime (Tịch Đạo-style overlay flag).
+ const mk=(id,extra={})=>({id,hp:100,team:1,x:100,y:300,state:'idle',homeAnchor:{x:100,y:300},statuses:[{type:'shieldLayer',sourceId:'owner',shieldRemaining:10}],...extra});
+ const allies=[mk('authored'),mk('source-body',{sourceId:'hero_splus_kim_o'}),mk('runtime',{_tichDaoAction:{action:'basic'}})];
  let draws=0;const ctx={save(){},restore(){},filter:''};
- const scope={units:[ally],getUnit:id=>id==='owner'?owner:null,authoredDef:()=>def,authoredBodyHeight:()=>100,authoredFacing:()=>1,authoredSprite:()=>{draws++},authoredBursts:[],authoredActions:[],state:{battleId:1}};
+ const scope={units:allies,getUnit:id=>id==='owner'?owner:null,authoredDef:()=>def,authoredBodyHeight:()=>100,authoredFacing:()=>1,authoredSprite:()=>{draws++},authoredBursts:[],authoredActions:[],authoredMotions:new Map(),performance:{now:()=>Date.now()},window:{},state:{battleId:1}};
  const draw=vm.runInNewContext(section+';drawAuthoredHeroVfx',scope);
- for(const state of ['idle','attack','ultimate']){ally.state=state;draw(ctx,0)}
- assert.equal(draws,3);ally.statuses[0].shieldRemaining=0;draw(ctx,0);assert.equal(draws,3);
- ally.statuses=[];draw(ctx,0);assert.equal(draws,3);
+ // Only the two standing, idle allies paint; the runtime-flagged one is mid-action.
+ draw(ctx,0);assert.equal(draws,2);
+ // Every action state hides the aura again (owner 2026-12-01: it must not ride along with the attacker).
+ for(const st of ['attack','ultimate','skill1','run','knockdown']){
+  allies[0].state=st;allies[1].state=st;draw(ctx,0);assert.equal(draws,2,`hidden during ${st}`);
+ }
+ // A hit is a flinch on the same slot, not an action away from it: the aura stays.
+ allies[0].state='hurt';allies[1].state='hurt';draw(ctx,0);assert.equal(draws,4,'a flinch keeps the aura');
+ allies[0].state='idle';allies[1].state='idle';
+ // Lunge tween: the body has left the slot before unit.state switches to attack.
+ allies[0].x=150;draw(ctx,0);assert.equal(draws,5,'hidden while displaced from homeAnchor');
+ allies[0].x=100;draw(ctx,0);assert.equal(draws,7);
+ // A running authored action clip hides; a stale entry left by an interrupted action never sticks.
+ scope.authoredMotions.set('authored',{kind:'basic',start:Date.now(),speed:1,duration:5000});
+ draw(ctx,0);assert.equal(draws,8,'active action clip hides the aura');
+ scope.authoredMotions.set('authored',{kind:'basic',start:Date.now()-60000,speed:1,duration:5000});
+ draw(ctx,0);assert.equal(draws,10,'expired motion entry never sticks the aura off');
+ scope.authoredMotions.set('authored',{kind:'hit',start:Date.now(),speed:1,duration:5000});
+ draw(ctx,0);assert.equal(draws,12,'hit flinch keeps the aura');
+ scope.authoredMotions.clear();draw(ctx,0);assert.equal(draws,14);
+ // Mechanics untouched: expire the layer and the aura disappears with it.
+ for(const a of allies)a.statuses[0].shieldRemaining=0;
+ draw(ctx,0);assert.equal(draws,14);
+ for(const a of allies)a.statuses=[];
+ draw(ctx,0);assert.equal(draws,14);
+ assert.equal(scope.window.__HV_SHIELD_PAINTS,draws,'the QA paint counter matches real shield sprites drawn');
 });
 
 test('Thổ A shield follows real layer lifecycle without locking ally actions',()=>{
