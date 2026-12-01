@@ -113,7 +113,7 @@
    "cols": 4,
    "cellW": 456,
    "cellH": 220,
-   "durationMs": 4032,
+   "durationMs": 750,
    "pageFrames": 18,
    "pages": [
     {
@@ -128,30 +128,30 @@
    "budgetScale": 0.5,
    "sourceState": "atk",
    "frameDurationsMs": [
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224,
-    224
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.667,
+    41.661
    ],
    "pivot": 228,
    "foot": 199.7,
    "body": 200,
    "releaseMs": 300,
-   "impactMs": 450,
+   "impactMs": 300,
    "content": {
     "frameHeightPx": 350,
     "scale": 1.21,
@@ -628,6 +628,79 @@
   "pivot": 120,
   "foot": 199.7,
   "body": 200
+ },
+ "basicTimeline": {
+  "revision": "2026-12-01: owner report - the basic kept the whole 18-cell source atk clip at 224ms/frame (4032ms), so after the hit had already landed Hồ Nương still floated/leapt forward for ~0.7s (dash-out cells 2-4 + ghost afterimage cell 7) and then stood around for another 2.2s. Trim keeps only the authored windup pair (0-1), the strike pair (5-6, the same cells the ultimate calls reappear/strike-1) and the finish trio (8-10). Dropped cells are not repainted and no new pose is invented; release and impact both land on cell 6, the slash flash. Same 150ms cast beat as the shortened ultimate so both attacks read at one rhythm.",
+  "sourceCells": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17
+  ],
+  "droppedCells": [
+   2,
+   3,
+   4,
+   7,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17
+  ],
+  "phases": [
+   {
+    "id": "phase-01-windup",
+    "label": "Wind-up (same 150ms cast beat as the ultimate)",
+    "startMs": 0,
+    "endMs": 150,
+    "cells": [
+     0,
+     1
+    ],
+    "visible": true
+   },
+   {
+    "id": "phase-02-strike",
+    "label": "Blink strike - dash blur into the slash flash (cell 6 = hit cue)",
+    "startMs": 150,
+    "endMs": 450,
+    "cells": [
+     5,
+     6
+    ],
+    "visible": true
+   },
+   {
+    "id": "phase-03-finish",
+    "label": "Follow-through next to the target",
+    "startMs": 450,
+    "endMs": 750,
+    "cells": [
+     8,
+     9,
+     10
+    ],
+    "visible": true
+   }
+  ],
+  "returnMs": 600
  },
  "ultimateTimeline": {
   "sourceFps": 24,

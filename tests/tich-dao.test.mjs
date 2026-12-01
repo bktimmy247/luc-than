@@ -310,6 +310,19 @@ test('Hoa An is visible in the shared enemy HUD and clears after its ultimate st
  assert.equal(e.hud('e5').some(s=>s.type==='hoaAn'),false);
 });
 
+test('Pack contract: basic ATK trim chỉ giữ windup/strike/finish, phủ kín 0-750ms',()=>{
+ const tl=meta.basicTimeline;assert.ok(tl,'basicTimeline thiếu trong runtime-meta');
+ let cursor=0;
+ for(const p of tl.phases){assert.equal(p.startMs,cursor,'phase phải nối tiếp nhau');assert.ok(p.endMs>p.startMs);assert.ok(p.cells.length>0);cursor=p.endMs;}
+ assert.equal(cursor,meta.clips.basic.durationMs,'phase cuối phải trùng durationMs');
+ assert.equal(meta.clips.basic.durationMs,750);
+ // 2026-12-01: owner báo "atk thừa frame bay nhảy" - bỏ dash-out 2-4, ghost afterimage 7,
+ // và toàn bộ settle/body-spin/final/recovery của ultimate 11-17 (không vẽ lại frame nào).
+ assert.deepEqual(tl.droppedCells,[2,3,4,7,11,12,13,14,15,16,17]);
+ assert.deepEqual(tl.sourceCells,[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17]);
+ assert.ok(meta.clips.basic.durationMs<meta.clips.basic.frames*224/3,'phải nhanh hơn 3 lần nhịp gốc 224ms/frame');
+ assert.equal(meta.clips.basic.releaseMs,meta.clips.basic.impactMs,'hit cue = release, một mốc duy nhất trên cell 6');
+});
 test('natural auto cadence reaches ultimate from zero rage after four basics',()=>{
  const e=setup();e.unit('shadow').energy=0;
  for(let i=0;i<4;i++){

@@ -1,6 +1,8 @@
 // Injected in the production battle closure. Uses its scheduler, cache and HUD owners.
-// The authored ultimate keeps its 4.0s nine-phase timeline; the two vanish
-// phases hide the whole body instead of holding a frame.
+// The authored ultimate keeps its 4.0s nine-phase timeline; the two vanish phases hide
+// the whole body instead of holding a frame. The basic ATK plays the trimmed
+// basicTimeline (windup/strike/finish) so it reads at the same rhythm instead of
+// floating through the source clip's dash-out and afterimage cells.
 const TICH_DAO_BASE='assets/characters/tich-dao/';
 const tichDaoActive=new Set();
 // Register the authored extra in the existing manual skill dialog owner.
@@ -24,6 +26,14 @@ function tichDaoPhaseAt(elapsed){
  for(const phase of TICH_DAO_META.ultimateTimeline.phases)if(elapsed>=phase.startMs&&elapsed<phase.endMs)return phase;
  return null;
 }
+// Basic ATK trim (2026-12-01): the authored atk clip keeps the dash-out/afterimage cells the
+// ultimate needs, so a basic that plays all 18 cells floats/leaps forward after the hit landed.
+// The trim plays only the windup pair, the strike pair and the finish trio (runtime-meta.basicTimeline).
+function tichDaoBasicPhaseAt(elapsed){
+ const tl=TICH_DAO_META.basicTimeline;if(!tl)return null;
+ for(const phase of tl.phases)if(elapsed>=phase.startMs&&elapsed<phase.endMs)return phase;
+ return null;
+}
 // Sát thủ di chuyển: ẩn tại chỗ → hiện TRƯỚC MẶT địch hàng sau → chém → về nhà.
 function __tdSetSpot(info,spot){if(info)info.spot=spot;}
 function tichDaoSpotFor(actor,unitLike){
@@ -43,10 +53,17 @@ function tichDaoBodyPos(u,elapsed,key){
   return null; // windup + vanish gaps: đứng/ẩn tại nhà
  }
  if(key==='basic'){
-  const c=TICH_DAO_META.clips.basic,dur=c.durationMs||900,rel=c.releaseMs||300;
-  if(elapsed<rel-60)return null;
-  if(elapsed<dur-220)return spot;
-  return lerp(spot,home,(elapsed-(dur-220))/220);
+  const tl=TICH_DAO_META.basicTimeline;
+  if(!tl){const c=TICH_DAO_META.clips.basic,dur=c.durationMs||900,rel=c.releaseMs||300;
+   if(elapsed<rel-60)return null;
+   if(elapsed<dur-220)return spot;
+   return lerp(spot,home,(elapsed-(dur-220))/220);}
+  // Windup stands at home, the blink steps into the spot in one beat (the vanish/appear VFX
+  // covers it), the follow-through holds the spot, the last beat walks back home.
+  const strike=tl.phases[0].endMs,back=tl.returnMs??Math.max(strike,tl.phases[tl.phases.length-1].endMs-150);
+  if(elapsed<strike)return null;
+  if(elapsed>=back)return lerp(spot,home,Math.min(1,(elapsed-back)/Math.max(1,tl.phases[tl.phases.length-1].endMs-back)));
+  return lerp(home,spot,Math.min(1,(elapsed-strike)/90));
  }
  return null;
 }
@@ -69,6 +86,10 @@ function drawTichDaoHero(ctx,u,time){
    frame=cells.length?cells[Math.min(cells.length-1,Math.floor(progress*cells.length))]:0;
    hidden=!phase.visible;
   }else hidden=true;
+ }else if(key==='basic'&&active&&TICH_DAO_META.basicTimeline){
+  const tl=TICH_DAO_META.basicTimeline,phase=tichDaoBasicPhaseAt(elapsed);
+  if(phase){const cells=phase.cells,progress=(elapsed-phase.startMs)/Math.max(1,phase.endMs-phase.startMs);frame=cells[Math.min(cells.length-1,Math.floor(progress*cells.length))];}
+  else frame=tl.phases[tl.phases.length-1].cells.slice(-1)[0];
  }else frame=tichDaoFrame(TICH_DAO_META.clips[key].frameDurationsMs,elapsed,loop);
  const bodyPos=tichDaoBodyPos(u,elapsed,key);
  if(hidden){
