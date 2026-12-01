@@ -2405,8 +2405,25 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   }
   function drawDinhLoiPersistentShields(context,time){
     const image=DINH_LOI_IMAGES.skill1Shield;if(!image?.complete||image.naturalWidth<2)return;const frame=dinhLoiFrame(time,true);
-    for(const unit of living(TEAM_PLAYER).concat(living(TEAM_ENEMY))){if(!(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID))continue;drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});}
+    for(const unit of living(TEAM_PLAYER).concat(living(TEAM_ENEMY))){
+      if(!(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID))continue;
+      // Owner 2026-12-01: the guard shield belongs to the ally's standing slot, not to the moving body
+      // (same rule as the authored Tho A aura). Hidden while the ally runs/lunges/casts/is shoved;
+      // back on idle. Reuse the shared predicate from src/runtime/authored-hero.js (injected into this
+      // script at build) instead of keeping a second, drifting copy of the decision logic.
+      if(typeof window!=="undefined"&&typeof window.authoredShieldShownAtIdleSlot==="function"&&!window.authoredShieldShownAtIdleSlot(unit))continue;
+      drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});
+    }
   }
+  // QA probe (read-only): exposes the idle-slot decision per unit so a battle take can prove that the
+  // painted aura follows the slot, not the moving body. Never affects gameplay.
+  window.__HV_DINH_GUARD_QA=()=>{
+    const shown=typeof window.authoredShieldShownAtIdleSlot==="function"?window.authoredShieldShownAtIdleSlot:null;
+    return units.map(u=>({id:u.id,sourceId:u.sourceId||u.id,team:u.team,state:u.state||"idle",hp:u.hp,
+      x:Math.round(u.x),y:Math.round(u.y),homeX:u.homeAnchor?.x,homeY:u.homeAnchor?.y,
+      guard:(u.statuses||[]).filter(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID).length,
+      shieldIdle:shown?shown(u):null}));
+  };
 
   // v3.26.0 — Lục Ảnh Golden Character. Authored character/VFX atlases are kept
   // separate: Character Cast stays on the home slot; Skill 1 places six effigies on
