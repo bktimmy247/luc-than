@@ -46,6 +46,35 @@ test('regression: dash has its combat-selected destination before impact',async(
   assert.ok(h.translates.at(-1).x>h.actor.x,'body must move before damage resolves');
  }
 });
+test('basic ATK trim: bỏ frame bay nhảy, hit cue rơi đúng cell chém, tổng 750ms',async()=>{
+ const tl=meta.basicTimeline;
+ assert.ok(tl,'runtime-meta phải có basicTimeline (2026-12-01: owner báo đòn thường thừa frame bay nhảy)');
+ // Clip gốc 18 cell @224ms = 4032ms: 5 cell đứng yên, 3 cell bay/nhảy (5-7), rồi đứng thêm ~2.2s.
+ assert.deepEqual(tl.phases.flatMap(p=>p.cells),[0,1,5,6,8,9,10]);
+ for(const dropped of tl.droppedCells)assert.equal(tl.phases.flatMap(p=>p.cells).includes(dropped),false,'cell bay/nhảy '+dropped+' phải bị bỏ');
+ assert.equal(meta.clips.basic.durationMs,750);
+ assert.ok(Math.abs(meta.clips.basic.frameDurationsMs.reduce((a,b)=>a+b,0)-750)<.01);
+ assert.equal(meta.clips.basic.releaseMs,300);
+ assert.equal(meta.clips.basic.impactMs,300,'hit cue trùng release: cả hai rơi trên cell 6 (slash flash)');
+ const h=harness();h.setTime(1);
+ const info=await h.c.beginTichDaoAction(h.actor,'basic',null,1);
+ h.c.__tdSetSpot(info,{x:900,y:400});
+ assert.equal(h.actor.stateDuration,750);
+ const seen=new Set();
+ for(let t=0;t<749;t+=5){
+  h.setTime(1+t);assert.equal(h.draw(),true);
+  const d=h.draws.find(x=>x[0].src.endsWith('/basic-0-20f8c169.webp'));assert.ok(d,'frame phải vẽ ở '+t+'ms');
+  seen.add(Math.round(d[1]/meta.clips.basic.cellW)+Math.round(d[2]/meta.clips.basic.cellH)*meta.clips.basic.cols);
+ }
+ assert.deepEqual([...seen].sort((a,b)=>a-b),[0,1,5,6,8,9,10],'không cell nào ngoài trim được vẽ');
+ h.setTime(1+100);h.draw();assert.equal(h.translateAt(1+100).x,h.actor.x,'windup đứng tại nhà');
+ h.setTime(1+290);h.draw();
+ assert.equal(Math.round(h.draws.at(-1)[1]/meta.clips.basic.cellW)+Math.round(h.draws.at(-1)[2]/meta.clips.basic.cellH)*meta.clips.basic.cols,5,'trước hit cue là cell 5');
+ assert.ok(Math.abs(h.translateAt(1+290).x-900)<2,'đã tới spot trước hit cue');
+ h.setTime(1+300);h.draw();
+ assert.equal(Math.round(h.draws.at(-1)[1]/meta.clips.basic.cellW)+Math.round(h.draws.at(-1)[2]/meta.clips.basic.cellH)*meta.clips.basic.cols,6,'hit cue rơi đúng cell 6 (slash flash)');
+ h.setTime(1+749);h.draw();assert.ok(h.translateAt(1+749).x<h.translateAt(1+500).x,'750ms quay về nhà');
+});
 test('atk/ultimate use the shared fixed source-body registration, idle keeps its density',async()=>{
  const h=harness();h.setTime(1);
  // idle: dest Ä‘Ãºng 480x440 nhÆ° cÅ©
