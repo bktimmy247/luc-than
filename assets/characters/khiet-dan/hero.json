@@ -23,12 +23,12 @@
   "kit": {
     "passive": {
       "name": "Song Phủ Băng Hồn",
-      "desc": "Mỗi lần đánh thường trúng đích; cộng 1 tầng Băng Hồn (tối đa 5 tầng), mỗi tầng cộng 4% công cho bản thân."
+      "desc": "Mỗi đích trúng đòn đánh thường cộng 1 tầng Băng Hồn (tối đa 5 tầng), mỗi tầng cộng 4% công cho bản thân."
     },
     "basic": {
       "name": "Băng Phủ Trảm",
       "cost": 0,
-      "desc": "Khiết Đan xoay người, vung phủ băng tay phải chém ngang về bên phải, vệt băng xanh lạnh buốt lướt qua mục tiêu; giảm tốc 15% cho mục tiêu trong 2 lượt.",
+      "desc": "Khiết Đan xoay người, vung phủ băng tay phải chém ngang một đường; vệt băng xanh lạnh buốt xuyên qua mọi địch cùng hàng ngang (mục tiêu trước rồi tới địch đứng sau cùng hàng), gây 110% sát thương phép và giảm tốc 15% cho từng địch trúng đòn trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -86,7 +86,8 @@
           ],
           "scale": 1.25,
           "arc": 0,
-          "flight": 400
+          "flight": 400,
+          "through": true
         },
         "impact": {
           "vfx": "vfx-basic",

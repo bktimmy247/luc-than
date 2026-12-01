@@ -970,8 +970,8 @@ export function createSplusMechanics(options={}) {
       const power=cast.kind==='basic'?1.15:2.15;
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
-    // Khiết Đan (scaffold): default rule 110% / 200% elemental damage split over the hits.
-    // Write this hero's special mechanics HERE and extend tests/khiet-dan.test.mjs.
+    // Khiết Đan: basic 110% pierces the whole horizontal row (authoredTargets returns the lane, area:true resolves
+    // every foe in it), ultimate 200% hits every enemy. Damage total unchanged: 110% per foe struck by the slash.
     khiet_dan(actor,target,cast,index){
       const power=cast.kind==='basic'?1.1:2;
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
@@ -1919,6 +1919,10 @@ export function createSplusMechanics(options={}) {
       if(k==='co_nuong')return one(tankiest(enemyFront)[0]);
       // Two astral souls pierce the whole lane: the front foe, then the one behind it.
       if(k==='nguyet_diep'){const lane=oppositeTarget?.slot%3;return enemies.filter(t=>t.slot%3===lane).sort(bySlot);}
+      // Khiết Đan (owner 2026-12-01): "đánh thường xuyên hàng ngang". Formation slot%3 is the row across the
+      // battlefield (POSITIONS keeps slots 0-2 and 3-5 on the same three y levels), i.e. one horizontal line from
+      // Khiết Đan through the front foe into the one standing behind it - the same lane rule Nguyệt Điệp/Tiêu Phong use.
+      if(k==='khiet_dan'){const lane=oppositeTarget?.slot%3;return enemies.filter(t=>t.slot%3===lane).sort(bySlot);}
       return null;
     }
     // Heroes in AUTHORED_KITS have no rage skill (canUse blocks the slot). Return null, never a list with

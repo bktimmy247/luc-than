@@ -13,11 +13,39 @@ test("Khiết Đan: registered as an S+ extra and resolvable by key / slug",()=>
   for(const alias of ["khiet_dan","khiet-dan","hero_splus_khiet_dan"])assert.equal(resolveSplusExtraId(alias),'hero_splus_khiet_dan',alias);
 });
 
-test("Khiết Đan basic: 1 hit(s), one target",()=>{
+test("Khiết Đan basic: 1 hit(s), one target in the lane",()=>{
   const e=make([H('khiet_dan',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:khiet_dan','basic','2:a');
   assert.equal(hits(e,'1:khiet_dan','2:a','basic').length,1);
   assert.equal(hits(e,'1:khiet_dan','2:b','basic').length,0);
+});
+
+// Owner 2026-12-01: "Khiết Đan atk chưa xuyên hàng ngang". The formation row is slot%3 (POSITIONS keeps
+// slots 0-2 / 3-5 on the same three y levels), so one horizontal slash must strike the front foe AND the one
+// standing directly behind it in the same lane, and nothing in the other rows.
+test("Khiết Đan basic: pierces the whole horizontal row (front + back of the same lane)",()=>{
+  const e=make([H('khiet_dan',1,0),H('a',2,0),H('b',2,3),H('c',2,1)]);
+  e.act('1:khiet_dan','basic','2:a');
+  assert.equal(hits(e,'1:khiet_dan','2:a','basic').length,1,'front foe struck');
+  assert.equal(hits(e,'1:khiet_dan','2:b','basic').length,1,'back foe in the same row pierced');
+  assert.equal(hits(e,'1:khiet_dan','2:c','basic').length,0,'other row untouched');
+  for(const id of ['2:a','2:b'])assert.ok(e.hasStatus(id,'speedDown'),'speedDown on '+id);
+  assert.ok(!e.hasStatus('2:c','speedDown'),'no slow outside the row');
+});
+
+test("Khiết Đan basic: aiming at the back foe still carves the front foe of that row",()=>{
+  const e=make([H('khiet_dan',1,0),H('a',2,0),H('b',2,3),H('c',2,4)]);
+  e.act('1:khiet_dan','basic','2:b');
+  assert.equal(hits(e,'1:khiet_dan','2:a','basic').length,1,'front foe of the row');
+  assert.equal(hits(e,'1:khiet_dan','2:b','basic').length,1,'chosen back foe');
+  assert.equal(hits(e,'1:khiet_dan','2:c','basic').length,0,'other lane untouched');
+});
+
+test("Khiết Đan basic: an empty front slot still lets the slash reach the back foe",()=>{
+  const e=make([H('khiet_dan',1,0),H('b',2,3),H('c',2,5)]);
+  e.act('1:khiet_dan','basic','2:b');
+  assert.equal(hits(e,'1:khiet_dan','2:b','basic').length,1);
+  assert.equal(hits(e,'1:khiet_dan','2:c','basic').length,0);
 });
 
 test("Khiết Đan ultimate: 1 hit(s), every enemy",()=>{
