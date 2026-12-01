@@ -159,7 +159,7 @@ const coNuongClips=Object.freeze({
   idle:['assets/characters/co-nuong/idle.webp',30,8,480,440,100,224,432],
   basic:['assets/characters/co-nuong/basic.webp',18,6,480,440,720/18,215,431],
   ultimate:['assets/characters/co-nuong/ultimate.webp',18,6,480,440,2000/18,228,428],
-  run:['assets/characters/co-nuong/run.webp',18,6,480,440,4000/18,156,423],
+  run:['assets/characters/co-nuong/run.webp',18,6,480,440,4000/18,156,423,1.276],
   hit:['assets/characters/co-nuong/hit.webp',18,6,480,440,4000/18,223,424],
   'fall-die':['assets/characters/co-nuong/fall-die.webp',18,6,480,440,4000/18,278,418],
   'vfx-basic':['assets/vfx/co-nuong/vfx-basic.webp',48,8,212,162,60,106,81],
@@ -172,10 +172,11 @@ function coNuongImage(src){
 }
 function coNuongAtlas(context,kind,x,y,elapsed,scale=1,mirror=false,once=false,frameIndex=null){
   const spec=coNuongClips[kind];if(!spec)return false;
-  const [src,count,cols,w,h,ms,pivot,foot]=spec,image=coNuongImage(src);
+  const [src,count,cols,w,h,ms,pivot,foot,scaleFix=1]=spec,image=coNuongImage(src);
   if(!image.complete||!image.naturalWidth)return false;
   const tick=Math.max(0,Math.floor(elapsed/ms)),index=frameIndex==null?(once?Math.min(count-1,tick):tick%count):frameIndex;
-  context.save();context.translate(x,y);context.scale(mirror?-scale:scale,scale);
+  const drawScale=scale*scaleFix;
+  context.save();context.translate(x,y);context.scale(mirror?-drawScale:drawScale,drawScale);
   if(kind.startsWith('vfx-'))context.globalCompositeOperation=kind==='vfx-parasite'?'source-over':'screen';
   context.drawImage(image,(index%cols)*w,Math.floor(index/cols)*h,w,h,-pivot,-foot,w,h);context.restore();
   return true;
