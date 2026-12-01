@@ -812,7 +812,7 @@ function renderScene() {
   setCampaignWorld(checkpoint?.chapterIndex ?? 0);
   setSceneText('[data-scene-leader]', DATA.heroes[squad[0]?.id]?.name || 'Người dẫn đường');
   setSceneText('[data-scene-power]', sceneNumber(scenePower(squad)));
-  if (squad[0]) sceneState.root.querySelector('[data-scene-avatar]').src = portraitSrc(squad[0].id, 'avatar');
+  if (squad[0]) sceneState.root.querySelector('[data-scene-avatar]').src = rosterPortraitSource(squad[0].id, portraitSrc(squad[0].id, 'avatar'));
   setSceneText('[data-scene-chapter]', checkpoint ? 'CHƯƠNG ' + (checkpoint.chapterIndex + 1) + (checkpoint.replay ? ' · ÔN LẠI' : ' · CHINH CHIẾN') : 'CHINH CHIẾN');
   setSceneText('[data-scene-title]', checkpoint?.title || 'Lộ Ấn');
   setSceneText('[data-scene-stage-label]', checkpoint ? (checkpoint.chapterIndex + 1) + '–' + (checkpoint.stageIndex + 1) : '—');

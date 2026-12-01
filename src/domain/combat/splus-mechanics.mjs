@@ -1202,13 +1202,16 @@ export function createSplusMechanics(options={}) {
       if(action==='basic'&&!options.secondary&&!options.dot&&key(target)==='kinh_nuong'&&passive(target)&&rng('splus.reflect')<.25){
         emit('basicReflected',target,source,{amount:Math.round(amount)});damage(target,source,{raw:amount,type,reflection:true,secondary:true,noTriggers:true});return 0;
       }
+      const suppression=action!=='basic'&&!options.secondary&&!options.dot&&holders(source,'minh_toa',true).find(h=>strongest(foes(h))[0]===source);
+      const incomingMelee=options.melee??melee(source);
+      // Fixed HP-loss requests still use shields and the normal hit pipeline, but
+      // must not be scaled by attacker/defender damage modifiers.
+      if(!options.fixedDamage){
       amount*=1-clamp(power(source,'damageDown'));
       // Hồn Xiêu Phách Lạc: the rent soul takes +15% from the applier's side.
       amount*=1+statuses(target).filter(s=>s.type==='soulRend'&&unit(s.sourceId)?.team===source.team).reduce((v,s)=>v+n(s.power),0);
-      const suppression=action!=='basic'&&!options.secondary&&!options.dot&&holders(source,'minh_toa',true).find(h=>strongest(foes(h))[0]===source);
       if(suppression)amount*=0.75;
       amount*=1-clamp(tm.mitigation);
-      const incomingMelee=options.melee??melee(source);
       if(passive(target)&&!options.dot&&!options.secondary){if(key(target)==='cuong_dong'&&!incomingMelee)amount*=.75;if(key(target)==='thiet_lanh')amount*=.8;}
       if(type==='elemental')amount*=1-clamp(power(target,'magicResist'));
       if(key(target)==='giang_quan'&&passive(target)&&incomingMelee)amount*=0.8;
@@ -1219,6 +1222,7 @@ export function createSplusMechanics(options={}) {
         if(windGuard){amount*=0.7;windGuard.splus.memory.vanPhongGuardUsed=true;emit('vanPhongGuard',windGuard,target,{reduced:.3});}
       }
       if(critical&&key(target)==='hai_phong'&&passive(target)&&amount>target.maxHp*0.2){amount=target.maxHp*0.2;buff(target,target,'attackUp',0.25);buff(target,target,'lifesteal',0.2);}
+      }
       if(amount<=0)return 0;
       const cocoon=status(target,'cocoon');
       if(cocoon&&options.dot!==true){cocoon.charges--;emit('blockedHit',unit(cocoon.sourceId),target,{charges:cocoon.charges,iconId:cocoon.iconId});return 0;}
@@ -1663,14 +1667,21 @@ export function createSplusMechanics(options={}) {
     }finally{currentAction=previous;}
   }
   // Mưa Kiếm Kết Liễu: after the three strikes both enemy rows are eligible —
-  // foes strictly below 30% HP (checked after strike damage) are executed,
+  // foes at or below 1/3 max HP (checked after strike damage) are executed,
   // farthest first, at most `executeMax` per cast.
+  // Owner rule (30/11/2026): only the FIRST execution in the whole battle (per
+  // Hồ Nương actor) kills outright. Every execution after that — including the
+  // 2nd candidate of the SAME cast and every later ultimate — spares the
+  // target at floor(maxHp/6) HP instead, clamped to 1 (never raised or killed).
+  // The flag lives in actor.splus.memory, which is created fresh per battle
+  // (createSplusMechanics builds new unit state every call), so it resets for
+  // a new battle automatically and is tracked per actor.
   function nextTichDaoExecution(actorId,castId){
     const actor=unit(actorId),cast=actor?.splus?.memory?.shadowCast;
     if(!alive(actor)||!cast||cast.id!==castId||cast.executed||cast.resolved.length!==3)return null;
     const r=rules(actor,'ultimate');
     if((cast.executionCount||0)>=n(r.executeMax,2))return null;
-    return farthestFrom(actor)(foes(actor).filter(u=>alive(u)&&u.hp/u.maxHp<n(r.executeHp,.3)))[0]||null;
+    return farthestFrom(actor)(foes(actor).filter(u=>alive(u)&&!(cast.executionTargets||[]).includes(u.id)&&u.hp/u.maxHp<=n(r.executeHp,1/3)))[0]||null;
   }
   function resolveTichDaoExecution(actorId,castId,expectedTargetId){
     const actor=unit(actorId),cast=actor?.splus?.memory?.shadowCast;
@@ -1679,10 +1690,23 @@ export function createSplusMechanics(options={}) {
     const previous=currentAction,startIndex=events.length;currentAction=cast.action;
     try{
       cast.executionCount=(cast.executionCount||0)+1;
+      (cast.executionTargets ||= []).push(target.id);
       emit('muaKien',actor,target,{seq:cast.executionCount});
-      damage(actor,target,{raw:target.hp,type:'true',action:'ultimate',bypassShield:true,bypassGuard:true,secondary:true});
+      const firstEverExecution=!actor.splus.memory.hoNuongExecuted;
+      if(firstEverExecution){
+        damage(actor,target,{raw:target.hp,type:'true',action:'ultimate',bypassShield:true,bypassGuard:true,secondary:true});
+        if(!alive(target))actor.splus.memory.hoNuongExecuted=true;
+      }else{
+        // Fixed true damage aims for the cap without healing or crit/scaling.
+        // Shields or other hit prevention can absorb it, leaving HP above cap;
+        // ordinary damage events, on-hit hooks and Thổ A reflection still run.
+        const cap=Math.max(1,Math.floor(target.maxHp/6));
+        if(target.hp>cap){
+          damage(actor,target,{raw:target.hp-cap,type:'true',action:'ultimate',fixedDamage:true,bypassGuard:true});
+          emit('muaKienSpare',actor,target,{hp:target.hp});
+        }
+      }
       const killed=!alive(target);
-      if(!killed)cast.executed=true;
       return {ok:true,executed:[target.id],killed,events:events.slice(startIndex)};
     }finally{currentAction=previous;}
   }
@@ -1693,7 +1717,7 @@ export function createSplusMechanics(options={}) {
     const startIndex=events.length,executed=[];
     while(nextTichDaoExecution(actorId,castId)){
       const result=resolveTichDaoExecution(actorId,castId);executed.push(...result.executed);
-      if(!result.killed)break;
+      if(!result.ok)break;
     }
     cast.executed=true;
     return {ok:true,executed,events:events.slice(startIndex)};

@@ -174,31 +174,35 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
  const at=async ms=>{if(!await waitTichDaoMarker(info,ms,battleId))return false;return state.battleId===battleId;};
  // Nine authored phases: vanish gap → hoa trận xuất hiện + chém (phase-04/06/08),
  // mưa kiếm kết liễu ngay sau nhịp 3, trước phase-09 recovery.
+ // 2026-11-30: windup (old phase-01, 458ms) and settle/body-spin (old phase-07, 458ms)
+ // were both cut (owner: first jump redundant, strike must land right after the spin);
+ // every marker below is the original minus the same two cuts so each strike's VFX/SFX
+ // still lands on its authored visible cell (see ultimateTimeline.revision).
  __tdSetSpot(info,spotOf(0)); // hướng dash phase-02 về nạn nhân đầu
- if(!await at(1000)){return {ok:false};}
+ if(!await at(691.667)){return {ok:false};}
  {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
- if(!await at(1083)){return {ok:false};}
+ if(!await at(775)){return {ok:false};}
  strikeVfx(0);
  e.resolveTichDaoImpact(actor,result.castId,0);
  
  updateTeamCounters();splusStateView();
- if(!await at(1500)){return {ok:false};}
+ if(!await at(1191.667)){return {ok:false};}
  {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
- if(!await at(1750)){return {ok:false};}
+ if(!await at(1441.667)){return {ok:false};}
  strikeVfx(1);
  e.resolveTichDaoImpact(actor,result.castId,1);
  
  updateTeamCounters();splusStateView();
- if(!await at(2917)){return {ok:false};}
+ if(!await at(2330)){return {ok:false};}
  strikeVfx(2);
  e.resolveTichDaoImpact(actor,result.castId,2);
  
  updateTeamCounters();splusStateView();
- // Mưa kiếm kết liễu trong phase-08 (2917-3292ms), tối đa 2 mục tiêu.
- if(!await at(3150)){return {ok:false};}
+ // Mưa kiếm kết liễu trong phase-08 (2330-2705ms), tối đa 2 mục tiêu.
+ if(!await at(2563.333)){return {ok:false};}
  for(let i=0;i<2;i++){
   const victim=e.nextTichDaoExecution(actor,result.castId);if(!victim)break;
-  const atMs=3150+(info.rainDelay||0);info.rainDelay=(info.rainDelay||0)+600;
+  const atMs=2563.333+(info.rainDelay||0);info.rainDelay=(info.rainDelay||0)+600;
   actor.stateDuration=(TICH_DAO_META.clips.ultimate.durationMs+info.rainDelay)/info.speed;
   const visible=getUnit(victim.id);if(visible)spawnTichDaoVfx('rain',visible.x,visible.y,info);
   tichDaoSfx('tich-dao-sword-rain',info);
@@ -212,7 +216,10 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
   
   updateTeamCounters();splusStateView();
   if(!await at(atMs+600))return {ok:false};
-  if(!ex.killed)break;
+  // Owner rule (30/11/2026): only the first execution of the whole battle kills; every
+  // later hit (including this cast's 2nd candidate) spares at 1/6 HP. The rain still
+  // plays for each eligible candidate, so do not stop the loop on a non-kill anymore —
+  // nextTichDaoExecution() already enforces executeMax and the "no eligible target" exit.
  }
  
  updateTeamCounters();splusStateView();
