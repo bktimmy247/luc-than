@@ -78,9 +78,6 @@
             "at": "hit"
           }
         ],
-        "lunge": {
-          "dashMs": 240
-        },
         "projectile": {
           "vfx": "vfx-basic",
           "from": [
@@ -104,7 +101,7 @@
         "hits": [
           3100
         ],
-        "vfxEnd": 4860,
+        "vfxEnd": 5800,
         "recovery": 6000,
         "sfx": [
           {
@@ -121,14 +118,17 @@
             "at": "hit"
           }
         ],
-        "lunge": {
-          "dashMs": 240
-        },
         "area": {
           "vfx": "vfx-ultimate",
           "anchor": "body",
-          "scale": 1.6,
-          "shake": 7
+          "shake": 7,
+          "rain": {
+            "count": 42,
+            "impactVfx": "vfx-ultimate-impact",
+            "fallMs": [800, 1050],
+            "scale": [1.3, 1.8],
+            "seed": 1130
+          }
         }
       }
     },

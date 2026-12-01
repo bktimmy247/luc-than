@@ -414,6 +414,57 @@ function drawAuthoredHeroVfx(ctx,time){
      if(local<0){const q=1+local/dms,fy=-size*.6+(gy+size*.6)*q*q;drawAuthoredVfxClip(ctx,def,a.vfx,(ff[0]+(ff[1]-ff[0])*q)*fm,t.x,fy,size);}
      else drawAuthoredVfxClip(ctx,def,a.vfx,land*fm+local,t.x,gy,size);}}
   }
+  else if(spec.area?.rain&&victims.some(t=>t.team!==u.team)){
+   // Generic "meteor rain" area VFX, opt-in per hero through hero.json battle.actions.ultimate.area.rain
+   // (owner 2026-11-30, Khiết Đan: "nhân lên nhiều cái và có thể mirror để tạo màn mưa sao băng"). Spawns
+   // Presentation covers all six opposing formation slots, even empty ones; combat targets are unchanged.
+   // Anchoring to the formation also avoids following a lunging enemy onto the actor's side.
+   const a=spec.area,r=a.rain,dur=spec.vfxEnd-spec.release,targets=victims.filter(t=>t.team!==u.team);
+   const viewport=typeof battleViewportSize==='function'?battleViewportSize():{width:innerWidth,height:innerHeight};
+   const positions=typeof battleFormationForViewport==='function'?battleFormationForViewport(viewport.width,viewport.height):POSITIONS;
+   const slots=positions[u.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER];
+   const centerX=(positions[TEAM_PLAYER][0].x+positions[TEAM_ENEMY][0].x)/2;
+   if(!info.rainMeteors){
+    // Deterministic seeded RNG so the same cast always reads the same (reviewable, no flaky QA screenshots).
+    let seed=((Number(r.seed)||0)^(info.start|0)^ (info.targets.length*2654435761))>>>0;
+    const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+    const n=Math.max(6,Math.round(Number(r.count)||42)),opening=Math.min(n,24),tailCount=n-opening;
+    const fallRange=Array.isArray(r.fallMs)?r.fallMs:[800,1050],scaleRange=Array.isArray(r.scale)?r.scale:[0.75,1.15];
+    const meteors=[];
+    for(let i=0;i<n;i++){
+     const slot=i%6,wave=Math.floor(i/6);
+     const fallMs=fallRange[0]+rand()*(fallRange[1]-fallRange[0]);
+     // Four closely-spaced full-formation waves, followed by individual scattered meteors.
+     const tailSpan=Math.max(0,dur-fallRange[1]-650);
+     const start=i<opening?wave*110+rand()*80:500+(i-opening)*tailSpan/Math.max(1,tailCount-1)+rand()*60;
+     const scale=scaleRange[0]+rand()*(scaleRange[1]-scaleRange[0]);
+     const mirror=u.team===TEAM_ENEMY;
+     const bright=0.85+rand()*0.3;
+     meteors.push({slot,start,fallMs,scale,mirror,bright});
+    }
+    info.rainMeteors=meteors;
+   }
+   const h=Math.max(...targets.map(authoredBodyHeight)),topY=Math.min(...slots.map(t=>t.y))-h*2.2;
+   const c=def.clips[a.vfx],fm=c?.frameMs||70,streakDur=c?c.frames*fm:1;
+   const ic=r.impactVfx&&def.clips[r.impactVfx],ifm=ic?.frameMs||55,impactDur=ic?ic.frames*ifm:0;
+   for(const m of info.rainMeteors){
+    const point=slots[m.slot];if(!point)continue;
+    const x=point.x,gy=point.y-h*.08;
+    const local=age-spec.release-m.start;
+    if(local<0)continue;
+    if(local<=m.fallMs){
+     const p=local/m.fallMs,y=topY+(gy-topY)*p,flightX=centerX+(x-centerX)*p;
+     const f=(local%streakDur);
+     ctx.save();ctx.globalAlpha=m.bright;
+     drawAuthoredVfxClip(ctx,def,a.vfx,f,flightX,y,h*m.scale,{mirror:m.mirror});
+     ctx.restore();
+    }else if(ic&&local-m.fallMs<=impactDur){
+     ctx.save();ctx.globalAlpha=1;
+     drawAuthoredVfxClip(ctx,def,r.impactVfx,local-m.fallMs,x,gy,h*m.scale*0.65,{mirror:m.mirror});
+     ctx.restore();
+    }
+   }
+  }
   else if(spec.area&&age>=spec.release&&age<=spec.vfxEnd){
    const a=spec.area;
    if(a.single&&victims.length){
@@ -438,7 +489,8 @@ function drawAuthoredHeroVfx(ctx,time){
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
  actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round((performance.now()-i.start)*i.speed):0,targets:i.targets})),
- pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12)});
+ pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12),
+ units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range}))});
 var authoredPending=[],authoredLog=[];
 function authoredTrace(info,stage){info.stage=stage;authoredLog.push(info.actor.id+':'+info.kind+':'+stage);if(authoredLog.length>60)authoredLog.splice(0,20);}
 // Explicitly consume a turn the S+ engine says cannot act (hard control). Never leave the
