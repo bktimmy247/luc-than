@@ -16,7 +16,7 @@ export const VAN_PHONG_HERO = Object.freeze({
   profileVersion: 'van-phong/2026-10-20-owner-kit', gender: 'Nam', age: 'Thanh niên',
   introduction: 'Pháp sư bịt mắt, áo trắng, lướt trên gió mực với Huyền Vũ Tiên Phiến. Khống chế diện rộng, né đòn rồi phản kích, che chắn đồng minh cùng hàng.',
   voice: Object.freeze({ lobby: 'Gió không có hình, mực không có dấu… Ngươi định đánh vào đâu?', ultimate: 'Cửu Tiêu Vân Loạn!' }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/bach-y-van-phong/portrait-fcf4cd75.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/bach-y-van-phong/portrait-52481e5e.webp' }),
   iconId: 'splus.van_phong.ultimate', passiveName: 'Tiêu Dao Bất Nhiễm',
   passive: Object.freeze({ id: 'van_phong.passive', name: 'Tiêu Dao Bất Nhiễm', target: 'Bản thân / đồng minh cùng hàng',
     description: 'Vĩnh viễn +20% Né tránh và +15% Kháng khống chế. Né đòn thành công: hóa khói mực phản kích ngẫu nhiên 1 kẻ địch gây 60% sát thương và hồi 15 Nộ khí. Khi đồng minh cùng hàng nhận đòn chí mạng, đỡ bớt 30% sát thương (1 lần mỗi trận).',

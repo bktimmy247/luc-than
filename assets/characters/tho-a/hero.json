@@ -49,7 +49,7 @@
     }
   },
   "art": {
-    "portrait": "assets/characters/tho-a/portrait-53be85a2.webp"
+    "portrait": "assets/characters/tho-a/portrait-241c6872.webp"
   },
   "clipsMeta": "runtime-meta.json",
   "vfxBase": "assets/vfx/tho-a/",
@@ -71,7 +71,14 @@
         ],
         "vfxEnd": 5700,
         "recovery": 5800,
-        "hover": {"height": 2, "riseMs": 1900, "landMs": 450, "lastFrame": 10, "afterReleaseFrame": 11, "afterReleaseClipRight": 300},
+        "hover": {
+          "height": 2,
+          "riseMs": 1900,
+          "landMs": 450,
+          "lastFrame": 10,
+          "afterReleaseFrame": 11,
+          "afterReleaseClipRight": 300
+        },
         "sfx": [
           {
             "cue": "tho-a-basic",
@@ -89,7 +96,10 @@
         },
         "projectile": {
           "vfx": "vfx-basic-javelin",
-          "from": [0.33, 0.3],
+          "from": [
+            0.33,
+            0.3
+          ],
           "scale": 0.45,
           "arc": 0,
           "flight": 400,
@@ -113,7 +123,12 @@
         "vfxEnd": 2400,
         "recovery": 3133,
         "holdLastMs": 1800,
-        "persistentShield": {"vfx": "vfx-passive", "scale": 1.1, "bottom": 275, "frontOffset": 0.12},
+        "persistentShield": {
+          "vfx": "vfx-passive",
+          "scale": 1.1,
+          "bottom": 275,
+          "frontOffset": 0.12
+        },
         "sfx": [
           {
             "cue": "tho-a-ultimate",

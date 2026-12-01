@@ -1,173 +1,173 @@
 {
- "schema": "luc-than-authored-hero/v1",
- "id": "lang_chan",
- "sourceId": "hero_splus_lang_chan",
- "slug": "lang-chan",
- "identityVersion": "kiemthe-sixstate-20261024-050254-uniform",
- "host": {
-  "he": "thuy",
-  "faction": "thuy",
-  "archetype": "duelist",
-  "rarity": "ssr",
-  "name": "Lăng Chân",
-  "role": "Sát thủ đột kích cận chiến, sát thương bùng nổ",
-  "col": "#7fd8e8",
-  "stats": {
-   "hp": 1180,
-   "mp": 60,
-   "atk": 168,
-   "def": 58,
-   "spd": 118
-  }
- },
- "kit": {
-  "passive": {
-   "name": "Thái Cực Hóa Kiếm",
-   "desc": "Dưới chân luôn có trận đồ Âm Dương Ngư xoay chậm. Khi áp sát hoặc tấn công, trận đồ hấp thu chấn động: nhận thêm 15% Tốc độ và chuyển 10% sát thương gây ra thành giáp khí hộ thể."
+  "schema": "luc-than-authored-hero/v1",
+  "id": "lang_chan",
+  "sourceId": "hero_splus_lang_chan",
+  "slug": "lang-chan",
+  "identityVersion": "kiemthe-sixstate-20261024-050254-uniform",
+  "host": {
+    "he": "thuy",
+    "faction": "thuy",
+    "archetype": "duelist",
+    "rarity": "ssr",
+    "name": "Lăng Chân",
+    "role": "Sát thủ đột kích cận chiến, sát thương bùng nổ",
+    "col": "#7fd8e8",
+    "stats": {
+      "hp": 1180,
+      "mp": 60,
+      "atk": 168,
+      "def": 58,
+      "spd": 118
+    }
   },
-  "basic": {
-   "name": "Lưu Tinh Cản Nguyệt",
-   "cost": 0,
-   "desc": "Hóa thành vệt sao băng lam bạch lướt xuyên thấu áp sát mục tiêu trước mặt, tung nhát chém vòng cung mang khí lưu Thái Cực: 120% sát thương Băng/Lôi, 50% tỉ lệ gián đoạn và đẩy lùi 15% Thanh Hành Động.",
-   "fx": {
-    "kind": "damage",
-    "target": "enemy",
-    "power": 1.2
-   }
-  },
-  "ultimate": {
-   "name": "Bát Quái Kiếm Trận — Vạn Kiếm Quy Tông",
-   "cost": 60,
-   "desc": "Phóng kiếm lên không rồi giẫm mạnh xuống, khai mở trận đồ Thái Cực Bát Quái khổng lồ. Vạn luồng kiếm khí lam ngọc lao xuống tâm trận, hút chặt kẻ địch: 220% sát thương toàn sân, toàn bộ địch giảm 25% Tốc độ và bị phong tỏa di chuyển trong 2 hiệp.",
-   "fx": {
-    "kind": "damage",
-    "target": "aoe_enemy",
-    "power": 2.2
-   }
-  }
- },
- "art": {
-  "portrait": "assets/characters/lang-chan/portrait-9fd6b6ba.webp"
- },
- "clipsMeta": "runtime-meta.json",
- "vfxBase": "assets/vfx/lang-chan/",
- "vfxMeta": "assets/vfx/lang-chan/provenance.json",
- "battle": {
-  "tempo": {
-   "basic": 1.5,
-   "ultimate": 1.3
-  },
-  "actions": {
-   "basic": {
-    "clip": "basic",
-    "release": 2600,
-    "hits": [
-     3400,
-     4600
-    ],
-    "vfxEnd": 5500,
-    "recovery": 5900,
-    "sfx": [
-     {
-      "cue": "lang-chan-basic",
-      "at": "release",
-      "lead": 0
-     },
-     {
-      "cue": "lang-chan-shadow-wind",
-      "at": "hit",
-      "lead": 620
-     },
-     {
-      "cue": "lang-chan-basic-hit",
-      "at": "hit"
-     }
-    ],
-    "impact": {
-     "vfx": "vfx-basic",
-     "anchor": "body",
-     "scale": 1.6,
-     "shake": 5
+  "kit": {
+    "passive": {
+      "name": "Thái Cực Hóa Kiếm",
+      "desc": "Dưới chân luôn có trận đồ Âm Dương Ngư xoay chậm. Khi áp sát hoặc tấn công, trận đồ hấp thu chấn động: nhận thêm 15% Tốc độ và chuyển 10% sát thương gây ra thành giáp khí hộ thể."
     },
-    "shadow": {
-     "clip": "basic",
-     "tint": "lighter",
-     "alpha": 0.9,
-     "scale": 1.05,
-     "lead": 700,
-     "lift": 0.1
+    "basic": {
+      "name": "Lưu Tinh Cản Nguyệt",
+      "cost": 0,
+      "desc": "Hóa thành vệt sao băng lam bạch lướt xuyên thấu áp sát mục tiêu trước mặt, tung nhát chém vòng cung mang khí lưu Thái Cực: 120% sát thương Băng/Lôi, 50% tỉ lệ gián đoạn và đẩy lùi 15% Thanh Hành Động.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1.2
+      }
+    },
+    "ultimate": {
+      "name": "Bát Quái Kiếm Trận — Vạn Kiếm Quy Tông",
+      "cost": 60,
+      "desc": "Phóng kiếm lên không rồi giẫm mạnh xuống, khai mở trận đồ Thái Cực Bát Quái khổng lồ. Vạn luồng kiếm khí lam ngọc lao xuống tâm trận, hút chặt kẻ địch: 220% sát thương toàn sân, toàn bộ địch giảm 25% Tốc độ và bị phong tỏa di chuyển trong 2 hiệp.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 2.2
+      }
     }
-   },
-   "ultimate": {
-    "clip": "ultimate",
-    "release": 2030,
-    "hits": [
-     2430
-    ],
-    "vfxEnd": 4190,
-    "recovery": 6000,
-    "sfx": [
-     {
-      "cue": "lang-chan-ultimate",
-      "at": "release",
-      "lead": 0
-     },
-     {
-      "cue": "lang-chan-ultimate-vfx",
-      "at": "release",
-      "lead": 0
-     },
-     {
-      "cue": "lang-chan-ultimate-hit",
-      "at": "hit"
-     }
-    ],
-    "area": {
-     "vfx": "vfx-ultimate",
-     "anchor": "body",
-     "single": true,
-     "heightFactor": 2.4,
-     "loop": true,
-     "shake": 8
-    }
-   }
   },
-  "reactions": {
-   "hitCue": "lang-chan-hit",
-   "hit": "hit",
-   "death": "fall-die",
-   "durationMs": 4000
+  "art": {
+    "portrait": "assets/characters/lang-chan/portrait-60469c2f.webp"
   },
-  "victory": {
-   "runVisualScale": 1.12
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/lang-chan/",
+  "vfxMeta": "assets/vfx/lang-chan/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.5,
+      "ultimate": 1.3
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2600,
+        "hits": [
+          3400,
+          4600
+        ],
+        "vfxEnd": 5500,
+        "recovery": 5900,
+        "sfx": [
+          {
+            "cue": "lang-chan-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "lang-chan-shadow-wind",
+            "at": "hit",
+            "lead": 620
+          },
+          {
+            "cue": "lang-chan-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 5
+        },
+        "shadow": {
+          "clip": "basic",
+          "tint": "lighter",
+          "alpha": 0.9,
+          "scale": 1.05,
+          "lead": 700,
+          "lift": 0.1
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2030,
+        "hits": [
+          2430
+        ],
+        "vfxEnd": 4190,
+        "recovery": 6000,
+        "sfx": [
+          {
+            "cue": "lang-chan-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "lang-chan-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "lang-chan-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "single": true,
+          "heightFactor": 2.4,
+          "loop": true,
+          "shake": 8
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "lang-chan-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4000
+    },
+    "victory": {
+      "runVisualScale": 1.12
+    },
+    "events": {
+      "batQuai": {
+        "sfx": "lang-chan-passive"
+      }
+    },
+    "drawOnTop": true
   },
-  "events": {
-   "batQuai": {
-    "sfx": "lang-chan-passive"
-   }
+  "sfx": {
+    "lang-chan-basic": "lang-chan/basic.wav",
+    "lang-chan-basic-hit": "lang-chan/basic-hit.wav",
+    "lang-chan-ultimate": "lang-chan/ultimate.wav",
+    "lang-chan-ultimate-vfx": "lang-chan/ultimate-vfx.wav",
+    "lang-chan-ultimate-hit": "lang-chan/ultimate-hit.wav",
+    "lang-chan-hit": "lang-chan/hit.wav",
+    "lang-chan-passive": "lang-chan/passive.wav",
+    "lang-chan-shadow-wind": "lang-chan/shadow-wind.wav"
   },
-  "drawOnTop": true
- },
- "sfx": {
-  "lang-chan-basic": "lang-chan/basic.wav",
-  "lang-chan-basic-hit": "lang-chan/basic-hit.wav",
-  "lang-chan-ultimate": "lang-chan/ultimate.wav",
-  "lang-chan-ultimate-vfx": "lang-chan/ultimate-vfx.wav",
-  "lang-chan-ultimate-hit": "lang-chan/ultimate-hit.wav",
-  "lang-chan-hit": "lang-chan/hit.wav",
-  "lang-chan-passive": "lang-chan/passive.wav",
-  "lang-chan-shadow-wind": "lang-chan/shadow-wind.wav"
- },
- "surfaces": [
-  "roster",
-  "formation",
-  "hero-detail",
-  "battle"
- ],
- "approval": {
-  "animation": "six-state pack kiemthe-sixstate-20261024-050254-uniform (--framing uniform, idle anchor locked); owner review pending",
-  "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
-  "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
-  "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-10-23); owner review pending"
- }
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261024-050254-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-10-23); owner review pending"
+  }
 }

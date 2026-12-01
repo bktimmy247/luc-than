@@ -15,7 +15,7 @@ export const DINH_BA_HAI_TAC_CAM_HERO = Object.freeze({
   profileVersion: 'dinh-ba-hai-tac-cam/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Đinh Ba Hải Tặc Câm, tướng hệ Thủy giữ vai trò đấu sĩ trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Đinh Ba Hải Tặc Câm đã sẵn sàng.", ultimate: "Đinh Ba Hải Tặc Câm tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dinh-ba-hai-tac-cam/portrait-21870000.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dinh-ba-hai-tac-cam/portrait-122c7931.webp' }),
   iconId: 'splus.dinh_ba_hai_tac_cam.ultimate', passiveName: "Thiên Phú Đinh",
   passive: Object.freeze({ id: 'dinh_ba_hai_tac_cam.passive', name: "Thiên Phú Đinh", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

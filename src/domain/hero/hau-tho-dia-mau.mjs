@@ -15,7 +15,7 @@ export const HAU_THO_DIA_MAU_HERO = Object.freeze({
   profileVersion: 'hau-tho-dia-mau/2026-11-25-scaffold', gender: "", age: "",
   introduction: "Hậu Thổ Địa Mẫu, tướng hệ Thổ giữ vai trò hộ vệ (thần ma) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Hậu Thổ Địa Mẫu đã sẵn sàng.", ultimate: "Hậu Thổ Địa Mẫu tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hau-tho-dia-mau/portrait-aab210df.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hau-tho-dia-mau/portrait-993bec3c.webp' }),
   iconId: 'splus.hau_tho_dia_mau.ultimate', passiveName: "Thiên Phú Hậu",
   passive: Object.freeze({ id: 'hau_tho_dia_mau.passive', name: "Thiên Phú Hậu", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

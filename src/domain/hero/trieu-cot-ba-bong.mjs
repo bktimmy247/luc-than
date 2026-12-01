@@ -15,7 +15,7 @@ export const TRIEU_COT_BA_BONG_HERO = Object.freeze({
   profileVersion: 'trieu-cot-ba-bong/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Triều Cốt Bà Bóng, tướng hệ Thủy giữ vai trò pháp sư (đổi vị trí) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Triều Cốt Bà Bóng đã sẵn sàng.", ultimate: "Triều Cốt Bà Bóng tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/trieu-cot-ba-bong/portrait-60242e62.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/trieu-cot-ba-bong/portrait-ac7939da.webp' }),
   iconId: 'splus.trieu_cot_ba_bong.ultimate', passiveName: "Thiên Phú Triều",
   passive: Object.freeze({ id: 'trieu_cot_ba_bong.passive', name: "Thiên Phú Triều", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

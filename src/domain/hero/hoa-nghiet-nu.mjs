@@ -15,7 +15,7 @@ export const HOA_NGHIET_NU_HERO = Object.freeze({
   profileVersion: 'hoa-nghiet-nu/2026-11-21-scaffold', gender: "", age: "",
   introduction: "Hoa Nghiệt Nữ, tướng hệ Mộc giữ vai trò pháp sư (hút máu) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Hoa Nghiệt Nữ đã sẵn sàng.", ultimate: "Hoa Nghiệt Nữ tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hoa-nghiet-nu/portrait-f8b8dab7.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hoa-nghiet-nu/portrait-375e9f40.webp' }),
   iconId: 'splus.hoa_nghiet_nu.ultimate', passiveName: "Thiên Phú Hoa",
   passive: Object.freeze({ id: 'hoa_nghiet_nu.passive', name: "Thiên Phú Hoa", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

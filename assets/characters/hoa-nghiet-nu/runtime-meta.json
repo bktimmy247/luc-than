@@ -228,7 +228,8 @@
       ],
       "pivot": 120,
       "foot": 186.8,
-      "body": 154
+      "body": 154,
+      "scaleFix": 0.885
     },
     "fall-die": {
       "frames": 18,

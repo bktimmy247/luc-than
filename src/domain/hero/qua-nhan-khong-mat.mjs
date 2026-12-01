@@ -15,7 +15,7 @@ export const QUA_NHAN_KHONG_MAT_HERO = Object.freeze({
   profileVersion: 'qua-nhan-khong-mat/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Quả Nhân Không Mặt, tướng hệ Mộc giữ vai trò hồi máu (hút máu) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Quả Nhân Không Mặt đã sẵn sàng.", ultimate: "Quả Nhân Không Mặt tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/qua-nhan-khong-mat/portrait-4ea49bc6.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/qua-nhan-khong-mat/portrait-de819c0e.webp' }),
   iconId: 'splus.qua_nhan_khong_mat.ultimate', passiveName: "Thiên Phú Quả",
   passive: Object.freeze({ id: 'qua_nhan_khong_mat.passive', name: "Thiên Phú Quả", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

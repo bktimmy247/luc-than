@@ -15,7 +15,7 @@ export const SA_LAU_LAO_QUY_HERO = Object.freeze({
   profileVersion: 'sa-lau-lao-quy/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Sa Lậu Lão Quỷ, tướng hệ Thổ giữ vai trò hỗ trợ (làm chậm) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Sa Lậu Lão Quỷ đã sẵn sàng.", ultimate: "Sa Lậu Lão Quỷ tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/sa-lau-lao-quy/portrait-c5ddf3f8.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/sa-lau-lao-quy/portrait-72fb8a37.webp' }),
   iconId: 'splus.sa_lau_lao_quy.ultimate', passiveName: "Thiên Phú Sa",
   passive: Object.freeze({ id: 'sa_lau_lao_quy.passive', name: "Thiên Phú Sa", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

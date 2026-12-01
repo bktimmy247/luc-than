@@ -15,7 +15,7 @@ export const KINH_HO_YEU_HERO = Object.freeze({
   profileVersion: 'kinh-ho-yeu/2026-11-19-scaffold', gender: "", age: "",
   introduction: "Kính Hồ Yêu, tướng hệ Thủy giữ vai trò pháp sư (mê hoặc) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Kính Hồ Yêu đã sẵn sàng.", ultimate: "Kính Hồ Yêu tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/kinh-ho-yeu/portrait-4b882a6e.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/kinh-ho-yeu/portrait-418b4d48.webp' }),
   iconId: 'splus.kinh_ho_yeu.ultimate', passiveName: "Thiên Phú Kính",
   passive: Object.freeze({ id: 'kinh_ho_yeu.passive', name: "Thiên Phú Kính", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

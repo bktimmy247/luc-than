@@ -15,7 +15,7 @@ export const THANH_DE_XUAN_THAN_HERO = Object.freeze({
   profileVersion: 'thanh-de-xuan-than/2026-11-22-scaffold', gender: "", age: "",
   introduction: "Thanh Đế Xuân Thần, tướng hệ Mộc giữ vai trò hồi máu (thần ma) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Thanh Đế Xuân Thần đã sẵn sàng.", ultimate: "Thanh Đế Xuân Thần tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thanh-de-xuan-than/portrait-4bc11b40.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thanh-de-xuan-than/portrait-b7592b7c.webp' }),
   iconId: 'splus.thanh_de_xuan_than.ultimate', passiveName: "Thiên Phú Thanh",
   passive: Object.freeze({ id: 'thanh_de_xuan_than.passive', name: "Thiên Phú Thanh", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

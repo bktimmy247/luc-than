@@ -15,7 +15,7 @@ export const KHIET_DAN_HERO = Object.freeze({
   profileVersion: 'khiet-dan/2026-11-29-scaffold', gender: "Nam", age: "",
   introduction: "Băng Phủ Cuồng Đồ Khiết Đan, dũng sĩ thảo nguyên hệ Thủy, thân hình thấp đậm, đầu đội mũ lông có sừng, hai tay hai phủ lưỡi xanh buộc lông; hắn lao vào đội hình địch như vũ bão, giữ vai đấu sĩ (song phủ) trong đội Lục Thần.",
   voice: Object.freeze({ lobby: "Khiết Đan đã sẵn sàng.", ultimate: "Khiết Đan tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/khiet-dan/portrait-94a75abb.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/khiet-dan/portrait-1bb83387.webp' }),
   iconId: 'splus.khiet_dan.ultimate', passiveName: "Song Phủ Băng Hồn",
   passive: Object.freeze({ id: 'khiet_dan.passive', name: "Song Phủ Băng Hồn", target: 'Bản thân',
     description: "Mỗi đích trúng đòn đánh thường cộng 1 tầng Băng Hồn (tối đa 5 tầng), mỗi tầng cộng 4% công cho bản thân.",

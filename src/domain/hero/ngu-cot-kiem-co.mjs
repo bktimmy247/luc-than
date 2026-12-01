@@ -15,7 +15,7 @@ export const NGU_COT_KIEM_CO_HERO = Object.freeze({
   profileVersion: 'ngu-cot-kiem-co/2026-11-21-scaffold', gender: "", age: "",
   introduction: "Ngư Cốt Kiếm Cơ, tướng hệ Thủy giữ vai trò đấu sĩ (xử trảm) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Ngư Cốt Kiếm Cơ đã sẵn sàng.", ultimate: "Ngư Cốt Kiếm Cơ tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/ngu-cot-kiem-co/portrait-b0926d2b.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/ngu-cot-kiem-co/portrait-6e918a7a.webp' }),
   iconId: 'splus.ngu_cot_kiem_co.ultimate', passiveName: "Thiên Phú Ngư",
   passive: Object.freeze({ id: 'ngu_cot_kiem_co.passive', name: "Thiên Phú Ngư", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

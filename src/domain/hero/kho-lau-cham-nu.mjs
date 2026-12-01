@@ -15,7 +15,7 @@ export const KHO_LAU_CHAM_NU_HERO = Object.freeze({
   profileVersion: 'kho-lau-cham-nu/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Khô Lâu Chẩm Nữ, tướng hệ Thổ giữ vai trò pháp sư (gây ngủ) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Khô Lâu Chẩm Nữ đã sẵn sàng.", ultimate: "Khô Lâu Chẩm Nữ tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/kho-lau-cham-nu/portrait-53a059c2.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/kho-lau-cham-nu/portrait-0f9cbf32.webp' }),
   iconId: 'splus.kho_lau_cham_nu.ultimate', passiveName: "Thiên Phú Khô",
   passive: Object.freeze({ id: 'kho_lau_cham_nu.passive', name: "Thiên Phú Khô", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

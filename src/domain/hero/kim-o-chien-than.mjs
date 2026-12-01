@@ -15,7 +15,7 @@ export const KIM_O_CHIEN_THAN_HERO = Object.freeze({
   profileVersion: 'kim-o-chien-than/2026-11-22-scaffold', gender: "", age: "",
   introduction: "Kim Ô Chiến Thần, tướng hệ Hỏa giữ vai trò đột kích (thần ma) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Kim Ô Chiến Thần đã sẵn sàng.", ultimate: "Kim Ô Chiến Thần tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/kim-o-chien-than/portrait-91b85cdd.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/kim-o-chien-than/portrait-a37b0bb9.webp' }),
   iconId: 'splus.kim_o_chien_than.ultimate', passiveName: "Thiên Phú Kim",
   passive: Object.freeze({ id: 'kim_o_chien_than.passive', name: "Thiên Phú Kim", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

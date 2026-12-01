@@ -75,7 +75,7 @@ test('basic ATK trim: bỏ frame bay nhảy, hit cue rơi đúng cell chém, t�
  assert.equal(Math.round(h.draws.at(-1)[1]/meta.clips.basic.cellW)+Math.round(h.draws.at(-1)[2]/meta.clips.basic.cellH)*meta.clips.basic.cols,6,'hit cue rơi đúng cell 6 (slash flash)');
  h.setTime(1+749);h.draw();assert.ok(h.translateAt(1+749).x<h.translateAt(1+500).x,'750ms quay về nhà');
 });
-test('atk/ultimate use the shared fixed source-body registration, idle keeps its density',async()=>{
+test('basic draws the clip body back to idle size (owner idle-parity rule 2026-12-01)',async()=>{
  const h=harness();h.setTime(1);
  // idle: dest Ä‘Ãºng 480x440 nhÆ° cÅ©
  await h.c.beginTichDaoAction(h.actor,'basic',null,1);h.setTime(1+500);
@@ -83,7 +83,14 @@ test('atk/ultimate use the shared fixed source-body registration, idle keeps its
  const idle=h.draws.find(d=>d[0].src.endsWith('/basic-0-20f8c169.webp'));
  assert.ok(idle,'basic frame painted');
  const c=TICH_DAO_SCALE('basic');
- assert.equal(idle[8],meta.clips.basic.cellH,'basic destination uses authored cell height');
+ // The source-body registration scales a clip by idleBody / clipBody. Tich Dao's basic/ultimate
+ // were rendered from a wider camera (body 0.86 of idle, measured 2026-12-01), so the clip body
+ // height is smaller than idle and the painted cell grows by the same factor: the body, not the
+ // cell, matches idle. The foot origin stays at the bottom of the cell, so she stands on the ground.
+ const pres=JSON.parse(readFileSync('assets/characters/tich-dao/presentation.json','utf8'));
+ const expected=meta.clips.basic.cellH*(pres.clips.idle.bodyHeight/pres.clips.basic.bodyHeight);
+ assert.ok(Math.abs(idle[8]-expected)<0.01,'basic destination '+idle[8]+' != '+expected);
+ assert.ok(idle[8]>meta.clips.basic.cellH,'basic body was drawn too small and must now grow');
 });
 test('LOI-2: thÃ¢n dá»‹ch chuyá»ƒn tá»›i trÆ°á»›c máº·t Ä‘á»‹ch hÃ ng sau trong nhá»‹p chÃ©m rá»“i vá» nhÃ ',async()=>{
  const h=harness();h.setTime(1);

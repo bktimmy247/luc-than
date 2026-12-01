@@ -15,7 +15,7 @@ export const TOA_LIEN_TU_NU_HERO = Object.freeze({
   profileVersion: 'toa-lien-tu-nu/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Tỏa Liên Tù Nữ, tướng hệ Kim giữ vai trò hỗ trợ (khống chế) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Tỏa Liên Tù Nữ đã sẵn sàng.", ultimate: "Tỏa Liên Tù Nữ tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/toa-lien-tu-nu/portrait-f21cdad7.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/toa-lien-tu-nu/portrait-55bcad72.webp' }),
   iconId: 'splus.toa_lien_tu_nu.ultimate', passiveName: "Thiên Phú Tỏa",
   passive: Object.freeze({ id: 'toa_lien_tu_nu.passive', name: "Thiên Phú Tỏa", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

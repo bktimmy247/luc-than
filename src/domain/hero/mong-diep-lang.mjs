@@ -15,7 +15,7 @@ export const MONG_DIEP_LANG_HERO = Object.freeze({
   profileVersion: 'mong-diep-lang/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Mộng Diệp Lang, tướng hệ Thổ giữ vai trò pháp sư (gây ngủ) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Mộng Diệp Lang đã sẵn sàng.", ultimate: "Mộng Diệp Lang tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/mong-diep-lang/portrait-af879840.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/mong-diep-lang/portrait-94476228.webp' }),
   iconId: 'splus.mong_diep_lang.ultimate', passiveName: "Thiên Phú Mộng",
   passive: Object.freeze({ id: 'mong_diep_lang.passive', name: "Thiên Phú Mộng", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

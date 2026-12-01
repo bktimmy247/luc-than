@@ -15,7 +15,7 @@ export const THIET_PHIEN_KE_NU_HERO = Object.freeze({
   profileVersion: 'thiet-phien-ke-nu/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Thiết Phiến Kê Nữ, tướng hệ Kim giữ vai trò xạ thủ trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Thiết Phiến Kê Nữ đã sẵn sàng.", ultimate: "Thiết Phiến Kê Nữ tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thiet-phien-ke-nu/portrait-f35fbfe2.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thiet-phien-ke-nu/portrait-2cb5d5f7.webp' }),
   iconId: 'splus.thiet_phien_ke_nu.ultimate', passiveName: "Thiên Phú Thiết",
   passive: Object.freeze({ id: 'thiet_phien_ke_nu.passive', name: "Thiên Phú Thiết", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

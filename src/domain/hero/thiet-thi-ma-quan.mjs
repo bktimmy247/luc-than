@@ -15,7 +15,7 @@ export const THIET_THI_MA_QUAN_HERO = Object.freeze({
   profileVersion: 'thiet-thi-ma-quan/2026-11-22-scaffold', gender: "", age: "",
   introduction: "Thiết Thi Ma Quân, tướng hệ Kim giữ vai trò đấu sĩ (thần ma) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Thiết Thi Ma Quân đã sẵn sàng.", ultimate: "Thiết Thi Ma Quân tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thiet-thi-ma-quan/portrait-d3b4b2b3.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thiet-thi-ma-quan/portrait-cf57069a.webp' }),
   iconId: 'splus.thiet_thi_ma_quan.ultimate', passiveName: "Thiên Phú Thiết",
   passive: Object.freeze({ id: 'thiet_thi_ma_quan.passive', name: "Thiên Phú Thiết", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
