@@ -8,6 +8,21 @@ import { join, resolve, extname, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+// src/ui/boot-loader.js is a full-screen loader that starts as soon as the login
+// overlay closes and loads every owned hero sheet before it removes itself. It
+// sits above the hub and swallows clicks, so QA must wait for it exactly like a
+// player does instead of firing the first hub click into the loader.
+export const bootDoneExpr='!window.HV_BOOT||(window.HV_BOOT_DONE===true&&!document.getElementById("hvBoot"))';
+export const waitBootReady=(page,timeoutMs=240000)=>page.wait(bootDoneExpr,timeoutMs);
+// Giang Hồ Đồ (src/ui/campaign-map-runtime.js) opens full-screen on every route
+// to Chinh chiến and covers the campaign scene until "Vào ải" closes it, so the
+// QA taps the same two controls a player does before the scene is reachable.
+export async function enterCampaignScene(page){
+  await page.click('#hubScreen [data-art-go="campaign"]');
+  await page.wait('(()=>{const map=document.getElementById("hvCampMap");return !!map&&!map.hidden})()');
+  await page.click('#hvCampMap [data-cm-go]');
+  await page.wait('document.querySelector("[data-scene-action=prepare]") && !document.getElementById("hvCampaignScene").hidden');
+}
 export async function startBrowser() {
   const root=resolve('dist'),requestLog=[];
   const server=createServer((req,res)=>{

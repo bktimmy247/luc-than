@@ -1,7 +1,7 @@
 // Exercise the host/iframe lifetime with real built assets and production handlers.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import { startBrowser } from './qa-battle-readiness-browser.mjs';
+import { startBrowser, waitBootReady, enterCampaignScene } from './qa-battle-readiness-browser.mjs';
 
 const browser = await startBrowser();
 const out = resolve('evidence/host-entry');
@@ -23,10 +23,12 @@ try {
       // Local disposable guest profile only; no production account or save is used.
       await page.click('#hvLoginContinue');
       await page.wait('document.getElementById("hvLoginRoot").hidden');
+      // The hub is unusable behind the post-login boot loader; entry is a real
+      // player tap, so wait for the loader to finish and remove itself.
+      await waitBootReady(page);
       await page.evaluate('window.__qaHostDraws=0;const __qaDraw=drawBattle;drawBattle=function(...args){window.__qaHostDraws++;return __qaDraw.apply(this,args)}');
       for (let cycle = 1; cycle <= 2; cycle++) {
-        await page.click('#hubScreen [data-art-go="campaign"]');
-        await page.wait('document.querySelector("[data-scene-action=prepare]") && !document.getElementById("hvCampaignScene").hidden');
+        await enterCampaignScene(page);
         await page.click('#hvCampaignScene [data-hv-afk-challenge]');
         await page.wait('!document.querySelector(".cs-prepare").hidden');
         await page.screenshot(join(out, name + '-' + cycle + '-prepare.png'));
