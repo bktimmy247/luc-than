@@ -164,7 +164,7 @@
    "cols": 4,
    "cellW": 464,
    "cellH": 220,
-   "durationMs": 3413.333,
+   "durationMs": 3693.333,
    "pageFrames": 18,
    "pages": [
     {
@@ -754,9 +754,9 @@
    },
    {
     "id": "phase-09-recovery",
-    "label": "Recovery",
+    "label": "Recovery (extended 280ms, 30/11 owner: 2nd rain wave was being cut off on the clip's last frame)",
     "startMs": 2705,
-    "endMs": 3413.333,
+    "endMs": 3693.333,
     "sourceFrames": [
      79,
      95

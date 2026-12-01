@@ -46,7 +46,7 @@ test('Hồ Nương registry: locked kit — Basic Ảnh Bộ + Ultimate Tam Ản
  assert.equal(hero.passive?.name,'Hoa Ấn');
  const r=hero.actions.ultimate?.rules||{};
  assert.equal(r.markMultiplier,.35,'+35% sát thương mỗi dấu');
- assert.equal(r.executeHp,.30,'ngưỡng kết liễu 30%');
+ assert.equal(r.executeHp,1/3,'ngưỡng kết liễu 1/3 máu (≤)');
  assert.equal(r.executeMax,2,'tối đa 2 mục tiêu kết liễu');
  assert.equal(r.maxMarks,3,'Hoa Ấn tối đa 3 dấu');
  const e=setup();
@@ -106,41 +106,114 @@ test('Tam Ảnh Đoạt Mệnh: 3 nhịp chém 3 mục tiêu hàng sau KHÁC nha
  assert.equal(e2.finishTichDaoCast('shadow',r2.castId),false,'finish single-use');
 });
 
-test('Mưa kiếm kết liễu: HP < 30% sau chuỗi chém, tối đa 2 mục tiêu, xa nhất trước',()=>{
- // 3 mục tiêu hàng sau đủ điều kiện sau sát thương nhịp chém → chỉ 2 bị kết liễu.
+test('Mưa kiếm kết liễu: lần ĐẦU TIÊN cả trận giết hẳn, lần thứ 2 trong CÙNG chiêu chỉ về 1/6 máu và sống',()=>{
+ // 3 mục tiêu hàng sau đủ điều kiện (≤1/3 máu) sau sát thương nhịp chém → chỉ 2 bị Mưa Kiếm chọn.
  const e=setup(.5,units(['e5',3100],['e4',3100],['e3',3100]));
  const r=e.act('shadow','ultimate','e0',{deferTichDao:true});
  for(let strike=0;strike<3;strike++)e.resolveTichDaoImpact('shadow',r.castId,strike);
- // sau nhịp: e5/e4/e3 đều 3100−122=2978 < 3000 (30%) → đủ điều kiện, nhưng tối đa 2.
+ // sau nhịp: e5/e4/e3 đều 3100−122=2978 ≤ 3333.33 (1/3) → đủ điều kiện, nhưng tối đa 2.
  const step=e.resolveTichDaoExecute('shadow',r.castId);
  assert.equal(step.ok,true);
- assert.deepEqual(step.executed,['e5','e4'],'kết liễu xa nhất trước, tối đa 2');
- assert.equal(e.unit('e5').hp,0);
- assert.equal(e.unit('e4').hp,0);
- assert.ok(e.unit('e3').hp>0,'mục tiêu thứ 3 sống vì đã đủ hạn 2');
+ assert.deepEqual(step.executed,['e5','e4'],'Mưa Kiếm nhắm xa nhất trước, tối đa 2');
+ assert.equal(e.unit('e5').hp,0,'lần kết liễu ĐẦU TIÊN cả trận giết hẳn');
+ assert.equal(e.unit('e4').hp,Math.floor(10000/6),'ứng viên thứ 2 CÙNG chiêu chỉ về 1/6 máu, không chết');
+ assert.ok(e.unit('e4').hp>0);
+ assert.ok(e.unit('e3').hp>0,'mục tiêu thứ 3 không bị Mưa Kiếm chạm tới vì đã đủ hạn 2');
  assert.ok(e.unit('e3').hp<3000,'e3 vốn đủ điều kiện nhưng bị cắt bởi executeMax');
  assert.equal(e.resolveTichDaoExecute('shadow',r.castId).ok,false,'execute single-use per cast');
  assert.equal(e.finishTichDaoCast('shadow',r.castId),true);
 });
 
-test('Mưa kiếm: đúng 30% máu KHÔNG được kết liễu (ngưỡng là dưới 30%)',()=>{
- const e=setup(.5,units(['e5',3122]));   // 3122 − 122 (nhịp 1) = đúng 3000
+test('Mưa kiếm sau lần kết liễu đầu tiên: ultimate SAU không còn giết, chỉ đưa về 1/6 máu',()=>{
+ const e=setup(.5,units(['e5',3100]));
+ const r1=e.act('shadow','ultimate','e0',{deferTichDao:true});
+ for(let strike=0;strike<3;strike++)e.resolveTichDaoImpact('shadow',r1.castId,strike);
+ const step1=e.resolveTichDaoExecute('shadow',r1.castId);
+ assert.deepEqual(step1.executed,['e5']);
+ assert.equal(e.unit('e5').hp,0,'lần đầu cả trận: giết hẳn');
+ e.finishTichDaoCast('shadow',r1.castId);
+ // Revive e5 and set it eligible again for a later ultimate — the battle flag persists per actor.
+ e.unit('e5').dead=false;e.unit('e5').hp=3100;e.unit('shadow').energy=100;
+ const r2=e.act('shadow','ultimate','e0',{deferTichDao:true});
+ for(let strike=0;strike<3;strike++)e.resolveTichDaoImpact('shadow',r2.castId,strike);
+ const step2=e.resolveTichDaoExecute('shadow',r2.castId);
+ assert.deepEqual(step2.executed,['e5']);
+ assert.equal(e.unit('e5').hp,Math.floor(10000/6),'mọi lần kết liễu sau trong cả trận chỉ về 1/6 máu');
+ assert.ok(e.unit('e5').hp>0,'không bị giết');
+ e.finishTichDaoCast('shadow',r2.castId);
+});
+
+test('Mưa kiếm: target đã dưới 1/6 máu thì không bị tăng máu lên (không raise)',()=>{
+ const e=setup(.5,units(['e5',3100]));
+ const r1=e.act('shadow','ultimate','e0',{deferTichDao:true});
+ for(let strike=0;strike<3;strike++)e.resolveTichDaoImpact('shadow',r1.castId,strike);
+ e.resolveTichDaoExecute('shadow',r1.castId);   // lần đầu: giết hẳn e5
+ e.finishTichDaoCast('shadow',r1.castId);
+ e.unit('e5').dead=false;e.unit('e5').hp=500;e.unit('shadow').energy=100;   // dưới 1/6 (1667) sẵn
+ const r2=e.act('shadow','ultimate','e0',{deferTichDao:true});
+ for(let strike=0;strike<3;strike++)e.resolveTichDaoImpact('shadow',r2.castId,strike);
+ const hpBeforeRain=e.unit('e5').hp;
+ const rain=e.resolveTichDaoExecute('shadow',r2.castId);
+ assert.deepEqual(rain.executed,['e5']);
+ assert.equal(e.unit('e5').hp,hpBeforeRain,'HP dưới 1/6 giữ nguyên, không bị kéo lên');
+ e.finishTichDaoCast('shadow',r2.castId);
+});
+
+test('Mưa kiếm: lần sau cùng chiêu chọn hai địch khác nhau và trận mới được giết lại',()=>{
+ const e=setup(.5,units(['e5',3100],['e4',3100],['e3',3100]));
+ e.unit('shadow').splus.memory.hoNuongExecuted=true;
+ const cast=e.act('shadow','ultimate','e0',{deferTichDao:true});
+ for(let i=0;i<3;i++)e.resolveTichDaoImpact('shadow',cast.castId,i);
+ const result=e.resolveTichDaoExecute('shadow',cast.castId);
+ assert.deepEqual(result.executed,['e5','e4']);
+ assert.ok(e.unit('e5').hp>0&&e.unit('e4').hp>0);
+ const fresh=setup(.5,units(['e5',3100]));
+ const c=fresh.act('shadow','ultimate','e0',{deferTichDao:true});
+ for(let i=0;i<3;i++)fresh.resolveTichDaoImpact('shadow',c.castId,i);
+ fresh.resolveTichDaoExecute('shadow',c.castId);
+ assert.equal(fresh.unit('e5').hp,0);
+});
+
+test('Mưa kiếm: ranh giới chính xác 1/3 được chọn, cao hơn thì không',()=>{
+ for(const [hp,expected] of [[3000,true],[3001,false]]){
+  const roster=units();const foe=roster.find(u=>u.id==='e5');foe.maxHp=9000;foe.hp=9000;
+  const e=setup(.5,roster);const cast=e.act('shadow','ultimate','e0',{deferTichDao:true});
+  for(let i=0;i<3;i++)e.resolveTichDaoImpact('shadow',cast.castId,i);
+  e.unit('e5').hp=hp;
+  assert.equal(e.nextTichDaoExecution('shadow',cast.castId)?.id==='e5',expected);
+ }
+});
+
+test('Mưa kiếm: mỗi Hồ Nương có lần kết liễu đầu riêng',()=>{
+ const roster=units(['e5',3100],['e4',3100]);roster.push({...actor,id:'shadow2',slot:1});
+ const e=setup(.5,roster);
+ for(const [id,target] of [['shadow','e5'],['shadow2','e4']]){
+  const cast=e.act(id,'ultimate','e0',{deferTichDao:true});assert.equal(cast.ok,true);
+  for(let i=0;i<3;i++)e.resolveTichDaoImpact(id,cast.castId,i);
+  const victim=e.nextTichDaoExecution(id,cast.castId);assert.equal(victim.id,target);
+  const result=e.resolveTichDaoExecution(id,cast.castId,target);assert.equal(result.killed,true);
+  e.finishTichDaoCast(id,cast.castId);
+ }
+});
+
+test('Mưa kiếm: đúng 1/3 máu ĐƯỢC chọn (ngưỡng là ≤1/3, không phải <1/3)',()=>{
+ const e=setup(.5,units(['e5',3455]));   // 3455 − 122 (nhịp 1) ≈ 3333.33 = đúng 1/3
  const r=e.act('shadow','ultimate','e0',{deferTichDao:true});
  for(let strike=0;strike<3;strike++)e.resolveTichDaoImpact('shadow',r.castId,strike);
- assert.equal(e.unit('e5').hp,3000,'đúng 30% sau nhịp chém');
+ assert.ok(Math.abs(e.unit('e5').hp-10000/3)<1,'đúng 1/3 sau nhịp chém');
  const step=e.resolveTichDaoExecute('shadow',r.castId);
- assert.deepEqual(step.executed,[],'đúng 30% không đủ điều kiện kết liễu');
- assert.equal(e.unit('e5').hp,3000);
+ assert.deepEqual(step.executed,['e5'],'đúng 1/3 vẫn đủ điều kiện (ngưỡng ≤1/3)');
+ assert.equal(e.unit('e5').hp,0,'lần đầu cả trận: giết hẳn');
  e.finishTichDaoCast('shadow',r.castId);
 });
 
-test('Mưa kiếm xét cả hai hàng: tướng hàng trước dưới 30% được kết liễu',()=>{
+test('Mưa kiếm xét cả hai hàng: tướng hàng trước ≤1/3 máu được Mưa Kiếm nhắm tới',()=>{
  const e=setup(.5,units(['e5',5000],['e0',100]));
  const r=e.act('shadow','ultimate','e0',{deferTichDao:true});
  for(let strike=0;strike<3;strike++)e.resolveTichDaoImpact('shadow',r.castId,strike);
  const step=e.resolveTichDaoExecute('shadow',r.castId);
- assert.deepEqual(step.executed,['e0'],'hàng trước cũng thuộc phạm vi kết liễu');
- assert.equal(e.unit('e0').hp,0);
+ assert.deepEqual(step.executed,['e0'],'hàng trước cũng thuộc phạm vi Mưa Kiếm');
+ assert.equal(e.unit('e0').hp,0,'lần đầu cả trận: giết hẳn');
  e.finishTichDaoCast('shadow',r.castId);
 });
 
@@ -168,8 +241,10 @@ test('Pack contract: nine ultimate phases cover 0-95, hidden gaps carry no atlas
  for(const p of phases.filter(p=>p.visible))assert.ok(p.cells.length>0,'visible phases need cells');
  // 2026-11-30: redundant first-jump windup and overlong body-spin settle were cut (owner feedback:
  // ultimate "does not really play"), shortening total duration; see runtime-meta ultimateTimeline.revision.
+ // Same date, second pass: recovery (phase-09) extended +280ms so the 2nd rain wave is not
+ // cut off on the clip's last frame; the three strike markers are unchanged.
  assert.deepEqual(meta.clips.ultimate.strikeMs,[775,1441.667,2330]);
- assert.equal(meta.clips.ultimate.durationMs,3413.333);
+ assert.equal(meta.clips.ultimate.durationMs,3693.333);
  assert.ok(meta.clips.ultimate.strikeMs.every((ms,i)=>{const p=phases.find(p=>Math.abs(p.startMs-ms)<0.01);return p&&['phase-04-reappear-strike-1','phase-06-reappear-combo','phase-08-final-strike'].includes(p.id);}));
 });
 

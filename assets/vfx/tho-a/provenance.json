@@ -100,6 +100,35 @@
       "sha256": "92ec8927c8d506d929b5db8fe1e945c9ebb327a38e77fca8b4feadb9979a3c1c",
       "bytes": 549718
     },
+    "vfx-basic-javelin": {
+      "file": "vfx-basic-javelin-e22a8a1a.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 1008,
+      "cellH": 372,
+      "atlasWidth": 1008,
+      "atlasHeight": 372,
+      "frameMs": 1000,
+      "blend": "source-over",
+      "pivot": 504,
+      "foot": 186,
+      "sourceClip": "vfxulti.mp4",
+      "sourceFrames": [
+        28
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        0,
+        1008,
+        372
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX javelin (owner clip vfxulti source frame 29: full tail-to-blade javelin with no motion-blur streak crossing it and only the earliest/smallest impact splash; re-cropped, rotated so tail->tip reads as the canonical +x flight axis, then mirrored so the blade leads toward +x; not re-shot, no vector reconstruction)",
+      "sha256": "e22a8a1a9937fcde457b8dbacb03b8a80400096bf16d3c24f0b381c51ca2dc8b",
+      "bytes": 84050
+    },
     "vfx-passive": {
       "file": "vfx-passive-ef38fcc4.webp",
       "frames": 16,

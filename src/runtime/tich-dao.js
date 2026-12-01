@@ -216,7 +216,10 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
   
   updateTeamCounters();splusStateView();
   if(!await at(atMs+600))return {ok:false};
-  if(!ex.killed)break;
+  // Owner rule (30/11/2026): only the first execution of the whole battle kills; every
+  // later hit (including this cast's 2nd candidate) spares at 1/6 HP. The rain still
+  // plays for each eligible candidate, so do not stop the loop on a non-kill anymore —
+  // nextTichDaoExecution() already enforces executeMax and the "no eligible target" exit.
  }
  
  updateTeamCounters();splusStateView();

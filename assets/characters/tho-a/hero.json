@@ -28,24 +28,23 @@
     "basic": {
       "name": "Thương Phá Sa Trường",
       "cost": 0,
-      "desc": "Thổ A nhảy lên ném ba mũi trường thương bạc găm thẳng vào mục tiêu; tạo khiên 8% máu tối đa cho bản thân trong 2 lượt.",
+      "desc": "Thổ A ném ba mũi trường thương bạc vào một mục tiêu; mỗi mũi gây sát thương chuẩn (bỏ qua giáp) bằng 4% máu tối đa mục tiêu, tổng 12%.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
-        "power": 0.9
+        "pctMaxHp": 0.04,
+        "damageType": "true"
       },
       "hits": 3
     },
     "ultimate": {
       "name": "Sa Trường Thiết Bích",
       "cost": 60,
-      "desc": "Thổ A cắm thương xuống đất, cát vàng cuộn thành vòng quanh chân rồi khuỵu gối; khiên tròn bung sáng che hàng trước phe mình (khiên 12% máu tối đa, 2 lượt), rồi mưa giáo đâm chéo xuống toàn bộ hàng trước địch: sát thương chuẩn bằng 12% máu tối đa từng mục tiêu (bỏ qua giáp).",
+      "desc": "Thổ A cắm thương xuống đất, cát vàng cuộn thành vòng quanh chân rồi khuỵu gối; khiên tròn bung sáng che 3 đồng minh hàng trước (khiên 12% máu tối đa Thổ A, 2 lượt). Không gây sát thương.",
       "fx": {
-        "kind": "damage",
-        "target": "aoe_enemy",
-        "power": 2,
-        "pctMaxHp": 0.12,
-        "damageType": "true"
+        "kind": "shield",
+        "target": "ally_front",
+        "pctMaxHp": 0.12
       }
     }
   },
@@ -64,14 +63,15 @@
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 1100,
+        "release": 3689,
         "hits": [
-          1400,
-          1750,
-          2100
+          4089,
+          4589,
+          5089
         ],
-        "vfxEnd": 2600,
-        "recovery": 6037,
+        "vfxEnd": 5700,
+        "recovery": 5800,
+        "hover": {"height": 2, "riseMs": 1900, "landMs": 450, "lastFrame": 10, "afterReleaseFrame": 11, "afterReleaseClipRight": 300},
         "sfx": [
           {
             "cue": "tho-a-basic",
@@ -84,7 +84,24 @@
           }
         ],
         "lunge": {
-          "dashMs": 240
+          "dashMs": 240,
+          "distanceBodies": 1.6
+        },
+        "projectile": {
+          "vfx": "vfx-basic-javelin",
+          "from": [0.33, 0.3],
+          "scale": 0.45,
+          "arc": 0,
+          "flight": 400,
+          "animate": false,
+          "perTarget": true
+        },
+        "impact": {
+          "vfx": "vfx-ultimate",
+          "startFrame": 15,
+          "anchor": "body",
+          "scale": 1,
+          "shake": 3
         }
       },
       "ultimate": {
@@ -93,8 +110,10 @@
         "hits": [
           1150
         ],
-        "vfxEnd": 1333,
-        "recovery": 1333,
+        "vfxEnd": 2400,
+        "recovery": 3133,
+        "holdLastMs": 1800,
+        "persistentShield": {"vfx": "vfx-passive", "scale": 1.1, "bottom": 275, "frontOffset": 0.12},
         "sfx": [
           {
             "cue": "tho-a-ultimate",

@@ -44,6 +44,7 @@ function authoredSprite(ctx,def,key,frame,x,y,scale,mirror,opts={}){
  const image=authoredPage(def,key,pageIndex,page,c);if(!authoredReady(image))return false;
  ctx.save();ctx.translate(x,y);if(opts.rotate)ctx.rotate(opts.rotate);ctx.scale(mirror?-scale:scale,scale);
  if(c.blend)ctx.globalCompositeOperation=c.blend;if(opts.alpha!=null)ctx.globalAlpha*=opts.alpha;
+ if(Number.isFinite(opts.clipRight)){ctx.beginPath();ctx.rect(-c.pivot,-c.foot,Math.max(0,Math.min(c.cellW,opts.clipRight)),c.cellH);ctx.clip();}
  ctx.drawImage(image,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);
  ctx.restore();return true;
 }
@@ -53,6 +54,15 @@ function authoredBodyHeight(u){
  const d=authoredDef(u);return d?d.clips.idle.body*authoredScale(u):120*authoredScale(u);
 }
 function authoredFacing(u){return u.team===TEAM_ENEMY?-1:1;}
+function authoredHoverOffset(u,hover,elapsed,duration){
+ if(!hover)return 0;
+ const h=authoredBodyHeight(u),rise=Math.min(1,Math.max(0,elapsed/(Number(hover.riseMs)||1200))),drop=Math.min(1,Math.max(0,(duration-elapsed)/(Number(hover.landMs)||350)));
+ const top=(typeof view!=='undefined'&&view.scale>0)?Math.max(0,-view.offsetY/view.scale):0;
+ // Keep the whole body inside the visible world: a target in the top row cannot
+ // accommodate two full body heights without the hovering actor disappearing.
+ const visibleMax=Math.max(0,u.y-top-h*1.15);
+ return Math.min(h*(Number(hover.height)||0)*Math.min(rise,drop),visibleMax);
+}
 // Decode everything the side can need before it is needed: idle/hit/fall pages and all SFX cues.
 function warmAuthoredBattle(){
  const battleId=state.battleId;if(authoredWarmBattles.has(battleId))return;authoredWarmBattles.add(battleId);
@@ -81,7 +91,14 @@ function authoredHeroFallMs(u){const d=authoredDef(u),c=d?.clips['fall-die'];ret
 function authoredBodyFrame(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
  const progress=elapsed/(c.durationMs||1);
- return Math.min(c.frames-1,Math.floor(progress*c.frames));
+ const frame=Math.min(c.frames-1,Math.floor(progress*c.frames));
+ const basic=def.battle.actions?.basic,hover=basic?.hover,last=hover?.lastFrame;
+ if(m.kind==='basic'&&Number.isInteger(hover?.afterReleaseFrame)&&elapsed>=basic.release){
+  const flight=Number(basic.projectile?.flight)||0,windup=Number(hover.throwWindupMs)||200;
+  const next=(basic.hits||[]).map(hit=>hit-flight).find(at=>elapsed<at&&elapsed>=at-windup);
+  return next!=null?last:hover.afterReleaseFrame;
+ }
+ return m.kind==='basic'&&Number.isInteger(last)?Math.min(frame,last):frame;
 }
 // A melee hero walks up to the target BEFORE acting, the way Đinh Lỗi does: the anchor sits one formation gap in
 // front of the target (the spacing between two teammates), so the body reads as standing face to face with it.
@@ -95,10 +112,10 @@ function authoredTeamSpacing(u){
  steps.sort((a,b)=>a-b);
  return steps[Math.floor(steps.length/2)];
 }
-function authoredMeleeAnchor(actor,target){
+function authoredMeleeAnchor(actor,target,lunge={}){
  // Owner 2026-10-23 (Hồng Thương reference): standing exactly ON the enemy hides the whole animation, so she
  // stops one shoulder-width to the side — beside the victim, not inside it.
- const gap=authoredBodyHeight(target)*0.45;
+ const gap=authoredBodyHeight(target)*(Number(lunge.distanceBodies)||0.45);
  const forward=target.x>=actor.x?1:-1;
  return {x:target.x-forward*gap,y:target.y};
 }
@@ -111,7 +128,10 @@ function drawAuthoredHero(ctx,u,time){
  const idle=def.clips.idle,scale=authoredScale(u),mirror=u.team===TEAM_ENEMY;
  const kind=m?m.kind:'idle';
  const frame=m?authoredBodyFrame(def,m,elapsed):Math.floor(time*idle.frames/idle.durationMs)%idle.frames;
- let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y,scale*authoredClipFix(def,kind),mirror);
+ const hover=m?.kind==='basic'?def.battle.actions?.basic?.hover:null;
+ const hoverY=hover?authoredHoverOffset(u,hover,elapsed,m.duration):0;
+ const clipRight=hover&&frame===hover.afterReleaseFrame?hover.afterReleaseClipRight:undefined;
+ let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY,scale*authoredClipFix(def,kind),mirror,{clipRight});
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(time*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale,mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
@@ -291,6 +311,23 @@ function drawAuthoredBanner(ctx,time){
  }
 }
 function drawAuthoredHeroVfx(ctx,time){
+ // Render the actual live shield layer, not a cast timer: absorption, expiry,
+ // removal and death therefore remove the visual at the same time as protection.
+ for(const u of (typeof units==='undefined'?[]:units)){
+  if(u.hp<=0)continue;
+  for(const layer of u.statuses||[]){
+   if(layer.type!=='shieldLayer'||!(layer.shieldRemaining>0))continue;
+   const source=getUnit(layer.sourceId),def=authoredDef(source),shield=def?.battle?.actions?.ultimate?.persistentShield,c=def?.clips?.[shield?.vfx];
+   if(!c)continue;
+   const h=authoredBodyHeight(u)*(Number(shield.scale)||1),s=h/c.cellH,face=authoredFacing(u),x=u.x+face*h*(Number(shield.frontOffset)||0),y=u.y-(Number(shield.bottom)-c.foot)*s;
+   // Owner 2026-11-30: pure-white shield must keep billowing smoke, not freeze on one frame.
+   // Loop the whole vfx-passive clip continuously while the layer is alive.
+   const loopFrame=c.frames>1?Math.floor(time/(c.frameMs||60))%c.frames:0;
+   ctx.save();ctx.filter='grayscale(1) brightness(1.25)';
+   authoredSprite(ctx,def,shield.vfx,loopFrame,x,y,s,face<0);
+   ctx.restore();
+  }
+ }
  for(let i=authoredBursts.length-1;i>=0;i--){
   const b=authoredBursts[i],c=b.def.clips[b.spec.vfx],age=(time-b.start)*b.speed;
   if(b.battleId!==state.battleId||!c||age>c.frames*(c.frameMs||60)){authoredBursts.splice(i,1);continue;}
@@ -333,7 +370,8 @@ function drawAuthoredHeroVfx(ctx,time){
   for(const fl of flights)if(fl.t&&age>=fl.from&&age<=fl.to){
    const t=fl.t,p=Math.max(0,Math.min(1,(age-fl.from)/Math.max(1,fl.to-fl.from)));
    const bh=authoredBodyHeight(u),th=authoredBodyHeight(t),f=authoredFacing(u);
-   const sx=u.x+f*bh*spec.projectile.from[0],sy=u.y-bh*spec.projectile.from[1],ex=t.x,ey=t.y-th*.5;
+   const hoverY=spec.hover?authoredHoverOffset(u,spec.hover,age,spec.recovery):0;
+   const sx=u.x+f*bh*spec.projectile.from[0],sy=u.y-hoverY-bh*spec.projectile.from[1],ex=t.x,ey=t.y-th*.5;
    // hero.json projectile.arc: 0 = straight line (owner 2026-10-24, Lăng Tiêu "1 đường thẳng bay về phía địch").
    // The runtime used to ignore it and always hop .25 body heights. `animate` plays the VFX clip along the flight
    // instead of freezing frame 0.
@@ -364,13 +402,13 @@ function drawAuthoredHeroVfx(ctx,time){
     if(a.loop&&dur>0)f=f%dur;
     drawAuthoredVfxClip(ctx,def,a.vfx,f,cx,cy-h*.5,h*(a.heightFactor||a.scale||1),{mirror:u.team===TEAM_ENEMY});
    }else for(const t of victims){
-    if(t.hp<=0&&!a.persistOnDefeat)continue;const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,t.x,t.y-h*.5,h*(a.scale||1),{mirror:u.team===TEAM_ENEMY});
+    if(t.hp<=0&&!a.persistOnDefeat)continue;const h=authoredBodyHeight(t);if(a.white){ctx.save();ctx.filter='grayscale(1) brightness(1.25)';ctx.globalAlpha*=.85;}drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,t.x,t.y-h*.5,h*(a.scale||1),{mirror:u.team===TEAM_ENEMY});if(a.white)ctx.restore();
    }
   }
   if(spec.impact)for(const hit of spec.hits){
    const local=age-hit,c=def.clips[spec.impact.vfx];if(!c||local<0||local>c.frames*(c.frameMs||60))continue;
    const hitIdx=spec.hits.indexOf(hit),onto=info.plan&&spec.hitTargets?info.plan[hitIdx].targets.map(getUnit).filter(Boolean):victims;
-   for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local,t.x,t.y-h*.5,h*(spec.impact.scale||1));}
+   for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+(Number(spec.impact.startFrame)||0)*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scale||1));}
   }
  }
 }
@@ -400,7 +438,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   authoredTrace(info,'sfx');
   if(state.sound)await Promise.all((spec.sfx||[]).map(s=>window.HonVietSfx?.prepare?.(s.cue,{signal:info.abort.signal,timeoutMs:3000})));
@@ -414,7 +452,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   const lungeSpec=rangedActor?null:spec.lunge,lungeTarget=lungeSpec&&info.targets[0]?getUnit(info.targets[0]):null;
   let lungeOrigin=null;
   if(lungeTarget){
-   const anchor=authoredMeleeAnchor(actor,lungeTarget);
+   const anchor=authoredMeleeAnchor(actor,lungeTarget,lungeSpec);
    lungeOrigin={x:actor.x,y:actor.y};info.lungeTargetId=lungeTarget.id;
    const dashMs=Math.max(120,Number(lungeSpec.dashMs??240));
    authoredTrace(info,'lunge');
