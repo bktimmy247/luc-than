@@ -221,6 +221,29 @@ function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
  const frame=c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60)));
  authoredSprite(ctx,def,key,frame,x,y,heightPx/c.cellH,!!opts.mirror,opts);
 }
+// ---- ultimate cinematic (opt-in: hero.json battle.actions.<kind>.cinematic) ----------------------------------
+// Owner 2026-12-01 (Hoả Tinh Lân): the ulti dims the screen with the backdrop colour of the source clip and the
+// camera pushes in on the enemies. Painted over the arena BEFORE units are drawn (installer hook), so every hero
+// and the VFX stay bright on top of the tint. Ramp: from -> full (fade in), hold to `to`, fade out over `out` ms.
+function authoredCinematicLevel(c,age){
+ if(!c)return 0;const from=Number(c.from)||0,full=Math.max(from+1,Number(c.full)||from+1),to=Number(c.to)||full,out=Math.max(1,Number(c.out)||260);
+ if(age<from||age>to+out)return 0;if(age<full)return (age-from)/(full-from);if(age<=to)return 1;return 1-(age-to)/out;
+}
+function drawAuthoredCinematic(ctx,time){
+ if(typeof authoredActions==='undefined'||!authoredActions)return;
+ for(const info of authoredActions){
+  const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
+  const age=(time-info.start)*info.speed;
+  const dl=authoredCinematicLevel(cin.dim,age);
+  if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  const zl=authoredCinematicLevel(cin.zoom,age);
+  if(zl>0&&typeof cameraZoom!=='undefined'&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){
+   const list=(cin.zoom.focus==='enemies'?info.targets.map(getUnit):[info.actor]).filter(Boolean);
+   if(list.length){cameraFocus={x:list.reduce((n,u)=>n+u.x,0)/list.length,y:list.reduce((n,u)=>n+u.y,0)/list.length-42};}
+   cameraZoom=Math.max(cameraZoom,zl*(Number(cin.zoom.amount)||.08));
+  }
+ }
+}
 // ---- ultimate name banner -----------------------------------------------------------------------------------
 // Owner 2026-10-24 ("cái chữ hiện ra theo ulti này rất đáng học hỏi"): when an ultimate fires, the skill name is
 // written over the field in a tall, brush-flavoured face, off-white, glowing softly, with no box behind it, and it

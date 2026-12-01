@@ -1,0 +1,137 @@
+{
+ "basic": {
+  "mp4": "C:\\Users\\Admin\\aicoworker\\openclaw\\workspace-main\\tmp\\hoa-tinh-lan-1201\\hoa-tinh-lan-basic.mp4",
+  "frames": 150,
+  "errors": [],
+  "sfx": [
+   {
+    "cue": "hoa-tinh-lan-basic",
+    "ms": 1341,
+    "file": true
+   },
+   {
+    "cue": "hoa-tinh-lan-basic-punch-1",
+    "ms": 2094,
+    "file": true
+   },
+   {
+    "cue": "hoa-tinh-lan-basic-punch-2",
+    "ms": 2432,
+    "file": true
+   },
+   {
+    "cue": "hoa-tinh-lan-basic-punch-3",
+    "ms": 2874,
+    "file": true
+   },
+   {
+    "cue": "hoa-tinh-lan-basic-punch-4",
+    "ms": 2921,
+    "file": true
+   },
+   {
+    "cue": "hoa-tinh-lan-basic-punch-5",
+    "ms": 3066,
+    "file": true
+   },
+   {
+    "cue": "hoa-tinh-lan-basic-punch-6",
+    "ms": 3339,
+    "file": true
+   }
+  ],
+  "damage": [
+   {
+    "ms": 2205,
+    "target": "e-luc_anh0",
+    "amount": 19
+   },
+   {
+    "ms": 2546,
+    "target": "e-luc_anh0",
+    "amount": 19
+   },
+   {
+    "ms": 2921,
+    "target": "e-luc_anh0",
+    "amount": 17
+   },
+   {
+    "ms": 2966,
+    "target": "e-luc_anh0",
+    "amount": 17
+   },
+   {
+    "ms": 3114,
+    "target": "e-luc_anh0",
+    "amount": 19
+   },
+   {
+    "ms": 3389,
+    "target": "e-luc_anh0",
+    "amount": 18
+   }
+  ],
+  "qaStage": []
+ },
+ "ulti": {
+  "mp4": "C:\\Users\\Admin\\aicoworker\\openclaw\\workspace-main\\tmp\\hoa-tinh-lan-1201\\hoa-tinh-lan-ulti.mp4",
+  "frames": 200,
+  "errors": [],
+  "sfx": [
+   {
+    "cue": "hoa-tinh-lan-ultimate",
+    "ms": 2536,
+    "file": true
+   },
+   {
+    "cue": "ulti-name",
+    "ms": 2558,
+    "file": false
+   },
+   {
+    "cue": "hoa-tinh-lan-ultimate-hit-1",
+    "ms": 4516,
+    "file": true
+   },
+   {
+    "cue": "hoa-tinh-lan-ultimate-hit-2",
+    "ms": 4793,
+    "file": true
+   }
+  ],
+  "damage": [
+   {
+    "ms": 4517,
+    "target": "e-luc_anh0",
+    "amount": 108
+   },
+   {
+    "ms": 4517,
+    "target": "e-dinh_loi1",
+    "amount": 141
+   },
+   {
+    "ms": 4517,
+    "target": "e-ong_hang_pho3",
+    "amount": 121
+   },
+   {
+    "ms": 4889,
+    "target": "e-luc_anh0",
+    "amount": 97
+   },
+   {
+    "ms": 4889,
+    "target": "e-dinh_loi1",
+    "amount": 144
+   },
+   {
+    "ms": 4889,
+    "target": "e-ong_hang_pho3",
+    "amount": 133
+   }
+  ],
+  "qaStage": []
+ }
+}
