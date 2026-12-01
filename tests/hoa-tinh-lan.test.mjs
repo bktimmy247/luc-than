@@ -13,18 +13,18 @@ test("Hoả Tinh Lân: registered as an S+ extra and resolvable by key / slug",(
   for(const alias of ["hoa_tinh_lan","hoa-tinh-lan","hero_splus_hoa_tinh_lan"])assert.equal(resolveSplusExtraId(alias),'hero_splus_hoa_tinh_lan',alias);
 });
 
-test("Hoả Tinh Lân basic: 1 hit(s), one target",()=>{
+test("Hoả Tinh Lân basic: 6 hit(s), one target",()=>{
   const e=make([H('hoa_tinh_lan',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:hoa_tinh_lan','basic','2:a');
-  assert.equal(hits(e,'1:hoa_tinh_lan','2:a','basic').length,1);
+  assert.equal(hits(e,'1:hoa_tinh_lan','2:a','basic').length,6);
   assert.equal(hits(e,'1:hoa_tinh_lan','2:b','basic').length,0);
 });
 
-test("Hoả Tinh Lân ultimate: 1 hit(s), every enemy",()=>{
+test("Hoả Tinh Lân ultimate: 2 hit(s), every enemy",()=>{
   const e=make([H('hoa_tinh_lan',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:hoa_tinh_lan','ultimate','2:a');
-  assert.equal(hits(e,'1:hoa_tinh_lan','2:a','ultimate').length,1);
-  assert.equal(hits(e,'1:hoa_tinh_lan','2:b','ultimate').length,1);
+  assert.equal(hits(e,'1:hoa_tinh_lan','2:a','ultimate').length,2);
+  assert.equal(hits(e,'1:hoa_tinh_lan','2:b','ultimate').length,2);
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----

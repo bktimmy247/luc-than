@@ -121,10 +121,14 @@
         "area": {
           "vfx": "vfx-ultimate",
           "anchor": "body",
-          "single": true,
-          "heightFactor": 3,
-          "loop": true,
-          "shake": 7
+          "shake": 7,
+          "rain": {
+            "count": 42,
+            "impactVfx": "vfx-ultimate-impact",
+            "fallMs": [800, 1050],
+            "scale": [1.3, 1.8],
+            "seed": 1130
+          }
         }
       }
     },

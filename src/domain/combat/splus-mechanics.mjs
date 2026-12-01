@@ -152,7 +152,7 @@ export function createSplusMechanics(options={}) {
   // (scripts/authored-hero-install.mjs + src/runtime/authored-hero.js). A new authored
   // hero adds one AUTHORED_KITS entry and one AUTHORED_HIT rule; the runtime resolves each
   // hit on its animation marker through resolveAuthoredImpact, exactly once per target/hit.
-  const AUTHORED_KITS={khaos:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:1,area:true}}};
+  const AUTHORED_KITS={khaos:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:6,area:false},ultimate:{hits:2,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:1,area:true}}};
   const INK_SET=new Set(['inkMark','speedDown','armorDown']);
   function khaosInk(actor,target){
     mark(actor,target,'inkMark',0,{turns:3,stack:true,maxStacks:3,polarity:'debuff',iconId:'inkMark'});
@@ -964,7 +964,8 @@ export function createSplusMechanics(options={}) {
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Hoả Tinh Lân (scaffold): default rule 115% / 215% elemental damage split over the hits.
-    // Write this hero's special mechanics HERE and extend tests/hoa-tinh-lan.test.mjs.
+    // Owner 2026-12-01: basic = 6 punches (atk.mp4 f37/48/60/63/67/76), ultimate = 2 impacts on EVERY enemy
+    // (ultimate.mp4 f103 slam, f111 eruption); total 115% / 215% unchanged, split evenly per hit.
     hoa_tinh_lan(actor,target,cast,index){
       const power=cast.kind==='basic'?1.15:2.15;
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
@@ -975,21 +976,18 @@ export function createSplusMechanics(options={}) {
       const power=cast.kind==='basic'?1.1:2;
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
-    // Thổ A (scaffold): default rule 90% / 200% elemental damage split over the hits.
-    // Thổ A: đánh thường = ba mũi giáo ném liên tiếp (0.3 mỗi mũi, tổng 90% công).
-    // Tuyệt kỹ = mưa giáo lên TOÀN BỘ hàng trước địch, sát thương chuẩn bằng 12% máu tối đa
-    // từng mục tiêu (bỏ qua giáp; địch nhiều máu thì ăn nhiều), rồi bật khiên 12% máu tối đa
-    // cho hàng trước phe mình. Hàng trước lấy bằng front() của engine (xem authoredTargets).
+    // Thổ A (2026-11-30 owner spec): đánh thường = ba mũi trường thương ném liên tiếp, mỗi mũi
+    // gây sát thương chuẩn (bỏ qua giáp) bằng 4% máu tối đa mục tiêu, tổng 12%.
+    // Tuyệt kỹ = KHÔNG còn sát thương; chỉ dựng khiên 12% máu tối đa Thổ A trong 2 lượt
+    // cho 3 đồng minh hàng trước (front(friends(actor))). Không còn nhắm vào địch.
     tho_a(actor,target,cast,index){
       if(cast.kind==='basic'){
-        damage(actor,target,{multiplier:.3,action:'basic',type:'elemental'});
+        damage(actor,target,{raw:target.maxHp*0.04,type:'true',action:'basic',forceHit:true});
         return;
       }
       if(!alive(target))return;
       const share=0.12;
-      damage(actor,target,{raw:target.maxHp*share,type:'true',action:'ultimate',forceHit:true});
-      emit('spearRain',actor,target,{amount:Math.round(target.maxHp*share)});
-      if(index===0)for(const u of front(friends(actor)))if(alive(u))shield(actor,u,actor.maxHp*share,{turns:2});
+      if(index===0)for(const u of front(friends(actor)).slice(0,3))if(alive(u))shield(actor,u,actor.maxHp*share,{turns:2});
     },
     tinh_mac(actor,target,cast,index){
       if(cast.kind==='basic'){
@@ -1205,13 +1203,16 @@ export function createSplusMechanics(options={}) {
       if(action==='basic'&&!options.secondary&&!options.dot&&key(target)==='kinh_nuong'&&passive(target)&&rng('splus.reflect')<.25){
         emit('basicReflected',target,source,{amount:Math.round(amount)});damage(target,source,{raw:amount,type,reflection:true,secondary:true,noTriggers:true});return 0;
       }
+      const suppression=action!=='basic'&&!options.secondary&&!options.dot&&holders(source,'minh_toa',true).find(h=>strongest(foes(h))[0]===source);
+      const incomingMelee=options.melee??melee(source);
+      // Fixed HP-loss requests still use shields and the normal hit pipeline, but
+      // must not be scaled by attacker/defender damage modifiers.
+      if(!options.fixedDamage){
       amount*=1-clamp(power(source,'damageDown'));
       // Hồn Xiêu Phách Lạc: the rent soul takes +15% from the applier's side.
       amount*=1+statuses(target).filter(s=>s.type==='soulRend'&&unit(s.sourceId)?.team===source.team).reduce((v,s)=>v+n(s.power),0);
-      const suppression=action!=='basic'&&!options.secondary&&!options.dot&&holders(source,'minh_toa',true).find(h=>strongest(foes(h))[0]===source);
       if(suppression)amount*=0.75;
       amount*=1-clamp(tm.mitigation);
-      const incomingMelee=options.melee??melee(source);
       if(passive(target)&&!options.dot&&!options.secondary){if(key(target)==='cuong_dong'&&!incomingMelee)amount*=.75;if(key(target)==='thiet_lanh')amount*=.8;}
       if(type==='elemental')amount*=1-clamp(power(target,'magicResist'));
       if(key(target)==='giang_quan'&&passive(target)&&incomingMelee)amount*=0.8;
@@ -1222,6 +1223,7 @@ export function createSplusMechanics(options={}) {
         if(windGuard){amount*=0.7;windGuard.splus.memory.vanPhongGuardUsed=true;emit('vanPhongGuard',windGuard,target,{reduced:.3});}
       }
       if(critical&&key(target)==='hai_phong'&&passive(target)&&amount>target.maxHp*0.2){amount=target.maxHp*0.2;buff(target,target,'attackUp',0.25);buff(target,target,'lifesteal',0.2);}
+      }
       if(amount<=0)return 0;
       const cocoon=status(target,'cocoon');
       if(cocoon&&options.dot!==true){cocoon.charges--;emit('blockedHit',unit(cocoon.sourceId),target,{charges:cocoon.charges,iconId:cocoon.iconId});return 0;}
@@ -1240,7 +1242,9 @@ export function createSplusMechanics(options={}) {
         emit('reflectionMitigated',target,target,{amount:beforeReflect-amount,remaining:amount});
       }
       if(has(target,'damageToRage')){const converted=Math.round(amount*.5);amount-=converted;energy(target,target,converted/target.maxHp*100,'pearl-conversion');emit('damageConverted',target,target,{amount:converted});}
-      if(!options.bypassShield&&target.shield>0)amount-=absorbShield(source,target,amount);
+      const thoShieldActive=statuses(target).some(s=>s.type==='shieldLayer'&&s.shieldRemaining>0&&key(unit(s.sourceId))==='tho_a');
+      let absorbed=0;
+      if(!options.bypassShield&&target.shield>0){absorbed=absorbShield(source,target,amount);amount-=absorbed;}
       const before=target.hp;const dealt=Math.min(before,Math.max(0,amount));target.hp-=dealt;
       emit('damage',source,target,{amount:dealt,critical,damageType:type,action,dot:options.dot||false,reflection:options.reflection||false,secondary:options.secondary||false,...(options.legacyImpact?{legacyImpact:true}:{})});
       if(dealt>0&&!options.dot&&has(target,'sleep'))remove(target,s=>s.type==='sleep','awaken');
@@ -1265,12 +1269,14 @@ export function createSplusMechanics(options={}) {
         if(dealt>0&&key(source)==='hac_pha'&&passive(source)&&ratio(source)<.5)shield(source,source,dealt*.15);
         onHit(source,target,{dealt,rawDamage:amount,action,critical,targetRatio});
         onReceive(target,source,dealt,incomingMelee,options.actionId);
-        if(alive(source)&&dealt>0){
+        if(alive(source)&&(dealt>0||(thoShieldActive&&absorbed>0))){
           let reflect=power(target,'reflectAll');
           if(type==='physical')reflect=Math.max(reflect,power(target,'reflectPhysical'));
           if(action!=='basic')reflect=Math.max(reflect,power(target,'reflectSkills'));
           if(key(target)==='cuong_dong'&&passive(target))reflect=Math.max(reflect,0.3);
-          if(reflect>0)damage(target,source,{raw:Math.round(dealt*reflect),type:action!=='basic'&&has(target,'reflectSkills')?'true':'elemental',reflection:true,secondary:true,noTriggers:true});
+          // Keep strongest-reflect semantics; include absorption even when this hit breaks the layer.
+          const reflectAmount=Math.max(dealt*reflect,thoShieldActive?(dealt+absorbed)*0.3:0);
+          if(reflectAmount>0)damage(target,source,{raw:Math.round(reflectAmount),type:action!=='basic'&&has(target,'reflectSkills')?'true':'elemental',reflection:true,secondary:true,noTriggers:true});
           if(suppression&&alive(suppression)&&alive(source))damage(suppression,source,{raw:Math.round(dealt*0.2),reflection:true,secondary:true,noTriggers:true});
         }
       }
@@ -1662,14 +1668,21 @@ export function createSplusMechanics(options={}) {
     }finally{currentAction=previous;}
   }
   // Mưa Kiếm Kết Liễu: after the three strikes both enemy rows are eligible —
-  // foes strictly below 30% HP (checked after strike damage) are executed,
+  // foes at or below 1/3 max HP (checked after strike damage) are executed,
   // farthest first, at most `executeMax` per cast.
+  // Owner rule (30/11/2026): only the FIRST execution in the whole battle (per
+  // Hồ Nương actor) kills outright. Every execution after that — including the
+  // 2nd candidate of the SAME cast and every later ultimate — spares the
+  // target at floor(maxHp/6) HP instead, clamped to 1 (never raised or killed).
+  // The flag lives in actor.splus.memory, which is created fresh per battle
+  // (createSplusMechanics builds new unit state every call), so it resets for
+  // a new battle automatically and is tracked per actor.
   function nextTichDaoExecution(actorId,castId){
     const actor=unit(actorId),cast=actor?.splus?.memory?.shadowCast;
     if(!alive(actor)||!cast||cast.id!==castId||cast.executed||cast.resolved.length!==3)return null;
     const r=rules(actor,'ultimate');
     if((cast.executionCount||0)>=n(r.executeMax,2))return null;
-    return farthestFrom(actor)(foes(actor).filter(u=>alive(u)&&u.hp/u.maxHp<n(r.executeHp,.3)))[0]||null;
+    return farthestFrom(actor)(foes(actor).filter(u=>alive(u)&&!(cast.executionTargets||[]).includes(u.id)&&u.hp/u.maxHp<=n(r.executeHp,1/3)))[0]||null;
   }
   function resolveTichDaoExecution(actorId,castId,expectedTargetId){
     const actor=unit(actorId),cast=actor?.splus?.memory?.shadowCast;
@@ -1678,10 +1691,23 @@ export function createSplusMechanics(options={}) {
     const previous=currentAction,startIndex=events.length;currentAction=cast.action;
     try{
       cast.executionCount=(cast.executionCount||0)+1;
+      (cast.executionTargets ||= []).push(target.id);
       emit('muaKien',actor,target,{seq:cast.executionCount});
-      damage(actor,target,{raw:target.hp,type:'true',action:'ultimate',bypassShield:true,bypassGuard:true,secondary:true});
+      const firstEverExecution=!actor.splus.memory.hoNuongExecuted;
+      if(firstEverExecution){
+        damage(actor,target,{raw:target.hp,type:'true',action:'ultimate',bypassShield:true,bypassGuard:true,secondary:true});
+        if(!alive(target))actor.splus.memory.hoNuongExecuted=true;
+      }else{
+        // Fixed true damage aims for the cap without healing or crit/scaling.
+        // Shields or other hit prevention can absorb it, leaving HP above cap;
+        // ordinary damage events, on-hit hooks and Thổ A reflection still run.
+        const cap=Math.max(1,Math.floor(target.maxHp/6));
+        if(target.hp>cap){
+          damage(actor,target,{raw:target.hp-cap,type:'true',action:'ultimate',fixedDamage:true,bypassGuard:true});
+          emit('muaKienSpare',actor,target,{hp:target.hp});
+        }
+      }
       const killed=!alive(target);
-      if(!killed)cast.executed=true;
       return {ok:true,executed:[target.id],killed,events:events.slice(startIndex)};
     }finally{currentAction=previous;}
   }
@@ -1692,7 +1718,7 @@ export function createSplusMechanics(options={}) {
     const startIndex=events.length,executed=[];
     while(nextTichDaoExecution(actorId,castId)){
       const result=resolveTichDaoExecution(actorId,castId);executed.push(...result.executed);
-      if(!result.killed)break;
+      if(!result.ok)break;
     }
     cast.executed=true;
     return {ok:true,executed,events:events.slice(startIndex)};
@@ -1893,9 +1919,6 @@ export function createSplusMechanics(options={}) {
       if(k==='co_nuong')return one(tankiest(enemyFront)[0]);
       // Two astral souls pierce the whole lane: the front foe, then the one behind it.
       if(k==='nguyet_diep'){const lane=oppositeTarget?.slot%3;return enemies.filter(t=>t.slot%3===lane).sort(bySlot);}
-      // Khiết Đan phóng phủ băng ngang: xuyên cả hàng ngang (slot%3 bằng hàng của mục tiêu đối diện),
-      // trúng cả tiền lẫn hậu vệ cùng hàng — không phải chia trước/sau (xem owner report 30/11).
-      if(k==='khiet_dan'){const lane=oppositeTarget?.slot%3;return enemies.filter(t=>t.slot%3===lane).sort(bySlot);}
       return null;
     }
     // Heroes in AUTHORED_KITS have no rage skill (canUse blocks the slot). Return null, never a list with
@@ -1927,9 +1950,9 @@ export function createSplusMechanics(options={}) {
     }
     // AUTHORED_KITS ultimates target the enemy team; AUTHORED_KITS[k].ultimate.area picks all vs one.
     if(k==='bach_ho_sat_than')return one(weakest(enemies)[0]);
-    // Thổ A rains spears on the ENEMY FRONT ROW only (and shields our own front row in the
-    // same hit); both row choices live in AUTHORED_HIT.tho_a, using the engine's own front().
-    if(k==='tho_a')return enemyFront;
+    // Thổ A (2026-11-30): tuyệt kỹ chỉ dựng khiên cho hàng trước phe mình, không còn nhắm
+    // địch; chọn allies front row ngay ở bước target (AUTHORED_HIT.tho_a dùng front() để áp dụng).
+    if(k==='tho_a')return allyFront;
     if(AUTHORED_KITS[k])return enemies;
     switch(k){
       case 'co_trong':case 'thiem_ngan':case 'muc_chieu':case 'thuy_co':case 'tram_chau':case 'hoa_duc':case 'mien_nuong':case 'kinh_nuong':case 'thach_mong':return allies;
