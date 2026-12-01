@@ -17,7 +17,7 @@ test('every reviewed source maps its face centre and width to the common target 
   }
 });
 test('Tich Dao card uses an explicit reviewed open-eye cell; unrelated surfaces keep their asset',()=>{
-  assert.equal(rosterPortraitSource('tich_dao','old'), 'assets/characters/tich-dao/roster-open-eyes.webp');
+  assert.match(rosterPortraitSource('tich_dao','old'), /^(__TICH_DAO_ROSTER_PORTRAIT__|assets\/characters\/tich-dao\/roster-open-eyes-[0-9a-f]{8}\.webp)$/);
   assert.equal(rosterPortraitSource('linh_dong','original'),'original');
   assert.equal(rosterPortraitStyle('unreviewed'),'');
   const converter=readFileSync(new URL('../scripts/tich-dao-convert-v1.mjs',import.meta.url),'utf8');

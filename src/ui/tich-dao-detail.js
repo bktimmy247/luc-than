@@ -10,7 +10,7 @@ function startTichDaoDetailIdle(targetCanvas){
  const fit=Math.min(width/meta.contentSize[0],height/meta.contentSize[1]);
  const drawW=meta.cellW*fit,drawH=meta.cellH*fit,offX=-(meta.contentOffset?.[0]||0)*fit,offY=height-drawH;
  function getPage(page){
-  if(!images.has(page)){const image=new Image();image.decoding='async';image.src='assets/characters/tich-dao/idle-authored-'+page+'.webp';images.set(page,image);}
+  if(!images.has(page)){const image=new Image();image.decoding='async';image.src='assets/characters/tich-dao/'+(meta.files&&meta.files[page]||'idle-a0-a0329fd8.webp');images.set(page,image);}
   return images.get(page);
  }
  function tick(){

@@ -103,7 +103,7 @@ function drawTichDaoHero(ctx,u,time){
  // Keep a canonical, unscaled body frame in the shared visibility owner.
  // Idle pages share the 480x440 battle cell grid, so they use the same
  // bottom-center registration as every other authored clip of this pack.
- const paintBody=copy=>tichDaoPaint(copy,u,key,frame)||(u.hp>0&&tichDaoPaint(copy,u,'standing',0));
+ const paintBody=copy=>tichDaoPaint(copy,u,key,frame);
  const drawn=__hvHeroVisibility.finish(ctx,'tich-dao',u,time,paintBody(ctx),paintBody);
  ctx.restore();if(nextPage)tichDaoImage(nextPage,'prefetch');if(u.hp>0)drawUnitHud(ctx,u,time,1);return drawn;
 }

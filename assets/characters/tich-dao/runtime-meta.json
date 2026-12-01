@@ -106,7 +106,7 @@
     "scale": 1.03,
     "normalizedHeightPx": 424
    },
-   "file": "run.webp"
+   "file": "run-0-c020aff0.webp"
   },
   "basic": {
    "frames": 18,
@@ -311,10 +311,10 @@
     "scale": 1.19,
     "normalizedHeightPx": 421
    },
-   "file": "fall-die.webp"
+   "file": "fall-die-0-3fc70e79.webp"
   },
   "idle-authored-0": {
-   "file": "idle-authored-0.webp",
+   "file": "idle-a0-a0329fd8.webp",
    "cols": 3,
    "rows": 3,
    "frames": 9,
@@ -338,7 +338,7 @@
    }
   },
   "idle-authored-1": {
-   "file": "idle-authored-1.webp",
+   "file": "idle-a1-faf7ae18.webp",
    "cols": 3,
    "rows": 3,
    "frames": 9,
@@ -362,7 +362,7 @@
    }
   },
   "idle-authored-2": {
-   "file": "idle-authored-2.webp",
+   "file": "idle-a2-4ba6b4bd.webp",
    "cols": 3,
    "rows": 3,
    "frames": 9,
@@ -386,7 +386,7 @@
    }
   },
   "idle-authored-3": {
-   "file": "idle-authored-3.webp",
+   "file": "idle-a3-79f5d40c.webp",
    "cols": 3,
    "rows": 1,
    "frames": 3,
@@ -404,7 +404,7 @@
    }
   },
   "standing": {
-   "file": "standing.webp",
+   "file": "standing-8d184f4c.webp",
    "cols": 1,
    "frames": 1,
    "cellW": 480,
@@ -556,23 +556,26 @@
    480,
    423
   ],
-  "avatar": "avatar.webp",
+  "avatar": "avatar-cadfac9c.webp",
   "avatarFrame": 0,
   "fitPolicy": "one uniform scale of the shared content box into the 480x440 cell, centred horizontally, foot on the cell bottom (440)",
   "runtimeArtifactSha256": {
-   "basic.webp": "663cb10066ddc80dd11557ccf7bbbad4828952db501e6557db0287f9a47233f8",
-   "ultimate.webp": "8bc61360051fd4166af63b0a45df3e4ef4f747287c2b2f16930d9abc09a13047",
-   "hit.webp": "3280ecf62cb3215696f5a0bddaac409ac489883ee0a358c1e919459ef1c91001",
-   "run.webp": "c020aff0e47293b88d947c0ac5f7a505ad4b2a35c4ee0ae3ef361f21c30e7536",
-   "fall-die.webp": "3fc70e79fc88c68b67e9733b8153844571412a49691f11d0f855b5cfa93b46c7",
-   "standing.webp": "8d184f4c6a047a9299973a8eb1003bda201461466053d523b378626993af859e",
-   "avatar.webp": "cadfac9ca1da80903997bc3ca02eadc9fcebef7d3e9b767bf8f8e0b65cfa5d2c",
-   "idle-authored-0.webp": "a0329fd84d4e0ec63b7a1fb858623933f80a6016148df36bece7e00ab8a7a927",
-   "idle-authored-1.webp": "faf7ae1869b9e563cac78b51773ca565be459653cedae77a7fa7969f6290fa01",
-   "idle-authored-2.webp": "4ba6b4bd09e8e9a123e269b271f5be1bcde9174ee71c3572452b21fce834223b",
-   "idle-authored-3.webp": "79f5d40cc5c8cc3c8a5eef1002ddc3ee3a43e5e43665bc6e2ff25eb279008ece"
+   "standing-8d184f4c.webp": "8d184f4c6a047a9299973a8eb1003bda201461466053d523b378626993af859e",
+   "avatar-cadfac9c.webp": "cadfac9ca1da80903997bc3ca02eadc9fcebef7d3e9b767bf8f8e0b65cfa5d2c",
+   "idle-a0-a0329fd8.webp": "a0329fd84d4e0ec63b7a1fb858623933f80a6016148df36bece7e00ab8a7a927",
+   "idle-a1-faf7ae18.webp": "faf7ae1869b9e563cac78b51773ca565be459653cedae77a7fa7969f6290fa01",
+   "idle-a2-4ba6b4bd.webp": "4ba6b4bd09e8e9a123e269b271f5be1bcde9174ee71c3572452b21fce834223b",
+   "idle-a3-79f5d40c.webp": "79f5d40cc5c8cc3c8a5eef1002ddc3ee3a43e5e43665bc6e2ff25eb279008ece",
+   "run-0-c020aff0.webp": "c020aff0e47293b88d947c0ac5f7a505ad4b2a35c4ee0ae3ef361f21c30e7536",
+   "fall-die-0-3fc70e79.webp": "3fc70e79fc88c68b67e9733b8153844571412a49691f11d0f855b5cfa93b46c7"
   },
-  "avatarFileSha256": "cadfac9ca1da80903997bc3ca02eadc9fcebef7d3e9b767bf8f8e0b65cfa5d2c"
+  "avatarFileSha256": "cadfac9ca1da80903997bc3ca02eadc9fcebef7d3e9b767bf8f8e0b65cfa5d2c",
+  "files": [
+   "idle-a0-a0329fd8.webp",
+   "idle-a1-faf7ae18.webp",
+   "idle-a2-4ba6b4bd.webp",
+   "idle-a3-79f5d40c.webp"
+  ]
  },
  "idle": {
   "frames": 30,
