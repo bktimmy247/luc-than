@@ -22,62 +22,62 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   // Pipeline portraits (idle frame 0, full body) measured 2026-10-24 on a 1% grid of the actual file. The hash in the
   // file name changes on every re-pack while the frame geometry does not, so they are keyed by portrait-*.webp.
   // Before re-using a value after a re-pack, check the silhouette bbox is unchanged (scripts/hero/portrait-grid.mjs).
-  'assets/characters/bach-y-van-phong/portrait-*.webp':[50,21,15], // Authored blindfold: centre of the band; do not paint eyes.
-  'assets/characters/khaos/portrait-*.webp':[62,27,11], // Authored blindfold (same as avatar.webp rule).
-  'assets/characters/nguyet-diep/portrait-*.webp':[63,24,14],
-  'assets/characters/khiet-dan/portrait-*.webp':[54,24,16], // Face centre under the horned fur hat (measured on the packed portrait).
-  'assets/characters/kinh-ho-yeu/portrait-*.webp':[50,20,10],
-  'assets/characters/bach-nhan-dong-nhan/portrait-*.webp':[56,24,18], // Authored gold face shield; centre of the shield.
-  'assets/characters/dang-phat-yeu-co/portrait-*.webp':[45,34,10], // Eye centre of the vine-haired demon girl (profile, one eye visible).
-  'assets/characters/nam-doc-tieu-vu/portrait-*.webp':[44,32,12], // Eye centre of the mushroom-hat witch girl.
-  'assets/characters/ngu-cot-kiem-co/portrait-*.webp':[63,26,14], // Eye centre of the sword-maiden inside the water bubble.
-  'assets/characters/trung-co-dong-tu/portrait-*.webp':[49,29,14], // Eye centre of the horned boy with the drum.
-  'assets/characters/hoa-nghiet-nu/portrait-*.webp':[47,31,13], // Eye centre of the girl under the flower-mouth parasol.
-  'assets/characters/thiet-hac-dao-nhan/portrait-*.webp':[47,37,9], // Eye centre of the small old daoist between the crane wings (crane head is the prop).
-  'assets/characters/kim-o-chien-than/portrait-*.webp':[54,35,12], // Eye centre of the gold-armoured sun warrior (Opencv res10 face box x47.7-59.4 / y30.2-40.9).
-  'assets/characters/thiet-thi-ma-quan/portrait-*.webp':[72,26,13], // Authored iron helmet: centre of the glowing red visor eye; do not paint a face.
-  'assets/characters/thanh-de-xuan-than/portrait-*.webp':[60,24,10], // Eye centre of the spring goddess under the peach-blossom crown (OpenCV res10 face box x55-65 / y20-30, conf 1.00).
-  'assets/characters/hau-tho-dia-mau/portrait-*.webp':[54,24,16], // Eye centre on 3/4-right face, 5% grid; exclude crown.
-  'assets/characters/bach-ho-sat-than/portrait-*.webp':[60,22,8], // Eye centre from portrait grid (3/4 profile facing right; tiger-head helm above, ignore its eyes).
-  'assets/characters/nghiep-hoa-tu-la/portrait-*.webp':[55,32,9], // Eye centre of the front (middle) face of the three-faced asura (OpenCV res10 face box x51-60 / y29-37, conf 0.99).
-  'assets/characters/chu-tuoc-hoa-than/portrait-*.webp':[47,30,14], // Eye centre from portrait grid.
-  'assets/characters/kho-lau-cham-nu/portrait-*.webp':[28,30,16], // Closed-eye line from portrait grid.
-  'assets/characters/dinh-ba-hai-tac-cam/portrait-*.webp':[45,37,18], // Eye centre above the stitched mouth cloth.
-  'assets/characters/dao-ngau-tuong-quan/portrait-*.webp':[51,28,16], // Eye centre from portrait grid.
-  'assets/characters/chi-dien-hon-su/portrait-*.webp':[47,27,16], // Eye holes of the paper mask from portrait grid.
-  'assets/characters/hai-nhan-dong-tu/portrait-*.webp':[50,29,22], // Centre of the whirlpool face; no eyes painted.
-  'assets/characters/dang-lung-ngu-nu/portrait-*.webp':[51,29,16], // Eye centre from portrait grid.
-  'assets/characters/thach-dien-phat-tu/portrait-*.webp':[52,31,26], // Closed-eye line of the stone Buddha face from portrait grid.
-  'assets/characters/chuc-long-hoa-dong/portrait-*.webp':[61,26,16], // Eye centre (one eye winking) from portrait grid.
-  'assets/characters/huong-hoa-vo-dau-tang/portrait-*.webp':[52,13,30], // Headless monk: centre of the smoke mask eye band above the censer.
-  'assets/characters/sa-lau-lao-quy/portrait-*.webp':[63,19,14], // Eye centre of the old man (hourglass below is the prop).
-  'assets/characters/truc-nhan-vo-cot/portrait-*.webp':[49,22,16], // Eye centre on the bamboo head.
-  'assets/characters/ho-lo-thon-thien-dong/portrait-*.webp':[26,32,20], // Eye centre of the child beside the gourd (gourd is the prop, not the face).
-  'assets/characters/xich-nhat-dao-dong/portrait-*.webp':[50,33,18], // Eye centre below the sun mark.
-  'assets/characters/van-tuong-son-nhan/portrait-*.webp':[48,47,17], // Visible eye line from portrait grid.
-  'assets/characters/trieu-cot-ba-bong/portrait-*.webp':[52,18,14], // Eye centre from portrait grid.
-  'assets/characters/toan-ban-thuong-nhan/portrait-*.webp':[64,28,18], // Centre of authored smiling mask/eyes band.
-  'assets/characters/toa-lien-tu-nu/portrait-*.webp':[34,31,18], // Eye centre from portrait grid.
-  'assets/characters/thiet-phien-ke-nu/portrait-*.webp':[76,42,16], // Eye centre from portrait grid.
-  'assets/characters/thach-thai-mau/portrait-*.webp':[56,41,15], // Eye centre from portrait grid.
-  'assets/characters/tam-ti-lao-mau/portrait-*.webp':[53,22,18], // Eye centre from portrait grid.
-  'assets/characters/tam-lo-hong-nu/portrait-*.webp':[55,23,20], // Eye centre from portrait grid.
-  'assets/characters/qua-nhan-khong-mat/portrait-*.webp':[48,26,54], // Centre of featureless face-mask band; no eyes painted.
-  'assets/characters/mong-diep-lang/portrait-*.webp':[53,32,20], // Eye centre from portrait grid.
-  'assets/characters/mo-bia-kiem-khach/portrait-*.webp':[30,42,20], // Visible eye centre from portrait grid.
-  'assets/characters/khac-an-lao-tuong/portrait-*.webp':[44,42,22], // Eye centre/closed-eye line from portrait grid.
-  'assets/characters/cot-luan-thiet-nu/portrait-*.webp':[47,28,16], // Eye centre from portrait grid.
-  'assets/characters/bich-diep-thuyen-phu/portrait-*.webp':[66,19,15], // Eye centre from portrait grid.
-  'assets/characters/can-hon-phan-quan/portrait-*.webp':[49,34,21], // Eye centre from portrait grid.
-  'assets/characters/bich-diep-thuyen-phu/portrait-*.webp':[66,19,15], // Eye centre from authored portrait grid.
-  'assets/characters/tinh-mac/portrait-*.webp':[54,30,11], // Authored blindfold, 3/4 profile.
-  'assets/characters/lang-van/portrait-*.webp':[62,29,13],
-  'assets/characters/lang-tieu/portrait-*.webp':[59,29,12],
-  'assets/characters/lang-nguyet/portrait-*.webp':[59,30,13],
+  'assets/characters/bach-y-van-phong/portrait-*.webp':[50,22,9], // Authored blindfold: centre of the band; do not paint eyes.
+  'assets/characters/khaos/portrait-*.webp':[62,41,11], // Authored blindfold (same as avatar.webp rule).
+  'assets/characters/nguyet-diep/portrait-*.webp':[58,25,9],
+  'assets/characters/khiet-dan/portrait-*.webp':[53,25,11], // Face centre under the horned fur hat (measured on the packed portrait).
+  'assets/characters/kinh-ho-yeu/portrait-*.webp':[50,21,7],
+  'assets/characters/bach-nhan-dong-nhan/portrait-*.webp':[54,25,10], // Authored gold face shield; centre of the shield.
+  'assets/characters/dang-phat-yeu-co/portrait-*.webp':[47,35,6], // Eye centre of the vine-haired demon girl (profile, one eye visible).
+  'assets/characters/nam-doc-tieu-vu/portrait-*.webp':[46,33,8], // Eye centre of the mushroom-hat witch girl.
+  'assets/characters/ngu-cot-kiem-co/portrait-*.webp':[60,27,11], // Eye centre of the sword-maiden inside the water bubble.
+  'assets/characters/trung-co-dong-tu/portrait-*.webp':[49,30,12], // Eye centre of the horned boy with the drum.
+  'assets/characters/hoa-nghiet-nu/portrait-*.webp':[48,32,9], // Eye centre of the girl under the flower-mouth parasol.
+  'assets/characters/thiet-hac-dao-nhan/portrait-*.webp':[48,37,5], // Eye centre of the small old daoist between the crane wings (crane head is the prop).
+  'assets/characters/kim-o-chien-than/portrait-*.webp':[53,36,8], // Eye centre of the gold-armoured sun warrior (Opencv res10 face box x47.7-59.4 / y30.2-40.9).
+  'assets/characters/thiet-thi-ma-quan/portrait-*.webp':[66,27,9], // Authored iron helmet: centre of the glowing red visor eye; do not paint a face.
+  'assets/characters/thanh-de-xuan-than/portrait-*.webp':[56,25,6], // Eye centre of the spring goddess under the peach-blossom crown (OpenCV res10 face box x55-65 / y20-30, conf 1.00).
+  'assets/characters/hau-tho-dia-mau/portrait-*.webp':[53,25,10], // Eye centre on 3/4-right face, 5% grid; exclude crown.
+  'assets/characters/bach-ho-sat-than/portrait-*.webp':[57,23,6], // Eye centre from portrait grid (3/4 profile facing right; tiger-head helm above, ignore its eyes).
+  'assets/characters/nghiep-hoa-tu-la/portrait-*.webp':[53,33,6], // Eye centre of the front (middle) face of the three-faced asura (OpenCV res10 face box x51-60 / y29-37, conf 0.99).
+  'assets/characters/chu-tuoc-hoa-than/portrait-*.webp':[48,31,10], // Eye centre from portrait grid.
+  'assets/characters/kho-lau-cham-nu/portrait-*.webp':[28,37,16], // Closed-eye line from portrait grid.
+  'assets/characters/dinh-ba-hai-tac-cam/portrait-*.webp':[46,38,15], // Eye centre above the stitched mouth cloth.
+  'assets/characters/dao-ngau-tuong-quan/portrait-*.webp':[51,29,9], // Eye centre from portrait grid.
+  'assets/characters/chi-dien-hon-su/portrait-*.webp':[48,28,10], // Eye holes of the paper mask from portrait grid.
+  'assets/characters/hai-nhan-dong-tu/portrait-*.webp':[50,30,14], // Centre of the whirlpool face; no eyes painted.
+  'assets/characters/dang-lung-ngu-nu/portrait-*.webp':[51,30,9], // Eye centre from portrait grid.
+  'assets/characters/thach-dien-phat-tu/portrait-*.webp':[51,32,17], // Closed-eye line of the stone Buddha face from portrait grid.
+  'assets/characters/chuc-long-hoa-dong/portrait-*.webp':[57,27,10], // Eye centre (one eye winking) from portrait grid.
+  'assets/characters/huong-hoa-vo-dau-tang/portrait-*.webp':[51,14,17], // Headless monk: centre of the smoke mask eye band above the censer.
+  'assets/characters/sa-lau-lao-quy/portrait-*.webp':[59,20,10], // Eye centre of the old man (hourglass below is the prop).
+  'assets/characters/truc-nhan-vo-cot/portrait-*.webp':[49,23,11], // Eye centre on the bamboo head.
+  'assets/characters/ho-lo-thon-thien-dong/portrait-*.webp':[34,33,14], // Eye centre of the child beside the gourd (gourd is the prop, not the face).
+  'assets/characters/xich-nhat-dao-dong/portrait-*.webp':[50,34,12], // Eye centre below the sun mark.
+  'assets/characters/van-tuong-son-nhan/portrait-*.webp':[49,47,12], // Visible eye line from portrait grid.
+  'assets/characters/trieu-cot-ba-bong/portrait-*.webp':[52,19,10], // Eye centre from portrait grid.
+  'assets/characters/toan-ban-thuong-nhan/portrait-*.webp':[61,29,13], // Centre of authored smiling mask/eyes band.
+  'assets/characters/toa-lien-tu-nu/portrait-*.webp':[34,36,18], // Eye centre from portrait grid.
+  'assets/characters/thiet-phien-ke-nu/portrait-*.webp':[71,42,13], // Eye centre from portrait grid.
+  'assets/characters/thach-thai-mau/portrait-*.webp':[55,41,11], // Eye centre from portrait grid.
+  'assets/characters/tam-ti-lao-mau/portrait-*.webp':[52,23,11], // Eye centre from portrait grid.
+  'assets/characters/tam-lo-hong-nu/portrait-*.webp':[52,24,10], // Eye centre from portrait grid.
+  'assets/characters/qua-nhan-khong-mat/portrait-*.webp':[49,27,23], // Centre of featureless face-mask band; no eyes painted.
+  'assets/characters/mong-diep-lang/portrait-*.webp':[52,32,14], // Eye centre from portrait grid.
+  'assets/characters/mo-bia-kiem-khach/portrait-*.webp':[40,42,10], // Visible eye centre from portrait grid.
+  'assets/characters/khac-an-lao-tuong/portrait-*.webp':[45,42,19], // Eye centre/closed-eye line from portrait grid.
+  'assets/characters/cot-luan-thiet-nu/portrait-*.webp':[47,29,16], // Eye centre from portrait grid.
+  'assets/characters/bich-diep-thuyen-phu/portrait-*.webp':[66,27,15], // Eye centre from portrait grid.
+  'assets/characters/can-hon-phan-quan/portrait-*.webp':[49,34,17], // Eye centre from portrait grid.
+  'assets/characters/bich-diep-thuyen-phu/portrait-*.webp':[66,27,15], // Eye centre from authored portrait grid.
+  'assets/characters/tinh-mac/portrait-*.webp':[53,30,9], // Authored blindfold, 3/4 profile.
+  'assets/characters/lang-van/portrait-*.webp':[59,30,9],
+  'assets/characters/lang-tieu/portrait-*.webp':[59,29,11],
+  'assets/characters/lang-nguyet/portrait-*.webp':[57,31,10],
   'assets/characters/tieu-linh/portrait-*.webp':[60,31,10],
-  'assets/characters/lang-chan/portrait-*.webp':[67,30,15],
-  'assets/characters/hoa-tinh-lan/portrait-*.webp':[50,27,22], // Eye centre from portrait grid.
-  'assets/characters/tho-a/portrait-*.webp':[66,32,16] // Eye centre from YuNet on the 1% portrait grid (lang-chan-calibrated).
+  'assets/characters/lang-chan/portrait-*.webp':[65,31,13],
+  'assets/characters/hoa-tinh-lan/portrait-*.webp':[50,28,15], // Eye centre from portrait grid.
+  'assets/characters/tho-a/portrait-*.webp':[60,33,10] // Eye centre from YuNet on the 1% portrait grid (lang-chan-calibrated).
 });
 
 // Exact path first, then the hash-agnostic portrait-*.webp key of the same hero folder.

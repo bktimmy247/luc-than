@@ -15,7 +15,7 @@ export const TRUC_NHAN_VO_COT_HERO = Object.freeze({
   profileVersion: 'truc-nhan-vo-cot/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Trúc Nhân Vô Cốt, tướng hệ Mộc giữ vai trò đột kích (né tránh) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Trúc Nhân Vô Cốt đã sẵn sàng.", ultimate: "Trúc Nhân Vô Cốt tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/truc-nhan-vo-cot/portrait-bbd36eab.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/truc-nhan-vo-cot/portrait-a25254d8.webp' }),
   iconId: 'splus.truc_nhan_vo_cot.ultimate', passiveName: "Thiên Phú Trúc",
   passive: Object.freeze({ id: 'truc_nhan_vo_cot.passive', name: "Thiên Phú Trúc", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

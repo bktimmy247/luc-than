@@ -15,7 +15,7 @@ export const BACH_NHAN_DONG_NHAN_HERO = Object.freeze({
   profileVersion: 'bach-nhan-dong-nhan/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Bách Nhãn Đồng Nhân, tướng hệ Kim giữ vai trò xạ thủ (bạo kích) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Bách Nhãn Đồng Nhân đã sẵn sàng.", ultimate: "Bách Nhãn Đồng Nhân tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/bach-nhan-dong-nhan/portrait-855df185.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/bach-nhan-dong-nhan/portrait-4433178c.webp' }),
   iconId: 'splus.bach_nhan_dong_nhan.ultimate', passiveName: "Thiên Phú Bách",
   passive: Object.freeze({ id: 'bach_nhan_dong_nhan.passive', name: "Thiên Phú Bách", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

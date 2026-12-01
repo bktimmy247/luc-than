@@ -15,7 +15,7 @@ export const TAM_LO_HONG_NU_HERO = Object.freeze({
   profileVersion: 'tam-lo-hong-nu/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Tâm Lô Hồng Nữ, tướng hệ Hỏa giữ vai trò hồi máu (đổi máu) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Tâm Lô Hồng Nữ đã sẵn sàng.", ultimate: "Tâm Lô Hồng Nữ tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/tam-lo-hong-nu/portrait-267f20d2.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/tam-lo-hong-nu/portrait-6f6c7fa6.webp' }),
   iconId: 'splus.tam_lo_hong_nu.ultimate', passiveName: "Thiên Phú Tâm",
   passive: Object.freeze({ id: 'tam_lo_hong_nu.passive', name: "Thiên Phú Tâm", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

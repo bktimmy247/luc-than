@@ -15,7 +15,7 @@ export const NAM_DOC_TIEU_VU_HERO = Object.freeze({
   profileVersion: 'nam-doc-tieu-vu/2026-11-21-scaffold', gender: "", age: "",
   introduction: "Nấm Độc Tiểu Vu, tướng hệ Mộc giữ vai trò pháp sư (độc lan) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Nấm Độc Tiểu Vu đã sẵn sàng.", ultimate: "Nấm Độc Tiểu Vu tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/nam-doc-tieu-vu/portrait-46dec1bf.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/nam-doc-tieu-vu/portrait-a5833005.webp' }),
   iconId: 'splus.nam_doc_tieu_vu.ultimate', passiveName: "Thiên Phú Nấm",
   passive: Object.freeze({ id: 'nam_doc_tieu_vu.passive', name: "Thiên Phú Nấm", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

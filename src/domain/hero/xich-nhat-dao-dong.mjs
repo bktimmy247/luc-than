@@ -15,7 +15,7 @@ export const XICH_NHAT_DAO_DONG_HERO = Object.freeze({
   profileVersion: 'xich-nhat-dao-dong/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Xích Nhật Đao Đồng, tướng hệ Hỏa giữ vai trò đột kích (bạo kích) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Xích Nhật Đao Đồng đã sẵn sàng.", ultimate: "Xích Nhật Đao Đồng tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/xich-nhat-dao-dong/portrait-aa2309ec.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/xich-nhat-dao-dong/portrait-fbc21872.webp' }),
   iconId: 'splus.xich_nhat_dao_dong.ultimate', passiveName: "Thiên Phú Xích",
   passive: Object.freeze({ id: 'xich_nhat_dao_dong.passive', name: "Thiên Phú Xích", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

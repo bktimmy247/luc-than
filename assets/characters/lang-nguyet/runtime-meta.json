@@ -99,7 +99,8 @@
       ],
       "pivot": 120,
       "foot": 158.5,
-      "body": 158
+      "body": 158,
+      "scaleFix": 1.172
     },
     "basic": {
       "frames": 18,
@@ -185,7 +186,8 @@
       ],
       "pivot": 120,
       "foot": 215.3,
-      "body": 158
+      "body": 158,
+      "scaleFix": 1.408
     },
     "hit": {
       "frames": 18,

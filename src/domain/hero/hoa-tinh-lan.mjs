@@ -15,7 +15,7 @@ export const HOA_TINH_LAN_HERO = Object.freeze({
   profileVersion: 'hoa-tinh-lan/2026-11-27-scaffold', gender: "Nam", age: "",
   introduction: "Hoả Tinh Lân, tướng hệ Hoả mang thân hình khỉ lửa, song quyền bốc lửa cháy rực, đóng vai đấu sĩ cận chiến trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Hoả Tinh Lân đã sẵn sàng.", ultimate: "Hoả Tinh Lân tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hoa-tinh-lan/portrait-cb7cc18e.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hoa-tinh-lan/portrait-ffe2a10c.webp' }),
   iconId: 'splus.hoa_tinh_lan.ultimate', passiveName: "Huyết Mạch Viêm Hầu",
   passive: Object.freeze({ id: 'hoa_tinh_lan.passive', name: "Huyết Mạch Viêm Hầu", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ cho bản thân.",

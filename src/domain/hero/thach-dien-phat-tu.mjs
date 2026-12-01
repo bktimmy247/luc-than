@@ -15,7 +15,7 @@ export const THACH_DIEN_PHAT_TU_HERO = Object.freeze({
   profileVersion: 'thach-dien-phat-tu/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Thạch Diện Phật Tử, tướng hệ Thổ giữ vai trò hộ vệ (khiên) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Thạch Diện Phật Tử đã sẵn sàng.", ultimate: "Thạch Diện Phật Tử tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thach-dien-phat-tu/portrait-1be0b13e.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thach-dien-phat-tu/portrait-a47db803.webp' }),
   iconId: 'splus.thach_dien_phat_tu.ultimate', passiveName: "Thiên Phú Thạch",
   passive: Object.freeze({ id: 'thach_dien_phat_tu.passive', name: "Thiên Phú Thạch", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

@@ -16,22 +16,22 @@
       "footY": 199.7
     },
     "run": {
-      "bodyHeight": 200,
+      "bodyHeight": 145.4,
       "footX": 120,
       "footY": 199.7
     },
     "basic": {
-      "bodyHeight": 200,
+      "bodyHeight": 172.4,
       "footX": 228,
       "footY": 199.7
     },
     "ultimate": {
-      "bodyHeight": 200,
+      "bodyHeight": 172.4,
       "footX": 232,
       "footY": 199.7
     },
     "hit": {
-      "bodyHeight": 200,
+      "bodyHeight": 177.6,
       "footX": 120,
       "footY": 199.7
     },

@@ -15,7 +15,7 @@ export const DANG_PHAT_YEU_CO_HERO = Object.freeze({
   profileVersion: 'dang-phat-yeu-co/2026-11-21-scaffold', gender: "", age: "",
   introduction: "Đằng Phát Yêu Cơ, tướng hệ Mộc giữ vai trò pháp sư (độc) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Đằng Phát Yêu Cơ đã sẵn sàng.", ultimate: "Đằng Phát Yêu Cơ tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dang-phat-yeu-co/portrait-ca60565b.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dang-phat-yeu-co/portrait-fc82817c.webp' }),
   iconId: 'splus.dang_phat_yeu_co.ultimate', passiveName: "Thiên Phú Đằng",
   passive: Object.freeze({ id: 'dang_phat_yeu_co.passive', name: "Thiên Phú Đằng", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

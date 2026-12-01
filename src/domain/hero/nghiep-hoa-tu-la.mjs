@@ -15,7 +15,7 @@ export const NGHIEP_HOA_TU_LA_HERO = Object.freeze({
   profileVersion: 'nghiep-hoa-tu-la/2026-11-23-scaffold', gender: "", age: "",
   introduction: "Nghiệp Hỏa Tu La, tướng hệ Hỏa giữ vai trò đấu sĩ (thần ma) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Nghiệp Hỏa Tu La đã sẵn sàng.", ultimate: "Nghiệp Hỏa Tu La tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/nghiep-hoa-tu-la/portrait-444c94e6.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/nghiep-hoa-tu-la/portrait-c04d9833.webp' }),
   iconId: 'splus.nghiep_hoa_tu_la.ultimate', passiveName: "Thiên Phú Nghiệp",
   passive: Object.freeze({ id: 'nghiep_hoa_tu_la.passive', name: "Thiên Phú Nghiệp", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

@@ -15,7 +15,7 @@ export const CHUC_LONG_HOA_DONG_HERO = Object.freeze({
   profileVersion: 'chuc-long-hoa-dong/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Chúc Long Hỏa Đồng, tướng hệ Hỏa giữ vai trò pháp sư (thiêu đốt) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Chúc Long Hỏa Đồng đã sẵn sàng.", ultimate: "Chúc Long Hỏa Đồng tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/chuc-long-hoa-dong/portrait-f70d6008.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/chuc-long-hoa-dong/portrait-6d4de95b.webp' }),
   iconId: 'splus.chuc_long_hoa_dong.ultimate', passiveName: "Thiên Phú Chúc",
   passive: Object.freeze({ id: 'chuc_long_hoa_dong.passive', name: "Thiên Phú Chúc", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

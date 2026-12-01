@@ -15,7 +15,7 @@ export const TRUNG_CO_DONG_TU_HERO = Object.freeze({
   profileVersion: 'trung-co-dong-tu/2026-11-21-scaffold', gender: "", age: "",
   introduction: "Trùng Cổ Đồng Tử, tướng hệ Mộc giữ vai trò pháp sư (nguyền) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Trùng Cổ Đồng Tử đã sẵn sàng.", ultimate: "Trùng Cổ Đồng Tử tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/trung-co-dong-tu/portrait-aa1c88e5.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/trung-co-dong-tu/portrait-ff2cd138.webp' }),
   iconId: 'splus.trung_co_dong_tu.ultimate', passiveName: "Thiên Phú Trùng",
   passive: Object.freeze({ id: 'trung_co_dong_tu.passive', name: "Thiên Phú Trùng", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

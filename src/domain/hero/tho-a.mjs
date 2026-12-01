@@ -15,7 +15,7 @@ export const THO_A_HERO = Object.freeze({
   profileVersion: 'tho-a/2026-11-29-scaffold', gender: "Nam", age: "",
   introduction: "Sa Trường Thiết Bích Thổ A, chiến binh du mục hệ Thổ đầu đội mũ lông, mình khoác giáp da đỏ viền vàng, tay trái khiên tròn tay phải trường thương bạc; hắn đứng chắn trước đội hình Lục Thần với vai hộ vệ (khiên).",
   voice: Object.freeze({ lobby: "Thổ A đã sẵn sàng.", ultimate: "Thổ A tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/tho-a/portrait-00000000.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/tho-a/portrait-241c6872.webp' }),
   iconId: 'splus.tho_a.ultimate', passiveName: "Thạch Cốt Hộ Thân",
   passive: Object.freeze({ id: 'tho_a.passive', name: "Thạch Cốt Hộ Thân", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

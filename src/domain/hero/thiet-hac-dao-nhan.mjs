@@ -15,7 +15,7 @@ export const THIET_HAC_DAO_NHAN_HERO = Object.freeze({
   profileVersion: 'thiet-hac-dao-nhan/2026-11-21-scaffold', gender: "", age: "",
   introduction: "Thiết Hạc Đạo Nhân, tướng hệ Kim giữ vai trò đột kích (xuyên giáp) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Thiết Hạc Đạo Nhân đã sẵn sàng.", ultimate: "Thiết Hạc Đạo Nhân tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thiet-hac-dao-nhan/portrait-b829e15b.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thiet-hac-dao-nhan/portrait-2ca02258.webp' }),
   iconId: 'splus.thiet_hac_dao_nhan.ultimate', passiveName: "Thiên Phú Thiết",
   passive: Object.freeze({ id: 'thiet_hac_dao_nhan.passive', name: "Thiên Phú Thiết", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

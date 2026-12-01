@@ -15,7 +15,7 @@ export const HO_LO_THON_THIEN_DONG_HERO = Object.freeze({
   profileVersion: 'ho-lo-thon-thien-dong/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Hồ Lô Thôn Thiên Đồng, tướng hệ Thổ giữ vai trò pháp sư (hút sát thương) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Hồ Lô Thôn Thiên Đồng đã sẵn sàng.", ultimate: "Hồ Lô Thôn Thiên Đồng tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/ho-lo-thon-thien-dong/portrait-46b2c2f1.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/ho-lo-thon-thien-dong/portrait-f2fe12f0.webp' }),
   iconId: 'splus.ho_lo_thon_thien_dong.ultimate', passiveName: "Thiên Phú Hồ",
   passive: Object.freeze({ id: 'ho_lo_thon_thien_dong.passive', name: "Thiên Phú Hồ", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

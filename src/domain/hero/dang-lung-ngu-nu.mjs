@@ -15,7 +15,7 @@ export const DANG_LUNG_NGU_NU_HERO = Object.freeze({
   profileVersion: 'dang-lung-ngu-nu/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Đăng Lung Ngư Nữ, tướng hệ Thủy giữ vai trò pháp sư (làm chậm) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Đăng Lung Ngư Nữ đã sẵn sàng.", ultimate: "Đăng Lung Ngư Nữ tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dang-lung-ngu-nu/portrait-90ce56c7.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dang-lung-ngu-nu/portrait-efb6f1c6.webp' }),
   iconId: 'splus.dang_lung_ngu_nu.ultimate', passiveName: "Thiên Phú Đăng",
   passive: Object.freeze({ id: 'dang_lung_ngu_nu.passive', name: "Thiên Phú Đăng", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

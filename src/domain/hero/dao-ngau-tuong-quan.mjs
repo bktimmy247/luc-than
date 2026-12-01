@@ -15,7 +15,7 @@ export const DAO_NGAU_TUONG_QUAN_HERO = Object.freeze({
   profileVersion: 'dao-ngau-tuong-quan/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Đào Ngẫu Tướng Quân, tướng hệ Thổ giữ vai trò hộ vệ (khiêu khích) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Đào Ngẫu Tướng Quân đã sẵn sàng.", ultimate: "Đào Ngẫu Tướng Quân tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dao-ngau-tuong-quan/portrait-08f9e743.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dao-ngau-tuong-quan/portrait-722177b7.webp' }),
   iconId: 'splus.dao_ngau_tuong_quan.ultimate', passiveName: "Thiên Phú Đào",
   passive: Object.freeze({ id: 'dao_ngau_tuong_quan.passive', name: "Thiên Phú Đào", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

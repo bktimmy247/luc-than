@@ -15,7 +15,7 @@ export const VAN_TUONG_SON_NHAN_HERO = Object.freeze({
   profileVersion: 'van-tuong-son-nhan/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Vạn Tượng Sơn Nhân, tướng hệ Thổ giữ vai trò pháp sư (triệu hồi) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Vạn Tượng Sơn Nhân đã sẵn sàng.", ultimate: "Vạn Tượng Sơn Nhân tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/van-tuong-son-nhan/portrait-b109bffc.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/van-tuong-son-nhan/portrait-012593fe.webp' }),
   iconId: 'splus.van_tuong_son_nhan.ultimate', passiveName: "Thiên Phú Vạn",
   passive: Object.freeze({ id: 'van_tuong_son_nhan.passive', name: "Thiên Phú Vạn", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

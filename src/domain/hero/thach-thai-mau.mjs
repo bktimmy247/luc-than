@@ -15,7 +15,7 @@ export const THACH_THAI_MAU_HERO = Object.freeze({
   profileVersion: 'thach-thai-mau/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Thạch Thai Mẫu, tướng hệ Thổ giữ vai trò hộ vệ (khiên) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Thạch Thai Mẫu đã sẵn sàng.", ultimate: "Thạch Thai Mẫu tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thach-thai-mau/portrait-af011cdc.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thach-thai-mau/portrait-4bd8f3ac.webp' }),
   iconId: 'splus.thach_thai_mau.ultimate', passiveName: "Thiên Phú Thạch",
   passive: Object.freeze({ id: 'thach_thai_mau.passive', name: "Thiên Phú Thạch", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

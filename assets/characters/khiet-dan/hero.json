@@ -47,7 +47,7 @@
     }
   },
   "art": {
-    "portrait": "assets/characters/khiet-dan/portrait-94a75abb.webp"
+    "portrait": "assets/characters/khiet-dan/portrait-1bb83387.webp"
   },
   "clipsMeta": "runtime-meta.json",
   "vfxBase": "assets/vfx/khiet-dan/",
@@ -126,8 +126,14 @@
           "rain": {
             "count": 42,
             "impactVfx": "vfx-ultimate-impact",
-            "fallMs": [800, 1050],
-            "scale": [1.3, 1.8],
+            "fallMs": [
+              800,
+              1050
+            ],
+            "scale": [
+              1.3,
+              1.8
+            ],
             "seed": 1130
           }
         }

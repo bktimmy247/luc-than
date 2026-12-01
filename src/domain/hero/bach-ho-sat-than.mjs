@@ -15,7 +15,7 @@ export const BACH_HO_SAT_THAN_HERO = Object.freeze({
   profileVersion: 'bach-ho-sat-than/2026-11-24-scaffold', gender: "", age: "",
   introduction: "Bạch Hổ Sát Thần, tướng hệ Kim giữ vai trò đột kích (thần ma) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Bạch Hổ Sát Thần đã sẵn sàng.", ultimate: "Bạch Hổ Sát Thần tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/bach-ho-sat-than/portrait-4d477702.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/bach-ho-sat-than/portrait-249e4786.webp' }),
   iconId: 'splus.bach_ho_sat_than.ultimate', passiveName: "Thiên Phú Bạch",
   passive: Object.freeze({ id: 'bach_ho_sat_than.passive', name: "Thiên Phú Bạch", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

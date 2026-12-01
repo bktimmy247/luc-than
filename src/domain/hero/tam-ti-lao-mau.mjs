@@ -15,7 +15,7 @@ export const TAM_TI_LAO_MAU_HERO = Object.freeze({
   profileVersion: 'tam-ti-lao-mau/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Tàm Ti Lão Mẫu, tướng hệ Mộc giữ vai trò hỗ trợ (trói) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Tàm Ti Lão Mẫu đã sẵn sàng.", ultimate: "Tàm Ti Lão Mẫu tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/tam-ti-lao-mau/portrait-0de61c69.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/tam-ti-lao-mau/portrait-a3f68768.webp' }),
   iconId: 'splus.tam_ti_lao_mau.ultimate', passiveName: "Thiên Phú Tàm",
   passive: Object.freeze({ id: 'tam_ti_lao_mau.passive', name: "Thiên Phú Tàm", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",

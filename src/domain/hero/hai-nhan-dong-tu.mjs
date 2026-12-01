@@ -15,7 +15,7 @@ export const HAI_NHAN_DONG_TU_HERO = Object.freeze({
   profileVersion: 'hai-nhan-dong-tu/2026-11-20-scaffold', gender: "", age: "",
   introduction: "Hải Nhãn Đồng Tử, tướng hệ Thủy giữ vai trò hỗ trợ (hút nộ) trong đội hình Lục Thần.",
   voice: Object.freeze({ lobby: "Hải Nhãn Đồng Tử đã sẵn sàng.", ultimate: "Hải Nhãn Đồng Tử tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hai-nhan-dong-tu/portrait-64ada7cb.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hai-nhan-dong-tu/portrait-87a63879.webp' }),
   iconId: 'splus.hai_nhan_dong_tu.ultimate', passiveName: "Thiên Phú Hải",
   passive: Object.freeze({ id: 'hai_nhan_dong_tu.passive', name: "Thiên Phú Hải", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
