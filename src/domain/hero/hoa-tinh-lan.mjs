@@ -4,8 +4,8 @@ export const HOA_TINH_LAN_KIT = Object.freeze({
   id: 'hero_splus_hoa_tinh_lan',
   key: 'hoa_tinh_lan',
   passive: Object.freeze({ name: "Huyết Mạch Viêm Hầu" }),
-  basic: Object.freeze({ name: "Viêm Quyền Trách", cost: 0, hits: 1, target: 'enemy', multiplier: 1.15 }),
-  ultimate: Object.freeze({ name: "Liệt Diễm Trấn Địa", cost: 60, hits: 1, target: 'aoe_enemy', multiplier: 2.15 })
+  basic: Object.freeze({ name: "Viêm Quyền Trách", cost: 0, hits: 6, target: 'enemy', multiplier: 1.15 }),
+  ultimate: Object.freeze({ name: "Liệt Diễm Trấn Địa", cost: 60, hits: 2, target: 'aoe_enemy', multiplier: 2.15 })
 });
 
 export const HOA_TINH_LAN_HERO = Object.freeze({

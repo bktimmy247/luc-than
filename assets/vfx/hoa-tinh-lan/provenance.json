@@ -1,62 +1,9 @@
 {
   "source": {
-    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+    "sfx": "basic/ultimate: owner clip audio cut per punch (.qa cut-sfx.py); hit/passive: Kiem The SKILLPACK (unchanged)"
   },
   "clips": {},
   "sfx": {
-    "hoa-tinh-lan-basic": {
-      "file": "hoa-tinh-lan/basic.wav",
-      "source": "atk.mp4",
-      "trim": [
-        2.44,
-        1.59
-      ],
-      "sha256": "2aa7847d0b01431581256ff9ec997071066f4e24b282b97ee2158fd28eb6cf35",
-      "durationMs": 1590,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-    },
-    "hoa-tinh-lan-ultimate": {
-      "file": "hoa-tinh-lan/ultimate.wav",
-      "source": "ultimate.mp4",
-      "trim": [
-        4.19,
-        1.2
-      ],
-      "sha256": "d09b0f603eb6a62cf5fb1aa73a02ab3a85fb5d1488adf0ec8e5e474ac171c155",
-      "durationMs": 1200,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-    },
-    "hoa-tinh-lan-basic-hit": {
-      "file": "hoa-tinh-lan/basic-hit.wav",
-      "source": "SKILLPACK/sfx/tianren/tr_tsth_f.wav",
-      "sha256": "59d06c82ea5654c333f385af994fe00871339cbcfb19368363b49ea8dc35ccfb",
-      "durationMs": 1313,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "Kiếm Thế SKILLPACK tr_tsth_f (kho Kiếm Thế, phái tianren); owner review pending"
-    },
-    "hoa-tinh-lan-ultimate-vfx": {
-      "file": "hoa-tinh-lan/ultimate-vfx.wav",
-      "source": "SKILLPACK/sfx/tianren/tr_twlx_f.wav",
-      "sha256": "0321d65591f8b1d33b651a9eed6b2c281e4461c2de184f86b6c0b7cf6dee75be",
-      "durationMs": 496,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "Kiếm Thế SKILLPACK tr_twlx_f (kho Kiếm Thế, phái tianren); owner review pending"
-    },
-    "hoa-tinh-lan-ultimate-hit": {
-      "file": "hoa-tinh-lan/ultimate-hit.wav",
-      "source": "SKILLPACK/sfx/tianren/tr_tzly_f.wav",
-      "sha256": "0f1e73046b7591094b6d2975f69f366de669ea3c5771c6e12604ed9cb9d6bc34",
-      "durationMs": 351,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "Kiếm Thế SKILLPACK tr_tzly_f (kho Kiếm Thế, phái tianren); owner review pending"
-    },
     "hoa-tinh-lan-hit": {
       "file": "hoa-tinh-lan/hit.wav",
       "source": "SKILLPACK/sfx/tianren/tr_bsqf_c.wav",
@@ -74,6 +21,106 @@
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "Kiếm Thế SKILLPACK tr_cyrx_c (kho Kiếm Thế, phái tianren); owner review pending"
+    },
+    "hoa-tinh-lan-basic": {
+      "file": "hoa-tinh-lan/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        0.55,
+        0.9917
+      ],
+      "sha256": "aeb05f1c401d9091a5f7ef0db4d28698aa99750a4adec752a5b70d87cdef2ab2",
+      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+    },
+    "hoa-tinh-lan-basic-punch-1": {
+      "file": "hoa-tinh-lan/basic-punch-1.wav",
+      "source": "atk.mp4",
+      "trim": [
+        1.5417,
+        0.4583
+      ],
+      "sha256": "633d3296af35f766847fa77a5a917878915ea5c96e154b851d2ab8c63e22188d",
+      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+    },
+    "hoa-tinh-lan-basic-punch-2": {
+      "file": "hoa-tinh-lan/basic-punch-2.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.0,
+        0.5
+      ],
+      "sha256": "30c63b2361aac5973f6a1473c7e882501f25ac5cf93f3f20b3d02bdf9414107e",
+      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+    },
+    "hoa-tinh-lan-basic-punch-3": {
+      "file": "hoa-tinh-lan/basic-punch-3.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.5,
+        0.125
+      ],
+      "sha256": "0816a3df2c917ef304840794c6131c536a784926677b0f7c1e44991cdfd3d74b",
+      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+    },
+    "hoa-tinh-lan-basic-punch-4": {
+      "file": "hoa-tinh-lan/basic-punch-4.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.625,
+        0.1667
+      ],
+      "sha256": "21f2141189ac48c9b31e59bb47821ff7f69eb3673f2107e59dfb01fb7675694d",
+      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+    },
+    "hoa-tinh-lan-basic-punch-5": {
+      "file": "hoa-tinh-lan/basic-punch-5.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.7917,
+        0.375
+      ],
+      "sha256": "f888811ec8a07f9ddf013d1256192017f725bd8a34da86991e85accb271e0bd1",
+      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+    },
+    "hoa-tinh-lan-basic-punch-6": {
+      "file": "hoa-tinh-lan/basic-punch-6.wav",
+      "source": "atk.mp4",
+      "trim": [
+        3.1667,
+        0.7833
+      ],
+      "sha256": "747f6153d6279868f0c3a6b4fb74d26c9ec99f14f56bdc2a2adf31f3756f6572",
+      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+    },
+    "hoa-tinh-lan-ultimate": {
+      "file": "hoa-tinh-lan/ultimate.wav",
+      "source": "ultimate.mp4",
+      "trim": [
+        1.9,
+        2.3917
+      ],
+      "sha256": "c9b77af3bda6e05a699dbf2882efc0732770463a042bb931973cd9f79f95fb32",
+      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+    },
+    "hoa-tinh-lan-ultimate-hit-1": {
+      "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+      "source": "ultimate.mp4",
+      "trim": [
+        4.2917,
+        0.3333
+      ],
+      "sha256": "5e373f671d45c43d4bcffd5bd2ad51d428137c6ffc7ad30f27c071c0eb397623",
+      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
+    },
+    "hoa-tinh-lan-ultimate-hit-2": {
+      "file": "hoa-tinh-lan/ultimate-hit-2.wav",
+      "source": "ultimate.mp4",
+      "trim": [
+        4.625,
+        1.405
+      ],
+      "sha256": "12b12774a0615b10634091c31bf0311d294baf58fd0d38e2f6108650b41f6e27",
+      "provenance": "owner clip audio, cut on the counted punch/impact frame (not mixed) 2026-12-01"
     }
   }
 }
