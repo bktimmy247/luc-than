@@ -160,8 +160,7 @@
             "focus": "enemies"
           },
           "source": "ultimate.mp4 f101-f143 backdrop median rgb(3,54,9)"
-        },
-        "clones": true
+        }
       }
     },
     "drawOnTop": true,

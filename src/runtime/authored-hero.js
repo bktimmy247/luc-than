@@ -216,6 +216,14 @@ function authoredHitPlan(spec,targetIds){
  }
  return spec.hits.map((_,i)=>({targets:targetIds.slice(),index:i}));
 }
+// hero.json area.anchor: "body" (default) centres a VFX clip on the target's mid-body, which suits
+// explosions. A creature VFX (Bach Ho's white tiger) has to STAND on the ground line instead of
+// sinking into it, so "ground" plants the clip's lowest row on `groundY` (owner 2026-12-01).
+function authoredVfxGroundY(def,key,groundY,heightPx){
+ const c=def.clips[key];if(!c)return groundY;
+ const s=heightPx/c.cellH;
+ return groundY-(c.cellH-(Number(c.foot)||0))*s;
+}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
  const c=def.clips[key];if(!c)return;
  const frame=c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60)));
@@ -511,7 +519,9 @@ function drawAuthoredHeroVfx(ctx,time){
     if(a.loop&&dur>0)f=f%dur;
     drawAuthoredVfxClip(ctx,def,a.vfx,f,cx,cy-h*.5,h*(a.heightFactor||a.scale||1),{mirror:u.team===TEAM_ENEMY});
    }else for(const t of victims){
-    if(t.hp<=0&&!a.persistOnDefeat)continue;const h=authoredBodyHeight(t);if(a.white){ctx.save();ctx.filter='grayscale(1) brightness(1.25)';ctx.globalAlpha*=.85;}drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,t.x,t.y-h*.5,h*(a.scale||1),{mirror:u.team===TEAM_ENEMY});if(a.white)ctx.restore();
+    if(t.hp<=0&&!a.persistOnDefeat)continue;const h=authoredBodyHeight(t),hp=h*(a.scale||1);
+    const ay=a.anchor==='ground'?authoredVfxGroundY(def,a.vfx,t.y,hp):t.y-h*.5;
+    if(a.white){ctx.save();ctx.filter='grayscale(1) brightness(1.25)';ctx.globalAlpha*=.85;}drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,t.x,ay,hp,{mirror:u.team===TEAM_ENEMY});if(a.white)ctx.restore();
    }
   }
   if(spec.impact)for(const hit of spec.hits){
