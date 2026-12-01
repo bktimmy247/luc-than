@@ -5,7 +5,7 @@
 // built dist), so a later rebuild that silently puts the old art back fails here.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync, existsSync} from 'node:fs';
+import {readFileSync, existsSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import sharp from 'sharp';
 import {getSplusHero} from '../src/domain/hero/splus-catalog.mjs';
@@ -70,8 +70,10 @@ test('Hồ Nương: host installer writes the new name and no legacy one', () =>
 });
 
 test('Hồ Nương: roster portrait is the new idle, not the legacy portrait', () => {
-  assert.equal(rosterPortraitSource('tich_dao', 'x'), 'assets/characters/tich-dao/roster-open-eyes.webp');
-  assert.ok(rosterPortraitLandmark('assets/characters/tich-dao/roster-open-eyes.webp'));
+  // The build writes the open-eye cell under a content-hashed name; src keeps a token
+  // that installTichDao() replaces with the generated file.
+  assert.match(rosterPortraitSource('tich_dao', 'x'), /^(__TICH_DAO_ROSTER_PORTRAIT__|assets\/characters\/tich-dao\/roster-open-eyes-[0-9a-f]{8}\.webp)$/);
+  assert.ok(rosterPortraitLandmark('assets/characters/tich-dao/roster-open-eyes-a1b2c3d4.webp'));
 });
 
 test('Hồ Nương: idle pages, roster portrait and avatar are painted from the new detail atlas', async () => {
@@ -84,18 +86,18 @@ test('Hồ Nương: idle pages, roster portrait and avatar are painted from the 
   assert.equal(meta.idleVisual.cellH, cellH);
 
   // idle-authored-0 frame 0 is the roster/detail idle frame; it must be the same drawing.
-  const idlePage = await normalised(join(dir, 'idle-authored-0.webp'), {left:0, top:0, width:cellW, height:cellH});
+  const idlePage = await normalised(join(dir, meta.clips['idle-authored-0'].file), {left:0, top:0, width:cellW, height:cellH});
   assert.ok(distance(idlePage, reference) < 12, 'idle page frame 0 must match the approved Hồ Nương detail frame');
 
-  const avatar = await normalised(join(dir, 'avatar.webp'));
+  const avatar = await normalised(join(dir, meta.idleVisual.avatar));
   assert.ok(distance(avatar, reference) < 12, 'avatar must be cut from the approved Hồ Nương detail frame');
 
   // Every page the detail viewer requests must exist and carry the declared frame count.
   for (let p = 0; p < meta.idleVisual.pages; p++) {
-    const file = join(dir, 'idle-authored-' + p + '.webp');
-    assert.ok(existsSync(file), file);
     const clip = meta.clips['idle-authored-' + p];
     assert.ok(clip, 'clip descriptor for page ' + p);
+    const file = join(dir, clip.file);
+    assert.ok(existsSync(file), file);
     const info = await sharp(file).metadata();
     assert.equal(info.width, clip.cols * cellW);
     assert.equal(info.height, clip.rows * cellH);
@@ -104,7 +106,7 @@ test('Hồ Nương: idle pages, roster portrait and avatar are painted from the 
   }
 
   // Foot line: the framed cell keeps the character standing on the cell bottom.
-  const {data, info} = await raw(join(dir, 'idle-authored-0.webp'), {left:0, top:0, width:cellW, height:cellH});
+  const {data, info} = await raw(join(dir, meta.clips['idle-authored-0'].file), {left:0, top:0, width:cellW, height:cellH});
   const box = bbox(data, info.width, info.height);
   assert.ok(box.top + box.height >= cellH - 2, 'character must stand on the cell bottom, got ' + (box.top + box.height));
 });
@@ -121,15 +123,17 @@ test('Hồ Nương: built dist serves the new name and regenerated roster portra
   assert.doesNotMatch(page, /(['\"])Tịch Dao\1/);
   const detailRuntime = page.match(/function startTichDaoDetailIdle/);
   assert.ok(detailRuntime, 'detail idle runtime installed');
-  assert.match(page, /idle-authored-'\+page\+'\.webp/);
+  assert.match(page, /meta\.files&&meta\.files\[page\]/);
 
-  const built = join(dist, 'assets/characters/tich-dao/roster-open-eyes.webp');
-  assert.ok(existsSync(built), 'build regenerates the roster portrait');
+  const rosterDir = join(dist, 'assets/characters/tich-dao');
+  const builtName = readdirSync(rosterDir).find(f => /^roster-open-eyes-[0-9a-f]{8}\.webp$/.test(f));
+  assert.ok(builtName, 'build regenerates the roster portrait under a content-hashed name');
+  const built = join(rosterDir, builtName);
   const a = await normalised(built);
-  const b = await normalised(join(dir, 'idle-authored-0.webp'), {left:0, top:0, width:meta.detail.cellW, height:meta.detail.cellH});
+  const b = await normalised(join(dir, meta.clips['idle-authored-0'].file), {left:0, top:0, width:meta.detail.cellW, height:meta.detail.cellH});
   assert.ok(distance(a, b) < 8, 'dist roster portrait must be the Hồ Nương idle frame, not the legacy art');
 
-  const campaign = join(dist, 'assets/characters/tich-dao/campaign/idle-authored-0.webp');
+  const campaign = join(dist, 'assets/characters/tich-dao/campaign', meta.clips['idle-authored-0'].file);
   assert.ok(existsSync(campaign), 'campaign idle pack rebuilt');
   const campaignInfo = await sharp(campaign).metadata();
   assert.equal(campaignInfo.width, 720, 'campaign page = 3 columns of 240px');

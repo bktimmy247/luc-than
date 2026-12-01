@@ -36,35 +36,46 @@ export function patchTichDaoBattle(input,runtime,meta){
 }
 export async function buildTichDaoCampaignAssets(root){
  const {default:sharp}=await import('sharp');
+ const {createHash}=await import('node:crypto');
+ const meta=JSON.parse(readFileSync(join(root,'assets/characters/tich-dao/runtime-meta.json'),'utf8'));
  const base=join(root,'dist/assets/characters/tich-dao'),out=join(base,'campaign');mkdirSync(out,{recursive:true});
- for(const key of [...Object.keys(JSON.parse(readFileSync(join(root,'assets/characters/tich-dao/runtime-meta.json'),'utf8')).clips).filter(k=>k.startsWith('idle-authored-')),'run','basic']){
-  const source=sharp(join(base,key+'.webp')),info=await source.metadata();
-  await source.resize(Math.round(info.width/2),Math.round(info.height/2)).webp({quality:90,alphaQuality:100}).toFile(join(out,key+'.webp'));
+ // Campaign pages reuse the content-hashed character page names on purpose: /assets is
+ // immutable for a year, so a reused name would keep serving the retired Tich Dao art.
+ for(const key of [...Object.keys(meta.clips).filter(k=>k.startsWith('idle-authored-')),'run','basic']){
+  const page=meta.clips[key].file,source=sharp(join(base,page)),info=await source.metadata();
+  await source.resize(Math.round(info.width/2),Math.round(info.height/2)).webp({quality:90,alphaQuality:100}).toFile(join(out,page));
  }
+ const hash8=buf=>createHash('sha256').update(buf).digest('hex').slice(0,8);
+ const idle0=join(base,meta.clips['idle-authored-0'].file);
  // Reviewed idle frame 0: eyes open. Preserve the full cell for stable portrait landmarks.
- await sharp(join(base,'idle-authored-0.webp')).extract({left:0,top:0,width:480,height:440}).webp({quality:92,alphaQuality:100}).toFile(join(base,'roster-open-eyes.webp'));
- await sharp(join(base,'idle-authored-0.webp')).extract({left:0,top:0,width:480,height:440}).resize(240,220).webp({quality:90,alphaQuality:100}).toFile(join(out,'idle-poster.webp'));
+ const eyes=await sharp(idle0).extract({left:0,top:0,width:480,height:440}).webp({quality:92,alphaQuality:100}).toBuffer();
+ const rosterPortrait='roster-open-eyes-'+hash8(eyes)+'.webp';
+ writeFileSync(join(base,rosterPortrait),eyes);
+ const posterBuf=await sharp(idle0).extract({left:0,top:0,width:480,height:440}).resize(240,220).webp({quality:90,alphaQuality:100}).toBuffer();
+ const poster='idle-poster-'+hash8(posterBuf)+'.webp';
+ writeFileSync(join(out,poster),posterBuf);
+ return {rosterPortrait:'assets/characters/tich-dao/'+rosterPortrait,poster:'assets/characters/tich-dao/campaign/'+poster};
 }
-export async function installTichDao(root){await buildTichDaoCampaignAssets(root);const out=join(root,'dist'),p=join(out,'battle.html');writeFileSync(p,patchTichDaoBattle(readFileSync(p,'utf8'),readFileSync(join(root,'src/runtime/tich-dao.js'),'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/tich-dao/runtime-meta.json'),'utf8'))));const host=join(out,'index.html');writeFileSync(host,patchTichDaoHost(readFileSync(host,'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/tich-dao/runtime-meta.json'),'utf8')),readFileSync(join(root,'src/ui/tich-dao-detail.js'),'utf8')));copyFileSync(join(root,'tich-dao-test.html'),join(out,'tich-dao-test.html'));}
+export async function installTichDao(root){const built=await buildTichDaoCampaignAssets(root);const out=join(root,'dist'),p=join(out,'battle.html');writeFileSync(p,patchTichDaoBattle(readFileSync(p,'utf8'),readFileSync(join(root,'src/runtime/tich-dao.js'),'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/tich-dao/runtime-meta.json'),'utf8'))));const host=join(out,'index.html');writeFileSync(host,patchTichDaoHost(readFileSync(host,'utf8'),JSON.parse(readFileSync(join(root,'assets/characters/tich-dao/runtime-meta.json'),'utf8')),readFileSync(join(root,'src/ui/tich-dao-detail.js'),'utf8'),built));copyFileSync(join(root,'tich-dao-test.html'),join(out,'tich-dao-test.html'));}
 
 export function tichDaoCampaignDescriptor(meta,key){
  const c=meta.clips[key];
  // Match battle's fixed clip scale around the same bottom-center anchor.
  return {src:'assets/characters/tich-dao/campaign/'+c.file,frames:c.frames,cols:c.cols,cellW:240,cellH:220,pivot:120,foot:220,body:220/((c.content&&c.content.scale)||1),ms:c.durationMs/c.frames};
 }
-export function patchTichDaoHost(input,meta,detailRuntime){
+export function patchTichDaoHost(input,meta,detailRuntime,built={}){
  if(input.includes("tich_dao:{slug:'tich-dao'"))return input;
  let s=input;
  const once=(from,to)=>{if(s.split(from).length!==2)throw Error('Tich Dao host anchor: '+from);s=s.replace(from,()=>to);};
- once('const CHARACTER_MANIFEST={','const CHARACTER_MANIFEST={\n'+"  tich_dao:{slug:'tich-dao',displayName:'Hồ Nương',identityVersion:'authored-idle-v1',reference:{master:'assets/characters/tich-dao/avatar.webp',runtime:true},assets:Object.fromEntries(['master','avatar','dialogue','card','icon'].map(k=>[k,'assets/characters/tich-dao/avatar.webp']).concat([['idle','assets/characters/tich-dao/idle-authored-0.webp']])),surfaces:['roster','formation','hero-detail','battle'],mechanics:{ultimate:'tam-anh-doat-menh'}},");
+ once('const CHARACTER_MANIFEST={','const CHARACTER_MANIFEST={\n'+"  tich_dao:{slug:'tich-dao',displayName:'Hồ Nương',identityVersion:'authored-idle-v1',reference:{master:'assets/characters/tich-dao/"+meta.idleVisual.avatar+"',runtime:true},assets:Object.fromEntries(['master','avatar','dialogue','card','icon'].map(k=>[k,'assets/characters/tich-dao/"+meta.idleVisual.avatar+"']).concat([['idle','assets/characters/tich-dao/"+meta.clips['idle-authored-0'].file+"']])),surfaces:['roster','formation','hero-detail','battle'],mechanics:{ultimate:'tam-anh-doat-menh'}},");
  once(" bach_dien:{he:'soul'"," tich_dao:{he:'soul',faction:'am_hon',archetype:'duelist',rarity:'ssr',name:'Hồ Nương',role:'Ảnh Sát Song Kiếm',col:'#c9b6e8',stats:{hp:920,mp:60,atk:138,def:50,spd:122},passive:{name:'Hoa Ấn',desc:'Đòn chém đặt 1 dấu Hoa Ấn (tối đa 3); dấu cộng sát thương chiêu thức và bị ultimate tiêu thụ.'},ultimate:{name:'Tam Ảnh Đoạt Mệnh',cost:60,vfx:'slash',desc:'Ba nhịp thoắt hiện chém 3 mục tiêu hàng sau (mỗi dấu +35% sát thương nhịp đó rồi bị tiêu hao). Sau chuỗi: mưa kiếm xét cả hai hàng, kết liễu địch dưới 30% máu, tối đa 2 mục tiêu.',fx:{kind:'damage',target:'enemy',power:1}}},"+"\n bach_dien:{he:'soul'");
  const roster='"linh_dong","bach_dien","ky_van","tieu_phong"]';
  if(s.split(roster).length!==4)throw Error('Tich Dao roster owners changed');
  if(meta&&detailRuntime){
-  const base={src:'assets/characters/tich-dao/campaign/idle-authored-0.webp',frames:meta.idle.frames,cols:3,cellW:240,cellH:220,pivot:120,foot:220,body:220,durations:meta.idle.frameDurationsMs};
+  const base={src:'assets/characters/tich-dao/campaign/'+meta.clips['idle-authored-0'].file,frames:meta.idle.frames,cols:3,cellW:240,cellH:220,pivot:120,foot:220,body:220,durations:meta.idle.frameDurationsMs};
   const descriptor=key=>tichDaoCampaignDescriptor(meta,key);
   const pages=Array.from({length:meta.idleVisual.pages},(_,i)=>({...descriptor('idle-authored-'+i),rows:Math.ceil(meta.clips['idle-authored-'+i].frames/3)}));
-  const pack={pageFrames:meta.idleVisual.pageFrames,pages,poster:{...pages[0],src:'assets/characters/tich-dao/campaign/idle-poster.webp',cols:1,rows:1,frames:1,frameIndex:0}};
+  const pack={pageFrames:meta.idleVisual.pageFrames,pages,poster:{...pages[0],src:built.poster||('assets/characters/tich-dao/campaign/'+meta.clips['idle-authored-0'].file),cols:1,rows:1,frames:1,frameIndex:0}};
   once('function preparationSpriteFor(pick, time) {','Object.assign(spriteSpecs,{tich_dao:'+JSON.stringify(base)+'});\nObject.assign(preparationIdlePacks,{tich_dao:'+JSON.stringify(pack)+'});\nfunction preparationSpriteFor(pick, time) {');
   once('function frameAt(spec, time) {','Object.assign(runSpecs,{tich_dao:'+JSON.stringify(descriptor('run'))+'});\nObject.assign(farmAttackSpecs,{tich_dao:'+JSON.stringify(descriptor('basic'))+'});\nfunction frameAt(spec, time) {');
   once("const id=String(value||'').replace(/-/g,'_');", "const id=String(value||'').replace(/-/g,'_');if(id==='hero_splus_tich_dao')return 'tich_dao';");
@@ -78,6 +89,7 @@ export function patchTichDaoHost(input,meta,detailRuntime){
   #tichDaoDetailIdle{position:absolute!important;top:10px!important;left:50%!important;transform:translateX(-50%)!important;width:260px!important;height:402px!important;max-width:100%;pointer-events:none;}
   </style></head>`);
  }
+ if(built.rosterPortrait)s=s.split('__TICH_DAO_ROSTER_PORTRAIT__').join(built.rosterPortrait);
  return s.split(roster).join('"linh_dong","bach_dien","ky_van","tieu_phong","tich_dao"]');
 }
 

@@ -134,10 +134,10 @@ test('approved VFX/SFX: original clips and four event cues match pinned hashes',
 
 test('idle paints the 480x440 cell grid natively and prefetches the next page',()=>{
  const h=harness();h.draw();
- const body=h.draws[0];assert.ok(body[0].src.endsWith('/idle-authored-0.webp'));
+ const body=h.draws[0];assert.ok(body[0].src.endsWith('/'+meta.clips['idle-authored-0'].file));
  assert.deepEqual(body.slice(1,5),[0,0,meta.idleVisual.cellW,meta.idleVisual.cellH]);
  assert.deepEqual(body.slice(5),[-meta.idleVisual.cellW/2*(meta.clips.idle.body/meta.idleVisual.contentSize[1]),-meta.idleVisual.cellH*(meta.clips.idle.body/meta.idleVisual.contentSize[1]),meta.idleVisual.cellW*(meta.clips.idle.body/meta.idleVisual.contentSize[1]),meta.idleVisual.cellH*(meta.clips.idle.body/meta.idleVisual.contentSize[1])]);
- assert.ok(h.requests.some(src=>src.endsWith('/idle-authored-1.webp')));
+ assert.ok(h.requests.some(src=>src.endsWith('/'+meta.clips['idle-authored-1'].file)));
 });
 test('ultimate plays its nine authored phases and hides the body in the two vanish gaps',async()=>{
  const h=harness();h.setTime(1);

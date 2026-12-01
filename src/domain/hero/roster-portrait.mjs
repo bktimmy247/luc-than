@@ -12,7 +12,7 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/be-an/avatar.webp':[54,45,9], // Re-measured 2026-10-24 on the current 1056x672 avatar with a 1% grid: eye centre (54,45), cheek-to-cheek ~9%. The previous 23 made the card show her whole body tiny (owner: "từ bé An trở đi ảnh đại diện không đúng khuôn khổ").
   'assets/characters/khaos/avatar.webp':[71,58,17], // Measured 2026-10-19 on 512px avatar: blindfold centre (364,298), cheek width ~86px. Authored blindfold; do not paint eyes.
   'assets/characters/co-nuong/avatar.webp':[58,33,17],
-  'assets/characters/tich-dao/roster-open-eyes.webp':[50,27,22], // Re-measured 2026-11-28 on the Hồ Nương full-body idle (480x440 cell, figure spans 3-100% height): image top on the card top keeps the head and the whole upper body in frame.
+  'assets/characters/tich-dao/roster-open-eyes-*.webp':[50,27,22], // Re-measured 2026-11-28 on the Hồ Nương full-body idle (480x440 cell, figure spans 3-100% height): image top on the card top keeps the head and the whole upper body in frame.
   'assets/heroes-concept/crops/duelist-00.png':[71,21,13],
   'assets/heroes-concept/crops/guardian-00.png':[58,23,13],
   'assets/heroes-concept/crops/healer-00.png':[59,19,12],
@@ -84,11 +84,12 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
 export function rosterPortraitLandmark(source) {
   if (!source) return null;
   return ROSTER_PORTRAIT_LANDMARKS[source] ||
-    ROSTER_PORTRAIT_LANDMARKS[String(source).replace(/portrait-[0-9a-f]+\.webp$/, 'portrait-*.webp')] || null;
+    ROSTER_PORTRAIT_LANDMARKS[String(source).replace(/portrait-[0-9a-f]+\.webp$/, 'portrait-*.webp')] ||
+    ROSTER_PORTRAIT_LANDMARKS[String(source).replace(/-[0-9a-f]{8}\.webp$/, '-*.webp')] || null;
 }
 
 export function rosterPortraitSource(id, source) {
-  return id === 'tich_dao' ? 'assets/characters/tich-dao/roster-open-eyes.webp' : source;
+  return id === 'tich_dao' ? '__TICH_DAO_ROSTER_PORTRAIT__' : source;
 }
 
 export function rosterPortraitStyle(source) {

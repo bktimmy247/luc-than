@@ -100,12 +100,16 @@ const pages = Math.ceil(frames / PAGE_FRAMES);
 for (let p = 0; p < pages; p++) {
   const slice = framed.slice(p * PAGE_FRAMES, (p + 1) * PAGE_FRAMES);
   const rows = Math.ceil(slice.length / PAGE_COLS);
-  await sharp({create:{width:PAGE_COLS * CELL_W, height:rows * CELL_H, channels:4, background:{r:0, g:0, b:0, alpha:0}}})
+  // Content-hashed name: /assets is immutable for a year, so a reused name would keep
+  // serving the retired Tich Dao art from the player's cache.
+  const pageBuf = await sharp({create:{width:PAGE_COLS * CELL_W, height:rows * CELL_H, channels:4, background:{r:0, g:0, b:0, alpha:0}}})
     .composite(slice.map((input, i) => ({input, left:(i % PAGE_COLS) * CELL_W, top:Math.floor(i / PAGE_COLS) * CELL_H})))
     .webp({quality:90, alphaQuality:100, effort:5})
-    .toFile(join(dir, 'idle-authored-' + p + '.webp'));
+    .toBuffer();
+  const pageFile = 'idle-a' + p + '-' + createHash('sha256').update(pageBuf).digest('hex').slice(0, 8) + '.webp';
+  writeFileSync(join(dir, pageFile), pageBuf);
   meta.clips['idle-authored-' + p] = {
-    file:'idle-authored-' + p + '.webp', cols:PAGE_COLS, rows, frames:slice.length,
+    file:pageFile, cols:PAGE_COLS, rows, frames:slice.length,
     cellW:CELL_W, cellH:CELL_H,
     durationMs:round3(slice.reduce((sum, _, i) => sum + idleDurations[p * PAGE_FRAMES + i], 0)),
     frameDurationsMs:idleDurations.slice(p * PAGE_FRAMES, (p + 1) * PAGE_FRAMES),
@@ -117,8 +121,13 @@ for (const key of Object.keys(meta.clips)) {
   if (key.startsWith('idle-authored-') && Number(key.slice('idle-authored-'.length)) >= pages) delete meta.clips[key];
 }
 
-await sharp(framed[0]).webp({quality:90, alphaQuality:100, effort:5}).toFile(join(dir, 'standing.webp'));
-await sharp(framed[0]).trim({threshold:ALPHA_MIN}).webp({quality:92, alphaQuality:100, effort:5}).toFile(join(dir, 'avatar.webp'));
+const standingBuf = await sharp(framed[0]).webp({quality:90, alphaQuality:100, effort:5}).toBuffer();
+const standingFile = 'standing-' + createHash('sha256').update(standingBuf).digest('hex').slice(0, 8) + '.webp';
+writeFileSync(join(dir, standingFile), standingBuf);
+const avatarBuf = await sharp(framed[0]).trim({threshold:ALPHA_MIN}).webp({quality:92, alphaQuality:100, effort:5}).toBuffer();
+const avatarFile = 'avatar-' + createHash('sha256').update(avatarBuf).digest('hex').slice(0, 8) + '.webp';
+writeFileSync(join(dir, avatarFile), avatarBuf);
+meta.clips.standing = { ...(meta.clips.standing || {}), file: standingFile };
 
 meta.idleVisual = {
   ...meta.idleVisual,
@@ -130,7 +139,7 @@ meta.idleVisual = {
   frameDurationsMs:[...idleDurations],
   pageFrames:PAGE_FRAMES, pages, cols:PAGE_COLS, cellW:CELL_W, cellH:CELL_H, pivot:'bottom-center',
   contentOffset:[Math.max(offsetX, 0), offsetY], contentSize:[Math.min(drawW, CELL_W), drawH],
-  avatar:'avatar.webp', avatarFrame:0,
+  avatar:avatarFile, avatarFrame:0, files:Array.from({length:pages},(_,i)=>meta.clips['idle-authored-'+i].file),
   fitPolicy:'one uniform scale of the shared content box into the 480x440 cell, centred horizontally, foot on the cell bottom (440)'
 };
 delete meta.idleVisual.loop;
@@ -138,13 +147,12 @@ delete meta.idleVisual.avatarFileSha256;
 delete meta.idleVisual.runtimeArtifactSha256;
 
 const artifacts = {};
-for (const file of ['basic.webp', 'ultimate.webp', 'hit.webp', 'run.webp', 'fall-die.webp', 'standing.webp', 'avatar.webp',
-  ...Array.from({length:pages}, (_, i) => 'idle-authored-' + i + '.webp')]) {
+for (const file of [standingFile, avatarFile, ...Array.from({length:pages}, (_, i) => meta.clips['idle-authored-' + i].file)]) {
   artifacts[file] = sha256(join(dir, file));
 }
 meta.idleVisual.runtimeArtifactSha256 = artifacts;
-meta.idleVisual.avatarFileSha256 = artifacts['avatar.webp'];
+meta.idleVisual.avatarFileSha256 = artifacts[avatarFile];
 
 writeFileSync(metaPath, JSON.stringify(meta, null, 1) + '\n');
 console.log('ho-nuong idle: ' + frames + ' frames -> ' + pages + ' page(s); content ' + boxW + 'x' + boxH +
-  ' -> ' + drawW + 'x' + drawH + ' at ' + offsetX + ',' + offsetY + '; avatar ' + artifacts['avatar.webp'].slice(0, 12));
+  ' -> ' + drawW + 'x' + drawH + ' at ' + offsetX + ',' + offsetY + '; avatar ' + artifacts[avatarFile].slice(0, 12));

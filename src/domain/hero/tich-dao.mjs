@@ -6,7 +6,7 @@ export const TICH_DAO_HERO=Object.freeze({
  name:'Hồ Nương',fullName:'Ảnh Sát Song Kiếm — Hồ Nương',rarity:'S+',element: 'soul', elementName: 'Hỏa',role:'duelist',recommendedSlots:[0,1,2],weapon:'Song Đao',
  profileVersion:'tich-dao/2026-10-16-locked-kit',gender:'Nữ',age:'Thanh niên',
  introduction:'Nữ sát thủ song kiếm: luồn qua tuyến trước, thoắt hiện cạnh hàng sau đặt dấu Hoa Ấn, rồi kích nổ bằng Tam Ảnh Đoạt Mệnh.',
- art:{status:'canvas-sprite-runtime-review',portrait:'assets/characters/tich-dao/avatar.webp',card:'assets/characters/tich-dao/avatar.webp',hudIcon:'assets/characters/tich-dao/avatar.webp',atlas:'assets/characters/tich-dao/basic.webp',pending:['avatar.webp cắt từ frame 0 của detail Hồ Nương (pack 20261127-192239)','chưa có SFX authored cho basic/ultimate/hit']},
+ art:{status:'canvas-sprite-runtime-review',portrait:'assets/characters/tich-dao/avatar-cadfac9c.webp',card:'assets/characters/tich-dao/avatar-cadfac9c.webp',hudIcon:'assets/characters/tich-dao/avatar-cadfac9c.webp',atlas:'assets/characters/tich-dao/idle-0-fb32721c.webp',pending:['avatar.webp cắt từ frame 0 của detail Hồ Nương (pack 20261127-192239)','chưa có SFX authored cho basic/ultimate/hit']},
  iconId:'splus.tich_dao.ultimate',passiveName:'Hoa Ấn',
  passive:{id:'tich_dao.passive',name:'Hoa Ấn',description:'Đòn chém của Hồ Nương đặt 1 dấu Hoa Ấn lên mục tiêu (tối đa 3 dấu). Dấu cộng sát thương chiêu thức và bị Tam Ảnh Đoạt Mệnh tiêu thụ.',target:'Địch',effects:['Chém đặt 1 dấu Hoa Ấn','Tối đa 3 dấu'],rules:{maxMarks:3},cost:0,cooldown:0},
  actions:{basic:{id:'tich_dao.basic',name:'Ảnh Bộ',description:'Lướt xuyên tuyến trước, thoắt hiện cạnh địch hàng sau xa nhất, chém một nhát và đặt 1 dấu Hoa Ấn.',target:'Một địch (hàng sau xa nhất)',cost:0,cooldown:0},
