@@ -36,7 +36,7 @@ function drawOwnerDinhAttack(context,image,frame,actor,target){
 }
 function ownerRefreshSoundEvent(actor,action){
  const id=String(actor?.sourceId||actor?.sourceHeroId||actor?.id||'');
- if(id==='dinh_loi')return 'dinh-loi-'+(action==='ultimate'?'ultimate':action==='skill'?'skill':'atk');
+ if(id==='dinh_loi')return action==='ultimate'?'dinh-loi-ultimate':action==='basic'?'dinh-loi-atk':null;
  if(['thay_mo','thay-mo','hero_thay_mo'].includes(id)&&action==='ultimate')return 'thay-mo-ultimate';
  return null;
 }

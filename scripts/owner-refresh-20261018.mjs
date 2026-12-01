@@ -13,13 +13,11 @@ export function pickSourceFrame(clip,index,count,range=[0,1]){
 export function makeReplacementPlan(){
  const plan=[],d='assets/characters/dinh-loi/',t='assets/characters/thay-mo/';
  const add=(output,source,extra={})=>plan.push({output,source,count:64,cols:8,w:480,h:270,pad:0,...extra});
- for(const [file,key] of Object.entries({'idle-atlas':'idle','run-atlas':'run','hit-atlas':'hit','fall-atlas':'fall-die','basic-cast-atlas':'atk','skill1-cast-atlas':'ultimate','ultimate-cast-atlas':'ultimate'}))
-  add(d+file+'.png','dinh-'+key,{character:true,pivot:265,foot:258,body:233,...(key==='atk'?{releaseAtMs:1550,releaseSourceFrame:9}:key==='ultimate'?{releaseAtMs:file==='skill1-cast-atlas'?1500:1250,releaseSourceFrame:13}:{})});
+ for(const [file,key] of Object.entries({'idle-atlas':'idle','run-atlas':'run','hit-atlas':'hit','fall-atlas':'fall-die','basic-cast-atlas':'atk','ultimate-cast-atlas':'ultimate'}))
+  add(d+file+'.png','dinh-'+key,{character:true,pivot:265,foot:258,body:233,...(key==='atk'?{releaseAtMs:1550,releaseSourceFrame:9}:key==='ultimate'?{releaseAtMs:1250,releaseSourceFrame:13}:{})});
  // Split one supplied continuous VFX across the existing release/contact phases.
  add(d+'basic-projectile-atlas.png','dinh-fx-vfx-atk',{range:[0,650/1450]});
  add(d+'basic-impact-atlas.png','dinh-fx-vfx-atk',{range:[650/1450,1]});
- add(d+'skill1-wave-atlas.png','dinh-fx-vfx-atk',{range:[0,700/1600]});
- add(d+'skill1-impact-atlas.png','dinh-fx-vfx-atk',{range:[700/1600,1]});
  add(d+'skill1-shield-atlas.png','dinh-shield');
  add(d+'ultimate-vfx-atlas.png','dinh-fx-vfx-ultimate',{range:[0,1900/2750]});
  add(d+'ultimate-impact-atlas.png','dinh-fx-vfx-ultimate',{range:[1900/2750,1]});
@@ -116,9 +114,8 @@ export function patchOwnerRefresh(input,kind){
   function dinhLoiImage(key){`);
   s=once(s,'const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;',
    'const protectedAlly=ownerDinhProtectedAlly(actor,target,friends);');
-  s=patchDinhOpening(s);
   const attackStart=s.indexOf('    if(fx.kind==="basicProjectile"&&target)');
-  const attackEnd=s.indexOf('    else if(fx.kind==="skill1Wave"',attackStart);
+  const attackEnd=s.indexOf('    else if(fx.kind==="ultimateVfx"',attackStart);
   if(attackStart<0||attackEnd<0)throw new Error('Owner ATK phase owner missing');
   s=s.slice(0,attackStart)+`    if((fx.kind==="basicProjectile"||fx.kind==="basicImpact")&&target)drawOwnerDinhAttack(context,DINH_LOI_IMAGES[fx.kind],frame,actor,target);
 `+s.slice(attackEnd);
@@ -167,7 +164,7 @@ export function fingerprintOwnerAssets(root,paths){
  const out=join(root,'dist'),mapping={};
  paths=paths||[...makeReplacementPlan().map(p=>p.output),
   'assets/characters/dinh-loi/campaign-lite/idle-atlas.webp',
-  ...['atk','skill','ultimate'].map(k=>'assets/audio/sfx/dinh-loi/'+k+'.m4a'),
+  ...['atk','ultimate'].map(k=>'assets/audio/sfx/dinh-loi/'+k+'.m4a'),
   'assets/audio/sfx/thay-mo/ultimate.m4a'];
  for(const source of paths){
   if(!existsSync(join(out,source)))throw new Error('Owner asset missing: '+source);

@@ -1386,7 +1386,7 @@ export function createSplusMechanics(options={}) {
     if(action!=='basic'&&['guardian','striker','duelist','ranger'].includes(def(u)?.role)&&statuses(u).some(s=>s.type==='disarm'&&s.weaponSkills))return false;
     if(melee(u)&&statuses(u).some(s=>s.type==='root'&&s.blocksMelee))return false;
     if(action!=='basic'&&(has(u,'silence')||has(u,'hardSilence')||legacyEffects(u).some(s=>s.type==='silence'||s.type==='hardSilence')))return false;
-    if((['ky_van','tieu_phong','tich_dao','hong_thuong','be_an'].includes(key(u))||AUTHORED_KITS[key(u)])&&action==='skill')return false;
+    if((['ky_van','tieu_phong','tich_dao','hong_thuong','be_an','dinh_loi'].includes(key(u))||AUTHORED_KITS[key(u)])&&action==='skill')return false;
     const cost=actionCost(u,action);
     return u.energy>=cost&&n(u.splus.cooldowns[action])<=round;
   }

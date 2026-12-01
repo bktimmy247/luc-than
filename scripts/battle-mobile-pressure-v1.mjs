@@ -25,8 +25,7 @@ export const DINH_LOI_MOBILE_SOURCES=Object.freeze([
   'assets/characters/dinh-loi/idle-atlas.png','assets/characters/dinh-loi/run-atlas.png',
   'assets/characters/dinh-loi/hit-atlas.png','assets/characters/dinh-loi/fall-atlas.png',
   'assets/characters/dinh-loi/basic-cast-atlas.png','assets/characters/dinh-loi/basic-projectile-atlas.png',
-  'assets/characters/dinh-loi/basic-impact-atlas.png','assets/characters/dinh-loi/skill1-cast-atlas.png',
-  'assets/characters/dinh-loi/skill1-wave-atlas.png','assets/characters/dinh-loi/skill1-impact-atlas.png',
+  'assets/characters/dinh-loi/basic-impact-atlas.png',
   'assets/characters/dinh-loi/skill1-shield-atlas.png','assets/characters/dinh-loi/ultimate-cast-atlas.png',
   'assets/characters/dinh-loi/ultimate-vfx-atlas.png','assets/characters/dinh-loi/ultimate-impact-atlas.png'
 ]);
@@ -185,7 +184,7 @@ export function patchBattleMobilePressure(input,variants={}){
   }`;
   html=replaceOne(html,oldShield,newShield,'lazy Dinh Loi shield');
   html=replaceOne(html,"context.shadowBlur = (attacking || skill1 || ultimate) ? 12 : 5;","context.shadowBlur = (attacking || skill1 || ultimate) ? 12 : 5;","Ong Pho actor shadow");
-  html=replaceOne(html,"context.shadowBlur=[\"attack\",\"skill1\",\"ultimate\"].includes(key)?14:5;","context.shadowBlur=[\"attack\",\"skill1\",\"ultimate\"].includes(key)?14:5;","Dinh Loi actor shadow");
+  html=replaceOne(html,"context.shadowBlur=[\"attack\",\"ultimate\"].includes(key)?14:5;","context.shadowBlur=[\"attack\",\"ultimate\"].includes(key)?14:5;","Dinh Loi actor shadow");
   html=replaceOne(html,"context.shadowBlur=[\"attack\",\"skill1\",\"ultimate\"].includes(key)?15:5;","context.shadowBlur=[\"attack\",\"skill1\",\"ultimate\"].includes(key)?15:5;","Luc Anh actor shadow");
   html=replaceOne(html,"context.shadowBlur = 8 + strike * 16;","context.shadowBlur = 8 + strike * 16;","generic actor shadow");
   const sharedActorShadow="context.shadowBlur=['attack','ultimate'].includes(key)?14:5;";

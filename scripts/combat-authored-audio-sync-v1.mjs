@@ -35,9 +35,6 @@ replaceOne(
 replaceOne('setUnitState(actor,"attack",DINH_LOI_ACTION_MS);playActionSound(actor,action);',
   'setUnitState(actor,"attack",DINH_LOI_ACTION_MS);void __hvScheduleAuthoredSfx(actor,action,performance.now()+1550,"release:first-projectile",phase1ActionId,__hvActionAssets?.signal||null,"onset");',
   'dinh-loi-basic');
-replaceOne('setUnitState(actor,"skill1",DINH_LOI_ACTION_MS);playActionSound(actor,action);',
-  'setUnitState(actor,"skill1",DINH_LOI_ACTION_MS);void __hvScheduleAuthoredSfx(actor,action,performance.now()+1500,"release:first-wave",phase1ActionId,__hvActionAssets?.signal||null,"onset");',
-  'dinh-loi-skill');
 replaceOne('setUnitState(actor,"ultimate",DINH_LOI_ACTION_MS);playActionSound(actor,action);',
   'setUnitState(actor,"ultimate",DINH_LOI_ACTION_MS);void __hvScheduleAuthoredSfx(actor,action,performance.now()+1250,"release:first-vfx",phase1ActionId,__hvActionAssets?.signal||null,"onset");',
   'dinh-loi-ultimate');

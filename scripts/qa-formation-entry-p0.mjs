@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { startBrowser } from './qa-battle-readiness-browser.mjs';
+import { startBrowser, waitBootReady, enterCampaignScene } from './qa-battle-readiness-browser.mjs';
 
 const browser=await startBrowser();
 const out=resolve(process.env.HV_ENTRY_EVIDENCE_DIR||'evidence/formation-entry');
@@ -17,13 +17,14 @@ async function ensureHost(page){
     await page.click('#hvLoginContinue');
     await page.wait('document.getElementById("hvLoginRoot").hidden',15000);
   }
+  // Wait for the post-login boot loader to clear before touching the hub.
+  await waitBootReady(page);
   await page.wait('!!document.querySelector("#hubScreen [data-art-go=campaign]")',10000);
 }
 
 async function launchBattle(page,run,name,cycle){
   await ensureHost(page);
-  await page.click('#hubScreen [data-art-go="campaign"]');
-  await page.wait('document.querySelector("[data-scene-action=prepare]") && !document.getElementById("hvCampaignScene").hidden',15000);
+  await enterCampaignScene(page);
   await page.click('#hvCampaignScene [data-hv-afk-challenge]');
   await page.wait('!document.querySelector(".cs-prepare").hidden',15000);
   const prep=name+'-'+cycle+'-prepare.png';await page.screenshot(join(out,prep));run.screenshots.push(prep);

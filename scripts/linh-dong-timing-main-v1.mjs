@@ -267,7 +267,7 @@ export function patchLinhDongBattle(input) {
   // before inserting the canonical marker-driven branch below.
   html = html.slice(0, legacyActionStart) + html.slice(legacyActionEnd);
   const legacyResolveStart = html.indexOf('    if(isLinhDong(actor)&&action==="skill"){');
-  const legacyResolveEnd = html.indexOf('    if(isDinhLoi(actor)&&action==="skill"){', legacyResolveStart);
+  const legacyResolveEnd = html.indexOf('    if(isDinhLoi(actor)&&action==="ultimate"){', legacyResolveStart);
   if (legacyResolveStart < 0 || legacyResolveEnd <= legacyResolveStart) throw new Error('Linh Đồng legacy resolve branches missing');
   // Legacy Skill 1/Ultimate domain branches are removed as well: aliases are
   // normalized before performAction, so only canonical ATK/Ultimate resolve.

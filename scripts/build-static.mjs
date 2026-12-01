@@ -27,7 +27,7 @@ for (const entry of entries) {
   if (!existsSync(src)) continue;
   const dest = join(out, entry);
   const stats = statSync(src);
-  if (stats.isDirectory()) cpSync(src, dest, { recursive: true });
+  if (stats.isDirectory()) cpSync(src, dest, { recursive: true, filter: path => !/(?:^|[\\/])assets[\\/]characters[\\/]dinh-loi[\\/](?:mobile[\\/])?skill1-(?:cast|wave|impact)-atlas\.png$/i.test(path) && !/(?:^|[\\/])assets[\\/]audio[\\/]sfx[\\/]dinh-loi[\\/]skill\.(?:m4a|wav|mp3)$/i.test(path) });
   else { mkdirSync(join(dest, '..'), { recursive: true }); copyFileSync(src, dest); }
 }
 

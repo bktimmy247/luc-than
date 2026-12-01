@@ -11,7 +11,7 @@ const HERO_SPECS = [
     id: 'qa-luc-anh',
     sourceId: 'luc_anh',
     name: 'Lục Ảnh',
-    force: action => `void __HON_VIET__.qaForceLucAnhAction(${JSON.stringify(action)});true`,
+    force: 'qaForceLucAnhAction',
     assets: keys => `__HON_VIET__.getLucAnhAuthoredAssets(${JSON.stringify(keys)})`,
     actionAssets: {
       basic: ['idle','run','attack','basicProjectile','basicImpact'],
@@ -25,21 +25,20 @@ const HERO_SPECS = [
     id: 'qa-dinh-loi',
     sourceId: 'dinh_loi',
     name: 'Đình Lôi',
-    force: action => `void __HON_VIET__.qaForceDinhLoiAction(${JSON.stringify(action)});true`,
+    force: 'qaForceDinhLoiAction',
     assets: keys => `__HON_VIET__.getDinhLoiAssets(${JSON.stringify(keys)})`,
     actionAssets: {
       basic: ['idle','run','attack','basicProjectile','basicImpact'],
-      skill: ['idle','skill1','skill1Wave','skill1Impact','skill1Shield'],
-      ultimate: ['idle','ultimate','ultimateVfx','ultimateImpact']
+      ultimate: ['idle','ultimate','ultimateVfx','ultimateImpact','skill1Shield']
     },
-    required: ['idle','run','attack','skill1','ultimate','basicProjectile','basicImpact','skill1Wave','skill1Impact','skill1Shield','ultimateVfx','ultimateImpact']
+    required: ['idle','run','attack','ultimate','basicProjectile','basicImpact','skill1Shield','ultimateVfx','ultimateImpact']
   },
   {
     key: 'ong-pho',
     id: 'ong-pho-gif-test',
     sourceId: 'ong_hang_pho',
     name: 'Ông Phở',
-    force: action => `__HON_VIET__.qaForceOngPhoAction(${JSON.stringify(action)})`,
+    force: 'qaForceOngPhoAction',
     assets: keys => `__HON_VIET__.getOngPhoAuthoredAssets(${JSON.stringify(keys)})`,
     actionAssets: {
       basic: ['idle','attack'],
@@ -91,6 +90,41 @@ function battleConfig() {
 
 const unitExpr = id => `__HON_VIET__.getUnits().find(u=>u.id===${JSON.stringify(id)})`;
 
+// The battle keeps its own turn queue running: enemy turns start themselves and
+// each resolved action hands the slot to the next unit. Forcing a QA action while
+// another one is in flight used to make performAction bail out (state.locked) so
+// the trace we measured belonged to the natural turn that stole the slot. Force
+// only from a player-decision point and read the effect inside the same CDP call,
+// so the snapshot is atomic with the action's own action:complete.
+const captureExpr = (spec, action) => `(async()=>{
+  const snap=()=>__HON_VIET__.getUnits().map(u=>({id:String(u.id),team:u.team,hp:Number(u.hp||0),shield:Number(u.shield||0),maxHp:Number(u.maxHp||0),x:u.x,y:u.y,baseX:u.baseX,baseY:u.baseY,state:u.state,statuses:(u.statuses||[]).map(s=>({type:s.type,turns:s.turns,sourceHeroId:s.sourceHeroId||null}))}));
+  const before=snap();
+  const begin=__HV_BATTLE_PHASE1_TRACE.events().length;
+  const forced=await __HON_VIET__.${spec.force}(${JSON.stringify(action)});
+  if(!forced)return {forced:false,resolved:false};
+  const suffix=${JSON.stringify(':'+spec.id+':'+action)};
+  const end=Date.now()+25000;let complete=null;
+  while(Date.now()<end){
+    complete=__HV_BATTLE_PHASE1_TRACE.events().slice(begin).find(e=>e.type==='action:complete'&&String(e.actionId||'').endsWith(suffix));
+    if(complete)break;
+    await new Promise(r=>setTimeout(r,25));
+  }
+  if(!complete)return {forced:true,resolved:false};
+  const idleEnd=Date.now()+12000;
+  while(Date.now()<idleEnd){const u=__HON_VIET__.getUnits().find(u=>u.id===${JSON.stringify(spec.id)});if(u&&u.state==='idle'&&Math.hypot(u.x-u.baseX,u.y-u.baseY)<=2)break;await new Promise(r=>setTimeout(r,25));}
+  const actor=__HON_VIET__.getUnits().find(u=>u.id===${JSON.stringify(spec.id)});
+  if(!actor||actor.state!=='idle'||Math.hypot(actor.x-actor.baseX,actor.y-actor.baseY)>2)return {forced:true,resolved:false};
+  return {forced:true,resolved:true,actionId:complete.actionId,before,after:snap(),trace:__HV_BATTLE_PHASE1_TRACE.events().filter(e=>e.actionId===complete.actionId).map(e=>({type:e.type,marker:e.marker||null,actionId:e.actionId}))};
+})()`;
+
+async function forceAuthoredAction(page, spec, action) {
+  await page.wait('(()=>{const s=__HON_VIET__.getState();return s.mode==="battle"&&s.locked===false})()', 12000);
+  const captured = await page.evaluate(captureExpr(spec, action));
+  if (!captured?.forced) throw new Error(spec.name + ' ' + action + ' QA trigger rejected');
+  if (!captured.resolved) throw new Error(spec.name + ' ' + action + ' never resolved as the forced action');
+  return captured;
+}
+
 async function runViewport(browser, out, name, width, height, dpr) {
   const page = await browser.page(width,height,dpr);
   const run = { name,width,height,dpr,heroes:{},screenshots:[],errors:[] };
@@ -113,15 +147,9 @@ async function runViewport(browser, out, name, width, height, dpr) {
       run.heroes[spec.key] = item;
       await page.wait(`!!${unitExpr(spec.id)} && ${unitExpr(spec.id)}.hp>0`);
 
-      for (const action of ['basic','skill','ultimate']) {
+      for (const action of Object.keys(spec.actionAssets)) {
         const row = { action };
         item.actions[action] = row;
-        const beforeCount = await page.evaluate('__HV_BATTLE_PHASE1_TRACE.events().length');
-        const before = await page.evaluate(unitExpr(spec.id));
-        row.before = before;
-        row.beforeUnits = await page.evaluate('__HON_VIET__.getUnits()');
-        row.enemyHpBefore = row.beforeUnits.filter(u=>u.team==='enemy').reduce((sum,u)=>sum+Number(u.hp||0),0);
-        row.playerShieldBefore = row.beforeUnits.filter(u=>u.team==='player').reduce((sum,u)=>sum+Number(u.shield||0),0);
 
         row.requiredAssets = spec.actionAssets[action];
         row.assets = {};
@@ -134,29 +162,48 @@ async function runViewport(browser, out, name, width, height, dpr) {
         }
         row.assetReady = row.requiredAssets.every(key=>row.assets[key]===true);
 
-        const triggered = await page.evaluate(spec.force(action));
-        if (!triggered) throw new Error(spec.name+' '+action+' QA trigger returned false');
-
-        await page.wait(`__HV_BATTLE_PHASE1_TRACE.events().slice(${beforeCount}).some(e=>e.type==="action:start"&&e.actorId===${JSON.stringify(spec.id)})`,12000);
-        row.actionId = await page.evaluate(`(()=>{const rows=__HV_BATTLE_PHASE1_TRACE.events().slice(${beforeCount}).filter(e=>e.type==="action:start"&&e.actorId===${JSON.stringify(spec.id)});return rows.at(-1)?.actionId||"";})()`);
-
-        const expectedState = EXPECTED_STATE[action];
-        await page.wait(`(()=>{const u=${unitExpr(spec.id)};return !!u && (u.state===${JSON.stringify(expectedState)} || __HV_BATTLE_PHASE1_TRACE.events().some(e=>e.actionId===${JSON.stringify(row.actionId)}&&e.type==="marker:impact"));})()`,15000);
-        row.active = await page.evaluate(`({unit:${unitExpr(spec.id)},effects:__HON_VIET__.getEffects(),trace:__HV_BATTLE_PHASE1_TRACE.events().filter(e=>e.actionId===${JSON.stringify(row.actionId)})})`);
+        const captured = await forceAuthoredAction(page, spec, action);
+        row.actionId = captured.actionId;
+        row.trace = captured.trace;
+        row.beforeUnits = captured.before;
+        row.afterUnits = captured.after;
+        const unitIn = (units,id) => units.find(u=>u.id===id);
+        row.before = unitIn(captured.before, spec.id);
+        row.after = unitIn(captured.after, spec.id);
+        row.active = { trace: row.trace };
+        const total = (units, team, field) => units.filter(u=>u.team===team).reduce((sum,u)=>sum+Number(u[field]||0),0);
+        row.enemyHpBefore = total(captured.before,'enemy','hp');
+        row.enemyHpAfter = total(captured.after,'enemy','hp');
+        row.playerShieldBefore = total(captured.before,'player','shield');
+        row.playerShieldAfter = total(captured.after,'player','shield');
         const shot=name+'-'+spec.key+'-'+action+'.png';
         await page.screenshot(resolve(out,shot));
         run.screenshots.push(shot);item.screenshots.push(shot);
 
-        await page.wait(`__HV_BATTLE_PHASE1_TRACE.events().some(e=>e.type==="action:complete"&&e.actionId===${JSON.stringify(row.actionId)})`,25000);
-        await page.wait(`(()=>{const u=${unitExpr(spec.id)};return !!u && u.hp>0 && Math.hypot(u.x-u.baseX,u.y-u.baseY)<=2;})()`,12000);
-        row.after = await page.evaluate(unitExpr(spec.id));
-        row.afterUnits = await page.evaluate('__HON_VIET__.getUnits()');
-        row.enemyHpAfter = row.afterUnits.filter(u=>u.team==='enemy').reduce((sum,u)=>sum+Number(u.hp||0),0);
-        row.playerShieldAfter = row.afterUnits.filter(u=>u.team==='player').reduce((sum,u)=>sum+Number(u.shield||0),0);
-        row.trace = await page.evaluate(`__HV_BATTLE_PHASE1_TRACE.events().filter(e=>e.actionId===${JSON.stringify(row.actionId)})`);
-        row.effectResolved = spec.key==='dinh-loi' && action==='skill'
-          ? row.playerShieldAfter > row.playerShieldBefore
-          : row.enemyHpAfter < row.enemyHpBefore;
+        // Damage can be fully absorbed by a shield and Đình Lôi's skill shield is
+        // max()-based (it never stacks), so hp/shield net totals cannot prove the
+        // action resolved. Assert the mechanics the action actually promises:
+        //  - damage actions: enemy effective HP (hp+shield) must drop;
+        //  - Đình Lôi skill: every recipient must end on the exact max() shield and
+        //    carry the skill's own guard status.
+        if (spec.key==='dinh-loi' && (action==='basic' || action==='ultimate')) {
+          const livingPlayers = captured.before.filter(u=>u.team==='player'&&u.hp>0)
+            .sort((a,b)=>(a.hp/a.maxHp)-(b.hp/b.maxHp));
+          const protectedAlly = livingPlayers[0] || row.before;
+          const recipientIds = action==='ultimate' ? livingPlayers.map(u=>u.id) : [...new Set([spec.id, protectedAlly.id])];
+          row.recipients = recipientIds.map(id=>{
+            const b = unitIn(captured.before,id), a = unitIn(captured.after,id);
+            const expectedShield = Math.max(Number(b?.shield||0), Math.round(Number(b?.maxHp||0)*(action==='ultimate'?0.28:0.20)));
+            const guard = (a?.statuses||[]).some(s=>s.type==='guard'&&s.sourceHeroId==='dinh_loi');
+            return { id, shieldBefore:b?.shield??null, shieldAfter:a?.shield??null, expectedShield, guard };
+          });
+          row.effectResolved = row.recipients.every(r=>r.guard && r.shieldAfter===r.expectedShield);
+        } else {
+          row.enemyEffectiveHpBefore = total(captured.before,'enemy','hp') + total(captured.before,'enemy','shield');
+          row.enemyEffectiveHpAfter = total(captured.after,'enemy','hp') + total(captured.after,'enemy','shield');
+          row.effectResolved = row.enemyEffectiveHpAfter < row.enemyEffectiveHpBefore;
+        }
+        const backAtSlot = row.after && Math.hypot(row.after.x-row.after.baseX,row.after.y-row.after.baseY)<=2;
         row.ok =
           row.actionId.length>0 &&
           row.trace.some(e=>e.type==='action:start') &&
@@ -164,7 +211,7 @@ async function runViewport(browser, out, name, width, height, dpr) {
           row.trace.some(e=>e.type==='action:complete') &&
           row.assetReady &&
           row.effectResolved &&
-          Math.hypot(row.after.x-row.after.baseX,row.after.y-row.after.baseY)<=2 &&
+          backAtSlot &&
           row.after.hp>0;
         if (!row.ok) throw new Error(spec.name+' '+action+' action/impact/return acceptance failed');
         await sleep(120);

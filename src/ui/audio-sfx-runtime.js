@@ -14,7 +14,6 @@
 'ulti-name':'ui/ulti-name.wav',  // tên tuyệt kỹ hiện ra (owner 2026-10-24)
     'co-nuong-pierce':'co-nuong/pierce.wav',
     'dinh-loi-atk':'dinh-loi/atk.m4a',
-    'dinh-loi-skill':'dinh-loi/skill.m4a',
     'dinh-loi-ultimate':'dinh-loi/ultimate.m4a',
     'thay-mo-ultimate':'thay-mo/ultimate.m4a',
     'co-nuong-atk':'co-nuong/tm_shyy_c.wav',

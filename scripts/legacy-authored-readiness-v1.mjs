@@ -32,7 +32,7 @@ const runtime=`
         return keys.map(key=>{const a=__hvLucAnhAsset(key),m=a.m,s=a.scale||1;return {key:'luc-anh:'+key,bytes:(a.mobile?.width||LUC_ANH_COLS*m.w*s)*(a.mobile?.height||Math.ceil(m.frames/LUC_ANH_COLS)*m.h*s)*4,image:()=>LUC_ANH_IMAGES[key]};});
       }
       if(isDinhLoi(actor)){
-        const keys=action==='ultimate'?['ultimate','ultimateVfx','ultimateImpact']:action==='skill'?['skill1','skill1Wave','skill1Impact']:['attack','basicProjectile','basicImpact'];
+        const keys=action==='ultimate'?['ultimate','ultimateVfx','ultimateImpact']:['attack','basicProjectile','basicImpact'];
         return keys.map(key=>({key:'dinh-loi:'+key,bytes:DINH_LOI_CLIPS[key].atlasWidth*DINH_LOI_CLIPS[key].atlasHeight*4,image:()=>DINH_LOI_IMAGES[key]}));
       }
       if(isOngPho(actor))return [{image:action==='ultimate'?ONG_PHO_ULTIMATE_IMAGE:action==='skill'?ONG_PHO_SKILL1_IMAGE:ONG_PHO_ATTACK_IMAGE}];
