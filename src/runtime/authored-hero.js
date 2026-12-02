@@ -90,7 +90,17 @@ function authoredPlay(cue,signal,speed){
 function authoredHeroFallMs(u){const d=authoredDef(u),c=d?.clips['fall-die'];return c?c.durationMs/Math.max(1,Number(d.battle.reactions?.tempo)||2):1600;}
 function authoredBodyFrame(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
- const progress=elapsed/(c.durationMs||1);
+ let progress=elapsed/(c.durationMs||1);
+ // Owner 30/11/2026 (Hoả Tinh Lân): with a VFX clock the fixed phase squeezes the
+ // post-release frames (rate ~2.07x at x1), so the punch-down and the explosion tail
+ // flashed by in ~110ms while the lead-in crawled at 279ms — 6 of 18 frames never
+ // landed. Stretch the ULTIMATE clip uniformly across the motion's own wall time
+ // instead: every frame keeps an equal share, all 18 always play, and the hit/shake
+ // markers (mapped by the same clock) stay on the punch frame.
+ if(m.kind==='ultimate'&&m.clock&&typeof vfxClockWall==='function'&&Number.isFinite(c.durationMs)){
+  const total=vfxClockWall(m.clock,c.durationMs);
+  if(Number.isFinite(total)&&total>1)progress=vfxClockWall(m.clock,Math.min(elapsed,c.durationMs))/total;
+ }
  const frame=Math.min(c.frames-1,Math.floor(progress*c.frames));
  const basic=def.battle.actions?.basic,hover=basic?.hover,last=hover?.lastFrame;
  if(m.kind==='basic'&&Number.isInteger(hover?.afterReleaseFrame)&&elapsed>=basic.release){
