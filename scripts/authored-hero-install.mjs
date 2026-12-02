@@ -109,7 +109,11 @@ export function patchAuthoredBattle(input, runtime, descriptors) {
   s = once(s, 'function splusEvent(event) {', 'function splusEvent(event) {authoredHeroEvent(event);');
   s = once(s, 'function splusHeroConfig(raw, index) {',
     `function splusHeroConfig(raw, index) {\n {const authoredIds=${JSON.stringify(ids)},key=String(raw?.sourceId||raw?.id||'').replace(/-/g,'_');if(authoredIds[key])raw={...raw,sourceId:authoredIds[key]};}`);
-  s = once(s, '    drawEffects(ctx, time);', '    drawEffects(ctx, time);\n    drawAuthoredHeroVfx(ctx,time);\n    if(typeof drawAuthoredBanner===\'function\') drawAuthoredBanner(ctx,time);');
+  s = once(s, '    drawEffects(ctx, time);', '    if(typeof drawAuthoredBiteLayer===\'function\') drawAuthoredBiteLayer(ctx,time);\n    drawEffects(ctx, time);\n    drawAuthoredHeroVfx(ctx,time);\n    if(typeof drawAuthoredBanner===\'function\') drawAuthoredBanner(ctx,time);');
+  // Bite layering: the bitten unit's HUD is deferred until after its body is redrawn over the tiger, and the
+  // body-only redraw skips HUD and foot shadow (see drawAuthoredBiteLayer in src/runtime/authored-hero.js).
+  s = once(s, '  function drawUnitHud(context, unit, time, visibilityAlpha = 1) {',
+    "  function drawUnitHud(context, unit, time, visibilityAlpha = 1) {\n    if (typeof authoredHudGate === 'function' && !authoredHudGate(unit, time)) return;");
   // Opt-in ulti cinematic (hero.json actions.<kind>.cinematic): screen dim + camera push, painted under the units.
   s = once(s, '    units.slice().sort((a, b) => {', "    if (typeof drawAuthoredCinematic === 'function') drawAuthoredCinematic(ctx, time);\n    units.slice().sort((a, b) => {");
   s = once(s, 'const slots=isBeAn(actor)||', 'const slots=isAuthoredHero(actor)||isBeAn(actor)||');

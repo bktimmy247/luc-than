@@ -238,6 +238,46 @@ function authoredBitePlacement(def,key,t,attacker,heightPx){
  const target=authoredBiteTarget(t,attacker),s=heightPx/c.cellH,mirror=attacker.team===TEAM_ENEMY;
  return {...target,mirror,xDraw:target.x-(mirror?-1:1)*(a.x-c.pivot)*s,yDraw:target.y-(a.y-c.foot)*s};
 }
+// Bite layering (owner 2026-12-02: clipping the tiger at the bite plane left a hard straight edge).
+// The tiger is drawn whole, then the bitten unit's body sprite is drawn again on top of it with the exact
+// drawUnit path (same frame, position, scale and hit tint) while HUD and foot shadow are suppressed; the
+// victim's HUD is deferred and painted once after that, and drawEffects (damage numbers) still runs later.
+var authoredBodyOnlyPass=false,authoredBiteHudPass=false;
+function authoredBiteLayers(time){
+ const out=[];
+ if(typeof authoredActions==='undefined'||!authoredActions||typeof state==='undefined')return out;
+ for(const info of authoredActions){
+  if(info.battleId!==state.battleId||!info.start)continue;
+  const spec=info.spec,a=spec?.area;if(!a||a.anchor!=='bite'||a.single||a.drop||a.rain)continue;
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
+  if(age<spec.release||age>spec.vfxEnd)continue;
+  for(const id of info.targets||[]){const t=getUnit(id);if(!t||(t.hp<=0&&!a.persistOnDefeat))continue;out.push({info,t,age});}
+ }
+ return out;
+}
+// Gate used by drawUnitHud / drawBattleFootShadow (patched in by authored-hero-install.mjs).
+function authoredHudGate(u,time){
+ if(authoredBodyOnlyPass)return false;
+ if(authoredBiteHudPass)return true;
+ return !authoredBiteLayers(Number.isFinite(time)?time:performance.now()).some(l=>l.t===u);
+}
+function drawAuthoredBiteLayer(ctx,time){
+ const layers=authoredBiteLayers(time);if(!layers.length)return;
+ const bitten=[];
+ for(const {info,t,age} of layers){
+  const def=info.def,spec=info.spec,a=spec.area,u=info.actor,h=authoredBodyHeight(t),hp=h*(a.scale||1);
+  const bite=authoredBitePlacement(def,a.vfx,t,u,hp);
+  if(a.white){ctx.save();ctx.filter='grayscale(1) brightness(1.25)';ctx.globalAlpha*=.85;}
+  drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,bite?.xDraw??t.x,bite?.yDraw??(t.y-h*.5),hp,{mirror:bite?.mirror??(u.team===TEAM_ENEMY)});
+  if(a.white)ctx.restore();
+  if(!bitten.includes(t))bitten.push(t);
+ }
+ authoredBodyOnlyPass=true;
+ try{for(const t of bitten)if(typeof drawUnit==='function')drawUnit(ctx,t,time);}finally{authoredBodyOnlyPass=false;}
+ authoredBiteHudPass=true;
+ try{for(const t of bitten)if(t.hp>0&&typeof drawUnitHud==='function')drawUnitHud(ctx,t,time,1);}finally{authoredBiteHudPass=false;}
+ if(typeof window!=='undefined')window.__HV_BITE_LAYER={time,targets:bitten.map(t=>t.id),redraws:(window.__HV_BITE_LAYER?.redraws||0)+bitten.length};
+}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
  const c=def.clips[key];if(!c)return;
  const frame=c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60)));
@@ -535,13 +575,12 @@ function drawAuthoredHeroVfx(ctx,time){
    }else for(const t of victims){
     if(t.hp<=0&&!a.persistOnDefeat)continue;const h=authoredBodyHeight(t),hp=h*(a.scale||1);
     const ay=a.anchor==='ground'?authoredVfxGroundY(def,a.vfx,t.y,hp):t.y-h*.5;
-    const bite=a.anchor==='bite'?authoredBitePlacement(def,a.vfx,t,u,hp):null;
-    // Clip only this tiger at the bite plane: the target stays visible without redrawing
-    // the unit (which would duplicate HUD, reactions and depth ordering).
-    if(bite){ctx.save();ctx.beginPath();if(bite.forward>0)ctx.rect(bite.x-10000,-10000,10000,20000);else ctx.rect(bite.x,-10000,10000,20000);ctx.clip();}
+    // Bite-anchored areas are painted by drawAuthoredBiteLayer (before drawEffects) so the bitten body can be
+    // redrawn over the whole tiger instead of clipping the tiger at a hard edge.
+    if(a.anchor==='bite')continue;
     if(a.white){ctx.save();ctx.filter='grayscale(1) brightness(1.25)';ctx.globalAlpha*=.85;}
-    drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,bite?.xDraw??t.x,bite?.yDraw??ay,hp,{mirror:bite?.mirror??(u.team===TEAM_ENEMY)});
-    if(a.white)ctx.restore();if(bite)ctx.restore();
+    drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,t.x,ay,hp,{mirror:u.team===TEAM_ENEMY});
+    if(a.white)ctx.restore();
    }
   }
   if(spec.impact)for(const hit of spec.hits){
