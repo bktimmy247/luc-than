@@ -68,7 +68,10 @@ function renderFixture() {
     LUC_ANH_META: { idle: {}, attack: {}, defeated: {} }, lucAnhPlaybackRate: () => 1,
     lucAnhDisplaySize: () => 330, lucAnhDisplayBaseline: () => 48, DINH_LOI_IMAGES: {},
     DINH_LOI_ACTION_MS: 4000, DINH_LOI_FALL_MS: 4000, DINH_LOI_HIT_MS: 1000, DINH_LOI_FRAMES: 64,
+    CUSTOM_ALPHA: JSON.parse(readFileSync('src/runtime/custom-alpha-scale.json', 'utf8')),
+    BACH_DIEN_ALPHA_SCALE: JSON.parse(readFileSync('src/runtime/bach-dien-alpha-scale.json', 'utf8')),
   });
+  vm.runInContext(fn('drawBachDienBody'), box);
   const start = html.indexOf('/* HV_HERO_VISIBILITY_CACHE_V1 */');
   if (start >= 0) vm.runInContext(html.slice(start, html.indexOf('/* HV_HERO_VISIBILITY_CACHE_END */', start)), box);
   for (const name of ['drawLinhDongHero', 'drawBachDienHero', 'drawLucAnhHero', 'drawDinhLoiHero']) vm.runInContext(fn(name), box);

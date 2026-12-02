@@ -27,6 +27,7 @@ function recordingContext() {
   };
 }
 const close = (a, b, message) => assert.ok(Math.abs(a - b) < 1e-7, `${message}: ${a} != ${b}`);
+const alphaCorrections = JSON.parse(read('src/runtime/source-body-alpha-scale.json'));
 
 for (const [slug, name, prefix] of [
   ['ky-van', 'KyVan', 'KY_VAN'], ['tieu-phong', 'TieuPhong', 'TIEU_PHONG'],
@@ -57,10 +58,10 @@ for (const [slug, name, prefix] of [
           const body = profile.clips[key];
           const cell = meta.clips[key] || meta.idleVisual;
           const sourceDensity = d.height / cell.cellH;
-          close(body.bodyHeight * sourceDensity * d.matrix.d, 310 * viewport * (.83 + (520 - 290) / 1500) * (profile.battleScale || 1), 'world reference height');
+          close(body.bodyHeight * sourceDensity * d.matrix.d, 310 * viewport * (.83 + (520 - 290) / 1500) * (profile.battleScale || 1) * alphaCorrections[slug][key], 'registered height with clip alpha correction');
           close(d.width / cell.cellW, sourceDensity, 'no aspect distortion');
           close((d.y + body.footY * sourceDensity) * d.matrix.d + d.matrix.y,
-            unit.y + profile.footOffsetY * d.matrix.d, 'shared foot registration');
+            unit.y + profile.footOffsetY * d.matrix.d / alphaCorrections[slug][key], 'shared foot registration');
           close((d.x + body.footX * sourceDensity) * d.matrix.a + d.matrix.x, unit.x, 'single centered enemy mirror');
           assert.equal(Math.sign(d.matrix.a), team === 'enemy' ? -1 : 1);
           close(context.battleCharacterBody(unit).height, 310 * viewport * (.83 + (520 - 290) / 1500) * (profile.battleScale || 1), 'HUD/body height');

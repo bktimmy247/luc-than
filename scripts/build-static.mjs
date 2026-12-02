@@ -384,3 +384,7 @@ await import('./expedition-concept-v1.mjs');
 
 // Owner 2026-11-11: Lo Ren mau A (anh gpt_image + thanh tien trinh ren).
 await import('./forge-skin-a-v1.mjs');
+
+// Install after all custom renderer owners and their anchor-based patches.
+const { installCustomAlphaRuntime } = await import('./custom-alpha-runtime.mjs');
+installCustomAlphaRuntime(root);

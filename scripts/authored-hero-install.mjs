@@ -255,6 +255,20 @@ export function installAuthoredHeroes(root) {
   // battle.owner === 'legacy': the hero keeps its existing battle runtime (which now reads the new
   // runtime-meta atlases); the shared authored runtime must not also drive its actions.
   const battleDescriptors = descriptors.filter((_, i) => heroes[i].hero.battle?.owner !== 'legacy');
+  // Apply the measured per-clip visual-alpha normalization only to character
+  // clips; the descriptor also contains separately rendered VFX clips.
+  const scalePath = join(root, 'src/runtime/authored-alpha-scale.json');
+  if (existsSync(scalePath)) {
+    const scales = JSON.parse(readFileSync(scalePath, 'utf8'));
+    for (const d of battleDescriptors) {
+      const corrections = scales[d.slug];
+      if (!corrections) throw new Error(`${d.slug}: missing authored alpha-scale corrections`);
+      for (const key of Object.keys(heroes.find(h => h.hero.slug === d.slug).meta.clips)) {
+        if (!(Number.isFinite(corrections[key]) && corrections[key] > 0)) throw new Error(`${d.slug}/${key}: missing authored alpha-scale correction`);
+        d.clips[key].scaleFix = corrections[key];
+      }
+    }
+  }
   writeFileSync(battle, patchAuthoredSfx(patchAuthoredBattle(readFileSync(battle, 'utf8'), runtime, battleDescriptors), sfx));
   writeFileSync(host, patchAuthoredSfx(patchAuthoredHost(readFileSync(host, 'utf8'), heroes, root), sfx));
   return heroes.map(h => h.hero.id);

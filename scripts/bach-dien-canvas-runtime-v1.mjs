@@ -61,7 +61,9 @@ clips.fall = clips.fall || clips.defeated;
 clips.atkVfx = clips.skill1Vfx;
 clips.attack = { ...clips.attack, ms: 680 / clips.attack.frames, fps: clips.attack.frames / 0.68, durationMs: 680 };
 
+const bachDienAlphaScale=JSON.parse(readFileSync(new URL('../src/runtime/bach-dien-alpha-scale.json',import.meta.url),'utf8'));
 const runtime = `${marker}
+const BACH_DIEN_ALPHA_SCALE=${JSON.stringify(bachDienAlphaScale)};
 const BACH_DIEN_CANONICAL_ID=${JSON.stringify(BACH_DIEN_CANONICAL_ID)};
 const BACH_DIEN_REGISTRY=Object.freeze(${JSON.stringify(BACH_DIEN_REGISTRY)});
 const BACH_DIEN_TIMELINE=Object.freeze(${JSON.stringify(BACH_DIEN_TIMELINE)});
@@ -111,6 +113,12 @@ function drawBachDienAtlas(context,key,frame,x,y,width,height,options={}){
   if(!clip||!image?.complete||image.naturalWidth<2)return false;
   return drawCanvasSprite(context,{image,clip,frame,x,y,width,height,flip:!!options.flip,alpha:options.alpha??1,blendMode:options.blend||clip.blendMode||'source-over',baseline:options.baseline??64});
 }
+function drawBachDienBody(context,key,frame,flip){
+  const factor=BACH_DIEN_ALPHA_SCALE[key]??1;
+  context.save();context.translate(0,64);context.scale(factor,factor);context.translate(0,-64);
+  const drawn=drawBachDienAtlas(context,key,frame,0,0,477,440,{baseline:64,flip});
+  context.restore();return drawn;
+}
 function drawBachDienHero(context,unit,time){
   if(!isBachDien(unit))return false;
   let key='idle',loop=true;
@@ -124,7 +132,7 @@ function drawBachDienHero(context,unit,time){
   const elapsed=actionClock&&['attack','ultimate'].includes(key)?actionClock.elapsedMs():key==='idle'?time:Math.max(0,time-(unit.stateStarted||time));
   const frame=bachDienFrame(key,elapsed,loop);
   context.save();context.shadowColor='rgba(180,40,50,.28)';context.shadowBlur=['attack','ultimate'].includes(key)?14:5;
-  const drawn=drawBachDienAtlas(context,key,frame,0,0,477,440,{baseline:64,flip:unit.team===TEAM_ENEMY}) || (key!=='idle' && drawBachDienAtlas(context,'idle',bachDienFrame('idle',time,true),0,0,477,440,{baseline:64,flip:unit.team===TEAM_ENEMY}));context.restore();return !!drawn;
+  const drawn=drawBachDienBody(context,key,frame,unit.team===TEAM_ENEMY) || (key!=='idle' && drawBachDienBody(context,'idle',bachDienFrame('idle',time,true),unit.team===TEAM_ENEMY));context.restore();return !!drawn;
 }
 let bachDienFx=null;
 function beginBachDienAction(actor,action,target,battleId){

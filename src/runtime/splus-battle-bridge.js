@@ -186,7 +186,8 @@ function coNuongRender(context,unit,time){
   if(motion&&elapsed>=motion.duration&&motion.kind!=='fall-die')coNuongMotion.delete(unit.id);
   const kind=unit.hp<=0?'fall-die':unit.state==='run'?'run':motion&&elapsed<motion.duration?motion.kind:'idle';
   const scale=typeof battleCharacterScale==='function'&&typeof battleCharacterDepthScale==='function'?battleCharacterScale(unit)*battleCharacterDepthScale(unit):(innerWidth<600?0.25:0.34)*(0.83+(unit.y-290)/1500);
-  coNuongAtlas(context,kind,unit.x,unit.y,kind==='idle'?time:elapsed,scale,unit.team===TEAM_ENEMY,kind!=='idle');
+  const correction=typeof CO_NUONG_ALPHA_SCALE==='undefined'?1:(CO_NUONG_ALPHA_SCALE[kind]??1);
+  coNuongAtlas(context,kind,unit.x,unit.y,kind==='idle'?time:elapsed,scale*correction,unit.team===TEAM_ENEMY,kind!=='idle');
   if(unit.hp>0)drawUnitHud(context,unit,time,1);
 }
 // Choreography is presentation-only: three blades, two complete out/back cycles each.
