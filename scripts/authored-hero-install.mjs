@@ -22,6 +22,8 @@ export function once(text, anchor, replacement, label = anchor.slice(0, 80)) {
 export function loadAuthoredHeroes(root) {
   const dir = join(root, 'assets/characters');
   const heroes = [];
+  const bboxPath = join(root, 'src/runtime/body-alpha-bbox.json');
+  const bodyBounds = existsSync(bboxPath) ? JSON.parse(readFileSync(bboxPath, 'utf8')) : {};
   // Partial fixtures (e.g. result-screen tests) ship no character folder: nothing authored to load.
   if (!existsSync(dir)) return heroes;
   for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
@@ -32,7 +34,7 @@ export function loadAuthoredHeroes(root) {
     if (hero.slug !== entry.name) throw new Error(`${entry.name}/hero.json: slug must equal folder name`);
     const meta = JSON.parse(readFileSync(join(dir, entry.name, hero.clipsMeta || 'runtime-meta.json'), 'utf8'));
     const vfx = hero.vfxMeta ? JSON.parse(readFileSync(join(root, hero.vfxMeta), 'utf8')) : { clips: {} };
-    heroes.push({ hero, meta, vfx, base: `assets/characters/${entry.name}/` });
+    heroes.push({ hero, meta, vfx, bodyBounds: bodyBounds[hero.sourceId], base: `assets/characters/${entry.name}/` });
   }
   return heroes;
 }
@@ -52,7 +54,7 @@ export function perKindArt(hero) {
 }
 
 // Battle-side descriptor: absolute-ish asset paths + pages, consumed by src/runtime/authored-hero.js.
-export function battleDescriptor({ hero, meta, vfx, base }) {
+export function battleDescriptor({ hero, meta, vfx, bodyBounds, base }) {
   const clips = {};
   for (const [key, c] of Object.entries(meta.clips)) {
     clips[key] = { frames: c.frames, cellW: c.cellW, cellH: c.cellH, pivot: c.pivot, foot: c.foot, body: c.body,
@@ -65,11 +67,11 @@ export function battleDescriptor({ hero, meta, vfx, base }) {
   }
   for (const [key, c] of Object.entries(vfx.clips || {})) {
     if (clips[key]) throw new Error(`${hero.slug}: VFX ${key} collides with a character clip`);
-    clips[key] = { frames: c.frames, cellW: c.cellW, cellH: c.cellH, pivot: c.pivot, foot: c.foot, frameMs: c.frameMs, blend: c.blend || null,
+    clips[key] = { frames: c.frames, cellW: c.cellW, cellH: c.cellH, pivot: c.pivot, foot: c.foot, frameMs: c.frameMs, blend: c.blend || null, ...(c.biteAnchor ? { biteAnchor: c.biteAnchor } : {}),
       pageFrames: c.frames, pages: [{ src: hero.vfxBase + c.file, cols: c.cols, rows: c.rows, atlasWidth: c.atlasWidth, atlasHeight: c.atlasHeight, frames: c.frames }] };
   }
   return { id: hero.id, sourceId: hero.sourceId, slug: hero.slug, name: hero.host.name, portrait: hero.art.portrait,
-    battle: hero.battle, sfxCues: Object.keys(hero.sfx || {}), clips };
+    battle: hero.battle, ...(bodyBounds ? { bodyBounds } : {}), sfxCues: Object.keys(hero.sfx || {}), clips };
 }
 
 export function authoredSfxMap(heroes) {
