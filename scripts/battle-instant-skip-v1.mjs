@@ -11,8 +11,10 @@ export function patchBattleInstantSkip(input,runtime){
  once('function tweenUnit(unit, toX, toY, milliseconds, battleId) {\n    if (REDUCED_MOTION)', 'function tweenUnit(unit, toX, toY, milliseconds, battleId) {\n    if (REDUCED_MOTION || __hvIsSkipping())');
  once('const progress = Core.clamp((now - started) / duration, 0, 1);','const progress = __hvIsSkipping() ? 1 : Core.clamp((now - started) / duration, 0, 1);');
  const loop='  while(state.battleId===battleId){\n    const elapsed=info.clock.advance(performance.now()-info.startedAt);';
- if(s.split(loop).length!==3)throw Error('Instant skip: expected both authored marker clocks');
- s=s.split(loop).join('  while(state.battleId===battleId){\n    if(__hvIsSkipping()){info.clock.advance(targetMs);return true;}\n    const elapsed=info.clock.advance(performance.now()-info.startedAt);');
+ if(s.split(loop).length!==2)throw Error('Instant skip: expected Bach Dien marker clock');
+ s=s.replace(loop,'  while(state.battleId===battleId){\n    if(__hvIsSkipping()){info.clock.advance(targetMs);return true;}\n    const elapsed=info.clock.advance(performance.now()-info.startedAt);');
+ const linhLoop='  while(state.battleId===battleId){\n    const wall=Math.max(0,performance.now()-info.startedAt);';
+ once(linhLoop,'  while(state.battleId===battleId){\n    if(__hvIsSkipping()){info.clock.advance(targetMs);return true;}\n    const wall=Math.max(0,performance.now()-info.startedAt);');
  for(const call of ['__hvBattleAssets.prepare(actor,action,target,battleId)','__hvLegacyAuthored.prepare(actor,action,__hvActionAssets.signal)','prepareThayMoAuthoredAssets(action,__hvActionAssets.signal)']){
   const from='await '+call;if(!s.includes(from))throw Error('Instant skip asset anchor '+call);
   s=s.split(from).join('await __hvSkipVisualAssets(()=>'+call+',battleId)');

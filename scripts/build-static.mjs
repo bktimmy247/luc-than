@@ -307,6 +307,8 @@ await installHongThuong(root);
 // its marker short-circuit. Both paths continue sharing the same controller.
 const { patchAuthoredBattleSpeed } = await import('./authored-battle-speed-v1.mjs');
 writeFileSync(join(out, 'battle.html'), patchAuthoredBattleSpeed(readFileSync(join(out, 'battle.html'), 'utf8')));
+const { installLegacyFixedVfx } = await import('./legacy-fixed-vfx-v1.mjs');
+installLegacyFixedVfx(root);
 
 // battle.html is now the single runtime source for iframe and iOS full-page combat.
 // Do not duplicate ~1.5 MB of battle markup as base64 inside index.html; on mobile

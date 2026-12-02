@@ -21,7 +21,7 @@ function entryFor(flag, boundary) {
   return remaining.slice(0, end);
 }
 const branches = [
-  ['luc-anh', 'usesLucAnh', /if\s*\(action\s*===\s*["']basic["']\)/],
+  ['luc-anh', 'usesLucAnh', /if\s*\(action\s*===\s*["']ultimate["']\)/],
   ['linh-dong', 'usesLinhDong', /const linhAction\s*=/],
   ['bach-dien', 'usesBachDien', /const bachAction\s*=/],
   ['thay-mo', 'usesThayMoBasicQa', /setStatus\(/]
