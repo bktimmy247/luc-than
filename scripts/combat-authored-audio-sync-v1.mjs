@@ -60,12 +60,13 @@ replaceOne(
 // Thầy Mo production keeps its authored Skill1 mapping for Basic/Skill; schedule before release to offset file lead-in.
 replaceOne(
   "      setUnitState(actor,action==='ultimate'?'ultimate':'skill1',thayMoAction.totalMs);\n      if(!await waitThayMoAuthoredMarker(thayMoAction,'release',battleId))return;\n      phase1Trace?.marker('release',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});\n      playActionSound(actor,action);\n      if(!await waitThayMoAuthoredMarker(thayMoAction,'impact',battleId))return;",
-  "      setUnitState(actor,action==='ultimate'?'ultimate':'skill1',thayMoAction.totalMs);\n      void __hvScheduleAuthoredSfx(actor,action,thayMoAction.started+thayMoAction.releaseAt,'release:authored-marker',phase1ActionId,__hvActionAssets?.signal||null,'onset');\n      if(!await waitThayMoAuthoredMarker(thayMoAction,'release',battleId))return;\n      phase1Trace?.marker('release',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});\n      if(!await waitThayMoAuthoredMarker(thayMoAction,'impact',battleId))return;",
+  "      setUnitState(actor,action==='ultimate'?'ultimate':'skill1',thayMoAction.totalMs);\n      void __hvScheduleAuthoredSfx(actor,action,thayMoAction.started+vfxClockWall(thayMoAction.phase,thayMoAction.releaseAt),'release:authored-marker',phase1ActionId,__hvActionAssets?.signal||null,'onset');\n      if(!await waitThayMoAuthoredMarker(thayMoAction,'release',battleId))return;\n      phase1Trace?.marker('release',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});\n      if(!await waitThayMoAuthoredMarker(thayMoAction,'impact',battleId))return;",
   'thay-mo-release');
 
 
 
 function bindSplusAudioClock({title,hero,cap}){
+  const phaseLine=title==='LinhDong'?'  info.phase=makeVfxClock("linh-dong",action==="skill"?"skill":normalized==="atk"?"basic":"ultimate",timeline.releaseMs,timeline.recoveryEndMs,state.speed);\n':'';
   replaceOne(
     `function begin${title}Action(actor,action,target,battleId){`,
     `function begin${title}Action(actor,action,target,battleId,actionId=null){`,
@@ -73,10 +74,10 @@ function bindSplusAudioClock({title,hero,cap}){
   );
   replaceOne(
     `const info={action:normalized,actorId:actor.id,targetId:target?.id||null,battleId,startedAt:performance.now(),releasePlayed:false,impactResolved:false,clock:null};
-  info.assetSignal=actor._hvAssetLease?.signal;
+${phaseLine}  info.assetSignal=actor._hvAssetLease?.signal;
   info.clock=create${title}TimelineController(normalized,`,
     `const info={action:normalized,actorId:actor.id,targetId:target?.id||null,battleId,actionId,startedAt:performance.now(),releasePlayed:false,impactResolved:false,clock:null};
-  info.assetSignal=actor._hvAssetLease?.signal;
+${phaseLine}  info.assetSignal=actor._hvAssetLease?.signal;
   void play${title}Sfx(normalized,info);
   info.clock=create${title}TimelineController(normalized,`,
     hero+'-action-clock'
@@ -92,8 +93,8 @@ function bindSplusAudioClock({title,hero,cap}){
   if(!normalized)return Promise.resolve(false);
   const timeline=${cap}_TIMELINE[normalized];
   const item=info||{battleId:state.battleId,startedAt:performance.now(),actionId:null};
-  const cuePerformanceMs=(Number(item.startedAt)||performance.now())+(Number(timeline?.releaseMs)||0)/(item.playbackRate||1);
-  return __hvBattleAssets.playSfx(item,normalized==='ultimate'?'${hero}-ult':'${hero}-atk',{actionId:item.actionId||null,cue:'release:authored-marker',cuePerformanceMs,sampleCue:'onset'});
+  const cuePerformanceMs=(Number(item.startedAt)||performance.now())+(Number(timeline?.releaseMs)||0)/(item.phase?.speed||item.playbackRate||1);
+  return __hvBattleAssets.playSfx(item,normalized==='ultimate'?'${hero}-ult':'${hero}-atk',{actionId:item.actionId||null,cue:'release:authored-marker',cuePerformanceMs,sampleCue:'onset',playbackRate:item.phase?.rate||1});
 }`,
     hero+'-timed-play-owner'
   );

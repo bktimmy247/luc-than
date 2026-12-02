@@ -65,7 +65,7 @@ const runtime = `
   }
   function waitThayMoAuthoredMarker(item,marker,battleId){
     const at=marker==='release'?item.releaseAt:marker==='impact'?item.impactAt:item.totalMs;
-    return sleepVisualMilliseconds(Math.max(0,at-(performance.now()-item.started)),battleId);
+    return sleepVisualMilliseconds(Math.max(0,vfxClockWall(item.phase,at)-(performance.now()-item.started)),battleId);
   }
   function thayMoAuthoredTargetIds(actor,target,visualAction){
     if(visualAction==="ultimate")return units.filter(u=>u.team!==actor.team&&u.hp>0).map(u=>u.id);
@@ -106,7 +106,7 @@ const runtime = `
     const impactAt=visualAction==="ultimate"?THAY_MO_ULTIMATE_MAIN_IMPACT_AT_MS:THAY_MO_SKILL1_FULL_MAIN_IMPACT_AT_MS;
     const totalMs=visualAction==="ultimate"?THAY_MO_ULTIMATE_TOTAL_MS:THAY_MO_SKILL1_FULL_TOTAL_MS;
     const releaseAt=visualAction==="ultimate"?THAY_MO_ULTIMATE_RELEASE_AT_MS:THAY_MO_SKILL1_COMBO_RELEASE_AT_MS;
-    const item={visualAction,action,targetId:target?.id||null,targetIds,bounds:thayMoAuthoredBounds(targetIds),started:performance.now(),releaseAt,impactAt,totalMs};
+    const item={visualAction,action,targetId:target?.id||null,targetIds,bounds:thayMoAuthoredBounds(targetIds),started:performance.now(),releaseAt,impactAt,totalMs,phase:makeVfxClock('thay-mo',action,releaseAt,totalMs,state.speed)};
     actor._thayMoAuthoredAction=item;
     // Request only this action's authored assets; the shared legacy atlas owner
     // remains responsible for decode pressure and reuse.
@@ -145,7 +145,7 @@ const runtime = `
     }
     const item=unit._thayMoAuthoredAction;
     if(item){
-      const e=Math.max(0,time-item.started);
+      const e=vfxClockAge(item.phase,Math.max(0,time-item.started));
       if(item.visualAction==="ultimate"&&e>=THAY_MO_ULTIMATE_IDLE_MS&&e<THAY_MO_ULTIMATE_IDLE_MS+THAY_MO_ULTIMATE_CAST_MS){
         const ce=e-THAY_MO_ULTIMATE_IDLE_MS;
         const frame=Math.min(THAY_MO_ULTIMATE_CAST_FRAMES-1,Math.floor(ce/THAY_MO_ULTIMATE_CAST_FRAME_MS));
@@ -207,7 +207,7 @@ const runtime = `
   function drawThayMoAuthoredFx(context,time){
     for(const actor of units){
       const item=actor?._thayMoAuthoredAction;if(!item)continue;
-      const e=Math.max(0,time-item.started);
+      const e=vfxClockAge(item.phase,Math.max(0,time-item.started));
       if(item.visualAction==="ultimate")drawThayMoAuthoredUltimateFx(context,item,e);
       else drawThayMoAuthoredSkill1Fx(context,actor,item,e);
     }
@@ -302,7 +302,7 @@ perform = replaceNth(perform, qaBranch,
 `    } else if (usesThayMoAuthored) {
       const thayMoAction=actor._thayMoAuthoredAction;
       const elapsed=thayMoAction?performance.now()-thayMoAction.started:0;
-      if(thayMoAction&&!await sleepVisualMilliseconds(Math.max(0,thayMoAction.totalMs-elapsed),battleId))return;
+      if(thayMoAction&&!await sleepVisualMilliseconds(Math.max(0,vfxClockWall(thayMoAction.phase,thayMoAction.totalMs)-elapsed),battleId))return;
       finishThayMoAuthoredAction(actor);
       actor.x=origin.x;actor.y=origin.y;setUnitState(actor,'idle',800);
 ` + qaBranch, 2, 'recovery-branch');

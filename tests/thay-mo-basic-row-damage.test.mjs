@@ -64,7 +64,7 @@ function harness({ sourceId = 'thay_mo', team = 'player', versioned = true, comb
   const units = [actor, ...allies, ...enemies], hits = [], records = [], sounds = [], pending = [], controls = [], drains = [];
   let now = 1000;
   const snapshot = () => units.map(unit => ({ id: unit.id, hp: unit.hp, energy: unit.energy }));
-  const env = { units, state: { round: 1, actionCount: 5, battleId: 'battle', resolvedActionIds: new Set(), intelligence: {} },
+  const env = { units, state: { speed: 1, round: 1, actionCount: 5, battleId: 'battle', resolvedActionIds: new Set(), intelligence: {} },
     TEAM_PLAYER: 'player', TEAM_ENEMY: 'enemy', qaGodHold: () => {}, REFERENCE_SIMPLE: true, cameraShake: 0,
     Math: Object.assign(Object.create(Math), { random: () => .1 }),
     Core: {
@@ -111,7 +111,7 @@ function harness({ sourceId = 'thay_mo', team = 'player', versioned = true, comb
   vm.createContext(env);
   const talentStart = html.indexOf('  const TALENT_SKILL_STANDARD =');
   const talent = html.slice(talentStart, html.indexOf('  const DEFEAT_HIDE_MS', talentStart));
-  vm.runInContext(runtime + '\n' + talent + '\n' + functions.map(name => sourceFunction(html, name)).join('\n'), env);
+  vm.runInContext('const VFX_TIMING='+read('src/runtime/vfx-timing.json')+';\n'+read('src/runtime/vfx-clock.js')+'\n'+runtime + '\n' + talent + '\n' + functions.map(name => sourceFunction(html, name)).join('\n'), env);
 
   const debitStart = html.indexOf('    const talentActivation=');
   const debit = html.slice(debitStart, html.indexOf('    state.actionCount += 1;', debitStart));
@@ -143,7 +143,7 @@ test('production Thầy Mo Basic damages the three visible targets once at the a
   h.resumeWait(); await cast;
   assert.deepEqual(enemies.map(unit => unit.hp), [888, 888, 888, 1000, 1000, 1000]);
   assert.deepEqual(hits.map(hit => hit.id), ['foe-1', 'foe-0', 'foe-2'], 'primary keeps its first hit, then the other lines land once');
-  assert.ok(hits.every(hit => hit.at === 1070 && hit.multiplier === 1.02 * 1.1));
+  assert.ok(hits.every(hit => hit.at === 1457.5 && hit.multiplier === 1.02 * 1.1));
   assert.ok(allies.every(unit => unit.hp === 1000)); assert.equal(actor.hp, 1000);
   assert.equal(actor.energy, 45, 'one action grants +15 rage once');
   assert.deepEqual(h.units.map(unit => unit.statuses), statuses, 'existing statuses are not reapplied by extra action dispatches');
@@ -219,7 +219,7 @@ test('the real free-talent proc sends damage down all three lines while fear, co
   h.resumeWait(); await cast;
   assert.deepEqual(enemies.map(unit => unit.hp), [879, 879, 879, 1000, 1000, 1000]);
   assert.deepEqual(hits.map(hit => hit.id), ['foe-1', 'foe-0', 'foe-2']);
-  assert.ok(hits.every(hit => hit.multiplier === 1.1 * 1.1 && hit.at === 1070));
+  assert.ok(hits.every(hit => hit.multiplier === 1.1 * 1.1 && hit.at === 1770));
   assert.deepEqual(controls, [{ targetId: 'foe-1', kind: 'fear', hitCount: 1 }], 'primary control resolves before auxiliary damage consumes any RNG');
   assert.deepEqual(drains, [{ actorId: actor.id, kind: 'fear' }]);
   assert.deepEqual(enemies.map(unit => unit.statuses.filter(status => status.type === 'fear').length), [0, 1, 0, 0, 0, 0]);

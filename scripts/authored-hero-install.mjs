@@ -249,7 +249,9 @@ export function installAuthoredHeroes(root) {
   const heroes = loadAuthoredHeroes(root);
   if (!heroes.length) return [];
   const descriptors = heroes.map(battleDescriptor);
-  const runtime = readFileSync(join(root, 'src/runtime/authored-hero.js'), 'utf8');
+  const timing = JSON.parse(readFileSync(join(root, 'src/runtime/vfx-timing.json'), 'utf8'));
+  const clock = readFileSync(join(root, 'src/runtime/vfx-clock.js'), 'utf8');
+  const runtime = `var VFX_TIMING=${JSON.stringify(timing)};\n${clock}\n` + readFileSync(join(root, 'src/runtime/authored-hero.js'), 'utf8');
   const sfx = authoredSfxMap(heroes);
   const battle = join(root, 'dist/battle.html'), host = join(root, 'dist/index.html');
   // battle.owner === 'legacy': the hero keeps its existing battle runtime (which now reads the new

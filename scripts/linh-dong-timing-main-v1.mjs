@@ -155,6 +155,7 @@ function beginLinhDongAction(actor,action,target,battleId){
   linhDongImage(normalized==='ultimate'?'ultimate':'attack');
   linhDongImage(normalized==='ultimate'?'ultimateVfx':'atkVfx');
   const info={action:normalized,actorId:actor.id,targetId:target?.id||null,battleId,startedAt:performance.now(),releasePlayed:false,impactResolved:false,clock:null};
+  info.phase=makeVfxClock("linh-dong",action==="skill"?"skill":normalized==="atk"?"basic":"ultimate",timeline.releaseMs,timeline.recoveryEndMs,state.speed);
   info.clock=createLinhDongTimelineController(normalized,{timeline,onMarker:marker=>{info.lastMarker=marker.type;}});
   info.clock.advance(0);actor._linhDongAction=info;setLinhDongState(actor,normalized==='ultimate'?'ultimate':'attack',timeline.character.durationMs,info.startedAt);return info;
 }
@@ -163,8 +164,9 @@ async function waitLinhDongMarker(info,markerType,battleId){
   const timeline=LINH_DONG_TIMELINE[info.action];
   const targetMs=markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
   while(state.battleId===battleId){
-    const elapsed=info.clock.advance(performance.now()-info.startedAt);
-    const remaining=targetMs-elapsed;
+    const wall=Math.max(0,performance.now()-info.startedAt);
+    const elapsed=info.clock.advance(vfxClockAge(info.phase,wall));
+    const remaining=vfxClockWall(info.phase,targetMs)-wall;
     if(remaining<=0){info.clock.advance(targetMs);return true;}
     if(!await sleepVisualMilliseconds(Math.min(remaining,40),battleId))return false;
   }
@@ -188,19 +190,19 @@ function playLinhDongSfx(action,info){
   const normalized=normalizeLinhDongAction(action);if(!normalized||info?.sfxPlayed||!state.sound)return false;
   if(info)info.sfxPlayed=true;
   try{
-    window.HonVietSfx?.play(normalized==='ultimate'?'linh-dong-ult':'linh-dong-atk',{group:'combat'});
+    window.HonVietSfx?.play(normalized==='ultimate'?'linh-dong-ult':'linh-dong-atk',{group:'combat',playbackRate:info?.phase?.rate||1});
     document.documentElement.dataset.linhDongSfx=normalized;return true;
   }catch(_){return false;}
 }
 function startLinhDongFx(action,actor,target=null,info=null){
   const normalized=normalizeLinhDongAction(action);if(!normalized||!actor)return false;
   const timeline=LINH_DONG_TIMELINE[normalized];
-  linhDongFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createLinhDongTimelineController(normalized,{timeline}),startedAt:info?.startedAt||performance.now(),releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
+  linhDongFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createLinhDongTimelineController(normalized,{timeline}),phase:info?.phase||makeVfxClock("linh-dong",normalized==="atk"?"basic":"ultimate",timeline.releaseMs,timeline.recoveryEndMs,1),startedAt:info?.startedAt||performance.now(),releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
   return true;
 }
 function drawLinhDongFx(context,time){
   const fx=linhDongFx;if(!fx)return;
-  const elapsed=fx.clock.advance(Math.max(0,performance.now()-fx.startedAt));
+  const elapsed=fx.clock.advance(vfxClockAge(fx.phase,Math.max(0,performance.now()-fx.startedAt)));
   if(elapsed>=fx.recoveryEndMs){linhDongFx=null;return;}
   const actor=getUnit(fx.actorId);if(!actor)return;
   const timeline=LINH_DONG_TIMELINE[fx.action],clip=LINH_DONG_CLIPS[fx.kind];
@@ -208,9 +210,7 @@ function drawLinhDongFx(context,time){
   // Skill 1 needs a much snappier visual pass than the shared combat clock.
   // Keep gameplay/impact markers owned by the canonical action timeline; only
   // compress the authored atlas playback.
-  const vfxDuration=fx.kind==='atkVfx'
-    ? Math.min(recoveryWindow,620)
-    : Math.min(recoveryWindow,combatVfxMs(recoveryWindow));
+  const vfxDuration=recoveryWindow;
   const vfxElapsed=Math.max(0,elapsed-fx.releaseMs);
   if(vfxElapsed>=vfxDuration){linhDongFx=null;return;}
   const sourceDuration=Math.max(1,Number(clip?.durationMs)||Number(timeline?.combinedVfx?.sourceDurationMs)||4000);

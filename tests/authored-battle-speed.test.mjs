@@ -15,10 +15,14 @@ for(const hero of ['LinhDong','BachDien'])for(const speed of [1,2,3])test(`${her
   const timeline={atk:{releaseMs:600,impactMs:1200,recoveryEndMs:1800}};
   const context={state:{battleId:1},performance:{now:()=>now},sleepVisualMilliseconds:async ms=>{now+=ms;return true;}};
   context[hero==='LinhDong'?'LINH_DONG_TIMELINE':'BACH_DIEN_TIMELINE']=timeline;
-  vm.createContext(context);vm.runInContext(patched.slice(start,end)+`\nthis.wait=wait${hero}Marker;`,context);
+  context.VFX_TIMING=JSON.parse(read('src/runtime/vfx-timing.json'));
+  vm.createContext(context);
+  vm.runInContext(read('src/runtime/vfx-clock.js')+patched.slice(start,end)+`\nthis.wait=wait${hero}Marker;this.makeClock=makeVfxClock;this.wall=vfxClockWall;`,context);
   const info={action:'atk',startedAt:0,playbackRate:speed,clock:{advance:x=>x}};
+  if(hero==='LinhDong')info.phase=context.makeClock('linh-dong','basic',600,1800,speed);
   for(const [marker,expected] of [['release',600],['impact',1200],['recovery:end',1800]]){
     assert.equal(await context.wait(info,marker,1),true);
-    assert.ok(Math.abs(now-expected/speed)<1,`${marker}: ${now} ms, expected ${expected/speed}`);
+    const expectedWall=hero==='LinhDong'?context.wall(info.phase,expected):expected/speed;
+    assert.ok(Math.abs(now-expectedWall)<1,`${marker}: ${now} ms, expected ${expectedWall}`);
   }
 });

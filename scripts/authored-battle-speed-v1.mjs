@@ -10,6 +10,8 @@ export function patchAuthoredBattleSpeed(html) {
   }
   for(const hero of ['LinhDong','BachDien']){
     editFunction('begin'+hero+'Action','wait'+hero+'Marker',body=>once(body,'const info={','const info={playbackRate:(typeof QA_SLOW_MOTION!=="undefined"&&QA_SLOW_MOTION)?0.05:([1,2,3].includes(Number(state.speed))?Number(state.speed):1),'));
+    // Linh Đồng owns a two-phase clock: multiplying its wall time here would also speed up VFX.
+    if(hero==='LinhDong') continue;
     editFunction('wait'+hero+'Marker','emit'+hero+'Release',body=>{
       body=once(body,'info.clock.advance(performance.now()-info.startedAt)','info.clock.advance(Math.max(0,performance.now()-info.startedAt)*(info.playbackRate||1))');
       return once(body,'Math.min(remaining,40)','Math.min(remaining/(info.playbackRate||1),40)');

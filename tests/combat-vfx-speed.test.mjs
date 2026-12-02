@@ -6,8 +6,8 @@ const source = readFileSync('battle.html','utf8');
 const linh = readFileSync('scripts/linh-dong-timing-main-v1.mjs','utf8');
 const bach = readFileSync('scripts/bach-dien-canvas-runtime-v1.mjs','utf8');
 
-test('combat VFX uses a dedicated faster clock without changing movement timing', () => {
-  assert.match(source, /const COMBAT_VFX_TIME_SCALE = 0\.74;/);
+test('combat VFX uses the configured phase without changing movement timing', () => {
+  assert.doesNotMatch(source, /COMBAT_VFX_TIME_SCALE/);
   assert.match(source, /const combatVfxMs = milliseconds =>/);
   assert.match(source, /approach: 520,/);
   assert.match(source, /return: 500,/);
@@ -17,11 +17,13 @@ test('combat VFX uses a dedicated faster clock without changing movement timing'
 test('legacy authored VFX owners use the shared VFX clock', () => {
   assert.match(source, /startDinhLoiFx\(kind,actor,target,duration=1000\).*duration:combatVfxMs\(duration\)/s);
   assert.match(source, /startLucAnhFx\(kind,actor,target=null,duration=1000\).*duration:combatVfxMs\(duration\)/s);
-  assert.match(source, /sourceElapsed=elapsed\/COMBAT_VFX_TIME_SCALE,frame=linhDongFrame/);
+  assert.match(source, /sourceElapsed=elapsed\/fx\.duration\*fx\.sourceDuration,frame=linhDongFrame/);
 });
 
-test('canonical Linh Dong Skill 1 has a dedicated 620ms VFX window', () => {
-  assert.match(linh, /fx\.kind==='atkVfx'[\s\S]*Math\.min\(recoveryWindow,620\)/);
+test('canonical Linh Dong VFX spans its configured fixed phase', () => {
+  assert.match(linh, /const vfxDuration=recoveryWindow/);
+  assert.match(linh, /vfxClockAge\(fx\.phase/);
+  assert.match(linh, /vfxClockWall\(info\.phase,targetMs\)/);
   assert.match(linh, /sourceElapsed=\(vfxElapsed\/vfxDuration\)\*sourceDuration/);
   assert.match(linh, /if\(vfxElapsed>=vfxDuration\)\{linhDongFx=null;return;\}/);
 });
@@ -34,9 +36,10 @@ test('Bach Dien Skill 1 has a dedicated 560ms VFX window', () => {
 
 test('generated battle keeps the VFX speed contract after all build patches', () => {
   const dist = readFileSync('dist/battle.html','utf8');
-  assert.match(dist, /const COMBAT_VFX_TIME_SCALE = 0\.74;/);
-  assert.match(dist, /fx\.kind==='atkVfx'[\s\S]*Math\.min\(recoveryWindow,620\)/);
-  assert.match(dist, /fx\.kind==='atkVfx'\?Math\.min\(560,/);
+  assert.doesNotMatch(dist, /COMBAT_VFX_TIME_SCALE/);
+  assert.match(dist, /const vfxDuration=recoveryWindow/);
+  assert.match(dist, /vfxClockAge\(fx\.phase/);
+  assert.match(dist, /const vfxDuration=Math\.max\(1,fx\.recoveryEndMs-fx\.releaseMs\)/);
 });
 
 test('Skill 1 action clocks keep damage inside the faster visual beat', () => {

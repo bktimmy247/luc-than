@@ -1,0 +1,14 @@
+{
+  "defaults": { "basic": 700, "skill": 1200, "ultimate": 1800 },
+  "heroes": {
+    "hoa-tinh-lan": { "basic": 1500, "ultimate": 2000 },
+    "lang-chan": { "basic": 1500 },
+    "tho-a": { "basic": 1500 },
+    "tinh-mac": { "basic": "original" },
+    "bach-dien": { "basic": 900 },
+    "bach-ho-sat-than": { "basic": 500, "ultimate": 2500 },
+    "lang-nguyet": { "basic": 1500, "ultimate": 2200 },
+    "nguyet-diep": { "ultimate": 3900 },
+    "khiet-dan": { "ultimate": 2800 }
+  }
+}

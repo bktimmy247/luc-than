@@ -71,7 +71,7 @@ function warmBeAnBattle(){
 }
 function drawBeAnHero(ctx,u,time){
  warmBeAnBattle();
- let m=beAnMotions.get(u.id),elapsed=m?(time-m.start)*m.speed:time;
+ let m=beAnMotions.get(u.id),elapsed=m?(m.clock?vfxClockAge(m.clock,time-m.start):(time-m.start)*m.speed):time;
  if(m&&elapsed>=m.duration&&m.kind!=='fall-die'){m.abort?.abort();beAnMotions.delete(u.id);m=null;elapsed=time;}
  const kind=m?.kind||'idle',frame=m?beAnBodyFrame(m,elapsed):Math.floor(time*(BE_AN_META.clips.idle?.durationMs ? (BE_AN_META.clips.idle.frames / BE_AN_META.clips.idle.durationMs) : .024)) % (BE_AN_META.clips.idle?.frames || 30),scale=beAnScale(u);
  if(u.hp<=0&&kind!=='fall-die')return;
@@ -100,7 +100,7 @@ function drawBeAnVfx(ctx,time){
  for(let i=beAnBursts.length-1;i>=0;i--){const b=beAnBursts[i],age=(time-b.start)*b.speed;if(age>450||b.battleId!==state.battleId){beAnBursts.splice(i,1);continue;}beAnSprite(ctx,'vfx-basic',30+age*.06,b.target.x,b.target.y,beAnScale(b.actor),b.actor.team===TEAM_ENEMY);}
 
  for(const info of beAnActions){
-  const age=(time-info.start)*info.speed;if(info.battleId!==state.battleId||age<info.release||age>info.vfxEnd)continue;
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;if(info.battleId!==state.battleId||age<info.release||age>info.vfxEnd)continue;
   const victims=info.targets.map(getUnit).filter(Boolean);if(!victims.length)continue;
   const u=info.actor,mirror=u.team===TEAM_ENEMY,scale=beAnScale(u);
   if(info.kind==='basic'){
@@ -134,7 +134,7 @@ async function performBeAnAction(actor,action,target,e,battleId){
  const kind=action==='ultimate'?'ultimate':'basic',speed=Math.max(1,Math.min(3,Number(state.speed)||1))*beAnTempo(kind);
  const info={actor,kind,battleId,speed,start:0,release:BE_AN_META.timeline[kind].release,vfxEnd:BE_AN_META.timeline[kind].vfxEnd,targets:[],abort:new AbortController()};
  const current=()=>state.battleId===battleId&&!info.abort.signal.aborted;
- const wait=async at=>{while(current()){if(__hvIsSkipping())return true;const left=at-(performance.now()-info.start)*speed;if(left<=0)return true;if(!await sleepVisualMilliseconds(Math.min(40,left/speed),battleId))return false;}return false;};
+ const wait=async at=>{while(current()){if(__hvIsSkipping())return true;const left=vfxClockWall(info.clock,at)-(performance.now()-info.start);if(left<=0)return true;if(!await sleepVisualMilliseconds(Math.min(40,left),battleId))return false;}return false;};
  const cue='be-an-'+kind,trace=window.__HV_BATTLE_PHASE1_TRACE,presentationId=battleId+':be-an:'+state.actionCount+':'+actor.id;
 
  state.locked=true;state.selectedAction=action;clearTargets();updateActorHud(actor);
@@ -145,15 +145,17 @@ async function performBeAnAction(actor,action,target,e,battleId){
   if(state.sound)await window.HonVietSfx?.prepare(cue,{signal:info.abort.signal});
   if(!current())return;
   cast=e.act(actor.id,kind,target?.id,{deferBeAn:true});if(!cast.ok)return;
+  const timeline=BE_AN_META.timeline[kind],duration=Math.max(timeline.recovery,timeline.vfxEnd,...timeline.hits);
+  info.clock=makeVfxClock('be-an',kind,info.release,duration,speed);
   info.targets=cast.targetIds;trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});info.start=performance.now();beAnActions.add(info);
-  const duration=BE_AN_META.timeline[kind].recovery;beAnMotions.set(actor.id,{kind,start:info.start,speed,duration});
+  beAnMotions.set(actor.id,{kind,start:info.start,speed,duration,clock:info.clock});
   setUnitState(actor,kind==='basic'?'attack':'ultimate',duration/speed);
   const title=globalThis.SPLUS42.catalog.find(h=>h.id===actor.sourceId)?.actions[kind]?.name;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
   // Audio uses the source-derived M4A and the captured animation tempo.
   // Begin slightly before visual release so the authored transient lands on the first contact.
   if(!await wait(Math.max(0,info.release-(kind==='basic'?180:320))))return;
-  if(state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play(cue,{group:'combat',signal:info.abort.signal,playbackRate:speed,maxDelayMs:180});
+  if(state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play(cue,{group:'combat',signal:info.abort.signal,playbackRate:info.clock.rate,maxDelayMs:180});
   if(!await wait(info.release))return;
   trace?.marker('release',{actionId:presentationId});
   const hits=BE_AN_META.timeline[kind].hits;
@@ -163,7 +165,7 @@ async function performBeAnAction(actor,action,target,e,battleId){
    for(const id of info.targets)e.resolveBeAnImpact(actor.id,cast.castId,id,hit);
    // Owner 2026-10-23: the thrown seal touches the enemy twice, so the second contact needs its own impact sound
    // (the main cue only covers the throw / first contact).
-   if(kind==='basic'&&hit>0&&state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play('be-an-basic-hit',{group:'combat',signal:info.abort.signal,playbackRate:speed,maxDelayMs:180});
+   if(kind==='basic'&&hit>0&&state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play('be-an-basic-hit',{group:'combat',signal:info.abort.signal,playbackRate:info.clock.rate,maxDelayMs:180});
    updateTeamCounters();splusStateView();
   }
   e.finishBeAnCast(actor.id,cast.castId);state.actionCount++;state.actionBreakdown[kind]=(state.actionBreakdown[kind]||0)+1;

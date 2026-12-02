@@ -122,7 +122,7 @@ function authoredMeleeAnchor(actor,target,lunge={}){
 function drawAuthoredHero(ctx,u,time){
  warmAuthoredBattle();
  const def=authoredDef(u);
- let m=authoredMotions.get(u.id),elapsed=m?(time-m.start)*m.speed:0;
+ let m=authoredMotions.get(u.id),elapsed=m?(m.clock?vfxClockAge(m.clock,time-m.start):(time-m.start)*m.speed):0;
  if(m&&elapsed>=m.duration&&m.kind!=='fall-die'){authoredMotions.delete(u.id);m=null;}
  if(u.hp<=0&&m?.kind!=='fall-die')return;
  const idle=def.clips.idle,scale=authoredScale(u),mirror=u.team===TEAM_ENEMY;
@@ -174,7 +174,7 @@ function drawAuthoredClones(ctx,time){
   if(!def||!def.battle.actions?.ultimate?.clones)continue;
   const m=authoredMotions.get(u.id);
   if(!m||m.kind!=='ultimate')continue;
-  const elapsed=(time-m.start)*m.speed;
+  const elapsed=m.clock?vfxClockAge(m.clock,time-m.start):(time-m.start)*m.speed;
   if(elapsed<0||elapsed>=m.duration)continue;
   const frame=authoredBodyFrame(def,m,elapsed),mirror=u.team===TEAM_ENEMY;
   // The enemy she is actually attacking already has HER standing next to it — a copy there would fight itself.
@@ -241,7 +241,7 @@ function drawAuthoredCinematic(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions)return;
  for(const info of authoredActions){
   const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
-  const age=(time-info.start)*info.speed;
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   const zl=authoredCinematicLevel(cin.zoom,age);
@@ -400,7 +400,7 @@ function drawAuthoredHeroVfx(ctx,time){
   const h=authoredBodyHeight(b.target);drawAuthoredVfxClip(ctx,b.def,b.spec.vfx,age,b.target.x,b.target.y-h*.5,h*(b.spec.scale||1));
  }
  for(const info of authoredActions){
-  const age=(time-info.start)*info.speed;if(info.battleId!==state.battleId)continue;
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;if(info.battleId!==state.battleId)continue;
   const def=info.def,spec=info.spec,u=info.actor,victims=info.targets.map(getUnit).filter(Boolean);
   if(spec.roar){const r=spec.roar,c=def.clips[r.vfx],local=age-(Number(r.at)||0);if(c&&local>=0&&local<c.frames*(c.frameMs||60)){const h=authoredBodyHeight(u);drawAuthoredVfxClip(ctx,def,r.vfx,local,u.x,u.y-h*.5,h*(r.scale||1),{mirror:u.team===TEAM_ENEMY});}}
   // Owner 2026-10-25 (Lăng Chân): 'atk cho bóng màu trắng di chuyển từ vị trí idle bay đến địch, cú đánh cuối của cái
@@ -533,7 +533,7 @@ function drawAuthoredHeroVfx(ctx,time){
 }
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
- actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round((performance.now()-i.start)*i.speed):0,targets:i.targets})),
+ actions:[...authoredActions].map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage,age:i.start?Math.round(i.clock?vfxClockAge(i.clock,performance.now()-i.start):(performance.now()-i.start)*i.speed):0,targets:i.targets})),
  pending:authoredPending.map(i=>({actor:i.actor.id,kind:i.kind,stage:i.stage})),log:authoredLog.slice(-12),
  units:units.map(u=>({id:u.id,sourceId:u.sourceId,team:u.team,slot:u.slot,x:Math.round(u.x),y:Math.round(u.y),hp:u.hp,range:u.range,
   // owner 2026-12-01: shield aura visibility is idle-slot only; expose the decision so QA can assert it.
@@ -555,7 +555,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const speed=authoredSpeed()*(Number(def.battle.tempo?.[kind])||1);
  const info={actor,def,spec,kind,battleId,speed,start:0,targets:[],abort:new AbortController()};
  const current=()=>state.battleId===battleId&&!info.abort.signal.aborted;
- const wait=async at=>{while(current()){if(__hvIsSkipping())return true;const left=at-(performance.now()-info.start)*speed;if(left<=0)return true;if(!await sleepVisualMilliseconds(Math.min(40,left/speed),battleId))return false;}return false;};
+ const wait=async at=>{while(current()){if(__hvIsSkipping())return true;const left=vfxClockWall(info.clock,at)-(performance.now()-info.start);if(left<=0)return true;if(!await sleepVisualMilliseconds(Math.min(40,left),battleId))return false;}return false;};
  const trace=window.__HV_BATTLE_PHASE1_TRACE,presentationId=battleId+':'+def.slug+':'+state.actionCount+':'+actor.id;
  state.locked=true;state.selectedAction=action;clearTargets();updateActorHud(actor);
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false;
@@ -582,8 +582,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    if(!await tweenUnit(actor,anchor.x,anchor.y,dashMs,battleId)){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
    if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
   }
+  const duration=Math.max(spec.recovery,spec.vfxEnd||0,...spec.hits);
+  const originalVfxMs=Math.max(1,(Number(spec.vfxEnd||duration)-spec.release)/(Number(def.battle.tempo?.[kind])||1));
+  info.clock=makeVfxClock(def.slug,kind,spec.release,Math.max(spec.release+1,Number(spec.vfxEnd)||duration),speed,originalVfxMs);
   info.start=performance.now();authoredActions.add(info);
-  const duration=spec.recovery;authoredMotions.set(actor.id,{kind:spec.clip,start:info.start,speed,duration,
+  authoredMotions.set(actor.id,{kind:spec.clip,start:info.start,speed,duration,clock:info.clock,
    lungeId:info.lungeTargetId||null});
   setUnitState(actor,kind==='basic'?'attack':'ultimate',duration/speed);
   const title=(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
@@ -601,18 +604,20 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   const releaseCues=(spec.sfx||[]).filter(s=>s.at==='release'),hitCues=(spec.sfx||[]).filter(s=>s.at==='hit');
   const lead=Math.max(0,...releaseCues.map(s=>Number(s.lead)||0));
   if(!await wait(Math.max(0,spec.release-lead)))return;
-  for(const s of releaseCues)authoredPlay(s.cue,info.abort.signal,speed);
+  for(const s of releaseCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
   if(!await wait(spec.release))return;
   trace?.marker('release',{actionId:presentationId});authoredTrace(info,'release');
+  if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'release',at:performance.now()});
   for(let hit=0;hit<spec.hits.length;hit++){
    const cuesHere=hitCues.filter(s=>s.hit==null||Number(s.hit)===hit),early=cuesHere.filter(s=>Number(s.lead)>0).sort((a,b)=>Number(b.lead)-Number(a.lead));
-   for(const s of early){if(!await wait(Math.max(0,spec.hits[hit]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,speed);}
+   for(const s of early){if(!await wait(Math.max(0,spec.hits[hit]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,info.clock.rate);}
    if(!await wait(spec.hits[hit]))return;
    trace?.marker('impact',{actionId:presentationId,hit});
    if(info.plan&&spec.hitTargets&&!info.plan[hit].targets.length)continue;
-   for(const s of cuesHere)if(!(Number(s.lead)>0))authoredPlay(s.cue,info.abort.signal,speed);
+   for(const s of cuesHere)if(!(Number(s.lead)>0))authoredPlay(s.cue,info.abort.signal,info.clock.rate);
    // hero.json impact.shake (px): short canvas jolt so a heavy hit lands with weight.
    const jolt=Number(spec.impact?.shake||spec.area?.shake)||0,cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
+   if(def.slug==='hoa-tinh-lan'&&kind==='ultimate'&&hit===0&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){const canvas=document.querySelector('canvas');canvas?.animate?.([{transform:'translate(0,0)'},{transform:'translate(7px,-4px)'},{transform:'translate(-6px,4px)'},{transform:'translate(3px,0)'},{transform:'translate(0,0)'}],{duration:300,easing:'ease-out'});}
    if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:`translate(${-jolt*.8}px,${jolt*.5}px)`},{transform:`translate(${jolt*.4}px,0)`},{transform:'translate(0,0)'}],{duration:190,easing:'ease-out'});
    const step=info.plan[hit];for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
    updateTeamCounters();splusStateView();
@@ -621,6 +626,10 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   const record=intelUnit(actor);if(record){record.actions++;if(kind==='ultimate')record.ultimates++;}
   addLog(actor.name+' · '+title);
   authoredTrace(info,'recovery');
+  if(window.__HV_VFX_TIMING_PROOF_ENABLED){
+   if(!await wait(Number(spec.vfxEnd)||duration))return;
+   (window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'vfx-end',at:performance.now()});
+  }
   if(!await wait(duration))return;
   if(typeof showActionTotal==='function')showActionTotal(Math.max(0,(Number(intelUnit(actor)?.damage)||0)-before));
   // Own action total above; keep the spaced form so action-damage-total-v1 only owns legacy/Co Nuong.

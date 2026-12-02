@@ -1816,8 +1816,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   });
   // VFX-only pacing: keep movement/character states unchanged, but make authored
   // projectile/impact/field atlases read faster and stop lingering into the next turn.
-  const COMBAT_VFX_TIME_SCALE = 0.74;
-  const combatVfxMs = milliseconds => Math.max(1, Math.round((Number(milliseconds) || 0) * COMBAT_VFX_TIME_SCALE));
+  const combatVfxMs = milliseconds => Math.max(1, Math.round(Number(milliseconds) || 0));
   // v3.24.8 — shared presentation contract for every current and future hero.
   const COMBAT_PRESENTATION_STANDARD = Object.freeze({
     version: "1.0.0", hpTweenMs: 220,
@@ -2504,7 +2503,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     linhDongFx=linhDongFx.filter(fx=>{
       const elapsed=time-fx.started;if(elapsed<0||elapsed>=fx.duration)return false;
       const actor=getUnit(fx.actorId);if(!actor)return false;
-      const target=getUnit(fx.targetId),sourceElapsed=elapsed/COMBAT_VFX_TIME_SCALE,frame=linhDongFrame(fx.kind,sourceElapsed,false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
+      const target=getUnit(fx.targetId),sourceElapsed=elapsed/fx.duration*fx.sourceDuration,frame=linhDongFrame(fx.kind,sourceElapsed,false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
       if(fx.kind==="skill1Vfx"){
         const foe=target||units.find(u=>u.team!==actor.team&&u.hp>0);
         if(!foe)return true;
@@ -4236,7 +4235,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
       targetX: fx,
       targetY: fy - 48,
       started: performance.now(),
-      duration: motionDuration(action === "ultimate" ? 520 : action === "skill" ? 390 : 280),
+      duration: actor._commonVfxPhase ? Math.min((action === "ultimate" ? 520 : action === "skill" ? 390 : 280) * actor._commonVfxPhase.scale, actor._commonVfxPhase.hitStop + actor._commonVfxPhase.impactHold) : motionDuration(action === "ultimate" ? 520 : action === "skill" ? 390 : 280),
       color: actor.accent,
       team: actor.team,
       critical: action === "ultimate"
@@ -4305,6 +4304,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   }
 
   async function launchWeaponEffect(actor, target, action, battleId) {
+    const phase = actor._commonVfxPhase;
     const ranged = actor.weapon === "bow" || actor.weapon === "staff" || actor.weapon === "fan";
     const start = { x: actor.x, y: actor.y - 102 };
     const end = { x: target?.x ?? actor.x, y: (target?.y ?? actor.y) - 82 };
@@ -4312,7 +4312,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     playReleaseSound(actor);
 
     if (ranged) {
-      const duration = weaponFlightDuration(actor);
+      const duration = phase.flight;
       const kind = weaponEffectKind(actor, action);
       const count = actor.weapon === "bow" && action === "ultimate" ? 5 : 1;
       for (let index = 0; index < count; index += 1) {
@@ -4322,9 +4322,9 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
           startY: start.y + (index - (count - 1) / 2) * 10,
           endX: end.x,
           endY: end.y + (index - (count - 1) / 2) * 24,
-          started: now + motionDuration(index * 70),
-          duration: motionDuration(duration),
-          hold: motionDuration(kind === "arrow" || kind === "arrowVolley" ? 520 : 240),
+          started: now + index * phase.volleyGap,
+          duration,
+          hold: commonProjectileHold(phase, index, kind === "arrow" || kind === "arrowVolley" ? 520 : 240),
           action,
           color: actor.accent,
       sourceId: actor.sourceId || actor.id,
@@ -4332,7 +4332,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
           team: actor.team
         });
       }
-      return sleep(duration + (count - 1) * 70, battleId);
+      return sleepVisualMilliseconds(duration + (count - 1) * phase.volleyGap, battleId);
     }
 
     const kind = weaponEffectKind(actor, action);
@@ -4343,14 +4343,14 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
       targetX: end.x,
       targetY: end.y,
       started: now,
-      duration: motionDuration(TIMING.meleeRelease),
+      duration: phase.flight,
       color: actor.accent,
       sourceId: actor.sourceId || actor.id,
       visualSource: actor.visualSource || "hon-viet",
       team: actor.team,
       critical: action === "ultimate"
     });
-    return sleep(TIMING.meleeRelease, battleId);
+    return sleepVisualMilliseconds(phase.flight, battleId);
   }
 
   function intelUnit(unit){
@@ -5012,7 +5012,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
         const dashDelay=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_DASH_START_FRAME);
         const dashMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_DASH_END_FRAME)-dashDelay;
         const impactAt=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_IMPACT_FRAME);
-        if(!await sleepVisualMilliseconds(dashDelay,battleId))return; dom.phaseLabel.textContent=isVersionedBasic(actor)?"Basic • Bùng tốc":"Kỹ năng • Bùng tốc";
+        if(!await sleep(dashDelay,battleId))return; dom.phaseLabel.textContent=isVersionedBasic(actor)?"Basic • Bùng tốc":"Kỹ năng • Bùng tốc";
         if(!await tweenUnit(actor,strikePoint.x,strikePoint.y,dashMs,battleId))return;
         if(!await sleepVisualMilliseconds(Math.max(0,impactAt-dashDelay-dashMs),battleId))return;
       } else if (usesOngPhoUltimate) {
@@ -5023,7 +5023,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
         const dashStartAt = ongPhoUltimateFrameTime(ONG_PHO_ULTIMATE_DASH_START_FRAME);
         const dashEndAt = ongPhoUltimateFrameTime(ONG_PHO_ULTIMATE_DASH_END_FRAME);
         const impactAt = ongPhoUltimateFrameTime(ONG_PHO_ULTIMATE_IMPACT_FRAME);
-        if(!await sleepVisualMilliseconds(dashStartAt,battleId))return;
+        if(!await sleep(dashStartAt,battleId))return;
         dom.phaseLabel.textContent = "Tuyệt kỹ • Áp sát";
         setStatus(`${actor.name} lao vào tuyến địch`);
         if(!await tweenUnit(actor,strikePoint.x,strikePoint.y,Math.max(1,dashEndAt-dashStartAt),battleId))return;
@@ -5033,7 +5033,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
         restartOngPhoAttackImage(); setStatus(`${actor.name} tốc kích`); dom.phaseLabel.textContent=action==="ultimate"?"Tuyệt kỹ • Tốc kích":"Tốc kích";
         setUnitState(actor,"attack",ONG_PHO_ATTACK_MS+ONG_PHO_ENTRY_BLEND_MS+ONG_PHO_ENTRY_HOLD_MS); playActionSound(actor,action);
         const dashDelay=ongPhoFrameTime(ONG_PHO_DASH_START_FRAME); const dashMs=ongPhoFrameTime(ONG_PHO_DASH_END_FRAME)-dashDelay;
-        if(!await sleepVisualMilliseconds(dashDelay,battleId))return; if(!await tweenUnit(actor,strikePoint.x,strikePoint.y,dashMs,battleId))return;
+        if(!await sleep(dashDelay,battleId))return; if(!await tweenUnit(actor,strikePoint.x,strikePoint.y,dashMs,battleId))return;
         if(!await sleepVisualMilliseconds(Math.max(0,ONG_PHO_IMPACT_MS-dashDelay-dashMs),battleId))return;
       }
     } else {
@@ -5052,6 +5052,8 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
       }
 
       const releaseDuration = weaponFlightDuration(actor);
+      const phase = commonVfxPhase(actor.sourceId || actor.id, action, releaseDuration, actor.weapon === "bow" && action === "ultimate" ? 4 : 0, REDUCED_MOTION);
+      actor._commonVfxPhase = phase;
       // owner 11/11: boss co clip VFX can state "ultimate" de ve dung clip + 4 lop tuyet ky (truoc day luon "attack").
       const hvUltState = action === "ultimate" && typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor);
       setUnitState(actor, hvUltState ? "ultimate" : "attack", TIMING.windup + releaseDuration);
@@ -5061,6 +5063,8 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
       queueWeaponAnticipation(actor, action);
       playActionSound(actor, action);
       if (!await sleep(TIMING.windup, battleId)) return;
+      actor.stateStarted = performance.now();
+      actor.stateDuration = phase.duration;
       if (!await launchWeaponEffect(actor, target || actor, action, battleId)) return;
     }
 
@@ -5096,7 +5100,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
         playActionSound(actor,"basic");
         const dashDelay=ongPhoFrameTime(ONG_PHO_DASH_START_FRAME);
         const dashMs=ongPhoFrameTime(ONG_PHO_DASH_END_FRAME)-dashDelay;
-        if(!await sleepVisualMilliseconds(dashDelay,battleId))return;
+        if(!await sleep(dashDelay,battleId))return;
         if(!await tweenUnit(actor,secondStrikePoint.x,secondStrikePoint.y,dashMs,battleId))return;
         if(!await sleepVisualMilliseconds(Math.max(0,ONG_PHO_IMPACT_MS-dashDelay-dashMs),battleId))return;
         const secondDamage=ongPhoFollowUp(actor,secondTarget,plan.multiplier,"",{forceCrit:plan.forceCrit,addTaste:true});
@@ -5141,7 +5145,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     updateTeamCounters();
     updateActorHud(actor);
     const hitStop = REDUCED_MOTION ? 0 : (action === "ultimate" ? 150 : action === "skill" ? 90 : 55);
-    if (!await sleep(hitStop, battleId)) return;
+    if (!await (actor._commonVfxPhase ? sleepVisualMilliseconds(actor._commonVfxPhase.hitStop, battleId) : sleep(hitStop, battleId))) return;
     if(usesOngPhoUltimate){
       // v3.16.8: main sweep/knockdown resolve at frame 45; pursuit damage is staged on
       // frames 49/52/55 while enemies stay down, never before the final red sweep contact.
@@ -5187,7 +5191,8 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
       if(!await sleepVisualMilliseconds(THAY_MO_IMPACT_MS,battleId))return;
       thayMoRangedFx=null; actor.x=origin.x; actor.y=origin.y; setUnitState(actor,"idle",800);
     } else {
-      if (!await sleep(TIMING.impactHold + (action === "ultimate" ? 220 : 0), battleId)) return;
+      if (!await (actor._commonVfxPhase ? sleepVisualMilliseconds(actor._commonVfxPhase.impactHold, battleId) : sleep(TIMING.impactHold + (action === "ultimate" ? 220 : 0), battleId))) return;
+      delete actor._commonVfxPhase;
     }
 
     if (actor.hp > 0) {
