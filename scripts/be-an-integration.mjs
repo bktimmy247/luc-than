@@ -55,6 +55,7 @@ export function patchBeAnHost(input,meta){
 }
 export function installBeAn(root){
  const meta=JSON.parse(readFileSync(join(root,'assets/characters/be-an/runtime-meta.json'),'utf8'));
+ meta.alphaScale=JSON.parse(readFileSync(join(root,'src/runtime/be-an-alpha-scale.json'),'utf8'));
  const battle=join(root,'dist/battle.html'),host=join(root,'dist/index.html');
  writeFileSync(battle,patchBeAnBattle(readFileSync(battle,'utf8'),readFileSync(join(root,'src/runtime/be-an.js'),'utf8'),meta));
  writeFileSync(host,patchBeAnHost(readFileSync(host,'utf8'),meta));

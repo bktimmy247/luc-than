@@ -28,6 +28,7 @@ export const BATTLE_CHARACTER_SCALE = Object.freeze({ portrait:0.34, desktop:0.7
 // Calibration belongs to the asset contract. Adding a hero no longer changes
 // an ID-specific table here; the registry also validates all actor clips.
 export const HERO_VISUAL_SCALE = HERO_PRESENTATIONS.scales;
+const SOURCE_BODY_ALPHA_SCALE = JSON.parse(readFileSync(new URL('../src/runtime/source-body-alpha-scale.json', import.meta.url), 'utf8'));
 export const HERO_VISUAL_HORIZONTAL_SCALE = Object.freeze(Object.fromEntries([
   ['default', 1], ...Object.values(HERO_PRESENTATIONS.profiles).filter(p => p.compact).map(p => [p.heroId, p.compact.scaleX])
 ]));
@@ -158,8 +159,14 @@ const RUNTIME_LAYOUT=`const PORTRAIT_FORMATION=Object.freeze({rows:Object.freeze
   function battleCharacterBody(unit){
     return projectBattleHeroBody(HERO_PRESENTATIONS,unit,battleCharacterScale(unit)*battleCharacterDepthScale(unit),battleCharacterVisualOffsetX(unit));
   }
+  const SOURCE_BODY_ALPHA_SCALE=${JSON.stringify(SOURCE_BODY_ALPHA_SCALE)};
   function battlePaintCharacter(context,unit,key,clip,image,frame){
-    return paintHeroSprite(context,image,clip,frame,heroPresentationFor(HERO_PRESENTATIONS,unit),key);
+    const profile=heroPresentationFor(HERO_PRESENTATIONS,unit);
+    const fix=SOURCE_BODY_ALPHA_SCALE[profile?.aliases?.[0]]?.[key]??1;
+    const foot=profile?.footOffsetY??0;
+    context.save();context.translate(0,foot);context.scale(fix,fix);context.translate(0,-foot);
+    const painted=paintHeroSprite(context,image,clip,frame,profile,key);
+    context.restore();return painted;
   }
   ${battleHeroVisualId.toString()}
   ${battleCharacterDepthScale.toString()}
