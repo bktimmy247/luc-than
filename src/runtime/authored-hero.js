@@ -224,6 +224,20 @@ function authoredVfxGroundY(def,key,groundY,heightPx){
  const s=heightPx/c.cellH;
  return groundY-(c.cellH-(Number(c.foot)||0))*s;
 }
+// Point just inside the side facing the attacker, using measured idle silhouette when available.
+function authoredBiteTarget(t,attacker){
+ const h=authoredBodyHeight(t),body=typeof battleCharacterBody==='function'?battleCharacterBody(t):null;
+ const d=authoredDef(t),bounds=d?.bodyBounds,mirror=t.team===TEAM_ENEMY;
+ let left=(body?.centerX??t.x)-h*.28,right=(body?.centerX??t.x)+h*.28;
+ if(bounds){const s=authoredScale(t),a=(mirror?-bounds.rightPx:bounds.leftPx)*s,b=(mirror?-bounds.leftPx:bounds.rightPx)*s;left=t.x+a;right=t.x+b;}
+ const forward=attacker.x<=t.x?1:-1;
+ return {x:forward>0?left+(right-left)*.12:right-(right-left)*.12,y:(body?.footY??t.y)-h*.575,forward,left,right};
+}
+function authoredBitePlacement(def,key,t,attacker,heightPx){
+ const c=def.clips[key],a=c?.biteAnchor;if(!a)return null;
+ const target=authoredBiteTarget(t,attacker),s=heightPx/c.cellH,mirror=attacker.team===TEAM_ENEMY;
+ return {...target,mirror,xDraw:target.x-(mirror?-1:1)*(a.x-c.pivot)*s,yDraw:target.y-(a.y-c.foot)*s};
+}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
  const c=def.clips[key];if(!c)return;
  const frame=c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60)));
@@ -521,7 +535,13 @@ function drawAuthoredHeroVfx(ctx,time){
    }else for(const t of victims){
     if(t.hp<=0&&!a.persistOnDefeat)continue;const h=authoredBodyHeight(t),hp=h*(a.scale||1);
     const ay=a.anchor==='ground'?authoredVfxGroundY(def,a.vfx,t.y,hp):t.y-h*.5;
-    if(a.white){ctx.save();ctx.filter='grayscale(1) brightness(1.25)';ctx.globalAlpha*=.85;}drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,t.x,ay,hp,{mirror:u.team===TEAM_ENEMY});if(a.white)ctx.restore();
+    const bite=a.anchor==='bite'?authoredBitePlacement(def,a.vfx,t,u,hp):null;
+    // Clip only this tiger at the bite plane: the target stays visible without redrawing
+    // the unit (which would duplicate HUD, reactions and depth ordering).
+    if(bite){ctx.save();ctx.beginPath();if(bite.forward>0)ctx.rect(bite.x-10000,-10000,10000,20000);else ctx.rect(bite.x,-10000,10000,20000);ctx.clip();}
+    if(a.white){ctx.save();ctx.filter='grayscale(1) brightness(1.25)';ctx.globalAlpha*=.85;}
+    drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,bite?.xDraw??t.x,bite?.yDraw??ay,hp,{mirror:bite?.mirror??(u.team===TEAM_ENEMY)});
+    if(a.white)ctx.restore();if(bite)ctx.restore();
    }
   }
   if(spec.impact)for(const hit of spec.hits){

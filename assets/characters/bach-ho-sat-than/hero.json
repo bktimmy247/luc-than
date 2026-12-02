@@ -129,7 +129,7 @@
         ],
         "area": {
           "vfx": "vfx-ultimate",
-          "anchor": "ground",
+          "anchor": "bite",
           "scale": 1.9,
           "shake": 10,
           "persistOnDefeat": true

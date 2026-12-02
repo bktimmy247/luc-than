@@ -97,6 +97,7 @@
       ],
       "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
       "role": "ultimate VFX (owner clip vfxulti)",
+      "biteAnchor": { "frame": 9, "x": 248, "y": 110 },
       "sha256": "7912c6a8d23d18c9775b75a8648156592aec35abcf2e7e28dddd3e682c7080b4",
       "bytes": 805768
     },
