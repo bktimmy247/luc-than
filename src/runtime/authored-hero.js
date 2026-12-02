@@ -88,6 +88,34 @@ function authoredPlay(cue,signal,speed){
  void window.HonVietSfx?.play(cue,{group:'combat',signal,playbackRate:speed,maxDelayMs:600});
 }
 function authoredHeroFallMs(u){const d=authoredDef(u),c=d?.clips['fall-die'];return c?c.durationMs/Math.max(1,Number(d.battle.reactions?.tempo)||2):1600;}
+function authoredClipProgress(def,m,elapsed){
+ const c=def.clips[m.kind]||def.clips.idle;
+ let progress=elapsed/(c.durationMs||1);
+ if(m.kind==='ultimate'&&m.clock&&typeof vfxClockWall==='function'&&Number.isFinite(c.durationMs)){
+  const total=vfxClockWall(m.clock,c.durationMs);
+  if(Number.isFinite(total)&&total>1)progress=vfxClockWall(m.clock,Math.min(elapsed,c.durationMs))/total;
+ }
+ return progress;
+}
+// Owner 02/12/2026 (Hoả Tinh Lân): "nhảy lên cao chút phải cao gấp 2 lần địch thì lúc nện xuống mới uy lực".
+// hero.json battle.actions.<kind>.jump = {from,peak,hold,land,heightTargets}: frame indices of the clip.
+// The sprite rises fast (ease-out) from `from` to `peak`, floats until `hold`, then slams straight down
+// (ease-in) so the feet touch the ground exactly when frame `land` (the punch-down) appears.
+// Peak height = heightTargets x the battle body height of the struck enemy (min 2.0x).
+function authoredJumpLift(j,fp){
+ if(!j)return 0;const from=+j.from,peak=+j.peak,hold=+j.hold,land=+j.land;
+ if(!(fp>from)||fp>=land)return 0;
+ if(fp<peak){const p=(fp-from)/(peak-from);return 1-(1-p)*(1-p);}
+ if(fp<hold)return 1;
+ const p=(fp-hold)/(land-hold);return 1-p*p;
+}
+function authoredJumpOffset(def,m,elapsed,target){
+ const j=def.battle.actions?.[m.kind]?.jump;if(!j)return 0;
+ const c=def.clips[m.kind];if(!c)return 0;
+ const lift=authoredJumpLift(j,authoredClipProgress(def,m,elapsed)*c.frames);if(lift<=0)return 0;
+ const th=target?authoredBodyHeight(target):authoredBodyHeight(m.actor||{});
+ return lift*Math.max(2,Number(j.heightTargets)||2)*th;
+}
 function authoredBodyFrame(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
  let progress=elapsed/(c.durationMs||1);
@@ -141,7 +169,8 @@ function drawAuthoredHero(ctx,u,time){
  const hover=m?.kind==='basic'?def.battle.actions?.basic?.hover:null;
  const hoverY=hover?authoredHoverOffset(u,hover,elapsed,m.duration):0;
  const clipRight=hover&&frame===hover.afterReleaseFrame?hover.afterReleaseClipRight:undefined;
- let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY,scale*authoredClipFix(def,kind),mirror,{clipRight});
+ const jumpY=m&&def.battle.actions?.[kind]?.jump&&typeof authoredJumpOffset==='function'?authoredJumpOffset(def,m,elapsed,m.lungeId&&typeof getUnit==='function'?getUnit(m.lungeId):null):0;
+ let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY-jumpY,scale*authoredClipFix(def,kind),mirror,{clipRight});
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(time*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
@@ -297,6 +326,7 @@ function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
 // Owner 2026-12-01 (Hoả Tinh Lân): the ulti dims the screen with the backdrop colour of the source clip and the
 // camera pushes in on the enemies. Painted over the arena BEFORE units are drawn (installer hook), so every hero
 // and the VFX stay bright on top of the tint. Ramp: from -> full (fade in), hold to `to`, fade out over `out` ms.
+function authoredJoltFrames(j){return [{transform:'translate(0,0)'},{transform:`translate(${j}px,${-j*.6}px)`},{transform:`translate(${-j*.8}px,${j*.5}px)`},{transform:`translate(${j*.4}px,0)`},{transform:'translate(0,0)'}];}
 function authoredCinematicLevel(c,age){
  if(!c)return 0;const from=Number(c.from)||0,full=Math.max(from+1,Number(c.full)||from+1),to=Number(c.to)||full,out=Math.max(1,Number(c.out)||260);
  if(age<from||age>to+out)return 0;if(age<full)return (age-from)/(full-from);if(age<=to)return 1;return 1-(age-to)/out;
@@ -686,8 +716,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    for(const s of cuesHere)if(!(Number(s.lead)>0))authoredPlay(s.cue,info.abort.signal,info.clock.rate);
    // hero.json impact.shake (px): short canvas jolt so a heavy hit lands with weight.
    const jolt=Number(spec.impact?.shake||spec.area?.shake)||0,cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
-   if(def.slug==='hoa-tinh-lan'&&kind==='ultimate'&&hit===0&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){const canvas=document.querySelector('canvas');canvas?.animate?.([{transform:'translate(0,0)'},{transform:'translate(7px,-4px)'},{transform:'translate(-6px,4px)'},{transform:'translate(3px,0)'},{transform:'translate(0,0)'}],{duration:300,easing:'ease-out'});}
-   if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:`translate(${-jolt*.8}px,${jolt*.5}px)`},{transform:`translate(${jolt*.4}px,0)`},{transform:'translate(0,0)'}],{duration:190,easing:'ease-out'});
+   // hero.json quake = {hit,shake,ms,repeat}: the SAME canvas jolt Nguyet Diep's ultimate fires on each of its
+   // hits (area.shake 5px, 190ms), chained `repeat` times from the slam so the ground keeps rumbling like hers.
+   const qk=spec.quake;
+   if(qk&&hit===(Number(qk.hit)||0)&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){const canvas=document.querySelector('canvas'),q=authoredJoltFrames(Number(qk.shake)||5);if(canvas?.animate)canvas.animate(q,{duration:Number(qk.ms)||190,iterations:Math.max(1,Number(qk.repeat)||1),easing:'ease-out'});if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'quake',hit,at:performance.now()});}
+   if(cv?.animate)cv.animate(authoredJoltFrames(jolt),{duration:190,easing:'ease-out'});
    const step=info.plan[hit];for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
    updateTeamCounters();splusStateView();
   }

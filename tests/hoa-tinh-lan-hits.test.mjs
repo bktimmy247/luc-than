@@ -25,13 +25,13 @@ test('basic: 6 punch markers at the clip frames, one per-punch SFX cue on each',
   assert.ok(b.hits.every(h => h > b.release && h < b.recovery));
 });
 
-test('ultimate: 2 impact markers, one SFX per impact, cinematic dim uses clip backdrop colour + zoom on enemies', () => {
+test('ultimate: 2 impact markers, one SFX per impact, cinematic dim is night-black (owner 02/12) + zoom on enemies', () => {
   const u = hero.battle.actions.ultimate;
   assert.deepEqual(u.hits, ULTI);
   const hitCues = u.sfx.filter(s => s.at === 'hit');
   assert.deepEqual(hitCues.map(s => s.hit), [0, 1]);
   assert.equal(hero.kit.ultimate.hits, 2); assert.equal(HOA_TINH_LAN_KIT.ultimate.hits, 2);
-  assert.equal(u.cinematic.dim.color, '#033609');
+  assert.equal(u.cinematic.dim.color, '#020308');
   assert.ok(u.cinematic.dim.from < u.hits[0] && u.cinematic.dim.full <= u.hits[1], 'darkening starts before the slam (clip f101) and is full by the eruption');
   assert.equal(u.cinematic.zoom.focus, 'enemies');
   assert.ok(!u.hitTargets, 'default plan = every enemy every hit');
