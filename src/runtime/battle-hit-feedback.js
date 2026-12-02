@@ -69,6 +69,8 @@ function updateBattleHitFloater(floater,delta){
 }
 function drawBattleFootShadow(context,unit,time){
   if(!unit)return;
+  // Body-only redraw of a bitten unit (authored-hero drawAuthoredBiteLayer): the shadow was already painted.
+  if(typeof authoredBodyOnlyPass!=='undefined'&&authoredBodyOnlyPass)return;
   const defeat=unit.hp>0?{visible:true,alpha:1}:defeatState(unit,time);
   if(!defeat.visible)return;
   const body=battleFeedbackBody(unit,time);
