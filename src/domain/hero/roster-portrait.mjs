@@ -27,6 +27,7 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/nguyet-diep/portrait-*.webp':[58,25,9],
   'assets/characters/khiet-dan/portrait-*.webp':[53,25,11], // Face centre under the horned fur hat (measured on the packed portrait).
   'assets/characters/kinh-ho-yeu/portrait-*.webp':[50,21,7],
+  'assets/characters/da-diep/portrait-*.webp':[51,27,9], // Measured 2026-12-02 on 1% grid: eyes centre, face ~9% wide.
   'assets/characters/bach-nhan-dong-nhan/portrait-*.webp':[54,25,10], // Authored gold face shield; centre of the shield.
   'assets/characters/dang-phat-yeu-co/portrait-*.webp':[47,35,6], // Eye centre of the vine-haired demon girl (profile, one eye visible).
   'assets/characters/nam-doc-tieu-vu/portrait-*.webp':[46,33,8], // Eye centre of the mushroom-hat witch girl.
