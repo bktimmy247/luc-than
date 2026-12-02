@@ -36,12 +36,13 @@ test('jump peak reaches >= 2x the target enemy body height, feet back on ground 
  let s=0;while(frameOf(s)<13)s++;assert.ok(offset(def,m,s-30,enemy)<peak*0.5);
 });
 
-test('ground quake reuses Nguyet Diep ultimate jolt and fires on the frame-13 slam hit',()=>{
+test('ground quake is Hoả Tinh Lân\'s own branch (params copied from Nguyet Diep, code not shared) on the frame-13 slam hit',()=>{
  assert.equal(u.quake.hit,0);
  assert.equal(u.quake.shake,nd.battle.actions.ultimate.area.shake);
  assert.equal(frameOf(u.hits[u.quake.hit]),13,'hit 0 is on the punch-down frame');
  assert.ok(u.quake.repeat>=3);
  assert.match(src,/const qk=spec\.quake;/);
- assert.match(src,/authoredJoltFrames\(Number\(qk\.shake\)/);
- assert.match(src,/cv\.animate\(authoredJoltFrames\(jolt\),\{duration:190/);
+ assert.match(src,/authoredQuakeFrames\(Number\(qk\.shake\)/);
+ assert.match(src,/if\(cv\?\.animate\)cv\.animate\(\[\{transform:'translate\(0,0\)'\},\{transform:`translate\(\$\{jolt\}px/);
+ assert.doesNotMatch(src,/authoredQuakeFrames\(jolt\)/,'Nguyet Diep jolt path must not call the quake function');
 });
