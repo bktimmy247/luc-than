@@ -145,8 +145,8 @@
         },
         "cinematic": {
           "dim": {
-            "color": "#033609",
-            "alpha": 0.72,
+            "color": "#020308",
+            "alpha": 0.85,
             "from": 4208,
             "full": 4333,
             "to": 6037,
@@ -159,7 +159,21 @@
             "to": 6037,
             "focus": "enemies"
           },
-          "source": "ultimate.mp4 f101-f143 backdrop median rgb(3,54,9)"
+          "source": "owner 02/12/2026: night-black dim (was clip backdrop rgb(3,54,9) green)"
+        },
+        "jump": {
+          "from": 5,
+          "peak": 7,
+          "hold": 11,
+          "land": 13,
+          "heightTargets": 2.05
+        },
+        "quake": {
+          "hit": 0,
+          "shake": 5,
+          "ms": 190,
+          "repeat": 6,
+          "source": "nguyet-diep ultimate area.shake 5px x 190ms per hit"
         }
       }
     },
