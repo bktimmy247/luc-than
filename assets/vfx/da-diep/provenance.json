@@ -1,104 +1,100 @@
 {
   "source": {
-    "vfx": "owner-supplied green-screen clips vfxsfx-atk.mp4 / vfxsfx-ulti.mp4",
+    "vfx": "owner-supplied BLACK-background clips vfxsfx-atk.mp4 / vfxsfx-ulti.mp4 (built by scripts/hero/vfx-atlas-black.py: no keying, additive `lighter` draw)",
     "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
   },
   "clips": {
     "vfx-basic": {
-      "file": "vfx-basic-7a9710ad.webp",
-      "frames": 16,
+      "frames": 96,
       "cols": 8,
-      "rows": 2,
-      "cellW": 300,
-      "cellH": 173,
-      "atlasWidth": 2400,
-      "atlasHeight": 346,
-      "frameMs": 60,
-      "blend": "source-over",
-      "pivot": 150,
-      "foot": 86,
+      "rows": 6,
+      "cellW": 339,
+      "cellH": 192,
+      "pageFrames": 48,
+      "pages": [
+        {
+          "file": "vfx-basic-p0-05c69e28.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2712,
+          "atlasHeight": 1152
+        },
+        {
+          "file": "vfx-basic-p1-9b7fcae2.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2712,
+          "atlasHeight": 1152
+        }
+      ],
+      "frameMs": 10.0,
+      "blend": "lighter",
+      "pivot": 169,
+      "foot": 96,
       "sourceClip": "vfxsfx-atk.mp4",
-      "sourceFrames": [
-        0,
-        6,
-        13,
-        19,
-        25,
-        32,
-        38,
-        44,
-        51,
-        57,
-        63,
-        70,
-        76,
-        82,
-        89,
-        95
-      ],
-      "sourceFrameCount": 96,
+      "sourceFrames": 96,
+      "sourceFps": "24/1",
       "sourceRect": [
-        72,
+        64,
         0,
-        1258,
-        682
+        1216,
+        688
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "none - black backdrop kept opaque, drawn additively (lighter); colours untouched",
       "role": "basic VFX (owner clip vfxatk)",
-      "sha256": "7a9710adec2c6a2570d0afc9ef6ec42b48e9ceba8e7ad3315a04639f12421eec",
-      "bytes": 137582
+      "file": "vfx-basic-p0-05c69e28.webp"
     },
     "vfx-ultimate": {
-      "file": "vfx-ultimate-c5569f9e.webp",
-      "frames": 24,
+      "frames": 144,
       "cols": 8,
-      "rows": 3,
-      "cellW": 360,
-      "cellH": 203,
-      "atlasWidth": 2880,
-      "atlasHeight": 609,
-      "frameMs": 90,
-      "blend": "source-over",
-      "pivot": 180,
-      "foot": 102,
-      "sourceClip": "vfxsfx-ulti.mp4",
-      "sourceFrames": [
-        0,
-        6,
-        12,
-        19,
-        25,
-        31,
-        37,
-        44,
-        50,
-        56,
-        62,
-        68,
-        75,
-        81,
-        87,
-        93,
-        99,
-        106,
-        112,
-        118,
-        124,
-        131,
-        137,
-        143
+      "rows": 6,
+      "cellW": 340,
+      "cellH": 192,
+      "pageFrames": 48,
+      "pages": [
+        {
+          "file": "vfx-ultimate-p0-b987f482.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2720,
+          "atlasHeight": 1152
+        },
+        {
+          "file": "vfx-ultimate-p1-1126f017.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2720,
+          "atlasHeight": 1152
+        },
+        {
+          "file": "vfx-ultimate-p2-a8b1860d.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2720,
+          "atlasHeight": 1152
+        }
       ],
-      "sourceFrameCount": 144,
+      "frameMs": 41.667,
+      "blend": "lighter",
+      "pivot": 170,
+      "foot": 96,
+      "sourceClip": "vfxsfx-ulti.mp4",
+      "sourceFrames": 144,
+      "sourceFps": "24/1",
       "sourceRect": [
         0,
         0,
-        1278,
+        1280,
         720
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "none - black backdrop kept opaque, drawn additively (lighter); colours untouched",
       "role": "ultimate VFX (owner clip vfxulti)",
-      "sha256": "c5569f9e13dd365a64425005cb791ccf14b289d1c0d3d47d9855eb29d1fbac67",
-      "bytes": 425100
+      "file": "vfx-ultimate-p0-b987f482.webp"
     }
   },
   "sfx": {

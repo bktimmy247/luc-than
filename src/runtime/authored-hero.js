@@ -555,6 +555,17 @@ function authoredVfxGroundY(def,key,groundY,heightPx){
  const s=heightPx/c.cellH;
  return groundY-(c.cellH-(Number(c.foot)||0))*s;
 }
+// Dạ Điệp (owner 03/12/2026): her ultimate clip is a FULL 1280x720 frame. Drawn on a unit standing near the
+// arena edge it ran past the world rectangle and the slash looked chopped at the left edge. Slide the drawing
+// inside the world instead, and only for her (no other hero's placement changes).
+function authoredVfxFitX(def,key,x,heightPx){
+ if(!def||def.slug!=='da-diep')return x;
+ const c=def.clips[key];if(!c)return x;
+ const s=heightPx/c.cellH,pivot=Number.isFinite(c.pivot)?c.pivot:c.cellW/2;
+ const left=pivot*s,right=(c.cellW-pivot)*s,m=8,lo=left+m,hi=WORLD.width-right-m;
+ if(!(hi>lo))return WORLD.width/2;
+ return Math.max(lo,Math.min(hi,x));
+}
 // Point just inside the side facing the attacker, using measured idle silhouette when available.
 function authoredBiteTarget(t,attacker){
  const h=authoredBodyHeight(t),body=typeof battleCharacterBody==='function'?battleCharacterBody(t):null;
@@ -818,7 +829,22 @@ function drawAuthoredHeroVfx(ctx,time){
     const c=def.clips[pr.vfx],frames=pr.frames||[0,(c?.frames||1)-1],fr=Math.round(frames[0]+(frames[1]-frames[0])*p);
     drawAuthoredVfxClip(ctx,def,pr.vfx,fr*(c?.frameMs||60),x,y,bh*(pr.scale||1),{mirror,rotate:angle});}
  }
- const flights=spec.projectile&&!spec.projectile.passes?(spec.projectile.perTarget&&info.plan?spec.hits.map((h,i)=>({t:getUnit(info.plan[i].targets[0]),from:h-(Number(spec.projectile.flight)||400),to:h})):[{t:(spec.projectile.through&&victims.length?victims.slice().sort((a,b)=>Math.abs(b.x-u.x)-Math.abs(a.x-u.x))[0]:victims[0]),from:spec.release,to:spec.hits[0]}]):[];
+ // hero.json projectile.anchor:"target" (Dạ Điệp, owner 03/12/2026: "đâu phải cận chiến đâu e"):
+ // her slash is a thrown crescent, so it belongs ON the victim, never wrapped around the caster.
+ // The clip still swoops in from her side for `flight` ms (200-300) to read as thrown, then the
+ // impact clip owns the target for the rest of the window. Other heroes keep the old flight path.
+ const targetAnchor=spec.projectile?.anchor==='target';
+ if(targetAnchor&&victims.length){
+  const pr=spec.projectile,f=authoredFacing(u),bh=authoredBodyHeight(u),fms=def.clips[pr.vfx]?.frameMs||10;
+  const ms=Math.max(120,Number(pr.flight)||240),d0=bh*(Number(pr.approachPx)||.75),f0=Number(pr.startFrame)||0;
+  for(let i=0;i<spec.hits.length;i++){
+   const from=spec.hits[i]-ms;if(age<from||age>spec.hits[i])continue;
+   const t=(info.plan&&spec.hitTargets?getUnit(info.plan[i].targets[0]):null)||victims[Math.min(i,victims.length-1)];if(!t)continue;
+   const p=Math.max(0,Math.min(1,(age-from)/ms)),th=authoredBodyHeight(t);
+   drawAuthoredVfxClip(ctx,def,pr.vfx,(f0+18*p)*fms,t.x-f*d0*(1-p),t.y-th*.5,th*(pr.scale||1),{mirror:f<0});
+  }
+ }
+ const flights=spec.projectile&&!spec.projectile.passes&&!targetAnchor?(spec.projectile.perTarget&&info.plan?spec.hits.map((h,i)=>({t:getUnit(info.plan[i].targets[0]),from:h-(Number(spec.projectile.flight)||400),to:h})):[{t:(spec.projectile.through&&victims.length?victims.slice().sort((a,b)=>Math.abs(b.x-u.x)-Math.abs(a.x-u.x))[0]:victims[0]),from:spec.release,to:spec.hits[0]}]):[];
   for(const fl of flights)if(fl.t&&age>=fl.from&&age<=fl.to){
    const t=fl.t,p=Math.max(0,Math.min(1,(age-fl.from)/Math.max(1,fl.to-fl.from)));
    const bh=authoredBodyHeight(u),th=authoredBodyHeight(t),f=authoredFacing(u);
@@ -900,10 +926,23 @@ function drawAuthoredHeroVfx(ctx,time){
     // One storm for the whole enemy team (owner 2026-10-24: "chỉ cần 1 vfx để phủ chung cả team địch"), centred on
     // their formation and sized by heightFactor (3 = three bodies tall). `loop` keeps it alive for the whole window.
     const h=Math.max(...victims.map(authoredBodyHeight)),xs=victims.map(t=>t.x),ys=victims.map(t=>t.y);
-    const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=Math.min(...ys),c=def.clips[a.vfx],dur=c?c.frames*(c.frameMs||60):0;
+    // area.vfxAnchor:"target" (Dạ Điệp, owner 03/12/2026): the eye + butterfly vortex must sit INSIDE the
+    // enemy formation, so centre it on their mean slot instead of the screen-fit clamp that dragged the
+    // 1280-wide clip back over the caster. Other heroes keep the clamped placement.
+    // area.anchor:"enemyTeam" (owner 03/12/2026, second pass "VFX phải nằm HẲN bên địch"): the hit plan can
+    // target only part of the team, which put the eye between the two sides. Anchor on the mean slot of the
+    // LIVING enemies instead, and let `offsetX` (world px) push the clip deeper into their half. Opt-in only.
+    const teamAnchor=a.anchor==='enemyTeam';
+    const foes=teamAnchor&&typeof units!=='undefined'?units.filter(t=>t&&t.team!==u.team&&t.hp>0):null;
+    const pool=foes&&foes.length?foes:null;
+    const cx0=pool?pool.reduce((v,t)=>v+t.x,0)/pool.length:(Math.min(...xs)+Math.max(...xs))/2;
+    const cx=cx0+(Number(a.offsetX)||0);
+    const onTarget=a.vfxAnchor==='target'||teamAnchor;
+    const cy=onTarget?(pool?pool.reduce((v,t)=>v+t.y,0)/pool.length:ys.reduce((v,y)=>v+y,0)/ys.length):Math.min(...ys),c=def.clips[a.vfx],dur=c?c.frames*(c.frameMs||60):0;
     let f=age-spec.release;
     if(a.loop&&dur>0)f=f%dur;
-    drawAuthoredVfxClip(ctx,def,a.vfx,f,cx,cy-h*.5,h*(a.heightFactor||a.scale||1),{mirror:u.team===TEAM_ENEMY});
+    const hp=h*(a.heightFactor||a.scale||1);
+    drawAuthoredVfxClip(ctx,def,a.vfx,f,onTarget?cx:authoredVfxFitX(def,a.vfx,cx,hp),cy-h*.5,hp,{mirror:u.team===TEAM_ENEMY});
    }else for(const t of victims){
     if(t.hp<=0&&!a.persistOnDefeat)continue;const h=authoredBodyHeight(t),hp=h*(a.scale||1);
     const ay=a.anchor==='ground'?authoredVfxGroundY(def,a.vfx,t.y,hp):t.y-h*.5;
@@ -911,7 +950,7 @@ function drawAuthoredHeroVfx(ctx,time){
     // redrawn over the whole tiger instead of clipping the tiger at a hard edge.
     if(a.anchor==='bite')continue;
     if(a.white){ctx.save();ctx.filter='grayscale(1) brightness(1.25)';ctx.globalAlpha*=.85;}
-    drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,t.x,ay,hp,{mirror:u.team===TEAM_ENEMY});
+    drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,authoredVfxFitX(def,a.vfx,t.x,hp),ay,hp,{mirror:u.team===TEAM_ENEMY});
     if(a.white)ctx.restore();
    }
   }
@@ -962,7 +1001,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   info.targets=cast.targetIds;info.plan=authoredHitPlan(spec,info.targets);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
   // Walk up to the target first, then the action animation plays from there.
   // Owner 2026-10-26: tướng đánh xa đứng tại chỗ ra đòn, không lao tới mục tiêu.
-  const rangedActor=String(actor?.range||'').toLowerCase()==='ranged';
+  // Owner 03/12/2026 (Dạ Điệp): đánh thường là vệt chém bán nguyệt ném từ chỗ đứng; hero.json
+  // battle.range:"ranged" bật chế độ này (unit trong battle không mang trường `range`).
+  const rangedActor=String(actor?.range||def.battle?.range||'').toLowerCase()==='ranged';
   const lungeSpec=rangedActor?null:spec.lunge,lungeTarget=lungeSpec&&info.targets[0]?getUnit(info.targets[0]):null;
   let lungeOrigin=null,homeSlot=null;
   const duration=Math.max(spec.recovery,spec.vfxEnd||0,...spec.hits);

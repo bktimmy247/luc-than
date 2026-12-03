@@ -53,20 +53,21 @@
   "vfxBase": "assets/vfx/da-diep/",
   "vfxMeta": "assets/vfx/da-diep/provenance.json",
   "battle": {
+    "range": "ranged",
     "tempo": {
       "basic": 1.3,
-      "ultimate": 1.2
+      "ultimate": 1
     },
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 2140,
+        "release": 1400,
         "hits": [
-          2540,
-          2940
+          1780,
+          2160
         ],
-        "vfxEnd": 3240,
-        "recovery": 4032,
+        "vfxEnd": 2450,
+        "recovery": 2700,
         "sfx": [
           {
             "cue": "da-diep-basic",
@@ -86,7 +87,10 @@
           ],
           "scale": 1.25,
           "arc": 0,
-          "flight": 400
+          "flight": 240,
+          "anchor": "target",
+          "approachPx": 0.2,
+          "startFrame": 14
         },
         "impact": {
           "vfx": "vfx-basic",
@@ -94,17 +98,25 @@
           "scale": 1,
           "shake": 4
         },
-        "lunge": {
-          "dashMs": 240
+        "cinematic": {
+          "dim": {
+            "color": "#020308",
+            "alpha": 0.85,
+            "from": 300,
+            "full": 700,
+            "to": 2400,
+            "out": 260
+          },
+          "source": "owner 03/12/2026: the basic attack darkens the field like night too (same dim as Hoa Tinh Lan)"
         }
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 3630,
+        "release": 0,
         "hits": [
           4030
         ],
-        "vfxEnd": 5790,
+        "vfxEnd": 6000,
         "recovery": 6037,
         "sfx": [
           {
@@ -124,9 +136,23 @@
         ],
         "area": {
           "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7
+          "anchor": "enemyTeam",
+          "single": true,
+          "scale": 3,
+          "offsetX": 40,
+          "shake": 7,
+          "vfxAnchor": "target"
+        },
+        "cinematic": {
+          "dim": {
+            "color": "#020308",
+            "alpha": 0.8,
+            "from": 0,
+            "full": 120,
+            "to": 5837,
+            "out": 200
+          },
+          "source": "owner 03/12/2026: even night-black dim for the WHOLE ultimate (alpha 0.8, no mid-move brightening), 200ms tail; VFX starts at t=0 so the eye shows at 0.5-0.7s"
         }
       }
     },
