@@ -1,0 +1,161 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "da_diep",
+  "sourceId": "hero_splus_da_diep",
+  "slug": "da-diep",
+  "identityVersion": "kiemthe-sixstate-20261202-222121-uniform",
+  "host": {
+    "he": "soul",
+    "faction": "am_hon",
+    "archetype": "mystic",
+    "rarity": "ssr",
+    "name": "Dạ Diệp",
+    "role": "Đấu Sĩ / Kiểm Soát Diện Rộng",
+    "col": "#8a2be2",
+    "stats": {
+      "hp": 1120,
+      "mp": 60,
+      "atk": 150,
+      "def": 60,
+      "spd": 104
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Ánh Nhìn Ác Mộng",
+      "desc": "Kẻ địch tấn công Dạ Diệp bị gieo 1 tầng Ma Nhãn. Mỗi tầng giảm 8% Công và 8% Thủ của mục tiêu (tối đa 3 tầng). Khi mục tiêu mang Ma Nhãn bị hạ gục hoặc kích nổ, Dạ Diệp nhần khiên 12% HP tối đa và +6% Công cộng dồn (tối đa 5 lần)."
+    },
+    "basic": {
+      "name": "Điệp Nhận Trảm Hồn",
+      "cost": 0,
+      "desc": "Chém quét 2 mục tiêu hàng trước, 80% Công. Gieo 1 tầng Ma Nhãn lên mục tiêu (tối đa 3 tầng). Nếu mục tiêu đã có Ma Nhãn, Dạ Diệp hồi 25% lượng sát thương đã gây ra.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 0.8
+      }
+    },
+    "ultimate": {
+      "name": "Vạn Nhãn Huyết Điệp",
+      "cost": 60,
+      "desc": "165% Công lên toàn bộ địch. Gieo thêm 1 tầng Ma Nhãn lên mỗi địch. Địch đủ 3 tầng bị kích nổ: nhận 12% HP tối đa làm sát thương (giới hạn theo Công của Dạ Diệp), 40% cơ hội Mê Hoặc trong 1 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 1.65
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/da-diep/portrait-f7726a7c.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/da-diep/",
+  "vfxMeta": "assets/vfx/da-diep/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2140,
+        "hits": [
+          2540,
+          2940
+        ],
+        "vfxEnd": 3240,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "da-diep-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "da-diep-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "projectile": {
+          "vfx": "vfx-basic",
+          "from": [
+            0.55,
+            0.5
+          ],
+          "scale": 1.25,
+          "arc": 0,
+          "flight": 400
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        },
+        "lunge": {
+          "dashMs": 240
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 3630,
+        "hits": [
+          4030
+        ],
+        "vfxEnd": 5790,
+        "recovery": 6037,
+        "sfx": [
+          {
+            "cue": "da-diep-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "da-diep-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "da-diep-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "body",
+          "scale": 1.6,
+          "shake": 7
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "da-diep-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    },
+    "drawOnTop": true
+  },
+  "sfx": {
+    "da-diep-basic": "da-diep/basic.wav",
+    "da-diep-basic-hit": "da-diep/basic-hit.wav",
+    "da-diep-ultimate": "da-diep/ultimate.wav",
+    "da-diep-ultimate-vfx": "da-diep/ultimate-vfx.wav",
+    "da-diep-ultimate-hit": "da-diep/ultimate-hit.wav",
+    "da-diep-hit": "da-diep/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261202-222121-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-12-02); owner review pending"
+  }
+}

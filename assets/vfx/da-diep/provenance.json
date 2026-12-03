@@ -1,0 +1,184 @@
+{
+  "source": {
+    "vfx": "owner-supplied green-screen clips vfxsfx-atk.mp4 / vfxsfx-ulti.mp4",
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+  },
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-7a9710ad.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 173,
+      "atlasWidth": 2400,
+      "atlasHeight": 346,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 86,
+      "sourceClip": "vfxsfx-atk.mp4",
+      "sourceFrames": [
+        0,
+        6,
+        13,
+        19,
+        25,
+        32,
+        38,
+        44,
+        51,
+        57,
+        63,
+        70,
+        76,
+        82,
+        89,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        72,
+        0,
+        1258,
+        682
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX (owner clip vfxatk)",
+      "sha256": "7a9710adec2c6a2570d0afc9ef6ec42b48e9ceba8e7ad3315a04639f12421eec",
+      "bytes": 137582
+    },
+    "vfx-ultimate": {
+      "file": "vfx-ultimate-c5569f9e.webp",
+      "frames": 24,
+      "cols": 8,
+      "rows": 3,
+      "cellW": 360,
+      "cellH": 203,
+      "atlasWidth": 2880,
+      "atlasHeight": 609,
+      "frameMs": 90,
+      "blend": "source-over",
+      "pivot": 180,
+      "foot": 102,
+      "sourceClip": "vfxsfx-ulti.mp4",
+      "sourceFrames": [
+        0,
+        6,
+        12,
+        19,
+        25,
+        31,
+        37,
+        44,
+        50,
+        56,
+        62,
+        68,
+        75,
+        81,
+        87,
+        93,
+        99,
+        106,
+        112,
+        118,
+        124,
+        131,
+        137,
+        143
+      ],
+      "sourceFrameCount": 144,
+      "sourceRect": [
+        0,
+        0,
+        1278,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "ultimate VFX (owner clip vfxulti)",
+      "sha256": "c5569f9e13dd365a64425005cb791ccf14b289d1c0d3d47d9855eb29d1fbac67",
+      "bytes": 425100
+    }
+  },
+  "sfx": {
+    "da-diep-basic": {
+      "file": "da-diep/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.14,
+        1.48
+      ],
+      "sha256": "bc5cd9a41d760305b84fbd2761fc5214f58a751d42daa4a2d7b82152ea432c9b",
+      "durationMs": 1480,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "da-diep-basic-hit": {
+      "file": "da-diep/basic-hit.wav",
+      "source": "vfxsfx-atk.mp4",
+      "trim": [
+        2.07,
+        1.22
+      ],
+      "sha256": "d49188824e4164100f3d6e1fc2628efeabdf5d651f6bd94d641876e7c6d3b4e5",
+      "durationMs": 1220,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "da-diep-ultimate": {
+      "file": "da-diep/ultimate.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        3.63,
+        1.3
+      ],
+      "sha256": "c333797a8ec658af5ac6a8039293aa299d5e07c5895f56366358758008405f00",
+      "durationMs": 1300,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "da-diep-ultimate-vfx": {
+      "file": "da-diep/ultimate-vfx.wav",
+      "source": "vfxsfx-ulti.mp4",
+      "trim": [
+        1.23,
+        1.32
+      ],
+      "sha256": "66e3e559383c17f09b40531783b2c42bad71860cd879f30ce59ce50516391aff",
+      "durationMs": 1320,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+    },
+    "da-diep-ultimate-hit": {
+      "file": "da-diep/ultimate-hit.wav",
+      "source": "vfxsfx-ulti.mp4",
+      "trim": [
+        3.68,
+        1.1
+      ],
+      "sha256": "f3cb150ce2439505b33598a74b3b60c0182b4d85ed43abf4df9f1a0e6bb1355e",
+      "durationMs": 1100,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked last sound event, trimmed (not mixed); owner review pending"
+    },
+    "da-diep-hit": {
+      "file": "da-diep/hit.wav",
+      "source": "hit.mp4",
+      "trim": [
+        1.26,
+        0.43
+      ],
+      "sha256": "44f2d791f0da0cce7e237b082817574bce9fe82b23593d01b1a5a5b018083d1a",
+      "durationMs": 430,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip hit, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    }
+  }
+}
