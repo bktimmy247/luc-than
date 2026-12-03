@@ -929,8 +929,16 @@ function drawAuthoredHeroVfx(ctx,time){
     // area.vfxAnchor:"target" (Dạ Điệp, owner 03/12/2026): the eye + butterfly vortex must sit INSIDE the
     // enemy formation, so centre it on their mean slot instead of the screen-fit clamp that dragged the
     // 1280-wide clip back over the caster. Other heroes keep the clamped placement.
-    const onTarget=a.vfxAnchor==='target';
-    const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=onTarget?ys.reduce((v,y)=>v+y,0)/ys.length:Math.min(...ys),c=def.clips[a.vfx],dur=c?c.frames*(c.frameMs||60):0;
+    // area.anchor:"enemyTeam" (owner 03/12/2026, second pass "VFX phải nằm HẲN bên địch"): the hit plan can
+    // target only part of the team, which put the eye between the two sides. Anchor on the mean slot of the
+    // LIVING enemies instead, and let `offsetX` (world px) push the clip deeper into their half. Opt-in only.
+    const teamAnchor=a.anchor==='enemyTeam';
+    const foes=teamAnchor&&typeof units!=='undefined'?units.filter(t=>t&&t.team!==u.team&&t.hp>0):null;
+    const pool=foes&&foes.length?foes:null;
+    const cx0=pool?pool.reduce((v,t)=>v+t.x,0)/pool.length:(Math.min(...xs)+Math.max(...xs))/2;
+    const cx=cx0+(Number(a.offsetX)||0);
+    const onTarget=a.vfxAnchor==='target'||teamAnchor;
+    const cy=onTarget?(pool?pool.reduce((v,t)=>v+t.y,0)/pool.length:ys.reduce((v,y)=>v+y,0)/ys.length):Math.min(...ys),c=def.clips[a.vfx],dur=c?c.frames*(c.frameMs||60):0;
     let f=age-spec.release;
     if(a.loop&&dur>0)f=f%dur;
     const hp=h*(a.heightFactor||a.scale||1);

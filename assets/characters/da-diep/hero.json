@@ -89,7 +89,7 @@
           "arc": 0,
           "flight": 240,
           "anchor": "target",
-          "approachPx": 0.75,
+          "approachPx": 0.2,
           "startFrame": 14
         },
         "impact": {
@@ -136,9 +136,10 @@
         ],
         "area": {
           "vfx": "vfx-ultimate",
-          "anchor": "body",
+          "anchor": "enemyTeam",
           "single": true,
-          "scale": 2.4,
+          "scale": 3,
+          "offsetX": 40,
           "shake": 7,
           "vfxAnchor": "target"
         },

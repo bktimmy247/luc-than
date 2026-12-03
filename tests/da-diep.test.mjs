@@ -135,3 +135,16 @@ test('Da Diep VFX assignment: basic = crescent clip (vfxsfx-atk), ultimate = eye
   for (const f of files(pb)) assert.ok(!files(pu).includes(f), 'atlas page shared by both actions: ' + f);
   for (const f of [...files(pb), ...files(pu)]) assert.ok(existsSync('assets/vfx/da-diep/' + f), 'missing atlas page ' + f);
 });
+
+// Owner 03/12/2026 (second pass): "VFX phải nằm HẲN bên địch" - the eye/vortex may not sit between the sides.
+test('Da Diep ultimate anchors on the living enemy team, not on the caster', () => {
+  const u = heroJson.battle.actions.ultimate;
+  assert.equal(u.area.anchor, 'enemyTeam', 'area.anchor opts into the enemy-formation anchor');
+  assert.equal(u.area.single, true, 'one vortex for the whole enemy team');
+  assert.ok(Number(u.area.scale) >= 2.8, 'the vortex has to cover the enemy half, scale ' + u.area.scale);
+  assert.ok(runtimeSrc.includes("a.anchor==='enemyTeam'"), 'runtime supports area.anchor:"enemyTeam"');
+  assert.ok(runtimeSrc.includes('t.team!==u.team&&t.hp>0'), 'anchor uses living enemies only');
+  assert.ok(Number(u.area.offsetX) >= 0, 'clip may be pushed deeper into the enemy half');
+  assert.equal(heroJson.battle.actions.basic.projectile.anchor, 'target');
+  assert.ok(Number(heroJson.battle.actions.basic.projectile.approachPx) <= 0.25, 'slash lands on the target centre');
+});
