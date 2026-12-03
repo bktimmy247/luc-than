@@ -145,6 +145,7 @@ test('Da Diep ultimate anchors on the living enemy team, not on the caster', () 
   assert.ok(runtimeSrc.includes("a.anchor==='enemyTeam'"), 'runtime supports area.anchor:"enemyTeam"');
   assert.ok(runtimeSrc.includes('t.team!==u.team&&t.hp>0'), 'anchor uses living enemies only');
   assert.ok(Number(u.area.offsetX) >= 0, 'clip may be pushed deeper into the enemy half');
+  assert.ok(Number(u.area.offsetX) <= 0.05 * 1600, 'offset stays inside the enemy half: ' + u.area.offsetX);
   assert.equal(heroJson.battle.actions.basic.projectile.anchor, 'target');
   assert.ok(Number(heroJson.battle.actions.basic.projectile.approachPx) <= 0.25, 'slash lands on the target centre');
 });
