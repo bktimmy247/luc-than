@@ -19,7 +19,7 @@ test('roar is rendered and a defeated target keeps its VFX only when opted in',(
  assert.ok(code.startsWith('function drawAuthoredHeroVfx'));
  const calls=[];const actor={id:'a',x:10,y:20,team:'player'};const target={id:'t',x:30,y:40,hp:0};
  const spec={release:0,vfxEnd:3000,hits:[500],roar:{vfx:'roar',at:0,scale:1},area:{vfx:'impact',scale:1,persistOnDefeat:true}};
- const context={authoredBursts:[],authoredActions:[{battleId:1,start:0,speed:1,def:{clips:{roar:{frames:10,frameMs:60},impact:{frames:10,frameMs:60}}},spec,actor,targets:['t']}],state:{battleId:1},getUnit:()=>target,authoredBodyHeight:()=>100,drawAuthoredVfxClip:(...args)=>calls.push(args[2]),TEAM_ENEMY:'enemy'};
+ const context={authoredBursts:[],authoredActions:[{battleId:1,start:0,speed:1,def:{clips:{roar:{frames:10,frameMs:60},impact:{frames:10,frameMs:60}}},spec,actor,targets:['t']}],state:{battleId:1},getUnit:()=>target,authoredBodyHeight:()=>100,authoredVfxFitX:(def,key,x)=>x,drawAuthoredVfxClip:(...args)=>calls.push(args[2]),TEAM_ENEMY:'enemy'};
  vm.runInNewContext(code+'\ndrawAuthoredHeroVfx({},100)',context);
  assert.deepEqual(calls,['roar','impact']);
  calls.length=0;spec.area.persistOnDefeat=false;

@@ -53,7 +53,7 @@ test('trận đánh: tướng đánh xa đứng tại chỗ, đánh gần mới 
 });
 
 test('tướng authored đánh xa không lao tới mục tiêu', () => {
-  assert.match(authored, /const rangedActor=String\(actor\?\.range\|\|''\)\.toLowerCase\(\)==='ranged';/);
+  assert.match(authored, /const rangedActor=String\(actor\?\.range\|\|def\.battle\?\.range\|\|''\)\.toLowerCase\(\)==='ranged';/);
   assert.match(authored, /const lungeSpec=rangedActor\?null:spec\.lunge/);
 });
 
