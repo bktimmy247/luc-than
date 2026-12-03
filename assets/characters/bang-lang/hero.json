@@ -1,0 +1,163 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "bang_lang",
+  "sourceId": "hero_splus_bang_lang",
+  "slug": "bang-lang",
+  "identityVersion": "kiemthe-sixstate-20261203-231316-uniform",
+  "host": {
+    "he": "thuy",
+    "faction": "am_hon",
+    "archetype": "guardian",
+    "rarity": "ssr",
+    "name": "Băng Lang",
+    "role": "Đỡ Đòn Tuyến Đầu",
+    "col": "#6fc7e8",
+    "stats": {
+      "hp": 1600,
+      "mp": 60,
+      "atk": 145,
+      "def": 85,
+      "spd": 92
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Huyết Thống Sói Tuyết",
+      "desc": "Khi đang có Khiên mà bị đánh, phản lại 8% HP tối đa và gây Tê Cóng 1 lượt lên kẻ tấn công. Mỗi 10% HP đã mất tăng 4% Giảm Sát Thương. Lần đầu HP xuống dưới 40%: giải toàn bộ hiệu ứng bất lợi và nhận Khiên Băng 20% HP tối đa (1 lần/trận)."
+    },
+    "basic": {
+      "name": "Phủ Sương Trọng Kích",
+      "cost": 0,
+      "desc": "Bổ rìu băng vào 1 mục tiêu hàng trước: 90% Công + 6% HP tối đa bản thân. 50% gây Tê Cóng (-20% Tốc Độ, 2 lượt). Nếu mục tiêu đã Tê Cóng, Băng Lang nhận Khiên Băng 8% HP tối đa.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 0.9
+      }
+    },
+    "ultimate": {
+      "name": "Băng Lang Hống Thiên",
+      "cost": 60,
+      "desc": "Giáng rìu xuống hàng trước địch: 135% Công + 10% HP tối đa bản thân. Khiêu Khích 1 lượt kẻ địch có Công cao nhất. 45% Đóng Băng 1 lượt mục tiêu đang Tê Cóng. Khiên Cổ Ngữ: 25% HP tối đa cho bản thân và 12% cho toàn bộ đồng minh trong 2 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "power": 1.35
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/bang-lang/portrait-606122ee.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/bang-lang/",
+  "vfxMeta": "assets/vfx/bang-lang/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 1.3,
+      "ultimate": 1.2
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 1440,
+        "hits": [
+          1840
+        ],
+        "vfxEnd": 4032,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "bang-lang-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "bang-lang-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 1,
+          "shake": 4
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 2890,
+        "hits": [
+          3290
+        ],
+        "vfxEnd": 6037,
+        "recovery": 6037,
+        "sfx": [
+          {
+            "cue": "bang-lang-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "bang-lang-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "bang-lang-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240
+        },
+        "area": {
+          "vfx": "vfx-ultimate",
+          "anchor": "enemyTeam",
+          "single": true,
+          "vfxAnchor": "target",
+          "scale": 3.2,
+          "offsetX": 20,
+          "shake": 7
+        },
+        "persistentShield": {
+          "vfx": "vfx-shield",
+          "scale": 1.1,
+          "bottom": 80,
+          "frontOffset": 0.06,
+          "filter": "none"
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "bang-lang-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032
+    },
+    "drawOnTop": true
+  },
+  "sfx": {
+    "bang-lang-basic": "bang-lang/basic.wav",
+    "bang-lang-basic-hit": "bang-lang/basic-hit.wav",
+    "bang-lang-ultimate": "bang-lang/ultimate.wav",
+    "bang-lang-ultimate-vfx": "bang-lang/ultimate-vfx.wav",
+    "bang-lang-ultimate-hit": "bang-lang/ultimate-hit.wav",
+    "bang-lang-hit": "bang-lang/hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261203-231316-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "owner VFX: vfxsfx-atk / vfxsfx-ulti (black -> additive, vfx-atlas-black.py) and khien.mp4 ice shield (green-keyed, every frame, vfx-atlas-green.py); owner review pending",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-12-03); owner review pending"
+  }
+}

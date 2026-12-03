@@ -12,6 +12,7 @@
     bach_dien: { job: 'Sát thủ phép', skillIcons: 'reference-v3' },
     bach_ho_sat_than: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/bach-ho-sat-than-basic.webp', ultimate: 'assets/ui/skills/bach-ho-sat-than-ultimate.webp', passive: 'assets/ui/skills/bach-ho-sat-than-passive.webp' } },
     bach_nhan_dong_nhan: { job: 'Xạ thủ', skillIcons: { basic: 'assets/ui/skills/bach-nhan-dong-nhan-basic.webp', ultimate: 'assets/ui/skills/bach-nhan-dong-nhan-ultimate.webp', passive: 'assets/ui/skills/bach-nhan-dong-nhan-passive.webp' } },
+    bang_lang: { job: 'Hộ vệ', skillIcons: { basic: 'assets/ui/skills/bang-lang-basic.webp', ultimate: 'assets/ui/skills/bang-lang-ultimate.webp', passive: 'assets/ui/skills/bang-lang-passive.webp' } },
     be_an: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/be-an-basic.webp', ultimate: 'assets/ui/skills/be-an-ultimate.webp', passive: 'assets/ui/skills/be-an-passive.webp' } },
     bich_diep_thuyen_phu: { job: 'Hỗ trợ', skillIcons: { basic: 'assets/ui/skills/bich-diep-thuyen-phu-basic.webp', ultimate: 'assets/ui/skills/bich-diep-thuyen-phu-ultimate.webp', passive: 'assets/ui/skills/bich-diep-thuyen-phu-passive.webp' } },
     can_hon_phan_quan: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/can-hon-phan-quan-basic.webp', ultimate: 'assets/ui/skills/can-hon-phan-quan-ultimate.webp', passive: 'assets/ui/skills/can-hon-phan-quan-passive.webp' } },

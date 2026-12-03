@@ -1,0 +1,52 @@
+{
+  "_help": "Brief Băng Lang – Chiến Lang Sương Giá. Chỉ luật chơi; animation/VFX/SFX/marker do pipeline sinh.",
+  "key": "bang_lang",
+  "slug": "bang-lang",
+  "name": "Băng Lang",
+  "fullName": "Băng Lang - Chiến Lang Sương Giá",
+  "he": "thuy",
+  "faction": "am_hon",
+  "archetype": "guardian",
+  "rarity": "ssr",
+  "color": "#6fc7e8",
+  "role": "Đỡ Đòn Tuyến Đầu",
+  "weapon": "Chiến rìu lưỡi băng và khiên cổ ngữ",
+  "gender": "Nam",
+  "age": "Trung niên",
+  "recommendedSlots": [0, 1, 2],
+  "introduction": "Chiến binh tóc đỏ khoác da sói tuyết, rìu băng khắc cổ ngữ và tấm khiên pha lê. Hắn đứng chắn trước đội hình, gầm lên gọi bầy sói sương giá.",
+  "voice": {
+    "lobby": "Bầy sói tuyết đã đánh hơi thấy ngươi.",
+    "ultimate": "Băng Lang hống thiên!"
+  },
+  "stats": {
+    "hp": 1600,
+    "mp": 60,
+    "atk": 145,
+    "def": 85,
+    "spd": 92
+  },
+  "kit": {
+    "passive": {
+      "name": "Huyết Thống Sói Tuyết",
+      "desc": "Khi đang có Khiên mà bị đánh, phản lại 8% HP tối đa và gây Tê Cóng 1 lượt lên kẻ tấn công. Mỗi 10% HP đã mất tăng 4% Giảm Sát Thương. Lần đầu HP xuống dưới 40%: giải toàn bộ hiệu ứng bất lợi và nhận Khiên Băng 20% HP tối đa (1 lần/trận).",
+      "effects": []
+    },
+    "basic": {
+      "name": "Phủ Sương Trọng Kích",
+      "power": 0.9,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Bổ rìu băng vào 1 mục tiêu hàng trước: 90% Công + 6% HP tối đa bản thân. 50% gây Tê Cóng (-20% Tốc Độ, 2 lượt). Nếu mục tiêu đã Tê Cóng, Băng Lang nhận Khiên Băng 8% HP tối đa.",
+      "effects": []
+    },
+    "ultimate": {
+      "name": "Băng Lang Hống Thiên",
+      "power": 1.35,
+      "target": "aoe_enemy",
+      "hits": 1,
+      "desc": "Giáng rìu xuống hàng trước địch: 135% Công + 10% HP tối đa bản thân. Khiêu Khích 1 lượt kẻ địch có Công cao nhất. 45% Đóng Băng 1 lượt mục tiêu đang Tê Cóng. Khiên Cổ Ngữ: 25% HP tối đa cho bản thân và 12% cho toàn bộ đồng minh trong 2 lượt.",
+      "effects": []
+    }
+  }
+}

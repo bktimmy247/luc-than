@@ -79,7 +79,8 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   'assets/characters/tieu-linh/portrait-*.webp':[60,31,10],
   'assets/characters/lang-chan/portrait-*.webp':[65,31,13],
   'assets/characters/hoa-tinh-lan/portrait-*.webp':[50,28,15], // Eye centre from portrait grid.
-  'assets/characters/tho-a/portrait-*.webp':[60,33,10] // Eye centre from YuNet on the 1% portrait grid (lang-chan-calibrated).
+  'assets/characters/tho-a/portrait-*.webp':[60,33,10], // Eye centre from YuNet on the 1% portrait grid (lang-chan-calibrated).
+  'assets/characters/bang-lang/portrait-*.webp':[48,25,9] // Same eye centre as the 332x385 trimmed frame, re-expressed on the 569x446 standard frame (body 343x403).
 });
 
 // Exact path first, then the hash-agnostic portrait-*.webp key of the same hero folder.
