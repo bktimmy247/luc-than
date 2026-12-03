@@ -54,6 +54,7 @@
     nghiep_hoa_tu_la: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/nghiep-hoa-tu-la-basic.webp', ultimate: 'assets/ui/skills/nghiep-hoa-tu-la-ultimate.webp', passive: 'assets/ui/skills/nghiep-hoa-tu-la-passive.webp' } },
     ngu_cot_kiem_co: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/ngu-cot-kiem-co-basic.webp', ultimate: 'assets/ui/skills/ngu-cot-kiem-co-ultimate.webp', passive: 'assets/ui/skills/ngu-cot-kiem-co-passive.webp' } },
     nguyet_diep: { job: 'Pháp sư', skillIcons: { basic: 'assets/ui/skills/nguyet-diep-basic.webp', ultimate: 'assets/ui/skills/nguyet-diep-ultimate.webp', passive: 'assets/ui/skills/nguyet-diep-passive.webp' } },
+    nyx: { job: 'Sát thủ', skillIcons: { basic: 'assets/ui/skills/nyx-basic.webp', ultimate: 'assets/ui/skills/nyx-ultimate.webp', passive: 'assets/ui/skills/nyx-passive.webp' } },
     ong_hang_pho: { job: 'Đấu sĩ', skillIcons: { basic: 'assets/ui/skills/ong-pho-basic.webp', ultimate: 'assets/ui/skills/ong-pho-ultimate.webp', passive: 'assets/ui/skills/ong-pho-passive.webp' } },
     qua_nhan_khong_mat: { job: 'Hỗ trợ', skillIcons: { basic: 'assets/ui/skills/qua-nhan-khong-mat-basic.webp', ultimate: 'assets/ui/skills/qua-nhan-khong-mat-ultimate.webp', passive: 'assets/ui/skills/qua-nhan-khong-mat-passive.webp' } },
     sa_lau_lao_quy: { job: 'Hỗ trợ', skillIcons: { basic: 'assets/ui/skills/sa-lau-lao-quy-basic.webp', ultimate: 'assets/ui/skills/sa-lau-lao-quy-ultimate.webp', passive: 'assets/ui/skills/sa-lau-lao-quy-passive.webp' } },
