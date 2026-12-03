@@ -105,3 +105,33 @@ test('Passive: Cong bonus stacks cap at 5 (+30%)',()=>{
   for(const id of ['2:a','2:b','2:c','2:d','2:f','2:g']){e.act('1:da_diep','basic',id);}
   assert.ok(e.modifiers('1:da_diep').attack<=0.30+1e-9,`attack ${e.modifiers('1:da_diep').attack}`);
 });
+
+// ---- VFX / presentation wiring (owner 03/12/2026: "atk la dung xa ... con mat moi la vfx ulti") ----
+import {readFileSync as rf, existsSync} from 'node:fs';
+const heroJson = JSON.parse(rf('assets/characters/da-diep/hero.json', 'utf8'));
+const vfxProv = JSON.parse(rf('assets/vfx/da-diep/provenance.json', 'utf8'));
+const runtimeSrc = rf('src/runtime/authored-hero.js', 'utf8');
+
+test('Da Diep basic is ranged: she stands still and throws the slash, no lunge/dash', () => {
+  const basic = heroJson.battle.actions.basic;
+  assert.equal(heroJson.battle.range, 'ranged', 'hero.json battle.range opts her out of the melee walk-up');
+  assert.equal(basic.lunge, undefined, 'basic must not carry lunge');
+  assert.ok(!('jump' in basic), 'basic has no jump');
+  assert.equal(basic.projectile.vfx, 'vfx-basic');
+  assert.ok(Number(basic.projectile.flight) > 0, 'the slash has to travel to the target');
+  assert.ok(runtimeSrc.includes('actor?.range||def.battle?.range'), 'runtime honours hero.json battle.range');
+});
+
+test('Da Diep VFX assignment: basic = crescent clip (vfxsfx-atk), ultimate = eye clip (vfxsfx-ulti)', () => {
+  const b = heroJson.battle.actions.basic, u = heroJson.battle.actions.ultimate;
+  assert.equal(b.projectile.vfx, 'vfx-basic');
+  assert.equal(b.impact.vfx, 'vfx-basic');
+  assert.equal(u.area.vfx, 'vfx-ultimate');
+  assert.notEqual(b.projectile.vfx, u.area.vfx, 'the ultimate must not reuse the basic atlas');
+  const pb = vfxProv.clips['vfx-basic'], pu = vfxProv.clips['vfx-ultimate'];
+  assert.equal(pb.sourceClip, 'vfxsfx-atk.mp4');
+  assert.equal(pu.sourceClip, 'vfxsfx-ulti.mp4');
+  const files = (row) => row.pages.map((p) => p.file);
+  for (const f of files(pb)) assert.ok(!files(pu).includes(f), 'atlas page shared by both actions: ' + f);
+  for (const f of [...files(pb), ...files(pu)]) assert.ok(existsSync('assets/vfx/da-diep/' + f), 'missing atlas page ' + f);
+});

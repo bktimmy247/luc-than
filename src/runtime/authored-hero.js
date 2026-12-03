@@ -962,7 +962,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   info.targets=cast.targetIds;info.plan=authoredHitPlan(spec,info.targets);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
   // Walk up to the target first, then the action animation plays from there.
   // Owner 2026-10-26: tướng đánh xa đứng tại chỗ ra đòn, không lao tới mục tiêu.
-  const rangedActor=String(actor?.range||'').toLowerCase()==='ranged';
+  // Owner 03/12/2026 (Dạ Điệp): đánh thường là vệt chém bán nguyệt ném từ chỗ đứng; hero.json
+  // battle.range:"ranged" bật chế độ này (unit trong battle không mang trường `range`).
+  const rangedActor=String(actor?.range||def.battle?.range||'').toLowerCase()==='ranged';
   const lungeSpec=rangedActor?null:spec.lunge,lungeTarget=lungeSpec&&info.targets[0]?getUnit(info.targets[0]):null;
   let lungeOrigin=null,homeSlot=null;
   const duration=Math.max(spec.recovery,spec.vfxEnd||0,...spec.hits);
