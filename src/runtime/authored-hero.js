@@ -785,7 +785,7 @@ function drawAuthoredHeroVfx(ctx,time){
    // Owner 2026-11-30: pure-white shield must keep billowing smoke, not freeze on one frame.
    // Loop the whole vfx-passive clip continuously while the layer is alive.
    const loopFrame=c.frames>1?Math.floor(time/(c.frameMs||60))%c.frames:0;
-   ctx.save();ctx.filter='grayscale(1) brightness(1.25)';
+   ctx.save();ctx.filter=shield.filter==='none'?'none':'grayscale(1) brightness(1.25)';
    authoredSprite(ctx,def,shield.vfx,loopFrame,x,y,s,face<0);
    if(typeof window!=='undefined'){window.__HV_SHIELD_PAINTS=(window.__HV_SHIELD_PAINTS||0)+1;(window.__HV_SHIELD_LAST=window.__HV_SHIELD_LAST||{})[u.id]=time;} // QA counter: aura actually painted this frame
    ctx.restore();

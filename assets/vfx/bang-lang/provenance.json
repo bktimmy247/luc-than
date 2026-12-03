@@ -1,0 +1,224 @@
+{
+  "source": {
+    "vfx": "owner-supplied clips: vfxsfx-atk.mp4 / vfxsfx-ulti.mp4 (BLACK-background, built by scripts/hero/vfx-atlas-black.py - no keying, additive `lighter` draw) and khien.mp4 (green-screen ice shield, keyed by scripts/hero/vfx-atlas-green.py, every frame kept)",
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+  },
+  "clips": {
+    "vfx-basic": {
+      "frames": 96,
+      "cols": 8,
+      "rows": 6,
+      "cellW": 340,
+      "cellH": 192,
+      "pageFrames": 48,
+      "pages": [
+        {
+          "file": "vfx-basic-p0-99069e92.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2720,
+          "atlasHeight": 1152
+        },
+        {
+          "file": "vfx-basic-p1-54f16827.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2720,
+          "atlasHeight": 1152
+        }
+      ],
+      "frameMs": 22.8,
+      "blend": "lighter",
+      "pivot": 170,
+      "foot": 96,
+      "sourceClip": "vfxsfx-atk.mp4",
+      "sourceFrames": 96,
+      "sourceFps": "24/1",
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "keying": "none - black backdrop kept opaque, drawn additively (lighter); colours untouched",
+      "role": "basic VFX (owner clip vfxsfx-atk)"
+    },
+    "vfx-ultimate": {
+      "frames": 144,
+      "cols": 8,
+      "rows": 6,
+      "cellW": 340,
+      "cellH": 192,
+      "pageFrames": 48,
+      "pages": [
+        {
+          "file": "vfx-ultimate-p0-69531df2.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2720,
+          "atlasHeight": 1152
+        },
+        {
+          "file": "vfx-ultimate-p1-7111475f.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2720,
+          "atlasHeight": 1152
+        },
+        {
+          "file": "vfx-ultimate-p2-f4b9cdc8.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2720,
+          "atlasHeight": 1152
+        }
+      ],
+      "frameMs": 21.8,
+      "blend": "lighter",
+      "pivot": 170,
+      "foot": 96,
+      "sourceClip": "vfxsfx-ulti.mp4",
+      "sourceFrames": 144,
+      "sourceFps": "24/1",
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "keying": "none - black backdrop kept opaque, drawn additively (lighter); colours untouched",
+      "role": "ultimate VFX (owner clip vfxsfx-ulti)"
+    },
+    "vfx-shield": {
+      "frames": 96,
+      "cols": 8,
+      "rows": 6,
+      "cellW": 357,
+      "cellH": 183,
+      "pageFrames": 48,
+      "pages": [
+        {
+          "file": "vfx-shield-p0-4bca6ab8.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2856,
+          "atlasHeight": 1098
+        },
+        {
+          "file": "vfx-shield-p1-c52bf548.webp",
+          "frames": 48,
+          "cols": 8,
+          "rows": 6,
+          "atlasWidth": 2856,
+          "atlasHeight": 1098
+        }
+      ],
+      "frameMs": 41.667,
+      "blend": "source-over",
+      "pivot": 178,
+      "foot": 91,
+      "sourceClip": "khien.mp4",
+      "sourceFrames": 96,
+      "sourceFps": "24/1",
+      "sourceRect": [
+        178,
+        152,
+        920,
+        472
+      ],
+      "keying": "difference matte vs border green (key_vfx.py), every frame kept, alpha ramp 55..150, Gemini corner masked",
+      "role": "ice shield VFX for Khiên Băng / Khiên Cổ Ngữ (owner clip khien)"
+    }
+  },
+  "sfx": {
+    "bang-lang-basic": {
+      "file": "bang-lang/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        1.44,
+        1.07
+      ],
+      "sha256": "54e143f12c1a3416e674608867d0cf17d782ec34803a19a87eed91585d26b193",
+      "durationMs": 1070,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "bang-lang-basic-hit": {
+      "file": "bang-lang/basic-hit.wav",
+      "source": "vfxsfx-atk.mp4",
+      "trim": [
+        1.76,
+        1.14
+      ],
+      "sha256": "27fec37d093f14da34f13ce004324aba72aaa0b64e2832dffd7bf2a43945f6e2",
+      "durationMs": 1140,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "bang-lang-ultimate": {
+      "file": "bang-lang/ultimate.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        2.89,
+        1.47
+      ],
+      "sha256": "40296c4cbc634f459c8d157caea82fb6288951c147010d467d18c200d8b02d0f",
+      "durationMs": 1470,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "bang-lang-ultimate-vfx": {
+      "file": "bang-lang/ultimate-vfx.wav",
+      "source": "vfxsfx-ulti.mp4",
+      "trim": [
+        0.84,
+        1.6
+      ],
+      "sha256": "3950d177d2f47bb325cceea7ff088e66ada344ff71b6d6d94d36ff424194a4f0",
+      "durationMs": 1600,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+    },
+    "bang-lang-ultimate-hit": {
+      "file": "bang-lang/ultimate-hit.wav",
+      "source": "vfxsfx-ulti.mp4",
+      "trim": [
+        2.51,
+        1.17
+      ],
+      "sha256": "043d7326845545e3aceca67a8b1dfbfb948ede558a4303c03e63d32d38951b49",
+      "durationMs": 1170,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked last sound event, trimmed (not mixed); owner review pending"
+    },
+    "bang-lang-hit": {
+      "file": "bang-lang/hit.wav",
+      "source": "SKILLPACK/sfx/cuiyan/cy_fjcx_c.wav",
+      "sha256": "77e281f970ec179507bdcd6e380a3d209033a7c5d94582a250b2145f270276e7",
+      "durationMs": 768,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK cy_fjcx_c (kho Kiếm Thế, phái emei); owner review pending"
+    },
+    "bang-lang-passive": {
+      "file": "bang-lang/passive.wav",
+      "source": "SKILLPACK/sfx/emei/em_chpd_c.wav",
+      "sha256": "da5dec62bbcd857f8458a4c2e14f158bfcc0180b7ee25a5dffff93de602f8091",
+      "durationMs": 1183,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK em_chpd_c (kho Kiếm Thế, phái emei); owner review pending"
+    }
+  }
+}
