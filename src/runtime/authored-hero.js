@@ -829,7 +829,22 @@ function drawAuthoredHeroVfx(ctx,time){
     const c=def.clips[pr.vfx],frames=pr.frames||[0,(c?.frames||1)-1],fr=Math.round(frames[0]+(frames[1]-frames[0])*p);
     drawAuthoredVfxClip(ctx,def,pr.vfx,fr*(c?.frameMs||60),x,y,bh*(pr.scale||1),{mirror,rotate:angle});}
  }
- const flights=spec.projectile&&!spec.projectile.passes?(spec.projectile.perTarget&&info.plan?spec.hits.map((h,i)=>({t:getUnit(info.plan[i].targets[0]),from:h-(Number(spec.projectile.flight)||400),to:h})):[{t:(spec.projectile.through&&victims.length?victims.slice().sort((a,b)=>Math.abs(b.x-u.x)-Math.abs(a.x-u.x))[0]:victims[0]),from:spec.release,to:spec.hits[0]}]):[];
+ // hero.json projectile.anchor:"target" (Dạ Điệp, owner 03/12/2026: "đâu phải cận chiến đâu e"):
+ // her slash is a thrown crescent, so it belongs ON the victim, never wrapped around the caster.
+ // The clip still swoops in from her side for `flight` ms (200-300) to read as thrown, then the
+ // impact clip owns the target for the rest of the window. Other heroes keep the old flight path.
+ const targetAnchor=spec.projectile?.anchor==='target';
+ if(targetAnchor&&victims.length){
+  const pr=spec.projectile,f=authoredFacing(u),bh=authoredBodyHeight(u),fms=def.clips[pr.vfx]?.frameMs||10;
+  const ms=Math.max(120,Number(pr.flight)||240),d0=bh*(Number(pr.approachPx)||.75),f0=Number(pr.startFrame)||0;
+  for(let i=0;i<spec.hits.length;i++){
+   const from=spec.hits[i]-ms;if(age<from||age>spec.hits[i])continue;
+   const t=(info.plan&&spec.hitTargets?getUnit(info.plan[i].targets[0]):null)||victims[Math.min(i,victims.length-1)];if(!t)continue;
+   const p=Math.max(0,Math.min(1,(age-from)/ms)),th=authoredBodyHeight(t);
+   drawAuthoredVfxClip(ctx,def,pr.vfx,(f0+18*p)*fms,t.x-f*d0*(1-p),t.y-th*.5,th*(pr.scale||1),{mirror:f<0});
+  }
+ }
+ const flights=spec.projectile&&!spec.projectile.passes&&!targetAnchor?(spec.projectile.perTarget&&info.plan?spec.hits.map((h,i)=>({t:getUnit(info.plan[i].targets[0]),from:h-(Number(spec.projectile.flight)||400),to:h})):[{t:(spec.projectile.through&&victims.length?victims.slice().sort((a,b)=>Math.abs(b.x-u.x)-Math.abs(a.x-u.x))[0]:victims[0]),from:spec.release,to:spec.hits[0]}]):[];
   for(const fl of flights)if(fl.t&&age>=fl.from&&age<=fl.to){
    const t=fl.t,p=Math.max(0,Math.min(1,(age-fl.from)/Math.max(1,fl.to-fl.from)));
    const bh=authoredBodyHeight(u),th=authoredBodyHeight(t),f=authoredFacing(u);
@@ -911,10 +926,15 @@ function drawAuthoredHeroVfx(ctx,time){
     // One storm for the whole enemy team (owner 2026-10-24: "chỉ cần 1 vfx để phủ chung cả team địch"), centred on
     // their formation and sized by heightFactor (3 = three bodies tall). `loop` keeps it alive for the whole window.
     const h=Math.max(...victims.map(authoredBodyHeight)),xs=victims.map(t=>t.x),ys=victims.map(t=>t.y);
-    const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=Math.min(...ys),c=def.clips[a.vfx],dur=c?c.frames*(c.frameMs||60):0;
+    // area.vfxAnchor:"target" (Dạ Điệp, owner 03/12/2026): the eye + butterfly vortex must sit INSIDE the
+    // enemy formation, so centre it on their mean slot instead of the screen-fit clamp that dragged the
+    // 1280-wide clip back over the caster. Other heroes keep the clamped placement.
+    const onTarget=a.vfxAnchor==='target';
+    const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=onTarget?ys.reduce((v,y)=>v+y,0)/ys.length:Math.min(...ys),c=def.clips[a.vfx],dur=c?c.frames*(c.frameMs||60):0;
     let f=age-spec.release;
     if(a.loop&&dur>0)f=f%dur;
-    drawAuthoredVfxClip(ctx,def,a.vfx,f,authoredVfxFitX(def,a.vfx,cx,h*(a.heightFactor||a.scale||1)),cy-h*.5,h*(a.heightFactor||a.scale||1),{mirror:u.team===TEAM_ENEMY});
+    const hp=h*(a.heightFactor||a.scale||1);
+    drawAuthoredVfxClip(ctx,def,a.vfx,f,onTarget?cx:authoredVfxFitX(def,a.vfx,cx,hp),cy-h*.5,hp,{mirror:u.team===TEAM_ENEMY});
    }else for(const t of victims){
     if(t.hp<=0&&!a.persistOnDefeat)continue;const h=authoredBodyHeight(t),hp=h*(a.scale||1);
     const ay=a.anchor==='ground'?authoredVfxGroundY(def,a.vfx,t.y,hp):t.y-h*.5;

@@ -87,7 +87,10 @@
           ],
           "scale": 1.25,
           "arc": 0,
-          "flight": 400
+          "flight": 240,
+          "anchor": "target",
+          "approachPx": 0.75,
+          "startFrame": 14
         },
         "impact": {
           "vfx": "vfx-basic",
@@ -136,7 +139,8 @@
           "anchor": "body",
           "single": true,
           "scale": 2.4,
-          "shake": 7
+          "shake": 7,
+          "vfxAnchor": "target"
         },
         "cinematic": {
           "dim": {
