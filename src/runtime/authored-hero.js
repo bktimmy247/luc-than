@@ -555,6 +555,17 @@ function authoredVfxGroundY(def,key,groundY,heightPx){
  const s=heightPx/c.cellH;
  return groundY-(c.cellH-(Number(c.foot)||0))*s;
 }
+// Dạ Điệp (owner 03/12/2026): her ultimate clip is a FULL 1280x720 frame. Drawn on a unit standing near the
+// arena edge it ran past the world rectangle and the slash looked chopped at the left edge. Slide the drawing
+// inside the world instead, and only for her (no other hero's placement changes).
+function authoredVfxFitX(def,key,x,heightPx){
+ if(!def||def.slug!=='da-diep')return x;
+ const c=def.clips[key];if(!c)return x;
+ const s=heightPx/c.cellH,pivot=Number.isFinite(c.pivot)?c.pivot:c.cellW/2;
+ const left=pivot*s,right=(c.cellW-pivot)*s,m=8,lo=left+m,hi=WORLD.width-right-m;
+ if(!(hi>lo))return WORLD.width/2;
+ return Math.max(lo,Math.min(hi,x));
+}
 // Point just inside the side facing the attacker, using measured idle silhouette when available.
 function authoredBiteTarget(t,attacker){
  const h=authoredBodyHeight(t),body=typeof battleCharacterBody==='function'?battleCharacterBody(t):null;
@@ -903,7 +914,7 @@ function drawAuthoredHeroVfx(ctx,time){
     const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=Math.min(...ys),c=def.clips[a.vfx],dur=c?c.frames*(c.frameMs||60):0;
     let f=age-spec.release;
     if(a.loop&&dur>0)f=f%dur;
-    drawAuthoredVfxClip(ctx,def,a.vfx,f,cx,cy-h*.5,h*(a.heightFactor||a.scale||1),{mirror:u.team===TEAM_ENEMY});
+    drawAuthoredVfxClip(ctx,def,a.vfx,f,authoredVfxFitX(def,a.vfx,cx,h*(a.heightFactor||a.scale||1)),cy-h*.5,h*(a.heightFactor||a.scale||1),{mirror:u.team===TEAM_ENEMY});
    }else for(const t of victims){
     if(t.hp<=0&&!a.persistOnDefeat)continue;const h=authoredBodyHeight(t),hp=h*(a.scale||1);
     const ay=a.anchor==='ground'?authoredVfxGroundY(def,a.vfx,t.y,hp):t.y-h*.5;
@@ -911,7 +922,7 @@ function drawAuthoredHeroVfx(ctx,time){
     // redrawn over the whole tiger instead of clipping the tiger at a hard edge.
     if(a.anchor==='bite')continue;
     if(a.white){ctx.save();ctx.filter='grayscale(1) brightness(1.25)';ctx.globalAlpha*=.85;}
-    drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,t.x,ay,hp,{mirror:u.team===TEAM_ENEMY});
+    drawAuthoredVfxClip(ctx,def,a.vfx,age-spec.release,authoredVfxFitX(def,a.vfx,t.x,hp),ay,hp,{mirror:u.team===TEAM_ENEMY});
     if(a.white)ctx.restore();
    }
   }
