@@ -1,0 +1,166 @@
+{
+  "schema": "luc-than-authored-hero/v1",
+  "id": "nyx",
+  "sourceId": "hero_splus_nyx",
+  "slug": "nyx",
+  "identityVersion": "kiemthe-sixstate-20261202-214226-uniform",
+  "host": {
+    "he": "soul",
+    "faction": "am_hon",
+    "archetype": "assassin",
+    "rarity": "ssr",
+    "name": "NYX",
+    "role": "Sát Thủ Bộc Phát",
+    "col": "#b44fd6",
+    "stats": {
+      "hp": 1000,
+      "mp": 60,
+      "atk": 165,
+      "def": 50,
+      "spd": 118
+    }
+  },
+  "kit": {
+    "passive": {
+      "name": "Bình Chứa Quá Tải",
+      "desc": "Áp Suất tối đa 5 tầng. Nhận 1 tầng khi đánh thường, khi chịu sát thương, hoặc khi có tướng trên sân gục. Mỗi tầng +8% Công, +5% Hút Máu. Ở 5 tầng: tự giải 1 khống chế, tăng mạnh Tốc Độ lượt kế tiếp, cường hóa ulti. Lần đầu nhận sát thương chí tử: giữ lại 1 HP và kích hoạt Quá Tải (1 lần/trận)."
+    },
+    "basic": {
+      "name": "Ma Trảo Xé Gió",
+      "cost": 0,
+      "desc": "Gây 100% Công lên 1 mục tiêu và nhận 1 tầng Áp Suất. Nếu mục tiêu dưới 50% HP: 30% tỉ lệ chém thêm 1 nhát vuốt trái gây 40% Công.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 1
+      }
+    },
+    "ultimate": {
+      "name": "Tử Ảnh Xuyên Tâm",
+      "cost": 60,
+      "desc": "Dịch chuyển tới sát kẻ địch có % HP thấp nhất, chém X, khóa rồi đâm xuyên, kích nổ, về vị trí cũ. Gây 310% Công. Quá Tải (tiêu 5 tầng): bỏ qua 100% Khiên và 40% Phòng Thủ. Chắc chắn bạo kích nếu mục tiêu dưới 30% HP. Hạ gục: nhận Ảo Ảnh +50% Né Tránh trong 1 lượt.",
+      "fx": {
+        "kind": "damage",
+        "target": "enemy",
+        "power": 3.1
+      }
+    }
+  },
+  "art": {
+    "portrait": "assets/characters/nyx/portrait-ff255a87.webp"
+  },
+  "clipsMeta": "runtime-meta.json",
+  "vfxBase": "assets/vfx/nyx/",
+  "vfxMeta": "assets/vfx/nyx/provenance.json",
+  "battle": {
+    "tempo": {
+      "basic": 3.66,
+      "ultimate": 1.7756
+    },
+    "actions": {
+      "basic": {
+        "clip": "basic",
+        "release": 2290,
+        "hits": [
+          2690
+        ],
+        "vfxEnd": 3390,
+        "recovery": 4032,
+        "sfx": [
+          {
+            "cue": "nyx-basic",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "nyx-basic-hit",
+            "at": "hit"
+          }
+        ],
+        "lunge": {
+          "dashMs": 240,
+          "clipLeads": true,
+          "returnEarly": true,
+          "returnMs": 120,
+          "returnDelayMs": 80
+        },
+        "strikeHold": {
+          "from": 10,
+          "to": 14,
+          "at": 1600,
+          "ms": 1900
+        }
+      },
+      "ultimate": {
+        "clip": "ultimate",
+        "release": 3980,
+        "hits": [
+          4380
+        ],
+        "vfxEnd": 5080,
+        "recovery": 6037,
+        "sfx": [
+          {
+            "cue": "nyx-ultimate",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "nyx-ultimate-vfx",
+            "at": "release",
+            "lead": 0
+          },
+          {
+            "cue": "nyx-ultimate-hit",
+            "at": "hit"
+          }
+        ],
+        "blink": {
+          "afterimageMs": 1100,
+          "outAt": 0,
+          "arriveAt": 140,
+          "inAt": 6000,
+          "tint": "#8f2bff",
+          "alpha": 0.65,
+          "afterimageHoldMs": 600
+        }
+      }
+    },
+    "reactions": {
+      "hitCue": "nyx-hit",
+      "hit": "hit",
+      "death": "fall-die",
+      "durationMs": 4032,
+      "fallOnHit": true,
+      "fallMs": 350,
+      "fallRepeat": 2,
+      "fallHoldMs": 350,
+      "fallJerkBack": 0.2,
+      "fallJerkMs": 80,
+      "fallStandMs": 250,
+      "fallDelayMs": 300,
+      "fallOnHitSelf": false
+    },
+    "drawOnTop": true
+  },
+  "sfx": {
+    "nyx-basic": "nyx/basic.wav",
+    "nyx-ultimate": "nyx/ultimate.wav",
+    "nyx-hit": "nyx/hit.wav",
+    "nyx-basic-hit": "nyx/basic-hit.wav",
+    "nyx-ultimate-vfx": "nyx/ultimate-vfx.wav",
+    "nyx-ultimate-hit": "nyx/ultimate-hit.wav"
+  },
+  "surfaces": [
+    "roster",
+    "formation",
+    "hero-detail",
+    "battle"
+  ],
+  "approval": {
+    "animation": "six-state pack kiemthe-sixstate-20261202-214226-uniform (--framing uniform, idle anchor locked); owner review pending",
+    "vfx": "no VFX clip supplied",
+    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-12-02); owner review pending"
+  }
+}
