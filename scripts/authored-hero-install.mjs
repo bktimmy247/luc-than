@@ -67,8 +67,13 @@ export function battleDescriptor({ hero, meta, vfx, bodyBounds, base }) {
   }
   for (const [key, c] of Object.entries(vfx.clips || {})) {
     if (clips[key]) throw new Error(`${hero.slug}: VFX ${key} collides with a character clip`);
+    // A VFX clip may be split over several pages (owner black-background clips keep every source frame and
+    // still have to stay under the 12 MiB decoded-page budget); single-page rows keep the old shape.
+    const vfxPages = Array.isArray(c.pages) && c.pages.length
+      ? c.pages.map(p => ({ src: hero.vfxBase + p.file, cols: p.cols, rows: p.rows, atlasWidth: p.atlasWidth, atlasHeight: p.atlasHeight, frames: p.frames }))
+      : [{ src: hero.vfxBase + c.file, cols: c.cols, rows: c.rows, atlasWidth: c.atlasWidth, atlasHeight: c.atlasHeight, frames: c.frames }];
     clips[key] = { frames: c.frames, cellW: c.cellW, cellH: c.cellH, pivot: c.pivot, foot: c.foot, frameMs: c.frameMs, blend: c.blend || null, ...(c.biteAnchor ? { biteAnchor: c.biteAnchor } : {}),
-      pageFrames: c.frames, pages: [{ src: hero.vfxBase + c.file, cols: c.cols, rows: c.rows, atlasWidth: c.atlasWidth, atlasHeight: c.atlasHeight, frames: c.frames }] };
+      pageFrames: c.pageFrames || c.frames, pages: vfxPages };
   }
   return { id: hero.id, sourceId: hero.sourceId, slug: hero.slug, name: hero.host.name, portrait: hero.art.portrait,
     battle: hero.battle, ...(bodyBounds ? { bodyBounds } : {}), sfxCues: Object.keys(hero.sfx || {}), clips };

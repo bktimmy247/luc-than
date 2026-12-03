@@ -96,6 +96,17 @@
         },
         "lunge": {
           "dashMs": 240
+        },
+        "cinematic": {
+          "dim": {
+            "color": "#020308",
+            "alpha": 0.85,
+            "from": 240,
+            "full": 760,
+            "to": 3900,
+            "out": 260
+          },
+          "source": "owner 03/12/2026: the basic attack darkens the field like night too (same dim as Hoa Tinh Lan)"
         }
       },
       "ultimate": {
@@ -127,6 +138,17 @@
           "anchor": "body",
           "scale": 1.6,
           "shake": 7
+        },
+        "cinematic": {
+          "dim": {
+            "color": "#020308",
+            "alpha": 0.85,
+            "from": 240,
+            "full": 760,
+            "to": 6037,
+            "out": 260
+          },
+          "source": "owner 03/12/2026: night-black dim over the whole ultimate (mechanism copied from Hoa Tinh Lan)"
         }
       }
     },
