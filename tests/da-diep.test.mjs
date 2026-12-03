@@ -136,6 +136,22 @@ test('Da Diep VFX assignment: basic = crescent clip (vfxsfx-atk), ultimate = eye
   for (const f of [...files(pb), ...files(pu)]) assert.ok(existsSync('assets/vfx/da-diep/' + f), 'missing atlas page ' + f);
 });
 
+// Owner 03/12/2026 (third pass): the basic must feel nimble (~2.7 s) but keep every phase:
+// flight 240 ms -> two hits -> the butterfly clip plays out -> she retracts.
+test('Da Diep basic: 2.5-2.8 s total, >=2 hit cues, butterfly tail fully inside vfxEnd', () => {
+  const b = heroJson.battle.actions.basic;
+  const total = Math.max(b.recovery, b.vfxEnd, ...b.hits);
+  assert.ok(total >= 2500 && total <= 2800, `basic total ${total} ms outside 2500-2800`);
+  assert.ok(b.hits.length >= 2, 'basic keeps at least 2 hit cues');
+  assert.ok(b.release < b.hits[0] && b.hits.at(-1) < b.vfxEnd && b.vfxEnd <= b.recovery, 'markers stay ordered');
+  assert.equal(b.projectile.flight, 240, 'the slash still flies for 240 ms');
+  assert.equal(b.projectile.anchor, 'target');
+  assert.equal(b.projectile.approachPx, 0.2);
+  assert.equal(b.cinematic.dim.alpha, 0.85, 'night dim stays at alpha 0.85');
+  const butterflyMs = vfxProv.clips['vfx-basic'].frames * vfxProv.clips['vfx-basic'].frameMs;
+  assert.ok(b.vfxEnd - b.release >= butterflyMs - 1, `vfxEnd must cover the ${butterflyMs} ms butterfly clip`);
+});
+
 // Owner 03/12/2026 (second pass): "VFX phải nằm HẲN bên địch" - the eye/vortex may not sit between the sides.
 test('Da Diep ultimate anchors on the living enemy team, not on the caster', () => {
   const u = heroJson.battle.actions.ultimate;

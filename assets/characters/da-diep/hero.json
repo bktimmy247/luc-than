@@ -61,13 +61,13 @@
     "actions": {
       "basic": {
         "clip": "basic",
-        "release": 2140,
+        "release": 1400,
         "hits": [
-          2540,
-          2940
+          1780,
+          2160
         ],
-        "vfxEnd": 3240,
-        "recovery": 4032,
+        "vfxEnd": 2450,
+        "recovery": 2700,
         "sfx": [
           {
             "cue": "da-diep-basic",
@@ -102,9 +102,9 @@
           "dim": {
             "color": "#020308",
             "alpha": 0.85,
-            "from": 240,
-            "full": 760,
-            "to": 3900,
+            "from": 300,
+            "full": 700,
+            "to": 2400,
             "out": 260
           },
           "source": "owner 03/12/2026: the basic attack darkens the field like night too (same dim as Hoa Tinh Lan)"
