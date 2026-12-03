@@ -88,6 +88,122 @@ function authoredPlay(cue,signal,speed){
  void window.HonVietSfx?.play(cue,{group:'combat',signal,playbackRate:speed,maxDelayMs:600});
 }
 function authoredHeroFallMs(u){const d=authoredDef(u),c=d?.clips['fall-die'];return c?c.durationMs/Math.max(1,Number(d.battle.reactions?.tempo)||2):1600;}
+// ---- Opt-in "knocked down" reaction (owner 03/12/2026) --------------------------------------------
+// A hit topples a hero when the ATTACKER declares battle.reactions.fallOnHit (NYX drops every enemy) or, failing
+// that, when the victim itself declares it (its own timings — the pre-existing behaviour); every other hero keeps the
+// old hit-recoil exactly as before. Measured on the authored clips: frames 0-8 are a stagger, the body only goes
+// down from frame 9, so the fall plays the COLLAPSE segment (frames 9-15 of 18) over fallMs, then holds the last
+// frame for `fallHoldMs` (300 ms) and is drawn idle again — death still uses the whole clip untouched.
+// Owner 03/12/2026 (final): "mỗi lần chém là 1 lần ngã … ngã dở chứng rồi lại giật lên chút rồi ngã tiếp".
+// So the topple is no longer restarted from 0 when a new hit lands mid-fall: the progress is pulled back by
+// `fallJerkBack` (default 0.2 of the collapse) across `fallJerkMs` (130 ms) — the body jerks up — and then keeps
+// rising to 1 at the same rate. Only a hit that arrives when the fall is already >= 0.9 restarts from frame 0
+// (a brand-new topple, capped by `fallRepeat`). The unit stands up only after `fallHoldMs` with no new hit.
+function authoredFallProgress(m,elapsed){
+ if(!m||!m.fall)return 0;
+ const segs=m.fallSegs;
+ if(!Array.isArray(segs)||!segs.length){
+  const ms=Math.max(1,Number(m.frameMs)||Number(m.duration)||600);
+  return Math.max(0,Math.min(1,elapsed/ms));
+ }
+ if(elapsed<=0)return Math.max(0,Math.min(1,segs[0].p0));
+ for(const s of segs){
+  if(elapsed<=s.end){
+   if(elapsed<=s.start)return Math.max(0,Math.min(1,s.p0));
+   const k=(elapsed-s.start)/Math.max(1,s.end-s.start);
+   return Math.max(0,Math.min(1,s.p0+(s.p1-s.p0)*k));
+  }
+ }
+ return 1;
+}
+function authoredFallFrame(m,elapsed){
+ if(!m||!m.fall)return -1;
+ if(elapsed>=Number(m.duration))return -1;
+ const from=Number.isFinite(m.frameFrom)?m.frameFrom:9,to=Number.isFinite(m.frameTo)?m.frameTo:15;
+ if(Number(m.delayMs)>0&&elapsed<Number(m.delayMs))return Math.max(0,Math.min(from,Math.round(elapsed/Number(m.delayMs)*from)));
+ const p=authoredFallProgress(m,elapsed),span=Math.max(1,to-from);
+ return Math.min(to,from+Math.round(p*span));
+}
+// 0..1 triangle across the jerk window: the body is lifted (drawn `fallJerkLift` of its height higher) exactly
+// while the collapse progress is rolling backwards, then settles again.
+function authoredFallJerk(m,elapsed){
+ if(!m||!m.fall||!Number.isFinite(m.jerkAt))return 0;
+ const t=elapsed-m.jerkAt,jm=Math.max(1,Number(m.jerkMs)||80);
+ if(t<0||t>jm)return 0;
+ return 1-Math.abs(2*t/jm-1);
+}
+// Add one jerk to a running fall: truncate the current segment at `elapsed`, dip 0.2 down over `ms` (owner
+// 03/12/2026: 80 ms, a sharp snap, not a 130 ms wobble), then rise back to 1 at the original rate. The collapse
+// speed is `frameMs`, so the remaining fall takes (1-down)*frameMs again. Duration re-grows as jerk + fall + hold
+// + stand so the stand-up still ends the whole reaction.
+function authoredFallAddJerk(m,elapsed,back,ms){
+ const p=authoredFallProgress(m,elapsed),kept=[];
+ for(const s of m.fallSegs||[]){
+  if(s.start>=elapsed)continue;
+  kept.push(s.end>elapsed?{start:s.start,end:elapsed,p0:s.p0,p1:p}:s);
+ }
+ if(!kept.length)kept.push({start:0,end:elapsed,p0:0,p1:p});
+ const jerkMs=Math.max(60,Math.min(160,Number(ms)||80)),down=Math.max(0,p-back),rate=Math.max(1,Number(m.frameMs)||600);
+ const resume=elapsed+jerkMs,end=resume+(1-down)*rate;
+ kept.push({start:elapsed,end:resume,p0:p,p1:down});
+ kept.push({start:resume,end,p0:down,p1:1});
+ m.fallSegs=kept;m.jerkAt=elapsed;m.jerkMs=jerkMs;m.jerkFrom=p;m.jerkTo=down;m.fallEnd=end;
+ m.duration=end+Math.max(0,Number(m.holdMs)||300)+Math.max(0,Number(m.standMs)||0);
+ m.fallCount=(Number(m.fallCount)||1)+1;
+ return m;
+}
+// The knockdown is declared EITHER by the unit that lands the hit OR by the victim itself (back-compat):
+// 1. attacker declares fallOnHit -> the victim topples with the ATTACKER's timings (NYX drops every enemy);
+// 2. else the victim declares fallOnHit -> old behaviour, the victim topples with its OWN timings
+//    (Nguyet Diep / Bach Y Van Phong keep falling whoever hits them, and sourceless legacy ticks still fall);
+// 3. neither declares -> no topple, plain hit recoil (unchanged).
+// `fallOnHitSelf:false` lets a hero publish fall timings for its attacks without toppling when it is hit by a
+// named unit (NYX must never fall to Hoa Tinh Lan, who declares nothing). Sourceless legacy ticks still honour it.
+function authoredFallConfig(def,attackerDef){
+ const atk=attackerDef&&attackerDef.battle&&attackerDef.battle.reactions;
+ if(atk&&atk.fallOnHit)return atk;
+ const own=def&&def.battle&&def.battle.reactions;
+ if(!own||!own.fallOnHit)return null;
+ if(attackerDef&&own.fallOnHitSelf===false)return null;
+ return own;
+}
+// Return the next reaction motion for a damage event, or null to keep whatever is playing.
+function authoredReactionMotion(def,prev,now,r){
+ r=(r===undefined)?authoredFallConfig(def,null):r;
+ if(!r||!r.fallOnHit)return null;
+ if(prev&&!prev.fall)return null;
+ const maxRepeat=Math.max(1,Number(r.fallRepeat)||2);
+ let count=0,restarts=0;
+ if(prev&&prev.fall){
+  const elapsed=Math.max(0,(now-prev.start)*(Number(prev.speed)||1));
+  const p=authoredFallProgress(prev,elapsed);
+  if(elapsed<Number(prev.duration)&&p<0.9){
+   // Still going down: a new slash jerks the body up a little and it keeps falling from where it was.
+   return authoredFallAddJerk(prev,elapsed,Number.isFinite(r.fallJerkBack)?r.fallJerkBack:0.2,Number(r.fallJerkMs)||130);
+  }
+  // Already flat (or the motion is over): this hit starts a brand-new topple from frame 0.
+  count=Number(prev.fallCount)||1;restarts=(Number(prev.fallRestarts)||0)+1;
+  if(restarts>maxRepeat)return null;
+ }
+ const clip=def.clips&&def.clips['fall-die'],frames=clip&&clip.frames>0?clip.frames:18;
+ // Owner 03/12/2026 (final): the whole reaction must be quick and decisive — 350 ms down, 350 ms flat, 250 ms
+ // back up (950 ms), with an optional short stagger (`fallDelayMs`) showing frames 0..9 before the drop so a
+ // second slash at the attack cadence lands inside the collapse instead of after the body is already standing.
+ const fallMs=Math.max(120,Number(r.fallMs)||600),holdMs=Math.max(0,Number(r.fallHoldMs)||300);
+ const standMs=Math.max(0,Number(r.fallStandMs)||0),delayMs=Math.max(0,Number(r.fallDelayMs)||0);
+ const from=Number.isFinite(r.fallFrameFrom)?r.fallFrameFrom:Math.floor(frames*0.5);
+ const to=Number.isFinite(r.fallFrameTo)?r.fallFrameTo:Math.min(frames-1,Math.floor(frames*0.85));
+ const segs=[];
+ if(delayMs>0)segs.push({start:0,end:delayMs,p0:0,p1:0});
+ segs.push({start:delayMs,end:delayMs+fallMs,p0:0,p1:1});
+ if(holdMs>0)segs.push({start:delayMs+fallMs,end:delayMs+fallMs+holdMs,p0:1,p1:1});
+ if(standMs>0)segs.push({start:delayMs+fallMs+holdMs,end:delayMs+fallMs+holdMs+standMs,p0:1,p1:0});
+ const duration=delayMs+fallMs+holdMs+standMs;
+ return {kind:'fall-die',start:now,speed:1,duration,fall:true,fallCount:count+1,fallRestarts:restarts,holdMs,standMs,delayMs,frameMs:fallMs,frameFrom:from,frameTo:Math.max(from,to),
+  fallSegs:segs,fallEnd:delayMs+fallMs};
+}
+// A falling reaction clears itself; the real death clip stays on screen forever.
+function authoredMotionExpired(m,elapsed){return !!m&&elapsed>=m.duration&&(m.kind!=='fall-die'||!!m.fall);}
 function authoredClipProgress(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
  let progress=elapsed/(c.durationMs||1);
@@ -118,6 +234,12 @@ function authoredJumpOffset(def,m,elapsed,target){
 }
 function authoredBodyFrame(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
+ // Opt-in fall reaction (battle.reactions.fallOnHit): only the first half of the fall-die clip is used, spread
+ // across fallMs, so the target topples over and is back on its feet before the clip would show it lying dead.
+ if(m.fall){
+  const f=authoredFallFrame(m,elapsed);
+  if(f>=0)return f;
+ }
  let progress=elapsed/(c.durationMs||1);
  // Owner 30/11/2026 (Hoả Tinh Lân): with a VFX clock the fixed phase squeezes the
  // post-release frames (rate ~2.07x at x1), so the punch-down and the explosion tail
@@ -128,6 +250,25 @@ function authoredBodyFrame(def,m,elapsed){
  if(m.kind==='ultimate'&&m.clock&&typeof vfxClockWall==='function'&&Number.isFinite(c.durationMs)){
   const total=vfxClockWall(m.clock,c.durationMs);
   if(Number.isFinite(total)&&total>1)progress=vfxClockWall(m.clock,Math.min(elapsed,c.durationMs))/total;
+ }
+ // NYX basic strike hold (battle.actions.basic.strikeHold, action/source ms): the 18 frames used to spread evenly
+ // over the 1.10 s wall, so the two extended-blade frames flashed by in 61 ms each and the screencast dropped them.
+ // The strike window [from..to] is stretched across `ms` around the impact (`at`), the other frames share the rest
+ // of the same wall: every frame still plays, and the blade stays in the slash pose for 2-3 captured frames.
+ const sh=m.kind==='basic'?def.battle.actions?.basic?.strikeHold:null;
+ if(sh&&Number.isFinite(m.duration)&&c.frames>1&&Number(c.durationMs)>1){
+  const endF=c.frames-1,total=Number(c.durationMs);
+  const first=Math.max(0,Math.min(endF,Math.floor(Number(sh.from)||0)));
+  const toF=Math.max(first,Math.min(endF,Math.floor(Number(sh.to)||0)));
+  const ms=Math.max(1,Math.min(total-1,Number(sh.ms)||0));
+  const at=Math.max(0,Math.min(total-ms,Number(sh.at)||0));
+  if(toF>first){
+   let f;
+   if(elapsed<=at)f=first*elapsed/Math.max(1,at);
+   else if(elapsed<at+ms)f=first+(toF-first+1)*(elapsed-at)/ms;
+   else f=toF+(endF-toF+1)*(elapsed-at-ms)/Math.max(1,total-at-ms);
+   return Math.max(0,Math.min(endF,Math.floor(f)));
+  }
  }
  const frame=Math.min(c.frames-1,Math.floor(progress*c.frames));
  const basic=def.battle.actions?.basic,hover=basic?.hover,last=hover?.lastFrame;
@@ -157,20 +298,129 @@ function authoredMeleeAnchor(actor,target,lunge={}){
  const forward=target.x>=actor.x?1:-1;
  return {x:target.x-forward*gap,y:target.y};
 }
+// Blink afterimages live OUTSIDE the motion record: the origin ghost must keep fading for the full afterimageMs
+// even though the body has already jumped to the target, and the target ghost must outlive the ulti clip record.
+var authoredGhosts=new Map(); // unitId -> [{x,y,at,ms,kind,frame,dirX,scale}]
+// Ghost frames are baked once into an offscreen canvas with a solid purple tint, then blitted. A per-frame
+// ctx.filter with two drop-shadows cost ~500 ms per painted frame on the software canvas: the ghost only got
+// 2-3 paints in its whole 1100 ms life, so the owner never saw the afterimage. A baked copy is a plain drawImage.
+var authoredGhostTint=new Map();
+// Owner 03/12/2026 (final): the afterimage must read as a *human silhouette* of the idle pose, not a blob of smoke.
+// The old source-atop plate kept 38% of the sprite's own shading, so at battle size the armoured idle pose looked
+// like a dark smoke cloud. The plate is now built in exactly the frame's own pixel box (clip cellW x cellH), then
+// flattened to a solid violet silhouette with `source-in` (alpha of the sprite is preserved, colour is thrown away),
+// plus one 0.35 violet `source-atop` layer at most. No ctx.filter, no radial gradient, no additive alpha: the figure
+// is a crisp purple cut-out of head/shoulders/torso/legs. One plate, no offset copies.
+function authoredGhostSprite(def,key,frame,tint){
+ const c=def.clips[key]||def.clips.idle,kk=def.slug+'|'+key+'|'+frame+'|'+(tint||'');
+ let e=authoredGhostTint.get(kk);
+ if(e)return e;
+ const pageIndex=Math.floor(frame/c.pageFrames),page=c.pages[pageIndex],local=frame-pageIndex*c.pageFrames;
+ const img=authoredPage(def,key,pageIndex,page,c);
+ if(!authoredReady(img))return null;
+ // The bake canvas MUST be the frame's real pixel box, and the cell is drawn 1:1 at 0,0 with no scaling: a bigger or
+ // smaller canvas delivered a squashed or cropped silhouette (that is what made the ghost look tiny and smokey).
+ const cv=document.createElement('canvas');cv.width=c.cellW;cv.height=c.cellH;
+ const g2=cv.getContext('2d');
+ g2.drawImage(img,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,0,0,c.cellW,c.cellH);
+ const hx=String(tint||'#8f2bff').replace('#','');
+ const cr=parseInt(hx.slice(0,2),16)||143,cg=parseInt(hx.slice(2,4),16)||43,cb=parseInt(hx.slice(4,6),16)||255;
+ // Hard silhouette: source-in keeps the sprite alpha and fills every sprite pixel with the violet (no shading left).
+ g2.globalCompositeOperation='source-in';
+ g2.fillStyle=`rgb(${cr},${cg},${cb})`;
+ g2.fillRect(0,0,c.cellW,c.cellH);
+ // At most 25% of the original shading, painted as flat violet on top; never more than that, or it turns to smoke.
+ g2.globalCompositeOperation='source-atop';
+ g2.fillStyle=`rgba(${cr},${cg},${cb},0.35)`;
+ g2.fillRect(0,0,c.cellW,c.cellH);
+ e={canvas:cv,clip:c,cellW:c.cellW,cellH:c.cellH};
+ if(authoredGhostTint.size>48)authoredGhostTint.clear();
+ authoredGhostTint.set(kk,e);
+ return e;
+}
+function authoredPushGhost(u,g){if(!u||!g)return;window.__HV_GHOST_PUSH=(window.__HV_GHOST_PUSH||0)+1;let list=authoredGhosts.get(u.id);if(!list){list=[];authoredGhosts.set(u.id,list);}list.push(g);}
+// QA surface for the afterimage (measured by scripts/QA, no gameplay use): lets a probe bake the ghost sheet and
+// draw it next to the real body on a clean canvas so the silhouette, the scale and the foot line can be compared.
+window.__HV_GHOST_DEBUG={sprite:authoredGhostSprite,draw:drawAuthoredGhosts,scale:authoredScale,def:authoredDef,clipFix:authoredClipFix,spriteBody:authoredSprite,push:authoredPushGhost,clear:id=>authoredGhosts.delete(id),count:()=>authoredGhosts.size,motions:()=>authoredMotions,units:()=>{try{return units.slice();}catch(_){return [];}}};
+function drawAuthoredGhosts(ctx,u,scale,mirror,back){
+ const list=authoredGhosts.get(u.id);if(!list||!list.length)return;
+ const def=authoredDef(u),now=performance.now();
+ for(let i=list.length-1;i>=0;i--){
+  const g=list[i];
+  // Two layers: the arrival ghost sits `back` (painted before the body at the target, so the heroine stays
+  // readable), the origin/return echoes sit in front so a nearer ally cannot cover their legs.
+  if(!!g.back!==!!back)continue;
+  // The afterimage must be *seen* for afterimageMs. Decoding a fresh sprite page can stall one frame by hundreds of
+  // ms (measured 535 ms on the first ultimate); the fade used to be spent between two painted frames, so the origin
+  // ghost reached the screen already invisible. The first paint is therefore shown at full strength and the fade
+  // clock only starts on the next painted frame - bounded, so a slow renderer cannot keep a ghost alive for ever.
+  if(!g.seen)g.seen=1;
+  else if(!g.started){g.started=1;g.at=now;}
+  // Hold-then-fade: a plain linear fade from the first frame left only ~39 purple pixels 400 ms after the
+  // vanish (alpha 0.28 -> under the on-screen visibility threshold), so the afterimage was invisible in the
+  // video. The ghost now keeps its FULL strength for g.holdMs and only then ramps to 0 across the rest of g.ms.
+  const age=g.started?now-g.at:0,hold=g.holdMs>0?g.holdMs:0;
+  const k=!g.started?1:(age<=hold?1:Math.max(0,1-(age-hold)/Math.max(1,g.ms-hold)));
+  if(k<=0){list.splice(i,1);continue;}
+  const tint=g.tint||'#8f2bff',kind=g.kind||'idle';
+  const gs=authoredGhostSprite(def,kind,Math.max(0,Math.floor(g.frame||0)),tint);
+  if(gs){
+   // EXACT body geometry: the same clip fix, the same foot/pivot and the same baseline the real sprite uses
+   // (drawAuthoredHero paints the body at u.y - hoverY - jumpY). No extra offset, so the feet stay on the same
+   // ground line as hers; the ghost is never scaled by anything but the body's own scale.
+   const base=(g.scale||scale)*authoredClipFix(def,kind);
+   const al=k*(g.alpha>0?g.alpha:0.65);
+   window.__HV_GHOST_DRAW=(window.__HV_GHOST_DRAW||0)+1;
+   // Measurement log for the QA pass: bake canvas size vs the idle frame's own cell, the body scale in use, and the
+   // ghost/body world coordinates (body is logged at its idle slot from the same frame).
+   window.__HV_GHOST_LAST={x:g.x,y:g.y,bodyX:u.x,bodyY:u.y,base,alpha:al,kind,frame:g.frame,tint,
+    bakeW:gs.canvas.width,bakeH:gs.canvas.height,frameW:gs.clip.cellW,frameH:gs.clip.cellH,
+    pivot:gs.clip.pivot,foot:gs.clip.foot,age:Math.round(age),ms:g.ms,hold:g.holdMs};
+   ctx.save();
+   ctx.translate(g.x,g.y);ctx.scale(mirror?-base:base,base);
+   ctx.globalAlpha*=al;
+   // No blur, no glow, no gradient: a crisp solid plate so the silhouette keeps head, shoulders, torso and legs.
+   ctx.drawImage(gs.canvas,-gs.clip.pivot,-gs.clip.foot,gs.clip.cellW,gs.clip.cellH);
+   ctx.restore();
+  }
+ }
+ if(!list.length)authoredGhosts.delete(u.id);
+}
 function drawAuthoredHero(ctx,u,time){
  warmAuthoredBattle();
  const def=authoredDef(u);
  let m=authoredMotions.get(u.id),elapsed=m?(m.clock?vfxClockAge(m.clock,time-m.start):(time-m.start)*m.speed):0;
- if(m&&elapsed>=m.duration&&m.kind!=='fall-die'){authoredMotions.delete(u.id);m=null;}
- if(u.hp<=0&&m?.kind!=='fall-die')return;
+ if(m&&authoredMotionExpired(m,elapsed)){authoredMotions.delete(u.id);m=null;}
  const idle=def.clips.idle,scale=authoredScale(u),mirror=u.team===TEAM_ENEMY;
+ if(u.hp<=0&&m?.kind!=='fall-die')return;
  const kind=m?m.kind:'idle';
  const frame=m?authoredBodyFrame(def,m,elapsed):Math.floor(time*idle.frames/idle.durationMs)%idle.frames;
  const hover=m?.kind==='basic'?def.battle.actions?.basic?.hover:null;
  const hoverY=hover?authoredHoverOffset(u,hover,elapsed,m.duration):0;
  const clipRight=hover&&frame===hover.afterReleaseFrame?hover.afterReleaseClipRight:undefined;
  const jumpY=m&&def.battle.actions?.[kind]?.jump&&typeof authoredJumpOffset==='function'?authoredJumpOffset(def,m,elapsed,m.lungeId&&typeof getUnit==='function'?getUnit(m.lungeId):null):0;
- let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY-jumpY,scale*authoredClipFix(def,kind),mirror,{clipRight});
+ // Knocked-down jerk: while the collapse is being cut short the body is drawn a little higher (10-15% of its
+ // height) on top of the frame roll-back, so the stutter reads as "giật lên chút rồi ngã tiếp".
+ const jerkY=m&&m.fall?authoredFallJerk(m,elapsed)*authoredBodyHeight(u)*0.10:0;
+ if(m){m.lastFrame=frame;m.lastKind=kind;}
+ // NYX blink (see performAuthoredAction): the body is hidden between blink-out and arrival, and a purple afterimage
+ // of the same frame fades at the origin (blink-out) and at the target (blink-in). Heroes without blink never reach this.
+ const bl=m?.blink;
+ if(bl){
+  // The origin streak stands on the IDLE slot NYX just left (outPos is stamped at outAt, before the teleport), never
+  // at her current position: painting it at u.x drew a dash trail behind the body at the target instead.
+  // The afterimage pose is FIXED at the first idle frame: a frame from the running idle clock made the ghost a
+  // different pose every time and it read as a puff of smoke rather than her standing silhouette.
+  if(bl.vanishedAt&&!bl.ghostOut){bl.ghostOut=1;const o=bl.outPos||bl.origin;authoredPushGhost(u,{x:o.x,y:o.y,at:bl.vanishedAt,ms:bl.afterimageMs,holdMs:bl.afterimageHoldMs,kind:'idle',frame:0,dirX:(bl.anchor.x<o.x?-1:1),scale,tint:bl.tint,alpha:Number(bl.alpha)||0.65});}
+  // The target-side afterimage uses the IDLE pose too: the first ultimate frames are an empty wind-up
+  // (measured: only ~12 purple pixels), so the arrival ghost was invisible in the video.
+  if(bl.arrivedAt&&!bl.ghostIn){bl.ghostIn=1;authoredPushGhost(u,{x:bl.anchor.x,y:bl.anchor.y,at:bl.arrivedAt,ms:bl.afterimageMs,holdMs:bl.afterimageHoldMs,kind:'idle',frame:0,dirX:(bl.anchor.x>=bl.origin.x?1:-1),scale,tint:bl.tint,alpha:Number(bl.alpha)||0.65,back:1});}
+ }
+ // Origin/return echoes draw on the front layer (see drawAuthoredClones); the arrival echo draws back here, before
+ // the body, so the real heroine at the target is never covered by her own afterimage.
+ drawAuthoredGhosts(ctx,u,scale,mirror,true);
+ if(bl&&bl.vanishedAt&&!bl.arrived)return;
+ let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,{clipRight});
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(time*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
@@ -207,6 +457,29 @@ function authoredDrawPriority(u){
 }
 function drawAuthoredClones(ctx,time){
  const list=(typeof units!=='undefined'&&Array.isArray(units))?units:[];
+ // Blink afterimages paint here, on the front layer, after every unit: drawn inside drawAuthoredHero they sat in
+ // NYX's depth slot, so a nearer ally painted over the ghost's legs and the afterimage looked sunk into the floor.
+ for(const u of list){
+  if(!u||!authoredGhosts.has(u.id))continue;
+  drawAuthoredGhosts(ctx,u,authoredScale(u),u.team===TEAM_ENEMY,false);
+ }
+ // Owner 03/12/2026: a drawOnTop attacker (NYX) paints after every unit while she stands beside the victim, and
+ // that hid the victim's topple. Repaint that victim's own body above her for the whole fall. Opt-in: only when
+ // the attacker declares battle.drawOnTop, so every other hero keeps the normal depth order.
+ for(const v of list){
+  if(!v||v.hp<=0)continue;
+  const m=authoredMotions.get(v.id);if(!m||!m.fall||!m.by)continue;
+  const a=typeof getUnit==='function'?getUnit(m.by):null;if(!a||a.id===v.id)continue;
+  const ad=authoredDef(a);if(!ad||ad.battle?.drawOnTop!==true)continue;
+  if(authoredDrawPriority(a)<1)continue;
+  const vd=authoredDef(v);if(!vd||!vd.clips['fall-die'])continue;
+  const el=m.clock?vfxClockAge(m.clock,time-m.start):(time-m.start)*m.speed;
+  if(el<0||el>=m.duration)continue;
+  const fr=authoredBodyFrame(vd,m,el);if(fr<0)continue;
+  const jerk=authoredFallJerk(m,el)*authoredBodyHeight(v)*0.10;
+  window.__HV_FALL_REPAINT=(window.__HV_FALL_REPAINT||0)+1;
+  authoredSprite(ctx,vd,'fall-die',fr,v.x,v.y-jerk,authoredScale(v)*authoredClipFix(vd,'fall-die'),v.team===TEAM_ENEMY);
+ }
  for(const u of list){
   if(!u||u.hp<=0)continue;
   const def=authoredDef(u);
@@ -230,7 +503,26 @@ function authoredHeroEvent(event){
  if(!isAuthoredHero(target))return;
  const def=authoredDef(target),tempo=Math.max(1,Number(def.battle.reactions?.tempo)||2),speed=authoredSpeed()*tempo;
  if(event.type==='death')authoredMotions.set(target.id,{kind:'fall-die',start:performance.now(),speed,duration:def.clips['fall-die']?.durationMs||1});
- else if(event.type==='damage'&&target.hp>0&&!authoredMotions.has(target.id)){
+ else if(event.type==='damage'&&target.hp>0){
+  const prev=authoredMotions.get(target.id);
+  // Opt-in fall (owner 03/12/2026): every slash while the target is still going down adds a jerk (progress pulls
+  // back a little, then continues — never swallowed, never restarted mid-fall); a slash that lands when the body
+  // is already flat replays the topple from frame 0, capped by fallRepeat. The attacker's hero.json wins when it
+  // declares fallOnHit (NYX knocks down any enemy); otherwise the victim's own fallOnHit still applies, so heroes
+  // like Nguyet Diep / Bach Y Van Phong keep the exact behaviour they had before.
+  const attacker=(event.sourceId&&event.sourceId!==target.id)?source:null;
+  const attackerDef=attacker?authoredDef(attacker):null;
+  const fall=authoredReactionMotion(def,prev||null,performance.now(),authoredFallConfig(def,attackerDef));
+  if(prev&&prev.fall&&!fall)return;
+  if(fall){
+   // Remember WHO knocked the victim down: the renderer repaints this victim above that attacker when the
+   // attacker is a drawOnTop hero standing on the same square (see drawAuthoredClones).
+   if(attacker)fall.by=attacker.id;
+   authoredMotions.set(target.id,fall);
+   if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,speed);
+   return;
+  }
+  if(prev)return;
   authoredMotions.set(target.id,{kind:'hit',start:performance.now(),speed,duration:def.clips.hit?.durationMs||1});
   // The reaction clip is a motion, not a cue: play the hero's own hit sound once per reaction.
   if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,speed);
@@ -648,7 +940,7 @@ async function authoredSkipTurn(actor){
  addLog(actor.name+' bị khống chế, mất lượt.');if(typeof addFloater==='function')addFloater(actor,'MẤT LƯỢT','#ffd36e',true);
  if(checkBattleEnd())return;if(await sleep(TIMING.turnRest,battleId))void advanceTurn();
 }
-function cancelAuthoredHeroes(){if(!authoredActions)return;for(const i of authoredActions)i.abort.abort();authoredActions.clear();authoredMotions.clear();authoredBursts.length=0;}
+function cancelAuthoredHeroes(){if(!authoredActions)return;for(const i of authoredActions)i.abort.abort();authoredActions.clear();authoredMotions.clear();authoredBursts.length=0;authoredGhosts.clear();}
 async function performAuthoredAction(actor,action,target,e,battleId){
  const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',spec=def.battle.actions[kind];
  const speed=authoredSpeed()*(Number(def.battle.tempo?.[kind])||1);
@@ -657,7 +949,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const wait=async at=>{while(current()){if(__hvIsSkipping())return true;const left=vfxClockWall(info.clock,at)-(performance.now()-info.start);if(left<=0)return true;if(!await sleepVisualMilliseconds(Math.min(40,left),battleId))return false;}return false;};
  const trace=window.__HV_BATTLE_PHASE1_TRACE,presentationId=battleId+':'+def.slug+':'+state.actionCount+':'+actor.id;
  state.locked=true;state.selectedAction=action;clearTargets();updateActorHud(actor);
- const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false;
+ const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx].filter(Boolean);
@@ -672,22 +964,51 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // Owner 2026-10-26: tướng đánh xa đứng tại chỗ ra đòn, không lao tới mục tiêu.
   const rangedActor=String(actor?.range||'').toLowerCase()==='ranged';
   const lungeSpec=rangedActor?null:spec.lunge,lungeTarget=lungeSpec&&info.targets[0]?getUnit(info.targets[0]):null;
-  let lungeOrigin=null;
-  if(lungeTarget){
+  let lungeOrigin=null,homeSlot=null;
+  const duration=Math.max(spec.recovery,spec.vfxEnd||0,...spec.hits);
+  const originalVfxMs=Math.max(1,(Number(spec.vfxEnd||duration)-spec.release)/(Number(def.battle.tempo?.[kind])||1));
+  // Owner 03/12/2026: one blow = dash + clip + step back inside ONE attack cadence. When the lunge declares
+  // clipLeads the clip clock starts on the first dash frame, so the dash overlaps the windup frames instead of
+  // adding 240 ms on top of the 1.10 s wall (that overshoot is what made the next slash cut the step-back short
+  // and leave her standing on the victim). Opt-in, so every other lunging hero keeps its old timing.
+  const clipLeads=!!(lungeSpec&&lungeSpec.clipLeads&&!spec.blink&&lungeTarget);
+  const armMotion=()=>{
+   if(info.start)return;
+   info.clock=makeVfxClock(def.slug,kind,spec.release,Math.max(spec.release+1,Number(spec.vfxEnd)||duration),speed,originalVfxMs);
+   info.start=performance.now();authoredActions.add(info);
+   authoredMotions.set(actor.id,{kind:spec.clip,start:info.start,speed,duration,clock:info.clock,
+    lungeId:info.lungeTargetId||null,blink:info.blink||null});
+   setUnitState(actor,kind==='basic'?'attack':'ultimate',duration/speed);
+  };
+  // NYX blink (opt-in, hero.json battle.actions.<kind>.blink): no tween. The body vanishes at the origin, appears
+  // at once beside the target, and blinks back at inAt. Runs only when the hero declares blink.
+  if(spec.blink&&info.targets[0]&&getUnit(info.targets[0])){
+   const bt=getUnit(info.targets[0]);
+   info.blink={origin:{x:actor.x,y:actor.y},outPos:{x:actor.x,y:actor.y},anchor:authoredMeleeAnchor(actor,bt,{distanceBodies:0.45}),targetId:bt.id,
+    outAt:Number(spec.blink.outAt)||0,arriveAt:Number(spec.blink.arriveAt)||0,inAt:Number(spec.blink.inAt)||0,
+    afterimageMs:Number(spec.blink.afterimageMs)||1100,afterimageHoldMs:Number(spec.blink.afterimageHoldMs)||600,tint:spec.blink.tint||'#b44fd6',alpha:Number(spec.blink.alpha)||0.65,arrived:false,returned:false};
+   lungeOrigin={x:actor.x,y:actor.y};info.lungeTargetId=bt.id;
+   // outAt 0 means the body never shows at the idle spot: it is already gone on the first ulti frame.
+   if(info.blink.outAt<=0){info.blink.outPos={x:actor.x,y:actor.y};info.blink.vanishedAt=performance.now();}
+  }else if(lungeTarget){
+   info.lungeTargetId=lungeTarget.id;
+   // A blow must start from her own square: if the previous action was cut mid step-back (forced QA, a skipped
+   // turn, a cancelled action) she is still standing on the enemy. Walk home first so the X before the strike
+   // equals the X after it.
+   const home=actor.homeAnchor;
+   if(lungeSpec?.returnEarly&&home&&Number.isFinite(home.x)&&(Math.abs(actor.x-home.x)>3||Math.abs(actor.y-home.y)>3)){
+    if(!await tweenUnit(actor,home.x,home.y,120,battleId))return;
+    if(!current())return;
+   }
    const anchor=authoredMeleeAnchor(actor,lungeTarget,lungeSpec);
-   lungeOrigin={x:actor.x,y:actor.y};info.lungeTargetId=lungeTarget.id;
+   lungeOrigin={x:actor.x,y:actor.y};homeSlot=lungeOrigin;abortHome=lungeSpec?.returnEarly?homeSlot:null;
    const dashMs=Math.max(120,Number(lungeSpec.dashMs??240));
+   if(clipLeads)armMotion();
    authoredTrace(info,'lunge');
    if(!await tweenUnit(actor,anchor.x,anchor.y,dashMs,battleId)){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
    if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
   }
-  const duration=Math.max(spec.recovery,spec.vfxEnd||0,...spec.hits);
-  const originalVfxMs=Math.max(1,(Number(spec.vfxEnd||duration)-spec.release)/(Number(def.battle.tempo?.[kind])||1));
-  info.clock=makeVfxClock(def.slug,kind,spec.release,Math.max(spec.release+1,Number(spec.vfxEnd)||duration),speed,originalVfxMs);
-  info.start=performance.now();authoredActions.add(info);
-  authoredMotions.set(actor.id,{kind:spec.clip,start:info.start,speed,duration,clock:info.clock,
-   lungeId:info.lungeTargetId||null});
-  setUnitState(actor,kind==='basic'?'attack':'ultimate',duration/speed);
+  if(!clipLeads)armMotion();
   const title=(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
   // Ultimate name banner (see drawAuthoredBanner): stacks the skill name over the battlefield like the reference
@@ -702,6 +1023,18 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   }
   const releaseCues=(spec.sfx||[]).filter(s=>s.at==='release'),hitCues=(spec.sfx||[]).filter(s=>s.at==='hit');
   const lead=Math.max(0,...releaseCues.map(s=>Number(s.lead)||0));
+  if(info.blink){
+   // NYX blink from the first frames of the ultimate: body vanishes at outAt (afterimage stays at origin), appears
+   // beside the target at arriveAt (no tween). Every later frame of the clip is drawn at the target.
+   if(!await wait(info.blink.outAt))return;
+   // Stamp the idle slot she is leaving exactly at blink-out, before any teleport, so the origin afterimage can
+   // never inherit the target coordinates.
+   info.blink.outPos={x:actor.x,y:actor.y};
+   info.blink.vanishedAt=info.blink.vanishedAt||performance.now();
+   if(!await wait(info.blink.arriveAt))return;
+   const bl=info.blink,ta=getUnit(bl.targetId);
+   if(ta){actor.x=bl.anchor.x;actor.y=bl.anchor.y;bl.arrived=true;bl.arrivedAt=performance.now();}
+  }
   if(!await wait(Math.max(0,spec.release-lead)))return;
   for(const s of releaseCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
   if(!await wait(spec.release))return;
@@ -729,6 +1062,15 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   const record=intelUnit(actor);if(record){record.actions++;if(kind==='ultimate')record.ultimates++;}
   addLog(actor.name+' · '+title);
   authoredTrace(info,'recovery');
+  // Owner 03/12/2026: step back to her own square as soon as the strike window is over. The rest of the
+  // recovery then plays at home, so she is never left standing on the victim and the next blow starts at the
+  // same X she left. `returnDelayMs` keeps the step-back off the extended-blade frames.
+  if(!info.blink&&homeSlot&&lungeSpec?.returnEarly&&state.battleId===battleId){
+   const delay=Math.max(0,Number(lungeSpec.returnDelayMs)||0);
+   if(delay&&!await sleepVisualMilliseconds(delay,battleId))return;
+   await tweenUnit(actor,homeSlot.x,homeSlot.y,Math.max(90,Number(lungeSpec.returnMs)||180),battleId);
+   lungeOrigin=null;
+  }
   if(window.__HV_VFX_TIMING_PROOF_ENABLED){
    if(!await wait(Number(spec.vfxEnd)||duration))return;
    (window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'vfx-end',at:performance.now()});
@@ -736,7 +1078,18 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!await wait(duration))return;
   if(typeof showActionTotal==='function')showActionTotal(Math.max(0,(Number(intelUnit(actor)?.damage)||0)-before));
   // Own action total above; keep the spaced form so action-damage-total-v1 only owns legacy/Co Nuong.
-  if(lungeOrigin&&state.battleId===battleId)await tweenUnit(actor,lungeOrigin.x,lungeOrigin.y,180,battleId);
+  if(info.blink){
+   if(state.battleId===battleId){
+    // blink-back happens right after the clip ends (duration); inAt is kept as the clip-end marker in hero.json.
+    actor.x=info.blink.origin.x;actor.y=info.blink.origin.y;info.blink.returned=true;info.blink.returnedAt=performance.now();
+    // Target-side afterimage stays behind: the idle silhouette, 1100 ms (600 held). Same flat purple plate and
+    // exact body geometry as the origin ghost, so it never reads as a wide attack smear.
+    const idleClip=def.clips.idle;
+    authoredPushGhost(actor,{x:info.blink.anchor.x,y:info.blink.anchor.y,at:info.blink.returnedAt,ms:info.blink.afterimageMs,holdMs:info.blink.afterimageHoldMs,
+     kind:'idle',frame:0,dirX:(info.blink.anchor.x>=info.blink.origin.x?1:-1),scale:authoredScale(actor),tint:info.blink.tint,alpha:Number(info.blink.alpha)||0.65});
+   }
+  }
+  else if(lungeOrigin&&state.battleId===battleId)await tweenUnit(actor,lungeOrigin.x,lungeOrigin.y,180,battleId);
   setUnitState(actor, 'idle', 800);state.currentId=null;state.locked=false;
   if(battleHasWinner()){if(!await waitForDefeatExit(battleId))return;if(checkBattleEnd()){splusStateView();return;}}
   trace?.marker('recovery',{actionId:presentationId,position:{x:actor.x,y:actor.y}});trace?.complete({actionId:presentationId,position:{x:actor.x,y:actor.y}});
@@ -747,6 +1100,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   info.abort.abort();authoredActions.delete(info);
   if(authoredMotions.get(actor.id)?.start===info.start)authoredMotions.delete(actor.id);
   if(cast?.ok&&!completed)e.finishAuthoredCast?.(actor.id,cast.castId);
+  if(!completed&&state.battleId===battleId&&abortHome){actor.x=abortHome.x;actor.y=abortHome.y;}
   if(!completed&&state.battleId===battleId){state.currentId=null;state.locked=false;if(!battleHasWinner())void advanceTurn();}
  }
 }

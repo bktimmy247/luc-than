@@ -131,7 +131,10 @@
     "reactions": {
       "hit": "hit",
       "death": "fall-die",
-      "durationMs": 4000
+      "durationMs": 4000,
+      "fallOnHit": true,
+      "fallMs": 600,
+      "fallRepeat": 2
     },
     "events": {
       "vanPhongCounter": {

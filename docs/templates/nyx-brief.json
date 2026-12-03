@@ -1,0 +1,62 @@
+{
+  "_help": "Brief tướng NYX – Lưỡi Đao Quá Tải. Chỉ luật chơi; animation/VFX/SFX/marker do pipeline sinh.",
+  "key": "nyx",
+  "slug": "nyx",
+  "name": "NYX",
+  "fullName": "NYX - Lưỡi Đao Quá Tải",
+  "he": "soul",
+  "faction": "am_hon",
+  "archetype": "assassin",
+  "rarity": "ssr",
+  "color": "#b44fd6",
+  "role": "Sát Thủ Bộc Phát",
+  "weapon": "Đao năng lượng cơ khí",
+  "gender": "Nữ",
+  "age": "Thanh niên",
+  "recommendedSlots": [0, 1, 2],
+  "introduction": "Bình áp suất sau lưng sôi tím, mỗi nhát chém làm bình thêm nặng. Khi đầy, NYX quá tải và biến mất trong tàn ảnh.",
+  "voice": {
+    "lobby": "Lưỡi đao đã khát máu.",
+    "ultimate": "Quá tải!"
+  },
+  "stats": {
+    "hp": 1000,
+    "mp": 60,
+    "atk": 165,
+    "def": 50,
+    "spd": 118
+  },
+  "kit": {
+    "passive": {
+      "name": "Bình Chứa Quá Tải",
+      "desc": "Áp Suất tối đa 5 tầng. Nhận 1 tầng khi đánh thường, khi chịu sát thương, hoặc khi có tướng trên sân gục. Mỗi tầng +8% Công, +5% Hút Máu. Ở 5 tầng: tự giải 1 khống chế, tăng mạnh Tốc Độ lượt kế tiếp, cường hóa ulti. Lần đầu nhận sát thương chí tử: giữ lại 1 HP và kích hoạt Quá Tải (1 lần/trận).",
+      "effects": [
+        { "when": "hit", "action": "basic", "do": "stack", "name": "apSuat", "max": 5 },
+        { "when": "always", "do": "stat", "stat": "attack", "value": 0.08, "perStack": "apSuat" },
+        { "when": "always", "do": "stat", "stat": "lifesteal", "value": 0.05, "perStack": "apSuat" }
+      ]
+    },
+    "basic": {
+      "name": "Ma Trảo Xé Gió",
+      "power": 1.0,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Gây 100% Công lên 1 mục tiêu và nhận 1 tầng Áp Suất. Nếu mục tiêu dưới 50% HP: 30% tỉ lệ chém thêm 1 nhát vuốt trái gây 40% Công.",
+      "effects": []
+    },
+    "ultimate": {
+      "name": "Tử Ảnh Xuyên Tâm",
+      "power": 3.1,
+      "target": "enemy",
+      "hits": 1,
+      "desc": "Dịch chuyển tới sát kẻ địch có % HP thấp nhất, chém X, khóa rồi đâm xuyên, kích nổ, về vị trí cũ. Gây 310% Công. Quá Tải (tiêu 5 tầng): bỏ qua 100% Khiên và 40% Phòng Thủ. Chắc chắn bạo kích nếu mục tiêu dưới 30% HP. Hạ gục: nhận Ảo Ảnh +50% Né Tránh trong 1 lượt.",
+      "effects": []
+    }
+  },
+  "sfx": {
+    "sect": "cuiyan",
+    "basic": "cy_bhcs_c",
+    "ultimate": "cy_bxxl_c",
+    "hit": "sb013"
+  }
+}

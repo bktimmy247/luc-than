@@ -22,6 +22,7 @@ export const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
   // Pipeline portraits (idle frame 0, full body) measured 2026-10-24 on a 1% grid of the actual file. The hash in the
   // file name changes on every re-pack while the frame geometry does not, so they are keyed by portrait-*.webp.
   // Before re-using a value after a re-pack, check the silhouette bbox is unchanged (scripts/hero/portrait-grid.mjs).
+  'assets/characters/nyx/portrait-*.webp':[64,27,16], // Authored blindfold: centre of the band; do not paint eyes.
   'assets/characters/bach-y-van-phong/portrait-*.webp':[50,22,9], // Authored blindfold: centre of the band; do not paint eyes.
   'assets/characters/khaos/portrait-*.webp':[62,41,11], // Authored blindfold (same as avatar.webp rule).
   'assets/characters/nguyet-diep/portrait-*.webp':[58,25,9],

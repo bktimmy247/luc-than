@@ -21,8 +21,8 @@ async function alphaHeights(file,w,h,cols,n,sx,sy,pad){
  assert.ok(values.length,`${file}: no visible frames`);return values;
 }
 
-test('all 68 registered families and declared states have a correction',()=>{
- const a=auditGlobalAlphaScale();assert.equal(a.familyCount,68);assert.equal(a.completeFamilies,68);assert.deepEqual(a.missingFamilies,[]);
+test('all 69 registered families and declared states have a correction',()=>{
+ const a=auditGlobalAlphaScale();assert.equal(a.familyCount,69);assert.equal(a.completeFamilies,69);assert.deepEqual(a.missingFamilies,[]);
 });
 
 test('custom renderer source frames meet canonical effective alpha height',async()=>{

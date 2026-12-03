@@ -9,6 +9,7 @@
     "bach-ho-sat-than": { "basic": 500, "ultimate": 2500 },
     "lang-nguyet": { "basic": 1500, "ultimate": 2200 },
     "nguyet-diep": { "ultimate": 3900 },
-    "khiet-dan": { "ultimate": 2800 }
+    "khiet-dan": { "ultimate": 2800 },
+    "nyx": { "basic": 210, "ultimate": 620 }
   }
 }

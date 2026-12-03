@@ -1,0 +1,57 @@
+{
+  "schema": "battle-hero-presentation/v1",
+  "heroId": "hero_splus_nyx",
+  "aliases": [
+    "nyx",
+    "hero_splus_nyx",
+    "nyx"
+  ],
+  "referenceBodyHeight": 185,
+  "footOffsetY": 0,
+  "registration": "source-body",
+  "clips": {
+    "idle": {
+      "bodyHeight": 185,
+      "footX": 120,
+      "footY": 204.1
+    },
+    "run": {
+      "bodyHeight": 185,
+      "footX": 120,
+      "footY": 204.1
+    },
+    "basic": {
+      "bodyHeight": 185,
+      "footX": 180,
+      "footY": 204.1
+    },
+    "ultimate": {
+      "bodyHeight": 185,
+      "footX": 224,
+      "footY": 204.1
+    },
+    "hit": {
+      "bodyHeight": 185,
+      "footX": 120,
+      "footY": 204.1
+    },
+    "fall-die": {
+      "bodyHeight": 185,
+      "footX": 120,
+      "footY": 204.1
+    }
+  },
+  "vfxClips": [],
+  "states": {
+    "idle": [
+      "idle"
+    ],
+    "attack": [
+      "basic"
+    ],
+    "ultimate": [
+      "ultimate"
+    ]
+  },
+  "evidence": "Uniform-framed six-state pack 20261202-223249: one shared scale for every state; body 370px / foot line 408.255px measured from idle alpha at full cell, x0.5."
+}
