@@ -81,7 +81,12 @@ await sleep(1200); // let the prep screen settle (prewarm window)
 await mkdir(outDir, { recursive: true });
 const shotsDir = join(outDir, 'frames'); await rm(shotsDir, { recursive: true, force: true }); await mkdir(shotsDir, { recursive: true });
 const rect = await ev(`(()=>{const b=[...document.querySelectorAll('[data-scene-action="launch"]')].find(x=>x.getBoundingClientRect().width>0);const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
-await ev(`(window.__T2B.t0=performance.now(),true)`);
+await ev(`(()=>{const P=window.__T2B;P.marks={};for(const n of ['launchPreparedBattle','startChapter','runBattle','startFight']){const f=window[n];if(typeof f!=='function')continue;window[n]=function(...a){if(P.marks[n]==null&&P.t0!=null)P.marks[n]=Math.round(performance.now()-P.t0);return f.apply(this,a);};}
+  // t0 = the tap itself: the touchstart event timestamp (excludes CDP/headless input-dispatch latency).
+  // t0 = when the game receives the tap (capturing click on window), so headless touch-emulation
+  // dispatch latency (varies 100-400 ms run to run) is excluded from every number.
+  addEventListener('click',()=>{if(P.armed&&!P.tapped){P.tapped=true;const now=performance.now();P.marks.inputDispatchMs=Math.round(now-P.armT);P.t0=now;}},true);
+  P.armT=performance.now();P.t0=null;P.armed=true;return true;})()`);
 await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: rect.x, y: rect.y }] });
 await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 // Screenshots every 100 ms for 3 s, real-time scheduled.
@@ -93,8 +98,8 @@ for (let i = 0; i < 30; i++) {
 }
 await waitFor(`window.__T2B.firstFrame!=null&&window.__T2B.ready!=null`, 15000);
 const res = await ev(`JSON.parse(JSON.stringify(window.__T2B))`);
-const result = { label, tapToOverlayMs: res.overlay, tapToIframeLoadMs: res.frameLoad, tapToBattleReadyMs: res.ready, tapToFirstFrameMs: res.firstFrame, legacyScreenVisible: res.legacyVisible, legacyVisibleAtMs: res.legacyVisibleAt, samples: res.samples, shots };
+const result = { label, tapToOverlayMs: res.overlay, tapToIframeLoadMs: res.frameLoad, tapToBattleReadyMs: res.ready, tapToFirstFrameMs: res.firstFrame, legacyScreenVisible: res.legacyVisible, legacyVisibleAtMs: res.legacyVisibleAt, marks: res.marks, samples: res.samples, shots };
 await writeFile(join(outDir, 'result.json'), JSON.stringify(result, null, 2));
 console.log(JSON.stringify({ ...result, shots: shots.length }));
 ws.close(); proc.kill(); server.close();
-setTimeout(() => process.exit(0), 300);
+setTimeout(async () => { await rm(profile, { recursive: true, force: true }).catch(() => {}); process.exit(0); }, 800);
