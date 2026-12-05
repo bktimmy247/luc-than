@@ -13,7 +13,7 @@ export const TAM_TI_LAO_MAU_HERO = Object.freeze({
   name: "Tàm Ti Lão Mẫu", fullName: "Tàm Ti Lão Mẫu — Hỗ trợ (trói)", rarity: 'S+', element: 'wood', elementName: 'Mộc', role: 'support',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'tam-ti-lao-mau/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Tàm Ti Lão Mẫu, tướng hệ Mộc giữ vai trò hỗ trợ (trói) trong đội hình Lục Thần.",
+  introduction: "Tàm Ti Lão Mẫu, tướng hệ Mộc giữ vai trò hỗ trợ (trói) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Tàm Ti Lão Mẫu đã sẵn sàng.", ultimate: "Tàm Ti Lão Mẫu tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/tam-ti-lao-mau/portrait-a3f68768.webp' }),
   iconId: 'splus.tam_ti_lao_mau.ultimate', passiveName: "Thiên Phú Tàm",

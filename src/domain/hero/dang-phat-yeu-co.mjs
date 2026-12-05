@@ -13,7 +13,7 @@ export const DANG_PHAT_YEU_CO_HERO = Object.freeze({
   name: "Đằng Phát Yêu Cơ", fullName: "Đằng Phát Yêu Cơ — Pháp sư (độc)", rarity: 'S+', element: 'wood', elementName: 'Mộc', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'dang-phat-yeu-co/2026-11-21-scaffold', gender: "", age: "",
-  introduction: "Đằng Phát Yêu Cơ, tướng hệ Mộc giữ vai trò pháp sư (độc) trong đội hình Lục Thần.",
+  introduction: "Đằng Phát Yêu Cơ, tướng hệ Mộc giữ vai trò pháp sư (độc) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Đằng Phát Yêu Cơ đã sẵn sàng.", ultimate: "Đằng Phát Yêu Cơ tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dang-phat-yeu-co/portrait-fc82817c.webp' }),
   iconId: 'splus.dang_phat_yeu_co.ultimate', passiveName: "Thiên Phú Đằng",

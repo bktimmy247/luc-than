@@ -13,7 +13,7 @@ export const CHI_DIEN_HON_SU_HERO = Object.freeze({
   name: "Chỉ Diện Hồn Sư", fullName: "Chỉ Diện Hồn Sư — Pháp sư (nguyền hồn)", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'chi-dien-hon-su/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Chỉ Diện Hồn Sư, tướng hệ Hỏa giữ vai trò pháp sư (nguyền hồn) trong đội hình Lục Thần.",
+  introduction: "Chỉ Diện Hồn Sư, tướng hệ Hỏa giữ vai trò pháp sư (nguyền hồn) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Chỉ Diện Hồn Sư đã sẵn sàng.", ultimate: "Chỉ Diện Hồn Sư tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/chi-dien-hon-su/portrait-f60ea187.webp' }),
   iconId: 'splus.chi_dien_hon_su.ultimate', passiveName: "Thiên Phú Chỉ",

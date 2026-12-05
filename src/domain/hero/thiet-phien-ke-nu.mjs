@@ -13,7 +13,7 @@ export const THIET_PHIEN_KE_NU_HERO = Object.freeze({
   name: "Thiết Phiến Kê Nữ", fullName: "Thiết Phiến Kê Nữ — Xạ thủ", rarity: 'S+', element: 'metal', elementName: 'Kim', role: 'ranger',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'thiet-phien-ke-nu/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Thiết Phiến Kê Nữ, tướng hệ Kim giữ vai trò xạ thủ trong đội hình Lục Thần.",
+  introduction: "Thiết Phiến Kê Nữ, tướng hệ Kim giữ vai trò xạ thủ trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Thiết Phiến Kê Nữ đã sẵn sàng.", ultimate: "Thiết Phiến Kê Nữ tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thiet-phien-ke-nu/portrait-2cb5d5f7.webp' }),
   iconId: 'splus.thiet_phien_ke_nu.ultimate', passiveName: "Thiên Phú Thiết",

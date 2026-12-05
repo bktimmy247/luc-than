@@ -13,7 +13,7 @@ export const KIM_O_CHIEN_THAN_HERO = Object.freeze({
   name: "Kim Ô Chiến Thần", fullName: "Kim Ô Chiến Thần — Đột kích (Thần Ma)", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'striker',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'kim-o-chien-than/2026-11-22-scaffold', gender: "", age: "",
-  introduction: "Kim Ô Chiến Thần, tướng hệ Hỏa giữ vai trò đột kích (thần ma) trong đội hình Lục Thần.",
+  introduction: "Kim Ô Chiến Thần, tướng hệ Hỏa giữ vai trò đột kích (thần ma) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Kim Ô Chiến Thần đã sẵn sàng.", ultimate: "Kim Ô Chiến Thần tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/kim-o-chien-than/portrait-a37b0bb9.webp' }),
   iconId: 'splus.kim_o_chien_than.ultimate', passiveName: "Thiên Phú Kim",

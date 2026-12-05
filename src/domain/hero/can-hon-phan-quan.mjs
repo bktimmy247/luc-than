@@ -13,7 +13,7 @@ export const CAN_HON_PHAN_QUAN_HERO = Object.freeze({
   name: "Cân Hồn Phán Quan", fullName: "Cân Hồn Phán Quan — Đột kích (xử trảm)", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'striker',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'can-hon-phan-quan/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Cân Hồn Phán Quan, tướng hệ Hỏa giữ vai trò đột kích (xử trảm) trong đội hình Lục Thần.",
+  introduction: "Cân Hồn Phán Quan, tướng hệ Hỏa giữ vai trò đột kích (xử trảm) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Cân Hồn Phán Quan đã sẵn sàng.", ultimate: "Cân Hồn Phán Quan tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/can-hon-phan-quan/portrait-36c64fdf.webp' }),
   iconId: 'splus.can_hon_phan_quan.ultimate', passiveName: "Thiên Phú Cân",

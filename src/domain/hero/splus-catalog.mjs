@@ -1,6 +1,6 @@
 import { SPLUS_EXTRA_BY_ID, SPLUS_EXTRA_HEROES, resolveSplusExtraId } from './splus-extras.mjs';
 import { SPLUS_PROFILE_BY_KEY, SPLUS_PROFILE_VERSION } from './splus-profile-data.mjs';
-export const SPLUS_SCHEMA = 'luc-than-splus42/v2';
+export const SPLUS_SCHEMA = 'an-ba-dao-splus42/v2';
 export const SPLUS_ELEMENTS = Object.freeze({metal:'Kim',soul:'Hỏa',water:'Thủy',fire:'Hỏa',wood:'Mộc',dream:'Thổ'});
 // Numeric omissions are review defaults, not owner-approved balance. Explicit
 // percentages in the authored descriptions are implemented by splus-mechanics.

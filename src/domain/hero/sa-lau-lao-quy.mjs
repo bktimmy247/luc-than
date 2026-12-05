@@ -13,7 +13,7 @@ export const SA_LAU_LAO_QUY_HERO = Object.freeze({
   name: "Sa Lậu Lão Quỷ", fullName: "Sa Lậu Lão Quỷ — Hỗ trợ (làm chậm)", rarity: 'S+', element: 'earth', elementName: 'Thổ', role: 'support',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'sa-lau-lao-quy/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Sa Lậu Lão Quỷ, tướng hệ Thổ giữ vai trò hỗ trợ (làm chậm) trong đội hình Lục Thần.",
+  introduction: "Sa Lậu Lão Quỷ, tướng hệ Thổ giữ vai trò hỗ trợ (làm chậm) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Sa Lậu Lão Quỷ đã sẵn sàng.", ultimate: "Sa Lậu Lão Quỷ tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/sa-lau-lao-quy/portrait-72fb8a37.webp' }),
   iconId: 'splus.sa_lau_lao_quy.ultimate', passiveName: "Thiên Phú Sa",

@@ -13,7 +13,7 @@ export const MONG_DIEP_LANG_HERO = Object.freeze({
   name: "Mộng Diệp Lang", fullName: "Mộng Diệp Lang — Pháp sư (gây ngủ)", rarity: 'S+', element: 'earth', elementName: 'Thổ', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'mong-diep-lang/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Mộng Diệp Lang, tướng hệ Thổ giữ vai trò pháp sư (gây ngủ) trong đội hình Lục Thần.",
+  introduction: "Mộng Diệp Lang, tướng hệ Thổ giữ vai trò pháp sư (gây ngủ) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Mộng Diệp Lang đã sẵn sàng.", ultimate: "Mộng Diệp Lang tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/mong-diep-lang/portrait-94476228.webp' }),
   iconId: 'splus.mong_diep_lang.ultimate', passiveName: "Thiên Phú Mộng",

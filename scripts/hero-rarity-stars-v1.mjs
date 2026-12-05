@@ -74,7 +74,7 @@ export function patchHeroRarityStars(html, domain) {
     html = parts.join('\u0000').replace('\u0000', () => replacement).split('\u0000').join(anchor);
   };
   const runtimeHelpers=[buildStarUpResultView.toString(),runStarUpOnce.toString(),installStarUpCeremonySkin.toString(),showHeroStarUpResult.toString()].join('\n');
-  once('const SAVE_KEY="mong_gioi_save_v1";', MARK + '\n' + domain.replace(/^export\s+/gm, '') + '\n' + runtimeHelpers + "\nconst __HV_QA_STARUP__=(()=>{try{return new URLSearchParams(location.search).get('qa')==='star-up'&&location.hostname.endsWith('.vercel.app')&&location.hostname.includes('-git-');}catch(_){return false;}})();\nconst SAVE_KEY=__HV_QA_STARUP__?'mong_gioi_qa_star_up_v1':'mong_gioi_save_v1';");
+  once('const SAVE_KEY="an_ba_dao_save_v1";', MARK + '\n' + domain.replace(/^export\s+/gm, '') + '\n' + runtimeHelpers + "\nconst __HV_QA_STARUP__=(()=>{try{return new URLSearchParams(location.search).get('qa')==='star-up'&&location.hostname.endsWith('.vercel.app')&&location.hostname.includes('-git-');}catch(_){return false;}})();\nconst SAVE_KEY=__HV_QA_STARUP__?'an_ba_dao_qa_star_up_v1':'an_ba_dao_save_v1';");
   once('function netOnline(){ return !!(NET.server&&NET.token); }', 'function netOnline(){ return !__HV_QA_STARUP__&&!!(NET.server&&NET.token); }');
   once('async function netAuth(kind){', `async function netAuth(kind){\n  if(__HV_QA_STARUP__){toast('QA chỉ dùng hồ sơ khách cục bộ.');return;}`);
   once('function netLogout(){', `function netLogout(){\n  if(__HV_QA_STARUP__){toast('Phiên máy thật được giữ nguyên trong QA.');return;}`);

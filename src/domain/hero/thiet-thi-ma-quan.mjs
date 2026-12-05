@@ -13,7 +13,7 @@ export const THIET_THI_MA_QUAN_HERO = Object.freeze({
   name: "Thiết Thi Ma Quân", fullName: "Thiết Thi Ma Quân — Đấu sĩ (Thần Ma)", rarity: 'S+', element: 'metal', elementName: 'Kim', role: 'duelist',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'thiet-thi-ma-quan/2026-11-22-scaffold', gender: "", age: "",
-  introduction: "Thiết Thi Ma Quân, tướng hệ Kim giữ vai trò đấu sĩ (thần ma) trong đội hình Lục Thần.",
+  introduction: "Thiết Thi Ma Quân, tướng hệ Kim giữ vai trò đấu sĩ (thần ma) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Thiết Thi Ma Quân đã sẵn sàng.", ultimate: "Thiết Thi Ma Quân tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thiet-thi-ma-quan/portrait-cf57069a.webp' }),
   iconId: 'splus.thiet_thi_ma_quan.ultimate', passiveName: "Thiên Phú Thiết",

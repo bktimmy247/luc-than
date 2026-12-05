@@ -13,7 +13,7 @@ export const HUONG_HOA_VO_DAU_TANG_HERO = Object.freeze({
   name: "Hương Hỏa Vô Đầu Tăng", fullName: "Hương Hỏa Vô Đầu Tăng — Hộ vệ (khiêu khích)", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'guardian',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'huong-hoa-vo-dau-tang/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Hương Hỏa Vô Đầu Tăng, tướng hệ Hỏa giữ vai trò hộ vệ (khiêu khích) trong đội hình Lục Thần.",
+  introduction: "Hương Hỏa Vô Đầu Tăng, tướng hệ Hỏa giữ vai trò hộ vệ (khiêu khích) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Hương Hỏa Vô Đầu Tăng đã sẵn sàng.", ultimate: "Hương Hỏa Vô Đầu Tăng tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/huong-hoa-vo-dau-tang/portrait-89af16f6.webp' }),
   iconId: 'splus.huong_hoa_vo_dau_tang.ultimate', passiveName: "Thiên Phú Hương",

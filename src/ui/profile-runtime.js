@@ -3,7 +3,8 @@
   if (document.getElementById('hvProfileRoot')) return;
 
   const EXTRA = {
-    LUCTHAN: { label: 'AN Bá Đạo khai môn', gold: 5000, gems: 300, stam: 40 },
+    ANBADAO: { label: 'An Bá Đạo khai môn', gold: 5000, gems: 300, stam: 40 },
+    LUCTHAN: { label: 'An Bá Đạo khai môn (mã cũ)', gold: 5000, gems: 300, stam: 40 },
     THANHCHINH: { label: 'Cổng Thành Chính', gold: 2200, gems: 180, stam: 25 }
   };
   const FRAMES = [
@@ -325,7 +326,7 @@
       return `<div class="hv-pf-mask"><div class="hv-pf-dialog" role="dialog">
         <h3>Mã đổi</h3>
         <input id="hvPfGift" maxlength="24" placeholder="Hãy nhập mã đổi" autocomplete="off">
-        <p>Thử <b>MONGGIOI</b> hoặc <b>LUCTHAN</b></p>
+        <p>Thử <b>MONGGIOI</b> hoặc <b>ANBADAO</b></p>
         <div class="hv-pf-row"><button type="button" data-pf-x>Hủy</button><button type="button" class="is-gold" data-pf-do="gift">Xác định</button></div>
       </div></div>`;
     }

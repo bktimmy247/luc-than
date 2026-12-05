@@ -1,12 +1,12 @@
 {
-  "schema": "luc-than-authored-hero/v1",
+  "schema": "an-ba-dao-authored-hero/v1",
   "id": "qua_nhan_khong_mat",
   "sourceId": "hero_splus_qua_nhan_khong_mat",
   "slug": "qua-nhan-khong-mat",
   "identityVersion": "kiemthe-sixstate-20261120-183517-uniform",
   "host": {
     "he": "moc",
-    "faction": "luc_than",
+    "faction": "an_ba_dao",
     "archetype": "healer",
     "rarity": "ssr",
     "name": "Quả Nhân Không Mặt",

@@ -13,7 +13,7 @@ export const HAI_NHAN_DONG_TU_HERO = Object.freeze({
   name: "Hải Nhãn Đồng Tử", fullName: "Hải Nhãn Đồng Tử — Hỗ trợ (hút nộ)", rarity: 'S+', element: 'water', elementName: 'Thủy', role: 'support',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'hai-nhan-dong-tu/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Hải Nhãn Đồng Tử, tướng hệ Thủy giữ vai trò hỗ trợ (hút nộ) trong đội hình Lục Thần.",
+  introduction: "Hải Nhãn Đồng Tử, tướng hệ Thủy giữ vai trò hỗ trợ (hút nộ) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Hải Nhãn Đồng Tử đã sẵn sàng.", ultimate: "Hải Nhãn Đồng Tử tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hai-nhan-dong-tu/portrait-87a63879.webp' }),
   iconId: 'splus.hai_nhan_dong_tu.ultimate', passiveName: "Thiên Phú Hải",

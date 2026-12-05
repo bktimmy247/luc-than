@@ -13,7 +13,7 @@ export const THACH_THAI_MAU_HERO = Object.freeze({
   name: "Thạch Thai Mẫu", fullName: "Thạch Thai Mẫu — Hộ vệ (khiên)", rarity: 'S+', element: 'earth', elementName: 'Thổ', role: 'guardian',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'thach-thai-mau/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Thạch Thai Mẫu, tướng hệ Thổ giữ vai trò hộ vệ (khiên) trong đội hình Lục Thần.",
+  introduction: "Thạch Thai Mẫu, tướng hệ Thổ giữ vai trò hộ vệ (khiên) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Thạch Thai Mẫu đã sẵn sàng.", ultimate: "Thạch Thai Mẫu tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thach-thai-mau/portrait-4bd8f3ac.webp' }),
   iconId: 'splus.thach_thai_mau.ultimate', passiveName: "Thiên Phú Thạch",

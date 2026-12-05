@@ -1,4 +1,4 @@
-// Convert a concept PNG to webp for Lục Thần UI art.
+// Convert a concept PNG to webp for An Bá Đạo UI art.
 // Usage: node scripts/hero/concept-to-webp.mjs <input.png> <output.webp> [quality]
 import sharp from 'sharp';
 import path from 'node:path';

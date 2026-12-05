@@ -18,7 +18,7 @@ async function probe(viewport, tag) {
   await page.evaluate(() => {
     document.getElementById('__mgDiag')?.remove();
     document.getElementById('hvQaFullAccess')?.remove();
-    try { localStorage.removeItem('mong_gioi_save_v1'); } catch (_) {}
+    try { localStorage.removeItem('an_ba_dao_save_v1'); localStorage.removeItem('mong_gioi_save_v1'); } catch (_) {}
   });
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(800);

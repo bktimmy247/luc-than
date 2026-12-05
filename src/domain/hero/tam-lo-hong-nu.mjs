@@ -13,7 +13,7 @@ export const TAM_LO_HONG_NU_HERO = Object.freeze({
   name: "Tâm Lô Hồng Nữ", fullName: "Tâm Lô Hồng Nữ — Hồi máu (đổi máu)", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'healer',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'tam-lo-hong-nu/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Tâm Lô Hồng Nữ, tướng hệ Hỏa giữ vai trò hồi máu (đổi máu) trong đội hình Lục Thần.",
+  introduction: "Tâm Lô Hồng Nữ, tướng hệ Hỏa giữ vai trò hồi máu (đổi máu) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Tâm Lô Hồng Nữ đã sẵn sàng.", ultimate: "Tâm Lô Hồng Nữ tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/tam-lo-hong-nu/portrait-6f6c7fa6.webp' }),
   iconId: 'splus.tam_lo_hong_nu.ultimate', passiveName: "Thiên Phú Tâm",

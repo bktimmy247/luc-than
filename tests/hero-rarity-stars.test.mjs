@@ -62,7 +62,7 @@ test('one successful star-up click presents once; the close action cannot charge
 test('star-up patch keeps confirmation close-only and resets shared reward UI for later rewards',()=>{
  const starListener="document.getElementById('stBtn').addEventListener('click',()=>{ const r=starUpHero(id); if(r.ok)showRewardCeremony('THĂNG SAO','Sức mạnh cốt lõi đã được nâng lên.',[{icon:'★',label:DATA.heroes[id].name,value:'★'.repeat(P.heroes[id]?.star||1)}],'★','Đột phá'); else toast(r.msg); refreshResbar(); renderHeroDetail(id); });";
  const html=[
-  'const SAVE_KEY="mong_gioi_save_v1";',
+  'const SAVE_KEY="an_ba_dao_save_v1";',
   'const heroes={}; for(const id in DATA.heroes) heroes[id]={owned:false,level:1,stars:1};',
   'for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,stars:1};',
   '  p.squad=normalizeSquad(p.squad,p,true);\n  return p; }',
@@ -89,7 +89,7 @@ test('star-up patch keeps confirmation close-only and resets shared reward UI fo
  assert.match(patched,/v\.removeAttribute\('data-reward-kind'\)/);
  assert.match(patched,/close\.textContent='Thu nhận'/);
  assert.match(patched,/close\.textContent='Xác nhận'/);
- assert.match(patched,/mong_gioi_qa_star_up_v1/);
+ assert.match(patched,/an_ba_dao_qa_star_up_v1/);
  assert.match(patched,/function netOnline\(\)\{ return !__HV_QA_STARUP__/);
  assert.match(patched,/if\(__HV_QA_STARUP__\)\{toast\('QA chỉ dùng hồ sơ khách cục bộ\.'/);
  assert.match(patched,/if\(__HV_QA_STARUP__\)\{toast\('Phiên máy thật được giữ nguyên trong QA\.'/);
@@ -102,7 +102,7 @@ test('real index patch parses every inline script and wires the star result with
  const patched=patchHeroRarityStars(html,domain);
  assert.match(patched,/const beforeStars=readStars\(id\),result=performStarUp\(id\)/);
  assert.match(patched,/portraitSrc\(id,'card'\)\|\|portraitSrc\(id,'master'\)/);
- assert.match(patched,/mong_gioi_qa_star_up_v1/);
+ assert.match(patched,/an_ba_dao_qa_star_up_v1/);
  assert.match(patched,/location\.hostname\.endsWith\('\.vercel\.app'\).*location\.hostname\.includes\('-git-'\)/);
  assert.match(patched,/function netOnline\(\)\{ return !__HV_QA_STARUP__&&!!\(NET\.server&&NET\.token\); \}/);
  assert.match(patched,/assets\/qa\/qa-star-up-seed\.js/);

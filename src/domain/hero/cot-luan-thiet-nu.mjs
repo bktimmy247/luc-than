@@ -13,7 +13,7 @@ export const COT_LUAN_THIET_NU_HERO = Object.freeze({
   name: "Cốt Luân Thiết Nữ", fullName: "Cốt Luân Thiết Nữ — Đấu sĩ (chém vỡ khiên)", rarity: 'S+', element: 'metal', elementName: 'Kim', role: 'duelist',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'cot-luan-thiet-nu/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Cốt Luân Thiết Nữ, tướng hệ Kim giữ vai trò đấu sĩ (chém vỡ khiên) trong đội hình Lục Thần.",
+  introduction: "Cốt Luân Thiết Nữ, tướng hệ Kim giữ vai trò đấu sĩ (chém vỡ khiên) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Cốt Luân Thiết Nữ đã sẵn sàng.", ultimate: "Cốt Luân Thiết Nữ tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/cot-luan-thiet-nu/portrait-bc2445b2.webp' }),
   iconId: 'splus.cot_luan_thiet_nu.ultimate', passiveName: "Thiên Phú Cốt",

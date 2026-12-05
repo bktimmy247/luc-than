@@ -13,7 +13,7 @@ export const BICH_DIEP_THUYEN_PHU_HERO = Object.freeze({
   name: "Bích Diệp Thuyền Phu", fullName: "Bích Diệp Thuyền Phu — Hồi máu (giải hiệu ứng)", rarity: 'S+', element: 'water', elementName: 'Thủy', role: 'healer',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'bich-diep-thuyen-phu/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Bích Diệp Thuyền Phu, tướng hệ Thủy giữ vai trò hồi máu (giải hiệu ứng) trong đội hình Lục Thần.",
+  introduction: "Bích Diệp Thuyền Phu, tướng hệ Thủy giữ vai trò hồi máu (giải hiệu ứng) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Bích Diệp Thuyền Phu đã sẵn sàng.", ultimate: "Bích Diệp Thuyền Phu tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/bich-diep-thuyen-phu/portrait-a2853cdf.webp' }),
   iconId: 'splus.bich_diep_thuyen_phu.ultimate', passiveName: "Thiên Phú Bích",

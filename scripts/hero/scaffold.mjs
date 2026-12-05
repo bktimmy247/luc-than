@@ -79,7 +79,7 @@ export async function buildHeroJson({ slug, brief, meta, prov, sfxRows, today })
   if (battle.reactions.hitCue) usedCues.add(battle.reactions.hitCue);
   const sfx = Object.fromEntries(Object.entries(sfxRows).filter(([cue]) => usedCues.has(cue)).map(([cue, r]) => [cue, r.file]));
   return {
-    schema: 'luc-than-authored-hero/v1', id: key, sourceId: `hero_splus_${key}`, slug,
+    schema: 'an-ba-dao-authored-hero/v1', id: key, sourceId: `hero_splus_${key}`, slug,
     identityVersion: meta.assetRevision || `kiemthe-sixstate-${today}`,
     host: {
       he: b.he, faction: b.faction || (b.he === 'soul' ? 'am_hon' : 'hu_mong'), archetype: b.archetype || 'mystic', rarity: b.rarity || 'ssr',

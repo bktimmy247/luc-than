@@ -13,7 +13,7 @@ export const KHAC_AN_LAO_TUONG_HERO = Object.freeze({
   name: "Khắc Ấn Lão Tượng", fullName: "Khắc Ấn Lão Tượng — Hỗ trợ (choáng)", rarity: 'S+', element: 'earth', elementName: 'Thổ', role: 'support',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'khac-an-lao-tuong/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Khắc Ấn Lão Tượng, tướng hệ Thổ giữ vai trò hỗ trợ (choáng) trong đội hình Lục Thần.",
+  introduction: "Khắc Ấn Lão Tượng, tướng hệ Thổ giữ vai trò hỗ trợ (choáng) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Khắc Ấn Lão Tượng đã sẵn sàng.", ultimate: "Khắc Ấn Lão Tượng tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/khac-an-lao-tuong/portrait-35e193be.webp' }),
   iconId: 'splus.khac_an_lao_tuong.ultimate', passiveName: "Thiên Phú Khắc",

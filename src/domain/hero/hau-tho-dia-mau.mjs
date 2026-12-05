@@ -13,7 +13,7 @@ export const HAU_THO_DIA_MAU_HERO = Object.freeze({
   name: "Hậu Thổ Địa Mẫu", fullName: "Hậu Thổ Địa Mẫu — Hộ vệ (Thần Ma)", rarity: 'S+', element: 'earth', elementName: 'Thổ', role: 'guardian',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'hau-tho-dia-mau/2026-11-25-scaffold', gender: "", age: "",
-  introduction: "Hậu Thổ Địa Mẫu, tướng hệ Thổ giữ vai trò hộ vệ (thần ma) trong đội hình Lục Thần.",
+  introduction: "Hậu Thổ Địa Mẫu, tướng hệ Thổ giữ vai trò hộ vệ (thần ma) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Hậu Thổ Địa Mẫu đã sẵn sàng.", ultimate: "Hậu Thổ Địa Mẫu tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hau-tho-dia-mau/portrait-993bec3c.webp' }),
   iconId: 'splus.hau_tho_dia_mau.ultimate', passiveName: "Thiên Phú Hậu",

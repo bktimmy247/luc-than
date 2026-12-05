@@ -30,7 +30,7 @@ export function loadAuthoredHeroes(root) {
     const file = join(dir, entry.name, 'hero.json');
     if (!entry.isDirectory() || !existsSync(file)) continue;
     const hero = JSON.parse(readFileSync(file, 'utf8'));
-    if (hero.schema !== 'luc-than-authored-hero/v1') throw new Error(`${entry.name}/hero.json: unsupported schema ${hero.schema}`);
+    if (hero.schema !== 'an-ba-dao-authored-hero/v1') throw new Error(`${entry.name}/hero.json: unsupported schema ${hero.schema}`);
     if (hero.slug !== entry.name) throw new Error(`${entry.name}/hero.json: slug must equal folder name`);
     const meta = JSON.parse(readFileSync(join(dir, entry.name, hero.clipsMeta || 'runtime-meta.json'), 'utf8'));
     const vfx = hero.vfxMeta ? JSON.parse(readFileSync(join(root, hero.vfxMeta), 'utf8')) : { clips: {} };

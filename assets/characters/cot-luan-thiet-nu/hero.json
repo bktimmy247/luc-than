@@ -1,12 +1,12 @@
 {
-  "schema": "luc-than-authored-hero/v1",
+  "schema": "an-ba-dao-authored-hero/v1",
   "id": "cot_luan_thiet_nu",
   "sourceId": "hero_splus_cot_luan_thiet_nu",
   "slug": "cot-luan-thiet-nu",
   "identityVersion": "kiemthe-sixstate-20261120-172400-uniform",
   "host": {
     "he": "kim",
-    "faction": "luc_than",
+    "faction": "an_ba_dao",
     "archetype": "duelist",
     "rarity": "ssr",
     "name": "Cốt Luân Thiết Nữ",

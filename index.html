@@ -2234,7 +2234,7 @@ function claimJob(jobId){ jobsEnsure(); const i=P.jobs.active.findIndex(a=>a.job
   const petBond=petBondActivity('job',{quality,name:job.name});
   persist(); return {ok:true,txt,gift,name:job.name,quality,bondGain,rep:P.jobs.rep,petBond}; }
 /* ===================== SAVE + ECONOMY ===================== */
-const SAVE_KEY="mong_gioi_save_v1";
+const SAVE_KEY="an_ba_dao_save_v1";const LEGACY_SAVE_KEY="mong_gioi_save_v1";try{(function(){var __raw=null,__old=null;try{__raw=SAFE_LS.getItem(SAVE_KEY);}catch(e){}if(__raw!==null&&__raw!==undefined)return;try{__old=SAFE_LS.getItem(LEGACY_SAVE_KEY);}catch(e){}if(__old===null||__old===undefined||String(__old).trim()==="")return;try{SAFE_LS.setItem(SAVE_KEY,__old);console.info("[An Bá Đạo] Đã chuyển bản lưu sang khoá mới; khoá cũ vẫn được giữ nguyên.");}catch(e){}})();}catch(e){}
 let P=null, MEMORY_ONLY=false;
 function today(){ return Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000); }
 function rollQuests(){ return DATA.daily.quests.map(q=>({id:q.id,progress:0,claimed:false})); }
@@ -2277,7 +2277,7 @@ function defaultPlayer(){
     routes:{}, campaignStages:{}, rogue:{active:false,floor:0,maxFloor:5,blessings:[],wins:0,best:0,earnedGold:0,pending:false,route:null,sigils:0,rerolls:0,offer:[]},
     uiSeen:{}, journal:[] };
 }
-function loadSave(){ try{ const s=SAFE_LS.getItem(SAVE_KEY); if(s){ const p=JSON.parse(s); if(p&&p.v===1) return migrateSave(p); } }catch(e){ MEMORY_ONLY=true; } return null; }
+function loadSave(){ try{ let s=SAFE_LS.getItem(SAVE_KEY); if(!s){ const legacy=SAFE_LS.getItem(LEGACY_SAVE_KEY); if(legacy){ try{ SAFE_LS.setItem(SAVE_KEY,legacy); s=legacy; if(!loadSave.legacyLogged){ loadSave.legacyLogged=true; try{ console.info("[An Bá Đạo] Đã chuyển bản lưu sang khoá mới; khoá cũ vẫn được giữ nguyên."); }catch(_c){} } }catch(_w){} } } if(s){ const p=JSON.parse(s); if(p&&p.v===1) return migrateSave(p); } }catch(e){ MEMORY_ONLY=true; } return null; }
 function migrateSave(p){ for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,stars:1};
   const officialRoster12=["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien"];
   officialRoster12.forEach(id=>{ if(p.heroes[id])p.heroes[id].owned=true; });

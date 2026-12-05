@@ -13,7 +13,7 @@ export const BACH_HO_SAT_THAN_HERO = Object.freeze({
   name: "Bạch Hổ Sát Thần", fullName: "Bạch Hổ Sát Thần — Đột kích (Thần Ma)", rarity: 'S+', element: 'metal', elementName: 'Kim', role: 'striker',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'bach-ho-sat-than/2026-11-24-scaffold', gender: "", age: "",
-  introduction: "Bạch Hổ Sát Thần, tướng hệ Kim giữ vai trò đột kích (thần ma) trong đội hình Lục Thần.",
+  introduction: "Bạch Hổ Sát Thần, tướng hệ Kim giữ vai trò đột kích (thần ma) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Bạch Hổ Sát Thần đã sẵn sàng.", ultimate: "Bạch Hổ Sát Thần tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/bach-ho-sat-than/portrait-249e4786.webp' }),
   iconId: 'splus.bach_ho_sat_than.ultimate', passiveName: "Thiên Phú Bạch",

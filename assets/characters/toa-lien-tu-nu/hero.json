@@ -1,12 +1,12 @@
 {
-  "schema": "luc-than-authored-hero/v1",
+  "schema": "an-ba-dao-authored-hero/v1",
   "id": "toa_lien_tu_nu",
   "sourceId": "hero_splus_toa_lien_tu_nu",
   "slug": "toa-lien-tu-nu",
   "identityVersion": "kiemthe-sixstate-20261120-195830-uniform",
   "host": {
     "he": "kim",
-    "faction": "luc_than",
+    "faction": "an_ba_dao",
     "archetype": "support",
     "rarity": "ssr",
     "name": "Tỏa Liên Tù Nữ",

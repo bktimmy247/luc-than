@@ -1,12 +1,12 @@
 {
-  "schema": "luc-than-authored-hero/v1",
+  "schema": "an-ba-dao-authored-hero/v1",
   "id": "chi_dien_hon_su",
   "sourceId": "hero_splus_chi_dien_hon_su",
   "slug": "chi-dien-hon-su",
   "identityVersion": "kiemthe-sixstate-20261121-055747-uniform",
   "host": {
     "he": "hoa",
-    "faction": "luc_than",
+    "faction": "an_ba_dao",
     "archetype": "mystic",
     "rarity": "ssr",
     "name": "Chỉ Diện Hồn Sư",

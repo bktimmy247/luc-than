@@ -13,7 +13,7 @@ export const KINH_HO_YEU_HERO = Object.freeze({
   name: "Kính Hồ Yêu", fullName: "Kính Hồ Yêu — Pháp sư (mê hoặc)", rarity: 'S+', element: 'water', elementName: 'Thủy', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'kinh-ho-yeu/2026-11-19-scaffold', gender: "", age: "",
-  introduction: "Kính Hồ Yêu, tướng hệ Thủy giữ vai trò pháp sư (mê hoặc) trong đội hình Lục Thần.",
+  introduction: "Kính Hồ Yêu, tướng hệ Thủy giữ vai trò pháp sư (mê hoặc) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Kính Hồ Yêu đã sẵn sàng.", ultimate: "Kính Hồ Yêu tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/kinh-ho-yeu/portrait-418b4d48.webp' }),
   iconId: 'splus.kinh_ho_yeu.ultimate', passiveName: "Thiên Phú Kính",

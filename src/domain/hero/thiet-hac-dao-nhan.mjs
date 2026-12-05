@@ -13,7 +13,7 @@ export const THIET_HAC_DAO_NHAN_HERO = Object.freeze({
   name: "Thiết Hạc Đạo Nhân", fullName: "Thiết Hạc Đạo Nhân — Đột kích (xuyên giáp)", rarity: 'S+', element: 'metal', elementName: 'Kim', role: 'striker',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'thiet-hac-dao-nhan/2026-11-21-scaffold', gender: "", age: "",
-  introduction: "Thiết Hạc Đạo Nhân, tướng hệ Kim giữ vai trò đột kích (xuyên giáp) trong đội hình Lục Thần.",
+  introduction: "Thiết Hạc Đạo Nhân, tướng hệ Kim giữ vai trò đột kích (xuyên giáp) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Thiết Hạc Đạo Nhân đã sẵn sàng.", ultimate: "Thiết Hạc Đạo Nhân tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thiet-hac-dao-nhan/portrait-2ca02258.webp' }),
   iconId: 'splus.thiet_hac_dao_nhan.ultimate', passiveName: "Thiên Phú Thiết",

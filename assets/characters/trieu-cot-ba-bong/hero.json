@@ -1,12 +1,12 @@
 {
-  "schema": "luc-than-authored-hero/v1",
+  "schema": "an-ba-dao-authored-hero/v1",
   "id": "trieu_cot_ba_bong",
   "sourceId": "hero_splus_trieu_cot_ba_bong",
   "slug": "trieu-cot-ba-bong",
   "identityVersion": "kiemthe-sixstate-20261120-201730-uniform",
   "host": {
     "he": "thuy",
-    "faction": "luc_than",
+    "faction": "an_ba_dao",
     "archetype": "mystic",
     "rarity": "ssr",
     "name": "Triều Cốt Bà Bóng",

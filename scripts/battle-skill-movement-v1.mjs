@@ -22,7 +22,7 @@ const __hvSkillMovement = (${createSkillCastMovement.toString()})({
 });
 if(new URLSearchParams(location.search).has('qaPhase01')){
   window.__HV_SKILL_MOVEMENT_QA = {
-    schema: 'luc-than-skill-movement/v1',
+    schema: 'an-ba-dao-skill-movement/v1',
     events: () => __hvSkillMovement.events(),
     snapshot: () => units.map(unit => ({id:unit.id,team:unit.team,slot:unit.slot,state:unit.state,hp:unit.hp,x:unit.x,y:unit.y,baseX:unit.baseX,baseY:unit.baseY})),
     plan: (actorId,action,targetId) => __hvSkillMovement.plan(units.find(unit=>unit.id===actorId),action,units.find(unit=>unit.id===targetId))

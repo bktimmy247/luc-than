@@ -13,7 +13,7 @@ export const XICH_NHAT_DAO_DONG_HERO = Object.freeze({
   name: "Xích Nhật Đao Đồng", fullName: "Xích Nhật Đao Đồng — Đột kích (bạo kích)", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'striker',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'xich-nhat-dao-dong/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Xích Nhật Đao Đồng, tướng hệ Hỏa giữ vai trò đột kích (bạo kích) trong đội hình Lục Thần.",
+  introduction: "Xích Nhật Đao Đồng, tướng hệ Hỏa giữ vai trò đột kích (bạo kích) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Xích Nhật Đao Đồng đã sẵn sàng.", ultimate: "Xích Nhật Đao Đồng tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/xich-nhat-dao-dong/portrait-fbc21872.webp' }),
   iconId: 'splus.xich_nhat_dao_dong.ultimate', passiveName: "Thiên Phú Xích",

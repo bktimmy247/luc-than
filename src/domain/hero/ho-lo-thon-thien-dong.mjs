@@ -13,7 +13,7 @@ export const HO_LO_THON_THIEN_DONG_HERO = Object.freeze({
   name: "Hồ Lô Thôn Thiên Đồng", fullName: "Hồ Lô Thôn Thiên Đồng — Pháp sư (hút sát thương)", rarity: 'S+', element: 'earth', elementName: 'Thổ', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'ho-lo-thon-thien-dong/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Hồ Lô Thôn Thiên Đồng, tướng hệ Thổ giữ vai trò pháp sư (hút sát thương) trong đội hình Lục Thần.",
+  introduction: "Hồ Lô Thôn Thiên Đồng, tướng hệ Thổ giữ vai trò pháp sư (hút sát thương) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Hồ Lô Thôn Thiên Đồng đã sẵn sàng.", ultimate: "Hồ Lô Thôn Thiên Đồng tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/ho-lo-thon-thien-dong/portrait-f2fe12f0.webp' }),
   iconId: 'splus.ho_lo_thon_thien_dong.ultimate', passiveName: "Thiên Phú Hồ",

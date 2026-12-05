@@ -13,7 +13,7 @@ export const KHO_LAU_CHAM_NU_HERO = Object.freeze({
   name: "Khô Lâu Chẩm Nữ", fullName: "Khô Lâu Chẩm Nữ — Pháp sư (gây ngủ)", rarity: 'S+', element: 'earth', elementName: 'Thổ', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'kho-lau-cham-nu/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Khô Lâu Chẩm Nữ, tướng hệ Thổ giữ vai trò pháp sư (gây ngủ) trong đội hình Lục Thần.",
+  introduction: "Khô Lâu Chẩm Nữ, tướng hệ Thổ giữ vai trò pháp sư (gây ngủ) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Khô Lâu Chẩm Nữ đã sẵn sàng.", ultimate: "Khô Lâu Chẩm Nữ tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/kho-lau-cham-nu/portrait-0f9cbf32.webp' }),
   iconId: 'splus.kho_lau_cham_nu.ultimate', passiveName: "Thiên Phú Khô",

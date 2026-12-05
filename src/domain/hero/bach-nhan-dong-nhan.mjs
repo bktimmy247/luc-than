@@ -13,7 +13,7 @@ export const BACH_NHAN_DONG_NHAN_HERO = Object.freeze({
   name: "Bách Nhãn Đồng Nhân", fullName: "Bách Nhãn Đồng Nhân — Xạ thủ (bạo kích)", rarity: 'S+', element: 'metal', elementName: 'Kim', role: 'ranger',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'bach-nhan-dong-nhan/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Bách Nhãn Đồng Nhân, tướng hệ Kim giữ vai trò xạ thủ (bạo kích) trong đội hình Lục Thần.",
+  introduction: "Bách Nhãn Đồng Nhân, tướng hệ Kim giữ vai trò xạ thủ (bạo kích) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Bách Nhãn Đồng Nhân đã sẵn sàng.", ultimate: "Bách Nhãn Đồng Nhân tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/bach-nhan-dong-nhan/portrait-4433178c.webp' }),
   iconId: 'splus.bach_nhan_dong_nhan.ultimate', passiveName: "Thiên Phú Bách",
