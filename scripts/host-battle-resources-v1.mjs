@@ -37,7 +37,10 @@ export function patchHostBattleResources(input) {
   const marker = '/* HV_HOST_BATTLE_ATLASES_V1 */';
   if (input.includes(marker)) return input;
   let html = input;
-  function replace(from, to, label) {
+  // The legacy in-page battle renderer was removed from index.html; its anchors are optional.
+  const legacyBattleRemoved = !html.includes('function drawFighter(');
+  function replace(from, to, label, legacy = false) {
+    if (legacy && legacyBattleRemoved && !html.includes(from)) return;
     if (html.split(from).length !== 2) throw new Error('Host battle resources missing/ambiguous ' + label);
     html = html.replace(from, () => to);
   }
@@ -50,12 +53,12 @@ const HOST_IDENTITY_ATLASES=__hvHostAtlases.collection({ally:'assets/heroes-conc
   replace("const LUC_ANH_IMAGES=Object.fromEntries(Object.entries(LUC_ANH_ANIMS).map(([k,a])=>{const im=new Image();im.decoding='async';im.src=a.src;return [k,im];}));",
     'const LUC_ANH_IMAGES=__hvHostAtlases.collection(Object.fromEntries(Object.entries(LUC_ANH_ANIMS).map(([key,clip])=>[key,clip.src])));', 'Luc Anh atlases');
   replace("const identityAtlas = c.side === 'ally' ? imgLacViet : imgHacTrieu;",
-    "const identityAtlas = HOST_IDENTITY_ATLASES[c.side === 'ally' ? 'ally' : 'foe'];", 'identity renderer');
+    "const identityAtlas = HOST_IDENTITY_ATLASES[c.side === 'ally' ? 'ally' : 'foe'];", 'identity renderer', true);
   replace('  if (!img.complete || img.naturalWidth < 1) return false;',
-    '  if (!img?.complete || img.naturalWidth < 1) return false;', 'suspended identity renderer');
+    '  if (!img?.complete || img.naturalWidth < 1) return false;', 'suspended identity renderer', true);
   replace('function renderLoop(now){ const dt=Math.min(now-last,40); last=now;',
     `function renderLoop(now){ const dt=Math.min(now-last,40); last=now;
-  if(window.__HV_HOST_ATLASES?.suspended){requestAnimationFrame(renderLoop);return;}`, 'hidden legacy render loop');
+  if(window.__HV_HOST_ATLASES?.suspended){requestAnimationFrame(renderLoop);return;}`, 'hidden legacy render loop', true);
   replace('    window.__HV_LINH_DONG_CACHE?.clear();',
     `    window.__HV_HOST_ATLASES.suspend();
     if(typeof _lucDetailRaf!=='undefined'){cancelAnimationFrame(_lucDetailRaf);_lucDetailRaf=0;}
