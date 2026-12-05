@@ -71,7 +71,10 @@ function patchIndexIdle(source) {
 
   const atlasStart = source.indexOf('function drawLucAtlasFrame(');
   const atlasEnd = source.indexOf('function drawLucAnh(c,', atlasStart);
-  if (atlasStart < 0 || atlasEnd < 0) throw new Error('M0/P0 missing hero-detail Lục Ảnh atlas renderer boundary');
+  // The legacy in-page battle renderer (drawLucAtlasFrame/drawLucAnh) was removed from
+  // index.html; battles render only in battle.html, so there is nothing to repair here.
+  const legacyBattleRemoved = atlasStart < 0 && !source.includes('function drawFighter(');
+  if (!legacyBattleRemoved && (atlasStart < 0 || atlasEnd < 0)) throw new Error('M0/P0 missing hero-detail Lục Ảnh atlas renderer boundary');
   const renderer = `function drawLucAtlasFrame(kind,frame,dx,dy,dw,dh,mirror=false,alpha=1){
   const a=LUC_ANH_ANIMS[kind],image=LUC_ANH_IMAGES[kind];if(!a||!image?.complete||image.naturalWidth<2)return false;
   const safeFrame=Math.max(0,Math.min(a.frames-1,Math.floor(Number(frame)||0))),sx=(safeFrame%a.cols)*a.w,sy=Math.floor(safeFrame/a.cols)*a.h;
@@ -80,7 +83,7 @@ function patchIndexIdle(source) {
   else ctx.drawImage(image,sx,sy,a.w,a.h,Math.round(dx),Math.round(dy),Math.round(dw),Math.round(dh));
   ctx.restore();return true;}
 `;
-  source = source.slice(0, atlasStart) + renderer + source.slice(atlasEnd);
+  if (!legacyBattleRemoved) source = source.slice(0, atlasStart) + renderer + source.slice(atlasEnd);
 
   const detailStart = source.indexOf('function startLucAnhDetailIdle()');
   const detailEnd = source.indexOf('function renderHeroDetail(', detailStart);
