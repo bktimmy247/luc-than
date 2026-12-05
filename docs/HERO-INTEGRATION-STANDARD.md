@@ -305,7 +305,7 @@ assets/audio/sfx/<slug>/    WAV
 
 | Trường | Ý nghĩa |
 |---|---|
-| `schema` | `luc-than-authored-hero/v1` |
+| `schema` | `an-ba-dao-authored-hero/v1` |
 | `id` / `slug` / `sourceId` | `khaos` / tên thư mục / `hero_splus_khaos` (phải khớp catalog S+ và domain) |
 | `host` | Hệ (`he`: `thuy`, `hoa`, `kim`, `moc`, `tho`, `phong`, `mong`, `soul`…), phe, `rarity`, tên, vai trò, màu, `stats` |
 | `kit.passive/basic/ultimate` | Tên và mô tả hiển thị; `basic.cost` = 0; `ultimate.cost` = 60 |

@@ -161,7 +161,7 @@ await import('./login-gate-modal-topmost-v1.mjs');
 // Keep AFTER auth. Capture #hubScreen .art-avatar. Do not edit index.html.
 await import('./lanes/tkt-0083-profile.mjs');
 
-// WAVE-S 2026-09-13 TKT-0108 Lục Thần lore — Chinh chiến sáu ấn. Keep AFTER profile.
+// WAVE-S 2026-09-13 TKT-0108 An Bá Đạo lore — Chinh chiến sáu ấn. Keep AFTER profile.
 await import('./lanes/tkt-0108-lore.mjs');
 // 09/11 Chiến Dịch · Giang Hồ Đồ (Mẫu B). Keep AFTER lore.
 await import('./campaign-map-v1.mjs');

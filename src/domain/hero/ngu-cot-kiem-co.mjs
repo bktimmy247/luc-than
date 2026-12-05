@@ -13,7 +13,7 @@ export const NGU_COT_KIEM_CO_HERO = Object.freeze({
   name: "Ngư Cốt Kiếm Cơ", fullName: "Ngư Cốt Kiếm Cơ — Đấu sĩ (xử trảm)", rarity: 'S+', element: 'water', elementName: 'Thủy', role: 'duelist',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'ngu-cot-kiem-co/2026-11-21-scaffold', gender: "", age: "",
-  introduction: "Ngư Cốt Kiếm Cơ, tướng hệ Thủy giữ vai trò đấu sĩ (xử trảm) trong đội hình Lục Thần.",
+  introduction: "Ngư Cốt Kiếm Cơ, tướng hệ Thủy giữ vai trò đấu sĩ (xử trảm) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Ngư Cốt Kiếm Cơ đã sẵn sàng.", ultimate: "Ngư Cốt Kiếm Cơ tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/ngu-cot-kiem-co/portrait-6e918a7a.webp' }),
   iconId: 'splus.ngu_cot_kiem_co.ultimate', passiveName: "Thiên Phú Ngư",

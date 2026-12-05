@@ -13,7 +13,7 @@ export const DANG_LUNG_NGU_NU_HERO = Object.freeze({
   name: "Đăng Lung Ngư Nữ", fullName: "Đăng Lung Ngư Nữ — Pháp sư (làm chậm)", rarity: 'S+', element: 'water', elementName: 'Thủy', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'dang-lung-ngu-nu/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Đăng Lung Ngư Nữ, tướng hệ Thủy giữ vai trò pháp sư (làm chậm) trong đội hình Lục Thần.",
+  introduction: "Đăng Lung Ngư Nữ, tướng hệ Thủy giữ vai trò pháp sư (làm chậm) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Đăng Lung Ngư Nữ đã sẵn sàng.", ultimate: "Đăng Lung Ngư Nữ tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dang-lung-ngu-nu/portrait-efb6f1c6.webp' }),
   iconId: 'splus.dang_lung_ngu_nu.ultimate', passiveName: "Thiên Phú Đăng",

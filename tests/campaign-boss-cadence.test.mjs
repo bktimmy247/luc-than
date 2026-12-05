@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-const lore=readFileSync('src/ui/lore-luc-than-runtime.js','utf8');
+const lore=readFileSync('src/ui/lore-an-ba-dao-runtime.js','utf8');
 const a=lore.indexOf('  const SEAL_STAGES'),b=lore.indexOf('  function pickShardHero',a);
 function campaign(templates){const DATA={encounters:{fallback:[{id:'fallback',stats:{hp:500,atk:90,def:40}}],luyen_tap:[{id:'train',stats:{hp:500,atk:90,def:40}}]},heroes:{}};templates.forEach((v,i)=>DATA.encounters['t'+i]=v);const c=vm.createContext({DATA,CHAPTERS:Array(6),window:{},chapterBattleSequence:()=>templates.map((_,i)=>'t'+i)});vm.runInContext(lore.slice(a,b),c);c.expandSeals();return c;}
 const wave=(hp,atk)=>[{id:'unit',stats:{hp,atk,def:40,spd:90},row:'front'}];

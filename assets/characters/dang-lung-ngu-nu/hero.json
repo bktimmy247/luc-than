@@ -1,12 +1,12 @@
 {
-  "schema": "luc-than-authored-hero/v1",
+  "schema": "an-ba-dao-authored-hero/v1",
   "id": "dang_lung_ngu_nu",
   "sourceId": "hero_splus_dang_lung_ngu_nu",
   "slug": "dang-lung-ngu-nu",
   "identityVersion": "kiemthe-sixstate-20261121-054958-uniform",
   "host": {
     "he": "thuy",
-    "faction": "luc_than",
+    "faction": "an_ba_dao",
     "archetype": "mystic",
     "rarity": "ssr",
     "name": "Đăng Lung Ngư Nữ",

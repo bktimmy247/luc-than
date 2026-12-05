@@ -13,7 +13,7 @@ export const THACH_DIEN_PHAT_TU_HERO = Object.freeze({
   name: "Thạch Diện Phật Tử", fullName: "Thạch Diện Phật Tử — Hộ vệ (khiên)", rarity: 'S+', element: 'earth', elementName: 'Thổ', role: 'guardian',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'thach-dien-phat-tu/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Thạch Diện Phật Tử, tướng hệ Thổ giữ vai trò hộ vệ (khiên) trong đội hình Lục Thần.",
+  introduction: "Thạch Diện Phật Tử, tướng hệ Thổ giữ vai trò hộ vệ (khiên) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Thạch Diện Phật Tử đã sẵn sàng.", ultimate: "Thạch Diện Phật Tử tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thach-dien-phat-tu/portrait-a47db803.webp' }),
   iconId: 'splus.thach_dien_phat_tu.ultimate', passiveName: "Thiên Phú Thạch",

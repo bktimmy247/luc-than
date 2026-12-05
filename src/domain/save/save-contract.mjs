@@ -1,7 +1,46 @@
 export const SAVE_CONTRACT_SCHEMA = 'hon-viet-save-contract/v1';
 export const SAVE_SCHEMA_VERSION = 2;
-export const SAVE_STORAGE_KEY = 'mong_gioi_save_v1';
-export const SAVE_BACKUP_STORAGE_KEY = 'mong_gioi_save_v1_backup';
+export const SAVE_STORAGE_KEY = 'an_ba_dao_save_v1';
+export const SAVE_BACKUP_STORAGE_KEY = 'an_ba_dao_save_v1_backup';
+// 2026-12-05: game renamed Lục Thần -> An Bá Đạo. Old keys are read-only fallbacks.
+export const LEGACY_SAVE_STORAGE_KEY = 'mong_gioi_save_v1';
+export const LEGACY_SAVE_BACKUP_STORAGE_KEY = 'mong_gioi_save_v1_backup';
+
+/**
+ * Copy the old brand save into the new key. The legacy key is never removed so a
+ * rollback to the previous build keeps working. New key always wins.
+ */
+export function migrateLegacySaveStorage(storage, { log = () => {} } = {}) {
+  if (!storage || typeof storage.getItem !== 'function') return { status: 'unavailable' };
+  const result = { status: 'fresh' };
+  const pairs = [
+    [SAVE_STORAGE_KEY, LEGACY_SAVE_STORAGE_KEY],
+    [SAVE_BACKUP_STORAGE_KEY, LEGACY_SAVE_BACKUP_STORAGE_KEY]
+  ];
+  for (const [nextKey, legacyKey] of pairs) {
+    let current = null;
+    let legacy = null;
+    try {
+      current = storage.getItem(nextKey);
+      legacy = storage.getItem(legacyKey);
+    } catch {
+      return { status: 'unreadable' };
+    }
+    if (current !== null && current !== undefined) continue;
+    if (legacy === null || legacy === undefined || String(legacy).trim() === '') continue;
+    try {
+      storage.setItem(nextKey, legacy);
+    } catch {
+      return { status: 'blocked' };
+    }
+    if (nextKey === SAVE_STORAGE_KEY) {
+      result.status = 'migrated';
+      result.raw = legacy;
+    }
+    log('save migrated from legacy key ' + legacyKey + ' to ' + nextKey + ' (legacy kept)');
+  }
+  return result;
+}
 
 function isRecord(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);

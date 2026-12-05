@@ -13,7 +13,7 @@ export const TOAN_BAN_THUONG_NHAN_HERO = Object.freeze({
   name: "Toán Bàn Thương Nhân", fullName: "Toán Bàn Thương Nhân — Xạ thủ (bạo kích)", rarity: 'S+', element: 'metal', elementName: 'Kim', role: 'ranger',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'toan-ban-thuong-nhan/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Toán Bàn Thương Nhân, tướng hệ Kim giữ vai trò xạ thủ (bạo kích) trong đội hình Lục Thần.",
+  introduction: "Toán Bàn Thương Nhân, tướng hệ Kim giữ vai trò xạ thủ (bạo kích) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Toán Bàn Thương Nhân đã sẵn sàng.", ultimate: "Toán Bàn Thương Nhân tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/toan-ban-thuong-nhan/portrait-923456fd.webp' }),
   iconId: 'splus.toan_ban_thuong_nhan.ultimate', passiveName: "Thiên Phú Toán",

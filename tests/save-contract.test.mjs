@@ -18,11 +18,11 @@ const fixture = name => JSON.parse(readFileSync(
   new URL('./fixtures/save/' + name, import.meta.url), 'utf8'
 ));
 
-test('save contract keeps the existing storage key and adds explicit version/revision', () => {
+test('save contract keeps the An Bá Đạo storage key and adds explicit version/revision', () => {
   assert.equal(SAVE_CONTRACT_SCHEMA, 'hon-viet-save-contract/v1');
   assert.equal(SAVE_SCHEMA_VERSION, 2);
-  assert.equal(SAVE_STORAGE_KEY, 'mong_gioi_save_v1');
-  assert.equal(SAVE_BACKUP_STORAGE_KEY, 'mong_gioi_save_v1_backup');
+  assert.equal(SAVE_STORAGE_KEY, 'an_ba_dao_save_v1');
+  assert.equal(SAVE_BACKUP_STORAGE_KEY, 'an_ba_dao_save_v1_backup');
 });
 
 test('legacy v1 fixture migrates without mutating the source object', () => {

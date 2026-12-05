@@ -10,7 +10,7 @@ const moduleSource = readFileSync(
 
 new Function(moduleSource);
 
-const saveMarker = 'const SAVE_KEY="mong_gioi_save_v1";';
+const saveMarker = 'const SAVE_KEY="an_ba_dao_save_v1";';
 if (!html.includes(saveMarker)) throw new Error('Save key marker not found');
 html = html.replace(saveMarker, moduleSource + '\n' + saveMarker);
 
@@ -37,6 +37,13 @@ if (loadStart < 0 || loadEnd < 0) throw new Error('Load function marker not foun
 const oldLoad = html.slice(loadStart, loadEnd);
 const newLoad = `function loadSave(){
   try {
+    try {
+      migrateLegacySaveStorage(SAFE_LS, { log: (message) => {
+        if (loadSave.legacyLogged) return;
+        loadSave.legacyLogged = true;
+        try { console.info('[An Bá Đạo] ' + message); } catch(e) {}
+      } });
+    } catch(e) {}
     const raw = SAFE_LS.getItem(SAVE_KEY);
     if (!raw) return null;
     const parsed = parseSavePayload(raw);

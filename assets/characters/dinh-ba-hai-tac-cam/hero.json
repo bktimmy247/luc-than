@@ -1,12 +1,12 @@
 {
-  "schema": "luc-than-authored-hero/v1",
+  "schema": "an-ba-dao-authored-hero/v1",
   "id": "dinh_ba_hai_tac_cam",
   "sourceId": "hero_splus_dinh_ba_hai_tac_cam",
   "slug": "dinh-ba-hai-tac-cam",
   "identityVersion": "kiemthe-sixstate-20261121-060539-uniform",
   "host": {
     "he": "thuy",
-    "faction": "luc_than",
+    "faction": "an_ba_dao",
     "archetype": "duelist",
     "rarity": "ssr",
     "name": "Đinh Ba Hải Tặc Câm",

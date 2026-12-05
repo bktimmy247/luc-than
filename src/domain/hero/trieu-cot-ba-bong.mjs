@@ -13,7 +13,7 @@ export const TRIEU_COT_BA_BONG_HERO = Object.freeze({
   name: "Triều Cốt Bà Bóng", fullName: "Triều Cốt Bà Bóng — Pháp sư (đổi vị trí)", rarity: 'S+', element: 'water', elementName: 'Thủy', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'trieu-cot-ba-bong/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Triều Cốt Bà Bóng, tướng hệ Thủy giữ vai trò pháp sư (đổi vị trí) trong đội hình Lục Thần.",
+  introduction: "Triều Cốt Bà Bóng, tướng hệ Thủy giữ vai trò pháp sư (đổi vị trí) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Triều Cốt Bà Bóng đã sẵn sàng.", ultimate: "Triều Cốt Bà Bóng tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/trieu-cot-ba-bong/portrait-ac7939da.webp' }),
   iconId: 'splus.trieu_cot_ba_bong.ultimate', passiveName: "Thiên Phú Triều",

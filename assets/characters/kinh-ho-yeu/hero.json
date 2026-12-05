@@ -1,12 +1,12 @@
 {
-  "schema": "luc-than-authored-hero/v1",
+  "schema": "an-ba-dao-authored-hero/v1",
   "id": "kinh_ho_yeu",
   "sourceId": "hero_splus_kinh_ho_yeu",
   "slug": "kinh-ho-yeu",
   "identityVersion": "kiemthe-sixstate-20261119-190725-uniform",
   "host": {
     "he": "thuy",
-    "faction": "luc_than",
+    "faction": "an_ba_dao",
     "archetype": "mystic",
     "rarity": "ssr",
     "name": "Kính Hồ Yêu",

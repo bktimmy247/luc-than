@@ -164,7 +164,7 @@ async function main() {
 
   const dir = join(outRoot, slug);
   mkdirSync(dir, { recursive: true });
-  const bundle = { schema: 'luc-than-hero-bundle/v1', slug, createdAt: new Date().toISOString(), sources, warnings, errors };
+  const bundle = { schema: 'an-ba-dao-hero-bundle/v1', slug, createdAt: new Date().toISOString(), sources, warnings, errors };
   writeFileSync(join(dir, 'bundle.json'), JSON.stringify(bundle, null, 2) + '\n', 'utf8');
   for (const w of warnings) console.log('WARN ' + w);
   if (errors.length) {

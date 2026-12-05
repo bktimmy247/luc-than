@@ -13,7 +13,7 @@ export const THANH_DE_XUAN_THAN_HERO = Object.freeze({
   name: "Thanh Đế Xuân Thần", fullName: "Thanh Đế Xuân Thần — Hồi máu (Thần Ma)", rarity: 'S+', element: 'wood', elementName: 'Mộc', role: 'healer',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'thanh-de-xuan-than/2026-11-22-scaffold', gender: "", age: "",
-  introduction: "Thanh Đế Xuân Thần, tướng hệ Mộc giữ vai trò hồi máu (thần ma) trong đội hình Lục Thần.",
+  introduction: "Thanh Đế Xuân Thần, tướng hệ Mộc giữ vai trò hồi máu (thần ma) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Thanh Đế Xuân Thần đã sẵn sàng.", ultimate: "Thanh Đế Xuân Thần tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/thanh-de-xuan-than/portrait-b7592b7c.webp' }),
   iconId: 'splus.thanh_de_xuan_than.ultimate', passiveName: "Thiên Phú Thanh",

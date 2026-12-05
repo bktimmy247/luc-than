@@ -13,7 +13,7 @@ export const TRUNG_CO_DONG_TU_HERO = Object.freeze({
   name: "Trùng Cổ Đồng Tử", fullName: "Trùng Cổ Đồng Tử — Pháp sư (nguyền)", rarity: 'S+', element: 'wood', elementName: 'Mộc', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'trung-co-dong-tu/2026-11-21-scaffold', gender: "", age: "",
-  introduction: "Trùng Cổ Đồng Tử, tướng hệ Mộc giữ vai trò pháp sư (nguyền) trong đội hình Lục Thần.",
+  introduction: "Trùng Cổ Đồng Tử, tướng hệ Mộc giữ vai trò pháp sư (nguyền) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Trùng Cổ Đồng Tử đã sẵn sàng.", ultimate: "Trùng Cổ Đồng Tử tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/trung-co-dong-tu/portrait-ff2cd138.webp' }),
   iconId: 'splus.trung_co_dong_tu.ultimate', passiveName: "Thiên Phú Trùng",

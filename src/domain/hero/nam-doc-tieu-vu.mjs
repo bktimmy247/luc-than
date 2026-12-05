@@ -13,7 +13,7 @@ export const NAM_DOC_TIEU_VU_HERO = Object.freeze({
   name: "Nấm Độc Tiểu Vu", fullName: "Nấm Độc Tiểu Vu — Pháp sư (độc lan)", rarity: 'S+', element: 'wood', elementName: 'Mộc', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'nam-doc-tieu-vu/2026-11-21-scaffold', gender: "", age: "",
-  introduction: "Nấm Độc Tiểu Vu, tướng hệ Mộc giữ vai trò pháp sư (độc lan) trong đội hình Lục Thần.",
+  introduction: "Nấm Độc Tiểu Vu, tướng hệ Mộc giữ vai trò pháp sư (độc lan) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Nấm Độc Tiểu Vu đã sẵn sàng.", ultimate: "Nấm Độc Tiểu Vu tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/nam-doc-tieu-vu/portrait-a5833005.webp' }),
   iconId: 'splus.nam_doc_tieu_vu.ultimate', passiveName: "Thiên Phú Nấm",

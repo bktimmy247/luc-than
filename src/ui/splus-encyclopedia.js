@@ -17,8 +17,8 @@
   }
   function route(){if(!ui)return;ui.close();const id=decodeURIComponent(location.hash.slice(1)),h=catalog.find(x=>x.id===id),panel=$('profile-view');
     $('catalog-view').hidden=!!h;panel.hidden=!h;
-    if(!h){document.title='Đồ giám S+ · Lục Thần';if(returnHero){const a=[...document.querySelectorAll('[data-profile-link]')].find(a=>a.dataset.profileLink===returnHero);a?.focus({preventScroll:true});window.scrollTo(0,scroll);}return;}
-    document.title=`${h.name} · Đồ giám Lục Thần`;panel.replaceChildren();
+    if(!h){document.title='Đồ giám S+ · An Bá Đạo';if(returnHero){const a=[...document.querySelectorAll('[data-profile-link]')].find(a=>a.dataset.profileLink===returnHero);a?.focus({preventScroll:true});window.scrollTo(0,scroll);}return;}
+    document.title=`${h.name} · Đồ giám An Bá Đạo`;panel.replaceChildren();
     const back=node('button','back','← Về danh sách tướng');back.type='button';back.addEventListener('click',()=>{location.hash='';});
     const top=node('div','profile-top'),emblem=node('div','hero-emblem');
     if(h.art?.portrait){const img=node('img','hero-portrait');img.src=h.art.portrait;img.alt=h.name;emblem.append(img);}

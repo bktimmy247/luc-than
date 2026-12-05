@@ -13,7 +13,7 @@ export const MO_BIA_KIEM_KHACH_HERO = Object.freeze({
   name: "Mộ Bia Kiếm Khách", fullName: "Mộ Bia Kiếm Khách — Đột kích (xuyên giáp)", rarity: 'S+', element: 'metal', elementName: 'Kim', role: 'striker',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'mo-bia-kiem-khach/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Mộ Bia Kiếm Khách, tướng hệ Kim giữ vai trò đột kích (xuyên giáp) trong đội hình Lục Thần.",
+  introduction: "Mộ Bia Kiếm Khách, tướng hệ Kim giữ vai trò đột kích (xuyên giáp) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Mộ Bia Kiếm Khách đã sẵn sàng.", ultimate: "Mộ Bia Kiếm Khách tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/mo-bia-kiem-khach/portrait-5ec3eed8.webp' }),
   iconId: 'splus.mo_bia_kiem_khach.ultimate', passiveName: "Thiên Phú Mộ",

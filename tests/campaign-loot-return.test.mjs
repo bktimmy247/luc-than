@@ -6,7 +6,7 @@ import { settleRewardTransaction, getTransactionReceipt } from '../src/domain/tr
 import * as xp from '../src/domain/campaign/player-progress.mjs';
 
 const host = readFileSync(new URL('../dist/index.html', import.meta.url), 'utf8');
-const lore = readFileSync(new URL('../src/ui/lore-luc-than-runtime.js', import.meta.url), 'utf8');
+const lore = readFileSync(new URL('../src/ui/lore-an-ba-dao-runtime.js', import.meta.url), 'utf8');
 const login = readFileSync(new URL('../src/ui/login-gate-runtime.js', import.meta.url), 'utf8');
 function section(text, start, end) {
   const a = text.indexOf(start), b = text.indexOf(end, a + start.length);

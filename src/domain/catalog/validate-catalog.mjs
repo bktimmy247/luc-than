@@ -216,7 +216,7 @@ function reachableFrom(graph, starts) {
 }
 
 /**
- * Validate the catalog that is already owned by Lục Thần.
+ * Validate the catalog that is already owned by An Bá Đạo.
  *
  * This function deliberately accepts plain data only. It does not read the
  * DOM, storage, runtime globals, or the Hermes archive. The runtime adapter

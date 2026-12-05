@@ -13,7 +13,7 @@ export const NGHIEP_HOA_TU_LA_HERO = Object.freeze({
   name: "Nghiệp Hỏa Tu La", fullName: "Nghiệp Hỏa Tu La — Đấu sĩ (Thần Ma)", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'duelist',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'nghiep-hoa-tu-la/2026-11-23-scaffold', gender: "", age: "",
-  introduction: "Nghiệp Hỏa Tu La, tướng hệ Hỏa giữ vai trò đấu sĩ (thần ma) trong đội hình Lục Thần.",
+  introduction: "Nghiệp Hỏa Tu La, tướng hệ Hỏa giữ vai trò đấu sĩ (thần ma) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Nghiệp Hỏa Tu La đã sẵn sàng.", ultimate: "Nghiệp Hỏa Tu La tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/nghiep-hoa-tu-la/portrait-c04d9833.webp' }),
   iconId: 'splus.nghiep_hoa_tu_la.ultimate', passiveName: "Thiên Phú Nghiệp",

@@ -1,4 +1,4 @@
-// Hoả Tinh Lân - Đấu sĩ (Lục Thần) (scaffold 2026-11-27, scripts/hero/scaffold.mjs). Presentation lives in
+// Hoả Tinh Lân - Đấu sĩ (An Bá Đạo) (scaffold 2026-11-27, scripts/hero/scaffold.mjs). Presentation lives in
 // assets/characters/hoa-tinh-lan/hero.json; rules live in splus-mechanics AUTHORED_HIT.hoa_tinh_lan.
 export const HOA_TINH_LAN_KIT = Object.freeze({
   id: 'hero_splus_hoa_tinh_lan',
@@ -10,10 +10,10 @@ export const HOA_TINH_LAN_KIT = Object.freeze({
 
 export const HOA_TINH_LAN_HERO = Object.freeze({
   id: 'hero_splus_hoa_tinh_lan', key: 'hoa_tinh_lan', number: null, catalogKind: 'authored-extra',
-  name: "Hoả Tinh Lân", fullName: "Hoả Tinh Lân - Đấu sĩ (Lục Thần)", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'duelist',
+  name: "Hoả Tinh Lân", fullName: "Hoả Tinh Lân - Đấu sĩ (An Bá Đạo)", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'duelist',
   recommendedSlots: [0,1,2], weapon: "Song quyền lửa",
   profileVersion: 'hoa-tinh-lan/2026-11-27-scaffold', gender: "Nam", age: "",
-  introduction: "Hoả Tinh Lân, tướng hệ Hoả mang thân hình khỉ lửa, song quyền bốc lửa cháy rực, đóng vai đấu sĩ cận chiến trong đội hình Lục Thần.",
+  introduction: "Hoả Tinh Lân, tướng hệ Hoả mang thân hình khỉ lửa, song quyền bốc lửa cháy rực, đóng vai đấu sĩ cận chiến trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Hoả Tinh Lân đã sẵn sàng.", ultimate: "Hoả Tinh Lân tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hoa-tinh-lan/portrait-ffe2a10c.webp' }),
   iconId: 'splus.hoa_tinh_lan.ultimate', passiveName: "Huyết Mạch Viêm Hầu",

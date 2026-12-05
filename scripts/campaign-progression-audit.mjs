@@ -6,7 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {mapLegacyCombatSkill} from '../src/domain/combat/legacy-skill-map.mjs';
 import {rosterEnemy} from '../src/domain/combat/roster-enemies.mjs';
 const between=(s,a,b)=>{const start=s.indexOf(a),end=s.indexOf(b,start);if(start<0||end<0)throw new Error('Canonical host anchor missing: '+a);return s.slice(start,end);};
-export function loadCampaignContent(host=readFileSync('dist/index.html','utf8'),lore=readFileSync('src/ui/lore-luc-than-runtime.js','utf8')){
+export function loadCampaignContent(host=readFileSync('dist/index.html','utf8'),lore=readFileSync('src/ui/lore-an-ba-dao-runtime.js','utf8')){
  const ctx=vm.createContext({window:{}});
  vm.runInContext(between(host,'const DATA={','const NPC=')+'\nconst SCENES=DATA.scenes;',ctx,{timeout:1000});
  const assignments=host.matchAll(/Object\.assign\((?:DATA\.(?:heroes|encounters)|SCENES),\{/g);

@@ -13,7 +13,7 @@ export const DAO_NGAU_TUONG_QUAN_HERO = Object.freeze({
   name: "Đào Ngẫu Tướng Quân", fullName: "Đào Ngẫu Tướng Quân — Hộ vệ (khiêu khích)", rarity: 'S+', element: 'earth', elementName: 'Thổ', role: 'guardian',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'dao-ngau-tuong-quan/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Đào Ngẫu Tướng Quân, tướng hệ Thổ giữ vai trò hộ vệ (khiêu khích) trong đội hình Lục Thần.",
+  introduction: "Đào Ngẫu Tướng Quân, tướng hệ Thổ giữ vai trò hộ vệ (khiêu khích) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Đào Ngẫu Tướng Quân đã sẵn sàng.", ultimate: "Đào Ngẫu Tướng Quân tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/dao-ngau-tuong-quan/portrait-722177b7.webp' }),
   iconId: 'splus.dao_ngau_tuong_quan.ultimate', passiveName: "Thiên Phú Đào",

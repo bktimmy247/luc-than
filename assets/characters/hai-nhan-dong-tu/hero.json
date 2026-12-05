@@ -1,12 +1,12 @@
 {
-  "schema": "luc-than-authored-hero/v1",
+  "schema": "an-ba-dao-authored-hero/v1",
   "id": "hai_nhan_dong_tu",
   "sourceId": "hero_splus_hai_nhan_dong_tu",
   "slug": "hai-nhan-dong-tu",
   "identityVersion": "kiemthe-sixstate-20261121-055326-uniform",
   "host": {
     "he": "thuy",
-    "faction": "luc_than",
+    "faction": "an_ba_dao",
     "archetype": "support",
     "rarity": "ssr",
     "name": "Hải Nhãn Đồng Tử",

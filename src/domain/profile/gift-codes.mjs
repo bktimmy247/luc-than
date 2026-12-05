@@ -3,7 +3,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const EXTRA_GIFTCODES = Object.freeze({
-  LUCTHAN: { label: 'Lục Thần khai ấn', gold: 5000, gems: 300, stam: 40 },
+  ANBADAO: { label: 'An Bá Đạo khai môn', gold: 5000, gems: 300, stam: 40 },
+  LUCTHAN: { label: 'An Bá Đạo khai môn (mã cũ)', gold: 5000, gems: 300, stam: 40 },
   THANHCHINH: { label: 'Cổng Thành Chính', gold: 2200, gems: 180, stam: 25 }
 });
 

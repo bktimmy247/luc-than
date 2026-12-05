@@ -19,7 +19,7 @@ function app(extra = {}) {
 
 test('L84-T2: POST /api/gift trả quà, mã lạ 400', async () => {
   const handle = app({
-    gifts: { TET2026: { label: 'Tết Lục Thần', gold: 8000, gems: 500, stam: 50 } }
+    gifts: { TET2026: { label: 'Tết An Bá Đạo', gold: 8000, gems: 500, stam: 50 } }
   });
   const ok = await handle('POST', '/api/gift', { body: { code: 'tet-2026' } });
   assert.equal(ok.status, 200);

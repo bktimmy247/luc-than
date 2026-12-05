@@ -13,7 +13,7 @@ export const TOA_LIEN_TU_NU_HERO = Object.freeze({
   name: "Tỏa Liên Tù Nữ", fullName: "Tỏa Liên Tù Nữ — Hỗ trợ (khống chế)", rarity: 'S+', element: 'metal', elementName: 'Kim', role: 'support',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'toa-lien-tu-nu/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Tỏa Liên Tù Nữ, tướng hệ Kim giữ vai trò hỗ trợ (khống chế) trong đội hình Lục Thần.",
+  introduction: "Tỏa Liên Tù Nữ, tướng hệ Kim giữ vai trò hỗ trợ (khống chế) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Tỏa Liên Tù Nữ đã sẵn sàng.", ultimate: "Tỏa Liên Tù Nữ tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/toa-lien-tu-nu/portrait-55bcad72.webp' }),
   iconId: 'splus.toa_lien_tu_nu.ultimate', passiveName: "Thiên Phú Tỏa",

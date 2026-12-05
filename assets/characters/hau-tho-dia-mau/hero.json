@@ -1,12 +1,12 @@
 {
-  "schema": "luc-than-authored-hero/v1",
+  "schema": "an-ba-dao-authored-hero/v1",
   "id": "hau_tho_dia_mau",
   "sourceId": "hero_splus_hau_tho_dia_mau",
   "slug": "hau-tho-dia-mau",
   "identityVersion": "kiemthe-sixstate-20261125-115822-uniform",
   "host": {
     "he": "tho",
-    "faction": "luc_than",
+    "faction": "an_ba_dao",
     "archetype": "guardian",
     "rarity": "ssr",
     "name": "Hậu Thổ Địa Mẫu",

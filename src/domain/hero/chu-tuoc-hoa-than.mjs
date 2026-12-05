@@ -13,7 +13,7 @@ export const CHU_TUOC_HOA_THAN_HERO = Object.freeze({
   name: "Chu Tước Hỏa Thần", fullName: "Chu Tước Hỏa Thần — Xạ thủ (Thần Ma)", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'ranger',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'chu-tuoc-hoa-than/2026-11-21-scaffold', gender: "", age: "",
-  introduction: "Chu Tước Hỏa Thần, tướng hệ Hỏa giữ vai trò xạ thủ (thần ma) trong đội hình Lục Thần.",
+  introduction: "Chu Tước Hỏa Thần, tướng hệ Hỏa giữ vai trò xạ thủ (thần ma) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Chu Tước Hỏa Thần đã sẵn sàng.", ultimate: "Chu Tước Hỏa Thần tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/chu-tuoc-hoa-than/portrait-cfe67fb8.webp' }),
   iconId: 'splus.chu_tuoc_hoa_than.ultimate', passiveName: "Thiên Phú Chu",

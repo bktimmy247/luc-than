@@ -16,7 +16,7 @@ export function createSkillCastMovement(env) {
   // at impact, while legacy combat increments it before approach.
   const actionSequence = actor => env.actionSequenceFor?.(actor) ?? finite(env.getState().actionCount);
   const ownsAction = (actor, value) => plans.get(actor) === value && value.actionSequence === actionSequence(actor);
-  // Distances below are LUC THAN formation-spacing units, NOT 3Q source pixels.
+  // Distances below are AN BA DAO formation-spacing units, NOT 3Q source pixels.
   // Each action has an independent policy. Ranged units may advance close;
   // destination is driven by the live target/enemy formation rather than a
   // fixed caster line on the actor's own side.

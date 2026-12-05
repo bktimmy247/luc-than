@@ -1,6 +1,6 @@
 ## Quy chuẩn tích hợp tướng mới (Bắt buộc từ 19/10/2026)
 
-Khi nhận yêu cầu tích hợp tướng mới vào Lục Thần (hoặc "thêm tướng mới", "tích hợp tướng", "làm tướng mới"), agent bắt buộc đọc và làm theo **`docs/HERO-INTEGRATION-STANDARD.md`**.
+Khi nhận yêu cầu tích hợp tướng mới vào An Bá Đạo (hoặc "thêm tướng mới", "tích hợp tướng", "làm tướng mới"), agent bắt buộc đọc và làm theo **`docs/HERO-INTEGRATION-STANDARD.md`**.
 - Mỗi tướng là 1 thư mục `assets/characters/<slug>/hero.json` (tự động đăng ký roster, save, trận, chi tiết, Victory/Defeat).
 - **CẤM** viết script vá riêng (`scripts/*-integration.mjs`), cấm chèn regex thủ công vào `index.html`/`battle.html`, cấm tạo cache ảnh riêng (phải dùng chung `window.__HV_NATIVE_ATLAS_CACHE`).
 - Ngân sách ảnh: idle trong trận ≤ 8 MiB, trang khác ≤ 12 MiB, ảnh `detail` màn chi tiết ≤ 32 MiB. Bắt buộc tên file mang mã băm nội dung `name-<sha8>.webp`.
@@ -28,7 +28,7 @@ Mỗi ZIP tướng phải thực hiện mục 11 của `docs/GLM-HERO-VFX-SFX-GU
 ## Owner direction — 2026-10-06
 Every merge requires explicit owner approval on GitHub. Work from a real branch of current main, preserve every existing feature and actual game logic. PR283/284 prototypes were rejected; do not integrate their simplified shells, fixtures, hidden features or mock dialogs. Preview must use the full normal game build, not a substitute application. Audit each existing screen before UI changes. No production promotion before approval.
 
-# Hồn Việt / Lục Thần — hướng dẫn bắt đầu
+# Hồn Việt / An Bá Đạo — hướng dẫn bắt đầu
 
 > **LATEST ENTRYPOINT — 21/09/2026**
 >
@@ -80,7 +80,7 @@ Bàn giao mới nhất **13/09/2026 sáng**: main `92e6708` · play [luc-than-ne
 
 
 
-- **Được tái sử dụng code mẫu theo yêu cầu của anh.** Đọc `docs/HERMES-CODE-REUSE-GUIDE.md`: bản đồ 27 phương thức, dependency, lỗi cần sửa và quy trình port từ archive người dùng đã gửi. Quy tắc này thay chỉ dẫn cũ cấm toàn bộ source mẫu. Nối vào owner Lục Thần, ghi khác biệt và test; giữ identity/save/art/luật đã chốt. Repo chứa hướng dẫn; mã gốc chưa được đưa lên GitHub và chưa tích hợp runtime.
+- **Được tái sử dụng code mẫu theo yêu cầu của anh.** Đọc `docs/HERMES-CODE-REUSE-GUIDE.md`: bản đồ 27 phương thức, dependency, lỗi cần sửa và quy trình port từ archive người dùng đã gửi. Quy tắc này thay chỉ dẫn cũ cấm toàn bộ source mẫu. Nối vào owner An Bá Đạo, ghi khác biệt và test; giữ identity/save/art/luật đã chốt. Repo chứa hướng dẫn; mã gốc chưa được đưa lên GitHub và chưa tích hợp runtime.
 - Runtime production được tạo bởi `scripts/build-static.mjs`. Sửa nguồn hoặc patch sinh ra runtime; không dùng chỉnh sửa riêng trong `dist/` làm kết quả bàn giao.
 - Giữ nguồn RGBA, tỷ lệ đồng nhất và offset/pivot của animation. Không key màu đen hoặc căn lại từng frame để che lỗi renderer.
 - Router, combat scheduler và audio event mỗi loại cần một chủ quản. Không thêm nhiều listener để “chữa” một nút mà chưa tìm handler hiện tại.

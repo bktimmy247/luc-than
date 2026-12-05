@@ -1,12 +1,12 @@
 {
-  "schema": "luc-than-authored-hero/v1",
+  "schema": "an-ba-dao-authored-hero/v1",
   "id": "bich_diep_thuyen_phu",
   "sourceId": "hero_splus_bich_diep_thuyen_phu",
   "slug": "bich-diep-thuyen-phu",
   "identityVersion": "kiemthe-sixstate-20261120-154602-uniform",
   "host": {
     "he": "thuy",
-    "faction": "luc_than",
+    "faction": "an_ba_dao",
     "archetype": "healer",
     "rarity": "ssr",
     "name": "Bích Diệp Thuyền Phu",

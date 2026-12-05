@@ -13,7 +13,7 @@ export const HOA_NGHIET_NU_HERO = Object.freeze({
   name: "Hoa Nghiệt Nữ", fullName: "Hoa Nghiệt Nữ — Pháp sư (hút máu)", rarity: 'S+', element: 'wood', elementName: 'Mộc', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'hoa-nghiet-nu/2026-11-21-scaffold', gender: "", age: "",
-  introduction: "Hoa Nghiệt Nữ, tướng hệ Mộc giữ vai trò pháp sư (hút máu) trong đội hình Lục Thần.",
+  introduction: "Hoa Nghiệt Nữ, tướng hệ Mộc giữ vai trò pháp sư (hút máu) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Hoa Nghiệt Nữ đã sẵn sàng.", ultimate: "Hoa Nghiệt Nữ tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/hoa-nghiet-nu/portrait-375e9f40.webp' }),
   iconId: 'splus.hoa_nghiet_nu.ultimate', passiveName: "Thiên Phú Hoa",

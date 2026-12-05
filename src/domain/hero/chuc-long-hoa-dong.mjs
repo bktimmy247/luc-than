@@ -13,7 +13,7 @@ export const CHUC_LONG_HOA_DONG_HERO = Object.freeze({
   name: "Chúc Long Hỏa Đồng", fullName: "Chúc Long Hỏa Đồng — Pháp sư (thiêu đốt)", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'mystic',
   recommendedSlots: [3,4,5], weapon: "",
   profileVersion: 'chuc-long-hoa-dong/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Chúc Long Hỏa Đồng, tướng hệ Hỏa giữ vai trò pháp sư (thiêu đốt) trong đội hình Lục Thần.",
+  introduction: "Chúc Long Hỏa Đồng, tướng hệ Hỏa giữ vai trò pháp sư (thiêu đốt) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Chúc Long Hỏa Đồng đã sẵn sàng.", ultimate: "Chúc Long Hỏa Đồng tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/chuc-long-hoa-dong/portrait-6d4de95b.webp' }),
   iconId: 'splus.chuc_long_hoa_dong.ultimate', passiveName: "Thiên Phú Chúc",

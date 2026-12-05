@@ -13,7 +13,7 @@ export const KHIET_DAN_HERO = Object.freeze({
   name: "Khiết Đan", fullName: "Khiết Đan — Đấu sĩ (song phủ)", rarity: 'S+', element: 'water', elementName: 'Thủy', role: 'duelist',
   recommendedSlots: [0,1,2], weapon: "Song phủ băng",
   profileVersion: 'khiet-dan/2026-11-29-scaffold', gender: "Nam", age: "",
-  introduction: "Băng Phủ Cuồng Đồ Khiết Đan, dũng sĩ thảo nguyên hệ Thủy, thân hình thấp đậm, đầu đội mũ lông có sừng, hai tay hai phủ lưỡi xanh buộc lông; hắn lao vào đội hình địch như vũ bão, giữ vai đấu sĩ (song phủ) trong đội Lục Thần.",
+  introduction: "Băng Phủ Cuồng Đồ Khiết Đan, dũng sĩ thảo nguyên hệ Thủy, thân hình thấp đậm, đầu đội mũ lông có sừng, hai tay hai phủ lưỡi xanh buộc lông; hắn lao vào đội hình địch như vũ bão, giữ vai đấu sĩ (song phủ) trong đội An Bá Đạo.",
   voice: Object.freeze({ lobby: "Khiết Đan đã sẵn sàng.", ultimate: "Khiết Đan tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/khiet-dan/portrait-1bb83387.webp' }),
   iconId: 'splus.khiet_dan.ultimate', passiveName: "Song Phủ Băng Hồn",

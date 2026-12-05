@@ -410,7 +410,7 @@
     if (typeof DATA !== 'object' || !DATA.encounters) return;
     if (typeof chapterBattleSequence !== 'function') return;
     const baseSeq = chapterBattleSequence;
-    chapterBattleSequence = function lucThanSealSequence(idx) {
+    chapterBattleSequence = function anBaDaoSealSequence(idx) {
       const ch = Math.max(0, Math.min(5, Number(idx) || 0));
       const cachedIds = Array.from({length:SEAL_STAGES}, (_,s) => 'lt_seal_' + ch + '_' + s);
       if(cachedIds.every(id => Array.isArray(DATA.encounters[id])))return cachedIds;
@@ -614,28 +614,28 @@
 
   const baseShow = typeof showScreen === 'function' ? showScreen : null;
   if (baseShow) {
-    showScreen = function showScreenWithLucThanLore(name) {
+    showScreen = function showScreenWithAnBaDaoLore(name) {
       baseShow(name);
       paintBrand();
     };
   }
   if (typeof renderHub === 'function') {
     const baseHub = renderHub;
-    renderHub = function renderHubWithLucThan() {
+    renderHub = function renderHubWithAnBaDao() {
       baseHub.apply(this, arguments);
       paintBrand();
     };
   }
   if (typeof renderCampaign === 'function') {
     const baseCamp = renderCampaign;
-    renderCampaign = function renderCampaignWithLucThan() {
+    renderCampaign = function renderCampaignWithAnBaDao() {
       baseCamp.apply(this, arguments);
       paintBrand();
     };
   }
   if (typeof renderHeroes === 'function') {
     const baseHeroes = renderHeroes;
-    renderHeroes = function renderHeroesWithLucThan() {
+    renderHeroes = function renderHeroesWithAnBaDao() {
       baseHeroes.apply(this, arguments);
       paintBrand();
     };

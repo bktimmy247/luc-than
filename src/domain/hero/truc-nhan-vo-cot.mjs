@@ -13,7 +13,7 @@ export const TRUC_NHAN_VO_COT_HERO = Object.freeze({
   name: "Trúc Nhân Vô Cốt", fullName: "Trúc Nhân Vô Cốt — Đột kích (né tránh)", rarity: 'S+', element: 'wood', elementName: 'Mộc', role: 'striker',
   recommendedSlots: [0,1,2], weapon: "",
   profileVersion: 'truc-nhan-vo-cot/2026-11-20-scaffold', gender: "", age: "",
-  introduction: "Trúc Nhân Vô Cốt, tướng hệ Mộc giữ vai trò đột kích (né tránh) trong đội hình Lục Thần.",
+  introduction: "Trúc Nhân Vô Cốt, tướng hệ Mộc giữ vai trò đột kích (né tránh) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Trúc Nhân Vô Cốt đã sẵn sàng.", ultimate: "Trúc Nhân Vô Cốt tung tuyệt kỹ!" }),
   art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/truc-nhan-vo-cot/portrait-a25254d8.webp' }),
   iconId: 'splus.truc_nhan_vo_cot.ultimate', passiveName: "Thiên Phú Trúc",
