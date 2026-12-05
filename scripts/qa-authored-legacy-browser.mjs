@@ -1,7 +1,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { startBrowser } from './qa-battle-readiness-browser.mjs';
+import { startBrowser, startBattleWhenReady } from './qa-battle-readiness-browser.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -136,8 +136,7 @@ async function runViewport(browser, out, name, width, height, dpr) {
     await page.send('Page.navigate',{url:browser.origin+'/battle.html?qaPhase01=1'});
     await page.wait('!!window.__HON_VIET__ && !!window.__HV_BATTLE_PHASE1_TRACE');
     await page.wait('__HON_VIET__.getUnits().length===12');
-    await page.click('#startBattle');
-    await page.wait('__HON_VIET__.getState().mode==="battle"');
+    await startBattleWhenReady(page);
     run.initial = await page.evaluate('({state:__HON_VIET__.getState(),units:__HON_VIET__.getUnits()})');
     await page.screenshot(resolve(out,name+'-initial.png'));
     run.screenshots.push(name+'-initial.png');
