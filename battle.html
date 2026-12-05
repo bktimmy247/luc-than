@@ -1476,7 +1476,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
             <small>Sân đình bên triền ruộng</small>
           </aside>
 
-          <section class="intro-panel" id="introPanel" aria-labelledby="gameTitle">
+          <section class="intro-panel" id="introPanel" aria-labelledby="gameTitle" hidden>
             <p class="eyebrow">Chiến thuật 2,5D • Đánh theo lượt 6 vs 6</p>
             <h1 id="gameTitle"><span>Hồn Việt</span><br>Trận Chiến Lục Vị</h1>
             <p class="intro-copy">Dẫn sáu hộ vệ Lạc Việt hoàn thành mục tiêu chiến trường. Mỗi trận có mục tiêu riêng và biến cố chiến trường được báo trước — đội hình phải vừa giải nhiệm vụ vừa thích nghi với môi trường.</p>
@@ -1607,7 +1607,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
           </div>
         </div>
 
-        <section class="reserve-deck" id="reserveDeck" aria-label="Chọn tướng dự bị trước khi ra trận">
+        <section class="reserve-deck" id="reserveDeck" hidden aria-label="Chọn tướng dự bị trước khi ra trận">
           <div class="reserve-head"><strong>ĐỘI HÌNH RA TRẬN · CHẠM SLOT RỒI CHỌN TƯỚNG THAY</strong><small id="reserveHint">Có thể thay tướng trước khi bắt đầu</small></div>
           <div class="reserve-slots" id="reserveSlots"></div>
           <div class="reserve-roster" id="reserveRoster"></div>
@@ -3149,7 +3149,9 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 
   function renderReserveDeck(){
     if(!dom.reserveDeck) return;
-    const editable = state.mode === 'intro';
+    // Pre-battle lobby is retired for embedded/campaign battles: no roster,
+    // tactics or preset panels may paint before the fight starts.
+    const editable = state.mode === 'intro' && !EMBEDDED && !EMBED_CONFIG.autoStart;
     dom.reserveDeck.hidden = !editable || HERO_POOL.length === 0;
     document.body.classList.toggle('prebattle-roster-open', !dom.reserveDeck.hidden);
     if(dom.reserveDeck.hidden) return;
