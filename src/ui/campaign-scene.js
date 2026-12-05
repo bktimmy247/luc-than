@@ -899,6 +899,19 @@ function cancelPreparation() {
   sceneState.root.querySelector('.cs-landscape').append(sceneState.canvas);
   renderScene(); startSceneClock(); sceneState.root.querySelector('[data-hv-afk-challenge]').focus();
 }
+function launchChallengeNow() {
+  // One tap on Khiêu chiến means one fight: use the saved squad and the
+  // current checkpoint, skipping the pre-battle preparation lobby entirely.
+  if (!sceneState.active || sceneState.launching) return;
+  const cp = currentCheckpoint();
+  if (!cp) { toast('Chưa có ải nào được mở.'); return; }
+  refreshStamina();
+  const cost = DATA.daily.costCampaign || DATA.daily.chapterCost || 6;
+  if (P.stamina < cost) { toast('Cần thêm ' + (cost - P.stamina) + ' thể lực để xuất chiến.'); return; }
+  sceneState.launching = true;
+  try { startChapter(cp.chapterIndex, { fromAfkChest: true }); }
+  finally { sceneState.launching = false; }
+}
 function launchPreparedBattle() {
   if (sceneState.launching || !sceneState.draft || !sceneState.active) return;
   refreshStamina(); const checkpoint = currentCheckpoint();
@@ -966,7 +979,8 @@ function sceneClick(event) {
     return;
   }
   if (button.dataset.sceneAction === 'close-stages') { sceneState.root.querySelector('.cs-stages-sheet')?.close(); return; }
-  if (button.hasAttribute('data-hv-afk-challenge') || button.dataset.sceneAction === 'prepare') { openPreparation(); return; }
+  if (button.hasAttribute('data-hv-afk-challenge')) { launchChallengeNow(); return; }
+  if (button.dataset.sceneAction === 'prepare') { openPreparation(); return; }
   if (button.dataset.sceneAction === 'cancel') { cancelPreparation(); return; }
   if (button.dataset.sceneAction === 'launch') { launchPreparedBattle(); return; }
   if (button.dataset.sceneAction === 'close-receipt') { sceneState.root.querySelector('.cs-receipt')?.close(); return; }

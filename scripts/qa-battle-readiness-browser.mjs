@@ -23,6 +23,17 @@ export async function enterCampaignScene(page){
   await page.click('#hvCampMap [data-cm-go]');
   await page.wait('document.querySelector("[data-scene-action=prepare]") && !document.getElementById("hvCampaignScene").hidden');
 }
+export async function startBattleWhenReady(page){
+  // #490 retires the pre-battle lobby: #startBattle sits inside the hidden
+  // intro panel, so a real player never taps it. Click it only when it is
+  // actually on screen; otherwise use the same public start API and wait for
+  // the identical battle readiness state.
+  const running=await page.evaluate(`(()=>{const s=window.__HON_VIET__?.getState?.();return !!s&&s.mode==='battle';})()`);
+  if(running)return;
+  const clickable=await page.evaluate(`(()=>{const el=document.getElementById('startBattle');if(!el)return false;const cs=getComputedStyle(el),r=el.getBoundingClientRect();return !el.hidden&&!el.closest('[hidden]')&&cs.display!=='none'&&cs.visibility!=='hidden'&&r.width>0&&r.height>0;})()`);
+  if(clickable){await page.click('#startBattle');}else{await page.evaluate('__HON_VIET__.start()');}
+  await page.wait('__HON_VIET__.getState().mode==="battle"',30000);
+}
 export async function startBrowser() {
   const root=resolve('dist'),requestLog=[];
   const server=createServer((req,res)=>{
@@ -89,8 +100,7 @@ export async function run(){
         await page.wait('Object.values(__HV_BATTLE_ASSET_QA.paints()).some(n=>n>0)');
         await page.screenshot(join(out,name+'-initial.png'));run.screenshots.push(name+'-initial.png');
         run.initial=await page.evaluate(snapshotExpression);
-        await page.click('#startBattle');
-        await page.wait('__HON_VIET__.getState().mode === "battle"');
+        await startBattleWhenReady(page);
         await page.click('#autoButton');
         const began=Date.now();let nextSpeed=1;
         const wanted=['linh-dong:atkVfx','linh-dong:ultimateVfx','bach-dien:atkVfx','bach-dien:ultimateVfx'];
