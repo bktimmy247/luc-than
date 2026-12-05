@@ -52,7 +52,7 @@ html=replaceOne(
 
 html=replaceOne(
   html,
-  '    if (EMBED_CONFIG.autoStart || EMBEDDED) setTimeout(beginBattle, 250);',
+  '    if (EMBED_CONFIG.autoStart || EMBEDDED) beginBattle();',
   `    if (EMBED_CONFIG.autoStart || EMBEDDED) {
       const __hvAutoStartBattle=()=>{
         if (STATUS_ICON_QA) return;
@@ -60,7 +60,8 @@ html=replaceOne(
         try { beginBattle(); }
         catch (error) { console.error("Battle autostart retry failed.", error); }
       };
-      [50,400,1200,2500].forEach(delay=>setTimeout(__hvAutoStartBattle,delay));
+      __hvAutoStartBattle();
+      [400,1200,2500].forEach(delay=>setTimeout(__hvAutoStartBattle,delay));
     }`,
   'embedded autostart'
 );

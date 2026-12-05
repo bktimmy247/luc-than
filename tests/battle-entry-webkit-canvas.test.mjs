@@ -55,7 +55,7 @@ test('Canvas startup falls back when context options throw or return null', () =
 
 test('embedded battle lets the render loop start before deferred autostart retries', () => {
   assert.doesNotMatch(entryPatch, /Immediate battle autostart failed/);
-  assert.match(entryPatch, /\[50,400,1200,2500\]\.forEach\(delay=>setTimeout\(__hvAutoStartBattle,delay\)\)/);
+  assert.match(entryPatch, /__hvAutoStartBattle\(\);\n      \[400,1200,2500\]\.forEach\(delay=>setTimeout\(__hvAutoStartBattle,delay\)\)/);
   assert.doesNotMatch(entryPatch, /resetBattleState\("intro"\);[\s\S]*?beginBattle\(\);[\s\S]*?requestAnimationFrame\(render\);/);
 });
 
