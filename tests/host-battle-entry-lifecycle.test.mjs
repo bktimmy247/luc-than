@@ -56,20 +56,17 @@ test('host releases detached Image instances and blocks reloads until resume', (
   assert.equal(owner.inspect().entries, 0);
 });
 
-test('hidden legacy host battle does no rendering while integrated battle is open', () => {
-  const start = html.indexOf('function renderLoop(now){');
-  const end = html.indexOf('\nfunction drawSpatialMap()', start);
-  assert.ok(start >= 0 && end > start);
+test('legacy in-page battle screen is gone; host loop only animates the story stars', () => {
+  assert.equal(html.includes('id="battleScreen"'), false, 'legacy #battleScreen markup must not ship');
+  assert.equal(html.includes('id="deployGo"'), false, 'legacy deploy button must not ship');
+  assert.equal(html.includes('function drawBattle('), false, 'legacy host battle renderer must not ship');
+  const start = html.indexOf('function renderLoop(');
+  assert.ok(start >= 0);
   let draws = 0, frames = 0;
-  const context = { last: 0, Math, ST: { screen: 'battle' }, S: { allies: [], foes: [] },
-    document: { getElementById: () => ({ classList: { contains: () => true } }) },
-    window: { __HV_HOST_ATLASES: { suspended: true } },
-    drawVnStars: () => draws++, drawBattle: () => draws++,
-    requestAnimationFrame: () => frames++, stepAnims() {}, updateWeaponVfx() {},
-    shake: 0, slashes: [], sparks: [], floats: [], repositionBubbles() {} };
-  vm.runInNewContext(html.slice(start, end) + '\nrenderLoop(16);', context);
-  assert.equal(draws, 0, 'legacy draw loop must not decode and draw behind the iframe');
-  assert.equal(frames, 1, 'resume keeps one animation loop');
+  const context = { drawVnStars: () => draws++, requestAnimationFrame: () => frames++ };
+  vm.runInNewContext(html.slice(start, html.indexOf('}', html.indexOf('requestAnimationFrame(renderLoop)', start)) + 1) + '\nrenderLoop(16);', context);
+  assert.equal(draws, 1, 'only the story starfield is drawn');
+  assert.equal(frames, 1, 'one animation loop');
 });
 
 test('close clears child before restoring host images', () => {

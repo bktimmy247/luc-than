@@ -5,11 +5,13 @@ const out = join(process.cwd(), 'dist');
 function patchFile(name, edits) {
   const p = join(out, name);
   let s = readFileSync(p, 'utf8').replace(/\r\n/g, '\n');
-  for (const [from,to,label] of edits) {
+  for (const [from,to,label,opt] of edits) {
     // The source may already contain this patch after a previous release.
     // Treat an already-applied replacement as a no-op so build-static is repeatable.
     if (!s.includes(from)) {
       if (s.includes(to)) continue;
+      // Legacy in-page battle renderer was removed from index.html (battles run in battle.html).
+      if (opt?.legacyBattle && !s.includes('function drawFighter(')) continue;
       throw new Error(`Luc Anh patch missing ${label} in ${name}`);
     }
     s = s.replace(from,to);
@@ -18,7 +20,7 @@ function patchFile(name, edits) {
 }
 
 patchFile('index.html', [
-  ["const h=178,w=178;return drawLucAtlasFrame(kind,f,x-w/2,groundY-h+8,w,h,c.side==='foe');", "const h=228,w=228;return drawLucAtlasFrame(kind,f,x-w/2,groundY-h+10,w,h,c.side==='foe');", 'index Luc Anh combat scale'],
+  ["const h=178,w=178;return drawLucAtlasFrame(kind,f,x-w/2,groundY-h+8,w,h,c.side==='foe');", "const h=228,w=228;return drawLucAtlasFrame(kind,f,x-w/2,groundY-h+10,w,h,c.side==='foe');", 'index Luc Anh combat scale', { legacyBattle: true }],
   ["function playLucAnhVoice(src,vol=.92){ try{ if(_lucAnhVoice){_lucAnhVoice.pause();_lucAnhVoice.currentTime=0;} _lucAnhVoice=new Audio(src); _lucAnhVoice.volume=vol; _lucAnhVoice.play().catch(()=>{}); }catch(_e){} }", "function playLucAnhVoice(src,vol=1){ try{ if(_lucAnhVoice){_lucAnhVoice.pause();_lucAnhVoice.currentTime=0;} _lucAnhVoice=new Audio(src); _lucAnhVoice.preload='auto'; _lucAnhVoice.volume=1; try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC(),node=ac.createMediaElementSource(_lucAnhVoice),gain=ac.createGain();gain.gain.value=5;node.connect(gain);gain.connect(ac.destination);if(ac.state==='suspended')ac.resume().catch(()=>{});_lucAnhVoice._boostContext=ac;}}catch(_boostErr){} _lucAnhVoice.play().catch(()=>{}); }catch(_e){} }", 'index boosted voice'],
   ["function startLucAnhDetailIdle(){cancelAnimationFrame(_lucDetailRaf);const cv=document.getElementById('lucAnhDetailIdle');if(!cv)return;const c=cv.getContext('2d'),a=LUC_ANH_ANIMS.idle,im=LUC_ANH_IMAGES.idle,start=performance.now();function tick(){if(!cv.isConnected)return;c.clearRect(0,0,cv.width,cv.height);if(im.complete&&im.naturalWidth>1){const f=lucFrame(a,start,true),sx=(f%a.cols)*a.w,sy=Math.floor(f/a.cols)*a.h;c.drawImage(im,sx,sy,a.w,a.h,0,0,cv.width,cv.height);}_lucDetailRaf=requestAnimationFrame(tick);}tick();}", "function startLucAnhDetailIdle(){cancelAnimationFrame(_lucDetailRaf);const cv=document.getElementById('lucAnhDetailIdle');if(!cv)return;const css=280,dpr=Math.min(3,window.devicePixelRatio||1);cv.style.width=css+'px';cv.style.height=css+'px';cv.width=Math.round(css*dpr);cv.height=Math.round(css*dpr);const c=cv.getContext('2d'),a=LUC_ANH_ANIMS.idle,im=LUC_ANH_IMAGES.idle,start=performance.now();c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';function tick(){if(!cv.isConnected)return;c.clearRect(0,0,css,css);if(im.complete&&im.naturalWidth>1){const f=lucFrame(a,start,true),sx=(f%a.cols)*a.w,sy=Math.floor(f/a.cols)*a.h;c.drawImage(im,sx,sy,a.w,a.h,0,0,css,css);}_lucDetailRaf=requestAnimationFrame(tick);}tick();}", 'detail retina idle'],
   ["playLucAnhVoice(LUC_ANH_HERO_VOICE,.92)", "playLucAnhVoice(LUC_ANH_HERO_VOICE,1)", 'detail voice volume']
