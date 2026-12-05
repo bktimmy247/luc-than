@@ -25,7 +25,7 @@ test('L12-B3: embedded battle URL forces autostart without overlay retreat chrom
 });
 
 test('L12-B4: embedded battle.html starts combat and reports the URL session even if config parse fails', () => {
-  assert.match(battle, /if \(EMBED_CONFIG\.autoStart \|\| EMBEDDED\) setTimeout\(beginBattle, 250\);/);
+  assert.match(battle, /if \(EMBED_CONFIG\.autoStart \|\| EMBEDDED\) beginBattle\(\);/);
   assert.match(battle, /sessionId: EMBED_CONFIG\.sessionId \|\| new URLSearchParams\(location\.search\)\.get\("session"\) \|\| ""/);
 });
 

@@ -4,12 +4,17 @@ import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const builtHtml = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
+const sceneSource = await readFile(new URL('../src/ui/campaign-scene.js', import.meta.url), 'utf8');
 
-test('campaign exposes one current mission instead of a chapter selector', () => {
-  const activeOverride = html.slice(html.indexOf('<script id="v3238-reference-campaign-render">'));
-  assert.match(html, /className='chrow continuous-mission-card'/);
-  assert.match(html, /TIẾP TỤC CHINH CHIẾN/);
-  assert.doesNotMatch(activeOverride, /DATA\.chapters\.forEach\(ch=>\{/);
+test('campaign is the AFK scene, not the removed chapter/continuous screen', () => {
+  // Old screen A (renderCampaign + #campaignScreen + primary-mission) is gone.
+  assert.doesNotMatch(html, /primary-mission/);
+  assert.doesNotMatch(html, /id="campaignScreen"/);
+  assert.doesNotMatch(html, /continuous-mission-card/);
+  // The AFK campaign scene owns the campaign route.
+  assert.match(builtHtml, /data-hv-afk-challenge/);
+  assert.match(builtHtml, /window\.HonVietCampaignScene/);
+  assert.match(builtHtml, /hv-afk-chest-runtime-v1/);
 });
 
 test('Victory choice gates campaign continuation after a win', () => {
@@ -27,8 +32,8 @@ test('campaign retains independent battles and the 15-round rule', () => {
 
 test('loss stops the chain and exposes recovery routes', () => {
   assert.match(html, /if\(!win\)\{ navTo\('campaign'\)/);
-  assert.match(html, /Đổi đội hình/);
-  assert.match(html, /Tăng lực chiến/);
+  assert.match(sceneSource, /Đổi đội hình/);
+  assert.match(sceneSource, /sceneState\.active = name === 'campaign'/);
 });
 
 
