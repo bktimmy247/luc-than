@@ -1,0 +1,39 @@
+/* S3d - moved verbatim from index.html design-system <style> block (v2.9.5 layered economy UI + Kiem The enhancement glow) (lines 515-551).
+   Pure move: the <link> below sits exactly where this run used to be. */
+/* ===== v2.9.5 LAYERED ECONOMY UI ===== */
+#summonScreen,#forgeScreen,#shopScreen{position:relative;min-height:100dvh;background:#090b13;overflow-x:hidden}
+#summonScreen::before,#forgeScreen::before,#shopScreen::before{content:"";position:fixed;inset:0;z-index:0;background-size:cover;background-position:center;filter:saturate(1.08);opacity:.58;pointer-events:none}
+#summonScreen::before{background-image:linear-gradient(180deg,rgba(5,6,13,.26),rgba(5,6,13,.92)),url('assets/hub/daylight-v3233/hub-daylight.png')}
+#forgeScreen::before{background-image:linear-gradient(180deg,rgba(5,6,13,.2),rgba(5,6,13,.94)),url('assets/hub/daylight-v3233/hub-daylight.png')}
+#shopScreen::before{background-image:linear-gradient(180deg,rgba(5,6,13,.18),rgba(5,6,13,.94)),url('assets/hub/daylight-v3233/hub-daylight.png')}
+#summonScreen>.pagehdr,#forgeScreen>.pagehdr,#shopScreen>.pagehdr,#summonBody,#forgeBody,#shopBody{position:relative;z-index:1}
+.econ-stage{max-width:1120px;margin:0 auto;padding:10px 12px 90px}
+.econ-hero{position:relative;overflow:hidden;border:1px solid rgba(245,190,83,.5);border-radius:22px;background:linear-gradient(135deg,rgba(19,16,21,.94),rgba(35,22,27,.8));box-shadow:0 20px 55px rgba(0,0,0,.45),inset 0 0 38px rgba(235,174,60,.06);padding:18px;display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+.econ-hero::after{content:"";position:absolute;inset:auto -80px -110px auto;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(245,178,64,.22),transparent 68%)}
+.econ-hero-icon{width:132px;height:132px;border-radius:26px;border:1px solid rgba(245,190,83,.55);object-fit:cover;box-shadow:0 0 32px rgba(246,177,50,.25)}
+.econ-eyebrow{font-size:11px;letter-spacing:.18em;color:#d8b56f;font-weight:900;text-transform:uppercase}
+.econ-title{font-size:28px;font-weight:950;line-height:1.05;margin:4px 0 7px;color:#fff2c8;text-shadow:0 2px 18px rgba(255,188,60,.16)}
+.econ-copy{font-size:12.5px;line-height:1.65;color:#d6d7df;max-width:720px}
+.econ-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}.econ-chip{font-size:11.5px;border:1px solid rgba(245,190,83,.28);background:rgba(10,11,18,.64);padding:6px 9px;border-radius:999px;color:#f1d08d}
+.econ-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;margin-top:12px}
+.econ-panel{grid-column:span 6;border:1px solid rgba(226,181,88,.28);border-radius:18px;background:linear-gradient(180deg,rgba(12,14,23,.92),rgba(11,12,19,.84));backdrop-filter:blur(8px);box-shadow:0 12px 30px rgba(0,0,0,.32);padding:14px}
+.econ-panel.full{grid-column:1/-1}.econ-panel h3{margin:0 0 9px;color:#f5d58d;font-size:14px}.econ-muted{font-size:12px;color:#aeb4c9;line-height:1.65}.econ-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.econ-actions .btn{min-height:44px;border-radius:12px}.econ-progress{height:8px;border-radius:99px;background:#161824;border:1px solid #292d40;overflow:hidden;margin:8px 0}.econ-progress>i{display:block;height:100%;background:linear-gradient(90deg,#a969ff,#f2b544);box-shadow:0 0 14px rgba(242,181,68,.5)}
+.sumgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.scard{min-height:116px;background:linear-gradient(145deg,rgba(17,20,34,.98),rgba(31,21,35,.96));border-radius:16px;padding:13px;box-shadow:inset 0 0 26px rgba(255,255,255,.02),0 10px 24px rgba(0,0,0,.28)}
+.forge-slotbar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.forge-slot{display:flex;align-items:center;gap:8px;text-align:left;min-height:62px}.forge-slot img{width:38px;height:38px;border-radius:10px;object-fit:cover}
+/* Kiếm Thế enhancement glow (owner 2026-10-25): the cell is clear glass so the item reads perfectly; inside its rim a metallic tier-coloured fire burns (clipped to the cell), with coloured motes and bright embers drifting upward.
+   Drawn by HV_ENH_FX (canvas, src/ui/forge-item-assets-runtime.js). +9..+11 tím, +12..+13 vàng kim, +14..+15 đỏ. */
+.hv-item-slot{position:relative;display:inline-flex;flex:0 0 auto}
+.hv-item-slot[class*='hv-glow-'] .forge-item-art{position:relative;z-index:1;border-radius:7px;border:2px solid;
+  background:linear-gradient(180deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 38%,rgba(255,255,255,0) 52%),
+             radial-gradient(circle at 50% 58%,rgba(18,14,30,.08) 0%,rgba(18,14,30,.42) 100%)}
+.hv-item-slot.hv-glow-purple .forge-item-art{border-color:#d4a4ff;box-shadow:0 0 3px rgba(170,90,255,.7)}
+.hv-item-slot.hv-glow-gold .forge-item-art{border-color:#ffe98a;box-shadow:0 0 3px rgba(255,214,60,.75)}
+.hv-item-slot.hv-glow-red .forge-item-art{border-color:#ffab55;box-shadow:0 0 3px rgba(255,100,30,.8)}
+.hv-item-slot>canvas.hv-fx{position:absolute;left:0;top:0;z-index:2;pointer-events:none;mix-blend-mode:screen}
+@media (prefers-reduced-motion: reduce){.hv-item-slot>canvas.hv-fx{display:none}}
+.econ-itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:9px}.econ-item{border:1px solid #363242;border-radius:15px;background:linear-gradient(180deg,rgba(24,22,31,.96),rgba(13,14,22,.96));padding:12px;position:relative;overflow:hidden}.econ-item::after{content:"";position:absolute;right:-24px;bottom:-30px;width:90px;height:90px;background:radial-gradient(circle,rgba(242,181,68,.14),transparent 70%)}.econ-item .nm{font-weight:850;color:#f6e6bd}.econ-item .meta{font-size:11.5px;color:#b8bdd0;margin-top:4px}.econ-item .price{font-size:12px;color:#f2c14e;margin-top:8px}
+.shop-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}.shop-card{min-height:170px;border:1px solid rgba(213,171,81,.35);border-radius:17px;background:linear-gradient(180deg,rgba(20,20,28,.96),rgba(10,11,17,.95));padding:13px;display:flex;flex-direction:column;position:relative;overflow:hidden}.shop-card img{width:58px;height:58px;border-radius:14px;object-fit:cover;border:1px solid rgba(242,181,68,.25)}.shop-card .shop-name{font-weight:850;font-size:13px;color:#f7e8be;margin-top:9px}.shop-card .shop-what{font-size:11.5px;color:#b8bdd0;line-height:1.5;margin-top:4px}.shop-card .btn{margin-top:auto}
+@media(max-width:720px){.econ-stage{padding:8px 8px 84px}.econ-hero{grid-template-columns:86px 1fr;padding:12px;gap:11px;border-radius:16px}.econ-hero-icon{width:82px;height:82px;border-radius:18px}.econ-title{font-size:19px}.econ-copy{font-size:11.5px}.econ-panel{grid-column:1/-1;padding:11px;border-radius:15px}.forge-slotbar{grid-template-columns:repeat(2,1fr)}.shop-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-card{min-height:165px;padding:10px}.sumgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.forge-molds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.forge-action{display:flex;flex-direction:column;gap:6px}.forge-candidates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.forge-candidate{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:76px}.forge-pending{border-color:#f2c14e!important}@media(max-width:720px){.forge-molds{grid-template-columns:1fr}.forge-candidates{grid-template-columns:1fr}}
