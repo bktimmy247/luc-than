@@ -9,6 +9,8 @@ name: Guardrails (S2)
 #   - structure goldens (ids / texts / visibility), see docs/project-memory.md
 on:
   pull_request:
+  push:
+    branches: [main, test/s2-guardrails]
   workflow_dispatch:
 
 concurrency:
