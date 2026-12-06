@@ -1,0 +1,71 @@
+/* S3a — moved verbatim from index.html <style id="v3241-reference-hub-depth-composition"> (v3.24.3 hub depth composition).
+   Pure move: cascade position is preserved by the <link> that
+   replaced this block. Keep rules in source order. */
+
+/* v3.24.3 — Larger 2x transparent side icons, crisp house, plus centered 2.5D gate:
+   one centered citadel, floating labels,
+   and a raised circular navigation dock. */
+body.hub-art-active .mainstage{background:#74c9ef!important}
+.art-hub{background:#74c9ef!important;color:#fff!important}
+.art-hub::before,.art-hub::after{display:none!important;background:none!important;box-shadow:none!important}
+.hv-parallax{inset:0!important;z-index:0!important;background:#74c9ef!important}
+.hv-parallax-layer.hv-daylight-base{display:block!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:50% 50%!important;transform:translate3d(calc(var(--hub-px,0px)*-.08),calc(var(--hub-py,0px)*-.06),0) scale(1.015)!important;filter:saturate(1.04) brightness(1.03) contrast(1.01)!important}
+.hub-architecture{display:none!important}
+
+/* 2.5D foreground: a separate centered gate/stair layer sits close to the
+   camera, creating real occlusion and contact depth without becoming a frame. */
+.hub-foreground-depth{position:absolute!important;z-index:3!important;left:50%!important;bottom:0!important;width:100%!important;height:57%!important;transform:perspective(900px) rotateX(.8deg) translateX(-50%) translate3d(calc(var(--hub-px,0px)*.18),calc(var(--hub-py,0px)*.12),0)!important;transform-origin:50% 100%!important;object-fit:contain!important;object-position:center bottom!important;pointer-events:none!important;user-select:none!important;-webkit-user-drag:none!important;opacity:.985!important;filter:drop-shadow(0 18px 13px rgba(5,24,24,.44)) saturate(1.04) brightness(1.03)!important;will-change:transform;transition:transform .35s cubic-bezier(.2,.75,.2,1)!important}
+
+/* Reference-style player and resource capsules: compact, dark, and readable. */
+.art-top{left:3%!important;right:3%!important;top:2.1%!important;z-index:20!important;gap:7px!important;align-items:flex-start!important}
+.art-player{padding:5px 8px!important;border:1px solid rgba(255,236,171,.62)!important;border-radius:13px!important;background:linear-gradient(180deg,rgba(18,29,37,.80),rgba(10,19,25,.62))!important;box-shadow:0 4px 14px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.16)!important}
+.art-avatar{width:37px!important;height:37px!important}
+.art-playercopy b{color:#fff1c3!important;text-shadow:0 2px 3px rgba(0,0,0,.82)!important}
+.art-playercopy small{color:#d7e8e7!important;text-shadow:0 1px 2px #000!important}
+.art-power{color:#ffd36a!important;text-shadow:0 1px 2px #000!important}
+.art-resources{gap:5px!important;margin-left:auto!important}
+.art-res{min-height:0!important;padding:5px 7px!important;border:1px solid rgba(255,226,146,.54)!important;border-radius:10px!important;background:linear-gradient(180deg,rgba(17,29,36,.80),rgba(8,17,22,.66))!important;color:#fff4cb!important;box-shadow:0 4px 12px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.12)!important;text-shadow:0 1px 2px #000!important}
+.art-res-plus{width:15px!important;height:15px!important;margin-left:1px!important;border-color:#e3b45a!important;background:linear-gradient(180deg,#fff1a8,#d7962e)!important;color:#56350c!important;box-shadow:inset 0 1px rgba(255,255,255,.85),0 2px 0 rgba(67,37,7,.55)!important}
+
+/* Side actions follow the reference's large, transparent object icons. */
+.art-side{z-index:12!important;top:19%!important;bottom:27%!important;width:auto!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:6px!important;padding:0!important;background:none!important;box-shadow:none!important;pointer-events:none!important}
+.art-side.left{left:2.4%!important}.art-side.right{right:2.4%!important}
+.art-label-action{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:2px!important;width:78px!important;max-width:25vw!important;min-height:76px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;cursor:pointer;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .1s ease,filter .12s ease!important}
+.art-side.right .art-label-action{align-self:flex-end!important;padding:0!important}
+.art-label-icon{position:relative!important;flex:0 0 57px!important;width:57px!important;height:57px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;transition:transform .08s ease,filter .1s ease!important}
+.art-label-icon img{width:57px!important;height:57px!important;object-fit:contain!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:saturate(1.02) contrast(1.06) brightness(1.08) drop-shadow(0 5px 4px rgba(10,30,28,.78))!important}
+.art-label-text{display:block!important;min-width:0!important;font:900 10px/1 system-ui,-apple-system,sans-serif!important;color:#fff6d2!important;text-shadow:0 2px 3px rgba(0,0,0,.96),0 0 7px rgba(0,0,0,.72)!important;white-space:nowrap!important}
+.art-label-action .art-badge{right:-7px!important;top:-7px!important;z-index:4!important}
+.art-label-action .hv-tap-ring{left:14px!important;top:50%!important;width:38px!important;height:38px!important}
+.art-label-action:hover{filter:brightness(1.16)!important;transform:translateY(-2px)!important}.art-label-action:active{transform:translateY(2px) scale(.96)!important;background:transparent!important;box-shadow:none!important}.art-label-action:active .art-label-icon{transform:scale(.9)!important;filter:brightness(.9)!important}.art-label-action:focus-visible{outline:2px solid #ffe078!important;outline-offset:2px}
+.art-label-action.is-confirmed .art-label-icon{animation:hvLabelConfirm 180ms cubic-bezier(.2,.85,.2,1) both!important}@keyframes hvLabelConfirm{0%{transform:scale(.9)}65%{transform:scale(1.06)}100%{transform:scale(1)}}
+.art-label-action.is-locked{opacity:.84!important}
+
+/* Location labels sit over the central building rather than floating as art cards. */
+.art-center-links{left:22%!important;right:22%!important;top:30%!important;height:43%!important;z-index:11!important;pointer-events:none!important}
+.art-center-links .art-landmark{pointer-events:auto!important;display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important;width:max-content!important;padding:4px 8px!important;border:1px solid rgba(255,231,161,.35)!important;border-radius:10px!important;background:linear-gradient(180deg,rgba(17,28,35,.82),rgba(10,17,22,.63))!important;color:#fff4cf!important;box-shadow:0 3px 0 rgba(5,10,13,.36),0 6px 13px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.12)!important;font:900 9px/1 system-ui,-apple-system,sans-serif!important;text-shadow:0 2px 3px rgba(0,0,0,.9)!important}
+.art-center-links .art-landmark img{width:26px!important;height:26px!important;object-fit:contain!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:saturate(.9) brightness(1.16) drop-shadow(0 2px 2px rgba(0,0,0,.7))!important}
+.art-center-links .art-landmark .label{color:#fff4cf!important;text-shadow:0 2px 3px #000!important;font:900 9px/1 system-ui,-apple-system,sans-serif!important}
+.art-center-links .art-landmark::before,.art-center-links .art-landmark::after{display:none!important}
+.art-center-links .art-landmark.shop{left:0!important;right:auto!important;top:9%!important;bottom:auto!important;height:auto!important}.art-center-links .art-landmark.arena{left:auto!important;right:0!important;top:29%!important;bottom:auto!important;height:auto!important}.art-center-links .art-landmark.summon{left:7%!important;right:auto!important;top:auto!important;bottom:7%!important;height:auto!important}
+
+/* The reference has a raised five-button circular dock on a soft dark tray. */
+.art-dock{left:0!important;right:0!important;bottom:0!important;height:16.5%!important;min-height:112px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;align-items:start!important;gap:3px!important;padding:10px 4% 8px!important;border:0!important;border-top:1px solid rgba(255,223,155,.46)!important;border-radius:0!important;background:linear-gradient(180deg,rgba(45,32,29,.91),rgba(30,21,21,.98) 44%,rgba(19,16,19,1) 100%)!important;box-shadow:0 -8px 20px rgba(10,19,18,.28)!important;backdrop-filter:none!important;z-index:16!important}
+.art-dock .art-action{position:relative!important;justify-self:center!important;align-self:start!important;width:min(64px,100%)!important;height:64px!important;min-height:64px!important;padding:4px 1px 0!important;border:2px solid rgba(255,220,135,.58)!important;border-radius:50%!important;background:radial-gradient(circle at 50% 28%,rgba(147,101,54,.96),rgba(69,45,34,.96) 59%,rgba(33,23,22,.98) 100%)!important;box-shadow:inset 0 2px rgba(255,244,199,.24),0 5px 0 #2d1a12,0 8px 13px rgba(0,0,0,.48)!important;gap:0!important;overflow:visible!important;transition:transform .1s ease,filter .12s ease!important}
+.art-dock .art-action img{width:51px!important;height:51px!important;object-fit:contain!important;border:0!important;border-radius:50%!important;background:transparent!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.72)) saturate(1.08)!important}
+.art-dock .art-action .label{position:absolute!important;left:50%!important;top:68px!important;transform:translateX(-50%)!important;min-width:70px!important;color:#fff0b8!important;font:900 8.5px/1 system-ui,-apple-system,sans-serif!important;text-align:center!important;text-shadow:0 2px 3px #000!important;white-space:nowrap!important}
+.art-dock .art-action:hover{transform:translateY(-2px)!important;filter:brightness(1.12)!important}.art-dock .art-action:active{transform:translateY(3px) scale(.93)!important;box-shadow:inset 0 1px rgba(255,244,199,.18),0 2px 0 #2d1a12,0 4px 8px rgba(0,0,0,.38)!important}.art-dock .art-action.active{border-color:#ffd975!important;background:radial-gradient(circle at 50% 28%,#c68a3f,#6a4528 60%,#33231e 100%)!important;box-shadow:inset 0 2px rgba(255,245,198,.4),0 5px 0 #5c3414,0 0 18px rgba(255,191,55,.4),0 8px 13px rgba(0,0,0,.5)!important}.art-dock .art-action.active img{filter:drop-shadow(0 0 7px rgba(255,207,95,.95)) saturate(1.16) brightness(1.1)!important}.art-dock .art-action.active .label{color:#ffe8a0!important}
+.art-version{display:none!important}.art-quest{display:none!important}
+
+@media(max-width:430px){
+  .art-top{left:2.5%!important;right:2.5%!important;gap:4px!important}.art-player{padding:4px 6px!important}.art-avatar{width:33px!important;height:33px!important}.art-playercopy b{max-width:82px!important;font-size:10px!important}.art-playercopy small{font-size:7px!important}.art-power{font-size:8.5px!important}.art-resources{gap:3px!important}.art-res{padding:4px 5px!important;font-size:8px!important}.art-res .res-icon{width:15px!important;height:15px!important}.art-res .res-icon-energy{height:16px!important}.art-res-plus{width:14px!important;height:14px!important;font-size:12px!important}
+  .art-side{top:20%!important;bottom:28%!important}.art-side.left{left:1.8%!important}.art-side.right{right:1.8%!important}.art-label-action{width:72px!important;max-width:25vw!important;min-height:70px!important}.art-label-icon{width:52px!important;height:52px!important;flex-basis:52px!important}.art-label-icon img{width:52px!important;height:52px!important}.art-label-text{font-size:8.5px!important}.art-label-action .art-badge{right:-5px!important;top:-6px!important}
+  .art-center-links{left:22%!important;right:22%!important;top:32%!important;height:40%!important}.art-center-links .art-landmark{padding:3px 6px!important;font-size:8px!important}.art-center-links .art-landmark img{width:17px!important;height:17px!important}.art-center-links .art-landmark .label{font-size:8px!important}
+  .hub-foreground-depth{height:53%!important;transform:perspective(900px) rotateX(.6deg) translateX(-50%) translate3d(calc(var(--hub-px,0px)*.12),calc(var(--hub-py,0px)*.08),0)!important}
+  .art-dock{height:17.5%!important;min-height:106px!important;padding:8px 2% 7px!important;gap:1px!important}.art-dock .art-action{width:min(59px,100%)!important;height:59px!important;min-height:59px!important}.art-dock .art-action img{width:46px!important;height:46px!important}.art-dock .art-action .label{top:62px!important;min-width:63px!important;font-size:7.7px!important}
+}
+@media(min-width:760px){
+  .art-side{left:auto!important;right:auto!important}.art-side.left{left:3.2%!important}.art-side.right{right:3.2%!important}.art-label-action{width:88px!important;min-height:82px!important}.art-label-icon{width:64px!important;height:64px!important;flex-basis:64px!important}.art-label-icon img{width:64px!important;height:64px!important}.art-label-text{font-size:10.5px!important}.art-dock{height:16%!important;min-height:118px!important;padding-left:8%!important;padding-right:8%!important}.art-dock .art-action{width:72px!important;height:72px!important;min-height:72px!important}.art-dock .art-action img{width:58px!important;height:58px!important}.art-dock .art-action .label{top:77px!important;font-size:9.5px!important}
+  .hub-foreground-depth{height:60%!important}
+}
+@media(prefers-reduced-motion:reduce){.hv-parallax-layer.hv-daylight-base{transform:scale(1.015)!important}.hub-foreground-depth{transform:perspective(900px) rotateX(.8deg) translateX(-50%)!important;transition:none!important}}

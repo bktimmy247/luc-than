@@ -31,6 +31,13 @@ for (const entry of entries) {
   else { mkdirSync(join(dest, '..'), { recursive: true }); copyFileSync(src, dest); }
 }
 
+// S3a: the hub stylesheet is a real file now (src/ui/styles/*.css), linked from
+// index.html at the exact position of the <style> blocks it replaced. Copy it
+// before the patch owners run so dist always ships what the <link> points at.
+if (existsSync(join(root, 'src/ui/styles'))) {
+  cpSync(join(root, 'src/ui/styles'), join(out, 'styles'), { recursive: true });
+}
+
 const {buildOwnerRefreshAssets,installOwnerRefresh}=await import('./owner-refresh-20261018.mjs');
 await buildOwnerRefreshAssets(root);
 
