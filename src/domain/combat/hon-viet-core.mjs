@@ -819,7 +819,6 @@ const moduleShim = { exports: {} };
     const livingAllies = allies.filter((unit) => unit.hp > 0);
     const livingEnemies = enemies.filter((unit) => unit.hp > 0);
     const weakestAlly = lowestHealth(livingAllies);
-    const weakestEnemy = lowestHealth(livingEnemies);
     const preferredEnemy = preferredOppositeTarget(actor, livingEnemies);
     const canUltimate = actor.energy >= ACTION_COSTS.ultimate;
     const canSkill = actor.energy >= ACTION_COSTS.skill;

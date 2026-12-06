@@ -54,9 +54,6 @@
     return DATA?.heroes?.[id]?.name || id || '?';
   }
 
-  function heroCol(id) {
-    return DATA?.heroes?.[id]?.col || '#8d672e';
-  }
 
   function deliver(result) {
     (result.toasts || []).forEach(t => toast?.(t));

@@ -279,18 +279,6 @@ function authoredBodyFrame(def,m,elapsed){
  }
  return m.kind==='basic'&&Number.isInteger(last)?Math.min(frame,last):frame;
 }
-// A melee hero walks up to the target BEFORE acting, the way Đinh Lỗi does: the anchor sits one formation gap in
-// front of the target (the spacing between two teammates), so the body reads as standing face to face with it.
-function authoredTeamSpacing(u){
- // One formation gap: the typical horizontal distance between two teammates. Teammates stacked in the same column
- // give a ~0 gap, so only real column steps count (and the median keeps one odd pair from skewing it).
- const list=(typeof state!=='undefined'&&Array.isArray(state.units))?state.units:[];
- const steps=[];
- for(const m of list){if(m===u||m.team!==u.team||!Number.isFinite(m.x))continue;const d=Math.abs(m.x-u.x);if(d>24)steps.push(d);}
- if(!steps.length)return Math.max(96,(typeof WORLD!=='undefined'?WORLD.width:600)*0.12);
- steps.sort((a,b)=>a-b);
- return steps[Math.floor(steps.length/2)];
-}
 function authoredMeleeAnchor(actor,target,lunge={}){
  // Owner 2026-10-23 (Hồng Thương reference): standing exactly ON the enemy hides the whole animation, so she
  // stops one shoulder-width to the side — beside the victim, not inside it.
@@ -1125,7 +1113,6 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     actor.x=info.blink.origin.x;actor.y=info.blink.origin.y;info.blink.returned=true;info.blink.returnedAt=performance.now();
     // Target-side afterimage stays behind: the idle silhouette, 1100 ms (600 held). Same flat purple plate and
     // exact body geometry as the origin ghost, so it never reads as a wide attack smear.
-    const idleClip=def.clips.idle;
     authoredPushGhost(actor,{x:info.blink.anchor.x,y:info.blink.anchor.y,at:info.blink.returnedAt,ms:info.blink.afterimageMs,holdMs:info.blink.afterimageHoldMs,
      kind:'idle',frame:0,dirX:(info.blink.anchor.x>=info.blink.origin.x?1:-1),scale:authoredScale(actor),tint:info.blink.tint,alpha:Number(info.blink.alpha)||0.65});
    }

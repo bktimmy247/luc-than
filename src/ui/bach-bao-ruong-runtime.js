@@ -54,7 +54,6 @@
     { id: 'supreme', pts: 1500, supreme: 1, name: 'Rương Chí Bảo' },
     { id: 'ssr40', pts: 3000, sh_ssr: 40, name: '40 mảnh S+' }
   ];
-  const UNLOCK_AT = { b: 10, a: 20, s: 30, ss: 50, ssr: 50 };
   const SO_IC = '<img class="hv-so-ic" src="assets/ui/festival/bbr/so.png" alt="sò">';
 
   function st() {

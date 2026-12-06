@@ -312,7 +312,6 @@
     return result;
   };
 
-  const baseSpin = typeof spinBachBaoCore === 'function' ? spinBachBaoCore : null;
   spinBachBaoCore = function honVietSpinCore() {
     if (typeof refreshStamina === 'function') refreshStamina();
     const result = prepareSpin(P, openArgs());
@@ -325,7 +324,6 @@
     return { ok: true, idx: result.idx, msg: result.msg, z: result.slot };
   };
 
-  const baseAnim = typeof spinBachBaoAnimated === 'function' ? spinBachBaoAnimated : null;
   spinBachBaoAnimated = function honVietSpinBachBaoAnimated() {
     return honVietSpinAnimated();
   };
