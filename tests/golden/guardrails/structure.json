@@ -169,9 +169,7 @@
     "chat": {
       "count": 1,
       "visible": 1,
-      "texts": [
-        "Thế giớiKhaos: Chợ Đêm hôm nay có món ngon, đi lẹ kẻo hết. Thế giớiThạch Quyền: "
-      ],
+      "texts": [],
       "attrs": [
         {
           "id": "hvHubChat"

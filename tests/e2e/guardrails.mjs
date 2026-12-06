@@ -316,7 +316,7 @@ async function main() {
     ] }
   };
   // Texts that change every frame are asserted for presence only.
-  const NO_TEXT = new Set(['phase', 'status', 'objective', 'chat', 'who', 'canvas']);
+  const NO_TEXT = new Set(['chat']); // rotating NPC chat text is not deterministic
   const snapExpr = (items, frame) => {
     const fn = `(()=>{
       const items=${JSON.stringify(items)};
@@ -325,7 +325,7 @@ async function main() {
         let nodes=[]; try{nodes=[...document.querySelectorAll(sel)];}catch(e){}
         const vis=nodes.filter(el=>{const r=el.getBoundingClientRect();const cs=getComputedStyle(el);return r.width>0&&r.height>0&&cs.visibility!=='hidden'&&cs.display!=='none'&&+cs.opacity>0;});
         const entry={count:nodes.length,visible:vis.length,texts:[]};
-        if(nodes.length&&nodes.length<=8){
+        if(nodes.length&&nodes.length<=8&&!${JSON.stringify([...NO_TEXT])}.includes(key)){
           entry.texts=nodes.map(el=>(el.innerText||el.textContent||'').replace(/\\s+/g,' ').trim().slice(0,80));
         }
         const attrs=nodes.slice(0,8).map(el=>{const o={};for(const a of ['id','data-cm-ch','data-action','data-art-go','data-result-action','aria-label']){if(el.hasAttribute&&el.hasAttribute(a))o[a]=el.getAttribute(a).replace(/\\s+/g,' ').slice(0,60);}return o;});
