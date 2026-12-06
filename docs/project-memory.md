@@ -1,3 +1,40 @@
+# An Bá Đạo (repo `bktimmy247/luc-than`) — project memory
+
+## Mục tiêu
+Game web mobile-first (portrait 390×844), tên hiển thị **"AN Bá Đạo"** (chuỗi title giữ nguyên chính xác).
+Một file `index.html` là shell + toàn bộ màn hình; `battle.html` là trang trận chạy trong iframe.
+`main` tự deploy lên Vercel (`vercel.json`: build `npm run build`, output `dist`, rewrite `/battle → /battle.html`).
+
+## Kế hoạch 6 giai đoạn (tái cấu trúc)
+| GĐ | Nội dung | Trạng thái |
+|----|----------|-----------|
+| **S1** | Xoá code chết an toàn (asset, JS decl, tàn dư màn trận cũ, hub cũ) — không đổi hành vi | **đang ở PR `chore/s1-remove-dead-code`** |
+| S2 | Guardrails: budget bundle, golden 390×844, test khoá thứ tự patch script | chưa |
+| S3 | Đưa CSS ra khỏi `index.html` (esbuild → `app.css`) | chưa |
+| S4 | `battle.html` thành output (ES modules, bỏ ~66 patch script) | chưa |
+| S5 | `index.html` thành template shell, tách `src/ui/screens/<name>/` | chưa |
+| S6 | Bỏ hẳn pipeline patch string, `build-static.mjs` chỉ copy + validate | chưa |
+
+Quy ước: mỗi giai đoạn một PR nhỏ, ship được, revert được; verify = build + full test + e2e + smoke 390×844.
+
+## Quyết định đã chốt
+- **Nguồn sự thật**: `src/**` + `index.html`/`battle.html` ở root; `dist/` chỉ là output. Không sửa tay `dist/`.
+- **Anchor build**: giữ nguyên pipeline patch string cho tới S6; script patch phải throw khi mất anchor.
+- **Save key**: `an_ba_dao_save_v1`, có migration từ `mong_gioi_save_v1` (PR #488). Không đổi tên/không đổi shape nếu thiếu migration + test.
+- **Viewport chuẩn**: portrait 390×844; atlas budget cho điện thoại phải giữ.
+- **Deploy**: merge vào `main` là auto-deploy Vercel; chỉ merge khi owner duyệt.
+- **Tên game**: chuỗi title phải đúng "AN Bá Đạo".
+
+## Baseline test fail đã biết (CI, 19 tên — không tính là hồi quy)
+`battle low memory patch…`, `dinh loi enemy projectile…`, `dinh loi shows only newly added shield…`,
+`final installer composes…`, 3 test `legacy authored browser qa …`, `missing or duplicate final readiness owner…`,
+`new ultimate sfx routes…`, 5 test `Đình Lôi …` (action choreography / basic targets / binds fourteen / gameplay grants / mobile policy),
+`real legacy resolver gives skill guard…`, `replacement plan covers six states…`,
+`tich-dao result uses authored identity…`, `tich-dao visible page…`, `unblocked skills preserve floor…`.
+Nguồn: `C:\lt\pr487-vs-main-fails.txt` (PR #487 vs main, SAME=19, NEW=0).
+
+---
+
 ## 2026-10-26 — SFX tướng: 2 lỗi làm owner nghe sai tiếng (đã sửa, PR #376/#377 merged)
 
 Đổi tiếng đòn thường Lăng Vân theo lựa chọn của owner (nhịp 1–2 `cy_bzwy_c`, nhịp 3 `tm_dcg_c` = số 23 trong 181 tiếng kho Kiếm Thế). Hai lỗi thật, đều không nằm ở deploy:
