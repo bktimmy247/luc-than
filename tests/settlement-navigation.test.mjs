@@ -24,7 +24,8 @@ test('R08 build installs the battle protocol after the transaction contract', ()
 test('battle bridge protocol annotates every parent message and remains syntactically valid', () => {
   const battle = read('../dist/battle.html');
   const messageCount = (battle.match(/parent\.postMessage\(\{/g) || []).length;
-  assert.ok(messageCount >= 8);
+  // Lobby trận (6 lượt postMessage) đã bị xoá cùng sảnh trận, nên chỉ còn các điểm bắn thực sự của trận.
+  assert.ok(messageCount >= 1);
   // b3a359a added the shared postToHonVietHost helper: its `const message =
   // {schema:"hon-viet-battle/v1",...}` is an annotated schema that posts through
   // one parent.postMessage(message, '*') call, so it is counted separately.

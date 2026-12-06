@@ -5,11 +5,12 @@ import { readFile } from 'node:fs/promises';
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const builtHtml = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
 
-test('campaign exposes one current mission instead of a chapter selector', () => {
-  const activeOverride = html.slice(html.indexOf('<script id="v3238-reference-campaign-render">'));
-  assert.match(html, /className='chrow continuous-mission-card'/);
-  assert.match(html, /TIẾP TỤC CHINH CHIẾN/);
-  assert.doesNotMatch(activeOverride, /DATA\.chapters\.forEach\(ch=>\{/);
+test('campaign opens the Giang Ho Do map and no longer paints the old mission card', () => {
+  assert.doesNotMatch(html, /continuous-mission-card/);
+  assert.doesNotMatch(html, /TI\u1ebeP T\u1ee4C CHINH CHI\u1ebeN/);
+  assert.doesNotMatch(html, /id="chList"/);
+  assert.match(html, /function renderCampaign\(\)\{ if\(typeof window!=='undefined'&&window\.HonVietCampMap/);
+  assert.match(builtHtml, /HonVietCampMap/);
 });
 
 test('Victory choice gates campaign continuation after a win', () => {
@@ -27,8 +28,7 @@ test('campaign retains independent battles and the 15-round rule', () => {
 
 test('loss stops the chain and exposes recovery routes', () => {
   assert.match(html, /if\(!win\)\{ navTo\('campaign'\)/);
-  assert.match(html, /Đổi đội hình/);
-  assert.match(html, /Tăng lực chiến/);
+  assert.match(html, /navTo\('campaign'\); toast\('Ch\u01b0a v\u01b0\u1ee3t qua · có thể thử lại hoặc chỉnh đội hình\.'\)/);
 });
 
 

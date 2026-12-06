@@ -8,7 +8,7 @@ Một file `index.html` là shell + toàn bộ màn hình; `battle.html` là tra
 ## Kế hoạch 6 giai đoạn (tái cấu trúc)
 | GĐ | Nội dung | Trạng thái |
 |----|----------|-----------|
-| **S1** | Xoá code chết an toàn (asset, JS decl, tàn dư màn trận cũ, hub cũ) — không đổi hành vi | **đang ở PR `chore/s1-remove-dead-code`** |
+| **S1** | Xoá code chết an toàn (asset, JS decl, tàn dư màn trận cũ, hub cũ) — không đổi hành vi | **đã merge #491 (`e2b76720`)** |
 | S2 | Guardrails: budget bundle, golden 390×844, test khoá thứ tự patch script | chưa |
 | S3 | Đưa CSS ra khỏi `index.html` (esbuild → `app.css`) | chưa |
 | S4 | `battle.html` thành output (ES modules, bỏ ~66 patch script) | chưa |
@@ -567,6 +567,12 @@ Main `4deed0e`, PR #29 squash-merge. Domain summon + lacquer đã trên producti
 ## 11/09/2026 — TKT-0028 Gọi Mộng REVIEW
 
 Domain `src/domain/summon/summon-pull.mjs` owns pull/pity/spark. Runtime wraps `doSummon` / `renderSummon` / `sparkSelectHero`, không thêm `data-art-go="summon"`. Pull qua `hvRunCommittedTransaction`. Build: `scripts/summon-runtime-v1.mjs` sau shop. Không đổi tỉ lệ/pity.
+
+## 2026-12-06 — S1 merged + xoá hẳn màn cũ (PR `fix/remove-last-old-screens`)
+
+- **#491 `chore/s1-remove-dead-code` đã squash-merge** vào main `e2b76720` (asset 46 file ~56.6 MB, 17 khai báo JS, `SCREENS.battle`, thân `renderHub` cũ). Trước khi merge phải thêm lại 2 dòng chú thích `// A melee hero walks…` trong `src/runtime/authored-hero.js`: 2 test (`tests/tho-a.test.mjs`, `tests/hoa-tinh-lan-ultimate-frames.test.mjs`) cắt file theo đúng mốc chú thích đó, xoá đi thì slice chạy tới cuối file và nổ `window is not defined`. Sau khi thêm lại: CI 19 fail = đúng baseline `C:\lt\pr487-vs-main-fails.txt`, 0 tên mới.
+- **PR này (draft):** xoá hẳn thẻ campaign cũ "⚔ TIẾP TỤC CHINH CHIẾN" — `renderCampaign` cũ (dựng `#chList`, `#worldMap`, reference/mode-intro markup) + 2 block CSS/JS `v3238-reference-campaign-*` / `v3244-continuous-campaign-style`. `renderCampaign` giờ chỉ gọi `window.HonVietCampMap.show()` nên mọi đường vào Chinh chiến (nav, nút về từ kết quả trận, `showRetry`) đều mở Giang Hồ Đồ; không còn màn dự phòng nào để lộ thẻ cũ. `tests/campaign-flow.test.mjs` đổi sang khoá hành vi mới.
+- **Còn lại của PR (chưa làm):** giao diện sảnh trận trong `battle.html` (`#introPanel`, `#reserveDeck`, các panel Đội hình ra trận / Viện tướng / Build / Chiến thuật / Đọc đội địch / Preset) — cần tách `beginBattle` khỏi `#startBattle`, chuyển roster sang state JS, xoá CSS/render code, cho battle.html mở trực tiếp vẫn auto-start.
 
 ## 11/09/2026 — TKT-0027 Chợ Mộng LIVE
 
