@@ -90,9 +90,6 @@
     return '+🪙 ' + it.qty + ' vàng';
   }
 
-  function stallCost(it) {
-    return it.gold ? ('🪙 ' + fmt(it.gold)) : ('💎 ' + fmt(it.gems));
-  }
 
   const SRC = {
     shop: { name: 'Chợ Lục Châu', go: 'shop' },

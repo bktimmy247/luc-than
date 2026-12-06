@@ -19,11 +19,6 @@ export const BACH_DIEN_ACTION_ALIASES = Object.freeze({
   ult: 'ultimate'
 });
 
-const PACK_FPS = 30;
-const PACK_FRAMES = 94;
-const PACK_MS = 1000 / PACK_FPS;
-const PACK_DURATION_MS = 3133.333;
-
 export const BACH_DIEN_TIMELINE = Object.freeze({
   atk: Object.freeze({
     character: Object.freeze({

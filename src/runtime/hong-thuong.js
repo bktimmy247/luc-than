@@ -214,7 +214,6 @@ function drawHongThuongHero(ctx,u,time){
  // Owner 2026-10-26: lúc ở trên cao thì chếch người xuống theo hướng địch.
  let tilt=0;
  if(active&&info.action==='ultimate'&&info.ultHover&&key==='ult-cluster'){
-  const segsN=info.segments||[];const segN=segsN.find(x=>elapsed>=x.start&&elapsed<x.start+x.dur);
   // Owner 2026-10-26 (chốt): KHÔNG nghiêng nữa — giữ dáng ngang y như khi đứng dưới đất.
   tilt=0;
  }
@@ -277,94 +276,8 @@ const hvUltFx = { rings: [], waves: [], embers: [], startedAt: 0, battleId: null
 if (typeof window !== 'undefined') window.HvUltFx = hvUltFx; // QA
 function hvUltFxReset() { hvUltFx.rings.length = 0; hvUltFx.waves.length = 0; hvUltFx.embers.length = 0; hvUltFx.startedAt = 0; hvUltFx.battleId = null; hvUltFx.tier = 0; }
 
-// Một đợt đánh: vòng vàng dưới chân mục tiêu + sóng lửa lan ra + tàn lửa bay lên. tier 0..2 càng cao càng lớn.
-function hvUltFxWave(x, y, tier) {
-  let t = Math.max(0, Math.min(2, tier | 0));
-  const now = performance.now();
-  hvUltFx.battleId = state.battleId;
-  hvUltFx.tier = Math.max(hvUltFx.tier, t);
-  // Owner 2026-10-26: càng về sau càng mạnh (tăng theo tiến trình cả đợt, không chỉ theo nhịp).
-  const boost = Math.min(1.2, hvUltFx.stage * 0.22);
-  t = Math.max(0, Math.min(2, t + (hvUltFx.stage >= 4 ? 1 : 0)));
-  hvUltFx.rings.push({ x, y, startedAt: now, scale: (1 + t * 0.45) * (1 + boost), life: 600 + t * 220 });
-  hvUltFx.waves.push({ x, y, startedAt: now, scale: (1 + t * 0.6) * (1 + boost), life: 520 + t * 260, tier: t });
-  const count = Math.round((10 + t * 10) * (1 + boost));
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2, r = 12 + Math.random() * 46;
-    hvUltFx.embers.push({
-      x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.5,
-      vx: (Math.random() - 0.5) * 0.05, vy: -0.06 - Math.random() * 0.09,
-      startedAt: now, life: 620 + Math.random() * 520, size: 1.6 + Math.random() * 2.6 + t
-    });
-  }
-}
 
-function unit0X(v){const u=getUnit(v&&v.id);return u?u.x:(v&&v.x)||0;}
-function unit0Y(v){const u=getUnit(v&&v.id);return u?(u.y-60):((v&&v.y)||0)-60;}
-function hvUltFxCrescent(x, y, tier) {
-  hvUltFx.waves.push({ x, y, startedAt: performance.now(), scale: 2.1, life: 460, tier: 2, crescent: true });
-  hvUltFx.battleId = state.battleId;
-}
 
-function drawHvUltFx(ctx, time) {
-  if (hvUltFx.battleId !== state.battleId) return;
-  const now = performance.now();
-  // 1. vòng vàng dưới chân
-  for (let i = hvUltFx.rings.length - 1; i >= 0; i--) {
-    const r = hvUltFx.rings[i], p = (now - r.startedAt) / r.life;
-    if (p >= 1) { hvUltFx.rings.splice(i, 1); continue; }
-    const rad = (18 + 54 * p) * r.scale;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.strokeStyle = 'rgba(255,206,96,' + (0.85 * (1 - p)).toFixed(3) + ')';
-    ctx.lineWidth = 3 + 4 * (1 - p);
-    ctx.beginPath(); ctx.ellipse(r.x, r.y, rad, rad * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,120,50,' + (0.55 * (1 - p)).toFixed(3) + ')';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(r.x, r.y, rad * 1.18, rad * 0.5, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-  }
-  // 2. sóng lửa / vệt chém
-  for (let i = hvUltFx.waves.length - 1; i >= 0; i--) {
-    const w = hvUltFx.waves[i], p = (now - w.startedAt) / w.life;
-    if (p >= 1) { hvUltFx.waves.splice(i, 1); continue; }
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    if (w.crescent) {
-      ctx.translate(w.x, w.y);
-      ctx.rotate(-0.28);
-      const grad = ctx.createLinearGradient(-90, 0, 90, 0);
-      grad.addColorStop(0, 'rgba(255,150,40,0)');
-      grad.addColorStop(0.45, 'rgba(255,224,150,' + (0.85 * (1 - p)).toFixed(3) + ')');
-      grad.addColorStop(1, 'rgba(255,90,30,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 90 + 60 * p, 16 + 22 * p, 0, 0, Math.PI * 2);
-      ctx.fill();
-    } else {
-      const rad = (24 + 70 * p) * w.scale;
-      const alpha = 0.55 * (1 - p);
-      const g2 = ctx.createRadialGradient(w.x, w.y, rad * 0.3, w.x, w.y, rad);
-      g2.addColorStop(0, 'rgba(255,240,190,' + (alpha * 0.9).toFixed(3) + ')');
-      g2.addColorStop(0.5, 'rgba(255,140,40,' + (alpha * 0.6).toFixed(3) + ')');
-      g2.addColorStop(1, 'rgba(180,30,10,0)');
-      ctx.fillStyle = g2;
-      ctx.beginPath(); ctx.ellipse(w.x, w.y, rad, rad * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.restore();
-  }
-  // 3. tàn lửa bay lên
-  for (let i = hvUltFx.embers.length - 1; i >= 0; i--) {
-    const e = hvUltFx.embers[i], p = (now - e.startedAt) / e.life;
-    if (p >= 1) { hvUltFx.embers.splice(i, 1); continue; }
-    e.x += e.vx * 16; e.y += e.vy * 16; e.vy += 0.0016;
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.fillStyle = 'rgba(255,' + Math.round(150 + 90 * (1 - p)) + ',60,' + (0.8 * (1 - p)).toFixed(3) + ')';
-    ctx.beginPath(); ctx.arc(e.x, e.y, e.size * (1 - p * 0.5), 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-}
 
 function spawnHongThuongVfx(x,y,info,target,spread){hongThuongVfxImage('impact');
  const body=target?battleCharacterBody(target):null;
