@@ -75,6 +75,31 @@ Verify: guardrails ×2 = 38/38 (golden không đổi); pixel 390×844: hub 0 px,
 battle 0,61 % (vùng dưới mask HUD) < noise floor cùng build 5,42 % (battle animate/random) → không phải
 do CSS. Mojibake không đổi. Full test 0 tên mới.
 
+### S3b + S3d — hub còn sót + CSS từng màn (branch `refactor/s3bd-screen-css`, 2026-12-06)
+Bê **41.481 B** còn lại của khối design-system + 2 khối màn (1.770.954 → 1.729.731 B;
+`dist/index.html` −41.223 B):
+
+| Khối gốc | File mới | Bytes |
+|---|---|---|
+| `v2.9.3 LAYERED ART HUB` + `v2.73.4 hub IA cleanup` | `hub-art-layers.css` | 12.055 |
+| `v3.23.1 four-plane hub` (đuôi khối design-system) | `hub-parallax.css` | 1.186 |
+| `v2.9.4 campaign / expedition / arena` | `screens-campaign-arena.css` | 4.142 |
+| `v2.9.5 economy` + Kiếm Thế enhancement glow | `screens-economy-forge-shop.css` | 7.081 |
+| `<style id="v276-mode-overhaul">` | `screen-mode-overhaul.css` | 7.969 |
+| `<style id="v277-reward-progression-overhaul">` | `screen-reward-progression.css` | 9.049 |
+
+Sau slice này khối design-system 165 KB chỉ còn phần base (dòng 7–440 gốc: token, button, resbar, card,
+hero-detail, campaign, dock, story, summon, sảnh kiểu game). Đó là ứng viên **S3e** → `base.css`.
+
+**Kiểm chứng "pure move" mạnh hơn pixel:** với mỗi file, phần body (sau comment header) được so
+**substring với `git show HEAD:index.html`** → 6/6 `verbatim_in_HEAD=True`. Đây là bằng chứng byte-level,
+không phụ thuộc ảnh chụp.
+
+Verify: guardrails ×2 = 38/38; pixel: hub 0 px, map 0 px, result 0 px; battle 1,05 % (dưới mask HUD)
+< noise 5,42 %; **login không so được** (màn login có animation: 2 lần chụp cùng build lệch 10–22 %).
+Full test: 0 tên mới thật; 1 fail `battle-entry-autostart-audio` chỉ xuất hiện khi chạy 4 shard song song
+(hai test cùng ghi `dist`), chạy riêng thì PASS — nhớ chạy full suite tuần tự như CI.
+
 ## Baseline test fail đã biết (CI, 19 tên — không tính là hồi quy)
 `battle low memory patch…`, `dinh loi enemy projectile…`, `dinh loi shows only newly added shield…`,
 `final installer composes…`, 3 test `legacy authored browser qa …`, `missing or duplicate final readiness owner…`,
