@@ -53,6 +53,28 @@ Quy ước: mỗi giai đoạn một PR nhỏ, ship được, revert được; v
 - Test CSS thuần text trên `dist/index.html` sẽ **hỏng** khi CSS rời file: phải đổi sang đọc
   `src/ui/styles/*.css` hoặc kiểm bằng computed style (guardrails đã làm đúng cách sau).
 
+### S3c — shell/kit dùng chung ra file riêng (branch `refactor/s3c-shared-css`, 2026-12-06)
+Bê thêm **115.405 B** khỏi `index.html` (1.886.259 → 1.770.954 B; `dist/index.html` −115.305 B):
+
+| Khối gốc | File mới | Bytes |
+|---|---|---|
+| `<style id="v3235-reference-parity-ui">` | `kit-reference-parity.css` | 19.226 |
+| `<style id="v3236-interior-component-polish">` | `kit-interior-polish.css` | 5.997 |
+| run `/* ===== v2.73.2 PREMIUM UIUX FOUNDATION ===== */` trong khối design-system | `screen-bbr-wheel.css` | 90.182 |
+
+**Lưu ý tên gọi:** audit gọi run 90 KB là "premium foundation", nhưng nội dung thật là **bánh xe Bách Bảo
+Rương** (`.bbw-*`) + `.chapter-transition__asset` + `.art-dock{grid-template-columns:repeat(5,1fr)}`.
+Vì vậy file được đặt tên `screen-bbr-wheel.css`, không phải "kit".
+
+**Kỹ thuật mới (dùng cho S3b/S3d):** run nằm **giữa** một `<style>` lớn → cắt đôi khối:
+`…css trước</style><link …><style>css sau…`. Cascade không đổi vì link nằm đúng chỗ run cũ.
+Trước khi cắt phải xác định ranh giới bằng comment section (`/* ===== … ===== */`) và kiểm rule cuối
+kết thúc bằng `}` trước dòng comment kế tiếp.
+
+Verify: guardrails ×2 = 38/38 (golden không đổi); pixel 390×844: hub 0 px, map 0 px, result 0 px,
+battle 0,61 % (vùng dưới mask HUD) < noise floor cùng build 5,42 % (battle animate/random) → không phải
+do CSS. Mojibake không đổi. Full test 0 tên mới.
+
 ## Baseline test fail đã biết (CI, 19 tên — không tính là hồi quy)
 `battle low memory patch…`, `dinh loi enemy projectile…`, `dinh loi shows only newly added shield…`,
 `final installer composes…`, 3 test `legacy authored browser qa …`, `missing or duplicate final readiness owner…`,
