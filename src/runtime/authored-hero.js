@@ -279,6 +279,8 @@ function authoredBodyFrame(def,m,elapsed){
  }
  return m.kind==='basic'&&Number.isInteger(last)?Math.min(frame,last):frame;
 }
+// A melee hero walks up to the target BEFORE acting, the way Đinh Lỗi does: the anchor sits one formation gap in
+// front of the target (the spacing between two teammates), so the body reads as standing face to face with it.
 function authoredMeleeAnchor(actor,target,lunge={}){
  // Owner 2026-10-23 (Hồng Thương reference): standing exactly ON the enemy hides the whole animation, so she
  // stops one shoulder-width to the side — beside the victim, not inside it.
