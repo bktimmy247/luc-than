@@ -273,8 +273,6 @@ main { width: 100%; flex: 1; }
 
 .eyebrow { margin: 0 0 9px; color: var(--bronze-bright); font-size: 10px; font-weight: 800; letter-spacing: .17em; text-transform: uppercase; }
 .intro-panel h1, .result-panel h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; line-height: .98; text-transform: uppercase; letter-spacing: .05em; }
-.intro-panel h1 { font-size: clamp(32px, 4.5vw, 60px); text-shadow: 0 3px 0 rgba(0,0,0,.35); }
-.intro-panel h1 span { color: var(--bronze-bright); font-size: .63em; letter-spacing: .22em; }
 .intro-copy, .result-panel > p:not(.eyebrow) { max-width: 470px; margin: 15px auto 14px; color: #cfdbd1; font-size: 13px; line-height: 1.55; }
 .feature-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 17px; }
 .feature-pills span { padding: 5px 8px; border: 1px solid rgba(73,210,179,.27); color: #a9d8ca; background: rgba(73,210,179,.06); font-size: 9px; letter-spacing: .04em; border-radius: 999px; }
@@ -443,9 +441,7 @@ noscript { display: block; padding: 2rem; text-align: center; }
   .turn-order { top: 42px; gap: 3px; max-width: 92%; overflow: hidden; }
   .turn-token { width: 19px; height: 19px; font-size: 7px; }
   .turn-token:first-child { width: 24px; height: 24px; }
-  .intro-panel { top: 56%; padding: 22px 18px 18px; }
-  .intro-panel h1 { font-size: 32px; }
-  .intro-copy { font-size: 11px; line-height: 1.42; margin: 10px auto; }
+      .intro-copy { font-size: 11px; line-height: 1.42; margin: 10px auto; }
   .feature-pills { margin-bottom: 12px; }
   .feature-pills span { font-size: 7px; }
   .primary-button { min-height: 45px; font-size: 11px; }
@@ -518,104 +514,19 @@ noscript { display: block; padding: 2rem; text-align: center; }
 .action-key { width: 23px !important; height: 25px !important; font-size: 10px !important; }
 .action-button strong { font-size: 10px !important; }
 .game-viewport { max-height: none !important; }
-/* v1.1.2 pre-battle roster: toàn bộ tướng nằm dưới chiến trường và có thể cuộn/chọn. */
-.reserve-deck {
-  display: grid;
-  gap: 8px;
-  padding: 9px 12px 12px;
-  border-top: 1px solid rgba(215,170,87,.25);
-  border-bottom: 1px solid rgba(215,170,87,.2);
-  background: linear-gradient(180deg, rgba(5,25,22,.98), rgba(3,17,15,.99));
-}
-.reserve-deck[hidden] { display: none !important; }
-.reserve-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px; min-width:0; }
-.reserve-head strong { color:#e7c473; font-size:9px; letter-spacing:.1em; white-space:nowrap; }
-.reserve-head small { color:#8fa69e; font-size:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.reserve-slots { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
-.reserve-slot { min-width:0; min-height:38px; padding:5px 4px; border:1px solid rgba(215,170,87,.22); border-radius:7px; background:#0a2823; color:#b8cac3; cursor:pointer; }
-.reserve-slot b,.reserve-slot span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.reserve-slot b { color:#d9bd76; font-size:8px; }
-.reserve-slot span { margin-top:2px; font-size:8px; }
-.reserve-slot.is-active { border-color:#54d8b8; box-shadow:0 0 0 2px rgba(84,216,184,.1); background:#103c34; }
-.reserve-roster {
-  display:grid;
-  grid-auto-flow:column;
-  grid-template-rows:repeat(2,76px);
-  grid-auto-columns:82px;
-  gap:6px;
-  overflow-x:auto;
-  overflow-y:hidden;
-  overscroll-behavior-inline:contain;
-  scroll-snap-type:x proximity;
-  padding:1px 1px 4px;
-  scrollbar-width:thin;
-}
-.reserve-hero { scroll-snap-align:start; min-width:0; padding:5px 4px; border:1px solid rgba(255,255,255,.12); border-radius:8px; background:linear-gradient(180deg,color-mix(in srgb,var(--hero-color) 42%,#071c19),#061814); color:#d9e3df; cursor:pointer; }
-.reserve-hero .hero-thumb { width:30px; height:30px; display:grid; place-items:center; margin:0 auto 3px; border-radius:50%; border:1px solid rgba(231,196,115,.45); background:rgba(0,0,0,.25); color:#f1d58c; font:700 9px Georgia,serif; }
-.reserve-hero b,.reserve-hero small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.reserve-hero b { font-size:8px; }
-.reserve-hero small { margin-top:2px; color:#88a59c; font-size:6px; }
-.reserve-hero.is-selected { border-color:#56dfbd; box-shadow:0 0 0 2px rgba(86,223,189,.1); }
-.reserve-hero.is-used:not(.is-selected) { opacity:.42; }
-.reserve-hero:disabled { cursor:not-allowed; }
-.build-lab { border-top:1px solid rgba(215,170,87,.18); padding-top:7px; display:grid; gap:6px; }
-.build-lab-head { display:flex; align-items:center; justify-content:space-between; gap:8px; color:#d8c99f; font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
-.build-presets { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
-.build-preset { border:1px solid rgba(255,255,255,.12); background:#081c1a; color:#d9e3df; border-radius:8px; padding:7px 6px; text-align:left; cursor:pointer; }
-.build-preset.is-active { border-color:#e2bd68; box-shadow:inset 0 0 0 1px rgba(226,189,104,.28); background:#10231e; }
-.build-preset b { display:block; color:#f0d18a; font-size:11px; }
-.build-preset small { display:block; color:#9fb1a8; margin-top:2px; font-size:9px; line-height:1.25; }
-.build-detail { display:grid; grid-template-columns:1.1fr 1fr 1fr; gap:6px; font-size:9px; color:#b8c7c0; }
-.build-detail > span { background:rgba(255,255,255,.025); border:1px solid rgba(255,255,255,.08); border-radius:7px; padding:6px; min-width:0; }
-.build-detail b { display:block; color:#d9e3df; font-size:9.5px; margin-bottom:2px; }
 
 .battle-orders{margin:8px 0 0;padding:8px;border:1px solid rgba(241,207,122,.24);border-radius:9px;background:rgba(47,31,10,.58)}.battle-sequence{margin:0 0 7px;padding:6px 7px;border:1px solid rgba(120,210,188,.22);border-radius:7px;background:rgba(7,31,31,.34)}.battle-sequence-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.battle-sequence-head b{font-size:8px;color:#b9f1dd;letter-spacing:.08em}.battle-sequence-head span{font-size:7px;color:#d8eadf}.battle-sequence small{display:block;margin-top:3px;font-size:7px;line-height:1.3;color:#9eb9ae}.plan-recovery{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:6px}.plan-recovery.is-open{display:grid}.plan-recovery button{min-height:28px;padding:4px;border:1px solid rgba(126,224,194,.28);border-radius:6px;background:#12312b;color:#d9fff2;font-size:6.5px;font-weight:800;line-height:1.15;cursor:pointer}.plan-recovery button:disabled{opacity:.35;cursor:not-allowed}.plan-recovery button[data-plan-recovery="pivot"]{border-color:rgba(241,207,122,.26);background:#352811;color:#ffe8a5}.plan-branch{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px;padding-top:6px;border-top:1px solid rgba(241,207,122,.14)}.plan-branch.is-open{display:grid}.plan-branch button{min-height:31px;padding:4px 5px;border:1px solid rgba(104,183,255,.28);border-radius:6px;background:#102a3c;color:#d9f1ff;font-size:6.5px;font-weight:800;line-height:1.15;cursor:pointer}.plan-branch button small{display:block;margin-top:2px;color:#9fc9df;font-size:5.8px;font-weight:600}.plan-branch button:disabled{opacity:.35;cursor:not-allowed}.plan-feint{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:6px;padding-top:6px;border-top:1px dashed rgba(211,155,255,.22)}.plan-feint.is-open{display:grid}.plan-feint button{min-height:30px;padding:4px 5px;border:1px solid rgba(211,155,255,.32);border-radius:6px;background:#2c1938;color:#f3dcff;font-size:6.4px;font-weight:800;line-height:1.15;cursor:pointer}.plan-feint button small{display:block;margin-top:2px;color:#caa8dc;font-size:5.7px;font-weight:600}.plan-feint button:disabled{opacity:.35;cursor:not-allowed}@media(max-width:600px){.plan-recovery{grid-template-columns:1fr}.plan-recovery button{min-height:26px}.plan-branch{grid-template-columns:1fr}.plan-branch button{min-height:27px}.plan-feint{grid-template-columns:1fr}.plan-feint button{min-height:27px}}.battle-sequence.is-finish{border-color:rgba(241,207,122,.42);background:rgba(57,39,11,.35)}.battle-momentum{margin:0 0 7px;padding:6px;border:1px solid rgba(255,255,255,.08);border-radius:7px;background:rgba(0,0,0,.16)}.battle-momentum-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:7px;letter-spacing:.06em;color:#c7b892}.battle-momentum-head b{color:#f2e4c0;font-size:8px}.battle-momentum-track{position:relative;height:7px;margin-top:5px;border-radius:999px;overflow:hidden;background:linear-gradient(90deg,rgba(220,85,70,.55),rgba(255,255,255,.08) 49%,rgba(255,255,255,.08) 51%,rgba(72,208,173,.55))}.battle-momentum-track::after{content:'';position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.45)}.battle-momentum-pin{position:absolute;top:0;bottom:0;width:4px;border-radius:999px;background:#fff4cc;box-shadow:0 0 6px rgba(255,234,169,.8);transform:translateX(-50%);transition:left .22s ease}.momentum-break{width:100%;margin-top:6px;min-height:28px;border:1px solid rgba(241,207,122,.5);border-radius:6px;background:#3a2a10;color:#ffe8a5;font-size:8px;font-weight:800;letter-spacing:.07em;cursor:pointer}.momentum-break:disabled{opacity:.35;cursor:not-allowed}
 .combat-resource{margin:0 0 7px;padding:7px;border:1px solid rgba(126,224,194,.2);border-radius:7px;background:linear-gradient(180deg,rgba(9,35,31,.48),rgba(8,24,23,.38))}.combat-resource-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}.combat-resource-head b{font-size:8px;color:#9ff5dd;letter-spacing:.08em}.combat-resource-head span{font-size:8px;color:#f5e7c2}.combat-resource-track{height:6px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08);margin-bottom:6px}.combat-resource-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#55baa0,#c5ffe8);transition:width .2s ease}.combat-resource-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.combat-resource-action{min-height:31px;padding:4px 5px;border:1px solid rgba(126,224,194,.24);border-radius:6px;background:#12312b;color:#d9fff2;font-size:6.2px;font-weight:800;line-height:1.15;cursor:pointer}.combat-resource-action small{display:block;margin-top:2px;color:#9fcfbe;font-size:5.5px;font-weight:600}.combat-resource-action:disabled{opacity:.34;cursor:not-allowed}.combat-resource-note{display:block;margin-top:5px;color:#89aa9f;font-size:5.8px;line-height:1.25}@media(max-width:600px){.combat-resource-actions{grid-template-columns:1fr}.combat-resource-action{min-height:27px}}
 .battle-orders-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.battle-orders-head strong{color:#f1cf7a;font-size:9px;letter-spacing:.08em}.battle-orders-head small{color:#c7b47f;font-size:8px}.battle-order-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.battle-order{min-height:44px;padding:6px;border:1px solid rgba(241,207,122,.22);border-radius:7px;background:#231b0f;color:#f5e7c2;text-align:left;cursor:pointer}.battle-order b{display:block;font-size:9px}.battle-order span{display:block;margin-top:2px;color:#c7b892;font-size:7px;line-height:1.25}.battle-order:disabled{opacity:.38;cursor:not-allowed}.battle-order.is-used{filter:grayscale(.7)}.battle-order.is-counter{border-color:#f1cf7a;background:linear-gradient(180deg,#3b2b12,#22190d);box-shadow:0 0 0 1px rgba(241,207,122,.14) inset}.battle-order.is-counter b::after{content:' · PHẢN LỆNH';color:#ffe29a;font-size:6px;letter-spacing:.06em}.adaptive-alert .counter-hint{display:block;margin-top:4px;color:#ffe29a;font-size:8px}@media(max-width:600px){.battle-order-grid{grid-template-columns:1fr}.battle-order{min-height:38px}.battle-order span{font-size:6.5px}}
-.tactics-lab { margin-top:8px; padding:8px; border:1px solid rgba(73,210,179,.22); border-radius:9px; background:rgba(5,28,25,.78); }
-.tactics-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:7px; }
-.tactics-head strong { color:#e8c978; font-size:9px; letter-spacing:.08em; }
-.tactics-head small { color:#9fc0b8; font-size:8px; text-align:right; }
-.tactics-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
-.tactic-group { min-width:0; }
-.tactic-group > b { display:block; margin-bottom:4px; color:#9fc0b8; font-size:7px; text-transform:uppercase; letter-spacing:.08em; }
-.tactic-options { display:flex; gap:3px; flex-wrap:wrap; }
-.tactic-button { flex:1 1 60px; min-height:30px; padding:4px 5px; border:1px solid rgba(215,170,87,.2); border-radius:6px; background:#09251f; color:#b7c9c1; cursor:pointer; font-size:7px; line-height:1.2; }
-.tactic-button.is-active { border-color:#58d9bb; background:#103c34; color:#e8fff8; box-shadow:0 0 0 2px rgba(88,217,187,.08); }
-.tactic-summary { margin-top:7px; color:#c8d8d2; font-size:8px; line-height:1.45; }
-@media (max-width:600px){ .tactic-group--wide{grid-column:1/-1}.tactic-group--wide .tactic-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.tactics-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.tactic-button{min-height:28px;font-size:6.5px;} }
-
 
 @media (max-width: 560px) {
   .game-viewport { height: calc(100svh - 118px) !important; min-height: 520px !important; max-height: none !important; }
-  body.prebattle-roster-open .game-viewport { height: min(48svh, 405px) !important; min-height: 330px !important; }
-  .reserve-deck { padding:7px 7px calc(8px + env(safe-area-inset-bottom)); gap:6px; }
-  .build-detail { grid-template-columns:1fr; }
-  .build-presets { grid-template-columns:repeat(3,minmax(92px,1fr)); overflow-x:auto; }
-  .reserve-head { align-items:center; }
-  .reserve-head strong { font-size:7px; max-width:58%; overflow:hidden; text-overflow:ellipsis; }
-  .reserve-head small { font-size:7px; text-align:right; }
-  .reserve-slots { gap:3px; }
-  .reserve-slot { min-height:34px; padding:4px 2px; }
-  .reserve-slot b { font-size:7px; }
-  .reserve-slot span { font-size:6px; }
-  .reserve-roster { grid-template-rows:repeat(2,68px); grid-auto-columns:72px; gap:4px; }
-  .reserve-hero { padding:4px 3px; }
-  .reserve-hero .hero-thumb { width:27px; height:27px; font-size:8px; }
-  .reserve-hero b { font-size:7px; }
-  .reserve-hero small { font-size:6px; }
   .scene-caption { top: 8px !important; }
   .action-zone { bottom: calc(8px + env(safe-area-inset-bottom)); width: calc(100vw - 14px); }
   .action-button { min-height: 44px !important; padding: 5px 4px !important; text-align: center !important; display: flex !important; justify-content: center; gap: 5px !important; }
   .action-key { margin: 0 !important; flex: 0 0 20px !important; width: 20px !important; height: 22px !important; }
   .action-button strong { font-size: 9px !important; }
 }
-
-  .counter-plan{margin-top:12px;padding:12px;border:1px solid rgba(219,182,109,.28);border-radius:14px;background:rgba(8,18,25,.5)}
-  .counter-plan strong{display:block;margin-bottom:6px;color:#f0d599}.counter-plan p{margin:4px 0;font-size:12px;line-height:1.5;color:#c6d2d7}
-  .preset-lab{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}.preset-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.preset-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.preset-card{min-width:0;padding:8px 6px;border:1px solid rgba(255,255,255,.12);border-radius:10px;background:rgba(255,255,255,.04);color:#e9f0f2}.preset-card b{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.preset-card small{font-size:9px;opacity:.65}.preset-actions{display:flex;gap:4px;margin-top:5px}.preset-actions button{flex:1;font-size:9px;padding:4px;border-radius:7px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:inherit}.quick-plan{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.quick-plan button{font-size:10px;padding:6px 8px;border-radius:999px;border:1px solid rgba(219,182,109,.28);background:rgba(219,182,109,.08);color:#f2dfb1}
-  @media(max-width:600px){.preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.preset-card:last-child{grid-column:span 2}}
-
 
 /* v2.78.1 Character-First Battlefield Hotfix — compact tactical readability without covering the battlefield. */
 :root{--hud-glass:rgba(3,15,15,.86);--hud-edge:rgba(241,207,122,.38);--hud-player:#55dfbd;--hud-enemy:#ff735f;--hud-rage:#f6c64e}
@@ -1476,21 +1387,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
             <small>Sân đình bên triền ruộng</small>
           </aside>
 
-          <section class="intro-panel" id="introPanel" aria-labelledby="gameTitle" hidden>
-            <p class="eyebrow">Chiến thuật 2,5D • Đánh theo lượt 6 vs 6</p>
-            <h1 id="gameTitle"><span>Hồn Việt</span><br>Trận Chiến Lục Vị</h1>
-            <p class="intro-copy">Dẫn sáu hộ vệ Lạc Việt hoàn thành mục tiêu chiến trường. Mỗi trận có mục tiêu riêng và biến cố chiến trường được báo trước — đội hình phải vừa giải nhiệm vụ vừa thích nghi với môi trường.</p>
-            <div class="feature-pills" aria-label="Đặc điểm trận đấu">
-              <span>Pose skeletal 2D</span>
-              <span>Projectile theo vũ khí</span>
-              <span>Nhịp lượt chiến thuật</span>
-              <span>5 mục tiêu · 4 biến cố · 3 vật thể chiến trường</span>
-            </div>
-            <button class="primary-button" id="startBattle" data-testid="primary-action" type="button">
-              <span>Vào trận giữ Ải Mây</span><b aria-hidden="true">→</b>
-            </button>
-            <p class="intro-hint">Chạm kỹ năng rồi chọn mục tiêu. Giữ tốc độ 1× để xem trọn pose và đường bay của đòn đánh.</p>
-          </section>
+          
 
           <section class="objective-hud" id="objectiveHud" aria-live="polite" hidden>
             <div class="objective-head"><strong id="objectiveName">MỤC TIÊU</strong><span id="objectiveProgress">—</span></div>
@@ -1607,33 +1504,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
           </div>
         </div>
 
-        <section class="reserve-deck" id="reserveDeck" hidden aria-label="Chọn tướng dự bị trước khi ra trận">
-          <div class="reserve-head"><strong>ĐỘI HÌNH RA TRẬN · CHẠM SLOT RỒI CHỌN TƯỚNG THAY</strong><small id="reserveHint">Có thể thay tướng trước khi bắt đầu</small></div>
-          <div class="reserve-slots" id="reserveSlots"></div>
-          <div class="reserve-roster" id="reserveRoster"></div>
-          <div class="support-selector" id="supportSelector">
-            <div class="support-selector-head"><strong>VIỆN TƯỚNG · 1 LẦN/TRẬN</strong><small id="supportSelectorHint">Chọn một tướng ngoài đội hình</small></div>
-            <div class="support-selector-grid" id="supportSelectorGrid"></div>
-          </div>
-          <div class="build-lab" id="buildLab">
-            <div class="build-lab-head"><strong>BUILD TƯỚNG ĐANG CHỌN</strong><small id="buildHeroName">—</small></div>
-            <div class="build-presets" id="buildPresets"></div>
-            <div class="build-detail" id="buildDetail"></div>
-          </div>
-          <div class="tactics-lab" id="tacticsLab">
-            <div class="tactics-head"><strong>CHIẾN THUẬT ĐỘI</strong><small>Auto sẽ tuân theo cấu hình này</small></div>
-            <div class="tactics-grid">
-              <div class="tactic-group"><b>Thế trận</b><div class="tactic-options" id="stanceOptions"></div></div>
-              <div class="tactic-group"><b>Ưu tiên mục tiêu</b><div class="tactic-options" id="targetPriorityOptions"></div></div>
-              <div class="tactic-group"><b>Quản lý nộ</b><div class="tactic-options" id="ragePolicyOptions"></div></div>
-              <div class="tactic-group"><b>Liên kết slot</b><div class="tactic-options" id="slotComboOptions"></div></div>
-              <div class="tactic-group tactic-group--wide"><b>Kế hoạch đội hình</b><div class="tactic-options" id="combatPlanOptions"></div></div>
-            </div>
-            <div class="tactic-summary" id="tacticSummary"></div>
-            <div class="counter-plan" id="counterPlan"><strong>ĐỌC ĐỘI ĐỊCH</strong><p id="counterPlanText">Đang phân tích đội hình đối thủ…</p><div class="quick-plan" id="quickPlans"></div></div>
-            <div class="preset-lab" id="presetLab"><div class="preset-head"><strong>PRESET CHIẾN THUẬT</strong><small>Lưu tối đa 5 bộ</small></div><div class="preset-grid" id="presetGrid"></div></div>
-          </div>
-        </section>
+        
 
         <section class="command-deck" aria-label="Bảng điều khiển chiến đấu">
           <div class="actor-card" id="actorCard">
@@ -2808,7 +2679,6 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     targetReadout: document.querySelector("#targetReadout"),
     targetReadoutName: document.querySelector("#targetReadoutName"),
     targetReadoutMeta: document.querySelector("#targetReadoutMeta"),
-    introPanel: document.querySelector("#introPanel"),
     resultPanel: document.querySelector("#resultPanel"),
     battleStatus: document.querySelector("#battleStatus"),
     battleStatusText: document.querySelector("#battleStatusText"),
@@ -2832,7 +2702,6 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     bossPhaseName: document.querySelector("#bossPhaseName"),
     bossPhaseCopy: document.querySelector("#bossPhaseCopy"),
     bossPhaseEffect: document.querySelector("#bossPhaseEffect"),
-    startButton: document.querySelector("#startBattle"),
     restartButton: document.querySelector("#restartBattle"),
     soundButton: document.querySelector("#soundButton"),
     speedButton: document.querySelector("#speedButton"),
@@ -2890,24 +2759,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     planRecovery: document.querySelector("#planRecovery"),
     planBranch: document.querySelector("#planBranch"),
     planFeint: document.querySelector("#planFeint"),
-    reserveDeck: document.querySelector("#reserveDeck"),
-    reserveSlots: document.querySelector("#reserveSlots"),
-    reserveRoster: document.querySelector("#reserveRoster"),
-    supportSelector: document.querySelector("#supportSelector"),
-    supportSelectorGrid: document.querySelector("#supportSelectorGrid"),
-    supportSelectorHint: document.querySelector("#supportSelectorHint"),
-    tacticsLab: document.querySelector("#tacticsLab"),
-    stanceOptions: document.querySelector("#stanceOptions"),
-    targetPriorityOptions: document.querySelector("#targetPriorityOptions"),
-    ragePolicyOptions: document.querySelector("#ragePolicyOptions"),
-    combatPlanOptions: document.querySelector("#combatPlanOptions"),
-    presetGrid: document.querySelector("#presetGrid"), counterPlanText: document.querySelector("#counterPlanText"), quickPlans: document.querySelector("#quickPlans"),
-    slotComboOptions: document.querySelector("#slotComboOptions"),
-    tacticSummary: document.querySelector("#tacticSummary"),
     enemyAdaptiveAlert: document.querySelector("#enemyAdaptiveAlert"),
-    reserveHint: document.querySelector("#reserveHint"),
-    buildLab: document.querySelector("#buildLab"),
-    buildHeroName: document.querySelector("#buildHeroName"),
     buildPresets: document.querySelector("#buildPresets"),
     buildDetail: document.querySelector("#buildDetail"),
     skillName: document.querySelector("#skillName"),
@@ -2957,11 +2809,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     const chapterSpan = document.querySelector(".chapter-mark span");
     const sceneSpan = document.querySelector(".scene-caption span");
     const sceneSmall = document.querySelector(".scene-caption small");
-    const title = document.querySelector("#gameTitle");
-    const introCopy = document.querySelector(".intro-copy");
-    const startLabel = dom.startButton?.querySelector("span");
     const resultLabel = dom.restartButton?.querySelector("span");
-    const introEyebrow = document.querySelector(".intro-panel .eyebrow");
     const playerCount = HEROES.filter((hero) => hero.team === TEAM_PLAYER).length;
     const enemyCount = HEROES.filter((hero) => hero.team === TEAM_ENEMY).length;
     if (playerLabel) playerLabel.textContent = playerName;
@@ -2970,11 +2818,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     if (chapterSpan) chapterSpan.textContent = chapterTitle;
     if (sceneSpan) sceneSpan.textContent = location;
     if (sceneSmall) sceneSmall.textContent = subtitle;
-    if (title) title.innerHTML = `<span>${chapterTitle}</span><br>${battleTitle}`;
-    if (introEyebrow) introEyebrow.textContent = `Chiến thuật 2,5D • Đánh theo lượt ${playerCount} vs ${enemyCount}`;
     if (dom.canvas) dom.canvas.setAttribute("aria-label", `Sân đấu 2,5D với ${playerCount} chiến binh phe ta và ${enemyCount} chiến binh phe địch`);
-    if (introCopy && EMBED_CONFIG.introCopy) introCopy.textContent = EMBED_CONFIG.introCopy;
-    if (startLabel && EMBEDDED) startLabel.textContent = EMBED_CONFIG.startLabel || "Xuất chiến";
     if (resultLabel && EMBEDDED) resultLabel.textContent = EMBED_CONFIG.continueLabel || "Tiếp tục hành trình";
     document.title = `${chapterTitle}: ${battleTitle}`;
   }
@@ -3075,116 +2919,19 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     if(display)display.dataset.danger=shown>=13?"true":"false";
   }
 
-  let reserveSelectedSlot = 0;
-
   function playerHeroesBySlot(){
     return HEROES.filter((hero)=>hero.team===TEAM_PLAYER).slice().sort((a,b)=>a.slot-b.slot);
   }
-  function reserveInitial(hero){ return String(hero?.initial || hero?.name || '?').trim().slice(0,2).toUpperCase(); }
-  function selectedReserveHero(){ return playerHeroesBySlot().find(hero=>hero.slot===reserveSelectedSlot)||playerHeroesBySlot()[0]||null; }
   function currentSquadSourceIds(){return new Set(playerHeroesBySlot().map(h=>String(h.sourceId||h.id)));}
   function supportCandidates(){const used=currentSquadSourceIds();return HERO_POOL.filter(h=>!used.has(String(h.sourceId||h.id)));}
   function selectedSupportHero(){const list=supportCandidates();if(!list.length)return null;const id=String(state.supportCall?.selectedSourceId||'');return list.find(h=>String(h.sourceId||h.id)===id)||list[0];}
   function supportEffectText(hero){if(!hero)return 'Không có tướng ngoài đội hình để gọi viện.';const role=Core.heroTacticalRoleFor(hero);return ({protector:'Dựng khiên 14% HP cho đồng minh yếu nhất.',controller:'Làm toàn bộ địch mất 12 Nộ và khóa nhịp 1 lần.',enabler:'Hồi 8% HP và +10 Nộ cho đồng minh yếu nhất.',vanguard:'Gây đòn tập kích bằng 65% Công lên địch yếu nhất.',breaker:'Phá tuyến: 80% Công lên địch tuyến trước/boss.',finisher:'Kết liễu: 95% Công lên địch dưới 40% HP; nếu không có, 60%.'})[role]||'Can thiệp chiến thuật một lần.';}
   function ensureSupportSelection(){const hero=selectedSupportHero();if(hero&&!state.supportCall.selectedSourceId)state.supportCall.selectedSourceId=String(hero.sourceId||hero.id);return hero;}
-  function renderSupportSelector(){if(!dom.supportSelector||!dom.supportSelectorGrid)return;const list=supportCandidates();dom.supportSelector.hidden=state.mode!=='intro'||!list.length;if(dom.supportSelector.hidden)return;ensureSupportSelection();dom.supportSelectorGrid.innerHTML=list.map(h=>{const id=String(h.sourceId||h.id),active=id===String(state.supportCall.selectedSourceId||'');const role=Core.HERO_TACTICAL_ROLE_DEFS[Core.heroTacticalRoleFor(h)]?.name||Core.heroTacticalRoleFor(h);return `<button type="button" class="support-option ${active?'is-active':''}" data-support-id="${id}"><b>${h.name}</b><small>${role}</small></button>`}).join('');dom.supportSelectorGrid.querySelectorAll('[data-support-id]').forEach(btn=>btn.onclick=()=>{state.supportCall.selectedSourceId=btn.dataset.supportId;renderSupportSelector();renderSupportCall();});const hero=selectedSupportHero();if(dom.supportSelectorHint)dom.supportSelectorHint.textContent=hero?`${hero.name}: ${supportEffectText(hero)}`:'Không có tướng dự bị ngoài đội hình.';}
   function renderSupportCall(){if(!dom.supportCall)return;const hero=selectedSupportHero();const active=state.mode==='battle'&&hero;dom.supportCall.hidden=!active;if(!active)return;const used=Boolean(state.supportCall.used);dom.supportCallStatus.textContent=used?'ĐÃ DÙNG':'1 LẦN/TRẬN';dom.supportCallCopy.textContent=`${hero.name} · ${Core.HERO_TACTICAL_ROLE_DEFS[Core.heroTacticalRoleFor(hero)]?.name||''}: ${supportEffectText(hero)}`;dom.supportCallButton.disabled=used||state.locked||state.mode!=='battle';dom.supportCallButton.textContent=used?'ĐÃ TRIỆU VIỆN':`GỌI ${hero.name.toUpperCase()}`;}
   function useSupportCall(){if(state.mode!=='battle'||state.locked||state.supportCall.used)return false;const hero=selectedSupportHero();if(!hero)return false;const role=Core.heroTacticalRoleFor(hero);const allies=living(TEAM_PLAYER),enemies=living(TEAM_ENEMY);if(!allies.length||!enemies.length)return false;let target=null,effect='';if(role==='protector'){target=allies.slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0];const shield=Math.max(1,Math.round(target.maxHp*.14));target.shield=Math.max(Number(target.shield)||0,shield);addFloater(target,`VIỆN KHIÊN +${shield}`,'#9bc5ff',true);effect=`${target.name} nhận ${shield} khiên`;}else if(role==='controller'){for(const e of enemies){e.energy=Math.max(0,(e.energy||0)-12);addFloater(e,'NỘ −12','#9bc5ff',true);}effect=`${enemies.length} địch mất 12 Nộ`;}else if(role==='enabler'){target=allies.slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0];const heal=Math.max(1,Math.round(target.maxHp*.08));target.hp=Math.min(target.maxHp,target.hp+heal);target.energy=Math.min(100,(target.energy||0)+10);addFloater(target,`HỒI +${heal} · NỘ +10`,'#9bc5ff',true);effect=`hỗ trợ ${target.name}`;}else{const low=enemies.filter(e=>Core.hpRatio(e)<=.4);if(role==='breaker')target=enemies.slice().sort((a,b)=>(Number(a.slot)>=3)-(Number(b.slot)>=3)||Core.hpRatio(a)-Core.hpRatio(b))[0];else target=(low.length?low:enemies).slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0];let mult=role==='finisher'?(Core.hpRatio(target)<=.4?.95:.60):role==='breaker'?.80:.65;const raw=Math.max(1,Math.round((Number(hero.atk)||160)*mult));const before=target.hp;target.hp=Math.max(0,target.hp-raw);const dealt=Math.max(0,Math.round(before-target.hp));addFloater(target,`VIỆN KÍCH −${dealt}`,'#9bc5ff',true);if(target.hp<=0)markDefeated(target);effect=`gây ${dealt} sát thương lên ${target.name}`;}state.supportCall.used=true;state.supportCall.uses+=1;state.supportCall.history.push({round:state.round,action:state.actionCount,heroId:String(hero.sourceId||hero.id),role,effect});addLog(`✦ VIỆN TƯỚNG · ${hero.name}: ${effect}. Không tiêu lượt hành động.`);updateTeamCounters();renderSupportCall();renderBattleObjective();checkBattleEnd();return true;}
-  function buildPresetDescription(id){ return Core.BUILD_PRESETS[id]||Core.BUILD_PRESETS.assault; }
-  function renderBuildLab(){
-    if(!dom.buildLab) return; const hero=selectedReserveHero(); if(!hero){dom.buildLab.hidden=true;return;} dom.buildLab.hidden=false;
-    const p=Core.progressionProfile(hero); const active=p.preset; const score=Core.progressionPowerScore(hero);
-    dom.buildHeroName.textContent=`${hero.name} · ${p.stars}★ · Cấp ${p.level} · ${score} điểm build`;
-    dom.buildPresets.innerHTML=Object.values(Core.BUILD_PRESETS).map(x=>`<button type="button" class="build-preset ${x.id===active?'is-active':''}" data-build="${x.id}"><b>${x.name}</b><small>${x.desc}</small></button>`).join('');
-    const eq=p.equipment.length?p.equipment.map(x=>x.name||x.slot||'Trang bị').join(' · '):'Chưa mặc đủ 4 món';
-    dom.buildDetail.innerHTML=`<span><b>Trang bị</b>${eq}</span><span><b>Thiên phú · ${p.talentPoints} điểm</b>${p.presetData.talents.join(' → ')}</span><span><b>Kỹ năng</b>Thường Lv.${p.skillLevels.basic} · Skill Lv.${p.skillLevels.skill} · Tuyệt kỹ Lv.${p.skillLevels.ultimate}</span>`;
-    dom.buildPresets.querySelectorAll('[data-build]').forEach(btn=>btn.addEventListener('click',()=>setHeroBuildPreset(btn.dataset.build)));
-  }
-  function setHeroBuildPreset(preset){
-    if(state.mode!=='intro'||!Core.BUILD_PRESETS[preset])return; const hero=selectedReserveHero(); if(!hero)return;
-    const patch=h=>h.team===TEAM_PLAYER&&h.slot===reserveSelectedSlot?normalizeConfiguredHero({...h,progression:{...(h.progression||{}),preset}},h.slot):h;
-    HEROES=HEROES.map(patch); renderReserveDeck();
-    if(dom.reserveHint) dom.reserveHint.textContent=`${hero.name}: đổi build sang ${Core.BUILD_PRESETS[preset].name}.`;
-    if(EMBEDDED) parent.postMessage({source:'hon-viet-battle',type:'battle-build-change',payload:{sessionId:EMBED_CONFIG.sessionId||'',slot:reserveSelectedSlot,sourceId:hero.sourceId,preset}},'*');
-  }
-
   function applyTeamTacticsToHeroes(){
     for(const hero of HEROES) hero.teamTactics = hero.team===TEAM_PLAYER ? state.tactics : Core.normalizeTactics({});
   }
-  function tacticOptionButtons(container,catalog,key){
-    if(!container)return; container.innerHTML=Object.values(catalog).map(x=>`<button type="button" class="tactic-button ${state.tactics[key]===x.id?'is-active':''}" data-tactic-key="${key}" data-tactic-value="${x.id}">${x.name}</button>`).join('');
-  }
-  const QUICK_TACTIC_PLANS = Object.freeze({
-    boss:{name:"Đánh Boss",tactics:{stance:"assault",targetPriority:"weakest",ragePolicy:"reserve",slotCombo:"linked",combatPlan:"expose"}},
-    pvp:{name:"PvP",tactics:{stance:"balanced",targetPriority:"rage",ragePolicy:"balanced",slotCombo:"linked",combatPlan:"detonate",combatPlan:"lockdown"}},
-    dot:{name:"DOT",tactics:{stance:"guard",targetPriority:"opposite",ragePolicy:"balanced",slotCombo:"linked"}},
-    antiheal:{name:"Chống hồi",tactics:{stance:"assault",targetPriority:"weakest",ragePolicy:"spend",slotCombo:"linked",combatPlan:"expose"}},
-    rush:{name:"Rush 18 lượt",tactics:{stance:"assault",targetPriority:"weakest",ragePolicy:"spend",slotCombo:"free",combatPlan:"adaptive"}}
-  });
-  function currentPresetSnapshot(name="Preset"){
-    const team=playerHeroesBySlot().map(h=>String(h.sourceId||h.id)); const builds={};
-    for(const h of playerHeroesBySlot()) builds[String(h.sourceId||h.id)]=Core.progressionProfile(h).preset;
-    return {name,team,tactics:{...state.tactics},builds};
-  }
-  function saveTacticalPreset(slot){ if(state.mode!=="intro")return; const snap=currentPresetSnapshot(`Preset ${slot+1}`); state.tacticalPresets[slot]=snap; renderPresetLab(); if(EMBEDDED)parent.postMessage({source:"hon-viet-battle",type:"battle-preset-save",payload:{sessionId:EMBED_CONFIG.sessionId||"",slot,...snap}},"*"); }
-  function applyPresetData(preset){ if(state.mode!=="intro"||!preset)return; state.tactics=Core.normalizeTactics(preset.tactics||{}); const wanted=Array.isArray(preset.team)?preset.team:[]; if(wanted.length===6){ const pool=[...HERO_POOL,...HEROES.filter(h=>h.team===TEAM_PLAYER)]; const enemies=HEROES.filter(h=>h.team===TEAM_ENEMY); const picked=[]; wanted.forEach((id,i)=>{const src=pool.find(h=>String(h.sourceId||h.id)===String(id)); if(src)picked.push(normalizeConfiguredHero({...src,id:`preset-${i}-${id}`,team:TEAM_PLAYER,slot:i,progression:{...(src.progression||{}),preset:preset.builds?.[id]||Core.progressionProfile(src).preset}},i));}); if(picked.length===6) HEROES=[...picked,...enemies]; }
-    applyTeamTacticsToHeroes(); resetBattleState("intro"); renderReserveDeck(); renderTacticsLab();
-  }
-  function applyTacticalPreset(slot){ const preset=state.tacticalPresets[slot]; if(preset)applyPresetData(preset); if(EMBEDDED)parent.postMessage({source:"hon-viet-battle",type:"battle-preset-apply",payload:{sessionId:EMBED_CONFIG.sessionId||"",slot}},"*"); }
-  function renderPresetLab(){ if(!dom.presetGrid)return; dom.presetGrid.innerHTML=Array.from({length:5},(_,i)=>{const p=state.tacticalPresets[i]; return `<div class="preset-card"><b>${p?.name||`Ô ${i+1}`}</b><small>${p?`${p.team?.length||0} tướng · ${Core.TACTIC_STANCES[p.tactics?.stance||"balanced"].name} · ${Core.COMBAT_PLANS[p.tactics?.combatPlan||"adaptive"].name}`:"Chưa lưu"}</small><div class="preset-actions"><button data-save-preset="${i}">Lưu</button><button data-apply-preset="${i}" ${p?'':'disabled'}>Dùng</button></div></div>`}).join(""); dom.presetGrid.querySelectorAll('[data-save-preset]').forEach(x=>x.onclick=()=>saveTacticalPreset(Number(x.dataset.savePreset))); dom.presetGrid.querySelectorAll('[data-apply-preset]').forEach(x=>x.onclick=()=>applyTacticalPreset(Number(x.dataset.applyPreset))); }
-  function enemyPlanSummary(){ const info=Core.buildTeamSynergy(HEROES,TEAM_ENEMY); const style=info.archetype?.active?info.archetype.id:null; const counter=style?Object.entries(Core.TEAM_ARCHETYPE_COUNTERS).find(([,v])=>v===style)?.[0]:null; const topRage=HEROES.filter(h=>h.team===TEAM_ENEMY).slice().sort((a,b)=>(b.energy||0)-(a.energy||0))[0]; const advice=[]; if(style)advice.push(`Địch thiên ${info.archetype.label}. ${counter?`Lối ${counter.toUpperCase()} có lợi thế mềm.`:""}`); if(topRage)advice.push(`Mối nguy nộ: ${topRage.name} (${Math.round(topRage.energy||0)}).`); const back=HEROES.filter(h=>h.team===TEAM_ENEMY&&h.slot>=3).map(h=>h.name); if(back.length)advice.push(`Hàng sau: ${back.join(', ')}.`); return advice.join(' '); }
-  function renderCounterPlan(){ if(dom.counterPlanText)dom.counterPlanText.textContent=enemyPlanSummary()||"Đội địch cân bằng, chưa có điểm yếu rõ."; if(dom.quickPlans){dom.quickPlans.innerHTML=Object.entries(QUICK_TACTIC_PLANS).map(([id,p])=>`<button data-quick-plan="${id}">${p.name}</button>`).join(''); dom.quickPlans.querySelectorAll('[data-quick-plan]').forEach(x=>x.onclick=()=>{state.tactics=Core.normalizeTactics(QUICK_TACTIC_PLANS[x.dataset.quickPlan].tactics);applyTeamTacticsToHeroes();renderTacticsLab();});} }
-  function renderTacticsLab(){
-    if(!dom.tacticsLab)return; dom.tacticsLab.hidden=state.mode!=="intro"; if(dom.tacticsLab.hidden)return;
-    tacticOptionButtons(dom.stanceOptions,Core.TACTIC_STANCES,"stance"); tacticOptionButtons(dom.targetPriorityOptions,Core.TARGET_PRIORITIES,"targetPriority"); tacticOptionButtons(dom.ragePolicyOptions,Core.RAGE_POLICIES,"ragePolicy"); tacticOptionButtons(dom.slotComboOptions,Core.SLOT_COMBO_MODES,"slotCombo"); tacticOptionButtons(dom.combatPlanOptions,Core.COMBAT_PLANS,"combatPlan");
-    const a=Core.TACTIC_STANCES[state.tactics.stance],b=Core.TARGET_PRIORITIES[state.tactics.targetPriority],c=Core.RAGE_POLICIES[state.tactics.ragePolicy],d=Core.SLOT_COMBO_MODES[state.tactics.slotCombo],e=Core.COMBAT_PLANS[state.tactics.combatPlan];
-    dom.tacticSummary.textContent=`${a.name}: ${a.desc} · ${b.name}: ${b.desc} · ${c.name}: ${c.desc} · ${d.name}: ${d.desc} · Kế hoạch ${e.name}: ${e.desc}`;
-    dom.tacticsLab.querySelectorAll('[data-tactic-key]').forEach(btn=>btn.addEventListener('click',()=>setTeamTactic(btn.dataset.tacticKey,btn.dataset.tacticValue)));
-    renderPresetLab(); renderCounterPlan();
-  }
-  function setTeamTactic(key,value){
-    if(state.mode!=="intro")return; state.tactics=Core.normalizeTactics({...state.tactics,[key]:value}); applyTeamTacticsToHeroes(); renderTacticsLab();
-    if(EMBEDDED) parent.postMessage({source:"hon-viet-battle",type:"battle-tactics-change",payload:{sessionId:EMBED_CONFIG.sessionId||"",tactics:{...state.tactics}}},"*");
-  }
-
-  function renderReserveDeck(){
-    if(!dom.reserveDeck) return;
-    // Pre-battle lobby is retired for embedded/campaign battles: no roster,
-    // tactics or preset panels may paint before the fight starts.
-    const editable = state.mode === 'intro' && !EMBEDDED && !EMBED_CONFIG.autoStart;
-    dom.reserveDeck.hidden = !editable || HERO_POOL.length === 0;
-    document.body.classList.toggle('prebattle-roster-open', !dom.reserveDeck.hidden);
-    if(dom.reserveDeck.hidden) return;
-    const current = playerHeroesBySlot();
-    dom.reserveSlots.innerHTML = current.map((hero)=>`<button type="button" class="reserve-slot ${hero.slot===reserveSelectedSlot?'is-active':''}" data-slot="${hero.slot}"><b>Slot ${hero.slot+1}</b><span>${hero.name}</span></button>`).join('');
-    const used = new Set(current.map((hero)=>String(hero.sourceId||hero.id)));
-    const selectedIdentity = String(current.find((hero)=>hero.slot===reserveSelectedSlot)?.sourceId||'');
-    dom.reserveRoster.innerHTML = HERO_POOL.map((hero)=>{
-      const identity=String(hero.sourceId||hero.id); const isUsed=used.has(identity); const isSelected=identity===selectedIdentity;      return `<button type="button" class="reserve-hero ${isUsed?'is-used':''} ${isSelected?'is-selected':''}" data-source-id="${identity}" style="--hero-color:${hero.color||'#345'}" ${isUsed&&!isSelected?'disabled':''}><span class="hero-thumb">${reserveInitial(hero)}</span><b>${hero.name}</b><small>Hồn Việt</small></button>`;
-    }).join('');
-    dom.reserveSlots.querySelectorAll('[data-slot]').forEach((button)=>button.addEventListener('click',()=>{ reserveSelectedSlot=Number(button.dataset.slot)||0; renderReserveDeck(); }));
-    dom.reserveRoster.querySelectorAll('[data-source-id]').forEach((button)=>button.addEventListener('click',()=>replaceReserveHero(button.dataset.sourceId)));
-    renderSupportSelector();
-    renderBuildLab();
-    renderTacticsLab();
-    if(dom.reserveHint && !String(dom.reserveHint.textContent||'').startsWith('Đã thay')) dom.reserveHint.textContent=`Chiến thuật: ${synergySummary(TEAM_PLAYER)}`;
-  }
-
-  function replaceReserveHero(sourceId){
-    if(state.mode!=='intro') return;
-    const candidate=HERO_POOL.find((hero)=>String(hero.sourceId||hero.id)===String(sourceId));
-    if(!candidate) return;
-    const duplicate=HEROES.some((hero)=>hero.team===TEAM_PLAYER && hero.slot!==reserveSelectedSlot && String(hero.sourceId||hero.id)===String(sourceId));
-    if(duplicate){ if(dom.reserveHint) dom.reserveHint.textContent='Tướng này đã có trong đội.'; return; }
-    const current=HEROES.find((hero)=>hero.team===TEAM_PLAYER && hero.slot===reserveSelectedSlot);
-    const replacement=normalizeConfiguredHero({ ...candidate, id:`hv-player-${reserveSelectedSlot}-${candidate.sourceId||candidate.id}`, team:TEAM_PLAYER, slot:reserveSelectedSlot }, reserveSelectedSlot);
-    HEROES=Core.dedupeTeamRoster(HEROES.map((hero)=>hero.team===TEAM_PLAYER&&hero.slot===reserveSelectedSlot?replacement:hero));
-    if(dom.reserveHint) dom.reserveHint.textContent=`Đã thay slot ${reserveSelectedSlot+1}: ${current?.name||'—'} → ${replacement.name}`;
-    resetBattleState('intro');
-    renderReserveDeck();
-    if(EMBEDDED) parent.postMessage({source:'hon-viet-battle',type:'battle-roster-change',payload:{sessionId:EMBED_CONFIG.sessionId||'',slot:reserveSelectedSlot,sourceId:replacement.sourceId,name:replacement.name}},'*');
-  }
-
   function currentTeamSynergies(){
     return {
       [TEAM_PLAYER]: Core.buildTeamSynergy(HEROES, TEAM_PLAYER),
@@ -3374,7 +3121,6 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     updateTeamCounters();
     updateTurnOrder();
     updateActorHud(null);
-    renderReserveDeck();
   }
 
   function objectiveContext(){return {round:state.round,players:living(TEAM_PLAYER),enemies:living(TEAM_ENEMY),enemyTotal:state.objectiveEnemyTotal,enemyReserve:state.reinforcements?.reserve||0};}
@@ -5418,7 +5164,6 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     if (dom.speedButton) dom.speedButton.setAttribute("aria-label", `Tốc độ trận đấu ${state.speed} lần`);
     const embeddedSpeedBadge = document.getElementById("embeddedSpeedBadge");
     if (embeddedSpeedBadge) embeddedSpeedBadge.textContent = `×${state.speed}`;
-    dom.introPanel.hidden = true;
     dom.resultPanel.hidden = true;
     window.__hideIntegratedResultV6?.();
     dom.battleStatus.hidden = false;
@@ -7151,7 +6896,6 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     requestAnimationFrame(render);
   }
 
-  dom.startButton.addEventListener("click", beginBattle);
   if(dom.momentumBreak) dom.momentumBreak.addEventListener("click", useMomentumBreak);
   if(dom.combatResourceActions) dom.combatResourceActions.addEventListener("click",(event)=>{const btn=event.target.closest('[data-combat-resource]');if(btn)useCombatResource(btn.dataset.combatResource);});
   if(dom.fieldInteractableButton) dom.fieldInteractableButton.addEventListener("click",()=>useBattlefieldInteractable(false));
@@ -7452,7 +7196,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
       void performAction(actor,"basic",target); return true;
     },
     getTactics: () => ({ ...state.tactics }),
-    setTactics: (patch={}) => { state.tactics=Core.normalizeTactics({...state.tactics,...patch}); applyTeamTacticsToHeroes(); renderTacticsLab(); return {...state.tactics}; },
+    setTactics: (patch={}) => { state.tactics=Core.normalizeTactics({...state.tactics,...patch}); applyTeamTacticsToHeroes(); return {...state.tactics}; },
     qaHit: EMBED_CONFIG.qaMode ? (team = TEAM_PLAYER, slot = 4) => {
       const unit = units.find((candidate) => candidate.team === team && candidate.slot === slot);
       if (!unit || unit.hp <= 0) return null;
@@ -7479,7 +7223,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
         dom.resultMvpArt.classList.add("has-sprite"); dom.resultMvpArt.style.backgroundImage=`url("${ONG_PHO_IDLE_SOURCE}")`; dom.resultMvpArt.style.backgroundSize="800% 600%"; dom.resultMvpArt.style.backgroundPosition="0% 0%";
         if(dom.resultMvpName)dom.resultMvpName.textContent=ong.name||"Ông Phở"; if(dom.resultMvpTitle)dom.resultMvpTitle.textContent=ong.title||"Vá Trấn Quán"; if(dom.resultMvpInitial)dom.resultMvpInitial.textContent="Ô";
       }
-      const intro=document.querySelector('.intro-panel'); if(intro)intro.hidden=true;
+      
       if(phase==="reward")revealBattleReward(); else if(phase==="sheet")revealBattleResultSheet(); else if(dom.resultPanel)dom.resultPanel.dataset.phase="cinematic";
       return {result:state.result,phase:dom.resultPanel?.dataset.phase,rewards:(state.resultRewards||[]).map(x=>({...x}))};
     },
@@ -7495,8 +7239,9 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     if (EMBED_CONFIG.autoStart || EMBEDDED) setTimeout(beginBattle, 250);
   }
   if (STATUS_ICON_QA && !EMBEDDED) setTimeout(beginBattle, 180);
+  /* Lobby đã bỏ: battle.html mở trực tiếp (không embed) cũng vào trận ngay. */
+  if (!EMBEDDED && !STATUS_ICON_QA) setTimeout(beginBattle, 300);
 })();
-  window.addEventListener("message",(event)=>{ const m=event.data; if(!m||m.source!=="hon-viet-parent")return; if(m.type==="preset-data"&&m.payload?.preset){ state.tacticalPresets[m.payload.slot]=m.payload.preset; applyPresetData(m.payload.preset); } if(m.type==="preset-saved"&&m.payload?.preset){ state.tacticalPresets[m.payload.slot]=m.payload.preset; renderPresetLab(); } });
 </script>
 
 <script id="v3246-result-v6-v4-js">

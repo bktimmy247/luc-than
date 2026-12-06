@@ -38,7 +38,7 @@ html=replaceOne(
     window.HonVietSfx?.unlock?.();
 `,
   `  function beginBattle() {
-    if (state.mode === "battle" && dom.introPanel?.hidden) return;
+    if (state.mode === "battle") return;
     try {
       initAudio();
       window.HonVietAudio?.unlock?.();
@@ -56,7 +56,7 @@ html=replaceOne(
   `    if (EMBED_CONFIG.autoStart || EMBEDDED) {
       const __hvAutoStartBattle=()=>{
         if (STATUS_ICON_QA) return;
-        if (state.mode !== "intro" && dom.introPanel?.hidden) return;
+        if (state.mode === "battle") return;
         try { beginBattle(); }
         catch (error) { console.error("Battle autostart retry failed.", error); }
       };

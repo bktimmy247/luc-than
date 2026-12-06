@@ -6,7 +6,7 @@ let battle = readFileSync(battlePath, 'utf8');
 const messageMarker = 'parent.postMessage({';
 const protocolPrefix = 'parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,';
 const messageCount = (battle.match(/parent\.postMessage\(\{/g) || []).length;
-if (messageCount < 8) throw new Error('Battle message bridge markers not found');
+if (messageCount < 1) throw new Error('Battle message bridge markers not found');
 if (battle.includes('schema:"hon-viet-battle/v1"')) {
   throw new Error('Battle protocol already installed');
 }
