@@ -1,0 +1,37 @@
+/* S3c - moved verbatim from index.html <style id="v3236-interior-component-polish"> (v3.23.6 interior surfaces).
+   Pure move: the <link> below sits where this block used to be. */
+
+/* v3.23.6 — finish the interior surfaces so no legacy navy tile leaks through. */
+.resbar{position:relative!important;z-index:25!important}.resbar .r{background:transparent!important;border:0!important;color:var(--ref-ink)!important;box-shadow:none!important;min-height:30px!important;padding:4px 7px!important}
+.resbar .r small{color:var(--ref-muted)!important}.resbar .sp{min-width:8px}
+.cal{gap:7px!important}
+.day{background:linear-gradient(180deg,#f8fcfa,#e7f3ee)!important;border-color:var(--ref-edge)!important;color:var(--ref-muted)!important;box-shadow:inset 0 1px rgba(255,255,255,.96),0 3px 8px var(--ref-shadow)!important}
+.day .d{color:#2c5962!important}.day .rw{color:#6b7f84!important}.day.claimed{opacity:.55!important}
+.day.today{border-color:#c58a2b!important;box-shadow:inset 0 0 0 1px #c58a2b,0 0 15px rgba(209,139,39,.22)!important}
+.day.milestone{background:linear-gradient(180deg,#fff0b0,#efc767)!important;border-color:#c58a2b!important;color:#51350e!important}.day.milestone .d,.day.milestone .rw{color:#51350e!important}
+.qbar,.actpts .track{background:#d2e7df!important;box-shadow:inset 0 1px rgba(30,100,91,.1)!important}.qbar i,.actpts .track i{background:linear-gradient(90deg,#1b9a84,#e2a63f)!important}
+.quest,.jentry{border-bottom-color:rgba(32,104,98,.14)!important}.jentry{color:#4c6972!important}.jentry .jd{color:#a66b1f!important}
+.actpts{color:var(--ref-muted)!important}
+.daily-art-screen .section h3{color:#94601d!important}.daily-art-screen .section{background:rgba(255,255,255,.92)!important}
+.mail-copy{color:#5e767d!important}.mail-copy + div{color:#a66b1f!important}
+.hero-detail-art-screen .relbox{background:linear-gradient(180deg,#e8f5ef,#d8eee7)!important;border-color:var(--ref-edge)!important;color:var(--ref-ink)!important;box-shadow:0 8px 20px var(--ref-shadow),inset 0 1px rgba(255,255,255,.95)!important}
+.hero-detail-art-screen .relbox .relhead h3,.hero-detail-art-screen .relbox .relhead b{color:#1f5962!important}.hero-detail-art-screen .relrank{color:#93601b!important;border-color:rgba(178,119,31,.42)!important;background:#fff1b2!important}.hero-detail-art-screen .reltrack{background:#c4ded6!important}.hero-detail-art-screen .relmeta,.hero-detail-art-screen .relstory p{color:#5c757c!important}.hero-detail-art-screen .relstory{border-top-color:var(--ref-edge)!important}.hero-detail-art-screen .chempill{border-color:var(--ref-edge)!important;background:#eef8f4!important;color:#467078!important}
+.hero-detail-art-screen .skillbox .sd,.hero-detail-art-screen .skillbox small{color:#58727a!important}.hero-detail-art-screen .skillbox .sn{color:#95601b!important}.hero-detail-art-screen .upgrades{background:linear-gradient(180deg,#f7fbf9,#e4f2ec)!important;border:1px solid var(--ref-edge)!important;border-radius:18px!important;padding:12px!important;box-shadow:0 8px 20px var(--ref-shadow),inset 0 1px rgba(255,255,255,.95)!important}
+.hero-detail-art-screen .statline{color:#5c757c!important}.hero-detail-art-screen .statline b{color:#245963!important}
+#shopScreen,#summonScreen,#forgeScreen{background:linear-gradient(180deg,#f7fbf9,#e2f0ea)!important;color:var(--ref-ink)!important}
+#shopScreen::before,#summonScreen::before,#forgeScreen::before{background:radial-gradient(90% 48% at 50% 0%,rgba(255,255,255,.92),transparent 74%)!important;opacity:1!important;filter:none!important}
+#shopScreen .econ-stage,#summonScreen .econ-stage,#forgeScreen .econ-stage{padding-top:10px!important}
+#shopScreen .econ-hero,#summonScreen .econ-hero,#forgeScreen .econ-hero{border-color:rgba(34,112,101,.25)!important;background:linear-gradient(135deg,#fffdf5,#dcefe8)!important;box-shadow:0 12px 28px var(--ref-shadow),inset 0 1px rgba(255,255,255,.95)!important}
+#shopScreen .econ-hero::after,#summonScreen .econ-hero::after,#forgeScreen .econ-hero::after{background:radial-gradient(circle,rgba(230,171,61,.23),transparent 68%)!important}
+#shopScreen .econ-hero-icon,#summonScreen .econ-hero-icon,#forgeScreen .econ-hero-icon{width:116px!important;height:116px!important;object-fit:contain!important;border:0!important;border-radius:18px!important;background:rgba(255,255,255,.65)!important;box-shadow:0 5px 12px rgba(37,92,79,.16)!important;padding:8px!important}
+#shopScreen .econ-eyebrow,#summonScreen .econ-eyebrow,#forgeScreen .econ-eyebrow{color:#9a641c!important}
+#shopScreen .econ-title,#summonScreen .econ-title,#forgeScreen .econ-title{color:#1d5660!important;text-shadow:none!important}
+#shopScreen .econ-copy,#summonScreen .econ-copy,#forgeScreen .econ-copy{color:#57717a!important}
+#shopScreen .econ-chip,#summonScreen .econ-chip,#forgeScreen .econ-chip{border-color:var(--ref-edge)!important;background:rgba(255,255,255,.78)!important;color:#2e656c!important;box-shadow:0 2px 7px rgba(41,95,84,.08)!important}
+#shopScreen .econ-panel,#summonScreen .econ-panel,#forgeScreen .econ-panel{border-color:var(--ref-edge)!important;background:rgba(255,255,255,.9)!important;box-shadow:0 9px 22px var(--ref-shadow),inset 0 1px rgba(255,255,255,.94)!important}
+#shopScreen .econ-panel h3,#summonScreen .econ-panel h3,#forgeScreen .econ-panel h3{color:#94601d!important}
+#shopScreen .econ-muted,#summonScreen .econ-muted,#forgeScreen .econ-muted{color:var(--ref-muted)!important}
+#shopScreen .shop-card,#summonScreen .shop-card,#forgeScreen .shop-card{background:linear-gradient(180deg,#ffffff,#f0f8f4)!important;border-color:var(--ref-edge)!important;box-shadow:0 7px 16px var(--ref-shadow),inset 0 1px rgba(255,255,255,.95)!important}
+#shopScreen .shop-card>img{width:58px!important;height:58px!important;object-fit:contain!important;border-radius:12px!important;background:linear-gradient(180deg,#dff4eb,#b7dfd1)!important;border:1px solid rgba(28,112,101,.2)!important;padding:4px!important;filter:drop-shadow(0 3px 3px rgba(37,93,79,.18))!important}
+#shopScreen .shop-name{color:#1e5962!important}.shop-what,.price{color:#607a81!important}.price{font-weight:800;color:#9a641c!important}
+#shopScreen .shopbuy{width:100%!important}
