@@ -1,0 +1,459 @@
+{
+  "login": {
+    "root": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "18+ Chơi quá 180 phút một ngày sẽ ảnh hưởng xấu đến sức khỏe Mừng trở lại, 46792"
+      ],
+      "attrs": [
+        {
+          "id": "hvLoginRoot",
+          "aria-label": "Đăng nhập AN Bá Đạo"
+        }
+      ]
+    },
+    "welcome": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "Mừng trở lại, 467928168666@tmp Đổi tài khoản Liên kết tài khoản sẽ bảo vệ dữ liệ"
+      ],
+      "attrs": [
+        {
+          "id": "hvLoginWelcome"
+        }
+      ]
+    },
+    "cta": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "Tiếp tục chơi game"
+      ],
+      "attrs": [
+        {
+          "id": "hvLoginContinue"
+        }
+      ]
+    },
+    "who": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "467928168666@tmp"
+      ],
+      "attrs": [
+        {
+          "id": "hvLoginWho"
+        }
+      ]
+    },
+    "pills": {
+      "count": 3,
+      "visible": 3,
+      "texts": [
+        "Tiếp tục bằng Facebook",
+        "Tiếp tục bằng Apple",
+        "Tiếp tục bằng Google"
+      ],
+      "attrs": [
+        {},
+        {},
+        {}
+      ]
+    }
+  },
+  "hub": {
+    "screen": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "Ông Phở Lv.1 🔥 6.816 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè Hò"
+      ],
+      "attrs": [
+        {
+          "id": "hubScreen"
+        }
+      ]
+    },
+    "stage": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "Ông Phở Lv.1 🔥 6.816 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè Hò"
+      ],
+      "attrs": [
+        {
+          "id": "mainStage"
+        }
+      ]
+    },
+    "dock": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "Thành Chính Tướng Trợ trận Lịch Luyện 1 Chinh chiến"
+      ],
+      "attrs": [
+        {}
+      ]
+    },
+    "dockButtons": {
+      "count": 5,
+      "visible": 5,
+      "texts": [
+        "Thành Chính",
+        "Tướng",
+        "Trợ trận",
+        "Lịch Luyện 1",
+        "Chinh chiến"
+      ],
+      "attrs": [
+        {
+          "data-art-go": "hub",
+          "aria-label": "Thành Chính"
+        },
+        {
+          "data-art-go": "heroes",
+          "aria-label": "Tướng"
+        },
+        {
+          "data-art-go": "team",
+          "aria-label": "Trợ trận"
+        },
+        {
+          "data-art-go": "daily",
+          "aria-label": "Lịch Luyện"
+        },
+        {
+          "data-art-go": "campaign",
+          "aria-label": "Chinh chiến"
+        }
+      ]
+    },
+    "sideActions": {
+      "count": 0,
+      "visible": 0,
+      "texts": [],
+      "attrs": []
+    },
+    "landmarks": {
+      "count": 4,
+      "visible": 4,
+      "texts": [
+        "Hắc Thị",
+        "Đấu Trường",
+        "Chiêu Mộ",
+        "Tháp"
+      ],
+      "attrs": [
+        {
+          "data-art-go": "shop",
+          "aria-label": "Hắc Thị"
+        },
+        {
+          "data-art-go": "arena",
+          "aria-label": "Đấu Trường"
+        },
+        {
+          "data-art-go": "summon",
+          "aria-label": "Chiêu Mộ"
+        },
+        {
+          "data-art-go": "tower",
+          "aria-label": "Tháp"
+        }
+      ]
+    },
+    "chat": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "Thế giớiKhaos: Chợ Đêm hôm nay có món ngon, đi lẹ kẻo hết. Thế giớiThạch Quyền: "
+      ],
+      "attrs": [
+        {
+          "id": "hvHubChat"
+        }
+      ]
+    }
+  },
+  "map": {
+    "map": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "Giang Hồ Đồ 500 1 2 3 4 5 6 Chương 1/6 Trấn Đình Làng Ba \"đi công tác\" không về."
+      ],
+      "attrs": [
+        {
+          "id": "hvCampMap",
+          "aria-label": "Giang Hồ Đồ"
+        }
+      ]
+    },
+    "scene": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "AN BÁ ĐẠO Ông Phở Lực chiến 3.769 Cấp 1 · EXP 0/100 500 800 120/120 CHƯƠNG 1 · C"
+      ],
+      "attrs": [
+        {
+          "id": "hvCampaignScene",
+          "aria-label": "Chinh chiến"
+        }
+      ]
+    },
+    "nodes": {
+      "count": 6,
+      "visible": 6,
+      "texts": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "attrs": [
+        {
+          "data-cm-ch": "0",
+          "aria-label": "Chương 1: Trấn Đình Làng"
+        },
+        {
+          "data-cm-ch": "1",
+          "aria-label": "Chương 2: Rừng Trúc Lăng Gia"
+        },
+        {
+          "data-cm-ch": "2",
+          "aria-label": "Chương 3: Bến Sông Nguyệt"
+        },
+        {
+          "data-cm-ch": "3",
+          "aria-label": "Chương 4: Núi Huyền Thuật"
+        },
+        {
+          "data-cm-ch": "4",
+          "aria-label": "Chương 5: Ải Cao Thủ"
+        },
+        {
+          "data-cm-ch": "5",
+          "aria-label": "Chương 6: Hắc Liên Đài"
+        }
+      ]
+    },
+    "go": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "Vào ải"
+      ],
+      "attrs": [
+        {}
+      ]
+    },
+    "back": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        ""
+      ],
+      "attrs": [
+        {
+          "aria-label": "Về Thành Chính"
+        }
+      ]
+    },
+    "story": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "Truyện"
+      ],
+      "attrs": [
+        {}
+      ]
+    }
+  },
+  "battle": {
+    "canvas": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        ""
+      ],
+      "attrs": [
+        {
+          "id": "gameCanvas",
+          "aria-label": "Sân đấu 2,5D với 6 chiến binh phe ta và 4 chiến binh phe địc"
+        }
+      ],
+      "canvas": [
+        390,
+        796
+      ]
+    },
+    "status": {
+      "count": 1,
+      "visible": 0,
+      "texts": [
+        "Ông Phở vận lực Basic"
+      ],
+      "attrs": [
+        {
+          "id": "battleStatus"
+        }
+      ]
+    },
+    "phase": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "Basic • Vận lực"
+      ],
+      "attrs": [
+        {
+          "id": "phaseLabel"
+        }
+      ]
+    },
+    "actions": {
+      "count": 3,
+      "visible": 0,
+      "texts": [
+        "1 Thiết Vá Chấn KìnhLao tới quét chiếc vá hai nhịp; mỗi lần chạm có thể bồi Nêm ",
+        "2 Thiết Vá Chấn KìnhLiên kích 2–3 nhịp • bạo kích tăng theo Nêm Vị • 50 khí",
+        "3 Thiết Vá Long TriềuQuét toàn địch; mỗi tầng Nêm Vị tăng sát thương, đủ 3 tầng "
+      ],
+      "attrs": [
+        {
+          "data-action": "basic"
+        },
+        {
+          "data-action": "skill"
+        },
+        {
+          "data-action": "ultimate"
+        }
+      ]
+    },
+    "turnOrder": {
+      "count": 1,
+      "visible": 0,
+      "texts": [
+        "ÔP›nullTĐnullGHnullTMnullLYTT"
+      ],
+      "attrs": [
+        {
+          "id": "turnOrder",
+          "aria-label": "Thứ tự hành động"
+        }
+      ]
+    },
+    "objective": {
+      "count": 1,
+      "visible": 0,
+      "texts": [
+        "MỤC TIÊU · KHIÊU CHIẾN 15 HIỆPHiệp 1/15 · HP 8.245 · 2.160 Một trận duy nhất, tố"
+      ],
+      "attrs": [
+        {
+          "id": "objectiveHud"
+        }
+      ]
+    },
+    "exit": {
+      "count": 1,
+      "visible": 0,
+      "texts": [
+        "↩Rút lui"
+      ],
+      "attrs": [
+        {
+          "id": "exitBattleButton",
+          "aria-label": "Rút khỏi trận và về sảnh"
+        }
+      ]
+    }
+  },
+  "result": {
+    "panel": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH Ông Phở Lv.1 ★★★★★ Đình Lôi — Vệ Binh Trống Đồng "
+      ],
+      "attrs": [
+        {
+          "id": "resultPanel"
+        }
+      ]
+    },
+    "title": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "KHẢI HOÀN"
+      ],
+      "attrs": [
+        {
+          "id": "resultSheetTitle"
+        }
+      ]
+    },
+    "eyebrow": {
+      "count": 1,
+      "visible": 0,
+      "texts": [
+        "CHIẾN THẮNG"
+      ],
+      "attrs": [
+        {
+          "id": "resultEyebrow"
+        }
+      ]
+    },
+    "cinematic": {
+      "count": 1,
+      "visible": 0,
+      "texts": [
+        "CHIẾN THẮNG KHẢI HOÀN Tà Phái đã bị quét khỏi chiến trường. Ô MVP · CHIẾN TƯỚNG "
+      ],
+      "attrs": [
+        {
+          "id": "victoryCinematic"
+        }
+      ]
+    },
+    "sheet": {
+      "count": 1,
+      "visible": 1,
+      "texts": [
+        "✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH Ông Phở Lv.1 ★★★★★ Đình Lôi — Vệ Binh Trống Đồng "
+      ],
+      "attrs": [
+        {
+          "id": "resultSheet"
+        }
+      ]
+    },
+    "continue": {
+      "count": 2,
+      "visible": 2,
+      "texts": [
+        "Xác nhận",
+        "Ải sau"
+      ],
+      "attrs": [
+        {
+          "data-result-action": "confirm"
+        },
+        {
+          "data-result-action": "next"
+        }
+      ]
+    }
+  }
+}

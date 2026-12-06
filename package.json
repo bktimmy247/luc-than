@@ -9,6 +9,8 @@
     "preview": "npx serve dist",
     "preview:api": "node scripts/preview-with-api.mjs",
     "test": "npm run build && node --test --test-concurrency=1 tests/*.test.mjs",
+    "test:guardrails": "node tests/e2e/guardrails.mjs --dist dist --out artifacts/guardrails",
+    "test:guardrails:update": "node tests/e2e/guardrails.mjs --dist dist --out artifacts/guardrails --update",
     "ci": "npm run build && node --test --test-concurrency=1 tests/*.test.mjs",
     "check": "npm test"
   },
