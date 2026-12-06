@@ -2742,19 +2742,6 @@ function assignFoeSlots(){ assignFormationSlots(S.foes,'foe'); }
 function layoutAllySlots(){ S.allies.forEach(c=>{ if(c.slot==null) return; const p=allySlotPos(c.slot); c.x=p.x; c.y=p.y; c.row=(c.slot<3?'front':'back'); }); }
 function syncRowsToSquad(){ S.allies.forEach(a=>{ const sq=P.squad.find(s=>s.id===a.id); if(sq) sq.row=a.row;
     if(typeof teamPicks!=='undefined'&&teamPicks){ const t=teamPicks.find(x=>x.id===a.id); if(t) t.row=a.row; } }); persist(); }
-function dropAllyAt(u,x,y){ let best=-1,bd=1e9;
-  for(let i=0;i<6;i++){ const p=allySlotPos(i); const d=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y); if(d<bd){bd=d;best=i;} }
-  if(best<0||bd>8100){ layoutAllySlots(); return; }
-  const from=u.slot;
-  if(best===from){ layoutAllySlots(); return; }
-  const occ=S.allies.find(a=>a!==u&&a.slot===best);
-  u.slot=best; if(occ) occ.slot=from;
-  layoutAllySlots(); syncRowsToSquad();
-  floatText(u,'✔ VÀO VỊ TRÍ','#7fe0ff'); if(occ) floatText(occ,'⇄ HOÁN ĐỔI','#aeb8e2'); }
-function toggleDeployRow(u){ if(!u||u.side!=='ally'||u.slot==null) return;
-  const cur=u.slot, col=(cur<3?[3,4,5]:[0,1,2]);
-  let t=col.find(i=>!S.allies.some(a=>a.slot===i)); if(t==null) t=col[cur%3];
-  const p=allySlotPos(t); dropAllyAt(u,p.x,p.y); }
 function uniqueTeamCombatants(list){ const seen=new Set(); return list.filter(c=>{ const id=String(c.sourceHeroId||c.id||c.uid); if(seen.has(id)) return false; seen.add(id); return true; }); }
 function startFight(){ if(!S.deploy) return; replayEvent('battleStart',{allyIds:S.allies.map(a=>a.id),foeIds:S.foes.map(f=>f.id)}); S.deploy=false; S.drag=null;
   if(S._dw){ clearInterval(S._dw); S._dw=null; }
@@ -3112,7 +3099,7 @@ window.addEventListener('resize',()=>{ if(ST.screen==='story')sizeVnStars(); });
 
 /* boot */
 /* ===================== SHELL (router + màn hình) ===================== */
-const SCREENS={hub:'hubScreen',journey:'journeyScreen',campaign:'campaignScreen',expedition:'expeditionScreen',team:'teamScreen',heroes:'heroesScreen',heroDetail:'heroDetailScreen',daily:'dailyScreen',summon:'summonScreen',tower:'towerScreen',jobs:'jobsScreen',shop:'shopScreen',arena:'arenaScreen',hunt:'huntScreen',festival:'festivalScreen',forge:'forgeScreen',bag:'bagScreen',mail:'mailScreen',chat:'chatScreen',guild:'guildScreen',clan:'clanScreen',friends:'friendsScreen',net:'netScreen',vault:'vaultScreen',story:'storyScreen',battle:'battleScreen',end:'endScreen'};
+const SCREENS={hub:'hubScreen',journey:'journeyScreen',campaign:'campaignScreen',expedition:'expeditionScreen',team:'teamScreen',heroes:'heroesScreen',heroDetail:'heroDetailScreen',daily:'dailyScreen',summon:'summonScreen',tower:'towerScreen',jobs:'jobsScreen',shop:'shopScreen',arena:'arenaScreen',hunt:'huntScreen',festival:'festivalScreen',forge:'forgeScreen',bag:'bagScreen',mail:'mailScreen',chat:'chatScreen',guild:'guildScreen',clan:'clanScreen',friends:'friendsScreen',net:'netScreen',vault:'vaultScreen',story:'storyScreen',end:'endScreen'};
 const BGM_TRACKS=Object.freeze({maincity:'assets/audio/bgm-lac-than-hub.mp3',combat:'assets/audio/bgm-combat.mp3',challenge:'assets/audio/bgm-challenge.mp3'});
 const bgmPlayer=new Audio(); bgmPlayer.loop=true; bgmPlayer.preload='auto'; bgmPlayer.volume=0.34;
 let bgmTrack=''; let bgmUnlocked=false;
@@ -3310,87 +3297,6 @@ function renderArtHub(st){
 
 function renderHub(){ const st=document.getElementById('mainStage'); if(!st) return;
   return renderArtHub(st);
-  const owned=Object.values(P.heroes).filter(x=>x.owned).length, hot=hubBadge();
-  const nextIdx=DATA.chapters.findIndex(c=>c.first&&!P.clearedChapters.includes(c.idx));
-  const doneAll=nextIdx<0;
-  const lead=P.squad[0]&&DATA.heroes[P.squad[0].id];
-  const qDone=P.daily.quests.filter(q=>{ const d=DATA.daily.quests.find(x=>x.id===q.id); return d&&!q.claimed&&q.progress>=d.goal; }).length;
-  const mailN=mailUnclaimed(), soN=P.so||0, ip=idlePending(), jobsN=jobsReadyCount();
-  const guildDot=(myGuild()&&!P.guild.donated)?'!':'';
-  const dailyDot=qDone>0?String(qDone):(hot?'!':'');
-  const eb=(go,ic,lb,dot)=>{ const lk=featLocked(go); return `<button class="ebtn${lk?' locked':''}" data-go="${go}">${(!lk&&dot)?`<span class="dot">${dot}</span>`:''}<span class="ei">${ic}</span><span class="el">${lb}</span>${lk?'<span class="lockic">🔒</span>':''}</button>`; };
-  st.innerHTML=`
-   <div class="skyline"></div>
-   <div class="skymoon"></div>
-   <div class="plate">
-     <div class="pav" style="background:${lead?lead.col:'#f2b544'};${lead?heroThumbInline(P.squad[0]?.id,'avatar'):''}">${lead?heroThumbText(P.squad[0]?.id,lead.name):'☾'}<b class="plv">Lv.${lead?heroLevel(P.squad[0].id):1}</b></div>
-     <div class="pcol">
-       <span class="pnm">${(P.clan&&P.clan.name)?(P.clan.emblem+' '+esc(P.clan.name)):'☾ Kẻ Mất Ngủ'}</span>
-       <span class="ppow">⚡ Lực Chiến <b>${teamPower().toLocaleString('vi-VN')}</b> <small>· ${owned}/${Object.keys(DATA.heroes).length} tướng</small></span>
-     </div>
-   </div>
-   <div class="edge left">
-     ${eb('mail','📮','Thư',mailN?String(mailN):'')}
-     ${eb('daily','📖','Nhật ký',dailyDot)}
-     ${eb('journey','🗺️','Lộ trình',journeySteps().some(x=>!x.done&&!featLocked(x.go))?'!':'')}
-     ${eb('guild','🏯','Bang',guildDot)}
-     ${eb('clan','🏠','Tộc','')}
-     ${eb('chat','💬','Chat',netOnline()?'🟢':'')}
-     ${eb('net','🌐','Online','')}
-   </div>
-   <div class="edge right">
-     ${eb('tower','🗼','Tháp','')}
-     ${eb('arena','🏟','Đấu','')}
-     ${eb('hunt','🐋','Boss','')}
-     ${eb('expedition','🧭','Hành Tẩu',P.rogue?.active?'!':'')}
-     ${eb('jobs','📦','Việc',jobsN?String(jobsN):'')}
-     ${eb('festival','🎡','Lễ hội',soN?String(soN):'')}
-     ${eb('shop','🏮','Chợ','')}
-     ${eb('bag','🎒','Túi','')}
-   </div>
-   <div class="mchar">
-     <div class="mlamp" style="background:${lead?lead.col:'#f2b544'};${lead?heroThumbInline(P.squad[0]?.id,'avatar'):''}">${lead?heroThumbText(P.squad[0]?.id,lead.name):'☾'}</div>
-     ${(P.clearedChapters&&P.clearedChapters.length)?`<div class="sweepstrip"><span class="swlb">⏩ Càn quét <select id="sweepCh" style="background:#150f0a;color:#e8dcc6;border:1px solid #3a2e1e;border-radius:6px;padding:2px 4px;font-family:inherit;font-size:12px">${P.clearedChapters.slice().sort((a,b)=>a-b).map(c=>`<option value="${c}"${c===sweepPick()?' selected':''}>Ch.${c+1}</option>`).join('')}</select><small>⚡6/lượt · 🪙220 + cơ hội mảnh hồn</small></span><button class="btn gold sm" data-sw="1">×1</button><button class="btn sm" data-sw="5">×5</button></div>`:''}
-   <div class="mnameplate">${lead?lead.name:'Chưa có đội trưởng'}</div>
-     <button class="btn ghost sm" data-go="train">🥊 Luyện · ${DATA.daily.costTrain}⚡</button>
-   </div>
-   <button class="idlepot" id="idlePot" title="Nồi Ca Trực Đêm — treo máy ra vàng">${ip.gold>0?`<span class="dot">+${ip.gold}</span>`:''}<span class="steam">♨</span><span class="pot">🍲</span><span class="ptime">${Math.floor(ip.hrs)}g${String(Math.floor((ip.hrs%1)*60)).padStart(2,'0')}p</span><span class="pbar"><u style="width:${Math.min(100,Math.round(ip.hrs/DATA.daily.idleCapH*100))}%"></u></span></button>
-   ${(()=>{ for(const q of P.daily.quests){ const d=DATA.daily.quests.find(x=>x.id===q.id); if(!d||q.claimed) continue;
-      const ready=q.progress>=d.goal;
-      return `<button class="queststrip" data-go="daily"><span class="qsic">📜</span><span class="qstx"><b>${d.text}</b><small>${Math.min(q.progress,d.goal)}/${d.goal}${ready?' — NHẬN NGAY':''}</small></span>${ready?'<span class="dot">!</span>':''}</button>`; }
-      return ''; })()}
-   <button class="stagecard" data-go="campaign"><span class="scnum">${doneAll?'🌅':'Ch.'+(nextIdx+1)}</span><span class="scnm">${doneAll?'Hết Giang Hồ':DATA.chapters[nextIdx].name}</span></button>
-   <div class="guide-strip"><span style="font-size:20px">${journeyPhaseInfo().icon}</span><span class="gt"><b>${journeyPhaseInfo().name}</b><small>${journeyPhaseInfo().goal}</small></span><button class="btn sm" data-go="journey">Lộ trình</button></div>
-   <div class="buildtag">bản ${BUILD}</div>
-   <div class="mainnav">
-     <button class="mbtn" data-go="heroes"><span>👥</span>Tướng</button>
-     <button class="mbtn" data-go="team"><span>🛡️</span>Đội hình</button>
-     <button class="mbtn big" data-go="campaign"><span>⚔️</span>${doneAll?'CHIẾN DỊCH':'CHƯƠNG '+(nextIdx+1)}<i class="mprog"><u style="width:${Math.round(P.clearedChapters.length/DATA.chapters.length*100)}%"></u></i></button>
-     <button class="mbtn" data-go="summon"><span>🎐</span>Chiêu Mộ</button>
-     <button class="mbtn" data-go="forge"><span>⚒</span>Rèn</button>
-   </div>`;
-  st.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{ const g=b.dataset.go;
-    if(g==='train'){ startTraining(); return; }
-    if(featLocked(g)){ const r=JOURNEY_UNLOCK[g]; toast(`🔒 ${r?.label||'Khu này'} mở sau khi vượt ${r?.ch||1} chương. Xem Lộ Trình để biết mục tiêu kế tiếp.`); return; }
-    navTo(g); }));
-  const pot=document.getElementById('idlePot');
-  if(pot) pot.addEventListener('click',()=>{ const got=claimIdle();
-    if(got){ toast('🍲 Múc nồi Ca Trực Đêm: +🪙'+got.gold+petBondSuffix(got.petBond)); refreshResbar(); renderHub(); }
-    else toast('Nồi mới bắc lại — hầm thêm chút nữa nghen.'); });
-  const scSel=document.getElementById('sweepCh');
-  if(scSel) scSel.addEventListener('change',()=>{ P.sweepCh=parseInt(scSel.value,10); persist(); });
-  document.querySelectorAll('[data-sw]').forEach(b=>b.addEventListener('click',()=>{
-    const sel=document.getElementById('sweepCh');
-    const pick=sel?parseInt(sel.value,10):sweepPick();
-    const r=sweepRun(parseInt(b.dataset.sw,10),pick);
-    if(!r.ok){ toast(r.msg); return; }
-    toast('⏩ Càn quét Ch.'+r.ch+' ×'+r.runs+': +🪙'+r.gold+(r.shards?(' · +'+r.shards+' mảnh'):'')+(r.gift?' · 🐕 Chó Đốm về nhà!':'')+petBondSuffix(r.petBond));
-    refreshResbar(); renderHub(); }));
-  document.getElementById('saveNote').innerHTML=`<b>Tự lưu:</b> ${MEMORY_ONLY?'⚠ trình duyệt chặn bộ nhớ — tiến trình chỉ giữ trong phiên này':'bật (lưu trên máy, mở lại là còn)'} · bản <b style="color:var(--pho)">${BUILD}</b> · <span id="vaultLink" style="color:var(--pho);cursor:pointer;text-decoration:underline">💾 Kho Đồ</span> · <span id="wipeLink" style="color:#e8455f;cursor:pointer;text-decoration:underline">xoá lưu làm mới</span>`;
-  const vl=document.getElementById('vaultLink');
-  if(vl) vl.addEventListener('click',()=>navTo('vault'));
-  const wl=document.getElementById('wipeLink');
-  if(wl) wl.addEventListener('click',()=>{ if(typeof confirm!=='function'||confirm('Xoá toàn bộ tiến trình?')){ wipeSave(); toast('Đã làm mới trò chơi.'); navTo('hub'); refreshResbar(); } });
 }
 /* ---------- NARRATIVE WORLD v2.1 ---------- */
 const WORLD_CHAPTERS=[
