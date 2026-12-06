@@ -9,8 +9,8 @@ Một file `index.html` là shell + toàn bộ màn hình; `battle.html` là tra
 | GĐ | Nội dung | Trạng thái |
 |----|----------|-----------|
 | **S1** | Xoá code chết an toàn (asset, JS decl, tàn dư màn trận cũ, hub cũ) — không đổi hành vi | **đã merge #491 (`e2b76720`)** |
-| S2 | Guardrails: budget bundle, golden 390×844, test khoá thứ tự patch script | chưa |
-| S3 | Đưa CSS ra khỏi `index.html` (esbuild → `app.css`) | chưa |
+| S2 | Guardrails: budget bundle, golden 390×844, test khoá thứ tự patch script | **đã merge #493 (`75265b35`)** |
+| S3 | Đưa CSS ra khỏi `index.html` (esbuild → `app.css`) | **đang làm — S3a (CSS hub) trên `refactor/s3a-hub-css`** |
 | S4 | `battle.html` thành output (ES modules, bỏ ~66 patch script) | chưa |
 | S5 | `index.html` thành template shell, tách `src/ui/screens/<name>/` | chưa |
 | S6 | Bỏ hẳn pipeline patch string, `build-static.mjs` chỉ copy + validate | chưa |
@@ -24,6 +24,34 @@ Quy ước: mỗi giai đoạn một PR nhỏ, ship được, revert được; v
 - **Viewport chuẩn**: portrait 390×844; atlas budget cho điện thoại phải giữ.
 - **Deploy**: merge vào `main` là auto-deploy Vercel; chỉ merge khi owner duyệt.
 - **Tên game**: chuỗi title phải đúng "AN Bá Đạo".
+
+## S3 — tách CSS ra khỏi `index.html` (chia nhiều PR nhỏ)
+
+### S3a — CSS màn chính (hub) ra file riêng (branch `refactor/s3a-hub-css`, 2026-12-06)
+Đã bê nguyên 5 khối `<style>` của hub khỏi `index.html` sang `src/ui/styles/*.css`
+(**43.786 B** CSS, `index.html` 1.929.990 → 1.886.259 B, `dist/index.html` −43.731 B):
+
+| Khối gốc | File mới | Bytes |
+|---|---|---|
+| `v2732-art-hub-premium-css` | `hub-hud-premium.css` | 5.090 |
+| `v2740-visual-foundation-overhaul` | `hub-visual-foundation.css` | 12.695 |
+| `v3233-daylight-object-icons` | `hub-daylight-objects.css` | 5.406 |
+| `v3239-hub-architecture-frame` | `hub-architecture-frame.css` | 6.922 |
+| `v3241-reference-hub-depth-composition` | `hub-depth-composition.css` | 13.673 |
+
+**Quy tắc rút ra (dùng cho các slice sau):**
+- Mỗi khối `<style>` gốc → **một file riêng**, và `<link rel="stylesheet">` được đặt **đúng vị trí** khối đó.
+  Không gộp nhiều khối không liền nhau vào một file: gộp sẽ kéo rule của khối sau lên trước các khối
+  nằm giữa → đổi cascade. Chỉ gộp được các khối **liền kề** (giữa chúng chỉ có khoảng trắng).
+- `scripts/build-static.mjs` copy `src/ui/styles` → `dist/styles` **trước** khi chạy các patch owner.
+  `href="styles/<file>.css"` (tương đối, `dist` phục vụ ở root) — không cần Vite.
+- Trước khi bê một khối: grep `scripts/` + `tests/` theo selector/comment bên trong khối. Với S3a không
+  có anchor nào (đã kiểm), nên không script/test nào phải sửa.
+- Verify: `npm run test:guardrails` ×2 = 38/38 (golden **không** cần `--update`), ảnh hub 390×844
+  before/after **diff 0 pixel** (0.000%; đo trên máy này, mask world-chat như suite), full test 0 tên mới
+  (19 baseline + 1 `loading-lossless` EPERM chỉ trên Windows), CSS trả 200, `dist` nhỏ hơn.
+- Test CSS thuần text trên `dist/index.html` sẽ **hỏng** khi CSS rời file: phải đổi sang đọc
+  `src/ui/styles/*.css` hoặc kiểm bằng computed style (guardrails đã làm đúng cách sau).
 
 ## Baseline test fail đã biết (CI, 19 tên — không tính là hồi quy)
 `battle low memory patch…`, `dinh loi enemy projectile…`, `dinh loi shows only newly added shield…`,

@@ -1,0 +1,49 @@
+/* S3a — moved verbatim from index.html <style id="v3239-hub-architecture-frame"> (v3.23.9 hub architecture frame).
+   Pure move: cascade position is preserved by the <link> that
+   replaced this block. Keep rules in source order. */
+
+/* v3.23.9 — Hub controls follow the reference: no placeholder locks,
+   no emoji glyphs and no large surface boxes over the illustrated scene. */
+.art-lock{display:none!important}
+.art-action.is-locked,.art-landmark.locked{opacity:.86!important}
+.art-action.is-locked img,.art-landmark.locked img{filter:saturate(.84) brightness(.98) drop-shadow(0 4px 3px rgba(44,43,24,.28))!important}
+
+/* The player and resource readouts sit on the scene instead of inside cards. */
+.art-top{left:3%!important;right:3%!important;top:1.7%!important;align-items:center!important;gap:9px!important}
+.art-player{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.art-playercopy b{color:#254f50!important;text-shadow:0 1px 0 rgba(255,255,255,.9),0 2px 4px rgba(255,255,255,.55)!important}
+.art-playercopy small{color:#3d6a65!important;text-shadow:0 1px 0 rgba(255,255,255,.8)!important}
+.art-power{color:#9a641c!important;text-shadow:0 1px 0 rgba(255,255,255,.9)!important}
+.art-resources{gap:8px!important}
+.art-res{min-height:0!important;padding:2px 1px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#315b58!important;text-shadow:0 1px 0 rgba(255,255,255,.9),0 2px 4px rgba(255,255,255,.5)!important}
+.art-res i,.art-res .res-icon{display:inline-block!important;position:relative!important;width:17px!important;height:17px!important;flex:none!important;padding:0!important;margin:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:transparent!important;font-size:0!important;filter:drop-shadow(0 1px 1px rgba(255,255,255,.75))!important}
+.art-res .res-icon-gold{border-radius:50%!important;background:radial-gradient(circle at 33% 28%,#fff4bd 0 10%,#f4c75c 14% 42%,#b9771e 70%,#81501a 100%)!important;border:1px solid #95631e!important;box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 1px 2px rgba(73,53,20,.3)!important}
+.art-res .res-icon-gold::after{content:"";position:absolute;inset:4px 5px;border:1px solid rgba(122,75,15,.54);border-radius:50%}
+.art-res .res-icon-gem{clip-path:polygon(50% 0,88% 23%,76% 77%,50% 100%,24% 77%,12% 23%);background:linear-gradient(135deg,#d9fbff 0 16%,#6ed8e5 17% 38%,#207eb6 39% 68%,#145078 69% 100%)!important;box-shadow:none!important}
+.art-res .res-icon-energy{width:13px!important;height:18px!important;clip-path:polygon(58% 0,17% 53%,46% 53%,32% 100%,88% 36%,58% 36%);background:linear-gradient(135deg,#fff5a4,#f6c443 46%,#d77b1c)!important}
+.art-res{cursor:pointer!important;user-select:none!important;pointer-events:auto!important}
+.art-res-plus{display:inline-grid!important;place-items:center!important;width:15px!important;height:15px!important;margin-left:1px!important;border:1px solid rgba(157,106,28,.72)!important;border-radius:50%!important;background:linear-gradient(180deg,#fff0a7,#e8ae43)!important;color:#65400d!important;font:1000 13px/1 system-ui!important;box-shadow:inset 0 1px rgba(255,255,255,.85),0 2px 0 rgba(105,65,12,.36)!important;transition:transform .1s ease,filter .1s ease!important}
+.art-res:hover .art-res-plus{filter:brightness(1.08)!important;transform:translateY(-1px)!important}.art-res:active .art-res-plus{transform:translateY(1px) scale(.92)!important;box-shadow:inset 0 1px rgba(255,255,255,.65),0 1px 0 rgba(105,65,12,.36)!important}
+
+/* Quest copy and CTA float over the scene; only the action itself is a button. */
+.art-quest{left:3%!important;bottom:13.4%!important;width:43%!important;max-width:230px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.art-quest::before{display:none!important}
+.art-quest b{color:#6c4619!important;text-shadow:0 1px 0 rgba(255,255,255,.96),0 2px 5px rgba(255,255,255,.62)!important}
+.art-quest small{color:#4e625a!important;text-shadow:0 1px 0 rgba(255,255,255,.9)!important}
+.art-quest button{border-radius:9px!important;box-shadow:0 3px 7px rgba(89,54,16,.2)!important}
+
+/* Five navigation icons are anchored to the bottom, without a boxed dock. */
+.art-dock{left:0!important;right:0!important;bottom:.5%!important;height:11.4%!important;min-height:68px!important;gap:0!important;padding:0 3%!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+.art-dock .art-action{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:0!important}
+.art-dock .art-action.active{border:0!important;background:transparent!important;box-shadow:none!important}
+.art-dock .art-action img{filter:drop-shadow(0 3px 3px rgba(35,75,61,.34)) saturate(1.05)!important}
+.art-dock .art-action.active img{filter:drop-shadow(0 0 8px rgba(247,191,49,.9)) saturate(1.18) brightness(1.08)!important;transform:translateY(-1px)!important}
+.art-dock .art-action .label{color:#315d51!important;text-shadow:0 1px 0 rgba(255,255,255,.95),0 2px 3px rgba(255,255,255,.58)!important}
+.hub-architecture{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important;z-index:3!important;pointer-events:none!important;user-select:none!important;-webkit-user-drag:none!important;opacity:.72!important;filter:saturate(1.06) brightness(1.05) drop-shadow(0 6px 9px rgba(32,59,43,.2))!important}
+.art-side .art-action::before{content:""!important;display:block!important;position:absolute!important;top:48px!important;left:50%!important;width:64px!important;height:15px!important;transform:translateX(-50%)!important;border-radius:50%!important;background:radial-gradient(ellipse,rgba(34,61,44,.34),rgba(34,61,44,.12) 42%,transparent 72%)!important;box-shadow:none!important;pointer-events:none!important;z-index:-1!important}
+.art-side .art-action img{filter:drop-shadow(0 5px 3px rgba(30,58,45,.42)) saturate(1.1) brightness(1.04)!important;transition:transform 110ms cubic-bezier(.2,.8,.2,1),filter 120ms ease!important}
+.art-side .art-action:hover img{transform:translateY(-2px) scale(1.025)!important;filter:drop-shadow(0 7px 4px rgba(30,58,45,.4)) saturate(1.15) brightness(1.08)!important}
+.art-side .art-action:active img{transform:translateY(2px) scale(.94)!important;filter:drop-shadow(0 2px 2px rgba(30,58,45,.34)) saturate(1.04) brightness(.98)!important}
+@media(max-width:380px){
+  .art-top{gap:5px!important}.art-resources{gap:5px!important}.art-res{font-size:8.5px!important}.art-res .res-icon{width:15px!important;height:15px!important}.art-res .res-icon-energy{height:16px!important}.art-res-plus{width:14px!important;height:14px!important;font-size:12px!important}.art-quest{width:45%!important}.art-dock{min-height:64px!important;padding:0 1.5%!important}.hub-architecture{opacity:.68!important}
+}
