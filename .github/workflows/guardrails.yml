@@ -1,0 +1,50 @@
+name: Guardrails (S2)
+
+# Stage S2: freeze the new UI + the real guest play loop.
+# The job builds dist and drives it in headless Chrome at 390x844:
+#   - static negative guards (retired screens must never come back)
+#   - login -> hub -> Giang Hồ Đồ -> Khiêu chiến -> battle -> result -> back
+#   - timing caps (battle canvas < 3 s, battle -> result <= 90 s on auto/x3)
+#   - save migration mong_gioi_save_v1 -> an_ba_dao_save_v1
+#   - structure goldens (ids / texts / visibility), see docs/project-memory.md
+on:
+  pull_request:
+  push:
+    branches: [main, test/s2-guardrails]
+  workflow_dispatch:
+
+concurrency:
+  group: guardrails-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  guardrails:
+    name: UI and play-loop guardrails
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install
+        run: npm install
+      - name: Build
+        run: npm run build
+      - name: Guardrails
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          "$CHROME_PATH" --version
+          npm run test:guardrails -- --ci
+      - name: Upload guardrail artifacts
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: guardrails
+          path: artifacts/guardrails/
+          retention-days: 7
+          compression-level: 0

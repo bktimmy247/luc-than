@@ -674,3 +674,14 @@ Recipient-relative Đình Lôi shield; ultimate content bounded by formation row
 - Mọi UI ghi "Cách nhận" của trang bị phải theo quy tắc này (Túi đồ, chi tiết đồ, Chợ...).
 - Nguồn code: src/domain/equipment/item-affixes.mjs (AFFIX_SOURCES craft/stage/boss).
 - Owner 2026-11-01 21:04: GIU nguon do roi Chinh chien (1 dong thuong), khong bo.
+
+## 2026-12-06 — S2 guardrails (giao diện mới + luồng chơi)
+
+Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm dependency: static server + headless Chrome qua CDP).
+
+- **Chạy local:** `npm run build && npm run test:guardrails`. Cần Chrome/Edge (tự dò đường mặc định; đặt `CHROME_PATH` nếu khác). Kết quả: `artifacts/guardrails/result.json` + 5 ảnh `01-login` … `05-result`.
+- **Cập nhật golden cấu trúc:** `npm run test:guardrails:update` — chỉ ghi `tests/golden/guardrails/structure.json` (id / text / visibility của login, hub, Giang Hồ Đồ, battle HUD, result). Chỉ commit file JSON; `tests/golden/guardrails/screens/` là ảnh tham chiếu local, không commit.
+- **CI:** workflow riêng `.github/workflows/guardrails.yml`, job "UI and play-loop guardrails", chạy khi PR và khi push `main` / `test/s2-guardrails`. Artifact `guardrails` được upload (continue-on-error vì quota artifact của repo hay đầy).
+- **Đã khoá:** static negative guards trên cả `dist` và source (không `#introPanel` / `#reserveDeck` / `#battleScreen`, index không còn thẻ "TIẾP TỤC CHINH CHIẾN"); luồng thật login → hub → Giang Hồ Đồ → Khiêu chiến → battle canvas < 3 s → auto ×3 → result ≤ 90 s → "Tiếp tục" → về map; save migration `mong_gioi_save_v1` → `an_ba_dao_save_v1` (sentinel `gold` phải sống sót).
+- **Bài học:** phải zero-hoá `animation-duration` thay vì `animation:none`. Nhiều màn kết thúc ở keyframe cuối với `fill both`; tắt hẳn animation làm panel quay về base style (opacity 0) và check visibility fail oan.
+- **TODO:** pixel screenshot goldens (hiện report-only; muốn enforce phải sinh golden trên runner linux rồi bật), Safari/iPhone thật.
