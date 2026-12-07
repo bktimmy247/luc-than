@@ -1,0 +1,209 @@
+# S6a: inventory of build-time patch scripts
+
+Generated from `scripts/build-static.mjs` at `origin/main` f95f0272 (branch `refactor/s6a-fold-patches`).
+A patch script = a `scripts/*.mjs` module the build imports to rewrite `dist/index.html` / `dist/battle.html`.
+Helpers, asset builders and lane-only stubs outside the build chain are excluded from the counts.
+
+- Patch scripts imported by the build: **179** of 277 `scripts/**/*.mjs` files.
+- Difficulty: **easy 59**, **medium 77**, **hard 43**.
+- Scripts referenced by `tests/` (by file name): **132**.
+- Scripts exported callables only called later in the chain: **59**.
+
+`inject` = shape of the rewrite; `~bytes` = characters inside string literals of the script (a cheap upper-bound proxy; exact per-script dist deltas need an instrumented build, planned for S6b).
+`idem` = the script removes/guards its previous output (`replace(/<style id=....../,''`, marker `includes()`), so running it twice is safe. `refs` = tests referencing the script file name.
+
+| # | script | target | inject | ~bytes | anchors (first) | idem | refs | difficulty |
+|---|---|---|---|---|---|---|---|---|
+| 1 | `owner-refresh-20261018.mjs` | index/battle | CSS+JS (head/body) | 6678 | action==="skill"<br>      const protectedAlly=<br>const idleBob = REDUCED_MOTION \|\| | yes | yes | hard |
+| 2 | `ong-pho-original-png-recovery.mjs` | - | HTML patch | 620 | - | no | yes | medium |
+| 3 | `combat-core-module-v1.mjs` | battle | HTML patch | 729 | - | no | - | easy |
+| 4 | `luc-anh-runtime-patch.mjs` | index/battle | HTML patch | 12315 | - | no | yes | hard |
+| 5 | `lanes/tkt-0088-skip.mjs` | - | HTML patch | 29 | - | no | yes | easy |
+| 6 | `runtime-safety-hotfix.mjs` | battle | HTML patch | 457 | - | no | - | medium |
+| 7 | `bgm-runtime-patch.mjs` | index | HTML patch | 3226 | window.__MG_BGM={player:bgmPlayer,tracks:BGM_TRACKS,play:pla | no | yes | medium |
+| 8 | `ios-audio-unlock-patch.mjs` | index/battle | HTML patch | 11391 | - | no | yes | hard |
+| 9 | `result-audio-runtime-v1.mjs` | index/battle | JS/body | 2743 | </body> | no | yes | medium |
+| 10 | `luc-anh-retina-sharpness-patch.mjs` | battle | HTML patch | 2147 | - | no | - | easy |
+| 11 | `runtime-qa-polish-v2.mjs` | index/battle | CSS+JS (head/body) | 11543 | </body><br></head><br></body> | no | yes | hard |
+| 12 | `runtime-qa-polish-v4.mjs` | index/battle | CSS+JS (head/body) | 6064 | </body><br></head> | no | - | hard |
+| 13 | `runtime-qa-polish-v5.mjs` | battle | HTML patch | 2600 | - | no | yes | medium |
+| 14 | `luc-anh-spatial-pipeline-v1.mjs` | battle | HTML patch | 3712 | function lucAnhAnchor(unit,key){ | no | - | medium |
+| 15 | `luc-anh-idle-1080-v1.mjs` | index/battle | HTML patch | 1070 | - | no | - | medium |
+| 16 | `skill-atlas-runtime-v1.mjs` | battle | HTML patch | 2374 | castAnchor:{x:72,y:-104},<br>hitAnchor:{x:0,y:-80},<br>basic:{castDelay:900,projectileTravel:760,impactVfxDuration: | no | - | hard |
+| 17 | `skill-atlas-registry-v1.mjs` | battle | JS/body | 1313 | </body> | no | - | medium |
+| 18 | `luc-anh-local-speed-v1.mjs` | battle | HTML patch | 2410 | - | no | - | hard |
+| 19 | `battle-visual-polish-v1.mjs` | battle | CSS/head | 5146 | </head> | no | yes | medium |
+| 20 | `battle-backgrounds-20-v1.mjs` | battle | CSS/head | 3511 | </head> | no | - | medium |
+| 21 | `combat-domain-3q-adapter-v1.mjs` | index/battle | JS/body | 32206 | </body><br></body><br>  function __hvApplyDamage3qAdapter(actor, target, multiplie | no | yes | hard |
+| 22 | `quest-system-3q-v1.mjs` | index | CSS/head | 12431 | </head> | yes | - | medium |
+| 23 | `runtime-result-actions-v5.mjs` | battle | HTML patch | 3350 | if(a==='next'){<br>if(a==='back'){<br>if(embeddedByUrl){state.resultPublished=false;publishBattleR | no | - | hard |
+| 24 | `m0-p0-runtime-repair-v1.mjs` | index/battle | JS/body | 14242 | - | no | yes | hard |
+| 25 | `summon-pool-guard-v1.mjs` | index | JS/body | 1839 | - | no | - | easy |
+| 26 | `meta-rng-seed-v1.mjs` | index | JS/body | 3669 | </body> | no | yes | medium |
+| 27 | `meta-rng-seed-v2.mjs` | index | JS/body | 3201 | </body> | no | yes | medium |
+| 28 | `hero-roster-phase-a-v4.mjs` | index | CSS+JS (head/body) | 7940 | import { summarizeRosterCapacity } from './roster-plan.mjs';<br></head> | no | yes | hard |
+| 29 | `hero-detail-tabs.mjs` | index | CSS+JS (head/body) | 484 | </head> | yes | yes | medium |
+| 30 | `star-success-fx.mjs` | index | JS/body | 288 | - | no | - | easy |
+| 31 | `runtime-mobile-render-sfx-v1.mjs` | index/battle | CSS/head | 3673 | </head><br></head> | no | yes | medium |
+| 32 | `dinh-loi-retina-portrait-v1.mjs` | battle | HTML patch | 8731 | - | no | - | medium |
+| 33 | `skill-kit-runtime-v1.mjs` | index/battle | CSS/head | 3221 | </head> | no | yes | medium |
+| 34 | `save-contract-v1.mjs` | index | HTML patch | 3202 | - | no | yes | hard |
+| 35 | `transaction-contract-v1.mjs` | index | CSS/head | 9824 | /* Hồn Việt R07: local transaction receipts */<br>if(ch)persist(); | no | yes | hard |
+| 36 | `afk-chest-runtime-v1.mjs` | index/battle | CSS+JS (head/body) | 1126 | </head><br></body> | no | yes | hard |
+| 37 | `forge-item-assets-v1.mjs` | index | CSS/head | 1427 | </head> | no | yes | easy |
+| 38 | `settlement-navigation-v1.mjs` | index/battle | JS/body | 5554 | </body> | no | yes | medium |
+| 39 | `return-context-v1.mjs` | index | JS/body | 7760 | </body> | no | yes | hard |
+| 40 | `opening-loop-v1.mjs` | index | JS/body | 6897 | </body> | no | yes | hard |
+| 41 | `qa-full-access-v1.mjs` | index/battle | JS/body | 11656 | </body><br>index.html?hvBattleReturn=1<br>index.html?hvBattleReturn=1 | no | yes | hard |
+| 42 | `hub-dock-tray-v1.mjs` | index | CSS/head | 983 | </head> | no | - | easy |
+| 43 | `hub-responsive-visibility-v1.mjs` | index | CSS+JS (head/body) | 7963 | </head><br></body> | no | yes | hard |
+| 44 | `hub-icon-alpha-hotfix-v1.mjs` | index | CSS/head | 1308 | </head> | no | - | easy |
+| 45 | `battle-responsive-luc-anh-audio-v1.mjs` | battle | HTML patch | 1570 | - | no | - | medium |
+| 46 | `battle-audio-lifecycle-v1.mjs` | index | HTML patch | 560 | - | no | yes | easy |
+| 47 | `battle-phase1-trace-v1.mjs` | battle | CSS/head | 542 | - | no | yes | medium |
+| 48 | `splus-runtime-v1.mjs` | battle | CSS/head | 8974 | - | no | yes | hard |
+| 49 | `campaign-reference-flow-v1.mjs` | index/battle | HTML patch | 1927 | đang tới nhiệm vụ kế tiếp.<br>đang tới nhiệm vụ kế tiếp. | no | - | medium |
+| 50 | `campaign-fixed-slots-v1.mjs` | index | HTML patch | 485 | - | no | - | easy |
+| 51 | `account-gear-v1.mjs` | index | CSS+JS (head/body) | 922 | </head> | no | yes | hard |
+| 52 | `tower-runtime-v1.mjs` | index | CSS+JS (head/body) | 367 | </head> | no | yes | easy |
+| 53 | `expedition-runtime-v1.mjs` | index | CSS+JS (head/body) | 412 | </head> | no | yes | easy |
+| 54 | `shop-runtime-v1.mjs` | index | CSS+JS (head/body) | 328 | </head> | yes | yes | medium |
+| 55 | `summon-runtime-v1.mjs` | index | CSS+JS (head/body) | 396 | </head> | yes | yes | medium |
+| 56 | `arena-runtime-v1.mjs` | index | CSS+JS (head/body) | 340 | </head> | yes | yes | medium |
+| 57 | `hunt-runtime-v1.mjs` | index/battle | CSS+JS (head/body) | 6136 | </head> | yes | yes | hard |
+| 58 | `festival-runtime-v1.mjs` | index | CSS+JS (head/body) | 368 | </head> | yes | yes | medium |
+| 59 | `daily-runtime-v1.mjs` | index | CSS+JS (head/body) | 833 | function questProgress(<br></head> | yes | yes | hard |
+| 60 | `forge-hall-v1.mjs` | index | CSS+JS (head/body) | 298 | </head> | yes | yes | medium |
+| 61 | `preview-journey-unlock-v1.mjs` | index | JS/body | 242 | - | yes | yes | easy |
+| 62 | `lanes/tkt-0037-bag.mjs` | - | HTML patch | 26 | - | no | yes | easy |
+| 63 | `lanes/tkt-0038-mail.mjs` | - | HTML patch | 27 | - | no | yes | easy |
+| 64 | `lanes/tkt-0039-jobs.mjs` | - | HTML patch | 27 | - | no | yes | easy |
+| 65 | `lanes/tkt-0040-guild.mjs` | - | HTML patch | 28 | - | no | yes | easy |
+| 66 | `lanes/tkt-0041-friends.mjs` | - | HTML patch | 30 | - | no | yes | easy |
+| 67 | `lanes/tkt-0042-chat.mjs` | - | HTML patch | 27 | - | no | yes | easy |
+| 68 | `social-broadcast-v1.mjs` | index | CSS+JS (head/body) | 455 | </head> | no | - | medium |
+| 69 | `summon-reveal-v1.mjs` | index | CSS+JS (head/body) | 358 | </head> | yes | - | medium |
+| 70 | `qa-grant-v1.mjs` | index | JS/body | 156 | - | yes | - | easy |
+| 71 | `lanes/tkt-0043-clan.mjs` | - | HTML patch | 27 | - | no | yes | easy |
+| 72 | `lanes/tkt-0044-vault.mjs` | - | HTML patch | 28 | - | no | yes | easy |
+| 73 | `lanes/tkt-0046-tower.mjs` | - | HTML patch | 26 | - | no | yes | easy |
+| 74 | `lanes/tkt-0047-expedition.mjs` | - | HTML patch | 31 | - | no | yes | easy |
+| 75 | `lanes/tkt-0048-shop.mjs` | - | HTML patch | 25 | - | no | yes | easy |
+| 76 | `lanes/tkt-0049-summon.mjs` | - | HTML patch | 27 | - | no | yes | easy |
+| 77 | `lanes/tkt-0050-arena.mjs` | - | HTML patch | 26 | - | no | yes | easy |
+| 78 | `lanes/tkt-0051-hunt.mjs` | - | HTML patch | 25 | - | no | yes | easy |
+| 79 | `lanes/tkt-0052-festival.mjs` | - | HTML patch | 29 | - | no | yes | easy |
+| 80 | `lanes/tkt-0053-hero-detail.mjs` | - | HTML patch | 34 | - | no | yes | easy |
+| 81 | `lanes/tkt-0054-daily.mjs` | - | HTML patch | 26 | - | no | yes | easy |
+| 82 | `lanes/tkt-0055-campaign.mjs` | - | HTML patch | 29 | - | no | yes | easy |
+| 83 | `lanes/tkt-0056-journey.mjs` | - | HTML patch | 28 | - | no | yes | easy |
+| 84 | `lanes/tkt-0057-end.mjs` | - | HTML patch | 24 | - | no | yes | easy |
+| 85 | `lanes/tkt-0058-story.mjs` | - | HTML patch | 26 | - | no | yes | easy |
+| 86 | `lanes/tkt-0059-net.mjs` | - | HTML patch | 24 | - | no | yes | easy |
+| 87 | `lanes/tkt-0060-team.mjs` | - | HTML patch | 25 | - | no | yes | easy |
+| 88 | `lanes/tkt-0061-skill-seals-a.mjs` | - | HTML patch | 31 | - | no | yes | easy |
+| 89 | `lanes/tkt-0062-skill-seals-b.mjs` | - | HTML patch | 31 | - | no | yes | easy |
+| 90 | `lanes/tkt-0063-skill-seals-c.mjs` | - | HTML patch | 31 | - | no | yes | easy |
+| 91 | `overlay-safari-hotfix-v1.mjs` | index | CSS+JS (head/body) | 489 | width=device-width,initial-scale=1.0,maximum-scale=1.0,user-<br></head> | yes | yes | medium |
+| 92 | `lanes/tkt-0065-tower-battle.mjs` | - | HTML patch | 30 | - | no | yes | easy |
+| 93 | `lanes/tkt-0066-hub-back.mjs` | - | HTML patch | 26 | - | no | yes | easy |
+| 94 | `lanes/tkt-0067-train.mjs` | - | HTML patch | 26 | - | no | yes | easy |
+| 95 | `lanes/tkt-0068-skill-seals-d.mjs` | - | HTML patch | 31 | - | no | yes | easy |
+| 96 | `lanes/tkt-0069-challenge.mjs` | - | HTML patch | 30 | - | no | yes | easy |
+| 97 | `lanes/tkt-0070-campaign-foes-a.mjs` | - | HTML patch | 33 | - | no | yes | easy |
+| 98 | `lanes/tkt-0071-campaign-foes-b.mjs` | - | HTML patch | 33 | - | no | - | easy |
+| 99 | `lanes/tkt-0072-campaign-foes-c.mjs` | - | HTML patch | 33 | - | no | yes | easy |
+| 100 | `lanes/tkt-0073-npc-busts.mjs` | - | HTML patch | 27 | - | no | yes | easy |
+| 101 | `lanes/tkt-0074-auth.mjs` | - | HTML patch | 46 | - | no | yes | easy |
+| 102 | `login-gate-modal-topmost-v1.mjs` | index | CSS/head | 946 | </head> | no | yes | easy |
+| 103 | `lanes/tkt-0083-profile.mjs` | - | HTML patch | 25 | - | no | yes | easy |
+| 104 | `lanes/tkt-0108-lore.mjs` | - | HTML patch | 32 | - | no | yes | easy |
+| 105 | `campaign-map-v1.mjs` | index | CSS+JS (head/body) | 290 | </head> | yes | - | medium |
+| 106 | `lanes/tkt-0109-bbr.mjs` | - | HTML patch | 32 | - | no | yes | easy |
+| 107 | `lanes/tkt-0111-econ.mjs` | - | HTML patch | 33 | - | no | yes | easy |
+| 108 | `player-progress-v1.mjs` | index | CSS/head | 6321 | - | no | yes | medium |
+| 109 | `linh-dong-memory-v1.mjs` | index/battle | HTML patch | 3321 | - | no | yes | medium |
+| 110 | `linh-dong-timing-main-v1.mjs` | index/battle | HTML patch | 27066 | - | no | yes | hard |
+| 111 | `bach-dien-canvas-runtime-v1.mjs` | index/battle | HTML patch | 24173 | - | no | yes | hard |
+| 112 | `bach-dien-runtime-v6.mjs` | battle | HTML patch | 207 | - | no | - | easy |
+| 113 | `battle-enter-audio-v1.mjs` | index/battle | HTML patch | 3156 | - | no | yes | medium |
+| 114 | `ios-battle-direct-enter-v1.mjs` | index | JS/body | 6067 | - | no | yes | medium |
+| 115 | `battle-skill-movement-v1.mjs` | battle | HTML patch | 3224 | giữ vị trí phóng ảnh đăng<br>moveType:{basic:0,skill1:0,ultimate:0}, | no | yes | medium |
+| 116 | `battle-asset-readiness-v1.mjs` | battle | HTML patch | 7480 | - | no | yes | hard |
+| 117 | `result-character-motion-v1.mjs` | battle | CSS+JS (head/body) | 17711 | </head><br></body> | no | yes | hard |
+| 118 | `result-screen-contract-v1.mjs` | index/battle | CSS/head | 14512 |  sessionStorage.removeItem("hvBattleHostEvent");<br> sessionStorage.removeItem("hvBattleHostLease"); | no | yes | hard |
+| 119 | `battle-mobile-pressure-v1.mjs` | battle | HTML patch | 16446 | - | yes | yes | hard |
+| 120 | `campaign-mobile-atlas-v1.mjs` | index | HTML patch | 1685 | - | yes | yes | medium |
+| 121 | `campaign-preparation-idle-v1.mjs` | index | HTML patch | 4908 | - | no | yes | medium |
+| 122 | `campaign-resource-lifecycle-v1.mjs` | index | HTML patch | 1818 | - | no | yes | medium |
+| 123 | `battle-entry-fail-open-v1.mjs` | battle | HTML patch | 1761 | - | no | yes | easy |
+| 124 | `combat-reference-presentation-v1.mjs` | battle | HTML patch | 1257 | - | no | yes | medium |
+| 125 | `battle-formation-scale-v1.mjs` | battle | HTML patch | 8863 | if (unit.team === TEAM_ENEMY) context.scale(-1, 1); | yes | yes | hard |
+| 126 | `thay-mo-authored-production-v1.mjs` | battle | HTML patch | 17358 | - | no | yes | hard |
+| 127 | `authored-vfx-clock-v1.mjs` | battle | HTML patch | 291 | - | no | - | easy |
+| 128 | `legacy-authored-readiness-v1.mjs` | battle | HTML patch | 3161 | - | no | - | medium |
+| 129 | `combat-authored-qa-v1.mjs` | battle | HTML patch | 896 | - | no | - | easy |
+| 130 | `combat-authored-audio-sync-v1.mjs` | battle | JS/body | 11976 | window.__playLucAnhUltimateVoiceGuaranteed?.();playActionSou<br></body> | no | yes | hard |
+| 131 | `battle-character-visibility-v1.mjs` | battle | HTML patch | 1502 | context.restore();return !!drawn; | yes | - | medium |
+| 132 | `auto-skill-cadence-v1.mjs` | battle | HTML patch | 1378 | - | no | yes | medium |
+| 133 | `battle-formation-targeting-v1.mjs` | battle | HTML patch | 2906 | - | no | - | medium |
+| 134 | `battle-persistent-pages-v1.mjs` | battle | HTML patch | 2620 | - | no | yes | medium |
+| 135 | `battle-ai-progress-v1.mjs` | battle | HTML patch | 1851 | - | no | - | medium |
+| 136 | `battle-turn-pacing-v1.mjs` | battle | HTML patch | 829 | - | yes | yes | medium |
+| 137 | `battle-defeat-exit-v1.mjs` | battle | HTML patch | 1864 | - | yes | yes | medium |
+| 138 | `hv-qa-ulti-final-v1.mjs` | battle | HTML patch | 975 | - | no | - | medium |
+| 139 | `battle-enemy-cell-cleanup-v1.mjs` | index/battle | HTML patch | 1031 | - | no | yes | medium |
+| 140 | `roster-enemies-size-v1.mjs` | index/battle | HTML patch | 5865 | gameRosterEnemy(enemy,sceneState.checkpoint.battleId+\ | yes | yes | hard |
+| 141 | `battle-living-targets-v1.mjs` | battle | HTML patch | 1808 | - | yes | - | medium |
+| 142 | `battle-settlement-consistency-v1.mjs` | index | HTML patch | 4344 | - | yes | - | medium |
+| 143 | `campaign-chapter-settlement-v1.mjs` | index | HTML patch | 1148 | - | yes | - | medium |
+| 144 | `legacy-skill-map-v1.mjs` | index | HTML patch | 360 | - | yes | yes | medium |
+| 145 | `mixed-combat-healing-v1.mjs` | battle | HTML patch | 978 | - | yes | - | medium |
+| 146 | `mixed-status-tick-v1.mjs` | battle | HTML patch | 426 | - | yes | - | medium |
+| 147 | `mixed-stat-modifiers-v1.mjs` | battle | HTML patch | 991 | - | yes | yes | medium |
+| 148 | `legacy-hit-detail-v1.mjs` | battle | HTML patch | 557 | - | yes | yes | medium |
+| 149 | `mixed-damage-settlement-v1.mjs` | battle | HTML patch | 15202 | addFloater(actor,`PHẢN ${counter}`,"#f8df90");<br>  function rewardTacticalOpportunity( | yes | yes | hard |
+| 150 | `compact-damage-floaters-v1.mjs` | battle | HTML patch | 806 | - | yes | yes | medium |
+| 151 | `battle-vfx-direction-v1.mjs` | battle | HTML patch | 528 | const fromX=actor.x+58, fromY=actor.y-83, toX=target.x-10, t<br>function drawDinhLoiFx( | yes | yes | medium |
+| 152 | `versioned-basic-dispatch-v1.mjs` | battle | HTML patch | 417 | function isVersionedBasic(actor,action) | yes | yes | medium |
+| 153 | `battle-instant-skip-v1.mjs` | battle | HTML patch | 2907 | aria-label="Tua nhanh trận đấu" | no | yes | medium |
+| 154 | `ky-van-runtime-v1.mjs` | index/battle | CSS/head | 6011 | - | yes | yes | hard |
+| 155 | `tieu-phong-runtime-v1.mjs` | index/battle | CSS/head | 6258 | - | yes | yes | hard |
+| 156 | `tich-dao-runtime-v1.mjs` | index/battle | CSS/head | 8194 | - | yes | yes | hard |
+| 157 | `hong-thuong-runtime-v1.mjs` | index/battle | CSS/head | 9407 | - | yes | yes | hard |
+| 158 | `authored-battle-speed-v1.mjs` | - | HTML patch | 847 | - | no | yes | medium |
+| 159 | `legacy-fixed-vfx-v1.mjs` | battle | HTML patch | 9318 | - | no | yes | hard |
+| 160 | `seamless-battle-entry-v1.mjs` | index/battle | CSS/head | 2267 | - | no | yes | medium |
+| 161 | `core-screen-polish-v1.mjs` | index | CSS/head | 377 | </head> | no | yes | medium |
+| 162 | `loading-lossless-v1.mjs` | index/battle | HTML patch | 2122 | - | no | yes | medium |
+| 163 | `summon-showcase-assets-v1.mjs` | index | HTML patch | 546 | - | no | - | medium |
+| 164 | `co-nuong-main-integration.mjs` | index | HTML patch | 1751 | - | no | yes | medium |
+| 165 | `be-an-integration.mjs` | index/battle | CSS/head | 5347 | const slots= | yes | yes | hard |
+| 166 | `authored-hero-install.mjs` | index/battle | CSS/head | 12460 | - | no | yes | hard |
+| 167 | `hero-doctor.mjs` | index/battle | HTML patch | 9554 | - | yes | yes | hard |
+| 168 | `battle-hit-feedback-v1.mjs` | battle | HTML patch | 1034 | - | yes | yes | medium |
+| 169 | `ios-atlas-budget-v1.mjs` | battle | HTML patch | 282 | - | no | - | medium |
+| 170 | `campaign-farm-attack-specs-v1.mjs` | index | HTML patch | 1306 | - | yes | - | medium |
+| 171 | `dinh-loi-mobile-atlas-v1.mjs` | battle | HTML patch | 902 | - | yes | - | medium |
+| 172 | `hero-rarity-stars-v1.mjs` | index | HTML patch | 10024 | \u0000<br>  p.squad | no | yes | hard |
+| 173 | `hub-main-city-art-v1.mjs` | index | CSS/head | 488 | </head> | no | yes | medium |
+| 174 | `detail-idle-target-v1.mjs` | index | HTML patch | 2040 | - | no | - | medium |
+| 175 | `tower-concept-v1.mjs` | index | CSS+JS (head/body) | 301 | </head> | yes | - | medium |
+| 176 | `arena-concept-v1.mjs` | index | CSS+JS (head/body) | 354 | </head> | yes | - | medium |
+| 177 | `expedition-concept-v1.mjs` | index | CSS+JS (head/body) | 408 | </head> | yes | - | medium |
+| 178 | `forge-skin-a-v1.mjs` | index | CSS+JS (head/body) | 945 | </head><br></head><br></head> | yes | - | hard |
+| 179 | `custom-alpha-runtime.mjs` | battle | HTML patch | 2399 | - | no | yes | medium |
+
+## Folded in this PR (S6a)
+
+- `tower-concept-v1.mjs`: pure overlay installer, last head/body appenders, no anchors, no test references, idempotent by removing its own `<style id>`/`<script id>` first.
+- `arena-concept-v1.mjs`: pure overlay installer, last head/body appenders, no anchors, no test references, idempotent by removing its own `<style id>`/`<script id>` first.
+- `expedition-concept-v1.mjs`: pure overlay installer, last head/body appenders, no anchors, no test references, idempotent by removing its own `<style id>`/`<script id>` first.
+
+## Proposed order for the rest
+
+1. **S6b** – same shape as S6a: the 20 remaining pure overlay installers that append `<style id>`/`<script id>` at head/body (`*-3d-v1`, `*-hall-v1`, `hub-back-v1`, `qa-grant-v1`, `economy-balance-v1`, ...). Suffix-first, 5 per PR, byte-identical dist each time.
+2. **S6c** – `forge-skin-a-v1` and the ink/meta multi-block installers (4 blocks in one script).
+3. **S6d** – single-anchor HTML text replaces on `index.html` only, ascending by anchor count.
+4. **S6e** – battle.html anchor owners grouped by feature (audio, vfx, formation); hardest, needs the 19-test baseline.
+5. **S6f** – asset-generating build steps (atlases, lossless images) become validators, not rewriters.
