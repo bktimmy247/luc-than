@@ -100,6 +100,23 @@ Verify: guardrails ×2 = 38/38; pixel: hub 0 px, map 0 px, result 0 px; battle 1
 Full test: 0 tên mới thật; 1 fail `battle-entry-autostart-audio` chỉ xuất hiện khi chạy 4 shard song song
 (hai test cùng ghi `dist`), chạy riêng thì PASS — nhớ chạy full suite tuần tự như CI.
 
+### S3e — base design system + sảnh (branch `refactor/s3e-base-css`, 2026-12-06) — **S3 XONG**
+`<style>` inline cuối cùng (50.333 B) rời `index.html` → `base-tokens.css` (21.939 B: token/`:root`, button,
+resbar, page header, card, hero detail, sections, campaign, intro/end, dock, story, summon) +
+`stage-sanh-art.css` (28.394 B: "Sảnh kiểu game — Sân Khấu Giang Hồ" + Player Journey + Official roster).
+Hai file **byte-identical** với `HEAD:index.html` (substring check). **`index.html` không còn `<style>` nào.**
+
+Verify: guardrails ×2 = 38/38; pixel: hub 0, map 0, battle 0, result 9,35 % (banner trên) < noise 11,31 %.
+
+**Tổng S3 (4 PR): 251.005 B CSS rời `index.html`** — #494 S3a 43.786 + #495 S3c 115.405 +
+#496 S3b+S3d 41.481 + S3e 50.333. `index.html` **1.929.990 → 1.679.493 B (−13 %)**;
+`dist/index.html` 3.175.637 → 2.925.140 B. CSS = 13 file trong `src/ui/styles/` (copy → `dist/styles/`),
+mỗi file `<link>` tại đúng vị trí khối gốc nên cascade không đổi.
+
+**Còn inline (có lý do):** các `<style>` do patch script chèn lúc build (`#lt-core-screen-polish`,
+`hub-responsive-visibility`, `hub-dock-tray`, `hub-main-city-art`…) vẫn nằm trong `dist/index.html` vì
+chúng là output của pipeline string-patch — chuyển thành file tĩnh là việc của S5/S6.
+
 ## Baseline test fail đã biết (CI, 19 tên — không tính là hồi quy)
 `battle low memory patch…`, `dinh loi enemy projectile…`, `dinh loi shows only newly added shield…`,
 `final installer composes…`, 3 test `legacy authored browser qa …`, `missing or duplicate final readiness owner…`,

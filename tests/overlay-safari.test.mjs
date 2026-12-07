@@ -1,16 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => readFileSync(join(root, rel), 'utf8');
+// S3e: the design-system CSS lives in src/ui/styles/*.css and is <link>ed from
+// index.html, so "the app ships this rule" means the shell plus those files.
+const stylesDir = join(root, 'src/ui/styles');
+const linkedCss = readdirSync(stylesDir).filter((f) => f.endsWith('.css')).sort()
+  .map((f) => readFileSync(join(stylesDir, f), 'utf8')).join('\n');
+const shell = read('index.html') + '\n' + linkedCss;
 
 test('L51-T1: live night filter, overflow-x and Bày trận stay frozen', () => {
-  const html = read('index.html');
-  assert.match(html, /body\.night\{filter:saturate/);
-  assert.match(html, /html,body\{[^}]*overflow-x:hidden/);
+  assert.match(shell, /body\.night\{filter:saturate/);
+  assert.match(shell, /html,body\{[^}]*overflow-x:hidden/);
   const ui = read('src/ui/campaign-scene.js');
   assert.match(ui, /function openPreparation\(/);
   assert.match(ui, /class="cs-prepare"/);
