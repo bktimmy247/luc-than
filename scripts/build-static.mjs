@@ -31,6 +31,14 @@ for (const entry of entries) {
   else { mkdirSync(join(dest, '..'), { recursive: true }); copyFileSync(src, dest); }
 }
 
+// S6b: the ordered per-owner patch slots live in index.html (comments only).
+// Strip them before any owner runs so dist never ships them.
+{
+  const slotPath = join(out, 'index.html');
+  const slotHtml = readFileSync(slotPath, 'utf8');
+  writeFileSync(slotPath, slotHtml.replace(/<!--HV_SLOT_(?:HEAD|BODY)_\d{3}:[^>]*-->\n?/g, ''));
+}
+
 // S3a: the hub stylesheet is a real file now (src/ui/styles/*.css), linked from
 // index.html at the exact position of the <style> blocks it replaced. Copy it
 // before the patch owners run so dist always ships what the <link> points at.

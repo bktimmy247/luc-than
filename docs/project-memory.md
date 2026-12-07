@@ -794,3 +794,16 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   `loading-lossless` EPERM chỉ trên Windows**, 0 tên mới; mojibake không tăng (4 `Ã` + 8 `Â` có sẵn).
 - PR nháp: "refactor(S6a): bỏ 2–3 script chèn code đầu tiên, bản build giống hệt", chưa merge.
 
+## 2026-12-07 — S6b: slot mốc riêng cho chuỗi chèn (branch `refactor/s6b-slots-prefix`)
+
+- Thêm **81 slot HEAD + 60 slot BODY** trong `index.html` (`<!--HV_SLOT_HEAD_001:<id>-->`), đúng thứ tự
+  block trong `dist` baseline; `build-static.mjs` xoá các comment này ngay sau khi copy, trước mọi owner.
+  `dist` byte-identical (không còn comment trong output).
+- **Chưa bỏ được script nào**: thử fold `quest-system-3q-v1` (owner đầu chuỗi `</head>`) thì runtime của nó
+  nhảy từ dòng 230 xuống 16.523, vì anchor `indexOf('</script>')` trúng script iOS audio manager — script
+  này bị `ios-audio-unlock-patch.mjs` (order 6) viết lại trước. Kết luận: fold phải đi theo **thứ tự build**
+  từ trên xuống (`ios-audio-unlock-patch`, `runtime-qa-polish-*`, ...), không phải theo thứ tự block trong
+  `</head>`; đã revert thử nghiệm, dist giữ nguyên.
+- Verify: build + sha256 manifest vs main = identical; guardrails ×2 = 38/38; full test 0 tên mới
+  (19 baseline + 1 EPERM Windows); mojibake không tăng.
+
