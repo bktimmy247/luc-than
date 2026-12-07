@@ -159,5 +159,6 @@ test('L05a build owner exposes opt-in fixture capture at resolveAction boundary 
   assert.match(adapter, /shellMarker/);
   assert.match(adapter, /fixtureSuffix/);
   assert.match(adapter, /qaCombatFixture=l05a/);
-  assert.doesNotMatch(shell, /qaCombatFixture/);
+  // S6-coupled: fixture suffix folded into source index.html; wiring stays opt-in QA.
+  assert.match(shell, /pageParams\.get\("qaCombatFixture"\) === "l05a"/);
 });

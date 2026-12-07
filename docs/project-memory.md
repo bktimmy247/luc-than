@@ -1091,3 +1091,18 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   coupled (opening-loop phụ thuộc battleMarker của settlement-nav; settlement-nav mở khoá trio
   result-screen) → fold theo nhóm; hunt/daily/skill-kit/qa-full-access/defeat-exit/turn-pacing trộn
   injection + anchor coupled với owner lân cận → defer. summon-runtime vẫn keep (showcase marker).
+
+## 2026-12-08 — S6-coupled-15: fold 3q-adapter + rewrite 2 VM fixture (48/179)
+
+- Pre-apply output 3q vào SOURCE battle.html (+79418 B) + index.html (+119 B), probe byte-exact;
+  bỏ import (tombstone), GIỮ file owner unimported (5 test đọc/chạy).
+- 3 test migrate CÙNG commit: combat-observation (doesNotMatch→match pageParams gate);
+  thay-mo-basic-row-damage (thêm stub __hvRuleRandom3qAdapter/__hvPresentationRandom3qAdapter=()=>.1);
+  thay-mo-rage-rotation (public resolveAction nay là wrapper NẰM SAU adapter → slice từ
+  __hvResolveAction3qAdapter + alias resolveAction→adapter; trước đó end<start sinh stray `}`).
+- Mở khoá nhóm mixed/3q (living-targets, mixed-healing, mixed-status-tick, mixed-stat-modifiers,
+  mixed-damage-settlement, legacy-authored-readiness) — anchor __hv*3qAdapter giờ có trong source.
+- Dist byte-identical (3397 file); guardrails ×2 38/38; full test 19 fail = clean main (0 NEW);
+  mojibake không tăng. Tiến độ **48/179**.
+- Bài học: fold owner rename-function vào source làm fixture slice theo PUBLIC name vỡ (wrapper
+  nằm sau adapter); phải slice theo adapter name + alias. Fixture env cần stub RNG bridge.

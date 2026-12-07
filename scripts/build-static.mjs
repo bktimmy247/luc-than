@@ -56,7 +56,9 @@ buildOngPhoPngRecovery(out);
 // it verifies the inline core equals src/domain/combat/hon-viet-core.mjs and
 // stamps the block id. Do not edit rules inside battle.html; edit the module.
 await import('./skill-atlas-runtime-v1.mjs');
-await import('./combat-domain-3q-adapter-v1.mjs');
+// S6-coupled: combat-domain-3q-adapter-v1 output pre-applied to source battle.html +
+// index.html (probe-verified byte-exact). Owner file KEPT unimported: five tests
+// read/execute its source. Do not delete it.
 await import('./quest-system-3q-v1.mjs');
 await import('./m0-p0-runtime-repair-v1.mjs');
 // S6-coupled: summon-pool-guard-v1 folded — freeMarker guard pre-applied to source

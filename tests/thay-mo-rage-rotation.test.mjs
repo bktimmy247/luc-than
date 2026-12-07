@@ -18,12 +18,12 @@ function harness(){
   const start=html.indexOf('    const talentActivation='),debit=html.slice(start,html.indexOf('    state.actionCount += 1;',start));
   const gain=html.slice(html.indexOf('  function gainEnergy(unit, amount){'),html.indexOf('  function recordControl('));
   // Real Basic settlement including its early return; only damage is stubbed.
-  const resolve=html.slice(html.indexOf('  function resolveAction(actor, action, target) {'),html.indexOf('    if (isOngPhoCarry(actor) && (action === "skill" || isVersionedBasic(actor)))'))+'\n  }';
+  const resolve=html.slice(html.indexOf('  function __hvResolveAction3qAdapter(actor, action, target) {'),html.indexOf('    if (isOngPhoCarry(actor) && (action === "skill" || isVersionedBasic(actor)))'))+'\n  }';
   const target={id:'enemy',hp:10000,maxHp:10000,statuses:[]};
   const env={Core,state:{},window:{},location:{search:''},sessionStorage:{getItem:()=>''},performance:{now:()=>0},QA_ULTI:false,QA_GOD:false,qaIsBoss:()=>false,TEAM_PLAYER:'player',TEAM_ENEMY:'enemy',living:()=>[target],adaptiveTarget:()=>target,preferredTargetFor:()=>target,
    isDinhLoi:()=>false,isOngPhoCarry:()=>false,isVersionedBasic:()=>false,isVersionedSkillKit:()=>false,isVersionedLucAnh:()=>false,
    talentSkillIntent:()=>null,plannedAiIntent:()=>null,legalTargetsFor:()=>[],armTalentSkill:(a,x)=>x,actionKind:()=> 'damage',applyDamage:()=>10,addLog(){},intelUnit:()=>null};
-  vm.createContext(env);vm.runInContext(identity+decide+gain+resolve+'\nthis.debit=(actor,action)=>{'+debit+'};',env);return {env,target};
+  vm.createContext(env);vm.runInContext(identity+decide+gain+resolve+' function resolveAction(actor,action,target){return __hvResolveAction3qAdapter(actor,action,target);}'+'\nthis.debit=(actor,action)=>{'+debit+'};',env);return {env,target};
  }finally{rmSync(dir,{recursive:true,force:true});}
 }
 for(const id of ['thay_mo','thay-mo','hero_thay_mo'])test(`${id}: free Basic grants rage and reaches Ultimate without incoming damage`,()=>{

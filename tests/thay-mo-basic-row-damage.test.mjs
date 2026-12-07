@@ -85,6 +85,7 @@ function harness({ sourceId = 'thay_mo', team = 'player', versioned = true, comb
     } },
     __hvCombatSessionOptions3qAdapter: () => ({}), __hvCombatRngCursor3qAdapter: () => 0,
     __hvCombatRngCallsSince3qAdapter: () => [],
+    __hvRuleRandom3qAdapter: () => .1, __hvPresentationRandom3qAdapter: () => .1,
     getUnit: id => units.find(unit => unit.id === id), living: side => units.filter(unit => unit.team === side && unit.hp > 0),
     preferredTargetFor: () => enemies[1],
     splusCombat: () => combat, performance: { now: () => now },
@@ -106,7 +107,7 @@ function harness({ sourceId = 'thay_mo', team = 'player', versioned = true, comb
   const runtime = html.slice(start, html.indexOf('  function drawThayMoIdleQa(', start));
   const functions = ['thayMoSkill1RowTargets', 'actionKind', 'gainEnergy', 'isVersionedSkillKit', 'isVersionedBasic',
     'isVersionedLucAnh', 'isOngPhoCarry', 'settleLegacyDamage', '__hvApplyDamage3qAdapter', 'applyDamage',
-    '__hvResolveAction3qAdapter', 'resolveAction', 'addStatus', 'applyHeroControllerDrain',
+    '__hvResolveAction3qAdapter', 'resolveAction', 'addStatus', '__hvAddStatus3qAdapter', 'applyHeroControllerDrain', '__hvApplyHeroControllerDrain3qAdapter', '__hvGainEnergy3qAdapter',
     'talentRuleFor', 'talentSkillUnlocked', 'talentSkillReady', 'talentSkillIntent', 'armTalentSkill'];
   vm.createContext(env);
   const talentStart = html.indexOf('  const TALENT_SKILL_STANDARD =');

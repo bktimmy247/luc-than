@@ -660,3 +660,27 @@ Progress: **47 / 179** folded; 132 remain.
   `battle-defeat-exit-v1`, `battle-turn-pacing-v1`: mixed injection + source-anchor edits coupled
   to neighbouring owners (drawUnit/TIMING/progression anchors). Defer.
 - `summon-runtime-v1`: block modified non-idempotently by summon-showcase-assets (see S6-coupled-13).
+
+## Status after S6-coupled-15 (combat-domain-3q-adapter-v1 folded + 2 VM fixtures migrated)
+
+`combat-domain-3q-adapter-v1` output pre-applied to SOURCE `battle.html` (+79418 B) and
+`index.html` (+119 B), probe-verified byte-exact; import removed from build-static (tombstone),
+owner FILE kept unimported (five tests read/execute its source). Three tests migrated in the
+SAME commit:
+- `combat-observation.test.mjs`: `doesNotMatch(shell,/qaCombatFixture/)` →
+  `match(shell,/pageParams\.get\("qaCombatFixture"\) === "l05a"/)` (suffix folded into source;
+  wiring stays opt-in QA).
+- `thay-mo-basic-row-damage.test.mjs`: added env stubs `__hvRuleRandom3qAdapter:()=>.1`,
+  `__hvPresentationRandom3qAdapter:()=>.1`, AND added the adapter counterparts
+  `__hvGainEnergy3qAdapter`, `__hvAddStatus3qAdapter`, `__hvApplyHeroControllerDrain3qAdapter`
+  to the extracted-functions list (the public names are now wrappers that delegate to these).
+- `thay-mo-rage-rotation.test.mjs`: post-3q the public `resolveAction` is a wrapper placed AFTER
+  `__hvResolveAction3qAdapter`, so the old marker-slice had end<start (stray `}`). Now slice the
+  adapter body and alias `resolveAction`→adapter for the harness.
+
+This UNBLOCKS the mixed/3q group (`battle-living-targets-v1`, `mixed-combat-healing-v1`,
+`mixed-status-tick-v1`, `mixed-stat-modifiers-v1`, `mixed-damage-settlement-v1`,
+`legacy-authored-readiness-v1`) whose `__hv*3qAdapter` anchors now exist in source.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **48 / 179** folded; 131 remain.

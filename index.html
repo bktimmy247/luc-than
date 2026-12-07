@@ -4714,7 +4714,8 @@ function integratedConfig(sessionId, battleId) {
       const qaQuery = pageParams.toString();
       sessionStorage.setItem("hvQaQuery", qaQuery);
     } catch (_) {}
-    const url = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&autostart=1&v=3175${qaSuffix}`;
+    const fixtureSuffix = pageParams.get("qaCombatFixture") === "l05a" ? "&qaCombatFixture=l05a" : "";
+    const url = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&autostart=1&v=3175${qaSuffix}${fixtureSuffix}`;
     // Grok/iOS preview is itself an iframe; a nested battle iframe stays blank.
     // Open combat as the preview document so the player actually sees the fight.
     if (window.parent !== window) {

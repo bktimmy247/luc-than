@@ -4734,6 +4734,33 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   }
 
   function markDefeated(unit) {
+    if (!window.__HV_COMBAT_FIXTURE_V1?.isEnabled?.()) return __hvMarkDefeated3qAdapter(unit);
+    const rngStart = __hvCombatRngCursor3qAdapter();
+    const before = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+    const wasAlive = Boolean(unit && !unit.defeatedAt);
+    let output;
+    try {
+      output = __hvMarkDefeated3qAdapter(unit);
+      return output;
+    } finally {
+      const after = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+      const rngEnd = __hvCombatRngCursor3qAdapter();
+      const rngCalls = __hvCombatRngCallsSince3qAdapter(rngStart);
+      if (wasAlive && unit?.hp <= 0) __hvRecordCombatImpact3qAdapter({
+        type: 'death',
+        amount: null,
+        actorId: null,
+        targetId: unit?.id ?? null,
+        before,
+        after,
+        rngCalls: rngCalls,
+        rngCursor: { start: rngStart, end: rngEnd },
+        flags: { defeated: true },
+        metadata: { sourceBoundary: 'markDefeated', effectPhase: 'action' }
+      });
+    }
+  }
+  function __hvMarkDefeated3qAdapter(unit) {
     if (!unit || unit.defeatedAt) return;
     if (QA_GOD && unit.team === TEAM_PLAYER) { window.__HVQaGodSaves = (window.__HVQaGodSaves || 0) + 1; unit.hp = 1; return; }
     if(state.mode==='battle'&&!REFERENCE_SIMPLE){ shiftMomentum(unit.team===TEAM_ENEMY?16:-16,unit.team===TEAM_ENEMY?'enemy-defeated':'player-defeated',{unitId:unit.id}); }
@@ -5644,6 +5671,33 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   }
 
   function addStatus(unit, status) {
+    if (!window.__HV_COMBAT_FIXTURE_V1?.isEnabled?.()) return __hvAddStatus3qAdapter(unit, status);
+    const rngStart = __hvCombatRngCursor3qAdapter();
+    const before = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+    const statusType = status?.type ?? null;
+    let output;
+    try {
+      output = __hvAddStatus3qAdapter(unit, status);
+      return output;
+    } finally {
+      const after = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+      const rngEnd = __hvCombatRngCursor3qAdapter();
+      const rngCalls = __hvCombatRngCallsSince3qAdapter(rngStart);
+      __hvRecordCombatImpact3qAdapter({
+        type: 'status',
+        amount: null,
+        actorId: status?.sourceId ?? null,
+        targetId: unit?.id ?? null,
+        before,
+        after,
+        rngCalls: rngCalls,
+        rngCursor: { start: rngStart, end: rngEnd },
+        flags: { statusType },
+        metadata: { sourceBoundary: 'addStatus', effectPhase: 'action', statusType }
+      });
+    }
+  }
+  function __hvAddStatus3qAdapter(unit, status) {
     const beneficialTypes=['regen','guard','haste','speedUp','evasionUp','atkUp','defUp','rageUp'];
     const controlTypes=['stun','freeze','silence','taunt','sleep'];
     status={...status,polarity:status.polarity||(beneficialTypes.includes(status.type)?'beneficial':'harmful'),displayPriority:status.displayPriority||(controlTypes.includes(status.type)?3:beneficialTypes.includes(status.type)?2:1)};
@@ -5683,19 +5737,19 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   function burst(x, y, color, amount = 15, type = "spark") {
     const count = REDUCED_MOTION ? Math.ceil(amount / 4) : amount;
     for (let index = 0; index < count; index += 1) {
-      const angle = (Math.PI * 2 * index) / count + Math.random() * 0.35;
-      const speed = 38 + Math.random() * 105;
+      const angle = (Math.PI * 2 * index) / count + __hvPresentationRandom3qAdapter("burst.angle") * 0.35;
+      const speed = 38 + __hvPresentationRandom3qAdapter("burst.speed") * 105;
       particles.push({
         x, y: y - 44,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed - 40,
-        life: 0.55 + Math.random() * 0.45,
+        life: 0.55 + __hvPresentationRandom3qAdapter("burst.life") * 0.45,
         maxLife: 1,
-        size: 2 + Math.random() * 4,
+        size: 2 + __hvPresentationRandom3qAdapter("burst.size") * 4,
         color,
         type,
         gravity: type === "leaf" ? 20 : 170,
-        spin: Math.random() * Math.PI
+        spin: __hvPresentationRandom3qAdapter("burst.spin") * Math.PI
       });
     }
   }
@@ -5870,6 +5924,35 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     return state.intelligence.units[key];
   }
   function gainEnergy(unit, amount){
+    if (!window.__HV_COMBAT_FIXTURE_V1?.isEnabled?.()) return __hvGainEnergy3qAdapter(unit, amount);
+    const rngStart = __hvCombatRngCursor3qAdapter();
+    const before = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+    let output;
+    try {
+      output = __hvGainEnergy3qAdapter(unit, amount);
+      return output;
+    } finally {
+      const after = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+      const rngEnd = __hvCombatRngCursor3qAdapter();
+      const rngCalls = __hvCombatRngCallsSince3qAdapter(rngStart);
+      const beforeUnit = before.find(candidate => candidate.id === unit?.id);
+      const afterUnit = after.find(candidate => candidate.id === unit?.id);
+      const delta = Number(afterUnit?.energy || 0) - Number(beforeUnit?.energy || 0);
+      if (delta !== 0) __hvRecordCombatImpact3qAdapter({
+        type: 'energy',
+        amount: delta,
+        actorId: null,
+        targetId: unit?.id ?? null,
+        before,
+        after,
+        rngCalls: rngCalls,
+        rngCursor: { start: rngStart, end: rngEnd },
+        flags: { requested: Number(amount) || 0 },
+        metadata: { sourceBoundary: 'gainEnergy', effectPhase: 'action' }
+      });
+    }
+  }
+  function __hvGainEnergy3qAdapter(unit, amount){
     if(!unit||unit.hp<=0)return; const before=Number(unit.energy)||0, cap=Number(unit.maxEnergy)||100, raw=before+Number(amount||0);
     unit.energy=Core.clamp(raw,0,cap); const wasted=Math.max(0,raw-cap); if(wasted>0){const rec=intelUnit(unit); if(rec)rec.energyWaste+=Math.round(wasted);}
   }
@@ -5949,11 +6032,77 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     evaluateEnemyAdaptive();
   }
 
+  function __hvCombatSessionOptions3qAdapter() {
+    const configuredSeed = EMBED_CONFIG?.combatSeed ?? EMBED_CONFIG?.seed;
+    return { battleId: state.battleId, seed: configuredSeed ?? EMBED_CONFIG?.battleId ?? state.battleId, roundMax: 15 };
+  }
+  let __hvCombatRngSession3qAdapter = null;
+  let __hvCombatRng3qAdapter = null;
+  function __hvEnsureCombatRng3qAdapter() {
+    const modules = window.__HV_COMBAT_MODULES_V1;
+    const sessionApi = modules?.session;
+    const rngApi = modules?.rng;
+    if (!sessionApi?.ensure || typeof rngApi?.createCombatSessionRng !== 'function') return null;
+    const session = sessionApi.ensure(__hvCombatSessionOptions3qAdapter());
+    if (!session) return null;
+    if (__hvCombatRngSession3qAdapter !== session) {
+      __hvCombatRngSession3qAdapter = session;
+      __hvCombatRng3qAdapter = rngApi.createCombatSessionRng(session);
+    }
+    return __hvCombatRng3qAdapter;
+  }
+  function __hvCombatRngCursor3qAdapter() {
+    const rng = __hvEnsureCombatRng3qAdapter();
+    return rng ? rng.callCount() : null;
+  }
+  function __hvCombatRngCallsSince3qAdapter(cursor) {
+    const rng = __hvEnsureCombatRng3qAdapter();
+    return rng && cursor != null ? rng.callsSince(cursor) : [];
+  }
+  function __hvRuleRandom3qAdapter(site) {
+    const rng = __hvEnsureCombatRng3qAdapter();
+    return rng ? rng.nextRule(site) : Math.random();
+  }
+  function __hvPresentationRandom3qAdapter(site) {
+    const rng = __hvEnsureCombatRng3qAdapter();
+    return rng ? rng.nextPresentation(site) : Math.random();
+  }
+  function __hvRecordCombatImpact3qAdapter(input) {
+    if (!window.__HV_COMBAT_FIXTURE_V1?.isEnabled?.()) return;
+    window.__HV_COMBAT_FIXTURE_V1.impact(input);
+  }
   function applyDamage(actor, target, multiplier, options = {}) {
+    if (!window.__HV_COMBAT_FIXTURE_V1?.isEnabled?.()) return __hvApplyDamage3qAdapter(actor, target, multiplier, options);
+    const rngStart = __hvCombatRngCursor3qAdapter();
+    const before = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+    let output;
+    try {
+      output = __hvApplyDamage3qAdapter(actor, target, multiplier, options);
+      return output;
+    } finally {
+      const after = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+      const rngEnd = __hvCombatRngCursor3qAdapter();
+      const rngCalls = __hvCombatRngCallsSince3qAdapter(rngStart);
+      const missed = Boolean(target?._lastDamageMissed);
+      __hvRecordCombatImpact3qAdapter({
+        type: missed ? 'miss' : 'damage',
+        amount: Number.isFinite(Number(output)) ? Number(output) : null,
+        actorId: actor?.id ?? null,
+        targetId: target?.id ?? null,
+        before,
+        after,
+        rngCalls: rngCalls,
+        rngCursor: { start: rngStart, end: rngEnd },
+        flags: { missed, forceHit: Boolean(options?.forceHit), forceMiss: Boolean(options?.forceMiss), forceCrit: Boolean(options?.forceCrit), execute: Boolean(options?.execute) },
+        metadata: { sourceBoundary: 'applyDamage', effectPhase: 'action', shieldRemaining: Number(target?.shield) || 0 }
+      });
+    }
+  }
+  function __hvApplyDamage3qAdapter(actor, target, multiplier, options = {}) {
     if (!target || target.hp <= 0) return 0;
     target._lastDamageMissed = false;
-    const hitRoll = options.forceMiss ? 1 : (options.forceHit || actor?._demoForceHit ? 0 : Math.random());
-    const detail=Core.calculateDamageDetailed(actor,target,multiplier,{hit:hitRoll,variance:Math.random(),crit:options.forceCrit?0:Math.random()});
+    const hitRoll = options.forceMiss ? 1 : (options.forceHit || actor?._demoForceHit ? 0 : __hvRuleRandom3qAdapter("applyDamage.hit"));
+    const detail=Core.calculateDamageDetailed(actor,target,multiplier,{hit:hitRoll,variance:__hvRuleRandom3qAdapter("applyDamage.variance"),crit:options.forceCrit?0:__hvRuleRandom3qAdapter("applyDamage.crit")});
     if(detail.missed){ target._lastDamageMissed=true; addFloater(target,"NÉ","#9fe8ff",true); gainEnergy(target,4); addLog(`${target.name} né được đòn của ${actor.name}.`); return 0; }
     let amount=detail.amount;
     const tacticalAction=String(actor?._tacticalAction||"basic");
@@ -6007,6 +6156,32 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   }
 
   function applyHeal(actor, target, multiplier, group = false) {
+    if (!window.__HV_COMBAT_FIXTURE_V1?.isEnabled?.()) return __hvApplyHeal3qAdapter(actor, target, multiplier, group);
+    const rngStart = __hvCombatRngCursor3qAdapter();
+    const before = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+    let output;
+    try {
+      output = __hvApplyHeal3qAdapter(actor, target, multiplier, group);
+      return output;
+    } finally {
+      const after = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+      const rngEnd = __hvCombatRngCursor3qAdapter();
+      const rngCalls = __hvCombatRngCallsSince3qAdapter(rngStart);
+      __hvRecordCombatImpact3qAdapter({
+        type: 'heal',
+        amount: Number.isFinite(Number(output)) ? Number(output) : null,
+        actorId: actor?.id ?? null,
+        targetId: target?.id ?? null,
+        before,
+        after,
+        rngCalls: rngCalls,
+        rngCursor: { start: rngStart, end: rngEnd },
+        flags: { grouped: Boolean(group) },
+        metadata: { sourceBoundary: 'applyHeal', effectPhase: 'action' }
+      });
+    }
+  }
+  function __hvApplyHeal3qAdapter(actor, target, multiplier, group = false) {
     if (!target || target.hp <= 0) return 0;
     const amount = Core.calculateHeal(actor, target, multiplier);
     target.hp += amount;
@@ -6019,6 +6194,35 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   }
 
   function applyHeroControllerDrain(actor,target,kind){
+    if (!window.__HV_COMBAT_FIXTURE_V1?.isEnabled?.()) return __hvApplyHeroControllerDrain3qAdapter(actor,target,kind);
+    const rngStart = __hvCombatRngCursor3qAdapter();
+    const before = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+    let output;
+    try {
+      output = __hvApplyHeroControllerDrain3qAdapter(actor,target,kind);
+      return output;
+    } finally {
+      const after = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+      const rngEnd = __hvCombatRngCursor3qAdapter();
+      const rngCalls = __hvCombatRngCallsSince3qAdapter(rngStart);
+      const beforeUnit = before.find(candidate => candidate.id === target?.id);
+      const afterUnit = after.find(candidate => candidate.id === target?.id);
+      const delta = Number(afterUnit?.energy || 0) - Number(beforeUnit?.energy || 0);
+      if (delta !== 0) __hvRecordCombatImpact3qAdapter({
+        type: 'energy',
+        amount: delta,
+        actorId: actor?.id ?? null,
+        targetId: target?.id ?? null,
+        before,
+        after,
+        rngCalls: rngCalls,
+        rngCursor: { start: rngStart, end: rngEnd },
+        flags: { kind },
+        metadata: { sourceBoundary: 'applyHeroControllerDrain', effectPhase: 'action' }
+      });
+    }
+  }
+  function __hvApplyHeroControllerDrain3qAdapter(actor,target,kind){
     const drained=Math.min(Core.heroControllerEnergyDrain(actor,kind),Math.max(0,Number(target?.energy)||0));
     if(drained>0){target.energy=Math.max(0,target.energy-drained);addFloater(target,`−${drained} NỘ · KHỐNG CHẾ`,"#cda6ff",true);addLog(`VAI TRÒ · ${actor.name} KHỐNG CHẾ làm ${target.name} mất ${drained} Nộ.`);}
     return drained;
@@ -6139,7 +6343,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     return total;
   }
 
-  function resolveAction(actor, action, target) {
+  function __hvResolveAction3qAdapter(actor, action, target) {
     const actionId = arguments[3] || null;
     if (actionId) { if (state.resolvedActionIds.has(actionId)) return false; state.resolvedActionIds.add(actionId); }
     const kind = actionKind(actor, action);
@@ -6247,7 +6451,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
       addLog(`${actor.name} lấy mất tăng ích của ${target.name}, gây ${amount} sát thương.`); return;
     }
     if (kind === "fear") {
-      const amount=applyDamage(actor,target,multiplier); if(target?.hp>0){const chance=Math.min(0.9,0.48+(actor.statusPower||0)+(actor?.teamSynergy?.archetype?.mastered&&actor?.teamSynergy?.archetype?.id==="control"?0.05:0)); if(Math.random()<chance){addStatus(target,{type:"fear",turns:1,sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id});recordControl(actor,target,"fear");applyHeroControllerDrain(actor,target,"fear");addFloater(target,"SỢ HÃI","#c78cff",true);}}
+      const amount=applyDamage(actor,target,multiplier); if(target?.hp>0){const chance=Math.min(0.9,0.48+(actor.statusPower||0)+(actor?.teamSynergy?.archetype?.mastered&&actor?.teamSynergy?.archetype?.id==="control"?0.05:0)); if(__hvRuleRandom3qAdapter("status.fear")<chance){addStatus(target,{type:"fear",turns:1,sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id});recordControl(actor,target,"fear");applyHeroControllerDrain(actor,target,"fear");addFloater(target,"SỢ HÃI","#c78cff",true);}}
       addLog(`${actor.name} gieo sợ hãi lên ${target.name}, gây ${amount} sát thương.`); return;
     }
     if (kind === "aoe" || kind === "aoeBurn" || kind === "aoeDebuff") {
@@ -6301,8 +6505,61 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     if (kind === "break" && target.hp > 0) { addStatus(target, { type: "armorBreak", turns: 2, sourceId:actor.id, sourceHeroId:actor.sourceId||actor.id }); addFloater(target, "PHÁ GIÁP", "#f0c36a"); }
     if (kind === "burn" && target.hp > 0) { addStatus(target, { type: "burn", turns: 2, power: 34, sourceId:actor.id, sourceHeroId:actor.sourceId||actor.id }); addFloater(target, "THIÊU ĐỐT", "#ff8a55"); }
     if (kind === "bleed" && target.hp > 0) { addStatus(target,{type:"bleed",turns:2,power:Math.round(Math.max(22,Math.round(actor.atk*0.18))*(actor?.teamSynergy?.archetype?.mastered&&actor?.teamSynergy?.archetype?.id==="dot"?1.15:1)),sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id}); addFloater(target,"CHẢY MÁU","#ff6f78"); }
-    if (kind === "stun" && target.hp > 0) { const chance=action==="ultimate"?1:Math.min(0.82,0.35+(actor.statusPower||0)+(actor?.teamSynergy?.archetype?.mastered&&actor?.teamSynergy?.archetype?.id==="control"?0.05:0)); if(Math.random()<chance){addStatus(target,{type:"stun",turns:1,sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id});recordControl(actor,target,"stun");applyHeroControllerDrain(actor,target,"stun");addFloater(target,"CHOÁNG","#ffd36e",true);} }
+    if (kind === "stun" && target.hp > 0) { const chance=action==="ultimate"?1:Math.min(0.82,0.35+(actor.statusPower||0)+(actor?.teamSynergy?.archetype?.mastered&&actor?.teamSynergy?.archetype?.id==="control"?0.05:0)); if(__hvRuleRandom3qAdapter("status.stun")<chance){addStatus(target,{type:"stun",turns:1,sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id});recordControl(actor,target,"stun");applyHeroControllerDrain(actor,target,"stun");addFloater(target,"CHOÁNG","#ffd36e",true);} }
     addLog(`${actor.name} tung ${action === "ultimate" ? actor.ultimateName : actor.skillName}, gây ${amount} sát thương.`);
+  }
+  function resolveAction(actor, action, target) {
+    const core = window.__HV_COMBAT_DOMAIN_V1;
+    const modules = window.__HV_COMBAT_MODULES_V1;
+    const sessionOptions = __hvCombatSessionOptions3qAdapter();
+    const session = modules?.session?.ensure(sessionOptions) || core?.ensureSession(sessionOptions);
+    const rngStart = __hvCombatRngCursor3qAdapter();
+    const before = modules?.result?.snapshotCombatUnits(units) || core?.snapshotUnits(units) || [];
+    let output;
+    try {
+      output = __hvResolveAction3qAdapter(actor, action, target);
+    } finally {
+      const after = modules?.result?.snapshotCombatUnits(units) || core?.snapshotUnits(units) || [];
+      const rngEnd = __hvCombatRngCursor3qAdapter();
+      const rngCalls = __hvCombatRngCallsSince3qAdapter(rngStart);
+      if (session) {
+        const actionInput = {
+          roundIndex: state.round,
+          actorId: actor?.id,
+          action,
+          kind: actionKind(actor, action),
+          targetId: target?.id ?? null,
+          actionId: window.__HV_COMBAT_FIXTURE_V1?.currentActionId?.(),
+          before,
+          after,
+          finalSnapshot: after,
+          finalSnapshotBoundary: 'resolveAction.complete',
+          rngCalls,
+          rngCursor: { start: rngStart, end: rngEnd },
+          metadata: { actorSourceId: actor?.sourceId || actor?.sourceHeroId || null }
+        };
+        if (modules?.result) modules.result.recordCombatAction(session, actionInput);
+        else if (core) core.recordAction(session, actionInput);
+      }
+      if (window.__HV_COMBAT_FIXTURE_V1?.isEnabled?.()) {
+        window.__HV_COMBAT_FIXTURE_V1.record({
+          round: state.round,
+          actorId: actor?.id,
+          action,
+          kind: actionKind(actor, action),
+          targetId: target?.id ?? null,
+          before,
+          after,
+          finalSnapshot: after,
+          finalSnapshotBoundary: 'resolveAction.complete',
+          snapshotBoundary: 'resolveAction.finally',
+          rngCalls,
+          rngCursor: { start: rngStart, end: rngEnd },
+          metadata: { sourceBoundary: 'resolveAction.finally', finalSnapshotBoundary: 'resolveAction.complete', actorSourceId: actor?.sourceId || actor?.sourceHeroId || null }
+        });
+      }
+    }
+    return output;
   }
 
   function reactionTargetsFor(actor,kind,target){
@@ -6410,6 +6667,15 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   }
 
   async function performAction(actor, action, target) {
+    const fixture = window.__HV_COMBAT_FIXTURE_V1;
+    const fixtureActionId = fixture?.isEnabled?.() ? fixture.beginAction({ round: state.round, actorId: actor?.id, action, rngCursor: __hvCombatRngCursor3qAdapter() }) : null;
+    try {
+      return await __hvPerformAction3qAdapter(actor, action, target);
+    } finally {
+      if (fixtureActionId) fixture.endAction();
+    }
+  }
+  async function __hvPerformAction3qAdapter(actor, action, target) {
     if (state.locked || state.mode !== "battle" || actor.id !== state.currentId || !Core.canUseAction(actor, action)) return;
     if (isDinhLoi(actor) && action === "skill") return;
     const battleId = state.battleId;
@@ -6423,7 +6689,36 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     updateActorHud(actor);
     const talentActivation=action==="skill"&&actor._talentSkillActive===true;
     const cost = talentActivation ? 0 : Core.actionCost(action);
-    actor.energy = Math.max(0, actor.energy - cost);
+    function __hvDebitActionEnergy3qAdapter(actor, cost, talentActivation = false) {
+      const fixture = window.__HV_COMBAT_FIXTURE_V1;
+      if (!fixture?.isEnabled?.()) {
+        actor.energy = Math.max(0, actor.energy - cost);
+        return actor.energy;
+      }
+      const rngStart = __hvCombatRngCursor3qAdapter();
+      const before = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+      actor.energy = Math.max(0, actor.energy - cost);
+      const after = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+      const rngEnd = __hvCombatRngCursor3qAdapter();
+      const rngCalls = __hvCombatRngCallsSince3qAdapter(rngStart);
+      const beforeUnit = before.find(candidate => candidate.id === actor?.id);
+      const afterUnit = after.find(candidate => candidate.id === actor?.id);
+      const delta = Number(afterUnit?.energy || 0) - Number(beforeUnit?.energy || 0);
+      fixture.impact({
+        type: 'energy',
+        amount: delta,
+        actorId: actor?.id ?? null,
+        targetId: actor?.id ?? null,
+        before,
+        after,
+        rngCalls,
+        rngCursor: { start: rngStart, end: rngEnd },
+        flags: { cost: Number(cost) || 0, talentActivation: Boolean(talentActivation) },
+        metadata: { sourceBoundary: 'performAction.action-cost', effectPhase: 'action-cost' }
+      });
+      return actor.energy;
+    }
+    __hvDebitActionEnergy3qAdapter(actor, cost, talentActivation);
     state.actionCount += 1;
     const actionRec=intelUnit(actor);if(actionRec){actionRec.actions+=1;if(action==="ultimate")actionRec.ultimates+=1;}
     const phase1Trace=window.__HV_BATTLE_PHASE1_TRACE;
@@ -6634,7 +6929,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
         secondDamage=ongPhoFollowUp(actor,secondTarget,plan.multiplier,"",{forceCrit:plan.forceCrit,addTaste:true});
         if(secondTarget.hp>0){
           const chance=Math.min(0.9,0.45+(actor.statusPower||0));
-          if(Math.random()<chance){addStatus(secondTarget,{type:"stun",turns:1,sourceId:actor.id,sourceHeroId:"ong_hang_pho",flavor:"choangVi"});recordControl(actor,secondTarget,"stun");addFloater(secondTarget,"CHOÁNG VỊ","#ffd36e",true);}
+          if(__hvRuleRandom3qAdapter("status.comboStun")<chance){addStatus(secondTarget,{type:"stun",turns:1,sourceId:actor.id,sourceHeroId:"ong_hang_pho",flavor:"choangVi"});recordControl(actor,secondTarget,"stun");addFloater(secondTarget,"CHOÁNG VỊ","#ffd36e",true);}
         }
       }
       const skillTotal=(Number(actor._ongPhoSkill1FirstHitDamage)||0)+secondDamage; delete actor._ongPhoSkill1FirstHitDamage;
@@ -6819,7 +7114,43 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     if(!REFERENCE_SIMPLE&&actor.team===TEAM_PLAYER&&state.auto) maybeAutoCombatResource(actor);
     if(!REFERENCE_SIMPLE&&actor.team===TEAM_PLAYER&&state.auto) maybeAutoBattlefieldInteractable(actor);
 
-    const statusEvents = Core.tickStatuses(actor);
+    const __hvTickStatuses3qAdapter = (unit) => {
+      const fixture = window.__HV_COMBAT_FIXTURE_V1;
+      if (!fixture?.isEnabled?.()) return Core.tickStatuses(unit);
+      const before = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+      const rngStart = __hvCombatRngCursor3qAdapter();
+      let events = [];
+      try {
+        events = Core.tickStatuses(unit);
+        return events;
+      } finally {
+        const after = window.__HV_COMBAT_MODULES_V1?.result?.snapshotCombatUnits(units) || [];
+        const rngEnd = __hvCombatRngCursor3qAdapter();
+        const rngCalls = __hvCombatRngCallsSince3qAdapter(rngStart);
+        const beforeUnit = before.find(candidate => candidate.id === unit?.id);
+        const afterUnit = after.find(candidate => candidate.id === unit?.id);
+        (Array.isArray(events) ? events : []).forEach((event, eventIndex) => {
+          const eventType = event?.type;
+          const statusType = event?.status ?? null;
+          const impactType = eventType === 'damage' ? 'dot' : eventType === 'heal' ? 'heal' : 'status';
+          const statusBefore = beforeUnit?.statuses?.find(status => status.type === statusType) || null;
+          const statusAfter = afterUnit?.statuses?.find(status => status.type === statusType) || null;
+          fixture.impact({
+            type: impactType,
+            amount: eventType === 'damage' || eventType === 'heal' ? Number(event.amount) || 0 : null,
+            actorId: statusBefore?.sourceId || statusAfter?.sourceId || null,
+            targetId: unit?.id ?? null,
+            before,
+            after,
+            rngCalls,
+            rngCursor: { start: rngStart, end: rngEnd },
+            flags: { statusType, eventType, dot: eventType === 'damage', control: eventType === 'control', expired: eventType === 'expired' },
+            metadata: { sourceBoundary: 'tickStatuses', effectPhase: 'turn-start', statusType, eventIndex }
+          });
+        });
+      }
+    };
+    const statusEvents = __hvTickStatuses3qAdapter(actor);
     let controlled=false;
     for (const event of statusEvents) {
       if (event.type === "heal") { addFloater(actor, `+${event.amount}`, "#7ff1c6"); addLog(`${actor.name} hồi ${event.amount} máu nhờ tái sinh.`); }
@@ -6983,6 +7314,36 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   }
 
   function checkBattleEnd() {
+    const fixture = window.__HV_COMBAT_FIXTURE_V1;
+    const objective = state.objective;
+    const maxRound = Math.max(1, Math.round(Number(objective?.maxRounds) || 15));
+    if (fixture?.isScenario?.('round-cap')) {
+      const players = living(TEAM_PLAYER);
+      const enemies = living(TEAM_ENEMY);
+      if (Number(state.round) <= maxRound && (players.length === 0 || enemies.length === 0)) {
+        const reviveTeam = players.length === 0 ? TEAM_PLAYER : TEAM_ENEMY;
+        const revive = units.find((unit) => unit.team === reviveTeam && unit.hp <= 0);
+        if (revive) {
+          revive.hp = Math.max(1, Number(revive.maxHp) || 1);
+          revive.defeatedAt = 0; revive.defeatHideDuration = 0; revive.defeatFallDuration = 0;
+          setUnitState(revive, 'idle', 800); state.queue = [];
+          return false;
+        }
+      }
+      if (Number(state.round) <= maxRound && players.length > 0 && enemies.length > 0) return false;
+      if (Number(state.round) <= maxRound) return __hvCheckBattleEnd3qAdapter();
+      const playerHp = players.reduce((sum, unit) => sum + Math.max(0, Number(unit.hp) || 0), 0);
+      const enemyHp = enemies.reduce((sum, unit) => sum + Math.max(0, Number(unit.hp) || 0), 0);
+      const winner = playerHp >= enemyHp ? TEAM_PLAYER : TEAM_ENEMY;
+      const reason = playerHp === enemyHp ? 'round-limit-tie' : 'round-limit-hp';
+      if (objective) { objective.resolved=true; objective.winner=winner; objective.reason=reason; objective.playerHp=playerHp; objective.enemyHp=enemyHp; }
+      state.round = maxRound;
+      endBattle(winner, reason);
+      return true;
+    }
+    return __hvCheckBattleEnd3qAdapter();
+  }
+  function __hvCheckBattleEnd3qAdapter() {
     if (state.mode !== "battle") return false;
     const verdict=objectiveVerdict();
     if(!verdict)return false;
@@ -7205,6 +7566,18 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   }
 
   function endBattle(winner, objectiveReason=null) {
+    const core = window.__HV_COMBAT_DOMAIN_V1;
+    const modules = window.__HV_COMBAT_MODULES_V1;
+    const sessionOptions = __hvCombatSessionOptions3qAdapter();
+    const session = modules?.session?.ensure(sessionOptions) || core?.ensureSession(sessionOptions);
+    if (session) {
+      if (modules?.session) modules.session.finishBattleSession(session, { winner, reason: objectiveReason });
+      else if (core) core.finishBattle(session, { winner, reason: objectiveReason });
+      if (core) window.__HV_COMBAT_LAST_REPLAY = core.serializeReplay(session);
+    }
+    if (window.__HV_COMBAT_FIXTURE_V1?.isEnabled?.()) window.__HV_COMBAT_FIXTURE_V1.stop({ finishedAt: Date.now(), winner, reason: objectiveReason, round: state.round, roundMax: state.objective?.maxRounds || 15, speed: state.speed, replay: window.__HV_COMBAT_LAST_REPLAY });
+    // __hvFinishBattle3qAdapter
+
     document.body.classList.add("result-active");
     state.mode = "result";
     state.locked = true;
@@ -8643,8 +9016,8 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     const delta = Math.min(0.05, Math.max(0, (time - lastFrame) / 1000));
     lastFrame = time;
     updateEffects(delta);
-    const shakeX = cameraShake > 0.2 && !REDUCED_MOTION ? (Math.random() - 0.5) * cameraShake : 0;
-    const shakeY = cameraShake > 0.2 && !REDUCED_MOTION ? (Math.random() - 0.5) * cameraShake * 0.5 : 0;
+    const shakeX = cameraShake > 0.2 && !REDUCED_MOTION ? (__hvPresentationRandom3qAdapter("camera.shakeX") - 0.5) * cameraShake : 0;
+    const shakeY = cameraShake > 0.2 && !REDUCED_MOTION ? (__hvPresentationRandom3qAdapter("camera.shakeY") - 0.5) * cameraShake * 0.5 : 0;
     const zoom = REDUCED_MOTION ? 1 : 1 + Math.max(0, Math.min(0.11, cameraZoom));
     const sx = view.dpr * view.scale * zoom;
     const sy = view.dpr * view.scale * zoom;
@@ -9232,6 +9605,1516 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     listHero:(heroId)=>Object.values(registry.heroes?.[heroId]||{}).map(id=>registry.skills[id]).filter(Boolean),
     listAll:()=>Object.values(registry.skills)
   });
+})();
+</script>
+<script id="hon-viet-combat-domain-v1">(()=>{const createCombatDomain=function createCombatDomain() {
+  const schema = 'hon-viet-combat/v1';
+  const resultTypes = Object.freeze({
+    DAMAGE: 'damage',
+    HEAL: 'heal',
+    BARRIER: 'barrier',
+    BUFF_ADD: 'buffAdd',
+    BUFF_REMOVE: 'buffRemove',
+    BUFF_UPDATE: 'buffUpdate',
+    DEATH: 'death',
+    RESURRECT: 'resurrect',
+    MISS: 'miss',
+    NOOP: 'noop'
+  });
+  const sessions = new Map();
+
+  function clone(value) {
+    if (value === undefined) return undefined;
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function textId(value, fallback = '') {
+    const raw = value?.id ?? value?.pid ?? value?.sourceId ?? fallback;
+    return String(raw ?? fallback);
+  }
+
+  function numeric(value, fallback = 0) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  function stableCompare(a, b) {
+    return String(a).localeCompare(String(b), 'en', { numeric: true });
+  }
+
+  function normalizeStatuses(statuses) {
+    return (Array.isArray(statuses) ? statuses : [])
+      .filter(Boolean)
+      .map((status) => ({
+        type: String(status.type || 'unknown'),
+        stacks: numeric(status.stacks, 1),
+        turns: numeric(status.turns, 0),
+        power: numeric(status.power, 0),
+        sourceId: status.sourceId == null ? null : String(status.sourceId)
+      }))
+      .sort((a, b) => stableCompare(`${a.type}:${a.sourceId || ''}`, `${b.type}:${b.sourceId || ''}`));
+  }
+
+  function snapshotUnits(units) {
+    return (Array.isArray(units) ? units : [])
+      .filter(Boolean)
+      .map((unit, index) => ({
+        id: textId(unit, `unit-${index}`),
+        sourceId: unit.sourceId == null ? null : String(unit.sourceId),
+        name: unit.name == null ? null : String(unit.name),
+        team: unit.team == null ? null : unit.team,
+        slot: numeric(unit.slot, index),
+        hp: Math.max(0, numeric(unit.hp, 0)),
+        maxHp: Math.max(1, numeric(unit.maxHp, 1)),
+        shield: Math.max(0, numeric(unit.shield, 0)),
+        energy: Math.max(0, numeric(unit.energy, 0)),
+        dead: Boolean(unit.dead || numeric(unit.hp, 0) <= 0),
+        statuses: normalizeStatuses(unit.statuses)
+      }))
+      .sort((a, b) => stableCompare(a.id, b.id));
+  }
+
+  function statusMap(statuses) {
+    const map = new Map();
+    for (const status of normalizeStatuses(statuses)) {
+      const key = `${status.type}:${status.sourceId || ''}`;
+      map.set(key, status);
+    }
+    return map;
+  }
+
+  function result(type, payload = {}) {
+    return { type, ...payload };
+  }
+
+  function deriveResults(beforeUnits, afterUnits, action = {}) {
+    const before = new Map(snapshotUnits(beforeUnits).map((unit) => [unit.id, unit]));
+    const after = new Map(snapshotUnits(afterUnits).map((unit) => [unit.id, unit]));
+    const ids = [...new Set([...before.keys(), ...after.keys()])].sort(stableCompare);
+    const results = [];
+
+    for (const id of ids) {
+      const previous = before.get(id) || { id, hp: 0, maxHp: 1, shield: 0, dead: true, statuses: [] };
+      const current = after.get(id) || previous;
+      const hpDelta = numeric(current.hp) - numeric(previous.hp);
+      const shieldDelta = numeric(current.shield) - numeric(previous.shield);
+      if (hpDelta < 0) results.push(result(resultTypes.DAMAGE, { targetId: id, amount: Math.round(-hpDelta) }));
+      if (hpDelta > 0) results.push(result(resultTypes.HEAL, { targetId: id, amount: Math.round(hpDelta) }));
+      if (shieldDelta !== 0) results.push(result(resultTypes.BARRIER, { targetId: id, amount: Math.round(shieldDelta) }));
+
+      const beforeStatuses = statusMap(previous.statuses);
+      const afterStatuses = statusMap(current.statuses);
+      const statusKeys = [...new Set([...beforeStatuses.keys(), ...afterStatuses.keys()])].sort(stableCompare);
+      for (const key of statusKeys) {
+        const oldStatus = beforeStatuses.get(key);
+        const newStatus = afterStatuses.get(key);
+        if (!oldStatus && newStatus) results.push(result(resultTypes.BUFF_ADD, { targetId: id, status: newStatus }));
+        else if (oldStatus && !newStatus) results.push(result(resultTypes.BUFF_REMOVE, { targetId: id, status: oldStatus }));
+        else if (oldStatus && newStatus && JSON.stringify(oldStatus) !== JSON.stringify(newStatus)) {
+          results.push(result(resultTypes.BUFF_UPDATE, { targetId: id, before: oldStatus, status: newStatus }));
+        }
+      }
+
+      const wasAlive = numeric(previous.hp) > 0 && !previous.dead;
+      const isAlive = numeric(current.hp) > 0 && !current.dead;
+      if (wasAlive && !isAlive) results.push(result(resultTypes.DEATH, { targetId: id }));
+      if (!wasAlive && isAlive) results.push(result(resultTypes.RESURRECT, { targetId: id }));
+    }
+
+    if (!results.length) {
+      results.push(action.targetId != null
+        ? result(resultTypes.MISS, { targetId: String(action.targetId) })
+        : result(resultTypes.NOOP));
+    }
+    return results;
+  }
+
+  function normalizeFighter(input = {}, index = 0) {
+    const fighter = clone(input) || {};
+    fighter.id = textId(fighter, `unit-${index}`);
+    fighter.attr = { ...(fighter.attr || {}) };
+    fighter.buff = { ...(fighter.buff || {}), list: [...(fighter.buff?.list || fighter.statuses || [])] };
+    fighter.skill = { ...(fighter.skill || {}) };
+    fighter.cd = { ...(fighter.cd || {}), record: { ...(fighter.cd?.record || {}) }, rewriteCfg: { ...(fighter.cd?.rewriteCfg || {}) } };
+    fighter.roundVar = { ...(fighter.roundVar || {}) };
+    return fighter;
+  }
+
+  function resetFighter(input = {}) {
+    const fighter = normalizeFighter(input);
+    fighter.cd.record = {};
+    fighter.buff.list = [];
+    fighter.statuses = [];
+    fighter.roundVar = {};
+    fighter.dead = false;
+    return fighter;
+  }
+
+  function canAct(fighter = {}) {
+    if (fighter.dead || numeric(fighter.hp, 1) <= 0) return false;
+    const blocked = new Set(['stun', 'fear', 'silence', 'frozen']);
+    const statuses = [...(fighter.statuses || []), ...(fighter.buff?.list || [])];
+    return !statuses.some((status) => blocked.has(status?.type));
+  }
+
+  function createSession(options = {}) {
+    const battleId = textId({ id: options.battleId }, `battle-${sessions.size + 1}`);
+    const session = {
+      schema,
+      battleId,
+      seed: options.seed == null ? null : String(options.seed),
+      roundMax: Math.max(1, Math.round(numeric(options.roundMax, 15))),
+      status: 'running',
+      winner: null,
+      reason: null,
+      counters: { round: 0, move: 0, action: 0, result: 0 },
+      rounds: [],
+      currentRound: null,
+      currentMove: null,
+      events: [],
+      startedAt: options.startedAt ?? null,
+      finishedAt: null
+    };
+    sessions.set(battleId, session);
+    return session;
+  }
+
+  function ensureSession(options = {}) {
+    const battleId = textId({ id: options.battleId }, 'battle-1');
+    const existing = sessions.get(battleId);
+    return existing || createSession({ ...options, battleId });
+  }
+
+  function getSession(battleId) {
+    return sessions.get(String(battleId)) || null;
+  }
+
+  function beginRound(session, roundIndex, metadata = {}) {
+    if (!session) throw new TypeError('combat session is required');
+    const index = Math.max(1, Math.round(numeric(roundIndex, session.counters.round + 1)));
+    if (session.currentRound?.index === index) return session.currentRound;
+    if (session.currentRound) finishRound(session);
+    const round = { id: `${session.battleId}:r${index}`, index, moves: [], metadata: clone(metadata) || null };
+    session.currentRound = round;
+    session.currentMove = null;
+    session.counters.round = Math.max(session.counters.round, index);
+    return round;
+  }
+
+  function finishRound(session, metadata = {}) {
+    if (!session?.currentRound) return null;
+    const round = session.currentRound;
+    round.closed = true;
+    if (Object.keys(metadata).length) round.summary = clone(metadata);
+    const stored = clone(round);
+    session.rounds.push(stored);
+    session.currentRound = null;
+    session.currentMove = null;
+    return stored;
+  }
+
+  function beginMove(session, options = {}) {
+    const round = beginRound(session, options.roundIndex, options.roundMetadata);
+    const moveIndex = round.moves.length + 1;
+    const move = {
+      id: `${session.battleId}:r${round.index}:m${moveIndex}`,
+      index: moveIndex,
+      actorId: options.actorId == null ? null : String(options.actorId),
+      skillId: options.skillId == null ? null : String(options.skillId),
+      kind: options.kind == null ? null : String(options.kind),
+      actions: [],
+      metadata: clone(options.metadata) || null
+    };
+    round.moves.push(move);
+    session.currentMove = move;
+    session.counters.move += 1;
+    return move;
+  }
+
+  function recordResult(session, action, entry) {
+    const type = String(entry?.type || resultTypes.NOOP);
+    const typed = {
+      id: `${action.id}:res${action.results.length + 1}`,
+      type,
+      actorId: action.actorId,
+      ...clone(entry)
+    };
+    action.results.push(typed);
+    session.events.push(typed);
+    session.counters.result += 1;
+    return typed;
+  }
+
+  function recordAction(session, options = {}) {
+    const move = options.move || beginMove(session, {
+      roundIndex: options.roundIndex,
+      actorId: options.actorId,
+      skillId: options.skillId,
+      kind: options.kind || options.action,
+      metadata: options.moveMetadata
+    });
+    const actionIndex = move.actions.length + 1;
+    const action = {
+      id: `${move.id}:a${actionIndex}`,
+      index: actionIndex,
+      actorId: options.actorId == null ? move.actorId : String(options.actorId),
+      action: options.action == null ? null : String(options.action),
+      kind: options.kind == null ? null : String(options.kind),
+      targetId: options.targetId == null ? null : String(options.targetId),
+      results: [],
+      metadata: clone(options.metadata) || null
+    };
+    if (Array.isArray(options.rngCalls)) action.rngCalls = clone(options.rngCalls);
+    if (options.rngCursor != null) action.rngCursor = clone(options.rngCursor);
+    move.actions.push(action);
+    const derived = Array.isArray(options.results)
+      ? options.results
+      : deriveResults(options.before, options.after, action);
+    for (const entry of derived) recordResult(session, action, entry);
+    session.counters.action += 1;
+    session.currentMove = move;
+    return action;
+  }
+
+  function finishMove(session, move = session?.currentMove, metadata = {}) {
+    if (!move) return null;
+    move.closed = true;
+    if (Object.keys(metadata).length) move.summary = clone(metadata);
+    if (session?.currentMove === move) session.currentMove = null;
+    return move;
+  }
+
+  function finishBattle(session, options = {}) {
+    if (!session) return null;
+    if (session.currentMove) finishMove(session, session.currentMove);
+    if (session.currentRound) finishRound(session);
+    session.status = 'finished';
+    session.winner = options.winner == null ? null : options.winner;
+    session.reason = options.reason == null ? null : String(options.reason);
+    session.finishedAt = options.finishedAt ?? null;
+    return session;
+  }
+
+  function hash(value) {
+    let h = 2166136261;
+    for (const char of String(value)) {
+      h ^= char.charCodeAt(0);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function selectTargets(units, options = {}) {
+    const mode = String(options.mode || 'front');
+    let candidates = (Array.isArray(units) ? units : []).filter(Boolean).filter((unit) => {
+      if (options.team != null && unit.team !== options.team) return false;
+      if (options.includeDead !== true && (unit.dead || numeric(unit.hp, 1) <= 0)) return false;
+      if (typeof options.filter === 'function' && !options.filter(unit)) return false;
+      return true;
+    });
+    const bySlot = (a, b) => numeric(a.slot, 0) - numeric(b.slot, 0) || stableCompare(textId(a), textId(b));
+    if (mode === 'lowestHp') candidates.sort((a, b) => numeric(a.hp, 0) / Math.max(1, numeric(a.maxHp, 1)) - numeric(b.hp, 0) / Math.max(1, numeric(b.maxHp, 1)) || bySlot(a, b));
+    else if (mode === 'highestAtk') candidates.sort((a, b) => numeric(b.atk, 0) - numeric(a.atk, 0) || bySlot(a, b));
+    else if (mode === 'back') candidates.sort((a, b) => bySlot(b, a));
+    else if (mode === 'random') candidates.sort((a, b) => hash(`${options.seed ?? ''}:${textId(a)}`) - hash(`${options.seed ?? ''}:${textId(b)}`) || bySlot(a, b));
+    else candidates.sort(bySlot);
+    if (mode === 'all') return candidates;
+    const count = Math.max(1, Math.round(numeric(options.count, 1)));
+    return candidates.slice(0, count);
+  }
+
+  function createCooldownState(input = {}) {
+    return { record: { ...(input.record || {}) }, rewriteCfg: { ...(input.rewriteCfg || {}) } };
+  }
+
+  function setCooldown(state, skillId, readyRound) {
+    if (!state || skillId == null) return state;
+    state.record[String(skillId)] = Math.max(0, Math.round(numeric(readyRound, 0)));
+    return state;
+  }
+
+  function getCooldown(state, skillId) {
+    return Math.max(0, Math.round(numeric(state?.record?.[String(skillId)], 0)));
+  }
+
+  function handleSkillUsed(state, skill = {}, round = 0) {
+    const id = String(skill.id ?? skill.skillId ?? '');
+    const baseCooldown = numeric(state?.rewriteCfg?.[id], numeric(skill.cd, 0));
+    const unlockRound = state?.record && Object.prototype.hasOwnProperty.call(state.record, id)
+      ? getCooldown(state, id)
+      : numeric(skill.unlockRound, 0);
+    return setCooldown(state, id, baseCooldown + unlockRound + 1 + Math.max(0, Math.round(numeric(round, 0) - unlockRound)));
+  }
+
+  function available(state, skillId, round) {
+    return !state?.record || !Object.prototype.hasOwnProperty.call(state.record, String(skillId)) || numeric(round, 0) >= getCooldown(state, skillId);
+  }
+
+  function offsetCooldown(state, amount) {
+    if (!state?.record) return state;
+    const delta = Math.round(numeric(amount, 0));
+    for (const id of Object.keys(state.record)) state.record[id] = getCooldown(state, id) - delta;
+    return state;
+  }
+
+  function streamlineReplay(session) {
+    if (!session) return null;
+    const rounds = [...(session.rounds || [])];
+    if (session.currentRound) rounds.push(clone(session.currentRound));
+    return {
+      schema,
+      battleId: session.battleId,
+      seed: session.seed,
+      roundMax: session.roundMax,
+      status: session.status,
+      winner: session.winner,
+      reason: session.reason,
+      counters: { ...session.counters },
+      rounds: rounds.map((round) => ({
+        id: round.id,
+        index: round.index,
+        moves: (round.moves || []).map((move) => ({
+          id: move.id,
+          index: move.index,
+          actorId: move.actorId,
+          skillId: move.skillId,
+          kind: move.kind,
+          actions: (move.actions || []).map((action) => {
+            const replayAction = {
+              id: action.id,
+              index: action.index,
+              actorId: action.actorId,
+              action: action.action,
+              kind: action.kind,
+              targetId: action.targetId,
+              results: (action.results || []).map((entry) => ({ ...entry }))
+            };
+            if (Array.isArray(action.rngCalls)) replayAction.rngCalls = clone(action.rngCalls);
+            if (action.rngCursor != null) replayAction.rngCursor = clone(action.rngCursor);
+            return replayAction;
+          })
+        }))
+      })),
+      events: (session.events || []).map((entry) => ({ ...entry }))
+    };
+  }
+
+  function serializeReplay(session) {
+    return JSON.stringify(streamlineReplay(session));
+  }
+
+  return {
+    schema,
+    resultTypes,
+    snapshotUnits,
+    deriveResults,
+    normalizeFighter,
+    resetFighter,
+    canAct,
+    createSession,
+    ensureSession,
+    getSession,
+    beginRound,
+    finishRound,
+    beginMove,
+    recordResult,
+    recordAction,
+    finishMove,
+    finishBattle,
+    selectTargets,
+    createCooldownState,
+    setCooldown,
+    getCooldown,
+    handleSkillUsed,
+    available,
+    offsetCooldown,
+    streamlineReplay,
+    serializeReplay
+  };
+};window.__HV_COMBAT_DOMAIN_V1=window.__HV_COMBAT_DOMAIN_V1||createCombatDomain();})();</script>
+<script id="hon-viet-combat-modules-v1">
+(()=>{
+const __hvRoundManager = (()=>{
+function clone(value) {
+  if (value === undefined) return undefined;
+  return JSON.parse(JSON.stringify(value));
+}
+
+function numeric(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function beginRound(session, roundIndex, metadata = {}) {
+  if (!session) throw new TypeError('combat session is required');
+  const index = Math.max(1, Math.round(numeric(roundIndex, session.counters.round + 1)));
+  if (session.currentRound?.index === index) return session.currentRound;
+  if (session.currentRound) finishRound(session);
+  const round = {
+    id: String(session.battleId) + ':r' + String(index),
+    index,
+    moves: [],
+    metadata: clone(metadata) || null
+  };
+  session.currentRound = round;
+  session.currentMove = null;
+  session.counters.round = Math.max(session.counters.round, index);
+  return round;
+}
+
+function finishRound(session, metadata = {}) {
+  if (!session?.currentRound) return null;
+  const round = session.currentRound;
+  round.closed = true;
+  if (Object.keys(metadata).length) round.summary = clone(metadata);
+  const stored = clone(round);
+  session.rounds.push(stored);
+  session.currentRound = null;
+  session.currentMove = null;
+  return stored;
+}
+
+function beginMove(session, options = {}) {
+  const round = beginRound(session, options.roundIndex, options.roundMetadata);
+  const moveIndex = round.moves.length + 1;
+  const move = {
+    id: String(session.battleId) + ':r' + String(round.index) + ':m' + String(moveIndex),
+    index: moveIndex,
+    actorId: options.actorId == null ? null : String(options.actorId),
+    skillId: options.skillId == null ? null : String(options.skillId),
+    kind: options.kind == null ? null : String(options.kind),
+    actions: [],
+    metadata: clone(options.metadata) || null
+  };
+  round.moves.push(move);
+  session.currentMove = move;
+  session.counters.move += 1;
+  return move;
+}
+
+function finishMove(session, move = session?.currentMove, metadata = {}) {
+  if (!move) return null;
+  move.closed = true;
+  if (Object.keys(metadata).length) move.summary = clone(metadata);
+  if (session?.currentMove === move) session.currentMove = null;
+  return move;
+}
+
+function createRoundManager() {
+  return Object.freeze({ beginRound, finishRound, beginMove, finishMove });
+}
+
+return { beginRound, finishRound, beginMove, finishMove };
+})();
+const __hvCombatResult = (()=>{
+const beginMove = __hvRoundManager.beginMove;
+
+const COMBAT_RESULT_TYPES = Object.freeze({
+  DAMAGE: 'damage',
+  HEAL: 'heal',
+  BARRIER: 'barrier',
+  BUFF_ADD: 'buffAdd',
+  BUFF_REMOVE: 'buffRemove',
+  BUFF_UPDATE: 'buffUpdate',
+  DEATH: 'death',
+  RESURRECT: 'resurrect',
+  MISS: 'miss',
+  NOOP: 'noop'
+});
+
+function clone(value) {
+  if (value === undefined) return undefined;
+  return JSON.parse(JSON.stringify(value));
+}
+
+function numeric(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function textId(value, fallback = '') {
+  const raw = value?.id ?? value?.pid ?? value?.sourceId ?? fallback;
+  return String(raw ?? fallback);
+}
+
+function stableCompare(a, b) {
+  return String(a).localeCompare(String(b), 'en', { numeric: true });
+}
+
+function normalizeStatuses(statuses) {
+  return (Array.isArray(statuses) ? statuses : [])
+    .filter(Boolean)
+    .map((status) => ({
+      type: String(status.type || 'unknown'),
+      stacks: numeric(status.stacks, 1),
+      turns: numeric(status.turns, 0),
+      power: numeric(status.power, 0),
+      sourceId: status.sourceId == null ? null : String(status.sourceId)
+    }))
+    .sort((a, b) => stableCompare(
+      String(a.type) + ':' + String(a.sourceId || ''),
+      String(b.type) + ':' + String(b.sourceId || '')
+    ));
+}
+
+function statusMap(statuses) {
+  const map = new Map();
+  for (const status of normalizeStatuses(statuses)) {
+    const key = String(status.type) + ':' + String(status.sourceId || '');
+    map.set(key, status);
+  }
+  return map;
+}
+
+function createCombatResult(type, payload = {}) {
+  return { type, ...payload };
+}
+
+function snapshotCombatUnits(units) {
+  return (Array.isArray(units) ? units : [])
+    .filter(Boolean)
+    .map((unit, index) => ({
+      id: textId(unit, 'unit-' + index),
+      sourceId: unit.sourceId == null ? null : String(unit.sourceId),
+      name: unit.name == null ? null : String(unit.name),
+      team: unit.team == null ? null : unit.team,
+      slot: numeric(unit.slot, index),
+      hp: Math.max(0, numeric(unit.hp, 0)),
+      maxHp: Math.max(1, numeric(unit.maxHp, 1)),
+      shield: Math.max(0, numeric(unit.shield, 0)),
+      energy: Math.max(0, numeric(unit.energy, 0)),
+      dead: Boolean(unit.dead || numeric(unit.hp, 0) <= 0),
+      statuses: normalizeStatuses(unit.statuses)
+    }))
+    .sort((a, b) => stableCompare(a.id, b.id));
+}
+
+function deriveCombatResults(beforeUnits, afterUnits, action = {}) {
+  const before = new Map(snapshotCombatUnits(beforeUnits).map((unit) => [unit.id, unit]));
+  const after = new Map(snapshotCombatUnits(afterUnits).map((unit) => [unit.id, unit]));
+  const ids = [...new Set([...before.keys(), ...after.keys()])].sort(stableCompare);
+  const results = [];
+
+  for (const id of ids) {
+    const previous = before.get(id) || { id, hp: 0, maxHp: 1, shield: 0, dead: true, statuses: [] };
+    const current = after.get(id) || previous;
+    const hpDelta = numeric(current.hp) - numeric(previous.hp);
+    const shieldDelta = numeric(current.shield) - numeric(previous.shield);
+    if (hpDelta < 0) results.push(createCombatResult(COMBAT_RESULT_TYPES.DAMAGE, { targetId: id, amount: Math.round(-hpDelta) }));
+    if (hpDelta > 0) results.push(createCombatResult(COMBAT_RESULT_TYPES.HEAL, { targetId: id, amount: Math.round(hpDelta) }));
+    if (shieldDelta !== 0) results.push(createCombatResult(COMBAT_RESULT_TYPES.BARRIER, { targetId: id, amount: Math.round(shieldDelta) }));
+
+    const beforeStatuses = statusMap(previous.statuses);
+    const afterStatuses = statusMap(current.statuses);
+    const statusKeys = [...new Set([...beforeStatuses.keys(), ...afterStatuses.keys()])].sort(stableCompare);
+    for (const key of statusKeys) {
+      const oldStatus = beforeStatuses.get(key);
+      const newStatus = afterStatuses.get(key);
+      if (!oldStatus && newStatus) {
+        results.push(createCombatResult(COMBAT_RESULT_TYPES.BUFF_ADD, { targetId: id, status: newStatus }));
+      } else if (oldStatus && !newStatus) {
+        results.push(createCombatResult(COMBAT_RESULT_TYPES.BUFF_REMOVE, { targetId: id, status: oldStatus }));
+      } else if (oldStatus && newStatus && JSON.stringify(oldStatus) !== JSON.stringify(newStatus)) {
+        results.push(createCombatResult(COMBAT_RESULT_TYPES.BUFF_UPDATE, { targetId: id, before: oldStatus, status: newStatus }));
+      }
+    }
+
+    const wasAlive = numeric(previous.hp) > 0 && !previous.dead;
+    const isAlive = numeric(current.hp) > 0 && !current.dead;
+    if (wasAlive && !isAlive) results.push(createCombatResult(COMBAT_RESULT_TYPES.DEATH, { targetId: id }));
+    if (!wasAlive && isAlive) results.push(createCombatResult(COMBAT_RESULT_TYPES.RESURRECT, { targetId: id }));
+  }
+
+  if (!results.length) {
+    results.push(action.targetId != null
+      ? createCombatResult(COMBAT_RESULT_TYPES.MISS, { targetId: String(action.targetId) })
+      : createCombatResult(COMBAT_RESULT_TYPES.NOOP));
+  }
+  return results;
+}
+
+function recordCombatResult(session, action, entry) {
+  if (!session || !action) throw new TypeError('session and action are required');
+  const typed = {
+    id: String(action.id) + ':res' + String(action.results.length + 1),
+    type: String(entry?.type || COMBAT_RESULT_TYPES.NOOP),
+    actorId: action.actorId,
+    ...clone(entry)
+  };
+  action.results.push(typed);
+  session.events.push(typed);
+  session.counters.result += 1;
+  return typed;
+}
+
+function recordCombatAction(session, options = {}) {
+  if (!session) throw new TypeError('combat session is required');
+  const move = options.move || beginMove(session, {
+    roundIndex: options.roundIndex,
+    actorId: options.actorId,
+    skillId: options.skillId,
+    kind: options.kind || options.action,
+    metadata: options.moveMetadata
+  });
+  const actionIndex = move.actions.length + 1;
+  const action = {
+    id: String(move.id) + ':a' + String(actionIndex),
+    index: actionIndex,
+    actorId: options.actorId == null ? move.actorId : String(options.actorId),
+    action: options.action == null ? null : String(options.action),
+    kind: options.kind == null ? null : String(options.kind),
+    targetId: options.targetId == null ? null : String(options.targetId),
+    results: [],
+    metadata: clone(options.metadata) || null
+  };
+  if (Array.isArray(options.rngCalls)) action.rngCalls = clone(options.rngCalls);
+  if (options.rngCursor != null) action.rngCursor = clone(options.rngCursor);
+  move.actions.push(action);
+  const derived = Array.isArray(options.results)
+    ? options.results
+    : deriveCombatResults(options.before, options.after, action);
+  for (const entry of derived) recordCombatResult(session, action, entry);
+  session.counters.action += 1;
+  session.currentMove = move;
+  return action;
+}
+
+return { COMBAT_RESULT_TYPES, createCombatResult, snapshotCombatUnits, deriveCombatResults, recordCombatResult, recordCombatAction };
+})();
+const __hvCombatObserver = (()=>{
+const snapshotCombatUnits = __hvCombatResult.snapshotCombatUnits;
+const deriveCombatResults = __hvCombatResult.deriveCombatResults;
+
+const COMBAT_OBSERVATION_SCHEMA = 'hon-viet-combat-observation/v1';
+const COMBAT_REPLAY_PARITY_SCHEMA = 'hon-viet-combat-replay-parity/v1';
+const COMBAT_OBSERVATION_GAPS = Object.freeze({
+  FINAL_ACTION_SNAPSHOT: 'resolve-action-final-snapshot',
+  PER_IMPACT_BOUNDARY: 'per-impact-boundary-missing',
+  RNG_VALUE: 'rng-value-not-captured'
+});
+
+const COMBAT_RNG_SITE_CATALOG = Object.freeze([
+  Object.freeze({ site: 'targetSelector.random', domain: 'rule' }),
+  Object.freeze({ site: 'applyDamage.hit', domain: 'rule' }),
+  Object.freeze({ site: 'applyDamage.variance', domain: 'rule' }),
+  Object.freeze({ site: 'applyDamage.crit', domain: 'rule' }),
+  Object.freeze({ site: 'status.fear', domain: 'rule' }),
+  Object.freeze({ site: 'status.stun', domain: 'rule' }),
+  Object.freeze({ site: 'status.comboStun', domain: 'rule' }),
+  Object.freeze({ site: 'burst.angle', domain: 'presentation' }),
+  Object.freeze({ site: 'burst.speed', domain: 'presentation' }),
+  Object.freeze({ site: 'burst.life', domain: 'presentation' }),
+  Object.freeze({ site: 'burst.size', domain: 'presentation' }),
+  Object.freeze({ site: 'burst.spin', domain: 'presentation' })
+]);
+
+function clone(value) {
+  if (value === undefined) return undefined;
+  return JSON.parse(JSON.stringify(value));
+}
+
+function text(value, fallback = '') {
+  return String(value == null || value === '' ? fallback : value);
+}
+
+function numeric(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function optionalNumeric(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function gap(code, boundary, message) {
+  return { code, boundary, message };
+}
+
+function normalizeRngCalls(calls) {
+  return (Array.isArray(calls) ? calls : []).map((call, index) => {
+    if (typeof call === 'string') return { index, site: call, domain: 'unknown', cursor: null, captured: false, value: null };
+    const sourceIndex = Number(call?.index);
+    const normalizedIndex = Number.isFinite(sourceIndex) ? Math.max(0, Math.round(sourceIndex)) : index;
+    const site = text(call?.site, 'unknown');
+    const value = call?.value === undefined ? null : clone(call.value);
+    return {
+      index: normalizedIndex,
+      site,
+      domain: text(call?.domain, 'unknown'),
+      cursor: call?.cursor == null ? null : Math.max(0, Math.round(numeric(call.cursor, 0))),
+      captured: Boolean(call?.captured ?? call?.value !== undefined),
+      value
+    };
+  });
+}
+
+function normalizeMetadata(metadata) {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return null;
+  return clone(metadata);
+}
+
+function normalizeCompletion(options = {}) {
+  const completion = {};
+  for (const key of ['winner', 'reason', 'round', 'roundMax', 'speed']) {
+    if (options[key] === undefined) continue;
+    completion[key] = key === 'round' || key === 'roundMax' || key === 'speed'
+      ? optionalNumeric(options[key])
+      : options[key] == null ? null : text(options[key]);
+  }
+  return Object.keys(completion).length ? completion : null;
+}
+
+function parityRngCalls(calls) {
+  return normalizeRngCalls(calls)
+    .filter((call) => call.domain === 'rule')
+    .map((call) => ({
+      site: call.site,
+      domain: call.domain,
+      cursor: call.cursor,
+      captured: call.captured,
+      value: clone(call.value)
+    }));
+}
+
+function parityResult(result) {
+  if (!result || typeof result !== 'object' || Array.isArray(result)) return clone(result);
+  const { id: ignored, ...rest } = result;
+  return clone(rest);
+}
+
+function parityImpact(impact) {
+  return {
+    type: impact.type,
+    subActionIndex: impact.subActionIndex,
+    actorId: impact.actorId,
+    targetId: impact.targetId,
+    amount: impact.amount,
+    flags: clone(impact.flags),
+    before: clone(impact.before),
+    after: clone(impact.after),
+    rngCalls: parityRngCalls(impact.rngCalls),
+    metadata: clone(impact.metadata)
+  };
+}
+
+function parityAction(action) {
+  return {
+    sequence: action.sequence,
+    round: action.round,
+    actorId: action.actorId,
+    targetId: action.targetId,
+    action: action.action,
+    kind: action.kind,
+    snapshotBoundary: action.snapshotBoundary,
+    before: clone(action.before),
+    after: clone(action.after),
+    finalSnapshot: clone(action.finalSnapshot),
+    finalSnapshotBoundary: action.finalSnapshotBoundary,
+    results: (action.results || []).map(parityResult),
+    rngCalls: parityRngCalls(action.rngCalls),
+    impacts: (action.impacts || []).map(parityImpact)
+  };
+}
+
+function parityFingerprint(value) {
+  let hash = 2166136261;
+  for (const character of String(value)) {
+    hash ^= character.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+
+function combatObservationParityProjection(observation) {
+  if (!observation || observation.schema !== COMBAT_OBSERVATION_SCHEMA) return null;
+  const actions = Array.isArray(observation.actions) ? observation.actions.map(parityAction) : [];
+  const normalizedCompletion = observation.completion ? normalizeCompletion(observation.completion) : null;
+  const { speed: ignoredSpeed, ...completion } = normalizedCompletion || {};
+  return {
+    schema: COMBAT_REPLAY_PARITY_SCHEMA,
+    seed: observation.seed == null ? null : text(observation.seed),
+    roundMax: observation.roundMax,
+    status: observation.status,
+    completion: normalizedCompletion ? completion : null,
+    actions
+  };
+}
+
+function combatObservationParityDigest(observation) {
+  const projection = combatObservationParityProjection(observation);
+  return projection ? JSON.stringify(projection) : null;
+}
+
+function compareCombatObservations(left, right) {
+  const leftProjection = combatObservationParityProjection(left);
+  const rightProjection = combatObservationParityProjection(right);
+  const leftDigest = leftProjection ? JSON.stringify(leftProjection) : null;
+  const rightDigest = rightProjection ? JSON.stringify(rightProjection) : null;
+  const summary = (projection, digest) => ({
+    schema: projection?.schema ?? null,
+    seed: projection?.seed ?? null,
+    status: projection?.status ?? null,
+    actionCount: projection?.actions?.length ?? 0,
+    roundCount: [...new Set((projection?.actions || []).map((action) => action.round))].length,
+    fingerprint: digest == null ? null : parityFingerprint(digest),
+    roundCapReached: Boolean(
+      projection?.completion?.round != null &&
+      projection?.completion?.roundMax != null &&
+      projection.completion.round >= projection.completion.roundMax &&
+      String(projection.completion.reason || '').startsWith('round-limit')
+    )
+  });
+  return {
+    schema: COMBAT_REPLAY_PARITY_SCHEMA,
+    scope: 'full-replay-rule-outcome',
+    equal: leftDigest !== null && leftDigest === rightDigest,
+    left: summary(leftProjection, leftDigest),
+    right: summary(rightProjection, rightDigest)
+  };
+}
+
+function rngSitesForAction(kind) {
+  const action = text(kind, 'basic').toLowerCase();
+  const sites = [];
+  if (!['heal', 'healall', 'guardall', 'cleanseguard'].includes(action)) {
+    sites.push(...COMBAT_RNG_SITE_CATALOG.filter((entry) => entry.site.startsWith('applyDamage.')));
+  }
+  const statusSite = action === 'fear'
+    ? 'status.fear'
+    : action === 'stun'
+      ? 'status.stun'
+      : ['contactcombo', 'combo'].includes(action)
+        ? 'status.comboStun'
+        : null;
+  if (statusSite) {
+    const entry = COMBAT_RNG_SITE_CATALOG.find((candidate) => candidate.site === statusSite);
+    if (entry) sites.push(entry);
+  }
+  sites.push(...COMBAT_RNG_SITE_CATALOG.filter((entry) => entry.domain === 'presentation'));
+  return sites.map((entry) => ({ ...entry, captured: false, value: null }));
+}
+
+function createCombatObservation(options = {}) {
+  const sessionId = text(options.sessionId ?? options.battleId, 'observation-session');
+  return {
+    schema: COMBAT_OBSERVATION_SCHEMA,
+    fixtureId: text(options.fixtureId, sessionId),
+    sessionId,
+    seed: options.seed == null ? null : text(options.seed),
+    mode: options.mode == null ? null : text(options.mode),
+    roundMax: Math.max(1, Math.round(numeric(options.roundMax, 15))),
+    status: 'open',
+    startedAt: options.startedAt ?? null,
+    finishedAt: null,
+    counters: { action: 0, result: 0, impact: 0 },
+    actions: [],
+    completion: null,
+    gaps: [
+      gap(COMBAT_OBSERVATION_GAPS.FINAL_ACTION_SNAPSHOT, 'resolveAction.finally', 'Engine hiện chỉ chụp before/after ở cuối resolveAction.'),
+      gap(COMBAT_OBSERVATION_GAPS.PER_IMPACT_BOUNDARY, 'applyDamage/applyHeal/status/energy', 'Chưa có hook before/after riêng cho từng sub-action hoặc impact.'),
+      gap(COMBAT_OBSERVATION_GAPS.RNG_VALUE, 'inline Math.random', 'Đã biết call site nhưng chưa thu giá trị RNG luật tách khỏi presentation.')
+    ]
+  };
+}
+
+function recordCombatObservation(observation, input = {}) {
+  if (!observation || observation.schema !== COMBAT_OBSERVATION_SCHEMA) {
+    return { ok: false, code: 'INVALID_COMBAT_OBSERVATION' };
+  }
+  if (observation.status !== 'open') return { ok: false, code: 'COMBAT_OBSERVATION_CLOSED' };
+  const round = Math.max(1, Math.round(numeric(input.round, observation.counters.action + 1)));
+  const sequence = observation.counters.action + 1;
+  const before = snapshotCombatUnits(input.before);
+  const after = snapshotCombatUnits(input.after);
+  const actionId = text(input.actionId, `${observation.sessionId}:r${round}:a${sequence}`);
+  const results = Array.isArray(input.results)
+    ? clone(input.results)
+    : deriveCombatResults(before, after, { targetId: input.targetId });
+  const action = {
+    sequence,
+    round,
+    actionId,
+    actorId: input.actorId == null ? null : text(input.actorId),
+    targetId: input.targetId == null ? null : text(input.targetId),
+    action: input.action == null ? null : text(input.action),
+    kind: input.kind == null ? null : text(input.kind),
+    snapshotBoundary: text(input.snapshotBoundary, 'resolveAction.finally'),
+    before,
+    after,
+    finalSnapshot: Array.isArray(input.finalSnapshot) ? snapshotCombatUnits(input.finalSnapshot) : null,
+    finalSnapshotBoundary: Array.isArray(input.finalSnapshot)
+      ? text(input.finalSnapshotBoundary, 'resolveAction.complete')
+      : null,
+    results,
+    rngCalls: normalizeRngCalls(input.rngCalls ?? rngSitesForAction(input.kind)),
+    rngCursor: input.rngCursor == null ? null : clone(input.rngCursor),
+    impacts: [],
+    metadata: normalizeMetadata(input.metadata)
+  };
+  observation.actions.push(action);
+  observation.counters.action += 1;
+  observation.counters.result += results.length;
+  return { ok: true, action: clone(action) };
+}
+
+function recordCombatImpact(observation, actionId, input = {}) {
+  if (!observation || observation.schema !== COMBAT_OBSERVATION_SCHEMA) {
+    return { ok: false, code: 'INVALID_COMBAT_OBSERVATION' };
+  }
+  if (observation.status !== 'open') return { ok: false, code: 'COMBAT_OBSERVATION_CLOSED' };
+  const action = observation.actions.find((entry) => entry.actionId === String(actionId));
+  if (!action) return { ok: false, code: 'UNKNOWN_COMBAT_ACTION' };
+  const hasBeforeSnapshot = Array.isArray(input.before);
+  const hasAfterSnapshot = Array.isArray(input.after);
+  const metadata = normalizeMetadata(input.metadata);
+  const sourceBoundary = metadata?.sourceBoundary;
+  const boundaryCaptured = Boolean(
+    hasBeforeSnapshot &&
+    hasAfterSnapshot &&
+    sourceBoundary &&
+    (input.boundaryCaptured === undefined || input.boundaryCaptured)
+  );
+  const impact = {
+    index: observation.counters.impact + 1,
+    type: text(input.type, 'unknown'),
+    subActionIndex: Math.max(0, Math.round(numeric(input.subActionIndex, action.impacts.length))),
+    actorId: input.actorId == null ? action.actorId : text(input.actorId),
+    targetId: input.targetId == null ? action.targetId : text(input.targetId),
+    amount: optionalNumeric(input.amount),
+    flags: input.flags && typeof input.flags === 'object' && !Array.isArray(input.flags) ? clone(input.flags) : null,
+    rngCursor: input.rngCursor == null ? null : clone(input.rngCursor),
+    before: snapshotCombatUnits(input.before),
+    after: snapshotCombatUnits(input.after),
+    boundaryCaptured,
+    snapshotBoundary: boundaryCaptured ? text(input.snapshotBoundary, sourceBoundary) : null,
+    rngCalls: normalizeRngCalls(input.rngCalls),
+    metadata
+  };
+  action.impacts.push(impact);
+  observation.counters.impact += 1;
+  return { ok: true, impact: clone(impact) };
+}
+
+function finishCombatObservation(observation, options = {}) {
+  if (!observation || observation.schema !== COMBAT_OBSERVATION_SCHEMA) return null;
+  if (observation.status === 'finished') return clone(observation);
+  observation.status = 'finished';
+  observation.finishedAt = options.finishedAt ?? null;
+  observation.completion = normalizeCompletion(options);
+  return clone(observation);
+}
+
+function combatObservationReport(observation) {
+  if (!observation || observation.schema !== COMBAT_OBSERVATION_SCHEMA) return null;
+  const allRngCalls = observation.actions.flatMap((action) => action.rngCalls);
+  const allImpacts = observation.actions.flatMap((action) => action.impacts || []);
+  const maxObservedRound = observation.actions.reduce((max, action) => Math.max(max, numeric(action.round, 0)), 0);
+  const roundsBeyondCap = observation.actions.filter((action) => numeric(action.round, 0) > observation.roundMax).length;
+  const impactBoundaryCoverage = {};
+  for (const impact of allImpacts) {
+    const sourceBoundary = impact.metadata?.sourceBoundary;
+    if (!sourceBoundary) continue;
+    impactBoundaryCoverage[sourceBoundary] = (impactBoundaryCoverage[sourceBoundary] || 0) + 1;
+  }
+  const impactSnapshotCapturedCount = allImpacts.filter((impact) => impact.boundaryCaptured === true).length;
+  const actionsWithBoundary = observation.actions.filter((action) => (
+    (action.impacts || []).length > 0 &&
+    (action.impacts || []).every((impact) => impact.boundaryCaptured === true)
+  )).length;
+  const impactBoundaryGapOpen = observation.actions.length === 0 ||
+    observation.actions.some((action) => (action.impacts || []).length === 0) ||
+    impactSnapshotCapturedCount !== allImpacts.length;
+  const impactSnapshotBoundaryTypes = [...new Set(
+    allImpacts
+      .filter((impact) => impact.boundaryCaptured === true && impact.snapshotBoundary)
+      .map((impact) => impact.snapshotBoundary)
+  )].sort();
+  const multiImpactActionCount = observation.actions.filter((action) => (action.impacts || []).length > 1).length;
+  const multiHitActionCount = observation.actions.filter((action) => (
+    (action.impacts || []).filter((impact) => ['damage', 'miss'].includes(impact.type)).length >= 2
+  )).length;
+  const impactTypeCounts = {};
+  for (const impact of allImpacts) {
+    const type = text(impact.type, 'unknown');
+    impactTypeCounts[type] = (impactTypeCounts[type] || 0) + 1;
+  }
+  const impactTypeCoverage = Object.fromEntries(
+    Object.entries(impactTypeCounts).sort(([left], [right]) => left.localeCompare(right))
+  );
+  const impactCaseCoverage = {
+    damage: Boolean(impactTypeCoverage.damage),
+    heal: Boolean(impactTypeCoverage.heal),
+    dot: Boolean(impactTypeCoverage.dot),
+    status: Boolean(impactTypeCoverage.status),
+    multiHit: multiHitActionCount > 0
+  };
+  const ruleActions = observation.actions.filter((action) => {
+    const kind = text(action.kind, 'basic').toLowerCase();
+    return !['heal', 'healall', 'guardall', 'cleanseguard'].includes(kind);
+  });
+  const rngGapOpen = ruleActions.some((action) => {
+    const expectedRuleSites = rngSitesForAction(action.kind)
+      .filter((entry) => entry.domain === 'rule')
+      .map((entry) => entry.site);
+    const deterministicSites = new Set();
+    for (const impact of action.impacts || []) {
+      if (impact.flags?.forceHit || impact.flags?.forceMiss) deterministicSites.add('applyDamage.hit');
+      if (impact.flags?.forceCrit) deterministicSites.add('applyDamage.crit');
+    }
+    const ruleCalls = action.rngCalls.filter((call) => call.domain === 'rule');
+    return expectedRuleSites.some((site) => (
+      !deterministicSites.has(site) &&
+      !ruleCalls.some((call) => call.site === site && call.captured && call.value !== null)
+    ));
+  });
+  const rngSites = [...new Set(allRngCalls.map((call) => call.site))].sort();
+  const resultTypes = [...new Set(observation.actions.flatMap((action) => action.results.map((result) => result.type)))].sort();
+  const finalSnapshotActionCount = observation.actions.filter((action) => Array.isArray(action.finalSnapshot)).length;
+  const finalSnapshotGapOpen = observation.actions.length === 0 || finalSnapshotActionCount !== observation.actions.length;
+  const finalSnapshotBoundaryTypes = [...new Set(
+    observation.actions
+      .filter((action) => Array.isArray(action.finalSnapshot) && action.finalSnapshotBoundary)
+      .map((action) => action.finalSnapshotBoundary)
+  )].sort();
+  const gaps = observation.gaps.filter((entry) => (
+    (entry.code !== COMBAT_OBSERVATION_GAPS.FINAL_ACTION_SNAPSHOT || finalSnapshotGapOpen) &&
+    (entry.code !== COMBAT_OBSERVATION_GAPS.PER_IMPACT_BOUNDARY || impactBoundaryGapOpen) &&
+    (entry.code !== COMBAT_OBSERVATION_GAPS.RNG_VALUE || rngGapOpen)
+  ));
+  const completion = observation.completion ? normalizeCompletion(observation.completion) : null;
+  const replayDigest = combatObservationParityDigest(observation);
+  const roundCapReached = Boolean(
+    completion?.round != null &&
+    completion?.roundMax != null &&
+    completion.round >= completion.roundMax &&
+    String(completion.reason || '').startsWith('round-limit') &&
+    roundsBeyondCap === 0
+  );
+  return {
+    schema: observation.schema,
+    fixtureId: observation.fixtureId,
+    sessionId: observation.sessionId,
+    status: observation.status,
+    actionCount: observation.counters.action,
+    resultCount: observation.counters.result,
+    impactCount: observation.counters.impact,
+    actionIds: observation.actions.map((action) => action.actionId),
+    resultTypes,
+    directBoundaryCount: Object.values(impactBoundaryCoverage).reduce((total, count) => total + count, 0),
+    directBoundaryTypes: Object.keys(impactBoundaryCoverage).sort(),
+    impactBoundaryCoverage,
+    impactSnapshotCoverage: {
+      captured: impactSnapshotCapturedCount,
+      expected: allImpacts.length,
+      actions: observation.actions.length,
+      actionsWithBoundary,
+      complete: !impactBoundaryGapOpen
+    },
+    impactSnapshotBoundaryTypes,
+    impactTypeCoverage,
+    impactCaseCoverage,
+    multiImpactActionCount,
+    multiHitActionCount,
+    finalSnapshotCoverage: {
+      captured: finalSnapshotActionCount,
+      expected: observation.actions.length,
+      complete: !finalSnapshotGapOpen
+    },
+    finalSnapshotBoundaryTypes,
+    roundMax: observation.roundMax,
+    maxObservedRound,
+    roundsBeyondCap,
+    roundCapReached,
+    completion,
+    replayParity: {
+      schema: COMBAT_REPLAY_PARITY_SCHEMA,
+      scope: 'full-replay-rule-outcome',
+      seed: observation.seed == null ? null : text(observation.seed),
+      fingerprint: replayDigest == null ? null : parityFingerprint(replayDigest),
+      actionCount: observation.actions.length,
+      roundCount: [...new Set(observation.actions.map((action) => action.round))].length,
+      roundCapReached
+    },
+    rngSites,
+    rngCallCount: allRngCalls.length,
+    capturedRngCallCount: allRngCalls.filter((call) => call.captured).length,
+    capturedRuleRngCallCount: allRngCalls.filter((call) => call.domain === 'rule' && call.captured).length,
+    gaps: clone(gaps)
+  };
+}
+
+return { COMBAT_OBSERVATION_SCHEMA, COMBAT_REPLAY_PARITY_SCHEMA, COMBAT_OBSERVATION_GAPS, COMBAT_RNG_SITE_CATALOG, rngSitesForAction, createCombatObservation, recordCombatObservation, recordCombatImpact, finishCombatObservation, combatObservationParityProjection, combatObservationParityDigest, compareCombatObservations, combatObservationReport };
+})();
+const __hvBattleSessionModule = (()=>{
+const finishMove = __hvRoundManager.finishMove;
+const finishRound = __hvRoundManager.finishRound;
+
+const BATTLE_SESSION_SCHEMA = 'hon-viet-combat/v1';
+
+function clone(value) {
+  if (value === undefined) return undefined;
+  return JSON.parse(JSON.stringify(value));
+}
+
+function numeric(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function textId(value, fallback = '') {
+  const raw = value?.id ?? value?.battleId ?? value?.sessionId ?? fallback;
+  return String(raw ?? fallback);
+}
+
+function createBattleSession(options = {}, fallbackIndex = 1) {
+  const battleId = textId({ id: options.battleId ?? options.sessionId }, 'battle-' + String(fallbackIndex));
+  return {
+    schema: BATTLE_SESSION_SCHEMA,
+    battleId,
+    sessionId: battleId,
+    seed: options.seed == null ? null : String(options.seed),
+    roundMax: Math.max(1, Math.round(numeric(options.roundMax, 15))),
+    status: 'running',
+    winner: null,
+    reason: null,
+    counters: { round: 0, move: 0, action: 0, result: 0 },
+    rounds: [],
+    currentRound: null,
+    currentMove: null,
+    events: [],
+    startedAt: options.startedAt ?? null,
+    finishedAt: null
+  };
+}
+
+function finishBattleSession(session, options = {}) {
+  if (!session) return null;
+  if (session.status === 'finished') return session;
+  if (session.currentMove) finishMove(session, session.currentMove);
+  if (session.currentRound) finishRound(session);
+  session.status = 'finished';
+  session.winner = options.winner == null ? null : options.winner;
+  session.reason = options.reason == null ? null : String(options.reason);
+  session.finishedAt = options.finishedAt ?? null;
+  return session;
+}
+
+function createBattleSessionStore() {
+  const sessions = new Map();
+  return Object.freeze({
+    create(options = {}) {
+      const session = createBattleSession(options, sessions.size + 1);
+      sessions.set(session.battleId, session);
+      return session;
+    },
+    ensure(options = {}) {
+      const battleId = textId({ id: options.battleId ?? options.sessionId }, 'battle-1');
+      return sessions.get(battleId) || this.create({ ...options, battleId });
+    },
+    get(battleId) {
+      return sessions.get(String(battleId)) || null;
+    },
+    has(battleId) {
+      return sessions.has(String(battleId));
+    },
+    clear() {
+      sessions.clear();
+    }
+  });
+}
+
+return { BATTLE_SESSION_SCHEMA, createBattleSession, finishBattleSession, createBattleSessionStore };
+})();
+const __hvBattleSession = { ...__hvBattleSessionModule, ...__hvBattleSessionModule.createBattleSessionStore() };
+const __hvFighter = (()=>{
+function clone(value) {
+  if (value === undefined) return undefined;
+  return JSON.parse(JSON.stringify(value));
+}
+
+function textId(value, fallback = '') {
+  const raw = value?.id ?? value?.pid ?? value?.sourceId ?? fallback;
+  return String(raw ?? fallback);
+}
+
+function numeric(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function normalizeFighter(input = {}, index = 0) {
+  const fighter = clone(input) || {};
+  fighter.id = textId(fighter, 'unit-' + index);
+  fighter.attr = { ...(fighter.attr || {}) };
+  fighter.buff = { ...(fighter.buff || {}), list: [...(fighter.buff?.list || fighter.statuses || [])] };
+  fighter.skill = { ...(fighter.skill || {}) };
+  fighter.cd = { ...(fighter.cd || {}), record: { ...(fighter.cd?.record || {}) }, rewriteCfg: { ...(fighter.cd?.rewriteCfg || {}) } };
+  fighter.roundVar = { ...(fighter.roundVar || {}) };
+  return fighter;
+}
+
+function resetFighter(input = {}) {
+  const fighter = normalizeFighter(input);
+  fighter.cd.record = {};
+  fighter.buff.list = [];
+  fighter.statuses = [];
+  fighter.roundVar = {};
+  fighter.dead = false;
+  return fighter;
+}
+
+function canAct(fighter = {}) {
+  if (fighter.dead || numeric(fighter.hp, 1) <= 0) return false;
+  const blocked = new Set(['stun', 'fear', 'silence', 'frozen']);
+  const statuses = [...(fighter.statuses || []), ...(fighter.buff?.list || [])];
+  return !statuses.some((status) => blocked.has(status?.type));
+}
+
+return { normalizeFighter, resetFighter, canAct };
+})();
+const __hvTarget = (()=>{
+function numeric(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function textId(value, fallback = '') {
+  const raw = value?.id ?? value?.pid ?? value?.sourceId ?? fallback;
+  return String(raw ?? fallback);
+}
+
+function stableCompare(a, b) {
+  return String(a).localeCompare(String(b), 'en', { numeric: true });
+}
+
+function hash(value) {
+  let h = 2166136261;
+  for (const char of String(value)) {
+    h ^= char.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function selectTargets(units, options = {}) {
+  const mode = String(options.mode || 'front');
+  let candidates = (Array.isArray(units) ? units : []).filter(Boolean).filter((unit) => {
+    if (options.team != null && unit.team !== options.team) return false;
+    if (options.includeDead !== true && (unit.dead || numeric(unit.hp, 1) <= 0)) return false;
+    if (typeof options.filter === 'function' && !options.filter(unit)) return false;
+    return true;
+  });
+  const bySlot = (a, b) => numeric(a.slot, 0) - numeric(b.slot, 0) || stableCompare(textId(a), textId(b));
+  if (mode === 'lowestHp') {
+    candidates.sort((a, b) => numeric(a.hp, 0) / Math.max(1, numeric(a.maxHp, 1)) - numeric(b.hp, 0) / Math.max(1, numeric(b.maxHp, 1)) || bySlot(a, b));
+  } else if (mode === 'highestAtk') {
+    candidates.sort((a, b) => numeric(b.atk, 0) - numeric(a.atk, 0) || bySlot(a, b));
+  } else if (mode === 'back') {
+    candidates.sort((a, b) => bySlot(b, a));
+  } else if (mode === 'random') {
+    candidates.sort((a, b) => hash(String(options.seed ?? '') + ':' + textId(a)) - hash(String(options.seed ?? '') + ':' + textId(b)) || bySlot(a, b));
+  } else {
+    candidates.sort(bySlot);
+  }
+  if (mode === 'all') return candidates;
+  const count = Math.max(1, Math.round(numeric(options.count, 1)));
+  return candidates.slice(0, count);
+}
+
+return { selectTargets };
+})();
+const __hvCooldown = (()=>{
+function numeric(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function createCooldownState(input = {}) {
+  return { record: { ...(input.record || {}) }, rewriteCfg: { ...(input.rewriteCfg || {}) } };
+}
+
+function setCooldown(state, skillId, readyRound) {
+  if (!state || skillId == null) return state;
+  state.record[String(skillId)] = Math.max(0, Math.round(numeric(readyRound, 0)));
+  return state;
+}
+
+function getCooldown(state, skillId) {
+  return Math.max(0, Math.round(numeric(state?.record?.[String(skillId)], 0)));
+}
+
+function handleSkillUsed(state, skill = {}, round = 0) {
+  const id = String(skill.id ?? skill.skillId ?? '');
+  const baseCooldown = numeric(state?.rewriteCfg?.[id], numeric(skill.cd, 0));
+  const unlockRound = state?.record && Object.prototype.hasOwnProperty.call(state.record, id)
+    ? getCooldown(state, id)
+    : numeric(skill.unlockRound, 0);
+  return setCooldown(state, id, baseCooldown + unlockRound + 1 + Math.max(0, Math.round(numeric(round, 0) - unlockRound)));
+}
+
+function available(state, skillId, round) {
+  return !state?.record || !Object.prototype.hasOwnProperty.call(state.record, String(skillId)) || numeric(round, 0) >= getCooldown(state, skillId);
+}
+
+function offsetCooldown(state, amount) {
+  if (!state?.record) return state;
+  const delta = Math.round(numeric(amount, 0));
+  for (const id of Object.keys(state.record)) state.record[id] = getCooldown(state, id) - delta;
+  return state;
+}
+
+return { createCooldownState, setCooldown, getCooldown, handleSkillUsed, available, offsetCooldown };
+})();
+const __hvCombatRng = (()=>{
+const COMBAT_RNG_SCHEMA = 'hon-viet-combat-rng/v1';
+const COMBAT_RNG_DOMAINS = Object.freeze({ rule: 'rule', presentation: 'presentation' });
+
+const UINT32_RANGE = 0x100000000;
+const STREAM_INCREMENT = 0x6d2b79f5;
+const SESSION_RNGS = new WeakMap();
+
+function text(value, fallback = '') {
+  return String(value == null ? fallback : value);
+}
+
+function hash(value) {
+  let result = 2166136261;
+  for (const character of String(value)) {
+    result ^= character.charCodeAt(0);
+    result = Math.imul(result, 16777619);
+  }
+  return result >>> 0;
+}
+
+function clone(value) {
+  return value === undefined ? undefined : JSON.parse(JSON.stringify(value));
+}
+
+function normalizeDomain(domain) {
+  return domain === COMBAT_RNG_DOMAINS.presentation ? COMBAT_RNG_DOMAINS.presentation : COMBAT_RNG_DOMAINS.rule;
+}
+
+function nextValue(stream) {
+  stream.state = (stream.state + STREAM_INCREMENT) >>> 0;
+  let value = stream.state;
+  value = Math.imul(value ^ (value >>> 15), value | 1);
+  value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+  return ((value ^ (value >>> 14)) >>> 0) / UINT32_RANGE;
+}
+
+function createSeededCombatRng(seed) {
+  const normalizedSeed = seed == null ? null : text(seed);
+  const streams = {
+    rule: { state: hash(String(normalizedSeed ?? '') + ':rule'), cursor: 0 },
+    presentation: { state: hash(String(normalizedSeed ?? '') + ':presentation'), cursor: 0 }
+  };
+  const calls = [];
+
+  function next(domain = COMBAT_RNG_DOMAINS.rule, site = 'unknown') {
+    const normalizedDomain = normalizeDomain(domain);
+    const stream = streams[normalizedDomain];
+    const value = nextValue(stream);
+    calls.push({
+      index: calls.length,
+      site: text(site, 'unknown'),
+      domain: normalizedDomain,
+      cursor: stream.cursor,
+      value
+    });
+    stream.cursor += 1;
+    return value;
+  }
+
+  return Object.freeze({
+    schema: COMBAT_RNG_SCHEMA,
+    seed: normalizedSeed,
+    next,
+    nextRule(site) {
+      return next(COMBAT_RNG_DOMAINS.rule, site);
+    },
+    nextPresentation(site) {
+      return next(COMBAT_RNG_DOMAINS.presentation, site);
+    },
+    cursor(domain) {
+      return streams[normalizeDomain(domain)].cursor;
+    },
+    callCount() {
+      return calls.length;
+    },
+    callsSince(index = 0) {
+      return calls.slice(Math.max(0, Math.round(Number(index) || 0))).map(clone);
+    },
+    snapshot() {
+      return {
+        schema: COMBAT_RNG_SCHEMA,
+        seed: normalizedSeed,
+        streams: {
+          rule: { cursor: streams.rule.cursor },
+          presentation: { cursor: streams.presentation.cursor }
+        },
+        callCount: calls.length
+      };
+    }
+  });
+}
+
+function createCombatSessionRng(session) {
+  if (!session || typeof session !== 'object') return null;
+  const seed = session.seed == null ? null : text(session.seed);
+  const previous = SESSION_RNGS.get(session);
+  if (previous?.seed === seed) return previous;
+  const rng = createSeededCombatRng(seed);
+  SESSION_RNGS.set(session, rng);
+  return rng;
+}
+return { COMBAT_RNG_SCHEMA, COMBAT_RNG_DOMAINS, createSeededCombatRng, createCombatSessionRng };
+})();
+window.__HV_COMBAT_MODULES_V1 = window.__HV_COMBAT_MODULES_V1 || { round: __hvRoundManager, result: __hvCombatResult, observer: __hvCombatObserver, session: __hvBattleSession, fighter: __hvFighter, target: __hvTarget, cooldown: __hvCooldown, rng: __hvCombatRng };
+})();
+(()=>{
+  const observer=window.__HV_COMBAT_MODULES_V1?.observer;
+  const state={enabled:false,observation:null,activeActionId:null,activeRngCursor:null,pendingImpacts:[],scenario:null};
+  const clone=value=>value===undefined?undefined:JSON.parse(JSON.stringify(value));
+  const reportNode=document.createElement('pre');
+  reportNode.id='hvCombatFixtureReport';
+  reportNode.hidden=true;
+  reportNode.setAttribute('aria-hidden','true');
+  document.body.appendChild(reportNode);
+  const writeReport=()=>{const report=state.observation?observer.combatObservationReport(state.observation):null;reportNode.setAttribute('data-report',JSON.stringify(report||{}));reportNode.textContent=state.observation?JSON.stringify(state.observation):'';};
+  const fixture={
+    schema:'hon-viet-combat-observation/v1',
+    parityScope:'full-replay-rule-outcome',
+    start(options={}){
+      if(!observer)return {ok:false,code:'OBSERVER_UNAVAILABLE'};
+      state.activeActionId=null;state.activeRngCursor=null;state.pendingImpacts=[];state.scenario=options.scenario==null?null:String(options.scenario);
+      state.observation=observer.createCombatObservation(options);
+      state.enabled=true;
+      writeReport();
+      return observer.combatObservationReport(state.observation);
+    },
+    stop(options={}){
+      if(state.observation) observer.finishCombatObservation(state.observation, options);
+      state.enabled=false;state.activeActionId=null;state.activeRngCursor=null;state.pendingImpacts=[];
+      writeReport();
+      return state.observation?observer.combatObservationReport(state.observation):null;
+    },
+    clear(){state.enabled=false;state.activeActionId=null;state.activeRngCursor=null;state.pendingImpacts=[];state.observation=null;writeReport();return null;},
+    isEnabled(){return state.enabled&&Boolean(state.observation);},
+    isScenario(name){return String(state.scenario||'')===String(name||'');},
+    beginAction(input={}){if(!state.enabled||!state.observation)return null;const round=Math.max(1,Math.round(Number(input.round)||1));const sequence=state.observation.counters.action+1;state.activeActionId=`${state.observation.sessionId}:r${round}:a${sequence}`;state.activeRngCursor=input.rngCursor==null?null:clone(input.rngCursor);state.pendingImpacts=[];return state.activeActionId;},
+    currentActionId(){return state.activeActionId;},
+    rngCursor(){return state.activeRngCursor;},
+    endAction(){state.activeActionId=null;state.activeRngCursor=null;state.pendingImpacts=[];},
+    impact(input={}){if(!state.enabled||!state.observation)return null;const actionId=input.actionId||state.activeActionId;if(!actionId)return null;const {actionId:ignored,...impactInput}=input;const action=state.observation.actions.find(candidate=>candidate.actionId===actionId);const subActionIndex=impactInput.subActionIndex==null?(action?.impacts.length??state.pendingImpacts.length):impactInput.subActionIndex;const normalizedImpact={...impactInput,subActionIndex};if(!action){state.pendingImpacts.push({actionId,...normalizedImpact});return {ok:true,pending:true};}const result=observer.recordCombatImpact(state.observation,actionId,normalizedImpact);writeReport();return result;},
+    record(input){if(!state.enabled||!state.observation)return null;const actionId=input.actionId||state.activeActionId;const result=observer.recordCombatObservation(state.observation,{...input,actionId});const pending=state.pendingImpacts.splice(0);pending.forEach(({actionId:pendingActionId,...impactInput})=>observer.recordCombatImpact(state.observation,pendingActionId||result.action?.actionId,impactInput));writeReport();return result;},
+    snapshot(){return state.observation?clone(state.observation):null;},
+    report(){return state.observation?observer.combatObservationReport(state.observation):null;}
+  };
+  window.__HV_COMBAT_FIXTURE_V1=Object.freeze(fixture);
+  const fixtureParam=new URLSearchParams(location.search).get('qaCombatFixture');
+  if(fixtureParam==='l05a') fixture.start({fixtureId:'l05a-production-ui',sessionId:'l05a-production-ui',seed:'l05a-production-seed',mode:'campaign',roundMax:15});
+  if(fixtureParam==='l05c-round-cap') fixture.start({fixtureId:'l05c-round-cap-production-ui',sessionId:'l05c-round-cap-production-ui',seed:'l05a-production-seed',mode:'campaign',roundMax:15,scenario:'round-cap'});
 })();
 </script>
 </body>
