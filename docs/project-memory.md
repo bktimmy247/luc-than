@@ -1057,3 +1057,23 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   legacy-authored-readiness) tiếp tục KEEP-IN-CHAIN vì anchor __hv*3qAdapter chỉ có ở build-time.
 - Tiến độ giữ **35/179**. Kế hoạch slice sau: rewrite 2 harness (stubs RNG + adapter extraction),
   probe lại, fold 3q + mixed pair trong một slice đủ thời gian.
+
+## 2026-12-08 — S6-coupled-13: fold batch 9 runtime thuần injection (#36–#44)
+
+- 9 owner pure-injection (hero-detail-tabs, battle-phase1-trace, account-gear, tower, expedition,
+  shop, arena, festival, forge-hall): regex remove-then-inject là no-op (mỗi id đúng 1 lần
+  trong dist, không owner khác chạm, concept fragments không chứa). Trích output chính xác từ dist
+  thành fragment src/ui/folded/, install đúng vị trí chain cũ bằng installFoldedFragment.
+- **GIỮ file owner unimported** (test đọc/chạy chúng); source index/battle.html KHÔNG đổi → fixture
+  test hành xử y hệt. Tombstone comment ghi đúng tên `<owner>.mjs` tại vị trí cũ → assertion
+  chain-wiring/order (`/x-runtime-v1[.]mjs/`, `/festival...[\s\S]*daily.../`) vẫn khớp, KHÔNG cần sửa test.
+- **summon-runtime-v1 GIỮ chain**: block hv-summon-js bị summon-showcase-assets sửa sau (marker
+  `summonPosters = {}` → JSON, không idempotent); fragment trích từ dist cuối bắt trạng thái SAU
+  thay thế → scanner thiếu marker → build throw. Muốn fold phải dựng output PRE-scanner (chạy owner
+  riêng), không trích dist cuối.
+- Giữ src/ui/* + src/domain/* (test import; fragment là authoritative).
+- Dist byte-identical (3397 file, sha256 từng file); guardrails ×2 = 38/38; full test 19 fail =
+  clean main (0 NEW); mojibake không tăng.
+- Tiến độ **44/179**. Bài học: owner pure-injection có test đọc file + assertion chain-wiring vẫn
+  fold được bằng fragment + tombstone comment (giữ file); nhưng block bị owner SAU sửa non-idempotent
+  thì không trích dist cuối được (summon-runtime).

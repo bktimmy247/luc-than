@@ -598,3 +598,36 @@ Progress: **35 / 179** folded; 144 remain.
   `detail-idle-target-v1` (runs last on canonical rewrites), `battle-enemy-cell-cleanup-v1` (sharp asset).
 
 Progress remains **35 / 179** folded; 144 remain.
+
+## Status after S6-coupled-13 (runtime batch: 9 pure-injection owners folded)
+
+All nine are pure injectors (head style/script + body script at `</head>`/`</body>`); their
+remove-then-inject regexes were no-ops (each id appears exactly once in dist, no other owner
+touches it, concept fragments contain none). Exact dist output committed as fragments in
+`src/ui/folded/`, installed at each owner's old chain position via `installFoldedFragment`.
+**Owner files KEPT unimported** (tests read/execute them); source index/battle.html UNCHANGED,
+so fixture tests behave identically. Tombstone comments name each `<owner>.mjs` at its old
+position, preserving the chain-wiring/order assertions (`/x-runtime-v1[.]mjs/`,
+`/festival-runtime-v1[\s\S]*daily-runtime-v1/`, etc.) with zero test edits.
+
+| # | script | target | fragments |
+|---|---|---|---|
+| 36 | `hero-detail-tabs.mjs` | index | head css + body tabs-js/idle-fit-js |
+| 37 | `battle-phase1-trace-v1.mjs` | battle | head trace script |
+| 38 | `account-gear-v1.mjs` | index | head css + body js |
+| 39 | `tower-runtime-v1.mjs` | index | head css + body js |
+| 40 | `expedition-runtime-v1.mjs` | index | head css + body js |
+| 41 | `shop-runtime-v1.mjs` | index | head css + body js |
+| 42 | `arena-runtime-v1.mjs` | index | head css + body js |
+| 43 | `festival-runtime-v1.mjs` | index | head css + body js |
+| 44 | `forge-hall-v1.mjs` | index | head css + body js |
+
+**`summon-runtime-v1.mjs` KEEP-IN-CHAIN**: its `hv-summon-js` block is modified later by
+`summon-showcase-assets-v1` (non-idempotent `const summonPosters = {}; // SUMMON_POSTERS_BUILD`
+marker → computed JSON). A final-dist fragment captures the POST-replacement state, so the
+in-chain scanner finds the empty marker missing → build throws. Fold requires reconstructing
+the owner's PRE-scanner output (run owner in isolation), not final-dist extraction.
+
+`src/ui/*` and `src/domain/*` source files kept (tests import them; fragments authoritative).
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **44 / 179** folded; 135 remain.

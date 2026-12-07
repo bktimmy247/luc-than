@@ -1,0 +1,89 @@
+<style id="hero-detail-tabs-css">#heroDetailScreen #hdBody.hv-detail-tabs-layout{display:grid!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;align-items:start;gap:12px;padding:14px 12px 80px!important}
+#heroDetailScreen #hdBody.hv-detail-tabs-layout>.hstage{grid-row:auto!important;min-height:0!important;margin:0!important;padding:14px 12px!important;justify-content:flex-start}
+#heroDetailScreen .hv-detail-tabs-layout .luc-anh-stage .hsava,
+#heroDetailScreen .hv-detail-tabs-layout .linh-dong-stage .hsava,
+#heroDetailScreen .hv-detail-tabs-layout .bach-dien-stage .hsava{display:none!important}
+#heroDetailScreen .hv-detail-tabs-layout #lucAnhDetailIdle,
+#heroDetailScreen .hv-detail-tabs-layout #linhDongDetailIdle,
+#heroDetailScreen .hv-detail-tabs-layout #bachDienDetailIdle{position:static!important;transform:none!important;display:block;flex-shrink:0;width:min(260px,100%)!important;height:auto!important;aspect-ratio:1;margin:0 auto 10px}
+#heroDetailScreen .hv-detail-tabs-layout .hsnm{font-size:clamp(20px,4.5vw,26px)!important;line-height:1.2;margin-top:10px;overflow-wrap:anywhere}
+#heroDetailScreen .hv-detail-tabs-layout .hsrar{margin-top:0}
+#heroDetailScreen .hv-detail-workspace{min-width:0}
+#heroDetailScreen .hv-detail-tablist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;padding:6px;margin-bottom:12px;background:#edf6ef;border:1px solid #cddfd6;border-radius:12px}
+#heroDetailScreen .hv-detail-tablist button{min-width:0;min-height:44px;padding:5px 2px;font-size:11px;line-height:1.3;white-space:normal}
+#heroDetailScreen .hv-detail-tablist button:focus-visible{outline:3px solid #257c91;outline-offset:2px}
+#heroDetailScreen .hv-detail-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#heroDetailScreen .hv-detail-panel[hidden]{display:none!important}
+#heroDetailScreen .hv-detail-panel>*{grid-column:1;grid-row:auto;min-width:0;margin:0!important}
+#heroDetailScreen .hv-detail-panel .medalrow{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px}
+#heroDetailScreen .hv-detail-panel .medalrow :is(.mstat,.medal){min-width:0;padding:10px 4px}
+#heroDetailScreen .hv-detail-panel .upgrades{position:static!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px!important}
+#heroDetailScreen .hv-detail-panel .upgrades button{min-height:44px;white-space:normal;line-height:1.35}
+#heroDetailScreen .hv-detail-panel .section :is(div,span,b,small){color:inherit!important}
+#heroDetailScreen .hv-detail-panel .relbox{color:#31594f;background:#f4faf6}
+#heroDetailScreen .hv-detail-panel .relmeta,#heroDetailScreen .hv-detail-panel .relbox p{color:#42685d}
+#heroDetailScreen .hv-equipment-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#heroDetailScreen .hv-equipment-slot{display:grid;gap:6px;padding:12px 8px;border:1px solid #c8dcd2;border-radius:10px;background:#f3f9f5;font-size:12px}
+#heroDetailScreen .hv-equipment-slot small,#heroDetailScreen .hv-detail-equipment p{font-size:12px;line-height:1.5}
+#heroDetailScreen .hstage.hv-depth-bg{isolation:isolate;background-image:linear-gradient(180deg,rgba(7,28,28,.16),rgba(5,28,26,.42) 56%,rgba(4,18,17,.82)),var(--hero-detail-bg)!important;background-size:cover,cover!important;background-position:center,center!important;background-repeat:no-repeat!important;border-color:rgba(197,138,43,.72)!important;box-shadow:0 16px 34px rgba(24,74,61,.22),inset 0 1px rgba(255,255,255,.38),inset 0 -80px 90px rgba(6,28,25,.28)!important}
+#heroDetailScreen .hstage.hv-depth-bg:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 18%,rgba(255,235,171,.32),transparent 42%),linear-gradient(90deg,rgba(6,37,33,.18),transparent 28%,transparent 72%,rgba(7,35,32,.2));mix-blend-mode:screen;animation:hvShowcaseLight 7s ease-in-out infinite}
+#heroDetailScreen .hstage.hv-depth-bg:after{content:"";position:absolute;left:8%;right:8%;bottom:8%;height:18%;z-index:0;border-radius:50%;background:radial-gradient(ellipse,rgba(255,224,140,.3),rgba(27,94,76,.08) 48%,transparent 72%);filter:blur(8px);pointer-events:none}
+#heroDetailScreen .hstage.hv-depth-bg>*{position:relative;z-index:1}
+#heroDetailScreen .hstage.hv-depth-bg .hsava{background-color:rgba(24,77,67,.34)!important;backdrop-filter:blur(1px);border-color:rgba(255,218,130,.86)!important}
+#heroDetailScreen .hstage.hv-depth-bg .hsava:after{content:"";position:absolute;left:16%;right:16%;bottom:-3px;height:18px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,222,132,.46),rgba(24,82,68,.12) 60%,transparent 74%);filter:blur(5px);pointer-events:none;z-index:-1}
+#heroDetailScreen .skillbox[data-skill-slot]{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+#heroDetailScreen .skillbox[data-skill-slot]:hover{transform:translateY(-2px);border-color:rgba(178,119,31,.68)!important;box-shadow:0 10px 22px rgba(61,95,78,.18),inset 0 1px rgba(255,255,255,.86)!important}
+#heroDetailScreen .skillbox[data-skill-slot] .sn{display:flex;align-items:center;gap:5px}
+#heroDetailScreen .skillbox[data-skill-slot] .skill-meta{display:block;margin-top:7px;color:#6d8584!important;font-size:10px;line-height:1.45}
+#heroDetailScreen .skillbox[data-skill-slot="basic"]:before{content:"⚔"!important;background:radial-gradient(circle,#ffdd83,#ae6515 60%,#2e1a09)!important}
+#heroDetailScreen .skillbox[data-skill-slot="ultimate"]:before{content:"★"!important;background:radial-gradient(circle,#ffb071,#9f3028 60%,#35110c)!important}
+#heroDetailScreen .skillbox[data-skill-slot="passive"]:before{content:"✦"!important;background:radial-gradient(circle,#bff5cf,#287765 60%,#0d2d2a)!important}
+@keyframes hvShowcaseLight{0%,100%{opacity:.72;transform:translateX(-1%)}50%{opacity:1;transform:translateX(1%)}}
+@media(prefers-reduced-motion:reduce){#heroDetailScreen .hstage.hv-depth-bg:before{animation:none}#heroDetailScreen .skillbox[data-skill-slot]{transition:none}}
+@media(max-width:620px){#heroDetailScreen #hdBody.hv-detail-tabs-layout{grid-template-columns:minmax(0,1fr)!important;padding:10px 8px 70px!important}#heroDetailScreen .hv-detail-tabs-layout .hstage .hsava{height:230px!important;min-height:0!important;width:min(260px,100%)!important}#heroDetailScreen .hv-detail-tablist button{font-size:12px}}
+
+/* Portrait character scene: official art remains owned by the existing renderer. */
+#heroDetailScreen #hdBody.hv-detail-tabs-layout{--scene-gold:#edc579;--scene-ink:#fff0cf;display:flex!important;flex-direction:column;gap:0;max-width:560px;width:100%;box-sizing:border-box;padding:0 0 calc(24px + env(safe-area-inset-bottom,0px))!important;background:#172b28;color:var(--scene-ink)}
+#heroDetailScreen #hdBody.hv-detail-tabs-layout>.hstage{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;box-sizing:border-box;width:100%;min-height:520px!important;padding:18px 14px 12px!important;border-radius:0!important;border:0!important;box-shadow:none!important;background-color:#172b28!important}
+#heroDetailScreen .hv-detail-tabs-layout .hsrar{order:-5;align-self:flex-start}
+#heroDetailScreen .hv-detail-tabs-layout .hsnm{order:-4;margin:7px 0 0!important;color:var(--scene-ink)!important;text-shadow:0 2px 5px #071511;font-size:clamp(21px,5vw,30px)!important}
+#heroDetailScreen .hv-detail-tabs-layout .hsepi{order:-3;color:#e3cfaa!important;font-size:12px;margin:5px 0 0}
+#heroDetailScreen .hv-detail-tabs-layout .hstage .hsava,#heroDetailScreen .hv-detail-tabs-layout #lucAnhDetailIdle,#heroDetailScreen .hv-detail-tabs-layout #linhDongDetailIdle{width:min(320px,100%)!important;height:auto!important;aspect-ratio:1;object-fit:contain;margin:0 auto!important;border:0!important;border-radius:0!important;background-color:transparent!important;box-shadow:none!important}
+#heroDetailScreen .hv-detail-tabs-layout .hstage .hsava .hs-art{object-fit:contain!important;width:100%;height:100%}
+/* Authored detail idle: the atlas cell is 480x440 with the painted figure hugging the frame
+   (opaque bbox 101..379 x 4..435), so a square/contain box shrinks the art far below its cell and
+   clips the feet against the stage floor. Give it its own cell-ratio box and zero padding. */
+#heroDetailScreen .hv-detail-tabs-layout #authoredDetailIdle{position:static!important;transform:none!important;flex-shrink:0;width:min(340px,100%)!important;height:auto!important;aspect-ratio:var(--authored-idle-ar,480/440);object-fit:contain!important;display:block!important;margin:0 auto!important;padding:0!important;border:0!important;background-color:transparent!important;box-shadow:none!important}
+@media(max-width:620px){#heroDetailScreen .hv-detail-tabs-layout #authoredDetailIdle{width:min(300px,100%)!important}}
+#heroDetailScreen .hv-detail-tabs-layout .hshe{color:#e9dbb7!important;font-size:12px}
+#heroDetailScreen .hv-detail-tabs-layout .hspow{color:var(--scene-gold)!important;font-size:23px!important;margin:4px 0 8px!important}
+#heroDetailScreen .hv-scene-skills{display:flex;justify-content:center;gap:24px;width:100%}
+#heroDetailScreen .hv-scene-skill{display:grid;justify-items:center;gap:5px;min-width:64px;min-height:80px;border:0;background:none;color:var(--scene-ink);font:inherit;font-size:11px;cursor:pointer}
+#heroDetailScreen .hv-scene-skill-seal{display:grid;place-items:center;width:54px;height:54px;border:2px solid var(--scene-gold);border-radius:50%;font-size:27px;background:radial-gradient(circle at 35% 25%,#477b60,#142f29 70%);box-shadow:0 0 14px #e9b95633,inset 0 0 0 3px #091f24}
+#heroDetailScreen .hv-scene-skill[data-skill-slot=ultimate] .hv-scene-skill-seal{background:radial-gradient(circle at 35% 25%,#ae6a31,#422c24 70%)}
+#heroDetailScreen .hv-scene-skill:focus-visible{outline:2px solid var(--scene-gold);outline-offset:3px;border-radius:8px}
+#heroDetailScreen .hstage .hv-scene-arrow{position:absolute!important;top:45%;z-index:5;width:44px;height:56px;border:1px solid #edc57966;border-radius:24px;background:#0c242999;color:var(--scene-gold);font-size:38px;cursor:pointer}
+#heroDetailScreen .hv-scene-arrow.is-prev{left:8px}#heroDetailScreen .hv-scene-arrow.is-next{right:8px}
+#heroDetailScreen .hv-scene-dock{width:100%;box-sizing:border-box;padding:12px 14px 18px;background:linear-gradient(#253d34,#122925);border-top:1px solid #b9935355}
+#heroDetailScreen .hv-scene-dock .medalrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 0!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:var(--scene-ink)!important}
+#heroDetailScreen .hv-scene-dock :is(.mstat,.medal){min-width:0;padding:8px 2px;color:var(--scene-ink)!important;background:transparent!important}
+#heroDetailScreen .hv-scene-dock .upgrades{position:static!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 0 0!important;background:transparent!important;border:0!important}
+#heroDetailScreen .hv-scene-dock .upgrades button{min-height:44px;white-space:normal;line-height:1.4}
+#heroDetailScreen .hv-detail-workspace{width:100%;box-sizing:border-box;padding:12px;background:#e9eee3}
+#heroDetailScreen .hv-detail-tablist{background:#dce5d4;border-color:#b4c4ad}
+@media(max-width:380px){#heroDetailScreen #hdBody.hv-detail-tabs-layout>.hstage{min-height:470px!important}#heroDetailScreen .hv-detail-tabs-layout .hstage .hsava,#heroDetailScreen .hv-detail-tabs-layout #lucAnhDetailIdle,#heroDetailScreen .hv-detail-tabs-layout #linhDongDetailIdle{width:min(280px,100%)!important}#heroDetailScreen .hv-scene-skills{gap:16px}}
+
+/* Owner 2026-10-26: cây Đột phá 4 mốc */
+.hv-dp-sub{margin:2px 0 0;font-size:11px;opacity:.82}
+.hv-dp-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.hv-dp-step{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+.hv-dp-step.is-done{border-color:rgba(120,220,160,.45);background:rgba(120,220,160,.07)}
+.hv-dp-step.is-ready{border-color:rgba(240,190,80,.6);box-shadow:0 0 12px rgba(240,190,80,.18)}
+.hv-dp-dot{width:26px;height:26px;min-width:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;background:rgba(255,255,255,.08)}
+.hv-dp-step.is-done .hv-dp-dot{background:rgba(120,220,160,.25);color:#bff5d5}
+.hv-dp-copy{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.hv-dp-copy b{font-size:13px}
+.hv-dp-copy small{font-size:10.5px;color:#9fb0c8}
+.hv-dp-req{opacity:.85}
+.hv-dp-hint{margin:8px 0 0;font-size:11px;color:#ffd0a2}
+</style>

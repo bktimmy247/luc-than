@@ -68,7 +68,11 @@ await import('./meta-rng-seed-v1.mjs');
 // 2026-09-28 meta-roll RNG seeding v2 (festival/bbr/forge/loot). Keep AFTER v1.
 await import('./meta-rng-seed-v2.mjs');
 await import('./hero-roster-phase-a-v4.mjs');
-await import('./hero-detail-tabs.mjs');
+// S6-coupled: hero-detail-tabs.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'hero-detail-tabs-head.html', id: 'hero-detail-tabs-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'hero-detail-tabs-body.html', id: 'hero-detail-tabs-js', at: 'body' });
 // S6-coupled: star-success-fx folded. Its exact injected output is committed as
 // src/ui/folded/star-success-fx-body.html. Install at the SAME chain position
 // (after hero-detail-tabs): earlier body owners (summon-pool-guard, meta-rng-seed
@@ -100,21 +104,52 @@ await import('./hub-responsive-visibility-v1.mjs');
 // S6-coupled: hub-icon-alpha-hotfix-v1 folded (static head append, no anchors, no test refs).
 installFoldedFragment(root, { fragment: 'hub-icon-alpha-hotfix-v1-head.html', id: 'hv-hub-icon-alpha-hotfix-v1', at: 'head' });
 await import('./battle-responsive-luc-anh-audio-v1.mjs');
-await import('./battle-phase1-trace-v1.mjs');
+// S6-coupled: battle-phase1-trace-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source battle.html unchanged.
+installFoldedFragment(root, { file: 'battle.html', fragment: 'battle-phase1-trace-v1-head.html', id: 'hv-battle-phase1-trace', at: 'head' });
 const { buildSplusRuntime } = await import('./splus-runtime-v1.mjs');
 buildSplusRuntime(root);
 await import('./campaign-reference-flow-v1.mjs');
 await import('./campaign-fixed-slots-v1.mjs');
-await import('./account-gear-v1.mjs');
-await import('./tower-runtime-v1.mjs');
-await import('./expedition-runtime-v1.mjs');
-await import('./shop-runtime-v1.mjs');
+// S6-coupled: account-gear-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'account-gear-v1-head.html', id: 'hv-account-gear-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'account-gear-v1-body.html', id: 'hv-account-gear-js', at: 'body' });
+// S6-coupled: tower-runtime-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'tower-runtime-v1-head.html', id: 'hv-tower-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'tower-runtime-v1-body.html', id: 'hv-tower-js', at: 'body' });
+// S6-coupled: expedition-runtime-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'expedition-runtime-v1-head.html', id: 'hv-expedition-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'expedition-runtime-v1-body.html', id: 'hv-expedition-js', at: 'body' });
+// S6-coupled: shop-runtime-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'shop-runtime-v1-head.html', id: 'hv-shop-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'shop-runtime-v1-body.html', id: 'hv-shop-js', at: 'body' });
 await import('./summon-runtime-v1.mjs');
-await import('./arena-runtime-v1.mjs');
+// S6-coupled: arena-runtime-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'arena-runtime-v1-head.html', id: 'hv-arena-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'arena-runtime-v1-body.html', id: 'hv-arena-js', at: 'body' });
 await import('./hunt-runtime-v1.mjs');
-await import('./festival-runtime-v1.mjs');
+// S6-coupled: festival-runtime-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'festival-runtime-v1-head.html', id: 'hv-festival-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'festival-runtime-v1-body.html', id: 'hv-festival-js', at: 'body' });
 await import('./daily-runtime-v1.mjs');
-await import('./forge-hall-v1.mjs');
+// S6-coupled: forge-hall-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'forge-hall-v1-head.html', id: 'hv-forge-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'forge-hall-v1-body.html', id: 'hv-forge-hall-js', at: 'body' });
 await import('./preview-journey-unlock-v1.mjs');
 await import('./lanes/tkt-0037-bag.mjs');
 await import('./lanes/tkt-0038-mail.mjs');
