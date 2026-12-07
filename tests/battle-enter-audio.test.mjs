@@ -96,6 +96,6 @@ test('P0: battle autostart is fail-open when iOS audio initialization throws', (
   assert.match(fn, /try \{[\s\S]*?initAudio\(\)/);
   assert.match(battle, /const __hvAutoStartBattle=/);
   for (const delay of [50, 400, 1200, 2500]) assert.match(battle, new RegExp('\\b' + delay + '\\b'));
-  assert.match(read('scripts/build-static.mjs'), /battle-entry-fail-open-v1\.mjs/);
+  assert.doesNotMatch(read('scripts/build-static.mjs'), /battle-entry-fail-open-v1\.mjs/);
 });
 

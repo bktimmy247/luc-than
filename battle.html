@@ -4513,7 +4513,21 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
 
   applyEmbeddedCopy();
 
-  const ctx = dom.canvas.getContext("2d", { alpha: false, desynchronized: true });
+  function __hvCreateBattleContext(canvas) {
+    // Present the complete background + heroes + VFX together. A desynchronized
+    // desktop canvas can expose the background before the heroes finish drawing.
+    const attempts = [{ alpha: false }, null];
+    for (const options of attempts) {
+      try {
+        const context = options ? canvas.getContext("2d", options) : canvas.getContext("2d");
+        if (context) return context;
+      } catch (error) {
+        console.warn("Canvas 2D option rejected; retrying with a safer profile.", error);
+      }
+    }
+    return null;
+  }
+  const ctx = __hvCreateBattleContext(dom.canvas);
   const BATTLE_MAP_ENTRIES=Object.freeze([{"index":1,"key":"thanh-truc-suong-lam","label":"Thung lũng trúc sương lam","source":"assets/battle/backgrounds-v1/01-thanh-truc-suong-lam.png"},{"index":2,"key":"thac-bac-ngan-son","label":"Thác Bạc Ngân Sơn","source":"assets/battle/backgrounds-v1/02-thac-bac-ngan-son.png"},{"index":3,"key":"ho-lien-nguyet","label":"Hồ Liên Nguyệt","source":"assets/battle/backgrounds-v1/03-ho-lien-nguyet.png"},{"index":4,"key":"quan-ai-phong-diep","label":"Quán Ải Phong Diệp","source":"assets/battle/backgrounds-v1/04-quan-ai-phong-diep.png"},{"index":5,"key":"bac-thang-mua-gat","label":"Bậc thang mùa gặt","source":"assets/battle/backgrounds-v1/05-bac-thang-mua-gat.png"},{"index":6,"key":"ben-song-den-hoa","label":"Bến sông đèn hoa","source":"assets/battle/backgrounds-v1/06-ben-song-den-hoa.png"},{"index":7,"key":"son-tu-van-hai","label":"Sơn tự Vân Hải","source":"assets/battle/backgrounds-v1/07-son-tu-van-hai.png"},{"index":8,"key":"co-moc-dinh-lang","label":"Cổ Mộc Đình Làng","source":"assets/battle/backgrounds-v1/08-co-moc-dinh-lang.png"},{"index":9,"key":"thung-lung-da-lam","label":"Thung lũng đá lam","source":"assets/battle/backgrounds-v1/09-thung-lung-da-lam.png"},{"index":10,"key":"dao-nguyen-xuan","label":"Đào Nguyên Xuân","source":"assets/battle/backgrounds-v1/10-dao-nguyen-xuan.png"},{"index":11,"key":"lang-lo-dong","label":"Làng Lò Đồng","source":"assets/battle/backgrounds-v1/11-lang-lo-dong.png"},{"index":12,"key":"den-vu-loi","label":"Đền Vũ Lôi","source":"assets/battle/backgrounds-v1/12-den-vu-loi.png"},{"index":13,"key":"lang-hai-nhai","label":"Làng Hải Nhai","source":"assets/battle/backgrounds-v1/13-lang-hai-nhai.png"},{"index":14,"key":"tung-tuyet-co-son","label":"Tùng Tuyết Cổ Sơn","source":"assets/battle/backgrounds-v1/14-tung-tuyet-co-son.png"},{"index":15,"key":"tim-hoang-hon","label":"Miền tím hoàng hôn","source":"assets/battle/backgrounds-v1/15-tim-hoang-hon.png"},{"index":16,"key":"hang-van-nhu","label":"Hang Vạn Nhũ","source":"assets/battle/backgrounds-v1/16-hang-van-nhu.png"},{"index":17,"key":"doi-tra-may","label":"Đồi Trà Mây","source":"assets/battle/backgrounds-v1/17-doi-tra-may.png"},{"index":18,"key":"co-thanh-da","label":"Cổ Thành Đá","source":"assets/battle/backgrounds-v1/18-co-thanh-da.png"},{"index":19,"key":"vuon-thuy-truc","label":"Vườn Thủy Trúc","source":"assets/battle/backgrounds-v1/19-vuon-thuy-truc.png"},{"index":20,"key":"san-hoi-mua-vang","label":"Sân hội mùa vàng","source":"assets/battle/backgrounds-v1/20-san-hoi-mua-vang.png"}]);
   const BATTLE_MAP_BY_BATTLE_ID=Object.freeze({"ch01_fight_street_mobs":1,"ch01_boss_chungcu":2,"ch02_fight_email_bay":3,"ch02_fight_bao_cao_song":4,"ch02_boss_sep_tong":5,"ch03_fight_vo_so_rong":6,"ch03_fight_tau_ma":7,"ch03_boss_cua_hoang_de":8,"ch04_fight_day_chuyen":9,"ch04_fight_quan_ly_ca_dem":10,"ch04_boss_giam_doc":11,"ch05_fight_sinh_nhat_trong":12,"ch05_fight_thu_chua_gui":13,"ch05_boss_ban_the_bi_quen":14,"ch06_fight_tang_may":15,"ch06_boss_phase_1":16,"ch06_boss_phase_2":17,"ch06_boss_phase_3":18,"luyen_tap":19,"default":20});
   const BATTLE_MAP_REGISTRY=Object.freeze(Object.assign(
@@ -6850,9 +6864,14 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   }
 
   function beginBattle() {
-    initAudio();
-    window.HonVietAudio?.unlock?.();
-    window.HonVietSfx?.unlock?.();
+    if (state.mode === "battle") return;
+    try {
+      initAudio();
+      window.HonVietAudio?.unlock?.();
+      window.HonVietSfx?.unlock?.();
+    } catch (error) {
+      console.warn("Battle audio init skipped; combat continues.", error);
+    }
     if (EMBEDDED) {
       const bgm = window.__HV_BATTLE_BGM || new Audio("assets/audio/bgm-combat-new.mp3");
       bgm.loop = true;
@@ -7271,6 +7290,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     return true;
   }
 
+  window.__HV_BATTLE_RESULT_API=Object.freeze({embedded:()=>EMBEDDED,sessionId:()=>EMBED_CONFIG.sessionId||'',publish:()=>{try{return publishBattleResult();}catch(error){console.error('Không thể gửi kết quả trận Hồn Việt.',error);return false;}},continue:()=>{try{return continueFromBattleResult();}catch(error){console.error('Không thể tiếp tục sau kết quả trận Hồn Việt.',error);return false;}}});
   if(dom.supportCallButton)dom.supportCallButton.addEventListener('click',useSupportCall);
 
   function toggleAuto() {
@@ -8968,7 +8988,15 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
       type: "battle-ready",
       payload: { sessionId: EMBED_CONFIG.sessionId || new URLSearchParams(location.search).get("session") || "", heroCount: HEROES.length }
     }, "*");
-    if (EMBED_CONFIG.autoStart || EMBEDDED) setTimeout(beginBattle, 250);
+    if (EMBED_CONFIG.autoStart || EMBEDDED) {
+      const __hvAutoStartBattle=()=>{
+        if (STATUS_ICON_QA) return;
+        if (state.mode === "battle") return;
+        try { beginBattle(); }
+        catch (error) { console.error("Battle autostart retry failed.", error); }
+      };
+      [50,400,1200,2500].forEach(delay=>setTimeout(__hvAutoStartBattle,delay));
+    }
   }
   if (STATUS_ICON_QA && !EMBEDDED) setTimeout(beginBattle, 180);
   /* Lobby đã bỏ: battle.html mở trực tiếp (không embed) cũng vào trận ngay. */
@@ -9083,7 +9111,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
 })();
 </script>
 <script id="qa-result-actions-v2">
-(()=>{if(window.__qaResultActionsV2)return;window.__qaResultActionsV2=true;const handle=(ev)=>{const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation?.();const a=b.dataset.resultAction;if(a==='confirm'){if(typeof EMBEDDED!=='undefined'&&EMBEDDED){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG?.sessionId||'',target:'campaign'}},'*');}catch(_e){}}else try{continueFromBattleResult();}catch(_e){}return;}if(a==='next'){try{if(typeof EMBEDDED!=='undefined'&&EMBEDDED){state.resultPublished=false;publishBattleResult();window.__hideIntegratedResultV6?.();}else continueFromBattleResult();}catch(_e){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG?.sessionId||'',target:'campaign'}},'*');}catch(_e2){}}return;}if(a==='back'){try{if(typeof EMBEDDED!=='undefined'&&EMBEDDED)parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG?.sessionId||'',target:'campaign'}},'*');else nav('campaign');}catch(_e){}}};document.addEventListener('click',handle,true);document.addEventListener('touchend',handle,{capture:true,passive:false});})();
+(()=>{if(window.__qaResultActionsV2)return;window.__qaResultActionsV2=true;const handle=(ev)=>{const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation?.();const a=b.dataset.resultAction,label=String(b.textContent||'').trim(),isNext=a==='next'||label==='Ải sau',api=window.__HV_BATTLE_RESULT_API,embedded=!!api?.embedded?.();if(a==='confirm'){if(embedded)api?.publish?.();else api?.continue?.();return;}if(isNext){try{if(embedded){api?.publish?.();window.__hideIntegratedResultV6?.();}else api?.continue?.();}catch(error){console.error('Không thể xử lý nút Ải sau.',error);}return;}if(a==='back'){try{if(embedded)parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:api?.sessionId?.()||'',target:'campaign'}},'*');else nav('campaign');}catch(_e){}}};document.addEventListener('click',handle,true);document.addEventListener('touchend',handle,{capture:true,passive:false});})();
 </script>
 <script id="qa-result-actions-v4">
 (()=>{
@@ -9097,22 +9125,22 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
    const now=Date.now(); if(now-last<450)return; last=now;
    ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation?.();
    b.style.transform='translateY(2px)'; setTimeout(()=>{if(b)b.style.transform='';},120);
-   const a=b.dataset.resultAction;
+   const a=b.dataset.resultAction;const label=String(b.textContent||'').trim();const isVictoryNext=a==='next'||label==='Ải sau';const isBack=a==='back'&&!isVictoryNext;const api=window.__HV_BATTLE_RESULT_API;
    if(a==='confirm'){
-     try{if(embeddedByUrl){parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');return;}}catch(_e){}
-     try{continueFromBattleResult();}catch(_e){}
+     try{if(embeddedByUrl){api?.publish?.();return;}}catch(error){console.error('Không thể gửi kết quả trận Hồn Việt.',error);return;}
+     try{api?.continue?.();}catch(_e){}
      return;
    }
-   if(a==='next'){
+   if(isVictoryNext){
      try{
-       if(embeddedByUrl){state.resultPublished=false;publishBattleResult();return;}
+       if(embeddedByUrl){api?.publish?.();return;}
        continueFromBattleResult();
      }catch(_e){
-       try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e2){}
+       try{console.error('Không thể gửi kết quả trận Hồn Việt.');}catch(_e2){}
      }
      return;
    }
-   if(a==='back'){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e){}}
+   if(isBack){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e){}}
  };
  document.addEventListener('pointerdown',act,true);
  document.addEventListener('pointerup',act,true);
