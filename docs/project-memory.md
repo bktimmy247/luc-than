@@ -1106,3 +1106,18 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   mojibake không tăng. Tiến độ **48/179**.
 - Bài học: fold owner rename-function vào source làm fixture slice theo PUBLIC name vỡ (wrapper
   nằm sau adapter); phải slice theo adapter name + alias. Fixture env cần stub RNG bridge.
+
+## 2026-12-08 — S6-coupled-16: fold meta-rng-seed-v1+v2 (hybrid, 50/179)
+
+- Chạy owner trên temp dist copy của SOURCE index.html; pre-apply site rewires vào source
+  (doSummon beginPull, rollTier/doSummon tier+pick, 9 economy sites + beginRoll); trích 2 body
+  bootstrap thành fragment install đúng vị trí chain 69/71. GIỮ owner unimported + tombstone.
+  9 function đều source-owned (không nằm trong fragment) → không hazard double-application. 0 test sửa.
+- Dist byte-identical (3397 file); guardrails ×2 38/38; full test 19 fail = clean main (0 NEW).
+- **Mixed pair REVERTED / keep**: living-targets rewrite khối Lục Ảnh ultimateVfx mà owner SỚM
+  battle-responsive-luc-anh-audio-v1 (116) anchor vào → build throw. Phải migrate anchor owner sớm
+  cùng commit. status-tick/stat-modifiers/damage-settlement blocked sau splus-runtime (LegacyCore/
+  Core/tickStatuses chưa có trong source). opening-loop blocked sau settlement-nav + transaction-contract.
+- Tiến độ **50/179**. Bài học: pre-apply owner muộn vào source có thể phá anchor owner SỚM hơn
+  (living-targets ↔ luc-anh-audio); body-bootstrap phải install đúng vị trí chain (fragment), không
+  pre-apply vào source body (sai thứ tự append).

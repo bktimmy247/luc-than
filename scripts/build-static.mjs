@@ -66,9 +66,15 @@ await import('./m0-p0-runtime-repair-v1.mjs');
 installFoldedFragment(root, { fragment: 'summon-pool-guard-body.html', id: 'summon-pool-guard-v1', at: 'body' });
 // 2026-09-28 meta-roll RNG seeding (Chiêu Mộ tier + pick). Keep AFTER
 // summon-pool-guard (anchors on the live doSummon body). Do not edit index.html.
-await import('./meta-rng-seed-v1.mjs');
+// S6-coupled: meta-rng-seed-v1.mjs folded — site rewires pre-applied to source index.html;
+// body bootstrap committed as fragment and installed here. Owner file kept unimported
+// (tests read/execute it).
+installFoldedFragment(root, { fragment: 'meta-rng-seed-v1-body.html', id: 'hv-meta-rng-seed-v1', at: 'body' });
 // 2026-09-28 meta-roll RNG seeding v2 (festival/bbr/forge/loot). Keep AFTER v1.
-await import('./meta-rng-seed-v2.mjs');
+// S6-coupled: meta-rng-seed-v2.mjs folded — site rewires pre-applied to source index.html;
+// body bootstrap committed as fragment and installed here. Owner file kept unimported
+// (tests read/execute it).
+installFoldedFragment(root, { fragment: 'meta-rng-seed-v2-body.html', id: 'hv-meta-rng-seed-v2', at: 'body' });
 // S6-coupled: hero-roster-phase-a-v4.mjs folded — exact injected output committed as fragment(s)
 // in src/ui/folded/ and installed here at the old chain position. Owner file kept
 // unimported (tests read/execute it); source index.html unchanged.

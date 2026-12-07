@@ -684,3 +684,36 @@ This UNBLOCKS the mixed/3q group (`battle-living-targets-v1`, `mixed-combat-heal
 
 Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
 Progress: **48 / 179** folded; 131 remain.
+
+## Status after S6-coupled-16 (meta-rng-seed-v1 + v2 folded, hybrid)
+
+`meta-rng-seed-v1` (69) + `meta-rng-seed-v2` (71): ran each owner against a temp dist copy of
+SOURCE index.html; pre-applied the in-place site rewires to source (doSummon `beginPull`,
+rollTier/doSummon tier+pick, and the 9 economy function sites + `beginRoll`), and extracted the
+two body bootstrap scripts (`hv-meta-rng-seed-v1/v2`) as fragments installed at the old chain
+positions via `installFoldedFragment`. Owner files KEPT unimported (tests read/execute the
+bootstrap from the owner file and assert dist sites); tombstone comments preserve the
+build-chain assertions. 0 test edits. All 9 target functions are source-owned (none in folded
+fragments), so no summon-runtime-style double-application hazard.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file). Progress: **50 / 179**; 129 remain.
+
+### KEEP-IN-CHAIN / blocked reasons confirmed this slice
+- `battle-living-targets-v1` + `mixed-combat-healing-v1` (mixed pair): pre-applying living-targets
+  to source rewrites the Lục Ảnh `ultimateVfx` formation block that an EARLIER owner
+  `battle-responsive-luc-anh-audio-v1` (build-static:116) anchors on → build throws
+  "Battle fix missing Lục Ảnh ultimate formation anchor". Fold requires migrating that earlier
+  owner's anchor (or folding it first) in the same commit. Reverted; tree clean.
+- `mixed-status-tick-v1` (342) + `mixed-stat-modifiers-v1` (344): anchors
+  `const LegacyCore=globalThis.HonVietCore;`, `const Core={...LegacyCore,`,
+  `tickStatuses:u=>splusCombat()...` are injected by `splus-runtime-v1` (121, still in chain) —
+  absent from source. Blocked behind splus-runtime fold.
+- `mixed-damage-settlement-v1` (348): runs after stat-modifiers/status-tick; coupled to their
+  output and splus. Defer with the splus group.
+- `opening-loop-v1` (105): `battleMarker` (`if (!transaction.duplicate && typeof questProgress...`)
+  is injected by `settlement-navigation-v1`; `upgradeMarker` rewritten by `transaction-contract-v1`.
+  Both absent from source → blocked behind the settlement/transaction cluster.
+- settlement cluster (`settlement-navigation-v1` → `result-screen-contract-v1` →
+  `battle-settlement-consistency-v1` → `campaign-chapter-settlement-v1`): deeply coupled canonical
+  rewriters of index.html (consumeBattleReturn, applyLegacyMetaWinHooks, endChapter, main-quest
+  runtime). Fold as a dedicated group with consumer-anchor migration.
