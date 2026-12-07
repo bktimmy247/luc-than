@@ -54,7 +54,6 @@ buildOngPhoPngRecovery(out);
 // TKT-0161: HonVietCore single-source. Keep FIRST among battle.html patches —
 // it verifies the inline core equals src/domain/combat/hon-viet-core.mjs and
 // stamps the block id. Do not edit rules inside battle.html; edit the module.
-await import('./runtime-safety-hotfix.mjs');
 await import('./bgm-runtime-patch.mjs');
 await import('./ios-audio-unlock-patch.mjs');
 await import('./result-audio-runtime-v1.mjs');
