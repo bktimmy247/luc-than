@@ -792,3 +792,24 @@ full test 19 fail = clean main (0 NEW). Progress: **54 / 179**; 125 remain.
 their `const LegacyCore=globalThis.HonVietCore;`, `const Core={...LegacyCore,`,
 `tickStatuses:u=>splusCombat()...` anchors are now IN SOURCE (splus in-place pre-applied). Fold them
 as a coupled trio in chain order; check intermediate owners (legacy-skill-map etc.) and test fixtures.
+
+## Status after S6-coupled-19 (splus-unlocked mixed trio folded: status-tick + stat-modifiers + legacy-hit-detail)
+
+Pre-applied to SOURCE battle.html in exact chain order (353->355->357):
+`patchMixedStatusTick` -> `patchMixedStatModifiers` -> `patchMixedHitAttempts` -> `patchLegacyHitDetail`
+(delta +3257 B). Anchors `LegacyCore`/`Core`/`tickStatuses` (splus output) + hit-attempt (3q) now in
+source after the splus fold. `legacy-hit-detail` depends on stat-modifiers' `HV_MIXED_HIT_ATTEMPT_V1`
+marker + `function mixedStatView(`, so it folds in the same unit. All 3 owner files KEPT unimported +
+tombstone comments (legacy-hit-detail.test / mixed-blind-charges.test import the patch fns and run them
+on DIST — byte-identical, idempotent guards match). 1 test migration: `action-damage-total.test:33`
+reads SOURCE battle.html and manually inserts splus-battle-bridge.js (now duplicated by the folded
+splus+trio edits) -> pointed at `tests/fixtures/battle-pre-splus.html` (test-only, dist unchanged).
+
+`mixed-damage-settlement-v1` (359) KEPT in chain this commit: its 4 source-reading drift tests
+(plan-recovery-settlement:20, reaction-status-ownership:34, tactical-shield-settlement:16,
+primer-recovery-ownership:10) need PRE-damage-settlement source. Folding it next requires a
+post-trio/pre-damage fixture (`tests/fixtures/battle-pre-damage.html`) + migrating those 4 reads.
+Fold scripts ready: `_s6/fold_damage.mjs` (11-patch composition) + `_s6/fold_damage.py`.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file); guardrails x2 38/38;
+full test 19 fail = clean main (0 NEW). Progress: **57 / 179**; 122 remain.

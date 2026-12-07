@@ -350,12 +350,15 @@ installCampaignChapterSettlement(root);
 const { installLegacySkillMap } = await import('./legacy-skill-map-v1.mjs');
 installLegacySkillMap(root);
 // S6-coupled: mixed-combat-healing-v1 folded into source battle.html (3q group). No test refs; owner deleted.
-const { installMixedStatusTick } = await import('./mixed-status-tick-v1.mjs');
-installMixedStatusTick(root);
-const { installMixedStatModifiers } = await import('./mixed-stat-modifiers-v1.mjs');
-installMixedStatModifiers(root);
-const { installLegacyHitDetail } = await import('./legacy-hit-detail-v1.mjs');
-installLegacyHitDetail(root);
+// S6-coupled: mixed-status-tick-v1.mjs folded into source battle.html (splus-unlocked mixed group,
+// pre-applied in chain order). Owner file kept unimported (tests read/execute it on dist);
+// tombstone preserves build-chain order assertions.
+// S6-coupled: mixed-stat-modifiers-v1.mjs folded into source battle.html (splus-unlocked mixed group,
+// pre-applied in chain order). Owner file kept unimported (tests read/execute it on dist);
+// tombstone preserves build-chain order assertions.
+// S6-coupled: legacy-hit-detail-v1.mjs folded into source battle.html (splus-unlocked mixed group,
+// pre-applied in chain order). Owner file kept unimported (tests read/execute it on dist);
+// tombstone preserves build-chain order assertions.
 const { installMixedDamageSettlement } = await import('./mixed-damage-settlement-v1.mjs');
 installMixedDamageSettlement(root);
 const { installCompactDamageFloaters } = await import('./compact-damage-floaters-v1.mjs');

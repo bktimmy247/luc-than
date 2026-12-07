@@ -1154,3 +1154,19 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Tiến độ **54/179**. Bài học: installFoldedFragment mặc định file='index.html' — owner battle.html
   PHẢI truyền file:'battle.html'. Hybrid head-fragment + retained file-writer cần guard skip-HTML
   theo head id, và fragment install TRƯỚC retained writer.
+
+## 2026-12-08 — S6-coupled-19: fold mixed trio status-tick+stat-modifiers+legacy-hit-detail (57/179)
+
+- splus mở khóa: pre-apply patchMixedStatusTick → patchMixedStatModifiers → patchMixedHitAttempts →
+  patchLegacyHitDetail vào SOURCE battle.html theo thứ tự chain 353→355→357 (+3257 B). Anchor
+  LegacyCore/Core/tickStatuses (splus) + hit-attempt (3q) đã có trong source. legacy-hit-detail phụ
+  thuộc marker HV_MIXED_HIT_ATTEMPT_V1 + mixedStatView của stat-modifiers → fold cùng đơn vị.
+- GIỮ 3 owner unimported + tombstone (test import patch fn chạy trên DIST byte-identical, idempotent).
+  1 test migration: action-damage-total:33 đọc SOURCE + chèn splus-battle-bridge.js (trùng sau fold)
+  → fixture battle-pre-splus.html (test-only). Dist byte-identical (3397); guardrails ×2 38/38; 0 NEW.
+- **damage-settlement (359) GIỮ chain commit này**: 4 test drift đọc SOURCE (plan-recovery:20,
+  reaction-status:34, tactical-shield:16, primer-recovery:10) cần pre-damage state. Fold kế tiếp:
+  snapshot post-trio source → tests/fixtures/battle-pre-damage.html + migrate 4 read. Script sẵn:
+  _s6/fold_damage.mjs (11 patch) + _s6/fold_damage.py.
+- Tiến độ **57/179**. Bài học: owner phụ thuộc marker của owner trước (legacy-hit-detail ↔ stat-modifiers)
+  phải fold cùng nhóm; test đọc DIST + idempotent guard thì fold-safe không cần migrate.
