@@ -401,7 +401,10 @@ const { installFoldedIndexBlocks } = await import('./folded-index-blocks.mjs');
 installFoldedIndexBlocks(root);
 
 // Owner 2026-11-11: Lo Ren mau A (anh gpt_image + thanh tien trinh ren).
-await import('./forge-skin-a-v1.mjs');
+// S6-coupled: forge-skin-a-v1 folded — forge-tabs / chat-ink / guild-ink / guild-sheet
+// blocks committed as fragments (src/ui source files kept for reference).
+installFoldedFragment(root, { fragment: 'forge-skin-a-v1-head.html', id: 'hv-forge-tabs-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'forge-skin-a-v1-body.html', id: 'hv-forge-tabs-js', at: 'body' });
 
 // Install after all custom renderer owners and their anchor-based patches.
 const { installCustomAlphaRuntime } = await import('./custom-alpha-runtime.mjs');

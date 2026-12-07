@@ -1022,3 +1022,19 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Dist byte-identical (3397 file, sha256 từng file); guardrails ×2 = 38/38; full test 19 fail =
   clean main (0 NEW); mojibake không tăng.
 - Tiến độ **34/179**.
+
+## 2026-12-08 — S6-coupled-11: fold forge-skin-a-v1 (batch 7 block); ghi chú keep-in-chain
+
+- Fold **#35 `forge-skin-a-v1`**: 4 style head + 3 script body (forge-tabs/chat-ink/guild-ink/
+  guild-sheet) trích chính xác từ dist thành 2 fragment liền kề, install đúng vị trí chain cũ
+  (dòng 404). Removal skin-A cũ là no-op (0 occurrence trong dist). Giữ src/ui reference files.
+- KEEP-IN-CHAIN thêm: `campaign-fixed-slots-v1` (guard thuần), `detail-idle-target-v1` (chạy cuối
+  trên hàm canonical owners viết lại), `battle-enemy-cell-cleanup-v1` (sharp asset processor),
+  `battle-living-targets-v1`/`mixed-combat-healing-v1`/`legacy-authored-readiness-v1` (anchor 3q-adapter),
+  `campaign-chapter-settlement-v1` (trio result-screen-contract).
+- **Chìa khóa slice sau**: `combat-domain-3q-adapter-v1` — test combat-observation + combat-l05c-parity
+  đọc thẳng FILE OWNER; fold nó phải migrate các read đó sang source battle.html cùng commit;
+  mở khóa cả nhóm mixed/3q.
+- Dist byte-identical (3397 file, sha256 từng file); guardrails ×2 = 38/38; full test 19 fail =
+  clean main (0 NEW); mojibake không tăng.
+- Tiến độ **35/179**.

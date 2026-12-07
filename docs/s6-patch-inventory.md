@@ -554,3 +554,20 @@ DIST, so they need no migration once folded.
 
 Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
 Progress: **34 / 179** folded; 145 remain.
+
+## Status after S6-coupled-11 (forge-skin batch folded; more keep-in-chain reasons)
+
+| # | script | target | note |
+|---|---|---|---|
+| 35 | `forge-skin-a-v1.mjs` | index.html | 4 head style blocks (forge-tabs / chat-ink / guild-ink / guild-sheet) + 3 body script blocks (forge-tabs / chat-ink / guild-ink) committed as contiguous fragments `src/ui/folded/forge-skin-a-v1-{head,body}.html`, installed at the old chain position; old skin-A removals were no-ops (0 occurrences in dist); `src/ui/forge-tabs.*`, `chat-ink.*`, `guild-ink.*`, `guild-sheet.css` kept for reference |
+
+**KEEP-IN-CHAIN (this slice):**
+- `campaign-fixed-slots-v1.mjs`: pure verification guard (asserts slot-honor strings exist, writes identical bytes back) — nothing to fold.
+- `detail-idle-target-v1.mjs`: runs LAST on purpose; patches detail-idle functions that the canonical renderer owners rewrite earlier in the chain — pre-applying to source would break those owners' anchors.
+- `battle-enemy-cell-cleanup-v1.mjs`: sharp asset processor (generates `embedded-04-isolated-v1.webp` + rewrites URLs) — asset-generation class, not a static fold.
+- `battle-living-targets-v1.mjs`, `mixed-combat-healing-v1.mjs`, `legacy-authored-readiness-v1.mjs`: anchor on `__hv*3qAdapter` functions injected by `combat-domain-3q-adapter-v1` — fold requires that group first.
+- `campaign-chapter-settlement-v1.mjs`: anchors on output of `result-screen-contract-v1` → `battle-settlement-consistency-v1` trio — coupled group.
+- `combat-domain-3q-adapter-v1.mjs` (next-slice key): tests `combat-observation` + `combat-l05c-parity` read the OWNER FILE directly — folding it requires migrating those reads to source battle.html in the same commit; unlocks the whole mixed/3q group.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **35 / 179** folded; 144 remain.
