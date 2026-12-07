@@ -269,3 +269,144 @@ html body select option{background:#faf0d8 !important;color:#3a2a12 !important}
 /* ---------- scrollbar ink ---------- */
 html body ::-webkit-scrollbar-thumb{background:rgba(168,36,31,.5) !important}
 html body ::-webkit-scrollbar-track{background:rgba(212,175,55,.15) !important}
+
+/* ============================================================
+   PER-SCREEN COHESION PASS — match hub / chinhchien paper theme.
+   Paint-only (background / border / color / shadow / font). No
+   layout, spacing, sizing or structure changes. Labels verbatim.
+   ============================================================ */
+
+/* ---------- ROSTER: dark-hall -> paper scroll ---------- */
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"]{
+  background:
+    radial-gradient(120% 60% at 50% -8%, rgba(247,210,135,.20), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(74,36,8,.02) 0 2px, transparent 2px 5px),
+    linear-gradient(180deg,#faf0d8,#f3e4c4) !important;
+  color:#3a2a12 !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"]::before{
+  border:1px solid #d4af37 !important;
+  box-shadow:inset 0 0 0 3px #f3e4c4,inset 0 0 0 4px rgba(212,175,55,.4) !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-avatar{
+  background:#faf0d8 !important;border:1px solid #d4af37 !important;color:#a8241f !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-name{color:#241307 !important;text-shadow:1px 1px 0 rgba(247,210,135,.6) !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-res span{
+  background:#faf0d8 !important;border:1px solid #d4af37 !important;color:#5a4520 !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-roster-heading h1{color:#a8241f !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-roster-heading>span{color:#7a6134 !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-search{
+  background:#faf0d8 !important;border:1px solid #d4af37 !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-search input{color:#3a2a12 !important;background:none !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-search input::placeholder{color:#9a8a6a !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-tab{color:#7a6134 !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-tab.active{color:#a8241f !important;border-bottom:1px solid #d4af37 !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-sort{color:#7a6134 !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] select{
+  background:#faf0d8 !important;color:#3a2a12 !important;border:1px solid #d4af37 !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-filter button{color:#5a4520 !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-filter button i{
+  background:radial-gradient(circle,#faf0d8,#e8d5a8) !important;border:1px solid #d4af37 !important;color:#5a4520 !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-filter button.active i{
+  border-color:#a8241f !important;box-shadow:0 0 9px rgba(168,36,31,.4) !important;color:#a8241f !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-card{
+  background:linear-gradient(180deg,#faf0d8,#f0dfb8) !important;
+  border:1px solid #d4af37 !important;
+  box-shadow:inset 0 0 0 2px rgba(255,248,225,.6),0 2px 4px rgba(36,19,7,.25) !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-art{
+  background:radial-gradient(ellipse at 50% 30%, rgba(212,175,55,.22), #efe0bd 95%) !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-veil{
+  background:linear-gradient(transparent, rgba(243,228,196,.9) 55%, #f3e4c4) !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-veil::before{
+  background:linear-gradient(transparent, rgba(243,228,196,.95) 90%) !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-stars{color:#a8842a !important;text-shadow:0 1px 0 rgba(255,248,225,.7) !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-cardname{color:#241307 !important;text-shadow:0 1px 0 rgba(255,248,225,.7) !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-grade{color:#a8241f !important;text-shadow:0 1px 0 rgba(255,248,225,.6) !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-element{
+  background:#faf0d8 !important;border:1px solid #d4af37 !important;color:#5a4520 !important;box-shadow:0 0 5px rgba(36,19,7,.2) !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock{
+  background:linear-gradient(180deg,#3a2410,#241307) !important;border:1px solid rgba(212,175,55,.6) !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock button{color:#cdbb92 !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock i{color:#b9a078 !important}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock [aria-current]{
+  color:#f7d287 !important;background:radial-gradient(ellipse, rgba(168,36,31,.45), transparent 70%) !important;
+}
+html body #hvHeroRosterV4[data-roster-concept="dark-hall"] .v4-dock [aria-current] i{color:#f7d287 !important}
+
+/* ---------- SHOP: warm the painted city frame + paper chrome ---------- */
+html body .hv-cityf, html body .hv-ptsf{
+  filter:brightness(1.42) sepia(.26) saturate(.82) contrast(.96) !important;
+}
+html body .hv-cityf-title, html body .hv-ptsf-title, html body #hvShopCity .hv-cityf-plaque{color:#5a0f0f !important}
+html body .hv-shop-chip, html body .hv-shopc-title{
+  background:#faf0d8 !important;color:#3a2a12 !important;box-shadow:0 0 0 1px #d4af37 !important;
+}
+html body .hv-shopf-title{color:#5a0f0f !important;font-family:Georgia,"Times New Roman",serif !important}
+html body .hv-shopf-pill{
+  background:rgba(250,240,216,.92) !important;color:#5a4520 !important;box-shadow:0 0 0 1px #d4af37 !important;text-shadow:none !important;
+}
+html body .hv-shopf-pill.c b{color:#a8241f !important}
+html body .hv-shop-back{background:#faf0d8 !important;color:#a8241f !important;box-shadow:0 0 0 1px #d4af37 !important}
+html body #hvShopRoot .hv-shop-panel{background:linear-gradient(180deg,#faf0d8,#f3e4c4) !important;border-top:1px solid #d4af37 !important}
+html body #hvShopRoot .hv-shop-card{background:#faf0d8 !important;box-shadow:0 0 0 1px #d4af37 !important;color:#3a2a12 !important}
+html body #hvShopPts .hv-bbr-shop-body{background:linear-gradient(180deg,#4a2408,#241307) !important}
+
+/* ---------- REWARDS / festival: warm paper + gold seal + vermilion ---------- */
+html body #hvFestivalRoot{
+  background:
+    radial-gradient(120% 60% at 50% -8%, rgba(247,210,135,.18), transparent 60%),
+    linear-gradient(180deg,#faf0d8,#f3e4c4) !important;color:#3a2a12 !important;
+}
+html body #hvFestCity .hv-ftile{
+  background:linear-gradient(180deg,#faf0d8,#f0dfb8) !important;
+  box-shadow:0 0 0 1px #d4af37,inset 0 0 0 2px rgba(255,248,225,.55),0 4px 10px rgba(80,50,20,.14) !important;
+}
+html body #hvFestCity .hv-ftile img{background:#f7ecd2 !important}
+html body #hvFestCity .hv-ftile b{color:#5a0f0f !important}
+html body .hv-fest-chip{background:rgba(36,19,7,.85) !important;color:#f7d287 !important;box-shadow:0 0 0 1px #d4af37 !important}
+html body .hv-fest-back{background:rgba(36,19,7,.85) !important;color:#f7d287 !important;box-shadow:0 0 0 1px #d4af37 !important}
+html body #hvFestivalRoot.hv-city .hv-fest-title{color:#a8241f !important;font-family:Georgia,"Times New Roman",serif !important}
+html body #hvFestivalRoot.hv-city .hv-fest-kicker, html body #hvFestivalRoot.hv-city .hv-fest-best{color:#a8241f !important}
+html body #hvFestivalRoot.hv-city .hv-fest-theme, html body #hvFestivalRoot.hv-city .hv-fest-mile, html body #hvFestivalRoot.hv-city .hv-fest-current{
+  background:#faf0d8 !important;color:#3a2a12 !important;box-shadow:0 0 0 1px #d4af37 !important;
+}
+html body #hvFestivalRoot.hv-city .hv-fest-theme.is-on, html body #hvFestivalRoot.hv-city .hv-fest-mile.is-on{
+  background:linear-gradient(180deg,#f7d287,#d4af37) !important;color:#241307 !important;
+}
+html body #hvFestVault .hv-vault-card{background:#faf0d8 !important;box-shadow:0 0 0 1px #d4af37 !important}
+html body #hvFestVault .hv-vault-card b{color:#5a0f0f !important}
+html body #hvFestVault .hv-vault-card button{background:linear-gradient(180deg,#b3322a,#a8241f) !important;color:#f7ead0 !important}
+
+/* ---------- BACH BAO RUONG wheel: neon-dark -> paper/wood ---------- */
+html body .bbw-wrap, html body #hvBbrDesk, html body .hv-bbr-kt{color:#3a2a12 !important}
+html body .bbw-center{
+  background:linear-gradient(180deg,#faf0d8,#f3e4c4) !important;border:1px solid #d4af37 !important;box-shadow:0 8px 20px rgba(36,19,7,.25) !important;
+}
+html body .bbw-status{color:#5a4520 !important}
+html body .bbw-status strong{color:#a8241f !important}
+html body .bbw-wheel-note{color:#a8842a !important}
+html body .bbw-wheel-note span{background:#faf0d8 !important;border:1px solid #d4af37 !important;box-shadow:0 0 18px rgba(212,175,55,.2) !important;color:#5a4520 !important}
+html body .bbw-spin{background:linear-gradient(180deg,#b3322a,#a8241f) !important;color:#f7ead0 !important;border:1px solid rgba(247,210,135,.7) !important}
+
+/* ---------- BATTLE HUD chrome: paper/wood panels, gold seal, vermilion ---------- */
+body .result-panel, body .result-card{
+  background:linear-gradient(180deg,#faf0d8,#f3e4c4) !important;border:1px solid #d4af37 !important;color:#3a2a12 !important;
+  box-shadow:inset 0 0 0 1px rgba(255,248,225,.6),0 10px 30px rgba(36,19,7,.4) !important;
+}
+body .result-panel h2{color:#a8241f !important;font-family:Georgia,"Times New Roman",serif !important}
+body .actor-card{background:rgba(36,19,7,.9) !important;border-right:1px solid rgba(212,175,55,.45) !important;color:#f3e4c4 !important}
+body .battle-log{background:rgba(36,19,7,.85) !important;color:#f0e2c0 !important;border:1px solid rgba(212,175,55,.4) !important}
+body .topbar{background:rgba(36,19,7,.96) !important}
+
