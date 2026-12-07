@@ -2,6 +2,7 @@ import { cpSync, mkdirSync, rmSync, existsSync, copyFileSync, statSync, readFile
 import { join } from 'node:path';
 import { assembleLucAnhIdle } from './luc-anh-idle-asset.mjs';
 import { loadHeroPresentations } from './hero-presentation-registry.mjs';
+import { installFoldedFragment } from './folded-index-blocks.mjs';
 
 const root = process.cwd();
 // Validate new heroes and clip registration before producing any battle output.
@@ -91,7 +92,8 @@ await import('./settlement-navigation-v1.mjs');
 await import('./return-context-v1.mjs');
 await import('./opening-loop-v1.mjs');
 await import('./qa-full-access-v1.mjs');
-await import('./hub-dock-tray-v1.mjs');
+// S6-coupled: hub-dock-tray-v1 folded (static head append, no anchors, no test refs).
+installFoldedFragment(root, { fragment: 'hub-dock-tray-v1-head.html', id: 'hv-hub-dock-tray-v1', at: 'head' });
 await import('./hub-responsive-visibility-v1.mjs');
 await import('./hub-icon-alpha-hotfix-v1.mjs');
 await import('./battle-responsive-luc-anh-audio-v1.mjs');

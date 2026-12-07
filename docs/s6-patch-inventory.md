@@ -432,3 +432,12 @@ Progress: **24 / 179** folded; 155 remain. Keep-in-chain: 10 groups unchanged (s
 Next candidates (pure static appends, no test refs, same fragment pattern): `hub-dock-tray-v1`,
 `hub-icon-alpha-hotfix-v1`. After them: `core-screen-polish-v1`, `hub-main-city-art-v1` (test refs
 must migrate first). Anchor-coupled battle scripts stay keep-in-chain until folded as coupled groups.
+
+## Status after S6-coupled-2 (hub-dock-tray)
+
+| # | script | target | note |
+|---|---|---|---|
+| 25 | `hub-dock-tray-v1.mjs` | index.html | 783 B static head append; fragment `src/ui/folded/hub-dock-tray-v1-head.html`; new generic `installFoldedFragment` helper (`scripts/folded-index-blocks.mjs`) called at the old import position (after `qa-full-access-v1`, before `hub-responsive-visibility-v1`); slot HEAD_011 retired in index.html; no anchors, no test refs |
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **25 / 179** folded; 154 remain. Next: `hub-icon-alpha-hotfix-v1` (same shape, no test refs).

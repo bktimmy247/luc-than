@@ -928,3 +928,13 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Verify: dist byte-identical; guardrails ×2 = 38/38; full test 19 baseline, 0 NEW; mojibake sạch.
 - Tiến độ **24/179**. Ứng viên tiếp: `hub-dock-tray-v1`, `hub-icon-alpha-hotfix-v1`
   (append tĩnh, không test refs — cùng pattern fragment tại vị trí chain).
+
+## 2026-12-08 — S6-coupled-2: fold hub-dock-tray-v1 (branch `refactor/s6-coupled-folds`)
+
+- Fold **#25 `hub-dock-tray-v1`**: style 783 B trích từ dist, commit thành
+  `src/ui/folded/hub-dock-tray-v1-head.html`. Thêm helper tổng quát `installFoldedFragment`
+  vào `scripts/folded-index-blocks.mjs`; `build-static.mjs` gọi tại đúng vị trí import cũ.
+  Xoá owner; nghỉ slot HEAD_011 trong `index.html`. Không anchor, không test refs.
+- Dist byte-identical (3397 file, sha256 từng file); guardrails ×2 = 38/38; full test 19 baseline,
+  0 NEW; mojibake sạch.
+- Tiến độ **25/179**. Ứng viên tiếp: `hub-icon-alpha-hotfix-v1` (cùng dạng, không test refs).
