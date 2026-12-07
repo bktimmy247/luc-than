@@ -196,9 +196,29 @@ Helpers, asset builders and lane-only stubs outside the build chain are excluded
 
 ## Folded in this PR (S6a)
 
-- `tower-concept-v1.mjs`: pure overlay installer, last head/body appenders, no anchors, no test references, idempotent by removing its own `<style id>`/`<script id>` first.
-- `arena-concept-v1.mjs`: pure overlay installer, last head/body appenders, no anchors, no test references, idempotent by removing its own `<style id>`/`<script id>` first.
-- `expedition-concept-v1.mjs`: pure overlay installer, last head/body appenders, no anchors, no test references, idempotent by removing its own `<style id>`/`<script id>` first.
+Three pure overlay installers were removed from the build chain:
+
+- `tower-concept-v1.mjs`
+- `arena-concept-v1.mjs`
+- `expedition-concept-v1.mjs` (also read `expedition-monglo.*`)
+
+They had no anchors, no test references and were the last writers before `</head>`
+and `</body>`. Their exact output is now committed as static fragments
+`src/ui/folded/index-concepts-head.html` (92.247 B) and `index-concepts-body.html`
+(45.237 B); `scripts/folded-index-blocks.mjs` only concatenates those fragments at
+the same chain position (`</head>` / last `</body>`), with no per-skin code and no
+anchor shared with any other owner.
+
+**Why fragments and not a direct inline into `index.html`:** every remaining head
+and body owner inserts at the *same* shared `</head>` / `</body>` marker. Putting the
+blocks inline in `index.html` moves them to the START of that insertion chain
+(the source marker position), so the CSS cascade changes and `dist` differs. Only a
+prefix of the chain can be inlined today. Flipping the remaining owners to unique
+idempotent markers is a prerequisite, tracked for S6b.
+
+Result: build 3.397 files, 1.300.106.751 B, **byte-identical** to `origin/main`
+(sha256 per file, 0 added / 0 removed / 0 changed). The 10 `src/ui/*-concept*` /
+`arena-meta` / `expedition-monglo` sources were deleted; they are no longer read.
 
 ## Proposed order for the rest
 

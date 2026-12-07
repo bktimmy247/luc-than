@@ -777,3 +777,20 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - **Đã khoá:** static negative guards trên cả `dist` và source (không `#introPanel` / `#reserveDeck` / `#battleScreen`, index không còn thẻ "TIẾP TỤC CHINH CHIẾN"); luồng thật login → hub → Giang Hồ Đồ → Khiêu chiến → battle canvas < 3 s → auto ×3 → result ≤ 90 s → "Tiếp tục" → về map; save migration `mong_gioi_save_v1` → `an_ba_dao_save_v1` (sentinel `gold` phải sống sót).
 - **Bài học:** phải zero-hoá `animation-duration` thay vì `animation:none`. Nhiều màn kết thúc ở keyframe cuối với `fill both`; tắt hẳn animation làm panel quay về base style (opacity 0) và check visibility fail oan.
 - **TODO:** pixel screenshot goldens (hiện report-only; muốn enforce phải sinh golden trên runner linux rồi bật), Safari/iPhone thật.
+
+## 2026-12-07 — S6a: bỏ 3 script patch đầu tiên (branch `refactor/s6a-fold-patches`)
+
+- Kho: `docs/s6-patch-inventory.md` — 179 script patch trong build: **easy 59 / medium 77 / hard 43**;
+  193 script được tests nhắc tên.
+- Bỏ khỏi build: `tower-concept-v1.mjs`, `arena-concept-v1.mjs`, `expedition-concept-v1.mjs`
+  (3 overlay thuần, không anchor, không test nào đọc). Output đóng băng thành fragment tĩnh
+  `src/ui/folded/index-concepts-{head,body}.html`; `scripts/folded-index-blocks.mjs` chỉ nối fragment
+  đúng vị trí cũ. Xoá 10 file `src/ui/*-concept*`, `arena-meta.*`, `expedition-monglo.*`.
+- **Bài học thứ tự anchor:** mọi owner còn lại đều chèn tại cùng `</head>` / `</body>`; dán block vào
+  `index.html` sẽ đẩy nó lên ĐẦU chuỗi chèn → đổi cascade. Chỉ inline được phần đầu chuỗi (prefix);
+  muốn inline phần cuối phải đổi owner sang marker idempotent riêng trước (S6b).
+- Verify: `dist` **byte-identical** với `origin/main` (3.397 file, sha256, 0 changed);
+  guardrails ×2 = **38/38** (không `--update`); full test 2990 test, 20 fail = **19 baseline + 1
+  `loading-lossless` EPERM chỉ trên Windows**, 0 tên mới; mojibake không tăng (4 `Ã` + 8 `Â` có sẵn).
+- PR nháp: "refactor(S6a): bỏ 2–3 script chèn code đầu tiên, bản build giống hệt", chưa merge.
+
