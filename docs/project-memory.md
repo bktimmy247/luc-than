@@ -869,3 +869,18 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   thiếu site cho `combat-domain-3q-adapter` (`splus-runtime`), hoặc phá `legacy-fixed-vfx` (4 script cuối).
 - Đánh dấu **keep-in-chain 10 script** kèm lý do trong inventory; dist giữ nguyên, không fold mới.
 - Tiến độ **23/179**. Hướng tiếp: fold theo cặp script+consumer, hoặc đổi consumer sang marker idempotent trước.
+
+## 2026-12-07 — S6 CLOSED (owner decision 16:37)
+
+- Kết quả cuối: **23/179** script patch đã fold vào source (3 S6a, 3 S6c, 4 S6d, 3 S6e, 3 S6f, 5 S6g, 2 S6h);
+  156 còn lại trong build chain.
+- **10 script đánh dấu keep-in-chain** kèm lý do trong `docs/s6-patch-inventory.md`
+  (`dinh-loi-mobile-atlas`, `ios-atlas-budget`, `authored-vfx-clock`, `skill-atlas-runtime`,
+  `battle-phase1-trace`, `splus-runtime`, `dinh-loi-retina-portrait`, `custom-alpha-runtime`,
+  `compact-damage-floaters`, `battle-vfx-direction`, `versioned-basic-dispatch` — 11 dòng, 10 nhóm).
+- Phần còn lại **anchor-coupled**: fold sớm làm mất text mà owner chạy sau còn match, hoặc sai thứ tự
+  head/body vì owner chưa fold vẫn append ở `</head>`/`</body>`.
+- Việc tiếp theo nếu mở lại S6: (a) đổi consumer sang marker idempotent riêng (như S6b đã làm cho index),
+  hoặc (b) fold theo **cặp script + consumer chạy sau** trong cùng một PR. Không fold lẻ được nữa.
+- Inventory: `docs/s6-patch-inventory.md` đầy đủ trạng thái S6a–S6i, danh sách keep-in-chain và progress.
+- Không còn branch/thay đổi nào ngoài PR #506 (docs-only). Dist vẫn byte-identical với main.
