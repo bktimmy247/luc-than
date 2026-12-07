@@ -274,3 +274,25 @@ Folded in build order (output inlined into the source, import removed, dist sha2
 Progress: **10 / 179** folded (3 S6a, 3 S6c, 4 S6d); 169 remain.
 Skipped so far: none in this slice — the earlier blocker (`ios-audio-unlock-patch`) cleared once its
 predecessor was inlined.
+
+## Status after S6e
+
+Folded in build order (exact output inlined into the source, import removed, dist sha256 unchanged):
+
+| # | script | target | note |
+|---|---|---|---|
+| 8 | `luc-anh-retina-sharpness-patch.mjs` | battle.html | DPR cap 3, high-quality smoothing, rounded atlas draw; two optional size edits were already absent |
+| 9 | `luc-anh-idle-1080-v1.mjs` | index.html + battle.html | RGBA idle atlas contract in battle metadata, hero-detail registry, character manifest and legacy ghost layer |
+| 10 | `battle-audio-lifecycle-v1.mjs` | index.html | `closeOverlay` now cancels parent SFX/voices/pending result audio |
+
+Skipped, with reason:
+
+| script | reason |
+|---|---|
+| `runtime-qa-polish-v5.mjs` | replaces a block produced by `runtime-qa-polish-v4.mjs`, which is still in the chain; folding v5 first removes its only anchor |
+| `star-success-fx.mjs` | appends at the shared `</body>`; inlining puts it before earlier still-in-chain body owners (`summon-pool-guard`, `meta-rng-seed`), so dist order differs |
+| `battle-visual-polish-v1.mjs`, `battle-backgrounds-20-v1.mjs` | append `<style>` at the shared `</head>` of battle.html (no per-owner slot there yet) |
+
+Progress: **13 / 179** folded (3 S6a, 3 S6c, 4 S6d, 3 here); 166 remain.
+Next in build order: `runtime-qa-polish-v2.mjs`, `runtime-qa-polish-v4.mjs` (multi-block head/body, need battle slots),
+then `luc-anh-spatial-pipeline-v1.mjs` (depends on v2/v4 output).

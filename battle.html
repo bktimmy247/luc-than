@@ -3936,7 +3936,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   const LUC_ANH_ID="luc_anh", LUC_ANH_COLS=8, LUC_ANH_CELL_W=240, LUC_ANH_CELL_H=240;
   const LUC_ANH_ASSET_BASE="assets/characters/luc-anh/";
   const LUC_ANH_META=Object.freeze({
-    idle:{file:"idle-atlas.webp",frames:64,w:240,h:240,ms:58,loop:true},run:{file:"run-atlas.webp",frames:61,w:240,h:240,ms:28,loop:true},hurt:{file:"hit-atlas.webp",frames:54,w:240,h:240,ms:30},defeated:{file:"fall-atlas.webp",frames:64,w:240,h:240,ms:34},
+    idle:{file:"idle-rgba-v1-atlas.webp",frames:96,w:480,h:480,ms:42,loop:true},run:{file:"run-atlas.webp",frames:61,w:240,h:240,ms:28,loop:true},hurt:{file:"hit-atlas.webp",frames:54,w:240,h:240,ms:30},defeated:{file:"fall-atlas.webp",frames:64,w:240,h:240,ms:34},
     attack:{file:"basic-atlas.webp",frames:64,w:240,h:240,ms:23},skill1:{file:"skill1-atlas.webp",frames:59,w:240,h:240,ms:25},ultimate:{file:"ultimate-atlas.webp",frames:64,w:240,h:240,ms:24},
     basicProjectile:{file:"basic_projectile-atlas.webp",frames:64,w:320,h:220,ms:28},basicImpact:{file:"basic_impact-atlas.webp",frames:62,w:320,h:220,ms:28},skill1Vfx:{file:"skill1_vfx-atlas.webp",frames:64,w:320,h:220,ms:30},ultimateVfx:{file:"ultimate_vfx-atlas.webp",frames:64,w:320,h:220,ms:34}
   });
@@ -3958,7 +3958,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   }catch(_e){}
 }
 function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.max(0,Math.floor(elapsed/Math.max(1,m.ms)));return loop?raw%m.frames:Math.min(m.frames-1,raw);}
-  function drawLucAnhAtlas(context,key,frame,x,y,width,height,options={}){const m=LUC_ANH_META[key],image=LUC_ANH_IMAGES[key];if(!m||!image?.complete||image.naturalWidth<2)return false;const sx=(frame%LUC_ANH_COLS)*m.w,sy=Math.floor(frame/LUC_ANH_COLS)*m.h;context.save();context.translate(x,y);if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;if(options.screen)context.globalCompositeOperation="screen";context.drawImage(image,sx,sy,m.w,m.h,-width*.5,-height+(options.baseline??46),width,height);context.restore();return true;}
+  function drawLucAnhAtlas(context,key,frame,x,y,width,height,options={}){const m=LUC_ANH_META[key],image=LUC_ANH_IMAGES[key];if(!m||!image?.complete||image.naturalWidth<2)return false;const sx=(frame%LUC_ANH_COLS)*m.w,sy=Math.floor(frame/LUC_ANH_COLS)*m.h,dw=Math.round(width),dh=Math.round(height),dx=Math.round(-dw*.5),dy=Math.round(-dh+(options.baseline??46));context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";context.translate(Math.round(x),Math.round(y));if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;if(options.screen)context.globalCompositeOperation="screen";context.drawImage(image,sx,sy,m.w,m.h,dx,dy,dw,dh);context.restore();return true;}
   function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],elapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),frame=lucAnhFrame(key,elapsed,loop);context.save();context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;drawLucAnhAtlas(context,key,frame,0,0,500,500,{baseline:72});context.restore();return true;}
   function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),duration:combatVfxMs(duration)});}
   function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0||elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
@@ -4853,7 +4853,7 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
 
   function resizeCanvas() {
     const rect = dom.viewport.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 3);
     const width = Math.max(1, Math.round(rect.width));
     const height = Math.max(1, Math.round(rect.height));
     if (view.width === width && view.height === height && view.dpr === dpr) return;
@@ -8502,6 +8502,8 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
     const tx = view.dpr * (view.offsetX + (shakeX + huntShakeX) * view.scale + cameraFocus.x * view.scale * (1 - zoom));
     const ty = view.dpr * (view.offsetY + (shakeY + huntShakeY) * view.scale + cameraFocus.y * view.scale * (1 - zoom));
     ctx.setTransform(sx, 0, 0, sy, tx, ty);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.clearRect(-100, -100, WORLD.width + 200, WORLD.height + 200);
     drawBackground(ctx, time);
     renderBattlefieldZone();

@@ -54,12 +54,10 @@ buildOngPhoPngRecovery(out);
 // TKT-0161: HonVietCore single-source. Keep FIRST among battle.html patches —
 // it verifies the inline core equals src/domain/combat/hon-viet-core.mjs and
 // stamps the block id. Do not edit rules inside battle.html; edit the module.
-await import('./luc-anh-retina-sharpness-patch.mjs');
 await import('./runtime-qa-polish-v2.mjs');
 await import('./runtime-qa-polish-v4.mjs');
 await import('./runtime-qa-polish-v5.mjs');
 await import('./luc-anh-spatial-pipeline-v1.mjs');
-await import('./luc-anh-idle-1080-v1.mjs');
 await import('./skill-atlas-runtime-v1.mjs');
 await import('./skill-atlas-registry-v1.mjs');
 await import('./luc-anh-local-speed-v1.mjs');
@@ -93,7 +91,6 @@ await import('./hub-dock-tray-v1.mjs');
 await import('./hub-responsive-visibility-v1.mjs');
 await import('./hub-icon-alpha-hotfix-v1.mjs');
 await import('./battle-responsive-luc-anh-audio-v1.mjs');
-await import('./battle-audio-lifecycle-v1.mjs');
 await import('./battle-phase1-trace-v1.mjs');
 const { buildSplusRuntime } = await import('./splus-runtime-v1.mjs');
 buildSplusRuntime(root);

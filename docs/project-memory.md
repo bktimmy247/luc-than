@@ -824,3 +824,10 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - `ios-audio-unlock-patch` giờ fold được vì `luc-anh-runtime-patch` đã inline ở S6c (đúng thứ tự build).
 - Tiến độ **10/179**. Verify: guardrails ×2 = 38/38; dist identical; full test do CI chạy.
 
+## 2026-12-07 — S6e: fold 3 script tiếp theo (branch `refactor/s6e-fold-next`)
+
+- `luc-anh-retina-sharpness-patch` (battle), `luc-anh-idle-1080-v1` (index+battle), `battle-audio-lifecycle-v1` (index)
+  đã inline đúng output, bỏ import; dist sha256 từng file giống hệt baseline main (3397 file).
+- Skip: `runtime-qa-polish-v5` (phụ thuộc block của v4 còn trong chain), `star-success-fx` (append `</body>`
+  nên lệch thứ tự với owner body còn lại), `battle-visual-polish`/`battle-backgrounds-20` (append `</head>` battle).
+- Tiến độ **13/179**. Verify: guardrails ×2 = 38/38; dist identical; full test do CI chạy.

@@ -431,7 +431,7 @@ button,[role="button"],[data-nav]{touch-action:manipulation}
 <link rel="stylesheet" href="styles/hub-depth-composition.css">
 <style id="v326-luc-anh-golden">
 .hstage.luc-anh-stage{min-height:315px;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 42%,rgba(137,116,52,.24),rgba(10,12,24,.92) 66%)}
-.hstage.luc-anh-stage .hsava.hero-master{opacity:.18;filter:blur(.2px);transform:scale(1.08)}
+.hstage.luc-anh-stage .hsava.hero-master{opacity:0;filter:none;transform:none}
 #lucAnhDetailIdle{position:absolute;left:50%;top:7px;transform:translateX(-50%);width:270px;height:270px;z-index:3;pointer-events:none;filter:drop-shadow(0 15px 18px rgba(0,0,0,.55))}
 .hstage.luc-anh-stage .hsrar,.hstage.luc-anh-stage .hsnm,.hstage.luc-anh-stage .hsepi,.hstage.luc-anh-stage .hshe,.hstage.luc-anh-stage .hspow{position:relative;z-index:4}
 .skillbox.ultimate{border-color:rgba(242,181,68,.72);background:linear-gradient(135deg,rgba(105,70,22,.32),rgba(46,25,16,.48));box-shadow:inset 0 0 22px rgba(242,181,68,.08)}
@@ -758,7 +758,7 @@ const BUILD='HV-MG-3.26.0-LUC-ANH-GOLDEN-COMPLETE';
 
 const CHARACTER_MANIFEST={
   ong_hang_pho:{slug:'ong-pho',displayName:'Ông Phở',identityVersion:'2.4',reference:{master:'assets/characters/ong-pho/reference/master-reference-v2.png',sha256:'191446bd550395cee27504b9ff0739eff32ddabe085674bb090d958db81ac906',runtime:false},assets:{master:'assets/characters/ong-pho/master-fullbody.png',avatar:'assets/characters/ong-pho/avatar.png',dialogue:'assets/characters/ong-pho/dialogue-bust.png',card:'assets/characters/ong-pho/card.png',icon:'assets/characters/ong-pho/icon.png',detailBackground:'assets/ui/hero-detail/ong-pho-showcase-bg.png'},surfaces:['roster','formation','hero-detail','chapter-dialogue','hub-leader','chat','shards','jobs','arena-chips'],mechanics:{signature:'nem-vi-v1',skillKit:'ong_hang_pho.kit.samkok-v2.1'}},
-  luc_anh:{slug:'luc-anh',displayName:'Lục Ảnh — Kép Đèn Kéo Quân',identityVersion:'golden-1.0',reference:{master:'assets/characters/luc-anh/master.webp',runtime:true},assets:{master:'assets/characters/luc-anh/master.webp',avatar:'assets/characters/luc-anh/avatar.webp',dialogue:'assets/characters/luc-anh/master.webp',card:'assets/characters/luc-anh/card.webp',icon:'assets/characters/luc-anh/avatar.webp',idle:'assets/characters/luc-anh/idle-atlas.webp',detailBackground:'assets/ui/hero-detail/luc-anh-showcase-bg.png'},surfaces:['roster','formation','hero-detail','battle','hub-leader','shards','jobs','arena-chips'],mechanics:{skill1:'six-effigies',ultimate:'poison-cloud-percent-hp'}},
+  luc_anh:{slug:'luc-anh',displayName:'Lục Ảnh — Kép Đèn Kéo Quân',identityVersion:'golden-1.0',reference:{master:'assets/characters/luc-anh/master.webp',runtime:true},assets:{master:'assets/characters/luc-anh/master.webp',avatar:'assets/characters/luc-anh/avatar.webp',dialogue:'assets/characters/luc-anh/master.webp',card:'assets/characters/luc-anh/card.webp',icon:'assets/characters/luc-anh/avatar.webp',idle:'assets/characters/luc-anh/idle-rgba-v1-atlas.webp',detailBackground:'assets/ui/hero-detail/luc-anh-showcase-bg.png'},surfaces:['roster','formation','hero-detail','battle','hub-leader','shards','jobs','arena-chips'],mechanics:{skill1:'six-effigies',ultimate:'poison-cloud-percent-hp'}},
   thay_mo:{slug:'thay-mo',displayName:'Thầy Mo Trấn Ảnh',identityVersion:'2.0',reference:{master:'assets/characters/thay-mo/master-reference-v1.png',runtime:true},assets:{master:'assets/characters/thay-mo/master-reference-v1.png',avatar:'assets/characters/thay-mo/master-reference-v1.png',dialogue:'assets/characters/thay-mo/master-reference-v1.png',card:'assets/characters/thay-mo/master-reference-v1.png',icon:'assets/characters/thay-mo/master-reference-v1.png',idle:'assets/characters/thay-mo/idle-sheet-v3182.png',detailBackground:'assets/ui/hero-detail/thay-mo-showcase-bg.png'},surfaces:['roster','formation','hero-detail','battle','hub-leader','shards','jobs','arena-chips'],mechanics:{signature:'an-tran-v1',skill1:'chuong-chan-phach',ultimate:'tran-anh-phong-mon'}},
   linh_dong:{slug:'linh-dong',displayName:'Linh Đồng',identityVersion:'authored-rgba-1.0',reference:{master:'assets/characters/linh-dong/master.webp',runtime:true},assets:{master:'assets/characters/linh-dong/master.webp',avatar:'assets/characters/linh-dong/avatar.webp',dialogue:'assets/characters/linh-dong/avatar.webp',card:'assets/characters/linh-dong/card.webp',icon:'assets/characters/linh-dong/avatar-square.png',idle:'assets/characters/linh-dong/idle-atlas.webp',detailBackground:'assets/ui/hero-detail/linh-dong-showcase-bg.jpg'},surfaces:['roster','formation','hero-detail','battle','hub-leader','shards','jobs','arena-chips'],mechanics:{skill1:'confusion-front',ultimate:'silence-all'}},
   bach_dien:{slug:'bach-dien',displayName:'Bạch Diện',identityVersion:'authored-rgba-1.0',reference:{master:'assets/characters/bach-dien/card.webp',runtime:true},assets:{master:'assets/characters/bach-dien/card.webp',avatar:'assets/characters/bach-dien/avatar.webp',dialogue:'assets/characters/bach-dien/avatar.webp',card:'assets/characters/bach-dien/card.webp',icon:'assets/characters/bach-dien/hud-icon.webp',idle:'assets/characters/bach-dien/idle-atlas.webp',detailBackground:'assets/ui/hero-detail/bach-dien-showcase-bg.jpg'},surfaces:['roster','formation','hero-detail','battle','hub-leader','shards','jobs','arena-chips'],mechanics:{skill1:'huyen-dien-tram',ultimate:'ly-hon-doat-phach'}}
@@ -2395,7 +2395,7 @@ const LUC_ANH_ULTI_VOICE='assets/audio/voice-luc-anh-ultimate.mp3';
 let _lucAnhVoice=null;
 function playLucAnhVoice(src,vol=1){ try{ if(_lucAnhVoice){_lucAnhVoice.pause();_lucAnhVoice.currentTime=0;} _lucAnhVoice=new Audio(src); _lucAnhVoice.preload='auto'; _lucAnhVoice.volume=1; try{const AC=window.AudioContext||window.webkitAudioContext;if(AC){const ac=new AC(),node=ac.createMediaElementSource(_lucAnhVoice),gain=ac.createGain();gain.gain.value=5;node.connect(gain);gain.connect(ac.destination);if(ac.state==='suspended')ac.resume().catch(()=>{});_lucAnhVoice._boostContext=ac;}}catch(_boostErr){} _lucAnhVoice.play().catch(()=>{}); }catch(_e){} }
 const LUC_ANH_ANIMS=Object.freeze({
- idle:{src:'assets/characters/luc-anh/idle-atlas.webp',frames:64,cols:8,w:240,h:240,ms:72,loop:true},
+ idle:{src:'assets/characters/luc-anh/idle-rgba-v1-atlas.webp',frames:96,cols:8,w:480,h:480,ms:42,loop:true},
  hit:{src:'assets/characters/luc-anh/hit-atlas.webp',frames:54,cols:8,w:240,h:240,ms:42},
  fall:{src:'assets/characters/luc-anh/fall-atlas.webp',frames:64,cols:8,w:240,h:240,ms:42},
  run:{src:'assets/characters/luc-anh/run-atlas.webp',frames:61,cols:8,w:240,h:240,ms:42,loop:true},
@@ -4764,6 +4764,11 @@ function integratedConfig(sessionId, battleId) {
   }
 
   function closeOverlay() {
+    // Stop combat SFX; preserve the current BGM until the next screen crossfades to its track.
+    window.HonVietSfx?.endBattle();
+    window.HonVietAudio?.stopCombat?.();
+    window.__HV_RESULT_AUDIO?.stop({keepCurrent:true});
+    try { frame.contentWindow?.HonVietAudio?.stopCombat?.(); frame.contentWindow?.HonVietSfx?.dispose(); } catch (_) {}
     if (activeBattle?.loadWatchdog) { clearTimeout(activeBattle.loadWatchdog); activeBattle.loadWatchdog = null; }
     if (activeBattle?.hardLoadNotice) { clearTimeout(activeBattle.hardLoadNotice); activeBattle.hardLoadNotice = null; }
     if (activeBattle?.enterFallback) { clearTimeout(activeBattle.enterFallback); activeBattle.enterFallback = null; }
