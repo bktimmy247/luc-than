@@ -36,12 +36,37 @@ function authoredReady(im){return !!(im&&im.complete&&im.naturalWidth);}
 // decoded images, so idle pages were evicted and re-decoded while the heroes stood there - the flicker. Every idle
 // clip now ships a half-size page as well (`lite`); a phone draws a hero at ~40 px, so it uses that one and scales it
 // back up at draw time. Desktop keeps the full page, so nothing looks softer there.
+// Owner 2026-12-07: at DPR 3 the battle is raster-bound; the per-sprite
+// save/translate/scale/drawImage-from-atlas/restore forced a state flush per sprite per frame.
+// Cut each atlas cell once into its own offscreen canvas (keyed by source rect + mirror) and
+// blit that 1:1, so the per-frame path is a single drawImage with no transform state.
+// Falls back to the old path wherever `document`/getTransform is unavailable (unit tests, vm stubs).
+var authoredCellCache=new Map();
+function authoredCellCached(image,sx,sy,cw,ch,mirror){
+ if(typeof document==='undefined'||!document.createElement)return null;
+ if(!image||!image.src)return null;
+ const key=image.src+'|'+sx+','+sy+'|'+cw+'x'+ch+'|'+(mirror?1:0);
+ const hit=authoredCellCache.get(key);if(hit)return hit;
+ if(authoredCellCache.size>=96)authoredCellCache.clear();
+ let cv=null;
+ try{
+  cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(cw));cv.height=Math.max(1,Math.round(ch));
+  const g=cv.getContext('2d');if(!g)return null;
+  if(mirror){g.translate(cv.width,0);g.scale(-1,1);}
+  g.drawImage(image,sx,sy,cw,ch,0,0,cw,ch);
+ }catch(_){return null;}
+ authoredCellCache.set(key,cv);return cv;
+}
 function authoredSprite(ctx,def,key,frame,x,y,scale,mirror,opts={}){
  const c=def.clips[key];if(!c)return false;
  frame=Math.max(0,Math.min(c.frames-1,Math.floor(frame)));
  const pageIndex=Math.floor(frame/c.pageFrames),page=c.pages[pageIndex],local=frame-pageIndex*c.pageFrames;
  if(c.pages.length>1)authoredPage(def,key,(pageIndex+1)%c.pages.length,undefined,c);
  const image=authoredPage(def,key,pageIndex,page,c);if(!authoredReady(image))return false;
+ if(typeof authoredCellCached==='function'&&typeof document!=='undefined'&&!opts.rotate&&!c.blend&&opts.alpha==null&&!Number.isFinite(opts.clipRight)){
+  const bmp=authoredCellCached(image,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,!!mirror);
+  if(bmp){const w=c.cellW*scale,h=c.cellH*scale,dx=mirror?x-(c.cellW-c.pivot)*scale:x-c.pivot*scale,dy=y-c.foot*scale;ctx.drawImage(bmp,dx,dy,w,h);return true;}
+ }
  ctx.save();ctx.translate(x,y);if(opts.rotate)ctx.rotate(opts.rotate);ctx.scale(mirror?-scale:scale,scale);
  if(c.blend)ctx.globalCompositeOperation=c.blend;if(opts.alpha!=null)ctx.globalAlpha*=opts.alpha;
  if(Number.isFinite(opts.clipRight)){ctx.beginPath();ctx.rect(-c.pivot,-c.foot,Math.max(0,Math.min(c.cellW,opts.clipRight)),c.cellH);ctx.clip();}
