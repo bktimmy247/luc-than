@@ -4764,6 +4764,11 @@ function integratedConfig(sessionId, battleId) {
   }
 
   function closeOverlay() {
+    // Stop combat SFX; preserve the current BGM until the next screen crossfades to its track.
+    window.HonVietSfx?.endBattle();
+    window.HonVietAudio?.stopCombat?.();
+    window.__HV_RESULT_AUDIO?.stop({keepCurrent:true});
+    try { frame.contentWindow?.HonVietAudio?.stopCombat?.(); frame.contentWindow?.HonVietSfx?.dispose(); } catch (_) {}
     if (activeBattle?.loadWatchdog) { clearTimeout(activeBattle.loadWatchdog); activeBattle.loadWatchdog = null; }
     if (activeBattle?.hardLoadNotice) { clearTimeout(activeBattle.hardLoadNotice); activeBattle.hardLoadNotice = null; }
     if (activeBattle?.enterFallback) { clearTimeout(activeBattle.enterFallback); activeBattle.enterFallback = null; }
