@@ -884,3 +884,30 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   hoặc (b) fold theo **cặp script + consumer chạy sau** trong cùng một PR. Không fold lẻ được nữa.
 - Inventory: `docs/s6-patch-inventory.md` đầy đủ trạng thái S6a–S6i, danh sách keep-in-chain và progress.
 - Không còn branch/thay đổi nào ngoài PR #506 (docs-only). Dist vẫn byte-identical với main.
+
+
+## perf/static-layer-cache (2026-12-07) — cache lớp tĩnh giảm chi phí vẽ
+
+- Sau PR #509 (cache ô atlas tướng), điểm nóng raster tiếp theo là các lớp **tĩnh** vẽ lại
+  mỗi khung hình dù pixel không đổi: `drawBackground` (ảnh nền + gradient che) và
+  `drawVignette` (gradient radial + 24 tia sáng hai góc). Cả hai không phụ thuộc `time`
+  theo cách tạo ra pixel khác nhau giữa các khung — chúng được gọi lại y hệt mỗi frame.
+- Giải pháp: pre-render một lần vào `OffscreenCanvas` (fallback `<canvas>` DOM nếu
+  `OffscreenCanvas` không tồn tại), sau đó mỗi khung chỉ `drawImage` cache đó thay vì chạy
+  lại toàn bộ `drawImage` nguồn + `createLinearGradient`/`createRadialGradient` +
+  `fillRect`/`arc`/`rotate` mỗi lần. Cache nền tự invalidate nếu `source.src` hoặc kích
+  thước ảnh gốc đổi (key = `src|w x h`); cache vignette là hằng số tuyệt đối (không bao giờ
+  đổi vì không có tham số đầu vào), chỉ dựng một lần.
+- KHÔNG đổi bất kỳ phép vẽ nào (không giảm chất lượng, không bỏ hiệu ứng, không chạm HUD,
+  không giới hạn render scale/devicePixelRatio). Output pixel giống hệt — dải HUD 120px
+  trên cùng đo được **diff 0%** giữa before/after cùng một khung.
+- Đo bằng CDP headless Chrome (390×844, dpr 3, `Emulation.setCPUThrottlingRate`), wrap
+  `requestAnimationFrame` để đo chi phí JS thật của từng callback `render()`:
+  - 5x throttle: median draw cost 6.4–6.7ms → 5.3–6.5ms (giảm ~15–20%), lặp lại nhiều lần
+    cho nhất quán.
+  - rAF cadence giữ nguyên ~60fps (vsync, không đổi vì GPU compositor không phải là bottleneck
+    đo được ở đây; cải thiện nằm ở chi phí JS/raster mỗi khung, không phải cadence).
+- Test: `node --test tests/thay-mo-motion-followup.test.mjs` pass; `npm test` — 19 fail
+  (khớp baseline `pr487-vs-main-fails.txt`, 0 NEW); guardrails
+  (`node tests/e2e/guardrails.mjs --dist dist --out artifacts/guardrails`) 38/38 pass ×2 lần.
+- Branch `perf/static-layer-cache`, PR draft chưa merge.
