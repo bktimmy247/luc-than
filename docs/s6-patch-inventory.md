@@ -240,3 +240,22 @@ Result: build 3.397 files, 1.300.106.751 B, **byte-identical** to `origin/main`
   (`<!--HV_SLOT_HEAD_001:<id>-->`), stripped by `build-static.mjs` before any owner runs; dist is
   unchanged. A future PR can replace one slot with its owner's static block and delete that owner,
   as long as it walks the chain from the start.
+
+## Status after S6c
+
+Folded in build order (exact output written into the source, import removed, dist sha256 unchanged):
+
+| # | script | target | note |
+|---|---|---|---|
+| 1 | `combat-core-module-v1.mjs` | battle.html | 158.243 B core inlined; the verifier is gone, keep `src/domain/combat/hon-viet-core.mjs` authoritative |
+| 2 | `luc-anh-runtime-patch.mjs` | index.html + battle.html | 4 index edits + battle fps/scale/voice edits |
+| 3 | `lanes/tkt-0088-skip.mjs` | battle.html | one-line listener patch; `scripts/battle-skip-v1.mjs` left in place but no longer imported |
+
+Skipped, with reason:
+
+| script | reason |
+|---|---|
+| `ios-audio-unlock-patch.mjs` | its regex edits depend on output of earlier owners (`luc-anh-runtime-patch` rewrote the same function); folding it before them removes the anchor and the build throws |
+
+Progress: **6 / 179** folded (3 in S6a, 3 here); 173 remain. Next in build order: `runtime-safety-hotfix.mjs`,
+`bgm-runtime-patch.mjs`, then retry `ios-audio-unlock-patch.mjs`.

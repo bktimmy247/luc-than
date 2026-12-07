@@ -807,3 +807,12 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Verify: build + sha256 manifest vs main = identical; guardrails ×2 = 38/38; full test 0 tên mới
   (19 baseline + 1 EPERM Windows); mojibake không tăng.
 
+## 2026-12-07 — S6c: fold 3 script theo thứ tự build (branch `refactor/s6c-fold-order`)
+
+- Fold **combat-core-module-v1** (158 KB core vào battle.html), **luc-anh-runtime-patch** (index + battle),
+  **lanes/tkt-0088-skip** (one-line battle skip). Mỗi script: chạy trên bản copy source trong `_s6/foldroot`,
+  chép output về source, xoá import, rebuild, so sha256 toàn bộ 3.397 file → identical.
+- **Skip `ios-audio-unlock-patch`**: regex của nó sửa đúng function mà `luc-anh-runtime-patch` (chạy trước)
+  đã viết lại; fold ios trước thì `luc-anh` mất anchor và build throw. Đã ghi lý do vào inventory.
+- Tiến độ: **6/179** đã fold. Verify: guardrails ×2 = 38/38; full test 0 tên mới; mojibake không đổi.
+
