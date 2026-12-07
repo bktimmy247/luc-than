@@ -123,7 +123,25 @@ const runtime = `
     frame=Math.max(0,Math.floor(frame)||0);
     const sx=(frame%cols)*strideW+pad,sy=Math.floor(frame/cols)*strideH+pad;
     const drawW=cellW/cellH*drawH;
-    context.drawImage(image,sx,sy,cellW,cellH,-drawW*.5,-drawH+28,drawW,drawH);
+    // Owner 2026-12-07: blit a cached crop of the cell (dest rect unchanged) instead of a
+    // strided sub-rect of the 2880px atlas every frame. Cache lives on the function itself so
+    // this block stays self-contained (tests extract the function into a bare VM scope).
+    let cell=null;
+    try{
+      if(typeof document!=='undefined'&&document.createElement&&image&&image.src){
+        const cache=drawThayMoAuthoredCell.__cellCache||(drawThayMoAuthoredCell.__cellCache=new Map());
+        const key=image.src+'|'+sx+','+sy+'|'+cellW+'x'+cellH;
+        cell=cache.get(key)||null;
+        if(!cell){
+          if(cache.size>=64)cache.clear();
+          cell=document.createElement('canvas');cell.width=Math.max(1,Math.round(cellW));cell.height=Math.max(1,Math.round(cellH));
+          const g=cell.getContext('2d');
+          if(!g){cell=null;}else{g.drawImage(image,sx,sy,cellW,cellH,0,0,cellW,cellH);cache.set(key,cell);}
+        }
+      }
+    }catch(_){cell=null;}
+    if(cell)context.drawImage(cell,-drawW*.5,-drawH+28,drawW,drawH);
+    else context.drawImage(image,sx,sy,cellW,cellH,-drawW*.5,-drawH+28,drawW,drawH);
     return true;
   }
   function drawThayMoAuthoredHero(context,unit,time){
