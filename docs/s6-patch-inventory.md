@@ -406,3 +406,29 @@ The remaining battle scripts are anchor-coupled: applying one late owner early r
 Progress unchanged: **23 / 179** folded; 156 remain. Keep-in-chain explicitly marked: **10**.
 Next viable approach: fold these as *coupled groups* (script + its later consumer) in a single PR,
 or migrate the consumer to a unique idempotent marker first (same fix that unblocked S6b).
+
+## Status after S6-coupled-1 (S6 reopened by owner; branch `refactor/s6-coupled-folds`)
+
+Folded (exact output committed as a static fragment, installed at the owner's old chain position):
+
+| # | script | target | note |
+|---|---|---|---|
+| 24 | `star-success-fx.mjs` | index.html | 6.102 B body append; fragment `src/ui/folded/star-success-fx-body.html`; installed after `hero-detail-tabs` (same chain slot). Owner + `src/ui/star-success-fx.js` deleted; no test refs |
+
+Why not source-inline: the four earlier body owners (`summon-pool-guard-v1`, `meta-rng-seed-v1/v2`,
+`hero-roster-phase-a-v4`, `hero-detail-tabs`) still append at the shared `</body>` at build time.
+A source marker before `</body>` (the previous run's attempt) lands the star block BEFORE their
+appends, so dist order drifts. Chain-position fragment install (the S6a pattern) is byte-identical
+by construction: same bytes, same insertion index, same chain position.
+
+**3049/3048 resolution:** clean rebuilds (`rm dist; npm run build`) of `origin/main` (f2182bd4) and
+the fold branch produce the SAME file set (**3397 files**, 1.300.112.317 B) and identical sha256 for
+every file (0 added / 0 removed / 0 changed). Neither clean build has 3048/3049 files — the previous
+run's counts came from a stale/partial build state. `assets/characters/linh-dong/ready-v1/idle-atlas.webp`
+is legitimate `battle-asset-readiness-v1` output in BOTH builds (idle+run+basic+skill1_vfx working set
+~255 MB > 128 MB desktop cap -> scale 0.5); the fold adds/removes/changes no dist file.
+
+Progress: **24 / 179** folded; 155 remain. Keep-in-chain: 10 groups unchanged (see S6i).
+Next candidates (pure static appends, no test refs, same fragment pattern): `hub-dock-tray-v1`,
+`hub-icon-alpha-hotfix-v1`. After them: `core-screen-polish-v1`, `hub-main-city-art-v1` (test refs
+must migrate first). Anchor-coupled battle scripts stay keep-in-chain until folded as coupled groups.

@@ -66,7 +66,20 @@ await import('./meta-rng-seed-v1.mjs');
 await import('./meta-rng-seed-v2.mjs');
 await import('./hero-roster-phase-a-v4.mjs');
 await import('./hero-detail-tabs.mjs');
-await import('./star-success-fx.mjs');
+// S6-coupled: star-success-fx folded. Its exact injected output is committed as
+// src/ui/folded/star-success-fx-body.html. Install at the SAME chain position
+// (after hero-detail-tabs): earlier body owners (summon-pool-guard, meta-rng-seed
+// v1/v2, hero-roster-phase-a-v4, hero-detail-tabs) still append at the shared
+// </body>, so a source-inline marker would land before them and drift dist.
+{
+  const starIndexPath = join(out, 'index.html');
+  let starIndexHtml = readFileSync(starIndexPath, 'utf8');
+  if (starIndexHtml.includes('id="star-success-fx-js"')) throw new Error('Star success FX installed twice');
+  const starEnd = starIndexHtml.lastIndexOf('</body>');
+  if (starEnd < 0) throw new Error('body end missing');
+  const starFragment = readFileSync(join(root, 'src/ui/folded/star-success-fx-body.html'), 'utf8');
+  writeFileSync(starIndexPath, starIndexHtml.slice(0, starEnd) + starFragment + starIndexHtml.slice(starEnd));
+}
 await import('./runtime-mobile-render-sfx-v1.mjs');
 await import('./dinh-loi-retina-portrait-v1.mjs');
 await import('./skill-kit-runtime-v1.mjs');

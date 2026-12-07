@@ -911,3 +911,20 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   (khớp baseline `pr487-vs-main-fails.txt`, 0 NEW); guardrails
   (`node tests/e2e/guardrails.mjs --dist dist --out artifacts/guardrails`) 38/38 pass ×2 lần.
 - Branch `perf/static-layer-cache`, PR draft chưa merge.
+
+## 2026-12-08 — S6 MỞ LẠI (owner cho phép): S6-coupled-1, fold star-success-fx (branch `refactor/s6-coupled-folds`)
+
+- Owner cho phép tiếp tục S6 sau khi CLOSED ở 23/179 (đốt quota + đổi model khi cần). Branch mới
+  `refactor/s6-coupled-folds` từ `origin/main` f2182bd4; MỘT PR draft, không merge, không push main.
+- Fold **#24 `star-success-fx`**: output 6.102 B commit thành `src/ui/folded/star-success-fx-body.html`,
+  cài tại đúng vị trí chain cũ (sau `hero-detail-tabs`) trong `build-static.mjs`; xoá owner +
+  `src/ui/star-success-fx.js` (fragment là authoritative). Không test nào tham chiếu.
+- Sửa lỗi phiên bản trước: marker source đặt trước `</body>` làm block star đứng TRƯỚC append của
+  `summon-pool-guard`/`meta-rng-seed-v1/v2`/`hero-roster-phase-a-v4`/`hero-detail-tabs` → lệch dist.
+  Pattern đúng: fragment commit + cài tại vị trí chain (S6a đã được chấp nhận).
+- Vụ 3049/3048 file: rebuild SẠCH cả `origin/main` lẫn fold → cùng **3397 file**, sha256 từng file
+  giống hệt. `ready-v1/idle-atlas.webp` là output hợp lệ của `battle-asset-readiness-v1`
+  (working-set ~255 MB > trần 128 MB → scale 0.5); manifest "base 3048" trước đó là số liệu stale.
+- Verify: dist byte-identical; guardrails ×2 = 38/38; full test 19 baseline, 0 NEW; mojibake sạch.
+- Tiến độ **24/179**. Ứng viên tiếp: `hub-dock-tray-v1`, `hub-icon-alpha-hotfix-v1`
+  (append tĩnh, không test refs — cùng pattern fragment tại vị trí chain).
