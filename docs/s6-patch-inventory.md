@@ -893,3 +893,24 @@ battle-settlement-consistency -> campaign-chapter-settlement, which still anchor
 output in strict order and remain coupled canonical index.html rewriters. Recommend the SAME
 probe-first approach (build the original chain, snapshot the exact target function/script bodies,
 diff-verify before hand-patching) for that trio next.
+
+## S6-coupled-22: investigated result-screen-contract trio, DEFERRED (no fold, still 61/179)
+
+Built the probe harness (instrumented build-static.mjs around the 3 `install*(root)` calls) and
+confirmed real diffs: `result-screen-contract-v1.mjs` (118) is 208 lines, 3 exported patch functions
+(`patchResultBattle`/`patchResultHost`/`patchCampaignResultContinuation`), touches BOTH index.html
+AND battle.html, swaps a full embedded `src/ui/result-actions-runtime.js` into battle.html's
+`m0-p0-result-action-owner-v1` script block (+4350 B there), plus ~15 sequential literal/regex edits
+(+4817 B in index.html). `battle-settlement-consistency-v1` (142, +1491 B) anchors on TEXT this owner
+injects; `campaign-chapter-settlement-v1` (143, +3853 B cumulative) anchors on TEXT
+battle-settlement-consistency injects — confirmed 3-deep sequential coupling, same growing
+`applyLegacyMetaWinHooks` function across both files. Only 1 lightweight test touches any of the
+three (`tests/result-reward-icons.test.mjs`) — under-tested, so a bad fold here is a bigger silent-risk
+than the splus/mixed groups were.
+
+Decision: deferred, no code committed (instrumentation reverted, tree clean). This is a genuinely
+foldable but LARGER/riskier unit than the settlement-navigation/return-context/opening-loop trio that
+already used the full ~35 min budget. Needs a dedicated ~45-60 min slice treating
+result-screen-contract like the splus-runtime hybrid fold (in-place literal edits + one large fragment
+for the embedded runtime script), not a simple literal patch. Progress unchanged: **61/179**. S6 is
+NOT at a safe/complete limit — this trio remains the clearest next foldable unit.

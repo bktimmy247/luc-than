@@ -1254,3 +1254,48 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   hand-patching — do not hand-roll from reading the owner source alone, the chain-order anchor
   collisions (quest-system-3q, afk-chest, transaction-contract all touching shared anchors) are not
   obvious from a single owner's code.
+
+## 2026-12-08 — S6-coupled-22: investigated result-screen-contract trio, DEFERRED (no code change, still 61/179)
+
+- Resumed with the probe-first harness (instrumented build-static.mjs to snapshot dist/index.html +
+  dist/battle.html immediately before/after each of the three owners: result-screen-contract-v1,
+  battle-settlement-consistency-v1, campaign-chapter-settlement-v1). Confirmed via real diffs:
+  - `result-screen-contract-v1.mjs` (208 lines) is MUCH larger/riskier than the previous trio: 3
+    separate exported patch functions (`patchResultBattle`, `patchResultHost`,
+    `patchCampaignResultContinuation`), touching BOTH index.html and battle.html, including a full
+    embedded `src/ui/result-actions-runtime.js` swapped into a `<script id="m0-p0-result-action-owner-v1">`
+    block inside battle.html (+4350 B there) plus ~15 sequential `once()` literal/regex edits across
+    both files (+4817 B in index.html). Confirmed anchor coupling: `battle-settlement-consistency-v1`
+    anchors on text result-screen-contract INJECTS (`win:Boolean(payload.win),sealLoot,playerXp:...`),
+    and `campaign-chapter-settlement-v1` anchors on TEXT battle-settlement-consistency injects
+    (`win:Boolean(payload.win),sealLoot,mainQuest:...`) — a genuine 3-deep sequential coupling chain,
+    each rewriting the SAME growing `applyLegacyMetaWinHooks` function body in strict order.
+  - `battle-settlement-consistency-v1.mjs` (71 lines, +1491 B) and `campaign-chapter-settlement-v1.mjs`
+    (19 lines, +3853 B cumulative) are individually small and mechanical, but CANNOT be folded without
+    result-screen-contract also folded first (their anchors only exist in its output).
+- Decision: did NOT attempt the fold this session. The previous (simpler, 2-shared-anchor) trio
+  consumed the full ~35 min budget even with the probe harness ready-made; this trio is a 3-deep
+  sequential coupling across TWO files with a much larger/higher-risk single owner
+  (result-screen-contract-v1) and only 1 lightweight test touching it
+  (`tests/result-reward-icons.test.mjs`, so under-tested = higher blind-spot risk, not lower risk).
+  Risking an unverified or half-gated commit here was judged worse than deferring with a clear,
+  actionable note. No source files were changed; `scripts/build-static.mjs` instrumentation added
+  for the probe was reverted (`git checkout --`) before this entry; tree is clean at `9622e381`.
+- **NOT marking S6 fold-complete-at-safe-limit** — this trio IS foldable, just not safely within one
+  bounded session without more time. Recommend a DEDICATED slice (~45-60 min) using the SAME
+  probe-first technique: snapshot ground truth before/after each of the 3 owners (scripts already
+  instrument cleanly at the exact lines `installResultScreenContract(root)`,
+  `installBattleSettlementConsistency(root)`, `installCampaignChapterSettlement(root)` in
+  build-static.mjs — grep those three calls to find the insertion points), extract
+  `patchResultBattle`'s full embedded runtime + all 3 patch functions' literal diffs, verify
+  byte-identity of a hand-patch against a REAL build before committing. Mind that
+  `result-screen-contract-v1` ALSO needs `src/ui/result-actions-runtime.js` embedded (not just
+  literal `once()` edits) — treat it like the splus-runtime hybrid fold (in-place edits + one large
+  fragment block), not like a simple literal patch.
+- Scanned the rest of the 179-item inventory: ~90 remaining rows still show `no | yes` (not yet
+  evaluated as coupled-cluster candidates in this pass) across many single-owner mechanical patches
+  (e.g. `battle-visual-polish-v1`, `account-gear-v1`, `splus-runtime-v1` consumers,
+  `authored-hero-install`, `hero-rarity-stars-v1`, etc.) — these were NOT individually re-audited this
+  session; prior S6-coupled sessions already triaged most of the easy/pure-injection ones (44-47/179
+  batches). Progress remains **61/179**; this result-screen trio is the clearest next foldable unit,
+  not yet attempted to completion. S6 is NOT at a safe limit — do not close S6 yet.
