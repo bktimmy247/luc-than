@@ -483,3 +483,13 @@ Progress: **27 / 179** folded; 152 remain.
 Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
 injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
 Progress: **28 / 179** folded; 151 remain.
+
+## Status after S6-coupled-6 (qa-grant-v1.mjs)
+
+| # | script | target | note |
+|---|---|---|---|
+| 29 | `qa-grant-v1.mjs` | index.html | qa-grant.js -> body fragment; slot BODY_020 retired |
+
+Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
+injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
+Progress: **29 / 179** folded; 150 remain.

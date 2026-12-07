@@ -126,7 +126,8 @@ installFoldedFragment(root, { fragment: 'social-broadcast-v1-body.html', id: 'hv
 // S6-coupled: summon-reveal-v1.mjs folded (static head+body appends; src/ui/summon-reveal.js kept (test reads it)).
 installFoldedFragment(root, { fragment: 'summon-reveal-v1-head.html', id: 'hv-summon-reveal-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'summon-reveal-v1-body.html', id: 'hv-summon-reveal-js', at: 'body' });
-await import('./qa-grant-v1.mjs');
+// S6-coupled: qa-grant-v1.mjs folded (static body append, no consumers).
+installFoldedFragment(root, { fragment: 'qa-grant-v1-body.html', id: 'hv-qa-grant-js', at: 'body' });
 await import('./lanes/tkt-0043-clan.mjs');
 await import('./lanes/tkt-0044-vault.mjs');
 await import('./lanes/tkt-0046-tower.mjs');

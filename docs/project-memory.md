@@ -969,3 +969,10 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   `installFoldedFragment` tại vị trí import cũ; xoá owner.
 - Dist byte-identical (3397 file); guardrails ×2 = 38/38; full test 19 fail = clean main (0 NEW);
   mojibake không tăng. Tiến độ **28/179**.
+
+## 2026-12-08 — S6-coupled-6: fold qa-grant-v1.mjs (#29/179)
+
+- Fold **#29 `qa-grant-v1.mjs`**: qa-grant.js -> body fragment; slot BODY_020 retired. Append tĩnh, không anchor, không consumer;
+  `installFoldedFragment` tại vị trí import cũ; xoá owner.
+- Dist byte-identical (3397 file); guardrails ×2 = 38/38; full test 19 fail = clean main (0 NEW);
+  mojibake không tăng. Tiến độ **29/179**.
