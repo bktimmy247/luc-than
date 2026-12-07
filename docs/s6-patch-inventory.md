@@ -473,3 +473,13 @@ Progress: **26 / 179** folded; 153 remain. Next: `core-screen-polish-v1`, `hub-m
 Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
 injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
 Progress: **27 / 179** folded; 152 remain.
+
+## Status after S6-coupled-5 (summon-reveal-v1.mjs)
+
+| # | script | target | note |
+|---|---|---|---|
+| 28 | `summon-reveal-v1.mjs` | index.html | summon-altar+summon-reveal css/js -> head+body fragments; src/ui/summon-reveal.js kept (test reads it); slots HEAD_032 + BODY_019 retired |
+
+Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
+injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
+Progress: **28 / 179** folded; 151 remain.

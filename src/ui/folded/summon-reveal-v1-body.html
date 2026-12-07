@@ -1,0 +1,488 @@
+<script id="hv-summon-reveal-js">/* Owner 2026-11-04: man Goi Mong dung concept te dan (UI trong phim mo dau v56).
+   Giu nguyen logic/DOM cu cua summon-runtime (an di), lop nay doc du lieu that tu DOM cu va bam lai nut cu. */
+(() => {
+  if (typeof document === 'undefined') return;
+  const $ = (r, s) => r.querySelector(s);
+  const txt = (r, s) => ($(r, s)?.textContent || '').trim();
+  const num = s => (String(s).match(/[\d.,]+/) || [''])[0];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cost = n => {
+    try { if (typeof GACHA === 'object' && GACHA) return n === 1 ? GACHA.cost1 : GACHA.cost10; } catch (_) {}
+    try { return n === 1 ? GACHA_COST1 : GACHA_COST10; } catch (_) { return ''; }
+  };
+
+  function build(body) {
+    const old = body; // DOM cu cua renderLacquer
+    const locked = !!$(old, '[data-summon-lock]');
+    const freeBtn = $(old, '[data-summon-pull="free"]');
+    const freeTxt = txt(old, '[data-summon-free]');
+    const wait = ($(old, '[data-summon-free] b')?.textContent || '').trim();
+    const gems = num(txt(old, '[data-summon-gems]')) || '0';
+    const spark = (txt(old, '[data-summon-spark]').match(/\d+\s*\/\s*\d+/) || ['0/0'])[0].replace(/\s/g, '');
+    const pity = txt(old, '[data-summon-pity]') || '0';
+    const pct = ($(old, '.hv-sum-meter u')?.style.width) || '0%';
+    const rates = txt(old, '.hv-sum-meter small') || 'SSR 3% · SS 12% · S 85%';
+    const [sNow, sNeed] = spark.split('/').map(Number);
+    const sparkReady = sNeed > 0 && sNow >= sNeed;
+
+    const box = document.createElement('div');
+    box.className = 'hva';
+    box.innerHTML = `<div class="hva-panel">
+        <button class="hva-hit hva-close" type="button" aria-label="Về Thành Chính"></button>
+        <div class="hva-plq hva-pity" title="Bảo hiểm SSR">SSR sau ${esc(pity)}</div>
+        <div class="hva-plq hva-gems" title="Ngọc">${esc(gems)}</div>
+        <button class="hva-hit hva-box b1 ${freeBtn && !locked ? 'ready' : ''}" type="button" aria-label="Lượt miễn phí"><em>${freeBtn ? 'Miễn phí' : esc(wait || 'Đã nhận')}</em></button>
+        <button class="hva-hit hva-box b2" type="button" aria-label="Tỉ lệ"><em>Tỉ lệ</em></button>
+        <button class="hva-hit hva-box b3 ${sparkReady ? 'ready' : ''}" type="button" aria-label="Hồi Ức Tuyển Chọn"><em>Hồi Ức ${esc(spark)}</em></button>
+        ${locked ? '<div class="hva-lock">Chiêu Mộ tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi.</div>' : ''}
+        <button class="hva-hit hva-btn hva-x1 ${freeBtn ? 'free' : ''}" type="button" data-hva-pull="${freeBtn ? 'free' : '1'}" ${locked ? 'disabled' : ''}>
+          ${freeBtn ? 'MIỄN PHÍ x1<small>Lượt miễn phí hôm nay</small>' : `TRIỆU HỒI x1<small>💎 ${esc(cost(1))}</small>`}</button>
+        <button class="hva-hit hva-btn hva-x10" type="button" data-hva-pull="10" ${locked ? 'disabled' : ''}>x10<small>💎 ${esc(cost(10))}</small></button>
+        <div class="hva-strip">${esc(freeTxt || 'x10 chắc chắn có S trở lên')}</div>
+        <div class="hva-rates">Tỉ lệ: ${esc(rates)}</div>
+        <div class="hva-paper">
+          <div class="hva-meter"><span>Còn <b>${esc(pity)}</b> lượt nữa chắc chắn SSR</span><i><u style="width:${esc(pct)}"></u></i></div>
+          <div class="hva-note">Mỗi lượt tích 1 Hồi Ức · đủ ${esc(sNeed || 120)} được tự chọn 1 SSR. Tướng trùng đổi thành mảnh hồn và Nội Đan.</div>
+        </div>
+        <canvas class="hva-fx"></canvas>
+      </div>`;
+    const click = sel => $(old, sel)?.click();
+    $(box, '.hva-close').onclick = () => click('[data-summon-back]');
+    box.querySelectorAll('[data-hva-pull]').forEach(b => b.addEventListener('click', () => click(`[data-summon-pull="${b.dataset.hvaPull}"]`)));
+    $(box, '.b1').onclick = () => { if (freeBtn && !locked) click('[data-summon-pull="free"]'); else sheet(box, '<h4>Lượt miễn phí</h4><p>' + esc(freeTxt) + '</p>'); };
+    $(box, '.b2').onclick = () => sheet(box, `<h4>Tỉ lệ Chiêu Mộ</h4><p><b>${esc(rates)}</b></p><p>Gọi x10 chắc chắn có ít nhất 1 tướng S trở lên. Sau ${esc(pity)} lượt nữa chắc chắn ra SSR.</p>`);
+    $(box, '.b3').onclick = () => {
+      const picks = [...old.querySelectorAll('[data-summon-pick]')];
+      const s = sheet(box, `<h4>Hồi Ức Tuyển Chọn · ${esc(spark)}</h4><p>Đủ ${esc(sNeed || 120)} Hồi Ức thì tự chọn 1 SSR.</p><div class="picks">${
+        picks.map(p => `<button type="button" data-id="${esc(p.dataset.summonPick)}" ${p.disabled ? 'disabled' : ''}>${esc(p.textContent.trim())}</button>`).join('')}</div>`);
+      s.querySelectorAll('.picks button').forEach(b => b.onclick = () => click(`[data-summon-pick="${b.dataset.id}"]`));
+    };
+    return box;
+  }
+
+  function sheet(box, html) {
+    box.querySelector('.hva-sheet')?.remove();
+    const s = document.createElement('div');
+    s.className = 'hva-sheet';
+    s.innerHTML = '<button class="x" type="button" aria-label="Đóng">×</button>' + html;
+    s.querySelector('.x').onclick = () => s.remove();
+    box.querySelector('.hva-panel').append(s);
+    return s;
+  }
+
+  // #hvSummonRoot duoc summon-3d-runtime keo len <body> lam lop phu toan man -> gan lop te dan vao chinh no
+  function mount() {
+    const root = document.getElementById('hvSummonRoot');
+    if (!root) return;
+    if (root.querySelector(':scope > .hva')) return;
+    root.classList.add('hv-altar');
+    root.append(build(root));
+  }
+
+  // te dan tu linh: than hong hoi tu, vong sang, loi sang lon dan, cot sang, chop trang
+  function charge(best) {
+    return new Promise(done => {
+      const panel = document.querySelector('#hvSummonRoot .hva-panel');
+      const cv = panel?.querySelector('.hva-fx');
+      if (!panel || !cv) { done(); return; }
+      const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const pxr = Math.min(2, window.devicePixelRatio || 1);
+      const W = cv.clientWidth, H = cv.clientHeight;
+      cv.width = W * pxr; cv.height = H * pxr;
+      const g = cv.getContext('2d'); g.scale(pxr, pxr);
+      const col = best === 'g' ? [255, 196, 70] : best === 'p' ? [196, 120, 255] : [90, 255, 220];
+      const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+      const cx = W * 0.5, cy = H * 0.455;
+      const R = W * 0.36;
+      const embers = Array.from({ length: 140 }, () => {
+        const a = Math.random() * Math.PI * 2, d = R * (0.7 + Math.random() * 1.4);
+        return { a, d, sp: 0.6 + Math.random() * 0.9, s: 1 + Math.random() * 2.2, w: (Math.random() - 0.5) * 2.2 };
+      });
+      const DUR = reduce ? 600 : 2400;
+      const flash = document.createElement('div');
+      flash.className = 'hva-flash';
+      document.body.append(flash);
+      const t0 = performance.now();
+      let shook = false;
+      function frame(now) {
+        const t = Math.min(1, (now - t0) / DUR);
+        g.clearRect(0, 0, W, H);
+        g.globalCompositeOperation = 'source-over';
+        g.globalCompositeOperation = 'lighter';
+        // than hong bay ve tam
+        embers.forEach(e => {
+          const k = Math.min(1, t * e.sp * 1.25);
+          const d = e.d * (1 - k * k);
+          const a = e.a + e.w * k;
+          const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.55;
+          const al = Math.min(1, t * 4) * (1 - k * 0.6);
+          g.fillStyle = rgba(col, al);
+          g.beginPath(); g.arc(x, y, e.s, 0, Math.PI * 2); g.fill();
+        });
+        // vong sang toa ra
+        for (let i = 0; i < 3; i++) {
+          const p = ((t * 1.6 + i / 3) % 1);
+          if (t < 0.12) break;
+          g.strokeStyle = rgba(col, (1 - p) * 0.75);
+          g.lineWidth = 2 + (1 - p) * 3;
+          g.beginPath(); g.ellipse(cx, cy, R * (0.25 + p * 0.95), R * (0.25 + p * 0.95) * 0.42, 0, 0, Math.PI * 2); g.stroke();
+        }
+        // loi sang
+        const core = W * (0.02 + 0.16 * t * t);
+        const gr = g.createRadialGradient(cx, cy, 0, cx, cy, core * 2.6);
+        gr.addColorStop(0, 'rgba(255,255,255,1)');
+        gr.addColorStop(0.25, rgba(col, 0.9));
+        gr.addColorStop(1, rgba(col, 0));
+        g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, core * 2.6, 0, Math.PI * 2); g.fill();
+        // cot sang len troi o 30% cuoi
+        if (t > 0.62) {
+          const k = (t - 0.62) / 0.38;
+          const bw = W * (0.08 + 0.3 * k);
+          const lg = g.createLinearGradient(0, 0, 0, cy);
+          lg.addColorStop(0, rgba(col, 0));
+          lg.addColorStop(1, 'rgba(255,255,255,' + (0.85 * k) + ')');
+          g.save(); g.filter = 'blur(' + Math.round(W * 0.025) + 'px)';
+          g.fillStyle = lg; g.fillRect(cx - bw / 2, H * 0.17, bw, cy - H * 0.17);
+          g.fillRect(cx - bw * 0.22, H * 0.17, bw * 0.44, cy - H * 0.17);
+          g.restore();
+          if (!shook && k > 0.4) {
+            shook = true;
+            panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake');
+            if (navigator.vibrate) navigator.vibrate(best === 'g' ? [30, 20, 60] : 20);
+          }
+        }
+        if (t < 1) { requestAnimationFrame(frame); return; }
+        flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' })
+          .onfinish = () => flash.remove();
+        setTimeout(() => { g.clearRect(0, 0, W, H); done(); }, 220);
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  let pend = 0;
+  function boot() {
+    new MutationObserver(() => {
+      if (pend) return;
+      pend = requestAnimationFrame(() => { pend = 0; mount(); });
+    }).observe(document.body, { childList: true });
+    const sb = document.getElementById('summonBody');
+    if (sb) new MutationObserver(() => mount()).observe(sb, { childList: true });
+    mount();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  window.HV_SUMMON_ALTAR = { charge, mount };
+})();
+
+/* Owner 2026-11-04: man ket qua Goi Mong = ban thu v56 da duyet (C:\lt\tmp\summon-demo\v56.html).
+   Phim mo dau -> the thuy mac roi xuong dai bia 3 tang -> cham dai moi sang tu chat + cuong hoa
+   -> lat the ra TUONG THAT (art man role) -> bam the da lat mo man chi tiet tuong. */
+(() => {
+  if (typeof document === 'undefined') return;
+  const A = 'assets/ui/summon/';
+  // vi tri dai bia (theo v53/v56): tang tren 3, giua 3, duoi 4
+  const TIERS = [
+    { b: 64.0, w: 16.5, xs: [29, 50, 71] },
+    { b: 45.7, w: 19.0, xs: [21, 50, 79] },
+    { b: 23.2, w: 22.5, xs: [12.5, 37.5, 62.5, 87.5] }
+  ];
+  const ORDER = TIERS.flatMap(t => t.xs.map(x => ({ x, b: t.b, w: t.w })));
+  const MAP = { ssr: 'g', ss: 'p', s: 'w', a: 'w', b: 'w' };
+  const LABEL = { g: 'SSR', p: 'SS', w: 'S' };
+  const GLOW = { g: 'red', p: 'gold', w: 'purple' };
+  const RANK = { g: 3, p: 2, w: 1 };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const shortName = n => { const s = String(n || '').trim(); return (s.split(/\s+[—–-]\s+/)[0] || s).trim(); };
+
+  function portrait(id) {
+    // cung chuoi art voi man role tuong
+    try {
+      if (typeof portraitSrc === 'function') {
+        const p = portraitSrc(id, 'master') || portraitSrc(id, 'card') || portraitSrc(id, 'avatar');
+        if (p) return String(p);
+      }
+    } catch (_) {}
+    try {
+      if (typeof characterAsset === 'function') {
+        const a = characterAsset(id, 'card') || characterAsset(id, 'avatar') || characterAsset(id, 'idle');
+        if (a) return String(a);
+      }
+    } catch (_) {}
+    const h = typeof DATA === 'object' && DATA.heroes ? DATA.heroes[id] : null;
+    return h && (h.img || h.portrait || h.art) ? String(h.img || h.portrait || h.art) : '';
+  }
+
+  function openDetail(id, box) {
+    try {
+      box.remove();
+      if (typeof renderHeroDetail === 'function') renderHeroDetail(id);
+      if (typeof showScreen === 'function') showScreen('heroDetail');
+    } catch (_) {}
+  }
+
+  const TICK1 = [
+    n => `✦ Thiên mệnh chiếu rọi! Đại hiệp đã chiêu mộ thành công <em>【SSR】${n}</em> — kỳ tài hiếm có, giang hồ chấn động! ✦`,
+    n => `✦ Long ngâm cửu thiên! <em>【SSR】${n}</em> đã đầu quân dưới trướng đại hiệp — chúc mừng duyên trời định! ✦`
+  ];
+  const TICK2 = (a, b) => `✦ Song long xuất thế! <em>【SSR】${a}</em> và <em>【SSR】${b}</em> cùng quy về một mối — vạn hùng cúi đầu, giang hồ dậy sóng! ✦`;
+  const TICK3 = ns => `✦ Quần hùng tụ hội! ${ns.map(n => `<em>【SSR】${n}</em>`).join(', ')} cùng tề tựu — <b>Thiên Mệnh</b> đã chọn đại hiệp! ✦`;
+
+  function play(pulls) {
+    if (!Array.isArray(pulls) || !pulls.length) return;
+    document.getElementById('hvSumReveal')?.remove();
+    const timers = [];
+    const T = (f, ms) => timers.push(setTimeout(f, ms));
+    const box = document.createElement('div');
+    box.id = 'hvSumReveal';
+    box.innerHTML = `<div class="hsv-stage">
+        <div class="hsv-hint">Chạm thẻ để lật · chạm lần nữa xem tướng</div>
+        <button class="hsv-btn" type="button">LẬT TẤT CẢ</button>
+      </div>
+      <div class="hsv-brush"><img src="${A}title-thien-menh.webp" alt="Thiên Mệnh Chiêu Hiền"></div>
+      <div class="hsv-ticker"><span></span></div>`;
+    document.body.append(box);
+    const stage = box.querySelector('.hsv-stage');
+    const btn = box.querySelector('.hsv-btn');
+    const close = () => { timers.forEach(clearTimeout); box.remove(); };
+
+    // hiem nhat nam tang tren
+    const list = pulls.slice(0, 10).map((p, i) => ({ p, i, k: MAP[p.t] || 'w' }))
+      .sort((a, b) => RANK[b.k] - RANK[a.k] || a.i - b.i);
+    const cards = list.map((c, idx) => {
+      const s = ORDER[idx] || ORDER[ORDER.length - 1];
+      const el = document.createElement('div');
+      el.className = 'hsv-slot wait r-' + c.k;
+      el.dataset.k = c.k;
+      el.dataset.hero = c.p.id;
+      el.style.setProperty('--x', s.x + '%');
+      el.style.setProperty('--b', s.b + '%');
+      el.style.setProperty('--w', s.w + '%');
+      const name = shortName(c.p.name);
+      const src = portrait(c.p.id);
+      const art = src
+        ? `<img src="${esc(src)}" alt="" onerror="this.outerHTML='<b class=&quot;hsv-mono&quot;>${esc(name.charAt(0) || '?')}</b>'">`
+        : `<b class="hsv-mono">${esc(name.charAt(0) || '?')}</b>`;
+      el.innerHTML = `<button class="hsv-card" type="button" aria-label="${esc(name)}">
+          <div class="hsv-face hsv-back"></div>
+          <div class="hsv-face hsv-front"><div class="hsv-art">${art}</div><div class="hsv-frame"></div>
+            <div class="hsv-name" style="font-size:${Math.max(5.6, Math.min(10, 80 / Math.max(1, [...name].length))).toFixed(1)}cqw">${esc(name)}</div></div>
+          <b class="hsv-rk">${LABEL[c.k]}</b></button>`;
+      const card = el.querySelector('.hsv-card');
+      card.addEventListener('click', () => {
+        if (!el.classList.contains('lit')) return;
+        if (card.classList.contains('done')) openDetail(c.p.id, box);
+        else { card.classList.add('done'); if (c.k === 'g') showcase([cards.find(x => x.card === card)]); afterFlip(); }
+      });
+      stage.appendChild(el);
+      return { el, card, k: c.k, name, id: c.p.id, full: c.p.name };
+    });
+
+    function afterFlip() {
+      if (cards.every(c => c.card.classList.contains('done'))) { btn.textContent = 'TIẾP TỤC'; btn.onclick = close; }
+    }
+
+    function land(c) {
+      c.el.classList.add('lit');
+      c.card.dataset.glow = GLOW[c.k];
+      try { window.HV_ENH_FX?.attach(c.el); } catch (_) {}
+      if (c.k !== 'w') { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
+      if (navigator.vibrate) navigator.vibrate(c.k === 'g' ? [40, 30, 80] : c.k === 'p' ? 25 : 8);
+    }
+    function fall(c, delay) {
+      T(() => {
+        c.el.classList.remove('wait');
+        const rot = (Math.random() * 24 - 12).toFixed(1);
+        const an = c.card.animate([
+          { transform: `translateY(-120vh) rotate(${rot}deg)`, opacity: .9 },
+          { transform: 'translateY(5%) rotate(0deg)', opacity: 1, offset: .8 },
+          { transform: 'translateY(-3%)', offset: .9 },
+          { transform: 'translateY(0)' }
+        ], { duration: c.k === 'g' ? 900 : 640, easing: 'cubic-bezier(.55,0,.85,.6)' });
+        an.onfinish = () => land(c);
+      }, delay);
+    }
+    function runTicker() {
+      const ssr = cards.filter(c => c.k === 'g').map(c => esc(c.name));
+      const tk = box.querySelector('.hsv-ticker');
+      if (!ssr.length) return;
+      const span = tk.querySelector('span');
+      span.innerHTML = ssr.length === 1 ? TICK1[Math.floor(Math.random() * TICK1.length)](ssr[0]) : ssr.length === 2 ? TICK2(ssr[0], ssr[1]) : TICK3(ssr);
+      tk.classList.add('on');
+      const w = span.scrollWidth + box.clientWidth;
+      const an = span.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${w}px)` }],
+        { duration: w / 75 * 1000, iterations: 2, easing: 'linear' });
+      an.onfinish = () => tk.classList.remove('on');
+    }
+    function dropAll() {
+      // roi tu tang duoi len tang tren; the SSR luon roi cuoi
+      const seq = [...cards].reverse().sort((a, b) => (a.k === 'g') - (b.k === 'g'));
+      let t = 0;
+      seq.forEach(c => { if (c.k === 'g') t += 450; fall(c, t); t += c.k === 'g' ? 700 : 220; });
+      T(() => { box.querySelector('.hsv-brush').classList.add('on'); btn.classList.add('on'); box.querySelector('.hsv-hint').classList.add('on'); }, t + 900);
+      T(runTicker, t + 1500);
+    }
+    btn.onclick = () => {
+      const todo = cards.filter(c => c.el.classList.contains('lit') && !c.card.classList.contains('done'))
+        .sort((a, b) => RANK[a.k] - RANK[b.k]);
+      todo.forEach((c, i) => T(() => { c.card.classList.add('done'); afterFlip(); }, i * 140));
+      const ssr = todo.filter(c => c.k === 'g');
+      if (ssr.length) T(() => showcase(ssr), todo.length * 140 + 450);
+    };
+
+    // Man show tuong SSR (giong game tham khao): nen toi + tia sang, tranh tuong lon, ten thu phap, nhan SSR.
+    // Owner 2026-11-04: tuong o san dinh phai SONG - idle that (atlas / chuoi khung) + thoai cua tuong.
+    // Reuse detail renderers verbatim; never infer atlas geometry from filenames.
+    // Owner 2026-11-05: 2 ban chan MOI tuong phai cham dung diem chan cua nhan vat trong anh mau concept
+    // Dinh lang (day chan = 67.2% cao, giua = 50% ngang khung panel). Kich thuoc giu y nhu man chi tiet
+    // (cao = idleH% cua stage 9:16 -> idleH*16/9 cqw). Vi tri do tu pixel chan that cua khung idle.
+    const FOOT = { x: 50, y: 67.2 };
+    function anchorFeet(host, el, id, authoredPack) {
+      const prof = (globalThis.HV_VC_HERO_PROFILES || {})[id] || {};
+      const idleH = Number(prof.idleH) || (authoredPack ? 47.2 : 48.2);
+      host.classList.add('is-anchoring');
+      let tries = 0;
+      const samples = [];
+      const again = () => { if (++tries < 150) requestAnimationFrame(probe); };
+      function probe() {
+        if (!el.isConnected) return;
+        let w, h, data;
+        try {
+          if (el.tagName === 'CANVAS') {
+            w = el.width; h = el.height; if (!w || !h) throw 0;
+            data = el.getContext('2d').getImageData(0, 0, w, h).data;
+          } else {
+            if (!el.complete || !el.naturalWidth) throw 0;
+            w = Math.min(el.naturalWidth, 600); h = Math.round(el.naturalHeight * w / el.naturalWidth);
+            const t = document.createElement('canvas'); t.width = w; t.height = h;
+            const g = t.getContext('2d'); g.drawImage(el, 0, 0, w, h); data = g.getImageData(0, 0, w, h).data;
+          }
+        } catch (_) { again(); return; }
+        // mui chan hep: chi can 2 diem dac lien nhau trong dai giua 15%-85% (loai hat VFX o mep)
+        const x0 = Math.floor(w * 0.15), x1 = Math.ceil(w * 0.85);
+        let bottom = -1;
+        for (let y = h - 1; y >= 0 && bottom < 0; y--) {
+          let run = 0;
+          for (let x = x0; x < x1; x++) { if (data[(y * w + x) * 4 + 3] > 90) { if (++run >= 2) { bottom = y; break; } } else run = 0; }
+        }
+        if (bottom < 0) { again(); return; }
+        const band = Math.max(1, Math.round(h * 0.05));
+        let sx = 0, c = 0;
+        for (let y = Math.max(0, bottom - band); y <= bottom; y++)
+          for (let x = x0; x < x1; x++) if (data[(y * w + x) * 4 + 3] > 90) { sx += x; c++; }
+        samples.push({ fy: (bottom + 1) / h, fx: sx / c / w });
+        if (el.tagName === 'CANVAS' && samples.length < 18) { setTimeout(() => requestAnimationFrame(probe), 80); return; }
+        const low = samples.reduce((a, b) => (b.fy > a.fy ? b : a));
+        const fx = samples.reduce((s2, v) => s2 + v.fx, 0) / samples.length, fy = low.fy;
+        const inlineH = el.tagName === 'CANVAS' && /px$/.test(el.style.height) ? parseFloat(el.style.height) : 0;
+        host.style.setProperty('--ch', inlineH ? inlineH + 'px' : (idleH * 16 / 9).toFixed(3) + 'cqw');
+        host.style.setProperty('--har', (w / h).toFixed(5));
+        host.style.setProperty('--fx', fx.toFixed(5));
+        host.style.setProperty('--fy', fy.toFixed(5));
+        host.style.setProperty('--foot-x', FOOT.x + '%');
+        host.style.setProperty('--foot-y', FOOT.y + '%');
+        el.dataset.foot = fx.toFixed(3) + ',' + fy.toFixed(3);
+        host.classList.remove('is-anchoring'); host.classList.add('is-anchored');
+      }
+      requestAnimationFrame(probe);
+    }
+
+    function idlePlay(sc, id) {
+      const host=sc.querySelector('.hsv-hero-host');
+      const still=sc.querySelector('.hsv-hero-frame');
+      let stop=()=>{},voice=null;
+      const dedicated={
+        ky_van:typeof startKyVanDetailIdle==='function'?startKyVanDetailIdle:null,
+        tieu_phong:typeof startTieuPhongDetailIdle==='function'?startTieuPhongDetailIdle:null,
+        hong_thuong:typeof startHongThuongDetailIdle==='function'?startHongThuongDetailIdle:null,
+        tich_dao:typeof startTichDaoDetailIdle==='function'?startTichDaoDetailIdle:null
+        ,luc_anh:typeof startLucAnhDetailIdle==='function'?startLucAnhDetailIdle:null,
+        linh_dong:typeof startLinhDongDetailIdle==='function'?startLinhDongDetailIdle:null,
+        dinh_loi:typeof startOwnerRefreshDetailIdle==='function'?cv=>startOwnerRefreshDetailIdle('dinh_loi',cv):null,
+        thay_mo:typeof startOwnerRefreshDetailIdle==='function'?cv=>startOwnerRefreshDetailIdle('thay_mo',cv):null,
+        be_an:typeof startBeAnDetailIdle==='function'?startBeAnDetailIdle:null
+      };
+      const authored=typeof AUTHORED_DETAIL_IDLE==='object'&&AUTHORED_DETAIL_IDLE[id];
+      const renderer=dedicated[id] || (authored&&typeof startAuthoredDetailIdle==='function'?cv=>startAuthoredDetailIdle(id,cv):null);
+      if(host&&renderer){
+        const cv=document.createElement('canvas');cv.className='hsv-hero hsv-hero-cv';
+        cv.dataset.detailRenderer=dedicated[id]?'dedicated':'authored';host.append(cv);
+        stop=renderer(cv)||stop;
+        cv.style.aspectRatio=cv.width+'/'+cv.height;
+        if(still)still.style.visibility='hidden';
+        anchorFeet(host,cv,id,!dedicated[id]);
+      } else if(host&&still){
+        anchorFeet(host,still,id,false);
+      }
+      // Same voice owner and source table as renderHeroDetail; do not create a second player.
+      const src=typeof HERO_VOICE_LINES==='object'&&HERO_VOICE_LINES[id]?.hero ||
+        (id==='luc_anh'&&typeof LUC_ANH_HERO_VOICE==='string'?LUC_ANH_HERO_VOICE:'');
+      if(src&&typeof playLucAnhVoice==='function'){
+        playLucAnhVoice(src,.92);
+        if(typeof _lucAnhVoice!=='undefined')voice=_lucAnhVoice;
+      }
+      let disposed=false;
+      const cleanup=()=>{if(disposed)return;disposed=true;stop();observer.disconnect();if(voice){voice.pause();voice.currentTime=0;}};
+      const observer=new MutationObserver(()=>{if(!sc.isConnected)cleanup();});
+      observer.observe(document.body,{childList:true,subtree:true});
+      return cleanup;
+    }
+
+    function showcase(list) {
+      const q = list.filter(Boolean);
+      const EL = { 'Hỏa': ['hoa', 'Hỏa'], 'Thủy': ['thuy', 'Thủy'], 'Thổ': ['tho', 'Thổ'], 'Kim': ['kim', 'Kim'], 'Mộc': ['moc', 'Mộc'] };
+      const RV = 'assets/ui/hero-detail/reference-v3/';
+      // Owner 2026-11-04: chot mau nen 'Dinh lang'. ?ssrbg=1 de xem lai mau thuy mac khi can so sanh.
+      const bgNow = () => (window.HV_SSR_BG = window.HV_SSR_BG || (new URLSearchParams(location.search).get('ssrbg') === '1' ? '1' : '4'));
+      const next = () => {
+        const c = q.shift();
+        if (!c) return;
+        const h = typeof DATA === 'object' && DATA.heroes ? DATA.heroes[c.id] : null;
+        const prof = (globalThis.HV_VC_HERO_PROFILES || {})[c.id] || {};
+        const role = String((h && h.role) || '');
+        const title = (prof && prof.job) || role || 'Kỳ hiệp Giang Hồ';
+        const skName = k => { const o = h && h[k === 'basic' ? 'skill' : k]; return o && (o.nm || o.name || o.n || o.title) || ''; };
+        const heNm = h && typeof HE === 'object' && HE[h.he] ? HE[h.he].nm : '';
+        const el = Object.entries(EL).find(([k]) => k.normalize('NFC') === String(heNm).normalize('NFC'))?.[1] || null;
+        const art = prof.skillIcons === 'reference-v3'
+          ? { basic: RV + 'basic.png', ultimate: RV + 'ultimate.png', passive: RV + 'passive.png' }
+          : (prof.skillIcons || null);
+        const SK = [['basic', 'Đánh thường'], ['ultimate', 'Tuyệt kỹ'], ['passive', 'Nội tại']];
+        const idleStyle = `--vc-idle-h:${Number(prof.idleH || 72)};--vc-shift-u:${Number(prof.idleShiftU || 0)};--vc-shift-x-u:${Number(prof.idleShiftXU || 0)}`;
+        const src = portrait(c.id);
+        const sc = document.createElement('div');
+        sc.className = 'hsv-show bg-' + bgNow();
+        sc.innerHTML = `<div class="hsv-blur"></div>
+          <div class="hsv-pf">
+            <div class="hsv-glow"></div>
+            ${src ? `<div class="hsv-hero-host" style="${idleStyle}"><img class="hsv-hero hsv-hero-frame" src="${esc(src)}" alt=""></div>` : `<b class="hsv-hero hsv-hero-mono">${esc(c.name.charAt(0))}</b>`}
+            <div class="hsv-plq"><h3 style="--nf:${Math.min(1, 9 / Math.max(1, [...c.name].length)).toFixed(2)}">${esc(c.name)}</h3><p>${esc(title)}</p></div>
+            ${el ? `<span class="hsv-emb"><img src="${RV}element-${el[0]}.png" alt="${esc(el[1])}"></span><em class="hsv-emb-t">${esc(el[1])}</em>` : ''}
+            ${SK.map(([k, lb], i) => `<span class="hsv-sk s${i}">${art && art[k] ? `<img src="${esc(art[k])}" alt="">` : `<b>${lb.charAt(0)}</b>`}</span><em class="hsv-skt s${i}">${esc(skName(k) || lb)}</em>`).join('')}
+          </div>
+          <div class="hsv-tap">Chạm để tiếp tục</div>`;
+        box.append(sc);
+        // Owner 2026-11-04: tuong o san dinh phai SONG - chay idle va mo thoai cua tuong.
+        const stop = idlePlay(sc, c.id, src);
+        if (navigator.vibrate) navigator.vibrate([40, 30, 90]);
+        let ok = false;
+        T(() => { ok = true; }, 700);
+        sc.addEventListener('click', () => {
+          if (!ok) return;
+          sc.classList.add('out');
+          stop();
+          setTimeout(() => { sc.remove(); next(); }, 260);
+        });
+      };
+      next();
+    }
+    box.style.display = 'none';
+    const best = cards.some(c => c.k === 'g') ? 'g' : cards.some(c => c.k === 'p') ? 'p' : 'w';
+    const altar = window.HV_SUMMON_ALTAR;
+    try { altar?.mount(); } catch (_) {}
+    const go = () => { box.style.display = ''; T(dropAll, 120); };
+    if (altar && altar.charge) altar.charge(best).then(go, go); else go();
+  }
+
+  window.HV_SUMMON_REVEAL = { play };
+})();
+</script>
