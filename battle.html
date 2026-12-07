@@ -1547,6 +1547,9 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 <style id="qa-result-polish-v2">
 #integratedResultV6 .irv-hero-wrap{z-index:8!important;overflow:visible!important}#integratedResultV6 .irv-hero.run{opacity:1!important;visibility:visible!important;display:block!important}#integratedResultV6 .irv-actions{z-index:30!important;pointer-events:auto!important}#integratedResultV6 .irv-btn{pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
 </style>
+<style id="qa-result-touch-v4">
+#integratedResultV6.show,#integratedResultV6.show .irv-viewport{pointer-events:auto!important}#integratedResultV6 .irv-actions{z-index:99999!important;pointer-events:auto!important}#integratedResultV6 .irv-btn{position:relative!important;z-index:100000!important;pointer-events:auto!important;touch-action:manipulation!important;-webkit-user-select:none!important;user-select:none!important}
+</style>
 <!--HV_SLOT_HEAD_001:battle-visual-polish-v1-->
 <!--HV_SLOT_HEAD_002:battle-backgrounds-20-v1-->
 <!--HV_SLOT_HEAD_003:battle-phase1-trace-v1-->
@@ -3972,7 +3975,7 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
     if(key==="basicProjectile"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-78+(target.y-actor.y)*p;drawLucAnhAtlas(context,key,frame,x,y,300,206,{baseline:103,flip:actor.team===TEAM_ENEMY,alpha:.98});}
     else if(key==="basicImpact"&&target){drawLucAnhAtlas(context,key,frame,target.x,target.y,350,241,{baseline:120,screen:true,alpha:.96});}
     else if(key==="skill1Vfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER;units.filter(u=>u.team===enemyTeam).forEach(u=>drawLucAnhAtlas(context,key,frame,u.x,u.y,250,172,{baseline:86,screen:true,alpha:.92}));}
-    else if(key==="ultimateVfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(u=>u.team===enemyTeam),cx=slots.length?slots.reduce((a,u)=>a+u.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28),cy=slots.length?slots.reduce((a,u)=>a+u.y,0)/slots.length:WORLD.height*.52;const xs=slots.map(u=>u.x),ys=slots.map(u=>u.y),avgX=xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:cx,targetRight=avgX>=WORLD.width/2,halfX=targetRight?WORLD.width/2:0,halfW=WORLD.width/2,minY=ys.length?Math.min(...ys):cy-120,maxY=ys.length?Math.max(...ys):cy+120,fxCx=targetRight?WORLD.width*.75:WORLD.width*.25,rowYs=[Math.max(120,minY-95),(minY+maxY)/2,Math.min(WORLD.height-90,maxY+95)],fxW=Math.min(halfW*.96,760),fxH=Math.max(300,Math.min(390,(maxY-minY)*.72+250));context.save();context.beginPath();context.rect(halfX,0,halfW,WORLD.height);context.clip();for(const rowY of rowYs){drawLucAnhAtlas(context,key,frame,fxCx,rowY,fxW,fxH,{baseline:fxH/2,alpha:.98});}const pulse=.72+.18*Math.sin(p*Math.PI);context.globalCompositeOperation='source-over';for(const rowY of rowYs){const g=context.createRadialGradient(fxCx,rowY,45,fxCx,rowY,fxW*.48);g.addColorStop(0,'rgba(6,10,7,'+(.62*pulse)+')');g.addColorStop(.62,'rgba(14,25,17,'+(.40*pulse)+')');g.addColorStop(1,'rgba(3,7,4,0)');context.fillStyle=g;context.beginPath();context.ellipse(fxCx,rowY,fxW*.48,fxH*.40,0,0,Math.PI*2);context.fill();}context.restore();}
+    else if(key==="ultimateVfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(u=>u.team===enemyTeam),cx=slots.length?slots.reduce((a,u)=>a+u.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28),cy=slots.length?slots.reduce((a,u)=>a+u.y,0)/slots.length:WORLD.height*.52;const xs=slots.map(u=>u.x),ys=slots.map(u=>u.y),avgX=xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:cx,targetRight=avgX>=WORLD.width/2,halfX=targetRight?WORLD.width/2:0,halfW=WORLD.width/2,minY=ys.length?Math.min(...ys):cy-120,maxY=ys.length?Math.max(...ys):cy+120,fxCx=targetRight?WORLD.width*.66:WORLD.width*.34,rowYs=[Math.max(120,minY-95),(minY+maxY)/2,Math.min(WORLD.height-90,maxY+95)],fxW=Math.min(halfW*1.38,980),fxH=Math.max(320,Math.min(420,(maxY-minY)*.78+270));context.save();context.beginPath();context.rect(halfX,0,halfW,WORLD.height);context.clip();for(const rowY of rowYs){drawLucAnhAtlas(context,key,frame,fxCx,rowY,fxW,fxH,{baseline:fxH/2,alpha:.98});}const pulse=.72+.18*Math.sin(p*Math.PI);context.globalCompositeOperation='source-over';for(const rowY of rowYs){const g=context.createRadialGradient(fxCx,rowY,45,fxCx,rowY,fxW*.48);g.addColorStop(0,'rgba(6,10,7,'+(.62*pulse)+')');g.addColorStop(.62,'rgba(14,25,17,'+(.40*pulse)+')');g.addColorStop(1,'rgba(3,7,4,0)');context.fillStyle=g;context.beginPath();context.ellipse(fxCx,rowY,fxW*.48,fxH*.40,0,0,Math.PI*2);context.fill();}context.restore();}
     return true;});}
 
   // TKT-0139 — Linh Đồng authored RGBA atlas. Isolated character vs VFX/SFX.
@@ -9013,6 +9016,42 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
 </script>
 <script id="qa-result-actions-v2">
 (()=>{if(window.__qaResultActionsV2)return;window.__qaResultActionsV2=true;const handle=(ev)=>{const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation?.();const a=b.dataset.resultAction;if(a==='confirm'){if(typeof EMBEDDED!=='undefined'&&EMBEDDED){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG?.sessionId||'',target:'campaign'}},'*');}catch(_e){}}else try{continueFromBattleResult();}catch(_e){}return;}if(a==='next'){try{if(typeof EMBEDDED!=='undefined'&&EMBEDDED){state.resultPublished=false;publishBattleResult();window.__hideIntegratedResultV6?.();}else continueFromBattleResult();}catch(_e){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG?.sessionId||'',target:'campaign'}},'*');}catch(_e2){}}return;}if(a==='back'){try{if(typeof EMBEDDED!=='undefined'&&EMBEDDED)parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG?.sessionId||'',target:'campaign'}},'*');else nav('campaign');}catch(_e){}}};document.addEventListener('click',handle,true);document.addEventListener('touchend',handle,{capture:true,passive:false});})();
+</script>
+<script id="qa-result-actions-v4">
+(()=>{
+ let last=0;
+ const embeddedByUrl=new URLSearchParams(location.search).get('embedded')==='1';
+ const sessionIdByUrl=new URLSearchParams(location.search).get('session')||'';
+ const postCampaign=()=>{try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e){}};
+
+ const act=(ev)=>{
+   const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]'); if(!b)return;
+   const now=Date.now(); if(now-last<450)return; last=now;
+   ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation?.();
+   b.style.transform='translateY(2px)'; setTimeout(()=>{if(b)b.style.transform='';},120);
+   const a=b.dataset.resultAction;
+   if(a==='confirm'){
+     try{if(embeddedByUrl){parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');return;}}catch(_e){}
+     try{continueFromBattleResult();}catch(_e){}
+     return;
+   }
+   if(a==='next'){
+     try{
+       if(embeddedByUrl){state.resultPublished=false;publishBattleResult();return;}
+       continueFromBattleResult();
+     }catch(_e){
+       try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e2){}
+     }
+     return;
+   }
+   if(a==='back'){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e){}}
+ };
+ document.addEventListener('pointerdown',act,true);
+ document.addEventListener('pointerup',act,true);
+ document.addEventListener('click',act,true);
+ document.addEventListener('touchstart',act,{capture:true,passive:false});
+ document.addEventListener('touchend',act,{capture:true,passive:false});
+})();
 </script>
 </body>
 </html>
