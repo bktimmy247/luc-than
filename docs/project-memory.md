@@ -1077,3 +1077,17 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Tiến độ **44/179**. Bài học: owner pure-injection có test đọc file + assertion chain-wiring vẫn
   fold được bằng fragment + tombstone comment (giữ file); nhưng block bị owner SAU sửa non-idempotent
   thì không trích dist cuối được (summon-runtime).
+
+## 2026-12-08 — S6-coupled-14: fold batch 2 (3 runtime thuần injection, #46–#48)
+
+- hero-roster-phase-a-v4, hub-responsive-visibility-v1, preview-journey-unlock-v1: pure injection,
+  mỗi id đúng 1 lần trong dist, không owner khác chạm. Trích dist → fragment src/ui/folded/, install
+  đúng vị trí chain cũ (installFoldedFragment). GIỮ file owner unimported + tombstone comment ghi
+  đúng `<owner>.mjs` → assertion chain-wiring/order vẫn khớp, 0 test sửa. Source index.html không đổi.
+- Dist byte-identical (3397 file); guardrails ×2 38/38; full test 19 fail = clean main (0 NEW);
+  mojibake không tăng. Tiến độ **47/179**.
+- Đã đánh giá nhóm còn lại: transaction/save-contract là canonical rewriter (nhiều owner sau anchor
+  vào output) → defer; meta-rng/return-context/opening-loop/settlement-navigation là source-anchor
+  coupled (opening-loop phụ thuộc battleMarker của settlement-nav; settlement-nav mở khoá trio
+  result-screen) → fold theo nhóm; hunt/daily/skill-kit/qa-full-access/defeat-exit/turn-pacing trộn
+  injection + anchor coupled với owner lân cận → defer. summon-runtime vẫn keep (showcase marker).

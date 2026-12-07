@@ -631,3 +631,32 @@ the owner's PRE-scanner output (run owner in isolation), not final-dist extracti
 `src/ui/*` and `src/domain/*` source files kept (tests import them; fragments authoritative).
 Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
 Progress: **44 / 179** folded; 135 remain.
+
+## Status after S6-coupled-14 (batch 2: 3 more pure-injection owners folded)
+
+Same fragment + tombstone pattern as S6-coupled-13. Each id appears exactly once in dist, no
+other owner touches it, concept fragments contain none → remove/guard injections were no-ops.
+Owner files KEPT unimported; source index.html UNCHANGED; tombstone comments name each
+`<owner>.mjs` so chain-wiring/order assertions still match (0 test edits).
+
+| # | script | fragments |
+|---|---|---|
+| 46 | `hero-roster-phase-a-v4.mjs` | head phase-a-v4-css + state-v1-css; body state-v1-js |
+| 47 | `hub-responsive-visibility-v1.mjs` | head responsive-visibility-v3; body main-quest-removal-v2 |
+| 48 | `preview-journey-unlock-v1.mjs` | body preview-unlock-js |
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **47 / 179** folded; 132 remain.
+
+### Remaining candidates assessed this slice (KEEP-IN-CHAIN / deferred)
+- `transaction-contract-v1`, `save-contract-v1`: canonical rewriters of levelUpHero/claimQuest/
+  claimMail/forge regions and loadSave/persist/migrateSave; many later owners anchor on their
+  output. Pre-applying to source risks earlier-owner anchors. Defer to a dedicated canonical slice.
+- `meta-rng-seed-v1/v2`, `return-context-v1`, `opening-loop-v1`, `settlement-navigation-v1`:
+  source-anchor owners (doSummon/rollTier sites, navTo/showScreen/renderHeroDetail, levelUpHero
+  module insert, postMessage protocol). opening-loop depends on settlement-navigation's injected
+  battleMarker; settlement-navigation unlocks the result-screen trio. Coupled — fold as a group.
+- `hunt-runtime-v1`, `daily-runtime-v1`, `skill-kit-runtime-v1`, `qa-full-access-v1`,
+  `battle-defeat-exit-v1`, `battle-turn-pacing-v1`: mixed injection + source-anchor edits coupled
+  to neighbouring owners (drawUnit/TIMING/progression anchors). Defer.
+- `summon-runtime-v1`: block modified non-idempotently by summon-showcase-assets (see S6-coupled-13).
