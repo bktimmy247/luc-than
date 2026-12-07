@@ -323,3 +323,29 @@ Skipped, with reason:
 Progress: **16 / 179** folded (3 S6a, 3 S6c, 4 S6d, 3 S6e, 3 S6f); 163 remain.
 Test source update: `official-roster-12.test.mjs` reads the post-v4 QA gate line
 `const roster12Mode = allowQa && qaParam === "roster12"` (same contract).
+
+## Status after S6g
+
+Folded in build order (exact output inlined, import removed, dist sha256 unchanged):
+
+| # | script | target | note |
+|---|---|---|---|
+| 18 | `luc-anh-spatial-pipeline-v1.mjs` | battle.html | anchor-based spatial metadata + VFX anchors |
+| 19 | `luc-anh-local-speed-v1.mjs` | battle.html | x1/x2/x3 playback rate + authored timing |
+| 20 | `skill-atlas-registry-v1.mjs` | battle.html | frozen 15-skill / 5-hero registry |
+| 21 | `battle-visual-polish-v1.mjs` | battle.html | slot HEAD_001 retired; floater clamp + chapter map |
+| 22 | `battle-backgrounds-20-v1.mjs` | battle.html | slot HEAD_002 retired |
+
+Tests updated to read the folded output (same contracts): `battle-floater-viewport`, `battle-hit-feedback-build`
+(uses `dist/battle.html`, no longer re-runs the retired installer).
+
+Skipped, with reason:
+
+| script | reason |
+|---|---|
+| `skill-atlas-runtime-v1.mjs` | appends `<style>` at shared `</head>` from build step 16; no slot for it (cannot be placed before the already-inlined bvp block) |
+| `star-success-fx.mjs` | body append still behind unfolded body owners (`meta-rng-seed-v1/v2`, `hero-roster-phase-a-v4`, `hero-detail-tabs`) |
+| `combat-domain-3q-adapter-v1.mjs` | hard, not attempted in this slice |
+
+Progress: **21 / 179** folded (3 S6a, 3 S6c, 4 S6d, 3 S6e, 3 S6f, 5 S6g); 158 remain.
+Remaining battle head slots: HEAD_003 `battle-phase1-trace-v1`, HEAD_004 `splus-runtime-v1`.

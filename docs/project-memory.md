@@ -843,3 +843,12 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   `luc-anh-spatial-pipeline` (foldable nhưng hết budget build).
 - Test source: `official-roster-12` đọc dòng QA gate hậu-v4 (`allowQa && qaParam === "roster12"`), contract không đổi.
 - Tiến độ **16/179**. Verify: guardrails ×2 = 38/38; full test do CI chạy.
+
+## 2026-12-07 — S6g: fold 5 script battle theo thứ tự build (branch `refactor/s6g-fold-next`)
+
+- Fold: `luc-anh-spatial-pipeline`, `luc-anh-local-speed`, `skill-atlas-registry`, `battle-visual-polish-v1`
+  (nghỉ slot HEAD_001), `battle-backgrounds-20-v1` (nghỉ slot HEAD_002). Dist sha256 từng file giống hệt baseline.
+- Test source cập nhật theo output đã fold (cùng contract): `battle-floater-viewport`, `battle-hit-feedback-build`.
+- Skip: `skill-atlas-runtime` (append `</head>` không có slot, không chen trước block bvp), `star-success-fx` (body chain),
+  `combat-domain-3q-adapter` (hard).
+- Tiến độ **21/179**. Verify: guardrails ×2 = 38/38; full test do CI chạy.
