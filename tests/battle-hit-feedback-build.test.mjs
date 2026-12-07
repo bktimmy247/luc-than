@@ -8,7 +8,6 @@ test('shared installer replaces the real legacy floater and shadow owners once; 
   try{
     mkdirSync(join(dir,'dist'));
     writeFileSync(join(dir,'dist/battle.html'),readFileSync('battle.html'));
-    execFileSync(process.execPath,[resolve('scripts/battle-visual-polish-v1.mjs')],{cwd:dir});
     // Minimal staging of the existing defeat visibility guard for an installer
     // unit test. This is NOT a replacement full build or playable game fixture.
     let html=readFileSync(join(dir,'dist/battle.html'),'utf8').replace('  function drawUnit(context, unit, time) {',
