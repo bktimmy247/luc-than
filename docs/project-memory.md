@@ -816,3 +816,11 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   đã viết lại; fold ios trước thì `luc-anh` mất anchor và build throw. Đã ghi lý do vào inventory.
 - Tiến độ: **6/179** đã fold. Verify: guardrails ×2 = 38/38; full test 0 tên mới; mojibake không đổi.
 
+## 2026-12-07 — S6d: fold 4 script tiếp theo (branch `refactor/s6d-fold-next`)
+
+- Fold `runtime-safety-hotfix`, `bgm-runtime-patch`, `ios-audio-unlock-patch`, `result-audio-runtime-v1`.
+  Mỗi script: chạy trên bản copy source trong `_s6/foldroot`, chép output về, xoá import, rebuild,
+  so sha256 3.397 file → identical.
+- `ios-audio-unlock-patch` giờ fold được vì `luc-anh-runtime-patch` đã inline ở S6c (đúng thứ tự build).
+- Tiến độ **10/179**. Verify: guardrails ×2 = 38/38; dist identical; full test do CI chạy.
+
