@@ -441,3 +441,13 @@ must migrate first). Anchor-coupled battle scripts stay keep-in-chain until fold
 
 Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
 Progress: **25 / 179** folded; 154 remain. Next: `hub-icon-alpha-hotfix-v1` (same shape, no test refs).
+
+## Status after S6-coupled-3 (hub-icon-alpha-hotfix)
+
+| # | script | target | note |
+|---|---|---|---|
+| 26 | `hub-icon-alpha-hotfix-v1.mjs` | index.html | 1049 B static head append; fragment `src/ui/folded/hub-icon-alpha-hotfix-v1-head.html`; `installFoldedFragment` at the old import position (after `hub-responsive-visibility-v1`); slot HEAD_013 retired; no anchors, no test refs |
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **26 / 179** folded; 153 remain. Next: `core-screen-polish-v1`, `hub-main-city-art-v1`
+(tests import owner functions -> migrate tests or keep owner file unimported, S6c pattern).

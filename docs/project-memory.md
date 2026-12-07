@@ -938,3 +938,13 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Dist byte-identical (3397 file, sha256 từng file); guardrails ×2 = 38/38; full test 19 baseline,
   0 NEW; mojibake sạch.
 - Tiến độ **25/179**. Ứng viên tiếp: `hub-icon-alpha-hotfix-v1` (cùng dạng, không test refs).
+
+## 2026-12-08 — S6-coupled-3: fold hub-icon-alpha-hotfix-v1 (branch `refactor/s6-coupled-folds`)
+
+- Fold **#26 `hub-icon-alpha-hotfix-v1`**: style 1049 B trích từ dist, commit thành
+  `src/ui/folded/hub-icon-alpha-hotfix-v1-head.html`; `installFoldedFragment` tại vị trí import cũ
+  (sau `hub-responsive-visibility-v1`). Xoá owner; nghỉ slot HEAD_013. Không anchor, không test refs.
+- Dist byte-identical (3397 file); guardrails ×2 = 38/38; full test 19 fail = clean main (0 NEW);
+  mojibake sạch.
+- Tiến độ **26/179**. Ứng viên tiếp: `core-screen-polish-v1`, `hub-main-city-art-v1`
+  (tests import hàm từ owner → migrate test hoặc giữ file owner không import, pattern S6c).

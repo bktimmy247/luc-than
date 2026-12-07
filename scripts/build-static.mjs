@@ -95,7 +95,8 @@ await import('./qa-full-access-v1.mjs');
 // S6-coupled: hub-dock-tray-v1 folded (static head append, no anchors, no test refs).
 installFoldedFragment(root, { fragment: 'hub-dock-tray-v1-head.html', id: 'hv-hub-dock-tray-v1', at: 'head' });
 await import('./hub-responsive-visibility-v1.mjs');
-await import('./hub-icon-alpha-hotfix-v1.mjs');
+// S6-coupled: hub-icon-alpha-hotfix-v1 folded (static head append, no anchors, no test refs).
+installFoldedFragment(root, { fragment: 'hub-icon-alpha-hotfix-v1-head.html', id: 'hv-hub-icon-alpha-hotfix-v1', at: 'head' });
 await import('./battle-responsive-luc-anh-audio-v1.mjs');
 await import('./battle-phase1-trace-v1.mjs');
 const { buildSplusRuntime } = await import('./splus-runtime-v1.mjs');
