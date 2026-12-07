@@ -2211,18 +2211,45 @@ window.addEventListener('resize',()=>{ if(ST.screen==='story')sizeVnStars(); });
 /* boot */
 /* ===================== SHELL (router + màn hình) ===================== */
 const SCREENS={hub:'hubScreen',journey:'journeyScreen',campaign:'campaignScreen',expedition:'expeditionScreen',team:'teamScreen',heroes:'heroesScreen',heroDetail:'heroDetailScreen',daily:'dailyScreen',summon:'summonScreen',tower:'towerScreen',jobs:'jobsScreen',shop:'shopScreen',arena:'arenaScreen',hunt:'huntScreen',festival:'festivalScreen',forge:'forgeScreen',bag:'bagScreen',mail:'mailScreen',chat:'chatScreen',guild:'guildScreen',clan:'clanScreen',friends:'friendsScreen',net:'netScreen',vault:'vaultScreen',story:'storyScreen',end:'endScreen'};
-const BGM_TRACKS=Object.freeze({maincity:'assets/audio/bgm-lac-than-hub.mp3',combat:'assets/audio/bgm-combat.mp3',challenge:'assets/audio/bgm-challenge.mp3'});
+const BGM_TRACKS=Object.freeze({maincity:'assets/audio/bgm-hub-new.mp3',hero:'assets/audio/bgm-hero-new.mp3',combat:'assets/audio/bgm-combat-new.mp3',challenge:'assets/audio/bgm-challenge-new.mp3'});const BGM_FALLBACKS=Object.freeze({maincity:'assets/audio/bgm-lac-than-hub.mp3',hero:'assets/audio/bgm_sanh.mp3',combat:'assets/audio/bgm-combat.mp3',challenge:'assets/audio/bgm-challenge.mp3'});
 const bgmPlayer=new Audio(); bgmPlayer.loop=true; bgmPlayer.preload='auto'; bgmPlayer.volume=0.34;
 let bgmTrack=''; let bgmUnlocked=false;
+let bgmRequest=0,bgmFallbackVolume=null,bgmFallbackBase=.34;
 function playBgm(track){
-  const src=BGM_TRACKS[track]||BGM_TRACKS.maincity;
-  if(bgmTrack!==src){ bgmTrack=src; bgmPlayer.src=src; bgmPlayer.currentTime=0; }
-  bgmPlayer.play().then(()=>{ bgmUnlocked=true; }).catch(()=>{});
+  const key=BGM_TRACKS[track]?track:'maincity';
+  const src=BGM_TRACKS[key];
+  const fallback=BGM_FALLBACKS[key]||BGM_FALLBACKS.maincity;
+  const request=++bgmRequest;
+  window.__HV_BGM_TRACK_KEY=key;
+  const bus=window.HonVietAudio;
+  const mixGain=key==='combat'?.25:1;
+  if(bgmFallbackVolume===null||bgmPlayer.volume!==bgmFallbackVolume)bgmFallbackBase=bgmPlayer.volume;
+  if(bus?.context?.()&&bus.playMusic){
+    // Every screen uses the device unlocked by the first gesture. Keep the
+    // compatibility player for profile volume and unsupported-browser fallback.
+    bgmPlayer.pause();bgmTrack=src;
+    const options={loop:true,volume:bgmFallbackBase,mixGain,category:'bgm',fadeMs:260,fallback};
+    return bus.playMusic(src,options).then(played=>{
+      if(request!==bgmRequest)return false;
+      if(played){bgmTrack=bus.music()?.url||src;bgmUnlocked=true;return true;}
+      // A locked context retains the screen request, including its fallback.
+      return false;
+    }).catch(()=>false);
+  }
+  bgmPlayer.volume=bgmFallbackBase*mixGain;bgmFallbackVolume=bgmPlayer.volume;
+  if(bgmTrack!==src){bgmTrack=src;bgmPlayer.src=src;bgmPlayer.currentTime=0;}
+  bgmPlayer.onerror=()=>{
+    if(request===bgmRequest&&fallback&&fallback!==src){
+      bgmTrack=fallback;bgmPlayer.src=fallback;bgmPlayer.currentTime=0;
+      bgmPlayer.play().then(()=>{bgmUnlocked=true;}).catch(()=>{});
+    }
+  };
+  return bgmPlayer.play().then(()=>{bgmUnlocked=true;return true;}).catch(()=>false);
 }
-function desiredBgm(name){ if(name==='battle')return 'combat'; if(['tower','expedition','campaign','journey'].includes(name))return 'challenge'; return 'maincity'; }
+function desiredBgm(name){ if(name==='battle')return 'combat'; if(['heroes','heroDetail'].includes(name))return 'hero'; if(['tower','expedition','campaign','journey'].includes(name))return 'challenge'; return 'maincity'; }
 function unlockBgm(){ if(!bgmUnlocked) playBgm(desiredBgm(ST.screen)); }
 ['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,unlockBgm,{once:true,passive:true}));
-window.__MG_BGM={player:bgmPlayer,tracks:BGM_TRACKS,play:playBgm};
+window.__MG_BGM={player:bgmPlayer,tracks:BGM_TRACKS,play:playBgm};window.__HV_BGM_RETRY=()=>playBgm(window.__HV_BGM_TRACK_KEY||desiredBgm(ST.screen));
 function showScreen(name){ for(const k in SCREENS){ const el=document.getElementById(SCREENS[k]); if(el) el.style.display=(k===name?'block':'none'); } document.getElementById('progToast')?.classList.remove('show'); if(name==='heroes'&&typeof renderHeroes==='function') renderHeroes(); ST.screen=name; playBgm(desiredBgm(name)); }
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
 function rewardIcon(label){ const x=String(label||''); if(x.includes('💎')||/ngọc/i.test(x))return '💎'; if(x.includes('🪙')||/vàng/i.test(x))return '🪙'; if(x.includes('⚡'))return '⚡'; if(x.includes('mảnh')||x.includes('🧩'))return '🧩'; if(/tướng|gia nhập/i.test(x))return '✦'; return '🎁'; }
