@@ -37,7 +37,7 @@ const ambientFireflies = Array.from({ length: 24 }, (_, index) => ({}));
 let lastFrame = performance.now();
 function resizeCanvas() {
     const rect = dom.viewport.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 3);
+    const dpr = Math.min(devicePixelRatio || 1, hvRenderScaleCap());
     const width = Math.max(1, Math.round(rect.width));
     const height = Math.max(1, Math.round(rect.height));
 }
@@ -179,7 +179,7 @@ const qaApi={getPoseAtlasStatus: () => Object.fromEntries(Object.entries(POSE_AT
   assert.match(patched,/__HV_BATTLE_LOW_MEMORY/);
   assert.match(patched,/__HV_BATTLE_MAX_BACKING_PIXELS=3200000/);
   assert.match(patched,/Math\.sqrt\(__HV_BATTLE_MAX_BACKING_PIXELS\/Math\.max\(1,width\*height\)\)/);
-  assert.match(patched,/Math\.min\(devicePixelRatio \|\| 1,__HV_BATTLE_LOW_MEMORY\?Math\.min\(3,__hvPixelDpr\):3\)/);
+  assert.match(patched,/Math\.min\(devicePixelRatio \|\| 1,__hvCap,__HV_BATTLE_LOW_MEMORY\?__hvPixelDpr:__hvCap\)/);
   assert.match(patched,/__hvBattlePaintAt/);
   assert.match(patched,/1000\/30/);
   assert.doesNotMatch(patched,/mobile-v1\//);
