@@ -374,3 +374,35 @@ Skipped, with reason:
 | `combat-domain-3q-adapter-v1.mjs` | hard, not attempted |
 
 Progress: **23 / 179** folded (3 S6a, 3 S6c, 4 S6d, 3 S6e, 3 S6f, 5 S6g, 2 S6h); 156 remain.
+
+## Status after S6i (investigation slice — 0 new folds)
+
+The remaining battle scripts are anchor-coupled: applying one late owner early removes text that a
+*later* owner still matches, so the build throws or dist drifts. Verified by trial on this branch
+(each attempt was reverted; dist stayed identical to main):
+
+- `dinh-loi-retina-portrait-v1` folds cleanly alone, but removes the `paintHero` anchor that
+  `integrated-mvp-portrait-v1` (later) rewrites → that block silently disappears from dist.
+- `battle-phase1-trace-v1` appends at `</head>`; earlier still-in-chain head owners then insert *after*
+  it, so the initializer lands before `hon-viet-supplied-sfx` instead of after it.
+- `splus-runtime-v1` must run after `combat-domain-3q-adapter-v1`; inlined early it supplies 0 of the
+  2 `Math.random` sites that adapter requires.
+- `custom-alpha-runtime`, `compact-damage-floaters-v1`, `battle-vfx-direction-v1`,
+  `versioned-basic-dispatch-v1` fold individually but break `legacy-fixed-vfx-v1` anchors later in the chain.
+
+### Marked keep-in-chain (with reason)
+
+| script | reason |
+|---|---|
+| `dinh-loi-mobile-atlas-v1` | scans atlases produced by later asset steps; early fold emits `{}` |
+| `ios-atlas-budget-v1` | raises budget from a value set by earlier late-stage patches (64→144 MB) |
+| `authored-vfx-clock-v1` | anchor `if(elapsed<0||elapsed>=fx.duration)return false;` not unique pre-fold |
+| `skill-atlas-runtime-v1` | appends `<style>` at shared `</head>`; needs an ordered slot before the bvp block |
+| `battle-phase1-trace-v1` | head append ordering (see above); slot HEAD_003 alone is not enough |
+| `splus-runtime-v1` | must run after `combat-domain-3q-adapter-v1`; slot HEAD_004 alone is not enough |
+| `dinh-loi-retina-portrait-v1` | its output feeds `integrated-mvp-portrait-v1` anchors; fold both together in a later slice |
+| `custom-alpha-runtime`, `compact-damage-floaters-v1`, `battle-vfx-direction-v1`, `versioned-basic-dispatch-v1` | their input anchors overlap `legacy-fixed-vfx-v1`; fold as one group later |
+
+Progress unchanged: **23 / 179** folded; 156 remain. Keep-in-chain explicitly marked: **10**.
+Next viable approach: fold these as *coupled groups* (script + its later consumer) in a single PR,
+or migrate the consumer to a unique idempotent marker first (same fix that unblocked S6b).
