@@ -7094,6 +7094,7 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
     state.mode = "result";
     state.locked = true;
     state.result = winner;
+    if(EMBEDDED)parent.postMessage({source:'hon-viet-battle',type:'battle-result-audio',payload:{sessionId:EMBED_CONFIG.sessionId||'',victory:winner===TEAM_PLAYER}},'*');
     state.currentId = null;
     clearTargets();
     updateActorHud(null);
