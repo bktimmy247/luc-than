@@ -23,8 +23,8 @@ export function patchCustomAlphaRuntime(source, table) {
        '    context.save();\n    {const k=defeated?"fall":hurt?"hit":skill1?"skill1":ultimate?"ultimate":attacking?"attack":"idle",f=CUSTOM_ALPHA["ong-pho"][k];context.translate(0,42);context.scale(f,f);context.translate(0,-42);}\n    context.shadowColor = "rgba(246,203,112,.28)";','ong-pho');
   once('function drawThayMoAuthoredCell(context,image,frame,cols,strideW,strideH,pad,cellW,cellH,drawH=348){',
        'function drawThayMoAuthoredCell(context,image,frame,cols,strideW,strideH,pad,cellW,cellH,drawH=348,key="idle"){','thay-signature');
-  once('    context.drawImage(image,sx,sy,cellW,cellH,-drawW*.5,-drawH+28,drawW,drawH);\n    return true;\n  }\n  function drawThayMoAuthoredHero',
-       '    const f=CUSTOM_ALPHA["thay-mo"][key];context.save();context.translate(0,28);context.scale(f,f);context.translate(0,-28);\n    context.drawImage(image,sx,sy,cellW,cellH,-drawW*.5,-drawH+28,drawW,drawH);context.restore();\n    return true;\n  }\n  function drawThayMoAuthoredHero','thay-cell');
+  once('    if(cell)context.drawImage(cell,-drawW*.5,-drawH+28,drawW,drawH);\n    else context.drawImage(image,sx,sy,cellW,cellH,-drawW*.5,-drawH+28,drawW,drawH);\n    return true;\n  }\n  function drawThayMoAuthoredHero',
+       '    const f=CUSTOM_ALPHA["thay-mo"][key];context.save();context.translate(0,28);context.scale(f,f);context.translate(0,-28);\n    if(cell)context.drawImage(cell,-drawW*.5,-drawH+28,drawW,drawH);\n    else context.drawImage(image,sx,sy,cellW,cellH,-drawW*.5,-drawH+28,drawW,drawH);context.restore();\n    return true;\n  }\n  function drawThayMoAuthoredHero','thay-cell');
   once('return drawThayMoAuthoredCell(context,image,frame,6,480,440,0,480,440);',
        'return drawThayMoAuthoredCell(context,image,frame,6,480,440,0,480,440,348,dead?"fall-die":"run");','thay-run-fall');
   for(const [prefix,key] of [['THAY_MO_HIT','hit'],['THAY_MO_ULTIMATE_CAST','ultimate'],['THAY_MO_SKILL1_CAST','basic'],['THAY_MO_IDLE','idle']]){
