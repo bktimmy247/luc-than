@@ -493,3 +493,13 @@ Progress: **28 / 179** folded; 151 remain.
 Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
 injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
 Progress: **29 / 179** folded; 150 remain.
+
+## Status after S6-coupled-7 (campaign-map-v1.mjs)
+
+| # | script | target | note |
+|---|---|---|---|
+| 30 | `campaign-map-v1.mjs` | index.html | campaign-map css/js -> head+body fragments; runtime order after lore preserved; slots HEAD_064 + BODY_051 retired |
+
+Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
+injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
+Progress: **30 / 179** folded; 149 remain.

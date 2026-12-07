@@ -181,7 +181,9 @@ await import('./lanes/tkt-0083-profile.mjs');
 // WAVE-S 2026-09-13 TKT-0108 An Bá Đạo lore — Chinh chiến sáu ấn. Keep AFTER profile.
 await import('./lanes/tkt-0108-lore.mjs');
 // 09/11 Chiến Dịch · Giang Hồ Đồ (Mẫu B). Keep AFTER lore.
-await import('./campaign-map-v1.mjs');
+// S6-coupled: campaign-map-v1.mjs folded (static head+body appends; runtime order after lore preserved).
+installFoldedFragment(root, { fragment: 'campaign-map-v1-head.html', id: 'hv-campmap-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'campaign-map-v1-body.html', id: 'hv-campmap-js', at: 'body' });
 
 // WAVE-S 2026-09-13 TKT-0109 Bách Bảo Rương Kiếm Thế. Keep AFTER lore.
 await import('./lanes/tkt-0109-bbr.mjs');

@@ -976,3 +976,10 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   `installFoldedFragment` tại vị trí import cũ; xoá owner.
 - Dist byte-identical (3397 file); guardrails ×2 = 38/38; full test 19 fail = clean main (0 NEW);
   mojibake không tăng. Tiến độ **29/179**.
+
+## 2026-12-08 — S6-coupled-7: fold campaign-map-v1.mjs (#30/179)
+
+- Fold **#30 `campaign-map-v1.mjs`**: campaign-map css/js -> head+body fragments; runtime order after lore preserved; slots HEAD_064 + BODY_051 retired. Append tĩnh, không anchor, không consumer;
+  `installFoldedFragment` tại vị trí import cũ; xoá owner.
+- Dist byte-identical (3397 file); guardrails ×2 = 38/38; full test 19 fail = clean main (0 NEW);
+  mojibake không tăng. Tiến độ **30/179**.
