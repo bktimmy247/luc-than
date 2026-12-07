@@ -571,3 +571,30 @@ Progress: **34 / 179** folded; 145 remain.
 
 Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
 Progress: **35 / 179** folded; 144 remain.
+
+## Status after S6-coupled-12 attempt (combat-domain-3q-adapter: KEEP-IN-CHAIN, fold reverted)
+
+**KEEP-IN-CHAIN `combat-domain-3q-adapter-v1.mjs`** — careful attempt made and reverted:
+- Probe: owner runs cleanly on PURE SOURCE copies (all occurrence checks, Math.random===2 residue,
+  marker verifications pass; battle +79418 B, index +119 B). Pre-applied output to source, removed
+  from chain, kept owner file unimported (5 tests read/execute it), migrated the combat-observation
+  source-purity assertion. Build OK, **dist byte-identical (3397 files)**, guardrails ×2 38/38.
+- BUT full tests: **13 NEW failures** in two VM-fixture files that reconstruct the PRE-3q source state:
+  - `thay-mo-basic-row-damage.test.mjs` (10): its fixture executes only the owner's two guarded
+    adapter fragments, NOT the trailing seeded-RNG-site loop. Extracted adapter bodies from the
+    folded source call `__hvRuleRandom3qAdapter`/`__hvPresentationRandom3qAdapter`, which the fixture
+    env lacks (ReferenceError). Migratable with deterministic RNG stubs (env.Math.random is already
+    stubbed to .1 — the adapters must return .1 to preserve fixture semantics).
+  - `thay-mo-rage-rotation.test.mjs` (3): harness slices `resolveAction`/`gainEnergy` by PUBLIC fn
+    name; folded source has wrapper + renamed-adapter layout, so the slices are unbalanced
+    (SyntaxError). Requires extraction-boundary rewrite (adapter names) + observation-module stubs.
+- Migration = rewriting both harnesses with fixture-level verification — a dedicated slice.
+  Until then the whole mixed/3q group stays KEEP-IN-CHAIN (`battle-living-targets-v1`,
+  `mixed-combat-healing-v1`, `mixed-status-tick-v1`, `mixed-stat-modifiers-v1`,
+  `mixed-damage-settlement-v1`, `legacy-authored-readiness-v1`): their `__hv*3qAdapter` anchors
+  exist only in build-time output while 3q remains in the chain.
+- Also KEEP: `battle-formation-targeting-v1` (performAction anchor needs canonical runtime owners),
+  `campaign-chapter-settlement-v1` (result-screen-contract trio), `campaign-fixed-slots-v1` (guard),
+  `detail-idle-target-v1` (runs last on canonical rewrites), `battle-enemy-cell-cleanup-v1` (sharp asset).
+
+Progress remains **35 / 179** folded; 144 remain.

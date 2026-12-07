@@ -1038,3 +1038,22 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Dist byte-identical (3397 file, sha256 từng file); guardrails ×2 = 38/38; full test 19 fail =
   clean main (0 NEW); mojibake không tăng.
 - Tiến độ **35/179**.
+
+## 2026-12-08 — S6-coupled-12 attempt: 3q-adapter fold REVERTED — KEEP-IN-CHAIN (lý do chính xác)
+
+- Thử fold `combat-domain-3q-adapter-v1`: probe trên SOURCE thuần PASS; pre-apply output vào source
+  battle.html/index.html, bỏ chain, giữ owner file unimported, migrate assertion combat-observation.
+  Build OK, dist byte-identical (3397 file), guardrails ×2 38/38.
+- **13 NEW test failures** → revert. Hai VM fixture tái tạo trạng thái source PRE-3q:
+  - `thay-mo-basic-row-damage` (10): fixture chỉ chạy 2 guarded adapter fragments, KHÔNG chạy vòng
+    seeded-RNG-site cuối owner → adapter body trong source folded gọi
+    `__hvRuleRandom3qAdapter`/`__hvPresentationRandom3qAdapter` thiếu trong env (ReferenceError).
+    Fix: stub 2 adapter trả .1 (khớp env.Math.random stub .1).
+  - `thay-mo-rage-rotation` (3): harness slice `resolveAction`/`gainEnergy` theo tên PUBLIC; source
+    folded có wrapper + adapter đổi tên → slice mất cân bằng brace (SyntaxError). Fix: đổi boundary
+    extraction sang tên adapter + stub observation modules.
+- Migration = viết lại 2 harness, cần slice riêng verify từng fixture. Nhóm mixed/3q
+  (living-targets, mixed-healing, mixed-status-tick, mixed-stat-modifiers, mixed-damage-settlement,
+  legacy-authored-readiness) tiếp tục KEEP-IN-CHAIN vì anchor __hv*3qAdapter chỉ có ở build-time.
+- Tiến độ giữ **35/179**. Kế hoạch slice sau: rewrite 2 harness (stubs RNG + adapter extraction),
+  probe lại, fold 3q + mixed pair trong một slice đủ thời gian.
