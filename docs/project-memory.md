@@ -861,3 +861,11 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   (order-dependent 64MB vs 144MB), `authored-vfx-clock` (anchor không còn duy nhất), `skill-atlas-runtime` (cần slot),
   `star-success-fx` (body chain), `combat-domain-3q` (hard).
 - Tiến độ **23/179**. Verify: guardrails ×2 = 38/38; full test do CI chạy.
+
+## 2026-12-07 — S6i: điều tra nhóm battle còn lại, 0 fold (branch `refactor/s6i-fold-next`)
+
+- Thử từng script và revert: nhóm battle còn lại dính anchor với owner chạy sau, fold sớm làm mất anchor
+  (`dinh-loi-retina-portrait` ↔ `integrated-mvp-portrait`), sai thứ tự head (`battle-phase1-trace`),
+  thiếu site cho `combat-domain-3q-adapter` (`splus-runtime`), hoặc phá `legacy-fixed-vfx` (4 script cuối).
+- Đánh dấu **keep-in-chain 10 script** kèm lý do trong inventory; dist giữ nguyên, không fold mới.
+- Tiến độ **23/179**. Hướng tiếp: fold theo cặp script+consumer, hoặc đổi consumer sang marker idempotent trước.
