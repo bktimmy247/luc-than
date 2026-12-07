@@ -46,14 +46,15 @@ export function patchBattleMobilePressure(input,variants={}){
   const view = { width: 1, height: 1, scale: 1, offsetX: 0, offsetY: 0, dpr: 1 };`,'low-memory profile');
   html=replaceOne(html,'const ambientFireflies = Array.from({ length: 24 }, (_, index) => ({','const ambientFireflies = Array.from({ length: __HV_BATTLE_LOW_MEMORY ? 10 : 24 }, (_, index) => ({','ambient particles');
   const resizeOld=`const rect = dom.viewport.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 3);
+    const dpr = Math.min(devicePixelRatio || 1, hvRenderScaleCap());
     const width = Math.max(1, Math.round(rect.width));
     const height = Math.max(1, Math.round(rect.height));`;
   const resizeNew=`const rect = dom.viewport.getBoundingClientRect();
     const width = Math.max(1, Math.round(rect.width));
     const height = Math.max(1, Math.round(rect.height));
     const __hvPixelDpr=Math.sqrt(__HV_BATTLE_MAX_BACKING_PIXELS/Math.max(1,width*height));
-    const dpr=Math.min(devicePixelRatio || 1,__HV_BATTLE_LOW_MEMORY?Math.min(3,__hvPixelDpr):3);`;
+    const __hvCap=hvRenderScaleCap();
+    const dpr=Math.min(devicePixelRatio || 1,__hvCap,__HV_BATTLE_LOW_MEMORY?__hvPixelDpr:__hvCap);`;
   html=replaceOne(html,resizeOld,resizeNew,'canvas DPR/backing-store budget');
   html=replaceOne(html,'let lastFrame = performance.now();','let lastFrame = performance.now();\n  let __hvBattlePaintAt = lastFrame;\n  let __hvZoneHudAt=-Infinity,__hvTelemetryAt=-Infinity;','battle paint clock');
   html=replaceOne(html,'function render(time) {\n    resizeCanvas();',`function render(time) {

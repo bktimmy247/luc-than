@@ -16,10 +16,11 @@ function replaceIfPresent(from, to) {
 // Safe restore patch: keep HiDPI/Retina canvas and high-quality draw sampling,
 // but do NOT create runtime atlas caches during battle initialization.
 // The previous runtime cache could break battle startup on mobile Safari.
-mustReplace(
+// perf/battle-render-scale-cap: battle DPR is now capped by hvRenderScaleCap()
+// (default 1.5, override with ?rs=). Keep the legacy bump only for old sources.
+replaceIfPresent(
   'const dpr = Math.min(devicePixelRatio || 1, 2);',
-  'const dpr = Math.min(devicePixelRatio || 1, 3);',
-  'battle canvas DPR cap'
+  'const dpr = Math.min(devicePixelRatio || 1, hvRenderScaleCap());'
 );
 
 mustReplace(
