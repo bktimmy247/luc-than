@@ -755,3 +755,40 @@ BLOCKER = test fixtures, not anchors:
 - settlement cluster (settlement-navigation -> result-screen-contract -> battle-settlement-consistency
   -> campaign-chapter-settlement): coupled canonical index.html rewriters; dedicated group slice.
 - return-context-v1: showScreen tail variant coupled to campaign-scene (onRoute); migrate together.
+
+## Status after S6-coupled-18 (splus-runtime-v1 folded, hybrid + fixture migration)
+
+`splus-runtime-v1` (chain 121) folded. `patchSplusBattleHtml` probe PASS on post-trio source
+(every anchor count 1, +758131 B). Hybrid split:
+- ~28 in-place edits pre-applied to SOURCE battle.html (Core/LegacyCore, sessionId qaSplus42,
+  REFERENCE_SIMPLE, splusHeroConfig, units+bridge, applyProgression, createUnits, legalTargets,
+  decideAi, performAction, drawUnit/drawSplusToken, drawCoNuongImpactOverlay, gainEnergy,
+  visibleStatuses, statusIconImage/combatStatusIconType, STATUS_ICON_SOURCES, action handlers...).
+- 2 head blocks (splus42-runtime-v1 script+style 724757 B combined, splus-skill-details
+  link/script/style) extracted -> `src/ui/folded/splus-runtime-v1-head.html`, installed at the old
+  chain position via `installFoldedFragment(root, { file: 'battle.html', ... at: 'head' })`.
+  NOTE: `file: 'battle.html'` is REQUIRED (default is index.html) — first attempt omitted it and
+  the fragment landed in index.html, so battle.html lacked the head id and buildSplusRuntime
+  re-ran the patch -> SPLUS_BUILD_ANCHOR. Fixed.
+- `buildSplusRuntime` RETAINED for dist file-writes (splus42-catalog.json, splus-skill-details.js/css,
+  splus-encyclopedia.js); added guard `if(!cur.includes('id="splus42-runtime-v1"'))` so it skips the
+  HTML patch (head fragment installs first). `patchSplusBattleHtml` UNCHANGED -> owner-assert tests
+  (build-baseline BASELINE-2, co-nuong, iphone-afk) still match.
+- Test migration (10 consumers of SOURCE battle.html): snapshot pre-splus source ->
+  `tests/fixtures/battle-pre-splus.html`. (a) 3 patch-on-source tests keep the `patchSplusBattleHtml`
+  wrapper but read the fixture: splus-runtime.test x3, authored-hero:32, be-an-build:6. (b) 7 tests
+  that apply/slice OTHER owners from source battle.html now read the fixture (pre-splus baseline):
+  battle-scale-integrity, authored-legacy-browser-contract, hero-runtime-stature (x2 reads; it
+  concatenates splus-battle-bridge.js which splus now inlines -> duplication), owner-contact-followup,
+  talent-skill-runtime, thay-mo-basic-row-damage, thay-mo-rage-rotation. Owner file KEPT.
+  FIRST attempt migrated only (a) -> 9 NEW failures from (b); dist was byte-identical, blocker was
+  purely the wider source-baseline test coupling. Fixed by migrating (b) too (test-only, no rebuild).
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file); guardrails x2 38/38;
+full test 19 fail = clean main (0 NEW). Progress: **54 / 179**; 125 remain.
+
+### UNLOCKED by splus fold (next slice)
+`mixed-status-tick-v1` (342), `mixed-stat-modifiers-v1` (344), `mixed-damage-settlement-v1` (348):
+their `const LegacyCore=globalThis.HonVietCore;`, `const Core={...LegacyCore,`,
+`tickStatuses:u=>splusCombat()...` anchors are now IN SOURCE (splus in-place pre-applied). Fold them
+as a coupled trio in chain order; check intermediate owners (legacy-skill-map etc.) and test fixtures.

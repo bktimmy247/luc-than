@@ -29,7 +29,7 @@ test('Cổ Nương ultimate pays once, each of three pulses damages, dead victim
 });
 test('Đình Lôi basic targets enemy, deals damage and grants both guards in the same resolver',()=>{
  const kit=HERO_SKILL_KIT_REGISTRY.dinh_loi;assert.equal(kit.actions.basic.kind,'damage');assert.equal(kit.actions.basic.target,'single_enemy');assert.equal(kit.actions.basic.cost,0);
- let html=readFileSync(new URL('../battle.html',import.meta.url),'utf8');html=html.replace('const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;','const protectedAlly=ownerDinhProtectedAlly(actor,target,friends);');html=patchDinhOpening(html);
+ let html=readFileSync(new URL('./fixtures/battle-pre-splus.html',import.meta.url),'utf8');html=html.replace('const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;','const protectedAlly=ownerDinhProtectedAlly(actor,target,friends);');html=patchDinhOpening(html);
  const start=html.indexOf('  function resolveAction(actor, action, target) {'),end=html.indexOf('\n  function ',start+5),fn=html.slice(start,end);
  for(const team of ['player','enemy']){
   const a={id:'a',team,hp:10,maxHp:100,shield:0,statuses:[],basicMultiplier:1},ally={id:'b',team,hp:50,maxHp:100,shield:0,statuses:[]},enemy={id:'e',team:team==='player'?'enemy':'player',hp:100};

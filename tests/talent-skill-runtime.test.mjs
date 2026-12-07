@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const battle=fs.readFileSync(new URL('../battle.html',import.meta.url),'utf8');
+const battle=fs.readFileSync(new URL('./fixtures/battle-pre-splus.html',import.meta.url),'utf8');
 
 const ids=['ong_hang_pho','thay_mo','lac_yen','cung_thu_tre','co_dao_ganh_hoi','phong_tu','thuy_nuong_roi_nuoc','hong_lien_dao_nuong','thach_quyen','dinh_loi','luc_anh','to_diep'];
 

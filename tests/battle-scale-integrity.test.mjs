@@ -25,7 +25,7 @@ test('approach, attack, ultimate and recovery retain the actor home depth scale'
 });
 
 test('built regular and S+ render paths share scale, offsets and one enemy mirror', () => {
-  const battle = fs.readFileSync('battle.html', 'utf8');
+  const battle = fs.readFileSync('tests/fixtures/battle-pre-splus.html', 'utf8');
   const bridge = fs.readFileSync('src/runtime/splus-battle-bridge.js', 'utf8');
   const patched = scale.applyBattleFormationScale(battle + '\n' + bridge);
   const drawStart=patched.indexOf('function drawUnit(context, unit, time)'),drawEnd=patched.indexOf('function drawUnitHud(',drawStart);

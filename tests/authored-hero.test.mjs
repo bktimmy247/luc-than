@@ -29,7 +29,7 @@ test('hero.json heroes are discovered from assets/characters without a per-hero 
 
 test('shared battle installer composes after Bé An, parses, and is idempotent', () => {
   const meta = JSON.parse(read('assets/characters/be-an/runtime-meta.json'));
-  const base = patchBeAnBattle(patchSplusBattleHtml(read('battle.html')), read('src/runtime/be-an.js'), meta);
+  const base = patchBeAnBattle(patchSplusBattleHtml(read('tests/fixtures/battle-pre-splus.html')), read('src/runtime/be-an.js'), meta);
   const descriptors = loadAuthoredHeroes(root).map(battleDescriptor);
   const s = patchAuthoredBattle(base, read('src/runtime/authored-hero.js'), descriptors);
   for (const match of s.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) new vm.Script(match[1]);

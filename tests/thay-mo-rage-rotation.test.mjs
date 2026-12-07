@@ -10,7 +10,7 @@ import Core from '../src/domain/combat/hon-viet-core.mjs';
 function harness(){
  const root=new URL('../',import.meta.url),dir=mkdtempSync(join(tmpdir(),'thay-mo-rage-'));
  try{
-  mkdirSync(join(dir,'dist'));writeFileSync(join(dir,'dist/battle.html'),readFileSync(new URL('battle.html',root)));
+  mkdirSync(join(dir,'dist'));writeFileSync(join(dir,'dist/battle.html'),readFileSync(new URL('tests/fixtures/battle-pre-splus.html',root)));
   execFileSync(process.execPath,[fileURLToPath(new URL('scripts/auto-skill-cadence-v1.mjs',root))],{cwd:dir});
   const html=readFileSync(join(dir,'dist/battle.html'),'utf8'),authored=readFileSync(new URL('scripts/thay-mo-authored-production-v1.mjs',root),'utf8');
   const identity=authored.slice(authored.indexOf('  const THAY_MO_PRODUCTION_IDS'),authored.indexOf('  async function prepareThayMoAuthoredAssets'));

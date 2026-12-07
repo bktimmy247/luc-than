@@ -19,7 +19,7 @@ function sourceFunction(source, name) {
 }
 
 function productionFixture() {
-  let html = read('battle.html');
+  let html = read('tests/fixtures/battle-pre-splus.html');
   // Recreate the upstream presentation/readiness preconditions without a full
   // asset build. All combat functions below come from the real source owners.
   html = html.replace('|| drawThayMoIdleQa(context, unit)', '|| drawBachDienHero(context,unit,time) || drawThayMoIdleQa(context, unit)');

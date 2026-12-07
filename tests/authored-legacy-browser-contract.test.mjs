@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const battle = readFileSync(new URL('../battle.html', import.meta.url), 'utf8');
+const battle = readFileSync(new URL('./fixtures/battle-pre-splus.html', import.meta.url), 'utf8');
 const qa = readFileSync(new URL('../scripts/qa-authored-legacy-browser.mjs', import.meta.url), 'utf8');
 const linhTiming = readFileSync(new URL('../scripts/linh-dong-timing-main-v1.mjs', import.meta.url), 'utf8');
 

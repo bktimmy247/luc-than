@@ -126,6 +126,11 @@ installFoldedFragment(root, { fragment: 'hub-icon-alpha-hotfix-v1-head.html', id
 // in src/ui/folded/ and installed here at the old chain position. Owner file kept
 // unimported (tests read/execute it); source battle.html unchanged.
 installFoldedFragment(root, { file: 'battle.html', fragment: 'battle-phase1-trace-v1-head.html', id: 'hv-battle-phase1-trace', at: 'head' });
+// S6-coupled: splus-runtime-v1.mjs in-place edits pre-applied to source battle.html; head blocks
+// (splus42-runtime-v1 script+style, splus-skill-details link/script/style) committed as fragment
+// installed here at the old chain position. buildSplusRuntime retained for dist file-writes only
+// (skips HTML when head id present). Owner kept unimported-for-patch (tests execute patch fn).
+installFoldedFragment(root, { file: 'battle.html', fragment: 'splus-runtime-v1-head.html', id: 'splus42-runtime-v1', at: 'head' });
 const { buildSplusRuntime } = await import('./splus-runtime-v1.mjs');
 buildSplusRuntime(root);
 await import('./campaign-reference-flow-v1.mjs');

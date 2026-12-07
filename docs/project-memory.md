@@ -1137,3 +1137,20 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   mixed-status-tick/stat-modifiers/damage-settlement. Đây là dedicated slice kế tiếp (~30 phút).
 - Tiến độ **53/179**. Bài học: owner "pure function" vẫn có thể bị chặn bởi TEST FIXTURE chạy nó
   trên source (không phải anchor); probe anchor PASS ≠ fold được ngay — phải kiểm tra test consumers.
+
+## 2026-12-08 — S6-coupled-18: fold splus-runtime-v1 (hybrid + fixture, 54/179)
+
+- patchSplusBattleHtml probe PASS trên source post-trio (+758131 B). Hybrid: ~28 in-place edits
+  pre-apply vào SOURCE battle.html; 2 head block (724757 B) → fragment splus-runtime-v1-head.html
+  install tại chain 121 với `file:'battle.html'` (BẮT BUỘC — default index.html; lần đầu quên →
+  fragment vào nhầm index.html, battle.html thiếu head id, buildSplusRuntime chạy lại patch → throw).
+- buildSplusRuntime GIỮ cho dist file-writes (4 file) + guard skip HTML khi head id có.
+  patchSplusBattleHtml KHÔNG đổi → owner-assert tests khớp. Owner file GIỮ.
+- Migrate 3 test patch-on-source sang fixture tests/fixtures/battle-pre-splus.html (giữ wrapper):
+  splus-runtime.test ×3, authored-hero:32, be-an-build:6.
+- Dist byte-identical (3397); guardrails ×2 38/38; full test 19 fail = clean main (0 NEW).
+- **MỞ KHÓA** mixed-status-tick/stat-modifiers/damage-settlement (anchor LegacyCore/Core/tickStatuses
+  giờ có trong source). Slice kế tiếp: fold bộ ba này theo thứ tự chain.
+- Tiến độ **54/179**. Bài học: installFoldedFragment mặc định file='index.html' — owner battle.html
+  PHẢI truyền file:'battle.html'. Hybrid head-fragment + retained file-writer cần guard skip-HTML
+  theo head id, và fragment install TRƯỚC retained writer.
