@@ -51,9 +51,9 @@ Helpers, asset builders and lane-only stubs outside the build chain are excluded
 | 35 | `transaction-contract-v1.mjs` | index | CSS/head | 9824 | /* Hồn Việt R07: local transaction receipts */<br>if(ch)persist(); | no | yes | hard |
 | 36 | `afk-chest-runtime-v1.mjs` | index/battle | CSS+JS (head/body) | 1126 | </head><br></body> | no | yes | hard |
 | 37 | `forge-item-assets-v1.mjs` | index | CSS/head | 1427 | </head> | no | yes | easy |
-| 38 | `settlement-navigation-v1.mjs` | index/battle | JS/body | 5554 | </body> | no | yes | medium |
-| 39 | `return-context-v1.mjs` | index | JS/body | 7760 | </body> | no | yes | hard |
-| 40 | `opening-loop-v1.mjs` | index | JS/body | 6897 | </body> | no | yes | hard |
+| 38 | `settlement-navigation-v1.mjs` | index/battle | JS/body | 5554 | </body> | **FOLDED S6-coupled-21** | - | - |
+| 39 | `return-context-v1.mjs` | index | JS/body | 7760 | </body> | **FOLDED S6-coupled-21** | - | - |
+| 40 | `opening-loop-v1.mjs` | index | JS/body | 6897 | </body> | **FOLDED S6-coupled-21** | - | - |
 | 41 | `qa-full-access-v1.mjs` | index/battle | JS/body | 11656 | </body><br>index.html?hvBattleReturn=1<br>index.html?hvBattleReturn=1 | no | yes | hard |
 | 42 | `hub-dock-tray-v1.mjs` | index | CSS/head | 983 | </head> | no | - | easy |
 | 43 | `hub-responsive-visibility-v1.mjs` | index | CSS+JS (head/body) | 7963 | </head><br></body> | no | yes | hard |
@@ -835,3 +835,61 @@ The splus-unlocked mixed group (status-tick, stat-modifiers, legacy-hit-detail, 
 now FULLY folded. Next candidates: settlement cluster (settlement-navigation -> result-screen-contract
 -> battle-settlement-consistency -> campaign-chapter-settlement), opening-loop (needs settlement-nav +
 transaction-contract), return-context (coupled to campaign-scene showEnd variant).
+
+## S6-coupled-21: fold settlement-navigation-v1 + return-context-v1 + opening-loop-v1 (61/179)
+
+Folded all three as ONE coupled group (opening-loop's `battleMarker` edit lands on
+settlement-navigation's rewritten `applyLegacyMetaWinHooks` body; the final function shape was
+verified byte-exact against a real build of the ORIGINAL unfolded chain before hand-patching —
+this is the probe-harness approach the prior failed attempt's handoff recommended).
+
+Key pitfalls hit and fixed:
+- `quest-system-3q-v1.mjs` (chain position ~62, far EARLIER) injects its own
+  `window.__HV_MAIN_QUEST_RUNTIME_V1?.onBattleResult?.(payload);` guarded by a whole-file
+  `includes()` check. A naive pre-apply of settlement-navigation's rewrite (without opening-loop's
+  later edit also applied) leaves that literal ABSENT from the final body, so quest-system-3q
+  re-injects a stray duplicate — breaking every downstream owner's exact-count anchor assertions.
+  Fix: fold settlement-navigation + opening-loop TOGETHER so the final body already contains the
+  literal (opening-loop's injected call IS the one quest-system-3q's guard is checking for).
+- `afk-chest-runtime-v1.mjs` (unfolded, build-time, chain position ~107) mutates the SAME
+  `showScreen` tail marker (`ST.screen=name; playBgm(desiredBgm(name)); }`) that return-context-v1
+  also appends to. Pre-applying return-context's append to source steals afk-chest's anchor
+  (afk-chest throws "router boundary must occur once"). Fix: leave the tail marker UNCHANGED in
+  source; retain a tiny build step right after `afk-chest-runtime-v1` that does ONLY the
+  `afterScreenChange` append (see build-static.mjs comment "Return context tail hook").
+- `transaction-contract-v1.mjs` (unfolded, chain position ~106) ALSO anchors on
+  `function levelUpHero(` to inject its own module source — the SAME anchor opening-loop-v1 uses
+  for its core module + `exposedCore`. Baking opening-loop's core directly into source there
+  collides with transaction-contract's injection (dist drift at that exact point, confirmed via
+  sha256 diff). Fix: extract opening-loop's core+exposedCore block as
+  `src/ui/folded/opening-loop-core-body.js` and install it as a tiny retained build step
+  immediately after `transaction-contract-v1.mjs` runs (same reasoning: anchor ownership order).
+- The three owners' runtime `<script>` blocks (`samkok-r08-settlement-navigation`,
+  `samkok-r04-return-context`, `samkok-r10-opening-loop`) cannot be baked into source's static
+  `</body>` either — later UNFOLDED body owners (afk-chest, forge-item-assets) still append there
+  at build time and would land AFTER them, drifting dist. Fix: committed as one exact fragment
+  `src/ui/folded/settlement-return-opening-body.html` (extracted verbatim from a real build) and
+  installed via `installFoldedFragment` at the OLD chain position (between forge-item-assets and
+  qa-full-access-v1), exactly like prior `installFoldedFragment` folds.
+- 3 build-chain-order tests (`settlement-navigation.test.mjs`, `return-context.test.mjs`,
+  `opening-loop-contract.test.mjs`) asserted literal `await import('./X-v1.mjs')` chain-order
+  strings; updated to assert the tombstone-comment position instead (pattern from prior S6-coupled
+  folds' test migrations).
+
+GATE: Dist byte-identical to `origin/main` build (3397 files, sha256 per file, verified via a real
+build of HEAD run side-by-side); guardrails x2 = 38/38 both runs; full `npm test` 0 NEW fails vs the
+19-name baseline (ASCII-normalized; the only extra name seen —
+"build preserves dimensions and all visible RGBA pixels without touching original" in
+`tests/loading-lossless.test.mjs` — is a reproducible Windows temp-dir `EPERM` on `rmSync` cleanup,
+100% unrelated to this fold, confirmed flaky by re-running that single test file twice in isolation);
+mojibake count unchanged (12 in index.html, 27 in battle.html, identical before/after — pre-existing,
+not introduced).
+
+Progress: **61/179**. settlement-navigation-v1, return-context-v1, opening-loop-v1 all FOLDED.
+Remaining from the original coupled-cluster note: settlement cluster proper (settlement-navigation ->
+result-screen-contract -> battle-settlement-consistency -> campaign-chapter-settlement) — note
+settlement-navigation itself is now folded, so this is really result-screen-contract ->
+battle-settlement-consistency -> campaign-chapter-settlement, which still anchor on EACH OTHER's
+output in strict order and remain coupled canonical index.html rewriters. Recommend the SAME
+probe-first approach (build the original chain, snapshot the exact target function/script bodies,
+diff-verify before hand-patching) for that trio next.

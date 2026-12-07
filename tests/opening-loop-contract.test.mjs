@@ -245,13 +245,13 @@ test('skip and route validators are explicit and recoverable', () => {
   assert.equal(getOpeningLoopView(skipped.state, definition).canResume, false);
 });
 
-test('R10 build wires runtime instrumentation without touching seed or economy values', () => {
+test('R10 opening-loop is folded into source after settlement-navigation/transaction-contract', () => {
   const patch = readFileSync(new URL('../scripts/opening-loop-v1.mjs', import.meta.url), 'utf8');
   const build = readFileSync(new URL('../scripts/build-static.mjs', import.meta.url), 'utf8');
-  assert.match(build, /await import\('\.\/settlement-navigation-v1\.mjs'\);/);
-  assert.match(build, /await import\('\.\/opening-loop-v1\.mjs'\);/);
-  assert.ok(build.indexOf("await import('./opening-loop-v1.mjs');") >
-    build.indexOf("await import('./settlement-navigation-v1.mjs');"));
+  const transaction = build.indexOf("await import('./transaction-contract-v1.mjs');");
+  const tombstone = build.indexOf('settlement-navigation-v1 + return-context-v1 + opening-loop-v1 folded');
+  assert.ok(transaction >= 0);
+  assert.ok(tombstone > transaction);
   assert.match(patch, /samkok-r10-opening-loop/);
   assert.match(patch, /HonVietOpeningLoopCore/);
   assert.match(patch, /advanceOpeningLoop/);

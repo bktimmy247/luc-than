@@ -1219,3 +1219,38 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Progress unchanged: **58/179**. Next worker: build the byte-exact simulation harness above (or
   fold quest-system-3q-v1 first) before retrying settlement-navigation — do not repeat the direct
   pre-apply without it, it will hit the same anchor-count failure downstream.
+
+## 2026-12-08 — S6-coupled-21: fold settlement-navigation-v1 + return-context-v1 + opening-loop-v1 (61/179)
+
+- Followed the prior handoff's own recommendation: built the byte-exact probe harness first (ran
+  the ORIGINAL unfolded chain for real, snapshotted dist's `index.html` right after
+  `opening-loop-v1` ran, extracted the exact final `applyLegacyMetaWinHooks` body + all three
+  runtime `<script>` blocks + the `navTo`/`showScreen`/`renderHeroDetail` diffs from that
+  ground-truth snapshot), then hand-patched source to match it VERBATIM, then verified sha256
+  byte-identity against a real build of HEAD before trusting the result.
+- Three NEW pitfalls found and fixed (beyond the quest-system-3q root cause from the earlier
+  failed attempt — see the entry above this one):
+  1. `afk-chest-runtime-v1.mjs` (unfolded, build-time) mutates the SAME `showScreen` tail marker
+     return-context-v1 appends to. Fix: leave the tail marker untouched in source; retain a tiny
+     build step right after `afk-chest-runtime-v1` that does only the `afterScreenChange` append.
+  2. `transaction-contract-v1.mjs` (unfolded) ALSO anchors on `function levelUpHero(` — the same
+     anchor opening-loop-v1 uses for its core module. Fix: extracted opening-loop's core as
+     `src/ui/folded/opening-loop-core-body.js`, installed via a tiny retained build step
+     immediately after `transaction-contract-v1.mjs` runs (not baked into source).
+  3. The three runtime `<script>` blocks cannot be baked into source's static `</body>` — later
+     UNFOLDED body owners (afk-chest, forge-item-assets) still append there and would land AFTER
+     them. Fix: committed as one fragment `src/ui/folded/settlement-return-opening-body.html`,
+     installed via `installFoldedFragment` at the exact old chain position.
+- Migrated 3 build-chain-order tests (settlement-navigation / return-context / opening-loop-contract)
+  to assert the tombstone-comment position instead of literal `await import(...)` order.
+- GATE: dist byte-identical to `origin/main` build (3397 files, sha256/file); guardrails x2 = 38/38;
+  full `npm test` 0 NEW vs 19-name baseline (the one extra name seen —
+  `loading-lossless.test.mjs`'s RGBA test — is a reproducible Windows temp-dir `EPERM` on cleanup,
+  confirmed unrelated by running that file alone twice); mojibake counts unchanged (pre-existing).
+- Progress: **61/179**. Branch `refactor/s6-coupled-folds`, PR #511 draft (unchanged), main untouched.
+- Next: result-screen-contract-v1 -> battle-settlement-consistency-v1 -> campaign-chapter-settlement-v1
+  trio (settlement cluster minus settlement-navigation, now folded). Same probe-first approach
+  recommended: build the real chain, snapshot the exact target body/scripts, diff-verify before
+  hand-patching — do not hand-roll from reading the owner source alone, the chain-order anchor
+  collisions (quest-system-3q, afk-chest, transaction-contract all touching shared anchors) are not
+  obvious from a single owner's code.

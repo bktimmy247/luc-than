@@ -104,11 +104,51 @@ await import('./dinh-loi-retina-portrait-v1.mjs');
 await import('./skill-kit-runtime-v1.mjs');
 await import('./save-contract-v1.mjs');
 await import('./transaction-contract-v1.mjs');
+// S6-coupled: opening-loop-v1's module+exposedCore insertion retained as a tiny build step
+// here (anchors on the SAME 'function levelUpHero(' marker transaction-contract-v1 just used,
+// so it must run immediately after). All of opening-loop-v1's OTHER edits (battleMarker,
+// journey render hook, runtime <script>) are folded into source as part of the coupled
+// settlement-navigation/return-context/opening-loop group below.
+{
+  const indexPath = join(out, 'index.html');
+  let html = readFileSync(indexPath, 'utf8');
+  const heroMarker = 'function levelUpHero(';
+  if (html.split(heroMarker).length !== 2) throw new Error('Opening loop core: levelUpHero marker not found exactly once');
+  const openingCore = readFileSync(join(root, 'src/ui/folded/opening-loop-core-body.js'), 'utf8');
+  html = html.replace(heroMarker, openingCore + '\n' + heroMarker);
+  writeFileSync(indexPath, html);
+}
 await import('./afk-chest-runtime-v1.mjs');
+// S6-coupled: return-context-v1's showScreen-tail afterScreenChange append retained here
+// (afk-chest-runtime-v1 above mutates the same tail marker with onRoute(name); pre-applying
+// the append to source would steal afk-chest's unfolded anchor). All other return-context
+// edits (navTo, showScreen-head, renderHeroDetail) + its runtime <script>, plus the fully
+// coupled settlement-navigation-v1 + opening-loop-v1 group, are folded into source — see the
+// tombstone comment further below where their chain position used to be.
+{
+  const indexPath = join(out, 'index.html');
+  let html = readFileSync(indexPath, 'utf8');
+  const tailMarkers = [
+    'ST.screen=name; playBgm(desiredBgm(name)); window.HonVietCampaignScene?.onRoute(name); }',
+    'ST.screen=name; playBgm(desiredBgm(name)); }'
+  ];
+  const tail = tailMarkers.find(marker => html.split(marker).length === 2);
+  if (!tail) throw new Error('Return context tail hook: showScreen tail marker not found exactly once');
+  html = html.replace(tail, tail.slice(0, -2) + ' window.HonVietReturnContext?.afterScreenChange?.({name}); }');
+  writeFileSync(indexPath, html);
+}
 await import('./forge-item-assets-v1.mjs');
-await import('./settlement-navigation-v1.mjs');
-await import('./return-context-v1.mjs');
-await import('./opening-loop-v1.mjs');
+// S6-coupled: settlement-navigation-v1 + return-context-v1 + opening-loop-v1 folded into
+// source as one coupled group (opening-loop's battleMarker edit lands on settlement-nav's
+// rewritten applyLegacyMetaWinHooks body; return-context's navTo/showScreen-head/
+// renderHeroDetail edits pre-applied to index.html/battle.html). Their three runtime
+// <script> blocks are committed as one exact fragment (src/ui/folded/
+// settlement-return-opening-body.html) and installed here at the OLD chain position —
+// installing them in source's static </body> would have placed them AFTER later unfolded
+// body owners (afk-chest, forge-item-assets) instead of between forge-item-assets and
+// qa-full-access-v1, drifting dist. Verified byte-exact against a real build of the
+// original unfolded chain. Owner files kept unimported (tests read/execute them).
+installFoldedFragment(root, { fragment: 'settlement-return-opening-body.html', id: 'samkok-r08-settlement-navigation', at: 'body' });
 await import('./qa-full-access-v1.mjs');
 // S6-coupled: hub-dock-tray-v1 folded (static head append, no anchors, no test refs).
 installFoldedFragment(root, { fragment: 'hub-dock-tray-v1-head.html', id: 'hv-hub-dock-tray-v1', at: 'head' });

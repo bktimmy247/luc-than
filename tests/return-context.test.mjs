@@ -53,14 +53,12 @@ test('return context rejects malformed routes and uses a safe fallback for unava
   assert.equal(resolveReturnContext(captured.context, { availableScreens: ['campaign'], currentRevision: 8 }).target, 'campaign');
 });
 
-test('R04 build owner wires return context after settlement and before opening-loop patches', () => {
+test('R04 return-context is folded into source as part of the settlement/opening-loop group', () => {
   const build = read('../scripts/build-static.mjs');
-  const settlement = build.indexOf("await import('./settlement-navigation-v1.mjs');");
-  const returnContext = build.indexOf("await import('./return-context-v1.mjs');");
-  const opening = build.indexOf("await import('./opening-loop-v1.mjs');");
-  assert.ok(settlement >= 0);
-  assert.ok(returnContext > settlement);
-  assert.ok(opening > returnContext);
+  const transaction = build.indexOf("await import('./transaction-contract-v1.mjs');");
+  const tombstone = build.indexOf('settlement-navigation-v1 + return-context-v1 + opening-loop-v1 folded');
+  assert.ok(transaction >= 0);
+  assert.ok(tombstone > transaction);
 
   const patch = read('../scripts/return-context-v1.mjs');
   assert.match(patch, /samkok-r04-return-context/);

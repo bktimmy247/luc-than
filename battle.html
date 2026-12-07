@@ -3337,7 +3337,7 @@ function mixedStatView(unit,combat){
   })();
   const EMBEDDED = Boolean(EMBED_CONFIG.embedded) || new URLSearchParams(location.search).get('embedded') === '1';
   function postToHonVietHost(type, payload) {
-    const message = { source: "hon-viet-battle", type, payload };
+    const message = {schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:"hon-viet-battle",type,payload};
     if (parent && parent !== window) {
       parent.postMessage(message, "*");
       return;
@@ -8207,7 +8207,7 @@ function legacyReactionEffects(combat,grantLegacyStatus){
     state.mode = "result";
     state.locked = true;
     state.result = winner;
-    if(EMBEDDED)parent.postMessage({source:'hon-viet-battle',type:'battle-result-audio',payload:{sessionId:EMBED_CONFIG.sessionId||'',victory:winner===TEAM_PLAYER}},'*');
+    if(EMBEDDED)parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type:'battle-result-audio',payload:{sessionId:EMBED_CONFIG.sessionId||'',victory:winner===TEAM_PLAYER}},'*');
     state.currentId = null;
     clearTargets();
     updateActorHud(null);
@@ -10058,7 +10058,7 @@ function legacyReactionEffects(combat,grantLegacyStatus){
   });
 
   if (EMBEDDED) {
-    parent.postMessage({
+    parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,
       source: "hon-viet-battle",
       type: "battle-ready",
       payload: { sessionId: EMBED_CONFIG.sessionId || new URLSearchParams(location.search).get("session") || "", heroCount: HEROES.length }
@@ -10108,13 +10108,13 @@ function legacyReactionEffects(combat,grantLegacyStatus){
   if(id==='luc_anh'){drawLucAnhIdle(canvas);return;}
   ctx.fillStyle='#f5df9a';ctx.font='900 28px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(m?.name||'Chiến tướng').slice(0,2),canvas.width/2,canvas.height/2);
  }
- function nav(target){if(EMBEDDED)(window.postToHonVietHost||function(type,payload){parent.postMessage({source:'hon-viet-battle',type,payload},'*')})('battle-nav',{sessionId:EMBED_CONFIG.sessionId||'',target})}
+ function nav(target){if(EMBEDDED)(window.postToHonVietHost||function(type,payload){parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type,payload},'*')})('battle-nav',{sessionId:EMBED_CONFIG.sessionId||'',target})}
  function show(victory,snap){const m=mvpFromSnapshot(snap),name=m?.name||'Chiến tướng',damage=Math.round(Number(m?.damage)||0),kills=Math.round(Number(m?.kills)||0);root.className='show '+(victory?'irv-victory':'irv-defeat');
  const base=victory?'assets/result-victory-v6/':'assets/result-defeat-v4/';root.innerHTML=`<main class="irv-viewport"><img class="irv-stage" src="${base}victory-stage-original-quality-smooth-v5.apng"><img class="irv-card" src="${base}victory-info-card-portrait-v6.png"><img class="irv-title" src="${base}${victory?'victory-text-clean-smooth-v5.apng':'defeat-clean-loop.apng'}"><div class="irv-hero-wrap"><canvas class="irv-hero ${victory?'run':'fall'}" width="480" height="270"></canvas>${victory?'<canvas class="irv-hero idle" width="480" height="270"></canvas>':''}</div><section class="irv-result"><small>Xuất sắc nhất phe ta</small><h1>${name}</h1><p>⚔ ${damage} sát thương · ☠ ${kills} kết liễu</p></section>${victory?`<section class="irv-rewards"><div class="irv-grid"><div class="irv-tip"><img src="${base}tinh-thong.png">Tinh thông</div><div class="irv-tip"><img src="${base}sach-exp.png">EXP tướng</div><div class="irv-tip"><img src="${base}ruong-trang-bi-thuong.png">Trang bị</div></div></section>`:`<section class="irv-tips"><div class="irv-grid"><button class="irv-tip" data-nav="daily"><img src="${base}idle-reward.png">Thưởng treo máy</button><button class="irv-tip" data-nav="heroes"><img src="${base}upgrade-hero.png">Tăng cấp tướng</button><button class="irv-tip" data-nav="summon"><img src="${base}summon-hero.png">Chiêu mộ danh tướng</button><button class="irv-tip" data-nav="forge"><img src="${base}equip-gear.png">Mang trang bị</button></div></section>`}<section class="irv-actions"><button class="irv-btn" data-result-action="confirm">${victory?'Xác nhận':'Xác định'}</button><button class="irv-btn" data-result-action="${victory?'next':'back'}">${victory?'Ải sau':'Quay lại'}</button></section></main>`;if(victory&&String(m?.sourceId||m?.id)==='luc_anh'){
  const runC=root.querySelector('canvas.irv-hero.run'),idleC=root.querySelector('canvas.irv-hero.idle');
  if(runC)drawLucAnhIdle(runC);
  if(idleC)drawLucAnhIdle(idleC);
-}else root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));root.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));const confirmBtn=root.querySelector('[data-result-action="confirm"]');if(confirmBtn)confirmBtn.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();if(EMBEDDED){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG.sessionId||'',target:'hub'}},'*');}catch(_e){}setTimeout(()=>{try{parent.location.href='index.html';}catch(_e){location.href='index.html';}},80);}else continueFromBattleResult();};const second=root.querySelector('[data-result-action="next"],[data-result-action="back"]');if(second)second.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();if(victory){if(EMBEDDED){state.resultPublished=false;publishBattleResult();window.__hideIntegratedResultV6?.();}else continueFromBattleResult();}else if(EMBEDDED){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG.sessionId||'',target:'hub'}},'*');}catch(_e){}}else nav('campaign');};}
+}else root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));root.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));const confirmBtn=root.querySelector('[data-result-action="confirm"]');if(confirmBtn)confirmBtn.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();if(EMBEDDED){try{parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG.sessionId||'',target:'hub'}},'*');}catch(_e){}setTimeout(()=>{try{parent.location.href='index.html';}catch(_e){location.href='index.html';}},80);}else continueFromBattleResult();};const second=root.querySelector('[data-result-action="next"],[data-result-action="back"]');if(second)second.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();if(victory){if(EMBEDDED){state.resultPublished=false;publishBattleResult();window.__hideIntegratedResultV6?.();}else continueFromBattleResult();}else if(EMBEDDED){try{parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG.sessionId||'',target:'hub'}},'*');}catch(_e){}}else nav('campaign');};}
  window.__showIntegratedResultV6=show;window.__hideIntegratedResultV6=()=>{root.className='';root.innerHTML=''};
 })();
 </script>
@@ -10186,14 +10186,14 @@ function legacyReactionEffects(combat,grantLegacyStatus){
 })();
 </script>
 <script id="qa-result-actions-v2">
-(()=>{if(window.__qaResultActionsV2)return;window.__qaResultActionsV2=true;const handle=(ev)=>{const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation?.();const a=b.dataset.resultAction,label=String(b.textContent||'').trim(),isNext=a==='next'||label==='Ải sau',api=window.__HV_BATTLE_RESULT_API,embedded=!!api?.embedded?.();if(a==='confirm'){if(embedded)api?.publish?.();else api?.continue?.();return;}if(isNext){try{if(embedded){api?.publish?.();window.__hideIntegratedResultV6?.();}else api?.continue?.();}catch(error){console.error('Không thể xử lý nút Ải sau.',error);}return;}if(a==='back'){try{if(embedded)parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:api?.sessionId?.()||'',target:'campaign'}},'*');else nav('campaign');}catch(_e){}}};document.addEventListener('click',handle,true);document.addEventListener('touchend',handle,{capture:true,passive:false});})();
+(()=>{if(window.__qaResultActionsV2)return;window.__qaResultActionsV2=true;const handle=(ev)=>{const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation?.();const a=b.dataset.resultAction,label=String(b.textContent||'').trim(),isNext=a==='next'||label==='Ải sau',api=window.__HV_BATTLE_RESULT_API,embedded=!!api?.embedded?.();if(a==='confirm'){if(embedded)api?.publish?.();else api?.continue?.();return;}if(isNext){try{if(embedded){api?.publish?.();window.__hideIntegratedResultV6?.();}else api?.continue?.();}catch(error){console.error('Không thể xử lý nút Ải sau.',error);}return;}if(a==='back'){try{if(embedded)parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:api?.sessionId?.()||'',target:'campaign'}},'*');else nav('campaign');}catch(_e){}}};document.addEventListener('click',handle,true);document.addEventListener('touchend',handle,{capture:true,passive:false});})();
 </script>
 <script id="qa-result-actions-v4">
 (()=>{
  let last=0;
  const embeddedByUrl=new URLSearchParams(location.search).get('embedded')==='1';
  const sessionIdByUrl=new URLSearchParams(location.search).get('session')||'';
- const postCampaign=()=>{try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e){}};
+ const postCampaign=()=>{try{parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e){}};
 
  const act=(ev)=>{
    const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]'); if(!b)return;
@@ -10215,7 +10215,7 @@ function legacyReactionEffects(combat,grantLegacyStatus){
      }
      return;
    }
-   if(isBack){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e){}}
+   if(isBack){try{parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e){}}
  };
  document.addEventListener('pointerdown',act,true);
  document.addEventListener('pointerup',act,true);

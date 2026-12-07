@@ -4,12 +4,12 @@ import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
-test('R08 build installs the battle protocol after the transaction contract', () => {
+test('R08 settlement-navigation is folded into source after the transaction contract', () => {
   const build = read('../scripts/build-static.mjs');
   const transaction = build.indexOf("await import('./transaction-contract-v1.mjs');");
-  const settlement = build.indexOf("await import('./settlement-navigation-v1.mjs');");
+  const tombstone = build.indexOf('settlement-navigation-v1 + return-context-v1 + opening-loop-v1 folded');
   assert.ok(transaction >= 0);
-  assert.ok(settlement > transaction);
+  assert.ok(tombstone > transaction);
 
   const patch = read('../scripts/settlement-navigation-v1.mjs');
   assert.match(patch, /hon-viet-battle\/v1/);
