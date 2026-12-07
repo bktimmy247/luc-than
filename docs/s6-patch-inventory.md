@@ -451,3 +451,25 @@ Progress: **25 / 179** folded; 154 remain. Next: `hub-icon-alpha-hotfix-v1` (sam
 Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
 Progress: **26 / 179** folded; 153 remain. Next: `core-screen-polish-v1`, `hub-main-city-art-v1`
 (tests import owner functions -> migrate tests or keep owner file unimported, S6c pattern).
+
+## Keep-in-chain additions (S6-coupled analysis, 2026-12-08)
+
+- `core-screen-polish-v1.mjs` (#161): KEEP-IN-CHAIN. Its brand replacements
+  (`AN Bá Đạo` -> `An Bá Đạo`, `LỤC THẦN` -> `AN BÁ ĐẠO`, login aria-label) act on text injected by
+  earlier chain owners (tkt-0074-auth login gate), so source-inlining misses occurrences and drifts
+  dist; the style append also shares `</head>` ordering with unfolded owners.
+  `tests/hero-detail-vo-cac.test.mjs` imports `installCoreScreenPolish`.
+- `hub-main-city-art-v1.mjs` (#173): KEEP-IN-CHAIN. Replaces the background URL produced by the
+  lossless rewrite (`background-v3240/vietnamese-cloud-citadel.lossless-v1.webp`) and removes the
+  foreground `<img>`; inlining into source changes the asset scanners' input/order (dist file-set
+  risk). `tests/hub-main-city-art.test.mjs` imports `patchMainCityArt` / `MAIN_CITY_ART`.
+
+## Status after S6-coupled-4 (social-broadcast-v1.mjs)
+
+| # | script | target | note |
+|---|---|---|---|
+| 27 | `social-broadcast-v1.mjs` | index.html | chat-channels + broadcast-marquee styles/scripts -> head+body fragments; slots HEAD_030/031 + BODY_017/018 retired |
+
+Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
+injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
+Progress: **27 / 179** folded; 152 remain.

@@ -120,7 +120,9 @@ await import('./lanes/tkt-0039-jobs.mjs');
 await import('./lanes/tkt-0040-guild.mjs');
 await import('./lanes/tkt-0041-friends.mjs');
 await import('./lanes/tkt-0042-chat.mjs');
-await import('./social-broadcast-v1.mjs');
+// S6-coupled: social-broadcast-v1.mjs folded (static head+body appends (chat-channels + broadcast-marquee), no consumers).
+installFoldedFragment(root, { fragment: 'social-broadcast-v1-head.html', id: 'hv-chat-channels-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'social-broadcast-v1-body.html', id: 'hv-chat-channels-js', at: 'body' });
 await import('./summon-reveal-v1.mjs');
 await import('./qa-grant-v1.mjs');
 await import('./lanes/tkt-0043-clan.mjs');

@@ -948,3 +948,17 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   mojibake sạch.
 - Tiến độ **26/179**. Ứng viên tiếp: `core-screen-polish-v1`, `hub-main-city-art-v1`
   (tests import hàm từ owner → migrate test hoặc giữ file owner không import, pattern S6c).
+
+## 2026-12-08 — S6-coupled: keep-in-chain thêm core-screen-polish + hub-main-city-art
+
+- `core-screen-polish-v1`: brand replace đè text login-gate do tkt-0074-auth inject lúc build →
+  không inline source byte-identical được; test import `installCoreScreenPolish`. KEEP-IN-CHAIN.
+- `hub-main-city-art-v1`: đổi URL background do lossless rewrite sinh ra + xoá foreground img →
+  inline source đổi input asset scanner (rủi ro file-set). Test import `patchMainCityArt`. KEEP-IN-CHAIN.
+
+## 2026-12-08 — S6-coupled-4: fold social-broadcast-v1.mjs (#27/179)
+
+- Fold **#27 `social-broadcast-v1.mjs`**: chat-channels + broadcast-marquee styles/scripts -> head+body fragments; slots HEAD_030/031 + BODY_017/018 retired. Append tĩnh, không anchor, không consumer;
+  `installFoldedFragment` tại vị trí import cũ; xoá owner.
+- Dist byte-identical (3397 file); guardrails ×2 = 38/38; full test 19 fail = clean main (0 NEW);
+  mojibake không tăng. Tiến độ **27/179**.
