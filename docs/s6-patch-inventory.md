@@ -259,3 +259,18 @@ Skipped, with reason:
 
 Progress: **6 / 179** folded (3 in S6a, 3 here); 173 remain. Next in build order: `runtime-safety-hotfix.mjs`,
 `bgm-runtime-patch.mjs`, then retry `ios-audio-unlock-patch.mjs`.
+
+## Status after S6d
+
+Folded in build order (output inlined into the source, import removed, dist sha256 unchanged):
+
+| # | script | target |
+|---|---|---|
+| 4 | `runtime-safety-hotfix.mjs` | battle.html |
+| 5 | `bgm-runtime-patch.mjs` | index.html |
+| 6 | `ios-audio-unlock-patch.mjs` | index.html + battle.html (now foldable because `luc-anh-runtime-patch` is already inline) |
+| 7 | `result-audio-runtime-v1.mjs` | index.html + battle.html |
+
+Progress: **10 / 179** folded (3 S6a, 3 S6c, 4 S6d); 169 remain.
+Skipped so far: none in this slice — the earlier blocker (`ios-audio-unlock-patch`) cleared once its
+predecessor was inlined.
