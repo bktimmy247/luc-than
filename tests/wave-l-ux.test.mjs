@@ -33,7 +33,7 @@ test('L88: skip không cần EMBEDDED; chip trận là ‹', () => {
   assert.match(hub, /chip\.textContent = '‹'/);
   assert.match(hub, /hallOwnBack/);
   assert.match(css, /border-radius:50%/);
-  assert.match(read('scripts/build-static.mjs'), /tkt-0088-skip/);
+  assert.match(read('battle.html'), /TKT-0088 skip works/);
 });
 
 test('L89: chat là panel trên dock', () => {

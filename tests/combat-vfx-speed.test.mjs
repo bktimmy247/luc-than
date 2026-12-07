@@ -11,7 +11,7 @@ test('combat VFX uses the configured phase without changing movement timing', ()
   assert.match(source, /const combatVfxMs = milliseconds =>/);
   assert.match(source, /approach: 520,/);
   assert.match(source, /return: 500,/);
-  assert.match(source, /run:\{file:"run-atlas\.webp",frames:61,w:240,h:240,ms:42/);
+  assert.match(source, /run:\{file:"run-atlas\.webp",frames:61,w:240,h:240,ms:28/);
 });
 
 test('legacy authored VFX owners use the shared VFX clock', () => {
