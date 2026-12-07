@@ -33,8 +33,8 @@ for (const entry of entries) {
 
 // S6b: the ordered per-owner patch slots live in index.html (comments only).
 // Strip them before any owner runs so dist never ships them.
-{
-  const slotPath = join(out, 'index.html');
+for (const name of ['index.html', 'battle.html']) {
+  const slotPath = join(out, name);
   const slotHtml = readFileSync(slotPath, 'utf8');
   writeFileSync(slotPath, slotHtml.replace(/<!--HV_SLOT_(?:HEAD|BODY)_\d{3}(?::[^>]*)?-->\n?/g, ''));
 }
@@ -54,7 +54,6 @@ buildOngPhoPngRecovery(out);
 // TKT-0161: HonVietCore single-source. Keep FIRST among battle.html patches —
 // it verifies the inline core equals src/domain/combat/hon-viet-core.mjs and
 // stamps the block id. Do not edit rules inside battle.html; edit the module.
-await import('./runtime-qa-polish-v2.mjs');
 await import('./runtime-qa-polish-v4.mjs');
 await import('./runtime-qa-polish-v5.mjs');
 await import('./luc-anh-spatial-pipeline-v1.mjs');

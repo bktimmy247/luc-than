@@ -1544,6 +1544,13 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 @font-face{font-family:'HV Brush';font-style:normal;font-weight:400 700;font-display:swap;src:url('assets/fonts/comforter-brush-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
 @font-face{font-family:'HV Brush';font-style:normal;font-weight:400 700;font-display:swap;src:url('assets/fonts/comforter-brush-latin.woff2') format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
 </style>
+<style id="qa-result-polish-v2">
+#integratedResultV6 .irv-hero-wrap{z-index:8!important;overflow:visible!important}#integratedResultV6 .irv-hero.run{opacity:1!important;visibility:visible!important;display:block!important}#integratedResultV6 .irv-actions{z-index:30!important;pointer-events:auto!important}#integratedResultV6 .irv-btn{pointer-events:auto!important;touch-action:manipulation!important;cursor:pointer!important}
+</style>
+<!--HV_SLOT_HEAD_001:battle-visual-polish-v1-->
+<!--HV_SLOT_HEAD_002:battle-backgrounds-20-v1-->
+<!--HV_SLOT_HEAD_003:battle-phase1-trace-v1-->
+<!--HV_SLOT_HEAD_004:splus-runtime-v1-->
 </head>
 <body>
   <div class="app-shell" id="app">
@@ -3959,13 +3966,13 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 }
 function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.max(0,Math.floor(elapsed/Math.max(1,m.ms)));return loop?raw%m.frames:Math.min(m.frames-1,raw);}
   function drawLucAnhAtlas(context,key,frame,x,y,width,height,options={}){const m=LUC_ANH_META[key],image=LUC_ANH_IMAGES[key];if(!m||!image?.complete||image.naturalWidth<2)return false;const sx=(frame%LUC_ANH_COLS)*m.w,sy=Math.floor(frame/LUC_ANH_COLS)*m.h,dw=Math.round(width),dh=Math.round(height),dx=Math.round(-dw*.5),dy=Math.round(-dh+(options.baseline??46));context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";context.translate(Math.round(x),Math.round(y));if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;if(options.screen)context.globalCompositeOperation="screen";context.drawImage(image,sx,sy,m.w,m.h,dx,dy,dw,dh);context.restore();return true;}
-  function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],elapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),frame=lucAnhFrame(key,elapsed,loop);context.save();context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;drawLucAnhAtlas(context,key,frame,0,0,500,500,{baseline:72});context.restore();return true;}
+  function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],elapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),frame=lucAnhFrame(key,elapsed,loop);context.save();context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=(key==="attack"||key==="skill1"||key==="ultimate")?372:330;const lucAnhBaseline=(key==="attack"||key==="skill1"||key==="ultimate")?54:48;drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return true;}
   function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),duration:combatVfxMs(duration)});}
   function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0||elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
     if(key==="basicProjectile"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-78+(target.y-actor.y)*p;drawLucAnhAtlas(context,key,frame,x,y,300,206,{baseline:103,flip:actor.team===TEAM_ENEMY,alpha:.98});}
     else if(key==="basicImpact"&&target){drawLucAnhAtlas(context,key,frame,target.x,target.y,350,241,{baseline:120,screen:true,alpha:.96});}
     else if(key==="skill1Vfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER;units.filter(u=>u.team===enemyTeam).forEach(u=>drawLucAnhAtlas(context,key,frame,u.x,u.y,250,172,{baseline:86,screen:true,alpha:.92}));}
-    else if(key==="ultimateVfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(u=>u.team===enemyTeam),cx=slots.length?slots.reduce((a,u)=>a+u.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28),cy=slots.length?slots.reduce((a,u)=>a+u.y,0)/slots.length:WORLD.height*.52;context.save();drawLucAnhAtlas(context,key,frame,cx,cy+150,700,482,{baseline:241,alpha:1});context.restore();context.save();const pulse=.68+.16*Math.sin(p*Math.PI),g=context.createRadialGradient(cx,cy-25,35,cx,cy,330);g.addColorStop(0,'rgba(7,11,8,'+(.58*pulse)+')');g.addColorStop(.58,'rgba(15,26,18,'+(.38*pulse)+')');g.addColorStop(1,'rgba(4,8,5,0)');context.fillStyle=g;context.beginPath();context.ellipse(cx,cy-5,355,225,0,0,Math.PI*2);context.fill();context.restore();}
+    else if(key==="ultimateVfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(u=>u.team===enemyTeam),cx=slots.length?slots.reduce((a,u)=>a+u.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28),cy=slots.length?slots.reduce((a,u)=>a+u.y,0)/slots.length:WORLD.height*.52;const xs=slots.map(u=>u.x),ys=slots.map(u=>u.y),avgX=xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:cx,targetRight=avgX>=WORLD.width/2,halfX=targetRight?WORLD.width/2:0,halfW=WORLD.width/2,minY=ys.length?Math.min(...ys):cy-120,maxY=ys.length?Math.max(...ys):cy+120,fxCx=targetRight?WORLD.width*.75:WORLD.width*.25,rowYs=[Math.max(120,minY-95),(minY+maxY)/2,Math.min(WORLD.height-90,maxY+95)],fxW=Math.min(halfW*.96,760),fxH=Math.max(300,Math.min(390,(maxY-minY)*.72+250));context.save();context.beginPath();context.rect(halfX,0,halfW,WORLD.height);context.clip();for(const rowY of rowYs){drawLucAnhAtlas(context,key,frame,fxCx,rowY,fxW,fxH,{baseline:fxH/2,alpha:.98});}const pulse=.72+.18*Math.sin(p*Math.PI);context.globalCompositeOperation='source-over';for(const rowY of rowYs){const g=context.createRadialGradient(fxCx,rowY,45,fxCx,rowY,fxW*.48);g.addColorStop(0,'rgba(6,10,7,'+(.62*pulse)+')');g.addColorStop(.62,'rgba(14,25,17,'+(.40*pulse)+')');g.addColorStop(1,'rgba(3,7,4,0)');context.fillStyle=g;context.beginPath();context.ellipse(fxCx,rowY,fxW*.48,fxH*.40,0,0,Math.PI*2);context.fill();}context.restore();}
     return true;});}
 
   // TKT-0139 — Linh Đồng authored RGBA atlas. Isolated character vs VFX/SFX.
@@ -6348,10 +6355,10 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
         if(!await sleepVisualMilliseconds(520,battleId))return;startLucAnhFx("skill1Vfx",actor,null,980);dom.phaseLabel.textContent="Kỹ năng 1 • Sáu hình nhân nhập vị";
         if(!await sleepVisualMilliseconds(390,battleId))return;
       }else{
-        setStatus(`${actor.name} khai Độc Vân Phủ Thế`);dom.phaseLabel.textContent="Tuyệt kỹ • Đèn xoay cực đại";playLucAnhUltimateVoice();
-        if(!await sleepVisualMilliseconds(180,battleId))return;setUnitState(actor,"ultimate",LUC_ANH_META.ultimate.frames*LUC_ANH_META.ultimate.ms);
-        if(!await sleepVisualMilliseconds(500,battleId))return;startLucAnhFx("ultimateVfx",actor,null,1250);dom.phaseLabel.textContent="Tuyệt kỹ • Độc vân phủ toàn trận";
-        if(!await sleepVisualMilliseconds(620,battleId))return;
+        setStatus(`${actor.name} khai Độc Vân Phủ Thế`);dom.phaseLabel.textContent="Tuyệt kỹ • Đèn xoay cực đại";window.__playLucAnhUltimateVoiceGuaranteed?.();
+        if(!await sleepVisualMilliseconds(260,battleId))return;setUnitState(actor,"ultimate",LUC_ANH_META.ultimate.frames*LUC_ANH_META.ultimate.ms);
+        if(!await sleepVisualMilliseconds(760,battleId))return;startLucAnhFx("ultimateVfx",actor,null,3200);dom.phaseLabel.textContent="Tuyệt kỹ • Độc vân phủ toàn trận";
+        if(!await sleepVisualMilliseconds(1850,battleId))return;
       }
     } else if(usesLinhDong){
       actor.x=actor.baseX;actor.y=actor.baseY;
@@ -8902,13 +8909,110 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
 (()=>{
  const root=document.createElement('section');root.id='integratedResultV6';document.body.appendChild(root);
  function mvpFromSnapshot(snap){const rows=snap?.player||[];return rows.slice().sort((a,b)=>(Number(b.damage)||0)-(Number(a.damage)||0)||(Number(b.kills)||0)-(Number(a.kills)||0))[0]||null}
- function heroFor(m){return HEROES.find(h=>String(h.id)===String(m?.id)||String(h.sourceId||h.id)===String(m?.sourceId||m?.id))||null}
- function paintHero(canvas,m){const hero=heroFor(m);const row={unit:{id:m?.id,sourceId:m?.sourceId||m?.id,name:m?.name||hero?.name,slot:Number(m?.slot)||0,team:TEAM_PLAYER,hp:Number(m?.hp)||1,maxHp:Number(m?.maxHp)||1,archetype:hero?.archetype||'balanced',accent:hero?.accent||'#d7aa57'},hero:hero||{},rec:{damage:Number(m?.damage)||0,kills:Number(m?.kills)||0},alive:Boolean(m?.alive)};drawReportPortrait(canvas,row)}
+ function heroFor(m){return {id:String(m?.sourceId||m?.id||''),name:m?.name||'Chiến tướng',archetype:'balanced',accent:'#d7aa57'}}
+ function drawLucAnhIdle(canvas){
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const image=new Image();image.decoding='async';image.src='assets/characters/luc-anh/idle-1080-atlas.webp';
+  const start=performance.now(),frames=96,cols=8,cell=480,ms=42;
+  const tick=()=>{
+   if(!canvas.isConnected)return;
+   ctx.clearRect(0,0,canvas.width,canvas.height);
+   if(image.complete&&image.naturalWidth>1){
+    const f=Math.floor((performance.now()-start)/ms)%frames,sx=(f%cols)*cell,sy=Math.floor(f/cols)*cell;
+    const size=220;ctx.drawImage(image,sx,sy,cell,cell,(canvas.width-size)/2,canvas.height-size-4,size,size);
+   }
+   requestAnimationFrame(tick);
+  };
+  tick();
+ }
+ function paintHero(canvas,m){
+  if(!canvas)return;
+  const ctx=canvas.getContext('2d');if(!ctx)return;
+  const bg=ctx.createLinearGradient(0,0,0,canvas.height);bg.addColorStop(0,'#1d4b43');bg.addColorStop(1,'#110d0a');ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+  const id=String(m?.sourceId||m?.id||'');
+  if(id==='luc_anh'){drawLucAnhIdle(canvas);return;}
+  ctx.fillStyle='#f5df9a';ctx.font='900 28px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(m?.name||'Chiến tướng').slice(0,2),canvas.width/2,canvas.height/2);
+ }
  function nav(target){if(EMBEDDED)(window.postToHonVietHost||function(type,payload){parent.postMessage({source:'hon-viet-battle',type,payload},'*')})('battle-nav',{sessionId:EMBED_CONFIG.sessionId||'',target})}
  function show(victory,snap){const m=mvpFromSnapshot(snap),name=m?.name||'Chiến tướng',damage=Math.round(Number(m?.damage)||0),kills=Math.round(Number(m?.kills)||0);root.className='show '+(victory?'irv-victory':'irv-defeat');
- const base=victory?'assets/result-victory-v6/':'assets/result-defeat-v4/';root.innerHTML=`<main class="irv-viewport"><img class="irv-stage" src="${base}victory-stage-original-quality-smooth-v5.apng"><img class="irv-card" src="${base}victory-info-card-portrait-v6.png"><img class="irv-title" src="${base}${victory?'victory-text-clean-smooth-v5.apng':'defeat-clean-loop.apng'}"><div class="irv-hero-wrap"><canvas class="irv-hero ${victory?'run':'fall'}" width="480" height="270"></canvas>${victory?'<canvas class="irv-hero idle" width="480" height="270"></canvas>':''}</div><section class="irv-result"><small>Xuất sắc nhất phe ta</small><h1>${name}</h1><p>⚔ ${damage} sát thương · ☠ ${kills} kết liễu</p></section>${victory?`<section class="irv-rewards"><div class="irv-grid"><div class="irv-tip"><img src="${base}tinh-thong.png">Tinh thông</div><div class="irv-tip"><img src="${base}sach-exp.png">EXP tướng</div><div class="irv-tip"><img src="${base}ruong-trang-bi-thuong.png">Trang bị</div></div></section>`:`<section class="irv-tips"><div class="irv-grid"><button class="irv-tip" data-nav="daily"><img src="${base}idle-reward.png">Thưởng treo máy</button><button class="irv-tip" data-nav="heroes"><img src="${base}upgrade-hero.png">Tăng cấp tướng</button><button class="irv-tip" data-nav="summon"><img src="${base}summon-hero.png">Chiêu mộ danh tướng</button><button class="irv-tip" data-nav="forge"><img src="${base}equip-gear.png">Mang trang bị</button></div></section>`}<section class="irv-actions"><button class="irv-btn" data-result-action="confirm">${victory?'Xác nhận':'Xác định'}</button><button class="irv-btn" data-result-action="${victory?'next':'back'}">${victory?'Ải sau':'Quay lại'}</button></section></main>`;root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));root.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));const confirmBtn=root.querySelector('[data-result-action="confirm"]');if(confirmBtn)confirmBtn.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();if(EMBEDDED){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG.sessionId||'',target:'hub'}},'*');}catch(_e){}setTimeout(()=>{try{parent.location.href='index.html';}catch(_e){location.href='index.html';}},80);}else continueFromBattleResult();};const second=root.querySelector('[data-result-action="next"],[data-result-action="back"]');if(second)second.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();if(victory){if(EMBEDDED){state.resultPublished=false;publishBattleResult();window.__hideIntegratedResultV6?.();}else continueFromBattleResult();}else if(EMBEDDED){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG.sessionId||'',target:'hub'}},'*');}catch(_e){}}else nav('campaign');};}
+ const base=victory?'assets/result-victory-v6/':'assets/result-defeat-v4/';root.innerHTML=`<main class="irv-viewport"><img class="irv-stage" src="${base}victory-stage-original-quality-smooth-v5.apng"><img class="irv-card" src="${base}victory-info-card-portrait-v6.png"><img class="irv-title" src="${base}${victory?'victory-text-clean-smooth-v5.apng':'defeat-clean-loop.apng'}"><div class="irv-hero-wrap"><canvas class="irv-hero ${victory?'run':'fall'}" width="480" height="270"></canvas>${victory?'<canvas class="irv-hero idle" width="480" height="270"></canvas>':''}</div><section class="irv-result"><small>Xuất sắc nhất phe ta</small><h1>${name}</h1><p>⚔ ${damage} sát thương · ☠ ${kills} kết liễu</p></section>${victory?`<section class="irv-rewards"><div class="irv-grid"><div class="irv-tip"><img src="${base}tinh-thong.png">Tinh thông</div><div class="irv-tip"><img src="${base}sach-exp.png">EXP tướng</div><div class="irv-tip"><img src="${base}ruong-trang-bi-thuong.png">Trang bị</div></div></section>`:`<section class="irv-tips"><div class="irv-grid"><button class="irv-tip" data-nav="daily"><img src="${base}idle-reward.png">Thưởng treo máy</button><button class="irv-tip" data-nav="heroes"><img src="${base}upgrade-hero.png">Tăng cấp tướng</button><button class="irv-tip" data-nav="summon"><img src="${base}summon-hero.png">Chiêu mộ danh tướng</button><button class="irv-tip" data-nav="forge"><img src="${base}equip-gear.png">Mang trang bị</button></div></section>`}<section class="irv-actions"><button class="irv-btn" data-result-action="confirm">${victory?'Xác nhận':'Xác định'}</button><button class="irv-btn" data-result-action="${victory?'next':'back'}">${victory?'Ải sau':'Quay lại'}</button></section></main>`;if(victory&&String(m?.sourceId||m?.id)==='luc_anh'){
+ const runC=root.querySelector('canvas.irv-hero.run'),idleC=root.querySelector('canvas.irv-hero.idle');
+ if(runC)drawLucAnhIdle(runC);
+ if(idleC)drawLucAnhIdle(idleC);
+}else root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));root.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));const confirmBtn=root.querySelector('[data-result-action="confirm"]');if(confirmBtn)confirmBtn.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();if(EMBEDDED){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG.sessionId||'',target:'hub'}},'*');}catch(_e){}setTimeout(()=>{try{parent.location.href='index.html';}catch(_e){location.href='index.html';}},80);}else continueFromBattleResult();};const second=root.querySelector('[data-result-action="next"],[data-result-action="back"]');if(second)second.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();if(victory){if(EMBEDDED){state.resultPublished=false;publishBattleResult();window.__hideIntegratedResultV6?.();}else continueFromBattleResult();}else if(EMBEDDED){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG.sessionId||'',target:'hub'}},'*');}catch(_e){}}else nav('campaign');};}
  window.__showIntegratedResultV6=show;window.__hideIntegratedResultV6=()=>{root.className='';root.innerHTML=''};
 })();
+</script>
+<script id="luc-anh-ultimate-voice-guaranteed">
+(()=> {
+ const URL='/assets/audio/voice-luc-anh-ultimate.mp3';
+ const getBus=()=>{try{return (window.parent&&window.parent!==window&&window.parent.HonVietAudio)?window.parent.HonVietAudio:window.HonVietAudio;}catch(_e){return window.HonVietAudio;}};
+ const audio=new Audio(URL);
+ audio.preload='auto';
+ audio.autoplay=false;
+ audio.loop=false;
+ audio.volume=1;
+ audio.playsInline=true;
+ audio.setAttribute('playsinline','');
+ audio.setAttribute('aria-hidden','true');
+ audio.style.display='none';
+ try{document.body?.appendChild(audio);}catch(_e){}
+ let unlocked=false,unlocking=null;
+ const unlock=()=>{
+   if(unlocked)return Promise.resolve(true);
+   if(unlocking)return unlocking;
+   const oldMuted=audio.muted,oldVolume=audio.volume;
+   audio.muted=true;audio.volume=0;
+   try{
+     const p=audio.play();
+     unlocking=Promise.resolve(p).then(()=>{
+       audio.pause();audio.currentTime=0;unlocked=true;return true;
+     },()=>false).finally(()=>{
+       audio.muted=oldMuted;audio.volume=oldVolume;unlocking=null;
+     });
+   }catch(_e){
+     audio.muted=oldMuted;audio.volume=oldVolume;unlocking=Promise.resolve(false);
+   }
+   return unlocking;
+ };
+ try{audio.load();}catch(_e){}
+ audio.addEventListener('ended',()=>{try{audio.currentTime=0;}catch(_e){}});
+ const fallback=()=>{
+   if(window.HonVietSfx?.isBattleActive?.()===false)return Promise.resolve(false);
+   try{
+     const bus=getBus();
+     if(bus&&typeof bus.playVoice==='function'){
+       const p=bus.playVoice(URL,5);
+       if(p&&typeof p.catch==='function')p.catch(()=>{});
+       return p&&typeof p.catch==='function'?p.catch(()=>false):Promise.resolve(true);
+     }
+   }catch(_e){}
+   try{
+     const a=new Audio(URL);a.preload='auto';a.volume=1;
+     const p=a.play();return p&&typeof p.catch==='function'?p.catch(()=>false):Promise.resolve(true);
+   }catch(_e){return Promise.resolve(false);}
+ };
+ const play=()=>{
+   if(window.HonVietSfx?.isBattleActive?.()===false)return Promise.resolve(false);
+   try{
+     audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=1;
+     const p=audio.play();
+     if(p&&typeof p.catch==='function')return p.catch(()=>Promise.resolve(fallback()).catch(()=>false));
+     return Promise.resolve(true);
+   }catch(_e){return fallback();}
+ };
+ window.__HV_LUC_ANH_ULTIMATE_AUDIO_V2={audio,unlock,play,isUnlocked:()=>unlocked,url:URL};
+ window.__playLucAnhUltimateVoiceGuaranteed=()=>{try{const p=window.__HV_LUC_ANH_ULTIMATE_AUDIO_V2.play();if(p&&typeof p.catch==='function')p.catch(()=>{});return p;}catch(_e){return false;}};
+ const onGesture=()=>{
+   unlock().catch(()=>{});
+   try{const bus=getBus(),p=bus?.unlock?.();if(p&&typeof p.catch==='function')p.catch(()=>{});}catch(_e){}
+ };
+ ['pointerdown','touchstart','click','keydown'].forEach(t=>document.addEventListener(t,onGesture,{capture:true,passive:true}));
+})();
+</script>
+<script id="qa-result-actions-v2">
+(()=>{if(window.__qaResultActionsV2)return;window.__qaResultActionsV2=true;const handle=(ev)=>{const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation?.();const a=b.dataset.resultAction;if(a==='confirm'){if(typeof EMBEDDED!=='undefined'&&EMBEDDED){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG?.sessionId||'',target:'campaign'}},'*');}catch(_e){}}else try{continueFromBattleResult();}catch(_e){}return;}if(a==='next'){try{if(typeof EMBEDDED!=='undefined'&&EMBEDDED){state.resultPublished=false;publishBattleResult();window.__hideIntegratedResultV6?.();}else continueFromBattleResult();}catch(_e){try{parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG?.sessionId||'',target:'campaign'}},'*');}catch(_e2){}}return;}if(a==='back'){try{if(typeof EMBEDDED!=='undefined'&&EMBEDDED)parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG?.sessionId||'',target:'campaign'}},'*');else nav('campaign');}catch(_e){}}};document.addEventListener('click',handle,true);document.addEventListener('touchend',handle,{capture:true,passive:false});})();
 </script>
 </body>
 </html>
