@@ -884,3 +884,15 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   hoặc (b) fold theo **cặp script + consumer chạy sau** trong cùng một PR. Không fold lẻ được nữa.
 - Inventory: `docs/s6-patch-inventory.md` đầy đủ trạng thái S6a–S6i, danh sách keep-in-chain và progress.
 - Không còn branch/thay đổi nào ngoài PR #506 (docs-only). Dist vẫn byte-identical với main.
+
+## 2026-12-07 — perf: giới hạn độ phân giải vẽ trận (branch `perf/battle-render-scale-cap`)
+
+- Đo trên bản live (390×844, DPR3): trận chỉ ~5 fps; 96% thời gian script là canvas native,
+  `restore()` chiếm 52% (dưới `drawThayMoAuthoredCell` / `authoredSprite`). JS logic <1%.
+- Nguyên nhân: backing store 1170×2388 = 2.8 Mpx, mọi sprite + shadowBlur tính theo device pixel.
+- Thêm `hvRenderScaleCap()` trong `resizeCanvas`: `dpr = min(devicePixelRatio, cap)`; CSS size,
+  world→screen maths và kích thước sprite không đổi. Cap qua `?rs=1.5|2|3` hoặc
+  `localStorage.hvRenderScale`. Mặc định trong PR = 1.5 (owner chọn 2 trước merge nếu muốn).
+- Số đo cùng trận, cùng máy: 3× = 6.7 fps (150 ms/frame), 2× = 15 fps (66.7 ms), 1.5× = 20 fps (49.9 ms).
+  Ảnh so sánh độ nét: `tmp/abd-perf/rs3|rs2|rs15.png` (+ `-crop.png`).
+- Guardrails 38/38; full test 0 mới.
