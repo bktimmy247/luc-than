@@ -359,8 +359,9 @@ installLegacySkillMap(root);
 // S6-coupled: legacy-hit-detail-v1.mjs folded into source battle.html (splus-unlocked mixed group,
 // pre-applied in chain order). Owner file kept unimported (tests read/execute it on dist);
 // tombstone preserves build-chain order assertions.
-const { installMixedDamageSettlement } = await import('./mixed-damage-settlement-v1.mjs');
-installMixedDamageSettlement(root);
+// S6-coupled: mixed-damage-settlement-v1.mjs folded into source battle.html (splus-unlocked
+// mixed group; 11-patch composition pre-applied in chain order). Owner kept unimported (tests
+// import/execute its patch fns on dist + a pre-damage fixture); tombstone preserves chain order.
 const { installCompactDamageFloaters } = await import('./compact-damage-floaters-v1.mjs');
 installCompactDamageFloaters(root);
 const { installBattleVfxDirection } = await import('./battle-vfx-direction-v1.mjs');

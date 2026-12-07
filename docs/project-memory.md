@@ -1170,3 +1170,15 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   _s6/fold_damage.mjs (11 patch) + _s6/fold_damage.py.
 - Tiến độ **57/179**. Bài học: owner phụ thuộc marker của owner trước (legacy-hit-detail ↔ stat-modifiers)
   phải fold cùng nhóm; test đọc DIST + idempotent guard thì fold-safe không cần migrate.
+
+## 2026-12-08 — S6-coupled-20: fold mixed-damage-settlement-v1 (58/179, mixed group complete)
+
+- Pre-apply 11 patch (composition installMixedDamageSettlement) vào SOURCE battle.html đúng thứ tự.
+  Anchor trên splus+3q+trio output (đã trong source). GIỮ owner unimported + tombstone.
+  compact-damage-floaters (361) giữ chain.
+- Migrate 4 test drift đọc SOURCE sang fixture tests/fixtures/battle-pre-damage.html (snapshot post-trio
+  pre-damage): plan-recovery:20, reaction-status:34, tactical-shield:16, primer-recovery:10.
+- Dist byte-identical (3397); guardrails ×2 38/38; full test 19 fail = clean main (0 NEW).
+- **Nhóm mixed splus-unlocked HOÀN TẤT** (status-tick, stat-modifiers, legacy-hit-detail, damage-settlement).
+- Tiến độ **58/179**. Next: settlement cluster (settlement-nav → result-screen → consistency → chapter),
+  opening-loop (cần settlement-nav + transaction-contract), return-context (coupled campaign-scene showEnd).

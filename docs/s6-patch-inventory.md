@@ -813,3 +813,25 @@ Fold scripts ready: `_s6/fold_damage.mjs` (11-patch composition) + `_s6/fold_dam
 
 Dist byte-identical to `origin/main` (3397 files, sha256 per file); guardrails x2 38/38;
 full test 19 fail = clean main (0 NEW). Progress: **57 / 179**; 122 remain.
+
+## Status after S6-coupled-20 (mixed-damage-settlement-v1 folded — splus-unlocked mixed group complete)
+
+`mixed-damage-settlement-v1` (359) folded: pre-applied the full 11-patch `installMixedDamageSettlement`
+composition to SOURCE battle.html in exact order (MixedDamageSettlement -> LegacyCounterAndCritical ->
+TeamReaction -> SupportDamage -> SupportBenefit -> SkillShield -> TacticalShield -> LegacyStatusOwnership
+-> PlanRecovery -> PrimerRecovery -> ReactionStatus). Anchors sit on splus + 3q + mixed-trio output, all
+now in source. Owner file KEPT unimported + tombstone (many tests import/execute its patch fns on DIST
+and on a fixture). `compact-damage-floaters-v1` (361) stays in chain.
+
+Test migration: snapshot post-trio/pre-damage source -> `tests/fixtures/battle-pre-damage.html`; the 4
+source-reading drift/idempotency tests now read it: plan-recovery-settlement:20,
+reaction-status-ownership:34, tactical-shield-settlement:16, primer-recovery-ownership:10. Their
+idempotency-on-dist assertions are unchanged (dist byte-identical).
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file); guardrails x2 38/38;
+full test 19 fail = clean main (0 NEW). Progress: **58 / 179**; 121 remain.
+
+The splus-unlocked mixed group (status-tick, stat-modifiers, legacy-hit-detail, damage-settlement) is
+now FULLY folded. Next candidates: settlement cluster (settlement-navigation -> result-screen-contract
+-> battle-settlement-consistency -> campaign-chapter-settlement), opening-loop (needs settlement-nav +
+transaction-contract), return-context (coupled to campaign-scene showEnd variant).
