@@ -717,3 +717,41 @@ Dist byte-identical to `origin/main` (3397 files, sha256 per file). Progress: **
   `battle-settlement-consistency-v1` → `campaign-chapter-settlement-v1`): deeply coupled canonical
   rewriters of index.html (consumeBattleReturn, applyLegacyMetaWinHooks, endChapter, main-quest
   runtime). Fold as a dedicated group with consumer-anchor migration.
+
+## Status after S6-coupled-17 (luc-anh-audio + living-targets + mixed-combat-healing trio folded)
+
+Coupled trio folded into SOURCE battle.html in exact chain order:
+`battle-responsive-luc-anh-audio-v1` (122) -> `battle-living-targets-v1` (338) ->
+`mixed-combat-healing-v1` (346). The earlier pair attempt failed because living-targets rewrites
+the Luc Anh `ultimateVfx` block that luc-anh-audio anchors on (`anchorY+255` draw line). Fix:
+pre-apply ALL THREE in chain order — luc-anh-audio ran against a temp dist copy of source (its
+`AUTHORED_COMBAT_AUDIO_SYNC_V1` guard already present in source -> SFX-dispatch edit skipped, same
+as base), then the exported `patchBattleLivingTargets` / `patchMixedCombatHealing`. All 3 owner
+files deleted (no test/script refs). 0 test edits.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file); guardrails x2 38/38;
+full test 19 fail = clean main (0 NEW). Progress: **53 / 179**; 126 remain.
+
+### splus-runtime-v1 — PROBE PASS, foldable WITH test migration (next dedicated slice)
+`patchSplusBattleHtml(SOURCE battle.html)` succeeds post-trio: every anchor count 1, delta
+**+758131 bytes**. It is a pure exported function (~30 once() anchors) + `buildSplusRuntime`
+which also writes dist/splus42-catalog.json + splus-skill-details.js/css + splus-encyclopedia.js.
+BLOCKER = test fixtures, not anchors:
+- `tests/splus-runtime.test.mjs` (3 tests), `authored-hero.test.mjs:32`, `be-an-build.test.mjs:6`
+  execute `patchSplusBattleHtml(read('battle.html'))` on SOURCE. Pre-applying splus to source makes
+  these throw `SPLUS_ALREADY_PATCHED`.
+- Migration plan: (1) snapshot current pre-splus source battle.html -> `tests/fixtures/battle-pre-splus.html`;
+  (2) splus-runtime.test patch-tests read the fixture; authored-hero/be-an-build read post-splus source
+  directly (drop the patchSplusBattleHtml wrapper); (3) hybrid: pre-apply the ~28 in-place edits to
+  source, extract the 2 head blocks (`splus42-runtime-v1` script+style, `splus-skill-details`
+  link/script/style) as fragments installed at chain 121; (4) retain `buildSplusRuntime` file-writes
+  (skip HTML when already patched) so the 4 dist files still emit. Owner file KEPT (many tests read it).
+- Folding splus UNLOCKS `mixed-status-tick-v1` (342), `mixed-stat-modifiers-v1` (344),
+  `mixed-damage-settlement-v1` (348) — their `LegacyCore`/`Core`/`tickStatuses` anchors are splus output.
+
+### Still KEEP-IN-CHAIN (reasons)
+- mixed-status-tick / stat-modifiers / damage-settlement: behind splus (above).
+- opening-loop-v1: battleMarker from settlement-navigation, upgradeMarker from transaction-contract.
+- settlement cluster (settlement-navigation -> result-screen-contract -> battle-settlement-consistency
+  -> campaign-chapter-settlement): coupled canonical index.html rewriters; dedicated group slice.
+- return-context-v1: showScreen tail variant coupled to campaign-scene (onRoute); migrate together.

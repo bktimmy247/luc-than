@@ -1121,3 +1121,19 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Tiến độ **50/179**. Bài học: pre-apply owner muộn vào source có thể phá anchor owner SỚM hơn
   (living-targets ↔ luc-anh-audio); body-bootstrap phải install đúng vị trí chain (fragment), không
   pre-apply vào source body (sai thứ tự append).
+
+## 2026-12-08 — S6-coupled-17: fold luc-anh-audio + living-targets + mixed-healing trio (53/179)
+
+- Pre-apply CẢ BA theo đúng thứ tự chain (122→338→346) vào SOURCE battle.html. living-targets
+  rewrite khối Lục Ảnh ultimateVfx mà luc-anh-audio anchor vào → phải fold kèm owner sớm.
+  luc-anh chạy trên temp dist copy (guard AUTHORED_COMBAT_AUDIO_SYNC_V1 có sẵn → skip edit #4 giống base);
+  living/healing dùng exported patch. Xóa 3 owner (không test refs). 0 test sửa.
+- Dist byte-identical (3397); guardrails ×2 38/38; full test 19 fail = clean main (0 NEW). SHA kế tiếp.
+- **splus-runtime-v1 PROBE PASS** (+758131 B, mọi anchor count 1 trong source post-trio) — foldable
+  NHƯNG cần migrate test: splus-runtime.test (3), authored-hero:32, be-an-build:6 chạy
+  patchSplusBattleHtml(source) → pre-apply gây SPLUS_ALREADY_PATCHED. Plan: snapshot fixture
+  battle-pre-splus.html + 3 test đọc fixture / source trực tiếp + hybrid (in-place→source, 2 head
+  block→fragment chain 121) + giữ buildSplusRuntime file-writes (4 dist file). Fold splus MỞ KHÓA
+  mixed-status-tick/stat-modifiers/damage-settlement. Đây là dedicated slice kế tiếp (~30 phút).
+- Tiến độ **53/179**. Bài học: owner "pure function" vẫn có thể bị chặn bởi TEST FIXTURE chạy nó
+  trên source (không phải anchor); probe anchor PASS ≠ fold được ngay — phải kiểm tra test consumers.

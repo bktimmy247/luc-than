@@ -119,7 +119,9 @@ installFoldedFragment(root, { fragment: 'hub-responsive-visibility-v1-head.html'
 installFoldedFragment(root, { fragment: 'hub-responsive-visibility-v1-body.html', id: 'hv-hub-main-quest-removal-v2', at: 'body' });
 // S6-coupled: hub-icon-alpha-hotfix-v1 folded (static head append, no anchors, no test refs).
 installFoldedFragment(root, { fragment: 'hub-icon-alpha-hotfix-v1-head.html', id: 'hv-hub-icon-alpha-hotfix-v1', at: 'head' });
-await import('./battle-responsive-luc-anh-audio-v1.mjs');
+// S6-coupled: battle-responsive-luc-anh-audio-v1 folded into source battle.html (pre-applied
+// before living-targets/healing in exact chain order; its ultimateVfx anchor lives inside
+// the block living-targets rewrites). No test refs; owner deleted.
 // S6-coupled: battle-phase1-trace-v1.mjs folded — exact injected output committed as fragment(s)
 // in src/ui/folded/ and installed here at the old chain position. Owner file kept
 // unimported (tests read/execute it); source battle.html unchanged.
@@ -335,16 +337,14 @@ const { installBattleEnemyCellCleanup } = await import('./battle-enemy-cell-clea
 await installBattleEnemyCellCleanup(root);
 const { installRosterEnemiesSize } = await import('./roster-enemies-size-v1.mjs');
 await installRosterEnemiesSize(root);
-const { installBattleLivingTargets } = await import('./battle-living-targets-v1.mjs');
-installBattleLivingTargets(root);
+// S6-coupled: battle-living-targets-v1 folded into source battle.html (3q group). No test refs; owner deleted.
 const { installBattleSettlementConsistency } = await import('./battle-settlement-consistency-v1.mjs');
 installBattleSettlementConsistency(root);
 const { installCampaignChapterSettlement } = await import('./campaign-chapter-settlement-v1.mjs');
 installCampaignChapterSettlement(root);
 const { installLegacySkillMap } = await import('./legacy-skill-map-v1.mjs');
 installLegacySkillMap(root);
-const { installMixedCombatHealing } = await import('./mixed-combat-healing-v1.mjs');
-installMixedCombatHealing(root);
+// S6-coupled: mixed-combat-healing-v1 folded into source battle.html (3q group). No test refs; owner deleted.
 const { installMixedStatusTick } = await import('./mixed-status-tick-v1.mjs');
 installMixedStatusTick(root);
 const { installMixedStatModifiers } = await import('./mixed-stat-modifiers-v1.mjs');

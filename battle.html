@@ -4003,8 +4003,19 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0||elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
     if(key==="basicProjectile"&&target){const from=lucAnhAnchor(actor,"castAnchor"),to=lucAnhAnchor(target,"hitAnchor"),x=from.x+(to.x-from.x)*p,y=from.y+(to.y-from.y)*p,sc=LUC_ANH_SPATIAL.vfxScale.basicProjectile;drawLucAnhAtlas(context,key,frame,x,y,300*sc,206*sc,{baseline:103,flip:actor.team===TEAM_ENEMY,alpha:.98});}
     else if(key==="basicImpact"&&target){const hit=lucAnhAnchor(target,"hitAnchor"),sc=LUC_ANH_SPATIAL.vfxScale.basicImpact;drawLucAnhAtlas(context,key,frame,hit.x,hit.y,350*sc,241*sc,{baseline:120,screen:true,alpha:.96});}
-    else if(key==="skill1Vfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,sc=LUC_ANH_SPATIAL.vfxScale.skill1Vfx;units.filter(u=>u.team===enemyTeam).forEach(u=>{const hit=lucAnhAnchor(u,"hitAnchor");drawLucAnhAtlas(context,key,frame,hit.x,hit.y,250*sc,172*sc,{baseline:86,screen:true,alpha:.92});});}
-    else if(key==="ultimateVfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(u=>u.team===enemyTeam),cx=slots.length?slots.reduce((a,u)=>a+u.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28),cy=slots.length?slots.reduce((a,u)=>a+u.y,0)/slots.length:WORLD.height*.52;const ultimateAnchor=slots.find(u=>Number(u?.slot)===1)||slots[1]||slots[0]||null,anchorX=ultimateAnchor?.x??cx,anchorY=ultimateAnchor?.y??cy;context.save();context.globalCompositeOperation='source-over';/* authored black-smoke source-cell display: 320x220 -> 960x660; preserve aspect; anchor enemy slot 2 */drawLucAnhAtlas(context,key,frame,anchorX,anchorY+255,960,660,{baseline:330,screen:false,alpha:1});context.restore();}
+    else if(key==="skill1Vfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,sc=LUC_ANH_SPATIAL.vfxScale.skill1Vfx;units.filter(u=>u.team===enemyTeam&&u.hp>0).forEach(u=>{const hit=lucAnhAnchor(u,"hitAnchor");drawLucAnhAtlas(context,key,frame,hit.x,hit.y,250*sc,172*sc,{baseline:86,screen:true,alpha:.92});});}
+    else if(key==="ultimateVfx"){
+      const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER;
+      const slots=units.filter(u=>u.team===enemyTeam&&u.hp>0).sort((a,b)=>Number(a.slot)-Number(b.slot));
+      if(!slots.length)return false;
+      // Pick a living slot when the effect begins. Keep its world anchor so
+      // another death cannot teleport the same cloud during its authored clip.
+      const primary=slots.find(u=>Number(u.slot)===1)||slots[0];
+      const anchor=fx.anchor||(fx.anchor={x:primary.x,y:primary.y});
+      context.save();context.globalCompositeOperation='source-over';
+      drawLucAnhAtlas(context,key,frame,anchor.x,anchor.y,960,660,{baseline:330,screen:false,alpha:1});
+      context.restore();
+    }
     return true;});}
 
   // TKT-0139 — Linh Đồng authored RGBA atlas. Isolated character vs VFX/SFX.
@@ -4676,7 +4687,8 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
       const rageNormalizedHero = Number(rawHero?.energy) > 0 ? rawHero : { ...rawHero, energy: 35 };
       const synergized=Core.applyTeamSynergy(rageNormalizedHero, synergies[rageNormalizedHero.team]);
       const hero=Core.applyProgression(synergized);
-      const position = (innerWidth < 600 ? MOBILE_POSITIONS : POSITIONS)[hero.team][hero.slot];
+      const battleCompactViewport = innerWidth < 600 || (innerHeight > innerWidth && innerWidth <= 1180);
+      const position = (battleCompactViewport ? MOBILE_POSITIONS : POSITIONS)[hero.team][hero.slot];
       return {
         ...hero,
         maxHp: hero.hp,
@@ -5032,7 +5044,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   }
 
   function tone(frequency, duration = 0.08, type = "sine", volume = 0.035, delay = 0) {
-    if (!state.sound) return;
+    if (REFERENCE_SIMPLE || !state.sound) return;
     initAudio();
     if (!audioContext) return;
     if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
@@ -5698,6 +5710,8 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     }
   }
   function __hvAddStatus3qAdapter(unit, status) {
+    /* HV_BATTLE_LIVING_TARGETS_V1 */
+    if (!unit || unit.hp <= 0) return;
     const beneficialTypes=['regen','guard','haste','speedUp','evasionUp','atkUp','defUp','rageUp'];
     const controlTypes=['stun','freeze','silence','taunt','sleep'];
     status={...status,polarity:status.polarity||(beneficialTypes.includes(status.type)?'beneficial':'harmful'),displayPriority:status.displayPriority||(controlTypes.includes(status.type)?3:beneficialTypes.includes(status.type)?2:1)};
@@ -5786,10 +5800,11 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     const fx = valid.length ? valid.reduce((n, u) => n + u.x, 0) / valid.length : actor.x;
     const fy = valid.length ? valid.reduce((n, u) => n + u.y, 0) / valid.length : actor.y;
     const level = action === "ultimate" ? 1 : action === "skill" ? 0.62 : 0.34;
-    cameraFocus = { x: fx, y: fy - 42 };
-    cameraZoom = Math.max(cameraZoom, REDUCED_MOTION ? 0 : 0.035 + level * 0.055);
-    cameraShake = Math.max(cameraShake, REDUCED_MOTION ? 0 : 3 + level * 8);
-    cameraFlash = Math.max(cameraFlash, REDUCED_MOTION ? 0 : 0.08 + level * 0.18);
+    const stableLucAnhUltimate = action === "ultimate" && isLucAnh(actor);
+    cameraFocus = stableLucAnhUltimate ? { x: WORLD.width / 2, y: WORLD.height / 2 } : { x: fx, y: fy - 42 };
+    cameraZoom = stableLucAnhUltimate ? 0 : Math.max(cameraZoom, REDUCED_MOTION ? 0 : 0.035 + level * 0.055);
+    cameraShake = stableLucAnhUltimate ? 0 : Math.max(cameraShake, REDUCED_MOTION ? 0 : 3 + level * 8);
+    cameraFlash = stableLucAnhUltimate ? 0 : Math.max(cameraFlash, REDUCED_MOTION ? 0 : 0.08 + level * 0.18);
     cameraFlashColor = action === "ultimate" ? "255,218,126" : actor.team === TEAM_PLAYER ? "255,239,205" : "255,185,168";
     // owner 11/11: boss co clip VFX -> chi rung, khong chop, khong vong tron ve bang code.
     if (typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor)) { cameraFlash = 0; return; }
@@ -6183,6 +6198,18 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   }
   function __hvApplyHeal3qAdapter(actor, target, multiplier, group = false) {
     if (!target || target.hp <= 0) return 0;
+    /* HV_MIXED_HEAL_OWNER_V1 */
+    const combat=typeof splusCombat==='function'?splusCombat():null;
+    if(combat){
+      // Core owns legacy cast strength and legacy reductions. S+ owns its
+      // received-healing rules, conversion, expiry, cap and heal events.
+      const requestTarget={...target,hp:0,statuses:(target.statuses||[]).filter(s=>!(s.splus&&s.type==='healDown'))};
+      const requested=Core.calculateHeal(actor,requestTarget,multiplier);
+      const amount=combat.heal(actor,target,requested);
+      if(actor?.team===TEAM_PLAYER&&amount>0)state.enemyAdaptive.observation.healing+=amount;
+      if(amount>0){burst(target.x,target.y,"#73e8bd",group?18:12,"leaf");if(state.sound)window.HonVietSfx?.play("heal");}
+      return amount;
+    }
     const amount = Core.calculateHeal(actor, target, multiplier);
     target.hp += amount;
     const ar=intelUnit(actor);if(ar)ar.healing+=amount;
@@ -6288,6 +6315,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     return foes.slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b)||nemViStacks(b)-nemViStacks(a))[0]||null;
   }
   function ongPhoFollowUp(actor,target,multiplier,label,{forceCrit=false,addTaste=false}={}){
+    if(!actor || actor.hp<=0)return 0;
     const next=ongPhoChainTarget(actor,target); if(!next)return 0;
     const dealt=applyDamage(actor,next,multiplier,{color:actor.accent,forceCrit});
     if(addTaste&&next.hp>0)applyNemVi(next,1);
@@ -6494,7 +6522,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     }
     if (kind === "double" || kind === "multi") {
       const hits=kind==="multi"?4:2; let total=0;
-      for(let i=0;i<hits&&target?.hp>0;i++) total+=applyDamage(actor,target,multiplier*(kind==="multi"?0.72:(i?0.78:1)));
+      for(let i=0;i<hits&&actor?.hp>0&&target?.hp>0;i++) total+=applyDamage(actor,target,multiplier*(kind==="multi"?0.72:(i?0.78:1)));
       if(actor.sourceId==="meo_9_deadline")addStatus(actor,{type:"evasionUp",turns:2,power:0.12});
       addLog(`${actor.name} liên kích ${target.name} (${total} sát thương).`); return;
     }
@@ -6925,7 +6953,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
       const plan=actor._ongPhoSkill1SecondHitPlan; delete actor._ongPhoSkill1SecondHitPlan;
       const secondTarget=getUnit(plan.targetId);
       let secondDamage=0;
-      if(secondTarget?.hp>0){
+      if(secondTarget?.hp>0 && actor.hp>0){
         secondDamage=ongPhoFollowUp(actor,secondTarget,plan.multiplier,"",{forceCrit:plan.forceCrit,addTaste:true});
         if(secondTarget.hp>0){
           const chance=Math.min(0.9,0.45+(actor.statusPower||0));
