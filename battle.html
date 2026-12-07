@@ -4113,88 +4113,88 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
 
   const DEFAULT_HEROES = Object.freeze([
     {
-      id: "dong-quan", team: TEAM_PLAYER, slot: 0, name: "Đồng Quân", title: "Vệ Trống Đồng", initial: "Đ",
-      archetype: "guardian", weapon: "shield", hp: 980, atk: 162, def: 122, speed: 78,
-      color: "#1b7f70", accent: "#e0b45e", skin: "#b96f45", hair: "#171716",
-      skillName: "Khiên Âu Lạc", skillDetail: "Đánh & dựng khiên • 25 khí", skillKind: "guard", skillMultiplier: 0.92,
-      ultimateName: "Vạn Đồng Hộ Trận", ultimateDetail: "Khiên toàn đội • 60 khí", ultimateKind: "guardAll", ultimateMultiplier: 1.05
+      id: "lang-chan", sourceId: "hero_splus_lang_chan", team: TEAM_PLAYER, slot: 0, name: "Lăng Chân", title: "Vô Cực Kiếm Tử", initial: "L",
+      archetype: "duelist", weapon: "sword", hp: 1180, atk: 168, def: 58, speed: 118,
+      color: "#7fd8e8", accent: "#d8f4ff", skin: "#d9b08c", hair: "#1b2a30",
+      skillName: "Lưu Tinh Cản Nguyệt", skillDetail: "Hóa sao băng lam bạch, chém xuyên giáp • 0 khí", skillKind: "damage", skillMultiplier: 1.2,
+      ultimateName: "Bát Quái Kiếm Trận — Vạn Kiếm Quy Tông", ultimateDetail: "Toàn địch, giảm tốc & phong tỏa • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 2.2
     },
     {
-      id: "lam-vu", team: TEAM_PLAYER, slot: 1, name: "Lam Vũ", title: "Nỏ Thủ Trúc Lâm", initial: "L",
-      archetype: "ranger", weapon: "bow", hp: 710, atk: 204, def: 58, speed: 119,
-      color: "#245f52", accent: "#b9dc9d", skin: "#d39868", hair: "#201a16",
-      skillName: "Tên Xuyên Trúc", skillDetail: "Phá giáp mục tiêu • 25 khí", skillKind: "break", skillMultiplier: 1.38,
-      ultimateName: "Vũ Tiễn Bạch Hạc", ultimateDetail: "Mưa tên toàn địch • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 1.08
+      id: "tinh_mac", sourceId: "hero_splus_tinh_mac", team: TEAM_PLAYER, slot: 1, name: "Tịnh Mặc", title: "Trảm Hồn Sứ", initial: "T",
+      archetype: "mystic", weapon: "blade", hp: 1180, atk: 158, def: 62, speed: 104,
+      color: "#3fa7c9", accent: "#bfe9f7", skin: "#c9a27a", hair: "#101820",
+      skillName: "Trảm Nghiệp Đoạn Hồn", skillDetail: "Ba nhát chém hồn, 110% sát thương phép • 0 khí", skillKind: "damage", skillMultiplier: 1.1,
+      ultimateName: "Phá Ấn: Hoàng Tuyền Đao Vực", ultimateDetail: "AOE toàn địch, 200% sát thương • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 2.0
     },
     {
-      id: "moc-an", team: TEAM_PLAYER, slot: 2, name: "Mộc An", title: "Dược Sư Liên Hoa", initial: "M",
-      archetype: "healer", weapon: "fan", hp: 760, atk: 166, def: 72, speed: 96,
-      color: "#33755f", accent: "#f0d995", skin: "#c98256", hair: "#2d211c",
-      skillName: "Liên Hoa Hồi Khí", skillDetail: "Hồi máu & tái sinh • 25 khí", skillKind: "heal", skillMultiplier: 1.34,
-      ultimateName: "Mạch Sống Đồng Bằng", ultimateDetail: "Hồi máu toàn đội • 60 khí", ultimateKind: "healAll", ultimateMultiplier: 1.12
+      id: "tieu_linh", sourceId: "hero_splus_tieu_linh", team: TEAM_PLAYER, slot: 2, name: "Tiểu Linh", title: "Hồ Lô Cứu Thế", initial: "T",
+      archetype: "healer", weapon: "gourd", hp: 1180, atk: 132, def: 70, speed: 100,
+      color: "#e08cc0", accent: "#ffe6f2", skin: "#e0b497", hair: "#3a1f2a",
+      skillName: "Khô Mộc Đập Đất", skillDetail: "Hồi máu đồng đội yếu nhất • 0 khí", skillKind: "heal", skillMultiplier: 1.15,
+      ultimateName: "Vạn Cổ Hồ Lô — Loạn Thế Hồi Xuân Trận", ultimateDetail: "Hồi máu toàn đội & thanh tẩy • 60 khí", ultimateKind: "healAll", ultimateMultiplier: 1.3
     },
     {
-      id: "hoa-ho", team: TEAM_PLAYER, slot: 3, name: "Hỏa Hổ", title: "Quyền Sư Phù Sa", initial: "H",
-      archetype: "striker", weapon: "gauntlet", hp: 850, atk: 218, def: 80, speed: 106,
-      color: "#973c2f", accent: "#f0b64c", skin: "#ad613f", hair: "#171414",
-      skillName: "Hổ Vồ Bến Đỏ", skillDetail: "Trọng kích bốc lửa • 25 khí", skillKind: "burn", skillMultiplier: 1.5,
-      ultimateName: "Sấm Quyền Cửu Long", ultimateDetail: "Liên kích mục tiêu • 60 khí", ultimateKind: "execute", ultimateMultiplier: 2.35
+      id: "bach-y-van-phong", sourceId: "hero_splus_van_phong", team: TEAM_PLAYER, slot: 3, name: "Bạch Y Vân Phong", title: "Tiêu Dao Kiếm Khách", initial: "B",
+      archetype: "mystic", weapon: "fan", hp: 1020, atk: 146, def: 50, speed: 118,
+      color: "#7fb8c9", accent: "#eaf6ff", skin: "#e6c2a0", hair: "#2a2320",
+      skillName: "Lạc Diệp Phong Trảm", skillDetail: "Phong trảm lan sang tuyến sau • 0 khí", skillKind: "damage", skillMultiplier: 1.35,
+      ultimateName: "Cửu Tiêu Vân Loạn", ultimateDetail: "AOE toàn địch, choáng nhẹ • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 1.9
     },
     {
-      id: ONG_PHO_GIF_HERO_ID, sourceId: "ong_hang_pho", team: TEAM_PLAYER, slot: 4, name: "Ông Phở", title: "Vá Trấn Quán", initial: "Ô",
-      archetype: "duelist", weapon: "staff", hp: 790, atk: 218, def: 66, speed: 180, crit: 32, critDamage: 1.85,
-      color: "#235c76", accent: "#efc871", skin: "#c67d54", hair: "#131c20",
-      skillName: "Thiết Vá Chấn Kình", skillDetail: "Liên kích 2–3 nhịp • bạo kích tăng theo Nêm Vị • 50 khí", skillKind: "stun", skillMultiplier: 1.62,
-      ultimateName: "Thiết Vá Long Triều", ultimateDetail: "AOE • Tiêu Vị • Truy Kích bạo kích", ultimateKind: "aoe", ultimateMultiplier: 1.38
+      id: "lang-nguyet", sourceId: "hero_splus_lang_nguyet", team: TEAM_PLAYER, slot: 4, name: "Lăng Nguyệt", title: "Phong Khắc Xạ Thủ", initial: "L",
+      archetype: "ranger", weapon: "bow", hp: 1040, atk: 162, def: 54, speed: 112,
+      color: "#4fd1a5", accent: "#d6ffe9", skin: "#e8c4a2", hair: "#22322c",
+      skillName: "Thanh Phong Tiễn", skillDetail: "Xuyên phá giáp, bắn truy kích • 0 khí", skillKind: "break", skillMultiplier: 1.45,
+      ultimateName: "Bão Phong Vũ Tiễn", ultimateDetail: "Mưa tiễn toàn địch • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 1.6
     },
     {
-      id: "van-chi", team: TEAM_PLAYER, slot: 5, name: "Vân Chi", title: "Phù Sư Mây Ngàn", initial: "V",
-      archetype: "mystic", weapon: "staff", hp: 690, atk: 211, def: 56, speed: 112,
-      color: "#574575", accent: "#d9c4f1", skin: "#d79a6f", hair: "#282036",
-      skillName: "Mưa Bùa Trấn Ải", skillDetail: "Sát thương toàn địch • 25 khí", skillKind: "aoe", skillMultiplier: 0.72,
-      ultimateName: "Thiên Vân Phong Ấn", ultimateDetail: "Bão chú ấn • 60 khí", ultimateKind: "aoeBurn", ultimateMultiplier: 1.18
+      id: "bach_dien", sourceId: "hero_splus_bach_dien", team: TEAM_PLAYER, slot: 5, name: "Bạch Diện", title: "Đoạt Phách Sát Thủ", initial: "B",
+      archetype: "duelist", weapon: "claw", hp: 1050, atk: 155, def: 50, speed: 115,
+      color: "#9855b8", accent: "#efd9ff", skin: "#e8dcc8", hair: "#1a1220",
+      skillName: "Nhát Quạt Đoạn Trần Duyên", skillDetail: "Kết liễu mục tiêu máu thấp • 0 khí", skillKind: "execute", skillMultiplier: 2.4,
+      ultimateName: "Ly Hồn Đoạt Phách", ultimateDetail: "Đoạt hồn, choáng 1 hiệp • 60 khí", ultimateKind: "execute", ultimateMultiplier: 4.2
     },
     {
-      id: "hac-giap", team: TEAM_ENEMY, slot: 0, name: "Hắc Giáp", title: "Kẻ Phá Cổng", initial: "G",
-      archetype: "guardian", weapon: "shield", hp: 950, atk: 160, def: 116, speed: 76,
-      color: "#4b3031", accent: "#d86650", skin: "#8b5946", hair: "#171313",
-      skillName: "Thiết Thuẫn", skillDetail: "Đánh & dựng khiên • 25 khí", skillKind: "guard", skillMultiplier: 0.94,
-      ultimateName: "Hắc Thành", ultimateDetail: "Khiên toàn đội • 60 khí", ultimateKind: "guardAll", ultimateMultiplier: 1.02
+      id: "lang-van", sourceId: "hero_splus_lang_van", team: TEAM_ENEMY, slot: 0, name: "Lăng Vân", title: "Song Thương Băng Vũ", initial: "L",
+      archetype: "duelist", weapon: "spear", hp: 1150, atk: 158, def: 65, speed: 102,
+      color: "#5fb8d8", accent: "#d8f4ff", skin: "#e3bb95", hair: "#1d2833",
+      skillName: "Thủy Triều Trảm Kích", skillDetail: "Băng–thủy khống chế • 0 khí", skillKind: "damage", skillMultiplier: 1.4,
+      ultimateName: "Song Thương Loạn Vân Phá", ultimateDetail: "AOE toàn địch • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 2.05
     },
     {
-      id: "qua-do", team: TEAM_ENEMY, slot: 1, name: "Quạ Đỏ", title: "Cung Thủ Huyết Vũ", initial: "Q",
-      archetype: "ranger", weapon: "bow", hp: 700, atk: 199, def: 57, speed: 117,
-      color: "#6f262d", accent: "#e87c62", skin: "#9f5d47", hair: "#1c1114",
-      skillName: "Huyết Tiễn", skillDetail: "Phá giáp mục tiêu • 25 khí", skillKind: "break", skillMultiplier: 1.36,
-      ultimateName: "Quần Nha", ultimateDetail: "Mưa tên toàn đội • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 1.06
+      id: "khiet-dan", sourceId: "hero_splus_khiet_dan", team: TEAM_ENEMY, slot: 1, name: "Khiết Đan", title: "Băng Phủ Sứ", initial: "K",
+      archetype: "duelist", weapon: "axe", hp: 1350, atk: 150, def: 85, speed: 100,
+      color: "#3f8fc8", accent: "#cfe9ff", skin: "#d8ab84", hair: "#16212b",
+      skillName: "Băng Phủ Trảm", skillDetail: "Phủ băng từ xa • 0 khí", skillKind: "damage", skillMultiplier: 1.3,
+      ultimateName: "Khiết Đan Băng Toàn", ultimateDetail: "AOE băng giá toàn địch • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 1.9
     },
     {
-      id: "da-lien", team: TEAM_ENEMY, slot: 2, name: "Dạ Liên", title: "Vu Y Bóng Nước", initial: "D",
-      archetype: "healer", weapon: "fan", hp: 745, atk: 163, def: 70, speed: 94,
-      color: "#4e294e", accent: "#d4799f", skin: "#ae6b52", hair: "#1c1420",
-      skillName: "Hắc Liên", skillDetail: "Hồi máu & tái sinh • 25 khí", skillKind: "heal", skillMultiplier: 1.3,
-      ultimateName: "Đêm Không Đáy", ultimateDetail: "Hồi máu toàn đội • 60 khí", ultimateKind: "healAll", ultimateMultiplier: 1.08
+      id: "hoa-tinh-lan", sourceId: "hero_splus_hoa_tinh_lan", team: TEAM_ENEMY, slot: 2, name: "Hoả Tinh Lân", title: "Viêm Quyền Chiến Thú", initial: "H",
+      archetype: "duelist", weapon: "gauntlet", hp: 1350, atk: 175, def: 90, speed: 102,
+      color: "#d84a1f", accent: "#ffc98a", skin: "#c07a4e", hair: "#20110c",
+      skillName: "Viêm Quyền Trách", skillDetail: "Trọng quyền bốc lửa • 0 khí", skillKind: "burn", skillMultiplier: 1.5,
+      ultimateName: "Liệt Diễm Trấn Địa", ultimateDetail: "AOE lửa toàn địch • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 1.85
     },
     {
-      id: "xa-anh", team: TEAM_ENEMY, slot: 3, name: "Xà Ảnh", title: "Sát Thủ Lau Sậy", initial: "X",
-      archetype: "striker", weapon: "gauntlet", hp: 820, atk: 216, def: 74, speed: 109,
-      color: "#414b2a", accent: "#c8d45d", skin: "#8f5741", hair: "#131730",
-      skillName: "Nanh Lửa", skillDetail: "Trọng kích thiêu đốt • 25 khí", skillKind: "burn", skillMultiplier: 1.46,
-      ultimateName: "Xà Vương Xuất Kích", ultimateDetail: "Đòn kết liễu • 60 khí", ultimateKind: "execute", ultimateMultiplier: 2.25
+      id: "lang-tieu", sourceId: "hero_splus_lang_tieu", team: TEAM_ENEMY, slot: 3, name: "Lăng Tiêu", title: "Lôi Ấn Xạ Thủ", initial: "L",
+      archetype: "ranger", weapon: "bow", hp: 1080, atk: 158, def: 58, speed: 108,
+      color: "#8f6bff", accent: "#e4dbff", skin: "#e6c4a4", hair: "#241d33",
+      skillName: "Lôi Phong Kiếm Ảnh", skillDetail: "Tích Lôi Ấn rồi kích nổ • 0 khí", skillKind: "stun", skillMultiplier: 1.35,
+      ultimateName: "Vạn Kiếp Tử Lôi Trảm", ultimateDetail: "Lôi giáng toàn địch • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 1.95
     },
     {
-      id: "kinh-phong", team: TEAM_ENEMY, slot: 4, name: "Kình Phong", title: "Đao Khách Sóng Dữ", initial: "K",
-      archetype: "duelist", weapon: "sword", hp: 760, atk: 204, def: 64, speed: 123,
-      color: "#374b59", accent: "#da6b59", skin: "#a8654b", hair: "#12181c",
-      skillName: "Song Đao Nghịch Triều", skillDetail: "Hai nhát liên hoàn • 25 khí", skillKind: "double", skillMultiplier: 0.86,
-      ultimateName: "Kình Ngư Đoạn Hải", ultimateDetail: "Chém xuyên hàng • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 1.12
+      id: "khaos", sourceId: "hero_splus_khaos", team: TEAM_ENEMY, slot: 4, name: "Khaos", title: "Thủy Mặc Pháp Sư", initial: "K",
+      archetype: "mystic", weapon: "brush", hp: 1080, atk: 148, def: 52, speed: 110,
+      color: "#3c5a78", accent: "#a8c6e0", skin: "#d6b192", hair: "#111a24",
+      skillName: "Điểm Mặc Tiễn", skillDetail: "Mực đen xuyên phá • 0 khí", skillKind: "damage", skillMultiplier: 1.3,
+      ultimateName: "Vạn Tượng Thủy Mặc", ultimateDetail: "AOE thủy mặc khống chế • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 1.8
     },
     {
-      id: "tro-tan", team: TEAM_ENEMY, slot: 5, name: "Tro Tàn", title: "Tà Sư Gió Chướng", initial: "T",
-      archetype: "mystic", weapon: "staff", hp: 680, atk: 207, def: 55, speed: 110,
-      color: "#3f3549", accent: "#cf6257", skin: "#96604e", hair: "#19141e",
-      skillName: "Mưa Tro", skillDetail: "Sát thương toàn đội • 25 khí", skillKind: "aoe", skillMultiplier: 0.7,
-      ultimateName: "Bão Hắc Triều", ultimateDetail: "Bão lửa đen • 60 khí", ultimateKind: "aoeBurn", ultimateMultiplier: 1.15
+      id: "nguyet-diep", sourceId: "hero_splus_nguyet_diep", team: TEAM_ENEMY, slot: 5, name: "Nguyệt Diệp", title: "Thanh Tẩy Kiếm Sĩ", initial: "N",
+      archetype: "mystic", weapon: "sword", hp: 1040, atk: 150, def: 54, speed: 112,
+      color: "#5f8fb8", accent: "#d9ecff", skin: "#e4c3a2", hair: "#1c2630",
+      skillName: "Thừa Phong Xuất Hồn", skillDetail: "Trảm kích thanh tẩy • 0 khí", skillKind: "damage", skillMultiplier: 1.35,
+      ultimateName: "Nhân Kiếm Hợp Nhất", ultimateDetail: "AOE trảm kích toàn địch • 60 khí", ultimateKind: "aoe", ultimateMultiplier: 1.9
     }
   ]);
 
