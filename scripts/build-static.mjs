@@ -36,7 +36,7 @@ for (const entry of entries) {
 {
   const slotPath = join(out, 'index.html');
   const slotHtml = readFileSync(slotPath, 'utf8');
-  writeFileSync(slotPath, slotHtml.replace(/<!--HV_SLOT_(?:HEAD|BODY)_\d{3}:[^>]*-->\n?/g, ''));
+  writeFileSync(slotPath, slotHtml.replace(/<!--HV_SLOT_(?:HEAD|BODY)_\d{3}(?::[^>]*)?-->\n?/g, ''));
 }
 
 // S3a: the hub stylesheet is a real file now (src/ui/styles/*.css), linked from
