@@ -21,7 +21,7 @@ test('L80-T1: drawUnit flips every enemy body toward the left', () => {
 test('L80-T2: authored body drawers do not double-flip', () => {
   assert.doesNotMatch(ongPho, /context\.scale\(-1/);
   assert.match(battle, /drawDinhLoiAtlasFrame\(context,DINH_LOI_IMAGES\[key\],frame,0,0,620,348,\{baseline:42\}\)/);
-  assert.match(battle, /drawLucAnhAtlas\(context,key,frame,0,0,500,500,\{baseline:72\}\)/);
+  assert.match(battle, /drawLucAnhAtlas\(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,\{baseline:lucAnhBaseline\}\)/);
   assert.doesNotMatch(generated, /usePoseAtlas && unit\.team === TEAM_ENEMY/);
 });
 
