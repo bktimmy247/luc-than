@@ -8331,7 +8331,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   }));
   document.getElementById("embeddedSpeedBadge")?.addEventListener("click",cycleSpeed);
   document.getElementById("embeddedSkipButton")?.addEventListener("click", () => {
-    if (!EMBEDDED) return;
+    /* TKT-0088 skip works in iframe and in-page */
     state.skipAnimations=!state.skipAnimations;
     const b=document.getElementById("embeddedSkipButton");
     if(b){b.setAttribute('aria-pressed',String(state.skipAnimations));b.title=state.skipAnimations?'Đang bỏ qua diễn hoạt':'Bỏ qua diễn hoạt';}
