@@ -524,3 +524,16 @@ auto-skill talent/debit anchors untouched, turn-pacing/defeat-exit anchors outsi
 
 Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
 Progress: **32 / 179** folded; 147 remain.
+
+## Status after S6-coupled-9 (combat-authored-qa folded; bach-dien guard kept)
+
+| # | script | target | note |
+|---|---|---|---|
+| 33 | `combat-authored-qa-v1.mjs` | battle.html | `qaForceAuthoredAction` inserted after `globalThis.__HON_VIET__ = Object.freeze({` — applied to SOURCE battle.html by running the owner against a temp dist copy; sole user of that anchor, no test refs; owner removed |
+
+**KEEP-IN-CHAIN `bach-dien-runtime-v6.mjs`:** pure verification guard — asserts the canonical
+TKT-0154 Bạch Diện Canvas Sprite Runtime marker exists in dist battle.html; produces no bytes.
+Nothing to fold; the guard protects the canonical runtime owner and stays.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **33 / 179** folded; 146 remain.

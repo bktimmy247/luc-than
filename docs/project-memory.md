@@ -997,3 +997,14 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Dist byte-identical (3397 file, sha256 từng file); guardrails ×2 = 38/38; full test 19 fail = clean main
   (0 NEW sau migration); mojibake battle.html không tăng (12 Ã + 15 Â có sẵn).
 - Tiến độ **32/179**. Đây là fold coupled-group đầu tiên: producer + consumer gộp một commit.
+
+## 2026-12-08 — S6-coupled-9: fold combat-authored-qa-v1 vào source; bach-dien guard giữ lại
+
+- Fold **#33 `combat-authored-qa-v1`**: chạy owner lên bản copy dist tạm của battle.html SOURCE
+  (anchor `globalThis.__HON_VIET__ = Object.freeze({` unique, chỉ owner này dùng) → method
+  `qaForceAuthoredAction` vào source. Xoá owner khỏi chain + file. Không test nào tham chiếu.
+- **KEEP-IN-CHAIN `bach-dien-runtime-v6`**: guard thuần kiểm tra marker TKT-0154 trong dist,
+  không sinh byte — không có gì để fold; giữ để bảo vệ canonical runtime owner.
+- Dist byte-identical (3397 file, sha256 từng file); guardrails ×2 = 38/38; full test 19 fail =
+  clean main (0 NEW); mojibake không tăng.
+- Tiến độ **33/179**.

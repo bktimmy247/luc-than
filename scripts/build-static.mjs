@@ -250,7 +250,8 @@ await import('./battle-formation-scale-v1.mjs');
 await import('./thay-mo-authored-production-v1.mjs');
 await import('./authored-vfx-clock-v1.mjs');
 await import('./legacy-authored-readiness-v1.mjs');
-await import('./combat-authored-qa-v1.mjs');
+// S6-coupled: combat-authored-qa-v1 folded into source battle.html (qaForceAuthoredAction
+// in the __HON_VIET__ API). Dist text unchanged.
 await import('./combat-authored-audio-sync-v1.mjs');
 // Keep visible authored bodies when atlas eviction temporarily interrupts idle/hit.
 const { patchBattleCharacterVisibility } = await import('./battle-character-visibility-v1.mjs');

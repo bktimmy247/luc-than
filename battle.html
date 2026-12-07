@@ -8764,6 +8764,18 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   requestAnimationFrame(render);
 
   globalThis.__HON_VIET__ = Object.freeze({
+    // Opt-in QA drives the same production owner, without presentation mocks.
+    qaForceAuthoredAction: async(id,action='basic')=>{
+      if(!new URLSearchParams(location.search).has('qaPhase01'))return false;
+      const actor=getUnit(id),foes=actor?living(actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER):[];
+      if(!actor||actor.hp<=0||!foes.length||state.mode!=='battle')return false;
+      const target=Core.preferredOppositeTarget(actor,foes,{ignoreFormation:true})||foes[0];
+      state.battleId+=1;state.locked=false;state.currentId=actor.id;state.auto=false;
+      actor.energy=100;actor.accuracy=10000;
+      if(action==='skill'&&!isLinhDong(actor)&&!isBachDien(actor))actor._talentSkillActive=true;
+      updateActorHud(actor);await performAction(actor,action,target);return true;
+    },
+
     start: beginBattle,
     toggleAuto,
     chooseAction,
