@@ -382,14 +382,11 @@ installMainCityArt(root);
 const { installDetailIdleTargets } = await import('./detail-idle-target-v1.mjs');
 installDetailIdleTargets(root);
 
-// Owner 2026-11-06: man Thap theo concept 9 (diorama) - nen anh concept + ray leo tang that.
-await import('./tower-concept-v1.mjs');
-
-// Owner 2026-11-06: Dau Truong concept B (1 san, 3 khu).
-await import('./arena-concept-v1.mjs');
-
-// Owner 2026-11-06: Mong Lo theo concept B (mieu mong cat lop).
-await import('./expedition-concept-v1.mjs');
+// S6a: tower / arena / expedition concept skins moved to static fragments
+// (src/ui/folded/index-concepts-*.html). Keep this call at the same position:
+// these were the last writers before </head> and </body>.
+const { installFoldedIndexBlocks } = await import('./folded-index-blocks.mjs');
+installFoldedIndexBlocks(root);
 
 // Owner 2026-11-11: Lo Ren mau A (anh gpt_image + thanh tien trinh ren).
 await import('./forge-skin-a-v1.mjs');
