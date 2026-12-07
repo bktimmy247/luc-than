@@ -836,8 +836,10 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 
 - Thêm 4 slot HEAD cho battle.html (battle-visual-polish, battle-backgrounds-20, battle-phase1-trace, splus-runtime);
   build-static strip slot cho cả index và battle trước khi owner chạy → dist không đổi (3397 file, sha256 giống).
-- Fold theo thứ tự build: `runtime-qa-polish-v2`, `runtime-qa-polish-v4`, `runtime-qa-polish-v5`,
-  `battle-visual-polish-v1` (nghỉ hưu slot HEAD_001). Dist byte-identical sau từng bước.
+- Fold theo thứ tự build: `runtime-qa-polish-v2`, `runtime-qa-polish-v4`, `runtime-qa-polish-v5`.
+  Dist byte-identical sau từng bước. `battle-visual-polish-v1` KHÔNG fold: test chạy chính script đó
+  trên source `battle.html`; slot HEAD_001 giữ lại cho lần migrate test sau.
 - Skip: `battle-backgrounds-20` (slot 002, chưa kịp verify), `star-success-fx` (body chain còn meta-rng/roster),
   `luc-anh-spatial-pipeline` (foldable nhưng hết budget build).
-- Tiến độ **17/179**. Verify: guardrails ×2 = 38/38; full test do CI chạy.
+- Test source: `official-roster-12` đọc dòng QA gate hậu-v4 (`allowQa && qaParam === "roster12"`), contract không đổi.
+- Tiến độ **16/179**. Verify: guardrails ×2 = 38/38; full test do CI chạy.

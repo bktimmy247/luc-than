@@ -310,14 +310,16 @@ Folded in build order (exact output inlined, import removed, dist sha256 unchang
 | 14 | `runtime-qa-polish-v2.mjs` | battle.html (index edits were already inline) |
 | 15 | `runtime-qa-polish-v4.mjs` | index.html + battle.html |
 | 16 | `runtime-qa-polish-v5.mjs` | battle.html |
-| 17 | `battle-visual-polish-v1.mjs` | battle.html (slot HEAD_001 retired) |
 
 Skipped, with reason:
 
 | script | reason |
 |---|---|
+| `battle-visual-polish-v1.mjs` | tests run this script against source `battle.html` (`battle-hit-feedback-build.test.mjs`, `battle-floater-viewport.test.mjs`), so folding it removes their anchors; slot HEAD_001 stays for a later migration of those tests |
 | `battle-backgrounds-20-v1.mjs` | next head owner at slot HEAD_002; fold ready but not verified inside this slice's build budget |
 | `star-success-fx.mjs` | body append still sits behind unfolded body owners (`meta-rng-seed-v1/v2`, `hero-roster-phase-a-v4`, `hero-detail-tabs`) |
 | `luc-anh-spatial-pipeline-v1.mjs` | after v2/v4 it is foldable; not folded in this slice (build budget) |
 
-Progress: **17 / 179** folded (3 S6a, 3 S6c, 4 S6d, 3 S6e, 4 S6f); 162 remain.
+Progress: **16 / 179** folded (3 S6a, 3 S6c, 4 S6d, 3 S6e, 3 S6f); 163 remain.
+Test source update: `official-roster-12.test.mjs` reads the post-v4 QA gate line
+`const roster12Mode = allowQa && qaParam === "roster12"` (same contract).

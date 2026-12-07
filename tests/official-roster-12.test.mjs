@@ -51,7 +51,7 @@ test('six-slot starter team and twelve-hero reserve pool remain 6v6-safe', () =>
   assert.match(index, /if\s*\(prepared\.length\s*>=\s*6\) break;/);
   assert.match(index, /heroPool: Object\.entries\(DATA\.heroes\)\.filter\(\(\[id\]\)=>P\.heroes\?\.\[id\]\?\.owned\)/);
   assert.match(index, /objective: battlefieldObjectiveForBattle\(battleId,heroes\)/);
-  assert.match(index, /const roster12Mode = qaParam === "roster12"/);
+  assert.match(index, /const roster12Mode = allowQa && qaParam === "roster12"/);
   assert.match(index, /OFFICIAL_ROSTER_12_IDS\.slice\(0,6\)/);
   assert.match(index, /OFFICIAL_ROSTER_12_IDS\.slice\(6,12\)/);
 

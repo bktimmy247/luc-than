@@ -58,6 +58,7 @@ await import('./luc-anh-spatial-pipeline-v1.mjs');
 await import('./skill-atlas-runtime-v1.mjs');
 await import('./skill-atlas-registry-v1.mjs');
 await import('./luc-anh-local-speed-v1.mjs');
+await import('./battle-visual-polish-v1.mjs');
 await import('./battle-backgrounds-20-v1.mjs');
 await import('./combat-domain-3q-adapter-v1.mjs');
 await import('./quest-system-3q-v1.mjs');
