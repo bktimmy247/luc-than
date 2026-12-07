@@ -7538,26 +7538,45 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     drawLantern(context,225,420,time,.3);drawLantern(context,1375,420,time,1.8);
   }
 
+  // perf/static-layer-cache: drawBackground paints the same pixels every frame once the
+  // horizon image has loaded (fixed WORLD size, fixed source dims, no time-varying input).
+  // Pre-render it once to an offscreen canvas and blit with drawImage instead of repeating
+  // drawImage+gradient+fillRect math on every rAF tick. Falls back to live draw while the
+  // image is still loading (loading placeholder is cheap and rarely runs anyway), and is
+  // invalidated automatically if the source image identity/natural size ever changes.
+  let __bgCacheCanvas=null, __bgCacheCtx=null, __bgCacheKey=null;
+  function __drawBackgroundLive(context){
+    const source=VIETNAM_HORIZON;
+    const sw=source.naturalWidth,sh=source.naturalHeight;
+    const scale=Math.max(WORLD.width/sw,WORLD.height/sh);
+    const dw=sw*scale,dh=sh*scale;
+    context.save();
+    context.globalCompositeOperation='source-over';
+    context.globalAlpha=1;
+    context.filter='none';
+    context.imageSmoothingEnabled=true;
+    context.imageSmoothingQuality='high';
+    context.drawImage(source,0,0,sw,sh,(WORLD.width-dw)/2,(WORLD.height-dh)/2,dw,dh);
+    context.restore();
+    const shade=context.createLinearGradient(0,0,0,WORLD.height);
+    shade.addColorStop(0,'rgba(0,0,0,.02)');
+    shade.addColorStop(.7,'rgba(0,0,0,.04)');
+    shade.addColorStop(1,'rgba(0,0,0,.14)');
+    context.fillStyle=shade;
+    context.fillRect(0,0,WORLD.width,WORLD.height);
+  }
   function drawBackground(context,time) {
     const source=VIETNAM_HORIZON;
     if(source.complete&&source.naturalWidth>1){
-      const sw=source.naturalWidth,sh=source.naturalHeight;
-      const scale=Math.max(WORLD.width/sw,WORLD.height/sh);
-      const dw=sw*scale,dh=sh*scale;
-      context.save();
-      context.globalCompositeOperation='source-over';
-      context.globalAlpha=1;
-      context.filter='none';
-      context.imageSmoothingEnabled=true;
-      context.imageSmoothingQuality='high';
-      context.drawImage(source,0,0,sw,sh,(WORLD.width-dw)/2,(WORLD.height-dh)/2,dw,dh);
-      context.restore();
-      const shade=context.createLinearGradient(0,0,0,WORLD.height);
-      shade.addColorStop(0,'rgba(0,0,0,.02)');
-      shade.addColorStop(.7,'rgba(0,0,0,.04)');
-      shade.addColorStop(1,'rgba(0,0,0,.14)');
-      context.fillStyle=shade;
-      context.fillRect(0,0,WORLD.width,WORLD.height);
+      const key=`${source.src}|${source.naturalWidth}x${source.naturalHeight}`;
+      if(__bgCacheKey!==key||!__bgCacheCanvas){
+        const canvas=(typeof OffscreenCanvas!=="undefined")?new OffscreenCanvas(WORLD.width,WORLD.height):document.createElement('canvas');
+        if(!(canvas instanceof OffscreenCanvas)){canvas.width=WORLD.width;canvas.height=WORLD.height;}
+        const cacheCtx=canvas.getContext('2d');
+        __drawBackgroundLive(cacheCtx);
+        __bgCacheCanvas=canvas;__bgCacheCtx=cacheCtx;__bgCacheKey=key;
+      }
+      context.drawImage(__bgCacheCanvas,0,0,WORLD.width,WORLD.height);
       return;
     }
     context.fillStyle='#081416';
@@ -8555,7 +8574,10 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     const pulse=1+(Math.sin(time/260)+1)*.08;context.save();context.translate(unit.x,unit.y+26);context.scale(pulse,pulse);context.beginPath();context.ellipse(0,0,42,16,0,0,Math.PI*2);context.strokeStyle=obj.type==='protect'?'rgba(73,210,179,.9)':'rgba(241,207,122,.95)';context.lineWidth=3;context.stroke();context.font='800 11px system-ui,sans-serif';context.textAlign='center';context.fillStyle=obj.type==='protect'?'#a9f5df':'#ffe49a';context.fillText(obj.type==='protect'?'HỘ TỐNG':'MỤC TIÊU',0,-57);context.restore();
   }
 
-  function drawVignette(context) {
+  // perf/static-layer-cache: the vignette has no time-varying input (fixed gradient +
+  // fixed arc/ray geometry), so it paints identical pixels every frame. Cache once.
+  let __vignetteCacheCanvas=null;
+  function __drawVignetteLive(context) {
     const vignette = context.createRadialGradient(800, 470, 280, 800, 470, 920);
     vignette.addColorStop(0, "rgba(0,0,0,0)");
     vignette.addColorStop(1, "rgba(0,10,9,.63)");
@@ -8576,6 +8598,15 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
         context.restore();
       }
     }
+  }
+  function drawVignette(context) {
+    if(!__vignetteCacheCanvas){
+      const canvas=(typeof OffscreenCanvas!=="undefined")?new OffscreenCanvas(WORLD.width,WORLD.height):document.createElement('canvas');
+      if(!(canvas instanceof OffscreenCanvas)){canvas.width=WORLD.width;canvas.height=WORLD.height;}
+      __drawVignetteLive(canvas.getContext('2d'));
+      __vignetteCacheCanvas=canvas;
+    }
+    context.drawImage(__vignetteCacheCanvas,0,0,WORLD.width,WORLD.height);
   }
 
   function render(time) {
