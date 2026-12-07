@@ -1182,3 +1182,40 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - **Nhóm mixed splus-unlocked HOÀN TẤT** (status-tick, stat-modifiers, legacy-hit-detail, damage-settlement).
 - Tiến độ **58/179**. Next: settlement cluster (settlement-nav → result-screen → consistency → chapter),
   opening-loop (cần settlement-nav + transaction-contract), return-context (coupled campaign-scene showEnd).
+
+## 2026-12-08 — S6-coupled: settlement-navigation-v1 attempt FAILED, reverted (still 58/179)
+
+- Pre-applied settlement-navigation-v1's battle.html protocol-prefix + index.html
+  applyLegacyMetaWinHooks rewrite + samkok-r08 controller directly to SOURCE, removed the
+  `await import('./settlement-navigation-v1.mjs')` chain call. Build broke:
+  `battle-settlement-consistency-v1.mjs` anchor `window.__HV_MAIN_QUEST_RUNTIME_V1?.onBattleResult?.(payload);`
+  not found exactly once.
+- Root cause: `quest-system-3q-v1.mjs` (chain position ~62, far EARLIER than transaction-contract/
+  settlement-navigation) injects its own unconditional
+  `window.__HV_MAIN_QUEST_RUNTIME_V1?.onBattleResult?.(payload);` right after
+  `if (!payload.win) return;` inside `applyLegacyMetaWinHooks`, guarded only by
+  `if (!html.includes('window.__HV_MAIN_QUEST_RUNTIME_V1?.onBattleResult?.(payload);'))`.
+  Against stock dist that literal is absent so it injects once; later in the original chain
+  settlement-navigation-v1 REPLACES the whole `applyLegacyMetaWinHooks` body wholesale (dropping
+  that early line and the early-return), and result-screen-contract-v1/battle-settlement-
+  consistency-v1 inject the canonical single call further down guarded by `transaction.duplicate`.
+  Folding settlement-navigation's rewrite straight into source means quest-system-3q-v1 (still
+  unfolded, still running EARLIER) sees the literal absent from my already-final function body and
+  re-injects a stray duplicate call + a stray early-return mid-function — breaking every downstream
+  owner's exact-count anchor assertions (battle-settlement-consistency fails first).
+- Tried masking with a tombstone comment containing the guard literal; quest-system-3q-v1's guard
+  checks the WHOLE html (not scoped to the function), so adding the literal a second time just
+  shifted the duplicate-count failure to the NEXT owner instead of fixing it. Comment-masking this
+  particular guard is fragile/wrong — do not retry it as-is.
+- **Correct approach for next attempt**: either (a) fold/neutralize quest-system-3q-v1's
+  applyLegacyMetaWinHooks-touching patch block FIRST so it stops its own early injection, or
+  (b) before committing a hand-rolled source patch for any owner this far into the chain, run a
+  probe script that replays the ORIGINAL unfolded chain up to and including that owner against a
+  temp dist copy seeded from current source, and assert byte-equality against the hand patch. That
+  would have caught this mismatch before a real build attempt.
+- **Reverted cleanly**: `git checkout -- battle.html index.html scripts/build-static.mjs
+  tests/settlement-navigation.test.mjs`; removed scratch `_s6/`. Working tree clean at HEAD
+  `9d0963c9` (58/179). No commits made, nothing pushed, PR #511 unchanged.
+- Progress unchanged: **58/179**. Next worker: build the byte-exact simulation harness above (or
+  fold quest-system-3q-v1 first) before retrying settlement-navigation — do not repeat the direct
+  pre-apply without it, it will hit the same anchor-count failure downstream.
