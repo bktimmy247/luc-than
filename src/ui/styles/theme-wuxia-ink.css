@@ -1,0 +1,271 @@
+/* ============================================================
+   THEME: THUY MAC KIEM HIEP (ink-wash wuxia) — faithful re-skin
+   Overrides COLORS / MATERIALS / BORDERS / FONTS only.
+   No layout, spacing, sizing or structure changes.
+   Palette: wood #241307/#4a2408 · paper #f3e4c4 · gold #d4af37/#f7d287
+            vermilion #a8241f/#5a0f0f · jade #4a7c59
+   Loaded last; paint properties use !important to win the cascade.
+   ============================================================ */
+
+/* ---------- shared tokens (index hub) ---------- */
+:root{
+  --dem-950:#241307 !important;--dem-900:#2c1808 !important;--dem-800:#33200e !important;--dem-700:#4a2408 !important;
+  --pho:#d4af37 !important;--pho-hi:#f7d287 !important;--pho-deep:#a8842a !important;--pho-glow:rgba(212,175,55,.30) !important;
+  --night:#241307 !important;--night2:#4a2408 !important;
+  --jade:#4a7c59 !important;--jade-d:#2f5239 !important;
+  --crimson:#a8241f !important;--crimson-d:#5a0f0f !important;
+  --gold:#d4af37 !important;--ink:#f3e4c4 !important;--muted:#b9a67f !important;
+  --panel:#33200e !important;--line:rgba(212,175,55,.42) !important;
+}
+
+/* ---------- battle.html tokens ---------- */
+:root{
+  --ink-soft:#cdbb92 !important;
+  --night-2:#4a2408 !important;
+  --panel-strong:#3a2410 !important;
+  --bronze:#d4af37 !important;--bronze-bright:#f7d287 !important;
+  --lac:#4a7c59 !important;--lac-deep:#2f5239 !important;
+  --enemy:#a8241f !important;--enemy-deep:#5a0f0f !important;
+  --energy:#d4af37 !important;--danger:#a8241f !important;--focus:#f7d287 !important;
+}
+
+/* ---------- page surfaces: ancient paper ---------- */
+html body{
+  background:
+    radial-gradient(120% 70% at 50% -10%, rgba(247,210,135,.16) 0%, transparent 60%),
+    radial-gradient(90% 60% at 85% 110%, rgba(74,124,89,.08) 0%, transparent 55%),
+    repeating-linear-gradient(0deg, rgba(74,36,8,.022) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(90deg, rgba(74,36,8,.018) 0 3px, transparent 3px 7px),
+    #f3e4c4 !important;
+  color:#3a2a12 !important;
+}
+html body::before{opacity:.18 !important;
+  background-image:radial-gradient(1px 1px at 12% 18%,rgba(74,36,8,.5) 40%,transparent 41%),radial-gradient(1px 1px at 78% 9%,rgba(74,36,8,.4) 40%,transparent 41%),radial-gradient(1.5px 1.5px at 33% 42%,rgba(74,36,8,.35) 40%,transparent 41%),radial-gradient(1px 1px at 91% 55%,rgba(74,36,8,.4) 40%,transparent 41%) !important}
+
+/* battle shell: dark wood desk under the paper HUD */
+html body .app-shell{background:transparent !important}
+body .topbar{background:rgba(36,19,7,.95) !important;border-bottom:1px solid rgba(212,175,55,.5) !important}
+body .brand-lockup strong{color:#f3e4c4 !important}
+body .brand-lockup small{color:#d4af37 !important}
+
+/* ---------- calligraphic headings (Vietnamese-safe serif) ---------- */
+html body h1, html body h2, html body h3,
+html body .pagehdr .ttl, html body .card .title, html body .card .kicker,
+html body .chrow .cn, html body .worldmap .wmtitle, html body .eventcard .etitle,
+html body .vnname, html body .hero .hn, html body .hubtile .tt,
+html body .eyebrow, html body .section h3{
+  font-family:Georgia,"Times New Roman","Noto Serif",serif !important;
+}
+html body h1, html body .pagehdr .ttl, html body .card .title, html body .worldmap .wmtitle{letter-spacing:.06em !important}
+
+/* ---------- buttons: vermilion seal ---------- */
+html body .btn{
+  background:linear-gradient(180deg,#b3322a,#a8241f 55%,#7c1a16) !important;
+  border:1px solid rgba(247,210,135,.75) !important;
+  color:#f7ead0 !important;
+  box-shadow:0 8px 20px -8px rgba(90,15,15,.55),inset 0 1px 0 rgba(255,235,190,.30),inset 0 0 0 1px rgba(90,15,15,.4) !important;
+  text-shadow:0 1px 2px rgba(60,10,8,.5) !important;
+}
+html body .btn:active{box-shadow:0 4px 12px -6px rgba(90,15,15,.5),inset 0 1px 0 rgba(255,235,190,.2) !important}
+html body .btn.gold{
+  background:linear-gradient(180deg,#f7d287,#d4af37 60%,#b8922e) !important;
+  border-color:rgba(90,15,15,.55) !important;color:#241307 !important;
+  box-shadow:0 10px 28px -6px rgba(212,175,55,.5),inset 0 1px 0 rgba(255,255,255,.5) !important;text-shadow:none !important;
+}
+html body .btn.ghost{
+  background:rgba(243,228,196,.92) !important;color:#4a2408 !important;
+  border:1px solid rgba(212,175,55,.6) !important;box-shadow:none !important;text-shadow:none !important;
+}
+html body .btn:disabled{filter:saturate(.35) !important}
+html body :focus-visible{outline-color:#a8241f !important}
+
+/* ---------- panels & cards: paper with gold seal border ---------- */
+html body .resbar, html body .section, html body .hero, html body .note,
+html body .lorebox, html body .chrow, html body .hcard, html body .worldmap,
+html body .worldchoice, html body .card, html body .skillbox, html body .vnbox{
+  background:linear-gradient(180deg,#faf0d8,#f3e4c4) !important;
+  border:1px solid #d4af37 !important;
+  box-shadow:inset 0 0 0 1px rgba(255,248,225,.65),inset 0 0 0 3px rgba(212,175,55,.16),0 8px 24px -14px rgba(36,19,7,.5) !important;
+  color:#3a2a12 !important;
+}
+html body .hero::before{background:radial-gradient(50% 50% at 50% 50%, rgba(212,175,55,.22), transparent 70%) !important}
+html body .hero .hs, html body .hcard .lv, html body .chrow .cd, html body .worldmap .wmsub,
+html body .cnt, html body .eyebrow, html body .pagehdr .sub2, html body .worldmeta,
+html body .chronicle div, html body .quest .qp, html body .rateline, html body .scard .ssub{color:#7a6134 !important}
+html body .eyebrow::after{border-top-color:rgba(168,36,31,.45) !important}
+html body .note{color:#5a4520 !important}
+html body .note b{color:#2f5239 !important}
+html body .lorebox{color:#4a3616 !important}
+html body .skillbox{background:linear-gradient(180deg,#f7ecd2,#efe0bd) !important;border-color:rgba(168,36,31,.5) !important;box-shadow:0 0 24px -12px rgba(168,36,31,.35) !important}
+html body .skillbox .sn{color:#a8241f !important}
+html body .skillbox .sd{color:#5a4520 !important}
+html body .card{background:radial-gradient(120% 90% at 50% 0%,#faf0d8 0%,#f3e4c4 70%) !important;border-color:#d4af37 !important}
+html body .card .kicker{color:#a8241f !important}
+html body .card .desc{color:#5a4520 !important}
+html body .section h3{color:#a8241f !important}
+html body .hero .hn{color:#241307 !important}
+html body .hero .prog{background:#e5d3aa !important;border-color:rgba(212,175,55,.5) !important}
+html body .hero .prog i{background:linear-gradient(90deg,#a8842a,#f7d287) !important}
+html body .hero .lamp{color:#241307 !important;box-shadow:0 0 0 2px rgba(212,175,55,.55),0 0 26px 4px rgba(212,175,55,.3) !important}
+
+/* ---------- hub tiles ---------- */
+html body .hubtile{
+  background:linear-gradient(160deg,#faf0d8 0%,#f0dfb8 70%) !important;
+  border:1px solid rgba(212,175,55,.65) !important;
+  box-shadow:inset 0 1px 0 rgba(255,252,240,.7),0 6px 18px -12px rgba(36,19,7,.55) !important;
+}
+html body .hubtile:hover{border-color:#a8241f !important}
+html body .hubtile .tt{color:#241307 !important}
+html body .hubtile .ds{color:#7a6134 !important}
+html body .hubtile .tag{background:#f7ecd2 !important;color:#a8842a !important;border-color:rgba(212,175,55,.6) !important}
+html body .hubtile .tag.red{color:#a8241f !important}
+html body .dot, html body .dock .ddot{background:#a8241f !important;box-shadow:0 0 0 3px rgba(168,36,31,.22) !important;color:#f7ead0 !important}
+
+/* ---------- page header: wood lintel ---------- */
+html body .pagehdr{
+  background:linear-gradient(180deg,rgba(36,19,7,.96),rgba(58,36,16,.9)) !important;
+  border-bottom:1px solid rgba(212,175,55,.55) !important;
+}
+html body .pagehdr .ttl{color:#f3e4c4 !important}
+html body .pagehdr .sub2{color:#cdbb92 !important}
+html body .pagehdr .back{background:#4a2408 !important;border-color:rgba(212,175,55,.55) !important;color:#f7d287 !important}
+
+/* ---------- roster / hero cards ---------- */
+html body .hcard .nm{color:#241307 !important}
+html body .hcard .rl{color:#a8842a !important}
+html body .hcard.picked{border-color:#4a7c59 !important;box-shadow:inset 0 0 0 1px #4a7c59,inset 0 0 0 3px rgba(74,124,89,.18) !important}
+html body .hcard .badge{background:#4a7c59 !important;color:#f3e4c4 !important}
+html body .hcard .av, html body .hd .big, html body .pface, html body .tchip{color:#241307 !important}
+html body .rowtog button{background:#f7ecd2 !important;border-color:rgba(212,175,55,.5) !important;color:#7a6134 !important}
+html body .rowtog button.on{background:#d4af37 !important;color:#241307 !important;border-color:#a8842a !important}
+html body .stars{color:#a8842a !important}
+html body .hd .role{color:#a8842a !important}
+html body .hd .epi{color:#7a6134 !important}
+html body .statline b{color:#241307 !important}
+
+/* ---------- pills / chips / tool buttons ---------- */
+html body .pill{background:#f7ecd2 !important;border-color:rgba(212,175,55,.55) !important;color:#7a6134 !important}
+html body .toolrow .tbtn, html body .tbtn{background:#f7ecd2 !important;border-color:rgba(212,175,55,.55) !important;color:#5a4520 !important}
+html body .toolrow .tbtn.on, html body .tbtn.on{color:#241307 !important;border-color:#a8241f !important;box-shadow:0 0 14px -6px rgba(168,36,31,.4) !important}
+html body .worldfact{background:#f7ecd2 !important;border-color:rgba(212,175,55,.5) !important;color:#5a4520 !important}
+html body .sidebadge{color:#2f5239 !important}
+
+/* ---------- campaign / world map ---------- */
+html body .chrow .num{background:#f7ecd2 !important;color:#a8241f !important;border-color:rgba(212,175,55,.6) !important}
+html body .chrow .st{background:#f7ecd2 !important;color:#7a6134 !important}
+html body .chrow .st.clear{color:#2f5239 !important}
+html body .chrow .st.play{color:#a8842a !important}
+html body .chrow:not(.locked):hover{border-color:#a8241f !important}
+html body .worldmap{background:linear-gradient(135deg,#f7ecd2,#efe0bd) !important;border-color:#d4af37 !important}
+html body .worldmap .trail i{background:#e0cda2 !important}
+html body .worldmap .trail i.on{background:linear-gradient(90deg,#4a7c59,#d4af37) !important}
+html body .worldchoice p{color:#5a4520 !important}
+html body .worldchoice h3{color:#241307 !important}
+html body .chronicle{border-top-color:rgba(212,175,55,.4) !important}
+html body .stage, html body .vnstage{border-color:rgba(212,175,55,.6) !important}
+html body .vnstage{background:linear-gradient(180deg,#241307,#4a2408) !important}
+html body .vnbox{background:rgba(36,19,7,.94) !important;border-color:rgba(212,175,55,.55) !important}
+html body .vnname{color:#f3e4c4 !important}
+html body .vntext{color:#f0e2c0 !important}
+html body .vnemo{color:#cdbb92 !important}
+html body .vnnext{color:#f7d287 !important}
+html body .vnprog{background:rgba(36,19,7,.72) !important;color:#cdbb92 !important}
+html body .bubble{background:#faf0d8 !important;color:#3a2a12 !important}
+html body .bubble:after{border-top-color:#faf0d8 !important}
+html body .bubble.foe{background:#5a0f0f !important;color:#f7d287 !important}
+html body .bubble.foe:after{border-top-color:#5a0f0f !important}
+html body .eventcard{background:rgba(36,19,7,.78) !important}
+html body .eventcard .etitle{color:#f7d287 !important}
+html body .eventcard .edesc{color:#f0e2c0 !important}
+html body .hint{color:#a8241f !important}
+html body .log{background:#f7ecd2 !important;border-color:rgba(212,175,55,.5) !important;color:#5a4520 !important}
+html body .log b{color:#2f5239 !important}
+html body .log .f{color:#a8241f !important}
+html body .log .g{color:#a8842a !important}
+html body .actbtn.atk{border-color:#4a7c59 !important}
+html body .actbtn.sig{border-color:#d4af37 !important}
+html body .actbtn.grd{border-color:#7a6134 !important}
+
+/* ---------- calendar / quests / progress ---------- */
+html body .day{background:#f7ecd2 !important;border-color:rgba(212,175,55,.5) !important;color:#7a6134 !important}
+html body .day .d{color:#3a2a12 !important}
+html body .day.today{border-color:#a8241f !important;box-shadow:inset 0 0 0 1px #a8241f,0 0 12px -3px rgba(168,36,31,.4) !important}
+html body .day.milestone{background:linear-gradient(180deg,#f7e6c0,#efd9a8) !important}
+html body .quest{border-bottom-color:rgba(212,175,55,.35) !important}
+html body .qbar{background:#e5d3aa !important}
+html body .qbar i{background:#4a7c59 !important}
+html body .jentry{border-bottom-color:rgba(212,175,55,.35) !important;color:#5a4520 !important}
+html body .jentry .jd{color:#a8842a !important}
+html body .actpts{color:#7a6134 !important}
+html body .actpts .track{background:#e5d3aa !important}
+html body .actpts .track i{background:linear-gradient(90deg,#4a7c59,#d4af37) !important}
+
+/* ---------- summon ---------- */
+html body .scard{background:#f7ecd2 !important;border-color:rgba(212,175,55,.55) !important}
+html body .scard .sname{color:#241307 !important}
+html body .t-ssr{border-color:#d4af37 !important;box-shadow:0 0 14px rgba(212,175,55,.35) !important}
+html body .t-ssr .stier{color:#a8842a !important}
+html body .t-ss{border-color:#8a5a9e !important}.t-ss .stier{color:#8a5a9e !important}
+html body .t-s{border-color:#4a7c9e !important}.t-s .stier{color:#4a7c9e !important}
+html body .t-a{border-color:#4a7c59 !important}.t-a .stier{color:#2f5239 !important}
+html body .t-b{border-color:#9a8a6a !important}.t-b .stier{color:#7a6134 !important}
+
+/* ---------- dock: wood corridor with gold seals ---------- */
+html body .dock{
+  background:rgba(36,19,7,.95) !important;
+  border:1px solid rgba(212,175,55,.6) !important;
+  box-shadow:0 14px 34px rgba(36,19,7,.55),inset 0 0 0 1px rgba(90,15,15,.35) !important;
+}
+html body .dock button{color:#cdbb92 !important}
+html body .dock button.on{
+  background:linear-gradient(180deg,#a8241f,#5a0f0f) !important;color:#f7ead0 !important;
+  box-shadow:inset 0 0 0 1px rgba(247,210,135,.7),0 0 18px -8px rgba(168,36,31,.6) !important;
+}
+
+/* ---------- toast ---------- */
+html body .toast{
+  background:rgba(36,19,7,.96) !important;border:1px solid #d4af37 !important;color:#f3e4c4 !important;
+  box-shadow:0 10px 30px rgba(36,19,7,.5),0 0 20px -6px rgba(212,175,55,.4) !important;
+}
+
+/* ---------- hub art chrome (DOM overlays on the painted scene) ---------- */
+html body .art-res, html body .art-player{
+  background:linear-gradient(rgba(36,19,7,.85),rgba(20,10,4,.7)) !important;
+  border-color:rgba(247,210,135,.6) !important;
+}
+html body .art-action{
+  background:radial-gradient(circle at 50% 28%, #b3322a, #7c1a16 60%, #3a120e 100%) !important;
+  border:2px solid rgba(247,210,135,.65) !important;
+}
+html body .art-action.active{
+  background:radial-gradient(circle at 50% 28%, #f7d287, #d4af37 55%, #8a6a1e 100%) !important;
+}
+html body .art-landmark{background:#241307 !important}
+html body .progtoast{
+  background:linear-gradient(rgba(58,36,16,.98),rgba(36,19,7,.98)) !important;
+  border-color:#d4af37 !important;color:#f7ead0 !important;
+}
+html body #toast.toast{background:rgba(47,82,57,.96) !important;border-color:rgba(247,210,135,.7) !important;color:#f7ead0 !important}
+html body .art-avatar{border-color:#d4af37 !important}
+
+/* ---------- battle HUD surfaces ---------- */
+html body.embedded-battle, html body.reference-simple{
+  background:
+    radial-gradient(circle at 50% -20%, rgba(212,175,55,.16), transparent 42%),
+    linear-gradient(180deg,#3a2410 0%,#241307 100%) !important;
+}
+body .actor-card, body .team-score, body .result-panel, body .result-card,
+body .skill-card, body .battle-log, body .turn-order, body .hud-panel{
+  border-color:rgba(212,175,55,.45) !important;
+}
+body .bronze-seal{border-color:#d4af37 !important;box-shadow:inset 0 0 0 3px #241307,inset 0 0 0 4px rgba(212,175,55,.6) !important}
+
+/* ---------- generic form controls on paper screens ---------- */
+html body input, html body select, html body textarea{
+  background:#faf0d8 !important;color:#3a2a12 !important;border-color:rgba(212,175,55,.6) !important;
+}
+html body select option{background:#faf0d8 !important;color:#3a2a12 !important}
+
+/* ---------- scrollbar ink ---------- */
+html body ::-webkit-scrollbar-thumb{background:rgba(168,36,31,.5) !important}
+html body ::-webkit-scrollbar-track{background:rgba(212,175,55,.15) !important}
