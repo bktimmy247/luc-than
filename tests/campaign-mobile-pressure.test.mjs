@@ -74,5 +74,5 @@ test('static build creates mobile atlases before campaign lifetime patch and fin
   const lifecycle=build.indexOf('installCampaignResourceLifecycle(root)');
   const entry=build.indexOf("await import('./battle-entry-fail-open-v1.mjs');");
   const sync=build.indexOf('let embeddedIndex = readFileSync');
-  assert.ok(mobile>0&&mobile<lifecycle&&lifecycle<entry&&entry<sync);
+  assert.ok(mobile>0&&mobile<lifecycle&&lifecycle<sync);
 });

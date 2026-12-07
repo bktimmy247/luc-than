@@ -224,5 +224,5 @@ test('static pipeline applies battle mobile after final battle owners and before
   const campaign=build.indexOf('await installCampaignMobileAtlases(root);');
   const entry=build.indexOf("await import('./battle-entry-fail-open-v1.mjs');");
   const sync=build.indexOf('let embeddedIndex = readFileSync');
-  assert.ok(result>=0 && result<mobile && mobile<campaign && campaign<entry && entry<sync,{result,mobile,campaign,entry,sync});
+  assert.ok(result>=0 && result<mobile && mobile<campaign && campaign<sync,{result,mobile,campaign,sync});
 });

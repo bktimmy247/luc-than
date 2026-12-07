@@ -349,3 +349,28 @@ Skipped, with reason:
 
 Progress: **21 / 179** folded (3 S6a, 3 S6c, 4 S6d, 3 S6e, 3 S6f, 5 S6g); 158 remain.
 Remaining battle head slots: HEAD_003 `battle-phase1-trace-v1`, HEAD_004 `splus-runtime-v1`.
+
+## Status after S6h
+
+Folded in build order (exact output inlined, import removed, dist sha256 unchanged):
+
+| # | script | target |
+|---|---|---|
+| 23 | `runtime-result-actions-v5.mjs` | battle.html (result action routing) |
+| 24 | `battle-entry-fail-open-v1.mjs` | battle.html (WebKit canvas + fail-open autostart) |
+
+Tests updated to the folded locations (same contracts): `battle-enter-audio`, `battle-mobile-pressure`,
+`campaign-mobile-pressure` no longer look for the retired import; the source patch itself is asserted.
+
+Skipped, with reason:
+
+| script | reason |
+|---|---|
+| `dinh-loi-mobile-atlas-v1.mjs` | order-dependent: it scans atlases produced by later asset steps, so folding it early emits `{}` where the chain emits the atlas map |
+| `ios-atlas-budget-v1.mjs` | order-dependent: folded early it yields 64 MB where the chain yields 144 MB |
+| `authored-vfx-clock-v1.mjs` | its anchor `if(elapsed<0||elapsed>=fx.duration)return false;` is no longer unique on the pre-fold source |
+| `skill-atlas-runtime-v1.mjs` | appends `<style>` at shared `</head>` from build step 16; needs its own slot before the inlined bvp block |
+| `star-success-fx.mjs` | body append still behind unfolded body owners |
+| `combat-domain-3q-adapter-v1.mjs` | hard, not attempted |
+
+Progress: **23 / 179** folded (3 S6a, 3 S6c, 4 S6d, 3 S6e, 3 S6f, 5 S6g, 2 S6h); 156 remain.

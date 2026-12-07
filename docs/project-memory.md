@@ -852,3 +852,12 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Skip: `skill-atlas-runtime` (append `</head>` không có slot, không chen trước block bvp), `star-success-fx` (body chain),
   `combat-domain-3q-adapter` (hard).
 - Tiến độ **21/179**. Verify: guardrails ×2 = 38/38; full test do CI chạy.
+
+## 2026-12-07 — S6h: fold 2 script battle (branch `refactor/s6h-fold-next`)
+
+- Fold: `runtime-result-actions-v5`, `battle-entry-fail-open-v1`; dist sha256 giống baseline.
+- Test source cập nhật: `battle-enter-audio`, `battle-mobile-pressure`, `campaign-mobile-pressure` (bỏ kỳ vọng import).
+- Skip: `dinh-loi-mobile-atlas` (đọc atlas do bước asset sau sinh ra; fold sớm ra `{}`), `ios-atlas-budget`
+  (order-dependent 64MB vs 144MB), `authored-vfx-clock` (anchor không còn duy nhất), `skill-atlas-runtime` (cần slot),
+  `star-success-fx` (body chain), `combat-domain-3q` (hard).
+- Tiến độ **23/179**. Verify: guardrails ×2 = 38/38; full test do CI chạy.

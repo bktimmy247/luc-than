@@ -57,7 +57,6 @@ buildOngPhoPngRecovery(out);
 await import('./skill-atlas-runtime-v1.mjs');
 await import('./combat-domain-3q-adapter-v1.mjs');
 await import('./quest-system-3q-v1.mjs');
-await import('./runtime-result-actions-v5.mjs');
 await import('./m0-p0-runtime-repair-v1.mjs');
 await import('./summon-pool-guard-v1.mjs');
 // 2026-09-28 meta-roll RNG seeding (Chiêu Mộ tier + pick). Keep AFTER
@@ -221,7 +220,6 @@ const { installCampaignResourceLifecycle } = await import('./campaign-resource-l
 installCampaignResourceLifecycle(root);
 
 // P0 iOS entry: battle state must start even when AudioContext fails.
-await import('./battle-entry-fail-open-v1.mjs');
 
 // Final battle-only presentation patch. Keep after every owner that rewrites battle.html.
 await import('./combat-reference-presentation-v1.mjs');
@@ -353,12 +351,12 @@ installBattleHitFeedback(root);
 // Last, after every anchor-based patch has matched the original text: full-quality atlases on phones.
 const { raiseIosAtlasBudget } = await import('./ios-atlas-budget-v1.mjs');
 raiseIosAtlasBudget(root);
+const { installDinhLoiMobileAtlases } = await import('./dinh-loi-mobile-atlas-v1.mjs');
+installDinhLoiMobileAtlases(root);
 // AFK/preparation farm: every authored hero gets a run-in + attack spec from the atlas they already ship.
 const { installFarmAttackSpecs } = await import('./campaign-farm-attack-specs-v1.mjs');
 installFarmAttackSpecs(root);
 // Đình Lôi glow sheets at half size on phones: his 443 MiB of atlases evicted our heroes' idle pages (flicker).
-const { installDinhLoiMobileAtlases } = await import('./dinh-loi-mobile-atlas-v1.mjs');
-installDinhLoiMobileAtlases(root);
 
 // SSR base-star policy runs after all registry/default/save owners have matched their anchors.
 const { installHeroRarityStars } = await import('./hero-rarity-stars-v1.mjs');
