@@ -503,3 +503,24 @@ Progress: **29 / 179** folded; 150 remain.
 Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
 injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
 Progress: **30 / 179** folded; 149 remain.
+
+## Status after S6-coupled-8 (decideAi coupled pair folded into source)
+
+| # | script | target | note |
+|---|---|---|---|
+| 31 | `battle-ai-progress-v1.mjs` | battle.html | decideAi wrap (`__hvResolveAiIntent`/`__hvRunAiTurn` from `src/combat-domain/ai-intent.mjs` toString) + ultimate canUse guard + 2 call-site replacements applied to SOURCE battle.html |
+| 32 | `hv-qa-ulti-final-v1.mjs` | battle.html | `__hvQaUltiIntent` wrap of `decideAi(actor),{` + helper before decideAi fn — folded TOGETHER with #31 (it anchors on #31's output) |
+
+Coupled-group method: applied both owners' own exported code to source battle.html in chain order
+(`patchBattleAiProgress` then `installHvQaUltiFinal` via a temp dist), so the embedded text is exact.
+Both owners removed from the chain and deleted. `src/combat-domain/ai-intent.mjs` kept (tests import it).
+
+Consumer migration (same commit): `tests/battle-turn-pace.test.mjs` L149-T3 asserted the spaced
+scheduler call `await performAction(actor, intent.action, intent.target)` in SOURCE battle.html;
+the fold moves that await into `__hvRunAiTurn` (unspaced commas). Regex migrated to
+`/await performAction\(actor,\s*intent\.action,\s*intent\.target\)/` — same intent (await, not void).
+All other consumers read DIST (byte-identical) or anchor elsewhere: splus fn-line anchor still unique,
+auto-skill talent/debit anchors untouched, turn-pacing/defeat-exit anchors outside the decideAi region.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **32 / 179** folded; 147 remain.

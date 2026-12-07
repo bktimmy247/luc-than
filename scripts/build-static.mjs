@@ -265,17 +265,15 @@ installBattleFormationTargeting(root);
 // Looping bodies/shields must not compete with temporary action leases.
 const { installBattlePersistentPages } = await import('./battle-persistent-pages-v1.mjs');
 await installBattlePersistentPages(root);
-const { installBattleAiProgress } = await import('./battle-ai-progress-v1.mjs');
-installBattleAiProgress(root);
+// S6-coupled: battle-ai-progress-v1 + hv-qa-ulti-final-v1 folded together into
+// source battle.html (decideAi wrap + QA ulti intent). Their intermediate anchors
+// are gone from the chain; dist text unchanged. src/combat-domain/ai-intent.mjs kept.
 // Scheduler handoff pacing only; preserve all authored action clocks/recovery.
 const { installBattleTurnPacing } = await import('./battle-turn-pacing-v1.mjs');
 installBattleTurnPacing(root);
 // Every battlefield painter must stop after a defeated hero's fall ends.
 const { installBattleDefeatExit } = await import('./battle-defeat-exit-v1.mjs');
 installBattleDefeatExit(root);
-// QA only (qaBoss + qaUlti=1): boss co clip VFX luon tung tuyet ky.
-const { installHvQaUltiFinal } = await import('./hv-qa-ulti-final-v1.mjs');
-installHvQaUltiFinal(root);
 const { installBattleEnemyCellCleanup } = await import('./battle-enemy-cell-cleanup-v1.mjs');
 await installBattleEnemyCellCleanup(root);
 const { installRosterEnemiesSize } = await import('./roster-enemies-size-v1.mjs');

@@ -5540,6 +5540,40 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     setInterval(qaGodTick, 120);
   }
   // ===== end QA flags =====
+  /* HV_BATTLE_AI_PROGRESS_V1 */
+  const __hvResolveAiIntent=(function resolveBattleAiIntent(actor, intent, { canUse, targets, preferred }) {
+  const validate = (action, target) => {
+    if (!canUse(actor, action)) return null;
+    const legal = targets(actor, action).filter(unit => unit && unit.hp > 0);
+    const chosen = legal.find(unit => unit.id === target?.id)
+      || legal.find(unit => unit.id === preferred(actor, action)?.id) || legal[0];
+    return chosen ? { action, target: chosen } : null;
+  };
+  const proposed = intent && validate(intent.action, intent.target);
+  if (proposed) return proposed;
+  for (const action of ['basic', 'skill', 'ultimate']) {
+    const fallback = validate(action);
+    if (fallback) return fallback;
+  }
+  return null;
+});
+  async function __hvRunAiTurn(actor,battleId){
+    if(state.battleId!==battleId||state.mode!=='battle'||state.currentId!==actor.id)return;
+    const intent=__hvResolveAiIntent(actor,__hvQaUltiIntent(actor,decideAi(actor)),{
+      canUse:(unit,action)=>Core.canUseAction(unit,action),
+      targets:legalTargetsFor,preferred:preferredTargetFor
+    });
+    if(intent){if(intent.action!=='skill')actor._talentSkillActive=false;state.locked=false;await performAction(actor,intent.action,intent.target);return;}
+    // No legal action/target: consume this turn through the existing scheduler.
+    // Never retry a partially executed action or create another combat timer.
+    actor._talentSkillActive=false;
+    state.currentId=null;state.selectedAction=null;state.locked=true;
+    updateTurnOrder();updateActorHud(null);
+    addLog(actor.name+' không có hành động hợp lệ, chuyển lượt.');
+    if(checkBattleEnd())return;
+    if(await sleep(TIMING.turnRest,battleId))void advanceTurn();
+  }
+  function __hvQaUltiIntent(actor,intent){ try { let __qf = window.__HVQaFlags; if (!__qf) { const __s = [location.search]; try { __s.push(sessionStorage.getItem("hvQaQuery") || ""); } catch (e) {} try { __s.push(window.parent.location.search); } catch (e) {} const __j = __s.join("&"); __qf = window.__HVQaFlags = { boss: /qaBoss=/.test(__j), ulti: /qaUlti=1/.test(__j) && /qaBoss=/.test(__j), god: /qaGod=1/.test(__j) && /qaBoss=/.test(__j) }; } if (intent && __qf && __qf.ulti && actor && actor.team !== TEAM_PLAYER && typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor)) { actor.energy = Math.max(100, Number(actor.energy) || 0); intent.action = "ultimate"; } } catch (e) {} return intent; }
   function decideAi(actor){
     window.__HVQaCalls = (window.__HVQaCalls || 0) + 1;
     window.__HVQaSpeed = (typeof state === "object" && state) ? state.speed : null;
@@ -5564,7 +5598,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     const emergencyHeal=["healAll","cleanseGuard","guardAll"].includes(ultKind) && friends.some(u=>Core.hpRatio(u)<0.38);
     const executeWindow=ultKind==="execute" && weakEnemy && Core.hpRatio(weakEnemy)<0.32;
     const ultThreshold=Core.rageUltimateThreshold(ragePolicy);
-    if(actor.energy>=60 && (actor.energy>=ultThreshold || emergencyHeal || executeWindow)){
+    if(Core.canUseAction(actor,"ultimate") && actor.energy>=60 && (actor.energy>=ultThreshold || emergencyHeal || executeWindow)){
       if(["healAll","cleanseGuard"].includes(ultKind) && friends.some(u=>Core.hpRatio(u)<0.68)) return {action:"ultimate",target:weak||actor};
       if(ultKind==="stun") { const threat=legalTargetsFor(actor,"ultimate").slice().sort((a,b)=>b.energy-a.energy)[0]; if(threat&&threat.energy>=45) return {action:"ultimate",target:threat}; }
       if(ultKind==="execute" && weakEnemy && Core.hpRatio(weakEnemy)<0.5) return {action:"ultimate",target:weakEnemy};
@@ -6829,10 +6863,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
 
     dom.actionPrompt.textContent = state.auto && actor.team === TEAM_PLAYER ? `Tự động đang chỉ huy ${EMBED_CONFIG.playerTeamName || "Lạc Việt"}.` : `${EMBED_CONFIG.enemyTeamName || "Hắc Triều"} đang chọn mục tiêu.`;
     if (!await sleep(TIMING.enemyThink, battleId)) return;
-    const intent = decideAi(actor);
-    if (!intent || !intent.target) return;
-    state.locked = false;
-    await performAction(actor, intent.action, intent.target);
+    await __hvRunAiTurn(actor,battleId);
   }
 
   function applyStatusIconQaFixtures() {
@@ -7307,9 +7338,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
         updateActorHud(actor);
         sleep(650).then(async (active) => {
           if (!active || state.currentId !== actor.id) return;
-          const intent = decideAi(actor);
-          state.locked = false;
-          if (intent && intent.target) await performAction(actor, intent.action, intent.target);
+          await __hvRunAiTurn(actor,state.battleId);
         });
       }
     }

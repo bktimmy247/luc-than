@@ -28,7 +28,8 @@ test('L149-T3: rest between actors is readable and auto waits for the action', (
   const rest = battle.match(/turnRest:\s*(\d+)/);
   assert.ok(rest, 'turnRest exists');
   assert.ok(Number(rest[1]) >= 400, 'turnRest must leave a beat after the clip');
-  assert.match(battle, /await performAction\(actor, intent\.action, intent\.target\)/);
+  // S6-coupled: the await moved into __hvRunAiTurn (folded battle-ai-progress); commas may be unspaced.
+  assert.match(battle, /await performAction\(actor,\s*intent\.action,\s*intent\.target\)/);
   assert.doesNotMatch(battle, /void performAction\(actor, intent\.action, intent\.target\)/);
 });
 

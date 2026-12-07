@@ -983,3 +983,17 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   `installFoldedFragment` tại vị trí import cũ; xoá owner.
 - Dist byte-identical (3397 file); guardrails ×2 = 38/38; full test 19 fail = clean main (0 NEW);
   mojibake không tăng. Tiến độ **30/179**.
+
+## 2026-12-08 — S6-coupled-8: fold cặp decideAi (battle-ai-progress + hv-qa-ulti-final) vào source
+
+- Fold **#31 `battle-ai-progress-v1` + #32 `hv-qa-ulti-final-v1`** cùng lúc vào `battle.html` source:
+  chạy đúng code export của 2 owner theo thứ tự chain lên source (patchBattleAiProgress rồi
+  installHvQaUltiFinal qua dist tạm) → text embed chính xác từng byte. Xoá 2 owner khỏi chain + file.
+  Giữ `src/combat-domain/ai-intent.mjs` (test import).
+- Consumer migration cùng commit: `tests/battle-turn-pace.test.mjs` L149-T3 regex
+  `await performAction(actor, intent.action, intent.target)` (source) → chấp nhận comma không space
+  vì await chuyển vào `__hvRunAiTurn`. Các consumer khác đọc DIST (byte-identical) hoặc anchor chỗ khác
+  (splus fn-line vẫn unique; auto-skill talent/debit nguyên vẹn; turn-pacing/defeat-exit ngoài vùng decideAi).
+- Dist byte-identical (3397 file, sha256 từng file); guardrails ×2 = 38/38; full test 19 fail = clean main
+  (0 NEW sau migration); mojibake battle.html không tăng (12 Ã + 15 Â có sẵn).
+- Tiến độ **32/179**. Đây là fold coupled-group đầu tiên: producer + consumer gộp một commit.
