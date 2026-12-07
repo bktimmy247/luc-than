@@ -54,12 +54,10 @@ buildOngPhoPngRecovery(out);
 // TKT-0161: HonVietCore single-source. Keep FIRST among battle.html patches —
 // it verifies the inline core equals src/domain/combat/hon-viet-core.mjs and
 // stamps the block id. Do not edit rules inside battle.html; edit the module.
-await import('./runtime-qa-polish-v5.mjs');
 await import('./luc-anh-spatial-pipeline-v1.mjs');
 await import('./skill-atlas-runtime-v1.mjs');
 await import('./skill-atlas-registry-v1.mjs');
 await import('./luc-anh-local-speed-v1.mjs');
-await import('./battle-visual-polish-v1.mjs');
 await import('./battle-backgrounds-20-v1.mjs');
 await import('./combat-domain-3q-adapter-v1.mjs');
 await import('./quest-system-3q-v1.mjs');

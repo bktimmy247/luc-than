@@ -831,3 +831,13 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Skip: `runtime-qa-polish-v5` (phụ thuộc block của v4 còn trong chain), `star-success-fx` (append `</body>`
   nên lệch thứ tự với owner body còn lại), `battle-visual-polish`/`battle-backgrounds-20` (append `</head>` battle).
 - Tiến độ **13/179**. Verify: guardrails ×2 = 38/38; dist identical; full test do CI chạy.
+
+## 2026-12-07 — S6f: slot cho battle.html + fold 4 script (branch `refactor/s6f-battle-slots`)
+
+- Thêm 4 slot HEAD cho battle.html (battle-visual-polish, battle-backgrounds-20, battle-phase1-trace, splus-runtime);
+  build-static strip slot cho cả index và battle trước khi owner chạy → dist không đổi (3397 file, sha256 giống).
+- Fold theo thứ tự build: `runtime-qa-polish-v2`, `runtime-qa-polish-v4`, `runtime-qa-polish-v5`,
+  `battle-visual-polish-v1` (nghỉ hưu slot HEAD_001). Dist byte-identical sau từng bước.
+- Skip: `battle-backgrounds-20` (slot 002, chưa kịp verify), `star-success-fx` (body chain còn meta-rng/roster),
+  `luc-anh-spatial-pipeline` (foldable nhưng hết budget build).
+- Tiến độ **17/179**. Verify: guardrails ×2 = 38/38; full test do CI chạy.

@@ -296,3 +296,28 @@ Skipped, with reason:
 Progress: **13 / 179** folded (3 S6a, 3 S6c, 4 S6d, 3 here); 166 remain.
 Next in build order: `runtime-qa-polish-v2.mjs`, `runtime-qa-polish-v4.mjs` (multi-block head/body, need battle slots),
 then `luc-anh-spatial-pipeline-v1.mjs` (depends on v2/v4 output).
+
+## Status after S6f
+
+Battle head slots added (same mechanism as index): 4 ordered comments
+`<!--HV_SLOT_HEAD_001:battle-visual-polish-v1-->` … `004:splus-runtime-v1` just before `</head>` in
+`battle.html`, stripped by `build-static.mjs` for both files before any owner runs. Dist unchanged.
+
+Folded in build order (exact output inlined, import removed, dist sha256 unchanged):
+
+| # | script | target |
+|---|---|---|
+| 14 | `runtime-qa-polish-v2.mjs` | battle.html (index edits were already inline) |
+| 15 | `runtime-qa-polish-v4.mjs` | index.html + battle.html |
+| 16 | `runtime-qa-polish-v5.mjs` | battle.html |
+| 17 | `battle-visual-polish-v1.mjs` | battle.html (slot HEAD_001 retired) |
+
+Skipped, with reason:
+
+| script | reason |
+|---|---|
+| `battle-backgrounds-20-v1.mjs` | next head owner at slot HEAD_002; fold ready but not verified inside this slice's build budget |
+| `star-success-fx.mjs` | body append still sits behind unfolded body owners (`meta-rng-seed-v1/v2`, `hero-roster-phase-a-v4`, `hero-detail-tabs`) |
+| `luc-anh-spatial-pipeline-v1.mjs` | after v2/v4 it is foldable; not folded in this slice (build budget) |
+
+Progress: **17 / 179** folded (3 S6a, 3 S6c, 4 S6d, 3 S6e, 4 S6f); 162 remain.

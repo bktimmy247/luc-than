@@ -1550,7 +1550,10 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 <style id="qa-result-touch-v4">
 #integratedResultV6.show,#integratedResultV6.show .irv-viewport{pointer-events:auto!important}#integratedResultV6 .irv-actions{z-index:99999!important;pointer-events:auto!important}#integratedResultV6 .irv-btn{position:relative!important;z-index:100000!important;pointer-events:auto!important;touch-action:manipulation!important;-webkit-user-select:none!important;user-select:none!important}
 </style>
-<!--HV_SLOT_HEAD_001:battle-visual-polish-v1-->
+<style id="hv-image-map-override-v1">
+.embedded-battle.reference-simple #gameCanvas{background:transparent!important}
+.embedded-battle.reference-simple .game-viewport{background:#111!important}
+</style>
 <!--HV_SLOT_HEAD_002:battle-backgrounds-20-v1-->
 <!--HV_SLOT_HEAD_003:battle-phase1-trace-v1-->
 <!--HV_SLOT_HEAD_004:splus-runtime-v1-->
@@ -3975,7 +3978,7 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
     if(key==="basicProjectile"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-78+(target.y-actor.y)*p;drawLucAnhAtlas(context,key,frame,x,y,300,206,{baseline:103,flip:actor.team===TEAM_ENEMY,alpha:.98});}
     else if(key==="basicImpact"&&target){drawLucAnhAtlas(context,key,frame,target.x,target.y,350,241,{baseline:120,screen:true,alpha:.96});}
     else if(key==="skill1Vfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER;units.filter(u=>u.team===enemyTeam).forEach(u=>drawLucAnhAtlas(context,key,frame,u.x,u.y,250,172,{baseline:86,screen:true,alpha:.92}));}
-    else if(key==="ultimateVfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(u=>u.team===enemyTeam),cx=slots.length?slots.reduce((a,u)=>a+u.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28),cy=slots.length?slots.reduce((a,u)=>a+u.y,0)/slots.length:WORLD.height*.52;const xs=slots.map(u=>u.x),ys=slots.map(u=>u.y),avgX=xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:cx,targetRight=avgX>=WORLD.width/2,halfX=targetRight?WORLD.width/2:0,halfW=WORLD.width/2,minY=ys.length?Math.min(...ys):cy-120,maxY=ys.length?Math.max(...ys):cy+120,fxCx=targetRight?WORLD.width*.66:WORLD.width*.34,rowYs=[Math.max(120,minY-95),(minY+maxY)/2,Math.min(WORLD.height-90,maxY+95)],fxW=Math.min(halfW*1.38,980),fxH=Math.max(320,Math.min(420,(maxY-minY)*.78+270));context.save();context.beginPath();context.rect(halfX,0,halfW,WORLD.height);context.clip();for(const rowY of rowYs){drawLucAnhAtlas(context,key,frame,fxCx,rowY,fxW,fxH,{baseline:fxH/2,alpha:.98});}const pulse=.72+.18*Math.sin(p*Math.PI);context.globalCompositeOperation='source-over';for(const rowY of rowYs){const g=context.createRadialGradient(fxCx,rowY,45,fxCx,rowY,fxW*.48);g.addColorStop(0,'rgba(6,10,7,'+(.62*pulse)+')');g.addColorStop(.62,'rgba(14,25,17,'+(.40*pulse)+')');g.addColorStop(1,'rgba(3,7,4,0)');context.fillStyle=g;context.beginPath();context.ellipse(fxCx,rowY,fxW*.48,fxH*.40,0,0,Math.PI*2);context.fill();}context.restore();}
+    else if(key==="ultimateVfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(u=>u.team===enemyTeam),cx=slots.length?slots.reduce((a,u)=>a+u.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28),cy=slots.length?slots.reduce((a,u)=>a+u.y,0)/slots.length:WORLD.height*.52;const ultimateAnchor=slots.find(u=>Number(u?.slot)===1)||slots[1]||slots[0]||null,anchorX=ultimateAnchor?.x??cx,anchorY=ultimateAnchor?.y??cy;context.save();context.globalCompositeOperation='source-over';/* authored black-smoke source-cell display: 320x220 -> 960x660; preserve aspect; anchor enemy slot 2 */drawLucAnhAtlas(context,key,frame,anchorX,anchorY+255,960,660,{baseline:330,screen:false,alpha:1});context.restore();}
     return true;});}
 
   // TKT-0139 — Linh Đồng authored RGBA atlas. Isolated character vs VFX/SFX.
@@ -4485,11 +4488,18 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
   applyEmbeddedCopy();
 
   const ctx = dom.canvas.getContext("2d", { alpha: false, desynchronized: true });
+  const BATTLE_MAP_REGISTRY=Object.freeze({
+    1:'assets/hub/hub-bg-city-clean-v2571.png',
+    default:'assets/hub/hub-bg-city-clean-v2571.png'
+  });
+  function battleChapterNumber(){
+    const raw=String(EMBED_CONFIG.chapterId||EMBED_CONFIG.chapter||EMBED_CONFIG.chapterTitle||'1');
+    const m=raw.match(/\d+/); return m?Math.max(1,Number(m[0])||1):1;
+  }
   const VIETNAM_HORIZON = new Image();
   VIETNAM_HORIZON.decoding = "async";
-  /* The optional supplied horizon is not part of the clean runtime bundle.
-     Leave the image unassigned so the authored canvas scenery below is the
-     deterministic fallback and no broken request is emitted in direct mode. */
+  VIETNAM_HORIZON.src=BATTLE_MAP_REGISTRY[battleChapterNumber()]||BATTLE_MAP_REGISTRY.default;
+  window.__HV_BATTLE_MAPS=Object.freeze({registry:BATTLE_MAP_REGISTRY,chapter:()=>battleChapterNumber(),source:()=>VIETNAM_HORIZON.src});
   if (!ctx) throw new Error("Trình duyệt không hỗ trợ Canvas 2D.");
 
   const view = { width: 1, height: 1, scale: 1, offsetX: 0, offsetY: 0, dpr: 1 };
@@ -5563,17 +5573,24 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
 
   function addFloater(unit, text, color, large = false) {
     const now=performance.now();
-    const lane=floaters.filter(item=>item.unitId===unit.id&&now-item.createdAt<520).length%3;
+    const raw=String(text??'');
+    const isCrit=/BẠO KÍCH|BAO KICH|CRIT/i.test(raw);
+    const isDamage=isCrit||/^[−-]\s*\d/.test(raw)||/^[−-]\d/.test(raw);
+    const recent=floaters.filter(item=>item.unitId===unit.id&&now-item.createdAt<950&&item.isDamage===isDamage).length;
+    const lane=recent%6;
+    const side=(lane%2===0?-1:1)*Math.floor((lane+1)/2);
     floaters.push({
       unitId:unit.id,
       createdAt:now,
-      x: unit.x + (lane-1) * 13,
-      y: unit.y - 118 - lane * 24,
-      text,
+      x:unit.x+side*10,
+      y:unit.y-108-lane*27,
+      text:raw,
       color,
-      life: 1,
       large,
-      drift: (lane-1) * 3
+      isDamage,
+      isCrit,
+      life:isDamage?1.35:1,
+      drift:side*1.8
     });
   }
 
@@ -8134,8 +8151,8 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
     }
     for (let index = floaters.length - 1; index >= 0; index -= 1) {
       const floater = floaters[index];
-      floater.life -= delta * 0.82;
-      floater.y -= delta * 42;
+      floater.life -= delta * (floater.isDamage?0.58:0.82);
+      floater.y -= delta * (floater.isDamage?27:42);
       floater.x += floater.drift * delta;
       if (floater.life <= 0) floaters.splice(index, 1);
     }
@@ -8429,34 +8446,62 @@ function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.
     }
     for (const floater of floaters) {
       context.save();
-      context.globalAlpha = Core.clamp(floater.life * 1.7, 0, 1);
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      const floaterWeight = floater.large ? 900 : 800;
-      const floaterBaseSize = floater.large ? 25 : 18;
-      context.font = `${floaterWeight} ${floaterBaseSize}px system-ui, sans-serif`;
-      const transform = context.getTransform();
-      const transformScaleX = Math.max(0.0001, Math.abs(transform.a));
-      const visibleLeft = (0 - transform.e) / transformScaleX;
-      const visibleRight = (context.canvas.width - transform.e) / transformScaleX;
-      const edgePadding = 18;
-      const maxTextWidth = Math.max(1, visibleRight - visibleLeft - edgePadding * 2);
-      let textWidth = context.measureText(floater.text).width;
-      if (textWidth > maxTextWidth) {
-        const fittedSize = Math.max(12, floaterBaseSize * (maxTextWidth / textWidth));
-        context.font = `${floaterWeight} ${fittedSize}px system-ui, sans-serif`;
-        textWidth = context.measureText(floater.text).width;
+      const age=Math.max(0,(performance.now()-floater.createdAt)/1000);
+      context.globalAlpha=Core.clamp(floater.life*1.45,0,1);
+      context.textAlign="center";
+      context.textBaseline="middle";
+      const visibleFloaterBounds=(textWidth,padding=18)=>{
+        const transform=context.getTransform();
+        const scaleX=Math.max(.0001,Math.abs(transform.a));
+        const left=(0-transform.e)/scaleX;
+        const right=(context.canvas.width-transform.e)/scaleX;
+        const minX=left+padding+textWidth/2;
+        const maxX=right-padding-textWidth/2;
+        return {left,right,minX,maxX,x:minX<=maxX?Core.clamp(floater.x,minX,maxX):(left+right)/2};
+      };
+      if(floater.isDamage){
+        let pop=1;
+        if(age<.09) pop=.58+(age/.09)*.78;
+        else if(age<.18) pop=1.36-((age-.09)/.09)*.34;
+        else if(age<.30) pop=1.02+Math.sin((age-.18)/.12*Math.PI)*.06;
+        const fontPx=floater.isCrit?31:24;
+        context.font='900 italic '+fontPx+'px "Arial Black","Impact",system-ui,sans-serif';
+        const safe=visibleFloaterBounds(context.measureText(floater.text).width*pop);
+        context.translate(safe.x,floater.y);
+        context.scale(pop,pop);
+        context.lineJoin="round";
+        context.miterLimit=2;
+        context.lineWidth=floater.isCrit?8:7;
+        context.strokeStyle=floater.isCrit?'rgba(93,16,4,.98)':'rgba(45,14,7,.96)';
+        context.shadowColor=floater.isCrit?'rgba(255,84,0,.82)':'rgba(255,179,45,.38)';
+        context.shadowBlur=floater.isCrit?10:5;
+        context.strokeText(floater.text,0,0);
+        const g=context.createLinearGradient(0,-fontPx,0,fontPx*.45);
+        if(floater.isCrit){g.addColorStop(0,'#fff3a1');g.addColorStop(.38,'#ffd34b');g.addColorStop(1,'#ff7a10');}
+        else{g.addColorStop(0,'#fff7be');g.addColorStop(.48,'#ffd45b');g.addColorStop(1,'#ff9b27');}
+        context.fillStyle=g;
+        context.fillText(floater.text,0,0);
+      }else{
+        const weight=floater.large?900:800;
+        const baseSize=floater.large?25:18;
+        context.font=weight+' '+baseSize+'px system-ui,sans-serif';
+        const transform=context.getTransform();
+        const scaleX=Math.max(.0001,Math.abs(transform.a));
+        const visibleWidth=context.canvas.width/scaleX;
+        const maxTextWidth=Math.max(1,visibleWidth-36);
+        let textWidth=context.measureText(floater.text).width;
+        if(textWidth>maxTextWidth){
+          const fittedSize=Math.max(12,baseSize*(maxTextWidth/textWidth));
+          context.font=weight+' '+fittedSize+'px system-ui,sans-serif';
+          textWidth=context.measureText(floater.text).width;
+        }
+        const safe=visibleFloaterBounds(textWidth);
+        context.lineWidth=5;
+        context.strokeStyle="rgba(5,18,16,.85)";
+        context.strokeText(floater.text,safe.x,floater.y);
+        context.fillStyle=floater.color;
+        context.fillText(floater.text,safe.x,floater.y);
       }
-      const minX = visibleLeft + edgePadding + textWidth / 2;
-      const maxX = visibleRight - edgePadding - textWidth / 2;
-      const safeX = minX <= maxX
-        ? Core.clamp(floater.x, minX, maxX)
-        : (visibleLeft + visibleRight) / 2;
-      context.lineWidth = 5;
-      context.strokeStyle = "rgba(5,18,16,.85)";
-      context.strokeText(floater.text, safeX, floater.y);
-      context.fillStyle = floater.color;
-      context.fillText(floater.text, safeX, floater.y);
       context.restore();
     }
   }
