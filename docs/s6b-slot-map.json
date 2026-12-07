@@ -1,0 +1,570 @@
+{
+ "head": [
+  {
+   "slot": "HV_SLOT_HEAD_001",
+   "block": "hv-main-quest-v1-style"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_002",
+   "block": "hero-roster-phase-a-v4-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_003",
+   "block": "hero-roster-state-v1-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_004",
+   "block": "hero-detail-tabs-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_005",
+   "block": "hon-viet-supplied-sfx"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_006",
+   "block": "hero-skill-kit-runtime-v1"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_007",
+   "block": "samkok-forge-confirm-style"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_008",
+   "block": "hv-afk-chest-style"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_009",
+   "block": "forge-item-assets-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_010",
+   "block": "forge-item-assets-v1"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_011",
+   "block": "hv-hub-dock-tray-v1"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_012",
+   "block": "hv-hub-responsive-visibility-v3"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_013",
+   "block": "hv-hub-icon-alpha-hotfix-v1"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_014",
+   "block": "hv-account-gear-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_015",
+   "block": "hv-tower-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_016",
+   "block": "hv-expedition-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_017",
+   "block": "hv-shop-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_018",
+   "block": "hv-summon-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_019",
+   "block": "hv-arena-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_020",
+   "block": "hv-hunt-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_021",
+   "block": "hv-festival-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_022",
+   "block": "hv-daily-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_023",
+   "block": "hv-forge-hall-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_024",
+   "block": "hv-bag-hall-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_025",
+   "block": "hv-mail-hall-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_026",
+   "block": "hv-jobs-hall-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_027",
+   "block": "hv-guild-hall-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_028",
+   "block": "hv-friends-hall-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_029",
+   "block": "hv-chat-hall-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_030",
+   "block": "hv-chat-channels-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_031",
+   "block": "hv-broadcast-marquee-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_032",
+   "block": "hv-summon-reveal-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_033",
+   "block": "hv-clan-hall-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_034",
+   "block": "hv-vault-hall-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_035",
+   "block": "hv-tower-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_036",
+   "block": "hv-expedition-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_037",
+   "block": "hv-shop-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_038",
+   "block": "hv-summon-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_039",
+   "block": "hv-arena-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_040",
+   "block": "hv-hunt-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_041",
+   "block": "hv-festival-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_042",
+   "block": "hv-hero-detail-hall-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_043",
+   "block": "hv-daily-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_044",
+   "block": "hv-campaign-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_045",
+   "block": "hv-journey-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_046",
+   "block": "hv-end-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_047",
+   "block": "hv-story-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_048",
+   "block": "hv-net-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_049",
+   "block": "hv-team-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_050",
+   "block": "hv-skill-seals-a-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_051",
+   "block": "hv-skill-seals-b-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_052",
+   "block": "hv-skill-seals-c-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_053",
+   "block": "hv-overlay-safari-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_054",
+   "block": "hv-hub-back-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_055",
+   "block": "hv-train-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_056",
+   "block": "hv-skill-seals-d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_057",
+   "block": "hv-challenge-3d-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_058",
+   "block": "hv-net-auth-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_059",
+   "block": "hv-abort-noise-js"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_060",
+   "block": "hv-login-gate-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_061",
+   "block": "hv-login-modal-topmost-v1"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_062",
+   "block": "hv-profile-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_063",
+   "block": "hv-lore-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_064",
+   "block": "hv-campmap-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_065",
+   "block": "hv-bbr-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_066",
+   "block": "hv-player-progress-style"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_067",
+   "block": "ky-van-detail-layout"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_068",
+   "block": "tieu-phong-detail-layout"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_069",
+   "block": "tich-dao-detail-layout"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_070",
+   "block": "hong-thuong-detail-layout"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_071",
+   "block": "hv-seamless-entry-host"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_072",
+   "block": "lt-core-screen-polish"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_073",
+   "block": "authored-hero-detail"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_074",
+   "block": "hv-main-city-art-v1"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_075",
+   "block": "hv-tower-concept-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_076",
+   "block": "hv-arena-concept-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_077",
+   "block": "hv-expedition-concept-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_078",
+   "block": "hv-forge-tabs-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_079",
+   "block": "hv-chat-ink-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_080",
+   "block": "hv-guild-ink-css"
+  },
+  {
+   "slot": "HV_SLOT_HEAD_081",
+   "block": "hv-guild-sheet-css"
+  }
+ ],
+ "body": [
+  {
+   "slot": "HV_SLOT_BODY_001",
+   "block": "hv-tower-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_002",
+   "block": "hv-expedition-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_003",
+   "block": "hv-shop-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_004",
+   "block": "hv-summon-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_005",
+   "block": "hv-arena-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_006",
+   "block": "hv-hunt-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_007",
+   "block": "hv-festival-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_008",
+   "block": "hv-daily-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_009",
+   "block": "hv-forge-hall-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_010",
+   "block": "hv-preview-unlock-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_011",
+   "block": "hv-bag-hall-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_012",
+   "block": "hv-mail-hall-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_013",
+   "block": "hv-jobs-hall-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_014",
+   "block": "hv-guild-hall-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_015",
+   "block": "hv-friends-hall-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_016",
+   "block": "hv-chat-hall-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_017",
+   "block": "hv-chat-channels-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_018",
+   "block": "hv-broadcast-marquee-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_019",
+   "block": "hv-summon-reveal-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_020",
+   "block": "hv-qa-grant-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_021",
+   "block": "hv-clan-hall-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_022",
+   "block": "hv-vault-hall-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_023",
+   "block": "hv-tower-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_024",
+   "block": "hv-expedition-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_025",
+   "block": "hv-shop-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_026",
+   "block": "hv-summon-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_027",
+   "block": "hv-arena-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_028",
+   "block": "hv-hunt-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_029",
+   "block": "hv-festival-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_030",
+   "block": "hv-hero-detail-hall-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_031",
+   "block": "hv-daily-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_032",
+   "block": "hv-campaign-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_033",
+   "block": "hv-journey-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_034",
+   "block": "hv-end-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_035",
+   "block": "hv-story-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_036",
+   "block": "hv-net-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_037",
+   "block": "hv-team-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_038",
+   "block": "hv-skill-seals-a-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_039",
+   "block": "hv-skill-seals-b-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_040",
+   "block": "hv-skill-seals-c-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_041",
+   "block": "hv-overlay-safari-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_042",
+   "block": "hv-tower-battle-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_043",
+   "block": "hv-hub-back-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_044",
+   "block": "hv-train-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_045",
+   "block": "hv-skill-seals-d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_046",
+   "block": "hv-challenge-3d-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_047",
+   "block": "hv-net-auth-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_048",
+   "block": "hv-login-gate-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_049",
+   "block": "hv-profile-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_050",
+   "block": "hv-lore-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_051",
+   "block": "hv-campmap-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_052",
+   "block": "hv-bbr-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_053",
+   "block": "hv-econ-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_054",
+   "block": "hv-ios-battle-host-memory-v1"
+  },
+  {
+   "slot": "HV_SLOT_BODY_055",
+   "block": "hv-tower-concept-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_056",
+   "block": "hv-arena-concept-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_057",
+   "block": "hv-expedition-concept-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_058",
+   "block": "hv-forge-tabs-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_059",
+   "block": "hv-chat-ink-js"
+  },
+  {
+   "slot": "HV_SLOT_BODY_060",
+   "block": "hv-guild-ink-js"
+  }
+ ]
+}

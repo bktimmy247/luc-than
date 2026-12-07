@@ -227,3 +227,16 @@ Result: build 3.397 files, 1.300.106.751 B, **byte-identical** to `origin/main`
 3. **S6d** – single-anchor HTML text replaces on `index.html` only, ascending by anchor count.
 4. **S6e** – battle.html anchor owners grouped by feature (audio, vfx, formation); hardest, needs the 19-test baseline.
 5. **S6f** – asset-generating build steps (atlases, lossless images) become validators, not rewriters.
+
+## Status after S6b
+
+- `quest-system-3q-v1.mjs`, `hero-roster-phase-a-v4.mjs`, ... are still in the build. Folding the
+  `</head>` chain top-down does **not** work yet: `quest-system-3q-v1` inserts its runtime at
+  `html.indexOf('</script>')`, which is the end of the iOS audio manager script. That manager is
+  itself rewritten by `ios-audio-unlock-patch.mjs` (build order 6), so the same call on the raw source
+  lands ~16k lines later. Prefix folding must therefore start at the top of the **build order**
+  (`ios-audio-unlock-patch`, `runtime-qa-polish-*`), not at the top of the `</head>` block chain.
+- S6b adds 81 HEAD + 60 BODY ordered slot comments to `index.html`
+  (`<!--HV_SLOT_HEAD_001:<id>-->`), stripped by `build-static.mjs` before any owner runs; dist is
+  unchanged. A future PR can replace one slot with its owner's static block and delete that owner,
+  as long as it walks the chain from the start.
