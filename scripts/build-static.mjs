@@ -55,7 +55,6 @@ buildOngPhoPngRecovery(out);
 // it verifies the inline core equals src/domain/combat/hon-viet-core.mjs and
 // stamps the block id. Do not edit rules inside battle.html; edit the module.
 await import('./skill-atlas-runtime-v1.mjs');
-await import('./battle-backgrounds-20-v1.mjs');
 await import('./combat-domain-3q-adapter-v1.mjs');
 await import('./quest-system-3q-v1.mjs');
 await import('./runtime-result-actions-v5.mjs');

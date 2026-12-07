@@ -1554,7 +1554,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
 .embedded-battle.reference-simple #gameCanvas{background:transparent!important}
 .embedded-battle.reference-simple .game-viewport{background:#111!important}
 </style>
-<!--HV_SLOT_HEAD_002:battle-backgrounds-20-v1-->
+<style id="hv-image-map-override-v2">#gameCanvas,.game-viewport{background:#081416!important}.embedded-battle.reference-simple #gameCanvas{background:transparent!important}</style>
 <!--HV_SLOT_HEAD_003:battle-phase1-trace-v1-->
 <!--HV_SLOT_HEAD_004:splus-runtime-v1-->
 </head>
@@ -4514,18 +4514,30 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   applyEmbeddedCopy();
 
   const ctx = dom.canvas.getContext("2d", { alpha: false, desynchronized: true });
-  const BATTLE_MAP_REGISTRY=Object.freeze({
-    1:'assets/hub/hub-bg-city-clean-v2571.png',
-    default:'assets/hub/hub-bg-city-clean-v2571.png'
-  });
+  const BATTLE_MAP_ENTRIES=Object.freeze([{"index":1,"key":"thanh-truc-suong-lam","label":"Thung lũng trúc sương lam","source":"assets/battle/backgrounds-v1/01-thanh-truc-suong-lam.png"},{"index":2,"key":"thac-bac-ngan-son","label":"Thác Bạc Ngân Sơn","source":"assets/battle/backgrounds-v1/02-thac-bac-ngan-son.png"},{"index":3,"key":"ho-lien-nguyet","label":"Hồ Liên Nguyệt","source":"assets/battle/backgrounds-v1/03-ho-lien-nguyet.png"},{"index":4,"key":"quan-ai-phong-diep","label":"Quán Ải Phong Diệp","source":"assets/battle/backgrounds-v1/04-quan-ai-phong-diep.png"},{"index":5,"key":"bac-thang-mua-gat","label":"Bậc thang mùa gặt","source":"assets/battle/backgrounds-v1/05-bac-thang-mua-gat.png"},{"index":6,"key":"ben-song-den-hoa","label":"Bến sông đèn hoa","source":"assets/battle/backgrounds-v1/06-ben-song-den-hoa.png"},{"index":7,"key":"son-tu-van-hai","label":"Sơn tự Vân Hải","source":"assets/battle/backgrounds-v1/07-son-tu-van-hai.png"},{"index":8,"key":"co-moc-dinh-lang","label":"Cổ Mộc Đình Làng","source":"assets/battle/backgrounds-v1/08-co-moc-dinh-lang.png"},{"index":9,"key":"thung-lung-da-lam","label":"Thung lũng đá lam","source":"assets/battle/backgrounds-v1/09-thung-lung-da-lam.png"},{"index":10,"key":"dao-nguyen-xuan","label":"Đào Nguyên Xuân","source":"assets/battle/backgrounds-v1/10-dao-nguyen-xuan.png"},{"index":11,"key":"lang-lo-dong","label":"Làng Lò Đồng","source":"assets/battle/backgrounds-v1/11-lang-lo-dong.png"},{"index":12,"key":"den-vu-loi","label":"Đền Vũ Lôi","source":"assets/battle/backgrounds-v1/12-den-vu-loi.png"},{"index":13,"key":"lang-hai-nhai","label":"Làng Hải Nhai","source":"assets/battle/backgrounds-v1/13-lang-hai-nhai.png"},{"index":14,"key":"tung-tuyet-co-son","label":"Tùng Tuyết Cổ Sơn","source":"assets/battle/backgrounds-v1/14-tung-tuyet-co-son.png"},{"index":15,"key":"tim-hoang-hon","label":"Miền tím hoàng hôn","source":"assets/battle/backgrounds-v1/15-tim-hoang-hon.png"},{"index":16,"key":"hang-van-nhu","label":"Hang Vạn Nhũ","source":"assets/battle/backgrounds-v1/16-hang-van-nhu.png"},{"index":17,"key":"doi-tra-may","label":"Đồi Trà Mây","source":"assets/battle/backgrounds-v1/17-doi-tra-may.png"},{"index":18,"key":"co-thanh-da","label":"Cổ Thành Đá","source":"assets/battle/backgrounds-v1/18-co-thanh-da.png"},{"index":19,"key":"vuon-thuy-truc","label":"Vườn Thủy Trúc","source":"assets/battle/backgrounds-v1/19-vuon-thuy-truc.png"},{"index":20,"key":"san-hoi-mua-vang","label":"Sân hội mùa vàng","source":"assets/battle/backgrounds-v1/20-san-hoi-mua-vang.png"}]);
+  const BATTLE_MAP_BY_BATTLE_ID=Object.freeze({"ch01_fight_street_mobs":1,"ch01_boss_chungcu":2,"ch02_fight_email_bay":3,"ch02_fight_bao_cao_song":4,"ch02_boss_sep_tong":5,"ch03_fight_vo_so_rong":6,"ch03_fight_tau_ma":7,"ch03_boss_cua_hoang_de":8,"ch04_fight_day_chuyen":9,"ch04_fight_quan_ly_ca_dem":10,"ch04_boss_giam_doc":11,"ch05_fight_sinh_nhat_trong":12,"ch05_fight_thu_chua_gui":13,"ch05_boss_ban_the_bi_quen":14,"ch06_fight_tang_may":15,"ch06_boss_phase_1":16,"ch06_boss_phase_2":17,"ch06_boss_phase_3":18,"luyen_tap":19,"default":20});
+  const BATTLE_MAP_REGISTRY=Object.freeze(Object.assign(
+    {default:BATTLE_MAP_ENTRIES[BATTLE_MAP_ENTRIES.length-1].source},
+    Object.fromEntries(BATTLE_MAP_ENTRIES.map((entry,index)=>[index+1,entry.source])),
+    {entries:BATTLE_MAP_ENTRIES,byBattleId:BATTLE_MAP_BY_BATTLE_ID}
+  ));
   function battleChapterNumber(){
     const raw=String(EMBED_CONFIG.chapterId||EMBED_CONFIG.chapter||EMBED_CONFIG.chapterTitle||'1');
     const m=raw.match(/\d+/); return m?Math.max(1,Number(m[0])||1):1;
   }
+  function battleBackgroundEntry(){
+    const battleId=String(EMBED_CONFIG.battleId||EMBED_CONFIG.encounterId||'').trim();
+    const exactIndex=BATTLE_MAP_REGISTRY.byBattleId[battleId];
+    if(Number.isInteger(exactIndex)&&BATTLE_MAP_REGISTRY.entries[exactIndex-1]) return BATTLE_MAP_REGISTRY.entries[exactIndex-1];
+    if(!battleId) return BATTLE_MAP_REGISTRY.entries[BATTLE_MAP_REGISTRY.entries.length-1];
+    let hash=17;
+    for(const character of battleId) hash=((hash*31)+character.codePointAt(0))>>>0;
+    return BATTLE_MAP_REGISTRY.entries[hash%BATTLE_MAP_REGISTRY.entries.length];
+  }
   const VIETNAM_HORIZON = new Image();
   VIETNAM_HORIZON.decoding = "async";
-  VIETNAM_HORIZON.src=BATTLE_MAP_REGISTRY[battleChapterNumber()]||BATTLE_MAP_REGISTRY.default;
-  window.__HV_BATTLE_MAPS=Object.freeze({registry:BATTLE_MAP_REGISTRY,chapter:()=>battleChapterNumber(),source:()=>VIETNAM_HORIZON.src});
+  VIETNAM_HORIZON.src=battleBackgroundEntry().source;
+  window.__HV_BATTLE_MAPS=Object.freeze({registry:BATTLE_MAP_REGISTRY,chapter:()=>battleChapterNumber(),battleId:()=>String(EMBED_CONFIG.battleId||EMBED_CONFIG.encounterId||''),entry:battleBackgroundEntry,source:()=>VIETNAM_HORIZON.src});
   if (!ctx) throw new Error("Trình duyệt không hỗ trợ Canvas 2D.");
 
   const view = { width: 1, height: 1, scale: 1, offsetX: 0, offsetY: 0, dpr: 1 };
@@ -7506,50 +7518,35 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     drawLantern(context,225,420,time,.3);drawLantern(context,1375,420,time,1.8);
   }
 
-  function drawBackground(context, time) {
-    /* v2.78.4: use the user's reference battle artwork as the actual full battlefield background. */
-    if (VIETNAM_HORIZON.complete && VIETNAM_HORIZON.naturalWidth > 1) {
-      const sw = VIETNAM_HORIZON.naturalWidth;
-      const sh = VIETNAM_HORIZON.naturalHeight;
-      const targetRatio = WORLD.width / WORLD.height;
-      // v3.13.4: the embedded reference JPEG is cleaned of baked combat remnants.
-      // Keep only a small safety crop to remove any residual edge pixels without changing composition.
-      const safeInsetX = sw * 0.03;
-      let sx = safeInsetX, sy = 0, cropW = sw - safeInsetX * 2, cropH = sh;
-      const safeRatio = cropW / cropH;
-      if (safeRatio > targetRatio) {
-        const fittedW = cropH * targetRatio;
-        sx += (cropW - fittedW) / 2;
-        cropW = fittedW;
-      } else {
-        const fittedH = cropW / targetRatio;
-        sy = (sh - fittedH) / 2;
-        cropH = fittedH;
-      }
-      context.drawImage(VIETNAM_HORIZON, sx, sy, cropW, cropH, 0, 0, WORLD.width, WORLD.height);
-      const focusShade = context.createLinearGradient(0, 0, 0, WORLD.height);
-      focusShade.addColorStop(0, 'rgba(0,0,0,.03)');
-      focusShade.addColorStop(.55, 'rgba(0,0,0,.06)');
-      focusShade.addColorStop(1, 'rgba(0,0,0,.18)');
-      context.fillStyle = focusShade;
-      context.fillRect(0, 0, WORLD.width, WORLD.height);
+  function drawBackground(context,time) {
+    const source=VIETNAM_HORIZON;
+    if(source.complete&&source.naturalWidth>1){
+      const sw=source.naturalWidth,sh=source.naturalHeight;
+      const scale=Math.max(WORLD.width/sw,WORLD.height/sh);
+      const dw=sw*scale,dh=sh*scale;
+      context.save();
+      context.globalCompositeOperation='source-over';
+      context.globalAlpha=1;
+      context.filter='none';
+      context.imageSmoothingEnabled=true;
+      context.imageSmoothingQuality='high';
+      context.drawImage(source,0,0,sw,sh,(WORLD.width-dw)/2,(WORLD.height-dh)/2,dw,dh);
+      context.restore();
+      const shade=context.createLinearGradient(0,0,0,WORLD.height);
+      shade.addColorStop(0,'rgba(0,0,0,.02)');
+      shade.addColorStop(.7,'rgba(0,0,0,.04)');
+      shade.addColorStop(1,'rgba(0,0,0,.14)');
+      context.fillStyle=shade;
+      context.fillRect(0,0,WORLD.width,WORLD.height);
       return;
     }
-    drawSky(context, time);
-    drawTerraces(context);
-    drawDinh(context);
-    drawVietnameseScenery(context, time);
-    drawBamboo(context, 75, 360, 1);
-    drawBamboo(context, 1525, 360, -1);
-    drawArena(context, time);
-
-    for (const firefly of ambientFireflies) {
-      const alpha = 0.18 + Math.sin(time * 0.002 + firefly.phase) * 0.13;
-      context.fillStyle = `rgba(244,211,105,${Math.max(0.03, alpha)})`;
-      context.beginPath();
-      context.arc(firefly.x, firefly.y + Math.sin(time * 0.0013 + firefly.phase) * 8, firefly.size, 0, Math.PI * 2);
-      context.fill();
-    }
+    context.fillStyle='#081416';
+    context.fillRect(0,0,WORLD.width,WORLD.height);
+    const loadingShade=context.createLinearGradient(0,0,0,WORLD.height);
+    loadingShade.addColorStop(0,'rgba(13,43,40,.32)');
+    loadingShade.addColorStop(1,'rgba(3,10,12,.72)');
+    context.fillStyle=loadingShade;
+    context.fillRect(0,0,WORLD.width,WORLD.height);
   }
 
   function drawWeapon(context, unit, attackProgress) {
