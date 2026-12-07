@@ -1008,3 +1008,17 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
 - Dist byte-identical (3397 file, sha256 từng file); guardrails ×2 = 38/38; full test 19 fail =
   clean main (0 NEW); mojibake không tăng.
 - Tiến độ **33/179**.
+
+## 2026-12-08 — S6-coupled-10: fold summon-pool-guard-v1; formation-targeting giữ lại
+
+- Fold **#34 `summon-pool-guard-v1`**: guard freeMarker pre-apply vào SOURCE index.html (marker
+  unique trong source); block body chính xác từ dist commit thành fragment
+  `src/ui/folded/summon-pool-guard-body.html`, install đúng vị trí chain cũ bằng
+  installFoldedFragment. Giữ `src/domain/summon/banner-validation.mjs` (test hero-roster-state import).
+- **KEEP-IN-CHAIN `battle-formation-targeting-v1`**: anchor performAction cần 2 dòng legacy alias
+  do `linh-dong-timing-main-v1` + `bach-dien-canvas-runtime-v1` inject (canonical owner lớn, có test);
+  source không có anchor đó → phải fold cả nhóm canonical mới fold được. 3 replaceFunction bodies
+  và các anchor còn lại đều unique trong source; test extraction đọc DIST nên không cần migrate.
+- Dist byte-identical (3397 file, sha256 từng file); guardrails ×2 = 38/38; full test 19 fail =
+  clean main (0 NEW); mojibake không tăng.
+- Tiến độ **34/179**.

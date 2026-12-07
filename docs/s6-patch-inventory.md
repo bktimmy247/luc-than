@@ -537,3 +537,20 @@ Nothing to fold; the guard protects the canonical runtime owner and stays.
 
 Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
 Progress: **33 / 179** folded; 146 remain.
+
+## Status after S6-coupled-10 (summon-pool-guard folded; formation-targeting kept)
+
+| # | script | target | note |
+|---|---|---|---|
+| 34 | `summon-pool-guard-v1.mjs` | index.html | freeMarker guard (`if(!window.__HV_SUMMON_BANNER_READY())return; `) pre-applied to SOURCE index.html (marker unique in source); exact dist body block committed as `src/ui/folded/summon-pool-guard-body.html`, installed at the old chain position via `installFoldedFragment`; `src/domain/summon/banner-validation.mjs` kept (hero-roster-state test imports it) |
+
+**KEEP-IN-CHAIN `battle-formation-targeting-v1.mjs`:** its performAction once() anchor requires the
+two legacy alias lines injected by `linh-dong-timing-main-v1` + `bach-dien-canvas-runtime-v1`
+(large canonical runtime owners with test consumers); the anchor is absent from source battle.html,
+so the owner cannot be pre-applied without folding that whole canonical group. The three
+replaceFunction bodies and remaining anchors ARE source-unique; a future slice could fold the
+canonical group together. Extraction tests (facing-action-target, formation-order-targeting) read
+DIST, so they need no migration once folded.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **34 / 179** folded; 145 remain.

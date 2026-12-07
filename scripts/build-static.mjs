@@ -59,7 +59,9 @@ await import('./skill-atlas-runtime-v1.mjs');
 await import('./combat-domain-3q-adapter-v1.mjs');
 await import('./quest-system-3q-v1.mjs');
 await import('./m0-p0-runtime-repair-v1.mjs');
-await import('./summon-pool-guard-v1.mjs');
+// S6-coupled: summon-pool-guard-v1 folded — freeMarker guard pre-applied to source
+// index.html; the exact body block installs here as a committed fragment.
+installFoldedFragment(root, { fragment: 'summon-pool-guard-body.html', id: 'summon-pool-guard-v1', at: 'body' });
 // 2026-09-28 meta-roll RNG seeding (Chiêu Mộ tier + pick). Keep AFTER
 // summon-pool-guard (anchors on the live doSummon body). Do not edit index.html.
 await import('./meta-rng-seed-v1.mjs');

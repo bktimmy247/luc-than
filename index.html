@@ -3277,7 +3277,7 @@ function renderSummon(){ const b=document.getElementById('summonBody');
    <div class="sumgrid" id="sumGrid"></div></div>`;
   const summonHero=b.querySelector('.econ-hero-icon'); if(summonHero)summonHero.src='assets/ui/menu-v3233/icons/summon.png';
   document.getElementById('sum1').addEventListener('click',()=>doSummonUI(1)); document.getElementById('sum10').addEventListener('click',()=>doSummonUI(10));
-  const sf=document.getElementById('sumFree'); if(sf) sf.addEventListener('click',()=>{ if(!freePullAvailable()){toast('Mai lại có lượt miễn phí nghen.');return;} P.freePullDay=today();persist();doSummonUI(1,true);renderSummon();});
+  const sf=document.getElementById('sumFree'); if(sf) sf.addEventListener('click',()=>{ if(!freePullAvailable()){toast('Mai lại có lượt miễn phí nghen.');return;} if(!window.__HV_SUMMON_BANNER_READY())return; P.freePullDay=today();persist();doSummonUI(1,true);renderSummon();});
   b.querySelectorAll('.sparkpick').forEach(x=>x.addEventListener('click',()=>{const r=sparkSelectHero(x.dataset.h);toast(r.ok?('🕯 '+DATA.heroes[x.dataset.h].name+': '+r.msg):r.msg);if(r.ok){refreshResbar();renderSummon();}})); }
 function doSummonUI(n,free){ const res=doSummon(n,free); if(!res) return; refreshResbar();
   const grid=document.getElementById('sumGrid'); grid.innerHTML='';
