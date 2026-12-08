@@ -220,7 +220,10 @@ const qaApi={getPoseAtlasStatus: () => Object.fromEntries(Object.entries(POSE_AT
 test('static pipeline applies battle mobile after final battle owners and before iframe sync',()=>{
   const build=readFileSync(new URL('../scripts/build-static.mjs',import.meta.url),'utf8');
   const result=build.indexOf("await import('./result-character-motion-v1.mjs');");
-  const mobile=build.indexOf('await buildBattleMobilePressure(root);');
+  // Post fold (137): battle-mobile-pressure is pre-applied to source battle.html; its build call
+  // is retired. The fold comment sits at the SAME chain slot, so the pipeline-order intent
+  // (after final battle owners, before campaign mobile atlases / iframe sync) is preserved.
+  const mobile=build.indexOf('battle-mobile-pressure-v1.mjs folded');
   const campaign=build.indexOf('await installCampaignMobileAtlases(root);');
   const entry=build.indexOf("await import('./battle-entry-fail-open-v1.mjs');");
   const sync=build.indexOf('let embeddedIndex = readFileSync');

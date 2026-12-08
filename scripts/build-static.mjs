@@ -484,8 +484,12 @@ await import('./result-character-motion-v1.mjs');
 installFoldedFragment(root, { file: 'battle.html', fragment: 'result-screen-contract-v1-head.html', id: 'hv-result-settlement-v2', at: 'head' });
 
 // Final battle visual profile: keep authored clocks, but lower iOS canvas/atlas pressure.
-const { buildBattleMobilePressure } = await import('./battle-mobile-pressure-v1.mjs');
-await buildBattleMobilePressure(root);
+// S6-fold: battle-mobile-pressure-v1.mjs folded (battle.html-only). patchBattleMobilePressure
+// pre-applied verbatim to source battle.html: Dinh Loi/Luc Anh/Ong Pho retina cell scaling,
+// generic + shared actor shadows (Linh Dong/Bach Dien), lazy image admission / cache eviction /
+// one-at-a-time decode / 30fps paint pressure markers. Requires dinh-loi-retina-portrait (126,
+// 136) folded first (480/270 cells). Owner KEPT UNCHANGED + unimported (3 tests read it).
+// Prerequisite for roster-enemies-size (519). Roster-unblock step 3.
 
 // Low-memory campaign derivatives are generated before lifetime ownership is finalized.
 const { installCampaignMobileAtlases } = await import('./campaign-mobile-atlas-v1.mjs');

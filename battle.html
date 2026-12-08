@@ -3424,30 +3424,32 @@ function mixedStatView(unit,combat){
   });
   const DEFEAT_HIDE_MS = 1000;
   const DEFEAT_FALL_MS = 320;
+  const __HV_BATTLE_LOW_MEMORY=(()=>{try{const n=navigator,ua=String(n?.userAgent||''),platform=String(n?.platform||''),touch=Number(n?.maxTouchPoints||0),memory=Number(n?.deviceMemory||0);return /iPad|iPhone|iPod/i.test(ua)||(platform==='MacIntel'&&touch>1)||(memory>0&&memory<=4);}catch(_){return false;}})();
+  const __HV_BATTLE_MOBILE_ATLASES={};
+  const __hvBattleFallbackSrc=src=>__HV_BATTLE_LOW_MEMORY?(__HV_BATTLE_MOBILE_ATLASES[src]?.src||src):src;
   const HERO_ATLAS_SOURCES = Object.freeze({
-    [TEAM_PLAYER]: "assets/battle-runtime/embedded-03.webp",
-    [TEAM_ENEMY]: "assets/battle-runtime/embedded-04.webp"
+    [TEAM_PLAYER]: __hvBattleFallbackSrc("assets/battle-runtime/embedded-03.webp"),
+    [TEAM_ENEMY]: __hvBattleFallbackSrc("assets/battle-runtime/embedded-04.webp")
   });
-  const HERO_ATLASES = Object.fromEntries(Object.entries(HERO_ATLAS_SOURCES).map(([team, source]) => {
-    const image = new Image();
-    image.decoding = "async";
-    image.src = source;
-    return [team, image];
-  }));
+  const __HV_FALLBACK_IMAGES=new Map();
+  function __hvFallbackImage(source){let image=__HV_FALLBACK_IMAGES.get(source);if(image)return image;image=new Image();image.decoding="async";image.src=source;__HV_FALLBACK_IMAGES.set(source,image);return image;}
+  function __hvFallbackProxy(sources){return new Proxy({},{
+    get(_target,key){const source=sources[key];return source?__hvFallbackImage(source):undefined;},
+    ownKeys(){return Reflect.ownKeys(sources);},
+    getOwnPropertyDescriptor(){return {enumerable:true,configurable:true};}
+  });}
+  const HERO_ATLASES=__hvFallbackProxy(HERO_ATLAS_SOURCES);
   const POSE_ATLAS_SOURCES = Object.freeze({
-    guardian: "assets/battle-runtime/embedded-05.webp",
-    ranger: "assets/battle-runtime/embedded-06.webp",
-    healer: "assets/battle-runtime/embedded-07.webp",
-    striker: "assets/battle-runtime/embedded-08.webp",
-    duelist: "assets/battle-runtime/embedded-09.webp",
-    mystic: "assets/battle-runtime/embedded-10.webp"
+    guardian: __hvBattleFallbackSrc("assets/battle-runtime/embedded-05.webp"),
+    ranger: __hvBattleFallbackSrc("assets/battle-runtime/embedded-06.webp"),
+    healer: __hvBattleFallbackSrc("assets/battle-runtime/embedded-07.webp"),
+    striker: __hvBattleFallbackSrc("assets/battle-runtime/embedded-08.webp"),
+    duelist: __hvBattleFallbackSrc("assets/battle-runtime/embedded-09.webp"),
+    mystic: __hvBattleFallbackSrc("assets/battle-runtime/embedded-10.webp")
   });
-  const POSE_ATLASES = Object.fromEntries(Object.entries(POSE_ATLAS_SOURCES).map(([archetype, source]) => {
-    const image = new Image();
-    image.decoding = "async";
-    image.src = source;
-    return [archetype, image];
-  }));
+  const POSE_ATLASES=__hvFallbackProxy(POSE_ATLAS_SOURCES);
+  window.__HV_FALLBACK_CLEAR=()=>{for(const image of __HV_FALLBACK_IMAGES.values()){try{image.onload=null;image.onerror=null;image.removeAttribute("src")}catch(_){}}__HV_FALLBACK_IMAGES.clear();};
+  window.addEventListener("pagehide",()=>window.__HV_FALLBACK_CLEAR?.(),{once:true});
 
   // v2.82 visual integration test: user-provided 1.75x attack animation.
   // Kept isolated to one hero so the rest of the combat renderer remains unchanged.
@@ -3455,12 +3457,13 @@ function mixedStatView(unit,combat){
   const ONG_PHO_LEGACY_DEMO_ID = "ong-pho-gif-test";
   const ONG_PHO_GIF_HERO_ID = ONG_PHO_LEGACY_DEMO_ID; // v3.09.1 demo/debug actor alias; canonical sourceId remains ong_hang_pho
   function isOngPho(unit){ return !!unit && (unit.sourceId === ONG_PHO_CANONICAL_HERO_ID || unit.sourceHeroId === ONG_PHO_CANONICAL_HERO_ID || unit.id === ONG_PHO_CANONICAL_HERO_ID || unit.id === ONG_PHO_LEGACY_DEMO_ID); }
-  const ONG_PHO_ATTACK_SOURCE = "assets/battle-runtime/embedded-11.png";
-  const ONG_PHO_IDLE_SOURCE = "assets/battle-runtime/embedded-12.png";
-  const ONG_PHO_HIT_SOURCE = "assets/battle-runtime/embedded-13.png";
-  const ONG_PHO_FALL_SOURCE = "assets/battle-runtime/embedded-14.png";
-  const ONG_PHO_SKILL1_SOURCE = "assets/battle-runtime/embedded-15.png";
-  const ONG_PHO_ULTIMATE_SOURCE = "assets/characters/ong-pho/ultimate-sheet-64-alpha-clean-v310.png";
+  const __HV_ONG_PHO_CELL_SCALE=1;
+  const ONG_PHO_ATTACK_SOURCE = __hvBattleFallbackSrc("assets/battle-runtime/embedded-11.png");
+  const ONG_PHO_IDLE_SOURCE = __hvBattleFallbackSrc("assets/battle-runtime/embedded-12.png");
+  const ONG_PHO_HIT_SOURCE = __hvBattleFallbackSrc("assets/battle-runtime/embedded-13.png");
+  const ONG_PHO_FALL_SOURCE = __hvBattleFallbackSrc("assets/battle-runtime/embedded-14.png");
+  const ONG_PHO_SKILL1_SOURCE = __hvBattleFallbackSrc("assets/battle-runtime/embedded-15.png");
+  const ONG_PHO_ULTIMATE_SOURCE = __hvBattleFallbackSrc("assets/characters/ong-pho/ultimate-sheet-64-alpha-clean-v310.png");
   const ONG_PHO_SKILL1_FRAMES = 74;
   const ONG_PHO_SKILL1_MS = 2500;
   const ONG_PHO_SKILL1_DASH_START_FRAME = 28;
@@ -3936,11 +3939,12 @@ function mixedStatView(unit,combat){
   // converted to deterministic 8x8 alpha atlases so canvas playback, release and
   // impact timing do not depend on the browser's animated-image clock.
   // v3.26.1 — /* hv-patch:dinh-loi-retina-portrait-v1 */ — source atlases are committed at 2x density
+  const __HV_DINH_LOI_MOBILE_ATLASES={};
   const DINH_LOI_ID="dinh_loi", DINH_LOI_FRAMES=64, DINH_LOI_COLS=8, DINH_LOI_CELL_W=480, DINH_LOI_CELL_H=270;
   const DINH_LOI_FRAME_MS=62.5, DINH_LOI_ACTION_MS=4000, DINH_LOI_HIT_MS=1000, DINH_LOI_FALL_MS=4000;
   const DINH_LOI_ASSET_BASE="assets/characters/dinh-loi/";
   const DINH_LOI_ASSET_NAMES=Object.freeze({idle:"idle-atlas.png",run:"run-atlas.png",hurt:"hit-atlas.png",defeated:"fall-atlas.png",attack:"basic-cast-atlas.png",ultimate:"ultimate-cast-atlas.png",basicProjectile:"basic-projectile-atlas.png",basicImpact:"basic-impact-atlas.png",skill1Shield:"skill1-shield-atlas.png",ultimateVfx:"ultimate-vfx-atlas.png",ultimateImpact:"ultimate-impact-atlas.png"});
-  const DINH_LOI_CLIPS=Object.fromEntries(Object.entries(DINH_LOI_ASSET_NAMES).map(([key,file])=>{const portrait=key==='ultimateVfx'||key==='ultimateImpact';const cellW=portrait?270:480,cellH=portrait?480:270;return [key,{src:DINH_LOI_ASSET_BASE+file,cols:8,rows:8,cellW,cellH,atlasWidth:cellW*8,atlasHeight:cellH*8}]}));
+  const DINH_LOI_CLIPS=Object.fromEntries(Object.entries(DINH_LOI_ASSET_NAMES).map(([key,file])=>{const portrait=key==='ultimateVfx'||key==='ultimateImpact';const source=DINH_LOI_ASSET_BASE+file,mobile=__HV_BATTLE_LOW_MEMORY?__HV_DINH_LOI_MOBILE_ATLASES[source]:null;const cellW=mobile?(portrait?135:240):(portrait?270:480),cellH=mobile?(portrait?240:135):(portrait?480:270);return [key,{src:mobile?.src||source,cols:8,rows:8,cellW,cellH,atlasWidth:mobile?.width||cellW*8,atlasHeight:mobile?.height||cellH*8}]}));
   function dinhLoiImage(key){const clip=DINH_LOI_CLIPS[key];return clip?BATTLE_NATIVE_ATLAS_CACHE.ensure('dinh-loi:'+key,clip):null;}
   const DINH_LOI_IMAGES=new Proxy({}, {get(_target,key){return dinhLoiImage(key);}});
   function isDinhLoi(unit){return !!unit&&String(unit.sourceId||unit.sourceHeroId||unit.id)===DINH_LOI_ID;}
@@ -3977,16 +3981,10 @@ function mixedStatView(unit,combat){
     else if(fx.kind==="ultimateImpact"){const image=DINH_LOI_IMAGES.ultimateImpact;if(image?.complete&&image.naturalWidth>1){const cellW=Math.round(image.naturalWidth/8),cellH=Math.round(image.naturalHeight/8),sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.96;context.drawImage(image,sx,sy,cellW,cellH,120,10,WORLD.width-240,WORLD.height-20);context.restore();}}
   }
   function drawDinhLoiPersistentShields(context,time){
+    const guarded=living(TEAM_PLAYER).concat(living(TEAM_ENEMY)).filter(unit=>(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID)&&(typeof window==="undefined"||typeof window.authoredShieldShownAtIdleSlot!=="function"||window.authoredShieldShownAtIdleSlot(unit)));
+    if(!guarded.length)return;
     const image=DINH_LOI_IMAGES.skill1Shield;if(!image?.complete||image.naturalWidth<2)return;const frame=dinhLoiFrame(time,true);
-    for(const unit of living(TEAM_PLAYER).concat(living(TEAM_ENEMY))){
-      if(!(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID))continue;
-      // Owner 2026-12-01: the guard shield belongs to the ally's standing slot, not to the moving body
-      // (same rule as the authored Tho A aura). Hidden while the ally runs/lunges/casts/is shoved;
-      // back on idle. Reuse the shared predicate from src/runtime/authored-hero.js (injected into this
-      // script at build) instead of keeping a second, drifting copy of the decision logic.
-      if(typeof window!=="undefined"&&typeof window.authoredShieldShownAtIdleSlot==="function"&&!window.authoredShieldShownAtIdleSlot(unit))continue;
-      drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});
-    }
+    for(const unit of guarded)drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});
   }
   // QA probe (read-only): exposes the idle-slot decision per unit so a battle take can prove that the
   // painted aura follows the slot, not the moving body. Never affects gameplay.
@@ -4008,7 +4006,9 @@ function mixedStatView(unit,combat){
     attack:{file:"basic-atlas.webp",frames:64,w:240,h:240,ms:23},skill1:{file:"skill1-atlas.webp",frames:59,w:240,h:240,ms:25},ultimate:{file:"ultimate-atlas.webp",frames:64,w:240,h:240,ms:24},
     basicProjectile:{file:"basic_projectile-atlas.webp",frames:64,w:320,h:220,ms:28},basicImpact:{file:"basic_impact-atlas.webp",frames:62,w:320,h:220,ms:28},skill1Vfx:{file:"skill1_vfx-atlas.webp",frames:64,w:320,h:220,ms:30},ultimateVfx:{file:"ultimate_vfx-atlas.webp",frames:64,w:320,h:220,ms:34}
   });
-  function lucAnhImage(key){const m=LUC_ANH_META[key];if(!m)return null;const rows=Math.ceil(m.frames/LUC_ANH_COLS);const clip={src:LUC_ANH_ASSET_BASE+m.file,cols:LUC_ANH_COLS,rows,cellW:m.w,cellH:m.h,atlasWidth:LUC_ANH_COLS*m.w,atlasHeight:rows*m.h};return BATTLE_NATIVE_ATLAS_CACHE.ensure('luc-anh:'+key,clip)}
+  const __HV_LUC_ANH_MOBILE_ATLASES={};
+  function __hvLucAnhAsset(key){const m=LUC_ANH_META[key];if(!m)return null;const source=LUC_ANH_ASSET_BASE+m.file,mobile=__HV_BATTLE_LOW_MEMORY?__HV_LUC_ANH_MOBILE_ATLASES[source]:null;const scale=mobile?.scale||1;return {m,source,mobile,scale};}
+  function lucAnhImage(key){const asset=__hvLucAnhAsset(key);if(!asset)return null;const {m,source,mobile,scale}=asset,rows=Math.ceil(m.frames/LUC_ANH_COLS);const clip={src:mobile?.src||source,cols:LUC_ANH_COLS,rows,cellW:m.w*scale,cellH:m.h*scale,atlasWidth:mobile?.width||LUC_ANH_COLS*m.w*scale,atlasHeight:mobile?.height||rows*m.h*scale};return BATTLE_NATIVE_ATLAS_CACHE.ensure('luc-anh:'+key,clip)}
   const LUC_ANH_IMAGES=new Proxy({}, {get(_target,key){return lucAnhImage(key);}});
   const LUC_ANH_ULTI_VOICE="assets/audio/voice-luc-anh-ultimate.mp3";
   let lucAnhVoice=null,lucAnhVoiceBuffer=null,lucAnhVoiceLoad=null,lucAnhFx=[];
@@ -4053,15 +4053,15 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   function lucAnhDelayMs(ms){return Math.max(1,Math.round((Number(ms)||0)/lucAnhPlaybackRate()));}
   function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.max(0,Math.floor(elapsed/Math.max(1,m.ms)));return loop?raw%m.frames:Math.min(m.frames-1,raw);}
   function drawLucAnhAtlas(context,key,frame,x,y,width,height,options={}){
-    const m=LUC_ANH_META[key],image=LUC_ANH_IMAGES[key];
+    const asset=__hvLucAnhAsset(key),m=asset?.m,scale=asset?.scale||1,image=LUC_ANH_IMAGES[key];
     if(!m||!image?.complete||image.naturalWidth<2)return false;
     const safeFrame=Math.max(0,Math.min(m.frames-1,Math.floor(Number(frame)||0)));
-    const sx=(safeFrame%LUC_ANH_COLS)*m.w,sy=Math.floor(safeFrame/LUC_ANH_COLS)*m.h;
+    const cellW=m.w*scale,cellH=m.h*scale,sx=(safeFrame%LUC_ANH_COLS)*cellW,sy=Math.floor(safeFrame/LUC_ANH_COLS)*cellH;
     const baseline=Number.isFinite(Number(options.baseline))?Number(options.baseline):46;
     const drawW=Number(width)||m.w,drawH=Number(height)||m.h;
     context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";context.translate(Math.round(x),Math.round(y));
     if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;if(options.screen)context.globalCompositeOperation="screen";
-    context.drawImage(image,sx,sy,m.w,m.h,Math.round(-drawW*.5),Math.round(-drawH+baseline),Math.round(drawW),Math.round(drawH));
+    context.drawImage(image,sx,sy,cellW,cellH,Math.round(-drawW*.5),Math.round(-drawH+baseline),Math.round(drawW),Math.round(drawH));
     context.restore();return true;}
 function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],rawElapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),elapsed=rawElapsed*lucAnhPlaybackRate(),frame=lucAnhFrame(key,elapsed,loop);context.save();context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=lucAnhDisplaySize(key),lucAnhBaseline=lucAnhDisplayBaseline(key);drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return true;}
   function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),duration:combatVfxMs(duration)});}
@@ -4567,12 +4567,14 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
   window.__HV_BATTLE_MAPS=Object.freeze({registry:BATTLE_MAP_REGISTRY,chapter:()=>battleChapterNumber(),battleId:()=>String(EMBED_CONFIG.battleId||EMBED_CONFIG.encounterId||''),entry:battleBackgroundEntry,source:()=>VIETNAM_HORIZON.src});
   if (!ctx) throw new Error("Trình duyệt không hỗ trợ Canvas 2D.");
 
+  /* HV_BATTLE_MOBILE_PRESSURE_V1 */
+  const __HV_BATTLE_MAX_BACKING_PIXELS=3200000;
   const view = { width: 1, height: 1, scale: 1, offsetX: 0, offsetY: 0, dpr: 1 };
   const particles = [];
   const floaters = [];
   const projectiles = [];
   const combatEffects = [];
-  const ambientFireflies = Array.from({ length: 24 }, (_, index) => ({
+  const ambientFireflies = Array.from({ length: __HV_BATTLE_LOW_MEMORY ? 10 : 24 }, (_, index) => ({
     x: 80 + ((index * 263) % 1440),
     y: 265 + ((index * 97) % 430),
     phase: index * 0.73,
@@ -5020,6 +5022,8 @@ function drawSplusToken(context, unit, time) {
 
   let audioContext = null;
   let lastFrame = performance.now();
+  let __hvBattlePaintAt = lastFrame;
+  let __hvZoneHudAt=-Infinity,__hvTelemetryAt=-Infinity;
   let targetIds = [];
   let targetTeam = null;
   let targetButtons = [];
@@ -5411,9 +5415,10 @@ function drawSplusToken(context, unit, time) {
 
   function resizeCanvas() {
     const rect = dom.viewport.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 3);
     const width = Math.max(1, Math.round(rect.width));
     const height = Math.max(1, Math.round(rect.height));
+    const __hvPixelDpr=Math.sqrt(__HV_BATTLE_MAX_BACKING_PIXELS/Math.max(1,width*height));
+    const dpr=Math.min(devicePixelRatio || 1,__HV_BATTLE_LOW_MEMORY?Math.min(3,__hvPixelDpr):3);
     if (view.width === width && view.height === height && view.dpr === dpr) return;
     view.width = width;
     view.height = height;
@@ -6228,7 +6233,7 @@ function settleLegacyStatusRemoval(target,types,{combat,count=Infinity,managedPo
   }
 
   function burst(x, y, color, amount = 15, type = "spark") {
-    const count = REDUCED_MOTION ? Math.ceil(amount / 4) : amount;
+    const requested=REDUCED_MOTION?Math.ceil(amount/4):__HV_BATTLE_LOW_MEMORY?Math.max(1,Math.min(12,Math.ceil(amount*.45))):amount; const count=__HV_BATTLE_LOW_MEMORY?Math.min(requested,Math.max(0,72-particles.length)):requested;
     for (let index = 0; index < count; index += 1) {
       const angle = (Math.PI * 2 * index) / count + __hvPresentationRandom3qAdapter("burst.angle") * 0.35;
       const speed = 38 + __hvPresentationRandom3qAdapter("burst.speed") * 105;
@@ -9618,7 +9623,7 @@ window.__HV_BACH_DIEN_QA={
       // where the body begins losing balance; no projectile/lead-in frames are used.
       const image = ONG_PHO_FALL_IMAGE();
       if (image?.complete && image.naturalWidth > 1) {
-        const cellW=240, cellH=135, cols=8;
+        const cellW=240*__HV_ONG_PHO_CELL_SCALE, cellH=135*__HV_ONG_PHO_CELL_SCALE, cols=8;
         const elapsed=Math.max(0, performance.now()-(unit.defeatedAt||unit.stateStarted));
         const frame=Math.min(ONG_PHO_FALL_FRAMES-1, Math.floor(elapsed / ONG_PHO_FALL_MS * ONG_PHO_FALL_FRAMES));
         const sx=(frame%cols)*cellW, sy=Math.floor(frame/cols)*cellH;
@@ -9632,7 +9637,7 @@ window.__HV_BACH_DIEN_QA={
       // recoil frames; skip the broken incoming-effect lead-in entirely.
       const image = ONG_PHO_HIT_IMAGE();
       if (image?.complete && image.naturalWidth > 1) {
-        const cellW=240, cellH=135, cols=5;
+        const cellW=240*__HV_ONG_PHO_CELL_SCALE, cellH=135*__HV_ONG_PHO_CELL_SCALE, cols=5;
         const elapsed=Math.max(0, performance.now()-unit.stateStarted);
         const frame=Math.min(ONG_PHO_HIT_FRAMES-1, Math.floor(elapsed / ONG_PHO_HIT_MS * ONG_PHO_HIT_FRAMES));
         const sx=(frame%cols)*cellW, sy=Math.floor(frame/cols)*cellH;
@@ -9641,7 +9646,7 @@ window.__HV_BACH_DIEN_QA={
       context.restore();
       return true;
     }
-    const cellW=240, cellH=135;
+    const cellW=240*__HV_ONG_PHO_CELL_SCALE, cellH=135*__HV_ONG_PHO_CELL_SCALE;
     let image = ONG_PHO_IDLE_IMAGE();
     let cols = 8;
     let frame = 0;
@@ -10515,7 +10520,31 @@ window.__HV_BACH_DIEN_QA={
     context.drawImage(__vignetteCacheCanvas,0,0,WORLD.width,WORLD.height);
   }
 
+  const __HV_BATTLE_BG_SCALE=1;
+  const __HV_BATTLE_BG_REFRESH_MS=__HV_BATTLE_LOW_MEMORY?250:0;
+  let __hvBattleBgCanvas=null,__hvBattleBgContext=null,__hvBattleBgAt=-Infinity;
+  function __hvDrawBattleBackground(context,time){
+    if(!__HV_BATTLE_LOW_MEMORY){drawBackground(context,time);return;}
+    if(!__hvBattleBgCanvas){
+      __hvBattleBgCanvas=document.createElement("canvas");
+      __hvBattleBgCanvas.width=Math.max(1,Math.round(WORLD.width*__HV_BATTLE_BG_SCALE));
+      __hvBattleBgCanvas.height=Math.max(1,Math.round(WORLD.height*__HV_BATTLE_BG_SCALE));
+      __hvBattleBgContext=__hvBattleBgCanvas.getContext("2d",{alpha:false});
+    }
+    if(__hvBattleBgContext&&(!Number.isFinite(__hvBattleBgAt)||time-__hvBattleBgAt>=__HV_BATTLE_BG_REFRESH_MS)){
+      __hvBattleBgContext.setTransform(1,0,0,1,0,0);
+      __hvBattleBgContext.clearRect(0,0,__hvBattleBgCanvas.width,__hvBattleBgCanvas.height);
+      __hvBattleBgContext.setTransform(__HV_BATTLE_BG_SCALE,0,0,__HV_BATTLE_BG_SCALE,0,0);
+      drawBackground(__hvBattleBgContext,time);
+      __hvBattleBgAt=time;
+    }
+    if(__hvBattleBgCanvas)context.drawImage(__hvBattleBgCanvas,0,0,__hvBattleBgCanvas.width,__hvBattleBgCanvas.height,0,0,WORLD.width,WORLD.height);
+    else drawBackground(context,time);
+  }
+  window.addEventListener("pagehide",()=>{if(__hvBattleBgCanvas){__hvBattleBgCanvas.width=0;__hvBattleBgCanvas.height=0;}__hvBattleBgCanvas=null;__hvBattleBgContext=null;},{once:true});
   function render(time) {
+    if(__HV_BATTLE_LOW_MEMORY&&time-__hvBattlePaintAt<1000/30){requestAnimationFrame(render);return;}
+    __hvBattlePaintAt=time;
     resizeCanvas();
     const delta = Math.min(0.05, Math.max(0, (time - lastFrame) / 1000));
     lastFrame = time;
@@ -10549,8 +10578,8 @@ window.__HV_BACH_DIEN_QA={
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     // Background and actors are painted in the same animation frame.
-    drawBackground(ctx, time);
-    renderBattlefieldZone();
+    __hvDrawBattleBackground(ctx,time);
+    if(!__HV_BATTLE_LOW_MEMORY||time-__hvZoneHudAt>=250){__hvZoneHudAt=time;renderBattlefieldZone();}
     maybeResolveThayMoUltimateFull(time);
     // A hero who is mid-action can ask to be painted in FRONT of the others (owner 2026-10-23: Lăng Vân's
     // animation was hidden behind the enemy she stands next to). Priority first, then the usual y order.
@@ -10584,15 +10613,17 @@ window.__HV_BACH_DIEN_QA={
       ctx.fillRect(0, 0, WORLD.width, WORLD.height);
       ctx.restore();
     }
+    if(!__HV_BATTLE_LOW_MEMORY||time-__hvTelemetryAt>=250){__hvTelemetryAt=time;
     dom.canvas.dataset.projectiles = projectiles.map((effect) => effect.kind).join(",");
     dom.canvas.dataset.combatEffects = combatEffects.map((effect) => effect.kind).join(",");
     dom.canvas.dataset.activeStates = units
       .filter((unit) => unit.state !== "idle" && defeatState(unit, time).visible)
       .map((unit) => `${unit.id}:${unit.state}`).join(",");
-    dom.canvas.dataset.poseAtlases = Object.values(POSE_ATLASES).filter((image) => image.complete && image.naturalWidth > 1).length.toString();
+    dom.canvas.dataset.poseAtlases = Object.values(POSE_ATLAS_SOURCES).filter((source) => { const image=__HV_FALLBACK_IMAGES.get(source); return image?.complete && image.naturalWidth > 1; }).length.toString();
     dom.canvas.dataset.playbackRate = (QA_SLOW_MOTION ? 0.05 : state.speed).toString();
     dom.canvas.dataset.cameraZoom = cameraZoom.toFixed(3);
     dom.canvas.dataset.cameraFlash = cameraFlash.toFixed(3);
+    }
     syncTargets();
     requestAnimationFrame(render);
   }
@@ -10701,7 +10732,7 @@ window.__HV_BACH_DIEN_QA={
       cameraFlash,
       cameraFocus: { ...cameraFocus }
     }),
-    getPoseAtlasStatus: () => Object.fromEntries(Object.entries(POSE_ATLASES).map(([key, image]) => [key, Boolean(image.complete && image.naturalWidth > 1)])),
+    getPoseAtlasStatus: () => Object.fromEntries(Object.entries(POSE_ATLAS_SOURCES).map(([key, source]) => { const image=__HV_FALLBACK_IMAGES.get(source); return [key, Boolean(image?.complete && image.naturalWidth > 1)]; })),
     getTiming: () => ({ ...TIMING }),
     getCombatPresentationStandard: () => COMBAT_PRESENTATION_STANDARD,
     getTalentSkillStandard: () => TALENT_SKILL_STANDARD,
