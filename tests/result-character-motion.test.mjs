@@ -7,7 +7,10 @@ const patch = readFileSync(new URL('../scripts/result-character-motion-v1.mjs', 
 const battle = readFileSync(new URL('../dist/battle.html', import.meta.url), 'utf8');
 
 test('result motion is installed after readiness and before the battle payload finalize', () => {
-  const readiness = build.indexOf("await buildBattleReadiness(root);");
+  // Post fold (140): battle-asset-readiness is pre-applied to source battle.html; its build call
+  // is retired. The fold comment sits at the SAME chain slot, preserving the order intent
+  // (readiness before result motion, before battle payload finalize).
+  const readiness = build.indexOf("battle-asset-readiness-v1.mjs folded");
   const motion = build.indexOf("await import('./result-character-motion-v1.mjs');");
   // bf12673 removed the embedded payload; the last build step is now the
   // BATTLE_HTML_BASE64 emptying, which must still run after the motion patch.

@@ -44,7 +44,9 @@ test('L142-T3 authored SFX ride HonVietSfx wav, not new Audio ogg', () => {
   const ult = JSON.parse(read('assets/characters/linh-dong/ultimate/skill.json'));
   assert.match(sfx, /'linh-dong-atk': 'linh-dong\/atk\.wav'/);
   assert.match(sfx, /'linh-dong-ult': 'linh-dong\/ult\.wav'/);
-  assert.match(battle, /HonVietSfx\?\.play\((?:action|normalized)==='ultimate'\?'linh-dong-ult':'linh-dong-atk'/);
+  // Post readiness fold (140): authored SFX ride __hvBattleAssets.playSfx (shared HonVietSfx wav
+  // bus via the action lease), not new Audio/ogg; the wav-not-ogg intent is unchanged.
+  assert.match(battle, /__hvBattleAssets\.playSfx\(info\|\|\{battleId:state\.battleId\},normalized==='ultimate'\?'linh-dong-ult':'linh-dong-atk'/);
   assert.match(battle, /window.drawLinhDongHero=drawLinhDongHero/);
   assert.doesNotMatch(battle, /new Audio\(src\)/);
   assert.doesNotMatch(battle, /sfx\/linh-dong\/atk\.ogg/);

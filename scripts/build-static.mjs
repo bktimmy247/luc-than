@@ -20,6 +20,7 @@ const entries = [
   'skill-test.html',
   'skill-test-evidence.js',
   'splus-lab.html',
+  'battle-readiness-assets.json',
   'assets'
 ];
 
@@ -471,8 +472,17 @@ await import('./ios-battle-direct-enter-v1.mjs');
 // Owner KEPT UNCHANGED + unimported. Drift rule: skill-cast-movement.mjs domain change -> re-embed.
 
 // Readiness and build-sized atlases must precede the single iframe synchronization.
-const { buildBattleReadiness } = await import('./battle-asset-readiness-v1.mjs');
-await buildBattleReadiness(root);
+// S6-fold: battle-asset-readiness-v1.mjs folded. patchBattleReadiness pre-applied to source
+// battle.html (HV_BATTLE_ASSET_READINESS_V1 runtime + __hvBattleAssets prepare/lease/release gate,
+// __hvOriginalClipFor/ClipForBachDien renames, Linh Dong/Bach Dien visible-image/playSfx/paint-result
+// owners, QA identity, splus readiness). Requires sfx-head fragment marker (HV_SFX_READINESS_V1, ~124)
+// AND battle-skill-movement (465, 139) folded first (insertion order before __hvPerformAction3qAdapter).
+// Generated ready-v1/ready-mobile-v1 atlas variants (24 webp, sharp) committed to
+// assets/characters/{linh-dong,bach-dien}/ (generic cpSync ships). battle-readiness-assets.json report
+// committed to source root + added to entries. Owner KEPT UNCHANGED + unimported (battle-readiness-build
+// imports battleActionWorkingSetBytes + reads dist; result-character-motion reads report).
+// Drift rule: linh-dong/bach-dien *-atlas.webp pixel change -> regenerate variants + report.
+// Prerequisite for thay-mo (511, pre-cast-readiness __hvBattleAssets.prepare) -> roster heroes.
 
 // Result-screen motion runs after readiness so large authored atlases can reuse
 // any build-sized variants before the final iframe payload is synchronized.

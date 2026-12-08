@@ -59,7 +59,9 @@ test('L143-T3 battle draw uses 477×440; VFX source-over; SFX wav', () => {
   assert.match(battle, /w:440,h:248/);
   assert.match(battle, /drawLinhDongAtlas\(context,key,frame,0,0,477,440,\{baseline:64(?:,flip:[^}]*)?\}\)/);
   assert.match(battle, /blend:'source-over'/);
-  assert.match(battle, /HonVietSfx\?\.play\((?:action|normalized)==='ultimate'\?'linh-dong-ult':'linh-dong-atk'/);
+  // Post readiness fold (140): authored SFX ride __hvBattleAssets.playSfx (shared HonVietSfx wav
+  // bus via the action lease), not new Audio/ogg; the wav-not-ogg intent is unchanged.
+  assert.match(battle, /__hvBattleAssets\.playSfx\(info\|\|\{battleId:state\.battleId\},normalized==='ultimate'\?'linh-dong-ult':'linh-dong-atk'/);
   const sfx = read('src/ui/audio-sfx-runtime.js');
   assert.match(sfx, /'linh-dong-atk': 'linh-dong\/atk\.wav'/);
   const ui = read('src/ui/bach-bao-ruong-runtime.js');
