@@ -2044,3 +2044,41 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   co-nuong-main-integration (562, OFFICIAL_ROSTER_12_IDS Object.freeze growth) / be-an (569);
   then hub lanes (TKT screens) + remaining non-core. Each byte-exact probe + full gate; migrate
   source-reading tests to fixtures/dist preserving intent in the SAME commit.
+
+
+## S6 core chain pass 9 (2026-12-08, bd-v6 retire + roster-group blocker analysis)
+
+- **bach-dien-runtime-v6** NO-OP guard retired LANDED (134/179) — SHA 333203d7. It only read
+  dist/battle.html and threw if the '/* TKT-0154 Bạch Diện Canvas Sprite Runtime */' marker was
+  absent (zero dist edits). Marker now permanent in source battle.html via bd-canvas fold (133).
+  Only build-static.mjs changed (import -> fold comment). Gate: dist BYTE-IDENTICAL 3397/3397;
+  guardrails x2 38/38; npm test 0 NEW; mojibake flat. Owner kept unimported; no test reads it.
+
+- **ROSTER GROUP (ky-van 562 / tieu-phong 564 / tich-dao 526 / hong-thuong 527 / co-nuong 562 /
+  be-an 569) — KEEP-IN-CHAIN, structural blocker documented:**
+  Their patchXxxHost functions anchor on `function preparationSpriteFor(pick, time) {`,
+  `function frameAt(spec, time) {`, `function startBachDienDetailIdle(){`, CHARACTER_MANIFEST and
+  the OFFICIAL_ROSTER array. The scene functions (preparationSpriteFor/frameAt) are NOT in source
+  index.html — they live in src/ui/campaign-scene.js, embedded into dist/index.html by
+  **afk-chest-runtime-v1** (already folded to src/ui/folded/afk-chest-runtime-v1-body.html,
+  installed at:'body' ~158). Verified: source index.html has 0 occurrences of
+  'function preparationSpriteFor'. ky-van dry-run throws 'Ky Van host anchor: function
+  preparationSpriteFor(pick, time) {' on source index.html.
+  Why a hybrid fragment split also fails byte-order: roster-enemies-size-v1 (528) and
+  authored-hero-install (still in chain) insert their own Object.assign(spriteSpecs,...) BEFORE
+  the same preparationSpriteFor anchor. In main the order is roster-enemies(528) then ky-van(562).
+  Pre-applying ky-van's scene edits into the afk-chest body fragment (~158) would put ky-van BEFORE
+  roster-enemies -> reversed Object.assign order -> byte drift. So the roster host folds are
+  blocked until the campaign-scene hosting is refactored into source index.html AND the
+  interleaved scene editors (roster-enemies-size, authored-hero-install) are folded first.
+  NOTE: patchKyVanBattle anchors (performSplusAction/fallbackPresentation/drawSplusToken/
+  drawBachDienFx) DO exist in source battle.html (battle dry-run computed fine); only the HOST
+  side is blocked. A battle-only partial fold would not retire the owner and risks drift -> not done.
+  NEXT prerequisite chain: fold roster-enemies-size-v1 + authored-hero-install scene edits and
+  relocate campaign-scene embed into source index.html (re-route pp's 16 campaign-scene anchors
+  accordingly), THEN roster group host folds become source-appliable. Each roster owner is executed
+  by tests (be-an-build, co-nuong-bridge-contract, hero-runtime-stature, ky-van-host,
+  tich-dao-runtime, tieu-phong-runtime) -> owners KEPT unchanged; ky-van-host test 2 head-style
+  assertions will need migration to the ky-van-detail-layout fragment when host fold lands.
+  Router prepared: C:/lt/s6-core-gate/fold-ky-van-source.mjs (battle+host split, head-style capture,
+  campaign assets -> source); dry-run currently fails at host anchor (expected, blocker above).
