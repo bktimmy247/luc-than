@@ -354,7 +354,14 @@ await import('./login-gate-modal-topmost-v1.mjs');
 await import('./lanes/tkt-0083-profile.mjs');
 
 // WAVE-S 2026-09-13 TKT-0108 An Bá Đạo lore — Chinh chiến sáu ấn. Keep AFTER profile.
-await import('./lanes/tkt-0108-lore.mjs');
+// S6-fold: lanes/tkt-0108-lore.mjs -> lore-an-ba-dao-v1.mjs folded (pure embed). The lore css +
+// lore-an-ba-dao-runtime.js install here as committed fragments at the old lane position
+// (after tkt-0083-profile, before tkt-0109-bbr). Lane + owner files KEPT unimported:
+// tests/lore-an-ba-dao.test.mjs reads them and the src/ui lore modules directly. Drift rule:
+// if src/ui/lore-an-ba-dao-runtime.js or lore-an-ba-dao.css changes, regenerate both fragments
+// in the same commit.
+installFoldedFragment(root, { fragment: 'lore-an-ba-dao-v1-head.html', id: 'hv-lore-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'lore-an-ba-dao-v1-body.html', id: 'hv-lore-js', at: 'body' });
 // 09/11 Chiến Dịch · Giang Hồ Đồ (Mẫu B). Keep AFTER lore.
 // S6-coupled: campaign-map-v1.mjs folded (static head+body appends; runtime order after lore preserved).
 installFoldedFragment(root, { fragment: 'campaign-map-v1-head.html', id: 'hv-campmap-css', at: 'head' });
