@@ -457,59 +457,49 @@ function claimMainQuest(state, quest, options = {}) {
     if (typeof showRewardCeremony === 'function') showRewardCeremony('NHIỆM VỤ CHÍNH TUYẾN', desc, rewardItems(reward), '📜', 'Phần thưởng nhiệm vụ');
     else if (typeof toast === 'function') toast('📜 Hoàn thành ' + (quest.objective || 'nhiệm vụ chính tuyến'));
   };
-  const claimReady = () => {
-    const state = ensure();
-    const quest = current();
-    if (!quest.ready) return false;
-    const sequence = sequenceFor(state.chapterIndex);
-    const out = __hvMainQuestModule.claimMainQuest(state, quest, {
-      chapterCount: chapterCount(),
-      stageCount: sequence.length,
-      hasNextChapter: state.chapterIndex + 1 < chapterCount(),
-      reward: rewardFor(quest)
+  /* HV_BATTLE_SETTLEMENT_CONSISTENCY_V1 */
+  const prepareBattleSettlement = (payload = {}) => {
+    if(!payload.win)return null;
+    const state=ensure(),quest=current();
+    if(!quest.battleId||quest.battleId!==payload.battleId)return null;
+    const recorded=__hvMainQuestModule.recordMainQuestBattle(state,quest,{win:true,battleId:payload.battleId,at:Date.now()});
+    if(!recorded.changed&&!quest.ready)return null;
+    const claimed=__hvMainQuestModule.claimMainQuest(recorded.state,quest,{
+      chapterCount:chapterCount(),stageCount:sequenceFor(state.chapterIndex).length,
+      hasNextChapter:state.chapterIndex+1<chapterCount(),reward:rewardFor(quest)
     });
-    if (!out.changed) return false;
-    P.hvMainQuest = out.state;
-    applyReward(out.reward || {});
-    persistQuest();
-    showQuestReward(quest, out.reward || {});
+    return claimed.changed?{quest,state:claimed.state,reward:claimed.reward||rewardFor(quest)}:null;
+  };
+  const applyBattleSettlement = (player,prepared) => {
+    if(!prepared)return null;
+    player.hvMainQuest=prepared.state;
+    return {quest:prepared.quest,reward:prepared.reward};
+  };
+  const notifyBattleSettlement = result => {
+    if(!result)return;
+    if(typeof showProgressBurst==='function')showProgressBurst('Nhiệm vụ hoàn thành',result.quest.objective+' · tự mở nhiệm vụ kế tiếp');
+    else if(typeof toast==='function')toast('📜 Hoàn thành '+result.quest.objective);
     renderQuestSurfaces();
-    return true;
+  };
+  const claimReady = () => {
+    const state=ensure(),quest=current();if(!quest.ready)return false;
+    const out=__hvMainQuestModule.claimMainQuest(state,quest,{
+      chapterCount:chapterCount(),stageCount:sequenceFor(state.chapterIndex).length,
+      hasNextChapter:state.chapterIndex+1<chapterCount(),reward:rewardFor(quest)
+    });
+    if(!out.changed)return false;
+    const tx=window.HonVietTransaction?.commit?.({commandId:'main.quest:'+state.campaignCycle+':'+quest.id,
+      source:'main.quest',reward:out.reward||{},mutate:player=>{player.hvMainQuest=out.state;return{ok:true,questId:quest.id};}});
+    if(!tx?.ok){if(typeof toast==='function')toast('Chưa lưu được thưởng nhiệm vụ. Hãy thử lại.');return false;}
+    if(!tx.duplicate)showQuestReward(quest,out.reward||{});
+    renderQuestSurfaces();return true;
   };
   const onBattleResult = (payload = {}) => {
-    if (!payload?.win) return false;
-    const state = ensure();
-    const quest = current();
-    if (!quest.battleId) return false;
-    const out = __hvMainQuestModule.recordMainQuestBattle(state, quest, {
-      win: true,
-      battleId: payload.battleId,
-      at: Date.now()
-    });
-    if (!out.changed) {
-      persistQuest();
-      return false;
-    }
-    const sequence = sequenceFor(state.chapterIndex);
-    const claimed = __hvMainQuestModule.claimMainQuest(out.state, quest, {
-      chapterCount: chapterCount(),
-      stageCount: sequence.length,
-      hasNextChapter: state.chapterIndex + 1 < chapterCount(),
-      reward: rewardFor(quest)
-    });
-    if (!claimed.changed) {
-      P.hvMainQuest = out.state;
-      persistQuest();
-      return true;
-    }
-    P.hvMainQuest = claimed.state;
-    const reward = claimed.reward || rewardFor(quest);
-    applyReward(reward);
-    persistQuest();
-    if (typeof showProgressBurst === 'function') showProgressBurst('Nhiệm vụ hoàn thành', quest.objective + ' · tự mở nhiệm vụ kế tiếp');
-    else if (typeof toast === 'function') toast('📜 Hoàn thành ' + quest.objective);
-    renderQuestSurfaces();
-    return true;
+    const prepared=prepareBattleSettlement(payload);if(!prepared)return false;
+    const tx=window.HonVietTransaction?.commit?.({commandId:'main.quest:'+prepared.state.campaignCycle+':'+prepared.quest.id,
+      source:'main.quest',reward:prepared.reward,mutate:player=>({ok:true,mainQuest:applyBattleSettlement(player,prepared)})});
+    if(!tx?.ok){if(typeof toast==='function')toast('Chưa lưu được thưởng nhiệm vụ. Hãy thử lại.');return false;}
+    if(!tx.duplicate)notifyBattleSettlement(tx.result?.mainQuest);return true;
   };
   const go = () => {
     const quest = current();
@@ -577,6 +567,7 @@ function claimMainQuest(state, quest, options = {}) {
     }
   };
   window.__HV_MAIN_QUEST_RUNTIME_V1 = Object.freeze({
+    prepareBattleSettlement,applyBattleSettlement,notifyBattleSettlement,
     previewBattleReward: battleId => {
       const quest=current();return !quest.complete&&!quest.claimed&&quest.battleId===battleId?rewardFor(quest):{};
     },
@@ -4415,7 +4406,9 @@ function startChapter(idx,options={}){ const ch=DATA.chapters[idx];
     ST.mode=null; ST.campaignBattles=null; ST.campaignBattleIndex=0;
     if(!win){ navTo('campaign'); toast('Chưa vượt qua · có thể thử lại hoặc chỉnh đội hình.'); return; }
     if(stageIndex+1<sequence.length){
-      P.campaignStages[idx]=stageIndex+1; persist(); refreshResbar();
+      const nextStage=Math.max(Number(P.campaignStages[idx])||0,stageIndex+1);
+      if(P.campaignStages[idx]!==nextStage){P.campaignStages[idx]=nextStage;persist();}
+      refreshResbar();
       toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · đã mở nhiệm vụ kế tiếp.`);
       if(resultAction==="next") setTimeout(()=>startChapter(idx,{continuing:true}),360); else navTo("campaign");
     } else {
@@ -6640,20 +6633,21 @@ function integratedConfig(sessionId, battleId) {
     const commandId="battle.settlement:"+battleSession+":"+safeText(payload.battleId,"battle");
     // HV_CAMPAIGN_LOOT_SETTLEMENT_V1: one receipt for battle and seal loot.
     const previous=window.HonVietTransaction?.read?.(P,commandId);
+    const mainQuestPrepared=payload.win&&!previous?window.__HV_MAIN_QUEST_RUNTIME_V1?.prepareBattleSettlement?.(payload):null;
     const sealLoot=payload.win?(previous?(previous.result?.sealLoot||{}):(window.HonVietSealLoot?.prepare?.(payload.battleId,ST,commandId)||{})):{};
     const transaction=window.HonVietTransaction?.commit?.({
       commandId,
       transactionId:commandId,
-      reward:{...sealLoot,gold:gold+(sealLoot.gold||0)},
+      reward:{...sealLoot,gold:gold+(sealLoot.gold||0)+(mainQuestPrepared?.reward?.gold||0),gems:(sealLoot.gems||0)+(mainQuestPrepared?.reward?.gems||0)},
       source:"battle.settlement",
-      mutate:player=>({ok:true,battleId:safeText(payload.battleId,"battle"),win:Boolean(payload.win),sealLoot,playerXp:hvCampaignSettlementXp(player,payload),masteryGain:masteryBattleProgress(Boolean(payload.win),false),petBond:typeof petBondActivity==="function"?petBondActivity("battle",{win:Boolean(payload.win),alive:survivors,mode:ST.mode||null}):null})
+      mutate:player=>({ok:true,battleId:safeText(payload.battleId,"battle"),win:Boolean(payload.win),sealLoot,mainQuest:window.__HV_MAIN_QUEST_RUNTIME_V1?.applyBattleSettlement?.(player,mainQuestPrepared)||null,playerXp:hvCampaignSettlementXp(player,payload),masteryGain:masteryBattleProgress(Boolean(payload.win),false),petBond:typeof petBondActivity==="function"?petBondActivity("battle",{win:Boolean(payload.win),alive:survivors,mode:ST.mode||null}):null})
     });
     if (!transaction?.ok) {
       if (typeof toast==="function") toast("Kết quả trận chưa được lưu; chưa phát phần thưởng.");
       return;
     }
     if (payload.win && !transaction.duplicate) {
-      window.__HV_MAIN_QUEST_RUNTIME_V1?.onBattleResult?.(payload);
+      window.__HV_MAIN_QUEST_RUNTIME_V1?.notifyBattleSettlement?.(transaction.result?.mainQuest);
       window.HonVietOpeningLoop?.record?.("campaign.win",{sourceId:safeText(payload.battleId,"battle"),periodKey:"permanent",route:{screen:"campaign"}});
     }
     if (payload.win && !transaction.duplicate && typeof questProgress === "function") {
@@ -6862,8 +6856,8 @@ function integratedConfig(sessionId, battleId) {
           const sequence = typeof chapterBattleSequence === "function" ? chapterBattleSequence(idx) : [];
           if (Number.isInteger(idx) && stageIndex + 1 < sequence.length) {
             P.campaignStages = P.campaignStages || {};
-            P.campaignStages[idx] = stageIndex + 1;
-            persist();
+            const nextStage=Math.max(Number(P.campaignStages[idx])||0,stageIndex+1);
+            if(P.campaignStages[idx]!==nextStage){P.campaignStages[idx]=nextStage;persist();}
             if (typeof refreshResbar === "function") refreshResbar();
             toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · đã mở nhiệm vụ kế tiếp.`);
             if (payload.resultAction === "next") setTimeout(() => startChapter(idx, { continuing: true }), 360);

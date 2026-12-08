@@ -482,8 +482,12 @@ await installBattleEnemyCellCleanup(root);
 const { installRosterEnemiesSize } = await import('./roster-enemies-size-v1.mjs');
 await installRosterEnemiesSize(root);
 // S6-coupled: battle-living-targets-v1 folded into source battle.html (3q group). No test refs; owner deleted.
-const { installBattleSettlementConsistency } = await import('./battle-settlement-consistency-v1.mjs');
-installBattleSettlementConsistency(root);
+// S6-fold: battle-settlement-consistency-v1.mjs (trio 2/3) folded. All anchors source-resident:
+// the claimReady..go main-quest runtime slice (prepareBattleSettlement/applyBattleSettlement/
+// notifyBattleSettlement/claimReady/onBattleResult) + 7 once edits (previewBattleReward exports,
+// sealLoot mainQuestPrepared, reward gold/gems merge, mainQuest mutate, notify routing,
+// monotonic campaignStages x2) pre-applied verbatim to source index.html. No head/body append.
+// Owner file KEPT UNCHANGED + unimported. Trio #3 below anchors on this fold's mainQuest insertion.
 const { installCampaignChapterSettlement } = await import('./campaign-chapter-settlement-v1.mjs');
 installCampaignChapterSettlement(root);
 const { installLegacySkillMap } = await import('./legacy-skill-map-v1.mjs');
