@@ -49,7 +49,7 @@ Helpers, asset builders and lane-only stubs outside the build chain are excluded
 | 33 | `skill-kit-runtime-v1.mjs` | index/battle | CSS/head | 3221 | </head> | no | yes | medium |
 | 34 | `save-contract-v1.mjs` | index | HTML patch | 3202 | - | no | yes | hard |
 | 35 | `transaction-contract-v1.mjs` | index | CSS/head | 9824 | /* Hồn Việt R07: local transaction receipts */<br>if(ch)persist(); | no | yes | hard |
-| 36 | `afk-chest-runtime-v1.mjs` | index/battle | CSS+JS (head/body) | 1126 | </head><br></body> | no | yes | hard |
+| 36 | `afk-chest-runtime-v1.mjs` | index/battle | CSS+JS (head/body) | 1126 | </head><br></body> | **yes (26e42806)** | yes | hard |
 | 37 | `forge-item-assets-v1.mjs` | index | CSS/head | 1427 | </head> | no | yes | easy |
 | 38 | `settlement-navigation-v1.mjs` | index/battle | JS/body | 5554 | </body> | **FOLDED S6-coupled-21** | - | - |
 | 39 | `return-context-v1.mjs` | index | JS/body | 7760 | </body> | **FOLDED S6-coupled-21** | - | - |
@@ -1211,3 +1211,12 @@ Commit 0fab1264. Progress 63 -> 64/179.
   auto-detects CP437-mojibake logs; loading-lossless EPERM = confirmed Windows temp-dir flake.
 - Progress holds 66/179. Next: afk-chest-runtime-v1 (121, dry-run first) and result-screen trio
   battle.html half (independently foldable); transaction needs a dedicated command-audit slice.
+
+- 2026-12-08 S6-deeper-10: afk-chest-runtime-v1 (121) FOLDED, cumulative 121/179. First real
+  build+diff caught the dry-run's head/body-append bug (wrong order inside the shared anchor) --
+  fixed via fragment files + `installFoldedFragment` at the original chain position instead of a
+  literal source append. dist byte-identical (3062 files, 0 changed), guardrails 36/38 same on
+  both sides (2 pre-existing flakes), npm test 0 failures. Commit 26e42806 on
+  refactor/s6-deeper-folds (pushed). This unblocks the player-progress-v1 (314) dependency noted
+  above (afk-chest's campaign-view.mjs embed anchor is now folded, not a separate in-chain owner).
+  See docs/project-memory.md 2026-12-08 S6-deeper-10 entry for full detail.

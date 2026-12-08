@@ -1681,3 +1681,39 @@ Tools: C:/lt/s6-quest-gate/dry-run-owner.mjs (neutralize writeFileSync, retarget
 compare-dist.mjs, mojibake-scan.mjs, test-gate3.py. CRITICAL: test:guardrails reads dist directly
 (no rebuild) - npm run build before guardrails whenever dist was moved for a compare snapshot,
 else "login screen did not appear" 404. Canonical base: C:/lt/s6-quest-gate/base (1.21GB).
+
+
+## 2026-12-08 - S6-deeper-10: fixed+folded afk-chest-runtime-v1 (121/179), cumulative 121/179
+
+Prior dry-run attempt (S6-deeper-9) had a bug: the campaign-scene CSS/script were appended as
+literal text before `</head>`/`</body>` in SOURCE index.html. That places them at the START of
+head / END of body in the OUTPUT dist, not at owner chain position 121 where the original
+`afk-chest-runtime-v1.mjs` injected them relative to neighbouring owners. First real build+diff
+against the pre-fold dist showed index.html drifted (afk's <style> landed before
+`hero-roster-phase-a-v4-css` instead of after it) -- confirms owners that attach at the SAME
+generic anchor (`</head>`/`</body>`) must NOT be folded as a literal source append; order inside
+the anchor matters and only the build step (which runs owners in chain order) can guarantee it.
+
+Fix: kept the `onRoute` hook (order-independent, unique string anchor) as the one safe direct
+source edit. Moved the CSS + script into two fragment files
+(`src/ui/folded/afk-chest-runtime-v1-{head,body}.html`, same module/runtime source as before,
+assembled by a one-off generator script, not committed) and call the existing
+`installFoldedFragment(root, { fragment, id, at })` helper from `build-static.mjs` at the exact
+spot in the owner list where `afk-chest-runtime-v1.mjs` used to run -- this reproduces the
+original head/body insertion order exactly.
+
+Verified: dist byte-identical (3062 files via full clean build+diff, 0 changed) between pre-fold
+HEAD and the fold; guardrails 36/38 BOTH before and after the fold, same 2 failures each time
+(`flow.battle-to-result<90000ms` -- a real auto-battle run landed at ~90.2s, a pre-existing timing
+flake unrelated to any fold; `golden.structure` -- gold-count text drift from run-to-run economy
+state, also pre-existing); `npm test` 64/64 "installed" lines, 0 failures. Committed
+`26e42806` on `refactor/s6-deeper-folds`, pushed (never touched main).
+
+Lesson for the rest of the MASTER FOLD ORDER queue: any owner whose source edit is a literal
+`</head>`/`</body>` (or other shared-anchor) append needs the fragment+installFoldedFragment
+pattern, not a direct source literal -- check this BEFORE folding, not after, by diffing dist
+immediately once build succeeds, not just trusting a successful build exit code.
+
+Next: continue MASTER FOLD ORDER -- player-progress-v1, then transaction-contract-v1 (needs the
+command-audit L03a/b/c fixture migration noted in s6-master-plan.md), then the result-screen
+trio. See `docs/s6-master-plan.md` for the full topological order and KEEP-IN-CHAIN list.
