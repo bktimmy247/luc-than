@@ -123,7 +123,13 @@ installFoldedFragment(root, { fragment: 'hero-detail-tabs-body.html', id: 'hero-
 installFoldedFragment(root, { file: 'index.html', fragment: 'mobile-render-sfx-head.html', id: 'hon-viet-supplied-sfx', at: 'head' });
 installFoldedFragment(root, { file: 'battle.html', fragment: 'mobile-render-sfx-head.html', id: 'hon-viet-supplied-sfx', at: 'head' });
 installFoldedFragment(root, { file: 'battle.html', fragment: 'mobile-render-battle-style-head.html', id: 'stable-battle-canvas', at: 'head' });
-await import('./dinh-loi-retina-portrait-v1.mjs');
+// S6-fold: dinh-loi-retina-portrait-v1.mjs folded (battle.html-only). Retina cell declaration
+// 240/135 -> 480/270 (+ v3.26.1 marker), vertical VFX cells -> naturalWidth/8, drawReportPortrait
+// authored-portrait cache runtime, and integrated paintHero MVP portrait painter pre-applied
+// verbatim to source battle.html. Owner KEPT UNCHANGED + unimported (0 test refs).
+// Drift rule: RESULT_PORTRAIT_SOURCES / MVP_PORTRAIT_SOURCES asset map change -> re-embed.
+// Deepest prerequisite for battle-mobile-pressure (482, needs 480/270 cells) -> roster-enemies
+// (519) -> roster group. Roster-unblock step 2.
 // S6-fold: skill-kit-runtime-v1's source-anchor edits (heroBattleProgression,
 // normalizeCombatant skillKit, battlePool skillKit) are folded into index.html/battle.html.
 // The <head> runtime <script> is retained as a tiny build step here because its body embeds
