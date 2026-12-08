@@ -488,8 +488,12 @@ await installRosterEnemiesSize(root);
 // sealLoot mainQuestPrepared, reward gold/gems merge, mainQuest mutate, notify routing,
 // monotonic campaignStages x2) pre-applied verbatim to source index.html. No head/body append.
 // Owner file KEPT UNCHANGED + unimported. Trio #3 below anchors on this fold's mainQuest insertion.
-const { installCampaignChapterSettlement } = await import('./campaign-chapter-settlement-v1.mjs');
-installCampaignChapterSettlement(root);
+// S6-fold: campaign-chapter-settlement-v1.mjs (trio 3/3) folded. src/ui/campaign-chapter-settlement-runtime.js
+// embedded verbatim before endChapter (HV_CHAPTER_SETTLEMENT_ATOMIC_V1) + referenceLoop guard;
+// chapter mutate before mainQuest (anchors on trio #2 output), ST.chapterSettlement capture,
+// chapterSettlement-guarded campaignStages delete x2 — all pre-applied to source index.html.
+// Owner file KEPT UNCHANGED + unimported (tests/campaign-chapter-settlement.test.mjs reads the runtime).
+// Drift rule: campaign-chapter-settlement-runtime.js change -> refresh the source embed same commit.
 const { installLegacySkillMap } = await import('./legacy-skill-map-v1.mjs');
 installLegacySkillMap(root);
 // S6-coupled: mixed-combat-healing-v1 folded into source battle.html (3q group). No test refs; owner deleted.
