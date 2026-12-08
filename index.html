@@ -3939,7 +3939,112 @@ const LINH_DONG_ANIMS=Object.freeze({
  basic:{src:'assets/characters/linh-dong/basic-atlas.webp',frames:44,cols:8,w:480,h:440,ms:34},
  ultimate:{src:'assets/characters/linh-dong/ultimate-atlas.webp',frames:60,cols:8,w:480,h:440,ms:33}
 });
-const LINH_DONG_IMAGES=Object.fromEntries(Object.entries(LINH_DONG_ANIMS).map(([k,a])=>{const im=new Image();im.decoding='async';im.src=a.src;return [k,im];}));
+/* TKT-0144 bounded lazy Linh Dong atlas cache */
+const LINH_DONG_CACHE=(function createAtlasImageCache(meta, options = {}) {
+  // Native-size Blender atlases are ~81 MiB decoded for idle plus ~40 MiB
+  // for Basic; keep the two-atlas cap just above that without allowing an
+  // unbounded mobile-memory spike.
+  const maxBytes = options.maxBytes ?? 128 * 1024 * 1024;
+  const maxLoading = options.maxLoading ?? 2;
+  const makeImage = options.makeImage || (() => new Image());
+  const entries = new Map(), failed = new Set();
+  let bytes = 0;
+  const source = m => m.src || (options.base || '') + m.file;
+  function release(src) {
+    const entry = entries.get(src);
+    if (!entry) return;
+    entries.delete(src); bytes -= entry.bytes;
+    entry.image.onload = null; entry.image.onerror = null;
+    if (entry.image.removeAttribute) entry.image.removeAttribute('src');
+    else entry.image.src = '';
+  }
+  function loadingCount() {
+    let count = 0;
+    for (const entry of entries.values()) if (entry.loading) count++;
+    return count;
+  }
+  function get(key) {
+    const m = meta[key];
+    if (!m) return null;
+    const src = source(m);
+    if (failed.has(src)) return null;
+    let entry = entries.get(src);
+    if (entry) {
+      entries.delete(src); entries.set(src, entry);
+      return entry.image;
+    }
+    const width = m.cols * m.w, height = Math.ceil(m.frames / m.cols) * m.h;
+    const cost = width * height * 4;
+    if (!Number.isSafeInteger(cost) || cost <= 0 || cost > maxBytes) {
+      failed.add(src); return null;
+    }
+    if (loadingCount() >= maxLoading) return null;
+    // Never cancel another pending decode to make room: retry on the next draw.
+    while (bytes + cost > maxBytes) {
+      const oldest = Array.from(entries).find(([, item]) => !item.loading);
+      if (!oldest) return null;
+      release(oldest[0]);
+    }
+    const image = makeImage();
+    entry = { image, bytes: cost, width, height, loading: true };
+    entries.set(src, entry); bytes += cost;
+    function fail() {
+      if (entries.get(src) !== entry) return;
+      failed.add(src); release(src);
+    }
+    image.decoding = 'async';
+    image.onerror = fail;
+    image.onload = () => {
+      if (entries.get(src) !== entry) return;
+      if (image.naturalWidth !== width || image.naturalHeight !== height) { fail(); return; }
+      const scale = cost > 8 * 1024 * 1024 && cost > maxBytes / 4
+        ? (Math.sqrt((maxBytes / 4) / cost) >= 0.75 ? 0.75 : 0.5)
+        : 1;
+      if (scale < 1) {
+        let canvas = null;
+        try { canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null; } catch (_) {}
+        if (canvas && canvas.getContext) {
+          const dw = Math.max(1, Math.round(width * scale)), dh = Math.max(1, Math.round(height * scale));
+          canvas.width = dw; canvas.height = dh;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(image, 0, 0, dw, dh);
+            canvas.__hvAtlasScale = scale; canvas.complete = true;
+            try {
+              Object.defineProperty(canvas, 'naturalWidth', { value: dw, configurable: true });
+              Object.defineProperty(canvas, 'naturalHeight', { value: dh, configurable: true });
+            } catch (_) { canvas.naturalWidth = dw; canvas.naturalHeight = dh; }
+            bytes -= entry.bytes;
+            entry.bytes = Math.max(1, Math.round(cost * scale * scale));
+            bytes += entry.bytes;
+            image.onload = null; image.onerror = null;
+            if (image.removeAttribute) image.removeAttribute('src'); else image.src = '';
+            entry.image = canvas;
+          }
+        }
+      }
+      entry.loading = false;
+    };
+    image.src = src;
+    return image;
+  }
+  const images = Object.create(null);
+  for (const key of Object.keys(meta)) {
+    Object.defineProperty(images, key, { enumerable: true, get: () => get(key) });
+  }
+  return {
+    images, get,
+    clear() { for (const src of Array.from(entries.keys())) release(src); failed.clear(); },
+    inspect() {
+      return { bytes, maxBytes, loading: loadingCount(), failed: failed.size,
+        entries: Array.from(entries, ([src, entry]) => ({ src, bytes: entry.bytes,
+          width: entry.width, height: entry.height, loading: entry.loading })) };
+    }
+  };
+})(LINH_DONG_ANIMS);
+const LINH_DONG_IMAGES=LINH_DONG_CACHE.images;
+window.__HV_LINH_DONG_CACHE=LINH_DONG_CACHE;
 let lucAnhBattleVfx=[];
 function lucFrame(a,start,loop=false){const elapsed=Math.max(0,performance.now()-start),raw=Math.floor(elapsed/a.ms);return loop?(raw%a.frames):Math.min(a.frames-1,raw);}
 function startLucAnhBattleVfx(kind,actor,targets){lucAnhBattleVfx.push({kind,start:performance.now(),actor,targets:[...targets]});}
@@ -4002,7 +4107,7 @@ function desiredBgm(name){ if(name==='battle')return 'combat'; if(['heroes','her
 function unlockBgm(){ if(!bgmUnlocked) playBgm(desiredBgm(ST.screen)); }
 ['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,unlockBgm,{once:true,passive:true}));
 window.__MG_BGM={player:bgmPlayer,tracks:BGM_TRACKS,play:playBgm};window.__HV_BGM_RETRY=()=>playBgm(window.__HV_BGM_TRACK_KEY||desiredBgm(ST.screen));
-function showScreen(name){
+function showScreen(name){ if(name!=='heroDetail')window.__HV_LINH_DONG_CACHE?.clear();
   window.HonVietReturnContext?.beforeScreenChange?.({name,from:ST.screen,heroId:ST._heroDetailId}); for(const k in SCREENS){ const el=document.getElementById(SCREENS[k]); if(el) el.style.display=(k===name?'block':'none'); } document.getElementById('progToast')?.classList.remove('show'); if(name==='heroes'&&typeof renderHeroes==='function') renderHeroes(); ST.screen=name; playBgm(desiredBgm(name)); window.HonVietCampaignScene?.onRoute(name); }
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
 function rewardIcon(label){ const x=String(label||''); if(x.includes('💎')||/ngọc/i.test(x))return '💎'; if(x.includes('🪙')||/vàng/i.test(x))return '🪙'; if(x.includes('⚡'))return '⚡'; if(x.includes('mảnh')||x.includes('🧩'))return '🧩'; if(/tướng|gia nhập/i.test(x))return '✦'; return '🎁'; }
@@ -4660,7 +4765,31 @@ const BACH_DIEN_ANIMS=Object.freeze({
 });
 let _bachDienIdleIm=null;
 function startBachDienDetailIdle(){cancelAnimationFrame(_lucDetailRaf);const cv=document.getElementById('bachDienDetailIdle');if(!cv)return;const css=270,dpr=Math.min(3,window.devicePixelRatio||1);cv.style.width=css+'px';cv.style.height=css+'px';cv.width=Math.round(css*dpr);cv.height=Math.round(css*dpr);const c=cv.getContext('2d'),a=BACH_DIEN_ANIMS.idle;if(!_bachDienIdleIm){_bachDienIdleIm=new Image();_bachDienIdleIm.decoding='async';_bachDienIdleIm.src=a.src;}const im=_bachDienIdleIm,start=performance.now();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';function tick(){if(!cv.isConnected)return;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,css,css);if(im.complete&&im.naturalWidth>1){const f=lucFrame(a,start,true),sx=(f%a.cols)*a.w,sy=Math.floor(f/a.cols)*a.h;c.drawImage(im,sx,sy,a.w,a.h,0,0,css,css);}_lucDetailRaf=requestAnimationFrame(tick);}tick();}
-function startLinhDongDetailIdle(){cancelAnimationFrame(_lucDetailRaf);const cv=document.getElementById('linhDongDetailIdle');if(!cv)return;const css=270,dpr=Math.min(3,window.devicePixelRatio||1);cv.style.width=css+'px';cv.style.height=css+'px';cv.width=Math.round(css*dpr);cv.height=Math.round(css*dpr);const c=cv.getContext('2d'),a=LINH_DONG_ANIMS.idle,im=LINH_DONG_IMAGES.idle,start=performance.now();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';function tick(){if(!cv.isConnected)return;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,css,css);if(im.complete&&im.naturalWidth>1){const f=lucFrame(a,start,true),sx=(f%a.cols)*a.w,sy=Math.floor(f/a.cols)*a.h;c.drawImage(im,sx,sy,a.w,a.h,0,0,css,css);}_lucDetailRaf=requestAnimationFrame(tick);}tick();}
+function startLinhDongDetailIdle(){
+  cancelAnimationFrame(_lucDetailRaf);
+  const cv=document.getElementById('linhDongDetailIdle');if(!cv)return;
+  const css=270,dpr=Math.min(3,window.devicePixelRatio||1);
+  cv.style.width=css+'px';cv.style.height=css+'px';cv.width=Math.round(css*dpr);cv.height=Math.round(css*dpr);
+  const c=cv.getContext('2d'),a=LINH_DONG_ANIMS.idle,start=performance.now();
+  if(!c)return;
+  const scale=css/Math.max(a.w,a.h),dw=a.w*scale,dh=a.h*scale;
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+  function tick(){
+    _lucDetailRaf=0;
+    if(!cv.isConnected||ST.screen!=='heroDetail')return;
+    if(document.hidden){_lucDetailRaf=requestAnimationFrame(tick);return;}
+    c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,css,css);
+    const im=LINH_DONG_IMAGES.idle;
+    if(im?.complete&&im.naturalWidth>1){
+      const atlasScale=Number(im.__hvAtlasScale)>0?Number(im.__hvAtlasScale):1;
+      const f=lucFrame(a,start,true),sx=(f%a.cols)*a.w*atlasScale,sy=Math.floor(f/a.cols)*a.h*atlasScale;
+      c.drawImage(im,sx,sy,a.w*atlasScale,a.h*atlasScale,(css-dw)/2,css-dh,dw,dh);
+    }
+    _lucDetailRaf=requestAnimationFrame(tick);
+  }
+  // renderHeroDetail runs before showScreen; wait for that route transition.
+  _lucDetailRaf=requestAnimationFrame(tick);
+}
 /* ---------- KHO ĐỒ — xuất/nhập save + mã quà ---------- */
 function renderVault(){ const b=document.getElementById('vaultBody'); if(!b) return;
   const ex=exportSave();
@@ -6650,6 +6779,9 @@ function integratedConfig(sessionId, battleId) {
       location.assign(url);
       return;
     }
+    window.__HV_LINH_DONG_CACHE?.clear();
+    try { if (typeof _bachDienIdleIm !== "undefined" && _bachDienIdleIm) { _bachDienIdleIm.onload = null; if (_bachDienIdleIm.removeAttribute) _bachDienIdleIm.removeAttribute("src"); else _bachDienIdleIm.src = ""; _bachDienIdleIm = null; } } catch (_) {}
+    try { window.__HV_CAMPAIGN_RELEASE_ATLASES?.(); } catch (_) {}
     frame.src = url;
     if (activeBattle) {
       // Never reload a still-parsing battle document. On mobile/4G the old 6.5s watchdog
@@ -6736,6 +6868,7 @@ function integratedConfig(sessionId, battleId) {
     document.documentElement.style.overflow = "";
     loading.hidden = false;
     frame.removeAttribute("srcdoc");
+    try { frame.contentWindow?.__HV_LINH_DONG_CACHE?.clear(); } catch (_) {}
     frame.src = "about:blank";
     delete frame.dataset.config;
     frame.name = "";

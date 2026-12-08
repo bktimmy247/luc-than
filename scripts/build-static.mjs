@@ -388,8 +388,13 @@ await import('./lanes/tkt-0111-econ.mjs');
 installFoldedFragment(root, { fragment: 'player-progress-v1-head.html', id: 'hv-player-progress-style', at: 'head' });
 
 // Bound Linh Đồng texture memory in both documents before syncing the iframe payload.
-const { installLinhDongMemory } = await import('./linh-dong-memory-v1.mjs');
-installLinhDongMemory(root);
+// S6-fold: linh-dong-memory-v1.mjs folded. TKT-0144 lazy LINH_DONG_CACHE (createAtlasImageCache
+// serialized from src/domain/character/atlas-image-cache.mjs) + renderer fallback pre-applied to
+// source battle.html; lazy cache + startLinhDongDetailIdle rewrite + showScreen/battle-entry/
+// battle-exit teardowns pre-applied to source index.html. Owner KEPT UNCHANGED + unimported
+// (tests/linh-dong-memory.test.mjs + ios-atlas-budget.test.mjs read it). Drift rule:
+// atlas-image-cache.mjs change -> refresh the serialized cache literal in BOTH source files.
+// linh-dong-timing-main-v1 below still removes the legacy TKT-0139 block exactly as before.
 
 // TKT-0145: patch the current main battle/index after memory binding so the
 // canonical Linh Đồng bridge owns the final rendered payload.
