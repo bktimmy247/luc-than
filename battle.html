@@ -3344,7 +3344,9 @@ function mixedStatView(unit,combat){
     }
     if (type === "battle-result" || type === "battle-abort" || type === "battle-nav") {
       try { sessionStorage.setItem("hvBattleHostEvent", JSON.stringify(message)); } catch (_) {}
-      location.replace("index.html?hvBattleReturn=1");
+      const qaReturnToken=new URLSearchParams(location.search).get("qa")||"";
+      const qaReturnSuffix=qaReturnToken==="unlock-all"?"&qa=unlock-all":"";
+      location.replace("index.html?hvBattleReturn=1"+qaReturnSuffix);
     }
   }
   window.postToHonVietHost = postToHonVietHost;

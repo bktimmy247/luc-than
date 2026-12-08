@@ -54,7 +54,7 @@ Helpers, asset builders and lane-only stubs outside the build chain are excluded
 | 38 | `settlement-navigation-v1.mjs` | index/battle | JS/body | 5554 | </body> | **FOLDED S6-coupled-21** | - | - |
 | 39 | `return-context-v1.mjs` | index | JS/body | 7760 | </body> | **FOLDED S6-coupled-21** | - | - |
 | 40 | `opening-loop-v1.mjs` | index | JS/body | 6897 | </body> | **FOLDED S6-coupled-21** | - | - |
-| 41 | `qa-full-access-v1.mjs` | index/battle | JS/body | 11656 | </body><br>index.html?hvBattleReturn=1<br>index.html?hvBattleReturn=1 | no | yes | hard |
+| 41 | `qa-full-access-v1.mjs` | index/battle | JS/body | 11656 | **FOLDED S6-deeper-1** | no | yes | hard |
 | 42 | `hub-dock-tray-v1.mjs` | index | CSS/head | 983 | </head> | no | - | easy |
 | 43 | `hub-responsive-visibility-v1.mjs` | index | CSS+JS (head/body) | 7963 | </head><br></body> | no | yes | hard |
 | 44 | `hub-icon-alpha-hotfix-v1.mjs` | index | CSS/head | 1308 | </head> | no | - | easy |
@@ -979,3 +979,32 @@ since their anchors only exist in result-screen-contract-v1's dist output.
 Progress final: **61/179**. S6 marked **FOLD-COMPLETE-AT-SAFE-LIMIT** in `docs/project-memory.md` —
 see that entry for the full kept list with reasons. Branch `refactor/s6-coupled-folds`, PR #511 draft
 unchanged, main untouched.
+
+## 2026-12-08 — S6-deeper-1: folded `qa-full-access-v1` (PR #511 was merged; new branch `refactor/s6-deeper-folds`)
+
+- Owner approved digging deeper past the FOLD-COMPLETE-AT-SAFE-LIMIT closure. Started a fresh
+  branch `refactor/s6-deeper-folds` from merged `origin/main` (26c4deaf). Re-verified the upstream
+  "show() rewriter" cluster blocking the result-screen-contract trio: of the 4 named owners
+  (`runtime-result-actions-v5`, `campaign-reference-flow-v1`, `luc-anh-runtime-patch`,
+  `qa-full-access-v1`), 2 were ALREADY folded in earlier sessions (`runtime-result-actions-v5` in
+  S6h, `luc-anh-runtime-patch` in an earlier S6a/b pass) and not imported by `build-static.mjs`
+  anymore — only `campaign-reference-flow-v1.mjs` and `qa-full-access-v1.mjs` remain as live
+  build-time owners in that cluster.
+- Folded `qa-full-access-v1.mjs` (hard, 225 lines): its only dynamic content is a 20-item equipment
+  catalog computed at build time from `src/domain/equipment/item-assets.mjs` — same registry the
+  owner read, so it is static per-build. Extracted the exact runtime (style+script, catalog JSON
+  inlined) into `src/ui/folded/qa-full-access-v1-body.html`, installed via `installFoldedFragment`
+  at the same old chain position (`</body>` append, same spot `index.replace('</body>', runtime)`
+  used). The owner's one `battle.html` edit (`qaReturnSuffix` on the direct-return
+  `location.replace`) applied in-place to source `battle.html` at the unique
+  `location.replace("index.html?hvBattleReturn=1");` anchor. Owner file kept unimported (tests
+  read/execute it on dist).
+- Verify: `rm dist; node scripts/build-static.mjs` → `dist/battle.html` sha256 byte-identical to
+  pre-fold baseline; `dist/index.html` byte-identical after adding the fragment's missing trailing
+  `\n` (matches the owner's `runtime + '\n</body>'` insertion exactly). `npm run test:guardrails`
+  38/38 passed. `npm test` full suite: only 2 failing test names
+  (`real legacy resolver gives skill guard to caster plus teammate, ultimate to all living friends`,
+  `replacement plan covers six states, shield, all legacy VFX and both idle consumers`) — both are
+  in the documented 19-item baseline fail list (`C:\lt\pr487-vs-main-fails.txt`); **0 NEW failures**.
+- Progress: **62/179**. `campaign-reference-flow-v1.mjs` remains the last live owner in the
+  show()-rewriter cluster; not yet attempted this session.

@@ -149,7 +149,14 @@ await import('./forge-item-assets-v1.mjs');
 // qa-full-access-v1, drifting dist. Verified byte-exact against a real build of the
 // original unfolded chain. Owner files kept unimported (tests read/execute them).
 installFoldedFragment(root, { fragment: 'settlement-return-opening-body.html', id: 'samkok-r08-settlement-navigation', at: 'body' });
-await import('./qa-full-access-v1.mjs');
+// S6-coupled: qa-full-access-v1.mjs folded. Its battle.html direct-return edit
+// is pre-applied to source (qaReturnSuffix on location.replace). The QA panel
+// style+script block is a static fragment (no anchors, static-only content
+// aside from the equipment catalog, which is computed at build time from the
+// same registry the owner read) installed at the same old chain position
+// (append before </body>, same as the owner's `index.replace('</body>', ...)`).
+// Owner file kept unimported (tests read/execute it).
+installFoldedFragment(root, { fragment: 'qa-full-access-v1-body.html', id: 'hv-qa-full-access-v1', at: 'body' });
 // S6-coupled: hub-dock-tray-v1 folded (static head append, no anchors, no test refs).
 installFoldedFragment(root, { fragment: 'hub-dock-tray-v1-head.html', id: 'hv-hub-dock-tray-v1', at: 'head' });
 // S6-coupled: hub-responsive-visibility-v1.mjs folded — exact injected output committed as fragment(s)

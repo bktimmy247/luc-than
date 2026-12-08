@@ -1392,3 +1392,17 @@ this trio without first scoping a fold of `runtime-result-actions-v5`, `campaign
      be folded — their anchors (`win:Boolean(payload.win),sealLoot,...`) only exist in
      result-screen-contract's output. Budget: result-screen-contract alone will likely consume most
      of a 60-min slice; do the small two only if time remains.
+
+## 2026-12-08 - S6-deeper-1: owner approved digging past FOLD-COMPLETE-AT-SAFE-LIMIT, folded qa-full-access-v1 (62/179)
+
+New branch refactor/s6-deeper-folds from merged main (26c4deaf, PR #511 merged 61/179). Of the
+4-owner upstream show()-rewriter cluster blocking the result-screen-contract trio
+(runtime-result-actions-v5, campaign-reference-flow-v1, luc-anh-runtime-patch, qa-full-access-v1),
+2 were already folded in prior sessions and no longer imported. Folded qa-full-access-v1.mjs this
+session: static fragment (style+script with build-time-computed 20-item equipment catalog) installed
+via installFoldedFragment at old </body> chain position; one battle.html direct-return edit applied
+in-place. dist/battle.html and dist/index.html byte-identical to pre-fold baseline (sha256 verified).
+guardrails 38/38. Full npm test: 2 failing names, both in the 19-item baseline list, 0 NEW.
+Progress 62/179. Next candidate: campaign-reference-flow-v1 (last live owner in the cluster), then
+re-attempt result-screen-contract-v1 trio once show() stabilizes. See docs/s6-patch-inventory.md
+S6-deeper-1 entry for full detail.
