@@ -2224,3 +2224,32 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   Routers to write: fold-ky-van-source.mjs exists but its dry-run threw on the scene anchor
   (pre-roster-enemies); rewrite it with the temp-merge split (scene -> fragment) now that
   roster-enemies Object.assign(spriteSpecs) is in the fragment.
+
+
+## S6 core chain pass 14 (2026-12-08, ky-van attempt REVERTED — roster-hero prerequisite found)
+
+- **ky-van-runtime-v1 (562) fold ATTEMPTED + REVERTED.** The temp-merge split router
+  (C:/lt/s6-core-gate/fold-ky-van-source.mjs) WORKS: dry-run + apply clean (srcDelta 4659, fragDelta
+  2397, battleDelta 16844, campaign=9 assets), battle/host/fragment routing correct, campaign webp
+  generated. BUT `npm run build` FAILED at thay-mo-authored-production-v1.mjs:249 (build-static:512):
+  `THAY_MO_PRODUCTION_ANCHOR:vfx-owner:0`. Reverted via git checkout (battle/index/fragment/
+  build-static) + removed assets/characters/ky-van/campaign. HEAD back to fc25dd4c (138), build green.
+
+- **ROOT CAUSE — strict chain-order coupling.** ky-van patchKyVanBattle edits
+  `    drawBachDienFx(ctx,time);` -> appends `drawKyVanFx(ctx,time);`. thay-mo-authored-production
+  (chain 512, STILL IN CHAIN, runs BEFORE ky-van 562) anchors its vfx-owner on
+  `    drawBachDienFx(ctx,time);\n    drawThayMoRangedFx(ctx,time);`. Pre-applying ky-van's VFX edit
+  to source battle.html puts drawKyVanFx between drawBachDienFx and drawThayMoRangedFx, so thay-mo's
+  anchor count drops to 0 -> throw. (roster-enemies 519 folded fine because it edits
+  drawGeneratedHero/drawUnit, NOT the VFX section thay-mo anchors on.)
+
+- **PREREQUISITE for roster heroes:** fold thay-mo-authored-production-v1 (512) FIRST (its
+  character-owner `drawBachDienHero||drawThayMoIdleQa`, vfx-owner, and resolveAction settlement
+  patches), so source battle.html carries drawThayMoAuthoredFx; THEN ky-van's drawBachDienFx edit
+  yields the correct dist order (drawBachDienFx, drawKyVanFx, drawThayMoAuthoredFx, drawThayMoRangedFx).
+  Check for OTHER in-chain battle owners between 512-562 that ky-van/tieu-phong/etc. perturb (each
+  roster hero adds a draw*Fx after drawBachDienFx + drawSplusToken/performSplusAction hooks). The
+  roster-hero group is blocked until the earlier battle.html VFX/character owner chain is folded.
+  ky-van router is READY (reuse once thay-mo lands); ky-van-test.html shipping -> add to build-static
+  entries list; campaign assets -> commit assets/characters/ky-van/campaign/ (9 webp).
+  ky-van-host test head-style assertions -> migrate to ky-van-detail-layout fragment.
