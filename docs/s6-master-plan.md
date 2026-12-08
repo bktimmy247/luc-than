@@ -162,3 +162,11 @@ detailed log of attempts/evidence. This file is the single source of truth for f
   lives in the m0-p0 FRAGMENT - patch the fragment or keep the retained step; byte-gate.
 - Canonical byte ground truth: clean origin/main 26c4deaf worktree build C:/lt/s6-main-wt/dist
   (3397 files). Fresh clean builds = 3397; 3056/3062 were stale partial dists.
+
+## S6-core-chain-2 addendum (2026-12-08): 125/179
+- daily-runtime-v1 (264) FOLDED 1353ad41; lore lane tkt-0108/lore-an-ba-dao-v1 (357) FOLDED 71cb9767.
+- player-progress-v1 (377) HYBRID PREPPED, not applied (timebox + guardrails browser hang).
+  Next pass: run C:/lt/s6-core-gate/fold-pp-source.mjs, swap the import for the head-fragment
+  install, full gate, commit-msg-pp.txt (126/179). Exact steps in project-memory.md S6-core-chain-2.
+- THEN result-screen-contract trio (battle half patches the m0-p0 fragment with
+  result-actions-runtime.js; index anchors all source-resident post-pp), then roster heroes.

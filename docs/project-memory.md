@@ -1795,3 +1795,73 @@ byte-ground-truth: C:/lt/s6-main-wt/dist (clean origin/main 26c4deaf worktree bu
 Worktree C:\lt\s6-main-wt can be removed with `git -C C:\lt\s6-core worktree remove C:\lt\s6-main-wt`
 when disk is tight (recreate anytime). Old C:/lt/s6-quest-gate/base is GONE; pre-fold-dist2
 (3397) there is a stale snapshot - prefer the worktree rebuild.
+## 2026-12-08 - S6-core-chain-2: daily + lore embedder lanes FOLDED (125/179); player-progress-v1 hybrid PREPPED
+
+Sequential pass continuing S6-core-chain-1 (123/179). Gate harness unchanged: clean rebuild vs
+C:/lt/s6-main-wt/dist (origin/main 26c4deaf worktree) BYTE-IDENTICAL 3397/3397 sha256; guardrails
+x2; npm test 2990 failing-name subset of the 19-name baseline (test-gate3.py), 0 NEW; mojibake
+flat. Commits pushed to s6/core-chain only; main/PR #512 untouched.
+
+1. **daily-runtime-v1.mjs (chain 264) FOLDED - commit 1353ad41 (124/179).** Definition-owner
+   source edits (6 daily + 2 weekly HonVietDailyQuests lookup wraps + HV_DAILY_DEFINITION_OWNER_V1
+   marker) pre-applied to source index.html; css embed (21834 B) + domain/runtime embed
+   (50542 B = balance.mjs + daily-run.mjs export-stripped + daily-runtime.js) extracted verbatim
+   into src/ui/folded/daily-runtime-v1-{head,body}.html, installed at the old chain position.
+   Owner kept unimported (tests/daily-run.test.mjs reads it + the 4 src modules). Fold comments
+   preserve festival < daily < forge-hall < tkt-0037-bag name order (daily-run/forge-hall/
+   parallel-lanes tests). Gate: byte-identical 3397, guardrails x2 38/38, npm test 19 fail =
+   18 baseline + 1 EPERM flake 0 NEW, mojibake clean. DRIFT: balance.mjs / daily-run.mjs /
+   daily-runtime.js / daily-screen.css change -> regenerate both fragments same commit.
+
+2. **lanes/tkt-0108-lore.mjs -> lore-an-ba-dao-v1.mjs (chain 357) FOLDED - commit 71cb9767 (125/179).**
+   Pure embed: css (1608 B) + lore-an-ba-dao-runtime.js (38375 B) -> src/ui/folded/lore-an-ba-dao-v1-{head,body}.html
+   at the old lane position (tkt-0083-profile < tkt-0108-lore < tkt-0109-bbr order preserved for
+   lore-an-ba-dao/bach-bao-ruong tests). Lane + owner files kept unimported. Gate: byte-identical
+   3397, guardrails run1 38/38; run2 HUNG at golden.structure (idle CDP wait, no internal timeout,
+   21 min, environmental - run1 passed the same dist); own hung session terminated (no requester
+   process touched), run2b + npm test re-run green (see commit). DRIFT: lore runtime/css change ->
+   regenerate fragments. NOTE for future guardrails runs: a hung run2 is an environmental browser
+   hang, not a code regression - re-run instead of waiting.
+
+3. **player-progress-v1.mjs (TKT-0118, chain 377) HYBRID PREPPED - NOT applied this pass (timebox;
+   the guardrails hang cost ~22 min). Everything is ready to execute next pass:**
+   a. `node C:/lt/s6-core-gate/fold-pp-source.mjs` - router applies the owner's EXACT patch() calls:
+      7 anchors -> source index.html (domain+runtime embed before chapterBattleSequence,
+      startChapter gate, stageIndex clearedChapters, txOptions xpMutation, battle-win playerXp
+      mutate, applyLegacyMetaWinHooks settlement guard, petBondSuffix toast); 16 campaign-scene
+      anchors -> afk-chest body FRAGMENT; 2 competitive-loot anchors -> lore body FRAGMENT
+      (prev wrapper + cb(win,resultAction)); daily receipt guard checks the daily fragment;
+      </head> style -> src/ui/folded/player-progress-v1-head.html. Transform verified via
+      PP_CHECK_ONLY=1 (all replacements matched). Owner file stays UNCHANGED + unimported
+      (campaign-loot-return.test.mjs executes its '// Preserve Next' section; player-progress-runtime
+      reads dist).
+   b. build-static.mjs (~line 377): replace `await import('./player-progress-v1.mjs');` with an
+      S6-fold comment + `installFoldedFragment(root, { fragment: 'player-progress-v1-head.html',
+      id: 'hv-player-progress-style', at: 'head' });` (keep the TKT-0118 comment above).
+   c. Full gate chain + `node C:/lt/s6-core-gate/mojibake-scan-pp.mjs` + commit with
+      C:/lt/s6-core-gate/commit-msg-pp.txt (126/179).
+   DRIFT: player-progress.mjs / player-progress-runtime.js / player-progress.css change -> refresh
+   source embed + head fragment. After pp: afk/lore fragments carry post-pp shapes at install
+   positions 159/357 - future folds between those positions and 377 must byte-gate against the
+   fragment content, not raw src/ui modules.
+
+**result-screen-contract trio audit (after pp):** installResultScreenContract (chain ~400) runs
+patchResultBattle (battle.html) + patchResultHost + patchCampaignResultContinuation (index.html)
+at build time. Post-pp, ALL index.html anchors exist in source. Battle half: patchResultBattle
+REPLACES the m0-p0-result-action-owner-v1 script (now in the m0-p0 FRAGMENT) with
+src/ui/result-actions-runtime.js content, inserts renderResultRewards helper before show(),
+appends hv-result-settlement-v2 </head> style (-> fragment at trio position). Fold path: patch
+the m0-p0 fragment with the result-actions embed (drift rule for result-actions-runtime.js),
+remaining battle once() edits -> source battle.html, host patches -> source index.html, head
+style -> fragment. Trio #2 battle-settlement-consistency + #3 campaign-chapter-settlement anchor
+on trio #1 output - fold strictly after, same gate. result-character-motion (chain 382) runs
+BEFORE the trio - check its anchors survive the source-folded show().
+
+**Roster-coupled heroes (after trio):** co-nuong/ky-van/tieu-phong/tich-dao/hong-thuong/linh-dong/
+bach-dien/be-an share OFFICIAL_ROSTER_12_IDS single-array growth + battle.html renderer dispatch -
+fold ONE AT A TIME in chain order, byte-gate each (a later hero's roster anchor includes the
+earlier hero's id).
+
+Tools: C:/lt/s6-core-gate/fold-{daily,lore,pp}-source.mjs, mojibake-scan-{daily,lore,pp}.mjs,
+commit-msg-{daily,lore,pp}.txt, per-fold logs. Ground truth: C:/lt/s6-main-wt/dist (keep worktree;
+recreate: `git worktree add --detach C:\lt\s6-main-wt 26c4deaf` + node_modules junction).
