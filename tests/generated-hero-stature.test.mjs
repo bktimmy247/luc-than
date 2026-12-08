@@ -156,8 +156,8 @@ test('the actual procedural skeleton matches stature and ground after any author
       battleHeroVisualScale: () => correction, POSE_ATLASES: {}, REDUCED_MOTION: true,
       TEAM_PLAYER: 'player', TEAM_ENEMY: 'enemy', innerWidth: 1280, units: [unit],
       state: { currentId: null, mode: 'battle' }, Core: { clamp: (v, lo, hi) => Math.min(hi, Math.max(lo, v)) },
-      isOngPho: () => false, isLucAnh: () => false, isLinhDong: () => false, isThayMoHitQa: () => false, drawOngPhoGifHero: () => false,
-      drawDinhLoiHero: () => false, drawLucAnhHero: () => false, drawLinhDongHero: () => false,
+      isOngPho: () => false, isLucAnh: () => false, isLinhDong: () => false, isBachDien: () => false, isThayMoHitQa: () => false, drawOngPhoGifHero: () => false,
+      drawDinhLoiHero: () => false, drawLucAnhHero: () => false, drawLinhDongHero: () => false, drawBachDienHero: () => false,
       drawThayMoIdleQa: () => false, drawWeapon() {}, drawUnitHud() {} };
     vm.createContext(sandbox); vm.runInContext(patched, sandbox);
     const { context, metrics } = vectorPainter();

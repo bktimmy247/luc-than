@@ -4226,7 +4226,7 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
       || DEFAULT_HEROES.find((candidate) => candidate.team === requestedTeam)
       || DEFAULT_HEROES[0];
     const rawSourceId = String(hero?.sourceId || hero?.sourceHeroId || hero?.id || `${requestedTeam}-${requestedSlot}`);
-    const sourceId = /^(?:linh_dong|linh-dong|hero_splus_linh_dong)$/i.test(rawSourceId) ? "hero_splus_linh_dong" : rawSourceId;
+    const sourceId = /^(?:linh_dong|linh-dong|hero_splus_linh_dong)$/i.test(rawSourceId) ? "hero_splus_linh_dong" : /^(?:bach_dien|bach-dien|hero_splus_bach_dien)$/i.test(rawSourceId) ? "hero_splus_bach_dien" : rawSourceId;
     const kitBase = combatKit(sourceId); const spec=String(hero?.progression?.specialization||""); const path=(kitBase?.paths&&kitBase.paths[spec])||null; const kit=path?{...kitBase,...path}:kitBase;
     const skillKit=hero?.skillKit||globalThis.honVietSkillKitFor?.(sourceId)||null;
     const versionedKit=skillKit?.kitVersion===globalThis.HON_VIET_SKILL_KIT_VERSION?skillKit:null;
@@ -4308,6 +4308,7 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
     : DEFAULT_HEROES;
   let HEROES = Core.dedupeTeamRoster(configuredHeroes);
   if(new URLSearchParams(location.search).has('linhDongQa')){const qaHero=HEROES.find(hero=>hero.team===TEAM_PLAYER&&hero.slot===5)||HEROES.find(hero=>hero.team===TEAM_PLAYER);if(qaHero)Object.assign(qaHero,{sourceId:'hero_splus_linh_dong',name:'Linh Đồng',title:'Huyễn thuật / Khống chế',initial:'L',he:'mong',archetype:'mystic',weapon:'staff',skillName:'Oan Linh Tỏa',skillKind:'debuff',skillMultiplier:1.05,ultimateName:'Bách Quỷ Dạ Hành',ultimateKind:'aoe',ultimateMultiplier:1.18});}
+  if(new URLSearchParams(location.search).has('bachDienQa')){const qaHero=HEROES.find(hero=>hero.team===TEAM_PLAYER&&hero.slot===4)||HEROES.find(hero=>hero.team===TEAM_PLAYER);if(qaHero)Object.assign(qaHero,{sourceId:'hero_splus_bach_dien',name:'Bạch Diện',title:'Âm Hồn / Sát thủ phép',initial:'B',he:'soul',archetype:'duelist',weapon:'fan',skillName:'Huyễn Diện Trảm',skillKind:'damage',skillMultiplier:2.4,ultimateName:'Ly Hồn Đoạt Phách',ultimateKind:'damage',ultimateMultiplier:4.2});}
   // v3.18.4 QA-only: keep Thầy Mo visually obvious by swapping Vân Chi (QA carrier) into player Slot 1 (internal slot 0).
   if (THAY_MO_IDLE_QA || THAY_MO_BASIC_QA || THAY_MO_BASIC_CAST_ONLY_QA || THAY_MO_SKILL1_CAST_QA || THAY_MO_SKILL1_WAVE_QA || THAY_MO_SKILL1_IMPACT_QA || THAY_MO_SKILL1_FULL_QA || THAY_MO_ULTIMATE_CAST_QA || THAY_MO_IMPACT_ONLY_QA || THAY_MO_FULL_BASIC_QA) {
     const thayMoQaHero = HEROES.find((hero) => hero.team === TEAM_PLAYER && hero.id === "van-chi");
@@ -5209,7 +5210,7 @@ function drawSplusToken(context, unit, time) {
     if(state.mode==='battle'&&!REFERENCE_SIMPLE){ shiftMomentum(unit.team===TEAM_ENEMY?16:-16,unit.team===TEAM_ENEMY?'enemy-defeated':'player-defeated',{unitId:unit.id}); }
     unit.hp = 0;
     unit.defeatedAt = performance.now();
-    const authoredFallMs=isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:isLinhDong(unit)?linhDongActionMs('fall'):DEFEAT_FALL_MS;
+    const authoredFallMs=isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:isLinhDong(unit)?linhDongActionMs('fall'):isBachDien(unit)?bachDienActionMs('fall'):DEFEAT_FALL_MS;
     unit.defeatHideDuration = defeatDuration((isOngPho(unit)||isDinhLoi(unit)) ? authoredFallMs + 180 : DEFEAT_HIDE_MS);
     unit.defeatFallDuration = defeatDuration(authoredFallMs);
     setUnitState(unit, "defeated", authoredFallMs);
@@ -5420,6 +5421,7 @@ function drawSplusToken(context, unit, time) {
 
   function setUnitState(unit, nextState, duration = 800) {
     if(typeof isLinhDong==='function'&&isLinhDong(unit)){setLinhDongState(unit,nextState,duration);return;}
+    if(typeof isBachDien==='function'&&isBachDien(unit)){setBachDienState(unit,nextState,duration);return;}
     // v3.00: Idle is Ong Pho's canonical/default stance. Any missing or unsupported
     // transient state resolves back to the authored Idle loop instead of a static/fallback pose.
     if (isOngPho(unit)) {
@@ -6621,7 +6623,7 @@ function settleLegacyDamage(actor,target,raw,{combat,actionId=null,action='basic
     if (!hvClipBoss) target.flashUntil = performance.now() + motionDuration(170);
     if(amount>0) addFloater(target, critical?`BẠO KÍCH −${amount}`:`−${amount}`, critical ? COMBAT_PRESENTATION_STANDARD.colors.critical : COMBAT_PRESENTATION_STANDARD.colors.damage, critical);
     if (hvClipBoss) { if (typeof honVietHuntImpact === "function") honVietHuntImpact(actor, target); } else
-    if(!isLinhDong(actor)) burst(target.x, target.y, options.color || actor.accent, critical ? 25 : 15);
+    if(!isLinhDong(actor)&&!isBachDien(actor)) burst(target.x, target.y, options.color || actor.accent, critical ? 25 : 15);
     cameraShake = Math.max(cameraShake, critical ? 10 : 5);
     /* No shared forge impact audio in combat; authored hit VFX stays in applyDamage. */
     if (target.hp <= 0) {
@@ -6630,7 +6632,7 @@ function settleLegacyDamage(actor,target,raw,{combat,actionId=null,action='basic
       addLog(`${target.name} đã gục ngã. ${actor.name} +12 nộ.`);
       burst(target.x, target.y, "#d7aa57", 24, "leaf");
     } else {
-      const hurtMs = isOngPho(target) ? ONG_PHO_HIT_MS : isDinhLoi(target) ? DINH_LOI_HIT_MS : isLucAnh(target) ? LUC_ANH_META.hurt.frames*LUC_ANH_META.hurt.ms : isLinhDong(target) ? linhDongActionMs('hurt') : 230;
+      const hurtMs = isOngPho(target) ? ONG_PHO_HIT_MS : isDinhLoi(target) ? DINH_LOI_HIT_MS : isLucAnh(target) ? LUC_ANH_META.hurt.frames*LUC_ANH_META.hurt.ms : isLinhDong(target) ? linhDongActionMs('hurt') : isBachDien(target) ? bachDienActionMs('hurt') : 230;
       // v3.14.1: an enemy already knocked down by Ong Pho's Ultimate must stay down
       // through follow-up chase hits; ordinary hit reactions cannot pop it upright early.
       if(target.state !== "knockdown") setUnitState(target, "hurt", hurtMs);
@@ -6642,6 +6644,8 @@ function settleLegacyDamage(actor,target,raw,{combat,actionId=null,action='basic
         setTimeout(()=>{ if(target.hp>0&&target.state==="hurt") setUnitState(target,"idle",800); }, motionDuration(LUC_ANH_META.hurt.frames*LUC_ANH_META.hurt.ms));
       }else if(isLinhDong(target)){
         setTimeout(()=>{ if(target.hp>0&&target.state==="hurt") setUnitState(target,"idle",800); }, linhDongActionMs('hit'));
+      }else if(isBachDien(target)){
+        setTimeout(()=>{ if(target.hp>0&&target.state==="hurt") setUnitState(target,"idle",800); }, bachDienActionMs('hurt'));
       }else if(isLinhDong(target)){
         setTimeout(()=>{ if(target.hp>0&&target.state==="hurt") setUnitState(target,"idle",800); }, motionDuration(linhDongActionMs('hurt')));
       }
@@ -7201,6 +7205,7 @@ function legacyReactionEffects(combat,grantLegacyStatus){
 
   async function performAction(actor, action, target) {
     if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;
+    if(isBachDien(actor)) action=bachDienLegacyAction(action)||action;
     if(actor?.kitVersion==='splus42-v2'&&splusCombat()){
       if(state.locked||state.mode!=='battle'||actor.id!==state.currentId||!splusCombat().canUse(actor,action))return;
       return performSplusAction(actor,action,target);
@@ -7853,8 +7858,224 @@ window.__HV_LINH_DONG_QA={
 };
 
 
+/* TKT-0154 Bạch Diện Canvas Sprite Runtime */
+const BACH_DIEN_ALPHA_SCALE={"idle":1.003411306042885,"run":1.0247604827672017,"basic":1.004201649934037,"ultimate":1.0175438596491229,"hit":1.0057394065209426,"fall-die":1.3804894401609118,"hurt":1.0057394065209426,"defeated":1.3804894401609118,"attack":1.004201649934037};
+const BACH_DIEN_CANONICAL_ID="hero_splus_bach_dien";
+const BACH_DIEN_REGISTRY=Object.freeze({"id":"hero_splus_bach_dien","states":["idle","run","hit","fall"],"actions":{"atk":{"character":"assets/characters/bach-dien/basic-atlas.webp","combinedVfx":"assets/characters/bach-dien/skill1_vfx-atlas.webp","sfx":"assets/audio/sfx/bach-dien/atk.wav","timeline":{"character":{"file":"basic-atlas.webp","frames":30,"frameMs":22.667,"durationMs":680},"combinedVfx":{"file":"skill1_vfx-atlas.webp","frames":36,"frameMs":33.333333333333336,"sourceDurationMs":1200},"sfx":"assets/audio/sfx/bach-dien/atk.wav","releaseMs":140,"impactMs":430,"recoveryEndMs":680}},"ultimate":{"character":"assets/characters/bach-dien/ultimate-atlas.webp","combinedVfx":"assets/characters/bach-dien/ultimate_vfx-atlas.webp","sfx":"assets/audio/sfx/bach-dien/ult.wav","timeline":{"character":{"file":"ultimate-0-e8e54733.webp","frames":18,"frameMs":111.1111,"durationMs":2000},"combinedVfx":{"file":"vfx-ultimate-0-94500b4c.webp","frames":18,"frameMs":72.2222,"sourceDurationMs":1300,"travelFrames":13},"sfx":"assets/audio/sfx/bach-dien/ult.wav","releaseMs":1450,"impactMs":2389,"recoveryEndMs":2750}}}});
+const BACH_DIEN_TIMELINE=Object.freeze({"atk":{"character":{"file":"basic-atlas.webp","frames":30,"frameMs":22.667,"durationMs":680},"combinedVfx":{"file":"skill1_vfx-atlas.webp","frames":36,"frameMs":33.333333333333336,"sourceDurationMs":1200},"sfx":"assets/audio/sfx/bach-dien/atk.wav","releaseMs":140,"impactMs":430,"recoveryEndMs":680},"ultimate":{"character":{"file":"ultimate-0-e8e54733.webp","frames":18,"frameMs":111.1111,"durationMs":2000},"combinedVfx":{"file":"vfx-ultimate-0-94500b4c.webp","frames":18,"frameMs":72.2222,"sourceDurationMs":1300,"travelFrames":13},"sfx":"assets/audio/sfx/bach-dien/ult.wav","releaseMs":1450,"impactMs":2389,"recoveryEndMs":2750}});
+const BACH_DIEN_CLIPS=Object.freeze({"idle":{"file":"idle-0-ca54eed7.webp","frames":30,"cols":8,"w":240,"h":220,"cellW":240,"cellH":220,"ms":90.2778,"loop":false,"durationMs":2708.334,"pivot":{"x":120,"y":216.5},"registration":{"scale":1,"offsetX":0,"offsetY":0},"decodedBytes":6758400},"run":{"file":"run-0-332a5b51.webp","frames":18,"cols":6,"w":240,"h":220,"cellW":240,"cellH":220,"ms":222.22222222222223,"loop":false,"durationMs":4000,"pivot":{"x":120,"y":216.5},"registration":{"scale":1,"offsetX":0,"offsetY":0},"decodedBytes":3801600},"basic":{"file":"basic-0-9f056b62.webp","frames":18,"cols":6,"w":240,"h":220,"cellW":240,"cellH":220,"ms":222.22222222222223,"loop":false,"durationMs":4000,"pivot":{"x":120,"y":216.5},"registration":{"scale":1.13,"offsetX":0,"offsetY":-0.13},"decodedBytes":3801600},"ultimate":{"file":"ultimate-0-e8e54733.webp","frames":18,"cols":6,"w":240,"h":220,"cellW":240,"cellH":220,"ms":111.11111111111111,"loop":false,"durationMs":2000,"pivot":{"x":120,"y":216.5},"registration":{"scale":1,"offsetX":0,"offsetY":0},"decodedBytes":3801600},"hit":{"file":"hit-0-dc1773c9.webp","frames":18,"cols":6,"w":240,"h":220,"cellW":240,"cellH":220,"ms":222.22222222222223,"loop":false,"durationMs":4000,"pivot":{"x":120,"y":216.5},"registration":{"scale":1,"offsetX":0,"offsetY":0},"decodedBytes":3801600},"fall-die":{"file":"fall-die-0-1f5f2081.webp","frames":18,"cols":6,"w":240,"h":220,"cellW":240,"cellH":220,"ms":222.22222222222223,"loop":false,"durationMs":4000,"pivot":{"x":120,"y":216.5},"registration":{"scale":1,"offsetX":0,"offsetY":0},"decodedBytes":3801600},"hurt":{"file":"hit-0-dc1773c9.webp","frames":18,"cols":6,"w":240,"h":220,"cellW":240,"cellH":220,"ms":222.22222222222223,"loop":false,"durationMs":4000,"pivot":{"x":120,"y":216.5},"registration":{"scale":1,"offsetX":0,"offsetY":0},"kind":"character","decodedBytes":3801600},"defeated":{"file":"fall-die-0-1f5f2081.webp","frames":18,"cols":6,"w":240,"h":220,"cellW":240,"cellH":220,"ms":222.22222222222223,"loop":false,"durationMs":4000,"pivot":{"x":120,"y":216.5},"registration":{"scale":1,"offsetX":0,"offsetY":0},"kind":"character","decodedBytes":3801600},"attack":{"file":"basic-0-9f056b62.webp","frames":18,"cols":6,"w":240,"h":220,"cellW":240,"cellH":220,"ms":37.77777777777778,"fps":26.470588235294116,"loop":false,"durationMs":680,"pivot":{"x":120,"y":216.5},"registration":{"scale":1.13,"offsetX":0,"offsetY":-0.13},"kind":"character","decodedBytes":3801600},"skill1Vfx":{"file":"vfx-basic-0-7a1450bf.webp","frames":18,"cols":6,"rows":3,"w":240,"h":220,"cellW":240,"cellH":220,"ms":66.66666666666667,"loop":false,"durationMs":1200,"pivot":{"x":120,"y":110},"kind":"vfx","blendMode":"source-over","decodedBytes":3801600},"ultimateVfx":{"file":"vfx-ultimate-0-94500b4c.webp","frames":18,"cols":6,"rows":3,"w":240,"h":220,"cellW":240,"cellH":220,"ms":72.22222222222223,"loop":false,"durationMs":1300,"pivot":{"x":120,"y":110},"kind":"vfx","blendMode":"source-over","decodedBytes":3801600},"atkVfx":{"file":"vfx-basic-0-7a1450bf.webp","frames":18,"cols":6,"rows":3,"w":240,"h":220,"cellW":240,"cellH":220,"ms":66.66666666666667,"loop":false,"durationMs":1200,"pivot":{"x":120,"y":110},"kind":"vfx","blendMode":"source-over","decodedBytes":3801600},"fall":{"file":"fall-die-0-1f5f2081.webp","frames":18,"cols":6,"w":240,"h":220,"cellW":240,"cellH":220,"ms":222.22222222222223,"loop":false,"durationMs":4000,"pivot":{"x":120,"y":216.5},"registration":{"scale":1,"offsetX":0,"offsetY":0},"kind":"character","decodedBytes":3801600}});
+const BACH_DIEN_ASSET_BASE="assets/characters/bach-dien/";
+const createBachDienTimelineController=function createBachDienTimelineController(action, options = {}) {
+  const timeline = options.timeline || BACH_DIEN_TIMELINE[action];
+  if (!timeline) throw new Error('Missing Bạch Diện timeline for ' + action);
+  let elapsedMs = 0;
+  const onMarker = options.onMarker;
+  const markers = [
+    { type: 'release', at: timeline.releaseMs },
+    { type: 'impact', at: timeline.impactMs },
+    { type: 'recovery:end', at: timeline.recoveryEndMs }
+  ];
+  const fired = new Set();
+  return {
+    elapsedMs() { return elapsedMs; },
+    advance(nextElapsed) {
+      elapsedMs = Math.max(0, Number(nextElapsed) || 0);
+      for (const marker of markers) {
+        if (elapsedMs >= marker.at && !fired.has(marker.type)) {
+          fired.add(marker.type);
+          onMarker?.(marker);
+        }
+      }
+      return elapsedMs;
+    }
+  };
+};
+const BACH_DIEN_LOADER=typeof LINH_DONG_LOADER!=='undefined'?LINH_DONG_LOADER:createAssetLoader({maxBytes:128*1024*1024,maxLoading:2});
+function normalizeBachDienHeroId(value){
+  const raw=String(value??'').trim();
+  return /^(?:bach_dien|bach-dien|hero_splus_bach_dien)$/i.test(raw)?BACH_DIEN_CANONICAL_ID:raw;
+}
+function normalizeBachDienAction(value){
+  const token=String(value??'').trim().toLowerCase();
+  if(['atk','basic','normal','skill','skill1'].includes(token))return 'atk';
+  if(['ultimate','ult'].includes(token))return 'ultimate';
+  return null;
+}
+function bachDienLegacyAction(value){return normalizeBachDienAction(value)==='atk'?'basic':normalizeBachDienAction(value);}
+function isBachDien(unit){return !!unit&&[unit.sourceId,unit.sourceHeroId,unit.id].some(value=>normalizeBachDienHeroId(value)===BACH_DIEN_CANONICAL_ID);}
+function bachDienActionMs(key){
+  const normalized=key==='atk'||key==='basic'||key==='normal'||key==='skill'||key==='skill1'?'attack':key==='ultimate'||key==='ult'?'ultimate':key==='hurt'||key==='hit'?'hurt':key==='fall'||key==='defeated'?'defeated':key;
+  return Number(BACH_DIEN_CLIPS[normalized]?.durationMs)||3133.333;
+}
+function setBachDienState(unit,nextState,duration=800,startedAt=performance.now()){
+  if(!unit)return;
+  const stateName=nextState==='skill1'?'attack':nextState==='hurt'?'hurt':nextState||'idle';
+  unit.state=stateName;unit.stateStarted=startedAt;unit.stateDuration=Math.max(1,Number(duration)||800);
+}
+function clipForBachDien(key){
+  const clip=BACH_DIEN_CLIPS[key];
+  if(!clip)return null;
+  const cellW=clip.cellW||clip.w,cellH=clip.cellH||clip.h,cols=clip.cols,frames=clip.frames;
+  const rows=clip.rows||Math.ceil(frames/cols);
+  return {file:clip.file,src:BACH_DIEN_ASSET_BASE+clip.file,frames,cols,rows,cellW,cellH,w:cellW,h:cellH,ms:clip.ms,fps:clip.fps,loop:!!clip.loop,durationMs:clip.durationMs,registration:clip.registration,pivot:clip.pivot||{x:cellW/2,y:cellH},decodedBytes:clip.decodedBytes||cols*cellW*rows*cellH*4,atlasWidth:cols*cellW,atlasHeight:rows*cellH,blendMode:clip.blendMode||'source-over',kind:clip.kind};
+}
+function bachDienImage(key){
+  const clip=clipForBachDien(key);
+  if(!clip)return null;
+  return BACH_DIEN_LOADER.ensure(clip,{priority:'visible',scope:'battle'}).image;
+}
+function bachDienFrame(key,elapsed,loop=false){
+  const clip=BACH_DIEN_CLIPS[key]||BACH_DIEN_CLIPS.idle;
+  return frameAt({frames:clip.frames,ms:clip.ms,fps:clip.fps,loop:!!loop},elapsed);
+}
+function drawBachDienAtlas(context,key,frame,x,y,width,height,options={}){
+  const clip=clipForBachDien(key),image=bachDienImage(key);
+  if(!clip||!image?.complete||image.naturalWidth<2)return false;
+  return drawCanvasSprite(context,{image,clip,frame,x,y,width,height,flip:!!options.flip,alpha:options.alpha??1,blendMode:options.blend||clip.blendMode||'source-over',baseline:options.baseline??64});
+}
+function drawBachDienBody(context,key,frame,flip){
+  const factor=BACH_DIEN_ALPHA_SCALE[key]??1;
+  context.save();context.translate(0,64);context.scale(factor,factor);context.translate(0,-64);
+  const drawn=drawBachDienAtlas(context,key,frame,0,0,477,440,{baseline:64,flip});
+  context.restore();return drawn;
+}
+function drawBachDienHero(context,unit,time){
+  if(!isBachDien(unit))return false;
+  let key='idle',loop=true;
+  if(unit.hp<=0){key='defeated';loop=false;}
+  else if(unit.state==='hurt'||unit.state==='hit'){key='hurt';loop=false;}
+  else if(unit.state==='run'){key='run';loop=true;}
+  else if(unit.state==='attack'||unit.state==='skill1'){key='attack';loop=false;}
+  else if(unit.state==='ultimate'){key='ultimate';loop=false;}
+  if(key==='idle') bachDienImage('idle');
+  const actionClock=unit._bachDienAction?.clock;
+  const elapsed=actionClock&&['attack','ultimate'].includes(key)?actionClock.elapsedMs():key==='idle'?time:Math.max(0,time-(unit.stateStarted||time));
+  const frame=bachDienFrame(key,elapsed,loop);
+  context.save();context.shadowColor='rgba(180,40,50,.28)';context.shadowBlur=['attack','ultimate'].includes(key)?14:5;
+  const drawn=drawBachDienBody(context,key,frame,unit.team===TEAM_ENEMY) || (key!=='idle' && drawBachDienBody(context,'idle',bachDienFrame('idle',time,true),unit.team===TEAM_ENEMY));context.restore();return !!drawn;
+}
+let bachDienFx=null;
+function beginBachDienAction(actor,action,target,battleId){
+  const normalized=normalizeBachDienAction(action),timeline=BACH_DIEN_TIMELINE[normalized];
+  if(!normalized||!timeline)throw new Error('Missing Bạch Diện timeline for '+action);
+  bachDienImage(normalized==='ultimate'?'ultimate':'attack');
+  bachDienImage(normalized==='ultimate'?'ultimateVfx':'atkVfx');
+  const info={action:normalized,actorId:actor.id,targetId:target?.id||null,battleId,startedAt:performance.now(),releasePlayed:false,impactResolved:false,clock:null};
+  info.clock=createBachDienTimelineController(normalized,{timeline,onMarker:marker=>{info.lastMarker=marker.type;}});
+  info.clock.advance(0);actor._bachDienAction=info;setBachDienState(actor,normalized==='ultimate'?'ultimate':'attack',timeline.character.durationMs,info.startedAt);return info;
+}
+async function waitBachDienMarker(info,markerType,battleId){
+  if(!info)return false;
+  const timeline=BACH_DIEN_TIMELINE[info.action];
+  const targetMs=markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
+  while(state.battleId===battleId){
+    const elapsed=info.clock.advance(performance.now()-info.startedAt);
+    const remaining=targetMs-elapsed;
+    if(remaining<=0){info.clock.advance(targetMs);return true;}
+    if(!await sleepVisualMilliseconds(Math.min(remaining,40),battleId))return false;
+  }
+  return false;
+}
+function emitBachDienRelease(info){
+  if(!info||info.releasePlayed)return false;
+  info.releasePlayed=true;info.clock.advance(BACH_DIEN_TIMELINE[info.action].releaseMs);startBachDienFx(info.action,getUnit(info.actorId),getUnit(info.targetId),info);playBachDienSfx(info.action,info);return true;
+}
+function finishBachDienAction(info){
+  if(!info)return;
+  info.clock.advance(BACH_DIEN_TIMELINE[info.action].recoveryEndMs);
+  if(bachDienFx?.actorId===info.actorId)bachDienFx=null;
+  const actor=getUnit(info.actorId);if(actor?._bachDienAction===info)delete actor._bachDienAction;
+  const atk=clipForBachDien(info.action==='ultimate'?'ultimate':'attack');
+  const vfx=clipForBachDien(info.action==='ultimate'?'ultimateVfx':'atkVfx');
+  if(atk?.src)BACH_DIEN_LOADER.release(atk.src);
+  if(vfx?.src)BACH_DIEN_LOADER.release(vfx.src);
+}
+function playBachDienSfx(action,info){
+  const normalized=normalizeBachDienAction(action);if(!normalized||info?.sfxPlayed||!state.sound)return false;
+  if(info)info.sfxPlayed=true;
+  try{
+    window.HonVietSfx?.play(normalized==='ultimate'?'bach-dien-ult':'bach-dien-atk',{group:'combat'});
+    document.documentElement.dataset.bachDienSfx=normalized;return true;
+  }catch(_){return false;}
+}
+function startBachDienFx(action,actor,target=null,info=null){
+  const normalized=normalizeBachDienAction(action);if(!normalized||!actor)return false;
+  const timeline=BACH_DIEN_TIMELINE[normalized];
+  bachDienFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createBachDienTimelineController(normalized,{timeline}),startedAt:info?.startedAt||performance.now(),releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
+  return true;
+}
+function drawBachDienFx(context,time){
+  const fx=bachDienFx;if(!fx)return;
+  const elapsed=fx.clock.advance(Math.max(0,performance.now()-fx.startedAt));
+  if(elapsed>=fx.recoveryEndMs){bachDienFx=null;return;}
+  const actor=getUnit(fx.actorId);if(!actor)return;
+  const clip=BACH_DIEN_CLIPS[fx.kind];
+  const sourceVfxDuration=Math.max(1,Number(clip?.durationMs)||Math.max(1,fx.recoveryEndMs-fx.releaseMs));
+  // Skill 1 uses a dedicated short visual window. Ultimate keeps the shared
+  // VFX clock. Gameplay impact/recovery markers remain unchanged.
+  const vfxDuration=fx.kind==='atkVfx'?Math.min(560,Math.max(1,fx.recoveryEndMs-fx.releaseMs)):combatVfxMs(sourceVfxDuration);
+  const vfxElapsed=Math.max(0,elapsed-fx.releaseMs);
+  if(vfxElapsed>=vfxDuration){bachDienFx=null;return;}
+  const target=getUnit(fx.targetId),sourceElapsed=(vfxElapsed/vfxDuration)*sourceVfxDuration,frame=bachDienFrame(fx.kind,sourceElapsed,false),p=Math.max(0,Math.min(1,vfxElapsed/vfxDuration));
+  if(fx.kind==='atkVfx'){
+    const foe=target||units.find(unit=>unit.team!==actor.team&&unit.hp>0);if(!foe)return;
+    const travel=Math.min(1,p*1.35),x=actor.x+(foe.x-actor.x)*travel,y=actor.y-70+(foe.y-actor.y)*travel;
+    drawBachDienAtlas(context,fx.kind,frame,x,y,360,202,{baseline:101,flip:actor.team===TEAM_ENEMY,blend:'source-over',alpha:.94});
+  }else{
+    // Ly Hồn Đoạt Phách: the mask leaves Bạch Diện's raised hand and flies to the struck hero,
+    // then bursts on it. Cell layout of vfx-ultimate: mask sits at u≈0.82 of the cell while in flight
+    // (trail behind it), the burst is centred from travelFrames on.
+    const foe=target||units.find(unit=>unit.team!==actor.team&&unit.hp>0);if(!foe)return;
+    const face=actor.team===TEAM_ENEMY?-1:1,body=u=>typeof authoredBodyHeight==='function'?authoredBodyHeight(u):150;
+    const bh=body(actor),th=body(foe),travelFrames=Number(clip?.travelFrames)||13,frames=Number(clip?.frames)||18;
+    const sx=actor.x+face*bh*.36,sy=actor.y-bh*.86,ex=foe.x,ey=foe.y-th*.55;
+    const w=bh*1.45,h=w*220/240;
+    // Haunting route (owner request): hand -> stops in the target's face -> pierces straight through
+    // -> loops over the head back to the front -> wraps round to the nape -> bursts there and vanishes.
+    // Phases are fractions of the VFX clock; the nape arrival (.72) lines up with the gameplay impact marker.
+    const fr=ex-face*th*.42, bk=ex+face*th*.5, napeX=ex+face*th*.22, napeY=ey-th*.22;
+    const lerp=(a,b,k)=>a+(b-a)*k, sm=k=>k*k*(3-2*k);
+    function route(q){
+      if(q<.30){const k=1-(1-q/.30)**2;return [lerp(sx,fr,k),lerp(sy,ey,k)-bh*.18*4*k*(1-k)];}
+      if(q<.42){const k=sm((q-.30)/.12);return [lerp(fr,bk,k),ey+th*.04*Math.sin(k*Math.PI)];}
+      if(q<.58){const k=sm((q-.42)/.16),a=Math.PI*k;return [lerp(bk,fr,k),ey-th*.62*Math.sin(a)];}
+      if(q<.72){const k=sm((q-.58)/.14),a=Math.PI*k;return [lerp(fr,napeX,k),lerp(ey,napeY,k)+th*.28*Math.sin(a)];}
+      return [napeX,napeY];
+    }
+    // Where the mask sits inside each authored cell (0..1 across the cell, measured on the contact sheet);
+    // the cell is shifted so the MASK - not the cell centre - rides the route.
+    const MASK_U=[.22,.22,.2,.3,.5,.72,.8,.82,.82,.8,.82,.82,.8];
+    const flightFrame=q=>q<.30?Math.min(travelFrames-1,Math.floor(q/.30*travelFrames)):6+Math.floor(q*60)%6;
+    const drawMask=(q,alpha)=>{
+      const [mx,my]=route(q),[px]=route(Math.max(0,q-.012)),dir=mx>=px?1:-1,f=flightFrame(q);
+      const u=MASK_U[Math.min(f,MASK_U.length-1)]??.5;
+      drawBachDienAtlas(context,fx.kind,f,mx-dir*(u-.5)*w,my,w,h,{baseline:h/2,flip:dir<0,blend:'source-over',alpha});
+    };
+    if(p<.72){
+      // Ghost afterimages sell the panic of a mask circling the victim.
+      if(p>.30){drawMask(Math.max(.30,p-.05),.22);drawMask(Math.max(.30,p-.025),.4);}
+      drawMask(p,.97);
+      // Flash as the mask passes through the body.
+      if(p>.33&&p<.40)drawBachDienAtlas(context,fx.kind,travelFrames,ex,ey,w*.7,h*.7,{baseline:h*.35,blend:'lighter',alpha:.55});
+    }else{
+      const k=(p-.72)/.28,bf=Math.min(frames-1,travelFrames+Math.floor(k*(frames-travelFrames)));
+      drawBachDienAtlas(context,fx.kind,bf,napeX,napeY,w,h,{baseline:h/2,blend:'source-over',alpha:.97*(1-Math.max(0,k-.6)/.4)});
+    }
+  }
+}
+window.drawBachDienHero=drawBachDienHero;window.drawBachDienFx=drawBachDienFx;window.isBachDien=isBachDien;window.startBachDienFx=startBachDienFx;window.playBachDienSfx=playBachDienSfx;window.beginBachDienAction=beginBachDienAction;window.waitBachDienMarker=waitBachDienMarker;window.emitBachDienRelease=emitBachDienRelease;window.finishBachDienAction=finishBachDienAction;window.normalizeBachDienAction=normalizeBachDienAction;window.bachDienActionMs=bachDienActionMs;
+window.__HV_BACH_DIEN_QA={
+  registry:BACH_DIEN_REGISTRY,
+  timeline:action=>BACH_DIEN_TIMELINE[normalizeBachDienAction(action)],
+  inspect:()=>BACH_DIEN_LOADER.inspect(),
+  snapshot:()=>units.filter(isBachDien).map(unit=>({id:unit.id,sourceId:normalizeBachDienHeroId(unit.sourceId),state:unit.state,action:unit._bachDienAction?.action||null,elapsedMs:unit._bachDienAction?.clock?.elapsedMs?.()||0})),
+  force:async(action='atk')=>{const actor=units.find(unit=>isBachDien(unit)&&unit.hp>0),target=units.find(unit=>actor&&unit.team!==actor.team&&unit.hp>0);if(!actor||!target)return false;state.mode='battle';state.currentId=actor.id;state.locked=false;return performAction(actor,bachDienLegacyAction(action),target);}
+};
+
+
   async function __hvPerformAction3qAdapter(actor, action, target) {
     if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;
+    if(isBachDien(actor)) action=bachDienLegacyAction(action)||action;
     if (state.locked || state.mode !== "battle" || actor.id !== state.currentId || !Core.canUseAction(actor, action)) return;
     if (isDinhLoi(actor) && action === "skill") return;
     const battleId = state.battleId;
@@ -7919,6 +8140,7 @@ window.__HV_LINH_DONG_QA={
     const usesDinhLoi = isDinhLoi(actor);
     const usesLucAnh = isLucAnh(actor);
     const usesLinhDong = isLinhDong(actor);
+    const usesBachDien = isBachDien(actor);
     const usesThayMoBasicQa = isThayMoBasicQa(actor) && action === "basic";
     const usesOngPhoSkill1 = usesOngPhoGif && (action === "skill" || isVersionedBasic(actor));
     const usesOngPhoUltimate = usesOngPhoGif && action === "ultimate";
@@ -7961,6 +8183,15 @@ window.__HV_LINH_DONG_QA={
         if(!await sleepVisualMilliseconds(combatVfxMs(1900),battleId))return;
         startDinhLoiFx("ultimateImpact",actor,null,850);dom.phaseLabel.textContent="Va chạm • Đông Sơn chấn trận";
       }
+    } else if (usesBachDien) {
+      actor.x=actor.baseX;actor.y=actor.baseY;
+      const bachAction=beginBachDienAction(actor,action,target,battleId);
+      setStatus(actor.name+' '+(action==='ultimate'?'khai Ly Hồn Đoạt Phách':'vung Huyễn Diện Trảm'));
+      dom.phaseLabel.textContent=action==='ultimate'?'Tuyệt kỹ • Ly Hồn Đoạt Phách':'ATK • Huyễn Diện Trảm';
+      if(!await waitBachDienMarker(bachAction,'release',battleId))return;
+      emitBachDienRelease(bachAction);
+      if(!await waitBachDienMarker(bachAction,'impact',battleId))return;
+      dom.phaseLabel.textContent='Va chạm • Bạch Diện';
     } else if (usesLinhDong) {
       actor.x=actor.baseX;actor.y=actor.baseY;
       const linhAction=beginLinhDongAction(actor,action,target,battleId);
@@ -8054,10 +8285,13 @@ window.__HV_LINH_DONG_QA={
     actor.slotComboReady=REFERENCE_SIMPLE?false:slotComboReady(actor,target);
     if(actor.slotComboReady) addLog(`Liên kết slot ${Core.linkedSlot(actor.slot)+1}↔${actor.slot+1}: ${actor.name} nối đòn!`);
     const linhImpact=usesLinhDong?actor._linhDongAction:null;
-    const resolveAtImpact=!linhImpact||!linhImpact.impactResolved;
+    const bachImpact=usesBachDien?actor._bachDienAction:null;
+    const spriteImpact=linhImpact||bachImpact;
+    const resolveAtImpact=!spriteImpact||!spriteImpact.impactResolved;
     if(linhImpact){linhImpact.clock.advance(LINH_DONG_TIMELINE[linhImpact.action].impactMs);linhImpact.impactResolved=true;}
+    if(bachImpact){bachImpact.clock.advance(BACH_DIEN_TIMELINE[bachImpact.action].impactMs);bachImpact.impactResolved=true;}
     if(resolveAtImpact){phase1Trace?.marker('impact',{actionId:phase1ActionId,targetId:target?.id||null,position:{x:target?.x??actor.x,y:target?.y??actor.y}});resolveAction(actor, action, target, phase1ActionId);}
-    if(!usesLucAnh && !usesLinhDong) triggerImpactPresentation(actor, target, action);
+    if(!usesLucAnh && !usesLinhDong && !usesBachDien) triggerImpactPresentation(actor, target, action);
     if(usesOngPhoGif && action === "basic" && actor._ongPhoBasicSecondHitPlan){
       const plan=actor._ongPhoBasicSecondHitPlan; delete actor._ongPhoBasicSecondHitPlan;
       // v3.17.3 chain semantics: strike #2 is the SAME complete authored basic attack.
@@ -8127,7 +8361,7 @@ window.__HV_LINH_DONG_QA={
     rememberSlotTarget(actor,target); actor.slotComboReady=false;
     updateTeamCounters();
     updateActorHud(actor);
-    const hitStop = usesLinhDong ? 0 : (REDUCED_MOTION ? 0 : (action === "ultimate" ? 150 : action === "skill" ? 90 : 55));
+    const hitStop = usesLinhDong || usesBachDien ? 0 : (REDUCED_MOTION ? 0 : (action === "ultimate" ? 150 : action === "skill" ? 90 : 55));
     if (!await (actor._commonVfxPhase ? sleepVisualMilliseconds(actor._commonVfxPhase.hitStop, battleId) : sleep(hitStop, battleId))) return;
     if(usesOngPhoUltimate){
       // v3.16.8: main sweep/knockdown resolve at frame 45; pursuit damage is staged on
@@ -8139,6 +8373,10 @@ window.__HV_LINH_DONG_QA={
       const linhAction=actor._linhDongAction;
       if(!await waitLinhDongMarker(linhAction,'recovery:end',battleId))return;
       finishLinhDongAction(linhAction);
+    } else if (usesBachDien) {
+      const bachAction=actor._bachDienAction;
+      if(!await waitBachDienMarker(bachAction,'recovery:end',battleId))return;
+      finishBachDienAction(bachAction);
     } else if (usesOngPhoGif) {
       if (usesOngPhoSkill1) {
         const impactAtMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_IMPACT_FRAME), secondAtMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_SECOND_HIT_FRAME), returnAtMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_RETURN_FRAME);
@@ -8184,6 +8422,8 @@ window.__HV_LINH_DONG_QA={
 
     if (actor.hp > 0) {
       if (usesLinhDong) {
+        actor.x=origin.x;actor.y=origin.y;dom.phaseLabel.textContent="Thu thế";setUnitState(actor,"idle",800);
+      } else if (usesBachDien) {
         actor.x=origin.x;actor.y=origin.y;dom.phaseLabel.textContent="Thu thế";setUnitState(actor,"idle",800);
       } else if (usesDinhLoi) {
         // Dinh Loi already completed its awaited return in the authored branch above.
@@ -9550,9 +9790,9 @@ window.__HV_LINH_DONG_QA={
     const elapsed = time - unit.stateStarted;
     const progress = Core.clamp(elapsed / Math.max(1, unit.stateDuration), 0, 1);
     const runPhase = elapsed * 0.025;
-    const idleBob = REDUCED_MOTION || isLucAnh(unit) || isLinhDong(unit) ? 0 : Math.sin(time * 0.0032 + unit.phase) * 3.2;
+    const idleBob = REDUCED_MOTION || isLucAnh(unit) || isLinhDong(unit) || isBachDien(unit) ? 0 : Math.sin(time * 0.0032 + unit.phase) * 3.2;
     const runBob = unit.state === "run" ? Math.abs(Math.sin(runPhase)) * -6 : 0;
-    const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isLinhDong(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;
+    const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isLinhDong(unit) && !isBachDien(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;
     let dodgeRecoilX = 0;
     let dodgeLean = 0;
     if (alive && unit._ultimateDodgeRecoilStart != null) {
@@ -9608,7 +9848,7 @@ window.__HV_LINH_DONG_QA={
       context.rotate((unit.team === TEAM_PLAYER ? -1 : 1) * eased * 1.42);
       context.translate(0, eased * 30);
     }
-    if (!alive && !isOngPho(unit) && !isLinhDong(unit)) {
+    if (!alive && !isOngPho(unit) && !isLinhDong(unit) && !isBachDien(unit)) {
       context.rotate((unit.team === TEAM_PLAYER ? -1 : 1) * defeat.fallProgress * 1.45);
       context.translate(0, defeat.fallProgress * 30);
     }
@@ -9623,11 +9863,11 @@ window.__HV_LINH_DONG_QA={
       lean = -0.12 + strikeCurve * 0.34;
       legSwing = strikeCurve * 9;
     }
-    if (!isOngPho(unit) && !isLucAnh(unit) && !isLinhDong(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));
+    if (!isOngPho(unit) && !isLucAnh(unit) && !isLinhDong(unit) && !isBachDien(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));
 
     if (unit.team === TEAM_ENEMY) context.scale(-1, 1);
 
-    if (drawOngPhoGifHero(context, unit) || drawDinhLoiHero(context,unit,time) || drawLucAnhHero(context,unit,time) || drawLinhDongHero(context,unit,time) || drawThayMoIdleQa(context, unit) || drawGeneratedHero(context, unit, time, progress)) {
+    if (drawOngPhoGifHero(context, unit) || drawDinhLoiHero(context,unit,time) || drawLucAnhHero(context,unit,time) || drawLinhDongHero(context,unit,time) || drawBachDienHero(context,unit,time) || drawThayMoIdleQa(context, unit) || drawGeneratedHero(context, unit, time, progress)) {
       if (unit.flashUntil > time && !isOngPho(unit)) {
         context.globalCompositeOperation = "screen";
         context.fillStyle = "rgba(255,240,205,.7)";
@@ -10266,6 +10506,7 @@ window.__HV_LINH_DONG_QA={
     drawDinhLoiFx(ctx,time);
     drawLucAnhFx(ctx,time);
     drawLinhDongFx(ctx,time);
+    drawBachDienFx(ctx,time);
     drawThayMoRangedFx(ctx,time);
     drawThayMoImpactQa(ctx,time);
     drawThayMoFullBasicFx(ctx,time);

@@ -419,7 +419,15 @@ installFoldedFragment(root, { fragment: 'player-progress-v1-head.html', id: 'hv-
 // transformed those regions). Drift rules: the 6 serialized domain modules change -> refresh
 // the runtime literal in battle.html; any linh-dong asset change -> regenerate the fingerprint.
 installFoldedFragment(root, { file: 'index.html', fragment: 'linh-dong-timing-main-v1-index-append.html', id: 'linh-dong-index-qa', at: 'end' });
-await import('./bach-dien-canvas-runtime-v1.mjs');
+// S6-fold: bach-dien-canvas-runtime-v1.mjs folded. The canonical Bạch Diện canvas sprite
+// runtime (serialized presentation/impact-owner literals + alpha-scale) and its battle adapter
+// edits are pre-applied verbatim to source battle.html; the 10-asset static-fingerprint.json is
+// committed into assets/characters/bach-dien/ and ships via the generic asset copy.
+// Owner KEPT UNCHANGED + unimported (tests/bach-dien-canvas-runtime.test.mjs reads it + the
+// splus-battle-bridge). Drift rule: bach-dien-presentation / bach-dien-impact-owner /
+// assets/characters/bach-dien/runtime-meta.json / src/runtime/bach-dien-alpha-scale.json change
+// -> re-embed the runtime literal in battle.html; any bach-dien asset -> regenerate fingerprint.
+// Requires runtime-mobile-render-sfx-v1 folded first (idleBob/rotate anchors).
 
 // Bạch Diện Extreme v6 must be injected after legacy battle patch owners so
 // a later Linh Đồng/S+ patch cannot silently remove its closure-local helpers.
