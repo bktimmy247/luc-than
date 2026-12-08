@@ -51,12 +51,25 @@ detailed log of attempts/evidence. This file is the single source of truth for f
    S6-fold marker + doesNotMatch). Owner kept unimported. Gate: byte-identical 3397/3397,
    guardrails ×2 38/38, npm test 0 NEW (18 baseline + 1 confirmed EPERM flake), mojibake flat.
 
-3. **transaction-contract-v1.mjs** (106) — CORE, canonical rewriter of levelUpHero/claimQuest/
-   claimMail/forge regions. Runs immediately after save-contract-v1; the retained
-   opening-loop-v1 tiny build step (already in source) anchors on `function levelUpHero(` AFTER
-   transaction-contract-v1 rewrites it — so folding transaction-contract-v1 requires migrating
-   that build step's anchor to the new post-fold literal in the SAME commit (do not regress
-   opening-loop's tiny build step).
+3. **transaction-contract-v1.mjs** (106) — KEEP-IN-CHAIN (S6-deeper-9 finding, do NOT fold without
+   a command-audit contract redesign). A full byte-exact fold WAS built and verified this session
+   (dist byte-identical 3397/3397, guardrails ×2 38/38, mojibake flat) but REVERTED because it
+   breaks the source-audit domain contract: `src/domain/transaction/command-audit.mjs`
+   (`auditCommandInventory`) scans SOURCE index.html for the PRE-transaction mutation markers
+   (`function levelUpHero(id)`, `P.heroes[id].level++`, `function questProgress(type,amt)`,
+   `function claimQuest(id)`, `function claimMail(id)`, forge entrypoints setForgeMold/startDualForge/
+   chooseDualForge/craftItem/enhanceItem/salvageItem, `if(ch)persist()`). The transaction owner
+   rewrites exactly those markers, so after folding, the audit returns ok=false (11
+   MISSING_SOURCE_MARKER + 1 MISSING_ENTRYPOINT, verifiedCommandCount 23→12). Tests
+   transaction-command-audit.test.mjs (L03a), transaction-level-up-integration.test.mjs (L03b),
+   transaction-quest-claim-integration.test.mjs (L03c) pin the bare pre-transaction source
+   (not-atomic / receipt:none / `claimQuest(id)` / `clanAddXp(5)` / `const r=levelUpHero(id);...`).
+   Folding requires REDESIGNING command-audit.mjs to recognize post-transaction forms AND flipping
+   those guards — a domain-contract change, not a mechanical anchor/fixture migration, and it would
+   weaken a protective guard. Out of scope for a byte-exact fold. The opening-loop anchor migration
+   + 4 fixture migrations (transaction-contract/settlement-navigation/return-context/opening-loop)
+   were prepared and work, but are insufficient without the command-audit redesign. NEXT: budget a
+   dedicated slice to migrate command-audit.mjs + L03a/b/c to the post-fold contract, then fold.
 
 4. **skill-kit-runtime-v1.mjs** (104) — ALREADY FOLDED (this session, 64/179). NOTE: chain
    position 104 is actually BEFORE save-contract-v1 (105)/transaction-contract-v1 (106) per
@@ -67,11 +80,15 @@ detailed log of attempts/evidence. This file is the single source of truth for f
 
 5. **player-progress-v1.mjs** (314) — CORE, ~25 `once()` edits + embedded
    `src/domain/campaign/player-progress.mjs` + `src/ui/player-progress-runtime.js` +
-   `src/ui/player-progress.css`. BLOCKED until steps 1-3 land (S6-deeper-5 finding: its own
-   `once()` anchors sit on top of quest-system-3q-v1 + save-contract-v1 + transaction-contract-v1
-   output, not bare source). Re-run the full chain-order line-diff (bare source vs real
-   pre-player-progress-v1 dist snapshot) AFTER steps 1-3 are folded to confirm no further
-   upstream owner remains (re-audit, do not assume clean).
+   `src/ui/player-progress.css`. STILL BLOCKED (S6-deeper-9 dry-run confirmed). Two distinct
+   blockers: (a) its line-11 anchor `const stageIndex = replay ? 0 : Math.max(0, Math.min(
+   sequence.length - 1, Number.isFinite(raw) ? Math.floor(raw) : 0));` is produced by
+   **afk-chest-runtime-v1.mjs (chain 121)** embedding `src/domain/campaign/campaign-view.mjs:85`
+   — afk-chest is STILL IN CHAIN (master-plan's earlier "already folded" note was WRONG) and must
+   be folded first; (b) its `txOptions={state:P,commandId,...}` anchor sits on transaction-contract
+   output, and transaction is now KEEP-IN-CHAIN (step 3), so that anchor is unavailable in source
+   until the command-audit redesign lands. Dry-run tool: C:/lt/s6-quest-gate/dry-run-owner.mjs
+   (neutralizes writeFileSync, retargets dist→source). Re-audit after afk-chest + transaction land.
 
 6. **result-screen-contract-v1.mjs** (345, trio #1) — patch functions (`patchResultBattle`,
    `patchResultHost`, `patchCampaignResultContinuation`) already proven byte-exact against the
@@ -122,4 +139,8 @@ detailed log of attempts/evidence. This file is the single source of truth for f
 5. If GATE fails after a careful verified attempt: `git checkout --` the attempt, mark
    KEEP-IN-CHAIN here with the precise reason, move to the next item. Never commit unverified.
 
-## Next worker starts at: step 3 (transaction-contract-v1.mjs), chain position 106.
+## Next worker starts at: 66/179 (quest e5300d0a + save cae8d61e folded). transaction-contract-v1
+## (106) is KEEP-IN-CHAIN pending a command-audit contract redesign (step 3). player-progress (314)
+## blocked by afk-chest-runtime-v1 (121) + transaction. Next foldable candidates: afk-chest-runtime-v1
+## (121, dry-run first; unlocks player-progress) and result-screen-contract trio battle.html half
+## (step 6, independently foldable). Re-audit each with dry-run-owner.mjs before folding.

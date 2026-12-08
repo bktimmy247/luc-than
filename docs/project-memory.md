@@ -1656,3 +1656,28 @@ pushed. 66/179.
 Then player-progress-v1 (314), then result-screen-contract trio (345/402/404). Gate tooling:
 compare-dist.mjs, mojibake-scan.mjs, test-gate3.py (auto-detects CP437-mojibake logs; pass log path
 as argv[1]; alias nh l i = dinh loi; loading-lossless EPERM = confirmed flake).
+
+## 2026-12-08 - S6-deeper-9: transaction-contract-v1 KEEP-IN-CHAIN (command-audit conflict); 66/179
+
+Built a full byte-exact transaction-contract fold (dist identical 3397/3397, guardrails x2 38/38,
+mojibake flat) including a hybrid head-order fix (forge-confirm style -> chain-position fragment
+src/ui/folded/samkok-forge-confirm-style.html via installFoldedFragment, because </head> insertions
+append in chain order and source-head placement reorders it before build-time head fragments).
+REVERTED because npm test surfaced 4 NEW real failures: src/domain/transaction/command-audit.mjs
+audits SOURCE for pre-transaction markers (function levelUpHero(id), P.heroes[id].level++,
+function claimQuest(id), forge entrypoints...) that the fold rewrites; L03a/b/c tests pin the bare
+pre-transaction source. Folding requires redesigning the command-audit domain contract + flipping
+those guards - not a mechanical fixture migration, out of scope for a byte-exact fold.
+transaction-contract-v1 stays KEEP-IN-CHAIN. Tree reverted clean (rebuild byte-identical to base).
+
+Also confirmed player-progress-v1 (314) is blocked by afk-chest-runtime-v1 (121) [embeds
+campaign-view.mjs:85 'replay ? 0 : ... Number.isFinite(raw)' stageIndex anchor] AND by transaction
+(kept). afk-chest is still in chain - earlier "already folded" note was wrong.
+
+**Next worker**: 66/179. Fold candidates: afk-chest-runtime-v1 (121, dry-run first; unlocks
+player-progress) + result-screen-contract trio battle.html half (independently foldable).
+transaction-contract needs a dedicated command-audit.mjs + L03a/b/c migration slice first.
+Tools: C:/lt/s6-quest-gate/dry-run-owner.mjs (neutralize writeFileSync, retarget dist->source),
+compare-dist.mjs, mojibake-scan.mjs, test-gate3.py. CRITICAL: test:guardrails reads dist directly
+(no rebuild) - npm run build before guardrails whenever dist was moved for a compare snapshot,
+else "login screen did not appear" 404. Canonical base: C:/lt/s6-quest-gate/base (1.21GB).

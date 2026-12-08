@@ -1172,3 +1172,42 @@ Commit 0fab1264. Progress 63 -> 64/179.
   replace with build.indexOf('S6-fold: transaction-contract-v1'). Retained opening-loop tiny build
   step anchors on 'function levelUpHero(' PREFIX which survives the rewrite
   (newLevel starts 'function levelUpHero(id,commandId){') - no anchor migration expected.
+
+## S6-deeper-9: transaction-contract-v1 KEEP-IN-CHAIN (command-audit contract conflict); 66/179 holds
+
+- Attempted a full byte-exact fold of transaction-contract-v1 (106) into source index.html via a
+  retargeted scratch copy (fold-transaction-source.mjs): +1197/-46 lines, all owner guards passed.
+- HYBRID head-order fix discovered + applied: the owner's <style id="samkok-forge-confirm-style">
+  </head> insertion must install AFTER build-time head fragments (hero-roster ~85, hero-detail-tabs
+  ~90, skill-kit 104) and BEFORE later head owners (player-progress 314). Placing it in source head
+  reordered it before those fragments (dist diff: same length 2854074, pure relocation). Fix:
+  extract the 685-char style block to src/ui/folded/samkok-forge-confirm-style.html and install via
+  installFoldedFragment(root,{fragment,id:'samkok-forge-confirm-style',at:'head'}) at the old chain
+  position. After fix: dist BYTE-IDENTICAL 3397/3397, guardrails x2 38/38, mojibake flat.
+- BUT npm test = 23 fail / 5 NEW (4 real): transaction-command-audit.test.mjs L03a,
+  transaction-level-up-integration.test.mjs L03b, transaction-quest-claim-integration.test.mjs L03c,
+  + a live-commands-frozen test. ROOT CAUSE: src/domain/transaction/command-audit.mjs
+  (auditCommandInventory) scans SOURCE for PRE-transaction markers (function levelUpHero(id),
+  P.heroes[id].level++, function questProgress(type,amt), function claimQuest(id), claimMail(id),
+  forge entrypoints, if(ch)persist()). The fold rewrites those exact markers -> audit ok=false,
+  11 MISSING_SOURCE_MARKER + 1 MISSING_ENTRYPOINT, verifiedCommandCount 23->12, opening.orderValid
+  false, atomicity 'unverified'. L03a/b/c pin the bare pre-transaction source (not-atomic,
+  receipt:none, claimQuest(id), clanAddXp(5), const r=levelUpHero(id);...).
+- DECISION: this is a DOMAIN-CONTRACT redesign (migrate command-audit.mjs to post-transaction forms
+  + flip L03a/b/c guards), NOT a mechanical anchor/fixture migration, and would weaken a protective
+  guard. Out of scope for a byte-exact fold. REVERTED cleanly (git checkout -- index.html
+  build-static.mjs + 4 test fixtures; removed the fragment + tmp audit script). Tree clean;
+  rebuild byte-identical to canonical base confirms exact revert. transaction-contract-v1 stays
+  KEEP-IN-CHAIN. The 4 fixture migrations + opening-loop anchor migration were prepared and correct
+  but insufficient without the command-audit redesign.
+- ALSO FOUND: player-progress-v1 (314) dry-run FAILS at line-11 anchor
+  'const stageIndex = replay ? 0 : ... Number.isFinite(raw) ...' which is produced by
+  afk-chest-runtime-v1 (121) embedding src/domain/campaign/campaign-view.mjs:85. afk-chest is STILL
+  IN CHAIN (earlier master-plan "already folded" note was wrong). player-progress also needs
+  transaction output (txOptions anchor) -> doubly blocked.
+- GATE TOOLING NOTE: test:guardrails reads dist DIRECTLY (no rebuild). After Move-Item dist <snapshot>
+  for compare-dist, dist is ABSENT -> guardrails serve 404 -> "login screen did not appear" (NOT a
+  browser flake). ALWAYS npm run build before test:guardrails if dist was moved. test-gate3.py
+  auto-detects CP437-mojibake logs; loading-lossless EPERM = confirmed Windows temp-dir flake.
+- Progress holds 66/179. Next: afk-chest-runtime-v1 (121, dry-run first) and result-screen trio
+  battle.html half (independently foldable); transaction needs a dedicated command-audit slice.
