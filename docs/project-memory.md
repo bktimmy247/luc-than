@@ -2158,3 +2158,34 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   bytes / breaks earlier anchors. hunt-runtime (135) is the one completed unblock step so far.
   Routers prepared: fold-roster-enemies-source.mjs (temp-merge split, works once bmp folded),
   fold-bmp-source.mjs (needs Dinh Loi source shapes), fold-ky-van-source.mjs (route scene->fragment).
+
+
+## S6 core chain pass 12 (2026-12-08, retina + bmp folds — roster unblock steps 2-3)
+
+- **dinh-loi-retina-portrait-v1** (chain 126) source fold LANDED (136/179) — SHA 366d2bb2.
+  battle.html-only: retina cells 240/135 -> 480/270 (+ v3.26.1 marker), vertical VFX cells ->
+  naturalWidth/8, drawReportPortrait authored-portrait cache runtime, integrated paintHero MVP
+  portrait painter. 0 test refs, no migrations. Gate green (3397 byte-identical, 38/38 x2, 0 NEW).
+  This was the DEEPEST prerequisite: bmp's 'Dinh Loi cells' anchor needs 480/270 (source had 240/135).
+
+- **battle-mobile-pressure-v1** (chain 482) source fold LANDED (137/179) — SHA 7d856f3d.
+  patchBattleMobilePressure pre-applied to source battle.html (retina cell scaling, generic +
+  shared Linh Dong/Bach Dien actor shadows, lazy admission / cache eviction / 30fps paint markers).
+  TEST MIGRATION: battle-mobile-pressure.test.mjs L220 pipeline-order test locates the battle-mobile
+  stage via the fold comment ('battle-mobile-pressure-v1.mjs folded') at the SAME chain slot instead
+  of the retired build call; ordering assertion unchanged. Gate green. Owner kept (3 tests read it).
+
+- **ROSTER-ENEMIES-SIZE (519) NOW UNBLOCKED.** With hunt-runtime (135) + retina (136) + bmp (137)
+  folded, the earlier prerequisites are satisfied:
+    * makeCombatant huntForm/progression region in source index.html (hunt-runtime 135);
+    * 480/270 retina cells + bmp shadows in source battle.html (retina 136 + bmp 137) -> bmp no
+      longer breaks when roster-enemies replaces drawGeneratedHero / normalizes drawUnit.
+  Router C:/lt/s6-core-gate/fold-roster-enemies-source.mjs (temp-merge split) dry-run PASSED
+  (srcDelta 1687, fragDelta 1581, battleDelta -426). NEXT: apply it -> build-static retire
+  installRosterEnemiesSize (~531) -> full gate -> commit (138). Watch generated-hero-stature
+  (executes patchRosterBattle on source drawUnit) for idempotency/anchor migrations.
+  THEN roster heroes ky-van(562)/tieu-phong(564)/tich-dao/hong-thuong/co-nuong/be-an(611): scene
+  Object.assign -> afk-chest fragment in chain order, CHARACTER_MANIFEST/roster-array -> source
+  index.html, head style -> fragment. authored-hero-install (613) stays in-chain LAST.
+  Unblock chain completed so far: hunt-runtime(278,135) -> retina(126,136) -> bmp(482,137);
+  remaining: roster-enemies(519,138) -> roster heroes.
