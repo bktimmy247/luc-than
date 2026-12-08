@@ -1,0 +1,760 @@
+<script id="hv-hunt-js">(()=>{
+const huntFail = (code, message) => ({ ok: false, code, message });
+
+const HUNT_COST = 6;
+const HUNT_ATTEMPTS_PER_DAY = 2;
+const HUNT_TURN_LIMIT = 60;
+const HUNT_BOSS_HP_BASE = 45000;
+const HUNT_BOSS_HP_PER_CHAPTER = 0.35;
+const HUNT_ATK_PER_CHAPTER = 0.15;
+const HUNT_GOLD_PER_DMG = 40;
+const HUNT_SHARD_PER_DMG = 6000;
+const HUNT_KILL_GEMS = 40;
+const HUNT_KILL_MAIL_GOLD = 300;
+const HUNT_SO_PER_HUNT = 1;
+const HUNT_ADD_HP = 900;
+const HUNT_CORE_RATIO = 0.3;
+const HUNT_CORE_GOLD_BONUS = 0.25;
+const HUNT_CLEAN_EXTRA_SHARDS = 1;
+const HUNT_FINISHER_GEMS = 20;
+
+const HUNT_BOSSES = Object.freeze([
+  Object.freeze({
+    id: 'ca_voi_nuot_trang',
+    name: 'Bạch Hổ Rừng Trúc',
+    col: '#5a7fd6',
+    drop: 'hon_cay_bang',
+    desc: 'Hổ trắng vằn vàng canh miếu đá giữa rừng trúc. Hắc Liên Giáo trói nó bằng bùa, nó đánh cả kẻ đến cứu.',
+    mech: Object.freeze({ name: 'Hổ Gầm Trúc Lâm', fx: Object.freeze({ kind: 'shield', target: 'aoe_ally', power: 1.0 }) })
+  }),
+  Object.freeze({
+    id: 'nhen_det_ac_mong',
+    name: 'Hắc Xà Đầm Lầy',
+    col: '#8a5fae',
+    drop: 'ong_ke_that_nghiep',
+    desc: 'Rắn đen trăm năm dưới đầm lầy, nọc độc làm người trúng sợ hãi run tay, không cầm nổi kiếm.',
+    mech: Object.freeze({ name: 'Nọc Độc Hắc Xà', fx: Object.freeze({ kind: 'fear', target: 'aoe_enemy', power: 1.0 }) })
+  }),
+  Object.freeze({
+    id: 'dong_ho_cat_vo',
+    name: 'Thiết Giáp Ngưu',
+    col: '#d6b45a',
+    drop: 'ky_lan_ca_phe',
+    desc: 'Trâu sắt luyện từ lò đan Hắc Liên. Càng đánh lâu, nó càng húc nhanh.',
+    mech: Object.freeze({ name: 'Cuồng Ngưu Xung Trận', fx: Object.freeze({ kind: 'haste', target: 'aoe_ally', power: 1.0 }) })
+  })
+]);
+
+const HUNT_CONTRACTS = Object.freeze({
+  break_core: Object.freeze({
+    name: 'Phá Lõi',
+    icon: '🎯',
+    desc: 'Trong một lần săn, gây ít nhất 30% Máu tối đa của boss.',
+    marks: 1,
+    reward: 'Hoàn thành: +1 Săn Ấn · +25% vàng của lần săn.'
+  }),
+  clean_field: Object.freeze({
+    name: 'Quét Tay Chân',
+    icon: '🧹',
+    desc: 'Hạ cả hai tay chân phụ trợ của boss trong cùng một lần săn.',
+    marks: 1,
+    reward: 'Hoàn thành: +1 Săn Ấn · +1 mảnh tướng boss.'
+  }),
+  finisher: Object.freeze({
+    name: 'Đoạt Mệnh',
+    icon: '☠️',
+    desc: 'Hạ gục boss trong chính lần săn này.',
+    marks: 2,
+    reward: 'Hoàn thành: +2 Săn Ấn · +20 ngọc.'
+  })
+});
+
+const HUNT_CONTRACT_IDS = Object.freeze(Object.keys(HUNT_CONTRACTS));
+
+const HUNT_MARK_MILESTONES = Object.freeze({
+  3: Object.freeze({ gold: 250, gems: 5, label: 'Đọc Nhịp' }),
+  7: Object.freeze({ gold: 500, gems: 10, shards: 1, label: 'Bóc Mảnh' }),
+  12: Object.freeze({ gold: 900, gems: 20, shards: 2, label: 'Thợ Săn Đêm' })
+});
+
+const HUNT_MARK_KEYS = Object.freeze([3, 7, 12]);
+
+const LIVE_HUNT = Object.freeze({
+  cost: HUNT_COST,
+  attemptsPerDay: HUNT_ATTEMPTS_PER_DAY,
+  turnLimit: HUNT_TURN_LIMIT,
+  bosses: HUNT_BOSSES.length,
+  contracts: HUNT_CONTRACT_IDS.length
+});
+
+function asInt(value, fallback = 0) {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function cloneMap(src) {
+  const out = {};
+  if (src && typeof src === 'object') {
+    for (const key of Object.keys(src)) {
+      const val = src[key];
+      out[key] = val && typeof val === 'object' && !Array.isArray(val) ? { ...val } : val;
+    }
+  }
+  return out;
+}
+
+function cloneClaimed(src) {
+  const out = {};
+  if (src && typeof src === 'object') {
+    for (const key of Object.keys(src)) {
+      out[key] = Array.isArray(src[key]) ? src[key].slice() : [];
+    }
+  }
+  return out;
+}
+
+function emptyHunt() {
+  return {
+    day: -1,
+    attempts: HUNT_ATTEMPTS_PER_DAY,
+    contract: null,
+    contractDone: false,
+    best: {},
+    marks: {},
+    claimedMarks: {}
+  };
+}
+
+function normalizeHunt(src, day) {
+  const h = src && typeof src === 'object' ? src : {};
+  const next = {
+    day: asInt(h.day, -1),
+    attempts: Math.max(0, asInt(h.attempts, HUNT_ATTEMPTS_PER_DAY)),
+    contract: HUNT_CONTRACTS[h.contract] ? h.contract : null,
+    contractDone: !!h.contractDone,
+    best: cloneMap(h.best),
+    marks: cloneMap(h.marks),
+    claimedMarks: cloneClaimed(h.claimedMarks)
+  };
+  const d = asInt(day, next.day);
+  if (next.day !== d) {
+    next.day = d;
+    next.attempts = HUNT_ATTEMPTS_PER_DAY;
+    next.contract = null;
+    next.contractDone = false;
+  }
+  return next;
+}
+
+// QA: ?boss=ho|xa|nguu (hoặc id boss) để xem boss khác ngày (chỉ khi có qa=).
+function qaBossOverride() {
+  try {
+    const loc = (typeof window !== 'undefined') ? ((window.top && window.top.location) || window.location) : null;
+    if (!loc) return null;
+    const q = new URLSearchParams(loc.search);
+    if (!q.get('qa')) return null;
+    const want = String(q.get('boss') || '').toLowerCase();
+    if (!want) return null;
+    const alias = { ho: 'ca_voi_nuot_trang', xa: 'nhen_det_ac_mong', nguu: 'dong_ho_cat_vo', trau: 'dong_ho_cat_vo' };
+    const id = alias[want] || want;
+    return HUNT_BOSSES.find(b => b.id === id) || null;
+  } catch (e) { return null; }
+}
+
+function todayBoss(day = 0) {
+  const qa = qaBossOverride();
+  if (qa) return qa;
+  const n = HUNT_BOSSES.length;
+  const idx = ((asInt(day, 0) % n) + n) % n;
+  return HUNT_BOSSES[idx];
+}
+
+function chapterCount(chapters) {
+  return Array.isArray(chapters) ? chapters.length : asInt(chapters, 0);
+}
+
+function huntBossHp(chapters) {
+  return Math.round(HUNT_BOSS_HP_BASE * (1 + HUNT_BOSS_HP_PER_CHAPTER * chapterCount(chapters)));
+}
+
+function huntAtkMult(chapters) {
+  return 1 + HUNT_ATK_PER_CHAPTER * chapterCount(chapters);
+}
+
+function huntEncounter(day, chapters) {
+  const bz = todayBoss(day);
+  const am = huntAtkMult(chapters);
+  return Object.freeze([
+    Object.freeze({
+      id: 'add1',
+      name: 'Tay Chân',
+      col: '#6a6f9a',
+      row: 'back',
+      slot: 3,
+      huntForm: 'crystal',
+      huntScale: 0.38,
+      skill: null,
+      stats: Object.freeze({ hp: HUNT_ADD_HP, atk: Math.round(110 * am), def: 50, spd: 96 })
+    }),
+    Object.freeze({
+      id: 'huntboss',
+      name: bz.name,
+      col: bz.col,
+      row: 'front',
+      slot: 1,
+      role: 'Săn Boss',
+      huntForm: bz.id,
+      huntScale: 2.45,
+      stats: Object.freeze({
+        hp: huntBossHp(chapters),
+        atk: Math.round(150 * am),
+        def: 95,
+        spd: 85
+      }),
+      skill: bz.mech
+    }),
+    Object.freeze({
+      id: 'add2',
+      name: 'Tay Chân',
+      col: '#6a6f9a',
+      row: 'back',
+      slot: 5,
+      huntForm: 'crystal',
+      huntScale: 0.38,
+      skill: null,
+      stats: Object.freeze({ hp: HUNT_ADD_HP, atk: Math.round(105 * am), def: 50, spd: 92 })
+    })
+  ]);
+}
+
+function huntMarkCount(hunt, bossId) {
+  return asInt(hunt && hunt.marks && hunt.marks[bossId], 0);
+}
+
+function snapshot(player, day) {
+  const p = player && typeof player === 'object' ? player : {};
+  return {
+    gold: asInt(p.gold, 0),
+    gems: asInt(p.gems, 0),
+    so: asInt(p.so, 0),
+    stamina: asInt(p.stamina, 0),
+    shards: cloneMap(p.shards),
+    clearedChapters: Array.isArray(p.clearedChapters) ? p.clearedChapters.slice() : [],
+    hunt: normalizeHunt(p.hunt, day)
+  };
+}
+
+function withHunt(base, hunt, extra) {
+  return {
+    ok: true,
+    gold: base.gold,
+    gems: base.gems,
+    so: base.so,
+    stamina: base.stamina,
+    shards: cloneMap(base.shards),
+    clearedChapters: base.clearedChapters.slice(),
+    hunt,
+    toasts: [],
+    mails: [],
+    journals: [],
+    chat: null,
+    toast: '',
+    ...extra
+  };
+}
+
+function prepareHuntDay(player, { day } = {}) {
+  const src = player && typeof player === 'object' ? player : {};
+  const prevDay = src.hunt && typeof src.hunt === 'object' ? asInt(src.hunt.day, -1) : -1;
+  const d = asInt(day, prevDay);
+  const hunt = normalizeHunt(src.hunt, d);
+  const refreshed = prevDay !== d;
+  return withHunt(snapshot(player, d), hunt, { refreshed });
+}
+
+function prepareSelectContract(player, { id, day } = {}) {
+  const d = asInt(day, 0);
+  const base = snapshot(player, d);
+  if (!HUNT_CONTRACTS[id]) return huntFail('UNKNOWN_CONTRACT', 'Săn Khế không tồn tại.');
+  if (base.hunt.attempts < HUNT_ATTEMPTS_PER_DAY) {
+    return huntFail('CONTRACT_LOCKED', 'Săn Khế đã khóa sau khi bắt đầu lần săn đầu tiên.');
+  }
+  const hunt = normalizeHunt(base.hunt, d);
+  hunt.contract = id;
+  hunt.contractDone = false;
+  return withHunt(base, hunt, { contract: id });
+}
+
+function prepareHuntStart(player, { day, stamina, chapters } = {}) {
+  const d = asInt(day, 0);
+  const base = snapshot(player, d);
+  if (stamina != null) base.stamina = asInt(stamina, 0);
+  if (chapters) base.clearedChapters = Array.isArray(chapters) ? chapters.slice() : base.clearedChapters;
+  if (base.hunt.attempts <= 0) {
+    return huntFail('NO_ATTEMPTS', 'Hết lượt săn hôm nay — mai boss lại trở mình.');
+  }
+  if (!base.hunt.contract) {
+    return huntFail('NO_CONTRACT', 'Chọn một Săn Khế trước khi vào săn.');
+  }
+  if (base.stamina < HUNT_COST) {
+    return huntFail('INSUFFICIENT_STAMINA', 'Không đủ Độ Tỉnh Táo ⚡');
+  }
+  const hunt = normalizeHunt(base.hunt, d);
+  hunt.attempts -= 1;
+  return withHunt(base, hunt, {
+    stamina: base.stamina - HUNT_COST,
+    encounter: huntEncounter(d, base.clearedChapters),
+    boss: todayBoss(d)
+  });
+}
+
+function pushMilestone(result, bz, key) {
+  const rw = HUNT_MARK_MILESTONES[key];
+  if (!rw) return;
+  result.gold += rw.gold;
+  result.gems += rw.gems;
+  if (rw.shards) {
+    result.shards[bz.drop] = asInt(result.shards[bz.drop], 0) + rw.shards;
+  }
+  result.mails.push({
+    from: 'Đội Săn Boss',
+    title: `Mốc ${key} Săn Ấn — ${rw.label}`,
+    body: `Kinh nghiệm săn ${bz.name} đã được ghi vào sổ đêm.`,
+    gold: Math.round(rw.gold / 2)
+  });
+  result.toasts.push(`🏅 ${rw.label}: +🪙${rw.gold} · +💎${rw.gems}${rw.shards ? ` · +${rw.shards} mảnh` : ''}`);
+}
+
+function claimMilestones(result, bz) {
+  const n = huntMarkCount(result.hunt, bz.id);
+  const got = result.hunt.claimedMarks[bz.id] || [];
+  result.hunt.claimedMarks[bz.id] = got;
+  const claimed = [];
+  for (const k of HUNT_MARK_KEYS) {
+    if (n < k || got.includes(k)) continue;
+    got.push(k);
+    pushMilestone(result, bz, k);
+    claimed.push(k);
+  }
+  return claimed;
+}
+
+function prepareHuntSettle(player, { day, dmg, killed, addsDown, hpMax, chapters } = {}) {
+  if (hpMax == null && dmg == null) return huntFail('MISSING_SNAPSHOT', 'Không có dữ liệu lần săn.');
+  const d = asInt(day, 0);
+  const base = snapshot(player, d);
+  if (chapters) base.clearedChapters = Array.isArray(chapters) ? chapters.slice() : base.clearedChapters;
+  const bz = todayBoss(d);
+  const hunt = normalizeHunt(base.hunt, d);
+  const damage = Math.max(0, asInt(dmg, 0));
+  const maxHp = Math.max(1, asInt(hpMax, huntBossHp(base.clearedChapters)));
+  const didKill = !!killed;
+  const fieldClear = !!addsDown;
+  let goldGain = Math.floor(damage / HUNT_GOLD_PER_DMG);
+  let shardGain = Math.floor(damage / HUNT_SHARD_PER_DMG);
+  const cid = hunt.contract;
+  const contract = HUNT_CONTRACTS[cid];
+  let contractOK = false;
+  let contractBonus = '';
+  if (!hunt.contractDone && cid === 'break_core') contractOK = damage >= maxHp * HUNT_CORE_RATIO;
+  if (!hunt.contractDone && cid === 'clean_field') contractOK = fieldClear;
+  if (!hunt.contractDone && cid === 'finisher') contractOK = didKill;
+  const result = withHunt(base, hunt, {
+    gold: base.gold,
+    gems: base.gems,
+    so: base.so + HUNT_SO_PER_HUNT,
+    dmg: damage,
+    killed: didKill,
+    addsDown: fieldClear,
+    boss: bz,
+    contractId: cid || null,
+    contractOK: false
+  });
+  if (contractOK && contract) {
+    hunt.contractDone = true;
+    hunt.marks[bz.id] = huntMarkCount(hunt, bz.id) + (contract.marks || 0);
+    if (cid === 'break_core') {
+      const bonus = Math.floor(goldGain * HUNT_CORE_GOLD_BONUS);
+      goldGain += bonus;
+      contractBonus = ` · Săn Khế +🪙${bonus}`;
+    }
+    if (cid === 'clean_field') {
+      shardGain += HUNT_CLEAN_EXTRA_SHARDS;
+      contractBonus = ' · Săn Khế +1 mảnh';
+    }
+    if (cid === 'finisher') {
+      result.gems += HUNT_FINISHER_GEMS;
+      contractBonus = ' · Săn Khế +💎20';
+    }
+    result.journals.push(`Hoàn thành Săn Khế ${contract.name} trước ${bz.name}.`);
+    result.contractOK = true;
+  }
+  result.gold += goldGain;
+  if (shardGain > 0) result.shards[bz.drop] = asInt(result.shards[bz.drop], 0) + shardGain;
+  if (didKill) {
+    result.gems += HUNT_KILL_GEMS;
+    result.journals.push('Đội hạ ' + bz.name + '. Đêm nay thành phố dễ thở hơn một chút.');
+    result.mails.push({
+      from: 'Đội Săn Boss',
+      title: 'Đã hạ ' + bz.name,
+      body: 'Chiến lợi phẩm chia phần anh.',
+      gold: HUNT_KILL_MAIL_GOLD
+    });
+    result.chat = bz.name + ' đã ngã trước đội của anh!';
+  }
+  hunt.best[bz.id] = Math.max(asInt(hunt.best[bz.id], 0), damage);
+  result.milestones = claimMilestones(result, bz);
+  result.goldGain = goldGain;
+  result.shardGain = shardGain;
+  result.toast = 'Săn xong: ' + damage + ' sát thương · +🪙' + goldGain
+    + (shardGain ? (' · +' + shardGain + ' mảnh') : '')
+    + (didKill ? ' · HẠ GỤC! +💎40' : '')
+    + (result.contractOK ? contractBonus : '');
+  result.toasts.unshift(result.toast);
+  return result;
+}
+
+(() => {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (typeof prepareHuntSettle !== 'function') return;
+
+  function commitHunt(next, commandId, source) {
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    const apply = player => {
+      if (next.hunt) player.hunt = next.hunt;
+      if (next.gold != null) player.gold = next.gold;
+      if (next.gems != null) player.gems = next.gems;
+      if (next.so != null) player.so = next.so;
+      if (next.stamina != null) player.stamina = next.stamina;
+      if (next.shards) player.shards = next.shards;
+      return { ok: true };
+    };
+    if (!run) {
+      apply(P);
+      persist?.();
+      return { ok: true };
+    }
+    return run({
+      commandId: commandId || (source + ':' + (P.revision || 0)),
+      source,
+      reason: 'hunt',
+      mutate: apply
+    });
+  }
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString('vi-VN');
+  }
+
+  function dayNow() {
+    return typeof today === 'function' ? today() : 0;
+  }
+
+  function cost() {
+    return (typeof HUNT === 'object' && HUNT.cost) || HUNT_COST;
+  }
+
+  function heroName(id) {
+    return DATA?.heroes?.[id]?.name || id || 'Kẻ Mất Ngủ';
+  }
+
+  function adoptDay() {
+    const opened = prepareHuntDay(P, { day: dayNow() });
+    if (opened.ok && opened.hunt) {
+      P.hunt = opened.hunt;
+      if (opened.refreshed) persist?.();
+    }
+    return P.hunt;
+  }
+
+  function deliver(result) {
+    (result.toasts || []).forEach(t => toast?.(t));
+    if (result.toast && !(result.toasts || []).includes(result.toast)) toast?.(result.toast);
+    (result.mails || []).forEach(m => sendMail?.(m.from || 'Đội Săn Boss', m.title, m.body, { gold: m.gold || 0 }));
+    (result.journals || []).forEach(line => addJournal?.(line));
+    if (result.chat) chatSys?.(result.chat);
+  }
+
+  function battleSnapshot() {
+    const foes = (typeof S === 'object' && Array.isArray(S.foes)) ? S.foes : [];
+    const boss = foes.find(f => f.id === 'huntboss');
+    if (!boss) return null;
+    return {
+      dmg: Math.max(0, (boss.hpMax || 0) - Math.max(0, boss.hp || 0)),
+      killed: (boss.hp || 0) <= 0,
+      addsDown: ['add1', 'add2'].every(id => {
+        const x = foes.find(f => f.id === id);
+        return !!x && x.hp <= 0;
+      }),
+      hpMax: boss.hpMax || 0
+    };
+  }
+
+  function honVietSelect(id) {
+    const result = prepareSelectContract(P, { id, day: dayNow() });
+    if (!result.ok) {
+      toast?.(result.message);
+      return result;
+    }
+    if (commitHunt(result, 'hunt.contract:' + id + ':' + dayNow(), 'hunt.contract').ok) {
+      renderHunt();
+    }
+    return result;
+  }
+
+  function honVietStart() {
+    if (typeof refreshStamina === 'function') refreshStamina();
+    const result = prepareHuntStart(P, {
+      day: dayNow(),
+      stamina: P.stamina,
+      chapters: P.clearedChapters
+    });
+    if (!result.ok) {
+      toast?.(result.message);
+      return result;
+    }
+    if (!commitHunt(result, 'hunt.start:' + dayNow() + ':' + (P.hunt?.attempts || 0), 'hunt.start').ok) {
+      return result;
+    }
+    questProgress?.('hunt', 1);
+    refreshResbar?.();
+    if (typeof DATA === 'object') DATA.encounters.__hunt = result.encounter;
+    if (typeof ST === 'object') {
+      ST.mode = 'hunt';
+      ST.huntTurns = 0;
+    }
+    try { if (typeof bgmPlayer !== 'undefined' && bgmPlayer) bgmPlayer.pause(); window.HonVietAudio?.stopMusic?.(); } catch {}
+    runBattle?.('__hunt', () => {
+      huntSettle();
+      if (typeof ST === 'object') ST.mode = null;
+      navTo?.('hunt');
+    });
+    return result;
+  }
+
+  function honVietSettle(snap) {
+    const shot = snap || battleSnapshot();
+    if (!shot) return { ok: false, code: 'MISSING_SNAPSHOT' };
+    const result = prepareHuntSettle(P, {
+      day: dayNow(),
+      dmg: shot.dmg,
+      killed: shot.killed,
+      addsDown: shot.addsDown,
+      hpMax: shot.hpMax,
+      chapters: P.clearedChapters
+    });
+    if (!result.ok) return result;
+    // Owner 2026-10-25: hạ boss săn thì rơi 1 món trang bị (bảng riêng, tỉ lệ cao hơn phó bản).
+    try {
+      if (shot.killed && typeof rollHuntDrop === 'function' && typeof buildDropItem === 'function') {
+        const day = dayNow();
+        const bossId = todayBoss(day).id;
+        P.gearPity = P.gearPity || {}; P.gearDay = P.gearDay || {};
+        const key = bossId + ':' + day;
+        const hits = Number(P.gearDay[key]) || 0;
+        const roll = rollHuntDrop({ bossId, firstOfDay: hits === 0, pity: Number(P.gearPity.hunt) || 0, overCap: hits >= 1, rng: Math.random });
+        P.gearPity.hunt = roll.pity;
+        P.gearDay[key] = hits + 1;
+        const slot = ['weapon', 'armor', 'charm', 'boots'][Math.floor(Math.random() * 4)];
+        const item = buildDropItem({ uid: (Number(P.itemSeq) || 0) + 1, slot, rar: roll.rar, source: 'boss',
+          rollAffixes: typeof rollAffixes === 'function' ? rollAffixes : null });
+        if (item) { P.itemSeq = item.uid; P.inventory = P.inventory || []; P.inventory.push(item); result.gearDrop = item; }
+      }
+    } catch (_) {}
+    if (result.gearDrop && typeof itemName === 'function') {
+      result.toasts = result.toasts || [];
+      result.toasts.push('🎁 Rơi trang bị: ' + itemName(result.gearDrop) + ' (' + String(result.gearDrop.rar).toUpperCase() + ')');
+      // Owner 2026-11-04: do hiem tu boss -> chu chay + loa he thong
+      try {
+        const rr = String(result.gearDrop.rar || '').toLowerCase();
+        if (rr === 'ss' || rr === 'ssr') {
+          const bz = typeof todayBoss === 'function' ? todayBoss(dayNow()) : null;
+          window.HV_MARQUEE?.announce('boss_drop', { item: itemName(result.gearDrop), boss: (bz && (bz.name || bz.title)) || 'Boss Săn', rarity: rr === 'ssr' ? 'legend' : 'epic' });
+        }
+      } catch (_) {}
+    }
+    if (commitHunt(result, 'hunt.settle:' + dayNow() + ':' + (shot.dmg || 0), 'hunt.settle').ok) {
+      deliver(result);
+      refreshResbar?.();
+    }
+    return result;
+  }
+
+  // Trạng thái sheet phải sống ngoài lần render: renderLacquer() bị gọi lại
+  // (refreshStamina, chọn khế, đổi ngày...) nên nếu để trong closure thì sheet tự đóng.
+  let hvhSheetOpen = false;
+
+  function renderLacquer() {
+    if (typeof document === 'undefined' || !document.body) return;
+    // Lớp hunt-3d-runtime hoist #hvHuntRoot lên <body>. Vì mỗi lần render tạo root
+    // mới trong #huntBody nên bản cũ bị bỏ lại trên body -> mỗi thao tác +1 bản sao.
+    // Dọn sạch trước khi vẽ; lớp 3d sẽ hoist bản mới lên.
+    document.querySelectorAll('#hvHuntRoot').forEach(el => el.remove());
+    const screen = document.getElementById('huntScreen');
+    const body = document.getElementById('huntBody');
+    if (!body) return;
+    screen?.classList.add('hv-hunt-live');
+    adoptDay();
+    const day = dayNow();
+    const bz = todayBoss(day);
+    const hunt = P.hunt || emptyHunt();
+    const attempts = hunt.attempts ?? HUNT_ATTEMPTS_PER_DAY;
+    const perDay = HUNT_ATTEMPTS_PER_DAY;
+    const locked = attempts < perDay;
+    const marks = huntMarkCount(hunt, bz.id);
+    const best = Number((hunt.best && hunt.best[bz.id]) || 0);
+    const hp = huntBossHp(P.clearedChapters);
+    const dropName = heroName(bz.drop);
+    const KH_NAMES = { break_core: 'Phá Lõi', clean_field: 'Quét Tinh', finisher: 'Đoạt Mệnh' };
+    const contracts = HUNT_CONTRACT_IDS.map((id, i) => {
+      const c = HUNT_CONTRACTS[id];
+      const on = hunt.contract === id;
+      const block = locked && !on;
+      const shortKhe = KH_NAMES[id] || c.name;
+      return `<button type="button" class="hvh-khe-btn hvh-k${i + 1}${on ? ' is-on' : ''}" data-hunt-contract="${id}" ${block ? 'disabled' : ''} aria-pressed="${on ? 'true' : 'false'}">
+        <b>${shortKhe}</b>
+        <small>+${c.marks} ấn</small>
+        <em>${on ? 'Đang chọn' : 'Chọn khế'}</em>
+      </button>`;
+    }).join('');
+    const contractsFull = HUNT_CONTRACT_IDS.map(id => {
+      const c = HUNT_CONTRACTS[id];
+      const on = hunt.contract === id;
+      const block = locked && !on;
+      return `<article class="hv-hunt-card${on ? ' is-on' : ''}">
+        <b>${c.name} · +${c.marks} ấn</b>
+        <small>${c.desc}</small>
+        <span>${c.reward}</span>
+        <button type="button" data-hunt-contract="${id}" ${block ? 'disabled' : ''}>${on ? 'Đang chọn khế này' : 'Chọn khế này'}</button>
+      </article>`;
+    }).join('');
+    const miles = HUNT_MARK_KEYS.map(k => {
+      const r = HUNT_MARK_MILESTONES[k];
+      const on = marks >= k;
+      return `<span class="hvh-mile${on ? ' is-on' : ''}" data-hunt-mile="${k}"><em>${k} ấn</em> ${r.label}${on ? ' · đã đạt' : ''}</span>`;
+    }).join('');
+    const canGo = attempts > 0 && !!hunt.contract;
+    // Mẫu 3 (owner chốt 09/11): nút, khung, icon VẼ SẴN trong ảnh gpt_image
+    // (assets/ui/hunt/hunt-full.webp, 941x1672). Ở đây chỉ đặt chữ + vùng bấm
+    // trong suốt lên đúng toạ độ đo trên ảnh — giống Hành Tẩu.
+    body.innerHTML = `
+      <div id="hvHuntRoot" data-testid="hv-hunt" data-hunt-boss-id="${bz.id}">
+        <div class="hvh-bg" aria-hidden="true"></div>
+        <div class="hvh-stage">
+          <button type="button" class="hvh-back" data-hunt-back aria-label="Về Thành Chính"></button>
+          <span class="hvh-plaque">Săn Boss</span>
+          <span class="hvh-chip-gold"><b data-hunt-gold>${fmt(P.gold)}</b></span>
+
+          <section class="hvh-boss">
+            <div class="hvh-bossname" data-hunt-boss>${bz.name}</div>
+            <div class="hvh-kicker"><span data-hunt-title>Sổ Săn Đêm</span> · ${perDay} lượt/ngày</div>
+          </section>
+
+          <div class="hvh-stat hvh-s1"><span>Kỷ lục</span><b data-hunt-best>${fmt(best)}</b></div>
+          <div class="hvh-stat hvh-s2"><span>Săn Ấn</span><b data-hunt-marks>${fmt(marks)}</b></div>
+          <div class="hvh-stat hvh-s3"><span>Lượt săn</span><b data-hunt-attempts>${attempts}/${perDay}</b></div>
+
+          <div class="hvh-khe" data-hunt-contracts>${contracts}</div>
+
+          <button type="button" class="hvh-info" data-hunt-open-sheet aria-label="Sổ: khế săn và mốc ấn"></button>
+          <button type="button" class="hvh-go" data-hunt-go ${canGo ? '' : 'disabled'}>
+            <span>${canGo ? 'Vào săn · ' + cost() + ' nộ' : 'Chọn khế để săn'}</span>
+          </button>
+        </div>
+
+        <div class="hvh-sheet" data-hunt-sheet${hvhSheetOpen ? '' : ' hidden'}>
+          <div class="hvh-sheet-panel">
+            <button type="button" class="hvh-sheet-x" data-hunt-sheet-x aria-label="Đóng"></button>
+            <h2>Khế săn &amp; mốc ấn</h2>
+            <p class="hvh-desc">${bz.desc}<br>
+              Máu <b data-hunt-hp>${fmt(hp)}</b> · giới hạn ${HUNT_TURN_LIMIT} lượt — gây bao nhiêu tính bấy nhiêu.<br>
+              Vàng theo sát thương · mỗi 6000 ST = 1 mảnh <b>${dropName}</b> · hạ gục +40 ngọc.
+              ${hunt.contractDone ? '<br><b>Khế hôm nay đã xong.</b>' : ''}
+            </p>
+            <span class="hvh-sub">Mốc săn ấn</span>
+            <div class="hvh-miles" data-hunt-miles>${miles}</div>
+            <span class="hvh-sub">Khế săn</span>
+            <div class="hvh-khe-full">${contractsFull}</div>
+          </div>
+        </div>
+      </div>`;
+    const root = body.querySelector('#hvHuntRoot');
+    const sheet = root?.querySelector('[data-hunt-sheet]');
+    const setSheet = open => { hvhSheetOpen = !!open; if (sheet) sheet.hidden = !hvhSheetOpen; };
+    body.querySelector('[data-hunt-back]')?.addEventListener('click', () => navTo?.('hub'));
+    body.querySelector('[data-hunt-open-sheet]')?.addEventListener('click', () => setSheet(true));
+    body.querySelector('[data-hunt-sheet-x]')?.addEventListener('click', () => setSheet(false));
+    sheet?.addEventListener('click', ev => { if (ev.target === sheet) setSheet(false); });
+    body.querySelectorAll('[data-hunt-contract]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        honVietSelect(btn.dataset.huntContract);
+        setSheet(false);
+        // Phải gọi renderHunt() (không phải renderLacquer) để lớp hunt-3d hoist root
+        // lên <body>; gọi thẳng renderLacquer sẽ để root nằm trong #huntBody cao 0px.
+        renderHunt();
+      });
+    });
+    body.querySelector('[data-hunt-go]')?.addEventListener('click', () => honVietStart());
+  }
+
+  const baseMake = typeof makeCombatant === 'function' ? makeCombatant : null;
+  if (baseMake) {
+    makeCombatant = function honVietMakeCombatant(def, side, isHero) {
+      const unit = baseMake(def, side, isHero);
+      if (def && def.huntForm) {
+        unit.huntForm = def.huntForm;
+        unit.huntScale = Number(def.huntScale) || 1;
+      }
+      if (def && Number.isInteger(def.slot)) unit.slot = def.slot;
+      return unit;
+    };
+  }
+
+  const baseEnsure = typeof ensureHunt === 'function' ? ensureHunt : null;
+  ensureHunt = function honVietEnsureHunt() {
+    adoptDay();
+    if (!P.hunt && baseEnsure) return baseEnsure();
+  };
+
+  const baseRender = typeof renderHunt === 'function' ? renderHunt : null;
+  renderHunt = function honVietRenderHunt() {
+    if (typeof refreshStamina === 'function') refreshStamina();
+    renderLacquer();
+    if (!document.getElementById('hvHuntRoot') && baseRender) baseRender();
+  };
+
+  const baseSelect = typeof selectHuntContract === 'function' ? selectHuntContract : null;
+  selectHuntContract = function honVietSelectHuntContract(id) {
+    const result = honVietSelect(id);
+    if (!result.ok && baseSelect) return baseSelect(id);
+    return result;
+  };
+
+  const baseStart = typeof startHunt === 'function' ? startHunt : null;
+  startHunt = function honVietStartHunt() {
+    const result = honVietStart();
+    if (!result.ok && result.code !== 'NO_CONTRACT' && result.code !== 'NO_ATTEMPTS' && result.code !== 'INSUFFICIENT_STAMINA' && baseStart) {
+      return baseStart();
+    }
+    return result;
+  };
+
+  const baseSettle = typeof huntSettle === 'function' ? huntSettle : null;
+  huntSettle = function honVietHuntSettle() {
+    const result = honVietSettle();
+    if ((!result || !result.ok) && baseSettle) return baseSettle();
+    return result;
+  };
+
+  window.HonVietHunt = {
+    render: renderHunt,
+    select: honVietSelect,
+    start: honVietStart,
+    settle: honVietSettle,
+    applySettle(snap) {
+      return honVietSettle(snap);
+    }
+  };
+})();
+
+})();</script>

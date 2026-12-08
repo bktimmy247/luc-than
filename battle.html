@@ -3332,6 +3332,15 @@ function mixedStatView(unit,combat){
         console.warn("Không đọc được cấu hình trận dự phòng từ sessionStorage.", error);
       }
     }
+    try {
+      const huntCfg = sessionStorage.getItem("hvHuntBattleConfig");
+      if (huntCfg && (sessionId || params.get("battleId") === "__hunt")) {
+        const parsed = JSON.parse(huntCfg);
+        if (parsed && parsed.battleId === "__hunt") return parsed;
+      }
+    } catch (error) {
+      console.warn("Không đọc được cấu hình săn boss.", error);
+    }
     console.warn("Không tìm thấy cấu hình trận tích hợp; dùng đội hình mặc định.");
     return {};
   })();
@@ -5075,10 +5084,12 @@ function drawSplusToken(context, unit, time) {
   state.tacticalMemory.snapshot=Core.tacticalMemorySnapshot(state.tacticalMemory.profile);
 
   function updateRoundDisplay(round=state.round){
-    const shown=Math.max(1,Math.min(15,Number(round)||1));
-    if(dom.roundLabel)dom.roundLabel.textContent=`HIỆP ${String(shown).padStart(2,"0")}/15`;
+    const hunt=String(EMBED_CONFIG.battleId||"")==="__hunt"||(Array.isArray(units)&&units.some(u=>u&&(u.huntForm||u.sourceId==="huntboss")));
+    const cap=hunt?60:15;
+    const shown=Math.max(1,Math.min(cap,Number(round)||1));
+    if(dom.roundLabel)dom.roundLabel.textContent=`HIỆP ${String(shown).padStart(2,"0")}/${String(cap).padStart(2,"0")}`;
     const display=document.getElementById("roundDisplay");
-    if(display)display.dataset.danger=shown>=13?"true":"false";
+    if(display)display.dataset.danger=shown>=cap-8?"true":"false";
   }
 
   function playerHeroesBySlot(){
@@ -6242,7 +6253,7 @@ function settleLegacyStatusRemoval(target,types,{combat,count=Infinity,managedPo
     return target ? [target] : [];
   }
 
-  function queueChargeEffect(actor, action) {
+  function queueChargeEffect(actor, action) { if (typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor)) return;
     if (!actor || REDUCED_MOTION) return;
     const duration = action === "ultimate" ? 820 : action === "skill" ? 560 : 320;
     combatEffects.push({
@@ -6320,7 +6331,7 @@ function settleLegacyStatusRemoval(target,types,{combat,count=Infinity,managedPo
     return ultimate ? "meteorPunch" : "punch";
   }
 
-  function queueWeaponAnticipation(actor, action) {
+  function queueWeaponAnticipation(actor, action) { if (typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor)) return;
     if (!actor || REDUCED_MOTION) return;
     combatEffects.push({
       kind: actor.weapon === "bow" ? "bowDraw" : actor.weapon === "staff" ? "spellRune" : actor.weapon === "fan" ? "petalHalo" : actor.weapon === "shield" ? "guardBrace" : actor.weapon === "sword" ? "bladeGlint" : "fistCharge",
@@ -6334,7 +6345,7 @@ function settleLegacyStatusRemoval(target,types,{combat,count=Infinity,managedPo
     // Cast SFX is dispatched exactly once by playActionSound, not again on projectile release.
   }
 
-  async function launchWeaponEffect(actor, target, action, battleId) {
+  async function launchWeaponEffect(actor, target, action, battleId) { if (typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor)) { playReleaseSound(actor); return sleep(TIMING.meleeRelease, battleId); }
     const phase = actor._commonVfxPhase;
     const ranged = actor.weapon === "bow" || actor.weapon === "staff" || actor.weapon === "fan";
     const start = { x: actor.x, y: actor.y - 102 };
@@ -9782,6 +9793,15 @@ window.__HV_BACH_DIEN_QA={
   }
 
   function drawUnit(context, unit, time) {
+    /*hv-hunt-draw*/
+    if (unit && typeof honVietDrawHuntUnit === "function") {
+      const huntForm = unit.huntForm || (typeof honVietInferHuntForm === "function" ? honVietInferHuntForm(unit) : null);
+      if (huntForm) {
+        unit.huntForm = huntForm;
+        honVietDrawHuntUnit(context, unit, time, { drawHud: drawUnitHud, reducedMotion: REDUCED_MOTION, target: unit.actionTarget || null, aoe: !!unit.actionAoe, units });
+        return;
+      }
+    }
     if(unit.kitVersion==='splus42-v2')return drawSplusToken(context,unit,time);
     const alive = unit.hp > 0;
     const defeat = alive ? { visible: true, fallProgress: 0, alpha: 1 } : defeatState(unit, time);

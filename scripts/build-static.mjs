@@ -275,7 +275,19 @@ await import('./summon-runtime-v1.mjs');
 // unimported (tests read/execute it); source index.html unchanged.
 installFoldedFragment(root, { fragment: 'arena-runtime-v1-head.html', id: 'hv-arena-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'arena-runtime-v1-body.html', id: 'hv-arena-js', at: 'body' });
-await import('./hunt-runtime-v1.mjs');
+// S6-fold: hunt-runtime-v1.mjs folded (embedder lane). Head style hv-hunt-css (hunt-screen.css),
+// body script hv-hunt-js (hunt-run.mjs domain + hunt-runtime.js), and battle head script
+// hv-hunt-battle-js (hunt-battle-visual.js) committed as fragments installed HERE at the old
+// chain position. The replaceOnce game-logic edits (index objective/huntForm/enemy-name/url/
+// storage; battle embed-fallback/round-hud/drawUnit/hunt-draw-hook/fx-guards) pre-applied to
+// source index.html + battle.html; round-cap core-module guards preserved in the kept owner.
+// Owner KEPT UNCHANGED + unimported (3 tests read it). Drift rule: src/domain/hunt/hunt-run.mjs /
+// src/ui/hunt-runtime.js / hunt-screen.css / hunt-battle-visual.js change -> refresh fragments.
+// This fold introduces the makeCombatant huntForm/progression region that roster-enemies-size
+// (519) edits -> prerequisite for the roster-group unblock.
+installFoldedFragment(root, { fragment: 'hunt-runtime-v1-head.html', id: 'hv-hunt-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'hunt-runtime-v1-body.html', id: 'hv-hunt-js', at: 'body' });
+installFoldedFragment(root, { file: 'battle.html', fragment: 'hunt-runtime-v1-battle-head.html', id: 'hv-hunt-battle-js', at: 'head' });
 // S6-coupled: festival-runtime-v1.mjs folded — exact injected output committed as fragment(s)
 // in src/ui/folded/ and installed here at the old chain position. Owner file kept
 // unimported (tests read/execute it); source index.html unchanged.

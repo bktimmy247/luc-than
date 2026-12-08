@@ -6544,6 +6544,8 @@ requestAnimationFrame(renderLoop);
       stars: combatant.stars||heroStars(sourceId)||1,
       rarity: combatRarityValue(definition.rarity),
       progression: heroBattleProgression(sourceId),
+      huntForm: combatant.huntForm || null,
+      huntScale: Number(combatant.huntScale) || 1,
       ...mapSkill({...combatant,skill:combatant.skill||definition.skill||null,ultimate:combatant.ultimate||definition.ultimate||null})
     };
   }
@@ -6587,7 +6589,8 @@ requestAnimationFrame(renderLoop);
        boss/priority/ritual rules stay available only to their dedicated
        modes, never on the campaign path. */
     if(ST.mode==='campaign') return {type:'challenge',maxRounds:15};
-    if(/^ch\d+_boss/.test(battleId)||battleId==='__hunt'||battleId==='__guildboss')return {type:'priority',targetId:enemyLead,maxRounds:6};
+    if(battleId==='__hunt')return {type:'eliminate',maxRounds:60};
+    if(/^ch\d+_boss/.test(battleId)||battleId==='__guildboss')return {type:'priority',targetId:enemyLead,maxRounds:6};
     if(battleId==='__tower')return {type:'survive',maxRounds:5};
     if(battleId==='__pve')return {type:'ritual',required:8,maxRounds:6};
     if(battleId==='__challenge')return {type:'challenge',maxRounds:15};
@@ -6690,7 +6693,7 @@ function integratedConfig(sessionId, battleId) {
       chapterTitle: "Hồn Việt · Giang Hồ",
       battleTitle: roster12Mode ? "Kiểm thử 12 tướng Hồn Việt" : title,
       playerTeamName: "Hồn Việt",
-      enemyTeamName: "Tà Phái",
+      enemyTeamName: battleId==='__hunt' ? ((typeof todayBoss==='function'?todayBoss(typeof today==='function'?today():0).name:null)||'Săn Boss') : "Tà Phái",
       location: "Giang Hồ • Chiến tuyến 2,5D",
       locationSubtitle: "Đội hình Giang Hồ, nhịp chiến đấu Hồn Việt",
       rewardPreview,
@@ -6751,6 +6754,9 @@ function integratedConfig(sessionId, battleId) {
     try { sessionStorage.setItem(`hvBattleConfig:${sessionId}`, serializedBattleConfig); } catch (error) {
       console.warn("Không lưu được cấu hình trận dự phòng vào sessionStorage.", error);
     }
+    if (battleId === "__hunt") {
+      try { sessionStorage.setItem("hvHuntBattleConfig", serializedBattleConfig); } catch (_) {}
+    }
     try {
       sessionStorage.setItem("hvBattleHostLease", JSON.stringify({
         sessionId, battleId, mode: ST.mode || "campaign",
@@ -6773,7 +6779,7 @@ function integratedConfig(sessionId, battleId) {
       sessionStorage.setItem("hvQaQuery", qaQuery);
     } catch (_) {}
     const fixtureSuffix = pageParams.get("qaCombatFixture") === "l05a" ? "&qaCombatFixture=l05a" : "";
-    const url = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&autostart=1&v=3175${qaSuffix}${fixtureSuffix}`;
+    const url = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&autostart=1&v=3175${qaSuffix}${fixtureSuffix}${battleId==='__hunt'?'&battleId=__hunt&vHunt=2':''}`;
     // Grok/iOS preview is itself an iframe; a nested battle iframe stays blank.
     // Open combat as the preview document so the player actually sees the fight.
     if (window.parent !== window) {

@@ -146,8 +146,10 @@ test('the actual procedural skeleton matches stature and ground after any author
     context.strokeStyle = "#2b2520";
     return context.strokeStyle;
   }`;
-  const input = fixture.slice(0, fixture.indexOf('  function drawUnit(')) + drawUnit + '\n' + unrelated +
-    '\nfunction huntHook(unit) { if (unit && typeof honVietDrawHuntUnit === "function") { } }';
+  // Post hunt-runtime fold (135): source drawUnit already contains the real honVietDrawHuntUnit
+  // dispatch, so the synthetic huntHook stand-in is removed (it would duplicate the roster
+  // hunt-inferencer anchor). patchRosterBattle now edits the real dispatch; stature asserts unchanged.
+  const input = fixture.slice(0, fixture.indexOf('  function drawUnit(')) + drawUnit + '\n' + unrelated;
   const patched = patchRosterBattle(input, {});
   for (const correction of [.5, 1, 2]) for (const viewportScale of [.34, .74]) for (const team of ['player', 'enemy']) {
     const unit = { sourceId: 'thay_mo', id: 'fallback', team, hp: 100, x: 700, y: 520,
