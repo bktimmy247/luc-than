@@ -144,3 +144,6 @@ detailed log of attempts/evidence. This file is the single source of truth for f
 ## blocked by afk-chest-runtime-v1 (121) + transaction. Next foldable candidates: afk-chest-runtime-v1
 ## (121, dry-run first; unlocks player-progress) and result-screen-contract trio battle.html half
 ## (step 6, independently foldable). Re-audit each with dry-run-owner.mjs before folding.
+## S6-deeper-9 addendum: afk-chest-runtime-v1 (121) dry-run PASSES (all anchors apply to source) ->
+## directly foldable; apply the head-fragment hybrid for any </head> style insertion (chain-order),
+## then full gate. Folding it produces the campaign-view.mjs:85 stageIndex anchor player-progress needs.
