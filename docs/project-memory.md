@@ -2082,3 +2082,40 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   assertions will need migration to the ky-van-detail-layout fragment when host fold lands.
   Router prepared: C:/lt/s6-core-gate/fold-ky-van-source.mjs (battle+host split, head-style capture,
   campaign assets -> source); dry-run currently fails at host anchor (expected, blocker above).
+
+
+## S6 core chain pass 10 (2026-12-08, hunt-runtime fold — roster unblock step 1)
+
+- **hunt-runtime-v1** embedder fold LANDED (135/179) — SHA 979af61e. Chain ~278. Head style
+  hv-hunt-css (hunt-screen.css, 8751 B) + body script hv-hunt-js (hunt-run.mjs + hunt-runtime.js,
+  28191 B) + battle head script hv-hunt-battle-js (hunt-battle-visual.js, 49737 B) -> fragments
+  installed at 278. replaceOnce game-logic edits pre-applied to source index.html (objective,
+  makeCombatant huntForm/huntScale, enemy-name day guard, hunt URL, hunt storage) + battle.html
+  (embed fallback, round-hud 60-cap, drawUnit honVietDrawHuntUnit dispatch, hunt draw hook units,
+  3 honVietHuntSkipFx fx guards). Dry-run applied ALL edits (no skips). TEST MIGRATION:
+  generated-hero-stature removes synthetic huntHook (real dispatch now in source drawUnit).
+  Gate: dist BYTE-IDENTICAL 3397/3397; guardrails x2 38/38; npm test 0 NEW; mojibake flat.
+  Owner kept (3 tests read it). Drift: hunt-run.mjs/hunt-runtime.js/hunt-screen.css/
+  hunt-battle-visual.js -> refresh fragments.
+
+- **ROSTER UNBLOCK PROGRESS**: hunt-runtime introduced the makeCombatant huntForm/progression
+  region into source index.html — the prerequisite roster-enemies-size-v1 (519) edits.
+  REMAINING UNBLOCK SEQUENCE (mapped precisely):
+  1. roster-enemies-size-v1 (519) multi-target fold: poseRegistration data (sharp pixel analysis
+     of assets/battle-runtime/embedded-{05..10}.webp) must be SERIALIZED into source battle.html
+     (ROSTER_POSE_REGISTRATION literal via patchRosterBattle) + specs literal. Routing verified:
+     SOURCE index.html anchors = makeCombatant/rosterRuntime embed, sourceHeroId, progression,
+     huntForm (now present post-hunt-fold), level, stars, identity (patchRosterEnemySlots);
+     AFK-CHEST FRAGMENT anchors = enemies encounter.map, dedup filter (archetype inferArchetype),
+     preparationSpriteFor Object.assign(specs), drawCampaignFarm ambient, ctx.drawImage monster.
+     patchRosterBattle (drawGeneratedHero replace + drawUnit normalize + hunt inferencer) -> source
+     battle.html. Owner executed by tests (generated-hero-stature patchRosterBattle) -> KEPT.
+  2. THEN roster heroes ky-van(562)/tieu-phong(564)/tich-dao/hong-thuong/co-nuong/be-an(611):
+     host scene edits (preparationSpriteFor/frameAt Object.assign) -> afk-chest fragment IN CHAIN
+     ORDER (roster-enemies specs first, then each hero); CHARACTER_MANIFEST/hero-stats/roster-array
+     growth -> source index.html; head style -> fragment. ky-van router prepared
+     (fold-ky-van-source.mjs) but must route scene edits to fragment, not source index.html.
+  3. authored-hero-install (613) inserts its scene Object.assign LAST -> can STAY IN-CHAIN (order
+     preserved relative to pre-applied roster edits); no need to fold it to unblock roster.
+  Byte-order rule: pre-applying a later scene editor before an earlier still-in-chain one reverses
+  the Object.assign sequence before preparationSpriteFor -> drift. Fold in strict chain order.
