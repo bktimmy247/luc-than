@@ -271,7 +271,15 @@ await import('./hunt-runtime-v1.mjs');
 // unimported (tests read/execute it); source index.html unchanged.
 installFoldedFragment(root, { fragment: 'festival-runtime-v1-head.html', id: 'hv-festival-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'festival-runtime-v1-body.html', id: 'hv-festival-js', at: 'body' });
-await import('./daily-runtime-v1.mjs');
+// S6-fold: daily-runtime-v1.mjs folded. Its definition-owner source edits (HonVietDailyQuests
+// lookup wraps in questProgress/weeklyProgress consumers + HV_DAILY_DEFINITION_OWNER_V1 marker)
+// are pre-applied to source index.html; the lacquer-screen css + domain/runtime embeds install
+// here as committed fragments at the old chain position (after festival, before forge-hall).
+// Owner file KEPT unimported: tests/daily-run.test.mjs reads it + src/ui/daily-runtime.js,
+// src/ui/daily-screen.css, src/domain/daily/daily-run.mjs, src/domain/economy/balance.mjs directly.
+// Drift rule: if any of those four modules changes, regenerate both fragments in the same commit.
+installFoldedFragment(root, { fragment: 'daily-runtime-v1-head.html', id: 'hv-daily-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'daily-runtime-v1-body.html', id: 'hv-daily-js', at: 'body' });
 // S6-coupled: forge-hall-v1.mjs folded — exact injected output committed as fragment(s)
 // in src/ui/folded/ and installed here at the old chain position. Owner file kept
 // unimported (tests read/execute it); source index.html unchanged.

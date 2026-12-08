@@ -1,0 +1,1239 @@
+<script id="hv-daily-js">(()=>{
+const fail = (code, message) => ({ ok: false, code, message });
+
+/** Bậc mảnh trên UI — không dùng SR/SSR. */
+const RAR_UI = Object.freeze({ b: 'B', a: 'A', s: 'S', ss: 'S+', ssr: 'S+' });
+
+/** Mảnh mở tướng lần đầu. */
+const UNLOCK_SHARDS = Object.freeze({ b: 10, a: 20, s: 30, ss: 50, ssr: 50 });
+
+/** Sao 1→6 vẫn 20 × sao hiện tại = 300 mảnh. */
+const STAR_SHARD_MULT = 20;
+
+/**
+ * Nhỏ giọt Tinh/Hoạt vào daily — AFK 15/15 + craft 10/10 chưa đủ
+ * 1 lần rèn (20) + cường (Hoạt) + 1 lần chế sò (25+25).
+ */
+const DAILY_DRIP = Object.freeze({
+  q_win: Object.freeze({ tinh: 4 }),
+  q_train: Object.freeze({ hoat: 4 }),
+  q_tower: Object.freeze({ tinh: 4 }),
+  q_hunt: Object.freeze({ hoat: 6 }),
+  q_arena: Object.freeze({ tinh: 4, hoat: 4 }),
+  q_guild: Object.freeze({ tinh: 6 }),
+  q_spin: Object.freeze({ hoat: 4 })
+});
+
+const WEEKLY_DRIP = Object.freeze({
+  w_win: Object.freeze({ tinh: 12, hoat: 12 }),
+  w_hunt: Object.freeze({ hoat: 16 }),
+  w_campaign: Object.freeze({ tinh: 16 })
+});
+
+const JOB_DRIP = Object.freeze({
+  ship_pho: Object.freeze({ tinh: 4 }),
+  trong_quan: Object.freeze({ hoat: 6 }),
+  don_kho: Object.freeze({ tinh: 10 }),
+  tuoi_cay: Object.freeze({ hoat: 6 }),
+  canh_den: Object.freeze({ tinh: 8, hoat: 8 }),
+  do_rac_mo: Object.freeze({ tinh: 6 })
+});
+
+const CHAPTER_DRIP = Object.freeze({ tinh: 20, hoat: 20 });
+
+function mergeReward(base, extra) {
+  const out = { ...(base || {}) };
+  if (!extra) return out;
+  for (const k of Object.keys(extra)) {
+    const n = Number(extra[k]);
+    if (!Number.isFinite(n) || n === 0) continue;
+    if (typeof extra[k] === 'string') out[k] = extra[k];
+    else out[k] = (Number(out[k]) || 0) + n;
+  }
+  return out;
+}
+
+function rarLabel(rar) {
+  return RAR_UI[rar] || String(rar || 'B').toUpperCase();
+}
+
+function applyDripTable(id, reward, table) {
+  return mergeReward(reward, table && table[id]);
+}
+
+
+
+
+const dailyFail = (code, message) => ({ ok: false, code, message });
+const balancedQuests = (quests, table) => Object.freeze(quests.map(q => Object.freeze({
+  ...q, reward: Object.freeze(applyDripTable(q.id, q.reward, table))
+})));
+
+const DAILY_STAM_CAP = 120;
+const DAILY_REGEN_MS = 5 * 60 * 1000;
+const DAILY_NAP_GAIN = 50;
+const DAILY_NAP_NOON = Object.freeze({ start: 11, end: 14 });
+const DAILY_NAP_EVE = Object.freeze({ start: 18, end: 21 });
+const DAILY_IDLE_CAP_H = 12;
+const DAILY_IDLE_GOLD_PER_H = 60;
+const DAILY_IDLE_EXP_PER_H = 40;
+const DAILY_IDLE_MIN_H = 0.02;
+const DAILY_IDLE_PET_MULT = 1.15;
+const DAILY_SIGNIN_SO = 1;
+const DAILY_MEO_MUN_STAM = 2;
+const DAILY_JOURNAL_MAX = 40;
+const DAILY_CLAN_XP_PER_QUEST = 5;
+const DAILY_CALENDAR_DAYS = 28;
+
+const DAILY_QUESTS = balancedQuests([
+  Object.freeze({ id: 'q_win', text: 'Thắng 3 trận', type: 'win', goal: 3, reward: Object.freeze({ gold: 200 }), pts: 15 }),
+  Object.freeze({ id: 'q_skill', text: 'Dùng chiêu chữ ký 5 lần', type: 'skill', goal: 5, reward: Object.freeze({ gold: 150 }), pts: 10 }),
+  Object.freeze({ id: 'q_idle', text: 'Nhận thưởng Ca Trực Đêm 1 lần', type: 'idle', goal: 1, reward: Object.freeze({ gems: 20 }), pts: 10 }),
+  Object.freeze({ id: 'q_train', text: 'Luyện tập 2 trận', type: 'train', goal: 2, reward: Object.freeze({ gold: 180 }), pts: 10 }),
+  Object.freeze({ id: 'q_level', text: 'Nâng cấp 1 anh hùng', type: 'level', goal: 1, reward: Object.freeze({ gold: 160 }), pts: 10 }),
+  Object.freeze({ id: 'q_summon', text: 'Chiêu mộ 1 lần', type: 'summon', goal: 1, reward: Object.freeze({ gold: 150 }), pts: 10 }),
+  Object.freeze({ id: 'q_tower', text: 'Leo Thông Thiên Tháp 1 tầng', type: 'tower', goal: 1, reward: Object.freeze({ gold: 180 }), pts: 10 }),
+  Object.freeze({ id: 'q_shop', text: 'Mua 1 món ở Hắc Thị', type: 'shop', goal: 1, reward: Object.freeze({ gold: 150 }), pts: 10 }),
+  Object.freeze({ id: 'q_arena', text: 'Khiêu chiến Đấu Trường 1 trận', type: 'arena', goal: 1, reward: Object.freeze({ gold: 200 }), pts: 10 }),
+  Object.freeze({ id: 'q_hunt', text: 'Săn Boss 1 lượt', type: 'hunt', goal: 1, reward: Object.freeze({ gold: 200 }), pts: 10 }),
+  Object.freeze({ id: 'q_hoadang', text: 'Thả 1 hoa đăng', type: 'hoadang', goal: 1, reward: Object.freeze({ gold: 150 }), pts: 10 }),
+  Object.freeze({ id: 'q_spin', text: 'Quay sò 1 lần', type: 'spin', goal: 1, reward: Object.freeze({ gold: 150 }), pts: 10 }),
+  Object.freeze({ id: 'q_craft', text: 'Rèn 1 món trang bị', type: 'craft', goal: 1, reward: Object.freeze({ gold: 120, tinh: 10, hoat: 10 }), pts: 10 }),
+  Object.freeze({ id: 'q_guild', text: 'Cống hiến Bang Hội 1 lần', type: 'guild', goal: 1, reward: Object.freeze({ gold: 180 }), pts: 10 })
+], DAILY_DRIP);
+
+const DAILY_QUEST_IDS = Object.freeze(DAILY_QUESTS.map(q => q.id));
+const DAILY_QUEST_COUNT = DAILY_QUESTS.length;
+
+const ACT_MILESTONES = Object.freeze([
+  Object.freeze({ p: 20, reward: Object.freeze({ gold: 200 }) }),
+  Object.freeze({ p: 40, reward: Object.freeze({ gems: 20 }) }),
+  Object.freeze({ p: 60, reward: Object.freeze({ gold: 400 }) }),
+  Object.freeze({ p: 80, reward: Object.freeze({ gems: 50 }) })
+]);
+
+const WEEKLY_QUESTS = balancedQuests([
+  Object.freeze({ id: 'w_win', text: 'Thắng 12 trận', type: 'win', goal: 12, pts: 25, reward: Object.freeze({ gold: 650 }) }),
+  Object.freeze({ id: 'w_rogue', text: 'Vượt 6 tầng Hành Tẩu', type: 'rogue', goal: 6, pts: 30, reward: Object.freeze({ gems: 45 }) }),
+  Object.freeze({ id: 'w_hunt', text: 'Săn Boss 4 lượt', type: 'hunt', goal: 4, pts: 20, reward: Object.freeze({ gold: 500 }) }),
+  Object.freeze({ id: 'w_build', text: 'Đổi build trước trận 3 lần', type: 'build', goal: 3, pts: 15, reward: Object.freeze({ gold: 360 }) }),
+  Object.freeze({ id: 'w_campaign', text: 'Hoàn thành 3 chương/trận chiến dịch', type: 'campaign', goal: 3, pts: 20, reward: Object.freeze({ gems: 30 }) })
+], WEEKLY_DRIP);
+
+const WEEKLY_QUEST_IDS = Object.freeze(WEEKLY_QUESTS.map(q => q.id));
+const WEEKLY_QUEST_COUNT = WEEKLY_QUESTS.length;
+
+const WEEKLY_MILESTONES = Object.freeze([
+  Object.freeze({ p: 25, reward: Object.freeze({ gold: 500 }) }),
+  Object.freeze({ p: 50, reward: Object.freeze({ gems: 40 }) }),
+  Object.freeze({ p: 75, reward: Object.freeze({ gold: 900 }) }),
+  Object.freeze({ p: 100, reward: Object.freeze({ gems: 90 }) })
+]);
+
+const DAILY_JOURNAL_TPL = Object.freeze({
+  ong_hang_pho: Object.freeze([
+    'Ông Phở hầm một nồi xuyên đêm. Sáng ra, nước dùng thơm cả khu phố.',
+    'Có kẻ khóc bên gánh phở đêm. Ông múc thêm một vá, không lấy tiền.'
+  ]),
+  ong_chu_wifi: Object.freeze([
+    'Chú Wifi ngồi canh cột sóng cả ca. Cả đội không ai bị rớt mạng giữa mơ.',
+    'Đường truyền đêm nay mượt lạ. Chắc chú lại thức.'
+  ]),
+  meo_9_deadline: Object.freeze([
+    'Con Mèo 9 chạy hết chín việc trước bình minh. Rồi lăn ra thở.',
+    'Nghe tiếng gõ phím suốt đêm. Mèo lại đua deadline của ai đó.'
+  ]),
+  ky_lan_ca_phe: Object.freeze([
+    'Kỳ Lân khuấy cà phê tới sáng, canh cho cả đội đừng chìm vào giấc.',
+    'Mùi espresso lởn vởn cả ca trực. Ai đó nhờ vậy mà tỉnh.'
+  ]),
+  _default: Object.freeze([
+    'Một đêm trực yên. Giang Hồ bớt tối đi một chút.',
+    'Ca đêm trôi qua. Ai đó ngoài kia ngủ ngon hơn nhờ đội mình.'
+  ])
+});
+
+const LIVE_DAILY = Object.freeze({
+  stamCap: DAILY_STAM_CAP,
+  regenMs: DAILY_REGEN_MS,
+  napGain: DAILY_NAP_GAIN,
+  idleCapH: DAILY_IDLE_CAP_H,
+  idleGoldPerH: DAILY_IDLE_GOLD_PER_H,
+  idleExpPerH: DAILY_IDLE_EXP_PER_H,
+  questCount: DAILY_QUEST_COUNT,
+  journalMax: DAILY_JOURNAL_MAX,
+  act: Object.freeze(ACT_MILESTONES.map(m => m.p)),
+  weekly: Object.freeze(WEEKLY_MILESTONES.map(m => m.p))
+});
+
+const LICH_LUYEN_SPOKES = Object.freeze([
+  Object.freeze({ key: 'campaign', label: 'Qua Ải', sub: 'Trảm Tướng', go: 'campaign', ch: 0, angle: 0, icon: 'campaign' }),
+  Object.freeze({ key: 'train', label: 'Giáo Trường', sub: 'Luyện Tâm', go: 'train', ch: 0, angle: 33, icon: 'train' }),
+  Object.freeze({ key: 'tower', label: 'Thông Thiên Tháp', sub: 'Bảo Vệ', go: 'tower', ch: 1, angle: 65, icon: 'tower' }),
+  Object.freeze({ key: 'hold', label: 'Trì Thủ Phố Đêm', sub: 'Sắp mở', go: null, ch: 99, angle: 98, icon: 'hold' }),
+  Object.freeze({ key: 'arena', label: 'Đấu Trường', sub: 'Đoạt Kỳ', go: 'arena', ch: 3, angle: 131, icon: 'arena' }),
+  Object.freeze({ key: 'expedition', label: 'Hành Tẩu', sub: 'Khám Phá', go: 'expedition', ch: 2, angle: 164, icon: 'expedition' }),
+  Object.freeze({ key: 'forgegate', label: 'Lò Ải Thiên Công', sub: 'Sắp mở', go: null, ch: 99, angle: 196, icon: 'forgegate' }),
+  Object.freeze({ key: 'hunt', label: 'Săn Boss', sub: 'Bí Mật', go: 'hunt', ch: 3, angle: 229, icon: 'hunt' }),
+  Object.freeze({ key: 'abyss', label: 'Vực Sâu Tiềm Long', sub: 'Sắp mở', go: null, ch: 99, angle: 262, icon: 'abyss' }),
+  Object.freeze({ key: 'palace', label: 'Vận Cơ Thiên Cung', sub: 'Sắp mở', go: null, ch: 99, angle: 295, icon: 'palace' }),
+  Object.freeze({ key: 'drill', label: 'Chỉnh Lý Liệt Binh', sub: 'Sắp mở', go: null, ch: 99, angle: 327, icon: 'drill' })
+]);
+
+const LICH_LUYEN_SPOKE_COUNT = LICH_LUYEN_SPOKES.length;
+const LICH_LUYEN_KEYS = Object.freeze(LICH_LUYEN_SPOKES.map(s => s.key));
+
+function lichSpokeLocked(spoke, clearedCount = 0) {
+  if (!spoke || spoke.go == null) return true;
+  return asInt(clearedCount, 0) < asInt(spoke.ch, 0);
+}
+
+function prepareLichEnter(player, key) {
+  const spoke = LICH_LUYEN_SPOKES.find(s => s.key === key);
+  if (!spoke) return dailyFail('UNKNOWN_GATE', 'Cổng ải này không có trên bánh xe.');
+  const n = Array.isArray(player?.clearedChapters) ? player.clearedChapters.length : 0;
+  if (lichSpokeLocked(spoke, n)) {
+    const need = asInt(spoke.ch, 1);
+    const msg = spoke.go == null
+      ? ('🔒 ' + spoke.label + ' — sắp mở.')
+      : ('🔒 ' + spoke.label + ' mở sau khi vượt ' + need + ' chương.');
+    return dailyFail('LOCKED', msg);
+  }
+  return {
+    ok: true,
+    spoke,
+    go: spoke.go,
+    clearedChapters: Array.isArray(player?.clearedChapters) ? player.clearedChapters.slice() : []
+  };
+}
+
+function asInt(value, fallback = 0) {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function dailyDayIndex(now = Date.now(), tzOffsetMin = new Date().getTimezoneOffset()) {
+  return Math.floor((Number(now) - asInt(tzOffsetMin, 0) * 60000) / 86400000);
+}
+
+function weeklyWeekIndex(day) {
+  return Math.floor(asInt(day, 0) / 7);
+}
+
+function signInReward(n) {
+  const day = asInt(n, 0);
+  if (day % 28 === 0) return { gems: 120, label: '💎 120' };
+  if (day % 14 === 0) return { gems: 60, label: '💎 60' };
+  if (day % 7 === 0) return { gems: 30, label: '💎 30' };
+  return { gold: 120, label: '🪙 120' };
+}
+
+function napWindowOpen(which, hour) {
+  const h = asInt(hour, -1);
+  if (which === 'noon') return h >= DAILY_NAP_NOON.start && h < DAILY_NAP_NOON.end;
+  if (which === 'eve') return h >= DAILY_NAP_EVE.start && h < DAILY_NAP_EVE.end;
+  return false;
+}
+
+function rollQuests() {
+  return DAILY_QUESTS.map(q => ({ id: q.id, progress: 0, claimed: false }));
+}
+
+function weeklyQuestState() {
+  return WEEKLY_QUESTS.map(q => ({ id: q.id, progress: 0, claimed: false }));
+}
+
+function emptyDaily() {
+  return {
+    dayIndex: -1,
+    lastLoginDay: -1,
+    signInDay: 0,
+    signInClaimedDay: -1,
+    streak: 1,
+    quests: [],
+    activityPoints: 0,
+    actClaimed: [],
+    napNoon: false,
+    napEve: false
+  };
+}
+
+function emptyWeekly(weekIndex = -1) {
+  return {
+    weekIndex: asInt(weekIndex, -1),
+    points: 0,
+    claimed: [],
+    quests: weeklyQuestState()
+  };
+}
+
+function cloneQuests(list, catalog) {
+  const src = Array.isArray(list) ? list : [];
+  const byId = new Map(src.map(q => [q && q.id, q]));
+  return catalog.map(def => {
+    const raw = byId.get(def.id);
+    return {
+      id: def.id,
+      progress: Math.max(0, asInt(raw && raw.progress, 0)),
+      claimed: !!(raw && raw.claimed),
+      ...(raw?.variant === 'accessible' ? { variant: 'accessible' } : {})
+    };
+  });
+}
+
+function normalizeDaily(daily) {
+  const next = emptyDaily();
+  if (!daily || typeof daily !== 'object') return next;
+  next.dayIndex = asInt(daily.dayIndex, -1);
+  next.lastLoginDay = asInt(daily.lastLoginDay, -1);
+  next.signInDay = Math.max(0, asInt(daily.signInDay, 0));
+  next.signInClaimedDay = asInt(daily.signInClaimedDay, -1);
+  next.streak = Math.max(0, asInt(daily.streak, 1));
+  next.quests = cloneQuests(daily.quests, DAILY_QUESTS);
+  next.activityPoints = Math.max(0, asInt(daily.activityPoints, 0));
+  next.actClaimed = Array.isArray(daily.actClaimed)
+    ? daily.actClaimed.map(p => asInt(p, 0)).filter(p => ACT_MILESTONES.some(m => m.p === p))
+    : [];
+  next.napNoon = !!daily.napNoon;
+  next.napEve = !!daily.napEve;
+  return next;
+}
+
+function normalizeWeekly(weekly) {
+  const next = emptyWeekly();
+  if (!weekly || typeof weekly !== 'object') return next;
+  next.weekIndex = asInt(weekly.weekIndex, -1);
+  next.points = Math.max(0, asInt(weekly.points, 0));
+  next.claimed = Array.isArray(weekly.claimed)
+    ? weekly.claimed.map(p => asInt(p, 0)).filter(p => WEEKLY_MILESTONES.some(m => m.p === p))
+    : [];
+  next.quests = cloneQuests(weekly.quests, WEEKLY_QUESTS);
+  return next;
+}
+
+function cloneDaily(daily) {
+  return normalizeDaily(daily);
+}
+
+function cloneWeekly(weekly) {
+  return normalizeWeekly(weekly);
+}
+
+function cloneGuild(guild) {
+  if (!guild || typeof guild !== 'object') return null;
+  const next = { ...guild };
+  next.bought = Array.isArray(guild.bought) ? guild.bought.slice() : [];
+  return next;
+}
+
+function purseOf(player) {
+  return {
+    gold: Math.max(0, asInt(player?.gold, 0)),
+    gems: Math.max(0, asInt(player?.gems, 0)),
+    tinh: Math.max(0, asInt(player?.tinh, 0)),
+    hoat: Math.max(0, asInt(player?.hoat, 0)),
+    so: Math.max(0, asInt(player?.so, 0)),
+    stamina: Math.max(0, asInt(player?.stamina, 0))
+  };
+}
+
+function applyReward(purse, rw) {
+  const next = { ...purse };
+  if (!rw || typeof rw !== 'object') return next;
+  if (rw.gold) next.gold += asInt(rw.gold, 0);
+  if (rw.gems) next.gems += asInt(rw.gems, 0);
+  if (rw.tinh) next.tinh += asInt(rw.tinh, 0);
+  if (rw.hoat) next.hoat += asInt(rw.hoat, 0);
+  return next;
+}
+
+function chaptersOf(player) {
+  return Array.isArray(player?.clearedChapters) ? player.clearedChapters.slice() : [];
+}
+
+// Keep each quest's receipt ID, reward and points. A replacement is locked for
+// its day/week so unlocking a district cannot change a partially completed goal.
+const QUEST_ACCESS = Object.freeze({
+  q_summon: { feature: 'summon', ch: 1, type: 'win', goal: 1, text: 'Thắng 1 trận để dựng đội' },
+  q_tower: { feature: 'tower', ch: 1, type: 'win', goal: 1, text: 'Thắng 1 trận chuẩn bị leo Tháp' },
+  q_arena: { feature: 'arena', ch: 3, type: 'train', goal: 1, text: 'Luyện tập 1 trận chuẩn bị Đấu Trường' },
+  q_hunt: { feature: 'hunt', ch: 3, type: 'win', goal: 2, text: 'Thắng 2 trận chuẩn bị săn Boss' },
+  q_craft: { feature: 'forge', ch: 1, type: 'train', goal: 1, text: 'Luyện tập 1 trận tích nguyên liệu Rèn' },
+  q_guild: { feature: 'guild', ch: 4, type: 'train', goal: 1, text: 'Luyện tập 1 trận chuẩn bị vào Bang' },
+  q_hoadang: { feature: 'festival', ch: 0, type: 'train', goal: 1, text: 'Luyện tập 1 trận' },
+  q_spin: { feature: 'festival', ch: 0, type: 'train', goal: 1, text: 'Luyện tập 1 trận tích nguyên liệu' },
+  q_level: { type: 'win', goal: 1, text: 'Thắng 1 trận với đội đã đạt cấp tối đa' },
+  w_rogue: { feature: 'expedition', ch: 2, type: 'win', goal: 6, text: 'Thắng 6 trận chuẩn bị Hành Tẩu' },
+  w_hunt: { feature: 'hunt', ch: 3, type: 'win', goal: 4, text: 'Thắng 4 trận chuẩn bị săn Boss' }
+});
+
+function accessibleDefinition(catalog, state, id) {
+  const def = catalog.find(q => q.id === id);
+  if (!def) return null;
+  const q = state?.quests?.find(q => q.id === id), alt = QUEST_ACCESS[id];
+  return q?.variant === 'accessible' && alt
+    ? { ...def, type: alt.type, goal: alt.goal, text: alt.text } : def;
+}
+
+function dailyQuestDefinition(player, id) {
+  return accessibleDefinition(DAILY_QUESTS, player?.daily, id);
+}
+
+function weeklyQuestDefinition(player, id) {
+  return accessibleDefinition(WEEKLY_QUESTS, player?.weekly, id);
+}
+
+function assignAccessibleQuests(state, player, opts) {
+  let changed = false;
+  const owned = Object.values(player?.heroes || {}).filter(h => h?.owned);
+  for (const q of state.quests) {
+    const alt = QUEST_ACCESS[q.id];
+    if (!alt || q.variant || q.claimed || q.progress > 0) continue;
+    const configured = opts.featureUnlocks?.[alt.feature]?.ch;
+    const needed = Number.isFinite(Number(configured)) ? Number(configured) : alt.ch;
+    const unavailable = alt.feature
+      ? chaptersOf(player).length < needed
+      : owned.length > 0 && owned.every(h => asInt(h.level, 1) >= 30);
+    if (unavailable) { q.variant = 'accessible'; changed = true; }
+  }
+  return changed;
+}
+
+function dailyRewardItems(reward = {}) {
+  return [
+    ['gold', '🪙', 'Vàng'], ['gems', '💎', 'Ngọc'], ['tinh', '✦', 'Tinh'],
+    ['hoat', '✧', 'Hoạt'], ['so', '🐚', 'Sò'], ['stamina', '⚡', 'Thể lực'],
+    ['playerXp', '✹', 'EXP tài khoản']
+  ].filter(([key]) => asInt(reward[key], 0) > 0)
+    .map(([key, icon, label]) => ({ icon, label, value: asInt(reward[key], 0) }));
+}
+
+function chapterMultOf(player) {
+  return 1 + chaptersOf(player).length * 0.5;
+}
+
+function idlePreview(player, opts = {}) {
+  const now = Number(opts.now);
+  const claimedAt = Number(player?.idle?.claimedAt);
+  const tNow = Number.isFinite(now) ? now : Date.now();
+  const tClaim = Number.isFinite(claimedAt) ? claimedAt : tNow;
+  const hrs = Math.min(Math.max(0, (tNow - tClaim) / 3600000), DAILY_IDLE_CAP_H);
+  const chapterMult = chapterMultOf(player);
+  const guild = Number(opts.guildIdleMult);
+  const clan = Number(opts.clanIdleMult);
+  const gMult = Number.isFinite(guild) ? guild : 1;
+  const cMult = Number.isFinite(clan) ? clan : 1;
+  const gold = Math.floor(hrs * DAILY_IDLE_GOLD_PER_H * chapterMult * gMult * cMult);
+  return { hrs, gold, chapterMult };
+}
+
+function prepareDailyOpen(player, opts = {}) {
+  const day = asInt(opts.day, dailyDayIndex(opts.now, opts.tzOffsetMin));
+  const weekIndex = asInt(opts.weekIndex, weeklyWeekIndex(day));
+  const daily = normalizeDaily(player?.daily);
+  const weekly = normalizeWeekly(player?.weekly);
+  let nextDaily = daily;
+  let nextWeekly = weekly;
+  let nextGuild = cloneGuild(player?.guild);
+  let refreshed = false;
+  if (daily.dayIndex !== day) {
+    nextDaily = {
+      dayIndex: day,
+      lastLoginDay: day,
+      signInDay: daily.signInDay,
+      signInClaimedDay: -1,
+      streak: daily.streak,
+      quests: rollQuests(),
+      activityPoints: 0,
+      actClaimed: [],
+      napNoon: false,
+      napEve: false
+    };
+    if (nextGuild) {
+      nextGuild.donated = false;
+      nextGuild.bought = [];
+    }
+    refreshed = true;
+  }
+  if (weekly.weekIndex !== weekIndex) {
+    nextWeekly = emptyWeekly(weekIndex);
+    refreshed = true;
+  }
+  const dailyAssignmentsChanged = assignAccessibleQuests(nextDaily, player, opts);
+  const weeklyAssignmentsChanged = assignAccessibleQuests(nextWeekly, player, opts);
+  return {
+    ok: true,
+    daily: nextDaily,
+    weekly: nextWeekly,
+    guild: nextGuild,
+    refreshed,
+    assignmentsChanged: dailyAssignmentsChanged || weeklyAssignmentsChanged,
+    day,
+    weekIndex,
+    clearedChapters: chaptersOf(player)
+  };
+}
+
+function openedState(player, opts) {
+  const opened = prepareDailyOpen(player, opts);
+  return {
+    ...opened,
+    daily: cloneDaily(opened.daily),
+    weekly: cloneWeekly(opened.weekly),
+    guild: opened.guild ? cloneGuild(opened.guild) : null
+  };
+}
+
+function prepareSignIn(player, opts = {}) {
+  const opened = openedState(player, opts);
+  const day = opened.day;
+  const daily = opened.daily;
+  if (daily.signInClaimedDay === day) {
+    return dailyFail('ALREADY_CLAIMED', 'Đã điểm danh hôm nay.');
+  }
+  const n = daily.signInDay + 1;
+  const rw = signInReward(n);
+  const purse = applyReward(purseOf(player), rw);
+  purse.so += DAILY_SIGNIN_SO;
+  const stamCap = Math.max(1, asInt(opts.stamCap, DAILY_STAM_CAP));
+  if (opts.petMeoMun) {
+    purse.stamina = Math.min(stamCap, purse.stamina + DAILY_MEO_MUN_STAM);
+  }
+  daily.signInDay = n;
+  daily.signInClaimedDay = day;
+  daily.streak = (daily.streak || 0) + 1;
+  return {
+    ok: true,
+    daily,
+    weekly: opened.weekly,
+    guild: opened.guild,
+    gold: purse.gold,
+    gems: purse.gems,
+    tinh: purse.tinh,
+    hoat: purse.hoat,
+    so: purse.so,
+    stamina: purse.stamina,
+    n,
+    rw,
+    journals: [`Điểm danh ngày ${n} · nhận ${rw.label}.`],
+    refreshed: opened.refreshed,
+    clearedChapters: opened.clearedChapters
+  };
+}
+
+function prepareNap(player, which, opts = {}) {
+  const slot = which === 'noon' ? 'noon' : (which === 'eve' ? 'eve' : null);
+  if (!slot) return dailyFail('UNKNOWN_WINDOW', 'Khung chợp mắt không đúng.');
+  const opened = openedState(player, opts);
+  const daily = opened.daily;
+  if (slot === 'noon' && daily.napNoon) return dailyFail('NAP_DONE', 'Đã chợp mắt trưa hôm nay.');
+  if (slot === 'eve' && daily.napEve) return dailyFail('NAP_DONE', 'Đã chợp mắt tối hôm nay.');
+  const stamCap = Math.max(1, asInt(opts.stamCap, DAILY_STAM_CAP));
+  const stam = Math.max(0, asInt(player?.stamina, 0));
+  const nextStam = Math.min(stamCap, stam + DAILY_NAP_GAIN);
+  if (slot === 'noon') daily.napNoon = true;
+  else daily.napEve = true;
+  return {
+    ok: true,
+    daily,
+    weekly: opened.weekly,
+    guild: opened.guild,
+    stamina: nextStam,
+    which: slot,
+    gain: nextStam - stam,
+    refreshed: opened.refreshed,
+    clearedChapters: opened.clearedChapters
+  };
+}
+
+function pickIdleJournal(player, rng) {
+  const squad = Array.isArray(player?.squad) ? player.squad.map(s => s && s.id).filter(Boolean) : [];
+  const roll = typeof rng === 'function' ? Number(rng()) : 0;
+  const n = Number.isFinite(roll) ? Math.min(0.999999, Math.max(0, roll)) : 0;
+  const id = squad.length ? squad[(n * squad.length) | 0] : null;
+  const tpl = (id && DAILY_JOURNAL_TPL[id]) || DAILY_JOURNAL_TPL._default;
+  const line = tpl[(n * tpl.length) | 0];
+  return { text: line, heroId: id };
+}
+
+function prepareClaimIdle(player, opts = {}) {
+  const preview = idlePreview(player, opts);
+  if (preview.hrs < DAILY_IDLE_MIN_H) {
+    return dailyFail('IDLE_TOO_EARLY', 'Ca trực chưa đủ lâu.');
+  }
+  let goldGain = preview.gold;
+  if (opts.petGaBaoThuc) goldGain = Math.round(goldGain * DAILY_IDLE_PET_MULT);
+  const now = Number(opts.now);
+  const tNow = Number.isFinite(now) ? now : Date.now();
+  const purse = purseOf(player);
+  const journal = pickIdleJournal(player, opts.rng);
+  const opened = openedState(player, opts);
+  return {
+    ok: true,
+    daily: opened.daily,
+    weekly: opened.weekly,
+    guild: opened.guild,
+    idle: { claimedAt: tNow },
+    gold: purse.gold + goldGain,
+    goldGain,
+    hrs: preview.hrs,
+    chapterMult: preview.chapterMult,
+    journals: journal.text ? [journal.text] : [],
+    journalHeroId: journal.heroId,
+    refreshed: opened.refreshed,
+    clearedChapters: opened.clearedChapters
+  };
+}
+
+function prepareClaimQuest(player, id, opts = {}) {
+  const opened = openedState(player, opts);
+  const daily = opened.daily;
+  const key = String(id || '');
+  const q = daily.quests.find(x => x.id === key);
+  const def = dailyQuestDefinition({ daily }, key);
+  if (!q || !def) return dailyFail('UNKNOWN_QUEST', 'Việc vặt này không có trong sổ.');
+  if (q.claimed) return dailyFail('ALREADY_CLAIMED', 'Đã nhận việc này.');
+  if (q.progress < def.goal) return dailyFail('NOT_DONE', 'Chưa làm xong việc này.');
+  q.claimed = true;
+  daily.activityPoints = (daily.activityPoints || 0) + def.pts;
+  const purse = applyReward(purseOf(player), def.reward);
+  return {
+    ok: true,
+    daily,
+    weekly: opened.weekly,
+    guild: opened.guild,
+    gold: purse.gold,
+    gems: purse.gems,
+    tinh: purse.tinh,
+    hoat: purse.hoat,
+    clanXp: DAILY_CLAN_XP_PER_QUEST,
+    def,
+    refreshed: opened.refreshed,
+    clearedChapters: opened.clearedChapters
+  };
+}
+
+function prepareClaimActMilestone(player, p, opts = {}) {
+  const opened = openedState(player, opts);
+  const daily = opened.daily;
+  const mark = asInt(p, 0);
+  const m = ACT_MILESTONES.find(x => x.p === mark);
+  if (!m) return dailyFail('UNKNOWN_MILESTONE', 'Mốc Sôi Nổi không đúng.');
+  if (daily.activityPoints < mark) return dailyFail('NOT_ENOUGH_POINTS', 'Chưa đủ điểm Sôi Nổi.');
+  if (daily.actClaimed.includes(mark)) return dailyFail('ALREADY_CLAIMED', 'Đã nhận mốc này.');
+  daily.actClaimed = daily.actClaimed.concat(mark);
+  const purse = applyReward(purseOf(player), m.reward);
+  return {
+    ok: true,
+    daily,
+    weekly: opened.weekly,
+    guild: opened.guild,
+    gold: purse.gold,
+    gems: purse.gems,
+    tinh: purse.tinh,
+    hoat: purse.hoat,
+    p: mark,
+    reward: m.reward,
+    refreshed: opened.refreshed,
+    clearedChapters: opened.clearedChapters
+  };
+}
+
+function prepareClaimWeeklyQuest(player, id, opts = {}) {
+  const opened = openedState(player, opts);
+  const weekly = opened.weekly;
+  const key = String(id || '');
+  const q = weekly.quests.find(x => x.id === key);
+  const def = weeklyQuestDefinition({ weekly }, key);
+  if (!q || !def) return dailyFail('UNKNOWN_QUEST', 'Việc tuần này không có trong sổ.');
+  if (q.claimed) return dailyFail('ALREADY_CLAIMED', 'Đã nhận việc tuần này.');
+  if (q.progress < def.goal) return dailyFail('NOT_DONE', 'Chưa làm xong việc tuần.');
+  q.claimed = true;
+  weekly.points = (weekly.points || 0) + def.pts;
+  const purse = applyReward(purseOf(player), def.reward);
+  return {
+    ok: true,
+    daily: opened.daily,
+    weekly,
+    guild: opened.guild,
+    gold: purse.gold,
+    gems: purse.gems,
+    tinh: purse.tinh,
+    hoat: purse.hoat,
+    def,
+    refreshed: opened.refreshed,
+    clearedChapters: opened.clearedChapters
+  };
+}
+
+function prepareClaimWeeklyMilestone(player, p, opts = {}) {
+  const opened = openedState(player, opts);
+  const weekly = opened.weekly;
+  const mark = asInt(p, 0);
+  const m = WEEKLY_MILESTONES.find(x => x.p === mark);
+  if (!m) return dailyFail('UNKNOWN_MILESTONE', 'Mốc Danh Vọng không đúng.');
+  if (weekly.points < mark) return dailyFail('NOT_ENOUGH_POINTS', 'Chưa đủ điểm Danh Vọng.');
+  if (weekly.claimed.includes(mark)) return dailyFail('ALREADY_CLAIMED', 'Đã nhận mốc tuần này.');
+  weekly.claimed = weekly.claimed.concat(mark);
+  const purse = applyReward(purseOf(player), m.reward);
+  return {
+    ok: true,
+    daily: opened.daily,
+    weekly,
+    guild: opened.guild,
+    gold: purse.gold,
+    gems: purse.gems,
+    tinh: purse.tinh,
+    hoat: purse.hoat,
+    p: mark,
+    reward: m.reward,
+    refreshed: opened.refreshed,
+    clearedChapters: opened.clearedChapters
+  };
+}
+
+function appendJournal(journal, entry, max = DAILY_JOURNAL_MAX) {
+  const list = Array.isArray(journal) ? journal.slice() : [];
+  list.unshift(entry);
+  if (list.length > max) list.length = max;
+  return list;
+}
+
+(() => {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (typeof prepareSignIn !== 'function') return;
+
+  function commitDaily(next, commandId, source) {
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    const apply = player => {
+      if (next.daily) player.daily = next.daily;
+      if (next.weekly) player.weekly = next.weekly;
+      if (next.guild) player.guild = next.guild;
+      if (next.idle) player.idle = next.idle;
+      if (next.gold != null) player.gold = next.gold;
+      if (next.gems != null) player.gems = next.gems;
+      if (next.so != null) player.so = next.so;
+      if (next.stamina != null) player.stamina = next.stamina;
+      if (next.tinh != null) player.tinh = next.tinh;
+      if (next.hoat != null) player.hoat = next.hoat;
+      return { ok: true };
+    };
+    if (!run) {
+      apply(P);
+      persist?.();
+      return { ok: true };
+    }
+    const tx = run({
+      commandId: commandId || (source + ':' + (P.revision || 0)),
+      source,
+      reason: 'daily',
+      mutate: apply
+    });
+    if (!tx.ok) toast?.(tx.message || 'Chưa lưu được phần thưởng. Anh thử lại nhé.');
+    return tx;
+  }
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString('vi-VN');
+  }
+
+  function dayNow() {
+    return typeof today === 'function' ? today() : (typeof dailyDayIndex === 'function' ? dailyDayIndex() : 0);
+  }
+
+  function openArgs() {
+    return {
+      day: dayNow(),
+      weekIndex: Math.floor(dayNow() / 7),
+      now: Date.now(),
+      stamCap: DATA?.daily?.stamCap || DAILY_STAM_CAP,
+      guildIdleMult: typeof guildIdleMult === 'function' ? guildIdleMult() : 1,
+      clanIdleMult: typeof clanIdleMult === 'function' ? clanIdleMult() : 1,
+      petMeoMun: typeof petActive === 'function' ? petActive('meo_mun') : false,
+      petGaBaoThuc: typeof petActive === 'function' ? petActive('ga_bao_thuc') : false,
+      rng: Math.random.bind(Math),
+      featureUnlocks: typeof JOURNEY_UNLOCK === 'object' ? JOURNEY_UNLOCK : undefined
+    };
+  }
+
+  function deliver(result) {
+    (result.journals || []).forEach(line => addJournal?.(line, result.journalHeroId || null));
+  }
+
+  function hourNow() {
+    return new Date().getHours();
+  }
+
+  function rewardLabel(rw) {
+    return dailyRewardItems(rw).map(it => '+' + fmt(it.value) + ' ' + it.label).join(' · ');
+  }
+
+  function presentReward(title, reward, tx, major = false) {
+    const items = dailyRewardItems({ ...reward, playerXp: tx?.result?.playerXp || 0 });
+    if (major && typeof showRewardCeremony === 'function') {
+      showRewardCeremony(title, 'Đã cộng vào tài khoản.', items, '🎁', 'Phần thưởng');
+    } else {
+      const detail = items.map(it => '+' + fmt(it.value) + ' ' + it.label).join(' · ');
+      if (typeof showProgressBurst === 'function') showProgressBurst(title, detail);
+      else toast?.(title + ': ' + detail);
+    }
+  }
+
+  function adoptOpen() {
+    const opened = prepareDailyOpen(P, openArgs());
+    if (!opened?.ok) return false;
+    if (opened.refreshed || opened.assignmentsChanged) {
+      const assignmentKey = [...opened.daily.quests, ...opened.weekly.quests]
+        .filter(q => q.variant).map(q => q.id).join(',');
+      const key = opened.refreshed ? 'daily.reset:' + opened.day + ':' + opened.weekIndex
+        : 'daily.assign:' + opened.day + ':' + opened.weekIndex + ':' + assignmentKey;
+      const tx = commitDaily(opened, key, opened.refreshed ? 'daily.reset' : 'daily.assign');
+      if (!tx.ok) return false;
+      if (opened.refreshed && !tx.duplicate && typeof dailyFlavorMail === 'function') dailyFlavorMail();
+    }
+    else {
+      if (opened.daily) P.daily = opened.daily;
+      if (opened.weekly) P.weekly = opened.weekly;
+    }
+    return true;
+  }
+
+  function renderLacquer() {
+    const screen = document.getElementById('dailyScreen');
+    const body = document.getElementById('dailyBody');
+    if (!body) return;
+    screen?.classList.add('hv-daily-live');
+    if (!adoptOpen()) return;
+    const d = P.daily || emptyDaily();
+    const w = P.weekly || emptyWeekly(Math.floor(dayNow() / 7));
+    const claimedToday = d.signInClaimedDay === dayNow();
+    const posDone = d.signInDay > 0 ? (((d.signInDay - 1) % DAILY_CALENDAR_DAYS) + 1) : 0;
+    const plain = t => String(t == null ? '' : t)
+      .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\u2B00-\u2BFF]/gu, '')
+      .replace(/\s+/g, ' ').trim();
+    const calBtns = [];
+    for (let i = 1; i <= DAILY_CALENDAR_DAYS; i++) {
+      const rw = signInReward(i);
+      const ms = (i % 7 === 0);
+      const isToday = (!claimedToday && i === posDone + 1) || (claimedToday && i === posDone);
+      calBtns.push(`<button type="button" class="hv-daily-day${i <= posDone ? ' is-claimed' : ''}${isToday ? ' is-today' : ''}${ms ? ' is-mile' : ''}" data-daily-day="${i}" disabled><b>${i}</b><small>${plain(rw.label)}</small></button>`);
+    }
+    const cal = calBtns.slice(-7).join('');
+    const idleP = idlePreview(P, openArgs());
+    const h = hourNow();
+    const noonOpen = napWindowOpen('noon', h);
+    const eveOpen = napWindowOpen('eve', h);
+    const pts = d.activityPoints || 0;
+    const wpts = w.points || 0;
+    const questRows = (d.quests || []).map(q => {
+      const def = dailyQuestDefinition(P, q.id);
+      if (!def) return '';
+      const done = q.progress >= def.goal;
+      const pct = Math.min(100, (q.progress / def.goal) * 100);
+      return `<div class="hv-daily-quest" data-daily-quest="${q.id}">
+        <div class="hv-daily-qt"><b>${def.text}</b><small class="hv-daily-reward">${rewardLabel(def.reward)}</small><i style="width:${pct}%"></i></div>
+        <span>${Math.min(q.progress, def.goal)}/${def.goal}</span>
+        <button type="button" class="hv-daily-claim" data-daily-claim="${q.id}" ${(!done || q.claimed) ? 'disabled' : ''}>${q.claimed ? '✓' : 'Nhận'}</button>
+      </div>`;
+    });
+    const quests = questRows.slice(0, 4).join('');
+    const questsMore = questRows.slice(4).join('');
+    const weekly = (w.quests || []).map(q => {
+      const def = weeklyQuestDefinition(P, q.id);
+      if (!def) return '';
+      const done = q.progress >= def.goal;
+      const pct = Math.min(100, (q.progress / def.goal) * 100);
+      return `<div class="hv-daily-quest" data-daily-week="${q.id}">
+        <div class="hv-daily-qt"><b>${def.text}</b><small class="hv-daily-reward">${rewardLabel(def.reward)}</small><i style="width:${pct}%"></i></div>
+        <span>${Math.min(q.progress, def.goal)}/${def.goal}</span>
+        <button type="button" class="hv-daily-claim" data-daily-wclaim="${q.id}" ${(!done || q.claimed) ? 'disabled' : ''}>${q.claimed ? '✓' : 'Nhận'}</button>
+      </div>`;
+    }).join('');
+    const acts = ACT_MILESTONES.map(m => {
+      const on = pts >= m.p && !(d.actClaimed || []).includes(m.p);
+      const got = (d.actClaimed || []).includes(m.p);
+      return `<button type="button" class="hv-daily-mile${got ? ' is-got' : ''}" data-daily-act="${m.p}" ${on ? '' : 'disabled'} title="${plain(rewardLabel(m.reward))}">${m.p}đ${got ? ' ✓' : ''}</button>`;
+    }).join('');
+    const weeks = WEEKLY_MILESTONES.map(m => {
+      const on = wpts >= m.p && !(w.claimed || []).includes(m.p);
+      const got = (w.claimed || []).includes(m.p);
+      return `<button type="button" class="hv-daily-mile${got ? ' is-got' : ''}" data-daily-weekm="${m.p}" ${on ? '' : 'disabled'}>${m.p}đ · ${got ? '✓' : rewardLabel(m.reward)}</button>`;
+    }).join('');
+    const journal = (P.journal || []).slice(0, 8).map(j => `<div class="hv-daily-j">☾ ${j.text}</div>`).join('')
+      || '<div class="hv-daily-j">Chưa có dòng nào. Điểm danh và nhận Ca Trực Đêm để nhật ký tự viết.</div>';
+    body.innerHTML = `
+      <div id="hvDailyRoot" data-testid="hv-daily">
+        <div class="hv-dl">
+          <div class="hv-dl-frame">
+            <button type="button" class="hv-dl-x" data-daily-back aria-label="Về Thành Chính"></button>
+            <div class="hv-dl-ttl" data-daily-title>Nhật Ký Mơ</div>
+            <div class="hv-dl-days" data-daily-cal>${cal}</div>
+            <div class="hv-dl-rows" data-daily-quests>${quests}</div>
+            <div class="hv-dl-chests" data-daily-miles>${acts}<span class="hv-dl-chest-lock">Khoá</span></div>
+          </div>
+          <div class="hv-dl-more">
+            <div class="hv-dl-sheet">
+              <div class="hv-dl-chips">
+                <span class="hv-daily-chip" data-daily-gold><img src="assets/items/materials/gold.png" alt=""> ${fmt(P.gold)}</span>
+                <span class="hv-daily-chip" data-daily-gems><img src="assets/ui/festival/bbr/gems.png" alt=""> ${fmt(P.gems)}</span>
+                <span class="hv-daily-chip"><img src="assets/ui/festival/bbr/so.png" alt=""> ${fmt(P.so || 0)}</span>
+              </div>
+              <button type="button" class="hv-dl-sign" data-daily-sign ${claimedToday ? 'disabled' : ''}>${claimedToday ? 'Đã điểm danh hôm nay ✓' : 'Điểm danh nhận thưởng'}</button>
+              <div class="hv-dl-best">Chuỗi ${fmt(d.streak || 1)} ngày · Sôi nổi ${pts}/100 · Danh vọng ${wpts}/100</div>
+
+              <div class="hv-dl-h">😴 Chợp Mắt — +${DAILY_NAP_GAIN}⚡</div>
+              <div class="hv-daily-naps">
+                <button type="button" class="hv-daily-nap" data-daily-nap="noon" ${(!noonOpen || d.napNoon) ? 'disabled' : ''}>Trưa 11–14h ${d.napNoon ? '✓' : (noonOpen ? '' : '(chưa tới giờ)')}</button>
+                <button type="button" class="hv-daily-nap" data-daily-nap="eve" ${(!eveOpen || d.napEve) ? 'disabled' : ''}>Tối 18–21h ${d.napEve ? '✓' : (eveOpen ? '' : '(chưa tới giờ)')}</button>
+              </div>
+
+              <div class="hv-dl-h">🌙 Ca Trực Đêm</div>
+              <p class="hv-daily-copy">Tích luỹ <b>${idleP.hrs.toFixed(1)}h</b>/${DAILY_IDLE_CAP_H}h · sẵn nhận <b>🪙 ${fmt(idleP.gold)}</b> <small>×${idleP.chapterMult.toFixed(1)}</small></p>
+              <button type="button" class="hv-dl-sign" data-daily-idle ${idleP.gold < 1 ? 'disabled' : ''}>Nhận ca trực</button>
+
+              <div class="hv-dl-h">🏮 Việc Tuần</div>
+              <div class="hv-daily-track"><span>Danh Vọng ${wpts}/100</span><div class="hv-daily-bar"><i style="width:${Math.min(100, wpts)}%"></i></div></div>
+              <div class="hv-daily-miles">${weeks}</div>
+              <div data-daily-weekly>${weekly}</div>
+
+              ${questsMore ? `<div class="hv-dl-h">🗂 Việc khác hôm nay</div><div class="hv-dl-rest">${questsMore}</div>` : ''}
+              <div class="hv-dl-h">📖 Nhật Ký Mơ</div>
+              <div class="hv-daily-journal" data-daily-journal>${journal}</div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    const hvRoot = document.getElementById('hvDailyRoot');
+    if (hvRoot) hvRoot.classList.add('hv-daily-on');
+    body.querySelector('[data-daily-back]')?.addEventListener('click', () => { hvRoot?.classList.remove('hv-daily-on'); hvRoot?.remove(); navTo?.('hub'); });
+    body.querySelector('[data-daily-sign]')?.addEventListener('click', () => honVietSignIn());
+    body.querySelectorAll('[data-daily-nap]').forEach(btn => {
+      btn.addEventListener('click', () => honVietNap(btn.dataset.dailyNap));
+    });
+    body.querySelector('[data-daily-idle]')?.addEventListener('click', () => honVietIdle());
+    body.querySelectorAll('[data-daily-claim]').forEach(btn => {
+      btn.addEventListener('click', () => honVietQuest(btn.dataset.dailyClaim));
+    });
+    body.querySelectorAll('[data-daily-act]').forEach(btn => {
+      btn.addEventListener('click', () => honVietAct(+btn.dataset.dailyAct));
+    });
+    body.querySelectorAll('[data-daily-wclaim]').forEach(btn => {
+      btn.addEventListener('click', () => honVietWeekly(btn.dataset.dailyWclaim));
+    });
+    body.querySelectorAll('[data-daily-weekm]').forEach(btn => {
+      btn.addEventListener('click', () => honVietWeekm(+btn.dataset.dailyWeekm));
+    });
+  }
+
+  function honVietSignIn() {
+    if (typeof refreshStamina === 'function') refreshStamina();
+    const result = prepareSignIn(P, openArgs());
+    if (!result.ok) {
+      toast?.(result.message);
+      return null;
+    }
+    const reward = { ...result.rw, so: result.so - (P.so || 0), stamina: result.stamina - (P.stamina || 0) };
+    const tx = commitDaily(result, 'daily.sign:' + result.n + ':' + result.daily.signInClaimedDay, 'daily.sign');
+    if (tx.ok && !tx.duplicate) {
+      deliver(result);
+      if (typeof petBondActivity === 'function') result.petBond = petBondActivity('signin', { day: result.n });
+      refreshResbar?.();
+      presentReward('Điểm danh ngày ' + result.n, reward, tx, result.n % 7 === 0);
+      renderDaily();
+      return { n: result.n, rw: result.rw, petBond: result.petBond };
+    }
+    return null;
+  }
+
+  function honVietNap(which) {
+    if (typeof refreshStamina === 'function') refreshStamina();
+    const result = prepareNap(P, which, openArgs());
+    if (!result.ok) {
+      toast?.(result.message);
+      return false;
+    }
+    if (commitDaily(result, 'daily.nap:' + which + ':' + dayNow(), 'daily.nap').ok) {
+      toast?.('+' + DAILY_NAP_GAIN + '⚡ — chợp mắt ' + (which === 'noon' ? 'trưa' : 'tối'));
+      refreshResbar?.();
+      renderDaily();
+      return true;
+    }
+    return false;
+  }
+
+  function honVietIdle() {
+    const result = prepareClaimIdle(P, openArgs());
+    if (!result.ok) {
+      toast?.(result.message);
+      return null;
+    }
+    const tx = commitDaily(result, 'daily.idle:' + result.idle.claimedAt, 'daily.idle');
+    if (tx.ok && !tx.duplicate) {
+      deliver(result);
+      questProgress?.('idle', 1);
+      if (typeof clanDutyProgress === 'function') clanDutyProgress('idle', 1);
+      if (typeof petBondActivity === 'function') result.petBond = petBondActivity('idle', { hours: result.hrs, gold: result.goldGain });
+      refreshResbar?.();
+      presentReward('Đã nhận Ca Trực Đêm', { gold: result.goldGain }, tx);
+      renderDaily();
+      return { hrs: result.hrs, gold: result.goldGain, petBond: result.petBond };
+    }
+    return null;
+  }
+
+  function honVietQuest(id) {
+    const result = prepareClaimQuest(P, id, openArgs());
+    if (!result.ok) {
+      toast?.(result.message);
+      return false;
+    }
+    const tx = commitDaily(result, 'daily.quest:' + id + ':' + dayNow(), 'daily.quest');
+    if (tx.ok && !tx.duplicate) {
+      if (typeof clanAddXp === 'function') clanAddXp(result.clanXp || 5);
+      refreshResbar?.();
+      const rw = result.def?.reward || {};
+      presentReward('Hoàn thành việc vặt', rw, tx);
+      renderDaily();
+      return true;
+    }
+    return false;
+  }
+
+  function honVietAct(p) {
+    const result = prepareClaimActMilestone(P, p, openArgs());
+    if (!result.ok) {
+      toast?.(result.message);
+      return false;
+    }
+    const tx = commitDaily(result, 'daily.act:' + p + ':' + dayNow(), 'daily.act');
+    if (tx.ok && !tx.duplicate) {
+      refreshResbar?.();
+      presentReward('Mốc Sôi Nổi ' + p + ' điểm', result.reward, tx, p === 80);
+      renderDaily();
+      return true;
+    }
+    return false;
+  }
+
+  function honVietWeekly(id) {
+    const result = prepareClaimWeeklyQuest(P, id, openArgs());
+    if (!result.ok) {
+      toast?.(result.message);
+      return false;
+    }
+    const tx = commitDaily(result, 'daily.weekly:' + id + ':' + result.weekly.weekIndex, 'daily.weekly');
+    if (tx.ok && !tx.duplicate) {
+      refreshResbar?.();
+      const rw = result.def?.reward || {};
+      presentReward('Hoàn thành việc tuần', rw, tx);
+      renderDaily();
+      return true;
+    }
+    return false;
+  }
+
+  function honVietWeekm(p) {
+    const result = prepareClaimWeeklyMilestone(P, p, openArgs());
+    if (!result.ok) {
+      toast?.(result.message);
+      return false;
+    }
+    const tx = commitDaily(result, 'daily.weekm:' + p + ':' + result.weekly.weekIndex, 'daily.weekm');
+    if (tx.ok && !tx.duplicate) {
+      refreshResbar?.();
+      presentReward('Mốc Danh Vọng ' + p + ' điểm', result.reward, tx, p === 100);
+      renderDaily();
+      return true;
+    }
+    return false;
+  }
+
+  checkDailyReset = function honVietCheckDailyReset() {
+    if (typeof petNormalize === 'function') petNormalize(P);
+    return adoptOpen();
+  };
+
+  const baseRender = typeof renderDaily === 'function' ? renderDaily : null;
+  renderDaily = function honVietRenderDaily() {
+    if (typeof refreshStamina === 'function') refreshStamina();
+    renderLacquer();
+    if (!document.getElementById('hvDailyRoot') && baseRender) baseRender();
+  };
+
+  claimSignIn = function honVietClaimSignIn() {
+    return honVietSignIn();
+  };
+
+  nap = function honVietNapWrap(which) {
+    return honVietNap(which);
+  };
+
+  const baseIdlePending = typeof idlePending === 'function' ? idlePending : null;
+  idlePending = function honVietIdlePending() {
+    if (typeof idlePreview === 'function') return idlePreview(P, openArgs());
+    return baseIdlePending ? baseIdlePending() : { hrs: 0, gold: 0 };
+  };
+
+  claimIdle = function honVietClaimIdle() {
+    return honVietIdle();
+  };
+
+  claimQuest = function honVietClaimQuest(id) {
+    return honVietQuest(id);
+  };
+
+  claimActMilestone = function honVietClaimAct(p) {
+    return honVietAct(p);
+  };
+
+  claimWeeklyQuest = function honVietClaimWeekly(id) {
+    return honVietWeekly(id);
+  };
+
+  claimWeeklyMilestone = function honVietClaimWeekm(p) {
+    return honVietWeekm(p);
+  };
+
+  window.HonVietDailyQuests = Object.freeze({ daily: dailyQuestDefinition, weekly: weeklyQuestDefinition });
+  // Initialize assignments before the first activity can increment counters.
+  adoptOpen();
+
+  window.HonVietDaily = {
+    render: renderDaily,
+    sign: honVietSignIn,
+    nap: honVietNap,
+    idle: honVietIdle,
+    quest: honVietQuest,
+    openLich: openLichWheel,
+    closeLich: hideLichWheel
+  };
+
+  function spokeIcon(spoke) {
+    const name = spoke.key || spoke.icon || 'campaign';
+    return 'assets/daily/spokes/' + name + '.jpg';
+  }
+
+  function clearedN() {
+    return Array.isArray(P?.clearedChapters) ? P.clearedChapters.length : 0;
+  }
+
+  function fillLichChips(root) {
+    const gold = root.querySelector('[data-lich-gold]');
+    const gems = root.querySelector('[data-lich-gems]');
+    const stam = root.querySelector('[data-lich-stam]');
+    if (gold) gold.textContent = '🪙 ' + fmt(P.gold);
+    if (gems) gems.textContent = '💎 ' + fmt(P.gems);
+    if (stam) stam.textContent = '⚡ ' + fmt(P.stamina);
+  }
+
+  function paintLichWheel() {
+    const root = document.getElementById('hvLichRoot');
+    const ring = root?.querySelector('[data-lich-ring]');
+    if (!ring || typeof LICH_LUYEN_SPOKES === 'undefined') return;
+    const n = clearedN();
+    ring.innerHTML = LICH_LUYEN_SPOKES.map(spoke => {
+      const locked = typeof lichSpokeLocked === 'function' ? lichSpokeLocked(spoke, n) : true;
+      return '<button type="button" class="hv-lich-spoke' + (locked ? ' is-locked' : '') + (spoke.key === 'campaign' ? ' is-on' : '') + '" data-lich-spoke="' + spoke.key + '" style="transform:rotate(' + spoke.angle + 'deg) translate(0, calc(-1 * var(--lich-r))) rotate(-' + spoke.angle + 'deg)" aria-label="' + spoke.label + '"><span><img src="' + spokeIcon(spoke) + '" alt=""></span>' + (locked ? '<i class="hv-lich-lock" aria-hidden="true"></i>' : '') + '<small><b>' + spoke.label + '</b>' + spoke.sub + '</small></button>';
+    }).join('');
+    fillLichChips(root);
+  }
+
+  function ensureLichRoot() {
+    let root = document.getElementById('hvLichRoot');
+    if (root) return root;
+    root = document.createElement('div');
+    root.id = 'hvLichRoot';
+    root.hidden = true;
+    root.innerHTML = '<section class="hv-lich-screen">'
+      + '<div class="hv-lich-top">'
+      + '<button type="button" class="hv-lich-back" data-lich-back aria-label="Về Thành Chính">‹</button>'
+      + '<b>Lịch luyện</b>'
+      + '<div class="hv-lich-chips">'
+      + '<span class="hv-lich-chip" data-lich-gold>🪙 0</span>'
+      + '<span class="hv-lich-chip" data-lich-gems>💎 0</span>'
+      + '<span class="hv-lich-chip" data-lich-stam>⚡ 0</span>'
+      + '</div></div>'
+      + '<div class="hv-lich-stage">'
+      + '<div class="hv-lich-wheel" data-testid="hv-lich">'
+      + '<div class="hv-lich-ring" data-lich-ring></div>'
+      + '<div class="hv-lich-core" data-lich-core><b data-lich-title>Lịch luyện</b></div>'
+      + '</div></div></section>';
+    document.body.appendChild(root);
+    root.addEventListener('click', event => {
+      if (event.target.closest('[data-lich-back]')) {
+        hideLichWheel();
+        return;
+      }
+      const spoke = event.target.closest('[data-lich-spoke]');
+      if (spoke) enterLichSpoke(spoke.dataset.lichSpoke);
+    });
+    return root;
+  }
+
+  function markDockDaily(on) {
+    document.querySelectorAll('#hubScreen .art-dock [data-art-go]').forEach(el => {
+      el.classList.toggle('active', on ? el.dataset.artGo === 'daily' : el.dataset.artGo === 'hub');
+    });
+  }
+
+  function openLichWheel() {
+    const root = ensureLichRoot();
+    if (typeof refreshStamina === 'function') refreshStamina();
+    paintLichWheel();
+    root.hidden = false;
+    root.classList.add('is-open');
+    document.body.classList.add('hv-lich-open');
+    markDockDaily(true);
+  }
+
+  function hideLichWheel() {
+    const root = document.getElementById('hvLichRoot');
+    if (!root) return;
+    root.hidden = true;
+    root.classList.remove('is-open');
+    document.body.classList.remove('hv-lich-open');
+    markDockDaily(false);
+  }
+
+  function enterLichSpoke(key) {
+    const result = typeof prepareLichEnter === 'function'
+      ? prepareLichEnter(P, key)
+      : { ok: false, message: 'Chưa mở cổng ải.' };
+    if (!result.ok) {
+      toast?.(result.message);
+      return;
+    }
+    hideLichWheel();
+    if (result.go === 'train') {
+      if (typeof startTraining === 'function') startTraining();
+      else toast?.('Giáo Trường Luyện Tâm.');
+      return;
+    }
+    navTo?.(result.go);
+  }
+
+  document.addEventListener('click', event => {
+    const dockDaily = event.target.closest('#hubScreen .art-dock [data-art-go="daily"]');
+    if (dockDaily) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      openLichWheel();
+      return;
+    }
+    const dockHub = event.target.closest('#hubScreen .art-dock [data-art-go="hub"]');
+    if (dockHub) hideLichWheel();
+  }, true);
+
+  const baseNav = typeof navTo === 'function' ? navTo : null;
+  if (baseNav) {
+    navTo = function honVietLichNav(name) {
+      hideLichWheel();
+      // Cloud login may replace P after script initialization; route entry also
+      // catches day/week rollover before the next activity can make progress.
+      if (!adoptOpen()) return;
+      return baseNav(name);
+    };
+  }
+})();
+
+})();</script>

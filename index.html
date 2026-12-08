@@ -3386,7 +3386,7 @@ const WEEKLY_QUESTS=[
 const WEEKLY_MILESTONES=[{p:25,reward:{gold:500}},{p:50,reward:{gems:40}},{p:75,reward:{gold:900}},{p:100,reward:{gems:90}}];
 function weeklyQuestState(){ return WEEKLY_QUESTS.map(q=>({id:q.id,progress:0,claimed:false})); }
 function ensureWeeklyReset(){ const w=Math.floor(today()/7); if(!P.weekly||P.weekly.weekIndex!==w){ P.weekly={weekIndex:w,points:0,claimed:[],quests:weeklyQuestState()}; } }
-function weeklyProgress(type,amt=1,save=true){ ensureWeeklyReset(); let ch=false; P.weekly.quests.forEach(q=>{ const d=WEEKLY_QUESTS.find(x=>x.id===q.id); if(d&&d.type===type&&!q.claimed&&q.progress<d.goal){q.progress=Math.min(d.goal,q.progress+amt);ch=true;} }); if(ch&&save)persist(); }
+function weeklyProgress(type,amt=1,save=true){ ensureWeeklyReset(); let ch=false; P.weekly.quests.forEach(q=>{ const d=(window.HonVietDailyQuests?.weekly(P,q.id)||WEEKLY_QUESTS.find(x=>x.id===q.id)); if(d&&d.type===type&&!q.claimed&&q.progress<d.goal){q.progress=Math.min(d.goal,q.progress+amt);ch=true;} }); if(ch&&save)persist(); }
 function claimWeeklyQuest(id){ ensureWeeklyReset(); const q=P.weekly.quests.find(x=>x.id===id), d=WEEKLY_QUESTS.find(x=>x.id===id); if(!q||!d||q.claimed||q.progress<d.goal)return false; q.claimed=true; P.weekly.points+=d.pts; applyReward(d.reward); persist(); return true; }
 function claimWeeklyMilestone(p){ const m=WEEKLY_MILESTONES.find(x=>x.p===p); if(!m||P.weekly.points<p||P.weekly.claimed.includes(p))return false; P.weekly.claimed.push(p); applyReward(m.reward); persist(); return true; }
 
@@ -3423,7 +3423,8 @@ function claimSignIn(){ const d=today(); if(P.daily.signInClaimedDay===d) return
   addJournal(`Điểm danh ngày ${n} · nhận ${rw.label}.`); if(petActive('meo_mun')){ P.stamina=Math.min(DATA.daily.stamCap,P.stamina+2); } const petBond=petBondActivity('signin',{day:n}); persist(); return {n,rw,petBond}; }
 
 /* quests + activity */
-function questProgress(type,amt,save=true){ let ch=false; P.daily.quests.forEach(q=>{ const def=DATA.daily.quests.find(x=>x.id===q.id);
+/* HV_DAILY_DEFINITION_OWNER_V1 */
+function questProgress(type,amt,save=true){ let ch=false; P.daily.quests.forEach(q=>{ const def=(window.HonVietDailyQuests?.daily(P,q.id)||DATA.daily.quests.find(x=>x.id===q.id));
   if(def&&def.type===type&&!q.claimed&&q.progress<def.goal){ q.progress=Math.min(def.goal,q.progress+amt); ch=true; } }); weeklyProgress(type,amt,save); if(ch&&save)persist(); }
 function claimQuest(id,commandId){
   const commandKey=commandId || 'quest.claim:'+id+':'+(P.daily?.dayIndex??today());
@@ -4019,7 +4020,7 @@ function refreshResbar(){ refreshStamina();
 }
 /* ---------- HUB ---------- */
 function hubBadge(){ const canSign=P.daily.signInClaimedDay!==today();
-  const canQuest=P.daily.quests.some(q=>{const d=DATA.daily.quests.find(x=>x.id===q.id);return !q.claimed&&q.progress>=d.goal;});
+  const canQuest=P.daily.quests.some(q=>{const d=(window.HonVietDailyQuests?.daily(P,q.id)||DATA.daily.quests.find(x=>x.id===q.id));return !q.claimed&&q.progress>=d.goal;});
   return canSign||canQuest||idlePending().hrs>=1; }
 const JOURNEY_UNLOCK={
   summon:{ch:1,label:'Chiêu Mộ'}, forge:{ch:1,label:'Rèn Binh'}, tower:{ch:1,label:'Thông Thiên Tháp'}, shop:{ch:0,label:'Chợ Đêm'}, bag:{ch:1,label:'Túi Đồ'}, festival:{ch:1,label:'Lễ Hội'},
@@ -4072,7 +4073,7 @@ function renderArtHub(st){
   const noticeSignature=(go)=>{ try{
     const day=today();
     if(go==='daily'){
-      const claimable=(P.daily?.quests||[]).filter(q=>{const d=DATA.daily.quests.find(x=>x.id===q.id);return d&&!q.claimed&&q.progress>=d.goal;}).length;
+      const claimable=(P.daily?.quests||[]).filter(q=>{const d=(window.HonVietDailyQuests?.daily(P,q.id)||DATA.daily.quests.find(x=>x.id===q.id));return d&&!q.claimed&&q.progress>=d.goal;}).length;
       const sign=P.daily?.signInClaimedDay===day?0:1;
       const pts=(DATA.daily?.actMilestones||[]).filter(m=>(P.daily?.activityPoints||0)>=m.p&&!(P.daily?.actClaimed||[]).includes(m.p)).length;
       return `d:${day}|q:${claimable}|s:${sign}|p:${pts}`;
@@ -4089,7 +4090,7 @@ function renderArtHub(st){
   }catch(_){return '';}};
   const noticeRelevant=(go)=>{ try{
     if(go==='daily'){
-      const claimable=(P.daily?.quests||[]).some(q=>{const d=DATA.daily.quests.find(x=>x.id===q.id);return d&&!q.claimed&&q.progress>=d.goal;});
+      const claimable=(P.daily?.quests||[]).some(q=>{const d=(window.HonVietDailyQuests?.daily(P,q.id)||DATA.daily.quests.find(x=>x.id===q.id));return d&&!q.claimed&&q.progress>=d.goal;});
       const sign=P.daily?.signInClaimedDay!==today();
       const pts=(DATA.daily?.actMilestones||[]).some(m=>(P.daily?.activityPoints||0)>=m.p&&!(P.daily?.actClaimed||[]).includes(m.p));
       return claimable||sign||pts;
@@ -4105,7 +4106,7 @@ function renderArtHub(st){
     const sig=noticeSignature(go);
     if(!sig || P.uiSeen?.[go]===sig) return '';
     if(go==='mail') return Math.max(1,(P.mail||[]).filter(m=>!m.read).length);
-    if(go==='daily') return Math.max(1,(P.daily?.quests||[]).filter(q=>{const d=DATA.daily.quests.find(x=>x.id===q.id);return d&&!q.claimed&&q.progress>=d.goal;}).length);
+    if(go==='daily') return Math.max(1,(P.daily?.quests||[]).filter(q=>{const d=(window.HonVietDailyQuests?.daily(P,q.id)||DATA.daily.quests.find(x=>x.id===q.id));return d&&!q.claimed&&q.progress>=d.goal;}).length);
     return '!';
   }catch(_){return '';}};
   const markNoticeSeen=(go)=>{ try{
@@ -4633,7 +4634,7 @@ function renderDaily(){ refreshStamina(); const b=document.getElementById('daily
     btn.addEventListener('click',()=>{ if(claimQuest(q.id)){ const rw=def.reward||{}; showRewardCeremony('HOÀN THÀNH VIỆC VẶT',def.text,[rw.gold?{icon:'🪙',label:'Vàng',value:rw.gold}:{icon:'💎',label:'Ngọc',value:rw.gems||0}],'✓','Nhiệm vụ'); refreshResbar(); renderDaily(); } });
     row.appendChild(btn); ql.appendChild(row); });
   const wql=document.getElementById('weeklyQuestList'); ensureWeeklyReset();
-  P.weekly.quests.forEach(q=>{ const def=WEEKLY_QUESTS.find(x=>x.id===q.id); if(!def)return; const done=q.progress>=def.goal; const row=document.createElement('div'); row.className='quest'; row.innerHTML=`<div class="qt">${def.text}<div class="qbar"><i style="width:${Math.min(100,q.progress/def.goal*100)}%"></i></div></div><div class="qp">${Math.min(q.progress,def.goal)}/${def.goal}</div>`; const btn=document.createElement('button'); btn.className='btn sm'; btn.disabled=!done||q.claimed; btn.textContent=q.claimed?'✓':'Nhận'; btn.addEventListener('click',()=>{if(claimWeeklyQuest(q.id)){const rw=def.reward||{};showRewardCeremony('HOÀN THÀNH VIỆC TUẦN',def.text,[rw.gold?{icon:'🪙',label:'Vàng',value:rw.gold}:{icon:'💎',label:'Ngọc',value:rw.gems||0}],'🏮','Danh vọng tuần');refreshResbar();renderDaily();}}); row.appendChild(btn); wql.appendChild(row); });
+  P.weekly.quests.forEach(q=>{ const def=(window.HonVietDailyQuests?.weekly(P,q.id)||WEEKLY_QUESTS.find(x=>x.id===q.id)); if(!def)return; const done=q.progress>=def.goal; const row=document.createElement('div'); row.className='quest'; row.innerHTML=`<div class="qt">${def.text}<div class="qbar"><i style="width:${Math.min(100,q.progress/def.goal*100)}%"></i></div></div><div class="qp">${Math.min(q.progress,def.goal)}/${def.goal}</div>`; const btn=document.createElement('button'); btn.className='btn sm'; btn.disabled=!done||q.claimed; btn.textContent=q.claimed?'✓':'Nhận'; btn.addEventListener('click',()=>{if(claimWeeklyQuest(q.id)){const rw=def.reward||{};showRewardCeremony('HOÀN THÀNH VIỆC TUẦN',def.text,[rw.gold?{icon:'🪙',label:'Vàng',value:rw.gold}:{icon:'💎',label:'Ngọc',value:rw.gems||0}],'🏮','Danh vọng tuần');refreshResbar();renderDaily();}}); row.appendChild(btn); wql.appendChild(row); });
   b.querySelectorAll('.weekm').forEach(btn=>btn.addEventListener('click',()=>{if(claimWeeklyMilestone(+btn.dataset.p)){showRewardCeremony('MỐC DANH VỌNG','Đã nhận mốc '+btn.dataset.p+' điểm.',[{icon:'✦',label:'Phần thưởng tuần'}],'🏮','Danh vọng tuần');refreshResbar();renderDaily();}}));
   const wire=(id,fn)=>{ const el=document.getElementById(id); if(el) el.addEventListener('click',fn); };
   wire('signBtn',()=>{ const r=claimSignIn(); if(r){ showRewardCeremony('ĐIỂM DANH NGÀY '+r.n,'Chuỗi điểm danh tiếp tục.',[{label:r.rw.label}], '☾','Nhật ký đêm'); refreshResbar(); renderDaily(); } });
@@ -6039,7 +6040,7 @@ function challengeRulesAtStart(){ const d=S.challenge; if(!d)return; const rules
 function hubNoticeSignature(go){ try{
   const day=today();
   if(go==='daily'){
-    const claimable=(P.daily?.quests||[]).filter(q=>{const d=DATA.daily.quests.find(x=>x.id===q.id);return d&&!q.claimed&&q.progress>=d.goal;}).length;
+    const claimable=(P.daily?.quests||[]).filter(q=>{const d=(window.HonVietDailyQuests?.daily(P,q.id)||DATA.daily.quests.find(x=>x.id===q.id));return d&&!q.claimed&&q.progress>=d.goal;}).length;
     const sign=P.daily?.signInClaimedDay===day?0:1;
     const pts=(DATA.daily?.actMilestones||[]).filter(m=>(P.daily?.activityPoints||0)>=m.p&&!(P.daily?.actClaimed||[]).includes(m.p)).length;
     return `d:${day}|q:${claimable}|s:${sign}|p:${pts}`;
