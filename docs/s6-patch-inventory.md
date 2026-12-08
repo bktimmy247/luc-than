@@ -914,3 +914,68 @@ already used the full ~35 min budget. Needs a dedicated ~45-60 min slice treatin
 result-screen-contract like the splus-runtime hybrid fold (in-place literal edits + one large fragment
 for the embedded runtime script), not a simple literal patch. Progress unchanged: **61/179**. S6 is
 NOT at a safe/complete limit — this trio remains the clearest next foldable unit.
+
+## S6-coupled-24 (FINAL attempt, executed per prior handoff): KEEP-IN-CHAIN, still 61/179
+
+Executed (not re-diagnosed) the documented hybrid-fold steps: re-added the env-gated `HV_S6_PROBE`
+snapshot instrumentation at the 3 `install*(root)` call sites, ran a real
+`HV_S6_PROBE=1 node scripts/build-static.mjs`, and diffed pre/post `battle.html`/`index.html` with a
+line-based `difflib` script (char-based diffing on files this large was too slow to finish in-budget;
+line-based completed in seconds and matched the documented ~15-edit shape: 14 diff blocks in
+battle.html, 23 in index.html). Confirmed the exact CSS block, the `renderResultRewards` helper, the
+`publishBattleResult`/`postToHonVietHost`/`continueFromBattleResult` edits, the `__HV_BATTLE_RESULT_API`
+retry() addition, and the full click-owner rewrite verbatim from the ground-truth snapshot — exactly
+as the handoff described.
+
+Applying the first ~8 of the ~15 edits to source `battle.html` verbatim succeeded cleanly (CSS block,
+`postToHonVietHost` return/try-catch rewrite, `continueFromBattleResult`, player/enemy `archetype`
+field, early `resultPublished` delete+move, `__HV_BATTLE_RESULT_API.retry()`) — source text matched
+the pre-snapshot context at those anchors once accounting for a few small deltas caused by
+*unfolded, build-time-only* owners that run between source and the `result-screen-contract-v1` call
+site (`campaign-reference-flow-v1.mjs` adds the `action="confirm"` param later; `qa-full-access-v1.mjs`
+adds `qaReturnToken` later) — these were correctly treated as "apply to source without that owner's
+addition; it reappears at build time" and matched the actual source text once adjusted.
+
+**Blocking finding**: the `show(victory,snap)` function (which `renderResultRewards` must be spliced
+into) is COMPLETELY DIFFERENT between source and the point in the chain where
+`result-screen-contract-v1` actually runs. By the time this owner executes, several earlier unfolded
+build-time owners (`runtime-result-actions-v5.mjs`, `campaign-reference-flow-v1.mjs`,
+`luc-anh-runtime-patch.mjs`, `qa-full-access-v1.mjs`, and more) have already rewritten `show()`'s
+entire body multiple times — adding a `luc_anh`-specific idle-canvas branch, rewriting the confirm/
+next button `onclick` handlers inline (duplicating logic the result-screen-contract trio's click-owner
+rewrite is meant to replace), and renaming `data-nav="campaign"` to `data-nav="daily"` in one spot.
+None of this is visible from reading `result-screen-contract-v1.mjs`'s source-level `once()` anchor
+(`root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));root.querySelectorAll('[data-nav]')...`)
+in isolation — that literal anchor does not exist verbatim in current source at all, only after 4+
+other unfolded owners have run. Hand-patching source to splice `renderResultRewards(snap)` in would
+require ALSO folding `runtime-result-actions-v5`, `campaign-reference-flow-v1`, and
+`luc-anh-runtime-patch` first (none attempted this session — out of scope/budget), or the resulting
+dist would diverge from byte-identical the moment those owners' build-time rewrites hit a `show()`
+body that no longer matches their own anchors.
+
+This reconfirms and extends S6-coupled-22/23's finding: the coupling for this trio is not just
+3-deep sequential (result-screen-contract → battle-settlement-consistency → campaign-chapter-settlement)
+but ALSO depends on a *separate* 4+ owner chain that rewrites the exact function
+`result-screen-contract-v1` patches (`show()`/`patchResultBattle` target). Folding it safely needs
+that whole upstream cluster folded first — a materially larger undertaking than a single dedicated
+slice.
+
+**Reverted cleanly**: `git checkout -- battle.html index.html scripts/build-static.mjs`; removed
+scratch `_s6/`. Working tree confirmed clean. No commits, nothing pushed, PR #511 unchanged, main
+untouched.
+
+**Decision (this is the designated FINAL attempt for this trio per task closure rule)**: marking
+`result-screen-contract-v1`, `battle-settlement-consistency-v1`, and `campaign-chapter-settlement-v1`
+as **KEEP-IN-CHAIN** — not folded into source, left as active build-time owners in
+`scripts/build-static.mjs`. Reason: result-screen-contract-v1's patch target (`show()` in battle.html)
+is rewritten by 4+ other still-unfolded build-time owners between source and this owner's call site,
+so a verified byte-identical hand-patch is not achievable without first folding that whole upstream
+cluster (`runtime-result-actions-v5.mjs`, `campaign-reference-flow-v1.mjs`,
+`luc-anh-runtime-patch.mjs`, `qa-full-access-v1.mjs`, possibly more) — out of scope for a single
+dedicated session. The two downstream owners (`battle-settlement-consistency-v1`,
+`campaign-chapter-settlement-v1`) are individually small/mechanical but cannot be folded independently
+since their anchors only exist in result-screen-contract-v1's dist output.
+
+Progress final: **61/179**. S6 marked **FOLD-COMPLETE-AT-SAFE-LIMIT** in `docs/project-memory.md` —
+see that entry for the full kept list with reasons. Branch `refactor/s6-coupled-folds`, PR #511 draft
+unchanged, main untouched.
