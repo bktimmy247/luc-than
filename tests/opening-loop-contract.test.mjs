@@ -248,7 +248,9 @@ test('skip and route validators are explicit and recoverable', () => {
 test('R10 opening-loop is folded into source after settlement-navigation/transaction-contract', () => {
   const patch = readFileSync(new URL('../scripts/opening-loop-v1.mjs', import.meta.url), 'utf8');
   const build = readFileSync(new URL('../scripts/build-static.mjs', import.meta.url), 'utf8');
-  const transaction = build.indexOf("await import('./transaction-contract-v1.mjs');");
+  // S6-fold (S6-core-chain): transaction-contract-v1's import is gone (folded into source
+  // directly); its chain position is now marked by this fold's own comment.
+  const transaction = build.indexOf("S6-fold: transaction-contract-v1's edits");
   const tombstone = build.indexOf('settlement-navigation-v1 + return-context-v1 + opening-loop-v1 folded');
   assert.ok(transaction >= 0);
   assert.ok(tombstone > transaction);

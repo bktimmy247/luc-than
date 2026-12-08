@@ -2409,8 +2409,930 @@ function heroStats(id){ const b=DATA.heroes[id].stats; const lm=1+0.08*(heroLeve
     evasion:5+(eq.evasion||0), accuracy:100+(eq.accuracy||0)}; }
 function levelCost(id){ return 60*heroLevel(id); }
 function starCost(id){ return 20*heroStars(id); }
-function levelUpHero(id){ if(heroLevel(id)>=30) return {ok:false,msg:"Đã đạt cấp tối đa (30)"};
-  const c=levelCost(id); if(P.gold<c) return {ok:false,msg:"Không đủ vàng"}; P.gold-=c; P.heroes[id].level++; questProgress('level',1); persist(); return {ok:true}; }
+const TRANSACTION_CONTRACT_SCHEMA = 'hon-viet-transaction-contract/v1';
+const TRANSACTION_SCHEMA_VERSION = 1;
+const RECEIPT_LIMIT = 100;
+const LEDGER_LIMIT = 200;
+
+function isRecord(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function cloneJson(value) {
+  if (value === undefined) return undefined;
+  return JSON.parse(JSON.stringify(value));
+}
+
+function normalizeRevision(value, fallback = 0) {
+  const revision = Number(value);
+  return Number.isInteger(revision) && revision >= 0 ? revision : fallback;
+}
+
+function restoreStateInPlace(state, snapshot) {
+  const restored = JSON.parse(snapshot);
+  for (const key of Object.keys(state)) delete state[key];
+  Object.assign(state, restored);
+}
+
+function failure(code, message, extra = {}) {
+  return { ok: false, code, message, ...extra };
+}
+
+function normalizeLedgerDelta(delta) {
+  if (delta === null || delta === undefined) {
+    return { ok: true, value: null };
+  }
+  if (!isRecord(delta)) {
+    return failure('INVALID_LEDGER_DELTA', 'Ledger delta không hợp lệ.');
+  }
+
+  const normalized = {};
+  for (const [resource, rawAmount] of Object.entries(delta)) {
+    const amount = Number(rawAmount);
+    if (!Number.isInteger(amount) || !Number.isFinite(amount)) {
+      return failure('INVALID_LEDGER_DELTA', 'Ledger delta không hợp lệ.', { resource });
+    }
+    if (amount !== 0) normalized[resource] = amount;
+  }
+  return { ok: true, value: normalized };
+}
+
+function rewardToLedgerDelta(reward) {
+  if (!isRecord(reward)) return {};
+  const delta = {};
+  for (const resource of ['gold', 'gems', 'tinh', 'hoat']) {
+    const amount = Number(reward[resource] ?? 0);
+    if (Number.isInteger(amount) && Number.isFinite(amount) && amount !== 0) {
+      delta[resource] = amount;
+    }
+  }
+  const shards = Number(reward.shards ?? 0);
+  if (
+    Number.isInteger(shards) &&
+    Number.isFinite(shards) &&
+    shards !== 0 &&
+    typeof reward.shardHero === 'string' &&
+    reward.shardHero
+  ) {
+    delta['shards:' + reward.shardHero] = shards;
+  }
+  return delta;
+}
+
+function validateTransactionRequest({
+  commandId,
+  expectedRevision = null,
+  currentRevision = 0,
+  cost = {},
+  balances = {}
+} = {}) {
+  if (typeof commandId !== 'string' || commandId.trim() === '') {
+    return failure('MISSING_COMMAND_ID', 'Thiếu mã giao dịch.');
+  }
+  if (commandId.length > 160) {
+    return failure('INVALID_COMMAND_ID', 'Mã giao dịch quá dài.');
+  }
+  if (!isRecord(cost)) {
+    return failure('INVALID_COST', 'Chi phí giao dịch không hợp lệ.');
+  }
+  if (!isRecord(balances)) {
+    return failure('INVALID_BALANCES', 'Số dư giao dịch không hợp lệ.');
+  }
+
+  const current = Number(currentRevision);
+  if (!Number.isInteger(current) || current < 0) {
+    return failure('INVALID_REVISION', 'Revision hiện tại không hợp lệ.');
+  }
+
+  if (expectedRevision !== null && expectedRevision !== undefined) {
+    const expected = Number(expectedRevision);
+    if (!Number.isInteger(expected) || expected < 0) {
+      return failure('INVALID_REVISION', 'Revision giao dịch không hợp lệ.');
+    }
+    if (expected !== current) {
+      return failure('STALE_REVISION', 'Dữ liệu đã thay đổi, hãy thử lại.', {
+        expectedRevision: expected,
+        currentRevision: current
+      });
+    }
+  }
+
+  const normalizedCost = {};
+  for (const [resource, rawAmount] of Object.entries(cost)) {
+    const amount = Number(rawAmount);
+    if (!Number.isInteger(amount) || amount < 0) {
+      return failure('INVALID_COST', 'Chi phí giao dịch không hợp lệ.', { resource });
+    }
+    normalizedCost[resource] = amount;
+    const balance = Number(balances[resource] ?? 0);
+    if (!Number.isFinite(balance) || balance < amount) {
+      return failure('INSUFFICIENT_FUNDS', 'Không đủ tài nguyên.', {
+        resource,
+        required: amount,
+        available: Number.isFinite(balance) ? balance : 0
+      });
+    }
+  }
+
+  return {
+    ok: true,
+    commandId,
+    currentRevision: current,
+    expectedRevision: expectedRevision === null || expectedRevision === undefined
+      ? null
+      : Number(expectedRevision),
+    cost: normalizedCost
+  };
+}
+
+function getTransactionReceipt(state, commandId) {
+  if (!isRecord(state) || typeof commandId !== 'string' || !isRecord(state.receipts)) {
+    return null;
+  }
+  const receipt = state.receipts[commandId];
+  return isRecord(receipt) ? receipt : null;
+}
+
+function executeLocalTransaction({
+  state,
+  commandId,
+  transactionId = commandId,
+  expectedRevision = null,
+  cost = {},
+  balances = {},
+  delta = null,
+  source = 'unknown',
+  reason = 'mutation',
+  mutate,
+  now = Date.now(),
+  receiptLimit = RECEIPT_LIMIT,
+  ledgerLimit = LEDGER_LIMIT
+} = {}) {
+  if (!isRecord(state)) {
+    return failure('INVALID_STATE', 'Trạng thái giao dịch không hợp lệ.');
+  }
+
+  const existing = getTransactionReceipt(state, commandId);
+  if (existing) {
+    return {
+      ok: existing.status === 'success',
+      duplicate: true,
+      receipt: cloneJson(existing),
+      result: cloneJson(existing.result)
+    };
+  }
+
+  const validation = validateTransactionRequest({
+    commandId,
+    expectedRevision,
+    currentRevision: normalizeRevision(state.revision),
+    cost,
+    balances
+  });
+  if (!validation.ok) return validation;
+
+  const normalizedDelta = normalizeLedgerDelta(delta);
+  if (!normalizedDelta.ok) return normalizedDelta;
+  const ledgerDelta = normalizedDelta.value ?? Object.fromEntries(
+    Object.entries(validation.cost).map(([resource, amount]) => [resource, -amount])
+  );
+
+  let snapshot;
+  try {
+    snapshot = JSON.stringify(state);
+  } catch {
+    return failure('STATE_NOT_SERIALIZABLE', 'Không thể chuẩn bị giao dịch.');
+  }
+
+  try {
+    for (const [resource, amount] of Object.entries(validation.cost)) {
+      state[resource] = Number(state[resource] || 0) - amount;
+    }
+
+    const result = typeof mutate === 'function' ? mutate(state) : { ok: true };
+    if (result === false || (isRecord(result) && result.ok === false)) {
+      restoreStateInPlace(state, snapshot);
+      return failure(
+        result?.code || 'MUTATION_REJECTED',
+        result?.message || 'Giao dịch bị từ chối.'
+      );
+    }
+
+    const currentRevision = normalizeRevision(state.revision);
+    const revision = currentRevision + 1;
+    const createdAt = Number.isFinite(Number(now)) ? Number(now) : Date.now();
+    const receipt = {
+      schema: TRANSACTION_CONTRACT_SCHEMA,
+      schemaVersion: TRANSACTION_SCHEMA_VERSION,
+      commandId,
+      transactionId: typeof transactionId === 'string' && transactionId
+        ? transactionId
+        : commandId,
+      status: 'success',
+      source,
+      reason,
+      cost: cloneJson(validation.cost),
+      delta: cloneJson(ledgerDelta),
+      result: cloneJson(result ?? { ok: true }),
+      revision,
+      createdAt
+    };
+
+    const receipts = isRecord(state.receipts) ? state.receipts : {};
+    receipts[commandId] = receipt;
+    const receiptKeys = Object.keys(receipts);
+    const maxReceipts = Number.isInteger(receiptLimit) && receiptLimit > 0
+      ? receiptLimit
+      : RECEIPT_LIMIT;
+    while (receiptKeys.length > maxReceipts) {
+      const oldest = receiptKeys.shift();
+      delete receipts[oldest];
+    }
+    state.receipts = receipts;
+
+    const ledger = Array.isArray(state.ledger) ? state.ledger : [];
+    ledger.push({
+      commandId,
+      transactionId: receipt.transactionId,
+      delta: cloneJson(ledgerDelta),
+      reason,
+      source,
+      rulesVersion: TRANSACTION_CONTRACT_SCHEMA,
+      configVersion: TRANSACTION_CONTRACT_SCHEMA,
+      revision,
+      createdAt
+    });
+    const maxLedger = Number.isInteger(ledgerLimit) && ledgerLimit > 0
+      ? ledgerLimit
+      : LEDGER_LIMIT;
+    state.ledger = ledger.slice(-maxLedger);
+
+    return {
+      ok: true,
+      duplicate: false,
+      receipt: cloneJson(receipt),
+      result: cloneJson(result ?? { ok: true })
+    };
+  } catch {
+    try { restoreStateInPlace(state, snapshot); } catch {}
+    return failure('TRANSACTION_FAILED', 'Giao dịch không hoàn tất.');
+  }
+}
+
+function settleRewardTransaction({
+  state,
+  commandId,
+  transactionId = commandId,
+  expectedRevision = null,
+  reward = {},
+  applyReward,
+  source = 'unknown',
+  mutate,
+  now = Date.now(),
+  receiptLimit = RECEIPT_LIMIT,
+  ledgerLimit = LEDGER_LIMIT
+} = {}) {
+  if (typeof applyReward !== 'function') {
+    return failure('MISSING_REWARD_APPLIER', 'Thiếu bộ áp dụng phần thưởng.');
+  }
+
+  return executeLocalTransaction({
+    state,
+    commandId,
+    transactionId,
+    expectedRevision,
+    source,
+    reason: 'reward',
+    delta: rewardToLedgerDelta(reward),
+    mutate: current => {
+      const applied = applyReward(reward, current);
+      if (applied === false) {
+        return failure('REWARD_REJECTED', 'Phần thưởng chưa được áp dụng.');
+      }
+      return typeof mutate === 'function'
+        ? mutate(current)
+        : { ok: true, reward: cloneJson(reward) };
+    },
+    now,
+    receiptLimit,
+    ledgerLimit
+  });
+}
+
+// Prepare changes without touching the player; the transaction owns mutation/save.
+const loadoutFailure = (code, message) => ({ ok: false, code, message });
+const loadoutOwn = (value, key) => value != null && Object.prototype.hasOwnProperty.call(value, key);
+
+function uniqueFormationSlots(squad) {
+  const used = new Set();
+  for (const pick of squad) {
+    const slot = Number(pick?.slot);
+    if (!Number.isInteger(slot) || slot < 0 || slot > 5 || used.has(slot)) return false;
+    used.add(slot);
+  }
+  return true;
+}
+
+function prepareFormationChange(player, catalog, squad, { allowPartial = false } = {}) {
+  const picks = Array.isArray(squad) ? squad.filter(pick => pick && typeof pick.id === 'string') : null;
+  if (!picks || picks.length > 6 || picks.length < (allowPartial ? 1 : 6)) {
+    return loadoutFailure('INVALID_FORMATION_SIZE', allowPartial ? 'Chọn từ 1 đến 6 tướng để xuất chiến.' : 'Cần chọn đủ 6 tướng khác nhau.');
+  }
+  const seen = new Set();
+  const keepSlots = uniqueFormationSlots(picks);
+  for (const pick of picks) {
+    const id = pick?.id;
+    if (typeof id !== 'string' || !loadoutOwn(catalog, id) || !loadoutOwn(player?.heroes, id) || !player.heroes[id].owned) {
+      return loadoutFailure('HERO_NOT_OWNED', 'Chỉ có thể xếp tướng đã sở hữu.');
+    }
+    if (seen.has(id)) return loadoutFailure('DUPLICATE_HERO', 'Một tướng chỉ được đứng ở một vị trí.');
+    if (!['front', 'back'].includes(pick.row)) return loadoutFailure('INVALID_ROW', 'Hãy chọn hàng trước hoặc hàng sau.');
+    seen.add(id);
+  }
+  return {
+    ok: true,
+    squad: picks.map(({ id, row, slot }) => keepSlots ? { id, row, slot: Number(slot) } : { id, row })
+  };
+}
+
+function prepareEquipmentChange(player, catalog, slots, { uid, heroId, action = 'equip' } = {}) {
+  if (!['equip', 'unequip'].includes(action)) return loadoutFailure('INVALID_EQUIP_ACTION', 'Thao tác trang bị không hợp lệ.');
+  if (!loadoutOwn(catalog, heroId) || !loadoutOwn(player?.heroes, heroId) || !player.heroes[heroId].owned) {
+    return loadoutFailure('HERO_NOT_OWNED', 'Không tìm thấy tướng đã sở hữu.');
+  }
+  const matches = (player.inventory || []).filter(item => item.uid === uid);
+  if (matches.length !== 1 || !slots.includes(matches[0].slot)) {
+    return loadoutFailure('INVALID_EQUIPMENT', 'Không tìm thấy trang bị hợp lệ trong kho.');
+  }
+  const item = matches[0];
+  const equip = JSON.parse(JSON.stringify(player.equip || {}));
+  const owners = Object.entries(equip).flatMap(([id, entries]) =>
+    Object.entries(entries || {}).filter(([, value]) => value === uid).map(([slot]) => ({ heroId: id, slot })));
+  if (action === 'unequip' && equip[heroId]?.[item.slot] !== uid) {
+    return loadoutFailure('EQUIPMENT_NOT_WORN', 'Tướng này không mặc món trang bị đó.');
+  }
+  const unchanged = action === 'equip' && owners.length === 1 && owners[0].heroId === heroId && owners[0].slot === item.slot;
+  const replacedUid = action === 'equip' ? equip[heroId]?.[item.slot] ?? null : null;
+  // Inventory stores every instance, including worn items. Only links move.
+  for (const owner of owners) equip[owner.heroId][owner.slot] = null;
+  if (action === 'equip') {
+    equip[heroId] = equip[heroId] || {};
+    equip[heroId][item.slot] = uid;
+  }
+  return { ok: true, equip, unchanged, uid, heroId, slot: item.slot, replacedUid, previousOwners: owners, action };
+}
+
+const FORGE_MAX_LEVEL = 15;
+// Owner 2026-10-25: trần cường hoá theo phẩm - đồ phẩm thấp không lên được bằng phẩm cao.
+const FORGE_MAX_LEVEL_BY_RAR = Object.freeze({ b: 10, a: 10, s: 12, ss: 15, ssr: 15 });
+const FORGE_SALVAGE_BASE = Object.freeze({ b: 5, a: 8, s: 12, ss: 18, ssr: 28 });
+
+function forgeMaxLevel(rar) {
+  const key = String(rar || '').toLowerCase();
+  return Object.hasOwn(FORGE_MAX_LEVEL_BY_RAR, key) ? FORGE_MAX_LEVEL_BY_RAR[key] : FORGE_MAX_LEVEL;
+}
+
+function forgeFailure(code, message) { return { ok: false, code, message }; }
+
+function isForgeItemLocked(item) { return Boolean(item?.locked || item?.lock); }
+
+function forgeEnhanceCost(item, factors) {
+  return { gold: Math.round(80 * (item.lvl + 1) * factors[item.rar]), hoat: 4 * (item.lvl + 1) };
+}
+
+function validForgeItem(item, slots) {
+  return item && slots.includes(item.slot) && Object.hasOwn(FORGE_SALVAGE_BASE, item.rar)
+    && Number.isInteger(item.lvl) && item.lvl >= 0 && item.lvl <= FORGE_MAX_LEVEL;
+}
+
+function findForgeItem(state, uid, slots) {
+  const matches = (state.inventory || []).filter(item => item.uid === uid);
+  if (!Number.isSafeInteger(uid) || uid <= 0 || matches.length !== 1 || !validForgeItem(matches[0], slots)) {
+    return forgeFailure('INVALID_EQUIPMENT', 'Không tìm thấy trang bị hợp lệ.');
+  }
+  return { ok: true, item: matches[0] };
+}
+
+function nextForgeUid(state) {
+  let seq = state.itemSeq ?? 0;
+  if (!Number.isSafeInteger(seq) || seq < 0) return null;
+  for (const item of state.inventory || []) {
+    if (!Number.isSafeInteger(item.uid) || item.uid <= 0) return null;
+    seq = Math.max(seq, item.uid);
+  }
+  return Number.isSafeInteger(seq + 1) ? seq + 1 : null;
+}
+
+function forgePendingId(state) {
+  const pending = state.economy?.forgePending;
+  if (!pending) return null;
+  // Old saves have no pending ID. Keep their existing candidates without rerolling.
+  return pending.id || 'legacy:' + (state.economy.forgeStats?.dual || 0) + ':' + pending.slot;
+}
+
+function previewForgeSalvage(state, uid, slots) {
+  const found = findForgeItem(state, uid, slots);
+  if (!found.ok) return found;
+  const item = found.item;
+  if (isForgeItemLocked(item)) return forgeFailure('ITEM_LOCKED', 'Mở khóa trang bị trước khi phân giải.');
+  if (Object.values(state.equip || {}).some(links => Object.values(links || {}).includes(uid))) {
+    return forgeFailure('EQUIPMENT_WORN', 'Tháo trang bị trước khi phân giải.');
+  }
+  if (Object.values(state.gear || {}).includes(uid)) {
+    return forgeFailure('EQUIPMENT_WORN', 'Tháo trang bị trước khi phân giải.');
+  }
+  const gain = FORGE_SALVAGE_BASE[item.rar] + item.lvl * 2;
+  return { ok: true, item: { ...item }, quote: { uid, slot: item.slot, rar: item.rar, lvl: item.lvl, gain } };
+}
+
+function prepareForgeCommand(state, config, action, payload = {}) {
+  const { slots, molds, craftCost, dualCost, factors } = config;
+  const economy = state.economy || {};
+  if (!Array.isArray(state.inventory)) return forgeFailure('INVALID_INVENTORY', 'Kho trang bị chưa sẵn sàng.');
+  if (action === 'mold') {
+    if (!Object.hasOwn(molds, payload.mold)) return forgeFailure('INVALID_MOLD', 'Khuôn rèn không hợp lệ.');
+    return { ok: true, cost: {}, mold: payload.mold, unchanged: economy.forgeMold === payload.mold };
+  }
+  if (action === 'craft' || action === 'dual') {
+    if (!slots.includes(payload.slot)) return forgeFailure('INVALID_SLOT', 'Loại trang bị không hợp lệ.');
+    const mold = economy.forgeMold || 'strike';
+    if (!Object.hasOwn(molds, mold)) return forgeFailure('INVALID_MOLD', 'Khuôn rèn không hợp lệ.');
+    if (action === 'dual' && economy.forgePending) return forgeFailure('FORGE_PENDING', 'Hãy chọn một phôi đang chờ trước.');
+    if (!Number.isSafeInteger(economy.craftPity ?? 0) || (economy.craftPity ?? 0) < 0) {
+      return forgeFailure('INVALID_PITY', 'Dữ liệu bảo hiểm rèn không hợp lệ.');
+    }
+    const uid = nextForgeUid(state);
+    if (!uid) return forgeFailure('INVALID_ITEM_SEQUENCE', 'Chưa thể tạo mã trang bị mới.');
+    return { ok: true, cost: { ...(action === 'dual' ? dualCost : craftCost) }, slot: payload.slot, mold, uid };
+  }
+  if (action === 'choose') {
+    const pending = economy.forgePending;
+    if (!pending) return forgeFailure('NO_FORGE_PENDING', 'Không có phôi đang chờ.');
+    if (payload.pendingId !== forgePendingId(state)) return forgeFailure('STALE_FORGE_PENDING', 'Phôi đang chờ đã thay đổi. Hãy mở lại Rèn Binh.');
+    if (![0, 1].includes(payload.index) || pending.candidates?.length !== 2) return forgeFailure('INVALID_CANDIDATE', 'Phôi đã chọn không hợp lệ.');
+    const item = pending.candidates[payload.index];
+    if (!validForgeItem(item, slots) || item.slot !== pending.slot || !Object.hasOwn(molds, item.mold)) {
+      return forgeFailure('INVALID_CANDIDATE', 'Phôi đã chọn không hợp lệ.');
+    }
+    const uid = nextForgeUid(state);
+    if (!uid) return forgeFailure('INVALID_ITEM_SEQUENCE', 'Chưa thể tạo mã trang bị mới.');
+    return { ok: true, cost: {}, item: { ...item, uid, locked: false }, pendingId: payload.pendingId };
+  }
+  const found = findForgeItem(state, payload.uid, slots);
+  if (!found.ok) return found;
+  const item = found.item;
+  if (action === 'enhance') {
+    const cap = forgeMaxLevel(item.rar);
+    if (item.lvl >= cap) {
+      return forgeFailure('ITEM_MAX_LEVEL', 'Món phẩm ' + String(item.rar).toUpperCase() + ' chỉ cường hoá tới +' + cap + '.');
+    }
+    return { ok: true, cost: forgeEnhanceCost(item, factors), uid: item.uid, level: item.lvl + 1 };
+  }
+  if (action === 'lock') {
+    if (typeof payload.locked !== 'boolean') return forgeFailure('INVALID_LOCK', 'Trạng thái khóa không hợp lệ.');
+    return { ok: true, cost: {}, uid: item.uid, locked: payload.locked, unchanged: isForgeItemLocked(item) === payload.locked };
+  }
+  if (action === 'salvage') {
+    const preview = previewForgeSalvage(state, payload.uid, slots);
+    if (!preview.ok) return preview;
+    if (!payload.quote) return forgeFailure('CONFIRMATION_REQUIRED', 'Hãy xem và xác nhận vật liệu phân giải.');
+    if (Object.keys(preview.quote).some(key => preview.quote[key] !== payload.quote[key])) {
+      return forgeFailure('STALE_SALVAGE_QUOTE', 'Trang bị đã thay đổi. Hãy xem lại vật liệu phân giải.');
+    }
+    const balance = state.tinh ?? 0;
+    if (!Number.isSafeInteger(balance) || balance < 0 || !Number.isSafeInteger(balance + preview.quote.gain)) {
+      return forgeFailure('INVALID_BALANCE', 'Số dư Tinh Lực không hợp lệ.');
+    }
+    return { ...preview, cost: {}, gain: preview.quote.gain };
+  }
+  return forgeFailure('INVALID_FORGE_ACTION', 'Thao tác rèn không hợp lệ.');
+}
+
+// Owner 2026-10-25: dòng thuộc tính phụ trên trang bị.
+// - Tầng 1 (dòng thường): máu, giáp, tốc, công. Đồ rơi phó bản (b/a) 1 dòng, đồ chế (s/ss/ssr) 2 dòng.
+// - Tầng 2 (dòng đặc biệt): bạo kích, chính xác, kháng bạo, né tránh, hút máu, phản đòn.
+//   Chỉ đồ săn boss mới có, và đó là dòng thứ 3.
+// Giá trị random trong khoảng theo phẩm (owner: "random trong khoảng").
+// Món cũ không có `affixes` đọc ra 0, không cần migrate.
+
+
+const AFFIX_TIER1 = Object.freeze({
+  hp: Object.freeze({
+    key: 'hp', label: 'Máu', short: 'HP', stat: 'hp', kind: 'flat',
+    range: Object.freeze({ b: [40, 70], a: [50, 90], s: [80, 140], ss: [160, 260], ssr: [300, 420] })
+  }),
+  def: Object.freeze({
+    key: 'def', label: 'Giáp', short: 'DEF', stat: 'def', kind: 'flat',
+    range: Object.freeze({ b: [3, 6], a: [4, 7], s: [7, 12], ss: [14, 22], ssr: [26, 38] })
+  }),
+  spd: Object.freeze({
+    key: 'spd', label: 'Tốc', short: 'SPD', stat: 'spd', kind: 'flat',
+    range: Object.freeze({ b: [1, 2], a: [1, 2], s: [2, 3], ss: [3, 5], ssr: [5, 8] })
+  }),
+  atk: Object.freeze({
+    key: 'atk', label: 'Công', short: 'ATK', stat: 'atk', kind: 'flat',
+    range: Object.freeze({ b: [4, 7], a: [5, 9], s: [8, 14], ss: [16, 26], ssr: [30, 44] })
+  })
+});
+
+const AFFIX_TIER2 = Object.freeze({
+  crit: Object.freeze({
+    key: 'crit', label: 'Bạo kích', short: 'CRIT', stat: 'crit', kind: 'pct', special: true,
+    range: Object.freeze({ s: [2, 3], ss: [3, 5], ssr: [5, 8] })
+  }),
+  accuracy: Object.freeze({
+    key: 'accuracy', label: 'Chính xác', short: 'ACC', stat: 'accuracy', kind: 'pct', special: true,
+    range: Object.freeze({ s: [3, 5], ss: [5, 8], ssr: [8, 12] })
+  }),
+  critRes: Object.freeze({
+    key: 'critRes', label: 'Kháng bạo', short: 'CRES', stat: 'critRes', kind: 'pct', special: true,
+    range: Object.freeze({ s: [2, 3], ss: [3, 5], ssr: [5, 8] })
+  }),
+  evasion: Object.freeze({
+    key: 'evasion', label: 'Né tránh', short: 'EVA', stat: 'evasion', kind: 'pct', special: true,
+    range: Object.freeze({ s: [1, 2], ss: [2, 4], ssr: [3, 6] })
+  }),
+  lifesteal: Object.freeze({
+    key: 'lifesteal', label: 'Hút máu', short: 'LS', stat: 'lifesteal', kind: 'pct', special: true,
+    range: Object.freeze({ s: [2, 3], ss: [4, 6], ssr: [7, 10] })
+  }),
+  counter: Object.freeze({
+    key: 'counter', label: 'Phản đòn', short: 'CTR', stat: 'counter', kind: 'pct', special: true,
+    range: Object.freeze({ s: [5, 7], ss: [10, 14], ssr: [18, 25] })
+  }),
+  // Owner 2026-10-25: hai dòng hệ, chỉ có nghĩa khi giao tranh đúng chiều khắc hệ.
+  khangHe: Object.freeze({
+    key: 'khangHe', label: 'Kháng hệ khắc', short: 'KHE', stat: 'khangHe', kind: 'pct', special: true,
+    range: Object.freeze({ s: [3, 5], ss: [5, 8], ssr: [8, 12] })
+  }),
+  satHe: Object.freeze({
+    key: 'satHe', label: 'Sát thương hệ khắc', short: 'SHE', stat: 'satHe', kind: 'pct', special: true,
+    range: Object.freeze({ s: [3, 5], ss: [5, 8], ssr: [8, 12] })
+  }),
+  // Owner 2026-10-25:
+  //  bỏ qua kháng = xuyên kháng HỆ của đối thủ (giáp vẫn tính bình thường)
+  //  sát thương chuẩn = phần sát thương ăn thẳng vào máu, không qua giáp/kháng
+  //  bỏ qua né = tăng tỉ lệ đánh trúng tướng né cao
+  boQuaKhang: Object.freeze({
+    key: 'boQuaKhang', label: 'Bỏ qua kháng hệ', short: 'BQK', stat: 'boQuaKhang', kind: 'pct', special: true,
+    range: Object.freeze({ s: [6, 9], ss: [12, 16], ssr: [20, 26] })
+  }),
+  stChuan: Object.freeze({
+    key: 'stChuan', label: 'Sát thương chuẩn', short: 'STC', stat: 'stChuan', kind: 'pct', special: true,
+    range: Object.freeze({ s: [3, 4], ss: [6, 8], ssr: [10, 14] })
+  }),
+  boQuaNe: Object.freeze({
+    key: 'boQuaNe', label: 'Bỏ qua né', short: 'BQN', stat: 'boQuaNe', kind: 'pct', special: true,
+    range: Object.freeze({ s: [8, 12], ss: [15, 20], ssr: [25, 32] })
+  })
+});
+
+const AFFIX_KEYS = Object.freeze({ ...AFFIX_TIER1, ...AFFIX_TIER2 });
+const AFFIX_SOURCES = Object.freeze(['craft', 'stage', 'boss']);
+
+// Số dòng: đồ rơi phó bản 1 dòng, đồ chế 2 dòng, đồ săn boss 3 dòng (2 thường + 1 đặc biệt).
+function affixCountFor(source, rar) {
+  const key = String(rar || '').toLowerCase();
+  if (source === 'boss') return key === 's' || key === 'ss' || key === 'ssr' ? 3 : 1;
+  if (source === 'craft') return key === 's' || key === 'ss' || key === 'ssr' ? 2 : 1;
+  return 1;
+}
+
+function rollIn(range, rng) {
+  const [lo, hi] = range;
+  if (hi <= lo) return lo;
+  return lo + Math.floor(rng() * (hi - lo + 1));
+}
+
+function pickOne(keys, taken, rng) {
+  const pool = keys.filter(key => !taken.includes(key));
+  if (!pool.length) return null;
+  return pool[Math.floor(rng() * pool.length)];
+}
+
+/** Sinh danh sách dòng cho một món. `rng` cho phép test tất định. */
+function rollAffixes({ source = 'craft', rar = 'b', rng = Math.random } = {}) {
+  const key = String(rar || '').toLowerCase();
+  const total = affixCountFor(source, key);
+  const out = [];
+  const taken = [];
+  const hasTier2 = key === 's' || key === 'ss' || key === 'ssr';
+  const wantSpecial = source === 'boss' && total === 3 && hasTier2;
+  const common = total - (wantSpecial ? 1 : 0);
+  for (let i = 0; i < common; i++) {
+    const pick = pickOne(Object.keys(AFFIX_TIER1), taken, rng);
+    if (!pick) break;
+    const def = AFFIX_TIER1[pick];
+    const range = def.range[key];
+    if (!range) continue;
+    taken.push(pick);
+    out.push({ k: pick, v: rollIn(range, rng), spec: false });
+  }
+  if (wantSpecial) {
+    const pick = pickOne(Object.keys(AFFIX_TIER2), taken, rng);
+    const def = AFFIX_TIER2[pick];
+    const range = def.range[key];
+    if (pick && range) out.push({ k: pick, v: rollIn(range, rng), spec: true });
+  }
+  return out;
+}
+
+/** Món cũ không có affixes → mảng rỗng. Chỉ giữ dòng hợp lệ để save hỏng không phá chỉ số. */
+function normalizeAffixes(item) {
+  const raw = Array.isArray(item?.affixes) ? item.affixes : [];
+  const out = [];
+  const seen = new Set();
+  for (const entry of raw) {
+    const key = typeof entry === 'string' ? entry : entry?.k;
+    if (!Object.hasOwn(AFFIX_KEYS, key) || seen.has(key)) continue;
+    const value = Number(typeof entry === 'string' ? 0 : entry.v);
+    if (!Number.isFinite(value) || value <= 0) continue;
+    seen.add(key);
+    out.push({ k: key, v: Math.round(value), spec: Boolean(AFFIX_KEYS[key].special) });
+  }
+  return out;
+}
+
+/** Tổng chỉ số phụ của một món, luôn trả đủ khoá để cộng dồn an toàn. */
+function affixSum(item) {
+  const out = { hp: 0, def: 0, spd: 0, atk: 0, crit: 0, accuracy: 0, critRes: 0, evasion: 0, lifesteal: 0, counter: 0,
+    khangHe: 0, satHe: 0, boQuaKhang: 0, stChuan: 0, boQuaNe: 0 };
+  for (const affix of normalizeAffixes(item)) {
+    const def = AFFIX_KEYS[affix.k];
+    if (!def) continue;
+    out[def.stat] += affix.v;
+  }
+  return out;
+}
+
+/** Dữ liệu cho UI: nhãn, giá trị đã format, và cờ dòng đặc biệt (in màu khác). */
+function affixLines(item) {
+  return normalizeAffixes(item).map(affix => {
+    const def = AFFIX_KEYS[affix.k];
+    const suffix = def.kind === 'pct' ? '%' : '';
+    return {
+      key: affix.k,
+      label: def.label,
+      short: def.short,
+      value: affix.v,
+      text: '+' + affix.v + suffix + ' ' + def.label,
+      special: Boolean(def.special)
+    };
+  });
+}
+
+
+// Owner 2026-10-25: bảng rơi trang bị (đã chốt với chủ dự án).
+// Phó bản là nơi cày đều (b/a là rác phân giải), Săn Boss là nơi đánh đổi lượt lấy đồ xịn.
+// Hàm thuần, rng tiêm được để test; không đụng state.
+
+const STAGE_DROP = Object.freeze({
+  normal: Object.freeze({ chance: 0.30, table: Object.freeze({ b: 80, a: 20 }) }),
+  elite: Object.freeze({ chance: 0.60, table: Object.freeze({ b: 55, a: 35, s: 10 }) })
+});
+
+// Boss chương 1..6: % theo phẩm.
+const CHAPTER_BOSS_DROP = Object.freeze([
+  Object.freeze({ s: 80, ss: 18, ssr: 2 }),
+  Object.freeze({ s: 72, ss: 24, ssr: 4 }),
+  Object.freeze({ s: 62, ss: 31, ssr: 7 }),
+  Object.freeze({ s: 52, ss: 37, ssr: 11 }),
+  Object.freeze({ s: 42, ss: 42, ssr: 16 }),
+  Object.freeze({ s: 32, ss: 45, ssr: 23 })
+]);
+
+const HUNT_GEAR_DROP = Object.freeze({
+  ca_voi_nuot_trang: Object.freeze({ s: 55, ss: 35, ssr: 10 }),
+  nhen_det_ac_mong: Object.freeze({ s: 40, ss: 42, ssr: 18 }),
+  dong_ho_cat_vo: Object.freeze({ s: 25, ss: 45, ssr: 30 })
+});
+
+const BOSS_PITY = 25;
+const HUNT_PITY = 10;
+const BOSS_FULL_DROP_PER_DAY = 1;
+
+const GEAR_DROP_RAR_ORDER = Object.freeze(['b', 'a', 's', 'ss', 'ssr']);
+
+function atLeast(rar, floor) {
+  return GEAR_DROP_RAR_ORDER.indexOf(rar) >= GEAR_DROP_RAR_ORDER.indexOf(floor);
+}
+
+function pickWeighted(table, rng) {
+  const total = Object.values(table).reduce((sum, weight) => sum + weight, 0);
+  if (!(total > 0)) return null;
+  let roll = rng() * total;
+  for (const [rar, weight] of Object.entries(table)) {
+    roll -= weight;
+    if (roll < 0) return rar;
+  }
+  return Object.keys(table).pop() || null;
+}
+
+/** Quái thường / tinh anh: trả phẩm rơi hoặc null. */
+function rollStageDrop({ kind = 'normal', rng = Math.random } = {}) {
+  const rule = STAGE_DROP[kind] || STAGE_DROP.normal;
+  if (rng() >= rule.chance) return null;
+  return pickWeighted(rule.table, rng);
+}
+
+/** Boss chương: trả {rar, pity}. pity là số lần đã trượt ssr sau lần này. */
+function rollBossDrop({ chapter = 1, pity = 0, rng = Math.random } = {}) {
+  const index = Math.max(0, Math.min(CHAPTER_BOSS_DROP.length - 1, Math.floor(Number(chapter) || 1) - 1));
+  const table = CHAPTER_BOSS_DROP[index];
+  const streak = Math.max(0, Math.floor(Number(pity) || 0));
+  if (streak >= BOSS_PITY) return { rar: 'ssr', pity: 0, floor: true };
+  const rar = pickWeighted(table, rng) || 's';
+  return { rar, pity: rar === 'ssr' ? 0 : streak + 1, floor: false };
+}
+
+/**
+ * Săn Boss: mỗi lần hạ boss chắc chắn 1 món.
+ * - lượt hạ đầu tiên trong ngày: ít nhất ss
+ * - bảo hiểm 10 lượt không ra ssr
+ * - quá 1 món/ngày thì tỉ lệ giảm nửa, nhân đôi trọng số phẩm thấp
+ */
+function rollHuntDrop({ bossId, firstOfDay = true, pity = 0, overCap = false, rng = Math.random } = {}) {
+  const table = HUNT_GEAR_DROP[bossId] || HUNT_GEAR_DROP.ca_voi_nuot_trang;
+  const streak = Math.max(0, Math.floor(Number(pity) || 0));
+  if (streak >= HUNT_PITY) return { rar: 'ssr', pity: 0, floor: true };
+  let rar = pickWeighted(table, rng) || 'ss';
+  if (overCap && rng() < 0.5) {
+    const lower = Object.keys(table).filter(key => GEAR_DROP_RAR_ORDER.indexOf(key) < GEAR_DROP_RAR_ORDER.indexOf(rar));
+    if (lower.length) rar = lower[lower.length - 1];
+  }
+  if (firstOfDay && !atLeast(rar, 'ss')) {
+    rar = rng() < ((table.ssr || 0) / Math.max(1, (table.ss || 0) + (table.ssr || 0))) ? 'ssr' : 'ss';
+  }
+  return { rar, pity: rar === 'ssr' ? 0 : streak + 1, floor: false };
+}
+
+/** Món đồ hoàn chỉnh từ một lần rơi (dòng thuộc tính do caller cấp để tránh phụ thuộc vòng). */
+function buildDropItem({ uid, slot, rar, source, rollAffixes }) {
+  if (!Number.isSafeInteger(uid) || uid <= 0) return null;
+  if (!slot || !GEAR_DROP_RAR_ORDER.includes(rar)) return null;
+  const affixes = typeof rollAffixes === 'function' ? rollAffixes({ source, rar }) : [];
+  return { uid, slot, rar, lvl: 0, mold: 'strike', from: source === 'stage' ? 'stage' : 'boss', affixes };
+}
+
+const _internal = Object.freeze({ pickWeighted, atLeast, GEAR_DROP_RAR_ORDER });
+
+// Owner 2026-10-26: cây Đột phá 4 mốc cho từng tướng.
+// Mỗi mốc mở bằng cấp + số sao + vàng + tinh; cộng % vào chỉ số nền của tướng.
+// Hàm thuần, không đụng state (caller truyền player), để test được và để file nhúng vào trang không cần import.
+
+const BREAKTHROUGH_STEPS = Object.freeze([
+  Object.freeze({
+    id: 1, name: 'Khai Mạch', level: 10, stars: 1, gold: 500, tinh: 5,
+    bonus: Object.freeze({ hp: 0.08, atk: 0.05 }),
+    note: '+8% máu · +5% công'
+  }),
+  Object.freeze({
+    id: 2, name: 'Khai Khiếu', level: 18, stars: 2, gold: 1200, tinh: 12,
+    bonus: Object.freeze({ def: 0.08, spd: 0.06 }),
+    note: '+8% giáp · +6% tốc'
+  }),
+  Object.freeze({
+    id: 3, name: 'Tẩy Cốt', level: 24, stars: 4, gold: 2600, tinh: 25,
+    bonus: Object.freeze({ hp: 0.10, atk: 0.08, crit: 3 }),
+    note: '+10% máu · +8% công · +3 bạo kích'
+  }),
+  Object.freeze({
+    id: 4, name: 'Phá Cảnh', level: 30, stars: 6, gold: 5000, tinh: 50,
+    bonus: Object.freeze({ hp: 0.15, atk: 0.12, def: 0.10, spd: 0.08 }),
+    note: '+15% máu · +12% công · +10% giáp · +8% tốc'
+  })
+]);
+
+const BREAKTHROUGH_MAX = BREAKTHROUGH_STEPS.length;
+
+const EMPTY_BONUS = Object.freeze({ hp: 0, atk: 0, def: 0, spd: 0, crit: 0 });
+
+function breakthroughLevel(player, heroId) {
+  const raw = Number(player?.heroes?.[heroId]?.dp);
+  if (!Number.isFinite(raw)) return 0;
+  return Math.max(0, Math.min(BREAKTHROUGH_MAX, Math.floor(raw)));
+}
+
+/** Cộng dồn % của tất cả mốc đã mở. */
+function breakthroughBonus(player, heroId) {
+  const level = breakthroughLevel(player, heroId);
+  const out = { ...EMPTY_BONUS };
+  for (const step of BREAKTHROUGH_STEPS) {
+    if (step.id > level) break;
+    for (const [key, value] of Object.entries(step.bonus)) out[key] += value;
+  }
+  return out;
+}
+
+/** Mốc kế tiếp, null nếu đã max. */
+function nextBreakthroughStep(player, heroId) {
+  const level = breakthroughLevel(player, heroId);
+  return BREAKTHROUGH_STEPS.find(step => step.id === level + 1) || null;
+}
+
+/**
+ * Kiểm điều kiện mở mốc kế tiếp.
+ * @returns {{ok:boolean, code?:string, message?:string, step?:object, bonus?:object}}
+ */
+function canBreakthrough(player, heroId, { level = 1, stars = 1, gold = 0, tinh = 0 } = {}) {
+  if (!player?.heroes?.[heroId]?.owned) return { ok: false, code: 'NOT_OWNED', message: 'Chưa sở hữu tướng này.' };
+  const step = nextBreakthroughStep(player, heroId);
+  if (!step) return { ok: false, code: 'MAX', message: 'Đã đột phá tới mốc cuối.' };
+  if (level < step.level) return { ok: false, code: 'LEVEL', message: 'Cần cấp ' + step.level + ' (đang ' + level + ').', step };
+  if (stars < step.stars) return { ok: false, code: 'STARS', message: 'Cần ' + step.stars + '★ (đang ' + stars + '★).', step };
+  if (gold < step.gold) return { ok: false, code: 'GOLD', message: 'Thiếu vàng: cần ' + step.gold + '.', step };
+  if (tinh < step.tinh) return { ok: false, code: 'TINH', message: 'Thiếu Tinh: cần ' + step.tinh + '.', step };
+  return { ok: true, step, bonus: step.bonus };
+}
+
+/**
+ * Chuẩn bị mở mốc: trả về phần thay đổi để caller ghi vào save.
+ * Không tự sửa player để dùng được trong transaction.
+ */
+function prepareBreakthrough(player, heroId, { level = 1, stars = 1, gold = 0, tinh = 0 } = {}) {
+  const check = canBreakthrough(player, heroId, { level, stars, gold, tinh });
+  if (!check.ok) return check;
+  const step = check.step;
+  return {
+    ok: true,
+    step,
+    cost: { gold: step.gold, tinh: step.tinh },
+    levelAfter: breakthroughLevel(player, heroId) + 1,
+    message: 'Đột phá ' + step.name + ' thành công — ' + step.note
+  };
+}
+
+/* Hồn Việt R07: local transaction receipts */
+function hvReceiptForCommand(commandId){
+  const receipt = getTransactionReceipt(P,commandId);
+  return receipt ? {ok:receipt.status==='success',duplicate:true,receipt,result:receipt.result} : null;
+}
+function hvRunCommittedTransaction({commandId,cost={},balances={},source,reason,reward,applyRewardFn,mutate,afterCommit}){
+  const originalPlayer=P;
+  let before;
+  try { before=JSON.stringify(P); } catch(e) {
+    return {ok:false,code:'STATE_NOT_SERIALIZABLE',message:'Không thể chuẩn bị giao dịch.'};
+  }
+  const txOptions={state:P,commandId,expectedRevision:P?.revision,cost,balances,source,reason,mutate};
+  const tx=reward
+    ? settleRewardTransaction({...txOptions,reward,applyReward:applyRewardFn||applyReward})
+    : executeLocalTransaction(txOptions);
+  if(!tx.ok || tx.duplicate) return tx;
+  let saved=false;
+  try { saved=typeof persist==='function' && Boolean(persist()); } catch(e) {}
+  if(!saved){
+    // persist may replace P during normalization, even when its write fails.
+    const restored=JSON.parse(before);
+    for(const key of Object.keys(originalPlayer)) delete originalPlayer[key];
+    Object.assign(originalPlayer,restored); P=originalPlayer;
+    return {ok:false,code:'SAVE_WRITE_FAILED',message:'Không thể lưu giao dịch.'};
+  }
+  try { if(typeof afterCommit==='function') afterCommit(tx); } catch(e) {}
+  return tx;
+}
+function hvApplyClanXp(amount){
+  const added=Number(amount);
+  if(!P.clan||!Number.isFinite(added)||added===0) return {added:0,levelUps:[]};
+  if(typeof ensureClanDepth==='function') ensureClanDepth();
+  if(!P.clan) return {added:0,levelUps:[]};
+  P.clan.level=Math.max(1,Number(P.clan.level)||1);
+  P.clan.xp=(Number(P.clan.xp)||0)+added;
+  const levelUps=[];
+  while(P.clan.level<10&&P.clan.xp>=P.clan.level*100){
+    P.clan.xp-=P.clan.level*100;
+    P.clan.level++;
+    levelUps.push({level:P.clan.level,bonus:typeof clanPct==='function'?Math.round(clanPct()*100):0});
+  }
+  return {added,levelUps};
+}
+function hvNotifyClanLevelUps(levelUps){
+  if(!Array.isArray(levelUps)||typeof toast!=='function') return;
+  levelUps.forEach(x=>toast('🏠 Gia Tộc lên cấp '+x.level+' — cả nhà +'+x.bonus+'% MÁU!'));
+}
+window.HonVietTransaction=Object.freeze({commit:hvRunCommittedTransaction,execute:executeLocalTransaction,settleReward:settleRewardTransaction,read:getTransactionReceipt});
+
+function levelUpHero(id,commandId){
+  const commandKey=commandId || 'hero.level-up:'+id+':'+heroLevel(id);
+  const duplicate=hvReceiptForCommand(commandKey);
+  if(duplicate) return duplicate;
+  const hero=P.heroes[id];
+  if(!hero) return {ok:false,msg:'Không tìm thấy tướng.',code:'HERO_NOT_FOUND'};
+  if(heroLevel(id)>=30) return {ok:false,msg:"Đã đạt cấp tối đa (30)",code:'HERO_MAX_LEVEL'};
+  const c=levelCost(id);
+  if(P.gold<c) return {ok:false,msg:"Không đủ vàng",code:'INSUFFICIENT_FUNDS'};
+  const tx=hvRunCommittedTransaction({
+    commandId:commandKey,cost:{gold:c},balances:{gold:P.gold},
+    source:'hero.level-up',reason:'upgrade',
+    mutate:()=>{
+      hero.level++;
+      questProgress('level',1,false);
+      const opening=window.HonVietOpeningLoop?.applyToState?.(P,'hero.upgrade',{sourceId:id,periodKey:'permanent',route:{screen:'heroes'}});
+      return {ok:true,heroId:id,level:hero.level,questProgressed:true,openingRecorded:Boolean(opening?.ok&&!opening?.duplicate)};
+    }
+  });
+  if(!tx.ok) return {ok:false,msg:tx.message||'Nâng tướng chưa hoàn tất.',code:tx.code,receipt:tx.receipt};
+  return {ok:true,duplicate:Boolean(tx.duplicate),receipt:tx.receipt};
+}
 function starUpHero(id){ if(heroStars(id)>=6) return {ok:false,msg:"Đã đạt sao tối đa (6★)"};
   const c=starCost(id), have=P.shards[id]||0; if(have<c) return {ok:false,msg:"Không đủ mảnh hồn"}; P.shards[id]=have-c; P.heroes[id].stars++; persist(); return {ok:true}; }
 // Owner 2026-10-26: mở một mốc Đột phá (cấp + sao + vàng + Tinh).
@@ -2464,7 +3386,7 @@ const WEEKLY_QUESTS=[
 const WEEKLY_MILESTONES=[{p:25,reward:{gold:500}},{p:50,reward:{gems:40}},{p:75,reward:{gold:900}},{p:100,reward:{gems:90}}];
 function weeklyQuestState(){ return WEEKLY_QUESTS.map(q=>({id:q.id,progress:0,claimed:false})); }
 function ensureWeeklyReset(){ const w=Math.floor(today()/7); if(!P.weekly||P.weekly.weekIndex!==w){ P.weekly={weekIndex:w,points:0,claimed:[],quests:weeklyQuestState()}; } }
-function weeklyProgress(type,amt=1){ ensureWeeklyReset(); let ch=false; P.weekly.quests.forEach(q=>{ const d=WEEKLY_QUESTS.find(x=>x.id===q.id); if(d&&d.type===type&&!q.claimed&&q.progress<d.goal){q.progress=Math.min(d.goal,q.progress+amt);ch=true;} }); if(ch)persist(); }
+function weeklyProgress(type,amt=1,save=true){ ensureWeeklyReset(); let ch=false; P.weekly.quests.forEach(q=>{ const d=WEEKLY_QUESTS.find(x=>x.id===q.id); if(d&&d.type===type&&!q.claimed&&q.progress<d.goal){q.progress=Math.min(d.goal,q.progress+amt);ch=true;} }); if(ch&&save)persist(); }
 function claimWeeklyQuest(id){ ensureWeeklyReset(); const q=P.weekly.quests.find(x=>x.id===id), d=WEEKLY_QUESTS.find(x=>x.id===id); if(!q||!d||q.claimed||q.progress<d.goal)return false; q.claimed=true; P.weekly.points+=d.pts; applyReward(d.reward); persist(); return true; }
 function claimWeeklyMilestone(p){ const m=WEEKLY_MILESTONES.find(x=>x.p===p); if(!m||P.weekly.points<p||P.weekly.claimed.includes(p))return false; P.weekly.claimed.push(p); applyReward(m.reward); persist(); return true; }
 
@@ -2501,11 +3423,28 @@ function claimSignIn(){ const d=today(); if(P.daily.signInClaimedDay===d) return
   addJournal(`Điểm danh ngày ${n} · nhận ${rw.label}.`); if(petActive('meo_mun')){ P.stamina=Math.min(DATA.daily.stamCap,P.stamina+2); } const petBond=petBondActivity('signin',{day:n}); persist(); return {n,rw,petBond}; }
 
 /* quests + activity */
-function questProgress(type,amt){ let ch=false; P.daily.quests.forEach(q=>{ const def=DATA.daily.quests.find(x=>x.id===q.id);
-  if(def&&def.type===type&&!q.claimed&&q.progress<def.goal){ q.progress=Math.min(def.goal,q.progress+amt); ch=true; } }); weeklyProgress(type,amt); if(ch)persist(); }
-function claimQuest(id){ const q=P.daily.quests.find(x=>x.id===id), def=DATA.daily.quests.find(x=>x.id===id);
-  if(!q||q.claimed||q.progress<def.goal) return false; q.claimed=true; applyReward(def.reward); clanAddXp(5);
-  P.daily.activityPoints=(P.daily.activityPoints||0)+def.pts; persist(); return true; }
+function questProgress(type,amt,save=true){ let ch=false; P.daily.quests.forEach(q=>{ const def=DATA.daily.quests.find(x=>x.id===q.id);
+  if(def&&def.type===type&&!q.claimed&&q.progress<def.goal){ q.progress=Math.min(def.goal,q.progress+amt); ch=true; } }); weeklyProgress(type,amt,save); if(ch&&save)persist(); }
+function claimQuest(id,commandId){
+  const commandKey=commandId || 'quest.claim:'+id+':'+(P.daily?.dayIndex??today());
+  const duplicate=hvReceiptForCommand(commandKey);
+  if(duplicate) return duplicate.ok;
+  const q=P.daily.quests.find(x=>x.id===id), def=DATA.daily.quests.find(x=>x.id===id);
+  if(!q||!def||q.claimed||q.progress<def.goal) return false;
+  const tx=hvRunCommittedTransaction({
+    commandId:commandKey,source:'quest.claim',reason:'reward',
+    reward:def.reward,applyRewardFn:applyReward,
+    mutate:()=>{
+      q.claimed=true;
+      P.daily.activityPoints=(P.daily.activityPoints||0)+def.pts;
+      const clanXp=hvApplyClanXp(5);
+      return {ok:true,questId:id,clanXp:clanXp.added,clanLevelUps:clanXp.levelUps};
+    },
+    afterCommit:tx=>hvNotifyClanLevelUps(tx.result?.clanLevelUps)
+  });
+  if(!tx.ok) return false;
+  return true;
+}
 function claimActMilestone(p){ const m=DATA.daily.actMilestones.find(x=>x.p===p); if(!m||P.daily.activityPoints<p||P.daily.actClaimed.includes(p)) return false;
   P.daily.actClaimed.push(p); applyReward(m.reward); persist(); return true; }
 
@@ -3374,7 +4313,10 @@ function startTraining(){ refreshStamina();
 }
 /* ---------- TEAM ---------- */
 let teamPicks=null;
-function renderTeam(){ if(!teamPicks) teamPicks=normalizeSquad(P.squad,P,false).map(p=>({...p})); else teamPicks=normalizeSquad(teamPicks,P,false);
+function renderTeam(){
+  const saveButton=document.getElementById('teamSave');
+  if(saveButton){saveButton.disabled=false;delete saveButton.dataset.hvCommandId;}
+ if(!teamPicks) teamPicks=normalizeSquad(P.squad,P,false).map(p=>({...p})); else teamPicks=normalizeSquad(teamPicks,P,false);
   const g=document.getElementById('teamGrid'); g.innerHTML='';
   for(const id of sortedOwnedIds()){ const h=DATA.heroes[id]; const p=teamPicks.find(x=>x.id===id);
     const d=document.createElement('div'); d.className='hcard'+(p?' picked':'');
@@ -3466,8 +4408,18 @@ document.getElementById('teamQuick').addEventListener('click',()=>{
   const pw=teamPicks.reduce((a,x)=>a+heroPower(x.id),0);
   window.__hvSuggestMsg='Đội gợi ý '+(suggestKind+1)+'/'+SUGGEST_KINDS.length+': '+SUGGEST_KINDS[suggestKind]+' · ⚔ '+pw.toLocaleString('vi-VN');
 });
-document.getElementById('teamSave').addEventListener('click',()=>{ const normalized=normalizeSquad(teamPicks,P,false); if(!normalized||normalized.length!==6){ toast('Cần đúng 6 anh hùng khác nhau.'); return; }
-  teamPicks=normalized; P.squad=normalized.map(p=>({...p})); persist(); toast('Đã lưu đội hình không trùng tướng.'); navTo('hub'); });
+document.getElementById('teamSave').addEventListener('click',()=>{
+  const button=document.getElementById('teamSave');
+  if(button.disabled) return;
+  button.disabled=true;
+  const commandId=button.dataset.hvCommandId || ('formation.save:'+(P.revision||0));
+  button.dataset.hvCommandId=commandId;
+  const result=saveFormationCommand(teamPicks,commandId);
+  if(!result.ok){ button.disabled=false; toast(result.message||'Chưa lưu được đội hình. Hãy thử lại.'); return; }
+  teamPicks=P.squad.map(pick=>({...pick}));
+  toast('Đã lưu đội hình không trùng tướng.');
+  navTo('hub');
+});
 /* ---------- HEROES + DETAIL ---------- */
 let _jobsPick={}, _jobsT=null;
 function claimBond(id){ const b=DATA.bonds.find(x=>x.id===id); if(!b) return {ok:false};
@@ -3598,9 +4550,9 @@ function renderHeroDetail(id){ const _enteringHeroDetail=(ST.screen!=='heroDetai
     const r=resetHero(id);
     toast(r.ok?('♻️ Tẩy Tủy: hoàn 🪙'+r.gold+(r.shards?(' + '+r.shards+' mảnh hồn'):'')+(r.essence?(' + 🧬'+r.essence):'')+' · về Cấp 1 ★1.'):r.msg);
     refreshResbar(); renderHeroDetail(id); });
-  document.getElementById('lvBtn').addEventListener('click',()=>{ const r=levelUpHero(id); if(r.ok)showProgressBurst('LÊN CẤP','Chỉ số của '+DATA.heroes[id].name+' đã tăng.'); else toast(r.msg); refreshResbar(); renderHeroDetail(id); });
+  document.getElementById('lvBtn').addEventListener('click',()=>{ const button=document.getElementById('lvBtn'); if(button?.disabled)return; const commandId=button.dataset.hvCommandId || ('hero.level-up:'+id+':'+heroLevel(id)); button.dataset.hvCommandId=commandId; button.disabled=true; const r=levelUpHero(id,commandId); if(r.ok)showProgressBurst('LÊN CẤP','Chỉ số của '+DATA.heroes[id].name+' đã tăng.'); else toast(r.msg||'Nâng tướng chưa hoàn tất.'); refreshResbar(); renderHeroDetail(id); });
   const lb5=document.getElementById('lvBtn5');
-  if(lb5) lb5.addEventListener('click',()=>{ let k=0,msg=''; for(let i=0;i<5;i++){ const r=levelUpHero(id); if(!r.ok){ msg=r.msg; break; } k++; }
+  if(lb5) lb5.addEventListener('click',()=>{ let k=0,msg=''; for(let i=0;i<5;i++){ const r=levelUpHero(id,'hero.level-up:'+id+':'+heroLevel(id)); if(!r.ok){ msg=r.msg; break; } k++; }
     toast(k>0?('⬆ Tăng liền '+k+' cấp!'):msg); refreshResbar(); renderHeroDetail(id); });
   document.getElementById('stBtn').addEventListener('click',()=>{ const r=starUpHero(id); if(r.ok)showRewardCeremony('THĂNG SAO','Sức mạnh cốt lõi đã được nâng lên.',[{icon:'★',label:DATA.heroes[id].name,value:'★'.repeat(P.heroes[id]?.star||1)}],'★','Đột phá'); else toast(r.msg); refreshResbar(); renderHeroDetail(id); });
 }
@@ -4378,7 +5330,6 @@ const FORGE_MOLDS={
 };
 const DUAL_FORGE={tinh:42,gold:420};
 function forgeMold(){ return FORGE_MOLDS[econ().forgeMold]||FORGE_MOLDS.strike; }
-function setForgeMold(id){ if(!FORGE_MOLDS[id])return false; econ().forgeMold=id; persist(); return true; }
 function forgeMoldBonus(id){ const out={hp:0,atk:0,def:0,spd:0,active:[]}, e=(P.equip||{})[id]||{}, cnt={};
   DATA.items.slots.forEach(slot=>{const uid=e[slot],it=uid&&P.inventory.find(x=>x.uid===uid);if(it&&it.mold)cnt[it.mold]=(cnt[it.mold]||0)+1;});
   Object.keys(cnt).forEach(m=>{const n=cnt[m];if(n<2)return;const tier=n>=4?4:2;if(m==='strike')out.atk+=tier===4?.05:.02;if(m==='ward'){out.hp+=tier===4?.05:.02;out.def+=tier===4?.05:.02;}if(m==='tempo')out.spd+=tier===4?3:1;out.active.push({mold:m,n:tier});}); return out; }
@@ -4389,8 +5340,6 @@ function forgeMoldLine(id){ const x=forgeMoldBonus(id); return x.active.length?'
 const FORGE_RARITY=[['ssr',4],['ss',20],['s',76]];
 function rollForgeRarity(){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("forge.rarity"); econ().craftPity++; let r=(window.__HV_SCOPE_RNG_V2?.random?.('forge.rarity') ?? Math.random())*100,acc=0,rar='s'; if(econ().craftPity>=ECON.craftPitySSR){rar='ssr';econ().craftPity=0;}else{for(const [t,pr] of FORGE_RARITY){acc+=pr;if(r<acc){rar=t;break;}}if(econ().craftPity>=ECON.craftPitySS&&rar==='s')rar='ss';if(rar==='ssr')econ().craftPity=0;} return rar; }
 function forgeCandidate(slot){ const rar=rollForgeRarity(); return {uid:null,slot,rar,lvl:0,mold:econ().forgeMold,from:'craft',affixes:rollAffixes({source:'craft',rar})}; }
-function startDualForge(slot){ if(econ().forgePending)return {ok:false,msg:'Hãy chọn một phôi đang chờ trước.'}; if((P.tinh||0)<DUAL_FORGE.tinh)return {ok:false,msg:'Thiếu Tinh Lực cho Song Rèn.'}; if(P.gold<DUAL_FORGE.gold)return {ok:false,msg:'Thiếu vàng cho Song Rèn.'}; P.tinh-=DUAL_FORGE.tinh;P.gold-=DUAL_FORGE.gold;econ().forgePending={slot,mold:econ().forgeMold,candidates:[forgeCandidate(slot),forgeCandidate(slot)]};econ().forgeStats.dual++;persist();refreshResbar();return {ok:true}; }
-function chooseDualForge(i){ const p=econ().forgePending;if(!p||!p.candidates[i])return false;const it={...p.candidates[i],uid:++P.itemSeq};P.inventory.push(it);econ().forgePending=null;econ().forgeStats.chosen++;questProgress('craft',1);persist();refreshResbar();toast('Đã giữ '+itemName(it)+' · '+FORGE_MOLDS[it.mold].name);return true; }
 const RFAC={b:1,a:1.3,s:1.7,ss:2.2,ssr:3};
 // Owner 12/11: ten kiem hiep co bo - ten bo theo pham + ten mon theo o (item.art), do cu khong co art lay theo loai.
 const ITEM_SET_NAME={b:'Bố Y',a:'Thanh Phong',s:'Tử Vân',ss:'Huyền Thiên',ssr:'Tiêu Dao'};
@@ -4412,41 +5361,225 @@ function heroEquipBonus(id){ const out={hp:0,atk:0,def:0,spd:0,khangHe:0,satHe:0
 function equipLine(id){ const e=(P.equip||{})[id]||{};
   return 'Trang bị: '+DATA.items.slots.map(s=>{ const uid=e[s]; const it=uid&&P.inventory.find(i=>i.uid===uid);
     return it?`<b style="color:${rarCol(it.rar)}">${itemName(it)} +${it.lvl}</b>`:'—'; }).join(' · '); }
-function craftItem(slot){ if(!DATA.items.slots.includes(slot)) return null;
-  if((P.tinh||0)<CRAFT.tinh){ toast('Thiếu ⚗ Tinh Lực — quay Bách Bảo Luân hoặc ghé Chợ Đêm.'); return null; }
-  if(P.gold<CRAFT.gold){ toast('Thiếu vàng.'); return null; }
-  P.tinh-=CRAFT.tinh; P.gold-=CRAFT.gold; const rar=rollForgeRarity();
-  const it={uid:++P.itemSeq, slot, rar, lvl:0, mold:econ().forgeMold};
-  P.inventory.push(it); questProgress('craft',1); persist(); refreshResbar();
-  toast('Ra lò ['+rar.toUpperCase()+'] '+itemName(it)+' · '+FORGE_MOLDS[it.mold].name); return it; }
-function enhCost(it){ return {gold:Math.round(80*(it.lvl+1)*RFAC[it.rar]), hoat:4*(it.lvl+1)}; }
+function enhCost(it){ return forgeEnhanceCost(it,RFAC); }
 function enhCostStr(it){ const c=enhCost(it); return '🪙'+c.gold+' + 🔥'+c.hoat; }
-function enhanceItem(uid){ const it=P.inventory.find(i=>i.uid===uid); if(!it) return false;
-  if(it.lvl>=gearMaxLvl(it)){ toast(itemName(it)+' đã đạt +'+gearMaxLvl(it)+' tối đa cho phẩm '+String(it.rar).toUpperCase()+'.'); return false; }
-  const c=enhCost(it);
-  if(P.gold<c.gold){ toast('Thiếu vàng ('+c.gold+').'); return false; }
-  if((P.hoat||0)<c.hoat){ toast('Thiếu 🔥 Hoạt Lực ('+c.hoat+').'); return false; }
-  P.gold-=c.gold; P.hoat-=c.hoat; it.lvl++;
-  persist(); refreshResbar();
-  toast(itemName(it)+' → +'+it.lvl+' · '+itemStat(it)+' '+DATA.items.statName[it.slot]);
-  return true; }
-function equipItem(uid,heroId){ const it=P.inventory.find(i=>i.uid===uid);
-  if(!it||!P.heroes[heroId]||!P.heroes[heroId].owned) return false;
-  for(const hId in P.equip){ const e=P.equip[hId]; if(e&&e[it.slot]===uid) e[it.slot]=null; }
-  P.equip[heroId]=P.equip[heroId]||{}; P.equip[heroId][it.slot]=uid;
-  persist(); toast('Đã mặc '+itemName(it)+' cho '+DATA.heroes[heroId].name+'.');
-  return true; }
-function salvageItem(uid){ const it=P.inventory.find(i=>i.uid===uid); if(!it) return false; if(equippedBy(uid)){ toast('Tháo trang bị trước khi phân giải.'); return false; }
-  const gain={b:5,a:8,s:12,ss:18,ssr:28}[it.rar]+it.lvl*2; P.tinh=(P.tinh||0)+gain; P.inventory=P.inventory.filter(i=>i.uid!==uid); persist(); refreshResbar(); toast('♻️ Phân giải '+itemName(it)+' → +'+gain+' ⚗ Tinh Lực'); return true; }
+/* Samkok E10/E11: player loadout commands use the R07 transaction owner. */
+function hvApplyLoadoutOpeningEvent(state, eventId, detail) {
+  return window.HonVietOpeningLoop?.applyToState?.(state, eventId, {
+    ...detail, periodKey: 'permanent', transactionStatus: 'success'
+  });
+}
+
+function saveFormationCommand(squad, commandId, options = {}) {
+  const commandKey = commandId || 'formation.save:' + (P.revision || 0);
+  const duplicate = hvReceiptForCommand(commandKey);
+  if (duplicate) return duplicate;
+  const change = prepareFormationChange(P, DATA.heroes, squad, options);
+  if (!change.ok) return change;
+  return hvRunCommittedTransaction({
+    commandId: commandKey, source: 'formation.save', reason: 'formation',
+    mutate: state => {
+      state.squad = change.squad.map(pick => ({ ...pick }));
+      hvApplyLoadoutOpeningEvent(state, 'formation.save', { sourceId: 'starter-formation', route: { screen: 'team' } });
+      return { ok: true, squad: change.squad };
+    }
+  });
+}
+
+function changeEquipmentCommand(uid, heroId, action = 'equip', commandId) {
+  const commandKey = commandId || 'hero.' + action + ':' + heroId + ':' + uid + ':' + (P.revision || 0);
+  const duplicate = hvReceiptForCommand(commandKey);
+  if (duplicate) return duplicate;
+  const change = prepareEquipmentChange(P, DATA.heroes, DATA.items.slots, { uid, heroId, action });
+  if (!change.ok || change.unchanged) return change;
+  return hvRunCommittedTransaction({
+    commandId: commandKey, source: 'hero.' + action, reason: 'equipment',
+    mutate: state => {
+      state.equip = change.equip;
+      if (action === 'equip') hvApplyLoadoutOpeningEvent(state, 'hero.equip', {
+        sourceId: heroId + ':' + uid, route: { screen: 'forge' }
+      });
+      return { ok: true, heroId, uid, action, replacedUid: change.replacedUid, previousOwners: change.previousOwners };
+    }
+  });
+}
+
+function equipItem(uid, heroId, commandId) {
+  const result = changeEquipmentCommand(uid, heroId, 'equip', commandId);
+  if (!result.ok) { toast(result.message || 'Chưa lưu được trang bị. Hãy thử lại.'); return false; }
+  if (!result.duplicate && !result.unchanged) {
+    const item = P.inventory.find(candidate => candidate.uid === uid);
+    toast('Đã mặc ' + itemName(item) + ' cho ' + DATA.heroes[heroId].name + '.');
+  }
+  return true;
+}
+
+function unequipItem(uid, heroId, commandId) {
+  const result = changeEquipmentCommand(uid, heroId, 'unequip', commandId);
+  if (!result.ok) { toast(result.message || 'Chưa tháo được trang bị. Hãy thử lại.'); return false; }
+  if (!result.duplicate) toast('Đã tháo trang bị về kho.');
+  return true;
+}
+
+/* Samkok E11: one transaction owner for materials, instances, pity and progress. */
+function forgeCommand(action, payload = {}, commandId) {
+  const key = commandId || 'forge.' + action + ':' + (payload.uid || payload.slot || payload.mold || '') + ':' + (P.revision || 0);
+  const duplicate = hvReceiptForCommand(key);
+  if (duplicate) return duplicate;
+  if (featLocked('forge')) return { ok: false, code: 'FORGE_LOCKED', message: 'Rèn Binh chưa mở. Hãy tiếp tục Chinh Chiến.' };
+  const change = prepareForgeCommand(P, {
+    slots: DATA.items.slots, molds: FORGE_MOLDS, craftCost: CRAFT, dualCost: DUAL_FORGE, factors: RFAC
+  }, action, payload);
+  if (!change.ok || change.unchanged) return change;
+  const options = {
+    commandId: key, source: 'forge.' + action, reason: 'equipment', cost: change.cost,
+    balances: { gold: P.gold, tinh: P.tinh || 0, hoat: P.hoat || 0 },
+    mutate: state => {
+      if (action === 'mold') { econ().forgeMold = change.mold; return { ok: true, mold: change.mold }; }
+      if (action === 'dual') {
+        const economy = econ();
+        economy.forgePending = { id: key, slot: change.slot, mold: change.mold,
+          candidates: [forgeCandidate(change.slot), forgeCandidate(change.slot)] };
+        economy.forgeStats.dual++;
+        return { ok: true, pending: economy.forgePending };
+      }
+      if (action === 'craft' || action === 'choose') {
+        const item = action === 'craft'
+          ? { ...forgeCandidate(change.slot), uid: change.uid, locked: false }
+          : { ...change.item };
+        state.itemSeq = item.uid;
+        state.inventory.push(item);
+        if (action === 'choose') { econ().forgePending = null; econ().forgeStats.chosen++; }
+        questProgress('craft', 1, false);
+        return { ok: true, item, pendingId: change.pendingId };
+      }
+      const item = state.inventory.find(candidate => candidate.uid === payload.uid);
+      if (action === 'enhance') item.lvl = change.level;
+      if (action === 'lock') {
+        item.locked = change.locked;
+        if ('lock' in item) item.lock = change.locked;
+      }
+      if (action === 'salvage') state.inventory = state.inventory.filter(candidate => candidate.uid !== payload.uid);
+      return { ok: true, item: { ...item }, gain: change.gain };
+    }
+  };
+  if (action === 'salvage') {
+    options.reward = { tinh: change.gain };
+    options.applyRewardFn = (reward, state) => { state.tinh = (state.tinh || 0) + reward.tinh; return true; };
+  }
+  return hvRunCommittedTransaction(options);
+}
+
+function forgeFeedback(result, message) {
+  if (!result.ok) { toast(result.message || 'Chưa hoàn tất thao tác. Hãy thử lại.'); return false; }
+  if (!result.duplicate && !result.unchanged) { refreshResbar(); toast(message(result.result)); }
+  return true;
+}
+
+function setForgeMold(id, commandId) {
+  return forgeFeedback(forgeCommand('mold', { mold: id }, commandId), () => 'Đã chọn ' + FORGE_MOLDS[id].name + '.');
+}
+function craftItem(slot, commandId) {
+  const result = forgeCommand('craft', { slot }, commandId);
+  return forgeFeedback(result, value => 'Ra lò [' + value.item.rar.toUpperCase() + '] ' + itemName(value.item)) ? result.result.item : null;
+}
+function startDualForge(slot, commandId) {
+  const result = forgeCommand('dual', { slot }, commandId);
+  if (result.ok && !result.duplicate) refreshResbar();
+  return { ...result, msg: result.message };
+}
+function chooseDualForge(index, commandId, pendingId = forgePendingId(P)) {
+  return forgeFeedback(forgeCommand('choose', { index, pendingId }, commandId || 'forge.choose:' + pendingId),
+    value => 'Đã giữ ' + itemName(value.item) + ' · ' + FORGE_MOLDS[value.item.mold].name);
+}
+function enhanceItem(uid, commandId) {
+  return forgeFeedback(forgeCommand('enhance', { uid }, commandId), value => itemName(value.item) + ' → +' + value.item.lvl
+    + ' · ' + itemStat(value.item) + ' ' + DATA.items.statName[value.item.slot]);
+}
+function salvageItem(uid, commandId, quote) {
+  return forgeFeedback(forgeCommand('salvage', { uid, quote }, commandId),
+    value => '♻️ Phân giải ' + itemName(value.item) + ' → +' + value.gain + ' ⚗ Tinh Lực');
+}
+function setForgeItemLock(uid, locked, commandId) {
+  return forgeFeedback(forgeCommand('lock', { uid, locked }, commandId), () => locked ? 'Đã khóa trang bị.' : 'Đã mở khóa trang bị.');
+}
+
+function confirmForgeSalvage(uid, opener) {
+  const body = document.getElementById('forgeBody');
+  if (body.querySelector('.forge-salvage-dialog')) return;
+  const preview = previewForgeSalvage(P, uid, DATA.items.slots);
+  if (!preview.ok) { toast(preview.message); return; }
+  const dialog = document.createElement('dialog');
+  dialog.className = 'forge-salvage-dialog';
+  dialog.setAttribute('aria-labelledby', 'forgeSalvageTitle');
+  dialog.innerHTML = '<h3 id="forgeSalvageTitle">Phân giải trang bị?</h3><p class="forge-salvage-item"></p>'
+    + '<p class="forge-salvage-gain"></p><p>Món này sẽ bị tiêu hủy. Không thể hoàn tác.</p>'
+    + '<p class="forge-salvage-error" role="alert"></p><div class="econ-actions">'
+    + '<button class="btn ghost" data-forge-cancel autofocus>Giữ lại</button>'
+    + '<button class="btn gold" data-forge-confirm>Xác nhận phân giải</button></div>';
+  dialog.querySelector('.forge-salvage-item').textContent = '[' + preview.item.rar.toUpperCase() + '] '
+    + itemName(preview.item) + ' +' + preview.item.lvl;
+  dialog.querySelector('.forge-salvage-gain').textContent = 'Nhận: +' + preview.quote.gain + ' ⚗ Tinh Lực';
+  const commandId = 'forge.salvage:' + uid + ':' + (P.revision || 0);
+  dialog.querySelector('[data-forge-cancel]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => { dialog.remove(); if (opener?.isConnected) opener.focus(); }, { once: true });
+  const confirmButton = dialog.querySelector('[data-forge-confirm]');
+  confirmButton.addEventListener('click', () => {
+    if (confirmButton.disabled) return;
+    confirmButton.disabled = true;
+    const result = forgeCommand('salvage', { uid, quote: preview.quote }, commandId);
+    if (!result.ok) {
+      confirmButton.disabled = false;
+      dialog.querySelector('.forge-salvage-error').textContent = result.message || 'Chưa phân giải được. Hãy thử lại.';
+      return;
+    }
+    forgeFeedback(result, value => '♻️ Phân giải ' + itemName(value.item) + ' → +' + value.gain + ' ⚗ Tinh Lực');
+    dialog.close(); renderForge();
+  });
+  body.append(dialog);
+  if (typeof dialog.showModal !== 'function') { dialog.remove(); toast('Trình duyệt chưa mở được xác nhận phân giải.'); return; }
+  dialog.showModal();
+}
+
+function bindForgeCommands(body) {
+  const revision = P.revision || 0, pendingId = forgePendingId(P);
+  const bind = (selector, action) => body.querySelectorAll(selector).forEach(button => {
+    button.addEventListener('click', () => {
+      if (button.disabled) return;
+      button.disabled = true;
+      if (action(button)) renderForge(); else button.disabled = false;
+    });
+  });
+  bind('.moldbtn', button => setForgeMold(button.dataset.m, 'forge.mold:' + button.dataset.m + ':' + revision));
+  bind('.craftb', button => craftItem(button.dataset.s, 'forge.craft:' + button.dataset.s + ':' + revision));
+  bind('.dualb', button => {
+    const result = startDualForge(button.dataset.s, 'forge.dual:' + button.dataset.s + ':' + revision);
+    if (!result.duplicate) toast(result.ok ? '🔥 Song Rèn đã ra hai phôi — chọn một.' : result.msg);
+    return result.ok;
+  });
+  bind('.dualpick', button => chooseDualForge(+button.dataset.i, 'forge.choose:' + pendingId, pendingId));
+  bind('.enh', button => enhanceItem(+button.dataset.u, 'forge.enhance:' + button.dataset.u + ':' + revision));
+  bind('.itemlock', button => setForgeItemLock(+button.dataset.u, button.dataset.locked !== 'true', 'forge.lock:' + button.dataset.u + ':' + revision));
+  bind('.uneqp', button => unequipItem(+button.dataset.u, button.dataset.h, 'forge.unequip:' + button.dataset.u + ':' + revision));
+  bind('.eqp', button => { ST.equipPick = +button.dataset.u; return true; });
+  bind('.eqto', button => {
+    if (!equipItem(ST.equipPick, button.dataset.h, 'forge.equip:' + ST.equipPick + ':' + button.dataset.h + ':' + revision)) return false;
+    ST.equipPick = null; return true;
+  });
+  bind('.salv', button => { confirmForgeSalvage(+button.dataset.u, button); return false; });
+  bind('#eqCancel', () => { ST.equipPick = null; return true; });
+}
+
 function renderForge(){ const b=document.getElementById('forgeBody');
   const inv=P.inventory.slice().sort((x,y)=>(RAR_ORDER[x.rar]-RAR_ORDER[y.rar])||x.slot.localeCompare(y.slot)||(y.lvl-x.lvl)); let pickBar='';
   if(ST.equipPick){const it=P.inventory.find(i=>i.uid===ST.equipPick); if(!it)ST.equipPick=null; else {const btns=P.squad.map(s=>`<button class="btn sm eqto" data-h="${s.id}">${DATA.heroes[s.id].name}</button>`).join(''); pickBar=`<div class="econ-panel full" style="border-color:#f2c14e"><h3>Mặc “${itemName(it)}” cho ai?</h3><div class="econ-actions">${btns}<button class="btn ghost sm" id="eqCancel">Huỷ</button></div></div>`;}}
   const pending=econ().forgePending; const pendingBar=pending?`<div class="econ-panel full forge-pending"><h3>🔥 Song Rèn · chọn 1, bỏ 1</h3><div class="econ-muted">Hai phôi đã tiêu thụ nguyên liệu. Chọn món phù hợp build; lựa chọn còn lại bị tôi hỏng.</div><div class="forge-candidates">${pending.candidates.map((it,i)=>`<button class="btn forge-candidate dualpick" data-i="${i}"><b style="color:${rarCol(it.rar)}">${it.rar.toUpperCase()} · ${itemName(it)}</b><small>+${itemStat(it)} ${DATA.items.statName[it.slot]} · ${FORGE_MOLDS[it.mold].name}</small></button>`).join('')}</div></div>`:'';
-  const cards=inv.map(it=>{const eb=equippedBy(it.uid),m=FORGE_MOLDS[it.mold]||FORGE_MOLDS.strike;return `<div class="econ-item t-${it.rar}"><div class="nm"><span class="rar" style="background:${rarCol(it.rar)}">${it.rar.toUpperCase()}</span>${itemName(it)}</div><div class="meta">${DATA.items.slotName[it.slot]} · +${it.lvl} · +${itemStat(it)} ${DATA.items.statName[it.slot]}</div><div class="meta">${m.icon} ${m.name} · ${eb?('Đang mặc: '+DATA.heroes[eb].name):'Trong kho'}</div><div class="econ-actions"><button class="btn sm enh" data-u="${it.uid}" ${it.lvl>=gearMaxLvl(it)?'disabled':''}>${it.lvl>=gearMaxLvl(it)?'+'+gearMaxLvl(it)+' MAX':('Cường hoá · '+enhCostStr(it))}</button><button class="btn ghost sm eqp" data-u="${it.uid}">Trang bị</button><button class="btn ghost sm salv" data-u="${it.uid}" ${eb?'disabled':''}>Phân giải</button></div></div>`;}).join('');
+  const cards=inv.map(it=>{const eb=equippedBy(it.uid),m=FORGE_MOLDS[it.mold]||FORGE_MOLDS.strike;return `<div class="econ-item t-${it.rar}"><div class="nm"><span class="rar" style="background:${rarCol(it.rar)}">${it.rar.toUpperCase()}</span>${itemName(it)}</div><div class="meta">${DATA.items.slotName[it.slot]} · +${it.lvl} · +${itemStat(it)} ${DATA.items.statName[it.slot]}</div><div class="meta">${m.icon} ${m.name} · ${eb?('Đang mặc: '+DATA.heroes[eb].name):'Trong kho'}</div><div class="econ-actions"><button class="btn sm enh" data-u="${it.uid}" ${it.lvl>=gearMaxLvl(it)?'disabled':''}>${it.lvl>=gearMaxLvl(it)?'+'+gearMaxLvl(it)+' MAX':('Cường hoá · '+enhCostStr(it))}</button><button class="btn ghost sm eqp" data-u="${it.uid}">Trang bị</button>${eb?`<button class="btn ghost sm uneqp" data-u="${it.uid}" data-h="${eb}">Tháo</button>`:""}<button class="btn ghost sm itemlock" data-u="${it.uid}" data-locked="${isForgeItemLocked(it)}">${isForgeItemLocked(it)?"Mở khóa":"Khóa đồ"}</button><button class="btn ghost sm salv" data-u="${it.uid}" ${eb||isForgeItemLocked(it)?'disabled':''}>Phân giải</button></div></div>`;}).join('');
   const molds=Object.entries(FORGE_MOLDS).map(([id,m])=>`<button class="btn sm moldbtn ${econ().forgeMold===id?'gold':'ghost'}" data-m="${id}"><b>${m.icon} ${m.name}</b><br><small>${m.desc}</small></button>`).join('');
   b.innerHTML=`<div class="econ-stage"><div class="econ-hero"><img class="econ-hero-icon" src="assets/meta/economy/icon-forge.png" alt=""><div><div class="econ-eyebrow">Xưởng Binh · v2.72 Rèn Khuôn</div><div class="econ-title">Rèn Binh</div><div class="econ-copy">Chọn Khuôn để định hướng bộ trang bị, hoặc dùng Song Rèn đổi thêm nguyên liệu lấy quyền chọn giữa hai phôi. Khuôn tạo lối build ngang, không mở cấp vô hạn.</div><div class="econ-chips"><span class="econ-chip">⚗ ${P.tinh||0}</span><span class="econ-chip">🔥 ${P.hoat||0}</span><span class="econ-chip">🪙 ${P.gold}</span><span class="econ-chip">Pity ${econ().craftPity}/${ECON.craftPitySSR}</span></div></div></div><div class="econ-grid"><div class="econ-panel full"><h3>🧩 Khuôn đang dùng</h3><div class="forge-molds">${molds}</div></div><div class="econ-panel full"><h3>🔨 Chọn loại trang bị</h3><div class="forge-slotbar">${DATA.items.slots.map(s=>`<div class="forge-action"><button class="btn forge-slot craftb" data-s="${s}"><img src="assets/meta/economy/icon-forge.png" alt=""><span><b>${DATA.items.slotName[s]}</b><br><small>Rèn thường · ${CRAFT.tinh}⚗ + 🪙${CRAFT.gold}</small></span></button><button class="btn ghost sm dualb" data-s="${s}" ${pending?'disabled':''}>Song Rèn · ${DUAL_FORGE.tinh}⚗ + 🪙${DUAL_FORGE.gold}</button></div>`).join('')}</div></div>${pendingBar}${pickBar}<div class="econ-panel full"><h3>🎒 Kho trang bị · ${inv.length} món</h3>${inv.length?`<div class="econ-itemgrid">${cards}</div>`:'<div class="econ-muted">Chưa có món nào — chọn Khuôn rồi rèn để bắt đầu xây bộ.</div>'}</div></div></div>`;
   const forgeHero=b.querySelector('.econ-hero-icon'); if(forgeHero)forgeHero.src='assets/ui/menu-v3233/icons/forge.png'; b.querySelectorAll('.forge-slot img').forEach(img=>img.src='assets/ui/menu-v3233/icons/forge.png');
-  b.querySelectorAll('.moldbtn').forEach(x=>x.addEventListener('click',()=>{setForgeMold(x.dataset.m);renderForge();})); b.querySelectorAll('.craftb').forEach(x=>x.addEventListener('click',()=>{if(craftItem(x.dataset.s))renderForge();})); b.querySelectorAll('.dualb').forEach(x=>x.addEventListener('click',()=>{const r=startDualForge(x.dataset.s);toast(r.ok?'🔥 Song Rèn đã ra hai phôi — chọn một.':r.msg);renderForge();})); b.querySelectorAll('.dualpick').forEach(x=>x.addEventListener('click',()=>{if(chooseDualForge(+x.dataset.i))renderForge();})); b.querySelectorAll('.enh').forEach(x=>x.addEventListener('click',()=>{if(enhanceItem(+x.dataset.u))renderForge();})); b.querySelectorAll('.eqp').forEach(x=>x.addEventListener('click',()=>{ST.equipPick=+x.dataset.u;renderForge();})); b.querySelectorAll('.salv').forEach(x=>x.addEventListener('click',()=>{if(salvageItem(+x.dataset.u))renderForge();})); b.querySelectorAll('.eqto').forEach(x=>x.addEventListener('click',()=>{if(equipItem(ST.equipPick,x.dataset.h)){ST.equipPick=null;renderForge();}})); const ec=document.getElementById('eqCancel'); if(ec)ec.addEventListener('click',()=>{ST.equipPick=null;renderForge();}); }
+  bindForgeCommands(b);
+}
 /* ===================== BỘ BẢO VẬT + THƯ + CHAT + BANG + TỘC ===================== */
 const SETS={p2:{b:0.04,a:0.05,s:0.06,ss:0.08,ssr:0.10},p4:{b:0.06,a:0.08,s:0.10,ss:0.13,ssr:0.16},
  names:{b:'Bộ Bố Y',a:'Bộ Thanh Phong',s:'Bộ Tử Vân',ss:'Bộ Huyền Thiên',ssr:'Bộ Tiêu Dao'}};
@@ -4466,8 +5599,21 @@ function sendMail(from,title,body,reward){ if(!P.mail) P.mail=[];
   P.mail.unshift({id:++P.mailSeq,from,title,body,reward:reward||null,claimed:!reward,read:false,t:Date.now()});
   while(P.mail.length>30){ const i=P.mail.map((m,ix)=>m.claimed?ix:-1).filter(x=>x>=0).pop();
     P.mail.splice(i>=0?i:P.mail.length-1,1); } }
-function claimMail(id){ const m=P.mail.find(x=>x.id===id); if(!m||m.claimed) return false;
-  if(m.reward) applyReward(m.reward); m.claimed=true; persist(); refreshResbar(); return true; }
+function claimMail(id,commandId){
+  const commandKey=commandId || 'mail.claim:'+id+':'+(P.revision||0);
+  const duplicate=hvReceiptForCommand(commandKey);
+  if(duplicate) return duplicate.ok;
+  const m=P.mail.find(x=>x.id===id);
+  if(!m||m.claimed) return false;
+  const tx=hvRunCommittedTransaction({
+    commandId:commandKey,source:'mail.claim',reason:'reward',
+    reward:m.reward,applyRewardFn:applyReward,
+    mutate:()=>{ m.claimed=true; return {ok:true,mailId:id}; }
+  });
+  if(!tx.ok) return false;
+  refreshResbar();
+  return true;
+}
 function claimAllMail(){ let n=0; P.mail.forEach(m=>{ if(!m.claimed){ if(m.reward)applyReward(m.reward); m.claimed=true; n++; } });
   if(n){ persist(); refreshResbar(); } return n; }
 const FLAVOR_MAILS=["Sáng nay dậy sớm, để phần anh một suất. Ăn rồi hãy đánh đấm.","Đêm qua trực thay anh một ca. Không có gì lạ, chỉ có gió.","Nhặt được chút này trên đường tuần, gửi anh làm vốn.","Hôm nay phố yên. Yên là nhờ có người còn thức đó.","Đừng quên chợp mắt. Tỉnh táo là vũ khí mạnh nhất của tụi mình."];

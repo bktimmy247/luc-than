@@ -6,7 +6,10 @@ const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 
 test('R08 settlement-navigation is folded into source after the transaction contract', () => {
   const build = read('../scripts/build-static.mjs');
-  const transaction = build.indexOf("await import('./transaction-contract-v1.mjs');");
+  // S6-fold (S6-core-chain): transaction-contract-v1's import is gone (folded into source
+  // directly); its chain position is now marked by this fold's own comment plus the
+  // retained forge-confirm-style fragment install that runs at the same old position.
+  const transaction = build.indexOf("S6-fold: transaction-contract-v1's edits");
   const tombstone = build.indexOf('settlement-navigation-v1 + return-context-v1 + opening-loop-v1 folded');
   assert.ok(transaction >= 0);
   assert.ok(tombstone > transaction);

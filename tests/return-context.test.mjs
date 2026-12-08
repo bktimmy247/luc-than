@@ -55,7 +55,9 @@ test('return context rejects malformed routes and uses a safe fallback for unava
 
 test('R04 return-context is folded into source as part of the settlement/opening-loop group', () => {
   const build = read('../scripts/build-static.mjs');
-  const transaction = build.indexOf("await import('./transaction-contract-v1.mjs');");
+  // S6-fold (S6-core-chain): transaction-contract-v1's import is gone (folded into source
+  // directly); its chain position is now marked by this fold's own comment.
+  const transaction = build.indexOf("S6-fold: transaction-contract-v1's edits");
   const tombstone = build.indexOf('settlement-navigation-v1 + return-context-v1 + opening-loop-v1 folded');
   assert.ok(transaction >= 0);
   assert.ok(tombstone > transaction);

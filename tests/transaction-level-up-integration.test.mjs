@@ -111,8 +111,15 @@ test('L03b build owner keeps quest progress inside the level-up transaction', ()
   );
   assert.match(transactionPatch, /levelUpHero\(id,commandId\)/);
   assert.match(transactionPatch, /levelButtonMarker/);
+  // S6-fold (transaction-contract-v1, S6-core-chain): index.html is now the ALREADY-FOLDED
+  // source, not the pre-fold owner's one-time output -- the folded button handler always
+  // passes a commandId and the batch call site uses the same commandId convention as the
+  // single-upgrade path (see levelUpHero's commandKey default), not the pre-fold bare call.
   assert.match(activeRuntime, /document\.getElementById\('lvBtn'\)\.addEventListener/);
-  assert.match(activeRuntime, /const r=levelUpHero\(id\); if\(!r\.ok\)\{ msg=r\.msg; break; \}/);
+  assert.match(
+    activeRuntime,
+    /const r=levelUpHero\(id,'hero\.level-up:'\+id\+':'\+heroLevel\(id\)\); if\(!r\.ok\)\{ msg=r\.msg; break; \}/
+  );
 });
 
 test('L03b failed persist restores gold, hero, quest, weekly state and history', () => {

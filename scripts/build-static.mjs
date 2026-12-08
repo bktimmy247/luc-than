@@ -121,11 +121,18 @@ await import('./dinh-loi-retina-portrait-v1.mjs');
     writeFileSync(htmlPath, html);
   }
 }
-// S6-fold: save-contract-v1's edits (save-contract module embed before SAVE_KEY, schemaVersion/
-// revision default, migrateSave validation header, loadSave/persist rewrites, import guard) are
-// folded directly into source index.html verbatim. Owner file KEPT unimported: tests read/execute
-// src/domain/save/save-contract.mjs directly (the owner no longer runs at build time).
-await import('./transaction-contract-v1.mjs');
+// S6-fold: transaction-contract-v1's edits (receipt-contract/loadout/forge-commands module
+// embeds before levelUpHero, hvReceiptForCommand/hvRunCommittedTransaction/hvApplyClanXp/
+// hvNotifyClanLevelUps helpers, levelUpHero/claimQuest/claimMail rewrites, forge command
+// migration to forgeRuntime, weeklyProgress/questProgress save-flag params, teamSave handler,
+// forge salvage confirm dialog markup) are folded directly into source index.html verbatim.
+// Owner file KEPT unimported (L03b/L03c tests now read it as a static text fixture to assert
+// the folded-source shape, see command-audit.mjs migration). The forge-confirm-style </head>
+// CSS block is retained as a tiny fragment install HERE at the old chain position: a
+// source-inline </head> insert would land BEFORE build-static.mjs's own later head fragments
+// (hero-roster-phase-a-v4, hero-detail-tabs, star-success-fx all also append at </head>),
+// flipping dist byte order vs the old chain position.
+installFoldedFragment(root, { fragment: 'transaction-contract-v1-head.html', id: 'samkok-forge-confirm-style', at: 'head' });
 // S6-coupled: opening-loop-v1's module+exposedCore insertion retained as a tiny build step
 // here (anchors on the SAME 'function levelUpHero(' marker transaction-contract-v1 just used,
 // so it must run immediately after). All of opening-loop-v1's OTHER edits (battleMarker,
