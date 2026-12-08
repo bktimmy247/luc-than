@@ -121,7 +121,10 @@ await import('./dinh-loi-retina-portrait-v1.mjs');
     writeFileSync(htmlPath, html);
   }
 }
-await import('./save-contract-v1.mjs');
+// S6-fold: save-contract-v1's edits (save-contract module embed before SAVE_KEY, schemaVersion/
+// revision default, migrateSave validation header, loadSave/persist rewrites, import guard) are
+// folded directly into source index.html verbatim. Owner file KEPT unimported: tests read/execute
+// src/domain/save/save-contract.mjs directly (the owner no longer runs at build time).
 await import('./transaction-contract-v1.mjs');
 // S6-coupled: opening-loop-v1's module+exposedCore insertion retained as a tiny build step
 // here (anchors on the SAME 'function levelUpHero(' marker transaction-contract-v1 just used,

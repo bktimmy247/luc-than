@@ -208,6 +208,9 @@ test('static build wires the contract after the save contract and patches both s
   assert.match(patch, /function levelUpHero\(id,commandId\)/);
   assert.match(patch, /function claimQuest\(id,commandId\)/);
   assert.match(patch, /function claimMail\(id,commandId\)/);
-  assert.match(build, /await import\('\.\/save-contract-v1\.mjs'\);/);
+  // S6-fold: save-contract-v1 folded into source index.html; its import is gone, the
+  // fold marker comment documents the chain position instead.
+  assert.match(build, /S6-fold: save-contract-v1/);
+  assert.doesNotMatch(build, /await import\('\.\/save-contract-v1\.mjs'\);/);
   assert.match(build, /await import\('\.\/transaction-contract-v1\.mjs'\);/);
 });

@@ -1917,6 +1917,152 @@ function claimJob(jobId){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("loot.claimJob")
   const petBond=petBondActivity('job',{quality,name:job.name});
   persist(); return {ok:true,txt,gift,name:job.name,quality,bondGain,rep:P.jobs.rep,petBond}; }
 /* ===================== SAVE + ECONOMY ===================== */
+const SAVE_CONTRACT_SCHEMA = 'hon-viet-save-contract/v1';
+const SAVE_SCHEMA_VERSION = 2;
+const SAVE_STORAGE_KEY = 'an_ba_dao_save_v1';
+const SAVE_BACKUP_STORAGE_KEY = 'an_ba_dao_save_v1_backup';
+// 2026-12-05: game renamed Lục Thần -> An Bá Đạo. Old keys are read-only fallbacks.
+const LEGACY_SAVE_STORAGE_KEY = 'mong_gioi_save_v1';
+const LEGACY_SAVE_BACKUP_STORAGE_KEY = 'mong_gioi_save_v1_backup';
+
+/**
+ * Copy the old brand save into the new key. The legacy key is never removed so a
+ * rollback to the previous build keeps working. New key always wins.
+ */
+function migrateLegacySaveStorage(storage, { log = () => {} } = {}) {
+  if (!storage || typeof storage.getItem !== 'function') return { status: 'unavailable' };
+  const result = { status: 'fresh' };
+  const pairs = [
+    [SAVE_STORAGE_KEY, LEGACY_SAVE_STORAGE_KEY],
+    [SAVE_BACKUP_STORAGE_KEY, LEGACY_SAVE_BACKUP_STORAGE_KEY]
+  ];
+  for (const [nextKey, legacyKey] of pairs) {
+    let current = null;
+    let legacy = null;
+    try {
+      current = storage.getItem(nextKey);
+      legacy = storage.getItem(legacyKey);
+    } catch {
+      return { status: 'unreadable' };
+    }
+    if (current !== null && current !== undefined) continue;
+    if (legacy === null || legacy === undefined || String(legacy).trim() === '') continue;
+    try {
+      storage.setItem(nextKey, legacy);
+    } catch {
+      return { status: 'blocked' };
+    }
+    if (nextKey === SAVE_STORAGE_KEY) {
+      result.status = 'migrated';
+      result.raw = legacy;
+    }
+    log('save migrated from legacy key ' + legacyKey + ' to ' + nextKey + ' (legacy kept)');
+  }
+  return result;
+}
+
+function isRecord(value) {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function validateSaveObject(value) {
+  if (!isRecord(value)) {
+    return { ok: false, code: 'INVALID_SAVE_ROOT', message: 'Bản lưu không phải object.' };
+  }
+
+  const schemaVersion = Number(value.schemaVersion ?? value.v ?? 1);
+  if (!Number.isInteger(schemaVersion) || schemaVersion < 1) {
+    return { ok: false, code: 'INVALID_SCHEMA_VERSION', message: 'Phiên bản bản lưu không hợp lệ.' };
+  }
+  if (schemaVersion > SAVE_SCHEMA_VERSION) {
+    return { ok: false, code: 'FUTURE_SCHEMA_VERSION', message: 'Bản lưu thuộc phiên bản game mới hơn.' };
+  }
+  if (value.v !== undefined && Number(value.v) !== 1) {
+    return { ok: false, code: 'UNSUPPORTED_SAVE_FORMAT', message: 'Định dạng bản lưu không được hỗ trợ.' };
+  }
+  if (!isRecord(value.heroes)) {
+    return { ok: false, code: 'MISSING_HERO_STATE', message: 'Bản lưu thiếu dữ liệu tướng.' };
+  }
+
+  return {
+    ok: true,
+    schemaVersion,
+    legacy: value.schemaVersion === undefined
+  };
+}
+
+function parseSavePayload(raw) {
+  if (raw === null || raw === undefined || String(raw).trim() === '') {
+    return { ok: true, empty: true, value: null };
+  }
+
+  let value;
+  try {
+    value = JSON.parse(String(raw));
+  } catch {
+    return {
+      ok: false,
+      code: 'CORRUPT_JSON',
+      message: 'Bản lưu hỏng — JSON không đọc được.'
+    };
+  }
+
+  return { ...validateSaveObject(value), value };
+}
+
+function migrateSaveObject(value) {
+  const migrated = { ...value };
+  const recovery = value?.__saveRecovery;
+  migrated.v = 1;
+  migrated.schemaVersion = SAVE_SCHEMA_VERSION;
+
+  const revision = Number(migrated.revision);
+  migrated.revision = Number.isInteger(revision) && revision >= 0 ? revision : 0;
+
+  if (recovery) {
+    Object.defineProperty(migrated, '__saveRecovery', {
+      value: recovery,
+      enumerable: false,
+      configurable: true
+    });
+  }
+  return migrated;
+}
+
+function prepareSaveState(value, { previousRevision = 0, now = Date.now() } = {}) {
+  const prepared = { ...value };
+  const currentRevision = Math.max(
+    0,
+    Number(prepared.revision) || 0,
+    Number(previousRevision) || 0
+  );
+  prepared.v = 1;
+  prepared.schemaVersion = SAVE_SCHEMA_VERSION;
+  prepared.revision = currentRevision + 1;
+  prepared.savedAt = now;
+  return prepared;
+}
+
+function markSaveRecovery(player, reason) {
+  Object.defineProperty(player, '__saveRecovery', {
+    value: reason,
+    enumerable: false,
+    configurable: true
+  });
+  return player;
+}
+
+function isSaveRecovery(value) {
+  return Boolean(value?.__saveRecovery);
+}
+
+function buildRecoveryPlayer(reason) {
+  const player = typeof defaultPlayer === 'function'
+    ? defaultPlayer()
+    : { v: 1, heroes: {} };
+  return markSaveRecovery(player, reason);
+}
+
 const SAVE_KEY="an_ba_dao_save_v1";const LEGACY_SAVE_KEY="mong_gioi_save_v1";try{(function(){var __raw=null,__old=null;try{__raw=SAFE_LS.getItem(SAVE_KEY);}catch(e){}if(__raw!==null&&__raw!==undefined)return;try{__old=SAFE_LS.getItem(LEGACY_SAVE_KEY);}catch(e){}if(__old===null||__old===undefined||String(__old).trim()==="")return;try{SAFE_LS.setItem(SAVE_KEY,__old);console.info("[An Bá Đạo] Đã chuyển bản lưu sang khoá mới; khoá cũ vẫn được giữ nguyên.");}catch(e){}})();}catch(e){}
 let P=null, MEMORY_ONLY=false;
 function today(){ return Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000); }
@@ -1947,7 +2093,7 @@ function normalizeSquad(squad, owner, fill){
 function defaultPlayer(){
   const heroes={}; for(const id in DATA.heroes) heroes[id]={owned:false,level:1,stars:1};
   ["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien"].forEach(id=>{ if(heroes[id]) heroes[id].owned=true; });
-  return { v:1, codes:[], sweepCh:null, gold:500, gems:800, pity:0, summonCount:0, stamina:DATA.daily.stamCap, staminaTickAt:Date.now(), heroes, shards:{},
+  return { v:1, schemaVersion:SAVE_SCHEMA_VERSION, revision:0, codes:[], sweepCh:null, gold:500, gems:800, pity:0, summonCount:0, stamina:DATA.daily.stamCap, staminaTickAt:Date.now(), heroes, shards:{},
     squad:[{id:"ong_hang_pho",row:"front"},{id:"dinh_loi",row:"front"},{id:"co_dao_ganh_hoi",row:"front"},{id:"thay_mo",row:"back"},{id:"lac_yen",row:"back"},{id:"cung_thu_tre",row:"back"}],
     clearedChapters:[], unlockedChapters:[0], idle:{claimedAt:Date.now()}, tower:{floor:1,best:0,sigils:0,selectedTrial:null,mastery:{},claimedSigils:[]}, shop:{day:-1,stock:[],bought:[]}, arena:{rank:1000,best:1000,claimed:[],rivals:[],rivalry:{day:-1,deeds:[],marks:0,claimed:[],grudges:{},wins:0,losses:0,revenges:0,leaps:0}}, hunt:{day:-1,attempts:0,best:{},marks:{},contract:null,contractDone:false,claimedMarks:{}}, so:3, hoadang:{day:-1,count:0,theme:'ankhang',themesUsed:[],marks:0,claimedMarks:[],wishLog:[],setClaimed:false}, chest:{opened:0,sincePity:0}, bachBao:{spins:0,chests:0,supreme:0,opened:0,history:[]}, arenaPvE:{stage:1,cleared:[]}, tinh:60, hoat:60, itemSeq:0, inventory:[], equip:{}, heroBuilds:{}, tactics:{stance:"balanced",targetPriority:"opposite",ragePolicy:"balanced",slotCombo:"linked"}, tacticalPresets:[], battleReports:[], mail:[{id:1,from:'Giang Hồ',title:'Chào mừng Kẻ Mất Ngủ mới',body:'Thành phố ngủ mãi cần một người còn thức. Quà nhập môn gửi kèm — nhận rồi đi cứu giấc ngủ nào.',reward:{gold:300,gems:30},claimed:false,t:0}], mailSeq:1, chat:[], social:{day:-1,posts:0,claimed:false,rep:0,channel:'world',seen:{world:0,guild:0,team:0}}, guild:{id:null,contrib:0,level:1,xp:0,day:-1,donated:false,bought:[],techPts:0,tech:{war:0,guard:0,supply:0},dailyEarned:0,missions:{day:-1,battle:0,win:0,donate:0,claimed:[]},boss:{day:-1,attempts:0,phase:1,cleared:[],bestDamage:0},campaign:{node:1,claimed:[]},war:{rating:1000,wins:0,losses:0,day:-1,attempts:0,defense:[]}}, clan:{name:null,emblem:'🏮',level:1,xp:0,roles:{pillar:null,steward:null,envoy:null},duties:{day:-1,battle:0,idle:0,talk:0,claimed:[]},reunion:{day:-1,hero:null}}, flags:{}, freePullDay:-1,
     daily:{dayIndex:today(),lastLoginDay:today(),signInDay:0,signInClaimedDay:-1,streak:1,quests:rollQuests(),activityPoints:0,actClaimed:[],napNoon:false,napEve:false},
@@ -1960,8 +2106,43 @@ function defaultPlayer(){
     routes:{}, campaignStages:{}, rogue:{active:false,floor:0,maxFloor:5,blessings:[],wins:0,best:0,earnedGold:0,pending:false,route:null,sigils:0,rerolls:0,offer:[]},
     uiSeen:{}, journal:[] };
 }
-function loadSave(){ try{ let s=SAFE_LS.getItem(SAVE_KEY); if(!s){ const legacy=SAFE_LS.getItem(LEGACY_SAVE_KEY); if(legacy){ try{ SAFE_LS.setItem(SAVE_KEY,legacy); s=legacy; if(!loadSave.legacyLogged){ loadSave.legacyLogged=true; try{ console.info("[An Bá Đạo] Đã chuyển bản lưu sang khoá mới; khoá cũ vẫn được giữ nguyên."); }catch(_c){} } }catch(_w){} } } if(s){ const p=JSON.parse(s); if(p&&p.v===1) return migrateSave(p); } }catch(e){ MEMORY_ONLY=true; } return null; }
-function migrateSave(p){ for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,stars:1};
+function loadSave(){
+  try {
+    try {
+      migrateLegacySaveStorage(SAFE_LS, { log: (message) => {
+        if (loadSave.legacyLogged) return;
+        loadSave.legacyLogged = true;
+        try { console.info('[An Bá Đạo] ' + message); } catch(e) {}
+      } });
+    } catch(e) {}
+    const raw = SAFE_LS.getItem(SAVE_KEY);
+    if (!raw) return null;
+    const parsed = parseSavePayload(raw);
+    if (!parsed.ok) {
+      const backupRaw = SAFE_LS.getItem(SAVE_BACKUP_STORAGE_KEY);
+      const backup = backupRaw ? parseSavePayload(backupRaw) : null;
+      if (backup?.ok && backup.value) {
+        const reason = { code: 'RECOVERED_FROM_BACKUP', source: parsed.code };
+        try { window.__mgSaveRecovery = reason; } catch(e) {}
+        return migrateSave(markSaveRecovery(backup.value, reason));
+      }
+      MEMORY_ONLY = true;
+      try { window.__mgSaveRecovery = parsed; } catch(e) {}
+      return buildRecoveryPlayer(parsed);
+    }
+    try { delete window.__mgSaveRecovery; } catch(e) {}
+    return migrateSave(parsed.value);
+  } catch(error) {
+    const reason = { ok: false, code: 'SAVE_READ_FAILED', message: 'Không đọc được bản lưu.' };
+    MEMORY_ONLY = true;
+    try { window.__mgSaveRecovery = reason; } catch(e) {}
+    return buildRecoveryPlayer(reason);
+  }
+}
+function migrateSave(p){
+  const saveValidation = validateSaveObject(p);
+  if (!saveValidation.ok) return buildRecoveryPlayer(saveValidation);
+  p = migrateSaveObject(p); for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,stars:1};
   const officialRoster12=["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien"];
   officialRoster12.forEach(id=>{ if(p.heroes[id])p.heroes[id].owned=true; });
   const activeIds=(Array.isArray(p.squad)?p.squad:[]).map(x=>String(x?.id||''));
@@ -2084,7 +2265,33 @@ function migrateSave(p){ for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes
   if(p.guild?.war?.defense) p.guild.war.defense=p.guild.war.defense.filter(x=>x&&DATA.heroes[x.id]);
   p.squad=normalizeSquad(p.squad,p,true);
   return p; }
-function persist(){ if(P) P.squad=normalizeSquad(P.squad,P,false); try{ SAFE_LS.setItem(SAVE_KEY,JSON.stringify(P)); }catch(e){ MEMORY_ONLY=true; } netScheduleSync(); }
+function persist(){
+  if(P) P.squad=normalizeSquad(P.squad,P,false);
+  if(isSaveRecovery(P)){
+    MEMORY_ONLY = true;
+    try { window.__mgSaveRecovery = P.__saveRecovery; } catch(e) {}
+    netScheduleSync();
+    return false;
+  }
+  try {
+    const previous = SAFE_LS.getItem(SAVE_KEY);
+    if(previous){
+      try { SAFE_LS.setItem(SAVE_BACKUP_STORAGE_KEY, previous); }
+      catch(error){ try { window.__mgSaveBackupError = error?.message || 'BACKUP_WRITE_FAILED'; } catch(e) {} }
+    }
+    P = prepareSaveState(P, { previousRevision: P?.revision, now: Date.now() });
+    const serialized = JSON.stringify(P);
+    SAFE_LS.setItem(SAVE_KEY, serialized);
+    if(SAFE_LS.getItem(SAVE_KEY) !== serialized) throw new Error('SAVE_VERIFY_FAILED');
+    MEMORY_ONLY = false;
+    try { delete window.__mgSaveError; } catch(e) {}
+  } catch(error) {
+    MEMORY_ONLY = true;
+    try { window.__mgSaveError = error?.message || 'SAVE_WRITE_FAILED'; } catch(e) {}
+  }
+  netScheduleSync();
+  return !MEMORY_ONLY;
+}
 /* ===== KHO ĐỒ — xuất/nhập tiến trình ===== */
 function b64enc(s){ try{ if(typeof btoa==='function') return btoa(unescape(encodeURIComponent(s)));
   return Buffer.from(s,'utf8').toString('base64'); }catch(e){ return ''; } }
@@ -2101,7 +2308,8 @@ function importSave(str){ const raw=String(str||'').trim().replace(/\s+/g,'');
   const body=b64dec(parts[2]); if(!body) return {ok:false,msg:'Chuỗi hỏng — giải mã không ra.'};
   if(saveChecksum(body)!==parts[1]) return {ok:false,msg:'Chuỗi sai mã kiểm — có thể bị chép thiếu.'};
   let p=null; try{ p=JSON.parse(body); }catch(e){ return {ok:false,msg:'Chuỗi hỏng — đọc không ra dữ liệu.'}; }
-  if(!p||p.v!==1||typeof p.heroes!=='object'||!p.heroes) return {ok:false,msg:'Chuỗi không phải bản lưu Giang Hồ.'};
+  const saveValidation = validateSaveObject(p);
+  if(!saveValidation.ok) return {ok:false,msg:saveValidation.message};
   P=migrateSave(p); persist(); return {ok:true}; }
 /* ===== MÃ QUÀ GIANG HỒ ===== */
 const GIFTCODES={
