@@ -59,7 +59,11 @@ await import('./skill-atlas-runtime-v1.mjs');
 // S6-coupled: combat-domain-3q-adapter-v1 output pre-applied to source battle.html +
 // index.html (probe-verified byte-exact). Owner file KEPT unimported: five tests
 // read/execute its source. Do not delete it.
-await import('./quest-system-3q-v1.mjs');
+// S6-fold: quest-system-3q-v1's HTML edits (hv-main-quest-v1-runtime script,
+// hv-main-quest-v1-style block, battle-hook/daily-render/hub-render call sites)
+// are folded directly into index.html verbatim. Owner file KEPT unimported:
+// tests/main-quest.test.mjs reads/executes src/domain/quest/main-quest.mjs
+// directly (the owner no longer runs at build time).
 await import('./m0-p0-runtime-repair-v1.mjs');
 // S6-coupled: summon-pool-guard-v1 folded — freeMarker guard pre-applied to source
 // index.html; the exact body block installs here as a committed fragment.

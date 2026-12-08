@@ -229,6 +229,379 @@
     }
   });
 })();
+/* hv-main-quest-v1-runtime */
+(()=> {
+  const __hvMainQuestModule = (()=> {
+const MAIN_QUEST_SCHEMA = 'hon-viet-main-quest/v1';
+
+function integer(value, fallback = 0) {
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.round(n) : fallback;
+}
+
+function clamp(value, min, max) {
+  return Math.max(min, Math.min(max, value));
+}
+
+function uniqueStrings(value) {
+  return [...new Set((Array.isArray(value) ? value : []).map((item) => String(item)).filter(Boolean))];
+}
+
+function mainQuestId(chapterIndex, stageIndex) {
+  return `main:${Math.max(0, integer(chapterIndex))}:${Math.max(0, integer(stageIndex))}`;
+}
+
+function createMainQuestState(options = {}) {
+  return {
+    schema: MAIN_QUEST_SCHEMA,
+    chapterIndex: Math.max(0, integer(options.chapterIndex, 0)),
+    stageIndex: Math.max(0, integer(options.stageIndex, 0)),
+    progress: clamp(integer(options.progress, 0), 0, 1),
+    allComplete: options.allComplete === true,
+    campaignCycle: Math.max(1, integer(options.campaignCycle, 1)),
+    claimed: uniqueStrings(options.claimed),
+    history: Array.isArray(options.history) ? options.history.slice(-20) : []
+  };
+}
+
+function normalizeMainQuestState(input = {}, options = {}) {
+  const chapterCount = Math.max(0, integer(options.chapterCount, 0));
+  const state = createMainQuestState(input);
+  if (chapterCount > 0) {
+    state.chapterIndex = clamp(state.chapterIndex, 0, chapterCount - 1);
+    const stageCount = typeof options.stageCount === 'function'
+      ? Math.max(1, integer(options.stageCount(state.chapterIndex), 1))
+      : Math.max(1, integer(options.stageCount, 1));
+    state.stageIndex = clamp(state.stageIndex, 0, stageCount - 1);
+  } else {
+    state.chapterIndex = 0;
+    state.stageIndex = 0;
+    state.progress = 0;
+  }
+  return state;
+}
+
+/**
+ * Bootstrap a quest cursor for a save created before the main-quest module.
+ * The campaign cursor is authoritative, so returning players never restart
+ * at ải 1 merely because this module is new.
+ */
+function bootstrapMainQuestState(options = {}) {
+  const chapters = Array.isArray(options.chapters) ? options.chapters : [];
+  const unlocked = new Set((Array.isArray(options.unlockedChapters) ? options.unlockedChapters : []).map((value) => integer(value)));
+  const cleared = new Set((Array.isArray(options.clearedChapters) ? options.clearedChapters : []).map((value) => integer(value)));
+  const campaignStages = options.campaignStages && typeof options.campaignStages === 'object' ? options.campaignStages : {};
+  const open = chapters.find((chapter) => {
+    const index = integer(chapter?.idx, -1);
+    return index >= 0 && unlocked.has(index) && !cleared.has(index);
+  });
+  if (open) {
+    const chapterIndex = integer(open.idx, 0);
+    return createMainQuestState({
+      chapterIndex,
+      stageIndex: Math.max(0, integer(campaignStages[chapterIndex], 0)),
+      campaignCycle: Math.max(1, integer(options.campaignCycle, 1))
+    });
+  }
+  if (chapters.length) {
+    return createMainQuestState({
+      chapterIndex: Math.max(0, integer(chapters[chapters.length - 1]?.idx, chapters.length - 1)),
+      allComplete: true,
+      campaignCycle: Math.max(1, integer(options.campaignCycle, 1))
+    });
+  }
+  return createMainQuestState();
+}
+
+function getCurrentMainQuest(state, options = {}) {
+  const normalized = normalizeMainQuestState(state, options);
+  const chapterIndex = normalized.chapterIndex;
+  const stageIndex = normalized.stageIndex;
+  const id = mainQuestId(chapterIndex, stageIndex);
+  const claimed = normalized.claimed.includes(id);
+  return {
+    id,
+    chapterIndex,
+    stageIndex,
+    chapterNumber: chapterIndex + 1,
+    stageNumber: stageIndex + 1,
+    battleId: options.battleId == null ? null : String(options.battleId),
+    title: options.title == null ? `Chương ${chapterIndex + 1}` : String(options.title),
+    objective: options.objective == null ? `Vượt ải ${chapterIndex + 1}-${stageIndex + 1}` : String(options.objective),
+    goal: 1,
+    progress: normalized.progress,
+    ready: normalized.progress >= 1 && !claimed,
+    claimed,
+    complete: normalized.allComplete
+  };
+}
+
+function recordMainQuestBattle(state, quest, result = {}) {
+  const next = createMainQuestState(state);
+  const expectedId = quest?.id == null ? '' : String(quest.id);
+  const expectedBattle = quest?.battleId == null ? '' : String(quest.battleId);
+  const actualBattle = result?.battleId == null ? '' : String(result.battleId);
+  if (!result?.win || !expectedId || (expectedBattle && expectedBattle !== actualBattle) || next.claimed.includes(expectedId)) {
+    return { state: next, changed: false, reason: 'not-applicable' };
+  }
+  if (next.progress >= 1) return { state: next, changed: false, reason: 'already-complete' };
+  next.progress = 1;
+  next.history.push({ id: expectedId, battleId: actualBattle || expectedBattle || null, at: result.at ?? null });
+  next.history = next.history.slice(-20);
+  return { state: next, changed: true, completedId: expectedId };
+}
+
+function claimMainQuest(state, quest, options = {}) {
+  const next = createMainQuestState(state);
+  const id = quest?.id == null ? '' : String(quest.id);
+  if (!id || next.claimed.includes(id) || next.progress < 1) {
+    return { state: next, changed: false, reason: 'not-ready', reward: null };
+  }
+  next.claimed.push(id);
+  const stageCount = Math.max(1, integer(options.stageCount, (quest?.stageCount || 1)));
+  const chapterCount = Math.max(1, integer(options.chapterCount, next.chapterIndex + 1));
+  const atChapterEnd = next.stageIndex + 1 >= stageCount;
+  const finalChapter = atChapterEnd && options.hasNextChapter === false;
+  if (atChapterEnd) {
+    if (finalChapter) {
+      next.allComplete = true;
+    } else {
+      next.chapterIndex = Math.min(chapterCount - 1, next.chapterIndex + 1);
+      next.stageIndex = 0;
+    }
+  } else {
+    next.stageIndex += 1;
+  }
+  next.progress = 0;
+  return {
+    state: next,
+    changed: true,
+    claimedId: id,
+    reward: options.reward || null,
+    chapterComplete: atChapterEnd,
+    allComplete: finalChapter
+  };
+}
+
+    return { MAIN_QUEST_SCHEMA, mainQuestId, createMainQuestState, normalizeMainQuestState, bootstrapMainQuestState, getCurrentMainQuest, recordMainQuestBattle, claimMainQuest };
+  })();
+  window.__HV_MAIN_QUEST_MODULE_V1 = __hvMainQuestModule;
+
+  const chapterCount = () => Array.isArray(DATA?.chapters) ? DATA.chapters.length : 0;
+  const sequenceFor = (chapterIndex) => {
+    try {
+      const seq = typeof chapterBattleSequence === 'function' ? chapterBattleSequence(chapterIndex) : [];
+      return Array.isArray(seq) && seq.length ? seq : [''];
+    } catch (_) {
+      return [''];
+    }
+  };
+  const ensure = () => {
+    const cycle = Math.max(1, Number(P.world?.cycle || 1));
+    const stored = (P.hvMainQuest && typeof P.hvMainQuest === 'object') ? P.hvMainQuest
+      : ((P.mainQuest && typeof P.mainQuest === 'object') ? P.mainQuest : null);
+    const hasState = !!stored && Math.max(1, Number(stored.campaignCycle || 1)) === cycle;
+    let existing = stored;
+    /* Do not reset a returning player to ải 1: bootstrap from the campaign
+       cursor already stored in the save. */
+    if (!hasState) {
+      existing = __hvMainQuestModule.bootstrapMainQuestState({
+        chapters: DATA?.chapters,
+        unlockedChapters: P.unlockedChapters,
+        clearedChapters: P.clearedChapters,
+        campaignStages: P.campaignStages,
+        campaignCycle: cycle
+      });
+    }
+    const normalized = __hvMainQuestModule.normalizeMainQuestState(existing, {
+      chapterCount: chapterCount(),
+      stageCount: (idx) => sequenceFor(idx).length
+    });
+    P.hvMainQuest = normalized;
+    return normalized;
+  };
+  const current = () => {
+    const state = ensure();
+    if (state.allComplete) {
+      return __hvMainQuestModule.getCurrentMainQuest(state, {
+        chapterCount: chapterCount(),
+        stageCount: 1,
+        battleId: null,
+        title: 'Biên Niên Hồn Việt',
+        objective: 'Đã hoàn thành tuyến nhiệm vụ'
+      });
+    }
+    const sequence = sequenceFor(state.chapterIndex);
+    const chapter = DATA.chapters?.[state.chapterIndex] || {};
+    return __hvMainQuestModule.getCurrentMainQuest(state, {
+      chapterCount: chapterCount(),
+      stageCount: sequence.length,
+      battleId: sequence[state.stageIndex] || null,
+      title: chapter.name || ('Chương ' + (state.chapterIndex + 1)),
+      objective: 'Vượt ải ' + (state.chapterIndex + 1) + '-' + (state.stageIndex + 1)
+    });
+  };
+  const rewardFor = (quest) => ({
+    gold: 120 + (quest.chapterIndex * 30) + (quest.stageIndex * 15),
+    gems: quest.stageNumber % 3 === 0 ? 5 : 0
+  });
+  const rewardItems = (reward) => Object.entries(reward)
+    .filter(([, value]) => Number(value) > 0)
+    .map(([key, value]) => ({ icon: key === 'gold' ? '🪙' : '💎', label: key === 'gold' ? 'Vàng' : 'Ngọc', value }));
+  const persistQuest = () => {
+    if (typeof persist === 'function') persist();
+    if (typeof refreshResbar === 'function') refreshResbar();
+  };
+  const showQuestReward = (quest, reward) => {
+    const desc = 'Đã vượt ' + (quest.objective || ('ải ' + quest.stageNumber)) + ' · tuyến nhiệm vụ tự mở ải kế tiếp.';
+    if (typeof showRewardCeremony === 'function') showRewardCeremony('NHIỆM VỤ CHÍNH TUYẾN', desc, rewardItems(reward), '📜', 'Phần thưởng nhiệm vụ');
+    else if (typeof toast === 'function') toast('📜 Hoàn thành ' + (quest.objective || 'nhiệm vụ chính tuyến'));
+  };
+  const claimReady = () => {
+    const state = ensure();
+    const quest = current();
+    if (!quest.ready) return false;
+    const sequence = sequenceFor(state.chapterIndex);
+    const out = __hvMainQuestModule.claimMainQuest(state, quest, {
+      chapterCount: chapterCount(),
+      stageCount: sequence.length,
+      hasNextChapter: state.chapterIndex + 1 < chapterCount(),
+      reward: rewardFor(quest)
+    });
+    if (!out.changed) return false;
+    P.hvMainQuest = out.state;
+    applyReward(out.reward || {});
+    persistQuest();
+    showQuestReward(quest, out.reward || {});
+    renderQuestSurfaces();
+    return true;
+  };
+  const onBattleResult = (payload = {}) => {
+    if (!payload?.win) return false;
+    const state = ensure();
+    const quest = current();
+    if (!quest.battleId) return false;
+    const out = __hvMainQuestModule.recordMainQuestBattle(state, quest, {
+      win: true,
+      battleId: payload.battleId,
+      at: Date.now()
+    });
+    if (!out.changed) {
+      persistQuest();
+      return false;
+    }
+    const sequence = sequenceFor(state.chapterIndex);
+    const claimed = __hvMainQuestModule.claimMainQuest(out.state, quest, {
+      chapterCount: chapterCount(),
+      stageCount: sequence.length,
+      hasNextChapter: state.chapterIndex + 1 < chapterCount(),
+      reward: rewardFor(quest)
+    });
+    if (!claimed.changed) {
+      P.hvMainQuest = out.state;
+      persistQuest();
+      return true;
+    }
+    P.hvMainQuest = claimed.state;
+    const reward = claimed.reward || rewardFor(quest);
+    applyReward(reward);
+    persistQuest();
+    if (typeof showProgressBurst === 'function') showProgressBurst('Nhiệm vụ hoàn thành', quest.objective + ' · tự mở nhiệm vụ kế tiếp');
+    else if (typeof toast === 'function') toast('📜 Hoàn thành ' + quest.objective);
+    renderQuestSurfaces();
+    return true;
+  };
+  const go = () => {
+    const quest = current();
+    if (quest.complete) {
+      navTo('daily');
+      return;
+    }
+    if (quest.ready && claimReady()) return;
+    const state = ensure();
+    if (typeof startChapter === 'function') startChapter(state.chapterIndex, { fromMainQuest: true });
+    else navTo('campaign');
+  };
+  const panelHtml = () => {
+    const quest = current();
+    if (quest.complete) return '<div class="hv-main-quest-complete"><b>🌅 Đã hoàn thành tuyến nhiệm vụ</b><small>Biên Niên hiện tại đã đi hết.</small></div>';
+    const state = ensure();
+    const total = sequenceFor(state.chapterIndex).length;
+    const label = quest.ready ? 'NHẬN THƯỞNG' : 'ĐẾN NGAY';
+    return '<div class="hv-main-quest-kicker">NHIỆM VỤ CHÍNH TUYẾN</div>'
+      + '<div class="hv-main-quest-title">Chương ' + quest.chapterNumber + ' · ' + esc(quest.title) + '</div>'
+      + '<div class="hv-main-quest-objective">' + esc(quest.objective) + ' · (' + quest.progress + '/1)</div>'
+      + '<div class="hv-main-quest-progress"><i style="width:' + Math.round(quest.progress * 100) + '%"></i></div>'
+      + '<div class="hv-main-quest-meta">Ải ' + quest.stageNumber + '/' + Math.max(1, total) + ' · 6v6 tự động · -' + (DATA.daily?.costCampaign || 6) + '⚡</div>'
+      + '<button type="button" class="btn gold sm hv-main-quest-cta" data-hv-main-quest-cta="1">' + label + '</button>';
+  };
+  const bindCta = (rootEl) => {
+    rootEl?.querySelectorAll?.('[data-hv-main-quest-cta]').forEach((button) => {
+      button.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        go();
+      });
+    });
+  };
+  const renderHubPanel = (rootEl) => {
+    if (!rootEl) return;
+    rootEl.querySelector('#hv-main-quest-hub')?.remove();
+    const card = document.createElement('section');
+    card.id = 'hv-main-quest-hub';
+    card.className = 'hv-main-quest-hub';
+    card.setAttribute('data-testid', 'main-quest-hub');
+    card.innerHTML = panelHtml();
+    rootEl.querySelector('.art-hub')?.appendChild(card);
+    bindCta(card);
+  };
+  const renderDailyPanel = (rootEl) => {
+    if (!rootEl) return;
+    rootEl.querySelector('#hv-main-quest-daily')?.remove();
+    const section = document.createElement('section');
+    section.id = 'hv-main-quest-daily';
+    section.className = 'section hv-main-quest-daily';
+    section.setAttribute('data-testid', 'main-quest-daily');
+    section.innerHTML = panelHtml() + '<small class="hv-main-quest-hint">Tuyến nhiệm vụ nối thẳng bản đồ ải; thưởng nhận ngay sau mỗi trận thắng.</small>';
+    rootEl.prepend(section);
+    bindCta(section);
+  };
+  const renderQuestSurfaces = () => {
+    if (ST?.screen === 'hub') {
+      const stage = document.getElementById('mainStage');
+      if (stage) renderHubPanel(stage);
+    }
+    if (ST?.screen === 'daily') {
+      const body = document.getElementById('dailyBody');
+      if (body) renderDailyPanel(body);
+    }
+  };
+  window.__HV_MAIN_QUEST_RUNTIME_V1 = Object.freeze({
+    schema: __hvMainQuestModule.MAIN_QUEST_SCHEMA,
+    ensure,
+    current,
+    onBattleResult,
+    claimReady,
+    go,
+    renderHubPanel,
+    renderDailyPanel,
+    renderQuestSurfaces
+  });
+  const initQuestRuntime = () => {
+    try {
+      ensure();
+      persistQuest();
+      renderQuestSurfaces();
+    } catch (error) {
+      console.error("Không thể khởi tạo tuyến nhiệm vụ.", error);
+    }
+  };
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', initQuestRuntime, { once: true });
+  } else {
+    initQuestRuntime();
+  }
+})();
 </script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
 <title>AN Bá Đạo</title>
@@ -528,6 +901,12 @@ html,body,body *{font-family:'HV UI','Asap Condensed','Arial Narrow',system-ui,s
 <!--HV_SLOT_HEAD_079-->
 <!--HV_SLOT_HEAD_080-->
 <!--HV_SLOT_HEAD_081-->
+<style id="hv-main-quest-v1-style">
+/* Keep the hub quest affordance legible without sitting on top of the side rails. */
+.hv-main-quest-hub{position:absolute;left:50%;bottom:calc(11.4% + 8px);transform:translateX(-50%);z-index:9;width:min(230px,calc(100% - 120px));max-width:230px;padding:7px 9px 8px;border:1px solid rgba(220,178,81,.74);border-radius:10px;background:linear-gradient(145deg,rgba(25,18,29,.86),rgba(13,28,31,.84));box-shadow:0 6px 16px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,239,170,.07);color:#f4e7c2;backdrop-filter:blur(5px);pointer-events:none}
+.hv-main-quest-kicker{font-size:8px;letter-spacing:.1em;font-weight:900;color:#f2c75c;white-space:nowrap}.hv-main-quest-title{margin-top:2px;font-size:12px;font-weight:900;color:#fff0bf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv-main-quest-objective{margin-top:2px;font-size:10px;color:#e3d1ae;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv-main-quest-progress{height:3px;margin:5px 0 4px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden}.hv-main-quest-progress i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#d49b38,#f4df88)}.hv-main-quest-meta{font-size:8px;color:#aab7b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv-main-quest-cta{pointer-events:auto;margin-top:5px;min-width:82px;min-height:28px;padding:4px 10px;font-size:9px;letter-spacing:.03em}.hv-main-quest-complete b{display:block;font-size:11px;color:#ffe59a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv-main-quest-complete small{display:block;margin-top:2px;color:#b3c0b9;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hv-main-quest-daily{border-color:rgba(218,177,80,.7)!important;background:linear-gradient(145deg,rgba(28,21,32,.96),rgba(12,31,33,.94))!important}.hv-main-quest-daily .hv-main-quest-meta{font-size:10px}.hv-main-quest-hint{display:block;margin-top:6px;color:#9eb1aa;font-size:10px;line-height:1.35}.hv-main-quest-daily .hv-main-quest-cta{min-height:34px;padding-inline:14px}
+@media(max-width:640px){.hv-main-quest-hub{bottom:calc(11.4% + 6px);width:min(220px,calc(100% - 96px));padding:6px 8px 7px}.hv-main-quest-hub .hv-main-quest-cta{margin-top:4px}.hv-main-quest-daily{margin-inline:8px!important}}
+</style>
 </head><body>
 <div class="chapter-transition" id="chapterTransition" hidden aria-live="assertive" aria-label="Thông báo chuyển chương"><div class="chapter-transition__veil"></div><img class="chapter-transition__asset" id="chapterTransitionAsset" alt="" data-src="assets/ui/chapter-transition/red-seal-v3220.png"><div class="chapter-transition__seal" aria-hidden="true"><i></i><b>VIỆT</b></div><p>CHƯƠNG MỚI</p><h2 id="chapterTransitionTitle">Chương II</h2><span id="chapterTransitionName">—</span></div>
 <div class="wrap">
@@ -2631,6 +3010,7 @@ function renderArtHub(st){
     </div>
     <div class="art-version">LAYERED HUB v2 · ${BUILD}</div>
   </div>`;
+    window.__HV_MAIN_QUEST_RUNTIME_V1?.renderHubPanel?.(st);
   st.querySelectorAll('[data-art-go]').forEach(b=>{
     const visual=!!b.querySelector('img');
     const release=()=>b.classList.remove('is-pressing');
@@ -3094,6 +3474,7 @@ function renderDaily(){ refreshStamina(); const b=document.getElementById('daily
     <div style="display:flex;gap:7px;flex-wrap:wrap;margin:8px 0">${WEEKLY_MILESTONES.map(m=>`<button class="btn ghost sm weekm" data-p="${m.p}" ${((P.weekly?.points||0)>=m.p&&!P.weekly.claimed.includes(m.p))?'':'disabled'}>${m.p}đ · ${P.weekly.claimed.includes(m.p)?'✓':(m.reward.gold?('🪙'+m.reward.gold):('💎'+m.reward.gems))}</button>`).join('')}</div>
     <div id="weeklyQuestList"></div></div>
   <div class="section"><h3>📖 Nhật Ký Mơ</h3><div class="journal">${P.journal.length?P.journal.map(j=>`<div class="jentry"><span class="jd">☾</span> ${j.text}</div>`).join(''):'<div class="jentry">Chưa có dòng nào. Điểm danh và nhận Ca Trực Đêm để nhật ký tự viết.</div>'}</div></div>`;
+    window.__HV_MAIN_QUEST_RUNTIME_V1?.renderDailyPanel?.(b);
   const ql=document.getElementById('questList');
   P.daily.quests.forEach(q=>{ const def=d.quests.find(x=>x.id===q.id); const doneQ=q.progress>=def.goal;
     const row=document.createElement('div'); row.className='quest';
