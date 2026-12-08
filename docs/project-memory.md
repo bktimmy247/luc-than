@@ -2119,3 +2119,42 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
      preserved relative to pre-applied roster edits); no need to fold it to unblock roster.
   Byte-order rule: pre-applying a later scene editor before an earlier still-in-chain one reverses
   the Object.assign sequence before preparationSpriteFor -> drift. Fold in strict chain order.
+
+
+## S6 core chain pass 11 (2026-12-08, roster unblock attempt — deeper prerequisite chain found)
+
+- **roster-enemies-size (519) fold ATTEMPTED + REVERTED.** Router
+  C:/lt/s6-core-gate/fold-roster-enemies-source.mjs runs the owner's EXACT installRosterEnemiesSize
+  on a temp merged index.html (source + afk-chest fragment at body) and splits back (game-logic ->
+  source index.html, scene -> afk-chest fragment, battle -> source battle.html). Dry-run PASSED
+  (srcDelta 1687, fragDelta 1581, battleDelta -426; specs/rosterRuntime/registrations all present).
+  But `npm run build` FAILED at battle-mobile-pressure-v1 (chain 482, EARLIER than 519):
+  'Battle mobile patch missing/ambiguous generic actor shadow' — roster-enemies' patchRosterBattle
+  replaces drawGeneratedHero + normalizes drawUnit, removing/changing the shadow anchors bmp needs.
+  Pre-applying a LATER owner (519) to source breaks an EARLIER still-in-chain owner (482).
+  REVERTED (git checkout battle.html index.html afk-chest fragment build-static); tree clean.
+
+- **battle-mobile-pressure-v1 (482) fold ATTEMPTED (dry) — FAILS.** Router
+  C:/lt/s6-core-gate/fold-bmp-source.mjs reuses exported patchBattleMobilePressure on source
+  battle.html. Dry-run throws 'Battle mobile patch missing/ambiguous Dinh Loi cells' — bmp's
+  battle anchors depend on Dinh Loi (and other) runtime shapes produced by EARLIER owners, some
+  folded into fragments (dinh-loi-idle -> m0-p0 literals/fragment), NOT present in source
+  battle.html. bmp is pure battle.html edits (no asset gen at build; variants={}), 20 KB, ~160
+  lines of replaceOne edits + sharedActorShadow split check (expects Linh Dong + Bach Dien shadows).
+
+- **FULL ROSTER-UNBLOCK PREREQUISATE CHAIN (mapped, KEEP-IN-CHAIN until resolved):**
+  The roster group host folds need preparationSpriteFor/frameAt in source (currently afk-chest
+  fragment) AND a clean battle.html edit order. The blocking chain, in strict build order:
+    (a) earlier battle.html shape owners (Dinh Loi cells etc., some fragment-hosted) must be
+        relocated/folded into source battle.html FIRST;
+    (b) battle-mobile-pressure-v1 (482) fold (needs (a));
+    (c) roster-enemies-size-v1 (519) fold (needs hunt-runtime 278 [DONE 135] + bmp 482);
+    (d) roster heroes ky-van(562)/tieu-phong(564)/tich-dao/hong-thuong/co-nuong/be-an(611):
+        scene Object.assign -> afk-chest fragment in chain order, CHARACTER_MANIFEST/roster-array
+        -> source index.html, head style -> fragment;
+    (e) authored-hero-install (613) inserts scene Object.assign LAST -> stays in-chain.
+  This is a multi-pass structural refactor (many interleaved battle.html owners + fragment-hosted
+  shapes). Each step needs byte-exact probe + full gate; pre-applying out of chain order reverses
+  bytes / breaks earlier anchors. hunt-runtime (135) is the one completed unblock step so far.
+  Routers prepared: fold-roster-enemies-source.mjs (temp-merge split, works once bmp folded),
+  fold-bmp-source.mjs (needs Dinh Loi source shapes), fold-ky-van-source.mjs (route scene->fragment).
