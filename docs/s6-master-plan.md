@@ -1,6 +1,7 @@
 # S6 Master Fold Plan (contract for all subsequent workers)
 
-Status at time of writing: **64/179** folded (commit 0fab1264). This supersedes ad-hoc
+Status at time of writing: **65/179** folded (quest-system-3q-v1 folded S6-deeper-7; prior
+milestone commit 0fab1264). This supersedes ad-hoc
 exploration notes in docs/s6-patch-inventory.md for ordering purposes; that file remains the
 detailed log of attempts/evidence. This file is the single source of truth for fold ORDER.
 
@@ -8,7 +9,7 @@ detailed log of attempts/evidence. This file is the single source of truth for f
 
 ```
 58  skill-atlas-runtime-v1.mjs
-62  quest-system-3q-v1.mjs              <- injects hv-main-quest-v1-runtime IIFE + style (CORE, large, unfolded)
+62  quest-system-3q-v1.mjs              <- FOLDED S6-deeper-7 (65/179). Full literal fold; owner kept unimported.
 63  m0-p0-runtime-repair-v1.mjs
 102 runtime-mobile-render-sfx-v1.mjs
 103 dinh-loi-retina-portrait-v1.mjs
@@ -26,19 +27,20 @@ detailed log of attempts/evidence. This file is the single source of truth for f
 
 ## MASTER FOLD ORDER (topological, upstream owners first)
 
-1. **quest-system-3q-v1.mjs** (62) — FOLDABLE. Large (+373 line IIFE insertion at `<head>`,
-   viewport meta change, hv-main-quest-v1-style block replacing 3 head slot comments, plus the
-   `main-quest.mjs` panel/card DOM helpers). Confirmed via S6-deeper-5 line-diff: this is the
-   FIRST owner to diverge from source after `<head>`. MUST be folded before save-contract-v1,
-   transaction-contract-v1, and player-progress-v1 can be attempted, since their real dist
-   anchors sit downstream of this owner's output. Technique: hybrid — the exported
-   `MAIN_QUEST_SCHEMA`-driven runtime literal (`buildIIFE`-style function in the owner file,
-   lines ~54-280ish per earlier read) likely can be split: (a) one retained tiny build step for
-   the runtime `<script>` body (same JSON-embed pattern as skill-kit-runtime-v1, since it reads
-   `src/domain/quest/main-quest.mjs` constants), (b) literal fold of static style block + any
-   fixed anchor-replacement edits that don't depend on computed data. Verify with the SAME
-   env-gated snapshot-before/after `await import('./quest-system-3q-v1.mjs')` probe technique
-   used in S6-deeper-4/5 to get ground truth, then hand-patch source and diff.
+1. **quest-system-3q-v1.mjs** (62) — FOLDED (S6-deeper-7, 65/179). Full literal fold (no
+   retained build step needed): the owner's 5 edits are (a) +373-line `hv-main-quest-v1-runtime`
+   IIFE inserted before the first `</script>` (an export-stripped verbatim copy of
+   `src/domain/quest/main-quest.mjs` + runtime wrapper), (b) `hv-main-quest-v1-style` block before
+   `</head>`, (c) battle-result call site after `if (!payload.win) return;`, (d) daily-render call
+   site before `const ql = document.getElementById('questList');`, (e) hub-render call site before
+   `st.querySelectorAll('[data-art-go]')`. Edit (c) was an idempotent SKIP: the call site already
+   exists in source inside `if (!transaction.duplicate)` (folded earlier with the transaction/
+   opening-loop cluster — the quest owner's includes()-guard detects it). Edits a/b/d/e folded
+   verbatim into source index.html (+381 lines). Earlier plan notes about a "viewport meta change"
+   and "3 head slot comments" were inaccurate — no such edits exist in the owner. Drift rule: if
+   `src/domain/quest/main-quest.mjs` changes, refresh the folded IIFE literal in the same commit
+   (documented in AI-HANDOFF.md). Gate: dist byte-identical 3397/3397 vs pre-fold build,
+   guardrails ×2 38/38, npm test 0 NEW vs 19 baseline, mojibake no increase (4Ã+8Â pre-existing).
 
 2. **save-contract-v1.mjs** (105) — CORE, canonical rewriter of `loadSave`/`persist`/save object
    shape + `SAVE_CONTRACT_SCHEMA`/`SAVE_SCHEMA_VERSION`. Must run AFTER quest-system-3q-v1 is
@@ -120,4 +122,4 @@ detailed log of attempts/evidence. This file is the single source of truth for f
 5. If GATE fails after a careful verified attempt: `git checkout --` the attempt, mark
    KEEP-IN-CHAIN here with the precise reason, move to the next item. Never commit unverified.
 
-## Next worker starts at: step 1 (quest-system-3q-v1.mjs), chain position 62.
+## Next worker starts at: step 2 (save-contract-v1.mjs), chain position 105.

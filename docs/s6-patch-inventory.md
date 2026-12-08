@@ -1114,3 +1114,31 @@ runtime script kept as a tiny retained build step exporting buildHeroSkillKitRun
 Dist byte-identical (3397 files), guardrails 38/38 x2, npm test 19/19 baseline match 0 NEW.
 Commit 0fab1264. Progress 63 -> 64/179.
 
+
+## S6-deeper-7: quest-system-3q-v1 folded (65/179)
+
+- Finished the mid-fold left by the S6-deeper-6 worker (rate-limited mid-gate): uncommitted
+  index.html (+381 lines) + build-static.mjs (import removed) edits were verified and gated,
+  not reverted.
+- Owner's 5 edits: (a) +373-line hv-main-quest-v1-runtime IIFE before first `</script>`,
+  (b) hv-main-quest-v1-style block before `</head>`, (c) battle-result call site, (d) daily-render
+  call site, (e) hub-render call site. a/b/d/e folded verbatim into source index.html; (c) was an
+  idempotent SKIP - the call site already exists in source inside `if (!transaction.duplicate)`
+  (folded earlier with the transaction/opening-loop cluster; the owner's includes()-guard sees it).
+- FULL literal fold, no retained build step: the IIFE embeds an export-stripped verbatim copy of
+  src/domain/quest/main-quest.mjs. Drift rule (refresh the literal when the module changes) is
+  documented in AI-HANDOFF.md. tests/battle-reward-save-consistency.test.mjs extracts the runtime
+  section from dist by content anchors - unaffected (dist byte-identical).
+- Earlier master-plan speculation about a "viewport meta change" and "3 head slot comments" was
+  inaccurate - no such edits exist in the owner; master plan corrected.
+- GATE: npm run build OK; dist BYTE-IDENTICAL 3397/3397 files, 0 diffs (sha256 walk,
+  C:/lt/s6-quest-gate/base vs folded); guardrails x2 = 38/38; npm test 2990 tests, 19 fail =
+  18 stable baseline + 1 confirmed Windows temp-dir EPERM flake (loading-lossless.test.mjs:19,
+  EPERM on %TEMP%/hv-lossless-*), while flaky baseline "Dinh Loi binds all fourteen authored
+  asset layers" PASSED this run -> 0 NEW; mojibake no increase (4 A-tilde + 8 A-circ pre-existing).
+- Commit e5300d0a (fold + AI-HANDOFF.md migration, same commit). Progress 64 -> 65/179.
+- NEXT: save-contract-v1 (chain 105). All 6 anchors confirmed present VERBATIM in source
+  index.html (count=1 each): SAVE_KEY marker, `return { v:1, codes:`, `function migrateSave(p){`,
+  single-line `function loadSave(){` (474 chars), single-line `function persist(){` (168 chars),
+  import-guard line. SAVE_SCHEMA_VERSION/validateSaveObject absent from source (module not yet
+  embedded). Direct fold likely; byte-identical gate is the arbiter.

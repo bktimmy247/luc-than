@@ -1605,3 +1605,32 @@ unblocks `save-contract-v1` -> `transaction-contract-v1` -> `player-progress-v1`
 result-screen-contract trio, in that exact order (see master plan for full reasoning per step).
 Budget: this is a substantial slice on its own; do not rush the hybrid split between literal-fold
 vs retained-build-step runtime script.
+
+## 2026-12-08 - S6-deeper-7: finished quest-system-3q-v1 mid-fold, gated + committed (65/179)
+
+Resumed the tree mid-fold (uncommitted index.html +381 / build-static.mjs import removal left by
+the rate-limited S6-deeper-6 worker). Verified the fold covers the owner's 4 remaining edits
+(runtime IIFE, style block, daily/hub call sites); the battle-result call site was an idempotent
+skip (already in source from the transaction/opening-loop cluster fold). Full literal fold - the
+IIFE is an export-stripped copy of src/domain/quest/main-quest.mjs; AI-HANDOFF.md now documents
+the drift rule (refresh the literal in the same commit if the module changes).
+
+GATE (all green): build OK; dist byte-identical 3397/3397 sha256-walked vs pre-fold HEAD build
+(transitively origin/main-identical through 64 prior verified folds); guardrails x2 38/38;
+npm test 2990 tests / 19 fail = 18 stable baseline + 1 confirmed Windows temp-dir EPERM flake
+(loading-lossless), baseline flake "binds all fourteen" passed this run -> 0 NEW; mojibake no
+increase. Commit e5300d0a pushed to refactor/s6-deeper-folds (PR #512 draft). main untouched.
+
+**Next worker**: step 2 of docs/s6-master-plan.md - save-contract-v1 (chain 105). Anchor audit
+already done (C:/lt/s6-quest-gate/audit-save-anchors.mjs): all 6 anchors present verbatim in
+source, loadSave/persist are single-line, save module not yet embedded -> direct fold likely.
+Technique that worked for quest: scratch copy of the owner retargeted to SOURCE index.html
+(C:/lt/s6-quest-gate/prep-source-fold.mjs swaps the dist path), run it, remove the import,
+build + byte-compare. After save-contract: transaction-contract-v1 (106) - NOTE the retained
+opening-loop tiny build step anchors on the `function levelUpHero(` PREFIX which survives the
+rewrite (newLevel starts `function levelUpHero(id,commandId){`), so it likely needs NO anchor
+migration - verify via gate. Then player-progress-v1 (314, anchors on transaction output:
+txOptions/mutate/applyLegacyMetaWinHooks shapes), then result-screen-contract trio.
+Scratch gate tooling kept at C:/lt/s6-quest-gate/ (compare-dist.mjs, mojibake-scan.mjs,
+test-gate2.py - NOTE: PowerShell pipes mojibake node output as CP437; test-gate2.py reads the
+cp437-reversed npm-test-fixed.log; baseline names are lossy CI-mojibake, alias nh l i = dinh loi).
