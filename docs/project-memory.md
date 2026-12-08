@@ -1865,3 +1865,30 @@ earlier hero's id).
 Tools: C:/lt/s6-core-gate/fold-{daily,lore,pp}-source.mjs, mojibake-scan-{daily,lore,pp}.mjs,
 commit-msg-{daily,lore,pp}.txt, per-fold logs. Ground truth: C:/lt/s6-main-wt/dist (keep worktree;
 recreate: `git worktree add --detach C:\lt\s6-main-wt 26c4deaf` + node_modules junction).
+
+
+---
+
+## S6 core-chain pass 3 (2026-10-31 ~18:45 GMT+7) — player-progress + result-screen trio 1/3 folded (127/179)
+
+Branch `s6/core-chain` @ `14d8cf16` (pushed). main @ 26c4deaf UNTOUCHED; PR #512 draft stays.
+Gate harness: `C:\lt\s6-core-gate\` + `C:\lt\s6-quest-gate\compare-dist.mjs` / `test-gate3.py`;
+truth = `C:\lt\s6-main-wt\dist` (26c4deaf worktree).
+
+### Commits this pass (each FULL-gated: build OK; dist byte-identical 3397/3397 sha256 vs main worktree; guardrails x2 38/38; npm test subset of 19-name baseline, 0 NEW; mojibake no increase)
+1. `9b2db301` — player-progress-v1 hybrid (126/179): 7 source anchors (domain+runtime embed, startChapter gate, clearedChapters stageIndex, txOptions xpMutation, battle-win playerXp, settlement guard, petBondSuffix) -> source index.html; 16 campaign-scene anchors -> afk-chest body fragment; 2 competitive-loot anchors -> lore body fragment; head style -> `player-progress-v1-head.html` (704 B). Router `fold-pp-source.mjs` (transform-verified, all anchors matched).
+2. `14d8cf16` — result-screen-contract-v1 (trio 1/3) hybrid (127/179): m0-p0-result-action-owner-v1 script replacement (result-actions-runtime.js embed) -> m0-p0 body fragment; other battle edits + renderResultRewards helper (REWARD_ICON_MAP literal) -> source battle.html; host patches -> source index.html EXCEPT status.phase MetaBridge edit -> settlement-return-opening body fragment; hv-result-settlement-v2 head style -> `result-screen-contract-v1-head.html` (1736 B). Router `fold-trio1-source.mjs` (onceHost routes host anchors to source or settlement fragment).
+
+### New drift rules (refresh SAME commit)
+- `src/ui/result-actions-runtime.js` change -> refresh m0-p0-runtime-repair-v1-body.html (result-actions embed).
+- `scripts/result-reward-icons.mjs` change -> refresh renderResultRewards REWARD_ICON_MAP literal in source battle.html.
+- player-progress drift rule from pass 2 now ACTIVE (folded).
+
+### Still in chain at the trio boundary (fold order matters)
+- result-character-motion-v1 (~382) runs BEFORE trio #1 — its anchors live in source battle.html post m0-p0 fold (verified by trio dry-run).
+- Trio #2 battle-settlement-consistency + #3 campaign-chapter-settlement anchor on trio #1 output (now source/fragment-resident). NEXT fold candidates: trio #2 then #3 (same hybrid pattern; their host anchors may also route to settlement fragment — reuse onceHost routing), then roster-coupled hero scripts ONE AT A TIME.
+
+### Environment notes
+- Guardrails browser hang recurred once (lore run2, golden.structure idle CDP wait); killed own session only, re-run 38/38. Protocol: if a guardrails run stalls >5 min, kill only own hung test child, re-run.
+- npm test baseline this pass: 18 baseline names + loading-lossless Windows temp-dir EPERM flake (gate3 excludes); 'dinh loi binds all fourteen' flake passed. 0 NEW real.
+- Trio apply bugs caught+fixed pre-commit: (1) settle-fragment write must run AFTER patchResultHost (the edit lands in globalThis.settleFrag during host patching); (2) installFoldedFragment defaults file='index.html' — the trio head style targets battle.html, must pass file:'battle.html' (first byte-gate caught it: 17-line style block in wrong file). Routers fixed; clean re-apply + byte-gate green.
