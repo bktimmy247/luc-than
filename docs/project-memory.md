@@ -2189,3 +2189,38 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   index.html, head style -> fragment. authored-hero-install (613) stays in-chain LAST.
   Unblock chain completed so far: hunt-runtime(278,135) -> retina(126,136) -> bmp(482,137);
   remaining: roster-enemies(519,138) -> roster heroes.
+
+
+## S6 core chain pass 13 (2026-12-08, roster-enemies fold — roster unblock COMPLETE)
+
+- **roster-enemies-size-v1** (chain 519) source fold LANDED (138/179) — SHA b9c04154.
+  Temp-merge split router (C:/lt/s6-core-gate/fold-roster-enemies-source.mjs): battle.html
+  patchRosterBattle (drawGeneratedHero + serialized ROSTER_POSE_REGISTRATION + drawUnit
+  procedural-scale normalize + roster hunt-inferencer guard); source index.html domain embed +
+  gameRosterEnemy + makeCombatant rosterEnemy guards + enemy-slot identity; afk-chest body fragment
+  scene edits (encounter.map gameRosterEnemy, dedup removal, preparationSpriteFor Object.assign
+  spriteSpecs, drawCampaignFarm ambient monsters, ctx.drawImage monster pivot).
+  TEST MIGRATION: generated-hero-stature roster stature test restores pre-guard hunt dispatch +
+  pre-normalize strokeStyle anchor on the extracted source drawUnit so patchRosterBattle re-applies
+  cleanly (no duplicate proceduralScale); stature assertions unchanged. Gate green (3397
+  byte-identical, 38/38 x2, 0 NEW). Owner kept (generated-hero-stature executes patchRosterBattle).
+  Drift: embedded-{05..10}.webp pixels -> regenerate registrations+specs; roster-enemies.mjs ->
+  re-embed domain.
+
+- **ROSTER UNBLOCK CHAIN COMPLETE**: hunt-runtime(278,135) -> dinh-loi-retina(126,136) ->
+  battle-mobile-pressure(482,137) -> roster-enemies-size(519,138). All four prerequisites folded;
+  the roster heroes are now foldable.
+
+- **NEXT — roster heroes ONE AT A TIME, exact chain order** (OFFICIAL_ROSTER_12_IDS growth):
+  ky-van(562) -> tieu-phong(564) -> tich-dao -> hong-thuong -> co-nuong -> be-an(611).
+  Each is multi-target like roster-enemies: scene Object.assign(spriteSpecs) + preparationSpriteFor
+  edits live in the AFK-CHEST FRAGMENT (campaign-scene host), CHARACTER_MANIFEST / hero-stats /
+  roster-array growth -> source index.html, head style -> fragment. Use the temp-merge split router
+  pattern (fold-roster-enemies-source.mjs as template). ky-van host test (tests/ky-van-host.test.mjs
+  L9 patchKyVanHost on source index + scene) + head-style assertions need migration to the
+  ky-van-detail-layout fragment. co-nuong-bridge-contract (L46 chains patchKyVanBattle/TieuPhong/
+  TichDao on a fixture) + tich-dao-runtime (L192-194 chains host patches) execute owners -> keep
+  owners unchanged. authored-hero-install (613) inserts scene Object.assign LAST -> KEEP-IN-CHAIN.
+  Routers to write: fold-ky-van-source.mjs exists but its dry-run threw on the scene anchor
+  (pre-roster-enemies); rewrite it with the temp-merge split (scene -> fragment) now that
+  roster-enemies Object.assign(spriteSpecs) is in the fragment.
