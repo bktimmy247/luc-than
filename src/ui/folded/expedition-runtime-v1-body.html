@@ -1,0 +1,606 @@
+<script id="hv-expedition-js">(()=>{
+const rogueFail = (code, message) => ({ ok: false, code, message });
+
+const ROGUE_MAX_FLOOR = 5;
+const ROGUE_REROLL_COST = 2;
+const ROGUE_REROLL_MAX = 1;
+const ROGUE_GOLD_BASE = 180;
+const ROGUE_GOLD_PER_FLOOR = 90;
+const ROGUE_CLEAR_GEMS = 80;
+const ROGUE_CLEAR_GEMS_PER_SIGIL = 2;
+const ROGUE_CLEAR_GEMS_SIGIL_CAP = 20;
+const ROGUE_SCALE_PER_FLOOR = 0.18;
+const ROGUE_SPD_PER_FLOOR = 0.025;
+
+const ROGUE_BLESSINGS = Object.freeze({
+  blood: Object.freeze({ id: 'blood', name: 'Huyết Chiến', desc: '+14% Công toàn đội.', atk: 0.14 }),
+  iron: Object.freeze({ id: 'iron', name: 'Thiết Trận', desc: '+18% HP và +10% Thủ.', hp: 0.18, def: 0.10 }),
+  tempo: Object.freeze({ id: 'tempo', name: 'Tiên Cơ', desc: '+12% Tốc và +18 Nộ khai trận.', speed: 0.12, energy: 18 }),
+  focus: Object.freeze({ id: 'focus', name: 'Tâm Nhãn', desc: '+12% Chính xác, +10% Bạo kích.', accuracy: 0.12, crit: 0.10 }),
+  ember: Object.freeze({ id: 'ember', name: 'Dư Hỏa', desc: '+8% Công, +8% HP; cân bằng để đi sâu.', atk: 0.08, hp: 0.08 })
+});
+
+const ROGUE_BLESSING_IDS = Object.freeze(Object.keys(ROGUE_BLESSINGS));
+
+const ROGUE_ROUTES = Object.freeze({
+  steady: Object.freeze({
+    id: 'steady',
+    icon: '🛡',
+    name: 'Lối Sáng',
+    desc: 'Địch -5% Công. Thưởng vàng -10%. Không nhận Huyền Ấn.',
+    enemyHp: 1,
+    enemyAtk: 0.95,
+    reward: 0.90,
+    sigil: 0
+  }),
+  mist: Object.freeze({
+    id: 'mist',
+    icon: '🌫',
+    name: 'Lối Sương',
+    desc: 'Địch chuẩn. Thưởng vàng +10%. Thắng nhận 1 Huyền Ấn.',
+    enemyHp: 1,
+    enemyAtk: 1,
+    reward: 1.10,
+    sigil: 1
+  }),
+  rift: Object.freeze({
+    id: 'rift',
+    icon: '🌀',
+    name: 'Lối Nứt',
+    desc: 'Địch +10% HP, +8% Công. Thưởng vàng +30%. Thắng nhận 2 Huyền Ấn.',
+    enemyHp: 1.10,
+    enemyAtk: 1.08,
+    reward: 1.30,
+    sigil: 2
+  })
+});
+
+const ROGUE_ROUTE_IDS = Object.freeze(['steady', 'mist', 'rift']);
+
+function asInt(value, fallback = 0) {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function emptyRogue() {
+  return {
+    active: false,
+    floor: 0,
+    maxFloor: ROGUE_MAX_FLOOR,
+    blessings: [],
+    wins: 0,
+    best: 0,
+    earnedGold: 0,
+    pending: false,
+    route: null,
+    sigils: 0,
+    rerolls: 0,
+    offer: []
+  };
+}
+
+function findRogueBlessing(id) {
+  return ROGUE_BLESSINGS[id] || null;
+}
+
+function findRogueRoute(id) {
+  return ROGUE_ROUTES[id] || null;
+}
+
+function normalizeRogue(rogue) {
+  const next = emptyRogue();
+  if (!rogue || typeof rogue !== 'object') return next;
+  next.active = !!rogue.active;
+  next.floor = Math.max(0, asInt(rogue.floor, 0));
+  next.maxFloor = ROGUE_MAX_FLOOR;
+  next.blessings = Array.isArray(rogue.blessings)
+    ? rogue.blessings.filter(id => findRogueBlessing(id))
+    : [];
+  next.wins = Math.max(0, asInt(rogue.wins, 0));
+  next.best = Math.max(0, asInt(rogue.best, 0));
+  next.earnedGold = Math.max(0, asInt(rogue.earnedGold, 0));
+  next.pending = !!rogue.pending;
+  next.route = findRogueRoute(rogue.route) ? rogue.route : null;
+  next.sigils = Math.max(0, asInt(rogue.sigils, 0));
+  next.rerolls = Math.max(0, asInt(rogue.rerolls, 0));
+  next.offer = Array.isArray(rogue.offer)
+    ? rogue.offer.filter(id => findRogueBlessing(id))
+    : [];
+  if (next.active && next.floor < 1) next.floor = 1;
+  if (!next.active) {
+    next.floor = 0;
+    next.pending = false;
+    next.route = null;
+    next.offer = [];
+  }
+  if (next.pending && !next.offer.length) next.offer = makeRogueOffer(next);
+  return next;
+}
+
+function makeRogueOffer(rogue) {
+  const r = rogue && typeof rogue === 'object' ? rogue : emptyRogue();
+  const owned = new Set(Array.isArray(r.blessings) ? r.blessings : []);
+  const pool = ROGUE_BLESSING_IDS.filter(id => !owned.has(id));
+  if (!pool.length) return [];
+  const shift = (asInt(r.floor, 0) + asInt(r.wins, 0) + asInt(r.rerolls, 0)) % pool.length;
+  const n = Math.min(3, pool.length);
+  return Array.from({ length: n }, (_, i) => pool[(shift + i) % pool.length]);
+}
+
+function rogueGoldGain(floor, route) {
+  const f = Math.max(1, asInt(floor, 1));
+  const base = ROGUE_GOLD_BASE + f * ROGUE_GOLD_PER_FLOOR;
+  const mult = route && Number.isFinite(Number(route.reward)) ? Number(route.reward) : 1;
+  return Math.round(base * mult);
+}
+
+function rogueClearGems(sigils) {
+  return ROGUE_CLEAR_GEMS + Math.min(
+    ROGUE_CLEAR_GEMS_SIGIL_CAP,
+    Math.max(0, asInt(sigils, 0)) * ROGUE_CLEAR_GEMS_PER_SIGIL
+  );
+}
+
+function rogueBlessingMods(blessingIds) {
+  const mods = { hp: 0, atk: 0, def: 0, speed: 0, energy: 0, accuracy: 0, crit: 0 };
+  const ids = Array.isArray(blessingIds) ? blessingIds : [];
+  for (const id of ids) {
+    const b = findRogueBlessing(id);
+    if (!b) continue;
+    mods.hp += b.hp || 0;
+    mods.atk += b.atk || 0;
+    mods.def += b.def || 0;
+    mods.speed += b.speed || 0;
+    mods.energy += b.energy || 0;
+    mods.accuracy += b.accuracy || 0;
+    mods.crit += b.crit || 0;
+  }
+  return mods;
+}
+
+function rogueEncounterUnits(rogue, heroes) {
+  const r = normalizeRogue(rogue);
+  const floor = Math.max(1, r.floor || 1);
+  const list = Array.isArray(heroes) ? heroes.filter(h => h && h.stats) : [];
+  const scale = 1 + (floor - 1) * ROGUE_SCALE_PER_FLOOR;
+  const boss = floor >= r.maxFloor;
+  const route = boss ? { enemyHp: 1, enemyAtk: 1 } : (findRogueRoute(r.route) || ROGUE_ROUTES.mist);
+  const count = boss ? 4 : 6;
+  return Array.from({ length: count }, (_, i) => {
+    const hero = list.length ? list[(floor * 3 + i) % list.length] : {
+      id: 'shadow',
+      name: 'Bóng Hắc Liên',
+      col: '#6a5a40',
+      row: i < 3 ? 'front' : 'back',
+      role: 'warrior',
+      skill: null,
+      stats: { hp: 600, atk: 90, def: 40, spd: 90 }
+    };
+    const st = hero.stats;
+    const isLord = boss && i === 1;
+    return {
+      id: 'rogue_' + floor + '_' + i + '_' + (hero.id || 'x'),
+      sourceHeroId: hero.id || null,
+      name: isLord ? ('Đầu Lĩnh · ' + hero.name) : hero.name,
+      col: hero.col,
+      row: i < 3 ? 'front' : 'back',
+      role: hero.role,
+      skill: isLord
+        ? { name: 'Hắc Ám Chồng Tầng', fx: { kind: 'fear', target: 'aoe_enemy', power: 1.05 } }
+        : hero.skill,
+      stats: {
+        hp: Math.round(st.hp * scale * (isLord ? 2.2 : 1) * (route.enemyHp || 1)),
+        atk: Math.round(st.atk * scale * (isLord ? 1.25 : 1) * (route.enemyAtk || 1)),
+        def: Math.round(st.def * scale),
+        spd: Math.round(st.spd * (1 + (floor - 1) * ROGUE_SPD_PER_FLOOR))
+      }
+    };
+  });
+}
+
+function prepareRogueStart(player) {
+  const prev = normalizeRogue(player?.rogue);
+  const rogue = emptyRogue();
+  rogue.active = true;
+  rogue.floor = 1;
+  rogue.best = prev.best;
+  return { ok: true, rogue };
+}
+
+function prepareRogueAbandon(player) {
+  const prev = normalizeRogue(player?.rogue);
+  const rogue = emptyRogue();
+  rogue.best = prev.best;
+  return { ok: true, rogue };
+}
+
+function prepareRogueChooseRoute(player, id) {
+  const rogue = normalizeRogue(player?.rogue);
+  if (!rogue.active || rogue.pending || rogue.floor >= rogue.maxFloor) {
+    return rogueFail('ROUTE_LOCKED', 'Không đổi Ngã Rẽ lúc này.');
+  }
+  if (!findRogueRoute(id)) return rogueFail('UNKNOWN_ROUTE', 'Ngã Rẽ không hợp lệ.');
+  rogue.route = id;
+  return { ok: true, rogue };
+}
+
+function prepareRogueChooseBlessing(player, id) {
+  const rogue = normalizeRogue(player?.rogue);
+  if (!rogue.active || !rogue.pending) {
+    return rogueFail('NOT_PENDING', 'Chưa đến lúc chọn Phúc Duyên.');
+  }
+  if (!rogue.offer.includes(id) || !findRogueBlessing(id)) {
+    return rogueFail('UNKNOWN_BLESSING', 'Phúc này không nằm trong bộ đang mở.');
+  }
+  rogue.blessings = rogue.blessings.concat(id);
+  rogue.pending = false;
+  rogue.offer = [];
+  rogue.floor += 1;
+  rogue.route = null;
+  rogue.rerolls = 0;
+  return { ok: true, rogue, blessing: findRogueBlessing(id) };
+}
+
+function prepareRogueReroll(player) {
+  const rogue = normalizeRogue(player?.rogue);
+  if (!rogue.active || !rogue.pending) {
+    return rogueFail('NOT_PENDING', 'Chưa đến lúc đổi Phúc Duyên.');
+  }
+  if (rogue.rerolls >= ROGUE_REROLL_MAX) {
+    return rogueFail('REROLL_USED', 'Mỗi tầng chỉ đổi Phúc một lần.');
+  }
+  if (rogue.sigils < ROGUE_REROLL_COST) {
+    return rogueFail('NOT_ENOUGH_SIGILS', 'Cần 2 Huyền Ấn để đổi bộ Phúc.');
+  }
+  rogue.sigils -= ROGUE_REROLL_COST;
+  rogue.rerolls += 1;
+  rogue.offer = makeRogueOffer(rogue);
+  return { ok: true, rogue };
+}
+
+function prepareRogueFight(player) {
+  const rogue = normalizeRogue(player?.rogue);
+  if (!rogue.active || rogue.pending) {
+    return rogueFail('NOT_READY', 'Chưa thể xuất chiến.');
+  }
+  const boss = rogue.floor >= rogue.maxFloor;
+  if (!boss && !rogue.route) {
+    return rogueFail('NEED_ROUTE', 'Chọn một Ngã Rẽ trước khi xuất chiến.');
+  }
+  const route = boss ? null : findRogueRoute(rogue.route);
+  return {
+    ok: true,
+    rogue,
+    floor: rogue.floor,
+    boss,
+    route,
+    encounter: rogueEncounterUnits(rogue, player?.heroList)
+  };
+}
+
+function prepareRogueWin(player, { floor, routeId } = {}) {
+  const rogue = normalizeRogue(player?.rogue);
+  const fought = Math.max(1, asInt(floor, rogue.floor));
+  if (!rogue.active) return rogueFail('NO_RUN', 'Không có run đang mở.');
+  if (rogue.pending) return rogueFail('ALREADY_PENDING', 'Tầng này đã thắng, hãy chọn Phúc.');
+  if (rogue.floor !== fought) return rogueFail('STALE_FLOOR', 'Tầng này đã được chốt.');
+  const boss = fought >= rogue.maxFloor;
+  const route = boss ? null : (findRogueRoute(routeId !== undefined ? routeId : rogue.route) || findRogueRoute(rogue.route));
+  const goldGain = rogueGoldGain(fought, route);
+  const sigilGain = route ? route.sigil : 0;
+  rogue.earnedGold += goldGain;
+  rogue.sigils += sigilGain;
+  rogue.wins += 1;
+  rogue.best = Math.max(rogue.best, fought);
+  rogue.route = null;
+  rogue.rerolls = 0;
+  let gemsGain = 0;
+  let cleared = false;
+  if (boss) {
+    gemsGain = rogueClearGems(rogue.sigils);
+    rogue.active = false;
+    rogue.floor = 0;
+    rogue.pending = false;
+    rogue.offer = [];
+    cleared = true;
+  } else {
+    rogue.pending = true;
+    rogue.offer = makeRogueOffer(rogue);
+  }
+  return {
+    ok: true,
+    passed: true,
+    cleared,
+    rogue,
+    gold: Math.max(0, asInt(player?.gold, 0)) + goldGain,
+    gems: Math.max(0, asInt(player?.gems, 0)) + gemsGain,
+    goldGain,
+    gemsGain,
+    sigilGain,
+    floorCleared: fought,
+    route,
+    clearedChapters: Array.isArray(player?.clearedChapters) ? player.clearedChapters.slice() : []
+  };
+}
+
+function prepareRogueLose(player) {
+  const prev = normalizeRogue(player?.rogue);
+  if (!prev.active) return rogueFail('NO_RUN', 'Không có run đang mở.');
+  const rogue = emptyRogue();
+  rogue.best = prev.best;
+  rogue.wins = prev.wins;
+  rogue.earnedGold = prev.earnedGold;
+  rogue.sigils = prev.sigils;
+  rogue.blessings = prev.blessings.slice();
+  return {
+    ok: true,
+    passed: false,
+    rogue,
+    gold: Math.max(0, asInt(player?.gold, 0)),
+    gems: Math.max(0, asInt(player?.gems, 0)),
+    clearedChapters: Array.isArray(player?.clearedChapters) ? player.clearedChapters.slice() : []
+  };
+}
+
+(() => {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (typeof prepareRogueStart !== 'function') return;
+
+  function commitRogue(next, commandId, source) {
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    const apply = player => {
+      if (next.rogue) player.rogue = next.rogue;
+      if (next.gold != null) player.gold = next.gold;
+      if (next.gems != null) player.gems = next.gems;
+      return { ok: true };
+    };
+    if (!run) {
+      apply(P);
+      persist?.();
+      return { ok: true };
+    }
+    return run({
+      commandId: commandId || (source + ':' + (P.revision || 0)),
+      source,
+      reason: 'expedition',
+      mutate: apply
+    });
+  }
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString('vi-VN');
+  }
+
+  function current() {
+    return typeof normalizeRogue === 'function' ? normalizeRogue(P.rogue) : (P.rogue || { floor: 0, active: false, maxFloor: 5 });
+  }
+
+  function heroList() {
+    const data = typeof DATA === 'object' && DATA?.heroes ? DATA.heroes : {};
+    return Object.keys(data).slice(0, 18).map(id => {
+      const h = data[id];
+      return h ? { id, name: h.name, col: h.col, row: h.row, role: h.role, skill: h.skill, stats: h.stats } : null;
+    }).filter(Boolean);
+  }
+
+  function blessingDef(id) {
+    if (typeof findRogueBlessing === 'function') return findRogueBlessing(id);
+    return (typeof ROGUE_BLESSINGS === 'object' && ROGUE_BLESSINGS[id]) || { id, name: id, desc: '' };
+  }
+
+  function routeList() {
+    if (typeof ROGUE_ROUTES === 'object' && ROGUE_ROUTES) {
+      const ids = typeof ROGUE_ROUTE_IDS !== 'undefined' ? ROGUE_ROUTE_IDS : Object.keys(ROGUE_ROUTES);
+      return ids.map(id => ROGUE_ROUTES[id]).filter(Boolean);
+    }
+    return [];
+  }
+
+  function pathMarks(rogue) {
+    const max = rogue.maxFloor || 5;
+    const floor = rogue.active ? rogue.floor : 0;
+    return Array.from({ length: max }, (_, i) => {
+      const n = i + 1;
+      const state = !rogue.active ? '' : n < floor ? ' is-done' : n === floor ? ' is-now' : '';
+      const label = n === max ? 'Chủ' : String(n);
+      return `<i class="hv-exp-node${state}" data-expedition-node="${n}">${label}</i>`;
+    }).join('<span class="hv-exp-line"></span>');
+  }
+
+  function renderLacquer() {
+    const screen = document.getElementById('expeditionScreen');
+    const body = document.getElementById('expeditionBody');
+    if (!body) return;
+    screen?.classList.add('hv-exp-live');
+    const rogue = current();
+    P.rogue = rogue;
+    const boss = rogue.active && rogue.floor >= (rogue.maxFloor || 5);
+    const routes = routeList();
+    const offer = (rogue.offer || []).map(blessingDef).filter(Boolean);
+    const worn = (rogue.blessings || []).map(blessingDef).filter(Boolean);
+    const kicker = rogue.pending ? 'Chọn Phúc Duyên' : boss ? 'Đầu Lĩnh' : rogue.active ? ('Tầng ' + rogue.floor + ' / ' + rogue.maxFloor) : 'Chưa lên đường';
+    body.innerHTML = `
+      <div id="hvExpeditionRoot" data-testid="hv-expedition">
+        <div class="hv-exp-top">
+          <button type="button" class="hv-exp-back" data-expedition-back aria-label="Về Thành Chính">‹</button>
+          <b>Hành Tẩu</b>
+          <div class="hv-exp-chips">
+            <span class="hv-exp-chip" data-expedition-gold>🪙 ${fmt(P.gold)}</span>
+            <span class="hv-exp-chip" data-expedition-sigil>🔹 ${rogue.sigils || 0}</span>
+          </div>
+        </div>
+        <div class="hv-exp-hero">
+          <div class="hv-exp-kicker">Lộ trình biến ảo</div>
+          <div class="hv-exp-floor" data-expedition-floor>${kicker}</div>
+          <div class="hv-exp-best">Kỷ lục ${rogue.best || 0}/5 · Vàng chuyến này 🪙 ${fmt(rogue.earnedGold || 0)}</div>
+          <div class="hv-exp-path" data-expedition-path>${pathMarks(rogue)}</div>
+        </div>
+        <div class="hv-exp-panel">
+          <p class="hv-exp-copy">${rogue.pending
+            ? 'Chọn 1 trong 3 Phúc. 2 Huyền Ấn đổi bộ một lần mỗi tầng.'
+            : boss
+              ? 'Tầng cuối. Thắng là phá Hành Tẩu. Thua thì chuyến đi khép, kỷ lục giữ.'
+              : rogue.active
+                ? 'Chọn Ngã Rẽ rồi xuất chiến. Liều càng sâu, thưởng càng lớn. Thua không mất kỷ lục.'
+                : 'Một chuyến, năm tầng. Mỗi tầng một quyết định rủi ro. Chuyến đang đi được lưu — quay lại là tiếp.'}</p>
+          ${rogue.pending ? `
+            <div class="hv-exp-offers" data-expedition-offer>
+              ${offer.map(b => `<button type="button" class="hv-exp-card" data-expedition-bless="${b.id}">
+                <b>${b.name}</b><small>${b.desc}</small>
+              </button>`).join('')}
+            </div>
+            <button type="button" class="hv-exp-reroll" data-expedition-reroll ${(rogue.sigils >= 2 && (rogue.rerolls || 0) < 1) ? '' : 'disabled'}>Đổi bộ Phúc · 2 Huyền Ấn</button>
+          ` : rogue.active && !boss ? `
+            <div class="hv-exp-routes">
+              ${routes.map(x => {
+                const on = rogue.route === x.id;
+                return `<button type="button" class="hv-exp-route${on ? ' is-on' : ''}" data-expedition-route="${x.id}" aria-pressed="${on ? 'true' : 'false'}">
+                  <span>${x.icon}</span><b>${x.name}</b><small>${x.desc}</small>
+                </button>`;
+              }).join('')}
+            </div>
+          ` : ''}
+          <div class="hv-exp-actions">
+            ${rogue.active
+              ? `<button type="button" class="hv-exp-abort" data-expedition-abort>Rời Hành Tẩu</button>
+                 <button type="button" class="hv-exp-fight" data-expedition-fight>${boss ? 'Phá Đầu Lĩnh' : ('Xuất chiến tầng ' + rogue.floor)}</button>`
+              : `<button type="button" class="hv-exp-start" data-expedition-start>Bắt đầu Hành Tẩu</button>`}
+          </div>
+          <div class="hv-exp-worn" data-expedition-worn>
+            <h3>Phúc đang mang</h3>
+            <div>${worn.length ? worn.map(b => `<span>${b.name}</span>`).join('') : '<small>Chưa có — vượt tầng đầu để chọn.</small>'}</div>
+          </div>
+        </div>
+      </div>`;
+    body.querySelector('[data-expedition-back]')?.addEventListener('click', () => navTo('hub'));
+    body.querySelector('[data-expedition-start]')?.addEventListener('click', () => startRogueRun());
+    body.querySelector('[data-expedition-abort]')?.addEventListener('click', () => abandonRogue());
+    body.querySelector('[data-expedition-fight]')?.addEventListener('click', () => startRogueBattle());
+    body.querySelector('[data-expedition-reroll]')?.addEventListener('click', () => rogueReroll());
+    body.querySelectorAll('[data-expedition-route]').forEach(btn => {
+      btn.addEventListener('click', () => rogueChooseRoute(btn.dataset.expeditionRoute));
+    });
+    body.querySelectorAll('[data-expedition-bless]').forEach(btn => {
+      btn.addEventListener('click', () => rogueChooseBlessing(btn.dataset.expeditionBless));
+    });
+  }
+
+  const baseRender = typeof renderExpedition === 'function' ? renderExpedition : null;
+  renderExpedition = function honVietExpeditionRender() {
+    P.rogue = current();
+    renderLacquer();
+    if (!document.getElementById('hvExpeditionRoot') && baseRender) baseRender();
+  };
+
+  startRogueRun = function honVietRogueStart() {
+    const result = prepareRogueStart(P);
+    if (!result.ok) {
+      toast?.(result.message);
+      return;
+    }
+    if (commitRogue(result, 'rogue.start:' + (P.revision || 0), 'rogue.start').ok) {
+      renderExpedition();
+    }
+  };
+
+  abandonRogue = function honVietRogueAbandon() {
+    const result = prepareRogueAbandon(P);
+    if (!result.ok) return;
+    if (commitRogue(result, 'rogue.abort:' + (P.revision || 0), 'rogue.abort').ok) {
+      toast?.('Đã gác Hành Tẩu. Kỷ lục còn đó.');
+      renderExpedition();
+    }
+  };
+
+  rogueChooseRoute = function honVietRogueRoute(id) {
+    // Owner 07/11: ma lenh phai khac nhau moi lan doi loi (A->B->A), neu khong lan chon lai bi coi la lenh trung va bi bo qua
+    const fromRoute = (P && P.rogue && P.rogue.route) || 'none';
+    const result = prepareRogueChooseRoute(P, id);
+    if (!result.ok) {
+      toast?.(result.message);
+      return;
+    }
+    if (commitRogue(result, 'rogue.route:' + fromRoute + '>' + id + ':' + result.rogue.floor + ':' + Date.now().toString(36), 'rogue.route').ok) {
+      renderExpedition();
+    }
+  };
+
+  rogueChooseBlessing = function honVietRogueBless(id) {
+    const result = prepareRogueChooseBlessing(P, id);
+    if (!result.ok) {
+      toast?.(result.message);
+      return;
+    }
+    if (commitRogue(result, 'rogue.bless:' + id + ':' + result.rogue.floor, 'rogue.bless').ok) {
+      toast?.('Nhận ' + (result.blessing?.name || 'Phúc Duyên') + '. Lên tầng ' + result.rogue.floor + '.');
+      renderExpedition();
+    }
+  };
+
+  rogueReroll = function honVietRogueReroll() {
+    const result = prepareRogueReroll(P);
+    if (!result.ok) {
+      toast?.(result.message);
+      return;
+    }
+    if (commitRogue(result, 'rogue.reroll:' + result.rogue.floor + ':' + result.rogue.rerolls, 'rogue.reroll').ok) {
+      renderExpedition();
+    }
+  };
+
+  const baseBattle = typeof startRogueBattle === 'function' ? startRogueBattle : null;
+  startRogueBattle = function honVietRogueBattle() {
+    const fight = prepareRogueFight({ ...P, heroList: heroList() });
+    if (!fight.ok) {
+      toast?.(fight.message);
+      return;
+    }
+    if (typeof DATA === 'object' && DATA) {
+      DATA.encounters = DATA.encounters || {};
+      DATA.encounters.__rogue = fight.encounter;
+    }
+    if (typeof ST === 'object' && ST) ST.mode = 'rogue';
+    const floor = fight.floor;
+    const routeId = fight.route?.id || null;
+    const run = typeof runBattle === 'function' ? runBattle : null;
+    if (!run) {
+      toast?.('Chưa mở được trận Hành Tẩu.');
+      return;
+    }
+    run('__rogue', win => {
+      const result = win
+        ? prepareRogueWin(P, { floor, routeId })
+        : prepareRogueLose(P);
+      if (!result.ok) {
+        toast?.(result.message);
+        if (typeof ST === 'object') ST.mode = null;
+        navTo?.('expedition');
+        return;
+      }
+      if (commitRogue(result, win ? ('rogue.win:' + floor) : ('rogue.lose:' + floor), win ? 'rogue.win' : 'rogue.lose').ok) {
+        refreshResbar?.();
+        if (win && result.cleared) {
+          weeklyProgress?.('rogue', 1);
+          addJournal?.('Phá Hành Tẩu 5 tầng — một giấc mơ dài đã khép lại.');
+          toast?.('Phá Hành Tẩu! +💎' + result.gemsGain + ' · 🪙' + result.rogue.earnedGold);
+        } else if (win) {
+          weeklyProgress?.('rogue', 1);
+          toast?.('Vượt tầng ' + floor + ' · nhận ' + (result.sigilGain || 0) + ' Huyền Ấn · chọn một Phúc Duyên.');
+        } else {
+          toast?.('Hành Tẩu khép lại. Giữ kỷ lục, bắt đầu chuyến mới khi sẵn sàng.');
+        }
+      } else if (baseBattle) {
+        return;
+      }
+      if (typeof ST === 'object') ST.mode = null;
+      navTo?.('expedition');
+    });
+  };
+
+  window.HonVietExpedition = {
+    render: renderExpedition,
+    start: startRogueRun
+  };
+})();
+
+})();</script>

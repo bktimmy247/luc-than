@@ -1,0 +1,588 @@
+<style id="hv-forge-tabs-css">/* Owner 2026-11-12: Ren Mong 3 tab - gon mobile, dung anh trang bi + vien sang co san */
+:is(#forgeScreen,#hvForgeRoot) .fa-root{--fa-gold:#ffd27a;--fa-ink:#ffe9c4;--fa-dim:#c9ab82;--fa-card:rgba(38,22,10,.88);--fa-line:rgba(230,170,80,.45);color:var(--fa-ink);display:flex;flex-direction:column;gap:10px;padding:4px 2px 90px;max-width:560px;margin:0 auto}
+:is(#forgeScreen,#hvForgeRoot) .fa-res{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+:is(#forgeScreen,#hvForgeRoot) .fa-res .econ-chip{background:rgba(30,18,10,.85)!important;border:1px solid var(--fa-line)!important;color:var(--fa-ink)!important;display:inline-flex;align-items:center;gap:4px;padding:3px 10px 3px 4px;border-radius:999px;font-size:13px}
+:is(#forgeScreen,#hvForgeRoot) .fa-root .forge-material-art{width:20px!important;height:20px!important;object-fit:contain;vertical-align:middle}
+:is(#forgeScreen,#hvForgeRoot) .fa-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:rgba(20,12,6,.85);border:1px solid var(--fa-line);border-radius:12px;padding:4px;position:sticky;top:0;z-index:3}
+:is(#forgeScreen,#hvForgeRoot) .fa-tabbtn{border:0;border-radius:9px;padding:9px 4px;background:transparent;color:var(--fa-dim);font-weight:800;font-size:14px;cursor:pointer}
+:is(#forgeScreen,#hvForgeRoot) .fa-tabbtn.on{background:linear-gradient(180deg,#e7b04a,#a8681e);color:#2a1606;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+:is(#forgeScreen,#hvForgeRoot) .fa-body{display:flex;flex-direction:column;gap:10px}
+/* Che tao */
+:is(#forgeScreen,#hvForgeRoot) .fa-anvil{position:relative;border-radius:14px;overflow:hidden;height:clamp(150px,30vh,210px);border:1px solid var(--fa-line);box-shadow:0 8px 20px rgba(0,0,0,.45)}
+:is(#forgeScreen,#hvForgeRoot) .fa-anvil-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(.9)}
+:is(#forgeScreen,#hvForgeRoot) .fa-anvil-item{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:clamp(84px,26vw,118px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;background:radial-gradient(circle,rgba(255,170,60,.55),rgba(255,120,30,.15) 55%,transparent 72%);animation:faPulse 2.4s ease-in-out infinite}
+:is(#forgeScreen,#hvForgeRoot) .fa-anvil-item .hv-item-slot{width:78%!important;height:78%!important;border:0!important;box-shadow:none!important;background:transparent!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-anvil-name{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-weight:800;color:var(--fa-gold);text-shadow:0 1px 3px #000}
+:is(#forgeScreen,#hvForgeRoot) .fa-ghost{filter:drop-shadow(0 0 10px rgba(255,190,90,.8))}
+@keyframes faPulse{50%{box-shadow:0 0 30px 6px rgba(255,150,50,.35)}}
+:is(#forgeScreen,#hvForgeRoot) .fa-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+:is(#forgeScreen,#hvForgeRoot) .fa-slot{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;border:1px solid var(--fa-line);background:var(--fa-card);color:var(--fa-dim);font-size:12px;font-weight:700;cursor:pointer}
+:is(#forgeScreen,#hvForgeRoot) .fa-slot img{width:38px;height:38px;object-fit:contain}
+:is(#forgeScreen,#hvForgeRoot) .fa-slot.on{border-color:var(--fa-gold);color:var(--fa-gold);box-shadow:0 0 0 2px rgba(255,210,122,.35),inset 0 0 12px rgba(255,170,60,.25)}
+:is(#forgeScreen,#hvForgeRoot) .fa-molds{display:flex;gap:6px}
+:is(#forgeScreen,#hvForgeRoot) .fa-mold{flex:1;border-radius:999px;border:1px solid var(--fa-line);background:rgba(30,18,10,.8);color:var(--fa-dim);font-size:12px;font-weight:700;padding:6px 4px;cursor:pointer;white-space:nowrap}
+:is(#forgeScreen,#hvForgeRoot) .fa-mold.on{background:rgba(231,176,74,.22);color:var(--fa-gold);border-color:var(--fa-gold)}
+:is(#forgeScreen,#hvForgeRoot) .fa-moldtip{text-align:center;font-size:12px;color:var(--fa-dim);margin-top:-4px}
+:is(#forgeScreen,#hvForgeRoot) .fa-odds{background:var(--fa-card);border:1px solid var(--fa-line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+:is(#forgeScreen,#hvForgeRoot) .fa-rates{display:flex;gap:6px;justify-content:center}
+:is(#forgeScreen,#hvForgeRoot) .fa-rate{font-size:12px;font-weight:800;padding:2px 8px;border-radius:6px;background:rgba(0,0,0,.35)}
+:is(#forgeScreen,#hvForgeRoot) .r-ssr .fa-rate,:is(#forgeScreen,#hvForgeRoot) .fa-rate.r-ssr{color:#ff7a4a}
+:is(#forgeScreen,#hvForgeRoot) .fa-rate.r-ss{color:#ffd242}
+:is(#forgeScreen,#hvForgeRoot) .fa-rate.r-s{color:#d39bff}
+:is(#forgeScreen,#hvForgeRoot) .fa-pity-bar{position:relative;height:8px;border-radius:99px;background:rgba(0,0,0,.45);overflow:visible}
+:is(#forgeScreen,#hvForgeRoot) .fa-pity-bar span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#c46a1e,#ffd27a)}
+:is(#forgeScreen,#hvForgeRoot) .fa-pity-bar i{position:absolute;top:-3px;width:2px;height:14px;background:#ffd242}
+:is(#forgeScreen,#hvForgeRoot) .fa-pity small{display:block;text-align:center;font-size:11px;color:var(--fa-dim);margin-top:4px}
+:is(#forgeScreen,#hvForgeRoot) .fa-go{display:flex;gap:8px}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border-radius:12px;padding:8px 6px;cursor:pointer;border:1px solid #f0c060;color:#2a1606;background:linear-gradient(180deg,#ffd77a,#d08a2c);box-shadow:0 3px 0 #7a4512,0 6px 12px rgba(0,0,0,.4);font-family:inherit}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn b{font-size:17px;letter-spacing:.5px}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn small{font-size:11px;opacity:.8}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn span{display:flex;gap:8px;font-size:12px;font-weight:800}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn .forge-cost{display:inline-flex;align-items:center;gap:2px}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn.alt{background:linear-gradient(180deg,#5a3618,#3a210c);color:var(--fa-gold);box-shadow:0 3px 0 #1e1006,0 6px 12px rgba(0,0,0,.4)}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn.sm{flex:0 0 32%}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn.danger{background:linear-gradient(180deg,#e2674a,#9c2f1c);color:#fff2e0;border-color:#ff9a70}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn:active{transform:translateY(2px)}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn[disabled]{filter:grayscale(.8) brightness(.7);cursor:not-allowed}
+:is(#forgeScreen,#hvForgeRoot) .fa-pending{background:rgba(70,40,10,.92);border:1px solid var(--fa-gold);border-radius:12px;padding:8px}
+:is(#forgeScreen,#hvForgeRoot) .fa-pending h3{margin:0 0 6px;font-size:14px;color:var(--fa-gold);text-align:center}
+:is(#forgeScreen,#hvForgeRoot) .fa-cands{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+:is(#forgeScreen,#hvForgeRoot) .fa-cand{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:10px;border:1px solid var(--fa-line);background:var(--fa-card);color:var(--fa-ink);cursor:pointer;font-size:12px}
+:is(#forgeScreen,#hvForgeRoot) .fa-cand .hv-item-slot{width:64px!important;height:64px!important}
+/* Kho do + chi tiet */
+:is(#forgeScreen,#hvForgeRoot) .fa-art{width:100%;height:100%;object-fit:contain}
+:is(#forgeScreen,#hvForgeRoot) .fa-inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell{position:relative;aspect-ratio:1;padding:4px;border-radius:10px;border:1px solid var(--fa-line);background:var(--fa-card);cursor:pointer}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell .hv-item-slot{width:100%!important;height:100%!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell.on{outline:2px solid var(--fa-gold);outline-offset:1px}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell em{position:absolute;right:3px;bottom:2px;font-style:normal;font-size:11px;font-weight:900;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell i{position:absolute;left:3px;top:2px;font-style:normal;font-size:10px;font-weight:800;padding:0 3px;border-radius:4px;background:rgba(0,0,0,.6);color:var(--fa-gold)}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell i.fa-lock{left:auto;right:3px;background:none}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell.r-ssr,:is(#forgeScreen,#hvForgeRoot) .fa-cand.r-ssr{border-color:#ff6a3a}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell.r-ss,:is(#forgeScreen,#hvForgeRoot) .fa-cand.r-ss{border-color:#ffd242}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell.r-s,:is(#forgeScreen,#hvForgeRoot) .fa-cand.r-s{border-color:#b77be0}
+:is(#forgeScreen,#hvForgeRoot) .fa-detail{display:flex;gap:10px;align-items:center;background:var(--fa-card);border:1px solid var(--fa-line);border-radius:12px;padding:10px;min-height:64px}
+:is(#forgeScreen,#hvForgeRoot) .fa-detail .hv-item-slot{flex:0 0 72px;width:72px!important;height:72px!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-hint{justify-content:center;text-align:center;color:var(--fa-dim);font-size:13px}
+:is(#forgeScreen,#hvForgeRoot) .fa-dinfo{display:flex;flex-direction:column;gap:3px;font-size:13px;min-width:0}
+:is(#forgeScreen,#hvForgeRoot) .fa-dinfo>b{color:var(--fa-gold);font-size:14px}
+:is(#forgeScreen,#hvForgeRoot) .fa-lv{font-size:16px;font-weight:800}
+:is(#forgeScreen,#hvForgeRoot) .fa-lv b,:is(#forgeScreen,#hvForgeRoot) .fa-stat b{color:#7dff9a}
+:is(#forgeScreen,#hvForgeRoot) .fa-max{color:#ff7a4a;font-size:12px}
+:is(#forgeScreen,#hvForgeRoot) .fa-dinfo small{color:var(--fa-dim)}
+:is(#forgeScreen,#hvForgeRoot) .fa-warn{color:#ff9a70;font-size:12px}
+:is(#forgeScreen,#hvForgeRoot) .fa-pick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+:is(#forgeScreen,#hvForgeRoot) .fa-chipbtn{border-radius:999px;border:1px solid var(--fa-gold);background:rgba(231,176,74,.2);color:var(--fa-gold);padding:5px 10px;font-weight:700;font-size:12px;cursor:pointer}
+:is(#forgeScreen,#hvForgeRoot) .fa-chipbtn.ghost{border-color:var(--fa-line);color:var(--fa-dim);background:transparent}
+:is(#forgeScreen,#hvForgeRoot) .fa-empty{text-align:center;color:var(--fa-dim);padding:20px 8px;font-size:13px}
+/* Lat do */
+:is(#forgeScreen,#hvForgeRoot) .fa-reveal{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(0,0,0,.72);animation:faFade .2s}
+:is(#forgeScreen,#hvForgeRoot) .fa-reveal-card{display:flex!important;flex-direction:column;align-items:center;gap:4px;width:min(78vw,280px);padding:18px 14px;border-radius:16px;text-align:center;background:radial-gradient(circle at 50% 30%,rgba(255,180,80,.35),transparent 60%),#24150a;border:2px solid var(--fa-gold);animation:faPop .35s cubic-bezier(.2,1.6,.4,1)}
+:is(#forgeScreen,#hvForgeRoot) .fa-reveal-card .hv-item-slot{display:block!important;flex:0 0 auto;width:132px!important;height:132px!important;margin:0 0 6px!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-reveal-card .hv-item-slot::before,:is(#forgeScreen,#hvForgeRoot) .fa-reveal-card .hv-item-slot::after{display:none!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-rv-rar{font-size:22px;font-weight:900;color:var(--fa-gold)}
+:is(#forgeScreen,#hvForgeRoot) .fa-reveal-card.r-ssr{border-color:#ff6a3a;box-shadow:0 0 40px rgba(255,100,50,.6)}
+:is(#forgeScreen,#hvForgeRoot) .fa-reveal-card.r-ssr .fa-rv-rar{color:#ff7a4a}
+:is(#forgeScreen,#hvForgeRoot) .fa-reveal-card.r-s .fa-rv-rar{color:#d39bff}
+:is(#forgeScreen,#hvForgeRoot) .fa-reveal-card.r-ss{box-shadow:0 0 30px rgba(255,210,66,.5)}
+:is(#forgeScreen,#hvForgeRoot) .fa-rv-name{font-size:17px;font-weight:800;color:var(--fa-ink)}
+:is(#forgeScreen,#hvForgeRoot) .fa-rv-stat{color:#7dff9a;font-weight:800}
+:is(#forgeScreen,#hvForgeRoot) .fa-rv-tip{color:var(--fa-dim);font-size:12px;margin-top:4px}
+@keyframes faFade{from{opacity:0}}
+@keyframes faPop{from{transform:scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){:is(#forgeScreen,#hvForgeRoot) .fa-anvil-item,:is(#forgeScreen,#hvForgeRoot) .fa-reveal,:is(#forgeScreen,#hvForgeRoot) .fa-reveal-card{animation:none}}
+
+/* Dap bua tren de (thay #hvForgeStrike hinh khoi tam) */
+body.forge-hall-active #hvForgeStrike{display:none!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-strike .fa-anvil-item{animation:faHit .25s ease-in-out 4}
+:is(#forgeScreen,#hvForgeRoot) .fa-strike .fa-anvil-bg{animation:faShake .25s linear 4}
+:is(#forgeScreen,#hvForgeRoot) .fa-flash{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(255,230,160,.95),rgba(255,140,40,.4) 30%,transparent 60%);opacity:0;animation:faFlash .25s ease-out 4;pointer-events:none}
+:is(#forgeScreen,#hvForgeRoot) .fa-sp{position:absolute;left:50%;top:44%;width:6px;height:6px;border-radius:50%;background:#ffe7a0;box-shadow:0 0 8px 2px #ffb347;opacity:0;animation:faSpark .5s ease-out 2;pointer-events:none}
+:is(#forgeScreen,#hvForgeRoot) .fa-sp.s1{--dx:-70px;--dy:-50px}
+:is(#forgeScreen,#hvForgeRoot) .fa-sp.s2{--dx:70px;--dy:-60px;animation-delay:.12s}
+:is(#forgeScreen,#hvForgeRoot) .fa-sp.s3{--dx:-50px;--dy:30px;animation-delay:.24s}
+:is(#forgeScreen,#hvForgeRoot) .fa-sp.s4{--dx:60px;--dy:25px;animation-delay:.36s}
+@keyframes faHit{50%{transform:translate(-50%,-50%) scale(1.15)}}
+@keyframes faShake{25%{transform:translate(-3px,1px)}75%{transform:translate(3px,-1px)}}
+@keyframes faFlash{0%{opacity:1}100%{opacity:0}}
+@keyframes faSpark{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+/* Kiem The: nen den */
+:is(#forgeScreen,#hvForgeRoot) .fa-root{--fa-card:rgba(8,7,6,.86);--fa-line:rgba(150,140,120,.45)}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell,:is(#forgeScreen,#hvForgeRoot) .fa-slot,:is(#forgeScreen,#hvForgeRoot) .fa-cand{background:#0d0b09!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+:is(#forgeScreen,#hvForgeRoot) .fa-detail,:is(#forgeScreen,#hvForgeRoot) .fa-odds{background:rgba(6,6,8,.9)!important;border-color:rgba(160,150,130,.5)!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-detail .hv-item-slot{background:#0d0b09!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-dinfo>b{color:#fff}
+:is(#forgeScreen,#hvForgeRoot) .r-ssr .fa-dinfo>b{color:#ff8a3a}
+:is(#forgeScreen,#hvForgeRoot) .r-ss .fa-dinfo>b{color:#ffd84a}
+:is(#forgeScreen,#hvForgeRoot) .r-s .fa-dinfo>b{color:#d39bff}
+:is(#forgeScreen,#hvForgeRoot) .r-a .fa-dinfo>b{color:#6fb7ff}
+:is(#forgeScreen,#hvForgeRoot) .fa-stat{color:#9fe0ff}
+:is(#forgeScreen,#hvForgeRoot) .fa-reveal-card{background:radial-gradient(circle at 50% 30%,rgba(255,200,120,.18),transparent 60%),#0a0908!important}
+
+/* Moc cuong hoa + bo trang bi kieu Kiem The */
+:is(#forgeScreen,#hvForgeRoot) .fa-tip{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:rgba(6,6,8,.9);border:1px solid rgba(160,150,130,.5);border-radius:12px;padding:8px 10px}
+@media (max-width:360px){:is(#forgeScreen,#hvForgeRoot) .fa-tip{grid-template-columns:1fr}}
+:is(#forgeScreen,#hvForgeRoot) .fa-sec{font-size:12px;font-weight:800;color:#6fb7ff;margin-bottom:3px}
+:is(#forgeScreen,#hvForgeRoot) .fa-set .fa-sec{color:#ffd84a}
+:is(#forgeScreen,#hvForgeRoot) .fa-msrow{display:flex;flex-wrap:wrap;gap:0 6px;font-size:12px;line-height:1.5;color:#6d665c}
+:is(#forgeScreen,#hvForgeRoot) .fa-msrow b{min-width:34px;color:inherit}
+:is(#forgeScreen,#hvForgeRoot) .fa-msrow.on{color:#7dff9a}
+:is(#forgeScreen,#hvForgeRoot) .fa-msrow.cap{text-decoration:line-through;color:#4a443c}
+:is(#forgeScreen,#hvForgeRoot) .fa-msrow small{width:100%;font-size:10px;text-decoration:none}
+/* 12/11 v2: 12 o do, ren het, che so, tan lua, bay vao tui, banner SSR */
+:is(#forgeScreen,#hvForgeRoot) .fa-anvil-item{animation:none!important;background:radial-gradient(circle,rgba(255,150,50,.35),transparent 70%)}
+:is(#forgeScreen,#hvForgeRoot) .fa-anvil-item .fa-art{width:78%;height:78%;object-fit:contain}
+:is(#forgeScreen,#hvForgeRoot) .fa-flash,:is(#forgeScreen,#hvForgeRoot) .fa-sp{display:none!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-bag{position:absolute;right:8px;top:8px;width:46px;height:46px;border-radius:12px;border:1px solid rgba(255,210,122,.6);background:rgba(10,8,6,.75);padding:3px;cursor:pointer}
+:is(#forgeScreen,#hvForgeRoot) .fa-bag img{width:100%;height:100%;object-fit:contain}
+:is(#forgeScreen,#hvForgeRoot) .fa-bag b{position:absolute;right:-6px;bottom:-6px;min-width:20px;padding:0 4px;border-radius:99px;background:#c0392b;color:#fff;font-size:11px;line-height:18px}
+:is(#forgeScreen,#hvForgeRoot) .fa-bag.bump{animation:faBump .3s}
+@keyframes faBump{50%{transform:scale(1.25)}}
+.fa-fly{position:fixed;z-index:9999;width:72px;height:72px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 0 8px rgba(255,190,90,.9))}
+.fa-fly.r-ssr{filter:drop-shadow(0 0 12px #ff6a3a)}
+:is(#forgeScreen,#hvForgeRoot) .fa-g12{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+:is(#forgeScreen,#hvForgeRoot) .fa-g{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px 3px;border-radius:9px;border:1px solid rgba(150,140,120,.45);background:#0d0b09;color:#c9ab82;font-size:11px;font-weight:700;cursor:pointer}
+:is(#forgeScreen,#hvForgeRoot) .fa-g img{width:40px;height:40px;object-fit:contain}
+:is(#forgeScreen,#hvForgeRoot) .fa-g.on{border-color:#ffd27a;color:#ffd27a;box-shadow:0 0 0 2px rgba(255,210,122,.35),inset 0 0 12px rgba(255,170,60,.25)}
+:is(#forgeScreen,#hvForgeRoot) .fa-go3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+:is(#forgeScreen,#hvForgeRoot) .fa-go3 .fa-btn b{font-size:15px}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn.hot{background:linear-gradient(180deg,#ff9a4a,#c4461e);color:#fff4e0;border-color:#ffb070}
+:is(#forgeScreen,#hvForgeRoot) .fa-banner{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:70;min-width:min(86vw,320px);padding:14px 18px;border-radius:14px;text-align:center;background:linear-gradient(180deg,rgba(60,20,6,.96),rgba(20,8,2,.96));border:2px solid #ff6a3a;box-shadow:0 0 40px rgba(255,100,50,.6);animation:faPop .4s cubic-bezier(.2,1.6,.4,1)}
+:is(#forgeScreen,#hvForgeRoot) .fa-banner b{display:block;font-size:22px;letter-spacing:2px;color:#ffd84a;text-shadow:0 0 10px #ff6a3a}
+:is(#forgeScreen,#hvForgeRoot) .fa-banner span{color:#fff0d0;font-size:14px}
+:is(#forgeScreen,#hvForgeRoot) .fa-banner em{font-style:normal;color:#ff8a3a;font-weight:900}
+body.forge-hall-active #hvQaGrant{bottom:auto!important;top:calc(64px + env(safe-area-inset-top))!important}
+
+/* 12/11 v3: nut UI gen bang gpt_image (assets/ui/forge/v3) + huong chi so + vua ren + the chi so */
+:is(#forgeScreen,#hvForgeRoot) .fa-btn{border:0!important;box-shadow:none!important;background:url(assets/ui/forge/v3/btn-gold.webp) center/100% 100% no-repeat!important;color:#3a1c04!important;min-height:64px;justify-content:center;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55));text-shadow:0 1px 0 rgba(255,240,200,.6)}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn.hot{background-image:url(assets/ui/forge/v3/btn-fire.webp)!important;color:#fff6e0!important;text-shadow:0 1px 2px #5a1200}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn.alt{background-image:url(assets/ui/forge/v3/btn-jade.webp)!important;color:#fff6e0!important;text-shadow:0 1px 2px #0b3a1c}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn.danger{background-image:url(assets/ui/forge/v3/btn-fire.webp)!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn b{font-size:16px!important;font-weight:900}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn small,:is(#forgeScreen,#hvForgeRoot) .fa-btn span{font-size:11px!important;opacity:1}
+:is(#forgeScreen,#hvForgeRoot) .fa-btn .forge-material-art{width:16px!important;height:16px!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-tabs{background:transparent!important;border:0!important;padding:0!important;gap:6px}
+:is(#forgeScreen,#hvForgeRoot) .fa-tabbtn{background:url(assets/ui/forge/v3/tab-off.webp) center/100% 100% no-repeat!important;color:#f3d9b0!important;padding:12px 4px!important;text-shadow:0 1px 2px #000}
+:is(#forgeScreen,#hvForgeRoot) .fa-tabbtn.on{background-image:url(assets/ui/forge/v3/tab-on.webp)!important;color:#3a1c04!important;text-shadow:0 1px 0 rgba(255,240,200,.6);box-shadow:none!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-g,:is(#forgeScreen,#hvForgeRoot) .fa-cell{border:0!important;background:url(assets/ui/forge/v3/slot.webp) center/100% 100% no-repeat!important;box-shadow:none!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-g.on,:is(#forgeScreen,#hvForgeRoot) .fa-cell.on{background-image:url(assets/ui/forge/v3/slot-on.webp)!important;outline:0!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-g{padding:7px 4px 6px!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-g span{font-size:11px;color:#e8d3ac;text-shadow:0 1px 2px #000}
+:is(#forgeScreen,#hvForgeRoot) .fa-g.on span{color:#ffd27a}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell{padding:8px!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell.r-ssr .fa-art{filter:drop-shadow(0 0 5px #ff6a3a)}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell.r-ss .fa-art{filter:drop-shadow(0 0 4px #ffd242)}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell.r-s .fa-art{filter:drop-shadow(0 0 3px #c48ae6)}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell em{right:8px!important;bottom:6px!important}
+/* huong */
+:is(#forgeScreen,#hvForgeRoot) .fa-dir{background:rgba(6,6,8,.9);border:1px solid rgba(160,150,130,.5);border-radius:12px;padding:8px}
+:is(#forgeScreen,#hvForgeRoot) .fa-dir-h{font-size:12px;font-weight:800;color:#ffd27a;margin-bottom:6px}
+:is(#forgeScreen,#hvForgeRoot) .fa-mold{font-size:14px!important;padding:8px 4px!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-dir-tip{font-size:12px;color:#c9ab82;margin-top:6px;text-align:center}
+:is(#forgeScreen,#hvForgeRoot) .fa-dir-tip b{color:#7dff9a}
+:is(#forgeScreen,#hvForgeRoot) .fa-moldtip{display:none}
+:is(#forgeScreen,#hvForgeRoot) .fa-pity small b{color:#ff8a3a;font-size:13px}
+/* vua ren */
+:is(#forgeScreen,#hvForgeRoot) .fa-recent{background:rgba(6,6,8,.9);border:1px solid rgba(160,150,130,.5);border-radius:12px;padding:6px 8px}
+:is(#forgeScreen,#hvForgeRoot) .fa-recent-empty{text-align:center;font-size:12px;color:#8a7d68;padding:10px}
+:is(#forgeScreen,#hvForgeRoot) .fa-recent-h{font-size:12px;font-weight:800;color:#ffd27a;margin-bottom:4px}
+:is(#forgeScreen,#hvForgeRoot) .fa-recent-row{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+:is(#forgeScreen,#hvForgeRoot) .fa-recent-row .fa-cell{flex:0 0 58px;width:58px;height:58px}
+/* the chi so */
+:is(#forgeScreen,#hvForgeRoot) .fa-info{position:fixed;inset:0;z-index:65;display:grid;place-items:center;background:rgba(0,0,0,.65)}
+:is(#forgeScreen,#hvForgeRoot) .fa-info-card{width:min(86vw,320px);background:#0a0908;border:2px solid #8a7a5a;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px;color:#ffe9c4}
+:is(#forgeScreen,#hvForgeRoot) .fa-info-card.r-ssr{border-color:#ff6a3a}
+:is(#forgeScreen,#hvForgeRoot) .fa-info-card.r-ss{border-color:#ffd242}
+:is(#forgeScreen,#hvForgeRoot) .fa-info-card.r-s{border-color:#b77be0}
+:is(#forgeScreen,#hvForgeRoot) .fa-info-top{display:flex;gap:10px;align-items:center}
+:is(#forgeScreen,#hvForgeRoot) .fa-info-top .hv-item-slot{flex:0 0 72px;width:72px!important;height:72px!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-info-name{font-size:17px;font-weight:900}
+:is(#forgeScreen,#hvForgeRoot) .r-ssr .fa-info-name{color:#ff8a3a}
+:is(#forgeScreen,#hvForgeRoot) .r-ss .fa-info-name{color:#ffd84a}
+:is(#forgeScreen,#hvForgeRoot) .r-s .fa-info-name{color:#d39bff}
+:is(#forgeScreen,#hvForgeRoot) .fa-info-rar{font-size:12px;color:#c9ab82}
+:is(#forgeScreen,#hvForgeRoot) .fa-info-row{display:flex;justify-content:space-between;font-size:13px;border-top:1px solid rgba(255,255,255,.06);padding-top:5px}
+:is(#forgeScreen,#hvForgeRoot) .fa-info-row b{color:#9fe0ff}
+:is(#forgeScreen,#hvForgeRoot) .fa-info-row.dim span,:is(#forgeScreen,#hvForgeRoot) .fa-info-row.dim b{color:#8a7d68;font-weight:600}
+/* 12/11 v4: bo khung ti le, huong gon, header gon */
+:is(#forgeScreen,#hvForgeRoot) .fa-odds{display:none!important}
+#hvForgeRoot .hv-forge-chip,#hvForgeRoot .hv-forge-so{display:none!important}
+#hvForgeRoot .hv-forge-top{background:linear-gradient(180deg,rgba(10,6,3,.95),rgba(10,6,3,.6))!important;border:0!important;box-shadow:none!important}
+#hvForgeRoot .hv-forge-top b{flex:1;text-align:center;font-size:20px;letter-spacing:1px;color:#ffd27a;text-shadow:0 2px 4px #000}
+:is(#forgeScreen,#hvForgeRoot) .fa-tabs{position:static!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-dir{display:flex!important;align-items:center;gap:6px;background:none!important;border:0!important;padding:0!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-dir-h{font-size:13px;font-weight:800;color:#ffd27a;margin:0!important;white-space:nowrap;text-shadow:0 1px 2px #000}
+:is(#forgeScreen,#hvForgeRoot) .fa-dir .fa-mold{flex:1;border:0!important;border-radius:0!important;background:url(assets/ui/forge/v3/tab-off.webp) center/100% 100% no-repeat!important;color:#f3d9b0!important;padding:10px 4px!important;font-size:14px!important;font-weight:800;text-shadow:0 1px 2px #000}
+:is(#forgeScreen,#hvForgeRoot) .fa-dir .fa-mold.on{background-image:url(assets/ui/forge/v3/tab-on.webp)!important;color:#3a1c04!important;text-shadow:0 1px 0 rgba(255,240,200,.6)}
+:is(#forgeScreen,#hvForgeRoot) .fa-dir-tip{font-size:12px;color:#c9ab82;text-align:center;margin-top:-4px;text-shadow:0 1px 2px #000}
+:is(#forgeScreen,#hvForgeRoot) .fa-dir-tip b{color:#7dff9a}
+:is(#forgeScreen,#hvForgeRoot) .fa-go3 .fa-btn{min-height:58px}
+:is(#forgeScreen,#hvForgeRoot) .fa-go3 .fa-btn b{font-size:14px!important;line-height:1.15}
+
+/* 12/11 v5: x1/x10, khay so, phan giai moi */
+:is(#forgeScreen,#hvForgeRoot) .fa-go3.two{grid-template-columns:1fr 1fr}
+:is(#forgeScreen,#hvForgeRoot) .fa-g12 .fa-g-so{grid-column:span 4;flex-direction:row;justify-content:center;gap:8px;padding:4px!important;background-image:url(assets/ui/forge/v3/tab-off.webp)!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-g12 .fa-g-so.on{background-image:url(assets/ui/forge/v3/tab-on.webp)!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-g12 .fa-g-so img{width:30px;height:30px}
+:is(#forgeScreen,#hvForgeRoot) .fa-g12 .fa-g-so span{font-size:14px}
+:is(#forgeScreen,#hvForgeRoot) .fa-g12 .fa-g-so.on span{color:#3a1c04;text-shadow:none}
+:is(#forgeScreen,#hvForgeRoot) .fa-smelt{position:relative;border-radius:14px;overflow:hidden;height:clamp(140px,26vh,190px);border:1px solid rgba(160,150,130,.5)}
+:is(#forgeScreen,#hvForgeRoot) .fa-smelt img{width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+:is(#forgeScreen,#hvForgeRoot) .fa-smelt-sum{position:absolute;left:0;right:0;bottom:0;padding:8px;text-align:center;font-size:14px;color:#ffe9c4;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);text-shadow:0 1px 2px #000}
+:is(#forgeScreen,#hvForgeRoot) .fa-smelt-sum b{color:#7dff9a;font-size:17px}
+:is(#forgeScreen,#hvForgeRoot) .fa-rchips{display:flex;align-items:center;gap:5px}
+:is(#forgeScreen,#hvForgeRoot) .fa-rchips>span{font-size:12px;font-weight:800;color:#ffd27a;white-space:nowrap;text-shadow:0 1px 2px #000}
+:is(#forgeScreen,#hvForgeRoot) .fa-rchip{flex:1;display:flex;flex-direction:column;align-items:center;padding:5px 0;border:0;border-radius:0;background:url(assets/ui/forge/v3/slot.webp) center/100% 100% no-repeat;cursor:pointer;line-height:1.1}
+:is(#forgeScreen,#hvForgeRoot) .fa-rchip.on{background-image:url(assets/ui/forge/v3/slot-on.webp)}
+:is(#forgeScreen,#hvForgeRoot) .fa-rchip b{font-size:14px}
+:is(#forgeScreen,#hvForgeRoot) .fa-rchip small{font-size:10px;color:#c9ab82}
+:is(#forgeScreen,#hvForgeRoot) .fa-rchip.r-ssr b{color:#ff8a3a}:is(#forgeScreen,#hvForgeRoot) .fa-rchip.r-ss b{color:#ffd84a}:is(#forgeScreen,#hvForgeRoot) .fa-rchip.r-s b{color:#d39bff}:is(#forgeScreen,#hvForgeRoot) .fa-rchip.r-a b{color:#6fb7ff}:is(#forgeScreen,#hvForgeRoot) .fa-rchip.r-b b{color:#ddd}
+:is(#forgeScreen,#hvForgeRoot) .fa-rchip[disabled]{opacity:.35}
+:is(#forgeScreen,#hvForgeRoot) .fa-smelt-hint{font-size:11px;text-align:center;color:#8a7d68;margin-top:-4px}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell.no{opacity:.4}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell.picked .fa-art{filter:brightness(.6)}
+:is(#forgeScreen,#hvForgeRoot) .fa-cell i.fa-tick{left:50%!important;top:50%!important;transform:translate(-50%,-50%);font-size:24px!important;background:none!important;color:#7dff9a!important;text-shadow:0 0 4px #000}
+:is(#forgeScreen,#hvForgeRoot) .fa-banner{display:none!important}
+#hvMarquee{z-index:9998!important}
+
+/* 12/11 v7: than hong tu nhien - lõi nóng, đuôi mờ, bay lệch không đều */
+:is(#forgeScreen,#hvForgeRoot) .fa-embers{position:absolute;left:50%;top:58%;width:150px;height:16px;margin-left:-75px;pointer-events:none;filter:saturate(1.12)}
+:is(#forgeScreen,#hvForgeRoot) .fa-embers::before{content:"";position:absolute;left:50%;bottom:-17px;width:110px;height:36px;margin-left:-55px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,184,72,.42) 0%,rgba(220,72,12,.18) 45%,transparent 75%);filter:blur(7px);animation:faCoalPulse 1.7s ease-in-out infinite}
+:is(#forgeScreen,#hvForgeRoot) .fa-embers i{display:block!important;position:absolute;bottom:0;left:var(--x,50%);width:var(--sz,3px);height:var(--sz,3px);border-radius:58% 42% 62% 38%;background:radial-gradient(ellipse at 38% 30%,#fff5ca 0%,#ffd56e 20%,#ff8a28 48%,rgba(205,48,8,.45) 68%,transparent 78%);box-shadow:0 0 4px rgba(255,142,42,.75);filter:blur(var(--blur,.25px));opacity:0;animation:faNaturalEmber var(--dur,2.8s) linear infinite var(--delay,0s);transform-origin:center bottom}
+:is(#forgeScreen,#hvForgeRoot) .fa-embers i:nth-child(3n){border-radius:48% 52% 35% 65%;background:radial-gradient(ellipse at 45% 25%,#fff8d9 0%,#ffc34f 22%,#f05a18 50%,transparent 78%)}
+:is(#forgeScreen,#hvForgeRoot) .fa-embers i:nth-child(4n){height:calc(var(--sz,3px) * 1.8);width:calc(var(--sz,3px) * .65);border-radius:70% 30% 55% 45%;filter:blur(.5px)}
+:is(#forgeScreen,#hvForgeRoot) .fa-burst .fa-embers i{animation-duration:var(--bdur,1.05s)}
+:is(#forgeScreen,#hvForgeRoot) .fa-burst .fa-embers::before{animation-duration:.72s;opacity:1}
+@keyframes faNaturalEmber{0%{opacity:0;transform:translate3d(0,3px,0) rotate(0deg) scale(.45)}8%{opacity:.86}22%{opacity:1;transform:translate3d(calc(var(--ex,0px)*.18),-22px,0) rotate(18deg) scale(1)}47%{opacity:.72;transform:translate3d(calc(var(--ex,0px)*-.35),-58px,0) rotate(-24deg) scale(.82)}72%{opacity:.32;transform:translate3d(calc(var(--ex,0px)*.65),-91px,0) rotate(42deg) scale(.55)}100%{opacity:0;transform:translate3d(var(--ex,0px),-125px,0) rotate(78deg) scale(.18)}}
+@keyframes faCoalPulse{0%,100%{opacity:.55;transform:scaleX(.86)}50%{opacity:.95;transform:scaleX(1.08)}}
+/* 12/11 v8: tan lua dang vet, khong dung hat tron */
+:is(#forgeScreen,#hvForgeRoot) .fa-embers i{width:var(--w,2px)!important;height:var(--h,10px)!important;border-radius:70% 30% 62% 38%!important;background:linear-gradient(180deg,rgba(255,246,190,.95) 0%,rgba(255,190,65,.95) 24%,rgba(239,75,15,.72) 62%,transparent 100%)!important;box-shadow:0 0 5px rgba(255,116,25,.65)!important;filter:blur(var(--blur,.35px))!important;animation:faStreak var(--dur,2.6s) ease-out infinite var(--delay,0s)!important;transform-origin:50% 100%}
+:is(#forgeScreen,#hvForgeRoot) .fa-embers i:nth-child(3n){background:linear-gradient(180deg,rgba(255,255,220,.9),rgba(255,130,25,.8) 42%,transparent 100%)!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-embers i:nth-child(4n){height:var(--h,18px)!important;width:1px!important;filter:blur(.65px)!important}
+@keyframes faStreak{0%{opacity:0;transform:translate3d(0,3px,0) rotate(var(--r,0deg)) scaleY(.55)}12%{opacity:.95}35%{opacity:.9;transform:translate3d(calc(var(--ex,0px)*.25),-30px,0) rotate(calc(var(--r,0deg) + 18deg)) scaleY(1)}68%{opacity:.3;transform:translate3d(calc(var(--ex,0px)*.7),-84px,0) rotate(calc(var(--r,0deg) - 22deg)) scaleY(.7)}100%{opacity:0;transform:translate3d(var(--ex,0px),-128px,0) rotate(calc(var(--r,0deg) + 40deg)) scaleY(.2)}}/* 12/11 v9: sprite VFX GPT, replaces CSS geometric particles */
+:is(#forgeScreen,#hvForgeRoot) .fa-embers i{width:var(--w,42px)!important;height:var(--h,64px)!important;border-radius:0!important;background-image:url(assets/ui/forge/v3/embers/e0.webp)!important;background-size:100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;background-color:transparent!important;box-shadow:none!important;filter:drop-shadow(0 0 4px rgba(255,111,20,.55))!important;animation:faSpriteRise var(--dur,2.8s) ease-out infinite var(--delay,0s)!important;opacity:0!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-embers i:nth-child(2){background-image:url(assets/ui/forge/v3/embers/e1.webp)!important}.fa-embers i:nth-child(3){background-image:url(assets/ui/forge/v3/embers/e2.webp)!important}.fa-embers i:nth-child(4){background-image:url(assets/ui/forge/v3/embers/e3.webp)!important}.fa-embers i:nth-child(5){background-image:url(assets/ui/forge/v3/embers/e4.webp)!important}.fa-embers i:nth-child(6){background-image:url(assets/ui/forge/v3/embers/e5.webp)!important}.fa-embers i:nth-child(7){background-image:url(assets/ui/forge/v3/embers/e6.webp)!important}.fa-embers i:nth-child(8){background-image:url(assets/ui/forge/v3/embers/e7.webp)!important}
+@keyframes faSpriteRise{0%{opacity:0!important;transform:translate3d(0,5px,0) rotate(-8deg) scale(.45)}12%{opacity:.92!important}44%{opacity:.78!important;transform:translate3d(var(--ex,8px),-52px,0) rotate(8deg) scale(.76)}76%{opacity:.32!important;transform:translate3d(calc(var(--ex,8px)*-.5),-104px,0) rotate(-12deg) scale(.45)}100%{opacity:0!important;transform:translate3d(var(--ex,8px),-145px,0) rotate(16deg) scale(.18)}}
+
+/* v10 fix: visible flame + progress, no green batch toast */
+:is(#forgeScreen,#hvForgeRoot) .fa-fire-visible{position:absolute;left:50%;bottom:13%;width:112px;height:86px;transform:translateX(-50%);z-index:1;pointer-events:none;filter:drop-shadow(0 0 8px rgba(255,90,15,.8))}
+:is(#forgeScreen,#hvForgeRoot) .fa-fire-visible i{position:absolute;bottom:0;left:50%;width:55px;height:78px;background:url(assets/ui/forge/v3/embers/e2.webp) center/100% 100% no-repeat;opacity:.78;animation:faFire 1.15s ease-in-out infinite alternate}
+:is(#forgeScreen,#hvForgeRoot) .fa-fire-visible i:nth-child(2){width:42px;height:62px;left:28%;bottom:-3px;opacity:.55;animation-delay:-.42s;transform:rotate(-18deg) scale(.86)}
+:is(#forgeScreen,#hvForgeRoot) .fa-fire-visible i:nth-child(3){width:44px;height:66px;left:72%;bottom:-4px;opacity:.6;animation-delay:-.72s;transform:rotate(17deg) scale(.9)}
+@keyframes faFire{0%{transform:translateX(-50%) scale(.82) rotate(-4deg);opacity:.5}100%{transform:translateX(-50%) scale(1.08) rotate(5deg);opacity:.9}}
+:is(#forgeScreen,#hvForgeRoot) .fa-progress{position:absolute;left:10%;right:10%;bottom:8px;z-index:5;background:rgba(8,5,3,.9);border:1px solid #ffd27a;border-radius:10px;padding:5px 8px;text-align:center;color:#ffe9c4;font-size:11px}
+:is(#forgeScreen,#hvForgeRoot) .fa-progress-track{height:7px;background:#27150b;border-radius:99px;overflow:hidden;margin-bottom:3px}
+:is(#forgeScreen,#hvForgeRoot) .fa-progress-track span{display:block;width:0;height:100%;background:linear-gradient(90deg,#ff8a24,#ffd86a);border-radius:99px;transition:width .1s linear}
+:is(#forgeScreen,#hvForgeRoot) .fa-progress b{font-weight:800}.fa-progress em{font-style:normal;color:#ffd27a}
+
+/* 12/11 v11: ngon lua dung that tu mat de bay len; an vet cheo cu */
+:is(#forgeScreen,#hvForgeRoot) .fa-fire-visible{display:none!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-embers{display:none!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame{position:absolute;left:42%;top:30%;width:22%;height:36%;transform:translateX(-50%);z-index:1;pointer-events:none;opacity:.55;transition:opacity .25s}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame.on{opacity:1}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame i{position:absolute;left:50%;bottom:0;width:70%;height:100%;margin-left:-35%;background:url(assets/ui/forge/v3/flame.webp) center bottom/contain no-repeat;transform-origin:50% 100%;mix-blend-mode:screen;animation:faFlick 0.9s ease-in-out infinite alternate}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame i:nth-child(2){width:52%;margin-left:-44%;height:78%;opacity:.8;animation-duration:.72s;animation-delay:-.3s}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame i:nth-child(3){width:50%;margin-left:-8%;height:72%;opacity:.75;animation-duration:.8s;animation-delay:-.55s}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame:not(.on) i{height:55%}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame:not(.on) i:nth-child(n+2){height:40%}
+@keyframes faFlick{0%{transform:scale(1,.9) skewX(-3deg)}35%{transform:scale(.94,1.05) skewX(2deg)}70%{transform:scale(1.04,.96) skewX(-1deg)}100%{transform:scale(.97,1.08) skewX(3deg)}}
+:is(#forgeScreen,#hvForgeRoot) .fa-anvil-item{z-index:2}
+:is(#forgeScreen,#hvForgeRoot) .fa-progress{position:absolute;left:8%;right:8%;bottom:34px;z-index:6;background:rgba(8,5,3,.92);border:1px solid #ffd27a;border-radius:10px;padding:6px 10px;text-align:center;color:#ffe9c4;font-size:12px;box-shadow:0 0 14px rgba(255,140,40,.35)}
+:is(#forgeScreen,#hvForgeRoot) .fa-progress-track{height:9px;background:#27150b;border-radius:99px;overflow:hidden;margin-bottom:4px;border:1px solid rgba(255,210,122,.25)}
+:is(#forgeScreen,#hvForgeRoot) .fa-progress-track span{display:block;height:100%;background:linear-gradient(90deg,#c4461e,#ff8a24 55%,#ffe08a);border-radius:99px;transition:width 50ms linear}
+@media (prefers-reduced-motion:reduce){:is(#forgeScreen,#hvForgeRoot) .fa-flame i{animation:none}}
+
+/* v11b: thanh tien trinh gon sat day, lua can giua mon */
+:is(#forgeScreen,#hvForgeRoot) .fa-flame{left:50%!important;top:28%!important;height:38%!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-progress{left:20%!important;right:20%!important;bottom:5px!important;padding:3px 10px 4px!important;font-size:11px!important;border-radius:8px!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-progress-track{height:6px!important;margin-bottom:2px!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-anvil:has(.fa-progress) .fa-anvil-name{opacity:0}
+/* v11c: lua dat trong mieng lo (khong phai tren de) */
+:is(#forgeScreen,#hvForgeRoot) .fa-flame{left:59.5%!important;top:41%!important;width:13%!important;height:22%!important;z-index:1!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame:not(.on) i{height:80%!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame:not(.on) i:nth-child(n+2){height:62%!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame.on{top:33%!important;height:30%!important}
+/* v12: lua do JS neo vao mieng lo; cac i lap day khung lua */
+:is(#forgeScreen,#hvForgeRoot) .fa-flame i{height:100%!important;bottom:0!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame i:nth-child(2){height:78%!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame i:nth-child(3){height:72%!important}
+:is(#forgeScreen,#hvForgeRoot) .fa-flame{transition:height .25s,top .25s,opacity .25s}
+</style>
+<style id="hv-chat-ink-css">/* Owner 2026-11-12: Tro Chuyen kieu giay thuy mac */
+#hvChatInk{position:fixed;inset:0;z-index:60;background:#efe2c4 url(assets/ui/chat/ink/bg.webp) center/cover no-repeat;font-family:inherit;color:#3a2414}
+#hvChatInk[hidden]{display:none}
+body.chat-ink-open #hvChatRoot{visibility:hidden}
+#hvChatInk .ck{position:absolute;inset:0;display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;gap:8px}
+#hvChatInk .ck-top{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px}
+#hvChatInk .ck-back{position:absolute;left:0;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:2px solid #d8a548;background:radial-gradient(circle at 35% 30%,#c4302a,#7d1410);color:#ffe7b0;font-size:26px;line-height:1;padding:0 0 3px;box-shadow:0 3px 8px rgba(80,20,0,.35);cursor:pointer}
+#hvChatInk .ck-title{margin:0;padding:8px 34px;border:2px solid #d8a548;border-radius:10px;background:linear-gradient(180deg,#b32a22,#7d1410);color:#ffe3a0;font:900 clamp(20px,6vw,26px)/1.1 Georgia,'Times New Roman',serif;letter-spacing:.04em;text-shadow:0 2px 0 #4a0a06;box-shadow:inset 0 0 0 2px rgba(255,210,120,.25),0 4px 10px rgba(80,20,0,.3)}
+#hvChatInk .ck-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+#hvChatInk .ck-tab{position:relative;min-height:42px;padding:6px 4px;border-radius:22px;border:2px solid #c9a056;background:linear-gradient(180deg,#fff8e8,#f2e2bd);color:#5a2a14;font:800 clamp(13px,3.8vw,16px)/1.1 inherit;cursor:pointer;box-shadow:0 2px 4px rgba(90,50,10,.15)}
+#hvChatInk .ck-tab.on{background:linear-gradient(180deg,#c4302a,#8a1a12);color:#ffe3a0;border-color:#e2b55a;box-shadow:inset 0 0 0 1px rgba(255,220,140,.35),0 3px 6px rgba(80,20,0,.3)}
+#hvChatInk .ck-tab:disabled{opacity:.45}
+#hvChatInk .ck-tab i{position:absolute;right:-4px;top:-6px;min-width:18px;padding:0 4px;border-radius:9px;background:#c4302a;color:#fff;font:700 11px/18px inherit;font-style:normal}
+#hvChatInk .ck-banner{padding:6px 12px;border-top:1px solid #c9a056;border-bottom:1px solid #c9a056;background:linear-gradient(90deg,transparent,rgba(122,24,16,.88) 12%,rgba(122,24,16,.88) 88%,transparent);text-align:center;overflow:hidden;white-space:nowrap}
+#hvChatInk .ck-banner span{color:#ffe3a0;font-weight:800;font-size:14px;text-overflow:ellipsis;overflow:hidden;display:block}
+#hvChatInk .ck-feed{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:6px 2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#hvChatInk .ck-feed::-webkit-scrollbar{display:none}
+#hvChatInk .ck-row{display:flex;align-items:flex-start;gap:8px;max-width:100%}
+#hvChatInk .ck-row.me{flex-direction:row-reverse}
+#hvChatInk .ck-av{flex:0 0 52px;width:52px;height:52px;border-radius:50%;overflow:hidden;border:2px solid #c9a056;background:#e9d6ac;display:grid;place-items:center;box-shadow:0 2px 6px rgba(90,50,10,.25)}
+#hvChatInk .ck-av img{width:100%;height:100%;object-fit:cover}
+#hvChatInk .ck-av b{color:#7d1410;font-size:20px}
+#hvChatInk .ck-col{min-width:0;max-width:calc(100% - 64px);display:flex;flex-direction:column;gap:4px}
+#hvChatInk .me .ck-col{align-items:flex-end}
+#hvChatInk .ck-meta{display:flex;align-items:center;gap:6px}
+#hvChatInk .ck-meta b{color:#8a1a12;font-size:15px;font-weight:900}
+#hvChatInk .ck-meta i{font-style:normal;font-size:11px;font-weight:800;color:#6a4a20;padding:1px 7px;border:1px solid #c9a056;border-radius:9px;background:#f6e6be}
+#hvChatInk .ck-line{display:flex;align-items:flex-end;gap:6px}
+#hvChatInk .me .ck-line{flex-direction:row-reverse}
+#hvChatInk .ck-bub{padding:9px 13px;border-radius:12px;border:1px solid #b89a6a;background:rgba(255,250,238,.95);color:#2e1c0e;font-size:15px;line-height:1.4;word-break:break-word;box-shadow:0 2px 4px rgba(90,50,10,.12)}
+#hvChatInk .me .ck-bub{background:rgba(214,234,206,.96);border-color:#8fb48a}
+#hvChatInk .ck-line time{flex:0 0 auto;font-size:11px;color:#8a7458}
+#hvChatInk .ck-sys{align-self:center;max-width:92%;text-align:center;padding:6px 12px;border-radius:12px;background:rgba(122,24,16,.08);border:1px dashed #b88a50;font-size:13px;color:#5a3a1a}
+#hvChatInk .ck-sys b{color:#8a1a12;margin-right:6px}
+#hvChatInk .ck-empty{margin:auto;text-align:center;color:#8a7458;font-size:14px}
+#hvChatInk .ck-quick{display:flex;flex-wrap:wrap;gap:6px}
+#hvChatInk .ck-quick[hidden]{display:none}
+#hvChatInk .ck-quick button{padding:6px 10px;border-radius:14px;border:1px solid #c9a056;background:#fff8e8;color:#5a2a14;font:700 13px inherit;cursor:pointer}
+#hvChatInk .ck-input{display:flex;align-items:center;gap:8px;padding:8px;border-radius:14px;border:2px solid #c9a056;background:rgba(255,248,232,.92)}
+#hvChatInk .ck-emo{flex:0 0 40px;height:40px;border-radius:50%;border:2px solid #c9a056;background:#fff3d8;color:#8a1a12;font-size:22px;line-height:1;cursor:pointer}
+#hvChatInk .ck-input input{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:20px;border:1px solid #c9a056;background:#fffdf6;color:#2e1c0e;font:500 15px inherit;outline:none}
+#hvChatInk .ck-send{flex:0 0 auto;min-width:72px;height:40px;border-radius:10px;border:2px solid #e2b55a;background:linear-gradient(180deg,#c4302a,#8a1a12);color:#ffe3a0;font:900 17px inherit;cursor:pointer}
+#hvChatInk .ck-send:active{transform:translateY(1px)}
+
+/* ===== Ban online (#hvChat2 tu chat-channels-runtime): cung giao dien giay thuy mac ===== */
+body.chat2-open #hvChatInk{display:none!important}
+#hvChat2:not([hidden]){position:fixed!important;inset:0!important;z-index:60!important;background:#efe2c4 url(assets/ui/chat/ink/bg.webp) center/cover no-repeat!important;color:#3a2414!important}
+#hvChat2 .c2{position:absolute!important;inset:0!important;max-width:560px;margin:0 auto!important;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))!important;box-sizing:border-box;display:grid!important;grid-template-columns:1fr!important;grid-template-rows:auto auto 1fr auto auto!important;grid-template-areas:"roof" "rail" "main" "quick" "input"!important;gap:8px!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:auto!important;height:auto!important}
+#hvChat2 .c2::before,#hvChat2 .c2::after{display:none!important}
+#hvChat2 .c2-roof{grid-area:roof;position:relative!important;min-height:52px;display:flex;align-items:center;justify-content:center;background:none!important;border:0!important;height:auto!important;inset:auto!important}
+#hvChat2 .c2-roof::after{content:"Trò Chuyện";padding:8px 34px;border:2px solid #d8a548;border-radius:10px;background:linear-gradient(180deg,#b32a22,#7d1410);color:#ffe3a0;font:900 clamp(20px,6vw,26px)/1.1 Georgia,'Times New Roman',serif;letter-spacing:.04em;text-shadow:0 2px 0 #4a0a06;box-shadow:inset 0 0 0 2px rgba(255,210,120,.25),0 4px 10px rgba(80,20,0,.3)}
+#hvChat2 .c2-x{position:absolute!important;left:0!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;width:44px!important;height:44px!important;border-radius:50%!important;border:2px solid #d8a548!important;background:radial-gradient(circle at 35% 30%,#c4302a,#7d1410)!important;color:transparent!important;font-size:0!important;box-shadow:0 3px 8px rgba(80,20,0,.35)!important;padding:0!important}
+#hvChat2 .c2-x::before{content:"‹";color:#ffe7b0;font-size:26px;line-height:40px;display:block;text-align:center}
+#hvChat2 .c2-rail{grid-area:rail;position:static!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:5px!important;width:auto!important;height:auto!important;background:none!important;border:0!important;padding:0!important;flex-direction:row!important;overflow:visible!important}
+#hvChat2 .c2-ch{min-height:42px!important;height:auto!important;width:auto!important;padding:4px 2px!important;border-radius:22px!important;border:2px solid #c9a056!important;background:linear-gradient(180deg,#fff8e8,#f2e2bd)!important;color:#5a2a14!important;font:800 clamp(11px,3.3vw,14px)/1.1 inherit!important;display:flex!important;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(90,50,10,.15)!important;flex-direction:row!important;margin:0!important}
+#hvChat2 .c2-ch img{display:none!important}
+#hvChat2 .c2-ch span{color:inherit!important;font:inherit!important;writing-mode:horizontal-tb!important}
+#hvChat2 .c2-ch.on{background:linear-gradient(180deg,#c4302a,#8a1a12)!important;color:#ffe3a0!important;border-color:#e2b55a!important}
+#hvChat2 .c2-main{grid-area:main;position:static!important;display:flex!important;flex-direction:column;min-height:0;gap:8px;background:none!important;border:0!important;padding:0!important;inset:auto!important;width:auto!important;height:auto!important}
+#hvChat2 .c2-bar{display:flex!important;align-items:center;gap:6px;padding:6px 10px!important;border-top:1px solid #c9a056;border-bottom:1px solid #c9a056;background:linear-gradient(90deg,transparent,rgba(122,24,16,.88) 12%,rgba(122,24,16,.88) 88%,transparent)!important;min-height:0!important}
+#hvChat2 .c2-bar h3{flex:1;margin:0!important;text-align:center;color:#ffe3a0!important;font:800 14px/1.2 inherit!important;background:none!important}
+#hvChat2 .c2-bar h3 i{display:none!important}
+#hvChat2 .c2-count,#hvChat2 .c2-mini{color:#ffe3a0!important;background:rgba(0,0,0,.2)!important;border:1px solid #e2b55a!important;border-radius:10px!important;padding:2px 8px!important;font:700 12px inherit!important}
+#hvChat2 .c2-feed{flex:1;min-height:0;overflow-y:auto;display:flex!important;flex-direction:column;gap:12px!important;padding:6px 2px!important;background:none!important;border:0!important;scrollbar-width:none}
+#hvChat2 .c2-row{display:flex!important;align-items:flex-start;gap:8px!important}
+#hvChat2 .c2-row.me{flex-direction:row-reverse!important}
+#hvChat2 .c2-av{position:relative;flex:0 0 52px!important;width:52px!important;height:52px!important;border-radius:50%!important;overflow:visible!important;border:2px solid #c9a056!important;background:#e9d6ac!important;box-shadow:0 2px 6px rgba(90,50,10,.25)!important}
+#hvChat2 .c2-av img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%}
+#hvChat2 .c2-av i{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-style:normal;font-size:10px!important;font-weight:800;color:#6a4a20!important;padding:0 5px;border:1px solid #c9a056;border-radius:8px;background:#f6e6be!important;white-space:nowrap}
+#hvChat2 .c2-col{min-width:0;max-width:calc(100% - 64px)}
+#hvChat2 .me .c2-col{align-items:flex-end}
+#hvChat2 .c2-meta b{color:#8a1a12!important;font-size:15px!important;font-weight:900}
+#hvChat2 .c2-meta time{color:#8a7458!important;font-size:11px!important}
+#hvChat2 .c2-bub{padding:9px 13px!important;border-radius:12px!important;border:1px solid #b89a6a!important;background:rgba(255,250,238,.95)!important;color:#2e1c0e!important;font-size:15px!important;line-height:1.4;box-shadow:0 2px 4px rgba(90,50,10,.12)!important}
+#hvChat2 .me .c2-bub{background:rgba(214,234,206,.96)!important;border-color:#8fb48a!important}
+#hvChat2 .c2-bub::before,#hvChat2 .c2-bub::after{display:none!important}
+#hvChat2 .c2-sys{align-self:center;max-width:92%;padding:6px 12px!important;border-radius:12px!important;background:rgba(122,24,16,.08)!important;border:1px dashed #b88a50!important;color:#5a3a1a!important;display:flex!important;align-items:center;gap:6px}
+#hvChat2 .c2-sys p{margin:0;color:#5a3a1a!important;font-size:13px}
+#hvChat2 .c2-sys em{color:#8a1a12!important;font-style:normal;font-weight:800}
+#hvChat2 .c2-sys-tag{color:#8a1a12!important;font-style:normal;font-weight:900;background:none!important}
+#hvChat2 .c2-sys-horn{width:18px;height:18px}
+#hvChat2 .c2-empty{color:#8a7458!important;text-align:center}
+#hvChat2 .c2-quick{grid-area:quick;display:flex!important;flex-wrap:wrap;gap:6px;position:static!important;background:none!important;border:0!important;padding:0!important}
+#hvChat2 .c2-quick[hidden]{display:none!important}
+#hvChat2 .c2-quick button{padding:6px 10px!important;border-radius:14px!important;border:1px solid #c9a056!important;background:#fff8e8!important;color:#5a2a14!important;font:700 13px inherit!important}
+#hvChat2 .c2-input{grid-area:input;position:static!important;display:flex!important;align-items:center;gap:8px!important;padding:8px!important;border-radius:14px!important;border:2px solid #c9a056!important;background:rgba(255,248,232,.92)!important;inset:auto!important;width:auto!important;height:auto!important;margin:0!important}
+#hvChat2 .c2-emo{flex:0 0 40px!important;width:40px!important;height:40px!important;border-radius:50%!important;border:2px solid #c9a056!important;background:#fff3d8!important;color:#8a1a12!important;font-size:22px!important}
+#hvChat2 .c2-input input{flex:1;min-width:0;height:40px!important;padding:0 12px!important;border-radius:20px!important;border:1px solid #c9a056!important;background:#fffdf6!important;color:#2e1c0e!important;font:500 15px inherit!important}
+#hvChat2 .c2-send{min-width:72px!important;height:40px!important;border-radius:10px!important;border:2px solid #e2b55a!important;background:linear-gradient(180deg,#c4302a,#8a1a12)!important;color:#ffe3a0!important;font:900 17px inherit!important;padding:0 12px!important}
+#hvChat2 .c2-input.off{opacity:.6}
+#hvChat2 .c2-g{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid #c9a056;background:rgba(255,250,238,.95);color:#3a2414}
+#hvChat2 .c2-btn{border-radius:10px!important;border:2px solid #e2b55a!important;background:linear-gradient(180deg,#c4302a,#8a1a12)!important;color:#ffe3a0!important;font-weight:800!important;padding:6px 12px!important}
+#hvChat2 .c2-make input{border:1px solid #c9a056!important;background:#fffdf6!important;color:#2e1c0e!important;border-radius:10px!important}
+#hvChat2 .c2-fr{display:flex!important;align-items:center;gap:8px;padding:8px 10px!important;border-radius:12px!important;border:1px solid #c9a056!important;background:rgba(255,250,238,.95)!important;color:#3a2414!important}
+#hvChat2 .c2-ch span{background:none!important;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;min-width:0!important;height:auto!important}
+#hvChat2 .c2-ch::before,#hvChat2 .c2-ch::after,#hvChat2 .c2-ch span::before,#hvChat2 .c2-ch span::after{display:none!important}
+#hvChat2 .c2-meta b,#hvChat2 .c2-meta time,#hvChat2 .c2-bar h3,#hvChat2 .c2-ch,#hvChat2 .c2-sys *{text-shadow:none!important;-webkit-text-stroke:0!important}
+#hvChat2 .c2-meta{display:flex!important;align-items:center;gap:6px;background:none!important}
+#hvChat2 .c2-sys{position:static!important;flex-wrap:wrap;justify-content:center;text-align:center}
+#hvChat2 .c2-sys-horn{display:none!important}
+#hvChat2 .c2-sys-tag{position:static!important;transform:none!important;padding:0 6px 0 0!important;border:0!important;font-size:13px!important}
+#hvChat2 .c2-sys::before,#hvChat2 .c2-sys::after{display:none!important}
+/* QA +9999 khong de len tin nhan */
+body.chat-ink-open #hvQaGrant,body.chat2-open #hvQaGrant{bottom:auto!important;top:calc(70px + env(safe-area-inset-top))!important;right:8px!important;left:auto!important}
+body.chat-ink-open #hvQaGrant,body.chat2-open #hvQaGrant{top:calc(4px + env(safe-area-inset-top))!important;transform:scale(.82);transform-origin:top right}
+#hvChatInk .ck-tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#hvChatInk .ck-tab{min-height:38px}
+#hvChatInk .ck-banner{display:flex;align-items:center;gap:6px;justify-content:center}
+#hvChatInk .ck-mini{flex:0 0 auto;padding:2px 8px;border-radius:10px;border:1px solid #e2b55a;background:rgba(0,0,0,.2);color:#ffe3a0;font:700 12px inherit;cursor:pointer}
+#hvChatInk .ck-fr{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:12px;border:1px solid #c9a056;background:rgba(255,250,238,.95);color:#3a2414;text-align:left;cursor:pointer}
+#hvChatInk .ck-fr b{flex:1;color:#8a1a12;font-size:15px}
+#hvChatInk .ck-fr small{color:#6a4a20;font-size:12px}
+#hvChatInk .ck-av.sm{flex:0 0 40px;width:40px;height:40px}
+#hvChatInk .ck-input.off{opacity:.6}
+/* Owner 12/11: tab kenh doc ben trai thay cho 2 hang */
+#hvChatInk .ck{display:grid!important;grid-template-columns:clamp(68px,20vw,84px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;grid-template-areas:"top top" "tabs banner" "tabs feed" "quick quick" "input input";column-gap:8px}
+#hvChatInk .ck-top{grid-area:top}
+#hvChatInk .ck-banner{grid-area:banner}
+#hvChatInk .ck-feed{grid-area:feed}
+#hvChatInk .ck-quick{grid-area:quick}
+#hvChatInk .ck-input{grid-area:input}
+#hvChatInk .ck-tabs{grid-area:tabs;display:flex!important;flex-direction:column;gap:6px;align-self:start;overflow-y:auto;max-height:100%;scrollbar-width:none}
+#hvChatInk .ck-tab{min-height:46px;padding:6px 2px;border-radius:12px;font-size:clamp(12px,3.4vw,14px);line-height:1.15;white-space:normal;word-break:keep-all}
+#hvChatInk .ck-av{flex-basis:44px;width:44px;height:44px}
+#hvChatInk .ck-col{max-width:calc(100% - 54px)}
+#hvChat2 .c2{grid-template-columns:clamp(68px,20vw,84px) minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto auto!important;grid-template-areas:"roof roof" "rail main" "quick quick" "input input"!important;column-gap:8px!important}
+#hvChat2 .c2-rail{display:flex!important;flex-direction:column!important;gap:6px!important;align-self:start}
+#hvChat2 .c2-ch{min-height:46px!important;border-radius:12px!important;white-space:normal!important}
+#hvChat2 .c2-av{flex-basis:44px!important;width:44px!important;height:44px!important}
+#hvChat2 .c2-col{max-width:calc(100% - 54px)!important}#hvChat2 .c2-rail{align-items:stretch!important}
+#hvChat2 .c2-ch{width:100%!important;max-width:none!important;flex:0 0 auto!important;box-sizing:border-box!important;font-size:clamp(12px,3.4vw,14px)!important}
+
+/* Owner 12/11 18:41: 1 nut so xuong chon kenh, nhuong cho khung chat */
+#hvChatInk .ck{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"top" "tabs" "feed" "quick" "input"!important;grid-template-rows:auto auto minmax(0,1fr) auto auto!important}
+#hvChatInk .ck-banner{display:none!important}
+#hvChatInk .ck-tabs,#hvChat2 .c2-rail{position:relative;display:block!important;max-height:none!important;overflow:visible!important;z-index:5}
+#hvChatInk .ck-tabs .ck-tab,#hvChat2 .c2-rail .c2-ch{display:none!important}
+#hvChatInk .ck-pick,#hvChat2 .ck-pick{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:40px;padding:6px 14px;border-radius:12px;border:2px solid #c9a056;background:linear-gradient(180deg,#a8231a,#7a140e);color:#ffe3a0;font:800 15px inherit;cursor:pointer;box-sizing:border-box}
+#hvChatInk .ck-pick i,#hvChat2 .ck-pick i{font-style:normal;transition:transform .15s}
+#hvChatInk .ck-tabs.open .ck-pick i,#hvChat2 .c2-rail.open .ck-pick i{transform:rotate(180deg)}
+#hvChatInk .ck-tabs.open .ck-tab,#hvChat2 .c2-rail.open .c2-ch{display:flex!important;width:100%!important;justify-content:center;margin-top:4px;min-height:40px!important}
+#hvChatInk .ck-tabs.open,#hvChat2 .c2-rail.open{}
+#hvChatInk .ck-tabs .ck-drop,#hvChat2 .ck-drop{position:absolute;left:0;right:0;top:100%;padding:6px;border-radius:12px;background:rgba(250,240,220,.98);border:1px solid #c9a056;box-shadow:0 10px 24px rgba(0,0,0,.3)}
+#hvChatInk .ck-tabs:not(.open) .ck-drop,#hvChat2 .c2-rail:not(.open) .ck-drop{display:none}
+#hvChat2 .c2{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:"roof" "rail" "main" "quick" "input"!important;grid-template-rows:auto auto minmax(0,1fr) auto auto!important}
+#hvChatInk .ck-col,#hvChat2 .c2-col{max-width:calc(100% - 54px)!important}
+/* Owner 12/11 18:44: 1 nut nho ben trai canh dai chuc mung, so doc xuong de len khung chat */
+#hvChatInk .ck{grid-template-columns:clamp(76px,21vw,92px) minmax(0,1fr)!important;grid-template-areas:"top top" "tabs banner" "feed feed" "quick quick" "input input"!important;grid-template-rows:auto auto minmax(0,1fr) auto auto!important;column-gap:6px!important}
+#hvChatInk .ck-banner{display:flex!important;grid-area:banner;align-self:stretch}
+#hvChat2 .c2{grid-template-columns:clamp(76px,21vw,92px) minmax(0,1fr)!important;grid-template-areas:"roof roof" "rail head" "main main" "quick quick" "input input"!important;grid-template-rows:auto auto minmax(0,1fr) auto auto!important;column-gap:6px!important}
+#hvChatInk .ck-tabs,#hvChat2 .c2-rail{grid-area:tabs;align-self:stretch}
+#hvChat2 .c2-rail{grid-area:rail}
+#hvChatInk .ck-pick,#hvChat2 .ck-pick{height:100%;min-height:38px;padding:4px 6px;justify-content:center;gap:3px;border-radius:12px;font-size:clamp(12px,3.4vw,14px)}
+#hvChatInk .ck-pick span,#hvChat2 .ck-pick span{white-space:nowrap}
+#hvChatInk .ck-pick b,#hvChat2 .ck-pick b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#d12b1f;color:#fff;font-size:11px;line-height:18px;text-align:center}
+#hvChatInk .ck-drop,#hvChat2 .ck-drop{left:0!important;right:auto!important;width:100%;top:calc(100% + 4px)!important;padding:4px!important;display:flex;flex-direction:column;gap:5px;background:rgba(250,240,220,.97)!important}
+#hvChatInk .ck-tabs.open .ck-tab,#hvChat2 .c2-rail.open .c2-ch{margin-top:0!important;min-height:42px!important;font-size:clamp(12px,3.4vw,14px)!important;padding:4px 2px!important}
+/* Khung chat nhanh Thanh Chinh */
+#hvHubChat{position:absolute;left:8px;right:8px;z-index:30;display:flex;align-items:stretch;gap:6px;pointer-events:auto}
+#hvHubChat[hidden]{display:none}
+#hvHubChat .hc-feed{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:6px 10px;border-radius:12px;border:1px solid rgba(226,181,90,.75);background:linear-gradient(180deg,rgba(28,16,8,.78),rgba(18,10,4,.86));box-shadow:0 4px 14px rgba(0,0,0,.35);text-align:left;color:#fff3dc;cursor:pointer;font:500 13px/1.3 inherit;overflow:hidden}
+#hvHubChat .hc-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hvHubChat .hc-line b{color:#ffd27a;font-weight:800;margin-right:3px}
+#hvHubChat .hc-line span{color:#fff3dc}
+#hvHubChat .hc-t{display:inline-block;margin-right:5px;padding:0 5px;border-radius:5px;font:800 10.5px/16px inherit;font-style:normal;vertical-align:1px}
+#hvHubChat .hc-t.wd{background:#a8231a;color:#ffe3a0}
+#hvHubChat .hc-t.gd{background:#1f6b45;color:#dfffe9}
+#hvHubChat .hc-t.tm{background:#245c9c;color:#e3f0ff}
+#hvHubChat .hc-t.sys{background:#d59a1c;color:#3a1c04}
+#hvHubChat .hc-feed.bump .hc-line:last-child{animation:hcIn .35s ease-out}
+@keyframes hcIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#hvHubChat .hc-say{flex:0 0 44px;border-radius:12px;border:1px solid rgba(226,181,90,.85);background:linear-gradient(180deg,#b3261c,#7a140e);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#hvHubChat .hc-quick{position:absolute;right:0;bottom:calc(100% + 6px);display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:12px;background:rgba(250,240,220,.97);border:1px solid #c9a056;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+#hvHubChat .hc-quick[hidden]{display:none}
+#hvHubChat .hc-quick button{padding:7px 12px;border-radius:9px;border:1px solid #c9a056;background:#fffaf0;color:#5a2a10;font:700 13px inherit;text-align:left;white-space:nowrap;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#hvHubChat .hc-feed.bump .hc-line:last-child{animation:none}}
+/* Owner 12/11 19:15: chat nhanh Thanh Chinh = mau B cuon giay do, truc go do, nut trien do */
+#hvHubChat{left:14px;right:14px;gap:8px;align-items:center}
+#hvHubChat .hc-feed{position:relative;padding:7px 16px;border-radius:4px;border:0;border-top:1px solid rgba(150,110,60,.5);border-bottom:1px solid rgba(150,110,60,.5);background:linear-gradient(180deg,rgba(255,250,236,.96),rgba(243,228,196,.96)),url(assets/ui/chat/ink/bg.webp) center/cover;box-shadow:0 4px 12px rgba(0,0,0,.3);color:#3a2414;overflow:visible}
+#hvHubChat .hc-feed::before,#hvHubChat .hc-feed::after{content:"";position:absolute;top:-5px;bottom:-5px;width:10px;border-radius:5px;background:linear-gradient(90deg,#5e0f0a,#b3261c 45%,#e04a34 55%,#7a140e);box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 0 0 1px rgba(255,210,122,.45)}
+#hvHubChat .hc-feed::before{left:-6px}
+#hvHubChat .hc-feed::after{right:-6px}
+#hvHubChat .hc-line{position:relative;z-index:1}
+#hvHubChat .hc-line b{color:#8a1a12}
+#hvHubChat .hc-line span{color:#3a2414}
+#hvHubChat .hc-t{border-radius:3px;border:1px solid rgba(120,10,6,.7);font-size:10px;line-height:14px;padding:0 4px}
+#hvHubChat .hc-t.wd{background:#b3261c;color:#fff1d6}
+#hvHubChat .hc-say{flex:0 0 44px;height:44px;border-radius:50%;border:2px solid #7a140e;background:radial-gradient(circle at 35% 30%,#e04a34,#a8231a 60%,#6e110b);color:#fff1d6;font-size:0;box-shadow:0 3px 8px rgba(0,0,0,.4),inset 0 0 0 2px rgba(255,220,180,.35)}
+#hvHubChat .hc-say::before{content:none;font:900 20px/1 serif;color:#fff1d6;text-shadow:0 1px 1px rgba(0,0,0,.4)}
+/* Owner 12/11 19:45: dung dung anh mau B da duyet (cat tu anh), khong ve lai, khong chu Trung */
+#hvHubChat .hc-feed{background:url(assets/ui/chat/hub/scroll.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35));padding:8px 30px!important;min-height:58px;justify-content:center}
+#hvHubChat .hc-feed::before,#hvHubChat .hc-feed::after{display:none!important;content:none!important}
+#hvHubChat .hc-say{flex:0 0 52px!important;height:52px!important;border:0!important;border-radius:50%!important;background:url(assets/ui/chat/hub/say.webp) center/100% 100% no-repeat!important;box-shadow:none!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.4))}
+#hvHubChat .hc-say::before{content:none!important;display:none!important}</style>
+<style id="hv-guild-ink-css">/* Owner 2026-11-12: Bang Hoi mau A - giay do, danh sach dai ngang */
+#hvGuildRoot{background:#efe2c4 url(assets/ui/chat/ink/bg.webp) center/cover no-repeat!important;color:#3a2414!important}
+#hvGuildRoot .hv-guild-top{height:58px!important;background:transparent!important;border:0!important;color:#ffe3a0!important;position:relative}
+#hvGuildRoot .hv-guild-top::after{content:"Bang Hội";padding:9px 40px;border:2px solid #d8a548;border-radius:10px;background:linear-gradient(180deg,#b32a22,#7d1410);font:900 23px Georgia,serif;letter-spacing:.04em;text-shadow:0 2px #4a0a06;box-shadow:0 3px 10px #6b2a1d;position:absolute;left:50%;top:8px;transform:translateX(-50%)}
+#hvGuildRoot .hv-guild-top b{display:none}
+#hvGuildRoot .hv-guild-back{z-index:2;background:#8a1a12!important;border:2px solid #d8a548!important;color:#ffe3a0!important}
+#hvGuildRoot .hv-guild-stage{display:block!important;position:static!important;overflow:auto!important;flex:1!important}
+#hvGuildRoot #guildBody{display:none!important}
+#hvGuildRoot .hv-guild-hero{margin:8px 12px 10px!important;min-height:174px!important;padding:26px 18px 14px!important;border:2px solid #b98d4e!important;border-radius:14px!important;background:linear-gradient(180deg,rgba(66,24,18,.15),rgba(255,248,228,.72)),url(assets/ui/guild/guild-hall.jpg) center/cover!important;position:relative!important;box-shadow:0 4px 10px rgba(90,50,10,.2)!important}
+#hvGuildRoot .gi-hero-copy{max-width:73%;text-shadow:0 1px #fff4d4}
+#hvGuildRoot .gi-kicker{color:#8a1a12;font-size:12px;font-weight:900;letter-spacing:.08em}
+#hvGuildRoot .hv-guild-hero .nm{font-size:22px;color:#5a2418!important;font-family:Georgia,serif}
+#hvGuildRoot .hv-guild-hero .sub{font-size:13px;color:#5c4328!important}
+#hvGuildRoot .hv-guild-hero button{background:linear-gradient(#c4302a,#8a1a12)!important;border:2px solid #e2b55a!important;color:#ffe3a0!important;border-radius:9px!important;padding:9px 12px!important;font-weight:900}
+#hvGuildRoot .gi-clan{position:absolute;right:10px;bottom:10px;width:112px;padding:8px;border-radius:10px;background:rgba(255,250,238,.9);border:1px solid #c9a056;display:flex;flex-direction:column;gap:2px;text-align:center;box-shadow:0 2px 5px #7d552455}
+#hvGuildRoot .gi-clan span{font-size:10px;color:#8a7458}.gi-clan b{color:#8a1a12}.gi-clan small{font-size:10px;color:#6a4a20}
+#hvGuildRoot .hv-guild-ranks{display:none!important}
+#hvGuildRoot .hv-guild-city{display:flex!important;flex-direction:column!important;gap:8px!important;padding:0 12px 94px!important}
+#hvGuildRoot .gi-row{min-height:86px;display:flex;align-items:center;gap:9px;padding:8px;border:1px solid #c9a056;border-radius:12px;background:rgba(255,250,238,.92);box-shadow:0 2px 6px rgba(90,50,10,.14)}
+#hvGuildRoot .gi-row>img{width:68px;height:68px;object-fit:cover;border-radius:9px;border:2px solid #c9a056;flex:0 0 68px}
+#hvGuildRoot .gi-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:2px}.gi-copy b{color:#8a1a12;font-size:14px}.gi-copy span{font-size:11px;color:#6a4a20}.gi-copy small{font-size:10px;color:#8a7458;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hvGuildRoot .gi-row button{flex:0 0 auto;padding:7px 8px;border-radius:8px;border:2px solid #e2b55a;background:linear-gradient(#c4302a,#8a1a12);color:#ffe3a0;font-weight:900;font-size:11px}
+#hvGuildRoot .hv-guild-dock{position:absolute!important;bottom:0!important;left:0!important;right:0!important;background:#8a572c!important;padding:8px!important;gap:8px!important}
+#hvGuildRoot .hv-guild-dock button{border-radius:12px!important;background:#fff8e8!important;border:1px solid #c9a056!important;color:#5a2a14!important;font-weight:900!important}
+/* v2: tieu de 1 dong, hero de doc, luoi 2 cot khi da vao bang */
+#hvGuildRoot .hv-guild-top::after{white-space:nowrap;font-size:20px!important;padding:8px 30px!important;top:10px!important}
+#hvGuildRoot .hv-guild-hero{margin-top:14px!important;min-height:150px!important;padding:16px 14px 14px!important;background:linear-gradient(180deg,rgba(255,248,228,.86),rgba(255,248,228,.62)),url(assets/ui/guild/guild-hall.jpg) center/cover!important;text-align:left!important}
+#hvGuildRoot .gi-hero-copy{max-width:62%;text-shadow:none}
+#hvGuildRoot .hv-guild-hero .nm{color:#7d1410!important;font-weight:900;text-shadow:none!important}
+#hvGuildRoot .hv-guild-hero .sub{color:#3a2414!important;font-weight:600;opacity:1!important;text-shadow:none!important}
+#hvGuildRoot.gi-joined .hv-guild-hero{text-align:center!important}
+#hvGuildRoot.gi-joined .hv-guild-city{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+#hvGuildRoot.gi-joined .hv-gtile{padding:6px!important;border:1px solid #c9a056!important;border-radius:12px!important;background:rgba(255,250,238,.94)!important;box-shadow:0 2px 6px rgba(90,50,10,.14)!important}
+#hvGuildRoot.gi-joined .hv-gtile img{width:100%!important;height:auto!important;aspect-ratio:16/10!important;object-fit:cover!important;border-radius:8px!important}
+#hvGuildRoot.gi-joined .hv-gtile b{color:#8a1a12!important;font-size:14px!important;margin-top:5px!important}/* v3 (owner 12/11): nut va khung cat tu sheet gpt_image assets/ui/guild/ink, khong ve bang code */
+#hvGuildRoot .hv-guild-top::after{background:url(assets/ui/guild/ink/title.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;width:250px;height:46px;padding:0!important;display:grid;place-items:center;top:8px!important;font-size:19px!important}
+#hvGuildRoot .hv-guild-back{background:url(assets/ui/guild/ink/back.webp) center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;width:46px!important;height:46px!important}
+#hvGuildRoot .hv-guild-hero{background:none!important;border-style:solid!important;border-color:transparent!important;border-width:14px 34px!important;border-image:url(assets/ui/guild/ink/hero.webp) 28 67 28 67 fill / 14px 34px!important;border-radius:0!important;box-shadow:none!important;padding:8px 6px!important;min-height:120px!important}
+#hvGuildRoot .gi-clan{background:url(assets/ui/guild/ink/btn-cream.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:10px 12px!important;width:118px!important;right:4px!important;bottom:6px!important}
+#hvGuildRoot .gi-row{background:none!important;border-style:solid!important;border-color:transparent!important;border-width:14px!important;border-image:url(assets/ui/guild/ink/row.webp) 31 fill / 14px!important;border-radius:0!important;box-shadow:none!important;padding:2px 2px!important;min-height:74px!important}
+#hvGuildRoot .gi-row button,#hvGuildRoot .hv-guild-hero button{background:url(assets/ui/guild/ink/btn-red.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#ffe9b0!important;padding:10px 16px!important;min-width:84px;font-weight:900!important;text-shadow:0 1px 2px #4a0a06}
+#hvGuildRoot .hv-guild-dock{background:linear-gradient(180deg,rgba(60,30,12,.0),rgba(60,30,12,.55))!important}
+#hvGuildRoot .hv-guild-dock button{background:url(assets/ui/guild/ink/btn-cream.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:46px!important;color:#5a2a14!important}
+#hvGuildRoot.gi-joined .hv-gtile{background:url(assets/ui/guild/ink/tile.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;aspect-ratio:366/351;position:relative;display:block!important}
+#hvGuildRoot.gi-joined .hv-gtile img{position:absolute;left:9%;top:8%;width:82%!important;height:64%!important;aspect-ratio:auto!important;border-radius:4px!important;object-fit:cover!important}
+#hvGuildRoot.gi-joined .hv-gtile b{position:absolute;left:10%;right:10%;bottom:8.5%;height:13%;display:grid!important;place-items:center;margin:0!important;color:#ffe3a0!important;font-size:14px!important;text-shadow:0 1px 2px #000}</style>
+<style id="hv-guild-sheet-css">/* Bang chuc nang (mau B, owner 13/11): bang truot len ~72% man hinh.
+   Khung bang, ruy-bang, nut dong, thanh tai nguyen, the hang, chu cap, thanh tien do, nut va icon deu la anh GPT
+   (assets/ui/guild/sheet + assets/ui/guild/ink). CSS chi bo cuc va dat anh, khong ve gradient/vien. */
+#hvGuildRoot .hv-guild-sheet{position:fixed;inset:0;z-index:20;display:block;margin:0;padding:0;overflow:visible;background:none}
+#hvGuildRoot .hv-guild-sheet[hidden]{display:none!important}
+#hvGuildRoot .gs-dim{position:absolute;inset:0;background:rgba(28,14,6,.55)}
+#hvGuildRoot .gs-panel{position:absolute;left:0;right:0;bottom:0;max-width:560px;height:min(72dvh,680px);margin:0 auto;box-sizing:border-box;display:flex;flex-direction:column;background:url(assets/ui/guild/sheet/panel.webp) center/100% 100% no-repeat;padding-bottom:env(safe-area-inset-bottom);animation:gsUp .22s ease-out}
+#hvGuildRoot .gs-ribbon{position:absolute;left:50%;top:-22px;transform:translateX(-50%);width:78%;aspect-ratio:655/102;display:grid;place-items:center;background:url(assets/ui/guild/ink/title.webp) center/100% 100% no-repeat;pointer-events:none}
+#hvGuildRoot .gs-ribbon h3{margin:0;color:#ffe9b0;font:900 clamp(16px,4.6vw,21px)/1 Georgia,serif;text-shadow:0 2px 2px #5a1009}
+#hvGuildRoot .hv-guild-sheet .x{position:absolute;top:12px;right:14px;z-index:2;width:36px;aspect-ratio:1;padding:0;border:0;background:url(assets/ui/guild/sheet/close.webp) center/contain no-repeat;font-size:0;cursor:pointer}
+#hvGuildRoot .gs-res{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;margin:42px 9% 4px;aspect-ratio:924/105;background:url(assets/ui/guild/sheet/cap.webp) center/100% 100% no-repeat;color:#5a3a16;font-size:13px}
+#hvGuildRoot .gs-res b{color:#7d1712;font-weight:900;font-size:14px}
+#hvGuildRoot .gs-rico{width:24px;height:24px;flex:0 0 24px}
+#hvGuildRoot .gs-body{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 6.5% 34px}
+#hvGuildRoot .gs-res[hidden]+.gs-body{padding-top:46px}
+
+#hvGuildRoot .gs-row{display:flex;align-items:center;gap:10px;margin:6px 0;box-sizing:border-box;border-style:solid;border-color:transparent;border-width:14px;border-image:url(assets/ui/guild/ink/row.webp) 44 fill / 14px;padding:0 2px;color:#3a2414}
+#hvGuildRoot .gs-ic{flex:0 0 56px;width:56px;height:56px;margin:-2px 0}
+#hvGuildRoot .gs-copy{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+#hvGuildRoot .gs-copy b{font:900 14.5px/1.1 Georgia,serif;color:#7d1712}
+#hvGuildRoot .gs-copy small{font-size:11.5px;line-height:1.2;color:#5b442a}
+#hvGuildRoot .gs-pips{display:flex;gap:5px;margin-top:3px}
+#hvGuildRoot .gs-pips i{width:13px;height:13px;background:url(assets/ui/guild/sheet/bead-off.webp) center/contain no-repeat}
+#hvGuildRoot .gs-pips i.on{background-image:url(assets/ui/guild/sheet/bead-on.webp)}
+#hvGuildRoot .gs-bar{display:block;height:14px;margin-top:4px;padding:2px 3px;box-sizing:border-box;background:url(assets/ui/guild/sheet/track.webp) center/100% 100% no-repeat}
+#hvGuildRoot .gs-bar i{display:block;height:100%;max-width:100%;background:url(assets/ui/guild/sheet/fill.webp) left center/100% 100% no-repeat}
+#hvGuildRoot .gs-note{flex:0 0 auto;font:800 11px Georgia,serif;color:#7d1712;text-align:center}
+#hvGuildRoot .hv-guild-sheet button.act{flex:0 0 auto;min-width:88px;height:38px;margin:0;padding:0 12px;border:0;border-radius:0;background:url(assets/ui/guild/ink/btn-red.webp) center/100% 100% no-repeat;color:#ffe9b0;font:900 12.5px/1 Georgia,serif;text-shadow:0 1px 2px #4a0a06;cursor:pointer}
+#hvGuildRoot .hv-guild-sheet button.act.lack{filter:grayscale(.65)}
+#hvGuildRoot .hv-guild-sheet button.act.done{background-image:url(assets/ui/guild/ink/btn-jade.webp);text-shadow:0 1px 2px #174a2c}
+#hvGuildRoot .hv-guild-sheet button.act:disabled{filter:grayscale(.75);opacity:.78;cursor:default}
+#hvGuildRoot .hv-guild-sheet button.act.done:disabled{filter:none;opacity:.92}
+body.guild-hall-active #hvQaGrant{top:calc(8px + env(safe-area-inset-top))!important;bottom:auto!important;right:8px!important;transform:scale(.75);transform-origin:top right}
+@keyframes gsUp{from{transform:translateY(34px);opacity:.4}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){#hvGuildRoot .gs-panel{animation:none}}
+#hvGuildRoot .gs-hero{width:58%;margin:2px auto 4px}
+#hvGuildRoot .gs-hero .hv-gtile{pointer-events:none}
+</style>

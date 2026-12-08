@@ -9,7 +9,7 @@ import { patchTichDaoBattle } from '../scripts/tich-dao-runtime-v1.mjs';
 import { patchHongThuongBattle } from '../scripts/hong-thuong-runtime-v1.mjs';
 
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
-const patched = applyBattleFormationScale(read('battle.html') + '\n' + read('src/runtime/splus-battle-bridge.js'));
+const patched = applyBattleFormationScale(read('tests/fixtures/battle-pre-splus.html') + '\n' + read('src/runtime/splus-battle-bridge.js'));
 const start = patched.indexOf('const PORTRAIT_FORMATION=');
 const helpers = patched.slice(start, patched.indexOf('/* hv-battle-scale-helpers-end */', start));
 
@@ -72,7 +72,7 @@ for (const [slug, name, prefix] of [
 }
 
 test('legacy source dimensions remain the independent reference behind their asset contracts', () => {
-  const battle = read('battle.html'), thayMo = read('scripts/thay-mo-authored-production-v1.mjs');
+  const battle = read('tests/fixtures/battle-pre-splus.html'), thayMo = read('scripts/thay-mo-authored-production-v1.mjs');
   assert.match(battle, /const THAY_MO_IDLE_CELL_H = 264/);
   assert.match(thayMo, /drawH=348/);
   const profile = JSON.parse(read('assets/characters/thay-mo/presentation.json'));

@@ -2,6 +2,7 @@ import { cpSync, mkdirSync, rmSync, existsSync, copyFileSync, statSync, readFile
 import { join } from 'node:path';
 import { assembleLucAnhIdle } from './luc-anh-idle-asset.mjs';
 import { loadHeroPresentations } from './hero-presentation-registry.mjs';
+import { installFoldedFragment } from './folded-index-blocks.mjs';
 
 const root = process.cwd();
 // Validate new heroes and clip registration before producing any battle output.
@@ -55,58 +56,181 @@ buildOngPhoPngRecovery(out);
 // it verifies the inline core equals src/domain/combat/hon-viet-core.mjs and
 // stamps the block id. Do not edit rules inside battle.html; edit the module.
 await import('./skill-atlas-runtime-v1.mjs');
-await import('./combat-domain-3q-adapter-v1.mjs');
+// S6-coupled: combat-domain-3q-adapter-v1 output pre-applied to source battle.html +
+// index.html (probe-verified byte-exact). Owner file KEPT unimported: five tests
+// read/execute its source. Do not delete it.
 await import('./quest-system-3q-v1.mjs');
 await import('./m0-p0-runtime-repair-v1.mjs');
-await import('./summon-pool-guard-v1.mjs');
+// S6-coupled: summon-pool-guard-v1 folded — freeMarker guard pre-applied to source
+// index.html; the exact body block installs here as a committed fragment.
+installFoldedFragment(root, { fragment: 'summon-pool-guard-body.html', id: 'summon-pool-guard-v1', at: 'body' });
 // 2026-09-28 meta-roll RNG seeding (Chiêu Mộ tier + pick). Keep AFTER
 // summon-pool-guard (anchors on the live doSummon body). Do not edit index.html.
-await import('./meta-rng-seed-v1.mjs');
+// S6-coupled: meta-rng-seed-v1.mjs folded — site rewires pre-applied to source index.html;
+// body bootstrap committed as fragment and installed here. Owner file kept unimported
+// (tests read/execute it).
+installFoldedFragment(root, { fragment: 'meta-rng-seed-v1-body.html', id: 'hv-meta-rng-seed-v1', at: 'body' });
 // 2026-09-28 meta-roll RNG seeding v2 (festival/bbr/forge/loot). Keep AFTER v1.
-await import('./meta-rng-seed-v2.mjs');
-await import('./hero-roster-phase-a-v4.mjs');
-await import('./hero-detail-tabs.mjs');
-await import('./star-success-fx.mjs');
+// S6-coupled: meta-rng-seed-v2.mjs folded — site rewires pre-applied to source index.html;
+// body bootstrap committed as fragment and installed here. Owner file kept unimported
+// (tests read/execute it).
+installFoldedFragment(root, { fragment: 'meta-rng-seed-v2-body.html', id: 'hv-meta-rng-seed-v2', at: 'body' });
+// S6-coupled: hero-roster-phase-a-v4.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'hero-roster-phase-a-v4-head.html', id: 'hero-roster-phase-a-v4-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'hero-roster-phase-a-v4-body.html', id: 'hero-roster-state-v1-js', at: 'body' });
+// S6-coupled: hero-detail-tabs.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'hero-detail-tabs-head.html', id: 'hero-detail-tabs-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'hero-detail-tabs-body.html', id: 'hero-detail-tabs-js', at: 'body' });
+// S6-coupled: star-success-fx folded. Its exact injected output is committed as
+// src/ui/folded/star-success-fx-body.html. Install at the SAME chain position
+// (after hero-detail-tabs): earlier body owners (summon-pool-guard, meta-rng-seed
+// v1/v2, hero-roster-phase-a-v4, hero-detail-tabs) still append at the shared
+// </body>, so a source-inline marker would land before them and drift dist.
+{
+  const starIndexPath = join(out, 'index.html');
+  let starIndexHtml = readFileSync(starIndexPath, 'utf8');
+  if (starIndexHtml.includes('id="star-success-fx-js"')) throw new Error('Star success FX installed twice');
+  const starEnd = starIndexHtml.lastIndexOf('</body>');
+  if (starEnd < 0) throw new Error('body end missing');
+  const starFragment = readFileSync(join(root, 'src/ui/folded/star-success-fx-body.html'), 'utf8');
+  writeFileSync(starIndexPath, starIndexHtml.slice(0, starEnd) + starFragment + starIndexHtml.slice(starEnd));
+}
 await import('./runtime-mobile-render-sfx-v1.mjs');
 await import('./dinh-loi-retina-portrait-v1.mjs');
 await import('./skill-kit-runtime-v1.mjs');
 await import('./save-contract-v1.mjs');
 await import('./transaction-contract-v1.mjs');
+// S6-coupled: opening-loop-v1's module+exposedCore insertion retained as a tiny build step
+// here (anchors on the SAME 'function levelUpHero(' marker transaction-contract-v1 just used,
+// so it must run immediately after). All of opening-loop-v1's OTHER edits (battleMarker,
+// journey render hook, runtime <script>) are folded into source as part of the coupled
+// settlement-navigation/return-context/opening-loop group below.
+{
+  const indexPath = join(out, 'index.html');
+  let html = readFileSync(indexPath, 'utf8');
+  const heroMarker = 'function levelUpHero(';
+  if (html.split(heroMarker).length !== 2) throw new Error('Opening loop core: levelUpHero marker not found exactly once');
+  const openingCore = readFileSync(join(root, 'src/ui/folded/opening-loop-core-body.js'), 'utf8');
+  html = html.replace(heroMarker, openingCore + '\n' + heroMarker);
+  writeFileSync(indexPath, html);
+}
 await import('./afk-chest-runtime-v1.mjs');
+// S6-coupled: return-context-v1's showScreen-tail afterScreenChange append retained here
+// (afk-chest-runtime-v1 above mutates the same tail marker with onRoute(name); pre-applying
+// the append to source would steal afk-chest's unfolded anchor). All other return-context
+// edits (navTo, showScreen-head, renderHeroDetail) + its runtime <script>, plus the fully
+// coupled settlement-navigation-v1 + opening-loop-v1 group, are folded into source — see the
+// tombstone comment further below where their chain position used to be.
+{
+  const indexPath = join(out, 'index.html');
+  let html = readFileSync(indexPath, 'utf8');
+  const tailMarkers = [
+    'ST.screen=name; playBgm(desiredBgm(name)); window.HonVietCampaignScene?.onRoute(name); }',
+    'ST.screen=name; playBgm(desiredBgm(name)); }'
+  ];
+  const tail = tailMarkers.find(marker => html.split(marker).length === 2);
+  if (!tail) throw new Error('Return context tail hook: showScreen tail marker not found exactly once');
+  html = html.replace(tail, tail.slice(0, -2) + ' window.HonVietReturnContext?.afterScreenChange?.({name}); }');
+  writeFileSync(indexPath, html);
+}
 await import('./forge-item-assets-v1.mjs');
-await import('./settlement-navigation-v1.mjs');
-await import('./return-context-v1.mjs');
-await import('./opening-loop-v1.mjs');
+// S6-coupled: settlement-navigation-v1 + return-context-v1 + opening-loop-v1 folded into
+// source as one coupled group (opening-loop's battleMarker edit lands on settlement-nav's
+// rewritten applyLegacyMetaWinHooks body; return-context's navTo/showScreen-head/
+// renderHeroDetail edits pre-applied to index.html/battle.html). Their three runtime
+// <script> blocks are committed as one exact fragment (src/ui/folded/
+// settlement-return-opening-body.html) and installed here at the OLD chain position —
+// installing them in source's static </body> would have placed them AFTER later unfolded
+// body owners (afk-chest, forge-item-assets) instead of between forge-item-assets and
+// qa-full-access-v1, drifting dist. Verified byte-exact against a real build of the
+// original unfolded chain. Owner files kept unimported (tests read/execute them).
+installFoldedFragment(root, { fragment: 'settlement-return-opening-body.html', id: 'samkok-r08-settlement-navigation', at: 'body' });
 await import('./qa-full-access-v1.mjs');
-await import('./hub-dock-tray-v1.mjs');
-await import('./hub-responsive-visibility-v1.mjs');
-await import('./hub-icon-alpha-hotfix-v1.mjs');
-await import('./battle-responsive-luc-anh-audio-v1.mjs');
-await import('./battle-phase1-trace-v1.mjs');
+// S6-coupled: hub-dock-tray-v1 folded (static head append, no anchors, no test refs).
+installFoldedFragment(root, { fragment: 'hub-dock-tray-v1-head.html', id: 'hv-hub-dock-tray-v1', at: 'head' });
+// S6-coupled: hub-responsive-visibility-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'hub-responsive-visibility-v1-head.html', id: 'hv-hub-responsive-visibility-v3', at: 'head' });
+installFoldedFragment(root, { fragment: 'hub-responsive-visibility-v1-body.html', id: 'hv-hub-main-quest-removal-v2', at: 'body' });
+// S6-coupled: hub-icon-alpha-hotfix-v1 folded (static head append, no anchors, no test refs).
+installFoldedFragment(root, { fragment: 'hub-icon-alpha-hotfix-v1-head.html', id: 'hv-hub-icon-alpha-hotfix-v1', at: 'head' });
+// S6-coupled: battle-responsive-luc-anh-audio-v1 folded into source battle.html (pre-applied
+// before living-targets/healing in exact chain order; its ultimateVfx anchor lives inside
+// the block living-targets rewrites). No test refs; owner deleted.
+// S6-coupled: battle-phase1-trace-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source battle.html unchanged.
+installFoldedFragment(root, { file: 'battle.html', fragment: 'battle-phase1-trace-v1-head.html', id: 'hv-battle-phase1-trace', at: 'head' });
+// S6-coupled: splus-runtime-v1.mjs in-place edits pre-applied to source battle.html; head blocks
+// (splus42-runtime-v1 script+style, splus-skill-details link/script/style) committed as fragment
+// installed here at the old chain position. buildSplusRuntime retained for dist file-writes only
+// (skips HTML when head id present). Owner kept unimported-for-patch (tests execute patch fn).
+installFoldedFragment(root, { file: 'battle.html', fragment: 'splus-runtime-v1-head.html', id: 'splus42-runtime-v1', at: 'head' });
 const { buildSplusRuntime } = await import('./splus-runtime-v1.mjs');
 buildSplusRuntime(root);
 await import('./campaign-reference-flow-v1.mjs');
 await import('./campaign-fixed-slots-v1.mjs');
-await import('./account-gear-v1.mjs');
-await import('./tower-runtime-v1.mjs');
-await import('./expedition-runtime-v1.mjs');
-await import('./shop-runtime-v1.mjs');
+// S6-coupled: account-gear-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'account-gear-v1-head.html', id: 'hv-account-gear-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'account-gear-v1-body.html', id: 'hv-account-gear-js', at: 'body' });
+// S6-coupled: tower-runtime-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'tower-runtime-v1-head.html', id: 'hv-tower-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'tower-runtime-v1-body.html', id: 'hv-tower-js', at: 'body' });
+// S6-coupled: expedition-runtime-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'expedition-runtime-v1-head.html', id: 'hv-expedition-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'expedition-runtime-v1-body.html', id: 'hv-expedition-js', at: 'body' });
+// S6-coupled: shop-runtime-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'shop-runtime-v1-head.html', id: 'hv-shop-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'shop-runtime-v1-body.html', id: 'hv-shop-js', at: 'body' });
 await import('./summon-runtime-v1.mjs');
-await import('./arena-runtime-v1.mjs');
+// S6-coupled: arena-runtime-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'arena-runtime-v1-head.html', id: 'hv-arena-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'arena-runtime-v1-body.html', id: 'hv-arena-js', at: 'body' });
 await import('./hunt-runtime-v1.mjs');
-await import('./festival-runtime-v1.mjs');
+// S6-coupled: festival-runtime-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'festival-runtime-v1-head.html', id: 'hv-festival-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'festival-runtime-v1-body.html', id: 'hv-festival-js', at: 'body' });
 await import('./daily-runtime-v1.mjs');
-await import('./forge-hall-v1.mjs');
-await import('./preview-journey-unlock-v1.mjs');
+// S6-coupled: forge-hall-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'forge-hall-v1-head.html', id: 'hv-forge-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'forge-hall-v1-body.html', id: 'hv-forge-hall-js', at: 'body' });
+// S6-coupled: preview-journey-unlock-v1.mjs folded — exact injected output committed as fragment(s)
+// in src/ui/folded/ and installed here at the old chain position. Owner file kept
+// unimported (tests read/execute it); source index.html unchanged.
+installFoldedFragment(root, { fragment: 'preview-journey-unlock-v1-body.html', id: 'hv-preview-unlock-js', at: 'body' });
 await import('./lanes/tkt-0037-bag.mjs');
 await import('./lanes/tkt-0038-mail.mjs');
 await import('./lanes/tkt-0039-jobs.mjs');
 await import('./lanes/tkt-0040-guild.mjs');
 await import('./lanes/tkt-0041-friends.mjs');
 await import('./lanes/tkt-0042-chat.mjs');
-await import('./social-broadcast-v1.mjs');
-await import('./summon-reveal-v1.mjs');
-await import('./qa-grant-v1.mjs');
+// S6-coupled: social-broadcast-v1.mjs folded (static head+body appends (chat-channels + broadcast-marquee), no consumers).
+installFoldedFragment(root, { fragment: 'social-broadcast-v1-head.html', id: 'hv-chat-channels-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'social-broadcast-v1-body.html', id: 'hv-chat-channels-js', at: 'body' });
+// S6-coupled: summon-reveal-v1.mjs folded (static head+body appends; src/ui/summon-reveal.js kept (test reads it)).
+installFoldedFragment(root, { fragment: 'summon-reveal-v1-head.html', id: 'hv-summon-reveal-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'summon-reveal-v1-body.html', id: 'hv-summon-reveal-js', at: 'body' });
+// S6-coupled: qa-grant-v1.mjs folded (static body append, no consumers).
+installFoldedFragment(root, { fragment: 'qa-grant-v1-body.html', id: 'hv-qa-grant-js', at: 'body' });
 await import('./lanes/tkt-0043-clan.mjs');
 await import('./lanes/tkt-0044-vault.mjs');
 await import('./lanes/tkt-0046-tower.mjs');
@@ -160,7 +284,9 @@ await import('./lanes/tkt-0083-profile.mjs');
 // WAVE-S 2026-09-13 TKT-0108 An Bá Đạo lore — Chinh chiến sáu ấn. Keep AFTER profile.
 await import('./lanes/tkt-0108-lore.mjs');
 // 09/11 Chiến Dịch · Giang Hồ Đồ (Mẫu B). Keep AFTER lore.
-await import('./campaign-map-v1.mjs');
+// S6-coupled: campaign-map-v1.mjs folded (static head+body appends; runtime order after lore preserved).
+installFoldedFragment(root, { fragment: 'campaign-map-v1-head.html', id: 'hv-campmap-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'campaign-map-v1-body.html', id: 'hv-campmap-js', at: 'body' });
 
 // WAVE-S 2026-09-13 TKT-0109 Bách Bảo Rương Kiếm Thế. Keep AFTER lore.
 await import('./lanes/tkt-0109-bbr.mjs');
@@ -227,7 +353,8 @@ await import('./battle-formation-scale-v1.mjs');
 await import('./thay-mo-authored-production-v1.mjs');
 await import('./authored-vfx-clock-v1.mjs');
 await import('./legacy-authored-readiness-v1.mjs');
-await import('./combat-authored-qa-v1.mjs');
+// S6-coupled: combat-authored-qa-v1 folded into source battle.html (qaForceAuthoredAction
+// in the __HON_VIET__ API). Dist text unchanged.
 await import('./combat-authored-audio-sync-v1.mjs');
 // Keep visible authored bodies when atlas eviction temporarily interrupts idle/hit.
 const { patchBattleCharacterVisibility } = await import('./battle-character-visibility-v1.mjs');
@@ -242,39 +369,39 @@ installBattleFormationTargeting(root);
 // Looping bodies/shields must not compete with temporary action leases.
 const { installBattlePersistentPages } = await import('./battle-persistent-pages-v1.mjs');
 await installBattlePersistentPages(root);
-const { installBattleAiProgress } = await import('./battle-ai-progress-v1.mjs');
-installBattleAiProgress(root);
+// S6-coupled: battle-ai-progress-v1 + hv-qa-ulti-final-v1 folded together into
+// source battle.html (decideAi wrap + QA ulti intent). Their intermediate anchors
+// are gone from the chain; dist text unchanged. src/combat-domain/ai-intent.mjs kept.
 // Scheduler handoff pacing only; preserve all authored action clocks/recovery.
 const { installBattleTurnPacing } = await import('./battle-turn-pacing-v1.mjs');
 installBattleTurnPacing(root);
 // Every battlefield painter must stop after a defeated hero's fall ends.
 const { installBattleDefeatExit } = await import('./battle-defeat-exit-v1.mjs');
 installBattleDefeatExit(root);
-// QA only (qaBoss + qaUlti=1): boss co clip VFX luon tung tuyet ky.
-const { installHvQaUltiFinal } = await import('./hv-qa-ulti-final-v1.mjs');
-installHvQaUltiFinal(root);
 const { installBattleEnemyCellCleanup } = await import('./battle-enemy-cell-cleanup-v1.mjs');
 await installBattleEnemyCellCleanup(root);
 const { installRosterEnemiesSize } = await import('./roster-enemies-size-v1.mjs');
 await installRosterEnemiesSize(root);
-const { installBattleLivingTargets } = await import('./battle-living-targets-v1.mjs');
-installBattleLivingTargets(root);
+// S6-coupled: battle-living-targets-v1 folded into source battle.html (3q group). No test refs; owner deleted.
 const { installBattleSettlementConsistency } = await import('./battle-settlement-consistency-v1.mjs');
 installBattleSettlementConsistency(root);
 const { installCampaignChapterSettlement } = await import('./campaign-chapter-settlement-v1.mjs');
 installCampaignChapterSettlement(root);
 const { installLegacySkillMap } = await import('./legacy-skill-map-v1.mjs');
 installLegacySkillMap(root);
-const { installMixedCombatHealing } = await import('./mixed-combat-healing-v1.mjs');
-installMixedCombatHealing(root);
-const { installMixedStatusTick } = await import('./mixed-status-tick-v1.mjs');
-installMixedStatusTick(root);
-const { installMixedStatModifiers } = await import('./mixed-stat-modifiers-v1.mjs');
-installMixedStatModifiers(root);
-const { installLegacyHitDetail } = await import('./legacy-hit-detail-v1.mjs');
-installLegacyHitDetail(root);
-const { installMixedDamageSettlement } = await import('./mixed-damage-settlement-v1.mjs');
-installMixedDamageSettlement(root);
+// S6-coupled: mixed-combat-healing-v1 folded into source battle.html (3q group). No test refs; owner deleted.
+// S6-coupled: mixed-status-tick-v1.mjs folded into source battle.html (splus-unlocked mixed group,
+// pre-applied in chain order). Owner file kept unimported (tests read/execute it on dist);
+// tombstone preserves build-chain order assertions.
+// S6-coupled: mixed-stat-modifiers-v1.mjs folded into source battle.html (splus-unlocked mixed group,
+// pre-applied in chain order). Owner file kept unimported (tests read/execute it on dist);
+// tombstone preserves build-chain order assertions.
+// S6-coupled: legacy-hit-detail-v1.mjs folded into source battle.html (splus-unlocked mixed group,
+// pre-applied in chain order). Owner file kept unimported (tests read/execute it on dist);
+// tombstone preserves build-chain order assertions.
+// S6-coupled: mixed-damage-settlement-v1.mjs folded into source battle.html (splus-unlocked
+// mixed group; 11-patch composition pre-applied in chain order). Owner kept unimported (tests
+// import/execute its patch fns on dist + a pre-damage fixture); tombstone preserves chain order.
 const { installCompactDamageFloaters } = await import('./compact-damage-floaters-v1.mjs');
 installCompactDamageFloaters(root);
 const { installBattleVfxDirection } = await import('./battle-vfx-direction-v1.mjs');
@@ -377,7 +504,10 @@ const { installFoldedIndexBlocks } = await import('./folded-index-blocks.mjs');
 installFoldedIndexBlocks(root);
 
 // Owner 2026-11-11: Lo Ren mau A (anh gpt_image + thanh tien trinh ren).
-await import('./forge-skin-a-v1.mjs');
+// S6-coupled: forge-skin-a-v1 folded — forge-tabs / chat-ink / guild-ink / guild-sheet
+// blocks committed as fragments (src/ui source files kept for reference).
+installFoldedFragment(root, { fragment: 'forge-skin-a-v1-head.html', id: 'hv-forge-tabs-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'forge-skin-a-v1-body.html', id: 'hv-forge-tabs-js', at: 'body' });
 
 // Install after all custom renderer owners and their anchor-based patches.
 const { installCustomAlphaRuntime } = await import('./custom-alpha-runtime.mjs');

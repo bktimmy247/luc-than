@@ -3,7 +3,7 @@ import{patchSplusBattleHtml}from'../scripts/splus-runtime-v1.mjs';import{patchBe
 import{patchKyVanHost}from'../scripts/ky-van-runtime-v1.mjs';import{patchTieuPhongHost}from'../scripts/tieu-phong-runtime-v1.mjs';import{patchTichDaoHost}from'../scripts/tich-dao-runtime-v1.mjs';import{patchHongThuongHost}from'../scripts/hong-thuong-runtime-v1.mjs';import{patchCoNuongMainIndex}from'../scripts/co-nuong-main-integration.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),meta=JSON.parse(read('assets/characters/be-an/runtime-meta.json'));
 test('real base battle + S+ + Bé An installer parse and retain one scheduler',()=>{
- const base=patchSplusBattleHtml(read('battle.html')),s=patchBeAnBattle(base,read('src/runtime/be-an.js'),meta);
+ const base=patchSplusBattleHtml(read('tests/fixtures/battle-pre-splus.html')),s=patchBeAnBattle(base,read('src/runtime/be-an.js'),meta);
  for(const match of s.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
  assert.equal((s.match(/async function advanceTurn\(/g)||[]).length,1);assert.equal(patchBeAnBattle(s,'',meta),s);
  assert.match(s,/if\(isBeAn\(actor\)\)return performBeAnAction/);assert.match(s,/if\(isBeAn\(unit\)\)return drawBeAnHero/);

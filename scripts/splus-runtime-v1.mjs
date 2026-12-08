@@ -99,7 +99,7 @@ export function patchSplusBattleHtml(input) {
 }
 
 export function buildSplusRuntime(root=process.cwd()) {
-  const path=join(root,'dist','battle.html');writeFileSync(path,patchSplusBattleHtml(readFileSync(path,'utf8')));
+  const path=join(root,'dist','battle.html');const cur=readFileSync(path,'utf8');if(!cur.includes('id="splus42-runtime-v1"'))writeFileSync(path,patchSplusBattleHtml(cur));
   writeFileSync(join(root,'dist','splus42-catalog.json'),JSON.stringify({heroes:SPLUS_HEROES,extras:SPLUS_EXTRA_HEROES,icons:SPLUS_ICON_MANIFEST,...splusProfilePayload()}));
   for(const file of ['splus-skill-details.js','splus-skill-details.css','splus-encyclopedia.js'])writeFileSync(join(root,'dist',file),readFileSync(join(root,'src','ui',file)));
   console.log('SPLUS42: source factory, existing scheduler bridge, 42 HUD identities');

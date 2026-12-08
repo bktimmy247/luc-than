@@ -1,0 +1,518 @@
+<script id="hero-roster-state-v1-js">(()=>{
+// Source-normalized eye centre and cheek width, reviewed on the actual artwork.
+// These are landmarks, not independent per-hero display sizes.
+const ROSTER_PORTRAIT_STANDARD = Object.freeze({eyeX:50, eyeY:34, faceWidth:38});
+const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
+  'assets/characters/bach-dien/card.webp':[55,17,13], // Authored mask; do not paint eyes onto it.
+  'assets/characters/linh-dong/card.webp':[60,29,22],
+  'assets/characters/luc-anh/card.webp':[69,31,17],
+  'assets/characters/ong-pho/card.png':[71,35,23],
+  'assets/characters/ky-van/avatar.webp':[73,25,31],
+  'assets/characters/tieu-phong/avatar.webp':[71,26,29],
+  'assets/characters/hong-thuong/avatar.webp':[50,41,23],
+  'assets/characters/be-an/avatar.webp':[54,45,9], // Re-measured 2026-10-24 on the current 1056x672 avatar with a 1% grid: eye centre (54,45), cheek-to-cheek ~9%. The previous 23 made the card show her whole body tiny (owner: "từ bé An trở đi ảnh đại diện không đúng khuôn khổ").
+  'assets/characters/khaos/avatar.webp':[71,58,17], // Measured 2026-10-19 on 512px avatar: blindfold centre (364,298), cheek width ~86px. Authored blindfold; do not paint eyes.
+  'assets/characters/co-nuong/avatar.webp':[58,33,17],
+  'assets/characters/tich-dao/roster-open-eyes-*.webp':[50,27,22], // Re-measured 2026-11-28 on the Hồ Nương full-body idle (480x440 cell, figure spans 3-100% height): image top on the card top keeps the head and the whole upper body in frame.
+  'assets/heroes-concept/crops/duelist-00.png':[71,21,13],
+  'assets/heroes-concept/crops/guardian-00.png':[58,23,13],
+  'assets/heroes-concept/crops/healer-00.png':[59,19,12],
+  'assets/heroes-concept/crops/mystic-00.png':[59,22,11],
+  'assets/heroes-concept/crops/ranger-00.png':[60,24,12],
+  'assets/heroes-concept/crops/striker-00.png':[62,22,14],
+  // Pipeline portraits (idle frame 0, full body) measured 2026-10-24 on a 1% grid of the actual file. The hash in the
+  // file name changes on every re-pack while the frame geometry does not, so they are keyed by portrait-*.webp.
+  // Before re-using a value after a re-pack, check the silhouette bbox is unchanged (scripts/hero/portrait-grid.mjs).
+  'assets/characters/nyx/portrait-*.webp':[64,27,16], // Authored blindfold: centre of the band; do not paint eyes.
+  'assets/characters/bach-y-van-phong/portrait-*.webp':[50,22,9], // Authored blindfold: centre of the band; do not paint eyes.
+  'assets/characters/khaos/portrait-*.webp':[62,41,11], // Authored blindfold (same as avatar.webp rule).
+  'assets/characters/nguyet-diep/portrait-*.webp':[58,25,9],
+  'assets/characters/khiet-dan/portrait-*.webp':[53,25,11], // Face centre under the horned fur hat (measured on the packed portrait).
+  'assets/characters/kinh-ho-yeu/portrait-*.webp':[50,21,7],
+  'assets/characters/da-diep/portrait-*.webp':[51,27,9], // Measured 2026-12-02 on 1% grid: eyes centre, face ~9% wide.
+  'assets/characters/bach-nhan-dong-nhan/portrait-*.webp':[54,25,10], // Authored gold face shield; centre of the shield.
+  'assets/characters/dang-phat-yeu-co/portrait-*.webp':[47,35,6], // Eye centre of the vine-haired demon girl (profile, one eye visible).
+  'assets/characters/nam-doc-tieu-vu/portrait-*.webp':[46,33,8], // Eye centre of the mushroom-hat witch girl.
+  'assets/characters/ngu-cot-kiem-co/portrait-*.webp':[60,27,11], // Eye centre of the sword-maiden inside the water bubble.
+  'assets/characters/trung-co-dong-tu/portrait-*.webp':[49,30,12], // Eye centre of the horned boy with the drum.
+  'assets/characters/hoa-nghiet-nu/portrait-*.webp':[48,32,9], // Eye centre of the girl under the flower-mouth parasol.
+  'assets/characters/thiet-hac-dao-nhan/portrait-*.webp':[48,37,5], // Eye centre of the small old daoist between the crane wings (crane head is the prop).
+  'assets/characters/kim-o-chien-than/portrait-*.webp':[53,36,8], // Eye centre of the gold-armoured sun warrior (Opencv res10 face box x47.7-59.4 / y30.2-40.9).
+  'assets/characters/thiet-thi-ma-quan/portrait-*.webp':[66,27,9], // Authored iron helmet: centre of the glowing red visor eye; do not paint a face.
+  'assets/characters/thanh-de-xuan-than/portrait-*.webp':[56,25,6], // Eye centre of the spring goddess under the peach-blossom crown (OpenCV res10 face box x55-65 / y20-30, conf 1.00).
+  'assets/characters/hau-tho-dia-mau/portrait-*.webp':[53,25,10], // Eye centre on 3/4-right face, 5% grid; exclude crown.
+  'assets/characters/bach-ho-sat-than/portrait-*.webp':[57,23,6], // Eye centre from portrait grid (3/4 profile facing right; tiger-head helm above, ignore its eyes).
+  'assets/characters/nghiep-hoa-tu-la/portrait-*.webp':[53,33,6], // Eye centre of the front (middle) face of the three-faced asura (OpenCV res10 face box x51-60 / y29-37, conf 0.99).
+  'assets/characters/chu-tuoc-hoa-than/portrait-*.webp':[48,31,10], // Eye centre from portrait grid.
+  'assets/characters/kho-lau-cham-nu/portrait-*.webp':[28,37,16], // Closed-eye line from portrait grid.
+  'assets/characters/dinh-ba-hai-tac-cam/portrait-*.webp':[46,38,15], // Eye centre above the stitched mouth cloth.
+  'assets/characters/dao-ngau-tuong-quan/portrait-*.webp':[51,29,9], // Eye centre from portrait grid.
+  'assets/characters/chi-dien-hon-su/portrait-*.webp':[48,28,10], // Eye holes of the paper mask from portrait grid.
+  'assets/characters/hai-nhan-dong-tu/portrait-*.webp':[50,30,14], // Centre of the whirlpool face; no eyes painted.
+  'assets/characters/dang-lung-ngu-nu/portrait-*.webp':[51,30,9], // Eye centre from portrait grid.
+  'assets/characters/thach-dien-phat-tu/portrait-*.webp':[51,32,17], // Closed-eye line of the stone Buddha face from portrait grid.
+  'assets/characters/chuc-long-hoa-dong/portrait-*.webp':[57,27,10], // Eye centre (one eye winking) from portrait grid.
+  'assets/characters/huong-hoa-vo-dau-tang/portrait-*.webp':[51,14,17], // Headless monk: centre of the smoke mask eye band above the censer.
+  'assets/characters/sa-lau-lao-quy/portrait-*.webp':[59,20,10], // Eye centre of the old man (hourglass below is the prop).
+  'assets/characters/truc-nhan-vo-cot/portrait-*.webp':[49,23,11], // Eye centre on the bamboo head.
+  'assets/characters/ho-lo-thon-thien-dong/portrait-*.webp':[34,33,14], // Eye centre of the child beside the gourd (gourd is the prop, not the face).
+  'assets/characters/xich-nhat-dao-dong/portrait-*.webp':[50,34,12], // Eye centre below the sun mark.
+  'assets/characters/van-tuong-son-nhan/portrait-*.webp':[49,47,12], // Visible eye line from portrait grid.
+  'assets/characters/trieu-cot-ba-bong/portrait-*.webp':[52,19,10], // Eye centre from portrait grid.
+  'assets/characters/toan-ban-thuong-nhan/portrait-*.webp':[61,29,13], // Centre of authored smiling mask/eyes band.
+  'assets/characters/toa-lien-tu-nu/portrait-*.webp':[34,36,18], // Eye centre from portrait grid.
+  'assets/characters/thiet-phien-ke-nu/portrait-*.webp':[71,42,13], // Eye centre from portrait grid.
+  'assets/characters/thach-thai-mau/portrait-*.webp':[55,41,11], // Eye centre from portrait grid.
+  'assets/characters/tam-ti-lao-mau/portrait-*.webp':[52,23,11], // Eye centre from portrait grid.
+  'assets/characters/tam-lo-hong-nu/portrait-*.webp':[52,24,10], // Eye centre from portrait grid.
+  'assets/characters/qua-nhan-khong-mat/portrait-*.webp':[49,27,23], // Centre of featureless face-mask band; no eyes painted.
+  'assets/characters/mong-diep-lang/portrait-*.webp':[52,32,14], // Eye centre from portrait grid.
+  'assets/characters/mo-bia-kiem-khach/portrait-*.webp':[40,42,10], // Visible eye centre from portrait grid.
+  'assets/characters/khac-an-lao-tuong/portrait-*.webp':[45,42,19], // Eye centre/closed-eye line from portrait grid.
+  'assets/characters/cot-luan-thiet-nu/portrait-*.webp':[47,29,16], // Eye centre from portrait grid.
+  'assets/characters/bich-diep-thuyen-phu/portrait-*.webp':[66,27,15], // Eye centre from portrait grid.
+  'assets/characters/can-hon-phan-quan/portrait-*.webp':[49,34,17], // Eye centre from portrait grid.
+  'assets/characters/bich-diep-thuyen-phu/portrait-*.webp':[66,27,15], // Eye centre from authored portrait grid.
+  'assets/characters/tinh-mac/portrait-*.webp':[53,30,9], // Authored blindfold, 3/4 profile.
+  'assets/characters/lang-van/portrait-*.webp':[59,30,9],
+  'assets/characters/lang-tieu/portrait-*.webp':[59,29,11],
+  'assets/characters/lang-nguyet/portrait-*.webp':[57,31,10],
+  'assets/characters/tieu-linh/portrait-*.webp':[60,31,10],
+  'assets/characters/lang-chan/portrait-*.webp':[65,31,13],
+  'assets/characters/hoa-tinh-lan/portrait-*.webp':[50,28,15], // Eye centre from portrait grid.
+  'assets/characters/tho-a/portrait-*.webp':[60,33,10] // Eye centre from YuNet on the 1% portrait grid (lang-chan-calibrated).
+});
+
+// Exact path first, then the hash-agnostic portrait-*.webp key of the same hero folder.
+function rosterPortraitLandmark(source) {
+  if (!source) return null;
+  return ROSTER_PORTRAIT_LANDMARKS[source] ||
+    ROSTER_PORTRAIT_LANDMARKS[String(source).replace(/portrait-[0-9a-f]+\.webp$/, 'portrait-*.webp')] ||
+    ROSTER_PORTRAIT_LANDMARKS[String(source).replace(/-[0-9a-f]{8}\.webp$/, '-*.webp')] || null;
+}
+
+function rosterPortraitSource(id, source) {
+  return id === 'tich_dao' ? 'assets/characters/tich-dao/roster-open-eyes-a8bbd7d1.webp' : source;
+}
+
+function rosterPortraitStyle(source) {
+  const point = rosterPortraitLandmark(source);
+  // Keep unreviewed art visible without inventing a face position.
+  if (!point) return '';
+  const [x,y,width] = point;
+  return `--portrait-width:${100*ROSTER_PORTRAIT_STANDARD.faceWidth/width}%;--portrait-x:${-x}%;--portrait-y:${-y}%;`;
+}
+
+const ROSTER_PLAN_SCHEMA = 'hon-viet-roster-plan/v1';
+
+const ROSTER_RARITY_ORDER = Object.freeze(['ssr', 'sr', 'a', 'b']);
+
+const ROSTER_TARGET_COUNTS = Object.freeze({
+  ssr: 32,
+  sr: 16,
+  a: 16,
+  b: 8
+});
+
+const ROSTER_TARGET_TOTAL = Object.values(ROSTER_TARGET_COUNTS)
+  .reduce((sum, count) => sum + count, 0);
+
+function normalizedIds(ids) {
+  return [...new Set((Array.isArray(ids) ? ids : [])
+    .map(id => String(id ?? '').trim())
+    .filter(Boolean))];
+}
+
+function normalizedTargets(targetCounts) {
+  return Object.fromEntries(ROSTER_RARITY_ORDER.map(tier => {
+    const value = Number(targetCounts?.[tier]);
+    return [tier, Number.isInteger(value) && value >= 0
+      ? value : ROSTER_TARGET_COUNTS[tier]];
+  }));
+}
+
+function normalizeRarity(value) {
+  const rarity = String(value ?? '').trim().toLowerCase();
+  return ROSTER_RARITY_ORDER.includes(rarity) ? rarity : null;
+}
+
+// This is a data-readiness summary, not an asset-readiness claim.
+// Assetless planned heroes are intentionally absent until their data is authored.
+function summarizeRosterCapacity({
+  ids = [],
+  heroes = {},
+  targetCounts = ROSTER_TARGET_COUNTS
+} = {}) {
+  const targets = normalizedTargets(targetCounts);
+  const activeCounts = Object.fromEntries(
+    ROSTER_RARITY_ORDER.map(tier => [tier, 0])
+  );
+  const activeIds = [];
+  const unknownIds = [];
+  const invalidIds = [];
+
+  for (const id of normalizedIds(ids)) {
+    const hero = heroes?.[id];
+    if (!hero) {
+      unknownIds.push(id);
+      continue;
+    }
+    const rarity = normalizeRarity(hero.rarity);
+    if (!rarity) {
+      invalidIds.push(id);
+      continue;
+    }
+    activeIds.push(id);
+    activeCounts[rarity] += 1;
+  }
+
+  const remainingCounts = Object.fromEntries(
+    ROSTER_RARITY_ORDER.map(tier => [
+      tier, Math.max(0, targets[tier] - activeCounts[tier])
+    ])
+  );
+  const targetTotal = ROSTER_RARITY_ORDER
+    .reduce((sum, tier) => sum + targets[tier], 0);
+
+  return {
+    schema: ROSTER_PLAN_SCHEMA,
+    targetCounts: targets,
+    activeCounts,
+    remainingCounts,
+    targetTotal,
+    activeTotal: activeIds.length,
+    activeIds,
+    unknownIds,
+    invalidIds,
+    withinCapacity: ROSTER_RARITY_ORDER
+      .every(tier => activeCounts[tier] <= targets[tier])
+  };
+}
+
+function validateRosterCapacity({
+  ids = [],
+  heroes = {},
+  targetCounts = ROSTER_TARGET_COUNTS
+} = {}) {
+  const summary = summarizeRosterCapacity({ ids, heroes, targetCounts });
+  const errors = [];
+
+  for (const id of summary.unknownIds) {
+    errors.push({ code: 'UNKNOWN_HERO_ID', id });
+  }
+  for (const id of summary.invalidIds) {
+    errors.push({
+      code: 'INVALID_RARITY',
+      id,
+      rarity: heroes?.[id]?.rarity ?? null
+    });
+  }
+  for (const tier of ROSTER_RARITY_ORDER) {
+    if (summary.activeCounts[tier] > summary.targetCounts[tier]) {
+      errors.push({
+        code: 'RARITY_CAPACITY_EXCEEDED',
+        rarity: tier,
+        actual: summary.activeCounts[tier],
+        target: summary.targetCounts[tier]
+      });
+    }
+  }
+
+  return { ok: errors.length === 0, errors, summary };
+}
+
+
+
+const LINH_DONG_ROSTER_PREVIEW = Object.freeze({
+  id: 'linh_dong',
+  name: 'Linh Đồng',
+  shortName: 'Linh Đồng',
+  element: 'mong',
+  role: 'Pháp sư / Khống chế',
+  rarity: 'SSR',
+  owned: true,
+  level: 1,
+  stars: 1,
+  power: 0,
+  portrait: 'assets/characters/linh-dong/card.webp',
+  inSquad: false,
+  preview: true
+});
+
+const BACH_DIEN_ROSTER_PREVIEW = Object.freeze({
+  id: 'bach_dien',
+  name: 'Bạch Diện',
+  shortName: 'Bạch Diện',
+  element: 'soul',
+  role: 'Sát thủ phép',
+  rarity: 'S+',
+  owned: true,
+  level: 1,
+  stars: 1,
+  power: 0,
+  portrait: 'assets/characters/bach-dien/card.webp',
+  inSquad: false,
+  preview: true
+});
+
+function normalizeExtra(card, portraitFor) {
+  if (!card || !card.id) return null;
+  const portrait = card.portrait || (portraitFor ? portraitFor(card.id) : '');
+  return {
+    id: card.id,
+    name: card.name,
+    shortName: card.shortName || String(card.name || '').split(' — ')[0],
+    element: card.element,
+    role: card.role,
+    rarity: String(card.rarity || 'SSR').toUpperCase(),
+    owned: card.owned === true,
+    level: card.owned === true ? (card.level || 1) : null,
+    stars: card.owned === true ? (card.stars || 1) : 0,
+    power: card.owned === true ? (Number(card.power) || 0) : 0,
+    portrait,
+    inSquad: false,
+    preview: true
+  };
+}
+
+// A read model, not a second save. Every visible number comes from the player.
+function buildRosterView({ ids, heroes, player, powerFor, portraitFor,
+  element = 'all', scope = 'owned', sort = 'default', extras = [] }) {
+  const official = [...new Set(ids)].filter(id => heroes[id]);
+  const squad = new Set((player.squad || []).map(slot => slot && slot.id));
+  const cards = official.map(id => {
+    const hero = heroes[id], saved = player.heroes?.[id];
+    const owned = saved?.owned === true;
+    return { id, name: hero.name, shortName: hero.name.split(' — ')[0],
+      element: hero.he, role: hero.role, rarity: hero.rarity.toUpperCase(),
+      owned, level: owned ? (saved.level || 1) : null,
+      stars: owned ? (saved.stars || 1) : 0,
+      power: owned ? powerFor(id) : 0,
+      portrait: portraitFor(id), inSquad: owned && squad.has(id) };
+  });
+  const extraCards = (Array.isArray(extras) ? extras : [])
+    .map(card => normalizeExtra(card, portraitFor))
+    .filter(Boolean)
+    .filter(card => !official.includes(card.id));
+  const combined = extraCards.concat(cards);
+  const visible = combined.filter(card => (scope !== 'owned' || card.owned) &&
+    (element === 'all' || card.element === element));
+  if (sort === 'power') visible.sort((a, b) => b.power - a.power);
+  if (sort === 'level') visible.sort((a, b) => (b.level || 0) - (a.level || 0));
+  if (sort === 'name') visible.sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+  const catalog = summarizeRosterCapacity({ ids, heroes });
+  return { cards: visible, total: combined.length,
+    owned: combined.filter(card => card.owned).length,
+    squadPower: cards.filter(card => card.inSquad).reduce((sum, card) => sum + card.power, 0),
+    gold: player.gold, gems: player.gems, catalog };
+}
+
+// Installed once by the static build. Uses the existing shell router and art.
+(() => {
+  const state = { element: 'all', scope: 'owned', sort: 'default', query: '', scrollTop: 0, selectedId: null };
+  const screen = document.getElementById('heroesScreen');
+  const root = document.createElement('section');
+  root.id = 'hvHeroRosterV4';
+  root.dataset.rosterConcept = 'dark-hall';
+  root.setAttribute('aria-label', 'Danh sách tướng');
+  // Same paint surface as Trợ trận: body-level fixed overlay. Mounting inside
+  // #heroesScreen (a .wrap > .screen) lets iOS/Grok iframe clip the card grid
+  // to header height. Overflow auto + min-height on cards cannot collapse.
+  if (screen) screen.replaceChildren();
+  document.body.append(root);
+  root.hidden = ST.screen !== 'heroes';
+  root.classList.toggle('is-open', ST.screen === 'heroes');
+  const scrollSurface = () => root.querySelector('.v4-grid');
+  const rememberScroll = () => { state.scrollTop = scrollSurface()?.scrollTop || 0; };
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, ch =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  const number = value => Number(value || 0).toLocaleString('vi-VN');
+  // Clean-up for saves touched by the short-lived GRANT_NEW_HEROES (2026-10-24): it marked every DATA.heroes entry,
+  // legacy ones included, as owned + granted. Official heroes keep what they have; legacy ones go back to locked.
+  try {
+    const official = new Set(OFFICIAL_ROSTER_12_IDS);
+    let touched = false;
+    for (const [id, e] of Object.entries(P.heroes || {})) {
+      if (!e || e.granted !== true) continue;
+      if (!official.has(id)) e.owned = false;
+      delete e.granted; touched = true;
+    }
+    if (touched && typeof persist === 'function') persist();
+  } catch (_) { /* roster still renders */ }
+  const nav = [['hub', 'hub', 'Thành Chính'], ['heroes', 'heroes', 'Tướng'],
+    ['team', 'team', 'Trợ trận'], ['daily', 'daily', 'Lịch Luyện'], ['campaign', 'expedition', 'Chinh chiến']];
+
+  renderHeroes = function renderPlayerRoster() {
+    const view = buildRosterView({
+      // Owner 2026-10-24: the grid stopped at 24 cards. Show exactly the official roster (no legacy tail, no cap).
+      ids: [...new Set(['bach_dien', 'linh_dong', ...OFFICIAL_ROSTER_12_IDS])].filter(id => DATA.heroes[id] && !isRetiredHero(id)),
+      heroes: DATA.heroes, player: P,
+      powerFor: heroPower, portraitFor: id => rosterPortraitSource(id, portraitSrc(id, 'card')),
+      ...state, element: 'all' });
+    const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
+    const cards = view.cards.filter(card => normalize(card.name).includes(normalize(state.query)) &&
+      (state.element === 'all' || (HE[card.element]?.nm || card.element) === (HE[state.element]?.nm || state.element)));
+    root.innerHTML = `<header class="v4-top"><div class="v4-profile">
+      <button class="v4-avatar" data-roster-nav="hub" aria-label="Về Thành Chính">‹</button>
+      <div><div class="v4-name"><img src="assets/ui/an-ba-dao/logo-v1.webp" alt="An Bá Đạo"></div><div class="v4-sub">Bộ sưu tập tướng</div></div>
+      <div class="v4-res"><span aria-label="Vàng" data-roster-gold>🪙 ${number(view.gold)}</span>
+      <span aria-label="Ngọc" data-roster-gems>💎 ${number(view.gems)}</span></div></div>
+      <div class="v4-roster-heading"><h1>TƯỚNG</h1><span>${view.owned}/${view.total}</span></div>
+      <label class="v4-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Tìm kiếm tướng..." aria-label="Tìm kiếm tướng" value="${esc(state.query)}" data-roster-search></label>
+      <div class="v4-tabs" role="group" aria-label="Chế độ danh sách">
+      ${[['owned', 'Tướng'], ['all', 'Đồ Giám']].map(([key, label]) =>
+        `<button class="v4-tab ${state.scope === key ? 'active' : ''}" data-roster-scope="${key}" aria-pressed="${state.scope === key}">${label}</button>`).join('')}
+      <label class="v4-sort">Sắp xếp <select aria-label="Sắp xếp tướng" data-roster-sort>
+      ${[['default', 'Mặc định'], ['power', 'Lực chiến'], ['level', 'Cấp độ'], ['name', 'Tên']].map(([key, label]) =>
+        `<option value="${key}" ${state.sort === key ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div>
+      <div class="v4-filter" role="group" aria-label="Lọc hệ">
+      ${['all', 'hoa', 'kim', 'moc', 'thuy', 'tho'].map(key =>
+        `<button data-roster-element="${key}" class="${state.element === key ? 'active' : ''}" aria-label="${key === 'all' ? 'Tất cả hệ' : 'Hệ ' + HE[key].nm}" aria-pressed="${state.element === key}"><i>${key === 'all' ? '✦' : HE[key].ic}</i><small>${key === 'all' ? 'Tất cả' : HE[key].nm}</small></button>`).join('')}</div></header>
+      <div class="v4-grid" aria-label="Thẻ tướng">
+      ${cards.map(card => {
+        const grade = ({ SSR: 'S+', SS: 'S', S: 'S', A: 'A', B: 'B' }[card.rarity] || 'B');
+        const gradeFile = grade === 'S+' ? 'splus' : grade.toLowerCase();
+        const starN = Math.max(0, Math.min(5, card.stars || 0));
+        const stars = Array.from({ length: 5 }, (_, i) => '<i class="' + (i < starN ? 'on' : '') + '">★</i>').join('');
+        return `<button class="v4-card r-${grade === 'S+' ? 'splus' : grade.toLowerCase()} ${card.owned ? '' : 'is-locked'}" data-hero-id="${esc(card.id)}" aria-label="${esc(card.name)}${card.owned ? ', cấp ' + card.level + ', ' + card.stars + ' sao, lực chiến ' + card.power : ', chưa sở hữu'}">
+        <div class="v4-art"><img src="${esc(card.portrait)}" style="${rosterPortraitStyle(card.portrait)}" data-portrait-reviewed="${Boolean(rosterPortraitLandmark(card.portrait))}" alt="" loading="lazy" decoding="async"></div>
+        <div class="v4-grade">${esc(card.rarity)}</div><div class="v4-level">${card.owned ? 'Lv.' + card.level : '🔒'}</div>
+        <div class="v4-veil">
+          <div class="v4-element">${card.element === 'soul' ? '🎭' : (HE[card.element]?.ic || '')}</div>
+          <div class="v4-stars">${stars}</div>
+          <div class="v4-cardname" title="${esc(card.name)}">${esc(card.shortName)}</div>
+        </div></button>`;
+      }).join('')}
+      ${cards.length ? '' : '<p class="v4-empty" role="status">Chưa có tướng phù hợp với bộ lọc này.</p>'}</div>
+      <nav class="v4-dock" aria-label="Quản lý tướng">${[['roster','♟','Tướng'],['skills','⚔','Kỹ năng'],['equipment','♜','Trang bị'],['star','★','Thăng sao'],['details','▤','Chi tiết']].map(([target, icon, label]) =>
+        `<button data-roster-action="${target}" ${target === 'roster' ? 'aria-current="page"' : !state.selectedId ? 'disabled title="Chọn một tướng trước"' : ''}><i aria-hidden="true">${icon}</i>${label}</button>`).join('')}</nav>`;
+    root.dataset.rosterTargetTotal = String(view.catalog.targetTotal);
+    root.dataset.rosterActiveTotal = String(view.catalog.activeTotal);
+    root.dataset.rosterTargetCounts = JSON.stringify(view.catalog.targetCounts);
+    scrollSurface().scrollTop = state.scrollTop;
+  };
+
+  // Native click supports touch, mouse and keyboard without three command owners.
+  root.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || !root.contains(button)) return;
+    if (button.dataset.rosterNav) { navTo(button.dataset.rosterNav); return; }
+    if (button.dataset.rosterAction) {
+      const action = button.dataset.rosterAction;
+      if (action === 'roster' || !state.selectedId || !P.heroes[state.selectedId]?.owned) return;
+      rememberScroll(); renderHeroDetail(state.selectedId); showScreen('heroDetail');
+      const detail = document.getElementById('hvHeroDetailRoot');
+      const target = action === 'skills' ? detail?.querySelector('.hv-scene-skill') :
+        detail?.querySelectorAll('.vc-feature')[{equipment:0,star:1,details:2}[action]];
+      target?.click(); return;
+    }
+    if (button.dataset.rosterElement || button.dataset.rosterScope) {
+      if (button.dataset.rosterElement) state.element = button.dataset.rosterElement;
+      if (button.dataset.rosterScope) state.scope = button.dataset.rosterScope;
+      state.scrollTop = 0; renderHeroes(); return;
+    }
+    const id = button.dataset.heroId;
+    if (!DATA.heroes[id]) return;
+    if (isRetiredHero(id)) return;
+    if (!P.heroes[id]?.owned) { toast('Chưa sở hữu tướng này.'); return; }
+    state.selectedId = id; rememberScroll();
+    renderHeroDetail(id); showScreen('heroDetail');
+  });
+  root.addEventListener('change', event => {
+    if (!event.target.matches('[data-roster-sort]')) return;
+    state.sort = event.target.value; state.scrollTop = 0; renderHeroes();
+  });
+  root.addEventListener('input', event => {
+    if (!event.target.matches('[data-roster-search]')) return;
+    const position = event.target.selectionStart;
+    state.query = event.target.value; state.scrollTop = 0; renderHeroes();
+    const input = root.querySelector('[data-roster-search]');
+    input.focus({ preventScroll: true });
+    if (position != null) input.setSelectionRange(position, position);
+  });
+  root.addEventListener('scroll', () => { if (ST.screen === 'heroes') rememberScroll(); }, { capture: true, passive: true });
+
+  // Keep one route owner. Overlay visibility follows the heroes route.
+  const baseShowScreen = showScreen;
+  showScreen = function showScreenWithRosterState(name) {
+    const fromDetail = ST.screen === 'heroDetail';
+    if (ST.screen === 'heroes') rememberScroll();
+    if (name !== 'heroDetail' && typeof _lucDetailRaf !== 'undefined') {
+      cancelAnimationFrame(_lucDetailRaf); _lucDetailRaf = 0;
+    }
+    baseShowScreen(name);
+    root.hidden = ST.screen !== 'heroes';
+    root.classList.toggle('is-open', ST.screen === 'heroes');
+    document.body.classList.toggle('hero-roster-active', ST.screen === 'heroes');
+    if (name === 'heroes') {
+      if (scrollSurface()) scrollSurface().scrollTop = state.scrollTop;
+      if (fromDetail && state.selectedId) {
+        root.querySelector(`[data-hero-id="${state.selectedId}"]`)?.focus({ preventScroll: true });
+      }
+    }
+  };
+
+  const baseRefresh = refreshResbar;
+  refreshResbar = function refreshRosterResources() {
+    baseRefresh();
+    if (ST.screen !== 'heroes') return;
+    const gold = root.querySelector('[data-roster-gold]'), gems = root.querySelector('[data-roster-gems]');
+    if (gold) gold.textContent = '🪙 ' + number(P.gold);
+    if (gems) gems.textContent = '💎 ' + number(P.gems);
+  };
+
+  // Upgrade buttons used to redraw the entire detail on each click, restarting
+  // Lục Ảnh's idle loop. Move the existing canvas into the refreshed detail.
+  const baseDetail = renderHeroDetail;
+  renderHeroDetail = function renderDetailWithoutIdleRestart(id) {
+    if (isRetiredHero(id)) { navTo('heroes'); return; }
+    const canvas = ST.screen === 'heroDetail' && ST._heroDetailId === id
+      ? (document.getElementById('lucAnhDetailIdle') || document.getElementById('linhDongDetailIdle') || document.getElementById('bachDienDetailIdle') || document.getElementById('kyVanDetailIdle') || document.getElementById('tieuPhongDetailIdle')) : null;
+    const raf = canvas ? _lucDetailRaf : 0;
+    const startLucIdle = startLucAnhDetailIdle;
+    const startLinhIdle = typeof startLinhDongDetailIdle === 'function' ? startLinhDongDetailIdle : null;
+    const startBachIdle = typeof startBachDienDetailIdle === 'function' ? startBachDienDetailIdle : null;
+    const startKyIdle = typeof startKyVanDetailIdle === 'function' ? startKyVanDetailIdle : null;
+    const startFanIdle = typeof startTieuPhongDetailIdle === 'function' ? startTieuPhongDetailIdle : null;
+    if (canvas) {
+      startLucAnhDetailIdle = () => {};
+      if (startLinhIdle) startLinhDongDetailIdle = () => {};
+      if (startBachIdle) startBachDienDetailIdle = () => {};
+      if (startKyIdle) startKyVanDetailIdle = () => {};
+      if (startFanIdle) startTieuPhongDetailIdle = () => {};
+    }
+    try { baseDetail(id); }
+    finally {
+      startLucAnhDetailIdle = startLucIdle;
+      if (startLinhIdle) startLinhDongDetailIdle = startLinhIdle;
+      if (startBachIdle) startBachDienDetailIdle = startBachIdle;
+      if (startKyIdle) startKyVanDetailIdle = startKyIdle;
+      if (startFanIdle) startTieuPhongDetailIdle = startFanIdle;
+    }
+    if (canvas) {
+      const next = document.getElementById(canvas.id);
+      if (next) next.replaceWith(canvas);
+      _lucDetailRaf = raf;
+    }
+  };
+
+  // Make the authored back control keyboard-accessible without adding another
+  // pointer/touch handler or shadow route.
+  const oldBack = document.querySelector('#heroDetailScreen [data-nav="heroes"]');
+  if (oldBack) {
+    const back = document.createElement('button');
+    back.type = 'button'; back.className = oldBack.className; back.textContent = '‹';
+    back.dataset.nav = 'heroes'; back.setAttribute('aria-label', 'Quay lại danh sách tướng');
+    back.addEventListener('click', () => navTo('heroes')); oldBack.replaceWith(back);
+  }
+  document.body.classList.toggle('hero-roster-active', ST.screen === 'heroes');
+  root.classList.toggle('is-open', ST.screen === 'heroes');
+  if (ST.screen === 'heroes') renderHeroes();
+})();
+
+
+
+
+
+
+})();</script>

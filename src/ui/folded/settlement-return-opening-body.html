@@ -1,0 +1,216 @@
+<script id="samkok-r08-settlement-navigation">
+(()=>{
+  "use strict";
+  const SCHEMA="hon-viet-battle/v1";
+  const TYPES=new Set(["battle-ready","battle-result","battle-nav","battle-abort","battle-preset-save","battle-preset-apply","battle-tactics-change","battle-build-change","battle-roster-change"]);
+  const sequenceBySession=new Map();
+  const status={phase:"idle",activeSessionId:null,lastSequence:0,lastType:null,blocked:0,settlementKey:null};
+  const frameFor=()=>document.getElementById("hvBattleFrame");
+  const sameFrame=event=>{const frame=frameFor();return Boolean(frame&&event.source===frame.contentWindow);};
+  const blocked=(event,code)=>{event.stopImmediatePropagation();status.blocked+=1;status.lastType=code;};
+  window.addEventListener("message",(event)=>{
+    const message=event.data;
+    if(!message||message.source!=="hon-viet-battle"||!sameFrame(event))return;
+    if(event.origin!==location.origin||message.origin!==location.origin||message.schema!==SCHEMA||message.schemaVersion!==1){blocked(event,"invalid-protocol");return;}
+    if(!TYPES.has(message.type)){blocked(event,"invalid-type");return;}
+    const sessionId=String(message.payload?.sessionId||"");
+    const sequence=Number(message.sequence);
+    if(!sessionId||!Number.isInteger(sequence)||sequence<1){blocked(event,"invalid-sequence");return;}
+    const last=sequenceBySession.get(sessionId)||0;
+    if(sequence<=last){blocked(event,"duplicate-sequence");return;}
+    if(message.type!=="battle-ready"&&status.activeSessionId&&sessionId!==status.activeSessionId){blocked(event,"stale-session");return;}
+    if(message.type==="battle-result"&&typeof window.HonVietMetaBridge?.isActive==="function"&&!window.HonVietMetaBridge.isActive()){blocked(event,"inactive-session");return;}
+    sequenceBySession.set(sessionId,sequence);
+    if(sequenceBySession.size>20) sequenceBySession.delete(sequenceBySession.keys().next().value);
+    if(message.type==="battle-ready"){status.phase="running";status.activeSessionId=sessionId;status.lastSequence=sequence;status.lastType=message.type;return;}
+    if(message.type==="battle-result"){
+      if(status.activeSessionId!==sessionId||status.phase==="settling"||status.phase==="settled"){blocked(event,"duplicate-result");return;}
+      status.phase="settling";status.settlementKey=sessionId+":"+sequence;status.lastSequence=sequence;status.lastType=message.type;return;
+    }
+    status.lastSequence=sequence;status.lastType=message.type;
+  },true);
+  window.addEventListener("message",(event)=>{
+    const message=event.data;
+    if(message?.source!=="hon-viet-battle"||message.type!=="battle-result"||!sameFrame(event))return;
+    if(status.settlementKey===String(message.payload?.sessionId||"")+":"+Number(message.sequence)){
+      status.phase="settled";status.lastType=message.type;status.settledAt=Date.now();
+    }
+  });
+  window.HonVietSettlementController=Object.freeze({state:()=>({...status})});
+})();
+</script>
+<script id="samkok-r04-return-context">
+(()=>{
+  "use strict";
+  const SCHEMA="hon-viet-return-context/v1";
+  const VERSION=1;
+  const STORAGE_KEY="hon-viet:return-context:v1";
+  const SCREEN=/^[A-Za-z][A-Za-z0-9._-]{0,63}$/;
+  const TOKEN=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/;
+  const ID=/^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/;
+  const AVAILABLE=new Set(["hub","journey","campaign","expedition","team","heroes","heroDetail","daily","summon","tower","jobs","shop","arena","hunt","festival","forge","bag","mail","chat","guild","clan","friends","net","vault","story","battle","end"]);
+  const readRevision=()=>Number.isSafeInteger(P?.revision)&&P.revision>=0?P.revision:0;
+  const clone=value=>JSON.parse(JSON.stringify(value));
+  const isRecord=value=>Boolean(value)&&typeof value==="object"&&!Array.isArray(value);
+  const token=(value,pattern=TOKEN)=>{
+    if(value===undefined||value===null||value==="")return null;
+    const result=String(value).trim();
+    return pattern.test(result)?result:undefined;
+  };
+  const normalize=input=>{
+    if(!isRecord(input)||(input.schema&&input.schema!==SCHEMA))return null;
+    const route=input.sourceRoute||input.route;
+    if(!isRecord(route))return null;
+    const screen=String(route.screen||"").trim();
+    if(!SCREEN.test(screen))return null;
+    const params=route.params===undefined?{}:route.params;
+    if(!isRecord(params))return null;
+    const mode=token(input.mode),encounterId=token(input.encounterId,ID),heroId=token(input.heroId,ID),tab=token(input.tab),filter=token(input.filter);
+    const scroll=input.scroll==null?{x:0,y:0}:input.scroll;
+    if(!isRecord(scroll))return null;
+    const x=Number(scroll.x||0),y=Number(scroll.y||0);
+    const draftRevision=Number(input.draftRevision??input.revision??0);
+    const capturedAt=Number(input.capturedAt||Date.now());
+    if(mode===undefined||encounterId===undefined||heroId===undefined||tab===undefined||filter===undefined||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||!Number.isSafeInteger(draftRevision)||draftRevision<0||!Number.isFinite(capturedAt)||capturedAt<0)return null;
+    return {schema:SCHEMA,schemaVersion:VERSION,sourceRoute:{screen,params:clone(params)},mode,encounterId,heroId,tab,filter,scroll:{x:Math.min(100000000,Math.round(x)),y:Math.min(100000000,Math.round(y))},draftRevision,capturedAt};
+  };
+  const read=()=>{try{const raw=sessionStorage.getItem(STORAGE_KEY);return raw?normalize(JSON.parse(raw)):null;}catch(_){return null;}};
+  const write=value=>{try{if(value)sessionStorage.setItem(STORAGE_KEY,JSON.stringify(value));else sessionStorage.removeItem(STORAGE_KEY);}catch(_){}};
+  let context=read();
+  const clear=()=>{context=null;write(null);return null;};
+  const capture=input=>{
+    const next=normalize(input);
+    if(!next)return {ok:false,code:"INVALID_RETURN_CONTEXT"};
+    context=next;write(context);return {ok:true,context:clone(context)};
+  };
+  const resolve=({availableScreens=AVAILABLE,currentRevision}={})=>{
+    const next=normalize(context);
+    const fallback="hub";
+    if(!next)return {ok:false,code:"INVALID_RETURN_CONTEXT",target:fallback};
+    const screens=new Set([...availableScreens].map(String));
+    const target=next.sourceRoute.screen;
+    if(!screens.has(target))return {ok:false,code:"RETURN_SOURCE_UNAVAILABLE",target:fallback,sourceRoute:next.sourceRoute};
+    if(currentRevision!==undefined&&currentRevision!==null){
+      const revision=Number(currentRevision);
+      if(!Number.isSafeInteger(revision)||revision<0)return {ok:false,code:"INVALID_RETURN_REVISION",target:fallback};
+      if(next.draftRevision>revision)return {ok:false,code:"RETURN_REVISION_AHEAD",target:fallback,sourceRoute:next.sourceRoute};
+    }
+    return {ok:true,target,sourceRoute:next.sourceRoute,context:clone(next)};
+  };
+  const readScroll=screen=>{
+    const root=document.getElementById(screen+"Screen");
+    const scroller=root?.querySelector?.(".scroll,[data-scroll-owner]")||root;
+    return {x:Math.max(0,Math.round(scroller?.scrollLeft||0)),y:Math.max(0,Math.round(scroller?.scrollTop||0))};
+  };
+  const restoreScroll=next=>{
+    const root=document.getElementById(next.sourceRoute.screen+"Screen");
+    const scroller=root?.querySelector?.(".scroll,[data-scroll-owner]")||root;
+    if(!scroller)return;
+    if(typeof scroller.scrollTo==='function')scroller.scrollTo({left:next.scroll.x,top:next.scroll.y,behavior:"auto"});
+    else{scroller.scrollLeft=next.scroll.x;scroller.scrollTop=next.scroll.y;}
+  };
+  const enterHeroDetail=({entering,from,mode,encounterId,heroId,filter}={})=>{
+    if(!entering)return {ok:true,duplicate:true,context:context?clone(context):null};
+    // Owner 2026-10-29: swiping to another hero re-enters renderHeroDetail while the screen is
+    // already heroDetail. Keep the ORIGINAL return target instead of overwriting it with
+    // "heroDetail", otherwise the back button navigates to itself and never leaves the detail.
+    if(String(from||"")==="heroDetail"&&context&&context.sourceRoute.screen!=="heroDetail")
+      return {ok:true,duplicate:true,context:clone(context)};
+    const sourceScreen=SCREEN.test(String(from||""))&&String(from)!=="heroDetail"?String(from):"hub";
+    return capture({sourceRoute:{screen:sourceScreen,params:encounterId?{encounterId}:{}},mode,encounterId,heroId,tab:"overview",filter:filter||"all",scroll:readScroll(sourceScreen),draftRevision:readRevision()});
+  };
+  const beforeNavigate=({from,name}={})=>{
+    if(from!=="heroDetail"||name!=="heroes"||!context)return null;
+    const result=resolve({currentRevision:readRevision()});
+    if(!result.ok){clear();return {target:result.target,reason:result.code};}
+    return {target:result.target,restored:result.context};
+  };
+  const beforeScreenChange=()=>null;
+  const afterScreenChange=({name}={})=>{
+    if(!context||name==="heroDetail")return null;
+    const result=resolve({currentRevision:readRevision()});
+    if(!result.ok||name!==result.target){clear();return null;}
+    const next=result.context;
+    requestAnimationFrame(()=>restoreScroll(next));
+    clear();
+    return next;
+  };
+  window.HonVietReturnContext=Object.freeze({schema:SCHEMA,schemaVersion:VERSION,capture,resolve,clear,enterHeroDetail,beforeNavigate,beforeScreenChange,afterScreenChange,snapshot:()=>context?clone(context):null});
+})();
+</script>
+<script id="samkok-r10-opening-loop">
+(()=>{
+  "use strict";
+  const core=window.HonVietOpeningLoopCore;
+  if(!core){window.__hvOpeningLoopError="CORE_MISSING";return;}
+  const DEFINITIONS=Object.freeze([
+    {id:"opening.campaign.stage-1",label:"Vượt ải đầu Chương 1",description:"Đánh xuyên Chương 1 bằng route chiến dịch hiện tại.",eventId:"campaign.win",target:1,route:{screen:"campaign",anchorId:"chapter-0-stage-1"},next:"opening.campaign.stage-2"},
+    {id:"opening.campaign.stage-2",label:"Hoàn tất ải boss Chương 1",description:"Giữ auto-chain tới trận kết chương.",eventId:"campaign.win",target:1,prerequisite:["opening.campaign.stage-1"],route:{screen:"campaign",anchorId:"chapter-0-stage-2"},next:"opening.formation"},
+    {id:"opening.formation",label:"Lưu đội hình 6 tướng",description:"Xếp đội và lưu snapshot đội hình trước khi nuôi tiếp.",eventId:"formation.save",target:1,prerequisite:["opening.campaign.stage-2"],route:{screen:"team",anchorId:"starter-formation"},next:"opening.hero.upgrade"},
+    {id:"opening.hero.upgrade",label:"Nâng một tướng",description:"Dùng lệnh nâng cấp hiện có; không phát sinh seed hay giá trị mới.",eventId:"hero.upgrade",target:1,prerequisite:["opening.formation"],route:{screen:"heroes",anchorId:"starter-upgrade"},next:"opening.hero.equip"},
+    {id:"opening.hero.equip",label:"Mặc một trang bị",description:"Mặc một món từ kho hiện tại rồi kết thúc lát cắt.",eventId:"hero.equip",target:1,prerequisite:["opening.hero.upgrade"],route:{screen:"forge",anchorId:"starter-equipment"},next:null,terminal:true}
+  ]);
+  const GRAPH=core.validateOpeningGraph({entryId:"opening.campaign.stage-1",steps:DEFINITIONS});
+  if(!GRAPH.ok){window.__hvOpeningLoopError=GRAPH.code;return;}
+  const safeScreens=new Set(["campaign","team","heroes","forge","hub","summon"]);
+  const ensureState=(profile=P)=>{
+    if(!profile)return null;
+    if(!profile.openingLoop){
+      const created=core.createOpeningLoopState({entryId:GRAPH.entryId,steps:DEFINITIONS});
+      if(!created.ok){window.__hvOpeningLoopError=created.code;return null;}
+      profile.openingLoop=created.state;
+    }
+    const check=core.validateOpeningResume(profile.openingLoop,{entryId:GRAPH.entryId,steps:DEFINITIONS});
+    if(!check.ok){window.__hvOpeningLoopError=check.code;return null;}
+    return profile.openingLoop;
+  };
+  const applyToState=(profile,eventId,detail={})=>{
+    const state=ensureState(profile);
+    if(!state)return {ok:false,code:window.__hvOpeningLoopError||"OPENING_STATE_UNAVAILABLE"};
+    const result=core.advanceOpeningLoop(state,{entryId:GRAPH.entryId,steps:DEFINITIONS},{...detail,eventId});
+    if(result.ok&&!result.duplicate)profile.openingLoop=result.state;
+    return result;
+  };
+  const saveState=(state,previous)=>{
+    P.openingLoop=state;
+    const saved=typeof persist==="function"?persist():false;
+    if(saved)return {ok:true};
+    P.openingLoop=previous;
+    return {ok:false,code:"SAVE_WRITE_FAILED",message:"Không thể lưu opening loop."};
+  };
+  const record=(eventId,detail={})=>{
+    const state=ensureState();
+    if(!state)return {ok:false,code:window.__hvOpeningLoopError||"OPENING_STATE_UNAVAILABLE"};
+    const result=core.advanceOpeningLoop(state,{entryId:GRAPH.entryId,steps:DEFINITIONS},{...detail,eventId});
+    if(!result.ok||result.duplicate)return result;
+    const saved=saveState(result.state,state);
+    return saved.ok?result:saved;
+  };
+  const view=()=>{
+    const state=ensureState();
+    return state?core.getOpeningLoopView(state,{entryId:GRAPH.entryId,steps:DEFINITIONS}):{ok:false,code:window.__hvOpeningLoopError||"OPENING_STATE_UNAVAILABLE"};
+  };
+  const go=(stepId)=>{
+    const current=view();
+    if(!current.ok)return current;
+    const wanted=stepId?DEFINITIONS.find(step=>step.id===stepId):current.current;
+    if(!wanted)return {ok:false,code:"UNKNOWN_OPENING_ROUTE"};
+    if(!safeScreens.has(wanted.route.screen))return {ok:false,code:"UNSAFE_OPENING_ROUTE"};
+    if(typeof navTo!=="function")return {ok:false,code:"NAVIGATION_UNAVAILABLE"};
+    navTo(wanted.route.screen);
+    return {ok:true,screen:wanted.route.screen,anchorId:wanted.route.anchorId||null,stepId:wanted.id};
+  };
+  const renderJourney=(root)=>{
+    if(!root||root.querySelector("[data-hv-opening-loop]"))return;
+    const current=view();
+    if(!current.ok)return;
+    const step=current.current;
+    const status=current.status==="terminal"?"Đã hoàn tất":step?(step.label+" · "+current.currentProgress+"/"+step.target):"Đã dừng";
+    const button=step&&current.canResume?("<button class=\"btn sm\" data-hv-opening-go=\""+step.id+"\">Đến ngay</button>"):"";
+    root.insertAdjacentHTML("beforeend","<div class=\"section\" data-hv-opening-loop><h3>🌙 Vòng mở đầu Hồn Việt</h3><div style=\"font-size:13px;line-height:1.6;color:#c5cee9\"><b>"+status+"</b><br><span style=\"color:#8b95bd\">Hoàn thành từng bước để sẵn sàng cho những trận tiếp theo.</span></div><div style=\"margin-top:10px\">"+button+"</div></div>");
+    const goButton=root.querySelector("[data-hv-opening-go]");
+    if(goButton)goButton.addEventListener("click",()=>go(goButton.dataset.hvOpeningGo));
+  };
+  window.HonVietOpeningLoop=Object.freeze({definitions:DEFINITIONS,view,record,applyToState,go,renderJourney});
+})();
+</script>

@@ -7,7 +7,7 @@ import { SPLUS_HEROES } from '../src/domain/hero/splus-catalog.mjs';
 import { createSplusCombat } from '../src/domain/combat/splus-mechanics.mjs';
 
 test('Source runtime patch compiles and does not duplicate scheduler',()=>{
-  const raw=readFileSync(new URL('../battle.html',import.meta.url),'utf8'),html=patchSplusBattleHtml(raw);
+  const raw=readFileSync(new URL('./fixtures/battle-pre-splus.html',import.meta.url),'utf8'),html=patchSplusBattleHtml(raw);
   for(const match of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
   assert.equal((html.match(/requestAnimationFrame\(render\)/g)||[]).length,(raw.match(/requestAnimationFrame\(render\)/g)||[]).length);
   assert.throws(()=>patchSplusBattleHtml(html),/SPLUS_ALREADY_PATCHED/);
@@ -22,7 +22,7 @@ test('Dream fixture reserves frontline for Thạch Huyễn before support overfl
   assert.equal(f.heroes.find(u=>u.sourceId==='hero_splus_cuu_trieu').slot,4);
 });
 test('Bundled browser factory has the same damage/status/rage results as source',()=>{
-  const html=patchSplusBattleHtml(readFileSync(new URL('../battle.html',import.meta.url),'utf8'));
+  const html=patchSplusBattleHtml(readFileSync(new URL('./fixtures/battle-pre-splus.html',import.meta.url),'utf8'));
   const script=html.match(/<script id="splus42-runtime-v1">([\s\S]*?)<\/script>/)[1],context=vm.createContext({});vm.runInContext(script,context);
   const fixture=createSplusFixture(SPLUS_HEROES,'hero_splus_mang_xa');
   const options={units:fixture.heroes.map(h=>({...h,maxHp:h.hp})),rng:()=>0.45};
@@ -31,7 +31,7 @@ test('Bundled browser factory has the same damage/status/rage results as source'
 
 
 test('mixed roster routes only S+ owned actors through S+ action resolver',()=>{
-  const raw=readFileSync(new URL('../battle.html',import.meta.url),'utf8');
+  const raw=readFileSync(new URL('./fixtures/battle-pre-splus.html',import.meta.url),'utf8');
   const html=patchSplusBattleHtml(raw);
   assert.match(html,/if\(actor\?\.kitVersion==='splus42-v2'&&splusCombat\(\)\)\{/);
   assert.doesNotMatch(html,/async function performAction\(actor, action, target\) \{\n\s*if\(splusCombat\(\)\)\{/);

@@ -30,7 +30,7 @@ test('zero damage, healing, session cancellation and reset do not invent or leak
   c.resetActionDamageTotal();assert.equal(c.dom.actionTotal.hidden,true);assert.equal(timers.size,0);
 });
 test('real legacy + S+ owner source composes with both recovery hooks and parses',()=>{
-  const base=read('battle.html').replace('  function showActionTotal(damage, healing) {',read('src/runtime/splus-battle-bridge.js')+'\n  function showActionTotal(damage, healing) {');
+  const base=read('tests/fixtures/battle-pre-splus.html').replace('  function showActionTotal(damage, healing) {',read('src/runtime/splus-battle-bridge.js')+'\n  function showActionTotal(damage, healing) {');
   const patched=patchActionDamageTotal(base,runtime,read('src/ui/action-damage-total.css'));
   assert.equal(patchActionDamageTotal(patched,runtime,''),patched);
   assert.equal(patched.split('finishActionDamageTotal(actionDamageBefore);').length-1,2);

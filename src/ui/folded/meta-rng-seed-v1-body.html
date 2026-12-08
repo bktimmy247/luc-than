@@ -1,0 +1,37 @@
+<script id="hv-meta-rng-seed-v1">
+(() => {
+  "use strict";
+  if (window.__HV_META_RNG_V1) return;
+  const RING_KEY = 'hv_pull_seeds_v1', RING_MAX = 20;
+  const readRing = () => { try { const v = JSON.parse(localStorage.getItem(RING_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const writeRing = (ring) => { try { localStorage.setItem(RING_KEY, JSON.stringify(ring.slice(-RING_MAX))); } catch {} };
+  let state = 0, cursor = 0, pullId = null;
+  const mulberry32 = (a) => () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  let stream = null;
+  window.__HV_META_RNG_V1 = Object.freeze({
+    beginPull(player, n, free) {
+      let entropy;
+      try { entropy = crypto.getRandomValues(new Uint32Array(1))[0]; } catch { entropy = (Math.random() * 4294967296) >>> 0; }
+      pullId = 'pull-' + Date.now().toString(36) + '-' + entropy.toString(36);
+      state = entropy >>> 0; cursor = 0; stream = mulberry32(state);
+      const ring = readRing();
+      ring.push({ id: pullId, seed: state, n: n || 1, free: !!free, at: Date.now(), pity: (player && player.pity) || 0 });
+      writeRing(ring);
+      return pullId;
+    },
+    random(site) {
+      if (!stream) return Math.random();
+      cursor += 1;
+      return stream();
+    },
+    cursor() { return cursor; },
+    pullId() { return pullId; },
+    lastPulls: readRing
+  });
+})();
+</script>

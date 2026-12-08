@@ -1,0 +1,232 @@
+<style id="hv-summon-reveal-css">/* Owner 2026-11-04: man Goi Mong = concept te dan (UI trong phim mo dau). Anh concept la nen; chu/so la du lieu that.
+   Toa do theo khung 670x1200 cua concept (%). */
+#hvSummonRoot.hv-altar{position:fixed!important;inset:0!important;padding:0!important;margin:0!important;overflow:hidden!important;
+  background:radial-gradient(ellipse at 50% 40%,rgba(40,24,12,.35),rgba(6,4,3,.82)),#0a0806 url('assets/ui/summon/stage.jpg') center/cover no-repeat!important}
+#hvSummonRoot.hv-altar[hidden]{display:none!important}
+#hvSummonRoot.hv-altar > :not(.hva){display:none!important}
+#hvSummonRoot > .hva{position:absolute!important;top:max(6px,env(safe-area-inset-top))!important;left:6px!important;right:6px!important;bottom:max(6px,env(safe-area-inset-bottom))!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;display:grid!important;place-items:center;container-type:size;font-family:'Noto Serif','Times New Roman',serif}
+.hva-panel{position:relative;width:min(100cqw,calc(100cqh*768/1376));aspect-ratio:768/1376;container-type:inline-size;
+  background:url('assets/ui/summon/altar-panel.webp') center/100% 100% no-repeat;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.hva-panel.shake{animation:hvaShake .4s linear}
+@keyframes hvaShake{0%,100%{transform:none}20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,1px)}80%{transform:translate(2px,-1px)}}
+.hva-hit{position:absolute;display:block;border:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hva-hit:disabled{cursor:not-allowed;filter:grayscale(.85) brightness(.75)}
+.hva-hit:not(:disabled):active{transform:translateY(1px) scale(.985)}
+
+/* nut dong = nut X ve san */
+.hva-close{left:89.8%;top:2.4%;width:9.6%;height:5.4%;border-radius:50%}
+
+/* 2 bang tren mai */
+.hva-plq{position:absolute;display:grid;place-items:center;color:#f6e3b4;font-weight:800;white-space:nowrap;text-shadow:0 1px 2px #000;line-height:1}
+.hva-pity{left:33.3%;top:11.75%;width:14.8%;height:2.1%;font-size:2.5cqw}
+.hva-gems{left:54.2%;top:11.75%;width:20.3%;height:2.1%;font-size:3.1cqw}
+
+/* 3 o vat pham */
+.hva-box{top:24.5%;width:15.7%;height:8.8%;border-radius:6%}
+.hva-box.b1{left:20.9%}.hva-box.b2{left:42.4%}.hva-box.b3{left:63.7%}
+.hva-box em{position:absolute;left:-6%;right:-6%;bottom:-2.4cqw;display:block;padding:.5cqw 0;border-radius:2cqw;font-style:normal;font-weight:800;
+  font-size:2.5cqw;line-height:1.15;color:#fff3cf;background:linear-gradient(180deg,rgba(60,26,10,.92),rgba(30,12,4,.95));
+  border:1px solid rgba(232,194,122,.75);text-shadow:0 1px 1px #000;white-space:nowrap}
+.hva-box.ready em{color:#3a2310;background:linear-gradient(180deg,#ffe9ad,#e3b45c);border-color:#fff3c4}
+.hva-box.ready::after{content:"";position:absolute;inset:-4%;border-radius:8%;box-shadow:0 0 0 2px rgba(255,226,140,.9),0 0 14px rgba(255,210,110,.85);
+  animation:hvaPulse 1.4s ease-in-out infinite alternate;pointer-events:none}
+@keyframes hvaPulse{from{opacity:.45}to{opacity:1}}
+
+/* nut goi */
+.hva-btn{display:grid;place-items:center;align-content:center;color:#3e2410;font-weight:900;line-height:1.05;text-shadow:0 1px 0 rgba(255,240,200,.6)}
+.hva-x1{left:29.6%;top:69.3%;width:41.4%;height:5.0%;font-size:4.5cqw;letter-spacing:.02em}
+.hva-x10{left:75.5%;top:70.0%;width:15.4%;height:4.1%;font-size:3.9cqw}
+.hva-btn small{display:block;font-size:2.55cqw;font-weight:800;color:#5a3412;margin-top:.3cqw;letter-spacing:0}
+.hva-x10 small{font-size:2cqw;margin-top:0}
+.hva-btn.free{color:#7a2a08}
+
+/* dai giay mong + giay duoi */
+.hva-strip{position:absolute;left:9%;right:9%;top:78.5%;height:1.5%;display:grid;place-items:center;font-size:2.15cqw;font-weight:700;color:#4a2c12;white-space:nowrap}
+.hva-rates{position:absolute;left:8%;right:8%;top:83.6%;height:2.9%;display:grid;place-items:center;font-size:3.05cqw;font-weight:700;color:#3b2612}
+.hva-paper{position:absolute;left:9.5%;right:9.5%;top:87.4%;height:9.4%;display:flex;flex-direction:column;gap:1.1cqw;color:#3b2612;font-size:2.6cqw}
+.hva-meter{display:flex;align-items:center;gap:2cqw;font-weight:700}
+.hva-meter i{flex:1;height:1.6cqw;border-radius:1cqw;background:rgba(80,50,20,.22);box-shadow:inset 0 0 0 1px rgba(80,50,20,.35);overflow:hidden}
+.hva-meter u{display:block;height:100%;background:linear-gradient(90deg,#c9892a,#ffd56a)}
+.hva-note{font-size:2.35cqw;color:#5a3d1e;line-height:1.3}
+.hva-lock{position:absolute;left:12%;right:12%;top:63%;padding:1.5cqw 2cqw;border-radius:2cqw;font-size:2.6cqw;font-weight:700;text-align:center;
+  color:#ffe9c2;background:rgba(80,10,6,.82);border:1px solid #ff9a6a}
+
+/* bang Hoi Uc Tuyen Chon / thong tin */
+.hva-sheet{position:absolute;left:7%;right:7%;bottom:3.4%;max-height:44%;overflow:auto;z-index:5;padding:3cqw;border-radius:2.4cqw;
+  background:linear-gradient(180deg,#fbf0d6,#ecd8ab);border:2px solid #8a5a2a;box-shadow:0 8px 24px rgba(0,0,0,.6);color:#3b2612;font-size:2.9cqw}
+.hva-sheet h4{margin:0 0 1.6cqw;font-size:3.6cqw;color:#5a2c0c}
+.hva-sheet p{margin:0 0 1.6cqw;line-height:1.35}
+.hva-sheet .picks{display:flex;flex-wrap:wrap;gap:1.6cqw}
+.hva-sheet .picks button{padding:1.2cqw 2.2cqw;border-radius:1.6cqw;border:1px solid #9a6a32;background:#fff7e2;font:inherit;font-weight:800;color:#4a2a10}
+.hva-sheet .picks button:disabled{opacity:.5}
+.hva-sheet .x{position:absolute;right:2cqw;top:1.4cqw;border:0;background:none;font-size:4.5cqw;font-weight:900;color:#6a3a14}
+
+/* lop hieu ung tu linh tren te dan */
+.hva-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.hva-flash{position:fixed;inset:0;z-index:8999;pointer-events:none;background:#fff;opacity:0}
+.hva-strip{display:none}
+
+@font-face{font-family:'HV Brush';font-weight:400 700;font-display:swap;src:url('assets/fonts/comforter-brush-vietnamese.woff2') format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:'HV Brush';font-weight:400 700;font-display:swap;src:url('assets/fonts/comforter-brush-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:'HV Brush';font-weight:400 700;font-display:swap;src:url('assets/fonts/comforter-brush-latin.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F}
+/* Owner 2026-11-04: man ket qua Goi Mong = ban thu v56 da duyet (C:\lt\tmp\summon-demo\v56.html)
+   phim mo dau -> 10 the thuy mac roi xuong dai bia 3 tang (3-3-4) -> sang + cuong hoa -> lat the ra tuong that.
+   S = vien tim, SS = vang, SSR = cam do (giong hieu ung cuong hoa do). */
+#hvSumReveal{position:fixed;inset:0;z-index:9000;background:linear-gradient(rgba(8,6,4,.55),rgba(8,6,4,.55)),#0a0806 url('assets/ui/summon/stage.jpg') center/cover no-repeat;display:grid;place-items:center;overflow:hidden;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4e6c6;touch-action:manipulation}
+#hvSumReveal .hsv-stage{position:relative;width:min(100vw,calc(100dvh*768/1376));aspect-ratio:768/1376;max-height:100dvh;overflow:hidden;
+  background:#12100e url('assets/ui/summon/stage.jpg') center bottom/auto 122% no-repeat}
+#hvSumReveal .hsv-stage.shake{animation:hsvShake .35s linear}
+@keyframes hsvShake{0%,100%{transform:none}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,1px)}}
+
+/* phim mo dau */
+#hvSumReveal .hsv-clip{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:60;background:#000;opacity:0;pointer-events:none;transition:opacity .3s}
+#hvSumReveal .hsv-clip.on{opacity:1}
+#hvSumReveal .hsv-skip{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:61;display:none;background:rgba(0,0,0,.6);color:#fff;
+  border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:6px 14px;font-weight:800;font-size:13px}
+#hvSumReveal .hsv-skip.on{display:block}
+
+/* o the */
+#hvSumReveal .hsv-slot{position:absolute;transform:translateX(-50%);width:var(--w);bottom:var(--b);left:var(--x);isolation:isolate;container-type:inline-size}
+#hvSumReveal .hsv-slot.wait{visibility:hidden}
+#hvSumReveal .hsv-slot::before{content:"";position:absolute;left:6%;right:6%;bottom:-6%;height:10%;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.7),rgba(0,0,0,.3) 45%,transparent 72%);filter:blur(2px)}
+#hvSumReveal .hsv-card{position:relative;display:block;width:100%;aspect-ratio:300/545;border:0;padding:0;background:transparent;cursor:pointer;z-index:1;border-radius:3%;perspective:900px}
+#hvSumReveal .hsv-face{position:absolute;inset:0;border-radius:3%;z-index:2;background-size:100% 100%;background-repeat:no-repeat;overflow:hidden;
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .5s}
+#hvSumReveal .hsv-back{background-image:url('assets/ui/summon/card-back.webp')}
+#hvSumReveal .hsv-front{transform:rotateY(180deg);background:#1b120a}
+#hvSumReveal .hsv-card.done .hsv-back{transform:rotateY(180deg)}
+#hvSumReveal .hsv-card.done .hsv-front{transform:rotateY(0)}
+
+/* mat truoc: tranh tuong that nam DUOI khung thuy mac; khung cung tu chat phu len tren */
+#hvSumReveal .hsv-art{position:absolute;left:7%;right:7%;top:5%;bottom:15%;z-index:1;overflow:hidden;border-radius:4%;
+  background:radial-gradient(ellipse at 50% 35%,var(--hsv-tint,#4a3420),#140c06 78%)}
+#hvSumReveal .hsv-art img{position:absolute;left:50%;top:0;width:auto;height:118%;min-width:100%;transform:translateX(-50%);object-fit:cover;object-position:50% 0}
+#hvSumReveal .hsv-art .hsv-mono{position:absolute;inset:0;display:grid;place-items:center;font:900 46cqw/1 'Noto Serif','Times New Roman',serif;color:rgba(255,236,190,.82);
+  text-shadow:0 0 6cqw var(--hsv-tint,#c08a3a)}
+#hvSumReveal .hsv-frame{position:absolute;inset:0;z-index:2;pointer-events:none;background-size:100% 100%;background-repeat:no-repeat;
+  -webkit-mask:linear-gradient(#000 0 0),radial-gradient(ellipse 39% 34% at 50% 45%,#000 70%,transparent 100%);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) exclude,radial-gradient(ellipse 39% 34% at 50% 45%,#000 70%,transparent 100%)}
+#hvSumReveal .r-w .hsv-frame{background-image:url('assets/ui/summon/card-s.webp')}
+#hvSumReveal .r-p .hsv-frame{background-image:url('assets/ui/summon/card-ss.webp')}
+#hvSumReveal .r-g .hsv-frame{background-image:url('assets/ui/summon/card-ssr.webp')}
+#hvSumReveal .r-w{--hsv-tint:#5a4a6e}
+#hvSumReveal .r-p{--hsv-tint:#6e5420}
+#hvSumReveal .r-g{--hsv-tint:#7a2e10}
+#hvSumReveal .hsv-name{position:absolute;left:12%;right:12%;bottom:6.5%;z-index:4;height:8%;display:grid;place-items:center;
+  font-weight:800;line-height:1;font-family:'Noto Serif','Times New Roman',serif;color:#3a2410;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* chu tu chat hien len khi the cham dai (mat sau) */
+#hvSumReveal .hsv-rk{position:absolute;left:50%;top:50%;z-index:5;transform:translate(-50%,-50%);writing-mode:vertical-rl;
+  font:900 30cqw/1 'Noto Serif','Times New Roman',serif;color:#fff;opacity:0;transition:opacity .4s;pointer-events:none}
+#hvSumReveal .hsv-slot.lit .hsv-rk{opacity:1;text-shadow:0 0 2cqw #fff,0 0 6cqw currentColor}
+#hvSumReveal .hsv-slot.lit .hsv-card.done .hsv-rk{opacity:0}
+#hvSumReveal .r-w .hsv-rk{color:#e3c6ff}
+#hvSumReveal .r-p .hsv-rk{color:#ffe794}
+#hvSumReveal .r-g .hsv-rk{color:#ffb38a}
+#hvSumReveal .hsv-card canvas.hv-fx{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:3%}
+
+/* tieu de thu phap + chu chay SSR */
+#hvSumReveal .hsv-brush{position:absolute;left:0;right:0;top:calc(6px + env(safe-area-inset-top));z-index:30;text-align:center;pointer-events:none;
+  opacity:0;transform:translateY(-10px) scale(.96);transition:opacity .9s ease,transform .9s ease}
+#hvSumReveal .hsv-brush.on{opacity:1;transform:none}
+#hvSumReveal .hsv-brush img{display:block;margin:0 auto;width:min(92vw,520px);height:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+#hvSumReveal .hsv-ticker{position:absolute;left:0;right:0;top:calc(10px + min(92vw,520px)*.2264 + env(safe-area-inset-top));z-index:31;height:30px;overflow:hidden;pointer-events:none;
+  opacity:0;transition:opacity .5s;
+  background:linear-gradient(90deg,transparent,rgba(30,10,4,.82) 10%,rgba(30,10,4,.82) 90%,transparent);
+  border-top:1px solid rgba(232,194,122,.55);border-bottom:1px solid rgba(232,194,122,.55)}
+#hvSumReveal .hsv-ticker.on{opacity:1}
+#hvSumReveal .hsv-ticker span{position:absolute;top:0;left:100%;white-space:nowrap;font:600 14px/30px 'Noto Serif','Times New Roman',serif;
+  color:#fff1cf;text-shadow:0 1px 2px #000}
+#hvSumReveal .hsv-ticker em{font-style:normal;color:#ffb14a;font-weight:800}
+#hvSumReveal .hsv-ticker b{color:#ff6b3d}
+
+/* nut duoi */
+#hvSumReveal .hsv-btn{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;
+  min-width:180px;height:46px;border-radius:12px;border:1px solid #b58e49;font-weight:900;font-size:15px;letter-spacing:.04em;
+  background:linear-gradient(180deg,#ffe6a6,#d7a94f);color:#3a2310;box-shadow:0 4px 14px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .4s}
+#hvSumReveal .hsv-btn.on{opacity:1;pointer-events:auto}
+#hvSumReveal .hsv-hint{position:absolute;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:40;text-align:center;
+  font:600 12px/1.3 'Noto Serif','Times New Roman',serif;color:#f5e3b8;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .4s;pointer-events:none}
+#hvSumReveal .hsv-hint.on{opacity:.9}
+
+/* Man show tuong SSR — anh concept owner chon (mau 1 / mau 4) la khung; tuong + ten + he + skill la du lieu that.
+   Toa do % do tren chinh anh concept. */
+#hvSumReveal .hsv-show{position:absolute;inset:0;z-index:80;overflow:hidden;cursor:pointer;background:#090503;animation:hsvShowIn .45s ease-out both}
+#hvSumReveal .hsv-show.out{animation:hsvShowOut .26s ease-in both}
+@keyframes hsvShowIn{from{opacity:0}to{opacity:1}}
+@keyframes hsvShowOut{to{opacity:0;transform:scale(1.04)}}
+#hvSumReveal .hsv-show{--ar:941/1672;--plate:url('assets/ui/summon/ssr-bg-1.webp')}
+#hvSumReveal .hsv-show.bg-4{--ar:1024/1536;--plate:url('assets/ui/summon/ssr-bg-4.webp')}
+#hvSumReveal .hsv-blur{position:absolute;inset:-6%;background:var(--plate) center/cover no-repeat;filter:blur(14px) brightness(.7)}
+#hvSumReveal .hsv-pf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:var(--ar);
+  width:min(100vw,calc(100vh*var(--ar)));container-type:inline-size;background:var(--plate) center/100% 100% no-repeat;animation:hsvBgIn 1s ease-out both}
+@keyframes hsvBgIn{from{transform:translate(-50%,-50%) scale(1.06)}to{transform:translate(-50%,-50%)}}
+#hvSumReveal .hsv-glow{position:absolute;left:50%;top:44%;width:95%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;animation:hsvPulse 2.4s ease-in-out infinite alternate}
+#hvSumReveal .bg-1 .hsv-glow{background:radial-gradient(circle,rgba(225,242,255,.5),rgba(140,190,255,.15) 42%,transparent 68%)}
+#hvSumReveal .bg-4 .hsv-glow{background:radial-gradient(circle,rgba(255,236,170,.42),rgba(255,170,60,.12) 42%,transparent 68%)}
+@keyframes hsvPulse{from{opacity:.7}to{opacity:1}}
+#hvSumReveal .hsv-hero{position:absolute;left:50%;bottom:30%;height:56%;max-width:110%;transform:translateX(-50%);object-fit:contain;
+  filter:drop-shadow(0 0 12px rgba(255,240,200,.5)) drop-shadow(0 12px 18px rgba(0,0,0,.5));animation:hsvHeroIn .8s cubic-bezier(.2,.9,.25,1.15) both}
+#hvSumReveal .bg-4 .hsv-hero{bottom:31%;height:52%}
+#hvSumReveal .hsv-hero-mono{display:grid;place-items:center;width:60%;height:40%;font:900 40cqw/1 'Noto Serif',serif;color:#ffe6a8}
+@keyframes hsvHeroIn{from{opacity:0;transform:translate(-50%,8%) scale(.86)}to{opacity:1;transform:translateX(-50%)}}
+/* o ten */
+#hvSumReveal .hsv-plq{position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;animation:hsvInfoIn .6s .35s ease-out both}
+#hvSumReveal .bg-1 .hsv-plq{left:28%;width:56%;top:73.6%;height:6%}
+#hvSumReveal .bg-4 .hsv-plq{left:31%;width:42%;top:71.6%;height:6.4%}
+#hvSumReveal .hsv-plq h3{margin:0;font:400 calc(9.6cqw*var(--nf,1))/1 'HV Brush','Noto Serif',serif;white-space:nowrap}
+#hvSumReveal .hsv-plq p{margin:.3cqw 0 0;font:600 2.7cqw/1.15 'Noto Serif',serif;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#hvSumReveal .bg-1 .hsv-plq h3{color:#fff3d2;text-shadow:0 .3cqw 0 #3a1c04,0 0 2.5cqw rgba(255,200,90,.6)}
+#hvSumReveal .bg-1 .hsv-plq p{color:#e9d7ad}
+#hvSumReveal .bg-4 .hsv-plq h3{color:#7a2a08;font-size:calc(8.4cqw*var(--nf,1));text-shadow:0 1px 0 rgba(255,255,255,.6)}
+#hvSumReveal .bg-4 .hsv-plq p{color:#5a3a1a;font-size:2.5cqw}
+@keyframes hsvInfoIn{from{opacity:0}to{opacity:1}}
+/* huy hieu he: dat dung vao o tron */
+#hvSumReveal .hsv-emb{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;overflow:hidden;animation:hsvInfoIn .6s .45s ease-out both}
+#hvSumReveal .bg-1 .hsv-emb{left:17.6%;top:76.6%;width:10.5%}
+#hvSumReveal .bg-4 .hsv-emb{left:22.3%;top:74.6%;width:9%}
+#hvSumReveal .hsv-emb img{width:100%;height:100%;object-fit:contain}
+#hvSumReveal .hsv-emb-t{position:absolute;transform:translateX(-50%);font:800 2.4cqw/1 'Noto Serif',serif;font-style:normal;white-space:nowrap;letter-spacing:.05em}
+#hvSumReveal .bg-1 .hsv-emb-t{left:17.6%;top:81.2%;color:#f2dcaa;text-shadow:0 1px 2px #000}
+#hvSumReveal .bg-4 .hsv-emb-t{left:22.3%;top:78.8%;color:#5a3a1a}
+/* 3 o skill */
+#hvSumReveal .hsv-sk{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;overflow:hidden;display:grid;place-items:center;animation:hsvInfoIn .6s .55s ease-out both}
+#hvSumReveal .bg-1 .hsv-sk{top:88%;width:14.2%}
+#hvSumReveal .bg-4 .hsv-sk{top:86.8%;width:13.6%}
+#hvSumReveal .bg-1 .hsv-sk.s0{left:26.4%}#hvSumReveal .bg-1 .hsv-sk.s1{left:50%}#hvSumReveal .bg-1 .hsv-sk.s2{left:73.6%}
+#hvSumReveal .bg-4 .hsv-sk.s0{left:27%}#hvSumReveal .bg-4 .hsv-sk.s1{left:49.4%}#hvSumReveal .bg-4 .hsv-sk.s2{left:72.5%}
+#hvSumReveal .hsv-sk img{width:100%;height:100%;object-fit:cover}
+#hvSumReveal .hsv-sk b{font:900 6cqw 'Noto Serif',serif;color:#ffe2a0}
+#hvSumReveal .hsv-skt{position:absolute;transform:translateX(-50%);width:22%;text-align:center;font:700 2.35cqw/1.1 'Noto Serif',serif;font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:hsvInfoIn .6s .6s ease-out both}
+#hvSumReveal .bg-1 .hsv-skt{top:93.6%;color:#f6e6c0;text-shadow:0 1px 2px #000}
+#hvSumReveal .bg-4 .hsv-skt{top:92.4%;color:#4a2c12}
+#hvSumReveal .bg-1 .hsv-skt.s0{left:26.4%}#hvSumReveal .bg-1 .hsv-skt.s1{left:50%}#hvSumReveal .bg-1 .hsv-skt.s2{left:73.6%}
+#hvSumReveal .bg-4 .hsv-skt.s0{left:27%}#hvSumReveal .bg-4 .hsv-skt.s1{left:49.4%}#hvSumReveal .bg-4 .hsv-skt.s2{left:72.5%}
+#hvSumReveal .hsv-bgsw{position:absolute;right:12px;top:calc(14px + env(safe-area-inset-top));z-index:3;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.55);
+  background:rgba(0,0,0,.55);color:#fff;font:700 12px 'Noto Serif',serif}
+#hvSumReveal .hsv-tap{position:absolute;left:0;right:0;bottom:calc(1.2% + env(safe-area-inset-bottom));text-align:center;font:600 12px 'Noto Serif',serif;
+  color:#fff;text-shadow:0 1px 3px #000;animation:hsvBlink 1.4s ease-in-out infinite alternate}
+@keyframes hsvBlink{from{opacity:.35}to{opacity:.95}}
+#hvSumReveal .hsv-blur{z-index:0}#hvSumReveal .hsv-pf{z-index:1;isolation:isolate}#hvSumReveal .hsv-pf .hsv-glow{z-index:0}#hvSumReveal .hsv-pf .hsv-hero{z-index:1}#hvSumReveal .hsv-pf>*:not(.hsv-glow):not(.hsv-hero){z-index:2}
+
+/* idle that: host + canvas atlas + tho nhe cho tuong chua co chuoi khung */
+#hvSumReveal .hsv-hero-host{position:absolute;left:50%;bottom:20%;height:calc(var(--vc-idle-h,72) * 1%);transform:translateX(calc(-50% + (var(--vc-shift-x-u,0) * 100cqw / 864))) translateY(calc(var(--vc-shift-u,0) * 100cqw / 864));display:grid;place-items:end center}
+#hvSumReveal .hsv-hero-host .hsv-hero{position:relative;left:auto;bottom:auto;transform:none;height:100%;max-width:78vw}
+/* Animation comes exclusively from the hero-detail renderer. */
+#hvSumReveal .hsv-hero-host canvas.hsv-hero{grid-area:1/1;position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:auto;height:auto;max-height:100%;object-fit:contain}
+#hvSumReveal .hsv-hero-host img.hsv-hero{grid-area:1/1}
+
+/* Owner 2026-11-05: chan tuong phai dat dung mat san dinh (duong san = 79.4% chieu cao panel),
+   khong duoc lan vao bang ten. Do bang pixel, khong uoc luong. */
+#hvSumReveal .bg-4 .hsv-hero-host{bottom:20%}
+
+
+/* Owner 2026-11-05: neo 2 ban chan theo diem chan anh mau concept; kich thuoc = man chi tiet. */
+#hvSumReveal .hsv-pf .hsv-hero-host.is-anchoring,#hvSumReveal .hsv-pf .hsv-hero-host.is-anchored{position:absolute!important;top:0!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;transform:none!important;display:block!important}
+#hvSumReveal .hsv-pf .hsv-hero-host.is-anchoring .hsv-hero{visibility:hidden!important}
+#hvSumReveal .hsv-pf .hsv-hero-host.is-anchored .hsv-hero{position:absolute!important;transform:none!important;max-width:none!important;max-height:none!important;bottom:auto!important;
+  height:var(--ch)!important;width:calc(var(--ch) * var(--har))!important;
+  left:calc(var(--foot-x) - var(--fx) * var(--ch) * var(--har))!important;top:calc(var(--foot-y) - var(--fy) * var(--ch))!important}
+</style>

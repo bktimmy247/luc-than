@@ -1,0 +1,31 @@
+<script id="hv-hub-main-quest-removal-v2">
+(()=> {
+  const removeHubQuest = () => {
+    document.querySelectorAll('#hv-main-quest-hub').forEach((node) => node.remove());
+  };
+  const stabilizeHubActions = () => {
+    removeHubQuest();
+    const setIcon = (selector, src) => {
+      document.querySelectorAll(selector).forEach((img) => {
+        if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+      });
+    };
+    setIcon('#hubScreen .art-side.left [data-art-go="daily"] img', 'assets/ui/menu-v3233/icons/lossless-v1/quests.webp');
+    setIcon('#hubScreen .art-side.left [data-art-go="friends"] img', 'assets/ui/menu-v3233/icons/lossless-v1/friends-v2.webp');
+    const friend = document.querySelector('#hubScreen .art-side.left [data-art-go="friends"]');
+    if (!friend) return;
+    friend.style.visibility = 'visible';
+    friend.style.display = 'flex';
+    friend.style.opacity = '1';
+    friend.style.pointerEvents = 'auto';
+    friend.style.zIndex = '22';
+  };
+  const observe = () => {
+    if (!document.body) return;
+    stabilizeHubActions();
+    new MutationObserver(stabilizeHubActions).observe(document.body, { childList: true, subtree: true });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observe, { once: true });
+  else observe();
+})();
+</script>

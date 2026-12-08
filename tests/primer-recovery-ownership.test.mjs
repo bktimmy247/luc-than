@@ -7,7 +7,7 @@ import {createSplusCombat,createSplusMechanics} from '../src/domain/combat/splus
 import {settleLegacyStatusRemoval} from '../src/domain/combat/legacy-status-settlement.mjs';
 import * as build from '../scripts/mixed-damage-settlement-v1.mjs';
 
-const source=readFileSync('battle.html','utf8');
+const source=readFileSync('tests/fixtures/battle-pre-damage.html','utf8');
 function generated(){const html=build.patchPlanRecoverySettlement(source);return build.patchPrimerRecoveryOwnership?build.patchPrimerRecoveryOwnership(html):html;}
 function fixture({active=true,type='burn',managed=false,turns=3}={}){
  const actor={id:'a',name:'A',team:'player',slot:0,hp:1000,maxHp:1000,statuses:[],energy:0,shield:0},target={...actor,id:'t',team:'enemy',statuses:[]},units=[actor,target];

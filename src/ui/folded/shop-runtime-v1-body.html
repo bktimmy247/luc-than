@@ -1,0 +1,586 @@
+<script id="hv-shop-js">(()=>{
+const shopFail = (code, message) => ({ ok: false, code, message });
+
+const SHOP_STAM_CAP = 120;
+const SHOP_STALL_COUNT = 8;
+
+const SHOP_STALLS = Object.freeze([
+  Object.freeze({ k: 'sh10', type: 'shards', qty: 10, gold: 320, gems: 0, name: 'Gói ký ức bỏ quên', pool: 'nonSsr' }),
+  Object.freeze({ k: 'sh5ssr', type: 'shards', qty: 5, gold: 0, gems: 60, name: 'Mảnh S+', pool: 'ssr' }),
+  Object.freeze({ k: 'stam', type: 'stam', qty: 20, gold: 160, gems: 0, name: 'Cà phê muối lúc nửa đêm' }),
+  Object.freeze({ k: 'gold', type: 'gold', qty: 450, gold: 0, gems: 40, name: 'Heo đất ai đánh rơi' }),
+  Object.freeze({ k: 'craft', type: 'craftpack', tinh: 25, hoat: 25, gold: 220, gems: 0, name: 'Túi đồ nghề' }),
+  Object.freeze({ k: 'binh_tinh', type: 'craftpack', tinh: 30, hoat: 0, gold: 280, gems: 0, name: 'Bình Tinh' }),
+  Object.freeze({ k: 'lo_hoat', type: 'craftpack', tinh: 0, hoat: 30, gold: 280, gems: 0, name: 'Lò Hoạt' }),
+  Object.freeze({ k: 'goi_ngoc', type: 'craftpack', tinh: 80, hoat: 80, gold: 0, gems: 50, name: 'Gói Tinh Hỏa' })
+]);
+
+const SHOP_STALL_KEYS = Object.freeze(SHOP_STALLS.map(s => s.k));
+
+function asInt(value, fallback = 0) {
+  const n = Math.floor(Number(value));
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function shopDayIndex(now = Date.now(), tzOffsetMin = new Date().getTimezoneOffset()) {
+  return Math.floor((Number(now) - asInt(tzOffsetMin, 0) * 60000) / 86400000);
+}
+
+function emptyShop() {
+  return { day: -1, stock: [], bought: [] };
+}
+
+function shopHasCombatGoods(stalls = SHOP_STALLS) {
+  return stalls.some(s => s && (s.atk || s.hp || s.def || s.spd || s.power));
+}
+
+function cloneStall(stall, hero) {
+  const next = {
+    k: stall.k,
+    type: stall.type,
+    name: stall.name
+  };
+  if (stall.qty) next.qty = stall.qty;
+  if (stall.gold) next.gold = stall.gold;
+  if (stall.gems) next.gems = stall.gems;
+  if (stall.tinh) next.tinh = stall.tinh;
+  if (stall.hoat) next.hoat = stall.hoat;
+  if (stall.type === 'shards') next.hero = hero || null;
+  return next;
+}
+
+function pickId(list, rng) {
+  const arr = Array.isArray(list) ? list.filter(Boolean) : [];
+  if (!arr.length) return null;
+  const roll = typeof rng === 'function' ? Number(rng()) : 0;
+  const n = Number.isFinite(roll) ? Math.min(0.999999, Math.max(0, roll)) : 0;
+  return arr[(n * arr.length) | 0];
+}
+
+function heroPools(heroes) {
+  const list = Array.isArray(heroes)
+    ? heroes
+    : (heroes && typeof heroes === 'object'
+      ? [...(heroes.nonSsr || []), ...(heroes.ssr || [])].map(id => (
+        typeof id === 'string' ? { id, rarity: (heroes.ssr || []).includes(id) ? 'ssr' : 'r' } : id
+      ))
+      : []);
+  const rows = list.map(h => {
+    if (!h) return null;
+    if (typeof h === 'string') return { id: h, rarity: 'r' };
+    return { id: h.id, rarity: h.rarity || 'r' };
+  }).filter(h => h && h.id);
+  return {
+    nonSsr: rows.filter(h => h.rarity !== 'ssr').map(h => h.id),
+    ssr: rows.filter(h => h.rarity === 'ssr').map(h => h.id)
+  };
+}
+
+function makeShopStock({ heroes, rng } = {}) {
+  const pools = heroPools(heroes);
+  return SHOP_STALLS.map(stall => {
+    if (stall.type !== 'shards') return cloneStall(stall);
+    const pool = stall.pool === 'ssr' ? pools.ssr : pools.nonSsr;
+    return cloneStall(stall, pickId(pool, rng));
+  });
+}
+
+function normalizeStock(stock) {
+  if (!Array.isArray(stock) || !stock.length) return [];
+  const byKey = new Map(stock.map(it => [it && it.k, it]));
+  return SHOP_STALLS.map(stall => {
+    const raw = byKey.get(stall.k);
+    if (!raw || typeof raw !== 'object') return cloneStall(stall);
+    const item = cloneStall(stall, raw.hero);
+    if (stall.type === 'shards') item.hero = raw.hero || null;
+    return item;
+  });
+}
+
+function normalizeShop(shop) {
+  const next = emptyShop();
+  if (!shop || typeof shop !== 'object') return next;
+  next.day = asInt(shop.day, -1);
+  next.bought = Array.isArray(shop.bought)
+    ? shop.bought.filter(k => SHOP_STALL_KEYS.includes(k))
+    : [];
+  next.stock = normalizeStock(shop.stock);
+  return next;
+}
+
+function prepareShopOpen(player, { day, heroes, rng } = {}) {
+  const shop = normalizeShop(player?.shop);
+  const d = asInt(day, shopDayIndex());
+  const pools = heroPools(heroes);
+  const allow = new Set([...(pools.nonSsr || []), ...(pools.ssr || [])]);
+  // A shard pack rolled with no eligible hero (hero:null) is still today's stock; re-rolling for it
+  // wiped `bought` on every open, so the same stall could be bought again and again.
+  const heroOk = !allow.size || shop.stock.every(it => it.type !== 'shards' || !it.hero || allow.has(it.hero));
+  if (shop.day === d && shop.stock.length === SHOP_STALL_COUNT && heroOk) {
+    return { ok: true, shop, refreshed: false };
+  }
+  const next = emptyShop();
+  next.day = d;
+  next.bought = [];
+  next.stock = makeShopStock({ heroes, rng });
+  return { ok: true, shop: next, refreshed: true };
+}
+
+function cloneMap(src) {
+  const out = {};
+  if (src && typeof src === 'object') {
+    for (const key of Object.keys(src)) out[key] = src[key];
+  }
+  return out;
+}
+
+function prepareShopBuy(player, key, opts = {}) {
+  const opened = prepareShopOpen(player, opts);
+  if (!opened.ok) return opened;
+  const shop = {
+    day: opened.shop.day,
+    stock: opened.shop.stock.map(it => ({ ...it })),
+    bought: opened.shop.bought.slice()
+  };
+  const k = String(key || '');
+  const item = shop.stock.find(it => it.k === k);
+  if (!item) return shopFail('UNKNOWN_ITEM', 'Món này không có trên quầy hôm nay.');
+  if (shop.bought.includes(k)) return shopFail('ALREADY_BOUGHT', 'Món này hết hàng hôm nay.');
+  if (item.type === 'shards' && !item.hero) return shopFail('UNKNOWN_HERO', 'Gói ký ức chưa chọn được tướng.');
+  const gold = Math.max(0, asInt(player?.gold, 0));
+  const gems = Math.max(0, asInt(player?.gems, 0));
+  const costGold = asInt(item.gold, 0);
+  const costGems = asInt(item.gems, 0);
+  if (costGold && gold < costGold) return shopFail('NOT_ENOUGH_GOLD', 'Không đủ vàng.');
+  if (costGems && gems < costGems) return shopFail('NOT_ENOUGH_GEMS', 'Không đủ 💎.');
+  let nextGold = gold - costGold;
+  let nextGems = gems - costGems;
+  const shards = cloneMap(player?.shards);
+  let stamina = Math.max(0, asInt(player?.stamina, 0));
+  let tinh = Math.max(0, asInt(player?.tinh, 0));
+  let hoat = Math.max(0, asInt(player?.hoat, 0));
+  const cap = Math.max(1, asInt(opts.stamCap, SHOP_STAM_CAP));
+  if (item.type === 'shards') shards[item.hero] = asInt(shards[item.hero], 0) + asInt(item.qty, 0);
+  else if (item.type === 'stam') stamina = Math.min(cap, stamina + asInt(item.qty, 0));
+  else if (item.type === 'gold') nextGold += asInt(item.qty, 0);
+  else if (item.type === 'craftpack') {
+    tinh += asInt(item.tinh, 0);
+    hoat += asInt(item.hoat, 0);
+  } else {
+    return shopFail('UNKNOWN_TYPE', 'Món này không đổi được.');
+  }
+  shop.bought = shop.bought.concat(k);
+  return {
+    ok: true,
+    shop,
+    item,
+    gold: nextGold,
+    gems: nextGems,
+    shards,
+    stamina,
+    tinh,
+    hoat,
+    goldSpent: costGold,
+    gemsSpent: costGems,
+    refreshed: opened.refreshed,
+    clearedChapters: Array.isArray(player?.clearedChapters) ? player.clearedChapters.slice() : []
+  };
+}
+
+(() => {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (typeof prepareShopOpen !== 'function') return;
+
+  function commitShop(next, commandId, source) {
+    if (next.shop) P.shop = next.shop;
+    if (next.gold != null) P.gold = next.gold;
+    if (next.gems != null) P.gems = next.gems;
+    if (next.shards) P.shards = next.shards;
+    if (next.stamina != null) P.stamina = next.stamina;
+    if (next.tinh != null) P.tinh = next.tinh;
+    if (next.hoat != null) P.hoat = next.hoat;
+    persist?.();
+    const run = typeof hvRunCommittedTransaction === 'function' ? hvRunCommittedTransaction : null;
+    if (run) {
+      run({
+        commandId: commandId || (source + ':' + (P.revision || 0)),
+        source,
+        reason: 'shop',
+        mutate: () => ({ ok: true })
+      });
+    }
+    return { ok: true };
+  }
+
+  function liveShopRoot() {
+    const nodes = [...document.querySelectorAll('#hvShopRoot')];
+    const keep = nodes[nodes.length - 1] || null;
+    nodes.forEach(el => { if (keep && el !== keep) el.remove(); });
+    return keep;
+  }
+
+  function closeShop() {
+    document.querySelectorAll('#hvShopRoot').forEach(el => {
+      el.hidden = true;
+      el.classList.remove('is-open');
+    });
+    document.body.classList.remove('shop-3d-active');
+    if (typeof navTo === 'function') navTo('hub');
+    else if (typeof showScreen === 'function') showScreen('hub');
+  }
+
+  function adoptShop(opened) {
+    if (!opened?.ok || !opened.shop) return;
+    P.shop = opened.shop;
+    if (opened.refreshed) persist?.();
+  }
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString('vi-VN');
+  }
+
+  function dayNow() {
+    return typeof today === 'function' ? today() : (typeof shopDayIndex === 'function' ? shopDayIndex() : 0);
+  }
+
+  function heroCatalog() {
+    const data = typeof DATA === 'object' && DATA?.heroes ? DATA.heroes : {};
+    const ids = (typeof OFFICIAL_ROSTER_12_IDS !== 'undefined' && OFFICIAL_ROSTER_12_IDS.length)
+      ? activeRosterIds()
+      : Object.keys(data).filter(id => !isRetiredHero(id));
+    const ssr = ids.filter(id => data[id]?.rarity === 'ssr' || data[id]?.rarity === 'ss');
+    const nonSsr = ids.filter(id => data[id] && data[id].rarity !== 'ssr' && data[id].rarity !== 'ss');
+    return { nonSsr, ssr };
+  }
+
+  function heroName(id) {
+    return DATA?.heroes?.[id]?.name || id || 'Người Giữ Ấn';
+  }
+
+  function stallIcon(it) {
+    if (it.type === 'craftpack') {
+      if (it.k === 'binh_tinh') return 'assets/items/materials/tinh-luc.png';
+      if (it.k === 'lo_hoat') return 'assets/items/materials/hoat-luc.png';
+      return 'assets/ui/menu-v3233/icons/lossless-v1/forge.webp';
+    }
+    if (it.type === 'gold') return 'assets/items/materials/gold.png';
+    if (it.type === 'stam') return 'assets/ui/menu-v3233/icons/lossless-v1/daily.webp';
+    return 'assets/ui/menu-v3233/icons/lossless-v1/summon.webp';
+  }
+
+  function stallWhat(it) {
+    if (it.type === 'shards') return it.qty + ' mảnh ' + heroName(it.hero);
+    if (it.type === 'stam') return '+' + it.qty + '⚡ Độ Tỉnh Táo';
+    if (it.type === 'craftpack') {
+      const a = it.tinh ? ('⚗ ' + it.tinh) : '';
+      const b = it.hoat ? ('🔥 ' + it.hoat) : '';
+      return [a, b].filter(Boolean).join(' + ') || 'Tinh/Hoạt';
+    }
+    return '+🪙 ' + it.qty + ' vàng';
+  }
+
+
+  const SRC = {
+    shop: { name: 'Chợ Lục Châu', go: 'shop' },
+    forge: { name: 'Rèn', go: 'forge' },
+    fest: { name: 'Bách Bảo Rương', go: 'festival' },
+    camp: { name: 'Chinh chiến', go: 'campaign' },
+    daily: { name: 'Nhiệm vụ ngày', go: 'daily' },
+    arena: { name: 'Đấu trường', go: 'arena' },
+    hunt: { name: 'Săn Boss', go: 'hunt' },
+    mail: { name: 'Hòm thư', go: 'mail' },
+    summon: { name: 'Gọi tướng', go: 'summon' },
+    jobs: { name: 'Giao việc', go: 'jobs' }
+  };
+
+  const TIPS = {
+    sh10: {
+      what: 'Mảnh tướng 12 chính tuyến.',
+      use: 'Đủ mảnh thì mở tướng (B 10 · A 20 · S 30 · S+ 50). Thêm mảnh để lên sao, tăng lực chiến.',
+      tone: 'shard', how: ['shop', 'fest', 'summon', 'camp']
+    },
+    sh5ssr: {
+      what: 'Mảnh tướng phẩm S+.',
+      use: 'Đủ 50 mảnh mở tướng S+. Thêm mảnh lên sao. Dùng ở Đội hình / chi tiết tướng.',
+      tone: 'shard', how: ['shop', 'fest', 'summon']
+    },
+    stam: {
+      what: 'Độ Tỉnh Táo — thể lực đánh trận.',
+      use: 'Tiêu khi Chinh chiến, Tháp, Săn, Đài. Tự hồi +1 mỗi 5 phút, trần 120.',
+      tone: 'stam', how: ['shop', 'daily', 'camp']
+    },
+    gold: {
+      what: 'Vàng — tiền tệ chính.',
+      use: 'Lên cấp tướng, trả rèn/cường hoá, mua quầy vàng.',
+      tone: 'gold', how: ['camp', 'daily', 'mail', 'fest']
+    },
+    craft: {
+      what: 'Túi Tinh Lực + Hoạt Lực.',
+      use: 'Rèn trang bị (20 Tinh/lần). Chế 10 sò Bách Bảo (25 Tinh + 25 Hoạt, 2 lần/ngày).',
+      tone: 'craft', how: ['shop', 'daily', 'fest']
+    },
+    binh_tinh: {
+      what: 'Bình Tinh Lực.',
+      use: 'Rèn đồ (20/lần) hoặc chế sò ở Rèn (25/lần).',
+      tone: 'craft', how: ['shop', 'daily', 'fest']
+    },
+    lo_hoat: {
+      what: 'Lò Hoạt Lực.',
+      use: 'Cường hoá trang bị ở Rèn, hoặc chế sò Bách Bảo (25 Hoạt).',
+      tone: 'craft', how: ['shop', 'fest']
+    },
+    goi_ngoc: {
+      what: 'Gói Tinh Hoả — 80 Tinh + 80 Hoạt.',
+      use: 'Dự trữ ngày thiếu. Đổ vào Rèn / chế sò. Trần mua 1 lần/ngày.',
+      tone: 'gem', how: ['shop']
+    }
+  };
+
+  let tipInfo = null;
+
+  function hideTip() {
+    const tip = document.getElementById('hvItemTip');
+    if (!tip) return;
+    tip.hidden = true;
+    tip.classList.remove('is-open');
+  }
+
+  function goScreen(name) {
+    hideTip();
+    if (typeof navTo === 'function') navTo(name);
+    else if (typeof showScreen === 'function') showScreen(name);
+  }
+
+  function paintTip() {
+    const tip = document.getElementById('hvItemTip');
+    if (!tip || !tipInfo) return;
+    const info = tipInfo;
+    const how = (info.how || []).map(id => SRC[id]).filter(Boolean);
+    const icon = info.icon
+      ? `<img src="${info.icon}" alt="">`
+      : `<span class="hv-tip-ic">${info.ic || '◆'}</span>`;
+    const stars = Math.max(0, Math.min(5, Number(info.stars) || 0));
+    const starHtml = stars ? `<span class="hv-tip-stars">${'★'.repeat(stars)}</span>` : '';
+    const rcls = String(info.cls || '').replace(/^.*?(t-[a-z]+).*$/, '$1') || 't-mat';
+    const RL = { 't-ssr': 'Huyền thoại · SSR', 't-ss': 'Sử thi · SS', 't-s': 'Hiếm · S', 't-a': 'Tinh xảo · A', 't-b': 'Thường · B' };
+    const rarTxt = RL[rcls] || 'Vật phẩm';
+    const lvl = info.lvl != null ? Number(info.lvl) : null;
+    const kind = info.kind || (info.tone === 'shard' ? 'Mảnh tướng' : 'Vật phẩm');
+    const qty = info.qty != null ? (typeof fmtN === 'function' ? fmtN(info.qty) : info.qty) : '—';
+    // Chỉ số lấy đúng hệ thống trang bị (giống bảng thông tin ô đồ): chỉ số chính, khuôn, dòng phụ.
+    const it = info.item || null;
+    const maxLvl = it && typeof gearMaxLvl === 'function' ? gearMaxLvl(it) : 15;
+    let rows = [];
+    let moldTxt = '';
+    if (it) {
+      const sn = (typeof DATA !== 'undefined' && DATA.items && DATA.items.statName && DATA.items.statName[it.slot]) || '';
+      const sv = typeof itemStat === 'function' ? itemStat(it) : 0;
+      if (sn) rows.push({ k: sn.charAt(0) + sn.slice(1).toLowerCase(), v: '+' + Number(sv).toLocaleString('vi-VN') });
+      const mold = (typeof FORGE_MOLDS !== 'undefined' && it.mold && FORGE_MOLDS[it.mold]) ? FORGE_MOLDS[it.mold] : null;
+      if (mold) moldTxt = `<b class="tf-mold">${mold.name}</b> ${mold.desc || ''}`;
+      const aff = typeof affixLines === 'function' ? affixLines(it) : [];
+      for (const a of aff) { if (rows.length >= 4) break; const m = String(a.text || '').match(/^([+\-]?\d[\d.,]*%?)\s+(.+)$/); rows.push({ k: m ? m[2] : a.text, v: m ? m[1] : '', sp: !!a.special }); }
+    }
+    if (!rows.length) rows = [{ k: 'Loại', v: kind }, { k: 'Phẩm cấp', v: rarTxt }, { k: 'Sở hữu', v: qty }, { k: 'Cách dùng', v: info.action || '—' }];
+    const srcs = how.slice(0, 2).map((s, k) => `<button type="button" class="hv-tip-src tf-c${k}" data-tip-go="${s.go}">${s.name}</button>`).join('');
+    tip.innerHTML = `<div class="hv-tip-card hv-tipf">
+      <button type="button" class="hv-tip-x" data-tip-close aria-label="Đóng">×</button>
+      <div class="hv-tip-head">
+        <div class="tf-art ${rcls}">${icon}${starHtml}</div>
+        <b class="tf-name">${info.title || ''}</b>
+        <span class="tf-strip ${rcls}">${rarTxt}</span>
+        <div class="tf-meta"><span>${kind}</span><span>Sở hữu: ${qty}</span></div>
+      </div>
+      <div class="hv-tip-body">
+        <div class="tf-rows">${rows.map(r => `<div class="tf-row${r.sp ? ' sp' : ''}"><span>${r.k}</span><b>${r.v}</b></div>`).join('')}</div>
+        <div class="tf-bar"><em style="width:${lvl != null ? Math.max(0, Math.min(100, lvl / maxLvl * 100)) : 0}%"></em></div>
+        <div class="tf-barv">${lvl != null ? `+${lvl}/${maxLvl}` : '—'}</div>
+        <div class="tf-desc">${moldTxt ? moldTxt + '<br>' : ''}${info.use || info.what || ''}</div>
+        <h4 class="hv-tip-how-title" data-tip-how>Cách nhận</h4>
+        ${srcs}
+      </div>
+      ${info.action ? `<button type="button" class="hv-tip-act" data-tip-act>${info.action}</button>` : ''}
+      <button type="button" class="tf-close" data-tip-close>Đóng</button>
+    </div>`;
+  }
+
+  window.hvShowItemTip = function hvShowItemTip(info) {
+    let tip = document.getElementById('hvItemTip');
+    if (!tip) {
+      tip = document.createElement('div');
+      tip.id = 'hvItemTip';
+      tip.setAttribute('role', 'dialog');
+      document.body.append(tip);
+      tip.addEventListener('click', ev => {
+        if (ev.target.closest('[data-tip-how]')) return;
+        const go = ev.target.closest('[data-tip-go]');
+        if (go) {
+          goScreen(go.getAttribute('data-tip-go'));
+          return;
+        }
+        if (ev.target.closest('[data-tip-act]')) {
+          const k = tipInfo && tipInfo.buyKey;
+          hideTip();
+          if (k && typeof buyShop === 'function') buyShop(k);
+          else if (tipInfo && tipInfo.go) goScreen(tipInfo.go);
+          return;
+        }
+        if (ev.target === tip || ev.target.closest('[data-tip-close]')) hideTip();
+      });
+    }
+    tipInfo = info || {};
+    tip.hidden = false;
+    tip.classList.add('is-open');
+    paintTip();
+  };
+
+  function showUse(k) {
+    const it = (P.shop && P.shop.stock || []).find(x => x.k === k);
+    const tip = TIPS[k] || { what: 'Vật phẩm ngày.', use: 'Xem mô tả trên thẻ.', tone: 'gold', how: ['shop'] };
+    const sold = (P.shop && P.shop.bought || []).includes(k);
+    let qty = 0;
+    if (it?.type === 'shards') qty = (P.shards && it.hero && P.shards[it.hero]) || 0;
+    else if (it?.type === 'stam') qty = P.stamina || 0;
+    else if (it?.type === 'gold') qty = P.gold || 0;
+    else if (it?.type === 'craftpack') qty = (P.tinh || 0);
+    window.hvShowItemTip({
+      icon: it ? stallIcon(it) : '',
+      title: it?.name || k,
+      what: tip.what,
+      use: tip.use,
+      tone: tip.tone,
+      how: tip.how,
+      qty,
+      action: sold ? '' : 'Mua',
+      buyKey: sold ? '' : k
+    });
+  }
+
+  function openArgs() {
+    return { day: dayNow(), heroes: heroCatalog(), rng: Math.random.bind(Math), stamCap: DATA?.daily?.stamCap || 120 };
+  }
+
+  function currentShop() {
+    const opened = prepareShopOpen(P, openArgs());
+    return opened.ok ? opened : { ok: false, shop: typeof normalizeShop === 'function' ? normalizeShop(P.shop) : (P.shop || emptyShop()) };
+  }
+
+  function renderLacquer() {
+    const screen = document.getElementById('shopScreen');
+    const body = document.getElementById('shopBody');
+    if (!body) return;
+    screen?.classList.add('hv-shop-live');
+    const opened = currentShop();
+    adoptShop(opened);
+    const shop = opened.shop || P.shop;
+    const sold = shop.bought?.length || 0;
+    const GEM_ICO = 'assets/ui/menu-v3233/icons/lossless-v1/resource-gem-imagen.webp';
+    const CARD_X = [8.368, 29.289, 50.209, 71.13];
+    const CARD_Y = [29.397, 52.01];
+    const tone = it => {
+      if (it.type === 'shards') {
+        const rr = DATA?.heroes?.[it.hero]?.rarity;
+        return (rr === 'ssr' || rr === 'ss') ? 'gold' : 'purple';
+      }
+      if (it.type === 'craftpack') return 'purple';
+      return 'blue';
+    };
+    const costHtml = it => it.gold
+      ? `<img class="hv-cur-ico" src="assets/items/materials/gold.png" alt="">${fmt(it.gold)}`
+      : `<img class="hv-cur-ico" src="${GEM_ICO}" alt="">${fmt(it.gems)}`;
+    const inner = `
+        <button type="button" class="hv-shopc-x" data-shop-back aria-label="Đóng">×</button>
+        <b class="hv-shopc-title">Chợ Lục Châu</b>
+        <div class="hv-shopf">
+          <button type="button" class="hv-shop-back" data-shop-back aria-label="Về Thành Chính"></button>
+          <b class="hv-shopf-title" data-shop-title>Hắc Thị</b>
+          <span class="hv-shop-chip hv-shopf-pill g" data-shop-gold><img class="hv-cur-ico" src="assets/items/materials/gold.png" alt=""> ${fmt(P.gold)}</span>
+          <span class="hv-shop-chip hv-shopf-pill m" data-shop-gems><img class="hv-cur-ico" src="${GEM_ICO}" alt=""> ${fmt(P.gems)}</span>
+          <div class="hv-shop-shelf" data-shop-shelf>
+            ${(shop.stock || []).slice(0, 8).map((it, i) => {
+              const out = (shop.bought || []).includes(it.k);
+              return `<article class="hv-shop-card t-${tone(it)}${out ? ' is-sold' : ''}" data-shop-card="${it.k}" style="left:${CARD_X[i % 4]}%;top:${CARD_Y[i >> 2]}%" title="${stallWhat(it)}">
+                <span class="hv-shopf-ic"><img src="${stallIcon(it)}" alt="">${it.qty ? `<em>x${fmt(it.qty)}</em>` : ''}</span>
+                <b>${it.name}</b>
+                <span class="hv-shopf-price" data-shop-price="${it.k}">${out ? 'Đã mua hôm nay' : costHtml(it)}</span>
+                <button type="button" class="hv-shop-buy" data-shop-buy="${it.k}" ${out ? 'disabled' : ''}>${out ? 'ĐÃ MUA' : 'MUA'}</button>
+              </article>`;
+            }).join('')}
+          </div>
+          <div class="hv-shopf-res">
+            <span class="r1" title="Tinh lực">${fmt(P.tinh || 0)}</span>
+            <span class="r2" title="Hoạt lực">${fmt(P.hoat || 0)}</span>
+            <span class="r3" title="Độ tỉnh táo">${fmt(P.stamina || 0)}</span>
+          </div>
+          <span class="hv-shopf-pill c" data-shop-sold>Đã mua <b>${sold}/8</b></span>
+          <div class="hv-shop-note"><span>Mỗi món một lần mỗi ngày · Đổi hàng lúc nửa đêm<br>Tinh/Hoạt mua ở chợ có giới hạn mỗi ngày</span></div>
+        </div>`;
+    let root = liveShopRoot();
+    if (!root) {
+      body.innerHTML = `<div id="hvShopRoot" data-testid="hv-shop">${inner}</div>`;
+      root = body.querySelector('#hvShopRoot');
+    } else {
+      root.innerHTML = inner;
+    }
+    if (root && root.parentElement !== document.body) document.body.append(root);
+    root.hidden = false;
+    root.classList.add('is-open', 'hv-shopl');
+    root.querySelectorAll('[data-shop-back]').forEach(el => el.addEventListener('click', ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      closeShop();
+    }));
+    root.querySelectorAll('[data-shop-buy]').forEach(btn => {
+      btn.addEventListener('click', ev => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        buyShop(btn.getAttribute('data-shop-buy'));
+      });
+    });
+    root.querySelectorAll('[data-shop-card]').forEach(card => {
+      card.addEventListener('click', () => showUse(card.getAttribute('data-shop-card')));
+    });
+  }
+
+  const baseEnsure = typeof ensureShop === 'function' ? ensureShop : null;
+  ensureShop = function honVietShopEnsure() {
+    const opened = prepareShopOpen(P, openArgs());
+    if (!opened.ok) {
+      if (baseEnsure) return baseEnsure();
+      return;
+    }
+    adoptShop(opened);
+  };
+
+  const baseRender = typeof renderShop === 'function' ? renderShop : null;
+  renderShop = function honVietShopRender() {
+    if (typeof refreshStamina === 'function') refreshStamina();
+    renderLacquer();
+    if (!document.getElementById('hvShopRoot') && baseRender) baseRender();
+  };
+
+  const baseBuy = typeof buyShop === 'function' ? buyShop : null;
+  buyShop = function honVietShopBuy(k) {
+    if (typeof refreshStamina === 'function') refreshStamina();
+    const result = prepareShopBuy(P, k, openArgs());
+    if (!result.ok) {
+      toast?.(result.message);
+      return;
+    }
+    if (commitShop(result, 'shop.buy:' + k + ':' + result.shop.day, 'shop.buy').ok) {
+      questProgress?.('shop', 1);
+      refreshResbar?.();
+      toast?.('Đã mua: ' + (result.item?.name || 'món chợ'));
+      renderShop();
+    } else if (baseBuy) {
+      return baseBuy(k);
+    }
+  };
+
+  window.HonVietShop = {
+    render: renderShop,
+    buy: buyShop
+  };
+})();
+
+})();</script>

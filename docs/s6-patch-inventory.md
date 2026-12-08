@@ -51,9 +51,9 @@ Helpers, asset builders and lane-only stubs outside the build chain are excluded
 | 35 | `transaction-contract-v1.mjs` | index | CSS/head | 9824 | /* Hồn Việt R07: local transaction receipts */<br>if(ch)persist(); | no | yes | hard |
 | 36 | `afk-chest-runtime-v1.mjs` | index/battle | CSS+JS (head/body) | 1126 | </head><br></body> | no | yes | hard |
 | 37 | `forge-item-assets-v1.mjs` | index | CSS/head | 1427 | </head> | no | yes | easy |
-| 38 | `settlement-navigation-v1.mjs` | index/battle | JS/body | 5554 | </body> | no | yes | medium |
-| 39 | `return-context-v1.mjs` | index | JS/body | 7760 | </body> | no | yes | hard |
-| 40 | `opening-loop-v1.mjs` | index | JS/body | 6897 | </body> | no | yes | hard |
+| 38 | `settlement-navigation-v1.mjs` | index/battle | JS/body | 5554 | </body> | **FOLDED S6-coupled-21** | - | - |
+| 39 | `return-context-v1.mjs` | index | JS/body | 7760 | </body> | **FOLDED S6-coupled-21** | - | - |
+| 40 | `opening-loop-v1.mjs` | index | JS/body | 6897 | </body> | **FOLDED S6-coupled-21** | - | - |
 | 41 | `qa-full-access-v1.mjs` | index/battle | JS/body | 11656 | </body><br>index.html?hvBattleReturn=1<br>index.html?hvBattleReturn=1 | no | yes | hard |
 | 42 | `hub-dock-tray-v1.mjs` | index | CSS/head | 983 | </head> | no | - | easy |
 | 43 | `hub-responsive-visibility-v1.mjs` | index | CSS+JS (head/body) | 7963 | </head><br></body> | no | yes | hard |
@@ -406,3 +406,576 @@ The remaining battle scripts are anchor-coupled: applying one late owner early r
 Progress unchanged: **23 / 179** folded; 156 remain. Keep-in-chain explicitly marked: **10**.
 Next viable approach: fold these as *coupled groups* (script + its later consumer) in a single PR,
 or migrate the consumer to a unique idempotent marker first (same fix that unblocked S6b).
+
+## Status after S6-coupled-1 (S6 reopened by owner; branch `refactor/s6-coupled-folds`)
+
+Folded (exact output committed as a static fragment, installed at the owner's old chain position):
+
+| # | script | target | note |
+|---|---|---|---|
+| 24 | `star-success-fx.mjs` | index.html | 6.102 B body append; fragment `src/ui/folded/star-success-fx-body.html`; installed after `hero-detail-tabs` (same chain slot). Owner + `src/ui/star-success-fx.js` deleted; no test refs |
+
+Why not source-inline: the four earlier body owners (`summon-pool-guard-v1`, `meta-rng-seed-v1/v2`,
+`hero-roster-phase-a-v4`, `hero-detail-tabs`) still append at the shared `</body>` at build time.
+A source marker before `</body>` (the previous run's attempt) lands the star block BEFORE their
+appends, so dist order drifts. Chain-position fragment install (the S6a pattern) is byte-identical
+by construction: same bytes, same insertion index, same chain position.
+
+**3049/3048 resolution:** clean rebuilds (`rm dist; npm run build`) of `origin/main` (f2182bd4) and
+the fold branch produce the SAME file set (**3397 files**, 1.300.112.317 B) and identical sha256 for
+every file (0 added / 0 removed / 0 changed). Neither clean build has 3048/3049 files — the previous
+run's counts came from a stale/partial build state. `assets/characters/linh-dong/ready-v1/idle-atlas.webp`
+is legitimate `battle-asset-readiness-v1` output in BOTH builds (idle+run+basic+skill1_vfx working set
+~255 MB > 128 MB desktop cap -> scale 0.5); the fold adds/removes/changes no dist file.
+
+Progress: **24 / 179** folded; 155 remain. Keep-in-chain: 10 groups unchanged (see S6i).
+Next candidates (pure static appends, no test refs, same fragment pattern): `hub-dock-tray-v1`,
+`hub-icon-alpha-hotfix-v1`. After them: `core-screen-polish-v1`, `hub-main-city-art-v1` (test refs
+must migrate first). Anchor-coupled battle scripts stay keep-in-chain until folded as coupled groups.
+
+## Status after S6-coupled-2 (hub-dock-tray)
+
+| # | script | target | note |
+|---|---|---|---|
+| 25 | `hub-dock-tray-v1.mjs` | index.html | 783 B static head append; fragment `src/ui/folded/hub-dock-tray-v1-head.html`; new generic `installFoldedFragment` helper (`scripts/folded-index-blocks.mjs`) called at the old import position (after `qa-full-access-v1`, before `hub-responsive-visibility-v1`); slot HEAD_011 retired in index.html; no anchors, no test refs |
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **25 / 179** folded; 154 remain. Next: `hub-icon-alpha-hotfix-v1` (same shape, no test refs).
+
+## Status after S6-coupled-3 (hub-icon-alpha-hotfix)
+
+| # | script | target | note |
+|---|---|---|---|
+| 26 | `hub-icon-alpha-hotfix-v1.mjs` | index.html | 1049 B static head append; fragment `src/ui/folded/hub-icon-alpha-hotfix-v1-head.html`; `installFoldedFragment` at the old import position (after `hub-responsive-visibility-v1`); slot HEAD_013 retired; no anchors, no test refs |
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **26 / 179** folded; 153 remain. Next: `core-screen-polish-v1`, `hub-main-city-art-v1`
+(tests import owner functions -> migrate tests or keep owner file unimported, S6c pattern).
+
+## Keep-in-chain additions (S6-coupled analysis, 2026-12-08)
+
+- `core-screen-polish-v1.mjs` (#161): KEEP-IN-CHAIN. Its brand replacements
+  (`AN Bá Đạo` -> `An Bá Đạo`, `LỤC THẦN` -> `AN BÁ ĐẠO`, login aria-label) act on text injected by
+  earlier chain owners (tkt-0074-auth login gate), so source-inlining misses occurrences and drifts
+  dist; the style append also shares `</head>` ordering with unfolded owners.
+  `tests/hero-detail-vo-cac.test.mjs` imports `installCoreScreenPolish`.
+- `hub-main-city-art-v1.mjs` (#173): KEEP-IN-CHAIN. Replaces the background URL produced by the
+  lossless rewrite (`background-v3240/vietnamese-cloud-citadel.lossless-v1.webp`) and removes the
+  foreground `<img>`; inlining into source changes the asset scanners' input/order (dist file-set
+  risk). `tests/hub-main-city-art.test.mjs` imports `patchMainCityArt` / `MAIN_CITY_ART`.
+
+## Status after S6-coupled-4 (social-broadcast-v1.mjs)
+
+| # | script | target | note |
+|---|---|---|---|
+| 27 | `social-broadcast-v1.mjs` | index.html | chat-channels + broadcast-marquee styles/scripts -> head+body fragments; slots HEAD_030/031 + BODY_017/018 retired |
+
+Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
+injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
+Progress: **27 / 179** folded; 152 remain.
+
+## Status after S6-coupled-5 (summon-reveal-v1.mjs)
+
+| # | script | target | note |
+|---|---|---|---|
+| 28 | `summon-reveal-v1.mjs` | index.html | summon-altar+summon-reveal css/js -> head+body fragments; src/ui/summon-reveal.js kept (test reads it); slots HEAD_032 + BODY_019 retired |
+
+Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
+injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
+Progress: **28 / 179** folded; 151 remain.
+
+## Status after S6-coupled-6 (qa-grant-v1.mjs)
+
+| # | script | target | note |
+|---|---|---|---|
+| 29 | `qa-grant-v1.mjs` | index.html | qa-grant.js -> body fragment; slot BODY_020 retired |
+
+Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
+injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
+Progress: **29 / 179** folded; 150 remain.
+
+## Status after S6-coupled-7 (campaign-map-v1.mjs)
+
+| # | script | target | note |
+|---|---|---|---|
+| 30 | `campaign-map-v1.mjs` | index.html | campaign-map css/js -> head+body fragments; runtime order after lore preserved; slots HEAD_064 + BODY_051 retired |
+
+Pure static append; `installFoldedFragment` at the old chain position; no script/test consumes the
+injected text. Dist byte-identical to `origin/main` (3397 files, sha256 per file).
+Progress: **30 / 179** folded; 149 remain.
+
+## Status after S6-coupled-8 (decideAi coupled pair folded into source)
+
+| # | script | target | note |
+|---|---|---|---|
+| 31 | `battle-ai-progress-v1.mjs` | battle.html | decideAi wrap (`__hvResolveAiIntent`/`__hvRunAiTurn` from `src/combat-domain/ai-intent.mjs` toString) + ultimate canUse guard + 2 call-site replacements applied to SOURCE battle.html |
+| 32 | `hv-qa-ulti-final-v1.mjs` | battle.html | `__hvQaUltiIntent` wrap of `decideAi(actor),{` + helper before decideAi fn — folded TOGETHER with #31 (it anchors on #31's output) |
+
+Coupled-group method: applied both owners' own exported code to source battle.html in chain order
+(`patchBattleAiProgress` then `installHvQaUltiFinal` via a temp dist), so the embedded text is exact.
+Both owners removed from the chain and deleted. `src/combat-domain/ai-intent.mjs` kept (tests import it).
+
+Consumer migration (same commit): `tests/battle-turn-pace.test.mjs` L149-T3 asserted the spaced
+scheduler call `await performAction(actor, intent.action, intent.target)` in SOURCE battle.html;
+the fold moves that await into `__hvRunAiTurn` (unspaced commas). Regex migrated to
+`/await performAction\(actor,\s*intent\.action,\s*intent\.target\)/` — same intent (await, not void).
+All other consumers read DIST (byte-identical) or anchor elsewhere: splus fn-line anchor still unique,
+auto-skill talent/debit anchors untouched, turn-pacing/defeat-exit anchors outside the decideAi region.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **32 / 179** folded; 147 remain.
+
+## Status after S6-coupled-9 (combat-authored-qa folded; bach-dien guard kept)
+
+| # | script | target | note |
+|---|---|---|---|
+| 33 | `combat-authored-qa-v1.mjs` | battle.html | `qaForceAuthoredAction` inserted after `globalThis.__HON_VIET__ = Object.freeze({` — applied to SOURCE battle.html by running the owner against a temp dist copy; sole user of that anchor, no test refs; owner removed |
+
+**KEEP-IN-CHAIN `bach-dien-runtime-v6.mjs`:** pure verification guard — asserts the canonical
+TKT-0154 Bạch Diện Canvas Sprite Runtime marker exists in dist battle.html; produces no bytes.
+Nothing to fold; the guard protects the canonical runtime owner and stays.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **33 / 179** folded; 146 remain.
+
+## Status after S6-coupled-10 (summon-pool-guard folded; formation-targeting kept)
+
+| # | script | target | note |
+|---|---|---|---|
+| 34 | `summon-pool-guard-v1.mjs` | index.html | freeMarker guard (`if(!window.__HV_SUMMON_BANNER_READY())return; `) pre-applied to SOURCE index.html (marker unique in source); exact dist body block committed as `src/ui/folded/summon-pool-guard-body.html`, installed at the old chain position via `installFoldedFragment`; `src/domain/summon/banner-validation.mjs` kept (hero-roster-state test imports it) |
+
+**KEEP-IN-CHAIN `battle-formation-targeting-v1.mjs`:** its performAction once() anchor requires the
+two legacy alias lines injected by `linh-dong-timing-main-v1` + `bach-dien-canvas-runtime-v1`
+(large canonical runtime owners with test consumers); the anchor is absent from source battle.html,
+so the owner cannot be pre-applied without folding that whole canonical group. The three
+replaceFunction bodies and remaining anchors ARE source-unique; a future slice could fold the
+canonical group together. Extraction tests (facing-action-target, formation-order-targeting) read
+DIST, so they need no migration once folded.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **34 / 179** folded; 145 remain.
+
+## Status after S6-coupled-11 (forge-skin batch folded; more keep-in-chain reasons)
+
+| # | script | target | note |
+|---|---|---|---|
+| 35 | `forge-skin-a-v1.mjs` | index.html | 4 head style blocks (forge-tabs / chat-ink / guild-ink / guild-sheet) + 3 body script blocks (forge-tabs / chat-ink / guild-ink) committed as contiguous fragments `src/ui/folded/forge-skin-a-v1-{head,body}.html`, installed at the old chain position; old skin-A removals were no-ops (0 occurrences in dist); `src/ui/forge-tabs.*`, `chat-ink.*`, `guild-ink.*`, `guild-sheet.css` kept for reference |
+
+**KEEP-IN-CHAIN (this slice):**
+- `campaign-fixed-slots-v1.mjs`: pure verification guard (asserts slot-honor strings exist, writes identical bytes back) — nothing to fold.
+- `detail-idle-target-v1.mjs`: runs LAST on purpose; patches detail-idle functions that the canonical renderer owners rewrite earlier in the chain — pre-applying to source would break those owners' anchors.
+- `battle-enemy-cell-cleanup-v1.mjs`: sharp asset processor (generates `embedded-04-isolated-v1.webp` + rewrites URLs) — asset-generation class, not a static fold.
+- `battle-living-targets-v1.mjs`, `mixed-combat-healing-v1.mjs`, `legacy-authored-readiness-v1.mjs`: anchor on `__hv*3qAdapter` functions injected by `combat-domain-3q-adapter-v1` — fold requires that group first.
+- `campaign-chapter-settlement-v1.mjs`: anchors on output of `result-screen-contract-v1` → `battle-settlement-consistency-v1` trio — coupled group.
+- `combat-domain-3q-adapter-v1.mjs` (next-slice key): tests `combat-observation` + `combat-l05c-parity` read the OWNER FILE directly — folding it requires migrating those reads to source battle.html in the same commit; unlocks the whole mixed/3q group.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **35 / 179** folded; 144 remain.
+
+## Status after S6-coupled-12 attempt (combat-domain-3q-adapter: KEEP-IN-CHAIN, fold reverted)
+
+**KEEP-IN-CHAIN `combat-domain-3q-adapter-v1.mjs`** — careful attempt made and reverted:
+- Probe: owner runs cleanly on PURE SOURCE copies (all occurrence checks, Math.random===2 residue,
+  marker verifications pass; battle +79418 B, index +119 B). Pre-applied output to source, removed
+  from chain, kept owner file unimported (5 tests read/execute it), migrated the combat-observation
+  source-purity assertion. Build OK, **dist byte-identical (3397 files)**, guardrails ×2 38/38.
+- BUT full tests: **13 NEW failures** in two VM-fixture files that reconstruct the PRE-3q source state:
+  - `thay-mo-basic-row-damage.test.mjs` (10): its fixture executes only the owner's two guarded
+    adapter fragments, NOT the trailing seeded-RNG-site loop. Extracted adapter bodies from the
+    folded source call `__hvRuleRandom3qAdapter`/`__hvPresentationRandom3qAdapter`, which the fixture
+    env lacks (ReferenceError). Migratable with deterministic RNG stubs (env.Math.random is already
+    stubbed to .1 — the adapters must return .1 to preserve fixture semantics).
+  - `thay-mo-rage-rotation.test.mjs` (3): harness slices `resolveAction`/`gainEnergy` by PUBLIC fn
+    name; folded source has wrapper + renamed-adapter layout, so the slices are unbalanced
+    (SyntaxError). Requires extraction-boundary rewrite (adapter names) + observation-module stubs.
+- Migration = rewriting both harnesses with fixture-level verification — a dedicated slice.
+  Until then the whole mixed/3q group stays KEEP-IN-CHAIN (`battle-living-targets-v1`,
+  `mixed-combat-healing-v1`, `mixed-status-tick-v1`, `mixed-stat-modifiers-v1`,
+  `mixed-damage-settlement-v1`, `legacy-authored-readiness-v1`): their `__hv*3qAdapter` anchors
+  exist only in build-time output while 3q remains in the chain.
+- Also KEEP: `battle-formation-targeting-v1` (performAction anchor needs canonical runtime owners),
+  `campaign-chapter-settlement-v1` (result-screen-contract trio), `campaign-fixed-slots-v1` (guard),
+  `detail-idle-target-v1` (runs last on canonical rewrites), `battle-enemy-cell-cleanup-v1` (sharp asset).
+
+Progress remains **35 / 179** folded; 144 remain.
+
+## Status after S6-coupled-13 (runtime batch: 9 pure-injection owners folded)
+
+All nine are pure injectors (head style/script + body script at `</head>`/`</body>`); their
+remove-then-inject regexes were no-ops (each id appears exactly once in dist, no other owner
+touches it, concept fragments contain none). Exact dist output committed as fragments in
+`src/ui/folded/`, installed at each owner's old chain position via `installFoldedFragment`.
+**Owner files KEPT unimported** (tests read/execute them); source index/battle.html UNCHANGED,
+so fixture tests behave identically. Tombstone comments name each `<owner>.mjs` at its old
+position, preserving the chain-wiring/order assertions (`/x-runtime-v1[.]mjs/`,
+`/festival-runtime-v1[\s\S]*daily-runtime-v1/`, etc.) with zero test edits.
+
+| # | script | target | fragments |
+|---|---|---|---|
+| 36 | `hero-detail-tabs.mjs` | index | head css + body tabs-js/idle-fit-js |
+| 37 | `battle-phase1-trace-v1.mjs` | battle | head trace script |
+| 38 | `account-gear-v1.mjs` | index | head css + body js |
+| 39 | `tower-runtime-v1.mjs` | index | head css + body js |
+| 40 | `expedition-runtime-v1.mjs` | index | head css + body js |
+| 41 | `shop-runtime-v1.mjs` | index | head css + body js |
+| 42 | `arena-runtime-v1.mjs` | index | head css + body js |
+| 43 | `festival-runtime-v1.mjs` | index | head css + body js |
+| 44 | `forge-hall-v1.mjs` | index | head css + body js |
+
+**`summon-runtime-v1.mjs` KEEP-IN-CHAIN**: its `hv-summon-js` block is modified later by
+`summon-showcase-assets-v1` (non-idempotent `const summonPosters = {}; // SUMMON_POSTERS_BUILD`
+marker → computed JSON). A final-dist fragment captures the POST-replacement state, so the
+in-chain scanner finds the empty marker missing → build throws. Fold requires reconstructing
+the owner's PRE-scanner output (run owner in isolation), not final-dist extraction.
+
+`src/ui/*` and `src/domain/*` source files kept (tests import them; fragments authoritative).
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **44 / 179** folded; 135 remain.
+
+## Status after S6-coupled-14 (batch 2: 3 more pure-injection owners folded)
+
+Same fragment + tombstone pattern as S6-coupled-13. Each id appears exactly once in dist, no
+other owner touches it, concept fragments contain none → remove/guard injections were no-ops.
+Owner files KEPT unimported; source index.html UNCHANGED; tombstone comments name each
+`<owner>.mjs` so chain-wiring/order assertions still match (0 test edits).
+
+| # | script | fragments |
+|---|---|---|
+| 46 | `hero-roster-phase-a-v4.mjs` | head phase-a-v4-css + state-v1-css; body state-v1-js |
+| 47 | `hub-responsive-visibility-v1.mjs` | head responsive-visibility-v3; body main-quest-removal-v2 |
+| 48 | `preview-journey-unlock-v1.mjs` | body preview-unlock-js |
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **47 / 179** folded; 132 remain.
+
+### Remaining candidates assessed this slice (KEEP-IN-CHAIN / deferred)
+- `transaction-contract-v1`, `save-contract-v1`: canonical rewriters of levelUpHero/claimQuest/
+  claimMail/forge regions and loadSave/persist/migrateSave; many later owners anchor on their
+  output. Pre-applying to source risks earlier-owner anchors. Defer to a dedicated canonical slice.
+- `meta-rng-seed-v1/v2`, `return-context-v1`, `opening-loop-v1`, `settlement-navigation-v1`:
+  source-anchor owners (doSummon/rollTier sites, navTo/showScreen/renderHeroDetail, levelUpHero
+  module insert, postMessage protocol). opening-loop depends on settlement-navigation's injected
+  battleMarker; settlement-navigation unlocks the result-screen trio. Coupled — fold as a group.
+- `hunt-runtime-v1`, `daily-runtime-v1`, `skill-kit-runtime-v1`, `qa-full-access-v1`,
+  `battle-defeat-exit-v1`, `battle-turn-pacing-v1`: mixed injection + source-anchor edits coupled
+  to neighbouring owners (drawUnit/TIMING/progression anchors). Defer.
+- `summon-runtime-v1`: block modified non-idempotently by summon-showcase-assets (see S6-coupled-13).
+
+## Status after S6-coupled-15 (combat-domain-3q-adapter-v1 folded + 2 VM fixtures migrated)
+
+`combat-domain-3q-adapter-v1` output pre-applied to SOURCE `battle.html` (+79418 B) and
+`index.html` (+119 B), probe-verified byte-exact; import removed from build-static (tombstone),
+owner FILE kept unimported (five tests read/execute its source). Three tests migrated in the
+SAME commit:
+- `combat-observation.test.mjs`: `doesNotMatch(shell,/qaCombatFixture/)` →
+  `match(shell,/pageParams\.get\("qaCombatFixture"\) === "l05a"/)` (suffix folded into source;
+  wiring stays opt-in QA).
+- `thay-mo-basic-row-damage.test.mjs`: added env stubs `__hvRuleRandom3qAdapter:()=>.1`,
+  `__hvPresentationRandom3qAdapter:()=>.1`, AND added the adapter counterparts
+  `__hvGainEnergy3qAdapter`, `__hvAddStatus3qAdapter`, `__hvApplyHeroControllerDrain3qAdapter`
+  to the extracted-functions list (the public names are now wrappers that delegate to these).
+- `thay-mo-rage-rotation.test.mjs`: post-3q the public `resolveAction` is a wrapper placed AFTER
+  `__hvResolveAction3qAdapter`, so the old marker-slice had end<start (stray `}`). Now slice the
+  adapter body and alias `resolveAction`→adapter for the harness.
+
+This UNBLOCKS the mixed/3q group (`battle-living-targets-v1`, `mixed-combat-healing-v1`,
+`mixed-status-tick-v1`, `mixed-stat-modifiers-v1`, `mixed-damage-settlement-v1`,
+`legacy-authored-readiness-v1`) whose `__hv*3qAdapter` anchors now exist in source.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file, 0 added/removed/changed).
+Progress: **48 / 179** folded; 131 remain.
+
+## Status after S6-coupled-16 (meta-rng-seed-v1 + v2 folded, hybrid)
+
+`meta-rng-seed-v1` (69) + `meta-rng-seed-v2` (71): ran each owner against a temp dist copy of
+SOURCE index.html; pre-applied the in-place site rewires to source (doSummon `beginPull`,
+rollTier/doSummon tier+pick, and the 9 economy function sites + `beginRoll`), and extracted the
+two body bootstrap scripts (`hv-meta-rng-seed-v1/v2`) as fragments installed at the old chain
+positions via `installFoldedFragment`. Owner files KEPT unimported (tests read/execute the
+bootstrap from the owner file and assert dist sites); tombstone comments preserve the
+build-chain assertions. 0 test edits. All 9 target functions are source-owned (none in folded
+fragments), so no summon-runtime-style double-application hazard.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file). Progress: **50 / 179**; 129 remain.
+
+### KEEP-IN-CHAIN / blocked reasons confirmed this slice
+- `battle-living-targets-v1` + `mixed-combat-healing-v1` (mixed pair): pre-applying living-targets
+  to source rewrites the Lục Ảnh `ultimateVfx` formation block that an EARLIER owner
+  `battle-responsive-luc-anh-audio-v1` (build-static:116) anchors on → build throws
+  "Battle fix missing Lục Ảnh ultimate formation anchor". Fold requires migrating that earlier
+  owner's anchor (or folding it first) in the same commit. Reverted; tree clean.
+- `mixed-status-tick-v1` (342) + `mixed-stat-modifiers-v1` (344): anchors
+  `const LegacyCore=globalThis.HonVietCore;`, `const Core={...LegacyCore,`,
+  `tickStatuses:u=>splusCombat()...` are injected by `splus-runtime-v1` (121, still in chain) —
+  absent from source. Blocked behind splus-runtime fold.
+- `mixed-damage-settlement-v1` (348): runs after stat-modifiers/status-tick; coupled to their
+  output and splus. Defer with the splus group.
+- `opening-loop-v1` (105): `battleMarker` (`if (!transaction.duplicate && typeof questProgress...`)
+  is injected by `settlement-navigation-v1`; `upgradeMarker` rewritten by `transaction-contract-v1`.
+  Both absent from source → blocked behind the settlement/transaction cluster.
+- settlement cluster (`settlement-navigation-v1` → `result-screen-contract-v1` →
+  `battle-settlement-consistency-v1` → `campaign-chapter-settlement-v1`): deeply coupled canonical
+  rewriters of index.html (consumeBattleReturn, applyLegacyMetaWinHooks, endChapter, main-quest
+  runtime). Fold as a dedicated group with consumer-anchor migration.
+
+## Status after S6-coupled-17 (luc-anh-audio + living-targets + mixed-combat-healing trio folded)
+
+Coupled trio folded into SOURCE battle.html in exact chain order:
+`battle-responsive-luc-anh-audio-v1` (122) -> `battle-living-targets-v1` (338) ->
+`mixed-combat-healing-v1` (346). The earlier pair attempt failed because living-targets rewrites
+the Luc Anh `ultimateVfx` block that luc-anh-audio anchors on (`anchorY+255` draw line). Fix:
+pre-apply ALL THREE in chain order — luc-anh-audio ran against a temp dist copy of source (its
+`AUTHORED_COMBAT_AUDIO_SYNC_V1` guard already present in source -> SFX-dispatch edit skipped, same
+as base), then the exported `patchBattleLivingTargets` / `patchMixedCombatHealing`. All 3 owner
+files deleted (no test/script refs). 0 test edits.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file); guardrails x2 38/38;
+full test 19 fail = clean main (0 NEW). Progress: **53 / 179**; 126 remain.
+
+### splus-runtime-v1 — PROBE PASS, foldable WITH test migration (next dedicated slice)
+`patchSplusBattleHtml(SOURCE battle.html)` succeeds post-trio: every anchor count 1, delta
+**+758131 bytes**. It is a pure exported function (~30 once() anchors) + `buildSplusRuntime`
+which also writes dist/splus42-catalog.json + splus-skill-details.js/css + splus-encyclopedia.js.
+BLOCKER = test fixtures, not anchors:
+- `tests/splus-runtime.test.mjs` (3 tests), `authored-hero.test.mjs:32`, `be-an-build.test.mjs:6`
+  execute `patchSplusBattleHtml(read('battle.html'))` on SOURCE. Pre-applying splus to source makes
+  these throw `SPLUS_ALREADY_PATCHED`.
+- Migration plan: (1) snapshot current pre-splus source battle.html -> `tests/fixtures/battle-pre-splus.html`;
+  (2) splus-runtime.test patch-tests read the fixture; authored-hero/be-an-build read post-splus source
+  directly (drop the patchSplusBattleHtml wrapper); (3) hybrid: pre-apply the ~28 in-place edits to
+  source, extract the 2 head blocks (`splus42-runtime-v1` script+style, `splus-skill-details`
+  link/script/style) as fragments installed at chain 121; (4) retain `buildSplusRuntime` file-writes
+  (skip HTML when already patched) so the 4 dist files still emit. Owner file KEPT (many tests read it).
+- Folding splus UNLOCKS `mixed-status-tick-v1` (342), `mixed-stat-modifiers-v1` (344),
+  `mixed-damage-settlement-v1` (348) — their `LegacyCore`/`Core`/`tickStatuses` anchors are splus output.
+
+### Still KEEP-IN-CHAIN (reasons)
+- mixed-status-tick / stat-modifiers / damage-settlement: behind splus (above).
+- opening-loop-v1: battleMarker from settlement-navigation, upgradeMarker from transaction-contract.
+- settlement cluster (settlement-navigation -> result-screen-contract -> battle-settlement-consistency
+  -> campaign-chapter-settlement): coupled canonical index.html rewriters; dedicated group slice.
+- return-context-v1: showScreen tail variant coupled to campaign-scene (onRoute); migrate together.
+
+## Status after S6-coupled-18 (splus-runtime-v1 folded, hybrid + fixture migration)
+
+`splus-runtime-v1` (chain 121) folded. `patchSplusBattleHtml` probe PASS on post-trio source
+(every anchor count 1, +758131 B). Hybrid split:
+- ~28 in-place edits pre-applied to SOURCE battle.html (Core/LegacyCore, sessionId qaSplus42,
+  REFERENCE_SIMPLE, splusHeroConfig, units+bridge, applyProgression, createUnits, legalTargets,
+  decideAi, performAction, drawUnit/drawSplusToken, drawCoNuongImpactOverlay, gainEnergy,
+  visibleStatuses, statusIconImage/combatStatusIconType, STATUS_ICON_SOURCES, action handlers...).
+- 2 head blocks (splus42-runtime-v1 script+style 724757 B combined, splus-skill-details
+  link/script/style) extracted -> `src/ui/folded/splus-runtime-v1-head.html`, installed at the old
+  chain position via `installFoldedFragment(root, { file: 'battle.html', ... at: 'head' })`.
+  NOTE: `file: 'battle.html'` is REQUIRED (default is index.html) — first attempt omitted it and
+  the fragment landed in index.html, so battle.html lacked the head id and buildSplusRuntime
+  re-ran the patch -> SPLUS_BUILD_ANCHOR. Fixed.
+- `buildSplusRuntime` RETAINED for dist file-writes (splus42-catalog.json, splus-skill-details.js/css,
+  splus-encyclopedia.js); added guard `if(!cur.includes('id="splus42-runtime-v1"'))` so it skips the
+  HTML patch (head fragment installs first). `patchSplusBattleHtml` UNCHANGED -> owner-assert tests
+  (build-baseline BASELINE-2, co-nuong, iphone-afk) still match.
+- Test migration (10 consumers of SOURCE battle.html): snapshot pre-splus source ->
+  `tests/fixtures/battle-pre-splus.html`. (a) 3 patch-on-source tests keep the `patchSplusBattleHtml`
+  wrapper but read the fixture: splus-runtime.test x3, authored-hero:32, be-an-build:6. (b) 7 tests
+  that apply/slice OTHER owners from source battle.html now read the fixture (pre-splus baseline):
+  battle-scale-integrity, authored-legacy-browser-contract, hero-runtime-stature (x2 reads; it
+  concatenates splus-battle-bridge.js which splus now inlines -> duplication), owner-contact-followup,
+  talent-skill-runtime, thay-mo-basic-row-damage, thay-mo-rage-rotation. Owner file KEPT.
+  FIRST attempt migrated only (a) -> 9 NEW failures from (b); dist was byte-identical, blocker was
+  purely the wider source-baseline test coupling. Fixed by migrating (b) too (test-only, no rebuild).
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file); guardrails x2 38/38;
+full test 19 fail = clean main (0 NEW). Progress: **54 / 179**; 125 remain.
+
+### UNLOCKED by splus fold (next slice)
+`mixed-status-tick-v1` (342), `mixed-stat-modifiers-v1` (344), `mixed-damage-settlement-v1` (348):
+their `const LegacyCore=globalThis.HonVietCore;`, `const Core={...LegacyCore,`,
+`tickStatuses:u=>splusCombat()...` anchors are now IN SOURCE (splus in-place pre-applied). Fold them
+as a coupled trio in chain order; check intermediate owners (legacy-skill-map etc.) and test fixtures.
+
+## Status after S6-coupled-19 (splus-unlocked mixed trio folded: status-tick + stat-modifiers + legacy-hit-detail)
+
+Pre-applied to SOURCE battle.html in exact chain order (353->355->357):
+`patchMixedStatusTick` -> `patchMixedStatModifiers` -> `patchMixedHitAttempts` -> `patchLegacyHitDetail`
+(delta +3257 B). Anchors `LegacyCore`/`Core`/`tickStatuses` (splus output) + hit-attempt (3q) now in
+source after the splus fold. `legacy-hit-detail` depends on stat-modifiers' `HV_MIXED_HIT_ATTEMPT_V1`
+marker + `function mixedStatView(`, so it folds in the same unit. All 3 owner files KEPT unimported +
+tombstone comments (legacy-hit-detail.test / mixed-blind-charges.test import the patch fns and run them
+on DIST — byte-identical, idempotent guards match). 1 test migration: `action-damage-total.test:33`
+reads SOURCE battle.html and manually inserts splus-battle-bridge.js (now duplicated by the folded
+splus+trio edits) -> pointed at `tests/fixtures/battle-pre-splus.html` (test-only, dist unchanged).
+
+`mixed-damage-settlement-v1` (359) KEPT in chain this commit: its 4 source-reading drift tests
+(plan-recovery-settlement:20, reaction-status-ownership:34, tactical-shield-settlement:16,
+primer-recovery-ownership:10) need PRE-damage-settlement source. Folding it next requires a
+post-trio/pre-damage fixture (`tests/fixtures/battle-pre-damage.html`) + migrating those 4 reads.
+Fold scripts ready: `_s6/fold_damage.mjs` (11-patch composition) + `_s6/fold_damage.py`.
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file); guardrails x2 38/38;
+full test 19 fail = clean main (0 NEW). Progress: **57 / 179**; 122 remain.
+
+## Status after S6-coupled-20 (mixed-damage-settlement-v1 folded — splus-unlocked mixed group complete)
+
+`mixed-damage-settlement-v1` (359) folded: pre-applied the full 11-patch `installMixedDamageSettlement`
+composition to SOURCE battle.html in exact order (MixedDamageSettlement -> LegacyCounterAndCritical ->
+TeamReaction -> SupportDamage -> SupportBenefit -> SkillShield -> TacticalShield -> LegacyStatusOwnership
+-> PlanRecovery -> PrimerRecovery -> ReactionStatus). Anchors sit on splus + 3q + mixed-trio output, all
+now in source. Owner file KEPT unimported + tombstone (many tests import/execute its patch fns on DIST
+and on a fixture). `compact-damage-floaters-v1` (361) stays in chain.
+
+Test migration: snapshot post-trio/pre-damage source -> `tests/fixtures/battle-pre-damage.html`; the 4
+source-reading drift/idempotency tests now read it: plan-recovery-settlement:20,
+reaction-status-ownership:34, tactical-shield-settlement:16, primer-recovery-ownership:10. Their
+idempotency-on-dist assertions are unchanged (dist byte-identical).
+
+Dist byte-identical to `origin/main` (3397 files, sha256 per file); guardrails x2 38/38;
+full test 19 fail = clean main (0 NEW). Progress: **58 / 179**; 121 remain.
+
+The splus-unlocked mixed group (status-tick, stat-modifiers, legacy-hit-detail, damage-settlement) is
+now FULLY folded. Next candidates: settlement cluster (settlement-navigation -> result-screen-contract
+-> battle-settlement-consistency -> campaign-chapter-settlement), opening-loop (needs settlement-nav +
+transaction-contract), return-context (coupled to campaign-scene showEnd variant).
+
+## S6-coupled-21: fold settlement-navigation-v1 + return-context-v1 + opening-loop-v1 (61/179)
+
+Folded all three as ONE coupled group (opening-loop's `battleMarker` edit lands on
+settlement-navigation's rewritten `applyLegacyMetaWinHooks` body; the final function shape was
+verified byte-exact against a real build of the ORIGINAL unfolded chain before hand-patching —
+this is the probe-harness approach the prior failed attempt's handoff recommended).
+
+Key pitfalls hit and fixed:
+- `quest-system-3q-v1.mjs` (chain position ~62, far EARLIER) injects its own
+  `window.__HV_MAIN_QUEST_RUNTIME_V1?.onBattleResult?.(payload);` guarded by a whole-file
+  `includes()` check. A naive pre-apply of settlement-navigation's rewrite (without opening-loop's
+  later edit also applied) leaves that literal ABSENT from the final body, so quest-system-3q
+  re-injects a stray duplicate — breaking every downstream owner's exact-count anchor assertions.
+  Fix: fold settlement-navigation + opening-loop TOGETHER so the final body already contains the
+  literal (opening-loop's injected call IS the one quest-system-3q's guard is checking for).
+- `afk-chest-runtime-v1.mjs` (unfolded, build-time, chain position ~107) mutates the SAME
+  `showScreen` tail marker (`ST.screen=name; playBgm(desiredBgm(name)); }`) that return-context-v1
+  also appends to. Pre-applying return-context's append to source steals afk-chest's anchor
+  (afk-chest throws "router boundary must occur once"). Fix: leave the tail marker UNCHANGED in
+  source; retain a tiny build step right after `afk-chest-runtime-v1` that does ONLY the
+  `afterScreenChange` append (see build-static.mjs comment "Return context tail hook").
+- `transaction-contract-v1.mjs` (unfolded, chain position ~106) ALSO anchors on
+  `function levelUpHero(` to inject its own module source — the SAME anchor opening-loop-v1 uses
+  for its core module + `exposedCore`. Baking opening-loop's core directly into source there
+  collides with transaction-contract's injection (dist drift at that exact point, confirmed via
+  sha256 diff). Fix: extract opening-loop's core+exposedCore block as
+  `src/ui/folded/opening-loop-core-body.js` and install it as a tiny retained build step
+  immediately after `transaction-contract-v1.mjs` runs (same reasoning: anchor ownership order).
+- The three owners' runtime `<script>` blocks (`samkok-r08-settlement-navigation`,
+  `samkok-r04-return-context`, `samkok-r10-opening-loop`) cannot be baked into source's static
+  `</body>` either — later UNFOLDED body owners (afk-chest, forge-item-assets) still append there
+  at build time and would land AFTER them, drifting dist. Fix: committed as one exact fragment
+  `src/ui/folded/settlement-return-opening-body.html` (extracted verbatim from a real build) and
+  installed via `installFoldedFragment` at the OLD chain position (between forge-item-assets and
+  qa-full-access-v1), exactly like prior `installFoldedFragment` folds.
+- 3 build-chain-order tests (`settlement-navigation.test.mjs`, `return-context.test.mjs`,
+  `opening-loop-contract.test.mjs`) asserted literal `await import('./X-v1.mjs')` chain-order
+  strings; updated to assert the tombstone-comment position instead (pattern from prior S6-coupled
+  folds' test migrations).
+
+GATE: Dist byte-identical to `origin/main` build (3397 files, sha256 per file, verified via a real
+build of HEAD run side-by-side); guardrails x2 = 38/38 both runs; full `npm test` 0 NEW fails vs the
+19-name baseline (ASCII-normalized; the only extra name seen —
+"build preserves dimensions and all visible RGBA pixels without touching original" in
+`tests/loading-lossless.test.mjs` — is a reproducible Windows temp-dir `EPERM` on `rmSync` cleanup,
+100% unrelated to this fold, confirmed flaky by re-running that single test file twice in isolation);
+mojibake count unchanged (12 in index.html, 27 in battle.html, identical before/after — pre-existing,
+not introduced).
+
+Progress: **61/179**. settlement-navigation-v1, return-context-v1, opening-loop-v1 all FOLDED.
+Remaining from the original coupled-cluster note: settlement cluster proper (settlement-navigation ->
+result-screen-contract -> battle-settlement-consistency -> campaign-chapter-settlement) — note
+settlement-navigation itself is now folded, so this is really result-screen-contract ->
+battle-settlement-consistency -> campaign-chapter-settlement, which still anchor on EACH OTHER's
+output in strict order and remain coupled canonical index.html rewriters. Recommend the SAME
+probe-first approach (build the original chain, snapshot the exact target function/script bodies,
+diff-verify before hand-patching) for that trio next.
+
+## S6-coupled-22: investigated result-screen-contract trio, DEFERRED (no fold, still 61/179)
+
+Built the probe harness (instrumented build-static.mjs around the 3 `install*(root)` calls) and
+confirmed real diffs: `result-screen-contract-v1.mjs` (118) is 208 lines, 3 exported patch functions
+(`patchResultBattle`/`patchResultHost`/`patchCampaignResultContinuation`), touches BOTH index.html
+AND battle.html, swaps a full embedded `src/ui/result-actions-runtime.js` into battle.html's
+`m0-p0-result-action-owner-v1` script block (+4350 B there), plus ~15 sequential literal/regex edits
+(+4817 B in index.html). `battle-settlement-consistency-v1` (142, +1491 B) anchors on TEXT this owner
+injects; `campaign-chapter-settlement-v1` (143, +3853 B cumulative) anchors on TEXT
+battle-settlement-consistency injects — confirmed 3-deep sequential coupling, same growing
+`applyLegacyMetaWinHooks` function across both files. Only 1 lightweight test touches any of the
+three (`tests/result-reward-icons.test.mjs`) — under-tested, so a bad fold here is a bigger silent-risk
+than the splus/mixed groups were.
+
+Decision: deferred, no code committed (instrumentation reverted, tree clean). This is a genuinely
+foldable but LARGER/riskier unit than the settlement-navigation/return-context/opening-loop trio that
+already used the full ~35 min budget. Needs a dedicated ~45-60 min slice treating
+result-screen-contract like the splus-runtime hybrid fold (in-place literal edits + one large fragment
+for the embedded runtime script), not a simple literal patch. Progress unchanged: **61/179**. S6 is
+NOT at a safe/complete limit — this trio remains the clearest next foldable unit.
+
+## S6-coupled-24 (FINAL attempt, executed per prior handoff): KEEP-IN-CHAIN, still 61/179
+
+Executed (not re-diagnosed) the documented hybrid-fold steps: re-added the env-gated `HV_S6_PROBE`
+snapshot instrumentation at the 3 `install*(root)` call sites, ran a real
+`HV_S6_PROBE=1 node scripts/build-static.mjs`, and diffed pre/post `battle.html`/`index.html` with a
+line-based `difflib` script (char-based diffing on files this large was too slow to finish in-budget;
+line-based completed in seconds and matched the documented ~15-edit shape: 14 diff blocks in
+battle.html, 23 in index.html). Confirmed the exact CSS block, the `renderResultRewards` helper, the
+`publishBattleResult`/`postToHonVietHost`/`continueFromBattleResult` edits, the `__HV_BATTLE_RESULT_API`
+retry() addition, and the full click-owner rewrite verbatim from the ground-truth snapshot — exactly
+as the handoff described.
+
+Applying the first ~8 of the ~15 edits to source `battle.html` verbatim succeeded cleanly (CSS block,
+`postToHonVietHost` return/try-catch rewrite, `continueFromBattleResult`, player/enemy `archetype`
+field, early `resultPublished` delete+move, `__HV_BATTLE_RESULT_API.retry()`) — source text matched
+the pre-snapshot context at those anchors once accounting for a few small deltas caused by
+*unfolded, build-time-only* owners that run between source and the `result-screen-contract-v1` call
+site (`campaign-reference-flow-v1.mjs` adds the `action="confirm"` param later; `qa-full-access-v1.mjs`
+adds `qaReturnToken` later) — these were correctly treated as "apply to source without that owner's
+addition; it reappears at build time" and matched the actual source text once adjusted.
+
+**Blocking finding**: the `show(victory,snap)` function (which `renderResultRewards` must be spliced
+into) is COMPLETELY DIFFERENT between source and the point in the chain where
+`result-screen-contract-v1` actually runs. By the time this owner executes, several earlier unfolded
+build-time owners (`runtime-result-actions-v5.mjs`, `campaign-reference-flow-v1.mjs`,
+`luc-anh-runtime-patch.mjs`, `qa-full-access-v1.mjs`, and more) have already rewritten `show()`'s
+entire body multiple times — adding a `luc_anh`-specific idle-canvas branch, rewriting the confirm/
+next button `onclick` handlers inline (duplicating logic the result-screen-contract trio's click-owner
+rewrite is meant to replace), and renaming `data-nav="campaign"` to `data-nav="daily"` in one spot.
+None of this is visible from reading `result-screen-contract-v1.mjs`'s source-level `once()` anchor
+(`root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));root.querySelectorAll('[data-nav]')...`)
+in isolation — that literal anchor does not exist verbatim in current source at all, only after 4+
+other unfolded owners have run. Hand-patching source to splice `renderResultRewards(snap)` in would
+require ALSO folding `runtime-result-actions-v5`, `campaign-reference-flow-v1`, and
+`luc-anh-runtime-patch` first (none attempted this session — out of scope/budget), or the resulting
+dist would diverge from byte-identical the moment those owners' build-time rewrites hit a `show()`
+body that no longer matches their own anchors.
+
+This reconfirms and extends S6-coupled-22/23's finding: the coupling for this trio is not just
+3-deep sequential (result-screen-contract → battle-settlement-consistency → campaign-chapter-settlement)
+but ALSO depends on a *separate* 4+ owner chain that rewrites the exact function
+`result-screen-contract-v1` patches (`show()`/`patchResultBattle` target). Folding it safely needs
+that whole upstream cluster folded first — a materially larger undertaking than a single dedicated
+slice.
+
+**Reverted cleanly**: `git checkout -- battle.html index.html scripts/build-static.mjs`; removed
+scratch `_s6/`. Working tree confirmed clean. No commits, nothing pushed, PR #511 unchanged, main
+untouched.
+
+**Decision (this is the designated FINAL attempt for this trio per task closure rule)**: marking
+`result-screen-contract-v1`, `battle-settlement-consistency-v1`, and `campaign-chapter-settlement-v1`
+as **KEEP-IN-CHAIN** — not folded into source, left as active build-time owners in
+`scripts/build-static.mjs`. Reason: result-screen-contract-v1's patch target (`show()` in battle.html)
+is rewritten by 4+ other still-unfolded build-time owners between source and this owner's call site,
+so a verified byte-identical hand-patch is not achievable without first folding that whole upstream
+cluster (`runtime-result-actions-v5.mjs`, `campaign-reference-flow-v1.mjs`,
+`luc-anh-runtime-patch.mjs`, `qa-full-access-v1.mjs`, possibly more) — out of scope for a single
+dedicated session. The two downstream owners (`battle-settlement-consistency-v1`,
+`campaign-chapter-settlement-v1`) are individually small/mechanical but cannot be folded independently
+since their anchors only exist in result-screen-contract-v1's dist output.
+
+Progress final: **61/179**. S6 marked **FOLD-COMPLETE-AT-SAFE-LIMIT** in `docs/project-memory.md` —
+see that entry for the full kept list with reasons. Branch `refactor/s6-coupled-folds`, PR #511 draft
+unchanged, main untouched.

@@ -1,13 +1,25 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+<script id="summon-pool-guard-v1">(()=>{
+function validateSummonBanner(rates, poolFor, guaranteedTiers = ['ssr', 's']) {
+  if (!Array.isArray(rates) || !rates.length) return { ok: false, reason: 'INVALID_RATES' };
+  if (rates.some(([tier, weight]) => !tier || !Number.isFinite(weight) || weight < 0) ||
+      Math.abs(rates.reduce((sum, [, weight]) => sum + weight, 0) - 100) > 0.0001) {
+    return { ok: false, reason: 'INVALID_RATES' };
+  }
+  const required = new Set([...rates.filter(([, weight]) => weight > 0).map(([tier]) => tier), ...guaranteedTiers]);
+  const empty = [...required].filter(tier => !Array.isArray(poolFor(tier)) || !poolFor(tier).length);
+  return empty.length ? { ok: false, reason: 'EMPTY_POOL', tiers: empty } : { ok: true };
+}
 
-const root = process.cwd(), path = join(root, 'dist/index.html');
-let html = readFileSync(path, 'utf8');
-const freeMarker = 'P.freePullDay=today();persist();doSummonUI(1,true);renderSummon();';
-if (!html.includes(freeMarker)) throw new Error('Free summon debit marker missing');
-html = html.replace(freeMarker, 'if(!window.__HV_SUMMON_BANNER_READY())return; ' + freeMarker);
-const domain = readFileSync(join(root, 'src/domain/summon/banner-validation.mjs'), 'utf8').replace(/^export\s+/gm, '');
-const runtime = String.raw`
+function guardSummonCommand(action, validate, reject) {
+  return function guardedSummon(n, free) {
+    if (![1, 10].includes(n) || (free && n !== 1)) { reject('INVALID_COUNT'); return null; }
+    const result = validate();
+    if (!result.ok) { reject(result.reason); return null; }
+    return action(n, free);
+  };
+}
+
+
 (() => {
   const validate = () => validateSummonBanner(GACHA.rates, poolOf);
   const message = 'Chiêu Mộ tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi. Ngọc, bảo hiểm và lượt miễn phí được giữ nguyên.';
@@ -32,11 +44,5 @@ const runtime = String.raw`
   };
   if (ST.screen === 'summon') renderSummon();
   else if (ST.screen === 'hub') renderHub();
-})();`;
-const body = '(()=>{\n' + domain + '\n' + runtime + '\n})();';
-new Function(body);
-const end = html.lastIndexOf('</body>');
-if (end < 0) throw new Error('Summon shell body end missing');
-html = html.slice(0, end) + '<script id="summon-pool-guard-v1">' + body + '</script>\n' + html.slice(end);
-writeFileSync(path, html);
-console.log('Summon pool guard installed before paid/free debit; no economy changes');
+})();
+})();</script>

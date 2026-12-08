@@ -463,9 +463,7 @@ html,body,body *{font-family:'HV UI','Asap Condensed','Arial Narrow',system-ui,s
 <!--HV_SLOT_HEAD_008-->
 <!--HV_SLOT_HEAD_009-->
 <!--HV_SLOT_HEAD_010-->
-<!--HV_SLOT_HEAD_011-->
 <!--HV_SLOT_HEAD_012-->
-<!--HV_SLOT_HEAD_013-->
 <!--HV_SLOT_HEAD_014-->
 <!--HV_SLOT_HEAD_015-->
 <!--HV_SLOT_HEAD_016-->
@@ -482,9 +480,6 @@ html,body,body *{font-family:'HV UI','Asap Condensed','Arial Narrow',system-ui,s
 <!--HV_SLOT_HEAD_027-->
 <!--HV_SLOT_HEAD_028-->
 <!--HV_SLOT_HEAD_029-->
-<!--HV_SLOT_HEAD_030-->
-<!--HV_SLOT_HEAD_031-->
-<!--HV_SLOT_HEAD_032-->
 <!--HV_SLOT_HEAD_033-->
 <!--HV_SLOT_HEAD_034-->
 <!--HV_SLOT_HEAD_035-->
@@ -516,7 +511,6 @@ html,body,body *{font-family:'HV UI','Asap Condensed','Arial Narrow',system-ui,s
 <!--HV_SLOT_HEAD_061-->
 <!--HV_SLOT_HEAD_062-->
 <!--HV_SLOT_HEAD_063-->
-<!--HV_SLOT_HEAD_064-->
 <!--HV_SLOT_HEAD_065-->
 <!--HV_SLOT_HEAD_066-->
 <!--HV_SLOT_HEAD_067-->
@@ -1481,7 +1475,7 @@ function resetHero(id){ const hh=P.heroes[id]; if(!hh||!hh.owned) return {ok:fal
 function sweepPick(){ const cleared=(P.clearedChapters||[]); if(!cleared.length) return 0;
   const s=P.sweepCh; if(s!==undefined&&s!==null&&cleared.indexOf(s)>=0) return s;
   return Math.max.apply(null,cleared); }
-function sweepRun(times,chapter){ const cleared=(P.clearedChapters||[]);
+function sweepRun(times,chapter){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("loot.sweep"); const cleared=(P.clearedChapters||[]);
   if(!cleared.length) return {ok:false,msg:'Vượt Chương 1 rồi mới càn quét được.'};
   let ch;
   if(chapter===undefined||chapter===null||chapter===''){ ch=Math.max.apply(null,cleared); }
@@ -1490,9 +1484,9 @@ function sweepRun(times,chapter){ const cleared=(P.clearedChapters||[]);
   let runs=0,gold=0,shards=0;
   for(let i=0;i<(times||1);i++){ if(!spendStamina(6)) break; runs++;
     gold+=220; questProgress('win',1);
-    let sh=(Math.random()<0.3)?2:0; if(petActive('ca_koi_mo')) sh+=2;
+    let sh=((window.__HV_SCOPE_RNG_V2?.random?.('loot.sweepShard') ?? Math.random())<0.3)?2:0; if(petActive('ca_koi_mo')) sh+=2;
     if(sh){ const pool=Object.keys(DATA.heroes).filter(x=>DATA.heroes[x].rarity!=='ssr');
-      const hid=pool[(Math.random()*pool.length)|0]; P.shards[hid]=(P.shards[hid]||0)+sh; shards+=sh; } }
+      const hid=pool[((window.__HV_SCOPE_RNG_V2?.random?.('loot.sweepPick') ?? Math.random())*pool.length)|0]; P.shards[hid]=(P.shards[hid]||0)+sh; shards+=sh; } }
   if(!runs) return {ok:false,msg:'Không đủ ⚡ (mỗi lượt 6).'};
   P.gold+=gold;
   let gift=false; if(!P.flags.sweep_first){ P.flags.sweep_first=true; gift=grantPet('cho_dom'); }
@@ -1528,14 +1522,14 @@ function startJob(jobId,heroIds){ jobsEnsure();
   persist(); return {ok:true,quality:fit.grade,label:jobQualityLabel(fit)}; }
 function jobElapsedH(a){ return (Date.now()-a.startAt)/3600000; }
 function jobsReadyCount(){ jobsEnsure(); return P.jobs.active.filter(a=>jobElapsedH(a)>=a.hours).length; }
-function claimJob(jobId){ jobsEnsure(); const i=P.jobs.active.findIndex(a=>a.jobId===jobId);
+function claimJob(jobId){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("loot.claimJob"); jobsEnsure(); const i=P.jobs.active.findIndex(a=>a.jobId===jobId);
   if(i<0) return {ok:false,msg:'Không thấy việc.'}; const a=P.jobs.active[i];
   if(jobElapsedH(a)<a.hours) return {ok:false,msg:'Chưa xong việc.'};
   const job=DATA.jobs.find(j=>j.id===a.jobId), quality=a.quality||jobFit(job,a.heroIds).grade, mult=jobRewardMult(quality), rw=job.reward; let txt='';
   if(rw.gold){ const v=Math.round(rw.gold*mult); P.gold+=v; txt='🪙 '+v; }
   if(rw.gems){ const v=Math.round(rw.gems*mult); P.gems+=v; txt='💎 '+v; }
   if(rw.shards){ const v=Math.max(1,Math.round(rw.shards*mult)); const pool=Object.keys(DATA.heroes).filter(x=>DATA.heroes[x].rarity!=='ssr');
-    const hid=pool[(Math.random()*pool.length)|0]; P.shards[hid]=(P.shards[hid]||0)+v;
+    const hid=pool[((window.__HV_SCOPE_RNG_V2?.random?.('loot.jobPick') ?? Math.random())*pool.length)|0]; P.shards[hid]=(P.shards[hid]||0)+v;
     txt=v+' mảnh '+DATA.heroes[hid].name; }
   if(quality==='perfect'){P.jobs.perfect++;P.jobs.rep=Math.min(100,(P.jobs.rep||0)+2);} else if(quality==='fit')P.jobs.rep=Math.min(100,(P.jobs.rep||0)+1);
   const bondGain=quality==='perfect'?2:quality==='fit'?1:0; if(bondGain&&typeof relAdd==='function')a.heroIds.forEach(id=>relAdd(id,bondGain,'Hoàn thành Giao Việc phù hợp'));
@@ -2480,7 +2474,8 @@ function desiredBgm(name){ if(name==='battle')return 'combat'; if(['heroes','her
 function unlockBgm(){ if(!bgmUnlocked) playBgm(desiredBgm(ST.screen)); }
 ['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,unlockBgm,{once:true,passive:true}));
 window.__MG_BGM={player:bgmPlayer,tracks:BGM_TRACKS,play:playBgm};window.__HV_BGM_RETRY=()=>playBgm(window.__HV_BGM_TRACK_KEY||desiredBgm(ST.screen));
-function showScreen(name){ for(const k in SCREENS){ const el=document.getElementById(SCREENS[k]); if(el) el.style.display=(k===name?'block':'none'); } document.getElementById('progToast')?.classList.remove('show'); if(name==='heroes'&&typeof renderHeroes==='function') renderHeroes(); ST.screen=name; playBgm(desiredBgm(name)); }
+function showScreen(name){
+  window.HonVietReturnContext?.beforeScreenChange?.({name,from:ST.screen,heroId:ST._heroDetailId}); for(const k in SCREENS){ const el=document.getElementById(SCREENS[k]); if(el) el.style.display=(k===name?'block':'none'); } document.getElementById('progToast')?.classList.remove('show'); if(name==='heroes'&&typeof renderHeroes==='function') renderHeroes(); ST.screen=name; playBgm(desiredBgm(name)); }
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
 function rewardIcon(label){ const x=String(label||''); if(x.includes('💎')||/ngọc/i.test(x))return '💎'; if(x.includes('🪙')||/vàng/i.test(x))return '🪙'; if(x.includes('⚡'))return '⚡'; if(x.includes('mảnh')||x.includes('🧩'))return '🧩'; if(/tướng|gia nhập/i.test(x))return '✦'; return '🎁'; }
 function showRewardCeremony(title,desc,items,icon='🎁',kicker='Phần thưởng'){ const v=document.getElementById('rewardVeil'); if(!v)return toast(title); document.getElementById('rewardBurst').textContent=icon; document.getElementById('rewardKicker').textContent=kicker; document.getElementById('rewardTitle').textContent=title; document.getElementById('rewardDesc').innerHTML=desc||''; const box=document.getElementById('rewardItems'); box.innerHTML=(items||[]).map(it=>`<div class="rewarditem"><span>${it.icon||rewardIcon(it.label)}</span>${it.value?`<b>${it.value}</b>`:''}<small>${it.label||''}</small></div>`).join(''); v.classList.add('show'); v.setAttribute('aria-hidden','false'); document.getElementById('rewardClose').focus(); }
@@ -2540,7 +2535,7 @@ function renderJourney(){ const b=document.getElementById('journeyBody');if(!b)r
  <div class="section"><h3>🧭 Mục tiêu dẫn đường</h3><div class="journey-road">${steps.map((x,i)=>{const locked=x.need!=null&&clearedCount()<x.need;return `<div class="jstep ${x.done?'done':locked?'locked':(!x.done&&i===steps.findIndex(y=>!y.done&&!((y.need!=null)&&clearedCount()<y.need)))?'current':''}"><div class="ji">${x.done?'✅':locked?'🔒':x.icon}</div><div><b>${x.name}</b><small>${x.desc}</small></div><span class="jtag">${x.done?'Đã xong':locked?'Ch.'+(x.need+1):'Đi tới'}</span>${(!x.done&&!locked)?`<button class="btn sm jgo" data-go="${x.go}" style="grid-column:2/4;justify-self:start">Thực hiện</button>`:''}</div>`}).join('')}</div></div>
  <div class="section"><h3>🎁 Mốc 1 · 7 · 30 ngày</h3><div class="milestone-grid">${ms.map(m=>{const got=P.journey.claimed.includes(m.id);return `<div class="milestone"><b>${got?'✅ ':m.ok?'🎁 ':'🔒 '}${m.name}</b><small>${m.desc}<br>Thưởng: 🪙${m.reward.gold} · 💎${m.reward.gems}</small><button class="btn sm jmclaim" data-id="${m.id}" ${(!m.ok||got)?'disabled':''}>${got?'Đã nhận':m.ok?'Nhận thưởng':'Chưa đạt'}</button></div>`}).join('')}</div></div>
  <div class="section"><h3>📚 Nguyên tắc mở khóa</h3><div style="font-size:12.5px;color:#b9c3df;line-height:1.7">Ch.1 mở Chiêu Mộ/Rèn/Tháp · Ch.2 mở Hành Tẩu/Việc · Ch.3 mở Boss/Đấu · Ch.4 mở Bang/Tộc/Online. Tính năng đã mở sẽ không bị reset theo ngày hay mùa.</div></div>`;
- b.querySelectorAll('.jgo').forEach(x=>x.addEventListener('click',()=>navTo(x.dataset.go))); b.querySelectorAll('.jmclaim').forEach(x=>x.addEventListener('click',()=>claimJourneyMilestone(x.dataset.id))); }
+ b.querySelectorAll('.jgo').forEach(x=>x.addEventListener('click',()=>navTo(x.dataset.go))); b.querySelectorAll('.jmclaim').forEach(x=>x.addEventListener('click',()=>claimJourneyMilestone(x.dataset.id)));  window.HonVietOpeningLoop?.renderJourney?.(b);}
 function journeyTutorial(name){ if(!JOURNEY_TIPS[name]||name==='hub'||P.journey.seen[name])return; P.journey.seen[name]=true;persist();setTimeout(()=>toast('💡 '+JOURNEY_TIPS[name]),120); }
 
 
@@ -2969,7 +2964,7 @@ function startLucAnhDetailIdle(){
   }
   tick();
 }
-function renderHeroDetail(id){ const _enteringHeroDetail=(ST.screen!=='heroDetail'||ST._heroDetailId!==id); ST._heroDetailId=id; const h=DATA.heroes[id], st=heroStats(id), lo=DATA.lore[id]||{epi:h.role,unlock:null,lines:["Cư dân Giang Hồ. Chuyện đời họ sẽ được kể vào một đêm đủ dài."]}, shards=P.shards[id]||0, _masterArt=characterAsset(id,'master'), _detailPortrait=_masterArt?heroArtInline(id,'master'):roleArtInline(id), _detailSrc=portraitSrc(id,'master'), _detailBackground=characterAsset(id,'detailBackground'), _kit=typeof window!=='undefined'&&typeof window.honVietSkillKitFor==='function'?window.honVietSkillKitFor(id):null, _kitProgression=typeof window!=='undefined'&&typeof window.honVietSkillProgressionFor==='function'?window.honVietSkillProgressionFor(id,{skillLevels:P.heroes?.[id]?.skillLevels||{}}):null, _basicAction=_kit?.actions?.basic, _ultimateAction=_kit?.actions?.ultimate, _passiveAction=_kit?.passives?.[0], _basicName=_basicAction?.name||h.skill?.name||'Đánh thường', _basicDesc=_basicAction?.description||h.skill?.desc||'Đòn đánh cơ bản của chiến tướng.', _basicCost=_basicAction?.cost??h.skill?.cost??0, _ultimateName=_ultimateAction?.name||h.ultimate?.name||'Tuyệt kỹ', _ultimateDesc=_ultimateAction?.description||h.ultimate?.desc||'Tuyệt kỹ riêng của chiến tướng.', _ultimateCost=_ultimateAction?.cost??h.ultimate?.cost??60, _passiveName=_passiveAction?.name||h.passive?.name||'Nội tại', _passiveDesc=_passiveAction?.effect||h.passive?.desc||'Nội tại riêng của chiến tướng.', _basicLevel=_kitProgression?.skillLevels?.basic||1, _ultimateLevel=_kitProgression?.skillLevels?.ultimate||1, _legacySkillLevel=_kitProgression?.legacySkillLevels?.skill||1;
+function renderHeroDetail(id){ const _enteringHeroDetail=(ST.screen!=='heroDetail'||ST._heroDetailId!==id); window.HonVietReturnContext?.enterHeroDetail?.({entering:_enteringHeroDetail,from:ST.screen,mode:ST.mode||null,encounterId:ST.battleId||ST.chapterIdx||null,heroId:id,filter:typeof heFilter==='string'?heFilter:'all'}); ST._heroDetailId=id; const h=DATA.heroes[id], st=heroStats(id), lo=DATA.lore[id]||{epi:h.role,unlock:null,lines:["Cư dân Giang Hồ. Chuyện đời họ sẽ được kể vào một đêm đủ dài."]}, shards=P.shards[id]||0, _masterArt=characterAsset(id,'master'), _detailPortrait=_masterArt?heroArtInline(id,'master'):roleArtInline(id), _detailSrc=portraitSrc(id,'master'), _detailBackground=characterAsset(id,'detailBackground'), _kit=typeof window!=='undefined'&&typeof window.honVietSkillKitFor==='function'?window.honVietSkillKitFor(id):null, _kitProgression=typeof window!=='undefined'&&typeof window.honVietSkillProgressionFor==='function'?window.honVietSkillProgressionFor(id,{skillLevels:P.heroes?.[id]?.skillLevels||{}}):null, _basicAction=_kit?.actions?.basic, _ultimateAction=_kit?.actions?.ultimate, _passiveAction=_kit?.passives?.[0], _basicName=_basicAction?.name||h.skill?.name||'Đánh thường', _basicDesc=_basicAction?.description||h.skill?.desc||'Đòn đánh cơ bản của chiến tướng.', _basicCost=_basicAction?.cost??h.skill?.cost??0, _ultimateName=_ultimateAction?.name||h.ultimate?.name||'Tuyệt kỹ', _ultimateDesc=_ultimateAction?.description||h.ultimate?.desc||'Tuyệt kỹ riêng của chiến tướng.', _ultimateCost=_ultimateAction?.cost??h.ultimate?.cost??60, _passiveName=_passiveAction?.name||h.passive?.name||'Nội tại', _passiveDesc=_passiveAction?.effect||h.passive?.desc||'Nội tại riêng của chiến tướng.', _basicLevel=_kitProgression?.skillLevels?.basic||1, _ultimateLevel=_kitProgression?.skillLevels?.ultimate||1, _legacySkillLevel=_kitProgression?.legacySkillLevels?.skill||1;
   document.getElementById('hdName').textContent=h.name;
   document.getElementById('hdBody').innerHTML=`
    <div class="hstage${id==='luc_anh'?' luc-anh-stage':id==='linh_dong'?' linh-dong-stage':id==='bach_dien'?' bach-dien-stage':''}${_detailBackground?' hv-depth-bg':''}" data-hero-id="${id}"${_detailBackground?` style="--hero-detail-bg:url('${_detailBackground}')"`:''}>
@@ -3256,17 +3251,18 @@ function sortedHeroIds(){ return activeRosterIds().sort((x,y)=>(RAR_ORDER[DATA.h
 function rarCol(t){ return {ssr:'#f2c14e',ss:'#c084fc',s:'#60a5fa',a:'#4ade80',b:'#9aa3b8'}[t]||'#9aa3b8'; }
 const GACHA={cost1:80,cost10:720,rates:[['ssr',3],['ss',12],['s',85]],pityAt:60,dupShards:{ssr:15,ss:10,s:6,a:4,b:3}};
 function rollTier(){ P.pity=(P.pity||0)+1; if(P.pity>=GACHA.pityAt){ P.pity=0; return 'ssr'; }
-  const r=Math.random()*100; let acc=0; for(const [t,pr] of GACHA.rates){ acc+=pr; if(r<acc){ if(t==='ssr')P.pity=0; return t; } } return 'b'; }
+  const r=window.__HV_META_RNG_V1.random('summon.tier')*100; let acc=0; for(const [t,pr] of GACHA.rates){ acc+=pr; if(r<acc){ if(t==='ssr')P.pity=0; return t; } } return 'b'; }
 function poolOf(t){ return activeRosterIds().filter(id=>DATA.heroes[id].rarity===t); }
 function freePullAvailable(){ return P.freePullDay!==today(); }
 function msToMidnight(){ const d=new Date(); d.setHours(24,0,0,0); const m=Math.max(0,d-Date.now()); return Math.floor(m/3600000)+'g'+String(Math.floor(m%3600000/60000)).padStart(2,'0')+'p'; }
 function doSummon(n,free){ const cost=free?0:(n===10?GACHA.cost10:GACHA.cost1);
+  window.__HV_META_RNG_V1.beginPull(P, n, free);
   if(!free && P.gems<cost){ toast('Không đủ 💎 — kiếm từ chương, điểm danh, mốc Sôi Nổi.'); return null; }
   if(!free) P.gems-=cost;
   econ().spark+=n;
   const tiers=[]; for(let i=0;i<n;i++) tiers.push(rollTier());
   if(n===10 && !tiers.some(t=>t==='s'||t==='ss'||t==='ssr')) tiers[n-1]='s';
-  const res=tiers.map(t=>{ const pool=poolOf(t); const id=pool[(Math.random()*pool.length)|0];
+  const res=tiers.map(t=>{ const pool=poolOf(t); const id=pool[(window.__HV_META_RNG_V1.random('summon.pick')*pool.length)|0];
     const hs=P.heroes[id]; let dup=false, sh=0;
     if(hs.owned){ dup=true; sh=GACHA.dupShards[t]; P.shards[id]=(P.shards[id]||0)+sh; econ().dreamEssence+=ECON.essenceByRarity[t]||2; } else hs.owned=true;
     return {id,t,dup,sh}; });
@@ -3283,7 +3279,7 @@ function renderSummon(){ const b=document.getElementById('summonBody');
    <div class="sumgrid" id="sumGrid"></div></div>`;
   const summonHero=b.querySelector('.econ-hero-icon'); if(summonHero)summonHero.src='assets/ui/menu-v3233/icons/summon.png';
   document.getElementById('sum1').addEventListener('click',()=>doSummonUI(1)); document.getElementById('sum10').addEventListener('click',()=>doSummonUI(10));
-  const sf=document.getElementById('sumFree'); if(sf) sf.addEventListener('click',()=>{ if(!freePullAvailable()){toast('Mai lại có lượt miễn phí nghen.');return;} P.freePullDay=today();persist();doSummonUI(1,true);renderSummon();});
+  const sf=document.getElementById('sumFree'); if(sf) sf.addEventListener('click',()=>{ if(!freePullAvailable()){toast('Mai lại có lượt miễn phí nghen.');return;} if(!window.__HV_SUMMON_BANNER_READY())return; P.freePullDay=today();persist();doSummonUI(1,true);renderSummon();});
   b.querySelectorAll('.sparkpick').forEach(x=>x.addEventListener('click',()=>{const r=sparkSelectHero(x.dataset.h);toast(r.ok?('🕯 '+DATA.heroes[x.dataset.h].name+': '+r.msg):r.msg);if(r.ok){refreshResbar();renderSummon();}})); }
 function doSummonUI(n,free){ const res=doSummon(n,free); if(!res) return; refreshResbar();
   const grid=document.getElementById('sumGrid'); grid.innerHTML='';
@@ -3370,12 +3366,12 @@ function towerEncounter(f){ const hm=1+(f-1)*0.12, am=1+(f-1)*0.09, dm=1+(f-1)*0
 function startTower(){ towerEnsure(); refreshStamina(); if(!spendStamina(5)){ toast('Không đủ Độ Tỉnh Táo ⚡'); return; }
   refreshResbar(); const f=P.tower.floor,trial=P.tower.selectedTrial?TOWER_TRIALS[P.tower.selectedTrial]:null; DATA.encounters.__tower=towerEncounter(f); ST.mode='tower';
   runBattle('__tower',(win)=>{ ST.mode=null; if(win) towerReward(f,trial); navTo('tower'); }); }
-function towerReward(f,trial){ let g=120+f*30, gm=0, shId=null, shN=0; towerEnsure();
+function towerReward(f,trial){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("loot.tower"); let g=120+f*30, gm=0, shId=null, shN=0; towerEnsure();
   const report=window.__HV_LAST_BATTLE_REPORT||((P.battleReports||[])[0]||null); const masteryOk=towerTrialResult(trial,report);
   if(masteryOk&&trial){ const bonus=Math.round(g*trial.goldBonus); g+=bonus; P.tower.sigils+=trial.sigils; P.tower.mastery[String(f)]={trial:trial.id,ok:true,at:Date.now()}; }
   else if(trial) P.tower.mastery[String(f)]={trial:trial.id,ok:false,at:Date.now()};
   P.gold+=g; if(f%5===0){ gm=15; P.gems+=gm; }
-  if(f%10===0){ const pool=poolOf('ssr'); shId=pool[(Math.random()*pool.length)|0]; shN=8; P.shards[shId]=(P.shards[shId]||0)+shN;
+  if(f%10===0){ const pool=poolOf('ssr'); shId=pool[((window.__HV_SCOPE_RNG_V2?.random?.('loot.towerShard') ?? Math.random())*pool.length)|0]; shN=8; P.shards[shId]=(P.shards[shId]||0)+shN;
     addJournal('Đội leo tới tầng '+f+' Thông Thiên Tháp. Gió trên đó không ngủ.');
     sendMail('Thông Thiên Tháp','Tầng '+f,'Gió tầng '+f+' đã ghi tên anh.',{gems:10});
     chatSys('Tin tháp: đội anh chạm tầng '+f+' Thông Thiên Tháp!'); }
@@ -3394,9 +3390,9 @@ function renderTower(){ towerEnsure(); const b=document.getElementById('towerBod
    <div class="section"><h3>🏮 Mốc Tháp Ấn</h3><div style="font-size:12px;color:#aeb7d8;margin-bottom:8px">Tháp Ấn ghi nhận cách anh vượt tầng, không cộng chỉ số chiến đấu.</div><div>${milestones}</div></div>`;
   document.getElementById('climbBtn').addEventListener('click',startTower); b.querySelectorAll('.towertrial').forEach(x=>x.addEventListener('click',()=>towerSelectTrial(x.dataset.id))); b.querySelectorAll('.towersigil').forEach(x=>x.addEventListener('click',()=>towerClaimSigilMilestone(+x.dataset.n))); }
 /* ---- Hắc Thị ---- */
-function ensureShop(){ const d=today(); if(P.shop.day===d && P.shop.stock.length) return;
+function ensureShop(){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("shop.pick"); const d=today(); if(P.shop.day===d && P.shop.stock.length) return;
   const nonSsr=Object.keys(DATA.heroes).filter(i=>DATA.heroes[i].rarity!=='ssr');
-  const pick=a=>a[(Math.random()*a.length)|0];
+  const pick=a=>a[((window.__HV_SCOPE_RNG_V2?.random?.('shop.pick') ?? Math.random())*a.length)|0];
   P.shop={day:d,bought:[],stock:[
     {k:'sh10',type:'shards',hero:pick(nonSsr),qty:10,gold:320,name:'Gói ký ức bỏ quên'},
     {k:'sh5ssr',type:'shards',hero:pick(poolOf('ssr')),qty:5,gems:60,name:'Mảnh S+'},
@@ -3711,16 +3707,16 @@ const FESTIVAL_MARKS=[
 function ensureHoadang(){ const d=today(); if(P.hoadang.day!==d){ P.hoadang.day=d; P.hoadang.count=0; P.hoadang.themesUsed=[]; P.hoadang.setClaimed=false; persist(); }
   P.hoadang.theme=P.hoadang.theme||'ankhang'; P.hoadang.themesUsed=Array.isArray(P.hoadang.themesUsed)?P.hoadang.themesUsed:[]; P.hoadang.marks=P.hoadang.marks||0; P.hoadang.claimedMarks=Array.isArray(P.hoadang.claimedMarks)?P.hoadang.claimedMarks:[]; P.hoadang.wishLog=Array.isArray(P.hoadang.wishLog)?P.hoadang.wishLog:[]; }
 function setLanternTheme(id){ ensureHoadang(); if(!LANTERN_THEMES[id])return; P.hoadang.theme=id; persist(); renderFestival(); }
-function lanternGrant(theme){ const arr=theme.weights, total=arr.reduce((a,x)=>a+x[2],0); let r=Math.random()*total, pick=arr[0]; for(const x of arr){ if(r<x[2]){pick=x;break;} r-=x[2]; }
+function lanternGrant(theme){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("festival.lantern"); const arr=theme.weights, total=arr.reduce((a,x)=>a+x[2],0); let r=(window.__HV_SCOPE_RNG_V2?.random?.('festival.lantern') ?? Math.random())*total, pick=arr[0]; for(const x of arr){ if(r<x[2]){pick=x;break;} r-=x[2]; }
   const [type,val]=pick; if(type==='gold'){P.gold+=val;return '🪙 '+val;} if(type==='gems'){P.gems+=val;return '💎 '+val;} if(type==='stam'){refreshStamina();P.stamina=Math.min(DATA.daily.stamCap,P.stamina+val);return '⚡ '+val;}
   const id=randOf(Object.keys(DATA.heroes)); P.shards[id]=(P.shards[id]||0)+val; return val+' mảnh '+DATA.heroes[id].name; }
 function claimFestivalMarkMilestones(){ const got=[]; for(const m of FESTIVAL_MARKS){ if(P.hoadang.marks>=m.n&&!P.hoadang.claimedMarks.includes(m.n)){ P.hoadang.claimedMarks.push(m.n); applyReward(m.reward); got.push(m); } } return got; }
-function releaseLantern(){ ensureHoadang();
+function releaseLantern(){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("festival.wish"); ensureHoadang();
   if(P.hoadang.count>=HOADANG.perDay){ toast('Hôm nay đã thả đủ '+HOADANG.perDay+' hoa đăng.'); return null; }
   const free=P.hoadang.count===0;
   if(!free){ if(P.gold<HOADANG.cost){ toast('Không đủ vàng ('+HOADANG.cost+'/đèn).'); return null; } P.gold-=HOADANG.cost; }
   const theme=LANTERN_THEMES[P.hoadang.theme]||LANTERN_THEMES.ankhang; const got=lanternGrant(theme);
-  const wish=HOADANG.wishes[(Math.random()*HOADANG.wishes.length)|0];
+  const wish=HOADANG.wishes[((window.__HV_SCOPE_RNG_V2?.random?.('festival.wish') ?? Math.random())*HOADANG.wishes.length)|0];
   addJournal('Thả hoa đăng '+theme.name+': “'+wish+'”');
   P.hoadang.count++; if(!P.hoadang.themesUsed.includes(P.hoadang.theme))P.hoadang.themesUsed.push(P.hoadang.theme);
   P.hoadang.wishLog.unshift({day:today(),theme:P.hoadang.theme,wish,t:Date.now()}); if(P.hoadang.wishLog.length>12)P.hoadang.wishLog.length=12;
@@ -3741,7 +3737,7 @@ function bachBaoState(){ P.bachBao=P.bachBao||{spins:0,chests:0,supreme:0,opened
 function rareHeroPool(rar){ return activeRosterIds().filter(id=>DATA.heroes[id]&&DATA.heroes[id].rarity===rar); }
 function giveHeroShards(rar,n){ const pool=rareHeroPool(rar); const id=pool.length?randOf(pool):randOf(Object.keys(DATA.heroes)); P.shards[id]=(P.shards[id]||0)+n; return `${n} mảnh ${DATA.heroes[id].name}${rar==='ssr'?' (SSR)':''}`; }
 function grantBachBaoSlot(z){ if(z.t==='gold'){P.gold+=z.v;return '🪙 '+z.v+' Vàng';} if(z.t==='gems'){P.gems+=z.v;return '💎 '+z.v+' Ngọc';} if(z.t==='stam'){refreshStamina();P.stamina=Math.min(DATA.daily.stamCap,P.stamina+z.v);return '⚡ '+z.v+' Độ Tỉnh Táo';} if(z.t==='tinh'){P.tinh=(P.tinh||0)+z.v;return '⚗ '+z.v+' Tinh Lực';} if(z.t==='hoat'){P.hoat=(P.hoat||0)+z.v;return '🔥 '+z.v+' Hoạt Lực';} if(z.t==='sh_ss')return giveHeroShards('ss',z.v); if(z.t==='sh_ssr')return giveHeroShards('ssr',z.v); if(z.t==='chest'){bachBaoState().chests++;return '🎁 Rương Báu ×1 — mở rương để nhận bảo vật';} bachBaoState().supreme++;return '👑 Rương Chí Bảo ×1 — có thể ra trang bị SSR cực phẩm'; }
-function pickBachBaoIndex(){ return Math.floor(Math.random()*BACH_BAO.slots.length); }
+function pickBachBaoIndex(){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("festival.bachBao"); return Math.floor((window.__HV_SCOPE_RNG_V2?.random?.('festival.bachBaoIndex') ?? Math.random())*BACH_BAO.slots.length); }
 function spinBachBaoCore(){ if((P.so||0)<1)return {ok:false,msg:'Hết Sò — kiếm từ điểm danh, săn boss và PvP.'}; P.so--; const idx=pickBachBaoIndex(), z=BACH_BAO.slots[idx], msg=grantBachBaoSlot(z); const b=bachBaoState(); b.spins++; b.history.unshift({kind:'spin',label:msg,t:Date.now()}); if(b.history.length>12)b.history.length=12; questProgress('spin',1);persist();refreshResbar();return {ok:true,idx,msg,z}; }
 function bachBaoDelay(step,total){ const p=step/Math.max(1,total-1); if(p<.55)return 38; if(p<.78)return 65+Math.round((p-.55)*180); return 115+Math.round(Math.pow((p-.78)/.22,1.65)*210); }
 function paintBachBaoStep(idx,final=false){ document.querySelectorAll('.bbw-cell').forEach((el,i)=>{el.classList.remove('hot','trail','win'); if(i===idx)el.classList.add('hot'); else if(i===(idx-1+BACH_BAO.slots.length)%BACH_BAO.slots.length||i===(idx-2+BACH_BAO.slots.length)%BACH_BAO.slots.length)el.classList.add('trail');}); const cur=document.querySelector(`.bbw-cell[data-i="${idx}"]`); if(final&&cur)cur.classList.add('win'); }
@@ -3749,8 +3745,8 @@ async function spinBachBaoAnimated(){ if(ST.bachBaoSpinning)return; const r=spin
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches; const total=reduced?1:(BACH_BAO.slots.length*2+r.idx+1); for(let k=0;k<total;k++){ const idx=reduced?r.idx:k%BACH_BAO.slots.length; paintBachBaoStep(idx,k===total-1); if(!reduced)await new Promise(resolve=>setTimeout(resolve,bachBaoDelay(k,total))); }
   if(status)status.innerHTML=`Dừng tại <strong>${esc(r.z.l)}</strong> · ${esc(r.msg)}`; if(btn){btn.classList.remove('spinning');btn.textContent='QUAY · 1🐚';btn.disabled=(P.so||0)<1;} toast('🎡 '+r.msg); ST.bachBaoSpinning=false; setTimeout(()=>renderFestival(),1250); }
 function grantExtremeEquipment(lvl){ const slot=randOf(DATA.items.slots); const mold=randOf(Object.keys(FORGE_MOLDS)); const it={uid:++P.itemSeq,slot,rar:'ssr',lvl,mold,from:'boss',affixes:rollAffixes({source:'boss',rar:'ssr'})}; P.inventory.push(it); return `SSR +${lvl} · ${itemName(it)} · ${FORGE_MOLDS[mold].name}`; }
-function openBachBaoChest(kind){ const b=bachBaoState(); if(kind==='supreme'){ if(b.supreme<1)return null; b.supreme--; } else { if(b.chests<1)return null; b.chests--; }
-  const r=Math.random()*100; let msg='',ic='✨'; if(kind==='supreme'){ if(r<45){msg=giveHeroShards('ssr',40);ic='🌟';} else if(r<85){msg=grantExtremeEquipment(10);ic='⚔️';} else {msg=giveHeroShards('ssr',60);ic='👑';} }
+function openBachBaoChest(kind){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("festival.wheel"); const b=bachBaoState(); if(kind==='supreme'){ if(b.supreme<1)return null; b.supreme--; } else { if(b.chests<1)return null; b.chests--; }
+  const r=(window.__HV_SCOPE_RNG_V2?.random?.('festival.wheelPrize') ?? Math.random())*100; let msg='',ic='✨'; if(kind==='supreme'){ if(r<45){msg=giveHeroShards('ssr',40);ic='🌟';} else if(r<85){msg=grantExtremeEquipment(10);ic='⚔️';} else {msg=giveHeroShards('ssr',60);ic='👑';} }
   else { if(r<35){msg=giveHeroShards('ss',30);ic='🧩';} else if(r<68){msg=giveHeroShards('ssr',20);ic='🌟';} else if(r<90){msg=grantExtremeEquipment(5);ic='⚔️';} else {P.gems+=120;msg='120 Ngọc';ic='💎';} }
   b.opened++; b.history.unshift({kind:'open',label:(kind==='supreme'?'Chí Bảo: ':'Rương Báu: ')+msg,t:Date.now()}); if(b.history.length>12)b.history.length=12; persist();refreshResbar(); return {msg,ic,kind}; }
 function renderBachBaoReveal(r){ const el=document.getElementById('bbwReveal'); if(!el||!r)return; el.innerHTML=`<div class="bbw-reveal"><div class="big">${r.ic}</div><strong>${r.kind==='supreme'?'RƯƠNG CHÍ BẢO':'RƯƠNG BÁU'} ĐÃ MỞ</strong><span>${esc(r.msg)}</span></div>`; }
@@ -3802,7 +3798,7 @@ function forgeMoldLine(id){ const x=forgeMoldBonus(id); return x.active.length?'
 // Bảng riêng, KHÔNG dùng GACHA.rates vì bảng đó của triệu hồi tướng.
 // Owner 2026-11-12: SSR 4% · SS 20% · S 76%.
 const FORGE_RARITY=[['ssr',4],['ss',20],['s',76]];
-function rollForgeRarity(){ econ().craftPity++; let r=Math.random()*100,acc=0,rar='s'; if(econ().craftPity>=ECON.craftPitySSR){rar='ssr';econ().craftPity=0;}else{for(const [t,pr] of FORGE_RARITY){acc+=pr;if(r<acc){rar=t;break;}}if(econ().craftPity>=ECON.craftPitySS&&rar==='s')rar='ss';if(rar==='ssr')econ().craftPity=0;} return rar; }
+function rollForgeRarity(){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("forge.rarity"); econ().craftPity++; let r=(window.__HV_SCOPE_RNG_V2?.random?.('forge.rarity') ?? Math.random())*100,acc=0,rar='s'; if(econ().craftPity>=ECON.craftPitySSR){rar='ssr';econ().craftPity=0;}else{for(const [t,pr] of FORGE_RARITY){acc+=pr;if(r<acc){rar=t;break;}}if(econ().craftPity>=ECON.craftPitySS&&rar==='s')rar='ss';if(rar==='ssr')econ().craftPity=0;} return rar; }
 function forgeCandidate(slot){ const rar=rollForgeRarity(); return {uid:null,slot,rar,lvl:0,mold:econ().forgeMold,from:'craft',affixes:rollAffixes({source:'craft',rar})}; }
 function startDualForge(slot){ if(econ().forgePending)return {ok:false,msg:'Hãy chọn một phôi đang chờ trước.'}; if((P.tinh||0)<DUAL_FORGE.tinh)return {ok:false,msg:'Thiếu Tinh Lực cho Song Rèn.'}; if(P.gold<DUAL_FORGE.gold)return {ok:false,msg:'Thiếu vàng cho Song Rèn.'}; P.tinh-=DUAL_FORGE.tinh;P.gold-=DUAL_FORGE.gold;econ().forgePending={slot,mold:econ().forgeMold,candidates:[forgeCandidate(slot),forgeCandidate(slot)]};econ().forgeStats.dual++;persist();refreshResbar();return {ok:true}; }
 function chooseDualForge(i){ const p=econ().forgePending;if(!p||!p.candidates[i])return false;const it={...p.candidates[i],uid:++P.itemSeq};P.inventory.push(it);econ().forgePending=null;econ().forgeStats.chosen++;questProgress('craft',1);persist();refreshResbar();toast('Đã giữ '+itemName(it)+' · '+FORGE_MOLDS[it.mold].name);return true; }
@@ -4332,7 +4328,9 @@ function hubNoticeSignature(go){ try{
 }catch(_){return '';}}
 function hubMarkNoticeSeen(go){ try{ P.uiSeen=P.uiSeen||{}; if(go==='mail'&&Array.isArray(P.mail)) P.mail.forEach(m=>m.read=true); const sig=hubNoticeSignature(go); if(sig)P.uiSeen[go]=sig; persist(); }catch(_){ } }
 /* ---------- NAV + boot ---------- */
-function navTo(name){ const fromScreen=ST.screen; if(name==='hub'&&fromScreen&&fromScreen!=='hub') hubMarkNoticeSeen(fromScreen); document.body.classList.toggle('hub-art-active',name==='hub'); if(name==='team') teamPicks=null; if(featLocked(name)){ const r=JOURNEY_UNLOCK[name]; toast(`🔒 ${r?.label||'Tính năng này'} mở sau khi vượt ${r?.ch||1} chương.`); name='journey'; }
+function navTo(name){
+  const _hvReturnNavigation=window.HonVietReturnContext?.beforeNavigate?.({from:ST.screen,name,heroId:ST._heroDetailId});
+  if(_hvReturnNavigation?.target) name=_hvReturnNavigation.target; const fromScreen=ST.screen; if(name==='hub'&&fromScreen&&fromScreen!=='hub') hubMarkNoticeSeen(fromScreen); document.body.classList.toggle('hub-art-active',name==='hub'); if(name==='team') teamPicks=null; if(featLocked(name)){ const r=JOURNEY_UNLOCK[name]; toast(`🔒 ${r?.label||'Tính năng này'} mở sau khi vượt ${r?.ch||1} chương.`); name='journey'; }
   if(name!=='hub') hubMarkNoticeSeen(name);
   if(name==='hub') renderHub(); else if(name==='journey') renderJourney(); else if(name==='campaign') renderCampaign(); else if(name==='team') renderTeam();
   else if(name==='expedition') renderExpedition(); else if(name==='heroes') renderHeroes(); else if(name==='daily') renderDaily(); else if(name==='vault') renderVault(); else if(name==='summon') renderSummon(); else if(name==='tower') renderTower(); else if(name==='jobs') renderJobs(); else if(name==='shop') renderShop(); else if(name==='arena') renderArena(); else if(name==='hunt') renderHunt(); else if(name==='festival') renderFestival(); else if(name==='forge') renderForge(); else if(name==='bag') renderBag(); else if(name==='mail') renderMail(); else if(name==='chat') renderChat(); else if(name==='guild') renderGuild(); else if(name==='clan') renderClan(); else if(name==='friends') renderFriends(); else if(name==='net') renderNet();
@@ -4720,7 +4718,8 @@ function integratedConfig(sessionId, battleId) {
       const qaQuery = pageParams.toString();
       sessionStorage.setItem("hvQaQuery", qaQuery);
     } catch (_) {}
-    const url = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&autostart=1&v=3175${qaSuffix}`;
+    const fixtureSuffix = pageParams.get("qaCombatFixture") === "l05a" ? "&qaCombatFixture=l05a" : "";
+    const url = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&autostart=1&v=3175${qaSuffix}${fixtureSuffix}`;
     // Grok/iOS preview is itself an iframe; a nested battle iframe stays blank.
     // Open combat as the preview document so the player actually sees the fight.
     if (window.parent !== window) {
@@ -4761,22 +4760,37 @@ function integratedConfig(sessionId, battleId) {
   }
 
   function applyLegacyMetaWinHooks(payload) {
-    const playerUnits=Array.isArray(payload.units)?payload.units.filter(u=>u&&u.team==='player'):[];
+    const playerUnits=Array.isArray(payload.units)?payload.units.filter(u=>u&&u.team==="player"):[];
     const survivors=playerUnits.filter(u=>Number(u.hp)>0).length;
-    const petBond=typeof petBondActivity==='function'?petBondActivity('battle',{win:Boolean(payload.win),alive:survivors,mode:ST.mode||null}):null;
+    const petBond=typeof petBondActivity==="function"?petBondActivity("battle",{win:Boolean(payload.win),alive:survivors,mode:ST.mode||null}):null;
     if (!payload.win) return;
-    if (typeof questProgress === "function") {
+    const payloadGold = Array.isArray(payload.rewards) ? payload.rewards.find(r=>r&&r.id==="gold") : null;
+    const gold = Math.max(0, Math.round(Number(payloadGold?.value) || (ST.mode === "train" ? 140 : 180)));
+    const battleSession=safeText(payload.sessionId,safeText(payload.battleId,"battle"));
+    const commandId="battle.settlement:"+battleSession+":"+safeText(payload.battleId,"battle");
+    const transaction=window.HonVietTransaction?.commit?.({
+      commandId,
+      transactionId:commandId,
+      reward:{gold},
+      source:"battle.settlement",
+      mutate:()=>({ok:true,battleId:safeText(payload.battleId,"battle"),win:true})
+    });
+    if (!transaction?.ok) {
+      if (typeof toast==="function") toast("Kết quả trận chưa được lưu; chưa phát phần thưởng.");
+      return;
+    }
+    if (!transaction.duplicate) {
+      window.__HV_MAIN_QUEST_RUNTIME_V1?.onBattleResult?.(payload);
+      window.HonVietOpeningLoop?.record?.("campaign.win",{sourceId:safeText(payload.battleId,"battle"),periodKey:"permanent",route:{screen:"campaign"}});
+    }
+    if (!transaction.duplicate && typeof questProgress === "function") {
       questProgress("win", 1);
       const signatureCount = Math.max(0, Math.round(payload.playerSignatureActions || 0));
       if (signatureCount) questProgress("skill", signatureCount);
       if (ST.mode === "train") questProgress("train", 1);
     }
-    const payloadGold = Array.isArray(payload.rewards) ? payload.rewards.find(r=>r&&r.id==="gold") : null;
-    let gold = Math.max(0, Math.round(Number(payloadGold?.value) || (ST.mode === "train" ? 140 : 180)));
-    P.gold += gold;
-    if (typeof persist === "function") persist();
     if (typeof refreshResbar === "function") refreshResbar();
-    if (typeof toast === "function") toast(`Thắng trận bằng engine Hồn Việt · +🪙 ${gold}${typeof petBondSuffix==='function'?petBondSuffix(petBond):''}`);
+    if (typeof toast === "function") toast("Thắng trận bằng engine Hồn Việt · +🪙 "+gold+(typeof petBondSuffix==="function"?petBondSuffix(petBond):""));
   }
 
   function closeOverlay() {
@@ -4995,10 +5009,6 @@ function integratedConfig(sessionId, battleId) {
 <!--HV_SLOT_BODY_014-->
 <!--HV_SLOT_BODY_015-->
 <!--HV_SLOT_BODY_016-->
-<!--HV_SLOT_BODY_017-->
-<!--HV_SLOT_BODY_018-->
-<!--HV_SLOT_BODY_019-->
-<!--HV_SLOT_BODY_020-->
 <!--HV_SLOT_BODY_021-->
 <!--HV_SLOT_BODY_022-->
 <!--HV_SLOT_BODY_023-->
@@ -5029,7 +5039,6 @@ function integratedConfig(sessionId, battleId) {
 <!--HV_SLOT_BODY_048-->
 <!--HV_SLOT_BODY_049-->
 <!--HV_SLOT_BODY_050-->
-<!--HV_SLOT_BODY_051-->
 <!--HV_SLOT_BODY_052-->
 <!--HV_SLOT_BODY_053-->
 <!--HV_SLOT_BODY_054-->

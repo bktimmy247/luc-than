@@ -1,14 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-const indexPath = join(process.cwd(), 'dist', 'index.html');
-let html = readFileSync(indexPath, 'utf8');
-
-if (html.includes('id="hv-hub-icon-alpha-hotfix-v1"')) {
-  throw new Error('Hub icon alpha hotfix already installed');
-}
-
-const style = `<style id="hv-hub-icon-alpha-hotfix-v1">
+<style id="hv-hub-icon-alpha-hotfix-v1">
 /* Transparent Imagen/PNG menu art must not inherit the old plastic disc or dark halo. */
 #hubScreen .art-side .art-label-action,
 #hubScreen .art-side .art-label-icon,
@@ -38,10 +28,4 @@ const style = `<style id="hv-hub-icon-alpha-hotfix-v1">
   -webkit-mask-image:none!important;
   mask-image:none!important;
 }
-</style>`;
-
-if (!html.includes('</head>')) throw new Error('Hub icon alpha hotfix: head marker not found');
-html = html.replace('</head>', style + '\n</head>');
-writeFileSync(indexPath, html);
-console.log('Hub icon alpha hotfix installed: removed legacy disc background and stacked dark filters');
-
+</style>
