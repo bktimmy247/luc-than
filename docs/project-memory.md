@@ -1634,3 +1634,25 @@ txOptions/mutate/applyLegacyMetaWinHooks shapes), then result-screen-contract tr
 Scratch gate tooling kept at C:/lt/s6-quest-gate/ (compare-dist.mjs, mojibake-scan.mjs,
 test-gate2.py - NOTE: PowerShell pipes mojibake node output as CP437; test-gate2.py reads the
 cp437-reversed npm-test-fixed.log; baseline names are lossy CI-mojibake, alias nh l i = dinh loi).
+
+## 2026-12-08 - S6-deeper-8: save-contract-v1 folded directly (66/179)
+
+All 6 save-contract anchors were present verbatim in source (audit-save-anchors.mjs), so the
+owner's exact logic was applied to SOURCE index.html via a retargeted scratch copy
+(C:/lt/s6-quest-gate/prep-source-fold.mjs + fold-save-source.mjs): module embed before SAVE_KEY,
+schemaVersion/revision default, migrateSave validation header, loadSave/persist rewrites, import
+guard (+213/-5). Import removed, S6-fold marker kept at chain position. One test fixture migrated
+in the same commit (transaction-contract.test.mjs import assertion -> marker + doesNotMatch).
+
+GATE green: dist byte-identical 3397/3397; guardrails x2 38/38 (ENOSPC disk-full on first attempt -
+freed 3.6GB of spent dist snapshots C:/lt/s6-quest-gate/folded + C:/lt/s6-quest-fold-dist; keep
+C:/lt/s6-quest-gate/base as canonical ground truth, 1.21GB); npm test 2990/19 = 18 baseline +
+1 confirmed Windows EPERM flake (loading-lossless), 0 NEW; mojibake no increase. Commit cae8d61e
+pushed. 66/179.
+
+**Next worker**: transaction-contract-v1 (106) - scratch copy already prepared
+(C:/lt/s6-quest-gate/fold-transaction-source.mjs), anchors audited OK. Migrate 4 test fixtures
+(see inventory S6-deeper-8 migration list) + remove import + update retained opening-loop comment.
+Then player-progress-v1 (314), then result-screen-contract trio (345/402/404). Gate tooling:
+compare-dist.mjs, mojibake-scan.mjs, test-gate3.py (auto-detects CP437-mojibake logs; pass log path
+as argv[1]; alias nh l i = dinh loi; loading-lossless EPERM = confirmed flake).

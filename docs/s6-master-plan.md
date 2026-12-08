@@ -1,7 +1,7 @@
 # S6 Master Fold Plan (contract for all subsequent workers)
 
-Status at time of writing: **65/179** folded (quest-system-3q-v1 folded S6-deeper-7; prior
-milestone commit 0fab1264). This supersedes ad-hoc
+Status at time of writing: **66/179** folded (save-contract-v1 folded S6-deeper-8, commit cae8d61e;
+quest-system-3q-v1 folded S6-deeper-7, commit e5300d0a). This supersedes ad-hoc
 exploration notes in docs/s6-patch-inventory.md for ordering purposes; that file remains the
 detailed log of attempts/evidence. This file is the single source of truth for fold ORDER.
 
@@ -14,7 +14,7 @@ detailed log of attempts/evidence. This file is the single source of truth for f
 102 runtime-mobile-render-sfx-v1.mjs
 103 dinh-loi-retina-portrait-v1.mjs
 104 skill-kit-runtime-v1.mjs            <- FOLDED this session (64/179). Head-script-only build step kept.
-105 save-contract-v1.mjs                <- CORE, canonical rewriter (loadSave/persist/save shape)
+105 save-contract-v1.mjs                <- FOLDED S6-deeper-8 (66/179). Direct literal fold; owner kept unimported.
 106 transaction-contract-v1.mjs         <- CORE, canonical rewriter (levelUpHero/claimQuest/claimMail/forge)
 ... (opening-loop-v1 tiny retained build step, anchors on transaction-contract-v1's levelUpHero output)
 121 afk-chest-runtime-v1.mjs            <- already folded per prior sessions status (confirm before reuse)
@@ -42,14 +42,14 @@ detailed log of attempts/evidence. This file is the single source of truth for f
    (documented in AI-HANDOFF.md). Gate: dist byte-identical 3397/3397 vs pre-fold build,
    guardrails ×2 38/38, npm test 0 NEW vs 19 baseline, mojibake no increase (4Ã+8Â pre-existing).
 
-2. **save-contract-v1.mjs** (105) — CORE, canonical rewriter of `loadSave`/`persist`/save object
-   shape + `SAVE_CONTRACT_SCHEMA`/`SAVE_SCHEMA_VERSION`. Must run AFTER quest-system-3q-v1 is
-   folded (its anchors sit on top of whatever quest-system-3q-v1 leaves in place) — confirmed
-   order from S6-deeper-5's diff (save-contract rewrite observed right after the quest IIFE in
-   the real pre-pp snapshot). Many later owners (hunt/daily/skill-kit's now-folded edits,
-   player-progress) anchor on save-contract's final save-shape output, so this owner's own
-   anchors must be audited against bare source FIRST (after step 1 lands) before assuming it is
-   directly foldable — do not assume it is a simple hybrid without re-running the probe.
+2. **save-contract-v1.mjs** (105) — FOLDED (S6-deeper-8, 66/179, commit cae8d61e). Direct literal
+   fold: all 6 anchors were present verbatim in source after step 1 landed (audit-save-anchors.mjs),
+   so the owner's exact logic was applied to source index.html via a retargeted scratch copy
+   (+213/-5): save-contract module embed before SAVE_KEY, schemaVersion/revision default,
+   migrateSave validation header, loadSave/persist rewrites, import guard. No probe needed.
+   One test fixture migrated same commit (transaction-contract.test.mjs import assertion ->
+   S6-fold marker + doesNotMatch). Owner kept unimported. Gate: byte-identical 3397/3397,
+   guardrails ×2 38/38, npm test 0 NEW (18 baseline + 1 confirmed EPERM flake), mojibake flat.
 
 3. **transaction-contract-v1.mjs** (106) — CORE, canonical rewriter of levelUpHero/claimQuest/
    claimMail/forge regions. Runs immediately after save-contract-v1; the retained
@@ -122,4 +122,4 @@ detailed log of attempts/evidence. This file is the single source of truth for f
 5. If GATE fails after a careful verified attempt: `git checkout --` the attempt, mark
    KEEP-IN-CHAIN here with the precise reason, move to the next item. Never commit unverified.
 
-## Next worker starts at: step 2 (save-contract-v1.mjs), chain position 105.
+## Next worker starts at: step 3 (transaction-contract-v1.mjs), chain position 106.

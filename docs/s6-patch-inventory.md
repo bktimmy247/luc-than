@@ -1142,3 +1142,33 @@ Commit 0fab1264. Progress 63 -> 64/179.
   single-line `function loadSave(){` (474 chars), single-line `function persist(){` (168 chars),
   import-guard line. SAVE_SCHEMA_VERSION/validateSaveObject absent from source (module not yet
   embedded). Direct fold likely; byte-identical gate is the arbiter.
+
+## S6-deeper-8: save-contract-v1 folded (66/179)
+
+- Direct fold (no probe needed): all 6 anchors confirmed present VERBATIM in source index.html
+  (count=1 each) by C:/lt/s6-quest-gate/audit-save-anchors.mjs; loadSave/persist were single-line
+  (474/168 chars); save module not yet embedded. Applied the owner's EXACT logic to source via a
+  retargeted scratch copy (prep-source-fold.mjs swaps dist path -> source), +213/-5 lines.
+- Import removed from build-static.mjs; S6-fold marker comment at the old chain position
+  (immediately before transaction-contract-v1). Owner file KEPT unimported (tests read/execute
+  src/domain/save/save-contract.mjs directly).
+- Test fixture migrated SAME commit: tests/transaction-contract.test.mjs 'static build wires the
+  contract...' - save-contract import assertion replaced with S6-fold marker match + doesNotMatch
+  on the import; transaction import assertion kept (still live until next fold).
+- GATE: build OK; dist BYTE-IDENTICAL 3397/3397 vs canonical base (C:/lt/s6-quest-gate/base);
+  guardrails x2 38/38 - first attempt hit ENOSPC (disk 21MB free); freed 3.6GB by deleting spent
+  quest-folded + s6-quest-fold-dist snapshots, re-ran clean (round1 37/38 was ENOSPC residue,
+  rounds 2+3 both 38/38); npm test 2990 tests 19 fail = 18 stable baseline + 1 confirmed Windows
+  temp-dir EPERM flake (loading-lossless, hv-lossless-Ps2B7t), flaky baseline 'binds all fourteen'
+  passed -> 0 NEW; mojibake no increase (4A-tilde+8A-circ).
+- Commit cae8d61e. Progress 65 -> 66/179.
+- NEXT: transaction-contract-v1 (106). Anchor audit done (audit-transaction-anchors.mjs): all
+  markers count=1, helper absent, level/quest/mail patterns match, all boundaries unique. The
+  '/* Samkok E10/E11:' end-marker is CREATED by the owner's own earlier partyRuntime insertion
+  (src/ui/party-command-runtime.js line 1) - sequential run against source works. Migration list
+  (4 fixtures): transaction-contract.test.mjs import assertion; settlement-navigation.test.mjs:9,
+  return-context.test.mjs:58, opening-loop-contract.test.mjs:251 - all use
+  build.indexOf("await import('./transaction-contract-v1.mjs');") as ordering reference ->
+  replace with build.indexOf('S6-fold: transaction-contract-v1'). Retained opening-loop tiny build
+  step anchors on 'function levelUpHero(' PREFIX which survives the rewrite
+  (newLevel starts 'function levelUpHero(id,commandId){') - no anchor migration expected.
