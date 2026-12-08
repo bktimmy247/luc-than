@@ -1299,3 +1299,53 @@ Nhánh `test/s2-guardrails`. Bộ test: `tests/e2e/guardrails.mjs` (không thêm
   session; prior S6-coupled sessions already triaged most of the easy/pure-injection ones (44-47/179
   batches). Progress remains **61/179**; this result-screen trio is the clearest next foldable unit,
   not yet attempted to completion. S6 is NOT at a safe limit — do not close S6 yet.
+
+## 2026-12-08 — S6-coupled-23: result-screen-contract probe ran out of budget before verified fold (still 61/179)
+
+- Resumed on `refactor/s6-coupled-folds` at `b63bf83c` (clean). Re-instrumented
+  `scripts/build-static.mjs` (env-gated `HV_S6_PROBE`) to snapshot `dist/battle.html` and
+  `dist/index.html` immediately before/after `installResultScreenContract`, and `dist/index.html`
+  after `installBattleSettlementConsistency` / `installCampaignChapterSettlement`. Ran a real
+  `HV_S6_PROBE=1 node scripts/build-static.mjs` — succeeded, produced ground-truth
+  pre/post snapshots under `_s6/` (battle.html ~1.9 MB, index.html ~3.3 MB; diffs are large:
+  +4350 B battle.html incl. full embedded `result-actions-runtime.js` swap in the
+  `m0-p0-result-action-owner-v1` script block, new `<style id="hv-result-settlement-v2">` block,
+  `renderResultRewards` helper, ~15 scattered one-line edits across `publishBattleResult`,
+  `postToHonVietHost`, `continueFromBattleResult`, unit snapshot mapping, `window.__HV_BATTLE_RESULT_API`).
+- Confirmed via real diff that `patchResultBattle`'s anchor `<script id="m0-p0-result-action-owner-v1">...`
+  cannot be hand-run directly against a bare `battle.html` from source — calling
+  `patchResultBattle(battleSource, actionsRuntime)` standalone throws `RESULT_ACTION_OWNER`
+  because by the time this owner runs in the real chain, several EARLIER unfolded/folded owners
+  have already rewritten that exact script block (its content differs from a fresh checkout).
+  This reconfirms the prior session's finding: the only safe method is reading the REAL post-build
+  snapshot (not re-deriving it by calling the patch function against source), extracting the final
+  literal text, and hand-patching source to match it verbatim — exactly as done for the previous
+  (settlement-navigation) trio.
+- Ran out of the session's time budget during snapshot extraction/diff review before reaching a
+  hand-patch + byte-identity-verified commit. No source/battle.html/index.html edits were made;
+  `scripts/build-static.mjs` instrumentation and `_s6/` scratch were reverted/deleted
+  (`git checkout --`, `rm -rf`). Tree confirmed clean at `b63bf83c`. No commits, nothing pushed,
+  PR #511 unchanged, main untouched.
+- Progress unchanged: **61/179**. S6 is NOT at a safe limit.
+- Recommended next steps for the next dedicated slice (reuse the ground-truth snapshots approach,
+  this session's probe code is simple to recreate from this note or copy the env-gated
+  `HV_S6_PROBE` block into `build-static.mjs` again at the 3 call sites
+  `installResultScreenContract` / `installBattleSettlementConsistency` / `installCampaignChapterSettlement`):
+  1. From the real post-result battle.html snapshot, extract the final literal
+     `m0-p0-result-action-owner-v1` script body and the `<style id="hv-result-settlement-v2">` block
+     verbatim (do not try to re-derive via calling `patchResultBattle` against a bare checkout).
+  2. Fold `patchResultBattle`'s ~15 small `once()` edits in-place into `battle.html` (postToHonVietHost
+     return values, publishBattleResult ordering, continueFromBattleResult, unit snapshot archetype
+     field, renderResultRewards helper + call-site swap) — these are safe literal replacements once
+     anchors are confirmed unique at HEAD.
+  3. Treat the large script/style blocks as a fragment (like splus-runtime-v1 hybrid): commit
+     `src/ui/folded/result-action-owner-body.html` (script) and keep the small CSS inline in source
+     `<head>` (likely no collision risk since it's a brand-new unique id). Install the fragment via
+     a tiny retained build step at the current chain position (`installResultScreenContract` callsite),
+     NOT via `installFoldedFragment`'s generic head/body append if ordering vs later owners matters —
+     verify against the snapshot where in script order the block must land.
+  4. Only after `result-screen-contract-v1` is byte-identical can `battle-settlement-consistency-v1`
+     (71 lines, small/mechanical) and `campaign-chapter-settlement-v1` (19 lines, small/mechanical)
+     be folded — their anchors (`win:Boolean(payload.win),sealLoot,...`) only exist in
+     result-screen-contract's output. Budget: result-screen-contract alone will likely consume most
+     of a 60-min slice; do the small two only if time remains.
