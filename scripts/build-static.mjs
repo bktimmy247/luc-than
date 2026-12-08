@@ -101,7 +101,22 @@ installFoldedFragment(root, { fragment: 'hero-detail-tabs-body.html', id: 'hero-
 }
 await import('./runtime-mobile-render-sfx-v1.mjs');
 await import('./dinh-loi-retina-portrait-v1.mjs');
-await import('./skill-kit-runtime-v1.mjs');
+// S6-fold: skill-kit-runtime-v1's source-anchor edits (heroBattleProgression,
+// normalizeCombatant skillKit, battlePool skillKit) are folded into index.html/battle.html.
+// The <head> runtime <script> is retained as a tiny build step here because its body embeds
+// the computed HERO_SKILL_KIT_REGISTRY/VERSION/SCHEMA JSON from src/domain/hero/skill-kit.mjs.
+{
+  const { buildHeroSkillKitRuntimeScript } = await import('./skill-kit-runtime-v1.mjs');
+  for (const file of ['index.html', 'battle.html']) {
+    const htmlPath = join(out, file);
+    let html = readFileSync(htmlPath, 'utf8');
+    if (html.includes('id="hero-skill-kit-runtime-v1"')) throw new Error(`${file} already has skill kit runtime`);
+    const matches = html.match(/<\/head>/g) || [];
+    if (matches.length !== 1) throw new Error(`${file} expected one head end, found ${matches.length}`);
+    html = html.replace('</head>', `${buildHeroSkillKitRuntimeScript()}</head>`);
+    writeFileSync(htmlPath, html);
+  }
+}
 await import('./save-contract-v1.mjs');
 await import('./transaction-contract-v1.mjs');
 // S6-coupled: opening-loop-v1's module+exposedCore insertion retained as a tiny build step

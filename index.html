@@ -4477,7 +4477,9 @@ requestAnimationFrame(renderLoop);
   function heroBattleProgression(heroId){
     const h=P.heroes?.[heroId]||{}; const build=P.heroBuilds?.[heroId]||{}; const level=Math.max(1,h.level||1);
     const ms=typeof masteryState==='function'?masteryState(heroId):{xp:0,path:null};
-    return {level,stars:Math.max(1,h.stars||1),rarity:combatRarityValue(DATA.heroes?.[heroId]?.rarity),preset:build.preset||'assault',specialization:(typeof relState==='function'?(relState(heroId).choice||null):null),mastery:{xp:ms.xp||0,path:ms.path||null,rank:(typeof masteryRank==='function'?masteryRank(heroId).name:'Tập Sự')},talentPoints:Math.min(12,Math.floor(level/5)),skillLevels:{basic:Math.min(5,1+Math.floor(level/10)),skill:Math.min(5,1+Math.floor((level+4)/8)),ultimate:Math.min(5,1+Math.floor((level+1)/10))},equipment:battleEquipmentSummary(heroId)};
+    const defaultSkillLevels={basic:Math.min(5,1+Math.floor(level/10)),skill:Math.min(5,1+Math.floor((level+4)/8)),ultimate:Math.min(5,1+Math.floor((level+1)/10))};
+    const skillProgression=globalThis.honVietSkillProgressionFor?.(heroId,{skillLevels:defaultSkillLevels});
+    return {level,stars:Math.max(1,h.stars||1),rarity:combatRarityValue(DATA.heroes?.[heroId]?.rarity),preset:build.preset||'assault',specialization:(typeof relState==='function'?(relState(heroId).choice||null):null),mastery:{xp:ms.xp||0,path:ms.path||null,rank:(typeof masteryRank==='function'?masteryRank(heroId).name:'Tập Sự')},talentPoints:Math.min(12,Math.floor(level/5)),kitVersion:skillProgression?.kitVersion||'legacy-v1',legacySkillLevels:skillProgression?.legacySkillLevels||defaultSkillLevels,skillMapping:skillProgression?.mapping||null,skillLevels:skillProgression?.skillLevels||defaultSkillLevels,equipment:battleEquipmentSummary(heroId)};
   }
 
   function normalizeCombatant(combatant, team, slot) {
@@ -4496,6 +4498,7 @@ requestAnimationFrame(renderLoop);
       visualId: `visual:${sourceId}`,
       animationSetId: `anim:${sourceId}`,
       vfxSetId: `vfx:${sourceId}`,
+      skillKit: globalThis.honVietSkillKitFor?.(sourceId) || null,
       team,
       slot,
       name: safeText(combatant.name, team === "player" ? "Hộ Vệ" : "Địch Nhân"),
@@ -4543,7 +4546,7 @@ requestAnimationFrame(renderLoop);
     const archetype = typeof inferArchetype === "function" ? inferArchetype(definition) : "striker";
     const st=definition.stats||{}; const sourceId=String(id); const synthetic={side:"ally",skill:definition.skill||null,ultimate:definition.ultimate||null};
     return {
-      id:`pool-${sourceId}`,sourceId,visualSource:"hon-viet",team:"player",slot:index%6,
+      id:`pool-${sourceId}`,sourceId,visualSource:"hon-viet",skillKit:globalThis.honVietSkillKitFor?.(sourceId)||null,team:"player",slot:index%6,
       name:safeText(definition.name,"Tướng"),title:safeText(definition.role,"Tướng dự bị"),initial:typeof initials==="function"?initials(definition.name):safeText(definition.name,"?").slice(0,1),
       archetype,range:attackRangeFor(sourceId,{archetype}),weapon:weaponByArchetype[archetype]||"sword",hp:Math.max(1,Math.round(st.hp||800)),atk:Math.max(1,Math.round(st.atk||100)),def:Math.max(0,Math.round(st.def||40)),speed:Math.max(1,Math.round(st.spd||75)),energy:Math.max(0,Math.min(100,Math.round(st.mp||35))),
       color:definition.col||"#39746a",accent:"#e2bd68",skin:"#c77f57",hair:"#1f1a17",level:heroLevel(sourceId),stars:heroStars(sourceId),rarity:combatRarityValue(definition.rarity),progression:heroBattleProgression(sourceId),...mapSkill(synthetic)
