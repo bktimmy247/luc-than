@@ -1966,3 +1966,30 @@ On MAIN these pass because source keeps the legacy block (owners patch dist only
   (and the rotate isLucAnh/isLinhDong producer) FIRST, or adapt anchors with byte-proof.
 - bd-canvas router prepped: fold-bd-canvas-source.mjs (battle-only + fingerprint; JSON import
   + alpha-scale URL retargets verified). Drift: bach-dien-presentation/impact-owner/runtime-meta/alpha-scale.
+
+
+---
+
+## S6 core-chain pass 6 (2026-12-08 ~20:15 GMT+7) — linh-dong-timing-main-v1 LANDED with test migrations (131/179)
+
+Branch `s6/core-chain` @ `34ff7d35` (pushed). main @ 26c4deaf UNTOUCHED; PR #512 draft stays.
+
+### Commit (fold + migrations TOGETHER; FULL-gated: dist byte-identical 3397/3397; guardrails x2 38/38; npm test 0 NEW; mojibake flat)
+- `34ff7d35` — linh-dong-timing-main-v1 source fold (131/179): legacy TKT-0139 removal + canonical runtime + ~25 battle edits -> source battle.html; 3 identity edits -> source index.html; post-</html> QA append (592 B) -> fragment via installFoldedFragment at:'end' (EOF mode in folded-index-blocks.mjs); static-fingerprint.json -> committed source asset. OPTIONAL_PATCHES force-skipped (real chain skips them at 396). Owner kept (11 tests read it).
+
+### Test migrations (6 files, intent preserved, no weakened assertions)
+1. linh-dong-memory.test.mjs — battle harness reads committed fixture tests/fixtures/linh-dong-legacy-battle-block.html (9999 B, verbatim TKT-0139..v3.13 region from gated bb8f5168:battle.html). The legacy cache code is transient (never ships in main dist either); the fixture is the owner's honest input contract. All L144 assertions unchanged.
+2. linh-dong-battle-scale.test.mjs — 477x440 baseline:64 tolerates additive flip; blend via blendMode delegation + ctx.globalCompositeOperation=blendMode; blend:'source-over'; (action|normalized) SFX id; hit/fall clip keys (ms:42 unchanged).
+3. linh-dong-rekey.test.mjs — same canonical shapes.
+4. linh-dong-hero.test.mjs L141-T5 — canonical atk basic-passive + spaced ultimate branch.
+5. combat-vfx-speed.test.mjs — canonical (vfxElapsed/vfxDuration)*sourceDuration.
+6. luc-anh-golden.test.mjs — old span regex accidentally matched legacy linh-dong ultimate filter; now asserts real Luc Anh skill1 enemy-team targeting (key==="skill1Vfx"){const enemyTeam=...).
+loading-lossless EPERM temp-dir flake = baseline, not a regression.
+
+### Migration discipline proven (reuse for roster group)
+When a fold removes/reshapes source regions that tests read: (a) identify each failing assertion's TRUE intent; (b) if it targets a transient intermediate state, commit a verbatim fixture of that state from the last gated commit; (c) if it targets shipped behavior, update the regex to the canonical shape WITHOUT dropping the contract (dimensions, timing, blend, targeting all still asserted); (d) never delete assertions. Run the targeted files post-fold BEFORE the full gate.
+
+### NEXT (chain order): mobile-render prerequisite, then bd-canvas
+- runtime-mobile-render-sfx-v1 (115, replace() THROWS): fold FIRST so bd-canvas (397) anchors match source. Its idleBob/impact-tone edits + hon-viet-supplied-sfx head script (audio-sfx-runtime.js embed -> head fragment at 115) + replaceFunction SFX reroutes. Watch for tests reading its source shapes.
+- Then bach-dien-canvas-runtime-v1 (397, router ready fold-bd-canvas-source.mjs), bach-dien-runtime-v6 (401), ky-van (521), tieu-phong (523), tich-dao (526), hong-thuong (527), co-nuong (562, OFFICIAL_ROSTER_12_IDS), be-an (569).
+- bd-canvas anchors still expect pre-396 rotate shapes ('!isOngPho && !isLucAnh && !isLinhDong') — identify the rotate isLucAnh/isLinhDong producer (between 115 and 396) and fold it too if needed.
