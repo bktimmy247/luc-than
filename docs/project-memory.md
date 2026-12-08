@@ -2309,3 +2309,38 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   297) must all be present in the temp battle.html when patching readiness (router currently installs
   only sfx-head — extend to all 6 for exact boundaries). Routers ready: fold-readiness-source.mjs,
   fold-thay-mo-source.mjs, fold-ky-van-source.mjs. No source changes this pass; 138/179 stands.
+
+
+## S6 core chain pass 17 (2026-12-08, skill-movement + readiness folds — insertion-order coupling RESOLVED)
+
+- **battle-skill-movement-v1 (465) source fold LANDED (139/179) — SHA 6d20583d.** battle.html-only,
+  exported patchBattleSkillMovement on source: HV_SKILL_MOVEMENT_RUNTIME_START/END __hvSkillMovement
+  (createSkillCastMovement) before __hvPerformAction3qAdapter, per-hero cast approach entries, generic
+  presentation policy branch, shared return-home branches, movementPolicyOwner. No migrations. Gate
+  green (3397 byte-identical, 38/38 x2, 0 NEW). Owner kept. Drift: skill-cast-movement.mjs -> re-embed.
+
+- **battle-asset-readiness-v1 (468) source fold LANDED (140/179) — SHA 7bbaa095.** 30 files:
+  patchBattleReadiness body edits to source battle.html (HV_BATTLE_ASSET_READINESS_V1 runtime +
+  __hvBattleAssets prepare/lease/release gate, clipFor renames, Linh Dong/Bach Dien visible-image/
+  playSfx/paint-result owners, QA identity, splus readiness); 24 ready-v1/ready-mobile-v1 atlas
+  variants committed to assets/characters/{linh-dong,bach-dien}/; battle-readiness-assets.json report
+  committed + added to entries. 3 TEST MIGRATIONS: result-character-motion L9 ordering -> fold-comment
+  position; linh-dong-battle-scale L142-T3 + linh-dong-rekey L143-T3 authored-SFX assertion ->
+  __hvBattleAssets.playSfx shape (wav-not-ogg intent unchanged). Gate green. Owner kept
+  (battle-readiness-build imports battleActionWorkingSetBytes). Drift: *-atlas.webp pixels -> regen.
+
+- **INSERTION-ORDER COUPLING RESOLVED.** The pass-16 readiness-only drift was because skill-movement
+  (465) and readiness (468) BOTH insert runtime before __hvPerformAction3qAdapter; folding readiness
+  alone reversed the blocks. Folding skill-movement FIRST (139), then readiness (140), preserves the
+  dist sequence [SKILL_MOVEMENT][READINESS][action owner]. LESSON: when two in-chain owners insert at
+  the SAME anchor, fold them in chain order (earliest first); each earlier fold keeps the later
+  owner's anchor intact so the chain still builds byte-identical between folds.
+
+- **NEXT roster-hero prerequisites (strict chain order):** battle-formation-scale-v1 (510) ->
+  thay-mo-authored-production-v1 (511, pre-cast-readiness __hvBattleAssets.prepare now in source via
+  140; vfx-owner drawBachDienFx;drawThayMoRangedFx; character-owner; resolveAction settlement) ->
+  authored-vfx-clock-v1 (512) -> legacy-authored-readiness-v1 (513) -> ky-van (562) -> tieu-phong
+  (564) -> tich-dao -> hong-thuong -> co-nuong -> be-an (611). Routers ready: fold-thay-mo-source.mjs
+  (retarget dist->source; probe pre-cast-readiness now passes since 140), fold-ky-van-source.mjs
+  (temp-merge split + campaign assets + ky-van-test.html -> entries). Watch for further same-anchor
+  insertion couples (fold earliest first). authored-hero-install (613) stays in-chain LAST.
