@@ -431,7 +431,11 @@ installFoldedFragment(root, { file: 'index.html', fragment: 'linh-dong-timing-ma
 
 // Bạch Diện Extreme v6 must be injected after legacy battle patch owners so
 // a later Linh Đồng/S+ patch cannot silently remove its closure-local helpers.
-await import('./bach-dien-runtime-v6.mjs');
+// S6-fold: bach-dien-runtime-v6.mjs retired. It was a NO-OP build guard (read dist/battle.html,
+// threw if the '/* TKT-0154 Bạch Diện Canvas Sprite Runtime */' marker was absent, console.log
+// only — zero dist edits). The marker is now permanently embedded in source battle.html by the
+// bach-dien-canvas-runtime-v1 fold (133), so the guard's intent is subsumed; dist is unchanged.
+// Owner KEPT UNCHANGED + unimported. No test reads it (bach-dien.test.mjs L152-T6 checks assets).
 
 // TKT-0158 — host owns combat BGM on Xuất chiến; do not autoplay iframe HTMLAudio.
 await import('./battle-enter-audio-v1.mjs');
