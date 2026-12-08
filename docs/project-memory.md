@@ -1444,3 +1444,121 @@ immediately before installResultScreenContract(root) in a clean build to find th
 participant; the battle.html half's edit sequence is proven and can be reapplied as-is (scratch
 scripts _s6/fold_rsc_battle.mjs, _s6/fold_rsc_index.mjs kept locally, untracked). See
 docs/s6-patch-inventory.md S6-deeper-3 entry for full detail.
+
+## 2026-12-08 - S6-deeper-4: found the 5th coupling owner (player-progress-v1), trio confirmed byte-exact against real chain (still 63/179)
+
+SYSTEMATIC ENUMERATE per the handoff: grepped every scripts/*.mjs for `applyLegacyMetaWinHooks`
+writers. Exactly 4 files touch it: `build-static.mjs` (declares + calls it), `player-progress-v1.mjs`
+(rewrites the call site), `settlement-navigation-v1.mjs` (already folded, S6-coupled-21), and
+`result-screen-contract-v1.mjs` itself (the trio's `patchResultHost`). Chain order confirmed from
+build-static.mjs import lines: `player-progress-v1.mjs` (line 314) runs LONG BEFORE
+`installResultScreenContract(root)` (line 345-346) — well after the already-folded 4-owner
+show()-rewriter cluster (runtime-result-actions-v5/luc-anh-runtime-patch/qa-full-access-v1/
+campaign-reference-flow-v1, all folded by S6-deeper-1/2) but still an unfolded dependency sitting
+directly between them and the trio.
+
+**player-progress-v1.mjs IS the 5th owner** that S6-deeper-3 could not identify: its line
+`patch('    applyLegacyMetaWinHooks(payload);', '    const settlement = applyLegacyMetaWinHooks(payload);\n    if(payload.win && !settlement?.ok){...}');`
+rewrites the bare call site in `index.html` into the `const settlement = applyLegacyMetaWinHooks(payload); if(payload.win && !settlement?.ok){...}`
+shape that `patchResultHost`'s `once(host, '    const settlement = applyLegacyMetaWinHooks(payload);\n    if(payload.win && !settlement?.ok){\n      activeBattle = null; closeOverlay(); navTo('campaign'); return;\n    }\n    const callback', '    const callback')` anchor expects. Calling `patchResultHost` directly
+against bare source `index.html` throws `RESULT_CONTRACT_ANCHOR` on exactly that anchor — confirmed
+by direct repro (`node` script calling `patchResultHost(readFileSync('index.html'))`).
+
+**Confirmed via REAL chain (ground truth, not re-derived)**: re-instrumented `build-static.mjs`
+with an env-gated `HV_S6_PROBE` snapshot immediately before/after `installResultScreenContract(root)`
+(both `dist/index.html` and `dist/battle.html`), ran a real `HV_S6_PROBE=1 node scripts/build-static.mjs`.
+Then called `patchResultBattle`/`patchResultHost`/`patchCampaignResultContinuation` programmatically
+against the PRE snapshots and asserted strict `===` equality against the POST snapshots — **both
+battle.html and index.html halves matched byte-for-byte**. This proves the trio's 3 patch functions
+are fully correct and stable; the ONLY blocker is that `player-progress-v1` (and the 300+-line domain
+surface it inlines: `src/domain/campaign/player-progress.mjs` + `src/ui/player-progress-runtime.js` +
+`src/ui/player-progress.css`, plus ~25 sequential `once()` edits across level-gating, XP mutation,
+AFK chest claim receipts, scene UI) must be folded FIRST, since it is the actual producer of the
+anchor shape the trio's `patchResultHost` consumes.
+
+**Full ordered dependency list for the trio** (upstream cluster already folded, confirmed complete):
+1. runtime-result-actions-v5 — FOLDED (prior session, before S6-deeper-1)
+2. luc-anh-runtime-patch — FOLDED (prior session, before S6-deeper-1)
+3. qa-full-access-v1 — FOLDED (S6-deeper-1, 62/179)
+4. campaign-reference-flow-v1 — FOLDED (S6-deeper-2, 63/179)
+5. **player-progress-v1 — NOT YET FOLDED. This is the 5th owner. Must fold next.**
+6. result-screen-contract-v1 (trio #1) — ready once #5 is folded; patch functions proven byte-exact.
+7. battle-settlement-consistency-v1 (trio #2) — anchors on trio #1's output text, unverified yet
+   but same "small/mechanical" shape noted in S6-coupled-22/23/24.
+8. campaign-chapter-settlement-v1 (trio #3) — anchors on trio #2's output text, same caveat.
+
+No code was changed this session (probe instrumentation added and reverted via `git checkout --`;
+scratch `_s6/` created and removed). Tree confirmed clean at `657e8f91`. No commits, nothing pushed,
+PR #512 unchanged, main untouched. Progress unchanged: **63/179**.
+
+**Next worker**: fold `player-progress-v1.mjs` using the same hybrid pattern as prior large
+domain-owner folds (splus-runtime-v1 style: in-place `once()` edits applied directly to SOURCE
+`index.html` for the ~25 small patches, one large injected block — the embedded
+`src/domain/campaign/player-progress.mjs` + `src/ui/player-progress-runtime.js` body inserted at
+`chapterBattleSequence(idx){` — as a fragment via `installFoldedFragment` or a tiny retained build
+step at the old chain position, keep `src/ui/player-progress.css` as a retained tiny build step for
+the `<style>` tag same as before). GATE exactly as other folds (dist byte-identical, guardrails
+38/38 x2, npm test 0 NEW vs 19 baseline). Once player-progress-v1 is folded and verified, immediately
+re-run the SAME probe technique used this session (env-gated snapshot before/after
+`installResultScreenContract`) to confirm the trio's patch functions still match byte-for-byte
+against the new source (they should, since nothing about the shape they consume changes — only WHO
+produces it), then fold the trio itself using the plan already detailed in the S6-coupled-23 entry
+above (battle.html half is a known-safe literal/fragment hybrid; index.html half is small/mechanical
+once player-progress-v1's anchor is in source). Budget: player-progress-v1 fold is substantial
+(~25 edits + embedded domain/runtime/css) — treat as its own dedicated slice; do the trio fold only
+if time remains in the same session.
+
+## 2026-12-08 - S6-deeper-5: player-progress-v1 fold attempt corrected/blocked - much larger upstream cluster than estimated (still 63/179)
+
+Picked up the S6-deeper-4 plan directly: tried hand-patching player-progress-v1's ~25 `once()`
+edits straight onto bare SOURCE `index.html`. First anchor miss
+(`const stageIndex = replay ? 0 : Math.max(...)`) immediately falsified the "simple hybrid, ready
+to fold" assumption from the prior entry - that literal does not exist anywhere in bare source at
+all (it only exists inside `src/domain/campaign/campaign-view.mjs`, itself injected into the page
+by the EARLIER unfolded owner `afk-chest-runtime-v1.mjs`, chain position 121, long before
+player-progress-v1 at 314).
+
+Re-instrumented `build-static.mjs` with an env-gated `HV_S6_PROBE_PP` snapshot immediately
+before/after `player-progress-v1.mjs` (not just before/after the trio) and reran the hand-patch
+script against that REAL pre-pp dist snapshot instead of bare source - matched byte-for-byte
+(confirms the owner's OWN patch logic, as expected; this was never in doubt). The real finding is
+in the line-based diff between bare SOURCE and the real pre-pp snapshot: they diverge massively,
+starting almost immediately after `<head>` - `hv-main-quest-v1-runtime` IIFE insertion (+373 lines),
+viewport meta tag change, a full `hv-main-quest-v1-style` block replacing 3 head slot comments,
+then `SAVE_CONTRACT_SCHEMA`/`SAVE_SCHEMA_VERSION`/full save-contract-v1 rewrite of `loadSave`/
+`persist`/the save object shape itself, and more below that not yet enumerated. This means AT LEAST
+`main-quest-v1-runtime` (or whichever owner injects that IIFE - not yet identified by name, likely
+`quest-system-3q-v1.mjs` per the quest hook text seen in a much earlier S6 entry) and
+`save-contract-v1.mjs` run between source and player-progress-v1's call site and must be folded (or
+at minimum their exact output reproduced) FIRST - exactly the "transaction/save-contract is
+canonical rewriter... defer" caution flagged back in S6-coupled-14's own notes, which this session's
+plan had not re-checked before committing to a fold attempt.
+
+**Correction to the S6-deeper-4 handoff**: player-progress-v1 is NOT a simple "25 once() edits onto
+bare source" hybrid fold like splus-runtime was. It sits downstream of a much larger still-unfolded
+save/quest-runtime cluster. Folding it safely requires either (a) folding `save-contract-v1` +
+whichever owner injects `hv-main-quest-v1-runtime` first (their own coupling depth unknown, not
+audited this session), or (b) building the same byte-exact ground-truth-snapshot hand-patch
+technique used for the settlement-navigation/return-context/opening-loop trio (S6-coupled-21) -
+i.e., diff bare source against the REAL pre-player-progress-v1 dist snapshot fully (not just the
+first few anchors), extract every owner's final literal output in chain order, and hand-patch
+cumulatively. That is a much bigger slice than budgeted here.
+
+No source files changed (`index.html` untouched this session - only probed/diffed, never
+hand-edited into place); `scripts/build-static.mjs` instrumentation reverted via `git checkout --`;
+scratch `_s6/` removed. Tree confirmed clean at `657e8f91` + the `docs/project-memory.md` update.
+No commits beyond the pre-existing 62/179 and 63/179. PR #512 unchanged, main untouched. Progress
+unchanged: **63/179**.
+
+**Next worker**: do NOT repeat the "fold player-progress-v1 directly" attempt without first running
+a full chain-order audit of everything between `afk-chest-runtime-v1.mjs` (121) and
+`player-progress-v1.mjs` (314) in `build-static.mjs` - grep that exact line range for every
+`await import(...)` and determine which ones are build-time no-op injections (safe to skip in the
+diff) vs ones that genuinely rewrite shared anchors (`save-contract-v1`, whatever owns
+`hv-main-quest-v1-runtime`, `transaction-contract-v1`, `skill-kit-runtime-v1`). Use the
+`HV_S6_PROBE_PP` instrumentation point documented above (immediately before/after
+`await import('./player-progress-v1.mjs')` in build-static.mjs) to get a clean, real pre-pp
+snapshot, then line-diff it against bare source in full (not just the first few opcodes) to build
+the complete ordered list, the same systematic-enumeration approach the current task's own
+instructions originally asked for the result-screen-contract cluster. See
+docs/s6-patch-inventory.md S6-deeper-3 entry for full detail.
