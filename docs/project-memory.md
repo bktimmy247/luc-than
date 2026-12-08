@@ -1892,3 +1892,28 @@ truth = `C:\lt\s6-main-wt\dist` (26c4deaf worktree).
 - Guardrails browser hang recurred once (lore run2, golden.structure idle CDP wait); killed own session only, re-run 38/38. Protocol: if a guardrails run stalls >5 min, kill only own hung test child, re-run.
 - npm test baseline this pass: 18 baseline names + loading-lossless Windows temp-dir EPERM flake (gate3 excludes); 'dinh loi binds all fourteen' flake passed. 0 NEW real.
 - Trio apply bugs caught+fixed pre-commit: (1) settle-fragment write must run AFTER patchResultHost (the edit lands in globalThis.settleFrag during host patching); (2) installFoldedFragment defaults file='index.html' — the trio head style targets battle.html, must pass file:'battle.html' (first byte-gate caught it: 17-line style block in wrong file). Routers fixed; clean re-apply + byte-gate green.
+
+
+---
+
+## S6 core-chain pass 4 (2026-10-31 ~19:15 GMT+7) — result-screen trio complete + linh-dong-memory (130/179)
+
+Branch `s6/core-chain` @ `a7771053` (pushed). main @ 26c4deaf UNTOUCHED; PR #512 draft stays.
+
+### Commits this pass (each FULL-gated: build OK; dist byte-identical 3397/3397 sha256 vs main worktree; guardrails x2 38/38; npm test subset of 19-name baseline, 0 NEW; mojibake no increase)
+1. `26a51bbe` — battle-settlement-consistency-v1 (trio 2/3) source fold (128/179): claimReady..go main-quest slice + 7 once edits, all source index.html. Router `fold-trio2-source.mjs`.
+2. `5137c786` — campaign-chapter-settlement-v1 (trio 3/3) source fold (129/179): campaign-chapter-settlement-runtime.js embed before endChapter + 4 once edits (chapter mutate anchors on trio #2 output). Router `fold-trio3-source.mjs`. Result-screen trio 127-129 complete.
+3. `a7771053` — linh-dong-memory-v1 source fold (130/179): battle.html lazy LINH_DONG_CACHE + renderer fallback; index.html lazy cache + detail-idle rewrite + 3 teardowns. Router `fold-ld-memory-source.mjs`. First roster-group script in CHAIN order (391), not the requester's listed order — chain order governs.
+
+### New drift rules (refresh SAME commit)
+- `src/ui/campaign-chapter-settlement-runtime.js` change -> refresh source index.html embed (trio #3).
+- `src/domain/character/atlas-image-cache.mjs` change -> refresh serialized LINH_DONG_CACHE literal in BOTH source battle.html + index.html (linh-dong-memory).
+
+### Next pass audit: linh-dong-timing-main-v1 (chain 396, ~19KB top-level script)
+- Patches dist battle.html (removes legacy TKT-0139 block incl. linh-dong-memory's battle edits — order memory->timing preserved by source fold) + index.html (3 replaceIfPresent + QA script appended AFTER </html> -> fragment at chain position, file index.html, at body? NO — it appends past </html>, use a raw-append fragment pattern or installFoldedFragment at:'body' won't match; needs custom append).
+- Writes dist/assets/characters/linh-dong/static-fingerprint.json (sha256 of 10 dist assets) — deterministic; fold by committing the fingerprint JSON into the source asset tree so the normal asset copy ships it; drift rule on any linh-dong asset change.
+- Runtime literal embeds JSON registry/timeline + ~12 .toString() serializations: drift rules on linh-dong-presentation.mjs, decoded-atlas-cache.mjs, asset-loader.mjs, frame-clock.mjs, canvas-sprite-renderer.mjs, asset-catalog.mjs (getClip registrations).
+- Then bach-dien-canvas-runtime-v1 (397), bach-dien-runtime-v6 (401), ky-van (521), tieu-phong (523), tich-dao (526), hong-thuong (527), co-nuong-main-integration (562, builds OFFICIAL_ROSTER_12_IDS=Object.freeze array), be-an-integration (569). hero-doctor + campaign-progression-audit validate the roster array at build/test time.
+
+### Environment notes
+- No guardrails hangs this pass. npm test baseline: 18 names + loading-lossless EPERM flake (gate3 excludes); 0 NEW real on all three folds.
