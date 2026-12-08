@@ -24,13 +24,12 @@ export function installFoldedIndexBlocks(root) {
 // S6-coupled: generic mid-chain fragment installer. The committed fragment is
 // the retired owner's exact injected output; installing it at the owner's old
 // chain position keeps dist byte-identical while the owner leaves the chain.
-// at:'end' appends at EOF for owners that appended past </html> (linh-dong-timing).
 export function installFoldedFragment(root, { file = 'index.html', fragment, id, at = 'head' }) {
   const path = join(root, 'dist', file);
   let html = readFileSync(path, 'utf8');
   if (html.includes(`id="${id}"`)) throw new Error(`folded fragment already present: ${id}`);
   const text = readFileSync(join(root, 'src/ui/folded', fragment), 'utf8');
-  const idx = at === 'head' ? html.indexOf('</head>') : at === 'end' ? html.length : html.lastIndexOf('</body>');
+  const idx = at === 'head' ? html.indexOf('</head>') : html.lastIndexOf('</body>');
   if (idx < 0) throw new Error(`folded fragment anchor missing: ${id}`);
   html = html.slice(0, idx) + text + html.slice(idx);
   writeFileSync(path, html);

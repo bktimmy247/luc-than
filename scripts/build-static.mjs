@@ -398,16 +398,7 @@ installFoldedFragment(root, { fragment: 'player-progress-v1-head.html', id: 'hv-
 
 // TKT-0145: patch the current main battle/index after memory binding so the
 // canonical Linh Đồng bridge owns the final rendered payload.
-// S6-fold: linh-dong-timing-main-v1.mjs folded. Legacy TKT-0139 block removal + canonical
-// runtime (registry/timeline JSON + serialized domain functions) + ~25 battle edits pre-applied
-// to source battle.html; 3 identity edits pre-applied to source index.html. The post-</html>
-// linh-dong-index-qa append installs here via installFoldedFragment at:'end' (new EOF mode).
-// static-fingerprint.json is now a committed source asset (assets/characters/linh-dong/),
-// shipped by the generic asset copy. Owner KEPT UNCHANGED + unimported (11 tests read it).
-// Drift rules: linh-dong-presentation/decoded-atlas-cache/asset-loader/frame-clock/
-// canvas-sprite-renderer/asset-catalog change -> refresh the runtime literal in battle.html;
-// any linh-dong asset change -> regenerate static-fingerprint.json. Same commit.
-installFoldedFragment(root, { file: 'index.html', fragment: 'linh-dong-timing-main-v1-index-append.html', id: 'linh-dong-index-qa', at: 'end' });
+await import('./linh-dong-timing-main-v1.mjs');
 await import('./bach-dien-canvas-runtime-v1.mjs');
 
 // Bạch Diện Extreme v6 must be injected after legacy battle patch owners so

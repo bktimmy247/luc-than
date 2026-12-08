@@ -4073,6 +4073,188 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
     }
     return true;});}
 
+  // TKT-0139 — Linh Đồng authored RGBA atlas. Isolated character vs VFX/SFX.
+  // Uniform cell 347×320 (char) and 320×180 (VFX). No per-frame crop, no black-key.
+  const LINH_DONG_IDS=Object.freeze(["linh_dong","hero_splus_linh_dong","linh-dong"]);
+  const LINH_DONG_ASSET_BASE="assets/characters/linh-dong/";
+  const LINH_DONG_META=Object.freeze({
+    // v3.27.1: native-size Blender atlas; display size stays 477×440/720×405.
+    idle:{file:"idle-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:true},
+    run:{file:"run-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:true},
+    hurt:{file:"hit-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:false},
+    defeated:{file:"fall-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:false},
+    attack:{file:"basic-atlas.webp",frames:44,cols:8,w:480,h:440,ms:34,loop:false},
+    skill1:{file:"basic-atlas.webp",frames:44,cols:8,w:480,h:440,ms:34,loop:false},
+    ultimate:{file:"ultimate-atlas.webp",frames:60,cols:8,w:480,h:440,ms:33,loop:false},
+    skill1Vfx:{file:"skill1_vfx-atlas.webp",frames:120,cols:10,w:440,h:248,ms:33,loop:false},
+    ultimateVfx:{file:"ultimate_vfx-atlas.webp",frames:120,cols:10,w:440,h:248,ms:33,loop:false}
+  });
+  /* TKT-0144 bounded lazy Linh Dong atlas cache */
+const LINH_DONG_CACHE=(function createAtlasImageCache(meta, options = {}) {
+  // Native-size Blender atlases are ~81 MiB decoded for idle plus ~40 MiB
+  // for Basic; keep the two-atlas cap just above that without allowing an
+  // unbounded mobile-memory spike.
+  const maxBytes = options.maxBytes ?? 128 * 1024 * 1024;
+  const maxLoading = options.maxLoading ?? 2;
+  const makeImage = options.makeImage || (() => new Image());
+  const entries = new Map(), failed = new Set();
+  let bytes = 0;
+  const source = m => m.src || (options.base || '') + m.file;
+  function release(src) {
+    const entry = entries.get(src);
+    if (!entry) return;
+    entries.delete(src); bytes -= entry.bytes;
+    entry.image.onload = null; entry.image.onerror = null;
+    if (entry.image.removeAttribute) entry.image.removeAttribute('src');
+    else entry.image.src = '';
+  }
+  function loadingCount() {
+    let count = 0;
+    for (const entry of entries.values()) if (entry.loading) count++;
+    return count;
+  }
+  function get(key) {
+    const m = meta[key];
+    if (!m) return null;
+    const src = source(m);
+    if (failed.has(src)) return null;
+    let entry = entries.get(src);
+    if (entry) {
+      entries.delete(src); entries.set(src, entry);
+      return entry.image;
+    }
+    const width = m.cols * m.w, height = Math.ceil(m.frames / m.cols) * m.h;
+    const cost = width * height * 4;
+    if (!Number.isSafeInteger(cost) || cost <= 0 || cost > maxBytes) {
+      failed.add(src); return null;
+    }
+    if (loadingCount() >= maxLoading) return null;
+    // Never cancel another pending decode to make room: retry on the next draw.
+    while (bytes + cost > maxBytes) {
+      const oldest = Array.from(entries).find(([, item]) => !item.loading);
+      if (!oldest) return null;
+      release(oldest[0]);
+    }
+    const image = makeImage();
+    entry = { image, bytes: cost, width, height, loading: true };
+    entries.set(src, entry); bytes += cost;
+    function fail() {
+      if (entries.get(src) !== entry) return;
+      failed.add(src); release(src);
+    }
+    image.decoding = 'async';
+    image.onerror = fail;
+    image.onload = () => {
+      if (entries.get(src) !== entry) return;
+      if (image.naturalWidth !== width || image.naturalHeight !== height) { fail(); return; }
+      const scale = cost > 8 * 1024 * 1024 && cost > maxBytes / 4
+        ? (Math.sqrt((maxBytes / 4) / cost) >= 0.75 ? 0.75 : 0.5)
+        : 1;
+      if (scale < 1) {
+        let canvas = null;
+        try { canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null; } catch (_) {}
+        if (canvas && canvas.getContext) {
+          const dw = Math.max(1, Math.round(width * scale)), dh = Math.max(1, Math.round(height * scale));
+          canvas.width = dw; canvas.height = dh;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(image, 0, 0, dw, dh);
+            canvas.__hvAtlasScale = scale; canvas.complete = true;
+            try {
+              Object.defineProperty(canvas, 'naturalWidth', { value: dw, configurable: true });
+              Object.defineProperty(canvas, 'naturalHeight', { value: dh, configurable: true });
+            } catch (_) { canvas.naturalWidth = dw; canvas.naturalHeight = dh; }
+            bytes -= entry.bytes;
+            entry.bytes = Math.max(1, Math.round(cost * scale * scale));
+            bytes += entry.bytes;
+            image.onload = null; image.onerror = null;
+            if (image.removeAttribute) image.removeAttribute('src'); else image.src = '';
+            entry.image = canvas;
+          }
+        }
+      }
+      entry.loading = false;
+    };
+    image.src = src;
+    return image;
+  }
+  const images = Object.create(null);
+  for (const key of Object.keys(meta)) {
+    Object.defineProperty(images, key, { enumerable: true, get: () => get(key) });
+  }
+  return {
+    images, get,
+    clear() { for (const src of Array.from(entries.keys())) release(src); failed.clear(); },
+    inspect() {
+      return { bytes, maxBytes, loading: loadingCount(), failed: failed.size,
+        entries: Array.from(entries, ([src, entry]) => ({ src, bytes: entry.bytes,
+          width: entry.width, height: entry.height, loading: entry.loading })) };
+    }
+  };
+})(LINH_DONG_META,{base:LINH_DONG_ASSET_BASE});
+const LINH_DONG_IMAGES=LINH_DONG_CACHE.images;
+window.__HV_LINH_DONG_CACHE=LINH_DONG_CACHE;
+  let linhDongFx=[];
+  function isLinhDong(unit){return !!unit&&LINH_DONG_IDS.includes(String(unit.sourceId||unit.sourceHeroId||unit.id||""));}
+  function linhDongActionMs(key){const m=LINH_DONG_META[key];return m?m.frames*m.ms:1500;}
+  function playLinhDongSfx(action){
+    try{if(state.sound)window.HonVietSfx?.play(action==='ultimate'?'linh-dong-ult':'linh-dong-atk',{group:'combat'});}catch(_e){}
+  }
+  function linhDongFrame(key,elapsed,loop=false){const m=LINH_DONG_META[key],raw=Math.max(0,Math.floor(elapsed/Math.max(1,m.ms)));return loop?raw%m.frames:Math.min(m.frames-1,raw);}
+  function drawLinhDongAtlas(context,key,frame,x,y,width,height,options={}){
+    const m=LINH_DONG_META[key],image=LINH_DONG_IMAGES[key];if(!m||!image?.complete||image.naturalWidth<2)return false;
+    const sx=(frame%m.cols)*m.w,sy=Math.floor(frame/m.cols)*m.h;
+    context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";
+    context.translate(x,y);if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;
+    if(options.blend)context.globalCompositeOperation=options.blend;
+    context.drawImage(image,sx,sy,m.w,m.h,-width*.5,-height+(options.baseline??48),width,height);context.restore();return true;
+  }
+  function drawLinhDongHero(context,unit,time){
+    if(!isLinhDong(unit))return false;
+    let key="idle",loop=true;
+    if(unit.hp<=0){key="defeated";loop=false;}
+    else if(unit.state==="hurt"){key="hurt";loop=false;}
+    else if(unit.state==="run"){key="run";loop=true;}
+    else if(unit.state==="attack"){key="attack";loop=false;}
+    else if(unit.state==="skill1"){key="skill1";loop=false;}
+    else if(unit.state==="ultimate"){key="ultimate";loop=false;}
+    const elapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),frame=linhDongFrame(key,elapsed,loop);
+    context.save();context.shadowColor="rgba(120,150,210,.32)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?14:5;
+    const drawn=drawLinhDongAtlas(context,key,frame,0,0,477,440,{baseline:64}) || (key!=="idle" && drawLinhDongAtlas(context,"idle",linhDongFrame("idle",time,true),0,0,477,440,{baseline:64}));context.restore();return !!drawn;
+  }
+  function startLinhDongFx(action,actor,target=null){
+    const kind=action==='ultimate'?'ultimateVfx':'skill1Vfx';
+    const sourceDuration=LINH_DONG_META[kind].frames*LINH_DONG_META[kind].ms;
+    const duration=combatVfxMs(sourceDuration);
+    linhDongFx.push({kind,actorId:actor?.id,targetId:target?.id||null,started:performance.now(),duration,sourceDuration});
+  }
+  function drawLinhDongFx(context,time){
+    linhDongFx=linhDongFx.filter(fx=>{
+      const elapsed=time-fx.started;if(elapsed<0||elapsed>=fx.duration)return false;
+      const actor=getUnit(fx.actorId);if(!actor)return false;
+      const target=getUnit(fx.targetId),sourceElapsed=elapsed/fx.duration*fx.sourceDuration,frame=linhDongFrame(fx.kind,sourceElapsed,false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
+      if(fx.kind==="skill1Vfx"){
+        const foe=target||units.find(u=>u.team!==actor.team&&u.hp>0);
+        if(!foe)return true;
+        const x=actor.x+(foe.x-actor.x)*p,y=actor.y-70+(foe.y-actor.y)*p;
+        drawLinhDongAtlas(context,fx.kind,frame,x,y,360,202,{baseline:101,flip:actor.team===TEAM_ENEMY,blend:"source-over",alpha:.94});
+      }else{
+        const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(u=>u.team===enemyTeam);
+        const cx=slots.length?slots.reduce((a,u)=>a+u.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28);
+        const cy=slots.length?slots.reduce((a,u)=>a+u.y,0)/slots.length:WORLD.height*.52;
+        drawLinhDongAtlas(context,fx.kind,frame,cx,cy,720,405,{baseline:202,blend:"source-over",alpha:.96});
+      }
+      return true;
+    });
+  }
+  function linhDongQaPulse(action){
+    const actor=units.find(u=>isLinhDong(u)&&u.hp>0);if(!actor)return false;
+    startLinhDongFx(action||'skill',actor,units.find(u=>u.team!==actor.team&&u.hp>0)||null);
+    playLinhDongSfx(action||'skill');return true;
+  }
+  window.drawLinhDongHero=drawLinhDongHero;window.isLinhDong=isLinhDong;window.startLinhDongFx=startLinhDongFx;window.playLinhDongSfx=playLinhDongSfx;window.__HV_LINH_DONG_QA=linhDongQaPulse;
+
   // v3.13: authored status icon art generated for the Hồn Việt combat HUD.
   // Keep one persistent Image per icon so canvas markers never flash back to procedural dots.
   const STATUS_ICON_SOURCES = Object.freeze({
@@ -4225,8 +4407,7 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
     const fallback = DEFAULT_HEROES.find((candidate) => candidate.team === requestedTeam && candidate.slot === requestedSlot)
       || DEFAULT_HEROES.find((candidate) => candidate.team === requestedTeam)
       || DEFAULT_HEROES[0];
-    const rawSourceId = String(hero?.sourceId || hero?.sourceHeroId || hero?.id || `${requestedTeam}-${requestedSlot}`);
-    const sourceId = /^(?:linh_dong|linh-dong|hero_splus_linh_dong)$/i.test(rawSourceId) ? "hero_splus_linh_dong" : rawSourceId;
+    const sourceId = String(hero?.sourceId || hero?.id || `${requestedTeam}-${requestedSlot}`);
     const kitBase = combatKit(sourceId); const spec=String(hero?.progression?.specialization||""); const path=(kitBase?.paths&&kitBase.paths[spec])||null; const kit=path?{...kitBase,...path}:kitBase;
     const skillKit=hero?.skillKit||globalThis.honVietSkillKitFor?.(sourceId)||null;
     const versionedKit=skillKit?.kitVersion===globalThis.HON_VIET_SKILL_KIT_VERSION?skillKit:null;
@@ -4307,7 +4488,6 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
     ? EMBED_CONFIG.heroes.map(splusHeroConfig)
     : DEFAULT_HEROES;
   let HEROES = Core.dedupeTeamRoster(configuredHeroes);
-  if(new URLSearchParams(location.search).has('linhDongQa')){const qaHero=HEROES.find(hero=>hero.team===TEAM_PLAYER&&hero.slot===5)||HEROES.find(hero=>hero.team===TEAM_PLAYER);if(qaHero)Object.assign(qaHero,{sourceId:'hero_splus_linh_dong',name:'Linh Đồng',title:'Huyễn thuật / Khống chế',initial:'L',he:'mong',archetype:'mystic',weapon:'staff',skillName:'Oan Linh Tỏa',skillKind:'debuff',skillMultiplier:1.05,ultimateName:'Bách Quỷ Dạ Hành',ultimateKind:'aoe',ultimateMultiplier:1.18});}
   // v3.18.4 QA-only: keep Thầy Mo visually obvious by swapping Vân Chi (QA carrier) into player Slot 1 (internal slot 0).
   if (THAY_MO_IDLE_QA || THAY_MO_BASIC_QA || THAY_MO_BASIC_CAST_ONLY_QA || THAY_MO_SKILL1_CAST_QA || THAY_MO_SKILL1_WAVE_QA || THAY_MO_SKILL1_IMPACT_QA || THAY_MO_SKILL1_FULL_QA || THAY_MO_ULTIMATE_CAST_QA || THAY_MO_IMPACT_ONLY_QA || THAY_MO_FULL_BASIC_QA) {
     const thayMoQaHero = HEROES.find((hero) => hero.team === TEAM_PLAYER && hero.id === "van-chi");
@@ -5209,7 +5389,7 @@ function drawSplusToken(context, unit, time) {
     if(state.mode==='battle'&&!REFERENCE_SIMPLE){ shiftMomentum(unit.team===TEAM_ENEMY?16:-16,unit.team===TEAM_ENEMY?'enemy-defeated':'player-defeated',{unitId:unit.id}); }
     unit.hp = 0;
     unit.defeatedAt = performance.now();
-    const authoredFallMs=isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:isLinhDong(unit)?linhDongActionMs('fall'):DEFEAT_FALL_MS;
+    const authoredFallMs=isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:DEFEAT_FALL_MS;
     unit.defeatHideDuration = defeatDuration((isOngPho(unit)||isDinhLoi(unit)) ? authoredFallMs + 180 : DEFEAT_HIDE_MS);
     unit.defeatFallDuration = defeatDuration(authoredFallMs);
     setUnitState(unit, "defeated", authoredFallMs);
@@ -5419,7 +5599,6 @@ function drawSplusToken(context, unit, time) {
   }
 
   function setUnitState(unit, nextState, duration = 800) {
-    if(typeof isLinhDong==='function'&&isLinhDong(unit)){setLinhDongState(unit,nextState,duration);return;}
     // v3.00: Idle is Ong Pho's canonical/default stance. Any missing or unsupported
     // transient state resolves back to the authored Idle loop instead of a static/fallback pose.
     if (isOngPho(unit)) {
@@ -6645,7 +6824,7 @@ function settleLegacyDamage(actor,target,raw,{combat,actionId=null,action='basic
     if (!hvClipBoss) target.flashUntil = performance.now() + motionDuration(170);
     if(amount>0) addFloater(target, critical?`BẠO KÍCH −${amount}`:`−${amount}`, critical ? COMBAT_PRESENTATION_STANDARD.colors.critical : COMBAT_PRESENTATION_STANDARD.colors.damage, critical);
     if (hvClipBoss) { if (typeof honVietHuntImpact === "function") honVietHuntImpact(actor, target); } else
-    if(!isLinhDong(actor)) burst(target.x, target.y, options.color || actor.accent, critical ? 25 : 15);
+    burst(target.x, target.y, options.color || actor.accent, critical ? 25 : 15);
     cameraShake = Math.max(cameraShake, critical ? 10 : 5);
     tone(critical ? 105 : 135, critical ? 0.16 : 0.09, "square", 0.035);
     if (target.hp <= 0) {
@@ -6664,8 +6843,6 @@ function settleLegacyDamage(actor,target,raw,{combat,actionId=null,action='basic
         setTimeout(()=>{ if(target.hp>0&&target.state==="hurt") setUnitState(target,"idle",800); }, motionDuration(DINH_LOI_HIT_MS));
       }else if(isLucAnh(target)){
         setTimeout(()=>{ if(target.hp>0&&target.state==="hurt") setUnitState(target,"idle",800); }, motionDuration(LUC_ANH_META.hurt.frames*LUC_ANH_META.hurt.ms));
-      }else if(isLinhDong(target)){
-        setTimeout(()=>{ if(target.hp>0&&target.state==="hurt") setUnitState(target,"idle",800); }, linhDongActionMs('hit'));
       }else if(isLinhDong(target)){
         setTimeout(()=>{ if(target.hp>0&&target.state==="hurt") setUnitState(target,"idle",800); }, motionDuration(linhDongActionMs('hurt')));
       }
@@ -6910,12 +7087,6 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
       actor.counterReady=true;actor._dinhLoiCounterSource=protectedAlly.id;
       addLog(`◉ ${actor.name} dựng Hồi Văn Hộ Trận cho ${protectedAlly.name} và bản thân; mở thế Phản Vệ.`);return;
     }
-    if (isLinhDong(actor) && action === "ultimate") {
-      for(const foe of foes){if(foe.hp>0)applyDamage(actor,foe,multiplier,{color:"#839cff"});}
-      applyLinhDongUltimateStatus(actor,foes);
-      return;
-    }
-
     if (action === "basic" && !(isVersionedSkillKit(actor) && isOngPhoCarry(actor))) {
       const amount = applyDamage(actor, target, isVersionedBasic(actor) ? multiplier : 1);
       if(isOngPhoCarry(actor) && target?.hp>0){
@@ -6931,7 +7102,6 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
       const tempoBonus=actor?.teamSynergy?.archetype?.mastered&&actor?.teamSynergy?.archetype?.id==="tempo"?3:0;
       gainEnergy(actor, 15+tempoBonus);
       addLog(`${actor.name} đánh ${target.name}, gây ${amount} sát thương. +${15+tempoBonus} nộ.`);
-      if(isLinhDong(actor)&&target?.hp>0)applyLinhDongBasicPassive(actor,target);
       return;
     }
 
@@ -6954,6 +7124,17 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
     }
     if(isLucAnh(actor)&&action==="ultimate"){
       let total=0;let markedTargets=0;foes.forEach(foe=>{if(foe.hp<=0)return;const marks=isVersionedLucAnh(actor)?lucAnhMarkStacks(foe):0;const markBonus=1+marks*.08;const dealt=applyDamage(actor,foe,multiplier*.44*markBonus,{color:"#536044",forceHit:true});total+=dealt;if(isVersionedLucAnh(actor)&&marks>0){markedTargets+=1;consumeLucAnhMark(foe);addFloater(foe,"ẢNH TAN · "+marks,"#c9b27b",false);}if(foe.hp>0){const dot=Math.max(1,Math.round(foe.maxHp*.06));addStatus(foe,{type:"poison",turns:3,power:dot,sourceId:actor.id,sourceHeroId:LUC_ANH_ID,percentMaxHp:.06});addFloater(foe,"ĐỘC VÂN · 6% HP","#98a86d",false);}});addLog(`☠ ${actor.name} khai Độc Vân Phủ Thế: độc khí phủ toàn đội, gây ${total} sát thương và Độc 3 lượt (6% HP tối đa/lượt)${markedTargets?`; giải ${markedTargets} dấu Ảnh Dẫn`:""}.`);return;
+    }
+    if(isLinhDong(actor)&&action==="skill"){
+      const hit=target&&target.team!==actor.team&&target.hp>0?target:foes.find(f=>f.hp>0);
+      if(!hit)return;
+      const dealt=applyDamage(actor,hit,multiplier,{color:"#8aa4d4",forceHit:true});
+      if(hit.hp>0){addStatus(hit,{type:"confusion",turns:1,chance:.5,sourceId:actor.id,sourceHeroId:"linh_dong"});addFloater(hit,"NHIỄU LOẠN","#9bb6e8",true);}
+      addLog(`◈ ${actor.name} Nhiễu Loạn Âm Ty: gây ${dealt} sát thương và gieo Nhiễu Loạn.`);return;
+    }
+    if(isLinhDong(actor)&&action==="ultimate"){
+      let total=0;foes.forEach(foe=>{if(foe.hp<=0)return;total+=applyDamage(actor,foe,multiplier*.72,{color:"#6a7eb8",forceHit:true});if(foe.hp>0){addStatus(foe,{type:"silence",turns:1,sourceId:actor.id,sourceHeroId:"linh_dong"});addFloater(foe,"CÂM LẶNG","#c9d4f0",true);}});
+      addLog(`☠ ${actor.name} khai Bách Quỷ Dạ Hành: gây ${total} sát thương và Câm lặng toàn địch.`);return;
     }
     if(isDinhLoi(actor)&&action==="ultimate"){
       let total=0;friends.forEach(friend=>{const shield=settleLegacyShield(actor,friend,Math.max(1,Math.round(friend.maxHp*.28)),{combat:typeof splusCombat==='function'?splusCombat():null});friend.counterReady=true;addStatus(friend,{type:"guard",turns:2,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`ĐÔNG SƠN +${shield}`,"#f0c66f",true);});
@@ -7224,7 +7405,6 @@ function legacyReactionEffects(combat,grantLegacyStatus){
   }
 
   async function performAction(actor, action, target) {
-    if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;
     if(actor?.kitVersion==='splus42-v2'&&splusCombat()){
       if(state.locked||state.mode!=='battle'||actor.id!==state.currentId||!splusCombat().canUse(actor,action))return;
       return performSplusAction(actor,action,target);
@@ -7237,648 +7417,7 @@ function legacyReactionEffects(combat,grantLegacyStatus){
       if (fixtureActionId) fixture.endAction();
     }
   }
-/* TKT-0145 canonical Linh Dong combat bridge */
-const LINH_DONG_CANONICAL_ID="hero_splus_linh_dong";
-const LINH_DONG_REGISTRY=Object.freeze({"id":"hero_splus_linh_dong","states":["idle","run","hit","fall"],"actions":{"atk":{"character":"assets/characters/linh-dong/basic-atlas.webp","combinedVfx":"assets/characters/linh-dong/skill1_vfx-atlas.webp","sfx":"assets/audio/sfx/linh-dong/atk.wav","timeline":{"character":{"file":"basic-atlas.webp","frames":44,"frameMs":34,"durationMs":720},"combinedVfx":{"file":"skill1_vfx-atlas.webp","frames":120,"frameMs":33,"sourceDurationMs":4000},"sfx":"assets/audio/sfx/linh-dong/atk.wav","releaseMs":160,"impactMs":500,"recoveryEndMs":720}},"ultimate":{"character":"assets/characters/linh-dong/ultimate-atlas.webp","combinedVfx":"assets/characters/linh-dong/ultimate_vfx-atlas.webp","sfx":"assets/audio/sfx/linh-dong/ult.wav","timeline":{"character":{"file":"ultimate-atlas.webp","frames":60,"frameMs":33,"durationMs":1980},"combinedVfx":{"file":"ultimate_vfx-atlas.webp","frames":120,"frameMs":33,"sourceDurationMs":4000},"sfx":"assets/audio/sfx/linh-dong/ult.wav","releaseMs":400,"impactMs":1600,"recoveryEndMs":1980}}}});
-const LINH_DONG_TIMELINE=Object.freeze({"atk":{"character":{"file":"basic-atlas.webp","frames":44,"frameMs":34,"durationMs":720},"combinedVfx":{"file":"skill1_vfx-atlas.webp","frames":120,"frameMs":33,"sourceDurationMs":4000},"sfx":"assets/audio/sfx/linh-dong/atk.wav","releaseMs":160,"impactMs":500,"recoveryEndMs":720},"ultimate":{"character":{"file":"ultimate-atlas.webp","frames":60,"frameMs":33,"durationMs":1980},"combinedVfx":{"file":"ultimate_vfx-atlas.webp","frames":120,"frameMs":33,"sourceDurationMs":4000},"sfx":"assets/audio/sfx/linh-dong/ult.wav","releaseMs":400,"impactMs":1600,"recoveryEndMs":1980}});
-const LINH_DONG_REGISTRATION=Object.freeze({"idle":{"scale":1,"offsetX":0,"offsetY":0},"run":{"scale":1.0925925925925923,"offsetX":0.01419753086419761,"offsetY":-0.08294051627384953},"hit":{"scale":1.1419753086419753,"offsetX":-0.13724279835390946,"offsetY":-0.13681257014590348},"fall":{"scale":0.9629629629629629,"offsetX":-0.3329218106995885,"offsetY":0.06711560044893379},"attack":{"scale":1.0308641975308641,"offsetX":-0.03559670781893003,"offsetY":-0.02974186307519634},"ultimate":{"scale":1.308641975308642,"offsetX":-0.29835390946502055,"offsetY":-0.29741863075196395}});
-const buildLinhDongMarkerSequence=function buildLinhDongMarkerSequence(action) {
-  const normalized = normalizeLinhDongAction(action);
-  if (!normalized) return [];
-  const timeline = LINH_DONG_TIMELINE[normalized];
-  return Object.freeze([
-    Object.freeze({ type: 'animation:start', elapsedMs: 0 }),
-    Object.freeze({ type: 'release', elapsedMs: timeline.releaseMs, channels: Object.freeze(['sfx', 'combinedVfx']) }),
-    Object.freeze({ type: 'impact', elapsedMs: timeline.impactMs, channels: Object.freeze(['damage', 'status']) }),
-    Object.freeze({ type: 'recovery:end', elapsedMs: timeline.recoveryEndMs, channels: Object.freeze(['character', 'combinedVfx']) })
-  ]);
-};
-const createLinhDongTimelineController=function createLinhDongTimelineController(action, { timeline, onMarker } = {}) {
-  const normalized = normalizeLinhDongAction(action);
-  const spec = timeline ?? (normalized ? LINH_DONG_TIMELINE[normalized] : null);
-  if (!normalized || !spec) throw new Error(`Unsupported Linh Đồng action: ${action}`);
-  let lastElapsedMs = 0;
-  const fired = new Set();
-  const events = buildLinhDongMarkerSequence(normalized);
-  return {
-    action: normalized,
-    events,
-    elapsedMs: () => lastElapsedMs,
-    advance(elapsedMs) {
-      const next = Math.max(lastElapsedMs, Math.max(0, Number(elapsedMs) || 0));
-      lastElapsedMs = next;
-      for (const marker of events) {
-        if (marker.elapsedMs > next || fired.has(marker.type)) continue;
-        fired.add(marker.type);
-        onMarker?.(marker, next);
-      }
-      return lastElapsedMs;
-    },
-    hasFired(type) {
-      return fired.has(type);
-    },
-    done() {
-      return lastElapsedMs >= spec.recoveryEndMs;
-    }
-  };
-};
-const LINH_DONG_CLIPS=Object.freeze({
-  idle:{file:"idle-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:true,durationMs:4032},
-  run:{file:"run-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:true,durationMs:4032},
-  hit:{file:"hit-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:false,durationMs:4032},
-  fall:{file:"fall-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:false,durationMs:4032},
-  attack:{file:"basic-atlas.webp",frames:44,cols:8,w:480,h:440,ms:16.364,loop:false,durationMs:720},
-  ultimate:{file:"ultimate-atlas.webp",frames:60,cols:8,w:480,h:440,ms:33,loop:false,durationMs:1980},
-  atkVfx:{file:"skill1_vfx-atlas.webp",frames:120,cols:10,w:440,h:248,ms:33,loop:false,durationMs:3960},
-  ultimateVfx:{file:"ultimate_vfx-atlas.webp",frames:120,cols:10,w:440,h:248,ms:33,loop:false,durationMs:3960}
-});
-const LINH_DONG_ASSET_BASE="assets/characters/linh-dong/";
-const LINH_DONG_SFX_BASE="assets/audio/sfx/linh-dong/";
-const atlasDecodedBytes=function atlasDecodedBytes(clip) {
-  const cellW = Number(clip?.cellW ?? clip?.w);
-  const cellH = Number(clip?.cellH ?? clip?.h);
-  const cols = Number(clip?.cols);
-  const frames = Number(clip?.frames);
-  const rows = Number(clip?.rows > 0 ? clip.rows : Math.ceil(frames / cols));
-  const atlasWidth = Number(clip?.atlasWidth > 0 ? clip.atlasWidth : cols * cellW);
-  const atlasHeight = Number(clip?.atlasHeight > 0 ? clip.atlasHeight : rows * cellH);
-  return atlasWidth * atlasHeight * 4;
-};
-const atlasDecodeScale=function atlasDecodeScale(cost, maxBytes) {
-  if (!(cost > 0) || !(maxBytes > 0)) return 1;
-  // Preserve authored pixels whenever a single atlas fits the cache budget.
-  // Memory pressure is handled by one-at-a-time decoding + eviction, not by
-  // silently shrinking a drawable that the renderer later scales back up.
-  if (cost <= maxBytes) return 1;
-  const raw = Math.sqrt(maxBytes / cost);
-  if (raw >= 0.75) return 0.75;
-  if (raw >= 0.5) return 0.5;
-  return 0.25;
-};
-const downsampleDecodedAtlas=function downsampleDecodedAtlas(image, scale, makeCanvas) {
-  if (!(scale > 0) || scale >= 1 || !image) return image;
-  const sourceW = Number(image.naturalWidth || image.width || 0);
-  const sourceH = Number(image.naturalHeight || image.height || 0);
-  if (!(sourceW > 0) || !(sourceH > 0)) return image;
-  const canvas = makeCanvas ? makeCanvas() : null;
-  if (!canvas || typeof canvas.getContext !== 'function') return image;
-  const width = Math.max(1, Math.round(sourceW * scale));
-  const height = Math.max(1, Math.round(sourceH * scale));
-  canvas.width = width;
-  canvas.height = height;
-  const ctx = canvas.getContext('2d');
-  if (!ctx || typeof ctx.drawImage !== 'function') return image;
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(image, 0, 0, width, height);
-  canvas.__hvAtlasScale = scale;
-  canvas.complete = true;
-  try {
-    Object.defineProperty(canvas, 'naturalWidth', { value: width, configurable: true });
-    Object.defineProperty(canvas, 'naturalHeight', { value: height, configurable: true });
-  } catch (_) {
-    canvas.naturalWidth = width;
-    canvas.naturalHeight = height;
-  }
-  return canvas;
-};
-const clipSource=function clipSource(clip) {
-  if (!clip) return '';
-  if (clip.src) return clip.src;
-  if (clip.url) return clip.url;
-  return String(clip.base || '') + String(clip.file || '');
-};
-const createDecodedAtlasCache=function createDecodedAtlasCache(options = {}) {
-  const deviceProfile = options.deviceProfile || {};
-  const runtimeNavigator = typeof navigator !== 'undefined' ? navigator : null;
-  const userAgent = String(deviceProfile.userAgent ?? runtimeNavigator?.userAgent ?? '');
-  const platform = String(deviceProfile.platform ?? runtimeNavigator?.platform ?? '');
-  const maxTouchPoints = Number(deviceProfile.maxTouchPoints ?? runtimeNavigator?.maxTouchPoints ?? 0);
-  const constrainedMobile = options.constrainedMobile ?? (
-    /iPad|iPhone|iPod/i.test(userAgent) ||
-    (platform === 'MacIntel' && maxTouchPoints > 1)
-  );
-  const requestedMaxBytes = options.maxBytes ?? 128 * 1024 * 1024;
-  const requestedMaxLoading = options.maxLoading ?? 2;
-  const maxBytes = constrainedMobile ? Math.min(requestedMaxBytes, 96 * 1024 * 1024) : requestedMaxBytes;
-  const maxLoading = constrainedMobile ? Math.min(requestedMaxLoading, 1) : requestedMaxLoading;
-  if (!(maxBytes > 0) || !Number.isInteger(maxLoading) || maxLoading < 1) {
-    throw new RangeError('Atlas cache requires a positive budget and loading limit');
-  }
-  const makeImage = options.makeImage || (() => new Image());
-  const loadTimeoutMs = Math.max(1, Number(options.loadTimeoutMs) || 12000);
-  const makeCanvas = options.makeCanvas || (() => {
-    try {
-      if (typeof document !== 'undefined' && document.createElement) return document.createElement('canvas');
-    } catch (_) {}
-    return null;
-  });
-  const log = options.log || (message => { try { console.warn(message); } catch (_) {} });
-  const entries = new Map(), queued = new Map(), failed = new Map(), logged = new Set();
-  const rank = priority => ({ critical: 0, visible: 1, prefetch: 2, background: 3 }[priority] ?? 1);
-  let bytes = 0, draining = false, drainScheduled = false;
-
-  function logOnce(key, message) {
-    if (logged.has(key)) return;
-    logged.add(key);
-    log(message);
-  }
-  function loadingCount() {
-    let count = 0;
-    for (const entry of entries.values()) if (entry.loading) count += 1;
-    return count;
-  }
-  function lookup(src) { return entries.get(src) || queued.get(src); }
-  function inspect() {
-    return {
-      bytes, maxBytes, maxLoading, constrainedMobile, loading: loadingCount(), queued: queued.size,
-      failed: failed.size,
-      entries: Array.from([...entries, ...queued], ([src, entry]) => ({
-        src, bytes: entry.bytes, width: entry.width, height: entry.height,
-        scale: entry.scale || 1, loading: entry.loading, state: entry.state,
-        queued: queued.has(src), pins: entry.pins.size,
-        scope: Array.from(entry.scopes).join(',')
-      }))
-    };
-  }
-  function scheduleDrain() {
-    if (drainScheduled) return;
-    drainScheduled = true;
-    queueMicrotask(() => { drainScheduled = false; drain(); });
-  }
-  function releaseSrc(src, reason = new Error('Atlas request cancelled'), force = false) {
-    const entry = lookup(src);
-    if (!entry || (!force && entry.pins.size)) return false;
-    clearTimeout(entry.loadTimer);
-    queued.delete(src);
-    if (entries.delete(src)) bytes -= entry.bytes;
-    if (!entry.settled) {
-      entry.settled = true;
-      entry.reject(reason);
-    }
-    const image = entry.image;
-    if (image) {
-      image.onload = null; image.onerror = null;
-      if (image.removeAttribute) image.removeAttribute('src');
-      else if ('src' in image) image.src = '';
-      // Downsampled canvases otherwise retain their backing stores until GC.
-      else if (image.__hvAtlasScale) { image.width = 0; image.height = 0; }
-    }
-    scheduleDrain();
-    return true;
-  }
-  function evictUntil(need) {
-    if (bytes + need <= maxBytes) return true;
-    // Map order is LRU (reserve touches entries). Priority orders pending
-    // decodes only: a completed, unleased cast must not outrank visible idle.
-    const candidates = Array.from(entries).filter(([, entry]) => !entry.loading && !entry.pins.size);
-    // Do not discard useful images if protected/in-flight images still prevent admission.
-    if (candidates.reduce((sum, [, entry]) => sum + entry.bytes, 0) < bytes + need - maxBytes) return false;
-    for (const [src] of candidates) {
-      releaseSrc(src);
-      if (bytes + need <= maxBytes) return true;
-    }
-    return false;
-  }
-  function liveHandle(src) {
-    return {
-      get state() { return failed.has(src) ? 'failed' : lookup(src)?.state || 'idle'; },
-      get image() { return failed.has(src) ? null : lookup(src)?.image || null; },
-      get error() { return failed.get(src); },
-      get promise() {
-        const entry = lookup(src);
-        if (entry?.promise) return entry.promise;
-        if (failed.has(src)) return Promise.reject(failed.get(src));
-        return Promise.resolve(null);
-      },
-      key: src
-    };
-  }
-  function start(entry) {
-    const { src, cost, width, height } = entry;
-    queued.delete(src); entries.set(src, entry);
-    entry.bytes = cost; entry.loading = true; entry.state = 'loading'; bytes += cost;
-    function fail(reason) {
-      if (entries.get(src) !== entry) return;
-      const error = String(reason || 'load failed');
-      failed.set(src, error); logOnce(src, src + ': ' + error);
-      releaseSrc(src, new Error(error), true);
-    }
-    try {
-      const image = makeImage();
-      entry.image = image; image.decoding = 'async';
-      // A request without onload/onerror must not occupy the iOS single-load
-      // slot forever. Network timeouts use the existing explicit retry path.
-      entry.loadTimer = setTimeout(() => fail('network timeout'), loadTimeoutMs);
-      entry.loadTimer.unref?.();
-      image.onerror = () => fail('network');
-      image.onload = () => {
-        if (entries.get(src) !== entry) return;
-        clearTimeout(entry.loadTimer);
-        if (image.naturalWidth !== width || image.naturalHeight !== height) {
-          fail(`dimension ${image.naturalWidth}x${image.naturalHeight} != ${width}x${height}`);
-          return;
-        }
-        try {
-          const scale = atlasDecodeScale(cost, maxBytes);
-          const drawable = downsampleDecodedAtlas(image, scale, makeCanvas);
-          if (drawable !== image) {
-            bytes -= entry.bytes;
-            entry.bytes = Math.max(1, Math.round(cost * scale * scale));
-            bytes += entry.bytes; entry.scale = scale;
-            entry.width = drawable.width || Math.round(width * scale);
-            entry.height = drawable.height || Math.round(height * scale);
-            image.onload = null; image.onerror = null;
-            if (image.removeAttribute) image.removeAttribute('src');
-            else image.src = '';
-            entry.image = drawable;
-          }
-          entry.loading = false; entry.state = 'ready'; entry.settled = true;
-          entry.resolve(liveHandle(src));
-          // Promise consumers get a chance to observe readiness before queue admission.
-          scheduleDrain();
-        } catch (error) { fail(error?.message || error); }
-      };
-      image.src = src;
-    } catch (error) { fail(error?.message || error); }
-  }
-  function drain() {
-    if (draining) return;
-    draining = true;
-    try {
-      const waiting = Array.from(queued.values()).sort((a, b) => rank(a.priority) - rank(b.priority));
-      for (const entry of waiting) {
-        if (loadingCount() >= maxLoading) break;
-        if (queued.get(entry.src) !== entry || !evictUntil(entry.cost)) continue;
-        start(entry);
-      }
-    } finally { draining = false; }
-  }
-  function reserve(clip, opts = {}) {
-    const scope = opts.scope || 'default', priority = opts.priority || 'visible';
-    const src = clipSource(clip);
-    if (!src) return { state: 'failed', image: null, error: 'missing src', key: src };
-    if (failed.has(src)) return liveHandle(src);
-    let entry = lookup(src);
-    if (entry) {
-      if (entries.has(src)) { entries.delete(src); entries.set(src, entry); }
-      entry.scopes.add(scope);
-      if (rank(priority) < rank(entry.priority)) entry.priority = priority;
-      if (opts.pin != null) entry.pins.set(opts.pin, scope);
-      return liveHandle(src);
-    }
-    const cellW = Number(clip.cellW ?? clip.w), cellH = Number(clip.cellH ?? clip.h);
-    const cols = Number(clip.cols);
-    const rows = Number(clip.rows > 0 ? clip.rows : Math.ceil(Number(clip.frames) / cols));
-    const width = Number(clip.atlasWidth > 0 ? clip.atlasWidth : cols * cellW);
-    const height = Number(clip.atlasHeight > 0 ? clip.atlasHeight : rows * cellH);
-    const cost = atlasDecodedBytes({ ...clip, cellW, cellH, cols, rows, atlasWidth: width, atlasHeight: height });
-    if (!Number.isSafeInteger(cost) || cost <= 0 || cost > maxBytes) {
-      const error = `decodedBytes ${cost} exceeds budget maxBytes ${maxBytes}`;
-      failed.set(src, error); logOnce(src, error);
-      return liveHandle(src);
-    }
-    let resolve, reject;
-    const promise = new Promise((ok, err) => { resolve = ok; reject = err; });
-    promise.catch(() => {});
-    entry = { src, cost, width, height, bytes: 0, scale: 1, image: null,
-      loading: false, state: 'idle', settled: false, scopes: new Set([scope]),
-      pins: new Map(), priority, promise, resolve, reject };
-    if (opts.pin != null) entry.pins.set(opts.pin, scope);
-    // Keep the legacy idle/null handle while queued, but its promise stays pending.
-    queued.set(src, entry);
-    drain();
-    return liveHandle(src);
-  }
-  function unpin(key, owner) {
-    const entry = lookup(key);
-    if (!entry) return false;
-    const removed = entry.pins.delete(owner);
-    if (removed) scheduleDrain();
-    return removed;
-  }
-  function release(key) { return releaseSrc(key); }
-  function clearScope(scope) {
-    // Do not pump the queue mid-clear: all queued work in this scope is cancelled first.
-    for (const [src, entry] of [...entries, ...queued]) {
-      entry.scopes.delete(scope);
-      for (const [owner, pinScope] of entry.pins) if (pinScope === scope) entry.pins.delete(owner);
-      if (entry.scopes.size === 0) releaseSrc(src, new Error('Atlas scope cancelled: ' + scope), true);
-    }
-    scheduleDrain();
-  }
-  function allowRetry(src) { failed.delete(src); logged.delete(src); }
-  function clear() {
-    for (const src of [...entries.keys(), ...queued.keys()]) releaseSrc(src, new Error('Atlas cache cleared'), true);
-    failed.clear(); logged.clear();
-  }
-  return { reserve, release, unpin, clearScope, clear, allowRetry, inspect, atlasDecodedBytes, atlasDecodeScale,
-    constrainedMobile, maxBytes, maxLoading };
-};
-const createAssetLoader=function createAssetLoader(options = {}) {
-  const cache = options.cache || createDecodedAtlasCache(options);
-
-  function ensure(clip, opts = {}) {
-    if (!clip) return { state: 'failed', image: null, error: 'missing clip', key: '' };
-    return cache.reserve(clip, opts);
-  }
-
-  function retry(clip, opts = {}) {
-    cache.allowRetry(clipSource(clip));
-    return ensure(clip, opts);
-  }
-
-  // An action lease pins its working set before awaiting readiness. Releasing
-  // the lease removes protection, not decoded data; ordinary LRU can reuse it.
-  async function acquire(clips, opts = {}) {
-    if (!Array.isArray(clips)) throw new TypeError('Atlas acquire expects an array');
-    const pin = Symbol(opts.owner || 'atlas-lease');
-    const handles = [];
-    let released = false, timer, onAbort;
-    const releaseLease = () => {
-      if (released) return;
-      released = true;
-      for (const handle of handles) cache.unpin(handle.key, pin);
-    };
-    const abortError = () => Object.assign(new Error('Atlas readiness aborted'), { name: 'AbortError' });
-    try {
-      if (opts.signal?.aborted) throw abortError();
-      const unique = new Map(clips.map(clip => [clipSource(clip), clip]));
-      for (const clip of unique.values()) {
-        const handle = ensure(clip, { ...opts, scope: opts.scope || 'battle', priority: 'critical', pin });
-        handles.push(handle);
-        if (handle.state === 'failed') throw new Error(String(handle.error || 'Atlas readiness failed'));
-      }
-      await new Promise((resolve, reject) => {
-        timer = setTimeout(() => reject(new Error('Atlas readiness timeout')), Math.max(1, Number(opts.timeoutMs) || 15000));
-        onAbort = () => reject(abortError());
-        opts.signal?.addEventListener('abort', onAbort, { once: true });
-        if (opts.signal?.aborted) { onAbort(); return; }
-        Promise.all(handles.map(handle => handle.promise)).then(() => {
-          if (handles.some(handle => handle.state !== 'ready' || !handle.image)) {
-            reject(new Error('Atlas readiness lost before acquisition'));
-          } else resolve();
-        }, reject);
-      });
-      return { handles, release: releaseLease };
-    } catch (error) {
-      releaseLease();
-      throw error;
-    } finally {
-      clearTimeout(timer);
-      if (onAbort) opts.signal?.removeEventListener('abort', onAbort);
-    }
-  }
-
-  function release(key) {
-    cache.release(key);
-  }
-
-  function clearScope(scope) {
-    cache.clearScope(scope);
-  }
-
-  function inspect() {
-    return cache.inspect();
-  }
-
-  return { ensure, retry, acquire, release, clearScope, inspect, cache };
-};
-const frameDurationMs=function frameDurationMs(clip) {
-  if (Number(clip?.ms) > 0) return Number(clip.ms);
-  if (Number(clip?.fps) > 0) return 1000 / Number(clip.fps);
-  const frames = Number(clip?.frames);
-  if (Number(clip?.durationMs) > 0 && frames > 0) return Number(clip.durationMs) / frames;
-  return 42;
-};
-const frameAt=function frameAt(clip, elapsedMs) {
-  const frames = Math.max(1, Number(clip?.frames) || 1);
-  const step = frameDurationMs(clip);
-  const raw = Math.max(0, Math.floor(Number(elapsedMs) / step));
-  return clip?.loop ? raw % frames : Math.min(frames - 1, raw);
-};
-const createFrameClock=function createFrameClock(options = {}) {
-  const now = options.now || (() => (typeof performance !== 'undefined' ? performance.now() : 0));
-  return {
-    now,
-    frameAt,
-    elapsedSince(startMs) { return Math.max(0, now() - startMs); }
-  };
-};
-const sourceRectForFrame=function sourceRectForFrame(clip, frame) {
-  const cellW = Number(clip.cellW ?? clip.w);
-  const cellH = Number(clip.cellH ?? clip.h);
-  const cols = Number(clip.cols);
-  const frames = Math.max(1, Number(clip.frames) || 1);
-  const index = Math.max(0, Math.min(frames - 1, frame | 0));
-  return {
-    sx: (index % cols) * cellW,
-    sy: Math.floor(index / cols) * cellH,
-    sw: cellW,
-    sh: cellH
-  };
-};
-const drawCanvasSprite=function drawCanvasSprite(ctx, opts = {}) {
-  const { image, clip, frame = 0, x = 0, y = 0, width, height, flip = false } = opts;
-  if (!ctx || !image || !clip) return false;
-  const cellW = Number(clip.cellW ?? clip.w);
-  const cellH = Number(clip.cellH ?? clip.h);
-  const cols = Number(clip.cols);
-  if (!(cellW > 0) || !(cellH > 0) || !(cols > 0)) return false;
-  const destW = Number(width);
-  const destH = Number(height);
-  if (!(destW > 0) || !(destH > 0)) return false;
-  const { sx, sy, sw, sh } = sourceRectForFrame(clip, frame);
-  const atlasScale = Number(image.__hvAtlasScale) > 0 ? Number(image.__hvAtlasScale) : 1;
-  const baseline = opts.baseline ?? clip.pivot?.y ?? cellH;
-  const alpha = opts.alpha ?? 1;
-  const blendMode = opts.blendMode || clip.blendMode || 'source-over';
-  // Clip-wide registration restores the authored camera scale/pivot after packing.
-  // Fractions stay valid when readiness swaps in half-size atlas cells. Apply
-  // inside the enemy flip, and keep the caller's baseline in reference space.
-  const registration = clip.registration;
-  const scale = Number(registration?.scale) > 0 ? Number(registration.scale) : 1;
-  const offsetX = Number(registration?.offsetX) || 0;
-  const offsetY = Number(registration?.offsetY) || 0;
-  ctx.save();
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.translate(x, y);
-  if (flip) ctx.scale(-1, 1);
-  ctx.globalAlpha = alpha;
-  ctx.globalCompositeOperation = blendMode;
-  ctx.drawImage(
-    image,
-    sx * atlasScale, sy * atlasScale, sw * atlasScale, sh * atlasScale,
-    -destW / 2 + destW * offsetX, -destH + baseline + destH * offsetY,
-    destW * scale, destH * scale
-  );
-  ctx.restore();
-  return true;
-};
-const LINH_DONG_LOADER=createAssetLoader({maxBytes:128*1024*1024,maxLoading:2});
-const LINH_DONG_CLOCK=createFrameClock({now:()=>performance.now()});
-const LINH_DONG_AUDIO=new Map();
-function normalizeLinhDongHeroId(value){
-  const raw=String(value??'').trim();
-  return /^(?:linh_dong|linh-dong|hero_splus_linh_dong)$/i.test(raw)?LINH_DONG_CANONICAL_ID:raw;
-}
-function normalizeLinhDongAction(value){
-  const token=String(value??'').trim().toLowerCase();
-  if(['atk','basic','normal','skill','skill1'].includes(token))return 'atk';
-  if(['ultimate','ult'].includes(token))return 'ultimate';
-  return null;
-}
-function linhDongLegacyAction(value){return normalizeLinhDongAction(value)==='atk'?'basic':normalizeLinhDongAction(value);}
-function isLinhDong(unit){return !!unit&&[unit.sourceId,unit.sourceHeroId,unit.id].some(value=>normalizeLinhDongHeroId(value)===LINH_DONG_CANONICAL_ID);}
-function linhDongActionMs(key){
-  const normalized=key==='atk'||key==='basic'||key==='normal'||key==='skill'||key==='skill1'?'attack':key==='ultimate'||key==='ult'?'ultimate':key==='hurt'||key==='hit'?'hit':key==='fall'||key==='defeated'?'fall':key;
-  return Number(LINH_DONG_CLIPS[normalized]?.durationMs)||1496;
-}
-function setLinhDongState(unit,nextState,duration=800,startedAt=performance.now()){
-  if(!unit)return;
-  const stateName=nextState==='skill1'?'attack':nextState==='hurt'?'hurt':nextState||'idle';
-  unit.state=stateName;unit.stateStarted=startedAt;unit.stateDuration=Math.max(1,Number(duration)||800);
-}
-function clipFor(key){
-  const clip=LINH_DONG_CLIPS[key];
-  if(!clip)return null;
-  const cellW=clip.cellW||clip.w,cellH=clip.cellH||clip.h,cols=clip.cols,frames=clip.frames;
-  const rows=clip.rows||Math.ceil(frames/cols);
-  return {file:clip.file,src:LINH_DONG_ASSET_BASE+clip.file,frames,cols,rows,cellW,cellH,w:cellW,h:cellH,ms:clip.ms,loop:!!clip.loop,durationMs:clip.durationMs,registration:LINH_DONG_REGISTRATION[key],pivot:clip.pivot||{x:cellW/2,y:cellH},decodedBytes:cols*cellW*rows*cellH*4,atlasWidth:cols*cellW,atlasHeight:rows*cellH};
-}
-function linhDongImage(key){
-  const clip=clipFor(key);
-  if(!clip)return null;
-  return LINH_DONG_LOADER.ensure(clip,{priority:'visible',scope:'battle'}).image;
-}
-function linhDongFrame(key,elapsed,loop=false){
-  const clip=LINH_DONG_CLIPS[key]||LINH_DONG_CLIPS.idle;
-  return frameAt({frames:clip.frames,ms:clip.ms,loop:!!loop},elapsed);
-}
-function drawLinhDongAtlas(context,key,frame,x,y,width,height,options={}){
-  const clip=clipFor(key),image=linhDongImage(key);
-  if(!clip||!image?.complete||image.naturalWidth<2)return false;
-  return drawCanvasSprite(context,{image,clip,frame,x,y,width,height,flip:!!options.flip,alpha:options.alpha??1,blendMode:options.blend||'source-over',baseline:options.baseline??64});
-}
-function drawLinhDongHero(context,unit,time){
-  if(!isLinhDong(unit))return false;
-  let key='idle',loop=true;
-  if(unit.hp<=0){key='fall';loop=false;}
-  else if(unit.state==='hurt'||unit.state==='hit'){key='hit';loop=false;}
-  else if(unit.state==='run'){key='run';loop=true;}
-  else if(unit.state==='attack'||unit.state==='skill1'){key='attack';loop=false;}
-  else if(unit.state==='ultimate'){key='ultimate';loop=false;}
-  const actionClock=unit._linhDongAction?.clock;
-  const elapsed=actionClock&&['attack','ultimate'].includes(key)?actionClock.elapsedMs():key==='idle'?time:Math.max(0,time-(unit.stateStarted||time));
-  const frame=linhDongFrame(key,elapsed,loop);
-  context.save();context.shadowColor='rgba(120,150,210,.32)';context.shadowBlur=['attack','ultimate'].includes(key)?14:5;
-  const drawn=drawLinhDongAtlas(context,key,frame,0,0,477,440,{baseline:64,flip:unit.team===TEAM_ENEMY}) || (key!=='idle' && drawLinhDongAtlas(context,'idle',linhDongFrame('idle',time,true),0,0,477,440,{baseline:64,flip:unit.team===TEAM_ENEMY}));context.restore();return !!drawn;
-}
-let linhDongFx=null;
-function beginLinhDongAction(actor,action,target,battleId){
-  const normalized=normalizeLinhDongAction(action),timeline=LINH_DONG_TIMELINE[normalized];
-  if(!normalized||!timeline)throw new Error('Missing Linh Đồng timeline for '+action);
-  linhDongImage(normalized==='ultimate'?'ultimate':'attack');
-  linhDongImage(normalized==='ultimate'?'ultimateVfx':'atkVfx');
-  const info={action:normalized,actorId:actor.id,targetId:target?.id||null,battleId,startedAt:performance.now(),releasePlayed:false,impactResolved:false,clock:null};
-  info.phase=makeVfxClock("linh-dong",action==="skill"?"skill":normalized==="atk"?"basic":"ultimate",timeline.releaseMs,timeline.recoveryEndMs,state.speed);
-  info.clock=createLinhDongTimelineController(normalized,{timeline,onMarker:marker=>{info.lastMarker=marker.type;}});
-  info.clock.advance(0);actor._linhDongAction=info;setLinhDongState(actor,normalized==='ultimate'?'ultimate':'attack',timeline.character.durationMs,info.startedAt);return info;
-}
-async function waitLinhDongMarker(info,markerType,battleId){
-  if(!info)return false;
-  const timeline=LINH_DONG_TIMELINE[info.action];
-  const targetMs=markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
-  while(state.battleId===battleId){
-    const wall=Math.max(0,performance.now()-info.startedAt);
-    const elapsed=info.clock.advance(vfxClockAge(info.phase,wall));
-    const remaining=vfxClockWall(info.phase,targetMs)-wall;
-    if(remaining<=0){info.clock.advance(targetMs);return true;}
-    if(!await sleepVisualMilliseconds(Math.min(remaining,40),battleId))return false;
-  }
-  return false;
-}
-function emitLinhDongRelease(info){
-  if(!info||info.releasePlayed)return false;
-  info.releasePlayed=true;info.clock.advance(LINH_DONG_TIMELINE[info.action].releaseMs);startLinhDongFx(info.action,getUnit(info.actorId),getUnit(info.targetId),info);playLinhDongSfx(info.action,info);return true;
-}
-function finishLinhDongAction(info){
-  if(!info)return;
-  info.clock.advance(LINH_DONG_TIMELINE[info.action].recoveryEndMs);
-  if(linhDongFx?.actorId===info.actorId)linhDongFx=null;
-  const actor=getUnit(info.actorId);if(actor?._linhDongAction===info)delete actor._linhDongAction;
-  const atk=clipFor(info.action==='ultimate'?'ultimate':'attack');
-  const vfx=clipFor(info.action==='ultimate'?'ultimateVfx':'atkVfx');
-  if(atk?.src)LINH_DONG_LOADER.release(atk.src);
-  if(vfx?.src)LINH_DONG_LOADER.release(vfx.src);
-}
-function playLinhDongSfx(action,info){
-  const normalized=normalizeLinhDongAction(action);if(!normalized||info?.sfxPlayed||!state.sound)return false;
-  if(info)info.sfxPlayed=true;
-  try{
-    window.HonVietSfx?.play(normalized==='ultimate'?'linh-dong-ult':'linh-dong-atk',{group:'combat',playbackRate:info?.phase?.rate||1});
-    document.documentElement.dataset.linhDongSfx=normalized;return true;
-  }catch(_){return false;}
-}
-function startLinhDongFx(action,actor,target=null,info=null){
-  const normalized=normalizeLinhDongAction(action);if(!normalized||!actor)return false;
-  const timeline=LINH_DONG_TIMELINE[normalized];
-  linhDongFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createLinhDongTimelineController(normalized,{timeline}),phase:info?.phase||makeVfxClock("linh-dong",normalized==="atk"?"basic":"ultimate",timeline.releaseMs,timeline.recoveryEndMs,1),startedAt:info?.startedAt||performance.now(),releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
-  return true;
-}
-function drawLinhDongFx(context,time){
-  const fx=linhDongFx;if(!fx)return;
-  const elapsed=fx.clock.advance(vfxClockAge(fx.phase,Math.max(0,performance.now()-fx.startedAt)));
-  if(elapsed>=fx.recoveryEndMs){linhDongFx=null;return;}
-  const actor=getUnit(fx.actorId);if(!actor)return;
-  const timeline=LINH_DONG_TIMELINE[fx.action],clip=LINH_DONG_CLIPS[fx.kind];
-  const recoveryWindow=Math.max(1,fx.recoveryEndMs-fx.releaseMs);
-  // Skill 1 needs a much snappier visual pass than the shared combat clock.
-  // Keep gameplay/impact markers owned by the canonical action timeline; only
-  // compress the authored atlas playback.
-  const vfxDuration=recoveryWindow;
-  const vfxElapsed=Math.max(0,elapsed-fx.releaseMs);
-  if(vfxElapsed>=vfxDuration){linhDongFx=null;return;}
-  const sourceDuration=Math.max(1,Number(clip?.durationMs)||Number(timeline?.combinedVfx?.sourceDurationMs)||4000);
-  const sourceElapsed=(vfxElapsed/vfxDuration)*sourceDuration;
-  const target=getUnit(fx.targetId),frame=linhDongFrame(fx.kind,sourceElapsed,false),p=Math.max(0,Math.min(1,vfxElapsed/vfxDuration));
-  if(fx.kind==='atkVfx'){
-    const foe=target||units.find(unit=>unit.team!==actor.team&&unit.hp>0);if(!foe)return;
-    const travel=Math.min(1,p*1.35),x=actor.x+(foe.x-actor.x)*travel,y=actor.y-70+(foe.y-actor.y)*travel;
-    drawLinhDongAtlas(context,fx.kind,frame,x,y,360,202,{baseline:101,flip:actor.team===TEAM_ENEMY,blend:'source-over',alpha:.94});
-  }else{
-    const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(unit=>unit.team===enemyTeam&&unit.hp>0);
-    const cx=slots.length?slots.reduce((sum,unit)=>sum+unit.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28);
-    const cy=slots.length?slots.reduce((sum,unit)=>sum+unit.y,0)/slots.length:WORLD.height*.52;
-    drawLinhDongAtlas(context,fx.kind,frame,cx,cy,720,405,{baseline:202,blend:'source-over',alpha:.96});
-  }
-}
-function applyLinhDongBasicPassive(actor,target){
-  if(!actor||!target||target.hp<=0||typeof addStatus!=='function')return;
-  addStatus(target,{type:'healDown',turns:2,power:.2,sourceId:actor.id,sourceHeroId:LINH_DONG_CANONICAL_ID});
-  const marks=target.statuses||[],existing=marks.find(status=>status.type==='spiritMark'&&status.sourceId===actor.id);
-  if(existing)existing.stacks=Math.min(3,(Number(existing.stacks)||1)+1);
-  else addStatus(target,{type:'spiritMark',stacks:1,maxStacks:3,turns:3,sourceId:actor.id,sourceHeroId:LINH_DONG_CANONICAL_ID});
-  const mark=(target.statuses||[]).find(status=>status.type==='spiritMark'&&status.sourceId===actor.id);
-  if(mark?.stacks>=3){target.statuses=target.statuses.filter(status=>status!==mark);target.energy=Math.max(0,(target.energy||0)-15);addFloater(target,'−15 NỘ','#8bd8ff',true);}
-}
-function applyLinhDongUltimateStatus(actor,foes){
-  if(typeof addStatus!=='function')return;
-  for(const foe of foes){if(foe?.hp>0)addStatus(foe,{type:'silence',turns:1,sourceId:actor.id,sourceHeroId:LINH_DONG_CANONICAL_ID});}
-}
-window.drawLinhDongHero=drawLinhDongHero;window.drawLinhDongFx=drawLinhDongFx;window.isLinhDong=isLinhDong;window.startLinhDongFx=startLinhDongFx;window.playLinhDongSfx=playLinhDongSfx;
-window.__HV_SPRITE_RUNTIME={inspect:()=>LINH_DONG_LOADER.inspect(),ensure:key=>linhDongImage(key),clear:()=>LINH_DONG_LOADER.clearScope('battle')};
-window.__HV_LINH_DONG_QA={
-  registry:LINH_DONG_REGISTRY,
-  timeline:action=>LINH_DONG_TIMELINE[normalizeLinhDongAction(action)],
-  snapshot:()=>units.filter(isLinhDong).map(unit=>({id:unit.id,sourceId:normalizeLinhDongHeroId(unit.sourceId),state:unit.state,action:unit._linhDongAction?.action||null,elapsedMs:unit._linhDongAction?.clock?.elapsedMs?.()||0})),
-  force:async(action='atk')=>{const actor=units.find(unit=>isLinhDong(unit)&&unit.hp>0),target=units.find(unit=>actor&&unit.team!==actor.team&&unit.hp>0);if(!actor||!target)return false;state.mode='battle';state.currentId=actor.id;state.locked=false;return performAction(actor,linhDongLegacyAction(action),target);}
-};
-
-
   async function __hvPerformAction3qAdapter(actor, action, target) {
-    if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;
     if (state.locked || state.mode !== "battle" || actor.id !== state.currentId || !Core.canUseAction(actor, action)) return;
     if (isDinhLoi(actor) && action === "skill") return;
     const battleId = state.battleId;
@@ -7964,6 +7503,21 @@ window.__HV_LINH_DONG_QA={
         if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_ANH_SPATIAL.timing.basic.projectileTravel),battleId))return;startLucAnhFx("ultimateVfx",actor,null,LUC_ANH_SPATIAL.timing.ultimate.vfxDuration);dom.phaseLabel.textContent="Tuyệt kỹ • Độc vân phủ toàn trận";
         if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_ANH_SPATIAL.timing.ultimate.impactHold),battleId))return;
       }
+    } else if(usesLinhDong){
+      actor.x=actor.baseX;actor.y=actor.baseY;
+      if(action==="basic"){
+        setStatus(`${actor.name} rung chuông Lạc Hồn`);dom.phaseLabel.textContent="Basic • Tiếng chuông";setUnitState(actor,"attack",linhDongActionMs("attack"));playLinhDongSfx("basic");
+        if(!await sleepVisualMilliseconds(420,battleId))return;startLinhDongFx("basic",actor,target);dom.phaseLabel.textContent="Basic • Âm ty";
+        if(!await sleepVisualMilliseconds(Math.max(400,linhDongActionMs("attack")-420),battleId))return;
+      }else if(action==="skill"){
+        setStatus(`${actor.name} gieo Nhiễu Loạn Âm Ty`);dom.phaseLabel.textContent="Kỹ năng 1 • Nhiễu loạn";setUnitState(actor,"skill1",linhDongActionMs("skill1"));playLinhDongSfx("skill");
+        if(!await sleepVisualMilliseconds(420,battleId))return;startLinhDongFx("skill",actor,target);dom.phaseLabel.textContent="Kỹ năng 1 • Chuông nhiễu";
+        if(!await sleepVisualMilliseconds(Math.max(500,linhDongActionMs("skill1")-420),battleId))return;
+      }else{
+        setStatus(`${actor.name} khai Bách Quỷ Dạ Hành`);dom.phaseLabel.textContent="Tuyệt kỹ • Bách quỷ";setUnitState(actor,"ultimate",linhDongActionMs("ultimate"));playLinhDongSfx("ultimate");
+        if(!await sleepVisualMilliseconds(400,battleId))return;startLinhDongFx("ultimate",actor,target);dom.phaseLabel.textContent="Tuyệt kỹ • Câm lặng toàn trận";
+        if(!await sleepVisualMilliseconds(Math.max(800,linhDongActionMs("ultimate")-400),battleId))return;
+      }
     } else if(usesDinhLoi){
       actor.x=actor.baseX;actor.y=actor.baseY;
       if(action==="basic"){
@@ -7985,16 +7539,6 @@ window.__HV_LINH_DONG_QA={
         if(!await sleepVisualMilliseconds(combatVfxMs(1900),battleId))return;
         startDinhLoiFx("ultimateImpact",actor,null,850);dom.phaseLabel.textContent="Va chạm • Đông Sơn chấn trận";
       }
-    } else if (usesLinhDong) {
-      actor.x=actor.baseX;actor.y=actor.baseY;
-      const linhAction=beginLinhDongAction(actor,action,target,battleId);
-      setStatus(actor.name+' '+(action==='ultimate'?'khai Bách Quỷ Dạ Hành':'rung chuông Oan Linh Tỏa'));
-      dom.phaseLabel.textContent=action==='ultimate'?'Tuyệt kỹ • Bách Quỷ Dạ Hành':'ATK • Oan Linh Tỏa';
-      if(!await waitLinhDongMarker(linhAction,'release',battleId))return;
-      emitLinhDongRelease(linhAction);
-      dom.phaseLabel.textContent=action==='ultimate'?'Tuyệt kỹ • Linh quỷ xuất thế':'ATK • Âm ty';
-      if(!await waitLinhDongMarker(linhAction,'impact',battleId))return;
-      dom.phaseLabel.textContent='Va chạm • Linh Đồng';
     } else if (usesThayMoBasicQa) {
       actor.x=actor.baseX; actor.y=actor.baseY;
       setStatus(`${actor.name} phát Ấn Trấn`); dom.phaseLabel.textContent="Đánh thường • Phát ấn";
@@ -8077,11 +7621,9 @@ window.__HV_LINH_DONG_QA={
     phase1Trace?.marker('release',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
     actor.slotComboReady=REFERENCE_SIMPLE?false:slotComboReady(actor,target);
     if(actor.slotComboReady) addLog(`Liên kết slot ${Core.linkedSlot(actor.slot)+1}↔${actor.slot+1}: ${actor.name} nối đòn!`);
-    const linhImpact=usesLinhDong?actor._linhDongAction:null;
-    const resolveAtImpact=!linhImpact||!linhImpact.impactResolved;
-    if(linhImpact){linhImpact.clock.advance(LINH_DONG_TIMELINE[linhImpact.action].impactMs);linhImpact.impactResolved=true;}
-    if(resolveAtImpact){phase1Trace?.marker('impact',{actionId:phase1ActionId,targetId:target?.id||null,position:{x:target?.x??actor.x,y:target?.y??actor.y}});resolveAction(actor, action, target, phase1ActionId);}
-    if(!usesLucAnh && !usesLinhDong) triggerImpactPresentation(actor, target, action);
+    phase1Trace?.marker('impact',{actionId:phase1ActionId,targetId:target?.id||null,position:{x:target?.x??actor.x,y:target?.y??actor.y}});
+    resolveAction(actor, action, target, phase1ActionId);
+    if(!usesLucAnh) triggerImpactPresentation(actor, target, action);
     if(usesOngPhoGif && action === "basic" && actor._ongPhoBasicSecondHitPlan){
       const plan=actor._ongPhoBasicSecondHitPlan; delete actor._ongPhoBasicSecondHitPlan;
       // v3.17.3 chain semantics: strike #2 is the SAME complete authored basic attack.
@@ -8151,7 +7693,7 @@ window.__HV_LINH_DONG_QA={
     rememberSlotTarget(actor,target); actor.slotComboReady=false;
     updateTeamCounters();
     updateActorHud(actor);
-    const hitStop = usesLinhDong ? 0 : (REDUCED_MOTION ? 0 : (action === "ultimate" ? 150 : action === "skill" ? 90 : 55));
+    const hitStop = REDUCED_MOTION ? 0 : (action === "ultimate" ? 150 : action === "skill" ? 90 : 55);
     if (!await (actor._commonVfxPhase ? sleepVisualMilliseconds(actor._commonVfxPhase.hitStop, battleId) : sleep(hitStop, battleId))) return;
     if(usesOngPhoUltimate){
       // v3.16.8: main sweep/knockdown resolve at frame 45; pursuit damage is staged on
@@ -8159,11 +7701,7 @@ window.__HV_LINH_DONG_QA={
       await runOngPhoUltimateAftermath(actor,battleId,hitStop);
       if(state.battleId!==battleId)return;
     }
-    if (usesLinhDong) {
-      const linhAction=actor._linhDongAction;
-      if(!await waitLinhDongMarker(linhAction,'recovery:end',battleId))return;
-      finishLinhDongAction(linhAction);
-    } else if (usesOngPhoGif) {
+    if (usesOngPhoGif) {
       if (usesOngPhoSkill1) {
         const impactAtMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_IMPACT_FRAME), secondAtMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_SECOND_HIT_FRAME), returnAtMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_RETURN_FRAME);
         if(!await sleepVisualMilliseconds(Math.max(0,returnAtMs-secondAtMs-hitStop),battleId))return;
@@ -8207,9 +7745,7 @@ window.__HV_LINH_DONG_QA={
     }
 
     if (actor.hp > 0) {
-      if (usesLinhDong) {
-        actor.x=origin.x;actor.y=origin.y;dom.phaseLabel.textContent="Thu thế";setUnitState(actor,"idle",800);
-      } else if (usesDinhLoi) {
+      if (usesDinhLoi) {
         // Dinh Loi already completed its awaited return in the authored branch above.
         // Do not reset x/y or restart Idle here: a second owner can visibly snap the
         // character on slow frames and makes recovery ownership ambiguous.
@@ -9576,7 +9112,7 @@ window.__HV_LINH_DONG_QA={
     const runPhase = elapsed * 0.025;
     const idleBob = REDUCED_MOTION ? 0 : Math.sin(time * 0.0032 + unit.phase) * 3.2;
     const runBob = unit.state === "run" ? Math.abs(Math.sin(runPhase)) * -6 : 0;
-    const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isLinhDong(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;
+    const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;
     let dodgeRecoilX = 0;
     let dodgeLean = 0;
     if (alive && unit._ultimateDodgeRecoilStart != null) {
@@ -9632,7 +9168,7 @@ window.__HV_LINH_DONG_QA={
       context.rotate((unit.team === TEAM_PLAYER ? -1 : 1) * eased * 1.42);
       context.translate(0, eased * 30);
     }
-    if (!alive && !isOngPho(unit) && !isLinhDong(unit)) {
+    if (!alive && !isOngPho(unit)) {
       context.rotate((unit.team === TEAM_PLAYER ? -1 : 1) * defeat.fallProgress * 1.45);
       context.translate(0, defeat.fallProgress * 30);
     }

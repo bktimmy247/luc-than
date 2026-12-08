@@ -6506,10 +6506,8 @@ requestAnimationFrame(renderLoop);
   }
 
   function normalizeCombatant(combatant, team, slot) {
-    const rawSourceId = safeText(combatant.sourceHeroId || combatant.heroId || combatant.id, combatant.uid);
-    const sourceId = /^(?:linh_dong|linh-dong|hero_splus_linh_dong)$/i.test(rawSourceId) ? "hero_splus_linh_dong" : rawSourceId;
-    const definitionKey = /^(?:linh_dong|linh-dong|hero_splus_linh_dong)$/i.test(rawSourceId) ? "linh_dong" : rawSourceId;
-    const definition = DATA.heroes?.[sourceId] || DATA.heroes?.[definitionKey] || DATA.heroes?.[rawSourceId] || DATA.heroes?.[combatant.id] || {};
+    const sourceId = safeText(combatant.sourceHeroId || combatant.heroId || combatant.id, combatant.uid);
+    const definition = DATA.heroes?.[sourceId] || DATA.heroes?.[combatant.id] || {};
     const archetype = combatant.archetype || (typeof inferArchetype === "function" ? inferArchetype(definition) : "striker");
     const bridgeId = `hv-${team}-${slot}-${sourceId}`;
     combatant.__hvBridgeId = bridgeId;
@@ -6569,7 +6567,7 @@ requestAnimationFrame(renderLoop);
 
   function poolHeroToBattle(id, definition, index){
     const archetype = typeof inferArchetype === "function" ? inferArchetype(definition) : "striker";
-    const st=definition.stats||{}; const rawSourceId=String(id); const sourceId=/^(?:linh_dong|linh-dong|hero_splus_linh_dong)$/i.test(rawSourceId) ? "hero_splus_linh_dong" : rawSourceId; const synthetic={side:"ally",skill:definition.skill||null,ultimate:definition.ultimate||null};
+    const st=definition.stats||{}; const sourceId=String(id); const synthetic={side:"ally",skill:definition.skill||null,ultimate:definition.ultimate||null};
     return {
       id:`pool-${sourceId}`,sourceId,visualSource:"hon-viet",skillKit:globalThis.honVietSkillKitFor?.(sourceId)||null,team:"player",slot:index%6,
       name:safeText(definition.name,"Tướng"),title:safeText(definition.role,"Tướng dự bị"),initial:typeof initials==="function"?initials(definition.name):safeText(definition.name,"?").slice(0,1),
