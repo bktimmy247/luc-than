@@ -2253,3 +2253,26 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   ky-van router is READY (reuse once thay-mo lands); ky-van-test.html shipping -> add to build-static
   entries list; campaign assets -> commit assets/characters/ky-van/campaign/ (9 webp).
   ky-van-host test head-style assertions -> migrate to ky-van-detail-layout fragment.
+
+
+## S6 core chain pass 15 (2026-12-08, thay-mo probe — deeper prerequisite chain mapped)
+
+- **thay-mo-authored-production-v1 (512) probe: NOT directly foldable yet.** battle.html-only
+  top-level script (router C:/lt/s6-core-gate/fold-thay-mo-source.mjs, retarget dist->source like
+  retina). Dry-run FAILS at `THAY_MO_PRODUCTION_ANCHOR:pre-cast-readiness:0` — its anchor
+  `__hvActionAssets=await __hvBattleAssets.prepare(actor,action,target,battleId);` is ABSENT from
+  source battle.html (count 0). That shape is produced by STILL-IN-CHAIN owners
+  **battle-asset-readiness-v1.mjs** and **legacy-authored-readiness-v1.mjs** (the only scripts that
+  introduce `__hvBattleAssets`). So thay-mo has its own prerequisites.
+
+- **FULL roster-hero prerequisite chain (strict build order, deepest first):**
+  battle-asset-readiness-v1 + legacy-authored-readiness-v1 (produce __hvBattleAssets.prepare /
+  __hvActionAssets) -> thay-mo-authored-production-v1 (512; character-owner drawThayMoAuthoredHero,
+  vfx-owner drawThayMoAuthoredFx, resolveAction settlement, pre-cast-readiness) -> ky-van (562) ->
+  tieu-phong (564) -> tich-dao -> hong-thuong -> co-nuong -> be-an (611). Each roster hero adds a
+  draw*Fx after drawBachDienFx + drawSplusToken/performSplusAction hooks, so ALL earlier in-chain
+  battle VFX/character/readiness owners that anchor on those shapes must fold first. This is a
+  multi-pass effort: fold the readiness owners, then thay-mo, then the heroes one at a time.
+  ky-van router READY (fold-ky-van-source.mjs); thay-mo router READY (fold-thay-mo-source.mjs) —
+  both reuse once their prerequisites land. No source changes this pass (probe only); HEAD 7689a8ad
+  (138), build green, tree clean.
