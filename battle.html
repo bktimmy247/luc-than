@@ -3992,7 +3992,7 @@ function mixedStatView(unit,combat){
   const LUC_ANH_ID="luc_anh", LUC_ANH_COLS=8, LUC_ANH_CELL_W=240, LUC_ANH_CELL_H=240;
   const LUC_ANH_ASSET_BASE="assets/characters/luc-anh/";
   const LUC_ANH_META=Object.freeze({
-    idle:{file:"idle-rgba-v1-atlas.webp",frames:96,w:480,h:480,ms:42,loop:true},run:{file:"run-atlas.webp",frames:61,w:240,h:240,ms:28,loop:true},hurt:{file:"hit-atlas.webp",frames:54,w:240,h:240,ms:30},defeated:{file:"fall-atlas.webp",frames:64,w:240,h:240,ms:34},
+    idle:{file:"idle-rgba-v1-battle-atlas.webp",frames:96,w:240,h:240,ms:42,loop:true},run:{file:"run-atlas.webp",frames:61,w:240,h:240,ms:28,loop:true},hurt:{file:"hit-atlas.webp",frames:54,w:240,h:240,ms:30},defeated:{file:"fall-atlas.webp",frames:64,w:240,h:240,ms:34},
     attack:{file:"basic-atlas.webp",frames:64,w:240,h:240,ms:23},skill1:{file:"skill1-atlas.webp",frames:59,w:240,h:240,ms:25},ultimate:{file:"ultimate-atlas.webp",frames:64,w:240,h:240,ms:24},
     basicProjectile:{file:"basic_projectile-atlas.webp",frames:64,w:320,h:220,ms:28},basicImpact:{file:"basic_impact-atlas.webp",frames:62,w:320,h:220,ms:28},skill1Vfx:{file:"skill1_vfx-atlas.webp",frames:64,w:320,h:220,ms:30},ultimateVfx:{file:"ultimate_vfx-atlas.webp",frames:64,w:320,h:220,ms:34}
   });
@@ -4040,8 +4040,18 @@ function mixedStatView(unit,combat){
 function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===3?v:1;}
   function lucAnhDelayMs(ms){return Math.max(1,Math.round((Number(ms)||0)/lucAnhPlaybackRate()));}
   function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.max(0,Math.floor(elapsed/Math.max(1,m.ms)));return loop?raw%m.frames:Math.min(m.frames-1,raw);}
-  function drawLucAnhAtlas(context,key,frame,x,y,width,height,options={}){const m=LUC_ANH_META[key],image=LUC_ANH_IMAGES[key];if(!m||!image?.complete||image.naturalWidth<2)return false;const sx=(frame%LUC_ANH_COLS)*m.w,sy=Math.floor(frame/LUC_ANH_COLS)*m.h,dw=Math.round(width),dh=Math.round(height),dx=Math.round(-dw*.5),dy=Math.round(-dh+(options.baseline??46));context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";context.translate(Math.round(x),Math.round(y));if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;if(options.screen)context.globalCompositeOperation="screen";context.drawImage(image,sx,sy,m.w,m.h,dx,dy,dw,dh);context.restore();return true;}
-  function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],rawElapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),elapsed=rawElapsed*lucAnhPlaybackRate(),frame=lucAnhFrame(key,elapsed,loop);context.save();context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=lucAnhDisplaySize(key),lucAnhBaseline=lucAnhDisplayBaseline(key);drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return true;}
+  function drawLucAnhAtlas(context,key,frame,x,y,width,height,options={}){
+    const m=LUC_ANH_META[key],image=LUC_ANH_IMAGES[key];
+    if(!m||!image?.complete||image.naturalWidth<2)return false;
+    const safeFrame=Math.max(0,Math.min(m.frames-1,Math.floor(Number(frame)||0)));
+    const sx=(safeFrame%LUC_ANH_COLS)*m.w,sy=Math.floor(safeFrame/LUC_ANH_COLS)*m.h;
+    const baseline=Number.isFinite(Number(options.baseline))?Number(options.baseline):46;
+    const drawW=Number(width)||m.w,drawH=Number(height)||m.h;
+    context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";context.translate(Math.round(x),Math.round(y));
+    if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;if(options.screen)context.globalCompositeOperation="screen";
+    context.drawImage(image,sx,sy,m.w,m.h,Math.round(-drawW*.5),Math.round(-drawH+baseline),Math.round(drawW),Math.round(drawH));
+    context.restore();return true;}
+function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],rawElapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),elapsed=rawElapsed*lucAnhPlaybackRate(),frame=lucAnhFrame(key,elapsed,loop);context.save();context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=lucAnhDisplaySize(key),lucAnhBaseline=lucAnhDisplayBaseline(key);drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return true;}
   function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),duration:combatVfxMs(duration)});}
   function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0||elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
     if(key==="basicProjectile"&&target){const from=lucAnhAnchor(actor,"castAnchor"),to=lucAnhAnchor(target,"hitAnchor"),x=from.x+(to.x-from.x)*p,y=from.y+(to.y-from.y)*p,sc=LUC_ANH_SPATIAL.vfxScale.basicProjectile;drawLucAnhAtlas(context,key,frame,x,y,300*sc,206*sc,{baseline:103,flip:actor.team===TEAM_ENEMY,alpha:.98});}
@@ -8002,8 +8012,8 @@ function legacyReactionEffects(combat,grantLegacyStatus){
     const configured=Array.isArray(EMBED_CONFIG.rewardPreview)?EMBED_CONFIG.rewardPreview.filter(x=>x&&Number(x.value)>0):[];
     if(configured.length)return configured.map(x=>({...x}));
     return [
-      {id:"gold",code:"VÀNG",name:"Vàng",value:180,icon:"assets/result-icons/gold-ingot.svg",rarity:"gold"},
-      {id:"mastery",code:"TT",name:"Tinh Thông / tướng",value:4,icon:"assets/result-icons/mastery-medal.svg",rarity:"jade"}
+      {id:"gold",code:"VÀNG",name:"Vàng",value:180,icon:"assets/result-icons-art/gold-imagen.png",rarity:"gold"},
+      {id:"mastery",code:"TT",name:"Tinh Thông / tướng",value:4,icon:"assets/result-icons-art/mastery-imagen.png",rarity:"jade"}
     ];
   }
 
@@ -8598,15 +8608,28 @@ function legacyReactionEffects(combat,grantLegacyStatus){
   function drawBackground(context,time) {
     const source=VIETNAM_HORIZON;
     if(source.complete&&source.naturalWidth>1){
-      const key=`${source.src}|${source.naturalWidth}x${source.naturalHeight}`;
-      if(__bgCacheKey!==key||!__bgCacheCanvas){
-        const canvas=(typeof OffscreenCanvas!=="undefined")?new OffscreenCanvas(WORLD.width,WORLD.height):document.createElement('canvas');
-        if(!(canvas instanceof OffscreenCanvas)){canvas.width=WORLD.width;canvas.height=WORLD.height;}
-        const cacheCtx=canvas.getContext('2d');
-        __drawBackgroundLive(cacheCtx);
-        __bgCacheCanvas=canvas;__bgCacheCtx=cacheCtx;__bgCacheKey=key;
-      }
-      context.drawImage(__bgCacheCanvas,0,0,WORLD.width,WORLD.height);
+      const sw=source.naturalWidth,sh=source.naturalHeight;
+      // The stage pack is portrait (941x1672). On a portrait phone, fit the
+      // complete source height into the fixed world height so the landmark is
+      // not cropped into a floor-only slice. Desktop keeps a width-fit crop.
+      const portrait=view.height>view.width;
+      const targetH=portrait?WORLD.height:WORLD.width*sh/sw;
+      const targetW=portrait?WORLD.height*sw/sh:WORLD.width;
+      const dx=(WORLD.width-targetW)/2,dy=(WORLD.height-targetH)/2;
+      context.save();
+      context.globalCompositeOperation='source-over';
+      context.globalAlpha=1;
+      context.filter='none';
+      context.imageSmoothingEnabled=true;
+      context.imageSmoothingQuality='high';
+      context.drawImage(source,0,0,sw,sh,dx,dy,targetW,targetH);
+      context.restore();
+      const shade=context.createLinearGradient(0,0,0,WORLD.height);
+      shade.addColorStop(0,'rgba(0,0,0,.02)');
+      shade.addColorStop(.7,'rgba(0,0,0,.04)');
+      shade.addColorStop(1,'rgba(0,0,0,.14)');
+      context.fillStyle=shade;
+      context.fillRect(0,0,WORLD.width,WORLD.height);
       return;
     }
     context.fillStyle='#081416';
@@ -10088,19 +10111,8 @@ function legacyReactionEffects(combat,grantLegacyStatus){
  function mvpFromSnapshot(snap){const rows=snap?.player||[];return rows.slice().sort((a,b)=>(Number(b.damage)||0)-(Number(a.damage)||0)||(Number(b.kills)||0)-(Number(a.kills)||0))[0]||null}
  function heroFor(m){return {id:String(m?.sourceId||m?.id||''),name:m?.name||'Chiến tướng',archetype:'balanced',accent:'#d7aa57'}}
  function drawLucAnhIdle(canvas){
-  if(!canvas)return;
-  const ctx=canvas.getContext('2d');if(!ctx)return;
-  const image=new Image();image.decoding='async';image.src='assets/characters/luc-anh/idle-1080-atlas.webp';
-  const start=performance.now(),frames=96,cols=8,cell=480,ms=42;
-  const tick=()=>{
-   if(!canvas.isConnected)return;
-   ctx.clearRect(0,0,canvas.width,canvas.height);
-   if(image.complete&&image.naturalWidth>1){
-    const f=Math.floor((performance.now()-start)/ms)%frames,sx=(f%cols)*cell,sy=Math.floor(f/cols)*cell;
-    const size=220;ctx.drawImage(image,sx,sy,cell,cell,(canvas.width-size)/2,canvas.height-size-4,size,size);
-   }
-   requestAnimationFrame(tick);
-  };
+  if(!canvas)return;const context=canvas.getContext('2d');if(!context)return;const image=new Image();image.decoding='async';image.src='assets/characters/luc-anh/idle-rgba-v1-atlas.webp';const start=performance.now(),frames=96,cols=8,cell=480,ms=42;
+  const tick=()=>{if(!canvas.isConnected)return;context.clearRect(0,0,canvas.width,canvas.height);if(image.complete&&image.naturalWidth>1){const frame=Math.floor((performance.now()-start)/ms)%frames,sx=(frame%cols)*cell,sy=Math.floor(frame/cols)*cell;const size=220;context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';context.drawImage(image,sx,sy,cell,cell,(canvas.width-size)/2,canvas.height-size-4,size,size);}requestAnimationFrame(tick);};
   tick();
  }
  function paintHero(canvas,m){
@@ -10112,12 +10124,11 @@ function legacyReactionEffects(combat,grantLegacyStatus){
   ctx.fillStyle='#f5df9a';ctx.font='900 28px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(m?.name||'Chiến tướng').slice(0,2),canvas.width/2,canvas.height/2);
  }
  function nav(target){if(EMBEDDED)(window.postToHonVietHost||function(type,payload){parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type,payload},'*')})('battle-nav',{sessionId:EMBED_CONFIG.sessionId||'',target})}
- function show(victory,snap){const m=mvpFromSnapshot(snap),name=m?.name||'Chiến tướng',damage=Math.round(Number(m?.damage)||0),kills=Math.round(Number(m?.kills)||0);root.className='show '+(victory?'irv-victory':'irv-defeat');
- const base=victory?'assets/result-victory-v6/':'assets/result-defeat-v4/';root.innerHTML=`<main class="irv-viewport"><img class="irv-stage" src="${base}victory-stage-original-quality-smooth-v5.apng"><img class="irv-card" src="${base}victory-info-card-portrait-v6.png"><img class="irv-title" src="${base}${victory?'victory-text-clean-smooth-v5.apng':'defeat-clean-loop.apng'}"><div class="irv-hero-wrap"><canvas class="irv-hero ${victory?'run':'fall'}" width="480" height="270"></canvas>${victory?'<canvas class="irv-hero idle" width="480" height="270"></canvas>':''}</div><section class="irv-result"><small>Xuất sắc nhất phe ta</small><h1>${name}</h1><p>⚔ ${damage} sát thương · ☠ ${kills} kết liễu</p></section>${victory?`<section class="irv-rewards"><div class="irv-grid"><div class="irv-tip"><img src="${base}tinh-thong.png">Tinh thông</div><div class="irv-tip"><img src="${base}sach-exp.png">EXP tướng</div><div class="irv-tip"><img src="${base}ruong-trang-bi-thuong.png">Trang bị</div></div></section>`:`<section class="irv-tips"><div class="irv-grid"><button class="irv-tip" data-nav="daily"><img src="${base}idle-reward.png">Thưởng treo máy</button><button class="irv-tip" data-nav="heroes"><img src="${base}upgrade-hero.png">Tăng cấp tướng</button><button class="irv-tip" data-nav="summon"><img src="${base}summon-hero.png">Chiêu mộ danh tướng</button><button class="irv-tip" data-nav="forge"><img src="${base}equip-gear.png">Mang trang bị</button></div></section>`}<section class="irv-actions"><button class="irv-btn" data-result-action="confirm">${victory?'Xác nhận':'Xác định'}</button><button class="irv-btn" data-result-action="${victory?'next':'back'}">${victory?'Ải sau':'Quay lại'}</button></section></main>`;if(victory&&String(m?.sourceId||m?.id)==='luc_anh'){
- const runC=root.querySelector('canvas.irv-hero.run'),idleC=root.querySelector('canvas.irv-hero.idle');
- if(runC)drawLucAnhIdle(runC);
- if(idleC)drawLucAnhIdle(idleC);
-}else root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));root.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));const confirmBtn=root.querySelector('[data-result-action="confirm"]');if(confirmBtn)confirmBtn.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();if(EMBEDDED){try{parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG.sessionId||'',target:'hub'}},'*');}catch(_e){}setTimeout(()=>{try{parent.location.href='index.html';}catch(_e){location.href='index.html';}},80);}else continueFromBattleResult();};const second=root.querySelector('[data-result-action="next"],[data-result-action="back"]');if(second)second.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();if(victory){if(EMBEDDED){state.resultPublished=false;publishBattleResult();window.__hideIntegratedResultV6?.();}else continueFromBattleResult();}else if(EMBEDDED){try{parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:EMBED_CONFIG.sessionId||'',target:'hub'}},'*');}catch(_e){}}else nav('campaign');};}
+ function show(victory,snap){
+  const m=mvpFromSnapshot(snap),name=m?.name||'Chiến tướng',damage=Math.round(Number(m?.damage)||0),kills=Math.round(Number(m?.kills)||0);root.className='show '+(victory?'irv-victory':'irv-defeat');
+  const base=victory?'assets/result-victory-v6/':'assets/result-defeat-v4/';root.innerHTML=`<main class="irv-viewport"><img class="irv-stage" src="${base}victory-stage-original-quality-smooth-v5.apng"><img class="irv-card" src="${base}victory-info-card-portrait-v6.png"><img class="irv-title" src="${base}${victory?'victory-text-clean-smooth-v5.apng':'defeat-clean-loop.apng'}"><div class="irv-hero-wrap"><canvas class="irv-hero ${victory?'run':'fall'}" width="480" height="270"></canvas>${victory?'<canvas class="irv-hero idle" width="480" height="270"></canvas>':''}</div><section class="irv-result"><small>Xuất sắc nhất phe ta</small><h1>${name}</h1><p>⚔ ${damage} sát thương · ☠ ${kills} kết liễu</p></section>${victory?`<section class="irv-rewards"><div class="irv-grid"><div class="irv-tip"><img src="${base}tinh-thong.png">Tinh thông</div><div class="irv-tip"><img src="${base}sach-exp.png">EXP tướng</div><div class="irv-tip"><img src="${base}ruong-trang-bi-thuong.png">Trang bị</div></div></section>`:`<section class="irv-tips"><div class="irv-grid"><button class="irv-tip" data-nav="campaign"><img src="${base}idle-reward.png">Thưởng treo máy</button><button class="irv-tip" data-nav="heroes"><img src="${base}upgrade-hero.png">Tăng cấp tướng</button><button class="irv-tip" data-nav="summon"><img src="${base}summon-hero.png">Chiêu mộ danh tướng</button><button class="irv-tip" data-nav="forge"><img src="${base}equip-gear.png">Mang trang bị</button></div></section>`}<section class="irv-actions"><button class="irv-btn" data-result-action="confirm">${victory?'Xác nhận':'Xác nhận'}</button><button class="irv-btn" data-result-action="${victory?'next':'back'}">${victory?'Ải sau':'Quay lại'}</button></section></main>`;
+  if(victory&&String(m?.sourceId||m?.id)==='luc_anh'){const runC=root.querySelector('canvas.irv-hero.run'),idleC=root.querySelector('canvas.irv-hero.idle');if(runC)drawLucAnhIdle(runC);if(idleC)drawLucAnhIdle(idleC);}else root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));root.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>nav(b.dataset.nav));
+ }
  window.__showIntegratedResultV6=show;window.__hideIntegratedResultV6=()=>{root.className='';root.innerHTML=''};
 })();
 </script>
@@ -10186,45 +10197,6 @@ function legacyReactionEffects(combat,grantLegacyStatus){
    try{const bus=getBus(),p=bus?.unlock?.();if(p&&typeof p.catch==='function')p.catch(()=>{});}catch(_e){}
  };
  ['pointerdown','touchstart','click','keydown'].forEach(t=>document.addEventListener(t,onGesture,{capture:true,passive:true}));
-})();
-</script>
-<script id="qa-result-actions-v2">
-(()=>{if(window.__qaResultActionsV2)return;window.__qaResultActionsV2=true;const handle=(ev)=>{const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]');if(!b)return;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation?.();const a=b.dataset.resultAction,label=String(b.textContent||'').trim(),isNext=a==='next'||label==='Ải sau',api=window.__HV_BATTLE_RESULT_API,embedded=!!api?.embedded?.();if(a==='confirm'){if(embedded)api?.publish?.();else api?.continue?.();return;}if(isNext){try{if(embedded){api?.publish?.();window.__hideIntegratedResultV6?.();}else api?.continue?.();}catch(error){console.error('Không thể xử lý nút Ải sau.',error);}return;}if(a==='back'){try{if(embedded)parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:api?.sessionId?.()||'',target:'campaign'}},'*');else nav('campaign');}catch(_e){}}};document.addEventListener('click',handle,true);document.addEventListener('touchend',handle,{capture:true,passive:false});})();
-</script>
-<script id="qa-result-actions-v4">
-(()=>{
- let last=0;
- const embeddedByUrl=new URLSearchParams(location.search).get('embedded')==='1';
- const sessionIdByUrl=new URLSearchParams(location.search).get('session')||'';
- const postCampaign=()=>{try{parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e){}};
-
- const act=(ev)=>{
-   const b=ev.target?.closest?.('#integratedResultV6 [data-result-action]'); if(!b)return;
-   const now=Date.now(); if(now-last<450)return; last=now;
-   ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation?.();
-   b.style.transform='translateY(2px)'; setTimeout(()=>{if(b)b.style.transform='';},120);
-   const a=b.dataset.resultAction;const label=String(b.textContent||'').trim();const isVictoryNext=a==='next'||label==='Ải sau';const isBack=a==='back'&&!isVictoryNext;const api=window.__HV_BATTLE_RESULT_API;
-   if(a==='confirm'){
-     try{if(embeddedByUrl){api?.publish?.();return;}}catch(error){console.error('Không thể gửi kết quả trận Hồn Việt.',error);return;}
-     try{api?.continue?.();}catch(_e){}
-     return;
-   }
-   if(isVictoryNext){
-     try{
-       if(embeddedByUrl){api?.publish?.();return;}
-       continueFromBattleResult();
-     }catch(_e){
-       try{console.error('Không thể gửi kết quả trận Hồn Việt.');}catch(_e2){}
-     }
-     return;
-   }
-   if(isBack){try{parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:sessionIdByUrl,target:'campaign'}},'*');}catch(_e){}}
- };
- document.addEventListener('pointerdown',act,true);
- document.addEventListener('pointerup',act,true);
- document.addEventListener('click',act,true);
- document.addEventListener('touchstart',act,{capture:true,passive:false});
- document.addEventListener('touchend',act,{capture:true,passive:false});
 })();
 </script>
 <script id="hv-skill-atlas-registry-v1">

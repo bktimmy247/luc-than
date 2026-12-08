@@ -45,7 +45,11 @@ test('result actions and all result assets are present', () => {
   ]) assert.ok(fs.existsSync(new URL(`../${relative}`, import.meta.url)), relative);
 
   assert.match(battle, />\$\{victory\?'Ải sau':'Quay lại'\}</);
-  for (const route of ['daily', 'heroes', 'summon', 'forge']) {
+  // S6-fold (m0-p0-runtime-repair-v1, S6-core-chain): source battle.html now carries the
+  // m0-p0 show() template verbatim (it used to be injected at build time over a legacy
+  // show() whose dead text mentioned data-nav="daily" - a route that NEVER shipped in dist).
+  // The defeat tips' real routes are the template's campaign/heroes/summon/forge.
+  for (const route of ['campaign', 'heroes', 'summon', 'forge']) {
     assert.match(battle, new RegExp(`data-nav="${route}"`));
   }
 });

@@ -1,0 +1,12 @@
+<script id="m0-p0-result-action-owner-v1">
+(()=>{
+  if(window.__HV_RESULT_ACTION_OWNER_V1)return;window.__HV_RESULT_ACTION_OWNER_V1=true;let last=0;
+  const act=(ev)=>{const button=ev.target?.closest?.('#integratedResultV6 [data-result-action]');if(!button)return;const now=Date.now();if(now-last<350)return;last=now;ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation?.();button.classList.add('is-pressed');setTimeout(()=>button.classList.remove('is-pressed'),140);
+    const action=button.dataset.resultAction,api=window.__HV_BATTLE_RESULT_API,embedded=!!api?.embedded?.();
+    if(action==='confirm'||action==='next'){try{if(embedded){api?.publish?.(action);return;}api?.continue?.();}catch(error){console.error('Không thể xử lý kết quả trận Hồn Việt.',error);}return;}
+    if(action==='back'){try{if(embedded)parent.postMessage({source:'hon-viet-battle',type:'battle-nav',payload:{sessionId:api?.sessionId?.()||'',target:'campaign'}},'*');else if(typeof nav==='function')nav('campaign');}catch(error){console.error('Không thể quay lại Chinh Chiến.',error);}}
+  };
+  document.addEventListener('pointerup',act,true);document.addEventListener('click',act,true);document.addEventListener('touchend',act,{capture:true,passive:false});
+})();
+</script>
+<style id="m0-p0-background-owner-v1">.game-viewport,#gameCanvas{background:transparent!important}.game-viewport{isolation:isolate}#gameCanvas{position:relative;z-index:1}</style>
