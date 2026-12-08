@@ -455,7 +455,7 @@
     if (typeof runBattle === 'function') {
       const prev = runBattle;
       runBattle = function runBattleCompeteLoot(battleId, cb) {
-        return prev(battleId, win => {
+        return prev(battleId, (win,resultAction) => {
           if (win && typeof P === 'object' && typeof ST === 'object') {
             if (ST.mode === 'guildBoss') {
               P.gold = (P.gold || 0) + 850;
@@ -476,7 +476,7 @@
               if (typeof toast === 'function') toast('Bang Chiến · +🪙800 +💎20 +🧩4');
             }
           }
-          if (typeof cb === 'function') cb(win);
+          if (typeof cb === 'function') cb(win,resultAction);
         });
       };
     }

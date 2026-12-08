@@ -324,7 +324,7 @@ function campaignCheckpoint(player, chapters, sequenceFor) {
   if (!Array.isArray(sequence) || !sequence.length) return null;
   const replay = cleared.has(chapter.idx);
   const raw = Number(player?.campaignStages?.[chapter.idx]);
-  const stageIndex = replay ? 0 : Math.max(0, Math.min(sequence.length - 1, Number.isFinite(raw) ? Math.floor(raw) : 0));
+  const stageIndex = Math.max(0, Math.min(sequence.length - 1, Number.isFinite(raw) ? Math.floor(raw) : 0));
   return { chapterIndex: chapter.idx, title: chapter.title || chapter.name || 'Hành tẩu', stageIndex,
     stageCount: sequence.length, battleId: sequence[stageIndex], replay,
     key: chapter.idx + ':' + stageIndex + ':' + sequence[stageIndex] };
@@ -1053,7 +1053,7 @@ const runSpecs = {
   bach_dien: { src: 'assets/characters/bach-dien/campaign-lite/run-atlas.webp', frames: 45, cols: 6, cellW: 240, cellH: 220, ms: 1000 / 30, pivot: 120, foot: 220, body: 165 }
 };
 
-function currentCheckpoint() { return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence); }
+function currentCheckpoint() { if (!hvEnsurePlayerProgress()) return null; return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence); }
 function ownedSceneHeroIds() { return [...new Set([...OFFICIAL_ROSTER_12_IDS])].filter(id => !isRetiredHero(id) && DATA.heroes[id] && P.heroes[id]?.owned); }
 function savedSceneSquad() {
   const picks = normalizeSquad(P.squad, P, false).filter(pick => !isRetiredHero(pick.id)).map(pick => ({ ...pick }));
@@ -1569,9 +1569,21 @@ function ensureSceneChest() {
   }
   return P.hvAfkChest;
 }
+function updatePlayerLevelUi() {
+  const xp=P.hvPlayerProgress?.xp || 0, level=hvPlayerLevel(xp);
+  setSceneText('[data-player-level]',level===60?'Cấp 60 · Tối đa':'Cấp '+level+' · EXP '+(xp-hvLevelXp(level))+'/'+(hvLevelXp(level+1)-hvLevelXp(level)));
+  const cp=currentCheckpoint(), gate=cp?hvCampaignGate(P,cp.chapterIndex,cp.stageIndex):null;
+  const notice=sceneState.root.querySelector('[data-player-gate]');
+  if(notice)notice.hidden=!gate || gate.ok;
+  setSceneText('[data-player-gate-text]',gate&&!gate.ok?hvPlayerGateMessage(gate):'');
+  const challenge=sceneState.root.querySelector('[data-hv-afk-challenge]');
+  if(challenge){challenge.disabled=!cp || !gate?.ok;challenge.setAttribute('aria-label',gate&&!gate.ok?hvPlayerGateMessage(gate):'Khiêu chiến');}
+}
 function updateSceneNumbers() {
   if (!sceneState.active || !P) return;
   const view = getAfkChestView(ensureSceneChest(), { now: Date.now() });
+  updatePlayerLevelUi();
+  setSceneText('[data-afk-player-xp]', '+' + hvAfkXpView(P,view.storedSeconds).xp + ' EXP');
   const clock = sceneClock(view.storedSeconds);
   for (const el of sceneState.root.querySelectorAll('[data-afk-time]')) if (el.textContent !== clock) el.textContent = clock;
   setSceneText('[data-afk-status]', view.isFull ? 'Rương đã đầy · nhận để tích tiếp' : view.claimable ? 'Có thưởng — chạm rương để nhận' : 'Chưa có thưởng');
@@ -1600,11 +1612,11 @@ function mountScene() {
   if (sceneState.root) { observeSceneCanvas(); return; }
   const root = document.createElement('section'); root.id = 'hvCampaignScene'; root.hidden = true;
   root.setAttribute('aria-label', 'Chinh chiến');
-  root.innerHTML = `<div class="cs-home"><header class="cs-header"><img class="cs-avatar" data-scene-avatar src="assets/ui/menu-v3233/icons/profile-ong-pho-imagen.png" alt=""><div><span class="cs-eyebrow">AN BÁ ĐẠO</span><b class="cs-leader" data-scene-leader></b><small>Lực chiến <strong data-scene-power></strong></small></div><div class="cs-wallet"><span><img src="assets/ui/menu-v3233/icons/resource-gold-imagen.png" alt="Vàng"><b data-scene-gold></b></span><span><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="Ngọc"><b data-scene-gems></b></span><span><img src="assets/ui/menu-v3233/icons/resource-energy-imagen.png" alt="Thể lực"><b data-scene-stamina></b></span></div></header>
-    <main class="cs-scroll"><section class="cs-landscape"><div class="cs-route"><span class="cs-eyebrow" data-scene-chapter></span><h1 data-scene-title></h1><button type="button" class="cs-stage-pill" data-scene-action="open-stages" aria-label="Xem tiến độ ải">Ải <b data-scene-stage-label>—</b></button></div><button type="button" class="cs-minimap" data-scene-action="open-map" aria-label="Mở bản đồ hành quân"><span class="cs-map-art"><img src="assets/ui/campaign/campaign-map-v3.webp" alt="Tuyến đường qua làng và cổng thành"><i data-map-viewport aria-hidden="true"></i><i data-map-party aria-hidden="true"></i></span><span>Bản đồ</span></button><canvas class="cs-canvas" aria-label="Đội tướng đang thám hiểm"></canvas><div class="cs-hud"><button type="button" class="cs-chest-fab" data-scene-action="open-chest" aria-label="Rương treo máy"><img src="assets/ui/campaign-v1/afk-chest-v1.webp" alt=""><time data-afk-time>00:00:00</time><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress></button><button type="button" class="cs-swap" data-scene-action="prepare">Đổi đội hình</button><button type="button" class="cs-primary cs-challenge" data-hv-afk-challenge aria-label="Khiêu chiến"><span class="cs-challenge-badge" aria-hidden="true"><img class="cs-sword cs-sword-left" src="assets/ui/campaign/challenge-sword-v1.webp" alt="" draggable="false"><img class="cs-sword cs-sword-right" src="assets/ui/campaign/challenge-sword-v1.webp" alt="" draggable="false"><i class="cs-sword-flash"></i></span><span class="cs-challenge-label">Khiêu chiến</span></button></div></section></main>
+  root.innerHTML = `<div class="cs-home"><header class="cs-header"><img class="cs-avatar" data-scene-avatar src="assets/ui/menu-v3233/icons/profile-ong-pho-imagen.png" alt=""><div><span class="cs-eyebrow">AN BÁ ĐẠO</span><b class="cs-leader" data-scene-leader></b><small>Lực chiến <strong data-scene-power></strong></small><small class="cs-player-xp" data-player-level></small></div><div class="cs-wallet"><span><img src="assets/ui/menu-v3233/icons/resource-gold-imagen.png" alt="Vàng"><b data-scene-gold></b></span><span><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="Ngọc"><b data-scene-gems></b></span><span><img src="assets/ui/menu-v3233/icons/resource-energy-imagen.png" alt="Thể lực"><b data-scene-stamina></b></span></div></header>
+    <main class="cs-scroll"><section class="cs-landscape"><div class="cs-route"><span class="cs-eyebrow" data-scene-chapter></span><h1 data-scene-title></h1><button type="button" class="cs-stage-pill" data-scene-action="open-stages" aria-label="Xem tiến độ ải">Ải <b data-scene-stage-label>—</b></button><div class="cs-level-gate" data-player-gate hidden><span data-player-gate-text></span><br><button type="button" class="cs-xp-help" data-scene-action="open-chest">Nhận EXP từ rương</button> · <button type="button" class="cs-xp-help" data-scene-action="player-quests">Nhiệm vụ</button></div></div><button type="button" class="cs-minimap" data-scene-action="open-map" aria-label="Mở bản đồ hành quân"><span class="cs-map-art"><img src="assets/ui/campaign/campaign-map-v3.webp" alt="Tuyến đường qua làng và cổng thành"><i data-map-viewport aria-hidden="true"></i><i data-map-party aria-hidden="true"></i></span><span>Bản đồ</span></button><canvas class="cs-canvas" aria-label="Đội tướng đang thám hiểm"></canvas><div class="cs-hud"><button type="button" class="cs-chest-fab" data-scene-action="open-chest" aria-label="Rương treo máy"><img src="assets/ui/campaign-v1/afk-chest-v1.webp" alt=""><time data-afk-time>00:00:00</time><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress></button><button type="button" class="cs-swap" data-scene-action="prepare">Đổi đội hình</button><button type="button" class="cs-primary cs-challenge" data-hv-afk-challenge aria-label="Khiêu chiến"><span class="cs-challenge-badge" aria-hidden="true"><img class="cs-sword cs-sword-left" src="assets/ui/campaign/challenge-sword-v1.webp" alt="" draggable="false"><img class="cs-sword cs-sword-right" src="assets/ui/campaign/challenge-sword-v1.webp" alt="" draggable="false"><i class="cs-sword-flash"></i></span><span class="cs-challenge-label">Khiêu chiến</span></button></div></section></main>
     <nav class="cs-dock" aria-label="Điều hướng game">${sceneDock.map(([target, icon, label]) => `<button data-scene-nav="${target}" ${target === 'campaign' ? 'aria-current="page"' : ''}><img src="assets/ui/menu-v3233/icons/${icon}.png" alt="">${label}</button>`).join('')}</nav></div>
     <section class="cs-prepare" hidden aria-labelledby="csPrepareTitle"></section>
-    <dialog class="cs-chest-sheet" aria-labelledby="csChestTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-chest" aria-label="Đóng">×</button><span class="cs-eyebrow">THU HOẠCH TREO MÁY</span><h2 id="csChestTitle">Rương treo máy</h2><p data-afk-status></p><div class="cs-time"><time data-afk-time>00:00:00</time><span>/ 15:00:00</span></div><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress><p class="cs-cap-note">Tối đa 15 giờ</p><div class="cs-rewards">${sceneRewards.map(([key, name, src]) => `<div><img src="${src}" alt=""><b data-afk-amount="${key}">0</b><small>${name}</small></div>`).join('')}</div><button type="button" class="cs-secondary cs-claim" data-hv-afk-claim disabled>Nhận thưởng</button></dialog>
+    <dialog class="cs-chest-sheet" aria-labelledby="csChestTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-chest" aria-label="Đóng">×</button><span class="cs-eyebrow">THU HOẠCH TREO MÁY</span><h2 id="csChestTitle">Rương treo máy</h2><p data-afk-status></p><div class="cs-time"><time data-afk-time>00:00:00</time><span>/ 15:00:00</span></div><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress><p class="cs-cap-note">Tối đa 15 giờ</p><p data-player-exp-help><b data-afk-player-xp></b><br>240 EXP/giờ · chỉ cộng khi nhận rương.<br>Thắng ải lần đầu và nhận nhiệm vụ cũng cho EXP.</p><div class="cs-rewards">${sceneRewards.map(([key, name, src]) => `<div><img src="${src}" alt=""><b data-afk-amount="${key}">0</b><small>${name}</small></div>`).join('')}</div><button type="button" class="cs-secondary cs-claim" data-hv-afk-claim disabled>Nhận thưởng</button></dialog>
     <dialog class="cs-map-sheet" aria-labelledby="csMapTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-map" aria-label="Đóng bản đồ">×</button><h2 id="csMapTitle">Đường hành quân</h2><span class="cs-map-art"><img src="assets/ui/campaign/campaign-map-v3.webp" alt="Tuyến đường qua làng và cổng thành"><i data-map-viewport aria-hidden="true"></i><i data-map-party aria-hidden="true"></i></span><p>Điểm vàng: đội hình · Khung sáng: vùng đang xem</p></dialog>
     <dialog class="cs-stages-sheet" aria-labelledby="csStagesTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-stages" aria-label="Đóng">×</button><h2 id="csStagesTitle">Tiến độ chương</h2><ol class="cs-milestones" aria-label="Tiến độ chương" data-scene-stages></ol></dialog>
     <dialog class="cs-receipt" aria-labelledby="csReceiptTitle"><span class="cs-eyebrow">THU HOẠCH TREO MÁY</span><h2 id="csReceiptTitle">Đã nhận thưởng</h2><p>Hành trang đã được bổ sung.<br>Đội tiếp tục tích lũy cho chuyến đi mới.</p><div class="cs-rewards" data-claim-receipt></div><button type="button" class="cs-primary" data-scene-action="close-receipt">Tiếp tục</button></dialog>`;
@@ -1722,7 +1734,7 @@ function renderScene() {
   setSceneText('[data-scene-title]', checkpoint?.title || 'Lộ Ấn');
   setSceneText('[data-scene-stage-label]', checkpoint ? (checkpoint.chapterIndex + 1) + '–' + (checkpoint.stageIndex + 1) : '—');
   setSceneText('[data-scene-objective]', checkpoint ? 'Ải ' + (checkpoint.chapterIndex + 1) + '–' + (checkpoint.stageIndex + 1) : 'Chưa có ải được mở');
-  sceneState.root.querySelector('[data-scene-stages]').innerHTML = checkpoint ? Array.from({ length: checkpoint.stageCount }, (_, i) => `<li ${i === checkpoint.stageIndex ? 'aria-current="step"' : ''} class="${i < checkpoint.stageIndex ? 'is-complete' : ''}"><span>${i < checkpoint.stageIndex ? '✓' : i + 1}</span><small>${i === checkpoint.stageCount - 1 ? 'Thủ lĩnh' : 'Ải ' + (i + 1)}</small></li>`).join('') : '';
+  sceneState.root.querySelector('[data-scene-stages]').innerHTML = checkpoint ? Array.from({ length: checkpoint.stageCount }, (_, i) => `<li ${i === checkpoint.stageIndex ? 'aria-current="step"' : ''} class="${i < checkpoint.stageIndex ? 'is-complete' : ''}"><span>${i < checkpoint.stageIndex ? '✓' : i + 1}</span><small>${i === checkpoint.stageCount - 1 ? 'Thủ lĩnh' : 'Ải ' + (i + 1)} · Cấp ${hvStageLevel(checkpoint.chapterIndex,i)}</small></li>`).join('') : '';
   sceneState.canvas.setAttribute('aria-label', 'Đội đang thám hiểm: ' + squad.map(pick => DATA.heroes[pick.id].name).join(', '));
   sceneState.root.querySelector('[data-hv-afk-challenge]').disabled = !checkpoint;
   updateSceneNumbers();
@@ -1759,6 +1771,7 @@ function onSceneRoute(name) {
 function openPreparation() {
   if (!sceneState.active || sceneState.launching) return;
   const checkpoint = currentCheckpoint();
+  if (checkpoint && !hvCampaignGate(P,checkpoint.chapterIndex,checkpoint.stageIndex).ok) { toast(hvPlayerGateMessage(hvCampaignGate(P,checkpoint.chapterIndex,checkpoint.stageIndex))); return; }
   if (!checkpoint) { toast('Chưa có ải nào được mở.'); return; }
   sceneState.checkpoint = checkpoint; sceneState.draft = savedSceneSquad().map(pick => ({ ...pick })); sceneState.slot = -1;
   sceneState.root.querySelector('.cs-home').hidden = true;
@@ -1820,6 +1833,7 @@ function launchChallengeNow() {
 function launchPreparedBattle() {
   if (sceneState.launching || !sceneState.draft || !sceneState.active) return;
   refreshStamina(); const checkpoint = currentCheckpoint();
+  if (checkpoint && !hvCampaignGate(P,checkpoint.chapterIndex,checkpoint.stageIndex).ok) { cancelPreparation(); return; }
   if (!checkpoint || checkpoint.key !== sceneState.checkpoint?.key) { toast('Tiến độ đã thay đổi. Hãy kiểm tra lại ải.'); cancelPreparation(); return; }
   const valid = prepareFormationChange(P, DATA.heroes, sceneState.draft, { allowPartial: true });
   if (!valid.ok || P.stamina < (DATA.daily.costCampaign || DATA.daily.chapterCost || 6)) { updateLaunchState(); return; }
@@ -1837,6 +1851,7 @@ function launchPreparedBattle() {
   }
 }
 function grantSceneClaim() {
+  if (!hvEnsurePlayerProgress()) { toast("Chưa lưu được cấp người chơi."); return; }
   if (!sceneState.active || sceneState.claiming) return;
   const state = ensureSceneChest(), now = Date.now(), view = getAfkChestView(state, { now });
   if (!view.claimable) { updateSceneNumbers(); return; }
@@ -1844,11 +1859,11 @@ function grantSceneClaim() {
   if (!transaction?.commit) { toast('Hệ thống lưu thưởng chưa sẵn sàng.'); return; }
   sceneState.claiming = true;
   try {
-    let outcome;
+    let outcome, playerXp = 0;
     const result = transaction.commit({ commandId: 'afk.chest.claim:' + (state.claimCount || 0) + ':' + (state.lastAccruedAt || now),
       cost: {}, balances: {}, source: 'afk-chest', reason: 'claim-afk-reward', reward: view.pendingReward,
       applyRewardFn: reward => applyReward(reward),
-      mutate: draft => { outcome = claimAfkChest(draft.hvAfkChest, { now }); if (!outcome.changed) return { ok: false, code: outcome.reason }; draft.hvAfkChest = outcome.state; return { ok: true, claimCount: outcome.state.claimCount }; }
+      mutate: draft => { outcome = claimAfkChest(draft.hvAfkChest, { now }); if (!outcome.changed) return { ok: false, code: outcome.reason }; playerXp = hvGrantAfkXp(draft, view.storedSeconds); draft.hvAfkChest = outcome.state; return { ok: true, claimCount: outcome.state.claimCount, playerXp }; }
     });
     updateSceneNumbers();
     if (!result?.ok) { toast(result?.message || 'Chưa nhận được thưởng AFK.'); return; }
@@ -1856,6 +1871,7 @@ function grantSceneClaim() {
     if (!result.duplicate && outcome?.changed) {
       sceneState.root.querySelector('.cs-chest-sheet')?.close();
       sceneState.root.querySelector('[data-claim-receipt]').innerHTML = sceneRewards.filter(([key]) => outcome.reward[key] > 0).map(([key, name, src]) => `<div><img src="${src}" alt=""><b>+${sceneNumber(outcome.reward[key])}</b><small>${name}</small></div>`).join('');
+      sceneState.root.querySelector('[data-claim-receipt]').insertAdjacentHTML('beforeend','<div><b>+'+playerXp+'</b><small>EXP</small></div>');
       sceneState.root.querySelector('.cs-receipt')?.showModal();
     }
   } finally {
@@ -1865,6 +1881,7 @@ function grantSceneClaim() {
 function sceneClick(event) {
   const button = event.target.closest('button'); if (!button || button.disabled) return;
   if (button.dataset.sceneNav) { navTo(button.dataset.sceneNav); return; }
+  if (button.dataset.sceneAction === 'player-quests') { navTo('daily'); return; }
   if (button.hasAttribute('data-hv-afk-claim')) { grantSceneClaim(); return; }
   if (button.dataset.sceneAction === 'open-chest') {
     const sheet = sceneState.root.querySelector('.cs-chest-sheet');

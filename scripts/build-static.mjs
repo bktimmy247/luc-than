@@ -374,7 +374,18 @@ await import('./lanes/tkt-0109-bbr.mjs');
 await import('./lanes/tkt-0111-econ.mjs');
 
 // TKT-0118 — player EXP and level gates; after all campaign/reward owners.
-await import('./player-progress-v1.mjs');
+// S6-fold: player-progress-v1.mjs folded (hybrid). Its 7 source anchors (domain+runtime embed
+// before chapterBattleSequence, startChapter gate, stageIndex clearedChapters, txOptions
+// xpMutation, battle-win playerXp mutate, applyLegacyMetaWinHooks settlement guard,
+// petBondSuffix toast) are pre-applied to source index.html; its 16 campaign-scene anchors are
+// pre-applied to the afk-chest body fragment and its 2 competitive-loot anchors to the lore
+// body fragment (both install earlier in the chain, verbatim). The </head> style installs here
+// as a committed fragment at the old chain position. Owner file KEPT UNCHANGED + unimported:
+// tests/campaign-loot-return.test.mjs executes its '// Preserve Next' section;
+// tests/player-progress-runtime.test.mjs reads dist + src modules. Drift rule: if
+// src/domain/campaign/player-progress.mjs, src/ui/player-progress-runtime.js or
+// src/ui/player-progress.css changes, refresh the source embed + head fragment same commit.
+installFoldedFragment(root, { fragment: 'player-progress-v1-head.html', id: 'hv-player-progress-style', at: 'head' });
 
 // Bound Linh Đồng texture memory in both documents before syncing the iframe payload.
 const { installLinhDongMemory } = await import('./linh-dong-memory-v1.mjs');

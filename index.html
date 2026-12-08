@@ -3273,7 +3273,14 @@ function hvRunCommittedTransaction({commandId,cost={},balances={},source,reason,
   try { before=JSON.stringify(P); } catch(e) {
     return {ok:false,code:'STATE_NOT_SERIALIZABLE',message:'Không thể chuẩn bị giao dịch.'};
   }
-  const txOptions={state:P,commandId,expectedRevision:P?.revision,cost,balances,source,reason,mutate};
+  const xpMutation = player => {
+    const result = typeof mutate === 'function' ? mutate(player) : {ok:true};
+    if(result===false || result?.ok===false) return result;
+    const xp = (source === 'daily.quest' || source === 'daily.weekly') ? hvQuestXp(source) : 0;
+    if(xp) { const playerXp=hvAddPlayerXp(player,xp); return {...result,playerXp}; }
+    return result;
+  };
+  const txOptions={state:P,commandId,expectedRevision:P?.revision,cost,balances,source,reason,mutate:xpMutation};
   const tx=reward
     ? settleRewardTransaction({...txOptions,reward,applyReward:applyRewardFn||applyReward})
     : executeLocalTransaction(txOptions);
@@ -4268,6 +4275,111 @@ function renderCampaign(){ if(typeof window!=='undefined'&&window.HonVietCampMap
  * inserted into the critical path. This makes a chapter playable at a glance
  * and keeps narrative, side decisions and combat as separate optional layers.
  */
+/* hv-player-progress-v1 */
+// Additive account progression. Hero levels and spendable currencies are independent.
+const HV_PLAYER_MAX_LEVEL = 60;
+const HV_PLAYER_AFK_XP_HOUR = 240;
+const hvProgressInt = value => Number.isFinite(Number(value)) ? Math.max(0, Math.floor(Number(value))) : 0;
+function hvStageLevel(chapter, stage) {
+  if (!Number.isInteger(chapter) || chapter < 0 || chapter > 5 || !Number.isInteger(stage) || stage < 0 || stage > 17) return null;
+  return 1 + 10 * chapter + Math.floor(9 * stage / 17);
+}
+function hvLevelXp(level) {
+  const steps = Math.min(59, Math.max(0, hvProgressInt(level) - 1));
+  return steps * 100 + 10 * steps * (steps - 1);
+}
+function hvPlayerLevel(xp) {
+  let level = 1;
+  while (level < HV_PLAYER_MAX_LEVEL && hvProgressInt(xp) >= hvLevelXp(level + 1)) level++;
+  return level;
+}
+function hvMigratePlayerProgress(player) {
+  if (player.hvPlayerProgress?.version === 1) return false;
+  const clears = [], cleared = new Set(player.clearedChapters || []);
+  let level = 1;
+  for (let c = 0; c < 6; c++) {
+    const count = cleared.has(c) ? 18 : Math.min(17, hvProgressInt(player.campaignStages?.[c]));
+    for (let s = 0; s < count; s++) clears.push(c + ':' + s);
+    if (cleared.has(c) || (player.unlockedChapters || []).includes(c)) level = Math.max(level, hvStageLevel(c, cleared.has(c) ? 17 : count));
+  }
+  player.hvPlayerProgressLegacy = {
+    campaignStages: { ...player.campaignStages },
+    clearedChapters: [...(player.clearedChapters || [])], unlockedChapters: [...(player.unlockedChapters || [])]
+  };
+  player.hvPlayerProgress = { version: 1, xp: hvLevelXp(level), clears, afkRemainder: 0 };
+  return true;
+}
+function hvAddPlayerXp(player, amount) {
+  hvMigratePlayerProgress(player);
+  const p = player.hvPlayerProgress, old = Math.min(hvLevelXp(60), hvProgressInt(p.xp));
+  p.xp = Math.min(hvLevelXp(60), old + hvProgressInt(amount));
+  return p.xp - old;
+}
+function hvRecordCampaignXp(player, chapter, stage) {
+  if (hvStageLevel(chapter, stage) === null) return 0;
+  hvMigratePlayerProgress(player);
+  const key = chapter + ':' + stage, p = player.hvPlayerProgress;
+  if (p.clears.includes(key)) return 0;
+  p.clears.push(key);
+  return hvAddPlayerXp(player, 80 + chapter * 20 + stage * 8);
+}
+function hvAfkXpView(player, seconds) {
+  const units = Math.min(54000, hvProgressInt(seconds)) * HV_PLAYER_AFK_XP_HOUR + hvProgressInt(player.hvPlayerProgress?.afkRemainder) % 3600;
+  return { xp: Math.floor(units / 3600), remainder: units % 3600 };
+}
+function hvGrantAfkXp(player, seconds) {
+  hvMigratePlayerProgress(player);
+  const view = hvAfkXpView(player, seconds);
+  player.hvPlayerProgress.afkRemainder = view.remainder;
+  return hvAddPlayerXp(player, view.xp);
+}
+function hvQuestXp(source) { return source === 'daily.quest' ? 80 : source === 'daily.weekly' ? 240 : 0; }
+function hvCampaignGate(player, chapter, stage) {
+  const requiredLevel = hvStageLevel(chapter, stage), level = hvPlayerLevel(player.hvPlayerProgress?.xp);
+  const result = code => ({ ok: code === 'OPEN', code, requiredLevel, level });
+  if (requiredLevel === null) return result('INVALID_STAGE');
+  const clears = player.hvPlayerProgress?.clears || [];
+  if ((player.clearedChapters || []).includes(chapter) || clears.includes(chapter + ':' + stage)) return result('OPEN');
+  if (!(player.unlockedChapters || []).includes(chapter) || (chapter > 0 && !(player.clearedChapters || []).includes(chapter - 1))) return result('PREVIOUS_CHAPTER');
+  const cursor = hvProgressInt(player.campaignStages?.[chapter]);
+  if (stage > 0 && !clears.includes(chapter + ':' + (stage - 1)) && cursor < stage) return result('PREVIOUS_STAGE');
+  return result(level < requiredLevel ? 'PLAYER_LEVEL' : 'OPEN');
+}
+
+// Installed in the existing shell script; no router, timer, or event listener.
+function hvEnsurePlayerProgress() {
+  if (P.hvPlayerProgress?.version === 1) return true;
+  return hvRunCommittedTransaction({ commandId: 'player.progress.migrate:v1', source: 'player.migration',
+    mutate: player => { hvMigratePlayerProgress(player); return { ok: true }; } }).ok;
+}
+function hvPlayerGateMessage(gate) {
+  return gate.code === 'PLAYER_LEVEL' ? 'Cần cấp ' + gate.requiredLevel + ' · Nhận rương AFK hoặc làm nhiệm vụ để thêm EXP.'
+    : 'Vượt ải trước để mở khóa.';
+}
+function hvCheckCampaignEntry(idx) {
+  if (!hvEnsurePlayerProgress()) { toast('Chưa lưu được cấp người chơi. Vui lòng thử lại.'); return false; }
+  const stage = Math.min(17, Math.max(0, Math.floor(Number(P.campaignStages?.[idx]) || 0)));
+  const gate = hvCampaignGate(P, idx, stage);
+  if (!gate.ok) { navTo('campaign'); toast(hvPlayerGateMessage(gate)); return false; }
+  return true;
+}
+function hvCampaignSettlementXp(player, payload) {
+  if (ST.mode !== 'campaign' || !payload.win) return 0;
+  const chapter = ST.chapterIdx, stage = ST.campaignBattleIndex;
+  if (hvStageLevel(chapter, stage) === null) return 0;
+  // The battle receipt persists rewards and the next encounter together.
+  // Chapter completion still belongs to endChapter; never write past the route.
+  const sequence = typeof chapterBattleSequence === 'function' ? chapterBattleSequence(chapter) : null;
+  if (Array.isArray(sequence) && sequence[stage] === payload.battleId && stage + 1 < sequence.length) {
+    player.campaignStages = player.campaignStages || {};
+    const savedStage = Number(player.campaignStages[chapter]);
+    player.campaignStages[chapter] = Math.max(Number.isFinite(savedStage) ? Math.max(0, Math.floor(savedStage)) : 0, stage + 1);
+  }
+  return hvRecordCampaignXp(player, chapter, stage);
+}
+window.HonVietPlayerProgress = Object.freeze({ ensure: hvEnsurePlayerProgress, gate: hvCampaignGate,
+  level: hvPlayerLevel, threshold: hvLevelXp, afkView: hvAfkXpView, grantAfk: hvGrantAfkXp });
+
 function chapterBattleSequence(idx){
   const ch=DATA.chapters[idx], out=[], seen=new Set(); let cursor=ch?.first;
   for(let guard=0;cursor&&guard<180;guard++){
@@ -4281,6 +4393,7 @@ function chapterBattleSequence(idx){
   return out;
 }
 function startChapter(idx,options={}){ const ch=DATA.chapters[idx];
+  if (!hvCheckCampaignEntry(idx)) return;
   if(!P.unlockedChapters.includes(idx)){ toast('Chương này chưa mở — vượt chương trước đã.'); return; }
   ensureWorld();
   const sequence=chapterBattleSequence(idx);
@@ -4291,7 +4404,7 @@ function startChapter(idx,options={}){ const ch=DATA.chapters[idx];
      encounter; pressing Continue on the result advances straight to the next
      mission instead of returning to a stage selector. */
   P.campaignStages=P.campaignStages||{};
-  const stageIndex=P.clearedChapters.includes(idx)?0:Math.max(0,Math.min(sequence.length-1,Math.floor(Number(P.campaignStages[idx]||0))));
+  const stageIndex=Math.max(0,Math.min(sequence.length-1,Math.floor(Number(P.campaignStages[idx]||0))));
   const battleId=sequence[stageIndex];
   refreshResbar(); ST.chapterIdx=idx; ST.mode='campaign'; ST.campaignRoute=null;
   ST.campaignBattles=sequence; ST.campaignBattleIndex=stageIndex;
@@ -6501,7 +6614,7 @@ function integratedConfig(sessionId, battleId) {
       transactionId:commandId,
       reward:{gold},
       source:"battle.settlement",
-      mutate:()=>({ok:true,battleId:safeText(payload.battleId,"battle"),win:true})
+      mutate:player=>({ok:true,battleId:safeText(payload.battleId,"battle"),win:true,playerXp:hvCampaignSettlementXp(player,payload)})
     });
     if (!transaction?.ok) {
       if (typeof toast==="function") toast("Kết quả trận chưa được lưu; chưa phát phần thưởng.");
@@ -6519,6 +6632,8 @@ function integratedConfig(sessionId, battleId) {
     }
     if (typeof refreshResbar === "function") refreshResbar();
     if (typeof toast === "function") toast("Thắng trận bằng engine Hồn Việt · +🪙 "+gold+(typeof petBondSuffix==="function"?petBondSuffix(petBond):""));
+    if(transaction.result?.playerXp) toast('+'+transaction.result.playerXp+' EXP · Cấp '+hvPlayerLevel(P.hvPlayerProgress?.xp));
+    return transaction;
   }
 
   function closeOverlay() {
@@ -6571,7 +6686,10 @@ function integratedConfig(sessionId, battleId) {
       if (typeof replayEvent === "function") replayEvent("battleEnd", { engine: "hon-viet", win: Boolean(payload.win), turns: payload.round || 0, actions: payload.actionCount || 0 });
       window.__MG_LAST_REPLAY = S.replay;
     }
-    applyLegacyMetaWinHooks(payload);
+    const settlement = applyLegacyMetaWinHooks(payload);
+    if(payload.win && !settlement?.ok){
+      activeBattle = null; closeOverlay(); navTo('campaign'); return;
+    }
     const callback = activeBattle.onEnd;
     activeBattle = null;
     closeOverlay();
