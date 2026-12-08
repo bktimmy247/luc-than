@@ -2276,3 +2276,36 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   ky-van router READY (fold-ky-van-source.mjs); thay-mo router READY (fold-thay-mo-source.mjs) —
   both reuse once their prerequisites land. No source changes this pass (probe only); HEAD 7689a8ad
   (138), build green, tree clean.
+
+
+## S6 core chain pass 16 (2026-12-08, battle-asset-readiness attempt REVERTED — insertion-order coupling)
+
+- **battle-asset-readiness-v1 (468) fold ATTEMPTED + REVERTED.** Router
+  C:/lt/s6-core-gate/fold-readiness-source.mjs WORKS mechanically: temp root dist/battle.html =
+  source + sfx-head fragment (satisfies HV_SFX_READINESS_V1 guard), buildBattleReadiness generates
+  24 ready-v1/ready-mobile-v1 atlas variants + battle-readiness-assets.json report, patchBattleReadiness
+  body edits applied (battleDelta 15573). Build SUCCEEDED, guardrails would pass, BUT dist compare
+  changedCount=1: **battle.html** — same length (2513579), firstDiffAt 2100207, REORDERED runtime
+  blocks. Reverted (git checkout battle.html + build-static; removed ready-v1/ready-mobile-v1 dirs +
+  battle-readiness-assets.json). HEAD 098f3ccc (138), build green, tree clean.
+
+- **ROOT CAUSE — runtime INSERTION-ORDER coupling (not anchor absence).** Main dist battle.html order:
+  `...};\n\n\n/* HV_SKILL_MOVEMENT_RUNTIME_START */ ... /* HV_BATTLE_ASSET_READINESS_V1 */`.
+  Branch (readiness pre-applied to source): `...};\n\n\n/* HV_BATTLE_ASSET_READINESS_V1 */ ...
+  /* HV_SKILL_MOVEMENT_RUNTIME_START */`. patchBattleReadiness inserts its runtime BEFORE
+  `  async function __hvPerformAction3qAdapter`. skill-movement-runtime (a LATER still-in-chain owner)
+  inserts HV_SKILL_MOVEMENT_RUNTIME_START at an anchor that readiness modifies; pre-applying readiness
+  to source shifts skill-movement's insertion point, reversing the two blocks. Byte drift even though
+  every individual edit is correct.
+
+- **KEY LESSON for the roster-hero prerequisite chain:** battle.html owners are coupled by runtime
+  INSERTION ORDER, not just anchor presence. Folding readiness (468) alone breaks skill-movement-runtime
+  (later). They must be folded TOGETHER as a coupled group, pre-applied to source in EXACT chain order
+  (readiness 468 -> battle-formation-scale 510 -> thay-mo 511 -> authored-vfx-clock 512 ->
+  legacy-authored-readiness 513 -> skill-movement-runtime -> ... -> ky-van 562), so the dist insertion
+  sequence is preserved. Identify skill-movement-runtime's chain position + anchor, then fold the
+  coupled group in one gated commit. The 6 battle.html fragments installed before 468 (m0-p0 body 77,
+  sfx-head 125, battle-style-head 126, phase1-trace-head 239, splus-runtime-head 244, hunt-battle-head
+  297) must all be present in the temp battle.html when patching readiness (router currently installs
+  only sfx-head — extend to all 6 for exact boundaries). Routers ready: fold-readiness-source.mjs,
+  fold-thay-mo-source.mjs, fold-ky-van-source.mjs. No source changes this pass; 138/179 stands.
