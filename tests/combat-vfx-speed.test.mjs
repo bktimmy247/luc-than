@@ -17,7 +17,7 @@ test('combat VFX uses the configured phase without changing movement timing', ()
 test('legacy authored VFX owners use the shared VFX clock', () => {
   assert.match(source, /startDinhLoiFx\(kind,actor,target,duration=1000\).*duration:combatVfxMs\(duration\)/s);
   assert.match(source, /startLucAnhFx\(kind,actor,target=null,duration=1000\).*duration:combatVfxMs\(duration\)/s);
-  assert.match(source, /sourceElapsed=elapsed\/fx\.duration\*fx\.sourceDuration,frame=linhDongFrame/);
+  assert.match(source, /sourceElapsed=\(vfxElapsed\/vfxDuration\)\*sourceDuration/);
 });
 
 test('canonical Linh Dong VFX spans its configured fixed phase', () => {

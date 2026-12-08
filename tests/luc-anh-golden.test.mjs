@@ -25,7 +25,7 @@ test('Lục Ảnh golden runtime binds every authored visual and requested audio
 
 test('Lục Ảnh Skill 1 uses six-slot effigy VFX and Ultimate uses exact 3x full-team poison cloud',()=>{
   const built=fs.readFileSync(new URL('../dist/battle.html',import.meta.url),'utf8');
-  assert.match(battle,/skill1Vfx.*units\.filter\(u=>u\.team===enemyTeam\)/s);
+  assert.match(battle,/key==="skill1Vfx"\)\{const enemyTeam=actor\.team===TEAM_PLAYER\?TEAM_ENEMY:TEAM_PLAYER/);
   assert.match(built,/drawLucAnhAtlas\(context,key,frame,anchor\.x,anchor\.y,960,660/);
   assert.match(battle,/type:"poison",turns:3,power:dot/);
   assert.match(battle,/Math\.round\(foe\.maxHp\*\.06\)/);
