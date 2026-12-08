@@ -1917,3 +1917,52 @@ Branch `s6/core-chain` @ `a7771053` (pushed). main @ 26c4deaf UNTOUCHED; PR #512
 
 ### Environment notes
 - No guardrails hangs this pass. npm test baseline: 18 names + loading-lossless EPERM flake (gate3 excludes); 0 NEW real on all three folds.
+
+
+---
+
+## S6 core-chain pass 5 (2026-12-08 ~20:10 GMT+7) — linh-dong-timing fold ATTEMPTED + REVERTED (still 130/179)
+
+Branch `s6/core-chain` @ `12a541b7` (reverts pushed). main @ 26c4deaf UNTOUCHED.
+Fold commit 570f25a4 + docs b8c0eff5 were REVERTED (0adfd4b6 + 12a541b7) because npm test
+showed 15 NEW failures despite dist BYTE-IDENTICAL 3397/3397 + guardrails x2 38/38.
+
+### Why it failed (test-fixture drift, not dist drift)
+The ld-timing fold removes the legacy TKT-0139 block from SOURCE battle.html (correct — the
+real chain removes it from dist at 396). But ~15 tests read SOURCE battle.html/index.html
+and assert the pre-timing legacy shapes or apply owner patch functions to source:
+- tests/linh-dong-memory.test.mjs:12 `patch(read('battle.html'),'battle')` — legacy eager-loader
+  anchor gone from source -> L144 T1-T4 fail (6 tests).
+- tests/linh-dong-battle-scale.test.mjs:16/22 read('battle.html') — L142 T1-T4 fail.
+- tests/linh-dong-rekey.test.mjs — L143-T3 fails.
+- tests/linh-dong-hero.test.mjs — L141-T5 fails.
+- tests/combat-vfx-speed.test.mjs:5 readFileSync('battle.html') — :17 fails.
+- tests/luc-anh-golden.test.mjs:6 source battle.html — :26 fails.
+- tests/loading-lossless.test.mjs:19 — also NEW this run (verify flake vs real next pass).
+On MAIN these pass because source keeps the legacy block (owners patch dist only).
+
+### Next pass plan for ld-timing (131) — router READY, migrations required FIRST
+1. Migrate the ~15 tests to fixtures/dist BEFORE re-applying the fold:
+   - Memory test: commit a pre-timing legacy-block fixture (extract from git history
+     bb8f5168:battle.html TKT-0139..v3.13 region) and point patch() at it; or reconstruct
+     the intermediate state in-test. The L144 cache code is transient (never ships in main
+     dist either) — fixture is the honest representation.
+   - Scale/rekey/hero/combat-vfx-speed/luc-anh-golden: point battle reads at dist/battle.html
+     (byte-identical to main -> assertions pass as on main) WHERE they assert shipped shapes;
+     keep source reads only for pre-fold shapes that still exist.
+2. Re-apply `C:/lt/s6-core-gate/fold-ld-timing-source.mjs` (ALREADY FIXED: force-skips
+   OPTIONAL_PATCHES — impact SFX/idle motion/attack baseline — which the real chain skips
+   at 396 because mobile-render 115 + pre-396 rotate owners transformed those regions;
+   applying them to source broke mobile-render's throwing anchor, first build failed).
+3. Fragment (592 B post-</html> append) + installFoldedFragment at:'end' EOF mode +
+   committed fingerprint asset pattern all verified working — reuse as-is.
+4. Full gate INCLUDING npm test 0 NEW, then commit.
+
+### Producer chain facts (for bd-canvas 397 + roster group)
+- runtime-mobile-render-sfx-v1 (115, IN CHAIN, replace() THROWS): idleBob -> '|| isLucAnh || isLinhDong';
+  impact tone -> comment; hon-viet-supplied-sfx head script.
+- owner-refresh battle patch installOwnerRefresh at 584 LATE: adds isThayMoAuthored to idleBob/rotate.
+- bd-canvas required anchors expect post-115 shapes missing from source -> fold mobile-render
+  (and the rotate isLucAnh/isLinhDong producer) FIRST, or adapt anchors with byte-proof.
+- bd-canvas router prepped: fold-bd-canvas-source.mjs (battle-only + fingerprint; JSON import
+  + alpha-scale URL retargets verified). Drift: bach-dien-presentation/impact-owner/runtime-meta/alpha-scale.
