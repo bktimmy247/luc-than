@@ -51,8 +51,10 @@ detailed log of attempts/evidence. This file is the single source of truth for f
    S6-fold marker + doesNotMatch). Owner kept unimported. Gate: byte-identical 3397/3397,
    guardrails ×2 38/38, npm test 0 NEW (18 baseline + 1 confirmed EPERM flake), mojibake flat.
 
-3. **transaction-contract-v1.mjs** (106) — KEEP-IN-CHAIN (S6-deeper-9 finding, do NOT fold without
-   a command-audit contract redesign). A full byte-exact fold WAS built and verified this session
+3. **transaction-contract-v1.mjs** (106) — FOLDED S6-core-chain-1 (commit 7b5df38e, 122/179)
+   WITH the command-audit.mjs domain-contract migration + L03a/b/c guard flips + 8 fixture
+   migrations (incl. mail-hall L28-T1). Supersedes the S6-deeper-9 KEEP-IN-CHAIN finding below
+   (kept for history). A full byte-exact fold WAS built and verified this session
    (dist byte-identical 3397/3397, guardrails ×2 38/38, mojibake flat) but REVERTED because it
    breaks the source-audit domain contract: `src/domain/transaction/command-audit.mjs`
    (`auditCommandInventory`) scans SOURCE index.html for the PRE-transaction mutation markers
@@ -147,3 +149,16 @@ detailed log of attempts/evidence. This file is the single source of truth for f
 ## S6-deeper-9 addendum: afk-chest-runtime-v1 (121) dry-run PASSES (all anchors apply to source) ->
 ## directly foldable; apply the head-fragment hybrid for any </head> style insertion (chain-order),
 ## then full gate. Folding it produces the campaign-view.mjs:85 stageIndex anchor player-progress needs.
+
+## S6-core-chain-1 addendum (2026-12-08): 123/179
+- transaction-contract-v1 FOLDED (7b5df38e) - step 3 done, command-audit contract migrated.
+- m0-p0-runtime-repair-v1 (chain 67) FOLDED (d2260b6b): renderer/metadata repairs are source
+  literals; the two </body> appends install as fragment m0-p0-runtime-repair-v1-body.html at 67.
+  Drift rule: luc-anh-idle.mjs metadata change -> refresh folded literals same commit.
+- player-progress-v1 (352): afk-chest + transaction blockers RESOLVED; remaining blockers are
+  lanes/tkt-0108-lore.mjs (lore runtime embed) + daily-runtime-v1.mjs (receipt playerXp guard),
+  both still in chain. Hybrid path + full anchor audit in project-memory.md S6-core-chain-1.
+- result-screen trio battle half: patchResultBattle targets the m0-p0 owner script which now
+  lives in the m0-p0 FRAGMENT - patch the fragment or keep the retained step; byte-gate.
+- Canonical byte ground truth: clean origin/main 26c4deaf worktree build C:/lt/s6-main-wt/dist
+  (3397 files). Fresh clean builds = 3397; 3056/3062 were stale partial dists.

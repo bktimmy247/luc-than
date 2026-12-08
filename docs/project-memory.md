@@ -1717,3 +1717,81 @@ immediately once build succeeds, not just trusting a successful build exit code.
 Next: continue MASTER FOLD ORDER -- player-progress-v1, then transaction-contract-v1 (needs the
 command-audit L03a/b/c fixture migration noted in s6-master-plan.md), then the result-screen
 trio. See `docs/s6-master-plan.md` for the full topological order and KEEP-IN-CHAIN list.
+## 2026-12-08 - S6-core-chain-1: transaction-contract-v1 FOLDED + command-audit contract migrated (122/179), m0-p0-runtime-repair-v1 FOLDED (123/179)
+
+Resumed the rate-limited worker's UNCOMMITTED transaction fold in C:\lt\s6-core (branch
+s6/core-chain). Did NOT trust its 'npm test exit 0' claim - re-ran every gate from scratch.
+The full suite actually surfaced 1 NEW failure the prior worker missed: tests/mail-hall.test.mjs
+L28-T1 pins the bare pre-fold `function claimMail(id)` source signature. Migrated it to
+`claimMail(id,commandId)` in the same commit (same category as the L03a/b/c migrations).
+
+**Commit 7b5df38e** (pushed to NEW remote branch s6/core-chain; main untouched, PR #512 draft
+stays on refactor/s6-deeper-folds): transaction-contract-v1 literal fold into source index.html
++ command-audit.mjs domain-contract redesign (inventory rows audit post-fold receipt-backed
+markers; functionBodies regex accepts one nested-paren level for default-value call params;
+openingSequence asserts hvRunCommittedTransaction boundary + mutate-callback order; atomicity
+'transaction-boundary-present'). Forge-confirm </head> style = fragment
+src/ui/folded/transaction-contract-v1-head.html via installFoldedFragment at old chain position.
+8 test fixtures migrated (6 by prior worker + mail-hall + the L03 guards). Owner kept unimported.
+
+GATE (all re-verified): clean rebuild branch vs clean rebuild origin/main 26c4deaf in a
+git WORKTREE (C:\lt\s6-main-wt, node_modules junction) -> dist BYTE-IDENTICAL 3397/3397 sha256.
+This RESOLVES the 3056/3062/3397 count-discrepancy flag from s6-parallel-plan.md: fresh clean
+builds give 3397; the lower numbers were stale/partial dists. Guardrails x2 38/38 + 38/38
+(both known flakes passed these runs; requirement was 36/38 same-as-main, 0 NEW). npm test
+2990/19 fail = 18 stable baseline + 1 confirmed loading-lossless EPERM flake; baseline flake
+'binds all fourteen' passed this run; 0 NEW vs C:/lt/pr487-vs-main-fails.txt (test-gate3.py).
+Mojibake flat (index.html 4A+8A, battle.html 12A+15A pre-existing), new fragments clean.
+
+**m0-p0-runtime-repair-v1 (chain 67) FOLDED** (commit d2260b6b):
+dry-run against source PASSED (custom dry-run C:/lt/s6-core-gate/dry-run-m0p0.mjs - the generic
+dry-run-owner.mjs cannot neutralize its two writeFileSync calls nor provide its module imports).
+Fold technique: run the owner's exact logic retargeted to SOURCE battle.html/index.html
+(C:/lt/s6-core-gate/fold-m0p0-source.mjs), then EXTRACT the two </body> appends
+(m0-p0-result-action-owner-v1 script + m0-p0-background-owner-v1 style, adjacent, 1469 bytes)
+into src/ui/folded/m0-p0-runtime-repair-v1-body.html and install via installFoldedFragment at
+the old chain position (shared-anchor append lesson). All renderer/metadata repairs
+(drawLucAnhAtlas, drawLucAnhIdle/show, drawBackground, drawLucAtlasFrame, startLucAnhDetailIdle,
+qa-result-actions-v2/v4 bridge removal, result-icon PNG fallbacks) are source literals now.
+Owner kept unimported (tests/luc-anh-idle-1080.test.mjs reads its template text). DRIFT RULE:
+if src/domain/character/luc-anh-idle.mjs metadata changes, refresh the folded literals same
+commit. Updated the stale campaign-reference-flow comment in build-static.mjs (its 4th edit
+lives in BOTH the owner template and the new fragment). One fixture migrated:
+tests/result-flow-integration.test.mjs 'result actions and all result assets are present'
+asserted data-nav="daily" in SOURCE battle.html - that route lived only in the legacy show()
+dead text that m0-p0 overwrote at build time (dist NEVER contained it, verified on main too);
+the route list now pins the template's real shipped routes campaign/heroes/summon/forge.
+Gate: byte-identical 3397/3397 vs main worktree dist, mojibake flat, guardrails x2 + npm test
+0 NEW (see addendum).
+
+**player-progress-v1 (352) audit - HYBRID candidate, NOT yet foldable as a pure literal fold:**
+C:/lt/s6-core-gate/audit-pp-anchors.mjs (non-throwing full-anchor audit) results:
+- 7 anchors OK in source index.html (chapterBattleSequence domain+runtime embed, startChapter
+  gate, stageIndex clearedChapters, txOptions xpMutation, battle-win playerXp mutate,
+  applyLegacyMetaWinHooks settlement guard, petBondSuffix toast).
+- 16 anchors live in src/ui/folded/afk-chest-runtime-v1-body.html (campaign-scene.js embed:
+  stageIndex replay anchor, currentCheckpoint, scene markup, updateSceneNumbers, sceneClock,
+  checkpoint gates, grantSceneClaim, outcome/playerXp, cs-receipt, scene-action dispatch,
+  stage-level label) -> patch the FRAGMENT file directly (it installs verbatim at 159).
+- 2 lore patches (`return prev(battleId, win => {` + replaceAll `cb(win)` -> `cb(win,resultAction)`)
+  target src/ui/lore-an-ba-dao-runtime.js embedded by lanes/tkt-0108-lore.mjs -> lore-an-ba-dao-v1.mjs
+  (chain 339, STILL IN CHAIN), and the `playerXp: tx?.result?.playerXp || 0` guard needs
+  daily-runtime-v1.mjs output (chain 264, STILL IN CHAIN). Either fold those two lanes first
+  (hub-lane groups) or retain these 2 patches + guard as a tiny named-export build step at 352.
+- </head> style append -> fragment at 352 (afk-chest pattern).
+- Tests: player-progress-runtime.test.mjs reads DIST (no migration); campaign-loot-return.test.mjs
+  executes the owner's '// Preserve Next'..'// UI uses existing' section in a vm - KEEP those
+  comment markers + the lore patch lines inside the owner file if retained-step hybrid is used.
+
+**result-screen trio coupling note (post m0-p0 fold):** patchResultBattle replaces the
+m0-p0-result-action-owner-v1 script by regex - that script now lives in the m0-p0 FRAGMENT,
+not source battle.html. Folding the trio's battle.html half must patch the fragment (or keep
+the retained installResultScreenContract step); owners between 67 and 383 may still anchor on
+the pre-trio script shape - byte-gate before committing.
+
+Tools kept: C:/lt/s6-core-gate/ (dry-run-m0p0.mjs, fold-m0p0-source.mjs, audit-pp-anchors.mjs,
+mojibake-scan-core.mjs, mojibake-scan-m0p0.mjs, compare/guardrails/test logs). Canonical
+byte-ground-truth: C:/lt/s6-main-wt/dist (clean origin/main 26c4deaf worktree build, 3397 files).
+Worktree C:\lt\s6-main-wt can be removed with `git -C C:\lt\s6-core worktree remove C:\lt\s6-main-wt`
+when disk is tight (recreate anytime). Old C:/lt/s6-quest-gate/base is GONE; pre-fold-dist2
+(3397) there is a stale snapshot - prefer the worktree rebuild.
