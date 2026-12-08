@@ -1103,3 +1103,14 @@ unchanged, main untouched.
   scratch/untracked, kept locally for the next session to reuse the verified `battle.html` half
   directly) demonstrate the exact edit sequence; the `battle.html` application can be re-run
   as-is next time with high confidence, only `index.html` needs further diagnosis.
+
+## S6-deeper-6: skill-kit-runtime-v1 folded (64/179), master-plan written
+
+See docs/s6-master-plan.md for the full core-cluster MASTER FOLD ORDER (quest-system-3q-v1 ->
+save-contract-v1 -> transaction-contract-v1 -> player-progress-v1 -> result-screen-contract-v1
+trio) and KEEP-IN-CHAIN list. skill-kit-runtime-v1.mjs (104) folded: source-anchor edits moved
+into index.html verbatim (confirmed present in bare source, no upstream dependency); head
+runtime script kept as a tiny retained build step exporting buildHeroSkillKitRuntimeScript().
+Dist byte-identical (3397 files), guardrails 38/38 x2, npm test 19/19 baseline match 0 NEW.
+Commit 0fab1264. Progress 63 -> 64/179.
+

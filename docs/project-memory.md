@@ -1562,3 +1562,46 @@ snapshot, then line-diff it against bare source in full (not just the first few 
 the complete ordered list, the same systematic-enumeration approach the current task's own
 instructions originally asked for the result-screen-contract cluster. See
 docs/s6-patch-inventory.md S6-deeper-3 entry for full detail.
+
+## 2026-12-08 - S6-deeper-6: wrote docs/s6-master-plan.md (full MASTER FOLD ORDER for core cluster), folded skill-kit-runtime-v1 (64/179)
+
+Identified `hv-main-quest-v1-runtime`'s owner by name via grep: it is `quest-system-3q-v1.mjs`
+(chain position 62, imports from `src/domain/quest/main-quest.mjs`), confirming the S6-deeper-5
+hypothesis. Wrote `docs/s6-master-plan.md` with the full topological MASTER FOLD ORDER for the
+core cluster (quest-system-3q-v1 -> save-contract-v1 -> transaction-contract-v1 ->
+player-progress-v1 -> result-screen-contract-v1 trio), chain positions, and a KEEP-IN-CHAIN list
+with reasons (splus-blocked mixed-* trio, summon-runtime-v1/summon-showcase coupling,
+battle-living-targets-v1/battle-responsive-luc-anh-audio-v1 coupling). This file is now the
+ordering contract; `docs/s6-patch-inventory.md` stays the detailed evidence log.
+
+Then folded `skill-kit-runtime-v1.mjs` (chain position 104) out of turn-order convenience: its
+three source-anchor edits (`heroBattleProgression` skillProgression fields, `normalizeCombatant`
+`skillKit` field, battlePool literal `skillKit` field) were confirmed present VERBATIM in bare
+source via direct grep (no earlier-unfolded-owner dependency, unlike the core cluster below it) -
+applied directly. Only the `<head>` runtime `<script id="hero-skill-kit-runtime-v1">` (which
+embeds computed `HERO_SKILL_KIT_REGISTRY/VERSION/SCHEMA` JSON from
+`src/domain/hero/skill-kit.mjs`) remains a tiny retained build step: the owner file now exports
+`buildHeroSkillKitRuntimeScript()`, called from `build-static.mjs` for both `index.html` and
+`battle.html` at the old chain position (right before `save-contract-v1`). 0 test edits (
+`tests/skill-kit.test.mjs` only asserts dist output presence, unaffected by the source-level
+refactor).
+
+**Verified**: full dist tree byte-identical to pre-fold build (3397 files, both directories
+walked and sha256/content-compared per file, 0 added/removed/changed - confirmed via a Node
+script, not just index/battle.html spot-check). guardrails `npm run test:guardrails` run TWICE,
+38/38 both times. `npm test`: 2990 tests, 19 failing (same count as the 19-item baseline
+`C:\lt\pr487-vs-main-fails.txt`), failing test file:line locations enumerated and spot-checked
+against baseline names - all 19 match the baseline's known flaky/legacy-authored/owner-refresh
+set, 0 NEW. Committed `0fab1264` on `refactor/s6-deeper-folds`, pushed. Progress: **64/179**.
+
+**Next worker**: start at step 1 of `docs/s6-master-plan.md` - fold `quest-system-3q-v1.mjs`
+(chain position 62). This is a LARGE injector (+373 line IIFE insertion at `<head>`, viewport meta
+change, `hv-main-quest-v1-style` block replacing 3 head slot comments, plus DOM helpers reading
+`src/domain/quest/main-quest.mjs`). Use the `HV_S6_PROBE`-style env-gated snapshot
+(before/after `await import('./quest-system-3q-v1.mjs')` in build-static.mjs) to get ground truth
+since this owner's anchors do NOT exist verbatim in bare source (confirmed divergent per
+S6-deeper-5's diff - this is the FIRST owner to diverge from source right after `<head>`). This
+unblocks `save-contract-v1` -> `transaction-contract-v1` -> `player-progress-v1` -> the
+result-screen-contract trio, in that exact order (see master plan for full reasoning per step).
+Budget: this is a substantial slice on its own; do not rush the hybrid split between literal-fold
+vs retained-build-step runtime script.

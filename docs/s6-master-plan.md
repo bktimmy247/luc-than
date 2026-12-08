@@ -1,0 +1,123 @@
+# S6 Master Fold Plan (contract for all subsequent workers)
+
+Status at time of writing: **64/179** folded (commit 0fab1264). This supersedes ad-hoc
+exploration notes in docs/s6-patch-inventory.md for ordering purposes; that file remains the
+detailed log of attempts/evidence. This file is the single source of truth for fold ORDER.
+
+## Core cluster chain positions (build-static.mjs import order, confirmed by direct grep)
+
+```
+58  skill-atlas-runtime-v1.mjs
+62  quest-system-3q-v1.mjs              <- injects hv-main-quest-v1-runtime IIFE + style (CORE, large, unfolded)
+63  m0-p0-runtime-repair-v1.mjs
+102 runtime-mobile-render-sfx-v1.mjs
+103 dinh-loi-retina-portrait-v1.mjs
+104 skill-kit-runtime-v1.mjs            <- FOLDED this session (64/179). Head-script-only build step kept.
+105 save-contract-v1.mjs                <- CORE, canonical rewriter (loadSave/persist/save shape)
+106 transaction-contract-v1.mjs         <- CORE, canonical rewriter (levelUpHero/claimQuest/claimMail/forge)
+... (opening-loop-v1 tiny retained build step, anchors on transaction-contract-v1's levelUpHero output)
+121 afk-chest-runtime-v1.mjs            <- already folded per prior sessions status (confirm before reuse)
+...
+314 player-progress-v1.mjs             <- CORE, 5th owner for result-screen-contract trio; blocked on 105/106/62
+345 result-screen-contract-v1.mjs      <- trio #1, patch fns proven byte-exact, blocked on 314
+402 battle-settlement-consistency-v1.mjs <- trio #2, anchors on trio #1 output
+404 campaign-chapter-settlement-v1.mjs  <- trio #3, anchors on trio #2 output
+```
+
+## MASTER FOLD ORDER (topological, upstream owners first)
+
+1. **quest-system-3q-v1.mjs** (62) — FOLDABLE. Large (+373 line IIFE insertion at `<head>`,
+   viewport meta change, hv-main-quest-v1-style block replacing 3 head slot comments, plus the
+   `main-quest.mjs` panel/card DOM helpers). Confirmed via S6-deeper-5 line-diff: this is the
+   FIRST owner to diverge from source after `<head>`. MUST be folded before save-contract-v1,
+   transaction-contract-v1, and player-progress-v1 can be attempted, since their real dist
+   anchors sit downstream of this owner's output. Technique: hybrid — the exported
+   `MAIN_QUEST_SCHEMA`-driven runtime literal (`buildIIFE`-style function in the owner file,
+   lines ~54-280ish per earlier read) likely can be split: (a) one retained tiny build step for
+   the runtime `<script>` body (same JSON-embed pattern as skill-kit-runtime-v1, since it reads
+   `src/domain/quest/main-quest.mjs` constants), (b) literal fold of static style block + any
+   fixed anchor-replacement edits that don't depend on computed data. Verify with the SAME
+   env-gated snapshot-before/after `await import('./quest-system-3q-v1.mjs')` probe technique
+   used in S6-deeper-4/5 to get ground truth, then hand-patch source and diff.
+
+2. **save-contract-v1.mjs** (105) — CORE, canonical rewriter of `loadSave`/`persist`/save object
+   shape + `SAVE_CONTRACT_SCHEMA`/`SAVE_SCHEMA_VERSION`. Must run AFTER quest-system-3q-v1 is
+   folded (its anchors sit on top of whatever quest-system-3q-v1 leaves in place) — confirmed
+   order from S6-deeper-5's diff (save-contract rewrite observed right after the quest IIFE in
+   the real pre-pp snapshot). Many later owners (hunt/daily/skill-kit's now-folded edits,
+   player-progress) anchor on save-contract's final save-shape output, so this owner's own
+   anchors must be audited against bare source FIRST (after step 1 lands) before assuming it is
+   directly foldable — do not assume it is a simple hybrid without re-running the probe.
+
+3. **transaction-contract-v1.mjs** (106) — CORE, canonical rewriter of levelUpHero/claimQuest/
+   claimMail/forge regions. Runs immediately after save-contract-v1; the retained
+   opening-loop-v1 tiny build step (already in source) anchors on `function levelUpHero(` AFTER
+   transaction-contract-v1 rewrites it — so folding transaction-contract-v1 requires migrating
+   that build step's anchor to the new post-fold literal in the SAME commit (do not regress
+   opening-loop's tiny build step).
+
+4. **skill-kit-runtime-v1.mjs** (104) — ALREADY FOLDED (this session, 64/179). NOTE: chain
+   position 104 is actually BEFORE save-contract-v1 (105)/transaction-contract-v1 (106) per
+   build-static.mjs import order, and its source anchors (`heroBattleProgression`,
+   `normalizeCombatant`, battlePool literal) were confirmed present verbatim in bare source
+   (no earlier-unfolded-owner dependency) — so it did NOT need to wait for quest-system-3q-v1.
+   Listed here for completeness/order-reference only; no further action.
+
+5. **player-progress-v1.mjs** (314) — CORE, ~25 `once()` edits + embedded
+   `src/domain/campaign/player-progress.mjs` + `src/ui/player-progress-runtime.js` +
+   `src/ui/player-progress.css`. BLOCKED until steps 1-3 land (S6-deeper-5 finding: its own
+   `once()` anchors sit on top of quest-system-3q-v1 + save-contract-v1 + transaction-contract-v1
+   output, not bare source). Re-run the full chain-order line-diff (bare source vs real
+   pre-player-progress-v1 dist snapshot) AFTER steps 1-3 are folded to confirm no further
+   upstream owner remains (re-audit, do not assume clean).
+
+6. **result-screen-contract-v1.mjs** (345, trio #1) — patch functions (`patchResultBattle`,
+   `patchResultHost`, `patchCampaignResultContinuation`) already proven byte-exact against the
+   real chain (S6-deeper-4). Battle.html half independently verified foldable NOW (does not
+   depend on player-progress-v1 — only on the already-folded 4-owner show()-cluster). Index.html
+   half (`patchResultHost`) depends on player-progress-v1's `applyLegacyMetaWinHooks` call-site
+   rewrite — fold only after step 5.
+
+7. **battle-settlement-consistency-v1.mjs** (402, trio #2) — small/mechanical, anchors on trio
+   #1's output text. Fold immediately after step 6.
+
+8. **campaign-chapter-settlement-v1.mjs** (404, trio #3) — small/mechanical, anchors on trio #2's
+   output text. Fold immediately after step 7.
+
+## Canonical / scanner KEEP-IN-CHAIN list (confirmed, do not attempt without re-audit)
+
+- `forge-item-assets-v1.mjs`, `splus-runtime-v1.mjs` builder, `battle-asset-readiness-v1.mjs`,
+  `hero-doctor.mjs`, `loading-lossless-v1.mjs`, `owner-refresh-20261018.mjs`,
+  `ong-pho-original-png-recovery.mjs`: genuine build-time asset/atlas generators — not string
+  patches, nothing to fold (produce binary/derived assets, not HTML string rewrites).
+- `summon-runtime-v1.mjs`: block modified non-idempotently by `summon-showcase-assets-v1` —
+  folding would need both owners migrated in the same commit; low value, defer.
+- `mixed-status-tick-v1`, `mixed-stat-modifiers-v1`, `mixed-damage-settlement-v1`: blocked behind
+  `splus-runtime-v1` (anchors absent from source until splus is folded — splus itself is a
+  builder, not a string patch, see above; these three remain KEEP-IN-CHAIN until a dedicated
+  splus-anchor-migration slice is budgeted).
+- `battle-living-targets-v1` + `mixed-combat-healing-v1`: blocked on `battle-responsive-luc-anh-audio-v1`
+  (chain position ~116) owning the same `ultimateVfx` formation block anchor.
+- `opening-loop-v1`, `settlement-navigation-v1`, `return-context-v1`: largely already folded per
+  prior sessions (coupled group); any remainder is covered by the retained tiny build steps
+  already in `build-static.mjs` (`levelUpHero` anchor, `onRoute` tail append) — do not re-attempt
+  without first checking current `build-static.mjs` inline comments (`S6-coupled:` markers) which
+  document exactly what remains.
+
+## Execution discipline for every fold (unchanged from task directive)
+
+1. Snapshot ground truth: real chain build (`HV_S6_PROBE`-style env-gated snapshot immediately
+   before/after the target owner's `await import(...)` line in `build-static.mjs`), OR direct
+   diff of current bare source if the owner's anchors are confirmed present verbatim (as was
+   true for skill-kit-runtime-v1).
+2. Hand-patch SOURCE (`index.html`/`battle.html`) verbatim to match the owner's edits; keep any
+   build-time-computed JSON/registry embed as a tiny retained build step (named export from the
+   owner file, called from `build-static.mjs`) rather than a literal — this is the hybrid pattern.
+3. Migrate every consumer anchor + test fixture in the SAME commit.
+4. GATE: `npm run build` OK; full dist byte-identical vs pre-fold build (rm dist; rebuild both;
+   sha256 all files, same count, 0 diffs); guardrails ×2 38/38; `npm test` failing names ⊆ the
+   19-item baseline (`C:\lt\pr487-vs-main-fails.txt`), 0 NEW.
+5. If GATE fails after a careful verified attempt: `git checkout --` the attempt, mark
+   KEEP-IN-CHAIN here with the precise reason, move to the next item. Never commit unverified.
+
+## Next worker starts at: step 1 (quest-system-3q-v1.mjs), chain position 62.
