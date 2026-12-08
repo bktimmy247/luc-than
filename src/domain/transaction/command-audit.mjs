@@ -89,7 +89,7 @@ const inventoryRows = [
       'function startChapter(idx,options={})',
       'spendStamina(DATA.daily.costCampaign)',
       'P.campaignStages[idx]=',
-      'endChapter({referenceLoop:true,autoContinue:true})'
+      'endChapter({referenceLoop:true,autoContinue:resultAction==="next"})'
     ]
   },
   {

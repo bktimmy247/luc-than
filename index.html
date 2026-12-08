@@ -1553,7 +1553,7 @@ function normalizeSquad(squad, owner, fill){
     const slot=Number(raw.slot);
     if(Number.isInteger(slot)&&slot>=0&&slot<6&&!usedSlots.has(slot)){ pick.slot=slot; usedSlots.add(slot); }
     out.push(pick); if(out.length>=6) break; }
-  if(fill){
+  if(fill && !out.length){
     const preferred=[...(defaultPlayer().squad||[]).map(x=>x.id),...Object.keys(DATA.heroes)];
     for(const id of preferred){ if(out.length>=6) break;
       if(seen.has(id)||!DATA.heroes[id]||!owned[id]||!owned[id].owned) continue;
@@ -2767,15 +2767,15 @@ function startChapter(idx,options={}){ const ch=DATA.chapters[idx];
   const battleId=sequence[stageIndex];
   refreshResbar(); ST.chapterIdx=idx; ST.mode='campaign'; ST.campaignRoute=null;
   ST.campaignBattles=sequence; ST.campaignBattleIndex=stageIndex;
-  runBattle(battleId,(win)=>{
+  runBattle(battleId,(win,resultAction="confirm")=>{
     ST.mode=null; ST.campaignBattles=null; ST.campaignBattleIndex=0;
     if(!win){ navTo('campaign'); toast('Chưa vượt qua · có thể thử lại hoặc chỉnh đội hình.'); return; }
     if(stageIndex+1<sequence.length){
       P.campaignStages[idx]=stageIndex+1; persist(); refreshResbar();
-      toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · đang tới nhiệm vụ kế tiếp.`);
-      setTimeout(()=>startChapter(idx,{continuing:true}),360);
+      toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · đã mở nhiệm vụ kế tiếp.`);
+      if(resultAction==="next") setTimeout(()=>startChapter(idx,{continuing:true}),360); else navTo("campaign");
     } else {
-      delete P.campaignStages[idx]; persist(); endChapter({referenceLoop:true,autoContinue:true});
+      delete P.campaignStages[idx]; persist(); endChapter({referenceLoop:true,autoContinue:resultAction==="next"});
     }
   });
 }
@@ -4847,7 +4847,7 @@ function integratedConfig(sessionId, battleId) {
     const callback = activeBattle.onEnd;
     activeBattle = null;
     closeOverlay();
-    if (typeof callback === "function") callback(Boolean(payload.win));
+    if (typeof callback === "function") callback(Boolean(payload.win), payload.resultAction === "next" ? "next" : "confirm");
     else if (typeof navTo === "function") navTo("hub");
   }
 
@@ -4976,11 +4976,12 @@ function integratedConfig(sessionId, battleId) {
             P.campaignStages[idx] = stageIndex + 1;
             persist();
             if (typeof refreshResbar === "function") refreshResbar();
-            toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · đang tới nhiệm vụ kế tiếp.`);
-            setTimeout(() => startChapter(idx, { continuing: true }), 360);
+            toast(`Đã qua nhiệm vụ ${stageIndex+1}/${sequence.length} · đã mở nhiệm vụ kế tiếp.`);
+            if (payload.resultAction === "next") setTimeout(() => startChapter(idx, { continuing: true }), 360);
+            else navTo("campaign");
           } else if (Number.isInteger(idx) && typeof endChapter === "function") {
             delete P.campaignStages[idx]; persist();
-            endChapter({ referenceLoop: true, autoContinue: true });
+            endChapter({ referenceLoop: true, autoContinue: payload.resultAction === "next" });
           } else navTo("campaign");
         };
       }

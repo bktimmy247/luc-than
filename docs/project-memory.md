@@ -1406,3 +1406,20 @@ guardrails 38/38. Full npm test: 2 failing names, both in the 19-item baseline l
 Progress 62/179. Next candidate: campaign-reference-flow-v1 (last live owner in the cluster), then
 re-attempt result-screen-contract-v1 trio once show() stabilizes. See docs/s6-patch-inventory.md
 S6-deeper-1 entry for full detail.
+
+## 2026-12-08 - S6-deeper-2: folded campaign-reference-flow-v1, upstream show() cluster now fully folded (63/179)
+
+Folded the last live owner blocking the result-screen-contract trio. All 4 edits (partial-squad
+guard, startChapter resultAction wiring, consumeBattleReturn mobile-fallback mirror, battle.html
+publishBattleResult/resultAction/API.publish signature) applied in-place. The owner's 4th edit
+target text had already moved: m0-p0-runtime-repair-v1.mjs (still live) now generates the
+api?.publish?.() call site, so that edit was folded into m0-p0's own template instead. Migrated the
+consumer test fixture in the same commit (tests/transaction-command-audit.test.mjs via
+src/domain/transaction/command-audit.mjs sourceMarkers literal). dist/index.html + dist/battle.html
+byte-identical (sha256 verified). guardrails 38/38. Full npm test: 18 failing names (ASCII-normalize
+match against the 19-item baseline) + 1 confirmed Windows EPERM temp-dir flake, 0 NEW.
+Progress 63/179. The 4-owner upstream show()-rewriter cluster (runtime-result-actions-v5,
+luc-anh-runtime-patch, qa-full-access-v1, campaign-reference-flow-v1) is now fully folded.
+Next: re-attempt result-screen-contract-v1 trio (was blocked specifically on this cluster per
+S6-coupled-24); also check ios-audio-unlock-patch.mjs (noted foldable once luc-anh-runtime-patch
+was inline, which is now true). See docs/s6-patch-inventory.md S6-deeper-2 entry for full detail.

@@ -8266,12 +8266,13 @@ function legacyReactionEffects(combat,grantLegacyStatus){
     if (victory) tone(523, 0.35, "sine", 0.035, 0.18);
   }
 
-  function publishBattleResult() {
+  function publishBattleResult(resultAction = "confirm") {
     if (!EMBEDDED || state.mode !== "result" || state.resultPublished) return false;
     state.resultPublished = true;
     const payload = {
       sessionId: EMBED_CONFIG.sessionId || "",
       battleId: EMBED_CONFIG.battleId || "",
+      resultAction: resultAction === "next" ? "next" : "confirm",
       win: state.result === TEAM_PLAYER,
       winner: state.result,
       rewards: (state.resultSnapshot?.rewards||state.resultRewards||[]).map(item=>({...item})),
@@ -8321,7 +8322,7 @@ function legacyReactionEffects(combat,grantLegacyStatus){
     return true;
   }
 
-  window.__HV_BATTLE_RESULT_API=Object.freeze({embedded:()=>EMBEDDED,sessionId:()=>EMBED_CONFIG.sessionId||'',publish:()=>{try{return publishBattleResult();}catch(error){console.error('Không thể gửi kết quả trận Hồn Việt.',error);return false;}},continue:()=>{try{return continueFromBattleResult();}catch(error){console.error('Không thể tiếp tục sau kết quả trận Hồn Việt.',error);return false;}}});
+  window.__HV_BATTLE_RESULT_API=Object.freeze({embedded:()=>EMBEDDED,sessionId:()=>EMBED_CONFIG.sessionId||'',publish:(action="confirm")=>{try{return publishBattleResult(action);}catch(error){console.error('Không thể gửi kết quả trận Hồn Việt.',error);return false;}},continue:()=>{try{return continueFromBattleResult();}catch(error){console.error('Không thể tiếp tục sau kết quả trận Hồn Việt.',error);return false;}}});
   if(dom.supportCallButton)dom.supportCallButton.addEventListener('click',useSupportCall);
 
   function toggleAuto() {

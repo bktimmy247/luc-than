@@ -62,7 +62,7 @@ Helpers, asset builders and lane-only stubs outside the build chain are excluded
 | 46 | `battle-audio-lifecycle-v1.mjs` | index | HTML patch | 560 | - | no | yes | easy |
 | 47 | `battle-phase1-trace-v1.mjs` | battle | CSS/head | 542 | - | no | yes | medium |
 | 48 | `splus-runtime-v1.mjs` | battle | CSS/head | 8974 | - | no | yes | hard |
-| 49 | `campaign-reference-flow-v1.mjs` | index/battle | HTML patch | 1927 | đang tới nhiệm vụ kế tiếp.<br>đang tới nhiệm vụ kế tiếp. | no | - | medium |
+| 49 | `campaign-reference-flow-v1.mjs` | index/battle | HTML patch | 1927 | **FOLDED S6-deeper-2** | no | - | medium |
 | 50 | `campaign-fixed-slots-v1.mjs` | index | HTML patch | 485 | - | no | - | easy |
 | 51 | `account-gear-v1.mjs` | index | CSS+JS (head/body) | 922 | </head> | no | yes | hard |
 | 52 | `tower-runtime-v1.mjs` | index | CSS+JS (head/body) | 367 | </head> | no | yes | easy |
@@ -1008,3 +1008,44 @@ unchanged, main untouched.
   in the documented 19-item baseline fail list (`C:\lt\pr487-vs-main-fails.txt`); **0 NEW failures**.
 - Progress: **62/179**. `campaign-reference-flow-v1.mjs` remains the last live owner in the
   show()-rewriter cluster; not yet attempted this session.
+
+## 2026-12-08 — S6-deeper-2: folded `campaign-reference-flow-v1` — upstream cluster now empty (63/179)
+
+- Folded the last live owner in the show()-rewriter cluster. All 4 edits applied in-place:
+  (1) `index.html` partial-squad guard `if(fill && !out.length)`; (2) `startChapter`'s
+  `runBattle` callback gets `resultAction` param, "next"-gated continue/navTo, "đã mở" toast copy,
+  `autoContinue:resultAction==="next"`; (3) the top-level `consumeBattleReturn` mobile-fallback
+  bridge gets the identical `payload.resultAction`-gated branch; (4) `battle.html`
+  `publishBattleResult(resultAction)`, `resultAction` field on the published payload,
+  `__HV_BATTLE_RESULT_API.publish(action)`.
+  The owner's 4th edit originally targeted the `api?.publish?.()` call inside
+  `qa-result-actions-v4`'s generated bridge, but that text no longer exists verbatim at the
+  owner's old chain position — `m0-p0-runtime-repair-v1.mjs` (still live, runs earlier) now REPLACES
+  both `qa-result-actions-v2`/`v4` bridges with its own `m0-p0-result-action-owner-v1` script and
+  calls `api?.publish?.()` there instead. Folded that 4th edit directly into
+  `m0-p0-runtime-repair-v1.mjs`'s own template (`api?.publish?.(action)`) rather than trying to
+  patch dead text — this is the correct fold target since it's the function call that actually
+  reaches dist today.
+- Consumer fixture migrated in the same commit: `tests/transaction-command-audit.test.mjs` reads
+  `src/domain/transaction/command-audit.mjs`'s `L03A_COMMAND_INVENTORY` sourceMarkers for
+  `campaign.start`, which asserted the literal `endChapter({referenceLoop:true,autoContinue:true})`.
+  Updated to `endChapter({referenceLoop:true,autoContinue:resultAction==="next"})` to match the new
+  source text; test passes standalone and in the full suite.
+- Verify: `rm dist; node scripts/build-static.mjs` → first attempt showed index.html NOT
+  byte-identical (added a now-unused `resultAction` function param that the real owner's edit never
+  added — payload.resultAction is read from the outer closure, not passed as a param); reverted that
+  extra param, rebuilt → `dist/index.html` AND `dist/battle.html` byte-identical to pre-fold baseline
+  (sha256 verified, same file count). `npm run test:guardrails` 38/38. Full `npm test`: 18 failing
+  names (1 fewer than the prior run's 19 — `Đình Lôi binds all fourteen authored asset layers` did
+  not fail this time, not a regression) all ASCII-normalize-matching the 19-item baseline
+  (`C:\lt\pr487-vs-main-fails.txt`), plus 1 confirmed Windows temp-dir `EPERM` flake
+  (`tests/loading-lossless.test.mjs`, `rmSync` on a Temp dir another process briefly held) explicitly
+  allowed by the task's gate. **0 NEW failures.**
+- Progress: **63/179**. The 4-owner upstream show()-rewriter cluster
+  (`runtime-result-actions-v5`, `luc-anh-runtime-patch`, `qa-full-access-v1`,
+  `campaign-reference-flow-v1`) is now FULLY FOLDED — 0 remaining live owners. Next candidate:
+  re-attempt the `result-screen-contract-v1` → `battle-settlement-consistency-v1` →
+  `campaign-chapter-settlement-v1` trio now that `show()`'s upstream rewrite chain has stabilized
+  (per the original S6-coupled-24 closure note, this was the blocking prerequisite). Also worth a
+  quick re-check of `ios-audio-unlock-patch.mjs` (inventory row 258 already notes it becomes
+  foldable once `luc-anh-runtime-patch` is inline, which is now true).
