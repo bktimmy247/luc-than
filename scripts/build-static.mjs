@@ -538,8 +538,18 @@ const { installBattleDefeatExit } = await import('./battle-defeat-exit-v1.mjs');
 installBattleDefeatExit(root);
 const { installBattleEnemyCellCleanup } = await import('./battle-enemy-cell-cleanup-v1.mjs');
 await installBattleEnemyCellCleanup(root);
-const { installRosterEnemiesSize } = await import('./roster-enemies-size-v1.mjs');
-await installRosterEnemiesSize(root);
+// S6-fold: roster-enemies-size-v1.mjs folded. patchRosterBattle (drawGeneratedHero replace +
+// serialized ROSTER_POSE_REGISTRATION + drawUnit normalize + hunt inferencer) pre-applied to source
+// battle.html; host game-logic edits (roster-enemies.mjs domain embed + gameRosterEnemy before
+// makeCombatant, sourceHeroId/progression/huntForm/level/stars rosterEnemy guards, enemy-slot
+// identity) pre-applied to source index.html; scene edits (enemies encounter.map gameRosterEnemy,
+// dedup filter removal, preparationSpriteFor Object.assign(spriteSpecs), drawCampaignFarm ambient
+// monsters, ctx.drawImage monster) pre-applied into the afk-chest-runtime-v1 body fragment (where
+// campaign-scene lives). Pose registrations serialized from assets/battle-runtime/embedded-{05..10}.
+// Owner KEPT UNCHANGED + unimported (generated-hero-stature executes patchRosterBattle).
+// Drift rule: embedded-{05..10}.webp pixel change -> regenerate registrations + specs;
+// roster-enemies.mjs change -> re-embed domain. Requires hunt-runtime (278,135) + retina (126,136)
+// + battle-mobile-pressure (482,137) folded first. Roster-unblock step 4.
 // S6-coupled: battle-living-targets-v1 folded into source battle.html (3q group). No test refs; owner deleted.
 // S6-fold: battle-settlement-consistency-v1.mjs (trio 2/3) folded. All anchors source-resident:
 // the claimReady..go main-quest runtime slice (prepareBattleSettlement/applyBattleSettlement/

@@ -945,12 +945,9 @@ function preparationEnemies() {
   const encounter = DATA.encounters[sceneState.checkpoint?.battleId];
   if (!Array.isArray(encounter)) return [];
   const seen = new Set();
-  const enemies = encounter.map(enemy => ({ ...enemy, stats: { ...enemy.stats },
+  const enemies = encounter.map((enemy,index) => gameRosterEnemy(enemy)).map(enemy => ({ ...enemy, stats: { ...enemy.stats },
     id: enemy.sourceHeroId || enemy.heroId || enemy.id, row: enemy.row || 'front',
-    archetype: inferArchetype(enemy), enemy: true })).filter(enemy => {
-      if (seen.has(enemy.id)) return false;
-      seen.add(enemy.id); return true;
-    }).slice(0, 6);
+    archetype: inferArchetype(enemy), enemy: true })).slice(0, 6);
   assignFormationSlots(enemies, 'foe');
   return enemies.sort((a, b) => a.slot - b.slot);
 }
@@ -1002,6 +999,7 @@ const spriteSpecs = {
 // Filled by the build from the final authored descriptors. Each page preserves
 // complete source cells; only current/next pages and one small idle are leased.
 const preparationIdlePacks = {};
+Object.assign(spriteSpecs,{"lac_yen":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"cung_thu_tre":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"co_dao_ganh_hoi":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"phong_tu":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"thuy_nuong_roi_nuoc":{"src":"assets/battle-runtime/embedded-10.webp","frames":1,"cols":4,"cellW":384,"cellH":455,"ms":1000,"pivot":192,"foot":455,"body":411},"hong_lien_dao_nuong":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"thach_quyen":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"to_diep":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332}});
 function preparationSpriteFor(pick, time) {
   const base = spriteSpecs[campaignActorArtId(pick.id)], pack = preparationIdlePacks[campaignActorArtId(pick.id)];
   if (!base || !pack) return { spec: base };
@@ -1306,6 +1304,9 @@ function drawCampaignBasicVfx(ctx,actor,farm,w,h,size) {
   ctx.save();ctx.translate(x,y);ctx.scale(pose.facing,1);
   ctx.drawImage(image,frame%spec.cols*(spec.strideW||spec.cellW)+(spec.pad||0),Math.floor(frame/spec.cols)*(spec.strideH||spec.cellH)+(spec.pad||0),spec.cellW,spec.cellH,-spec.pivot*scale,-spec.foot*scale,spec.cellW*scale,spec.cellH*scale);ctx.restore();
 }
+
+// Ambient enemies use the same roster bodies as formation/combat.
+CAMPAIGN_CHAPTER_WORLDS.forEach((world,index)=>{const id=['lac_yen','co_dao_ganh_hoi','thuy_nuong_roi_nuoc','hong_lien_dao_nuong','to_diep','cung_thu_tre'][index],spec=spriteSpecs[id];world.monster={...spec,heroId:id,width:spec.cellW,height:spec.cellH,motion:'step'};});
 function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
   if (!farm) return;
   const map=campaignMapView(w,h,farm.center);
@@ -1326,7 +1327,7 @@ function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
       ctx.save();ctx.globalAlpha=mob.alpha;
       ctx.fillStyle='#14231644';ctx.beginPath();ctx.ellipse(p.x,p.y,size*.36,size*.075,0,0,Math.PI*2);ctx.fill();
       ctx.translate(p.x,p.y-hop);ctx.scale((farm.direction.x<0?-1:1)*(1+pulse),Math.max(.1,mob.alpha)*(1-pulse));
-      ctx.drawImage(image,-monster.pivot*scale,-monster.foot*scale,monster.width*scale,monster.height*scale);ctx.restore();
+      ctx.drawImage(image,0,0,monster.cellW,monster.cellH,-monster.pivot*scale,-monster.foot*scale,monster.width*scale,monster.height*scale);ctx.restore();
       if(mob.hp>0&&age>650){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#302d26';ctx.fillRect(p.x-size*.34,p.y-size-6,size*.68,3);ctx.fillStyle='#cb6845';ctx.fillRect(p.x-size*.34,p.y-size-6,size*.68*mob.hp,3);ctx.restore();}
     }
     return;

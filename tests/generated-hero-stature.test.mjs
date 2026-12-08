@@ -142,6 +142,16 @@ test('the actual procedural skeleton matches stature and ground after any author
   // painter, while retaining its real head and shoe geometry below.
   drawUnit = drawUnit.replace(/    const identityScale = [^;]+;/,
     '    const identityScale = viewportScale * battleHeroVisualScale(unit);');
+  // Post roster-enemies fold (138): source drawUnit already carries the roster hunt-inferencer
+  // guard. Restore the pre-guard dispatch so patchRosterBattle re-applies it; the stature
+  // assertions and the guard semantics are unchanged.
+  drawUnit = drawUnit.replace('if (unit && (!unit.sourceId || unit.huntForm || (typeof honVietInferHuntForm === "function" && honVietInferHuntForm(unit))) && typeof honVietDrawHuntUnit === "function") {',
+    'if (unit && typeof honVietDrawHuntUnit === "function") {');
+  // Post roster-enemies fold (138): source drawUnit already carries the roster procedural-scale
+  // normalize. Restore the pre-normalize strokeStyle anchor so patchRosterBattle re-applies it
+  // without duplicating proceduralScale; stature assertions unchanged.
+  drawUnit = drawUnit.replace('    // The final body fallback uses the shared skeleton\'s skull-to-sole height.\n    // Translate in source units after scaling so its +0.5 sole lands at zero.\n    const proceduralScale=BATTLE_HERO_BODY_HEIGHT/PROCEDURAL_HERO_BODY.height/battleHeroVisualScale(unit);\n    context.scale(proceduralScale,proceduralScale);\n    context.translate(0,-PROCEDURAL_HERO_BODY.footOffsetY);\n    context.strokeStyle = "#2b2520";',
+    '    context.strokeStyle = "#2b2520";');
   const unrelated = `function otherPainter(context) {
     context.strokeStyle = "#2b2520";
     return context.strokeStyle;

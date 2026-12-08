@@ -9762,83 +9762,32 @@ window.__HV_BACH_DIEN_QA={
     context.restore(); return true;
   }
 
-  function drawGeneratedHero(context, unit, time, progress) {
-    const sameAppearanceBefore = units.some((candidate) =>
-      candidate !== unit && candidate.team === unit.team && candidate.archetype === unit.archetype && candidate.slot < unit.slot
-    );
-    const poseAtlas = sameAppearanceBefore ? null : POSE_ATLASES[unit.archetype];
-    const usePoseAtlas = Boolean(poseAtlas?.complete && poseAtlas.naturalWidth > 1);
-    const atlas = usePoseAtlas ? poseAtlas : HERO_ATLASES[unit.team];
-    if (!atlas?.complete || atlas.naturalWidth < 1) return false;
-
-    let cellWidth;
-    let cellHeight;
-    let sourceX;
-    let sourceY;
-    let drawWidth;
-    let drawHeight;
-    let releaseBlend = 0;
-    if (usePoseAtlas) {
-      cellWidth = atlas.naturalWidth / 4;
-      cellHeight = atlas.naturalHeight / 2;
-      const poseColumn = unit.state === "run"
-        ? 1
-        : unit.state === "attack"
-          ? 2
-          : 0;
-      sourceX = poseColumn * cellWidth;
-      sourceY = (unit.team === TEAM_PLAYER ? 0 : 1) * cellHeight;
-      releaseBlend = unit.state === "attack" ? Core.clamp((progress - 0.4) / 0.14, 0, 1) : 0;
-      drawHeight = 232;
-      drawWidth = drawHeight * (cellWidth / cellHeight);
-    } else {
-      cellWidth = atlas.naturalWidth / 3;
-      cellHeight = atlas.naturalHeight / 2;
-      sourceX = (unit.slot % 3) * cellWidth;
-      sourceY = Math.floor(unit.slot / 3) * cellHeight;
-      drawWidth = 214;
-      drawHeight = 214;
-    }
-    const drawX = -drawWidth / 2;
-    const drawY = -drawHeight + 5;
-    const breath = unit.state === "idle" && !REDUCED_MOTION
-      ? 1 + Math.sin(time * 0.0032 + unit.phase) * 0.012
-      : 1;
-    const stride = unit.state === "run" && !REDUCED_MOTION
-      ? Math.sin((time - unit.stateStarted) * 0.025) * 0.035
-      : 0;
-    const strike = unit.state === "attack" ? Math.sin(progress * Math.PI) : 0;
-
-    context.save();
-    context.scale(1 - stride + strike * 0.055, breath + stride - strike * 0.025);
-    context.shadowColor = unit.team === TEAM_PLAYER ? "rgba(245,203,103,.44)" : "rgba(233,75,58,.42)";
-    context.shadowBlur = 8 + strike * 16;
-
-    if (strike > 0.18 && !REDUCED_MOTION) {
-      context.save();
-      context.globalAlpha = 0.16 * strike;
-      context.translate(unit.team === TEAM_PLAYER ? -22 * strike : 22 * strike, 0);
-      const ghostSourceX = releaseBlend > 0.5 ? 3 * cellWidth : sourceX;
-      context.drawImage(atlas, ghostSourceX, sourceY, cellWidth, cellHeight, drawX, drawY, drawWidth, drawHeight);
-      context.restore();
-    }
-
-    if (usePoseAtlas && releaseBlend > 0) {
-      context.globalAlpha = 1 - releaseBlend;
-      context.drawImage(atlas, sourceX, sourceY, cellWidth, cellHeight, drawX, drawY, drawWidth, drawHeight);
-      context.globalAlpha = releaseBlend;
-      context.drawImage(atlas, 3 * cellWidth, sourceY, cellWidth, cellHeight, drawX, drawY, drawWidth, drawHeight);
-      context.globalAlpha = 1;
-    } else {
-      context.drawImage(atlas, sourceX, sourceY, cellWidth, cellHeight, drawX, drawY, drawWidth, drawHeight);
-    }
-    context.restore();
+  /* HV_ROSTER_ENEMIES_SIZE_V1 */
+  const ROSTER_POSE_REGISTRATION={"guardian":{"cellW":384,"cellH":512,"poses":[{"body":403,"foot":441},{"body":339,"foot":433},{"body":307,"foot":412},{"body":325,"foot":432}]},"ranger":{"cellW":384,"cellH":512,"poses":[{"body":403,"foot":461},{"body":357,"foot":448},{"body":409,"foot":460},{"body":395,"foot":461}]},"healer":{"cellW":384,"cellH":512,"poses":[{"body":438,"foot":477},{"body":395,"foot":479},{"body":453,"foot":480},{"body":368,"foot":478}]},"striker":{"cellW":443.5,"cellH":443.5,"poses":[{"body":389,"foot":412},{"body":329,"foot":398},{"body":316,"foot":410},{"body":305,"foot":404}]},"duelist":{"cellW":443.5,"cellH":443.5,"poses":[{"body":332,"foot":376},{"body":307,"foot":377},{"body":371,"foot":386},{"body":289,"foot":380}]},"mystic":{"cellW":384,"cellH":512,"poses":[{"body":411,"foot":455},{"body":354,"foot":443},{"body":423,"foot":444},{"body":330,"foot":443}]}};
+  function drawGeneratedHero(context,unit,time,progress){
+    // Always use our roster row. Slot, side and duplicate role do not change identity.
+    const image=POSE_ATLASES[unit.archetype],pack=ROSTER_POSE_REGISTRATION[unit.archetype];
+    if(!pack||!image?.complete||image.naturalWidth<1)return false;
+    const column=unit.state==='run'?1:unit.state==='attack'?2:0;
+    const release=unit.state==='attack'?Core.clamp((progress-.4)/.14,0,1):0;
+    // Keep the idle body's source-pixel density for the whole action. A crouch
+    // or extended weapon changes the silhouette, not the actor's stature.
+    // The outer owner may already have scaled an unavailable authored hero.
+    // This painter supplies its own body reference; retain only viewport/depth.
+    const scale=BATTLE_HERO_BODY_HEIGHT/(pack.poses[0].body*battleHeroVisualScale(unit));
+    const paint=(col,alpha)=>{if(alpha<=0)return;const pose=pack.poses[col];
+      context.save();context.globalAlpha*=alpha;
+      context.drawImage(image,col*pack.cellW,0,pack.cellW,pose.foot,-pack.cellW*scale/2,-pose.foot*scale,pack.cellW*scale,pose.foot*scale);
+      context.restore();};
+    if(release>0){paint(column,1-release);paint(3,release);}else paint(column,1);
     return true;
   }
 
+
+
   function drawUnit(context, unit, time) {
     /*hv-hunt-draw*/
-    if (unit && typeof honVietDrawHuntUnit === "function") {
+    if (unit && (!unit.sourceId || unit.huntForm || (typeof honVietInferHuntForm === "function" && honVietInferHuntForm(unit))) && typeof honVietDrawHuntUnit === "function") {
       const huntForm = unit.huntForm || (typeof honVietInferHuntForm === "function" ? honVietInferHuntForm(unit) : null);
       if (huntForm) {
         unit.huntForm = huntForm;
@@ -9944,6 +9893,11 @@ window.__HV_BACH_DIEN_QA={
       return;
     }
 
+    // The final body fallback uses the shared skeleton's skull-to-sole height.
+    // Translate in source units after scaling so its +0.5 sole lands at zero.
+    const proceduralScale=BATTLE_HERO_BODY_HEIGHT/PROCEDURAL_HERO_BODY.height/battleHeroVisualScale(unit);
+    context.scale(proceduralScale,proceduralScale);
+    context.translate(0,-PROCEDURAL_HERO_BODY.footOffsetY);
     context.strokeStyle = "#2b2520";
     context.lineWidth = 10;
     context.lineCap = "round";

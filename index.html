@@ -3576,8 +3576,27 @@ function inferArchetype(def){
   if(kind==='aoe'||kind==='fear'||kind==='mark'||/diện rộng|khống chế|gieo sợ/.test(role)) return 'mystic';
   return 'striker';
 }
-function makeCombatant(def, side, isHero){ const st=def.stats;
-  return { uid:++uid, id:def.id, sourceHeroId:def.sourceHeroId||def.heroId||def.id, name:def.name, col:def.col||"#9aa", side, isHero, row:def.row||"front", archetype:inferArchetype(def), he:(def.he||((DATA.heroes[def.sourceHeroId||def.heroId||def.id]&&DATA.heroes[def.sourceHeroId||def.heroId||def.id].he)||'vo')),
+
+/* HV_ROSTER_ENEMIES_V1 */
+// Encounter stats own difficulty; roster definitions own identity and skills.
+function rosterEnemy(def, roster, seed = '') {
+  const ids = Object.keys(roster || {});
+  if (!def || !ids.length) return def;
+  const source = def.sourceHeroId || def.heroId || def.id;
+  if (roster[source]) return def;
+  let hash = 0;
+  for (const char of String(seed || def.id || def.name || 'enemy')) hash = (Math.imul(hash, 31) + char.charCodeAt(0)) >>> 0;
+  const heroId = ids[hash % ids.length], hero = roster[heroId];
+  return { ...def, sourceHeroId: heroId, heroId, name: 'Tàn Ảnh · ' + hero.name,
+    col: hero.col, he: hero.he, archetype: hero.archetype, role: hero.role,
+    skill: hero.skill, ultimate: hero.ultimate, stats: { ...def.stats },
+    huntForm: null, huntScale: 1, rosterEnemy: true };
+}
+
+const HV_STORY_BOSS_RE=/Sơn Tặc Đầu Đảng|Hộ Pháp Ba Đầu|Thủy Trại Chúa|Cua Hoàng Đế|Hương Chủ|Giám Đốc Máy Ấp Mơ|Thiên Ảnh|Khaos|Người Gác Mộng/;
+function gameRosterEnemy(def,seed){if(def&&def.id==='huntboss'&&def.huntForm)return def;/* boss cốt truyện có animation clip giữ hình riêng (owner 10/11) */if(def&&HV_STORY_BOSS_RE.test(String(def.name||'')))return {...def,huntForm:'story_boss'};/* boss Săn Boss giữ hình riêng (owner 09/11) */return rosterEnemy(def,Object.fromEntries(OFFICIAL_ROSTER_12_IDS.filter(id=>DATA.heroes[id]).map(id=>[id,DATA.heroes[id]])),seed);}
+function makeCombatant(def, side, isHero){ if(side==='foe')def=gameRosterEnemy(def); const st=def.stats;
+  return { uid:++uid, id:def.id, sourceHeroId:def.sourceHeroId||def.heroId||def.id, rosterEnemy:!!def.rosterEnemy, name:def.name, col:def.col||"#9aa", side, isHero, row:def.row||"front", archetype:inferArchetype(def), he:(def.he||((DATA.heroes[def.sourceHeroId||def.heroId||def.id]&&DATA.heroes[def.sourceHeroId||def.heroId||def.id].he)||'vo')),
     hpMax:st.hp, hp:st.hp, mpMax:st.mp||0, mp:isHero?Math.round((st.mp||0)*0.5):0,
     atk:st.atk, def:st.def, spd:st.spd, baseSpd:st.spd, khangHe:Number(st.khangHe)||0, satHe:Number(st.satHe)||0,
     boQuaKhang:Number(st.boQuaKhang)||0, stChuan:Number(st.stChuan)||0, boQuaNe:Number(st.boQuaNe)||0,
@@ -6540,11 +6559,11 @@ requestAnimationFrame(renderLoop);
       accent: team === "player" ? "#e2bd68" : "#ed806b",
       skin: team === "player" ? "#c77f57" : "#9d614d",
       hair: team === "player" ? "#1f1a17" : "#171313",
-      level: combatant.lv||heroLevel(sourceId)||1,
-      stars: combatant.stars||heroStars(sourceId)||1,
+      level: combatant.lv||(combatant.rosterEnemy?1:heroLevel(sourceId))||1,
+      stars: combatant.stars||(combatant.rosterEnemy?1:heroStars(sourceId))||1,
       rarity: combatRarityValue(definition.rarity),
-      progression: heroBattleProgression(sourceId),
-      huntForm: combatant.huntForm || null,
+      progression: team === "enemy" && combatant.rosterEnemy ? null : heroBattleProgression(sourceId),
+      huntForm: combatant.rosterEnemy ? null : (combatant.huntForm || null),
       huntScale: Number(combatant.huntScale) || 1,
       ...mapSkill({...combatant,skill:combatant.skill||definition.skill||null,ultimate:combatant.ultimate||definition.ultimate||null})
     };
@@ -6560,7 +6579,8 @@ requestAnimationFrame(renderLoop);
       }))
       .sort((a, b) => a.slot - b.slot);
     for (const entry of ordered) {
-      const identity = safeText(entry.unit?.sourceHeroId || entry.unit?.heroId || entry.unit?.id, entry.unit?.uid);
+      /* HV_ENEMY_SLOT_IDENTITY_V1 */
+      const identity = team === "enemy" ? `enemy-slot:${entry.slot}` : safeText(entry.unit?.sourceHeroId || entry.unit?.heroId || entry.unit?.id, entry.unit?.uid);
       if (seen.has(identity)) continue;
       seen.add(identity);
       prepared.push(normalizeCombatant(entry.unit, team, entry.slot));
