@@ -1917,28 +1917,3 @@ Branch `s6/core-chain` @ `a7771053` (pushed). main @ 26c4deaf UNTOUCHED; PR #512
 
 ### Environment notes
 - No guardrails hangs this pass. npm test baseline: 18 names + loading-lossless EPERM flake (gate3 excludes); 0 NEW real on all three folds.
-
-
----
-
-## S6 core-chain pass 5 (2026-12-08 ~19:55 GMT+7) — linh-dong-timing-main-v1 folded (131/179)
-
-Branch `s6/core-chain` @ `570f25a4` (pushed). main @ 26c4deaf UNTOUCHED; PR #512 draft stays.
-
-### Commit this pass (FULL-gated: build OK; dist byte-identical 3397/3397 sha256 vs main worktree; guardrails x2 38/38; npm test subset of 19-name baseline, 0 NEW; mojibake no increase)
-1. `570f25a4` — linh-dong-timing-main-v1 source fold (131/179): legacy TKT-0139 removal + canonical runtime + ~25 battle edits -> source battle.html; 3 identity edits -> source index.html; post-</html> linh-dong-index-qa append (592 B) -> fragment installed via NEW installFoldedFragment at:'end' EOF mode (scripts/folded-index-blocks.mjs); static-fingerprint.json -> committed source asset assets/characters/linh-dong/ (generic recursive asset copy ships it). Router `fold-ld-timing-source.mjs`. Owner kept (11 tests read it).
-
-### CRITICAL fold rule learned (first build FAILED, caught by byte gate chain)
-- ld-timing's OPTIONAL_PATCHES (impact SFX suppression / authored idle motion / authored attack baseline) MUST be force-skipped in the source fold. In the real chain at 396 those regions were already transformed by earlier in-chain owners, so ld-timing skipped them there; applying them to source broke runtime-mobile-render-sfx's THROWING anchor at build-static:115. Reverted battle.html, router force-skips optionals, re-gated green.
-- General rule for roster hero folds: an owner's anchor may expect a shape produced by a STILL-IN-CHAIN earlier owner. Source folds must reproduce the owner's actual at-position behavior (skip what it skipped), not blindly apply every edit whose anchor happens to exist in source.
-
-### Producer chain facts (audited for next pass)
-- runtime-mobile-render-sfx-v1 (chain 115, STILL IN CHAIN, replace() THROWS on missing anchor): idleBob 'REDUCED_MOTION ? 0 :' -> '|| isLucAnh(unit) || isLinhDong(unit)'; replaces the shared impact tone line with a comment; injects hon-viet-supplied-sfx head script (audio-sfx-runtime.js).
-- owner-refresh-20261018: buildOwnerRefreshAssets at 50; installOwnerRefresh (battle/index patch) at 584 LATE — adds isThayMoAuthored to idleBob ('REDUCED_MOTION ||' prefix) + rotate regex AFTER all hero scripts.
-- rotate line final: '!isThayMoAuthored && !isOngPho && !isLucAnh && !isLinhDong && !isBachDien' — isLucAnh/isLinhDong inserted by pre-396 owners (identify next pass), isThayMoAuthored by owner-refresh 584.
-
-### NEXT: bach-dien-canvas-runtime-v1 (chain 397) — dry-run FAILS on source
-- Required anchors expect post-mobile-render shapes: idleBob '|| isLucAnh || isLinhDong', rotate '!isOngPho && !isLucAnh && !isLinhDong'. Source (correctly) still has bare shapes because mobile-render/rotate-producers are in-chain.
-- Fold path options: (a) fold runtime-mobile-render-sfx-v1 + the rotate isLucAnh/isLinhDong producer FIRST (chain order 115 < 397), then bd-canvas anchors match source; (b) adapt bd-canvas anchors to source shapes ONLY with proof the later in-chain producers yield identical final bytes (harder; mobile-render throws).
-- bd-canvas router prepped: `fold-bd-canvas-source.mjs` (battle-only + fingerprint asset copy; JSON import + alpha-scale URL retargets verified). Its runtime literal drift rules: bach-dien-presentation.mjs, bach-dien-impact-owner.mjs, assets/characters/bach-dien/runtime-meta.json, src/runtime/bach-dien-alpha-scale.json.
-- Then bach-dien-runtime-v6 (401), ky-van (521), tieu-phong (523), tich-dao (526), hong-thuong (527), co-nuong (562, OFFICIAL_ROSTER_12_IDS), be-an (569).
