@@ -1,0 +1,207 @@
+<style id="hv-afk-chest-style">body.hv-campaign-active{overflow:hidden!important;background:#182b2c!important;filter:none!important;height:100dvh!important}
+body.hv-campaign-active>.wrap{visibility:hidden!important}
+body.hv-campaign-active #toast{z-index:100001}
+#hvCampaignScene{--cs-ink:#263e38;--cs-muted:#69766b;--cs-gold:#c18a39;box-sizing:border-box;position:fixed;inset:0;z-index:100000;margin:auto;width:min(100vw,620px);height:100dvh;color:var(--cs-ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f4eddb;box-shadow:0 0 100px #081714aa;isolation:isolate}
+#hvCampaignScene *,#hvCampaignScene *:before,#hvCampaignScene *:after{box-sizing:border-box}
+#hvCampaignScene [hidden],#hvCampaignScene[hidden]{display:none!important}
+#hvCampaignScene button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#hvCampaignScene button:focus-visible{outline:3px solid #1b766d;outline-offset:3px}
+#hvCampaignScene button:disabled{opacity:.48;cursor:default;filter:saturate(.3)}
+#hvCampaignScene img{object-fit:contain}
+#hvCampaignScene h1,#hvCampaignScene h2,#hvCampaignScene h3,#hvCampaignScene p{margin:0}
+#hvCampaignScene .cs-home{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#hvCampaignScene .cs-header{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:9px;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:linear-gradient(110deg,#f4e9cc,#e3ece1);border-bottom:1px solid #b9c5ad;position:relative;z-index:2}
+#hvCampaignScene .cs-avatar{width:48px;height:54px;border:1px solid #b58b48;border-radius:12px;background:#dfc48c}
+#hvCampaignScene .cs-eyebrow{display:block;color:#8a6736;font-size:9px;letter-spacing:.13em;font-weight:800;line-height:1.5}
+#hvCampaignScene .cs-leader{display:block;font-size:15px;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hvCampaignScene .cs-header small{font-size:10px;color:#65715e}
+#hvCampaignScene .cs-header strong{color:#986426;font-size:12px}
+#hvCampaignScene .cs-wallet{display:grid;gap:3px;min-width:71px}
+#hvCampaignScene .cs-wallet span{display:flex;align-items:center;gap:5px;font-size:10px;background:#64766112;padding:1px 6px;border-radius:5px}
+#hvCampaignScene .cs-wallet img{width:17px;height:17px}
+#hvCampaignScene .cs-scroll{overflow:hidden;min-height:0;overscroll-behavior:contain;scrollbar-width:thin;display:flex;flex-direction:column}
+#hvCampaignScene .cs-landscape{position:relative;flex:1 1 auto;min-height:52dvh;height:auto;background:#c9d8bd var(--cs-world-map,url('assets/ui/campaign/campaign-map-v3.webp')) var(--cs-map-position,center)/var(--cs-map-size,cover) no-repeat;overflow:hidden}
+#hvCampaignScene .cs-route{position:relative;z-index:1;text-align:center;padding:16px 15px 0;text-shadow:0 1px 6px #fff7dc}
+#hvCampaignScene .cs-route h1{font:700 clamp(19px,4.5vw,25px)/1.2 Georgia,"Times New Roman",serif;margin:4px 0 13px;color:#284e40}
+#hvCampaignScene .cs-milestones{display:flex;justify-content:center;gap:0;margin:0 auto;padding:0;list-style:none;max-width:360px}
+#hvCampaignScene .cs-milestones li{flex:1;position:relative;display:grid;justify-items:center;gap:4px;color:#526753;font-size:10px}
+#hvCampaignScene .cs-milestones li:before{content:"";position:absolute;left:-50%;right:50%;top:13px;height:1px;background:#76866477}
+#hvCampaignScene .cs-milestones li:first-child:before{display:none}
+#hvCampaignScene .cs-milestones span{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#e7e9d8;border:1px solid #91a487;position:relative;z-index:1;font-size:11px;font-weight:800}
+#hvCampaignScene .cs-milestones small{font-size:9px;font-weight:600}
+#hvCampaignScene .cs-milestones [aria-current] span{background:#e9c572;border-color:#a2722c;color:#613f1c;box-shadow:0 0 0 3px #f5e1a385}
+#hvCampaignScene .cs-milestones .is-complete span{background:#416f58;color:#fff8df;border-color:#416f58}
+#hvCampaignScene .cs-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#hvCampaignScene .cs-field-caption{position:absolute;bottom:12px;left:17px;right:17px;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:#334f3d;text-shadow:0 1px 3px #fff9df,0 0 7px #fff9df}
+#hvCampaignScene .cs-live-dot{width:6px;height:6px;display:block;border-radius:50%;background:#4c8761;box-shadow:0 0 0 3px #5f8a5220}
+#hvCampaignScene .cs-field-caption button{margin-left:auto;padding:7px 10px;border-radius:6px;border:1px solid #9fa681;background:#f8f1dcdd;color:#435c46;font-size:10px}
+#hvCampaignScene .cs-content{padding:0 15px 8px;background:linear-gradient(#eee5cc,#f5efdf)}
+#hvCampaignScene .cs-chest{padding:14px;border:1px solid #c3b28a;border-radius:13px;background:linear-gradient(135deg,#fff9e9,#eee4ca);box-shadow:0 5px 16px #5e5a3520;position:relative}
+#hvCampaignScene .cs-chest-heading{display:grid;grid-template-columns:47px minmax(0,1fr) auto;gap:10px;align-items:center}
+#hvCampaignScene .cs-chest-heading>img{width:47px;height:48px}
+#hvCampaignScene .cs-chest h2{font:700 18px Georgia,"Times New Roman",serif;margin:2px 0 4px}
+#hvCampaignScene .cs-chest-heading p{font-size:10px;color:var(--cs-muted)}
+#hvCampaignScene .cs-cap{display:grid;gap:2px;justify-items:center;padding:7px 9px;color:#825e28;border-left:1px solid #ccb78e;font-size:13px;font-weight:700;white-space:nowrap}
+#hvCampaignScene .cs-cap small{font-size:9px;font-weight:400}
+#hvCampaignScene .cs-time{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;font-size:10px;color:#8b866e}
+#hvCampaignScene .cs-time time{font-variant-numeric:tabular-nums;font-size:15px;font-weight:700;letter-spacing:.08em;color:#50684d}
+#hvCampaignScene progress{display:block;width:100%;height:6px;border:0;border-radius:9px;overflow:hidden;margin:5px 0 13px;background:#dcd9bf;accent-color:#62865c}
+#hvCampaignScene progress::-webkit-progress-bar{background:#dcd9bf;border-radius:9px}
+#hvCampaignScene progress::-webkit-progress-value{background:linear-gradient(90deg,#6c9469,#c6a55a);border-radius:9px}
+#hvCampaignScene .cs-rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#hvCampaignScene .cs-rewards>div{display:grid;grid-template-columns:26px 1fr;gap:1px 5px;align-items:center;padding:7px 8px;border-radius:8px;border:1px solid #cabf984d;background:#fff9e980}
+#hvCampaignScene .cs-rewards img{width:26px;height:30px;grid-row:1/3}
+#hvCampaignScene .cs-rewards b{font-size:13px;font-variant-numeric:tabular-nums;color:#8c642e}
+#hvCampaignScene .cs-rewards small{font-size:9px;color:#797d66;white-space:nowrap}
+#hvCampaignScene .cs-primary,#hvCampaignScene .cs-secondary{min-height:44px;border-radius:9px;font-size:13px;font-weight:800;padding:10px 16px;transition:filter .15s,transform .15s}
+#hvCampaignScene .cs-primary{border:1px solid #92652b;background:linear-gradient(#eccc7e,#c69b4b);color:#3e321c;box-shadow:inset 0 1px #fff0b9,0 4px 9px #5d4b2229}
+#hvCampaignScene .cs-primary:active,#hvCampaignScene .cs-secondary:active{transform:translateY(1px)}
+#hvCampaignScene .cs-secondary{border:1px solid #819275;background:linear-gradient(#f4f4df,#dce4cd);color:#436340}
+#hvCampaignScene .cs-claim{display:block;width:100%;margin-top:12px}
+#hvCampaignScene[data-chest-state="full"] .cs-claim{background:#e6c875;border-color:#ab833d;color:#624519}
+#hvCampaignScene .cs-next{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:15px}
+#hvCampaignScene .cs-next b{display:block;font-size:11px;line-height:1.5;margin-top:3px;max-width:185px}
+#hvCampaignScene .cs-next button{flex:none;min-width:137px}
+#hvCampaignScene .cs-next button span{padding-left:9px}
+#hvCampaignScene .cs-footnote{font-size:9px;color:#7f806c;line-height:1.5;margin-top:13px!important;text-align:center}
+#hvCampaignScene .cs-dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;padding:5px 4px max(6px,env(safe-area-inset-bottom));background:linear-gradient(#f6edd6,#dfd7be);border-top:1px solid #b7ac8f;box-shadow:0 -4px 14px #4d543316}
+#hvCampaignScene .cs-dock button{display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;min-height:59px;border:0;background:transparent;font-size:10px;font-weight:700;color:#6d725d;border-radius:8px;white-space:nowrap}
+#hvCampaignScene .cs-dock img{width:37px;height:36px}
+#hvCampaignScene .cs-dock [aria-current]{color:#835726;background:linear-gradient(#e7cc8480,#d1bd8166);box-shadow:inset 0 2px #b38a43}
+#hvCampaignScene .cs-prepare{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(#e6ecd9,#f6efdc)}
+#hvCampaignScene .cs-prep-header{display:flex;align-items:center;gap:12px;padding:14px;padding-top:max(14px,env(safe-area-inset-top));border-bottom:1px solid #bdc7ac;background:#f3ecda}
+#hvCampaignScene .cs-prep-header h2{font:700 21px Georgia,"Times New Roman",serif;margin-top:3px}
+#hvCampaignScene .cs-back{width:44px;height:44px;border:1px solid #b1b799;border-radius:10px;background:#fff8e8;color:#496345;font-size:32px;line-height:1}
+#hvCampaignScene .cs-team-count{margin-left:auto;white-space:nowrap;font-size:12px;font-weight:700;color:#688060}
+#hvCampaignScene .cs-prep-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:14px}
+#hvCampaignScene .cs-opponent{padding:16px;border-radius:12px;background:linear-gradient(90deg,#eef0deef,#e4e5cdcc),url('assets/ui/campaign-v1/mong-lo-background-v1.webp') center/cover;border:1px solid #b5bea1}
+#hvCampaignScene .cs-opponent h3{font:700 20px Georgia,"Times New Roman",serif;margin:3px 0 8px}
+#hvCampaignScene .cs-opponent p{font-size:11px;line-height:1.5;color:#52604d;margin-bottom:10px}
+#hvCampaignScene .cs-opponent small{font-size:10px;color:#7c7c61;line-height:1.4}
+#hvCampaignScene .cs-section-title{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin:18px 0 8px}
+#hvCampaignScene .cs-section-title h3{font-size:13px}
+#hvCampaignScene .cs-section-title span{font-size:10px;color:#79826c}
+#hvCampaignScene .cs-section-title b{font-size:13px;color:#9a6c29}
+#hvCampaignScene .cs-instruction{font-size:10px;line-height:1.5;color:#7a826b;margin-bottom:10px}
+#hvCampaignScene .cs-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#hvCampaignScene .cs-slot{border:1px solid #b5c3a7;border-radius:10px;overflow:hidden;background:#f7f5e2;min-width:0}
+#hvCampaignScene .cs-slot.is-selected{border-color:#a6782e;box-shadow:0 0 0 2px #c6a35c}
+#hvCampaignScene .cs-slot-pick{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;padding:4px 3px 6px;border:0;color:#41543c;background:linear-gradient(#e2e9cf,#fbf4df)}
+#hvCampaignScene .cs-slot-pick img{width:100%;height:90px}
+#hvCampaignScene .cs-slot-number{position:absolute;top:5px;left:6px;display:grid;place-items:center;border:1px solid #b8ae7a;border-radius:50%;width:19px;height:19px;font-size:10px;color:#7c6a3d;background:#fff5d5}
+#hvCampaignScene .cs-slot-pick b{font-size:10px;line-height:1.3;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hvCampaignScene .cs-slot-pick small{font-size:9px;margin-top:3px;color:#838568}
+#hvCampaignScene .cs-row{display:block;width:100%;min-height:32px;font-size:10px;font-weight:600;border:0;border-top:1px solid #c3c5a3;color:#587048;background:#e3e9d0}
+#hvCampaignScene .cs-bench{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#hvCampaignScene .cs-bench-hero{min-width:0;padding:4px;border:1px solid #bcc3a5;border-radius:8px;background:#fcf7e6;color:#58614b}
+#hvCampaignScene .cs-bench-hero.is-deployed{background:#e5ebd7}
+#hvCampaignScene .cs-bench-hero img{width:100%;height:75px;display:block}
+#hvCampaignScene .cs-bench-hero b{display:block;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hvCampaignScene .cs-bench-hero small{font-size:8px;color:#859070;line-height:1.6}
+#hvCampaignScene .cs-prep-footer{padding:12px 15px max(12px,env(safe-area-inset-bottom));border-top:1px solid #c0c7a9;background:#f7efdd;text-align:center;box-shadow:0 -4px 12px #66704b12}
+#hvCampaignScene .cs-prep-footer p{font-size:11px;color:#6b7b55;margin-bottom:9px}
+#hvCampaignScene .cs-prep-footer .cs-primary{width:100%;font-size:14px}
+#hvCampaignScene .cs-prep-footer small{display:block;font-size:9px;color:#8f8e76;margin-top:8px}
+#hvCampaignScene .cs-receipt{width:min(350px,calc(100% - 32px));padding:24px 16px 16px;border:1px solid #ba9b5e;border-radius:17px;color:#3c563f;background:linear-gradient(150deg,#fff8e2,#e8ecd6);box-shadow:0 20px 70px #0e231c66;text-align:center}
+#hvCampaignScene .cs-receipt::backdrop{background:#162a24aa;backdrop-filter:blur(3px)}
+#hvCampaignScene .cs-receipt h2{font:700 26px Georgia,"Times New Roman",serif;margin:8px 0 12px}
+#hvCampaignScene .cs-receipt p{font-size:12px;line-height:1.6;color:#78846a;margin-bottom:18px}
+#hvCampaignScene .cs-receipt .cs-primary{width:100%;margin-top:20px}
+@media(max-width:360px){#hvCampaignScene .cs-header{padding-inline:10px;gap:6px}#hvCampaignScene .cs-header .cs-eyebrow{font-size:8px}#hvCampaignScene .cs-content{padding-inline:10px}#hvCampaignScene .cs-chest{padding:11px}#hvCampaignScene .cs-chest-heading{gap:6px;grid-template-columns:38px minmax(0,1fr) auto}#hvCampaignScene .cs-chest-heading>img{width:38px}#hvCampaignScene .cs-rewards>div{padding:6px 4px;gap:2px}#hvCampaignScene .cs-next button{min-width:128px}#hvCampaignScene .cs-next b{font-size:10px}#hvCampaignScene .cs-dock button{font-size:9px}}
+@media(min-width:520px){#hvCampaignScene .cs-landscape{min-height:56dvh}#hvCampaignScene .cs-content{padding-inline:25px}#hvCampaignScene .cs-chest{padding:18px}#hvCampaignScene .cs-chest h2{font-size:21px}#hvCampaignScene .cs-slot-pick img{height:118px}#hvCampaignScene .cs-bench{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){#hvCampaignScene button{transition:none}}
+
+/* Authored bitmap surfaces: generated specifically for Hồn Việt, live text stays semantic. */
+#hvCampaignScene .cs-prepare{grid-template-rows:auto minmax(240px,1.35fr) minmax(140px,1fr) auto}
+#hvCampaignScene .cs-prep-header{padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));gap:9px}
+#hvCampaignScene .cs-prep-header h2{font-size:18px}
+#hvCampaignScene .cs-prep-header>span{margin-left:auto;font-size:11px}
+#hvCampaignScene .cs-battlefield{position:relative;min-height:0;overflow:hidden;background-size:cover;background-position:center}
+#hvCampaignScene .cs-battlefield .cs-canvas{inset:0;width:100%;height:100%}
+#hvCampaignScene .cs-battlefield .cs-slots{position:absolute;inset:0;display:block;pointer-events:none}
+#hvCampaignScene .cs-field-unit{position:absolute;transform:translate(-50%,-100%);width:23%;height:27%;min-height:44px;background:none;border:0;color:#fff4c7;pointer-events:auto;touch-action:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:0;text-shadow:0 1px 3px #000}
+#hvCampaignScene .cs-field-unit.is-empty{outline:0;background:transparent;color:#fff4c7;text-shadow:none;justify-content:flex-end}
+#hvCampaignScene .cs-field-unit.is-empty::after{content:"+";display:grid;place-items:center;width:28px;height:18px;margin-bottom:5px;border:1px solid #e9c57299;border-radius:50%;background:#26372b55;color:#fff4c7;font:18px/1 Georgia,serif;box-shadow:0 1px 3px #0003;pointer-events:none}
+#hvCampaignScene .cs-field-unit.is-empty.is-selected{outline:0}
+#hvCampaignScene .cs-field-unit.is-empty.is-selected::after{border-color:#ffe08a;background:#536646b3;box-shadow:0 0 7px #ffe08a66}
+#hvCampaignScene .cs-field-unit.is-empty:focus-visible{outline:2px solid #ffe08a}
+#hvCampaignScene .cs-field-unit.is-selected{outline:2px solid #e9c572}
+#hvCampaignScene .cs-field-unit span{font-size:10px;border-radius:12px;background:#12282bbd;padding:2px 5px;white-space:nowrap}
+#hvCampaignScene .cs-field-unit small{font-size:9px;max-width:100%;line-height:1.1}
+#hvCampaignScene .cs-field-enemy{position:absolute;transform:translate(-50%,0);width:22%;text-align:center;font-size:9px;color:#ffecd5;text-shadow:0 1px 3px #000;pointer-events:none}
+#hvCampaignScene .cs-prep-scroll{padding:8px 10px}
+#hvCampaignScene .cs-instruction{font-size:10px;text-align:center;margin:0 0 6px}
+#hvCampaignScene .cs-element-filter{display:flex;gap:5px;overflow-x:auto;margin-bottom:8px}
+#hvCampaignScene .cs-element-filter button{flex:none;min-height:44px;padding:4px 9px;border:1px solid #bba467;border-radius:20px;background:#f5e9c5;color:#574b29;font-size:11px}
+#hvCampaignScene .cs-element-filter [aria-pressed=true]{background:#48694e;color:#fff2c8}
+#hvCampaignScene .cs-bench{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#hvCampaignScene .cs-bench-hero{position:relative;border:2px solid #c69640;padding:0;overflow:hidden;background:#ead2a0;box-shadow:0 2px 3px #37291455}
+#hvCampaignScene .cs-bench-hero img{height:auto;aspect-ratio:1;object-fit:cover}
+#hvCampaignScene .cs-bench-hero.is-deployed img{filter:brightness(.65)}
+#hvCampaignScene .cs-bench-hero b{font-size:9px;padding:2px}
+#hvCampaignScene .cs-deployed-tick{position:absolute;inset:0 0 24%;display:grid;place-items:center;color:#78ff5b;text-shadow:0 2px 3px #1b512d;font-size:clamp(30px,9vw,56px);font-weight:900;pointer-events:none}
+#hvCampaignScene .cs-prep-footer{padding:6px 10px max(8px,env(safe-area-inset-bottom))}
+#hvCampaignScene .cs-prep-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#hvCampaignScene .cs-prep-footer p{font-size:10px;margin-bottom:3px}
+#hvCampaignScene .cs-prep-footer small{font-size:9px;margin-top:3px}
+#hvCampaignScene .cs-chest{background:transparent url('assets/ui/campaign-v1/jade-paper-panel-v1.webp') center/100% 100% no-repeat;border:0;border-radius:0;padding:21px 20px 20px;box-shadow:none}
+#hvCampaignScene .cs-primary{border:0;border-radius:0;box-shadow:none;background:transparent url('assets/ui/campaign-v1/bronze-button-v1.webp') center/100% 180% no-repeat;color:#5c3b13;text-shadow:0 1px #ffeb99;min-height:48px}
+#hvCampaignScene .cs-opponent{background:transparent url('assets/ui/campaign-v1/jade-paper-panel-v1.webp') center/100% 100% no-repeat;border:0;border-radius:0;padding:20px}
+#hvCampaignScene .cs-receipt{background:transparent url('assets/ui/campaign-v1/jade-paper-panel-v1.webp') center/100% 100% no-repeat;border:0;border-radius:0;padding:28px 23px 24px}
+
+#hvCampaignScene .cs-hud{position:absolute;left:10px;right:10px;bottom:8px;z-index:4;display:flex;align-items:flex-end;gap:8px;pointer-events:none}
+#hvCampaignScene .cs-hud>*{pointer-events:auto}
+#hvCampaignScene .cs-chest-fab{width:92px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 6px 7px;border:1px solid #d7b883;border-radius:14px;background:rgba(255,248,230,.94);box-shadow:0 4px 12px #3a2a1230}
+#hvCampaignScene .cs-chest-fab img{width:46px;height:46px;object-fit:contain}
+#hvCampaignScene .cs-chest-fab time{font-size:10px;font-variant-numeric:tabular-nums;font-weight:800;color:#4a5d40}
+#hvCampaignScene .cs-chest-fab progress{width:100%;height:5px;margin:0;border:0}
+#hvCampaignScene .cs-chest-fab.is-ready{box-shadow:0 0 0 2px #c45a3a,0 4px 12px #3a2a1230}
+#hvCampaignScene .cs-chest-fab.is-full{box-shadow:0 0 0 2px #c09028,0 4px 12px #3a2a1230}
+#hvCampaignScene .cs-hud .cs-swap{min-height:44px;padding:8px 10px;border:1px solid #bba467;border-radius:10px;background:rgba(255,248,230,.92);color:#574b29;font-size:11px;font-weight:700}
+#hvCampaignScene .cs-hud .cs-primary{flex:1;min-height:52px;font-size:16px;border-radius:12px}
+#hvCampaignScene .cs-stage-pill{margin:0 auto;display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border:1px solid #d7b883;border-radius:16px;background:rgba(255,248,230,.9);color:#4a3a22;font-size:12px;font-weight:800}
+#hvCampaignScene .cs-route{position:relative;z-index:2}
+#hvCampaignScene .cs-chest-sheet,#hvCampaignScene .cs-stages-sheet{width:min(360px,calc(100% - 28px));padding:20px 16px 16px;border:1px solid #d7b883;border-radius:16px;color:#3c563f;background:linear-gradient(160deg,#fff8e8,#f3e4c4);box-shadow:0 18px 60px #0e231c66}
+#hvCampaignScene .cs-chest-sheet::backdrop,#hvCampaignScene .cs-stages-sheet::backdrop,#hvCampaignScene .cs-receipt::backdrop{background:#162a24aa}
+#hvCampaignScene .cs-sheet-close{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:transparent;font-size:24px;line-height:1;color:#6a5a40}
+#hvCampaignScene .cs-chest-sheet,#hvCampaignScene .cs-stages-sheet{position:relative}
+#hvCampaignScene .cs-cap-note{font-size:10px;color:#8b866e;margin:4px 0 10px}
+#hvCampaignScene .cs-stages-sheet .cs-milestones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:none;margin-top:12px}
+#hvCampaignScene .cs-stages-sheet .cs-milestones li:before{display:none}
+@media(prefers-reduced-motion:no-preference){#hvCampaignScene dialog[open]{animation:csSheetIn .2s ease}}
+@keyframes csSheetIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* One authored world map: large camera crop, thumbnail and expanded map. */
+#hvCampaignScene .cs-landscape>.cs-route{padding:18px 92px 30px 18px;text-align:left;background:linear-gradient(#fff4d9d9,#fff4d980,transparent);pointer-events:none}
+#hvCampaignScene .cs-route button{pointer-events:auto}
+#hvCampaignScene .cs-minimap{position:absolute;right:12px;top:14px;z-index:3;width:64px;padding:3px;border:1px solid #bb9556;border-radius:7px;background:#352d20;box-shadow:0 3px 9px #18251f55;color:#fff0c4;font-size:9px;font-weight:700}
+#hvCampaignScene .cs-minimap>span:last-child{display:block;padding-top:3px}
+#hvCampaignScene .cs-map-art{position:relative;display:block;aspect-ratio:9/16;overflow:hidden;border-radius:3px;background:#415040}
+#hvCampaignScene .cs-map-art>img{display:block;width:100%;height:100%;object-fit:fill}
+#hvCampaignScene [data-map-viewport]{position:absolute;border:1px solid #fff2b7;background:#fff6c51a;box-shadow:0 0 0 100vmax #071d1729}
+#hvCampaignScene [data-map-party]{position:absolute;width:7px;height:7px;border:1px solid #fff9d6;border-radius:50%;background:#ffd05b;box-shadow:0 0 5px #4d2b07;transform:translate(-50%,-50%)}
+#hvCampaignScene .cs-map-sheet{width:min(330px,calc(100% - 28px));max-height:calc(100dvh - 36px);overflow:auto;padding:18px;border:1px solid #c8a265;border-radius:12px;background:#f7ecd1;color:#405640}
+#hvCampaignScene .cs-map-sheet::backdrop{background:#162a24aa}
+#hvCampaignScene .cs-map-sheet h2{font:700 21px Georgia,serif;margin-bottom:12px;padding-right:28px}
+#hvCampaignScene .cs-map-sheet .cs-map-art{height:auto;width:min(100%,32.625dvh,287px);margin:auto;border:1px solid #ab8857}
+#hvCampaignScene .cs-map-sheet p{font-size:11px;line-height:1.5;margin-top:12px;text-align:center}
+/* TKT-0115: visual loot arrival, controlled by the scene clock. */
+#hvCampaignScene .cs-chest-fab.cs-loot-arrival{box-shadow:0 0 0 3px #ffd98099,0 0 22px #ffcf6799;filter:brightness(1.15)}
+@media(prefers-reduced-motion:reduce){#hvCampaignScene .cs-chest-fab.cs-loot-arrival{filter:none;box-shadow:none}}
+/* TKT-0117: decorative layers stay inside the existing challenge button. */
+#hvCampaignScene .cs-hud .cs-primary.cs-challenge{flex:0 0 104px;width:104px;min-height:106px;margin-left:auto;padding:3px 2px 0;border:0!important;background:none!important;box-shadow:none;border-radius:12px;color:#fff3d0;display:flex;flex-direction:column;align-items:center;gap:0;isolation:isolate}
+#hvCampaignScene .cs-challenge-badge{position:relative;display:block;width:78px;height:78px;box-sizing:border-box;border:4px solid #e8cd80;border-radius:50%;background:radial-gradient(circle at 40% 30%,#fff6a9 0,#f6cb50 43%,#ce8c21 77%,#895c22 100%);box-shadow:inset 0 0 0 2px #fff6c2,0 0 0 2px #8b612d,0 3px 9px #30261366;pointer-events:none}
+#hvCampaignScene .cs-challenge-badge:before{content:"";position:absolute;inset:-9px;z-index:-1;clip-path:polygon(50% 0,60% 12%,84% 9%,88% 32%,100% 50%,88% 61%,90% 84%,64% 88%,50% 100%,36% 88%,10% 89%,12% 64%,0 50%,12% 36%,10% 10%,36% 12%);background:linear-gradient(135deg,#fff4c5,#bb8c42 45%,#fff1b8 65%,#896234)}
+#hvCampaignScene .cs-sword{position:absolute;top:-12px;width:44px;height:88px;object-fit:contain;transform-origin:50% 78%;pointer-events:none;filter:drop-shadow(0 1px 1px #674223);animation-duration:3.2s;animation-iteration-count:infinite;animation-timing-function:ease-in-out}
+#hvCampaignScene .cs-sword-left{left:3px;transform:rotate(38deg);animation-name:cs-sword-left;z-index:1}
+#hvCampaignScene .cs-sword-right{right:3px;transform:rotate(-38deg);animation-name:cs-sword-right;z-index:2}
+#hvCampaignScene .cs-sword-flash{position:absolute;left:24px;top:19px;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#fff 0 10%,#fff4aa 18%,#ffe48666 45%,transparent 72%);opacity:0;z-index:3;pointer-events:none;animation:cs-sword-flash 3.2s ease-out infinite}
+#hvCampaignScene .cs-challenge-label{position:relative;z-index:4;white-space:nowrap;font-size:15px;font-weight:900;line-height:24px;margin-top:3px;color:#fff1ba;text-shadow:0 2px 2px #51391e,1px 0 #51391e,-1px 0 #51391e;pointer-events:none}
+#hvCampaignScene .cs-challenge:focus-visible{outline:3px solid #fff7c2;outline-offset:3px}
+#hvCampaignScene .cs-challenge:disabled{opacity:.55;filter:grayscale(.35)}
+#hvCampaignScene.cs-motion-paused .cs-challenge *,#hvCampaignScene .cs-challenge:disabled *{animation-play-state:paused}
+@keyframes cs-sword-left{0%,56%,88%,100%{transform:rotate(38deg)}65%{transform:rotate(-24deg)}73%{transform:rotate(26deg)}78%{transform:rotate(43deg)}}
+@keyframes cs-sword-right{0%,56%,88%,100%{transform:rotate(-38deg)}65%{transform:rotate(24deg)}73%{transform:rotate(-26deg)}78%{transform:rotate(-43deg)}}
+@keyframes cs-sword-flash{0%,70%,84%,100%{opacity:0;transform:scale(.35)}73%{opacity:1;transform:scale(1.5)}79%{opacity:0;transform:scale(2)}}
+@media(prefers-reduced-motion:reduce){#hvCampaignScene .cs-challenge *{animation:none!important}#hvCampaignScene .cs-sword-flash{display:none}}
+</style>

@@ -140,10 +140,19 @@ await import('./transaction-contract-v1.mjs');
   html = html.replace(heroMarker, openingCore + '\n' + heroMarker);
   writeFileSync(indexPath, html);
 }
-await import('./afk-chest-runtime-v1.mjs');
+// S6-fold: afk-chest-runtime-v1's edits are folded. The router onRoute hook (on the
+// showScreen tail marker) is a direct literal edit in source index.html (order-independent).
+// The campaign-scene module+CSS+runtime <script> are committed as two fragments
+// (src/ui/folded/afk-chest-runtime-v1-{head,body}.html) and installed HERE via
+// installFoldedFragment, at the exact old chain position — a literal </head>/</body>
+// append in source would place them BEFORE/AFTER every other head/body owner instead of
+// at this position, drifting dist (see the reverted first attempt in project-memory).
+// Owner file KEPT unimported (no test references it directly).
+installFoldedFragment(root, { fragment: 'afk-chest-runtime-v1-head.html', id: 'hv-afk-chest-style', at: 'head' });
+installFoldedFragment(root, { fragment: 'afk-chest-runtime-v1-body.html', id: 'hv-afk-chest-runtime-v1', at: 'body' });
 // S6-coupled: return-context-v1's showScreen-tail afterScreenChange append retained here
-// (afk-chest-runtime-v1 above mutates the same tail marker with onRoute(name); pre-applying
-// the append to source would steal afk-chest's unfolded anchor). All other return-context
+// (source's showScreen tail marker now already includes afk-chest's onRoute hook, picked up
+// by the first entry in tailMarkers below). All other return-context
 // edits (navTo, showScreen-head, renderHeroDetail) + its runtime <script>, plus the fully
 // coupled settlement-navigation-v1 + opening-loop-v1 group, are folded into source — see the
 // tombstone comment further below where their chain position used to be.
