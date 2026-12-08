@@ -1049,3 +1049,57 @@ unchanged, main untouched.
   (per the original S6-coupled-24 closure note, this was the blocking prerequisite). Also worth a
   quick re-check of `ios-audio-unlock-patch.mjs` (inventory row 258 already notes it becomes
   foldable once `luc-anh-runtime-patch` is inline, which is now true).
+
+## 2026-12-08 — S6-deeper-3: result-screen-contract `battle.html` half folded + verified OK; `index.html` half hit a NEW anchor mismatch, reverted (still 63/179)
+
+- Confirmed via diff that source `battle.html`'s `show(victory,snap)` now matches the owner's
+  mid-chain pre-fold snapshot almost exactly (only an unrelated earlier `data-nav="daily"` vs
+  `"campaign"` difference, not part of this trio) — the upstream cluster fold in S6-deeper-1/2
+  did stabilize `show()` as predicted. Applied `patchResultBattle`'s edits to source `battle.html`
+  directly and verified each against the pre/post snapshots saved during the S6-deeper-2 session
+  (`_s6/pre-rsc-battle.html`, `_s6/post-rsc-battle.html`, scratch/untracked): `resultPublished`
+  delete+move+retry() API addition, `continueFromBattleResult` EMBEDDED branch, postMessage
+  return-true + setItem throw + location.replace return-true, `archetype` field on both
+  player/enemy snapshot maps, `staticRewards` → `${renderResultRewards(snap)}` swap +
+  `renderResultRewards` helper insertion before `show()`, the `hv-result-settlement-v2` CSS block
+  before `</head>`, and removing the dead `root.querySelectorAll('[data-nav]')...` click-wiring
+  line (replaced by the embedded `result-actions-runtime.js` which already owns clicks via event
+  delegation on `#integratedResultV6`). Folded `m0-p0-runtime-repair-v1.mjs`'s own
+  `m0-p0-result-action-owner-v1` template to embed `src/ui/result-actions-runtime.js` verbatim
+  instead of its inline mini-handler (verified byte-identical to the file already committed in
+  S6-deeper-2's prep). This `battle.html`-only half worked cleanly with every anchor matching
+  exactly once.
+- **Blocked on the `index.html` half** (`patchResultHost` + `patchCampaignResultContinuation`,
+  chained in `installResultScreenContract`): ran the actual patch functions programmatically
+  against source `index.html` (not hand-transcribing — using the real exported functions from
+  `result-screen-contract-v1.mjs` to guarantee exact `once()` semantics) and hit a genuine anchor
+  miss on the SECOND edit: `patchResultHost`'s target
+  `const settlement = applyLegacyMetaWinHooks(payload);\n    if(payload.win && !settlement?.ok){...}\n    const callback`
+  does not exist anywhere in source — source still has the OLD unassigned
+  `applyLegacyMetaWinHooks(payload);\n    const callback = activeBattle.onEnd;` shape (no
+  `settlement` variable, no early-return guard). The FIRST edit (`beforeProgress`, which is
+  supposed to CREATE the first `const settlement = ...` occurrence near
+  `relationshipBattleProgress`) ran successfully with 0 errors — but produced a different
+  shape than the second edit's anchor expects, meaning `host.indexOf` is finding exactly one
+  match for edit 1 yet edit 2's longer anchor (which should now match the text edit 1 just wrote)
+  doesn't match byte-for-byte. This indicates the mid-chain dist snapshot used for `beforeProgress`
+  was captured from a *build-time* state where some OTHER still-live host-patching owner already
+  ran between `campaign-reference-flow-v1`'s old call site and `installResultScreenContract`'s —
+  i.e. there is a 5th participant in this coupling that was not previously identified, most likely
+  one of the still-unfolded `account-gear-v1`/`transaction-contract-v1`/similar `index.html`-body
+  owners that also touch `applyLegacyMetaWinHooks`'s call site shape. Needs a FRESH probe
+  (snapshot immediately before `installResultScreenContract(root)` in a clean build, not reusing
+  the S6-deeper-2 session's now-stale snapshots) to identify exactly which owner introduces the
+  `const settlement =` assignment shape before this edit should run.
+- **Reverted cleanly**: `git checkout -- battle.html scripts/m0-p0-runtime-repair-v1.mjs index.html`.
+  Tree confirmed clean at `657e8f91`. No commits, nothing pushed beyond the already-landed
+  62/179 and 63/179 folds; PR #512 unchanged; main untouched.
+- **Decision**: `result-screen-contract-v1`, `battle-settlement-consistency-v1`,
+  `campaign-chapter-settlement-v1` remain **KEEP-IN-CHAIN** for this session — the `battle.html`
+  half is now confirmed foldable (verified anchors, no gate run yet since the `index.html` half
+  must land in the same commit per the coupled-fragment rule), but the `index.html` half needs a
+  fresh dedicated probe to find the 5th coupling participant before attempting again. Progress
+  stays **63/179**. Scripts: `_s6/fold_rsc_battle.mjs` and `_s6/fold_rsc_index.mjs` (both
+  scratch/untracked, kept locally for the next session to reuse the verified `battle.html` half
+  directly) demonstrate the exact edit sequence; the `battle.html` application can be re-run
+  as-is next time with high confidence, only `index.html` needs further diagnosis.

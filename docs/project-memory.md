@@ -1423,3 +1423,24 @@ luc-anh-runtime-patch, qa-full-access-v1, campaign-reference-flow-v1) is now ful
 Next: re-attempt result-screen-contract-v1 trio (was blocked specifically on this cluster per
 S6-coupled-24); also check ios-audio-unlock-patch.mjs (noted foldable once luc-anh-runtime-patch
 was inline, which is now true). See docs/s6-patch-inventory.md S6-deeper-2 entry for full detail.
+
+## 2026-12-08 - S6-deeper-3: result-screen-contract battle.html half verified foldable, index.html half hit new anchor mismatch (still 63/179)
+
+Confirmed source battle.html show() now matches the owner's pre-fold snapshot (upstream cluster
+fold worked as predicted). Applied and verified patchResultBattle's battle.html edits cleanly
+(resultPublished move+retry API, continueFromBattleResult EMBEDDED branch, postMessage/location
+return-true, archetype field, renderResultRewards swap+helper, CSS block, dead data-nav line
+removal, m0-p0-runtime-repair-v1.mjs template embedding result-actions-runtime.js verbatim) -
+every anchor matched exactly once. Blocked on the index.html half (patchResultHost +
+patchCampaignResultContinuation): ran the real exported patch functions programmatically against
+source index.html and hit a genuine anchor miss on the second edit - the first edit's output
+shape does not match what the second edit expects, implying a 5th still-unfolded owner (likely
+account-gear-v1/transaction-contract-v1 or similar index.html-body owner) sits between
+campaign-reference-flow-v1's old position and installResultScreenContract's call site and changes
+applyLegacyMetaWinHooks's call-site shape first. Reverted cleanly (git checkout --), tree confirmed
+clean at 657e8f91. No commits beyond the already-landed 62/179 and 63/179. PR #512 unchanged, main
+untouched. Progress stays 63/179. Trio remains KEEP-IN-CHAIN. Next: fresh probe snapshotting
+immediately before installResultScreenContract(root) in a clean build to find the 5th coupling
+participant; the battle.html half's edit sequence is proven and can be reapplied as-is (scratch
+scripts _s6/fold_rsc_battle.mjs, _s6/fold_rsc_index.mjs kept locally, untracked). See
+docs/s6-patch-inventory.md S6-deeper-3 entry for full detail.
