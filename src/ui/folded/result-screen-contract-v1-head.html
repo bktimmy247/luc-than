@@ -1,0 +1,17 @@
+<style id="hv-result-settlement-v2">
+/* HV_RESULT_SETTLEMENT_V2: layout is scoped to the existing result surface. */
+#integratedResultV6 .irv-viewport{min-height:0;height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+#integratedResultV6 .irv-rewards{top:54%;bottom:calc(5% + 100px);left:6%;right:6%;overflow-y:auto;overscroll-behavior:contain}
+#integratedResultV6 .irv-rewards h2{margin:0 0 8px;font:700 13px system-ui;color:#f1d28d;letter-spacing:.08em}
+#integratedResultV6 .irv-rewards .irv-grid{grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;align-items:start}
+#integratedResultV6 .irv-loot{min-width:0;padding:8px 3px;border:1px solid #b7873859;border-radius:9px;background:linear-gradient(#3e2f1a88,#17130ccc);font:600 11px/1.3 system-ui;color:#f5dfaa;text-align:center}
+#integratedResultV6 .irv-loot img{display:block;position:static;width:52px;height:52px;max-width:100%;margin:0 auto 5px;object-fit:contain;clip-path:none;mask:none;border-radius:0}
+#integratedResultV6 .irv-loot strong{display:block;font-size:17px;color:#ffe39a}
+#integratedResultV6 .irv-loot span,#integratedResultV6 .irv-loot small{display:block}
+#integratedResultV6 .irv-loot small{font-size:9px;font-weight:400;color:#d8c8ab;margin-top:3px}
+#integratedResultV6 .irv-reward-note{font:400 10px/1.4 system-ui;color:#dbc9a9;margin:7px 0}
+#integratedResultV6 .irv-actions{top:auto;bottom:max(5%,env(safe-area-inset-bottom));gap:12px}
+#integratedResultV6 [data-result-status]{grid-column:1/-1;margin:3px 0;color:#fff0cf;text-align:center;font:500 11px/1.4 system-ui}
+#integratedResultV6 .irv-btn:disabled{opacity:.7}
+@media(max-height:650px){#integratedResultV6 .irv-viewport{min-height:650px}#integratedResultV6{overflow-y:auto}}
+</style>

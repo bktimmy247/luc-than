@@ -577,6 +577,9 @@ function claimMainQuest(state, quest, options = {}) {
     }
   };
   window.__HV_MAIN_QUEST_RUNTIME_V1 = Object.freeze({
+    previewBattleReward: battleId => {
+      const quest=current();return !quest.complete&&!quest.claimed&&quest.battleId===battleId?rewardFor(quest):{};
+    },
     schema: __hvMainQuestModule.MAIN_QUEST_SCHEMA,
     ensure,
     current,
@@ -2387,7 +2390,7 @@ function masteryPathDefs(id){const a=masteryArchetype(id);const defs={
 function masteryBonus(id){const st=masteryState(id),xp=st.xp;let hp=0,atk=0,def=0,spd=0,mp=0;if(xp>=12){hp+=.01;atk+=.01;def+=.01;}if(xp>=30&&st.path){const d=masteryPathDefs(id).find(x=>x.id===st.path);if(d){hp+=d.bonus.hp||0;atk+=d.bonus.atk||0;def+=d.bonus.def||0;spd+=d.bonus.spd||0;mp+=d.bonus.mp||0;}}if(xp>=60){hp+=.01;atk+=.01;def+=.01;spd+=1;}return {hp,atk,def,spd,mp};}
 function masteryChoosePath(id,path){const st=masteryState(id);if(st.xp<30)return {ok:false,msg:'Cần 30 Tinh Thông để chọn Võ Lộ.'};const d=masteryPathDefs(id).find(x=>x.id===path);if(!d)return {ok:false,msg:'Võ Lộ không hợp lệ.'};if(st.path===path)return {ok:false,msg:'Võ Lộ này đang được sử dụng.'};if(st.path&&P.gold<120)return {ok:false,msg:'Đổi Võ Lộ cần 120 vàng.'};if(st.path)P.gold-=120;st.path=path;persist();return {ok:true,name:d.name};}
 function masteryClaimContract(id,cid){const st=masteryState(id),c=MASTERY_CONTRACTS.find(x=>x.id===cid);if(!c)return {ok:false,msg:'Không có Khế Ước này.'};if(st.claimed.includes(cid))return {ok:false,msg:'Đã nhận Khế Ước.'};if(!c.ready(id,st))return {ok:false,msg:'Chưa hoàn thành điều kiện.'};st.claimed.push(cid);st.xp=Math.min(100,st.xp+c.xp);P.gold+=c.gold;persist();return {ok:true,xp:c.xp,gold:c.gold};}
-function masteryBattleProgress(win){if(!P||!P.squad)return [];const ids=[...new Set(P.squad.map(x=>x&&x.id).filter(id=>id&&P.heroes?.[id]?.owned))];const out=[];ids.forEach(id=>{const st=masteryState(id),before=st.xp;st.battles++;if(win)st.wins++;st.xp=Math.min(100,st.xp+(win?4:2));out.push({id,gain:st.xp-before,xp:st.xp,rank:masteryRank(id).name});});persist();return out;}
+function masteryBattleProgress(win,save=true){if(!P||!P.squad)return [];const ids=[...new Set(P.squad.map(x=>x&&x.id).filter(id=>id&&P.heroes?.[id]?.owned))];const out=[];ids.forEach(id=>{const st=masteryState(id),before=st.xp;st.battles++;if(win)st.wins++;st.xp=Math.min(100,st.xp+(win?4:2));out.push({id,gain:st.xp-before,xp:st.xp,rank:masteryRank(id).name});});if(save)persist();return out;}
 function masteryPanel(id){const st=masteryState(id),rank=masteryRank(id),next=masteryNext(id),paths=masteryPathDefs(id),pct=next?Math.min(100,Math.round((st.xp/(next.xp))*100)):100;const path=paths.find(x=>x.id===st.path);return `<div class="section" id="masteryPanel"><h3>✹ Tinh Thông Tướng · ${rank.ic} ${rank.name}</h3><div style="font-size:12px;color:#aeb8e2;line-height:1.55">Ra trận để tích lũy Tinh Thông. Mốc này là <b>chiều ngang</b>, trần cứng 100 và không mở cấp vô hạn.<br>Đã ra trận <b>${st.battles}</b> · thắng <b>${st.wins}</b> · Tinh Thông <b>${st.xp}/100</b>${path?` · Võ Lộ <b style="color:#ffe09a">${path.name}</b>`:''}</div><div style="height:7px;background:#252b48;border-radius:999px;overflow:hidden;margin:8px 0 10px"><i style="display:block;height:100%;width:${pct}%;background:linear-gradient(90deg,#b6903a,#f4d77c)"></i></div>${st.xp>=30?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px">${paths.map(x=>`<button class="btn sm masteryPath ${st.path===x.id?'gold':'ghost'}" data-mpath="${x.id}"><b>${x.name}</b><br><small>${x.desc}${st.path&&st.path!==x.id?' · đổi 120 vàng':''}</small></button>`).join('')}</div>`:`<div style="font-size:11.5px;color:#8790b8;margin-bottom:9px">Đạt 30 Tinh Thông để chọn một trong hai Võ Lộ.</div>`}<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">${MASTERY_CONTRACTS.map(c=>{const done=st.claimed.includes(c.id),ready=c.ready(id,st);return `<button class="btn sm masteryContract ${done?'ghost':ready?'gold':'ghost'}" data-mcontract="${c.id}" ${done||!ready?'disabled':''}>${done?'✓ ':''}${c.label}<br><small>+${c.xp} Tinh Thông · 🪙${c.gold}</small></button>`}).join('')}</div></div>`;}
 function bindMasteryPanel(id){document.querySelectorAll('.masteryPath').forEach(b=>b.addEventListener('click',()=>{const r=masteryChoosePath(id,b.dataset.mpath);toast(r.ok?('✹ Đã chọn Võ Lộ '+r.name):r.msg);refreshResbar();renderHeroDetail(id);}));document.querySelectorAll('.masteryContract').forEach(b=>b.addEventListener('click',()=>{const r=masteryClaimContract(id,b.dataset.mcontract);toast(r.ok?(`✹ Khế Ước hoàn tất · +${r.xp} Tinh Thông · 🪙${r.gold}`):r.msg);refreshResbar();renderHeroDetail(id);}));}
 
@@ -6462,7 +6465,33 @@ function integratedConfig(sessionId, battleId) {
     rewardPreview.push({id:"gold",code:"VÀNG",name:"Vàng",value:battleGold,icon:"assets/result-icons-art/gold-imagen.png",rarity:"gold"});
     // Tinh Thông is granted by masteryBattleProgress after a win, so it is a real dynamic result reward, not baked art.
     if (typeof masteryBattleProgress === "function") rewardPreview.push({id:"mastery",code:"TT",name:"Tinh Thông / tướng",value:4,icon:"assets/result-icons-art/mastery-imagen.png",rarity:"jade"});
+    const rewardDetails=rewardPreview.map(r=>({...r,detail:r.id==='gold'?'Thưởng thắng trận':'Mỗi tướng tham chiến · tối đa 100'}));
+    const mastery=rewardDetails.find(r=>r.id==='mastery');
+    if(mastery){
+      const ids=[...new Set((P.squad||[]).map(x=>x?.id).filter(id=>P.heroes?.[id]?.owned))];
+      mastery.value=ids.reduce((total,id)=>total+Math.max(0,Math.min(4,100-(Number(P.mastery?.[id]?.xp)||0))),0);
+      mastery.name='Tinh Thông đội';mastery.detail=ids.length+' tướng · tối đa +4/tướng, dừng ở 100';
+    }
+    const sealLoot=window.HonVietSealLoot?.preview?.(battleId,ST)||{};
+    for(const id of ['gold','gems','shards'])if(sealLoot[id])rewardDetails.push({id,value:sealLoot[id],
+      name:({gold:'Vàng vượt ải',gems:'Ngọc vượt ải',shards:'Mảnh tướng ngẫu nhiên'})[id],detail:'Thưởng ải '+(ST.chapterIdx+1)+'–'+(ST.campaignBattleIndex+1)});
+    let rewardNote='Nhận khi xác nhận kết quả trận.';
+    if(ST.mode==='campaign'){
+      const copy=JSON.parse(JSON.stringify(P)),xp=hvRecordCampaignXp(copy,ST.chapterIdx,ST.campaignBattleIndex);
+      if(xp)rewardDetails.push({id:'playerXp',name:'EXP người chơi',value:xp,detail:'Vượt ải lần đầu · mở ải theo cấp'});
+      const bonus=window.__HV_MAIN_QUEST_RUNTIME_V1?.previewBattleReward?.(battleId)||{};
+      if(bonus.gold)rewardDetails.push({id:'gold',name:'Vàng chính tuyến',value:bonus.gold,detail:'Hoàn thành nhiệm vụ ải'});
+      if(bonus.gems)rewardDetails.push({id:'gems',name:'Ngọc chính tuyến',value:bonus.gems,detail:'Hoàn thành nhiệm vụ ải'});
+      rewardNote='Ải '+(ST.chapterIdx+1)+'–'+(ST.campaignBattleIndex+1)+' · Xác nhận để nhận thưởng. Ải sau nhận thưởng rồi vào ải kế tiếp.';
+      const sequence=chapterBattleSequence(ST.chapterIdx);
+      if(ST.campaignBattleIndex===sequence.length-1){
+        const ch=DATA.chapters[ST.chapterIdx];
+        const reward=P.clearedChapters.includes(ST.chapterIdx)?{gold:250}:{...ch.reward,gold:Math.round((ch.reward?.gold||0)*worldBattleMods(ST.chapterIdx).rewardGold)};
+        for(const id of ['gold','gems','shards'])if(reward[id])rewardDetails.push({id,value:reward[id],name:({gold:'Vàng',gems:'Ngọc',shards:'Mảnh tướng'})[id],detail:id==='shards'?(DATA.heroes[reward.shardHero]?.name||'Thưởng chương'):'Hoàn thành chương'});
+      }
+    }
     return {
+      resultProgress:{rewardDetails,rewardNote},
       embedded: true,
       /* Reference flow: tapping “Khiêu chiến” enters the first turn. */
       autoStart: true,
@@ -6603,35 +6632,38 @@ function integratedConfig(sessionId, battleId) {
   function applyLegacyMetaWinHooks(payload) {
     const playerUnits=Array.isArray(payload.units)?payload.units.filter(u=>u&&u.team==="player"):[];
     const survivors=playerUnits.filter(u=>Number(u.hp)>0).length;
-    const petBond=typeof petBondActivity==="function"?petBondActivity("battle",{win:Boolean(payload.win),alive:survivors,mode:ST.mode||null}):null;
-    if (!payload.win) return;
+
+    // Wins and losses both settle participation exactly once.
     const payloadGold = Array.isArray(payload.rewards) ? payload.rewards.find(r=>r&&r.id==="gold") : null;
-    const gold = Math.max(0, Math.round(Number(payloadGold?.value) || (ST.mode === "train" ? 140 : 180)));
+    const gold = payload.win ? Math.max(0, Math.round(Number.isFinite(Number(payloadGold?.value)) ? Number(payloadGold.value) : (ST.mode === "train" ? 140 : 180))) : 0;
     const battleSession=safeText(payload.sessionId,safeText(payload.battleId,"battle"));
     const commandId="battle.settlement:"+battleSession+":"+safeText(payload.battleId,"battle");
+    // HV_CAMPAIGN_LOOT_SETTLEMENT_V1: one receipt for battle and seal loot.
+    const previous=window.HonVietTransaction?.read?.(P,commandId);
+    const sealLoot=payload.win?(previous?(previous.result?.sealLoot||{}):(window.HonVietSealLoot?.prepare?.(payload.battleId,ST,commandId)||{})):{};
     const transaction=window.HonVietTransaction?.commit?.({
       commandId,
       transactionId:commandId,
-      reward:{gold},
+      reward:{...sealLoot,gold:gold+(sealLoot.gold||0)},
       source:"battle.settlement",
-      mutate:player=>({ok:true,battleId:safeText(payload.battleId,"battle"),win:true,playerXp:hvCampaignSettlementXp(player,payload)})
+      mutate:player=>({ok:true,battleId:safeText(payload.battleId,"battle"),win:Boolean(payload.win),sealLoot,playerXp:hvCampaignSettlementXp(player,payload),masteryGain:masteryBattleProgress(Boolean(payload.win),false),petBond:typeof petBondActivity==="function"?petBondActivity("battle",{win:Boolean(payload.win),alive:survivors,mode:ST.mode||null}):null})
     });
     if (!transaction?.ok) {
       if (typeof toast==="function") toast("Kết quả trận chưa được lưu; chưa phát phần thưởng.");
       return;
     }
-    if (!transaction.duplicate) {
+    if (payload.win && !transaction.duplicate) {
       window.__HV_MAIN_QUEST_RUNTIME_V1?.onBattleResult?.(payload);
       window.HonVietOpeningLoop?.record?.("campaign.win",{sourceId:safeText(payload.battleId,"battle"),periodKey:"permanent",route:{screen:"campaign"}});
     }
-    if (!transaction.duplicate && typeof questProgress === "function") {
+    if (payload.win && !transaction.duplicate && typeof questProgress === "function") {
       questProgress("win", 1);
       const signatureCount = Math.max(0, Math.round(payload.playerSignatureActions || 0));
       if (signatureCount) questProgress("skill", signatureCount);
       if (ST.mode === "train") questProgress("train", 1);
     }
     if (typeof refreshResbar === "function") refreshResbar();
-    if (typeof toast === "function") toast("Thắng trận bằng engine Hồn Việt · +🪙 "+gold+(typeof petBondSuffix==="function"?petBondSuffix(petBond):""));
+    if (payload.win && typeof toast === "function") toast("Thắng trận bằng engine Hồn Việt · +🪙 "+gold+(typeof petBondSuffix==="function"?petBondSuffix(transaction.result?.petBond):""));
     if(transaction.result?.playerXp) toast('+'+transaction.result.playerXp+' EXP · Cấp '+hvPlayerLevel(P.hvPlayerProgress?.xp));
     return transaction;
   }
@@ -6655,7 +6687,7 @@ function integratedConfig(sessionId, battleId) {
   }
 
   function finishIntegratedBattle(payload) {
-    if (!activeBattle || payload.sessionId !== activeBattle.sessionId) return;
+    if (!activeBattle || payload.sessionId !== activeBattle.sessionId) return false;
     syncResultIntoMongGioi(payload);
     // The live combat engine runs in battle.html. Mirror its round/judgement
     // back into the parent so challenge stars and the next encounter use the
@@ -6668,9 +6700,16 @@ function integratedConfig(sessionId, battleId) {
         S.challengeJudgement = { allyHp:Number(o.playerHp)||0, foeHp:Number(o.enemyHp)||0, allyCount:alive(S.allies).length, foeCount:alive(S.foes).length, win:Boolean(payload.win) };
       }
     }
-    if(typeof relationshipBattleProgress==='function') relationshipBattleProgress(Boolean(payload.win));
-    const masteryGain=typeof masteryBattleProgress==='function'?masteryBattleProgress(Boolean(payload.win)):[];
-    if(payload.intelligence && typeof payload.intelligence === "object"){
+    const settlement = applyLegacyMetaWinHooks(payload);
+    if(!settlement?.ok){
+      toast('Chưa lưu được kết quả. Anh tải lại trang để thử nhận lại.');
+      frame.contentWindow?.postMessage({source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:payload.sessionId}},location.origin);
+      if(new URLSearchParams(location.search).get('hvBattleReturn')==='1')navTo('campaign');
+      return false;
+    }
+    if(!settlement.duplicate&&typeof relationshipBattleProgress==='function') relationshipBattleProgress(Boolean(payload.win));
+    const masteryGain=settlement.result?.masteryGain||[];
+    if(!settlement.duplicate && payload.intelligence && typeof payload.intelligence === "object"){
       P.battleReports=Array.isArray(P.battleReports)?P.battleReports:[];
       const _playerUnits=Array.isArray(payload.units)?payload.units.filter(u=>u&&u.team==='player'):[];
       const _alivePlayers=_playerUnits.filter(u=>Number(u.hp)>0);
@@ -6686,15 +6725,12 @@ function integratedConfig(sessionId, battleId) {
       if (typeof replayEvent === "function") replayEvent("battleEnd", { engine: "hon-viet", win: Boolean(payload.win), turns: payload.round || 0, actions: payload.actionCount || 0 });
       window.__MG_LAST_REPLAY = S.replay;
     }
-    const settlement = applyLegacyMetaWinHooks(payload);
-    if(payload.win && !settlement?.ok){
-      activeBattle = null; closeOverlay(); navTo('campaign'); return;
-    }
     const callback = activeBattle.onEnd;
     activeBattle = null;
     closeOverlay();
     if (typeof callback === "function") callback(Boolean(payload.win), payload.resultAction === "next" ? "next" : "confirm");
     else if (typeof navTo === "function") navTo("hub");
+    return true;
   }
 
   function abortIntegratedBattle(target='hub') {
@@ -6797,18 +6833,25 @@ function integratedConfig(sessionId, battleId) {
     active: () => activeBattle ? { ...activeBattle } : null
   });
 
-  (function consumeBattleReturn() {
+  async function consumeBattleReturn() {
+    // HV_RESULT_RETURN_READY_V2
     if (new URLSearchParams(location.search).get("hvBattleReturn") !== "1") return;
-    try {
-      const url = new URL(location.href);
-      url.searchParams.delete("hvBattleReturn");
-      history.replaceState({}, "", url.pathname + url.search + url.hash);
-    } catch (_) {}
     let message = null, lease = null;
-    try { message = JSON.parse(sessionStorage.getItem("hvBattleHostEvent") || "null"); sessionStorage.removeItem("hvBattleHostEvent"); } catch (_) {}
-    try { lease = JSON.parse(sessionStorage.getItem("hvBattleHostLease") || "null"); sessionStorage.removeItem("hvBattleHostLease"); } catch (_) {}
+    try { message = JSON.parse(sessionStorage.getItem("hvBattleHostEvent") || "null"); } catch (_) {}
+    try { lease = JSON.parse(sessionStorage.getItem("hvBattleHostLease") || "null"); } catch (_) {}
     if (!message || message.source !== "hon-viet-battle") { if (typeof navTo === "function") navTo("campaign"); return; }
     const payload = message.payload || {};
+    if(!lease?.sessionId||payload.sessionId!==lease.sessionId||
+       (message.type==='battle-result'&&payload.battleId!==lease.battleId)){
+      navTo('campaign');toast('Kết quả không khớp trận đang chờ.');return;
+    }
+    if(window.HonVietLoginGate && !await window.HonVietLoginGate.resumeBattleReturn())return false;
+    ST.mode=lease.mode;ST.chapterIdx=lease.chapterIdx;ST.campaignBattleIndex=Number(lease.campaignBattleIndex)||0;
+    if(lease.mode==='campaign'){
+      const sequence=chapterBattleSequence(lease.chapterIdx);
+      if(sequence[ST.campaignBattleIndex]!==lease.battleId){navTo('campaign');toast('Chưa khôi phục được ải đang đánh. Kết quả vẫn được giữ.');return;}
+      ST.campaignBattles=sequence;
+    }
     activeBattle = { sessionId: payload.sessionId || lease?.sessionId, battleId: payload.battleId || lease?.battleId, onEnd: null };
     if (message.type === "battle-result") {
       if (lease?.mode === "campaign") {
@@ -6831,11 +6874,30 @@ function integratedConfig(sessionId, battleId) {
           } else navTo("campaign");
         };
       }
-      finishIntegratedBattle(payload);
+      if(!finishIntegratedBattle(payload))return;
     } else {
       abortIntegratedBattle(payload.target || "campaign");
     }
-  })();
+    try {
+      const url = new URL(location.href);
+      url.searchParams.delete("hvBattleReturn");
+      history.replaceState({}, "", url.pathname + url.search + url.hash);
+    } catch (_) {}
+    try { sessionStorage.removeItem("hvBattleHostEvent");sessionStorage.removeItem("hvBattleHostLease");window.name=''; } catch(_) {}
+    return true;
+  }
+  let battleReturnTask=null;
+  function resumeBattleReturn(){
+    if(battleReturnTask)return battleReturnTask;
+    battleReturnTask=consumeBattleReturn().catch(error=>{
+      console.error('Không thể khôi phục kết quả trận.',error);
+      toast('Chưa khôi phục được kết quả. Tiến trình trận vẫn được giữ để thử lại.');return false;
+    }).finally(()=>{battleReturnTask=null;});
+    return battleReturnTask;
+  }
+  window.__HV_RESUME_BATTLE_RETURN=resumeBattleReturn;
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',resumeBattleReturn,{once:true});
+  else resumeBattleReturn();
 })();
 
 </script>

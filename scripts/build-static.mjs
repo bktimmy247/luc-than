@@ -416,8 +416,17 @@ await buildBattleReadiness(root);
 // Result-screen motion runs after readiness so large authored atlases can reuse
 // any build-sized variants before the final iframe payload is synchronized.
 await import('./result-character-motion-v1.mjs');
-const { installResultScreenContract } = await import('./result-screen-contract-v1.mjs');
-installResultScreenContract(root);
+// S6-fold: result-screen-contract-v1.mjs (trio 1/3) folded (hybrid). The m0-p0-result-action-owner-v1
+// script replacement (src/ui/result-actions-runtime.js embed) is pre-applied to the m0-p0 body
+// fragment; the other battle edits + renderResultRewards helper are in source battle.html;
+// patchResultHost/patchCampaignResultContinuation are in source index.html except the
+// status.phase MetaBridge edit which lives in the settlement-return-opening body fragment.
+// The hv-result-settlement-v2 </head> style installs here at the old chain position.
+// Owner file KEPT UNCHANGED + unimported (tests/result-reward-icons.test.mjs reads its source).
+// Drift rules: result-actions-runtime.js change -> refresh m0-p0 fragment;
+// result-reward-icons.mjs change -> refresh renderResultRewards literal in battle.html.
+// Trio #2/#3 below anchor on this fold's output (now source/fragment-resident).
+installFoldedFragment(root, { file: 'battle.html', fragment: 'result-screen-contract-v1-head.html', id: 'hv-result-settlement-v2', at: 'head' });
 
 // Final battle visual profile: keep authored clocks, but lower iOS canvas/atlas pressure.
 const { buildBattleMobilePressure } = await import('./battle-mobile-pressure-v1.mjs');
