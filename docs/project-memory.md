@@ -1993,3 +1993,29 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
 - runtime-mobile-render-sfx-v1 (115, replace() THROWS): fold FIRST so bd-canvas (397) anchors match source. Its idleBob/impact-tone edits + hon-viet-supplied-sfx head script (audio-sfx-runtime.js embed -> head fragment at 115) + replaceFunction SFX reroutes. Watch for tests reading its source shapes.
 - Then bach-dien-canvas-runtime-v1 (397, router ready fold-bd-canvas-source.mjs), bach-dien-runtime-v6 (401), ky-van (521), tieu-phong (523), tich-dao (526), hong-thuong (527), co-nuong (562, OFFICIAL_ROSTER_12_IDS), be-an (569).
 - bd-canvas anchors still expect pre-396 rotate shapes ('!isOngPho && !isLucAnh && !isLinhDong') — identify the rotate isLucAnh/isLinhDong producer (between 115 and 396) and fold it too if needed.
+
+
+## S6 core chain pass 7 (2026-12-08, runtime-mobile-render-sfx fold + test migrations, chain ~115)
+
+- **runtime-mobile-render-sfx-v1** source fold LANDED (132/179) — SHA df0c93c4. Battle body
+  edits pre-applied verbatim to source battle.html (playActionSound/playReleaseSound reroutes,
+  Luc Anh ultimate SFX guard, 7 tone replacements, iOS native atlas budget, authored idleBob/
+  rotate motion, stable camera, opaque backbuffer, transformed clear). Head appends -> fragments
+  at chain ~115: hon-viet-supplied-sfx script (audio-sfx-runtime.js embed, 22480 B) into BOTH
+  index.html + battle.html; stable-battle-canvas style (242 B) into battle.html.
+  TEST MIGRATIONS (same commit, intent preserved): dinh-luc-lazy-loader + phase01-battle-contract
+  native-budget assertion -> shipped iOS shape (maxBytes=__hvNativeLowMemoryIOS?64MiB:128MiB);
+  generated-hero-stature drawUnit sandbox gains isLucAnh/isLinhDong predicates (false for the
+  fallback unit) so the post-fold rotate guard executes. loading-lossless EPERM = known flake.
+  Gate: dist BYTE-IDENTICAL 3397/3397 vs clean main 26c4deaf worktree; guardrails x2 38/38;
+  npm test 0 NEW real; mojibake flat.
+- Drift rule added: src/ui/audio-sfx-runtime.js change -> refresh mobile-render-sfx-head.html.
+- Owner KEPT unimported, unchanged (forge-combat-sfx + linh-dong-battle-scale read it).
+- **bd-canvas PREREQUISITE SATISFIED**: post-MR, source battle.html idleBob =
+  'REDUCED_MOTION || isLucAnh(unit) || isLinhDong(unit) ? 0 :' and rotate =
+  '!isOngPho(unit) && !isLucAnh(unit) && !isLinhDong(unit)' — exactly bd-canvas's anchors.
+  fold-bd-canvas-source.mjs dry-run now PASSES (was throwing 'missing authored idle motion').
+  NEXT: apply bd-canvas (397) -> gate -> commit (133); then bd-runtime-v6 (401); then roster
+  group ky-van/tieu-phong/tich-dao/hong-thuong/co-nuong/be-an (OFFICIAL_ROSTER_12_IDS growth);
+  then hub lanes. bd-canvas test reads owner/bridge/build-static (name preserved in fold comment)
+  + index source (unchanged) -> likely no migrations; verify on apply.
