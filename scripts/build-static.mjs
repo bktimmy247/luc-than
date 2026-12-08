@@ -462,7 +462,13 @@ await import('./battle-enter-audio-v1.mjs');
 await import('./ios-battle-direct-enter-v1.mjs');
 
 // Per-skill movement must follow canonical hero branches and precede iframe sync.
-await import('./battle-skill-movement-v1.mjs');
+// S6-fold: battle-skill-movement-v1.mjs folded (battle.html-only). patchBattleSkillMovement
+// pre-applied to source battle.html: HV_SKILL_MOVEMENT_RUNTIME_START/END __hvSkillMovement runtime
+// (createSkillCastMovement) before __hvPerformAction3qAdapter, per-hero cast approach entries,
+// generic presentation policy branch, shared return-home branches, movementPolicyOwner.
+// MUST precede battle-asset-readiness (468) fold: both insert before __hvPerformAction3qAdapter;
+// chain order skill-movement(465) -> readiness(468) preserves dist insertion sequence.
+// Owner KEPT UNCHANGED + unimported. Drift rule: skill-cast-movement.mjs domain change -> re-embed.
 
 // Readiness and build-sized atlases must precede the single iframe synchronization.
 const { buildBattleReadiness } = await import('./battle-asset-readiness-v1.mjs');
