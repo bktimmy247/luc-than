@@ -112,7 +112,17 @@ installFoldedFragment(root, { fragment: 'hero-detail-tabs-body.html', id: 'hero-
   const starFragment = readFileSync(join(root, 'src/ui/folded/star-success-fx-body.html'), 'utf8');
   writeFileSync(starIndexPath, starIndexHtml.slice(0, starEnd) + starFragment + starIndexHtml.slice(starEnd));
 }
-await import('./runtime-mobile-render-sfx-v1.mjs');
+// S6-fold: runtime-mobile-render-sfx-v1.mjs folded. Battle body edits (playActionSound/
+// playReleaseSound reroutes, Luc Anh ultimate SFX guard, 7 tone replacements, iOS native atlas
+// budget, authored idleBob/rotate motion, stable reference camera, opaque backbuffer,
+// transformed clear) pre-applied verbatim to source battle.html. Head appends install here at
+// the old chain position: hon-viet-supplied-sfx script (audio-sfx-runtime.js embed) into BOTH
+// index.html + battle.html, then stable-battle-canvas style into battle.html.
+// Owner KEPT UNCHANGED + unimported (forge-combat-sfx + linh-dong-battle-scale read it).
+// Drift rule: src/ui/audio-sfx-runtime.js change -> refresh mobile-render-sfx-head.html fragment.
+installFoldedFragment(root, { file: 'index.html', fragment: 'mobile-render-sfx-head.html', id: 'hon-viet-supplied-sfx', at: 'head' });
+installFoldedFragment(root, { file: 'battle.html', fragment: 'mobile-render-sfx-head.html', id: 'hon-viet-supplied-sfx', at: 'head' });
+installFoldedFragment(root, { file: 'battle.html', fragment: 'mobile-render-battle-style-head.html', id: 'stable-battle-canvas', at: 'head' });
 await import('./dinh-loi-retina-portrait-v1.mjs');
 // S6-fold: skill-kit-runtime-v1's source-anchor edits (heroBattleProgression,
 // normalizeCombatant skillKit, battlePool skillKit) are folded into index.html/battle.html.

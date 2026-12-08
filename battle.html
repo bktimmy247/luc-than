@@ -3905,7 +3905,7 @@ function mixedStatView(unit,combat){
   // Shared lazy atlas owner for legacy Battle heroes. Unlike the old eager maps,
   // this reserves only the clip currently requested and evicts old unowned packs.
   const BATTLE_NATIVE_ATLAS_CACHE=(()=>{
-    const entries=new Map();let bytes=0,loading=0;const maxBytes=128*1024*1024,maxLoading=2,warmMs=96;
+    const entries=new Map();let bytes=0,loading=0;const __hvNativeLowMemoryIOS=/iPad|iPhone|iPod/i.test(String(navigator?.userAgent||''))||(navigator?.platform==='MacIntel'&&Number(navigator?.maxTouchPoints||0)>1),maxBytes=__hvNativeLowMemoryIOS?64*1024*1024:128*1024*1024,maxLoading=__hvNativeLowMemoryIOS?1:2,warmMs=96;
     const cost=clip=>(clip.atlasWidth||clip.cols*clip.cellW)*(clip.atlasHeight||clip.rows*clip.cellH)*4;
     const drop=key=>{const e=entries.get(key);if(!e)return;entries.delete(key);bytes-=e.bytes;try{e.image.onload=null;e.image.onerror=null;e.image.removeAttribute('src')}catch(_){}};
     const evict=need=>{while(bytes+need>maxBytes){const ready=[...entries.values()].filter(e=>!e.loading).sort((a,b)=>a.used-b.used);if(!ready.length)return false;const now=performance.now(),cold=ready.filter(e=>now-e.used>warmMs),old=(cold.length?cold:ready)[0];drop(old.key)}return true};
@@ -5512,15 +5512,7 @@ function drawSplusToken(context, unit, time) {
   window.__HV_AUTHORED_AUDIO_QA={events:()=>__hvAuthoredAudioCueEvents.map(item=>({...item}))};
 
   function playActionSound(actor, action) {
-    const base = actor.team === TEAM_PLAYER ? 230 : 180;
-    if (action === "ultimate") {
-      tone(base, 0.22, "sawtooth", 0.045);
-      tone(base * 1.5, 0.24, "triangle", 0.035, 0.08);
-    } else if (actor.weapon === "staff" || actor.weapon === "fan") {
-      tone(base * 1.65, 0.16, "sine", 0.04);
-    } else {
-      tone(base, 0.11, "square", 0.025);
-    }
+    if (state.sound) window.HonVietSfx?.play(action === 'ultimate' ? 'ultimate' : action === 'skill' ? 'skill' : 'basic');
   }
 
   function addLog(message) {
@@ -6337,23 +6329,7 @@ function settleLegacyStatusRemoval(target,types,{combat,count=Infinity,managedPo
   }
 
   function playReleaseSound(actor) {
-    if (actor.weapon === "bow") {
-      tone(510, 0.07, "triangle", 0.035);
-      tone(190, 0.12, "sine", 0.024, 0.035);
-    } else if (actor.weapon === "staff") {
-      tone(640, 0.2, "sine", 0.042);
-      tone(880, 0.15, "triangle", 0.024, 0.06);
-    } else if (actor.weapon === "fan") {
-      tone(590, 0.18, "sine", 0.032);
-      tone(790, 0.15, "sine", 0.02, 0.05);
-    } else if (actor.weapon === "sword") {
-      tone(330, 0.08, "sawtooth", 0.03);
-      tone(220, 0.11, "triangle", 0.025, 0.06);
-    } else if (actor.weapon === "shield") {
-      tone(165, 0.13, "square", 0.026);
-    } else {
-      tone(115, 0.14, "square", 0.034);
-    }
+    // Cast SFX is dispatched exactly once by playActionSound, not again on projectile release.
   }
 
   async function launchWeaponEffect(actor, target, action, battleId) {
@@ -6647,7 +6623,7 @@ function settleLegacyDamage(actor,target,raw,{combat,actionId=null,action='basic
     if (hvClipBoss) { if (typeof honVietHuntImpact === "function") honVietHuntImpact(actor, target); } else
     if(!isLinhDong(actor)) burst(target.x, target.y, options.color || actor.accent, critical ? 25 : 15);
     cameraShake = Math.max(cameraShake, critical ? 10 : 5);
-    tone(critical ? 105 : 135, critical ? 0.16 : 0.09, "square", 0.035);
+    /* No shared forge impact audio in combat; authored hit VFX stays in applyDamage. */
     if (target.hp <= 0) {
       markDefeated(target); if(!impact.engineOwned)actor.kills=(actor.kills||0)+1; const ar=intelUnit(actor);if(ar){ar.kills+=1;} const tr=intelUnit(target);if(tr&&tr.deathAction==null)tr.deathAction=state.actionCount;if(!state.intelligence.firstDeath)state.intelligence.firstDeath={name:target.name,team:target.team,slot:target.slot,action:state.actionCount}; if(!impact.engineOwned)gainEnergy(actor,12);
       living(target.team).forEach(friend=>gainEnergy(friend,5));
@@ -6726,7 +6702,7 @@ function settleLegacyDamage(actor,target,raw,{combat,actionId=null,action='basic
     if(actor?.team===TEAM_PLAYER && amount>0) state.enemyAdaptive.observation.healing += amount;
     addFloater(target, `+${amount}`, COMBAT_PRESENTATION_STANDARD.colors.heal, group);
     burst(target.x, target.y, "#73e8bd", group ? 18 : 12, "leaf");
-    tone(520, 0.16, "sine", 0.028);
+    if (state.sound) window.HonVietSfx?.play("heal");
     return amount;
   }
 
@@ -8049,7 +8025,7 @@ window.__HV_LINH_DONG_QA={
         setStatus(`${actor.name} áp sát vị trí ra đòn`);
         dom.phaseLabel.textContent = "Di chuyển";
         setUnitState(actor, "run", TIMING.approach);
-        tone(150, 0.07, "triangle", 0.018);
+        /* No synthetic approach beep; cast SFX remains owned by playActionSound. */
         if (!await tweenUnit(actor, destination.x, destination.y, TIMING.approach, battleId)) return;
       } else {
         actor.x=actor.baseX; actor.y=actor.baseY;
@@ -8515,8 +8491,7 @@ window.__HV_LINH_DONG_QA={
       state.auto = false;
       return;
     }
-    tone(146, 0.28, "sine", 0.05);
-    tone(219, 0.24, "triangle", 0.035, 0.12);
+    window.HonVietSfx?.setCombatEnabled(state.sound);
     const battleId = state.battleId;
     sleep(TIMING.battleOpening, battleId).then((active) => { if (active) void advanceTurn(); });
   }
@@ -8844,8 +8819,8 @@ window.__HV_LINH_DONG_QA={
     window.__showIntegratedResultV6?.(victory,state.resultSnapshot);
     dom.phaseLabel.textContent = victory ? `${EMBED_CONFIG.playerTeamName || "Lạc Việt"} khải hoàn` : `${EMBED_CONFIG.enemyTeamName || "Hắc Triều"} chiếm ải`;
     addLog(victory ? `${EMBED_CONFIG.playerTeamName || "Lạc Việt"} giữ vững chiến tuyến!` : `${EMBED_CONFIG.enemyTeamName || "Hắc Triều"} đã phá vỡ phòng tuyến.`);
-    tone(victory ? 392 : 110, 0.38, victory ? "triangle" : "sawtooth", 0.05);
-    if (victory) tone(523, 0.35, "sine", 0.035, 0.18);
+    window.HonVietSfx?.stopCombat();
+    if (state.sound) window.HonVietSfx?.play(victory ? "victory" : "defeat", {group:"ui"});
   }
 
   function publishBattleResult(resultAction = "confirm") {
@@ -8945,7 +8920,8 @@ window.__HV_LINH_DONG_QA={
     state.sound = !state.sound;
     dom.soundButton.setAttribute("aria-pressed", String(state.sound));
     dom.soundButton.querySelector(".sound-glyph").textContent = state.sound ? "♪" : "×";
-    if (state.sound) tone(440, 0.08, "sine", 0.025);
+    window.HonVietSfx?.setCombatEnabled(state.sound);
+    if (state.sound) { window.HonVietSfx?.unlock(); window.HonVietSfx?.play("ui", {group:"ui"}); }
   }
 
   function pathMountain(context, baseY, amplitude, color, phase) {
@@ -9574,7 +9550,7 @@ window.__HV_LINH_DONG_QA={
     const elapsed = time - unit.stateStarted;
     const progress = Core.clamp(elapsed / Math.max(1, unit.stateDuration), 0, 1);
     const runPhase = elapsed * 0.025;
-    const idleBob = REDUCED_MOTION ? 0 : Math.sin(time * 0.0032 + unit.phase) * 3.2;
+    const idleBob = REDUCED_MOTION || isLucAnh(unit) || isLinhDong(unit) ? 0 : Math.sin(time * 0.0032 + unit.phase) * 3.2;
     const runBob = unit.state === "run" ? Math.abs(Math.sin(runPhase)) * -6 : 0;
     const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isLinhDong(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;
     let dodgeRecoilX = 0;
@@ -9647,7 +9623,7 @@ window.__HV_LINH_DONG_QA={
       lean = -0.12 + strikeCurve * 0.34;
       legSwing = strikeCurve * 9;
     }
-    if (!isOngPho(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));
+    if (!isOngPho(unit) && !isLucAnh(unit) && !isLinhDong(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));
 
     if (unit.team === TEAM_ENEMY) context.scale(-1, 1);
 
@@ -10245,6 +10221,9 @@ window.__HV_LINH_DONG_QA={
     const delta = Math.min(0.05, Math.max(0, (time - lastFrame) / 1000));
     lastFrame = time;
     updateEffects(delta);
+    if (document.body.classList.contains('reference-simple')) {
+      cameraFlash = 0; cameraShake = 0; cameraZoom = 0;
+    }
     const shakeX = cameraShake > 0.2 && !REDUCED_MOTION ? (__hvPresentationRandom3qAdapter("camera.shakeX") - 0.5) * cameraShake : 0;
     const shakeY = cameraShake > 0.2 && !REDUCED_MOTION ? (__hvPresentationRandom3qAdapter("camera.shakeY") - 0.5) * cameraShake * 0.5 : 0;
     const zoom = REDUCED_MOTION ? 1 : 1 + Math.max(0, Math.min(0.11, cameraZoom));
@@ -10261,10 +10240,16 @@ window.__HV_LINH_DONG_QA={
     }
     const tx = view.dpr * (view.offsetX + (shakeX + huntShakeX) * view.scale + cameraFocus.x * view.scale * (1 - zoom));
     const ty = view.dpr * (view.offsetY + (shakeY + huntShakeY) * view.scale + cameraFocus.y * view.scale * (1 - zoom));
+    // Clear the entire backing store without exposing transparent/unpainted margins.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#081416';
+    ctx.fillRect(0, 0, dom.canvas.width, dom.canvas.height);
     ctx.setTransform(sx, 0, 0, sy, tx, ty);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.clearRect(-100, -100, WORLD.width + 200, WORLD.height + 200);
+    // Background and actors are painted in the same animation frame.
     drawBackground(ctx, time);
     renderBattlefieldZone();
     maybeResolveThayMoUltimateFull(time);
