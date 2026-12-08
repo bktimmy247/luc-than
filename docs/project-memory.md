@@ -2019,3 +2019,28 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   group ky-van/tieu-phong/tich-dao/hong-thuong/co-nuong/be-an (OFFICIAL_ROSTER_12_IDS growth);
   then hub lanes. bd-canvas test reads owner/bridge/build-static (name preserved in fold comment)
   + index source (unchanged) -> likely no migrations; verify on apply.
+
+
+## S6 core chain pass 8 (2026-12-08, bach-dien-canvas fold, chain ~397)
+
+- **bach-dien-canvas-runtime-v1** source fold LANDED (133/179) — SHA 1d569e5a. Canonical Bạch
+  Diện canvas sprite runtime (serialized presentation + impact-owner + alpha-scale) embedded
+  verbatim into source battle.html + battle adapter edits (catalog-metadata drawBachDienAtlas,
+  actor-scoped splus42-v2 routing, authored idleBob/rotate guards, impact SFX suppression).
+  10-asset static-fingerprint.json committed into assets/characters/bach-dien/ (ships via generic
+  asset copy; battle-only owner, no fragment). Prerequisite mobile-render (132) satisfied the
+  idleBob/rotate anchors. Gate: dist BYTE-IDENTICAL 3397/3397 vs clean main 26c4deaf worktree;
+  guardrails x2 38/38; npm test 0 NEW; mojibake no real increase (1 legitimate Vietnamese 'Â'
+  "Âm Hồn" inherited from owner, present in main dist; double-encoding artifacts flat).
+- Owner KEPT unimported, unchanged (bach-dien-canvas-runtime.test reads it + splus-battle-bridge;
+  build-static name preserved in fold comment). TEST MIGRATION (same commit): generated-hero-
+  stature drawUnit sandbox gains isBachDien predicate + drawBachDienHero stub (post-fold idleBob/
+  rotate guards reference isBachDien); stature/ground assertions unchanged.
+- Drift rule: bach-dien-presentation / bach-dien-impact-owner / runtime-meta.json /
+  bach-dien-alpha-scale.json change -> re-embed runtime literal; any bach-dien asset ->
+  regenerate fingerprint.
+- NEXT: bach-dien-runtime-v6 (401, "Extreme v6 injected after legacy battle patch owners");
+  then roster group ky-van (521) / tieu-phong (523) / tich-dao (526) / hong-thuong (527) /
+  co-nuong-main-integration (562, OFFICIAL_ROSTER_12_IDS Object.freeze growth) / be-an (569);
+  then hub lanes (TKT screens) + remaining non-core. Each byte-exact probe + full gate; migrate
+  source-reading tests to fixtures/dist preserving intent in the SAME commit.
