@@ -4,7 +4,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import sharp from 'sharp';
-import {buildLoadingLossless,patchLoadingImages} from '../scripts/loading-lossless-v1.mjs';
+import {buildLoadingLossless,patchLoadingImages} from '../scripts/build/loading-lossless.mjs';
 
 test('static and templated menu references switch together, unrelated art is untouched',()=>{
  const html='assets/ui/menu-v3233/icons/${icon}.png assets/ui/menu-v3233/icons/heroes.png assets/characters/hero.png';

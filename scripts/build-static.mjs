@@ -51,7 +51,9 @@ if (existsSync(join(root, 'src/ui/styles'))) {
 const {buildOwnerRefreshAssets,installOwnerRefresh}=await import('./owner-refresh-20261018.mjs');
 await buildOwnerRefreshAssets(root);
 
-const { buildOngPhoPngRecovery } = await import('./ong-pho-original-png-recovery.mjs');
+// S6-generators: ong-pho-original-png-recovery.mjs moved to scripts/build/ong-pho-original-png-recovery.mjs
+// (byte-recovery generator: two known PNG bytes; original CRC + Adler32 verified).
+const { buildOngPhoPngRecovery } = await import('./build/ong-pho-original-png-recovery.mjs');
 buildOngPhoPngRecovery(out);
 // TKT-0161: HonVietCore single-source. Keep FIRST among battle.html patches —
 // it verifies the inline core equals src/domain/combat/hon-viet-core.mjs and
@@ -205,7 +207,9 @@ installFoldedFragment(root, { fragment: 'afk-chest-runtime-v1-body.html', id: 'h
   html = html.replace(tail, tail.slice(0, -2) + ' window.HonVietReturnContext?.afterScreenChange?.({name}); }');
   writeFileSync(indexPath, html);
 }
-await import('./forge-item-assets-v1.mjs');
+// S6-generators: forge-item-assets-v1.mjs moved to scripts/build/forge-item-assets.mjs (top-level
+// build step: forge runtime/CSS + registry head install into dist/index.html).
+await import('./build/forge-item-assets.mjs');
 // S6-coupled: settlement-navigation-v1 + return-context-v1 + opening-loop-v1 folded into
 // source as one coupled group (opening-loop's battleMarker edit lands on settlement-nav's
 // rewritten applyLegacyMetaWinHooks body; return-context's navTo/showScreen-head/
@@ -604,7 +608,9 @@ installFoldedFragment(root, { file: 'battle.html', fragment: 'result-screen-cont
 // Prerequisite for roster-enemies-size (519). Roster-unblock step 3.
 
 // Low-memory campaign derivatives are generated before lifetime ownership is finalized.
-const { installCampaignMobileAtlases } = await import('./campaign-mobile-atlas-v1.mjs');
+// S6-generators: campaign-mobile-atlas-v1.mjs moved to scripts/build/campaign-mobile-atlas.mjs
+// (campaign low-memory cache policy pass on dist/index.html; no resampled derivatives).
+const { installCampaignMobileAtlases } = await import('./build/campaign-mobile-atlas.mjs');
 await installCampaignMobileAtlases(root);
 
 // Full-quality idle pages fit the preparation squad into the mobile cache.
@@ -666,7 +672,9 @@ await installBattlePersistentPages(root);
 // (drawUnit corpse guard, fall-once-at-full-alpha defeatAnimation, authoredFallMs +
 // defeatFallPlaybackRate + defeatHideDuration=authoredFallMs, lucAnh defeated-fall rate freeze).
 // Every battlefield painter must stop after a defeated hero's fall ends.
-const { installBattleEnemyCellCleanup } = await import('./battle-enemy-cell-cleanup-v1.mjs');
+// S6-generators: battle-enemy-cell-cleanup-v1.mjs moved to scripts/build/battle-enemy-cell-cleanup.mjs
+// (sharp-derived isolated enemy page + URL rewrite; sha1-guarded source sheet).
+const { installBattleEnemyCellCleanup } = await import('./build/battle-enemy-cell-cleanup.mjs');
 await installBattleEnemyCellCleanup(root);
 // S6-fold: roster-enemies-size-v1.mjs folded. patchRosterBattle (drawGeneratedHero replace +
 // serialized ROSTER_POSE_REGISTRATION + drawUnit normalize + hunt inferencer) pre-applied to source
@@ -764,7 +772,9 @@ installFoldedFragment(root, { fragment: 'p3-battle-entry-host-head.html', id: 'h
 // fragment at the same chain position. Owner KEPT UNCHANGED + unimported (tests read it).
 // Drift rule: any of the 3 CSS files change -> regenerate this fragment same commit.
 installFoldedFragment(root, { fragment: 'core-screen-polish-v1-head.html', id: 'lt-core-screen-polish', at: 'head' });
-const { buildLoadingLossless } = await import('./loading-lossless-v1.mjs');
+// S6-generators: loading-lossless-v1.mjs moved to scripts/build/loading-lossless.mjs
+// (lossless webp icons/backgrounds + src URL rewrite + dist/loading-lossless-report.json).
+const { buildLoadingLossless } = await import('./build/loading-lossless.mjs');
 await buildLoadingLossless(root);
 console.log(`Static preview written to ${out}`);
 
@@ -807,10 +817,14 @@ installFoldedFragment(root, { file: 'battle.html', fragment: 'battle-hit-feedbac
 // rewrite of the maxBytes literal that battle-persistent-pages produced; same logic, same bytes).
 const { raiseIosAtlasBudget } = await import('./build/ios-atlas-budget.mjs');
 raiseIosAtlasBudget(root);
-const { installDinhLoiMobileAtlases } = await import('./dinh-loi-mobile-atlas-v1.mjs');
+// S6-generators: dinh-loi-mobile-atlas-v1.mjs moved to scripts/build/dinh-loi-mobile-atlas.mjs
+// (phone glow-sheet table + cell-from-image draw rewrite on dist/battle.html).
+const { installDinhLoiMobileAtlases } = await import('./build/dinh-loi-mobile-atlas.mjs');
 installDinhLoiMobileAtlases(root);
 // AFK/preparation farm: every authored hero gets a run-in + attack spec from the atlas they already ship.
-const { installFarmAttackSpecs } = await import('./campaign-farm-attack-specs-v1.mjs');
+// S6-generators: campaign-farm-attack-specs-v1.mjs moved to scripts/build/campaign-farm-attack-specs.mjs
+// (AFK farm attack/VFX spec table + prefetch + scene budget on dist/index.html).
+const { installFarmAttackSpecs } = await import('./build/campaign-farm-attack-specs.mjs');
 installFarmAttackSpecs(root);
 // Đình Lôi glow sheets at half size on phones: his 443 MiB of atlases evicted our heroes' idle pages (flicker).
 

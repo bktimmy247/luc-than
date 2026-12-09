@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 test('mobile quality policy does not generate reduced battle or campaign derivatives', () => {
   const battle = readFileSync('scripts/battle-mobile-pressure-v1.mjs', 'utf8');
-  const campaign = readFileSync('scripts/campaign-mobile-atlas-v1.mjs', 'utf8');
+  const campaign = readFileSync('scripts/build/campaign-mobile-atlas.mjs', 'utf8');
 
   assert.doesNotMatch(battle, /await import\('sharp'\)/);
   assert.doesNotMatch(campaign, /await import\('sharp'\)/);

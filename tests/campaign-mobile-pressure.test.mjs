@@ -6,7 +6,7 @@ import {
   CAMPAIGN_MOBILE_SOURCES,
   mobileVariantPath,
   patchCampaignMobileRuntime
-} from '../scripts/campaign-mobile-atlas-v1.mjs';
+} from '../scripts/build/campaign-mobile-atlas.mjs';
 
 const MiB=1024*1024;
 const sourceBytes={

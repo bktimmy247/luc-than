@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { ONG_PHO_PNG_RECOVERY, recoverOngPhoPng, verifyPng } from '../scripts/ong-pho-original-png-recovery.mjs';
+import { ONG_PHO_PNG_RECOVERY, recoverOngPhoPng, verifyPng } from '../scripts/build/ong-pho-original-png-recovery.mjs';
 for(const entry of ONG_PHO_PNG_RECOVERY)test('original Ông Phở '+entry.file+' recovers without changing authored pixels/timing',async()=>{
   const original=readFileSync('assets/battle-runtime/'+entry.file);
   assert.throws(()=>verifyPng(original,entry.rawBytes),/CRC/);
