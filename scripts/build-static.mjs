@@ -374,7 +374,9 @@ installFoldedFragment(root, { fragment: 'tower-battle-v1-body.html', id: 'hv-tow
 // S6-fold: ./lanes/tkt-0066-hub-back.mjs folded (static head/body appends installed at the old chain position). Owner hub-back-v1.mjs kept unimported.
 installFoldedFragment(root, { fragment: 'hub-back-v1-head.html', id: 'hv-hub-back-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'hub-back-v1-body.html', id: 'hv-hub-back-js', at: 'body' });
-await import('./lanes/tkt-0067-train.mjs');
+// S6-fold: ./lanes/tkt-0067-train.mjs folded (static head/body appends installed at the old chain position). Owner train-3d-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'train-3d-v1-head.html', id: 'hv-train-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'train-3d-v1-body.html', id: 'hv-train-3d-js', at: 'body' });
 await import('./lanes/tkt-0068-skill-seals-d.mjs');
 await import('./lanes/tkt-0069-challenge.mjs');
 await import('./lanes/tkt-0070-campaign-foes-a.mjs');
