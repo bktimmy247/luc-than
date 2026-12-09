@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
-import {patchDinhOpening} from '../scripts/owner-refresh-20261018.mjs';
+import {patchDinhOpening} from '../scripts/build/owner-refresh-20261018.mjs';
 import {HERO_SKILL_KIT_REGISTRY} from '../src/domain/hero/skill-kit.mjs';
 function combat(){
  const units=[{id:'a',sourceId:'hero_splus_co_nuong',team:'player',slot:3},{id:'e',sourceId:'hero_splus_co_trong',team:'enemy',slot:0}].map(u=>({...u,hp:10000,maxHp:10000,atk:100,def:10,energy:100,accuracy:100,evasion:0,crit:0}));

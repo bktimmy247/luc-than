@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createSplusFixture } from '../scripts/splus-runtime-v1.mjs';
+import { createSplusFixture } from '../scripts/build/splus-runtime.mjs';
 import { SPLUS_HEROES } from '../src/domain/hero/splus-catalog.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');

@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import {readFileSync,mkdtempSync,mkdirSync,writeFileSync,existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import * as owner from '../scripts/owner-refresh-20261018.mjs';
+import * as owner from '../scripts/build/owner-refresh-20261018.mjs';
 const runtime=()=>readFileSync(new URL('../src/runtime/owner-visual-review.js',import.meta.url),'utf8');
 test('protect selects a living teammate even when caster is weakest; solo falls back to caster',()=>{
  const c={Core:{lowestHealth:xs=>xs.slice().sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]}};vm.createContext(c);vm.runInContext(runtime(),c);

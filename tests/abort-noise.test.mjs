@@ -29,7 +29,7 @@ test('L79-T2: login video play catch, no autoplay', () => {
 });
 
 test('L79-T3: inject filter in head; index.html source frozen', () => {
-  const inject = read('scripts/login-gate-v1.mjs');
+  const inject = read('scripts/build/login-gate.mjs');
   assert.match(inject, /abort-noise-runtime\.js/);
   assert.match(inject, /hv-abort-noise-js/);
   assert.match(inject, /<\/head>/);

@@ -18,7 +18,7 @@ test('Cổ Nương mapping preserves the single canonical Ky Van/Tieu Phong sour
 
 test('Cổ Nương impact VFX is painted separately, after all combatants', () => {
   const bridge=read('src/runtime/splus-battle-bridge.js');
-  const build=read('scripts/splus-runtime-v1.mjs');
+  const build=read('scripts/build/splus-runtime.mjs');
   assert.match(bridge,/function drawCoNuongImpactOverlay\(context,time\)/);
   assert.match(build,/drawCoNuongImpactOverlay\(ctx,time\)/);
   assert.match(bridge,/function drawSplusToken\(context, unit, time\)/);

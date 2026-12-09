@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {pickSourceFrame, replacementFrame, makeReplacementPlan, patchOwnerRefresh} from '../scripts/owner-refresh-20261018.mjs';
+import {pickSourceFrame, replacementFrame, makeReplacementPlan, patchOwnerRefresh} from '../scripts/build/owner-refresh-20261018.mjs';
 test('timeline resampling includes final fall frame and preserves fractional idle holds',()=>{
  const clip={durations:[50,150,75],frames:3};
  assert.equal(pickSourceFrame(clip,0,64),0);
