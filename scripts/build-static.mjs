@@ -614,8 +614,10 @@ await installBattleEnemyCellCleanup(root);
 // chapterSettlement-guarded campaignStages delete x2 — all pre-applied to source index.html.
 // Owner file KEPT UNCHANGED + unimported (tests/campaign-chapter-settlement.test.mjs reads the runtime).
 // Drift rule: campaign-chapter-settlement-runtime.js change -> refresh the source embed same commit.
-const { installLegacySkillMap } = await import('./legacy-skill-map-v1.mjs');
-installLegacySkillMap(root);
+// S6-fold: legacy-skill-map-v1.mjs folded. The mapSkill bridge (HV_LEGACY_SKILL_MAP_V1
+// + mapLegacyCombatSkill function + wrapper) is pre-applied to source index.html.
+// Owner file KEPT UNCHANGED + unimported (tests/legacy-skill-map.test.mjs imports patchLegacySkillMap).
+// Drift rule: src/domain/combat/legacy-skill-map.mjs change -> refresh the source literal same commit.
 // S6-coupled: mixed-combat-healing-v1 folded into source battle.html (3q group). No test refs; owner deleted.
 // S6-coupled: mixed-status-tick-v1.mjs folded into source battle.html (splus-unlocked mixed group,
 // pre-applied in chain order). Owner file kept unimported (tests read/execute it on dist);
