@@ -324,7 +324,9 @@ installFoldedFragment(root, { fragment: 'bag-hall-v1-body.html', id: 'hv-bag-hal
 // S6-P1 folded: ./lanes/tkt-0038-mail.mjs -> mail-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
 installFoldedFragment(root, { fragment: 'mail-hall-v1-head.html', id: 'hv-mail-hall-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'mail-hall-v1-body.html', id: 'hv-mail-hall-js', at: 'body' });
-await import('./lanes/tkt-0039-jobs.mjs');
+// S6-P1 folded: ./lanes/tkt-0039-jobs.mjs -> jobs-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'jobs-hall-v1-head.html', id: 'hv-jobs-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'jobs-hall-v1-body.html', id: 'hv-jobs-hall-js', at: 'body' });
 await import('./lanes/tkt-0040-guild.mjs');
 await import('./lanes/tkt-0041-friends.mjs');
 await import('./lanes/tkt-0042-chat.mjs');
