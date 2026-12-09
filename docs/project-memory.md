@@ -2419,3 +2419,34 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
 - ky-van router READY (fold-ky-van-source.mjs: temp-merge index+afk-chest fragment, installKyVan on temp
   root, split battle/index/fragment, copy campaign webp). After apply: remove ky-van import+call from
   build-static, move ky-van-test.html shipping to the generic entries list. KV_CHECK_ONLY dry first.
+## S6 core chain pass 20 (2026-12-09, controller scope+build-lock) — ky-van attempt REVERTED; roster blocked by K1 battle-core prerequisite
+
+- Controller 07:38: scope = ONLY strict chain K1+K2 (conflict-graph-20261209.md): battle-core + roster
+  heroes + roster-registration + hub legacy-fixed-vfx; authored-hero-install/hero-doctor KEEP last.
+  Do NOT fold P1/P2/P3 (other workers own those in their own worktrees). BUILD LOCK mandatory:
+  max 3 heavy jobs host-wide, take C:\lt\s6-locks\slot{1,2,3} (owner.txt label+time; >70min stale),
+  release after job; NODE_OPTIONS=--max-old-space-size=4096. Helpers: acquire-slot.ps1 / release-slot.ps1.
+- **ky-van-runtime-v1 (chain 610, would be TRUE 91) ATTEMPTED + REVERTED CLEANLY.** Temp-merge router
+  (fold-ky-van-source.mjs) dry probe PASSED (srcDelta 4659, fragDelta 2397, battleDelta 16844, 9 campaign
+  webp, markers present) and applied; but `npm run build` FAILED at battle-formation-targeting-v1
+  (build-static line 547): "Formation targeting anchor: async function performAction(actor, action,
+  target) {\n\n    if(isLinhDong(actor)) action=l" count != 1. Reverted battle.html/index.html/
+  build-static.mjs/afk-chest fragment + removed generated assets/characters/ky-van/campaign/. Tree
+  clean at batch1 HEAD 77926b4b (90/179). No dirty tree left.
+- **ROOT CAUSE (K1 strict-chain coupling):** installKyVan's battle edits anchor on the performAction /
+  performSplusAction / drawUnit shapes AS PATCHED by the preceding battle-core owners (reference-
+  presentation, audio-sync, visibility, auto-skill-cadence, formation-targeting, persistent-pages,
+  turn-pacing, defeat-exit, compact-floaters, vfx-direction, versioned-dispatch, instant-skip). The
+  temp-merge router runs installKyVan on BARE source (those owners not yet applied), so the folded
+  ky-van edits land on a different base; the still-in-chain formation-targeting (which runs BEFORE
+  ky-van) then sees a perturbed performAction anchor and throws. The coupling cascades backward
+  (formation-targeting itself can't fold before auto-skill-cadence/reference-presentation, which share
+  performAction). This is exactly the conflict-graph K1 "NOT parallelizable against the strict chain".
+- **REQUIRED SEQUENCE to unblock roster heroes:** fold the K1 battle-core presentation cluster FIRST
+  (in chain order, each byte-exact + full gate), so source battle.html carries their output; THEN the
+  roster heroes ky-van -> tieu-phong -> tich-dao -> hong-thuong (K1) and co-nuong -> be-an (K2) become
+  cleanly foldable via the temp-merge router (their anchors will match source). authored-hero-install
+  + hero-doctor stay KEEP last. legacy-fixed-vfx (hub) is the K1 hub anchoring vfx-direction/defeat-exit/
+  authored-speed/TIMING/performAction — fold it within the battle-core sequence, not after the roster.
+- **TRUE count stays 90/179** (import-removal + hybrids). Next pass: start the K1 battle-core cluster
+  fold sequence (take build lock per heavy job). Roster heroes remain KEEP-IN-CHAIN until then.
