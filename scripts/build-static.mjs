@@ -717,6 +717,7 @@ installFoldedIndexBlocks(root);
 installFoldedFragment(root, { fragment: 'forge-skin-a-v1-head.html', id: 'hv-forge-tabs-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'forge-skin-a-v1-body.html', id: 'hv-forge-tabs-js', at: 'body' });
 
-// Install after all custom renderer owners and their anchor-based patches.
-const { installCustomAlphaRuntime } = await import('./custom-alpha-runtime.mjs');
-installCustomAlphaRuntime(root);
+// S6-core-chain-K1 batch 8: custom-alpha-runtime-v1 folded into source battle.html (per-hero
+// CUSTOM_ALPHA body scale for Dinh Loi/Linh Dong/Luc Anh/Ong Pho/Thay Mo; the
+// src/runtime/custom-alpha-scale.json table is frozen inline). Runs after every custom
+// renderer owner - keep this tombstone at the same chain position.
