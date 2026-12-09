@@ -52,10 +52,7 @@
   };
 
   function hushParentBgm() {
-    try {
-      if (typeof bgmPlayer !== 'undefined' && bgmPlayer) bgmPlayer.pause(); window.HonVietAudio?.stopMusic?.();
-    } catch {}
-    try { window.HonVietAudio?.stopCombat?.(); } catch {}
+    // TKT-0158: shared audio bus owns music during overlay battle.
   }
 
   const syncOpen = name => {
