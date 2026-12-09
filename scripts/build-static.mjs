@@ -371,7 +371,9 @@ installFoldedFragment(root, { fragment: 'overlay-safari-hotfix-v1-body.html', id
 // Keep AFTER overlay-safari-hotfix-v1.mjs. Do not touch journey-3d / end-3d.
 // S6-fold: ./lanes/tkt-0065-tower-battle.mjs folded (static head/body appends installed at the old chain position). Owner tower-battle-v1.mjs kept unimported.
 installFoldedFragment(root, { fragment: 'tower-battle-v1-body.html', id: 'hv-tower-battle-js', at: 'body' });
-await import('./lanes/tkt-0066-hub-back.mjs');
+// S6-fold: ./lanes/tkt-0066-hub-back.mjs folded (static head/body appends installed at the old chain position). Owner hub-back-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'hub-back-v1-head.html', id: 'hv-hub-back-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'hub-back-v1-body.html', id: 'hv-hub-back-js', at: 'body' });
 await import('./lanes/tkt-0067-train.mjs');
 await import('./lanes/tkt-0068-skill-seals-d.mjs');
 await import('./lanes/tkt-0069-challenge.mjs');
