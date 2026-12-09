@@ -1,15 +1,16 @@
 # S6 folded-list - original 179-script chain
 
 Base chain: `scripts/build-static.mjs` at `f95f0272` (origin/main when the 179 inventory was generated) - 179 unique `import('./...mjs')` patch scripts.
-A row = a script from that 179 list that has LEFT the build chain at `f925159d` (s6/core-chain), i.e. no longer executed as a build-time patch.
+A row = a script from that 179 list that has LEFT the build chain at `4016e492` (s6/core-chain), i.e. no longer executed as a build-time patch.
 
-- Rows: **168** => official **168/179**.
+- Rows: **177** => official **177/179**.
 - import removed: 154
 - hybrid fragment (still imported only for a builder callable, patch folded): 2
-- moved to build module (git mv to scripts/build/, same chain position): 12
+- moved to build module (git mv to scripts/build/, same chain position): 17
+- stub tombstoned (WAITING_ASSET no-op, files kept, no longer imported): 4
 - Re-added as fragment: none of the 179. (`login-gate-v1.mjs` is NOT one of the 179: origin/main never imported it directly; P2 removed its lane owner `lanes/tkt-0074-auth.mjs` and added `await import('./login-gate-v1.mjs')` as a new direct import, so it has no row and does not change the count.)
 
-Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b); 64d34f47 = 142 (+10 K1a); 05223e2a = 144 (+2 P4); e49484e3 = 147 (+3 K1b); 3a552658 = 148 (+1 K1c); 49444d74 = 149 (+1 core-screen-polish); ab4e9700 = 150 (+1 K1d custom-alpha); 16910671 = 155 (+5 generators moved to scripts/build/); 9fa592e3 = 161 (+6 roster heroes); f925159d = 168 (+7 generators batch 2).
+Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b); 64d34f47 = 142 (+10 K1a); 05223e2a = 144 (+2 P4); e49484e3 = 147 (+3 K1b); 3a552658 = 148 (+1 K1c); 49444d74 = 149 (+1 core-screen-polish); ab4e9700 = 150 (+1 K1d custom-alpha); 16910671 = 155 (+5 generators moved to scripts/build/); 9fa592e3 = 161 (+6 roster heroes); f925159d = 168 (+7 generators batch 2); 4016e492 = 177 (+5 moved + 4 stubs).
 
 | # | script | folded by | date | type |
 |---|---|---|---|---|
@@ -43,7 +44,7 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 30 | `star-success-fx.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
 | 31 | `runtime-mobile-render-sfx-v1.mjs` | df0c93c4 fold(S6-core-chain): runtime-mobile-render-sfx-v1 source fold + test m | 2026-12-08 | import removed |
 | 32 | `dinh-loi-retina-portrait-v1.mjs` | 366d2bb2 fold(S6-core-chain): dinh-loi-retina-portrait-v1 source fold (136/179) | 2026-12-08 | import removed |
-| 33 | `skill-kit-runtime-v1.mjs` | 0fab1264 refactor(S6-deeper): fold skill-kit-runtime-v1 source-anchor edits (64 | 2026-12-08 | hybrid fragment (retained import) |
+| 33 | `skill-kit-runtime-v1.mjs` | 0fab1264 refactor(S6-deeper): fold skill-kit-runtime-v1 source-anchor edits (64; moved to build/ by c967a01e | 2026-12-08 | moved-to-build-module (hybrid callable) |
 | 34 | `save-contract-v1.mjs` | cae8d61e refactor(S6-deeper): fold save-contract-v1 into source index.html (66/ | 2026-12-08 | import removed |
 | 35 | `transaction-contract-v1.mjs` | 7b5df38e fold(S6-core-chain): transaction-contract-v1 + command-audit contract  | 2026-12-08 | import removed |
 | 36 | `afk-chest-runtime-v1.mjs` | 26e42806 fold(S6-deeper-9): afk-chest-runtime-v1 via fragment+installFoldedFrag | 2026-12-08 | import removed |
@@ -57,7 +58,7 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 45 | `battle-responsive-luc-anh-audio-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
 | 46 | `battle-audio-lifecycle-v1.mjs` | e0be981d refactor(S6e): bo tiep 3 script theo thu tu build (#502) | 2026-12-07 | import removed |
 | 47 | `battle-phase1-trace-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
-| 48 | `splus-runtime-v1.mjs` | c16ed170 refactor(S6): fold splus-runtime-v1 (hybrid + fixture migration, 54/17 | 2026-12-08 | hybrid fragment (retained import) |
+| 48 | `splus-runtime-v1.mjs` | c16ed170 refactor(S6): fold splus-runtime-v1 (hybrid + fixture migration, 54/17; moved to build/ by c967a01e | 2026-12-08 | moved-to-build-module (hybrid callable) |
 | 49 | `campaign-reference-flow-v1.mjs` | 657e8f91 refactor(S6-deeper): fold campaign-reference-flow-v1, upstream show()  | 2026-12-08 | import removed |
 | 51 | `account-gear-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
 | 52 | `tower-runtime-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
@@ -181,3 +182,12 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 162 | `loading-lossless-v1.mjs` | a0635d31 S6-generators batch 2: moved to scripts/build/ at same chain position | 2026-12-09 | moved-to-build-module |
 | 170 | `campaign-farm-attack-specs-v1.mjs` | a0635d31 S6-generators batch 2: moved to scripts/build/ at same chain position | 2026-12-09 | moved-to-build-module |
 | 171 | `dinh-loi-mobile-atlas-v1.mjs` | a0635d31 S6-generators batch 2: moved to scripts/build/ at same chain position | 2026-12-09 | moved-to-build-module |
+| 1 | `owner-refresh-20261018.mjs` | c967a01e S6-generators batch 3: moved to scripts/build/, same chain position | 2026-12-09 | moved-to-build-module |
+| 50 | `campaign-fixed-slots-v1.mjs` | c967a01e S6-generators batch 3: moved to scripts/build/ in chain position, file kept | 2026-12-09 | moved-to-build-module |
+| 55 | `summon-runtime-v1.mjs` | c967a01e S6-generators batch 3: moved to scripts/build/ in chain position, file kept | 2026-12-09 | moved-to-build-module |
+| 97 | `lanes/tkt-0070-campaign-foes-a.mjs` | c967a01e S6-generators batch 3: WAITING_ASSET no-op stub tombstoned in chain position, file kept | 2026-12-09 | stub-tombstoned |
+| 98 | `lanes/tkt-0071-campaign-foes-b.mjs` | c967a01e S6-generators batch 3: WAITING_ASSET no-op stub tombstoned in chain position, file kept | 2026-12-09 | stub-tombstoned |
+| 99 | `lanes/tkt-0072-campaign-foes-c.mjs` | c967a01e S6-generators batch 3: WAITING_ASSET no-op stub tombstoned in chain position, file kept | 2026-12-09 | stub-tombstoned |
+| 100 | `lanes/tkt-0073-npc-busts.mjs` | c967a01e S6-generators batch 3: WAITING_ASSET no-op stub tombstoned in chain position, file kept | 2026-12-09 | stub-tombstoned |
+| 173 | `hub-main-city-art-v1.mjs` | c967a01e S6-generators batch 3: moved to scripts/build/ in chain position, file kept | 2026-12-09 | moved-to-build-module |
+| 174 | `detail-idle-target-v1.mjs` | c967a01e S6-generators batch 3: moved to scripts/build/ in chain position, file kept | 2026-12-09 | moved-to-build-module |

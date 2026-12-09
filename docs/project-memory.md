@@ -2799,3 +2799,16 @@ still needs the campaign-scene embed relocation.
 - **docs/s6-folded-list.md: 168 rows (154 removals + 2 hybrids + 12 moved modules).**
 - Remaining: 11 chain imports = 9 to fold + 2 hybrids. Do not merge generators tail beyond a0635d31
   without a separate instruction.
+
+## S6 core chain pass 32 (2026-12-09, integrator) - generators final tail; 177/179
+
+- Merged s6/generators @ c967a01e, clean (4016e492): 5 more owners moved OUT of the chain into
+  scripts/build/ (owner-refresh, campaign-fixed-slots, summon-runtime, hub-main-city-art,
+  detail-idle-target); 4 WAITING_ASSET no-op stubs (lanes/tkt-0070..0073) tombstoned with files
+  kept; skill-kit-runtime and splus-runtime imports also moved to build/ but were ALREADY rows 33/48
+  as hybrids, so no double-count. login-gate-v1 is not one of the 179 (no row).
+- Gate: dist 3397 sha256 byte-identical to main; guardrails x2 38/38; npm test 19 = 18 baseline +
+  loading-lossless EPERM host flake; mojibake 0 new vs pre-merge (dist identical to main).
+- **docs/s6-folded-list.md: 177 rows (154 removals + 2 hybrid-callables + 17 moved modules + 4 stubs).**
+- Chain imports of the 179 left in build-static.mjs: 4 = 2 hybrids (skill-kit, splus) + 2 to fold
+  (authored-hero-install #166, hero-rarity-stars #172). Remaining to fold: 2.
