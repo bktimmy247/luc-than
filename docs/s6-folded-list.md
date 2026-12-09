@@ -1,14 +1,14 @@
 # S6 folded-list - original 179-script chain
 
 Base chain: `scripts/build-static.mjs` at `f95f0272` (origin/main when the 179 inventory was generated) - 179 unique `import('./...mjs')` patch scripts.
-A row = a script from that 179 list that has LEFT the build chain at `05223e2a` (s6/core-chain), i.e. no longer executed as a build-time patch.
+A row = a script from that 179 list that has LEFT the build chain at `e49484e3` (s6/core-chain), i.e. no longer executed as a build-time patch.
 
-- Rows: **144** => official **144/179**.
-- import removed: 142
+- Rows: **147** => official **147/179**.
+- import removed: 145
 - hybrid fragment (still imported only for a builder callable, patch folded): 2
 - Re-added as fragment: none of the 179. (`login-gate-v1.mjs` is NOT one of the 179: origin/main never imported it directly; P2 removed its lane owner `lanes/tkt-0074-auth.mjs` and added `await import('./login-gate-v1.mjs')` as a new direct import, so it has no row and does not change the count.)
 
-Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b); 64d34f47 = 142 (+10 K1); 05223e2a = 144 (+2 P4).
+Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b); 64d34f47 = 142 (+10 K1a); 05223e2a = 144 (+2 P4); e49484e3 = 147 (+3 K1b).
 
 | # | script | folded by | date | type |
 |---|---|---|---|---|
@@ -151,7 +151,10 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 150 | `compact-damage-floaters-v1.mjs` | 6f52f560 fold(S6-K1): battle-defeat-exit + compact-damage-floaters into source  | 2026-12-09 | import removed |
 | 151 | `battle-vfx-direction-v1.mjs` | ccd48950 fold(S6-K1): battle-vfx-direction + versioned-basic-dispatch into sour | 2026-12-09 | import removed |
 | 152 | `versioned-basic-dispatch-v1.mjs` | ccd48950 fold(S6-K1): battle-vfx-direction + versioned-basic-dispatch into sour | 2026-12-09 | import removed |
+| 153 | `battle-instant-skip-v1.mjs` | e0a20ab2 fold(S6-K1): battle-instant-skip into source (101/179 TRUE) | 2026-12-09 | import removed |
+| 158 | `authored-battle-speed-v1.mjs` | 2ece40f0 fold(S6-K1): authored-battle-speed + hit-feedback + action-damage-tota | 2026-12-09 | import removed |
 | 160 | `seamless-battle-entry-v1.mjs` | e9d3d790 S6-P3: fold battle entry cluster (50->51->76) + result-character-motio | 2026-12-09 | import removed |
+| 168 | `battle-hit-feedback-v1.mjs` | 2ece40f0 fold(S6-K1): authored-battle-speed + hit-feedback + action-damage-tota | 2026-12-09 | import removed |
 | 175 | `tower-concept-v1.mjs` | 659645d3 refactor(S6a): bỏ 2–3 script chèn code đầu tiên, bản build giống hệt ( | 2026-12-07 | import removed |
 | 176 | `arena-concept-v1.mjs` | 659645d3 refactor(S6a): bỏ 2–3 script chèn code đầu tiên, bản build giống hệt ( | 2026-12-07 | import removed |
 | 177 | `expedition-concept-v1.mjs` | 659645d3 refactor(S6a): bỏ 2–3 script chèn code đầu tiên, bản build giống hệt ( | 2026-12-07 | import removed |

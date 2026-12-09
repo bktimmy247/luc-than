@@ -2711,3 +2711,26 @@ now strips the folded marker before renaming the anchor (idempotence guard short
 Progress: **104/179 TRUE**. Remaining K1: persistent-pages (asset gen), legacy-fixed-vfx (roster),
 summon-showcase (asset gen), ios-atlas (persistent-pages). ky-van battle anchors unblocked; host
 still needs the campaign-scene embed relocation.
+
+## S6 core chain pass 26 (2026-12-09, integrator) - K1 round 2 merged (e49484e3); 147/179
+
+- Merged s6/k1-battle-core @ 2ece40f0 (merge-base ccd48950 = previous K1 head). New folds: battle-instant-skip,
+  authored-battle-speed, battle-hit-feedback (+ action-damage-total edits inside the hit-feedback fold).
+  Note: action-damage-total-v1 was never one of the 179 chain imports, so it adds no row; the other four
+  names in the hand-off (defeat-exit, damage-floaters, vfx-direction, versioned-dispatch) were already
+  counted in the last K1 merge. Net +3 rows: 144 -> 147.
+- Only conflict: docs/project-memory.md appended sections (kept both). battle.html auto-merged against
+  the P4 skill-atlas source fold. Merge e49484e3.
+- FULL GATE (PASS): dist 3397 sha256 byte-identical to C:\lt\s6-main-wt\dist; guardrails x2 38/38;
+  npm test 19 fails = 18 baseline + loading-lossless EPERM host flake; mojibake identical to main.
+- **docs/s6-folded-list.md regenerated: 147 rows => OFFICIAL 147/179** (145 removals + 2 hybrids).
+
+### K1 remaining blockers (still in chain, audited; do not force)
+- battle-persistent-pages-v1: asset generator (writes dist/battle-persistent-packs.json + atlas pages).
+- summon-showcase-assets-v1: asset generator (showcase atlas pages).
+- legacy-fixed-vfx-v1: anchors live in Bach-Dien clock text produced by the authored clock owners;
+  needs its own slice after those anchors settle.
+- ios-atlas-budget-v1: runs last and needs battle-persistent-pages output present; blocked until that
+  generator moves or its ordering is redesigned.
+- ky-van-runtime-v1 (roster): its battle-side is unblocked but the host/router needs the campaign-scene
+  relocation first (temp-merge router runs on bare source, campaign scene must move in the same slice).
