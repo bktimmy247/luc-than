@@ -405,7 +405,9 @@ installFoldedFragment(root, { fragment: 'login-gate-modal-topmost-v1-head.html',
 
 // WAVE-K 2026-09-12 TKT-0083 hồ sơ avatar / giftcode / cài đặt.
 // Keep AFTER auth. Capture #hubScreen .art-avatar. Do not edit index.html.
-await import('./lanes/tkt-0083-profile.mjs');
+// S6-fold: ./lanes/tkt-0083-profile.mjs folded (static head/body appends installed at the old chain position). Owner profile-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'profile-v1-head.html', id: 'hv-profile-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'profile-v1-body.html', id: 'hv-profile-js', at: 'body' });
 
 // WAVE-S 2026-09-13 TKT-0108 An Bá Đạo lore — Chinh chiến sáu ấn. Keep AFTER profile.
 // S6-fold: lanes/tkt-0108-lore.mjs -> lore-an-ba-dao-v1.mjs folded (pure embed). The lore css +
