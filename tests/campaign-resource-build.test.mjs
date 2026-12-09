@@ -6,7 +6,8 @@ import vm from 'node:vm';
 test('static pipeline installs campaign repair before final payload sync',()=>{
   const build=readFileSync(new URL('../scripts/build-static.mjs',import.meta.url),'utf8');
   const install=build.indexOf('installCampaignResourceLifecycle(root);');
-  assert.ok(install>build.indexOf("await import('./result-character-motion-v1.mjs');"));
+  // S6-P3 fold: result-character-motion build call retired; its fold comment sits at the same slot.
+  assert.ok(install>build.indexOf('result-character-motion-v1.mjs folded'));
   assert.ok(install<build.indexOf('let embeddedIndex = readFileSync'));
 });
 

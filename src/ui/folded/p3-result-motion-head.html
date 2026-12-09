@@ -1,0 +1,19 @@
+<style id="hv-result-character-motion-v1">
+@media (max-width:699px){#integratedResultV6.irv-defeat .irv-card{height:calc(100% - min(56.25vw,31.640625vh));object-fit:cover;object-position:center top}#integratedResultV6.irv-authored-motion.irv-defeat .irv-hero-wrap{top:11.5%}}
+#integratedResultV6.irv-authored-motion.irv-victory .irv-hero-wrap{top:calc(min(100vw,56.25vh)*.5);height:calc(42.5% - min(100vw,56.25vh)*.5);width:auto;max-width:88%;aspect-ratio:16/9}
+#integratedResultV6.irv-authored-motion .irv-hero{image-rendering:auto;will-change:transform,opacity;transition:none}
+#integratedResultV6.irv-authored-motion.irv-victory .irv-hero.run{opacity:1;transform:translateX(var(--irv-run-start,-118%));animation:none}
+#integratedResultV6.irv-authored-motion.irv-victory.irv-motion-run-active .irv-hero.run{animation:hvResultRunIn 1.6s .12s linear forwards}
+#integratedResultV6.irv-authored-motion.irv-victory.irv-motion-idle .irv-hero.run{opacity:0!important;visibility:hidden!important}
+#integratedResultV6.irv-authored-motion.irv-victory .irv-hero.idle{opacity:0!important;animation:none!important;transform:translateX(0)!important}
+#integratedResultV6.irv-authored-motion.irv-victory.irv-motion-idle .irv-hero.idle{opacity:1!important}
+#integratedResultV6.irv-authored-motion.irv-defeat .irv-hero.fall:not(.irv-generic-fall){animation:none!important;transform:none!important;opacity:1!important;transform-origin:50% 86%}
+@media (min-width:700px){#integratedResultV6.irv-authored-motion.irv-defeat[data-irv-motion-hero="linh_dong"] .irv-hero.fall:not(.irv-generic-fall),#integratedResultV6.irv-authored-motion.irv-defeat[data-irv-motion-hero="bach_dien"] .irv-hero.fall:not(.irv-generic-fall){transform:translateY(-14%) scale(.90)!important}}
+#integratedResultV6.irv-authored-motion.irv-defeat .irv-hero.fall.irv-generic-fall{animation:hvResultGenericFall .76s cubic-bezier(.22,.72,.24,1) forwards!important;transform-origin:50% 84%}
+@keyframes hvResultRunIn{0%{transform:translateX(var(--irv-run-start,-118%)) translateY(1.5%)}100%{transform:translateX(0) translateY(0)}}
+@keyframes hvResultGenericFall{0%{transform:translateY(0) rotate(0deg) scale(1)}28%{transform:translateY(-3%) rotate(-16deg) scale(.98)}72%{transform:translateY(2%) rotate(-70deg) scale(.86)}100%{transform:translateY(3%) rotate(-82deg) scale(.80)}}
+@keyframes hvResultGenericFallDesktop{0%{transform:translateY(0) rotate(0deg) scale(.94)}28%{transform:translateY(-4%) rotate(-16deg) scale(.90)}72%{transform:translateY(-4%) rotate(-70deg) scale(.72)}100%{transform:translateY(-4%) rotate(-82deg) scale(.66)}}
+@media (min-width:700px){#integratedResultV6.irv-authored-motion.irv-defeat .irv-hero.fall.irv-generic-fall{animation:hvResultGenericFallDesktop .76s cubic-bezier(.22,.72,.24,1) forwards!important}}
+@media (prefers-reduced-motion:reduce){#integratedResultV6.irv-authored-motion.irv-victory .irv-hero.run{animation:none!important;transform:none!important;opacity:0!important}#integratedResultV6.irv-authored-motion.irv-victory .irv-hero.idle{opacity:1!important}#integratedResultV6.irv-authored-motion.irv-defeat .irv-hero.fall.irv-generic-fall{animation:none!important;transform:translateY(3%) rotate(-82deg) scale(.80)!important}}
+@media (min-width:700px) and (prefers-reduced-motion:reduce){#integratedResultV6.irv-authored-motion.irv-defeat .irv-hero.fall.irv-generic-fall{transform:translateY(-4%) rotate(-82deg) scale(.66)!important}}
+</style>

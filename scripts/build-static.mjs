@@ -457,10 +457,20 @@ installFoldedFragment(root, { file: 'index.html', fragment: 'linh-dong-timing-ma
 // Owner KEPT UNCHANGED + unimported. No test reads it (bach-dien.test.mjs L152-T6 checks assets).
 
 // TKT-0158 — host owns combat BGM on Xuất chiến; do not autoplay iframe HTMLAudio.
-await import('./battle-enter-audio-v1.mjs');
+// S6-fold: battle-enter-audio-v1.mjs folded. Its index.html edits (overlay unlock +
+// HonVietSfx/HonVietAudio unlock + playBgm('combat') before frame.src, enterFallback
+// loading text instead of location.assign) and its battle.html embedded-BGM parent-bus
+// edit are pre-applied to source. Its hunt-3d hush neutralization moved to the injector
+// (hunt-3d-v1.mjs) so src/ui/hunt-3d-runtime.js keeps the standalone pause for tests.
+// Owner KEPT UNCHANGED + unimported (tests/battle-enter-audio.test.mjs reads it).
 
 // iPhone/iPadOS: release host images while preserving shared audio; retain stalled-entry recovery.
-await import('./ios-battle-direct-enter-v1.mjs');
+// S6-fold: ios-battle-direct-enter-v1.mjs folded (in-place index edits pre-applied to source;
+// the host image-lifetime script installs HERE at the old chain slot as a committed fragment).
+// host-battle-resources-v1.mjs folds WITH this owner: its atlas-lifetime edits live in
+// source index.html (file kept for direct import by tests/qa scripts).
+// Owner KEPT UNCHANGED + unimported (tests/battle-entry-webkit-canvas.test.mjs reads it).
+installFoldedFragment(root, { fragment: 'p3-battle-entry-host-memory.html', id: 'hv-ios-battle-host-memory-v1', at: 'body' });
 
 // Per-skill movement must follow canonical hero branches and precede iframe sync.
 // S6-fold: battle-skill-movement-v1.mjs folded (battle.html-only). patchBattleSkillMovement
@@ -486,7 +496,13 @@ await import('./ios-battle-direct-enter-v1.mjs');
 
 // Result-screen motion runs after readiness so large authored atlases can reuse
 // any build-sized variants before the final iframe payload is synchronized.
-await import('./result-character-motion-v1.mjs');
+// S6-fold: result-character-motion-v1.mjs folded (hybrid). The MANIFEST is frozen into the
+// committed body fragment (built once from runtime-meta/hero.json + battle-readiness-assets.json);
+// head CSS + body runtime install HERE at the old chain slot. Legacy-painter guard is in source.
+// Owner KEPT UNCHANGED + unimported (tests/result-character-motion.test.mjs reads it).
+// Drift rule: any assets/characters/*/runtime-meta.json or hero.json change -> re-freeze MANIFEST.
+installFoldedFragment(root, { file: 'battle.html', fragment: 'p3-result-motion-head.html', id: 'hv-result-character-motion-v1', at: 'head' });
+installFoldedFragment(root, { file: 'battle.html', fragment: 'p3-result-motion-body.html', id: 'hv-result-motion-body-fragment', at: 'body' });
 // S6-fold: result-screen-contract-v1.mjs (trio 1/3) folded (hybrid). The m0-p0-result-action-owner-v1
 // script replacement (src/ui/result-actions-runtime.js embed) is pre-applied to the m0-p0 body
 // fragment; the other battle edits + renderResultRewards helper are in source battle.html;
@@ -638,8 +654,11 @@ if (!embeddedExpression.test(embeddedIndex)) throw new Error('Embedded battle pa
 embeddedIndex = embeddedIndex.replace(embeddedExpression, 'const BATTLE_HTML_BASE64 = "";');
 writeFileSync(join(out, 'index.html'), embeddedIndex);
 console.log('Battle runtime served from battle.html; embedded base64 payload disabled.');
-const { installSeamlessBattleEntry } = await import('./seamless-battle-entry-v1.mjs');
-installSeamlessBattleEntry(root);
+// S6-fold: seamless-battle-entry-v1.mjs folded. Host backdrop/style + document prime/ready
+// owner edits are pre-applied to source index.html/battle.html; the host head style installs
+// HERE at the old chain slot (last of the entry cluster 50->51->76).
+// Owner KEPT UNCHANGED + unimported (tests/seamless-battle-entry.test.mjs exercises it).
+installFoldedFragment(root, { fragment: 'p3-battle-entry-host-head.html', id: 'hv-seamless-entry-host', at: 'head' });
 const { installCoreScreenPolish } = await import('./core-screen-polish-v1.mjs');
 installCoreScreenPolish(root);
 const { buildLoadingLossless } = await import('./loading-lossless-v1.mjs');

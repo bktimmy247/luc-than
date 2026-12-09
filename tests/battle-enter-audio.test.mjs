@@ -21,7 +21,8 @@ test('L158-T1: Xuất chiến unlocks host SFX and plays combat BGM before the i
   assert.match(beforeSrc, /setCombatEnabled\?\.\(true\)/);
   assert.match(beforeSrc, /playBgm\('combat'\)/);
   assert.match(read('scripts/build-static.mjs'), /battle-enter-audio-v1\.mjs/);
-  assert.doesNotMatch(read('index.html'), /playBgm\('combat'\)/);
+  // S6-P3 fold: the host-unlock + playBgm edit is pre-applied to source (was build-time).
+  assert.match(read('index.html'), /try \{ if \(typeof playBgm === 'function'\) playBgm\('combat'\); \} catch \(_\) \{\}/);
 });
 
 test('L158-T2: enterFallback keeps the overlay; it does not location.assign battle.html', () => {
