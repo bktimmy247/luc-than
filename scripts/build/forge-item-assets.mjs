@@ -6,7 +6,7 @@ import {
   EQUIPMENT_ASSET_VERSION,
   FORGE_MATERIAL_ASSETS,
   validateEquipmentAssetRegistry
-} from '../src/domain/equipment/item-assets.mjs';
+} from '../../src/domain/equipment/item-assets.mjs';
 
 const root = process.cwd();
 const out = join(root, 'dist');
