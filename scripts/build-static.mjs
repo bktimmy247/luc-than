@@ -356,15 +356,33 @@ installFoldedFragment(root, { fragment: 'tower-3d-v1-body.html', id: 'hv-tower-3
 // S6-P1 folded: ./lanes/tkt-0047-expedition.mjs -> expedition-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
 installFoldedFragment(root, { fragment: 'expedition-3d-v1-head.html', id: 'hv-expedition-3d-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'expedition-3d-v1-body.html', id: 'hv-expedition-3d-js', at: 'body' });
-await import('./lanes/tkt-0048-shop.mjs');
-await import('./lanes/tkt-0049-summon.mjs');
-await import('./lanes/tkt-0050-arena.mjs');
-await import('./lanes/tkt-0051-hunt.mjs');
-await import('./lanes/tkt-0052-festival.mjs');
-await import('./lanes/tkt-0053-hero-detail.mjs');
-await import('./lanes/tkt-0054-daily.mjs');
-await import('./lanes/tkt-0055-campaign.mjs');
-await import('./lanes/tkt-0056-journey.mjs');
+// S6-P1 folded: ./lanes/tkt-0048-shop.mjs -> shop-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'shop-3d-v1-head.html', id: 'hv-shop-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'shop-3d-v1-body.html', id: 'hv-shop-3d-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0049-summon.mjs -> summon-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'summon-3d-v1-head.html', id: 'hv-summon-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'summon-3d-v1-body.html', id: 'hv-summon-3d-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0050-arena.mjs -> arena-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'arena-3d-v1-head.html', id: 'hv-arena-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'arena-3d-v1-body.html', id: 'hv-arena-3d-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0051-hunt.mjs -> hunt-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'hunt-3d-v1-head.html', id: 'hv-hunt-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'hunt-3d-v1-body.html', id: 'hv-hunt-3d-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0052-festival.mjs -> festival-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'festival-3d-v1-head.html', id: 'hv-festival-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'festival-3d-v1-body.html', id: 'hv-festival-3d-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0053-hero-detail.mjs -> hero-detail-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'hero-detail-hall-v1-head.html', id: 'hv-hero-detail-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'hero-detail-hall-v1-body.html', id: 'hv-hero-detail-hall-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0054-daily.mjs -> daily-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'daily-3d-v1-head.html', id: 'hv-daily-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'daily-3d-v1-body.html', id: 'hv-daily-3d-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0055-campaign.mjs -> campaign-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'campaign-3d-v1-head.html', id: 'hv-campaign-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'campaign-3d-v1-body.html', id: 'hv-campaign-3d-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0056-journey.mjs -> journey-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'journey-3d-v1-head.html', id: 'hv-journey-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'journey-3d-v1-body.html', id: 'hv-journey-3d-js', at: 'body' });
 await import('./lanes/tkt-0057-end.mjs');
 // WAVE-G 2026-09-12 TKT-0058…0063 — fill stubs; do not add imports.
 // Keep AFTER tkt-0057-end.mjs.
