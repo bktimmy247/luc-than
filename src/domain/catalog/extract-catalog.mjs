@@ -87,6 +87,44 @@ function asRecord(value) {
   return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
 }
 
+// Collect `DATA.heroes.<id> = { ...json... };` post-declaration registrations.
+function readStaticHeroRegistrations(source) {
+  const registrations = {};
+  const pattern = /DATA\.heroes\.([A-Za-z0-9_]+)\s*=\s*\{/g;
+  let match;
+  while ((match = pattern.exec(source)) !== null) {
+    const open = pattern.lastIndex - 1;
+    let quote = null;
+    let escaped = false;
+    let braces = 0;
+    let end = -1;
+    for (let index = open; index < source.length; index += 1) {
+      const character = source[index];
+      if (quote) {
+        if (escaped) escaped = false;
+        else if (character === '\\') escaped = true;
+        else if (character === quote) quote = null;
+        continue;
+      }
+      if (character === '"' || character === "'" || character === String.fromCharCode(96)) { quote = character; continue; }
+      if (character === '{') braces += 1;
+      else if (character === '}') {
+        braces -= 1;
+        if (braces === 0) { end = index + 1; break; }
+      }
+    }
+    if (end < 0) continue;
+    try {
+      const value = JSON.parse(source.slice(open, end));
+      if (value && typeof value === 'object' && !Array.isArray(value)) registrations[match[1]] = value;
+    } catch (_error) {
+      // Not a static JSON registration (computed value) - leave it to the runtime.
+    }
+    pattern.lastIndex = end;
+  }
+  return registrations;
+}
+
 function text(value) {
   return String(value ?? '').trim();
 }
@@ -112,6 +150,14 @@ export function extractCatalogFromRuntimeSource(source, {
   const data = asRecord(evaluateBinding(source, 'DATA'));
   const playableIds = evaluateBinding(source, 'OFFICIAL_ROSTER_12_IDS');
   const characterManifest = asRecord(evaluateBinding(source, 'CHARACTER_MANIFEST'));
+  // S6-roster: authored roster heroes are registered on the DATA literal after it is
+  // declared (`DATA.heroes.<id>={...}`). Apply those static JSON writes so the catalog
+  // boundary sees exactly the playable set the shipped page builds.
+  for (const [heroId, hero] of Object.entries(readStaticHeroRegistrations(source))) {
+    if (!data.heroes?.[heroId]) {
+      data.heroes = Object.assign(asRecord(data.heroes), { [heroId]: hero });
+    }
+  }
   const roleArtSheets = asRecord(evaluateBinding(source, 'ROLE_ART_SHEETS'));
   const roleArtCrops = asRecord(evaluateBinding(source, 'ROLE_ART_CROPS', {
     ROLE_ART_SHEETS: roleArtSheets

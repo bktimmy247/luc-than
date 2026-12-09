@@ -781,8 +781,9 @@ console.log(`Static preview written to ${out}`);
 const { finalizeSummonShowcase } = await import('./summon-showcase-assets-v1.mjs');
 await finalizeSummonShowcase(root);
 // Final host DATA/save registration for the authored Cổ Nương hero.
-const {installCoNuongMain}=await import('./co-nuong-main-integration.mjs');
-installCoNuongMain(root);
+// S6-roster-5: co-nuong-main-integration.mjs folded. patchCoNuongMainIndex output is
+// pre-applied to source index.html (roster-tail arrays grow 3 -> 2 shapes, then co_nuong).
+// Owner kept unimported (tests/co-nuong-bridge-contract.test.mjs executes its patch fn).
 
 
 installOwnerRefresh(root);
