@@ -2776,3 +2776,13 @@ still needs the campaign-scene embed relocation.
   16910671 = 150 + 5. Remaining: 24 chain imports = 22 to fold + 2 hybrids.
 - **HOLD:** do not merge s6/roster-heroes until the pool owner declares it complete; no generators
   follow-ups beyond f1efa5fc without a separate instruction.
+
+## S6 core chain pass 30 (2026-12-09, integrator) - roster heroes folded; 161/179
+
+- Merged s6/roster-heroes @ d6732a23, clean (9fa592e3): ky-van, tieu-phong, tich-dao, hong-thuong,
+  co-nuong, be-an folded into source fragments. be-an keeps its 3 extra chain-position fragments
+  (owner-refresh pos769 edits the same anchors before be-an pos774) so that order is preserved.
+- Gate: dist 3397 sha256 byte-identical to main; guardrails x2 38/38; npm test 19 = 18 baseline +
+  loading-lossless EPERM host flake; mojibake 0 new vs pre-roster (dist identical to main).
+- **docs/s6-folded-list.md: 161 rows (154 removals + 2 hybrids + 5 moved modules).**
+- Remaining: 18 chain imports = 16 to fold + 2 hybrids.

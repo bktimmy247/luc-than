@@ -1,15 +1,15 @@
 # S6 folded-list - original 179-script chain
 
 Base chain: `scripts/build-static.mjs` at `f95f0272` (origin/main when the 179 inventory was generated) - 179 unique `import('./...mjs')` patch scripts.
-A row = a script from that 179 list that has LEFT the build chain at `16910671` (s6/core-chain), i.e. no longer executed as a build-time patch.
+A row = a script from that 179 list that has LEFT the build chain at `9fa592e3` (s6/core-chain), i.e. no longer executed as a build-time patch.
 
-- Rows: **155** => official **155/179**.
-- import removed: 148
+- Rows: **161** => official **161/179**.
+- import removed: 154
 - hybrid fragment (still imported only for a builder callable, patch folded): 2
 - moved to build module (git mv to scripts/build/, same chain position): 5
 - Re-added as fragment: none of the 179. (`login-gate-v1.mjs` is NOT one of the 179: origin/main never imported it directly; P2 removed its lane owner `lanes/tkt-0074-auth.mjs` and added `await import('./login-gate-v1.mjs')` as a new direct import, so it has no row and does not change the count.)
 
-Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b); 64d34f47 = 142 (+10 K1a); 05223e2a = 144 (+2 P4); e49484e3 = 147 (+3 K1b); 3a552658 = 148 (+1 K1c); 49444d74 = 149 (+1 core-screen-polish); ab4e9700 = 150 (+1 K1d custom-alpha); 16910671 = 155 (+5 generators moved to scripts/build/).
+Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b); 64d34f47 = 142 (+10 K1a); 05223e2a = 144 (+2 P4); e49484e3 = 147 (+3 K1b); 3a552658 = 148 (+1 K1c); 49444d74 = 149 (+1 core-screen-polish); ab4e9700 = 150 (+1 K1d custom-alpha); 16910671 = 155 (+5 generators moved to scripts/build/); 9fa592e3 = 161 (+6 roster heroes).
 
 | # | script | folded by | date | type |
 |---|---|---|---|---|
@@ -168,3 +168,9 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 163 | `summon-showcase-assets-v1.mjs` | f1efa5fc S6-generators: move 5 build-time generators out of the patch chain | 2026-12-09 | moved-to-build-module |
 | 167 | `hero-doctor.mjs` | f1efa5fc S6-generators: move 5 build-time generators out of the patch chain | 2026-12-09 | moved-to-build-module |
 | 169 | `ios-atlas-budget-v1.mjs` | f1efa5fc S6-generators: move 5 build-time generators out of the patch chain | 2026-12-09 | moved-to-build-module |
+| 154 | `ky-van-runtime-v1.mjs` | d6732a23 S6-roster: roster hero folded into source fragments | 2026-12-09 | import removed |
+| 155 | `tieu-phong-runtime-v1.mjs` | d6732a23 S6-roster: roster hero folded into source fragments | 2026-12-09 | import removed |
+| 156 | `tich-dao-runtime-v1.mjs` | d6732a23 S6-roster: roster hero folded into source fragments | 2026-12-09 | import removed |
+| 157 | `hong-thuong-runtime-v1.mjs` | d6732a23 S6-roster: roster hero folded into source fragments | 2026-12-09 | import removed |
+| 164 | `co-nuong-main-integration.mjs` | d6732a23 S6-roster: roster hero folded into source fragments | 2026-12-09 | import removed |
+| 165 | `be-an-integration.mjs` | d6732a23 S6-roster: roster hero folded into source fragments | 2026-12-09 | import removed |
