@@ -20,6 +20,7 @@ const entries = [
   'skill-test.html',
   'skill-test-evidence.js',
   'ky-van-test.html',
+  'tieu-phong-test.html',
   'splus-lab.html',
   'battle-readiness-assets.json',
   'assets'
@@ -728,8 +729,12 @@ await installBattleEnemyCellCleanup(root);
 // fragment (head append order must stay after earlier head owners). Owner KEPT + unimported
 // (tests/ky-van-host.test.mjs executes its patch functions).
 installFoldedFragment(root, { fragment: 'ky-van-detail-layout-head.html', id: 'ky-van-detail-layout', at: 'head' });
-const {installTieuPhong}=await import('./tieu-phong-runtime-v1.mjs');
-await installTieuPhong(root);
+// Tieu Phong anchors on the Ky Van patched battle text.
+// S6-roster-2: tieu-phong-runtime-v1.mjs folded. Battle half pre-applied to source
+// battle.html; host game logic to source index.html; campaign-scene assigns to the afk-chest
+// body fragment; </head> detail-layout style is a chain-position fragment. Campaign webp
+// committed; tieu-phong-test.html added to entries. Owner kept unimported (tests execute it).
+installFoldedFragment(root, { fragment: 'tieu-phong-detail-layout-head.html', id: 'tieu-phong-detail-layout', at: 'head' });
 // Tích Đạo anchors on the Kỷ Vân + Tiêu Phong patched battle text.
 const {installTichDao}=await import('./tich-dao-runtime-v1.mjs');
 const {installHongThuong}=await import('./hong-thuong-runtime-v1.mjs');
