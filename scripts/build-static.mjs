@@ -353,7 +353,9 @@ installFoldedFragment(root, { fragment: 'vault-hall-v1-body.html', id: 'hv-vault
 // S6-P1 folded: ./lanes/tkt-0046-tower.mjs -> tower-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
 installFoldedFragment(root, { fragment: 'tower-3d-v1-head.html', id: 'hv-tower-3d-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'tower-3d-v1-body.html', id: 'hv-tower-3d-js', at: 'body' });
-await import('./lanes/tkt-0047-expedition.mjs');
+// S6-P1 folded: ./lanes/tkt-0047-expedition.mjs -> expedition-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'expedition-3d-v1-head.html', id: 'hv-expedition-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'expedition-3d-v1-body.html', id: 'hv-expedition-3d-js', at: 'body' });
 await import('./lanes/tkt-0048-shop.mjs');
 await import('./lanes/tkt-0049-summon.mjs');
 await import('./lanes/tkt-0050-arena.mjs');
