@@ -398,7 +398,10 @@ installFoldedFragment(root, { fragment: 'net-auth-v1-body.html', id: 'hv-net-aut
 await import('./login-gate-v1.mjs');
 // 2026-09-27 login-gate modal stacking + battle-return route preservation.
 // Keep AFTER tkt-0074 (anchors on the inlined gate runtime). Do not edit index.html.
-await import('./login-gate-modal-topmost-v1.mjs');
+// S6-fold: ./login-gate-modal-topmost-v1.mjs folded. Its enterGame guarded-navTo edit is pre-applied to
+// source src/ui/login-gate-runtime.js (login-gate-v1.mjs still injects that runtime earlier in the chain).
+// The head style installs at the old chain position. Owner file KEPT UNCHANGED + unimported (test reads it).
+installFoldedFragment(root, { fragment: 'login-gate-modal-topmost-v1-head.html', id: 'hv-login-modal-topmost-v1', at: 'head' });
 
 // WAVE-K 2026-09-12 TKT-0083 hồ sơ avatar / giftcode / cài đặt.
 // Keep AFTER auth. Capture #hubScreen .art-avatar. Do not edit index.html.
