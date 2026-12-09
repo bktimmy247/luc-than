@@ -1,0 +1,158 @@
+<script id="hv-econ-js">(()=>{
+const fail = (code, message) => ({ ok: false, code, message });
+
+/** Bậc mảnh trên UI — không dùng SR/SSR. */
+const RAR_UI = Object.freeze({ b: 'B', a: 'A', s: 'S', ss: 'S+', ssr: 'S+' });
+
+/** Mảnh mở tướng lần đầu. */
+const UNLOCK_SHARDS = Object.freeze({ b: 10, a: 20, s: 30, ss: 50, ssr: 50 });
+
+/** Sao 1→6 vẫn 20 × sao hiện tại = 300 mảnh. */
+const STAR_SHARD_MULT = 20;
+
+/**
+ * Nhỏ giọt Tinh/Hoạt vào daily — AFK 15/15 + craft 10/10 chưa đủ
+ * 1 lần rèn (20) + cường (Hoạt) + 1 lần chế sò (25+25).
+ */
+const DAILY_DRIP = Object.freeze({
+  q_win: Object.freeze({ tinh: 4 }),
+  q_train: Object.freeze({ hoat: 4 }),
+  q_tower: Object.freeze({ tinh: 4 }),
+  q_hunt: Object.freeze({ hoat: 6 }),
+  q_arena: Object.freeze({ tinh: 4, hoat: 4 }),
+  q_guild: Object.freeze({ tinh: 6 }),
+  q_spin: Object.freeze({ hoat: 4 })
+});
+
+const WEEKLY_DRIP = Object.freeze({
+  w_win: Object.freeze({ tinh: 12, hoat: 12 }),
+  w_hunt: Object.freeze({ hoat: 16 }),
+  w_campaign: Object.freeze({ tinh: 16 })
+});
+
+const JOB_DRIP = Object.freeze({
+  ship_pho: Object.freeze({ tinh: 4 }),
+  trong_quan: Object.freeze({ hoat: 6 }),
+  don_kho: Object.freeze({ tinh: 10 }),
+  tuoi_cay: Object.freeze({ hoat: 6 }),
+  canh_den: Object.freeze({ tinh: 8, hoat: 8 }),
+  do_rac_mo: Object.freeze({ tinh: 6 })
+});
+
+const CHAPTER_DRIP = Object.freeze({ tinh: 20, hoat: 20 });
+
+function mergeReward(base, extra) {
+  const out = { ...(base || {}) };
+  if (!extra) return out;
+  for (const k of Object.keys(extra)) {
+    const n = Number(extra[k]);
+    if (!Number.isFinite(n) || n === 0) continue;
+    if (typeof extra[k] === 'string') out[k] = extra[k];
+    else out[k] = (Number(out[k]) || 0) + n;
+  }
+  return out;
+}
+
+function rarLabel(rar) {
+  return RAR_UI[rar] || String(rar || 'B').toUpperCase();
+}
+
+function applyDripTable(id, reward, table) {
+  return mergeReward(reward, table && table[id]);
+}
+
+{ fail };
+
+(() => {
+  if (typeof document === 'undefined' || !document.body) return;
+  if (typeof applyReward !== 'function') return;
+
+  const RAR_UI = { b: 'B', a: 'A', s: 'S', ss: 'S+', ssr: 'S+' };
+  const JOB_DRIP = {
+    ship_pho: { tinh: 4 },
+    trong_quan: { hoat: 6 },
+    don_kho: { tinh: 10 },
+    tuoi_cay: { hoat: 6 },
+    canh_den: { tinh: 8, hoat: 8 },
+    do_rac_mo: { tinh: 6 }
+  };
+  const CHAPTER_DRIP = { tinh: 20, hoat: 20 };
+
+  function merge(base, extra) {
+    const out = Object.assign({}, base || {});
+    if (!extra) return out;
+    Object.keys(extra).forEach(k => {
+      const n = Number(extra[k]);
+      if (Number.isFinite(n) && typeof extra[k] !== 'string') out[k] = (Number(out[k]) || 0) + n;
+      else out[k] = extra[k];
+    });
+    return out;
+  }
+
+  function patchObjReward(obj, extra) {
+    if (!obj || !extra) return;
+    try {
+      obj.reward = merge(obj.reward, extra);
+    } catch (_) { /* frozen */ }
+  }
+
+  // DAILY_DRIP / WEEKLY_DRIP are applied once by the canonical daily domain.
+  // Do not patch the legacy catalog: it is not the live claim/preview owner.
+  if (DATA && Array.isArray(DATA.jobs)) {
+    DATA.jobs.forEach(j => patchObjReward(j, JOB_DRIP[j.id]));
+  }
+  if (DATA && Array.isArray(DATA.chapters)) {
+    DATA.chapters.forEach(ch => patchObjReward(ch, CHAPTER_DRIP));
+  }
+
+  const baseApply = applyReward;
+  applyReward = function applyRewardBalanced(rw) {
+    baseApply(rw);
+    if (rw && rw.shards && rw.shardHero && P.heroes && P.heroes[rw.shardHero] && !P.heroes[rw.shardHero].owned) {
+      const rar = (DATA.heroes[rw.shardHero] && DATA.heroes[rw.shardHero].rarity) || 's';
+      const need = { b: 10, a: 20, s: 30, ss: 50, ssr: 50 }[rar] || 30;
+      if ((P.shards[rw.shardHero] || 0) >= need) {
+        P.heroes[rw.shardHero].owned = true;
+        P.shards[rw.shardHero] -= need;
+      }
+    }
+  };
+
+  function relabel(root) {
+    if (!root) return;
+    root.querySelectorAll && root.querySelectorAll('*').forEach(el => {
+      if (!el.childNodes) return;
+      el.childNodes.forEach(n => {
+        if (n.nodeType === 3 && /SSR|SR\b/.test(n.textContent)) {
+          n.textContent = n.textContent.replace(/SSR/g, 'S+').replace(/\bSR\b/g, 'S');
+        }
+      });
+    });
+  }
+
+  if (typeof renderDaily === 'function') {
+    const base = renderDaily;
+    renderDaily = function renderDailyBalanced() {
+      base.apply(this, arguments);
+      relabel(document.getElementById('dailyBody') || document.getElementById('dailyScreen'));
+    };
+  }
+  if (typeof renderFestival === 'function') {
+    const base = renderFestival;
+    renderFestival = function renderFestivalRar() {
+      base.apply(this, arguments);
+      relabel(document.getElementById('hvFestivalRoot') || document.getElementById('festivalBody'));
+    };
+  }
+  if (typeof renderArena === 'function') {
+    const base = renderArena;
+    renderArena = function renderArenaRar() {
+      base.apply(this, arguments);
+      relabel(document.getElementById('hvArenaRoot') || document.getElementById('arenaBody'));
+    };
+  }
+
+  window.HonVietEcon = { rar: r => RAR_UI[r] || r, merge };
+})();
+
+})();</script>

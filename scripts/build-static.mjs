@@ -429,7 +429,8 @@ installFoldedFragment(root, { fragment: 'bach-bao-ruong-v1-head.html', id: 'hv-b
 installFoldedFragment(root, { fragment: 'bach-bao-ruong-v1-body.html', id: 'hv-bbr-js', at: 'body' });
 
 // WAVE-S 2026-09-13 TKT-0111 economy drip Tinh/Hoạt + nhãn B/A/S/S+.
-await import('./lanes/tkt-0111-econ.mjs');
+// S6-fold: ./lanes/tkt-0111-econ.mjs folded (static head/body appends installed at the old chain position). Owner economy-balance-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'economy-balance-v1-body.html', id: 'hv-econ-js', at: 'body' });
 
 // TKT-0118 — player EXP and level gates; after all campaign/reward owners.
 // S6-fold: player-progress-v1.mjs folded (hybrid). Its 7 source anchors (domain+runtime embed
