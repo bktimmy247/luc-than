@@ -176,7 +176,7 @@ test('the actual procedural skeleton matches stature and ground after any author
       state: { currentId: null, mode: 'battle' }, Core: { clamp: (v, lo, hi) => Math.min(hi, Math.max(lo, v)) },
       isOngPho: () => false, isLucAnh: () => false, isLinhDong: () => false, isBachDien: () => false, isThayMoHitQa: () => false, drawOngPhoGifHero: () => false,
       drawDinhLoiHero: () => false, drawLucAnhHero: () => false, drawLinhDongHero: () => false, drawBachDienHero: () => false,
-      drawThayMoIdleQa: () => false, drawWeapon() {}, drawUnitHud() {} };
+      drawThayMoAuthoredHero: () => false, drawThayMoIdleQa: () => false, drawWeapon() {}, drawUnitHud() {} };
     vm.createContext(sandbox); vm.runInContext(patched, sandbox);
     const { context, metrics } = vectorPainter();
     assert.equal(sandbox.otherPainter(context), '#2b2520');

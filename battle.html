@@ -3918,14 +3918,21 @@ function mixedStatView(unit,combat){
   // this reserves only the clip currently requested and evicts old unowned packs.
   const BATTLE_NATIVE_ATLAS_CACHE=(()=>{
     const entries=new Map();let bytes=0,loading=0;const __hvNativeLowMemoryIOS=/iPad|iPhone|iPod/i.test(String(navigator?.userAgent||''))||(navigator?.platform==='MacIntel'&&Number(navigator?.maxTouchPoints||0)>1),maxBytes=__hvNativeLowMemoryIOS?64*1024*1024:128*1024*1024,maxLoading=__hvNativeLowMemoryIOS?1:2,warmMs=96;
+    const pins=new Map(),leases=new Map();
+    const budget=()=>Math.max(maxBytes,...leases.values());
+    const retain=(keys,workingBytes)=>{
+      const token=Symbol('authored-action');leases.set(token,workingBytes);
+      for(const key of keys)pins.set(key,(pins.get(key)||0)+1);
+      let released=false;return ()=>{if(released)return;released=true;leases.delete(token);for(const key of keys){const n=(pins.get(key)||1)-1;if(n)pins.set(key,n);else pins.delete(key);}evict(0);};
+    };
     const cost=clip=>(clip.atlasWidth||clip.cols*clip.cellW)*(clip.atlasHeight||clip.rows*clip.cellH)*4;
     const drop=key=>{const e=entries.get(key);if(!e)return;entries.delete(key);bytes-=e.bytes;try{e.image.onload=null;e.image.onerror=null;e.image.removeAttribute('src')}catch(_){}};
-    const evict=need=>{while(bytes+need>maxBytes){const ready=[...entries.values()].filter(e=>!e.loading).sort((a,b)=>a.used-b.used);if(!ready.length)return false;const now=performance.now(),cold=ready.filter(e=>now-e.used>warmMs),old=(cold.length?cold:ready)[0];drop(old.key)}return true};
-    const ensure=(key,clip)=>{let e=entries.get(key);if(e){e.used=performance.now();return e.image}const need=cost(clip);if(!Number.isFinite(need)||need>maxBytes||loading>=maxLoading||!evict(need))return null;const image=new Image();image.decoding='async';e={key,image,bytes:need,loading:true,used:performance.now()};entries.set(key,e);bytes+=need;loading++;image.onload=()=>{if(entries.get(key)!==e)return;e.loading=false;loading=Math.max(0,loading-1)};image.onerror=()=>{if(entries.get(key)!==e)return;loading=Math.max(0,loading-1);drop(key)};image.src=clip.src;return image};
+    const evict=need=>{const reclaimable=[...entries.values()].filter(e=>!e.loading&&!pins.has(e.key)).reduce((sum,e)=>sum+e.bytes,0);if(bytes+need-budget()>reclaimable)return false;while(bytes+need>budget()){const ready=[...entries.values()].filter(e=>!e.loading&&!pins.has(e.key)).sort((a,b)=>a.used-b.used);if(!ready.length)return false;const now=performance.now(),cold=ready.filter(e=>now-e.used>warmMs),old=(cold.length?cold:ready)[0];drop(old.key)}return true};
+    const ensure=(key,clip)=>{let e=entries.get(key);if(e){e.used=performance.now();return e.image}const need=cost(clip);if(!Number.isFinite(need)||need>budget()||loading>=maxLoading||!evict(need))return null;const image=new Image();image.decoding='async';e={key,image,bytes:need,loading:true,used:performance.now()};entries.set(key,e);bytes+=need;loading++;image.onload=()=>{if(entries.get(key)!==e)return;e.loading=false;loading=Math.max(0,loading-1)};image.onerror=()=>{if(entries.get(key)!==e)return;loading=Math.max(0,loading-1);drop(key)};image.src=clip.src;return image};
     const release=key=>{const e=entries.get(key);if(e)e.used=0};
     const clear=()=>{for(const e of [...entries.values()])drop(e.key);loading=0};
-    const inspect=()=>{const now=performance.now();return {bytes,maxBytes,loading,entries:[...entries.values()].map(e=>({key:e.key,bytes:e.bytes,loading:e.loading,active:now-e.used<=warmMs,used:e.used}))}};
-    return {ensure,release,clear,inspect};
+    const inspect=()=>{const now=performance.now();return {bytes,maxBytes:budget(),configuredMaxBytes:maxBytes,pinnedKeys:[...pins.keys()],loading,entries:[...entries.values()].map(e=>({key:e.key,bytes:e.bytes,loading:e.loading,active:now-e.used<=warmMs,used:e.used}))}};
+    return {ensure,release,clear,inspect,retain};
   })();
   window.__HV_NATIVE_ATLAS_CACHE=BATTLE_NATIVE_ATLAS_CACHE;
   const PHASE01_QA_ENABLED=new URLSearchParams(location.search).has('qaPhase01');
@@ -3972,7 +3979,7 @@ function mixedStatView(unit,combat){
   let dinhLoiFx=null;
   function startDinhLoiFx(kind,actor,target,duration=1000){dinhLoiFx={kind,actorId:actor?.id,targetId:target?.id||null,started:performance.now(),duration:combatVfxMs(duration)};}
   function drawDinhLoiFx(context,time){
-    const fx=dinhLoiFx;if(!fx)return;const elapsed=time-fx.started;if(elapsed<0||elapsed>=fx.duration){dinhLoiFx=null;return;}
+    const fx=dinhLoiFx;if(!fx)return;const elapsed=time-fx.started;if(elapsed<0)return;if(elapsed>=fx.duration){dinhLoiFx=null;return;}
     const actor=getUnit(fx.actorId),target=getUnit(fx.targetId);if(!actor)return;
     const p=Math.max(0,Math.min(1,elapsed/fx.duration)),frame=dinhLoiFrame(elapsed/fx.duration*DINH_LOI_ACTION_MS,false);
     if(fx.kind==="basicProjectile"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-82+(target.y-actor.y)*p;drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicProjectile,frame,x,y,300,169,{baseline:84});}
@@ -4065,7 +4072,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     context.restore();return true;}
 function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],rawElapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),elapsed=rawElapsed*lucAnhPlaybackRate(),frame=lucAnhFrame(key,elapsed,loop);context.save();context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=lucAnhDisplaySize(key),lucAnhBaseline=lucAnhDisplayBaseline(key);drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return true;}
   function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),duration:combatVfxMs(duration)});}
-  function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0||elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
+  function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0)return true;if(elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
     if(key==="basicProjectile"&&target){const from=lucAnhAnchor(actor,"castAnchor"),to=lucAnhAnchor(target,"hitAnchor"),x=from.x+(to.x-from.x)*p,y=from.y+(to.y-from.y)*p,sc=LUC_ANH_SPATIAL.vfxScale.basicProjectile;drawLucAnhAtlas(context,key,frame,x,y,300*sc,206*sc,{baseline:103,flip:actor.team===TEAM_ENEMY,alpha:.98});}
     else if(key==="basicImpact"&&target){const hit=lucAnhAnchor(target,"hitAnchor"),sc=LUC_ANH_SPATIAL.vfxScale.basicImpact;drawLucAnhAtlas(context,key,frame,hit.x,hit.y,350*sc,241*sc,{baseline:120,screen:true,alpha:.96});}
     else if(key==="skill1Vfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,sc=LUC_ANH_SPATIAL.vfxScale.skill1Vfx;units.filter(u=>u.team===enemyTeam&&u.hp>0).forEach(u=>{const hit=lucAnhAnchor(u,"hitAnchor");drawLucAnhAtlas(context,key,frame,hit.x,hit.y,250*sc,172*sc,{baseline:86,screen:true,alpha:.92});});}
@@ -7046,7 +7053,8 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
     }
 
     if (action === "basic" && !(isVersionedSkillKit(actor) && isOngPhoCarry(actor))) {
-      const amount = applyDamage(actor, target, isVersionedBasic(actor) ? multiplier : 1);
+      const basicTargets = isThayMoAuthored(actor) ? thayMoAuthoredAttackTargets(actor, target) : [target];
+      const amount = basicTargets.reduce((total, hit) => total + applyDamage(actor, hit, isVersionedBasic(actor) ? multiplier : 1), 0);
       if(isOngPhoCarry(actor) && target?.hp>0){
         const stacks=applyNemVi(target,1);
         const trigger=Boolean(actor._ongPhoLastHitCritical || stacks>=2);
@@ -7059,7 +7067,7 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
       } else if(actor?.sourceId === "ong_hang_pho" && target?.hp>0) applyNemVi(target,1);
       const tempoBonus=actor?.teamSynergy?.archetype?.mastered&&actor?.teamSynergy?.archetype?.id==="tempo"?3:0;
       gainEnergy(actor, 15+tempoBonus);
-      addLog(`${actor.name} đánh ${target.name}, gây ${amount} sát thương. +${15+tempoBonus} nộ.`);
+      addLog(`${actor.name} đánh ${isThayMoAuthored(actor) ? basicTargets.map(hit => hit.name).join(", ") : target.name}, gây ${amount} sát thương. +${15+tempoBonus} nộ.`);
       if(isLinhDong(actor)&&target?.hp>0)applyLinhDongBasicPassive(actor,target);
       return;
     }
@@ -7123,7 +7131,9 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
     }
     if (kind === "fear") {
       const amount=applyDamage(actor,target,multiplier); if(target?.hp>0){const chance=Math.min(0.9,0.48+(actor.statusPower||0)+(actor?.teamSynergy?.archetype?.mastered&&actor?.teamSynergy?.archetype?.id==="control"?0.05:0)); if(__hvRuleRandom3qAdapter("status.fear")<chance){addStatus(target,{type:"fear",turns:1,sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id});recordControl(actor,target,"fear");applyHeroControllerDrain(actor,target,"fear");addFloater(target,"SỢ HÃI","#c78cff",true);}}
-      addLog(`${actor.name} gieo sợ hãi lên ${target.name}, gây ${amount} sát thương.`); return;
+      addLog(`${actor.name} gieo sợ hãi lên ${target.name}, gây ${amount} sát thương.`);
+      applyThayMoAuthoredSkillAuxiliaryDamage(actor, target, multiplier, action);
+      return;
     }
     if (kind === "aoe" || kind === "aoeBurn" || kind === "aoeDebuff") {
       let total = 0;
@@ -8653,6 +8663,81 @@ function __hvBattleAssetError(error,actor,action,target,battleId){
 window.__HV_BATTLE_ASSET_QA={events:()=>__hvBattleAssets.events(),inspect:()=>LINH_DONG_LOADER.inspect(),paints:()=>__hvBattleAssets.paintCounts()};
 window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
 
+
+  // LEGACY_AUTHORED_READINESS_V1
+  const __hvLegacyAuthored=(function createLegacyAuthoredReadiness({cache,describe,sound,enabled,timeoutMs=15000}) {
+  async function prepare(actor,action,signal) {
+    const assets=describe(actor,action)||[];
+    const native=assets.filter(a=>a.key);
+    const cap=(()=>{try{const i=cache.inspect?.();return (i&&(i.configuredMaxBytes||i.maxBytes))||64*1024*1024;}catch(_){return 64*1024*1024;}})();
+    const need=native.reduce((n,a)=>n+a.bytes,0);
+    // Never lease more than the device can hold: over-leasing made every page fail admission and the cast never
+    // started. Pinning the part that fits still keeps the cache from thrashing while it decodes.
+    const releaseCache=native.length?cache.retain(native.map(a=>a.key),Math.min(need,Math.max(8*1024*1024,cap*0.85))):()=>{};
+    let released=false;
+    const release=()=>{if(released)return;released=true;releaseCache();signal?.removeEventListener('abort',release);};
+    signal?.addEventListener('abort',release,{once:true});
+    const abort=()=>Object.assign(new Error('Authored action cancelled'),{name:'AbortError'});
+    const deadline=Date.now()+timeoutMs;
+    const check=()=>{if(signal?.aborted)throw abort();if(Date.now()>deadline)throw new Error('Authored atlas readiness timeout');};
+    const wait=promise=>new Promise((resolve,reject)=>{
+      let timer;
+      const done=(error,value)=>{clearTimeout(timer);signal?.removeEventListener('abort',cancel);error?reject(error):resolve(value);};
+      const cancel=()=>done(abort());
+      signal?.addEventListener('abort',cancel,{once:true});
+      timer=setTimeout(()=>done(new Error('Authored atlas decode timeout')),Math.max(1,deadline-Date.now()));
+      Promise.resolve(promise).then(v=>done(null,v),e=>done(e));
+    });
+    try{
+      // The first asset is the action itself and must be there. The rest are VFX sheets: wait a short while, and if
+      // the device cannot hold them let the action play without that layer instead of cancelling the turn.
+      for(let index=0;index<assets.length;index++){
+        const asset=assets[index];
+        check();let image;
+        const grabDeadline=Date.now()+(index===0?Math.max(1,deadline-Date.now()):3500);
+        while(!(image=asset.image())){
+          check();
+          if(Date.now()>grabDeadline){
+            if(index===0)throw new Error('Original atlas unavailable: '+(asset.key||''));
+            break;
+          }
+          await wait(new Promise(resolve=>setTimeout(resolve,20)));
+        }
+        if(!image)continue;
+        try{await wait(image.decode());}catch(error){if(index===0)throw error;continue;}
+        check();
+        if(!image.complete||image.naturalWidth<2){
+          if(index===0)throw new Error('Original atlas unavailable: '+(image.src||asset.key));
+          continue;
+        }
+      }
+      // Decode before the cast clock, using the remaining resource budget.
+      // Do not give up after 2s and let the action lease cancel a cold sound.
+      if(enabled()&&sound()?.prepare)await sound().prepare(action==='ultimate'?'ultimate':action==='skill'?'skill':'basic',{signal,timeoutMs:Math.max(1,deadline-Date.now())}).catch(()=>false);
+      // The atlas deadline has already been checked after every decode.
+      // An optional sound exhausting its budget must not turn valid images
+      // into a false atlas error; cancellation still prevents a stale cast.
+      if(signal?.aborted)throw abort();
+      return {release};
+    }catch(error){release();throw error;}
+  }
+  return {prepare};
+})({
+    cache:BATTLE_NATIVE_ATLAS_CACHE,sound:()=>window.HonVietSfx,enabled:()=>state.sound,
+    describe:(actor,action)=>{
+      if(isLucAnh(actor)){
+        const keys=action==='ultimate'?['ultimate','ultimateVfx']:action==='skill'?['skill1','skill1Vfx']:['attack','basicProjectile','basicImpact'];
+        return keys.map(key=>{const a=__hvLucAnhAsset(key),m=a.m,s=a.scale||1;return {key:'luc-anh:'+key,bytes:(a.mobile?.width||LUC_ANH_COLS*m.w*s)*(a.mobile?.height||Math.ceil(m.frames/LUC_ANH_COLS)*m.h*s)*4,image:()=>LUC_ANH_IMAGES[key]};});
+      }
+      if(isDinhLoi(actor)){
+        const keys=action==='ultimate'?['ultimate','ultimateVfx','ultimateImpact']:['attack','basicProjectile','basicImpact'];
+        return keys.map(key=>({key:'dinh-loi:'+key,bytes:DINH_LOI_CLIPS[key].atlasWidth*DINH_LOI_CLIPS[key].atlasHeight*4,image:()=>DINH_LOI_IMAGES[key]}));
+      }
+      if(isOngPho(actor))return [{image:action==='ultimate'?ONG_PHO_ULTIMATE_IMAGE:action==='skill'?ONG_PHO_SKILL1_IMAGE:ONG_PHO_ATTACK_IMAGE}];
+      return null;
+    }
+  });
+
   async function __hvPerformAction3qAdapter(actor, action, target) {
     if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;
     if(isBachDien(actor)) action=bachDienLegacyAction(action)||action;
@@ -8664,9 +8749,15 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     // hv-hunt-vfx-aoe: cờ AoE thật của đòn (engine: skillKind/ultimateKind = aoe|aoeBurn|aoeDebuff).
     actor.actionAoe = /^aoe/.test(String(actionKind(actor, action) || ""));
     state.locked = true;
-    let __hvActionAssets;
+    let __hvActionAssets,__hvLegacyActionAssets;
     try{
       __hvActionAssets=await __hvBattleAssets.prepare(actor,action,target,battleId);
+      try{__hvLegacyActionAssets=await __hvLegacyAuthored.prepare(actor,action,__hvActionAssets.signal);}
+      catch(error){__hvActionAssets.release();throw error;}
+      if(isThayMoAuthored(actor)){
+        try{await prepareThayMoAuthoredAssets(action,__hvActionAssets.signal);}
+        catch(error){__hvActionAssets.release();throw error;}
+      }
     }catch(error){__hvBattleAssetError(error,actor,action,target,battleId);return;}
     actor._hvAssetLease=__hvActionAssets;
     const __hvOldAssetError=document.getElementById('hvBattleAssetError');if(__hvOldAssetError)__hvOldAssetError.hidden=true;
@@ -8728,6 +8819,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     const usesLucAnh = isLucAnh(actor);
     const usesLinhDong = isLinhDong(actor);
     const usesBachDien = isBachDien(actor);
+    const usesThayMoAuthored = isThayMoAuthored(actor);
     const usesThayMoBasicQa = isThayMoBasicQa(actor) && action === "basic";
     const usesOngPhoSkill1 = usesOngPhoGif && (action === "skill" || isVersionedBasic(actor));
     const usesOngPhoUltimate = usesOngPhoGif && action === "ultimate";
@@ -8789,6 +8881,16 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       dom.phaseLabel.textContent=action==='ultimate'?'Tuyệt kỹ • Linh quỷ xuất thế':'ATK • Âm ty';
       if(!await waitLinhDongMarker(linhAction,'impact',battleId))return;
       dom.phaseLabel.textContent='Va chạm • Linh Đồng';
+    } else if (usesThayMoAuthored) {
+      actor.x=actor.baseX;actor.y=actor.baseY;
+      const thayMoAction=beginThayMoAuthoredAction(actor,action,target);
+      setStatus(actor.name+' '+(action==='ultimate'?'khai Trận Ảnh Phong Môn':'rung Chuông Chấn Phách'));
+      dom.phaseLabel.textContent=action==='ultimate'?'Tuyệt kỹ • Trận Ảnh Phong Môn':'Basic • Chuông Chấn Phách';
+      setUnitState(actor,action==='ultimate'?'ultimate':'skill1',thayMoAction.totalMs);
+      if(!await waitThayMoAuthoredMarker(thayMoAction,'release',battleId))return;
+      phase1Trace?.marker('release',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
+      playActionSound(actor,action);
+      if(!await waitThayMoAuthoredMarker(thayMoAction,'impact',battleId))return;
     } else if (usesThayMoBasicQa) {
       if(!await __hvSkillMovement.approach(actor,action,target,battleId))return;
       setStatus(`${actor.name} phát Ấn Trấn`); dom.phaseLabel.textContent="Đánh thường • Phát ấn";
@@ -8874,7 +8976,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     }
 
     dom.phaseLabel.textContent = "Va chạm";
-    phase1Trace?.marker('release',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
+    if(!usesThayMoAuthored)phase1Trace?.marker('release',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
     actor.slotComboReady=REFERENCE_SIMPLE?false:slotComboReady(actor,target);
     if(actor.slotComboReady) addLog(`Liên kết slot ${Core.linkedSlot(actor.slot)+1}↔${actor.slot+1}: ${actor.name} nối đòn!`);
     const linhImpact=usesLinhDong?actor._linhDongAction:null;
@@ -8884,7 +8986,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     if(linhImpact){linhImpact.clock.advance(LINH_DONG_TIMELINE[linhImpact.action].impactMs);linhImpact.impactResolved=true;}
     if(bachImpact){bachImpact.clock.advance(BACH_DIEN_TIMELINE[bachImpact.action].impactMs);bachImpact.impactResolved=true;}
     if(resolveAtImpact){phase1Trace?.marker('impact',{actionId:phase1ActionId,targetId:target?.id||null,position:{x:target?.x??actor.x,y:target?.y??actor.y}});resolveAction(actor, action, target, phase1ActionId);}
-    if(!usesLucAnh && !usesLinhDong && !usesBachDien) triggerImpactPresentation(actor, target, action);
+    if(!usesThayMoAuthored && !usesLucAnh && !usesLinhDong && !usesBachDien) triggerImpactPresentation(actor, target, action);
     if(usesOngPhoGif && action === "basic" && actor._ongPhoBasicSecondHitPlan){
       const plan=actor._ongPhoBasicSecondHitPlan; delete actor._ongPhoBasicSecondHitPlan;
       // v3.17.3 chain semantics: strike #2 is the SAME complete authored basic attack.
@@ -9005,6 +9107,12 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     } else if (usesDinhLoi) {
       if(!await sleepVisualMilliseconds(action==="ultimate"?760:920,battleId))return;
       if(actor.hp>0){dom.phaseLabel.textContent="Thu thế";const moved=Math.abs(actor.x-origin.x)>1||Math.abs(actor.y-origin.y)>1;if(moved){setUnitState(actor,"run",520);if(!await tweenUnit(actor,origin.x,origin.y,520,battleId))return;}actor.x=origin.x;actor.y=origin.y;setUnitState(actor,"idle",800);}
+    } else if (usesThayMoAuthored) {
+      const thayMoAction=actor._thayMoAuthoredAction;
+      const elapsed=thayMoAction?performance.now()-thayMoAction.started:0;
+      if(thayMoAction&&!await sleepVisualMilliseconds(Math.max(0,vfxClockWall(thayMoAction.phase,thayMoAction.totalMs)-elapsed),battleId))return;
+      finishThayMoAuthoredAction(actor);
+      actor.x=origin.x;actor.y=origin.y;setUnitState(actor,'idle',800);
     } else if (usesThayMoBasicQa) {
       if(!await sleepVisualMilliseconds(THAY_MO_IMPACT_MS,battleId))return;
       thayMoRangedFx=null; // Movement owner returns only after impact recovery.
@@ -9051,6 +9159,8 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     if (!await sleep(TIMING.turnRest, battleId)) return;
     void advanceTurn();
     }finally{
+      __hvLegacyActionAssets?.release();
+      if(isThayMoAuthored(actor))finishThayMoAuthoredAction(actor);
       if(actor._hvAssetLease===__hvActionAssets)delete actor._hvAssetLease;
       __hvActionAssets.release();
     }
@@ -10253,6 +10363,216 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     return true;
   }
 
+
+  // THAY_MO_AUTHORED_PRODUCTION_V1
+  // The full Thay Mo atlases existed behind QA-only gates. Production uses the
+  // same authored cells/timings; v2 Basic intentionally maps to the authored
+  // Chuong Chan Phach (legacy Skill 1) presentation.
+  const THAY_MO_PRODUCTION_IDS=new Set(["thay_mo","thay-mo","hero_thay_mo"]);
+  function isThayMoAuthored(unit){
+    return !!unit&&THAY_MO_PRODUCTION_IDS.has(String(unit.sourceId||unit.sourceHeroId||unit.id));
+  }
+  async function prepareThayMoAuthoredAssets(action,signal){
+    const aborted=()=>Object.assign(new Error('Thay Mo asset preparation cancelled'),{name:'AbortError'});
+    battleLegacyImage('assets/owner-refresh-20261018/thay-fall-die.webp');
+    const getters=action==='ultimate'
+      ?[THAY_MO_IDLE_IMAGE,THAY_MO_ULTIMATE_CAST_IMAGE,THAY_MO_ULTIMATE_VFX_IMAGE]
+      :[THAY_MO_IDLE_IMAGE,THAY_MO_SKILL1_CAST_IMAGE,THAY_MO_SKILL1_WAVE_IMAGE,THAY_MO_SKILL1_IMPACT_IMAGE];
+    // Reuse original lazy atlas images. Decode sequentially before the action
+    // clock/cost, so the first cold cast cannot run past an unloaded VFX.
+    for(const getImage of getters){
+      if(signal?.aborted)throw aborted();
+      const image=getImage();
+      try{
+        await new Promise((resolve,reject)=>{
+          let timer;
+          const finish=error=>{clearTimeout(timer);signal?.removeEventListener('abort',cancel);error?reject(error):resolve();};
+          const cancel=()=>finish(aborted());
+          signal?.addEventListener('abort',cancel,{once:true});
+          timer=setTimeout(()=>finish(new Error('Thay Mo atlas decode timeout: '+image.src)),15000);
+          Promise.resolve().then(()=>image.decode()).then(()=>{
+            if(!image.complete||image.naturalWidth<2)throw new Error('Thay Mo atlas unavailable: '+image.src);
+            finish();
+          }).catch(finish);
+        });
+      }catch(error){
+        if(error?.name!=='AbortError')for(const [src,cached] of BATTLE_LEGACY_LAZY_IMAGES)if(cached===image)BATTLE_LEGACY_LAZY_IMAGES.delete(src);
+        throw error;
+      }
+    }
+    if(state.sound&&window.HonVietSfx?.prepare){
+      await window.HonVietSfx.prepare(action==='ultimate'?'ultimate':action==='skill'?'skill':'basic',{signal,timeoutMs:2000}).catch(()=>false);
+    }
+    if(signal?.aborted)throw aborted();
+  }
+  function waitThayMoAuthoredMarker(item,marker,battleId){
+    const at=marker==='release'?item.releaseAt:marker==='impact'?item.impactAt:item.totalMs;
+    return sleepVisualMilliseconds(Math.max(0,vfxClockWall(item.phase,at)-(performance.now()-item.started)),battleId);
+  }
+  function thayMoAuthoredTargetIds(actor,target,visualAction){
+    if(visualAction==="ultimate")return units.filter(u=>u.team!==actor.team&&u.hp>0).map(u=>u.id);
+    const row=target?thayMoSkill1RowTargets(target):[];
+    return (row.length?row:(target?[target]:[])).map(u=>u.id);
+  }
+  function thayMoAuthoredAttackTargets(actor,target,action="basic"){
+    const item=actor._thayMoAuthoredAction;
+    const ids=item?.action===action&&Array.isArray(item.targetIds)
+      ?item.targetIds:thayMoAuthoredTargetIds(actor,target,"skill1");
+    // Settle the same cast snapshot as the three visible lines. A unit that
+    // died or changed sides before impact must not receive a new damage hit.
+    const targets=[...new Set(ids)].map(id=>getUnit(id)).filter(unit=>unit&&unit.hp>0&&unit.team!==actor.team);
+    const primary=targets.find(unit=>unit.id===target?.id);
+    // Keep the original primary hit first, including its seeded damage rolls.
+    return primary?[primary,...targets.filter(unit=>unit!==primary)]:targets;
+  }
+  function applyThayMoAuthoredSkillAuxiliaryDamage(actor,target,multiplier,action){
+    if(action!=="skill"||!isThayMoAuthored(actor))return;
+    const item=actor._thayMoAuthoredAction;
+    if(item&&(item.action!==action||item.visualAction!=="skill1"))return;
+    // A legacy talent can promote Basic to the same three-line Skill cast.
+    // Its original primary fear/control has already settled; extra lines own
+    // damage only and must not repeat that status, proc, cost or rage grant.
+    for(const hit of thayMoAuthoredAttackTargets(actor,target,action)){
+      if(hit.id!==target?.id)applyDamage(actor,hit,multiplier);
+    }
+  }
+  function thayMoAuthoredBounds(ids){
+    const list=ids.map(id=>getUnit(id)).filter(Boolean);if(!list.length)return null;
+    const minX=Math.min(...list.map(u=>u.x)),maxX=Math.max(...list.map(u=>u.x));
+    const minY=Math.min(...list.map(u=>u.y)),maxY=Math.max(...list.map(u=>u.y));
+    return {cx:(minX+maxX)/2,cy:(minY+maxY)/2-58,w:Math.max(1,maxX-minX),h:Math.max(1,maxY-minY)};
+  }
+  function beginThayMoAuthoredAction(actor,action,target){
+    const visualAction=action==="ultimate"?"ultimate":"skill1";
+    const targetIds=thayMoAuthoredTargetIds(actor,target,visualAction);
+    const impactAt=visualAction==="ultimate"?THAY_MO_ULTIMATE_MAIN_IMPACT_AT_MS:THAY_MO_SKILL1_FULL_MAIN_IMPACT_AT_MS;
+    const totalMs=visualAction==="ultimate"?THAY_MO_ULTIMATE_TOTAL_MS:THAY_MO_SKILL1_FULL_TOTAL_MS;
+    const releaseAt=visualAction==="ultimate"?THAY_MO_ULTIMATE_RELEASE_AT_MS:THAY_MO_SKILL1_COMBO_RELEASE_AT_MS;
+    const item={visualAction,action,targetId:target?.id||null,targetIds,bounds:thayMoAuthoredBounds(targetIds),started:performance.now(),releaseAt,impactAt,totalMs,phase:makeVfxClock('thay-mo',action,releaseAt,totalMs,state.speed)};
+    actor._thayMoAuthoredAction=item;
+    // Request only this action's authored assets; the shared legacy atlas owner
+    // remains responsible for decode pressure and reuse.
+    THAY_MO_IDLE_IMAGE();
+    if(visualAction==="ultimate"){THAY_MO_ULTIMATE_CAST_IMAGE();THAY_MO_ULTIMATE_VFX_IMAGE();}
+    else{THAY_MO_SKILL1_CAST_IMAGE();THAY_MO_SKILL1_WAVE_IMAGE();THAY_MO_SKILL1_IMPACT_IMAGE();}
+    return item;
+  }
+  function finishThayMoAuthoredAction(actor){
+    if(actor)delete actor._thayMoAuthoredAction;
+  }
+  function drawThayMoAuthoredCell(context,image,frame,cols,strideW,strideH,pad,cellW,cellH,drawH=348){
+    if(!image?.complete||image.naturalWidth<2)return false;
+    frame=Math.max(0,Math.floor(frame)||0);
+    const sx=(frame%cols)*strideW+pad,sy=Math.floor(frame/cols)*strideH+pad;
+    const drawW=cellW/cellH*drawH;
+    // Owner 2026-12-07: blit a cached crop of the cell (dest rect unchanged) instead of a
+    // strided sub-rect of the 2880px atlas every frame. Cache lives on the function itself so
+    // this block stays self-contained (tests extract the function into a bare VM scope).
+    let cell=null;
+    try{
+      if(typeof document!=='undefined'&&document.createElement&&image&&image.src){
+        const cache=drawThayMoAuthoredCell.__cellCache||(drawThayMoAuthoredCell.__cellCache=new Map());
+        const key=image.src+'|'+sx+','+sy+'|'+cellW+'x'+cellH;
+        cell=cache.get(key)||null;
+        if(!cell){
+          if(cache.size>=64)cache.clear();
+          cell=document.createElement('canvas');cell.width=Math.max(1,Math.round(cellW));cell.height=Math.max(1,Math.round(cellH));
+          const g=cell.getContext('2d');
+          if(!g){cell=null;}else{g.drawImage(image,sx,sy,cellW,cellH,0,0,cellW,cellH);cache.set(key,cell);}
+        }
+      }
+    }catch(_){cell=null;}
+    if(cell)context.drawImage(cell,-drawW*.5,-drawH+28,drawW,drawH);
+    else context.drawImage(image,sx,sy,cellW,cellH,-drawW*.5,-drawH+28,drawW,drawH);
+    return true;
+  }
+  function drawThayMoAuthoredHero(context,unit,time){
+    if(!isThayMoAuthored(unit))return false;
+    if(unit.hp<=0||unit.state==='run'||unit.state==='move'){
+      const dead=unit.hp<=0,key=dead?'fall-die':'run';
+      const image=battleLegacyImage('assets/owner-refresh-20261018/thay-'+key+'.webp');
+      const elapsed=Math.max(0,time-(dead?unit.defeatedAt:unit.stateStarted));
+      const duration=dead?(unit.defeatFallDuration||4000):4000;
+      const frame=dead?Math.min(17,Math.floor(elapsed/duration*18)):Math.floor(elapsed/(4000/18))%18;
+      return drawThayMoAuthoredCell(context,image,frame,6,480,440,0,480,440);
+    }
+    context.save();context.shadowColor="rgba(239,190,90,.20)";context.shadowBlur=4;
+    if(unit.state==="hurt"&&THAY_MO_HIT_IMAGE()?.complete&&THAY_MO_HIT_IMAGE().naturalWidth>1){
+      const e=Math.max(0,time-(unit.stateStarted||time));
+      const frame=Math.min(THAY_MO_HIT_FRAMES-1,Math.floor(e/THAY_MO_HIT_FRAME_MS));
+      drawThayMoAuthoredCell(context,THAY_MO_HIT_IMAGE(),frame,THAY_MO_HIT_COLS,THAY_MO_HIT_STRIDE_W,THAY_MO_HIT_STRIDE_H,THAY_MO_HIT_PAD,THAY_MO_HIT_CELL_W,THAY_MO_HIT_CELL_H);
+      context.restore();return true;
+    }
+    const item=unit._thayMoAuthoredAction;
+    if(item){
+      const e=vfxClockAge(item.phase,Math.max(0,time-item.started));
+      if(item.visualAction==="ultimate"&&e>=THAY_MO_ULTIMATE_IDLE_MS&&e<THAY_MO_ULTIMATE_IDLE_MS+THAY_MO_ULTIMATE_CAST_MS){
+        const ce=e-THAY_MO_ULTIMATE_IDLE_MS;
+        const frame=Math.min(THAY_MO_ULTIMATE_CAST_FRAMES-1,Math.floor(ce/THAY_MO_ULTIMATE_CAST_FRAME_MS));
+        const ok=drawThayMoAuthoredCell(context,THAY_MO_ULTIMATE_CAST_IMAGE(),frame,THAY_MO_ULTIMATE_CAST_COLS,THAY_MO_ULTIMATE_CAST_STRIDE_W,THAY_MO_ULTIMATE_CAST_STRIDE_H,THAY_MO_ULTIMATE_CAST_PAD,THAY_MO_ULTIMATE_CAST_CELL_W,THAY_MO_ULTIMATE_CAST_CELL_H);
+        context.restore();if(ok)return true;context.save();
+      }else if(item.visualAction==="skill1"&&e>=THAY_MO_SKILL1_COMBO_CAST_START_MS&&e<THAY_MO_SKILL1_COMBO_CAST_END_MS){
+        const ce=e-THAY_MO_SKILL1_COMBO_CAST_START_MS;
+        const frame=Math.min(THAY_MO_SKILL1_CAST_FRAMES-1,Math.floor(ce/THAY_MO_SKILL1_CAST_FRAME_MS));
+        const ok=drawThayMoAuthoredCell(context,THAY_MO_SKILL1_CAST_IMAGE(),frame,THAY_MO_SKILL1_CAST_COLS,THAY_MO_SKILL1_CAST_STRIDE_W,THAY_MO_SKILL1_CAST_STRIDE_H,THAY_MO_SKILL1_CAST_PAD,THAY_MO_SKILL1_CAST_CELL_W,THAY_MO_SKILL1_CAST_CELL_H);
+        context.restore();if(ok)return true;context.save();
+      }
+    }
+    battleLegacyImage('assets/owner-refresh-20261018/thay-fall-die.webp');
+    const idle=THAY_MO_IDLE_IMAGE();
+    const frame=thayMoIdleFrameAt(time);
+    const ok=drawThayMoAuthoredCell(context,idle,frame,THAY_MO_IDLE_COLS,THAY_MO_IDLE_STRIDE_W,THAY_MO_IDLE_STRIDE_H,THAY_MO_IDLE_PAD,THAY_MO_IDLE_CELL_W,THAY_MO_IDLE_CELL_H);
+    context.restore();return ok;
+  }
+  function drawThayMoAuthoredSkill1Fx(context,actor,item,e){
+    const primary=getUnit(item.targetId),targets=item.targetIds.map(id=>getUnit(id)).filter(Boolean);
+    const waveT=e-THAY_MO_SKILL1_COMBO_RELEASE_AT_MS;
+    if(primary&&waveT>=0&&waveT<THAY_MO_SKILL1_WAVE_MS&&THAY_MO_SKILL1_WAVE_IMAGE()?.complete&&THAY_MO_SKILL1_WAVE_IMAGE().naturalWidth>1){
+      const p=Math.max(0,Math.min(1,waveT/THAY_MO_SKILL1_WAVE_MS));
+      const frame=Math.min(THAY_MO_SKILL1_WAVE_FRAMES-1,Math.floor(p*THAY_MO_SKILL1_WAVE_FRAMES));
+      const sx=(frame%THAY_MO_SKILL1_WAVE_COLS)*THAY_MO_SKILL1_WAVE_STRIDE_W+THAY_MO_SKILL1_WAVE_PAD;
+      const sy=Math.floor(frame/THAY_MO_SKILL1_WAVE_COLS)*THAY_MO_SKILL1_WAVE_STRIDE_H+THAY_MO_SKILL1_WAVE_PAD;
+      const dir=actor.team===TEAM_ENEMY?-1:1,fromX=actor.x+64*dir,fromY=actor.y-86;
+      for(const rowTarget of targets){
+        const toX=rowTarget.x-16*dir,toY=rowTarget.y-72,dx=toX-fromX,dy=toY-fromY,angle=Math.atan2(dy,dx);
+        const x=fromX+dx*p,y=fromY+dy*p,drawW=rowTarget.id===primary.id?300:270,drawH=THAY_MO_SKILL1_WAVE_CELL_H/THAY_MO_SKILL1_WAVE_CELL_W*drawW;
+        context.save();context.translate(x,y);context.rotate(angle);context.globalCompositeOperation="source-over";
+        context.drawImage(THAY_MO_SKILL1_WAVE_IMAGE(),sx,sy,THAY_MO_SKILL1_WAVE_CELL_W,THAY_MO_SKILL1_WAVE_CELL_H,-drawW*.28,-drawH*.5,drawW,drawH);context.restore();
+      }
+    }
+    const impactT=e-THAY_MO_SKILL1_FULL_CONTACT_AT_MS;
+    if(impactT>=0&&impactT<THAY_MO_SKILL1_IMPACT_MS){
+      const frame=THAY_MO_SKILL1_IMPACT_START_FRAME+Math.floor(impactT/THAY_MO_SKILL1_IMPACT_FRAME_MS);
+      for(const rowTarget of targets)drawThayMoSkill1ImpactFrame(context,rowTarget,frame,primary&&rowTarget.id===primary.id?1:.88);
+    }
+  }
+  function drawThayMoAuthoredUltimateFx(context,item,e){
+    const t=e-THAY_MO_ULTIMATE_RELEASE_AT_MS,bounds=item.bounds;
+    if(bounds&&t>=0&&t<THAY_MO_ULTIMATE_VFX_MS&&THAY_MO_ULTIMATE_VFX_IMAGE()?.complete&&THAY_MO_ULTIMATE_VFX_IMAGE().naturalWidth>1){
+      const frame=Math.min(THAY_MO_ULTIMATE_VFX_FRAMES-1,Math.floor(t/THAY_MO_ULTIMATE_VFX_FRAME_MS));
+      const sx=(frame%THAY_MO_ULTIMATE_VFX_COLS)*THAY_MO_ULTIMATE_VFX_STRIDE_W+THAY_MO_ULTIMATE_VFX_PAD;
+      const sy=Math.floor(frame/THAY_MO_ULTIMATE_VFX_COLS)*THAY_MO_ULTIMATE_VFX_STRIDE_H+THAY_MO_ULTIMATE_VFX_PAD;
+      const drawW=Math.min(790,Math.max(710,bounds.w+270)),drawH=Math.min(430,Math.max(390,bounds.h+250));
+      context.save();context.translate(bounds.cx,bounds.cy);context.globalCompositeOperation="screen";context.globalAlpha=.96;
+      context.drawImage(THAY_MO_ULTIMATE_VFX_IMAGE(),sx,sy,THAY_MO_ULTIMATE_VFX_CELL_W,THAY_MO_ULTIMATE_VFX_CELL_H,-drawW*.5,-drawH*.5,drawW,drawH);context.restore();
+    }
+    const bind=e-THAY_MO_ULTIMATE_MAIN_IMPACT_AT_MS;
+    if(bounds&&bind>=0&&bind<=THAY_MO_ULTIMATE_BIND_MS){
+      const fade=Math.max(0,1-bind/THAY_MO_ULTIMATE_BIND_MS),pulse=.84+.16*Math.sin(bind*.028);
+      const fieldW=Math.min(575,Math.max(445,bounds.w+350)),fieldH=Math.min(435,Math.max(355,bounds.h+350));
+      context.save();context.translate(bounds.cx,bounds.cy+60);context.globalAlpha=.78*fade;context.strokeStyle="#c92d2a";context.lineWidth=5;context.shadowColor="#ff553d";context.shadowBlur=18;
+      context.beginPath();context.ellipse(0,0,fieldW*.5*pulse,fieldH*.5*pulse,0,0,Math.PI*2);context.stroke();context.restore();
+    }
+  }
+  function drawThayMoAuthoredFx(context,time){
+    for(const actor of units){
+      const item=actor?._thayMoAuthoredAction;if(!item)continue;
+      const e=vfxClockAge(item.phase,Math.max(0,time-item.started));
+      if(item.visualAction==="ultimate")drawThayMoAuthoredUltimateFx(context,item,e);
+      else drawThayMoAuthoredSkill1Fx(context,actor,item,e);
+    }
+  }
+
   function drawThayMoIdleQa(context, unit) {
     if (!isThayMoIdleQa(unit) && !isThayMoHitQa(unit) && !isThayMoBasicQa(unit) && !isThayMoBasicCastOnlyQa(unit) && !isThayMoSkill1CastQa(unit) && !isThayMoSkill1WaveQa(unit) && !isThayMoSkill1ImpactQa(unit) && !isThayMoSkill1FullQa(unit) && !isThayMoUltimateCastQa(unit) && !(THAY_MO_IMPACT_ONLY_QA && unit && unit.team===TEAM_PLAYER && unit.id==="van-chi") && !isThayMoFullBasicQa(unit)) return false;
     context.save();
@@ -10454,7 +10774,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
 
     if (unit.team === TEAM_ENEMY && !(typeof isLinhDong === "function" && isLinhDong(unit)) && !(typeof isBachDien === "function" && isBachDien(unit))) context.scale(-1, 1);
 
-    if (drawOngPhoGifHero(context, unit) || drawDinhLoiHero(context,unit,time) || drawLucAnhHero(context,unit,time) || drawLinhDongHero(context,unit,time) || drawBachDienHero(context,unit,time) || drawThayMoIdleQa(context, unit) || drawGeneratedHero(context, unit, time, progress)) {
+    if (drawOngPhoGifHero(context, unit) || drawDinhLoiHero(context,unit,time) || drawLucAnhHero(context,unit,time) || drawLinhDongHero(context,unit,time) || drawBachDienHero(context,unit,time) || drawThayMoAuthoredHero(context,unit,time) || drawThayMoIdleQa(context, unit) || drawGeneratedHero(context, unit, time, progress)) {
       if (unit.flashUntil > time && !isOngPho(unit)) {
         context.globalCompositeOperation = "screen";
         context.fillStyle = "rgba(255,240,205,.7)";
@@ -11123,6 +11443,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     drawLucAnhFx(ctx,time);
     drawLinhDongFx(ctx,time);
     drawBachDienFx(ctx,time);
+    drawThayMoAuthoredFx(ctx,time);
     drawThayMoRangedFx(ctx,time);
     drawThayMoImpactQa(ctx,time);
     drawThayMoFullBasicFx(ctx,time);

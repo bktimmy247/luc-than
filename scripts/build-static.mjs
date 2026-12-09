@@ -525,9 +525,13 @@ installCampaignResourceLifecycle(root);
 await import('./combat-reference-presentation-v1.mjs');
 // S6-core-chain-18: battle-formation-scale-v1 folded into source battle.html (applyBattleFormationScale
 // literal; registry-driven RUNTIME_LAYOUT frozen — drift rule: hero-presentation-registry change -> re-fold).
-await import('./thay-mo-authored-production-v1.mjs');
-await import('./authored-vfx-clock-v1.mjs');
-await import('./legacy-authored-readiness-v1.mjs');
+// S6-core-chain-19: thay-mo-authored-production-v1 folded into source battle.html (character-owner
+// drawThayMoAuthoredHero, vfx-owner drawThayMoAuthoredFx, resolveAction settlement, pre-cast-readiness).
+// S6-core-chain-19: authored-vfx-clock-v1 folded into source battle.html (pending-effect clock:
+// elapsed<0 survives until renderer start; generic + Dinh Loi fx owners).
+// S6-core-chain-19: legacy-authored-readiness-v1 folded into source battle.html (atlas pins/leases
+// + __hvLegacyAuthored runtime before __hvPerformAction3qAdapter; createLegacyAuthoredReadiness
+// toString frozen — drift rule: src/combat-domain/legacy-authored-readiness.mjs change -> re-fold).
 // S6-coupled: combat-authored-qa-v1 folded into source battle.html (qaForceAuthoredAction
 // in the __HON_VIET__ API). Dist text unchanged.
 await import('./combat-authored-audio-sync-v1.mjs');

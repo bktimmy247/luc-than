@@ -2390,3 +2390,32 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   ky-van router READY (fold-ky-van-source.mjs, temp-merge split + 9 campaign webp + ky-van-test.html
   -> entries). Each roster hero adds draw*Fx after drawBachDienFx + drawSplusToken/performSplusAction
   hooks; fold earliest-first to preserve insertion order.
+## S6 core chain pass 19 (2026-12-09, BATCH-GATE mode) — thay-mo + authored-vfx-clock + legacy-authored-readiness (88-90/179 TRUE)
+
+- Owner directive 07:24 switched to BATCH-GATE: apply 3-5 folds in strict chain order (each byte-exact
+  probe + build sanity), then ONE full gate; guardrails + npm test run in PARALLEL; NODE_OPTIONS
+  --max-old-space-size=4096. This pass owns the strict chain (thay-mo->vfx-clock->readiness->roster
+  heroes->hub); other qwen4-max workers own independent clusters in their own clones (do not touch).
+- **Batch 1 LANDED (TRUE 88/89/90):**
+  - thay-mo-authored-production-v1 (chain 527, 88): top-level script retargeted dist->source
+    (fold-thay-mo-source.mjs). drawThayMoAuthoredHero/Fx, resolveAction settlement (v2 Basic=Skill1),
+    pre-cast-readiness hook. Import removed, file kept.
+  - authored-vfx-clock-v1 (chain 528, 89): two once() pending-effect clock edits (elapsed<0 survives).
+    Import removed.
+  - legacy-authored-readiness-v1 (chain 529, 90): atlas pins/leases/budget + __hvLegacyAuthored runtime
+    before __hvPerformAction3qAdapter + prepare/release wiring. createLegacyAuthoredReadiness.toString()
+    frozen. Drift rule: src/combat-domain/legacy-authored-readiness.mjs change -> re-fold. Import removed.
+- **Gate (batch):** clean rebuild vs origin/main 26c4deaf worktree BYTE-IDENTICAL 3397/3397; guardrails
+  x2 38/38 (parallel with node --test); npm test 0 NEW real vs 19 baseline; mojibake flat (3-owner budget).
+- **3 test migrations (same commit):** combat-authored-asset-inventory chain-order -> folded markers
+  exactly-once + layout order + late-owner pre-sync; thay-mo-authored-production -> frozen pre-fold
+  fixture tests/fixtures/battle-pre-thay-mo.html (190f752b) exercising the retained owner (avoids
+  "applied twice"); generated-hero-stature sandbox +drawThayMoAuthoredHero:()=>false (|| dispatch).
+- **TRUE count method (keep using):** import-removal of the 179-inventory owners + retained-import
+  hybrids (skill-kit head-script, splus builder). After batch 1: 90/179. Next: roster heroes ky-van
+  (562/610) -> tieu-phong (612) -> tich-dao (615) -> hong-thuong (616) -> co-nuong (651) -> be-an (658),
+  OFFICIAL_ROSTER_12_IDS single-array growth, temp-merge router scene->afk-chest fragment; then hub
+  lanes (TKT) + remaining non-core; authored-hero-install (613) KEEP-IN-CHAIN last.
+- ky-van router READY (fold-ky-van-source.mjs: temp-merge index+afk-chest fragment, installKyVan on temp
+  root, split battle/index/fragment, copy campaign webp). After apply: remove ky-van import+call from
+  build-static, move ky-van-test.html shipping to the generic entries list. KV_CHECK_ONLY dry first.
