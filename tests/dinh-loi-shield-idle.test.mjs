@@ -40,7 +40,7 @@ test('Đình Lôi guard shield renderer reuses the shared idle-slot predicate',(
   assert.ok(gate,'mobile rebuild declares the idle-slot gate');
   assert.match(gate[1],/window\.authoredShieldShownAtIdleSlot\(unit\)/,'mobile rebuild keeps the idle-slot gate');
   assert.match(mobile,/filter\(unit=>\(unit\.statuses\|\|\[\]\)\.some\(s=>s\.type==="guard"[^\n]*\$\{idleShieldGate\}/,'mobile rebuild applies the gate in the filter');
-  const persistent=readFileSync(new URL('../scripts/battle-persistent-pages-v1.mjs',import.meta.url),'utf8');
+  const persistent=readFileSync(new URL('../scripts/build/battle-persistent-pages.mjs',import.meta.url),'utf8');
   assert.match(persistent,/if\(!guarded\.length\)return;/,'persistent-page pass still anchors on the rebuilt filter');
 });
 

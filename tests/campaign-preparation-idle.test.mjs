@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import sharp from 'sharp';
-import { preparationSourceSpecs } from '../scripts/campaign-preparation-idle-v1.mjs';
+import { preparationSourceSpecs } from '../scripts/build/campaign-preparation-idle.mjs';
 import { createCampaignResourcePackCache } from '../src/assets/campaign-resource-pack-cache.mjs';
 import { createCampaignSceneImageOwner } from '../src/ui/campaign-resource-lifecycle.mjs';
 
