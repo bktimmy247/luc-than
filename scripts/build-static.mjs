@@ -859,9 +859,12 @@ const { installFarmAttackSpecs } = await import('./build/campaign-farm-attack-sp
 installFarmAttackSpecs(root);
 // Đình Lôi glow sheets at half size on phones: his 443 MiB of atlases evicted our heroes' idle pages (flicker).
 
-// SSR base-star policy runs after all registry/default/save owners have matched their anchors.
-const { installHeroRarityStars } = await import('./hero-rarity-stars-v1.mjs');
-installHeroRarityStars(root);
+// S6-k2-reg: hero-rarity-stars-v1.mjs folded. SSR base-star policy (rarity-stars domain inlined +
+// ceremony skin/helpers + QA bypass + stars/shard registration anchors) is pre-applied to source
+// index.html; its trailing <style id="hv-polished-close-controls"> stays an end-of-file fragment at
+// this chain slot (installed after linh-dong's end fragment, exactly as in main). Owner kept
+// unimported for tests/hero-rarity-stars.test.mjs.
+installFoldedFragment(root, { fragment: 'hero-rarity-stars-end.html', id: 'hv-polished-close-controls', at: 'end' });
 
 // Owner-requested clean tower scene preview, after legacy art owners.
 const { installMainCityArt } = await import('./hub-main-city-art-v1.mjs');

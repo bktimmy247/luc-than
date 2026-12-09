@@ -36,7 +36,8 @@ const inventoryRows = [
     entrypoint: 'starUpHero(id)',
     scope: 'inventory',
     cost: 'shards[id] via starCost(id)',
-    credit: 'P.heroes[id].stars++',
+    // S6-k2-reg: hero-rarity-stars-v1 folded - the star write now clamps through heroStars(id).
+    credit: 'P.heroes[id].stars=heroStars(id)+1',
     persist: ['persist()'],
     event: [],
     receipt: 'none',
@@ -46,7 +47,7 @@ const inventoryRows = [
     sourceMarkers: [
       'function starUpHero(id)',
       'P.shards[id]=have-c',
-      'P.heroes[id].stars++',
+      'P.heroes[id].stars=heroStars(id)+1',
       'persist()'
     ]
   },

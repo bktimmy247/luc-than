@@ -1845,11 +1845,11 @@ function petHomeMarkup(){ const st=petNormalize(P),owned=Object.keys(DATA.pets).
    <div class="pet-home-grid">${cards||'<div class="pet-line">Chưa có thú nào về nhà.</div>'}</div><div class="pet-log"><h4>SỔ CHÂN NHỎ · 6 DẤU VẾT GẦN NHẤT</h4><div class="pet-log-list">${logs||'<div class="pet-log-item">Chưa có dấu chân nào. Chọn một thú và bắt đầu sinh hoạt cùng nó.</div>'}</div></div></section>`; }
 /* ===== TẨY TỦY (reset 0 hao hụt) ===== */
 function resetRefund(id){ const L=heroLevel(id), S2=heroStars(id), ar=awakeningRank(id);
-  return { gold:30*L*(L-1), shards:10*S2*(S2-1), essence:ECON.awakenCosts.slice(0,ar).reduce((a,b)=>a+b,0) }; }
+  return { gold:30*L*(L-1), shards:refundableHeroStarShards(P.heroes[id],DATA.heroes[id]), essence:ECON.awakenCosts.slice(0,ar).reduce((a,b)=>a+b,0) }; }
 function resetHero(id){ const hh=P.heroes[id]; if(!hh||!hh.owned) return {ok:false,msg:'Chưa sở hữu.'};
   const r=resetRefund(id); if(r.gold===0&&r.shards===0) return {ok:false,msg:'Tướng chưa đầu tư gì để trả.'};
   P.gold+=r.gold; if(r.shards) P.shards[id]=(P.shards[id]||0)+r.shards; if(r.essence){ econ().dreamEssence+=r.essence; P.awaken[id]=0; }
-  hh.level=1; hh.stars=1;
+  hh.level=1; hh.stars=rarityBaseStars(DATA.heroes[id]); if(hh.rarityStarsVersion===1)hh.legacyStarRefund=0;
   if(P.equip&&P.equip[id]) for(const sl in P.equip[id]) P.equip[id][sl]=null;
   persist(); return {ok:true,gold:r.gold,shards:r.shards,essence:r.essence||0}; }
 /* ===== CÀN QUÉT ===== */
@@ -2065,7 +2065,101 @@ function buildRecoveryPlayer(reason) {
   return markSaveRecovery(player, reason);
 }
 
-const SAVE_KEY="an_ba_dao_save_v1";const LEGACY_SAVE_KEY="mong_gioi_save_v1";try{(function(){var __raw=null,__old=null;try{__raw=SAFE_LS.getItem(SAVE_KEY);}catch(e){}if(__raw!==null&&__raw!==undefined)return;try{__old=SAFE_LS.getItem(LEGACY_SAVE_KEY);}catch(e){}if(__old===null||__old===undefined||String(__old).trim()==="")return;try{SAFE_LS.setItem(SAVE_KEY,__old);console.info("[An Bá Đạo] Đã chuyển bản lưu sang khoá mới; khoá cũ vẫn được giữ nguyên.");}catch(e){}})();}catch(e){}
+/* HERO_RARITY_STARS_V1 */
+// Owner rule 2026-10-27: SSR starts at five real stars. Six-star investments survive.
+function rarityBaseStars(definition) {
+  return String(definition?.rarity || '').toLowerCase() === 'ssr' ? 5 : 1;
+}
+function initialHeroStars(definition) {
+  const base = rarityBaseStars(definition);
+  return { stars: base, ...(base === 5 ? { rarityStarsVersion: 1, legacyStarRefund: 0 } : {}) };
+}
+function normalizeRarityStars(player, definitions) {
+  if (!player?.heroes) return player;
+  for (const [id, hero] of Object.entries(player.heroes)) {
+    if (!hero || rarityBaseStars(definitions?.[id]) !== 5) continue;
+    const oldStars = Math.max(1, Math.min(6, Math.floor(Number(hero.stars) || 1)));
+    if (hero.rarityStarsVersion !== 1) {
+      // Preserve previously paid shard investment for Tẩy Tủy, once only.
+      const paidBase = Math.min(5, oldStars);
+      hero.legacyStarRefund = hero.owned ? 10 * paidBase * (paidBase - 1) : 0;
+      hero.rarityStarsVersion = 1;
+    }
+    hero.stars = Math.max(5, oldStars);
+  }
+  return player;
+}
+function refundableHeroStarShards(hero, definition) {
+  const base = rarityBaseStars(definition);
+  const stars = Math.max(base, Math.min(6, Math.floor(Number(hero?.stars) || base)));
+  const legacy = base === 5 ? Math.max(0, Number(hero?.legacyStarRefund) || 0) : 0;
+  return 10 * (stars * (stars - 1) - base * (base - 1)) + legacy;
+}
+
+function buildStarUpResultView({hero,beforeStars,afterStars,portrait}={}){
+  const before=Number(beforeStars),after=Number(afterStars),name=String(hero?.name||'').trim(),image=String(portrait||'');
+  if(!name||!Number.isInteger(before)||!Number.isInteger(after)||before<1||after<=before||after>6)return null;
+  return Object.freeze({kind:'star-up',kicker:'TƯỚNG TINH',title:'THĂNG SAO',
+    description:name+' tăng từ '+before+'★ lên '+after+'★.',heroName:name,portrait:image,
+    beforeStars:before,afterStars:after,starLine:'★'.repeat(before)+' → '+'★'.repeat(after)});
+}
+function runStarUpOnce({id,button,readStars,performStarUp,showResult,toast,refresh,render}={}){
+  if(!button||button.disabled)return {ok:false,duplicate:true,code:'PRESENTATION_ALREADY_HANDLED'};
+  button.disabled=true;
+  const beforeStars=readStars(id),result=performStarUp(id);
+  if(!result?.ok){button.disabled=false;toast?.(result?.msg||'Thăng sao chưa hoàn tất.');refresh?.();render?.(id);return result;}
+  showResult(id,beforeStars,result);refresh?.();render?.(id);return result;
+}
+function installStarUpCeremonySkin(){
+  if(document.getElementById('hv-star-up-ceremony-skin'))return;
+  const style=document.createElement('style');
+  style.id='hv-star-up-ceremony-skin';
+  style.textContent=`
+#rewardVeil[data-reward-kind="star-up"]{background:rgba(4,5,6,.76);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:18px}
+#rewardVeil[data-reward-kind="star-up"] .rewardcard{position:relative;width:min(88vw,680px);max-height:min(78vh,760px);overflow:auto;padding:20px 22px 22px;border:1px solid #b88a45;border-radius:10px;background:linear-gradient(180deg,rgba(43,32,22,.98),rgba(25,19,15,.99));box-shadow:inset 0 0 0 1px rgba(255,221,156,.12),0 0 0 2px #120e0b,0 18px 44px rgba(0,0,0,.72);text-align:center}
+#rewardVeil[data-reward-kind="star-up"] .rewardcard:before{display:none}
+#rewardVeil[data-reward-kind="star-up"] .rewardburst{width:112px;height:112px;margin:2px auto 13px;border-radius:12px;background:#17120e;border:1px solid #bd8d43;box-shadow:0 0 0 4px rgba(0,0,0,.42),0 8px 22px rgba(0,0,0,.46);font-size:0;animation:none}
+#rewardVeil[data-reward-kind="star-up"] .rewardburst:after{display:none}
+#rewardVeil[data-reward-kind="star-up"] .reward-star-portrait{display:block;width:100%;height:100%;object-fit:contain;border-radius:10px}
+#rewardVeil[data-reward-kind="star-up"] .rewardkicker{margin-top:2px;color:#b99455;font:800 11px/1.3 Georgia,serif;letter-spacing:.2em}
+#rewardVeil[data-reward-kind="star-up"] .rewardtitle{margin-top:6px;color:#ecd29a;font:900 28px/1.1 Georgia,serif;letter-spacing:.06em;text-shadow:0 2px 4px #000}
+#rewardVeil[data-reward-kind="star-up"] .rewarddesc{margin:12px auto 0;max-width:520px;color:#e6d5b5;font:400 15px/1.55 Georgia,serif}
+#rewardVeil[data-reward-kind="star-up"] .rewarditems{display:block;margin:18px 0 20px}
+#rewardVeil[data-reward-kind="star-up"] .star-up-result{display:flex;flex-direction:column;align-items:center;gap:9px;padding:16px 12px 18px;border:1px solid #76562f;border-radius:7px;background:linear-gradient(180deg,#302319,#211811);box-shadow:inset 0 1px rgba(255,235,184,.08)}
+#rewardVeil[data-reward-kind="star-up"] .star-up-result strong{color:#ead09a;font:800 18px/1.2 Georgia,serif}
+#rewardVeil[data-reward-kind="star-up"] .star-up-result-stars{color:#f1c75e;font:900 25px/1.2 Georgia,serif;letter-spacing:.05em;text-shadow:0 1px 3px #000}
+#rewardVeil[data-reward-kind="star-up"] .rewardbtn{min-width:260px;border:1px solid #b99452;border-radius:5px;background:linear-gradient(180deg,#42735a,#234b3a);box-shadow:inset 0 1px rgba(255,255,255,.18),0 3px 0 #142e25,0 8px 16px #0007;color:#f0dfb1;font:800 16px/1.2 Georgia,serif}
+#rewardVeil[data-reward-kind="star-up"] .star-up-close{position:absolute;top:0;right:0;width:58px;height:58px;border:0;border-left:1px solid #b88a45;border-bottom:1px solid #b88a45;background:transparent;color:#d8b16a;font:400 30px/1 Georgia,serif;cursor:pointer}
+#rewardVeil[data-reward-kind="star-up"] .star-up-close:active{background:rgba(211,161,78,.16)}
+@media(max-width:520px){#rewardVeil[data-reward-kind="star-up"] .rewardcard{width:calc(100vw - 28px);padding:18px 14px 18px}#rewardVeil[data-reward-kind="star-up"] .rewardtitle{font-size:24px}#rewardVeil[data-reward-kind="star-up"] .rewardbtn{min-width:220px}}
+`;
+  (document.head||document.documentElement).appendChild(style);
+}
+function showHeroStarUpResult(id,beforeStars){
+  const hero=DATA.heroes[id]||{},portrait=typeof portraitSrc==='function'?(portraitSrc(id,'card')||portraitSrc(id,'master')):'';
+  const view=buildStarUpResultView({hero,beforeStars,afterStars:heroStars(id),portrait}),veil=document.getElementById('rewardVeil');
+  if(!view||!veil){if(typeof toast==='function')toast(view?.description||'Thăng sao đã hoàn tất.');return;}
+  installStarUpCeremonySkin();
+  showRewardCeremony(view.title,view.description,[],'',view.kicker);
+  veil.dataset.rewardKind=view.kind;
+  const card=veil.querySelector('.rewardcard');
+  if(card){
+    card.classList.add('star-up-ceremony');
+    let closeX=card.querySelector('.star-up-close');
+    if(!closeX){closeX=document.createElement('button');closeX.type='button';closeX.className='star-up-close';closeX.setAttribute('aria-label','Quay lại');closeX.textContent='';closeX.addEventListener('click',closeRewardCeremony);card.appendChild(closeX);}
+  }
+  const burst=document.getElementById('rewardBurst');
+  if(burst){burst.replaceChildren();burst.hidden=!view.portrait;burst.setAttribute('aria-label',view.heroName);
+    if(view.portrait){const image=document.createElement('img');image.className='reward-star-portrait';image.src=view.portrait;image.alt=view.heroName;burst.appendChild(image);}}
+  const box=document.getElementById('rewardItems');
+  if(box){box.replaceChildren();const result=document.createElement('div');result.className='star-up-result';
+    const name=document.createElement('strong');name.textContent=view.heroName;
+    const stars=document.createElement('span');stars.className='star-up-result-stars';stars.textContent=view.starLine;
+    result.append(name,stars);box.appendChild(result);}
+  const close=document.getElementById('rewardClose');if(close){close.textContent='Xác nhận';close.focus();}
+}
+const __HV_QA_STARUP__=(()=>{try{return new URLSearchParams(location.search).get('qa')==='star-up'&&location.hostname.endsWith('.vercel.app')&&location.hostname.includes('-git-');}catch(_){return false;}})();
+const SAVE_KEY=__HV_QA_STARUP__?'an_ba_dao_qa_star_up_v1':'an_ba_dao_save_v1';const LEGACY_SAVE_KEY="mong_gioi_save_v1";try{(function(){var __raw=null,__old=null;try{__raw=SAFE_LS.getItem(SAVE_KEY);}catch(e){}if(__raw!==null&&__raw!==undefined)return;try{__old=SAFE_LS.getItem(LEGACY_SAVE_KEY);}catch(e){}if(__old===null||__old===undefined||String(__old).trim()==="")return;try{SAFE_LS.setItem(SAVE_KEY,__old);console.info("[An Bá Đạo] Đã chuyển bản lưu sang khoá mới; khoá cũ vẫn được giữ nguyên.");}catch(e){}})();}catch(e){}
 /* co-nuong-main-registration/v1 */
 DATA.heroes.co_nuong={"he":"soul","faction":"am_hon","archetype":"mystic","rarity":"ssr","name":"Cổ Nương","role":"Pháp sư / Ký sinh / Hồi phục","col":"#7853a9","stats":{"hp":980,"mp":70,"atk":136,"def":60,"spd":105},"passive":{"name":"Ký Sinh Thực Tủy","desc":"Đòn đánh trúng gieo tối đa 3 tầng Trùng Hồn, gây sát thương ký sinh và hồi máu cho Cổ Nương. Giảm 50% phản chấn."},"skill":{"name":"Kéo Dây Đoạt Tủy","cost":0,"vfx":"parasite","desc":"Đánh hàng trước, gieo Trùng Hồn lên mục tiêu mất máu.","fx":{"kind":"damage","target":"aoe_enemy","power":0.8}},"ultimate":{"name":"Vạn Điệp Cốt Cầm: Huyết Trùng Đoạt Mệnh","cost":60,"vfx":"vfx-ultimate","desc":"Gây sát thương toàn địch, kích nổ Trùng Hồn và hồi sinh lực cho đồng minh.","fx":{"kind":"damage","target":"aoe_enemy","power":1.2}}};
 CHARACTER_MANIFEST.co_nuong={"slug":"co-nuong","displayName":"Cổ Nương","identityVersion":"authored-20261017","reference":{"master":"assets/characters/co-nuong/avatar.webp","runtime":true},"assets":{"master":"assets/characters/co-nuong/avatar.webp","avatar":"assets/characters/co-nuong/avatar.webp","card":"assets/characters/co-nuong/avatar.webp","dialogue":"assets/characters/co-nuong/avatar.webp","icon":"assets/characters/co-nuong/avatar.webp","idle":"assets/characters/co-nuong/idle.webp","basic":"assets/characters/co-nuong/basic.webp","ultimate":"assets/characters/co-nuong/ultimate.webp","run":"assets/characters/co-nuong/run.webp","hit":"assets/characters/co-nuong/hit.webp","fall":"assets/characters/co-nuong/fall-die.webp"}};
@@ -2108,7 +2202,7 @@ function normalizeSquad(squad, owner, fill){
 }
 
 function defaultPlayer(){
-  const heroes={}; for(const id in DATA.heroes) heroes[id]={owned:false,level:1,stars:1};
+  const heroes={}; for(const id in DATA.heroes) heroes[id]={owned:false,level:1,...initialHeroStars(DATA.heroes[id])};
 ["bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"].forEach(id=>{if(heroes[id])heroes[id].owned=true;});
 heroes.be_an.owned=true;
   heroes.co_nuong.owned=true;
@@ -2162,7 +2256,7 @@ function loadSave(){
 function migrateSave(p){
   const saveValidation = validateSaveObject(p);
   if (!saveValidation.ok) return buildRecoveryPlayer(saveValidation);
-  p = migrateSaveObject(p); for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,stars:1};
+  p = migrateSaveObject(p); for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,...initialHeroStars(DATA.heroes[id])};
 ["bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"].forEach(id=>{const flag='authoredStarter:'+id;p.flags=p.flags||{};if(!p.flags[flag]&&p.heroes[id]){p.heroes[id].owned=true;p.flags[flag]=true;}});
 if(!p.flags?.beAnStarter20261018){p.heroes.be_an.owned=true;p.flags=p.flags||{};p.flags.beAnStarter20261018=true;}
   if(!p.flags?.coNuongStarter20261018){p.heroes.co_nuong.owned=true;p.flags=p.flags||{};p.flags.coNuongStarter20261018=true;}
@@ -2286,9 +2380,11 @@ if(!p.flags?.beAnStarter20261018){p.heroes.be_an.owned=true;p.flags=p.flags||{};
   p.squad=(p.squad||[]).filter(x=>x&&DATA.heroes[x.id]);
   if(p.season?.defense) p.season.defense=p.season.defense.filter(x=>x&&DATA.heroes[x.id]);
   if(p.guild?.war?.defense) p.guild.war.defense=p.guild.war.defense.filter(x=>x&&DATA.heroes[x.id]);
+  normalizeRarityStars(p,DATA.heroes);
   p.squad=normalizeSquad(p.squad,p,true);
   return p; }
 function persist(){
+  if(typeof normalizeRarityStars==="function")normalizeRarityStars(P,DATA.heroes);
   if(P) P.squad=normalizeSquad(P.squad,P,false);
   if(isSaveRecovery(P)){
     MEMORY_ONLY = true;
@@ -2416,7 +2512,7 @@ function bindMasteryPanel(id){document.querySelectorAll('.masteryPath').forEach(
 
 /* progression */
 function heroLevel(id){ return (P.heroes[id]&&P.heroes[id].level)||1; }
-function heroStars(id){ return (P.heroes[id]&&P.heroes[id].stars)||1; }
+function heroStars(id){ return Math.max(rarityBaseStars(DATA.heroes[id]), (P.heroes[id]&&P.heroes[id].stars)||1); }
 function heroStats(id){ const b=DATA.heroes[id].stats; const lm=1+0.08*(heroLevel(id)-1), sm=1+0.12*(heroStars(id)-1);
   const eq=heroEquipBonus(id), sp=setPcts(id), fm=forgeMoldBonus(id), g=guildPct(), cl=clanPct(), aw=awakeningRank(id), am=1+0.02*aw, gt=(typeof guildTechCombat==='function'?guildTechCombat():{atk:0,hp:0}), rb=(typeof relationshipStatBonus==='function'?relationshipStatBonus(id):{hp:0,atk:0,def:0,spd:0}), mb=(typeof masteryBonus==='function'?masteryBonus(id):{hp:0,atk:0,def:0,spd:0,mp:0});
   // Owner 2026-10-26: cây Đột phá 4 mốc cộng % vào chỉ số nền.
@@ -3364,7 +3460,7 @@ function levelUpHero(id,commandId){
   return {ok:true,duplicate:Boolean(tx.duplicate),receipt:tx.receipt};
 }
 function starUpHero(id){ if(heroStars(id)>=6) return {ok:false,msg:"Đã đạt sao tối đa (6★)"};
-  const c=starCost(id), have=P.shards[id]||0; if(have<c) return {ok:false,msg:"Không đủ mảnh hồn"}; P.shards[id]=have-c; P.heroes[id].stars++; persist(); return {ok:true}; }
+  const c=starCost(id), have=P.shards[id]||0; if(have<c) return {ok:false,msg:"Không đủ mảnh hồn"}; P.shards[id]=have-c; P.heroes[id].stars=heroStars(id)+1; persist(); return {ok:true}; }
 // Owner 2026-10-26: mở một mốc Đột phá (cấp + sao + vàng + Tinh).
 function heroBreakthrough(id){
   if(!P.heroes[id]||!P.heroes[id].owned) return {ok:false,msg:'Chưa sở hữu tướng này.'};
@@ -4193,7 +4289,7 @@ function showScreen(name){ if(name!=='heroDetail')window.__HV_LINH_DONG_CACHE?.c
   window.HonVietReturnContext?.beforeScreenChange?.({name,from:ST.screen,heroId:ST._heroDetailId}); for(const k in SCREENS){ const el=document.getElementById(SCREENS[k]); if(el) el.style.display=(k===name?'block':'none'); } document.getElementById('progToast')?.classList.remove('show'); if(name==='heroes'&&typeof renderHeroes==='function') renderHeroes(); ST.screen=name; playBgm(desiredBgm(name)); window.HonVietCampaignScene?.onRoute(name); }
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
 function rewardIcon(label){ const x=String(label||''); if(x.includes('💎')||/ngọc/i.test(x))return '💎'; if(x.includes('🪙')||/vàng/i.test(x))return '🪙'; if(x.includes('⚡'))return '⚡'; if(x.includes('mảnh')||x.includes('🧩'))return '🧩'; if(/tướng|gia nhập/i.test(x))return '✦'; return '🎁'; }
-function showRewardCeremony(title,desc,items,icon='🎁',kicker='Phần thưởng'){ const v=document.getElementById('rewardVeil'); if(!v)return toast(title); document.getElementById('rewardBurst').textContent=icon; document.getElementById('rewardKicker').textContent=kicker; document.getElementById('rewardTitle').textContent=title; document.getElementById('rewardDesc').innerHTML=desc||''; const box=document.getElementById('rewardItems'); box.innerHTML=(items||[]).map(it=>`<div class="rewarditem"><span>${it.icon||rewardIcon(it.label)}</span>${it.value?`<b>${it.value}</b>`:''}<small>${it.label||''}</small></div>`).join(''); v.classList.add('show'); v.setAttribute('aria-hidden','false'); document.getElementById('rewardClose').focus(); }
+function showRewardCeremony(title,desc,items,icon='🎁',kicker='Phần thưởng'){ const v=document.getElementById('rewardVeil'); if(!v)return toast(title); v.removeAttribute('data-reward-kind'); const card=v.querySelector('.rewardcard'); if(card){card.classList.remove('star-up-ceremony');card.querySelector('.star-up-close')?.remove();} const burst=document.getElementById('rewardBurst'); burst.replaceChildren(); burst.hidden=false; burst.removeAttribute('aria-label'); burst.textContent=icon; const close=document.getElementById('rewardClose'); if(close)close.textContent='Thu nhận'; document.getElementById('rewardKicker').textContent=kicker; document.getElementById('rewardTitle').textContent=title; document.getElementById('rewardDesc').innerHTML=desc||''; const box=document.getElementById('rewardItems'); box.innerHTML=(items||[]).map(it=>`<div class="rewarditem"><span>${it.icon||rewardIcon(it.label)}</span>${it.value?`<b>${it.value}</b>`:''}<small>${it.label||''}</small></div>`).join(''); v.classList.add('show'); v.setAttribute('aria-hidden','false'); document.getElementById('rewardClose').focus(); }
 function closeRewardCeremony(){ const v=document.getElementById('rewardVeil'); if(!v)return; v.classList.remove('show'); v.setAttribute('aria-hidden','true'); }
 document.getElementById('rewardClose')?.addEventListener('click',closeRewardCeremony); document.getElementById('rewardVeil')?.addEventListener('click',e=>{if(e.target.id==='rewardVeil')closeRewardCeremony();}); document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRewardCeremony();});
 function showProgressBurst(title,desc){ const p=document.getElementById('progToast'); if(!p)return toast(title); document.getElementById('progToastTitle').textContent=title; document.getElementById('progToastDesc').textContent=desc||''; p.classList.add('show'); clearTimeout(showProgressBurst._t); showProgressBurst._t=setTimeout(()=>p.classList.remove('show'),1700); }
@@ -4847,7 +4943,7 @@ if(id==='be_an')startBeAnDetailIdle();
   const lb5=document.getElementById('lvBtn5');
   if(lb5) lb5.addEventListener('click',()=>{ let k=0,msg=''; for(let i=0;i<5;i++){ const r=levelUpHero(id,'hero.level-up:'+id+':'+heroLevel(id)); if(!r.ok){ msg=r.msg; break; } k++; }
     toast(k>0?('⬆ Tăng liền '+k+' cấp!'):msg); refreshResbar(); renderHeroDetail(id); });
-  document.getElementById('stBtn').addEventListener('click',()=>{ const r=starUpHero(id); if(r.ok)showRewardCeremony('THĂNG SAO','Sức mạnh cốt lõi đã được nâng lên.',[{icon:'★',label:DATA.heroes[id].name,value:'★'.repeat(P.heroes[id]?.star||1)}],'★','Đột phá'); else toast(r.msg); refreshResbar(); renderHeroDetail(id); });
+  document.getElementById('stBtn').addEventListener('click',(event)=>{ const button=event.currentTarget; runStarUpOnce({id,button,readStars:heroStars,performStarUp:starUpHero,showResult:showHeroStarUpResult,toast,refresh:refreshResbar,render:renderHeroDetail}); });
 }
 const BACH_DIEN_ANIMS=Object.freeze({
  idle:{src:'assets/characters/bach-dien/idle-atlas.webp',frames:94,cols:8,w:480,h:440,ms:1000/30,loop:true}
@@ -6424,7 +6520,7 @@ const NET_KEY='mong_gioi_net_v1';
 const NET={server:'',user:'',token:''};
 try{ const s=SAFE_LS.getItem(NET_KEY); if(s) Object.assign(NET,JSON.parse(s)); }catch(e){}
 function saveNet(){ try{ SAFE_LS.setItem(NET_KEY,JSON.stringify(NET)); }catch(e){} }
-function netOnline(){ return !!(NET.server&&NET.token); }
+function netOnline(){ return !__HV_QA_STARUP__&&!!(NET.server&&NET.token); }
 async function api(path,method,body){ const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),6000);
   try{ const r=await fetch(NET.server.replace(/\/+$/,'')+path,{method:method||'GET',signal:ctl.signal,
     headers:Object.assign({'Content-Type':'application/json'},NET.token?{'Authorization':'Bearer '+NET.token}:{}),
@@ -6489,6 +6585,7 @@ async function netLeaderboard(by){ const box=document.getElementById('lbBox'); i
       <div class="qp">${by==='arena'?('Hạng '+u.rank):by==='tower'?('Tầng '+u.towerBest):('LC '+u.power)}</div></div>`).join('')||'Chưa có ai.';
   }catch(e){ box.innerHTML='Lỗi: '+esc(e.message); } }
 async function netAuth(kind){
+  if(__HV_QA_STARUP__){toast('QA chỉ dùng hồ sơ khách cục bộ.');return;}
   const sv=((document.getElementById('netServer')||{}).value||NET.server||'').trim();
   const us=((document.getElementById('netUser')||{}).value||'').trim();
   const pw=(document.getElementById('netPass')||{}).value||'';
@@ -6499,7 +6596,8 @@ async function netAuth(kind){
     toast((kind==='register'?'Tạo tài khoản':'Đăng nhập')+' thành công — chào '+NET.user+'!');
     netPushProfile(); netUploadSave(true); renderNet(); refreshResbar();
   }catch(e){ NET.token=''; saveNet(); toast('Lỗi: '+e.message); renderNet(); } }
-function netLogout(){ NET.token=''; NET.user=''; saveNet(); netChat=[]; netChatLast=0;
+function netLogout(){
+  if(__HV_QA_STARUP__){toast('Phiên máy thật được giữ nguyên trong QA.');return;} NET.token=''; NET.user=''; saveNet(); netChat=[]; netChatLast=0;
   toast('Đã đăng xuất — game tiếp tục chạy offline như thường.'); renderNet(); }
 function renderNet(){ const b=document.getElementById('netBody'); const on=netOnline();
   const NIS='background:#10152e;border:1px solid #2a3158;border-radius:10px;color:#e8ecff;padding:10px 12px;font-size:13px;font-family:inherit';
@@ -7404,6 +7502,7 @@ function integratedConfig(sessionId, battleId) {
 
 </script>
   <script src="assets/qa/qa-gear-seed.js"></script>
+  <script src="assets/qa/qa-star-up-seed.js?v=3ac1d14-2"></script>
 <!--HV_SLOT_BODY_001-->
 <!--HV_SLOT_BODY_002-->
 <!--HV_SLOT_BODY_003-->
