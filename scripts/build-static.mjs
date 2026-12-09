@@ -606,12 +606,12 @@ installLegacySkillMap(root);
 // S6-core-chain-K1 batch 3: compact-damage-floaters-v1 folded into source battle.html
 // (damage floaters drawn last via drawCompactDamageFloater + src/runtime/damage-floater-renderer.js
 // embedded inline; non-damage-first ordering; status floater 16/13 + lineWidth 2).
-const { installBattleVfxDirection } = await import('./battle-vfx-direction-v1.mjs');
-installBattleVfxDirection(root);
+// S6-core-chain-K1 batch 4: battle-vfx-direction-v1 folded into source battle.html
+// (battleVfxMirror + flip on DinhLoi/LucAnh/LinhDong/BachDien baseline blits, enemy-facing dir).
 
+// S6-core-chain-K1 batch 4: versioned-basic-dispatch-v1 folded into source battle.html
+// (isVersionedBasic(actor,action) predicate + all call sites carry the current action).
 // Restore versioned Basic action dispatch after authored runtime owners.
-const { installVersionedBasicDispatch } = await import('./versioned-basic-dispatch-v1.mjs');
-installVersionedBasicDispatch(root);
 
 const { installBattleInstantSkip } = await import('./battle-instant-skip-v1.mjs');
 installBattleInstantSkip(root);

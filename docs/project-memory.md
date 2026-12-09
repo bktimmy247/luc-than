@@ -2527,3 +2527,23 @@ instead. Keep `battle-persistent-pages-v1` in-chain (asset generator).
 **Next K1 order:** 604 vfx-direction -> 608 versioned-dispatch -> 611 instant-skip ->
 627 authored-speed -> 629 legacy-fixed-vfx (hub) -> 653 summon-showcase -> 673 hit-feedback ->
 676 ios-atlas-budget. Progress: **98/179 TRUE**.
+
+## S6 core chain pass 13 (2026-12-09, K1 battle-core batch 4)
+
+Branch `s6/k1-battle-core`. Folded into SOURCE `battle.html`:
+- **battle-vfx-direction-v1**: `battleVfxMirror` helper + `flip:battleVfxMirror(actor)` on the
+  DinhLoi/LucAnh/LinhDong/BachDien baseline blits; Dinh Long projectile `dir` for enemy facing.
+- **versioned-basic-dispatch-v1**: `isVersionedBasic(actor,action)` signature + all 12 call sites
+  pass the current action (fixed the Basic bypass regression).
+
+Gate: dist BYTE-IDENTICAL 3397/3397; guardrails 38/38 twice (alone); `node --test` failing set =
+19 baseline (14 exact + 4 Dinh Loi names whose baseline text is mojibake-mangled `nh l i`) +
+the known `loading-lossless` Windows EPERM flake, 0 NEW.
+
+KEEP-IN-CHAIN (asset generator): `battle-persistent-pages-v1` (writes dist/battle-persistent-packs.json
++ generated atlas pages). BLOCKED until roster: `authored-battle-speed-v1` anchors ky-van output,
+`legacy-fixed-vfx-v1` anchors ky-van performAction text.
+
+**Next K1 order:** 611 instant-skip -> then roster unblock (campaign-scene host) ->
+627 authored-speed -> 629 legacy-fixed-vfx -> 653 summon-showcase -> 673 hit-feedback ->
+676 ios-atlas-budget. Progress: **100/179 TRUE**.

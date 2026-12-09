@@ -3880,7 +3880,7 @@ function mixedStatView(unit,combat){
     const e=thayMoFullBasicElapsed(time);
     const projectileT=e-THAY_MO_FULL_RELEASE_AT_MS;
     const impactT=e-THAY_MO_FULL_IMPACT_AT_MS;
-    const fromX=actor.x+58, fromY=actor.y-83, toX=target.x-10, toY=target.y-72;
+    const dir=actor.team===TEAM_ENEMY?-1:1,fromX=actor.x+58*dir,fromY=actor.y-83,toX=target.x-10*dir,toY=target.y-72;
     const dx=toX-fromX, dy=toY-fromY, angle=Math.atan2(dy,dx), distance=Math.hypot(dx,dy);
     if(projectileT>=0&&projectileT<THAY_MO_FULL_PROJECTILE_MS&&THAY_MO_PROJECTILE_QA_IMAGE().complete&&THAY_MO_PROJECTILE_QA_IMAGE().naturalWidth>1){
       const frame=Math.min(THAY_MO_PROJECTILE_QA_FRAMES-1,Math.floor(projectileT/THAY_MO_FULL_PROJECTILE_MS*THAY_MO_PROJECTILE_QA_FRAMES));
@@ -3979,12 +3979,18 @@ function mixedStatView(unit,combat){
   }
   let dinhLoiFx=null;
   function startDinhLoiFx(kind,actor,target,duration=1000){dinhLoiFx={kind,actorId:actor?.id,targetId:target?.id||null,started:performance.now(),duration:combatVfxMs(duration)};}
+  /* HV_ENEMY_VFX_DIRECTION_V1 */
+function battleVfxMirror(actor,sourceFacing=1){
+ const override=actor?.visualFacing??actor?.facing;
+ const facing=override==='left'||override===-1?-1:override==='right'||override===1?1:actor?.team==='enemy'?-1:1;
+ return facing!==sourceFacing;
+}
   function drawDinhLoiFx(context,time){
     const fx=dinhLoiFx;if(!fx)return;const elapsed=time-fx.started;if(elapsed<0)return;if(elapsed>=fx.duration){dinhLoiFx=null;return;}
     const actor=getUnit(fx.actorId),target=getUnit(fx.targetId);if(!actor)return;
     const p=Math.max(0,Math.min(1,elapsed/fx.duration)),frame=dinhLoiFrame(elapsed/fx.duration*DINH_LOI_ACTION_MS,false);
-    if(fx.kind==="basicProjectile"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-82+(target.y-actor.y)*p;drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicProjectile,frame,x,y,300,169,{baseline:84});}
-    else if(fx.kind==="basicImpact"&&target)drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicImpact,frame,target.x,target.y,370,208,{baseline:104,screen:true});
+    if(fx.kind==="basicProjectile"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-82+(target.y-actor.y)*p;drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicProjectile,frame,x,y,300,169,{baseline:84,flip:battleVfxMirror(actor)});}
+    else if(fx.kind==="basicImpact"&&target)drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicImpact,frame,target.x,target.y,370,208,{baseline:104,screen:true,flip:battleVfxMirror(actor)});
     else if(fx.kind==="ultimateVfx"){const image=DINH_LOI_IMAGES.ultimateVfx;if(image?.complete&&image.naturalWidth>1){const cellW=Math.round(image.naturalWidth/8),cellH=Math.round(image.naturalHeight/8),sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.92;context.drawImage(image,sx,sy,cellW,cellH,170,45,WORLD.width-340,WORLD.height-90);context.restore();}}
     else if(fx.kind==="ultimateImpact"){const image=DINH_LOI_IMAGES.ultimateImpact;if(image?.complete&&image.naturalWidth>1){const cellW=Math.round(image.naturalWidth/8),cellH=Math.round(image.naturalHeight/8),sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.96;context.drawImage(image,sx,sy,cellW,cellH,120,10,WORLD.width-240,WORLD.height-20);context.restore();}}
   }
@@ -4075,8 +4081,8 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
   function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),duration:combatVfxMs(duration)});}
   function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0)return true;if(elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
     if(key==="basicProjectile"&&target){const from=lucAnhAnchor(actor,"castAnchor"),to=lucAnhAnchor(target,"hitAnchor"),x=from.x+(to.x-from.x)*p,y=from.y+(to.y-from.y)*p,sc=LUC_ANH_SPATIAL.vfxScale.basicProjectile;drawLucAnhAtlas(context,key,frame,x,y,300*sc,206*sc,{baseline:103,flip:actor.team===TEAM_ENEMY,alpha:.98});}
-    else if(key==="basicImpact"&&target){const hit=lucAnhAnchor(target,"hitAnchor"),sc=LUC_ANH_SPATIAL.vfxScale.basicImpact;drawLucAnhAtlas(context,key,frame,hit.x,hit.y,350*sc,241*sc,{baseline:120,screen:true,alpha:.96});}
-    else if(key==="skill1Vfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,sc=LUC_ANH_SPATIAL.vfxScale.skill1Vfx;units.filter(u=>u.team===enemyTeam&&u.hp>0).forEach(u=>{const hit=lucAnhAnchor(u,"hitAnchor");drawLucAnhAtlas(context,key,frame,hit.x,hit.y,250*sc,172*sc,{baseline:86,screen:true,alpha:.92});});}
+    else if(key==="basicImpact"&&target){const hit=lucAnhAnchor(target,"hitAnchor"),sc=LUC_ANH_SPATIAL.vfxScale.basicImpact;drawLucAnhAtlas(context,key,frame,hit.x,hit.y,350*sc,241*sc,{baseline:120,screen:true,alpha:.96,flip:battleVfxMirror(actor)});}
+    else if(key==="skill1Vfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,sc=LUC_ANH_SPATIAL.vfxScale.skill1Vfx;units.filter(u=>u.team===enemyTeam&&u.hp>0).forEach(u=>{const hit=lucAnhAnchor(u,"hitAnchor");drawLucAnhAtlas(context,key,frame,hit.x,hit.y,250*sc,172*sc,{baseline:86,screen:true,alpha:.92,flip:battleVfxMirror(actor)});});}
     else if(key==="ultimateVfx"){
       const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER;
       const slots=units.filter(u=>u.team===enemyTeam&&u.hp>0).sort((a,b)=>Number(a.slot)-Number(b.slot));
@@ -4086,7 +4092,7 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
       const primary=slots.find(u=>Number(u.slot)===1)||slots[0];
       const anchor=fx.anchor||(fx.anchor={x:primary.x,y:primary.y});
       context.save();context.globalCompositeOperation='source-over';
-      drawLucAnhAtlas(context,key,frame,anchor.x,anchor.y,960,660,{baseline:330,screen:false,alpha:1});
+      drawLucAnhAtlas(context,key,frame,anchor.x,anchor.y,960,660,{baseline:330,screen:false,alpha:1,flip:battleVfxMirror(actor)});
       context.restore();
     }
     return true;});}
@@ -6949,6 +6955,7 @@ function settleLegacyDamage(actor,target,raw,{combat,actionId=null,action='basic
   }
   function nemViUltimateBonus(target){ const stacks=nemViStacks(target); return 1 + stacks*0.10; }
   function isVersionedSkillKit(actor){ return actor?.kitVersion === "samkok-v2.1"; }
+  /* HV_VERSIONED_BASIC_DISPATCH_V1 */
   function isVersionedBasic(actor,action){ return isVersionedSkillKit(actor) && action === "basic"; }
   function isVersionedLucAnh(actor){ return isVersionedSkillKit(actor) && isLucAnh(actor); }
   function lucAnhMarkStatus(unit){ return (unit?.statuses||[]).find(status=>status.type==="anhDan") || null; }
@@ -7050,7 +7057,7 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
     const kind = actionKind(actor, action);
     actor._tacticalAction=action;
     actor._tacticalKind=kind;
-    const baseMultiplier = isVersionedBasic(actor) ? actor.basicMultiplier : action === "skill" ? actor.skillMultiplier : action === "ultimate" ? actor.ultimateMultiplier : 1;
+    const baseMultiplier = isVersionedBasic(actor,action) ? actor.basicMultiplier : action === "skill" ? actor.skillMultiplier : action === "ultimate" ? actor.ultimateMultiplier : 1;
     const multiplier = baseMultiplier * Core.skillLevelMultiplier(actor, action);
     const foes = living(actor.team === TEAM_PLAYER ? TEAM_ENEMY : TEAM_PLAYER);
     const friends = living(actor.team);
@@ -7073,7 +7080,7 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
 
     if (action === "basic" && !(isVersionedSkillKit(actor) && isOngPhoCarry(actor))) {
       const basicTargets = isThayMoAuthored(actor) ? thayMoAuthoredAttackTargets(actor, target) : [target];
-      const amount = basicTargets.reduce((total, hit) => total + applyDamage(actor, hit, isVersionedBasic(actor) ? multiplier : 1), 0);
+      const amount = basicTargets.reduce((total, hit) => total + applyDamage(actor, hit, isVersionedBasic(actor,action) ? multiplier : 1), 0);
       if(isOngPhoCarry(actor) && target?.hp>0){
         const stacks=applyNemVi(target,1);
         const trigger=Boolean(actor._ongPhoLastHitCritical || stacks>=2);
@@ -7091,7 +7098,7 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
       return;
     }
 
-    if (isOngPhoCarry(actor) && (action === "skill" || isVersionedBasic(actor))) {
+    if (isOngPhoCarry(actor) && (action === "skill" || isVersionedBasic(actor,action))) {
       // v3.17.0: Skill 1 is a true two-hit chain. No explanatory "Liên kích"/"Nhịp 2"
       // floaters: the mechanic is communicated by two authored contacts and two damage ticks.
       let total=0; const hitTarget=ongPhoChainTarget(actor,target); if(!hitTarget)return;
@@ -7099,7 +7106,7 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
       total+=ongPhoFollowUp(actor,hitTarget,multiplier*0.62,"",{forceCrit:false,addTaste:true});
       actor._ongPhoSkill1SecondHitPlan={targetId:hitTarget.id,multiplier:multiplier*0.50,forceCrit:ongPhoCritReady(hitTarget,1),startStacks};
       actor._ongPhoSkill1FirstHitDamage=total;
-      if(isVersionedBasic(actor)){
+      if(isVersionedBasic(actor,action)){
         gainEnergy(actor,15);
         addLog(`${actor.name} kích Basic ${actor.basicName}, nhận +15 Nộ sau nhịp vá.`);
       }
@@ -8016,7 +8023,7 @@ function drawLinhDongFx(context,time){
     const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(unit=>unit.team===enemyTeam&&unit.hp>0);
     const cx=slots.length?slots.reduce((sum,unit)=>sum+unit.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28);
     const cy=slots.length?slots.reduce((sum,unit)=>sum+unit.y,0)/slots.length:WORLD.height*.52;
-    drawLinhDongAtlas(context,fx.kind,frame,cx,cy,720,405,{baseline:202,blend:'source-over',alpha:.96});
+    drawLinhDongAtlas(context,fx.kind,frame,cx,cy,720,405,{baseline:202,blend:'source-over',alpha:.96,flip:battleVfxMirror(actor)});
   }
 }
 function applyLinhDongBasicPassive(actor,target){
@@ -8245,10 +8252,10 @@ function drawBachDienFx(context,time){
       if(p>.30){drawMask(Math.max(.30,p-.05),.22);drawMask(Math.max(.30,p-.025),.4);}
       drawMask(p,.97);
       // Flash as the mask passes through the body.
-      if(p>.33&&p<.40)drawBachDienAtlas(context,fx.kind,travelFrames,ex,ey,w*.7,h*.7,{baseline:h*.35,blend:'lighter',alpha:.55});
+      if(p>.33&&p<.40)drawBachDienAtlas(context,fx.kind,travelFrames,ex,ey,w*.7,h*.7,{baseline:h*.35,blend:'lighter',alpha:.55,flip:battleVfxMirror(actor)});
     }else{
       const k=(p-.72)/.28,bf=Math.min(frames-1,travelFrames+Math.floor(k*(frames-travelFrames)));
-      drawBachDienAtlas(context,fx.kind,bf,napeX,napeY,w,h,{baseline:h/2,blend:'source-over',alpha:.97*(1-Math.max(0,k-.6)/.4)});
+      drawBachDienAtlas(context,fx.kind,bf,napeX,napeY,w,h,{baseline:h/2,blend:'source-over',alpha:.97*(1-Math.max(0,k-.6)/.4),flip:battleVfxMirror(actor)});
     }
   }
 }
@@ -8835,10 +8842,10 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     const actionTotalsBefore={damage:Number(actionRec?.damage)||0,healing:Number(actionRec?.healing)||0};
     state.actionBreakdown[action] = (state.actionBreakdown[action] || 0) + 1;
     if (actor.team === TEAM_PLAYER && action !== "basic") state.playerSignatureActions += 1;
-    const actionName = action === "basic" ? (isVersionedBasic(actor) ? actor.basicName : "đánh thường") : action === "skill" ? `${actor.skillName}${talentActivation?' · Kỹ năng nâng cấp':''}` : actor.ultimateName;
+    const actionName = action === "basic" ? (isVersionedBasic(actor,action) ? actor.basicName : "đánh thường") : action === "skill" ? `${actor.skillName}${talentActivation?' · Kỹ năng nâng cấp':''}` : actor.ultimateName;
     setStatus(`${actor.name} chuẩn bị ${actionName}`);
     dom.actionPrompt.textContent = `${actor.name} vào thế — quan sát nhịp ra đòn.`;
-    dom.phaseLabel.textContent = action === "ultimate" ? "Tuyệt kỹ • Chuẩn bị" : isVersionedBasic(actor) ? "Basic • Chuẩn bị" : "Chuẩn bị hành động";
+    dom.phaseLabel.textContent = action === "ultimate" ? "Tuyệt kỹ • Chuẩn bị" : isVersionedBasic(actor,action) ? "Basic • Chuẩn bị" : "Chuẩn bị hành động";
     const ongPhoSkillAnnounce = TIMING.actionAnnounce;
     setUnitState(actor, "idle", ongPhoSkillAnnounce);
     if (!await sleep(ongPhoSkillAnnounce, battleId)) return;
@@ -8851,7 +8858,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     const usesBachDien = isBachDien(actor);
     const usesThayMoAuthored = isThayMoAuthored(actor);
     const usesThayMoBasicQa = isThayMoBasicQa(actor) && action === "basic";
-    const usesOngPhoSkill1 = usesOngPhoGif && (action === "skill" || isVersionedBasic(actor));
+    const usesOngPhoSkill1 = usesOngPhoGif && (action === "skill" || isVersionedBasic(actor,action));
     const usesOngPhoUltimate = usesOngPhoGif && action === "ultimate";
     state.ultimateFocus = action === "ultimate"
       ? createCombatUltimateFocus(actor, presentationTargets(actor, target, action))
@@ -8860,7 +8867,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     if(usesLucAnh){
       if(!await __hvSkillMovement.approach(actor,action,target,battleId))return;
       if(action==="basic"){
-        const basicLabel=isVersionedBasic(actor)?"Basic":"Đánh thường";
+        const basicLabel=isVersionedBasic(actor,action)?"Basic":"Đánh thường";
         setStatus(`${actor.name} phóng ảnh đăng tại điểm thi triển`);dom.phaseLabel.textContent=`${basicLabel} • Tụ ảnh`;setUnitState(actor,"attack",lucAnhDelayMs(LUC_ANH_META.attack.frames*LUC_ANH_META.attack.ms));void __hvScheduleAuthoredSfx(actor,action,performance.now()+460,"release:first-projectile",phase1ActionId,__hvActionAssets?.signal||null,"onset");
         if(!await sleepVisualMilliseconds(460,battleId))return;startLucAnhFx("basicProjectile",actor,target,470);dom.phaseLabel.textContent=`${basicLabel} • Ảnh bay`;
         if(!await sleepVisualMilliseconds(470,battleId))return;startLucAnhFx("basicImpact",actor,target,420);dom.phaseLabel.textContent="Va chạm • Ảnh đăng";
@@ -8942,14 +8949,14 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       const strikeSide = actor.team === TEAM_PLAYER ? -1 : 1;
       const strikePoint = target ? { x: target.x + strikeSide * 88, y: target.y + (actor.slot % 2 === 0 ? 4 : -4) } : { x: actor.baseX, y: actor.baseY };
       if (usesOngPhoSkill1) {
-        setStatus(`${actor.name} ${isVersionedBasic(actor)?'vận lực Basic':'vận lực Thiết Vá Chấn Kình'}`); dom.phaseLabel.textContent = isVersionedBasic(actor) ? "Basic • Vận lực" : "Kỹ năng • Vận lực";
+        setStatus(`${actor.name} ${isVersionedBasic(actor,action)?'vận lực Basic':'vận lực Thiết Vá Chấn Kình'}`); dom.phaseLabel.textContent = isVersionedBasic(actor,action) ? "Basic • Vận lực" : "Kỹ năng • Vận lực";
         setUnitState(actor, "skill1", ONG_PHO_SKILL1_MS);
         const dashDelay=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_DASH_START_FRAME);
         const dashMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_DASH_END_FRAME)-dashDelay;
         const impactAt=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_IMPACT_FRAME);
         const __hvOngPhoSkillAudioStart=performance.now();
         void __hvScheduleAuthoredSfx(actor,action,__hvOngPhoSkillAudioStart+dashDelay+motionDuration(dashMs)+Math.max(0,impactAt-dashDelay-dashMs),"contact:sheet-frame-"+ONG_PHO_SKILL1_IMPACT_FRAME,phase1ActionId,__hvActionAssets?.signal||null,"dominant");
-        if(!await sleep(dashDelay,battleId))return; dom.phaseLabel.textContent=isVersionedBasic(actor)?"Basic • Bùng tốc":"Kỹ năng • Bùng tốc";
+        if(!await sleep(dashDelay,battleId))return; dom.phaseLabel.textContent=isVersionedBasic(actor,action)?"Basic • Bùng tốc":"Kỹ năng • Bùng tốc";
         if(!await tweenUnit(actor,strikePoint.x,strikePoint.y,dashMs,battleId))return;
         if(!await sleepVisualMilliseconds(Math.max(0,impactAt-dashDelay-dashMs),battleId))return;
       } else if (usesOngPhoUltimate) {
@@ -9079,7 +9086,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
         }
       }
       const skillTotal=(Number(actor._ongPhoSkill1FirstHitDamage)||0)+secondDamage; delete actor._ongPhoSkill1FirstHitDamage;
-      addLog(`♨ ${actor.name} ${isVersionedBasic(actor)?'dùng Basic':'tung Thiết Vá Chấn Kình'} hai đòn liên tiếp, gây ${skillTotal} sát thương${plan.startStacks>=2?" • đòn sau dễ bạo kích":""}.`);
+      addLog(`♨ ${actor.name} ${isVersionedBasic(actor,action)?'dùng Basic':'tung Thiết Vá Chấn Kình'} hai đòn liên tiếp, gây ${skillTotal} sát thương${plan.startStacks>=2?" • đòn sau dễ bạo kích":""}.`);
     }
     applyHeroTacticalAfterAction(actor,action,actionKind(actor,action));
     noteBattleObjectiveAction(actor,action,target);
@@ -9117,7 +9124,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       if (usesOngPhoSkill1) {
         const impactAtMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_IMPACT_FRAME), secondAtMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_SECOND_HIT_FRAME), returnAtMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_RETURN_FRAME);
         if(!await sleepVisualMilliseconds(Math.max(0,returnAtMs-secondAtMs-hitStop),battleId))return;
-        dom.phaseLabel.textContent=isVersionedBasic(actor)?"Basic • Thu thế":"Kỹ năng • Thu thế"; const returnTail=Math.max(120,ONG_PHO_SKILL1_MS-returnAtMs);
+        dom.phaseLabel.textContent=isVersionedBasic(actor,action)?"Basic • Thu thế":"Kỹ năng • Thu thế"; const returnTail=Math.max(120,ONG_PHO_SKILL1_MS-returnAtMs);
         if(actor.hp>0&&!await tweenUnit(actor,origin.x,origin.y,returnTail,battleId))return;
       } else if (usesOngPhoUltimate) {
         const impactAtMs=ongPhoUltimateFrameTime(ONG_PHO_ULTIMATE_IMPACT_FRAME);
