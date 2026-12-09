@@ -787,10 +787,40 @@ await finalizeSummonShowcase(root);
 
 
 installOwnerRefresh(root);
+// S6-roster-6: be-an host registration is a chain-position fragment HERE (old slot 774):
+// after the owner-refresh CHARACTER_MANIFEST line and before `let P=null`, exactly as the
+// retired owner inserted it. Baked into source would land before the owner-refresh line.
+{
+  const host = readFileSync(join(root, 'src/ui/folded/be-an-host-registration.html'), 'utf8');
+  const hostPath = join(out, 'index.html');
+  let html = readFileSync(hostPath, 'utf8');
+  if (html.includes('BE_AN_HOST_V1')) throw new Error('be-an host registration already present');
+  const anchor = 'let P=null, MEMORY_ONLY=false;';
+  const at = html.indexOf(anchor);
+  if (at < 0) throw new Error('be-an host registration anchor missing');
+  html = html.slice(0, at) + host + html.slice(at);
+  // be-an's detail dispatch must land after owner-refresh's line (verified against main):
+  // bach_dien -> [authored else-if] -> be_an -> dinh_loi.
+  const dispatch = readFileSync(join(root, 'src/ui/folded/be-an-dispatch.html'), 'utf8');
+  const orLine = "  if(id==='dinh_loi'||id==='thay_mo')startOwnerRefreshDetailIdle(id);";
+  const dAt = html.indexOf(orLine);
+  if (dAt < 0) throw new Error('be-an dispatch anchor missing');
+  html = html.slice(0, dAt) + dispatch + html.slice(dAt);
+  // be-an detail runtime (META + startBeAnDetailIdle) lands before the shared
+  // startBachDienDetailIdle anchor, i.e. after owner-refresh's detail runtime (chain 774).
+  const detail = readFileSync(join(root, 'src/ui/folded/be-an-detail-runtime.html'), 'utf8');
+  const fnAt = html.indexOf('function startBachDienDetailIdle(){');
+  if (fnAt < 0) throw new Error('be-an detail runtime anchor missing');
+  html = html.slice(0, fnAt) + detail + html.slice(fnAt);
+  writeFileSync(hostPath, html);
+}
 
 
-const {installBeAn}=await import('./be-an-integration.mjs');
-installBeAn(root);
+// S6-roster-6: be-an-integration.mjs folded. patchBeAnBattle -> source battle.html; patchBeAnHost
+// game logic (DATA/CHARACTER_MANIFEST/roster arrays/save migration) -> source index.html; scene
+// assigns -> afk-chest body fragment; its bare <style> detail layout -> chain-position fragment.
+// Owner kept unimported (tests/be-an-build.test.mjs executes its patch functions).
+installFoldedFragment(root, { fragment: 'be-an-detail-layout-head.html', id: 'be-an-detail-layout', at: 'head' });
 // Every hero described by assets/characters/<slug>/hero.json: one installer, one runtime, one doctor.
 const {installAuthoredHeroes}=await import('./authored-hero-install.mjs');
 const {runHeroDoctor}=await import('./hero-doctor.mjs');
