@@ -22,6 +22,7 @@ const entries = [
   'ky-van-test.html',
   'tieu-phong-test.html',
   'tich-dao-test.html',
+  'hong-thuong-test.html',
   'splus-lab.html',
   'battle-readiness-assets.json',
   'assets'
@@ -741,8 +742,10 @@ installFoldedFragment(root, { fragment: 'tieu-phong-detail-layout-head.html', id
 // source index.html, scene assigns -> afk-chest body fragment, </head> style -> chain fragment,
 // campaign webp committed, tich-dao-test.html -> entries). Owner kept unimported (tests execute it).
 installFoldedFragment(root, { fragment: 'tich-dao-detail-layout-head.html', id: 'tich-dao-detail-layout', at: 'head' });
-const {installHongThuong}=await import('./hong-thuong-runtime-v1.mjs');
-await installHongThuong(root);
+// Hồng Thượng anchors on the Tích Đạo patched battle text.
+// S6-roster-4: hong-thuong-runtime-v1.mjs folded (same split: battle/host/fragment/head-style,
+// campaign webp committed, hong-thuong-test.html -> entries). Owner kept unimported.
+installFoldedFragment(root, { fragment: 'hong-thuong-detail-layout-head.html', id: 'hong-thuong-detail-layout', at: 'head' });
 
 // Scale the final authored clocks after the instant-skip owner has installed
 // its marker short-circuit. Both paths continue sharing the same controller.
