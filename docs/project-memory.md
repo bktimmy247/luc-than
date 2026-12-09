@@ -2753,3 +2753,13 @@ still needs the campaign-scene embed relocation.
   Checkpoints: 3a552658 = 148 (+1 K1c), 49444d74 = 149 (+1 core-screen-polish).
 - docs/s6-remaining.md refreshed: 32 chain imports = 30 to fold + 2 hybrids; no verified clean fold
   left, next candidate custom-alpha-runtime (its coupled partner legacy-fixed-vfx is now source).
+
+## S6 core chain pass 28 (2026-12-09, integrator) - K1 custom-alpha folded; 150/179
+
+- Merged s6/k1-battle-core @ 879abe2d: custom-alpha-runtime folded into source battle.html
+  (its coupling with legacy-fixed-vfx resolved after batch 7). Merge ab4e9700, clean.
+- Gate: dist 3397 sha256 byte-identical to main; guardrails x2 38/38; npm test 19 = baseline +
+  loading-lossless EPERM host flake; mojibake identical.
+- **docs/s6-folded-list.md regenerated: 150 rows (148 removals + 2 hybrids).** ab4e9700 = 149 + 1.
+- docs/s6-remaining.md refreshed: 31 chain imports = 29 to fold + 2 hybrids.
+- **HOLD:** do not merge s6/roster-heroes (6 heroes) until the pool owner declares it complete.
