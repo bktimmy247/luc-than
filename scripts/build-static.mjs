@@ -753,8 +753,12 @@ console.log('Battle runtime served from battle.html; embedded base64 payload dis
 // HERE at the old chain slot (last of the entry cluster 50->51->76).
 // Owner KEPT UNCHANGED + unimported (tests/seamless-battle-entry.test.mjs exercises it).
 installFoldedFragment(root, { fragment: 'p3-battle-entry-host-head.html', id: 'hv-seamless-entry-host', at: 'head' });
-const { installCoreScreenPolish } = await import('./core-screen-polish-v1.mjs');
-installCoreScreenPolish(root);
+// S6-core-chain: core-screen-polish-v1.mjs folded. Brand replacements (title/brand strong ->
+// An Bá Đạo; the legacy LỤC THẦN and login aria-label patterns no longer match anything at this
+// slot) are pre-applied to source index.html; its 3 concatenated CSS files install as a head
+// fragment at the same chain position. Owner KEPT UNCHANGED + unimported (tests read it).
+// Drift rule: any of the 3 CSS files change -> regenerate this fragment same commit.
+installFoldedFragment(root, { fragment: 'core-screen-polish-v1-head.html', id: 'lt-core-screen-polish', at: 'head' });
 const { buildLoadingLossless } = await import('./loading-lossless-v1.mjs');
 await buildLoadingLossless(root);
 console.log(`Static preview written to ${out}`);
