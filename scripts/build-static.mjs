@@ -632,8 +632,10 @@ await installHongThuong(root);
 // its marker short-circuit. Both paths continue sharing the same controller.
 // S6-core-chain-K1 batch 6: authored-battle-speed-v1 folded into source battle.html
 // (authored clock `rate` scaled by state.speed for Luc Anh/Dinh Loi/Thay Mo clip playback).
-const { installLegacyFixedVfx } = await import('./legacy-fixed-vfx-v1.mjs');
-installLegacyFixedVfx(root);
+// S6-core-chain-K1 batch 7: legacy-fixed-vfx-v1 folded into source battle.html
+// (beginLegacyFixedVfx/waitLegacyFixedVfx clock helpers; Luc Anh + Dinh Loi performAction
+// branches use the source-time clock; Bach Dien two-phase clock markers; legacy 0.74 scale
+// removed, effect durations use Math.max(1,...)).
 
 // battle.html is now the single runtime source for iframe and iOS full-page combat.
 // Do not duplicate ~1.5 MB of battle markup as base64 inside index.html; on mobile
