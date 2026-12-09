@@ -818,33 +818,10 @@ await finalizeSummonShowcase(root);
 
 
 installOwnerRefresh(root);
-// S6-roster-6: be-an host registration is a chain-position fragment HERE (old slot 774):
-// after the owner-refresh CHARACTER_MANIFEST line and before `let P=null`, exactly as the
-// retired owner inserted it. Baked into source would land before the owner-refresh line.
-{
-  const host = readFileSync(join(root, 'src/ui/folded/be-an-host-registration.html'), 'utf8');
-  const hostPath = join(out, 'index.html');
-  let html = readFileSync(hostPath, 'utf8');
-  if (html.includes('BE_AN_HOST_V1')) throw new Error('be-an host registration already present');
-  const anchor = 'let P=null, MEMORY_ONLY=false;';
-  const at = html.indexOf(anchor);
-  if (at < 0) throw new Error('be-an host registration anchor missing');
-  html = html.slice(0, at) + host + html.slice(at);
-  // be-an's detail dispatch must land after owner-refresh's line (verified against main):
-  // bach_dien -> [authored else-if] -> be_an -> dinh_loi.
-  const dispatch = readFileSync(join(root, 'src/ui/folded/be-an-dispatch.html'), 'utf8');
-  const orLine = "  if(id==='dinh_loi'||id==='thay_mo')startOwnerRefreshDetailIdle(id);";
-  const dAt = html.indexOf(orLine);
-  if (dAt < 0) throw new Error('be-an dispatch anchor missing');
-  html = html.slice(0, dAt) + dispatch + html.slice(dAt);
-  // be-an detail runtime (META + startBeAnDetailIdle) lands before the shared
-  // startBachDienDetailIdle anchor, i.e. after owner-refresh's detail runtime (chain 774).
-  const detail = readFileSync(join(root, 'src/ui/folded/be-an-detail-runtime.html'), 'utf8');
-  const fnAt = html.indexOf('function startBachDienDetailIdle(){');
-  if (fnAt < 0) throw new Error('be-an detail runtime anchor missing');
-  html = html.slice(0, fnAt) + detail + html.slice(fnAt);
-  writeFileSync(hostPath, html);
-}
+// S6-k2-reg: be-an's host registration (BE_AN_HOST_V1 block + detail dispatch + detail runtime) is
+// now pre-applied in source index.html in its chain order: owner-refresh line -> be-an -> authored
+// heroes. It could not stay a build-slot insert here because authored-hero-install's host block
+// replaces the `let P=null` anchor that this slot used to target.
 
 
 // S6-roster-6: be-an-integration.mjs folded. patchBeAnBattle -> source battle.html; patchBeAnHost
@@ -852,13 +829,19 @@ installOwnerRefresh(root);
 // assigns -> afk-chest body fragment; its bare <style> detail layout -> chain-position fragment.
 // Owner kept unimported (tests/be-an-build.test.mjs executes its patch functions).
 installFoldedFragment(root, { fragment: 'be-an-detail-layout-head.html', id: 'be-an-detail-layout', at: 'head' });
-// Every hero described by assets/characters/<slug>/hero.json: one installer, one runtime, one doctor.
-const {installAuthoredHeroes}=await import('./authored-hero-install.mjs');
+// S6-k2-reg: authored-hero-install.mjs folded. Its generated host block (DATA.heroes /
+// CHARACTER_MANIFEST / AUTHORED_DETAIL_IDLE / roster arrays / detail idle) is pre-applied in
+// source index.html together with owner-refresh's host patch (owner marker => patchOwnerRefresh
+// returns early for index.html; it still patches battle.html + fingerprints assets); its scene +
+// splus-id assigns are pre-applied in the afk-chest body fragment; its battle runtime is
+// pre-applied in source battle.html; its authored SFX map fills the head fragment placeholder.
+// Its </head> detail style stays a chain-position fragment (later head appenders land after it).
+// Owner kept unimported for tests/authored-*.test.mjs.
+installFoldedFragment(root, { fragment: 'authored-hero-detail-head.html', id: 'authored-hero-detail', at: 'head' });
 // S6-generators: hero-doctor.mjs moved to scripts/build/hero-doctor.mjs (no-byte validator:
 // asserts source hero packs + built roster/battle/SFX registration; nothing to pre-apply).
 const {runHeroDoctor}=await import('./build/hero-doctor.mjs');
 await runHeroDoctor(root);
-console.log('Authored heroes installed: '+installAuthoredHeroes(root).join(', '));
 console.log('HERO DOCTOR PASS '+JSON.stringify(await runHeroDoctor(root,{dist:true})));
 
 // Final shared hit/shadow owner, after all per-hero and owner refresh patches.
@@ -883,9 +866,12 @@ const { installFarmAttackSpecs } = await import('./build/campaign-farm-attack-sp
 installFarmAttackSpecs(root);
 // Đình Lôi glow sheets at half size on phones: his 443 MiB of atlases evicted our heroes' idle pages (flicker).
 
-// SSR base-star policy runs after all registry/default/save owners have matched their anchors.
-const { installHeroRarityStars } = await import('./hero-rarity-stars-v1.mjs');
-installHeroRarityStars(root);
+// S6-k2-reg: hero-rarity-stars-v1.mjs folded. SSR base-star policy (rarity-stars domain inlined +
+// ceremony skin/helpers + QA bypass + stars/shard registration anchors) is pre-applied to source
+// index.html; its trailing <style id="hv-polished-close-controls"> stays an end-of-file fragment at
+// this chain slot (installed after linh-dong's end fragment, exactly as in main). Owner kept
+// unimported for tests/hero-rarity-stars.test.mjs.
+installFoldedFragment(root, { fragment: 'hero-rarity-stars-end.html', id: 'hv-polished-close-controls', at: 'end' });
 
 // Owner-requested clean tower scene preview, after legacy art owners.
 // S6-generators: hub-main-city-art-v1.mjs moved to scripts/build/hub-main-city-art.mjs (hub art URL rewrite).

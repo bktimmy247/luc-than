@@ -1,0 +1,42 @@
+<style id="hv-polished-close-controls">
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close,
+#rewardVeil[data-reward-kind="star-up"] .star-up-close{
+ width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;
+ padding:0!important;border:1px solid #b99658!important;border-radius:50%!important;
+ background:radial-gradient(circle at 35% 20%,#655039,#302319 72%)!important;
+ box-shadow:inset 0 0 0 3px #241a1280,inset 0 1px 1px #f5d79760,0 3px 9px #0006!important;
+ color:#f1d6a0!important;display:grid!important;place-items:center!important;
+ cursor:pointer;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+ -webkit-tap-highlight-color:transparent;outline-offset:3px!important;
+}
+#rewardVeil[data-reward-kind="star-up"] .star-up-close{top:12px!important;right:12px!important;font-size:0!important}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close::before,
+#rewardVeil[data-reward-kind="star-up"] .star-up-close::before{
+ content:""!important;width:16px;height:16px;display:block;
+ background:linear-gradient(45deg,transparent 45%,#f1d6a0 46%,#f1d6a0 54%,transparent 55%),linear-gradient(-45deg,transparent 45%,#f1d6a0 46%,#f1d6a0 54%,transparent 55%);
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close:active,
+#rewardVeil[data-reward-kind="star-up"] .star-up-close:active{transform:scale(.92);filter:brightness(1.15)}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close:focus-visible,
+#rewardVeil[data-reward-kind="star-up"] .star-up-close:focus-visible{outline:2px solid #f1d6a0!important}
+@media(prefers-reduced-motion:reduce){.vc-sheet-close,.star-up-close{transition:none!important}}
+
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close,
+#rewardVeil[data-reward-kind="star-up"] .star-up-close{
+position:absolute!important;left:12px!important;right:auto!important;top:12px!important;
+font-size:0!important;background:radial-gradient(circle at 40% 30%,#624124,#281a11 75%)!important;
+border:1px solid #cfad71!important;box-shadow:inset 0 0 0 2px #332418,inset 0 0 0 3px #af874955,0 2px 6px #0007!important;
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-close::before,
+#rewardVeil[data-reward-kind="star-up"] .star-up-close::before{
+content:""!important;width:12px!important;height:12px!important;background:none!important;
+border-left:3px solid #ffe6ac!important;border-bottom:3px solid #ffe6ac!important;
+transform:translateX(3px) rotate(45deg)!important;filter:drop-shadow(0 0 3px #e9b85b80);
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open] .vc-sheet-header{
+padding-left:68px!important;padding-right:18px!important;min-height:64px!important;
+}
+#hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="skills"] .vc-sheet-header{
+padding-left:68px!important;padding-right:68px!important;min-height:52px!important;
+}
+</style>

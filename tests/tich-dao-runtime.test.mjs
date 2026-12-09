@@ -194,8 +194,9 @@ test('host composes after Ká»· VÃ¢n + TiÃªu Phong and registers idle, ATK
  assert.match(shipped,/ tich_dao:\{he:'soul',faction:'am_hon',archetype:'duelist'/);
  assert.match(shipped,/startTichDaoDetailIdle\(\)/);
  assert.match(shipped,/Object\.assign\(farmAttackSpecs,\{tich_dao:/);
- assert.match(shipped,/"linh_dong","bach_dien","ky_van","tieu_phong","tich_dao"(?:,"hong_thuong"(?:,"co_nuong"(?:,"be_an")?)?)?\]/);
- assert.equal(shipped.split('"linh_dong","bach_dien","ky_van","tieu_phong","tich_dao"').length-1,3);
+ // S6-k2-reg: authored-hero-install is folded, so the roster arrays end with the authored ids.
+ assert.equal(shipped.split('"linh_dong","bach_dien","ky_van","tieu_phong","tich_dao","hong_thuong","be_an","bach_ho_sat_than"').length-1,2);
+ assert.equal(shipped.split('"linh_dong","bach_dien","ky_van","tieu_phong","tich_dao","hong_thuong","co_nuong","be_an","bach_ho_sat_than"').length-1,1);
  const kyAt=shipped.indexOf('Object.assign(spriteSpecs,{ky_van:'),tpAt=shipped.indexOf('Object.assign(spriteSpecs,{tieu_phong:'),tdAt=shipped.indexOf('Object.assign(spriteSpecs,{tich_dao:');
  assert.ok(kyAt>=0&&tpAt>kyAt&&tdAt>tpAt,'tich dao registers after ky van and tieu phong');
  assert.equal(patchTichDaoHost(shipped,meta,''),shipped);
