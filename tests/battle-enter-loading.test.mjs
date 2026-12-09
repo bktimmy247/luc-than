@@ -6,8 +6,10 @@ const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const battle = readFileSync(new URL('../battle.html', import.meta.url), 'utf8');
 
 test('L12-B1: loading copy tells the player combat is starting, not a formation/engine lab', () => {
-  assert.match(index, /Đang vào trận/);
-  assert.match(index, /Đội hình vừa bày sẽ ra sân ngay/);
+  // S6-P3 fold: battle-enter-audio + seamless-battle-entry now ship this copy in source
+  // (was injected at build time). Pin the exact shipped label.
+  assert.match(index, /id="hvBattleLoading">Đang tải…<span><\/span><\/div>/);
+  assert.doesNotMatch(index, /Đội hình vừa bày sẽ ra sân ngay/);
   assert.doesNotMatch(index, /chỉ thay engine chiến đấu/);
 });
 

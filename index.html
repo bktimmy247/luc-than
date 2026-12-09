@@ -3904,10 +3904,43 @@ let last=performance.now();
 function renderLoop(){ drawVnStars(); requestAnimationFrame(renderLoop); }
 function nm(c){ return `<b style="color:${c.isHero?'#3fd6a0':'#e8455f'}">${c.name}</b>`; }
 
-const imgLacViet = new Image(); imgLacViet.src = 'assets/heroes-concept/lac_viet_atlas.webp';
-const imgHacTrieu = new Image(); imgHacTrieu.src = 'assets/heroes-concept/hac_trieu_atlas.webp';
+/* HV_HOST_BATTLE_ATLASES_V1 */
+const __hvHostAtlases=(function createHostBattleAtlasOwner(makeImage = () => new Image()) {
+  const images = new Map();
+  let suspended = false;
+  function image(src) {
+    if (!src || suspended) return null;
+    if (images.has(src)) return images.get(src);
+    const value = makeImage();
+    value.decoding = 'async';
+    images.set(src, value);
+    value.src = src;
+    return value;
+  }
+  function collection(sources) {
+    return Object.defineProperties({}, Object.fromEntries(Object.entries(sources).map(([key, src]) =>
+      [key, { enumerable: true, get: () => image(src) }])));
+  }
+  function clear() {
+    for (const value of images.values()) {
+      value.onload = null; value.onerror = null;
+      value.removeAttribute('src');
+    }
+    images.clear();
+  }
+  return {
+    image, collection, clear,
+    suspend() { suspended = true; clear(); },
+    resume() { suspended = false; },
+    get suspended() { return suspended; },
+    inspect() { return { suspended, entries: images.size,
+      decodedBytes: [...images.values()].reduce((n, im) => n + (im.naturalWidth || 0) * (im.naturalHeight || 0) * 4, 0) }; }
+  };
+})();
+window.__HV_HOST_ATLASES=__hvHostAtlases;
+const HOST_IDENTITY_ATLASES=__hvHostAtlases.collection({ally:'assets/heroes-concept/lac_viet_atlas.webp',foe:'assets/heroes-concept/hac_trieu_atlas.webp'});
 const POSE_ATLAS_PATHS=Object.freeze({guardian:'assets/heroes-concept/poses/guardian-poses.webp',ranger:'assets/heroes-concept/poses/ranger-poses.webp',healer:'assets/heroes-concept/poses/healer-poses.webp',striker:'assets/heroes-concept/poses/striker-poses.webp',duelist:'assets/heroes-concept/poses/duelist-poses.webp',mystic:'assets/heroes-concept/poses/mystic-poses.webp'});
-const POSE_ATLASES=Object.fromEntries(Object.entries(POSE_ATLAS_PATHS).map(([key,src])=>{ const image=new Image(); image.decoding='async'; image.src=src; return [key,image]; }));
+const POSE_ATLASES=__hvHostAtlases.collection(POSE_ATLAS_PATHS);
 window.__MG_POSE_ATLASES=POSE_ATLASES;
 
 // Hero voice-over: ONE line per hero, played when the hero screen opens. Ultimates have no voice (owner 2026-10-24:
@@ -3948,7 +3981,7 @@ const LUC_ANH_ANIMS=Object.freeze({
  skill1_vfx:{src:'assets/characters/luc-anh/skill1_vfx-atlas.webp',frames:64,cols:8,w:320,h:220,ms:30},
  ultimate_vfx:{src:'assets/characters/luc-anh/ultimate_vfx-atlas.webp',frames:64,cols:8,w:320,h:220,ms:34}
 });
-const LUC_ANH_IMAGES=Object.fromEntries(Object.entries(LUC_ANH_ANIMS).map(([k,a])=>{const im=new Image();im.decoding='async';im.src=a.src;return [k,im];}));
+const LUC_ANH_IMAGES=__hvHostAtlases.collection(Object.fromEntries(Object.entries(LUC_ANH_ANIMS).map(([key,clip])=>[key,clip.src])));
 const LINH_DONG_ANIMS=Object.freeze({
  // v3.27.1: native-size Blender atlas; render code keeps the existing display footprint.
  idle:{src:'assets/characters/linh-dong/idle-atlas.webp',frames:96,cols:8,w:480,h:440,ms:42,loop:true},
@@ -6411,7 +6444,7 @@ requestAnimationFrame(renderLoop);
   overlay.id = "hvBattleOverlay";
   overlay.setAttribute("aria-label", "Chiến trường Hồn Việt");
   overlay.innerHTML = `
-    <div class="hv-battle-loading" id="hvBattleLoading">Đang vào trận…<span>Đội hình vừa bày sẽ ra sân ngay.</span></div>
+    <div class="hv-battle-loading" id="hvBattleLoading">Đang tải…<span></span></div>
     <iframe id="hvBattleFrame" title="Hồn Việt — Trận Chiến Lục Vị" allow="autoplay"></iframe>`;
   document.body.appendChild(overlay);
 
@@ -6766,10 +6799,15 @@ function integratedConfig(sessionId, battleId) {
     };
     S.onBattleEnd = null;
     loading.hidden = false;
-    loading.firstChild.textContent = "Đang vào trận…";
+    loading.firstChild.textContent = "Đang tải…";
     overlay.classList.add("is-open", "is-loading");
+    try { window.HonVietSfx?.unlock?.(); window.HonVietAudio?.unlock?.(); window.HonVietAudio?.beginCombat?.(); window.HonVietSfx?.setCombatEnabled?.(true); } catch (_) {}
+    try { if (typeof playBgm === 'function') playBgm('combat'); } catch (_) {}
     document.documentElement.style.overflow = "hidden";
     const battleConfig = integratedConfig(sessionId, battleId);
+    const entryField=document.querySelector('#hvCampaignScene .cs-battlefield');
+    battleConfig.entryBackdrop=entryField?getComputedStyle(entryField).backgroundImage:'none';
+    overlay.style.backgroundImage=battleConfig.entryBackdrop;
     const serializedBattleConfig = JSON.stringify(battleConfig);
     frame.dataset.config = serializedBattleConfig;
     // Safari-safe transport #2: window.name survives iframe navigation and avoids storage/DOM timing races.
@@ -6803,23 +6841,38 @@ function integratedConfig(sessionId, battleId) {
       sessionStorage.setItem("hvQaQuery", qaQuery);
     } catch (_) {}
     const fixtureSuffix = pageParams.get("qaCombatFixture") === "l05a" ? "&qaCombatFixture=l05a" : "";
-    const url = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&autostart=1&v=3175${qaSuffix}${fixtureSuffix}${battleId==='__hunt'?'&battleId=__hunt&vHunt=2':''}`;
-    // Grok/iOS preview is itself an iframe; a nested battle iframe stays blank.
-    // Open combat as the preview document so the player actually sees the fight.
+    const url = `battle.html?embedded=1&session=${encodeURIComponent(sessionId)}&autostart=1&v=20260924-entry4${qaSuffix}${fixtureSuffix}${battleId==='__hunt'?'&battleId=__hunt&vHunt=2':''}`;
+    // Keep the unlocked host audio device through iPhone/iPad battles. The
+    // existing host image/atlas release runs before iframe load. Direct entry
+    // remains the recovery path for unsupported nested previews or a stalled load.
+    const __HV_IOS_DIRECT_BATTLE=(()=>{try{
+      const n=navigator,ua=String(n?.userAgent||''),platform=String(n?.platform||''),touch=Number(n?.maxTouchPoints||0);
+      return /iPad|iPhone|iPod/i.test(ua)||(platform==='MacIntel'&&touch>1);
+    }catch(_){return false;}})();
     if (window.parent !== window) {
       window.name = `hvBattleConfig:${encodeURIComponent(serializedBattleConfig)}`;
       location.assign(url);
       return;
     }
+    window.__HV_HOST_ATLASES.suspend();
+    if(typeof _lucDetailRaf!=='undefined'){cancelAnimationFrame(_lucDetailRaf);_lucDetailRaf=0;}
     window.__HV_LINH_DONG_CACHE?.clear();
     try { if (typeof _bachDienIdleIm !== "undefined" && _bachDienIdleIm) { _bachDienIdleIm.onload = null; if (_bachDienIdleIm.removeAttribute) _bachDienIdleIm.removeAttribute("src"); else _bachDienIdleIm.src = ""; _bachDienIdleIm = null; } } catch (_) {}
     try { window.__HV_CAMPAIGN_RELEASE_ATLASES?.(); } catch (_) {}
+    if (__HV_IOS_DIRECT_BATTLE) window.__HV_BATTLE_HOST_MEMORY_RELEASE?.(overlay);
     frame.src = url;
     if (activeBattle) {
       // Never reload a still-parsing battle document. On mobile/4G the old 6.5s watchdog
       // could continuously restart a 17MB battle.html and make the battle impossible to enter.
       activeBattle.loadWatchdog = setTimeout(() => {
         if (!activeBattle || activeBattle.sessionId !== sessionId || loading.hidden) return;
+        if (__HV_IOS_DIRECT_BATTLE) {
+          try {
+            window.name = `hvBattleConfig:${encodeURIComponent(serializedBattleConfig)}`;
+            location.assign(url);
+            return;
+          } catch (_) {}
+        }
         loading.firstChild.textContent = "Chiến trường đang khởi tạo — vui lòng chờ thêm…";
       }, 12000);
       activeBattle.hardLoadNotice = setTimeout(() => {
@@ -6828,8 +6881,9 @@ function integratedConfig(sessionId, battleId) {
       }, 45000);
       activeBattle.enterFallback = setTimeout(() => {
         if (!activeBattle || activeBattle.sessionId !== sessionId || loading.hidden) return;
-        window.name = `hvBattleConfig:${encodeURIComponent(serializedBattleConfig)}`;
-        location.assign(url);
+        loading.firstChild.textContent = __HV_IOS_DIRECT_BATTLE
+          ? "Đang tải chiến trường…"
+          : "Đang tải chiến trường…";
       }, 1800);
     }
   }
@@ -6902,6 +6956,8 @@ function integratedConfig(sessionId, battleId) {
     frame.removeAttribute("srcdoc");
     try { frame.contentWindow?.__HV_LINH_DONG_CACHE?.clear(); } catch (_) {}
     frame.src = "about:blank";
+    window.__HV_HOST_ATLASES.resume();
+    window.__HV_BATTLE_HOST_MEMORY_RESTORE?.();
     delete frame.dataset.config;
     frame.name = "";
   }

@@ -11,7 +11,8 @@ test('result motion is installed after readiness and before the battle payload f
   // is retired. The fold comment sits at the SAME chain slot, preserving the order intent
   // (readiness before result motion, before battle payload finalize).
   const readiness = build.indexOf("battle-asset-readiness-v1.mjs folded");
-  const motion = build.indexOf("await import('./result-character-motion-v1.mjs');");
+  // S6-P3: owner retired from the chain; fragments install at the same slot (fold comment anchor).
+  const motion = build.indexOf('result-character-motion-v1.mjs folded');
   // bf12673 removed the embedded payload; the last build step is now the
   // BATTLE_HTML_BASE64 emptying, which must still run after the motion patch.
   const sync = build.indexOf("embeddedIndex = embeddedIndex.replace(embeddedExpression");

@@ -1,6 +1,28 @@
 <!doctype html>
 <html lang="vi">
-<head>
+<head><script id="hv-seamless-entry-prime">(function primeBattleEntry(env){
+ const params=new URLSearchParams(env.location.search);
+ if(params.get('qa')==='status-icons')return false;
+ let config={};
+ try{
+  const raw=env.frameElement?.dataset?.config;
+  if(raw)config=JSON.parse(raw);
+  else if(String(env.name||'').startsWith('hvBattleConfig:'))config=JSON.parse(decodeURIComponent(env.name.slice(15)));
+  else if(params.get('session'))config=JSON.parse(env.sessionStorage.getItem('hvBattleConfig:'+params.get('session'))||'{}');
+ }catch{}
+ if(!(params.get('embedded')==='1'||config.embedded))return false;
+ const root=env.document.documentElement;
+ root.classList.add('hv-auto-entry','hv-entry-boot');
+ if(typeof config.entryBackdrop==='string')root.style.setProperty('--hv-entry-backdrop',config.entryBackdrop);
+ // Fail open to the existing battlefield/back controls if bootstrap itself fails.
+ env.setTimeout?.(()=>root.classList.remove('hv-entry-boot'),8000);
+ return true;
+})(window);</script>
+<style id="hv-seamless-entry-document">
+html.hv-auto-entry #introPanel{display:none!important}
+html.hv-entry-boot,html.hv-entry-boot body{background:#061516 var(--hv-entry-backdrop,none) center/cover no-repeat!important}
+html.hv-entry-boot .app-shell{visibility:hidden!important}
+</style>
 <script id="honviet-ios-audio-unlock">
 (()=>{
   if(window.HonVietAudio)return;
@@ -9361,20 +9383,28 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     } catch (error) {
       console.warn("Battle audio init skipped; combat continues.", error);
     }
-    if (EMBEDDED) {
-      const bgm = window.__HV_BATTLE_BGM || new Audio("assets/audio/bgm-combat-new.mp3");
-      bgm.loop = true;
-      bgm.volume = 0.42;
-      bgm.setAttribute("playsinline", "");
-      bgm.onerror = () => {
-        if (!bgm.dataset.fallback) {
-          bgm.dataset.fallback = "1";
-          bgm.src = "assets/audio/bgm-combat.mp3";
-          bgm.play().catch(() => {});
-        }
-      };
-      window.__HV_BATTLE_BGM = bgm;
-      bgm.play().catch(() => {});
+    try {
+      const parentBgm = window.parent !== window && typeof window.parent.playBgm === 'function' ? window.parent.playBgm : null;
+      if (parentBgm) {
+        parentBgm('combat');
+      } else {
+        const bgm = window.__HV_BATTLE_BGM || new Audio("assets/audio/bgm-combat-new.mp3");
+        bgm.loop = true;
+        bgm.volume = 0.105;
+        bgm.setAttribute("playsinline", "");
+        bgm.onerror = () => {
+          if (!bgm.dataset.fallback) {
+            bgm.dataset.fallback = "1";
+            bgm.src = "assets/audio/bgm-combat.mp3";
+            try { const fallbackPlay = bgm.play?.(); fallbackPlay?.catch?.(() => {}); } catch (_) {}
+          }
+        };
+        window.__HV_BATTLE_BGM = bgm;
+        const playPromise = bgm.play?.();
+        playPromise?.catch?.(() => {});
+      }
+    } catch (error) {
+      console.warn("Combat BGM startup skipped; battle continues.", error);
     }
     resetBattleState("battle");
     /* Reference battle loop is auto-resolve by default: enter the stage,
@@ -11823,17 +11853,26 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     publishBattleResult
   });
 
-  if (EMBEDDED) {
-    parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,
+  let __hvEntryReadySent=false;
+  function __hvNotifyBattleReady(){
+    if(__hvEntryReadySent)return;
+    __hvEntryReadySent=true;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      document.documentElement.classList.remove('hv-entry-boot');
+      parent.postMessage({schema:"hon-viet-battle/v1",schemaVersion:1,sequence:(window.__HV_MESSAGE_SEQUENCE=(window.__HV_MESSAGE_SEQUENCE||0)+1),origin:location.origin,
       source: "hon-viet-battle",
       type: "battle-ready",
       payload: { sessionId: EMBED_CONFIG.sessionId || new URLSearchParams(location.search).get("session") || "", heroCount: HEROES.length }
     }, "*");
+    }));
+  }
+  if (EMBEDDED) {
+    if(STATUS_ICON_QA)__hvNotifyBattleReady();
     if (EMBED_CONFIG.autoStart || EMBEDDED) {
       const __hvAutoStartBattle=()=>{
         if (STATUS_ICON_QA) return;
         if (state.mode === "battle") return;
-        try { beginBattle(); }
+        try { beginBattle(); if(state.mode==="battle")__hvNotifyBattleReady(); }
         catch (error) { console.error("Battle autostart retry failed.", error); }
       };
       [50,400,1200,2500].forEach(delay=>setTimeout(__hvAutoStartBattle,delay));
@@ -11910,7 +11949,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
  function show(victory,snap){
   const m=mvpFromSnapshot(snap),name=m?.name||'Chiến tướng',damage=Math.round(Number(m?.damage)||0),kills=Math.round(Number(m?.kills)||0);root.className='show '+(victory?'irv-victory':'irv-defeat');
   const base=victory?'assets/result-victory-v6/':'assets/result-defeat-v4/';root.innerHTML=`<main class="irv-viewport"><img class="irv-stage" src="${base}victory-stage-original-quality-smooth-v5.apng"><img class="irv-card" src="${base}victory-info-card-portrait-v6.png"><img class="irv-title" src="${base}${victory?'victory-text-clean-smooth-v5.apng':'defeat-clean-loop.apng'}"><div class="irv-hero-wrap"><canvas class="irv-hero ${victory?'run':'fall'}" width="480" height="270"></canvas>${victory?'<canvas class="irv-hero idle" width="480" height="270"></canvas>':''}</div><section class="irv-result"><small>Xuất sắc nhất phe ta</small><h1>${name}</h1><p>⚔ ${damage} sát thương · ☠ ${kills} kết liễu</p></section>${victory?`${renderResultRewards(snap)}`:`<section class="irv-tips"><div class="irv-grid"><button class="irv-tip" data-nav="campaign"><img src="${base}idle-reward.png">Thưởng treo máy</button><button class="irv-tip" data-nav="heroes"><img src="${base}upgrade-hero.png">Tăng cấp tướng</button><button class="irv-tip" data-nav="summon"><img src="${base}summon-hero.png">Chiêu mộ danh tướng</button><button class="irv-tip" data-nav="forge"><img src="${base}equip-gear.png">Mang trang bị</button></div></section>`}<section class="irv-actions"><button class="irv-btn" data-result-action="confirm">${victory?'Xác nhận':'Xác nhận'}</button><button class="irv-btn" data-result-action="${victory?'next':'back'}">${victory?'Ải sau':'Quay lại'}</button></section></main>`;
-  if(victory&&String(m?.sourceId||m?.id)==='luc_anh'){const runC=root.querySelector('canvas.irv-hero.run'),idleC=root.querySelector('canvas.irv-hero.idle');if(runC)drawLucAnhIdle(runC);if(idleC)drawLucAnhIdle(idleC);}else root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));
+  if(!window.__HV_RESULT_MOTION_CAN_DRAW?.(m))root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));
  }
  window.__showIntegratedResultV6=show;window.__hideIntegratedResultV6=()=>{root.className='';root.innerHTML=''};
 })();
