@@ -134,8 +134,10 @@ test('Thầy Mo authored production owner is applied after final battle rewrite 
   // et al.) still run in-chain before payload sync. Intent preserved: authored production supersedes
   // the final battle rewrite owners, pre-sync; folded markers appear exactly once in chain layout.
   const srcBattle = read('battle.html');
-  const reference = build.indexOf("await import('./combat-reference-presentation-v1.mjs');");
-  const late = build.indexOf("await import('./combat-authored-audio-sync-v1.mjs');");
+  // S6-core-chain-K1: reference-presentation, audio-sync (and character visibility) are folded
+  // into SOURCE battle.html; their tombstone comments keep the original chain positions.
+  const reference = build.indexOf('S6-core-chain-K1: combat-reference-presentation-v1.mjs folded');
+  const late = build.indexOf('S6-core-chain-K1: combat-authored-audio-sync-v1.mjs folded');
   const embed = build.indexOf('let embeddedIndex = readFileSync');
   assert.ok(reference >= 0 && late > reference && (embed < 0 || embed > late));
   const fm = srcBattle.indexOf('/* hv-patch:battle-formation-scale-v1 */');

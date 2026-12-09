@@ -522,7 +522,17 @@ installCampaignResourceLifecycle(root);
 // P0 iOS entry: battle state must start even when AudioContext fails.
 
 // Final battle-only presentation patch. Keep after every owner that rewrites battle.html.
-await import('./combat-reference-presentation-v1.mjs');
+// S6-core-chain-K1: combat-reference-presentation-v1.mjs folded into source battle.html
+// (bounded contact approach + ultimate target focus helpers/filter; createCombatUltimateFocus +
+// isCombatFocusUnitVisible toString frozen — drift rule: refresh literals if those helpers change).
+// S6-core-chain-K1: combat-authored-audio-sync-v1.mjs folded into source battle.html
+// (release/contact SFX scheduling for Luc Anh/Dinh Loi/Ong Pho/Thay Mo/S+ owners).
+// Its two body markers are installed as a fragment at this chain position; assets/qa/
+// audio-sync-diagnostics.json is now a committed build artifact (identical JSON).
+installFoldedFragment(root, { file: 'battle.html', fragment: 'combat-authored-audio-sync-v1-body.html', id: 'hv-combat-authored-audio-sync-v1', at: 'body' });
+// S6-core-chain-K1: battle-character-visibility-v1.mjs folded into source battle.html
+// (focused ultimate filtering keeps authored bodies visible while atlas eviction interrupts idles).
+// All three ran back-to-back at this exact chain position; keep this comment as their tombstone.
 // S6-core-chain-18: battle-formation-scale-v1 folded into source battle.html (applyBattleFormationScale
 // literal; registry-driven RUNTIME_LAYOUT frozen — drift rule: hero-presentation-registry change -> re-fold).
 // S6-core-chain-19: thay-mo-authored-production-v1 folded into source battle.html (character-owner
@@ -534,11 +544,6 @@ await import('./combat-reference-presentation-v1.mjs');
 // toString frozen — drift rule: src/combat-domain/legacy-authored-readiness.mjs change -> re-fold).
 // S6-coupled: combat-authored-qa-v1 folded into source battle.html (qaForceAuthoredAction
 // in the __HON_VIET__ API). Dist text unchanged.
-await import('./combat-authored-audio-sync-v1.mjs');
-// Keep visible authored bodies when atlas eviction temporarily interrupts idle/hit.
-const { patchBattleCharacterVisibility } = await import('./battle-character-visibility-v1.mjs');
-const visibilityBattlePath = join(out, 'battle.html');
-writeFileSync(visibilityBattlePath, patchBattleCharacterVisibility(readFileSync(visibilityBattlePath, 'utf8')));
 // 2026-09-28 auto-battle skill cadence. Keep AFTER the authored owners (anchors
 // on the final decideAi text). Do not edit battle.html.
 await import('./auto-skill-cadence-v1.mjs');
