@@ -344,7 +344,9 @@ installFoldedFragment(root, { fragment: 'summon-reveal-v1-head.html', id: 'hv-su
 installFoldedFragment(root, { fragment: 'summon-reveal-v1-body.html', id: 'hv-summon-reveal-js', at: 'body' });
 // S6-coupled: qa-grant-v1.mjs folded (static body append, no consumers).
 installFoldedFragment(root, { fragment: 'qa-grant-v1-body.html', id: 'hv-qa-grant-js', at: 'body' });
-await import('./lanes/tkt-0043-clan.mjs');
+// S6-P1 folded: ./lanes/tkt-0043-clan.mjs -> clan-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'clan-hall-v1-head.html', id: 'hv-clan-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'clan-hall-v1-body.html', id: 'hv-clan-hall-js', at: 'body' });
 await import('./lanes/tkt-0044-vault.mjs');
 await import('./lanes/tkt-0046-tower.mjs');
 await import('./lanes/tkt-0047-expedition.mjs');
