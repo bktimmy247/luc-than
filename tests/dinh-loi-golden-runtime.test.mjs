@@ -37,7 +37,10 @@ test('Đình Lôi reference adapter keeps attack distance readable and support c
   assert.match(battle,/distance\*DINH_LOI_REFERENCE_SPACING\.basicDistanceRatio/);
   assert.match(battle,/originX\+forward\*advance/);
   assert.match(battle,/castMidlineGap/);
-  assert.match(battle,/tweenUnit\(actor,releasePoint\.x,releasePoint\.y,TIMING\.approach,battleId\)/);
+  // S6-K1: legacy-fixed-vfx-v1 folded into source; the Dinh Loi branch now tweens to the
+  // reference combat anchor (destination) with the action's approach duration.
+  assert.match(battle,/const destination=referenceCombatAnchor\(actor,target,action\)/);
+  assert.match(battle,/tweenUnit\(actor,destination\.x,destination\.y,move,battleId\)/);
 });
 
 test('Đình Lôi action choreography resolves at authored impact and returns home',()=>{

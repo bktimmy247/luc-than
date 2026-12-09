@@ -3994,13 +3994,22 @@ function mixedStatView(unit,combat){
     else if(unit.state==="run"){key="run";loop=true;}
     else if(unit.state==="attack"){key="attack";loop=false;}
     else if(unit.state==="ultimate"){key="ultimate";loop=false;}
-    const elapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time));
+    const elapsed=key==="idle"?time:((["attack","ultimate"].includes(key)?legacyFixedAge(unit,time):null)??Math.max(0,time-(unit.stateStarted||time)));
     const frame=key==="idle"?dinhLoiFrame(time,true):Math.min(DINH_LOI_FRAMES-1,Math.floor(elapsed/Math.max(1,duration)*DINH_LOI_FRAMES));
     context.save();context.shadowColor="rgba(217,174,94,.30)";context.shadowBlur=["attack","ultimate"].includes(key)?14:5;
     const drawn=drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES[key],frame,0,0,620,348,{baseline:42});context.restore();return __hvHeroVisibility.finish(context,'dinh-loi',unit,time,drawn,drawDinhLoiHero);
   }
+  function beginLegacyFixedVfx(actor,hero,action,lead,sourceDuration){
+    const clock=makeVfxClock(hero,action,lead,lead+sourceDuration,Number(state.speed)||1);
+    const item={clock,started:performance.now(),lead,sourceDuration};actor._legacyFixedVfx=item;return item;
+  }
+  async function waitLegacyFixedVfx(item,sourceTime,battleId){
+    return sleepVisualMilliseconds(Math.max(0,vfxClockWall(item.clock,sourceTime)-(performance.now()-item.started)),battleId);
+  }
+  function legacyFixedDuration(item,sourceDuration){return sourceDuration/item.clock.rate;}
+  function legacyFixedAge(unit,time){const item=unit._legacyFixedVfx;return item?vfxClockAge(item.clock,Math.max(0,time-item.started)):null;}
   let dinhLoiFx=null;
-  function startDinhLoiFx(kind,actor,target,duration=1000){dinhLoiFx={kind,actorId:actor?.id,targetId:target?.id||null,started:performance.now(),duration:combatVfxMs(duration)};}
+  function startDinhLoiFx(kind,actor,target,duration=1000){dinhLoiFx={kind,actorId:actor?.id,targetId:target?.id||null,started:performance.now(),duration:Math.max(1,duration)};}
   /* HV_ENEMY_VFX_DIRECTION_V1 */
 function battleVfxMirror(actor,sourceFacing=1){
  const override=actor?.visualFacing??actor?.facing;
@@ -4106,8 +4115,8 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;if(options.screen)context.globalCompositeOperation="screen";
     context.drawImage(image,sx,sy,cellW,cellH,Math.round(-drawW*.5),Math.round(-drawH+baseline),Math.round(drawW),Math.round(drawH));
     context.restore();return true;}
-function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],rawElapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),elapsed=rawElapsed*(unit.hp<=0?(unit.defeatFallPlaybackRate||lucAnhPlaybackRate()):lucAnhPlaybackRate()),frame=lucAnhFrame(key,elapsed,loop);context.save();context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=lucAnhDisplaySize(key),lucAnhBaseline=lucAnhDisplayBaseline(key);const drawn=drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return __hvHeroVisibility.finish(context,'luc-anh',unit,time,drawn,drawLucAnhHero);}
-  function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),duration:combatVfxMs(duration)});}
+function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],rawElapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),elapsed=(unit.hp>0&&["attack","skill1","ultimate"].includes(key)?legacyFixedAge(unit,time):null)??rawElapsed*(unit.hp<=0?(unit.defeatFallPlaybackRate||lucAnhPlaybackRate()):lucAnhPlaybackRate()),frame=lucAnhFrame(key,elapsed,loop);context.save();context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=lucAnhDisplaySize(key),lucAnhBaseline=lucAnhDisplayBaseline(key);const drawn=drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return __hvHeroVisibility.finish(context,'luc-anh',unit,time,drawn,drawLucAnhHero);}
+  function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),duration:Math.max(1,duration)});}
   function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0)return true;if(elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
     if(key==="basicProjectile"&&target){const from=lucAnhAnchor(actor,"castAnchor"),to=lucAnhAnchor(target,"hitAnchor"),x=from.x+(to.x-from.x)*p,y=from.y+(to.y-from.y)*p,sc=LUC_ANH_SPATIAL.vfxScale.basicProjectile;drawLucAnhAtlas(context,key,frame,x,y,300*sc,206*sc,{baseline:103,flip:actor.team===TEAM_ENEMY,alpha:.98});}
     else if(key==="basicImpact"&&target){const hit=lucAnhAnchor(target,"hitAnchor"),sc=LUC_ANH_SPATIAL.vfxScale.basicImpact;drawLucAnhAtlas(context,key,frame,hit.x,hit.y,350*sc,241*sc,{baseline:120,screen:true,alpha:.96,flip:battleVfxMirror(actor)});}
@@ -5116,12 +5125,14 @@ async function performSplusAction(actor, action, target) {
       setStatus(`${actor.name} giữ vị trí phát chiêu`);
     }
     const releaseDuration=weaponFlightDuration(actor);
+    actor._commonVfxPhase=commonVfxPhase(actor.sourceId||actor.id,action,releaseDuration,actor.weapon==='bow'&&action==='ultimate'?4:0,REDUCED_MOTION);
     setUnitState(actor,'attack',TIMING.windup+releaseDuration);
     dom.phaseLabel.textContent=action==='ultimate'?'Tuyệt kỹ • Xuất chiêu':'Xuất chiêu';
     queueChargeEffect(actor,action);
     queueWeaponAnticipation(actor,action);
-    playActionSound(actor,action);
     if(!await sleep(TIMING.windup,battleId))return;
+    playActionSound(actor,action);
+    actor.stateStarted=performance.now();actor.stateDuration=actor._commonVfxPhase.duration;
     presentationTrace?.marker('release',{actionId:presentationId});
     if(!await launchWeaponEffect(actor,target||actor,action,battleId))return;
     fallbackPresentation={origin};
@@ -5141,6 +5152,8 @@ async function performSplusAction(actor, action, target) {
     if(!await waitBachDienMarker(bachAction,'recovery:end',battleId))return;
     if(typeof finishBachDienAction==='function')finishBachDienAction(bachAction);
   } else {
+    if(actor._commonVfxPhase&&!await sleepVisualMilliseconds(actor._commonVfxPhase.hitStop+actor._commonVfxPhase.impactHold,battleId))return;
+    delete actor._commonVfxPhase;
     const origin=fallbackPresentation?.origin||{x:actor.baseX,y:actor.baseY};
     const moved=Math.abs(actor.x-origin.x)>1||Math.abs(actor.y-origin.y)>1;
     if(actor.hp>0&&moved){
@@ -5161,6 +5174,7 @@ async function performSplusAction(actor, action, target) {
   if(battleHasWinner()){if(!await waitForDefeatExit(battleId))return;if(checkBattleEnd()){splusStateView();return;}}
   void advanceTurn();
   }finally{
+    delete actor._commonVfxPhase;
     if(actor._hvAssetLease===__hvSplusAssets)delete actor._hvAssetLease;
     __hvSplusAssets.release();
   }
@@ -8145,10 +8159,11 @@ async function waitLinhDongMarker(info,markerType,battleId){
 }
 function emitLinhDongRelease(info){
   if(!info||info.releasePlayed)return false;
-  info.releasePlayed=true;info.clock.advance(LINH_DONG_TIMELINE[info.action].releaseMs);startLinhDongFx(info.action,getUnit(info.actorId),getUnit(info.targetId),info);return true;
+  info.releasePlayed=true;info.clock.advance(LINH_DONG_TIMELINE[info.action].releaseMs);startLinhDongFx(info.action,getUnit(info.actorId),getUnit(info.targetId),info);if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:info.actorId,hero:"linh-dong",kind:info.action,marker:"release",at:performance.now()});return true;
 }
 function finishLinhDongAction(info){
   if(!info)return;
+  if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:info.actorId,hero:"linh-dong",kind:info.action,marker:"vfx-end",at:performance.now()});
   info.clock.advance(LINH_DONG_TIMELINE[info.action].recoveryEndMs);
   if(linhDongFx?.actorId===info.actorId)linhDongFx=null;
   const actor=getUnit(info.actorId);if(actor?._linhDongAction===info)delete actor._linhDongAction;
@@ -8327,6 +8342,7 @@ function beginBachDienAction(actor,action,target,battleId,actionId=null){
   bachDienImage(normalized==='ultimate'?'ultimate':'attack');
   bachDienImage(normalized==='ultimate'?'ultimateVfx':'atkVfx');
   const info={playbackRate:(typeof QA_SLOW_MOTION!=="undefined"&&QA_SLOW_MOTION)?0.05:([1,2,3].includes(Number(state.speed))?Number(state.speed):1),action:normalized,actorId:actor.id,targetId:target?.id||null,battleId,actionId,startedAt:performance.now(),releasePlayed:false,impactResolved:false,clock:null};
+  info.phase=makeVfxClock("bach-dien",normalized==="atk"?"basic":"ultimate",timeline.releaseMs,timeline.recoveryEndMs,info.playbackRate);
   info.assetSignal=actor._hvAssetLease?.signal;
   void playBachDienSfx(normalized,info);
   info.clock=createBachDienTimelineController(normalized,{timeline,onMarker:marker=>{info.lastMarker=marker.type;}});
@@ -8338,10 +8354,11 @@ async function waitBachDienMarker(info,markerType,battleId){
   const targetMs=markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
   while(state.battleId===battleId){
     if(__hvIsSkipping()){info.clock.advance(targetMs);return true;}
-    const elapsed=info.clock.advance(Math.max(0,performance.now()-info.startedAt)*(info.playbackRate||1));
-    const remaining=targetMs-elapsed;
+    const wall=Math.max(0,performance.now()-info.startedAt);
+    const elapsed=info.clock.advance(vfxClockAge(info.phase,wall));
+    const remaining=vfxClockWall(info.phase,targetMs)-wall;
     if(remaining<=0){info.clock.advance(targetMs);return true;}
-    if(!await sleepVisualMilliseconds(Math.min(remaining/(info.playbackRate||1),40),battleId))return false;
+    if(!await sleepVisualMilliseconds(Math.min(remaining,40),battleId))return false;
   }
   return false;
 }
@@ -8370,19 +8387,19 @@ function playBachDienSfx(action,info){
 function startBachDienFx(action,actor,target=null,info=null){
   const normalized=normalizeBachDienAction(action);if(!normalized||!actor)return false;
   const timeline=BACH_DIEN_TIMELINE[normalized];
-  bachDienFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createBachDienTimelineController(normalized,{timeline}),startedAt:info?.startedAt??performance.now(),playbackRate:info?.playbackRate||1,releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
+  bachDienFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createBachDienTimelineController(normalized,{timeline}),startedAt:info?.startedAt??performance.now(),phase:info?.phase||makeVfxClock("bach-dien",normalized==="atk"?"basic":"ultimate",timeline.releaseMs,timeline.recoveryEndMs,1),releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
   return true;
 }
 function drawBachDienFx(context,time){
   const fx=bachDienFx;if(!fx)return;
-  const elapsed=fx.clock.advance(Math.max(0,performance.now()-fx.startedAt)*(fx.playbackRate||1));
+  const elapsed=fx.clock.advance(vfxClockAge(fx.phase,Math.max(0,performance.now()-fx.startedAt)));
   if(elapsed>=fx.recoveryEndMs){bachDienFx=null;return;}
   const actor=getUnit(fx.actorId);if(!actor)return;
   const clip=BACH_DIEN_CLIPS[fx.kind];
   const sourceVfxDuration=Math.max(1,Number(clip?.durationMs)||Math.max(1,fx.recoveryEndMs-fx.releaseMs));
   // Skill 1 uses a dedicated short visual window. Ultimate keeps the shared
   // VFX clock. Gameplay impact/recovery markers remain unchanged.
-  const vfxDuration=fx.kind==='atkVfx'?Math.min(560,Math.max(1,fx.recoveryEndMs-fx.releaseMs)):combatVfxMs(sourceVfxDuration);
+  const vfxDuration=Math.max(1,fx.recoveryEndMs-fx.releaseMs);
   const vfxElapsed=Math.max(0,elapsed-fx.releaseMs);
   if(vfxElapsed>=vfxDuration){bachDienFx=null;return;}
   const target=getUnit(fx.targetId),sourceElapsed=(vfxElapsed/vfxDuration)*sourceVfxDuration,frame=bachDienFrame(fx.kind,sourceElapsed,false),p=Math.max(0,Math.min(1,vfxElapsed/vfxDuration));
@@ -9039,43 +9056,28 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     const dinhLoiCastMoveMs=Math.min(380,TIMING.approach);
     if(usesLucAnh){
       if(!await __hvSkillMovement.approach(actor,action,target,battleId))return;
-      if(action==="basic"){
-        const basicLabel=isVersionedBasic(actor,action)?"Basic":"Đánh thường";
-        setStatus(`${actor.name} phóng ảnh đăng tại điểm thi triển`);dom.phaseLabel.textContent=`${basicLabel} • Tụ ảnh`;setUnitState(actor,"attack",lucAnhDelayMs(LUC_ANH_META.attack.frames*LUC_ANH_META.attack.ms));void __hvScheduleAuthoredSfx(actor,action,performance.now()+460,"release:first-projectile",phase1ActionId,__hvActionAssets?.signal||null,"onset");
-        if(!await sleepVisualMilliseconds(460,battleId))return;startLucAnhFx("basicProjectile",actor,target,470);dom.phaseLabel.textContent=`${basicLabel} • Ảnh bay`;
-        if(!await sleepVisualMilliseconds(470,battleId))return;startLucAnhFx("basicImpact",actor,target,420);dom.phaseLabel.textContent="Va chạm • Ảnh đăng";
-      }else if(action==="skill"){
-        setStatus(`${actor.name} xoay Đèn Kéo Quân`);dom.phaseLabel.textContent="Kỹ năng 1 • Kéo đèn";setUnitState(actor,"skill1",lucAnhDelayMs(LUC_ANH_META.skill1.frames*LUC_ANH_META.skill1.ms));void __hvScheduleAuthoredSfx(actor,action,performance.now()+520,"release:first-vfx",phase1ActionId,__hvActionAssets?.signal||null,"onset");
-        if(!await sleepVisualMilliseconds(520,battleId))return;startLucAnhFx("skill1Vfx",actor,null,980);dom.phaseLabel.textContent="Kỹ năng 1 • Sáu hình nhân nhập vị";
-        if(!await sleepVisualMilliseconds(390,battleId))return;
-      }else{
-        setStatus(`${actor.name} khai Độc Vân Phủ Thế`);dom.phaseLabel.textContent="Tuyệt kỹ • Đèn xoay cực đại";window.__playLucAnhUltimateVoiceGuaranteed?.();
-        if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_ANH_SPATIAL.timing.ultimate.voiceLead),battleId))return;setUnitState(actor,"ultimate",lucAnhDelayMs(LUC_ANH_META.ultimate.frames*LUC_ANH_META.ultimate.ms));
-        void __hvScheduleAuthoredSfx(actor,action,performance.now()+lucAnhDelayMs(LUC_ANH_SPATIAL.timing.basic.projectileTravel),"release:first-vfx",phase1ActionId,__hvActionAssets?.signal||null,"onset");
-        if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_ANH_SPATIAL.timing.basic.projectileTravel),battleId))return;startLucAnhFx("ultimateVfx",actor,null,LUC_ANH_SPATIAL.timing.ultimate.vfxDuration);dom.phaseLabel.textContent="Tuyệt kỹ • Độc vân phủ toàn trận";
-        if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_ANH_SPATIAL.timing.ultimate.impactHold),battleId))return;
-      }
+      if(action==='ultimate'){setStatus(actor.name+' khai Độc Vân Phủ Thế');window.__playLucAnhUltimateVoiceGuaranteed?.();if(!await sleep(LUC_ANH_SPATIAL.timing.ultimate.voiceLead,battleId))return;}
+      const lead=action==='basic'?460:action==='skill'?520:LUC_ANH_SPATIAL.timing.basic.projectileTravel;
+      const source=action==='basic'?890:action==='skill'?980:LUC_ANH_SPATIAL.timing.ultimate.vfxDuration;
+      const contact=action==='basic'?470:action==='skill'?390:LUC_ANH_SPATIAL.timing.ultimate.impactHold;
+      const item=beginLegacyFixedVfx(actor,'luc-anh',action,lead,source);
+      setUnitState(actor,action==='basic'?'attack':action==='skill'?'skill1':'ultimate',lead+source);
+      void __hvScheduleAuthoredSfx(actor,action,item.started+vfxClockWall(item.clock,lead),'release:first-vfx',phase1ActionId,__hvActionAssets?.signal||null,'onset');
+      if(!await waitLegacyFixedVfx(item,lead,battleId))return;
+      startLucAnhFx(action==='basic'?'basicProjectile':action==='skill'?'skill1Vfx':'ultimateVfx',actor,action==='basic'?target:null,legacyFixedDuration(item,action==='basic'?contact:source));
+      if(!await waitLegacyFixedVfx(item,lead+contact,battleId))return;
+      if(action==='basic')startLucAnhFx('basicImpact',actor,target,legacyFixedDuration(item,source-contact));
     } else if(usesDinhLoi){
-      actor.x=actor.baseX;actor.y=actor.baseY;
-      if(action==="basic"){
-        const releasePoint=referenceCombatAnchor(actor,target,action);
-        setStatus(`${actor.name} tiến lên tuyến phát kích`);dom.phaseLabel.textContent="Đánh thường • Vào tuyến";setUnitState(actor,"run",TIMING.approach);
-        if(!await tweenUnit(actor,releasePoint.x,releasePoint.y,TIMING.approach,battleId))return;
-        setStatus(`${actor.name} gióng Khiên Đồng Trấn Kích`);dom.phaseLabel.textContent="Đánh thường • Gióng khiên";setUnitState(actor,"attack",DINH_LOI_ACTION_MS);void __hvScheduleAuthoredSfx(actor,action,performance.now()+1550,"release:first-projectile",phase1ActionId,__hvActionAssets?.signal||null,"onset");
-        if(!await sleepVisualMilliseconds(1550,battleId))return;
-        startDinhLoiFx("basicProjectile",actor,target,650);dom.phaseLabel.textContent="Đánh thường • Hồi văn bay";
-        if(!await sleepVisualMilliseconds(combatVfxMs(650),battleId))return;
-        startDinhLoiFx("basicImpact",actor,target,800);dom.phaseLabel.textContent="Va chạm • Trấn kích";
-      }else{
-        const castPoint=referenceCombatAnchor(actor,target,action);
-        setStatus(`${actor.name} tiến vào tuyến lôi trận`);dom.phaseLabel.textContent="Tuyệt kỹ • Vào tuyến";setUnitState(actor,"run",dinhLoiCastMoveMs);
-        if(!await tweenUnit(actor,castPoint.x,castPoint.y,dinhLoiCastMoveMs,battleId))return;
-        setStatus(`${actor.name} gióng Đông Sơn Lôi Trận`);dom.phaseLabel.textContent="Tuyệt kỹ • Gióng trống";setUnitState(actor,"ultimate",DINH_LOI_ACTION_MS);void __hvScheduleAuthoredSfx(actor,action,performance.now()+1250,"release:first-vfx",phase1ActionId,__hvActionAssets?.signal||null,"onset");
-        if(!await sleepVisualMilliseconds(1250,battleId))return;
-        startDinhLoiFx("ultimateVfx",actor,null,1900);dom.phaseLabel.textContent="Tuyệt kỹ • Lôi trận phủ sân";
-        if(!await sleepVisualMilliseconds(combatVfxMs(1900),battleId))return;
-        startDinhLoiFx("ultimateImpact",actor,null,850);dom.phaseLabel.textContent="Va chạm • Đông Sơn chấn trận";
-      }
+      const destination=referenceCombatAnchor(actor,target,action),move=action==='basic'?TIMING.approach:dinhLoiCastMoveMs;
+      setUnitState(actor,'run',move);if(!await tweenUnit(actor,destination.x,destination.y,move,battleId))return;
+      const lead=action==='basic'?1550:1250,contact=action==='basic'?650:1900,tail=action==='basic'?800:850;
+      const item=beginLegacyFixedVfx(actor,'dinh-loi',action,lead,contact+tail);
+      setUnitState(actor,action==='basic'?'attack':'ultimate',DINH_LOI_ACTION_MS);
+      void __hvScheduleAuthoredSfx(actor,action,item.started+vfxClockWall(item.clock,lead),'release:first-vfx',phase1ActionId,__hvActionAssets?.signal||null,'onset');
+      if(!await waitLegacyFixedVfx(item,lead,battleId))return;
+      startDinhLoiFx(action==='basic'?'basicProjectile':'ultimateVfx',actor,action==='basic'?target:null,legacyFixedDuration(item,contact));
+      if(!await waitLegacyFixedVfx(item,lead+contact,battleId))return;
+      startDinhLoiFx(action==='basic'?'basicImpact':'ultimateImpact',actor,action==='basic'?target:null,legacyFixedDuration(item,tail));
     } else if (usesBachDien) {
       if(!await __hvSkillMovement.approach(actor,action,target,battleId))return;
       const bachAction=beginBachDienAction(actor,action,target,battleId,phase1ActionId);
@@ -9188,8 +9190,8 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       dom.phaseLabel.textContent = action === "ultimate" ? "Tuyệt kỹ • Xuất chiêu" : "Xuất chiêu";
       queueChargeEffect(actor, action);
       queueWeaponAnticipation(actor, action);
-      playActionSound(actor, action);
       if (!await sleep(TIMING.windup, battleId)) return;
+      playActionSound(actor, action);
       actor.stateStarted = performance.now();
       actor.stateDuration = phase.duration;
       if (!await launchWeaponEffect(actor, target || actor, action, battleId)) return;
@@ -9277,7 +9279,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     rememberSlotTarget(actor,target); actor.slotComboReady=false;
     updateTeamCounters();
     updateActorHud(actor);
-    const hitStop = usesLinhDong || usesBachDien ? 0 : (REDUCED_MOTION ? 0 : (action === "ultimate" ? 150 : action === "skill" ? 90 : 55));
+    const hitStop = usesLinhDong || usesBachDien || usesDinhLoi || usesLucAnh || usesThayMoAuthored ? 0 : (REDUCED_MOTION ? 0 : (action === "ultimate" ? 150 : action === "skill" ? 90 : 55));
     if (!await (actor._commonVfxPhase ? sleepVisualMilliseconds(actor._commonVfxPhase.hitStop, battleId) : sleep(hitStop, battleId))) return;
     if(usesOngPhoUltimate){
       // v3.16.8: main sweep/knockdown resolve at frame 45; pursuit damage is staged on
@@ -9325,8 +9327,10 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
           if(!await sleepVisualMilliseconds(Math.max(0,totalAttackVisualMs-returnAtMs-basicReturnMs),battleId))return;
         }
       }
+    } else if (usesLucAnh) {
+      const item=actor._legacyFixedVfx;if(item&&!await waitLegacyFixedVfx(item,item.lead+item.sourceDuration,battleId))return;delete actor._legacyFixedVfx;
     } else if (usesDinhLoi) {
-      if(!await sleepVisualMilliseconds(action==="ultimate"?760:920,battleId))return;
+      const item=actor._legacyFixedVfx;if(item&&!await waitLegacyFixedVfx(item,item.lead+item.sourceDuration,battleId))return;delete actor._legacyFixedVfx;
       if(actor.hp>0){dom.phaseLabel.textContent="Thu thế";const moved=Math.abs(actor.x-origin.x)>1||Math.abs(actor.y-origin.y)>1;if(moved){setUnitState(actor,"run",520);if(!await tweenUnit(actor,origin.x,origin.y,520,battleId))return;}actor.x=origin.x;actor.y=origin.y;setUnitState(actor,"idle",800);}
     } else if (usesThayMoAuthored) {
       const thayMoAction=actor._thayMoAuthoredAction;
