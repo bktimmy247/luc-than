@@ -2734,3 +2734,38 @@ still needs the campaign-scene embed relocation.
   generator moves or its ordering is redesigned.
 - ky-van-runtime-v1 (roster): its battle-side is unblocked but the host/router needs the campaign-scene
   relocation first (temp-merge router runs on bare source, campaign scene must move in the same slice).
+
+
+## S6 K2 roster-registration investigation (2026-12-09, branch s6/k2-roster-reg @ 48784160) - 0 folds, all 5 KEEP-IN-CHAIN with measured reasons
+
+Task: fold K2 `co-nuong-main-integration` / `be-an-integration` / `authored-hero-install` /
+`hero-doctor` / `hero-rarity-stars-v1` (chain 767/774/777/778/800) plus identify the campaign-scene
+host blocker for the roster heroes. Full evidence: `C:\lt\s6-core-gate\roster-blockers.md`.
+
+- **No fold landed: the whole K2 cluster is strictly downstream of the four K1 roster heroes**
+  (ky-van 723 -> tieu-phong 725 -> tich-dao 728 -> hong-thuong 729), which this package was told not
+  to touch. Measured proofs (owner patch functions run against source):
+  `co-nuong` patch turns the roster tail `"linh_dong","bach_dien"]` count 3 -> 2 and ky-van throws
+  `Ky Van roster owners changed` (needs exactly 3); `be-an`'s roster append is a silent global regex
+  on `[... ,"hong_thuong"(,"co_nuong")?]` (0 matches before hong-thuong runs -> be_an missing from the
+  3 arrays -> hero-doctor dist gate fails); `authored-hero-install` throws
+  `AUTHORED_HERO_ROSTER_ARRAYS 0` (needs >=3 arrays ending `"be_an"`, produced by be-an at 774) and
+  derives 58 hero descriptors from `assets/characters/*/hero.json` at build time (hybrid, not a static
+  literal); `hero-doctor` emits no bytes (validator, `HERO DOCTOR FAIL` gate) -> KEEP; `hero-rarity-stars`
+  rewrites the `const heroes={}; ...stars:1};` + migrateSave lines that authored-hero-install (777)
+  uses as exact `once()` anchors (anchor count drops to 0 after patching) -> KEEP until authored-hero folds.
+- **Roster host blocker resolved as "no relocation needed".** `preparationSpriteFor` / `frameAt` /
+  `preparationIdlePacks` / `farmAttackSpecs` / `runSpecs` / `sampleCampaignFarm` / `sceneState` live
+  ONLY in `src/ui/folded/afk-chest-runtime-v1-body.html` (embedded by afk-chest-runtime-v1, installed
+  at body chain ~158); source index.html has 0 occurrences. No remaining chain script relocates it:
+  the remaining scene editors are campaign-mobile-atlas (607, sceneState/tick), campaign-preparation-idle
+  (611, rewrites the pack DECLARATIONS + generates atlas pages), the four roster heroes, be-an (774),
+  authored-hero-install (777) and campaign-farm-attack-specs (795). Running the owners' own functions
+  against source+fragment succeeds serially for all four heroes (host +7056/+7315/+7320/+7984,
+  battle +16844/+18790/+30331/+34204) -> the fragment file IS the patch site; hero scene assigns must be
+  inserted immediately before the two function anchors (after roster-enemies' existing Object.assign),
+  and each hero's `</head>` detail-layout style must ship as a chain-position fragment (later
+  authored-hero head style must still land after it). Prefetch/summon-showcase (764) reads
+  `Object.assign(preparationIdlePacks,...)` additions -> byte gate is the authority when be-an/authored-hero
+  are baked into the fragment earlier than in main.
+- Tree left clean (probes under C:\lt\s6-core-gate\rb-*.mjs, read-only); branch pushed with this doc only.
