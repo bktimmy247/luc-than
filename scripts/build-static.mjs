@@ -56,7 +56,11 @@ buildOngPhoPngRecovery(out);
 // TKT-0161: HonVietCore single-source. Keep FIRST among battle.html patches —
 // it verifies the inline core equals src/domain/combat/hon-viet-core.mjs and
 // stamps the block id. Do not edit rules inside battle.html; edit the module.
-await import('./skill-atlas-runtime-v1.mjs');
+// S6-P4: skill-atlas-runtime-v1 folded. __HV_SKILL_ATLAS_V1 manifest block
+// (luc-anh basic/skill1/ultimate from assets/characters/luc-anh/*/skill.json) and the
+// Luc Anh castAnchor/hitAnchor/basic/skill1/ultimate timing constants are pre-applied
+// verbatim to source battle.html. Owner KEPT UNCHANGED + unimported (no test readers).
+// Drift rule: assets/characters/luc-anh skill manifests change -> re-fold same commit.
 // S6-coupled: combat-domain-3q-adapter-v1 output pre-applied to source battle.html +
 // index.html (probe-verified byte-exact). Owner file KEPT unimported: five tests
 // read/execute its source. Do not delete it.
@@ -581,9 +585,13 @@ await installCampaignMobileAtlases(root);
 const { installCampaignPreparationIdle } = await import('./campaign-preparation-idle-v1.mjs');
 await installCampaignPreparationIdle(root);
 
-// Repair campaign image ownership after all late host patch owners.
-const { installCampaignResourceLifecycle } = await import('./campaign-resource-lifecycle-v1.mjs');
-installCampaignResourceLifecycle(root);
+// S6-P4: campaign-resource-lifecycle-v1 folded. patchCampaignResourceLifecycle output
+// (campaignPackFor rewrite, sceneImageOwner begin/end frame wrap, redundant farm attack
+// preload removed) is pre-applied verbatim to the afk-chest body fragment
+// src/ui/folded/afk-chest-runtime-v1-body.html, installed earlier in this chain; this step retired.
+// Owner file KEPT UNCHANGED + unimported (campaign-image-lifecycle / campaign-six-hero-starvation /
+// preparation-cold-load tests read/import it).
+// Drift rule: src/ui/campaign-resource-lifecycle.mjs change -> refresh the fragment same commit.
 
 // P0 iOS entry: battle state must start even when AudioContext fails.
 
