@@ -4129,6 +4129,7 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
   // v3.13: authored status icon art generated for the Hồn Việt combat HUD.
   // Keep one persistent Image per icon so canvas markers never flash back to procedural dots.
   const STATUS_ICON_SOURCES = Object.freeze({
+    hoaAn: "assets/ui/status/hoa-an.svg",
     spiritMark: "assets/ui/status/spirit-mark.svg",
     stealth: "assets/ui/status/stealth.svg",
     anhDan: "assets/ui/status/anh-dan.svg",
@@ -4753,7 +4754,7 @@ let splusEngine = null;
 let splusPresentation = null;
 let splusSkillUI=null;
 let splusRuntimeDisabled=false;
-function splusReset(){cancelTieuPhongActions();
+function splusReset(){cancelTichDaoActions();cancelTieuPhongActions();
   cancelKyVanActions();
   for(const info of coNuongActive)info.abort.abort();coNuongActive.clear();
   coNuongImpacts.length=0;coNuongMotion.clear();
@@ -4788,7 +4789,7 @@ function splusSkillBar(){
   if(!strip){strip=document.createElement('div');strip.id='splus-battle-skills';strip.className='splus-skill-strip';host.prepend(strip);}
   if(actor&&strip.dataset.actorId!==actor.id){
     strip.dataset.actorId=actor.id;
-    const slots=isTieuPhong(actor)||isKyVan(actor)||typeof isLinhDong==='function'&&isLinhDong(actor)?['passive','ultimate']:['passive','skill','ultimate'];
+    const slots=isTichDao(actor)||isTieuPhong(actor)||isKyVan(actor)||typeof isLinhDong==='function'&&isLinhDong(actor)?['passive','ultimate']:['passive','skill','ultimate'];
     strip.replaceChildren(...slots.map(slot=>splusSkillUI.button(actor.sourceId,slot,splusSkillOptions(actor))).filter(Boolean));
   }
   splusSkillUI.refresh();return true;
@@ -4833,11 +4834,14 @@ function splusHeroConfig(raw, index) {
   if(raw&&/^(?:co_nuong|co-nuong)$/i.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_co_nuong'};
   if(raw&&/^(?:ky_van|ky-van)$/i.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_ky_van'};
   if(raw&&/^(?:tieu_phong|tieu-phong)$/.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_tieu_phong'};
+  if(raw&&/^(?:tich_dao|tich-dao)$/.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_tich_dao'};
   const h=normalizeConfiguredHero(raw,index),kit=globalThis.SPLUS42.catalog.find(c=>c.id===h.sourceId);
   if(!kit)return h;
   return {...h,name:kit.name,title:kit.elementName,initial:String(kit.number),archetype:kit.role,roleClass:kit.role,kitVersion:'splus42-v2',skillKit:null,passive:kit.passive.description,passiveIds:[kit.passive.id],basicId:kit.actions.basic.id,basicName:kit.actions.basic.name,basicDetail:kit.actions.basic.description,basicKind:'damage',skillName:kit.actions.skill.name,skillDetail:kit.actions.skill.description,skillKind:['healer','support'].includes(kit.role)?'heal':'damage',ultimateId:kit.actions.ultimate.id,ultimateName:kit.actions.ultimate.name,ultimateDetail:kit.actions.ultimate.description,ultimateKind:'aoe',visualId:kit.id,visualSource:kit.key==='linh_dong'?'linh-dong-authored':kit.key==='bach_dien'?'bach-dien-authored':kit.key==='co_nuong'?'co-nuong-authored':'splus-pending-art'};
 }
 function splusEvent(event) {
+  if(event.type==='damage'){const u=getUnit(event.targetId);if(isTichDao(u)&&u.hp>0&&!u._tichDaoAction){setUnitState(u,'hurt',TICH_DAO_META.clips.hit.durationMs);tichDaoImage('hit');}}
+  if(event.type==='death'){const u=getUnit(event.targetId);if(isTichDao(u))tichDaoImage('fall-die');}
   if(event.type==='damage'){const u=getUnit(event.targetId);if(isTieuPhong(u)&&u.hp>0&&!u._tieuPhongAction){setUnitState(u,'hurt',TIEU_PHONG_META.clips.hit.durationMs);tieuPhongImage('hit');}}
   if(event.type==='death'){const u=getUnit(event.targetId);if(isTieuPhong(u))tieuPhongImage('fall-die');}
   if(event.type==='damage'){const u=getUnit(event.targetId);if(isKyVan(u)&&u.hp>0){setUnitState(u,'hurt',KY_VAN_META.clips.hit.durationMs);kyVanImage('hit');}}
@@ -5311,6 +5315,259 @@ async function resolveTieuPhongCast(e,info,actor,action,target,battleId){
 
 
 
+/* HV_TICH_DAO_V1 */
+const TICH_DAO_META={"schema":"authored-hero-assets/v1","assetRevision":"kiemthe-sixstate-20261127-192239-uniform","source":"kiemthe-animation-packager 20261127-192239 (--framing uniform, validate_package PASS)","clips":{"idle":{"frames":30,"cols":8,"cellW":240,"cellH":220,"durationMs":2750,"pageFrames":30,"pages":[{"file":"idle-0-fb32721c.webp","frames":30,"cols":8,"rows":4,"atlasWidth":1920,"atlasHeight":880}],"budgetScale":0.5,"sourceState":"idle","frameDurationsMs":[83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,41.666],"pivot":120,"foot":199.7,"body":200,"file":"idle-0-fb32721c.webp"},"run":{"frames":18,"cols":6,"cellW":240,"cellH":220,"durationMs":4032,"pageFrames":18,"pages":[{"file":"run-0-c020aff0.webp","frames":18,"cols":6,"rows":3,"atlasWidth":1440,"atlasHeight":660}],"budgetScale":0.5,"sourceState":"run","frameDurationsMs":[224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224],"pivot":120,"foot":199.7,"body":200,"content":{"frameHeightPx":412,"scale":1.03,"normalizedHeightPx":424},"file":"run-0-c020aff0.webp"},"basic":{"frames":18,"cols":4,"cellW":456,"cellH":220,"durationMs":750,"pageFrames":18,"pages":[{"file":"basic-0-20f8c169.webp","frames":18,"cols":4,"rows":5,"atlasWidth":1824,"atlasHeight":1100}],"budgetScale":0.5,"sourceState":"atk","frameDurationsMs":[41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.661],"pivot":228,"foot":199.7,"body":200,"releaseMs":300,"impactMs":300,"content":{"frameHeightPx":350,"scale":1.21,"normalizedHeightPx":424},"file":"basic-0-20f8c169.webp"},"ultimate":{"frames":18,"cols":4,"cellW":464,"cellH":220,"durationMs":3693.333,"pageFrames":18,"pages":[{"file":"ultimate-0-6a532818.webp","frames":18,"cols":4,"rows":5,"atlasWidth":1856,"atlasHeight":1100}],"budgetScale":0.5,"sourceState":"ultimate","frameDurationsMs":[189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63],"pivot":232,"foot":199.7,"body":200,"releaseMs":775,"impactMs":775,"strikeMs":[775,1441.667,2330],"content":{"frameHeightPx":328,"scale":1.29,"normalizedHeightPx":423},"file":"ultimate-0-6a532818.webp"},"hit":{"frames":18,"cols":6,"cellW":240,"cellH":220,"durationMs":4032,"pageFrames":18,"pages":[{"file":"hit-0-0644ba58.webp","frames":18,"cols":6,"rows":3,"atlasWidth":1440,"atlasHeight":660}],"budgetScale":0.5,"sourceState":"hit","frameDurationsMs":[224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224],"pivot":120,"foot":199.7,"body":200,"content":{"frameHeightPx":424,"scale":1,"normalizedHeightPx":424},"file":"hit-0-0644ba58.webp"},"fall-die":{"frames":18,"cols":6,"cellW":240,"cellH":220,"durationMs":4032,"pageFrames":18,"pages":[{"file":"fall-die-0-3fc70e79.webp","frames":18,"cols":6,"rows":3,"atlasWidth":1440,"atlasHeight":660}],"budgetScale":0.5,"sourceState":"fall-die","frameDurationsMs":[224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224],"pivot":120,"foot":199.7,"body":200,"content":{"frameHeightPx":354,"scale":1.19,"normalizedHeightPx":421},"file":"fall-die-0-3fc70e79.webp"},"idle-authored-0":{"file":"idle-a0-a0329fd8.webp","cols":3,"rows":3,"frames":9,"cellW":480,"cellH":440,"durationMs":833.334,"frameDurationsMs":[83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334],"content":{"frameHeightPx":423,"scale":1}},"idle-authored-1":{"file":"idle-a1-faf7ae18.webp","cols":3,"rows":3,"frames":9,"cellW":480,"cellH":440,"durationMs":833.333,"frameDurationsMs":[83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333],"content":{"frameHeightPx":423,"scale":1}},"idle-authored-2":{"file":"idle-a2-4ba6b4bd.webp","cols":3,"rows":3,"frames":9,"cellW":480,"cellH":440,"durationMs":875,"frameDurationsMs":[125,83.333,83.334,83.333,125,83.333,83.334,83.333,125],"content":{"frameHeightPx":423,"scale":1}},"idle-authored-3":{"file":"idle-a3-79f5d40c.webp","cols":3,"rows":1,"frames":3,"cellW":480,"cellH":440,"durationMs":208.333,"frameDurationsMs":[83.333,83.334,41.666],"content":{"frameHeightPx":423,"scale":1}},"standing":{"file":"standing-8d184f4c.webp","cols":1,"frames":1,"cellW":480,"cellH":440,"durationMs":1000,"frameDurationsMs":[1000],"blendMode":"source-over"}},"budget":{"reason":"iOS battle working set: idle page <= 8 MiB, any page <= 12 MiB (hero:doctor)","date":"2026-11-27"},"detail":{"file":"detail-a1213647.webp","frames":30,"cols":8,"cellW":480,"cellH":440,"durationMs":2750,"atlasWidth":3840,"atlasHeight":1760,"note":"hero-detail screen only (full resolution); battle uses clips.idle"},"vfx":{"provenance":{"source":"Owner-approved Cổ Mộ shortlist, 2026-10-15; tich-dao-vfx-sfx-v1 previews","blendMode":"screen; original alpha retained"},"clips":{"vanish":{"file":"vortex.webp","frames":15,"cols":5,"rows":3,"cellW":350,"cellH":307,"blendMode":"screen","sourceCode":"jgm_120_ftw_c","fps":42.857142857142854,"display":{"heightPx":300,"headAnchor":1},"sha256":"265ce6eaa00058af05c080aa8835c88040d263b5a613a44ffab1157bde474222"},"appear":{"file":"flower.webp","frames":15,"cols":5,"rows":3,"cellW":287,"cellH":205,"blendMode":"screen","sourceCode":"jgm_30_hxc_c","fps":33.333333333333336,"display":{"heightPx":300,"headAnchor":1,"anchor":"waist"},"sha256":"4093c58267c68ceffba9e2b069ed17bf70daa2ab0434b6c7d9286d992dfeca13"},"rain":{"file":"rain.webp","frames":15,"cols":5,"rows":3,"cellW":384,"cellH":386,"blendMode":"screen","sourceCode":"zgm_110_qzzh_c","fps":25,"display":{"heightPx":300,"headAnchor":1},"sha256":"5901b4630e032759c1f84ff7d903738c14b47a623caccae10f1c099d592ed897"},"mist":{"file":"mist.webp","frames":15,"cols":5,"rows":3,"cellW":384,"cellH":386,"blendMode":"screen","fps":3.75,"display":{"heightPx":386,"headAnchor":0.78},"sha256":"902ccdcd794b817faf1aa1edb17109b683e6093dfd0dfc189e146dbd23e09ede","sourceCode":"ho-nuong-clip-1"}}},"idleVisual":{"schema":"honviet.authored-idle/v1","sourcePack":"detail-a1213647.webp — kiemthe-animation-packager 20261127-192239, Hồ Nương labeled idle","sourcePackSha256":"a12136471f6ee6040a5d7953111e5e94abd8bdb853f289efe5bb73f3ce978e4f","frames":30,"durationMs":2750,"frameDurationsMs":[83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,41.666],"pageFrames":9,"pages":4,"cols":3,"cellW":480,"cellH":440,"pivot":"bottom-center","contentOffset":[0,17],"contentSize":[480,423],"avatar":"avatar-cadfac9c.webp","avatarFrame":0,"fitPolicy":"one uniform scale of the shared content box into the 480x440 cell, centred horizontally, foot on the cell bottom (440)","runtimeArtifactSha256":{"standing-8d184f4c.webp":"8d184f4c6a047a9299973a8eb1003bda201461466053d523b378626993af859e","avatar-cadfac9c.webp":"cadfac9ca1da80903997bc3ca02eadc9fcebef7d3e9b767bf8f8e0b65cfa5d2c","idle-a0-a0329fd8.webp":"a0329fd84d4e0ec63b7a1fb858623933f80a6016148df36bece7e00ab8a7a927","idle-a1-faf7ae18.webp":"faf7ae1869b9e563cac78b51773ca565be459653cedae77a7fa7969f6290fa01","idle-a2-4ba6b4bd.webp":"4ba6b4bd09e8e9a123e269b271f5be1bcde9174ee71c3572452b21fce834223b","idle-a3-79f5d40c.webp":"79f5d40cc5c8cc3c8a5eef1002ddc3ee3a43e5e43665bc6e2ff25eb279008ece","run-0-c020aff0.webp":"c020aff0e47293b88d947c0ac5f7a505ad4b2a35c4ee0ae3ef361f21c30e7536","fall-die-0-3fc70e79.webp":"3fc70e79fc88c68b67e9733b8153844571412a49691f11d0f855b5cfa93b46c7"},"avatarFileSha256":"cadfac9ca1da80903997bc3ca02eadc9fcebef7d3e9b767bf8f8e0b65cfa5d2c","files":["idle-a0-a0329fd8.webp","idle-a1-faf7ae18.webp","idle-a2-4ba6b4bd.webp","idle-a3-79f5d40c.webp"]},"idle":{"frames":30,"cols":8,"cellW":240,"cellH":220,"durationMs":2750,"pageFrames":30,"pages":[{"file":"idle-0-fb32721c.webp","frames":30,"cols":8,"rows":4,"atlasWidth":1920,"atlasHeight":880}],"budgetScale":0.5,"sourceState":"idle","frameDurationsMs":[83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,41.666],"pivot":120,"foot":199.7,"body":200},"basicTimeline":{"revision":"2026-12-01: owner report - the basic kept the whole 18-cell source atk clip at 224ms/frame (4032ms), so after the hit had already landed Hồ Nương still floated/leapt forward for ~0.7s (dash-out cells 2-4 + ghost afterimage cell 7) and then stood around for another 2.2s. Trim keeps only the authored windup pair (0-1), the strike pair (5-6, the same cells the ultimate calls reappear/strike-1) and the finish trio (8-10). Dropped cells are not repainted and no new pose is invented; release and impact both land on cell 6, the slash flash. Same 150ms cast beat as the shortened ultimate so both attacks read at one rhythm.","sourceCells":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"droppedCells":[2,3,4,7,11,12,13,14,15,16,17],"phases":[{"id":"phase-01-windup","label":"Wind-up (same 150ms cast beat as the ultimate)","startMs":0,"endMs":150,"cells":[0,1],"visible":true},{"id":"phase-02-strike","label":"Blink strike - dash blur into the slash flash (cell 6 = hit cue)","startMs":150,"endMs":450,"cells":[5,6],"visible":true},{"id":"phase-03-finish","label":"Follow-through next to the target","startMs":450,"endMs":750,"cells":[8,9,10],"visible":true}],"returnMs":600},"ultimateTimeline":{"sourceFps":24,"sourceFrameCount":96,"sourceDurationSeconds":4,"boundaryConvention":"sourceFrameStart inclusive, sourceFrameEndInclusive inclusive, endPtsSecondsExclusive is next frame boundary","revision":"2026-11-30: owner report said the ultimate 'does not really play' - the first jump (old windup, 458ms of an idle-like stand) was redundant padding, and the final strike came too late after the body-spin to land as one beat. Windup cut to 150ms (just enough to read as a cast, not a second idle), the settle/body-spin (phase-07) cut from 458ms to 180ms so the final-strike cell (14) follows the spin (cell 13) immediately, and every later phase boundary shifts left by the same amount so strike timings and recovery keep their original durations.","phases":[{"id":"phase-01-windup","label":"Wind-up / cast (shortened; no second idle-like jump)","startMs":0,"endMs":150,"sourceFrames":[0,10],"visible":true,"cells":[0,1]},{"id":"phase-02-dash-out","label":"Dash-out / afterimage","startMs":150,"endMs":691.667,"sourceFrames":[11,23],"visible":true,"cells":[2,3,4]},{"id":"phase-03-vanish-gap-1","label":"Vanish gap 1","startMs":691.667,"endMs":775,"sourceFrames":[24,25],"visible":false,"cells":[]},{"id":"phase-04-reappear-strike-1","label":"Reappear / strike 1","startMs":775,"endMs":1191.667,"sourceFrames":[26,35],"visible":true,"cells":[5,6]},{"id":"phase-05-vanish-gap-2","label":"Vanish gap 2","startMs":1191.667,"endMs":1441.667,"sourceFrames":[36,41],"visible":false,"cells":[]},{"id":"phase-06-reappear-combo","label":"Reappear / combo","startMs":1441.667,"endMs":2150,"sourceFrames":[42,58],"visible":true,"cells":[8,9,10]},{"id":"phase-07-settle","label":"Settle / body-spin (shortened so the final strike follows immediately)","startMs":2150,"endMs":2330,"sourceFrames":[59,69],"visible":true,"cells":[11,12,13]},{"id":"phase-08-final-strike","label":"Final strike","startMs":2330,"endMs":2705,"sourceFrames":[70,78],"visible":true,"cells":[14]},{"id":"phase-09-recovery","label":"Recovery (extended 280ms, 30/11 owner: 2nd rain wave was being cut off on the clip's last frame)","startMs":2705,"endMs":3693.333,"sourceFrames":[79,95],"visible":true,"cells":[15,16,17]}]},"sfx":{"blink":{"file":"blink.wav","audio":"assets/audio/sfx/tich-dao/blink.wav","sha256":"123831684e78ce012d07152955c8a55d5c7045b937d0d5027adfb21a3a7cdff4"},"slash":{"file":"slash.wav","audio":"assets/audio/sfx/tich-dao/slash.wav","sha256":"178202d5dff8b8168103721d857b09c2f87c2ae6089c356cf915c8e69c2aaa79"},"sword-rain":{"file":"sword-rain.wav","audio":"assets/audio/sfx/tich-dao/sword-rain.wav","sha256":"fef3a3be15236fec02cb5bcebea683a39292dc43d9bfca850db0eb6599d4ccec"},"execute-impact":{"file":"execute-impact.wav","audio":"assets/audio/sfx/tich-dao/execute-impact.wav","sha256":"e7d3430c85612f9877246dd76da967c9bdc10d0cbf6f77cfda719d081e0e1ef6"}}};
+// Injected in the production battle closure. Uses its scheduler, cache and HUD owners.
+// The authored ultimate keeps its 4.0s nine-phase timeline; the two vanish phases hide
+// the whole body instead of holding a frame. The basic ATK plays the trimmed
+// basicTimeline (windup/strike/finish) so it reads at the same rhythm instead of
+// floating through the source clip's dash-out and afterimage cells.
+const TICH_DAO_BASE='assets/characters/tich-dao/';
+const tichDaoActive=new Set();
+// Register the authored extra in the existing manual skill dialog owner.
+if(globalThis.SPLUS42?.profiles){
+ const hero=globalThis.SPLUS42.catalog.find(h=>h.id==='hero_splus_tich_dao');
+ if(hero&&!globalThis.SPLUS42.profiles.profiles.some(h=>h.id===hero.id))globalThis.SPLUS42.profiles.profiles.push({...hero,skills:Object.fromEntries(['passive','ultimate'].map(slot=>{const skill=slot==='passive'?hero.passive:hero.actions[slot];return [slot,{...skill,slot,shortName:skill.name,effects:skill.effects||[],target:skill.target||'Bản thân'}];}))});
+}
+function isTichDao(u){return !!u&&[u.sourceId,u.sourceHeroId,u.id].some(x=>/^(?:hero_splus_)?tich[_-]dao$/i.test(String(x)));}
+function tichDaoClip(key){const c=TICH_DAO_META.clips[key],rows=c.rows??Math.ceil(c.frames/c.cols);return {...c,src:TICH_DAO_BASE+c.file,rows,decodedBytes:c.cols*c.cellW*rows*c.cellH*4};}
+function tichDaoImage(key,priority='visible'){return BACH_DIEN_LOADER.ensure(tichDaoClip(key),{scope:'battle',priority}).image;}
+function tichDaoPaint(ctx,u,key,frame){
+ return battlePaintCharacter(ctx,u,key,TICH_DAO_META.clips[key],tichDaoImage(key),frame);
+}
+function tichDaoElapsed(info){return Math.max(0,(performance.now()-info.startedAt)*info.speed);}
+function tichDaoFrame(durations,elapsed,loop){
+ const total=durations.reduce((a,b)=>a+b,0);let t=loop?elapsed%total:Math.min(elapsed,total-.001);
+ for(let i=0;i<durations.length;i++){t-=durations[i];if(t<0)return i;}return durations.length-1;
+}
+function tichDaoFallDuration(){return 900/Math.max(1,Math.min(3,Number(state.speed)||1));}
+function tichDaoPhaseAt(elapsed){
+ for(const phase of TICH_DAO_META.ultimateTimeline.phases)if(elapsed>=phase.startMs&&elapsed<phase.endMs)return phase;
+ return null;
+}
+// Basic ATK trim (2026-12-01): the authored atk clip keeps the dash-out/afterimage cells the
+// ultimate needs, so a basic that plays all 18 cells floats/leaps forward after the hit landed.
+// The trim plays only the windup pair, the strike pair and the finish trio (runtime-meta.basicTimeline).
+function tichDaoBasicPhaseAt(elapsed){
+ const tl=TICH_DAO_META.basicTimeline;if(!tl)return null;
+ for(const phase of tl.phases)if(elapsed>=phase.startMs&&elapsed<phase.endMs)return phase;
+ return null;
+}
+// Sát thủ di chuyển: ẩn tại chỗ → hiện TRƯỚC MẶT địch hàng sau → chém → về nhà.
+function __tdSetSpot(info,spot){if(info)info.spot=spot;}
+function tichDaoSpotFor(actor,unitLike){
+ if(!actor||!unitLike)return null;
+ const dir=(actor.x!==undefined&&actor.x!==unitLike.x)?Math.sign(actor.x-unitLike.x):1;
+ return {x:unitLike.x+dir*70,y:unitLike.y+8};
+}
+function tichDaoBodyPos(u,elapsed,key){
+ const info=u._tichDaoAction;if(!info||!info.spot)return null;
+ const home={x:u.x,y:u.y},spot=info.spot,lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+ if(key==='ultimate'){
+  const phase=tichDaoPhaseAt(elapsed);if(!phase)return null;
+  const id=phase.id,pr=Math.max(0,Math.min(1,(elapsed-phase.startMs)/Math.max(1,phase.endMs-phase.startMs)));
+  if(id==='phase-02-dash-out')return lerp(home,spot,Math.min(1,pr*1.15));
+  if(id==='phase-04-reappear-strike-1'||id==='phase-06-reappear-combo'||id==='phase-08-final-strike'||id==='phase-07-settle')return spot;
+  if(id==='phase-09-recovery')return lerp(spot,home,pr);
+  return null; // windup + vanish gaps: đứng/ẩn tại nhà
+ }
+ if(key==='basic'){
+  const tl=TICH_DAO_META.basicTimeline;
+  if(!tl){const c=TICH_DAO_META.clips.basic,dur=c.durationMs||900,rel=c.releaseMs||300;
+   if(elapsed<rel-60)return null;
+   if(elapsed<dur-220)return spot;
+   return lerp(spot,home,(elapsed-(dur-220))/220);}
+  // Windup stands at home, the blink steps into the spot in one beat (the vanish/appear VFX
+  // covers it), the follow-through holds the spot, the last beat walks back home.
+  const strike=tl.phases[0].endMs,back=tl.returnMs??Math.max(strike,tl.phases[tl.phases.length-1].endMs-150);
+  if(elapsed<strike)return null;
+  if(elapsed>=back)return lerp(spot,home,Math.min(1,(elapsed-back)/Math.max(1,tl.phases[tl.phases.length-1].endMs-back)));
+  return lerp(home,spot,Math.min(1,(elapsed-strike)/90));
+ }
+ return null;
+}
+function drawTichDaoHero(ctx,u,time){
+ if(!isTichDao(u))return false;
+ const info=u._tichDaoAction,active=info&&info.battleId===state.battleId;
+ let key='idle',elapsed=time,loop=true,frame=0,nextPage=null,hidden=false;
+ if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*TICH_DAO_META.clips['fall-die'].durationMs/(u.defeatFallDuration||tichDaoFallDuration());loop=false;}
+ else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<TICH_DAO_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
+ else if(active){key=info.action;elapsed=tichDaoElapsed(info);if(info.rainDelay&&elapsed>=3150)elapsed-=Math.min(elapsed-3150,info.rainDelay);loop=false;}
+ else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
+ if(key==='idle'){
+  frame=tichDaoFrame(TICH_DAO_META.idleVisual.frameDurationsMs,elapsed,true);key='idle-authored-'+Math.floor(frame/TICH_DAO_META.idleVisual.pageFrames);frame%=TICH_DAO_META.idleVisual.pageFrames;
+  // Paint the visible page before admitting speculative work to the shared LRU.
+  nextPage='idle-authored-'+((Number(key.slice(14))+1)%TICH_DAO_META.idleVisual.pages);
+ }else if(key==='ultimate'&&active){
+  const phase=tichDaoPhaseAt(elapsed);
+  if(phase){
+   const cells=phase.cells,progress=(elapsed-phase.startMs)/Math.max(1,phase.endMs-phase.startMs);
+   frame=cells.length?cells[Math.min(cells.length-1,Math.floor(progress*cells.length))]:0;
+   hidden=!phase.visible;
+  }else hidden=true;
+ }else if(key==='basic'&&active&&TICH_DAO_META.basicTimeline){
+  const tl=TICH_DAO_META.basicTimeline,phase=tichDaoBasicPhaseAt(elapsed);
+  if(phase){const cells=phase.cells,progress=(elapsed-phase.startMs)/Math.max(1,phase.endMs-phase.startMs);frame=cells[Math.min(cells.length-1,Math.floor(progress*cells.length))];}
+  else frame=tl.phases[tl.phases.length-1].cells.slice(-1)[0];
+ }else frame=tichDaoFrame(TICH_DAO_META.clips[key].frameDurationsMs,elapsed,loop);
+ const bodyPos=tichDaoBodyPos(u,elapsed,key);
+ if(hidden){
+  // Vanish phases draw nothing: no frame, no standing fallback, and the
+  // shared visibility snapshot is left untouched so the body cannot leak.
+  // The HP bar keeps its authored anchor above the empty ground.
+  if(u.hp>0)drawUnitHud(ctx,u,time,1);
+  return true;
+ }
+ ctx.save();ctx.translate(bodyPos?bodyPos.x:u.x,bodyPos?bodyPos.y:u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
+ // Keep a canonical, unscaled body frame in the shared visibility owner.
+ // Idle pages share the 480x440 battle cell grid, so they use the same
+ // bottom-center registration as every other authored clip of this pack.
+ const paintBody=copy=>tichDaoPaint(copy,u,key,frame);
+ const drawn=__hvHeroVisibility.finish(ctx,'tich-dao',u,time,paintBody(ctx),paintBody);
+ ctx.restore();if(nextPage)tichDaoImage(nextPage,'prefetch');if(u.hp>0)drawUnitHud(ctx,u,time,1);return drawn;
+}
+async function beginTichDaoAction(actor,action,target,battleId,engine){
+ const normalized=action==='ultimate'?'ultimate':'basic';
+ // Snapshot x1/x2/x3 for the whole cast so animation and damage agree.
+ const speed=[1,2,3].reduce((a,b)=>Math.abs(b-state.speed)<Math.abs(a-state.speed)?b:a,1);
+ const info={actor,action:normalized,battleId,speed,target,startedAt:0,abort:new AbortController(),lease:null};tichDaoActive.add(info);
+ try{
+  if(!__hvIsSkipping()){
+   info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire([...[normalized,'standing'].map(tichDaoClip),...Object.keys(TICH_DAO_META.vfx.clips).map(tichDaoVfxClip)],{scope:'battle',owner:'tich-dao:'+actor.id,signal:info.abort.signal}),battleId);
+   if(__hvIsSkipping())info.abort.abort();
+  }
+  try{
+   const cues=(normalized==='ultimate'?['blink','slash','sword-rain','execute-impact']:['blink','slash']).map(key=>'tich-dao-'+key);
+   for(const cue of cues)await window.HonVietSfx?.prepare(cue,{signal:info.abort.signal});
+  }catch(error){}
+  if(battleId!==state.battleId){finishTichDaoAction(info);return null;}
+  // Resolve the visual destination before phase-02, without spending rage
+  // or resolving damage ahead of the shared impact marker.
+  const opening=engine?.tichDaoOpeningTarget(actor.id,normalized);
+  info.spot=tichDaoSpotFor(actor,opening?getUnit(opening.id):target);
+  info.startedAt=performance.now();actor._tichDaoAction=info;
+  actor.state=normalized==='ultimate'?'ultimate':'attack';actor.stateStarted=info.startedAt;
+  actor.stateDuration=TICH_DAO_META.clips[normalized].durationMs/speed;
+  return info;
+ }catch(error){finishTichDaoAction(info);if(error.name!=='AbortError')console.error('Tịch Dao asset readiness failed',error);return null;}
+}
+async function waitTichDaoMarker(info,marker,battleId){
+ const clip=TICH_DAO_META.clips[info.action];
+ const at=typeof marker==='number'?marker:marker==='recovery:end'?clip.durationMs+(info.rainDelay||0):marker==='release'?(clip.releaseMs??0):(clip.impactMs??clip.releaseMs??0);
+ while(state.battleId===battleId){if(__hvIsSkipping()||tichDaoElapsed(info)>=at)return true;if(!await sleepVisualMilliseconds(Math.min(40,(at-tichDaoElapsed(info))/info.speed),battleId))break;}
+ finishTichDaoAction(info);return false;
+}
+function finishTichDaoAction(info){if(!info)return;info.abort.abort();info.lease?.release();tichDaoActive.delete(info);if(info.actor._tichDaoAction===info)delete info.actor._tichDaoAction;}
+function cancelTichDaoActions(){for(const info of [...tichDaoActive])finishTichDaoAction(info);tichDaoVfxLive.length=0;}
+/* ---- VFX Cổ Mộ overlays: grid atlases under assets/vfx/tich-dao/ ---- */
+function tichDaoVfxClip(key){const c=TICH_DAO_META.vfx.clips[key];return {...c,src:'assets/vfx/tich-dao/'+c.file,decodedBytes:c.cols*c.cellW*Math.ceil(c.frames/c.cols)*c.cellH*4};}
+function tichDaoVfxImage(key){return BACH_DIEN_LOADER.ensure(tichDaoVfxClip(key),{scope:'battle',priority:'visible'}).image;}
+const tichDaoVfxLive=[];
+function tichDaoSfx(cue,info){
+ if(!state.sound||__hvIsSkipping())return;
+ try{void window.HonVietSfx?.play(cue,{group:'combat',signal:info.abort.signal,playbackRate:info.speed});}catch(error){}
+}
+function spawnTichDaoVfx(key,x,y,info,target){if(!TICH_DAO_META.vfx?.clips?.[key])return;tichDaoVfxImage(key);const waistY=target?battleCharacterBody(target).centerY:y;
+ tichDaoVfxLive.push({key,x,y,waistY,speed:info?.speed||state.speed||1,startedAt:performance.now(),battleId:state.battleId});}
+function drawTichDaoVfx(context,time){
+ for(let i=tichDaoVfxLive.length-1;i>=0;i--){
+  const v=tichDaoVfxLive[i],clip=TICH_DAO_META.vfx.clips[v.key],elapsed=(time-v.startedAt)*v.speed,ms=clip.frames/clip.fps*1000;
+  if(elapsed>=ms||state.battleId!==v.battleId){tichDaoVfxLive.splice(i,1);continue;}
+  const img=tichDaoVfxImage(v.key);if(!img||img.complete===false||img.naturalWidth===0)continue;
+  const frame=Math.min(clip.frames-1,Math.floor(elapsed/1000*clip.fps));
+  // Only the flower ring is centered on the target waist; other approved FX keep their anchors.
+  const d=clip.display||{},dh=d.heightPx||clip.cellH,anchor=d.headAnchor??0.78;
+  const k=dh/clip.cellH,w=clip.cellW*k,h=dh;
+  context.save();context.globalCompositeOperation=clip.blendMode||'source-over';context.drawImage(img,(frame%clip.cols)*clip.cellW,Math.floor(frame/clip.cols)*clip.cellH,clip.cellW,clip.cellH,v.x-w/2,d.anchor==='waist'?v.waistY-h/2:v.y-h*anchor,w,h);context.restore();
+ }
+}
+async function resolveTichDaoCast(e,info,actor,action,target,battleId){
+ if(action!=='ultimate'){
+  const result=e.act(actor.id,action,target?.id);
+  // Approved vortex + flower accompany the basic strike at its real victim.
+  if(!result.ok)return result;
+  const stamped=(result.events||[]).find(x=>x.type==='hoaAn'||x.type==='damage');
+  const victim=getUnit(stamped?.targetId||target?.id);
+  if(victim){
+   __tdSetSpot(info,tichDaoSpotFor(actor,victim));
+   spawnTichDaoVfx('vanish',victim.x,victim.y,info);
+   spawnTichDaoVfx('appear',victim.x,victim.y,info,victim);
+
+  }
+  if(victim){tichDaoSfx('tich-dao-blink',info);tichDaoSfx('tich-dao-slash',info);}
+  return result;
+ }
+ const result=e.act(actor.id,action,target?.id,{deferTichDao:true});if(!result.ok)return result;
+ const spotOf=strike=>{
+  if(typeof e.tichDaoStrikeTarget!=='function')return null;
+  const victim=e.tichDaoStrikeTarget(actor.id,result.castId,strike);
+  return victim?tichDaoSpotFor(actor,victim):null;
+ };
+ const strikeVfx=strike=>{
+  const spot=spotOf(strike);if(!spot)return;
+  __tdSetSpot(info,spot);
+  const victimId=e.tichDaoStrikeTarget(actor.id,result.castId,strike)?.id;
+  const victim=getUnit(victimId);
+  if(victim){spawnTichDaoVfx('vanish',victim.x,victim.y,info);spawnTichDaoVfx('appear',victim.x,victim.y,info,victim);}
+  tichDaoSfx('tich-dao-blink',info);tichDaoSfx('tich-dao-slash',info);
+ };
+ const at=async ms=>{if(!await waitTichDaoMarker(info,ms,battleId))return false;return state.battleId===battleId;};
+ // Nine authored phases: vanish gap → hoa trận xuất hiện + chém (phase-04/06/08),
+ // mưa kiếm kết liễu ngay sau nhịp 3, trước phase-09 recovery.
+ // 2026-11-30: windup (old phase-01, 458ms) and settle/body-spin (old phase-07, 458ms)
+ // were both cut (owner: first jump redundant, strike must land right after the spin);
+ // every marker below is the original minus the same two cuts so each strike's VFX/SFX
+ // still lands on its authored visible cell (see ultimateTimeline.revision).
+ __tdSetSpot(info,spotOf(0)); // hướng dash phase-02 về nạn nhân đầu
+ if(!await at(691.667)){return {ok:false};}
+ {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
+ if(!await at(775)){return {ok:false};}
+ strikeVfx(0);
+ e.resolveTichDaoImpact(actor,result.castId,0);
+ 
+ updateTeamCounters();splusStateView();
+ if(!await at(1191.667)){return {ok:false};}
+ {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
+ if(!await at(1441.667)){return {ok:false};}
+ strikeVfx(1);
+ e.resolveTichDaoImpact(actor,result.castId,1);
+ 
+ updateTeamCounters();splusStateView();
+ if(!await at(2330)){return {ok:false};}
+ strikeVfx(2);
+ e.resolveTichDaoImpact(actor,result.castId,2);
+ 
+ updateTeamCounters();splusStateView();
+ // Mưa kiếm kết liễu trong phase-08 (2330-2705ms), tối đa 2 mục tiêu.
+ if(!await at(2563.333)){return {ok:false};}
+ for(let i=0;i<2;i++){
+  const victim=e.nextTichDaoExecution(actor,result.castId);if(!victim)break;
+  const atMs=2563.333+(info.rainDelay||0);info.rainDelay=(info.rainDelay||0)+600;
+  actor.stateDuration=(TICH_DAO_META.clips.ultimate.durationMs+info.rainDelay)/info.speed;
+  const visible=getUnit(victim.id);if(visible)spawnTichDaoVfx('rain',visible.x,visible.y,info);
+  tichDaoSfx('tich-dao-sword-rain',info);
+  if(!await at(atMs+250))return {ok:false};
+  const ex=e.resolveTichDaoExecution(actor,result.castId,victim.id);
+  if(ex.executed.length){
+   // Mist appears only on a successful execution, at the exact victim/rain anchor.
+   spawnTichDaoVfx('mist',visible.x,visible.y,info,visible);
+   tichDaoSfx('tich-dao-execute-impact',info);
+  }
+  
+  updateTeamCounters();splusStateView();
+  if(!await at(atMs+600))return {ok:false};
+  // Owner rule (30/11/2026): only the first execution of the whole battle kills; every
+  // later hit (including this cast's 2nd candidate) spares at 1/6 HP. The rain still
+  // plays for each eligible candidate, so do not stop the loop on a non-kill anymore —
+  // nextTichDaoExecution() already enforces executeMax and the "no eligible target" exit.
+ }
+ 
+ updateTeamCounters();splusStateView();
+ e.finishTichDaoCast(actor,result.castId);return result;
+}
+
+
+
 async function performSplusAction(actor, action, target) {
   const actionDamageBefore=beginActionDamageTotal(actor);
   const e=splusCombat(),battleId=state.battleId;
@@ -5344,10 +5601,16 @@ async function performSplusAction(actor, action, target) {
   const bachAction=!linhAction&&bach&&typeof beginBachDienAction==='function'?beginBachDienAction(actor,action,target,battleId,presentationId):null;
   const kyAction=isKyVan(actor)?await beginKyVanAction(actor,action,target,battleId):null;
   if(isKyVan(actor)&&!kyAction){if(state.battleId===battleId){state.locked=false;state.currentId=null;setStatus('Không tải được animation Kỷ Vân');void advanceTurn();}return;}
+  const shadowAction=isTichDao(actor)?await beginTichDaoAction(actor,action,target,battleId,e):null;
+  if(isTichDao(actor)&&!shadowAction){if(state.battleId===battleId){state.locked=false;state.currentId=null;void advanceTurn();}return;}
   const fanAction=isTieuPhong(actor)?await beginTieuPhongAction(actor,action,target,battleId):null;
   if(isTieuPhong(actor)&&!fanAction){if(state.battleId===battleId){state.locked=false;state.currentId=null;void advanceTurn();}return;}
   let fallbackPresentation=null;
-  if(fanAction){
+  if(shadowAction){
+    if(!await waitTichDaoMarker(shadowAction,'release',battleId))return;
+    presentationTrace?.marker('release',{actionId:presentationId});
+    if(!await waitTichDaoMarker(shadowAction,'impact',battleId))return;
+  }else if(fanAction){
     if(!await waitTieuPhongMarker(fanAction,'release',battleId))return;
     presentationTrace?.marker('release',{actionId:presentationId});
     if(!await waitTieuPhongMarker(fanAction,'impact',battleId))return;
@@ -5392,13 +5655,16 @@ async function performSplusAction(actor, action, target) {
   }
   const totals=new Map();let result;splusPresentation=totals;
   presentationTrace?.marker('impact',{actionId:presentationId,targetId:target?.id||null});
-  try{result=fanAction?await resolveTieuPhongCast(e,fanAction,actor,action,target,battleId):e.act(actor.id,action,target?.id);}finally{flushSplusPresentation();splusPresentation=null;}
+  try{result=shadowAction?await resolveTichDaoCast(e,shadowAction,actor,action,target,battleId):fanAction?await resolveTieuPhongCast(e,fanAction,actor,action,target,battleId):e.act(actor.id,action,target?.id);}finally{flushSplusPresentation();splusPresentation=null;}
   if(linhAction)linhAction.impactResolved=true;
   if(bachAction)bachAction.impactResolved=true;
-  if(!fanAction&&!kyAction&&!linhAction&&!bachAction)triggerImpactPresentation(actor,target,action);
+  if(!shadowAction&&!fanAction&&!kyAction&&!linhAction&&!bachAction)triggerImpactPresentation(actor,target,action);
   if(result.ok){state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);}
   updateTeamCounters();splusStateView();updateActorHud(actor);
-  if(fanAction){
+  if(shadowAction){
+    if(!await waitTichDaoMarker(shadowAction,'recovery:end',battleId))return;
+    finishTichDaoAction(shadowAction);
+  }else if(fanAction){
     if(!await waitTieuPhongMarker(fanAction,'recovery:end',battleId))return;
     finishTieuPhongAction(fanAction);
   }else if(kyAction){
@@ -5436,6 +5702,7 @@ async function performSplusAction(actor, action, target) {
   }
 }
 function drawSplusToken(context, unit, time) {
+  if(isTichDao(unit))return drawTichDaoHero(context,unit,time);
   if(isTieuPhong(unit))return drawTieuPhongHero(context,unit,time);
   if(isKyVan(unit))return drawKyVanHero(context,unit,time);
   if(unit.sourceId==='hero_splus_co_nuong'){coNuongRender(context,unit,time);return;}
@@ -5677,8 +5944,8 @@ function drawSplusToken(context, unit, time) {
     unit.hp = 0;
     unit.defeatedAt = performance.now();
     unit.defeatFallPlaybackRate = isLucAnh(unit) ? lucAnhPlaybackRate() : 1;
-    const authoredFallMs=typeof isTieuPhong==="function"&&isTieuPhong(unit)?tieuPhongFallDuration():typeof isKyVan==='function'&&isKyVan(unit)?kyVanFallDuration():isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:isLinhDong(unit)?linhDongActionMs('fall'):isBachDien(unit)?bachDienActionMs('fall'):isThayMoAuthored(unit)?4000:isLucAnh(unit)?LUC_ANH_META.defeated.frames*LUC_ANH_META.defeated.ms/unit.defeatFallPlaybackRate:DEFEAT_FALL_MS;
-    unit.defeatHideDuration = typeof isTieuPhong==="function"&&isTieuPhong(unit)?authoredFallMs+120/Math.max(1,state.speed):typeof isKyVan==='function'&&isKyVan(unit)?authoredFallMs+120/Math.max(1,state.speed):defeatDuration(authoredFallMs);
+    const authoredFallMs=typeof isTichDao==="function"&&isTichDao(unit)?tichDaoFallDuration():typeof isTieuPhong==="function"&&isTieuPhong(unit)?tieuPhongFallDuration():typeof isKyVan==='function'&&isKyVan(unit)?kyVanFallDuration():isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:isLinhDong(unit)?linhDongActionMs('fall'):isBachDien(unit)?bachDienActionMs('fall'):isThayMoAuthored(unit)?4000:isLucAnh(unit)?LUC_ANH_META.defeated.frames*LUC_ANH_META.defeated.ms/unit.defeatFallPlaybackRate:DEFEAT_FALL_MS;
+    unit.defeatHideDuration = typeof isTichDao==="function"&&isTichDao(unit)?authoredFallMs+120/Math.max(1,state.speed):typeof isTieuPhong==="function"&&isTieuPhong(unit)?authoredFallMs+120/Math.max(1,state.speed):typeof isKyVan==='function'&&isKyVan(unit)?authoredFallMs+120/Math.max(1,state.speed):defeatDuration(authoredFallMs);
     unit.defeatFallDuration = defeatDuration(authoredFallMs);
     setUnitState(unit, "defeated", authoredFallMs);
   }
@@ -7832,6 +8099,7 @@ function legacyReactionEffects(combat,grantLegacyStatus){
   }
 
   async function performAction(actor, action, target) {
+    if(typeof isTichDao==='function'&&isTichDao(actor)&&action==='skill')action='basic';
     if(typeof isTieuPhong==='function'&&isTieuPhong(actor)&&action==='skill')action='basic';
     if(typeof isKyVan==='function'&&isKyVan(actor)&&action==='skill')action='basic';
     if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;
@@ -11495,6 +11763,11 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
         context.beginPath();context.moveTo(sx,sy-size*.42);context.lineTo(sx+size*.34,sy);context.lineTo(sx,sy+size*.42);context.lineTo(sx-size*.34,sy);context.closePath();context.fill();
         context.strokeStyle='#fff1ce';context.lineWidth=1.3;context.stroke();
       }
+      if(status.type==='hoaAn'){
+        context.shadowBlur=0;context.font='bold 11px sans-serif';context.textAlign='center';context.textBaseline='middle';
+        context.fillStyle='#21112f';context.beginPath();context.arc(sx+size*.34,sy+size*.30,7,0,Math.PI*2);context.fill();
+        context.fillStyle='#ffe0fa';context.fillText(String(status.stacks||1),sx+size*.34,sy+size*.30);
+      }
       if(isNemVi){
         context.shadowBlur=0;
         const pipGap=compact?5.1:5.5, pipY=sy+size*.30;
@@ -12030,6 +12303,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     drawObjectiveMarker(ctx,time);
     drawCoNuongImpactOverlay(ctx,time);
     drawEffects(ctx, time);
+    drawTichDaoVfx(ctx, time);
     drawVignette(ctx);
     if (cameraFlash > 0.01 && !REDUCED_MOTION) {
       ctx.save();

@@ -21,6 +21,7 @@ const entries = [
   'skill-test-evidence.js',
   'ky-van-test.html',
   'tieu-phong-test.html',
+  'tich-dao-test.html',
   'splus-lab.html',
   'battle-readiness-assets.json',
   'assets'
@@ -736,9 +737,11 @@ installFoldedFragment(root, { fragment: 'ky-van-detail-layout-head.html', id: 'k
 // committed; tieu-phong-test.html added to entries. Owner kept unimported (tests execute it).
 installFoldedFragment(root, { fragment: 'tieu-phong-detail-layout-head.html', id: 'tieu-phong-detail-layout', at: 'head' });
 // Tích Đạo anchors on the Kỷ Vân + Tiêu Phong patched battle text.
-const {installTichDao}=await import('./tich-dao-runtime-v1.mjs');
+// S6-roster-3: tich-dao-runtime-v1.mjs folded (battle -> source battle.html, host game logic ->
+// source index.html, scene assigns -> afk-chest body fragment, </head> style -> chain fragment,
+// campaign webp committed, tich-dao-test.html -> entries). Owner kept unimported (tests execute it).
+installFoldedFragment(root, { fragment: 'tich-dao-detail-layout-head.html', id: 'tich-dao-detail-layout', at: 'head' });
 const {installHongThuong}=await import('./hong-thuong-runtime-v1.mjs');
-await installTichDao(root);
 await installHongThuong(root);
 
 // Scale the final authored clocks after the instant-skip owner has installed

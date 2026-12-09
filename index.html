@@ -1124,6 +1124,7 @@ const BUILD='HV-MG-3.26.0-LUC-ANH-GOLDEN-COMPLETE';
 
 
 const CHARACTER_MANIFEST={
+  tich_dao:{slug:'tich-dao',displayName:'Hồ Nương',identityVersion:'authored-idle-v1',reference:{master:'assets/characters/tich-dao/avatar-cadfac9c.webp',runtime:true},assets:Object.fromEntries(['master','avatar','dialogue','card','icon'].map(k=>[k,'assets/characters/tich-dao/avatar-cadfac9c.webp']).concat([['idle','assets/characters/tich-dao/idle-a0-a0329fd8.webp']])),surfaces:['roster','formation','hero-detail','battle'],mechanics:{ultimate:'tam-anh-doat-menh'}},
   tieu_phong:{slug:'tieu-phong',displayName:'Tiêu Phong',identityVersion:'authored-idle-v1',reference:{master:'assets/characters/tieu-phong/avatar.webp',runtime:true},assets:Object.fromEntries(['master','avatar','dialogue','card','icon'].map(k=>[k,'assets/characters/tieu-phong/avatar.webp']).concat([['idle','assets/characters/tieu-phong/idle-authored-0.webp']])),surfaces:['roster','formation','hero-detail','battle'],mechanics:{ultimate:'tam-diep-phong-bao'}},
   ky_van:{slug:'ky-van',displayName:'Kỷ Vân',identityVersion:'authored-idle-v1',reference:{master:'assets/characters/ky-van/avatar.webp',runtime:true},assets:Object.fromEntries(['master','avatar','dialogue','card','icon'].map(k=>[k,'assets/characters/ky-van/avatar.webp']).concat([['idle','assets/characters/ky-van/idle-authored-0.webp']])),surfaces:['roster','formation','hero-detail','battle'],mechanics:{ultimate:'thien-loi-cham-tran'}},
   ong_hang_pho:{slug:'ong-pho',displayName:'Ông Phở',identityVersion:'2.4',reference:{master:'assets/characters/ong-pho/reference/master-reference-v2.png',sha256:'191446bd550395cee27504b9ff0739eff32ddabe085674bb090d958db81ac906',runtime:false},assets:{master:'assets/characters/ong-pho/master-fullbody.png',avatar:'assets/characters/ong-pho/avatar.png',dialogue:'assets/characters/ong-pho/dialogue-bust.png',card:'assets/characters/ong-pho/card.png',icon:'assets/characters/ong-pho/icon.png',detailBackground:'assets/ui/hero-detail/ong-pho-showcase-bg.png'},surfaces:['roster','formation','hero-detail','chapter-dialogue','hub-leader','chat','shards','jobs','arena-chips'],mechanics:{signature:'nem-vi-v1',skillKit:'ong_hang_pho.kit.samkok-v2.1'}},
@@ -1271,6 +1272,7 @@ heroes:{
  linh_dong:{he:'mong',faction:'hoi_lang',archetype:'mystic',rarity:'ssr',name:"Linh Đồng",role:"Pháp sư / Khống chế",col:"#6a7eb8",stats:{hp:900,mp:60,atk:122,def:52,spd:112},skill:{name:"Nhiễu Loạn Âm Ty",cost:45,vfx:"confusion",desc:"Rung chuông gieo Nhiễu Loạn lên một địch phía trước; 50% làm lệch đòn.",fx:{kind:"debuff",target:"enemy",power:.95,then:{kind:"debuff",stat:"spd",amt:.12,dur:1}}},ultimate:{name:"Bách Quỷ Dạ Hành",cost:60,vfx:"silence",desc:"Triệu Bách Quỷ, gây sát thương toàn địch và Câm lặng 1 lượt.",fx:{kind:"damage",target:"aoe_enemy",power:1.18,then:{kind:"silence",dur:1}}}},
  ky_van:{he:'kim',faction:'hoi_lang',archetype:'mystic',rarity:'ssr',name:'Kỷ Vân',role:'Lôi Châm Sư / Khống chế',col:'#b6d8e8',stats:{hp:900,mp:60,atk:122,def:52,spd:112},passive:{name:'Lôi Châm',desc:'Điều khiển phi châm dẫn sét.'},skill:{name:'Phi Châm',cost:0,vfx:'lightning',desc:'Gọi một cột sét từ trên cao giáng xuống mục tiêu.',fx:{kind:'damage',target:'enemy',power:1}},ultimate:{name:'Thiên Lôi Châm Trận',cost:60,vfx:'lightning',desc:'Sát thương toàn địch. 30% tỷ lệ mỗi địch bị choáng và cấm hồi máu trong một lượt. Thông số thử cân bằng.',fx:{kind:'damage',target:'aoe_enemy',power:1.2}}},
  tieu_phong:{he:'kim',faction:'hoi_lang',archetype:'mystic',rarity:'ssr',name:'Tiêu Phong',role:'Ngự Phong Công Tử / Khống chế',col:'#b6d8e8',stats:{hp:900,mp:60,atk:122,def:52,spd:112},passive:{name:'Thiết Phiến',desc:'Điều khiển phong bạo bằng thiết phiến.'},skill:{name:'Hô Phong',cost:0,vfx:'wind',desc:'Lốc nhỏ chạy sát đất đến mục tiêu.',fx:{kind:'damage',target:'enemy',power:1}},ultimate:{name:'Tam Điệp Phong Bạo',cost:60,vfx:'wind',desc:'Ba lốc xuyên hàng: 50% choáng 1 lượt; 40% cấm hồi máu 2 lượt; 30% chí mạng 200% ATK cơ bản.',fx:{kind:'damage',target:'aoe_enemy',power:1.2}}},
+ tich_dao:{he:'soul',faction:'am_hon',archetype:'duelist',rarity:'ssr',name:'Hồ Nương',role:'Ảnh Sát Song Kiếm',col:'#c9b6e8',stats:{hp:920,mp:60,atk:138,def:50,spd:122},passive:{name:'Hoa Ấn',desc:'Đòn chém đặt 1 dấu Hoa Ấn (tối đa 3); dấu cộng sát thương chiêu thức và bị ultimate tiêu thụ.'},ultimate:{name:'Tam Ảnh Đoạt Mệnh',cost:60,vfx:'slash',desc:'Ba nhịp thoắt hiện chém 3 mục tiêu hàng sau (mỗi dấu +35% sát thương nhịp đó rồi bị tiêu hao). Sau chuỗi: mưa kiếm xét cả hai hàng, kết liễu địch dưới 30% máu, tối đa 2 mục tiêu.',fx:{kind:'damage',target:'enemy',power:1}}},
  bach_dien:{he:'soul',faction:'am_hon',archetype:'duelist',rarity:'ssr',name:"Bạch Diện",role:"Sát thủ phép",col:"#e8dcc8",stats:{hp:860,mp:60,atk:148,def:46,spd:128},passive:{name:"Diện Khúc Luân Hồi",desc:"Đổi mặt Hỷ/Nộ khi tung chiêu hoặc né. Thế Thân Chi Diện khi bị chí mạng."},skill:{name:"Huyễn Diện Trảm",cost:45,vfx:"slash",desc:"Phóng khí mặt quỷ vào địch máu thấp nhất. 240% Công phép Âm Hồn; dưới 40% máu chắc chắn bạo kích và Mê Loạn, giảm 50% Giáp phép 2 hiệp.",fx:{kind:"damage",target:"enemy",power:2.4,then:{kind:"debuff",stat:"def",amt:.5,dur:2}}},ultimate:{name:"Ly Hồn Đoạt Phách",cost:100,vfx:"steal",desc:"Ném mặt nạ chính diện vào địch Công cao nhất. 420% Công phép, cắp 25% Công 2 hiệp, khóa hành động 1 hiệp. Tốn 100 Nộ.",fx:{kind:"damage",target:"enemy",power:4.2,then:{kind:"stun",dur:1}}}},
  ong_chu_wifi:{he:'set',faction:'pho_thuc',archetype:'support',rarity:'ss',name:"Ông Chú Wifi",role:"Hỗ trợ / Giải hiệu ứng",col:"#4fb0e8",stats:{hp:950,mp:55,atk:84,def:56,spd:100},skill:{name:"Reset Modem",cost:45,vfx:"buff",desc:"Tăng công cả đội và gỡ hiệu ứng xấu.",fx:{kind:"buff",target:"aoe_ally",stat:"atk",amt:0.3,dur:3,cleanse:true}}},
  ca_tre_biet_buon:{he:'suong',faction:'mong_dan',archetype:'mystic',rarity:'ss',name:"Cá Trê Biết Buồn",role:"Pháp sư / Suy yếu",col:"#6f7fb8",stats:{hp:980,mp:60,atk:104,def:54,spd:92},skill:{name:"Mưa Trong Lòng",cost:55,vfx:"aoe",desc:"Sát thương toàn phe địch và giảm công chúng.",fx:{kind:"damage",target:"aoe_enemy",power:1.15,then:{kind:"debuff",stat:"atk",amt:0.22,dur:2}}}},
@@ -2090,7 +2092,7 @@ function normalizeSquad(squad, owner, fill){
 
 function defaultPlayer(){
   const heroes={}; for(const id in DATA.heroes) heroes[id]={owned:false,level:1,stars:1};
-  ["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien","ky_van","tieu_phong"].forEach(id=>{ if(heroes[id]) heroes[id].owned=true; });
+  ["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien","ky_van","tieu_phong","tich_dao"].forEach(id=>{ if(heroes[id]) heroes[id].owned=true; });
   return { v:1, schemaVersion:SAVE_SCHEMA_VERSION, revision:0, codes:[], sweepCh:null, gold:500, gems:800, pity:0, summonCount:0, stamina:DATA.daily.stamCap, staminaTickAt:Date.now(), heroes, shards:{},
     squad:[{id:"ong_hang_pho",row:"front"},{id:"dinh_loi",row:"front"},{id:"co_dao_ganh_hoi",row:"front"},{id:"thay_mo",row:"back"},{id:"lac_yen",row:"back"},{id:"cung_thu_tre",row:"back"}],
     clearedChapters:[], unlockedChapters:[0], idle:{claimedAt:Date.now()}, tower:{floor:1,best:0,sigils:0,selectedTrial:null,mastery:{},claimedSigils:[]}, shop:{day:-1,stock:[],bought:[]}, arena:{rank:1000,best:1000,claimed:[],rivals:[],rivalry:{day:-1,deeds:[],marks:0,claimed:[],grudges:{},wins:0,losses:0,revenges:0,leaps:0}}, hunt:{day:-1,attempts:0,best:{},marks:{},contract:null,contractDone:false,claimedMarks:{}}, so:3, hoadang:{day:-1,count:0,theme:'ankhang',themesUsed:[],marks:0,claimedMarks:[],wishLog:[],setClaimed:false}, chest:{opened:0,sincePity:0}, bachBao:{spins:0,chests:0,supreme:0,opened:0,history:[]}, arenaPvE:{stage:1,cleared:[]}, tinh:60, hoat:60, itemSeq:0, inventory:[], equip:{}, heroBuilds:{}, tactics:{stance:"balanced",targetPriority:"opposite",ragePolicy:"balanced",slotCombo:"linked"}, tacticalPresets:[], battleReports:[], mail:[{id:1,from:'Giang Hồ',title:'Chào mừng Kẻ Mất Ngủ mới',body:'Thành phố ngủ mãi cần một người còn thức. Quà nhập môn gửi kèm — nhận rồi đi cứu giấc ngủ nào.',reward:{gold:300,gems:30},claimed:false,t:0}], mailSeq:1, chat:[], social:{day:-1,posts:0,claimed:false,rep:0,channel:'world',seen:{world:0,guild:0,team:0}}, guild:{id:null,contrib:0,level:1,xp:0,day:-1,donated:false,bought:[],techPts:0,tech:{war:0,guard:0,supply:0},dailyEarned:0,missions:{day:-1,battle:0,win:0,donate:0,claimed:[]},boss:{day:-1,attempts:0,phase:1,cleared:[],bestDamage:0},campaign:{node:1,claimed:[]},war:{rating:1000,wins:0,losses:0,day:-1,attempts:0,defense:[]}}, clan:{name:null,emblem:'🏮',level:1,xp:0,roles:{pillar:null,steward:null,envoy:null},duties:{day:-1,battle:0,idle:0,talk:0,claimed:[]},reunion:{day:-1,hero:null}}, flags:{}, freePullDay:-1,
@@ -2141,7 +2143,7 @@ function migrateSave(p){
   const saveValidation = validateSaveObject(p);
   if (!saveValidation.ok) return buildRecoveryPlayer(saveValidation);
   p = migrateSaveObject(p); for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,stars:1};
-  const officialRoster12=["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien","ky_van","tieu_phong"];
+  const officialRoster12=["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien","ky_van","tieu_phong","tich_dao"];
   officialRoster12.forEach(id=>{ if(p.heroes[id])p.heroes[id].owned=true; });
   const activeIds=(Array.isArray(p.squad)?p.squad:[]).map(x=>String(x?.id||''));
   function injectDinhLoiIntoStarterSquad(){
@@ -3550,7 +3552,7 @@ function spatialSort(a,b){ return a.y-b.y || (a.side==='foe'?1:-1); }
 
 let uid=0;
 const HE={than:{ic:'🔥',nm:'Hỏa'},hoa:{ic:'🔥',nm:'Hỏa'},kim:{ic:'⚙️',nm:'Kim'},moc:{ic:'🌿',nm:'Mộc'},phong:{ic:'🌿',nm:'Mộc'},thuy:{ic:'💧',nm:'Thủy'},tho:{ic:'🪨',nm:'Thổ'},rau:{ic:'🌿',nm:'Mộc'},suong:{ic:'💧',nm:'Thủy'},set:{ic:'⚙️',nm:'Kim'},mong:{ic:'🪨',nm:'Thổ'},soul:{ic:'🔥',nm:'Hỏa'}};
-const OFFICIAL_ROSTER_12_IDS=Object.freeze(["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien","ky_van","tieu_phong"]);
+const OFFICIAL_ROSTER_12_IDS=Object.freeze(["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien","ky_van","tieu_phong","tich_dao"]);
 // Owner 2026-10-25: chuẩn hoá về đúng 5 hệ Kim/Mộc/Thuỷ/Hoả/Thổ.
 // Tướng cũ còn dùng tên nội bộ (than/rau/suong/set/mong/soul/phong) nên map về hệ chuẩn ở một chỗ.
 const HE_ALIAS={kim:'kim',moc:'moc',thuy:'thuy',hoa:'hoa',tho:'tho',
@@ -4768,7 +4770,7 @@ function renderHeroDetail(id){ const _enteringHeroDetail=(ST.screen!=='heroDetai
   document.getElementById('hdName').textContent=h.name;
   document.getElementById('hdBody').innerHTML=`
    <div class="hstage${id==='luc_anh'?' luc-anh-stage':id==='linh_dong'?' linh-dong-stage':id==='bach_dien'?' bach-dien-stage':''}${_detailBackground?' hv-depth-bg':''}" data-hero-id="${id}"${_detailBackground?` style="--hero-detail-bg:url('${_detailBackground}')"`:''}>
-     <div class="hsava${_masterArt?' hero-master':' role-art'}" style="background:${h.col};${_detailPortrait}">${_detailSrc?`<img class="hs-art" src="${_detailSrc}" alt="" aria-hidden="true">`:''}${_detailSrc?'':initials(h.name)}</div>${id==='luc_anh'?'<canvas id="lucAnhDetailIdle" width="300" height="300" aria-label="Lục Ảnh idle"></canvas>':id==='linh_dong'?'<canvas id="linhDongDetailIdle" width="300" height="300" aria-label="Linh Đồng idle"></canvas>':id==='ky_van'?'<canvas id="kyVanDetailIdle" width="540" height="496" aria-label="Kỷ Vân idle"></canvas>':id==='tieu_phong'?'<canvas id="tieuPhongDetailIdle" width="540" height="496" aria-label="Tiêu Phong idle"></canvas>':id==='bach_dien'?'<canvas id="bachDienDetailIdle" width="300" height="300" aria-label="Bạch Diện idle"></canvas>':''}
+     <div class="hsava${_masterArt?' hero-master':' role-art'}" style="background:${h.col};${_detailPortrait}">${_detailSrc?`<img class="hs-art" src="${_detailSrc}" alt="" aria-hidden="true">`:''}${_detailSrc?'':initials(h.name)}</div>${id==='luc_anh'?'<canvas id="lucAnhDetailIdle" width="300" height="300" aria-label="Lục Ảnh idle"></canvas>':id==='linh_dong'?'<canvas id="linhDongDetailIdle" width="300" height="300" aria-label="Linh Đồng idle"></canvas>':id==='ky_van'?'<canvas id="kyVanDetailIdle" width="540" height="496" aria-label="Kỷ Vân idle"></canvas>':id==='tieu_phong'?'<canvas id="tieuPhongDetailIdle" width="540" height="496" aria-label="Tiêu Phong idle"></canvas>':id==='tich_dao'?'<canvas id="tichDaoDetailIdle" width="540" height="496" aria-label="Hồ Nương idle"></canvas>':id==='bach_dien'?'<canvas id="bachDienDetailIdle" width="300" height="300" aria-label="Bạch Diện idle"></canvas>':''}
      <div class="hsrar"><span class="rar" style="background:${rarCol(h.rarity)}">${h.rarity.toUpperCase()}</span><span class="stars">${'★'.repeat(heroStars(id))}${'☆'.repeat(6-heroStars(id))}</span></div>
      <div class="hsnm">${h.name}</div>
      <div class="hsepi">“${lo.epi}”</div>
@@ -4795,6 +4797,7 @@ function renderHeroDetail(id){ const _enteringHeroDetail=(ST.screen!=='heroDetai
   { const _vk=String(id).replace(/^hero_splus_|^splus_/,''), _hv=HERO_VOICE_LINES[_vk]; if(_hv&&_hv.hero&&_enteringHeroDetail)playLucAnhVoice(_hv.hero,.92); }
   if(id==='linh_dong'){ startLinhDongDetailIdle(); }
   if(id==='bach_dien'){ startBachDienDetailIdle(); }
+  if(id==='tich_dao'){startTichDaoDetailIdle();}
   if(id==='tieu_phong'){startTieuPhongDetailIdle();}
   if(id==='ky_van'){startKyVanDetailIdle();}
   bindRelationshipPanel(id);
@@ -4881,6 +4884,38 @@ function startTieuPhongDetailIdle(targetCanvas){
  return ()=>{disposed=true;cancelAnimationFrame(localRaf);images.clear();};
 }
 
+
+const TICH_DAO_DETAIL_META={"schema":"honviet.authored-idle/v1","sourcePack":"detail-a1213647.webp — kiemthe-animation-packager 20261127-192239, Hồ Nương labeled idle","sourcePackSha256":"a12136471f6ee6040a5d7953111e5e94abd8bdb853f289efe5bb73f3ce978e4f","frames":30,"durationMs":2750,"frameDurationsMs":[83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,41.666],"pageFrames":9,"pages":4,"cols":3,"cellW":480,"cellH":440,"pivot":"bottom-center","contentOffset":[0,17],"contentSize":[480,423],"avatar":"avatar-cadfac9c.webp","avatarFrame":0,"fitPolicy":"one uniform scale of the shared content box into the 480x440 cell, centred horizontally, foot on the cell bottom (440)","runtimeArtifactSha256":{"standing-8d184f4c.webp":"8d184f4c6a047a9299973a8eb1003bda201461466053d523b378626993af859e","avatar-cadfac9c.webp":"cadfac9ca1da80903997bc3ca02eadc9fcebef7d3e9b767bf8f8e0b65cfa5d2c","idle-a0-a0329fd8.webp":"a0329fd84d4e0ec63b7a1fb858623933f80a6016148df36bece7e00ab8a7a927","idle-a1-faf7ae18.webp":"faf7ae1869b9e563cac78b51773ca565be459653cedae77a7fa7969f6290fa01","idle-a2-4ba6b4bd.webp":"4ba6b4bd09e8e9a123e269b271f5be1bcde9174ee71c3572452b21fce834223b","idle-a3-79f5d40c.webp":"79f5d40cc5c8cc3c8a5eef1002ddc3ee3a43e5e43665bc6e2ff25eb279008ece","run-0-c020aff0.webp":"c020aff0e47293b88d947c0ac5f7a505ad4b2a35c4ee0ae3ef361f21c30e7536","fall-die-0-3fc70e79.webp":"3fc70e79fc88c68b67e9733b8153844571412a49691f11d0f855b5cfa93b46c7"},"avatarFileSha256":"cadfac9ca1da80903997bc3ca02eadc9fcebef7d3e9b767bf8f8e0b65cfa5d2c","files":["idle-a0-a0329fd8.webp","idle-a1-faf7ae18.webp","idle-a2-4ba6b4bd.webp","idle-a3-79f5d40c.webp"]};
+// Plays the supplied lossless idle pack; only current and next mobile pages stay decoded.
+function startTichDaoDetailIdle(targetCanvas){
+ if(!targetCanvas)cancelAnimationFrame(_lucDetailRaf);
+ let localRaf=0,disposed=false;
+ const cv=targetCanvas||document.getElementById('tichDaoDetailIdle');if(!cv)return;
+ const images=new Map(),dpr=Math.min(2,window.devicePixelRatio||1),width=260,height=402;
+ cv.width=width*dpr;cv.height=height*dpr;
+ const context=cv.getContext('2d'),started=performance.now(),meta=TICH_DAO_DETAIL_META;
+ // Fit the authored 379x440 content box into the portrait stage, bottom anchored.
+ const fit=Math.min(width/meta.contentSize[0],height/meta.contentSize[1]);
+ const drawW=meta.cellW*fit,drawH=meta.cellH*fit,offX=-(meta.contentOffset?.[0]||0)*fit,offY=height-drawH;
+ function getPage(page){
+  if(!images.has(page)){const image=new Image();image.decoding='async';image.src='assets/characters/tich-dao/'+(meta.files&&meta.files[page]||'idle-a0-a0329fd8.webp');images.set(page,image);}
+  return images.get(page);
+ }
+ function tick(){
+  if(disposed||!cv.isConnected){images.clear();return;}
+  let elapsed=(performance.now()-started)%meta.durationMs,frame=0;
+  for(;frame<meta.frameDurationsMs.length-1;frame++){if(elapsed<meta.frameDurationsMs[frame])break;elapsed-=meta.frameDurationsMs[frame];}
+  const page=Math.floor(frame/meta.pageFrames),next=(page+1)%meta.pages,image=getPage(page);getPage(next);
+  for(const key of images.keys())if(key!==page&&key!==next)images.delete(key);
+  if(image.complete&&image.naturalWidth>0){
+   context.setTransform(dpr,0,0,dpr,0,0);context.clearRect(0,0,width,height);
+   const local=frame%meta.pageFrames;context.drawImage(image,(local%meta.cols)*meta.cellW,Math.floor(local/meta.cols)*meta.cellH,meta.cellW,meta.cellH,offX,offY,drawW,drawH);
+  }
+  localRaf=requestAnimationFrame(tick);if(!targetCanvas)_lucDetailRaf=localRaf;
+ }
+ tick();
+ return ()=>{disposed=true;cancelAnimationFrame(localRaf);images.clear();};
+}
 
 function startBachDienDetailIdle(){cancelAnimationFrame(_lucDetailRaf);const cv=document.getElementById('bachDienDetailIdle');if(!cv)return;const css=270,dpr=Math.min(3,window.devicePixelRatio||1);cv.style.width=css+'px';cv.style.height=css+'px';cv.width=Math.round(css*dpr);cv.height=Math.round(css*dpr);const c=cv.getContext('2d'),a=BACH_DIEN_ANIMS.idle;if(!_bachDienIdleIm){_bachDienIdleIm=new Image();_bachDienIdleIm.decoding='async';_bachDienIdleIm.src=a.src;}const im=_bachDienIdleIm,start=performance.now();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';function tick(){if(!cv.isConnected)return;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,css,css);if(im.complete&&im.naturalWidth>1){const f=lucFrame(a,start,true),sx=(f%a.cols)*a.w,sy=Math.floor(f/a.cols)*a.h;c.drawImage(im,sx,sy,a.w,a.h,0,0,css,css);}_lucDetailRaf=requestAnimationFrame(tick);}tick();}
 function startLinhDongDetailIdle(){
