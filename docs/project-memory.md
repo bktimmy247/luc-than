@@ -2624,3 +2624,36 @@ KEEP-IN-CHAIN (asset generator): `battle-persistent-pages-v1` (writes dist/battl
 - **docs/s6-folded-list.md regenerated: 142 rows => OFFICIAL 142/179** (140 removals + 2 hybrids).
   Checkpoint 64d34f47 = 132 + 10 K1.
 - Disk: deleted regenerable dist of idle worktrees (s6-p1, s6-p3) before build; 8.1 GB free after.
+
+## S6 core chain pass 25 (2026-12-09, integrator) - P4 singletons merged (05223e2a); 144/179
+
+- Merged s6/p4-singletons @ 93e2b5bb (based on 31a5c153): skill-atlas-runtime-v1 folded into SOURCE
+  battle.html; campaign-resource-lifecycle-v1 folded into the afk-chest fragment body. battle.html
+  auto-merged cleanly against the K1 source folds; no stale-fragment refresh needed. Merge 05223e2a.
+- Tests campaign-mobile-pressure / campaign-resource-build migrated to folded chain anchors.
+- FULL GATE (PASS): dist 3397 sha256 byte-identical to C:\lt\s6-main-wt\dist (main 26c4deaf);
+  guardrails x2 38/38; npm test 19 fails = 18 baseline + loading-lossless rmSync EPERM (host flake);
+  mojibake raw-byte counts identical to main.
+- **docs/s6-folded-list.md regenerated: 144 rows => OFFICIAL 144/179** (142 removals + 2 hybrids).
+  Checkpoint 05223e2a = 142 + 2 P4.
+- Disk: 8.7 GB free after build.
+
+### P4 KEEP-15 audit (scripts that stay in the build chain; do not attempt without a re-audit)
+
+- Asset builders / generators (write binary or derived asset payloads, not HTML string patches):
+  owner-refresh-20261018, ong-pho-original-png-recovery, forge-item-assets-v1,
+  campaign-mobile-atlas-v1, campaign-preparation-idle-v1, battle-persistent-pages-v1
+  (writes dist/battle-persistent-packs.json + atlas pages), battle-enemy-cell-cleanup-v1
+  (sharp derived webp + sha1 source guard), campaign-farm-attack-specs-v1,
+  dinh-loi-mobile-atlas-v1, summon-showcase-assets-v1.
+- Verification guards (assert/lossless equality checks, nothing to fold):
+  hero-doctor (staging/stature asserts), loading-lossless-v1 (visible-pixel equality).
+- Hybrid builders (export a builder callable the chain still calls):
+  splus-runtime-v1 (buildSplusRuntime; retained-import hybrid, counted in the 144).
+- detail-idle last-in-chain: detail-idle-target-v1 must run after every detail UI owner.
+- Custom alpha coupled to legacy-fixed-vfx: custom-alpha-runtime.mjs anchors legacy-fixed-vfx
+  output text, so it can only move in the same slice as that owner.
+- Remaining chain tail stays foldable (roster runtimes ky-van/tieu-phong/tich-dao/hong-thuong,
+  campaign-foes lanes a/b/c + npc-busts, battle-instant-skip, ios-atlas-budget,
+  core-screen-polish, hub-main-city-art, hero-rarity-stars, summon-runtime,
+  campaign-fixed-slots, battle-hit-feedback, authored-hero-install KEEP-last).

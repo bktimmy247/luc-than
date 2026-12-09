@@ -1,14 +1,14 @@
 # S6 folded-list - original 179-script chain
 
 Base chain: `scripts/build-static.mjs` at `f95f0272` (origin/main when the 179 inventory was generated) - 179 unique `import('./...mjs')` patch scripts.
-A row = a script from that 179 list that has LEFT the build chain at `64d34f47` (s6/core-chain), i.e. no longer executed as a build-time patch.
+A row = a script from that 179 list that has LEFT the build chain at `05223e2a` (s6/core-chain), i.e. no longer executed as a build-time patch.
 
-- Rows: **142** => official **142/179**.
-- import removed: 140
+- Rows: **144** => official **144/179**.
+- import removed: 142
 - hybrid fragment (still imported only for a builder callable, patch folded): 2
 - Re-added as fragment: none of the 179. (`login-gate-v1.mjs` is NOT one of the 179: origin/main never imported it directly; P2 removed its lane owner `lanes/tkt-0074-auth.mjs` and added `await import('./login-gate-v1.mjs')` as a new direct import, so it has no row and does not change the count.)
 
-Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b); 64d34f47 = 142 (+10 K1).
+Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b); 64d34f47 = 142 (+10 K1); 05223e2a = 144 (+2 P4).
 
 | # | script | folded by | date | type |
 |---|---|---|---|---|
@@ -25,6 +25,7 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 13 | `runtime-qa-polish-v5.mjs` | a839edaa refactor(S6f): moc cho trang tran + bo tiep 4 script (#503) | 2026-12-07 | import removed |
 | 14 | `luc-anh-spatial-pipeline-v1.mjs` | beae7f97 refactor(S6g): bo tiep 5 script theo thu tu build (#504) | 2026-12-07 | import removed |
 | 15 | `luc-anh-idle-1080-v1.mjs` | e0be981d refactor(S6e): bo tiep 3 script theo thu tu build (#502) | 2026-12-07 | import removed |
+| 16 | `skill-atlas-runtime-v1.mjs` | 93e2b5bb fold(S6-p4): skill-atlas-runtime-v1 source fold + campaign-resource-li | 2026-12-09 | import removed |
 | 17 | `skill-atlas-registry-v1.mjs` | beae7f97 refactor(S6g): bo tiep 5 script theo thu tu build (#504) | 2026-12-07 | import removed |
 | 18 | `luc-anh-local-speed-v1.mjs` | beae7f97 refactor(S6g): bo tiep 5 script theo thu tu build (#504) | 2026-12-07 | import removed |
 | 19 | `battle-visual-polish-v1.mjs` | beae7f97 refactor(S6g): bo tiep 5 script theo thu tu build (#504) | 2026-12-07 | import removed |
@@ -121,6 +122,7 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 117 | `result-character-motion-v1.mjs` | e9d3d790 S6-P3: fold battle entry cluster (50->51->76) + result-character-motio | 2026-12-09 | import removed |
 | 118 | `result-screen-contract-v1.mjs` | 14d8cf16 fold(S6-core-chain): result-screen-contract-v1 (trio 1/3) hybrid (127/ | 2026-12-08 | import removed |
 | 119 | `battle-mobile-pressure-v1.mjs` | 7d856f3d fold(S6-core-chain): battle-mobile-pressure-v1 source fold + test migr | 2026-12-08 | import removed |
+| 122 | `campaign-resource-lifecycle-v1.mjs` | 93e2b5bb fold(S6-p4): skill-atlas-runtime-v1 source fold + campaign-resource-li | 2026-12-09 | import removed |
 | 123 | `battle-entry-fail-open-v1.mjs` | 2a5df7e7 refactor(S6h): bo tiep 2 script theo thu tu build (#505) | 2026-12-07 | import removed |
 | 124 | `combat-reference-presentation-v1.mjs` | 4dbf53f4 fold(S6-K1): combat-reference-presentation + combat-authored-audio-syn | 2026-12-09 | import removed |
 | 125 | `battle-formation-scale-v1.mjs` | 190f752b fold(S6-core-chain): battle-formation-scale-v1 source fold (87/179 TRU | 2026-12-09 | import removed |
