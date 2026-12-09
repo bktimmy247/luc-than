@@ -544,11 +544,12 @@ installFoldedFragment(root, { file: 'battle.html', fragment: 'combat-authored-au
 // toString frozen — drift rule: src/combat-domain/legacy-authored-readiness.mjs change -> re-fold).
 // S6-coupled: combat-authored-qa-v1 folded into source battle.html (qaForceAuthoredAction
 // in the __HON_VIET__ API). Dist text unchanged.
-// 2026-09-28 auto-battle skill cadence. Keep AFTER the authored owners (anchors
-// on the final decideAi text). Do not edit battle.html.
-await import('./auto-skill-cadence-v1.mjs');
-const { installBattleFormationTargeting } = await import('./battle-formation-targeting-v1.mjs');
-installBattleFormationTargeting(root);
+// S6-core-chain-K1 batch 2: auto-skill-cadence-v1 (decideAi regular-Skill branch +
+// one-paid-skill-per-ultimate accounting), battle-formation-targeting-v1 (facing-target
+// resolver, performAction visual target = damage target, dead-contact fallback) and
+// battle-turn-pacing-v1 (scheduler dead-time only; TIMING 40/0/60/80) folded into source
+// battle.html at this exact chain position. Keeping this order preserves the decideAi
+// anchors for owners that still run in-chain here.
 
 // Looping bodies/shields must not compete with temporary action leases.
 const { installBattlePersistentPages } = await import('./battle-persistent-pages-v1.mjs');
@@ -556,9 +557,6 @@ await installBattlePersistentPages(root);
 // S6-coupled: battle-ai-progress-v1 + hv-qa-ulti-final-v1 folded together into
 // source battle.html (decideAi wrap + QA ulti intent). Their intermediate anchors
 // are gone from the chain; dist text unchanged. src/combat-domain/ai-intent.mjs kept.
-// Scheduler handoff pacing only; preserve all authored action clocks/recovery.
-const { installBattleTurnPacing } = await import('./battle-turn-pacing-v1.mjs');
-installBattleTurnPacing(root);
 // Every battlefield painter must stop after a defeated hero's fall ends.
 const { installBattleDefeatExit } = await import('./battle-defeat-exit-v1.mjs');
 installBattleDefeatExit(root);

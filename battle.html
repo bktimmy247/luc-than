@@ -3378,17 +3378,18 @@ function mixedStatView(unit,combat){
   const QA_MODE = new URLSearchParams(location.search).get("qa") || "";
   const QA_SLOW_MOTION = QA_MODE === "arrow";
   const STATUS_ICON_QA = QA_MODE === "status-icons";
+  /* HV_BATTLE_TURN_PACING_V1 */
   const TIMING = Object.freeze({
     battleOpening: 650,
-    turnReveal: 360,
-    enemyThink: 300,
-    actionAnnounce: 300,
+    turnReveal: 40,
+    enemyThink: 0,
+    actionAnnounce: 60,
     approach: 520,
     windup: 430,
     meleeRelease: 300,
     impactHold: 320,
     return: 500,
-    turnRest: 480
+    turnRest: 80
   });
   // VFX-only pacing: keep movement/character states unchanged, but make authored
   // projectile/impact/field atlases read faster and stop lingering into the next turn.
@@ -5932,36 +5933,31 @@ function drawSplusToken(context, unit, time) {
   }
 
   function actionIgnoresFormation(actor, action){
-    const kind=actionKind(actor, action);
-    const role=actor?.team===TEAM_ENEMY?Core.enemyRoleFor(actor):null;
-    return ["aoe","aoeBurn","aoeDebuff","heal","healAll","guardAll","cleanseGuard","buffAll","hasteAll"].includes(kind) || actor.archetype === "ranger" || actor.archetype === "mystic" || (role==="assassin" && action!=="basic") || (state.bossPhase?.bossId===actor?.id && Core.bossPhaseCanPierce(state.bossPhase.phase,actor,action));
+    return ["aoe","aoeBurn","aoeDebuff","heal","healAll","guardAll","cleanseGuard","buffAll","hasteAll"].includes(actionKind(actor,action));
+  }
+  function usesFacingTarget(actor, action){
+    if(!actor)return false;
+    if(action==="basic")return true;
+    if(splusOwnsActor(actor))return false;
+    return !["aoe","aoeBurn","aoeDebuff","heal","healAll","guard","shield","guardAll","taunt","cleanseGuard","buff","buffAll","hasteAll","regen"].includes(actionKind(actor,action));
   }
 
   function legalTargetsFor(actor, action){
     if(splusOwnsActor(actor)&&splusCombat())return splusCombat().targets(actor,action);
-    const kind=actionKind(actor, action);
-    if(["heal","healAll","guardAll","cleanseGuard","buffAll","hasteAll"].includes(kind)) return living(actor.team);
-    const legal=Core.legalEnemyTargets(actor, enemiesOf(actor), {ignoreFormation:actionIgnoresFormation(actor,action)});
+    const kind=actionKind(actor,action);
+    if(["heal","healAll","guardAll","cleanseGuard","buffAll","hasteAll"].includes(kind))return living(actor.team);
+    const legal=Core.legalEnemyTargets(actor,enemiesOf(actor),{ignoreFormation:actionIgnoresFormation(actor,action)});
     const taunter=legal.find(unit=>Core.hasStatus(unit,"taunt"));
-    return taunter?[taunter]:legal;
+    if(taunter)return [taunter];
+    return usesFacingTarget(actor,action)?[Core.preferredOppositeTarget(actor,legal)].filter(Boolean):legal;
   }
 
   function preferredTargetFor(actor, action){
     if(splusOwnsActor(actor)&&splusCombat())return splusCombat().targets(actor,action)[0];
     const kind=actionKind(actor,action);
-    if(kind==="heal") return Core.lowestHealth(living(actor.team)) || actor;
-    if(["healAll","guardAll","cleanseGuard","buffAll","hasteAll"].includes(kind)) return Core.lowestHealth(living(actor.team)) || actor;
-    const legal=legalTargetsFor(actor, action);
-    const taunter=legal.find(unit=>Core.hasStatus(unit,"taunt"));
-    if(taunter) return taunter;
-    if(actor.team===TEAM_ENEMY){
-      /* The campaign path uses the reference game's readable auto-targeting:
-         choose the nearest opposing slot instead of exposing hidden role,
-         formation or boss-plan decisions. Dedicated modes keep the deeper AI. */
-      if(REFERENCE_SIMPLE)return Core.preferredOppositeTarget(actor,legal,{ignoreFormation:true})||legal[0];
-      if(state.bossPhase?.bossId===actor.id){const phasePick=Core.bossPhaseTarget(state.bossPhase.phase,actor,legal,action);if(phasePick)return phasePick;}return Core.enemyRolePriorityTarget(actor,legal,state.enemyFormation);
-    }
-    return Core.tacticalPriorityTarget(actor,legal);
+    if(["heal","healAll","guardAll","cleanseGuard","buffAll","hasteAll"].includes(kind))return Core.lowestHealth(living(actor.team))||actor;
+    const legal=legalTargetsFor(actor,action);
+    return legal.find(unit=>Core.hasStatus(unit,"taunt"))||Core.preferredOppositeTarget(actor,legal);
   }
 
   function sequenceTarget(){ const id=state.tacticalSequence?.targetId; const u=id?getUnit(id):null; return u&&u.hp>0?u:null; }
@@ -6255,8 +6251,14 @@ function rollbackLegacyShieldGrant(target,amount,{minimum=0}={}){
       if(["guardAll","hasteAll","buffAll"].includes(ultKind) && friends.filter(u=>Core.hpRatio(u)<0.75).length>=2) return {action:"ultimate",target:weak||actor};
       return {action:"ultimate",target:adaptiveTarget(actor,"ultimate",preferredTargetFor(actor,"ultimate"))};
     }
+    /* HV_AUTO_SKILL_CADENCE_V1: regular Skill joins the auto rotation once rage allows. */
+    const skillCost=Core.actionCost("skill");
+    if(!isDinhLoi(actor)&&!(typeof isThayMoAuthored==="function"&&isThayMoAuthored(actor))&&!actor._autoSkillSinceUltimate&&Number.isFinite(skillCost)&&actor.energy>=skillCost&&Core.canUseAction(actor,"skill")&&!(isOngPhoCarry(actor)&&actor.energy<70)){
+      const skillTarget=adaptiveTarget(actor,"skill",preferredTargetFor(actor,"skill"));
+      if(skillTarget)return {action:"skill",target:skillTarget};
+    }
     const talent=talentSkillIntent(actor);if(talent)return armTalentSkill(actor,talent);
-    const planned=plannedAiIntent(actor); if(planned)return planned;
+    const planned=plannedAiIntent(actor); if(planned)return usesFacingTarget(actor,planned.action)?{...planned,target:preferredTargetFor(actor,planned.action)}:planned;
     return {action:"basic",target:adaptiveTarget(actor,"basic",preferredTargetFor(actor,"basic"))};
   }
 
@@ -6655,6 +6657,7 @@ function settleLegacyStatusRemoval(target,types,{combat,count=Infinity,managedPo
     if(next && next!==a.active){ if(next==="focusguard")a.lastFocusHits={...a.observation.focusHits}; announceAdaptivePending(next); }
   }
   function adaptiveTarget(actor, action, fallback){
+    if(usesFacingTarget(actor,action))return preferredTargetFor(actor,action);
     if(actor.team!==TEAM_ENEMY)return fallback; const active=state.enemyAdaptive.active; const legal=legalTargetsFor(actor,action); if(!legal.length)return fallback;
     if(active==="ragehunt") return legal.slice().sort((a,b)=>b.energy-a.energy||Core.hpRatio(a)-Core.hpRatio(b))[0]||fallback;
     if(active==="antiheal"){ const support=legal.filter(u=>["healer","support"].includes(u.archetype||u.roleClass)); return support.slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0]||fallback; }
@@ -6974,7 +6977,7 @@ function settleLegacyDamage(actor,target,raw,{combat,actionId=null,action='basic
   function ongPhoChainTarget(actor, preferred){
     if(preferred?.hp>0) return preferred;
     const foes=living(actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER);
-    return foes.slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b)||nemViStacks(b)-nemViStacks(a))[0]||null;
+    return preferredTargetFor(actor,actor._tacticalAction||"basic")||null;
   }
   function ongPhoFollowUp(actor,target,multiplier,label,{forceCrit=false,addTaste=false}={}){
     if(!actor || actor.hp<=0)return 0;
@@ -7381,6 +7384,7 @@ function legacyReactionEffects(combat,grantLegacyStatus){
   async function performAction(actor, action, target) {
     if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;
     if(isBachDien(actor)) action=bachDienLegacyAction(action)||action;
+    if(usesFacingTarget(actor,action))target=preferredTargetFor(actor,action);
     if(actor?.kitVersion==='splus42-v2'&&splusCombat()){
       if(state.locked||state.mode!=='battle'||actor.id!==state.currentId||!splusCombat().canUse(actor,action))return;
       return performSplusAction(actor,action,target);
@@ -8821,6 +8825,8 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       return actor.energy;
     }
     __hvDebitActionEnergy3qAdapter(actor, cost, talentActivation);
+    if(action==="ultimate")actor._autoSkillSinceUltimate=false;
+    else if(action==="skill"&&cost>0)actor._autoSkillSinceUltimate=true;
     state.actionCount += 1;
     const actionRec=intelUnit(actor);if(actionRec){actionRec.actions+=1;if(action==="ultimate")actionRec.ultimates+=1;}
     const phase1Trace=window.__HV_BATTLE_PHASE1_TRACE;
@@ -8833,7 +8839,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     setStatus(`${actor.name} chuẩn bị ${actionName}`);
     dom.actionPrompt.textContent = `${actor.name} vào thế — quan sát nhịp ra đòn.`;
     dom.phaseLabel.textContent = action === "ultimate" ? "Tuyệt kỹ • Chuẩn bị" : isVersionedBasic(actor) ? "Basic • Chuẩn bị" : "Chuẩn bị hành động";
-    const ongPhoSkillAnnounce = isOngPho(actor) && (action === "skill" || action === "ultimate") ? 140 : TIMING.actionAnnounce;
+    const ongPhoSkillAnnounce = TIMING.actionAnnounce;
     setUnitState(actor, "idle", ongPhoSkillAnnounce);
     if (!await sleep(ongPhoSkillAnnounce, battleId)) return;
 
@@ -9167,9 +9173,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
         actor.x = origin.x; actor.y = origin.y;
         dom.phaseLabel.textContent = "Thu thế";
         setUnitState(actor, "idle", 800);
-        // v3.16.9: small post-action breathing room prevents the next turn from visually
-        // stepping on the last recovery pose/VFX without changing combat math.
-        if(!await sleepVisualMilliseconds(120,battleId))return;
+        // Authored recovery has completed; the scheduler owns the next-turn gap.
       } else {
         const moved=Math.abs(actor.x-origin.x)>1||Math.abs(actor.y-origin.y)>1;
         setStatus(moved?`${actor.name} trở lại đội hình`:`${actor.name} thu thế tại vị trí`);
