@@ -363,7 +363,9 @@ installFoldedFragment(root, { fragment: 'skill-seals-c-v1-body.html', id: 'hv-sk
 
 // SAFARI 2026-09-12 overlay pin — visualViewport + drop body.night containing-block.
 // Keep AFTER Wave G stubs. Do not restyle .cs-prepare.
-await import('./overlay-safari-hotfix-v1.mjs');
+// S6-fold: ./overlay-safari-hotfix-v1.mjs folded (static head/body appends installed at the old chain position). The viewport-fit=cover meta is pre-applied to source index.html.
+installFoldedFragment(root, { fragment: 'overlay-safari-hotfix-v1-head.html', id: 'hv-overlay-safari-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'overlay-safari-hotfix-v1-body.html', id: 'hv-overlay-safari-js', at: 'body' });
 
 // WAVE-H 2026-09-12 TKT-0065…0073 — fill stubs; do not add imports.
 // Keep AFTER overlay-safari-hotfix-v1.mjs. Do not touch journey-3d / end-3d.
