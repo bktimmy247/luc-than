@@ -9,7 +9,11 @@ const patchUrl = new URL('scripts/linh-dong-memory-v1.mjs', root);
 const patch = fs.existsSync(patchUrl) ? (await import(patchUrl)).patchLinhDongMemory : h => h;
 
 function harness(surface = 'battle') {
-  const html = patch(read(surface === 'battle' ? 'battle.html' : 'index.html'), surface);
+  // S6-fold migration: linh-dong-timing-main-v1 is folded into source battle.html, which removes
+  // the legacy TKT-0139 block this owner patches at chain 391. The battle fixture is the exact
+  // pre-timing legacy block (committed at the 130-state) — the owner's real input contract.
+  // patch() is idempotent via the TKT-0144 marker; assertions below are unchanged.
+  const html = patch(read(surface === 'battle' ? 'tests/fixtures/linh-dong-legacy-battle-block.html' : 'index.html'), surface);
   const made = [], requests = [];
   class Image {
     constructor() { this.complete = false; this.naturalWidth = 0; made.push(this); }

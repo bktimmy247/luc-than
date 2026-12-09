@@ -9,7 +9,10 @@ const read = rel => readFileSync(join(root, rel), 'utf8');
 
 test('L28-T1: live commands stay frozen', () => {
   const html = read('index.html');
-  assert.match(html, /function claimMail\(id\)/);
+  // S6-fold (transaction-contract-v1, S6-core-chain): claimMail now takes a commandId
+  // and commits through hvRunCommittedTransaction (see command-audit.mjs migration);
+  // the frozen live-command surface is the receipt-backed signature, not the bare one.
+  assert.match(html, /function claimMail\(id,commandId\)/);
   assert.match(html, /function claimAllMail\(/);
 });
 

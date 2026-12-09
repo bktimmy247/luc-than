@@ -1,0 +1,2071 @@
+<script id="hv-afk-chest-runtime-v1">(function(){'use strict';
+/**
+ * Pure AFK reward-chest contract.
+ *
+ * The presentation layer may animate a party fighting on a route, but this
+ * module is the only owner of elapsed time, the 15-hour cap and claim state.
+ * Reward rates are integer units per hour and are locked into the chest state
+ * at creation so a balance change cannot retroactively rewrite stored loot.
+ */
+
+const AFK_CHEST_SCHEMA = 'hon-viet-afk-chest/v1';
+const AFK_CAP_SECONDS = 15 * 60 * 60;
+const AFK_REWARD_HOUR_SECONDS = 60 * 60;
+const AFK_DEFAULT_REWARD_RATE = Object.freeze({
+  gold: 60,
+  tinh: 1,
+  hoat: 1
+});
+
+const INTEGER_MAX = 2147483647;
+
+function asNonNegativeInt(value, fallback = 0) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.max(0, Math.min(INTEGER_MAX, Math.floor(number)));
+}
+
+function asTimestamp(value, fallback = null) {
+  if (value === null || value === undefined || value === '') return fallback;
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < 0) return fallback;
+  return Math.floor(number);
+}
+
+function clampSeconds(value, capSeconds) {
+  return Math.max(0, Math.min(capSeconds, asNonNegativeInt(value)));
+}
+
+function cleanReward(input) {
+  const output = {};
+  if (!input || typeof input !== 'object') return output;
+  for (const [key, value] of Object.entries(input)) {
+    const amount = asNonNegativeInt(value);
+    if (amount > 0) output[key] = amount;
+  }
+  return output;
+}
+
+function cleanRate(input) {
+  const source = input && typeof input === 'object' ? input : AFK_DEFAULT_REWARD_RATE;
+  const output = {};
+  for (const [key, value] of Object.entries(source)) {
+    const amount = asNonNegativeInt(value);
+    if (amount > 0) output[key] = amount;
+  }
+  return output;
+}
+
+function cleanRemainder(input, rate) {
+  const output = {};
+  if (!input || typeof input !== 'object') return output;
+  for (const key of Object.keys(rate)) {
+    const amount = asNonNegativeInt(input[key]);
+    if (amount > 0) output[key] = amount % AFK_REWARD_HOUR_SECONDS;
+  }
+  return output;
+}
+
+function rewardHasValue(reward) {
+  return Object.values(reward || {}).some((amount) => asNonNegativeInt(amount) > 0);
+}
+
+function addReward(target, key, amount) {
+  const value = asNonNegativeInt(amount);
+  if (!value) return;
+  target[key] = Math.min(INTEGER_MAX, asNonNegativeInt(target[key]) + value);
+}
+
+function createAfkChestState({
+  now = null,
+  capSeconds = AFK_CAP_SECONDS,
+  rewardRate = AFK_DEFAULT_REWARD_RATE
+} = {}) {
+  const cap = Math.max(1, asNonNegativeInt(capSeconds, AFK_CAP_SECONDS));
+  const timestamp = asTimestamp(now);
+  return {
+    schema: AFK_CHEST_SCHEMA,
+    version: 1,
+    capSeconds: cap,
+    storedSeconds: 0,
+    lastAccruedAt: timestamp,
+    initializedAt: timestamp,
+    lastClaimAt: null,
+    claimCount: 0,
+    revision: 0,
+    rewardRate: cleanRate(rewardRate),
+    pendingReward: {},
+    rewardRemainder: {}
+  };
+}
+
+function normalizeAfkChestState(input, { now = null } = {}) {
+  const source = input && typeof input === 'object' ? input : {};
+  const capSeconds = Math.max(1, asNonNegativeInt(source.capSeconds, AFK_CAP_SECONDS));
+  const rewardRate = cleanRate(source.rewardRate);
+  const fallback = createAfkChestState({ now, capSeconds, rewardRate });
+  const lastAccruedAt = asTimestamp(source.lastAccruedAt, fallback.lastAccruedAt);
+  return {
+    schema: AFK_CHEST_SCHEMA,
+    version: 1,
+    capSeconds,
+    storedSeconds: clampSeconds(source.storedSeconds, capSeconds),
+    lastAccruedAt,
+    initializedAt: asTimestamp(source.initializedAt, lastAccruedAt),
+    lastClaimAt: asTimestamp(source.lastClaimAt),
+    claimCount: asNonNegativeInt(source.claimCount),
+    revision: asNonNegativeInt(source.revision),
+    rewardRate,
+    pendingReward: cleanReward(source.pendingReward),
+    rewardRemainder: cleanRemainder(source.rewardRemainder, rewardRate)
+  };
+}
+
+/**
+ * Apply elapsed time once. No wall clock is read here: callers supply `now`
+ * so tests and save migrations can be deterministic.
+ */
+function accrueAfkChest(input, { now = null } = {}) {
+  const state = normalizeAfkChestState(input);
+  const timestamp = asTimestamp(now);
+  if (timestamp === null) {
+    return { state, changed: false, reason: 'invalid-time', elapsedSeconds: 0, accruedSeconds: 0 };
+  }
+
+  if (state.lastAccruedAt === null) {
+    const initialized = {
+      ...state,
+      lastAccruedAt: timestamp,
+      initializedAt: state.initializedAt ?? timestamp,
+      revision: state.revision + 1
+    };
+    return { state: initialized, changed: true, reason: 'initialized', elapsedSeconds: 0, accruedSeconds: 0 };
+  }
+
+  if (timestamp < state.lastAccruedAt) {
+    return { state, changed: false, reason: 'clock-backwards', elapsedSeconds: 0, accruedSeconds: 0 };
+  }
+
+  const elapsedSeconds = Math.floor((timestamp - state.lastAccruedAt) / 1000);
+  if (elapsedSeconds <= 0) {
+    return { state, changed: false, reason: 'no-elapsed-time', elapsedSeconds: 0, accruedSeconds: 0 };
+  }
+
+  const capacity = Math.max(0, state.capSeconds - state.storedSeconds);
+  const accruedSeconds = Math.min(elapsedSeconds, capacity);
+  const pendingReward = { ...state.pendingReward };
+  const rewardRemainder = { ...state.rewardRemainder };
+
+  for (const [key, ratePerHour] of Object.entries(state.rewardRate)) {
+    const carried = asNonNegativeInt(rewardRemainder[key]);
+    const units = accruedSeconds * ratePerHour + carried;
+    const earned = Math.floor(units / AFK_REWARD_HOUR_SECONDS);
+    rewardRemainder[key] = units % AFK_REWARD_HOUR_SECONDS;
+    addReward(pendingReward, key, earned);
+  }
+
+  const next = {
+    ...state,
+    storedSeconds: state.storedSeconds + accruedSeconds,
+    lastAccruedAt: timestamp,
+    pendingReward,
+    rewardRemainder,
+    revision: state.revision + 1
+  };
+  return {
+    state: next,
+    changed: true,
+    reason: accruedSeconds < elapsedSeconds ? 'cap-reached' : 'accrued',
+    elapsedSeconds,
+    accruedSeconds
+  };
+}
+
+function getAfkChestView(input, { now = null } = {}) {
+  const accrued = accrueAfkChest(input, { now });
+  const state = accrued.state;
+  const fullness = state.capSeconds > 0 ? state.storedSeconds / state.capSeconds : 1;
+  const isFull = state.storedSeconds >= state.capSeconds;
+  const claimable = state.storedSeconds > 0 && (isFull || rewardHasValue(state.pendingReward));
+  return {
+    ...accrued,
+    state,
+    storedSeconds: state.storedSeconds,
+    capSeconds: state.capSeconds,
+    fullness: Math.max(0, Math.min(1, fullness)),
+    isFull,
+    pendingReward: { ...state.pendingReward },
+    claimable
+  };
+}
+
+/**
+ * Claim is deliberately separate from accrual. It returns the exact reward
+ * payload for the outer transaction layer to apply atomically to player data.
+ */
+function claimAfkChest(input, { now = null } = {}) {
+  const view = getAfkChestView(input, { now });
+  const timestamp = asTimestamp(now);
+  if (timestamp === null) {
+    return { state: view.state, changed: false, reason: 'invalid-time', reward: {} };
+  }
+  if (!view.claimable) {
+    return {
+      state: view.state,
+      changed: false,
+      reason: view.storedSeconds <= 0 ? 'empty' : 'reward-not-ready',
+      reward: {},
+      accruedSeconds: view.accruedSeconds
+    };
+  }
+
+  const next = {
+    ...view.state,
+    storedSeconds: 0,
+    lastAccruedAt: timestamp,
+    lastClaimAt: timestamp,
+    claimCount: view.state.claimCount + 1,
+    pendingReward: {},
+    // Keep sub-unit progress so early claims do not silently destroy earned
+    // fractions of the configured hourly reward rate.
+    rewardRemainder: { ...view.state.rewardRemainder },
+    revision: view.state.revision + 1
+  };
+  return {
+    state: next,
+    changed: true,
+    reason: 'claimed',
+    reward: { ...view.pendingReward },
+    accruedSeconds: view.accruedSeconds
+  };
+}
+
+// Read models only. Opening a screen must not advance a stage or grant loot.
+const CAMPAIGN_BOARD_SIZE = 6;
+function campaignSlotRow(slot) {
+  return slot < 3 ? 'front' : 'back';
+}
+
+function clonePick(pick, slot) {
+  return { id: pick.id, row: campaignSlotRow(slot), slot };
+}
+
+function uniqueSlotMap(squad) {
+  const used = new Set();
+  const mapped = [];
+  for (const pick of squad) {
+    const slot = Number(pick?.slot);
+    if (!Number.isInteger(slot) || slot < 0 || slot >= CAMPAIGN_BOARD_SIZE || used.has(slot) || typeof pick?.id !== 'string') {
+      return null;
+    }
+    used.add(slot);
+    mapped.push({ pick, slot });
+  }
+  return mapped;
+}
+
+function expandCampaignBoard(squad) {
+  const board = Array(CAMPAIGN_BOARD_SIZE).fill(null);
+  const list = Array.isArray(squad) ? squad.filter(pick => pick && typeof pick.id === 'string') : [];
+  const unique = uniqueSlotMap(list);
+  if (unique) {
+    for (const { pick, slot } of unique) board[slot] = clonePick(pick, slot);
+    return board;
+  }
+  const spill = [];
+  const front = list.filter(pick => pick.row === 'front');
+  const back = list.filter(pick => pick.row !== 'front');
+  front.forEach((pick, i) => { if (i < 3) board[i] = clonePick(pick, i); else spill.push(pick); });
+  back.forEach((pick, i) => { if (i < 3) board[i + 3] = clonePick(pick, i + 3); else spill.push(pick); });
+  spill.forEach(pick => {
+    const slot = board.findIndex(cell => !cell);
+    if (slot >= 0) board[slot] = clonePick(pick, slot);
+  });
+  return board;
+}
+
+function compactCampaignBoard(board) {
+  return (Array.isArray(board) ? board : []).flatMap((pick, slot) => pick ? [clonePick(pick, slot)] : []);
+}
+
+function toggleCampaignHero(squad, heroId, ownedIds) {
+  const board = expandCampaignBoard(squad);
+  if (!ownedIds.includes(heroId)) return compactCampaignBoard(board);
+  const index = board.findIndex(pick => pick?.id === heroId);
+  if (index >= 0) {
+    board[index] = null;
+    return compactCampaignBoard(board);
+  }
+  if (board.every(Boolean)) return compactCampaignBoard(board);
+  const slot = board.findIndex(pick => !pick);
+  board[slot] = clonePick({ id: heroId }, slot);
+  return compactCampaignBoard(board);
+}
+
+function swapCampaignPositions(squad, from, to) {
+  const board = expandCampaignBoard(squad);
+  if (![from, to].every(i => Number.isInteger(i) && i >= 0 && i < CAMPAIGN_BOARD_SIZE)) {
+    return compactCampaignBoard(board);
+  }
+  const source = board[from];
+  const target = board[to];
+  board[from] = target ? clonePick(target, from) : null;
+  board[to] = source ? clonePick(source, to) : null;
+  return compactCampaignBoard(board);
+}
+
+function campaignCheckpoint(player, chapters, sequenceFor) {
+  const unlocked = new Set(player?.unlockedChapters || []);
+  const cleared = new Set(player?.clearedChapters || []);
+  const available = chapters.filter(chapter => unlocked.has(chapter.idx));
+  const chapter = available.find(candidate => !cleared.has(candidate.idx)) || available.at(-1);
+  if (!chapter) return null;
+  const sequence = sequenceFor(chapter.idx);
+  if (!Array.isArray(sequence) || !sequence.length) return null;
+  const replay = cleared.has(chapter.idx);
+  const raw = Number(player?.campaignStages?.[chapter.idx]);
+  const stageIndex = Math.max(0, Math.min(sequence.length - 1, Number.isFinite(raw) ? Math.floor(raw) : 0));
+  return { chapterIndex: chapter.idx, title: chapter.title || chapter.name || 'Hành tẩu', stageIndex,
+    stageCount: sequence.length, battleId: sequence[stageIndex], replay,
+    key: chapter.idx + ':' + stageIndex + ':' + sequence[stageIndex] };
+}
+
+// A selected hero already on the field swaps places; row belongs to the slot.
+// Return fresh records so Cancel can discard every change without a save.
+function replaceCampaignSlot(squad, index, heroId, ownedIds) {
+  const board = expandCampaignBoard(squad);
+  if (!Number.isInteger(index) || index < 0 || index >= CAMPAIGN_BOARD_SIZE || !ownedIds.includes(heroId)) {
+    return compactCampaignBoard(board);
+  }
+  const existing = board.findIndex(pick => pick?.id === heroId);
+  if (existing === index) return compactCampaignBoard(board);
+  const previous = board[index];
+  board[index] = clonePick({ id: heroId }, index);
+  if (existing >= 0) board[existing] = previous ? clonePick(previous, existing) : null;
+  return compactCampaignBoard(board);
+}
+
+// Match the combat board's three front / three back positions. A row change
+// exchanges the paired positions, so battle will not silently spill another hero.
+function swapCampaignRows(squad, index) {
+  if (!Number.isInteger(index) || index < 0 || index > 5) return compactCampaignBoard(expandCampaignBoard(squad));
+  const target = index < 3 ? index + 3 : index - 3;
+  return swapCampaignPositions(squad, index, target);
+}
+
+const BACKGROUND_ROOT = 'assets/battle/backgrounds-v1';
+
+/**
+ * The authored battle-stage set from the Hồn Việt / Giang Hồ background pack.
+ * Keep this data independent from the HTML patch so campaign, QA and future
+ * battle modes can select the same deterministic artwork.
+ */
+const BATTLE_BACKGROUND_ENTRIES = Object.freeze([
+  { index: 1, key: 'thanh-truc-suong-lam', label: 'Thung lũng trúc sương lam', source: `${BACKGROUND_ROOT}/01-thanh-truc-suong-lam.png` },
+  { index: 2, key: 'thac-bac-ngan-son', label: 'Thác Bạc Ngân Sơn', source: `${BACKGROUND_ROOT}/02-thac-bac-ngan-son.png` },
+  { index: 3, key: 'ho-lien-nguyet', label: 'Hồ Liên Nguyệt', source: `${BACKGROUND_ROOT}/03-ho-lien-nguyet.png` },
+  { index: 4, key: 'quan-ai-phong-diep', label: 'Quán Ải Phong Diệp', source: `${BACKGROUND_ROOT}/04-quan-ai-phong-diep.png` },
+  { index: 5, key: 'bac-thang-mua-gat', label: 'Bậc thang mùa gặt', source: `${BACKGROUND_ROOT}/05-bac-thang-mua-gat.png` },
+  { index: 6, key: 'ben-song-den-hoa', label: 'Bến sông đèn hoa', source: `${BACKGROUND_ROOT}/06-ben-song-den-hoa.png` },
+  { index: 7, key: 'son-tu-van-hai', label: 'Sơn tự Vân Hải', source: `${BACKGROUND_ROOT}/07-son-tu-van-hai.png` },
+  { index: 8, key: 'co-moc-dinh-lang', label: 'Cổ Mộc Đình Làng', source: `${BACKGROUND_ROOT}/08-co-moc-dinh-lang.png` },
+  { index: 9, key: 'thung-lung-da-lam', label: 'Thung lũng đá lam', source: `${BACKGROUND_ROOT}/09-thung-lung-da-lam.png` },
+  { index: 10, key: 'dao-nguyen-xuan', label: 'Đào Nguyên Xuân', source: `${BACKGROUND_ROOT}/10-dao-nguyen-xuan.png` },
+  { index: 11, key: 'lang-lo-dong', label: 'Làng Lò Đồng', source: `${BACKGROUND_ROOT}/11-lang-lo-dong.png` },
+  { index: 12, key: 'den-vu-loi', label: 'Đền Vũ Lôi', source: `${BACKGROUND_ROOT}/12-den-vu-loi.png` },
+  { index: 13, key: 'lang-hai-nhai', label: 'Làng Hải Nhai', source: `${BACKGROUND_ROOT}/13-lang-hai-nhai.png` },
+  { index: 14, key: 'tung-tuyet-co-son', label: 'Tùng Tuyết Cổ Sơn', source: `${BACKGROUND_ROOT}/14-tung-tuyet-co-son.png` },
+  { index: 15, key: 'tim-hoang-hon', label: 'Miền tím hoàng hôn', source: `${BACKGROUND_ROOT}/15-tim-hoang-hon.png` },
+  { index: 16, key: 'hang-van-nhu', label: 'Hang Vạn Nhũ', source: `${BACKGROUND_ROOT}/16-hang-van-nhu.png` },
+  { index: 17, key: 'doi-tra-may', label: 'Đồi Trà Mây', source: `${BACKGROUND_ROOT}/17-doi-tra-may.png` },
+  { index: 18, key: 'co-thanh-da', label: 'Cổ Thành Đá', source: `${BACKGROUND_ROOT}/18-co-thanh-da.png` },
+  { index: 19, key: 'vuon-thuy-truc', label: 'Vườn Thủy Trúc', source: `${BACKGROUND_ROOT}/19-vuon-thuy-truc.png` },
+  { index: 20, key: 'san-hoi-mua-vang', label: 'Sân hội mùa vàng', source: `${BACKGROUND_ROOT}/20-san-hoi-mua-vang.png` }
+].map((entry) => Object.freeze(entry)));
+
+// The first campaign encounters get authored themes in sequence. Training and
+// the stable fallback reserve the final two themes, while unknown IDs use a
+// deterministic hash so newly added encounters still receive variety.
+const BATTLE_BACKGROUND_ID_ORDER = Object.freeze([
+  'ch01_fight_street_mobs',
+  'ch01_boss_chungcu',
+  'ch02_fight_email_bay',
+  'ch02_fight_bao_cao_song',
+  'ch02_boss_sep_tong',
+  'ch03_fight_vo_so_rong',
+  'ch03_fight_tau_ma',
+  'ch03_boss_cua_hoang_de',
+  'ch04_fight_day_chuyen',
+  'ch04_fight_quan_ly_ca_dem',
+  'ch04_boss_giam_doc',
+  'ch05_fight_sinh_nhat_trong',
+  'ch05_fight_thu_chua_gui',
+  'ch05_boss_ban_the_bi_quen',
+  'ch06_fight_tang_may',
+  'ch06_boss_phase_1',
+  'ch06_boss_phase_2',
+  'ch06_boss_phase_3',
+  'luyen_tap',
+  'default'
+]);
+
+const BATTLE_BACKGROUND_BY_BATTLE_ID = Object.freeze(
+  Object.fromEntries(BATTLE_BACKGROUND_ID_ORDER.map((battleId, index) => [battleId, BATTLE_BACKGROUND_ENTRIES[index]]))
+);
+
+function stableHash(value) {
+  return [...String(value)].reduce((hash, character) => (
+    ((hash * 31) + character.codePointAt(0)) >>> 0
+  ), 17);
+}
+
+function selectBattleBackground(battleId = '') {
+  const normalizedId = String(battleId || '').trim();
+  if (BATTLE_BACKGROUND_BY_BATTLE_ID[normalizedId]) return BATTLE_BACKGROUND_BY_BATTLE_ID[normalizedId];
+  if (!normalizedId) return BATTLE_BACKGROUND_BY_BATTLE_ID.default;
+  return BATTLE_BACKGROUND_ENTRIES[stableHash(normalizedId) % BATTLE_BACKGROUND_ENTRIES.length];
+}
+
+/**
+ * Authored Lục Ảnh idle runtime contract.
+ *
+ * The source pack contains 96 full-body frames. They are normalized into one
+ * 8×12 lossless WebP atlas with 480 px cells. The re-uploaded IDLE(2).rar
+ * contains authored RGBA; the older RGB upload must never be keyed again or
+ * substituted. A fixed square crop preserves scale and baseline across frames.
+ */
+const LUC_ANH_IDLE_1080 = Object.freeze({
+  src: 'assets/characters/luc-anh/idle-rgba-v1-atlas.webp',
+  frames: 96,
+  cols: 8,
+  rows: 12,
+  cellW: 480,
+  cellH: 480,
+  ms: 42,
+  loop: true,
+  encoding: 'webp-lossless',
+  source: Object.freeze({
+    archive: 'IDLE(2).rar',
+    archiveSha256: 'b6eec16bfb8b01fcf57c16af7ab1d4a869265deec6651323793e90ee79ff64d0',
+    width: 1510,
+    height: 1004,
+    alpha: 'preserve-authored-rgba',
+    crop: Object.freeze({ left: 230, top: 7, width: 976, height: 976 })
+  })
+});
+
+const LUC_ANH_IDLE_1080_ATLAS = Object.freeze({
+  width: LUC_ANH_IDLE_1080.cols * LUC_ANH_IDLE_1080.cellW,
+  height: LUC_ANH_IDLE_1080.rows * LUC_ANH_IDLE_1080.cellH
+});
+
+
+/**
+ * Combat-only derivative of the verified RGBA idle atlas.
+ *
+ * The source stays 480 px per cell for hero detail/result presentation.
+ * Battle uses 240 px per cell so the native atlas cache can keep movement/VFX
+ * resident without falling back to the older RGB/black-keyed source.
+ */
+const LUC_ANH_IDLE_BATTLE = Object.freeze({
+  ...LUC_ANH_IDLE_1080,
+  src: 'assets/characters/luc-anh/idle-rgba-v1-battle-atlas.webp',
+  cellW: 240,
+  cellH: 240,
+  encoding: 'webp-lossless-derived-0.5',
+  derivedFrom: LUC_ANH_IDLE_1080.src
+});
+
+const LUC_ANH_IDLE_BATTLE_ATLAS = Object.freeze({
+  width: LUC_ANH_IDLE_BATTLE.cols * LUC_ANH_IDLE_BATTLE.cellW,
+  height: LUC_ANH_IDLE_BATTLE.rows * LUC_ANH_IDLE_BATTLE.cellH
+});
+
+const OWNER_NAME = /^[A-Za-z][A-Za-z0-9._:-]{0,79}$/;
+
+function displayOwner(owner) {
+  const value = String(owner ?? 'scene').trim();
+  return OWNER_NAME.test(value) ? value : 'scene';
+}
+
+function errorRecord(owner, id, error) {
+  return {
+    owner,
+    id,
+    message: error instanceof Error ? error.message : String(error)
+  };
+}
+
+/**
+ * Small, dependency-free scope for resources owned by one scene activation.
+ * The scope deliberately does not own the DOM root: a route may hide and
+ * reuse that root, while activation work (RAF, timers, observers and loads)
+ * must be disposable and replaceable.
+ */
+function createSceneLifetime(owner = 'scene') {
+  const name = displayOwner(owner);
+  const entries = new Map();
+  const errors = [];
+  let nextId = 0;
+  let generation = 0;
+  let disposed = false;
+
+  function run(entry) {
+    try {
+      entry.dispose();
+      return true;
+    } catch (error) {
+      errors.push(errorRecord(name, entry.id, error));
+      return false;
+    }
+  }
+
+  function add(disposer) {
+    if (typeof disposer !== 'function') throw new TypeError('Scene disposer phải là function.');
+    const entry = { id: ++nextId, dispose: disposer };
+    if (disposed) {
+      run(entry);
+      return () => false;
+    }
+    entries.set(entry.id, entry);
+    let released = false;
+    return () => {
+      if (released) return false;
+      released = true;
+      if (!entries.delete(entry.id)) return false;
+      return run(entry);
+    };
+  }
+
+  function track(resource, disposer) {
+    if (typeof disposer !== 'function') throw new TypeError('Resource disposer phải là function.');
+    add(() => disposer(resource));
+    return resource;
+  }
+
+  function trackEventListener(target, type, listener, options) {
+    if (!target || typeof target.addEventListener !== 'function' ||
+        typeof target.removeEventListener !== 'function') {
+      throw new TypeError('Event target của scene không hợp lệ.');
+    }
+    if (disposed) return false;
+    target.addEventListener(type, listener, options);
+    return add(() => target.removeEventListener(type, listener, options));
+  }
+
+  function trackTimeout(callback, delay, ...args) {
+    let release = null;
+    const handle = setTimeout(() => {
+      release?.();
+      if (!disposed) callback(...args);
+    }, delay);
+    release = add(() => clearTimeout(handle));
+    return handle;
+  }
+
+  function trackInterval(callback, delay, ...args) {
+    const handle = setInterval(() => {
+      if (!disposed) callback(...args);
+    }, delay);
+    return track(handle, clearInterval);
+  }
+
+  function trackAnimationFrame(callback) {
+    const handle = requestAnimationFrame(time => {
+      if (!disposed) callback(time);
+    });
+    return track(handle, cancelAnimationFrame);
+  }
+
+  function trackObserver(observer) {
+    if (!observer || typeof observer.disconnect !== 'function') {
+      throw new TypeError('Observer của scene không hợp lệ.');
+    }
+    return track(observer, value => value.disconnect());
+  }
+
+  function trackAbortController(controller = new AbortController()) {
+    if (!controller || typeof controller.abort !== 'function') {
+      throw new TypeError('AbortController của scene không hợp lệ.');
+    }
+    return track(controller, value => {
+      if (!value.signal?.aborted) value.abort();
+    });
+  }
+
+  function guard(callback) {
+    if (typeof callback !== 'function') throw new TypeError('Scene callback phải là function.');
+    return (...args) => disposed ? undefined : callback(...args);
+  }
+
+  function dispose() {
+    if (disposed) {
+      return { ok: errors.length === 0, owner: name, disposed: true, released: 0, errors: [...errors] };
+    }
+    disposed = true;
+    generation += 1;
+    const pending = [...entries.values()].reverse();
+    entries.clear();
+    let released = 0;
+    for (const entry of pending) if (run(entry)) released += 1;
+    return { ok: errors.length === 0, owner: name, disposed: true, released, errors: [...errors] };
+  }
+
+  function snapshot() {
+    return {
+      owner: name,
+      disposed,
+      generation,
+      pending: entries.size,
+      registrations: nextId,
+      errors: [...errors]
+    };
+  }
+
+  return Object.freeze({
+    add,
+    track,
+    trackEventListener,
+    trackTimeout,
+    trackInterval,
+    trackAnimationFrame,
+    trackObserver,
+    trackAbortController,
+    guard,
+    dispose,
+    isActive: () => !disposed,
+    isDisposed: () => disposed,
+    generation: () => generation,
+    snapshot
+  });
+}
+
+// Clean-room pack lifecycle: resource identity, reservation-before-decode,
+// owner ref-count and delayed cleanup. Campaign must never turn a denied pack
+// into a permanently invisible actor.
+
+function campaignResourceKey(pack) {
+  return [pack?.heroId, pack?.clip, pack?.tier, pack?.src].map(v => String(v ?? '')).join(':');
+}
+
+function createCampaignResourcePackCache(options = {}) {
+  const maxDecodedBytes = Number(options.maxDecodedBytes ?? 128 * 1024 * 1024);
+  const maxLoading = Math.max(1, Number(options.maxLoading ?? 2));
+  const clearDelayMs = Math.max(0, Number(options.clearDelayMs ?? 10_000));
+  const makeImage = options.makeImage || (() => null);
+  const load = options.load || (async (pack, image) => ({ image: image || new Image(), decodedBytes: pack.decodedBytes }));
+  const entries = new Map(), queue = [];
+  let bytes = 0, reservedBytes = 0, loading = 0, serial = 0;
+
+  const owners = entry => entry.owners.size;
+  const releaseImage = image => { try { image?.close?.(); } catch (_) {} try { image?.removeAttribute?.('src'); } catch (_) {} };
+  const settle = (entry, method, value) => {
+    if (entry.settled) return false;
+    entry.settled = true;
+    entry[method](value);
+    return true;
+  };
+  const finishLoading = entry => {
+    if (!entry.loadingCounted) return;
+    entry.loadingCounted = false;
+    loading = Math.max(0, loading - 1);
+    reservedBytes = Math.max(0, reservedBytes - entry.reservation);
+  };
+  const remove = entry => {
+    if (entries.get(entry.key) !== entry) return;
+    entries.delete(entry.key);
+    finishLoading(entry);
+    if (entry.bytes) bytes = Math.max(0, bytes - entry.bytes);
+    entry.bytes = 0;
+    releaseImage(entry.image);
+  };
+  const evict = need => {
+    while (bytes + reservedBytes + need > maxDecodedBytes) {
+      const oldest = [...entries.values()].filter(e => e.state === 'ready' && !owners(e))
+        .sort((a, b) => a.lastUsedAt - b.lastUsedAt || a.serial - b.serial)[0];
+      if (!oldest) return false;
+      remove(oldest);
+    }
+    return true;
+  };
+
+  function pump(now = Date.now()) {
+    while (loading < maxLoading && queue.length) {
+      const job = queue[0], entry = job.entry;
+      if (entries.get(job.key) !== entry || entry.cancelled || entry.state !== 'queued') {
+        queue.shift();
+        settle(entry, 'reject', new Error(`cancelled ${job.key}`));
+        continue;
+      }
+      const reservation = entry.reservation;
+      if (!evict(reservation)) {
+        // A current decoder may settle and free/release memory. Do not reject the
+        // waiting actor early or leave it permanently invisible.
+        if (loading) return;
+        queue.shift(); entry.state = 'failed'; remove(entry);
+        settle(entry, 'reject', new Error(`decoded budget unavailable for ${job.key}`));
+        continue;
+      }
+      queue.shift(); loading += 1; reservedBytes += reservation; entry.state = 'loading'; entry.loadingCounted = true;
+      const generation = entry.generation;
+      Promise.resolve().then(() => {
+        if (entry.cancelled || entries.get(entry.key) !== entry || entry.generation !== generation) {
+          throw new Error(`cancelled ${entry.key}`);
+        }
+        return load(entry.pack, entry.image);
+      }).then(result => {
+        finishLoading(entry);
+        if (entry.cancelled || entries.get(entry.key) !== entry || entry.generation !== generation) {
+          releaseImage(result?.image);
+          settle(entry, 'reject', new Error(`cancelled ${entry.key}`));
+          return;
+        }
+        const actual = Number(result?.decodedBytes ?? reservation);
+        if (!Number.isFinite(actual) || actual <= 0 || actual > maxDecodedBytes || bytes + reservedBytes + actual > maxDecodedBytes) {
+          entry.state = 'failed'; remove(entry);
+          settle(entry, 'reject', new Error(`decoded budget exceeded for ${entry.key}`));
+          return;
+        }
+        entry.image = result?.image ?? entry.image ?? result;
+        entry.bytes = actual; entry.state = 'ready'; entry.lastUsedAt = now; bytes += actual;
+        // Free the loading slot before resolving callers: the queued asset may
+        // begin on the same lifecycle turn, matching the bounded preload plan.
+        pump(Date.now());
+        settle(entry, 'resolve', { key: entry.key, image: entry.image, bytes: actual });
+      }).catch(error => {
+        finishLoading(entry);
+        if (entries.get(entry.key) === entry && !entry.cancelled) {
+          entry.state = 'failed'; remove(entry);
+        }
+        pump(Date.now());
+        settle(entry, 'reject', error instanceof Error ? error : new Error(String(error)));
+      }).finally(() => { pump(Date.now()); });
+    }
+  }
+
+  function ensure(pack, owner = 'default', now = Date.now()) {
+    const key = campaignResourceKey(pack), reservation = Number(pack?.decodedBytes);
+    if (!key || !Number.isFinite(reservation) || reservation <= 0 || reservation > maxDecodedBytes) {
+      const promise = Promise.reject(new Error(`decoded budget invalid for ${key}`)); promise.catch(() => {});
+      return { key, image: null, state: 'failed', promise };
+    }
+    let entry = entries.get(key);
+    if (!entry) {
+      let resolve, reject;
+      const promise = new Promise((ok, fail) => { resolve = ok; reject = fail; }); promise.catch(() => {});
+      entry = { key, pack, reservation, owners: new Set(), image: makeImage(pack), bytes: 0, state: 'queued',
+        pendingClearAt: null, lastUsedAt: now, serial: ++serial, generation: 1, cancelled: false, settled: false, promise, resolve, reject };
+      entries.set(key, entry); queue.push({ key, entry });
+      // First-body images may overtake queued animation, never active decodes.
+      // Equal priorities retain FIFO order and the existing memory reservations.
+      queue.sort((a,b)=>(Number(b.entry.pack.priority)||0)-(Number(a.entry.pack.priority)||0)||a.entry.serial-b.entry.serial);
+    }
+    entry.owners.add(String(owner)); entry.lastUsedAt = now; entry.pendingClearAt = null; pump(now);
+    return { key, get image() { return entry.image; }, get state() { return entry.state; }, promise: entry.promise };
+  }
+  const acquire = (pack, owner = 'default', now = Date.now()) => ensure(pack, owner, now).promise;
+  function release(packOrKey, owner = 'default', now = Date.now()) {
+    const key = typeof packOrKey === 'string' ? packOrKey : campaignResourceKey(packOrKey), entry = entries.get(key);
+    if (!entry) return false;
+    entry.owners.delete(String(owner)); entry.lastUsedAt = now;
+    if (!owners(entry)) entry.pendingClearAt = now + clearDelayMs;
+    return true;
+  }
+  function clearScope(scope, now = Date.now()) {
+    const prefix = String(scope);
+    for (const entry of [...entries.values()]) for (const owner of [...entry.owners]) {
+      if (owner === prefix || owner.startsWith(prefix + ':')) release(entry.key, owner, now);
+    }
+    sweep(now);
+  }
+  function sweep(now = Date.now()) {
+    for (const entry of [...entries.values()]) if (!owners(entry) && entry.pendingClearAt != null && entry.pendingClearAt <= now) {
+      entry.cancelled = true; entry.generation += 1; remove(entry); settle(entry, 'reject', new Error(`purged ${entry.key}`));
+    }
+    pump(now);
+  }
+  function purge() {
+    for (const entry of [...entries.values()]) {
+      entry.cancelled = true; entry.generation += 1;
+      finishLoading(entry);
+      remove(entry); settle(entry, 'reject', new Error(`purged ${entry.key}`));
+    }
+    queue.length = 0;
+  }
+  function inspect() { return { bytes, reservedBytes, maxDecodedBytes, maxLoading, loading, queued: queue.length,
+    entries: [...entries.values()].map(e => ({ key: e.key, state: e.state, bytes: e.bytes, reservation: e.reservation, owners: owners(e), pendingClear: e.pendingClearAt != null })) }; }
+  return { ensure, acquire, release, clearScope, sweep, purge, inspect };
+}
+
+
+// Source-normalized eye centre and cheek width, reviewed on the actual artwork.
+// These are landmarks, not independent per-hero display sizes.
+const ROSTER_PORTRAIT_STANDARD = Object.freeze({eyeX:50, eyeY:34, faceWidth:38});
+const ROSTER_PORTRAIT_LANDMARKS = Object.freeze({
+  'assets/characters/bach-dien/card.webp':[55,17,13], // Authored mask; do not paint eyes onto it.
+  'assets/characters/linh-dong/card.webp':[60,29,22],
+  'assets/characters/luc-anh/card.webp':[69,31,17],
+  'assets/characters/ong-pho/card.png':[71,35,23],
+  'assets/characters/ky-van/avatar.webp':[73,25,31],
+  'assets/characters/tieu-phong/avatar.webp':[71,26,29],
+  'assets/characters/hong-thuong/avatar.webp':[50,41,23],
+  'assets/characters/be-an/avatar.webp':[54,45,9], // Re-measured 2026-10-24 on the current 1056x672 avatar with a 1% grid: eye centre (54,45), cheek-to-cheek ~9%. The previous 23 made the card show her whole body tiny (owner: "từ bé An trở đi ảnh đại diện không đúng khuôn khổ").
+  'assets/characters/khaos/avatar.webp':[71,58,17], // Measured 2026-10-19 on 512px avatar: blindfold centre (364,298), cheek width ~86px. Authored blindfold; do not paint eyes.
+  'assets/characters/co-nuong/avatar.webp':[58,33,17],
+  'assets/characters/tich-dao/roster-open-eyes-*.webp':[50,27,22], // Re-measured 2026-11-28 on the Hồ Nương full-body idle (480x440 cell, figure spans 3-100% height): image top on the card top keeps the head and the whole upper body in frame.
+  'assets/heroes-concept/crops/duelist-00.png':[71,21,13],
+  'assets/heroes-concept/crops/guardian-00.png':[58,23,13],
+  'assets/heroes-concept/crops/healer-00.png':[59,19,12],
+  'assets/heroes-concept/crops/mystic-00.png':[59,22,11],
+  'assets/heroes-concept/crops/ranger-00.png':[60,24,12],
+  'assets/heroes-concept/crops/striker-00.png':[62,22,14],
+  // Pipeline portraits (idle frame 0, full body) measured 2026-10-24 on a 1% grid of the actual file. The hash in the
+  // file name changes on every re-pack while the frame geometry does not, so they are keyed by portrait-*.webp.
+  // Before re-using a value after a re-pack, check the silhouette bbox is unchanged (scripts/hero/portrait-grid.mjs).
+  'assets/characters/nyx/portrait-*.webp':[64,27,16], // Authored blindfold: centre of the band; do not paint eyes.
+  'assets/characters/bach-y-van-phong/portrait-*.webp':[50,22,9], // Authored blindfold: centre of the band; do not paint eyes.
+  'assets/characters/khaos/portrait-*.webp':[62,41,11], // Authored blindfold (same as avatar.webp rule).
+  'assets/characters/nguyet-diep/portrait-*.webp':[58,25,9],
+  'assets/characters/khiet-dan/portrait-*.webp':[53,25,11], // Face centre under the horned fur hat (measured on the packed portrait).
+  'assets/characters/kinh-ho-yeu/portrait-*.webp':[50,21,7],
+  'assets/characters/da-diep/portrait-*.webp':[51,27,9], // Measured 2026-12-02 on 1% grid: eyes centre, face ~9% wide.
+  'assets/characters/bach-nhan-dong-nhan/portrait-*.webp':[54,25,10], // Authored gold face shield; centre of the shield.
+  'assets/characters/dang-phat-yeu-co/portrait-*.webp':[47,35,6], // Eye centre of the vine-haired demon girl (profile, one eye visible).
+  'assets/characters/nam-doc-tieu-vu/portrait-*.webp':[46,33,8], // Eye centre of the mushroom-hat witch girl.
+  'assets/characters/ngu-cot-kiem-co/portrait-*.webp':[60,27,11], // Eye centre of the sword-maiden inside the water bubble.
+  'assets/characters/trung-co-dong-tu/portrait-*.webp':[49,30,12], // Eye centre of the horned boy with the drum.
+  'assets/characters/hoa-nghiet-nu/portrait-*.webp':[48,32,9], // Eye centre of the girl under the flower-mouth parasol.
+  'assets/characters/thiet-hac-dao-nhan/portrait-*.webp':[48,37,5], // Eye centre of the small old daoist between the crane wings (crane head is the prop).
+  'assets/characters/kim-o-chien-than/portrait-*.webp':[53,36,8], // Eye centre of the gold-armoured sun warrior (Opencv res10 face box x47.7-59.4 / y30.2-40.9).
+  'assets/characters/thiet-thi-ma-quan/portrait-*.webp':[66,27,9], // Authored iron helmet: centre of the glowing red visor eye; do not paint a face.
+  'assets/characters/thanh-de-xuan-than/portrait-*.webp':[56,25,6], // Eye centre of the spring goddess under the peach-blossom crown (OpenCV res10 face box x55-65 / y20-30, conf 1.00).
+  'assets/characters/hau-tho-dia-mau/portrait-*.webp':[53,25,10], // Eye centre on 3/4-right face, 5% grid; exclude crown.
+  'assets/characters/bach-ho-sat-than/portrait-*.webp':[57,23,6], // Eye centre from portrait grid (3/4 profile facing right; tiger-head helm above, ignore its eyes).
+  'assets/characters/nghiep-hoa-tu-la/portrait-*.webp':[53,33,6], // Eye centre of the front (middle) face of the three-faced asura (OpenCV res10 face box x51-60 / y29-37, conf 0.99).
+  'assets/characters/chu-tuoc-hoa-than/portrait-*.webp':[48,31,10], // Eye centre from portrait grid.
+  'assets/characters/kho-lau-cham-nu/portrait-*.webp':[28,37,16], // Closed-eye line from portrait grid.
+  'assets/characters/dinh-ba-hai-tac-cam/portrait-*.webp':[46,38,15], // Eye centre above the stitched mouth cloth.
+  'assets/characters/dao-ngau-tuong-quan/portrait-*.webp':[51,29,9], // Eye centre from portrait grid.
+  'assets/characters/chi-dien-hon-su/portrait-*.webp':[48,28,10], // Eye holes of the paper mask from portrait grid.
+  'assets/characters/hai-nhan-dong-tu/portrait-*.webp':[50,30,14], // Centre of the whirlpool face; no eyes painted.
+  'assets/characters/dang-lung-ngu-nu/portrait-*.webp':[51,30,9], // Eye centre from portrait grid.
+  'assets/characters/thach-dien-phat-tu/portrait-*.webp':[51,32,17], // Closed-eye line of the stone Buddha face from portrait grid.
+  'assets/characters/chuc-long-hoa-dong/portrait-*.webp':[57,27,10], // Eye centre (one eye winking) from portrait grid.
+  'assets/characters/huong-hoa-vo-dau-tang/portrait-*.webp':[51,14,17], // Headless monk: centre of the smoke mask eye band above the censer.
+  'assets/characters/sa-lau-lao-quy/portrait-*.webp':[59,20,10], // Eye centre of the old man (hourglass below is the prop).
+  'assets/characters/truc-nhan-vo-cot/portrait-*.webp':[49,23,11], // Eye centre on the bamboo head.
+  'assets/characters/ho-lo-thon-thien-dong/portrait-*.webp':[34,33,14], // Eye centre of the child beside the gourd (gourd is the prop, not the face).
+  'assets/characters/xich-nhat-dao-dong/portrait-*.webp':[50,34,12], // Eye centre below the sun mark.
+  'assets/characters/van-tuong-son-nhan/portrait-*.webp':[49,47,12], // Visible eye line from portrait grid.
+  'assets/characters/trieu-cot-ba-bong/portrait-*.webp':[52,19,10], // Eye centre from portrait grid.
+  'assets/characters/toan-ban-thuong-nhan/portrait-*.webp':[61,29,13], // Centre of authored smiling mask/eyes band.
+  'assets/characters/toa-lien-tu-nu/portrait-*.webp':[34,36,18], // Eye centre from portrait grid.
+  'assets/characters/thiet-phien-ke-nu/portrait-*.webp':[71,42,13], // Eye centre from portrait grid.
+  'assets/characters/thach-thai-mau/portrait-*.webp':[55,41,11], // Eye centre from portrait grid.
+  'assets/characters/tam-ti-lao-mau/portrait-*.webp':[52,23,11], // Eye centre from portrait grid.
+  'assets/characters/tam-lo-hong-nu/portrait-*.webp':[52,24,10], // Eye centre from portrait grid.
+  'assets/characters/qua-nhan-khong-mat/portrait-*.webp':[49,27,23], // Centre of featureless face-mask band; no eyes painted.
+  'assets/characters/mong-diep-lang/portrait-*.webp':[52,32,14], // Eye centre from portrait grid.
+  'assets/characters/mo-bia-kiem-khach/portrait-*.webp':[40,42,10], // Visible eye centre from portrait grid.
+  'assets/characters/khac-an-lao-tuong/portrait-*.webp':[45,42,19], // Eye centre/closed-eye line from portrait grid.
+  'assets/characters/cot-luan-thiet-nu/portrait-*.webp':[47,29,16], // Eye centre from portrait grid.
+  'assets/characters/bich-diep-thuyen-phu/portrait-*.webp':[66,27,15], // Eye centre from portrait grid.
+  'assets/characters/can-hon-phan-quan/portrait-*.webp':[49,34,17], // Eye centre from portrait grid.
+  'assets/characters/bich-diep-thuyen-phu/portrait-*.webp':[66,27,15], // Eye centre from authored portrait grid.
+  'assets/characters/tinh-mac/portrait-*.webp':[53,30,9], // Authored blindfold, 3/4 profile.
+  'assets/characters/lang-van/portrait-*.webp':[59,30,9],
+  'assets/characters/lang-tieu/portrait-*.webp':[59,29,11],
+  'assets/characters/lang-nguyet/portrait-*.webp':[57,31,10],
+  'assets/characters/tieu-linh/portrait-*.webp':[60,31,10],
+  'assets/characters/lang-chan/portrait-*.webp':[65,31,13],
+  'assets/characters/hoa-tinh-lan/portrait-*.webp':[50,28,15], // Eye centre from portrait grid.
+  'assets/characters/tho-a/portrait-*.webp':[60,33,10] // Eye centre from YuNet on the 1% portrait grid (lang-chan-calibrated).
+});
+
+// Exact path first, then the hash-agnostic portrait-*.webp key of the same hero folder.
+function rosterPortraitLandmark(source) {
+  if (!source) return null;
+  return ROSTER_PORTRAIT_LANDMARKS[source] ||
+    ROSTER_PORTRAIT_LANDMARKS[String(source).replace(/portrait-[0-9a-f]+\.webp$/, 'portrait-*.webp')] ||
+    ROSTER_PORTRAIT_LANDMARKS[String(source).replace(/-[0-9a-f]{8}\.webp$/, '-*.webp')] || null;
+}
+
+function rosterPortraitSource(id, source) {
+  return id === 'tich_dao' ? 'assets/characters/tich-dao/roster-open-eyes-a8bbd7d1.webp' : source;
+}
+
+function rosterPortraitStyle(source) {
+  const point = rosterPortraitLandmark(source);
+  // Keep unreviewed art visible without inventing a face position.
+  if (!point) return '';
+  const [x,y,width] = point;
+  return `--portrait-width:${100*ROSTER_PORTRAIT_STANDARD.faceWidth/width}%;--portrait-x:${-x}%;--portrait-y:${-y}%;`;
+}
+
+const AFK_THAY_MO_IDLE_DURATIONS = [60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60];
+/* Presentation owner for Chinh chiến. Rewards and battles keep their domain owners. */
+const sceneState = { root: null, canvas: null, active: false, scope: null, resizeObserver: null,
+  raf: 0, rafRelease: null, timer: 0, timerRelease: null, booted: false,
+  lastFrame: 0, farmTime: 0, farmReady: true, width: 390, height: 300, draft: null, slot: 0, checkpoint: null, launching: false,
+  claiming: false, activationGeneration: 0 };
+const sceneResourceCache = typeof createCampaignResourcePackCache === 'function'
+  ? createCampaignResourcePackCache({
+      maxDecodedBytes: 96 * 1024 * 1024,
+      maxLoading: 2,
+      clearDelayMs: 10_000,
+      makeImage: () => { const image = new Image(); image.decoding = 'async'; return image; },
+      load: (pack, image) => new Promise((resolve, reject) => {
+        if (!image) { reject(new Error('campaign image unavailable')); return; }
+        image.onload = () => resolve({ image, decodedBytes: pack.decodedBytes });
+        image.onerror = () => reject(new Error('campaign asset failed: ' + pack.src));
+        image.src = pack.src;
+      })
+    })
+  // Legacy VM-only fallback: production always injects the 3Q-derived cache
+  // source before this file. It keeps old isolated scene tests self-contained.
+  : { ensure: pack => { const image = new Image(); image.src = pack.src; return { key: pack.src, image, promise: Promise.resolve({ image, bytes: pack.decodedBytes }) }; }, release() {}, purge() {}, inspect: () => ({ bytes: 0, entries: [] }) };
+const sceneImages = new Map();
+const sceneDiagnosticsEnabled = (() => {
+  try {
+    return typeof window !== 'undefined' && new URLSearchParams(window.location?.search || '').get('qaL04b') === 'scene-lifetime';
+  } catch (_) {
+    return false;
+  }
+})();
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+let preparationDrag = null, suppressSlotClick = false;
+function clearPreparationDrag() {
+  const drag = preparationDrag;
+  preparationDrag = null;
+  // Release after clearing the owner: capture loss can fire during cleanup.
+  if (drag?.button.hasPointerCapture(drag.pointer)) drag.button.releasePointerCapture(drag.pointer);
+  if (drag?.moved && reducedMotion.matches) drawScene(performance.now());
+}
+function preparationEnemies() {
+  const encounter = DATA.encounters[sceneState.checkpoint?.battleId];
+  if (!Array.isArray(encounter)) return [];
+  const seen = new Set();
+  const enemies = encounter.map((enemy,index) => gameRosterEnemy(enemy)).map(enemy => ({ ...enemy, stats: { ...enemy.stats },
+    id: enemy.sourceHeroId || enemy.heroId || enemy.id, row: enemy.row || 'front',
+    archetype: inferArchetype(enemy), enemy: true })).slice(0, 6);
+  assignFormationSlots(enemies, 'foe');
+  return enemies.sort((a, b) => a.slot - b.slot);
+}
+function preparationEnemyPower() {
+  if (!Array.isArray(DATA.encounters[sceneState.checkpoint?.battleId])) return null;
+  const enemies = preparationEnemies();
+  if (!enemies.length || enemies.some(e => ['hp','atk','def','spd'].some(k => !Number.isFinite(e.stats[k])))) return null;
+  // Same displayed-score formula as heroPower, but only encounter-owned stats.
+  return enemies.reduce((sum, e) => sum + Math.round(e.stats.hp / 8 + e.stats.atk * 4 + e.stats.def * 3 + e.stats.spd * 2), 0);
+}
+function preparationEnemyArt(pick, enemies) {
+  // Match drawGeneratedHero's enemy idle row and duplicate-role slot fallback.
+  const poses = { guardian: '05', ranger: '06', healer: '07', striker: '08', duelist: '09', mystic: '10' };
+  const repeated = enemies.some(e => e.slot < pick.slot && e.archetype === pick.archetype);
+  if (!repeated && poses[pick.archetype]) return {
+    src: 'assets/battle-runtime/embedded-' + poses[pick.archetype] + '.webp',
+    cols: 4, rows: 2, column: 0, row: 1, mirror: true
+  };
+  return { src: 'assets/battle-runtime/embedded-04.webp', cols: 3, rows: 2,
+    column: pick.slot % 3, row: Math.floor(pick.slot / 3), mirror: true };
+}
+const escapeScene = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sceneNumber = value => new Intl.NumberFormat('vi-VN').format(Math.max(0, Number(value) || 0));
+const sceneClock = value => { const s = Math.max(0, Math.floor(value)); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':'); };
+const sceneRewards = [
+  ['gold', 'Vàng', 'assets/result-icons-art/gold-imagen.png'],
+  ['tinh', 'Tinh thông', 'assets/result-icons-art/mastery-imagen.png'],
+  ['hoat', 'Hoạt lực', 'assets/ui/menu-v3233/icons/resource-energy-imagen.png']
+];
+const sceneDock = [['hub', 'hub', 'Thành Chính'], ['heroes', 'heroes', 'Tướng'], ['team', 'team', 'Trợ trận'], ['daily', 'daily', 'Lịch Luyện'], ['campaign', 'expedition', 'Chinh chiến']];
+function campaignActorArtId(value) {
+  const id=String(value||'').replace(/-/g,'_');if(id==='hero_splus_be_an')return 'be_an';{const authoredIds={"hero_splus_bach_dien":"bach_dien","hero_splus_bach_ho_sat_than":"bach_ho_sat_than","hero_splus_bach_nhan_dong_nhan":"bach_nhan_dong_nhan","hero_splus_van_phong":"van_phong","hero_splus_bich_diep_thuyen_phu":"bich_diep_thuyen_phu","hero_splus_can_hon_phan_quan":"can_hon_phan_quan","hero_splus_chi_dien_hon_su":"chi_dien_hon_su","hero_splus_chu_tuoc_hoa_than":"chu_tuoc_hoa_than","hero_splus_chuc_long_hoa_dong":"chuc_long_hoa_dong","hero_splus_cot_luan_thiet_nu":"cot_luan_thiet_nu","hero_splus_da_diep":"da_diep","hero_splus_dang_lung_ngu_nu":"dang_lung_ngu_nu","hero_splus_dang_phat_yeu_co":"dang_phat_yeu_co","hero_splus_dao_ngau_tuong_quan":"dao_ngau_tuong_quan","hero_splus_dinh_ba_hai_tac_cam":"dinh_ba_hai_tac_cam","hero_splus_hai_nhan_dong_tu":"hai_nhan_dong_tu","hero_splus_hau_tho_dia_mau":"hau_tho_dia_mau","hero_splus_ho_lo_thon_thien_dong":"ho_lo_thon_thien_dong","hero_splus_hoa_nghiet_nu":"hoa_nghiet_nu","hero_splus_hoa_tinh_lan":"hoa_tinh_lan","hero_splus_huong_hoa_vo_dau_tang":"huong_hoa_vo_dau_tang","hero_splus_khac_an_lao_tuong":"khac_an_lao_tuong","hero_splus_khaos":"khaos","hero_splus_khiet_dan":"khiet_dan","hero_splus_kho_lau_cham_nu":"kho_lau_cham_nu","hero_splus_kim_o_chien_than":"kim_o_chien_than","hero_splus_kinh_ho_yeu":"kinh_ho_yeu","hero_splus_lang_chan":"lang_chan","hero_splus_lang_nguyet":"lang_nguyet","hero_splus_lang_tieu":"lang_tieu","hero_splus_lang_van":"lang_van","hero_splus_mo_bia_kiem_khach":"mo_bia_kiem_khach","hero_splus_mong_diep_lang":"mong_diep_lang","hero_splus_nam_doc_tieu_vu":"nam_doc_tieu_vu","hero_splus_nghiep_hoa_tu_la":"nghiep_hoa_tu_la","hero_splus_ngu_cot_kiem_co":"ngu_cot_kiem_co","hero_splus_nguyet_diep":"nguyet_diep","hero_splus_nyx":"nyx","hero_splus_qua_nhan_khong_mat":"qua_nhan_khong_mat","hero_splus_sa_lau_lao_quy":"sa_lau_lao_quy","hero_splus_tam_lo_hong_nu":"tam_lo_hong_nu","hero_splus_tam_ti_lao_mau":"tam_ti_lao_mau","hero_splus_thach_dien_phat_tu":"thach_dien_phat_tu","hero_splus_thach_thai_mau":"thach_thai_mau","hero_splus_thanh_de_xuan_than":"thanh_de_xuan_than","hero_splus_thiet_hac_dao_nhan":"thiet_hac_dao_nhan","hero_splus_thiet_phien_ke_nu":"thiet_phien_ke_nu","hero_splus_thiet_thi_ma_quan":"thiet_thi_ma_quan","hero_splus_tho_a":"tho_a","hero_splus_tieu_linh":"tieu_linh","hero_splus_tinh_mac":"tinh_mac","hero_splus_toa_lien_tu_nu":"toa_lien_tu_nu","hero_splus_toan_ban_thuong_nhan":"toan_ban_thuong_nhan","hero_splus_trieu_cot_ba_bong":"trieu_cot_ba_bong","hero_splus_truc_nhan_vo_cot":"truc_nhan_vo_cot","hero_splus_trung_co_dong_tu":"trung_co_dong_tu","hero_splus_van_tuong_son_nhan":"van_tuong_son_nhan","hero_splus_xich_nhat_dao_dong":"xich_nhat_dao_dong"};if(authoredIds[id])return authoredIds[id];}if(id==='hero_splus_hong_thuong')return 'hong_thuong';if(id==='hero_splus_tich_dao')return 'tich_dao';if(id==='hero_splus_tieu_phong')return 'tieu_phong';if(id==='hero_splus_ky_van')return 'ky_van';
+  // Every S+ hero, not only the first three, maps to its art key (the farm attack table uses the short key).
+  return id.replace(/^hero_splus_/,'');
+}
+const spriteSpecs = {
+  co_nuong: { src:'assets/characters/co-nuong/idle.webp',frames:30,cols:8,cellW:480,cellH:440,ms:100,pivot:224,foot:432,body:409 },
+  // Same fixed cell and bottom-center pivot as the authored combat pack.
+  // Idle occupies 240px of the 320px cell; portrait/master is a bust, not a body.
+  // Native-size Blender atlas: render down to the same body footprint instead of upscaling a 347×320 cell.
+  linh_dong: { src: 'assets/characters/linh-dong/campaign-lite/idle-atlas.webp', frames: 96, cols: 8, cellW: 240, cellH: 220, ms: 42, pivot: 120, foot: 220, body: 165 },
+  bach_dien: { src: 'assets/characters/bach-dien/campaign-lite/idle-atlas.webp', frames: 32, cols: 6, cellW: 240, cellH: 220, ms: 1000 / 30, pivot: 120, foot: 220, body: 165 },
+  ong_hang_pho: { src: 'assets/battle-runtime/embedded-12.png', frames: 48, cols: 8, cellW: 240, cellH: 135, ms: 120, pivot: 100, foot: 128, body: 124 },
+  luc_anh: { ...LUC_ANH_IDLE_1080, src: 'assets/characters/luc-anh/campaign-lite/idle-atlas.webp', cellW: 240, cellH: 240, pivot: 120, foot: 213.5, body: 199, atlasWidth: 1920, atlasHeight: 2880 },
+  thay_mo: { src: 'assets/characters/thay-mo/idle-v3193-atlas.png', frames: 96, cols: 12, cellW: 235, cellH: 264, strideW: 241, strideH: 270, pad: 3, durations: AFK_THAY_MO_IDLE_DURATIONS, pivot: 117.5, foot: 260, body: 250 },
+  dinh_loi: { src: 'assets/characters/dinh-loi/campaign-lite/idle-atlas.webp', frames: 64, cols: 8, cellW: 240, cellH: 135, ms: 62.5, pivot: 132.5, foot: 129, body: 116.5 }
+};
+
+// Filled by the build from the final authored descriptors. Each page preserves
+// complete source cells; only current/next pages and one small idle are leased.
+const preparationIdlePacks = {};
+Object.assign(spriteSpecs,{"lac_yen":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"cung_thu_tre":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"co_dao_ganh_hoi":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"phong_tu":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"thuy_nuong_roi_nuoc":{"src":"assets/battle-runtime/embedded-10.webp","frames":1,"cols":4,"cellW":384,"cellH":455,"ms":1000,"pivot":192,"foot":455,"body":411},"hong_lien_dao_nuong":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"thach_quyen":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"to_diep":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332}});
+Object.assign(spriteSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/idle-0.webp","frames":83,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"durations":[33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333]}});
+Object.assign(preparationIdlePacks,{ky_van:{"pageFrames":16,"pages":[{"src":"assets/characters/ky-van/campaign/idle-0.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-1.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-2.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-3.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-4.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-5.webp","frames":3,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":1}],"poster":{"src":"assets/characters/ky-van/campaign/idle-poster.webp","frames":1,"cols":1,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":1,"frameIndex":0}}});
+Object.assign(spriteSpecs,{tieu_phong:{"src":"assets/characters/tieu-phong/campaign/idle-0.webp","frames":87,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"durations":[33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.356]}});
+Object.assign(preparationIdlePacks,{tieu_phong:{"pageFrames":16,"pages":[{"src":"assets/characters/tieu-phong/campaign/idle-0.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":41.6666875,"rows":4},{"src":"assets/characters/tieu-phong/campaign/idle-1.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":41.666624999999996,"rows":4},{"src":"assets/characters/tieu-phong/campaign/idle-2.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":41.6666875,"rows":4},{"src":"assets/characters/tieu-phong/campaign/idle-3.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":41.6666875,"rows":4},{"src":"assets/characters/tieu-phong/campaign/idle-4.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":41.666624999999996,"rows":4},{"src":"assets/characters/tieu-phong/campaign/idle-5.webp","frames":7,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":38.098571428571425,"rows":2}],"poster":{"src":"assets/characters/tieu-phong/campaign/idle-poster.webp","frames":1,"cols":1,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":41.6666875,"rows":1,"frameIndex":0}}});
+Object.assign(spriteSpecs,{tich_dao:{"src":"assets/characters/tich-dao/campaign/idle-a0-a0329fd8.webp","frames":30,"cols":3,"cellW":240,"cellH":220,"pivot":120,"foot":220,"body":220,"durations":[83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,41.666]}});
+Object.assign(preparationIdlePacks,{tich_dao:{"pageFrames":9,"pages":[{"src":"assets/characters/tich-dao/campaign/idle-a0-a0329fd8.webp","frames":9,"cols":3,"cellW":240,"cellH":220,"pivot":120,"foot":220,"body":220,"ms":92.59266666666666,"rows":3},{"src":"assets/characters/tich-dao/campaign/idle-a1-faf7ae18.webp","frames":9,"cols":3,"cellW":240,"cellH":220,"pivot":120,"foot":220,"body":220,"ms":92.59255555555555,"rows":3},{"src":"assets/characters/tich-dao/campaign/idle-a2-4ba6b4bd.webp","frames":9,"cols":3,"cellW":240,"cellH":220,"pivot":120,"foot":220,"body":220,"ms":97.22222222222223,"rows":3},{"src":"assets/characters/tich-dao/campaign/idle-a3-79f5d40c.webp","frames":3,"cols":3,"cellW":240,"cellH":220,"pivot":120,"foot":220,"body":220,"ms":69.44433333333333,"rows":1}],"poster":{"src":"assets/characters/tich-dao/campaign/idle-poster-12e04ecf.webp","frames":1,"cols":1,"cellW":240,"cellH":220,"pivot":120,"foot":220,"body":220,"ms":92.59266666666666,"rows":1,"frameIndex":0}}});
+Object.assign(spriteSpecs,{hong_thuong:{"src":"assets/characters/hong-thuong/campaign/idle-authored-0.webp","frames":81,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"durations":[41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667]}});
+Object.assign(preparationIdlePacks,{hong_thuong:{"pageFrames":8,"pages":[{"src":"assets/characters/hong-thuong/campaign/idle-authored-0.webp","frames":8,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":41.666666666666664,"rows":2},{"src":"assets/characters/hong-thuong/campaign/idle-authored-1.webp","frames":8,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":41.666666666666664,"rows":2},{"src":"assets/characters/hong-thuong/campaign/idle-authored-2.webp","frames":8,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":41.666666666666664,"rows":2},{"src":"assets/characters/hong-thuong/campaign/idle-authored-3.webp","frames":8,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":41.666666666666664,"rows":2},{"src":"assets/characters/hong-thuong/campaign/idle-authored-4.webp","frames":8,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":41.666666666666664,"rows":2},{"src":"assets/characters/hong-thuong/campaign/idle-authored-5.webp","frames":8,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":41.666666666666664,"rows":2},{"src":"assets/characters/hong-thuong/campaign/idle-authored-6.webp","frames":8,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":41.666666666666664,"rows":2},{"src":"assets/characters/hong-thuong/campaign/idle-authored-7.webp","frames":8,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":41.666666666666664,"rows":2},{"src":"assets/characters/hong-thuong/campaign/idle-authored-8.webp","frames":8,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":41.666666666666664,"rows":2},{"src":"assets/characters/hong-thuong/campaign/idle-authored-9.webp","frames":8,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":41.666666666666664,"rows":2},{"src":"assets/characters/hong-thuong/campaign/idle-authored-10.webp","frames":1,"cols":4,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":333.3333333333333,"rows":1}],"poster":{"src":"assets/characters/hong-thuong/campaign/idle-poster.webp","frames":1,"cols":1,"cellW":234,"cellH":237,"pivot":96,"foot":227,"body":212,"ms":41.666666666666664,"rows":1,"frameIndex":0}}});
+Object.assign(spriteSpecs,{be_an:{"src":"assets/characters/be-an/idle-0-35de8825.webp","frames":30,"cols":6,"cellW":264,"cellH":168,"ms":41.666666666666664,"pivot":132,"foot":151.5,"body":120,"playbackRate":1}});
+Object.assign(preparationIdlePacks,{be_an:{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/be-an/idle-0-35de8825.webp","cols":6,"cellW":264,"cellH":168,"pivot":132,"foot":151.5,"body":120,"rows":5}]}});
+Object.assign(spriteSpecs,{"bach_dien":{"src":"assets/characters/bach-dien/idle-0-ca54eed7.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":90.2778,"pivot":120,"foot":216.5,"body":213,"playbackRate":1},"bach_ho_sat_than":{"src":"assets/characters/bach-ho-sat-than/idle-0-a02c33cd.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":126.38889999999999,"pivot":120,"foot":203.9,"body":202,"playbackRate":1},"bach_nhan_dong_nhan":{"src":"assets/characters/bach-nhan-dong-nhan/idle-0-f5d9aec5.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":79.16666666666667,"pivot":120,"foot":203.1,"body":201,"playbackRate":1},"van_phong":{"src":"assets/characters/bach-y-van-phong/idle-0-aced9b77.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":83.33333333333333,"pivot":120,"foot":182.5,"body":178,"playbackRate":1},"bich_diep_thuyen_phu":{"src":"assets/characters/bich-diep-thuyen-phu/idle-0-2fdf4426.webp","frames":30,"cols":8,"cellW":248,"cellH":220,"ms":130.23333333333332,"pivot":124,"foot":197.6,"body":151,"playbackRate":1},"can_hon_phan_quan":{"src":"assets/characters/can-hon-phan-quan/idle-0-5ed8ee8f.webp","frames":30,"cols":7,"cellW":272,"cellH":220,"ms":130.23333333333332,"pivot":136,"foot":203,"body":179,"playbackRate":1},"chi_dien_hon_su":{"src":"assets/characters/chi-dien-hon-su/idle-0-b8f08bd1.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":90.2778,"pivot":120,"foot":201.5,"body":191,"playbackRate":1},"chu_tuoc_hoa_than":{"src":"assets/characters/chu-tuoc-hoa-than/idle-0-3098ba51.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":81.94443333333334,"pivot":120,"foot":191.9,"body":145,"playbackRate":1},"chuc_long_hoa_dong":{"src":"assets/characters/chuc-long-hoa-dong/idle-0-d028894b.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":134.4,"pivot":120,"foot":203.4,"body":193,"playbackRate":1},"cot_luan_thiet_nu":{"src":"assets/characters/cot-luan-thiet-nu/idle-0-3f4b91f5.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":98.2,"pivot":120,"foot":181.5,"body":151,"playbackRate":1},"da_diep":{"src":"assets/characters/da-diep/idle-0-a64fbdc2.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":122.22223333333334,"pivot":120,"foot":204.1,"body":193,"playbackRate":1},"dang_lung_ngu_nu":{"src":"assets/characters/dang-lung-ngu-nu/idle-0-5608e609.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":81.94443333333334,"pivot":120,"foot":192,"body":148,"playbackRate":1},"dang_phat_yeu_co":{"src":"assets/characters/dang-phat-yeu-co/idle-0-4add948b.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":116.66666666666667,"pivot":120,"foot":202.1,"body":188,"playbackRate":1},"dao_ngau_tuong_quan":{"src":"assets/characters/dao-ngau-tuong-quan/idle-0-61edf651.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":97.22223333333334,"pivot":120,"foot":201.3,"body":169,"playbackRate":1},"dinh_ba_hai_tac_cam":{"src":"assets/characters/dinh-ba-hai-tac-cam/idle-0-910140a4.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":115.27776666666666,"pivot":120,"foot":205.4,"body":186,"playbackRate":1},"hai_nhan_dong_tu":{"src":"assets/characters/hai-nhan-dong-tu/idle-0-23aa19f5.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":80.55556666666666,"pivot":120,"foot":192.4,"body":192,"playbackRate":1},"hau_tho_dia_mau":{"src":"assets/characters/hau-tho-dia-mau/idle-0-15049d98.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":102.7778,"pivot":120,"foot":196.6,"body":197,"playbackRate":1},"ho_lo_thon_thien_dong":{"src":"assets/characters/ho-lo-thon-thien-dong/idle-0-6f5e7cb0.webp","frames":30,"cols":7,"cellW":268,"cellH":211,"ms":134.4,"pivot":134,"foot":190.8,"body":183,"playbackRate":1},"hoa_nghiet_nu":{"src":"assets/characters/hoa-nghiet-nu/idle-0-d4ff6338.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":80.55556666666666,"pivot":120,"foot":186.8,"body":154,"playbackRate":1},"hoa_tinh_lan":{"src":"assets/characters/hoa-tinh-lan/idle-0-ac999964.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":111.11110000000001,"pivot":120,"foot":200,"body":171,"playbackRate":1},"huong_hoa_vo_dau_tang":{"src":"assets/characters/huong-hoa-vo-dau-tang/idle-0-13af2e49.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":126.38889999999999,"pivot":120,"foot":193.1,"body":172,"playbackRate":1},"khac_an_lao_tuong":{"src":"assets/characters/khac-an-lao-tuong/idle-0-c446a0a8.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":113.88886666666667,"pivot":120,"foot":197.5,"body":166,"playbackRate":1},"khaos":{"src":"assets/characters/khaos/idle-0-36c54701.webp","frames":30,"cols":7,"cellW":241,"cellH":184,"ms":95.83333333333333,"pivot":121,"foot":165.8,"body":127,"playbackRate":1},"khiet_dan":{"src":"assets/characters/khiet-dan/idle-0-abd64cc3.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":150,"pivot":120,"foot":208.4,"body":174,"playbackRate":1},"kho_lau_cham_nu":{"src":"assets/characters/kho-lau-cham-nu/idle-0-903b5688.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":95.83333333333333,"pivot":120,"foot":189.4,"body":132,"playbackRate":1},"kim_o_chien_than":{"src":"assets/characters/kim-o-chien-than/idle-0-e812d910.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":129.16666666666666,"pivot":120,"foot":190.3,"body":182,"playbackRate":1},"kinh_ho_yeu":{"src":"assets/characters/kinh-ho-yeu/idle-0-8fb606b9.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":85.7,"pivot":120,"foot":198.5,"body":162,"playbackRate":1},"lang_chan":{"src":"assets/characters/lang-chan/idle-0-0204ee30.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":88.88889999999999,"pivot":120,"foot":193.5,"body":183,"playbackRate":1},"lang_nguyet":{"src":"assets/characters/lang-nguyet/idle-0-d9147be4.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":111.11110000000001,"pivot":120,"foot":158.5,"body":158,"playbackRate":1},"lang_tieu":{"src":"assets/characters/lang-tieu/idle-0-2c7cb439.webp","frames":30,"cols":8,"cellW":256,"cellH":220,"ms":123.61110000000001,"pivot":128,"foot":208.2,"body":202,"playbackRate":1},"lang_van":{"src":"assets/characters/lang-van/idle-0-406b2e27.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":112.5,"pivot":120,"foot":202.8,"body":194,"playbackRate":1},"mo_bia_kiem_khach":{"src":"assets/characters/mo-bia-kiem-khach/idle-0-7515b5bf.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":86.11113333333333,"pivot":120,"foot":209.6,"body":186,"playbackRate":1},"mong_diep_lang":{"src":"assets/characters/mong-diep-lang/idle-0-a7fd77ac.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":130.23333333333332,"pivot":120,"foot":193.1,"body":144,"playbackRate":1},"nam_doc_tieu_vu":{"src":"assets/characters/nam-doc-tieu-vu/idle-0-5af5162c.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":91.66666666666667,"pivot":120,"foot":197,"body":145,"playbackRate":1},"nghiep_hoa_tu_la":{"src":"assets/characters/nghiep-hoa-tu-la/idle-0-59c92b5e.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":113.56666666666666,"pivot":120,"foot":209.5,"body":209,"playbackRate":1},"ngu_cot_kiem_co":{"src":"assets/characters/ngu-cot-kiem-co/idle-0-4c2881b4.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":112.5,"pivot":120,"foot":194,"body":138,"playbackRate":1},"nguyet_diep":{"src":"assets/characters/nguyet-diep/idle-0-de43e47c.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":81.94443333333334,"pivot":120,"foot":203.3,"body":186,"playbackRate":1},"nyx":{"src":"assets/characters/nyx/idle-0-cf308076.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":136.1111,"pivot":120,"foot":204.1,"body":185,"playbackRate":1},"qua_nhan_khong_mat":{"src":"assets/characters/qua-nhan-khong-mat/idle-0-2bcee16c.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":84.72223333333334,"pivot":120,"foot":207.4,"body":177,"playbackRate":1},"sa_lau_lao_quy":{"src":"assets/characters/sa-lau-lao-quy/idle-0-ecff2b7c.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":97.22223333333334,"pivot":120,"foot":192.5,"body":148,"playbackRate":1},"tam_lo_hong_nu":{"src":"assets/characters/tam-lo-hong-nu/idle-0-a0756bb6.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":83.33333333333333,"pivot":120,"foot":213.8,"body":186,"playbackRate":1},"tam_ti_lao_mau":{"src":"assets/characters/tam-ti-lao-mau/idle-0-154ffdad.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":76.38889999999999,"pivot":120,"foot":191.4,"body":166,"playbackRate":1},"thach_dien_phat_tu":{"src":"assets/characters/thach-dien-phat-tu/idle-0-e6b5f21c.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":113.88886666666667,"pivot":120,"foot":192.1,"body":149,"playbackRate":1},"thach_thai_mau":{"src":"assets/characters/thach-thai-mau/idle-0-024f6d87.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":119.44446666666666,"pivot":120,"foot":193.4,"body":172,"playbackRate":1},"thanh_de_xuan_than":{"src":"assets/characters/thanh-de-xuan-than/idle-0-711ad577.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":111.11113333333333,"pivot":120,"foot":205.3,"body":202,"playbackRate":1},"thiet_hac_dao_nhan":{"src":"assets/characters/thiet-hac-dao-nhan/idle-0-dd3b49f3.webp","frames":30,"cols":8,"cellW":248,"cellH":220,"ms":138.8889,"pivot":124,"foot":185.3,"body":134,"playbackRate":1},"thiet_phien_ke_nu":{"src":"assets/characters/thiet-phien-ke-nu/idle-0-340a6f46.webp","frames":30,"cols":8,"cellW":256,"cellH":220,"ms":119.44443333333334,"pivot":128,"foot":205.3,"body":188,"playbackRate":1},"thiet_thi_ma_quan":{"src":"assets/characters/thiet-thi-ma-quan/idle-0-cd004e55.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":111.11110000000001,"pivot":120,"foot":198.1,"body":185,"playbackRate":1},"tho_a":{"src":"assets/characters/tho-a/idle-0-a3138f2a.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":106.94443333333334,"pivot":120,"foot":201,"body":193,"playbackRate":1},"tieu_linh":{"src":"assets/characters/tieu-linh/idle-0-5fe4001f.webp","frames":30,"cols":7,"cellW":264,"cellH":220,"ms":148.6111,"pivot":132,"foot":207.1,"body":202,"playbackRate":1},"tinh_mac":{"src":"assets/characters/tinh-mac/idle-0-9c512549.webp","frames":30,"cols":8,"cellW":256,"cellH":220,"ms":98.61110000000001,"pivot":128,"foot":209.9,"body":197,"playbackRate":1},"toa_lien_tu_nu":{"src":"assets/characters/toa-lien-tu-nu/idle-0-1671eb00.webp","frames":30,"cols":6,"cellW":312,"cellH":220,"ms":117.73333333333333,"pivot":156,"foot":179.7,"body":127,"playbackRate":1},"toan_ban_thuong_nhan":{"src":"assets/characters/toan-ban-thuong-nhan/idle-0-fcbb9954.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":81.53333333333333,"pivot":120,"foot":193.1,"body":144,"playbackRate":1},"trieu_cot_ba_bong":{"src":"assets/characters/trieu-cot-ba-bong/idle-0-d24d0003.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":80.55556666666666,"pivot":120,"foot":189,"body":160,"playbackRate":1},"truc_nhan_vo_cot":{"src":"assets/characters/truc-nhan-vo-cot/idle-0-dc3830cb.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":93.05553333333334,"pivot":120,"foot":194.3,"body":187,"playbackRate":1},"trung_co_dong_tu":{"src":"assets/characters/trung-co-dong-tu/idle-0-958f92e5.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":80.55556666666666,"pivot":120,"foot":193.1,"body":144,"playbackRate":1},"van_tuong_son_nhan":{"src":"assets/characters/van-tuong-son-nhan/idle-0-dfd863ed.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":87.5,"pivot":120,"foot":212,"body":201,"playbackRate":1},"xich_nhat_dao_dong":{"src":"assets/characters/xich-nhat-dao-dong/idle-0-6dca3ab8.webp","frames":30,"cols":8,"cellW":240,"cellH":220,"ms":120.83333333333333,"pivot":120,"foot":204.9,"body":174,"playbackRate":1}});
+Object.assign(preparationIdlePacks,{"bach_dien":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/bach-dien/idle-0-ca54eed7.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":216.5,"body":213}]},"bach_ho_sat_than":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/bach-ho-sat-than/idle-0-a02c33cd.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":203.9,"body":202}]},"bach_nhan_dong_nhan":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/bach-nhan-dong-nhan/idle-0-f5d9aec5.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":203.1,"body":201}]},"van_phong":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/bach-y-van-phong/idle-0-aced9b77.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":182.5,"body":178}]},"bich_diep_thuyen_phu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/bich-diep-thuyen-phu/idle-0-2fdf4426.webp","cols":8,"rows":4,"cellW":248,"cellH":220,"pivot":124,"foot":197.6,"body":151}]},"can_hon_phan_quan":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/can-hon-phan-quan/idle-0-5ed8ee8f.webp","cols":7,"rows":5,"cellW":272,"cellH":220,"pivot":136,"foot":203,"body":179}]},"chi_dien_hon_su":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/chi-dien-hon-su/idle-0-b8f08bd1.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":201.5,"body":191}]},"chu_tuoc_hoa_than":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/chu-tuoc-hoa-than/idle-0-3098ba51.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":191.9,"body":145}]},"chuc_long_hoa_dong":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/chuc-long-hoa-dong/idle-0-d028894b.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":203.4,"body":193}]},"cot_luan_thiet_nu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/cot-luan-thiet-nu/idle-0-3f4b91f5.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":181.5,"body":151}]},"da_diep":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/da-diep/idle-0-a64fbdc2.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":204.1,"body":193}]},"dang_lung_ngu_nu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/dang-lung-ngu-nu/idle-0-5608e609.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":192,"body":148}]},"dang_phat_yeu_co":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/dang-phat-yeu-co/idle-0-4add948b.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":202.1,"body":188}]},"dao_ngau_tuong_quan":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/dao-ngau-tuong-quan/idle-0-61edf651.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":201.3,"body":169}]},"dinh_ba_hai_tac_cam":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/dinh-ba-hai-tac-cam/idle-0-910140a4.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":205.4,"body":186}]},"hai_nhan_dong_tu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/hai-nhan-dong-tu/idle-0-23aa19f5.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":192.4,"body":192}]},"hau_tho_dia_mau":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/hau-tho-dia-mau/idle-0-15049d98.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":196.6,"body":197}]},"ho_lo_thon_thien_dong":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/ho-lo-thon-thien-dong/idle-0-6f5e7cb0.webp","cols":7,"rows":5,"cellW":268,"cellH":211,"pivot":134,"foot":190.8,"body":183}]},"hoa_nghiet_nu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/hoa-nghiet-nu/idle-0-d4ff6338.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":186.8,"body":154}]},"hoa_tinh_lan":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/hoa-tinh-lan/idle-0-ac999964.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":200,"body":171}]},"huong_hoa_vo_dau_tang":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/huong-hoa-vo-dau-tang/idle-0-13af2e49.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":193.1,"body":172}]},"khac_an_lao_tuong":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/khac-an-lao-tuong/idle-0-c446a0a8.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":197.5,"body":166}]},"khaos":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/khaos/idle-0-36c54701.webp","cols":7,"rows":5,"cellW":241,"cellH":184,"pivot":121,"foot":165.8,"body":127}]},"khiet_dan":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/khiet-dan/idle-0-abd64cc3.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":208.4,"body":174}]},"kho_lau_cham_nu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/kho-lau-cham-nu/idle-0-903b5688.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":189.4,"body":132}]},"kim_o_chien_than":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/kim-o-chien-than/idle-0-e812d910.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":190.3,"body":182}]},"kinh_ho_yeu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/kinh-ho-yeu/idle-0-8fb606b9.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":198.5,"body":162}]},"lang_chan":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/lang-chan/idle-0-0204ee30.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":193.5,"body":183}]},"lang_nguyet":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/lang-nguyet/idle-0-d9147be4.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":158.5,"body":158}]},"lang_tieu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/lang-tieu/idle-0-2c7cb439.webp","cols":8,"rows":4,"cellW":256,"cellH":220,"pivot":128,"foot":208.2,"body":202}]},"lang_van":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/lang-van/idle-0-406b2e27.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":202.8,"body":194}]},"mo_bia_kiem_khach":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/mo-bia-kiem-khach/idle-0-7515b5bf.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":209.6,"body":186}]},"mong_diep_lang":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/mong-diep-lang/idle-0-a7fd77ac.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":193.1,"body":144}]},"nam_doc_tieu_vu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/nam-doc-tieu-vu/idle-0-5af5162c.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":197,"body":145}]},"nghiep_hoa_tu_la":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/nghiep-hoa-tu-la/idle-0-59c92b5e.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":209.5,"body":209}]},"ngu_cot_kiem_co":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/ngu-cot-kiem-co/idle-0-4c2881b4.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":194,"body":138}]},"nguyet_diep":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/nguyet-diep/idle-0-de43e47c.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":203.3,"body":186}]},"nyx":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/nyx/idle-0-cf308076.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":204.1,"body":185}]},"qua_nhan_khong_mat":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/qua-nhan-khong-mat/idle-0-2bcee16c.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":207.4,"body":177}]},"sa_lau_lao_quy":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/sa-lau-lao-quy/idle-0-ecff2b7c.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":192.5,"body":148}]},"tam_lo_hong_nu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/tam-lo-hong-nu/idle-0-a0756bb6.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":213.8,"body":186}]},"tam_ti_lao_mau":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/tam-ti-lao-mau/idle-0-154ffdad.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":191.4,"body":166}]},"thach_dien_phat_tu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/thach-dien-phat-tu/idle-0-e6b5f21c.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":192.1,"body":149}]},"thach_thai_mau":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/thach-thai-mau/idle-0-024f6d87.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":193.4,"body":172}]},"thanh_de_xuan_than":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/thanh-de-xuan-than/idle-0-711ad577.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":205.3,"body":202}]},"thiet_hac_dao_nhan":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/thiet-hac-dao-nhan/idle-0-dd3b49f3.webp","cols":8,"rows":4,"cellW":248,"cellH":220,"pivot":124,"foot":185.3,"body":134}]},"thiet_phien_ke_nu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/thiet-phien-ke-nu/idle-0-340a6f46.webp","cols":8,"rows":4,"cellW":256,"cellH":220,"pivot":128,"foot":205.3,"body":188}]},"thiet_thi_ma_quan":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/thiet-thi-ma-quan/idle-0-cd004e55.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":198.1,"body":185}]},"tho_a":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/tho-a/idle-0-a3138f2a.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":201,"body":193}]},"tieu_linh":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/tieu-linh/idle-0-5fe4001f.webp","cols":7,"rows":5,"cellW":264,"cellH":220,"pivot":132,"foot":207.1,"body":202}]},"tinh_mac":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/tinh-mac/idle-0-9c512549.webp","cols":8,"rows":4,"cellW":256,"cellH":220,"pivot":128,"foot":209.9,"body":197}]},"toa_lien_tu_nu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/toa-lien-tu-nu/idle-0-1671eb00.webp","cols":6,"rows":5,"cellW":312,"cellH":220,"pivot":156,"foot":179.7,"body":127}]},"toan_ban_thuong_nhan":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/toan-ban-thuong-nhan/idle-0-fcbb9954.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":193.1,"body":144}]},"trieu_cot_ba_bong":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/trieu-cot-ba-bong/idle-0-d24d0003.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":189,"body":160}]},"truc_nhan_vo_cot":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/truc-nhan-vo-cot/idle-0-dc3830cb.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":194.3,"body":187}]},"trung_co_dong_tu":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/trung-co-dong-tu/idle-0-958f92e5.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":193.1,"body":144}]},"van_tuong_son_nhan":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/van-tuong-son-nhan/idle-0-dfd863ed.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":212,"body":201}]},"xich_nhat_dao_dong":{"pageFrames":30,"poster":null,"pages":[{"src":"assets/characters/xich-nhat-dao-dong/idle-0-6dca3ab8.webp","cols":8,"rows":4,"cellW":240,"cellH":220,"pivot":120,"foot":204.9,"body":174}]}});
+function preparationSpriteFor(pick, time) {
+  const base = spriteSpecs[campaignActorArtId(pick.id)], pack = preparationIdlePacks[campaignActorArtId(pick.id)];
+  if (!base || !pack) return { spec: base };
+  const frame = frameAt(base, time), page = Math.floor(frame / pack.pageFrames);
+  return {
+    spec: { ...base, ...pack.pages[page], frameIndex: frame % pack.pageFrames },
+    next: { ...base, ...pack.pages[(page + 1) % pack.pages.length] },
+    poster: { ...base, ...pack.poster, frameIndex: 0, loadPriority: 1 }
+  };
+}
+
+// Authored Basic atlases. Fixed pivots measured once, never recentered per frame.
+const farmAttackPacks = {};
+const farmVfxPacks = {};
+const farmRunPacks = {};
+const farmAttackSpecs = {
+  co_nuong: { src:'assets/characters/co-nuong/basic.webp',frames:18,cols:6,cellW:480,cellH:440,ms:4000/18,pivot:215,foot:431,body:409 },
+  linh_dong: {src:'assets/characters/linh-dong/basic-atlas.webp',frames:44,cols:8,cellW:480,cellH:440,ms:34,pivot:240,foot:424,body:335,moveToTarget:true},
+  bach_dien: {src:'assets/characters/bach-dien/basic-atlas.webp',frames:30,cols:6,cellW:480,cellH:440,ms:1000/30,pivot:253.5,foot:415,body:395,moveToTarget:true},
+  ong_hang_pho: { src:'assets/battle-runtime/embedded-11.png', frames:61, cols:10, cellW:240, cellH:135, ms:2500/61, pivot:100, foot:125, body:119 },
+  luc_anh: { src:'assets/characters/luc-anh/basic-atlas.webp', frames:64, cols:8, cellW:240, cellH:240, ms:38, pivot:120, foot:190, body:148 },
+  thay_mo: { src:'assets/characters/thay-mo/basic-cast-v3198-atlas.png', frames:96, cols:12, cellW:307, cellH:270, strideW:313, strideH:276, pad:3, durations:[60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60,60,70,60,60], ms:62.5, pivot:117.5, foot:265, body:263 },
+  dinh_loi: { src:'assets/characters/dinh-loi/basic-cast-atlas.png', frames:64, cols:8, cellW:480, cellH:270, ms:62.5, pivot:265, foot:255, body:235 }
+};
+
+const farmBasicVfxSpecs = {
+  co_nuong: { src:'assets/vfx/co-nuong/vfx-basic.webp',frames:48,cols:8,cellW:212,cellH:162,ms:60,pivot:106,foot:81,body:190 },
+  linh_dong:{src:'assets/characters/linh-dong/skill1_vfx-atlas.webp',frames:120,cols:10,cellW:440,cellH:248,ms:33,pivot:220,foot:124,body:248},
+  bach_dien:{src:'assets/characters/bach-dien/vfx-basic-0-7a1450bf.webp',frames:18,cols:6,cellW:240,cellH:220,ms:1200/18,pivot:120,foot:110,body:220},
+  luc_anh:{src:'assets/characters/luc-anh/basic_projectile-atlas.webp',frames:64,cols:8,cellW:320,cellH:220,ms:28,pivot:160,foot:110,body:220},
+  dinh_loi:{src:'assets/characters/dinh-loi/basic-projectile-atlas.png',frames:64,cols:8,cellW:480,cellH:270,ms:62.5,pivot:240,foot:135,body:270},
+  thay_mo:{src:'assets/characters/thay-mo/projectile-v3201-atlas.png',frames:24,cols:6,cellW:480,cellH:90,strideW:488,strideH:98,pad:4,ms:60,pivot:240,foot:45,body:90}
+};
+function campaignPagedSprite(base, pack, time) {
+  if(!base||!pack)return {spec:base};
+  let frame=0,elapsed=Math.max(0,time);
+  if(base.durations){for(;frame<base.frames-1&&elapsed>=base.durations[frame];frame++)elapsed-=base.durations[frame];}
+  else frame=Math.min(base.frames-1,Math.floor(elapsed/Math.max(1,base.ms||1)));
+  const page=Math.floor(frame/pack.pageFrames);
+  return {spec:{...base,...pack.pages[page],frameIndex:frame%pack.pageFrames},poster:pack.poster?{...base,...pack.poster,frameIndex:0}:null};
+}
+const runSpecs = {
+  thay_mo: {src:'assets/owner-refresh-20261018/thay-run.webp',frames:18,cols:6,cellW:480,cellH:440,ms:4000/18,pivot:240,foot:440,body:420,playbackRate:1},
+  co_nuong: { src:'assets/characters/co-nuong/run.webp',frames:18,cols:6,cellW:480,cellH:440,ms:4000/18,pivot:156,foot:423,body:409 },
+  luc_anh: { src: 'assets/characters/luc-anh/run-atlas.webp', frames:61, cols:8, cellW:240, cellH:240, ms:28, pivot:120, foot:213.5, body:199 },
+  dinh_loi: { src:'assets/characters/dinh-loi/run-atlas.png', frames:64, cols:8, cellW:480, cellH:270, ms:63, pivot:265, foot:258, body:233 },
+  ong_hang_pho: { src:'assets/battle-runtime/embedded-11.png', frames:9, startFrame:28, cols:10, cellW:240, cellH:135, ms:41, pivot:100, foot:125, body:119 },
+  linh_dong: { src: 'assets/characters/linh-dong/campaign-lite/run-atlas.webp', frames: 96, cols: 8, cellW: 240, cellH: 220, ms: 42, pivot: 120, foot: 220, body: 165 },
+  bach_dien: { src: 'assets/characters/bach-dien/campaign-lite/run-atlas.webp', frames: 45, cols: 6, cellW: 240, cellH: 220, ms: 1000 / 30, pivot: 120, foot: 220, body: 165 }
+};
+
+function currentCheckpoint() { if (!hvEnsurePlayerProgress()) return null; return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence); }
+function ownedSceneHeroIds() { return [...new Set([...OFFICIAL_ROSTER_12_IDS])].filter(id => !isRetiredHero(id) && DATA.heroes[id] && P.heroes[id]?.owned); }
+function savedSceneSquad() {
+  const picks = normalizeSquad(P.squad, P, false).filter(pick => !isRetiredHero(pick.id)).map(pick => ({ ...pick }));
+  // Combat copies may fill missing slots; keep authored holes when slot is unique.
+  if (!picks.every(pick => Number.isInteger(Number(pick.slot)))) assignFormationSlots(picks, 'ally');
+  return compactCampaignBoard(expandCampaignBoard(picks));
+}
+function scenePower(squad) { return squad.reduce((sum, pick) => sum + heroPower(pick.id), 0); }
+function setSceneText(selector, value) { const el = sceneState.root?.querySelector(selector); if (el && el.textContent !== String(value)) el.textContent = value; }
+function campaignPackFor(src, spec) {
+  if (!spec || !src.startsWith('assets/')) return null;
+  const rows = spec.rows || Math.ceil(spec.frames / spec.cols);
+  const width = spec.atlasWidth || spec.cols * (spec.strideW || spec.cellW);
+  const height = spec.atlasHeight || rows * (spec.strideH || spec.cellH);
+  return {heroId:src,clip:src.includes('/run-')?'run':'idle',tier:'campaign-lite',src,
+    decodedBytes:width*height*4,priority:Number(spec.loadPriority)||0};
+}
+function campaignBattleOpen() {
+  try { return !!document.getElementById('hvBattleOverlay')?.classList.contains('is-open'); }
+  catch (_) { return false; }
+}
+/* HV_CAMPAIGN_RESOURCE_LIFECYCLE_V1 */
+const sceneImageOwner=(function createCampaignSceneImageOwner(options) {
+  const { images, cache, packFor, makeImage, draw, scheduleFrame, cancelFrame } = options;
+  const now = options.now || Date.now;
+  const active = options.active || (() => true);
+  const setTimer = options.setTimer || setTimeout;
+  const clearTimer = options.clearTimer || clearTimeout;
+  const empty = Object.freeze({ complete: false, naturalWidth: 0, naturalHeight: 0 });
+  const wanted = new Set(), failures = new Map();
+  let epoch = 0, paint = null, retryTimer = null, scope = null, unlink = null, clearing = false;
+
+  function redraw() {
+    if (!active() || paint != null) return;
+    const generation = epoch;
+    paint = scheduleFrame(() => {
+      if (generation !== epoch) return;
+      paint = null;
+      if (active()) draw();
+    });
+  }
+  function deferRetry() {
+    if (retryTimer != null) return;
+    let due = Infinity;
+    for (const record of images.values()) if (record.failed) due = Math.min(due, record.retryAt);
+    if (!Number.isFinite(due)) return;
+    const generation = epoch;
+    retryTimer = setTimer(() => {
+      if (generation !== epoch) return;
+      retryTimer = null;
+      if (active()) redraw();
+    }, Math.max(1, due - now()));
+  }
+  function forget(src, record) {
+    if (images.get(src) !== record) return;
+    images.delete(src);
+    if (record.handle) cache.release(record.handle.key, 'campaign', now());
+    else if (record.raw) {
+      record.raw.onload = null; record.raw.onerror = null;
+      if (record.raw.removeAttribute) record.raw.removeAttribute('src');
+      else record.raw.src = '';
+    }
+  }
+  function clear() {
+    if (clearing) return;
+    clearing = true;
+    try {
+      epoch++;
+      if (paint != null) cancelFrame(paint);
+      if (retryTimer != null) clearTimer(retryTimer);
+      paint = null; retryTimer = null;
+      const remove = unlink; unlink = null; scope = null;
+      if (typeof remove === 'function') remove();
+      for (const [src, record] of [...images]) forget(src, record);
+      wanted.clear(); failures.clear(); cache.purge();
+    } finally { clearing = false; }
+  }
+  function bindScope() {
+    const next = options.getScope?.();
+    if (!next || next === scope) return;
+    if (scope) clear();
+    scope = next;
+    unlink = next.add?.(clear) || null;
+  }
+  function image(src, spec = null) {
+    if (!src || !active()) return empty;
+    bindScope(); wanted.add(src);
+    let record = images.get(src);
+    if (record?.failed && now() >= record.retryAt) { forget(src, record); record = null; }
+    if (record) return record.failed ? empty : record.handle?.image || record.raw || empty;
+    const generation = epoch, pack = packFor(src, spec);
+    record = { raw: null, handle: null, failed: false, retryAt: 0 };
+    images.set(src, record);
+    const live = () => epoch === generation && images.get(src) === record;
+    const ready = () => {
+      if (!live()) return;
+      failures.delete(src); redraw();
+    };
+    const failed = error => {
+      if (!live()) return;
+      const count = (failures.get(src) || 0) + 1;
+      failures.set(src, count);
+      record.failed = true;
+      record.budgetDenied = /budget/.test(String(error?.message || error));
+      record.retryAt = now() + Math.min(8000, 1000 * 2 ** Math.min(3, count - 1));
+      deferRetry();
+    };
+    try {
+      if (pack) {
+        record.handle = cache.ensure(pack, 'campaign', now());
+        Promise.resolve(record.handle.promise).then(ready, failed);
+      } else {
+        record.raw = makeImage(); record.raw.decoding = 'async';
+        record.raw.onload = ready; record.raw.onerror = failed; record.raw.src = src;
+      }
+    } catch (error) { failed(error); }
+    return record.failed ? empty : record.handle?.image || record.raw || empty;
+  }
+  function beginFrame() { wanted.clear(); }
+  function endFrame() {
+    let released = false;
+    for (const [src, record] of [...images]) if (!wanted.has(src)) {
+      forget(src, record); failures.delete(src); released = true;
+    }
+    cache.sweep?.(now());
+    if (released) for (const record of images.values()) if (record.failed && record.budgetDenied) {
+      record.retryAt = now(); redraw();
+    }
+  }
+  return { image, beginFrame, endFrame, clear };
+})({
+  images:sceneImages,cache:sceneResourceCache,packFor:campaignPackFor,
+  makeImage:()=>new Image(),getScope:()=>sceneState.scope,
+  active:()=>sceneState.active&&!campaignBattleOpen(),
+  draw:()=>drawScene(performance.now()),
+  scheduleFrame:fn=>requestAnimationFrame(fn),cancelFrame:id=>cancelAnimationFrame(id)
+});
+function releaseSceneAtlases(){sceneImageOwner.clear();}
+try{window.__HV_CAMPAIGN_RELEASE_ATLASES=releaseSceneAtlases;}catch(_){}
+function emptySceneImage(){return {complete:false,naturalWidth:0,naturalHeight:0};}
+function imageForScene(src,spec=null){return sceneImageOwner.image(src,spec);}
+
+Object.assign(runSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/run.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":216.668}});
+Object.assign(farmAttackSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/basic.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":216.668}});
+Object.assign(runSpecs,{tieu_phong:{"src":"assets/characters/tieu-phong/campaign/run.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":41.666666666666664}});
+Object.assign(farmAttackSpecs,{tieu_phong:{"src":"assets/characters/tieu-phong/campaign/basic.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":50}});
+Object.assign(runSpecs,{tich_dao:{"src":"assets/characters/tich-dao/campaign/run-0-c020aff0.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"pivot":120,"foot":220,"body":213.59223300970874,"ms":224}});
+Object.assign(farmAttackSpecs,{tich_dao:{"src":"assets/characters/tich-dao/campaign/basic-0-20f8c169.webp","frames":18,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":220,"body":181.8181818181818,"ms":41.666666666666664}});
+Object.assign(runSpecs,{hong_thuong:{"src":"assets/characters/hong-thuong/campaign/run.webp","frames":18,"cols":5,"cellW":343,"cellH":237,"pivot":114,"foot":227,"body":212,"ms":48}});
+Object.assign(farmAttackSpecs,{hong_thuong:{"src":"assets/characters/hong-thuong/campaign/basic.webp","frames":14,"cols":5,"cellW":273,"cellH":237,"pivot":98,"foot":227,"body":212,"ms":80}});
+Object.assign(runSpecs,{be_an:{"src":"assets/characters/be-an/run-0-fb3123ce.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"ms":41.666666666666664,"pivot":132,"foot":151.5,"body":120,"playbackRate":1}});
+Object.assign(farmAttackSpecs,{be_an:{"src":"assets/characters/be-an/basic-0-e1cea864.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"ms":41.666666666666664,"pivot":132,"foot":151.5,"body":120,"playbackRate":1}});
+Object.assign(runSpecs,{"bach_dien":{"src":"assets/characters/bach-dien/run-0-332a5b51.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":222.22222222222223,"pivot":120,"foot":216.5,"body":213,"playbackRate":1},"bach_ho_sat_than":{"src":"assets/characters/bach-ho-sat-than/run-0-d87df804.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":203.9,"body":202,"playbackRate":1},"bach_nhan_dong_nhan":{"src":"assets/characters/bach-nhan-dong-nhan/run-0-b2fdc333.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":203.1,"body":201,"playbackRate":1},"van_phong":{"src":"assets/characters/bach-y-van-phong/run-0-42006783.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":222.22222222222223,"pivot":120,"foot":182.5,"body":178,"playbackRate":1},"bich_diep_thuyen_phu":{"src":"assets/characters/bich-diep-thuyen-phu/run-0-21b0b1af.webp","frames":18,"cols":6,"cellW":248,"cellH":220,"ms":224,"pivot":124,"foot":197.6,"body":151,"playbackRate":1},"can_hon_phan_quan":{"src":"assets/characters/can-hon-phan-quan/run-0-226c4cc5.webp","frames":18,"cols":6,"cellW":264,"cellH":220,"ms":224,"pivot":132,"foot":203,"body":179,"playbackRate":1},"chi_dien_hon_su":{"src":"assets/characters/chi-dien-hon-su/run-0-184e80fd.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":201.5,"body":191,"playbackRate":1},"chu_tuoc_hoa_than":{"src":"assets/characters/chu-tuoc-hoa-than/run-0-b0de48bc.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":191.9,"body":145,"playbackRate":1},"chuc_long_hoa_dong":{"src":"assets/characters/chuc-long-hoa-dong/run-0-a4ba0ef3.webp","frames":18,"cols":6,"cellW":312,"cellH":220,"ms":168.27777777777777,"pivot":156,"foot":203.4,"body":193,"playbackRate":1},"cot_luan_thiet_nu":{"src":"assets/characters/cot-luan-thiet-nu/run-0-2f00933c.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":181.5,"body":151,"playbackRate":1},"da_diep":{"src":"assets/characters/da-diep/run-0-dea03ab1.webp","frames":18,"cols":6,"cellW":272,"cellH":220,"ms":224,"pivot":136,"foot":204.1,"body":193,"playbackRate":1},"dang_lung_ngu_nu":{"src":"assets/characters/dang-lung-ngu-nu/run-0-64de2dc5.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":192,"body":148,"playbackRate":1},"dang_phat_yeu_co":{"src":"assets/characters/dang-phat-yeu-co/run-0-f7855303.webp","frames":18,"cols":6,"cellW":248,"cellH":220,"ms":224,"pivot":124,"foot":202.1,"body":188,"playbackRate":1},"dao_ngau_tuong_quan":{"src":"assets/characters/dao-ngau-tuong-quan/run-0-e61e9a4d.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":201.3,"body":169,"playbackRate":1},"dinh_ba_hai_tac_cam":{"src":"assets/characters/dinh-ba-hai-tac-cam/run-0-fdc133e2.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":205.4,"body":186,"playbackRate":1},"hai_nhan_dong_tu":{"src":"assets/characters/hai-nhan-dong-tu/run-0-17d7e581.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":192.4,"body":192,"playbackRate":1},"hau_tho_dia_mau":{"src":"assets/characters/hau-tho-dia-mau/run-0-830b4b9f.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":196.6,"body":197,"playbackRate":1},"ho_lo_thon_thien_dong":{"src":"assets/characters/ho-lo-thon-thien-dong/run-0-2b7db60a.webp","frames":18,"cols":6,"cellW":248,"cellH":220,"ms":224,"pivot":124,"foot":198.7,"body":183,"playbackRate":1},"hoa_nghiet_nu":{"src":"assets/characters/hoa-nghiet-nu/run-0-147930a8.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":279.72222222222223,"pivot":120,"foot":186.8,"body":154,"playbackRate":1},"hoa_tinh_lan":{"src":"assets/characters/hoa-tinh-lan/run-0-a7906488.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":200,"body":171,"playbackRate":1},"huong_hoa_vo_dau_tang":{"src":"assets/characters/huong-hoa-vo-dau-tang/run-0-e5c10ec8.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":193.1,"body":172,"playbackRate":1},"khac_an_lao_tuong":{"src":"assets/characters/khac-an-lao-tuong/run-0-a5beafe3.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":197.5,"body":166,"playbackRate":1},"khaos":{"src":"assets/characters/khaos/run-0-b8958b31.webp","frames":18,"cols":6,"cellW":228,"cellH":184,"ms":222.22222222222223,"pivot":114,"foot":165.8,"body":127,"playbackRate":1},"khiet_dan":{"src":"assets/characters/khiet-dan/run-0-915ef703.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":208.4,"body":174,"playbackRate":1},"kho_lau_cham_nu":{"src":"assets/characters/kho-lau-cham-nu/run-0-b614f8f9.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":189.4,"body":132,"playbackRate":1},"kim_o_chien_than":{"src":"assets/characters/kim-o-chien-than/run-0-80c06fff.webp","frames":18,"cols":6,"cellW":264,"cellH":220,"ms":279.72222222222223,"pivot":132,"foot":190.3,"body":182,"playbackRate":1},"kinh_ho_yeu":{"src":"assets/characters/kinh-ho-yeu/run-0-e8db4d2e.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":198.5,"body":162,"playbackRate":1},"lang_chan":{"src":"assets/characters/lang-chan/run-0-d0ab3593.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":222.22222222222223,"pivot":120,"foot":193.5,"body":183,"playbackRate":1},"lang_nguyet":{"src":"assets/characters/lang-nguyet/run-0-390ceda4.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":222.22222222222223,"pivot":120,"foot":158.5,"body":158,"playbackRate":1},"lang_tieu":{"src":"assets/characters/lang-tieu/run-0-30de9c6d.webp","frames":18,"cols":6,"cellW":280,"cellH":220,"ms":222.22222222222223,"pivot":140,"foot":208.2,"body":202,"playbackRate":1},"lang_van":{"src":"assets/characters/lang-van/run-0-4830763f.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":222.22222222222223,"pivot":120,"foot":202.8,"body":194,"playbackRate":1},"mo_bia_kiem_khach":{"src":"assets/characters/mo-bia-kiem-khach/run-0-7d061779.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":209.6,"body":186,"playbackRate":1},"mong_diep_lang":{"src":"assets/characters/mong-diep-lang/run-0-931ac6f9.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":193.1,"body":144,"playbackRate":1},"nam_doc_tieu_vu":{"src":"assets/characters/nam-doc-tieu-vu/run-0-ba968e63.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":197,"body":145,"playbackRate":1},"nghiep_hoa_tu_la":{"src":"assets/characters/nghiep-hoa-tu-la/run-0-d9923295.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":209.5,"body":209,"playbackRate":1},"ngu_cot_kiem_co":{"src":"assets/characters/ngu-cot-kiem-co/run-0-cd1f3386.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":194,"body":138,"playbackRate":1},"nguyet_diep":{"src":"assets/characters/nguyet-diep/run-0-45239080.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":220.44444444444446,"pivot":120,"foot":203.3,"body":186,"playbackRate":1},"nyx":{"src":"assets/characters/nyx/run-0-19e88fa9.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":204.1,"body":185,"playbackRate":1},"qua_nhan_khong_mat":{"src":"assets/characters/qua-nhan-khong-mat/run-0-e803e5ff.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":207.4,"body":177,"playbackRate":1},"sa_lau_lao_quy":{"src":"assets/characters/sa-lau-lao-quy/run-0-bc2593ce.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":192.5,"body":148,"playbackRate":1},"tam_lo_hong_nu":{"src":"assets/characters/tam-lo-hong-nu/run-0-2010bd24.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":213.8,"body":186,"playbackRate":1},"tam_ti_lao_mau":{"src":"assets/characters/tam-ti-lao-mau/run-0-d748edd0.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":191.4,"body":166,"playbackRate":1},"thach_dien_phat_tu":{"src":"assets/characters/thach-dien-phat-tu/run-0-c0ca560a.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":192.1,"body":149,"playbackRate":1},"thach_thai_mau":{"src":"assets/characters/thach-thai-mau/run-0-9eb2c159.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":193.4,"body":172,"playbackRate":1},"thanh_de_xuan_than":{"src":"assets/characters/thanh-de-xuan-than/run-0-8b44fbc2.webp","frames":18,"cols":6,"cellW":280,"cellH":220,"ms":224,"pivot":140,"foot":205.3,"body":202,"playbackRate":1},"thiet_hac_dao_nhan":{"src":"assets/characters/thiet-hac-dao-nhan/run-0-160fa4d8.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":279.72222222222223,"pivot":120,"foot":185.3,"body":134,"playbackRate":1},"thiet_phien_ke_nu":{"src":"assets/characters/thiet-phien-ke-nu/run-0-da5c77db.webp","frames":18,"cols":6,"cellW":264,"cellH":220,"ms":224,"pivot":132,"foot":205.3,"body":188,"playbackRate":1},"thiet_thi_ma_quan":{"src":"assets/characters/thiet-thi-ma-quan/run-0-6cf2048e.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":198.1,"body":185,"playbackRate":1},"tho_a":{"src":"assets/characters/tho-a/run-0-e9358b1b.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":201,"body":193,"playbackRate":1},"tieu_linh":{"src":"assets/characters/tieu-linh/run-0-08b67114.webp","frames":18,"cols":4,"cellW":440,"cellH":220,"ms":222.22222222222223,"pivot":220,"foot":207.1,"body":202,"playbackRate":1},"tinh_mac":{"src":"assets/characters/tinh-mac/run-0-c0d19d72.webp","frames":18,"cols":6,"cellW":248,"cellH":220,"ms":222.22222222222223,"pivot":124,"foot":209.9,"body":197,"playbackRate":1},"toa_lien_tu_nu":{"src":"assets/characters/toa-lien-tu-nu/run-0-1b3b75c0.webp","frames":18,"cols":4,"cellW":488,"cellH":220,"ms":224,"pivot":244,"foot":179.7,"body":127,"playbackRate":1},"toan_ban_thuong_nhan":{"src":"assets/characters/toan-ban-thuong-nhan/run-0-7ab7d22d.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":193.1,"body":144,"playbackRate":1},"trieu_cot_ba_bong":{"src":"assets/characters/trieu-cot-ba-bong/run-0-cab4f6b2.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":189,"body":160,"playbackRate":1},"truc_nhan_vo_cot":{"src":"assets/characters/truc-nhan-vo-cot/run-0-927f7340.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":194.3,"body":187,"playbackRate":1},"trung_co_dong_tu":{"src":"assets/characters/trung-co-dong-tu/run-0-0d6eb1ba.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":193.1,"body":144,"playbackRate":1},"van_tuong_son_nhan":{"src":"assets/characters/van-tuong-son-nhan/run-0-cca462b1.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":212,"body":201,"playbackRate":1},"xich_nhat_dao_dong":{"src":"assets/characters/xich-nhat-dao-dong/run-0-4b2b5d81.webp","frames":18,"cols":6,"cellW":280,"cellH":220,"ms":224,"pivot":140,"foot":204.9,"body":174,"playbackRate":1}});
+Object.assign(farmAttackSpecs,{"bach_dien":{"src":"assets/characters/bach-dien/basic-0-9f056b62.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":222.22222222222223,"pivot":120,"foot":216.5,"body":213,"playbackRate":1},"bach_ho_sat_than":{"src":"assets/characters/bach-ho-sat-than/basic-0-a690fbcd.webp","frames":18,"cols":6,"cellW":320,"cellH":220,"ms":335.3888888888889,"pivot":160,"foot":203.9,"body":202,"playbackRate":1},"bach_nhan_dong_nhan":{"src":"assets/characters/bach-nhan-dong-nhan/basic-0-edae92ff.webp","frames":18,"cols":6,"cellW":256,"cellH":220,"ms":224,"pivot":128,"foot":203.1,"body":201,"playbackRate":1},"van_phong":{"src":"assets/characters/bach-y-van-phong/basic-0-97f30d88.webp","frames":18,"cols":6,"cellW":304,"cellH":220,"ms":222.22222222222223,"pivot":152,"foot":182.5,"body":178,"playbackRate":1},"bich_diep_thuyen_phu":{"src":"assets/characters/bich-diep-thuyen-phu/basic-0-85e7d853.webp","frames":18,"cols":5,"cellW":408,"cellH":220,"ms":224,"pivot":204,"foot":197.6,"body":151,"playbackRate":1},"can_hon_phan_quan":{"src":"assets/characters/can-hon-phan-quan/basic-0-b2e469b0.webp","frames":18,"cols":4,"cellW":464,"cellH":220,"ms":224,"pivot":232,"foot":203,"body":179,"playbackRate":1},"chi_dien_hon_su":{"src":"assets/characters/chi-dien-hon-su/basic-0-530f2d39.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":201.5,"body":191,"playbackRate":1},"chu_tuoc_hoa_than":{"src":"assets/characters/chu-tuoc-hoa-than/basic-0-9023fca9.webp","frames":18,"cols":6,"cellW":328,"cellH":220,"ms":224,"pivot":164,"foot":191.9,"body":145,"playbackRate":1},"chuc_long_hoa_dong":{"src":"assets/characters/chuc-long-hoa-dong/basic-0-9a6b81dd.webp","frames":18,"cols":6,"cellW":304,"cellH":220,"ms":168.27777777777777,"pivot":152,"foot":203.4,"body":193,"playbackRate":1},"cot_luan_thiet_nu":{"src":"assets/characters/cot-luan-thiet-nu/basic-0-069b859b.webp","frames":18,"cols":6,"cellW":304,"cellH":220,"ms":224,"pivot":152,"foot":181.5,"body":151,"playbackRate":1},"da_diep":{"src":"assets/characters/da-diep/basic-0-06e92fca.webp","frames":18,"cols":5,"cellW":352,"cellH":220,"ms":150,"pivot":176,"foot":204.1,"body":193,"playbackRate":1},"dang_lung_ngu_nu":{"src":"assets/characters/dang-lung-ngu-nu/basic-0-b800a7a9.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":192,"body":148,"playbackRate":1},"dang_phat_yeu_co":{"src":"assets/characters/dang-phat-yeu-co/basic-0-6350c264.webp","frames":18,"cols":5,"cellW":344,"cellH":220,"ms":224,"pivot":172,"foot":202.1,"body":188,"playbackRate":1},"dao_ngau_tuong_quan":{"src":"assets/characters/dao-ngau-tuong-quan/basic-0-dfe783fd.webp","frames":18,"cols":5,"cellW":384,"cellH":220,"ms":224,"pivot":192,"foot":201.3,"body":169,"playbackRate":1},"dinh_ba_hai_tac_cam":{"src":"assets/characters/dinh-ba-hai-tac-cam/basic-0-0f65b75b.webp","frames":18,"cols":4,"cellW":448,"cellH":220,"ms":224,"pivot":224,"foot":205.4,"body":186,"playbackRate":1},"hai_nhan_dong_tu":{"src":"assets/characters/hai-nhan-dong-tu/basic-0-8b914c61.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":192.4,"body":192,"playbackRate":1},"hau_tho_dia_mau":{"src":"assets/characters/hau-tho-dia-mau/basic-0-6e7ab58a.webp","frames":18,"cols":6,"cellW":288,"cellH":220,"ms":224,"pivot":144,"foot":196.6,"body":197,"playbackRate":1},"ho_lo_thon_thien_dong":{"src":"assets/characters/ho-lo-thon-thien-dong/basic-0-2752050f.webp","frames":18,"cols":6,"cellW":312,"cellH":220,"ms":224,"pivot":156,"foot":198.7,"body":183,"playbackRate":1},"hoa_nghiet_nu":{"src":"assets/characters/hoa-nghiet-nu/basic-0-864863ca.webp","frames":18,"cols":5,"cellW":352,"cellH":220,"ms":279.72222222222223,"pivot":176,"foot":186.8,"body":154,"playbackRate":1},"hoa_tinh_lan":{"src":"assets/characters/hoa-tinh-lan/basic-0-69009757.webp","frames":18,"cols":6,"cellW":336,"cellH":220,"ms":224,"pivot":168,"foot":200,"body":171,"playbackRate":1},"huong_hoa_vo_dau_tang":{"src":"assets/characters/huong-hoa-vo-dau-tang/basic-0-2a9f58b7.webp","frames":18,"cols":4,"cellW":424,"cellH":220,"ms":168.27777777777777,"pivot":212,"foot":193.1,"body":172,"playbackRate":1},"khac_an_lao_tuong":{"src":"assets/characters/khac-an-lao-tuong/basic-0-828e092b.webp","frames":18,"cols":5,"cellW":344,"cellH":220,"ms":224,"pivot":172,"foot":197.5,"body":166,"playbackRate":1},"khaos":{"src":"assets/characters/khaos/basic-0-64606d01.webp","frames":18,"cols":6,"cellW":241,"cellH":184,"ms":222.22222222222223,"pivot":121,"foot":165.8,"body":127,"playbackRate":1},"khiet_dan":{"src":"assets/characters/khiet-dan/basic-0-dad63db7.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":208.4,"body":174,"playbackRate":1},"kho_lau_cham_nu":{"src":"assets/characters/kho-lau-cham-nu/basic-0-00852c37.webp","frames":18,"cols":6,"cellW":320,"cellH":220,"ms":168.27777777777777,"pivot":160,"foot":189.4,"body":132,"playbackRate":1},"kim_o_chien_than":{"src":"assets/characters/kim-o-chien-than/basic-0-9193eb1f.webp","frames":18,"cols":5,"cellW":352,"cellH":220,"ms":224,"pivot":176,"foot":190.3,"body":182,"playbackRate":1},"kinh_ho_yeu":{"src":"assets/characters/kinh-ho-yeu/basic-0-e58b0edd.webp","frames":18,"cols":5,"cellW":400,"cellH":220,"ms":168.27777777777777,"pivot":200,"foot":198.5,"body":162,"playbackRate":1},"lang_chan":{"src":"assets/characters/lang-chan/basic-0-d5648798.webp","frames":18,"cols":6,"cellW":328,"cellH":220,"ms":333.3333333333333,"pivot":164,"foot":193.5,"body":183,"playbackRate":1},"lang_nguyet":{"src":"assets/characters/lang-nguyet/basic-0-b82f5911.webp","frames":18,"cols":5,"cellW":392,"cellH":220,"ms":222.22222222222223,"pivot":196,"foot":158.5,"body":158,"playbackRate":1},"lang_tieu":{"src":"assets/characters/lang-tieu/basic-0-0691d8be.webp","frames":18,"cols":6,"cellW":328,"cellH":220,"ms":333.3333333333333,"pivot":164,"foot":208.2,"body":202,"playbackRate":1},"lang_van":{"src":"assets/characters/lang-van/basic-0-c21d0662.webp","frames":18,"cols":4,"cellW":424,"cellH":220,"ms":222.22222222222223,"pivot":212,"foot":202.8,"body":194,"playbackRate":1},"mo_bia_kiem_khach":{"src":"assets/characters/mo-bia-kiem-khach/basic-0-af4dd0f2.webp","frames":18,"cols":5,"cellW":400,"cellH":220,"ms":224,"pivot":200,"foot":209.6,"body":186,"playbackRate":1},"mong_diep_lang":{"src":"assets/characters/mong-diep-lang/basic-0-3b6286a0.webp","frames":18,"cols":6,"cellW":280,"cellH":220,"ms":224,"pivot":140,"foot":193.1,"body":144,"playbackRate":1},"nam_doc_tieu_vu":{"src":"assets/characters/nam-doc-tieu-vu/basic-0-0840ee48.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":197,"body":145,"playbackRate":1},"nghiep_hoa_tu_la":{"src":"assets/characters/nghiep-hoa-tu-la/basic-0-a3d4097d.webp","frames":18,"cols":5,"cellW":352,"cellH":220,"ms":224,"pivot":176,"foot":209.5,"body":209,"playbackRate":1},"ngu_cot_kiem_co":{"src":"assets/characters/ngu-cot-kiem-co/basic-0-d43619f2.webp","frames":18,"cols":6,"cellW":264,"cellH":220,"ms":224,"pivot":132,"foot":194,"body":138,"playbackRate":1},"nguyet_diep":{"src":"assets/characters/nguyet-diep/basic-0-2b4e6926.webp","frames":18,"cols":5,"cellW":408,"cellH":220,"ms":222.22222222222223,"pivot":204,"foot":203.3,"body":186,"playbackRate":1},"nyx":{"src":"assets/characters/nyx/basic-0-c5c2ad47.webp","frames":18,"cols":5,"cellW":360,"cellH":220,"ms":224,"pivot":180,"foot":204.1,"body":185,"playbackRate":1},"qua_nhan_khong_mat":{"src":"assets/characters/qua-nhan-khong-mat/basic-0-be529c91.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":224,"pivot":120,"foot":207.4,"body":177,"playbackRate":1},"sa_lau_lao_quy":{"src":"assets/characters/sa-lau-lao-quy/basic-0-4007328a.webp","frames":18,"cols":5,"cellW":352,"cellH":220,"ms":168.27777777777777,"pivot":176,"foot":192.5,"body":148,"playbackRate":1},"tam_lo_hong_nu":{"src":"assets/characters/tam-lo-hong-nu/basic-0-ca385a8a.webp","frames":18,"cols":5,"cellW":368,"cellH":220,"ms":224,"pivot":184,"foot":213.8,"body":186,"playbackRate":1},"tam_ti_lao_mau":{"src":"assets/characters/tam-ti-lao-mau/basic-0-10f244ec.webp","frames":18,"cols":5,"cellW":408,"cellH":220,"ms":224,"pivot":204,"foot":191.4,"body":166,"playbackRate":1},"thach_dien_phat_tu":{"src":"assets/characters/thach-dien-phat-tu/basic-0-fba67461.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"ms":168.27777777777777,"pivot":120,"foot":192.1,"body":149,"playbackRate":1},"thach_thai_mau":{"src":"assets/characters/thach-thai-mau/basic-0-4e655b9e.webp","frames":18,"cols":6,"cellW":336,"cellH":220,"ms":224,"pivot":168,"foot":193.4,"body":172,"playbackRate":1},"thanh_de_xuan_than":{"src":"assets/characters/thanh-de-xuan-than/basic-0-b3650af4.webp","frames":18,"cols":5,"cellW":368,"cellH":220,"ms":224,"pivot":184,"foot":205.3,"body":202,"playbackRate":1},"thiet_hac_dao_nhan":{"src":"assets/characters/thiet-hac-dao-nhan/basic-0-98661875.webp","frames":18,"cols":5,"cellW":368,"cellH":220,"ms":279.72222222222223,"pivot":184,"foot":185.3,"body":134,"playbackRate":1},"thiet_phien_ke_nu":{"src":"assets/characters/thiet-phien-ke-nu/basic-0-0c656531.webp","frames":18,"cols":5,"cellW":392,"cellH":220,"ms":224,"pivot":196,"foot":205.3,"body":188,"playbackRate":1},"thiet_thi_ma_quan":{"src":"assets/characters/thiet-thi-ma-quan/basic-0-8f79a5e0.webp","frames":18,"cols":4,"cellW":440,"cellH":220,"ms":224,"pivot":220,"foot":198.1,"body":185,"playbackRate":1},"tho_a":{"src":"assets/characters/tho-a/basic-0-c64b1921.webp","frames":18,"cols":5,"cellW":408,"cellH":220,"ms":335.3888888888889,"pivot":204,"foot":201,"body":193,"playbackRate":1},"tieu_linh":{"src":"assets/characters/tieu-linh/basic-0-fd2674e0.webp","frames":18,"cols":5,"cellW":352,"cellH":220,"ms":222.22222222222223,"pivot":176,"foot":207.1,"body":202,"playbackRate":1},"tinh_mac":{"src":"assets/characters/tinh-mac/basic-0-39a93c7f.webp","frames":18,"cols":6,"cellW":328,"cellH":220,"ms":222.22222222222223,"pivot":164,"foot":209.9,"body":197,"playbackRate":1},"toa_lien_tu_nu":{"src":"assets/characters/toa-lien-tu-nu/basic-0-4f6524ff.webp","frames":18,"cols":4,"cellW":456,"cellH":220,"ms":224,"pivot":228,"foot":179.7,"body":127,"playbackRate":1},"toan_ban_thuong_nhan":{"src":"assets/characters/toan-ban-thuong-nhan/basic-0-1b4813b1.webp","frames":18,"cols":5,"cellW":352,"cellH":220,"ms":168.27777777777777,"pivot":176,"foot":193.1,"body":144,"playbackRate":1},"trieu_cot_ba_bong":{"src":"assets/characters/trieu-cot-ba-bong/basic-0-0adf3187.webp","frames":18,"cols":6,"cellW":328,"cellH":220,"ms":224,"pivot":164,"foot":189,"body":160,"playbackRate":1},"truc_nhan_vo_cot":{"src":"assets/characters/truc-nhan-vo-cot/basic-0-8b2df258.webp","frames":18,"cols":5,"cellW":360,"cellH":220,"ms":224,"pivot":180,"foot":194.3,"body":187,"playbackRate":1},"trung_co_dong_tu":{"src":"assets/characters/trung-co-dong-tu/basic-0-20dd478c.webp","frames":18,"cols":5,"cellW":344,"cellH":220,"ms":224,"pivot":172,"foot":193.1,"body":144,"playbackRate":1},"van_tuong_son_nhan":{"src":"assets/characters/van-tuong-son-nhan/basic-0-0632d2cf.webp","frames":18,"cols":4,"cellW":512,"cellH":220,"ms":224,"pivot":256,"foot":212,"body":201,"playbackRate":1},"xich_nhat_dao_dong":{"src":"assets/characters/xich-nhat-dao-dong/basic-0-a6fd5d27.webp","frames":18,"cols":4,"cellW":416,"cellH":220,"ms":224,"pivot":208,"foot":204.9,"body":174,"playbackRate":1}});
+function frameAt(spec, time) {
+  time *= spec.playbackRate ?? 1;
+  if (reducedMotion.matches) return 0;
+  if (spec.durations) {
+    let elapsed = time % spec.durations.reduce((sum, ms) => sum + ms, 0);
+    for (let frame = 0; frame < spec.durations.length; frame++) {
+      if (elapsed < spec.durations[frame]) return frame;
+      elapsed -= spec.durations[frame];
+    }
+    return 0;
+  }
+  return (spec.startFrame || 0) + Math.floor(time / spec.ms) % spec.frames;
+}
+function specForAfk(pick) {
+  if (sceneState.draft) return spriteSpecs[campaignActorArtId(pick.id)];
+  const run = runSpecs[campaignActorArtId(pick.id)] || window.HonVietCampaignRunSpecs?.[campaignActorArtId(pick.id)] || window.HonVietCampaignRunSpecs?.[pick.id];
+  if (run && run.src && Number(run.frames) > 0 && run.cellW && run.cellH && run.pivot && run.foot && run.body) return {...run, playbackRate:run.playbackRate??0.30};
+  return spriteSpecs[campaignActorArtId(pick.id)];
+}
+const HOME_SLOT = [
+  { x: 0.32, y: 0.57, s: 1.00 },
+  { x: 0.45, y: 0.535, s: 1.00 },
+  { x: 0.58, y: 0.50, s: 1.00 },
+  { x: 0.32, y: 0.525, s: 0.88 },
+  { x: 0.45, y: 0.49, s: 0.88 },
+  { x: 0.58, y: 0.455, s: 0.88 }
+];
+// Authored map coordinates, independent of chapter progress and reward time.
+// Linh Đồng Run on the road; Idle stays for Bày trận and standing farm hits.
+function campaignMapView(w, h, focus = null) {
+  const width = Math.max(w, Math.min(Math.max(w, h * 9 / 16) * (focus ? 2.3 : 1.8), h * (focus ? 3.1 : 2.4) * 9 / 16));
+  const height = width * 16 / 9;
+  const left = focus ? Math.max(w-width,Math.min(0,w*.5-focus.x*width)) : w / 2 - .45 * width;
+  const top = focus ? Math.max(h-height,Math.min(0,h*.60-focus.y*height)) : h * .625 - .515 * height;
+  return { width, height, left, top,
+    viewport: { x: -left / width, y: -top / height, width: w / width, height: h / height } };
+}
+function homePartyPose(pick, w, h, farm = null) {
+  const slot = Number.isInteger(Number(pick.slot)) ? Math.max(0, Math.min(5, Number(pick.slot))) : (pick.row === 'back' ? 3 : 0);
+  const pose = HOME_SLOT[slot];
+  if (farm) {
+    const map=campaignMapView(w,h,farm.center);
+    const worldX=farm.center.x+(slot%3-1)*.048;
+    const worldY=farm.center.y+(slot<3?.016:-.018);
+    return {x:map.left+worldX*map.width,y:map.top+worldY*map.height,worldX,worldY,
+      bodyH:Math.min(80,w*.145,h*.12)*(slot<3?1:.9)};
+  }
+  const map = campaignMapView(w, h);
+  const plaza = {
+    x: map.left + pose.x * map.width,
+    y: map.top + pose.y * map.height,
+    worldX: pose.x, worldY: pose.y,
+    bodyH: Math.min(118, w * .24, h * .19) * pose.s
+  };
+  return plaza;
+}
+function syncCampaignMap(w, h, farm = null) {
+  const map = campaignMapView(w, h, farm?.center);
+  const landscape = sceneState.root?.querySelector('.cs-landscape');
+  if (!landscape) return;
+  landscape.style.setProperty('--cs-map-size', map.width + 'px ' + map.height + 'px');
+  landscape.style.setProperty('--cs-map-position', map.left + 'px ' + map.top + 'px');
+  const squad = savedSceneSquad();
+  const center = squad.reduce((p, hero) => {
+    const pose = homePartyPose(hero, w, h, farm);
+    return { x: p.x + pose.worldX, y: p.y + pose.worldY };
+  }, {x:0,y:0});
+  for (const marker of sceneState.root.querySelectorAll('[data-map-party]')) {
+    marker.hidden = !squad.length;
+    marker.style.left = (center.x / (squad.length || 1) * 100) + '%';
+    marker.style.top = (center.y / (squad.length || 1) * 100) + '%';
+  }
+  for (const viewport of sceneState.root.querySelectorAll('[data-map-viewport]')) {
+    Object.assign(viewport.style, {left:map.viewport.x*100+'%',top:map.viewport.y*100+'%',
+      width:map.viewport.width*100+'%',height:map.viewport.height*100+'%'});
+  }
+}
+const CAMPAIGN_TRAVEL_PATH = [
+  {x:.32,y:.72},{x:.30,y:.64},{x:.43,y:.555},
+  {x:.59,y:.485},{x:.70,y:.415},{x:.755,y:.325},{x:.67,y:.245}
+];
+const CAMPAIGN_CHAPTER_WORLDS = [{"id":"city","name":"Ấn Phố","map":"assets/ui/campaign/campaign-map-v3.webp","path":[{"x":0.32,"y":0.72},{"x":0.3,"y":0.64},{"x":0.43,"y":0.555},{"x":0.59,"y":0.485},{"x":0.7,"y":0.415},{"x":0.755,"y":0.325},{"x":0.67,"y":0.245}],"monster":{"src":"assets/ui/campaign/farm-moss-v1.webp","width":1254,"height":1254,"pivot":631,"foot":1093,"body":958,"motion":"jelly"}},{"id":"forest","name":"Ấn Rừng","map":"assets/ui/campaign/forest-map-v1.webp","path":[{"x":0.4,"y":0.82},{"x":0.52,"y":0.72},{"x":0.62,"y":0.62},{"x":0.55,"y":0.52},{"x":0.39,"y":0.43},{"x":0.38,"y":0.34},{"x":0.61,"y":0.24}],"monster":{"src":"assets/ui/campaign/forest-mob-v1.webp","width":1295,"height":1214,"pivot":658.0,"foot":1182,"body":1165,"motion":"step"}},{"id":"sea","name":"Ấn Biển","map":"assets/ui/campaign/sea-map-v1.webp","path":[{"x":0.32,"y":0.82},{"x":0.4,"y":0.73},{"x":0.65,"y":0.64},{"x":0.69,"y":0.55},{"x":0.51,"y":0.45},{"x":0.43,"y":0.35},{"x":0.57,"y":0.25}],"monster":{"src":"assets/ui/campaign/sea-mob-v1.webp","width":1312,"height":1199,"pivot":663.0,"foot":1129,"body":1128,"motion":"step"}},{"id":"forge","name":"Ấn Lò","map":"assets/ui/campaign/forge-map-v1.webp","path":[{"x":0.39,"y":0.82},{"x":0.38,"y":0.73},{"x":0.56,"y":0.64},{"x":0.67,"y":0.53},{"x":0.56,"y":0.42},{"x":0.45,"y":0.32},{"x":0.57,"y":0.23}],"monster":{"src":"assets/ui/campaign/forge-mob-v1.webp","width":1374,"height":1145,"pivot":697.5,"foot":1085,"body":1257,"motion":"step"}},{"id":"forgotten","name":"Ấn Quên","map":"assets/ui/campaign/forgotten-map-v1.webp","path":[{"x":0.4,"y":0.82},{"x":0.6,"y":0.74},{"x":0.72,"y":0.65},{"x":0.68,"y":0.54},{"x":0.44,"y":0.43},{"x":0.35,"y":0.34},{"x":0.49,"y":0.25}],"monster":{"src":"assets/ui/campaign/forgotten-mob-v1.webp","width":1332,"height":1181,"pivot":673.0,"foot":1165,"body":1256,"motion":"hover"}},{"id":"sanctum","name":"AN Bá Đạo","map":"assets/ui/campaign/sanctum-map-v1.webp","path":[{"x":0.32,"y":0.82},{"x":0.37,"y":0.73},{"x":0.58,"y":0.64},{"x":0.67,"y":0.54},{"x":0.57,"y":0.43},{"x":0.42,"y":0.33},{"x":0.42,"y":0.24}],"monster":{"src":"assets/ui/campaign/sanctum-mob-v1.webp","width":1312,"height":1199,"pivot":654.5,"foot":1166,"body":1201,"motion":"step"}}];
+function campaignWorldForChapter(index) {
+  return CAMPAIGN_CHAPTER_WORLDS[Number.isInteger(index) ? index : 0] || CAMPAIGN_CHAPTER_WORLDS[0];
+}
+// One shared, deterministic presentation clock; no transactions or combat state.
+function sampleCampaignFarm(time, squad, quiet = false, specs = {}, world = null) {
+  if (quiet || !squad.length) return null;
+  const tick=Math.max(0,Number(time)||0), cycle=Math.floor(tick/24000), elapsed=tick%24000;
+  const path=world?.path||CAMPAIGN_TRAVEL_PATH;
+  const last=path.length-1;
+  const index=n=>{const q=n%(last*2);return q<=last?q:last*2-q;};
+  const from=path[index(cycle)],to=path[index(cycle+1)];
+  const u=Math.min(1,elapsed/5000), ease=u*u*(3-2*u);
+  const center={x:from.x+(to.x-from.x)*ease,y:from.y+(to.y-from.y)*ease};
+  const length=Math.hypot(to.x-from.x,to.y-from.y);
+  const direction={x:(to.x-from.x)/length,y:(to.y-from.y)/length};
+  const count=Math.min(4,Math.max(1,squad.length));
+  const events=[], actors=squad.map((hero,i)=>{
+    const spec=specs[hero.id]||specs[String(hero.id).replace(/^hero_splus_/,'').replace(/-/g,'_')],castDuration=spec ? (spec.durations?.reduce((a,b)=>a+b,0)||spec.frames*spec.ms) : 1200,// Owner 2026-10-25: every hero in the squad must run to the mobs; only the attack drawing needs a spec.
+    approachMs=350,duration=castDuration+approachMs*2;
+    const start=6200+i*110;
+    let attackTime=-1;
+    for(let round=0;round<2;round++) {
+      const at=start+round*6500;
+      if(elapsed>=at&&elapsed<at+duration)attackTime=elapsed-at;
+      const crit=(cycle+i+round)%4===0,damage=Math.round((118+i*19+(cycle%5)*11)*(crit?1.8:1));
+      events.push({at:at+approachMs+castDuration*.68,actorId:hero.id,lane:i,target:i%count,crit,damage});
+    }
+    return {...hero,attackTime,duration,castDuration,approachMs,engageAt:start,target:i%count};
+  });
+  const mobs=Array.from({length:count},(_,i)=>{
+    const hits=events.filter(e=>e.target===i),total=hits.reduce((n,e)=>n+e.damage,0);
+    const deadAt=Math.max(...hits.map(e=>e.at));
+    const hurt=hits.filter(e=>e.at<=elapsed).reduce((n,e)=>n+e.damage,0);
+    const spawnAt=5000+i*160;
+    const alpha=Math.max(0,Math.min(1,(elapsed-spawnAt)/650,1-(elapsed-deadAt-180)/650));
+    return {index:i,worldX:to.x+direction.x*.075+(i%2-.5)*.065,
+      worldY:to.y+direction.y*.055+(Math.floor(i/2)-.5)*.028,
+      hp:Math.max(0,1-hurt/total),deadAt,spawnAt,alpha};
+  });
+  const hits=events.filter(e=>elapsed>=e.at&&elapsed<e.at+1000).map(e=>({...e,age:elapsed-e.at}));
+  const loot=[];
+  for(const mob of mobs)for(let item=0;item<2;item++) {
+    const age=elapsed-mob.deadAt-280-item*120;
+    if(age>=0&&age<2100)loot.push({target:mob.index,item,age,
+      phase:age<850?'drop':age<1900?'fly':'arrive',progress:Math.max(0,Math.min(1,(age-850)/1050))});
+  }
+  return {cycle,elapsed,center,direction,actors,mobs,hits,loot,world:world||campaignWorldForChapter(0),
+    phase:elapsed<5000?'march':elapsed<6200?'spawn':elapsed<19500?'attack':elapsed<22500?'loot':'rest'};
+}
+function campaignFarmActorPose(pick,w,h,farm) {
+  const home=homePartyPose(pick,w,h,farm);
+  // Owner 2026-10-26: id trong đội có thể là 'hong_thuong' còn actor là 'hero_splus_hong_thuong' (hoặc ngược lại)
+  // -> tra thẳng không thấy thì tra bản đã chuẩn hoá, tránh tướng bị bỏ qua và đứng im.
+  const normId=v=>String(v||'').replace(/^hero_splus_/,'').replace(/-/g,'_').toLowerCase();
+  const actor=farm?.actors.find(a=>a.id===pick.id)||farm?.actors.find(a=>normId(a.id)===normId(pick.id));
+  if(!actor||!actor.approachMs||farm.elapsed<actor.engageAt)return {...home,facing:farm?.direction.x<0?-1:1,castTime:-1};
+  // Owner 2026-10-26: tướng đánh xa đứng tại chỗ đánh, tướng cận chiến mới lao lên (giống trong trận).
+  if(typeof attackRangeFor==='function'&&attackRangeFor(pick.id)==='ranged')return {...home,facing:farm?.direction.x<0?-1:1,castTime:actor.attackTime>=actor.approachMs&&actor.attackTime<=actor.approachMs+actor.castDuration?actor.attackTime-actor.approachMs:-1};
+  const map=campaignMapView(w,h,farm.center),mob=farm.mobs[actor.target];
+  const tx=map.left+mob.worldX*map.width,ty=map.top+mob.worldY*map.height;
+  const dx=tx-home.x,dy=ty-home.y,distance=Math.max(1,Math.hypot(dx,dy));
+  // Owner 2026-10-26: trước đây blend theo (distance-reach)/distance nên khi nhà đã gần quái thì gần như
+  // không nhích (đo được 0-14px). Nay tính hẳn điểm đứng cách quái một khoảng thân rồi đi tới đó.
+  const standoff=Math.max(6,home.bodyH*.12);
+  const ux=dx/distance,uy=dy/distance;
+  const dest={x:tx-ux*standoff,y:ty-uy*standoff};
+  const ratio=1;
+  const e=actor.attackTime,castEnd=actor.approachMs+actor.castDuration;
+  // Hold the same engagement point through the pauses between authored ATKs.
+  // Regroup only after the entire pack has died and the last cast has recovered.
+  const packClearAt=Math.max(...farm.mobs.map(m=>m.deadAt))+180;
+  const lastCastEnd=Math.max(...farm.actors.map(a=>a.engageAt+6500+a.approachMs+a.castDuration));
+  const regroupAt=Math.max(packClearAt,lastCastEnd);
+  const approach=Math.min(1,(farm.elapsed-actor.engageAt)/actor.approachMs);
+  const returning=farm.elapsed>regroupAt;
+  let blend=returning?1-(farm.elapsed-regroupAt)/actor.approachMs:approach;
+  blend=Math.max(0,Math.min(1,blend));blend=blend*blend*(3-2*blend);
+  return {...home,x:home.x+(dest.x-home.x)*ratio*blend,y:home.y+(dest.y-home.y)*ratio*blend,facing:dx<0?-1:1,
+    moving:approach<1||(returning&&blend>0),castTime:e>=actor.approachMs&&e<=castEnd?e-actor.approachMs:-1};
+}
+function drawCampaignBasicVfx(ctx,actor,farm,w,h,size) {
+  if(actor.attackTime<0)return;
+  const key=campaignActorArtId(actor.id),base=farmBasicVfxSpecs[key];
+  // Ong Pho's authored ATK already contains its contact VFX; never add a token line.
+  if(!base)return;
+  const castTime=actor.attackTime-(actor.approachMs||0),beat=castTime/(actor.castDuration||actor.duration);
+  // Request the first small effect page during the cast, before release.
+  if(beat>=0&&beat<.48){const first=campaignPagedSprite(base,farmVfxPacks[key],0).spec;imageForScene(first.src,first);}
+  if(beat<.48||beat>.82)return;
+  const p=Math.min(1,(beat-.48)/.20),map=campaignMapView(w,h,farm.center),mob=farm.mobs[actor.target];
+  const pose=campaignFarmActorPose(actor,w,h,farm),tx=map.left+mob.worldX*map.width,ty=map.top+mob.worldY*map.height-size*.45;
+  const x=pose.x+(tx-pose.x)*p,y=pose.y-pose.bodyH*.55+(ty-(pose.y-pose.bodyH*.55))*p;
+  const sampled=campaignPagedSprite(base,farmVfxPacks[key],Math.min(base.frames-1,Math.floor((beat-.48)/.34*base.frames))*base.ms),spec=sampled.spec;
+  const image=imageForScene(spec.src,spec);
+  if(!image?.complete||image.naturalWidth<1){sceneState.farmReady=false;return;}
+  const frame=spec.frameIndex??Math.min(base.frames-1,Math.floor((beat-.48)/.34*base.frames)),scale=Math.min(pose.bodyH*.8/spec.cellH,pose.bodyH*1.6/spec.cellW,w*.22/spec.cellW);
+  ctx.save();ctx.translate(x,y);ctx.scale(pose.facing,1);
+  ctx.drawImage(image,frame%spec.cols*(spec.strideW||spec.cellW)+(spec.pad||0),Math.floor(frame/spec.cols)*(spec.strideH||spec.cellH)+(spec.pad||0),spec.cellW,spec.cellH,-spec.pivot*scale,-spec.foot*scale,spec.cellW*scale,spec.cellH*scale);ctx.restore();
+}
+
+// Ambient enemies use the same roster bodies as formation/combat.
+CAMPAIGN_CHAPTER_WORLDS.forEach((world,index)=>{const id=['lac_yen','co_dao_ganh_hoi','thuy_nuong_roi_nuoc','hong_lien_dao_nuong','to_diep','cung_thu_tre'][index],spec=spriteSpecs[id];world.monster={...spec,heroId:id,width:spec.cellW,height:spec.cellH,motion:'step'};});
+function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
+  if (!farm) return;
+  const map=campaignMapView(w,h,farm.center);
+  const project=m=>({x:map.left+m.worldX*map.width,y:map.top+m.worldY*map.height});
+  const size=Math.min(52,w*.115,h*.085);
+  const monster=farm.world.monster;
+  const image=imageForScene(monster.src);
+  const ready=image.complete&&image.naturalWidth>0;
+  if(layer==='monsters-back'||layer==='monsters-front') {
+    // Attack atlases are requested with their spec only by the attacking actor.
+
+    for(const mob of [...farm.mobs].sort((a,b)=>a.worldY-b.worldY)) {
+      if(!ready||mob.alpha<=0)continue;
+      if((mob.worldY<farm.center.y)!==(layer==='monsters-back'))continue;
+      const p=project(mob),age=farm.elapsed-mob.spawnAt;
+      const hop=monster.motion==='hover' ? size*(.10+.035*Math.sin(age/330)) : age<1000?Math.abs(Math.sin(age/1000*Math.PI*2))*size*(monster.motion==='jelly'?.15:.035):0;
+      const pulse=Math.sin(age/240)*(monster.motion==='jelly'?.025:0),scale=size/monster.body;
+      ctx.save();ctx.globalAlpha=mob.alpha;
+      ctx.fillStyle='#14231644';ctx.beginPath();ctx.ellipse(p.x,p.y,size*.36,size*.075,0,0,Math.PI*2);ctx.fill();
+      ctx.translate(p.x,p.y-hop);ctx.scale((farm.direction.x<0?-1:1)*(1+pulse),Math.max(.1,mob.alpha)*(1-pulse));
+      ctx.drawImage(image,0,0,monster.cellW,monster.cellH,-monster.pivot*scale,-monster.foot*scale,monster.width*scale,monster.height*scale);ctx.restore();
+      if(mob.hp>0&&age>650){ctx.save();ctx.globalAlpha=.85;ctx.fillStyle='#302d26';ctx.fillRect(p.x-size*.34,p.y-size-6,size*.68,3);ctx.fillStyle='#cb6845';ctx.fillRect(p.x-size*.34,p.y-size-6,size*.68*mob.hp,3);ctx.restore();}
+    }
+    return;
+  }
+  for(const actor of farm.actors) drawCampaignBasicVfx(ctx,actor,farm,w,h,size);
+  for(const hit of farm.hits) {
+    const target=project(farm.mobs[hit.target]);
+    const t=hit.age/1000,pop=1+.24*Math.sin(Math.min(1,t*4)*Math.PI);
+    ctx.save();ctx.globalAlpha=Math.min(1,(1-t)*2);ctx.translate(target.x+(hit.lane%3-1)*12,target.y-size-9-42*t);ctx.scale(pop,pop);
+    ctx.font=`900 ${hit.crit?27:18}px system-ui`;ctx.textAlign='center';ctx.lineJoin='round';ctx.lineWidth=3.5;ctx.strokeStyle='#432821';ctx.fillStyle=hit.crit?'#ff4941':'#fff1bb';ctx.strokeText(String(hit.damage),0,0);ctx.fillText(String(hit.damage),0,0);ctx.restore();
+    if(hit.age<220){ctx.save();ctx.globalAlpha=1-hit.age/220;ctx.strokeStyle=hit.crit?'#ffb16a':'#fff6bb';ctx.lineWidth=2;ctx.beginPath();ctx.arc(target.x,target.y-size*.45,6+hit.age*.065,0,Math.PI*2);ctx.stroke();ctx.restore();}
+  }
+  // DOM-derived chest target stays aligned when the HUD or viewport changes.
+  const chest=sceneState.chestPoint||{x:w*.12,y:h-42};
+  let arriving=false;
+  for(const loot of farm.loot) {
+    const p=project(farm.mobs[loot.target]),ox=(loot.item?1:-1)*13;
+    let x=p.x+ox,y=p.y-6;
+    if(loot.phase==='drop'){const t=Math.min(1,loot.age/550);x=p.x+ox*t;y=p.y-6-Math.sin(t*Math.PI)*26;}
+    else if(loot.phase==='fly'){const t=loot.progress*tEase(loot.progress);x+=(chest.x-x)*t;y+=(chest.y-y)*t-Math.sin(t*Math.PI)*48;}
+    else {arriving=true;continue;}
+    const art=imageForScene(loot.item?'assets/result-icons-art/mastery-imagen.png':'assets/result-icons-art/gold-imagen.png');
+    if(art.complete&&art.naturalWidth){const s=18*(1-loot.progress*.35);ctx.save();ctx.globalAlpha=1-loot.progress*.2;ctx.drawImage(art,x-s/2,y-s/2,s,s);ctx.restore();}
+  }
+  sceneState.root?.querySelector('.cs-chest-fab')?.classList.toggle('cs-loot-arrival',arriving);
+}
+function tEase(t) { return t*(3-2*t); }
+function drawScene(time) {
+  sceneImageOwner.beginFrame();
+  try{return drawSceneContents(time);}finally{sceneImageOwner.endFrame();}
+}
+function drawSceneContents(time) {
+  const canvas = sceneState.canvas;
+  if (!canvas || !sceneState.active) return;
+  if (campaignBattleOpen()) { if (sceneImages.size) releaseSceneAtlases(); return; }
+  const ctx = canvas.getContext('2d'); if (!ctx) return;
+  const w = sceneState.width, h = sceneState.height, dpr = canvas.width / w;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  const preparing = Boolean(sceneState.draft);
+  // Only the visual farm clock waits. AFK accrual still uses its domain clock.
+  sceneState.farmReady=true;
+  const enemies = preparing ? preparationEnemies() : [];
+  const picks = preparing ? [...sceneState.draft, ...enemies] : savedSceneSquad();
+  // Admit every small canonical body before any idle animation page. A cold
+  // squad must not queue its later heroes behind earlier heroes' moving pages.
+  const preparationBodiesReady = !preparing || picks.map(pick => {
+    const poster = preparationSpriteFor(pick, time)?.poster;
+    if (!poster) return true;
+    const image = imageForScene(poster.src, poster);
+    return image.complete && image.naturalWidth > 0;
+  }).every(Boolean);
+  const farm = preparing ? null : sampleCampaignFarm(reducedMotion.matches ? 0 : sceneState.farmTime, picks, false, farmAttackSpecs, sceneState.world||campaignWorldForChapter(0));
+  // QA (?qaFarm=1): soi vì sao một tướng không lao lên trong màn AFK.
+  if (farm && typeof location === 'object' && /qaFarm=1/.test(String(location.search || ''))) {
+    const normId = v => String(v || '').replace(/^hero_splus_/, '').replace(/-/g, '_').toLowerCase();
+    try {
+      window.__FARM_DEBUG = {
+        phase: farm.phase, elapsed: Math.round(farm.elapsed),
+        picks: picks.map(p => ({ id: p.id, slot: p.slot, row: p.row })),
+        actors: farm.actors.map(a => ({ id: a.id, target: a.target, engageAt: a.engageAt, attackTime: Math.round(a.attackTime) })),
+        poses: picks.map(p => {
+          const home = homePartyPose(p, w, h, farm);
+          const pos = campaignFarmActorPose(p, w, h, farm);
+          const match = farm.actors.find(a => a.id === p.id) || farm.actors.find(a => normId(a.id) === normId(p.id));
+          const mob = match ? farm.mobs[match.target] : null;
+          const mp = mob ? campaignMapView(w, h, farm.center) : null;
+          const mx = mob ? mp.left + mob.worldX * mp.width : 0;
+          const my = mob ? mp.top + mob.worldY * mp.height : 0;
+          const dist = mob ? Math.round(Math.hypot(mx - home.x, my - home.y)) : -1;
+          return { id: p.id, homeX: Math.round(home.x), x: Math.round(pos.x), moved: Math.round(pos.x - home.x),
+                   mobX: Math.round(mx), dist, moving: !!pos.moving, cast: Math.round(pos.castTime || 0),
+                   matched: !!match, range: (typeof attackRangeFor === 'function' ? attackRangeFor(p.id) : '?') };
+        })
+      };
+    } catch (error) { window.__FARM_DEBUG = { error: String(error && error.message) }; }
+  }
+  if (!preparing) { syncCampaignMap(w,h,farm); drawCampaignFarm(ctx,farm,w,h,'monsters-back'); }
+  const rowCounts = { front: 0, back: 0, enemyfront: 0, enemyback: 0 };
+  picks.map(pick => {
+    const key = (pick.enemy ? 'enemy' : '') + pick.row;
+    const slot = Number(pick.slot);
+    const rowIndex = preparing && Number.isInteger(slot) ? slot % 3 : rowCounts[key]++;
+    return { ...pick, rowIndex };
+  })
+    .sort((a, b) => preparing
+      ? (a.row === 'back' ? 0 : 1) - (b.row === 'back' ? 0 : 1)
+      : (campaignFarmActorPose(a, w, h, farm).y - campaignFarmActorPose(b, w, h, farm).y) || (homePartyPose(a, w, h, farm).x - homePartyPose(b, w, h, farm).x))
+    .forEach(pick => {
+      let x, y, bodyH;
+      if (preparing) {
+        x = w * (pick.enemy ? (pick.row === 'front' ? .65 : .88) : (pick.row === 'front' ? .35 : .12));
+        y = h * (.38 + .27 * pick.rowIndex);
+        bodyH = Math.min(w * .23, h * .28);
+      } else {
+        const plaza = campaignFarmActorPose(pick, w, h, farm);
+        x = plaza.x; y = plaza.y; bodyH = plaza.bodyH;
+      }
+      if (preparing && !pick.enemy && preparationDrag?.heroId === pick.id && preparationDrag.moved) {
+        x += preparationDrag.dx || 0; y += preparationDrag.dy || 0;
+      }
+      ctx.fillStyle = 'rgba(15,30,23,.24)'; ctx.beginPath(); ctx.ellipse(x, y, bodyH * .31, bodyH * .075, 0, 0, Math.PI * 2); ctx.fill();
+      const actor = farm?.actors.find(a=>a.id===pick.id),pose=preparing?null:campaignFarmActorPose(pick,w,h,farm);
+      const artId=campaignActorArtId(pick.id),attackBase=farmAttackSpecs[artId];
+      const attack=actor&&pose.castTime>=0&&attackBase;
+      const attackSprite=attack?campaignPagedSprite(attackBase,farmAttackPacks[artId],pose.castTime):null;
+      const attackImage=attackSprite?imageForScene(attackSprite.spec.src,attackSprite.spec):null;
+      const readyAttack=attackImage?.complete&&attackImage.naturalWidth>0;
+      if(attack&&!readyAttack)sceneState.farmReady=false;
+      const preparation=preparing||farm?.phase!=='march'?preparationSpriteFor(pick,time):null;
+      const running=pose?.moving||farm?.phase==='march';
+      const runBase=running?specForAfk(pick):null,runSprite=runBase&&farmRunPacks[artId]?campaignPagedSprite(runBase,farmRunPacks[artId],(time%(runBase.frames*runBase.ms))):null;
+      const spec=preparing&&!preparationBodiesReady&&preparation?.poster?preparation.poster:readyAttack?attackSprite.spec:running?(runSprite?.spec||runBase):preparation?.spec||spriteSpecs[artId];
+      const enemyArt = pick.enemy && !spec ? preparationEnemyArt(pick, enemies) : null;
+      let drawSpec = spec;
+      // Request the small, full-body idle first; a portrait is not an idle pose.
+      const standby = preparation?.poster;
+      const standbyImage = standby ? imageForScene(standby.src, standby) : null;
+      let image = imageForScene(spec?.src || enemyArt?.src || portraitSrc(pick.id, 'master'), spec);
+      if (preparing && preparationBodiesReady && preparation?.next && !reducedMotion.matches) imageForScene(preparation.next.src, preparation.next);
+      if ((!image.complete || image.naturalWidth < 1) && standbyImage?.complete && standbyImage.naturalWidth > 0) {
+        image = standbyImage; drawSpec = standby;
+      }
+      if ((!image.complete || image.naturalWidth < 1) && spec && !pick.enemy && !preparing) {
+        // A hero must not disappear while its atlas is loading or was denied by
+        // budget. Use a small authored portrait as a temporary visual fallback.
+        const fullBody=preparationIdlePacks[artId]?.poster;
+        const fallback = imageForScene(fullBody?.src||portraitSrc(pick.id, 'master'),fullBody?{...fullBody,loadPriority:1}:null);
+        if (fallback.complete && fallback.naturalWidth > 0) { image = fallback; drawSpec = fullBody?{...spriteSpecs[artId],...fullBody,frameIndex:0}:null; }
+      }
+      if (!image.complete || image.naturalWidth < 1) return;
+      ctx.save();
+      if (actor && !farmAttackSpecs[campaignActorArtId(pick.id)] && actor.attackTime >= 0) {
+        const lean = Math.sin(actor.attackTime / actor.duration * Math.PI) * .08;
+        ctx.translate(x,y); ctx.rotate(lean); ctx.translate(-x,-y);
+      }
+      if ((pose && pose.facing < 0) || pick.enemy) { ctx.translate(2 * x, 0); ctx.scale(-1, 1); }
+      if (drawSpec) {
+        const frame = drawSpec.frameIndex ?? frameAt(drawSpec, readyAttack ? pose.castTime : time), scale = bodyH / drawSpec.body;
+        const sx = frame % drawSpec.cols * (drawSpec.strideW || drawSpec.cellW) + (drawSpec.pad || 0);
+        const sy = Math.floor(frame / drawSpec.cols) * (drawSpec.strideH || drawSpec.cellH) + (drawSpec.pad || 0);
+        const registration=drawSpec.registration||{},registeredScale=registration.scale||1;
+        ctx.drawImage(image, sx, sy, drawSpec.cellW, drawSpec.cellH, x - drawSpec.pivot * scale+drawSpec.cellW*scale*(registration.offsetX||0), y - drawSpec.foot * scale+drawSpec.cellH*scale*(registration.offsetY||0), drawSpec.cellW * scale*registeredScale, drawSpec.cellH * scale*registeredScale);
+      } else if (enemyArt) {
+        const cw = image.naturalWidth / enemyArt.cols, ch = image.naturalHeight / enemyArt.rows;
+        const drawW = bodyH * cw / ch;
+        ctx.drawImage(image, enemyArt.column * cw, enemyArt.row * ch, cw, ch, x - drawW / 2, y - bodyH, drawW, bodyH);
+      } else {
+        const scale = bodyH / image.naturalHeight;
+        ctx.drawImage(image, x - image.naturalWidth * scale / 2, y - bodyH, image.naturalWidth * scale, bodyH);
+      }
+      ctx.restore();
+    });
+  drawCampaignFarm(ctx,farm,w,h,'monsters-front');
+  drawCampaignFarm(ctx, farm, w, h);
+}
+function sceneTick(time) {
+  sceneState.rafRelease?.(); sceneState.rafRelease = null;
+  sceneState.raf = 0;
+  if (!sceneState.active || document.hidden) return;
+  if (campaignBattleOpen()) {
+    if (sceneImages.size) releaseSceneAtlases();
+    sceneState.raf = scheduleSceneFrame();
+    return;
+  }
+  if (time - sceneState.lastFrame >= 32) {
+    if (!sceneState.draft && !reducedMotion.matches && sceneState.farmReady!==false) sceneState.farmTime += Math.min(100, time - sceneState.lastFrame);
+    drawScene(time); sceneState.lastFrame = time;
+  }
+  if (!reducedMotion.matches) sceneState.raf = scheduleSceneFrame();
+}
+function resizeScene() {
+  if (!sceneState.canvas || !sceneState.active) return;
+  const box = sceneState.canvas.getBoundingClientRect();
+  if (!box.width || !box.height) return;
+  sceneState.width = box.width; sceneState.height = box.height;
+  if (!sceneState.draft) syncCampaignMap(box.width, box.height);
+  const chest=sceneState.root?.querySelector('.cs-chest-fab')?.getBoundingClientRect();
+  if(chest)sceneState.chestPoint={x:chest.left+chest.width/2-box.left,y:chest.top+chest.height/2-box.top};
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const width = Math.round(box.width * dpr), height = Math.round(box.height * dpr);
+  if (sceneState.canvas.width !== width || sceneState.canvas.height !== height) {
+    sceneState.canvas.width = width; sceneState.canvas.height = height;
+  }
+  drawScene(performance.now());
+}
+function stopSceneClock() {
+  sceneState.root?.classList?.add('cs-motion-paused');
+  if (sceneState.raf) cancelAnimationFrame(sceneState.raf);
+  if (sceneState.timer) clearInterval(sceneState.timer);
+  sceneState.rafRelease?.(); sceneState.rafRelease = null;
+  sceneState.timerRelease?.(); sceneState.timerRelease = null;
+  sceneState.raf = 0; sceneState.timer = 0;
+}
+function scheduleSceneFrame() {
+  if (!sceneState.scope?.isActive()) return 0;
+  const handle = requestAnimationFrame(sceneTick);
+  sceneState.rafRelease = sceneState.scope.add(() => cancelAnimationFrame(handle));
+  return handle;
+}
+function trackSceneTimer() {
+  const timer = setInterval(updateSceneNumbers, 1000);
+  sceneState.timer = timer;
+  sceneState.timerRelease = sceneState.scope?.add(() => clearInterval(timer)) || null;
+}
+function sceneDiagnosticSnapshot() {
+  const roots = [...document.querySelectorAll('#hvCampaignScene')];
+  const scope = sceneState.scope?.snapshot();
+  const snapshot = {
+    schema: 'hon-viet-campaign-scene-diagnostics/v1',
+    active: sceneState.active,
+    rootCount: roots.length,
+    visibleRootCount: roots.filter(root => !root.hidden).length,
+    activationGeneration: sceneState.activationGeneration,
+    scopeGeneration: scope?.generation ?? null,
+    scopeDisposed: scope?.disposed ?? true,
+    pendingResources: scope?.pending ?? 0,
+    timerActive: Number(Boolean(sceneState.timer)),
+    rafActive: Number(Boolean(sceneState.raf)),
+    resizeObserverActive: Number(Boolean(sceneState.resizeObserver)),
+    imageCacheSize: sceneImages.size
+  };
+  if (sceneDiagnosticsEnabled && sceneState.root) {
+    sceneState.root.dataset.qaL04bSnapshot = JSON.stringify(snapshot);
+  }
+  return snapshot;
+}
+if (sceneDiagnosticsEnabled) {
+  window.__HV_CAMPAIGN_SCENE_DIAGNOSTICS = Object.freeze({ snapshot: sceneDiagnosticSnapshot });
+}
+function startSceneClock() {
+  stopSceneClock();
+  if (!sceneState.active || document.hidden) return;
+  sceneState.root?.classList?.remove('cs-motion-paused');
+  sceneState.lastFrame = performance.now();
+  resizeScene(); updateSceneNumbers();
+  trackSceneTimer();
+  if (!reducedMotion.matches) sceneState.raf = scheduleSceneFrame();
+}
+function ensureSceneChest() {
+  if (!P.hvAfkChest || P.hvAfkChest.schema !== AFK_CHEST_SCHEMA) {
+    P.hvAfkChest = normalizeAfkChestState(P.hvAfkChest, { now: Date.now() });
+    if (!persist()) toast('Chưa lưu được rương. Hãy kiểm tra dung lượng lưu trữ.');
+  }
+  return P.hvAfkChest;
+}
+function updatePlayerLevelUi() {
+  const xp=P.hvPlayerProgress?.xp || 0, level=hvPlayerLevel(xp);
+  setSceneText('[data-player-level]',level===60?'Cấp 60 · Tối đa':'Cấp '+level+' · EXP '+(xp-hvLevelXp(level))+'/'+(hvLevelXp(level+1)-hvLevelXp(level)));
+  const cp=currentCheckpoint(), gate=cp?hvCampaignGate(P,cp.chapterIndex,cp.stageIndex):null;
+  const notice=sceneState.root.querySelector('[data-player-gate]');
+  if(notice)notice.hidden=!gate || gate.ok;
+  setSceneText('[data-player-gate-text]',gate&&!gate.ok?hvPlayerGateMessage(gate):'');
+  const challenge=sceneState.root.querySelector('[data-hv-afk-challenge]');
+  if(challenge){challenge.disabled=!cp || !gate?.ok;challenge.setAttribute('aria-label',gate&&!gate.ok?hvPlayerGateMessage(gate):'Khiêu chiến');}
+}
+function updateSceneNumbers() {
+  if (!sceneState.active || !P) return;
+  const view = getAfkChestView(ensureSceneChest(), { now: Date.now() });
+  updatePlayerLevelUi();
+  setSceneText('[data-afk-player-xp]', '+' + hvAfkXpView(P,view.storedSeconds).xp + ' EXP');
+  const clock = sceneClock(view.storedSeconds);
+  for (const el of sceneState.root.querySelectorAll('[data-afk-time]')) if (el.textContent !== clock) el.textContent = clock;
+  setSceneText('[data-afk-status]', view.isFull ? 'Rương đã đầy · nhận để tích tiếp' : view.claimable ? 'Có thưởng — chạm rương để nhận' : 'Chưa có thưởng');
+  sceneState.root.dataset.chestState = view.isFull ? 'full' : view.claimable ? 'ready' : 'empty';
+  for (const [key] of sceneRewards) {
+    const n = sceneNumber(view.pendingReward[key] || 0);
+    for (const el of sceneState.root.querySelectorAll('[data-afk-amount="' + key + '"]')) if (el.textContent !== n) el.textContent = n;
+  }
+  for (const progress of sceneState.root.querySelectorAll('[data-afk-progress]')) {
+    progress.value = view.storedSeconds; progress.max = view.capSeconds;
+    progress.setAttribute('aria-valuetext', clock + ' / 15 giờ');
+  }
+  const claim = sceneState.root.querySelector('[data-hv-afk-claim]');
+  if (claim) {
+    claim.disabled = !view.claimable;
+    claim.textContent = view.isFull ? 'Nhận thưởng · rương đầy' : view.claimable ? 'Nhận thưởng' : 'Chưa có thưởng';
+  }
+  sceneState.root.querySelector('.cs-chest-fab')?.classList.toggle('is-ready', view.claimable);
+  sceneState.root.querySelector('.cs-chest-fab')?.classList.toggle('is-full', view.isFull);
+  setSceneText('[data-scene-gold]', sceneNumber(P.gold)); setSceneText('[data-scene-gems]', sceneNumber(P.gems));
+  refreshStamina();
+  setSceneText('[data-scene-stamina]', P.stamina + '/' + DATA.daily.stamCap);
+  if (sceneState.draft) updateLaunchState();
+}
+function mountScene() {
+  if (sceneState.root) { observeSceneCanvas(); return; }
+  const root = document.createElement('section'); root.id = 'hvCampaignScene'; root.hidden = true;
+  root.setAttribute('aria-label', 'Chinh chiến');
+  root.innerHTML = `<div class="cs-home"><header class="cs-header"><img class="cs-avatar" data-scene-avatar src="assets/ui/menu-v3233/icons/profile-ong-pho-imagen.png" alt=""><div><span class="cs-eyebrow">AN BÁ ĐẠO</span><b class="cs-leader" data-scene-leader></b><small>Lực chiến <strong data-scene-power></strong></small><small class="cs-player-xp" data-player-level></small></div><div class="cs-wallet"><span><img src="assets/ui/menu-v3233/icons/resource-gold-imagen.png" alt="Vàng"><b data-scene-gold></b></span><span><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="Ngọc"><b data-scene-gems></b></span><span><img src="assets/ui/menu-v3233/icons/resource-energy-imagen.png" alt="Thể lực"><b data-scene-stamina></b></span></div></header>
+    <main class="cs-scroll"><section class="cs-landscape"><div class="cs-route"><span class="cs-eyebrow" data-scene-chapter></span><h1 data-scene-title></h1><button type="button" class="cs-stage-pill" data-scene-action="open-stages" aria-label="Xem tiến độ ải">Ải <b data-scene-stage-label>—</b></button><div class="cs-level-gate" data-player-gate hidden><span data-player-gate-text></span><br><button type="button" class="cs-xp-help" data-scene-action="open-chest">Nhận EXP từ rương</button> · <button type="button" class="cs-xp-help" data-scene-action="player-quests">Nhiệm vụ</button></div></div><button type="button" class="cs-minimap" data-scene-action="open-map" aria-label="Mở bản đồ hành quân"><span class="cs-map-art"><img src="assets/ui/campaign/campaign-map-v3.webp" alt="Tuyến đường qua làng và cổng thành"><i data-map-viewport aria-hidden="true"></i><i data-map-party aria-hidden="true"></i></span><span>Bản đồ</span></button><canvas class="cs-canvas" aria-label="Đội tướng đang thám hiểm"></canvas><div class="cs-hud"><button type="button" class="cs-chest-fab" data-scene-action="open-chest" aria-label="Rương treo máy"><img src="assets/ui/campaign-v1/afk-chest-v1.webp" alt=""><time data-afk-time>00:00:00</time><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress></button><button type="button" class="cs-swap" data-scene-action="prepare">Đổi đội hình</button><button type="button" class="cs-primary cs-challenge" data-hv-afk-challenge aria-label="Khiêu chiến"><span class="cs-challenge-badge" aria-hidden="true"><img class="cs-sword cs-sword-left" src="assets/ui/campaign/challenge-sword-v1.webp" alt="" draggable="false"><img class="cs-sword cs-sword-right" src="assets/ui/campaign/challenge-sword-v1.webp" alt="" draggable="false"><i class="cs-sword-flash"></i></span><span class="cs-challenge-label">Khiêu chiến</span></button></div></section></main>
+    <nav class="cs-dock" aria-label="Điều hướng game">${sceneDock.map(([target, icon, label]) => `<button data-scene-nav="${target}" ${target === 'campaign' ? 'aria-current="page"' : ''}><img src="assets/ui/menu-v3233/icons/${icon}.png" alt="">${label}</button>`).join('')}</nav></div>
+    <section class="cs-prepare" hidden aria-labelledby="csPrepareTitle"></section>
+    <dialog class="cs-chest-sheet" aria-labelledby="csChestTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-chest" aria-label="Đóng">×</button><span class="cs-eyebrow">THU HOẠCH TREO MÁY</span><h2 id="csChestTitle">Rương treo máy</h2><p data-afk-status></p><div class="cs-time"><time data-afk-time>00:00:00</time><span>/ 15:00:00</span></div><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress><p class="cs-cap-note">Tối đa 15 giờ</p><p data-player-exp-help><b data-afk-player-xp></b><br>240 EXP/giờ · chỉ cộng khi nhận rương.<br>Thắng ải lần đầu và nhận nhiệm vụ cũng cho EXP.</p><div class="cs-rewards">${sceneRewards.map(([key, name, src]) => `<div><img src="${src}" alt=""><b data-afk-amount="${key}">0</b><small>${name}</small></div>`).join('')}</div><button type="button" class="cs-secondary cs-claim" data-hv-afk-claim disabled>Nhận thưởng</button></dialog>
+    <dialog class="cs-map-sheet" aria-labelledby="csMapTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-map" aria-label="Đóng bản đồ">×</button><h2 id="csMapTitle">Đường hành quân</h2><span class="cs-map-art"><img src="assets/ui/campaign/campaign-map-v3.webp" alt="Tuyến đường qua làng và cổng thành"><i data-map-viewport aria-hidden="true"></i><i data-map-party aria-hidden="true"></i></span><p>Điểm vàng: đội hình · Khung sáng: vùng đang xem</p></dialog>
+    <dialog class="cs-stages-sheet" aria-labelledby="csStagesTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-stages" aria-label="Đóng">×</button><h2 id="csStagesTitle">Tiến độ chương</h2><ol class="cs-milestones" aria-label="Tiến độ chương" data-scene-stages></ol></dialog>
+    <dialog class="cs-receipt" aria-labelledby="csReceiptTitle"><span class="cs-eyebrow">THU HOẠCH TREO MÁY</span><h2 id="csReceiptTitle">Đã nhận thưởng</h2><p>Hành trang đã được bổ sung.<br>Đội tiếp tục tích lũy cho chuyến đi mới.</p><div class="cs-rewards" data-claim-receipt></div><button type="button" class="cs-primary" data-scene-action="close-receipt">Tiếp tục</button></dialog>`;
+  document.body.appendChild(root); sceneState.root = root; sceneState.canvas = root.querySelector('canvas');
+  mountPreparationView();
+  root.addEventListener('click', sceneClick);
+  root.querySelector('.cs-receipt')?.addEventListener('close', () => { if (sceneState.active) root.querySelector('[data-hv-afk-challenge]')?.focus(); });
+  observeSceneCanvas();
+}
+function observeSceneCanvas() {
+  sceneState.resizeObserver?.disconnect(); sceneState.resizeObserver = null;
+  if (!sceneState.scope?.isActive() || !sceneState.canvas || typeof ResizeObserver === 'undefined') return;
+  const observer = new ResizeObserver(resizeScene);
+  observer.observe(sceneState.canvas);
+  sceneState.resizeObserver = observer;
+  sceneState.scope.add(() => {
+    observer.disconnect();
+    if (sceneState.resizeObserver === observer) sceneState.resizeObserver = null;
+  });
+}
+function mountPreparationView() {
+  const panel = sceneState.root.querySelector('.cs-prepare');
+  panel.innerHTML = `<header class="cs-prep-header"><button class="cs-back" data-scene-action="cancel" aria-label="Về Chinh chiến">‹</button><div><small data-prep-stage></small><h2 id="csPrepareTitle">Bày trận</h2></div><span aria-label="Lực chiến hai đội">Ta <b data-prep-power></b><br>Địch <b data-prep-enemy-power></b></span><b class="cs-team-count"></b></header>
+    <div class="cs-battlefield"><div data-prep-slots class="cs-slots"></div><div class="cs-enemy-labels" data-prep-enemy-labels></div></div>
+    <div class="cs-prep-scroll"><p class="cs-instruction">Bấm tướng trên sân để gỡ. Chọn ô trống rồi chọn dự bị để thêm. Kéo tướng trên sân để đổi chỗ.</p><div class="cs-element-filter" role="group" aria-label="Lọc hệ"></div><div class="cs-bench" data-prep-bench></div></div>
+    <footer class="cs-prep-footer"><p data-prep-status role="status"></p><div class="cs-prep-actions"><button class="cs-primary" data-scene-action="quick">Ra trận nhanh</button><button class="cs-primary" data-scene-action="launch">Xuất chiến</button></div><small>Đội hình được lưu khi Xuất chiến.</small></footer>`;
+  const filter = panel.querySelector('.cs-element-filter');
+  const elements = [...new Set(ownedSceneHeroIds().map(id => DATA.heroes[id].he))];
+  for (const he of ['all', ...elements]) {
+    const button = document.createElement('button'); button.type = 'button';
+    button.dataset.sceneElement = he; button.setAttribute('aria-pressed', String(he === 'all'));
+    button.textContent = he === 'all' ? 'Tất cả' : HE[he]?.nm || he;
+    filter.append(button);
+  }
+  panel.addEventListener('pointerdown', event => {
+    const button = event.target.closest('[data-scene-slot]');
+    if (!button || event.button !== 0 || event.isPrimary === false || preparationDrag || !sceneState.draft) return;
+    const from = Number(button.dataset.sceneSlot);
+    const heroId = expandCampaignBoard(sceneState.draft)[from]?.id;
+    suppressSlotClick = false;
+    if (!heroId) return;
+    preparationDrag = { pointer: event.pointerId, button, from, heroId, x: event.clientX, y: event.clientY, moved: false };
+    try { button.setPointerCapture(event.pointerId); } catch (_) {}
+  });
+  panel.addEventListener('pointermove', event => {
+    if (!preparationDrag || preparationDrag.pointer !== event.pointerId) return;
+    preparationDrag.moved ||= Math.hypot(event.clientX - preparationDrag.x, event.clientY - preparationDrag.y) > 8;
+    preparationDrag.dx = event.clientX - preparationDrag.x; preparationDrag.dy = event.clientY - preparationDrag.y;
+    if (preparationDrag.moved) { event.preventDefault(); if (reducedMotion.matches) drawScene(performance.now()); }
+  });
+  panel.addEventListener('pointerup', event => {
+    const drag = preparationDrag;
+    if (!drag || drag.pointer !== event.pointerId) return;
+    clearPreparationDrag();
+    if (!drag.moved || !sceneState.draft) return;
+    suppressSlotClick = true;
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-scene-slot]');
+    if (target) {
+      sceneState.draft = swapCampaignPositions(sceneState.draft, drag.from, Number(target.dataset.sceneSlot));
+      sceneState.slot = -1;
+      renderPreparation();
+    }
+  });
+  const cancelDrag = event => { if (preparationDrag?.pointer === event.pointerId) clearPreparationDrag(); };
+  panel.addEventListener('pointercancel', cancelDrag);
+  panel.addEventListener('lostpointercapture', cancelDrag);
+}
+
+function renderPreparationField() {
+  const draft = sceneState.draft, board = expandCampaignBoard(draft);
+  setSceneText('.cs-team-count', draft.length + ' / 6');
+  sceneState.root.querySelector('[data-prep-slots]').innerHTML = board.map((pick, index) => {
+    const left = index < 3 ? 35 : 12, top = 38 + (index % 3) * 27;
+    const selected = sceneState.slot === index ? ' is-selected' : '';
+    if (!pick) {
+      return `<button class="cs-field-unit is-empty${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Ô trống ${index < 3 ? 'hàng trước' : 'hàng sau'} ${(index % 3) + 1}"></button>`;
+    }
+    return `<button class="cs-field-unit${selected}" data-scene-slot="${index}" style="left:${left}%;top:${top}%" aria-label="Gỡ ${escapeScene(DATA.heroes[pick.id].name)} khỏi đội hình"><span>${'★'.repeat(heroStars(pick.id))} · Lv${heroLevel(pick.id)}</span><small>${escapeScene(DATA.heroes[pick.id].name)}</small></button>`;
+  }).join('');
+  sceneState.root.querySelector('[data-prep-enemy-labels]').innerHTML = preparationEnemies().map(enemy => {
+    const rowIndex = Number.isInteger(Number(enemy.slot)) ? Number(enemy.slot) % 3 : 0;
+    return `<span class="cs-field-enemy" style="left:${enemy.row === 'front' ? 65 : 88}%;top:${38 + rowIndex * 27}%">${escapeScene(enemy.name)}</span>`;
+  }).join('');
+  for (const button of sceneState.root.querySelectorAll('[data-scene-hero]')) {
+    const id = button.dataset.sceneHero, deployed = draft.some(pick => pick.id === id);
+    button.setAttribute('aria-pressed', String(deployed));
+    button.setAttribute('aria-label', (deployed ? 'Gỡ ' : 'Ra trận ') + DATA.heroes[id].name);
+    const tick = document.createElement('span'); tick.className = 'cs-deployed-tick';
+    tick.textContent = deployed ? '✓' : ''; tick.setAttribute('aria-hidden','true'); button.append(tick);
+  }
+  const selectedElement = sceneState.root.querySelector('[data-scene-element][aria-pressed="true"]')?.dataset.sceneElement || 'all';
+  for (const button of sceneState.root.querySelectorAll('[data-scene-hero]')) button.hidden = selectedElement !== 'all' && DATA.heroes[button.dataset.sceneHero].he !== selectedElement;
+  resizeScene();
+}
+function setCampaignWorld(chapterIndex) {
+  const world=campaignWorldForChapter(chapterIndex);
+  if(sceneState.world?.id!==world.id)sceneState.farmTime=0;
+  sceneState.world=world;
+  const landscape=sceneState.root?.querySelector('.cs-landscape');
+  landscape?.style.setProperty('--cs-world-map',`url('${world.map}')`);
+  for(const image of sceneState.root?.querySelectorAll('.cs-map-art img')||[]) {
+    if(image.getAttribute('src')!==world.map)image.setAttribute('src',world.map);
+    image.alt='Đường hành quân '+world.name;
+  }
+}
+function renderScene() {
+  if (!P) return;
+  mountScene(); ensureSceneChest();
+  const checkpoint = currentCheckpoint(), squad = savedSceneSquad();
+  setCampaignWorld(checkpoint?.chapterIndex ?? 0);
+  setSceneText('[data-scene-leader]', DATA.heroes[squad[0]?.id]?.name || 'Người dẫn đường');
+  setSceneText('[data-scene-power]', sceneNumber(scenePower(squad)));
+  if (squad[0]) sceneState.root.querySelector('[data-scene-avatar]').src = rosterPortraitSource(squad[0].id, portraitSrc(squad[0].id, 'avatar'));
+  setSceneText('[data-scene-chapter]', checkpoint ? 'CHƯƠNG ' + (checkpoint.chapterIndex + 1) + (checkpoint.replay ? ' · ÔN LẠI' : ' · CHINH CHIẾN') : 'CHINH CHIẾN');
+  setSceneText('[data-scene-title]', checkpoint?.title || 'Lộ Ấn');
+  setSceneText('[data-scene-stage-label]', checkpoint ? (checkpoint.chapterIndex + 1) + '–' + (checkpoint.stageIndex + 1) : '—');
+  setSceneText('[data-scene-objective]', checkpoint ? 'Ải ' + (checkpoint.chapterIndex + 1) + '–' + (checkpoint.stageIndex + 1) : 'Chưa có ải được mở');
+  sceneState.root.querySelector('[data-scene-stages]').innerHTML = checkpoint ? Array.from({ length: checkpoint.stageCount }, (_, i) => `<li ${i === checkpoint.stageIndex ? 'aria-current="step"' : ''} class="${i < checkpoint.stageIndex ? 'is-complete' : ''}"><span>${i < checkpoint.stageIndex ? '✓' : i + 1}</span><small>${i === checkpoint.stageCount - 1 ? 'Thủ lĩnh' : 'Ải ' + (i + 1)} · Cấp ${hvStageLevel(checkpoint.chapterIndex,i)}</small></li>`).join('') : '';
+  sceneState.canvas.setAttribute('aria-label', 'Đội đang thám hiểm: ' + squad.map(pick => DATA.heroes[pick.id].name).join(', '));
+  sceneState.root.querySelector('[data-hv-afk-challenge]').disabled = !checkpoint;
+  updateSceneNumbers();
+}
+function onSceneRoute(name) {
+  sceneState.active = name === 'campaign';
+  document.body.classList.toggle('hv-campaign-active', sceneState.active);
+  if (!sceneState.active) {
+    clearPreparationDrag(); suppressSlotClick = false;
+    stopSceneClock(); sceneState.draft = null; sceneState.launching = false;
+    sceneState.scope?.dispose(); sceneState.scope = null;
+    if (sceneState.root) {
+      const dialogs = sceneState.root.querySelectorAll?.('dialog');
+      if (dialogs) dialogs.forEach(dialog => { try { dialog.close(); } catch (_) {} });
+      else sceneState.root.querySelector?.('dialog')?.close?.();
+      sceneState.root.hidden = true;
+    }
+    sceneDiagnosticSnapshot();
+    return;
+  }
+  if (!sceneState.scope?.isActive()) {
+    sceneState.scope = createSceneLifetime('campaign');
+    sceneState.activationGeneration += 1;
+    sceneState.farmTime = 0;
+  }
+  sceneState.draft = null; sceneState.checkpoint = null; sceneState.launching = false;
+  renderScene(); sceneState.root.hidden = false;
+  sceneState.root.querySelector('.cs-home').hidden = false;
+  sceneState.root.querySelector('.cs-prepare').hidden = true;
+  sceneState.root.querySelector('.cs-landscape').append(sceneState.canvas);
+  startSceneClock();
+  sceneDiagnosticSnapshot();
+}
+function openPreparation() {
+  if (!sceneState.active || sceneState.launching) return;
+  const checkpoint = currentCheckpoint();
+  if (checkpoint && !hvCampaignGate(P,checkpoint.chapterIndex,checkpoint.stageIndex).ok) { toast(hvPlayerGateMessage(hvCampaignGate(P,checkpoint.chapterIndex,checkpoint.stageIndex))); return; }
+  if (!checkpoint) { toast('Chưa có ải nào được mở.'); return; }
+  sceneState.checkpoint = checkpoint; sceneState.draft = savedSceneSquad().map(pick => ({ ...pick })); sceneState.slot = -1;
+  sceneState.root.querySelector('.cs-home').hidden = true;
+  sceneState.root.querySelector('.cs-prepare').hidden = false;
+  sceneState.root.querySelector('.cs-battlefield').prepend(sceneState.canvas);
+  const background = selectBattleBackground(checkpoint.battleId);
+  sceneState.root.querySelector('.cs-battlefield').style.backgroundImage = `url('${background.source}')`;
+  setSceneText('[data-prep-stage]', 'ẢI ' + (checkpoint.chapterIndex + 1) + '–' + (checkpoint.stageIndex + 1));
+  setSceneText('[data-prep-title]', checkpoint.title);
+  const encounter = DATA.encounters[checkpoint.battleId];
+  // Do not execute dynamic encounter factories just to preview a screen.
+  const names = Array.isArray(encounter) ? [...new Set(encounter.map(enemy => enemy.name))] : [];
+  setSceneText('[data-prep-enemies]', names.length ? 'Đối thủ: ' + names.join(' · ') : 'Đối thủ sẽ xuất hiện trên chiến trường.');
+  renderPreparation(); startSceneClock(); sceneState.root.querySelector('.cs-back').focus();
+}
+function renderPreparation(focusSelector) {
+  const draft = sceneState.draft; if (!draft) return;
+  setSceneText('[data-prep-power]', sceneNumber(scenePower(draft)));
+  const enemyPower = preparationEnemyPower();
+  setSceneText('[data-prep-enemy-power]', enemyPower === null ? '—' : sceneNumber(enemyPower));
+
+  const owned = ownedSceneHeroIds();
+  setSceneText('[data-prep-owned-count]', owned.length + ' tướng');
+  sceneState.root.querySelector('[data-prep-bench]').innerHTML = owned.map(id => `<button data-scene-hero="${escapeScene(id)}" class="cs-bench-hero ${draft.some(pick => pick.id === id) ? 'is-deployed' : ''}" aria-label="Đổi vị trí ${sceneState.slot + 1} thành ${escapeScene(DATA.heroes[id].name)}"><img src="${escapeScene(portraitSrc(id, 'card'))}" alt=""><b>${escapeScene(DATA.heroes[id].name)}</b><small>${draft.some(pick => pick.id === id) ? 'Đang ra trận' : 'Cấp ' + heroLevel(id)}</small></button>`).join('');
+  updateLaunchState();
+  renderPreparationField();
+  if (focusSelector) sceneState.root.querySelector(focusSelector)?.focus();
+}
+function updateLaunchState() {
+  const button = sceneState.root.querySelector('[data-scene-action="launch"]');
+  const cost = DATA.daily.costCampaign || DATA.daily.chapterCost || 6;
+  const validation = prepareFormationChange(P, DATA.heroes, sceneState.draft, { allowPartial: true });
+  const enough = P.stamina >= cost;
+  button.disabled = sceneState.launching || !validation.ok || !enough;
+  button.textContent = sceneState.launching ? 'Đang xuất chiến…' : 'Xuất chiến · ' + cost + ' thể lực';
+  setSceneText('[data-prep-status]', !validation.ok ? validation.message : !enough ? 'Cần thêm ' + (cost - P.stamina) + ' thể lực để xuất chiến.' : 'Sẵn sàng · thể lực hiện có ' + P.stamina + '/' + DATA.daily.stamCap);
+}
+function cancelPreparation() {
+  clearPreparationDrag(); suppressSlotClick = false;
+  sceneState.draft = null; sceneState.checkpoint = null;
+  sceneState.root.querySelector('.cs-prepare').hidden = true;
+  sceneState.root.querySelector('.cs-home').hidden = false;
+  sceneState.root.querySelector('.cs-landscape').append(sceneState.canvas);
+  renderScene(); startSceneClock(); sceneState.root.querySelector('[data-hv-afk-challenge]').focus();
+}
+function launchChallengeNow() {
+  // One tap on Khiêu chiến means one fight: use the saved squad and the
+  // current checkpoint, skipping the pre-battle preparation lobby entirely.
+  if (!sceneState.active || sceneState.launching) return;
+  const cp = currentCheckpoint();
+  if (!cp) { toast('Chưa có ải nào được mở.'); return; }
+  refreshStamina();
+  const cost = DATA.daily.costCampaign || DATA.daily.chapterCost || 6;
+  if (P.stamina < cost) { toast('Cần thêm ' + (cost - P.stamina) + ' thể lực để xuất chiến.'); return; }
+  sceneState.launching = true;
+  try { startChapter(cp.chapterIndex, { fromAfkChest: true }); }
+  finally { sceneState.launching = false; }
+}
+function launchPreparedBattle() {
+  if (sceneState.launching || !sceneState.draft || !sceneState.active) return;
+  refreshStamina(); const checkpoint = currentCheckpoint();
+  if (checkpoint && !hvCampaignGate(P,checkpoint.chapterIndex,checkpoint.stageIndex).ok) { cancelPreparation(); return; }
+  if (!checkpoint || checkpoint.key !== sceneState.checkpoint?.key) { toast('Tiến độ đã thay đổi. Hãy kiểm tra lại ải.'); cancelPreparation(); return; }
+  const valid = prepareFormationChange(P, DATA.heroes, sceneState.draft, { allowPartial: true });
+  if (!valid.ok || P.stamina < (DATA.daily.costCampaign || DATA.daily.chapterCost || 6)) { updateLaunchState(); return; }
+  sceneState.launching = true; updateLaunchState();
+  try {
+    if (JSON.stringify(P.squad) !== JSON.stringify(valid.squad)) {
+      const result = saveFormationCommand(valid.squad, undefined, { allowPartial: true });
+      if (!result.ok) { toast(result.message || 'Chưa lưu được đội hình.'); return; }
+    }
+    // startChapter remains the sole owner of stamina, encounter and continuation.
+    startChapter(checkpoint.chapterIndex, { fromAfkChest: true });
+  } finally {
+    sceneState.launching = false;
+    if (sceneState.active && sceneState.draft) updateLaunchState();
+  }
+}
+function grantSceneClaim() {
+  if (!hvEnsurePlayerProgress()) { toast("Chưa lưu được cấp người chơi."); return; }
+  if (!sceneState.active || sceneState.claiming) return;
+  const state = ensureSceneChest(), now = Date.now(), view = getAfkChestView(state, { now });
+  if (!view.claimable) { updateSceneNumbers(); return; }
+  const transaction = window.HonVietTransaction;
+  if (!transaction?.commit) { toast('Hệ thống lưu thưởng chưa sẵn sàng.'); return; }
+  sceneState.claiming = true;
+  try {
+    let outcome, playerXp = 0;
+    const result = transaction.commit({ commandId: 'afk.chest.claim:' + (state.claimCount || 0) + ':' + (state.lastAccruedAt || now),
+      cost: {}, balances: {}, source: 'afk-chest', reason: 'claim-afk-reward', reward: view.pendingReward,
+      applyRewardFn: reward => applyReward(reward),
+      mutate: draft => { outcome = claimAfkChest(draft.hvAfkChest, { now }); if (!outcome.changed) return { ok: false, code: outcome.reason }; playerXp = hvGrantAfkXp(draft, view.storedSeconds); draft.hvAfkChest = outcome.state; return { ok: true, claimCount: outcome.state.claimCount, playerXp }; }
+    });
+    updateSceneNumbers();
+    if (!result?.ok) { toast(result?.message || 'Chưa nhận được thưởng AFK.'); return; }
+    refreshResbar();
+    if (!result.duplicate && outcome?.changed) {
+      sceneState.root.querySelector('.cs-chest-sheet')?.close();
+      sceneState.root.querySelector('[data-claim-receipt]').innerHTML = sceneRewards.filter(([key]) => outcome.reward[key] > 0).map(([key, name, src]) => `<div><img src="${src}" alt=""><b>+${sceneNumber(outcome.reward[key])}</b><small>${name}</small></div>`).join('');
+      sceneState.root.querySelector('[data-claim-receipt]').insertAdjacentHTML('beforeend','<div><b>+'+playerXp+'</b><small>EXP</small></div>');
+      sceneState.root.querySelector('.cs-receipt')?.showModal();
+    }
+  } finally {
+    sceneState.claiming = false;
+  }
+}
+function sceneClick(event) {
+  const button = event.target.closest('button'); if (!button || button.disabled) return;
+  if (button.dataset.sceneNav) { navTo(button.dataset.sceneNav); return; }
+  if (button.dataset.sceneAction === 'player-quests') { navTo('daily'); return; }
+  if (button.hasAttribute('data-hv-afk-claim')) { grantSceneClaim(); return; }
+  if (button.dataset.sceneAction === 'open-chest') {
+    const sheet = sceneState.root.querySelector('.cs-chest-sheet');
+    if (sheet && !sheet.open) sheet.showModal();
+    return;
+  }
+  if (button.dataset.sceneAction === 'close-chest') { sceneState.root.querySelector('.cs-chest-sheet')?.close(); return; }
+  if (button.dataset.sceneAction === 'open-map') {
+    const sheet = sceneState.root.querySelector('.cs-map-sheet');
+    if (sheet && !sheet.open) sheet.showModal();
+    return;
+  }
+  if (button.dataset.sceneAction === 'close-map') { sceneState.root.querySelector('.cs-map-sheet')?.close(); return; }
+  if (button.dataset.sceneAction === 'open-stages') {
+    const sheet = sceneState.root.querySelector('.cs-stages-sheet');
+    if (sheet && !sheet.open) sheet.showModal();
+    return;
+  }
+  if (button.dataset.sceneAction === 'close-stages') { sceneState.root.querySelector('.cs-stages-sheet')?.close(); return; }
+  if (button.hasAttribute('data-hv-afk-challenge')) { launchChallengeNow(); return; }
+  if (button.dataset.sceneAction === 'prepare') { openPreparation(); return; }
+  if (button.dataset.sceneAction === 'cancel') { cancelPreparation(); return; }
+  if (button.dataset.sceneAction === 'launch') { launchPreparedBattle(); return; }
+  if (button.dataset.sceneAction === 'close-receipt') { sceneState.root.querySelector('.cs-receipt')?.close(); return; }
+  if (!sceneState.draft) return;
+  if (button.dataset.sceneElement) {
+    for (const filter of sceneState.root.querySelectorAll('[data-scene-element]')) filter.setAttribute('aria-pressed', String(filter === button));
+    renderPreparation(); return;
+  }
+  if (button.dataset.sceneAction === 'quick') {
+    sceneState.draft = ownedSceneHeroIds().sort((a,b) => heroPower(b) - heroPower(a)).slice(0,6).map((id,i) => ({ id, row: i < 3 ? 'front' : 'back', slot: i }));
+    renderPreparation(); return;
+  }
+  if (button.hasAttribute('data-scene-slot')) {
+    if (suppressSlotClick) { suppressSlotClick = false; return; }
+    const index = Number(button.dataset.sceneSlot);
+    const pick = expandCampaignBoard(sceneState.draft)[index];
+    if (pick) {
+      sceneState.draft = toggleCampaignHero(sceneState.draft, pick.id, ownedSceneHeroIds());
+      sceneState.slot = -1;
+      renderPreparation();
+      return;
+    }
+    sceneState.slot = index;
+    renderPreparation('[data-scene-slot="' + index + '"]');
+  }
+  else if (button.hasAttribute('data-scene-row')) { const index = Number(button.dataset.sceneRow); sceneState.draft = swapCampaignRows(sceneState.draft, index); sceneState.slot = index < 3 ? index + 3 : index - 3; renderPreparation('[data-scene-row="' + sceneState.slot + '"]'); }
+  else if (button.dataset.sceneHero) {
+    const id = button.dataset.sceneHero;
+    const board = expandCampaignBoard(sceneState.draft);
+    const selected = sceneState.slot;
+    if (Number.isInteger(selected) && selected >= 0 && selected < 6 && !board[selected] && !sceneState.draft.some(pick => pick.id === id)) {
+      if (sceneState.draft.length === 6) { toast('Số lượng tướng ra trận đã đủ.'); return; }
+      sceneState.draft = replaceCampaignSlot(sceneState.draft, selected, id, ownedSceneHeroIds());
+      sceneState.slot = -1;
+      renderPreparation('[data-scene-hero="' + id + '"]');
+      return;
+    }
+    if (sceneState.draft.length === 6 && !sceneState.draft.some(pick => pick.id === id)) { toast('Số lượng tướng ra trận đã đủ.'); return; }
+    sceneState.draft = toggleCampaignHero(sceneState.draft, id, ownedSceneHeroIds());
+    sceneState.slot = Math.min(sceneState.slot, 5);
+    renderPreparation('[data-scene-hero="' + id + '"]');
+  }
+}
+window.HonVietCampaignScene = Object.freeze({ render: renderScene, onRoute: onSceneRoute, prepare: openPreparation });
+// Preserve the existing AFK debug contract for saves and QA tools.
+window.__HV_AFK_CHEST_RUNTIME_V1 = { module: { AFK_CHEST_SCHEMA, AFK_CAP_SECONDS, createAfkChestState, normalizeAfkChestState, accrueAfkChest, getAfkChestView, claimAfkChest }, render: renderScene, claim: grantSceneClaim, challenge: openPreparation };
+function bootCampaignScene() {
+  if (sceneState.booted) return;
+  sceneState.booted = true;
+  window.renderCampaign = renderScene;
+  onSceneRoute(ST.screen);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopSceneClock();
+    else if (sceneState.active) startSceneClock();
+  });
+  reducedMotion.addEventListener('change', () => { if (sceneState.active) startSceneClock(); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && sceneState.active && sceneState.draft) { event.preventDefault(); cancelPreparation(); }
+  });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootCampaignScene, { once: true }); else bootCampaignScene();
+
+
+
+
+})();</script>

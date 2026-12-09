@@ -57,9 +57,15 @@ test('L143-T3 battle draw uses 477×440; VFX source-over; SFX wav', () => {
   const battle = read('battle.html');
   assert.match(battle, /w:480,h:440/);
   assert.match(battle, /w:440,h:248/);
-  assert.match(battle, /drawLinhDongAtlas\(context,key,frame,0,0,477,440,\{baseline:64\}\)/);
-  assert.match(battle, /blend:"source-over"/);
-  assert.match(battle, /HonVietSfx\?\.play\(action==='ultimate'\?'linh-dong-ult':'linh-dong-atk'/);
+  assert.match(battle, /drawLinhDongAtlas\(context,key,frame,0,0,477,440,\{baseline:64(?:,flip:[^}]*)?\}\)/);
+  assert.match(battle, /blend:'source-over'/);
+  // Post readiness fold (140): authored SFX ride __hvBattleAssets.playSfx (shared HonVietSfx wav
+  // bus via the action lease), not new Audio/ogg; the wav-not-ogg intent is unchanged.
+  // S6-core-chain-K1: combat-authored-audio-sync-v1 is folded into source battle.html; the
+  // authored Linh Dong SFX now ride the shared scheduler (item + release cue). Intent
+  // unchanged: HonVietSfx wav samples, never a new Audio/ogg path (asserted below).
+  assert.match(battle, /__hvBattleAssets\.playSfx\(item,normalized==='ultimate'\?'linh-dong-ult':'linh-dong-atk'/);
+  assert.match(battle, /cue:'release:authored-marker'/);
   const sfx = read('src/ui/audio-sfx-runtime.js');
   assert.match(sfx, /'linh-dong-atk': 'linh-dong\/atk\.wav'/);
   const ui = read('src/ui/bach-bao-ruong-runtime.js');

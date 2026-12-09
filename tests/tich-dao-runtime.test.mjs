@@ -189,16 +189,17 @@ test('battle patch composes on the real Ká»· VÃ¢n + TiÃªu Phong text and 
  assert.equal(patchTichDaoBattle(patched,read('src/runtime/tich-dao.js'),meta),patched);
 });
 test('host composes after Ká»· VÃ¢n + TiÃªu Phong and registers idle, ATK, run and detail',()=>{
- const ky=patchKyVanHost(read('index.html')+'\n'+read('src/ui/campaign-scene.js'),JSON.parse(read('assets/characters/ky-van/runtime-meta.json')),read('src/ui/ky-van-detail.js'));
- const tp=patchTieuPhongHost(ky,JSON.parse(read('assets/characters/tieu-phong/runtime-meta.json')),read('src/ui/tieu-phong-detail.js'));
- const host=patchTichDaoHost(tp,meta,read('src/ui/tich-dao-detail.js'));
- assert.match(host,/tich_dao:\{slug:'tich-dao'/);
- assert.match(host,/ tich_dao:\{he:'soul',faction:'am_hon',archetype:'duelist'/);
- assert.match(host,/startTichDaoDetailIdle\(\)/);
- assert.match(host,/Object.assign\(farmAttackSpecs,\{tich_dao:/);
- assert.match(host,/"linh_dong","bach_dien","ky_van","tieu_phong","tich_dao"\]/);
- assert.equal(host.split('"linh_dong","bach_dien","ky_van","tieu_phong","tich_dao"]').length-1,3);
- assert.equal(patchTichDaoHost(host,meta,''),host);
+ const shipped=read('index.html')+'\n'+read('src/ui/folded/afk-chest-runtime-v1-body.html');
+ assert.match(shipped,/tich_dao:\{slug:'tich-dao'/);
+ assert.match(shipped,/ tich_dao:\{he:'soul',faction:'am_hon',archetype:'duelist'/);
+ assert.match(shipped,/startTichDaoDetailIdle\(\)/);
+ assert.match(shipped,/Object\.assign\(farmAttackSpecs,\{tich_dao:/);
+ // S6-k2-reg: authored-hero-install is folded, so the roster arrays end with the authored ids.
+ assert.equal(shipped.split('"linh_dong","bach_dien","ky_van","tieu_phong","tich_dao","hong_thuong","be_an","bach_ho_sat_than"').length-1,2);
+ assert.equal(shipped.split('"linh_dong","bach_dien","ky_van","tieu_phong","tich_dao","hong_thuong","co_nuong","be_an","bach_ho_sat_than"').length-1,1);
+ const kyAt=shipped.indexOf('Object.assign(spriteSpecs,{ky_van:'),tpAt=shipped.indexOf('Object.assign(spriteSpecs,{tieu_phong:'),tdAt=shipped.indexOf('Object.assign(spriteSpecs,{tich_dao:');
+ assert.ok(kyAt>=0&&tpAt>kyAt&&tdAt>tpAt,'tich dao registers after ky van and tieu phong');
+ assert.equal(patchTichDaoHost(shipped,meta,''),shipped);
 });
 
 

@@ -6,7 +6,7 @@ import {
   CAMPAIGN_MOBILE_SOURCES,
   mobileVariantPath,
   patchCampaignMobileRuntime
-} from '../scripts/campaign-mobile-atlas-v1.mjs';
+} from '../scripts/build/campaign-mobile-atlas.mjs';
 
 const MiB=1024*1024;
 const sourceBytes={
@@ -71,8 +71,13 @@ function resizeScene(){
 test('static build creates mobile atlases before campaign lifetime patch and final payload sync',()=>{
   const build=readFileSync('scripts/build-static.mjs','utf8');
   const mobile=build.indexOf('installCampaignMobileAtlases(root)');
-  const lifecycle=build.indexOf('installCampaignResourceLifecycle(root)');
-  const entry=build.indexOf("await import('./battle-entry-fail-open-v1.mjs');");
   const sync=build.indexOf('let embeddedIndex = readFileSync');
-  assert.ok(mobile>0&&mobile<lifecycle&&lifecycle<sync);
+  // S6-P4 fold: campaign lifetime repair is part of the afk-chest body fragment installed
+  // earlier in the chain; it is static content now, not a separately ordered build call.
+  const fragmentInstall=build.indexOf("fragment: 'afk-chest-runtime-v1-body.html'");
+  const fragment=readFileSync('src/ui/folded/afk-chest-runtime-v1-body.html','utf8');
+  assert.equal(fragment.split('/* HV_CAMPAIGN_RESOURCE_LIFECYCLE_V1 */').length,2);
+  assert.doesNotMatch(build,/installCampaignResourceLifecycle\(root\)/);
+  assert.ok(mobile>0&&mobile<sync);
+  assert.ok(fragmentInstall>0&&fragmentInstall<sync);
 });

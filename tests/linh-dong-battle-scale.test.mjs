@@ -14,7 +14,7 @@ test('L142-T1 battle draws Linh Dong at authored cell aspect and Luc Anh idle mu
   assert.equal(LINH_DONG_FIELD.drawH, 440);
   assert.equal(LINH_DONG_FIELD.baseline, 64);
   const battle = read('battle.html');
-  assert.match(battle, /drawLinhDongAtlas\(context,key,frame,0,0,477,440,\{baseline:64\}\)/);
+  assert.match(battle, /drawLinhDongAtlas\(context,key,frame,0,0,477,440,\{baseline:64(?:,flip:[^}]*)?\}\)/);
   assert.doesNotMatch(battle, /drawLinhDongAtlas\(context,key,frame,0,0,340,332/);
 });
 
@@ -31,8 +31,9 @@ test('L142-T2 VFX uses frames.json display size and source-over, not screen', ()
   assert.match(battle, /drawLinhDongAtlas\(context,fx\.kind,frame,x,y,360,202,\{baseline:101/);
   assert.match(battle, /drawLinhDongAtlas\(context,fx\.kind,frame,cx,cy,720,405,\{baseline:202/);
   assert.doesNotMatch(battle, /drawLinhDongAtlas\(context,fx\.kind[\s\S]{0,180}screen:true/);
-  assert.match(battle, /if\(options\.blend\)context\.globalCompositeOperation=options\.blend/);
-  assert.match(battle, /blend:"source-over"/);
+  assert.match(battle, /blendMode:options\.blend/);
+  assert.match(battle, /ctx\.globalCompositeOperation = blendMode/);
+  assert.match(battle, /blend:'source-over'/);
 });
 
 test('L142-T3 authored SFX ride HonVietSfx wav, not new Audio ogg', () => {
@@ -43,7 +44,13 @@ test('L142-T3 authored SFX ride HonVietSfx wav, not new Audio ogg', () => {
   const ult = JSON.parse(read('assets/characters/linh-dong/ultimate/skill.json'));
   assert.match(sfx, /'linh-dong-atk': 'linh-dong\/atk\.wav'/);
   assert.match(sfx, /'linh-dong-ult': 'linh-dong\/ult\.wav'/);
-  assert.match(battle, /HonVietSfx\?\.play\(action==='ultimate'\?'linh-dong-ult':'linh-dong-atk'/);
+  // Post readiness fold (140): authored SFX ride __hvBattleAssets.playSfx (shared HonVietSfx wav
+  // bus via the action lease), not new Audio/ogg; the wav-not-ogg intent is unchanged.
+  // S6-core-chain-K1: combat-authored-audio-sync-v1 is folded into source battle.html; the
+  // authored Linh Dong SFX now ride the shared scheduler (item + release cue). Intent
+  // unchanged: HonVietSfx wav samples, never a new Audio/ogg path (asserted below).
+  assert.match(battle, /__hvBattleAssets\.playSfx\(item,normalized==='ultimate'\?'linh-dong-ult':'linh-dong-atk'/);
+  assert.match(battle, /cue:'release:authored-marker'/);
   assert.match(battle, /window.drawLinhDongHero=drawLinhDongHero/);
   assert.doesNotMatch(battle, /new Audio\(src\)/);
   assert.doesNotMatch(battle, /sfx\/linh-dong\/atk\.ogg/);
@@ -63,8 +70,8 @@ test('L142-T4 hurt\/fall timing matches pack; S\+ token uses campaign identitySc
   assert.equal(LINH_DONG_CLIPS.fall.ms, 42);
   const battle = read('battle.html');
   const bridge = read('src/runtime/splus-battle-bridge.js');
-  assert.match(battle, /hurt:\{file:"hit-atlas\.webp",frames:96,cols:8,w:480,h:440,ms:42/);
-  assert.match(battle, /defeated:\{file:"fall-atlas\.webp",frames:96,cols:8,w:480,h:440,ms:42/);
+  assert.match(battle, /hit:\{file:"hit-atlas\.webp",frames:96,cols:8,w:480,h:440,ms:42/);
+  assert.match(battle, /fall:\{file:"fall-atlas\.webp",frames:96,cols:8,w:480,h:440,ms:42/);
   assert.match(bridge, /identityScale=\(innerWidth<600\?0\.52:0\.74\)/);
   assert.match(bridge, /context\.scale\(depthScale\*identityScale,depthScale\*identityScale\)/);
 });

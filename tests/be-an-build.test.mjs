@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from'node:vm';import{readFileSync}from'node:fs';
-import{patchSplusBattleHtml}from'../scripts/splus-runtime-v1.mjs';import{patchBeAnBattle,patchBeAnHost,beAnCampaignDescriptor,beAnIdlePages}from'../scripts/be-an-integration.mjs';
+import{patchSplusBattleHtml}from'../scripts/build/splus-runtime.mjs';import{patchBeAnBattle,patchBeAnHost,beAnCampaignDescriptor,beAnIdlePages}from'../scripts/be-an-integration.mjs';
 import{patchKyVanHost}from'../scripts/ky-van-runtime-v1.mjs';import{patchTieuPhongHost}from'../scripts/tieu-phong-runtime-v1.mjs';import{patchTichDaoHost}from'../scripts/tich-dao-runtime-v1.mjs';import{patchHongThuongHost}from'../scripts/hong-thuong-runtime-v1.mjs';import{patchCoNuongMainIndex}from'../scripts/co-nuong-main-integration.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),meta=JSON.parse(read('assets/characters/be-an/runtime-meta.json'));
 test('real base battle + S+ + Bé An installer parse and retain one scheduler',()=>{
@@ -12,14 +12,16 @@ test('real base battle + S+ + Bé An installer parse and retain one scheduler',(
  assert.equal(s.split("setUnitState(actor,'idle',800);state.currentId=null;state.locked=false;").length,3);
 });
 test('host composes after all authored hero owners; migration grants once without resetting player',()=>{
- let s=read('index.html')+'\n'+read('src/ui/campaign-scene.js');
- for(const [slug,fn]of[['ky-van',patchKyVanHost],['tieu-phong',patchTieuPhongHost],['tich-dao',patchTichDaoHost],['hong-thuong',patchHongThuongHost]])s=fn(s,JSON.parse(read('assets/characters/'+slug+'/runtime-meta.json')),read('src/ui/'+slug+'-detail.js'));
- s=patchBeAnHost(patchCoNuongMainIndex(s),meta);
+ let source=read('index.html'),scene=read('src/ui/folded/afk-chest-runtime-v1-body.html'),head=read('src/ui/folded/be-an-detail-layout-head.html');
+ // S6-k2-reg: all six roster heroes and authored-hero-install are folded, so the shipped order is
+ // read straight from the artifacts: host registration/dispatch/detail runtime in index.html,
+ // scene assigns in the afk-chest body fragment, detail layout style in its head fragment.
+ const s=source+'\n'+scene;
  const registration=s.slice(s.indexOf('/* BE_AN_HOST_V1 */'),s.indexOf('let P=null, MEMORY_ONLY=false;'));
  const c={DATA:{heroes:{}},CHARACTER_MANIFEST:{}};vm.runInNewContext(registration,c);assert.equal(c.DATA.heroes.be_an.name,'Bé An');assert.equal(c.CHARACTER_MANIFEST.be_an.assets.avatar,'assets/characters/be-an/avatar.webp');
- assert.match(s,/"co_nuong","be_an"\]/);assert.match(s,/Object.assign\(runSpecs,\{be_an:/);
+ assert.equal(s.split('"co_nuong","be_an",').length-1,1);assert.match(s,/Object.assign\(runSpecs,\{be_an:/);
  assert.match(s,/Object.assign\(preparationIdlePacks,\{be_an:/);
- assert.match(s,/width:600px/);assert.match(s,/aspect-ratio:11\/7/);assert.match(s,/Object.assign\(farmAttackSpecs,\{be_an:/);
+ assert.match(head,/width:600px/);assert.match(head,/aspect-ratio:11\/7/);assert.match(s,/Object.assign\(farmAttackSpecs,\{be_an:/);
  const migration=s.match(/if\(!p.flags\?\.beAnStarter20261018\)\{.*?p.flags.beAnStarter20261018=true;\}/)[0];const p={heroes:{be_an:{owned:false},co_nuong:{level:7}},gold:100,squad:[{id:'co_nuong'}]};vm.runInNewContext(migration,{p});assert.equal(p.heroes.be_an.owned,true);assert.equal(p.gold,100);assert.equal(p.heroes.co_nuong.level,7);p.heroes.be_an.owned=false;vm.runInNewContext(migration,{p});assert.equal(p.heroes.be_an.owned,false);
 });
 

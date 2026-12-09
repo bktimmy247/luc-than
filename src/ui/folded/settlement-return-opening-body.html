@@ -33,7 +33,7 @@
     const message=event.data;
     if(message?.source!=="hon-viet-battle"||message.type!=="battle-result"||!sameFrame(event))return;
     if(status.settlementKey===String(message.payload?.sessionId||"")+":"+Number(message.sequence)){
-      status.phase="settled";status.lastType=message.type;status.settledAt=Date.now();
+      status.phase=window.HonVietMetaBridge?.isActive?.()?"running":"settled";status.lastType=message.type;status.settledAt=Date.now();
     }
   });
   window.HonVietSettlementController=Object.freeze({state:()=>({...status})});

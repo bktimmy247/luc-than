@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createSplusFixture } from '../scripts/splus-runtime-v1.mjs';
+import { createSplusFixture } from '../scripts/build/splus-runtime.mjs';
 import { SPLUS_HEROES } from '../src/domain/hero/splus-catalog.mjs';
 import { LINH_DONG_TIMELINE } from '../src/combat-domain/linh-dong-presentation.mjs';
 
@@ -47,7 +47,7 @@ test('L146-T2 S+ Linh Đồng skill bar is passive+ultimate and hurt returns to 
 });
 
 test('L146-T3 other S+ fixtures keep timingScale 0.35; marker elapsed stays wall clock', () => {
-  const runtime = read('scripts/splus-runtime-v1.mjs');
+  const runtime = read('scripts/build/splus-runtime.mjs');
   assert.match(runtime, /timingScale:0\.35/);
   const other = createSplusFixture(SPLUS_HEROES, 'hero_splus_mang_xa');
   const linh = createSplusFixture(SPLUS_HEROES, 'hero_splus_linh_dong');

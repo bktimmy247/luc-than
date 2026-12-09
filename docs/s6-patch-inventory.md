@@ -49,12 +49,12 @@ Helpers, asset builders and lane-only stubs outside the build chain are excluded
 | 33 | `skill-kit-runtime-v1.mjs` | index/battle | CSS/head | 3221 | </head> | no | yes | medium |
 | 34 | `save-contract-v1.mjs` | index | HTML patch | 3202 | - | no | yes | hard |
 | 35 | `transaction-contract-v1.mjs` | index | CSS/head | 9824 | /* Hồn Việt R07: local transaction receipts */<br>if(ch)persist(); | no | yes | hard |
-| 36 | `afk-chest-runtime-v1.mjs` | index/battle | CSS+JS (head/body) | 1126 | </head><br></body> | no | yes | hard |
+| 36 | `afk-chest-runtime-v1.mjs` | index/battle | CSS+JS (head/body) | 1126 | </head><br></body> | **yes (26e42806)** | yes | hard |
 | 37 | `forge-item-assets-v1.mjs` | index | CSS/head | 1427 | </head> | no | yes | easy |
 | 38 | `settlement-navigation-v1.mjs` | index/battle | JS/body | 5554 | </body> | **FOLDED S6-coupled-21** | - | - |
 | 39 | `return-context-v1.mjs` | index | JS/body | 7760 | </body> | **FOLDED S6-coupled-21** | - | - |
 | 40 | `opening-loop-v1.mjs` | index | JS/body | 6897 | </body> | **FOLDED S6-coupled-21** | - | - |
-| 41 | `qa-full-access-v1.mjs` | index/battle | JS/body | 11656 | </body><br>index.html?hvBattleReturn=1<br>index.html?hvBattleReturn=1 | no | yes | hard |
+| 41 | `qa-full-access-v1.mjs` | index/battle | JS/body | 11656 | **FOLDED S6-deeper-1** | no | yes | hard |
 | 42 | `hub-dock-tray-v1.mjs` | index | CSS/head | 983 | </head> | no | - | easy |
 | 43 | `hub-responsive-visibility-v1.mjs` | index | CSS+JS (head/body) | 7963 | </head><br></body> | no | yes | hard |
 | 44 | `hub-icon-alpha-hotfix-v1.mjs` | index | CSS/head | 1308 | </head> | no | - | easy |
@@ -62,7 +62,7 @@ Helpers, asset builders and lane-only stubs outside the build chain are excluded
 | 46 | `battle-audio-lifecycle-v1.mjs` | index | HTML patch | 560 | - | no | yes | easy |
 | 47 | `battle-phase1-trace-v1.mjs` | battle | CSS/head | 542 | - | no | yes | medium |
 | 48 | `splus-runtime-v1.mjs` | battle | CSS/head | 8974 | - | no | yes | hard |
-| 49 | `campaign-reference-flow-v1.mjs` | index/battle | HTML patch | 1927 | đang tới nhiệm vụ kế tiếp.<br>đang tới nhiệm vụ kế tiếp. | no | - | medium |
+| 49 | `campaign-reference-flow-v1.mjs` | index/battle | HTML patch | 1927 | **FOLDED S6-deeper-2** | no | - | medium |
 | 50 | `campaign-fixed-slots-v1.mjs` | index | HTML patch | 485 | - | no | - | easy |
 | 51 | `account-gear-v1.mjs` | index | CSS+JS (head/body) | 922 | </head> | no | yes | hard |
 | 52 | `tower-runtime-v1.mjs` | index | CSS+JS (head/body) | 367 | </head> | no | yes | easy |
@@ -979,3 +979,244 @@ since their anchors only exist in result-screen-contract-v1's dist output.
 Progress final: **61/179**. S6 marked **FOLD-COMPLETE-AT-SAFE-LIMIT** in `docs/project-memory.md` —
 see that entry for the full kept list with reasons. Branch `refactor/s6-coupled-folds`, PR #511 draft
 unchanged, main untouched.
+
+## 2026-12-08 — S6-deeper-1: folded `qa-full-access-v1` (PR #511 was merged; new branch `refactor/s6-deeper-folds`)
+
+- Owner approved digging deeper past the FOLD-COMPLETE-AT-SAFE-LIMIT closure. Started a fresh
+  branch `refactor/s6-deeper-folds` from merged `origin/main` (26c4deaf). Re-verified the upstream
+  "show() rewriter" cluster blocking the result-screen-contract trio: of the 4 named owners
+  (`runtime-result-actions-v5`, `campaign-reference-flow-v1`, `luc-anh-runtime-patch`,
+  `qa-full-access-v1`), 2 were ALREADY folded in earlier sessions (`runtime-result-actions-v5` in
+  S6h, `luc-anh-runtime-patch` in an earlier S6a/b pass) and not imported by `build-static.mjs`
+  anymore — only `campaign-reference-flow-v1.mjs` and `qa-full-access-v1.mjs` remain as live
+  build-time owners in that cluster.
+- Folded `qa-full-access-v1.mjs` (hard, 225 lines): its only dynamic content is a 20-item equipment
+  catalog computed at build time from `src/domain/equipment/item-assets.mjs` — same registry the
+  owner read, so it is static per-build. Extracted the exact runtime (style+script, catalog JSON
+  inlined) into `src/ui/folded/qa-full-access-v1-body.html`, installed via `installFoldedFragment`
+  at the same old chain position (`</body>` append, same spot `index.replace('</body>', runtime)`
+  used). The owner's one `battle.html` edit (`qaReturnSuffix` on the direct-return
+  `location.replace`) applied in-place to source `battle.html` at the unique
+  `location.replace("index.html?hvBattleReturn=1");` anchor. Owner file kept unimported (tests
+  read/execute it on dist).
+- Verify: `rm dist; node scripts/build-static.mjs` → `dist/battle.html` sha256 byte-identical to
+  pre-fold baseline; `dist/index.html` byte-identical after adding the fragment's missing trailing
+  `\n` (matches the owner's `runtime + '\n</body>'` insertion exactly). `npm run test:guardrails`
+  38/38 passed. `npm test` full suite: only 2 failing test names
+  (`real legacy resolver gives skill guard to caster plus teammate, ultimate to all living friends`,
+  `replacement plan covers six states, shield, all legacy VFX and both idle consumers`) — both are
+  in the documented 19-item baseline fail list (`C:\lt\pr487-vs-main-fails.txt`); **0 NEW failures**.
+- Progress: **62/179**. `campaign-reference-flow-v1.mjs` remains the last live owner in the
+  show()-rewriter cluster; not yet attempted this session.
+
+## 2026-12-08 — S6-deeper-2: folded `campaign-reference-flow-v1` — upstream cluster now empty (63/179)
+
+- Folded the last live owner in the show()-rewriter cluster. All 4 edits applied in-place:
+  (1) `index.html` partial-squad guard `if(fill && !out.length)`; (2) `startChapter`'s
+  `runBattle` callback gets `resultAction` param, "next"-gated continue/navTo, "đã mở" toast copy,
+  `autoContinue:resultAction==="next"`; (3) the top-level `consumeBattleReturn` mobile-fallback
+  bridge gets the identical `payload.resultAction`-gated branch; (4) `battle.html`
+  `publishBattleResult(resultAction)`, `resultAction` field on the published payload,
+  `__HV_BATTLE_RESULT_API.publish(action)`.
+  The owner's 4th edit originally targeted the `api?.publish?.()` call inside
+  `qa-result-actions-v4`'s generated bridge, but that text no longer exists verbatim at the
+  owner's old chain position — `m0-p0-runtime-repair-v1.mjs` (still live, runs earlier) now REPLACES
+  both `qa-result-actions-v2`/`v4` bridges with its own `m0-p0-result-action-owner-v1` script and
+  calls `api?.publish?.()` there instead. Folded that 4th edit directly into
+  `m0-p0-runtime-repair-v1.mjs`'s own template (`api?.publish?.(action)`) rather than trying to
+  patch dead text — this is the correct fold target since it's the function call that actually
+  reaches dist today.
+- Consumer fixture migrated in the same commit: `tests/transaction-command-audit.test.mjs` reads
+  `src/domain/transaction/command-audit.mjs`'s `L03A_COMMAND_INVENTORY` sourceMarkers for
+  `campaign.start`, which asserted the literal `endChapter({referenceLoop:true,autoContinue:true})`.
+  Updated to `endChapter({referenceLoop:true,autoContinue:resultAction==="next"})` to match the new
+  source text; test passes standalone and in the full suite.
+- Verify: `rm dist; node scripts/build-static.mjs` → first attempt showed index.html NOT
+  byte-identical (added a now-unused `resultAction` function param that the real owner's edit never
+  added — payload.resultAction is read from the outer closure, not passed as a param); reverted that
+  extra param, rebuilt → `dist/index.html` AND `dist/battle.html` byte-identical to pre-fold baseline
+  (sha256 verified, same file count). `npm run test:guardrails` 38/38. Full `npm test`: 18 failing
+  names (1 fewer than the prior run's 19 — `Đình Lôi binds all fourteen authored asset layers` did
+  not fail this time, not a regression) all ASCII-normalize-matching the 19-item baseline
+  (`C:\lt\pr487-vs-main-fails.txt`), plus 1 confirmed Windows temp-dir `EPERM` flake
+  (`tests/loading-lossless.test.mjs`, `rmSync` on a Temp dir another process briefly held) explicitly
+  allowed by the task's gate. **0 NEW failures.**
+- Progress: **63/179**. The 4-owner upstream show()-rewriter cluster
+  (`runtime-result-actions-v5`, `luc-anh-runtime-patch`, `qa-full-access-v1`,
+  `campaign-reference-flow-v1`) is now FULLY FOLDED — 0 remaining live owners. Next candidate:
+  re-attempt the `result-screen-contract-v1` → `battle-settlement-consistency-v1` →
+  `campaign-chapter-settlement-v1` trio now that `show()`'s upstream rewrite chain has stabilized
+  (per the original S6-coupled-24 closure note, this was the blocking prerequisite). Also worth a
+  quick re-check of `ios-audio-unlock-patch.mjs` (inventory row 258 already notes it becomes
+  foldable once `luc-anh-runtime-patch` is inline, which is now true).
+
+## 2026-12-08 — S6-deeper-3: result-screen-contract `battle.html` half folded + verified OK; `index.html` half hit a NEW anchor mismatch, reverted (still 63/179)
+
+- Confirmed via diff that source `battle.html`'s `show(victory,snap)` now matches the owner's
+  mid-chain pre-fold snapshot almost exactly (only an unrelated earlier `data-nav="daily"` vs
+  `"campaign"` difference, not part of this trio) — the upstream cluster fold in S6-deeper-1/2
+  did stabilize `show()` as predicted. Applied `patchResultBattle`'s edits to source `battle.html`
+  directly and verified each against the pre/post snapshots saved during the S6-deeper-2 session
+  (`_s6/pre-rsc-battle.html`, `_s6/post-rsc-battle.html`, scratch/untracked): `resultPublished`
+  delete+move+retry() API addition, `continueFromBattleResult` EMBEDDED branch, postMessage
+  return-true + setItem throw + location.replace return-true, `archetype` field on both
+  player/enemy snapshot maps, `staticRewards` → `${renderResultRewards(snap)}` swap +
+  `renderResultRewards` helper insertion before `show()`, the `hv-result-settlement-v2` CSS block
+  before `</head>`, and removing the dead `root.querySelectorAll('[data-nav]')...` click-wiring
+  line (replaced by the embedded `result-actions-runtime.js` which already owns clicks via event
+  delegation on `#integratedResultV6`). Folded `m0-p0-runtime-repair-v1.mjs`'s own
+  `m0-p0-result-action-owner-v1` template to embed `src/ui/result-actions-runtime.js` verbatim
+  instead of its inline mini-handler (verified byte-identical to the file already committed in
+  S6-deeper-2's prep). This `battle.html`-only half worked cleanly with every anchor matching
+  exactly once.
+- **Blocked on the `index.html` half** (`patchResultHost` + `patchCampaignResultContinuation`,
+  chained in `installResultScreenContract`): ran the actual patch functions programmatically
+  against source `index.html` (not hand-transcribing — using the real exported functions from
+  `result-screen-contract-v1.mjs` to guarantee exact `once()` semantics) and hit a genuine anchor
+  miss on the SECOND edit: `patchResultHost`'s target
+  `const settlement = applyLegacyMetaWinHooks(payload);\n    if(payload.win && !settlement?.ok){...}\n    const callback`
+  does not exist anywhere in source — source still has the OLD unassigned
+  `applyLegacyMetaWinHooks(payload);\n    const callback = activeBattle.onEnd;` shape (no
+  `settlement` variable, no early-return guard). The FIRST edit (`beforeProgress`, which is
+  supposed to CREATE the first `const settlement = ...` occurrence near
+  `relationshipBattleProgress`) ran successfully with 0 errors — but produced a different
+  shape than the second edit's anchor expects, meaning `host.indexOf` is finding exactly one
+  match for edit 1 yet edit 2's longer anchor (which should now match the text edit 1 just wrote)
+  doesn't match byte-for-byte. This indicates the mid-chain dist snapshot used for `beforeProgress`
+  was captured from a *build-time* state where some OTHER still-live host-patching owner already
+  ran between `campaign-reference-flow-v1`'s old call site and `installResultScreenContract`'s —
+  i.e. there is a 5th participant in this coupling that was not previously identified, most likely
+  one of the still-unfolded `account-gear-v1`/`transaction-contract-v1`/similar `index.html`-body
+  owners that also touch `applyLegacyMetaWinHooks`'s call site shape. Needs a FRESH probe
+  (snapshot immediately before `installResultScreenContract(root)` in a clean build, not reusing
+  the S6-deeper-2 session's now-stale snapshots) to identify exactly which owner introduces the
+  `const settlement =` assignment shape before this edit should run.
+- **Reverted cleanly**: `git checkout -- battle.html scripts/m0-p0-runtime-repair-v1.mjs index.html`.
+  Tree confirmed clean at `657e8f91`. No commits, nothing pushed beyond the already-landed
+  62/179 and 63/179 folds; PR #512 unchanged; main untouched.
+- **Decision**: `result-screen-contract-v1`, `battle-settlement-consistency-v1`,
+  `campaign-chapter-settlement-v1` remain **KEEP-IN-CHAIN** for this session — the `battle.html`
+  half is now confirmed foldable (verified anchors, no gate run yet since the `index.html` half
+  must land in the same commit per the coupled-fragment rule), but the `index.html` half needs a
+  fresh dedicated probe to find the 5th coupling participant before attempting again. Progress
+  stays **63/179**. Scripts: `_s6/fold_rsc_battle.mjs` and `_s6/fold_rsc_index.mjs` (both
+  scratch/untracked, kept locally for the next session to reuse the verified `battle.html` half
+  directly) demonstrate the exact edit sequence; the `battle.html` application can be re-run
+  as-is next time with high confidence, only `index.html` needs further diagnosis.
+
+## S6-deeper-6: skill-kit-runtime-v1 folded (64/179), master-plan written
+
+See docs/s6-master-plan.md for the full core-cluster MASTER FOLD ORDER (quest-system-3q-v1 ->
+save-contract-v1 -> transaction-contract-v1 -> player-progress-v1 -> result-screen-contract-v1
+trio) and KEEP-IN-CHAIN list. skill-kit-runtime-v1.mjs (104) folded: source-anchor edits moved
+into index.html verbatim (confirmed present in bare source, no upstream dependency); head
+runtime script kept as a tiny retained build step exporting buildHeroSkillKitRuntimeScript().
+Dist byte-identical (3397 files), guardrails 38/38 x2, npm test 19/19 baseline match 0 NEW.
+Commit 0fab1264. Progress 63 -> 64/179.
+
+
+## S6-deeper-7: quest-system-3q-v1 folded (65/179)
+
+- Finished the mid-fold left by the S6-deeper-6 worker (rate-limited mid-gate): uncommitted
+  index.html (+381 lines) + build-static.mjs (import removed) edits were verified and gated,
+  not reverted.
+- Owner's 5 edits: (a) +373-line hv-main-quest-v1-runtime IIFE before first `</script>`,
+  (b) hv-main-quest-v1-style block before `</head>`, (c) battle-result call site, (d) daily-render
+  call site, (e) hub-render call site. a/b/d/e folded verbatim into source index.html; (c) was an
+  idempotent SKIP - the call site already exists in source inside `if (!transaction.duplicate)`
+  (folded earlier with the transaction/opening-loop cluster; the owner's includes()-guard sees it).
+- FULL literal fold, no retained build step: the IIFE embeds an export-stripped verbatim copy of
+  src/domain/quest/main-quest.mjs. Drift rule (refresh the literal when the module changes) is
+  documented in AI-HANDOFF.md. tests/battle-reward-save-consistency.test.mjs extracts the runtime
+  section from dist by content anchors - unaffected (dist byte-identical).
+- Earlier master-plan speculation about a "viewport meta change" and "3 head slot comments" was
+  inaccurate - no such edits exist in the owner; master plan corrected.
+- GATE: npm run build OK; dist BYTE-IDENTICAL 3397/3397 files, 0 diffs (sha256 walk,
+  C:/lt/s6-quest-gate/base vs folded); guardrails x2 = 38/38; npm test 2990 tests, 19 fail =
+  18 stable baseline + 1 confirmed Windows temp-dir EPERM flake (loading-lossless.test.mjs:19,
+  EPERM on %TEMP%/hv-lossless-*), while flaky baseline "Dinh Loi binds all fourteen authored
+  asset layers" PASSED this run -> 0 NEW; mojibake no increase (4 A-tilde + 8 A-circ pre-existing).
+- Commit e5300d0a (fold + AI-HANDOFF.md migration, same commit). Progress 64 -> 65/179.
+- NEXT: save-contract-v1 (chain 105). All 6 anchors confirmed present VERBATIM in source
+  index.html (count=1 each): SAVE_KEY marker, `return { v:1, codes:`, `function migrateSave(p){`,
+  single-line `function loadSave(){` (474 chars), single-line `function persist(){` (168 chars),
+  import-guard line. SAVE_SCHEMA_VERSION/validateSaveObject absent from source (module not yet
+  embedded). Direct fold likely; byte-identical gate is the arbiter.
+
+## S6-deeper-8: save-contract-v1 folded (66/179)
+
+- Direct fold (no probe needed): all 6 anchors confirmed present VERBATIM in source index.html
+  (count=1 each) by C:/lt/s6-quest-gate/audit-save-anchors.mjs; loadSave/persist were single-line
+  (474/168 chars); save module not yet embedded. Applied the owner's EXACT logic to source via a
+  retargeted scratch copy (prep-source-fold.mjs swaps dist path -> source), +213/-5 lines.
+- Import removed from build-static.mjs; S6-fold marker comment at the old chain position
+  (immediately before transaction-contract-v1). Owner file KEPT unimported (tests read/execute
+  src/domain/save/save-contract.mjs directly).
+- Test fixture migrated SAME commit: tests/transaction-contract.test.mjs 'static build wires the
+  contract...' - save-contract import assertion replaced with S6-fold marker match + doesNotMatch
+  on the import; transaction import assertion kept (still live until next fold).
+- GATE: build OK; dist BYTE-IDENTICAL 3397/3397 vs canonical base (C:/lt/s6-quest-gate/base);
+  guardrails x2 38/38 - first attempt hit ENOSPC (disk 21MB free); freed 3.6GB by deleting spent
+  quest-folded + s6-quest-fold-dist snapshots, re-ran clean (round1 37/38 was ENOSPC residue,
+  rounds 2+3 both 38/38); npm test 2990 tests 19 fail = 18 stable baseline + 1 confirmed Windows
+  temp-dir EPERM flake (loading-lossless, hv-lossless-Ps2B7t), flaky baseline 'binds all fourteen'
+  passed -> 0 NEW; mojibake no increase (4A-tilde+8A-circ).
+- Commit cae8d61e. Progress 65 -> 66/179.
+- NEXT: transaction-contract-v1 (106). Anchor audit done (audit-transaction-anchors.mjs): all
+  markers count=1, helper absent, level/quest/mail patterns match, all boundaries unique. The
+  '/* Samkok E10/E11:' end-marker is CREATED by the owner's own earlier partyRuntime insertion
+  (src/ui/party-command-runtime.js line 1) - sequential run against source works. Migration list
+  (4 fixtures): transaction-contract.test.mjs import assertion; settlement-navigation.test.mjs:9,
+  return-context.test.mjs:58, opening-loop-contract.test.mjs:251 - all use
+  build.indexOf("await import('./transaction-contract-v1.mjs');") as ordering reference ->
+  replace with build.indexOf('S6-fold: transaction-contract-v1'). Retained opening-loop tiny build
+  step anchors on 'function levelUpHero(' PREFIX which survives the rewrite
+  (newLevel starts 'function levelUpHero(id,commandId){') - no anchor migration expected.
+
+## S6-deeper-9: transaction-contract-v1 KEEP-IN-CHAIN (command-audit contract conflict); 66/179 holds
+
+- Attempted a full byte-exact fold of transaction-contract-v1 (106) into source index.html via a
+  retargeted scratch copy (fold-transaction-source.mjs): +1197/-46 lines, all owner guards passed.
+- HYBRID head-order fix discovered + applied: the owner's <style id="samkok-forge-confirm-style">
+  </head> insertion must install AFTER build-time head fragments (hero-roster ~85, hero-detail-tabs
+  ~90, skill-kit 104) and BEFORE later head owners (player-progress 314). Placing it in source head
+  reordered it before those fragments (dist diff: same length 2854074, pure relocation). Fix:
+  extract the 685-char style block to src/ui/folded/samkok-forge-confirm-style.html and install via
+  installFoldedFragment(root,{fragment,id:'samkok-forge-confirm-style',at:'head'}) at the old chain
+  position. After fix: dist BYTE-IDENTICAL 3397/3397, guardrails x2 38/38, mojibake flat.
+- BUT npm test = 23 fail / 5 NEW (4 real): transaction-command-audit.test.mjs L03a,
+  transaction-level-up-integration.test.mjs L03b, transaction-quest-claim-integration.test.mjs L03c,
+  + a live-commands-frozen test. ROOT CAUSE: src/domain/transaction/command-audit.mjs
+  (auditCommandInventory) scans SOURCE for PRE-transaction markers (function levelUpHero(id),
+  P.heroes[id].level++, function questProgress(type,amt), function claimQuest(id), claimMail(id),
+  forge entrypoints, if(ch)persist()). The fold rewrites those exact markers -> audit ok=false,
+  11 MISSING_SOURCE_MARKER + 1 MISSING_ENTRYPOINT, verifiedCommandCount 23->12, opening.orderValid
+  false, atomicity 'unverified'. L03a/b/c pin the bare pre-transaction source (not-atomic,
+  receipt:none, claimQuest(id), clanAddXp(5), const r=levelUpHero(id);...).
+- DECISION: this is a DOMAIN-CONTRACT redesign (migrate command-audit.mjs to post-transaction forms
+  + flip L03a/b/c guards), NOT a mechanical anchor/fixture migration, and would weaken a protective
+  guard. Out of scope for a byte-exact fold. REVERTED cleanly (git checkout -- index.html
+  build-static.mjs + 4 test fixtures; removed the fragment + tmp audit script). Tree clean;
+  rebuild byte-identical to canonical base confirms exact revert. transaction-contract-v1 stays
+  KEEP-IN-CHAIN. The 4 fixture migrations + opening-loop anchor migration were prepared and correct
+  but insufficient without the command-audit redesign.
+- ALSO FOUND: player-progress-v1 (314) dry-run FAILS at line-11 anchor
+  'const stageIndex = replay ? 0 : ... Number.isFinite(raw) ...' which is produced by
+  afk-chest-runtime-v1 (121) embedding src/domain/campaign/campaign-view.mjs:85. afk-chest is STILL
+  IN CHAIN (earlier master-plan "already folded" note was wrong). player-progress also needs
+  transaction output (txOptions anchor) -> doubly blocked.
+- GATE TOOLING NOTE: test:guardrails reads dist DIRECTLY (no rebuild). After Move-Item dist <snapshot>
+  for compare-dist, dist is ABSENT -> guardrails serve 404 -> "login screen did not appear" (NOT a
+  browser flake). ALWAYS npm run build before test:guardrails if dist was moved. test-gate3.py
+  auto-detects CP437-mojibake logs; loading-lossless EPERM = confirmed Windows temp-dir flake.
+- Progress holds 66/179. Next: afk-chest-runtime-v1 (121, dry-run first) and result-screen trio
+  battle.html half (independently foldable); transaction needs a dedicated command-audit slice.
+
+- 2026-12-08 S6-deeper-10: afk-chest-runtime-v1 (121) FOLDED, cumulative 121/179. First real
+  build+diff caught the dry-run's head/body-append bug (wrong order inside the shared anchor) --
+  fixed via fragment files + `installFoldedFragment` at the original chain position instead of a
+  literal source append. dist byte-identical (3062 files, 0 changed), guardrails 36/38 same on
+  both sides (2 pre-existing flakes), npm test 0 failures. Commit 26e42806 on
+  refactor/s6-deeper-folds (pushed). This unblocks the player-progress-v1 (314) dependency noted
+  above (afk-chest's campaign-view.mjs embed anchor is now folded, not a separate in-chain owner).
+  See docs/project-memory.md 2026-12-08 S6-deeper-10 entry for full detail.

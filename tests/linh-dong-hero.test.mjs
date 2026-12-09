@@ -73,8 +73,8 @@ test('L141-T5 campaign battle draws atlas and authored skills; 6v6 slices stay',
   const index = read('index.html');
   assert.match(battle, /function isLinhDong\(/);
   assert.match(battle, /function drawLinhDongHero\(/);
-  assert.match(battle, /if\(isLinhDong\(actor\)&&action==="skill"\)/);
-  assert.match(battle, /if\(isLinhDong\(actor\)&&action==="ultimate"\)/);
+  assert.match(battle, /if\(isLinhDong\(actor\)&&target\?\.hp>0\)applyLinhDongBasicPassive\(actor,target\)/);
+  assert.match(battle, /if \(isLinhDong\(actor\) && action === "ultimate"\)/);
   assert.match(battle, /const usesLinhDong = isLinhDong\(actor\)/);
   assert.match(battle, /startLinhDongFx/);
   assert.match(index, /OFFICIAL_ROSTER_12_IDS\.slice\(0,6\)/);

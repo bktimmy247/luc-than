@@ -1,0 +1,71 @@
+<style id="hv-guild-hall-css">#hvGuildRoot{
+  --hall-ink:#2d251f;
+  --hall-gold:#d58a14;
+  position:fixed;inset:0;z-index:80;display:none;flex-direction:column;
+  overflow:auto;-webkit-overflow-scrolling:touch;touch-action:manipulation;
+  background:#f3e4c4;
+  color:var(--hall-ink);font-family:inherit;box-sizing:border-box;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+}
+#hvGuildRoot.is-open{display:flex}
+#hvGuildRoot[hidden]{display:none!important}
+#hvGuildRoot .hv-guild-top{
+  flex:0 0 auto;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;
+  padding:8px 12px 6px;position:sticky;top:0;z-index:3;
+  background:linear-gradient(180deg,rgba(28,16,10,.2),rgba(28,16,10,0));
+}
+#hvGuildRoot .hv-guild-back{
+  width:44px;height:44px;border:0;border-radius:50%;
+  background:linear-gradient(145deg,#fff7df,#f0c692);color:#7a4a1f;
+  box-shadow:0 0 0 1px #d7b36a,0 2px 6px rgba(79,58,27,.2);font-size:22px;line-height:1;cursor:pointer;
+}
+#hvGuildRoot .hv-guild-top b{justify-self:center;font-size:16px;color:#fff4d4;text-shadow:0 1px 4px #000}
+#hvGuildRoot .hv-guild-stage{display:none}
+#hvGuildRoot #guildBody{display:none}
+#hvGuildRoot .hv-guild-hero{
+  margin:0;padding:48px 12px 16px;border-radius:0;
+  background:linear-gradient(180deg,rgba(90,24,24,.35),rgba(243,228,196,.92)),url('assets/ui/guild/guild-hall.jpg') center/cover no-repeat;
+  color:#3a2414;text-align:center;
+}
+#hvGuildRoot .hv-guild-hero .nm{font-weight:900;font-size:18px;letter-spacing:.04em}
+#hvGuildRoot .hv-guild-hero .sub{font-size:11px;opacity:.9;margin-top:4px}
+#hvGuildRoot .hv-guild-hero .row{display:flex;gap:8px;justify-content:center;margin-top:10px}
+#hvGuildRoot .hv-guild-hero button{
+  min-height:36px;padding:0 12px;border:0;border-radius:10px;background:#e2b45a;color:#3a2414;font-weight:800;font-size:12px;
+}
+#hvGuildRoot .hv-guild-ranks{
+  display:flex;justify-content:space-around;gap:6px;padding:10px 14px 4px;
+}
+#hvGuildRoot .hv-guild-ranks span{
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:#efe0c0;border:2px solid #d7b883;font-size:11px;font-weight:800;color:#6a4318;
+}
+#hvGuildRoot .hv-guild-city{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:8px 12px 88px;
+}
+#hvGuildRoot .hv-gtile{
+  border:0;background:#f7ead2;border-radius:14px;padding:6px 6px 8px;
+  box-shadow:0 0 0 1px #e2c48a,0 4px 10px rgba(80,50,20,.12);
+  display:flex;flex-direction:column;align-items:center;cursor:pointer;
+}
+#hvGuildRoot .hv-gtile img{
+  width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;
+}
+#hvGuildRoot .hv-gtile b{margin-top:6px;font-size:12px;color:#5a3a18;text-align:center;line-height:1.2}
+#hvGuildRoot .hv-gtile.is-dot{position:relative}
+#hvGuildRoot .hv-gtile.is-dot:after{
+  content:"";position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:#e24b4b;
+}
+#hvGuildRoot .hv-guild-dock{
+  position:sticky;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,#c9a06a,#8a6234);box-shadow:0 -4px 12px rgba(0,0,0,.18);
+}
+#hvGuildRoot .hv-guild-dock button{
+  min-height:48px;border:0;border-radius:12px;background:#efe0c0;color:#4a3016;font-weight:800;font-size:12px;
+}
+/* Bang chuc nang: xem guild-sheet.css (asset GPT) */
+#hvGuildRoot .hv-guild-sheet[hidden]{display:none!important}
+body.guild-hall-active .hv-brandbar,body.guild-hall-active #resbar{display:none!important}
+body.guild-hall-active #guildScreen .pagehdr{display:none!important}
+</style>

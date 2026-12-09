@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import sharp from 'sharp';
-import { ENEMY_ARCHER_BLEED } from '../scripts/battle-enemy-cell-cleanup-v1.mjs';
+import { ENEMY_ARCHER_BLEED } from '../scripts/build/battle-enemy-cell-cleanup.mjs';
 
 test('enemy archer loses only the two neighbour fragments, retaining the complete original grid/pivot',async()=>{
   const pixels=src=>sharp(src).ensureAlpha().raw().toBuffer({resolveWithObject:true});

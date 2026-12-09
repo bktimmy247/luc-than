@@ -12,22 +12,21 @@ const inventoryRows = [
     id: 'hero.level-up',
     family: 'hero',
     functionName: 'levelUpHero',
-    entrypoint: 'levelUpHero(id)',
+    entrypoint: 'levelUpHero(id,commandId)',
     scope: 'deep-slice',
     cost: 'gold via levelCost(id)',
-    credit: 'P.heroes[id].level++',
-    persist: ['questProgress(level)', 'persist()'],
-    event: ['questProgress(level,1)', 'weeklyProgress via helper'],
-    receipt: 'none',
-    transaction: 'none',
-    atomicity: 'not-atomic',
-    finding: 'questProgress có thể persist trước persist cuối của levelUpHero; không có rollback/receipt.',
+    credit: 'hero.level++',
+    persist: ['questProgress(level,1,false)', 'hvRunCommittedTransaction -> persist()'],
+    event: ['questProgress(level,1,false)', 'weeklyProgress via helper'],
+    receipt: 'hvRunCommittedTransaction/executeLocalTransaction (P.receipts[commandId])',
+    transaction: 'HonVietTransaction (executeLocalTransaction)',
+    atomicity: 'transaction-boundary-present',
+    finding: 'S6-fold (transaction-contract-v1): hero mutate, quest progress and persist now run inside one committed local transaction with a receipt; duplicate commandId replays the receipt instead of re-mutating.',
     sourceMarkers: [
-      'function levelUpHero(id)',
-      'P.gold-=c',
-      'P.heroes[id].level++',
-      "questProgress('level',1)",
-      'persist()'
+      'function levelUpHero(id,commandId)',
+      'hero.level++',
+      "questProgress('level',1,false)",
+      'hvRunCommittedTransaction('
     ]
   },
   {
@@ -37,7 +36,8 @@ const inventoryRows = [
     entrypoint: 'starUpHero(id)',
     scope: 'inventory',
     cost: 'shards[id] via starCost(id)',
-    credit: 'P.heroes[id].stars++',
+    // S6-k2-reg: hero-rarity-stars-v1 folded - the star write now clamps through heroStars(id).
+    credit: 'P.heroes[id].stars=heroStars(id)+1',
     persist: ['persist()'],
     event: [],
     receipt: 'none',
@@ -47,7 +47,7 @@ const inventoryRows = [
     sourceMarkers: [
       'function starUpHero(id)',
       'P.shards[id]=have-c',
-      'P.heroes[id].stars++',
+      'P.heroes[id].stars=heroStars(id)+1',
       'persist()'
     ]
   },
@@ -89,7 +89,7 @@ const inventoryRows = [
       'function startChapter(idx,options={})',
       'spendStamina(DATA.daily.costCampaign)',
       'P.campaignStages[idx]=',
-      'endChapter({referenceLoop:true,autoContinue:true})'
+      'endChapter({referenceLoop:true,autoContinue:resultAction==="next"})'
     ]
   },
   {
@@ -118,61 +118,61 @@ const inventoryRows = [
     id: 'quest.progress',
     family: 'quest',
     functionName: 'questProgress',
-    entrypoint: 'questProgress(type,amt)',
+    entrypoint: 'questProgress(type,amt,save=true)',
     scope: 'deep-slice',
     cost: 'none',
     credit: 'P.daily.quests progress',
-    persist: ['weeklyProgress()', 'if(ch)persist()'],
-    event: ['weeklyProgress(type,amt)'],
+    persist: ['weeklyProgress(type,amt,save)', 'if(ch&&save)persist()'],
+    event: ['weeklyProgress(type,amt,save)'],
     receipt: 'none',
     transaction: 'none',
-    atomicity: 'nested-persist',
-    finding: 'Opening level-up gọi helper này sau mutate hero; helper có persist riêng.',
+    atomicity: 'caller-owned',
+    finding: 'S6-fold (transaction-contract-v1): questProgress gained a save flag so callers already inside a committed transaction (levelUpHero, forge craft/choose) can defer this persist to the outer commit; other callers keep the previous default (save=true, persists immediately).',
     sourceMarkers: [
-      'function questProgress(type,amt)',
-      'weeklyProgress(type,amt)',
-      'if(ch)persist()'
+      'function questProgress(type,amt,save=true)',
+      'weeklyProgress(type,amt,save)',
+      'if(ch&&save)persist()'
     ]
   },
   {
     id: 'quest.claim',
     family: 'quest',
     functionName: 'claimQuest',
-    entrypoint: 'claimQuest(id)',
+    entrypoint: 'claimQuest(id,commandId)',
     scope: 'inventory',
     cost: 'none',
     credit: 'daily reward via applyReward',
-    persist: ['persist()'],
-    event: ['clanAddXp(5)'],
-    receipt: 'none',
-    transaction: 'none',
-    atomicity: 'direct-mutate',
-    finding: 'Đánh dấu claimed, credit reward và activity point trong cùng hàm nhưng chưa có receipt.',
+    persist: ['hvRunCommittedTransaction -> persist()'],
+    event: ['hvApplyClanXp(5)'],
+    receipt: 'hvRunCommittedTransaction/settleRewardTransaction (P.receipts[commandId])',
+    transaction: 'HonVietTransaction (settleRewardTransaction)',
+    atomicity: 'transaction-boundary-present',
+    finding: 'S6-fold (transaction-contract-v1): claim, reward credit and clan XP now commit as one receipt-backed transaction; afterCommit fires the clan level-up toast only once per commandId.',
     sourceMarkers: [
-      'function claimQuest(id)',
+      'function claimQuest(id,commandId)',
       'q.claimed=true',
-      'applyReward(def.reward)',
-      'persist()'
+      'hvApplyClanXp(5)',
+      'hvRunCommittedTransaction('
     ]
   },
   {
     id: 'weekly.progress',
     family: 'quest',
     functionName: 'weeklyProgress',
-    entrypoint: 'weeklyProgress(type,amt)',
+    entrypoint: 'weeklyProgress(type,amt=1,save=true)',
     scope: 'inventory',
     cost: 'none',
     credit: 'P.weekly.quests progress',
-    persist: ['if(ch)persist()'],
+    persist: ['if(ch&&save)persist()'],
     event: [],
     receipt: 'none',
     transaction: 'none',
-    atomicity: 'direct-mutate',
-    finding: 'Progress tuần tự persist, chưa gắn commandId.',
+    atomicity: 'caller-owned',
+    finding: 'S6-fold (transaction-contract-v1): weeklyProgress gained the same save flag as questProgress so levelUpHero/forge craft/choose can defer this persist into their outer committed transaction; direct callers keep immediate persist.',
     sourceMarkers: [
-      'function weeklyProgress(type,amt=1)',
+      'function weeklyProgress(type,amt=1,save=true)',
       'P.weekly.quests.forEach',
-      'if(ch)persist()'
+      'if(ch&&save)persist()'
     ]
   },
   {
@@ -284,21 +284,20 @@ const inventoryRows = [
     id: 'mail.claim',
     family: 'mail',
     functionName: 'claimMail',
-    entrypoint: 'claimMail(id)',
+    entrypoint: 'claimMail(id,commandId)',
     scope: 'inventory',
     cost: 'none',
     credit: 'mail reward',
-    persist: ['persist()'],
+    persist: ['hvRunCommittedTransaction -> persist()'],
     event: [],
-    receipt: 'none',
-    transaction: 'none',
-    atomicity: 'direct-mutate',
-    finding: 'Đánh dấu mail claimed và apply reward chưa có receipt.',
+    receipt: 'hvRunCommittedTransaction/settleRewardTransaction (P.receipts[commandId])',
+    transaction: 'HonVietTransaction (settleRewardTransaction)',
+    atomicity: 'transaction-boundary-present',
+    finding: 'S6-fold (transaction-contract-v1): mail claimed-flag and reward credit now commit as one receipt-backed transaction instead of a bare direct mutate.',
     sourceMarkers: [
-      'function claimMail(id)',
-      'applyReward(m.reward)',
+      'function claimMail(id,commandId)',
       'm.claimed=true',
-      'persist()'
+      'hvRunCommittedTransaction('
     ]
   },
   {
@@ -347,127 +346,120 @@ const inventoryRows = [
     id: 'forge.mold',
     family: 'forge',
     functionName: 'setForgeMold',
-    entrypoint: 'setForgeMold(id)',
+    entrypoint: 'setForgeMold(id,commandId)',
     scope: 'inventory',
     cost: 'none',
     credit: 'P.economy.forgeMold',
-    persist: ['persist()'],
+    persist: ['forgeCommand -> hvRunCommittedTransaction -> persist()'],
     event: [],
-    receipt: 'none',
-    transaction: 'none',
-    atomicity: 'direct-mutate',
-    finding: 'Đổi khuôn mutate trực tiếp; không phải reward nhưng có state command.',
+    receipt: 'hvRunCommittedTransaction/executeLocalTransaction via forgeCommand (P.receipts[commandId])',
+    transaction: 'HonVietTransaction (executeLocalTransaction via forgeCommand)',
+    atomicity: 'transaction-boundary-present',
+    finding: 'S6-fold (transaction-contract-v1): setForgeMold now delegates to the shared forgeCommand() transaction owner; mold change commits with a receipt instead of a bare direct mutate.',
     sourceMarkers: [
-      'function setForgeMold(id)',
-      'econ().forgeMold=id',
-      'persist()'
+      'function setForgeMold(id, commandId)',
+      "forgeCommand('mold', { mold: id }, commandId)",
+      'function forgeCommand(action, payload = {}, commandId)'
     ]
   },
   {
     id: 'forge.dual-start',
     family: 'forge',
     functionName: 'startDualForge',
-    entrypoint: 'startDualForge(slot)',
+    entrypoint: 'startDualForge(slot,commandId)',
     scope: 'inventory',
     cost: 'tinh + gold',
     credit: 'forgePending/candidates',
-    persist: ['persist()'],
+    persist: ['forgeCommand -> hvRunCommittedTransaction -> persist()'],
     event: [],
-    receipt: 'none',
-    transaction: 'none',
-    atomicity: 'direct-mutate',
-    finding: 'Trừ hai resource và tạo pending trực tiếp, chưa có receipt.',
+    receipt: 'hvRunCommittedTransaction/executeLocalTransaction via forgeCommand (P.receipts[commandId])',
+    transaction: 'HonVietTransaction (executeLocalTransaction via forgeCommand)',
+    atomicity: 'transaction-boundary-present',
+    finding: 'S6-fold (transaction-contract-v1): startDualForge now delegates to forgeCommand(); dual-forge cost debit and pending-candidate creation commit as one receipt-backed transaction.',
     sourceMarkers: [
-      'function startDualForge(slot)',
-      'P.tinh-=DUAL_FORGE.tinh',
-      'P.gold-=DUAL_FORGE.gold',
-      'persist()'
+      'function startDualForge(slot, commandId)',
+      "forgeCommand('dual', { slot }, commandId)",
+      'function forgeCommand(action, payload = {}, commandId)'
     ]
   },
   {
     id: 'forge.dual-choose',
     family: 'forge',
     functionName: 'chooseDualForge',
-    entrypoint: 'chooseDualForge(i)',
+    entrypoint: 'chooseDualForge(index,commandId,pendingId)',
     scope: 'inventory',
     cost: 'pending forge đã trả trước',
-    credit: 'P.inventory.push(item)',
-    persist: ['questProgress()', 'persist()'],
+    credit: 'state.inventory.push(item)',
+    persist: ["questProgress('craft',1,false)", 'forgeCommand -> hvRunCommittedTransaction -> persist()'],
     event: [],
-    receipt: 'none',
-    transaction: 'none',
-    atomicity: 'nested-persist',
-    finding: 'Chọn phôi và quest progress cùng mutate, chưa có receipt.',
+    receipt: 'hvRunCommittedTransaction/executeLocalTransaction via forgeCommand (P.receipts[commandId])',
+    transaction: 'HonVietTransaction (executeLocalTransaction via forgeCommand)',
+    atomicity: 'transaction-boundary-present',
+    finding: 'S6-fold (transaction-contract-v1): chooseDualForge now delegates to forgeCommand(); candidate selection and craft quest progress commit inside one receipt-backed transaction.',
     sourceMarkers: [
-      'function chooseDualForge(i)',
-      'P.inventory.push(it)',
-      "questProgress('craft',1)",
-      'persist()'
+      'function chooseDualForge(index, commandId, pendingId = forgePendingId(P))',
+      "questProgress('craft', 1, false)",
+      'function forgeCommand(action, payload = {}, commandId)'
     ]
   },
   {
     id: 'forge.craft',
     family: 'forge',
     functionName: 'craftItem',
-    entrypoint: 'craftItem(slot)',
+    entrypoint: 'craftItem(slot,commandId)',
     scope: 'inventory',
     cost: 'tinh + gold',
-    credit: 'P.inventory.push(item)',
-    persist: ['questProgress()', 'persist()'],
+    credit: 'state.inventory.push(item)',
+    persist: ["questProgress('craft',1,false)", 'forgeCommand -> hvRunCommittedTransaction -> persist()'],
     event: [],
-    receipt: 'none',
-    transaction: 'none',
-    atomicity: 'nested-persist',
-    finding: 'Trừ cost, tạo item và quest progress chưa cùng receipt.',
+    receipt: 'hvRunCommittedTransaction/executeLocalTransaction via forgeCommand (P.receipts[commandId])',
+    transaction: 'HonVietTransaction (executeLocalTransaction via forgeCommand)',
+    atomicity: 'transaction-boundary-present',
+    finding: 'S6-fold (transaction-contract-v1): craftItem now delegates to forgeCommand(); cost debit, item creation and craft quest progress commit inside one receipt-backed transaction.',
     sourceMarkers: [
-      'function craftItem(slot)',
-      'P.tinh-=CRAFT.tinh',
-      'P.gold-=CRAFT.gold',
-      'P.inventory.push(it)',
-      'persist()'
+      'function craftItem(slot, commandId)',
+      "forgeCommand('craft', { slot }, commandId)",
+      "questProgress('craft', 1, false)"
     ]
   },
   {
     id: 'forge.enhance',
     family: 'forge',
     functionName: 'enhanceItem',
-    entrypoint: 'enhanceItem(uid)',
+    entrypoint: 'enhanceItem(uid,commandId)',
     scope: 'inventory',
     cost: 'gold + hoat',
-    credit: 'it.lvl++',
-    persist: ['persist()'],
+    credit: 'item.lvl++',
+    persist: ['forgeCommand -> hvRunCommittedTransaction -> persist()'],
     event: [],
-    receipt: 'none',
-    transaction: 'none',
-    atomicity: 'direct-mutate',
-    finding: 'Trừ cost và tăng level item trực tiếp, chưa có receipt.',
+    receipt: 'hvRunCommittedTransaction/executeLocalTransaction via forgeCommand (P.receipts[commandId])',
+    transaction: 'HonVietTransaction (executeLocalTransaction via forgeCommand)',
+    atomicity: 'transaction-boundary-present',
+    finding: 'S6-fold (transaction-contract-v1): enhanceItem now delegates to forgeCommand(); cost debit and item level-up commit as one receipt-backed transaction.',
     sourceMarkers: [
-      'function enhanceItem(uid)',
-      'P.gold-=c.gold',
-      'P.hoat-=c.hoat',
-      'it.lvl++',
-      'persist()'
+      'function enhanceItem(uid, commandId)',
+      "forgeCommand('enhance', { uid }, commandId)",
+      'if (action === \'enhance\') item.lvl = change.level;'
     ]
   },
   {
     id: 'forge.salvage',
     family: 'forge',
     functionName: 'salvageItem',
-    entrypoint: 'salvageItem(uid)',
+    entrypoint: 'salvageItem(uid,commandId,quote)',
     scope: 'inventory',
     cost: 'item removal',
-    credit: 'P.tinh += gain',
-    persist: ['persist()'],
+    credit: 'state.tinh += gain (via applyRewardFn)',
+    persist: ['forgeCommand -> hvRunCommittedTransaction -> persist()'],
     event: [],
-    receipt: 'none',
-    transaction: 'none',
-    atomicity: 'direct-mutate',
-    finding: 'Xóa item và cộng Tinh Lực trực tiếp, chưa có receipt.',
+    receipt: 'hvRunCommittedTransaction/settleRewardTransaction via forgeCommand (P.receipts[commandId])',
+    transaction: 'HonVietTransaction (settleRewardTransaction via forgeCommand)',
+    atomicity: 'transaction-boundary-present',
+    finding: 'S6-fold (transaction-contract-v1): salvageItem now delegates to forgeCommand(); item removal and Tinh Lực credit commit as one receipt-backed reward transaction.',
     sourceMarkers: [
-      'function salvageItem(uid)',
-      'P.tinh=(P.tinh||0)+gain',
-      'P.inventory=P.inventory.filter',
-      'persist()'
+      'function salvageItem(uid, commandId, quote)',
+      "forgeCommand('salvage', { uid, quote }, commandId)",
+      "state.inventory = state.inventory.filter(candidate => candidate.uid !== payload.uid);"
     ]
   },
   {
@@ -496,7 +488,12 @@ export const L03A_COMMAND_INVENTORY = deepFreeze(inventoryRows);
 
 function functionBodies(source) {
   const result = [];
-  const declaration = /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\([^)]*\)\s*\{/g;
+  // S6-fold (transaction-contract-v1) note: allow ONE level of nested parens inside the
+  // parameter list so default-value call expressions like
+  // "chooseDualForge(index, commandId, pendingId = forgePendingId(P))" still match. The
+  // previous [^)]* stopped at the FIRST ')', which is the nested call's closer, not the
+  // parameter list's closer, and silently dropped the entrypoint from the audit.
+  const declaration = /function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\((?:[^()]|\([^()]*\))*\)\s*\{/g;
   let match;
   while ((match = declaration.exec(source))) {
     const open = declaration.lastIndex - 1;
@@ -577,16 +574,24 @@ function openingSequence(source, bodies) {
   const quest = bodies.find(entry => entry.name === 'questProgress');
   const weekly = bodies.find(entry => entry.name === 'weeklyProgress');
   const indexOf = (body, marker) => body ? body.indexOf(marker) : -1;
+  // S6-fold (transaction-contract-v1): levelUpHero's hero mutation and quest progress now
+  // run INSIDE the hvRunCommittedTransaction mutate() callback, which the outer transaction
+  // commits (and persists) atomically as a single step -- there is no separate bare "outer
+  // persist()" call left inside levelUpHero's own body to order against (persist happens one
+  // call frame up, inside hvRunCommittedTransaction, after the mutate callback returns).
+  // The order check below still verifies the two mutate-callback steps run in the documented
+  // order; atomicity is now asserted via transactionBoundaryPresent instead of a 3-step offset
+  // chase, since the commit boundary (not call order) is what makes this atomic.
   const levelOrder = [
-    { step: 'hero-mutation', marker: 'P.heroes[id].level++', offset: indexOf(level?.body, 'P.heroes[id].level++') },
-    { step: 'quest-progress', marker: "questProgress('level',1)", offset: indexOf(level?.body, "questProgress('level',1)") },
-    { step: 'outer-persist', marker: 'persist()', offset: indexOf(level?.body, 'persist()') }
+    { step: 'hero-mutation', marker: 'hero.level++', offset: indexOf(level?.body, 'hero.level++') },
+    { step: 'quest-progress', marker: "questProgress('level',1,false)", offset: indexOf(level?.body, "questProgress('level',1,false)") },
+    { step: 'transaction-commit', marker: 'hvRunCommittedTransaction(', offset: indexOf(level?.body, 'hvRunCommittedTransaction(') }
   ];
   const orderValid = levelOrder.every(entry => entry.offset >= 0) &&
-    levelOrder[0].offset < levelOrder[1].offset &&
-    levelOrder[1].offset < levelOrder[2].offset;
+    levelOrder[2].offset < levelOrder[0].offset && // hvRunCommittedTransaction( opens before its mutate() callback body
+    levelOrder[0].offset < levelOrder[1].offset;   // hero.level++ runs before questProgress inside that callback
   const transactionBoundaryPresent =
-    /\b(?:executeLocalTransaction|settleRewardTransaction|HonVietTransaction)\b/.test(
+    /\b(?:executeLocalTransaction|settleRewardTransaction|HonVietTransaction|hvRunCommittedTransaction)\b/.test(
       level?.body || ''
     );
   return {
@@ -596,10 +601,10 @@ function openingSequence(source, bodies) {
     questProgressPersistsInternally: /\bpersist\s*\(/.test(quest?.body || ''),
     weeklyProgressPersistsInternally: /\bpersist\s*\(/.test(weekly?.body || ''),
     transactionBoundaryPresent,
-    atomicity: orderValid && !transactionBoundaryPresent
-      ? 'not-atomic'
-      : transactionBoundaryPresent ? 'transaction-boundary-present' : 'unverified',
-    requiredFailureTest: 'Inject failure after questProgress and before the outer persist; verify state/quest remain all-old or all-new.'
+    atomicity: transactionBoundaryPresent
+      ? 'transaction-boundary-present'
+      : (orderValid ? 'not-atomic' : 'unverified'),
+    requiredFailureTest: 'Inject a SAVE_WRITE_FAILED persist failure inside hvRunCommittedTransaction; verify state/quest/receipt all roll back together (see transaction-level-up-integration L03b).'
   };
 }
 

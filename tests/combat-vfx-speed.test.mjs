@@ -15,9 +15,12 @@ test('combat VFX uses the configured phase without changing movement timing', ()
 });
 
 test('legacy authored VFX owners use the shared VFX clock', () => {
-  assert.match(source, /startDinhLoiFx\(kind,actor,target,duration=1000\).*duration:combatVfxMs\(duration\)/s);
-  assert.match(source, /startLucAnhFx\(kind,actor,target=null,duration=1000\).*duration:combatVfxMs\(duration\)/s);
-  assert.match(source, /sourceElapsed=elapsed\/fx\.duration\*fx\.sourceDuration,frame=linhDongFrame/);
+  // S6-K1: legacy-fixed-vfx-v1 folded into source; the legacy 0.74 scale is gone, so the
+  // legacy fx owners clamp the source duration instead of passing it through combatVfxMs.
+  assert.match(source, /startDinhLoiFx\(kind,actor,target,duration=1000\).*duration:Math\.max\(1,duration\)/s);
+  assert.match(source, /startLucAnhFx\(kind,actor,target=null,duration=1000\).*duration:Math\.max\(1,duration\)/s);
+  assert.match(source, /beginLegacyFixedVfx\(actor,'luc-anh'/);
+  assert.match(source, /sourceElapsed=\(vfxElapsed\/vfxDuration\)\*sourceDuration/);
 });
 
 test('canonical Linh Dong VFX spans its configured fixed phase', () => {

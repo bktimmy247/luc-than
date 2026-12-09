@@ -1,0 +1,408 @@
+<script id="hon-viet-supplied-sfx">(() => {
+  'use strict';
+  if (window.HonVietSfx) return;
+  const files = {
+    'tich-dao-blink':'tich-dao/blink.wav','tich-dao-slash':'tich-dao/slash.wav','tich-dao-sword-rain':'tich-dao/sword-rain.wav','tich-dao-execute-impact':'tich-dao/execute-impact.wav',
+    'hong-thuong-impact':'hong-thuong/impact.wav',
+    'be-an-basic':'be-an/basic.wav',
+'be-an-basic-hit':'be-an/basic-hit.wav',
+    'be-an-ultimate':'be-an/ultimate.wav',
+    'be-an-special':'be-an/special.wav',
+    'bach-ho-atk':'bach-ho/atk.wav','bach-ho-ultimate':'bach-ho/ultimate.wav',
+    'hac-xa-atk':'hac-xa/atk.wav','hac-xa-ultimate':'hac-xa/ultimate.wav',
+    'thiet-giap-nguu-atk':'thiet-giap-nguu/atk.wav','thiet-giap-nguu-ultimate':'thiet-giap-nguu/ultimate.wav','huong-chu-luyen-dan-atk':'huong-chu-luyen-dan/atk.wav','huong-chu-luyen-dan-ultimate':'huong-chu-luyen-dan/ultimate.wav','khaos-atk':'khaos/basic.wav','khaos-ultimate':'khaos/ultimate.wav','son-tac-atk':'son-tac/atk.wav','thien-anh-atk':'thien-anh/atk.wav','thien-anh-ultimate':'thien-anh/ultimate.wav','thuy-trai-chua-atk':'thuy-trai-chua/atk.wav','thuy-trai-chua-ultimate':'thuy-trai-chua/ultimate.wav','son-tac-ultimate':'son-tac/ultimate.wav','ho-phap-ba-dau-atk':'ho-phap-ba-dau/atk.wav','ho-phap-ba-dau-ultimate':'ho-phap-ba-dau/ultimate.wav',
+'ulti-name':'ui/ulti-name.wav',  // tên tuyệt kỹ hiện ra (owner 2026-10-24)
+    'co-nuong-pierce':'co-nuong/pierce.wav',
+    'dinh-loi-atk':'dinh-loi/atk.m4a',
+    'dinh-loi-ultimate':'dinh-loi/ultimate.m4a',
+    'thay-mo-ultimate':'thay-mo/ultimate.m4a',
+    'co-nuong-atk':'co-nuong/tm_shyy_c.wav',
+    'co-nuong-ultimate':'co-nuong/tm_bylh_f.wav',
+'tieu-phong-basic-x1':'tieu-phong/basic-x1.m4a','tieu-phong-basic-x2':'tieu-phong/basic-x2.m4a','tieu-phong-basic-x3':'tieu-phong/basic-x3.m4a','tieu-phong-ultimate-x1':'tieu-phong/ultimate-x1.m4a','tieu-phong-ultimate-x2':'tieu-phong/ultimate-x2.m4a','tieu-phong-ultimate-x3':'tieu-phong/ultimate-x3.m4a',
+    'ky-van-basic-x1':'ky-van/basic-x1.m4a','ky-van-basic-x2':'ky-van/basic-x2.m4a','ky-van-basic-x3':'ky-van/basic-x3.m4a','ky-van-ultimate-x1':'ky-van/ultimate-x1.m4a','ky-van-ultimate-x2':'ky-van/ultimate-x2.m4a','ky-van-ultimate-x3':'ky-van/ultimate-x3.m4a',
+    ui: 'se_button_click.mp3', select: 'se_icon_click.wav',
+    victory: 'se_battlewin.mp3', defeat: 'se_battlelose.mp3', heal: 'se_gift.mp3',
+    basic: '201800_se_atk.wav', skill: '201800_se_s1.wav',
+    ultimate: '201800_se_s2.wav', 'forge-reveal': '400500_se_s1_beaten.wav',
+    'linh-dong-atk': 'linh-dong/atk.wav', 'linh-dong-ult': 'linh-dong/ult.wav',
+    'bach-dien-atk': 'bach-dien/atk.wav', 'bach-dien-ult': 'bach-dien/ult.wav'
+  };
+  // Cues of heroes described by assets/characters/*/hero.json; filled by scripts/authored-hero-install.mjs.
+  const authoredFiles = {"bach-dien-atk":"bach-dien/atk.wav","bach-dien-ult":"bach-dien/ult.wav","bach-ho-sat-than-basic":"bach-ho-sat-than/basic.wav","bach-ho-sat-than-basic-hit":"bach-ho-sat-than/claw-kiemthe.wav","bach-ho-sat-than-ultimate":"bach-ho-sat-than/ultimate.wav","bach-ho-sat-than-ultimate-vfx":"bach-ho-sat-than/ultimate-vfx.wav","bach-ho-sat-than-ultimate-hit":"bach-ho-sat-than/ultimate-hit.wav","bach-ho-sat-than-hit":"bach-ho-sat-than/hit.wav","bach-ho-sat-than-sutu-hong":"bach-ho-sat-than/sutu-hong.wav","bach-nhan-dong-nhan-basic":"bach-nhan-dong-nhan/basic.wav","bach-nhan-dong-nhan-basic-hit":"bach-nhan-dong-nhan/basic-hit.wav","bach-nhan-dong-nhan-ultimate":"bach-nhan-dong-nhan/ultimate.wav","bach-nhan-dong-nhan-ultimate-vfx":"bach-nhan-dong-nhan/ultimate-vfx.wav","bach-nhan-dong-nhan-hit":"bach-nhan-dong-nhan/hit.wav","bach-nhan-dong-nhan-ultimate-hit":"bach-nhan-dong-nhan/ultimate-hit.wav","van-phong-basic":"bach-y-van-phong/basic.wav","van-phong-impact":"bach-y-van-phong/impact.wav","van-phong-ultimate":"bach-y-van-phong/ultimate.wav","van-phong-ultimate-hit":"bach-y-van-phong/ultimate-hit.wav","van-phong-ultimate-wind":"bach-y-van-phong/ultimate-wind.wav","bich-diep-thuyen-phu-basic":"bich-diep-thuyen-phu/basic.wav","bich-diep-thuyen-phu-basic-hit":"bich-diep-thuyen-phu/basic-hit.wav","bich-diep-thuyen-phu-ultimate":"bich-diep-thuyen-phu/ultimate.wav","bich-diep-thuyen-phu-ultimate-vfx":"bich-diep-thuyen-phu/ultimate-vfx.wav","bich-diep-thuyen-phu-hit":"bich-diep-thuyen-phu/hit.wav","bich-diep-thuyen-phu-ultimate-hit":"bich-diep-thuyen-phu/ultimate-hit.wav","can-hon-phan-quan-basic":"can-hon-phan-quan/basic.wav","can-hon-phan-quan-basic-hit":"can-hon-phan-quan/basic-hit.wav","can-hon-phan-quan-ultimate":"can-hon-phan-quan/ultimate.wav","can-hon-phan-quan-ultimate-vfx":"can-hon-phan-quan/ultimate-vfx.wav","can-hon-phan-quan-ultimate-hit":"can-hon-phan-quan/ultimate-hit.wav","can-hon-phan-quan-hit":"can-hon-phan-quan/hit.wav","chi-dien-hon-su-basic":"chi-dien-hon-su/basic.wav","chi-dien-hon-su-basic-hit":"chi-dien-hon-su/basic-hit.wav","chi-dien-hon-su-ultimate":"chi-dien-hon-su/ultimate.wav","chi-dien-hon-su-ultimate-vfx":"chi-dien-hon-su/ultimate-vfx.wav","chi-dien-hon-su-ultimate-hit":"chi-dien-hon-su/ultimate-hit.wav","chi-dien-hon-su-hit":"chi-dien-hon-su/hit.wav","chu-tuoc-hoa-than-basic":"chu-tuoc-hoa-than/basic.wav","chu-tuoc-hoa-than-basic-hit":"chu-tuoc-hoa-than/basic-hit.wav","chu-tuoc-hoa-than-ultimate":"chu-tuoc-hoa-than/ultimate.wav","chu-tuoc-hoa-than-ultimate-vfx":"chu-tuoc-hoa-than/ultimate-vfx.wav","chu-tuoc-hoa-than-ultimate-hit":"chu-tuoc-hoa-than/ultimate-hit.wav","chu-tuoc-hoa-than-hit":"chu-tuoc-hoa-than/hit.wav","chuc-long-hoa-dong-basic":"chuc-long-hoa-dong/basic.wav","chuc-long-hoa-dong-basic-hit":"chuc-long-hoa-dong/basic-hit.wav","chuc-long-hoa-dong-ultimate":"chuc-long-hoa-dong/ultimate.wav","chuc-long-hoa-dong-ultimate-vfx":"chuc-long-hoa-dong/ultimate-vfx.wav","chuc-long-hoa-dong-ultimate-hit":"chuc-long-hoa-dong/ultimate-hit.wav","chuc-long-hoa-dong-hit":"chuc-long-hoa-dong/hit.wav","cot-luan-thiet-nu-basic":"cot-luan-thiet-nu/basic.wav","cot-luan-thiet-nu-basic-hit":"cot-luan-thiet-nu/basic-hit.wav","cot-luan-thiet-nu-ultimate":"cot-luan-thiet-nu/ultimate.wav","cot-luan-thiet-nu-ultimate-vfx":"cot-luan-thiet-nu/ultimate-vfx.wav","cot-luan-thiet-nu-hit":"cot-luan-thiet-nu/hit.wav","cot-luan-thiet-nu-ultimate-hit":"cot-luan-thiet-nu/ultimate-hit.wav","da-diep-basic":"da-diep/basic.wav","da-diep-basic-hit":"da-diep/basic-hit.wav","da-diep-ultimate":"da-diep/ultimate.wav","da-diep-ultimate-vfx":"da-diep/ultimate-vfx.wav","da-diep-ultimate-hit":"da-diep/ultimate-hit.wav","da-diep-hit":"da-diep/hit.wav","dang-lung-ngu-nu-basic":"dang-lung-ngu-nu/basic.wav","dang-lung-ngu-nu-basic-hit":"dang-lung-ngu-nu/basic-hit.wav","dang-lung-ngu-nu-ultimate-vfx":"dang-lung-ngu-nu/ultimate-vfx.wav","dang-lung-ngu-nu-ultimate-hit":"dang-lung-ngu-nu/ultimate-hit.wav","dang-lung-ngu-nu-hit":"dang-lung-ngu-nu/hit.wav","dang-lung-ngu-nu-ultimate":"dang-lung-ngu-nu/ultimate.wav","dang-phat-yeu-co-basic":"dang-phat-yeu-co/basic.wav","dang-phat-yeu-co-basic-hit":"dang-phat-yeu-co/basic-hit.wav","dang-phat-yeu-co-ultimate":"dang-phat-yeu-co/ultimate.wav","dang-phat-yeu-co-ultimate-vfx":"dang-phat-yeu-co/ultimate-vfx.wav","dang-phat-yeu-co-ultimate-hit":"dang-phat-yeu-co/ultimate-hit.wav","dang-phat-yeu-co-hit":"dang-phat-yeu-co/hit.wav","dao-ngau-tuong-quan-basic":"dao-ngau-tuong-quan/basic.wav","dao-ngau-tuong-quan-basic-hit":"dao-ngau-tuong-quan/basic-hit.wav","dao-ngau-tuong-quan-ultimate":"dao-ngau-tuong-quan/ultimate.wav","dao-ngau-tuong-quan-ultimate-vfx":"dao-ngau-tuong-quan/ultimate-vfx.wav","dao-ngau-tuong-quan-ultimate-hit":"dao-ngau-tuong-quan/ultimate-hit.wav","dao-ngau-tuong-quan-hit":"dao-ngau-tuong-quan/hit.wav","dinh-ba-hai-tac-cam-basic":"dinh-ba-hai-tac-cam/basic.wav","dinh-ba-hai-tac-cam-basic-hit":"dinh-ba-hai-tac-cam/basic-hit.wav","dinh-ba-hai-tac-cam-ultimate":"dinh-ba-hai-tac-cam/ultimate.wav","dinh-ba-hai-tac-cam-ultimate-vfx":"dinh-ba-hai-tac-cam/ultimate-vfx.wav","dinh-ba-hai-tac-cam-hit":"dinh-ba-hai-tac-cam/hit.wav","dinh-ba-hai-tac-cam-ultimate-hit":"dinh-ba-hai-tac-cam/ultimate-hit.wav","hai-nhan-dong-tu-basic":"hai-nhan-dong-tu/basic.wav","hai-nhan-dong-tu-basic-hit":"hai-nhan-dong-tu/basic-hit.wav","hai-nhan-dong-tu-ultimate-vfx":"hai-nhan-dong-tu/ultimate-vfx.wav","hai-nhan-dong-tu-ultimate-hit":"hai-nhan-dong-tu/ultimate-hit.wav","hai-nhan-dong-tu-ultimate":"hai-nhan-dong-tu/ultimate.wav","hai-nhan-dong-tu-hit":"hai-nhan-dong-tu/hit.wav","hau-tho-dia-mau-basic":"hau-tho-dia-mau/basic.wav","hau-tho-dia-mau-basic-hit":"hau-tho-dia-mau/basic-hit.wav","hau-tho-dia-mau-ultimate":"hau-tho-dia-mau/ultimate.wav","hau-tho-dia-mau-ultimate-vfx":"hau-tho-dia-mau/ultimate-vfx.wav","hau-tho-dia-mau-ultimate-hit":"hau-tho-dia-mau/ultimate-hit.wav","hau-tho-dia-mau-hit":"hau-tho-dia-mau/hit.wav","ho-lo-thon-thien-dong-basic":"ho-lo-thon-thien-dong/basic.wav","ho-lo-thon-thien-dong-basic-hit":"ho-lo-thon-thien-dong/basic-hit.wav","ho-lo-thon-thien-dong-ultimate":"ho-lo-thon-thien-dong/ultimate.wav","ho-lo-thon-thien-dong-ultimate-vfx":"ho-lo-thon-thien-dong/ultimate-vfx.wav","ho-lo-thon-thien-dong-ultimate-hit":"ho-lo-thon-thien-dong/ultimate-hit.wav","ho-lo-thon-thien-dong-hit":"ho-lo-thon-thien-dong/hit.wav","hoa-nghiet-nu-basic":"hoa-nghiet-nu/basic.wav","hoa-nghiet-nu-basic-hit":"hoa-nghiet-nu/basic-hit.wav","hoa-nghiet-nu-ultimate":"hoa-nghiet-nu/ultimate.wav","hoa-nghiet-nu-ultimate-vfx":"hoa-nghiet-nu/ultimate-vfx.wav","hoa-nghiet-nu-ultimate-hit":"hoa-nghiet-nu/ultimate-hit.wav","hoa-nghiet-nu-hit":"hoa-nghiet-nu/hit.wav","hoa-tinh-lan-basic":"hoa-tinh-lan/basic.wav","hoa-tinh-lan-ultimate":"hoa-tinh-lan/ultimate.wav","hoa-tinh-lan-hit":"hoa-tinh-lan/hit.wav","hoa-tinh-lan-basic-punch-1":"hoa-tinh-lan/basic-punch-1.wav","hoa-tinh-lan-basic-punch-2":"hoa-tinh-lan/basic-punch-2.wav","hoa-tinh-lan-basic-punch-3":"hoa-tinh-lan/basic-punch-3.wav","hoa-tinh-lan-basic-punch-4":"hoa-tinh-lan/basic-punch-4.wav","hoa-tinh-lan-basic-punch-5":"hoa-tinh-lan/basic-punch-5.wav","hoa-tinh-lan-basic-punch-6":"hoa-tinh-lan/basic-punch-6.wav","hoa-tinh-lan-ultimate-hit-1":"hoa-tinh-lan/ultimate-hit-1.wav","hoa-tinh-lan-ultimate-hit-2":"hoa-tinh-lan/ultimate-hit-2.wav","huong-hoa-vo-dau-tang-basic":"huong-hoa-vo-dau-tang/basic.wav","huong-hoa-vo-dau-tang-basic-hit":"huong-hoa-vo-dau-tang/basic-hit.wav","huong-hoa-vo-dau-tang-ultimate":"huong-hoa-vo-dau-tang/ultimate.wav","huong-hoa-vo-dau-tang-ultimate-vfx":"huong-hoa-vo-dau-tang/ultimate-vfx.wav","huong-hoa-vo-dau-tang-hit":"huong-hoa-vo-dau-tang/hit.wav","huong-hoa-vo-dau-tang-ultimate-hit":"huong-hoa-vo-dau-tang/ultimate-hit.wav","khac-an-lao-tuong-basic":"khac-an-lao-tuong/basic.wav","khac-an-lao-tuong-basic-hit":"khac-an-lao-tuong/basic-hit.wav","khac-an-lao-tuong-ultimate":"khac-an-lao-tuong/ultimate.wav","khac-an-lao-tuong-ultimate-vfx":"khac-an-lao-tuong/ultimate-vfx.wav","khac-an-lao-tuong-hit":"khac-an-lao-tuong/hit.wav","khac-an-lao-tuong-ultimate-hit":"khac-an-lao-tuong/ultimate-hit.wav","khaos-basic":"khaos/basic.wav","khaos-impact":"khaos/impact.wav","khaos-ultimate":"khaos/ultimate.wav","khiet-dan-basic":"khiet-dan/basic.wav","khiet-dan-basic-hit":"khiet-dan/basic-hit.wav","khiet-dan-ultimate-vfx":"khiet-dan/ultimate-vfx.wav","khiet-dan-ultimate-hit":"khiet-dan/ultimate-hit.wav","khiet-dan-hit":"khiet-dan/hit.wav","khiet-dan-ultimate":"khiet-dan/ultimate.wav","kho-lau-cham-nu-basic":"kho-lau-cham-nu/basic.wav","kho-lau-cham-nu-basic-hit":"kho-lau-cham-nu/basic-hit.wav","kho-lau-cham-nu-ultimate":"kho-lau-cham-nu/ultimate.wav","kho-lau-cham-nu-ultimate-vfx":"kho-lau-cham-nu/ultimate-vfx.wav","kho-lau-cham-nu-ultimate-hit":"kho-lau-cham-nu/ultimate-hit.wav","kho-lau-cham-nu-hit":"kho-lau-cham-nu/hit.wav","kim-o-chien-than-basic":"kim-o-chien-than/basic.wav","kim-o-chien-than-basic-hit":"kim-o-chien-than/basic-hit.wav","kim-o-chien-than-ultimate":"kim-o-chien-than/ultimate.wav","kim-o-chien-than-ultimate-vfx":"kim-o-chien-than/ultimate-vfx.wav","kim-o-chien-than-ultimate-hit":"kim-o-chien-than/ultimate-hit.wav","kim-o-chien-than-hit":"kim-o-chien-than/hit.wav","kinh-ho-yeu-basic":"kinh-ho-yeu/basic.wav","kinh-ho-yeu-basic-hit":"kinh-ho-yeu/basic-hit.wav","kinh-ho-yeu-ultimate":"kinh-ho-yeu/ultimate.wav","kinh-ho-yeu-ultimate-vfx":"kinh-ho-yeu/ultimate-vfx.wav","kinh-ho-yeu-hit":"kinh-ho-yeu/hit.wav","kinh-ho-yeu-ultimate-hit":"kinh-ho-yeu/ultimate-hit.wav","lang-chan-basic":"lang-chan/basic.wav","lang-chan-basic-hit":"lang-chan/basic-hit.wav","lang-chan-ultimate":"lang-chan/ultimate.wav","lang-chan-ultimate-vfx":"lang-chan/ultimate-vfx.wav","lang-chan-ultimate-hit":"lang-chan/ultimate-hit.wav","lang-chan-hit":"lang-chan/hit.wav","lang-chan-passive":"lang-chan/passive.wav","lang-chan-shadow-wind":"lang-chan/shadow-wind.wav","lang-nguyet-basic":"lang-nguyet/basic.wav","lang-nguyet-basic-hit":"lang-nguyet/basic-hit.wav","lang-nguyet-ultimate":"lang-nguyet/ultimate.wav","lang-nguyet-ultimate-vfx":"lang-nguyet/ultimate-vfx.wav","lang-nguyet-ultimate-hit":"lang-nguyet/ultimate-hit.wav","lang-nguyet-hit":"lang-nguyet/hit.wav","lang-nguyet-passive":"lang-nguyet/passive.wav","lang-tieu-basic":"lang-tieu/basic.wav","lang-tieu-basic-hit":"lang-tieu/basic-hit.wav","lang-tieu-ultimate":"lang-tieu/ultimate.wav","lang-tieu-ultimate-vfx":"lang-tieu/ultimate-vfx.wav","lang-tieu-ultimate-hit":"lang-tieu/ultimate-hit.wav","lang-tieu-hit":"lang-tieu/hit.wav","lang-tieu-passive":"lang-tieu/passive.wav","lang-van-ultimate":"lang-van/ultimate.wav","lang-van-hit":"lang-van/hit.wav","lang-van-ultimate-vfx":"lang-van/ultimate-vfx.wav","lang-van-ultimate-hit":"lang-van/ultimate-hit.wav","lang-van-passive":"lang-van/passive.wav","lang-van-ultimate-vortex":"lang-van/ultimate-vortex.wav","lang-van-basic-1":"lang-van/atk-bang-efd892d4.wav","lang-van-basic-2":"lang-van/atk-bang-efd892d4.wav","lang-van-basic-3":"lang-van/atk-gai-90bd2748.wav","mo-bia-kiem-khach-basic":"mo-bia-kiem-khach/basic.wav","mo-bia-kiem-khach-basic-hit":"mo-bia-kiem-khach/basic-hit.wav","mo-bia-kiem-khach-ultimate":"mo-bia-kiem-khach/ultimate.wav","mo-bia-kiem-khach-ultimate-vfx":"mo-bia-kiem-khach/ultimate-vfx.wav","mo-bia-kiem-khach-ultimate-hit":"mo-bia-kiem-khach/ultimate-hit.wav","mo-bia-kiem-khach-hit":"mo-bia-kiem-khach/hit.wav","mong-diep-lang-basic":"mong-diep-lang/basic.wav","mong-diep-lang-basic-hit":"mong-diep-lang/basic-hit.wav","mong-diep-lang-ultimate":"mong-diep-lang/ultimate.wav","mong-diep-lang-ultimate-vfx":"mong-diep-lang/ultimate-vfx.wav","mong-diep-lang-hit":"mong-diep-lang/hit.wav","mong-diep-lang-ultimate-hit":"mong-diep-lang/ultimate-hit.wav","nam-doc-tieu-vu-basic":"nam-doc-tieu-vu/basic.wav","nam-doc-tieu-vu-basic-hit":"nam-doc-tieu-vu/basic-hit.wav","nam-doc-tieu-vu-ultimate":"nam-doc-tieu-vu/ultimate.wav","nam-doc-tieu-vu-ultimate-vfx":"nam-doc-tieu-vu/ultimate-vfx.wav","nam-doc-tieu-vu-hit":"nam-doc-tieu-vu/hit.wav","nam-doc-tieu-vu-ultimate-hit":"nam-doc-tieu-vu/ultimate-hit.wav","nghiep-hoa-tu-la-basic":"nghiep-hoa-tu-la/basic.wav","nghiep-hoa-tu-la-basic-hit":"nghiep-hoa-tu-la/basic-hit.wav","nghiep-hoa-tu-la-ultimate":"nghiep-hoa-tu-la/ultimate.wav","nghiep-hoa-tu-la-ultimate-vfx":"nghiep-hoa-tu-la/ultimate-vfx.wav","nghiep-hoa-tu-la-ultimate-hit":"nghiep-hoa-tu-la/ultimate-hit.wav","nghiep-hoa-tu-la-hit":"nghiep-hoa-tu-la/hit.wav","ngu-cot-kiem-co-basic":"ngu-cot-kiem-co/basic.wav","ngu-cot-kiem-co-basic-hit":"ngu-cot-kiem-co/basic-hit.wav","ngu-cot-kiem-co-ultimate":"ngu-cot-kiem-co/ultimate.wav","ngu-cot-kiem-co-ultimate-vfx":"ngu-cot-kiem-co/ultimate-vfx.wav","ngu-cot-kiem-co-ultimate-hit":"ngu-cot-kiem-co/ultimate-hit.wav","ngu-cot-kiem-co-hit":"ngu-cot-kiem-co/hit.wav","nguyet-diep-basic":"nguyet-diep/basic.wav","nguyet-diep-basic-hit":"nguyet-diep/basic-hit.wav","nguyet-diep-ultimate":"nguyet-diep/ultimate.wav","nguyet-diep-ultimate-vfx":"nguyet-diep/ultimate-vfx.wav","nguyet-diep-ultimate-hit":"nguyet-diep/ultimate-hit.wav","nguyet-diep-passive":"nguyet-diep/passive.wav","nyx-basic":"nyx/basic.wav","nyx-ultimate":"nyx/ultimate.wav","nyx-hit":"nyx/hit.wav","nyx-basic-hit":"nyx/basic-hit.wav","nyx-ultimate-vfx":"nyx/ultimate-vfx.wav","nyx-ultimate-hit":"nyx/ultimate-hit.wav","qua-nhan-khong-mat-basic":"qua-nhan-khong-mat/basic.wav","qua-nhan-khong-mat-basic-hit":"qua-nhan-khong-mat/basic-hit.wav","qua-nhan-khong-mat-ultimate":"qua-nhan-khong-mat/ultimate.wav","qua-nhan-khong-mat-ultimate-vfx":"qua-nhan-khong-mat/ultimate-vfx.wav","qua-nhan-khong-mat-ultimate-hit":"qua-nhan-khong-mat/ultimate-hit.wav","qua-nhan-khong-mat-hit":"qua-nhan-khong-mat/hit.wav","sa-lau-lao-quy-basic":"sa-lau-lao-quy/basic.wav","sa-lau-lao-quy-basic-hit":"sa-lau-lao-quy/basic-hit.wav","sa-lau-lao-quy-ultimate":"sa-lau-lao-quy/ultimate.wav","sa-lau-lao-quy-ultimate-vfx":"sa-lau-lao-quy/ultimate-vfx.wav","sa-lau-lao-quy-ultimate-hit":"sa-lau-lao-quy/ultimate-hit.wav","sa-lau-lao-quy-hit":"sa-lau-lao-quy/hit.wav","tam-lo-hong-nu-basic":"tam-lo-hong-nu/basic.wav","tam-lo-hong-nu-basic-hit":"tam-lo-hong-nu/basic-hit.wav","tam-lo-hong-nu-ultimate":"tam-lo-hong-nu/ultimate.wav","tam-lo-hong-nu-ultimate-vfx":"tam-lo-hong-nu/ultimate-vfx.wav","tam-lo-hong-nu-ultimate-hit":"tam-lo-hong-nu/ultimate-hit.wav","tam-lo-hong-nu-hit":"tam-lo-hong-nu/hit.wav","tam-ti-lao-mau-basic":"tam-ti-lao-mau/basic.wav","tam-ti-lao-mau-basic-hit":"tam-ti-lao-mau/basic-hit.wav","tam-ti-lao-mau-ultimate-vfx":"tam-ti-lao-mau/ultimate-vfx.wav","tam-ti-lao-mau-hit":"tam-ti-lao-mau/hit.wav","tam-ti-lao-mau-ultimate":"tam-ti-lao-mau/ultimate.wav","tam-ti-lao-mau-ultimate-hit":"tam-ti-lao-mau/ultimate-hit.wav","thach-dien-phat-tu-basic":"thach-dien-phat-tu/basic.wav","thach-dien-phat-tu-basic-hit":"thach-dien-phat-tu/basic-hit.wav","thach-dien-phat-tu-ultimate":"thach-dien-phat-tu/ultimate.wav","thach-dien-phat-tu-ultimate-vfx":"thach-dien-phat-tu/ultimate-vfx.wav","thach-dien-phat-tu-ultimate-hit":"thach-dien-phat-tu/ultimate-hit.wav","thach-dien-phat-tu-hit":"thach-dien-phat-tu/hit.wav","thach-thai-mau-basic":"thach-thai-mau/basic.wav","thach-thai-mau-basic-hit":"thach-thai-mau/basic-hit.wav","thach-thai-mau-ultimate":"thach-thai-mau/ultimate.wav","thach-thai-mau-ultimate-vfx":"thach-thai-mau/ultimate-vfx.wav","thach-thai-mau-ultimate-hit":"thach-thai-mau/ultimate-hit.wav","thach-thai-mau-hit":"thach-thai-mau/hit.wav","thanh-de-xuan-than-basic":"thanh-de-xuan-than/basic.wav","thanh-de-xuan-than-basic-hit":"thanh-de-xuan-than/basic-hit.wav","thanh-de-xuan-than-ultimate":"thanh-de-xuan-than/ultimate.wav","thanh-de-xuan-than-ultimate-vfx":"thanh-de-xuan-than/ultimate-vfx.wav","thanh-de-xuan-than-ultimate-hit":"thanh-de-xuan-than/ultimate-hit.wav","thanh-de-xuan-than-hit":"thanh-de-xuan-than/hit.wav","thiet-hac-dao-nhan-basic":"thiet-hac-dao-nhan/basic.wav","thiet-hac-dao-nhan-basic-hit":"thiet-hac-dao-nhan/basic-hit.wav","thiet-hac-dao-nhan-ultimate-vfx":"thiet-hac-dao-nhan/ultimate-vfx.wav","thiet-hac-dao-nhan-ultimate-hit":"thiet-hac-dao-nhan/ultimate-hit.wav","thiet-hac-dao-nhan-hit":"thiet-hac-dao-nhan/hit.wav","thiet-hac-dao-nhan-ultimate":"thiet-hac-dao-nhan/ultimate.wav","thiet-phien-ke-nu-basic":"thiet-phien-ke-nu/basic.wav","thiet-phien-ke-nu-basic-hit":"thiet-phien-ke-nu/basic-hit.wav","thiet-phien-ke-nu-ultimate":"thiet-phien-ke-nu/ultimate.wav","thiet-phien-ke-nu-ultimate-vfx":"thiet-phien-ke-nu/ultimate-vfx.wav","thiet-phien-ke-nu-ultimate-hit":"thiet-phien-ke-nu/ultimate-hit.wav","thiet-phien-ke-nu-hit":"thiet-phien-ke-nu/hit.wav","thiet-thi-ma-quan-basic":"thiet-thi-ma-quan/basic.wav","thiet-thi-ma-quan-basic-hit":"thiet-thi-ma-quan/basic-hit.wav","thiet-thi-ma-quan-ultimate":"thiet-thi-ma-quan/ultimate.wav","thiet-thi-ma-quan-ultimate-vfx":"thiet-thi-ma-quan/ultimate-vfx.wav","thiet-thi-ma-quan-ultimate-hit":"thiet-thi-ma-quan/ultimate-hit.wav","thiet-thi-ma-quan-hit":"thiet-thi-ma-quan/hit.wav","tho-a-basic":"tho-a/basic.wav","tho-a-ultimate":"tho-a/ultimate.wav","tho-a-basic-hit":"tho-a/basic-hit.wav","tho-a-ultimate-vfx":"tho-a/ultimate-vfx.wav","tho-a-ultimate-hit":"tho-a/ultimate-hit.wav","tho-a-hit":"tho-a/hit.wav","tieu-linh-basic":"tieu-linh/basic.wav","tieu-linh-basic-hit":"tieu-linh/basic-hit.wav","tieu-linh-ultimate":"tieu-linh/ultimate.wav","tieu-linh-ultimate-vfx":"tieu-linh/ultimate-vfx.wav","tieu-linh-ultimate-hit":"tieu-linh/ultimate-hit.wav","tieu-linh-hit":"tieu-linh/hit.wav","tieu-linh-passive":"tieu-linh/passive.wav","tinh-mac-basic":"tinh-mac/basic.wav","tinh-mac-basic-hit":"tinh-mac/basic-hit.wav","tinh-mac-passive":"tinh-mac/passive.wav","tinh-mac-ultimate":"tinh-mac/ultimate.wav","tinh-mac-ultimate-vfx":"tinh-mac/ultimate-vfx.wav","tinh-mac-ultimate-hit":"tinh-mac/ultimate-hit.wav","tinh-mac-hit":"tinh-mac/hit.wav","tinh-mac-slash-1":"tinh-mac/slash-1.wav","tinh-mac-slash-2":"tinh-mac/slash-2.wav","tinh-mac-slash-3":"tinh-mac/slash-3.wav","tinh-mac-blade-hit":"tinh-mac/blade-hit.wav","tinh-mac-blade-hit-2":"tinh-mac/blade-hit-2.wav","tinh-mac-soul-drain":"tinh-mac/soul-drain.wav","tinh-mac-soul-burst":"tinh-mac/soul-burst.wav","tinh-mac-ult-fall":"tinh-mac/ult-fall.wav","tinh-mac-ult-slam":"tinh-mac/ult-slam.wav","tinh-mac-ult-boom":"tinh-mac/ult-boom.wav","toa-lien-tu-nu-basic":"toa-lien-tu-nu/basic.wav","toa-lien-tu-nu-basic-hit":"toa-lien-tu-nu/basic-hit.wav","toa-lien-tu-nu-ultimate":"toa-lien-tu-nu/ultimate.wav","toa-lien-tu-nu-ultimate-vfx":"toa-lien-tu-nu/ultimate-vfx.wav","toa-lien-tu-nu-ultimate-hit":"toa-lien-tu-nu/ultimate-hit.wav","toa-lien-tu-nu-hit":"toa-lien-tu-nu/hit.wav","toan-ban-thuong-nhan-basic":"toan-ban-thuong-nhan/basic.wav","toan-ban-thuong-nhan-basic-hit":"toan-ban-thuong-nhan/basic-hit.wav","toan-ban-thuong-nhan-ultimate":"toan-ban-thuong-nhan/ultimate.wav","toan-ban-thuong-nhan-ultimate-vfx":"toan-ban-thuong-nhan/ultimate-vfx.wav","toan-ban-thuong-nhan-hit":"toan-ban-thuong-nhan/hit.wav","toan-ban-thuong-nhan-ultimate-hit":"toan-ban-thuong-nhan/ultimate-hit.wav","trieu-cot-ba-bong-basic":"trieu-cot-ba-bong/basic.wav","trieu-cot-ba-bong-basic-hit":"trieu-cot-ba-bong/basic-hit.wav","trieu-cot-ba-bong-ultimate":"trieu-cot-ba-bong/ultimate.wav","trieu-cot-ba-bong-ultimate-vfx":"trieu-cot-ba-bong/ultimate-vfx.wav","trieu-cot-ba-bong-ultimate-hit":"trieu-cot-ba-bong/ultimate-hit.wav","trieu-cot-ba-bong-hit":"trieu-cot-ba-bong/hit.wav","truc-nhan-vo-cot-basic":"truc-nhan-vo-cot/basic.wav","truc-nhan-vo-cot-basic-hit":"truc-nhan-vo-cot/basic-hit.wav","truc-nhan-vo-cot-ultimate":"truc-nhan-vo-cot/ultimate.wav","truc-nhan-vo-cot-ultimate-vfx":"truc-nhan-vo-cot/ultimate-vfx.wav","truc-nhan-vo-cot-ultimate-hit":"truc-nhan-vo-cot/ultimate-hit.wav","truc-nhan-vo-cot-hit":"truc-nhan-vo-cot/hit.wav","trung-co-dong-tu-basic":"trung-co-dong-tu/basic.wav","trung-co-dong-tu-basic-hit":"trung-co-dong-tu/basic-hit.wav","trung-co-dong-tu-ultimate":"trung-co-dong-tu/ultimate.wav","trung-co-dong-tu-ultimate-vfx":"trung-co-dong-tu/ultimate-vfx.wav","trung-co-dong-tu-ultimate-hit":"trung-co-dong-tu/ultimate-hit.wav","trung-co-dong-tu-hit":"trung-co-dong-tu/hit.wav","van-tuong-son-nhan-basic":"van-tuong-son-nhan/basic.wav","van-tuong-son-nhan-basic-hit":"van-tuong-son-nhan/basic-hit.wav","van-tuong-son-nhan-ultimate-vfx":"van-tuong-son-nhan/ultimate-vfx.wav","van-tuong-son-nhan-hit":"van-tuong-son-nhan/hit.wav","van-tuong-son-nhan-ultimate":"van-tuong-son-nhan/ultimate.wav","van-tuong-son-nhan-ultimate-hit":"van-tuong-son-nhan/ultimate-hit.wav","xich-nhat-dao-dong-basic":"xich-nhat-dao-dong/basic.wav","xich-nhat-dao-dong-basic-hit":"xich-nhat-dao-dong/basic-hit.wav","xich-nhat-dao-dong-ultimate":"xich-nhat-dao-dong/ultimate.wav","xich-nhat-dao-dong-ultimate-vfx":"xich-nhat-dao-dong/ultimate-vfx.wav","xich-nhat-dao-dong-ultimate-hit":"xich-nhat-dao-dong/ultimate-hit.wav","xich-nhat-dao-dong-hit":"xich-nhat-dao-dong/hit.wav"};
+  Object.assign(files, authoredFiles);
+  const assetBase = new URL('assets/audio/sfx/', document.baseURI).href;
+  let parentBus = null, parentPerformanceOffsetMs = 0;
+  try {
+    if (window.parent !== window) {
+      const shared = window.parent.HonVietSfx;
+      parentBus = shared?.createBattleChannel ? shared.createBattleChannel() : shared;
+      const localOrigin = Number(performance.timeOrigin);
+      const parentOrigin = Number(window.parent.performance?.timeOrigin);
+      if (Number.isFinite(localOrigin) && Number.isFinite(parentOrigin)) {
+        // Convert a child performance.now() timestamp into the parent's clock:
+        // parentNow = childNow + childTimeOrigin - parentTimeOrigin.
+        parentPerformanceOffsetMs = localOrigin - parentOrigin;
+      } else {
+        const localNow = Number(performance.now());
+        const parentNow = Number(window.parent.performance?.now?.());
+        if (Number.isFinite(localNow) && Number.isFinite(parentNow)) parentPerformanceOffsetMs = parentNow - localNow;
+      }
+    }
+  } catch (_) {}
+  const translatePerformanceFields = (item, delta) => {
+    const copy = { ...item };
+    for (const key of Object.keys(copy)) {
+      if (/PerformanceMs$/.test(key) && Number.isFinite(Number(copy[key]))) copy[key] = Number(copy[key]) + delta;
+    }
+    return copy;
+  };
+  const optionsForParent = options => {
+    if (!parentBus || !parentPerformanceOffsetMs) return options;
+    const copy = { ...options };
+    for (const key of ['cuePerformanceMs', 'audibleAtPerformanceMs']) {
+      if (Number.isFinite(Number(copy[key]))) copy[key] = Number(copy[key]) + parentPerformanceOffsetMs;
+    }
+    return copy;
+  };
+  const active = new Set(), buffers = new Map(), loads = new Map(), analyses = new Map(), last = new Map();
+  const timing = [];
+  const recordTiming = detail => {
+    const item = { atPerformanceMs: performance.now(), ...detail };
+    timing.push(item);
+    if (timing.length > 160) timing.splice(0, timing.length - 160);
+    return item;
+  };
+  function analyseBuffer(event, buffer) {
+    if (analyses.has(event)) return analyses.get(event);
+    const fallback = { audibleLeadInMs: 0, dominantCueMs: 0, method: 'unavailable' };
+    if (!buffer || typeof buffer.getChannelData !== 'function' || !Number.isFinite(buffer.sampleRate) || buffer.sampleRate <= 0 || !buffer.numberOfChannels) {
+      analyses.set(event, fallback); return fallback;
+    }
+    const sampleRate = buffer.sampleRate, channels = Math.max(1, buffer.numberOfChannels | 0);
+    const first = buffer.getChannelData(0), length = first?.length || 0;
+    if (!length) { analyses.set(event, fallback); return fallback; }
+    const channelData = [first];
+    for (let channel = 1; channel < channels; channel += 1) channelData.push(buffer.getChannelData(channel));
+    const onsetWindow = Math.max(1, Math.round(sampleRate * 0.005));
+    const peakWindow = Math.max(1, Math.round(sampleRate * 0.010));
+    const onsetThreshold = Math.pow(10, -50 / 20);
+    const onsetRing = new Float64Array(onsetWindow), peakRing = new Float64Array(peakWindow);
+    let onsetSum = 0, peakSum = 0, onsetFrame = null, dominantFrame = 0, dominantRms = -1;
+    for (let frame = 0; frame < length; frame += 1) {
+      let power = 0;
+      for (let channel = 0; channel < channels; channel += 1) {
+        const value = Number(channelData[channel]?.[frame]) || 0;
+        power += value * value;
+      }
+      power /= channels;
+      const oi = frame % onsetWindow; onsetSum += power - onsetRing[oi]; onsetRing[oi] = power;
+      const pi = frame % peakWindow; peakSum += power - peakRing[pi]; peakRing[pi] = power;
+      if (onsetFrame === null && frame >= onsetWindow - 1 && Math.sqrt(onsetSum / onsetWindow) >= onsetThreshold) {
+        onsetFrame = Math.max(0, frame - onsetWindow + 1);
+      }
+      if (frame >= peakWindow - 1) {
+        const rms = Math.sqrt(peakSum / peakWindow);
+        if (rms > dominantRms) { dominantRms = rms; dominantFrame = Math.max(0, frame - peakWindow + 1); }
+      }
+    }
+    const result = {
+      audibleLeadInMs: ((onsetFrame ?? 0) * 1000) / sampleRate,
+      dominantCueMs: (dominantFrame * 1000) / sampleRate,
+      method: 'decoded-buffer:rms-5ms--50db/onset;rms-10ms-max/dominant'
+    };
+    analyses.set(event, result);
+    return result;
+  }
+  function timingEvents() {
+    if (parentBus?.timingEvents) {
+      return parentBus.timingEvents().map(item => ({
+        ...translatePerformanceFields(item, -parentPerformanceOffsetMs),
+        performanceClockDomain: 'battle-local',
+        parentPerformanceOffsetMs
+      }));
+    }
+    return timing.map(item => ({ ...item, performanceClockDomain: 'local', parentPerformanceOffsetMs: 0 }));
+  }
+  let ownContext = null, combatEnabled = true, combatEpoch = 0, played = 0;
+  let battleSession = 0, disposed = false;
+  const stamp = (key, value) => { document.documentElement.dataset[key] = String(value); };
+  function context() {
+    const early = window.__HV_EARLY_CTX;
+    const shared = window.HonVietAudio?.context();
+    if (shared) return shared;
+    if (early) {
+      ownContext = ownContext || early;
+      return ownContext;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!ownContext && AC) ownContext = new AC();
+    return ownContext;
+  }
+  async function load(event) {
+    if (buffers.has(event)) return buffers.get(event);
+    if (loads.has(event)) return loads.get(event);
+    const c = context();
+    if (!c) throw new Error('Web Audio unavailable');
+    const task = fetch(assetBase + files[event], { cache: 'force-cache' })
+      .then(r => { if (!r.ok) throw new Error(`SFX ${event}: HTTP ${r.status}`); return r.arrayBuffer(); })
+      .then(bytes => c.decodeAudioData(bytes))
+      .then(buffer => { buffers.set(event, buffer); stamp('sfxLoaded', buffers.size); return buffer; })
+      .finally(() => loads.delete(event));
+    loads.set(event, task);
+    return task;
+  }
+  // HV_SFX_READINESS_V1: decoding is not playback and is safe before release.
+  async function prepare(event, options = {}) {
+    if (disposed || options.signal?.aborted || !files[event]) return false;
+    if (parentBus) return parentBus.prepare ? parentBus.prepare(event, options) : false;
+    let timer, onAbort;
+    try {
+      const buffer = await new Promise((resolve, reject) => {
+        onAbort = () => reject(new Error('SFX preparation cancelled'));
+        options.signal?.addEventListener('abort', onAbort, { once: true });
+        if (options.signal?.aborted) { onAbort(); return; }
+        timer = setTimeout(() => reject(new Error('SFX preparation timeout')), Math.max(1, Number(options.timeoutMs) || 2000));
+        load(event).then(resolve, reject);
+      });
+      if (buffer) analyseBuffer(event, buffer);
+      return !disposed && !options.signal?.aborted;
+    } catch (error) {
+      stamp('sfxPrepareError', error.message || error);
+      return false;
+    } finally {
+      clearTimeout(timer);
+      if (onAbort) options.signal?.removeEventListener('abort', onAbort);
+    }
+  }
+  function report(error) {
+    stamp('sfxError', error.message || error);
+    console.warn('[HonViet SFX]', error);
+  }
+  function unlock() {
+    if (disposed) return Promise.resolve(false);
+    if (parentBus) return parentBus.unlock();
+    const c = context();
+    if (!c) { stamp('sfxState', 'unsupported'); return Promise.resolve(false); }
+    // resume() is invoked synchronously inside the real click/touch gesture.
+    const resumed = window.HonVietAudio?.unlock
+      ? window.HonVietAudio.unlock()
+      : c.state === 'running' ? Promise.resolve() : c.resume();
+    return resumed.then(() => {
+      stamp('sfxState', c.state);
+      if (c.state !== 'running') return false;
+      for (const event of Object.keys(files)) load(event).catch(report);
+      return true;
+    }).catch(error => { report(error); return false; });
+  }
+  function stopCombat() {
+    if (parentBus) return parentBus.stopCombat();
+    combatEpoch += 1;
+    window.HonVietAudio?.stopCombat?.();
+    for (const voice of active) if (voice.group === 'combat') {
+      voice.cancelled = true;
+      if (voice.timingEvent) {
+        voice.timingEvent.cancelled = true;
+        voice.timingEvent.cancelReason = 'combat-stop';
+        voice.timingEvent.cancelledPerformanceMs = performance.now();
+      }
+      try { voice.source.stop(); } catch (_) {}
+      voice.cleanup();
+    }
+  }
+  function setCombatEnabled(enabled) {
+    if (disposed) return;
+    if (parentBus) return parentBus.setCombatEnabled(enabled);
+    combatEnabled = Boolean(enabled);
+    if (!combatEnabled) stopCombat();
+    else window.HonVietAudio?.beginCombat?.();
+    stamp('sfxCombatEnabled', combatEnabled);
+  }
+  function endBattle() {
+    if (parentBus) return parentBus.dispose ? parentBus.dispose() : parentBus.stopCombat?.();
+    battleSession += 1;
+    setCombatEnabled(false);
+    stamp('sfxBattleActive', false);
+  }
+  function createBattleChannel() {
+    stopCombat();
+    const session = ++battleSession;
+    setCombatEnabled(true);
+    stamp('sfxBattleActive', true);
+    const ownsSession = () => !disposed && session === battleSession;
+    return {
+      play: (event, options = {}) => ownsSession() && event !== 'forge-reveal'
+        ? play(event, { ...options, group: ['ui', 'select'].includes(event) ? 'ui' : 'combat', battleSession: session })
+        : Promise.resolve(false),
+      prepare: (event, options = {}) => ownsSession() ? prepare(event, options) : Promise.resolve(false),
+      unlock: () => ownsSession() ? unlock() : Promise.resolve(false),
+      stopCombat: () => { if (ownsSession()) stopCombat(); },
+      setCombatEnabled: enabled => { if (ownsSession()) setCombatEnabled(enabled); },
+      isBattleActive: ownsSession,
+      timingEvents: () => ownsSession() ? timingEvents() : [],
+      dispose: () => { if (ownsSession()) endBattle(); }
+    };
+  }
+  function isBattleActive() { return !disposed && (parentBus?.isBattleActive?.() ?? true); }
+  function dispose() {
+    if (disposed) return;
+    // End the owned channel before closing this document. Old pagehide events
+    // must never silence the next battle's channel in the shared parent.
+    endBattle();
+    disposed = true;
+    for (const media of document.querySelectorAll?.('audio,video') || []) {
+      try { media.pause(); media.currentTime = 0; } catch (_) {}
+    }
+  }
+  async function play(event, options = {}) {
+    const requestedAt = Date.now(), requestedPerformanceMs = performance.now();
+    if (options.signal?.aborted) return false;
+    if (!isBattleActive()) return false;
+    if (parentBus) return parentBus.play(event, optionsForParent(options));
+    if (!files[event]) return false;
+    // Forge audio belongs to an explicit shell UI command, never combat.
+    if (event === 'forge-reveal' && options.group !== 'ui') return false;
+    const group = options.group || (['ui', 'select'].includes(event) ? 'ui' : 'combat');
+    if (options.battleSession !== undefined && options.battleSession !== battleSession) return false;
+    if (group === 'combat' && !combatEnabled) return false;
+    const c = context();
+    stamp('sfxState', c?.state || 'unsupported');
+    if (!c || c.state !== 'running') return false;
+    const now = performance.now(), key = group + ':' + event;
+    if (now - (last.get(key) ?? -Infinity) < (event === 'co-nuong-pierce' ? 0 : event === 'forge-reveal' ? 120 : 70)) return false;
+    last.set(key, now);
+    const ticket = combatEpoch;
+    try {
+      const buffer = await load(event);
+      const decodedReadyPerformanceMs = performance.now();
+      if (options.signal?.aborted || (Number.isFinite(options.maxDelayMs) && Date.now() - requestedAt > options.maxDelayMs)) {
+        stamp('sfxLastResult', 'expired'); return false;
+      }
+      if (disposed || (options.battleSession !== undefined && options.battleSession !== battleSession)) return false;
+      if (c.state !== 'running') return false;
+      if (group === 'combat' && (!combatEnabled || ticket !== combatEpoch)) return false;
+      while (active.size >= 6) {
+        const oldest = active.values().next().value;
+        try { oldest.source.stop(); } catch (_) {}
+        oldest.cleanup();
+      }
+      const analysis = analyseBuffer(event, buffer);
+      const cuePerformanceMs = Number.isFinite(Number(options.cuePerformanceMs))
+        ? Number(options.cuePerformanceMs)
+        : Number.isFinite(Number(options.audibleAtPerformanceMs)) ? Number(options.audibleAtPerformanceMs) : null;
+      const sampleCue = options.sampleCue === 'dominant' ? 'dominant' : 'onset';
+      // Owner 2026-10-26: MỌI tiếng phát đúng cao độ & tốc độ gốc. Trận nhúng bị ép x3, trước đây tiếng tướng
+      // được tua theo tốc độ trận (AudioBufferSourceNode.playbackRate đổi cả tốc độ lẫn cao độ) -> nhanh gấp 3,
+      // cao hơn ~19 nửa cung, owner nghe 'không đúng âm thanh gốc'. Nhịp phát vẫn theo tốc độ trận vì các runtime
+      // tự canh thời điểm gọi play().
+      const playbackRate=1;
+      const sampleCueOffsetMs = (sampleCue === 'dominant' ? analysis.dominantCueMs : analysis.audibleLeadInMs)/playbackRate;
+      const source = c.createBufferSource(), gain = c.createGain();
+      source.buffer = buffer;
+      if(source.playbackRate)source.playbackRate.value=playbackRate;
+      gain.gain.value = event === 'co-nuong-pierce' ? .20 : event === 'forge-reveal' ? 0.4 : group === 'ui' ? 0.3 : 0.38;
+      source.connect(gain); gain.connect(c.destination);
+      const voice = { source, group, cleanup: null, cancelled: false, timingEvent: null };
+      let cancel = null;
+      voice.cleanup = () => {
+        if (active.delete(voice)) stamp('sfxActive', active.size);
+        if (cancel && options.signal) options.signal.removeEventListener('abort', cancel);
+        try { source.disconnect(); gain.disconnect(); } catch (_) {}
+      };
+      cancel = () => {
+        voice.cancelled = true;
+        if (voice.timingEvent) {
+          voice.timingEvent.cancelled = true;
+          voice.timingEvent.cancelReason = 'signal-abort';
+          voice.timingEvent.cancelledPerformanceMs = performance.now();
+        }
+        try { source.stop(); } catch (_) {}
+        voice.cleanup();
+      };
+      if (options.signal) options.signal.addEventListener('abort', cancel, { once: true });
+      source.onended = () => {
+        if (voice.timingEvent) {
+          voice.timingEvent.endedPerformanceMs = performance.now();
+          voice.timingEvent.completed = !voice.cancelled;
+        }
+        voice.cleanup();
+      };
+      active.add(voice);
+      const sourceRequestPerformanceMs = performance.now();
+      const desiredSourcePerformanceMs = cuePerformanceMs === null ? null : cuePerformanceMs - sampleCueOffsetMs;
+      const contextNow = Number(c.currentTime);
+      let sourceScheduledPerformanceMs = sourceRequestPerformanceMs;
+      let sourceStartContextTime = 0;
+      let clockMapping = 'current-time';
+      let outputTimestampContextTime = null;
+      let outputTimestampPerformanceMs = null;
+      let estimatedOutputLatencyMs = null;
+      if (desiredSourcePerformanceMs !== null && Number.isFinite(contextNow)) {
+        let outputTimestamp = null;
+        try { outputTimestamp = c.getOutputTimestamp?.() || null; } catch (_) {}
+        const outputContextTime = Number(outputTimestamp?.contextTime);
+        const outputPerformanceMs = Number(outputTimestamp?.performanceTime);
+        // A newly resumed output device can report (0,0), or a timestamp from
+        // before suspension. Mapping the page clock through it schedules early
+        // attacks seconds late; their action lease then cancels them unheard.
+        const outputAgeMs = sourceRequestPerformanceMs - outputPerformanceMs;
+        const freshOutputClock = Number.isFinite(outputContextTime) && Number.isFinite(outputPerformanceMs)
+          && outputPerformanceMs > 0 && outputContextTime >= 0 && outputContextTime <= contextNow + .05
+          && outputAgeMs >= -50 && outputAgeMs <= 1000;
+        if (freshOutputClock) {
+          clockMapping = 'output-timestamp';
+          outputTimestampContextTime = outputContextTime;
+          outputTimestampPerformanceMs = outputPerformanceMs;
+          const earliestOutputPerformanceMs = outputPerformanceMs + Math.max(0, contextNow - outputContextTime) * 1000;
+          estimatedOutputLatencyMs = Math.max(0, earliestOutputPerformanceMs - sourceRequestPerformanceMs);
+          sourceScheduledPerformanceMs = Math.max(sourceRequestPerformanceMs, desiredSourcePerformanceMs, earliestOutputPerformanceMs);
+          sourceStartContextTime = Math.max(contextNow, outputContextTime + Math.max(0, sourceScheduledPerformanceMs - outputPerformanceMs) / 1000);
+        } else {
+          sourceScheduledPerformanceMs = Math.max(sourceRequestPerformanceMs, desiredSourcePerformanceMs);
+          sourceStartContextTime = contextNow + Math.max(0, sourceScheduledPerformanceMs - sourceRequestPerformanceMs) / 1000;
+        }
+      }
+      const expectedAudiblePerformanceMs = sourceScheduledPerformanceMs + analysis.audibleLeadInMs/playbackRate;
+      const expectedCuePerformanceMs = sourceScheduledPerformanceMs + sampleCueOffsetMs;
+      const baseLatency = Number(c.baseLatency), outputLatency = Number(c.outputLatency);
+      voice.timingEvent = recordTiming({
+        type: 'sfx:scheduled', event, group, playbackRate,
+        battleSession: options.battleSession ?? battleSession,
+        actionId: options.actionId || null, cue: options.cue || null, sampleCue,
+        requestedPerformanceMs, decodedReadyPerformanceMs,
+        cuePerformanceMs, audibleLeadInMs: analysis.audibleLeadInMs,
+        dominantCueMs: analysis.dominantCueMs, sampleCueOffsetMs,
+        sourceScheduledPerformanceMs, sourceStartContextTime,
+        expectedAudiblePerformanceMs, expectedCuePerformanceMs,
+        signedCueOffsetMs: cuePerformanceMs === null ? null : expectedCuePerformanceMs - cuePerformanceMs,
+        clockMapping, outputTimestampContextTime, outputTimestampPerformanceMs, estimatedOutputLatencyMs,
+        contextBaseLatencyMs: Number.isFinite(baseLatency) ? baseLatency * 1000 : null,
+        contextOutputLatencyMs: Number.isFinite(outputLatency) ? outputLatency * 1000 : null,
+        timingBasis: 'web-audio-output-scheduled',
+        audibleCueBasis: 'decoded-buffer-envelope',
+        analysisMethod: analysis.method
+      });
+      if (options.signal?.aborted) { cancel(); return false; }
+      source.start(sourceStartContextTime);
+      stamp('sfxPlayed', ++played); stamp('sfxLast', event); stamp('sfxActive', active.size); stamp('sfxLastResult', 'played');
+      return true;
+    } catch (error) { report(error); return false; }
+  }
+  window.HonVietSfx = { play, prepare, unlock, stopCombat, setCombatEnabled, createBattleChannel, endBattle, dispose, isBattleActive, timingEvents };
+  for (const event of ['pointerdown', 'touchend', 'keydown']) {
+    document.addEventListener(event, () => { void unlock(); }, { capture: true, passive: true });
+  }
+  document.addEventListener('click', event => {
+    const control = event.target?.closest?.('button,[role="button"],a[href],select');
+    if (!control || control.disabled || control.getAttribute('aria-disabled') === 'true' || control.id === 'soundButton') return;
+    void unlock().then(ready => { if (ready) void play(control.matches('select') ? 'select' : 'ui', { group: 'ui' }); });
+  }, { capture: true });
+  window.addEventListener('pagehide', parentBus ? dispose : endBattle);
+  stamp('sfxVersion', 'forge-isolation-v3');
+})();
+
+
+
+
+
+
+</script>

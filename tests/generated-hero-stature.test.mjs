@@ -142,23 +142,47 @@ test('the actual procedural skeleton matches stature and ground after any author
   // painter, while retaining its real head and shoe geometry below.
   drawUnit = drawUnit.replace(/    const identityScale = [^;]+;/,
     '    const identityScale = viewportScale * battleHeroVisualScale(unit);');
+  // Post roster-enemies fold (138): source drawUnit already carries the roster hunt-inferencer
+  // guard. Restore the pre-guard dispatch so patchRosterBattle re-applies it; the stature
+  // assertions and the guard semantics are unchanged.
+  drawUnit = drawUnit.replace('if (unit && (!unit.sourceId || unit.huntForm || (typeof honVietInferHuntForm === "function" && honVietInferHuntForm(unit))) && typeof honVietDrawHuntUnit === "function") {',
+    'if (unit && typeof honVietDrawHuntUnit === "function") {');
+  // Post roster-enemies fold (138): source drawUnit already carries the roster procedural-scale
+  // normalize. Restore the pre-normalize strokeStyle anchor so patchRosterBattle re-applies it
+  // without duplicating proceduralScale; stature assertions unchanged.
+  drawUnit = drawUnit.replace('    // The final body fallback uses the shared skeleton\'s skull-to-sole height.\n    // Translate in source units after scaling so its +0.5 sole lands at zero.\n    const proceduralScale=BATTLE_HERO_BODY_HEIGHT/PROCEDURAL_HERO_BODY.height/battleHeroVisualScale(unit);\n    context.scale(proceduralScale,proceduralScale);\n    context.translate(0,-PROCEDURAL_HERO_BODY.footOffsetY);\n    context.strokeStyle = "#2b2520";',
+    '    context.strokeStyle = "#2b2520";');
   const unrelated = `function otherPainter(context) {
     context.strokeStyle = "#2b2520";
     return context.strokeStyle;
   }`;
-  const input = fixture.slice(0, fixture.indexOf('  function drawUnit(')) + drawUnit + '\n' + unrelated +
-    '\nfunction huntHook(unit) { if (unit && typeof honVietDrawHuntUnit === "function") { } }';
+  // Post hunt-runtime fold (135): source drawUnit already contains the real honVietDrawHuntUnit
+  // dispatch, so the synthetic huntHook stand-in is removed (it would duplicate the roster
+  // hunt-inferencer anchor). patchRosterBattle now edits the real dispatch; stature asserts unchanged.
+  const input = fixture.slice(0, fixture.indexOf('  function drawUnit(')) + drawUnit + '\n' + unrelated;
   const patched = patchRosterBattle(input, {});
   for (const correction of [.5, 1, 2]) for (const viewportScale of [.34, .74]) for (const team of ['player', 'enemy']) {
     const unit = { sourceId: 'thay_mo', id: 'fallback', team, hp: 100, x: 700, y: 520,
       state: 'idle', stateStarted: 0, stateDuration: 800, phase: 0, archetype: 'support' };
     const sandbox = { BATTLE_HERO_BODY_HEIGHT, PROCEDURAL_HERO_BODY, viewportScale,
-      battleHeroVisualScale: () => correction, POSE_ATLASES: {}, REDUCED_MOTION: true,
+      battleHeroVisualScale: () => correction,
+      // Post formation-scale fold (87): source drawUnit now calls the folded viewport helpers.
+      // Stub them to the exact desktop semantics the simulation uses (depth .83+(y-290)/1500,
+      // horizontal scale 1, offset 0) so the stature/ground geometry assertions are unchanged.
+      battleCharacterDepthScale: (u) => .83 + (Number(u?.y ?? 290) - 290) / 1500,
+      battleCharacterHorizontalScale: () => 1, battleCharacterVisualOffsetX: () => 0,
+      POSE_ATLASES: {}, REDUCED_MOTION: true,
       TEAM_PLAYER: 'player', TEAM_ENEMY: 'enemy', innerWidth: 1280, units: [unit],
-      state: { currentId: null, mode: 'battle' }, Core: { clamp: (v, lo, hi) => Math.min(hi, Math.max(lo, v)) },
-      isOngPho: () => false, isThayMoHitQa: () => false, drawOngPhoGifHero: () => false,
-      drawDinhLoiHero: () => false, drawLucAnhHero: () => false, drawLinhDongHero: () => false,
-      drawThayMoIdleQa: () => false, drawWeapon() {}, drawUnitHud() {} };
+      // Post K1 fold: source drawUnit carries the combat-reference ultimate focus filter.
+      // With no ultimate running the filter is a no-op; stub it true and keep the state field.
+      isCombatFocusUnitVisible: () => true, createCombatUltimateFocus: () => null,
+      state: { currentId: null, mode: 'battle', ultimateFocus: null }, Core: { clamp: (v, lo, hi) => Math.min(hi, Math.max(lo, v)) },
+      isOngPho: () => false, isLucAnh: () => false, isLinhDong: () => false, isBachDien: () => false, isDinhLoi: () => false, isThayMoAuthored: () => false, isThayMoHitQa: () => false, drawOngPhoGifHero: () => false,
+      drawDinhLoiHero: () => false, drawLucAnhHero: () => false, drawLinhDongHero: () => false, drawBachDienHero: () => false,
+      // Post K1 fold (673): source drawUnit paints the shared foot shadow before hero dispatch.
+      // Stub it to a no-op; the sole/skull geometry assertions are unchanged.
+      drawBattleFootShadow() {},
+      drawThayMoAuthoredHero: () => false, drawThayMoIdleQa: () => false, drawWeapon() {}, drawUnitHud() {} };
     vm.createContext(sandbox); vm.runInContext(patched, sandbox);
     const { context, metrics } = vectorPainter();
     assert.equal(sandbox.otherPainter(context), '#2b2520');

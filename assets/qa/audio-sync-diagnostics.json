@@ -1,0 +1,135 @@
+{
+  "diagnostics": [
+    {
+      "label": "luc-anh-basic",
+      "count": 1
+    },
+    {
+      "label": "luc-anh-skill",
+      "count": 1
+    },
+    {
+      "label": "luc-anh-ultimate",
+      "count": 1
+    },
+    {
+      "label": "dinh-loi-basic",
+      "count": 1
+    },
+    {
+      "label": "dinh-loi-ultimate",
+      "count": 1
+    },
+    {
+      "label": "ong-pho-skill",
+      "count": 1
+    },
+    {
+      "label": "ong-pho-ultimate",
+      "count": 1
+    },
+    {
+      "label": "ong-pho-basic",
+      "count": 1
+    },
+    {
+      "label": "ong-pho-basic-chain2",
+      "count": 1
+    },
+    {
+      "label": "thay-mo-release",
+      "count": 1
+    },
+    {
+      "label": "linh-dong-begin-signature",
+      "count": 1
+    },
+    {
+      "label": "linh-dong-action-clock",
+      "count": 1
+    },
+    {
+      "label": "linh-dong-timed-play-owner",
+      "count": 1
+    },
+    {
+      "label": "linh-dong-release-no-replay",
+      "count": 1
+    },
+    {
+      "label": "bach-dien-begin-signature",
+      "count": 1
+    },
+    {
+      "label": "bach-dien-action-clock",
+      "count": 1
+    },
+    {
+      "label": "bach-dien-timed-play-owner",
+      "count": 1
+    },
+    {
+      "label": "bach-dien-release-no-replay",
+      "count": 1
+    },
+    {
+      "label": "battle-mute-routing",
+      "count": 1
+    },
+    {
+      "label": "battle-exit-routing",
+      "count": 1
+    },
+    {
+      "label": "linh-dong-canonical-action-id",
+      "count": 1
+    },
+    {
+      "label": "linh-dong-splus-action-id",
+      "count": 1
+    },
+    {
+      "label": "bach-dien-canonical-action-id",
+      "count": 1
+    },
+    {
+      "label": "bach-dien-splus-action-id",
+      "count": 1
+    },
+    {
+      "label": "final-validation",
+      "count": 1,
+      "validation": {
+        "lucImmediate": false,
+        "dinhImmediate": false,
+        "ongImmediate": false,
+        "splusReleaseReplay": false,
+        "splusTimedOwners": true,
+        "contactCue": true,
+        "releaseCue": true,
+        "muteRouting": true,
+        "exitRouting": true,
+        "voiceRouting": true
+      }
+    }
+  ],
+  "validation": {
+    "lucImmediate": false,
+    "dinhImmediate": false,
+    "ongImmediate": false,
+    "splusReleaseReplay": false,
+    "splusTimedOwners": true,
+    "contactCue": true,
+    "releaseCue": true,
+    "muteRouting": true,
+    "exitRouting": true,
+    "voiceRouting": true
+  },
+  "anchorFailures": [],
+  "ok": true,
+  "lucGenerated": {
+    "basic": " isThayMoAuthored(actor);\n    const usesThayMoBasicQa = isThayMoBasicQa(actor) && action === \"basic\";\n    const usesOngPhoSkill1 = usesOngPhoGif && (action === \"skill\" || isVersionedBasic(actor));\n    const usesOngPhoUltimate = usesOngPhoGif && action === \"ultimate\";\n    state.ultimateFocus = action === \"ultimate\"\n      ? createCombatUltimateFocus(actor, presentationTargets(actor, target, action))\n      : null;\n    const dinhLoiCastMoveMs=Math.min(380,TIMING.approach);\n    if(usesLucAnh){\n      if(!await __hvSkillMovement.approach(actor,action,target,battleId))return;\n      if(action===\"basic\"){\n        const basicLabel=isVersionedBasic(actor)?\"Basic\":\"Đánh thường\";\n        setStatus(`${actor.name} phóng ảnh đăng tại điểm thi triển`);dom.phaseLabel.textContent=`${basicLabel} • Tụ ảnh`;setUnitState(actor,\"attack\",lucAnhDelayMs(LUC_ANH_META.attack.frames*LUC_ANH_META.attack.ms));void __hvScheduleAuthoredSfx(actor,action,performance.now()+460,\"release:first-projectile\",phase1ActionId,__hvActionAssets?.signal||null,\"onset\");\n        if(!await sleepVisualMilliseconds(460,battleId))return;startLucAnhFx(\"basicProjectile\",actor,target,470);dom.phaseLabel.textContent=`${basicLabel} • Ảnh bay`;\n        if(!await sleepVisualMilliseconds(470,battleId))return;startLucAnhFx(\"basicImpact\",actor,target,420);dom.phaseLabel.textContent=\"Va chạm • Ảnh đăng\";\n      }else if(action===\"skill\"){\n        setStatus(`${actor.name} xoay Đèn Kéo Quân`);dom.phaseLabel.textContent=\"Kỹ năng 1 • Kéo đèn\";setUnitState(actor,\"skill1\",lucAnhDelayMs(LUC_ANH_META.skill1.frames*LUC_ANH_META.skill1.ms));void __hvScheduleAuthoredSfx(actor,action,performance.now()+520,\"release:first-vfx\",phase1ActionId,__hvActionAssets?.signal||null,\"onset\");\n        if(!await sleepVisualMilliseconds(520,battleId))return;startLucAnhFx(\"skill1Vfx\",actor,null,980);dom.phaseLabel.textContent=\"Kỹ năng 1 • Sáu hình nhân nhập vị\";\n        if(!await sleepVisualMilliseconds(390,battleId))return;\n      }else{\n        setStatus(`${actor.name} khai Độc Vân Phủ Thế`);dom.phaseLabel.textContent=\"Tuyệt kỹ • Đèn xoay cực đại\";window.__playLucAnhUltimateVoiceGuaranteed?.();\n        if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_A",
+    "skill": "{actor.name} phóng ảnh đăng tại điểm thi triển`);dom.phaseLabel.textContent=`${basicLabel} • Tụ ảnh`;setUnitState(actor,\"attack\",lucAnhDelayMs(LUC_ANH_META.attack.frames*LUC_ANH_META.attack.ms));void __hvScheduleAuthoredSfx(actor,action,performance.now()+460,\"release:first-projectile\",phase1ActionId,__hvActionAssets?.signal||null,\"onset\");\n        if(!await sleepVisualMilliseconds(460,battleId))return;startLucAnhFx(\"basicProjectile\",actor,target,470);dom.phaseLabel.textContent=`${basicLabel} • Ảnh bay`;\n        if(!await sleepVisualMilliseconds(470,battleId))return;startLucAnhFx(\"basicImpact\",actor,target,420);dom.phaseLabel.textContent=\"Va chạm • Ảnh đăng\";\n      }else if(action===\"skill\"){\n        setStatus(`${actor.name} xoay Đèn Kéo Quân`);dom.phaseLabel.textContent=\"Kỹ năng 1 • Kéo đèn\";setUnitState(actor,\"skill1\",lucAnhDelayMs(LUC_ANH_META.skill1.frames*LUC_ANH_META.skill1.ms));void __hvScheduleAuthoredSfx(actor,action,performance.now()+520,\"release:first-vfx\",phase1ActionId,__hvActionAssets?.signal||null,\"onset\");\n        if(!await sleepVisualMilliseconds(520,battleId))return;startLucAnhFx(\"skill1Vfx\",actor,null,980);dom.phaseLabel.textContent=\"Kỹ năng 1 • Sáu hình nhân nhập vị\";\n        if(!await sleepVisualMilliseconds(390,battleId))return;\n      }else{\n        setStatus(`${actor.name} khai Độc Vân Phủ Thế`);dom.phaseLabel.textContent=\"Tuyệt kỹ • Đèn xoay cực đại\";window.__playLucAnhUltimateVoiceGuaranteed?.();\n        if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_ANH_SPATIAL.timing.ultimate.voiceLead),battleId))return;setUnitState(actor,\"ultimate\",lucAnhDelayMs(LUC_ANH_META.ultimate.frames*LUC_ANH_META.ultimate.ms));\n        void __hvScheduleAuthoredSfx(actor,action,performance.now()+lucAnhDelayMs(LUC_ANH_SPATIAL.timing.basic.projectileTravel),\"release:first-vfx\",phase1ActionId,__hvActionAssets?.signal||null,\"onset\");\n        if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_ANH_SPATIAL.timing.basic.projectileTravel),battleId))return;startLucAnhFx(\"ultimateVfx\",actor,null,LUC_ANH_SPATIAL.timing.ultimate.vfxDuration);dom.phaseLabel.textContent=\"Tuyệt kỹ • Độc vân phủ toàn trận\";\n        if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_ANH_SPA",
+    "ultimate": "\"basicImpact\",actor,target,420);dom.phaseLabel.textContent=\"Va chạm • Ảnh đăng\";\n      }else if(action===\"skill\"){\n        setStatus(`${actor.name} xoay Đèn Kéo Quân`);dom.phaseLabel.textContent=\"Kỹ năng 1 • Kéo đèn\";setUnitState(actor,\"skill1\",lucAnhDelayMs(LUC_ANH_META.skill1.frames*LUC_ANH_META.skill1.ms));void __hvScheduleAuthoredSfx(actor,action,performance.now()+520,\"release:first-vfx\",phase1ActionId,__hvActionAssets?.signal||null,\"onset\");\n        if(!await sleepVisualMilliseconds(520,battleId))return;startLucAnhFx(\"skill1Vfx\",actor,null,980);dom.phaseLabel.textContent=\"Kỹ năng 1 • Sáu hình nhân nhập vị\";\n        if(!await sleepVisualMilliseconds(390,battleId))return;\n      }else{\n        setStatus(`${actor.name} khai Độc Vân Phủ Thế`);dom.phaseLabel.textContent=\"Tuyệt kỹ • Đèn xoay cực đại\";window.__playLucAnhUltimateVoiceGuaranteed?.();\n        if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_ANH_SPATIAL.timing.ultimate.voiceLead),battleId))return;setUnitState(actor,\"ultimate\",lucAnhDelayMs(LUC_ANH_META.ultimate.frames*LUC_ANH_META.ultimate.ms));\n        void __hvScheduleAuthoredSfx(actor,action,performance.now()+lucAnhDelayMs(LUC_ANH_SPATIAL.timing.basic.projectileTravel),\"release:first-vfx\",phase1ActionId,__hvActionAssets?.signal||null,\"onset\");\n        if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_ANH_SPATIAL.timing.basic.projectileTravel),battleId))return;startLucAnhFx(\"ultimateVfx\",actor,null,LUC_ANH_SPATIAL.timing.ultimate.vfxDuration);dom.phaseLabel.textContent=\"Tuyệt kỹ • Độc vân phủ toàn trận\";\n        if(!await sleepVisualMilliseconds(lucAnhDelayMs(LUC_ANH_SPATIAL.timing.ultimate.impactHold),battleId))return;\n      }\n    } else if(usesDinhLoi){\n      actor.x=actor.baseX;actor.y=actor.baseY;\n      if(action===\"basic\"){\n        const releasePoint=referenceCombatAnchor(actor,target,action);\n        setStatus(`${actor.name} tiến lên tuyến phát kích`);dom.phaseLabel.textContent=\"Đánh thường • Vào tuyến\";setUnitState(actor,\"run\",TIMING.approach);\n        if(!await tweenUnit(actor,releasePoint.x,releasePoint.y,TIMING.approach,battleId))return;\n        setStatus(`${actor.name} gióng Khiên Đồng Trấn Kích`);dom.phaseLabel.textContent=\"Đánh thường • Gióng khiên\";setUnitState(actor,\"attack\",DINH_LOI_ACTION_MS);void __hvScheduleAuthoredSfx(actor,action,performance.now()+1550,\"release:first-projectile\",phase1ActionId,__hvActionAssets?.signal||null,\"onset\");\n        if(!await sleepVisualMilliseconds(1550,battleId))return;\n        startDinhLoiFx(\"basicProjectile\",actor,target,650);dom.phaseLabel.textContent=\"Đánh thường • Hồi văn bay\";\n        if(!await sleepVisualMilliseconds(combatVfxMs(650),battleId))return;\n        startDinhLoiFx(\"basicImpact\",actor,target,800);dom.phaseLabel.textContent=\"Va chạm • Trấn kích\";\n      }else{\n        con"
+  }
+}

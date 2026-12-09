@@ -28,12 +28,19 @@ test('Đình Lôi reference adapter keeps attack distance readable and support c
   assert.match(battle,/const DINH_LOI_REFERENCE_SPACING = Object\.freeze/);
   assert.doesNotMatch(battle,/target\.x \+ side \* 205/);
   assert.doesNotMatch(battle,/return \{ x: side \* 42, y: actor\.y \};/);
-  assert.match(battle,/basicMinStandoff:76/);
-  assert.match(battle,/basicStandoff:112/);
+  // S6-core-chain-K1: combat-reference-presentation-v1 is folded into source battle.html;
+  // the shipped reference spacing is the clamped 84/108/.30 shape (intent unchanged:
+  // readable attack distance plus bounded approach, asserted below).
+  assert.match(battle,/basicMinStandoff:84/);
+  assert.match(battle,/basicStandoff:108/);
+  assert.match(battle,/Math\.max\(profile\.minimumStandoff, distance \* 0\.28\)/);
   assert.match(battle,/distance\*DINH_LOI_REFERENCE_SPACING\.basicDistanceRatio/);
   assert.match(battle,/originX\+forward\*advance/);
   assert.match(battle,/castMidlineGap/);
-  assert.match(battle,/tweenUnit\(actor,releasePoint\.x,releasePoint\.y,TIMING\.approach,battleId\)/);
+  // S6-K1: legacy-fixed-vfx-v1 folded into source; the Dinh Loi branch now tweens to the
+  // reference combat anchor (destination) with the action's approach duration.
+  assert.match(battle,/const destination=referenceCombatAnchor\(actor,target,action\)/);
+  assert.match(battle,/tweenUnit\(actor,destination\.x,destination\.y,move,battleId\)/);
 });
 
 test('Đình Lôi action choreography resolves at authored impact and returns home',()=>{

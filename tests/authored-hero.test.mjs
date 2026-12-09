@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { patchSplusBattleHtml } from '../scripts/splus-runtime-v1.mjs';
+import { patchSplusBattleHtml } from '../scripts/build/splus-runtime.mjs';
 import { patchBeAnBattle } from '../scripts/be-an-integration.mjs';
 import { loadAuthoredHeroes, battleDescriptor, patchAuthoredBattle, authoredSfxMap, patchAuthoredSfx } from '../scripts/authored-hero-install.mjs';
-import { doctorSource, LIMITS } from '../scripts/hero-doctor.mjs';
+import { doctorSource, LIMITS } from '../scripts/build/hero-doctor.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = p => readFileSync(new URL('../' + p, import.meta.url), 'utf8');

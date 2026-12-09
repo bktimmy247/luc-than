@@ -27,7 +27,7 @@ test('L156-T2 official ids, default owned, stars include Bạch Diện and keep 
   const index = read('index.html');
   assert.match(index, /OFFICIAL_ROSTER_12_IDS=Object\.freeze\(\[[^\]]*linh_dong/);
   assert.match(index, /OFFICIAL_ROSTER_12_IDS=Object\.freeze\(\[[^\]]*bach_dien/);
-  assert.match(index, /\["ong_hang_pho","thay_mo"[^\]]+"bach_dien"\]\.forEach\(id=>\{ if\(heroes\[id\]\) heroes\[id\]\.owned=true; \}\);/);
+  assert.match(index, /\["ong_hang_pho","thay_mo"[^\]]*"bach_dien"(?:,[^\]]*)?\]\.forEach\(id=>\{ if\(heroes\[id\]\) heroes\[id\]\.owned=true; \}\);/);
   assert.match(index, /officialRoster12=\[.*bach_dien/);
   assert.match(index, /officialRoster12=\[.*linh_dong/);
   assert.equal(STAR_ROSTER_IDS.includes('bach_dien'), true);
@@ -59,7 +59,7 @@ test('L156-T4 roster tap opens hero detail with idle canvas, not trial battle', 
   assert.match(runtime, /renderHeroDetail\(id\); showScreen\('heroDetail'\)/);
   assert.match(index, /id="bachDienDetailIdle"/);
   assert.match(index, /function startBachDienDetailIdle\(/);
-  assert.match(index, /if\(id==='bach_dien'\)\{ startBachDienDetailIdle/);
+  assert.match(index, /if\(id==='bach_dien'\)\{ if\(typeof AUTHORED_DETAIL_IDLE!=='undefined'&&AUTHORED_DETAIL_IDLE\.bach_dien\)startAuthoredDetailIdle\('bach_dien'\);else startBachDienDetailIdle\(\); \}/);
   const idleIdx = index.indexOf('function startBachDienDetailIdle(');
   const detailIdx = index.indexOf('function renderHeroDetail(');
   assert.ok(idleIdx > detailIdx, 'idle lives after renderHeroDetail so luc-anh patches cannot swallow it');

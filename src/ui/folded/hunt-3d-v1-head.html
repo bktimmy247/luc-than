@@ -1,0 +1,48 @@
+<style id="hv-hunt-3d-css">#hvHuntRoot{
+  --hall-ink:#2d251f;
+  --hall-gold:#d58a14;
+  --hunt-ink:#2d251f!important;
+  --hunt-muted:#6d5a3a!important;
+  --hunt-gold:#a06a22!important;
+  position:fixed;inset:0;z-index:80;display:none;flex-direction:column;
+  overflow:auto;-webkit-overflow-scrolling:touch;touch-action:manipulation;
+  background:#f3e4c4!important;
+  color:#2d251f!important;font-family:inherit;box-sizing:border-box;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);min-height:0;height:auto;
+}
+#hvHuntRoot.is-open{display:flex}
+#hvHuntRoot[hidden]{display:none!important}
+#hvHuntRoot:before,#hvHuntRoot:after{display:none!important;content:none!important;background:none!important}
+#hvHuntRoot .hv-hunt-hero{
+  flex:0 0 auto!important;min-height:132px!important;max-height:148px!important;
+  background:url('assets/ui/hunt/hunt-hall.jpg') center/cover no-repeat!important;
+  color:#fff8e8!important;
+}
+#hvHuntRoot .hv-hunt-title,#hvHuntRoot .hv-hunt-kicker,#hvHuntRoot .hv-hunt-best{color:#fff8e8!important;text-shadow:0 1px 4px #000!important}
+#hvHuntRoot .hv-hunt-panel{background:#f3e4c4!important;box-shadow:none!important;border-top:1px solid #e2c48a!important;color:#2d251f!important}
+#hvHuntRoot .hv-hunt-card,#hvHuntRoot .hv-hunt-mile,#hvHuntRoot .hv-hunt-chip,#hvHuntRoot .hv-hunt-back{
+  background:#fff8e8!important;color:#2d251f!important;box-shadow:0 0 0 1px #e2c48a!important;
+}
+#hvHuntRoot .hv-hunt-copy,#hvHuntRoot .hv-hunt-card small{color:#5a3a18!important}
+#hvHuntRoot .hv-hunt-top{
+  position:sticky;top:0;z-index:8;pointer-events:auto;
+  padding-top:calc(10px + env(safe-area-inset-top))!important;
+}
+#hvHuntRoot .hv-hunt-back{
+  pointer-events:auto!important;position:relative;z-index:9;
+  width:44px!important;height:44px!important;border:0!important;border-radius:50%!important;
+  background:linear-gradient(145deg,#fff7df,#f0c692)!important;color:#7a4a1f!important;
+  box-shadow:0 0 0 1px #d7b36a,0 2px 8px rgba(79,58,27,.28)!important;
+  font-size:28px!important;line-height:1!important;cursor:pointer;
+}
+body.hunt-3d-active .hv-brandbar,body.hunt-3d-active #resbar{display:none!important}
+#hvHuntBackFab{
+  position:fixed;z-index:1000003;left:10px;top:max(12px,env(safe-area-inset-top));
+  width:44px;height:44px;border:0;border-radius:50%;display:none;cursor:pointer;
+  background:linear-gradient(145deg,#fff7df,#f0c692);color:#7a4a1f;
+  box-shadow:0 0 0 1px #d7b36a,0 2px 8px rgba(79,58,27,.28);
+  font:700 28px/1 system-ui,sans-serif;
+}
+#hvHuntBackFab.is-on{display:block}
+body.hunt-3d-active #hvHubBackChip{display:none!important}
+</style>

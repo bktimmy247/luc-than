@@ -1,0 +1,182 @@
+  // TKT-0139 — Linh Đồng authored RGBA atlas. Isolated character vs VFX/SFX.
+  // Uniform cell 347×320 (char) and 320×180 (VFX). No per-frame crop, no black-key.
+  const LINH_DONG_IDS=Object.freeze(["linh_dong","hero_splus_linh_dong","linh-dong"]);
+  const LINH_DONG_ASSET_BASE="assets/characters/linh-dong/";
+  const LINH_DONG_META=Object.freeze({
+    // v3.27.1: native-size Blender atlas; display size stays 477×440/720×405.
+    idle:{file:"idle-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:true},
+    run:{file:"run-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:true},
+    hurt:{file:"hit-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:false},
+    defeated:{file:"fall-atlas.webp",frames:96,cols:8,w:480,h:440,ms:42,loop:false},
+    attack:{file:"basic-atlas.webp",frames:44,cols:8,w:480,h:440,ms:34,loop:false},
+    skill1:{file:"basic-atlas.webp",frames:44,cols:8,w:480,h:440,ms:34,loop:false},
+    ultimate:{file:"ultimate-atlas.webp",frames:60,cols:8,w:480,h:440,ms:33,loop:false},
+    skill1Vfx:{file:"skill1_vfx-atlas.webp",frames:120,cols:10,w:440,h:248,ms:33,loop:false},
+    ultimateVfx:{file:"ultimate_vfx-atlas.webp",frames:120,cols:10,w:440,h:248,ms:33,loop:false}
+  });
+  /* TKT-0144 bounded lazy Linh Dong atlas cache */
+const LINH_DONG_CACHE=(function createAtlasImageCache(meta, options = {}) {
+  // Native-size Blender atlases are ~81 MiB decoded for idle plus ~40 MiB
+  // for Basic; keep the two-atlas cap just above that without allowing an
+  // unbounded mobile-memory spike.
+  const maxBytes = options.maxBytes ?? 128 * 1024 * 1024;
+  const maxLoading = options.maxLoading ?? 2;
+  const makeImage = options.makeImage || (() => new Image());
+  const entries = new Map(), failed = new Set();
+  let bytes = 0;
+  const source = m => m.src || (options.base || '') + m.file;
+  function release(src) {
+    const entry = entries.get(src);
+    if (!entry) return;
+    entries.delete(src); bytes -= entry.bytes;
+    entry.image.onload = null; entry.image.onerror = null;
+    if (entry.image.removeAttribute) entry.image.removeAttribute('src');
+    else entry.image.src = '';
+  }
+  function loadingCount() {
+    let count = 0;
+    for (const entry of entries.values()) if (entry.loading) count++;
+    return count;
+  }
+  function get(key) {
+    const m = meta[key];
+    if (!m) return null;
+    const src = source(m);
+    if (failed.has(src)) return null;
+    let entry = entries.get(src);
+    if (entry) {
+      entries.delete(src); entries.set(src, entry);
+      return entry.image;
+    }
+    const width = m.cols * m.w, height = Math.ceil(m.frames / m.cols) * m.h;
+    const cost = width * height * 4;
+    if (!Number.isSafeInteger(cost) || cost <= 0 || cost > maxBytes) {
+      failed.add(src); return null;
+    }
+    if (loadingCount() >= maxLoading) return null;
+    // Never cancel another pending decode to make room: retry on the next draw.
+    while (bytes + cost > maxBytes) {
+      const oldest = Array.from(entries).find(([, item]) => !item.loading);
+      if (!oldest) return null;
+      release(oldest[0]);
+    }
+    const image = makeImage();
+    entry = { image, bytes: cost, width, height, loading: true };
+    entries.set(src, entry); bytes += cost;
+    function fail() {
+      if (entries.get(src) !== entry) return;
+      failed.add(src); release(src);
+    }
+    image.decoding = 'async';
+    image.onerror = fail;
+    image.onload = () => {
+      if (entries.get(src) !== entry) return;
+      if (image.naturalWidth !== width || image.naturalHeight !== height) { fail(); return; }
+      const scale = cost > 8 * 1024 * 1024 && cost > maxBytes / 4
+        ? (Math.sqrt((maxBytes / 4) / cost) >= 0.75 ? 0.75 : 0.5)
+        : 1;
+      if (scale < 1) {
+        let canvas = null;
+        try { canvas = typeof document !== 'undefined' ? document.createElement('canvas') : null; } catch (_) {}
+        if (canvas && canvas.getContext) {
+          const dw = Math.max(1, Math.round(width * scale)), dh = Math.max(1, Math.round(height * scale));
+          canvas.width = dw; canvas.height = dh;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(image, 0, 0, dw, dh);
+            canvas.__hvAtlasScale = scale; canvas.complete = true;
+            try {
+              Object.defineProperty(canvas, 'naturalWidth', { value: dw, configurable: true });
+              Object.defineProperty(canvas, 'naturalHeight', { value: dh, configurable: true });
+            } catch (_) { canvas.naturalWidth = dw; canvas.naturalHeight = dh; }
+            bytes -= entry.bytes;
+            entry.bytes = Math.max(1, Math.round(cost * scale * scale));
+            bytes += entry.bytes;
+            image.onload = null; image.onerror = null;
+            if (image.removeAttribute) image.removeAttribute('src'); else image.src = '';
+            entry.image = canvas;
+          }
+        }
+      }
+      entry.loading = false;
+    };
+    image.src = src;
+    return image;
+  }
+  const images = Object.create(null);
+  for (const key of Object.keys(meta)) {
+    Object.defineProperty(images, key, { enumerable: true, get: () => get(key) });
+  }
+  return {
+    images, get,
+    clear() { for (const src of Array.from(entries.keys())) release(src); failed.clear(); },
+    inspect() {
+      return { bytes, maxBytes, loading: loadingCount(), failed: failed.size,
+        entries: Array.from(entries, ([src, entry]) => ({ src, bytes: entry.bytes,
+          width: entry.width, height: entry.height, loading: entry.loading })) };
+    }
+  };
+})(LINH_DONG_META,{base:LINH_DONG_ASSET_BASE});
+const LINH_DONG_IMAGES=LINH_DONG_CACHE.images;
+window.__HV_LINH_DONG_CACHE=LINH_DONG_CACHE;
+  let linhDongFx=[];
+  function isLinhDong(unit){return !!unit&&LINH_DONG_IDS.includes(String(unit.sourceId||unit.sourceHeroId||unit.id||""));}
+  function linhDongActionMs(key){const m=LINH_DONG_META[key];return m?m.frames*m.ms:1500;}
+  function playLinhDongSfx(action){
+    try{if(state.sound)window.HonVietSfx?.play(action==='ultimate'?'linh-dong-ult':'linh-dong-atk',{group:'combat'});}catch(_e){}
+  }
+  function linhDongFrame(key,elapsed,loop=false){const m=LINH_DONG_META[key],raw=Math.max(0,Math.floor(elapsed/Math.max(1,m.ms)));return loop?raw%m.frames:Math.min(m.frames-1,raw);}
+  function drawLinhDongAtlas(context,key,frame,x,y,width,height,options={}){
+    const m=LINH_DONG_META[key],image=LINH_DONG_IMAGES[key];if(!m||!image?.complete||image.naturalWidth<2)return false;
+    const sx=(frame%m.cols)*m.w,sy=Math.floor(frame/m.cols)*m.h;
+    context.save();context.imageSmoothingEnabled=true;context.imageSmoothingQuality="high";
+    context.translate(x,y);if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;
+    if(options.blend)context.globalCompositeOperation=options.blend;
+    context.drawImage(image,sx,sy,m.w,m.h,-width*.5,-height+(options.baseline??48),width,height);context.restore();return true;
+  }
+  function drawLinhDongHero(context,unit,time){
+    if(!isLinhDong(unit))return false;
+    let key="idle",loop=true;
+    if(unit.hp<=0){key="defeated";loop=false;}
+    else if(unit.state==="hurt"){key="hurt";loop=false;}
+    else if(unit.state==="run"){key="run";loop=true;}
+    else if(unit.state==="attack"){key="attack";loop=false;}
+    else if(unit.state==="skill1"){key="skill1";loop=false;}
+    else if(unit.state==="ultimate"){key="ultimate";loop=false;}
+    const elapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),frame=linhDongFrame(key,elapsed,loop);
+    context.save();context.shadowColor="rgba(120,150,210,.32)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?14:5;
+    const drawn=drawLinhDongAtlas(context,key,frame,0,0,477,440,{baseline:64}) || (key!=="idle" && drawLinhDongAtlas(context,"idle",linhDongFrame("idle",time,true),0,0,477,440,{baseline:64}));context.restore();return !!drawn;
+  }
+  function startLinhDongFx(action,actor,target=null){
+    const kind=action==='ultimate'?'ultimateVfx':'skill1Vfx';
+    const sourceDuration=LINH_DONG_META[kind].frames*LINH_DONG_META[kind].ms;
+    const duration=combatVfxMs(sourceDuration);
+    linhDongFx.push({kind,actorId:actor?.id,targetId:target?.id||null,started:performance.now(),duration,sourceDuration});
+  }
+  function drawLinhDongFx(context,time){
+    linhDongFx=linhDongFx.filter(fx=>{
+      const elapsed=time-fx.started;if(elapsed<0||elapsed>=fx.duration)return false;
+      const actor=getUnit(fx.actorId);if(!actor)return false;
+      const target=getUnit(fx.targetId),sourceElapsed=elapsed/fx.duration*fx.sourceDuration,frame=linhDongFrame(fx.kind,sourceElapsed,false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
+      if(fx.kind==="skill1Vfx"){
+        const foe=target||units.find(u=>u.team!==actor.team&&u.hp>0);
+        if(!foe)return true;
+        const x=actor.x+(foe.x-actor.x)*p,y=actor.y-70+(foe.y-actor.y)*p;
+        drawLinhDongAtlas(context,fx.kind,frame,x,y,360,202,{baseline:101,flip:actor.team===TEAM_ENEMY,blend:"source-over",alpha:.94});
+      }else{
+        const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,slots=units.filter(u=>u.team===enemyTeam);
+        const cx=slots.length?slots.reduce((a,u)=>a+u.x,0)/slots.length:(actor.team===TEAM_PLAYER?WORLD.width*.72:WORLD.width*.28);
+        const cy=slots.length?slots.reduce((a,u)=>a+u.y,0)/slots.length:WORLD.height*.52;
+        drawLinhDongAtlas(context,fx.kind,frame,cx,cy,720,405,{baseline:202,blend:"source-over",alpha:.96});
+      }
+      return true;
+    });
+  }
+  function linhDongQaPulse(action){
+    const actor=units.find(u=>isLinhDong(u)&&u.hp>0);if(!actor)return false;
+    startLinhDongFx(action||'skill',actor,units.find(u=>u.team!==actor.team&&u.hp>0)||null);
+    playLinhDongSfx(action||'skill');return true;
+  }
+  window.drawLinhDongHero=drawLinhDongHero;window.isLinhDong=isLinhDong;window.startLinhDongFx=startLinhDongFx;window.playLinhDongSfx=playLinhDongSfx;window.__HV_LINH_DONG_QA=linhDongQaPulse;
+

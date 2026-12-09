@@ -7,8 +7,12 @@ import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 
 // Exercise the source action shape restored by the final build owners.
+// Post thay-mo fold (88): the owner is folded into source battle.html, so re-running it on the
+// live source would hit "applied twice". Freeze the pre-fold battle.html (190f752b) as a fixture
+// and exercise the retained owner on it — identical input to the pre-fold passing state, intent
+// (owner patch validity + decode-gate runtime) fully preserved.
 function productionFixture() {
-  let html = readFileSync('battle.html', 'utf8');
+  let html = readFileSync('tests/fixtures/battle-pre-thay-mo.html', 'utf8');
   html = html.replace('|| drawThayMoIdleQa(context, unit)', '|| drawBachDienHero(context,unit,time) || drawThayMoIdleQa(context, unit)');
   html = html.replace('    drawThayMoRangedFx(ctx,time);', '    drawBachDienFx(ctx,time);\n    drawThayMoRangedFx(ctx,time);');
   // battle-skill-movement-v1 consolidates the third (return-home) QA arm.

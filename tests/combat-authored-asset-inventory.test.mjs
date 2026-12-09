@@ -129,10 +129,31 @@ test('eight remaining official identities have no authored skill manifest pack t
 
 test('Thầy Mo authored production owner is applied after final battle rewrite owners', () => {
   const build = read('scripts/build-static.mjs');
-  const formation = build.indexOf("await import('./battle-formation-scale-v1.mjs');");
-  const authored = build.indexOf("await import('./thay-mo-authored-production-v1.mjs');");
+  // Post batch fold (88-90): formation-scale, thay-mo, authored-vfx-clock and legacy-authored-readiness
+  // are baked into SOURCE battle.html; the remaining late battle owners (combat-authored-audio-sync
+  // et al.) still run in-chain before payload sync. Intent preserved: authored production supersedes
+  // the final battle rewrite owners, pre-sync; folded markers appear exactly once in chain layout.
+  const srcBattle = read('battle.html');
+  // S6-core-chain-K1: reference-presentation, audio-sync (and character visibility) are folded
+  // into SOURCE battle.html; their tombstone comments keep the original chain positions.
+  const reference = build.indexOf('S6-core-chain-K1: combat-reference-presentation-v1.mjs folded');
+  const late = build.indexOf('S6-core-chain-K1: combat-authored-audio-sync-v1.mjs folded');
   const embed = build.indexOf('let embeddedIndex = readFileSync');
-  assert.ok(formation >= 0 && authored > formation && embed > authored);
+  assert.ok(reference >= 0 && late > reference && (embed < 0 || embed > late));
+  const fm = srcBattle.indexOf('/* hv-patch:battle-formation-scale-v1 */');
+  const tm = srcBattle.indexOf('THAY_MO_AUTHORED_PRODUCTION_V1');
+  const lr = srcBattle.indexOf('LEGACY_AUTHORED_READINESS_V1');
+  const adapter = srcBattle.indexOf('async function __hvPerformAction3qAdapter');
+  assert.ok(fm >= 0 && tm > fm, 'folded thay-mo production must follow the folded formation-scale layout in source');
+  assert.ok(lr >= 0 && adapter > lr, 'folded legacy-readiness runtime must precede the 3q adapter (its chain anchor)');
+  for (const [marker, name] of [['/* hv-patch:battle-formation-scale-v1 */', 'formation-scale'], ['THAY_MO_AUTHORED_PRODUCTION_V1', 'thay-mo'], ['LEGACY_AUTHORED_READINESS_V1', 'legacy-readiness']])
+    assert.equal(srcBattle.split(marker).length - 1, 1, name + ' folded marker must appear exactly once');
+  // authored-vfx-clock fold (89): pending-effect clock shapes, exactly once, stale shape gone.
+  assert.equal(srcBattle.split('if(elapsed<0)return true;if(elapsed>=fx.duration)return false;').length - 1, 1);
+  assert.equal(srcBattle.split('if(elapsed<0)return;if(elapsed>=fx.duration){dinhLoiFx=null;return;}').length - 1, 1);
+  assert.ok(!srcBattle.includes('if(elapsed<0||elapsed>=fx.duration)'), 'stale vfx-clock shape must be gone');
+  for (const owner of ['battle-formation-scale-v1', 'thay-mo-authored-production-v1', 'authored-vfx-clock-v1', 'legacy-authored-readiness-v1'])
+    assert.ok(!build.includes(`await import('./${owner}.mjs');`), owner + ' must be folded (import removed)');
 
   const patch = read('scripts/thay-mo-authored-production-v1.mjs');
   for (const token of [

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {patchOwnerRefresh} from '../scripts/owner-refresh-20261018.mjs';
+import {patchOwnerRefresh} from '../scripts/build/owner-refresh-20261018.mjs';
 
 // Production seam after battle-instant-skip-v1, which runs before the final
 // owner refresh. Keep every strict final-owner anchor in this regression.

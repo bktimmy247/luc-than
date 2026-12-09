@@ -2,7 +2,20 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const target = join(process.cwd(), 'dist/index.html');
-const runtime = readFileSync(join(process.cwd(), 'src/ui/hunt-3d-runtime.js'), 'utf8');
+let runtime = readFileSync(join(process.cwd(), 'src/ui/hunt-3d-runtime.js'), 'utf8');
+// TKT-0158 (S6-fold battle-enter-audio-v1): the integrated host keeps the unlocked shared
+// music bus, so neutralize THIS injected copy only. src/ui/hunt-3d-runtime.js keeps its
+// standalone hush (tests/battle-enter-audio L158-T5 + wave-l-ux read the source file).
+const hushFrom = `  function hushParentBgm() {
+    try {
+      if (typeof bgmPlayer !== 'undefined' && bgmPlayer) bgmPlayer.pause(); window.HonVietAudio?.stopMusic?.();
+    } catch {}
+    try { window.HonVietAudio?.stopCombat?.(); } catch {}
+  }`;
+if (!runtime.includes(hushFrom)) throw new Error('hunt-3d hush owner anchor missing');
+runtime = runtime.replace(hushFrom, `  function hushParentBgm() {
+    // TKT-0158: shared audio bus owns music during overlay battle.
+  }`);
 const css = readFileSync(join(process.cwd(), 'src/ui/hunt-3d.css'), 'utf8');
 new Function(runtime);
 

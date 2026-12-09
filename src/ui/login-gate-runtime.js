@@ -294,7 +294,10 @@
     if (await window.__HV_RESUME_BATTLE_RETURN?.()) return true;
     if (typeof refreshResbar === 'function') refreshResbar();
     playLoginMusic();
-    if (typeof navTo === 'function') navTo('hub');
+    // hv-login-modal-topmost-v1: a battle return (index.html?hvBattleReturn=1)
+    // routes to its target screen before this gate mounts. Keep that route —
+    // only default to the hub when no destination screen is active.
+    if (typeof navTo === 'function' && typeof ST === 'object' && (!ST.screen || ST.screen === 'hub')) navTo('hub');
     if (hasSession()) {
       if (typeof netPushProfile === 'function') netPushProfile();
       if (typeof netUploadSave === 'function') netUploadSave(true);

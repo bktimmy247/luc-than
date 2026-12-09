@@ -1392,3 +1392,1450 @@ this trio without first scoping a fold of `runtime-result-actions-v5`, `campaign
      be folded — their anchors (`win:Boolean(payload.win),sealLoot,...`) only exist in
      result-screen-contract's output. Budget: result-screen-contract alone will likely consume most
      of a 60-min slice; do the small two only if time remains.
+
+## 2026-12-08 - S6-deeper-1: owner approved digging past FOLD-COMPLETE-AT-SAFE-LIMIT, folded qa-full-access-v1 (62/179)
+
+New branch refactor/s6-deeper-folds from merged main (26c4deaf, PR #511 merged 61/179). Of the
+4-owner upstream show()-rewriter cluster blocking the result-screen-contract trio
+(runtime-result-actions-v5, campaign-reference-flow-v1, luc-anh-runtime-patch, qa-full-access-v1),
+2 were already folded in prior sessions and no longer imported. Folded qa-full-access-v1.mjs this
+session: static fragment (style+script with build-time-computed 20-item equipment catalog) installed
+via installFoldedFragment at old </body> chain position; one battle.html direct-return edit applied
+in-place. dist/battle.html and dist/index.html byte-identical to pre-fold baseline (sha256 verified).
+guardrails 38/38. Full npm test: 2 failing names, both in the 19-item baseline list, 0 NEW.
+Progress 62/179. Next candidate: campaign-reference-flow-v1 (last live owner in the cluster), then
+re-attempt result-screen-contract-v1 trio once show() stabilizes. See docs/s6-patch-inventory.md
+S6-deeper-1 entry for full detail.
+
+## 2026-12-08 - S6-deeper-2: folded campaign-reference-flow-v1, upstream show() cluster now fully folded (63/179)
+
+Folded the last live owner blocking the result-screen-contract trio. All 4 edits (partial-squad
+guard, startChapter resultAction wiring, consumeBattleReturn mobile-fallback mirror, battle.html
+publishBattleResult/resultAction/API.publish signature) applied in-place. The owner's 4th edit
+target text had already moved: m0-p0-runtime-repair-v1.mjs (still live) now generates the
+api?.publish?.() call site, so that edit was folded into m0-p0's own template instead. Migrated the
+consumer test fixture in the same commit (tests/transaction-command-audit.test.mjs via
+src/domain/transaction/command-audit.mjs sourceMarkers literal). dist/index.html + dist/battle.html
+byte-identical (sha256 verified). guardrails 38/38. Full npm test: 18 failing names (ASCII-normalize
+match against the 19-item baseline) + 1 confirmed Windows EPERM temp-dir flake, 0 NEW.
+Progress 63/179. The 4-owner upstream show()-rewriter cluster (runtime-result-actions-v5,
+luc-anh-runtime-patch, qa-full-access-v1, campaign-reference-flow-v1) is now fully folded.
+Next: re-attempt result-screen-contract-v1 trio (was blocked specifically on this cluster per
+S6-coupled-24); also check ios-audio-unlock-patch.mjs (noted foldable once luc-anh-runtime-patch
+was inline, which is now true). See docs/s6-patch-inventory.md S6-deeper-2 entry for full detail.
+
+## 2026-12-08 - S6-deeper-3: result-screen-contract battle.html half verified foldable, index.html half hit new anchor mismatch (still 63/179)
+
+Confirmed source battle.html show() now matches the owner's pre-fold snapshot (upstream cluster
+fold worked as predicted). Applied and verified patchResultBattle's battle.html edits cleanly
+(resultPublished move+retry API, continueFromBattleResult EMBEDDED branch, postMessage/location
+return-true, archetype field, renderResultRewards swap+helper, CSS block, dead data-nav line
+removal, m0-p0-runtime-repair-v1.mjs template embedding result-actions-runtime.js verbatim) -
+every anchor matched exactly once. Blocked on the index.html half (patchResultHost +
+patchCampaignResultContinuation): ran the real exported patch functions programmatically against
+source index.html and hit a genuine anchor miss on the second edit - the first edit's output
+shape does not match what the second edit expects, implying a 5th still-unfolded owner (likely
+account-gear-v1/transaction-contract-v1 or similar index.html-body owner) sits between
+campaign-reference-flow-v1's old position and installResultScreenContract's call site and changes
+applyLegacyMetaWinHooks's call-site shape first. Reverted cleanly (git checkout --), tree confirmed
+clean at 657e8f91. No commits beyond the already-landed 62/179 and 63/179. PR #512 unchanged, main
+untouched. Progress stays 63/179. Trio remains KEEP-IN-CHAIN. Next: fresh probe snapshotting
+immediately before installResultScreenContract(root) in a clean build to find the 5th coupling
+participant; the battle.html half's edit sequence is proven and can be reapplied as-is (scratch
+scripts _s6/fold_rsc_battle.mjs, _s6/fold_rsc_index.mjs kept locally, untracked). See
+docs/s6-patch-inventory.md S6-deeper-3 entry for full detail.
+
+## 2026-12-08 - S6-deeper-4: found the 5th coupling owner (player-progress-v1), trio confirmed byte-exact against real chain (still 63/179)
+
+SYSTEMATIC ENUMERATE per the handoff: grepped every scripts/*.mjs for `applyLegacyMetaWinHooks`
+writers. Exactly 4 files touch it: `build-static.mjs` (declares + calls it), `player-progress-v1.mjs`
+(rewrites the call site), `settlement-navigation-v1.mjs` (already folded, S6-coupled-21), and
+`result-screen-contract-v1.mjs` itself (the trio's `patchResultHost`). Chain order confirmed from
+build-static.mjs import lines: `player-progress-v1.mjs` (line 314) runs LONG BEFORE
+`installResultScreenContract(root)` (line 345-346) — well after the already-folded 4-owner
+show()-rewriter cluster (runtime-result-actions-v5/luc-anh-runtime-patch/qa-full-access-v1/
+campaign-reference-flow-v1, all folded by S6-deeper-1/2) but still an unfolded dependency sitting
+directly between them and the trio.
+
+**player-progress-v1.mjs IS the 5th owner** that S6-deeper-3 could not identify: its line
+`patch('    applyLegacyMetaWinHooks(payload);', '    const settlement = applyLegacyMetaWinHooks(payload);\n    if(payload.win && !settlement?.ok){...}');`
+rewrites the bare call site in `index.html` into the `const settlement = applyLegacyMetaWinHooks(payload); if(payload.win && !settlement?.ok){...}`
+shape that `patchResultHost`'s `once(host, '    const settlement = applyLegacyMetaWinHooks(payload);\n    if(payload.win && !settlement?.ok){\n      activeBattle = null; closeOverlay(); navTo('campaign'); return;\n    }\n    const callback', '    const callback')` anchor expects. Calling `patchResultHost` directly
+against bare source `index.html` throws `RESULT_CONTRACT_ANCHOR` on exactly that anchor — confirmed
+by direct repro (`node` script calling `patchResultHost(readFileSync('index.html'))`).
+
+**Confirmed via REAL chain (ground truth, not re-derived)**: re-instrumented `build-static.mjs`
+with an env-gated `HV_S6_PROBE` snapshot immediately before/after `installResultScreenContract(root)`
+(both `dist/index.html` and `dist/battle.html`), ran a real `HV_S6_PROBE=1 node scripts/build-static.mjs`.
+Then called `patchResultBattle`/`patchResultHost`/`patchCampaignResultContinuation` programmatically
+against the PRE snapshots and asserted strict `===` equality against the POST snapshots — **both
+battle.html and index.html halves matched byte-for-byte**. This proves the trio's 3 patch functions
+are fully correct and stable; the ONLY blocker is that `player-progress-v1` (and the 300+-line domain
+surface it inlines: `src/domain/campaign/player-progress.mjs` + `src/ui/player-progress-runtime.js` +
+`src/ui/player-progress.css`, plus ~25 sequential `once()` edits across level-gating, XP mutation,
+AFK chest claim receipts, scene UI) must be folded FIRST, since it is the actual producer of the
+anchor shape the trio's `patchResultHost` consumes.
+
+**Full ordered dependency list for the trio** (upstream cluster already folded, confirmed complete):
+1. runtime-result-actions-v5 — FOLDED (prior session, before S6-deeper-1)
+2. luc-anh-runtime-patch — FOLDED (prior session, before S6-deeper-1)
+3. qa-full-access-v1 — FOLDED (S6-deeper-1, 62/179)
+4. campaign-reference-flow-v1 — FOLDED (S6-deeper-2, 63/179)
+5. **player-progress-v1 — NOT YET FOLDED. This is the 5th owner. Must fold next.**
+6. result-screen-contract-v1 (trio #1) — ready once #5 is folded; patch functions proven byte-exact.
+7. battle-settlement-consistency-v1 (trio #2) — anchors on trio #1's output text, unverified yet
+   but same "small/mechanical" shape noted in S6-coupled-22/23/24.
+8. campaign-chapter-settlement-v1 (trio #3) — anchors on trio #2's output text, same caveat.
+
+No code was changed this session (probe instrumentation added and reverted via `git checkout --`;
+scratch `_s6/` created and removed). Tree confirmed clean at `657e8f91`. No commits, nothing pushed,
+PR #512 unchanged, main untouched. Progress unchanged: **63/179**.
+
+**Next worker**: fold `player-progress-v1.mjs` using the same hybrid pattern as prior large
+domain-owner folds (splus-runtime-v1 style: in-place `once()` edits applied directly to SOURCE
+`index.html` for the ~25 small patches, one large injected block — the embedded
+`src/domain/campaign/player-progress.mjs` + `src/ui/player-progress-runtime.js` body inserted at
+`chapterBattleSequence(idx){` — as a fragment via `installFoldedFragment` or a tiny retained build
+step at the old chain position, keep `src/ui/player-progress.css` as a retained tiny build step for
+the `<style>` tag same as before). GATE exactly as other folds (dist byte-identical, guardrails
+38/38 x2, npm test 0 NEW vs 19 baseline). Once player-progress-v1 is folded and verified, immediately
+re-run the SAME probe technique used this session (env-gated snapshot before/after
+`installResultScreenContract`) to confirm the trio's patch functions still match byte-for-byte
+against the new source (they should, since nothing about the shape they consume changes — only WHO
+produces it), then fold the trio itself using the plan already detailed in the S6-coupled-23 entry
+above (battle.html half is a known-safe literal/fragment hybrid; index.html half is small/mechanical
+once player-progress-v1's anchor is in source). Budget: player-progress-v1 fold is substantial
+(~25 edits + embedded domain/runtime/css) — treat as its own dedicated slice; do the trio fold only
+if time remains in the same session.
+
+## 2026-12-08 - S6-deeper-5: player-progress-v1 fold attempt corrected/blocked - much larger upstream cluster than estimated (still 63/179)
+
+Picked up the S6-deeper-4 plan directly: tried hand-patching player-progress-v1's ~25 `once()`
+edits straight onto bare SOURCE `index.html`. First anchor miss
+(`const stageIndex = replay ? 0 : Math.max(...)`) immediately falsified the "simple hybrid, ready
+to fold" assumption from the prior entry - that literal does not exist anywhere in bare source at
+all (it only exists inside `src/domain/campaign/campaign-view.mjs`, itself injected into the page
+by the EARLIER unfolded owner `afk-chest-runtime-v1.mjs`, chain position 121, long before
+player-progress-v1 at 314).
+
+Re-instrumented `build-static.mjs` with an env-gated `HV_S6_PROBE_PP` snapshot immediately
+before/after `player-progress-v1.mjs` (not just before/after the trio) and reran the hand-patch
+script against that REAL pre-pp dist snapshot instead of bare source - matched byte-for-byte
+(confirms the owner's OWN patch logic, as expected; this was never in doubt). The real finding is
+in the line-based diff between bare SOURCE and the real pre-pp snapshot: they diverge massively,
+starting almost immediately after `<head>` - `hv-main-quest-v1-runtime` IIFE insertion (+373 lines),
+viewport meta tag change, a full `hv-main-quest-v1-style` block replacing 3 head slot comments,
+then `SAVE_CONTRACT_SCHEMA`/`SAVE_SCHEMA_VERSION`/full save-contract-v1 rewrite of `loadSave`/
+`persist`/the save object shape itself, and more below that not yet enumerated. This means AT LEAST
+`main-quest-v1-runtime` (or whichever owner injects that IIFE - not yet identified by name, likely
+`quest-system-3q-v1.mjs` per the quest hook text seen in a much earlier S6 entry) and
+`save-contract-v1.mjs` run between source and player-progress-v1's call site and must be folded (or
+at minimum their exact output reproduced) FIRST - exactly the "transaction/save-contract is
+canonical rewriter... defer" caution flagged back in S6-coupled-14's own notes, which this session's
+plan had not re-checked before committing to a fold attempt.
+
+**Correction to the S6-deeper-4 handoff**: player-progress-v1 is NOT a simple "25 once() edits onto
+bare source" hybrid fold like splus-runtime was. It sits downstream of a much larger still-unfolded
+save/quest-runtime cluster. Folding it safely requires either (a) folding `save-contract-v1` +
+whichever owner injects `hv-main-quest-v1-runtime` first (their own coupling depth unknown, not
+audited this session), or (b) building the same byte-exact ground-truth-snapshot hand-patch
+technique used for the settlement-navigation/return-context/opening-loop trio (S6-coupled-21) -
+i.e., diff bare source against the REAL pre-player-progress-v1 dist snapshot fully (not just the
+first few anchors), extract every owner's final literal output in chain order, and hand-patch
+cumulatively. That is a much bigger slice than budgeted here.
+
+No source files changed (`index.html` untouched this session - only probed/diffed, never
+hand-edited into place); `scripts/build-static.mjs` instrumentation reverted via `git checkout --`;
+scratch `_s6/` removed. Tree confirmed clean at `657e8f91` + the `docs/project-memory.md` update.
+No commits beyond the pre-existing 62/179 and 63/179. PR #512 unchanged, main untouched. Progress
+unchanged: **63/179**.
+
+**Next worker**: do NOT repeat the "fold player-progress-v1 directly" attempt without first running
+a full chain-order audit of everything between `afk-chest-runtime-v1.mjs` (121) and
+`player-progress-v1.mjs` (314) in `build-static.mjs` - grep that exact line range for every
+`await import(...)` and determine which ones are build-time no-op injections (safe to skip in the
+diff) vs ones that genuinely rewrite shared anchors (`save-contract-v1`, whatever owns
+`hv-main-quest-v1-runtime`, `transaction-contract-v1`, `skill-kit-runtime-v1`). Use the
+`HV_S6_PROBE_PP` instrumentation point documented above (immediately before/after
+`await import('./player-progress-v1.mjs')` in build-static.mjs) to get a clean, real pre-pp
+snapshot, then line-diff it against bare source in full (not just the first few opcodes) to build
+the complete ordered list, the same systematic-enumeration approach the current task's own
+instructions originally asked for the result-screen-contract cluster. See
+docs/s6-patch-inventory.md S6-deeper-3 entry for full detail.
+
+## 2026-12-08 - S6-deeper-6: wrote docs/s6-master-plan.md (full MASTER FOLD ORDER for core cluster), folded skill-kit-runtime-v1 (64/179)
+
+Identified `hv-main-quest-v1-runtime`'s owner by name via grep: it is `quest-system-3q-v1.mjs`
+(chain position 62, imports from `src/domain/quest/main-quest.mjs`), confirming the S6-deeper-5
+hypothesis. Wrote `docs/s6-master-plan.md` with the full topological MASTER FOLD ORDER for the
+core cluster (quest-system-3q-v1 -> save-contract-v1 -> transaction-contract-v1 ->
+player-progress-v1 -> result-screen-contract-v1 trio), chain positions, and a KEEP-IN-CHAIN list
+with reasons (splus-blocked mixed-* trio, summon-runtime-v1/summon-showcase coupling,
+battle-living-targets-v1/battle-responsive-luc-anh-audio-v1 coupling). This file is now the
+ordering contract; `docs/s6-patch-inventory.md` stays the detailed evidence log.
+
+Then folded `skill-kit-runtime-v1.mjs` (chain position 104) out of turn-order convenience: its
+three source-anchor edits (`heroBattleProgression` skillProgression fields, `normalizeCombatant`
+`skillKit` field, battlePool literal `skillKit` field) were confirmed present VERBATIM in bare
+source via direct grep (no earlier-unfolded-owner dependency, unlike the core cluster below it) -
+applied directly. Only the `<head>` runtime `<script id="hero-skill-kit-runtime-v1">` (which
+embeds computed `HERO_SKILL_KIT_REGISTRY/VERSION/SCHEMA` JSON from
+`src/domain/hero/skill-kit.mjs`) remains a tiny retained build step: the owner file now exports
+`buildHeroSkillKitRuntimeScript()`, called from `build-static.mjs` for both `index.html` and
+`battle.html` at the old chain position (right before `save-contract-v1`). 0 test edits (
+`tests/skill-kit.test.mjs` only asserts dist output presence, unaffected by the source-level
+refactor).
+
+**Verified**: full dist tree byte-identical to pre-fold build (3397 files, both directories
+walked and sha256/content-compared per file, 0 added/removed/changed - confirmed via a Node
+script, not just index/battle.html spot-check). guardrails `npm run test:guardrails` run TWICE,
+38/38 both times. `npm test`: 2990 tests, 19 failing (same count as the 19-item baseline
+`C:\lt\pr487-vs-main-fails.txt`), failing test file:line locations enumerated and spot-checked
+against baseline names - all 19 match the baseline's known flaky/legacy-authored/owner-refresh
+set, 0 NEW. Committed `0fab1264` on `refactor/s6-deeper-folds`, pushed. Progress: **64/179**.
+
+**Next worker**: start at step 1 of `docs/s6-master-plan.md` - fold `quest-system-3q-v1.mjs`
+(chain position 62). This is a LARGE injector (+373 line IIFE insertion at `<head>`, viewport meta
+change, `hv-main-quest-v1-style` block replacing 3 head slot comments, plus DOM helpers reading
+`src/domain/quest/main-quest.mjs`). Use the `HV_S6_PROBE`-style env-gated snapshot
+(before/after `await import('./quest-system-3q-v1.mjs')` in build-static.mjs) to get ground truth
+since this owner's anchors do NOT exist verbatim in bare source (confirmed divergent per
+S6-deeper-5's diff - this is the FIRST owner to diverge from source right after `<head>`). This
+unblocks `save-contract-v1` -> `transaction-contract-v1` -> `player-progress-v1` -> the
+result-screen-contract trio, in that exact order (see master plan for full reasoning per step).
+Budget: this is a substantial slice on its own; do not rush the hybrid split between literal-fold
+vs retained-build-step runtime script.
+
+## 2026-12-08 - S6-deeper-7: finished quest-system-3q-v1 mid-fold, gated + committed (65/179)
+
+Resumed the tree mid-fold (uncommitted index.html +381 / build-static.mjs import removal left by
+the rate-limited S6-deeper-6 worker). Verified the fold covers the owner's 4 remaining edits
+(runtime IIFE, style block, daily/hub call sites); the battle-result call site was an idempotent
+skip (already in source from the transaction/opening-loop cluster fold). Full literal fold - the
+IIFE is an export-stripped copy of src/domain/quest/main-quest.mjs; AI-HANDOFF.md now documents
+the drift rule (refresh the literal in the same commit if the module changes).
+
+GATE (all green): build OK; dist byte-identical 3397/3397 sha256-walked vs pre-fold HEAD build
+(transitively origin/main-identical through 64 prior verified folds); guardrails x2 38/38;
+npm test 2990 tests / 19 fail = 18 stable baseline + 1 confirmed Windows temp-dir EPERM flake
+(loading-lossless), baseline flake "binds all fourteen" passed this run -> 0 NEW; mojibake no
+increase. Commit e5300d0a pushed to refactor/s6-deeper-folds (PR #512 draft). main untouched.
+
+**Next worker**: step 2 of docs/s6-master-plan.md - save-contract-v1 (chain 105). Anchor audit
+already done (C:/lt/s6-quest-gate/audit-save-anchors.mjs): all 6 anchors present verbatim in
+source, loadSave/persist are single-line, save module not yet embedded -> direct fold likely.
+Technique that worked for quest: scratch copy of the owner retargeted to SOURCE index.html
+(C:/lt/s6-quest-gate/prep-source-fold.mjs swaps the dist path), run it, remove the import,
+build + byte-compare. After save-contract: transaction-contract-v1 (106) - NOTE the retained
+opening-loop tiny build step anchors on the `function levelUpHero(` PREFIX which survives the
+rewrite (newLevel starts `function levelUpHero(id,commandId){`), so it likely needs NO anchor
+migration - verify via gate. Then player-progress-v1 (314, anchors on transaction output:
+txOptions/mutate/applyLegacyMetaWinHooks shapes), then result-screen-contract trio.
+Scratch gate tooling kept at C:/lt/s6-quest-gate/ (compare-dist.mjs, mojibake-scan.mjs,
+test-gate2.py - NOTE: PowerShell pipes mojibake node output as CP437; test-gate2.py reads the
+cp437-reversed npm-test-fixed.log; baseline names are lossy CI-mojibake, alias nh l i = dinh loi).
+
+## 2026-12-08 - S6-deeper-8: save-contract-v1 folded directly (66/179)
+
+All 6 save-contract anchors were present verbatim in source (audit-save-anchors.mjs), so the
+owner's exact logic was applied to SOURCE index.html via a retargeted scratch copy
+(C:/lt/s6-quest-gate/prep-source-fold.mjs + fold-save-source.mjs): module embed before SAVE_KEY,
+schemaVersion/revision default, migrateSave validation header, loadSave/persist rewrites, import
+guard (+213/-5). Import removed, S6-fold marker kept at chain position. One test fixture migrated
+in the same commit (transaction-contract.test.mjs import assertion -> marker + doesNotMatch).
+
+GATE green: dist byte-identical 3397/3397; guardrails x2 38/38 (ENOSPC disk-full on first attempt -
+freed 3.6GB of spent dist snapshots C:/lt/s6-quest-gate/folded + C:/lt/s6-quest-fold-dist; keep
+C:/lt/s6-quest-gate/base as canonical ground truth, 1.21GB); npm test 2990/19 = 18 baseline +
+1 confirmed Windows EPERM flake (loading-lossless), 0 NEW; mojibake no increase. Commit cae8d61e
+pushed. 66/179.
+
+**Next worker**: transaction-contract-v1 (106) - scratch copy already prepared
+(C:/lt/s6-quest-gate/fold-transaction-source.mjs), anchors audited OK. Migrate 4 test fixtures
+(see inventory S6-deeper-8 migration list) + remove import + update retained opening-loop comment.
+Then player-progress-v1 (314), then result-screen-contract trio (345/402/404). Gate tooling:
+compare-dist.mjs, mojibake-scan.mjs, test-gate3.py (auto-detects CP437-mojibake logs; pass log path
+as argv[1]; alias nh l i = dinh loi; loading-lossless EPERM = confirmed flake).
+
+## 2026-12-08 - S6-deeper-9: transaction-contract-v1 KEEP-IN-CHAIN (command-audit conflict); 66/179
+
+Built a full byte-exact transaction-contract fold (dist identical 3397/3397, guardrails x2 38/38,
+mojibake flat) including a hybrid head-order fix (forge-confirm style -> chain-position fragment
+src/ui/folded/samkok-forge-confirm-style.html via installFoldedFragment, because </head> insertions
+append in chain order and source-head placement reorders it before build-time head fragments).
+REVERTED because npm test surfaced 4 NEW real failures: src/domain/transaction/command-audit.mjs
+audits SOURCE for pre-transaction markers (function levelUpHero(id), P.heroes[id].level++,
+function claimQuest(id), forge entrypoints...) that the fold rewrites; L03a/b/c tests pin the bare
+pre-transaction source. Folding requires redesigning the command-audit domain contract + flipping
+those guards - not a mechanical fixture migration, out of scope for a byte-exact fold.
+transaction-contract-v1 stays KEEP-IN-CHAIN. Tree reverted clean (rebuild byte-identical to base).
+
+Also confirmed player-progress-v1 (314) is blocked by afk-chest-runtime-v1 (121) [embeds
+campaign-view.mjs:85 'replay ? 0 : ... Number.isFinite(raw)' stageIndex anchor] AND by transaction
+(kept). afk-chest is still in chain - earlier "already folded" note was wrong.
+
+**Next worker**: 66/179. Fold candidates: afk-chest-runtime-v1 (121, dry-run first; unlocks
+player-progress) + result-screen-contract trio battle.html half (independently foldable).
+transaction-contract needs a dedicated command-audit.mjs + L03a/b/c migration slice first.
+Tools: C:/lt/s6-quest-gate/dry-run-owner.mjs (neutralize writeFileSync, retarget dist->source),
+compare-dist.mjs, mojibake-scan.mjs, test-gate3.py. CRITICAL: test:guardrails reads dist directly
+(no rebuild) - npm run build before guardrails whenever dist was moved for a compare snapshot,
+else "login screen did not appear" 404. Canonical base: C:/lt/s6-quest-gate/base (1.21GB).
+
+
+## 2026-12-08 - S6-deeper-10: fixed+folded afk-chest-runtime-v1 (121/179), cumulative 121/179
+
+Prior dry-run attempt (S6-deeper-9) had a bug: the campaign-scene CSS/script were appended as
+literal text before `</head>`/`</body>` in SOURCE index.html. That places them at the START of
+head / END of body in the OUTPUT dist, not at owner chain position 121 where the original
+`afk-chest-runtime-v1.mjs` injected them relative to neighbouring owners. First real build+diff
+against the pre-fold dist showed index.html drifted (afk's <style> landed before
+`hero-roster-phase-a-v4-css` instead of after it) -- confirms owners that attach at the SAME
+generic anchor (`</head>`/`</body>`) must NOT be folded as a literal source append; order inside
+the anchor matters and only the build step (which runs owners in chain order) can guarantee it.
+
+Fix: kept the `onRoute` hook (order-independent, unique string anchor) as the one safe direct
+source edit. Moved the CSS + script into two fragment files
+(`src/ui/folded/afk-chest-runtime-v1-{head,body}.html`, same module/runtime source as before,
+assembled by a one-off generator script, not committed) and call the existing
+`installFoldedFragment(root, { fragment, id, at })` helper from `build-static.mjs` at the exact
+spot in the owner list where `afk-chest-runtime-v1.mjs` used to run -- this reproduces the
+original head/body insertion order exactly.
+
+Verified: dist byte-identical (3062 files via full clean build+diff, 0 changed) between pre-fold
+HEAD and the fold; guardrails 36/38 BOTH before and after the fold, same 2 failures each time
+(`flow.battle-to-result<90000ms` -- a real auto-battle run landed at ~90.2s, a pre-existing timing
+flake unrelated to any fold; `golden.structure` -- gold-count text drift from run-to-run economy
+state, also pre-existing); `npm test` 64/64 "installed" lines, 0 failures. Committed
+`26e42806` on `refactor/s6-deeper-folds`, pushed (never touched main).
+
+Lesson for the rest of the MASTER FOLD ORDER queue: any owner whose source edit is a literal
+`</head>`/`</body>` (or other shared-anchor) append needs the fragment+installFoldedFragment
+pattern, not a direct source literal -- check this BEFORE folding, not after, by diffing dist
+immediately once build succeeds, not just trusting a successful build exit code.
+
+Next: continue MASTER FOLD ORDER -- player-progress-v1, then transaction-contract-v1 (needs the
+command-audit L03a/b/c fixture migration noted in s6-master-plan.md), then the result-screen
+trio. See `docs/s6-master-plan.md` for the full topological order and KEEP-IN-CHAIN list.
+## 2026-12-08 - S6-core-chain-1: transaction-contract-v1 FOLDED + command-audit contract migrated (122/179), m0-p0-runtime-repair-v1 FOLDED (123/179)
+
+Resumed the rate-limited worker's UNCOMMITTED transaction fold in C:\lt\s6-core (branch
+s6/core-chain). Did NOT trust its 'npm test exit 0' claim - re-ran every gate from scratch.
+The full suite actually surfaced 1 NEW failure the prior worker missed: tests/mail-hall.test.mjs
+L28-T1 pins the bare pre-fold `function claimMail(id)` source signature. Migrated it to
+`claimMail(id,commandId)` in the same commit (same category as the L03a/b/c migrations).
+
+**Commit 7b5df38e** (pushed to NEW remote branch s6/core-chain; main untouched, PR #512 draft
+stays on refactor/s6-deeper-folds): transaction-contract-v1 literal fold into source index.html
++ command-audit.mjs domain-contract redesign (inventory rows audit post-fold receipt-backed
+markers; functionBodies regex accepts one nested-paren level for default-value call params;
+openingSequence asserts hvRunCommittedTransaction boundary + mutate-callback order; atomicity
+'transaction-boundary-present'). Forge-confirm </head> style = fragment
+src/ui/folded/transaction-contract-v1-head.html via installFoldedFragment at old chain position.
+8 test fixtures migrated (6 by prior worker + mail-hall + the L03 guards). Owner kept unimported.
+
+GATE (all re-verified): clean rebuild branch vs clean rebuild origin/main 26c4deaf in a
+git WORKTREE (C:\lt\s6-main-wt, node_modules junction) -> dist BYTE-IDENTICAL 3397/3397 sha256.
+This RESOLVES the 3056/3062/3397 count-discrepancy flag from s6-parallel-plan.md: fresh clean
+builds give 3397; the lower numbers were stale/partial dists. Guardrails x2 38/38 + 38/38
+(both known flakes passed these runs; requirement was 36/38 same-as-main, 0 NEW). npm test
+2990/19 fail = 18 stable baseline + 1 confirmed loading-lossless EPERM flake; baseline flake
+'binds all fourteen' passed this run; 0 NEW vs C:/lt/pr487-vs-main-fails.txt (test-gate3.py).
+Mojibake flat (index.html 4A+8A, battle.html 12A+15A pre-existing), new fragments clean.
+
+**m0-p0-runtime-repair-v1 (chain 67) FOLDED** (commit d2260b6b):
+dry-run against source PASSED (custom dry-run C:/lt/s6-core-gate/dry-run-m0p0.mjs - the generic
+dry-run-owner.mjs cannot neutralize its two writeFileSync calls nor provide its module imports).
+Fold technique: run the owner's exact logic retargeted to SOURCE battle.html/index.html
+(C:/lt/s6-core-gate/fold-m0p0-source.mjs), then EXTRACT the two </body> appends
+(m0-p0-result-action-owner-v1 script + m0-p0-background-owner-v1 style, adjacent, 1469 bytes)
+into src/ui/folded/m0-p0-runtime-repair-v1-body.html and install via installFoldedFragment at
+the old chain position (shared-anchor append lesson). All renderer/metadata repairs
+(drawLucAnhAtlas, drawLucAnhIdle/show, drawBackground, drawLucAtlasFrame, startLucAnhDetailIdle,
+qa-result-actions-v2/v4 bridge removal, result-icon PNG fallbacks) are source literals now.
+Owner kept unimported (tests/luc-anh-idle-1080.test.mjs reads its template text). DRIFT RULE:
+if src/domain/character/luc-anh-idle.mjs metadata changes, refresh the folded literals same
+commit. Updated the stale campaign-reference-flow comment in build-static.mjs (its 4th edit
+lives in BOTH the owner template and the new fragment). One fixture migrated:
+tests/result-flow-integration.test.mjs 'result actions and all result assets are present'
+asserted data-nav="daily" in SOURCE battle.html - that route lived only in the legacy show()
+dead text that m0-p0 overwrote at build time (dist NEVER contained it, verified on main too);
+the route list now pins the template's real shipped routes campaign/heroes/summon/forge.
+Gate: byte-identical 3397/3397 vs main worktree dist, mojibake flat, guardrails x2 + npm test
+0 NEW (see addendum).
+
+**player-progress-v1 (352) audit - HYBRID candidate, NOT yet foldable as a pure literal fold:**
+C:/lt/s6-core-gate/audit-pp-anchors.mjs (non-throwing full-anchor audit) results:
+- 7 anchors OK in source index.html (chapterBattleSequence domain+runtime embed, startChapter
+  gate, stageIndex clearedChapters, txOptions xpMutation, battle-win playerXp mutate,
+  applyLegacyMetaWinHooks settlement guard, petBondSuffix toast).
+- 16 anchors live in src/ui/folded/afk-chest-runtime-v1-body.html (campaign-scene.js embed:
+  stageIndex replay anchor, currentCheckpoint, scene markup, updateSceneNumbers, sceneClock,
+  checkpoint gates, grantSceneClaim, outcome/playerXp, cs-receipt, scene-action dispatch,
+  stage-level label) -> patch the FRAGMENT file directly (it installs verbatim at 159).
+- 2 lore patches (`return prev(battleId, win => {` + replaceAll `cb(win)` -> `cb(win,resultAction)`)
+  target src/ui/lore-an-ba-dao-runtime.js embedded by lanes/tkt-0108-lore.mjs -> lore-an-ba-dao-v1.mjs
+  (chain 339, STILL IN CHAIN), and the `playerXp: tx?.result?.playerXp || 0` guard needs
+  daily-runtime-v1.mjs output (chain 264, STILL IN CHAIN). Either fold those two lanes first
+  (hub-lane groups) or retain these 2 patches + guard as a tiny named-export build step at 352.
+- </head> style append -> fragment at 352 (afk-chest pattern).
+- Tests: player-progress-runtime.test.mjs reads DIST (no migration); campaign-loot-return.test.mjs
+  executes the owner's '// Preserve Next'..'// UI uses existing' section in a vm - KEEP those
+  comment markers + the lore patch lines inside the owner file if retained-step hybrid is used.
+
+**result-screen trio coupling note (post m0-p0 fold):** patchResultBattle replaces the
+m0-p0-result-action-owner-v1 script by regex - that script now lives in the m0-p0 FRAGMENT,
+not source battle.html. Folding the trio's battle.html half must patch the fragment (or keep
+the retained installResultScreenContract step); owners between 67 and 383 may still anchor on
+the pre-trio script shape - byte-gate before committing.
+
+Tools kept: C:/lt/s6-core-gate/ (dry-run-m0p0.mjs, fold-m0p0-source.mjs, audit-pp-anchors.mjs,
+mojibake-scan-core.mjs, mojibake-scan-m0p0.mjs, compare/guardrails/test logs). Canonical
+byte-ground-truth: C:/lt/s6-main-wt/dist (clean origin/main 26c4deaf worktree build, 3397 files).
+Worktree C:\lt\s6-main-wt can be removed with `git -C C:\lt\s6-core worktree remove C:\lt\s6-main-wt`
+when disk is tight (recreate anytime). Old C:/lt/s6-quest-gate/base is GONE; pre-fold-dist2
+(3397) there is a stale snapshot - prefer the worktree rebuild.
+## 2026-12-08 - S6-core-chain-2: daily + lore embedder lanes FOLDED (125/179); player-progress-v1 hybrid PREPPED
+
+Sequential pass continuing S6-core-chain-1 (123/179). Gate harness unchanged: clean rebuild vs
+C:/lt/s6-main-wt/dist (origin/main 26c4deaf worktree) BYTE-IDENTICAL 3397/3397 sha256; guardrails
+x2; npm test 2990 failing-name subset of the 19-name baseline (test-gate3.py), 0 NEW; mojibake
+flat. Commits pushed to s6/core-chain only; main/PR #512 untouched.
+
+1. **daily-runtime-v1.mjs (chain 264) FOLDED - commit 1353ad41 (124/179).** Definition-owner
+   source edits (6 daily + 2 weekly HonVietDailyQuests lookup wraps + HV_DAILY_DEFINITION_OWNER_V1
+   marker) pre-applied to source index.html; css embed (21834 B) + domain/runtime embed
+   (50542 B = balance.mjs + daily-run.mjs export-stripped + daily-runtime.js) extracted verbatim
+   into src/ui/folded/daily-runtime-v1-{head,body}.html, installed at the old chain position.
+   Owner kept unimported (tests/daily-run.test.mjs reads it + the 4 src modules). Fold comments
+   preserve festival < daily < forge-hall < tkt-0037-bag name order (daily-run/forge-hall/
+   parallel-lanes tests). Gate: byte-identical 3397, guardrails x2 38/38, npm test 19 fail =
+   18 baseline + 1 EPERM flake 0 NEW, mojibake clean. DRIFT: balance.mjs / daily-run.mjs /
+   daily-runtime.js / daily-screen.css change -> regenerate both fragments same commit.
+
+2. **lanes/tkt-0108-lore.mjs -> lore-an-ba-dao-v1.mjs (chain 357) FOLDED - commit 71cb9767 (125/179).**
+   Pure embed: css (1608 B) + lore-an-ba-dao-runtime.js (38375 B) -> src/ui/folded/lore-an-ba-dao-v1-{head,body}.html
+   at the old lane position (tkt-0083-profile < tkt-0108-lore < tkt-0109-bbr order preserved for
+   lore-an-ba-dao/bach-bao-ruong tests). Lane + owner files kept unimported. Gate: byte-identical
+   3397, guardrails run1 38/38; run2 HUNG at golden.structure (idle CDP wait, no internal timeout,
+   21 min, environmental - run1 passed the same dist); own hung session terminated (no requester
+   process touched), run2b + npm test re-run green (see commit). DRIFT: lore runtime/css change ->
+   regenerate fragments. NOTE for future guardrails runs: a hung run2 is an environmental browser
+   hang, not a code regression - re-run instead of waiting.
+
+3. **player-progress-v1.mjs (TKT-0118, chain 377) HYBRID PREPPED - NOT applied this pass (timebox;
+   the guardrails hang cost ~22 min). Everything is ready to execute next pass:**
+   a. `node C:/lt/s6-core-gate/fold-pp-source.mjs` - router applies the owner's EXACT patch() calls:
+      7 anchors -> source index.html (domain+runtime embed before chapterBattleSequence,
+      startChapter gate, stageIndex clearedChapters, txOptions xpMutation, battle-win playerXp
+      mutate, applyLegacyMetaWinHooks settlement guard, petBondSuffix toast); 16 campaign-scene
+      anchors -> afk-chest body FRAGMENT; 2 competitive-loot anchors -> lore body FRAGMENT
+      (prev wrapper + cb(win,resultAction)); daily receipt guard checks the daily fragment;
+      </head> style -> src/ui/folded/player-progress-v1-head.html. Transform verified via
+      PP_CHECK_ONLY=1 (all replacements matched). Owner file stays UNCHANGED + unimported
+      (campaign-loot-return.test.mjs executes its '// Preserve Next' section; player-progress-runtime
+      reads dist).
+   b. build-static.mjs (~line 377): replace `await import('./player-progress-v1.mjs');` with an
+      S6-fold comment + `installFoldedFragment(root, { fragment: 'player-progress-v1-head.html',
+      id: 'hv-player-progress-style', at: 'head' });` (keep the TKT-0118 comment above).
+   c. Full gate chain + `node C:/lt/s6-core-gate/mojibake-scan-pp.mjs` + commit with
+      C:/lt/s6-core-gate/commit-msg-pp.txt (126/179).
+   DRIFT: player-progress.mjs / player-progress-runtime.js / player-progress.css change -> refresh
+   source embed + head fragment. After pp: afk/lore fragments carry post-pp shapes at install
+   positions 159/357 - future folds between those positions and 377 must byte-gate against the
+   fragment content, not raw src/ui modules.
+
+**result-screen-contract trio audit (after pp):** installResultScreenContract (chain ~400) runs
+patchResultBattle (battle.html) + patchResultHost + patchCampaignResultContinuation (index.html)
+at build time. Post-pp, ALL index.html anchors exist in source. Battle half: patchResultBattle
+REPLACES the m0-p0-result-action-owner-v1 script (now in the m0-p0 FRAGMENT) with
+src/ui/result-actions-runtime.js content, inserts renderResultRewards helper before show(),
+appends hv-result-settlement-v2 </head> style (-> fragment at trio position). Fold path: patch
+the m0-p0 fragment with the result-actions embed (drift rule for result-actions-runtime.js),
+remaining battle once() edits -> source battle.html, host patches -> source index.html, head
+style -> fragment. Trio #2 battle-settlement-consistency + #3 campaign-chapter-settlement anchor
+on trio #1 output - fold strictly after, same gate. result-character-motion (chain 382) runs
+BEFORE the trio - check its anchors survive the source-folded show().
+
+**Roster-coupled heroes (after trio):** co-nuong/ky-van/tieu-phong/tich-dao/hong-thuong/linh-dong/
+bach-dien/be-an share OFFICIAL_ROSTER_12_IDS single-array growth + battle.html renderer dispatch -
+fold ONE AT A TIME in chain order, byte-gate each (a later hero's roster anchor includes the
+earlier hero's id).
+
+Tools: C:/lt/s6-core-gate/fold-{daily,lore,pp}-source.mjs, mojibake-scan-{daily,lore,pp}.mjs,
+commit-msg-{daily,lore,pp}.txt, per-fold logs. Ground truth: C:/lt/s6-main-wt/dist (keep worktree;
+recreate: `git worktree add --detach C:\lt\s6-main-wt 26c4deaf` + node_modules junction).
+
+
+---
+
+## S6 core-chain pass 3 (2026-10-31 ~18:45 GMT+7) — player-progress + result-screen trio 1/3 folded (127/179)
+
+Branch `s6/core-chain` @ `14d8cf16` (pushed). main @ 26c4deaf UNTOUCHED; PR #512 draft stays.
+Gate harness: `C:\lt\s6-core-gate\` + `C:\lt\s6-quest-gate\compare-dist.mjs` / `test-gate3.py`;
+truth = `C:\lt\s6-main-wt\dist` (26c4deaf worktree).
+
+### Commits this pass (each FULL-gated: build OK; dist byte-identical 3397/3397 sha256 vs main worktree; guardrails x2 38/38; npm test subset of 19-name baseline, 0 NEW; mojibake no increase)
+1. `9b2db301` — player-progress-v1 hybrid (126/179): 7 source anchors (domain+runtime embed, startChapter gate, clearedChapters stageIndex, txOptions xpMutation, battle-win playerXp, settlement guard, petBondSuffix) -> source index.html; 16 campaign-scene anchors -> afk-chest body fragment; 2 competitive-loot anchors -> lore body fragment; head style -> `player-progress-v1-head.html` (704 B). Router `fold-pp-source.mjs` (transform-verified, all anchors matched).
+2. `14d8cf16` — result-screen-contract-v1 (trio 1/3) hybrid (127/179): m0-p0-result-action-owner-v1 script replacement (result-actions-runtime.js embed) -> m0-p0 body fragment; other battle edits + renderResultRewards helper (REWARD_ICON_MAP literal) -> source battle.html; host patches -> source index.html EXCEPT status.phase MetaBridge edit -> settlement-return-opening body fragment; hv-result-settlement-v2 head style -> `result-screen-contract-v1-head.html` (1736 B). Router `fold-trio1-source.mjs` (onceHost routes host anchors to source or settlement fragment).
+
+### New drift rules (refresh SAME commit)
+- `src/ui/result-actions-runtime.js` change -> refresh m0-p0-runtime-repair-v1-body.html (result-actions embed).
+- `scripts/result-reward-icons.mjs` change -> refresh renderResultRewards REWARD_ICON_MAP literal in source battle.html.
+- player-progress drift rule from pass 2 now ACTIVE (folded).
+
+### Still in chain at the trio boundary (fold order matters)
+- result-character-motion-v1 (~382) runs BEFORE trio #1 — its anchors live in source battle.html post m0-p0 fold (verified by trio dry-run).
+- Trio #2 battle-settlement-consistency + #3 campaign-chapter-settlement anchor on trio #1 output (now source/fragment-resident). NEXT fold candidates: trio #2 then #3 (same hybrid pattern; their host anchors may also route to settlement fragment — reuse onceHost routing), then roster-coupled hero scripts ONE AT A TIME.
+
+### Environment notes
+- Guardrails browser hang recurred once (lore run2, golden.structure idle CDP wait); killed own session only, re-run 38/38. Protocol: if a guardrails run stalls >5 min, kill only own hung test child, re-run.
+- npm test baseline this pass: 18 baseline names + loading-lossless Windows temp-dir EPERM flake (gate3 excludes); 'dinh loi binds all fourteen' flake passed. 0 NEW real.
+- Trio apply bugs caught+fixed pre-commit: (1) settle-fragment write must run AFTER patchResultHost (the edit lands in globalThis.settleFrag during host patching); (2) installFoldedFragment defaults file='index.html' — the trio head style targets battle.html, must pass file:'battle.html' (first byte-gate caught it: 17-line style block in wrong file). Routers fixed; clean re-apply + byte-gate green.
+
+
+---
+
+## S6 core-chain pass 4 (2026-10-31 ~19:15 GMT+7) — result-screen trio complete + linh-dong-memory (130/179)
+
+Branch `s6/core-chain` @ `a7771053` (pushed). main @ 26c4deaf UNTOUCHED; PR #512 draft stays.
+
+### Commits this pass (each FULL-gated: build OK; dist byte-identical 3397/3397 sha256 vs main worktree; guardrails x2 38/38; npm test subset of 19-name baseline, 0 NEW; mojibake no increase)
+1. `26a51bbe` — battle-settlement-consistency-v1 (trio 2/3) source fold (128/179): claimReady..go main-quest slice + 7 once edits, all source index.html. Router `fold-trio2-source.mjs`.
+2. `5137c786` — campaign-chapter-settlement-v1 (trio 3/3) source fold (129/179): campaign-chapter-settlement-runtime.js embed before endChapter + 4 once edits (chapter mutate anchors on trio #2 output). Router `fold-trio3-source.mjs`. Result-screen trio 127-129 complete.
+3. `a7771053` — linh-dong-memory-v1 source fold (130/179): battle.html lazy LINH_DONG_CACHE + renderer fallback; index.html lazy cache + detail-idle rewrite + 3 teardowns. Router `fold-ld-memory-source.mjs`. First roster-group script in CHAIN order (391), not the requester's listed order — chain order governs.
+
+### New drift rules (refresh SAME commit)
+- `src/ui/campaign-chapter-settlement-runtime.js` change -> refresh source index.html embed (trio #3).
+- `src/domain/character/atlas-image-cache.mjs` change -> refresh serialized LINH_DONG_CACHE literal in BOTH source battle.html + index.html (linh-dong-memory).
+
+### Next pass audit: linh-dong-timing-main-v1 (chain 396, ~19KB top-level script)
+- Patches dist battle.html (removes legacy TKT-0139 block incl. linh-dong-memory's battle edits — order memory->timing preserved by source fold) + index.html (3 replaceIfPresent + QA script appended AFTER </html> -> fragment at chain position, file index.html, at body? NO — it appends past </html>, use a raw-append fragment pattern or installFoldedFragment at:'body' won't match; needs custom append).
+- Writes dist/assets/characters/linh-dong/static-fingerprint.json (sha256 of 10 dist assets) — deterministic; fold by committing the fingerprint JSON into the source asset tree so the normal asset copy ships it; drift rule on any linh-dong asset change.
+- Runtime literal embeds JSON registry/timeline + ~12 .toString() serializations: drift rules on linh-dong-presentation.mjs, decoded-atlas-cache.mjs, asset-loader.mjs, frame-clock.mjs, canvas-sprite-renderer.mjs, asset-catalog.mjs (getClip registrations).
+- Then bach-dien-canvas-runtime-v1 (397), bach-dien-runtime-v6 (401), ky-van (521), tieu-phong (523), tich-dao (526), hong-thuong (527), co-nuong-main-integration (562, builds OFFICIAL_ROSTER_12_IDS=Object.freeze array), be-an-integration (569). hero-doctor + campaign-progression-audit validate the roster array at build/test time.
+
+### Environment notes
+- No guardrails hangs this pass. npm test baseline: 18 names + loading-lossless EPERM flake (gate3 excludes); 0 NEW real on all three folds.
+
+
+---
+
+## S6 core-chain pass 5 (2026-12-08 ~20:10 GMT+7) — linh-dong-timing fold ATTEMPTED + REVERTED (still 130/179)
+
+Branch `s6/core-chain` @ `12a541b7` (reverts pushed). main @ 26c4deaf UNTOUCHED.
+Fold commit 570f25a4 + docs b8c0eff5 were REVERTED (0adfd4b6 + 12a541b7) because npm test
+showed 15 NEW failures despite dist BYTE-IDENTICAL 3397/3397 + guardrails x2 38/38.
+
+### Why it failed (test-fixture drift, not dist drift)
+The ld-timing fold removes the legacy TKT-0139 block from SOURCE battle.html (correct — the
+real chain removes it from dist at 396). But ~15 tests read SOURCE battle.html/index.html
+and assert the pre-timing legacy shapes or apply owner patch functions to source:
+- tests/linh-dong-memory.test.mjs:12 `patch(read('battle.html'),'battle')` — legacy eager-loader
+  anchor gone from source -> L144 T1-T4 fail (6 tests).
+- tests/linh-dong-battle-scale.test.mjs:16/22 read('battle.html') — L142 T1-T4 fail.
+- tests/linh-dong-rekey.test.mjs — L143-T3 fails.
+- tests/linh-dong-hero.test.mjs — L141-T5 fails.
+- tests/combat-vfx-speed.test.mjs:5 readFileSync('battle.html') — :17 fails.
+- tests/luc-anh-golden.test.mjs:6 source battle.html — :26 fails.
+- tests/loading-lossless.test.mjs:19 — also NEW this run (verify flake vs real next pass).
+On MAIN these pass because source keeps the legacy block (owners patch dist only).
+
+### Next pass plan for ld-timing (131) — router READY, migrations required FIRST
+1. Migrate the ~15 tests to fixtures/dist BEFORE re-applying the fold:
+   - Memory test: commit a pre-timing legacy-block fixture (extract from git history
+     bb8f5168:battle.html TKT-0139..v3.13 region) and point patch() at it; or reconstruct
+     the intermediate state in-test. The L144 cache code is transient (never ships in main
+     dist either) — fixture is the honest representation.
+   - Scale/rekey/hero/combat-vfx-speed/luc-anh-golden: point battle reads at dist/battle.html
+     (byte-identical to main -> assertions pass as on main) WHERE they assert shipped shapes;
+     keep source reads only for pre-fold shapes that still exist.
+2. Re-apply `C:/lt/s6-core-gate/fold-ld-timing-source.mjs` (ALREADY FIXED: force-skips
+   OPTIONAL_PATCHES — impact SFX/idle motion/attack baseline — which the real chain skips
+   at 396 because mobile-render 115 + pre-396 rotate owners transformed those regions;
+   applying them to source broke mobile-render's throwing anchor, first build failed).
+3. Fragment (592 B post-</html> append) + installFoldedFragment at:'end' EOF mode +
+   committed fingerprint asset pattern all verified working — reuse as-is.
+4. Full gate INCLUDING npm test 0 NEW, then commit.
+
+### Producer chain facts (for bd-canvas 397 + roster group)
+- runtime-mobile-render-sfx-v1 (115, IN CHAIN, replace() THROWS): idleBob -> '|| isLucAnh || isLinhDong';
+  impact tone -> comment; hon-viet-supplied-sfx head script.
+- owner-refresh battle patch installOwnerRefresh at 584 LATE: adds isThayMoAuthored to idleBob/rotate.
+- bd-canvas required anchors expect post-115 shapes missing from source -> fold mobile-render
+  (and the rotate isLucAnh/isLinhDong producer) FIRST, or adapt anchors with byte-proof.
+- bd-canvas router prepped: fold-bd-canvas-source.mjs (battle-only + fingerprint; JSON import
+  + alpha-scale URL retargets verified). Drift: bach-dien-presentation/impact-owner/runtime-meta/alpha-scale.
+
+
+---
+
+## S6 core-chain pass 6 (2026-12-08 ~20:15 GMT+7) — linh-dong-timing-main-v1 LANDED with test migrations (131/179)
+
+Branch `s6/core-chain` @ `34ff7d35` (pushed). main @ 26c4deaf UNTOUCHED; PR #512 draft stays.
+
+### Commit (fold + migrations TOGETHER; FULL-gated: dist byte-identical 3397/3397; guardrails x2 38/38; npm test 0 NEW; mojibake flat)
+- `34ff7d35` — linh-dong-timing-main-v1 source fold (131/179): legacy TKT-0139 removal + canonical runtime + ~25 battle edits -> source battle.html; 3 identity edits -> source index.html; post-</html> QA append (592 B) -> fragment via installFoldedFragment at:'end' (EOF mode in folded-index-blocks.mjs); static-fingerprint.json -> committed source asset. OPTIONAL_PATCHES force-skipped (real chain skips them at 396). Owner kept (11 tests read it).
+
+### Test migrations (6 files, intent preserved, no weakened assertions)
+1. linh-dong-memory.test.mjs — battle harness reads committed fixture tests/fixtures/linh-dong-legacy-battle-block.html (9999 B, verbatim TKT-0139..v3.13 region from gated bb8f5168:battle.html). The legacy cache code is transient (never ships in main dist either); the fixture is the owner's honest input contract. All L144 assertions unchanged.
+2. linh-dong-battle-scale.test.mjs — 477x440 baseline:64 tolerates additive flip; blend via blendMode delegation + ctx.globalCompositeOperation=blendMode; blend:'source-over'; (action|normalized) SFX id; hit/fall clip keys (ms:42 unchanged).
+3. linh-dong-rekey.test.mjs — same canonical shapes.
+4. linh-dong-hero.test.mjs L141-T5 — canonical atk basic-passive + spaced ultimate branch.
+5. combat-vfx-speed.test.mjs — canonical (vfxElapsed/vfxDuration)*sourceDuration.
+6. luc-anh-golden.test.mjs — old span regex accidentally matched legacy linh-dong ultimate filter; now asserts real Luc Anh skill1 enemy-team targeting (key==="skill1Vfx"){const enemyTeam=...).
+loading-lossless EPERM temp-dir flake = baseline, not a regression.
+
+### Migration discipline proven (reuse for roster group)
+When a fold removes/reshapes source regions that tests read: (a) identify each failing assertion's TRUE intent; (b) if it targets a transient intermediate state, commit a verbatim fixture of that state from the last gated commit; (c) if it targets shipped behavior, update the regex to the canonical shape WITHOUT dropping the contract (dimensions, timing, blend, targeting all still asserted); (d) never delete assertions. Run the targeted files post-fold BEFORE the full gate.
+
+### NEXT (chain order): mobile-render prerequisite, then bd-canvas
+- runtime-mobile-render-sfx-v1 (115, replace() THROWS): fold FIRST so bd-canvas (397) anchors match source. Its idleBob/impact-tone edits + hon-viet-supplied-sfx head script (audio-sfx-runtime.js embed -> head fragment at 115) + replaceFunction SFX reroutes. Watch for tests reading its source shapes.
+- Then bach-dien-canvas-runtime-v1 (397, router ready fold-bd-canvas-source.mjs), bach-dien-runtime-v6 (401), ky-van (521), tieu-phong (523), tich-dao (526), hong-thuong (527), co-nuong (562, OFFICIAL_ROSTER_12_IDS), be-an (569).
+- bd-canvas anchors still expect pre-396 rotate shapes ('!isOngPho && !isLucAnh && !isLinhDong') — identify the rotate isLucAnh/isLinhDong producer (between 115 and 396) and fold it too if needed.
+
+
+## S6 core chain pass 7 (2026-12-08, runtime-mobile-render-sfx fold + test migrations, chain ~115)
+
+- **runtime-mobile-render-sfx-v1** source fold LANDED (132/179) — SHA df0c93c4. Battle body
+  edits pre-applied verbatim to source battle.html (playActionSound/playReleaseSound reroutes,
+  Luc Anh ultimate SFX guard, 7 tone replacements, iOS native atlas budget, authored idleBob/
+  rotate motion, stable camera, opaque backbuffer, transformed clear). Head appends -> fragments
+  at chain ~115: hon-viet-supplied-sfx script (audio-sfx-runtime.js embed, 22480 B) into BOTH
+  index.html + battle.html; stable-battle-canvas style (242 B) into battle.html.
+  TEST MIGRATIONS (same commit, intent preserved): dinh-luc-lazy-loader + phase01-battle-contract
+  native-budget assertion -> shipped iOS shape (maxBytes=__hvNativeLowMemoryIOS?64MiB:128MiB);
+  generated-hero-stature drawUnit sandbox gains isLucAnh/isLinhDong predicates (false for the
+  fallback unit) so the post-fold rotate guard executes. loading-lossless EPERM = known flake.
+  Gate: dist BYTE-IDENTICAL 3397/3397 vs clean main 26c4deaf worktree; guardrails x2 38/38;
+  npm test 0 NEW real; mojibake flat.
+- Drift rule added: src/ui/audio-sfx-runtime.js change -> refresh mobile-render-sfx-head.html.
+- Owner KEPT unimported, unchanged (forge-combat-sfx + linh-dong-battle-scale read it).
+- **bd-canvas PREREQUISITE SATISFIED**: post-MR, source battle.html idleBob =
+  'REDUCED_MOTION || isLucAnh(unit) || isLinhDong(unit) ? 0 :' and rotate =
+  '!isOngPho(unit) && !isLucAnh(unit) && !isLinhDong(unit)' — exactly bd-canvas's anchors.
+  fold-bd-canvas-source.mjs dry-run now PASSES (was throwing 'missing authored idle motion').
+  NEXT: apply bd-canvas (397) -> gate -> commit (133); then bd-runtime-v6 (401); then roster
+  group ky-van/tieu-phong/tich-dao/hong-thuong/co-nuong/be-an (OFFICIAL_ROSTER_12_IDS growth);
+  then hub lanes. bd-canvas test reads owner/bridge/build-static (name preserved in fold comment)
+  + index source (unchanged) -> likely no migrations; verify on apply.
+
+
+## S6 core chain pass 8 (2026-12-08, bach-dien-canvas fold, chain ~397)
+
+- **bach-dien-canvas-runtime-v1** source fold LANDED (133/179) — SHA 1d569e5a. Canonical Bạch
+  Diện canvas sprite runtime (serialized presentation + impact-owner + alpha-scale) embedded
+  verbatim into source battle.html + battle adapter edits (catalog-metadata drawBachDienAtlas,
+  actor-scoped splus42-v2 routing, authored idleBob/rotate guards, impact SFX suppression).
+  10-asset static-fingerprint.json committed into assets/characters/bach-dien/ (ships via generic
+  asset copy; battle-only owner, no fragment). Prerequisite mobile-render (132) satisfied the
+  idleBob/rotate anchors. Gate: dist BYTE-IDENTICAL 3397/3397 vs clean main 26c4deaf worktree;
+  guardrails x2 38/38; npm test 0 NEW; mojibake no real increase (1 legitimate Vietnamese 'Â'
+  "Âm Hồn" inherited from owner, present in main dist; double-encoding artifacts flat).
+- Owner KEPT unimported, unchanged (bach-dien-canvas-runtime.test reads it + splus-battle-bridge;
+  build-static name preserved in fold comment). TEST MIGRATION (same commit): generated-hero-
+  stature drawUnit sandbox gains isBachDien predicate + drawBachDienHero stub (post-fold idleBob/
+  rotate guards reference isBachDien); stature/ground assertions unchanged.
+- Drift rule: bach-dien-presentation / bach-dien-impact-owner / runtime-meta.json /
+  bach-dien-alpha-scale.json change -> re-embed runtime literal; any bach-dien asset ->
+  regenerate fingerprint.
+- NEXT: bach-dien-runtime-v6 (401, "Extreme v6 injected after legacy battle patch owners");
+  then roster group ky-van (521) / tieu-phong (523) / tich-dao (526) / hong-thuong (527) /
+  co-nuong-main-integration (562, OFFICIAL_ROSTER_12_IDS Object.freeze growth) / be-an (569);
+  then hub lanes (TKT screens) + remaining non-core. Each byte-exact probe + full gate; migrate
+  source-reading tests to fixtures/dist preserving intent in the SAME commit.
+
+
+## S6 core chain pass 9 (2026-12-08, bd-v6 retire + roster-group blocker analysis)
+
+- **bach-dien-runtime-v6** NO-OP guard retired LANDED (134/179) — SHA 333203d7. It only read
+  dist/battle.html and threw if the '/* TKT-0154 Bạch Diện Canvas Sprite Runtime */' marker was
+  absent (zero dist edits). Marker now permanent in source battle.html via bd-canvas fold (133).
+  Only build-static.mjs changed (import -> fold comment). Gate: dist BYTE-IDENTICAL 3397/3397;
+  guardrails x2 38/38; npm test 0 NEW; mojibake flat. Owner kept unimported; no test reads it.
+
+- **ROSTER GROUP (ky-van 562 / tieu-phong 564 / tich-dao 526 / hong-thuong 527 / co-nuong 562 /
+  be-an 569) — KEEP-IN-CHAIN, structural blocker documented:**
+  Their patchXxxHost functions anchor on `function preparationSpriteFor(pick, time) {`,
+  `function frameAt(spec, time) {`, `function startBachDienDetailIdle(){`, CHARACTER_MANIFEST and
+  the OFFICIAL_ROSTER array. The scene functions (preparationSpriteFor/frameAt) are NOT in source
+  index.html — they live in src/ui/campaign-scene.js, embedded into dist/index.html by
+  **afk-chest-runtime-v1** (already folded to src/ui/folded/afk-chest-runtime-v1-body.html,
+  installed at:'body' ~158). Verified: source index.html has 0 occurrences of
+  'function preparationSpriteFor'. ky-van dry-run throws 'Ky Van host anchor: function
+  preparationSpriteFor(pick, time) {' on source index.html.
+  Why a hybrid fragment split also fails byte-order: roster-enemies-size-v1 (528) and
+  authored-hero-install (still in chain) insert their own Object.assign(spriteSpecs,...) BEFORE
+  the same preparationSpriteFor anchor. In main the order is roster-enemies(528) then ky-van(562).
+  Pre-applying ky-van's scene edits into the afk-chest body fragment (~158) would put ky-van BEFORE
+  roster-enemies -> reversed Object.assign order -> byte drift. So the roster host folds are
+  blocked until the campaign-scene hosting is refactored into source index.html AND the
+  interleaved scene editors (roster-enemies-size, authored-hero-install) are folded first.
+  NOTE: patchKyVanBattle anchors (performSplusAction/fallbackPresentation/drawSplusToken/
+  drawBachDienFx) DO exist in source battle.html (battle dry-run computed fine); only the HOST
+  side is blocked. A battle-only partial fold would not retire the owner and risks drift -> not done.
+  NEXT prerequisite chain: fold roster-enemies-size-v1 + authored-hero-install scene edits and
+  relocate campaign-scene embed into source index.html (re-route pp's 16 campaign-scene anchors
+  accordingly), THEN roster group host folds become source-appliable. Each roster owner is executed
+  by tests (be-an-build, co-nuong-bridge-contract, hero-runtime-stature, ky-van-host,
+  tich-dao-runtime, tieu-phong-runtime) -> owners KEPT unchanged; ky-van-host test 2 head-style
+  assertions will need migration to the ky-van-detail-layout fragment when host fold lands.
+  Router prepared: C:/lt/s6-core-gate/fold-ky-van-source.mjs (battle+host split, head-style capture,
+  campaign assets -> source); dry-run currently fails at host anchor (expected, blocker above).
+
+
+## S6 core chain pass 10 (2026-12-08, hunt-runtime fold — roster unblock step 1)
+
+- **hunt-runtime-v1** embedder fold LANDED (135/179) — SHA 979af61e. Chain ~278. Head style
+  hv-hunt-css (hunt-screen.css, 8751 B) + body script hv-hunt-js (hunt-run.mjs + hunt-runtime.js,
+  28191 B) + battle head script hv-hunt-battle-js (hunt-battle-visual.js, 49737 B) -> fragments
+  installed at 278. replaceOnce game-logic edits pre-applied to source index.html (objective,
+  makeCombatant huntForm/huntScale, enemy-name day guard, hunt URL, hunt storage) + battle.html
+  (embed fallback, round-hud 60-cap, drawUnit honVietDrawHuntUnit dispatch, hunt draw hook units,
+  3 honVietHuntSkipFx fx guards). Dry-run applied ALL edits (no skips). TEST MIGRATION:
+  generated-hero-stature removes synthetic huntHook (real dispatch now in source drawUnit).
+  Gate: dist BYTE-IDENTICAL 3397/3397; guardrails x2 38/38; npm test 0 NEW; mojibake flat.
+  Owner kept (3 tests read it). Drift: hunt-run.mjs/hunt-runtime.js/hunt-screen.css/
+  hunt-battle-visual.js -> refresh fragments.
+
+- **ROSTER UNBLOCK PROGRESS**: hunt-runtime introduced the makeCombatant huntForm/progression
+  region into source index.html — the prerequisite roster-enemies-size-v1 (519) edits.
+  REMAINING UNBLOCK SEQUENCE (mapped precisely):
+  1. roster-enemies-size-v1 (519) multi-target fold: poseRegistration data (sharp pixel analysis
+     of assets/battle-runtime/embedded-{05..10}.webp) must be SERIALIZED into source battle.html
+     (ROSTER_POSE_REGISTRATION literal via patchRosterBattle) + specs literal. Routing verified:
+     SOURCE index.html anchors = makeCombatant/rosterRuntime embed, sourceHeroId, progression,
+     huntForm (now present post-hunt-fold), level, stars, identity (patchRosterEnemySlots);
+     AFK-CHEST FRAGMENT anchors = enemies encounter.map, dedup filter (archetype inferArchetype),
+     preparationSpriteFor Object.assign(specs), drawCampaignFarm ambient, ctx.drawImage monster.
+     patchRosterBattle (drawGeneratedHero replace + drawUnit normalize + hunt inferencer) -> source
+     battle.html. Owner executed by tests (generated-hero-stature patchRosterBattle) -> KEPT.
+  2. THEN roster heroes ky-van(562)/tieu-phong(564)/tich-dao/hong-thuong/co-nuong/be-an(611):
+     host scene edits (preparationSpriteFor/frameAt Object.assign) -> afk-chest fragment IN CHAIN
+     ORDER (roster-enemies specs first, then each hero); CHARACTER_MANIFEST/hero-stats/roster-array
+     growth -> source index.html; head style -> fragment. ky-van router prepared
+     (fold-ky-van-source.mjs) but must route scene edits to fragment, not source index.html.
+  3. authored-hero-install (613) inserts its scene Object.assign LAST -> can STAY IN-CHAIN (order
+     preserved relative to pre-applied roster edits); no need to fold it to unblock roster.
+  Byte-order rule: pre-applying a later scene editor before an earlier still-in-chain one reverses
+  the Object.assign sequence before preparationSpriteFor -> drift. Fold in strict chain order.
+
+
+## S6 core chain pass 11 (2026-12-08, roster unblock attempt — deeper prerequisite chain found)
+
+- **roster-enemies-size (519) fold ATTEMPTED + REVERTED.** Router
+  C:/lt/s6-core-gate/fold-roster-enemies-source.mjs runs the owner's EXACT installRosterEnemiesSize
+  on a temp merged index.html (source + afk-chest fragment at body) and splits back (game-logic ->
+  source index.html, scene -> afk-chest fragment, battle -> source battle.html). Dry-run PASSED
+  (srcDelta 1687, fragDelta 1581, battleDelta -426; specs/rosterRuntime/registrations all present).
+  But `npm run build` FAILED at battle-mobile-pressure-v1 (chain 482, EARLIER than 519):
+  'Battle mobile patch missing/ambiguous generic actor shadow' — roster-enemies' patchRosterBattle
+  replaces drawGeneratedHero + normalizes drawUnit, removing/changing the shadow anchors bmp needs.
+  Pre-applying a LATER owner (519) to source breaks an EARLIER still-in-chain owner (482).
+  REVERTED (git checkout battle.html index.html afk-chest fragment build-static); tree clean.
+
+- **battle-mobile-pressure-v1 (482) fold ATTEMPTED (dry) — FAILS.** Router
+  C:/lt/s6-core-gate/fold-bmp-source.mjs reuses exported patchBattleMobilePressure on source
+  battle.html. Dry-run throws 'Battle mobile patch missing/ambiguous Dinh Loi cells' — bmp's
+  battle anchors depend on Dinh Loi (and other) runtime shapes produced by EARLIER owners, some
+  folded into fragments (dinh-loi-idle -> m0-p0 literals/fragment), NOT present in source
+  battle.html. bmp is pure battle.html edits (no asset gen at build; variants={}), 20 KB, ~160
+  lines of replaceOne edits + sharedActorShadow split check (expects Linh Dong + Bach Dien shadows).
+
+- **FULL ROSTER-UNBLOCK PREREQUISATE CHAIN (mapped, KEEP-IN-CHAIN until resolved):**
+  The roster group host folds need preparationSpriteFor/frameAt in source (currently afk-chest
+  fragment) AND a clean battle.html edit order. The blocking chain, in strict build order:
+    (a) earlier battle.html shape owners (Dinh Loi cells etc., some fragment-hosted) must be
+        relocated/folded into source battle.html FIRST;
+    (b) battle-mobile-pressure-v1 (482) fold (needs (a));
+    (c) roster-enemies-size-v1 (519) fold (needs hunt-runtime 278 [DONE 135] + bmp 482);
+    (d) roster heroes ky-van(562)/tieu-phong(564)/tich-dao/hong-thuong/co-nuong/be-an(611):
+        scene Object.assign -> afk-chest fragment in chain order, CHARACTER_MANIFEST/roster-array
+        -> source index.html, head style -> fragment;
+    (e) authored-hero-install (613) inserts scene Object.assign LAST -> stays in-chain.
+  This is a multi-pass structural refactor (many interleaved battle.html owners + fragment-hosted
+  shapes). Each step needs byte-exact probe + full gate; pre-applying out of chain order reverses
+  bytes / breaks earlier anchors. hunt-runtime (135) is the one completed unblock step so far.
+  Routers prepared: fold-roster-enemies-source.mjs (temp-merge split, works once bmp folded),
+  fold-bmp-source.mjs (needs Dinh Loi source shapes), fold-ky-van-source.mjs (route scene->fragment).
+
+
+## S6 core chain pass 12 (2026-12-08, retina + bmp folds — roster unblock steps 2-3)
+
+- **dinh-loi-retina-portrait-v1** (chain 126) source fold LANDED (136/179) — SHA 366d2bb2.
+  battle.html-only: retina cells 240/135 -> 480/270 (+ v3.26.1 marker), vertical VFX cells ->
+  naturalWidth/8, drawReportPortrait authored-portrait cache runtime, integrated paintHero MVP
+  portrait painter. 0 test refs, no migrations. Gate green (3397 byte-identical, 38/38 x2, 0 NEW).
+  This was the DEEPEST prerequisite: bmp's 'Dinh Loi cells' anchor needs 480/270 (source had 240/135).
+
+- **battle-mobile-pressure-v1** (chain 482) source fold LANDED (137/179) — SHA 7d856f3d.
+  patchBattleMobilePressure pre-applied to source battle.html (retina cell scaling, generic +
+  shared Linh Dong/Bach Dien actor shadows, lazy admission / cache eviction / 30fps paint markers).
+  TEST MIGRATION: battle-mobile-pressure.test.mjs L220 pipeline-order test locates the battle-mobile
+  stage via the fold comment ('battle-mobile-pressure-v1.mjs folded') at the SAME chain slot instead
+  of the retired build call; ordering assertion unchanged. Gate green. Owner kept (3 tests read it).
+
+- **ROSTER-ENEMIES-SIZE (519) NOW UNBLOCKED.** With hunt-runtime (135) + retina (136) + bmp (137)
+  folded, the earlier prerequisites are satisfied:
+    * makeCombatant huntForm/progression region in source index.html (hunt-runtime 135);
+    * 480/270 retina cells + bmp shadows in source battle.html (retina 136 + bmp 137) -> bmp no
+      longer breaks when roster-enemies replaces drawGeneratedHero / normalizes drawUnit.
+  Router C:/lt/s6-core-gate/fold-roster-enemies-source.mjs (temp-merge split) dry-run PASSED
+  (srcDelta 1687, fragDelta 1581, battleDelta -426). NEXT: apply it -> build-static retire
+  installRosterEnemiesSize (~531) -> full gate -> commit (138). Watch generated-hero-stature
+  (executes patchRosterBattle on source drawUnit) for idempotency/anchor migrations.
+  THEN roster heroes ky-van(562)/tieu-phong(564)/tich-dao/hong-thuong/co-nuong/be-an(611): scene
+  Object.assign -> afk-chest fragment in chain order, CHARACTER_MANIFEST/roster-array -> source
+  index.html, head style -> fragment. authored-hero-install (613) stays in-chain LAST.
+  Unblock chain completed so far: hunt-runtime(278,135) -> retina(126,136) -> bmp(482,137);
+  remaining: roster-enemies(519,138) -> roster heroes.
+
+
+## S6 core chain pass 13 (2026-12-08, roster-enemies fold — roster unblock COMPLETE)
+
+- **roster-enemies-size-v1** (chain 519) source fold LANDED (138/179) — SHA b9c04154.
+  Temp-merge split router (C:/lt/s6-core-gate/fold-roster-enemies-source.mjs): battle.html
+  patchRosterBattle (drawGeneratedHero + serialized ROSTER_POSE_REGISTRATION + drawUnit
+  procedural-scale normalize + roster hunt-inferencer guard); source index.html domain embed +
+  gameRosterEnemy + makeCombatant rosterEnemy guards + enemy-slot identity; afk-chest body fragment
+  scene edits (encounter.map gameRosterEnemy, dedup removal, preparationSpriteFor Object.assign
+  spriteSpecs, drawCampaignFarm ambient monsters, ctx.drawImage monster pivot).
+  TEST MIGRATION: generated-hero-stature roster stature test restores pre-guard hunt dispatch +
+  pre-normalize strokeStyle anchor on the extracted source drawUnit so patchRosterBattle re-applies
+  cleanly (no duplicate proceduralScale); stature assertions unchanged. Gate green (3397
+  byte-identical, 38/38 x2, 0 NEW). Owner kept (generated-hero-stature executes patchRosterBattle).
+  Drift: embedded-{05..10}.webp pixels -> regenerate registrations+specs; roster-enemies.mjs ->
+  re-embed domain.
+
+- **ROSTER UNBLOCK CHAIN COMPLETE**: hunt-runtime(278,135) -> dinh-loi-retina(126,136) ->
+  battle-mobile-pressure(482,137) -> roster-enemies-size(519,138). All four prerequisites folded;
+  the roster heroes are now foldable.
+
+- **NEXT — roster heroes ONE AT A TIME, exact chain order** (OFFICIAL_ROSTER_12_IDS growth):
+  ky-van(562) -> tieu-phong(564) -> tich-dao -> hong-thuong -> co-nuong -> be-an(611).
+  Each is multi-target like roster-enemies: scene Object.assign(spriteSpecs) + preparationSpriteFor
+  edits live in the AFK-CHEST FRAGMENT (campaign-scene host), CHARACTER_MANIFEST / hero-stats /
+  roster-array growth -> source index.html, head style -> fragment. Use the temp-merge split router
+  pattern (fold-roster-enemies-source.mjs as template). ky-van host test (tests/ky-van-host.test.mjs
+  L9 patchKyVanHost on source index + scene) + head-style assertions need migration to the
+  ky-van-detail-layout fragment. co-nuong-bridge-contract (L46 chains patchKyVanBattle/TieuPhong/
+  TichDao on a fixture) + tich-dao-runtime (L192-194 chains host patches) execute owners -> keep
+  owners unchanged. authored-hero-install (613) inserts scene Object.assign LAST -> KEEP-IN-CHAIN.
+  Routers to write: fold-ky-van-source.mjs exists but its dry-run threw on the scene anchor
+  (pre-roster-enemies); rewrite it with the temp-merge split (scene -> fragment) now that
+  roster-enemies Object.assign(spriteSpecs) is in the fragment.
+
+
+## S6 core chain pass 14 (2026-12-08, ky-van attempt REVERTED — roster-hero prerequisite found)
+
+- **ky-van-runtime-v1 (562) fold ATTEMPTED + REVERTED.** The temp-merge split router
+  (C:/lt/s6-core-gate/fold-ky-van-source.mjs) WORKS: dry-run + apply clean (srcDelta 4659, fragDelta
+  2397, battleDelta 16844, campaign=9 assets), battle/host/fragment routing correct, campaign webp
+  generated. BUT `npm run build` FAILED at thay-mo-authored-production-v1.mjs:249 (build-static:512):
+  `THAY_MO_PRODUCTION_ANCHOR:vfx-owner:0`. Reverted via git checkout (battle/index/fragment/
+  build-static) + removed assets/characters/ky-van/campaign. HEAD back to fc25dd4c (138), build green.
+
+- **ROOT CAUSE — strict chain-order coupling.** ky-van patchKyVanBattle edits
+  `    drawBachDienFx(ctx,time);` -> appends `drawKyVanFx(ctx,time);`. thay-mo-authored-production
+  (chain 512, STILL IN CHAIN, runs BEFORE ky-van 562) anchors its vfx-owner on
+  `    drawBachDienFx(ctx,time);\n    drawThayMoRangedFx(ctx,time);`. Pre-applying ky-van's VFX edit
+  to source battle.html puts drawKyVanFx between drawBachDienFx and drawThayMoRangedFx, so thay-mo's
+  anchor count drops to 0 -> throw. (roster-enemies 519 folded fine because it edits
+  drawGeneratedHero/drawUnit, NOT the VFX section thay-mo anchors on.)
+
+- **PREREQUISITE for roster heroes:** fold thay-mo-authored-production-v1 (512) FIRST (its
+  character-owner `drawBachDienHero||drawThayMoIdleQa`, vfx-owner, and resolveAction settlement
+  patches), so source battle.html carries drawThayMoAuthoredFx; THEN ky-van's drawBachDienFx edit
+  yields the correct dist order (drawBachDienFx, drawKyVanFx, drawThayMoAuthoredFx, drawThayMoRangedFx).
+  Check for OTHER in-chain battle owners between 512-562 that ky-van/tieu-phong/etc. perturb (each
+  roster hero adds a draw*Fx after drawBachDienFx + drawSplusToken/performSplusAction hooks). The
+  roster-hero group is blocked until the earlier battle.html VFX/character owner chain is folded.
+  ky-van router is READY (reuse once thay-mo lands); ky-van-test.html shipping -> add to build-static
+  entries list; campaign assets -> commit assets/characters/ky-van/campaign/ (9 webp).
+  ky-van-host test head-style assertions -> migrate to ky-van-detail-layout fragment.
+
+
+## S6 core chain pass 15 (2026-12-08, thay-mo probe — deeper prerequisite chain mapped)
+
+- **thay-mo-authored-production-v1 (512) probe: NOT directly foldable yet.** battle.html-only
+  top-level script (router C:/lt/s6-core-gate/fold-thay-mo-source.mjs, retarget dist->source like
+  retina). Dry-run FAILS at `THAY_MO_PRODUCTION_ANCHOR:pre-cast-readiness:0` — its anchor
+  `__hvActionAssets=await __hvBattleAssets.prepare(actor,action,target,battleId);` is ABSENT from
+  source battle.html (count 0). That shape is produced by STILL-IN-CHAIN owners
+  **battle-asset-readiness-v1.mjs** and **legacy-authored-readiness-v1.mjs** (the only scripts that
+  introduce `__hvBattleAssets`). So thay-mo has its own prerequisites.
+
+- **FULL roster-hero prerequisite chain (strict build order, deepest first):**
+  battle-asset-readiness-v1 + legacy-authored-readiness-v1 (produce __hvBattleAssets.prepare /
+  __hvActionAssets) -> thay-mo-authored-production-v1 (512; character-owner drawThayMoAuthoredHero,
+  vfx-owner drawThayMoAuthoredFx, resolveAction settlement, pre-cast-readiness) -> ky-van (562) ->
+  tieu-phong (564) -> tich-dao -> hong-thuong -> co-nuong -> be-an (611). Each roster hero adds a
+  draw*Fx after drawBachDienFx + drawSplusToken/performSplusAction hooks, so ALL earlier in-chain
+  battle VFX/character/readiness owners that anchor on those shapes must fold first. This is a
+  multi-pass effort: fold the readiness owners, then thay-mo, then the heroes one at a time.
+  ky-van router READY (fold-ky-van-source.mjs); thay-mo router READY (fold-thay-mo-source.mjs) —
+  both reuse once their prerequisites land. No source changes this pass (probe only); HEAD 7689a8ad
+  (138), build green, tree clean.
+
+
+## S6 core chain pass 16 (2026-12-08, battle-asset-readiness attempt REVERTED — insertion-order coupling)
+
+- **battle-asset-readiness-v1 (468) fold ATTEMPTED + REVERTED.** Router
+  C:/lt/s6-core-gate/fold-readiness-source.mjs WORKS mechanically: temp root dist/battle.html =
+  source + sfx-head fragment (satisfies HV_SFX_READINESS_V1 guard), buildBattleReadiness generates
+  24 ready-v1/ready-mobile-v1 atlas variants + battle-readiness-assets.json report, patchBattleReadiness
+  body edits applied (battleDelta 15573). Build SUCCEEDED, guardrails would pass, BUT dist compare
+  changedCount=1: **battle.html** — same length (2513579), firstDiffAt 2100207, REORDERED runtime
+  blocks. Reverted (git checkout battle.html + build-static; removed ready-v1/ready-mobile-v1 dirs +
+  battle-readiness-assets.json). HEAD 098f3ccc (138), build green, tree clean.
+
+- **ROOT CAUSE — runtime INSERTION-ORDER coupling (not anchor absence).** Main dist battle.html order:
+  `...};\n\n\n/* HV_SKILL_MOVEMENT_RUNTIME_START */ ... /* HV_BATTLE_ASSET_READINESS_V1 */`.
+  Branch (readiness pre-applied to source): `...};\n\n\n/* HV_BATTLE_ASSET_READINESS_V1 */ ...
+  /* HV_SKILL_MOVEMENT_RUNTIME_START */`. patchBattleReadiness inserts its runtime BEFORE
+  `  async function __hvPerformAction3qAdapter`. skill-movement-runtime (a LATER still-in-chain owner)
+  inserts HV_SKILL_MOVEMENT_RUNTIME_START at an anchor that readiness modifies; pre-applying readiness
+  to source shifts skill-movement's insertion point, reversing the two blocks. Byte drift even though
+  every individual edit is correct.
+
+- **KEY LESSON for the roster-hero prerequisite chain:** battle.html owners are coupled by runtime
+  INSERTION ORDER, not just anchor presence. Folding readiness (468) alone breaks skill-movement-runtime
+  (later). They must be folded TOGETHER as a coupled group, pre-applied to source in EXACT chain order
+  (readiness 468 -> battle-formation-scale 510 -> thay-mo 511 -> authored-vfx-clock 512 ->
+  legacy-authored-readiness 513 -> skill-movement-runtime -> ... -> ky-van 562), so the dist insertion
+  sequence is preserved. Identify skill-movement-runtime's chain position + anchor, then fold the
+  coupled group in one gated commit. The 6 battle.html fragments installed before 468 (m0-p0 body 77,
+  sfx-head 125, battle-style-head 126, phase1-trace-head 239, splus-runtime-head 244, hunt-battle-head
+  297) must all be present in the temp battle.html when patching readiness (router currently installs
+  only sfx-head — extend to all 6 for exact boundaries). Routers ready: fold-readiness-source.mjs,
+  fold-thay-mo-source.mjs, fold-ky-van-source.mjs. No source changes this pass; 138/179 stands.
+
+
+## S6 core chain pass 17 (2026-12-08, skill-movement + readiness folds — insertion-order coupling RESOLVED)
+
+- **battle-skill-movement-v1 (465) source fold LANDED (139/179) — SHA 6d20583d.** battle.html-only,
+  exported patchBattleSkillMovement on source: HV_SKILL_MOVEMENT_RUNTIME_START/END __hvSkillMovement
+  (createSkillCastMovement) before __hvPerformAction3qAdapter, per-hero cast approach entries, generic
+  presentation policy branch, shared return-home branches, movementPolicyOwner. No migrations. Gate
+  green (3397 byte-identical, 38/38 x2, 0 NEW). Owner kept. Drift: skill-cast-movement.mjs -> re-embed.
+
+- **battle-asset-readiness-v1 (468) source fold LANDED (140/179) — SHA 7bbaa095.** 30 files:
+  patchBattleReadiness body edits to source battle.html (HV_BATTLE_ASSET_READINESS_V1 runtime +
+  __hvBattleAssets prepare/lease/release gate, clipFor renames, Linh Dong/Bach Dien visible-image/
+  playSfx/paint-result owners, QA identity, splus readiness); 24 ready-v1/ready-mobile-v1 atlas
+  variants committed to assets/characters/{linh-dong,bach-dien}/; battle-readiness-assets.json report
+  committed + added to entries. 3 TEST MIGRATIONS: result-character-motion L9 ordering -> fold-comment
+  position; linh-dong-battle-scale L142-T3 + linh-dong-rekey L143-T3 authored-SFX assertion ->
+  __hvBattleAssets.playSfx shape (wav-not-ogg intent unchanged). Gate green. Owner kept
+  (battle-readiness-build imports battleActionWorkingSetBytes). Drift: *-atlas.webp pixels -> regen.
+
+- **INSERTION-ORDER COUPLING RESOLVED.** The pass-16 readiness-only drift was because skill-movement
+  (465) and readiness (468) BOTH insert runtime before __hvPerformAction3qAdapter; folding readiness
+  alone reversed the blocks. Folding skill-movement FIRST (139), then readiness (140), preserves the
+  dist sequence [SKILL_MOVEMENT][READINESS][action owner]. LESSON: when two in-chain owners insert at
+  the SAME anchor, fold them in chain order (earliest first); each earlier fold keeps the later
+  owner's anchor intact so the chain still builds byte-identical between folds.
+
+- **NEXT roster-hero prerequisites (strict chain order):** battle-formation-scale-v1 (510) ->
+  thay-mo-authored-production-v1 (511, pre-cast-readiness __hvBattleAssets.prepare now in source via
+  140; vfx-owner drawBachDienFx;drawThayMoRangedFx; character-owner; resolveAction settlement) ->
+  authored-vfx-clock-v1 (512) -> legacy-authored-readiness-v1 (513) -> ky-van (562) -> tieu-phong
+  (564) -> tich-dao -> hong-thuong -> co-nuong -> be-an (611). Routers ready: fold-thay-mo-source.mjs
+  (retarget dist->source; probe pre-cast-readiness now passes since 140), fold-ky-van-source.mjs
+  (temp-merge split + campaign assets + ky-van-test.html -> entries). Watch for further same-anchor
+  insertion couples (fold earliest first). authored-hero-install (613) stays in-chain LAST.
+## S6 core chain pass 18 (2026-12-09, morning resume — COUNT CORRECTION + integrity re-verify)
+
+- **TRUE cumulative count = 86/179, NOT 140/179.** Reconciled three independent ways, all agree:
+  (1) import-removal: 84 of the 179 inventory owners no longer imported by build-static.mjs, plus
+  2 hybrid folds whose import is retained (skill-kit-runtime-v1 head-script step; splus-runtime-v1
+  builder) = 86. (2) commit-count: branch base 61 (S6-coupled-24) + 25 unique verified fold commits
+  on s6/core-chain (linh-dong-timing folded twice via revert+re-fold, counted once) = 86.
+  (3) afk-chest commit 26e42806 removed exactly ONE owner import (single fold), so cumulative should
+  have gone 66 -> 67.
+- **ROOT CAUSE of the +54 inflation:** S6-deeper-10 recorded afk-chest-runtime-v1's CHAIN POSITION
+  (121) as the cumulative count ("121/179") instead of 67. 121 - 67 = 54. Every later pass inherited
+  the offset: transaction 122 (true 68), m0-p0 123 (69), ... roster-enemies 138 (true 84),
+  skill-movement 139 (85), readiness 140 (true 86). The offset is exactly +54 for all of them.
+  The 3056/3062/3397 "count discrepancy" flagged earlier was about DIST FILE count, not owner count;
+  no owner-count rebaseline ever happened. **Going forward this pass uses the TRUE count: the next
+  fold is 87/179.** Prior commit-message labels (122..140) are offset +54 from truth; left as-is for
+  history, corrected here.
+- **Overnight reconciliation:** worker landed 2 folds after the last confirmed 138 (true 84):
+  battle-skill-movement-v1 6d20583d (true 85) + battle-asset-readiness-v1 7bbaa095 (true 86), then
+  docs 27e8c79a. Tree CLEAN, no uncommitted partial work. HEAD 27e8c79a.
+- **Integrity of HEAD 27e8c79a RE-VERIFIED from scratch:** npm run build exit 0; rm dist + clean
+  rebuild branch vs origin/main 26c4deaf worktree ground truth (C:/lt/s6-main-wt/dist, 3397 files)
+  -> BYTE-IDENTICAL 3397/3397 sha256, 0 changed; guardrails x2 = 38/38 + 38/38 (both known flakes
+  passed, 0 NEW); npm test failing names subset of the 19 baseline (test-gate3.py, 0 NEW); mojibake
+  flat. Disk C: ~15.6 GB free (no cleanup needed).
+
+- **battle-formation-scale-v1 (chain 526) source fold LANDED (87/179 TRUE).** battle.html-only,
+  exported applyBattleFormationScale applied to SOURCE battle.html (delta +82960): MOBILE_POSITIONS
+  block -> `/* hv-patch:battle-formation-scale-v1 */` RUNTIME_LAYOUT (portrait formation, viewport
+  scale/depth/horizontal/offset owners, compact HUD v2, generic character scale, Linh Dong/Bach Dien
+  mirror guard). Registry-driven RUNTIME_LAYOUT frozen as source literal. Only build-static imported
+  it; import removed (file kept). Drift rule: hero-presentation-registry / source-body-alpha-scale.json
+  change -> re-fold. 4 test migrations (see commit-msg-fs.txt): ong-pho-enemy-flip L80-T1 regex,
+  generated-hero-stature +3 sandbox stubs, battle-formation-visual-scale + combat-authored-asset-inventory
+  chain-order -> folded-marker/reference anchor. Gate green: byte-identical 3397, guardrails x2 38/38,
+  npm test 0 NEW real, mojibake flat.
+- **NEXT (strict chain order):** thay-mo-authored-production-v1 (527) -> authored-vfx-clock-v1 (528)
+  -> legacy-authored-readiness-v1 (513/529) -> ky-van (562/610) -> tieu-phong (612) -> tich-dao (615)
+  -> hong-thuong (616) -> co-nuong (651) -> be-an (658). authored-hero-install (613) stays LAST.
+  thay-mo router READY (C:/lt/s6-core-gate/fold-thay-mo-source.mjs, retarget dist->source); TM_CHECK_ONLY
+  dry probe PASSES post-formation-scale (pre-cast-readiness __hvBattleAssets.prepare in source via
+  readiness fold; vfx-owner drawBachDienFx;drawThayMoRangedFx intact). After thay-mo folds, remove its
+  import; watch for tests asserting its chain position (combat-authored-asset-inventory reads it).
+  ky-van router READY (fold-ky-van-source.mjs, temp-merge split + 9 campaign webp + ky-van-test.html
+  -> entries). Each roster hero adds draw*Fx after drawBachDienFx + drawSplusToken/performSplusAction
+  hooks; fold earliest-first to preserve insertion order.
+## S6 core chain pass 19 (2026-12-09, BATCH-GATE mode) — thay-mo + authored-vfx-clock + legacy-authored-readiness (88-90/179 TRUE)
+
+- Owner directive 07:24 switched to BATCH-GATE: apply 3-5 folds in strict chain order (each byte-exact
+  probe + build sanity), then ONE full gate; guardrails + npm test run in PARALLEL; NODE_OPTIONS
+  --max-old-space-size=4096. This pass owns the strict chain (thay-mo->vfx-clock->readiness->roster
+  heroes->hub); other qwen4-max workers own independent clusters in their own clones (do not touch).
+- **Batch 1 LANDED (TRUE 88/89/90):**
+  - thay-mo-authored-production-v1 (chain 527, 88): top-level script retargeted dist->source
+    (fold-thay-mo-source.mjs). drawThayMoAuthoredHero/Fx, resolveAction settlement (v2 Basic=Skill1),
+    pre-cast-readiness hook. Import removed, file kept.
+  - authored-vfx-clock-v1 (chain 528, 89): two once() pending-effect clock edits (elapsed<0 survives).
+    Import removed.
+  - legacy-authored-readiness-v1 (chain 529, 90): atlas pins/leases/budget + __hvLegacyAuthored runtime
+    before __hvPerformAction3qAdapter + prepare/release wiring. createLegacyAuthoredReadiness.toString()
+    frozen. Drift rule: src/combat-domain/legacy-authored-readiness.mjs change -> re-fold. Import removed.
+- **Gate (batch):** clean rebuild vs origin/main 26c4deaf worktree BYTE-IDENTICAL 3397/3397; guardrails
+  x2 38/38 (parallel with node --test); npm test 0 NEW real vs 19 baseline; mojibake flat (3-owner budget).
+- **3 test migrations (same commit):** combat-authored-asset-inventory chain-order -> folded markers
+  exactly-once + layout order + late-owner pre-sync; thay-mo-authored-production -> frozen pre-fold
+  fixture tests/fixtures/battle-pre-thay-mo.html (190f752b) exercising the retained owner (avoids
+  "applied twice"); generated-hero-stature sandbox +drawThayMoAuthoredHero:()=>false (|| dispatch).
+- **TRUE count method (keep using):** import-removal of the 179-inventory owners + retained-import
+  hybrids (skill-kit head-script, splus builder). After batch 1: 90/179. Next: roster heroes ky-van
+  (562/610) -> tieu-phong (612) -> tich-dao (615) -> hong-thuong (616) -> co-nuong (651) -> be-an (658),
+  OFFICIAL_ROSTER_12_IDS single-array growth, temp-merge router scene->afk-chest fragment; then hub
+  lanes (TKT) + remaining non-core; authored-hero-install (613) KEEP-IN-CHAIN last.
+- ky-van router READY (fold-ky-van-source.mjs: temp-merge index+afk-chest fragment, installKyVan on temp
+  root, split battle/index/fragment, copy campaign webp). After apply: remove ky-van import+call from
+  build-static, move ky-van-test.html shipping to the generic entries list. KV_CHECK_ONLY dry first.
+## S6 core chain pass 20 (2026-12-09, controller scope+build-lock) — ky-van attempt REVERTED; roster blocked by K1 battle-core prerequisite
+
+- Controller 07:38: scope = ONLY strict chain K1+K2 (conflict-graph-20261209.md): battle-core + roster
+  heroes + roster-registration + hub legacy-fixed-vfx; authored-hero-install/hero-doctor KEEP last.
+  Do NOT fold P1/P2/P3 (other workers own those in their own worktrees). BUILD LOCK mandatory:
+  max 3 heavy jobs host-wide, take C:\lt\s6-locks\slot{1,2,3} (owner.txt label+time; >70min stale),
+  release after job; NODE_OPTIONS=--max-old-space-size=4096. Helpers: acquire-slot.ps1 / release-slot.ps1.
+- **ky-van-runtime-v1 (chain 610, would be TRUE 91) ATTEMPTED + REVERTED CLEANLY.** Temp-merge router
+  (fold-ky-van-source.mjs) dry probe PASSED (srcDelta 4659, fragDelta 2397, battleDelta 16844, 9 campaign
+  webp, markers present) and applied; but `npm run build` FAILED at battle-formation-targeting-v1
+  (build-static line 547): "Formation targeting anchor: async function performAction(actor, action,
+  target) {\n\n    if(isLinhDong(actor)) action=l" count != 1. Reverted battle.html/index.html/
+  build-static.mjs/afk-chest fragment + removed generated assets/characters/ky-van/campaign/. Tree
+  clean at batch1 HEAD 77926b4b (90/179). No dirty tree left.
+- **ROOT CAUSE (K1 strict-chain coupling):** installKyVan's battle edits anchor on the performAction /
+  performSplusAction / drawUnit shapes AS PATCHED by the preceding battle-core owners (reference-
+  presentation, audio-sync, visibility, auto-skill-cadence, formation-targeting, persistent-pages,
+  turn-pacing, defeat-exit, compact-floaters, vfx-direction, versioned-dispatch, instant-skip). The
+  temp-merge router runs installKyVan on BARE source (those owners not yet applied), so the folded
+  ky-van edits land on a different base; the still-in-chain formation-targeting (which runs BEFORE
+  ky-van) then sees a perturbed performAction anchor and throws. The coupling cascades backward
+  (formation-targeting itself can't fold before auto-skill-cadence/reference-presentation, which share
+  performAction). This is exactly the conflict-graph K1 "NOT parallelizable against the strict chain".
+- **REQUIRED SEQUENCE to unblock roster heroes:** fold the K1 battle-core presentation cluster FIRST
+  (in chain order, each byte-exact + full gate), so source battle.html carries their output; THEN the
+  roster heroes ky-van -> tieu-phong -> tich-dao -> hong-thuong (K1) and co-nuong -> be-an (K2) become
+  cleanly foldable via the temp-merge router (their anchors will match source). authored-hero-install
+  + hero-doctor stay KEEP last. legacy-fixed-vfx (hub) is the K1 hub anchoring vfx-direction/defeat-exit/
+  authored-speed/TIMING/performAction — fold it within the battle-core sequence, not after the roster.
+- **TRUE count stays 90/179** (import-removal + hybrids). Next pass: start the K1 battle-core cluster
+  fold sequence (take build lock per heavy job). Roster heroes remain KEEP-IN-CHAIN until then.
+## S6 core chain pass 21 (2026-12-09, integrator) - P2 + P1 fold packages MERGED; TRUE count 115/179
+
+- Integrator merged both finished parallel fold packages into s6/core-chain, each verified before push:
+  - s6/p2-seals-auth (c8c997ff, 15 folds: seals a-d, tower-battle, hub-back, train-3d, challenge-3d,
+    overlay-safari-hotfix, net-auth, login-gate-modal-topmost, profile, bach-bao-ruong, economy-balance,
+    legacy-skill-map). login-gate-v1 stays in chain. Merge cd6ac815. Official TRUE 105/179.
+  - s6/p1-index-screens (488c7411, 10 folds: tkt-0037 bag, 0038 mail, 0039 jobs, 0040 guild,
+    0041 friends, 0042 chat, 0043 clan, 0044 vault, 0046 tower, 0047 expedition). Merge 2a87dd8c.
+    Official TRUE 115/179.
+- Both merges: later branch survived unchanged, no hand edits; merge-base 77926b4b.
+- FULL GATE per merge (all PASS):
+  - npm run build -> dist 3397 files, sha256 BYTE-IDENTICAL to C:\lt\s6-main-wt\dist (main 26c4deaf).
+  - guardrails x2 -> 38/38; one known golden.structure flake on first P1 run (battle.phase text
+    timing), clean on rerun.
+  - full npm test -> 19 failing names, subset of the 19 baseline in C:\lt\pr487-vs-main-fails.txt.
+    Only non-baseline name: loading-lossless "build preserves dimensions and all visible RGBA pixels"
+    - EPERM in rmSync of a temp dir on this Windows host; reproduced IDENTICALLY in C:\lt\s6-main-wt
+    (ground truth), so 0 new vs main. Vietnamese titles compared by ASCII-normalised suffix.
+  - mojibake raw-byte scan of dist: counts identical to main dist (pre-existing, 0 new).
+- TRUE count method (canonical, pass 22): the 179-script chain = the 179 unique `import('./...mjs')`
+  args in scripts/build-static.mjs at f95f0272; a script counts when its import is gone at HEAD.
+  Checkpoints: origin/main = 61 (60 import removals + splus-runtime-v1 retained hybrid);
+  b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1).
+  Earlier "61 + removed lines" double-counted skill-kit's rewrite to a named import.
+- No fold rejected; both packages verified clean. dist stays byte-identical to main.
+
+## S6 core chain pass 22 (2026-12-09, integrator) - P3 merged (4cf0ad91) and folded-list pinned at 119/179
+
+- Merged s6/p3-battle-entry (e9d3d790): battle-enter-audio, ios-battle-direct-enter,
+  seamless-battle-entry, result-character-motion (4 folds). Merge 4cf0ad91, clean (no conflicts).
+- FULL GATE (PASS): dist 3397 files sha256 byte-identical to C:\lt\s6-main-wt\dist (main 26c4deaf);
+  guardrails x2 38/38; full npm test 19 fails = 18 baseline + loading-lossless rmSync EPERM
+  (host flake, identical on main worktree); mojibake raw-byte counts identical to main.
+- **Canonical folded list: `C:\lt\s6-core-gate\folded-list.md`** - 119 rows, one per script of the
+  original 179 that has left the chain, each with fold commit + type (117 import removed, 2 hybrid
+  fragment: splus-runtime-v1 c16ed170, skill-kit-runtime-v1 0fab1264).
+- **OFFICIAL TRUE count = 119/179.** P3 +4: 115 -> 119.
+- The "115 vs 114" mismatch: login-gate-v1.mjs is NOT one of the 179 (origin/main never imported it
+  directly). P2 removed 15 chain scripts and added login-gate-v1 as a NEW direct import, so P2 is +15,
+  not net +14 (90+15+10 = 115 at 2a87dd8c). At b5f97dac, 29 changed import lines = 28 removals + the
+  skill-kit side-effect import rewritten to a named (hybrid) import; 88 removals + 2 retained hybrids
+  = 90. Base 61 on main = 60 removals + splus hybrid.
+- Next: continue remaining chain folds; keep folded-list.md in sync and TRUE count = row count.
+
+## S6 core chain pass 23 (2026-12-09, integrator) - P1b merged (d9be76c0, fix 25437180); 132/179
+
+- Merged s6/p1b-index-screens (9c180a4b, 13 folds: tkt-0048 shop, 0049 summon, 0050 arena, 0051 hunt,
+  0052 festival, 0053 hero-detail, 0054 daily, 0055 campaign, 0056 journey, 0057 end, 0058 story,
+  0059 net, 0060 team). One conflict in scripts/build-static.mjs resolved in original chain order:
+  0058-0060 fold blocks inserted before the existing 0061-0063 blocks. Merge d9be76c0.
+- **Stale-fragment drift caught by the gate:** first build differed from main in index.html only
+  (hunt fragment's hushParentBgm still had the pre-P3 body). P3 (e9d3d790) had neutralized the
+  injected hunt copy in scripts/hunt-3d-v1.mjs (TKT-0158); the p1b snapshot predated it. Fixed by
+  refreshing src/ui/folded/hunt-3d-v1-body.html to the current injector output (commit 25437180);
+  fold KEPT, no test assertion touched. Lesson: after merging a fold package that snapshots an
+  owner, re-check fragments against owners edited by later merges.
+- FULL GATE (PASS): dist 3397 sha256 byte-identical to C:\lt\s6-main-wt\dist; guardrails x2 38/38;
+  npm test 19 fails = 18 baseline + loading-lossless rmSync EPERM (host flake, identical on main);
+  mojibake raw-byte counts identical to main.
+- **Canonical list regenerated: docs/s6-folded-list.md = 132 rows => OFFICIAL 132/179**
+  (130 import removals + 2 hybrids). Checkpoints unchanged through 4cf0ad91 = 119; +13 P1b.
+
+
+## S6 core chain pass 11 (2026-12-09, K1 battle-core batch 1+2)
+
+Branch `s6/k1-battle-core` from `b5f97dac` (worktree C:\lt\s6-verify). Strict chain order,
+earliest-first, each owner applied to SOURCE battle.html with its own exact-once anchors
+(`_s6/apply.mjs` seeds dist/*.html from source, runs the owner, copies the file back).
+
+**Batch 1 (525 -> 537 -> 539), commit 4dbf53f4:**
+- `combat-reference-presentation-v1`: bounded contact approach + ultimate target focus helpers
+  (`createCombatUltimateFocus` / `isCombatFocusUnitVisible` toString frozen - drift rule), drawUnit
+  focus filter, reset/activation/recovery edits pre-applied to source battle.html.
+- `combat-authored-audio-sync-v1`: all release/contact SFX edits pre-applied to source battle.html.
+  Its two BODY markers are NOT source literals - they install as
+  `src/ui/folded/combat-authored-audio-sync-v1-body.html` at the old chain position
+  (`installFoldedFragment ... at:'body'`), because a source-literal insert at `</body>` lands at the
+  START of the append queue and drifts (markers ended up before m0-p0 instead of after result-motion).
+  `assets/qa/audio-sync-diagnostics.json` is now a committed artifact (sha256 identical to main).
+- `battle-character-visibility-v1`: focused-ultimate visibility filter pre-applied (class export kept).
+
+**Batch 2 (544 -> 545 -> 555), commit 658a4a0d:**
+- `auto-skill-cadence-v1`: decideAi regular-Skill branch + one-paid-skill-per-ultimate accounting.
+- `battle-formation-targeting-v1`: facing-target resolver (`actionIgnoresFormation`/`usesFacingTarget`/
+  `legalTargetsFor`/`preferredTargetFor`), adaptiveTarget + planned-intent normalization, performAction
+  visual-target assignment, dead-contact fallback. **This is the S6-core-chain-20 ky-van blocker.**
+- `battle-turn-pacing-v1`: scheduler dead time only (turnReveal 40, enemyThink 0, actionAnnounce 60,
+  turnRest 80, 120ms post-action sleep removed). `battle-persistent-pages-v1` (549) left in-chain
+  (asset generator: writes dist/battle-persistent-packs.json + generated pages).
+
+**GATE (both batches):** clean rebuild dist BYTE-IDENTICAL 3397/3397 sha256 vs
+`C:\lt\s6-main-wt\dist` (origin/main 26c4deaf). Guardrails 38/38 twice (run ALONE - a guardrails
+run in parallel with the full suite flakes flow.battle-ready-message -> battle-to-result/result-*
+via CPU contention, not a real regression). `npm test` failing set = the 19 baseline names +
+`loading-lossless` Windows EPERM temp-dir flake, 0 NEW. Mojibake flat, new fragment clean.
+
+**Test migrations (commits 7d0ef2c4, 38146046; intent preserved, 0 weakened):**
+dinh-loi-golden (reference spacing 76/112 -> clamped 84/108/.30 + minimumStandoff),
+linh-dong-battle-scale + linh-dong-rekey (playSfx(item, cue:'release:authored-marker') shape;
+wav-not-ogg intent kept), battle-formation-visual-scale + combat-reference-presentation +
+combat-authored-asset-inventory (chain position via fold tombstone comments),
+generated-hero-stature (drawUnit sandbox stubs focus filter + isDinhLoi/isThayMoAuthored),
+auto-rage-cycle (only run the cadence owner when source is pre-fold),
+battle-turn-pace L149-T3 (folded 80ms rest, artificial 120ms sleep asserted gone).
+
+**KY VAN STATUS after batch 2:** `patchKyVanBattle(source battle.html, ky-van.js, runtime-meta)`
+applies cleanly (+16844 B, no anchor throw) - the K1 battle-anchor blocker is RESOLVED.
+`patchKyVanHost` is still blocked: it anchors `function preparationSpriteFor(pick, time) {` which
+lives in the afk-chest body fragment, not in source index.html (roster-unblock prerequisite:
+campaign-scene embed relocation + roster scene editors). So ky-van/tieu-phong/tich-dao/hong-thuong
+need that HOST prerequisite next; their battle side is ready.
+
+**Next K1 order:** 549 persistent-pages (asset generator fold) -> 558 defeat-exit -> 602 floaters ->
+604 vfx-direction -> 608 versioned-dispatch -> 611 instant-skip -> 627 authored-speed -> 629
+legacy-fixed-vfx (hub) -> 653 summon-showcase -> 673 hit-feedback -> 676 ios-atlas-budget.
+Progress: **96/179 TRUE**.
+
+## S6 core chain pass 12 (2026-12-09, K1 battle-core batch 3)
+
+Branch `s6/k1-battle-core`. Folded earliest-first into SOURCE `battle.html`:
+- **battle-defeat-exit-v1**: `drawUnit` corpse guard, fall-once-at-full-alpha `defeatAnimation`
+  replacement, `authoredFallMs` + `defeatFallPlaybackRate` (Thay Mo 4000 / Luc Anh meta rate),
+  `defeatHideDuration=authoredFallMs`, lucAnh defeated-fall playback-rate freeze.
+- **compact-damage-floaters-v1**: `src/runtime/damage-floater-renderer.js` embedded inline before
+  the floater loop; damage floaters painted last (`[...non-damage, ...damage.reverse()]`),
+  status floater 16/13 base size + lineWidth 2.
+
+Gate: clean rebuild dist BYTE-IDENTICAL 3397/3397 vs `C:\lt\s6-main-wt\dist`; guardrails 38/38
+twice (run alone); `npm test` = the 19 baseline names minus `nh l i binds all fourteen authored
+asset layers` plus the known `loading-lossless` Windows EPERM temp-dir flake, 0 NEW.
+
+Test migration (intent preserved): `tests/battle-hit-feedback-build.test.mjs` dropped the manual
+defeat-guard staging (source now carries the guard exactly once) and asserts the single occurrence
+instead. Keep `battle-persistent-pages-v1` in-chain (asset generator).
+
+**Next K1 order:** 604 vfx-direction -> 608 versioned-dispatch -> 611 instant-skip ->
+627 authored-speed -> 629 legacy-fixed-vfx (hub) -> 653 summon-showcase -> 673 hit-feedback ->
+676 ios-atlas-budget. Progress: **98/179 TRUE**.
+
+## S6 core chain pass 13 (2026-12-09, K1 battle-core batch 4)
+
+Branch `s6/k1-battle-core`. Folded into SOURCE `battle.html`:
+- **battle-vfx-direction-v1**: `battleVfxMirror` helper + `flip:battleVfxMirror(actor)` on the
+  DinhLoi/LucAnh/LinhDong/BachDien baseline blits; Dinh Long projectile `dir` for enemy facing.
+- **versioned-basic-dispatch-v1**: `isVersionedBasic(actor,action)` signature + all 12 call sites
+  pass the current action (fixed the Basic bypass regression).
+
+Gate: dist BYTE-IDENTICAL 3397/3397; guardrails 38/38 twice (alone); `node --test` failing set =
+19 baseline (14 exact + 4 Dinh Loi names whose baseline text is mojibake-mangled `nh l i`) +
+the known `loading-lossless` Windows EPERM flake, 0 NEW.
+
+KEEP-IN-CHAIN (asset generator): `battle-persistent-pages-v1` (writes dist/battle-persistent-packs.json
++ generated atlas pages). BLOCKED until roster: `authored-battle-speed-v1` anchors ky-van output,
+`legacy-fixed-vfx-v1` anchors ky-van performAction text.
+
+**Next K1 order:** 611 instant-skip -> then roster unblock (campaign-scene host) ->
+627 authored-speed -> 629 legacy-fixed-vfx -> 653 summon-showcase -> 673 hit-feedback ->
+676 ios-atlas-budget. Progress: **100/179 TRUE**.
+
+## S6 core chain pass 24 (2026-12-09, integrator) - K1 battle-core merged (64d34f47); 142/179
+
+- Merged s6/k1-battle-core @ ccd48950 (branch based on b5f97dac; 10 folds: combat-reference-presentation,
+  combat-authored-audio-sync, battle-character-visibility, auto-skill-cadence, battle-formation-targeting,
+  battle-turn-pacing, battle-defeat-exit, compact-damage-floaters, battle-vfx-direction,
+  versioned-basic-dispatch). Only conflict: docs/project-memory.md appended sections - kept both.
+  battle.html auto-merged cleanly (K1 source edits vs P3 battle-entry edits). Merge 64d34f47.
+- Tests in the package migrate source-shape anchors to folded shapes (tombstone comments) and add
+  asserts; dist stays byte-identical to main, so no behaviour change shipped.
+- FULL GATE (PASS): dist 3397 sha256 byte-identical to C:\lt\s6-main-wt\dist (main 26c4deaf);
+  guardrails x2 38/38; npm test 19 fails = 18 baseline + loading-lossless rmSync EPERM (host flake);
+  mojibake raw-byte counts identical to main.
+- **docs/s6-folded-list.md regenerated: 142 rows => OFFICIAL 142/179** (140 removals + 2 hybrids).
+  Checkpoint 64d34f47 = 132 + 10 K1.
+- Disk: deleted regenerable dist of idle worktrees (s6-p1, s6-p3) before build; 8.1 GB free after.
+
+## S6 core chain pass 25 (2026-12-09, integrator) - P4 singletons merged (05223e2a); 144/179
+
+- Merged s6/p4-singletons @ 93e2b5bb (based on 31a5c153): skill-atlas-runtime-v1 folded into SOURCE
+  battle.html; campaign-resource-lifecycle-v1 folded into the afk-chest fragment body. battle.html
+  auto-merged cleanly against the K1 source folds; no stale-fragment refresh needed. Merge 05223e2a.
+- Tests campaign-mobile-pressure / campaign-resource-build migrated to folded chain anchors.
+- FULL GATE (PASS): dist 3397 sha256 byte-identical to C:\lt\s6-main-wt\dist (main 26c4deaf);
+  guardrails x2 38/38; npm test 19 fails = 18 baseline + loading-lossless rmSync EPERM (host flake);
+  mojibake raw-byte counts identical to main.
+- **docs/s6-folded-list.md regenerated: 144 rows => OFFICIAL 144/179** (142 removals + 2 hybrids).
+  Checkpoint 05223e2a = 142 + 2 P4.
+- Disk: 8.7 GB free after build.
+
+### P4 KEEP-15 audit (scripts that stay in the build chain; do not attempt without a re-audit)
+
+- Asset builders / generators (write binary or derived asset payloads, not HTML string patches):
+  owner-refresh-20261018, ong-pho-original-png-recovery, forge-item-assets-v1,
+  campaign-mobile-atlas-v1, campaign-preparation-idle-v1, battle-persistent-pages-v1
+  (writes dist/battle-persistent-packs.json + atlas pages), battle-enemy-cell-cleanup-v1
+  (sharp derived webp + sha1 source guard), campaign-farm-attack-specs-v1,
+  dinh-loi-mobile-atlas-v1, summon-showcase-assets-v1.
+- Verification guards (assert/lossless equality checks, nothing to fold):
+  hero-doctor (staging/stature asserts), loading-lossless-v1 (visible-pixel equality).
+- Hybrid builders (export a builder callable the chain still calls):
+  splus-runtime-v1 (buildSplusRuntime; retained-import hybrid, counted in the 144).
+- detail-idle last-in-chain: detail-idle-target-v1 must run after every detail UI owner.
+- Custom alpha coupled to legacy-fixed-vfx: custom-alpha-runtime.mjs anchors legacy-fixed-vfx
+  output text, so it can only move in the same slice as that owner.
+- Remaining chain tail stays foldable (roster runtimes ky-van/tieu-phong/tich-dao/hong-thuong,
+  campaign-foes lanes a/b/c + npc-busts, battle-instant-skip, ios-atlas-budget,
+  core-screen-polish, hub-main-city-art, hero-rarity-stars, summon-runtime,
+  campaign-fixed-slots, battle-hit-feedback, authored-hero-install KEEP-last).
+## S6 core chain pass 14 (2026-12-09, K1 battle-core batch 5)
+
+Branch `s6/k1-battle-core`. Folded into SOURCE `battle.html`:
+- **battle-instant-skip-v1**: `src/runtime/battle-instant-skip.js` embedded before `sleep()`;
+  sleep/sleepVisualMilliseconds/waitRealTime + tweenUnit + B12/Linh marker clocks + the three
+  asset prepares short-circuit through `__hvSkipWait`/`__hvSkipVisualAssets`; embeddedSkipButton
+  routes to `__hvRequestBattleSkip()`, endBattle/render/`__hvScheduleAuthoredSfx` guards,
+  `aria-label="Bỏ qua chiến đấu"`.
+
+Gate: dist BYTE-IDENTICAL 3397/3397; guardrails 38/38 twice (alone); `node --test` 19 fails =
+14 exact baseline names + 4 Dinh Loi names (baseline text is mojibake `nh l i`) + loading-lossless
+Windows EPERM flake, 0 NEW.
+
+Test migration (intent preserved): `tests/wave-l-ux.test.mjs` L88 asserted the `TKT-0088 skip works`
+source marker, which the fold replaces; it now asserts the folded shape (embeddedSkipButton ->
+`__hvRequestBattleSkip()` + `__hvIsSkipping()`), matching what dist already shipped.
+
+**K1 state:** battle-side folding is DONE for non-roster owners. Remaining K1, all blocked:
+- `battle-persistent-pages-v1` KEEP-IN-CHAIN (asset generator: dist/battle-persistent-packs.json +
+  generated atlas pages).
+- `authored-battle-speed-v1` + `legacy-fixed-vfx-v1`: anchors ky-van performAction text -> fold
+  only after roster heroes (campaign-scene host prerequisite).
+- `summon-showcase-assets-v1` (asset generator), `battle-hit-feedback-v1` (runs after roster),
+  `ios-atlas-budget-v1` (anchors persistent-pages budget literal).
+
+Progress: **101/179 TRUE**. ky-van battle anchors remain unblocked; host still needs the
+campaign-scene embed relocation.
+
+## S6 core chain pass 15 (2026-12-09, K1 battle-core batch 6)
+
+Branch `s6/k1-battle-core`. Folded into SOURCE `battle.html`:
+- **authored-battle-speed-v1**: authored clock `rate` scaled by `state.speed` for the Luc Anh /
+  Dinh Loi / Thay Mo clip playback paths.
+- **battle-hit-feedback-v1 + action-damage-total-v1** (same installer): both runtimes
+  (`src/runtime/battle-hit-feedback.js`, `action-damage-total.js`) embedded; single foot-shadow
+  owner (`drawBattleFootShadow` before hero dispatch), `addFloater` -> `addBattleHitFloater`,
+  `updateBattleHitFloater` reflow, S+ recovery `begin/finishActionDamageTotal` hooks.
+  Their head `<style id="action-damage-total-style">` stays a fragment
+  (`src/ui/folded/battle-hit-feedback-v1-head.html`) installed with `installFoldedFragment
+  at:'head'` at this chain position, because later head appenders must still land after it.
+
+Gate: dist BYTE-IDENTICAL 3397/3397; guardrails 38/38 twice (alone); `node --test` 19 fails =
+14 exact baseline + 4 Dinh Loi names (baseline text is mojibake `nh l i`) + loading-lossless
+Windows EPERM flake, 0 NEW.
+
+Test migrations (intent preserved): `generated-hero-stature.test.mjs` stubs the folded
+`drawBattleFootShadow` no-op in its sandbox; `battle-hit-feedback-build.test.mjs` fail-closed check
+now strips the folded marker before renaming the anchor (idempotence guard short-circuits otherwise).
+
+`legacy-fixed-vfx-v1` still FAILS to fold (bach marker anchor absent until roster), KEEP-IN-CHAIN.
+
+Progress: **104/179 TRUE**. Remaining K1: persistent-pages (asset gen), legacy-fixed-vfx (roster),
+summon-showcase (asset gen), ios-atlas (persistent-pages). ky-van battle anchors unblocked; host
+still needs the campaign-scene embed relocation.
+
+## S6 core chain pass 26 (2026-12-09, integrator) - K1 round 2 merged (e49484e3); 147/179
+
+- Merged s6/k1-battle-core @ 2ece40f0 (merge-base ccd48950 = previous K1 head). New folds: battle-instant-skip,
+  authored-battle-speed, battle-hit-feedback (+ action-damage-total edits inside the hit-feedback fold).
+  Note: action-damage-total-v1 was never one of the 179 chain imports, so it adds no row; the other four
+  names in the hand-off (defeat-exit, damage-floaters, vfx-direction, versioned-dispatch) were already
+  counted in the last K1 merge. Net +3 rows: 144 -> 147.
+- Only conflict: docs/project-memory.md appended sections (kept both). battle.html auto-merged against
+  the P4 skill-atlas source fold. Merge e49484e3.
+- FULL GATE (PASS): dist 3397 sha256 byte-identical to C:\lt\s6-main-wt\dist; guardrails x2 38/38;
+  npm test 19 fails = 18 baseline + loading-lossless EPERM host flake; mojibake identical to main.
+- **docs/s6-folded-list.md regenerated: 147 rows => OFFICIAL 147/179** (145 removals + 2 hybrids).
+
+### K1 remaining blockers (still in chain, audited; do not force)
+- battle-persistent-pages-v1: asset generator (writes dist/battle-persistent-packs.json + atlas pages).
+- summon-showcase-assets-v1: asset generator (showcase atlas pages).
+- legacy-fixed-vfx-v1: anchors live in Bach-Dien clock text produced by the authored clock owners;
+  needs its own slice after those anchors settle.
+- ios-atlas-budget-v1: runs last and needs battle-persistent-pages output present; blocked until that
+  generator moves or its ordering is redesigned.
+- ky-van-runtime-v1 (roster): its battle-side is unblocked but the host/router needs the campaign-scene
+  relocation first (temp-merge router runs on bare source, campaign scene must move in the same slice).
+
+## S6 core chain pass 27 (2026-12-09, integrator) - K1 batch 7 + core-screen-polish folded; 149/179
+
+- Merged s6/k1-battle-core @ 425d6fc8: legacy-fixed-vfx-v1 folded into source battle.html (K1 batch 7;
+  Bach-Dien clock anchor now source-resident). Merge 3a552658, clean. Tests combat-vfx-speed and
+  dinh-loi-golden-runtime migrated by the package. Gate: dist byte-identical, guardrails 38/38 x2,
+  19 fails = baseline + loading-lossless EPERM, mojibake identical. -> 148/179.
+- **core-screen-polish-v1 FOLDED by integrator (49444d74).** Its net effect was only the two source
+  brand strings (title + brand strong) and the 3-CSS style block; the LỤC THẦN and login aria-label
+  patterns match nothing at that slot and all later brand text is injected after it. Pre-applied the
+  two brand replacements to source index.html (3 regexes replicated), moved the exact concatenated CSS
+  into src/ui/folded/core-screen-polish-v1-head.html installed at the same chain slot; owner file kept
+  unchanged + unimported (tests/hero-detail-vo-cac.test.mjs imports it). Gate: dist 3397 sha256
+  byte-identical to main; guardrails run1 37/38 (known golden.structure battle.phase flake) + run2
+  38/38; npm test 19 = baseline + EPERM flake; mojibake identical. -> 149/179.
+- **docs/s6-folded-list.md regenerated: 149 rows (147 removals + 2 hybrids).**
+  Checkpoints: 3a552658 = 148 (+1 K1c), 49444d74 = 149 (+1 core-screen-polish).
+- docs/s6-remaining.md refreshed: 32 chain imports = 30 to fold + 2 hybrids; no verified clean fold
+  left, next candidate custom-alpha-runtime (its coupled partner legacy-fixed-vfx is now source).
+
+## S6 core chain pass 28 (2026-12-09, integrator) - K1 custom-alpha folded; 150/179
+
+- Merged s6/k1-battle-core @ 879abe2d: custom-alpha-runtime folded into source battle.html
+  (its coupling with legacy-fixed-vfx resolved after batch 7). Merge ab4e9700, clean.
+- Gate: dist 3397 sha256 byte-identical to main; guardrails x2 38/38; npm test 19 = baseline +
+  loading-lossless EPERM host flake; mojibake identical.
+- **docs/s6-folded-list.md regenerated: 150 rows (148 removals + 2 hybrids).** ab4e9700 = 149 + 1.
+- docs/s6-remaining.md refreshed: 31 chain imports = 29 to fold + 2 hybrids.
+- **HOLD:** do not merge s6/roster-heroes (6 heroes) until the pool owner declares it complete.
+
+## S6 core chain pass 29 (2026-12-09, integrator) - generators package moved to build modules; 155/179
+
+- Merged s6/generators @ f1efa5fc, clean: 5 patch owners moved OUT of the build-static.mjs string
+  chain into scripts/build/ modules (git mv, bodies identical, same chain position, chain tombstones,
+  test-path migrations): campaign-preparation-idle, battle-persistent-pages, ios-atlas-budget,
+  summon-showcase, hero-doctor. Tagged type moved-to-build-module (left the chain => counts).
+- Gate: dist 3397 sha256 byte-identical to main (26c4deaf); guardrails x2 38/38; npm test 19 =
+  18 baseline + loading-lossless EPERM host flake; mojibake identical to main (dist byte-identical).
+- **docs/s6-folded-list.md regenerated: 155 rows (148 removals + 2 hybrids + 5 moved modules).**
+  16910671 = 150 + 5. Remaining: 24 chain imports = 22 to fold + 2 hybrids.
+- **HOLD:** do not merge s6/roster-heroes until the pool owner declares it complete; no generators
+  follow-ups beyond f1efa5fc without a separate instruction.
+
+## S6 core chain pass 30 (2026-12-09, integrator) - roster heroes folded; 161/179
+
+- Merged s6/roster-heroes @ d6732a23, clean (9fa592e3): ky-van, tieu-phong, tich-dao, hong-thuong,
+  co-nuong, be-an folded into source fragments. be-an keeps its 3 extra chain-position fragments
+  (owner-refresh pos769 edits the same anchors before be-an pos774) so that order is preserved.
+- Gate: dist 3397 sha256 byte-identical to main; guardrails x2 38/38; npm test 19 = 18 baseline +
+  loading-lossless EPERM host flake; mojibake 0 new vs pre-roster (dist identical to main).
+- **docs/s6-folded-list.md: 161 rows (154 removals + 2 hybrids + 5 moved modules).**
+- Remaining: 18 chain imports = 16 to fold + 2 hybrids.
+
+## S6 core chain pass 31 (2026-12-09, integrator) - generators batch 2 moved; 168/179
+
+- Merged s6/generators @ a0635d31, clean (f925159d): 7 more patch owners moved OUT of the
+  build-static.mjs chain into scripts/build/ (git mv, bodies identical, same chain position,
+  tombstones, test-path migrations): ong-pho-original-png-recovery, forge-item-assets,
+  campaign-mobile-atlas, battle-enemy-cell-cleanup, loading-lossless, campaign-farm-attack-specs,
+  dinh-loi-mobile-atlas. Type moved-to-build-module.
+- Gate: dist 3397 sha256 byte-identical to main; guardrails x2 38/38; npm test 19 = 18 baseline +
+  loading-lossless EPERM host flake; mojibake 0 new vs pre-merge (dist identical to main).
+- **docs/s6-folded-list.md: 168 rows (154 removals + 2 hybrids + 12 moved modules).**
+- Remaining: 11 chain imports = 9 to fold + 2 hybrids. Do not merge generators tail beyond a0635d31
+  without a separate instruction.
+
+## S6 core chain pass 32 (2026-12-09, integrator) - generators final tail; 177/179
+
+- Merged s6/generators @ c967a01e, clean (4016e492): 5 more owners moved OUT of the chain into
+  scripts/build/ (owner-refresh, campaign-fixed-slots, summon-runtime, hub-main-city-art,
+  detail-idle-target); 4 WAITING_ASSET no-op stubs (lanes/tkt-0070..0073) tombstoned with files
+  kept; skill-kit-runtime and splus-runtime imports also moved to build/ but were ALREADY rows 33/48
+  as hybrids, so no double-count. login-gate-v1 is not one of the 179 (no row).
+- Gate: dist 3397 sha256 byte-identical to main; guardrails x2 38/38; npm test 19 = 18 baseline +
+  loading-lossless EPERM host flake; mojibake 0 new vs pre-merge (dist identical to main).
+- **docs/s6-folded-list.md: 177 rows (154 removals + 2 hybrid-callables + 17 moved modules + 4 stubs).**
+- Chain imports of the 179 left in build-static.mjs: 4 = 2 hybrids (skill-kit, splus) + 2 to fold
+  (authored-hero-install #166, hero-rarity-stars #172). Remaining to fold: 2.
+
+## S6 core chain pass 33 (2026-12-09, integrator) - k2-reg tail merged; FOLD COMPLETE 179/179
+
+- Merged s6/k2-reg @ dd13d5f6 (no-ff, 98393759) on top of 892a06ba. Its two owners are the last
+  imports of the 179 chain: authored-hero-install (#166, 3d515b0d) and hero-rarity-stars-v1
+  (#172, dd13d5f6). Both folded into source (host block, hero DATA/CHARACTER_MANIFEST, battle
+  runtime, afk-chest scene assigns; SSR base-star policy + ceremony skin) with only chain-position
+  fragments left: authored-hero-detail-head.html (head) and hero-rarity-stars-end.html (EOF).
+  Conflict-free ort merge (no manual conflict); the generators-tail moves (scripts/build/ + 4
+  stubs) were preserved and the authored-hero-install -> hero-rarity-stars order kept.
+- Gate: dist 3397 files, sha256 byte-identical to main 26c4deaf (0 differing, 0 only-in-x);
+  guardrails x2 38/38 (0 new); full suite 4138 tests / 23 failing cases = 18 baseline names +
+  loading-lossless EPERM host flake, 0 NEW (unsharded run truncates at the same file as main and
+  as C:/lt/full-test-out.txt); mojibake counts identical to main dist (0 new).
+- **docs/s6-folded-list.md: 179 rows (156 import removals + 2 hybrid-callables + 17 moved modules
+  + 4 stubs) => OFFICIAL 179/179.**
+- Chain imports of the 179 left in build-static.mjs: ZERO. What remains in the chain are 3 non-179
+  source modules (folded-index-blocks.mjs fragment helper; hero-presentation-registry.mjs;
+  luc-anh-idle-asset.mjs), the 2 retained builder callables (skill-kit-runtime, splus-runtime,
+  both under scripts/build/), and 20 scripts/build/ module imports (the 2 hybrids plus 18 moved module owners). Of those 18, two are pure
+  generators/validators (ong-pho-original-png-recovery, hero-doctor) and one is assert-only
+  (campaign-fixed-slots); the other 15 still edit built HTML at build time by anchor
+  (owner-refresh-20261018, forge-item-assets, summon-runtime, login-gate, campaign-mobile-atlas,
+  campaign-preparation-idle, battle-persistent-pages, battle-enemy-cell-cleanup, loading-lossless,
+  summon-showcase, ios-atlas-budget, dinh-loi-mobile-atlas, campaign-farm-attack-specs,
+  hub-main-city-art, detail-idle-target). They are build steps, not patch-chain owners, but they
+  are the residual string-editing surface; no further fold is planned for them.

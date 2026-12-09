@@ -101,8 +101,11 @@ test('L03c build owner makes quest command id stable and keeps clan XP inside th
   assert.doesNotMatch(questBlock, /if\(!tx\.duplicate\) clanAddXp/);
   assert.match(transactionPatch, /function hvApplyClanXp\(amount\)/);
   assert.match(transactionPatch, /function hvNotifyClanLevelUps\(levelUps\)/);
-  assert.match(activeRuntime, /function claimQuest\(id\)\{/);
-  assert.match(activeRuntime, /clanAddXp\(5\)/);
+  // S6-fold (transaction-contract-v1, S6-core-chain): index.html is now the ALREADY-FOLDED
+  // source -- claimQuest takes a commandId parameter and commits clan XP via
+  // hvApplyClanXp(5) inside the committed transaction, not the pre-fold bare clanAddXp(5).
+  assert.match(activeRuntime, /function claimQuest\(id,commandId\)\{/);
+  assert.match(activeRuntime, /hvApplyClanXp\(5\)/);
 });
 
 test('L03c failed persist restores reward, quest, activity, clan XP and receipt', () => {

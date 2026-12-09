@@ -1,0 +1,46 @@
+{
+  "schema": "hon-viet-bach-dien-static-fingerprint/v1",
+  "source": "main-asset-tree",
+  "files": {
+    "assets/characters/bach-dien/idle-atlas.webp": {
+      "bytes": 1811722,
+      "sha256": "3b32a8d34d740758edcc6aa2f957f743e280d01c43870de983b97c2823a3009f"
+    },
+    "assets/characters/bach-dien/run-atlas.webp": {
+      "bytes": 2446254,
+      "sha256": "87510127088dba2baa57adb0f0cd90ab8ac47100853e7746686e1833cbe025b0"
+    },
+    "assets/characters/bach-dien/hit-atlas.webp": {
+      "bytes": 1074546,
+      "sha256": "d70291eddbf144eb98e19a7de59fbe384d9cecf38d7650c16cb446e30062aae4"
+    },
+    "assets/characters/bach-dien/fall-atlas.webp": {
+      "bytes": 1194914,
+      "sha256": "fe395f556a19b2cfec13cbf92705735f0ba25a2462c2265378f7eb709bf78520"
+    },
+    "assets/characters/bach-dien/basic-atlas.webp": {
+      "bytes": 1399418,
+      "sha256": "4c2dddceb08e448fc8dfea39449ce1c77f8dc497b94b2ed82afd4558feedb018"
+    },
+    "assets/characters/bach-dien/ultimate-atlas.webp": {
+      "bytes": 2020280,
+      "sha256": "537a4fd133e995453b3c687b184af3f8a249f2093c4ed00d2c68b56d8625c28e"
+    },
+    "assets/characters/bach-dien/skill1_vfx-atlas.webp": {
+      "bytes": 1087208,
+      "sha256": "cd194d7f443db76ba99fd14d7b7b2410de16a48b370d13c8f963da274e997f77"
+    },
+    "assets/characters/bach-dien/ultimate_vfx-atlas.webp": {
+      "bytes": 1982204,
+      "sha256": "8d5b1c52028a0e143aa6fbe73733d1a16663d9ee69532741bf7033795b606e2e"
+    },
+    "assets/audio/sfx/bach-dien/atk.wav": {
+      "bytes": 692046,
+      "sha256": "826d6da29042eeb69c21678cf930c0947d0612f73eb0d9883973d156da92ada1"
+    },
+    "assets/audio/sfx/bach-dien/ult.wav": {
+      "bytes": 692046,
+      "sha256": "de84d1f2d3717407a22e9715868b03a03dc68fa56752beba24fa8c5662d107ae"
+    }
+  }
+}

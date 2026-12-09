@@ -19,6 +19,8 @@ function walk(directory) {
 }
 
 test('active index catalog is classified without silently hiding known legacy issues', () => {
+  // S6-k2-reg: be-an's DATA/CHARACTER_MANIFEST registration and authored-hero-install's generated
+  // host block are both pre-applied in source index.html (owner-refresh line -> be-an -> authored).
   const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const catalog = extractCatalogFromRuntimeSource(source, {
     availableAssetPaths: walk(path.join(root, 'assets'))
@@ -26,7 +28,7 @@ test('active index catalog is classified without silently hiding known legacy is
   const report = validateCatalog(catalog);
   const codes = new Set(report.issues.map((entry) => entry.code));
 
-  assert.equal(report.summary.playableHeroCount, 14);
+  assert.equal(report.summary.playableHeroCount, 77);
   assert.equal(report.summary.nonPlayableHeroCount, 11);
   assert.deepEqual(report.summary.npcIds, ['narrator', 'mob_sale', 'boss_chungcu']);
   assert.equal(report.summary.enemyCount, 11);
@@ -37,5 +39,8 @@ test('active index catalog is classified without silently hiding known legacy is
   assert.deepEqual(report.summary.invalidPriceIds, []);
   assert.equal(report.summary.issueCountByCode.MISSING_SCENE_REF, 5);
   assert.equal(report.summary.issueCountByCode.LEGACY_REWARD_HERO, 11);
-  assert.deepEqual([...codes].sort(), ['LEGACY_REWARD_HERO', 'MISSING_SCENE_REF']);
+  // The 57 authored hero.json installs are shipped DATA heroes that the official catalog registry
+  // does not list yet: main's dist reports them as UNKNOWN_PLAYABLE_ID (not hidden, not dropped).
+  assert.equal(report.summary.issueCountByCode.UNKNOWN_PLAYABLE_ID, 57);
+  assert.deepEqual([...codes].sort(), ['LEGACY_REWARD_HERO', 'MISSING_SCENE_REF', 'UNKNOWN_PLAYABLE_ID']);
 });

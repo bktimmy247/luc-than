@@ -22,7 +22,7 @@ test('BASELINE-1 Linh Dong timing patch tolerates already-integrated v6 fall sta
 });
 
 test('BASELINE-2 SPLUS build patch accepts CRLF source input', () => {
-  const script = read('scripts/splus-runtime-v1.mjs');
+  const script = read('scripts/build/splus-runtime.mjs');
   assert.match(script, /let html=input\.replace\(\/\\r\\n\/g,'\\n'\)/);
 });
 
