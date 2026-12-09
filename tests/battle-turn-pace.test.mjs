@@ -27,7 +27,11 @@ test('L149-T3: rest between actors is readable and auto waits for the action', (
   const battle = read('battle.html');
   const rest = battle.match(/turnRest:\s*(\d+)/);
   assert.ok(rest, 'turnRest exists');
-  assert.ok(Number(rest[1]) >= 400, 'turnRest must leave a beat after the clip');
+  // S6-core-chain-K1: battle-turn-pacing-v1 is folded into source battle.html. The
+  // artificial scheduler rest is gone (480 -> 80) because the signed authored recovery
+  // clip supplies the readable beat; the extra 120ms post-action sleep is removed too.
+  assert.equal(Number(rest[1]), 80, 'scheduler rest is the folded 80ms beat');
+  assert.doesNotMatch(battle, /if\(!await sleepVisualMilliseconds\(120,battleId\)\)return;/, 'artificial post-action sleep stays removed');
   // S6-coupled: the await moved into __hvRunAiTurn (folded battle-ai-progress); commas may be unspaced.
   assert.match(battle, /await performAction\(actor,\s*intent\.action,\s*intent\.target\)/);
   assert.doesNotMatch(battle, /void performAction\(actor, intent\.action, intent\.target\)/);
