@@ -2734,3 +2734,22 @@ still needs the campaign-scene embed relocation.
   generator moves or its ordering is redesigned.
 - ky-van-runtime-v1 (roster): its battle-side is unblocked but the host/router needs the campaign-scene
   relocation first (temp-merge router runs on bare source, campaign scene must move in the same slice).
+
+## S6 core chain pass 27 (2026-12-09, integrator) - K1 batch 7 + core-screen-polish folded; 149/179
+
+- Merged s6/k1-battle-core @ 425d6fc8: legacy-fixed-vfx-v1 folded into source battle.html (K1 batch 7;
+  Bach-Dien clock anchor now source-resident). Merge 3a552658, clean. Tests combat-vfx-speed and
+  dinh-loi-golden-runtime migrated by the package. Gate: dist byte-identical, guardrails 38/38 x2,
+  19 fails = baseline + loading-lossless EPERM, mojibake identical. -> 148/179.
+- **core-screen-polish-v1 FOLDED by integrator (49444d74).** Its net effect was only the two source
+  brand strings (title + brand strong) and the 3-CSS style block; the LỤC THẦN and login aria-label
+  patterns match nothing at that slot and all later brand text is injected after it. Pre-applied the
+  two brand replacements to source index.html (3 regexes replicated), moved the exact concatenated CSS
+  into src/ui/folded/core-screen-polish-v1-head.html installed at the same chain slot; owner file kept
+  unchanged + unimported (tests/hero-detail-vo-cac.test.mjs imports it). Gate: dist 3397 sha256
+  byte-identical to main; guardrails run1 37/38 (known golden.structure battle.phase flake) + run2
+  38/38; npm test 19 = baseline + EPERM flake; mojibake identical. -> 149/179.
+- **docs/s6-folded-list.md regenerated: 149 rows (147 removals + 2 hybrids).**
+  Checkpoints: 3a552658 = 148 (+1 K1c), 49444d74 = 149 (+1 core-screen-polish).
+- docs/s6-remaining.md refreshed: 32 chain imports = 30 to fold + 2 hybrids; no verified clean fold
+  left, next candidate custom-alpha-runtime (its coupled partner legacy-fixed-vfx is now source).
