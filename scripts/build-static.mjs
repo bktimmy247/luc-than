@@ -557,9 +557,10 @@ await installBattlePersistentPages(root);
 // S6-coupled: battle-ai-progress-v1 + hv-qa-ulti-final-v1 folded together into
 // source battle.html (decideAi wrap + QA ulti intent). Their intermediate anchors
 // are gone from the chain; dist text unchanged. src/combat-domain/ai-intent.mjs kept.
+// S6-core-chain-K1 batch 3: battle-defeat-exit-v1 folded into source battle.html
+// (drawUnit corpse guard, fall-once-at-full-alpha defeatAnimation, authoredFallMs +
+// defeatFallPlaybackRate + defeatHideDuration=authoredFallMs, lucAnh defeated-fall rate freeze).
 // Every battlefield painter must stop after a defeated hero's fall ends.
-const { installBattleDefeatExit } = await import('./battle-defeat-exit-v1.mjs');
-installBattleDefeatExit(root);
 const { installBattleEnemyCellCleanup } = await import('./battle-enemy-cell-cleanup-v1.mjs');
 await installBattleEnemyCellCleanup(root);
 // S6-fold: roster-enemies-size-v1.mjs folded. patchRosterBattle (drawGeneratedHero replace +
@@ -602,8 +603,9 @@ installLegacySkillMap(root);
 // S6-coupled: mixed-damage-settlement-v1.mjs folded into source battle.html (splus-unlocked
 // mixed group; 11-patch composition pre-applied in chain order). Owner kept unimported (tests
 // import/execute its patch fns on dist + a pre-damage fixture); tombstone preserves chain order.
-const { installCompactDamageFloaters } = await import('./compact-damage-floaters-v1.mjs');
-installCompactDamageFloaters(root);
+// S6-core-chain-K1 batch 3: compact-damage-floaters-v1 folded into source battle.html
+// (damage floaters drawn last via drawCompactDamageFloater + src/runtime/damage-floater-renderer.js
+// embedded inline; non-damage-first ordering; status floater 16/13 + lineWidth 2).
 const { installBattleVfxDirection } = await import('./battle-vfx-direction-v1.mjs');
 installBattleVfxDirection(root);
 

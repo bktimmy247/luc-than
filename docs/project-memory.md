@@ -2505,3 +2505,25 @@ need that HOST prerequisite next; their battle side is ready.
 604 vfx-direction -> 608 versioned-dispatch -> 611 instant-skip -> 627 authored-speed -> 629
 legacy-fixed-vfx (hub) -> 653 summon-showcase -> 673 hit-feedback -> 676 ios-atlas-budget.
 Progress: **96/179 TRUE**.
+
+## S6 core chain pass 12 (2026-12-09, K1 battle-core batch 3)
+
+Branch `s6/k1-battle-core`. Folded earliest-first into SOURCE `battle.html`:
+- **battle-defeat-exit-v1**: `drawUnit` corpse guard, fall-once-at-full-alpha `defeatAnimation`
+  replacement, `authoredFallMs` + `defeatFallPlaybackRate` (Thay Mo 4000 / Luc Anh meta rate),
+  `defeatHideDuration=authoredFallMs`, lucAnh defeated-fall playback-rate freeze.
+- **compact-damage-floaters-v1**: `src/runtime/damage-floater-renderer.js` embedded inline before
+  the floater loop; damage floaters painted last (`[...non-damage, ...damage.reverse()]`),
+  status floater 16/13 base size + lineWidth 2.
+
+Gate: clean rebuild dist BYTE-IDENTICAL 3397/3397 vs `C:\lt\s6-main-wt\dist`; guardrails 38/38
+twice (run alone); `npm test` = the 19 baseline names minus `nh l i binds all fourteen authored
+asset layers` plus the known `loading-lossless` Windows EPERM temp-dir flake, 0 NEW.
+
+Test migration (intent preserved): `tests/battle-hit-feedback-build.test.mjs` dropped the manual
+defeat-guard staging (source now carries the guard exactly once) and asserts the single occurrence
+instead. Keep `battle-persistent-pages-v1` in-chain (asset generator).
+
+**Next K1 order:** 604 vfx-direction -> 608 versioned-dispatch -> 611 instant-skip ->
+627 authored-speed -> 629 legacy-fixed-vfx (hub) -> 653 summon-showcase -> 673 hit-feedback ->
+676 ios-atlas-budget. Progress: **98/179 TRUE**.
