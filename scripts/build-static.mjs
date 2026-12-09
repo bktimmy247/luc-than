@@ -383,12 +383,20 @@ installFoldedFragment(root, { fragment: 'campaign-3d-v1-body.html', id: 'hv-camp
 // S6-P1 folded: ./lanes/tkt-0056-journey.mjs -> journey-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
 installFoldedFragment(root, { fragment: 'journey-3d-v1-head.html', id: 'hv-journey-3d-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'journey-3d-v1-body.html', id: 'hv-journey-3d-js', at: 'body' });
-await import('./lanes/tkt-0057-end.mjs');
+// S6-P1 folded: ./lanes/tkt-0057-end.mjs -> end-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'end-3d-v1-head.html', id: 'hv-end-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'end-3d-v1-body.html', id: 'hv-end-3d-js', at: 'body' });
 // WAVE-G 2026-09-12 TKT-0058…0063 — fill stubs; do not add imports.
 // Keep AFTER tkt-0057-end.mjs.
-await import('./lanes/tkt-0058-story.mjs');
-await import('./lanes/tkt-0059-net.mjs');
-await import('./lanes/tkt-0060-team.mjs');
+// S6-P1 folded: ./lanes/tkt-0058-story.mjs -> story-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'story-3d-v1-head.html', id: 'hv-story-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'story-3d-v1-body.html', id: 'hv-story-3d-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0059-net.mjs -> net-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'net-3d-v1-head.html', id: 'hv-net-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'net-3d-v1-body.html', id: 'hv-net-3d-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0060-team.mjs -> team-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'team-3d-v1-head.html', id: 'hv-team-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'team-3d-v1-body.html', id: 'hv-team-3d-js', at: 'body' });
 await import('./lanes/tkt-0061-skill-seals-a.mjs');
 await import('./lanes/tkt-0062-skill-seals-b.mjs');
 await import('./lanes/tkt-0063-skill-seals-c.mjs');
