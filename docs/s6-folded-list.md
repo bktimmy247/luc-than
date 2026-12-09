@@ -1,14 +1,14 @@
 # S6 folded-list - original 179-script chain
 
 Base chain: `scripts/build-static.mjs` at `f95f0272` (origin/main when the 179 inventory was generated) - 179 unique `import('./...mjs')` patch scripts.
-A row = a script from that 179 list that has LEFT the build chain at `4cf0ad91` (s6/core-chain), i.e. no longer executed as a build-time patch.
+A row = a script from that 179 list that has LEFT the build chain at `25437180` (s6/core-chain), i.e. no longer executed as a build-time patch.
 
-- Rows: **119** => official **119/179**.
-- import removed: 117
+- Rows: **132** => official **132/179**.
+- import removed: 130
 - hybrid fragment (still imported only for a builder callable, patch folded): 2
 - Re-added as fragment: none of the 179. (`login-gate-v1.mjs` is NOT one of the 179: origin/main never imported it directly; P2 removed its lane owner `lanes/tkt-0074-auth.mjs` and added `await import('./login-gate-v1.mjs')` as a new direct import, so it has no row and does not change the count.)
 
-Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3).
+Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b).
 
 | # | script | folded by | date | type |
 |---|---|---|---|---|
@@ -41,7 +41,7 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 30 | `star-success-fx.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
 | 31 | `runtime-mobile-render-sfx-v1.mjs` | df0c93c4 fold(S6-core-chain): runtime-mobile-render-sfx-v1 source fold + test m | 2026-12-08 | import removed |
 | 32 | `dinh-loi-retina-portrait-v1.mjs` | 366d2bb2 fold(S6-core-chain): dinh-loi-retina-portrait-v1 source fold (136/179) | 2026-12-08 | import removed |
-| 33 | `skill-kit-runtime-v1.mjs` | 0fab1264 refactor(S6-deeper): fold skill-kit-runtime-v1 source-anchor edits (64/179) | 2026-12-08 | hybrid fragment (retained import) |
+| 33 | `skill-kit-runtime-v1.mjs` | 0fab1264 refactor(S6-deeper): fold skill-kit-runtime-v1 source-anchor edits (64 | 2026-12-08 | hybrid fragment (retained import) |
 | 34 | `save-contract-v1.mjs` | cae8d61e refactor(S6-deeper): fold save-contract-v1 into source index.html (66/ | 2026-12-08 | import removed |
 | 35 | `transaction-contract-v1.mjs` | 7b5df38e fold(S6-core-chain): transaction-contract-v1 + command-audit contract  | 2026-12-08 | import removed |
 | 36 | `afk-chest-runtime-v1.mjs` | 26e42806 fold(S6-deeper-9): afk-chest-runtime-v1 via fragment+installFoldedFrag | 2026-12-08 | import removed |
@@ -55,7 +55,7 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 45 | `battle-responsive-luc-anh-audio-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
 | 46 | `battle-audio-lifecycle-v1.mjs` | e0be981d refactor(S6e): bo tiep 3 script theo thu tu build (#502) | 2026-12-07 | import removed |
 | 47 | `battle-phase1-trace-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
-| 48 | `splus-runtime-v1.mjs` | c16ed170 refactor(S6): fold splus-runtime-v1 (hybrid + fixture migration, 54/179) | 2026-12-08 | hybrid fragment (retained import) |
+| 48 | `splus-runtime-v1.mjs` | c16ed170 refactor(S6): fold splus-runtime-v1 (hybrid + fixture migration, 54/17 | 2026-12-08 | hybrid fragment (retained import) |
 | 49 | `campaign-reference-flow-v1.mjs` | 657e8f91 refactor(S6-deeper): fold campaign-reference-flow-v1, upstream show()  | 2026-12-08 | import removed |
 | 51 | `account-gear-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
 | 52 | `tower-runtime-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
@@ -80,6 +80,19 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 72 | `lanes/tkt-0044-vault.mjs` | f31e536d fold(S6-P1): vault-hall-v1.mjs raw head+body fragments at lane tkt-004 | 2026-12-09 | import removed |
 | 73 | `lanes/tkt-0046-tower.mjs` | e5ca39fb fold(S6-P1): tower-3d-v1.mjs raw head+body fragments at lane tkt-0046- | 2026-12-09 | import removed |
 | 74 | `lanes/tkt-0047-expedition.mjs` | 488c7411 fold(S6-P1): expedition-3d-v1.mjs raw head+body fragments at lane tkt- | 2026-12-09 | import removed |
+| 75 | `lanes/tkt-0048-shop.mjs` | 6e65366f fold(S6-P1): shop/summon/arena/hunt/festival/hero-detail/daily/campaig | 2026-12-09 | import removed |
+| 76 | `lanes/tkt-0049-summon.mjs` | 6e65366f fold(S6-P1): shop/summon/arena/hunt/festival/hero-detail/daily/campaig | 2026-12-09 | import removed |
+| 77 | `lanes/tkt-0050-arena.mjs` | 6e65366f fold(S6-P1): shop/summon/arena/hunt/festival/hero-detail/daily/campaig | 2026-12-09 | import removed |
+| 78 | `lanes/tkt-0051-hunt.mjs` | 6e65366f fold(S6-P1): shop/summon/arena/hunt/festival/hero-detail/daily/campaig | 2026-12-09 | import removed |
+| 79 | `lanes/tkt-0052-festival.mjs` | 6e65366f fold(S6-P1): shop/summon/arena/hunt/festival/hero-detail/daily/campaig | 2026-12-09 | import removed |
+| 80 | `lanes/tkt-0053-hero-detail.mjs` | 6e65366f fold(S6-P1): shop/summon/arena/hunt/festival/hero-detail/daily/campaig | 2026-12-09 | import removed |
+| 81 | `lanes/tkt-0054-daily.mjs` | 6e65366f fold(S6-P1): shop/summon/arena/hunt/festival/hero-detail/daily/campaig | 2026-12-09 | import removed |
+| 82 | `lanes/tkt-0055-campaign.mjs` | 6e65366f fold(S6-P1): shop/summon/arena/hunt/festival/hero-detail/daily/campaig | 2026-12-09 | import removed |
+| 83 | `lanes/tkt-0056-journey.mjs` | 6e65366f fold(S6-P1): shop/summon/arena/hunt/festival/hero-detail/daily/campaig | 2026-12-09 | import removed |
+| 84 | `lanes/tkt-0057-end.mjs` | 9c180a4b fold(S6-P1): end/story/net/team 3d appenders - P1 complete (113/179 TR | 2026-12-09 | import removed |
+| 85 | `lanes/tkt-0058-story.mjs` | 9c180a4b fold(S6-P1): end/story/net/team 3d appenders - P1 complete (113/179 TR | 2026-12-09 | import removed |
+| 86 | `lanes/tkt-0059-net.mjs` | 9c180a4b fold(S6-P1): end/story/net/team 3d appenders - P1 complete (113/179 TR | 2026-12-09 | import removed |
+| 87 | `lanes/tkt-0060-team.mjs` | 9c180a4b fold(S6-P1): end/story/net/team 3d appenders - P1 complete (113/179 TR | 2026-12-09 | import removed |
 | 88 | `lanes/tkt-0061-skill-seals-a.mjs` | ed2d923c fold(S6-p2): skill-seals-a-v1 (TKT-0061) head+body fragment at chain p | 2026-12-09 | import removed |
 | 89 | `lanes/tkt-0062-skill-seals-b.mjs` | e9b2505b fold(S6-p2): skill-seals-b-v1 (TKT-0062) head+body fragment at chain p | 2026-12-09 | import removed |
 | 90 | `lanes/tkt-0063-skill-seals-c.mjs` | abaa304a fold(S6-p2): skill-seals-c-v1 (TKT-0063) head+body fragment at chain p | 2026-12-09 | import removed |

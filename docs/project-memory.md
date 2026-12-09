@@ -2493,3 +2493,21 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   skill-kit side-effect import rewritten to a named (hybrid) import; 88 removals + 2 retained hybrids
   = 90. Base 61 on main = 60 removals + splus hybrid.
 - Next: continue remaining chain folds; keep folded-list.md in sync and TRUE count = row count.
+
+## S6 core chain pass 23 (2026-12-09, integrator) - P1b merged (d9be76c0, fix 25437180); 132/179
+
+- Merged s6/p1b-index-screens (9c180a4b, 13 folds: tkt-0048 shop, 0049 summon, 0050 arena, 0051 hunt,
+  0052 festival, 0053 hero-detail, 0054 daily, 0055 campaign, 0056 journey, 0057 end, 0058 story,
+  0059 net, 0060 team). One conflict in scripts/build-static.mjs resolved in original chain order:
+  0058-0060 fold blocks inserted before the existing 0061-0063 blocks. Merge d9be76c0.
+- **Stale-fragment drift caught by the gate:** first build differed from main in index.html only
+  (hunt fragment's hushParentBgm still had the pre-P3 body). P3 (e9d3d790) had neutralized the
+  injected hunt copy in scripts/hunt-3d-v1.mjs (TKT-0158); the p1b snapshot predated it. Fixed by
+  refreshing src/ui/folded/hunt-3d-v1-body.html to the current injector output (commit 25437180);
+  fold KEPT, no test assertion touched. Lesson: after merging a fold package that snapshots an
+  owner, re-check fragments against owners edited by later merges.
+- FULL GATE (PASS): dist 3397 sha256 byte-identical to C:\lt\s6-main-wt\dist; guardrails x2 38/38;
+  npm test 19 fails = 18 baseline + loading-lossless rmSync EPERM (host flake, identical on main);
+  mojibake raw-byte counts identical to main.
+- **Canonical list regenerated: docs/s6-folded-list.md = 132 rows => OFFICIAL 132/179**
+  (130 import removals + 2 hybrids). Checkpoints unchanged through 4cf0ad91 = 119; +13 P1b.
