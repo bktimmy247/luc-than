@@ -351,21 +351,38 @@ await import('./lanes/tkt-0057-end.mjs');
 await import('./lanes/tkt-0058-story.mjs');
 await import('./lanes/tkt-0059-net.mjs');
 await import('./lanes/tkt-0060-team.mjs');
-await import('./lanes/tkt-0061-skill-seals-a.mjs');
-await import('./lanes/tkt-0062-skill-seals-b.mjs');
-await import('./lanes/tkt-0063-skill-seals-c.mjs');
+// S6-fold: ./lanes/tkt-0061-skill-seals-a.mjs folded (static head/body appends installed at the old chain position).
+installFoldedFragment(root, { fragment: 'skill-seals-a-v1-head.html', id: 'hv-skill-seals-a-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'skill-seals-a-v1-body.html', id: 'hv-skill-seals-a-js', at: 'body' });
+// S6-fold: ./lanes/tkt-0062-skill-seals-b.mjs folded (static head/body appends installed at the old chain position).
+installFoldedFragment(root, { fragment: 'skill-seals-b-v1-head.html', id: 'hv-skill-seals-b-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'skill-seals-b-v1-body.html', id: 'hv-skill-seals-b-js', at: 'body' });
+// S6-fold: ./lanes/tkt-0063-skill-seals-c.mjs folded (static head/body appends installed at the old chain position).
+installFoldedFragment(root, { fragment: 'skill-seals-c-v1-head.html', id: 'hv-skill-seals-c-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'skill-seals-c-v1-body.html', id: 'hv-skill-seals-c-js', at: 'body' });
 
 // SAFARI 2026-09-12 overlay pin — visualViewport + drop body.night containing-block.
 // Keep AFTER Wave G stubs. Do not restyle .cs-prepare.
-await import('./overlay-safari-hotfix-v1.mjs');
+// S6-fold: ./overlay-safari-hotfix-v1.mjs folded (static head/body appends installed at the old chain position). The viewport-fit=cover meta is pre-applied to source index.html.
+installFoldedFragment(root, { fragment: 'overlay-safari-hotfix-v1-head.html', id: 'hv-overlay-safari-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'overlay-safari-hotfix-v1-body.html', id: 'hv-overlay-safari-js', at: 'body' });
 
 // WAVE-H 2026-09-12 TKT-0065…0073 — fill stubs; do not add imports.
 // Keep AFTER overlay-safari-hotfix-v1.mjs. Do not touch journey-3d / end-3d.
-await import('./lanes/tkt-0065-tower-battle.mjs');
-await import('./lanes/tkt-0066-hub-back.mjs');
-await import('./lanes/tkt-0067-train.mjs');
-await import('./lanes/tkt-0068-skill-seals-d.mjs');
-await import('./lanes/tkt-0069-challenge.mjs');
+// S6-fold: ./lanes/tkt-0065-tower-battle.mjs folded (static head/body appends installed at the old chain position). Owner tower-battle-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'tower-battle-v1-body.html', id: 'hv-tower-battle-js', at: 'body' });
+// S6-fold: ./lanes/tkt-0066-hub-back.mjs folded (static head/body appends installed at the old chain position). Owner hub-back-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'hub-back-v1-head.html', id: 'hv-hub-back-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'hub-back-v1-body.html', id: 'hv-hub-back-js', at: 'body' });
+// S6-fold: ./lanes/tkt-0067-train.mjs folded (static head/body appends installed at the old chain position). Owner train-3d-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'train-3d-v1-head.html', id: 'hv-train-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'train-3d-v1-body.html', id: 'hv-train-3d-js', at: 'body' });
+// S6-fold: ./lanes/tkt-0068-skill-seals-d.mjs folded (static head/body appends installed at the old chain position). Owner skill-seals-d-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'skill-seals-d-v1-head.html', id: 'hv-skill-seals-d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'skill-seals-d-v1-body.html', id: 'hv-skill-seals-d-js', at: 'body' });
+// S6-fold: ./lanes/tkt-0069-challenge.mjs folded (static head/body appends installed at the old chain position). Owner challenge-3d-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'challenge-3d-v1-head.html', id: 'hv-challenge-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'challenge-3d-v1-body.html', id: 'hv-challenge-3d-js', at: 'body' });
 await import('./lanes/tkt-0070-campaign-foes-a.mjs');
 await import('./lanes/tkt-0071-campaign-foes-b.mjs');
 await import('./lanes/tkt-0072-campaign-foes-c.mjs');
@@ -373,14 +390,24 @@ await import('./lanes/tkt-0073-npc-busts.mjs');
 
 // WAVE-I 2026-09-12 TKT-0074 Auth API — fill stub; do not add imports.
 // Same-origin /api on this Vercel project. Keep AFTER safari. Do not edit index.html.
-await import('./lanes/tkt-0074-auth.mjs');
+// S6-fold: ./lanes/tkt-0074-auth.mjs folded (static head/body appends installed at the old chain position). Owner net-auth-v1.mjs kept unimported (tests read src/ui/net-auth-runtime.js).
+// Drift rule: cloud-session.mjs / net-auth-runtime.js / net-auth.css change -> regenerate both fragments.
+installFoldedFragment(root, { fragment: 'net-auth-v1-head.html', id: 'hv-net-auth-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'net-auth-v1-body.html', id: 'hv-net-auth-js', at: 'body' });
+// login-gate-v1.mjs stays in the chain (gate runtime is still build-time injected, anchored by the fold above).
+await import('./login-gate-v1.mjs');
 // 2026-09-27 login-gate modal stacking + battle-return route preservation.
 // Keep AFTER tkt-0074 (anchors on the inlined gate runtime). Do not edit index.html.
-await import('./login-gate-modal-topmost-v1.mjs');
+// S6-fold: ./login-gate-modal-topmost-v1.mjs folded. Its enterGame guarded-navTo edit is pre-applied to
+// source src/ui/login-gate-runtime.js (login-gate-v1.mjs still injects that runtime earlier in the chain).
+// The head style installs at the old chain position. Owner file KEPT UNCHANGED + unimported (test reads it).
+installFoldedFragment(root, { fragment: 'login-gate-modal-topmost-v1-head.html', id: 'hv-login-modal-topmost-v1', at: 'head' });
 
 // WAVE-K 2026-09-12 TKT-0083 hồ sơ avatar / giftcode / cài đặt.
 // Keep AFTER auth. Capture #hubScreen .art-avatar. Do not edit index.html.
-await import('./lanes/tkt-0083-profile.mjs');
+// S6-fold: ./lanes/tkt-0083-profile.mjs folded (static head/body appends installed at the old chain position). Owner profile-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'profile-v1-head.html', id: 'hv-profile-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'profile-v1-body.html', id: 'hv-profile-js', at: 'body' });
 
 // WAVE-S 2026-09-13 TKT-0108 An Bá Đạo lore — Chinh chiến sáu ấn. Keep AFTER profile.
 // S6-fold: lanes/tkt-0108-lore.mjs -> lore-an-ba-dao-v1.mjs folded (pure embed). The lore css +
@@ -397,10 +424,13 @@ installFoldedFragment(root, { fragment: 'campaign-map-v1-head.html', id: 'hv-cam
 installFoldedFragment(root, { fragment: 'campaign-map-v1-body.html', id: 'hv-campmap-js', at: 'body' });
 
 // WAVE-S 2026-09-13 TKT-0109 Bách Bảo Rương Kiếm Thế. Keep AFTER lore.
-await import('./lanes/tkt-0109-bbr.mjs');
+// S6-fold: ./lanes/tkt-0109-bbr.mjs folded (static head/body appends installed at the old chain position). Owner bach-bao-ruong-v1.mjs kept unimported (tests read src/ui/bach-bao-ruong-*).
+installFoldedFragment(root, { fragment: 'bach-bao-ruong-v1-head.html', id: 'hv-bbr-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'bach-bao-ruong-v1-body.html', id: 'hv-bbr-js', at: 'body' });
 
 // WAVE-S 2026-09-13 TKT-0111 economy drip Tinh/Hoạt + nhãn B/A/S/S+.
-await import('./lanes/tkt-0111-econ.mjs');
+// S6-fold: ./lanes/tkt-0111-econ.mjs folded (static head/body appends installed at the old chain position). Owner economy-balance-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'economy-balance-v1-body.html', id: 'hv-econ-js', at: 'body' });
 
 // TKT-0118 — player EXP and level gates; after all campaign/reward owners.
 // S6-fold: player-progress-v1.mjs folded (hybrid). Its 7 source anchors (domain+runtime embed
@@ -584,8 +614,10 @@ await installBattleEnemyCellCleanup(root);
 // chapterSettlement-guarded campaignStages delete x2 — all pre-applied to source index.html.
 // Owner file KEPT UNCHANGED + unimported (tests/campaign-chapter-settlement.test.mjs reads the runtime).
 // Drift rule: campaign-chapter-settlement-runtime.js change -> refresh the source embed same commit.
-const { installLegacySkillMap } = await import('./legacy-skill-map-v1.mjs');
-installLegacySkillMap(root);
+// S6-fold: legacy-skill-map-v1.mjs folded. The mapSkill bridge (HV_LEGACY_SKILL_MAP_V1
+// + mapLegacyCombatSkill function + wrapper) is pre-applied to source index.html.
+// Owner file KEPT UNCHANGED + unimported (tests/legacy-skill-map.test.mjs imports patchLegacySkillMap).
+// Drift rule: src/domain/combat/legacy-skill-map.mjs change -> refresh the source literal same commit.
 // S6-coupled: mixed-combat-healing-v1 folded into source battle.html (3q group). No test refs; owner deleted.
 // S6-coupled: mixed-status-tick-v1.mjs folded into source battle.html (splus-unlocked mixed group,
 // pre-applied in chain order). Owner file kept unimported (tests read/execute it on dist);
