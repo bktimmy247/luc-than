@@ -74,7 +74,7 @@
       <div class="hv-cityf-note">
         <p><b>Hắc Thị</b> · chợ đen giang hồ, 8 món mỗi ngày, đổi hàng lúc nửa đêm</p>
         <p><b>Tụ Bảo Các</b> · đổi Điểm tích từ Bách Bảo Rương lấy bảo vật</p>
-        <p class="bal"><img src="assets/items/materials/gold.png" alt=""> ${fmtN(P.gold)} · <img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt=""> ${fmtN(P.gems)} · Điểm <b>${fmtN(bbrPts)}</b></p>
+        <p class="bal"><img src="assets/items/materials/gold.png" alt=""> ${fmtN(P.gold)} · <img src="assets/ui/menu-v3233/icons/lossless-v1/resource-gem-imagen.webp" alt=""> ${fmtN(P.gems)} · Điểm <b>${fmtN(bbrPts)}</b></p>
       </div>
     </div>`;
     let pts = root.querySelector('#hvShopPts');

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REWARD_ICONS, REWARD_ICON_FALLBACK } from '../scripts/result-reward-icons.mjs';
+import { patchLoadingImages } from '../scripts/build/loading-lossless.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
@@ -27,7 +28,7 @@ test('battle.html reward cards mirror the shared map (no drift, gems present, ne
   assert.match(battle, /RESULT_REWARD_ART_FALLBACK = "assets\/result-art\/reward-empty-slot-imagen-v154\.png"/);
   for (const [id, src] of Object.entries(REWARD_ICONS)) {
     const key = id === 'shards' ? 'shards' : id;
-    assert.ok(battle.includes(`${key}: "${src}"`), `battle.html missing ${key} -> ${src}`);
+    assert.ok(battle.includes(patchLoadingImages(`${key}: "${src}"`)), `battle.html missing ${key} -> ${src}`);
   }
   const cardMap = battle.slice(battle.indexOf('RESULT_REWARD_ART_ICONS = Object.freeze({'),
     battle.indexOf('const RESULT_REWARD_ART_FALLBACK'));

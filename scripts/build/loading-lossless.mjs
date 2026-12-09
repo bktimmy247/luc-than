@@ -18,6 +18,15 @@ export function patchLoadingImages(html,backgrounds=LOADING_BACKGROUNDS){
  for(const src of backgrounds)out=out.replaceAll(src,outputPath(src));
  return out;
 }
+// P0: the URL map is pre-applied to source index.html + battle.html at the same
+// bytes this used to write, so the build only encodes assets. Guard that the
+// source map never regresses: 0 icon .png refs and 0 background .png refs.
+export function assertLoadingMap(html,label){
+ const png=[...html.matchAll(/assets\/ui\/menu-v3233\/icons\/([^\s"'`<>/]+)\.png/g)].map(m=>m[1]);
+ if(png.length)throw new Error(label+': '+png.length+' icon .png refs remain ('+png.join(',')+')');
+ const missing=LOADING_BACKGROUNDS.filter(src=>html.includes(src));
+ if(missing.length)throw new Error(label+': background .png refs remain ('+missing.join(',')+')');
+}
 export async function buildLoadingLossless(root,{backgrounds=LOADING_BACKGROUNDS}={}){
  const dist=join(root,'dist'),icons=join(dist,iconDir);
  const sources=[...readdirSync(icons).filter(n=>n.endsWith('.png')&&n!=='friends.png').sort().map(n=>iconDir+'/'+n),...backgrounds];
@@ -35,9 +44,14 @@ export async function buildLoadingLossless(root,{backgrounds=LOADING_BACKGROUNDS
   const dest=outputPath(src);mkdirSync(dirname(join(dist,dest)),{recursive:true});writeFileSync(join(dist,dest),encoded);
   images.push({src,dest,width:info.width,height:info.height,before:original.length,after:encoded.length,visiblePixelsEqual:true});
  }
+ const problems=[];
  for(const name of ['index.html','battle.html']){
-  const file=join(dist,name);if(existsSync(file))writeFileSync(file,patchLoadingImages(readFileSync(file,'utf8'),backgrounds));
+  const file=join(dist,name);if(!existsSync(file))continue;
+  // P0: the whole static map now lives in the owning source files, so the build
+  // no longer edits HTML. Fail closed if any generator reintroduces a .png URL.
+  try{assertLoadingMap(readFileSync(file,'utf8'),'dist/'+name)}catch(error){problems.push(error.message);}
  }
+ if(problems.length)throw new Error(problems.join(' | '));
  const report={images,before:images.reduce((n,x)=>n+x.before,0),after:images.reduce((n,x)=>n+x.after,0)};
  writeFileSync(join(dist,'loading-lossless-report.json'),JSON.stringify(report,null,2));
  console.log('LOADING_LOSSLESS:'+JSON.stringify(report));return report;

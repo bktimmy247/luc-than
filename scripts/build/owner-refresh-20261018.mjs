@@ -153,7 +153,10 @@ export function patchOwnerRefresh(input,kind){
  return s;
 }
 export function installOwnerRefresh(root=process.cwd()){
- for(const [file,kind] of [['index.html','host'],['battle.html','battle']]){const p=join(root,'dist',file);writeFileSync(p,patchOwnerRefresh(readFileSync(p,'utf8'),kind));}
+ // P0: index.html's owner-refresh content is already in source (marker + manifest +
+ // detail-idle owner), so only battle.html is transformed here. Fingerprinting still
+ // rewrites URLs in both pages.
+ for(const [file,kind] of [['battle.html','battle']]){const p=join(root,'dist',file);writeFileSync(p,patchOwnerRefresh(readFileSync(p,'utf8'),kind));}
  fingerprintOwnerAssets(root);
 }
 
