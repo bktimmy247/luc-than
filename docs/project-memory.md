@@ -2812,3 +2812,30 @@ still needs the campaign-scene embed relocation.
 - **docs/s6-folded-list.md: 177 rows (154 removals + 2 hybrid-callables + 17 moved modules + 4 stubs).**
 - Chain imports of the 179 left in build-static.mjs: 4 = 2 hybrids (skill-kit, splus) + 2 to fold
   (authored-hero-install #166, hero-rarity-stars #172). Remaining to fold: 2.
+
+## S6 core chain pass 33 (2026-12-09, integrator) - k2-reg tail merged; FOLD COMPLETE 179/179
+
+- Merged s6/k2-reg @ dd13d5f6 (no-ff, 98393759) on top of 892a06ba. Its two owners are the last
+  imports of the 179 chain: authored-hero-install (#166, 3d515b0d) and hero-rarity-stars-v1
+  (#172, dd13d5f6). Both folded into source (host block, hero DATA/CHARACTER_MANIFEST, battle
+  runtime, afk-chest scene assigns; SSR base-star policy + ceremony skin) with only chain-position
+  fragments left: authored-hero-detail-head.html (head) and hero-rarity-stars-end.html (EOF).
+  Conflict-free ort merge (no manual conflict); the generators-tail moves (scripts/build/ + 4
+  stubs) were preserved and the authored-hero-install -> hero-rarity-stars order kept.
+- Gate: dist 3397 files, sha256 byte-identical to main 26c4deaf (0 differing, 0 only-in-x);
+  guardrails x2 38/38 (0 new); full suite 4138 tests / 23 failing cases = 18 baseline names +
+  loading-lossless EPERM host flake, 0 NEW (unsharded run truncates at the same file as main and
+  as C:/lt/full-test-out.txt); mojibake counts identical to main dist (0 new).
+- **docs/s6-folded-list.md: 179 rows (156 import removals + 2 hybrid-callables + 17 moved modules
+  + 4 stubs) => OFFICIAL 179/179.**
+- Chain imports of the 179 left in build-static.mjs: ZERO. What remains in the chain are 3 non-179
+  source modules (folded-index-blocks.mjs fragment helper; hero-presentation-registry.mjs;
+  luc-anh-idle-asset.mjs), the 2 retained builder callables (skill-kit-runtime, splus-runtime,
+  both under scripts/build/), and 20 scripts/build/ module imports (the 2 hybrids plus 18 moved module owners). Of those 18, two are pure
+  generators/validators (ong-pho-original-png-recovery, hero-doctor) and one is assert-only
+  (campaign-fixed-slots); the other 15 still edit built HTML at build time by anchor
+  (owner-refresh-20261018, forge-item-assets, summon-runtime, login-gate, campaign-mobile-atlas,
+  campaign-preparation-idle, battle-persistent-pages, battle-enemy-cell-cleanup, loading-lossless,
+  summon-showcase, ios-atlas-budget, dinh-loi-mobile-atlas, campaign-farm-attack-specs,
+  hub-main-city-art, detail-idle-target). They are build steps, not patch-chain owners, but they
+  are the residual string-editing surface; no further fold is planned for them.

@@ -3,14 +3,14 @@
 Base chain: `scripts/build-static.mjs` at `f95f0272` (origin/main when the 179 inventory was generated) - 179 unique `import('./...mjs')` patch scripts.
 A row = a script from that 179 list that has LEFT the build chain at `4016e492` (s6/core-chain), i.e. no longer executed as a build-time patch.
 
-- Rows: **177** => official **177/179**.
-- import removed: 154
+- Rows: **179** => official **179/179**.
+- import removed: 156
 - hybrid fragment (still imported only for a builder callable, patch folded): 2
 - moved to build module (git mv to scripts/build/, same chain position): 17
 - stub tombstoned (WAITING_ASSET no-op, files kept, no longer imported): 4
 - Re-added as fragment: none of the 179. (`login-gate-v1.mjs` is NOT one of the 179: origin/main never imported it directly; P2 removed its lane owner `lanes/tkt-0074-auth.mjs` and added `await import('./login-gate-v1.mjs')` as a new direct import, so it has no row and does not change the count.)
 
-Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b); 64d34f47 = 142 (+10 K1a); 05223e2a = 144 (+2 P4); e49484e3 = 147 (+3 K1b); 3a552658 = 148 (+1 K1c); 49444d74 = 149 (+1 core-screen-polish); ab4e9700 = 150 (+1 K1d custom-alpha); 16910671 = 155 (+5 generators moved to scripts/build/); 9fa592e3 = 161 (+6 roster heroes); f925159d = 168 (+7 generators batch 2); 4016e492 = 177 (+5 moved + 4 stubs).
+Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b); 64d34f47 = 142 (+10 K1a); 05223e2a = 144 (+2 P4); e49484e3 = 147 (+3 K1b); 3a552658 = 148 (+1 K1c); 49444d74 = 149 (+1 core-screen-polish); ab4e9700 = 150 (+1 K1d custom-alpha); 16910671 = 155 (+5 generators moved to scripts/build/); 9fa592e3 = 161 (+6 roster heroes); f925159d = 168 (+7 generators batch 2); 4016e492 = 177 (+5 moved + 4 stubs); 892a06ba = 177 (gate re-pin of the same tail); 98393759 = 179 (+2 import removals: authored-hero-install, hero-rarity-stars).
 
 | # | script | folded by | date | type |
 |---|---|---|---|---|
@@ -191,3 +191,5 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 100 | `lanes/tkt-0073-npc-busts.mjs` | c967a01e S6-generators batch 3: WAITING_ASSET no-op stub tombstoned in chain position, file kept | 2026-12-09 | stub-tombstoned |
 | 173 | `hub-main-city-art-v1.mjs` | c967a01e S6-generators batch 3: moved to scripts/build/ in chain position, file kept | 2026-12-09 | moved-to-build-module |
 | 174 | `detail-idle-target-v1.mjs` | c967a01e S6-generators batch 3: moved to scripts/build/ in chain position, file kept | 2026-12-09 | moved-to-build-module |
+| 166 | `authored-hero-install.mjs` | 3d515b0d fold(S6-k2-reg): authored-hero-install into source (169/179) | 2026-12-09 | import removed |
+| 172 | `hero-rarity-stars-v1.mjs` | dd13d5f6 fold(S6-k2-reg): hero-rarity-stars-v1 into source (170/179) | 2026-12-09 | import removed |
