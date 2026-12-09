@@ -318,12 +318,24 @@ installFoldedFragment(root, { fragment: 'forge-hall-v1-body.html', id: 'hv-forge
 // in src/ui/folded/ and installed here at the old chain position. Owner file kept
 // unimported (tests read/execute it); source index.html unchanged.
 installFoldedFragment(root, { fragment: 'preview-journey-unlock-v1-body.html', id: 'hv-preview-unlock-js', at: 'body' });
-await import('./lanes/tkt-0037-bag.mjs');
-await import('./lanes/tkt-0038-mail.mjs');
-await import('./lanes/tkt-0039-jobs.mjs');
-await import('./lanes/tkt-0040-guild.mjs');
-await import('./lanes/tkt-0041-friends.mjs');
-await import('./lanes/tkt-0042-chat.mjs');
+// S6-P1 folded: ./lanes/tkt-0037-bag.mjs -> bag-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'bag-hall-v1-head.html', id: 'hv-bag-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'bag-hall-v1-body.html', id: 'hv-bag-hall-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0038-mail.mjs -> mail-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'mail-hall-v1-head.html', id: 'hv-mail-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'mail-hall-v1-body.html', id: 'hv-mail-hall-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0039-jobs.mjs -> jobs-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'jobs-hall-v1-head.html', id: 'hv-jobs-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'jobs-hall-v1-body.html', id: 'hv-jobs-hall-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0040-guild.mjs -> guild-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'guild-hall-v1-head.html', id: 'hv-guild-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'guild-hall-v1-body.html', id: 'hv-guild-hall-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0041-friends.mjs -> friends-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'friends-hall-v1-head.html', id: 'hv-friends-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'friends-hall-v1-body.html', id: 'hv-friends-hall-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0042-chat.mjs -> chat-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'chat-hall-v1-head.html', id: 'hv-chat-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'chat-hall-v1-body.html', id: 'hv-chat-hall-js', at: 'body' });
 // S6-coupled: social-broadcast-v1.mjs folded (static head+body appends (chat-channels + broadcast-marquee), no consumers).
 installFoldedFragment(root, { fragment: 'social-broadcast-v1-head.html', id: 'hv-chat-channels-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'social-broadcast-v1-body.html', id: 'hv-chat-channels-js', at: 'body' });
@@ -332,10 +344,18 @@ installFoldedFragment(root, { fragment: 'summon-reveal-v1-head.html', id: 'hv-su
 installFoldedFragment(root, { fragment: 'summon-reveal-v1-body.html', id: 'hv-summon-reveal-js', at: 'body' });
 // S6-coupled: qa-grant-v1.mjs folded (static body append, no consumers).
 installFoldedFragment(root, { fragment: 'qa-grant-v1-body.html', id: 'hv-qa-grant-js', at: 'body' });
-await import('./lanes/tkt-0043-clan.mjs');
-await import('./lanes/tkt-0044-vault.mjs');
-await import('./lanes/tkt-0046-tower.mjs');
-await import('./lanes/tkt-0047-expedition.mjs');
+// S6-P1 folded: ./lanes/tkt-0043-clan.mjs -> clan-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'clan-hall-v1-head.html', id: 'hv-clan-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'clan-hall-v1-body.html', id: 'hv-clan-hall-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0044-vault.mjs -> vault-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'vault-hall-v1-head.html', id: 'hv-vault-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'vault-hall-v1-body.html', id: 'hv-vault-hall-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0046-tower.mjs -> tower-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'tower-3d-v1-head.html', id: 'hv-tower-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'tower-3d-v1-body.html', id: 'hv-tower-3d-js', at: 'body' });
+// S6-P1 folded: ./lanes/tkt-0047-expedition.mjs -> expedition-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'expedition-3d-v1-head.html', id: 'hv-expedition-3d-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'expedition-3d-v1-body.html', id: 'hv-expedition-3d-js', at: 'body' });
 await import('./lanes/tkt-0048-shop.mjs');
 await import('./lanes/tkt-0049-summon.mjs');
 await import('./lanes/tkt-0050-arena.mjs');
