@@ -1062,67 +1062,138 @@ function savedSceneSquad() {
 function scenePower(squad) { return squad.reduce((sum, pick) => sum + heroPower(pick.id), 0); }
 function setSceneText(selector, value) { const el = sceneState.root?.querySelector(selector); if (el && el.textContent !== String(value)) el.textContent = value; }
 function campaignPackFor(src, spec) {
-  if (!spec || !src.startsWith('assets/characters/')) return null;
+  if (!spec || !src.startsWith('assets/')) return null;
   const rows = spec.rows || Math.ceil(spec.frames / spec.cols);
-  return {
-    heroId: src,
-    clip: src.includes('/run-') ? 'run' : 'idle',
-    tier: 'campaign-lite',
-    src,
-    decodedBytes: (spec.atlasWidth || spec.cols * spec.cellW) * (spec.atlasHeight || rows * spec.cellH) * 4
-  };
+  const width = spec.atlasWidth || spec.cols * (spec.strideW || spec.cellW);
+  const height = spec.atlasHeight || rows * (spec.strideH || spec.cellH);
+  return {heroId:src,clip:src.includes('/run-')?'run':'idle',tier:'campaign-lite',src,
+    decodedBytes:width*height*4,priority:Number(spec.loadPriority)||0};
 }
 function campaignBattleOpen() {
   try { return !!document.getElementById('hvBattleOverlay')?.classList.contains('is-open'); }
   catch (_) { return false; }
 }
-function dropSceneStored(stored) {
-  const image = stored?.image || stored;
-  if (!image) return;
-  try { image.onload = null; image.onerror = null; } catch (_) {}
-  try { if (image.removeAttribute) image.removeAttribute('src'); else if ('src' in image) image.src = ''; } catch (_) {}
-}
-function releaseSceneAtlases() {
-  for (const [, stored] of Array.from(sceneImages)) dropSceneStored(stored);
-  sceneImages.clear();
-  try { sceneResourceCache.purge(); } catch (_) {}
-}
-try { window.__HV_CAMPAIGN_RELEASE_ATLASES = releaseSceneAtlases; } catch (_) {}
-function emptySceneImage() {
-  return { complete: false, naturalWidth: 0, naturalHeight: 0 };
-}
-function imageForScene(src, spec = null) {
-  // Rendering itself pauses while a battle overlay is genuinely open. Do not
-  // turn a stale overlay class into a permanent empty image for a hero.
-  const existing = sceneImages.get(src);
-  if (existing) return existing.image || existing;
-  const pack = campaignPackFor(src, spec);
-  if (pack) {
-    const handle = sceneResourceCache.ensure(pack, 'campaign');
-    sceneImages.set(src, handle);
-    handle.promise.then(() => { if (sceneState.active) drawScene(performance.now()); }).catch(() => {
-      // Failed admission is retryable after another asset releases. Never cache
-      // a dead handle forever and silently erase this actor.
-      if (sceneImages.get(src) === handle) sceneImages.delete(src);
-      if (sceneState.active) drawScene(performance.now());
+/* HV_CAMPAIGN_RESOURCE_LIFECYCLE_V1 */
+const sceneImageOwner=(function createCampaignSceneImageOwner(options) {
+  const { images, cache, packFor, makeImage, draw, scheduleFrame, cancelFrame } = options;
+  const now = options.now || Date.now;
+  const active = options.active || (() => true);
+  const setTimer = options.setTimer || setTimeout;
+  const clearTimer = options.clearTimer || clearTimeout;
+  const empty = Object.freeze({ complete: false, naturalWidth: 0, naturalHeight: 0 });
+  const wanted = new Set(), failures = new Map();
+  let epoch = 0, paint = null, retryTimer = null, scope = null, unlink = null, clearing = false;
+
+  function redraw() {
+    if (!active() || paint != null) return;
+    const generation = epoch;
+    paint = scheduleFrame(() => {
+      if (generation !== epoch) return;
+      paint = null;
+      if (active()) draw();
     });
-    sceneState.scope?.add(() => {
-      sceneResourceCache.release(handle.key, 'campaign', Date.now());
-      if (sceneImages.get(src) === handle) sceneImages.delete(src);
-    });
-    return handle.image;
   }
-  let image = new Image(); image.decoding = 'async';
-  const onload = () => { if (sceneState.active && reducedMotion.matches) drawScene(0); };
-  image.onload = onload;
-  image.src = src; sceneImages.set(src, image);
-  sceneState.scope?.add(() => {
-    if (image.onload === onload) image.onload = null;
-    if (image.removeAttribute) image.removeAttribute('src'); else image.src = '';
-    if (sceneImages.get(src) === image) sceneImages.delete(src);
-  });
-  return image;
-}
+  function deferRetry() {
+    if (retryTimer != null) return;
+    let due = Infinity;
+    for (const record of images.values()) if (record.failed) due = Math.min(due, record.retryAt);
+    if (!Number.isFinite(due)) return;
+    const generation = epoch;
+    retryTimer = setTimer(() => {
+      if (generation !== epoch) return;
+      retryTimer = null;
+      if (active()) redraw();
+    }, Math.max(1, due - now()));
+  }
+  function forget(src, record) {
+    if (images.get(src) !== record) return;
+    images.delete(src);
+    if (record.handle) cache.release(record.handle.key, 'campaign', now());
+    else if (record.raw) {
+      record.raw.onload = null; record.raw.onerror = null;
+      if (record.raw.removeAttribute) record.raw.removeAttribute('src');
+      else record.raw.src = '';
+    }
+  }
+  function clear() {
+    if (clearing) return;
+    clearing = true;
+    try {
+      epoch++;
+      if (paint != null) cancelFrame(paint);
+      if (retryTimer != null) clearTimer(retryTimer);
+      paint = null; retryTimer = null;
+      const remove = unlink; unlink = null; scope = null;
+      if (typeof remove === 'function') remove();
+      for (const [src, record] of [...images]) forget(src, record);
+      wanted.clear(); failures.clear(); cache.purge();
+    } finally { clearing = false; }
+  }
+  function bindScope() {
+    const next = options.getScope?.();
+    if (!next || next === scope) return;
+    if (scope) clear();
+    scope = next;
+    unlink = next.add?.(clear) || null;
+  }
+  function image(src, spec = null) {
+    if (!src || !active()) return empty;
+    bindScope(); wanted.add(src);
+    let record = images.get(src);
+    if (record?.failed && now() >= record.retryAt) { forget(src, record); record = null; }
+    if (record) return record.failed ? empty : record.handle?.image || record.raw || empty;
+    const generation = epoch, pack = packFor(src, spec);
+    record = { raw: null, handle: null, failed: false, retryAt: 0 };
+    images.set(src, record);
+    const live = () => epoch === generation && images.get(src) === record;
+    const ready = () => {
+      if (!live()) return;
+      failures.delete(src); redraw();
+    };
+    const failed = error => {
+      if (!live()) return;
+      const count = (failures.get(src) || 0) + 1;
+      failures.set(src, count);
+      record.failed = true;
+      record.budgetDenied = /budget/.test(String(error?.message || error));
+      record.retryAt = now() + Math.min(8000, 1000 * 2 ** Math.min(3, count - 1));
+      deferRetry();
+    };
+    try {
+      if (pack) {
+        record.handle = cache.ensure(pack, 'campaign', now());
+        Promise.resolve(record.handle.promise).then(ready, failed);
+      } else {
+        record.raw = makeImage(); record.raw.decoding = 'async';
+        record.raw.onload = ready; record.raw.onerror = failed; record.raw.src = src;
+      }
+    } catch (error) { failed(error); }
+    return record.failed ? empty : record.handle?.image || record.raw || empty;
+  }
+  function beginFrame() { wanted.clear(); }
+  function endFrame() {
+    let released = false;
+    for (const [src, record] of [...images]) if (!wanted.has(src)) {
+      forget(src, record); failures.delete(src); released = true;
+    }
+    cache.sweep?.(now());
+    if (released) for (const record of images.values()) if (record.failed && record.budgetDenied) {
+      record.retryAt = now(); redraw();
+    }
+  }
+  return { image, beginFrame, endFrame, clear };
+})({
+  images:sceneImages,cache:sceneResourceCache,packFor:campaignPackFor,
+  makeImage:()=>new Image(),getScope:()=>sceneState.scope,
+  active:()=>sceneState.active&&!campaignBattleOpen(),
+  draw:()=>drawScene(performance.now()),
+  scheduleFrame:fn=>requestAnimationFrame(fn),cancelFrame:id=>cancelAnimationFrame(id)
+});
+function releaseSceneAtlases(){sceneImageOwner.clear();}
+try{window.__HV_CAMPAIGN_RELEASE_ATLASES=releaseSceneAtlases;}catch(_){}
+function emptySceneImage(){return {complete:false,naturalWidth:0,naturalHeight:0};}
+function imageForScene(src,spec=null){return sceneImageOwner.image(src,spec);}
+
 function frameAt(spec, time) {
   time *= spec.playbackRate ?? 1;
   if (reducedMotion.matches) return 0;
@@ -1316,7 +1387,7 @@ function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
   const image=imageForScene(monster.src);
   const ready=image.complete&&image.naturalWidth>0;
   if(layer==='monsters-back'||layer==='monsters-front') {
-    for(const actor of farm.actors)if(farmAttackSpecs[actor.id])imageForScene(farmAttackSpecs[actor.id].src);
+    // Attack atlases are requested with their spec only by the attacking actor.
 
     for(const mob of [...farm.mobs].sort((a,b)=>a.worldY-b.worldY)) {
       if(!ready||mob.alpha<=0)continue;
@@ -1356,6 +1427,10 @@ function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
 }
 function tEase(t) { return t*(3-2*t); }
 function drawScene(time) {
+  sceneImageOwner.beginFrame();
+  try{return drawSceneContents(time);}finally{sceneImageOwner.endFrame();}
+}
+function drawSceneContents(time) {
   const canvas = sceneState.canvas;
   if (!canvas || !sceneState.active) return;
   if (campaignBattleOpen()) { if (sceneImages.size) releaseSceneAtlases(); return; }
