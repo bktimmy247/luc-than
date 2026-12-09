@@ -390,7 +390,12 @@ await import('./lanes/tkt-0073-npc-busts.mjs');
 
 // WAVE-I 2026-09-12 TKT-0074 Auth API — fill stub; do not add imports.
 // Same-origin /api on this Vercel project. Keep AFTER safari. Do not edit index.html.
-await import('./lanes/tkt-0074-auth.mjs');
+// S6-fold: ./lanes/tkt-0074-auth.mjs folded (static head/body appends installed at the old chain position). Owner net-auth-v1.mjs kept unimported (tests read src/ui/net-auth-runtime.js).
+// Drift rule: cloud-session.mjs / net-auth-runtime.js / net-auth.css change -> regenerate both fragments.
+installFoldedFragment(root, { fragment: 'net-auth-v1-head.html', id: 'hv-net-auth-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'net-auth-v1-body.html', id: 'hv-net-auth-js', at: 'body' });
+// login-gate-v1.mjs stays in the chain (gate runtime is still build-time injected, anchored by the fold above).
+await import('./login-gate-v1.mjs');
 // 2026-09-27 login-gate modal stacking + battle-return route preservation.
 // Keep AFTER tkt-0074 (anchors on the inlined gate runtime). Do not edit index.html.
 await import('./login-gate-modal-topmost-v1.mjs');
