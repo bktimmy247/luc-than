@@ -1,0 +1,195 @@
+<style id="hv-team-3d-css">#hvTeamRoot{
+  --hall-ink:#2d251f;
+  --hall-gold:#d58a14;
+  position:fixed;inset:0;z-index:90;display:none;flex-direction:column;
+  overflow:auto;-webkit-overflow-scrolling:touch;touch-action:manipulation;
+  background:#d7eef5 url('assets/ui/team/team-hall.jpg') center top/cover no-repeat!important;
+  color:var(--hall-ink)!important;font-family:inherit;box-sizing:border-box;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  width:100vw;height:100vh;min-height:100vh;height:100dvh;min-height:-webkit-fill-available;
+  isolation:auto!important;
+}
+#hvTeamRoot.is-open{display:flex}
+#hvTeamRoot[hidden]{display:none!important}
+#hvTeamRoot:before,#hvTeamRoot:after{display:none!important;content:none!important;background:none!important}
+#hvTeamRoot .hv-team-top{
+  flex:0 0 auto;display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:8px;
+  padding:8px 12px 6px;position:sticky;top:0;z-index:12;
+  background:linear-gradient(180deg,rgba(253,249,239,.96),rgba(243,231,207,.94));
+  border-bottom:1px solid #d7b883;box-shadow:0 2px 8px rgba(79,58,27,.14);
+}
+#hvTeamRoot .hv-team-back{
+  width:44px;height:44px;border:0;border-radius:50%;
+  background:linear-gradient(145deg,#fff7df,#f0c692);color:#7a4a1f;
+  box-shadow:0 0 0 1px #d7b36a,0 2px 6px rgba(79,58,27,.2);font-size:22px;line-height:1;cursor:pointer;
+}
+#hvTeamRoot .hv-team-top b{justify-self:center;font-size:16px;letter-spacing:.04em;color:#5a3a18}
+#hvTeamRoot .hv-team-stage{flex:1 1 auto;min-height:420px;padding:8px 10px 28px;box-sizing:border-box}
+#hvTeamRoot .pagehdr{display:none!important}
+#hvTeamRoot .formation-intro{
+  background:linear-gradient(180deg,rgba(255,250,240,.92),rgba(247,237,216,.9))!important;
+  border:1px solid #d7b883!important;color:#2d251f!important;border-radius:16px;
+  box-shadow:0 8px 18px rgba(79,58,27,.12)!important;
+}
+#hvTeamRoot .formation-intro b,#hvTeamRoot .screen-kicker{color:#5a3a18!important}
+#hvTeamRoot .formation-intro small{color:#6d5a3a!important}
+#hvTeamRoot .fieldprev{
+  background:radial-gradient(ellipse at 50% 46%,rgba(248,216,143,.28),transparent 32%),linear-gradient(180deg,rgba(216,238,231,.55),rgba(185,221,210,.42))!important;
+  border-color:#d7b883!important;
+  box-shadow:0 12px 26px rgba(79,58,27,.14),inset 0 1px rgba(255,255,255,.9)!important;
+}
+#hvTeamRoot .fvs{
+  background:rgba(255,253,238,.92)!important;border-color:#d7b883!important;color:#8d5713!important;
+}
+#hvTeamRoot .selbar{
+  background:linear-gradient(180deg,transparent,rgba(247,237,216,.92) 24%)!important;
+}
+#hvTeamRoot .selbar .cnt{
+  background:rgba(255,248,230,.9)!important;border:1px solid #d7b883!important;color:#5a3a18!important;
+}
+#hvTeamRoot .wcap{color:#5a3a18!important;text-shadow:0 1px 0 #fff8e4}
+body.team-3d-active{filter:none}
+body.team-3d-active .hv-brandbar,body.team-3d-active #resbar{display:none!important}
+body.team-3d-active #teamScreen{background:transparent!important;min-height:0!important}
+body.team-3d-active #teamScreen:before,
+body.team-3d-active #teamScreen:after{display:none!important;content:none!important;background:none!important}
+
+/* === Tran Hinh theo concept gpt_image (owner duyet 07/11) ===
+   Anh nen 1054x1492 (ti le 0.7064) phu theo be ngang; moi vi tri tinh theo % anh:
+   x -> cqw, y -> f*141.56cqw (chieu cao anh = 141.56cqw). */
+#hvTeamRoot.is-open{container-type:inline-size;overflow-x:hidden!important;overflow-y:auto!important;
+  background:#3b2a1b url('assets/ui/team/team-concept-tray.webp') top center/100% auto no-repeat!important}
+#hvTeamRoot.is-open::after{content:'';display:block;height:1px}
+#hvTeamRoot .hv-team-top{position:static!important;background:none!important;border:0!important;box-shadow:none!important;height:0!important;padding:0!important}
+#hvTeamRoot .hv-team-top > b{position:absolute!important;left:19cqw;width:62cqw;top:3.2cqw;height:9cqw;display:flex!important;align-items:center;justify-content:center;
+  font-size:22px!important;font-weight:800!important;color:#ffe7a6!important;text-shadow:0 2px 3px #4a0d02,0 0 6px rgba(0,0,0,.55)!important;letter-spacing:.5px;z-index:3}
+#hvTeamRoot .hv-team-back{position:absolute!important;left:2.5cqw!important;top:3cqw!important;width:46px!important;height:46px!important;z-index:6;font-size:0!important;color:transparent!important;
+  background:url('assets/ui/expedition/back-medal.webp') center/contain no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%!important}
+#hvTeamRoot .hv-team-stage,#hvTeamRoot #fieldPrev,#hvTeamRoot #fieldPrev .wside,#hvTeamRoot #fieldPrev .wcol,#hvTeamRoot .selbar{
+  position:static!important;transform:none!important;perspective:none!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important;
+  width:auto!important;height:auto!important;min-height:0!important}
+#hvTeamRoot .hv-team-stage::before,#hvTeamRoot .hv-team-stage::after,#hvTeamRoot #fieldPrev::before,#hvTeamRoot #fieldPrev::after{content:none!important;display:none!important}
+#hvTeamRoot .formation-intro,#hvTeamRoot #fieldPrev .wside.foe,#hvTeamRoot #fieldPrev .wcap,#hvTeamRoot #fieldPrev .fvs span,#hvTeamRoot #fieldPrev .fvs .foep{display:none!important}
+
+/* bang gioi y -> so tuong da chon */
+#hvTeamRoot #teamCount{position:absolute!important;left:23cqw;width:54cqw;top:16.9cqw;height:5.6cqw;display:flex!important;align-items:center;justify-content:center;
+  font-size:13.5px!important;font-weight:800!important;color:#4a2a0c!important;background:none!important;border:0!important;text-shadow:0 1px 0 rgba(255,255,255,.5)!important;z-index:3}
+/* bang luc chien */
+#hvTeamRoot #fieldPrev .fvs{position:absolute!important;left:36cqw;width:28cqw;top:24.3cqw;height:5.9cqw;display:flex!important;align-items:center;justify-content:center;background:none!important;border:0!important;z-index:3}
+#hvTeamRoot #fieldPrev .fvs b:first-child{font-size:15px!important;font-weight:800!important;color:#ffe7a6!important;text-shadow:0 1px 2px #000!important}
+
+/* 6 be da: cot trai = hang sau, cot phai = hang truoc (tren -> duoi) */
+#hvTeamRoot #fieldPrev .wside.ally .wslot{position:absolute!important;width:22cqw!important;height:24cqw!important;margin:0!important;z-index:4;background:none!important;border:0!important;box-shadow:none!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(1){left:19.4cqw!important;top:calc(.375*141.56cqw - 21cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(2){left:18.4cqw!important;top:calc(.469*141.56cqw - 21cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(3){left:18.4cqw!important;top:calc(.574*141.56cqw - 21cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(1){left:54.5cqw!important;top:calc(.409*141.56cqw - 21cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(2){left:54.5cqw!important;top:calc(.503*141.56cqw - 21cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(3){left:57.9cqw!important;top:calc(.606*141.56cqw - 21cqw)!important}
+
+/* khay go: danh sach tuong cuon ngang, moi the khop 1 o khung trong anh */
+#hvTeamRoot #teamGrid{position:absolute!important;left:10.8cqw;width:81.4cqw;top:102.5cqw;height:16.7cqw;display:flex!important;gap:1.97cqw!important;
+  overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0!important;margin:0!important;background:none!important;border:0!important;grid-template-columns:none!important;z-index:4}
+#hvTeamRoot #teamGrid::-webkit-scrollbar{display:none}
+#hvTeamRoot #teamGrid .hcard{flex:0 0 11.6cqw!important;width:11.6cqw!important;height:16.7cqw!important;min-height:0!important;padding:0!important;margin:0!important;scroll-snap-align:start;
+  position:relative!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:3px!important;overflow:hidden!important}
+#hvTeamRoot #teamGrid .hcard > *:not(.av):not(.badge){display:none!important}
+#hvTeamRoot #teamGrid .hcard .av{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;border-radius:3px!important;background-size:cover!important;background-position:center top!important}
+#hvTeamRoot #teamGrid .hcard .av > *{display:none!important}
+#hvTeamRoot #teamGrid .hcard .badge{position:absolute!important;right:2px!important;top:2px!important;width:14px!important;height:14px!important;font-size:10px!important;line-height:14px!important;z-index:2}
+#hvTeamRoot #teamGrid .hcard:not(.sel) .badge{display:none!important}
+#hvTeamRoot #teamGrid .hcard.sel{box-shadow:0 0 0 2px #ffd36a,0 0 8px 2px rgba(255,196,80,.8)!important}
+
+/* 2 nut ve san trong anh */
+#hvTeamRoot #teamQuick,#hvTeamRoot #teamSave{position:absolute!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;min-height:44px!important;padding:0!important;
+  display:flex!important;align-items:center;justify-content:center;font-weight:800!important;color:#fff4d6!important;z-index:4}
+#hvTeamRoot #teamQuick{left:8.5cqw;width:25.6cqw;top:127.2cqw;height:9cqw;font-size:15px!important;text-shadow:0 1px 2px #0b3a24!important}
+#hvTeamRoot #teamSave{left:38.9cqw;width:54.1cqw;top:125.6cqw;height:11.9cqw;font-size:19px!important;text-shadow:0 2px 3px #4a0d02!important}
+#hvTeamRoot #teamQuick:active,#hvTeamRoot #teamSave:active{transform:scale(.96)!important}
+
+/* duoi anh: thu dong hanh */
+#hvTeamRoot #petStrip{position:relative!important;margin:calc(141.56cqw + 6px) 2.5cqw 12px!important;z-index:2}
+#hvTeamRoot #bondBar,#hvTeamRoot #petHome{position:relative!important;margin:0 2.5cqw 10px!important}
+
+/* v2: luc chien vao dung bang toi; tuong tren be = huy hieu tron (khong chong nhau); khu thu dung khung kit */
+#hvTeamRoot #fieldPrev .fvs{position:absolute!important;left:36cqw!important;width:28cqw!important;top:24.3cqw!important;height:5.9cqw!important;right:auto!important;bottom:auto!important;transform:none!important;margin:0!important;padding:0!important}
+#hvTeamRoot #fieldPrev .wside.ally .wslot{width:12.8cqw!important;height:12.8cqw!important;overflow:visible!important}
+#hvTeamRoot #fieldPrev .wslot .wtag,#hvTeamRoot #fieldPrev .wslot .wname,#hvTeamRoot #fieldPrev .wslot .woval,#hvTeamRoot #fieldPrev .wslot .wunit > span,#hvTeamRoot #fieldPrev .wslot .wunit > small{display:none!important}
+#hvTeamRoot #fieldPrev .wslot .wunit{position:absolute!important;inset:0!important;width:auto!important;height:auto!important;margin:0!important;border-radius:50%!important;overflow:hidden!important;
+  background-size:cover!important;background-position:center 18%!important;border:2px solid #f3cf6e!important;box-shadow:0 0 0 2px #6a3a10,0 6px 8px rgba(0,0,0,.55)!important}
+#hvTeamRoot #fieldPrev .wslot .wunit-art{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center 18%!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(1){left:24cqw!important;top:calc(.375*141.56cqw - 11cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(2){left:23cqw!important;top:calc(.469*141.56cqw - 11cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(3){left:23cqw!important;top:calc(.574*141.56cqw - 11cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(1){left:59.1cqw!important;top:calc(.409*141.56cqw - 11cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(2){left:59.1cqw!important;top:calc(.503*141.56cqw - 11cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(3){left:62.5cqw!important;top:calc(.606*141.56cqw - 11cqw)!important}
+#hvTeamRoot #fieldPrev .wslot:active .wunit{transform:scale(.94)}
+
+#hvTeamRoot #petStrip .petstrip,#hvTeamRoot #petHome > section{background:url('assets/ui/kit/panel.webp') center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:18px 18px!important}
+#hvTeamRoot #petStrip .petchip{background:url('assets/ui/kit/slot.webp') center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+#hvTeamRoot #petStrip .pethint{font-size:12.5px!important;color:#ffe9bf!important;text-shadow:0 1px 2px #000!important}
+#hvTeamRoot #petStrip .petjump{background:url('assets/ui/kit/btn-secondary.webp') center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;min-height:40px!important;color:#eafff2!important;font-weight:800!important}
+
+/* v3: huy hieu tuong ha xuong ngoi tren mat be */
+#hvTeamRoot #fieldPrev .wside.ally .wslot{margin-top:2.6cqw!important}
+
+/* v4 owner 07/11: tuong dung idle tren be -> an huy hieu tron khi da co idle */
+#hvTeamRoot #fieldPrev{position:relative}
+#hvTeamRoot #hvTeamIdle{position:absolute;inset:0;pointer-events:none;z-index:8}
+#hvTeamRoot .hv-tidle{position:absolute;pointer-events:none;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+#hvTeamRoot .hv-tidle canvas{width:100%!important;height:100%!important;display:block}
+#hvTeamRoot #fieldPrev .wslot.hv-idle-on .wunit{opacity:0!important;border:0!important;box-shadow:none!important}
+
+#hvTeamRoot .hv-tidle img.hv-tidle-static{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+
+/* v5 owner 07/11: o cham + huy hieu dat dung tam mat dai dat */
+#hvTeamRoot #fieldPrev .wside.ally .wslot{margin-top:0!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(1){left:calc(30.4cqw - 6.4cqw)!important;top:calc(.384*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(2){left:calc(30.1cqw - 6.4cqw)!important;top:calc(.477*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(3){left:calc(29.5cqw - 6.4cqw)!important;top:calc(.575*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(1){left:calc(65.6cqw - 6.4cqw)!important;top:calc(.405*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(2){left:calc(67.6cqw - 6.4cqw)!important;top:calc(.499*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(3){left:calc(69.1cqw - 6.4cqw)!important;top:calc(.602*141.56cqw - 9.5cqw)!important}
+
+
+/* v7 owner 07/11: anh Tran Hinh moi - 6 dai thang 2 cot, hang ngang bang nhau */
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(1){left:calc(32.7cqw - 6.4cqw)!important;top:calc(0.382*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(2){left:calc(32.7cqw - 6.4cqw)!important;top:calc(0.477*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(3){left:calc(32.7cqw - 6.4cqw)!important;top:calc(0.5725*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(1){left:calc(68.0cqw - 6.4cqw)!important;top:calc(0.382*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(2){left:calc(68.0cqw - 6.4cqw)!important;top:calc(0.477*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(3){left:calc(68.0cqw - 6.4cqw)!important;top:calc(0.5725*141.56cqw - 9.5cqw)!important}
+
+/* v8 owner 07/11: tam vong vang do tren anh */
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(1){left:calc(32.55cqw - 6.4cqw)!important;top:calc(0.3817*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(2){left:calc(32.55cqw - 6.4cqw)!important;top:calc(0.4752*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.back .wslot:nth-child(3){left:calc(32.55cqw - 6.4cqw)!important;top:calc(0.5717*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(1){left:calc(67.9cqw - 6.4cqw)!important;top:calc(0.3817*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(2){left:calc(67.9cqw - 6.4cqw)!important;top:calc(0.4752*141.56cqw - 9.5cqw)!important}
+#hvTeamRoot #fieldPrev .wcol.front .wslot:nth-child(3){left:calc(67.9cqw - 6.4cqw)!important;top:calc(0.5717*141.56cqw - 9.5cqw)!important}
+
+/* Owner 07/11: Tran Hinh phai la MOT man, khong cuon nhu lop phu.
+   #petHome nam duoi day (cao 571px) lam man bi cuon -> an di, khoa cuon. */
+#hvTeamRoot{overscroll-behavior:none!important}
+#hvTeamRoot #petHome{display:none!important}
+#hvTeamRoot .hv-team-stage{height:100%!important;overflow:hidden!important}
+
+/* v8 owner 08/11: o vang di cung anh tuong khi vuot ngang - khay nen da bo 6 o ve san, moi the tu mang khung o vang */
+#hvTeamRoot #teamGrid{left:10.626cqw!important;width:80.313cqw!important;top:102.182cqw!important;height:17.268cqw!important;
+  gap:1.376cqw!important;overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;padding:0!important}
+#hvTeamRoot #teamGrid .hcard{position:relative!important;flex:0 0 12.239cqw!important;width:12.239cqw!important;height:17.268cqw!important;
+  background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;overflow:visible!important;scroll-snap-align:start!important}
+#hvTeamRoot #teamGrid .hcard .av{position:absolute!important;inset:0.854cqw!important;width:auto!important;height:auto!important;margin:0!important;border-radius:3px!important;
+  background-size:cover!important;background-position:center top!important;box-shadow:none!important;border:0!important}
+#hvTeamRoot #teamGrid .hcard::after{content:"";position:absolute;inset:0;background:url('assets/ui/team/slot-frame.webp') center/100% 100% no-repeat;pointer-events:none;z-index:3}
+#hvTeamRoot #teamGrid .hcard.picked::after{filter:brightness(1.35) drop-shadow(0 0 4px #ffe08a) drop-shadow(0 0 9px rgba(255,190,70,.9))}
+#hvTeamRoot #teamGrid .hcard .badge{z-index:4!important}
+
+/* v9 owner 08/11: dang tai idle thi KHONG hien huy hieu tron, de tuong hien thang bang idle */
+#hvTeamRoot #fieldPrev .wslot.hv-idle-wait .wunit{opacity:0!important;border:0!important;box-shadow:none!important}
+
+/* v10 owner 08/11: anh cho (toan than) trong luc idle dang khoi dong */
+#hvTeamRoot .hv-tidle img.hv-tidle-ph{width:100%;height:100%;object-fit:contain;object-position:center bottom;display:block}
+#hvTeamRoot .hv-tidle canvas{display:block;width:100%;height:100%}
+</style>
