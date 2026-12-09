@@ -19,14 +19,18 @@ function walk(directory) {
 }
 
 test('active index catalog is classified without silently hiding known legacy issues', () => {
-  const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  // S6-roster: be-an's DATA/CHARACTER_MANIFEST registration is a chain-position fragment
+  // installed after the owner-refresh manifest line (fold), so the catalog boundary is
+  // source index.html plus that fragment.
+  const source = fs.readFileSync(path.join(root, 'index.html'), 'utf8')
+    + '\n' + fs.readFileSync(path.join(root, 'src/ui/folded/be-an-host-registration.html'), 'utf8');
   const catalog = extractCatalogFromRuntimeSource(source, {
     availableAssetPaths: walk(path.join(root, 'assets'))
   });
   const report = validateCatalog(catalog);
   const codes = new Set(report.issues.map((entry) => entry.code));
 
-  assert.equal(report.summary.playableHeroCount, 14);
+  assert.equal(report.summary.playableHeroCount, 20);
   assert.equal(report.summary.nonPlayableHeroCount, 11);
   assert.deepEqual(report.summary.npcIds, ['narrator', 'mob_sale', 'boss_chungcu']);
   assert.equal(report.summary.enemyCount, 11);

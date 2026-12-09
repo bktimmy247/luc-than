@@ -14,7 +14,7 @@ test('real base battle + S+ + Bé An installer parse and retain one scheduler',(
 test('host composes after all authored hero owners; migration grants once without resetting player',()=>{
  let s=read('index.html')+'\n'+read('src/ui/campaign-scene.js');
  for(const [slug,fn]of[['ky-van',patchKyVanHost],['tieu-phong',patchTieuPhongHost],['tich-dao',patchTichDaoHost],['hong-thuong',patchHongThuongHost]])s=fn(s,JSON.parse(read('assets/characters/'+slug+'/runtime-meta.json')),read('src/ui/'+slug+'-detail.js'));
- s=patchBeAnHost(patchCoNuongMainIndex(s),meta);
+ s=patchBeAnHost(s.includes('/* co-nuong-main-registration/v1 */')?s:patchCoNuongMainIndex(s),meta);
  const registration=s.slice(s.indexOf('/* BE_AN_HOST_V1 */'),s.indexOf('let P=null, MEMORY_ONLY=false;'));
  const c={DATA:{heroes:{}},CHARACTER_MANIFEST:{}};vm.runInNewContext(registration,c);assert.equal(c.DATA.heroes.be_an.name,'Bé An');assert.equal(c.CHARACTER_MANIFEST.be_an.assets.avatar,'assets/characters/be-an/avatar.webp');
  assert.match(s,/"co_nuong","be_an"\]/);assert.match(s,/Object.assign\(runSpecs,\{be_an:/);

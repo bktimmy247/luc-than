@@ -4140,6 +4140,9 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
   // v3.13: authored status icon art generated for the Hồn Việt combat HUD.
   // Keep one persistent Image per icon so canvas markers never flash back to procedural dots.
   const STATUS_ICON_SOURCES = Object.freeze({
+ sealPaw:"assets/ui/status/seal-paw.svg",sealSulks:"assets/ui/status/seal-paw.svg",
+    hoaAn: "assets/ui/status/hoa-an.svg",
+    soHo: "assets/ui/status/so-ho.svg",loDiemYeu: "assets/ui/status/so-ho.svg",
     spiritMark: "assets/ui/status/spirit-mark.svg",
     stealth: "assets/ui/status/stealth.svg",
     anhDan: "assets/ui/status/anh-dan.svg",
@@ -4764,7 +4767,8 @@ let splusEngine = null;
 let splusPresentation = null;
 let splusSkillUI=null;
 let splusRuntimeDisabled=false;
-function splusReset(){
+function splusReset(){cancelBeAn();cancelHongThuongActions();cancelTichDaoActions();cancelTieuPhongActions();
+  cancelKyVanActions();
   for(const info of coNuongActive)info.abort.abort();coNuongActive.clear();
   coNuongImpacts.length=0;coNuongMotion.clear();
   try{splusSkillUI?.destroy();}catch(error){console.warn('S+ optional UI cleanup skipped; battle continues.',error);}
@@ -4798,7 +4802,7 @@ function splusSkillBar(){
   if(!strip){strip=document.createElement('div');strip.id='splus-battle-skills';strip.className='splus-skill-strip';host.prepend(strip);}
   if(actor&&strip.dataset.actorId!==actor.id){
     strip.dataset.actorId=actor.id;
-    const slots=typeof isLinhDong==='function'&&isLinhDong(actor)?['passive','ultimate']:['passive','skill','ultimate'];
+    const slots=isBeAn(actor)||isHongThuong(actor)||isTichDao(actor)||isTieuPhong(actor)||isKyVan(actor)||typeof isLinhDong==='function'&&isLinhDong(actor)?['passive','ultimate']:['passive','skill','ultimate'];
     strip.replaceChildren(...slots.map(slot=>splusSkillUI.button(actor.sourceId,slot,splusSkillOptions(actor))).filter(Boolean));
   }
   splusSkillUI.refresh();return true;
@@ -4840,12 +4844,25 @@ function splusCombat() {
   return splusEngine;
 }
 function splusHeroConfig(raw, index) {
+ if(/^(?:be_an|be-an)$/.test(raw?.sourceId||raw?.id||''))raw={...raw,sourceId:'hero_splus_be_an'};
   if(raw&&/^(?:co_nuong|co-nuong)$/i.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_co_nuong'};
+  if(raw&&/^(?:ky_van|ky-van)$/i.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_ky_van'};
+  if(raw&&/^(?:tieu_phong|tieu-phong)$/.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_tieu_phong'};
+  if(raw&&/^(?:tich_dao|tich-dao)$/.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_tich_dao'};
+  if(raw&&/^(?:hong_thuong|hong-thuong)$/.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_hong_thuong'};
   const h=normalizeConfiguredHero(raw,index),kit=globalThis.SPLUS42.catalog.find(c=>c.id===h.sourceId);
   if(!kit)return h;
-  return {...h,name:kit.name,title:kit.elementName,initial:String(kit.number),archetype:kit.role,roleClass:kit.role,kitVersion:'splus42-v2',skillKit:null,passive:kit.passive.description,passiveIds:[kit.passive.id],basicId:kit.actions.basic.id,basicName:kit.actions.basic.name,basicDetail:kit.actions.basic.description,basicKind:'damage',skillName:kit.actions.skill.name,skillDetail:kit.actions.skill.description,skillKind:['healer','support'].includes(kit.role)?'heal':'damage',ultimateId:kit.actions.ultimate.id,ultimateName:kit.actions.ultimate.name,ultimateDetail:kit.actions.ultimate.description,ultimateKind:'aoe',visualId:kit.id,visualSource:kit.key==='linh_dong'?'linh-dong-authored':kit.key==='bach_dien'?'bach-dien-authored':kit.key==='co_nuong'?'co-nuong-authored':'splus-pending-art'};
+  return {...h,name:kit.name,title:kit.elementName,initial:String(kit.number),archetype:kit.role,roleClass:kit.role,kitVersion:'splus42-v2',skillKit:null,passive:kit.passive.description,passiveIds:[kit.passive.id],basicId:kit.actions.basic.id,basicName:kit.actions.basic.name,basicDetail:kit.actions.basic.description,basicKind:'damage',skillName:kit.actions.skill.name,skillDetail:kit.actions.skill.description,skillKind:['healer','support'].includes(kit.role)?'heal':'damage',ultimateId:kit.actions.ultimate.id,ultimateName:kit.actions.ultimate.name,ultimateDetail:kit.actions.ultimate.description,ultimateKind:'aoe',visualId:kit.id,visualSource:kit.key==='be_an'?'be-an-authored':kit.key==='linh_dong'?'linh-dong-authored':kit.key==='bach_dien'?'bach-dien-authored':kit.key==='co_nuong'?'co-nuong-authored':'splus-pending-art'};
 }
-function splusEvent(event) {
+function splusEvent(event) {beAnEvent(event);
+  if(event.type==='damage'){const u=getUnit(event.targetId);if(isTichDao(u)&&u.hp>0&&!u._tichDaoAction){setUnitState(u,'hurt',TICH_DAO_META.clips.hit.durationMs);tichDaoImage('hit');}}
+  if(event.type==='death'){const u=getUnit(event.targetId);if(isTichDao(u))tichDaoImage('fall-die');}
+  if(event.type==='damage'){const u=getUnit(event.targetId);if(isHongThuong(u)&&u.hp>0&&!u._hongThuongAction){setUnitState(u,'hurt',HONG_THUONG_META.clips.hit.durationMs);hongThuongImage('hit');}}
+  if(event.type==='death'){const u=getUnit(event.targetId);if(isHongThuong(u))hongThuongImage('fall-die');}
+  if(event.type==='damage'){const u=getUnit(event.targetId);if(isTieuPhong(u)&&u.hp>0&&!u._tieuPhongAction){setUnitState(u,'hurt',TIEU_PHONG_META.clips.hit.durationMs);tieuPhongImage('hit');}}
+  if(event.type==='death'){const u=getUnit(event.targetId);if(isTieuPhong(u))tieuPhongImage('fall-die');}
+  if(event.type==='damage'){const u=getUnit(event.targetId);if(isKyVan(u)&&u.hp>0){setUnitState(u,'hurt',KY_VAN_META.clips.hit.durationMs);kyVanImage('hit');}}
+  if(event.type==='death'){const u=getUnit(event.targetId);if(isKyVan(u))kyVanImage('fall-die');}
   // Persistent parasite art is derived from the combat HUD status, never a timed burst.
   const t=getUnit(event.targetId),a=getUnit(event.sourceId);
   if(t&&event.type==='damage'&&!event.legacyImpact){splusFloater(t,event.amount,false,event.critical);t.hpTween=null;const rec=intelUnit(t);if(rec)rec.damageTaken+=event.amount;const ar=intelUnit(a);if(ar)ar.damage+=event.amount;if(typeof isLinhDong==='function'&&isLinhDong(t)&&t.hp>0&&typeof linhDongActionMs==='function'){const hurtMs=linhDongActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}else if(typeof isBachDien==='function'&&isBachDien(t)&&t.hp>0&&typeof bachDienActionMs==='function'){const hurtMs=bachDienActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}}
@@ -5070,9 +5087,1127 @@ async function performCoNuongAction(actor,action,target,e,battleId){
     void advanceTurn();
   }finally{info.abort.abort();coNuongActive.delete(info);if(coNuongMotion.get(actor.id)?.start===info.start)coNuongMotion.delete(actor.id);}
 }
+/* HV_KY_VAN_V1 */
+const KY_VAN_META={"schema":"ky-van-authored/v1","sourceCharacter":"kiemthe-green-screen-assets-v2.5.zip","sourceVfx":"SKILLPACK.zip / kunlun / kl_10_klzd_c,d","pending":[],"clips":{"basic":{"file":"basic.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"ultimate":{"file":"ultimate.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"bolt":{"file":"bolt.webp","cols":5,"frames":15,"cellW":260,"cellH":628,"durationMs":900,"ms":60,"blendMode":"screen","strike":{"contactFrame":5,"anchorX":130,"anchorY":540}},"impact":{"file":"impact.webp","cols":5,"frames":10,"cellW":128,"cellH":132,"durationMs":600,"ms":60,"blendMode":"screen"},"standing":{"file":"standing.webp","cols":1,"frames":1,"cellW":480,"cellH":440,"durationMs":1,"ms":1,"blendMode":"source-over"},"idle-0":{"file":"idle-0.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-1":{"file":"idle-1.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-2":{"file":"idle-2.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-3":{"file":"idle-3.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-4":{"file":"idle-4.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-5":{"file":"idle-5.webp","cols":4,"frames":3,"cellW":480,"cellH":440,"blendMode":"source-over"},"run":{"file":"run.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"hit":{"file":"hit.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"fall-die":{"file":"fall-die.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"idle-authored-0":{"file":"idle-authored-0.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[41.666667,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":708.3333309999999,"rows":3},"idle-authored-1":{"file":"idle-authored-1.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":749.999997,"rows":3},"idle-authored-2":{"file":"idle-authored-2.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":749.999997,"rows":3},"idle-authored-3":{"file":"idle-authored-3.webp","cols":3,"frames":3,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,41.666667],"durationMs":208.33333299999998,"rows":3}},"idle":{"frameDurationsMs":[33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333],"durationMs":3466.667,"pageSize":16,"frames":83},"encoding":"WebP q90 derivatives with lossless alpha; RGBA sources retained in supplied ZIPs and source metadata.","idleVisual":{"schema":"honviet.authored-idle/v1","sourcePack":"kiemthe-ky-van-idle-atlas-only-30frame-24fps-v1.zip","sourcePackSha256":"4ad029dae93fd9f453568fae09d6bb845e6d238e7c07f436d06eda679a756efa","frames":30,"durationMs":2416.666658,"frameDurationsMs":[41.666667,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,41.666667],"pageFrames":9,"pages":4,"cols":3,"cellW":432,"cellH":668,"pivot":"bottom-center","avatar":"avatar.webp","avatarFrame":12,"runtimeArtifactSha256":{"idle-authored-0.webp":"660c80056d9cd56e1b746ecc0a832c2939642890432020a626f7715a985f4b2d","idle-authored-1.webp":"2e6ae52e4adb3288bc845745dc07bf791b9c1d9face4994b1cc15708b5a20919","idle-authored-2.webp":"e75b27f9547983f33c3ed72f557e221a5c6c3cfe2ae8df01c31b5555ccf32167","idle-authored-3.webp":"569cd663702b980e69ea4578e5da9681654d1d2ee09f8ce6e302f9fc7d3f91da","avatar.webp":"d15001dbdd84a1291b9f544a4593c1e7e59a82805939531c4c3f7c53faa7ba2b"},"avatarFileSha256":"d15001dbdd84a1291b9f544a4593c1e7e59a82805939531c4c3f7c53faa7ba2b","contentSize":[432,668],"fitPolicy":"contain, centered horizontally, bottom anchored"}};
+// Injected in the production battle closure. Uses its scheduler, cache and SFX bus.
+const KY_VAN_BASE='assets/characters/ky-van/';
+const kyVanActive=new Set();
+function isKyVan(u){return !!u&&[u.sourceId,u.sourceHeroId,u.id].some(x=>/^(?:hero_splus_)?ky[_-]van$/i.test(String(x)));}
+function kyVanClip(key){const c=KY_VAN_META.clips[key],rows=c.rows??Math.ceil(c.frames/c.cols);return {...c,src:KY_VAN_BASE+c.file,rows,decodedBytes:c.cols*c.cellW*rows*c.cellH*4};}
+function kyVanImage(key,priority='visible'){return BACH_DIEN_LOADER.ensure(kyVanClip(key),{scope:'battle',priority}).image;}
+function kyVanPaint(ctx,key,frame,x,y,w,h,cropHeight){const c=KY_VAN_META.clips[key],sourceHeight=cropHeight??c.cellH;if(sourceHeight<=0)return false;const img=kyVanImage(key);if(!img||img.complete===false||img.naturalWidth===0)return false;ctx.save();ctx.globalCompositeOperation=c.blendMode;ctx.drawImage(img,(frame%c.cols)*c.cellW,Math.floor(frame/c.cols)*c.cellH,c.cellW,sourceHeight,x,y,w,h*sourceHeight/c.cellH);ctx.restore();return true;}
+function kyVanLightningPlan(targets){
+ // Front column, then paired rows from top to bottom, then back column.
+ // Slot order is identical for both teams and independent of the units array.
+ const order=[0,3,1,4,2,5],rank=t=>{const i=order.indexOf(t.slot);return i<0?order.length:i;};
+ const sorted=[...new Map(targets.map(t=>[t.id,t])).values()].sort((a,b)=>rank(a)-rank(b)||String(a.id).localeCompare(String(b.id)));
+ const front=sorted.filter(t=>t.slot>=0&&t.slot<3).sort((a,b)=>a.slot-b.slot);
+ const back=sorted.filter(t=>t.slot>=3&&t.slot<6).sort((a,b)=>a.slot-b.slot);
+ return [...front.map((target,i)=>({target,at:1730+i*75})),...sorted.map((target,i)=>({target,at:2180+i*55})),...back.map((target,i)=>({target,at:2860+i*75}))];
+}
+function kyVanLightningFrame(elapsed,contactDelay){
+ const clip=KY_VAN_META.clips.bolt,contact=clip.strike.contactFrame;
+ const end=contactDelay+(clip.frames-contact)*clip.ms;
+ if(elapsed<0||elapsed>=end)return null;
+ // Reveal one contact pose before impact: the source's earlier frames flicker
+ // in length, so playing them in order would touch the ground prematurely.
+ // After contact, retain the source's 60ms tail without wrapping its frames.
+ return Math.min(clip.frames-1,contact+Math.floor(Math.max(0,elapsed-contactDelay)/clip.ms));
+}
+function kyVanLightningColumn(ctx,frame,target,reveal=1,offsetX=0,heightFactor=1){
+ const body=target.body||battleCharacterBody(target),clip=KY_VAN_META.clips.bolt;
+ const height=Math.max(320,body.height*2.25)*heightFactor,scale=height/clip.cellH;
+ // One existing gold/white branching sprite stands above each target. The
+ // source is cropped downward at fixed pixel density until the hit marker;
+ // ground sparks appear only at contact. No actor travel or rotated fan.
+ const cropHeight=reveal<1?clip.strike.anchorY*Math.max(0,reveal):clip.cellH;
+ return kyVanPaint(ctx,'bolt',frame,body.centerX+offsetX-clip.strike.anchorX*scale,body.footY-clip.strike.anchorY*scale,clip.cellW*scale,height,cropHeight);
+}
+function kyVanUltimateLightning(ctx,frame,target,reveal){
+ const body=target.body||battleCharacterBody(target),spread=Math.max(18,Math.min(36,body.height*.14));
+ // Uneven heads and gaps break up the repeated parallel silhouette. Scale
+ // each whole sprite uniformly around its foot contact, not by stretching.
+ // Rotate the height order by formation row; keep it stable across frames.
+ const heights=[.78,1,.90],row=Number.isInteger(target.slot)&&target.slot>=0?target.slot%3:0;
+ for(const [i,offsetX]of [-spread,0,spread*.75].entries())kyVanLightningColumn(ctx,frame,target,reveal,offsetX,heights[(i+row)%3]);
+}
+function kyVanLightningImpact(ctx,elapsed,target){
+ const clip=KY_VAN_META.clips.impact;if(elapsed<0||elapsed>=clip.durationMs)return;
+ const body=target.body||battleCharacterBody(target);
+ kyVanPaint(ctx,'impact',Math.min(clip.frames-1,Math.floor(elapsed/clip.ms)),body.centerX-100,body.centerY-105,200,210);
+}
+function kyVanElapsed(info){return Math.max(0,(performance.now()-info.startedAt)*info.speed);}
+function kyVanFrame(durations,elapsed,loop){
+ const total=durations.reduce((a,b)=>a+b,0);let t=loop?elapsed%total:Math.min(elapsed,total-.001);
+ for(let i=0;i<durations.length;i++){t-=durations[i];if(t<0)return i;}return durations.length-1;
+}
+function kyVanFallDuration(){return 900/Math.max(1,Math.min(3,Number(state.speed)||1));}
+function drawKyVanHero(ctx,u,time){
+ if(!isKyVan(u))return false;
+ const info=u._kyVanAction,active=info&&info.battleId===state.battleId;
+ let key='idle',elapsed=time,loop=true,frame=0,nextPage=null;
+ if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*KY_VAN_META.clips['fall-die'].durationMs/(u.defeatFallDuration||kyVanFallDuration());loop=false;}
+ else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<KY_VAN_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
+ else if(active){key=info.action;elapsed=kyVanElapsed(info);loop=false;}
+ else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
+ if(key==='idle'){
+  frame=kyVanFrame(KY_VAN_META.idleVisual.frameDurationsMs,elapsed,true);key='idle-authored-'+Math.floor(frame/KY_VAN_META.idleVisual.pageFrames);frame%=KY_VAN_META.idleVisual.pageFrames;
+  // Paint the visible page before admitting speculative work to the shared LRU.
+  nextPage='idle-authored-'+((Number(key.slice(14))+1)%KY_VAN_META.idleVisual.pages);
+ }else frame=kyVanFrame(KY_VAN_META.clips[key].frameDurationsMs,elapsed,loop);
+ ctx.save();ctx.translate(u.x,u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
+ // Keep a canonical, unscaled body frame in the shared visibility owner.
+ // The outer transform owns position, depth and enemy mirroring exactly once.
+ // Clip registration is data-driven and fixed for the whole animation.
+ const paintBody=copy=>battlePaintCharacter(copy,u,key,KY_VAN_META.clips[key],kyVanImage(key),frame)||(u.hp>0&&battlePaintCharacter(copy,u,'standing',KY_VAN_META.clips.standing,kyVanImage('standing'),0));
+ const drawn=__hvHeroVisibility.finish(ctx,'ky-van',u,time,paintBody(ctx),paintBody);
+ ctx.restore();if(nextPage)kyVanImage(nextPage,'prefetch');if(u.hp>0)drawUnitHud(ctx,u,time,1);return drawn;
+}
+async function beginKyVanAction(actor,action,target,battleId){
+ const normalized=action==='ultimate'?'ultimate':'basic';
+ // Snapshot x1/x2/x3 for the whole cast so animation and the baked mix agree.
+ const speed=[1,2,3].reduce((a,b)=>Math.abs(b-state.speed)<Math.abs(a-state.speed)?b:a,1);
+ const info={actor,action:normalized,battleId,speed,target,startedAt:0,abort:new AbortController(),lease:null};kyVanActive.add(info);
+ try{
+  if(!__hvIsSkipping()){
+   info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire([normalized,'standing','bolt','impact'].map(kyVanClip),{scope:'battle',owner:'ky-van:'+actor.id,signal:info.abort.signal}),battleId);
+   if(__hvIsSkipping())info.abort.abort();
+   await window.HonVietSfx?.prepare('ky-van-'+normalized+'-x'+speed,{signal:info.abort.signal});
+  }
+  if(battleId!==state.battleId){finishKyVanAction(info);return null;}
+  info.startedAt=performance.now();actor._kyVanAction=info;
+  actor.state=normalized==='ultimate'?'ultimate':'attack';actor.stateStarted=info.startedAt;
+  actor.stateDuration=KY_VAN_META.clips[normalized].durationMs/speed;
+  info.targets=units.filter(u=>u.team!==actor.team&&u.hp>0).map(u=>({id:u.id,x:u.x,y:u.y,slot:u.slot,body:battleCharacterBody(u)}));
+  if(normalized==='ultimate')info.lightningStrikes=kyVanLightningPlan(info.targets);
+  if(state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play('ky-van-'+normalized+'-x'+speed,{group:'combat',signal:info.abort.signal});
+  return info;
+ }catch(error){finishKyVanAction(info);if(error.name!=='AbortError')console.error('Kỷ Vân asset readiness failed',error);return null;}
+}
+async function waitKyVanMarker(info,marker,battleId){
+ const at=marker==='release'?(info.action==='ultimate'?1730:650):marker==='impact'?(info.action==='ultimate'?2240:1050):KY_VAN_META.clips[info.action].durationMs;
+ while(state.battleId===battleId){if(__hvIsSkipping()||kyVanElapsed(info)>=at)return true;if(!await sleepVisualMilliseconds(Math.min(40,(at-kyVanElapsed(info))/info.speed),battleId))break;}
+ finishKyVanAction(info);return false;
+}
+function finishKyVanAction(info){if(!info)return;info.abort.abort();info.lease?.release();kyVanActive.delete(info);if(info.actor._kyVanAction===info)delete info.actor._kyVanAction;}
+function cancelKyVanActions(){for(const info of [...kyVanActive])finishKyVanAction(info);}
+function drawKyVanFx(ctx){
+ for(const info of kyVanActive){
+  if(info.battleId!==state.battleId){finishKyVanAction(info);continue;}if(!info.startedAt||__hvIsSkipping())continue;
+  const age=kyVanElapsed(info);
+  if(age>=KY_VAN_META.clips[info.action].durationMs)continue;
+  if(info.action==='basic'){
+   const t=info.target;if(!t)continue;
+   const frame=kyVanLightningFrame(age-650,400);
+   if(frame!==null)kyVanLightningColumn(ctx,frame,t,(age-650)/400);
+   kyVanLightningImpact(ctx,age-1050,t);
+  }else{
+   // A later wave replaces the earlier triple group at that position. These
+   // visual columns share one impact and never resolve combat damage.
+   const latest=new Map();
+   for(const strike of info.lightningStrikes)if(age>=strike.at)latest.set(strike.target.id,strike);
+   for(const {target,at} of latest.values()){
+    const frame=kyVanLightningFrame(age-at,60);
+    if(frame!==null)kyVanUltimateLightning(ctx,frame,target,(age-at)/60);
+    kyVanLightningImpact(ctx,age-at-60,target);
+   }
+  }
+ }
+}
+
+
+/* HV_TIEU_PHONG_V1 */
+const TIEU_PHONG_META={"schema":"tieu-phong-authored/v1","sourceCharacter":"kiemthe-green-screen-assets-v3.0.zip","sourceVfx":"SKILLPACK / kunlun hff + axxf","clips":{"basic":{"file":"basic.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":900,"frameDurationsMs":[50,83.33333333333333,83.33333333333333,83.33333333333333,66.66666666666667,50,66.66666666666667,83.33333333333333,66.66666666666667,50,33.333333333333336,33.333333333333336,33.333333333333336,33.333333333333336,33.333333333333336,16.666666666666668,16.666666666666668,16.666666666666668],"blendMode":"source-over"},"ultimate":{"file":"ultimate.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":2700,"frameDurationsMs":[33.333333333333336,33.333333333333336,33.33333333333333,50,100,150,100,150,150,125,125,125,125,125,208.33333333333348,238.88888888888914,577.7777777777774,250],"blendMode":"source-over"},"run":{"file":"run.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":750,"frameDurationsMs":[41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664,41.666666666666664],"blendMode":"source-over"},"hit":{"file":"hit.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":350,"frameDurationsMs":[19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443,19.444444444444443],"blendMode":"source-over"},"fall-die":{"file":"fall-die.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":900,"frameDurationsMs":[50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50,50],"blendMode":"source-over"},"idle-0":{"file":"idle-0.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"durationMs":666.667,"frameDurationsMs":[33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667],"blendMode":"source-over"},"idle-1":{"file":"idle-1.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"durationMs":666.6659999999999,"frameDurationsMs":[33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666],"blendMode":"source-over"},"idle-2":{"file":"idle-2.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"durationMs":666.667,"frameDurationsMs":[33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667],"blendMode":"source-over"},"idle-3":{"file":"idle-3.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"durationMs":666.667,"frameDurationsMs":[33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667],"blendMode":"source-over"},"idle-4":{"file":"idle-4.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"durationMs":666.6659999999999,"frameDurationsMs":[33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666],"blendMode":"source-over"},"idle-5":{"file":"idle-5.webp","cols":4,"frames":7,"cellW":480,"cellH":440,"durationMs":266.69,"frameDurationsMs":[33.334,33.333,33.333,66.667,33.333,33.334,33.356],"blendMode":"source-over"},"standing":{"file":"standing.webp","cols":1,"frames":1,"cellW":480,"cellH":440,"durationMs":1000,"frameDurationsMs":[1000],"blendMode":"source-over"},"wind-basic":{"file":"wind-basic.webp","cols":5,"frames":7,"cellW":200,"cellH":240,"durationMs":420,"frameDurationsMs":[60,60,60,60,60,60,60],"blendMode":"screen"},"wind-ultimate":{"file":"wind-ultimate.webp","cols":5,"frames":21,"cellW":170,"cellH":210,"durationMs":1260,"frameDurationsMs":[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60],"blendMode":"screen"},"impact-basic":{"file":"impact-basic.webp","cols":5,"frames":13,"cellW":167,"cellH":160,"durationMs":780,"frameDurationsMs":[60,60,60,60,60,60,60,60,60,60,60,60,60],"blendMode":"screen"},"impact-ultimate":{"file":"impact-ultimate.webp","cols":5,"frames":7,"cellW":106,"cellH":100,"durationMs":420,"frameDurationsMs":[60,60,60,60,60,60,60],"blendMode":"screen"},"idle-authored-0":{"file":"idle-authored-0.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[41.666667,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":708.3333309999999,"rows":3},"idle-authored-1":{"file":"idle-authored-1.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":749.999997,"rows":3},"idle-authored-2":{"file":"idle-authored-2.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":749.999997,"rows":3},"idle-authored-3":{"file":"idle-authored-3.webp","cols":3,"frames":3,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,41.666667],"durationMs":208.33333299999998,"rows":3}},"pending":[],"idle":{"frames":87,"durationMs":3600.023,"frameDurationsMs":[33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.356]},"idleVisual":{"schema":"honviet.authored-idle/v1","sourcePack":"kiemthe-tieu-phong-idle-atlas-only-30frame-24fps-v1.zip","sourcePackSha256":"d8a72e183eb789f93ff94f3839a4b76ed338e95a86e4a97e70db6c919ff6b10d","frames":30,"durationMs":2416.666658,"frameDurationsMs":[41.666667,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,41.666667],"pageFrames":9,"pages":4,"cols":3,"cellW":432,"cellH":668,"pivot":"bottom-center","avatar":"avatar.webp","avatarFrame":12,"runtimeArtifactSha256":{"idle-authored-0.webp":"bc0b83742f51b74b53029325d78447a617950f686719780d1105cb4dd07d9bb5","idle-authored-1.webp":"5ac1718ca172e436102ba6808db6d46db76f28b209d60b47f6dfb5c09ce0725d","idle-authored-2.webp":"1290ceb5e042c9c76a6aeb45bf99cfa1a4cdc5cfcaaaa412fc368270b0da26f9","idle-authored-3.webp":"e14404be6979dec943f842584de1f14aefd0ab7638c7d1451b955e77e2ccd126","avatar.webp":"2e29007379f2afe7d41e52ffdcbaad792599c013c62a081622faee682779d66d"},"avatarFileSha256":"2e29007379f2afe7d41e52ffdcbaad792599c013c62a081622faee682779d66d","contentSize":[389,668],"fitPolicy":"contain, centered horizontally, bottom anchored"}};
+// Injected in the production battle closure. Uses its scheduler, cache and SFX bus.
+const TIEU_PHONG_BASE='assets/characters/tieu-phong/';
+const tieuPhongActive=new Set();
+// Register the authored extra in the existing manual skill dialog owner.
+if(globalThis.SPLUS42?.profiles){
+ const hero=globalThis.SPLUS42.catalog.find(h=>h.id==='hero_splus_tieu_phong');
+ if(hero&&!globalThis.SPLUS42.profiles.profiles.some(h=>h.id===hero.id))globalThis.SPLUS42.profiles.profiles.push({...hero,skills:Object.fromEntries(['passive','ultimate'].map(slot=>{const skill=slot==='passive'?hero.passive:hero.actions[slot];return [slot,{...skill,slot,shortName:skill.name,effects:skill.effects||[],target:skill.target||'Bản thân'}];}))});
+}
+function isTieuPhong(u){return !!u&&[u.sourceId,u.sourceHeroId,u.id].some(x=>/^(?:hero_splus_)?tieu[_-]phong$/i.test(String(x)));}
+function tieuPhongClip(key){const c=TIEU_PHONG_META.clips[key],rows=c.rows??Math.ceil(c.frames/c.cols);return {...c,src:TIEU_PHONG_BASE+c.file,rows,decodedBytes:c.cols*c.cellW*rows*c.cellH*4};}
+function tieuPhongImage(key,priority='visible'){return BACH_DIEN_LOADER.ensure(tieuPhongClip(key),{scope:'battle',priority}).image;}
+function tieuPhongPaint(ctx,key,frame,x,y,w,h){const c=TIEU_PHONG_META.clips[key],img=tieuPhongImage(key);if(!img||img.complete===false||img.naturalWidth===0)return false;ctx.save();ctx.globalCompositeOperation=c.blendMode;ctx.drawImage(img,(frame%c.cols)*c.cellW,Math.floor(frame/c.cols)*c.cellH,c.cellW,c.cellH,x,y,w,h);ctx.restore();return true;}
+function tieuPhongElapsed(info){return Math.max(0,(performance.now()-info.startedAt)*info.speed);}
+function tieuPhongFrame(durations,elapsed,loop){
+ const total=durations.reduce((a,b)=>a+b,0);let t=loop?elapsed%total:Math.min(elapsed,total-.001);
+ for(let i=0;i<durations.length;i++){t-=durations[i];if(t<0)return i;}return durations.length-1;
+}
+function tieuPhongFallDuration(){return 900/Math.max(1,Math.min(3,Number(state.speed)||1));}
+function drawTieuPhongHero(ctx,u,time){
+ if(!isTieuPhong(u))return false;
+ const info=u._tieuPhongAction,active=info&&info.battleId===state.battleId;
+ let key='idle',elapsed=time,loop=true,frame=0,nextPage=null;
+ if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*TIEU_PHONG_META.clips['fall-die'].durationMs/(u.defeatFallDuration||tieuPhongFallDuration());loop=false;}
+ else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<TIEU_PHONG_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
+ else if(active){key=info.action;elapsed=tieuPhongElapsed(info);loop=false;}
+ else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
+ if(key==='idle'){
+  frame=tieuPhongFrame(TIEU_PHONG_META.idleVisual.frameDurationsMs,elapsed,true);key='idle-authored-'+Math.floor(frame/TIEU_PHONG_META.idleVisual.pageFrames);frame%=TIEU_PHONG_META.idleVisual.pageFrames;
+  // Paint the visible page before admitting speculative work to the shared LRU.
+  nextPage='idle-authored-'+((Number(key.slice(14))+1)%TIEU_PHONG_META.idleVisual.pages);
+ }else frame=tieuPhongFrame(TIEU_PHONG_META.clips[key].frameDurationsMs,elapsed,loop);
+ ctx.save();ctx.translate(u.x,u.y-(active&&info.action==='ultimate'?tieuPhongLift(info):0));const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
+ // Keep a canonical, unscaled body frame in the shared visibility owner.
+ // The outer transform owns position, depth and enemy mirroring exactly once.
+ // Clip registration is data-driven and fixed for the whole animation.
+ const paintBody=copy=>battlePaintCharacter(copy,u,key,TIEU_PHONG_META.clips[key],tieuPhongImage(key),frame)||(u.hp>0&&battlePaintCharacter(copy,u,'standing',TIEU_PHONG_META.clips.standing,tieuPhongImage('standing'),0));
+ const drawn=__hvHeroVisibility.finish(ctx,'tieu-phong',u,time,paintBody(ctx),paintBody);
+ ctx.restore();if(nextPage)tieuPhongImage(nextPage,'prefetch');if(u.hp>0)drawUnitHud(ctx,u,time,1);return drawn;
+}
+async function beginTieuPhongAction(actor,action,target,battleId){
+ const normalized=action==='ultimate'?'ultimate':'basic';
+ // Snapshot x1/x2/x3 for the whole cast so animation and the baked mix agree.
+ const speed=[1,2,3].reduce((a,b)=>Math.abs(b-state.speed)<Math.abs(a-state.speed)?b:a,1);
+ const info={actor,action:normalized,battleId,speed,target,startedAt:0,abort:new AbortController(),lease:null};tieuPhongActive.add(info);
+ try{
+  if(!__hvIsSkipping()){
+   info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire([normalized,'standing','wind-'+normalized,'impact-'+normalized].map(tieuPhongClip),{scope:'battle',owner:'tieu-phong:'+actor.id,signal:info.abort.signal}),battleId);
+   if(__hvIsSkipping())info.abort.abort();
+   await window.HonVietSfx?.prepare('tieu-phong-'+normalized+'-x'+speed,{signal:info.abort.signal});
+  }
+  if(battleId!==state.battleId){finishTieuPhongAction(info);return null;}
+  info.startedAt=performance.now();actor._tieuPhongAction=info;
+  actor.state=normalized==='ultimate'?'ultimate':'attack';actor.stateStarted=info.startedAt;
+  actor.stateDuration=TIEU_PHONG_META.clips[normalized].durationMs/speed;
+  info.targets=(normalized==='ultimate'?splusCombat().targets(actor,'ultimate'):[target]).filter(Boolean).map(u=>({id:u.id,x:u.x,y:u.y,slot:u.slot}));
+  const dir=actor.team===TEAM_ENEMY?-1:1;const sorted=info.targets.slice().sort((a,b)=>(a.x-b.x)*dir);
+  info.groundY=sorted[0]?.y??actor.y;info.fromX=(sorted[0]?.x??actor.x)-dir*90;info.toX=(sorted.at(-1)?.x??actor.x)+dir*70;
+  info.impacts=(normalized==='ultimate'?[800,1300,1800]:[216.667]).flatMap((at,wave)=>sorted.map(t=>({at:at+(normalized==='ultimate'?400:300)*((t.x-info.fromX)/(info.toX-info.fromX)),wave,targetId:t.id}))).sort((a,b)=>a.at-b.at);
+  if(state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play('tieu-phong-'+normalized+'-x'+speed,{group:'combat',signal:info.abort.signal});
+  return info;
+ }catch(error){finishTieuPhongAction(info);if(error.name!=='AbortError')console.error('Tiêu Phong asset readiness failed',error);return null;}
+}
+async function waitTieuPhongMarker(info,marker,battleId){
+ const at=typeof marker==='number'?marker:marker==='release'?(info.action==='ultimate'?800:216.667):marker==='impact'?info.impacts[0].at:TIEU_PHONG_META.clips[info.action].durationMs;
+ while(state.battleId===battleId){if(__hvIsSkipping()||tieuPhongElapsed(info)>=at)return true;if(!await sleepVisualMilliseconds(Math.min(40,(at-tieuPhongElapsed(info))/info.speed),battleId))break;}
+ finishTieuPhongAction(info);return false;
+}
+function finishTieuPhongAction(info){if(!info)return;info.abort.abort();info.lease?.release();tieuPhongActive.delete(info);if(info.actor._tieuPhongAction===info)delete info.actor._tieuPhongAction;}
+function cancelTieuPhongActions(){for(const info of [...tieuPhongActive])finishTieuPhongAction(info);}
+function tieuPhongLift(info){
+ const age=tieuPhongElapsed(info),actor=info.actor,target=getUnit(info.targets[0]?.id);
+ const height=target?battleCharacterBody(target).height:BATTLE_HERO_BODY_HEIGHT*.5;
+ const max=Math.max(0,actor.y-(info.groundY-height));
+ const points=[[0,0],[500,1],[2200,1],[2700,0]];
+ for(let i=1;i<points.length;i++){const [b,w]=points[i],[a,v]=points[i-1];if(age<=b){const p=Math.max(0,Math.min(1,(age-a)/(b-a)));return max*(v+(w-v)*p*p*(3-2*p));}}return 0;
+}
+function drawTieuPhongFx(ctx){
+ for(const info of tieuPhongActive){
+  if(!info.startedAt||info.battleId!==state.battleId||__hvIsSkipping())continue;
+  const age=tieuPhongElapsed(info),starts=info.action==='ultimate'?[800,1300,1800]:[216.667];
+  const scale=battleCharacterScale(info.actor)*battleCharacterDepthScale(info.actor);
+  for(const at of starts){const p=(age-at)/(info.action==='ultimate'?400:300);if(p<0||p>=1)continue;const c=TIEU_PHONG_META.clips['wind-'+info.action];
+   // Size both tornado attacks to the enemy body, preserving the ground anchor.
+   const targetHeights=info.targets.map(t=>getUnit(t.id)).filter(Boolean).map(t=>battleCharacterBody(t).height);
+   const h=Math.max(...targetHeights,battleCharacterBody(info.actor).height)*1.45,w=h*c.cellW/c.cellH;
+   const frame=Math.min(c.frames-1,Math.floor(p*c.frames)),x=info.fromX+(info.toX-info.fromX)*p;
+   // Two offset, lighter spiral echoes broaden the ground-hugging gust while
+   // the larger authored vortex stays in front and keeps the same timing.
+   const echoH=h*.68,echoW=echoH*c.cellW/c.cellH,alpha=ctx.globalAlpha??1;
+   ctx.save();ctx.globalAlpha=alpha*.56;
+   tieuPhongPaint(ctx,'wind-'+info.action,Math.max(0,frame-2),x-w*.32-echoW/2,info.groundY-echoH,echoW,echoH);
+   tieuPhongPaint(ctx,'wind-'+info.action,Math.min(c.frames-1,frame+2),x+w*.32-echoW/2,info.groundY-echoH,echoW,echoH);
+   ctx.restore();tieuPhongPaint(ctx,'wind-'+info.action,frame,x-w/2,info.groundY-h,w,h);
+  }
+  for(const hit of info.impacts){const dt=age-hit.at;if(dt<0||dt>=150)continue;const target=getUnit(hit.targetId);if(!target)continue;const c=TIEU_PHONG_META.clips['impact-'+info.action],w=c.cellW*scale*1.45,h=c.cellH*scale*1.45;
+   tieuPhongPaint(ctx,'impact-'+info.action,Math.min(c.frames-1,Math.floor(dt/150*c.frames)),target.x-w/2,target.y-h,w,h);
+  }
+ }
+}
+async function resolveTieuPhongCast(e,info,actor,action,target,battleId){
+ if(action!=='ultimate')return e.act(actor.id,action,target?.id);
+ const result=e.act(actor.id,action,target?.id,{deferTieuPhong:true});if(!result.ok)return result;
+ for(const hit of info.impacts){
+  if(!await waitTieuPhongMarker(info,hit.at,battleId))return {ok:false};
+  e.resolveTieuPhongImpact(actor,result.castId,hit.wave,hit.targetId);
+  // Show each pass as it contacts its own target, never aggregate all three.
+  
+  updateTeamCounters();splusStateView();
+ }
+ e.finishTieuPhongCast(actor,result.castId);return result;
+}
+
+
+
+/* HV_TICH_DAO_V1 */
+const TICH_DAO_META={"schema":"authored-hero-assets/v1","assetRevision":"kiemthe-sixstate-20261127-192239-uniform","source":"kiemthe-animation-packager 20261127-192239 (--framing uniform, validate_package PASS)","clips":{"idle":{"frames":30,"cols":8,"cellW":240,"cellH":220,"durationMs":2750,"pageFrames":30,"pages":[{"file":"idle-0-fb32721c.webp","frames":30,"cols":8,"rows":4,"atlasWidth":1920,"atlasHeight":880}],"budgetScale":0.5,"sourceState":"idle","frameDurationsMs":[83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,41.666],"pivot":120,"foot":199.7,"body":200,"file":"idle-0-fb32721c.webp"},"run":{"frames":18,"cols":6,"cellW":240,"cellH":220,"durationMs":4032,"pageFrames":18,"pages":[{"file":"run-0-c020aff0.webp","frames":18,"cols":6,"rows":3,"atlasWidth":1440,"atlasHeight":660}],"budgetScale":0.5,"sourceState":"run","frameDurationsMs":[224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224],"pivot":120,"foot":199.7,"body":200,"content":{"frameHeightPx":412,"scale":1.03,"normalizedHeightPx":424},"file":"run-0-c020aff0.webp"},"basic":{"frames":18,"cols":4,"cellW":456,"cellH":220,"durationMs":750,"pageFrames":18,"pages":[{"file":"basic-0-20f8c169.webp","frames":18,"cols":4,"rows":5,"atlasWidth":1824,"atlasHeight":1100}],"budgetScale":0.5,"sourceState":"atk","frameDurationsMs":[41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.667,41.661],"pivot":228,"foot":199.7,"body":200,"releaseMs":300,"impactMs":300,"content":{"frameHeightPx":350,"scale":1.21,"normalizedHeightPx":424},"file":"basic-0-20f8c169.webp"},"ultimate":{"frames":18,"cols":4,"cellW":464,"cellH":220,"durationMs":3693.333,"pageFrames":18,"pages":[{"file":"ultimate-0-6a532818.webp","frames":18,"cols":4,"rows":5,"atlasWidth":1856,"atlasHeight":1100}],"budgetScale":0.5,"sourceState":"ultimate","frameDurationsMs":[189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63,189.63],"pivot":232,"foot":199.7,"body":200,"releaseMs":775,"impactMs":775,"strikeMs":[775,1441.667,2330],"content":{"frameHeightPx":328,"scale":1.29,"normalizedHeightPx":423},"file":"ultimate-0-6a532818.webp"},"hit":{"frames":18,"cols":6,"cellW":240,"cellH":220,"durationMs":4032,"pageFrames":18,"pages":[{"file":"hit-0-0644ba58.webp","frames":18,"cols":6,"rows":3,"atlasWidth":1440,"atlasHeight":660}],"budgetScale":0.5,"sourceState":"hit","frameDurationsMs":[224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224],"pivot":120,"foot":199.7,"body":200,"content":{"frameHeightPx":424,"scale":1,"normalizedHeightPx":424},"file":"hit-0-0644ba58.webp"},"fall-die":{"frames":18,"cols":6,"cellW":240,"cellH":220,"durationMs":4032,"pageFrames":18,"pages":[{"file":"fall-die-0-3fc70e79.webp","frames":18,"cols":6,"rows":3,"atlasWidth":1440,"atlasHeight":660}],"budgetScale":0.5,"sourceState":"fall-die","frameDurationsMs":[224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224,224],"pivot":120,"foot":199.7,"body":200,"content":{"frameHeightPx":354,"scale":1.19,"normalizedHeightPx":421},"file":"fall-die-0-3fc70e79.webp"},"idle-authored-0":{"file":"idle-a0-a0329fd8.webp","cols":3,"rows":3,"frames":9,"cellW":480,"cellH":440,"durationMs":833.334,"frameDurationsMs":[83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334],"content":{"frameHeightPx":423,"scale":1}},"idle-authored-1":{"file":"idle-a1-faf7ae18.webp","cols":3,"rows":3,"frames":9,"cellW":480,"cellH":440,"durationMs":833.333,"frameDurationsMs":[83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333],"content":{"frameHeightPx":423,"scale":1}},"idle-authored-2":{"file":"idle-a2-4ba6b4bd.webp","cols":3,"rows":3,"frames":9,"cellW":480,"cellH":440,"durationMs":875,"frameDurationsMs":[125,83.333,83.334,83.333,125,83.333,83.334,83.333,125],"content":{"frameHeightPx":423,"scale":1}},"idle-authored-3":{"file":"idle-a3-79f5d40c.webp","cols":3,"rows":1,"frames":3,"cellW":480,"cellH":440,"durationMs":208.333,"frameDurationsMs":[83.333,83.334,41.666],"content":{"frameHeightPx":423,"scale":1}},"standing":{"file":"standing-8d184f4c.webp","cols":1,"frames":1,"cellW":480,"cellH":440,"durationMs":1000,"frameDurationsMs":[1000],"blendMode":"source-over"}},"budget":{"reason":"iOS battle working set: idle page <= 8 MiB, any page <= 12 MiB (hero:doctor)","date":"2026-11-27"},"detail":{"file":"detail-a1213647.webp","frames":30,"cols":8,"cellW":480,"cellH":440,"durationMs":2750,"atlasWidth":3840,"atlasHeight":1760,"note":"hero-detail screen only (full resolution); battle uses clips.idle"},"vfx":{"provenance":{"source":"Owner-approved Cổ Mộ shortlist, 2026-10-15; tich-dao-vfx-sfx-v1 previews","blendMode":"screen; original alpha retained"},"clips":{"vanish":{"file":"vortex.webp","frames":15,"cols":5,"rows":3,"cellW":350,"cellH":307,"blendMode":"screen","sourceCode":"jgm_120_ftw_c","fps":42.857142857142854,"display":{"heightPx":300,"headAnchor":1},"sha256":"265ce6eaa00058af05c080aa8835c88040d263b5a613a44ffab1157bde474222"},"appear":{"file":"flower.webp","frames":15,"cols":5,"rows":3,"cellW":287,"cellH":205,"blendMode":"screen","sourceCode":"jgm_30_hxc_c","fps":33.333333333333336,"display":{"heightPx":300,"headAnchor":1,"anchor":"waist"},"sha256":"4093c58267c68ceffba9e2b069ed17bf70daa2ab0434b6c7d9286d992dfeca13"},"rain":{"file":"rain.webp","frames":15,"cols":5,"rows":3,"cellW":384,"cellH":386,"blendMode":"screen","sourceCode":"zgm_110_qzzh_c","fps":25,"display":{"heightPx":300,"headAnchor":1},"sha256":"5901b4630e032759c1f84ff7d903738c14b47a623caccae10f1c099d592ed897"},"mist":{"file":"mist.webp","frames":15,"cols":5,"rows":3,"cellW":384,"cellH":386,"blendMode":"screen","fps":3.75,"display":{"heightPx":386,"headAnchor":0.78},"sha256":"902ccdcd794b817faf1aa1edb17109b683e6093dfd0dfc189e146dbd23e09ede","sourceCode":"ho-nuong-clip-1"}}},"idleVisual":{"schema":"honviet.authored-idle/v1","sourcePack":"detail-a1213647.webp — kiemthe-animation-packager 20261127-192239, Hồ Nương labeled idle","sourcePackSha256":"a12136471f6ee6040a5d7953111e5e94abd8bdb853f289efe5bb73f3ce978e4f","frames":30,"durationMs":2750,"frameDurationsMs":[83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,41.666],"pageFrames":9,"pages":4,"cols":3,"cellW":480,"cellH":440,"pivot":"bottom-center","contentOffset":[0,17],"contentSize":[480,423],"avatar":"avatar-cadfac9c.webp","avatarFrame":0,"fitPolicy":"one uniform scale of the shared content box into the 480x440 cell, centred horizontally, foot on the cell bottom (440)","runtimeArtifactSha256":{"standing-8d184f4c.webp":"8d184f4c6a047a9299973a8eb1003bda201461466053d523b378626993af859e","avatar-cadfac9c.webp":"cadfac9ca1da80903997bc3ca02eadc9fcebef7d3e9b767bf8f8e0b65cfa5d2c","idle-a0-a0329fd8.webp":"a0329fd84d4e0ec63b7a1fb858623933f80a6016148df36bece7e00ab8a7a927","idle-a1-faf7ae18.webp":"faf7ae1869b9e563cac78b51773ca565be459653cedae77a7fa7969f6290fa01","idle-a2-4ba6b4bd.webp":"4ba6b4bd09e8e9a123e269b271f5be1bcde9174ee71c3572452b21fce834223b","idle-a3-79f5d40c.webp":"79f5d40cc5c8cc3c8a5eef1002ddc3ee3a43e5e43665bc6e2ff25eb279008ece","run-0-c020aff0.webp":"c020aff0e47293b88d947c0ac5f7a505ad4b2a35c4ee0ae3ef361f21c30e7536","fall-die-0-3fc70e79.webp":"3fc70e79fc88c68b67e9733b8153844571412a49691f11d0f855b5cfa93b46c7"},"avatarFileSha256":"cadfac9ca1da80903997bc3ca02eadc9fcebef7d3e9b767bf8f8e0b65cfa5d2c","files":["idle-a0-a0329fd8.webp","idle-a1-faf7ae18.webp","idle-a2-4ba6b4bd.webp","idle-a3-79f5d40c.webp"]},"idle":{"frames":30,"cols":8,"cellW":240,"cellH":220,"durationMs":2750,"pageFrames":30,"pages":[{"file":"idle-0-fb32721c.webp","frames":30,"cols":8,"rows":4,"atlasWidth":1920,"atlasHeight":880}],"budgetScale":0.5,"sourceState":"idle","frameDurationsMs":[83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,83.333,125,83.333,83.334,41.666],"pivot":120,"foot":199.7,"body":200},"basicTimeline":{"revision":"2026-12-01: owner report - the basic kept the whole 18-cell source atk clip at 224ms/frame (4032ms), so after the hit had already landed Hồ Nương still floated/leapt forward for ~0.7s (dash-out cells 2-4 + ghost afterimage cell 7) and then stood around for another 2.2s. Trim keeps only the authored windup pair (0-1), the strike pair (5-6, the same cells the ultimate calls reappear/strike-1) and the finish trio (8-10). Dropped cells are not repainted and no new pose is invented; release and impact both land on cell 6, the slash flash. Same 150ms cast beat as the shortened ultimate so both attacks read at one rhythm.","sourceCells":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"droppedCells":[2,3,4,7,11,12,13,14,15,16,17],"phases":[{"id":"phase-01-windup","label":"Wind-up (same 150ms cast beat as the ultimate)","startMs":0,"endMs":150,"cells":[0,1],"visible":true},{"id":"phase-02-strike","label":"Blink strike - dash blur into the slash flash (cell 6 = hit cue)","startMs":150,"endMs":450,"cells":[5,6],"visible":true},{"id":"phase-03-finish","label":"Follow-through next to the target","startMs":450,"endMs":750,"cells":[8,9,10],"visible":true}],"returnMs":600},"ultimateTimeline":{"sourceFps":24,"sourceFrameCount":96,"sourceDurationSeconds":4,"boundaryConvention":"sourceFrameStart inclusive, sourceFrameEndInclusive inclusive, endPtsSecondsExclusive is next frame boundary","revision":"2026-11-30: owner report said the ultimate 'does not really play' - the first jump (old windup, 458ms of an idle-like stand) was redundant padding, and the final strike came too late after the body-spin to land as one beat. Windup cut to 150ms (just enough to read as a cast, not a second idle), the settle/body-spin (phase-07) cut from 458ms to 180ms so the final-strike cell (14) follows the spin (cell 13) immediately, and every later phase boundary shifts left by the same amount so strike timings and recovery keep their original durations.","phases":[{"id":"phase-01-windup","label":"Wind-up / cast (shortened; no second idle-like jump)","startMs":0,"endMs":150,"sourceFrames":[0,10],"visible":true,"cells":[0,1]},{"id":"phase-02-dash-out","label":"Dash-out / afterimage","startMs":150,"endMs":691.667,"sourceFrames":[11,23],"visible":true,"cells":[2,3,4]},{"id":"phase-03-vanish-gap-1","label":"Vanish gap 1","startMs":691.667,"endMs":775,"sourceFrames":[24,25],"visible":false,"cells":[]},{"id":"phase-04-reappear-strike-1","label":"Reappear / strike 1","startMs":775,"endMs":1191.667,"sourceFrames":[26,35],"visible":true,"cells":[5,6]},{"id":"phase-05-vanish-gap-2","label":"Vanish gap 2","startMs":1191.667,"endMs":1441.667,"sourceFrames":[36,41],"visible":false,"cells":[]},{"id":"phase-06-reappear-combo","label":"Reappear / combo","startMs":1441.667,"endMs":2150,"sourceFrames":[42,58],"visible":true,"cells":[8,9,10]},{"id":"phase-07-settle","label":"Settle / body-spin (shortened so the final strike follows immediately)","startMs":2150,"endMs":2330,"sourceFrames":[59,69],"visible":true,"cells":[11,12,13]},{"id":"phase-08-final-strike","label":"Final strike","startMs":2330,"endMs":2705,"sourceFrames":[70,78],"visible":true,"cells":[14]},{"id":"phase-09-recovery","label":"Recovery (extended 280ms, 30/11 owner: 2nd rain wave was being cut off on the clip's last frame)","startMs":2705,"endMs":3693.333,"sourceFrames":[79,95],"visible":true,"cells":[15,16,17]}]},"sfx":{"blink":{"file":"blink.wav","audio":"assets/audio/sfx/tich-dao/blink.wav","sha256":"123831684e78ce012d07152955c8a55d5c7045b937d0d5027adfb21a3a7cdff4"},"slash":{"file":"slash.wav","audio":"assets/audio/sfx/tich-dao/slash.wav","sha256":"178202d5dff8b8168103721d857b09c2f87c2ae6089c356cf915c8e69c2aaa79"},"sword-rain":{"file":"sword-rain.wav","audio":"assets/audio/sfx/tich-dao/sword-rain.wav","sha256":"fef3a3be15236fec02cb5bcebea683a39292dc43d9bfca850db0eb6599d4ccec"},"execute-impact":{"file":"execute-impact.wav","audio":"assets/audio/sfx/tich-dao/execute-impact.wav","sha256":"e7d3430c85612f9877246dd76da967c9bdc10d0cbf6f77cfda719d081e0e1ef6"}}};
+// Injected in the production battle closure. Uses its scheduler, cache and HUD owners.
+// The authored ultimate keeps its 4.0s nine-phase timeline; the two vanish phases hide
+// the whole body instead of holding a frame. The basic ATK plays the trimmed
+// basicTimeline (windup/strike/finish) so it reads at the same rhythm instead of
+// floating through the source clip's dash-out and afterimage cells.
+const TICH_DAO_BASE='assets/characters/tich-dao/';
+const tichDaoActive=new Set();
+// Register the authored extra in the existing manual skill dialog owner.
+if(globalThis.SPLUS42?.profiles){
+ const hero=globalThis.SPLUS42.catalog.find(h=>h.id==='hero_splus_tich_dao');
+ if(hero&&!globalThis.SPLUS42.profiles.profiles.some(h=>h.id===hero.id))globalThis.SPLUS42.profiles.profiles.push({...hero,skills:Object.fromEntries(['passive','ultimate'].map(slot=>{const skill=slot==='passive'?hero.passive:hero.actions[slot];return [slot,{...skill,slot,shortName:skill.name,effects:skill.effects||[],target:skill.target||'Bản thân'}];}))});
+}
+function isTichDao(u){return !!u&&[u.sourceId,u.sourceHeroId,u.id].some(x=>/^(?:hero_splus_)?tich[_-]dao$/i.test(String(x)));}
+function tichDaoClip(key){const c=TICH_DAO_META.clips[key],rows=c.rows??Math.ceil(c.frames/c.cols);return {...c,src:TICH_DAO_BASE+c.file,rows,decodedBytes:c.cols*c.cellW*rows*c.cellH*4};}
+function tichDaoImage(key,priority='visible'){return BACH_DIEN_LOADER.ensure(tichDaoClip(key),{scope:'battle',priority}).image;}
+function tichDaoPaint(ctx,u,key,frame){
+ return battlePaintCharacter(ctx,u,key,TICH_DAO_META.clips[key],tichDaoImage(key),frame);
+}
+function tichDaoElapsed(info){return Math.max(0,(performance.now()-info.startedAt)*info.speed);}
+function tichDaoFrame(durations,elapsed,loop){
+ const total=durations.reduce((a,b)=>a+b,0);let t=loop?elapsed%total:Math.min(elapsed,total-.001);
+ for(let i=0;i<durations.length;i++){t-=durations[i];if(t<0)return i;}return durations.length-1;
+}
+function tichDaoFallDuration(){return 900/Math.max(1,Math.min(3,Number(state.speed)||1));}
+function tichDaoPhaseAt(elapsed){
+ for(const phase of TICH_DAO_META.ultimateTimeline.phases)if(elapsed>=phase.startMs&&elapsed<phase.endMs)return phase;
+ return null;
+}
+// Basic ATK trim (2026-12-01): the authored atk clip keeps the dash-out/afterimage cells the
+// ultimate needs, so a basic that plays all 18 cells floats/leaps forward after the hit landed.
+// The trim plays only the windup pair, the strike pair and the finish trio (runtime-meta.basicTimeline).
+function tichDaoBasicPhaseAt(elapsed){
+ const tl=TICH_DAO_META.basicTimeline;if(!tl)return null;
+ for(const phase of tl.phases)if(elapsed>=phase.startMs&&elapsed<phase.endMs)return phase;
+ return null;
+}
+// Sát thủ di chuyển: ẩn tại chỗ → hiện TRƯỚC MẶT địch hàng sau → chém → về nhà.
+function __tdSetSpot(info,spot){if(info)info.spot=spot;}
+function tichDaoSpotFor(actor,unitLike){
+ if(!actor||!unitLike)return null;
+ const dir=(actor.x!==undefined&&actor.x!==unitLike.x)?Math.sign(actor.x-unitLike.x):1;
+ return {x:unitLike.x+dir*70,y:unitLike.y+8};
+}
+function tichDaoBodyPos(u,elapsed,key){
+ const info=u._tichDaoAction;if(!info||!info.spot)return null;
+ const home={x:u.x,y:u.y},spot=info.spot,lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+ if(key==='ultimate'){
+  const phase=tichDaoPhaseAt(elapsed);if(!phase)return null;
+  const id=phase.id,pr=Math.max(0,Math.min(1,(elapsed-phase.startMs)/Math.max(1,phase.endMs-phase.startMs)));
+  if(id==='phase-02-dash-out')return lerp(home,spot,Math.min(1,pr*1.15));
+  if(id==='phase-04-reappear-strike-1'||id==='phase-06-reappear-combo'||id==='phase-08-final-strike'||id==='phase-07-settle')return spot;
+  if(id==='phase-09-recovery')return lerp(spot,home,pr);
+  return null; // windup + vanish gaps: đứng/ẩn tại nhà
+ }
+ if(key==='basic'){
+  const tl=TICH_DAO_META.basicTimeline;
+  if(!tl){const c=TICH_DAO_META.clips.basic,dur=c.durationMs||900,rel=c.releaseMs||300;
+   if(elapsed<rel-60)return null;
+   if(elapsed<dur-220)return spot;
+   return lerp(spot,home,(elapsed-(dur-220))/220);}
+  // Windup stands at home, the blink steps into the spot in one beat (the vanish/appear VFX
+  // covers it), the follow-through holds the spot, the last beat walks back home.
+  const strike=tl.phases[0].endMs,back=tl.returnMs??Math.max(strike,tl.phases[tl.phases.length-1].endMs-150);
+  if(elapsed<strike)return null;
+  if(elapsed>=back)return lerp(spot,home,Math.min(1,(elapsed-back)/Math.max(1,tl.phases[tl.phases.length-1].endMs-back)));
+  return lerp(home,spot,Math.min(1,(elapsed-strike)/90));
+ }
+ return null;
+}
+function drawTichDaoHero(ctx,u,time){
+ if(!isTichDao(u))return false;
+ const info=u._tichDaoAction,active=info&&info.battleId===state.battleId;
+ let key='idle',elapsed=time,loop=true,frame=0,nextPage=null,hidden=false;
+ if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*TICH_DAO_META.clips['fall-die'].durationMs/(u.defeatFallDuration||tichDaoFallDuration());loop=false;}
+ else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<TICH_DAO_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
+ else if(active){key=info.action;elapsed=tichDaoElapsed(info);if(info.rainDelay&&elapsed>=3150)elapsed-=Math.min(elapsed-3150,info.rainDelay);loop=false;}
+ else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
+ if(key==='idle'){
+  frame=tichDaoFrame(TICH_DAO_META.idleVisual.frameDurationsMs,elapsed,true);key='idle-authored-'+Math.floor(frame/TICH_DAO_META.idleVisual.pageFrames);frame%=TICH_DAO_META.idleVisual.pageFrames;
+  // Paint the visible page before admitting speculative work to the shared LRU.
+  nextPage='idle-authored-'+((Number(key.slice(14))+1)%TICH_DAO_META.idleVisual.pages);
+ }else if(key==='ultimate'&&active){
+  const phase=tichDaoPhaseAt(elapsed);
+  if(phase){
+   const cells=phase.cells,progress=(elapsed-phase.startMs)/Math.max(1,phase.endMs-phase.startMs);
+   frame=cells.length?cells[Math.min(cells.length-1,Math.floor(progress*cells.length))]:0;
+   hidden=!phase.visible;
+  }else hidden=true;
+ }else if(key==='basic'&&active&&TICH_DAO_META.basicTimeline){
+  const tl=TICH_DAO_META.basicTimeline,phase=tichDaoBasicPhaseAt(elapsed);
+  if(phase){const cells=phase.cells,progress=(elapsed-phase.startMs)/Math.max(1,phase.endMs-phase.startMs);frame=cells[Math.min(cells.length-1,Math.floor(progress*cells.length))];}
+  else frame=tl.phases[tl.phases.length-1].cells.slice(-1)[0];
+ }else frame=tichDaoFrame(TICH_DAO_META.clips[key].frameDurationsMs,elapsed,loop);
+ const bodyPos=tichDaoBodyPos(u,elapsed,key);
+ if(hidden){
+  // Vanish phases draw nothing: no frame, no standing fallback, and the
+  // shared visibility snapshot is left untouched so the body cannot leak.
+  // The HP bar keeps its authored anchor above the empty ground.
+  if(u.hp>0)drawUnitHud(ctx,u,time,1);
+  return true;
+ }
+ ctx.save();ctx.translate(bodyPos?bodyPos.x:u.x,bodyPos?bodyPos.y:u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
+ // Keep a canonical, unscaled body frame in the shared visibility owner.
+ // Idle pages share the 480x440 battle cell grid, so they use the same
+ // bottom-center registration as every other authored clip of this pack.
+ const paintBody=copy=>tichDaoPaint(copy,u,key,frame);
+ const drawn=__hvHeroVisibility.finish(ctx,'tich-dao',u,time,paintBody(ctx),paintBody);
+ ctx.restore();if(nextPage)tichDaoImage(nextPage,'prefetch');if(u.hp>0)drawUnitHud(ctx,u,time,1);return drawn;
+}
+async function beginTichDaoAction(actor,action,target,battleId,engine){
+ const normalized=action==='ultimate'?'ultimate':'basic';
+ // Snapshot x1/x2/x3 for the whole cast so animation and damage agree.
+ const speed=[1,2,3].reduce((a,b)=>Math.abs(b-state.speed)<Math.abs(a-state.speed)?b:a,1);
+ const info={actor,action:normalized,battleId,speed,target,startedAt:0,abort:new AbortController(),lease:null};tichDaoActive.add(info);
+ try{
+  if(!__hvIsSkipping()){
+   info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire([...[normalized,'standing'].map(tichDaoClip),...Object.keys(TICH_DAO_META.vfx.clips).map(tichDaoVfxClip)],{scope:'battle',owner:'tich-dao:'+actor.id,signal:info.abort.signal}),battleId);
+   if(__hvIsSkipping())info.abort.abort();
+  }
+  try{
+   const cues=(normalized==='ultimate'?['blink','slash','sword-rain','execute-impact']:['blink','slash']).map(key=>'tich-dao-'+key);
+   for(const cue of cues)await window.HonVietSfx?.prepare(cue,{signal:info.abort.signal});
+  }catch(error){}
+  if(battleId!==state.battleId){finishTichDaoAction(info);return null;}
+  // Resolve the visual destination before phase-02, without spending rage
+  // or resolving damage ahead of the shared impact marker.
+  const opening=engine?.tichDaoOpeningTarget(actor.id,normalized);
+  info.spot=tichDaoSpotFor(actor,opening?getUnit(opening.id):target);
+  info.startedAt=performance.now();actor._tichDaoAction=info;
+  actor.state=normalized==='ultimate'?'ultimate':'attack';actor.stateStarted=info.startedAt;
+  actor.stateDuration=TICH_DAO_META.clips[normalized].durationMs/speed;
+  return info;
+ }catch(error){finishTichDaoAction(info);if(error.name!=='AbortError')console.error('Tịch Dao asset readiness failed',error);return null;}
+}
+async function waitTichDaoMarker(info,marker,battleId){
+ const clip=TICH_DAO_META.clips[info.action];
+ const at=typeof marker==='number'?marker:marker==='recovery:end'?clip.durationMs+(info.rainDelay||0):marker==='release'?(clip.releaseMs??0):(clip.impactMs??clip.releaseMs??0);
+ while(state.battleId===battleId){if(__hvIsSkipping()||tichDaoElapsed(info)>=at)return true;if(!await sleepVisualMilliseconds(Math.min(40,(at-tichDaoElapsed(info))/info.speed),battleId))break;}
+ finishTichDaoAction(info);return false;
+}
+function finishTichDaoAction(info){if(!info)return;info.abort.abort();info.lease?.release();tichDaoActive.delete(info);if(info.actor._tichDaoAction===info)delete info.actor._tichDaoAction;}
+function cancelTichDaoActions(){for(const info of [...tichDaoActive])finishTichDaoAction(info);tichDaoVfxLive.length=0;}
+/* ---- VFX Cổ Mộ overlays: grid atlases under assets/vfx/tich-dao/ ---- */
+function tichDaoVfxClip(key){const c=TICH_DAO_META.vfx.clips[key];return {...c,src:'assets/vfx/tich-dao/'+c.file,decodedBytes:c.cols*c.cellW*Math.ceil(c.frames/c.cols)*c.cellH*4};}
+function tichDaoVfxImage(key){return BACH_DIEN_LOADER.ensure(tichDaoVfxClip(key),{scope:'battle',priority:'visible'}).image;}
+const tichDaoVfxLive=[];
+function tichDaoSfx(cue,info){
+ if(!state.sound||__hvIsSkipping())return;
+ try{void window.HonVietSfx?.play(cue,{group:'combat',signal:info.abort.signal,playbackRate:info.speed});}catch(error){}
+}
+function spawnTichDaoVfx(key,x,y,info,target){if(!TICH_DAO_META.vfx?.clips?.[key])return;tichDaoVfxImage(key);const waistY=target?battleCharacterBody(target).centerY:y;
+ tichDaoVfxLive.push({key,x,y,waistY,speed:info?.speed||state.speed||1,startedAt:performance.now(),battleId:state.battleId});}
+function drawTichDaoVfx(context,time){
+ for(let i=tichDaoVfxLive.length-1;i>=0;i--){
+  const v=tichDaoVfxLive[i],clip=TICH_DAO_META.vfx.clips[v.key],elapsed=(time-v.startedAt)*v.speed,ms=clip.frames/clip.fps*1000;
+  if(elapsed>=ms||state.battleId!==v.battleId){tichDaoVfxLive.splice(i,1);continue;}
+  const img=tichDaoVfxImage(v.key);if(!img||img.complete===false||img.naturalWidth===0)continue;
+  const frame=Math.min(clip.frames-1,Math.floor(elapsed/1000*clip.fps));
+  // Only the flower ring is centered on the target waist; other approved FX keep their anchors.
+  const d=clip.display||{},dh=d.heightPx||clip.cellH,anchor=d.headAnchor??0.78;
+  const k=dh/clip.cellH,w=clip.cellW*k,h=dh;
+  context.save();context.globalCompositeOperation=clip.blendMode||'source-over';context.drawImage(img,(frame%clip.cols)*clip.cellW,Math.floor(frame/clip.cols)*clip.cellH,clip.cellW,clip.cellH,v.x-w/2,d.anchor==='waist'?v.waistY-h/2:v.y-h*anchor,w,h);context.restore();
+ }
+}
+async function resolveTichDaoCast(e,info,actor,action,target,battleId){
+ if(action!=='ultimate'){
+  const result=e.act(actor.id,action,target?.id);
+  // Approved vortex + flower accompany the basic strike at its real victim.
+  if(!result.ok)return result;
+  const stamped=(result.events||[]).find(x=>x.type==='hoaAn'||x.type==='damage');
+  const victim=getUnit(stamped?.targetId||target?.id);
+  if(victim){
+   __tdSetSpot(info,tichDaoSpotFor(actor,victim));
+   spawnTichDaoVfx('vanish',victim.x,victim.y,info);
+   spawnTichDaoVfx('appear',victim.x,victim.y,info,victim);
+
+  }
+  if(victim){tichDaoSfx('tich-dao-blink',info);tichDaoSfx('tich-dao-slash',info);}
+  return result;
+ }
+ const result=e.act(actor.id,action,target?.id,{deferTichDao:true});if(!result.ok)return result;
+ const spotOf=strike=>{
+  if(typeof e.tichDaoStrikeTarget!=='function')return null;
+  const victim=e.tichDaoStrikeTarget(actor.id,result.castId,strike);
+  return victim?tichDaoSpotFor(actor,victim):null;
+ };
+ const strikeVfx=strike=>{
+  const spot=spotOf(strike);if(!spot)return;
+  __tdSetSpot(info,spot);
+  const victimId=e.tichDaoStrikeTarget(actor.id,result.castId,strike)?.id;
+  const victim=getUnit(victimId);
+  if(victim){spawnTichDaoVfx('vanish',victim.x,victim.y,info);spawnTichDaoVfx('appear',victim.x,victim.y,info,victim);}
+  tichDaoSfx('tich-dao-blink',info);tichDaoSfx('tich-dao-slash',info);
+ };
+ const at=async ms=>{if(!await waitTichDaoMarker(info,ms,battleId))return false;return state.battleId===battleId;};
+ // Nine authored phases: vanish gap → hoa trận xuất hiện + chém (phase-04/06/08),
+ // mưa kiếm kết liễu ngay sau nhịp 3, trước phase-09 recovery.
+ // 2026-11-30: windup (old phase-01, 458ms) and settle/body-spin (old phase-07, 458ms)
+ // were both cut (owner: first jump redundant, strike must land right after the spin);
+ // every marker below is the original minus the same two cuts so each strike's VFX/SFX
+ // still lands on its authored visible cell (see ultimateTimeline.revision).
+ __tdSetSpot(info,spotOf(0)); // hướng dash phase-02 về nạn nhân đầu
+ if(!await at(691.667)){return {ok:false};}
+ {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
+ if(!await at(775)){return {ok:false};}
+ strikeVfx(0);
+ e.resolveTichDaoImpact(actor,result.castId,0);
+ 
+ updateTeamCounters();splusStateView();
+ if(!await at(1191.667)){return {ok:false};}
+ {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
+ if(!await at(1441.667)){return {ok:false};}
+ strikeVfx(1);
+ e.resolveTichDaoImpact(actor,result.castId,1);
+ 
+ updateTeamCounters();splusStateView();
+ if(!await at(2330)){return {ok:false};}
+ strikeVfx(2);
+ e.resolveTichDaoImpact(actor,result.castId,2);
+ 
+ updateTeamCounters();splusStateView();
+ // Mưa kiếm kết liễu trong phase-08 (2330-2705ms), tối đa 2 mục tiêu.
+ if(!await at(2563.333)){return {ok:false};}
+ for(let i=0;i<2;i++){
+  const victim=e.nextTichDaoExecution(actor,result.castId);if(!victim)break;
+  const atMs=2563.333+(info.rainDelay||0);info.rainDelay=(info.rainDelay||0)+600;
+  actor.stateDuration=(TICH_DAO_META.clips.ultimate.durationMs+info.rainDelay)/info.speed;
+  const visible=getUnit(victim.id);if(visible)spawnTichDaoVfx('rain',visible.x,visible.y,info);
+  tichDaoSfx('tich-dao-sword-rain',info);
+  if(!await at(atMs+250))return {ok:false};
+  const ex=e.resolveTichDaoExecution(actor,result.castId,victim.id);
+  if(ex.executed.length){
+   // Mist appears only on a successful execution, at the exact victim/rain anchor.
+   spawnTichDaoVfx('mist',visible.x,visible.y,info,visible);
+   tichDaoSfx('tich-dao-execute-impact',info);
+  }
+  
+  updateTeamCounters();splusStateView();
+  if(!await at(atMs+600))return {ok:false};
+  // Owner rule (30/11/2026): only the first execution of the whole battle kills; every
+  // later hit (including this cast's 2nd candidate) spares at 1/6 HP. The rain still
+  // plays for each eligible candidate, so do not stop the loop on a non-kill anymore —
+  // nextTichDaoExecution() already enforces executeMax and the "no eligible target" exit.
+ }
+ 
+ updateTeamCounters();splusStateView();
+ e.finishTichDaoCast(actor,result.castId);return result;
+}
+
+
+
+/* HV_HONG_THUONG_V1 */
+const HONG_THUONG_META={"schema":"hong-thuong/runtime-v1","sourceCharacter":"Owner-supplied green-screen batch 2026-10-16 (chibi spear heroine; name pending)","sourcePackSha256":{"basic":{"file":"atk_2---16d8c557-3c30-4008-af73-f85289ada16f.mp4","sha256":"a4021d2e4381548a24b213623d397a3ed02448c2273db87556322e1bc0275e0b"},"ultimate":{"file":"ulti_2---071c36d3-7610-4af3-a48d-40877387b921.mp4","sha256":"f20b5523852b671f1da31c7ef8537a957c6ba3012439f083fbcc417117a6135a"},"idle":{"file":"idle_2---42f3850d-2c20-4171-958a-d56b5c27e953.mp4","sha256":"42686531cac2a6318d9c1dbedf59d188390cfe71ca34da904d1c07b39b0bef09"},"run":{"file":"run_2---a5f83296-a2aa-425b-9371-3d0d2ad9d7a4.mp4","sha256":"c22c0facebecd2b9c6f06356e5cb8cd9ae26d0f8df8498a33d5b1f49368ee218"},"hit":{"file":"Hit---9bdaf646-789a-478b-87f8-436fd46a04c4.mp4","sha256":"4f12ae6a01e3fbf2523333ff3d8dfe037d27335ab1afea0a84bbf1b97433c876"},"fall-die":{"file":"fall_die---3e7a535b-12b7-4e0b-a351-53751f95799d.mp4","sha256":"a183f4eb8baa8670348cd8f9d2ae61cc39a8eea916f27c215cd57fcd1cd27a52"}},"pending":["Tên hiển thị tạm \"Hồng Thương\" — chờ chủ dự án chốt","avatar.webp tạm cắt từ idle frame 21 — portrait authored chờ owner"],"clips":{"basic":{"file":"basic.webp","cols":5,"rows":3,"frames":14,"cellW":546,"cellH":474,"durationMs":1120,"frameDurationsMs":[80,80,80,80,80,80,80,80,80,80,80,80,80,80],"content":{"bodyCx":195.306,"footCellY":454.25,"bodyTop":18,"bodyHeightPx":423,"scale":1},"sourceClip":"atk_2---16d8c557-3c30-4008-af73-f85289ada16f.mp4","sourceSampleIndices":[0,1,2,3,4,2,3,4,2,3,4,5,6,7],"sourceFrames":[1,9,17,25,33,17,25,33,17,25,33,41,49,57]},"ult-prep":{"file":"ult-prep.webp","cols":4,"rows":1,"frames":4,"cellW":618,"cellH":474,"durationMs":192,"frameDurationsMs":[48,48,48,48],"content":{"bodyCx":247.972,"footCellY":454.25,"bodyTop":18,"bodyHeightPx":423,"scale":1},"sourceClip":"ulti_2---071c36d3-7610-4af3-a48d-40877387b921.mp4","sourceSampleIndices":[0,1,2,3],"sourceFrames":[1,9,17,25]},"ult-cluster":{"file":"ult-cluster.webp","cols":5,"rows":1,"frames":5,"cellW":618,"cellH":474,"durationMs":720,"frameDurationsMs":[144,144,144,144,144],"content":{"bodyCx":247.972,"footCellY":454.25,"bodyTop":18,"bodyHeightPx":423,"scale":1},"sourceClip":"ulti_2---071c36d3-7610-4af3-a48d-40877387b921.mp4","sourceSampleIndices":[4,5,6,7,8],"sourceFrames":[33,41,49,57,65]},"ult-finisher":{"file":"ult-finisher.webp","cols":5,"rows":2,"frames":9,"cellW":618,"cellH":474,"durationMs":864,"frameDurationsMs":[96,96,96,96,96,96,96,96,96],"content":{"bodyCx":247.972,"footCellY":454.25,"bodyTop":18,"bodyHeightPx":423,"scale":1},"sourceClip":"ulti_2---071c36d3-7610-4af3-a48d-40877387b921.mp4","sourceSampleIndices":[9,10,11,12,13,14,15,16,17],"sourceFrames":[73,81,89,97,105,113,121,129,137]},"run":{"file":"run.webp","cols":5,"rows":4,"frames":18,"cellW":686,"cellH":474,"durationMs":864,"frameDurationsMs":[48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48,48],"content":{"bodyCx":228.661,"footCellY":454.25,"bodyTop":18,"bodyHeightPx":423,"scale":1},"sourceClip":"run_2---a5f83296-a2aa-425b-9371-3d0d2ad9d7a4.mp4","sourceSampleIndices":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"sourceFrames":[1,6,12,17,22,28,33,38,44,49,54,60,65,70,76,81,86,92]},"hit":{"file":"hit.webp","cols":5,"rows":4,"frames":18,"cellW":518,"cellH":474,"durationMs":648,"frameDurationsMs":[36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36,36],"content":{"bodyCx":237.439,"footCellY":454.25,"bodyTop":18,"bodyHeightPx":423,"scale":1},"sourceClip":"Hit---9bdaf646-789a-478b-87f8-436fd46a04c4.mp4","sourceSampleIndices":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"sourceFrames":[1,6,12,17,22,28,33,38,44,49,54,60,65,70,76,81,86,92]},"fall-die":{"file":"fall-die.webp","cols":5,"rows":4,"frames":18,"cellW":596,"cellH":474,"durationMs":1152,"frameDurationsMs":[64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64,64],"content":{"bodyCx":319.95,"footCellY":454.25,"bodyTop":18,"bodyHeightPx":423,"scale":1},"sourceClip":"fall_die---3e7a535b-12b7-4e0b-a351-53751f95799d.mp4","sourceSampleIndices":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17],"sourceFrames":[1,6,12,17,22,28,33,38,44,49,54,60,65,70,76,81,86,92]},"standing":{"file":"idle-authored-0.webp","cols":4,"rows":2,"frames":1,"cellW":468,"cellH":474,"durationMs":41.667,"frameDurationsMs":[41.667],"content":{"bodyCx":191.794,"footCellY":454.25,"bodyTop":18,"bodyHeightPx":423,"scale":1}}},"idleVisual":{"schema":"idle-pages-v1","frames":81,"pageFrames":8,"pages":11,"cols":4,"cellW":468,"cellH":474,"content":{"bodyCx":191.794,"footCellY":454.25,"bodyTop":18,"bodyHeightPx":423},"contentScale":1,"frameDurationsMs":[41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667,41.667,41.666,41.667],"durationMs":3375},"ultimateTimeline":{"schema":"modules-v1","prepMs":192,"clusterMs":720,"finisherMs":864,"clusterHitsAt":[144,432,576],"finisherHitAt":432,"hitMsBasic":[240,480,720]},"vfx":{"provenance":{"approved":"Mẫu 22 — video 24-VFX-can-chien-co-SFX.mp4, duyệt 2026-10-16","vfxCode":"tw_90_zxzy_d","vfxSource":"SKILLPACK/vfx/tianwang/tw_90_zxzy_d (pak\\image_4.pak #43; 14 khung có nội dung, canvas gốc 128x128, giữ ox/oy từng khung)","sfxCode":"tw_zxzy_c","sfxSource":"SKILLPACK/sfx/tianwang/tw_zxzy_c.wav (22050Hz mono 16-bit 0.479s)","note":"Cặp dùng trong preview đã duyệt; KHÔNG tuyên bố cặp gốc đã xác minh từ bảng game."},"clips":{"impact":{"file":"impact-4x-bright.webp","frames":14,"cols":5,"cellW":512,"cellH":512,"fps":16.666666666666668,"blendMode":"screen"}}},"sfx":{"cues":{"hong-thuong-impact":"hong-thuong/impact.wav"},"provenance":{"approved":"Mẫu 22 — video 24-VFX-can-chien-co-SFX.mp4, duyệt 2026-10-16","vfxCode":"tw_90_zxzy_d","vfxSource":"SKILLPACK/vfx/tianwang/tw_90_zxzy_d (pak\\image_4.pak #43; 14 khung có nội dung, canvas gốc 128x128, giữ ox/oy từng khung)","sfxCode":"tw_zxzy_c","sfxSource":"SKILLPACK/sfx/tianwang/tw_zxzy_c.wav (22050Hz mono 16-bit 0.479s)","note":"Cặp dùng trong preview đã duyệt; KHÔNG tuyên bố cặp gốc đã xác minh từ bảng game."}},"idle":{"frames":81,"durationMs":3375},"ownerPack":{"file":"kiemthe-six-state-package-v2-phase-aware.zip","sha256":"65c942da11bffac52c57be1275193be0e392c776c62f0a15d2cdd84200813d6b","policy":"Owner explicitly accepts 18 sampled frames per non-idle state to reduce size; preserve 81 idle frames."},"assetRevision":"rgba-v2-verified-24af7ff"};
+// Injected in the production battle closure after the Tịch Dao owner. Uses the
+// same scheduler, loader, audio bus, HUD lane and reset owners — no second clock.
+// Ultimate plays as authored modules: prep → per-foe cluster (3 thrusts each)
+// → Hồi Mã Thương finisher (reverse thrust: heroine parks on the side her
+// spear points into the victim). Numbers come from HONG_THUONG_META, measured
+// off the owner-supplied clips (docs/qa/hong-thuong-integration-20261016.md).
+const HONG_THUONG_BASE='assets/characters/hong-thuong/';
+const hongThuongActive=new Set();
+if(globalThis.SPLUS42?.profiles){
+ const hero=globalThis.SPLUS42.catalog.find(h=>h.id==='hero_splus_hong_thuong');
+ if(hero&&!globalThis.SPLUS42.profiles.profiles.some(h=>h.id===hero.id))globalThis.SPLUS42.profiles.profiles.push({...hero,skills:Object.fromEntries(['passive','ultimate'].map(slot=>{const skill=slot==='passive'?hero.passive:hero.actions[slot];return [slot,{...skill,slot,shortName:skill.name,effects:skill.effects||[],target:skill.target||'Bản thân'}];}))});
+}
+function isHongThuong(u){return !!u&&[u.sourceId,u.sourceHeroId,u.id].some(x=>/^(?:hero_splus_)?hong[_-]thuong$/i.test(String(x)));}
+// Idle pages live under idleVisual, not clips — resolve both shapes.
+function hongThuongClipMeta(key){
+ const iv=HONG_THUONG_META.idleVisual;
+ // Standing is a frame of page zero, not a different one-row image. The
+ // shared loader keys by URL, so all aliases must declare identical dimensions.
+ if(key==='standing'||String(key).startsWith('idle-authored-')){
+  const page=key==='standing'?0:Number(key.slice('idle-authored-'.length));
+  if(!Number.isInteger(page)||page<0||page>=iv.pages)return null;
+  const frames=Math.min(iv.pageFrames,iv.frames-page*iv.pageFrames);
+  return {file:`idle-authored-${page}.webp`,cols:iv.cols,rows:Math.ceil(frames/iv.cols),frames,
+   cellW:iv.cellW,cellH:iv.cellH,content:{...iv.content,scale:iv.contentScale||1}};
+ }
+ const c=HONG_THUONG_META.clips[key];
+ if(c)return c;
+ return null;
+}
+function hongThuongClip(key){const c=hongThuongClipMeta(key);if(!c)return null;const rows=c.rows??Math.ceil(c.frames/c.cols);return {...c,src:HONG_THUONG_BASE+c.file+'?v='+encodeURIComponent(HONG_THUONG_META.assetRevision||'rgba-v2-verified'),rows,decodedBytes:c.cols*c.cellW*rows*c.cellH*4};}
+function hongThuongImage(key,priority='visible'){const clip=hongThuongClip(key);return clip?BACH_DIEN_LOADER.ensure(clip,{scope:'battle',priority}).image:null;}
+function hongThuongPaint(ctx,u,clipKey,frame){
+ const clip=hongThuongClipMeta(clipKey);
+ return !!clip&&battlePaintCharacter(ctx,u,clipKey,clip,hongThuongImage(clipKey),frame);
+}
+function hongThuongElapsed(info){return Math.max(0,(performance.now()-info.startedAt)*info.speed);}
+function hongThuongFrame(durations,elapsed,loop){
+ const total=durations.reduce((a,b)=>a+b,0);let t=loop?elapsed%total:Math.min(elapsed,total-.001);
+ for(let i=0;i<durations.length;i++){t-=durations[i];if(t<0)return i;}return durations.length-1;}
+function hongThuongFallDuration(){return HONG_THUONG_META.clips['fall-die'].durationMs/Math.max(1,Math.min(3,Number(state.speed)||1));}
+// Melee presenter: park in front of the victim, glide home at the tail. The
+// finisher parks on the spear side so the reverse thrust points INTO the
+// victim (never stabbing outward from the wrong side).
+// ── Owner 2026-10-26: lớp hiệu ứng màn hình cho tuyệt kỹ toàn sân ───────────────────────────────
+// Chỉ dùng DOM + CSS transform trên canvas nên KHÔNG đổi toạ độ vẽ bên trong, không phá hit point.
+// Owner 2026-10-26: KHÔNG rung màn hình, KHÔNG flash (nhìn đau mắt) — chỉ tối sân + vignette + zoom nhẹ.
+const HV_SCREEN_FX_TIERS = [
+  { dim: 0.38, zoom: 1.04, ms: 520 },
+  { dim: 0.48, zoom: 1.06, ms: 640 },
+  { dim: 0.58, zoom: 1.09, ms: 900 }
+];
+const hvScreenFx = (() => {
+  let wrap = null, dim = null, vignette = null, flash = null, canvas = null, raf = 0, state = null, lastSpots = null;
+  function ensure() {
+    if (wrap && wrap.isConnected) return true;
+    canvas = document.querySelector('canvas');
+    const host = canvas && canvas.parentElement;
+    if (!canvas || !host) return false;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    wrap = document.createElement('div');
+    wrap.id = 'hvScreenFx';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:5;overflow:hidden;opacity:0;transition:opacity .25s ease';
+    dim = document.createElement('div');
+    dim.style.cssText = 'position:absolute;inset:0;background:rgba(6,3,8,.9);opacity:0;transition:opacity .3s ease';
+    vignette = document.createElement('div');
+    vignette.style.cssText = 'position:absolute;inset:0;opacity:0;transition:opacity .3s ease;background:radial-gradient(ellipse at 50% 52%, rgba(0,0,0,0) 38%, rgba(0,0,0,.55) 72%, rgba(0,0,0,.86) 100%)';
+    flash = document.createElement('div');
+    flash.style.cssText = 'position:absolute;inset:0;background:#fff6e8;opacity:0;mix-blend-mode:screen';
+    wrap.append(dim, vignette, flash);
+    host.append(wrap);
+    return true;
+  }
+  function apply(zoom) {
+    if (!canvas) return;
+    canvas.style.transformOrigin = '50% 54%';
+    canvas.style.transform = 'scale(' + zoom.toFixed(3) + ')';
+    canvas.style.transition = 'transform .38s ease-out';
+  }
+  function reset() {
+    if (canvas) { canvas.style.transform = ''; canvas.style.transition = ''; }
+    if (wrap) wrap.style.opacity = '0';
+    if (dim) dim.style.opacity = '0';
+    if (vignette) vignette.style.opacity = '0';
+    if (flash) flash.style.opacity = '0';
+  }
+  // Owner 2026-10-26: chỉ tối XUNG QUANH. Vùng Hồng Thương và vùng đội địch phải sáng
+  // để còn nhìn thấy diễn hoạt + VFX. Dùng mask đục 2 lỗ tròn tại hai vùng đó.
+  function cutLights(spots) {
+    if (!dim || !spots) return;
+    const cv = canvas || document.querySelector('canvas');
+    if (!cv) return;
+    const kx = cv.clientWidth / Math.max(1, cv.width), ky = cv.clientHeight / Math.max(1, cv.height);
+    const px = (u) => '(' + Math.round((u.x || 0) * kx) + 'px ' + Math.round((u.y || 0) * ky) + 'px)';
+    const hero = spots.hero, foes = spots.foes || [];
+    const layers = ['linear-gradient(#000,#000)'];
+    const comps = [];
+    if (hero) { layers.push('radial-gradient(circle 150px at ' + px(hero) + ', transparent 0%, transparent 62%, #000 100%)'); comps.push('subtract'); }
+    if (foes.length) {
+      const cx = foes.reduce((t, f) => t + (f.x || 0), 0) / foes.length;
+      const cy = foes.reduce((t, f) => t + (f.y || 0), 0) / foes.length;
+      const spreadX = Math.max(...foes.map(f => Math.abs((f.x || 0) - cx))) + 110;
+      const spreadY = Math.max(...foes.map(f => Math.abs((f.y || 0) - cy))) + 130;
+      const r = Math.max(150, Math.round(Math.max(spreadX, spreadY * 0.9)));
+      layers.push('radial-gradient(ellipse ' + r + 'px ' + Math.round(r * 0.75) + 'px at ' + px({ x: cx, y: cy }) + ', transparent 0%, transparent 66%, #000 100%)');
+      comps.push('subtract');
+    }
+    if (!comps.length) {
+      dim.style.webkitMaskImage = '';
+      dim.style.maskImage = '';
+      dim.style.maskComposite = '';
+      dim.style.webkitMaskComposite = '';
+      return;
+    }
+    const mask = layers.join(', ');
+    dim.style.webkitMaskImage = mask;
+    dim.style.maskImage = mask;
+    dim.style.webkitMaskComposite = comps.map(() => 'source-out').join(', ');
+    dim.style.maskComposite = comps.join(', ');
+  }
+
+  function punch(tier, spots) {
+    window.__fxPunches = (window.__fxPunches || 0) + 1;
+    const cfg = HV_SCREEN_FX_TIERS[Math.max(0, Math.min(HV_SCREEN_FX_TIERS.length - 1, tier | 0))];
+    if (!ensure()) return;
+    if (spots) lastSpots = spots;
+    cutLights(lastSpots);
+    wrap.style.opacity = '1';
+    dim.style.opacity = String(cfg.dim);
+    vignette.style.opacity = '1';
+    apply(cfg.zoom);
+    state = { until: performance.now() + cfg.ms };
+  }
+  function start() {
+    if (!ensure()) return;
+    cutLights(lastSpots);
+    wrap.style.opacity = '1';
+    dim.style.opacity = '0.3';
+    vignette.style.opacity = '1';
+    apply(1.03);
+  }
+  function stop() {
+    cancelAnimationFrame(raf);
+    if (dim) { dim.style.maskImage = ''; dim.style.webkitMaskImage = ''; dim.style.maskComposite = ''; dim.style.webkitMaskComposite = ''; }
+    lastSpots = null;
+    state = null;
+    reset();
+  }
+  return { start, punch, stop, get active() { return !!state; } };
+})();
+if (typeof window !== 'undefined') window.HvScreenFx = hvScreenFx;
+
+function hongThuongSpotFor(actor,unitLike,side){
+ if(!actor||!unitLike)return null;
+ const dir=side==='spear'?(actor.team===TEAM_ENEMY?-1:1):(actor.x!==undefined&&actor.x!==unitLike.x?Math.sign(actor.x-unitLike.x):1);
+ return {x:unitLike.x+dir*70,y:unitLike.y+8};
+}
+function hongThuongBodyPos(u,elapsed,key){
+ const info=u._hongThuongAction;if(!info)return null;
+ const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+ if(key==='basic'){
+  const dur=HONG_THUONG_META.clips.basic.durationMs;
+  if(!info.spot)return null;
+  if(elapsed<dur-220)return info.spot;
+  return lerp(info.spot,info.home,Math.min(1,(elapsed-(dur-220))/220));
+ }
+ if(key==='ultimate'){
+  // QA (?qaUlti=1): ghi lại vị trí thân thực tế đang vẽ
+  if(typeof window!=='undefined'&&typeof location!=='undefined'&&/qaUlti=1/.test(String(location.search||''))){
+   try{window.__BODY_CALLS=(window.__BODY_CALLS||0)+1;const _s=info.segments;let _r=null;
+    if(!_s)_r=info.home;else{for(const _g of _s){if(elapsed>=_g.start&&elapsed<_g.start+_g.dur){_r=_g.to===null?info.home:lerp(_g.from,_g.to,(elapsed-_g.start)/_g.dur);break;}}
+     if(!_r){const _l=_s[_s.length-1];_r=_l.to===null?info.home:_l.to;}}
+    window.__BODY_LAST={t:Math.round(elapsed),x:_r?Math.round(_r.x):null,y:_r?Math.round(_r.y):null,segs:_s?_s.length:0};
+   }catch(_){}
+  }
+  // Modules: prep at home → glide to each cluster spot → finale spot → home.
+  const seg=info.segments;
+  if(!seg)return info.home;
+  for(const s of seg){
+   if(elapsed>=s.start&&elapsed<s.start+s.dur)return s.to===null?info.home:lerp(s.from,s.to,(elapsed-s.start)/s.dur);
+  }
+  const last=seg[seg.length-1];
+  return last.to===null?info.home:last.to;
+ }
+ return null;
+}
+function drawHongThuongHero(ctx,u,time){
+ if(!isHongThuong(u))return false;
+ const info=u._hongThuongAction,active=info&&info.battleId===state.battleId;
+ let key='idle',elapsed=time,loop=true,frame=0,nextPage=null;
+ if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*HONG_THUONG_META.clips['fall-die'].durationMs/(u.defeatFallDuration||hongThuongFallDuration());loop=false;}
+ else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<HONG_THUONG_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
+ else if(active){key=info.action;elapsed=hongThuongElapsed(info);loop=info.loop===true;}
+ else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
+ if(key==='idle'){
+  frame=hongThuongFrame(HONG_THUONG_META.idleVisual.frameDurationsMs,elapsed,true);key='idle-authored-'+Math.floor(frame/HONG_THUONG_META.idleVisual.pageFrames);frame%=HONG_THUONG_META.idleVisual.pageFrames;
+  nextPage='idle-authored-'+((Number(key.slice(14))+1)%HONG_THUONG_META.idleVisual.pages);
+ }else if(key==='ultimate'&&active){
+  // Module playback: each authored module plays its own local clock.
+  const segs=info.segments||[];
+  const seg=segs.find(x=>elapsed>=x.start&&elapsed<x.start+x.dur);
+  const clipKey=seg?(seg.clip||'ult-prep'):'ult-prep';
+  const local=seg?elapsed-seg.start:Math.max(0,Math.min(elapsed,HONG_THUONG_META.clips['ult-prep'].durationMs-1));
+  frame=hongThuongFrame(HONG_THUONG_META.clips[clipKey].frameDurationsMs,local,clipKey==='run');
+  key=clipKey;
+ }else{
+  const clipKey=key==='basic'?'basic':key;
+  frame=hongThuongFrame(HONG_THUONG_META.clips[clipKey].frameDurationsMs,elapsed,loop&&clipKey!=='basic');
+  key=clipKey;
+ }
+ const bodyPos=hongThuongBodyPos(u,elapsed,info&&info.action);
+ ctx.save();ctx.translate(bodyPos?bodyPos.x:u.x,bodyPos?bodyPos.y:u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);// Behind-target finisher faces back into the victim; other clips keep team facing.
+ const facing=(u.team===TEAM_ENEMY?-1:1)*(key==='ult-finisher'?-1:1);
+ // Owner 2026-10-26: lúc ở trên cao thì chếch người xuống theo hướng địch.
+ let tilt=0;
+ if(active&&info.action==='ultimate'&&info.ultHover&&key==='ult-cluster'){
+  // Owner 2026-10-26 (chốt): KHÔNG nghiêng nữa — giữ dáng ngang y như khi đứng dưới đất.
+  tilt=0;
+ }
+ ctx.scale(scale*facing,scale);
+ if(tilt)ctx.rotate(tilt);
+ const paintBody=copy=>{const c=hongThuongClipMeta(key);return c&&hongThuongPaint(copy,u,key,frame)||key!=='idle-authored-0'&&(u.hp>0&&hongThuongPaint(copy,u,'standing',0));};
+ const drawn=__hvHeroVisibility.finish(ctx,'hong-thuong',u,time,paintBody(ctx),paintBody);
+ ctx.restore();if(nextPage)hongThuongImage(nextPage,'prefetch');if(u.hp>0)drawUnitHud(ctx,u,time,1);return drawn;
+}
+async function beginHongThuongAction(actor,action,target,battleId,engine){
+ const normalized=action==='ultimate'?'ultimate':'basic';
+ const speed=[1,2,3].reduce((a,b)=>Math.abs(b-state.speed)<Math.abs(a-state.speed)?b:a,1);
+ const info={actor,action:normalized,battleId,speed,target,startedAt:0,abort:new AbortController(),lease:null,home:{x:actor.x,y:actor.y},segments:null};
+ hongThuongActive.add(info);
+ try{
+  if(!__hvIsSkipping()){
+   const clips=normalized==='ultimate'
+    ?['ult-prep','ult-cluster','ult-finisher','run','standing'].map(hongThuongClip)
+    :[...['basic','standing'].map(hongThuongClip)];
+   clips.push(hongThuongVfxClip('impact'));
+   info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire(clips,{scope:'battle',owner:'hong-thuong:'+actor.id,signal:info.abort.signal}),battleId);
+   if(__hvIsSkipping())info.abort.abort();
+  }
+  try{await window.HonVietSfx?.prepare('hong-thuong-impact',{signal:info.abort.signal});}catch(error){}
+  if(battleId!==state.battleId){finishHongThuongAction(info);return null;}
+  info.startedAt=performance.now();actor._hongThuongAction=info;
+  window.__HV_HONG_THUONG_ACTION={actorId:actor.id,action:normalized,phase:'playing',battleId};
+  const tl=HONG_THUONG_META.ultimateTimeline;
+  info.impactMs=normalized==='basic'?(tl.hitMsBasic?.[0]??384):tl.prepMs+(tl.clusterHitsAt?.[0]??96);
+  info.actionTotalMs=normalized==='basic'
+   ?HONG_THUONG_META.clips.basic.durationMs
+   :tl.prepMs+6*(tl.clusterMs+140)+260+tl.finisherMs+420; // provisional — resolve() overrides with the real segment plan
+  actor.state=normalized==='ultimate'?'ultimate':'attack';actor.stateStarted=info.startedAt;
+  actor.stateDuration=(normalized==='ultimate'
+   ?tl.prepMs+tl.clusterMs*6+tl.finisherMs+600
+   :HONG_THUONG_META.clips.basic.durationMs)/speed;
+  return info;
+ }catch(error){finishHongThuongAction(info);if(error.name!=='AbortError'){console.error('Hồng Thương asset readiness failed',error);window.__HV_HONG_THUONG_ACTION={actorId:actor.id,action:normalized,phase:'asset-error',error:String(error),battleId};if(typeof setStatus==='function')setStatus('Không tải được animation Hồng Thương — thử tải lại trận');}return null;}
+}
+async function waitHongThuongMarker(info,marker,battleId){
+ const at=typeof marker==='number'?marker:marker==='recovery:end'?info.actionTotalMs:marker==='impact'?info.impactMs||0:0;
+ while(state.battleId===battleId){if(__hvIsSkipping()||hongThuongElapsed(info)>=at)return true;if(!await sleepVisualMilliseconds(Math.min(40,(at-hongThuongElapsed(info))/info.speed),battleId))break;}
+ finishHongThuongAction(info);return false;
+}
+function finishHongThuongAction(info){if(!info)return;info.abort.abort();info.lease?.release();hongThuongActive.delete(info);if(info.actor._hongThuongAction===info)delete info.actor._hongThuongAction;}
+function cancelHongThuongActions(){for(const info of [...hongThuongActive])finishHongThuongAction(info);hongThuongVfxLive.length=0;}
+/* ---- VFX mẫu 22 (tw_90_zxzy_d, owner-approved): spawn at the spear impact
+   point on the victim — never at the attacker's stand tile. ---- */
+function hongThuongVfxClip(key){const c=HONG_THUONG_META.vfx.clips[key];return {...c,src:'assets/vfx/hong-thuong/'+c.file,decodedBytes:c.cols*c.cellW*Math.ceil(c.frames/c.cols)*c.cellH*4};}
+function hongThuongVfxImage(key){return BACH_DIEN_LOADER.ensure(hongThuongVfxClip(key),{scope:'battle',priority:'visible'}).image;}
+const hongThuongVfxLive=[];
+function hongThuongSfx(info){
+ if(!state.sound||__hvIsSkipping())return;
+ try{void window.HonVietSfx?.play('hong-thuong-impact',{group:'combat',signal:info.abort.signal,playbackRate:info.speed});}catch(error){}
+}
+// ── Owner 2026-10-26: hiệu ứng tràn sân vẽ bằng canvas (không thêm atlas, không tốn bộ nhớ) ────────
+// Ba lớp: vòng vàng dưới mục tiêu → cột lửa + tàn lửa → vệt chém lưỡi liềm khi kết liễu.
+const hvUltFx = { rings: [], waves: [], embers: [], startedAt: 0, battleId: null, tier: 0, stage: 0 };
+
+if (typeof window !== 'undefined') window.HvUltFx = hvUltFx; // QA
+function hvUltFxReset() { hvUltFx.rings.length = 0; hvUltFx.waves.length = 0; hvUltFx.embers.length = 0; hvUltFx.startedAt = 0; hvUltFx.battleId = null; hvUltFx.tier = 0; }
+
+
+
+
+function spawnHongThuongVfx(x,y,info,target,spread){hongThuongVfxImage('impact');
+ const body=target?battleCharacterBody(target):null;
+ const centerX=body?body.centerX:x,centerY=body?body.centerY:y;
+ const s=spread||null;
+ hongThuongVfxLive.push({x:centerX+(s?s.dx:0),y:centerY+(s?s.dy:0),speed:info?.speed||state.speed||1,
+  alpha:s&&s.alpha!=null?s.alpha:1,scaleFactor:s&&s.scale!=null?s.scale:1,
+  startedAt:performance.now()+(s?s.delay||0:0),battleId:state.battleId});}
+// Owner 2026-10-26: mỗi địch nhận 4 lớp VFX xen kẽ nhau (lệch vị trí + lệch nhịp) cho dày mắt.
+function spawnHongThuongVfxQuad(x,y,info,target){
+ // 4 lớp xen kẽ như owner yêu cầu, nhưng mỗi lớp mảnh hơn để còn thấy tướng đang diễn hoạt.
+ const quad=[{dx:-16,dy:7,delay:0,alpha:.55,scale:.8},{dx:14,dy:-5,delay:90,alpha:.5,scale:.75},
+             {dx:-6,dy:-16,delay:180,alpha:.45,scale:.7},{dx:8,dy:16,delay:270,alpha:.45,scale:.7}];
+ for(const q of quad)spawnHongThuongVfx(x,y,info,target,q);
+}
+
+// Owner 2026-10-26: VFX nằm trên đầu địch nhưng lại che mất chính cô ấy — vẽ lại cô ấy SAU lớp VFX.
+function drawHongThuongOnTop(ctx,time){
+ try{
+  const list=(typeof units!=='undefined'&&Array.isArray(units))?units:[];
+  for(const u of list){ if(isHongThuong(u)&&u.hp>0&&u._hongThuongAction&&u._hongThuongAction.action==='ultimate') drawHongThuongHero(ctx,u,time); }
+ }catch(_){}
+}
+
+function drawHongThuongVfx(context,time){
+
+ const clip=HONG_THUONG_META.vfx.clips.impact;
+ for(let i=hongThuongVfxLive.length-1;i>=0;i--){
+  const v=hongThuongVfxLive[i],elapsed=(time-v.startedAt)*v.speed,ms=clip.frames/clip.fps*1000;
+  if(elapsed<0)continue;
+  if(elapsed>=ms||state.battleId!==v.battleId){hongThuongVfxLive.splice(i,1);continue;}
+  const img=hongThuongVfxImage('impact');if(!img||img.complete===false||img.naturalWidth===0)continue;
+  const frame=Math.min(clip.frames-1,Math.floor(elapsed/1000*clip.fps));
+  const d=clip.display||{},dh=(d.heightPx||160)*(v.scaleFactor||1),w=dh*(clip.cellW/clip.cellH);
+  context.save();context.globalCompositeOperation=clip.blendMode||'screen';
+  context.imageSmoothingEnabled=true;context.imageSmoothingQuality='high';
+  // Two co-timed layers share one event, sprite and SFX. Small separation
+  // thickens the slash without replaying damage or creating a second cast.
+  for(const layer of [{dx:-8,dy:5,alpha:1},{dx:8,dy:-5,alpha:.85}]){
+   context.globalAlpha=layer.alpha;
+   context.drawImage(img,(frame%clip.cols)*clip.cellW,Math.floor(frame/clip.cols)*clip.cellH,clip.cellW,clip.cellH,v.x-w/2+layer.dx,v.y-dh*.5+layer.dy,w,dh);
+  }
+  context.restore();
+ }
+}
+/* ---- Authored playback per hit; damage resolves ONLY at the marker. ---- */
+ async function resolveHongThuongCast(e,info,actor,action,target,battleId){
+ const hitAt=async ms=>{if(!await waitHongThuongMarker(info,ms,battleId))return false;return state.battleId===battleId;};
+ const flush=()=>{updateTeamCounters();splusStateView();};
+ if(action!=='ultimate'){
+  const result=e.act(actor.id,action,target?.id,{deferHongThuong:true});if(!result.ok)return result;
+  const victimUnit=getUnit(target?.id)||actor;
+  info.spot=hongThuongSpotFor(actor,victimUnit);
+  const t=HONG_THUONG_META.ultimateTimeline.hitMsBasic||[384,816,864];
+  for(let i=0;i<3;i++){
+   if(!await hitAt(t[i]))return {ok:false};
+   e.resolveHongThuongHit(actor.id,result.castId,victimUnit.id,i);
+   if(victimUnit.hp>0)spawnHongThuongVfx(victimUnit.x,victimUnit.y-60,info,victimUnit);
+   hongThuongSfx(info);flush();
+  }
+  if(!await hitAt(HONG_THUONG_META.clips.basic.durationMs))return {ok:false};
+  e.finishHongThuongCast(actor.id,result.castId);flush();
+  return result;
+ }
+ const result=e.act(actor.id,action,target?.id,{deferHongThuong:true});if(!result.ok)return result;
+ const tl=HONG_THUONG_META.ultimateTimeline;
+ // Owner 2026-10-26: tối sân + zoom khi bắt đầu tuyệt kỹ toàn sân.
+ try{hvScreenFx.start();}catch(_){}
+
+ // Read-only cast plan (engine legal-target list) — the authoritative per-hit
+ // sequencing stays in the engine via struckIds as markers resolve below.
+ // Owner 2026-10-26: diễn hoạt mới — bay lên trên đội địch rồi chọc 4 lần xuống TOÀN BỘ địch.
+ // Không rung màn hình, không flash, không vẽ hiệu ứng bằng canvas: mọi VFX là sprite thật
+ // nhân lên ở từng địch nên sân dày hiệu ứng.
+ const livingFoes=()=>e.targets(actor.id,'ultimate').filter(Boolean)
+   .map(v=>getUnit(v.id)).filter(u=>u&&u.hp>0);
+ // Owner 2026-10-26 (chốt lại): cô ấy ĐỨNG YÊN tại một điểm trước vị trí số 2 của đội địch.
+ // Mỗi nhịp: bay lên cao -> giữ trên cao, chếch người xuống, đánh -> VFX nổi trên đầu TOÀN BỘ địch
+ // -> hạ xuống đúng điểm đó. Lặp lại y hệt 4 lần (không nhảy sang từng người).
+ const seg=[];let cursor=0;const waves=[];
+ seg.push({start:0,dur:tl.prepMs,from:info.home,to:info.home,clip:'ult-prep'});
+ cursor=tl.prepMs;
+ const first=livingFoes();
+ if(!first.length){
+  seg.push({start:cursor,dur:420,from:info.home,to:info.home,clip:'run'});
+  info.segments=seg;info.actionTotalMs=cursor+420;
+ }else{
+  // Owner 2026-10-26 (chốt): điểm bay là MỘT chỗ CỐ ĐỊNH ngay trước HÀNG GIỮA của đội địch,
+  // không bám theo một địch cụ thể nào và không liên quan tới VFX.
+  const firstBody=(typeof battleCharacterBody==='function'&&battleCharacterBody(first[0]))?battleCharacterBody(first[0]):null;
+  const bodyH=Math.max(96,(firstBody&&firstBody.bodyH)||160);
+  const ys=first.map(u=>u.y).sort((a,b)=>a-b);
+  const midY=ys[Math.floor(ys.length/2)];
+  const xsAll=first.map(u=>u.x).sort((a,b)=>a-b);
+  const midX=xsAll[Math.floor(xsAll.length/2)];
+  const dir=actor.team===TEAM_ENEMY?1:-1;
+  // đứng ngay trước hàng giữa (về phía đội mình), rồi bay THẲNG lên — dáng ngang như dưới đất
+  // Owner 2026-10-26 (chốt): đứng/bay Ở PHÍA TRƯỚC hàng giữa (về phía đội mình), không nằm trong cột địch.
+  const ground={x:midX+dir*bodyH*1.15,y:midY+bodyH*0.15};
+  const hover={x:ground.x,y:ground.y-bodyH*1.7};
+  // đi tới điểm đứng trước mặt địch
+  seg.push({start:cursor,dur:320,from:info.home,to:ground,clip:'run'});cursor+=320;
+  // Owner 2026-10-26: 3 đợt, mỗi đợt 3 lần đánh, nhịp chậm hơn cho "đã tai".
+  const WAVES=3,STRIKES=3,STRIKE_MS=460,HOVER_MS=STRIKES*STRIKE_MS;
+  for(let w=0;w<WAVES;w++){
+    seg.push({start:cursor,dur:240,from:ground,to:hover,clip:'run'});cursor+=240;
+    const hoverStart=cursor;
+    seg.push({start:hoverStart,dur:HOVER_MS,from:hover,to:hover,clip:'ult-cluster'});cursor+=HOVER_MS;
+    for(let k=0;k<STRIKES;k++)waves.push({at:hoverStart+Math.round(STRIKE_MS*(k+0.45)),wave:w*STRIKES+k,spot:hover});
+    seg.push({start:cursor,dur:240,from:hover,to:ground,clip:'run'});cursor+=240;
+  }
+  seg.push({start:cursor,dur:420,from:ground,to:info.home,clip:'run'});cursor+=420;
+  info.segments=seg;info.actionTotalMs=cursor;
+  info.ultGround=ground;info.ultHover=hover;
+  if(typeof window!=='undefined'&&typeof location!=='undefined'&&/qaUlti=1/.test(String(location.search||''))){
+   window.__ULT_SEG=seg.map(x=>({start:x.start,dur:x.dur,clip:x.clip,fx:Math.round(x.from.x),fy:Math.round(x.from.y),tx:Math.round(x.to.x),ty:Math.round(x.to.y)}));
+   window.__ULT_HOVER={x:Math.round(hover.x),y:Math.round(hover.y),groundY:Math.round(ground.y)};
+  }
+ }
+ info.actionTotalMs=Math.max(info.actionTotalMs||0,cursor);
+ if(!await hitAt(tl.prepMs))return {ok:false};
+ info.clip='ult-cluster';
+ for(const w of waves){
+  if(!await hitAt(w.at))return {ok:false};
+  const foes=livingFoes();
+  // vị trí sáng: chỗ cô ấy đang đứng/bay và cả cụm địch
+  try{hvScreenFx.punch(Math.min(2,Math.floor(w.wave/3)),{hero:w.spot,foes:livingFoes()});}catch(_){}
+  // Mỗi nhịp: toàn bộ địch còn sống ăn đòn (chỉ số nhịp 0..3)
+  for(const f of foes){e.resolveHongThuongHit(actor.id,result.castId,f.id,w.wave);}
+  // VFX nổi TRÊN ĐẦU từng địch -> cả sân dày hiệu ứng
+  for(const f of foes){
+   const u=getUnit(f.id);
+   if(u)spawnHongThuongVfxQuad(u.x,u.y-60,info,u);
+  }
+  hongThuongSfx(info);flush();
+ }
+ try{hvScreenFx.punch(2);}catch(_){}
+ if(!await hitAt(info.actionTotalMs))return {ok:false};
+ e.finishHongThuongCast(actor.id,result.castId);flush();
+ try{hvScreenFx.stop();hvUltFxReset();}catch(_){}
+ return result;
+}
+
+
+
+
+/* BE_AN_RUNTIME_V1 */
+const BE_AN_META={"schema":"be-an-assets/v1","assetRevision":"source24-20261018-hires3x","clips":{"idle":{"file":"idle-0-35de8825.webp","frames":30,"cols":6,"cellW":264,"cellH":168,"durationMs":2833.333,"pageFrames":30,"pages":[{"file":"idle-0-35de8825.webp","frames":30,"cols":6,"cellW":264,"cellH":168,"durationMs":2833.333,"atlasWidth":1584,"atlasHeight":840}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":0.917782,"loop":{"startSourceFrame":12,"endSourceFrameInclusive":79,"startPtsSeconds":0.458333,"durationSeconds":2.833334,"alphaSilhouetteIoUStartEnd":0.9774},"budgetScale":0.25,"footOffsets":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"idleWindow":{"start":0,"count":30}},"run":{"file":"run-0-fb3123ce.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"run-0-fb3123ce.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"run-1-a5c09fc0.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"run-2-dee26eac.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"run-3-6a0f65f8.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":0.9937888198757764,"budgetScale":0.25},"basic":{"file":"basic-0-e1cea864.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"basic-0-e1cea864.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"basic-1-02cffbd6.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"basic-2-4270dada.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"basic-3-5c8af256.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":0.9937888198757764,"budgetScale":0.25},"ultimate":{"file":"ultimate-0-1c9cdd76.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"ultimate-0-1c9cdd76.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"ultimate-1-792c1dac.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"ultimate-2-cc59b0e4.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"ultimate-3-c60532bb.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":1.0666666666666667,"budgetScale":0.25},"hit":{"file":"hit-0-acc95b27.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"hit-0-acc95b27.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"hit-1-150e7c5b.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"hit-2-437073d2.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"hit-3-2b7bd5d7.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":0.935672514619883,"budgetScale":0.25},"fall-die":{"file":"fall-die-0-f7e83044.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"fall-die-0-f7e83044.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"fall-die-1-9f7564f7.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"fall-die-2-2d9bf514.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"fall-die-3-d79acd75.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":1.0126582278481013,"budgetScale":0.25},"special":{"file":"special-0-9d2773a1.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"special-0-9d2773a1.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"special-1-f004873d.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"special-2-29f2ed16.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"special-3-4ee0deb7.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":1.1428571428571428,"budgetScale":0.25},"vfx-basic":{"file":"vfx-basic-0-9aa75e26.webp","frames":144,"cols":6,"cellW":288,"cellH":168,"durationMs":6000,"pageFrames":24,"pages":[{"file":"vfx-basic-0-9aa75e26.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-basic-1-65b1d6a0.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-basic-2-61eb0ca4.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-basic-3-7da28130.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-basic-4-4651e0a1.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-basic-5-33db307e.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672}],"pivot":144,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":1,"budgetScale":0.25},"vfx-ultimate":{"file":"vfx-ultimate-0-f4048242.webp","frames":144,"cols":6,"cellW":288,"cellH":168,"durationMs":6000,"pageFrames":24,"pages":[{"file":"vfx-ultimate-0-f4048242.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-ultimate-1-dc9dba8e.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-ultimate-2-8a48d68a.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-ultimate-3-97c80d67.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-ultimate-4-404a5dc5.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-ultimate-5-9e237fb7.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672}],"pivot":144,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":1,"budgetScale":0.25},"shield":{"frames":25,"pageFrames":25,"cols":5,"cellW":224,"cellH":224,"pivot":112,"foot":202,"durationMs":1500,"blend":"screen","pages":[{"file":"shield-afd97a5a.webp","frames":25,"cols":5}],"source":"KIEMTHE-VFX-SFX-FULL-20261017.zip:cy_50_bhcs_a","sourceSha256":"c91480b159063263881859823c7eacbff0047daad651764663c7aa537e458586","sourceInfo":{"ma":"cy_50_bhcs_a","phai":"cuiyan","phai_ten":"Thúy Yên","hanh":"Thủy","frames_n":25,"interval_ms":60,"dirs":null,"nguon":"pak\\image_4.pak #430","dung_boi":[],"sfx":["sfx/tangmen/tm_csc_h.wav"]}}},"sources":{"idle":{"file":"Character_standing_idle_green_sc…_20261018164037.mp4","sha256":"dd96a33d48301873a47557e0d51f5ecd2a41b7bfcba9cda8b80a571e0ce9a05b","frames":96,"fps":24},"run":{"file":"Tạo_video_nhân_vật_chạy_20261018164245.mp4","sha256":"718f6e9ce2d38f17e9b6a2535fccd06fbacf2dbd1ee9bb2ab0555b3ef3ba8fee","frames":96,"fps":24},"basic":{"file":"Character_throwing_seal_animation_1080p_20261018164450.mp4","sha256":"15ee2f7754c0f55cdeb9833780fb90fa3db341238e1228061a2c7631f6e40eb7","frames":96,"fps":24},"ultimate":{"file":"Animated_character_adjusts_glasses_1080p_20261018164904.mp4","sha256":"c7c45edb64d5c75b3473afc4fe3e4ef54954734e3dad23ba011f34f1dd7f0281","frames":96,"fps":24},"hit":{"file":"Character_hit_reaction_animation…_1080p_20261018164342.mp4","sha256":"497344ceaafde990b04655d3a2965f9cd943837175f7d791422402d2e43674dd","frames":96,"fps":24},"fall-die":{"file":"Character_falling_backwards_gree…_1080p_20261018164143.mp4","sha256":"01afd583e0fd099454f2427f3c0f2fc0f867ac28a5bafeca2fc878169df88fcf","frames":96,"fps":24},"special":{"file":"vfx_special_An---6088ee32-1705-4d1f-a0a9-4f66928692f9.mp4","sha256":"ec061c340f7ede4e4f961b31ec6f460368bb063d0e0382163dd7a7b681b4e84a","frames":96,"fps":24},"vfx-basic":{"file":"vfx_sfx_atk---a7c94b12-c7b2-4908-9e69-01abe6ba8228.mp4","sha256":"510c337e896e7ef07720ca83bcb3809ed19b4ecd6fde2d1a951c6d6e1b20484b","frames":144,"fps":24},"vfx-ultimate":{"file":"vfx_sfx_ulti---3f176666-a49c-4211-a6b7-900d059419b4.mp4","sha256":"63ddbcb577792d7f6504faf888c987b35e72dbe6aebe2890f0475255f5625da9","frames":144,"fps":24}},"timeline":{"basic":{"release":1791.6666666666667,"hits":[2104.166666666667,2947.916666666667],"vfxEnd":3291.666666666667,"recovery":4000},"ultimate":{"release":3166.6666666666665,"hits":[3802.3809523809523,4412.820512820513,5212.820512820512],"vfxEnd":5566.666666666666,"recovery":6650,"sourcePhases":[[0,112],[60,112],[60,112]]}},"budget":{"reason":"iOS battle working set: idle page <= 8 MiB, any page <= 12 MiB (hero:doctor)","date":"2026-10-19"},"detail":{"file":"detail-8bded80b.webp","frames":30,"cols":6,"cellW":528,"cellH":336,"durationMs":2833.333,"atlasWidth":3168,"atlasHeight":1680,"note":"hero-detail screen only (full resolution); battle uses clips.idle","footOffsets":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"idleWindow":{"start":0,"count":30}},"alphaScale":{"idle":0.9768421052631577,"run":0.9690893901420217,"basic":0.9768421052631577,"ultimate":0.9690893901420217,"hit":0.9847198641765703,"fall-die":1.110047846889952,"special":0.8978328173374611}};
+// Injected in the existing battle closure. Domain alone owns damage and statuses.
+const beAnImages=new Map(),beAnMotions=new Map(),beAnActions=new Set(),beAnBursts=[];
+// The shared battleCharacterScale already applies 310 / presentation.referenceBodyHeight.
+// Do not multiply 160 / 480 again: that rendered the 3x source at one-third size.
+const isBeAn=u=>u?.sourceId==='hero_splus_be_an';
+// Tempo snapshots follow Cổ Nương's compact action cadence without altering domain hit count.
+const beAnTempo=kind=>kind==='ultimate'?1.40:1.25;
+const beAnPassiveShield=u=>u?.shield>0&&u.statuses?.some(s=>s.splus===true&&s.type==='shieldLayer'&&s.sourceId===u.id&&s.shieldRemaining>0);
+function beAnUltimateDropY(target,local,wave,targetScale){
+ const hits=BE_AN_META.timeline.ultimate.hits,release=BE_AN_META.timeline.ultimate.release;
+ const contactMs=hits[wave]-release-wave*800;
+ const progress=Math.max(0,Math.min(1,local/Math.max(1,contactMs)));
+ // The seal starts two enemy body-heights above its landing anchor; gravity accelerates to contact.
+ const enemyHeight=typeof battleCharacterBody==='function'?battleCharacterBody(target).height:BE_AN_META.clips.idle.body*targetScale;
+ return target.y-2*enemyHeight*(1-progress*progress*progress);
+}
+function drawBeAnWaterShield(ctx,u,time,scale){
+ if(!beAnPassiveShield(u))return false;
+ const height=BE_AN_META.clips.idle.body*scale,centerY=u.y-height*.50,pulse=.5+.5*Math.sin(time*.006);
+ ctx.save();ctx.globalCompositeOperation='screen';
+ ctx.fillStyle='rgba(62,175,238,0.10)';ctx.strokeStyle='rgba(100,225,252,'+(.64+.19*pulse)+')';
+ ctx.lineWidth=Math.max(1.5,2.6*scale);
+ ctx.beginPath();ctx.ellipse(u.x,centerY,height*.46,height*.59,0,0,Math.PI*2);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='rgba(213,249,255,0.60)';ctx.lineWidth=Math.max(1,1.2*scale);
+ ctx.beginPath();ctx.ellipse(u.x,centerY,height*.42,height*.54,0,0,Math.PI*2);ctx.stroke();
+ ctx.restore();
+ // Keep the original Kiếm Thế water-shield clip intact and playing during shield lifetime.
+ // Kiếm Thế shield is still the original 224px asset; compensate only its packing scale.
+ beAnSprite(ctx,'shield',Math.floor(time/60)%25,u.x,u.y+5,scale*(BE_AN_META.clips.idle.body/160)*.90,false);
+ return true;
+}
+// Pages go through the battle-wide decoded-byte cache. The former private 3-page LRU
+// recreated Image objects every frame once >3 pages were in use (2 Bé An, VFX, prefetch),
+// so no page ever finished loading and Bé An disappeared from the field.
+function beAnImage(src){
+ const cache=window.__HV_NATIVE_ATLAS_CACHE,clip=beAnPageClip(src);
+ if(cache&&clip){const im=cache.ensure('be-an:'+src,clip);if(im)return im;}
+ let im=beAnImages.get(src);if(!im){im=new Image();im.decoding='async';im.src=src;beAnImages.set(src,im);}
+ return im;
+}
+function beAnPageClip(src){
+ for(const c of Object.values(BE_AN_META.clips))for(const p of c.pages||[])if('assets/characters/be-an/'+p.file===src){
+  const cols=p.cols||c.cols,rows=p.rows||Math.ceil((p.frames||c.pageFrames)/cols);
+  return {src,cols,rows,cellW:c.cellW,cellH:c.cellH,atlasWidth:p.atlasWidth||cols*c.cellW,atlasHeight:p.atlasHeight||rows*c.cellH};
+ }
+ return null;
+}
+function beAnSprite(ctx,key,frame,x,y,scale=1,mirror=false){
+ const c=BE_AN_META.clips[key];if(!c)return false;
+ frame=Math.max(0,Math.min(c.frames-1,Math.floor(frame)));
+ const page=c.pages[Math.floor(frame/c.pageFrames)],local=frame%c.pageFrames;
+ const next=c.pages[(Math.floor(frame/c.pageFrames)+1)%c.pages.length];beAnImage('assets/characters/be-an/'+next.file);
+ const image=beAnImage('assets/characters/be-an/'+page.file);
+ if(!image.complete||!image.naturalWidth)return false;
+ ctx.save();ctx.translate(x,y);ctx.scale(mirror?-scale:scale,scale);
+ if(c.blend)ctx.globalCompositeOperation=c.blend;
+ ctx.drawImage(image,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);ctx.restore();return true;
+}
+function beAnScale(u){return typeof battleCharacterScale==='function'&&typeof battleCharacterDepthScale==='function'?battleCharacterScale(u)*battleCharacterDepthScale(u):(310/BE_AN_META.clips.idle.body)*(innerWidth<600?.34:.74)*(.83+((u.baseY??u.homeAnchor?.y??u.y)-290)/1500);}
+function beAnBodyFrame(m,elapsed){
+ if(m.kind==='ultimate'){
+  if(elapsed<3200)return elapsed*.024;
+  if(elapsed<5700)return 84; // empty throwing hand while the separate seal acts
+  return Math.max(0,76-(elapsed-5700)*.08); // authored return arc, then idle
+ }
+ return Math.min(95,elapsed*.024);
+}
+function warmBeAnBattle(){
+ if(warmBeAnBattle.battle===state.battleId)return;warmBeAnBattle.battle=state.battleId;
+ for(const cue of ['be-an-basic','be-an-basic-hit','be-an-ultimate','be-an-special'])void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
+}
+function drawBeAnHero(ctx,u,time){
+ warmBeAnBattle();
+ let m=beAnMotions.get(u.id),elapsed=m?(m.clock?vfxClockAge(m.clock,time-m.start):(time-m.start)*m.speed):time;
+ if(m&&elapsed>=m.duration&&m.kind!=='fall-die'){m.abort?.abort();beAnMotions.delete(u.id);m=null;elapsed=time;}
+ const kind=m?.kind||'idle',frame=m?beAnBodyFrame(m,elapsed):Math.floor(time*(BE_AN_META.clips.idle?.durationMs ? (BE_AN_META.clips.idle.frames / BE_AN_META.clips.idle.durationMs) : .024)) % (BE_AN_META.clips.idle?.frames || 30),scale=beAnScale(u);
+ if(u.hp<=0&&kind!=='fall-die')return;
+ const bodyScale=scale*(BE_AN_META.alphaScale?.[kind]??1);
+ const painted=beAnSprite(ctx,kind,frame,u.x,u.y,bodyScale,u.team===TEAM_ENEMY);
+ if(!painted&&u.hp>0){const backup=beAnImage('assets/characters/be-an/avatar.webp');if(backup.complete&&backup.naturalWidth){ctx.save();ctx.translate(u.x,u.y);const idle=BE_AN_META.clips.idle,idleScale=scale*(BE_AN_META.alphaScale?.idle??1);ctx.scale(u.team===TEAM_ENEMY?-idleScale:idleScale,idleScale);ctx.drawImage(backup,-idle.pivot,-idle.foot,idle.cellW,idle.cellH);ctx.restore();}}
+ if(u.hp>0){
+  drawBeAnWaterShield(ctx,u,time,scale);
+  drawUnitHud(ctx,u,time,1);
+ }
+}
+function beAnEvent(event){
+ if(event.type==='sealCounter'){
+  const actor=getUnit(event.sourceId),target=getUnit(event.targetId);
+  if(actor&&target)beAnBursts.push({target,actor,start:performance.now(),speed:Math.max(1,Number(state.speed)||1),battleId:state.battleId});
+ }
+ const u=getUnit(event.targetId);if(!isBeAn(u))return;
+ const speed=Math.max(1,Math.min(3,Number(state.speed)||1)),start=performance.now();
+ if(event.type==='sealRescue'){
+  const abort=new AbortController();beAnMotions.set(u.id,{kind:'special',start,speed,duration:4000,abort});
+  if(state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play('be-an-special',{group:'combat',signal:abort.signal,playbackRate:speed,maxDelayMs:600});
+ }else if(event.type==='death')beAnMotions.set(u.id,{kind:'fall-die',start,speed,duration:4000});
+ else if(event.type==='damage'&&u.hp>0&&!beAnMotions.has(u.id))beAnMotions.set(u.id,{kind:'hit',start,speed,duration:4000});
+}
+function drawBeAnVfx(ctx,time){
+ for(let i=beAnBursts.length-1;i>=0;i--){const b=beAnBursts[i],age=(time-b.start)*b.speed;if(age>450||b.battleId!==state.battleId){beAnBursts.splice(i,1);continue;}beAnSprite(ctx,'vfx-basic',30+age*.06,b.target.x,b.target.y,beAnScale(b.actor),b.actor.team===TEAM_ENEMY);}
+
+ for(const info of beAnActions){
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;if(info.battleId!==state.battleId||age<info.release||age>info.vfxEnd)continue;
+  const victims=info.targets.map(getUnit).filter(Boolean);if(!victims.length)continue;
+  const u=info.actor,mirror=u.team===TEAM_ENEMY,scale=beAnScale(u);
+  if(info.kind==='basic'){
+   const target=victims[0],p=Math.max(0,Math.min(1,(age-info.release)/310));
+   // World-space throw anchor: begins by the casting hand and finishes on target.
+   // Do not add a second static offset at impact (the old +100*scale missed).
+   const sourceRatio=BE_AN_META.clips.idle.body/160;
+   const handX=u.x+(mirror?-1:1)*36*sourceRatio*scale,handY=u.y-75*sourceRatio*scale;
+   const x=handX+(target.x-handX)*p;
+   const y=handY+(target.y-handY)*p-32*sourceRatio*scale*4*p*(1-p);
+   beAnSprite(ctx,'vfx-basic',(age-info.release)/1500*144,x,y,scale*1.25,mirror);
+  }else{
+   const t=age-info.release,wave=Math.min(2,Math.floor(t/800)),local=t-wave*800;
+   // Each living target gets an independent seal anchored to its formation slot.
+   // Reuse the authored rise/contact/rebound source section for all three hits.
+   // The seal drops three times (the ultimate lands three hits), so every wave replays the SAME full
+   // rise -> contact -> rebound section; waves 2-3 used to play only the tail, which read as no new drop.
+   const frame=local/800*112;
+   for(const target of victims){
+    if(target.hp<=0)continue;
+    const targetScale=beAnScale(target),giantScale=Math.min(scale*1.45,targetScale*1.12);
+    const x=target.x-(mirror?-1:1)*55*giantScale;
+    const y=beAnUltimateDropY(target,local,wave,targetScale);
+    beAnSprite(ctx,'vfx-ultimate',frame,x,y,giantScale,mirror);
+   }
+  }
+ }
+}
+function cancelBeAn(){for(const i of beAnActions)i.abort.abort();beAnActions.clear();for(const m of beAnMotions.values())m.abort?.abort();beAnMotions.clear();beAnBursts.length=0;}
+async function performBeAnAction(actor,action,target,e,battleId){
+ const kind=action==='ultimate'?'ultimate':'basic',speed=Math.max(1,Math.min(3,Number(state.speed)||1))*beAnTempo(kind);
+ const info={actor,kind,battleId,speed,start:0,release:BE_AN_META.timeline[kind].release,vfxEnd:BE_AN_META.timeline[kind].vfxEnd,targets:[],abort:new AbortController()};
+ const current=()=>state.battleId===battleId&&!info.abort.signal.aborted;
+ const wait=async at=>{while(current()){if(__hvIsSkipping())return true;const left=vfxClockWall(info.clock,at)-(performance.now()-info.start);if(left<=0)return true;if(!await sleepVisualMilliseconds(Math.min(40,left),battleId))return false;}return false;};
+ const cue='be-an-'+kind,trace=window.__HV_BATTLE_PHASE1_TRACE,presentationId=battleId+':be-an:'+state.actionCount+':'+actor.id;
+
+ state.locked=true;state.selectedAction=action;clearTargets();updateActorHud(actor);
+ const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false;
+ try{
+  const clips=[BE_AN_META.clips[kind],BE_AN_META.clips['vfx-'+kind]];
+  await Promise.all(clips.flatMap(c=>c.pages.slice(0,2).map(p=>beAnImage('assets/characters/be-an/'+p.file).decode().catch(()=>{}))));
+  if(state.sound)await window.HonVietSfx?.prepare(cue,{signal:info.abort.signal});
+  if(!current())return;
+  cast=e.act(actor.id,kind,target?.id,{deferBeAn:true});if(!cast.ok)return;
+  const timeline=BE_AN_META.timeline[kind],duration=Math.max(timeline.recovery,timeline.vfxEnd,...timeline.hits);
+  info.clock=makeVfxClock('be-an',kind,info.release,duration,speed);
+  info.targets=cast.targetIds;trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});info.start=performance.now();beAnActions.add(info);
+  beAnMotions.set(actor.id,{kind,start:info.start,speed,duration,clock:info.clock});
+  setUnitState(actor,kind==='basic'?'attack':'ultimate',duration/speed);
+  const title=globalThis.SPLUS42.catalog.find(h=>h.id===actor.sourceId)?.actions[kind]?.name;
+  setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
+  // Audio uses the source-derived M4A and the captured animation tempo.
+  // Begin slightly before visual release so the authored transient lands on the first contact.
+  if(!await wait(Math.max(0,info.release-(kind==='basic'?180:320))))return;
+  if(state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play(cue,{group:'combat',signal:info.abort.signal,playbackRate:info.clock.rate,maxDelayMs:180});
+  if(!await wait(info.release))return;
+  trace?.marker('release',{actionId:presentationId});
+  const hits=BE_AN_META.timeline[kind].hits;
+  for(let hit=0;hit<hits.length;hit++){
+   if(!await wait(hits[hit]))return;
+   trace?.marker('impact',{actionId:presentationId,hit});
+   for(const id of info.targets)e.resolveBeAnImpact(actor.id,cast.castId,id,hit);
+   // Owner 2026-10-23: the thrown seal touches the enemy twice, so the second contact needs its own impact sound
+   // (the main cue only covers the throw / first contact).
+   if(kind==='basic'&&hit>0&&state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play('be-an-basic-hit',{group:'combat',signal:info.abort.signal,playbackRate:info.clock.rate,maxDelayMs:180});
+   updateTeamCounters();splusStateView();
+  }
+  e.finishBeAnCast(actor.id,cast.castId);state.actionCount++;state.actionBreakdown[kind]=(state.actionBreakdown[kind]||0)+1;
+  const record=intelUnit(actor);if(record){record.actions++;if(kind==='ultimate')record.ultimates++;}
+  addLog(actor.name+' · '+title);
+  if(!await wait(duration))return;
+  if(typeof showActionTotal==='function')showActionTotal(Math.max(0,(Number(intelUnit(actor)?.damage)||0)-before));
+  setUnitState(actor, 'idle', 800);state.currentId=null;state.locked=false;
+  if(battleHasWinner()){if(!await waitForDefeatExit(battleId))return;if(checkBattleEnd()){splusStateView();return;}}
+  trace?.marker('recovery',{actionId:presentationId,position:{x:actor.x,y:actor.y}});trace?.complete({actionId:presentationId,position:{x:actor.x,y:actor.y}});
+  completed=true;void advanceTurn();
+ }finally{info.abort.abort();beAnActions.delete(info);if(beAnMotions.get(actor.id)?.start===info.start)beAnMotions.delete(actor.id);if(!completed&&state.battleId===battleId){state.currentId=null;state.locked=false;if(!battleHasWinner())void advanceTurn();}}
+}
+
+async function waitBeAnReactions(battleId){
+ while(state.battleId===battleId&&!__hvIsSkipping()){
+  const pending=[...beAnMotions.values()].filter(m=>m.kind==='special'&&(performance.now()-m.start)*m.speed<m.duration);
+  if(!pending.length)return true;if(!await sleepVisualMilliseconds(40,battleId))return false;
+ }return state.battleId===battleId;
+}
+
 async function performSplusAction(actor, action, target) {
   const actionDamageBefore=beginActionDamageTotal(actor);
   const e=splusCombat(),battleId=state.battleId;
+  if(isBeAn(actor))return performBeAnAction(actor,action,target,e,battleId);
   if(actor.sourceId==='hero_splus_co_nuong')return performCoNuongAction(actor,action,target,e,battleId);
   const linh=typeof isLinhDong==='function'&&isLinhDong(actor);
   const bach=typeof isBachDien==='function'&&isBachDien(actor);
@@ -5101,8 +6236,31 @@ async function performSplusAction(actor, action, target) {
   if((linh||bach)&&!await __hvSkillMovement.approach(actor,action,target,battleId))return;
   const linhAction=linh&&typeof beginLinhDongAction==='function'?beginLinhDongAction(actor,action,target,battleId,presentationId):null;
   const bachAction=!linhAction&&bach&&typeof beginBachDienAction==='function'?beginBachDienAction(actor,action,target,battleId,presentationId):null;
+  const kyAction=isKyVan(actor)?await beginKyVanAction(actor,action,target,battleId):null;
+  if(isKyVan(actor)&&!kyAction){if(state.battleId===battleId){state.locked=false;state.currentId=null;setStatus('Không tải được animation Kỷ Vân');void advanceTurn();}return;}
+  const spearAction=isHongThuong(actor)?await beginHongThuongAction(actor,action,target,battleId,e):null;
+  if(isHongThuong(actor)&&!spearAction){if(state.battleId===battleId){state.locked=false;state.currentId=null;void advanceTurn();}return;}
+  const shadowAction=isTichDao(actor)?await beginTichDaoAction(actor,action,target,battleId,e):null;
+  if(isTichDao(actor)&&!shadowAction){if(state.battleId===battleId){state.locked=false;state.currentId=null;void advanceTurn();}return;}
+  const fanAction=isTieuPhong(actor)?await beginTieuPhongAction(actor,action,target,battleId):null;
+  if(isTieuPhong(actor)&&!fanAction){if(state.battleId===battleId){state.locked=false;state.currentId=null;void advanceTurn();}return;}
   let fallbackPresentation=null;
-  if(linhAction){
+  if(spearAction){
+    if(!await waitHongThuongMarker(spearAction,'release',battleId))return;
+    presentationTrace?.marker('release',{actionId:presentationId});
+  }else if(shadowAction){
+    if(!await waitTichDaoMarker(shadowAction,'release',battleId))return;
+    presentationTrace?.marker('release',{actionId:presentationId});
+    if(!await waitTichDaoMarker(shadowAction,'impact',battleId))return;
+  }else if(fanAction){
+    if(!await waitTieuPhongMarker(fanAction,'release',battleId))return;
+    presentationTrace?.marker('release',{actionId:presentationId});
+    if(!await waitTieuPhongMarker(fanAction,'impact',battleId))return;
+  }else if(kyAction){
+    if(!await waitKyVanMarker(kyAction,'release',battleId))return;
+    presentationTrace?.marker('release',{actionId:presentationId});
+    if(!await waitKyVanMarker(kyAction,'impact',battleId))return;
+  } else if(linhAction){
     if(!await waitLinhDongMarker(linhAction,'release',battleId))return;
     emitLinhDongRelease(linhAction);
     presentationTrace?.marker('release',{actionId:presentationId});
@@ -5141,13 +6299,25 @@ async function performSplusAction(actor, action, target) {
   }
   const totals=new Map();let result;splusPresentation=totals;
   presentationTrace?.marker('impact',{actionId:presentationId,targetId:target?.id||null});
-  try{result=e.act(actor.id,action,target?.id);}finally{flushSplusPresentation();splusPresentation=null;}
+  try{result=spearAction?await resolveHongThuongCast(e,spearAction,actor,action,target,battleId):shadowAction?await resolveTichDaoCast(e,shadowAction,actor,action,target,battleId):fanAction?await resolveTieuPhongCast(e,fanAction,actor,action,target,battleId):e.act(actor.id,action,target?.id);}finally{flushSplusPresentation();splusPresentation=null;}
   if(linhAction)linhAction.impactResolved=true;
   if(bachAction)bachAction.impactResolved=true;
-  if(!linhAction&&!bachAction)triggerImpactPresentation(actor,target,action);
+  if(!spearAction&&!shadowAction&&!fanAction&&!kyAction&&!linhAction&&!bachAction)triggerImpactPresentation(actor,target,action);
   if(result.ok){state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);}
   updateTeamCounters();splusStateView();updateActorHud(actor);
-  if(linhAction){
+  if(spearAction){
+    if(!await waitHongThuongMarker(spearAction,'recovery:end',battleId))return;
+    finishHongThuongAction(spearAction);
+  }else if(shadowAction){
+    if(!await waitTichDaoMarker(shadowAction,'recovery:end',battleId))return;
+    finishTichDaoAction(shadowAction);
+  }else if(fanAction){
+    if(!await waitTieuPhongMarker(fanAction,'recovery:end',battleId))return;
+    finishTieuPhongAction(fanAction);
+  }else if(kyAction){
+    if(!await waitKyVanMarker(kyAction,'recovery:end',battleId))return;
+    finishKyVanAction(kyAction);
+  } else if(linhAction){
     if(!await waitLinhDongMarker(linhAction,'recovery:end',battleId))return;
     if(typeof finishLinhDongAction==='function')finishLinhDongAction(linhAction);
   } else if(bachAction){
@@ -5182,6 +6352,11 @@ async function performSplusAction(actor, action, target) {
   }
 }
 function drawSplusToken(context, unit, time) {
+  if(isBeAn(unit))return drawBeAnHero(context,unit,time);
+  if(isHongThuong(unit))return drawHongThuongHero(context,unit,time);
+  if(isTichDao(unit))return drawTichDaoHero(context,unit,time);
+  if(isTieuPhong(unit))return drawTieuPhongHero(context,unit,time);
+  if(isKyVan(unit))return drawKyVanHero(context,unit,time);
   if(unit.sourceId==='hero_splus_co_nuong'){coNuongRender(context,unit,time);return;}
   if(typeof isLinhDong==='function'&&isLinhDong(unit)&&typeof drawLinhDongHero==='function'){
     const lift=unit.splusAirborneUntil>time?Math.sin((1-(unit.splusAirborneUntil-time)/1000)*Math.PI)*40:0;
@@ -5421,8 +6596,8 @@ function drawSplusToken(context, unit, time) {
     unit.hp = 0;
     unit.defeatedAt = performance.now();
     unit.defeatFallPlaybackRate = isLucAnh(unit) ? lucAnhPlaybackRate() : 1;
-    const authoredFallMs=isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:isLinhDong(unit)?linhDongActionMs('fall'):isBachDien(unit)?bachDienActionMs('fall'):isThayMoAuthored(unit)?4000:isLucAnh(unit)?LUC_ANH_META.defeated.frames*LUC_ANH_META.defeated.ms/unit.defeatFallPlaybackRate:DEFEAT_FALL_MS;
-    unit.defeatHideDuration = defeatDuration(authoredFallMs);
+    const authoredFallMs=isBeAn(unit)?4000/Math.max(1,state.speed):typeof isHongThuong==="function"&&isHongThuong(unit)?hongThuongFallDuration():typeof isTichDao==="function"&&isTichDao(unit)?tichDaoFallDuration():typeof isTieuPhong==="function"&&isTieuPhong(unit)?tieuPhongFallDuration():typeof isKyVan==='function'&&isKyVan(unit)?kyVanFallDuration():isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:isLinhDong(unit)?linhDongActionMs('fall'):isBachDien(unit)?bachDienActionMs('fall'):isThayMoAuthored(unit)?4000:isLucAnh(unit)?LUC_ANH_META.defeated.frames*LUC_ANH_META.defeated.ms/unit.defeatFallPlaybackRate:DEFEAT_FALL_MS;
+    unit.defeatHideDuration = isBeAn(unit)?authoredFallMs+120/Math.max(1,state.speed):typeof isHongThuong==="function"&&isHongThuong(unit)?authoredFallMs+120/Math.max(1,state.speed):typeof isTichDao==="function"&&isTichDao(unit)?authoredFallMs+120/Math.max(1,state.speed):typeof isTieuPhong==="function"&&isTieuPhong(unit)?authoredFallMs+120/Math.max(1,state.speed):typeof isKyVan==='function'&&isKyVan(unit)?authoredFallMs+120/Math.max(1,state.speed):defeatDuration(authoredFallMs);
     unit.defeatFallDuration = defeatDuration(authoredFallMs);
     setUnitState(unit, "defeated", authoredFallMs);
   }
@@ -7576,6 +8751,10 @@ function legacyReactionEffects(combat,grantLegacyStatus){
   }
 
   async function performAction(actor, action, target) {
+    if(typeof isHongThuong==='function'&&isHongThuong(actor)&&action==='skill')action='basic';
+    if(typeof isTichDao==='function'&&isTichDao(actor)&&action==='skill')action='basic';
+    if(typeof isTieuPhong==='function'&&isTieuPhong(actor)&&action==='skill')action='basic';
+    if(typeof isKyVan==='function'&&isKyVan(actor)&&action==='skill')action='basic';
     if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;
     if(isBachDien(actor)) action=bachDienLegacyAction(action)||action;
     if(usesFacingTarget(actor,action))target=preferredTargetFor(actor,action);
@@ -9414,6 +10593,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
   }
 
   async function advanceTurn() {
+    if(!await waitBeAnReactions(state.battleId))return;
     const battleId = state.battleId;
     if (state.mode !== "battle" || checkBattleEnd()) return;
     clearTargets();
@@ -11229,6 +12409,17 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
         context.beginPath();context.moveTo(sx,sy-size*.42);context.lineTo(sx+size*.34,sy);context.lineTo(sx,sy+size*.42);context.lineTo(sx-size*.34,sy);context.closePath();context.fill();
         context.strokeStyle='#fff1ce';context.lineWidth=1.3;context.stroke();
       }
+      if(status.type==='hoaAn'){
+        context.shadowBlur=0;context.font='bold 11px sans-serif';context.textAlign='center';context.textBaseline='middle';
+        context.fillStyle='#21112f';context.beginPath();context.arc(sx+size*.34,sy+size*.30,7,0,Math.PI*2);context.fill();
+        context.fillStyle='#ffe0fa';context.fillText(String(status.stacks||1),sx+size*.34,sy+size*.30);
+      }
+      if(status.type==='soHo'||status.type==='loDiemYeu'){
+        context.shadowBlur=0;context.font='bold 11px sans-serif';context.textAlign='center';context.textBaseline='middle';
+        context.fillStyle=status.type==='loDiemYeu'?'#5c1420':'#2a1512';context.beginPath();context.arc(sx+size*.34,sy+size*.30,7,0,Math.PI*2);context.fill();
+        context.fillStyle=status.type==='loDiemYeu'?'#ffd2d8':'#ffe3c4';context.fillText(String(status.stacks||1),sx+size*.34,sy+size*.30);
+      }
+      if(status.type==='sealPaw'||status.type==='sealSulks'){context.fillStyle='#fff';context.font='bold 11px sans-serif';context.textAlign='center';context.fillText(String(status.stacks||1),sx+size*.3,sy+size*.4);}
       if(isNemVi){
         context.shadowBlur=0;
         const pipGap=compact?5.1:5.5, pipY=sy+size*.30;
@@ -11752,6 +12943,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     drawLucAnhFx(ctx,time);
     drawLinhDongFx(ctx,time);
     drawBachDienFx(ctx,time);
+    drawKyVanFx(ctx,time);drawTieuPhongFx(ctx,time);
     drawThayMoAuthoredFx(ctx,time);
     drawThayMoRangedFx(ctx,time);
     drawThayMoImpactQa(ctx,time);
@@ -11763,6 +12955,10 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     drawObjectiveMarker(ctx,time);
     drawCoNuongImpactOverlay(ctx,time);
     drawEffects(ctx, time);
+    drawBeAnVfx(ctx,time);
+    drawTichDaoVfx(ctx, time);
+    drawHongThuongVfx(ctx, time);
+    if(typeof drawHongThuongOnTop==='function') drawHongThuongOnTop(ctx, time);
     drawVignette(ctx);
     if (cameraFlash > 0.01 && !REDUCED_MOTION) {
       ctx.save();

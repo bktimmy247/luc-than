@@ -26,7 +26,7 @@ test('official production roster contains the locked 12 plus Linh Đồng', () =
     assert.match(index, new RegExp(`\\b${id}:\\{`), id);
     assert.ok(index.includes(`name:"${name}"`), name);
   }
-  const ownership = index.match(/\["ong_hang_pho","thay_mo"[^\]]+"bach_dien"\]\.forEach\(id=>\{ if\(heroes\[id\]\) heroes\[id\]\.owned=true; \}\);/);
+  const ownership = index.match(/\["ong_hang_pho","thay_mo"[^\]]*"bach_dien"(?:,[^\]]*)?\]\.forEach\(id=>\{ if\(heroes\[id\]\) heroes\[id\]\.owned=true; \}\);/);
   assert.ok(ownership, 'default profile unlocks official identities including Linh Đồng and Bạch Diện');
 });
 

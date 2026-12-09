@@ -19,6 +19,10 @@ const entries = [
   'qa-runtime.html',
   'skill-test.html',
   'skill-test-evidence.js',
+  'ky-van-test.html',
+  'tieu-phong-test.html',
+  'tich-dao-test.html',
+  'hong-thuong-test.html',
   'splus-lab.html',
   'battle-readiness-assets.json',
   'assets'
@@ -725,15 +729,28 @@ await installBattleEnemyCellCleanup(root);
 // tween + B12 marker clocks + asset prepares short-circuit; skip button + render/endBattle guards).
 
 // Kỷ Vân joins the final production owners, including skip and mixed status settlement.
-const { installKyVan } = await import('./ky-van-runtime-v1.mjs');
-await installKyVan(root);
-const {installTieuPhong}=await import('./tieu-phong-runtime-v1.mjs');
-await installTieuPhong(root);
+// S6-roster: ky-van-runtime-v1.mjs folded. patchKyVanBattle pre-applied to source battle.html;
+// patchKyVanHost game-logic pre-applied to source index.html; campaign-scene assigns live in
+// src/ui/folded/afk-chest-runtime-v1-body.html (chain order preserved); campaign webp committed
+// under assets/characters/ky-van/campaign. The </head> detail-layout style is a chain-position
+// fragment (head append order must stay after earlier head owners). Owner KEPT + unimported
+// (tests/ky-van-host.test.mjs executes its patch functions).
+installFoldedFragment(root, { fragment: 'ky-van-detail-layout-head.html', id: 'ky-van-detail-layout', at: 'head' });
+// Tieu Phong anchors on the Ky Van patched battle text.
+// S6-roster-2: tieu-phong-runtime-v1.mjs folded. Battle half pre-applied to source
+// battle.html; host game logic to source index.html; campaign-scene assigns to the afk-chest
+// body fragment; </head> detail-layout style is a chain-position fragment. Campaign webp
+// committed; tieu-phong-test.html added to entries. Owner kept unimported (tests execute it).
+installFoldedFragment(root, { fragment: 'tieu-phong-detail-layout-head.html', id: 'tieu-phong-detail-layout', at: 'head' });
 // Tích Đạo anchors on the Kỷ Vân + Tiêu Phong patched battle text.
-const {installTichDao}=await import('./tich-dao-runtime-v1.mjs');
-const {installHongThuong}=await import('./hong-thuong-runtime-v1.mjs');
-await installTichDao(root);
-await installHongThuong(root);
+// S6-roster-3: tich-dao-runtime-v1.mjs folded (battle -> source battle.html, host game logic ->
+// source index.html, scene assigns -> afk-chest body fragment, </head> style -> chain fragment,
+// campaign webp committed, tich-dao-test.html -> entries). Owner kept unimported (tests execute it).
+installFoldedFragment(root, { fragment: 'tich-dao-detail-layout-head.html', id: 'tich-dao-detail-layout', at: 'head' });
+// Hồng Thượng anchors on the Tích Đạo patched battle text.
+// S6-roster-4: hong-thuong-runtime-v1.mjs folded (same split: battle/host/fragment/head-style,
+// campaign webp committed, hong-thuong-test.html -> entries). Owner kept unimported.
+installFoldedFragment(root, { fragment: 'hong-thuong-detail-layout-head.html', id: 'hong-thuong-detail-layout', at: 'head' });
 
 // Scale the final authored clocks after the instant-skip owner has installed
 // its marker short-circuit. Both paths continue sharing the same controller.
@@ -778,15 +795,46 @@ console.log(`Static preview written to ${out}`);
 const { finalizeSummonShowcase } = await import('./build/summon-showcase.mjs');
 await finalizeSummonShowcase(root);
 // Final host DATA/save registration for the authored Cổ Nương hero.
-const {installCoNuongMain}=await import('./co-nuong-main-integration.mjs');
-installCoNuongMain(root);
+// S6-roster-5: co-nuong-main-integration.mjs folded. patchCoNuongMainIndex output is
+// pre-applied to source index.html (roster-tail arrays grow 3 -> 2 shapes, then co_nuong).
+// Owner kept unimported (tests/co-nuong-bridge-contract.test.mjs executes its patch fn).
 
 
 installOwnerRefresh(root);
+// S6-roster-6: be-an host registration is a chain-position fragment HERE (old slot 774):
+// after the owner-refresh CHARACTER_MANIFEST line and before `let P=null`, exactly as the
+// retired owner inserted it. Baked into source would land before the owner-refresh line.
+{
+  const host = readFileSync(join(root, 'src/ui/folded/be-an-host-registration.html'), 'utf8');
+  const hostPath = join(out, 'index.html');
+  let html = readFileSync(hostPath, 'utf8');
+  if (html.includes('BE_AN_HOST_V1')) throw new Error('be-an host registration already present');
+  const anchor = 'let P=null, MEMORY_ONLY=false;';
+  const at = html.indexOf(anchor);
+  if (at < 0) throw new Error('be-an host registration anchor missing');
+  html = html.slice(0, at) + host + html.slice(at);
+  // be-an's detail dispatch must land after owner-refresh's line (verified against main):
+  // bach_dien -> [authored else-if] -> be_an -> dinh_loi.
+  const dispatch = readFileSync(join(root, 'src/ui/folded/be-an-dispatch.html'), 'utf8');
+  const orLine = "  if(id==='dinh_loi'||id==='thay_mo')startOwnerRefreshDetailIdle(id);";
+  const dAt = html.indexOf(orLine);
+  if (dAt < 0) throw new Error('be-an dispatch anchor missing');
+  html = html.slice(0, dAt) + dispatch + html.slice(dAt);
+  // be-an detail runtime (META + startBeAnDetailIdle) lands before the shared
+  // startBachDienDetailIdle anchor, i.e. after owner-refresh's detail runtime (chain 774).
+  const detail = readFileSync(join(root, 'src/ui/folded/be-an-detail-runtime.html'), 'utf8');
+  const fnAt = html.indexOf('function startBachDienDetailIdle(){');
+  if (fnAt < 0) throw new Error('be-an detail runtime anchor missing');
+  html = html.slice(0, fnAt) + detail + html.slice(fnAt);
+  writeFileSync(hostPath, html);
+}
 
 
-const {installBeAn}=await import('./be-an-integration.mjs');
-installBeAn(root);
+// S6-roster-6: be-an-integration.mjs folded. patchBeAnBattle -> source battle.html; patchBeAnHost
+// game logic (DATA/CHARACTER_MANIFEST/roster arrays/save migration) -> source index.html; scene
+// assigns -> afk-chest body fragment; its bare <style> detail layout -> chain-position fragment.
+// Owner kept unimported (tests/be-an-build.test.mjs executes its patch functions).
+installFoldedFragment(root, { fragment: 'be-an-detail-layout-head.html', id: 'be-an-detail-layout', at: 'head' });
 // Every hero described by assets/characters/<slug>/hero.json: one installer, one runtime, one doctor.
 const {installAuthoredHeroes}=await import('./authored-hero-install.mjs');
 // S6-generators: hero-doctor.mjs moved to scripts/build/hero-doctor.mjs (no-byte validator:
