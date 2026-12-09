@@ -2608,3 +2608,19 @@ KEEP-IN-CHAIN (asset generator): `battle-persistent-pages-v1` (writes dist/battl
 **Next K1 order:** 611 instant-skip -> then roster unblock (campaign-scene host) ->
 627 authored-speed -> 629 legacy-fixed-vfx -> 653 summon-showcase -> 673 hit-feedback ->
 676 ios-atlas-budget. Progress: **100/179 TRUE**.
+
+## S6 core chain pass 24 (2026-12-09, integrator) - K1 battle-core merged (64d34f47); 142/179
+
+- Merged s6/k1-battle-core @ ccd48950 (branch based on b5f97dac; 10 folds: combat-reference-presentation,
+  combat-authored-audio-sync, battle-character-visibility, auto-skill-cadence, battle-formation-targeting,
+  battle-turn-pacing, battle-defeat-exit, compact-damage-floaters, battle-vfx-direction,
+  versioned-basic-dispatch). Only conflict: docs/project-memory.md appended sections - kept both.
+  battle.html auto-merged cleanly (K1 source edits vs P3 battle-entry edits). Merge 64d34f47.
+- Tests in the package migrate source-shape anchors to folded shapes (tombstone comments) and add
+  asserts; dist stays byte-identical to main, so no behaviour change shipped.
+- FULL GATE (PASS): dist 3397 sha256 byte-identical to C:\lt\s6-main-wt\dist (main 26c4deaf);
+  guardrails x2 38/38; npm test 19 fails = 18 baseline + loading-lossless rmSync EPERM (host flake);
+  mojibake raw-byte counts identical to main.
+- **docs/s6-folded-list.md regenerated: 142 rows => OFFICIAL 142/179** (140 removals + 2 hybrids).
+  Checkpoint 64d34f47 = 132 + 10 K1.
+- Disk: deleted regenerable dist of idle worktrees (s6-p1, s6-p3) before build; 8.1 GB free after.

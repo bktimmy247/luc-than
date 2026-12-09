@@ -1,14 +1,14 @@
 # S6 folded-list - original 179-script chain
 
 Base chain: `scripts/build-static.mjs` at `f95f0272` (origin/main when the 179 inventory was generated) - 179 unique `import('./...mjs')` patch scripts.
-A row = a script from that 179 list that has LEFT the build chain at `25437180` (s6/core-chain), i.e. no longer executed as a build-time patch.
+A row = a script from that 179 list that has LEFT the build chain at `64d34f47` (s6/core-chain), i.e. no longer executed as a build-time patch.
 
-- Rows: **132** => official **132/179**.
-- import removed: 130
+- Rows: **142** => official **142/179**.
+- import removed: 140
 - hybrid fragment (still imported only for a builder callable, patch folded): 2
 - Re-added as fragment: none of the 179. (`login-gate-v1.mjs` is NOT one of the 179: origin/main never imported it directly; P2 removed its lane owner `lanes/tkt-0074-auth.mjs` and added `await import('./login-gate-v1.mjs')` as a new direct import, so it has no row and does not change the count.)
 
-Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b).
+Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1); 4cf0ad91 = 119 (+4 P3); 25437180 = 132 (+13 P1b); 64d34f47 = 142 (+10 K1).
 
 | # | script | folded by | date | type |
 |---|---|---|---|---|
@@ -122,12 +122,19 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 118 | `result-screen-contract-v1.mjs` | 14d8cf16 fold(S6-core-chain): result-screen-contract-v1 (trio 1/3) hybrid (127/ | 2026-12-08 | import removed |
 | 119 | `battle-mobile-pressure-v1.mjs` | 7d856f3d fold(S6-core-chain): battle-mobile-pressure-v1 source fold + test migr | 2026-12-08 | import removed |
 | 123 | `battle-entry-fail-open-v1.mjs` | 2a5df7e7 refactor(S6h): bo tiep 2 script theo thu tu build (#505) | 2026-12-07 | import removed |
+| 124 | `combat-reference-presentation-v1.mjs` | 4dbf53f4 fold(S6-K1): combat-reference-presentation + combat-authored-audio-syn | 2026-12-09 | import removed |
 | 125 | `battle-formation-scale-v1.mjs` | 190f752b fold(S6-core-chain): battle-formation-scale-v1 source fold (87/179 TRU | 2026-12-09 | import removed |
 | 126 | `thay-mo-authored-production-v1.mjs` | 77926b4b fold(S6-core-chain): BATCH thay-mo + authored-vfx-clock + legacy-autho | 2026-12-09 | import removed |
 | 127 | `authored-vfx-clock-v1.mjs` | 77926b4b fold(S6-core-chain): BATCH thay-mo + authored-vfx-clock + legacy-autho | 2026-12-09 | import removed |
 | 128 | `legacy-authored-readiness-v1.mjs` | 77926b4b fold(S6-core-chain): BATCH thay-mo + authored-vfx-clock + legacy-autho | 2026-12-09 | import removed |
 | 129 | `combat-authored-qa-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
+| 130 | `combat-authored-audio-sync-v1.mjs` | 4dbf53f4 fold(S6-K1): combat-reference-presentation + combat-authored-audio-syn | 2026-12-09 | import removed |
+| 131 | `battle-character-visibility-v1.mjs` | 4dbf53f4 fold(S6-K1): combat-reference-presentation + combat-authored-audio-syn | 2026-12-09 | import removed |
+| 132 | `auto-skill-cadence-v1.mjs` | 658a4a0d fold(S6-K1): auto-skill-cadence + battle-formation-targeting + battle- | 2026-12-09 | import removed |
+| 133 | `battle-formation-targeting-v1.mjs` | 658a4a0d fold(S6-K1): auto-skill-cadence + battle-formation-targeting + battle- | 2026-12-09 | import removed |
 | 135 | `battle-ai-progress-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
+| 136 | `battle-turn-pacing-v1.mjs` | 658a4a0d fold(S6-K1): auto-skill-cadence + battle-formation-targeting + battle- | 2026-12-09 | import removed |
+| 137 | `battle-defeat-exit-v1.mjs` | 6f52f560 fold(S6-K1): battle-defeat-exit + compact-damage-floaters into source  | 2026-12-09 | import removed |
 | 138 | `hv-qa-ulti-final-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
 | 140 | `roster-enemies-size-v1.mjs` | b9c04154 fold(S6-core-chain): roster-enemies-size-v1 source fold + test migrati | 2026-12-08 | import removed |
 | 141 | `battle-living-targets-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
@@ -139,6 +146,9 @@ Checkpoints: origin/main = 61 (60 import removals + splus-runtime hybrid); b5f97
 | 147 | `mixed-stat-modifiers-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
 | 148 | `legacy-hit-detail-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
 | 149 | `mixed-damage-settlement-v1.mjs` | 26c4deaf refactor(S6): gấp các script móc xích còn lại vào source (#511) | 2026-12-08 | import removed |
+| 150 | `compact-damage-floaters-v1.mjs` | 6f52f560 fold(S6-K1): battle-defeat-exit + compact-damage-floaters into source  | 2026-12-09 | import removed |
+| 151 | `battle-vfx-direction-v1.mjs` | ccd48950 fold(S6-K1): battle-vfx-direction + versioned-basic-dispatch into sour | 2026-12-09 | import removed |
+| 152 | `versioned-basic-dispatch-v1.mjs` | ccd48950 fold(S6-K1): battle-vfx-direction + versioned-basic-dispatch into sour | 2026-12-09 | import removed |
 | 160 | `seamless-battle-entry-v1.mjs` | e9d3d790 S6-P3: fold battle entry cluster (50->51->76) + result-character-motio | 2026-12-09 | import removed |
 | 175 | `tower-concept-v1.mjs` | 659645d3 refactor(S6a): bỏ 2–3 script chèn code đầu tiên, bản build giống hệt ( | 2026-12-07 | import removed |
 | 176 | `arena-concept-v1.mjs` | 659645d3 refactor(S6a): bỏ 2–3 script chèn code đầu tiên, bản build giống hệt ( | 2026-12-07 | import removed |
