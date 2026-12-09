@@ -2763,3 +2763,16 @@ still needs the campaign-scene embed relocation.
 - **docs/s6-folded-list.md regenerated: 150 rows (148 removals + 2 hybrids).** ab4e9700 = 149 + 1.
 - docs/s6-remaining.md refreshed: 31 chain imports = 29 to fold + 2 hybrids.
 - **HOLD:** do not merge s6/roster-heroes (6 heroes) until the pool owner declares it complete.
+
+## S6 core chain pass 29 (2026-12-09, integrator) - generators package moved to build modules; 155/179
+
+- Merged s6/generators @ f1efa5fc, clean: 5 patch owners moved OUT of the build-static.mjs string
+  chain into scripts/build/ modules (git mv, bodies identical, same chain position, chain tombstones,
+  test-path migrations): campaign-preparation-idle, battle-persistent-pages, ios-atlas-budget,
+  summon-showcase, hero-doctor. Tagged type moved-to-build-module (left the chain => counts).
+- Gate: dist 3397 sha256 byte-identical to main (26c4deaf); guardrails x2 38/38; npm test 19 =
+  18 baseline + loading-lossless EPERM host flake; mojibake identical to main (dist byte-identical).
+- **docs/s6-folded-list.md regenerated: 155 rows (148 removals + 2 hybrids + 5 moved modules).**
+  16910671 = 150 + 5. Remaining: 24 chain imports = 22 to fold + 2 hybrids.
+- **HOLD:** do not merge s6/roster-heroes until the pool owner declares it complete; no generators
+  follow-ups beyond f1efa5fc without a separate instruction.
