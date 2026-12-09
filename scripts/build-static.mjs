@@ -330,7 +330,9 @@ installFoldedFragment(root, { fragment: 'jobs-hall-v1-body.html', id: 'hv-jobs-h
 // S6-P1 folded: ./lanes/tkt-0040-guild.mjs -> guild-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
 installFoldedFragment(root, { fragment: 'guild-hall-v1-head.html', id: 'hv-guild-hall-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'guild-hall-v1-body.html', id: 'hv-guild-hall-js', at: 'body' });
-await import('./lanes/tkt-0041-friends.mjs');
+// S6-P1 folded: ./lanes/tkt-0041-friends.mjs -> friends-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'friends-hall-v1-head.html', id: 'hv-friends-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'friends-hall-v1-body.html', id: 'hv-friends-hall-js', at: 'body' });
 await import('./lanes/tkt-0042-chat.mjs');
 // S6-coupled: social-broadcast-v1.mjs folded (static head+body appends (chat-channels + broadcast-marquee), no consumers).
 installFoldedFragment(root, { fragment: 'social-broadcast-v1-head.html', id: 'hv-chat-channels-css', at: 'head' });
