@@ -354,7 +354,9 @@ await import('./lanes/tkt-0060-team.mjs');
 // S6-fold: ./lanes/tkt-0061-skill-seals-a.mjs folded (static head/body appends installed at the old chain position).
 installFoldedFragment(root, { fragment: 'skill-seals-a-v1-head.html', id: 'hv-skill-seals-a-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'skill-seals-a-v1-body.html', id: 'hv-skill-seals-a-js', at: 'body' });
-await import('./lanes/tkt-0062-skill-seals-b.mjs');
+// S6-fold: ./lanes/tkt-0062-skill-seals-b.mjs folded (static head/body appends installed at the old chain position).
+installFoldedFragment(root, { fragment: 'skill-seals-b-v1-head.html', id: 'hv-skill-seals-b-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'skill-seals-b-v1-body.html', id: 'hv-skill-seals-b-js', at: 'body' });
 await import('./lanes/tkt-0063-skill-seals-c.mjs');
 
 // SAFARI 2026-09-12 overlay pin — visualViewport + drop body.night containing-block.
