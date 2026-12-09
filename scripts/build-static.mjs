@@ -369,7 +369,8 @@ installFoldedFragment(root, { fragment: 'overlay-safari-hotfix-v1-body.html', id
 
 // WAVE-H 2026-09-12 TKT-0065…0073 — fill stubs; do not add imports.
 // Keep AFTER overlay-safari-hotfix-v1.mjs. Do not touch journey-3d / end-3d.
-await import('./lanes/tkt-0065-tower-battle.mjs');
+// S6-fold: ./lanes/tkt-0065-tower-battle.mjs folded (static head/body appends installed at the old chain position). Owner tower-battle-v1.mjs kept unimported.
+installFoldedFragment(root, { fragment: 'tower-battle-v1-body.html', id: 'hv-tower-battle-js', at: 'body' });
 await import('./lanes/tkt-0066-hub-back.mjs');
 await import('./lanes/tkt-0067-train.mjs');
 await import('./lanes/tkt-0068-skill-seals-d.mjs');
