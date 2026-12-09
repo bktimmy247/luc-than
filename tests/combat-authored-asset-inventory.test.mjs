@@ -129,10 +129,15 @@ test('eight remaining official identities have no authored skill manifest pack t
 
 test('Thầy Mo authored production owner is applied after final battle rewrite owners', () => {
   const build = read('scripts/build-static.mjs');
-  const formation = build.indexOf("await import('./battle-formation-scale-v1.mjs');");
+  // Post formation-scale fold (87): formation-scale is baked into source battle.html (marker),
+  // so the last in-chain battle rewrite owner before thay-mo is combat-reference-presentation.
+  // Intent preserved: thay-mo runs after the final battle rewrite owners and before payload sync.
+  const reference = build.indexOf("await import('./combat-reference-presentation-v1.mjs');");
   const authored = build.indexOf("await import('./thay-mo-authored-production-v1.mjs');");
   const embed = build.indexOf('let embeddedIndex = readFileSync');
-  assert.ok(formation >= 0 && authored > formation && embed > authored);
+  assert.ok(reference >= 0 && authored > reference && embed > authored);
+  assert.ok(read('battle.html').includes('/* hv-patch:battle-formation-scale-v1 */'), 'folded formation-scale layout must precede thay-mo in source');
+  assert.ok(!build.includes("await import('./battle-formation-scale-v1.mjs');"), 'formation-scale owner must be folded (import removed)');
 
   const patch = read('scripts/thay-mo-authored-production-v1.mjs');
   for (const token of [

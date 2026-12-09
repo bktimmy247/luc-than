@@ -2344,3 +2344,49 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   (retarget dist->source; probe pre-cast-readiness now passes since 140), fold-ky-van-source.mjs
   (temp-merge split + campaign assets + ky-van-test.html -> entries). Watch for further same-anchor
   insertion couples (fold earliest first). authored-hero-install (613) stays in-chain LAST.
+## S6 core chain pass 18 (2026-12-09, morning resume — COUNT CORRECTION + integrity re-verify)
+
+- **TRUE cumulative count = 86/179, NOT 140/179.** Reconciled three independent ways, all agree:
+  (1) import-removal: 84 of the 179 inventory owners no longer imported by build-static.mjs, plus
+  2 hybrid folds whose import is retained (skill-kit-runtime-v1 head-script step; splus-runtime-v1
+  builder) = 86. (2) commit-count: branch base 61 (S6-coupled-24) + 25 unique verified fold commits
+  on s6/core-chain (linh-dong-timing folded twice via revert+re-fold, counted once) = 86.
+  (3) afk-chest commit 26e42806 removed exactly ONE owner import (single fold), so cumulative should
+  have gone 66 -> 67.
+- **ROOT CAUSE of the +54 inflation:** S6-deeper-10 recorded afk-chest-runtime-v1's CHAIN POSITION
+  (121) as the cumulative count ("121/179") instead of 67. 121 - 67 = 54. Every later pass inherited
+  the offset: transaction 122 (true 68), m0-p0 123 (69), ... roster-enemies 138 (true 84),
+  skill-movement 139 (85), readiness 140 (true 86). The offset is exactly +54 for all of them.
+  The 3056/3062/3397 "count discrepancy" flagged earlier was about DIST FILE count, not owner count;
+  no owner-count rebaseline ever happened. **Going forward this pass uses the TRUE count: the next
+  fold is 87/179.** Prior commit-message labels (122..140) are offset +54 from truth; left as-is for
+  history, corrected here.
+- **Overnight reconciliation:** worker landed 2 folds after the last confirmed 138 (true 84):
+  battle-skill-movement-v1 6d20583d (true 85) + battle-asset-readiness-v1 7bbaa095 (true 86), then
+  docs 27e8c79a. Tree CLEAN, no uncommitted partial work. HEAD 27e8c79a.
+- **Integrity of HEAD 27e8c79a RE-VERIFIED from scratch:** npm run build exit 0; rm dist + clean
+  rebuild branch vs origin/main 26c4deaf worktree ground truth (C:/lt/s6-main-wt/dist, 3397 files)
+  -> BYTE-IDENTICAL 3397/3397 sha256, 0 changed; guardrails x2 = 38/38 + 38/38 (both known flakes
+  passed, 0 NEW); npm test failing names subset of the 19 baseline (test-gate3.py, 0 NEW); mojibake
+  flat. Disk C: ~15.6 GB free (no cleanup needed).
+
+- **battle-formation-scale-v1 (chain 526) source fold LANDED (87/179 TRUE).** battle.html-only,
+  exported applyBattleFormationScale applied to SOURCE battle.html (delta +82960): MOBILE_POSITIONS
+  block -> `/* hv-patch:battle-formation-scale-v1 */` RUNTIME_LAYOUT (portrait formation, viewport
+  scale/depth/horizontal/offset owners, compact HUD v2, generic character scale, Linh Dong/Bach Dien
+  mirror guard). Registry-driven RUNTIME_LAYOUT frozen as source literal. Only build-static imported
+  it; import removed (file kept). Drift rule: hero-presentation-registry / source-body-alpha-scale.json
+  change -> re-fold. 4 test migrations (see commit-msg-fs.txt): ong-pho-enemy-flip L80-T1 regex,
+  generated-hero-stature +3 sandbox stubs, battle-formation-visual-scale + combat-authored-asset-inventory
+  chain-order -> folded-marker/reference anchor. Gate green: byte-identical 3397, guardrails x2 38/38,
+  npm test 0 NEW real, mojibake flat.
+- **NEXT (strict chain order):** thay-mo-authored-production-v1 (527) -> authored-vfx-clock-v1 (528)
+  -> legacy-authored-readiness-v1 (513/529) -> ky-van (562/610) -> tieu-phong (612) -> tich-dao (615)
+  -> hong-thuong (616) -> co-nuong (651) -> be-an (658). authored-hero-install (613) stays LAST.
+  thay-mo router READY (C:/lt/s6-core-gate/fold-thay-mo-source.mjs, retarget dist->source); TM_CHECK_ONLY
+  dry probe PASSES post-formation-scale (pre-cast-readiness __hvBattleAssets.prepare in source via
+  readiness fold; vfx-owner drawBachDienFx;drawThayMoRangedFx intact). After thay-mo folds, remove its
+  import; watch for tests asserting its chain position (combat-authored-asset-inventory reads it).
+  ky-van router READY (fold-ky-van-source.mjs, temp-merge split + 9 campaign webp + ky-van-test.html
+  -> entries). Each roster hero adds draw*Fx after drawBachDienFx + drawSplusToken/performSplusAction
+  hooks; fold earliest-first to preserve insertion order.

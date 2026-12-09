@@ -12,9 +12,12 @@ const generated = (battle.match(/function drawGeneratedHero\([\s\S]*?function dr
 
 test('L80-T1: drawUnit flips every enemy body toward the left', () => {
   assert.match(drawUnit, /function drawUnit/);
+  // Post formation-scale fold (87): the generic enemy flip now excludes the self-mirroring
+  // authored Linh Dong/Bach Dien bodies (they mirror in their own drawers). Intent unchanged:
+  // every non-authored enemy body flips left at the drawUnit owner.
   assert.match(
     drawUnit,
-    /if \(unit\.team === TEAM_ENEMY\) context\.scale\(-1, 1\);\s*if \(drawOngPhoGifHero/
+    /if \(unit\.team === TEAM_ENEMY && !\(typeof isLinhDong === "function" && isLinhDong\(unit\)\) && !\(typeof isBachDien === "function" && isBachDien\(unit\)\)\) context\.scale\(-1, 1\);\s*if \(drawOngPhoGifHero/
   );
 });
 

@@ -523,7 +523,8 @@ installCampaignResourceLifecycle(root);
 
 // Final battle-only presentation patch. Keep after every owner that rewrites battle.html.
 await import('./combat-reference-presentation-v1.mjs');
-await import('./battle-formation-scale-v1.mjs');
+// S6-core-chain-18: battle-formation-scale-v1 folded into source battle.html (applyBattleFormationScale
+// literal; registry-driven RUNTIME_LAYOUT frozen — drift rule: hero-presentation-registry change -> re-fold).
 await import('./thay-mo-authored-production-v1.mjs');
 await import('./authored-vfx-clock-v1.mjs');
 await import('./legacy-authored-readiness-v1.mjs');

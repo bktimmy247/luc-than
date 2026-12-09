@@ -165,7 +165,13 @@ test('the actual procedural skeleton matches stature and ground after any author
     const unit = { sourceId: 'thay_mo', id: 'fallback', team, hp: 100, x: 700, y: 520,
       state: 'idle', stateStarted: 0, stateDuration: 800, phase: 0, archetype: 'support' };
     const sandbox = { BATTLE_HERO_BODY_HEIGHT, PROCEDURAL_HERO_BODY, viewportScale,
-      battleHeroVisualScale: () => correction, POSE_ATLASES: {}, REDUCED_MOTION: true,
+      battleHeroVisualScale: () => correction,
+      // Post formation-scale fold (87): source drawUnit now calls the folded viewport helpers.
+      // Stub them to the exact desktop semantics the simulation uses (depth .83+(y-290)/1500,
+      // horizontal scale 1, offset 0) so the stature/ground geometry assertions are unchanged.
+      battleCharacterDepthScale: (u) => .83 + (Number(u?.y ?? 290) - 290) / 1500,
+      battleCharacterHorizontalScale: () => 1, battleCharacterVisualOffsetX: () => 0,
+      POSE_ATLASES: {}, REDUCED_MOTION: true,
       TEAM_PLAYER: 'player', TEAM_ENEMY: 'enemy', innerWidth: 1280, units: [unit],
       state: { currentId: null, mode: 'battle' }, Core: { clamp: (v, lo, hi) => Math.min(hi, Math.max(lo, v)) },
       isOngPho: () => false, isLucAnh: () => false, isLinhDong: () => false, isBachDien: () => false, isThayMoHitQa: () => false, drawOngPhoGifHero: () => false,
