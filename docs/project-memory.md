@@ -2469,7 +2469,27 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
     - EPERM in rmSync of a temp dir on this Windows host; reproduced IDENTICALLY in C:\lt\s6-main-wt
     (ground truth), so 0 new vs main. Vietnamese titles compared by ASCII-normalised suffix.
   - mojibake raw-byte scan of dist: counts identical to main dist (pre-existing, 0 new).
-- TRUE count method: patch `await import(...)` lines removed from scripts/build-static.mjs vs
-  origin/main; 61 already folded on main + removed. b5f97dac removed 29 -> 90 (cross-check OK).
-  cd6ac815 removed 44 -> 105. 2a87dd8c removed 54 -> 115. Formula: 61 + 54 = 115/179.
+- TRUE count method (canonical, pass 22): the 179-script chain = the 179 unique `import('./...mjs')`
+  args in scripts/build-static.mjs at f95f0272; a script counts when its import is gone at HEAD.
+  Checkpoints: origin/main = 61 (60 import removals + splus-runtime-v1 retained hybrid);
+  b5f97dac = 90 (88 + splus + skill-kit); cd6ac815 = 105 (+15 P2); 2a87dd8c = 115 (+10 P1).
+  Earlier "61 + removed lines" double-counted skill-kit's rewrite to a named import.
 - No fold rejected; both packages verified clean. dist stays byte-identical to main.
+
+## S6 core chain pass 22 (2026-12-09, integrator) - P3 merged (4cf0ad91) and folded-list pinned at 119/179
+
+- Merged s6/p3-battle-entry (e9d3d790): battle-enter-audio, ios-battle-direct-enter,
+  seamless-battle-entry, result-character-motion (4 folds). Merge 4cf0ad91, clean (no conflicts).
+- FULL GATE (PASS): dist 3397 files sha256 byte-identical to C:\lt\s6-main-wt\dist (main 26c4deaf);
+  guardrails x2 38/38; full npm test 19 fails = 18 baseline + loading-lossless rmSync EPERM
+  (host flake, identical on main worktree); mojibake raw-byte counts identical to main.
+- **Canonical folded list: `C:\lt\s6-core-gate\folded-list.md`** - 119 rows, one per script of the
+  original 179 that has left the chain, each with fold commit + type (117 import removed, 2 hybrid
+  fragment: splus-runtime-v1 c16ed170, skill-kit-runtime-v1 0fab1264).
+- **OFFICIAL TRUE count = 119/179.** P3 +4: 115 -> 119.
+- The "115 vs 114" mismatch: login-gate-v1.mjs is NOT one of the 179 (origin/main never imported it
+  directly). P2 removed 15 chain scripts and added login-gate-v1 as a NEW direct import, so P2 is +15,
+  not net +14 (90+15+10 = 115 at 2a87dd8c). At b5f97dac, 29 changed import lines = 28 removals + the
+  skill-kit side-effect import rewritten to a named (hybrid) import; 88 removals + 2 retained hybrids
+  = 90. Base 61 on main = 60 removals + splus hybrid.
+- Next: continue remaining chain folds; keep folded-list.md in sync and TRUE count = row count.
