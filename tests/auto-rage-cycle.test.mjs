@@ -12,8 +12,14 @@ function runtime() {
   const dir = mkdtempSync(join(tmpdir(), 'rage-cycle-'));
   try {
     mkdirSync(join(dir, 'dist'));
-    writeFileSync(join(dir, 'dist/battle.html'), readFileSync(new URL('battle.html', root)));
-    execFileSync(process.execPath, [fileURLToPath(new URL('scripts/auto-skill-cadence-v1.mjs', root))], { cwd: dir });
+    const src = readFileSync(new URL('battle.html', root), 'utf8');
+    writeFileSync(join(dir, 'dist/battle.html'), src);
+    // S6-core-chain-K1: auto-skill-cadence-v1 is folded into SOURCE battle.html, so the
+    // source already ships the patched decideAi/debit text; only run the owner on a
+    // pre-fold source (the owner still throws on double application, as intended).
+    if (!src.includes('HV_AUTO_SKILL_CADENCE_V1')) {
+      execFileSync(process.execPath, [fileURLToPath(new URL('scripts/auto-skill-cadence-v1.mjs', root))], { cwd: dir });
+    }
     const built = new URL('dist/battle.html', root);
     const html = readFileSync(existsSync(built) ? built : join(dir, 'dist/battle.html'), 'utf8');
     const body = html.slice(html.indexOf('  function decideAi(actor){'), html.indexOf('\n  function chooseAction(action) {'));

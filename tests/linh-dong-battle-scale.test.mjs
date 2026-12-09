@@ -46,7 +46,11 @@ test('L142-T3 authored SFX ride HonVietSfx wav, not new Audio ogg', () => {
   assert.match(sfx, /'linh-dong-ult': 'linh-dong\/ult\.wav'/);
   // Post readiness fold (140): authored SFX ride __hvBattleAssets.playSfx (shared HonVietSfx wav
   // bus via the action lease), not new Audio/ogg; the wav-not-ogg intent is unchanged.
-  assert.match(battle, /__hvBattleAssets\.playSfx\(info\|\|\{battleId:state\.battleId\},normalized==='ultimate'\?'linh-dong-ult':'linh-dong-atk'/);
+  // S6-core-chain-K1: combat-authored-audio-sync-v1 is folded into source battle.html; the
+  // authored Linh Dong SFX now ride the shared scheduler (item + release cue). Intent
+  // unchanged: HonVietSfx wav samples, never a new Audio/ogg path (asserted below).
+  assert.match(battle, /__hvBattleAssets\.playSfx\(item,normalized==='ultimate'\?'linh-dong-ult':'linh-dong-atk'/);
+  assert.match(battle, /cue:'release:authored-marker'/);
   assert.match(battle, /window.drawLinhDongHero=drawLinhDongHero/);
   assert.doesNotMatch(battle, /new Audio\(src\)/);
   assert.doesNotMatch(battle, /sfx\/linh-dong\/atk\.ogg/);

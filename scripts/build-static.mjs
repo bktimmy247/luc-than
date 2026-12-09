@@ -614,7 +614,17 @@ installCampaignResourceLifecycle(root);
 // P0 iOS entry: battle state must start even when AudioContext fails.
 
 // Final battle-only presentation patch. Keep after every owner that rewrites battle.html.
-await import('./combat-reference-presentation-v1.mjs');
+// S6-core-chain-K1: combat-reference-presentation-v1.mjs folded into source battle.html
+// (bounded contact approach + ultimate target focus helpers/filter; createCombatUltimateFocus +
+// isCombatFocusUnitVisible toString frozen — drift rule: refresh literals if those helpers change).
+// S6-core-chain-K1: combat-authored-audio-sync-v1.mjs folded into source battle.html
+// (release/contact SFX scheduling for Luc Anh/Dinh Loi/Ong Pho/Thay Mo/S+ owners).
+// Its two body markers are installed as a fragment at this chain position; assets/qa/
+// audio-sync-diagnostics.json is now a committed build artifact (identical JSON).
+installFoldedFragment(root, { file: 'battle.html', fragment: 'combat-authored-audio-sync-v1-body.html', id: 'hv-combat-authored-audio-sync-v1', at: 'body' });
+// S6-core-chain-K1: battle-character-visibility-v1.mjs folded into source battle.html
+// (focused ultimate filtering keeps authored bodies visible while atlas eviction interrupts idles).
+// All three ran back-to-back at this exact chain position; keep this comment as their tombstone.
 // S6-core-chain-18: battle-formation-scale-v1 folded into source battle.html (applyBattleFormationScale
 // literal; registry-driven RUNTIME_LAYOUT frozen — drift rule: hero-presentation-registry change -> re-fold).
 // S6-core-chain-19: thay-mo-authored-production-v1 folded into source battle.html (character-owner
@@ -626,16 +636,12 @@ await import('./combat-reference-presentation-v1.mjs');
 // toString frozen — drift rule: src/combat-domain/legacy-authored-readiness.mjs change -> re-fold).
 // S6-coupled: combat-authored-qa-v1 folded into source battle.html (qaForceAuthoredAction
 // in the __HON_VIET__ API). Dist text unchanged.
-await import('./combat-authored-audio-sync-v1.mjs');
-// Keep visible authored bodies when atlas eviction temporarily interrupts idle/hit.
-const { patchBattleCharacterVisibility } = await import('./battle-character-visibility-v1.mjs');
-const visibilityBattlePath = join(out, 'battle.html');
-writeFileSync(visibilityBattlePath, patchBattleCharacterVisibility(readFileSync(visibilityBattlePath, 'utf8')));
-// 2026-09-28 auto-battle skill cadence. Keep AFTER the authored owners (anchors
-// on the final decideAi text). Do not edit battle.html.
-await import('./auto-skill-cadence-v1.mjs');
-const { installBattleFormationTargeting } = await import('./battle-formation-targeting-v1.mjs');
-installBattleFormationTargeting(root);
+// S6-core-chain-K1 batch 2: auto-skill-cadence-v1 (decideAi regular-Skill branch +
+// one-paid-skill-per-ultimate accounting), battle-formation-targeting-v1 (facing-target
+// resolver, performAction visual target = damage target, dead-contact fallback) and
+// battle-turn-pacing-v1 (scheduler dead-time only; TIMING 40/0/60/80) folded into source
+// battle.html at this exact chain position. Keeping this order preserves the decideAi
+// anchors for owners that still run in-chain here.
 
 // Looping bodies/shields must not compete with temporary action leases.
 const { installBattlePersistentPages } = await import('./battle-persistent-pages-v1.mjs');
@@ -643,12 +649,10 @@ await installBattlePersistentPages(root);
 // S6-coupled: battle-ai-progress-v1 + hv-qa-ulti-final-v1 folded together into
 // source battle.html (decideAi wrap + QA ulti intent). Their intermediate anchors
 // are gone from the chain; dist text unchanged. src/combat-domain/ai-intent.mjs kept.
-// Scheduler handoff pacing only; preserve all authored action clocks/recovery.
-const { installBattleTurnPacing } = await import('./battle-turn-pacing-v1.mjs');
-installBattleTurnPacing(root);
+// S6-core-chain-K1 batch 3: battle-defeat-exit-v1 folded into source battle.html
+// (drawUnit corpse guard, fall-once-at-full-alpha defeatAnimation, authoredFallMs +
+// defeatFallPlaybackRate + defeatHideDuration=authoredFallMs, lucAnh defeated-fall rate freeze).
 // Every battlefield painter must stop after a defeated hero's fall ends.
-const { installBattleDefeatExit } = await import('./battle-defeat-exit-v1.mjs');
-installBattleDefeatExit(root);
 const { installBattleEnemyCellCleanup } = await import('./battle-enemy-cell-cleanup-v1.mjs');
 await installBattleEnemyCellCleanup(root);
 // S6-fold: roster-enemies-size-v1.mjs folded. patchRosterBattle (drawGeneratedHero replace +
@@ -693,14 +697,15 @@ await installBattleEnemyCellCleanup(root);
 // S6-coupled: mixed-damage-settlement-v1.mjs folded into source battle.html (splus-unlocked
 // mixed group; 11-patch composition pre-applied in chain order). Owner kept unimported (tests
 // import/execute its patch fns on dist + a pre-damage fixture); tombstone preserves chain order.
-const { installCompactDamageFloaters } = await import('./compact-damage-floaters-v1.mjs');
-installCompactDamageFloaters(root);
-const { installBattleVfxDirection } = await import('./battle-vfx-direction-v1.mjs');
-installBattleVfxDirection(root);
+// S6-core-chain-K1 batch 3: compact-damage-floaters-v1 folded into source battle.html
+// (damage floaters drawn last via drawCompactDamageFloater + src/runtime/damage-floater-renderer.js
+// embedded inline; non-damage-first ordering; status floater 16/13 + lineWidth 2).
+// S6-core-chain-K1 batch 4: battle-vfx-direction-v1 folded into source battle.html
+// (battleVfxMirror + flip on DinhLoi/LucAnh/LinhDong/BachDien baseline blits, enemy-facing dir).
 
+// S6-core-chain-K1 batch 4: versioned-basic-dispatch-v1 folded into source battle.html
+// (isVersionedBasic(actor,action) predicate + all call sites carry the current action).
 // Restore versioned Basic action dispatch after authored runtime owners.
-const { installVersionedBasicDispatch } = await import('./versioned-basic-dispatch-v1.mjs');
-installVersionedBasicDispatch(root);
 
 const { installBattleInstantSkip } = await import('./battle-instant-skip-v1.mjs');
 installBattleInstantSkip(root);

@@ -183,9 +183,11 @@ test('build applies the scoped layout owner after reference presentation but bef
   const srcBattle=fs.readFileSync(new URL('../battle.html',import.meta.url),'utf8');
   assert.ok(srcBattle.includes('/* hv-patch:battle-formation-scale-v1 */'),'folded layout marker must be present in source battle.html');
   assert.ok(!build.includes("await import('./battle-formation-scale-v1.mjs');"),'formation-scale owner must be folded (import removed)');
-  const refIndex=build.indexOf("await import('./combat-reference-presentation-v1.mjs');");
+  // S6-core-chain-K1: the reference presentation owner is folded into SOURCE battle.html;
+  // its tombstone comment keeps the exact chain position the import used to occupy.
+  const refIndex=build.indexOf('S6-core-chain-K1: combat-reference-presentation-v1.mjs folded');
   const syncIndex=build.indexOf('let embeddedIndex = readFileSync');
-  assert.ok(refIndex>=0,'late reference presentation owner must still run in-chain');
+  assert.ok(refIndex>=0,'late reference presentation owner must still run in-chain (folded tombstone present)');
   assert.ok(syncIndex<0||refIndex<syncIndex,'reference presentation must run before any embedded payload sync');
 });
 

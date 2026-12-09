@@ -8,10 +8,11 @@ test('shared installer replaces the real legacy floater and shadow owners once; 
   try{
     mkdirSync(join(dir,'dist'));
     writeFileSync(join(dir,'dist/battle.html'),readFileSync('battle.html'));
-    // Minimal staging of the existing defeat visibility guard for an installer
-    // unit test. This is NOT a replacement full build or playable game fixture.
-    let html=readFileSync(join(dir,'dist/battle.html'),'utf8').replace('  function drawUnit(context, unit, time) {',
-      '  function drawUnit(context, unit, time) {\n    if (!unit || (unit.hp <= 0 && !defeatState(unit, time).visible)) return;');
+    // S6-K1: battle-defeat-exit-v1 is folded into source battle.html, so the defeat
+    // visibility guard is already present exactly once (was staged here before the fold).
+    // This is NOT a replacement full build or playable game fixture.
+    let html=readFileSync(join(dir,'dist/battle.html'),'utf8');
+    assert.equal(html.split('if (!unit || (unit.hp <= 0 && !defeatState(unit, time).visible)) return;').length-1,1);
     const patched=patchBattleHitFeedback(html,runtime);
     assert.equal(patchBattleHitFeedback(patched,runtime),patched);
     assert.equal(patched.split('drawBattleFootShadow(context,unit,time);').length-1,1);

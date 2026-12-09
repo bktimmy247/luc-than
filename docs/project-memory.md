@@ -2511,3 +2511,100 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   mojibake raw-byte counts identical to main.
 - **Canonical list regenerated: docs/s6-folded-list.md = 132 rows => OFFICIAL 132/179**
   (130 import removals + 2 hybrids). Checkpoints unchanged through 4cf0ad91 = 119; +13 P1b.
+
+
+## S6 core chain pass 11 (2026-12-09, K1 battle-core batch 1+2)
+
+Branch `s6/k1-battle-core` from `b5f97dac` (worktree C:\lt\s6-verify). Strict chain order,
+earliest-first, each owner applied to SOURCE battle.html with its own exact-once anchors
+(`_s6/apply.mjs` seeds dist/*.html from source, runs the owner, copies the file back).
+
+**Batch 1 (525 -> 537 -> 539), commit 4dbf53f4:**
+- `combat-reference-presentation-v1`: bounded contact approach + ultimate target focus helpers
+  (`createCombatUltimateFocus` / `isCombatFocusUnitVisible` toString frozen - drift rule), drawUnit
+  focus filter, reset/activation/recovery edits pre-applied to source battle.html.
+- `combat-authored-audio-sync-v1`: all release/contact SFX edits pre-applied to source battle.html.
+  Its two BODY markers are NOT source literals - they install as
+  `src/ui/folded/combat-authored-audio-sync-v1-body.html` at the old chain position
+  (`installFoldedFragment ... at:'body'`), because a source-literal insert at `</body>` lands at the
+  START of the append queue and drifts (markers ended up before m0-p0 instead of after result-motion).
+  `assets/qa/audio-sync-diagnostics.json` is now a committed artifact (sha256 identical to main).
+- `battle-character-visibility-v1`: focused-ultimate visibility filter pre-applied (class export kept).
+
+**Batch 2 (544 -> 545 -> 555), commit 658a4a0d:**
+- `auto-skill-cadence-v1`: decideAi regular-Skill branch + one-paid-skill-per-ultimate accounting.
+- `battle-formation-targeting-v1`: facing-target resolver (`actionIgnoresFormation`/`usesFacingTarget`/
+  `legalTargetsFor`/`preferredTargetFor`), adaptiveTarget + planned-intent normalization, performAction
+  visual-target assignment, dead-contact fallback. **This is the S6-core-chain-20 ky-van blocker.**
+- `battle-turn-pacing-v1`: scheduler dead time only (turnReveal 40, enemyThink 0, actionAnnounce 60,
+  turnRest 80, 120ms post-action sleep removed). `battle-persistent-pages-v1` (549) left in-chain
+  (asset generator: writes dist/battle-persistent-packs.json + generated pages).
+
+**GATE (both batches):** clean rebuild dist BYTE-IDENTICAL 3397/3397 sha256 vs
+`C:\lt\s6-main-wt\dist` (origin/main 26c4deaf). Guardrails 38/38 twice (run ALONE - a guardrails
+run in parallel with the full suite flakes flow.battle-ready-message -> battle-to-result/result-*
+via CPU contention, not a real regression). `npm test` failing set = the 19 baseline names +
+`loading-lossless` Windows EPERM temp-dir flake, 0 NEW. Mojibake flat, new fragment clean.
+
+**Test migrations (commits 7d0ef2c4, 38146046; intent preserved, 0 weakened):**
+dinh-loi-golden (reference spacing 76/112 -> clamped 84/108/.30 + minimumStandoff),
+linh-dong-battle-scale + linh-dong-rekey (playSfx(item, cue:'release:authored-marker') shape;
+wav-not-ogg intent kept), battle-formation-visual-scale + combat-reference-presentation +
+combat-authored-asset-inventory (chain position via fold tombstone comments),
+generated-hero-stature (drawUnit sandbox stubs focus filter + isDinhLoi/isThayMoAuthored),
+auto-rage-cycle (only run the cadence owner when source is pre-fold),
+battle-turn-pace L149-T3 (folded 80ms rest, artificial 120ms sleep asserted gone).
+
+**KY VAN STATUS after batch 2:** `patchKyVanBattle(source battle.html, ky-van.js, runtime-meta)`
+applies cleanly (+16844 B, no anchor throw) - the K1 battle-anchor blocker is RESOLVED.
+`patchKyVanHost` is still blocked: it anchors `function preparationSpriteFor(pick, time) {` which
+lives in the afk-chest body fragment, not in source index.html (roster-unblock prerequisite:
+campaign-scene embed relocation + roster scene editors). So ky-van/tieu-phong/tich-dao/hong-thuong
+need that HOST prerequisite next; their battle side is ready.
+
+**Next K1 order:** 549 persistent-pages (asset generator fold) -> 558 defeat-exit -> 602 floaters ->
+604 vfx-direction -> 608 versioned-dispatch -> 611 instant-skip -> 627 authored-speed -> 629
+legacy-fixed-vfx (hub) -> 653 summon-showcase -> 673 hit-feedback -> 676 ios-atlas-budget.
+Progress: **96/179 TRUE**.
+
+## S6 core chain pass 12 (2026-12-09, K1 battle-core batch 3)
+
+Branch `s6/k1-battle-core`. Folded earliest-first into SOURCE `battle.html`:
+- **battle-defeat-exit-v1**: `drawUnit` corpse guard, fall-once-at-full-alpha `defeatAnimation`
+  replacement, `authoredFallMs` + `defeatFallPlaybackRate` (Thay Mo 4000 / Luc Anh meta rate),
+  `defeatHideDuration=authoredFallMs`, lucAnh defeated-fall playback-rate freeze.
+- **compact-damage-floaters-v1**: `src/runtime/damage-floater-renderer.js` embedded inline before
+  the floater loop; damage floaters painted last (`[...non-damage, ...damage.reverse()]`),
+  status floater 16/13 base size + lineWidth 2.
+
+Gate: clean rebuild dist BYTE-IDENTICAL 3397/3397 vs `C:\lt\s6-main-wt\dist`; guardrails 38/38
+twice (run alone); `npm test` = the 19 baseline names minus `nh l i binds all fourteen authored
+asset layers` plus the known `loading-lossless` Windows EPERM temp-dir flake, 0 NEW.
+
+Test migration (intent preserved): `tests/battle-hit-feedback-build.test.mjs` dropped the manual
+defeat-guard staging (source now carries the guard exactly once) and asserts the single occurrence
+instead. Keep `battle-persistent-pages-v1` in-chain (asset generator).
+
+**Next K1 order:** 604 vfx-direction -> 608 versioned-dispatch -> 611 instant-skip ->
+627 authored-speed -> 629 legacy-fixed-vfx (hub) -> 653 summon-showcase -> 673 hit-feedback ->
+676 ios-atlas-budget. Progress: **98/179 TRUE**.
+
+## S6 core chain pass 13 (2026-12-09, K1 battle-core batch 4)
+
+Branch `s6/k1-battle-core`. Folded into SOURCE `battle.html`:
+- **battle-vfx-direction-v1**: `battleVfxMirror` helper + `flip:battleVfxMirror(actor)` on the
+  DinhLoi/LucAnh/LinhDong/BachDien baseline blits; Dinh Long projectile `dir` for enemy facing.
+- **versioned-basic-dispatch-v1**: `isVersionedBasic(actor,action)` signature + all 12 call sites
+  pass the current action (fixed the Basic bypass regression).
+
+Gate: dist BYTE-IDENTICAL 3397/3397; guardrails 38/38 twice (alone); `node --test` failing set =
+19 baseline (14 exact + 4 Dinh Loi names whose baseline text is mojibake-mangled `nh l i`) +
+the known `loading-lossless` Windows EPERM flake, 0 NEW.
+
+KEEP-IN-CHAIN (asset generator): `battle-persistent-pages-v1` (writes dist/battle-persistent-packs.json
++ generated atlas pages). BLOCKED until roster: `authored-battle-speed-v1` anchors ky-van output,
+`legacy-fixed-vfx-v1` anchors ky-van performAction text.
+
+**Next K1 order:** 611 instant-skip -> then roster unblock (campaign-scene host) ->
+627 authored-speed -> 629 legacy-fixed-vfx -> 653 summon-showcase -> 673 hit-feedback ->
+676 ios-atlas-budget. Progress: **100/179 TRUE**.

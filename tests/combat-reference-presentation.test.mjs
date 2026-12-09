@@ -48,8 +48,11 @@ test('ultimate focus renders only the caster and resolved target set', () => {
   assert.match(patched, /if \(!isCombatFocusUnitVisible\(state\.ultimateFocus, unit\.id\)\) return;/);
   assert.match(patched, /state\.ultimateFocus = null;[\s\S]{0,120}phase1Trace\?\.marker\('recovery'/);
   assert.match(patched, /state\.ultimateFocus = null;/);
-  assert.ok(build.indexOf("await import('./battle-entry-fail-open-v1.mjs');") < build.indexOf("await import('./combat-reference-presentation-v1.mjs');"));
-  assert.ok(build.indexOf("await import('./combat-reference-presentation-v1.mjs');") < build.indexOf("let embeddedIndex = readFileSync"));
+  // S6-core-chain-K1: the owner is folded into SOURCE battle.html; the fold tombstone
+  // comment keeps the exact chain position the import used to occupy.
+  const reference = build.indexOf('S6-core-chain-K1: combat-reference-presentation-v1.mjs folded');
+  assert.ok(reference >= 0 && build.indexOf("await import('./battle-entry-fail-open-v1.mjs');") < reference);
+  assert.ok(reference < build.indexOf("let embeddedIndex = readFileSync"));
 });
 
 test('presentation patch is idempotent and leaves combat resolution untouched', () => {

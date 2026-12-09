@@ -173,8 +173,11 @@ test('the actual procedural skeleton matches stature and ground after any author
       battleCharacterHorizontalScale: () => 1, battleCharacterVisualOffsetX: () => 0,
       POSE_ATLASES: {}, REDUCED_MOTION: true,
       TEAM_PLAYER: 'player', TEAM_ENEMY: 'enemy', innerWidth: 1280, units: [unit],
-      state: { currentId: null, mode: 'battle' }, Core: { clamp: (v, lo, hi) => Math.min(hi, Math.max(lo, v)) },
-      isOngPho: () => false, isLucAnh: () => false, isLinhDong: () => false, isBachDien: () => false, isThayMoHitQa: () => false, drawOngPhoGifHero: () => false,
+      // Post K1 fold: source drawUnit carries the combat-reference ultimate focus filter.
+      // With no ultimate running the filter is a no-op; stub it true and keep the state field.
+      isCombatFocusUnitVisible: () => true, createCombatUltimateFocus: () => null,
+      state: { currentId: null, mode: 'battle', ultimateFocus: null }, Core: { clamp: (v, lo, hi) => Math.min(hi, Math.max(lo, v)) },
+      isOngPho: () => false, isLucAnh: () => false, isLinhDong: () => false, isBachDien: () => false, isDinhLoi: () => false, isThayMoAuthored: () => false, isThayMoHitQa: () => false, drawOngPhoGifHero: () => false,
       drawDinhLoiHero: () => false, drawLucAnhHero: () => false, drawLinhDongHero: () => false, drawBachDienHero: () => false,
       drawThayMoAuthoredHero: () => false, drawThayMoIdleQa: () => false, drawWeapon() {}, drawUnitHud() {} };
     vm.createContext(sandbox); vm.runInContext(patched, sandbox);
