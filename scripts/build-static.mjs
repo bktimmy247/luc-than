@@ -715,8 +715,9 @@ await installBattleEnemyCellCleanup(root);
 // (isVersionedBasic(actor,action) predicate + all call sites carry the current action).
 // Restore versioned Basic action dispatch after authored runtime owners.
 
-const { installBattleInstantSkip } = await import('./battle-instant-skip-v1.mjs');
-installBattleInstantSkip(root);
+// S6-core-chain-K1 batch 5: battle-instant-skip-v1 folded into source battle.html
+// (src/runtime/battle-instant-skip.js embedded before sleep(); sleep/sleepVisual/waitRealTime +
+// tween + B12 marker clocks + asset prepares short-circuit; skip button + render/endBattle guards).
 
 // Kỷ Vân joins the final production owners, including skip and mixed status settlement.
 const { installKyVan } = await import('./ky-van-runtime-v1.mjs');
@@ -731,8 +732,8 @@ await installHongThuong(root);
 
 // Scale the final authored clocks after the instant-skip owner has installed
 // its marker short-circuit. Both paths continue sharing the same controller.
-const { patchAuthoredBattleSpeed } = await import('./authored-battle-speed-v1.mjs');
-writeFileSync(join(out, 'battle.html'), patchAuthoredBattleSpeed(readFileSync(join(out, 'battle.html'), 'utf8')));
+// S6-core-chain-K1 batch 6: authored-battle-speed-v1 folded into source battle.html
+// (authored clock `rate` scaled by state.speed for Luc Anh/Dinh Loi/Thay Mo clip playback).
 const { installLegacyFixedVfx } = await import('./legacy-fixed-vfx-v1.mjs');
 installLegacyFixedVfx(root);
 
@@ -780,8 +781,11 @@ console.log('Authored heroes installed: '+installAuthoredHeroes(root).join(', ')
 console.log('HERO DOCTOR PASS '+JSON.stringify(await runHeroDoctor(root,{dist:true})));
 
 // Final shared hit/shadow owner, after all per-hero and owner refresh patches.
-const {installBattleHitFeedback}=await import('./battle-hit-feedback-v1.mjs');
-installBattleHitFeedback(root);
+// S6-core-chain-K1 batch 6: battle-hit-feedback-v1 + action-damage-total-v1 folded into source
+// battle.html (src/runtime/battle-hit-feedback.js + action-damage-total.js embedded; single
+// foot-shadow and hit-floater owner; S+ recovery hooks). Their head style is installed below
+// as a fragment at this exact chain position so later head appenders still land after it.
+installFoldedFragment(root, { file: 'battle.html', fragment: 'battle-hit-feedback-v1-head.html', id: 'action-damage-total-style', at: 'head' });
 // Last, after every anchor-based patch has matched the original text: full-quality atlases on phones.
 const { raiseIosAtlasBudget } = await import('./ios-atlas-budget-v1.mjs');
 raiseIosAtlasBudget(root);

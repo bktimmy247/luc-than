@@ -1765,7 +1765,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
               <button type="button" data-ref-nav="daily"><img src="assets/ui/menu-v3233/icons/daily.png" alt=""><span>Lịch Luyện</span></button>
               <button type="button" data-ref-nav="campaign" aria-current="page"><img src="assets/ui/menu-v3233/icons/story.png" alt=""><span>Chinh chiến</span></button>
             </nav>
-            <button class="reference-battle-skip" id="embeddedSkipButton" type="button" aria-label="Tua nhanh trận đấu">›|</button>
+            <button class="reference-battle-skip" id="embeddedSkipButton" type="button" aria-label="Bỏ qua chiến đấu">›|</button>
           </div>
         </div>
 
@@ -4991,6 +4991,7 @@ function drawCoNuongImpactOverlay(context,time){
 }
 // Use the existing visual waiter and shared audio bus, with one speed snapshot per cast.
 async function performCoNuongAction(actor,action,target,e,battleId){
+  const actionDamageBefore=beginActionDamageTotal(actor);
   const kind=action==='ultimate'?'ultimate':'basic',speed=Math.max(1,Math.min(3,Number(state.speed)||1));
   const info={actor,battleId,speed,start:0,abort:new AbortController()};coNuongActive.add(info);
   const cue='co-nuong-'+(kind==='basic'?'atk':'ultimate');
@@ -5052,12 +5053,14 @@ async function performCoNuongAction(actor,action,target,e,battleId){
     state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;
     const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);updateActorHud(actor);
     if(!await wait(kind==='ultimate'?4500:2000)||!current())return;
-    setUnitState(actor,'idle',800);state.currentId=null;state.locked=false;
+    finishActionDamageTotal(actionDamageBefore);
+  setUnitState(actor,'idle',800);state.currentId=null;state.locked=false;
     if(battleHasWinner()){if(!await waitForDefeatExit(battleId))return;if(checkBattleEnd()){splusStateView();return;}}
     void advanceTurn();
   }finally{info.abort.abort();coNuongActive.delete(info);if(coNuongMotion.get(actor.id)?.start===info.start)coNuongMotion.delete(actor.id);}
 }
 async function performSplusAction(actor, action, target) {
+  const actionDamageBefore=beginActionDamageTotal(actor);
   const e=splusCombat(),battleId=state.battleId;
   if(actor.sourceId==='hero_splus_co_nuong')return performCoNuongAction(actor,action,target,e,battleId);
   const linh=typeof isLinhDong==='function'&&isLinhDong(actor);
@@ -5074,7 +5077,7 @@ async function performSplusAction(actor, action, target) {
   }
   state.locked=true;
   let __hvSplusAssets;
-  try{__hvSplusAssets=await __hvBattleAssets.prepare(actor,action,target,battleId);}
+  try{__hvSplusAssets=await __hvSkipVisualAssets(()=>__hvBattleAssets.prepare(actor,action,target,battleId),battleId);}
   catch(error){__hvBattleAssetError(error,actor,action,target,battleId);return;}
   actor._hvAssetLease=__hvSplusAssets;
   try{
@@ -5151,6 +5154,7 @@ async function performSplusAction(actor, action, target) {
     if(!await sleep(TIMING.turnRest,battleId))return;
   }
   if((linh||bach)&&actor.hp>0&&!await __hvSkillMovement.returnHome(actor,battleId))return;
+  finishActionDamageTotal(actionDamageBefore);
   setUnitState(actor,'idle',800);state.currentId=null;state.locked=false;
   presentationTrace?.marker('recovery',{actionId:presentationId,position:{x:actor.x,y:actor.y}});
   presentationTrace?.complete({actionId:presentationId,position:{x:actor.x,y:actor.y}});
@@ -5423,11 +5427,7 @@ function drawSplusToken(context, unit, time) {
     }, 0);
   }
 
-  function waitRealTime(milliseconds, battleId = state.battleId) {
-    return new Promise((resolve) => {
-      setTimeout(() => resolve(battleId === state.battleId), Math.max(0, milliseconds));
-    });
-  }
+  function waitRealTime(milliseconds, battleId = state.battleId) { return __hvSkipWait(Math.max(0, milliseconds),battleId); }
 
   async function waitForDefeatExit(battleId = state.battleId) {
     const remaining = remainingDefeatTime();
@@ -5436,8 +5436,11 @@ function drawSplusToken(context, unit, time) {
 
   function resetBattleState(mode = "intro") {
     state.battleId += 1;
+    __hvFinishSkip();
+    for(const finish of [...__hvSkipWaiters])finish();
     state.mode = mode;
     state.ultimateFocus = null;
+    resetActionDamageTotal();
     state.round = 0;
     state.queue = [];
     state.currentId = null;
@@ -5628,19 +5631,77 @@ function drawSplusToken(context, unit, time) {
     unit.stateDuration = motionDuration(duration);
   }
 
-  function sleep(milliseconds, battleId = state.battleId) {
-    return new Promise((resolve) => {
-      setTimeout(() => resolve(battleId === state.battleId), motionDuration(milliseconds));
-    });
+  /* HV_BATTLE_INSTANT_SKIP_V1 */
+// Presentation waits only. The existing turn/action/settlement owners still run.
+const __hvSkipWaiters = new Set();
+let __hvSkipSound = null, __hvSkipYieldCount = 0, __hvSkipLeaseSequence = 0;
+function __hvIsSkipping() { return state.mode === 'battle' && state.instantSkip === state.battleId; }
+function __hvSkipWait(ms, battleId) {
+  const active = () => battleId === state.battleId;
+  if (__hvIsSkipping()) {
+    if (++__hvSkipYieldCount % 32) return Promise.resolve(active());
+    return new Promise(resolve => setTimeout(() => resolve(active()), 0));
   }
-  function sleepVisualMilliseconds(milliseconds, battleId = state.battleId) {
-    return new Promise((resolve) => {
-      setTimeout(() => resolve(battleId === state.battleId), Math.max(0, Number(milliseconds) || 0));
-    });
-  }
+  return new Promise(resolve => {
+    let timer;
+    const finish = () => { clearTimeout(timer); __hvSkipWaiters.delete(finish); resolve(active()); };
+    __hvSkipWaiters.add(finish);
+    timer = setTimeout(finish, Math.max(0, ms));
+  });
+}
+function __hvSkipVisualAssets(prepare, battleId) {
+  const empty = () => {
+    const controller=new AbortController();
+    return {taskId:`skip:${battleId}:${++__hvSkipLeaseSequence}`,signal:controller.signal,
+      active:()=>!controller.signal.aborted&&state.battleId===battleId&&state.mode==='battle',
+      release(){controller.abort();}};
+  };
+  if (__hvIsSkipping()) return Promise.resolve(empty());
+  return new Promise((resolve,reject) => {
+    let done = false;
+    const skip = () => { if(done)return;done=true;__hvSkipWaiters.delete(skip);if(battleId!==state.battleId){reject(Object.assign(new Error("Battle changed"),{name:"AbortError"}));return;}resolve(empty()); };
+    __hvSkipWaiters.add(skip);
+    let pending;
+    try{pending=prepare();}catch(error){__hvSkipWaiters.delete(skip);reject(error);return;}
+    Promise.resolve(pending).then(lease => {
+      __hvSkipWaiters.delete(skip);
+      if(done){lease?.release?.();return;}
+      done=true;resolve(lease);
+    },error=>{__hvSkipWaiters.delete(skip);if(!done){done=true;reject(error);}});
+  });
+}
+function __hvFinishSkip() {
+  state.instantSkip = null;
+  if(__hvSkipSound!==null){state.sound=__hvSkipSound;__hvSkipSound=null;}
+  document.body.classList.remove('hv-skipping-battle');
+  const button=document.getElementById('embeddedSkipButton');
+  if(button){button.disabled=false;button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Bỏ qua chiến đấu');button.title='Bỏ qua chiến đấu';}
+  document.getElementById('hvSkipProgress')?.remove();
+}
+function __hvRequestBattleSkip() {
+  if(state.mode!=='battle'||__hvIsSkipping())return false;
+  state.instantSkip=state.battleId;state.skipAnimations=true;state.auto=true;
+  __hvSkipSound=state.sound;state.sound=false;
+  window.HonVietSfx?.stopCombat?.();
+  if(typeof __hvCombatVoiceBus==='function')__hvCombatVoiceBus()?.stopCombat?.();
+  document.body.classList.add('hv-skipping-battle');
+  const button=document.getElementById('embeddedSkipButton');
+  if(button){button.disabled=true;button.setAttribute('aria-pressed','true');}
+  const progress=document.createElement('div');progress.id='hvSkipProgress';progress.setAttribute('role','status');progress.textContent='Đang tính kết quả…';
+  progress.style.cssText='position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#102523;color:#f4dfaa;font:600 18px system-ui;';
+  document.body.append(progress);
+  for(const finish of [...__hvSkipWaiters])finish();
+  // A paused manual turn has no pending scheduler continuation to wake.
+  const actor=getUnit(state.currentId);
+  if(!state.locked&&actor?.hp>0){state.locked=true;void __hvRunAiTurn(actor,state.battleId);}
+  return true;
+}
+
+  function sleep(milliseconds, battleId = state.battleId) { return __hvSkipWait(motionDuration(milliseconds),battleId); }
+  function sleepVisualMilliseconds(milliseconds, battleId = state.battleId) { return __hvSkipWait(Math.max(0, Number(milliseconds) || 0),battleId); }
 
   function tweenUnit(unit, toX, toY, milliseconds, battleId) {
-    if (REDUCED_MOTION) {
+    if (REDUCED_MOTION || __hvIsSkipping()) {
       unit.x = toX;
       unit.y = toY;
       return Promise.resolve(battleId === state.battleId);
@@ -5652,7 +5713,7 @@ function drawSplusToken(context, unit, time) {
     return new Promise((resolve) => {
       function step(now) {
         if (battleId !== state.battleId) return resolve(false);
-        const progress = Core.clamp((now - started) / duration, 0, 1);
+        const progress = __hvIsSkipping() ? 1 : Core.clamp((now - started) / duration, 0, 1);
         const eased = progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
         unit.x = fromX + (toX - fromX) * eased;
         unit.y = fromY + (toY - fromY) * eased;
@@ -5695,6 +5756,7 @@ function drawSplusToken(context, unit, time) {
   // AUTHORED_COMBAT_AUDIO_SYNC_V1
   const __hvAuthoredAudioCueEvents=[];
   function __hvScheduleAuthoredSfx(actor,action,cuePerformanceMs,cue,actionId,signal=null,sampleCue='onset',eventOverride=null){
+    if(__hvIsSkipping())return Promise.resolve(false);
     const event=eventOverride||(action==='ultimate'?'ultimate':action==='skill'?'skill':'basic');
     const item={actionId:actionId||null,actorId:actor?.id||null,sourceId:actor?.sourceId||actor?.sourceHeroId||actor?.id||null,action,event,cue,sampleCue,cuePerformanceMs,requestedPerformanceMs:performance.now()};
     __hvAuthoredAudioCueEvents.push(item);
@@ -5723,27 +5785,38 @@ function drawSplusToken(context, unit, time) {
     dom.battleStatusText.textContent = message;
   }
 
-  function showActionTotal(damage, healing) {
-    damage = Math.max(0, Math.round(Number(damage) || 0));
-    healing = Math.max(0, Math.round(Number(healing) || 0));
-    if (!dom.actionTotal || (!damage && !healing)) return;
-    clearTimeout(state.actionTotalTimer);
-    if (damage && healing) {
-      dom.actionTotal.dataset.kind = "mixed";
-      dom.actionTotalLabel.textContent = "TỔNG HIỆU QUẢ";
-      dom.actionTotalValue.textContent = `⚔ ${damage.toLocaleString("vi-VN")} · ✚ ${healing.toLocaleString("vi-VN")}`;
-    } else if (healing) {
-      dom.actionTotal.dataset.kind = "heal";
-      dom.actionTotalLabel.textContent = "TỔNG TRỊ LIỆU";
-      dom.actionTotalValue.textContent = healing.toLocaleString("vi-VN");
-    } else {
-      dom.actionTotal.dataset.kind = "damage";
-      dom.actionTotalLabel.textContent = "TỔNG SÁT THƯƠNG";
-      dom.actionTotalValue.textContent = damage.toLocaleString("vi-VN");
-    }
-    dom.actionTotal.hidden = false;
-    state.actionTotalTimer = setTimeout(() => { dom.actionTotal.hidden = true; }, 1050);
-  }
+/* HV_ACTION_DAMAGE_TOTAL_V1 */
+// Read the existing per-actor settlement ledger, never sum rendered text.
+function beginActionDamageTotal(actor){
+  const row=intelUnit(actor);
+  return {battleId:state.battleId,actorId:actor.id,damage:Number(row?.damage)||0,healing:Number(row?.healing)||0};
+}
+function finishActionDamageTotal(before){
+  if(!before||before.battleId!==state.battleId)return;
+  const row=state.intelligence?.units?.[String(before.actorId)];
+  showActionTotal((Number(row?.damage)||0)-before.damage,(Number(row?.healing)||0)-before.healing);
+}
+function resetActionDamageTotal(){
+  clearTimeout(state.actionTotalTimer);
+  if(dom.actionTotal)dom.actionTotal.hidden=true;
+}
+function showActionTotal(damage,healing){
+  damage=Math.max(0,Math.round(Number(damage)||0));
+  healing=Math.max(0,Math.round(Number(healing)||0));
+  if(!dom.actionTotal)return;
+  clearTimeout(state.actionTotalTimer);
+  const healOnly=damage===0&&healing>0;
+  dom.actionTotal.dataset.kind=healOnly?'heal':'damage';
+  dom.actionTotal.dataset.damage=String(damage);
+  dom.actionTotalLabel.textContent=healOnly?'Tổng trị liệu':'Tổng sát thương';
+  dom.actionTotalValue.textContent=String(healOnly?healing:damage).padStart(3,'0');
+  dom.actionTotal.hidden=false;
+  const battleId=state.battleId;
+  state.actionTotalTimer=setTimeout(()=>{
+    if(state.battleId===battleId)dom.actionTotal.hidden=true;
+  },1800);
+}
+
 
   function updateTeamCounters() {
     const playerCount = living(TEAM_PLAYER).length;
@@ -6386,27 +6459,96 @@ function settleLegacyStatusRemoval(target,types,{combat,count=Infinity,managedPo
     }
   }
 
+/* HV_BATTLE_HIT_FEEDBACK_V1 */
+// One presentation owner for every landed hit and every battlefield foot shadow.
+// Combat/animation owners decide WHEN and HOW MUCH; this module never settles HP.
+function battleFeedbackBody(unit,time=performance.now()){
+  const body=typeof battleCharacterBody==='function'?battleCharacterBody(unit):
+    {centerX:unit.x,topY:unit.y-140,footY:unit.y,height:140};
+  let position=null,visible=true;
+  // These authored actors move their painted body without mutating tactical slots.
+  // Reuse their pose/phase functions, rather than painting shadows at the home slot.
+  const spear=unit._hongThuongAction,shadow=unit._tichDaoAction;
+  if(unit.hp>0&&spear&&spear.battleId===state.battleId&&typeof hongThuongBodyPos==='function'){
+    const hurt=['hurt','hit'].includes(unit.state)&&time-unit.stateStarted<HONG_THUONG_META.clips.hit.durationMs;
+    if(!hurt)position=hongThuongBodyPos(unit,hongThuongElapsed(spear),spear.action);
+  }
+  if(unit.hp>0&&shadow&&shadow.battleId===state.battleId&&typeof tichDaoBodyPos==='function'){
+    const hurt=['hurt','hit'].includes(unit.state)&&time-unit.stateStarted<TICH_DAO_META.clips.hit.durationMs;
+    if(!hurt){
+      let elapsed=tichDaoElapsed(shadow);
+      if(shadow.rainDelay&&elapsed>=3150)elapsed-=Math.min(elapsed-3150,shadow.rainDelay);
+      position=tichDaoBodyPos(unit,elapsed,shadow.action);
+      if(shadow.action==='ultimate')visible=Boolean(tichDaoPhaseAt(elapsed)?.visible);
+    }
+  }
+  const dx=position?position.x-unit.x:0,dy=position?position.y-unit.y:0;
+  return {...body,centerX:body.centerX+dx,topY:body.topY+dy,footY:body.footY+dy,visible};
+}
+function addBattleHitFloater(unit,text,color,large=false){
+  if(!unit)return;
+  const raw=String(text??'');
+  const critical=raw.match(/^(?:BẠO KÍCH|BAO KICH|CRIT)\s*([−-]?\d[\d.,]*)$/i);
+  const damage=critical||raw.match(/^(?:[−-]\s*\d[\d.,]*|(?:PHẢN|VIỆN KÍCH|BIẾN CỐ|⚗)\s*[−-]?\s*\d[\d.,]*)$/i);
+  const isDamage=Boolean(damage),isCrit=Boolean(critical),now=performance.now();
+  const body=battleFeedbackBody(unit),x=body.centerX,y=body.topY-20;
+  // Compact overlapping staircase: newest at the head, earlier hits above/outward.
+  // Reflow on contact, including rows that have already risen, so slow hits do not
+  // leave holes. Preserve each row's lifetime and value; never aggregate damage.
+  const rows=floaters.filter(f=>f.unitId===unit.id&&f.isDamage===isDamage&&f.life>0);
+  // The visible queue is capped, not the combat/event history.
+  if(isDamage)while(rows.length>2){
+    const retired=rows.shift(),index=floaters.indexOf(retired);
+    if(index>=0)floaters.splice(index,1);
+  }
+  const gap=isDamage?14:22;
+  const inward=typeof TEAM_ENEMY!=='undefined'&&unit.team===TEAM_ENEMY?-1:1;
+  let ceiling=y-gap;
+  for(let i=rows.length-1;i>=0;i--){
+    const row=rows[i],rank=rows.length-i;
+    row.y=isDamage?y-rank*gap:Math.min(row.y,ceiling);
+    if(isDamage){
+      row.x=x-inward*rank*3;
+      row.anchorX=x;row.anchorY=body.topY;
+    }
+    ceiling=row.y-gap;
+  }
+  const normalized=critical?'BẠO KÍCH '+critical[1]:isDamage?'−'+raw.match(/\d[\d.,]*$/)[0]:raw;
+  floaters.push({unitId:unit.id,createdAt:now,x,y,text:normalized,color,large,isDamage,isCrit,
+    life:isDamage?1.05:1,drift:0,anchorX:x,anchorY:body.topY,followVictim:true});
+}
+function updateBattleHitFloater(floater,delta){
+  const target=getUnit(floater.unitId);
+  if(floater.followVictim&&target){
+    const body=battleFeedbackBody(target);
+    floater.x+=body.centerX-floater.anchorX;
+    floater.y+=body.topY-floater.anchorY;
+    floater.anchorX=body.centerX;floater.anchorY=body.topY;
+  }
+  floater.life-=delta*(floater.isDamage?.78:.82);
+  floater.y-=delta*(floater.isDamage?27:42);
+  floater.x+=(floater.drift||0)*delta;
+}
+function drawBattleFootShadow(context,unit,time){
+  if(!unit)return;
+  // Body-only redraw of a bitten unit (authored-hero drawAuthoredBiteLayer): the shadow was already painted.
+  if(typeof authoredBodyOnlyPass!=='undefined'&&authoredBodyOnlyPass)return;
+  const defeat=unit.hp>0?{visible:true,alpha:1}:defeatState(unit,time);
+  if(!defeat.visible)return;
+  const body=battleFeedbackBody(unit,time);
+  if(!body.visible)return;
+  const radius=Math.max(16,Math.min(48,body.height*.25));
+  context.save();
+  context.globalAlpha=(defeat.alpha??1)*(unit.splusAirborneUntil>time?.65:1);
+  context.shadowBlur=0;
+  context.fillStyle='rgba(24,20,29,0.18)';
+  context.beginPath();
+  context.ellipse(body.centerX,body.footY+2,radius,radius*.22,0,0,Math.PI*2);
+  context.fill();context.restore();
+}
+
   function addFloater(unit, text, color, large = false) {
-    const now=performance.now();
-    const raw=String(text??'');
-    const isCrit=/BẠO KÍCH|BAO KICH|CRIT/i.test(raw);
-    const isDamage=isCrit||/^[−-]\s*\d/.test(raw)||/^[−-]\d/.test(raw);
-    const recent=floaters.filter(item=>item.unitId===unit.id&&now-item.createdAt<950&&item.isDamage===isDamage).length;
-    const lane=recent%6;
-    const side=(lane%2===0?-1:1)*Math.floor((lane+1)/2);
-    floaters.push({
-      unitId:unit.id,
-      createdAt:now,
-      x:unit.x+side*10,
-      y:unit.y-108-lane*27,
-      text:raw,
-      color,
-      large,
-      isDamage,
-      isCrit,
-      life:isDamage?1.35:1,
-      drift:side*1.8
-    });
+    addBattleHitFloater(unit,text,color,large);
   }
 
   function burst(x, y, color, amount = 15, type = "spark") {
@@ -7980,7 +8122,7 @@ function beginLinhDongAction(actor,action,target,battleId,actionId=null){
   if(!normalized||!timeline)throw new Error('Missing Linh Đồng timeline for '+action);
   linhDongImage(normalized==='ultimate'?'ultimate':'attack');
   linhDongImage(normalized==='ultimate'?'ultimateVfx':'atkVfx');
-  const info={action:normalized,actorId:actor.id,targetId:target?.id||null,battleId,actionId,startedAt:performance.now(),releasePlayed:false,impactResolved:false,clock:null};
+  const info={playbackRate:(typeof QA_SLOW_MOTION!=="undefined"&&QA_SLOW_MOTION)?0.05:([1,2,3].includes(Number(state.speed))?Number(state.speed):1),action:normalized,actorId:actor.id,targetId:target?.id||null,battleId,actionId,startedAt:performance.now(),releasePlayed:false,impactResolved:false,clock:null};
   info.phase=makeVfxClock("linh-dong",action==="skill"?"skill":normalized==="atk"?"basic":"ultimate",timeline.releaseMs,timeline.recoveryEndMs,state.speed);
   info.assetSignal=actor._hvAssetLease?.signal;
   void playLinhDongSfx(normalized,info);
@@ -7992,6 +8134,7 @@ async function waitLinhDongMarker(info,markerType,battleId){
   const timeline=LINH_DONG_TIMELINE[info.action];
   const targetMs=markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
   while(state.battleId===battleId){
+    if(__hvIsSkipping()){info.clock.advance(targetMs);return true;}
     const wall=Math.max(0,performance.now()-info.startedAt);
     const elapsed=info.clock.advance(vfxClockAge(info.phase,wall));
     const remaining=vfxClockWall(info.phase,targetMs)-wall;
@@ -8183,7 +8326,7 @@ function beginBachDienAction(actor,action,target,battleId,actionId=null){
   if(!normalized||!timeline)throw new Error('Missing Bạch Diện timeline for '+action);
   bachDienImage(normalized==='ultimate'?'ultimate':'attack');
   bachDienImage(normalized==='ultimate'?'ultimateVfx':'atkVfx');
-  const info={action:normalized,actorId:actor.id,targetId:target?.id||null,battleId,actionId,startedAt:performance.now(),releasePlayed:false,impactResolved:false,clock:null};
+  const info={playbackRate:(typeof QA_SLOW_MOTION!=="undefined"&&QA_SLOW_MOTION)?0.05:([1,2,3].includes(Number(state.speed))?Number(state.speed):1),action:normalized,actorId:actor.id,targetId:target?.id||null,battleId,actionId,startedAt:performance.now(),releasePlayed:false,impactResolved:false,clock:null};
   info.assetSignal=actor._hvAssetLease?.signal;
   void playBachDienSfx(normalized,info);
   info.clock=createBachDienTimelineController(normalized,{timeline,onMarker:marker=>{info.lastMarker=marker.type;}});
@@ -8194,10 +8337,11 @@ async function waitBachDienMarker(info,markerType,battleId){
   const timeline=BACH_DIEN_TIMELINE[info.action];
   const targetMs=markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
   while(state.battleId===battleId){
-    const elapsed=info.clock.advance(performance.now()-info.startedAt);
+    if(__hvIsSkipping()){info.clock.advance(targetMs);return true;}
+    const elapsed=info.clock.advance(Math.max(0,performance.now()-info.startedAt)*(info.playbackRate||1));
     const remaining=targetMs-elapsed;
     if(remaining<=0){info.clock.advance(targetMs);return true;}
-    if(!await sleepVisualMilliseconds(Math.min(remaining,40),battleId))return false;
+    if(!await sleepVisualMilliseconds(Math.min(remaining/(info.playbackRate||1),40),battleId))return false;
   }
   return false;
 }
@@ -8226,12 +8370,12 @@ function playBachDienSfx(action,info){
 function startBachDienFx(action,actor,target=null,info=null){
   const normalized=normalizeBachDienAction(action);if(!normalized||!actor)return false;
   const timeline=BACH_DIEN_TIMELINE[normalized];
-  bachDienFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createBachDienTimelineController(normalized,{timeline}),startedAt:info?.startedAt||performance.now(),releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
+  bachDienFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createBachDienTimelineController(normalized,{timeline}),startedAt:info?.startedAt??performance.now(),playbackRate:info?.playbackRate||1,releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
   return true;
 }
 function drawBachDienFx(context,time){
   const fx=bachDienFx;if(!fx)return;
-  const elapsed=fx.clock.advance(Math.max(0,performance.now()-fx.startedAt));
+  const elapsed=fx.clock.advance(Math.max(0,performance.now()-fx.startedAt)*(fx.playbackRate||1));
   if(elapsed>=fx.recoveryEndMs){bachDienFx=null;return;}
   const actor=getUnit(fx.actorId);if(!actor)return;
   const clip=BACH_DIEN_CLIPS[fx.kind];
@@ -8815,11 +8959,11 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     state.locked = true;
     let __hvActionAssets,__hvLegacyActionAssets;
     try{
-      __hvActionAssets=await __hvBattleAssets.prepare(actor,action,target,battleId);
-      try{__hvLegacyActionAssets=await __hvLegacyAuthored.prepare(actor,action,__hvActionAssets.signal);}
+      __hvActionAssets=await __hvSkipVisualAssets(()=>__hvBattleAssets.prepare(actor,action,target,battleId),battleId);
+      try{__hvLegacyActionAssets=await __hvSkipVisualAssets(()=>__hvLegacyAuthored.prepare(actor,action,__hvActionAssets.signal),battleId);}
       catch(error){__hvActionAssets.release();throw error;}
       if(isThayMoAuthored(actor)){
-        try{await prepareThayMoAuthoredAssets(action,__hvActionAssets.signal);}
+        try{await __hvSkipVisualAssets(()=>prepareThayMoAuthoredAssets(action,__hvActionAssets.signal),battleId);}
         catch(error){__hvActionAssets.release();throw error;}
       }
     }catch(error){__hvBattleAssetError(error,actor,action,target,battleId);return;}
@@ -9390,7 +9534,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     updateActorHud(actor);
     renderSupportCall();
 
-    if (playerControlled) {
+    if (playerControlled && !state.auto) {
       dom.actionPrompt.textContent = `Đến lượt ${actor.name}. Chọn một hành động.`;
       return;
     }
@@ -9815,6 +9959,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
   }
 
   function endBattle(winner, objectiveReason=null) {
+    __hvFinishSkip();
     const core = window.__HV_COMBAT_DOMAIN_V1;
     const modules = window.__HV_COMBAT_MODULES_V1;
     const sessionOptions = __hvCombatSessionOptions3qAdapter();
@@ -10821,6 +10966,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
   /* HV_BATTLE_DEFEAT_EXIT_V1 */
   function drawUnit(context, unit, time) {
     if (!unit || (unit.hp <= 0 && !defeatState(unit, time).visible)) return;
+    drawBattleFootShadow(context,unit,time);
     if (!isCombatFocusUnitVisible(state.ultimateFocus, unit.id)) return;
     /*hv-hunt-draw*/
     if (unit && (!unit.sourceId || unit.huntForm || (typeof honVietInferHuntForm === "function" && honVietInferHuntForm(unit))) && typeof honVietDrawHuntUnit === "function") {
@@ -10880,10 +11026,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       context.fill();
     }
 
-    context.fillStyle = alive ? "rgba(0,0,0,.35)" : "rgba(0,0,0,.18)";
-    context.beginPath();
-    context.ellipse(unit.x, unit.y + 4, 37 * depthScale, 12 * depthScale, 0, 0, Math.PI * 2);
-    context.fill();
+    // Ground shadow is painted once by drawBattleFootShadow before hero dispatch.
 
     context.translate(unit.x + hurtJitter + dodgeRecoilX + battleCharacterVisualOffsetX(unit), unit.y + idleBob + runBob);
     if (dodgeLean) context.rotate(dodgeLean);
@@ -11112,9 +11255,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     }
     for (let index = floaters.length - 1; index >= 0; index -= 1) {
       const floater = floaters[index];
-      floater.life -= delta * (floater.isDamage?0.58:0.82);
-      floater.y -= delta * (floater.isDamage?27:42);
-      floater.x += floater.drift * delta;
+      updateBattleHitFloater(floater,delta);
       if (floater.life <= 0) floaters.splice(index, 1);
     }
     const now = performance.now();
@@ -11550,6 +11691,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   }
   window.addEventListener("pagehide",()=>{if(__hvBattleBgCanvas){__hvBattleBgCanvas.width=0;__hvBattleBgCanvas.height=0;}__hvBattleBgCanvas=null;__hvBattleBgContext=null;},{once:true});
   function render(time) {
+    if(__hvIsSkipping()){requestAnimationFrame(render);return;}
     if(__HV_BATTLE_LOW_MEMORY&&time-__hvBattlePaintAt<1000/30){requestAnimationFrame(render);return;}
     __hvBattlePaintAt=time;
     resizeCanvas();
@@ -11657,11 +11799,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   }));
   document.getElementById("embeddedSpeedBadge")?.addEventListener("click",cycleSpeed);
   document.getElementById("embeddedSkipButton")?.addEventListener("click", () => {
-    /* TKT-0088 skip works in iframe and in-page */
-    state.skipAnimations=!state.skipAnimations;
-    const b=document.getElementById("embeddedSkipButton");
-    if(b){b.setAttribute('aria-pressed',String(state.skipAnimations));b.title=state.skipAnimations?'Đang bỏ qua diễn hoạt':'Bỏ qua diễn hoạt';}
-    addLog(state.skipAnimations?"Đã bỏ qua diễn hoạt; logic trận vẫn tiếp tục.":"Đã bật lại diễn hoạt trận đấu.");
+    __hvRequestBattleSkip();
   });
   dom.exitBattleButton?.addEventListener("click", () => {
     splusReset();

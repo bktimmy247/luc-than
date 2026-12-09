@@ -33,7 +33,10 @@ test('L88: skip không cần EMBEDDED; chip trận là ‹', () => {
   assert.match(hub, /chip\.textContent = '‹'/);
   assert.match(hub, /hallOwnBack/);
   assert.match(css, /border-radius:50%/);
-  assert.match(read('battle.html'), /TKT-0088 skip works/);
+  // S6-K1: battle-instant-skip-v1 folded into source battle.html; the embedded skip
+  // button now routes through the shared skip runtime (was the TKT-0088 toggle in dist).
+  assert.match(read('battle.html'), /embeddedSkipButton"\)\?\.addEventListener\("click", \(\) => \{\n    __hvRequestBattleSkip\(\);/);
+  assert.match(read('battle.html'), /__hvIsSkipping\(\)/);
 });
 
 test('L89: chat là panel trên dock', () => {
