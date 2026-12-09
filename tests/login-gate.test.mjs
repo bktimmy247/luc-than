@@ -72,7 +72,7 @@ test('L75-T3: frozen shells stay frozen; stub loads gate after auth', () => {
   assert.doesNotMatch(read('src/ui/campaign-scene.js'), /hvLoginRoot|login-gate-runtime/);
   const stub = read('scripts/lanes/tkt-0074-auth.mjs');
   assert.match(stub, /await import\(['"]\.\.\/net-auth-v1\.mjs['"]\)/);
-  assert.match(stub, /await import\(['"]\.\.\/login-gate-v1\.mjs['"]\)/);
+  assert.match(stub, /await import\(['"]\.\.\/build\/login-gate\.mjs['"]\)/);
 });
 
 test('L76-T1: điều khoản là một câu nối liền, không bọc ngoặc kép', () => {

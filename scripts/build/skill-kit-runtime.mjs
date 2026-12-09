@@ -2,7 +2,7 @@ import {
   HERO_SKILL_KIT_REGISTRY,
   HERO_SKILL_KIT_SCHEMA,
   HERO_SKILL_KIT_VERSION
-} from '../src/domain/hero/skill-kit.mjs';
+} from '../../src/domain/hero/skill-kit.mjs';
 
 // S6-fold note: this owner's source-anchor edits (heroBattleProgression, normalizeCombatant
 // skillKit field, battlePool skillKit field) are now folded directly into index.html.

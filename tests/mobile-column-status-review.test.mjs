@@ -22,7 +22,7 @@ test('compact HUD lane fits within allied columns',()=>{
  assert.equal(layout.patchCompactBattleHud(patched),patched);
 });
 test('spirit mark and stealth have explicit semantic artwork instead of letter badges',()=>{
- const source=readFileSync(new URL('../scripts/splus-runtime-v1.mjs',import.meta.url),'utf8');
+ const source=readFileSync(new URL('../scripts/build/splus-runtime.mjs',import.meta.url),'utf8');
  assert.match(source,/spiritMark:.*spirit-mark\.svg/);
  assert.match(source,/stealth:.*stealth\.svg/);
  for(const name of ['spirit-mark','stealth']){

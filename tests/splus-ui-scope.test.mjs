@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { SPLUS_ATLASES, SPLUS_SKILL_ICONS } from '../src/domain/hero/splus-profiles.mjs';
 import { SPLUS_HEROES } from '../src/domain/hero/splus-catalog.mjs';
 import { createSplusMechanics } from '../src/domain/combat/splus-mechanics.mjs';
-import { createSplusFixture } from '../scripts/splus-runtime-v1.mjs';
+import { createSplusFixture } from '../scripts/build/splus-runtime.mjs';
 
 function engineFor(heroId) {
   const fixture = createSplusFixture(SPLUS_HEROES, heroId);

@@ -107,7 +107,7 @@ export function patchOwnerRefresh(input,kind){
   const ready='__hvActionAssets=await __hvSkipVisualAssets(()=>__hvBattleAssets.prepare(actor,action,target,battleId),battleId);';
   s=once(s,ready,ready+`\n      const ownerCue=ownerRefreshSoundEvent(actor,action);
       if(ownerCue&&state.sound)await __hvSkipVisualAssets(()=>window.HonVietSfx?.prepare(ownerCue,{signal:__hvActionAssets.signal,timeoutMs:2000}),battleId);`);
-  const visualRuntime=readFileSync(new URL('../src/runtime/owner-visual-review.js',import.meta.url),'utf8');
+  const visualRuntime=readFileSync(new URL('../../src/runtime/owner-visual-review.js',import.meta.url),'utf8');
   s=once(s,'function drawDinhLoiFx(',visualRuntime+'\nfunction drawDinhLoiFx(');
   // Patch the final descriptor before any action can prepare these new cells.
   s=once(s,'function dinhLoiImage(key){',`for(const key of ['ultimateVfx','ultimateImpact']){const c=DINH_LOI_CLIPS[key];const scale=c.cellW/270;c.cellW=480*scale;c.cellH=270*scale;c.atlasWidth=c.cellW*8;c.atlasHeight=c.cellH*8;}
@@ -147,7 +147,7 @@ export function patchOwnerRefresh(input,kind){
   const art={slug:'dinh-loi',displayName:'Đình Lôi — Vệ Binh Trống Đồng',identityVersion:'owner-20261018',reference:{master:'assets/characters/dinh-loi/owner-portrait.webp',runtime:true},assets:Object.fromEntries(['master','avatar','card','dialogue','icon'].map(k=>[k,'assets/characters/dinh-loi/owner-portrait.webp']))};
   s=once(s,'let P=null, MEMORY_ONLY=false;',`/* OWNER_REFRESH_20261018 */\nCHARACTER_MANIFEST.dinh_loi=${JSON.stringify(art)};\nlet P=null, MEMORY_ONLY=false;`);
   s=once(s,"  if(id==='bach_dien'){ startBachDienDetailIdle(); }","  if(id==='bach_dien'){ startBachDienDetailIdle(); }\n  if(id==='dinh_loi'||id==='thay_mo')startOwnerRefreshDetailIdle(id);");
-  const runtime=readFileSync(new URL('../src/ui/owner-refresh-detail.js',import.meta.url),'utf8');
+  const runtime=readFileSync(new URL('../../src/ui/owner-refresh-detail.js',import.meta.url),'utf8');
   s=once(s,'function startBachDienDetailIdle(){',runtime+'\nfunction startBachDienDetailIdle(){');
  }
  return s;

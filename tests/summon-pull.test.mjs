@@ -170,7 +170,7 @@ test('L07-P3: Hồi Ức 120 picks SSR; owned converts to 30 shards + 8 essence'
 
 const uiPath = new URL('../src/ui/summon-runtime.js', import.meta.url);
 const cssPath = new URL('../src/ui/summon-screen.css', import.meta.url);
-const injectPath = new URL('../scripts/summon-runtime-v1.mjs', import.meta.url);
+const injectPath = new URL('../scripts/build/summon-runtime.mjs', import.meta.url);
 
 test('L07-P4: lacquer screen is wired and does not add a second hub landmark', () => {
   const ui = readFileSync(uiPath, 'utf8');
@@ -186,6 +186,6 @@ test('L07-P4: lacquer screen is wired and does not add a second hub landmark', (
   new Function(ui);
   const build = join(root, 'scripts/build-static.mjs');
   if (existsSync(build)) {
-    assert.match(readFileSync(build, 'utf8'), /summon-runtime-v1[.]mjs/);
+    assert.match(readFileSync(build, 'utf8'), /build\/summon-runtime[.]mjs/);
   }
 });

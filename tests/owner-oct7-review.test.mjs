@@ -25,7 +25,7 @@ test('AFK remains beside its mob between attacks until the whole pack is cleared
  assert.equal(JSON.stringify(squad),before);
 });
 test('all HUD statuses use artwork fallback without abbreviated letters',()=>{
- const source=read('scripts/splus-runtime-v1.mjs');
+ const source=read('scripts/build/splus-runtime.mjs');
  for(const key of ['anhDan','joyMask','rageMask','buffBan'])assert.match(source,new RegExp(key+':.*assets/ui/status/'));
  assert.match(source,/status-generic\.svg/);assert.doesNotMatch(source,/label\.split/);
 });

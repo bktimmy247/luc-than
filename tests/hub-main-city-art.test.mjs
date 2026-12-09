@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { patchMainCityArt, MAIN_CITY_ART } from '../scripts/hub-main-city-art-v1.mjs';
+import { patchMainCityArt, MAIN_CITY_ART } from '../scripts/build/hub-main-city-art.mjs';
 
 for (const suffix of ['.png', '.lossless-v1.webp']) {
   test('replace background and remove duplicate gateway: ' + suffix, () => {

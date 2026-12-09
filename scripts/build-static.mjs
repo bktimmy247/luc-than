@@ -52,7 +52,9 @@ if (existsSync(join(root, 'src/ui/styles'))) {
   cpSync(join(root, 'src/ui/styles'), join(out, 'styles'), { recursive: true });
 }
 
-const {buildOwnerRefreshAssets,installOwnerRefresh}=await import('./owner-refresh-20261018.mjs');
+// S6-generators: owner-refresh-20261018.mjs moved to scripts/build/owner-refresh-20261018.mjs
+// (asset builder + late presentation install; same logic, same bytes).
+const {buildOwnerRefreshAssets,installOwnerRefresh}=await import('./build/owner-refresh-20261018.mjs');
 await buildOwnerRefreshAssets(root);
 
 // S6-generators: ong-pho-original-png-recovery.mjs moved to scripts/build/ong-pho-original-png-recovery.mjs
@@ -146,7 +148,8 @@ installFoldedFragment(root, { file: 'battle.html', fragment: 'mobile-render-batt
 // The <head> runtime <script> is retained as a tiny build step here because its body embeds
 // the computed HERO_SKILL_KIT_REGISTRY/VERSION/SCHEMA JSON from src/domain/hero/skill-kit.mjs.
 {
-  const { buildHeroSkillKitRuntimeScript } = await import('./skill-kit-runtime-v1.mjs');
+  // S6-generators: skill-kit-runtime-v1.mjs moved to scripts/build/skill-kit-runtime.mjs (head-script builder).
+const { buildHeroSkillKitRuntimeScript } = await import('./build/skill-kit-runtime.mjs');
   for (const file of ['index.html', 'battle.html']) {
     const htmlPath = join(out, file);
     let html = readFileSync(htmlPath, 'utf8');
@@ -254,7 +257,8 @@ installFoldedFragment(root, { file: 'battle.html', fragment: 'battle-phase1-trac
 // installed here at the old chain position. buildSplusRuntime retained for dist file-writes only
 // (skips HTML when head id present). Owner kept unimported-for-patch (tests execute patch fn).
 installFoldedFragment(root, { file: 'battle.html', fragment: 'splus-runtime-v1-head.html', id: 'splus42-runtime-v1', at: 'head' });
-const { buildSplusRuntime } = await import('./splus-runtime-v1.mjs');
+// S6-generators: splus-runtime-v1.mjs moved to scripts/build/splus-runtime.mjs (S+ kit/effects runtime builder).
+const { buildSplusRuntime } = await import('./build/splus-runtime.mjs');
 buildSplusRuntime(root);
 // S6-coupled: campaign-reference-flow-v1.mjs folded. Its index.html edits
 // (partial-squad guard, startChapter/consumeBattleReturn resultAction wiring,
@@ -267,7 +271,8 @@ buildSplusRuntime(root);
 // src/ui/folded/m0-p0-runtime-repair-v1-body.html (m0-p0 is now S6-folded; the
 // fragment installs at m0-p0's old chain position above). Both owner files kept
 // unimported (tests read/execute them).
-await import('./campaign-fixed-slots-v1.mjs');
+// S6-generators: campaign-fixed-slots-v1.mjs moved to scripts/build/campaign-fixed-slots.mjs (pure slot-honor guard).
+await import('./build/campaign-fixed-slots.mjs');
 // S6-coupled: account-gear-v1.mjs folded — exact injected output committed as fragment(s)
 // in src/ui/folded/ and installed here at the old chain position. Owner file kept
 // unimported (tests read/execute it); source index.html unchanged.
@@ -288,7 +293,8 @@ installFoldedFragment(root, { fragment: 'expedition-runtime-v1-body.html', id: '
 // unimported (tests read/execute it); source index.html unchanged.
 installFoldedFragment(root, { fragment: 'shop-runtime-v1-head.html', id: 'hv-shop-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'shop-runtime-v1-body.html', id: 'hv-shop-js', at: 'body' });
-await import('./summon-runtime-v1.mjs');
+// S6-generators: summon-runtime-v1.mjs moved to scripts/build/summon-runtime.mjs (summon screen runtime injector).
+await import('./build/summon-runtime.mjs');
 // S6-coupled: arena-runtime-v1.mjs folded — exact injected output committed as fragment(s)
 // in src/ui/folded/ and installed here at the old chain position. Owner file kept
 // unimported (tests read/execute it); source index.html unchanged.
@@ -441,10 +447,10 @@ installFoldedFragment(root, { fragment: 'skill-seals-d-v1-body.html', id: 'hv-sk
 // S6-fold: ./lanes/tkt-0069-challenge.mjs folded (static head/body appends installed at the old chain position). Owner challenge-3d-v1.mjs kept unimported.
 installFoldedFragment(root, { fragment: 'challenge-3d-v1-head.html', id: 'hv-challenge-3d-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'challenge-3d-v1-body.html', id: 'hv-challenge-3d-js', at: 'body' });
-await import('./lanes/tkt-0070-campaign-foes-a.mjs');
-await import('./lanes/tkt-0071-campaign-foes-b.mjs');
-await import('./lanes/tkt-0072-campaign-foes-c.mjs');
-await import('./lanes/tkt-0073-npc-busts.mjs');
+// S6-generators: the four WAVE-H WAITING_ASSET lane stubs are empty no-ops (LANE marker only, no runtime);
+// their chain imports are retired here and the stub files are kept for tickets/parallel-lanes bookkeeping:
+// ./lanes/tkt-0070-campaign-foes-a.mjs ./lanes/tkt-0071-campaign-foes-b.mjs
+// ./lanes/tkt-0072-campaign-foes-c.mjs ./lanes/tkt-0073-npc-busts.mjs
 
 // WAVE-I 2026-09-12 TKT-0074 Auth API — fill stub; do not add imports.
 // Same-origin /api on this Vercel project. Keep AFTER safari. Do not edit index.html.
@@ -453,7 +459,8 @@ await import('./lanes/tkt-0073-npc-busts.mjs');
 installFoldedFragment(root, { fragment: 'net-auth-v1-head.html', id: 'hv-net-auth-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'net-auth-v1-body.html', id: 'hv-net-auth-js', at: 'body' });
 // login-gate-v1.mjs stays in the chain (gate runtime is still build-time injected, anchored by the fold above).
-await import('./login-gate-v1.mjs');
+// S6-generators: login-gate-v1.mjs moved to scripts/build/login-gate.mjs (login gate runtime/CSS injector).
+await import('./build/login-gate.mjs');
 // 2026-09-27 login-gate modal stacking + battle-return route preservation.
 // Keep AFTER tkt-0074 (anchors on the inlined gate runtime). Do not edit index.html.
 // S6-fold: ./login-gate-modal-topmost-v1.mjs folded. Its enterGame guarded-navTo edit is pre-applied to
@@ -881,11 +888,14 @@ const { installHeroRarityStars } = await import('./hero-rarity-stars-v1.mjs');
 installHeroRarityStars(root);
 
 // Owner-requested clean tower scene preview, after legacy art owners.
-const { installMainCityArt } = await import('./hub-main-city-art-v1.mjs');
+// S6-generators: hub-main-city-art-v1.mjs moved to scripts/build/hub-main-city-art.mjs (hub art URL rewrite).
+const { installMainCityArt } = await import('./build/hub-main-city-art.mjs');
 installMainCityArt(root);
 
 // Owner 2026-11-05: SSR showcase reuses the exact detail idle renderers (optional target canvas). Keep LAST.
-const { installDetailIdleTargets } = await import('./detail-idle-target-v1.mjs');
+// S6-generators: detail-idle-target-v1.mjs moved to scripts/build/detail-idle-target.mjs
+// (last-in-chain detail-idle optional-target pass; slot preserved).
+const { installDetailIdleTargets } = await import('./build/detail-idle-target.mjs');
 installDetailIdleTargets(root);
 
 // S6a: tower / arena / expedition concept skins moved to static fragments

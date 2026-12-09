@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { patchSplusBattleHtml, createSplusFixture } from '../scripts/splus-runtime-v1.mjs';
+import { patchSplusBattleHtml, createSplusFixture } from '../scripts/build/splus-runtime.mjs';
 import { SPLUS_HEROES } from '../src/domain/hero/splus-catalog.mjs';
 import { createSplusCombat } from '../src/domain/combat/splus-mechanics.mjs';
 

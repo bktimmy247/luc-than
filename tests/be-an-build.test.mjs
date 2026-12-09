@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from'node:vm';import{readFileSync}from'node:fs';
-import{patchSplusBattleHtml}from'../scripts/splus-runtime-v1.mjs';import{patchBeAnBattle,patchBeAnHost,beAnCampaignDescriptor,beAnIdlePages}from'../scripts/be-an-integration.mjs';
+import{patchSplusBattleHtml}from'../scripts/build/splus-runtime.mjs';import{patchBeAnBattle,patchBeAnHost,beAnCampaignDescriptor,beAnIdlePages}from'../scripts/be-an-integration.mjs';
 import{patchKyVanHost}from'../scripts/ky-van-runtime-v1.mjs';import{patchTieuPhongHost}from'../scripts/tieu-phong-runtime-v1.mjs';import{patchTichDaoHost}from'../scripts/tich-dao-runtime-v1.mjs';import{patchHongThuongHost}from'../scripts/hong-thuong-runtime-v1.mjs';import{patchCoNuongMainIndex}from'../scripts/co-nuong-main-integration.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8'),meta=JSON.parse(read('assets/characters/be-an/runtime-meta.json'));
 test('real base battle + S+ + Bé An installer parse and retain one scheduler',()=>{

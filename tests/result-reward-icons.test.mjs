@@ -46,7 +46,7 @@ test('result loot tiles use the shared map instead of a private icon table', () 
 });
 
 test('result word mark is vector, sized to the crest, and no longer the 480px raster', () => {
-  const patch = read('scripts/owner-refresh-20261018.mjs');
+  const patch = read('scripts/build/owner-refresh-20261018.mjs');
   assert.ok(patch.includes('assets/result-art/result-word-v2/'), 'word mark not pointed at the vector asset');
   assert.ok(/result-word-v2\/[\s\S]{0,40}\.svg/.test(patch), 'word mark src is not an .svg');
   assert.ok(!patch.includes('-letters.png'), 'raster lettering still referenced');
