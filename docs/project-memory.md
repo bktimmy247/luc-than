@@ -2786,3 +2786,16 @@ still needs the campaign-scene embed relocation.
   loading-lossless EPERM host flake; mojibake 0 new vs pre-roster (dist identical to main).
 - **docs/s6-folded-list.md: 161 rows (154 removals + 2 hybrids + 5 moved modules).**
 - Remaining: 18 chain imports = 16 to fold + 2 hybrids.
+
+## S6 core chain pass 31 (2026-12-09, integrator) - generators batch 2 moved; 168/179
+
+- Merged s6/generators @ a0635d31, clean (f925159d): 7 more patch owners moved OUT of the
+  build-static.mjs chain into scripts/build/ (git mv, bodies identical, same chain position,
+  tombstones, test-path migrations): ong-pho-original-png-recovery, forge-item-assets,
+  campaign-mobile-atlas, battle-enemy-cell-cleanup, loading-lossless, campaign-farm-attack-specs,
+  dinh-loi-mobile-atlas. Type moved-to-build-module.
+- Gate: dist 3397 sha256 byte-identical to main; guardrails x2 38/38; npm test 19 = 18 baseline +
+  loading-lossless EPERM host flake; mojibake 0 new vs pre-merge (dist identical to main).
+- **docs/s6-folded-list.md: 168 rows (154 removals + 2 hybrids + 12 moved modules).**
+- Remaining: 11 chain imports = 9 to fold + 2 hybrids. Do not merge generators tail beyond a0635d31
+  without a separate instruction.
