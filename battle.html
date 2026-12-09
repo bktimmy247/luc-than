@@ -1743,7 +1743,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
               <button type="button" data-ref-nav="daily"><img src="assets/ui/menu-v3233/icons/daily.png" alt=""><span>Lịch Luyện</span></button>
               <button type="button" data-ref-nav="campaign" aria-current="page"><img src="assets/ui/menu-v3233/icons/story.png" alt=""><span>Chinh chiến</span></button>
             </nav>
-            <button class="reference-battle-skip" id="embeddedSkipButton" type="button" aria-label="Tua nhanh trận đấu">›|</button>
+            <button class="reference-battle-skip" id="embeddedSkipButton" type="button" aria-label="Bỏ qua chiến đấu">›|</button>
           </div>
         </div>
 
@@ -5045,7 +5045,7 @@ async function performSplusAction(actor, action, target) {
   }
   state.locked=true;
   let __hvSplusAssets;
-  try{__hvSplusAssets=await __hvBattleAssets.prepare(actor,action,target,battleId);}
+  try{__hvSplusAssets=await __hvSkipVisualAssets(()=>__hvBattleAssets.prepare(actor,action,target,battleId),battleId);}
   catch(error){__hvBattleAssetError(error,actor,action,target,battleId);return;}
   actor._hvAssetLease=__hvSplusAssets;
   try{
@@ -5394,11 +5394,7 @@ function drawSplusToken(context, unit, time) {
     }, 0);
   }
 
-  function waitRealTime(milliseconds, battleId = state.battleId) {
-    return new Promise((resolve) => {
-      setTimeout(() => resolve(battleId === state.battleId), Math.max(0, milliseconds));
-    });
-  }
+  function waitRealTime(milliseconds, battleId = state.battleId) { return __hvSkipWait(Math.max(0, milliseconds),battleId); }
 
   async function waitForDefeatExit(battleId = state.battleId) {
     const remaining = remainingDefeatTime();
@@ -5407,6 +5403,8 @@ function drawSplusToken(context, unit, time) {
 
   function resetBattleState(mode = "intro") {
     state.battleId += 1;
+    __hvFinishSkip();
+    for(const finish of [...__hvSkipWaiters])finish();
     state.mode = mode;
     state.ultimateFocus = null;
     state.round = 0;
@@ -5599,19 +5597,77 @@ function drawSplusToken(context, unit, time) {
     unit.stateDuration = motionDuration(duration);
   }
 
-  function sleep(milliseconds, battleId = state.battleId) {
-    return new Promise((resolve) => {
-      setTimeout(() => resolve(battleId === state.battleId), motionDuration(milliseconds));
-    });
+  /* HV_BATTLE_INSTANT_SKIP_V1 */
+// Presentation waits only. The existing turn/action/settlement owners still run.
+const __hvSkipWaiters = new Set();
+let __hvSkipSound = null, __hvSkipYieldCount = 0, __hvSkipLeaseSequence = 0;
+function __hvIsSkipping() { return state.mode === 'battle' && state.instantSkip === state.battleId; }
+function __hvSkipWait(ms, battleId) {
+  const active = () => battleId === state.battleId;
+  if (__hvIsSkipping()) {
+    if (++__hvSkipYieldCount % 32) return Promise.resolve(active());
+    return new Promise(resolve => setTimeout(() => resolve(active()), 0));
   }
-  function sleepVisualMilliseconds(milliseconds, battleId = state.battleId) {
-    return new Promise((resolve) => {
-      setTimeout(() => resolve(battleId === state.battleId), Math.max(0, Number(milliseconds) || 0));
-    });
-  }
+  return new Promise(resolve => {
+    let timer;
+    const finish = () => { clearTimeout(timer); __hvSkipWaiters.delete(finish); resolve(active()); };
+    __hvSkipWaiters.add(finish);
+    timer = setTimeout(finish, Math.max(0, ms));
+  });
+}
+function __hvSkipVisualAssets(prepare, battleId) {
+  const empty = () => {
+    const controller=new AbortController();
+    return {taskId:`skip:${battleId}:${++__hvSkipLeaseSequence}`,signal:controller.signal,
+      active:()=>!controller.signal.aborted&&state.battleId===battleId&&state.mode==='battle',
+      release(){controller.abort();}};
+  };
+  if (__hvIsSkipping()) return Promise.resolve(empty());
+  return new Promise((resolve,reject) => {
+    let done = false;
+    const skip = () => { if(done)return;done=true;__hvSkipWaiters.delete(skip);if(battleId!==state.battleId){reject(Object.assign(new Error("Battle changed"),{name:"AbortError"}));return;}resolve(empty()); };
+    __hvSkipWaiters.add(skip);
+    let pending;
+    try{pending=prepare();}catch(error){__hvSkipWaiters.delete(skip);reject(error);return;}
+    Promise.resolve(pending).then(lease => {
+      __hvSkipWaiters.delete(skip);
+      if(done){lease?.release?.();return;}
+      done=true;resolve(lease);
+    },error=>{__hvSkipWaiters.delete(skip);if(!done){done=true;reject(error);}});
+  });
+}
+function __hvFinishSkip() {
+  state.instantSkip = null;
+  if(__hvSkipSound!==null){state.sound=__hvSkipSound;__hvSkipSound=null;}
+  document.body.classList.remove('hv-skipping-battle');
+  const button=document.getElementById('embeddedSkipButton');
+  if(button){button.disabled=false;button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Bỏ qua chiến đấu');button.title='Bỏ qua chiến đấu';}
+  document.getElementById('hvSkipProgress')?.remove();
+}
+function __hvRequestBattleSkip() {
+  if(state.mode!=='battle'||__hvIsSkipping())return false;
+  state.instantSkip=state.battleId;state.skipAnimations=true;state.auto=true;
+  __hvSkipSound=state.sound;state.sound=false;
+  window.HonVietSfx?.stopCombat?.();
+  if(typeof __hvCombatVoiceBus==='function')__hvCombatVoiceBus()?.stopCombat?.();
+  document.body.classList.add('hv-skipping-battle');
+  const button=document.getElementById('embeddedSkipButton');
+  if(button){button.disabled=true;button.setAttribute('aria-pressed','true');}
+  const progress=document.createElement('div');progress.id='hvSkipProgress';progress.setAttribute('role','status');progress.textContent='Đang tính kết quả…';
+  progress.style.cssText='position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:#102523;color:#f4dfaa;font:600 18px system-ui;';
+  document.body.append(progress);
+  for(const finish of [...__hvSkipWaiters])finish();
+  // A paused manual turn has no pending scheduler continuation to wake.
+  const actor=getUnit(state.currentId);
+  if(!state.locked&&actor?.hp>0){state.locked=true;void __hvRunAiTurn(actor,state.battleId);}
+  return true;
+}
+
+  function sleep(milliseconds, battleId = state.battleId) { return __hvSkipWait(motionDuration(milliseconds),battleId); }
+  function sleepVisualMilliseconds(milliseconds, battleId = state.battleId) { return __hvSkipWait(Math.max(0, Number(milliseconds) || 0),battleId); }
 
   function tweenUnit(unit, toX, toY, milliseconds, battleId) {
-    if (REDUCED_MOTION) {
+    if (REDUCED_MOTION || __hvIsSkipping()) {
       unit.x = toX;
       unit.y = toY;
       return Promise.resolve(battleId === state.battleId);
@@ -5623,7 +5679,7 @@ function drawSplusToken(context, unit, time) {
     return new Promise((resolve) => {
       function step(now) {
         if (battleId !== state.battleId) return resolve(false);
-        const progress = Core.clamp((now - started) / duration, 0, 1);
+        const progress = __hvIsSkipping() ? 1 : Core.clamp((now - started) / duration, 0, 1);
         const eased = progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
         unit.x = fromX + (toX - fromX) * eased;
         unit.y = fromY + (toY - fromY) * eased;
@@ -5666,6 +5722,7 @@ function drawSplusToken(context, unit, time) {
   // AUTHORED_COMBAT_AUDIO_SYNC_V1
   const __hvAuthoredAudioCueEvents=[];
   function __hvScheduleAuthoredSfx(actor,action,cuePerformanceMs,cue,actionId,signal=null,sampleCue='onset',eventOverride=null){
+    if(__hvIsSkipping())return Promise.resolve(false);
     const event=eventOverride||(action==='ultimate'?'ultimate':action==='skill'?'skill':'basic');
     const item={actionId:actionId||null,actorId:actor?.id||null,sourceId:actor?.sourceId||actor?.sourceHeroId||actor?.id||null,action,event,cue,sampleCue,cuePerformanceMs,requestedPerformanceMs:performance.now()};
     __hvAuthoredAudioCueEvents.push(item);
@@ -7963,6 +8020,7 @@ async function waitLinhDongMarker(info,markerType,battleId){
   const timeline=LINH_DONG_TIMELINE[info.action];
   const targetMs=markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
   while(state.battleId===battleId){
+    if(__hvIsSkipping()){info.clock.advance(targetMs);return true;}
     const wall=Math.max(0,performance.now()-info.startedAt);
     const elapsed=info.clock.advance(vfxClockAge(info.phase,wall));
     const remaining=vfxClockWall(info.phase,targetMs)-wall;
@@ -8165,6 +8223,7 @@ async function waitBachDienMarker(info,markerType,battleId){
   const timeline=BACH_DIEN_TIMELINE[info.action];
   const targetMs=markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
   while(state.battleId===battleId){
+    if(__hvIsSkipping()){info.clock.advance(targetMs);return true;}
     const elapsed=info.clock.advance(performance.now()-info.startedAt);
     const remaining=targetMs-elapsed;
     if(remaining<=0){info.clock.advance(targetMs);return true;}
@@ -8786,11 +8845,11 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     state.locked = true;
     let __hvActionAssets,__hvLegacyActionAssets;
     try{
-      __hvActionAssets=await __hvBattleAssets.prepare(actor,action,target,battleId);
-      try{__hvLegacyActionAssets=await __hvLegacyAuthored.prepare(actor,action,__hvActionAssets.signal);}
+      __hvActionAssets=await __hvSkipVisualAssets(()=>__hvBattleAssets.prepare(actor,action,target,battleId),battleId);
+      try{__hvLegacyActionAssets=await __hvSkipVisualAssets(()=>__hvLegacyAuthored.prepare(actor,action,__hvActionAssets.signal),battleId);}
       catch(error){__hvActionAssets.release();throw error;}
       if(isThayMoAuthored(actor)){
-        try{await prepareThayMoAuthoredAssets(action,__hvActionAssets.signal);}
+        try{await __hvSkipVisualAssets(()=>prepareThayMoAuthoredAssets(action,__hvActionAssets.signal),battleId);}
         catch(error){__hvActionAssets.release();throw error;}
       }
     }catch(error){__hvBattleAssetError(error,actor,action,target,battleId);return;}
@@ -9361,7 +9420,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     updateActorHud(actor);
     renderSupportCall();
 
-    if (playerControlled) {
+    if (playerControlled && !state.auto) {
       dom.actionPrompt.textContent = `Đến lượt ${actor.name}. Chọn một hành động.`;
       return;
     }
@@ -9778,6 +9837,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
   }
 
   function endBattle(winner, objectiveReason=null) {
+    __hvFinishSkip();
     const core = window.__HV_COMBAT_DOMAIN_V1;
     const modules = window.__HV_COMBAT_MODULES_V1;
     const sessionOptions = __hvCombatSessionOptions3qAdapter();
@@ -11513,6 +11573,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   }
   window.addEventListener("pagehide",()=>{if(__hvBattleBgCanvas){__hvBattleBgCanvas.width=0;__hvBattleBgCanvas.height=0;}__hvBattleBgCanvas=null;__hvBattleBgContext=null;},{once:true});
   function render(time) {
+    if(__hvIsSkipping()){requestAnimationFrame(render);return;}
     if(__HV_BATTLE_LOW_MEMORY&&time-__hvBattlePaintAt<1000/30){requestAnimationFrame(render);return;}
     __hvBattlePaintAt=time;
     resizeCanvas();
@@ -11620,11 +11681,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   }));
   document.getElementById("embeddedSpeedBadge")?.addEventListener("click",cycleSpeed);
   document.getElementById("embeddedSkipButton")?.addEventListener("click", () => {
-    /* TKT-0088 skip works in iframe and in-page */
-    state.skipAnimations=!state.skipAnimations;
-    const b=document.getElementById("embeddedSkipButton");
-    if(b){b.setAttribute('aria-pressed',String(state.skipAnimations));b.title=state.skipAnimations?'Đang bỏ qua diễn hoạt':'Bỏ qua diễn hoạt';}
-    addLog(state.skipAnimations?"Đã bỏ qua diễn hoạt; logic trận vẫn tiếp tục.":"Đã bật lại diễn hoạt trận đấu.");
+    __hvRequestBattleSkip();
   });
   dom.exitBattleButton?.addEventListener("click", () => {
     splusReset();

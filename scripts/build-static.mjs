@@ -613,8 +613,9 @@ installLegacySkillMap(root);
 // (isVersionedBasic(actor,action) predicate + all call sites carry the current action).
 // Restore versioned Basic action dispatch after authored runtime owners.
 
-const { installBattleInstantSkip } = await import('./battle-instant-skip-v1.mjs');
-installBattleInstantSkip(root);
+// S6-core-chain-K1 batch 5: battle-instant-skip-v1 folded into source battle.html
+// (src/runtime/battle-instant-skip.js embedded before sleep(); sleep/sleepVisual/waitRealTime +
+// tween + B12 marker clocks + asset prepares short-circuit; skip button + render/endBattle guards).
 
 // Kỷ Vân joins the final production owners, including skip and mixed status settlement.
 const { installKyVan } = await import('./ky-van-runtime-v1.mjs');

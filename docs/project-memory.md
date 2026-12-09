@@ -2547,3 +2547,31 @@ KEEP-IN-CHAIN (asset generator): `battle-persistent-pages-v1` (writes dist/battl
 **Next K1 order:** 611 instant-skip -> then roster unblock (campaign-scene host) ->
 627 authored-speed -> 629 legacy-fixed-vfx -> 653 summon-showcase -> 673 hit-feedback ->
 676 ios-atlas-budget. Progress: **100/179 TRUE**.
+
+## S6 core chain pass 14 (2026-12-09, K1 battle-core batch 5)
+
+Branch `s6/k1-battle-core`. Folded into SOURCE `battle.html`:
+- **battle-instant-skip-v1**: `src/runtime/battle-instant-skip.js` embedded before `sleep()`;
+  sleep/sleepVisualMilliseconds/waitRealTime + tweenUnit + B12/Linh marker clocks + the three
+  asset prepares short-circuit through `__hvSkipWait`/`__hvSkipVisualAssets`; embeddedSkipButton
+  routes to `__hvRequestBattleSkip()`, endBattle/render/`__hvScheduleAuthoredSfx` guards,
+  `aria-label="Bỏ qua chiến đấu"`.
+
+Gate: dist BYTE-IDENTICAL 3397/3397; guardrails 38/38 twice (alone); `node --test` 19 fails =
+14 exact baseline names + 4 Dinh Loi names (baseline text is mojibake `nh l i`) + loading-lossless
+Windows EPERM flake, 0 NEW.
+
+Test migration (intent preserved): `tests/wave-l-ux.test.mjs` L88 asserted the `TKT-0088 skip works`
+source marker, which the fold replaces; it now asserts the folded shape (embeddedSkipButton ->
+`__hvRequestBattleSkip()` + `__hvIsSkipping()`), matching what dist already shipped.
+
+**K1 state:** battle-side folding is DONE for non-roster owners. Remaining K1, all blocked:
+- `battle-persistent-pages-v1` KEEP-IN-CHAIN (asset generator: dist/battle-persistent-packs.json +
+  generated atlas pages).
+- `authored-battle-speed-v1` + `legacy-fixed-vfx-v1`: anchors ky-van performAction text -> fold
+  only after roster heroes (campaign-scene host prerequisite).
+- `summon-showcase-assets-v1` (asset generator), `battle-hit-feedback-v1` (runs after roster),
+  `ios-atlas-budget-v1` (anchors persistent-pages budget literal).
+
+Progress: **101/179 TRUE**. ky-van battle anchors remain unblocked; host still needs the
+campaign-scene embed relocation.
