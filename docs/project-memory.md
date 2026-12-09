@@ -2450,3 +2450,26 @@ When a fold removes/reshapes source regions that tests read: (a) identify each f
   authored-speed/TIMING/performAction — fold it within the battle-core sequence, not after the roster.
 - **TRUE count stays 90/179** (import-removal + hybrids). Next pass: start the K1 battle-core cluster
   fold sequence (take build lock per heavy job). Roster heroes remain KEEP-IN-CHAIN until then.
+## S6 core chain pass 21 (2026-12-09, integrator) - P2 + P1 fold packages MERGED; TRUE count 115/179
+
+- Integrator merged both finished parallel fold packages into s6/core-chain, each verified before push:
+  - s6/p2-seals-auth (c8c997ff, 15 folds: seals a-d, tower-battle, hub-back, train-3d, challenge-3d,
+    overlay-safari-hotfix, net-auth, login-gate-modal-topmost, profile, bach-bao-ruong, economy-balance,
+    legacy-skill-map). login-gate-v1 stays in chain. Merge cd6ac815. Official TRUE 105/179.
+  - s6/p1-index-screens (488c7411, 10 folds: tkt-0037 bag, 0038 mail, 0039 jobs, 0040 guild,
+    0041 friends, 0042 chat, 0043 clan, 0044 vault, 0046 tower, 0047 expedition). Merge 2a87dd8c.
+    Official TRUE 115/179.
+- Both merges: later branch survived unchanged, no hand edits; merge-base 77926b4b.
+- FULL GATE per merge (all PASS):
+  - npm run build -> dist 3397 files, sha256 BYTE-IDENTICAL to C:\lt\s6-main-wt\dist (main 26c4deaf).
+  - guardrails x2 -> 38/38; one known golden.structure flake on first P1 run (battle.phase text
+    timing), clean on rerun.
+  - full npm test -> 19 failing names, subset of the 19 baseline in C:\lt\pr487-vs-main-fails.txt.
+    Only non-baseline name: loading-lossless "build preserves dimensions and all visible RGBA pixels"
+    - EPERM in rmSync of a temp dir on this Windows host; reproduced IDENTICALLY in C:\lt\s6-main-wt
+    (ground truth), so 0 new vs main. Vietnamese titles compared by ASCII-normalised suffix.
+  - mojibake raw-byte scan of dist: counts identical to main dist (pre-existing, 0 new).
+- TRUE count method: patch `await import(...)` lines removed from scripts/build-static.mjs vs
+  origin/main; 61 already folded on main + removed. b5f97dac removed 29 -> 90 (cross-check OK).
+  cd6ac815 removed 44 -> 105. 2a87dd8c removed 54 -> 115. Formula: 61 + 54 = 115/179.
+- No fold rejected; both packages verified clean. dist stays byte-identical to main.
