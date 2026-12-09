@@ -179,6 +179,9 @@ test('the actual procedural skeleton matches stature and ground after any author
       state: { currentId: null, mode: 'battle', ultimateFocus: null }, Core: { clamp: (v, lo, hi) => Math.min(hi, Math.max(lo, v)) },
       isOngPho: () => false, isLucAnh: () => false, isLinhDong: () => false, isBachDien: () => false, isDinhLoi: () => false, isThayMoAuthored: () => false, isThayMoHitQa: () => false, drawOngPhoGifHero: () => false,
       drawDinhLoiHero: () => false, drawLucAnhHero: () => false, drawLinhDongHero: () => false, drawBachDienHero: () => false,
+      // Post K1 fold (673): source drawUnit paints the shared foot shadow before hero dispatch.
+      // Stub it to a no-op; the sole/skull geometry assertions are unchanged.
+      drawBattleFootShadow() {},
       drawThayMoAuthoredHero: () => false, drawThayMoIdleQa: () => false, drawWeapon() {}, drawUnitHud() {} };
     vm.createContext(sandbox); vm.runInContext(patched, sandbox);
     const { context, metrics } = vectorPainter();

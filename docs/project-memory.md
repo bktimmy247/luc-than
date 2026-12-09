@@ -2575,3 +2575,30 @@ source marker, which the fold replaces; it now asserts the folded shape (embedde
 
 Progress: **101/179 TRUE**. ky-van battle anchors remain unblocked; host still needs the
 campaign-scene embed relocation.
+
+## S6 core chain pass 15 (2026-12-09, K1 battle-core batch 6)
+
+Branch `s6/k1-battle-core`. Folded into SOURCE `battle.html`:
+- **authored-battle-speed-v1**: authored clock `rate` scaled by `state.speed` for the Luc Anh /
+  Dinh Loi / Thay Mo clip playback paths.
+- **battle-hit-feedback-v1 + action-damage-total-v1** (same installer): both runtimes
+  (`src/runtime/battle-hit-feedback.js`, `action-damage-total.js`) embedded; single foot-shadow
+  owner (`drawBattleFootShadow` before hero dispatch), `addFloater` -> `addBattleHitFloater`,
+  `updateBattleHitFloater` reflow, S+ recovery `begin/finishActionDamageTotal` hooks.
+  Their head `<style id="action-damage-total-style">` stays a fragment
+  (`src/ui/folded/battle-hit-feedback-v1-head.html`) installed with `installFoldedFragment
+  at:'head'` at this chain position, because later head appenders must still land after it.
+
+Gate: dist BYTE-IDENTICAL 3397/3397; guardrails 38/38 twice (alone); `node --test` 19 fails =
+14 exact baseline + 4 Dinh Loi names (baseline text is mojibake `nh l i`) + loading-lossless
+Windows EPERM flake, 0 NEW.
+
+Test migrations (intent preserved): `generated-hero-stature.test.mjs` stubs the folded
+`drawBattleFootShadow` no-op in its sandbox; `battle-hit-feedback-build.test.mjs` fail-closed check
+now strips the folded marker before renaming the anchor (idempotence guard short-circuits otherwise).
+
+`legacy-fixed-vfx-v1` still FAILS to fold (bach marker anchor absent until roster), KEEP-IN-CHAIN.
+
+Progress: **104/179 TRUE**. Remaining K1: persistent-pages (asset gen), legacy-fixed-vfx (roster),
+summon-showcase (asset gen), ios-atlas (persistent-pages). ky-van battle anchors unblocked; host
+still needs the campaign-scene embed relocation.

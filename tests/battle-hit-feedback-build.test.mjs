@@ -19,6 +19,9 @@ test('shared installer replaces the real legacy floater and shadow owners once; 
     assert.equal(patched.includes('37 * depthScale, 12 * depthScale'),false);
     assert.match(patched,/updateBattleHitFloater\(floater,delta\)/);
     for(const match of patched.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))new vm.Script(match[1]);
-    assert.throws(()=>patchBattleHitFeedback(html.replace('function addFloater','function renamedFloater'),runtime),/owner missing/);
+    // S6-K1: idempotence guard now short-circuits on the folded marker, so the fail-closed
+    // check simulates the pre-fold document (marker stripped + floater anchor renamed).
+    const preFold=html.replace('/* HV_BATTLE_HIT_FEEDBACK_V1 */','').replace('function addFloater','function renamedFloater');
+    assert.throws(()=>patchBattleHitFeedback(preFold,runtime),/owner missing/);
   }finally{rmSync(dir,{recursive:true,force:true});}
 });
