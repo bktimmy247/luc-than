@@ -3986,7 +3986,9 @@ function mixedStatView(unit,combat){
     if(options.screen)context.globalCompositeOperation="screen";
     context.drawImage(image,sx,sy,DINH_LOI_CELL_W,DINH_LOI_CELL_H,-width*.5,-height+(options.baseline??42),width,height);context.restore();return true;
   }
-  function drawDinhLoiHero(context,unit,time){
+  /* CUSTOM_ALPHA_RUNTIME_V1 */
+const CUSTOM_ALPHA={"dinh-loi":{"idle":1.0004422821760284,"run":1.0132138857782755,"hurt":1.004663557628248,"defeated":1.1905263157894737,"attack":1.0263157894736843,"ultimate":1.0397609744886234,"skill1":1.0004422821760284},"linh-dong":{"idle":0.9996398621186396,"run":1.01957286036627,"hit":1.0016706922393959,"fall":0.956723930408141,"attack":1.0020342090937744,"ultimate":0.9885450800751475,"skill1":1.0020342090937744},"luc-anh":{"idle":0.8690610646788646,"run":1.1004958047292144,"hurt":1.1065094430064228,"defeated":1.7456140350877192,"attack":0.9778992936887674,"skill1":1.1441357657550493,"ultimate":1.2303377755037173,"hit":1.1065094430064228,"fall":1.7456140350877192,"basic":0.9778992936887674},"ong-pho":{"idle":0.838456140350877,"attack":0.8318017265385685,"hit":0.8807312398643666,"fall":0.9357769423558895,"skill1":0.8590739142939312,"ultimate":0.8124575003399971},"thay-mo":{"idle":1.0054781221829276,"hit":1.0006440927493558,"basic":1.0103590839410972,"ultimate":1.0045075834549517,"run":0.9848469412012416,"fall-die":1.0167304752689077,"skill1":1.0103590839410972}};
+function drawDinhLoiHero(context,unit,time){
     if(!isDinhLoi(unit))return false;
     let key="idle",loop=true,duration=DINH_LOI_ACTION_MS;
     if(unit.hp<=0){key="defeated";loop=false;duration=DINH_LOI_FALL_MS;}
@@ -3996,7 +3998,7 @@ function mixedStatView(unit,combat){
     else if(unit.state==="ultimate"){key="ultimate";loop=false;}
     const elapsed=key==="idle"?time:((["attack","ultimate"].includes(key)?legacyFixedAge(unit,time):null)??Math.max(0,time-(unit.stateStarted||time)));
     const frame=key==="idle"?dinhLoiFrame(time,true):Math.min(DINH_LOI_FRAMES-1,Math.floor(elapsed/Math.max(1,duration)*DINH_LOI_FRAMES));
-    context.save();context.shadowColor="rgba(217,174,94,.30)";context.shadowBlur=["attack","ultimate"].includes(key)?14:5;
+    context.save();{const f=CUSTOM_ALPHA["dinh-loi"][key];context.translate(0,42);context.scale(f,f);context.translate(0,-42);}context.shadowColor="rgba(217,174,94,.30)";context.shadowBlur=["attack","ultimate"].includes(key)?14:5;
     const drawn=drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES[key],frame,0,0,620,348,{baseline:42});context.restore();return __hvHeroVisibility.finish(context,'dinh-loi',unit,time,drawn,drawDinhLoiHero);
   }
   function beginLegacyFixedVfx(actor,hero,action,lead,sourceDuration){
@@ -4115,7 +4117,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     if(options.flip)context.scale(-1,1);context.globalAlpha=options.alpha??1;if(options.screen)context.globalCompositeOperation="screen";
     context.drawImage(image,sx,sy,cellW,cellH,Math.round(-drawW*.5),Math.round(-drawH+baseline),Math.round(drawW),Math.round(drawH));
     context.restore();return true;}
-function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],rawElapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),elapsed=(unit.hp>0&&["attack","skill1","ultimate"].includes(key)?legacyFixedAge(unit,time):null)??rawElapsed*(unit.hp<=0?(unit.defeatFallPlaybackRate||lucAnhPlaybackRate()):lucAnhPlaybackRate()),frame=lucAnhFrame(key,elapsed,loop);context.save();context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=lucAnhDisplaySize(key),lucAnhBaseline=lucAnhDisplayBaseline(key);const drawn=drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return __hvHeroVisibility.finish(context,'luc-anh',unit,time,drawn,drawLucAnhHero);}
+function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],rawElapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),elapsed=(unit.hp>0&&["attack","skill1","ultimate"].includes(key)?legacyFixedAge(unit,time):null)??rawElapsed*(unit.hp<=0?(unit.defeatFallPlaybackRate||lucAnhPlaybackRate()):lucAnhPlaybackRate()),frame=lucAnhFrame(key,elapsed,loop);context.save();{const f=CUSTOM_ALPHA["luc-anh"][key],b=lucAnhDisplayBaseline(key);context.translate(0,b);context.scale(f,f);context.translate(0,-b);}context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=lucAnhDisplaySize(key),lucAnhBaseline=lucAnhDisplayBaseline(key);const drawn=drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return __hvHeroVisibility.finish(context,'luc-anh',unit,time,drawn,drawLucAnhHero);}
   function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),duration:Math.max(1,duration)});}
   function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0)return true;if(elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
     if(key==="basicProjectile"&&target){const from=lucAnhAnchor(actor,"castAnchor"),to=lucAnhAnchor(target,"hitAnchor"),x=from.x+(to.x-from.x)*p,y=from.y+(to.y-from.y)*p,sc=LUC_ANH_SPATIAL.vfxScale.basicProjectile;drawLucAnhAtlas(context,key,frame,x,y,300*sc,206*sc,{baseline:103,flip:actor.team===TEAM_ENEMY,alpha:.98});}
@@ -8127,7 +8129,7 @@ function drawLinhDongHero(context,unit,time){
   const actionClock=unit._linhDongAction?.clock;
   const elapsed=actionClock&&['attack','ultimate'].includes(key)?actionClock.elapsedMs():key==='idle'?time:Math.max(0,time-(unit.stateStarted||time));
   const frame=linhDongFrame(key,elapsed,loop);
-  context.save();context.shadowColor='rgba(120,150,210,.32)';context.shadowBlur=['attack','ultimate'].includes(key)?14:5;
+  context.save();{const f=CUSTOM_ALPHA['linh-dong'][key];context.translate(0,64);context.scale(f,f);context.translate(0,-64);}context.shadowColor='rgba(120,150,210,.32)';context.shadowBlur=['attack','ultimate'].includes(key)?14:5;
   const drawn=drawLinhDongAtlas(context,key,frame,0,0,477,440,{baseline:64,flip:unit.team===TEAM_ENEMY}) || (key!=='idle' && drawLinhDongAtlas(context,'idle',linhDongFrame('idle',time,true),0,0,477,440,{baseline:64,flip:unit.team===TEAM_ENEMY}));context.restore();return __hvHeroVisibility.finish(context,'linh-dong',unit,time,drawn,drawLinhDongHero,true);
 }
 let linhDongFx=null;
@@ -10538,6 +10540,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     const defeated = unit.hp <= 0;
     const drawWidth = 620; const drawHeight = drawWidth * (270 / 480);
     context.save();
+    {const k=defeated?"fall":hurt?"hit":skill1?"skill1":ultimate?"ultimate":attacking?"attack":"idle",f=CUSTOM_ALPHA["ong-pho"][k];context.translate(0,42);context.scale(f,f);context.translate(0,-42);}
     context.shadowColor = "rgba(246,203,112,.28)";
     context.shadowBlur = (attacking || skill1 || ultimate) ? 12 : 5;
     if (defeated) {
@@ -10696,7 +10699,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
   function finishThayMoAuthoredAction(actor){
     if(actor)delete actor._thayMoAuthoredAction;
   }
-  function drawThayMoAuthoredCell(context,image,frame,cols,strideW,strideH,pad,cellW,cellH,drawH=348){
+  function drawThayMoAuthoredCell(context,image,frame,cols,strideW,strideH,pad,cellW,cellH,drawH=348,key="idle"){
     if(!image?.complete||image.naturalWidth<2)return false;
     frame=Math.max(0,Math.floor(frame)||0);
     const sx=(frame%cols)*strideW+pad,sy=Math.floor(frame/cols)*strideH+pad;
@@ -10718,8 +10721,9 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
         }
       }
     }catch(_){cell=null;}
+    const f=CUSTOM_ALPHA["thay-mo"][key];context.save();context.translate(0,28);context.scale(f,f);context.translate(0,-28);
     if(cell)context.drawImage(cell,-drawW*.5,-drawH+28,drawW,drawH);
-    else context.drawImage(image,sx,sy,cellW,cellH,-drawW*.5,-drawH+28,drawW,drawH);
+    else context.drawImage(image,sx,sy,cellW,cellH,-drawW*.5,-drawH+28,drawW,drawH);context.restore();
     return true;
   }
   function drawThayMoAuthoredHero(context,unit,time){
@@ -10730,13 +10734,13 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       const elapsed=Math.max(0,time-(dead?unit.defeatedAt:unit.stateStarted));
       const duration=dead?(unit.defeatFallDuration||4000):4000;
       const frame=dead?Math.min(17,Math.floor(elapsed/duration*18)):Math.floor(elapsed/(4000/18))%18;
-      return drawThayMoAuthoredCell(context,image,frame,6,480,440,0,480,440);
+      return drawThayMoAuthoredCell(context,image,frame,6,480,440,0,480,440,348,dead?"fall-die":"run");
     }
     context.save();context.shadowColor="rgba(239,190,90,.20)";context.shadowBlur=4;
     if(unit.state==="hurt"&&THAY_MO_HIT_IMAGE()?.complete&&THAY_MO_HIT_IMAGE().naturalWidth>1){
       const e=Math.max(0,time-(unit.stateStarted||time));
       const frame=Math.min(THAY_MO_HIT_FRAMES-1,Math.floor(e/THAY_MO_HIT_FRAME_MS));
-      drawThayMoAuthoredCell(context,THAY_MO_HIT_IMAGE(),frame,THAY_MO_HIT_COLS,THAY_MO_HIT_STRIDE_W,THAY_MO_HIT_STRIDE_H,THAY_MO_HIT_PAD,THAY_MO_HIT_CELL_W,THAY_MO_HIT_CELL_H);
+      drawThayMoAuthoredCell(context,THAY_MO_HIT_IMAGE(),frame,THAY_MO_HIT_COLS,THAY_MO_HIT_STRIDE_W,THAY_MO_HIT_STRIDE_H,THAY_MO_HIT_PAD,THAY_MO_HIT_CELL_W,THAY_MO_HIT_CELL_H,348,"hit");
       context.restore();return true;
     }
     const item=unit._thayMoAuthoredAction;
@@ -10745,19 +10749,19 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       if(item.visualAction==="ultimate"&&e>=THAY_MO_ULTIMATE_IDLE_MS&&e<THAY_MO_ULTIMATE_IDLE_MS+THAY_MO_ULTIMATE_CAST_MS){
         const ce=e-THAY_MO_ULTIMATE_IDLE_MS;
         const frame=Math.min(THAY_MO_ULTIMATE_CAST_FRAMES-1,Math.floor(ce/THAY_MO_ULTIMATE_CAST_FRAME_MS));
-        const ok=drawThayMoAuthoredCell(context,THAY_MO_ULTIMATE_CAST_IMAGE(),frame,THAY_MO_ULTIMATE_CAST_COLS,THAY_MO_ULTIMATE_CAST_STRIDE_W,THAY_MO_ULTIMATE_CAST_STRIDE_H,THAY_MO_ULTIMATE_CAST_PAD,THAY_MO_ULTIMATE_CAST_CELL_W,THAY_MO_ULTIMATE_CAST_CELL_H);
+        const ok=drawThayMoAuthoredCell(context,THAY_MO_ULTIMATE_CAST_IMAGE(),frame,THAY_MO_ULTIMATE_CAST_COLS,THAY_MO_ULTIMATE_CAST_STRIDE_W,THAY_MO_ULTIMATE_CAST_STRIDE_H,THAY_MO_ULTIMATE_CAST_PAD,THAY_MO_ULTIMATE_CAST_CELL_W,THAY_MO_ULTIMATE_CAST_CELL_H,348,"ultimate");
         context.restore();if(ok)return true;context.save();
       }else if(item.visualAction==="skill1"&&e>=THAY_MO_SKILL1_COMBO_CAST_START_MS&&e<THAY_MO_SKILL1_COMBO_CAST_END_MS){
         const ce=e-THAY_MO_SKILL1_COMBO_CAST_START_MS;
         const frame=Math.min(THAY_MO_SKILL1_CAST_FRAMES-1,Math.floor(ce/THAY_MO_SKILL1_CAST_FRAME_MS));
-        const ok=drawThayMoAuthoredCell(context,THAY_MO_SKILL1_CAST_IMAGE(),frame,THAY_MO_SKILL1_CAST_COLS,THAY_MO_SKILL1_CAST_STRIDE_W,THAY_MO_SKILL1_CAST_STRIDE_H,THAY_MO_SKILL1_CAST_PAD,THAY_MO_SKILL1_CAST_CELL_W,THAY_MO_SKILL1_CAST_CELL_H);
+        const ok=drawThayMoAuthoredCell(context,THAY_MO_SKILL1_CAST_IMAGE(),frame,THAY_MO_SKILL1_CAST_COLS,THAY_MO_SKILL1_CAST_STRIDE_W,THAY_MO_SKILL1_CAST_STRIDE_H,THAY_MO_SKILL1_CAST_PAD,THAY_MO_SKILL1_CAST_CELL_W,THAY_MO_SKILL1_CAST_CELL_H,348,"basic");
         context.restore();if(ok)return true;context.save();
       }
     }
     battleLegacyImage('assets/owner-refresh-20261018/thay-fall-die.webp');
     const idle=THAY_MO_IDLE_IMAGE();
     const frame=thayMoIdleFrameAt(time);
-    const ok=drawThayMoAuthoredCell(context,idle,frame,THAY_MO_IDLE_COLS,THAY_MO_IDLE_STRIDE_W,THAY_MO_IDLE_STRIDE_H,THAY_MO_IDLE_PAD,THAY_MO_IDLE_CELL_W,THAY_MO_IDLE_CELL_H);
+    const ok=drawThayMoAuthoredCell(context,idle,frame,THAY_MO_IDLE_COLS,THAY_MO_IDLE_STRIDE_W,THAY_MO_IDLE_STRIDE_H,THAY_MO_IDLE_PAD,THAY_MO_IDLE_CELL_W,THAY_MO_IDLE_CELL_H,348,"idle");
     context.restore();return ok;
   }
   function drawThayMoAuthoredSkill1Fx(context,actor,item,e){
