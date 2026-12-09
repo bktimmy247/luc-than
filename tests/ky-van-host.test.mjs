@@ -6,9 +6,17 @@ import {patchKyVanHost} from '../scripts/ky-van-runtime-v1.mjs';
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const meta=JSON.parse(read('assets/characters/ky-van/runtime-meta.json'));
 const scene=read('src/ui/campaign-scene.js');
+// S6-roster: ky-van-runtime-v1.mjs is folded. The host game logic now ships in source
+// index.html, the scene assigns in the afk-chest body fragment and the </head> style in
+// the chain-position fragment. The owner still runs on the pre-fold input (index plus the
+// authored campaign scene); keep that contract exercised on a pre-fold host rebuilt from
+// the shipped artifacts.
+const foldedScene=read('src/ui/folded/afk-chest-runtime-v1-body.html');
+const foldedHead=read('src/ui/folded/ky-van-detail-layout-head.html');
 const patched=()=>patchKyVanHost(read('index.html')+'\n'+scene,meta,read('src/ui/ky-van-detail.js'));
+const shippedHost=()=>read('index.html')+'\n'+foldedHead;
 test('campaign registration plays all supplied idle frames through the existing page clock',()=>{
- const output=patched(),ctx=vm.createContext({spriteSpecs:{},preparationIdlePacks:{},runSpecs:{},farmAttackSpecs:{},reducedMotion:{matches:false},campaignActorArtId:id=>id});
+ const output=shippedHost()+'\n'+foldedScene,ctx=vm.createContext({spriteSpecs:{},preparationIdlePacks:{},runSpecs:{},farmAttackSpecs:{},reducedMotion:{matches:false},campaignActorArtId:id=>id});
  for(const statement of output.match(/^Object.assign\((?:spriteSpecs|preparationIdlePacks|runSpecs|farmAttackSpecs),\{ky_van:.*$/gm)||[])vm.runInContext(statement,ctx);
  for(const name of ['frameAt','preparationSpriteFor'])vm.runInContext(scene.match(new RegExp('function '+name+'\\([^]*?\\n}'))[0],ctx);
  let time=0;
@@ -24,7 +32,7 @@ test('campaign registration plays all supplied idle frames through the existing 
  assert.equal(ctx.preparationSpriteFor({id:'not-in-roster'},0).spec,undefined);
 });
 test('detail selects its canvas and bounds the portrait in the actual relocated hall',()=>{
- const output=patched();assert.match(output,/id==='ky_van'\?'<canvas id="kyVanDetailIdle"/);
+ const output=shippedHost();assert.match(output,/id==='ky_van'\?'<canvas id="kyVanDetailIdle"/);
  assert.match(output,/if\(id==='ky_van'\)\{startKyVanDetailIdle\(\);\}/);
  assert.match(output,/#hdBody \.hstage\[data-hero-id="ky_van"\]>\.hsava\{display:none!important;/);
  assert.match(output,/#kyVanDetailIdle\{[^}]*width:260px!important;height:402px!important;max-width:100%/);

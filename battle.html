@@ -4754,6 +4754,7 @@ let splusPresentation = null;
 let splusSkillUI=null;
 let splusRuntimeDisabled=false;
 function splusReset(){
+  cancelKyVanActions();
   for(const info of coNuongActive)info.abort.abort();coNuongActive.clear();
   coNuongImpacts.length=0;coNuongMotion.clear();
   try{splusSkillUI?.destroy();}catch(error){console.warn('S+ optional UI cleanup skipped; battle continues.',error);}
@@ -4787,7 +4788,7 @@ function splusSkillBar(){
   if(!strip){strip=document.createElement('div');strip.id='splus-battle-skills';strip.className='splus-skill-strip';host.prepend(strip);}
   if(actor&&strip.dataset.actorId!==actor.id){
     strip.dataset.actorId=actor.id;
-    const slots=typeof isLinhDong==='function'&&isLinhDong(actor)?['passive','ultimate']:['passive','skill','ultimate'];
+    const slots=isKyVan(actor)||typeof isLinhDong==='function'&&isLinhDong(actor)?['passive','ultimate']:['passive','skill','ultimate'];
     strip.replaceChildren(...slots.map(slot=>splusSkillUI.button(actor.sourceId,slot,splusSkillOptions(actor))).filter(Boolean));
   }
   splusSkillUI.refresh();return true;
@@ -4830,11 +4831,14 @@ function splusCombat() {
 }
 function splusHeroConfig(raw, index) {
   if(raw&&/^(?:co_nuong|co-nuong)$/i.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_co_nuong'};
+  if(raw&&/^(?:ky_van|ky-van)$/i.test(raw.sourceId||raw.id||''))raw={...raw,sourceId:'hero_splus_ky_van'};
   const h=normalizeConfiguredHero(raw,index),kit=globalThis.SPLUS42.catalog.find(c=>c.id===h.sourceId);
   if(!kit)return h;
   return {...h,name:kit.name,title:kit.elementName,initial:String(kit.number),archetype:kit.role,roleClass:kit.role,kitVersion:'splus42-v2',skillKit:null,passive:kit.passive.description,passiveIds:[kit.passive.id],basicId:kit.actions.basic.id,basicName:kit.actions.basic.name,basicDetail:kit.actions.basic.description,basicKind:'damage',skillName:kit.actions.skill.name,skillDetail:kit.actions.skill.description,skillKind:['healer','support'].includes(kit.role)?'heal':'damage',ultimateId:kit.actions.ultimate.id,ultimateName:kit.actions.ultimate.name,ultimateDetail:kit.actions.ultimate.description,ultimateKind:'aoe',visualId:kit.id,visualSource:kit.key==='linh_dong'?'linh-dong-authored':kit.key==='bach_dien'?'bach-dien-authored':kit.key==='co_nuong'?'co-nuong-authored':'splus-pending-art'};
 }
 function splusEvent(event) {
+  if(event.type==='damage'){const u=getUnit(event.targetId);if(isKyVan(u)&&u.hp>0){setUnitState(u,'hurt',KY_VAN_META.clips.hit.durationMs);kyVanImage('hit');}}
+  if(event.type==='death'){const u=getUnit(event.targetId);if(isKyVan(u))kyVanImage('fall-die');}
   // Persistent parasite art is derived from the combat HUD status, never a timed burst.
   const t=getUnit(event.targetId),a=getUnit(event.sourceId);
   if(t&&event.type==='damage'&&!event.legacyImpact){splusFloater(t,event.amount,false,event.critical);t.hpTween=null;const rec=intelUnit(t);if(rec)rec.damageTaken+=event.amount;const ar=intelUnit(a);if(ar)ar.damage+=event.amount;if(typeof isLinhDong==='function'&&isLinhDong(t)&&t.hp>0&&typeof linhDongActionMs==='function'){const hurtMs=linhDongActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}else if(typeof isBachDien==='function'&&isBachDien(t)&&t.hp>0&&typeof bachDienActionMs==='function'){const hurtMs=bachDienActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}}
@@ -5059,6 +5063,135 @@ async function performCoNuongAction(actor,action,target,e,battleId){
     void advanceTurn();
   }finally{info.abort.abort();coNuongActive.delete(info);if(coNuongMotion.get(actor.id)?.start===info.start)coNuongMotion.delete(actor.id);}
 }
+/* HV_KY_VAN_V1 */
+const KY_VAN_META={"schema":"ky-van-authored/v1","sourceCharacter":"kiemthe-green-screen-assets-v2.5.zip","sourceVfx":"SKILLPACK.zip / kunlun / kl_10_klzd_c,d","pending":[],"clips":{"basic":{"file":"basic.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"ultimate":{"file":"ultimate.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"bolt":{"file":"bolt.webp","cols":5,"frames":15,"cellW":260,"cellH":628,"durationMs":900,"ms":60,"blendMode":"screen","strike":{"contactFrame":5,"anchorX":130,"anchorY":540}},"impact":{"file":"impact.webp","cols":5,"frames":10,"cellW":128,"cellH":132,"durationMs":600,"ms":60,"blendMode":"screen"},"standing":{"file":"standing.webp","cols":1,"frames":1,"cellW":480,"cellH":440,"durationMs":1,"ms":1,"blendMode":"source-over"},"idle-0":{"file":"idle-0.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-1":{"file":"idle-1.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-2":{"file":"idle-2.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-3":{"file":"idle-3.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-4":{"file":"idle-4.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-5":{"file":"idle-5.webp","cols":4,"frames":3,"cellW":480,"cellH":440,"blendMode":"source-over"},"run":{"file":"run.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"hit":{"file":"hit.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"fall-die":{"file":"fall-die.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"idle-authored-0":{"file":"idle-authored-0.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[41.666667,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":708.3333309999999,"rows":3},"idle-authored-1":{"file":"idle-authored-1.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":749.999997,"rows":3},"idle-authored-2":{"file":"idle-authored-2.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":749.999997,"rows":3},"idle-authored-3":{"file":"idle-authored-3.webp","cols":3,"frames":3,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,41.666667],"durationMs":208.33333299999998,"rows":3}},"idle":{"frameDurationsMs":[33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333],"durationMs":3466.667,"pageSize":16,"frames":83},"encoding":"WebP q90 derivatives with lossless alpha; RGBA sources retained in supplied ZIPs and source metadata.","idleVisual":{"schema":"honviet.authored-idle/v1","sourcePack":"kiemthe-ky-van-idle-atlas-only-30frame-24fps-v1.zip","sourcePackSha256":"4ad029dae93fd9f453568fae09d6bb845e6d238e7c07f436d06eda679a756efa","frames":30,"durationMs":2416.666658,"frameDurationsMs":[41.666667,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,41.666667],"pageFrames":9,"pages":4,"cols":3,"cellW":432,"cellH":668,"pivot":"bottom-center","avatar":"avatar.webp","avatarFrame":12,"runtimeArtifactSha256":{"idle-authored-0.webp":"660c80056d9cd56e1b746ecc0a832c2939642890432020a626f7715a985f4b2d","idle-authored-1.webp":"2e6ae52e4adb3288bc845745dc07bf791b9c1d9face4994b1cc15708b5a20919","idle-authored-2.webp":"e75b27f9547983f33c3ed72f557e221a5c6c3cfe2ae8df01c31b5555ccf32167","idle-authored-3.webp":"569cd663702b980e69ea4578e5da9681654d1d2ee09f8ce6e302f9fc7d3f91da","avatar.webp":"d15001dbdd84a1291b9f544a4593c1e7e59a82805939531c4c3f7c53faa7ba2b"},"avatarFileSha256":"d15001dbdd84a1291b9f544a4593c1e7e59a82805939531c4c3f7c53faa7ba2b","contentSize":[432,668],"fitPolicy":"contain, centered horizontally, bottom anchored"}};
+// Injected in the production battle closure. Uses its scheduler, cache and SFX bus.
+const KY_VAN_BASE='assets/characters/ky-van/';
+const kyVanActive=new Set();
+function isKyVan(u){return !!u&&[u.sourceId,u.sourceHeroId,u.id].some(x=>/^(?:hero_splus_)?ky[_-]van$/i.test(String(x)));}
+function kyVanClip(key){const c=KY_VAN_META.clips[key],rows=c.rows??Math.ceil(c.frames/c.cols);return {...c,src:KY_VAN_BASE+c.file,rows,decodedBytes:c.cols*c.cellW*rows*c.cellH*4};}
+function kyVanImage(key,priority='visible'){return BACH_DIEN_LOADER.ensure(kyVanClip(key),{scope:'battle',priority}).image;}
+function kyVanPaint(ctx,key,frame,x,y,w,h,cropHeight){const c=KY_VAN_META.clips[key],sourceHeight=cropHeight??c.cellH;if(sourceHeight<=0)return false;const img=kyVanImage(key);if(!img||img.complete===false||img.naturalWidth===0)return false;ctx.save();ctx.globalCompositeOperation=c.blendMode;ctx.drawImage(img,(frame%c.cols)*c.cellW,Math.floor(frame/c.cols)*c.cellH,c.cellW,sourceHeight,x,y,w,h*sourceHeight/c.cellH);ctx.restore();return true;}
+function kyVanLightningPlan(targets){
+ // Front column, then paired rows from top to bottom, then back column.
+ // Slot order is identical for both teams and independent of the units array.
+ const order=[0,3,1,4,2,5],rank=t=>{const i=order.indexOf(t.slot);return i<0?order.length:i;};
+ const sorted=[...new Map(targets.map(t=>[t.id,t])).values()].sort((a,b)=>rank(a)-rank(b)||String(a.id).localeCompare(String(b.id)));
+ const front=sorted.filter(t=>t.slot>=0&&t.slot<3).sort((a,b)=>a.slot-b.slot);
+ const back=sorted.filter(t=>t.slot>=3&&t.slot<6).sort((a,b)=>a.slot-b.slot);
+ return [...front.map((target,i)=>({target,at:1730+i*75})),...sorted.map((target,i)=>({target,at:2180+i*55})),...back.map((target,i)=>({target,at:2860+i*75}))];
+}
+function kyVanLightningFrame(elapsed,contactDelay){
+ const clip=KY_VAN_META.clips.bolt,contact=clip.strike.contactFrame;
+ const end=contactDelay+(clip.frames-contact)*clip.ms;
+ if(elapsed<0||elapsed>=end)return null;
+ // Reveal one contact pose before impact: the source's earlier frames flicker
+ // in length, so playing them in order would touch the ground prematurely.
+ // After contact, retain the source's 60ms tail without wrapping its frames.
+ return Math.min(clip.frames-1,contact+Math.floor(Math.max(0,elapsed-contactDelay)/clip.ms));
+}
+function kyVanLightningColumn(ctx,frame,target,reveal=1,offsetX=0,heightFactor=1){
+ const body=target.body||battleCharacterBody(target),clip=KY_VAN_META.clips.bolt;
+ const height=Math.max(320,body.height*2.25)*heightFactor,scale=height/clip.cellH;
+ // One existing gold/white branching sprite stands above each target. The
+ // source is cropped downward at fixed pixel density until the hit marker;
+ // ground sparks appear only at contact. No actor travel or rotated fan.
+ const cropHeight=reveal<1?clip.strike.anchorY*Math.max(0,reveal):clip.cellH;
+ return kyVanPaint(ctx,'bolt',frame,body.centerX+offsetX-clip.strike.anchorX*scale,body.footY-clip.strike.anchorY*scale,clip.cellW*scale,height,cropHeight);
+}
+function kyVanUltimateLightning(ctx,frame,target,reveal){
+ const body=target.body||battleCharacterBody(target),spread=Math.max(18,Math.min(36,body.height*.14));
+ // Uneven heads and gaps break up the repeated parallel silhouette. Scale
+ // each whole sprite uniformly around its foot contact, not by stretching.
+ // Rotate the height order by formation row; keep it stable across frames.
+ const heights=[.78,1,.90],row=Number.isInteger(target.slot)&&target.slot>=0?target.slot%3:0;
+ for(const [i,offsetX]of [-spread,0,spread*.75].entries())kyVanLightningColumn(ctx,frame,target,reveal,offsetX,heights[(i+row)%3]);
+}
+function kyVanLightningImpact(ctx,elapsed,target){
+ const clip=KY_VAN_META.clips.impact;if(elapsed<0||elapsed>=clip.durationMs)return;
+ const body=target.body||battleCharacterBody(target);
+ kyVanPaint(ctx,'impact',Math.min(clip.frames-1,Math.floor(elapsed/clip.ms)),body.centerX-100,body.centerY-105,200,210);
+}
+function kyVanElapsed(info){return Math.max(0,(performance.now()-info.startedAt)*info.speed);}
+function kyVanFrame(durations,elapsed,loop){
+ const total=durations.reduce((a,b)=>a+b,0);let t=loop?elapsed%total:Math.min(elapsed,total-.001);
+ for(let i=0;i<durations.length;i++){t-=durations[i];if(t<0)return i;}return durations.length-1;
+}
+function kyVanFallDuration(){return 900/Math.max(1,Math.min(3,Number(state.speed)||1));}
+function drawKyVanHero(ctx,u,time){
+ if(!isKyVan(u))return false;
+ const info=u._kyVanAction,active=info&&info.battleId===state.battleId;
+ let key='idle',elapsed=time,loop=true,frame=0,nextPage=null;
+ if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*KY_VAN_META.clips['fall-die'].durationMs/(u.defeatFallDuration||kyVanFallDuration());loop=false;}
+ else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<KY_VAN_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
+ else if(active){key=info.action;elapsed=kyVanElapsed(info);loop=false;}
+ else if(u.state==='run'){key='run';elapsed=Math.max(0,time-u.stateStarted);}
+ if(key==='idle'){
+  frame=kyVanFrame(KY_VAN_META.idleVisual.frameDurationsMs,elapsed,true);key='idle-authored-'+Math.floor(frame/KY_VAN_META.idleVisual.pageFrames);frame%=KY_VAN_META.idleVisual.pageFrames;
+  // Paint the visible page before admitting speculative work to the shared LRU.
+  nextPage='idle-authored-'+((Number(key.slice(14))+1)%KY_VAN_META.idleVisual.pages);
+ }else frame=kyVanFrame(KY_VAN_META.clips[key].frameDurationsMs,elapsed,loop);
+ ctx.save();ctx.translate(u.x,u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
+ // Keep a canonical, unscaled body frame in the shared visibility owner.
+ // The outer transform owns position, depth and enemy mirroring exactly once.
+ // Clip registration is data-driven and fixed for the whole animation.
+ const paintBody=copy=>battlePaintCharacter(copy,u,key,KY_VAN_META.clips[key],kyVanImage(key),frame)||(u.hp>0&&battlePaintCharacter(copy,u,'standing',KY_VAN_META.clips.standing,kyVanImage('standing'),0));
+ const drawn=__hvHeroVisibility.finish(ctx,'ky-van',u,time,paintBody(ctx),paintBody);
+ ctx.restore();if(nextPage)kyVanImage(nextPage,'prefetch');if(u.hp>0)drawUnitHud(ctx,u,time,1);return drawn;
+}
+async function beginKyVanAction(actor,action,target,battleId){
+ const normalized=action==='ultimate'?'ultimate':'basic';
+ // Snapshot x1/x2/x3 for the whole cast so animation and the baked mix agree.
+ const speed=[1,2,3].reduce((a,b)=>Math.abs(b-state.speed)<Math.abs(a-state.speed)?b:a,1);
+ const info={actor,action:normalized,battleId,speed,target,startedAt:0,abort:new AbortController(),lease:null};kyVanActive.add(info);
+ try{
+  if(!__hvIsSkipping()){
+   info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire([normalized,'standing','bolt','impact'].map(kyVanClip),{scope:'battle',owner:'ky-van:'+actor.id,signal:info.abort.signal}),battleId);
+   if(__hvIsSkipping())info.abort.abort();
+   await window.HonVietSfx?.prepare('ky-van-'+normalized+'-x'+speed,{signal:info.abort.signal});
+  }
+  if(battleId!==state.battleId){finishKyVanAction(info);return null;}
+  info.startedAt=performance.now();actor._kyVanAction=info;
+  actor.state=normalized==='ultimate'?'ultimate':'attack';actor.stateStarted=info.startedAt;
+  actor.stateDuration=KY_VAN_META.clips[normalized].durationMs/speed;
+  info.targets=units.filter(u=>u.team!==actor.team&&u.hp>0).map(u=>({id:u.id,x:u.x,y:u.y,slot:u.slot,body:battleCharacterBody(u)}));
+  if(normalized==='ultimate')info.lightningStrikes=kyVanLightningPlan(info.targets);
+  if(state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play('ky-van-'+normalized+'-x'+speed,{group:'combat',signal:info.abort.signal});
+  return info;
+ }catch(error){finishKyVanAction(info);if(error.name!=='AbortError')console.error('Kỷ Vân asset readiness failed',error);return null;}
+}
+async function waitKyVanMarker(info,marker,battleId){
+ const at=marker==='release'?(info.action==='ultimate'?1730:650):marker==='impact'?(info.action==='ultimate'?2240:1050):KY_VAN_META.clips[info.action].durationMs;
+ while(state.battleId===battleId){if(__hvIsSkipping()||kyVanElapsed(info)>=at)return true;if(!await sleepVisualMilliseconds(Math.min(40,(at-kyVanElapsed(info))/info.speed),battleId))break;}
+ finishKyVanAction(info);return false;
+}
+function finishKyVanAction(info){if(!info)return;info.abort.abort();info.lease?.release();kyVanActive.delete(info);if(info.actor._kyVanAction===info)delete info.actor._kyVanAction;}
+function cancelKyVanActions(){for(const info of [...kyVanActive])finishKyVanAction(info);}
+function drawKyVanFx(ctx){
+ for(const info of kyVanActive){
+  if(info.battleId!==state.battleId){finishKyVanAction(info);continue;}if(!info.startedAt||__hvIsSkipping())continue;
+  const age=kyVanElapsed(info);
+  if(age>=KY_VAN_META.clips[info.action].durationMs)continue;
+  if(info.action==='basic'){
+   const t=info.target;if(!t)continue;
+   const frame=kyVanLightningFrame(age-650,400);
+   if(frame!==null)kyVanLightningColumn(ctx,frame,t,(age-650)/400);
+   kyVanLightningImpact(ctx,age-1050,t);
+  }else{
+   // A later wave replaces the earlier triple group at that position. These
+   // visual columns share one impact and never resolve combat damage.
+   const latest=new Map();
+   for(const strike of info.lightningStrikes)if(age>=strike.at)latest.set(strike.target.id,strike);
+   for(const {target,at} of latest.values()){
+    const frame=kyVanLightningFrame(age-at,60);
+    if(frame!==null)kyVanUltimateLightning(ctx,frame,target,(age-at)/60);
+    kyVanLightningImpact(ctx,age-at-60,target);
+   }
+  }
+ }
+}
+
+
 async function performSplusAction(actor, action, target) {
   const actionDamageBefore=beginActionDamageTotal(actor);
   const e=splusCombat(),battleId=state.battleId;
@@ -5090,8 +5223,14 @@ async function performSplusAction(actor, action, target) {
   if((linh||bach)&&!await __hvSkillMovement.approach(actor,action,target,battleId))return;
   const linhAction=linh&&typeof beginLinhDongAction==='function'?beginLinhDongAction(actor,action,target,battleId,presentationId):null;
   const bachAction=!linhAction&&bach&&typeof beginBachDienAction==='function'?beginBachDienAction(actor,action,target,battleId,presentationId):null;
+  const kyAction=isKyVan(actor)?await beginKyVanAction(actor,action,target,battleId):null;
+  if(isKyVan(actor)&&!kyAction){if(state.battleId===battleId){state.locked=false;state.currentId=null;setStatus('Không tải được animation Kỷ Vân');void advanceTurn();}return;}
   let fallbackPresentation=null;
-  if(linhAction){
+  if(kyAction){
+    if(!await waitKyVanMarker(kyAction,'release',battleId))return;
+    presentationTrace?.marker('release',{actionId:presentationId});
+    if(!await waitKyVanMarker(kyAction,'impact',battleId))return;
+  } else if(linhAction){
     if(!await waitLinhDongMarker(linhAction,'release',battleId))return;
     emitLinhDongRelease(linhAction);
     presentationTrace?.marker('release',{actionId:presentationId});
@@ -5131,10 +5270,13 @@ async function performSplusAction(actor, action, target) {
   try{result=e.act(actor.id,action,target?.id);}finally{flushSplusPresentation();splusPresentation=null;}
   if(linhAction)linhAction.impactResolved=true;
   if(bachAction)bachAction.impactResolved=true;
-  if(!linhAction&&!bachAction)triggerImpactPresentation(actor,target,action);
+  if(!kyAction&&!linhAction&&!bachAction)triggerImpactPresentation(actor,target,action);
   if(result.ok){state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);}
   updateTeamCounters();splusStateView();updateActorHud(actor);
-  if(linhAction){
+  if(kyAction){
+    if(!await waitKyVanMarker(kyAction,'recovery:end',battleId))return;
+    finishKyVanAction(kyAction);
+  } else if(linhAction){
     if(!await waitLinhDongMarker(linhAction,'recovery:end',battleId))return;
     if(typeof finishLinhDongAction==='function')finishLinhDongAction(linhAction);
   } else if(bachAction){
@@ -5166,6 +5308,7 @@ async function performSplusAction(actor, action, target) {
   }
 }
 function drawSplusToken(context, unit, time) {
+  if(isKyVan(unit))return drawKyVanHero(context,unit,time);
   if(unit.sourceId==='hero_splus_co_nuong'){coNuongRender(context,unit,time);return;}
   if(typeof isLinhDong==='function'&&isLinhDong(unit)&&typeof drawLinhDongHero==='function'){
     const lift=unit.splusAirborneUntil>time?Math.sin((1-(unit.splusAirborneUntil-time)/1000)*Math.PI)*40:0;
@@ -5405,8 +5548,8 @@ function drawSplusToken(context, unit, time) {
     unit.hp = 0;
     unit.defeatedAt = performance.now();
     unit.defeatFallPlaybackRate = isLucAnh(unit) ? lucAnhPlaybackRate() : 1;
-    const authoredFallMs=isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:isLinhDong(unit)?linhDongActionMs('fall'):isBachDien(unit)?bachDienActionMs('fall'):isThayMoAuthored(unit)?4000:isLucAnh(unit)?LUC_ANH_META.defeated.frames*LUC_ANH_META.defeated.ms/unit.defeatFallPlaybackRate:DEFEAT_FALL_MS;
-    unit.defeatHideDuration = defeatDuration(authoredFallMs);
+    const authoredFallMs=typeof isKyVan==='function'&&isKyVan(unit)?kyVanFallDuration():isOngPho(unit)?ONG_PHO_FALL_MS:isDinhLoi(unit)?DINH_LOI_FALL_MS:isLinhDong(unit)?linhDongActionMs('fall'):isBachDien(unit)?bachDienActionMs('fall'):isThayMoAuthored(unit)?4000:isLucAnh(unit)?LUC_ANH_META.defeated.frames*LUC_ANH_META.defeated.ms/unit.defeatFallPlaybackRate:DEFEAT_FALL_MS;
+    unit.defeatHideDuration = typeof isKyVan==='function'&&isKyVan(unit)?authoredFallMs+120/Math.max(1,state.speed):defeatDuration(authoredFallMs);
     unit.defeatFallDuration = defeatDuration(authoredFallMs);
     setUnitState(unit, "defeated", authoredFallMs);
   }
@@ -7560,6 +7703,7 @@ function legacyReactionEffects(combat,grantLegacyStatus){
   }
 
   async function performAction(actor, action, target) {
+    if(typeof isKyVan==='function'&&isKyVan(actor)&&action==='skill')action='basic';
     if(isLinhDong(actor)) action=linhDongLegacyAction(action)||action;
     if(isBachDien(actor)) action=bachDienLegacyAction(action)||action;
     if(usesFacingTarget(actor,action))target=preferredTargetFor(actor,action);
@@ -11744,6 +11888,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     drawLucAnhFx(ctx,time);
     drawLinhDongFx(ctx,time);
     drawBachDienFx(ctx,time);
+    drawKyVanFx(ctx,time);
     drawThayMoAuthoredFx(ctx,time);
     drawThayMoRangedFx(ctx,time);
     drawThayMoImpactQa(ctx,time);

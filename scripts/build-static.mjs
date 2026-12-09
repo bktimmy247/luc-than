@@ -19,6 +19,7 @@ const entries = [
   'qa-runtime.html',
   'skill-test.html',
   'skill-test-evidence.js',
+  'ky-van-test.html',
   'splus-lab.html',
   'battle-readiness-assets.json',
   'assets'
@@ -720,8 +721,13 @@ await installBattleEnemyCellCleanup(root);
 // tween + B12 marker clocks + asset prepares short-circuit; skip button + render/endBattle guards).
 
 // Kỷ Vân joins the final production owners, including skip and mixed status settlement.
-const { installKyVan } = await import('./ky-van-runtime-v1.mjs');
-await installKyVan(root);
+// S6-roster: ky-van-runtime-v1.mjs folded. patchKyVanBattle pre-applied to source battle.html;
+// patchKyVanHost game-logic pre-applied to source index.html; campaign-scene assigns live in
+// src/ui/folded/afk-chest-runtime-v1-body.html (chain order preserved); campaign webp committed
+// under assets/characters/ky-van/campaign. The </head> detail-layout style is a chain-position
+// fragment (head append order must stay after earlier head owners). Owner KEPT + unimported
+// (tests/ky-van-host.test.mjs executes its patch functions).
+installFoldedFragment(root, { fragment: 'ky-van-detail-layout-head.html', id: 'ky-van-detail-layout', at: 'head' });
 const {installTieuPhong}=await import('./tieu-phong-runtime-v1.mjs');
 await installTieuPhong(root);
 // Tích Đạo anchors on the Kỷ Vân + Tiêu Phong patched battle text.

@@ -979,7 +979,7 @@ const sceneRewards = [
 ];
 const sceneDock = [['hub', 'hub', 'Thành Chính'], ['heroes', 'heroes', 'Tướng'], ['team', 'team', 'Trợ trận'], ['daily', 'daily', 'Lịch Luyện'], ['campaign', 'expedition', 'Chinh chiến']];
 function campaignActorArtId(value) {
-  const id=String(value||'').replace(/-/g,'_');
+  const id=String(value||'').replace(/-/g,'_');if(id==='hero_splus_ky_van')return 'ky_van';
   // Every S+ hero, not only the first three, maps to its art key (the farm attack table uses the short key).
   return id.replace(/^hero_splus_/,'');
 }
@@ -1000,6 +1000,8 @@ const spriteSpecs = {
 // complete source cells; only current/next pages and one small idle are leased.
 const preparationIdlePacks = {};
 Object.assign(spriteSpecs,{"lac_yen":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"cung_thu_tre":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"co_dao_ganh_hoi":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"phong_tu":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"thuy_nuong_roi_nuoc":{"src":"assets/battle-runtime/embedded-10.webp","frames":1,"cols":4,"cellW":384,"cellH":455,"ms":1000,"pivot":192,"foot":455,"body":411},"hong_lien_dao_nuong":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"thach_quyen":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"to_diep":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332}});
+Object.assign(spriteSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/idle-0.webp","frames":83,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"durations":[33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333]}});
+Object.assign(preparationIdlePacks,{ky_van:{"pageFrames":16,"pages":[{"src":"assets/characters/ky-van/campaign/idle-0.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-1.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-2.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-3.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-4.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-5.webp","frames":3,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":1}],"poster":{"src":"assets/characters/ky-van/campaign/idle-poster.webp","frames":1,"cols":1,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":1,"frameIndex":0}}});
 function preparationSpriteFor(pick, time) {
   const base = spriteSpecs[campaignActorArtId(pick.id)], pack = preparationIdlePacks[campaignActorArtId(pick.id)];
   if (!base || !pack) return { spec: base };
@@ -1194,6 +1196,8 @@ try{window.__HV_CAMPAIGN_RELEASE_ATLASES=releaseSceneAtlases;}catch(_){}
 function emptySceneImage(){return {complete:false,naturalWidth:0,naturalHeight:0};}
 function imageForScene(src,spec=null){return sceneImageOwner.image(src,spec);}
 
+Object.assign(runSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/run.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":216.668}});
+Object.assign(farmAttackSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/basic.webp","frames":18,"cols":6,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":216.668}});
 function frameAt(spec, time) {
   time *= spec.playbackRate ?? 1;
   if (reducedMotion.matches) return 0;
