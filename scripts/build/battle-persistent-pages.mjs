@@ -1,9 +1,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { buildPreparationIdlePages } from './campaign-preparation-idle-v1.mjs';
-import { createPersistentAtlasPages } from '../src/render/persistent-atlas-pages.mjs';
-import { createDecodedAtlasCache, atlasDecodedBytes, atlasDecodeScale, clipSource, downsampleDecodedAtlas } from '../src/assets/decoded-atlas-cache.mjs';
+import { buildPreparationIdlePages } from './campaign-preparation-idle.mjs';
+import { createPersistentAtlasPages } from '../../src/render/persistent-atlas-pages.mjs';
+import { createDecodedAtlasCache, atlasDecodedBytes, atlasDecodeScale, clipSource, downsampleDecodedAtlas } from '../../src/assets/decoded-atlas-cache.mjs';
 
 // Use final runtime descriptors, including source/cell changes by earlier owners.
 export function battlePersistentSourceSpecs(html) {

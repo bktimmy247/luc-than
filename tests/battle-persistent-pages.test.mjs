@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import sharp from 'sharp';
 import { createDecodedAtlasCache } from '../src/assets/decoded-atlas-cache.mjs';
 import { createPersistentAtlasPages } from '../src/render/persistent-atlas-pages.mjs';
-import { battlePersistentSourceSpecs, persistentPageBudget } from '../scripts/battle-persistent-pages-v1.mjs';
+import { battlePersistentSourceSpecs, persistentPageBudget } from '../scripts/build/battle-persistent-pages.mjs';
 
 const html = readFileSync('dist/battle.html', 'utf8');
 const packs = JSON.parse(readFileSync('dist/battle-persistent-packs.json', 'utf8'));

@@ -608,7 +608,9 @@ const { installCampaignMobileAtlases } = await import('./campaign-mobile-atlas-v
 await installCampaignMobileAtlases(root);
 
 // Full-quality idle pages fit the preparation squad into the mobile cache.
-const { installCampaignPreparationIdle } = await import('./campaign-preparation-idle-v1.mjs');
+// S6-generators: campaign-preparation-idle-v1.mjs moved to scripts/build/campaign-preparation-idle.mjs
+// (build-time atlas generator: preparations + campaign ATK/VFX/RUN pages; same logic, same bytes).
+const { installCampaignPreparationIdle } = await import('./build/campaign-preparation-idle.mjs');
 await installCampaignPreparationIdle(root);
 
 // S6-P4: campaign-resource-lifecycle-v1 folded. patchCampaignResourceLifecycle output
@@ -652,7 +654,10 @@ installFoldedFragment(root, { file: 'battle.html', fragment: 'combat-authored-au
 // anchors for owners that still run in-chain here.
 
 // Looping bodies/shields must not compete with temporary action leases.
-const { installBattlePersistentPages } = await import('./battle-persistent-pages-v1.mjs');
+// S6-generators: battle-persistent-pages-v1.mjs moved to scripts/build/battle-persistent-pages.mjs
+// (build-time generator: persistent idle/shield atlas pages + dist/battle-persistent-packs.json;
+// same logic, same bytes). Its text edits target the post-preparation-idle dist battle.html.
+const { installBattlePersistentPages } = await import('./build/battle-persistent-pages.mjs');
 await installBattlePersistentPages(root);
 // S6-coupled: battle-ai-progress-v1 + hv-qa-ulti-final-v1 folded together into
 // source battle.html (decideAi wrap + QA ulti intent). Their intermediate anchors
@@ -767,7 +772,10 @@ console.log(`Static preview written to ${out}`);
 
 
 
-const { finalizeSummonShowcase } = await import('./summon-showcase-assets-v1.mjs');
+// S6-generators: summon-showcase-assets-v1.mjs moved to scripts/build/summon-showcase.mjs
+// (build-time generator: 3 scene + 8 hero poster webp, then rewrites the dist SUMMON_POSTERS_BUILD
+// marker; reads the dist-only preparationIdlePacks emitted above. Same logic, same bytes).
+const { finalizeSummonShowcase } = await import('./build/summon-showcase.mjs');
 await finalizeSummonShowcase(root);
 // Final host DATA/save registration for the authored Cổ Nương hero.
 const {installCoNuongMain}=await import('./co-nuong-main-integration.mjs');
@@ -781,7 +789,9 @@ const {installBeAn}=await import('./be-an-integration.mjs');
 installBeAn(root);
 // Every hero described by assets/characters/<slug>/hero.json: one installer, one runtime, one doctor.
 const {installAuthoredHeroes}=await import('./authored-hero-install.mjs');
-const {runHeroDoctor}=await import('./hero-doctor.mjs');
+// S6-generators: hero-doctor.mjs moved to scripts/build/hero-doctor.mjs (no-byte validator:
+// asserts source hero packs + built roster/battle/SFX registration; nothing to pre-apply).
+const {runHeroDoctor}=await import('./build/hero-doctor.mjs');
 await runHeroDoctor(root);
 console.log('Authored heroes installed: '+installAuthoredHeroes(root).join(', '));
 console.log('HERO DOCTOR PASS '+JSON.stringify(await runHeroDoctor(root,{dist:true})));
@@ -793,7 +803,9 @@ console.log('HERO DOCTOR PASS '+JSON.stringify(await runHeroDoctor(root,{dist:tr
 // as a fragment at this exact chain position so later head appenders still land after it.
 installFoldedFragment(root, { file: 'battle.html', fragment: 'battle-hit-feedback-v1-head.html', id: 'action-damage-total-style', at: 'head' });
 // Last, after every anchor-based patch has matched the original text: full-quality atlases on phones.
-const { raiseIosAtlasBudget } = await import('./ios-atlas-budget-v1.mjs');
+// S6-generators: ios-atlas-budget-v1.mjs moved to scripts/build/ios-atlas-budget.mjs (final text
+// rewrite of the maxBytes literal that battle-persistent-pages produced; same logic, same bytes).
+const { raiseIosAtlasBudget } = await import('./build/ios-atlas-budget.mjs');
 raiseIosAtlasBudget(root);
 const { installDinhLoiMobileAtlases } = await import('./dinh-loi-mobile-atlas-v1.mjs');
 installDinhLoiMobileAtlases(root);

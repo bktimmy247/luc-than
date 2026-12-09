@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import sharp from 'sharp';
-import { registrationFromCrop } from '../src/assets/sprite-registration.mjs';
+import { registrationFromCrop } from '../../src/assets/sprite-registration.mjs';
 
 export const PREPARATION_PAGE_FRAMES = 8;
 

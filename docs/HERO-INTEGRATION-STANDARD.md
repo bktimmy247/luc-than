@@ -388,7 +388,7 @@ Bổ sung test tại `tests/` cho:
 Tham khảo `tests/authored-hero.test.mjs` và các test Khaos trong `tests/splus-kits.test.mjs`.
 
 ```sh
-node scripts/hero-doctor.mjs          # kiểm source nhanh
+node scripts/build/hero-doctor.mjs     # kiểm source nhanh
 npm test                              # build (đã gồm doctor trước và sau khi cài) + toàn bộ test
 ```
 

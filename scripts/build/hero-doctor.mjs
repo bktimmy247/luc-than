@@ -1,7 +1,7 @@
 // hero:doctor — mandatory gate for every hero.json hero (and budget-enforced legacy heroes).
 // Run by scripts/build-static.mjs before and after installation; any FAIL stops the build.
-//   node scripts/hero-doctor.mjs            # source checks
-//   node scripts/hero-doctor.mjs --dist     # source + built roster/battle/SFX registration
+//   node scripts/build/hero-doctor.mjs            # source checks
+//   node scripts/build/hero-doctor.mjs --dist     # source + built roster/battle/SFX registration
 // Each rule maps to a regression the owner hit when a new hero was added:
 //   invisible hero on the field  -> atlas > 4096 px or > 32 MiB decoded, wrong cell grid
 //   hero missing from roster     -> not registered in DATA.heroes / roster lists
@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { createHash } from 'node:crypto';
-import { loadAuthoredHeroes, battleDescriptor, authoredSfxMap } from './authored-hero-install.mjs';
+import { loadAuthoredHeroes, battleDescriptor, authoredSfxMap } from '../authored-hero-install.mjs';
 
 // iOS battle cache is 64 MiB minus persistent pages (~44 MiB) shared by all 12 units, with one decode
 // at a time. A 26 MiB idle page left Khaos as a placeholder on iPhone (19/10/2026), so the limit is per
@@ -151,7 +151,7 @@ export async function runHeroDoctor(root, { dist = false } = {}) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const root = fileURLToPath(new URL('..', import.meta.url));
+  const root = fileURLToPath(new URL('../..', import.meta.url));
   runHeroDoctor(root, { dist: process.argv.includes('--dist') })
     .then(report => console.log('HERO DOCTOR PASS ' + JSON.stringify(report)))
     .catch(error => { console.error(error.message); process.exit(1); });
