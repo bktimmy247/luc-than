@@ -321,7 +321,9 @@ installFoldedFragment(root, { fragment: 'preview-journey-unlock-v1-body.html', i
 // S6-P1 folded: ./lanes/tkt-0037-bag.mjs -> bag-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
 installFoldedFragment(root, { fragment: 'bag-hall-v1-head.html', id: 'hv-bag-hall-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'bag-hall-v1-body.html', id: 'hv-bag-hall-js', at: 'body' });
-await import('./lanes/tkt-0038-mail.mjs');
+// S6-P1 folded: ./lanes/tkt-0038-mail.mjs -> mail-hall-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them).
+installFoldedFragment(root, { fragment: 'mail-hall-v1-head.html', id: 'hv-mail-hall-css', at: 'head' });
+installFoldedFragment(root, { fragment: 'mail-hall-v1-body.html', id: 'hv-mail-hall-js', at: 'body' });
 await import('./lanes/tkt-0039-jobs.mjs');
 await import('./lanes/tkt-0040-guild.mjs');
 await import('./lanes/tkt-0041-friends.mjs');
