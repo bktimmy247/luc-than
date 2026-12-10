@@ -485,7 +485,12 @@ installFoldedFragment(root, { fragment: 'challenge-3d-v1-body.html', id: 'hv-cha
 installFoldedFragment(root, { fragment: 'net-auth-v1-head.html', id: 'hv-net-auth-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'net-auth-v1-body.html', id: 'hv-net-auth-js', at: 'body' });
 // login-gate-v1.mjs stays in the chain (gate runtime is still build-time injected, anchored by the fold above).
-// S6-generators: login-gate-v1.mjs moved to scripts/build/login-gate.mjs (login gate runtime/CSS injector).
+// S6-generators: login-gate-v1.mjs moved to scripts/build/login-gate.mjs.
+// S6-DC-P1 (strategy B): head/body slots placed at this chain position; the module fills
+// <!--HV_BUILD:login-noise-head--> (noise script + css, exact order) and
+// <!--HV_BUILD:login-body--> deterministically (no anchors, no self-removal regexes).
+placeBuildMarker('index.html', '<!--HV_BUILD:login-noise-head-->', 'head');
+placeBuildMarker('index.html', '<!--HV_BUILD:login-body-->', 'body');
 await import('./build/login-gate.mjs');
 // 2026-09-27 login-gate modal stacking + battle-return route preservation.
 // Keep AFTER tkt-0074 (anchors on the inlined gate runtime). Do not edit index.html.
