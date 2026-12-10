@@ -32,7 +32,11 @@ test('L79-T3: inject filter in head; index.html source frozen', () => {
   const inject = read('scripts/build/login-gate.mjs');
   assert.match(inject, /abort-noise-runtime\.js/);
   assert.match(inject, /hv-abort-noise-js/);
-  assert.match(inject, /<\/head>/);
+  // S6-DC-P1: the head install goes through the explicit build slot placed at the
+  // module's chain position by build-static.mjs; no `</head>` anchor matching remains.
+  assert.match(inject, /<!--HV_BUILD:login-noise-head-->/);
+  assert.doesNotMatch(inject, /<\/head>/);
+  assert.match(read('scripts/build-static.mjs'), /<!--HV_BUILD:login-noise-head-->/);
   assert.doesNotMatch(read('index.html'), /hv-abort-noise|abort-noise-runtime/);
   assert.doesNotMatch(read('battle.html'), /hv-abort-noise|abort-noise-runtime/);
   assert.doesNotMatch(read('src/ui/campaign-scene.js'), /abort-noise/);
