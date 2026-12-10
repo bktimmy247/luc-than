@@ -40,8 +40,10 @@ test('Đình Lôi guard shield renderer reuses the shared idle-slot predicate',(
   assert.ok(gate,'mobile rebuild declares the idle-slot gate');
   assert.match(gate[1],/window\.authoredShieldShownAtIdleSlot\(unit\)/,'mobile rebuild keeps the idle-slot gate');
   assert.match(mobile,/filter\(unit=>\(unit\.statuses\|\|\[\]\)\.some\(s=>s\.type==="guard"[^\n]*\$\{idleShieldGate\}/,'mobile rebuild applies the gate in the filter');
-  const persistent=readFileSync(new URL('../scripts/build/battle-persistent-pages.mjs',import.meta.url),'utf8');
-  assert.match(persistent,/if\(!guarded\.length\)return;/,'persistent-page pass still anchors on the rebuilt filter');
+  // Deep-clean P2: the persistent-page shield draw is pre-applied in source battle.html;
+  // the rebuilt idle-slot filter feeds __hvPersistentPages directly (no build-time anchor).
+  assert.match(body,/if\(!guarded\.length\)\{__hvPersistentPages\.release\('dinh-shield'\);return;\}/,'the rebuilt filter feeds the persistent-page shield draw');
+  assert.match(body,/for\(const unit of guarded\)__hvPersistentPages\.draw\(context,'dinh-shield',frame,unit\.x,unit\.y,330,186/,'guarded units draw through the persistent-page owner');
 });
 
 test('Đình Lôi guard aura shows only while the guarded ally stands idle on its slot',()=>{
@@ -58,7 +60,8 @@ test('Đình Lôi guard aura shows only while the guarded ally stands idle on it
     living:t=>units.filter(u=>u.team===t&&u.hp>0),
     DINH_LOI_IMAGES:{skill1Shield:{complete:true,naturalWidth:128}},
     dinhLoiFrame:()=>0,
-    drawDinhLoiAtlasFrame:(...args)=>draws.push(args)};
+    drawDinhLoiAtlasFrame:(...args)=>draws.push(args),
+    __hvPersistentPages:{draw:(...args)=>draws.push(args),release(){}}};
   vm.createContext(scope);
   vm.runInContext(predicateSrc(),scope);
   const draw=vm.runInContext(shieldFn()+';drawDinhLoiPersistentShields',scope);

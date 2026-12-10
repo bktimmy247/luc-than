@@ -3939,8 +3939,9 @@ function mixedStatView(unit,combat){
 
   // Shared lazy atlas owner for legacy Battle heroes. Unlike the old eager maps,
   // this reserves only the clip currently requested and evicts old unowned packs.
+  /*HV_BUILD:persistent-pages*/
   const BATTLE_NATIVE_ATLAS_CACHE=(()=>{
-    const entries=new Map();let bytes=0,loading=0;const __hvNativeLowMemoryIOS=/iPad|iPhone|iPod/i.test(String(navigator?.userAgent||''))||(navigator?.platform==='MacIntel'&&Number(navigator?.maxTouchPoints||0)>1),maxBytes=__hvNativeLowMemoryIOS?64*1024*1024:128*1024*1024,maxLoading=__hvNativeLowMemoryIOS?1:2,warmMs=96;
+    const entries=new Map();let bytes=0,loading=0;const __hvNativeLowMemoryIOS=/iPad|iPhone|iPod/i.test(String(navigator?.userAgent||''))||(navigator?.platform==='MacIntel'&&Number(navigator?.maxTouchPoints||0)>1),maxBytes=(__hvNativeLowMemoryIOS?64*1024*1024:128*1024*1024)-/*HV_BUILD:persistent-budget*/0,maxLoading=__hvNativeLowMemoryIOS?1:2,warmMs=96;
     const pins=new Map(),leases=new Map();
     const budget=()=>Math.max(maxBytes,...leases.values());
     const retain=(keys,workingBytes)=>{
@@ -3999,7 +4000,7 @@ function drawDinhLoiHero(context,unit,time){
     const elapsed=key==="idle"?time:((["attack","ultimate"].includes(key)?legacyFixedAge(unit,time):null)??Math.max(0,time-(unit.stateStarted||time)));
     const frame=key==="idle"?dinhLoiFrame(time,true):Math.min(DINH_LOI_FRAMES-1,Math.floor(elapsed/Math.max(1,duration)*DINH_LOI_FRAMES));
     context.save();{const f=CUSTOM_ALPHA["dinh-loi"][key];context.translate(0,42);context.scale(f,f);context.translate(0,-42);}context.shadowColor="rgba(217,174,94,.30)";context.shadowBlur=["attack","ultimate"].includes(key)?14:5;
-    const drawn=drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES[key],frame,0,0,620,348,{baseline:42});context.restore();return __hvHeroVisibility.finish(context,'dinh-loi',unit,time,drawn,drawDinhLoiHero);
+    const drawn=(key==='idle'?__hvPersistentPages.draw(context,'dinh-idle',frame,0,0,620,348,{baseline:42}):drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES[key],frame,0,0,620,348,{baseline:42}));context.restore();return __hvHeroVisibility.finish(context,'dinh-loi',unit,time,drawn,drawDinhLoiHero);
   }
   function beginLegacyFixedVfx(actor,hero,action,lead,sourceDuration){
     const clock=makeVfxClock(hero,action,lead,lead+sourceDuration,Number(state.speed)||1);
@@ -4029,9 +4030,9 @@ function battleVfxMirror(actor,sourceFacing=1){
   }
   function drawDinhLoiPersistentShields(context,time){
     const guarded=living(TEAM_PLAYER).concat(living(TEAM_ENEMY)).filter(unit=>(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID)&&(typeof window==="undefined"||typeof window.authoredShieldShownAtIdleSlot!=="function"||window.authoredShieldShownAtIdleSlot(unit)));
-    if(!guarded.length)return;
-    const image=DINH_LOI_IMAGES.skill1Shield;if(!image?.complete||image.naturalWidth<2)return;const frame=dinhLoiFrame(time,true);
-    for(const unit of guarded)drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});
+    if(!guarded.length){__hvPersistentPages.release('dinh-shield');return;}
+    const frame=dinhLoiFrame(time,true);
+    for(const unit of guarded)__hvPersistentPages.draw(context,'dinh-shield',frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});
   }
   // QA probe (read-only): exposes the idle-slot decision per unit so a battle take can prove that the
   // painted aura follows the slot, not the moving body. Never affects gameplay.
@@ -4107,6 +4108,7 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
   function lucAnhDelayMs(ms){return Math.max(1,Math.round((Number(ms)||0)/lucAnhPlaybackRate()));}
   function lucAnhFrame(key,elapsed,loop=false){const m=LUC_ANH_META[key],raw=Math.max(0,Math.floor(elapsed/Math.max(1,m.ms)));return loop?raw%m.frames:Math.min(m.frames-1,raw);}
   function drawLucAnhAtlas(context,key,frame,x,y,width,height,options={}){
+    if(key==='idle')return __hvPersistentPages.draw(context,'luc-idle',frame,x,y,width,height,{baseline:46,...options,round:true});
     const asset=__hvLucAnhAsset(key),m=asset?.m,scale=asset?.scale||1,image=LUC_ANH_IMAGES[key];
     if(!m||!image?.complete||image.naturalWidth<2)return false;
     const safeFrame=Math.max(0,Math.min(m.frames-1,Math.floor(Number(frame)||0)));
