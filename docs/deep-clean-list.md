@@ -5,7 +5,7 @@ anchor after PR #512 (list fixed in docs/project-memory.md, S6 section). Ground 
 `dist` must stay BYTE-IDENTICAL to `C:\lt\s6-main-wt\dist` (3397 files, sha256) after every step.
 
 Integration branch: `s6/deep-clean` (repo bktimmy247/luc-than). Base: `origin/s6/dc-p0` @ `87fa01ec`.
-Package branches: `s6/dc-p1` @ `a3af4d6e`, `s6/dc-p3` @ `0ddd540f`, `s6/dc-p2` (pending, unmerged).
+Package branches: `s6/dc-p1` @ `a3af4d6e`, `s6/dc-p3` @ `0ddd540f`, `s6/dc-p2` @ `4dc5ea7d`.
 Integration head: `719d37fd` (P1 merge `09cbf886` + P3 merge `719d37fd`, both pushed).
 
 Strategies: A = rewrite pre-applied to source (module deleted or assert-only);
@@ -35,16 +35,16 @@ known host flake) → mojibake marker scan vs ground truth (TOTAL_ABS_DELTA 0).
 | 11 | campaign-preparation-idle | C (pack tables behind owned `/*HV_BUILD:packs:**/` slots; pixel step untouched) | `7ba321dc` | dc-p3 | dist 3397/3397; guardrails 38/38 ×2 (p3-cpi-1/-2); shards 487 files, 19 fails, 0 NEW; mojibake delta 0 |
 | 12 | campaign-farm-attack-specs | C (specs blob + prefetch + campaign-cache behind owned slots) | `0ddd540f` | dc-p3 | dist 3397/3397; guardrails 38/38 ×2 (p3-farm-1/-2); shards 487 files, 19 fails, 0 NEW; mojibake delta 0 |
 
-## Pending — dc-p2 (worker still running; NOT merged yet)
+## Merged — dc-p2 (merge `fb19b5fd`)
 
-| # | Module | Strategy | Commit | Package | Status |
-|---|--------|----------|--------|---------|--------|
-| 13 | battle-persistent-pages | slot contract `/*HV_BUILD:persistent-pages*/` + budget slot | `0953ea97` (on s6/dc-p2) | dc-p2 | done on package branch, awaiting dc-p2 head + integration merge |
-| 14 | ios-atlas-budget | A planned (source 64→144, delete module) | — | dc-p2 | in progress |
-| 15 | dinh-loi-mobile-atlas | C+A planned (2 static cell rewrites pre-applied, table behind marker slot) | — | dc-p2 | in progress |
+| # | Module | Strategy | Commit | Package | Gate evidence |
+|---|--------|----------|--------|---------|---------------|
+| 13 | battle-persistent-pages | B (slot `/*HV_BUILD:persistent-pages*/` + `/*HV_BUILD:persistent-budget*/`; 3 draw rewrites pre-applied in battle.html) | `0953ea97` | dc-p2 | dist 3397/3397; guardrails 38/38 ×2; 0 NEW |
+| 3b | owner-refresh-20261018 (battle half) | B (slot `/*HV_BUILD:owner-visual-runtime*/`; ~25 rewrites pre-applied; 2 folded fragments) | `2613edb1` | dc-p2 | dist 3397/3397; 0 NEW (3 tests migrated without weakening) |
+| 14 | ios-atlas-budget | A (source 64→144 MiB; module deleted) | `df5d76d7` | dc-p2 | dist 3397/3397; 0 NEW |
+| 15 | dinh-loi-mobile-atlas | A+C (cw/ch draw rewrite pre-applied; hashed table behind `/*HV_BUILD:dinh-loi-mobile*/` slot) | `4dc5ea7d` | dc-p2 | build exit 0; dist 3397/3397; guardrails 38/38 ×2 (-p2m4a/b); shards 487 files, 17 fails, 0 NEW (EPERM flake only) |
 
-Note: owner-refresh-20261018 battle half (dc-p2 m2) is gated+committed on the package branch;
-row 3 above stays the single owner-refresh row (no double count).
+All 15 modules done (P0 3, P1 6, P2 4 incl. owner-refresh battle half, P3 3).
 
 ## Integration gate log (s6/deep-clean)
 
@@ -57,6 +57,8 @@ row 3 above stays the single owner-refresh row (no double count).
   dist proves chain ordering survived): build 163 s exit 0; dist 3397/3397 sha256-identical
   (0 diff, 0 only-in); guardrails 38/38 ×2 (guardrails-int-p3a/-p3b), 0 NEW; shards 487 files,
   19 fails = 18 baseline + known EPERM flake, 0 NEW; mojibake TOTAL_ABS_DELTA 0. Pushed.
-- P2 merge: pending (package branch still in progress).
+- P2 merge `fb19b5fd` (--no-ff, clean): build 163 s exit 0; dist 3397/3397 sha256-identical
+  (0 diff, 0 only-in); guardrails 38/38 ×2 (guardrails-int-p2mergea/b); shards 122+122+122+121=487
+  files, 17 fails ⊆ baseline + known loading-lossless EPERM flake, 0 NEW (3 baseline names now pass).
 
 Detailed decisions log: `C:\lt\s6-core-gate\dc-integration-notes.md` (host-local).

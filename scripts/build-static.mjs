@@ -851,6 +851,14 @@ await finalizeSummonShowcase(root);
 // Owner kept unimported (tests/co-nuong-bridge-contract.test.mjs executes its patch fn).
 
 
+// S6 deep-clean P2 m2/4: owner-refresh-20261018 battle half folded. All presentation
+// rewrites are pre-applied in source battle.html (marker /* OWNER_REFRESH_20261018 */);
+// installOwnerRefresh fills the /*HV_BUILD:owner-visual-runtime*/ slot with the canonical
+// src/runtime/owner-visual-review.js and fingerprints owner assets. The two injected
+// <style> blocks stay chain-position fragments so later head/body appenders keep their
+// order (the word-mark head style has no id attr in GT bytes; guard id is chain-unique).
+installFoldedFragment(root, { file: 'battle.html', fragment: 'owner-refresh-word-mark-head.html', id: 'owner-refresh-word-mark', at: 'head' });
+installFoldedFragment(root, { file: 'battle.html', fragment: 'owner-hide-legacy-result-art-body.html', id: 'owner-hide-legacy-result-art', at: 'body' });
 installOwnerRefresh(root);
 // S6-k2-reg: be-an's host registration (BE_AN_HOST_V1 block + detail dispatch + detail runtime) is
 // now pre-applied in source index.html in its chain order: owner-refresh line -> be-an -> authored
@@ -865,8 +873,9 @@ installOwnerRefresh(root);
 installFoldedFragment(root, { fragment: 'be-an-detail-layout-head.html', id: 'be-an-detail-layout', at: 'head' });
 // S6-k2-reg: authored-hero-install.mjs folded. Its generated host block (DATA.heroes /
 // CHARACTER_MANIFEST / AUTHORED_DETAIL_IDLE / roster arrays / detail idle) is pre-applied in
-// source index.html together with owner-refresh's host patch (owner marker => patchOwnerRefresh
-// returns early for index.html; it still patches battle.html + fingerprints assets); its scene +
+// source index.html together with owner-refresh's host patch (owner marker => host content
+// already in source; deep-clean P2: the battle rewrites are pre-applied too, installer =
+// slot fill + fingerprint); its scene +
 // splus-id assigns are pre-applied in the afk-chest body fragment; its battle runtime is
 // pre-applied in source battle.html; its authored SFX map fills the head fragment placeholder.
 // Its </head> detail style stays a chain-position fragment (later head appenders land after it).
@@ -884,11 +893,10 @@ console.log('HERO DOCTOR PASS '+JSON.stringify(await runHeroDoctor(root,{dist:tr
 // foot-shadow and hit-floater owner; S+ recovery hooks). Their head style is installed below
 // as a fragment at this exact chain position so later head appenders still land after it.
 installFoldedFragment(root, { file: 'battle.html', fragment: 'battle-hit-feedback-v1-head.html', id: 'action-damage-total-style', at: 'head' });
-// Last, after every anchor-based patch has matched the original text: full-quality atlases on phones.
-// S6-generators: ios-atlas-budget-v1.mjs moved to scripts/build/ios-atlas-budget.mjs (final text
-// rewrite of the maxBytes literal that battle-persistent-pages produced; same logic, same bytes).
-const { raiseIosAtlasBudget } = await import('./build/ios-atlas-budget.mjs');
-raiseIosAtlasBudget(root);
+// S6 deep-clean P2 m3/4: ios-atlas-budget folded into source — battle.html now declares the
+// 144 MiB iOS budget inline (maxBytes=(__hvNativeLowMemoryIOS?144*1024*1024:...)), and the
+// battle-persistent-pages step still fills /*HV_BUILD:persistent-budget*/ with the -20275200
+// partition. No build-time text rewrite remains.
 // S6-generators: dinh-loi-mobile-atlas-v1.mjs moved to scripts/build/dinh-loi-mobile-atlas.mjs
 // (phone glow-sheet table + cell-from-image draw rewrite on dist/battle.html).
 const { installDinhLoiMobileAtlases } = await import('./build/dinh-loi-mobile-atlas.mjs');
