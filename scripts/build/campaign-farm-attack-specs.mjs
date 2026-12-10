@@ -77,10 +77,11 @@ export function installFarmAttackSpecs(root) {
   if (out.split(pre).length !== 2) throw new Error('FARM_SPECS: prefetch anchor not found');
   out = out.replace(pre, pre + '\n    if(farm.phase!==\'march\')for(const actor of farm.actors){const k=campaignActorArtId(actor.id),a=farmAttackSpecs[k];'
     + 'if(a){const first=campaignPagedSprite(a,farmAttackPacks[k],0).spec;imageForScene(first.src,first);}}');
-  // Six idle pages + run pages + six attack pages do not fit the old scene budget (64 MiB on phones, 96 MiB on
-  // desktop): the later heroes' attacks were refused every round. 128 MiB on both - still below the 144 MiB the
-  // battle already runs at on phones, and the scene releases its pages when a battle opens.
-  const budget = 'maxDecodedBytes: __HV_CAMPAIGN_LOW_MEMORY ? 64 * 1024 * 1024 : 96 * 1024 * 1024,';
+  // Six idle pages + run pages + six attack pages do not fit the old scene budget (96 MiB): the later heroes'
+  // attacks were refused every round. 128 MiB - still below the 144 MiB the battle already runs at on phones,
+  // and the scene releases its pages when a battle opens. This step owns the budget: it consumes the
+  // /*HV_BUILD:campaign-cache*/ slot authored in the afk-chest fragment (no dependency on another step's output).
+  const budget = 'maxDecodedBytes: /*HV_BUILD:campaign-cache*/96 * 1024 * 1024,';
   if (out.split(budget).length !== 2) throw new Error('FARM_SPECS: campaign budget anchor not found');
   out = out.replace(budget, 'maxDecodedBytes: 128 * 1024 * 1024,');
   writeFileSync(file, out);

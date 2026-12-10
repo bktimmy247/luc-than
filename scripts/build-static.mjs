@@ -618,11 +618,12 @@ installFoldedFragment(root, { file: 'battle.html', fragment: 'result-screen-cont
 // 136) folded first (480/270 cells). Owner KEPT UNCHANGED + unimported (3 tests read it).
 // Prerequisite for roster-enemies-size (519). Roster-unblock step 3.
 
-// Low-memory campaign derivatives are generated before lifetime ownership is finalized.
-// S6-generators: campaign-mobile-atlas-v1.mjs moved to scripts/build/campaign-mobile-atlas.mjs
-// (campaign low-memory cache policy pass on dist/index.html; no resampled derivatives).
-const { installCampaignMobileAtlases } = await import('./build/campaign-mobile-atlas.mjs');
-await installCampaignMobileAtlases(root);
+// S6-P3(dc): campaign-mobile-atlas folded (strategy A - 100% static). The low-memory const
+// (/* HV_CAMPAIGN_MOBILE_ATLAS_V1 */ + __HV_CAMPAIGN_LOW_MEMORY IIFE) and the maxLoading
+// ternary are pre-applied verbatim to src/ui/folded/afk-chest-runtime-v1-body.html, installed
+// earlier in this chain. No mobile derivatives: canonical authored pixels on every device.
+// The dead 64/96 cache-bytes rewrite was dropped; campaign-farm-attack-specs owns the final
+// budget via the /*HV_BUILD:campaign-cache*/ slot in the same fragment.
 
 // Full-quality idle pages fit the preparation squad into the mobile cache.
 // S6-generators: campaign-preparation-idle-v1.mjs moved to scripts/build/campaign-preparation-idle.mjs

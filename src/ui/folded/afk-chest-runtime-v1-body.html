@@ -904,14 +904,16 @@ function rosterPortraitStyle(source) {
 
 const AFK_THAY_MO_IDLE_DURATIONS = [60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60];
 /* Presentation owner for Chinh chiến. Rewards and battles keep their domain owners. */
+/* HV_CAMPAIGN_MOBILE_ATLAS_V1 */
+const __HV_CAMPAIGN_LOW_MEMORY=(()=>{try{const n=navigator,ua=String(n?.userAgent||''),platform=String(n?.platform||''),touch=Number(n?.maxTouchPoints||0),memory=Number(n?.deviceMemory||0);return /iPad|iPhone|iPod/i.test(ua)||(platform==='MacIntel'&&touch>1)||(memory>0&&memory<=4);}catch(_){return false;}})();
 const sceneState = { root: null, canvas: null, active: false, scope: null, resizeObserver: null,
   raf: 0, rafRelease: null, timer: 0, timerRelease: null, booted: false,
   lastFrame: 0, farmTime: 0, farmReady: true, width: 390, height: 300, draft: null, slot: 0, checkpoint: null, launching: false,
   claiming: false, activationGeneration: 0 };
 const sceneResourceCache = typeof createCampaignResourcePackCache === 'function'
   ? createCampaignResourcePackCache({
-      maxDecodedBytes: 96 * 1024 * 1024,
-      maxLoading: 2,
+      maxDecodedBytes: /*HV_BUILD:campaign-cache*/96 * 1024 * 1024,
+      maxLoading: __HV_CAMPAIGN_LOW_MEMORY ? 1 : 2,
       clearDelayMs: 10_000,
       makeImage: () => { const image = new Image(); image.decoding = 'async'; return image; },
       load: (pack, image) => new Promise((resolve, reject) => {
