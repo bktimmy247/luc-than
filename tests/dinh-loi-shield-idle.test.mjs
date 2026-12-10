@@ -25,6 +25,13 @@ function shieldFn(){
   assert.ok(from>=0,'drawDinhLoiPersistentShields missing');
   return battle.slice(from,battle.indexOf('\n  }',from)+4);
 }
+function shieldOwnerSrc(){
+  const visual=readFileSync(new URL('../src/runtime/owner-visual-review.js',import.meta.url),'utf8');
+  const from=visual.indexOf('function drawOwnerDinhShield(');
+  const to=visual.indexOf('function drawOwnerDinhUltimate(');
+  assert.ok(from>=0&&to>from,'owner shield owner missing');
+  return visual.slice(from,to);
+}
 
 test('Đình Lôi guard shield renderer reuses the shared idle-slot predicate',()=>{
   const body=shieldFn();
@@ -40,10 +47,14 @@ test('Đình Lôi guard shield renderer reuses the shared idle-slot predicate',(
   assert.ok(gate,'mobile rebuild declares the idle-slot gate');
   assert.match(gate[1],/window\.authoredShieldShownAtIdleSlot\(unit\)/,'mobile rebuild keeps the idle-slot gate');
   assert.match(mobile,/filter\(unit=>\(unit\.statuses\|\|\[\]\)\.some\(s=>s\.type==="guard"[^\n]*\$\{idleShieldGate\}/,'mobile rebuild applies the gate in the filter');
-  // Deep-clean P2: the persistent-page shield draw is pre-applied in source battle.html;
-  // the rebuilt idle-slot filter feeds __hvPersistentPages directly (no build-time anchor).
+  // Deep-clean P2: the persistent-page shield draw is pre-applied in source battle.html; the
+  // guarded loop now routes through drawOwnerDinhShield (owner-visual-review.js), which still
+  // sinks into __hvPersistentPages.draw — the persistent-page owner remains the draw target.
   assert.match(body,/if\(!guarded\.length\)\{__hvPersistentPages\.release\('dinh-shield'\);return;\}/,'the rebuilt filter feeds the persistent-page shield draw');
-  assert.match(body,/for\(const unit of guarded\)__hvPersistentPages\.draw\(context,'dinh-shield',frame,unit\.x,unit\.y,330,186/,'guarded units draw through the persistent-page owner');
+  assert.match(body,/for\(const unit of guarded\)drawOwnerDinhShield\(context,unit,frame\)/,'guarded units draw through the owner shield owner');
+  const visual=readFileSync(new URL('../src/runtime/owner-visual-review.js',import.meta.url),'utf8');
+  assert.match(visual,/function drawOwnerDinhShield\(/,'owner shield owner is the one source of truth');
+  assert.match(visual,/__hvPersistentPages\.draw\(context,'dinh-shield',frame,body\.centerX,body\.centerY,/,'owner shield still sinks into the persistent-page owner');
 });
 
 test('Đình Lôi guard aura shows only while the guarded ally stands idle on its slot',()=>{
@@ -61,9 +72,12 @@ test('Đình Lôi guard aura shows only while the guarded ally stands idle on it
     DINH_LOI_IMAGES:{skill1Shield:{complete:true,naturalWidth:128}},
     dinhLoiFrame:()=>0,
     drawDinhLoiAtlasFrame:(...args)=>draws.push(args),
+    battleCharacterBody:u=>({height:186,centerX:u.x,centerY:u.y}),
+    battleVfxMirror:()=>1,
     __hvPersistentPages:{draw:(...args)=>draws.push(args),release(){}}};
   vm.createContext(scope);
   vm.runInContext(predicateSrc(),scope);
+  vm.runInContext(shieldOwnerSrc(),scope);
   const draw=vm.runInContext(shieldFn()+';drawDinhLoiPersistentShields',scope);
   // Paint a single frame and report which units got an aura sprite.
   const painted=()=>{draws.length=0;draw({},0);return draws.map(a=>a[3]).sort();};

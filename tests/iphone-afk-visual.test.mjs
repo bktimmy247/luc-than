@@ -26,9 +26,20 @@ test('AFK approach holds through the pack and regroups without modifying sparse 
 test('actual Dinh Loi projectile travels enemy-to-player and mirrors once',()=>{
  const bach=read('scripts/bach-dien-canvas-runtime-v1.mjs');const input=read('battle.html')+'\n'+bach.slice(bach.indexOf('function drawBachDienFx('),bach.indexOf('window.drawBachDienHero='));const patched=patchBattleVfxDirection(input);
  const code=patched.slice(patched.indexOf('function drawDinhLoiFx('),patched.indexOf('function drawDinhLoiPersistentShields('));
- const calls=[],actor={id:'a',team:'enemy',x:900,y:520},target={id:'t',team:'player',x:600,y:520};
- const context=vm.createContext({TEAM_ENEMY:'enemy',TEAM_PLAYER:'player',battleVfxMirror,dinhLoiFx:{kind:'basicProjectile',actorId:'a',targetId:'t',started:0,duration:1000},getUnit:id=>id==='a'?actor:target,DINH_LOI_ACTION_MS:4000,DINH_LOI_IMAGES:{basicProjectile:{}},dinhLoiFrame:()=>0,drawDinhLoiAtlasFrame:(...args)=>calls.push(args)});
- vm.runInContext(code,context);context.drawDinhLoiFx({},100);context.drawDinhLoiFx({},800);assert.ok(calls[1][3]<calls[0][3]);assert.equal(calls[0][7].flip,true);
+ const attacks=[],actor={id:'a',team:'enemy',x:900,y:520},target={id:'t',team:'player',x:600,y:520};
+ const context=vm.createContext({dinhLoiFx:{kind:'basicProjectile',actorId:'a',targetId:'t',started:0,duration:1000},getUnit:id=>id==='a'?actor:target,DINH_LOI_ACTION_MS:4000,DINH_LOI_IMAGES:{basicProjectile:{}},dinhLoiFrame:()=>0,drawOwnerDinhAttack:(...args)=>attacks.push(args),drawOwnerDinhUltimate:()=>{}});
+ vm.runInContext(code,context);context.drawDinhLoiFx({},100);context.drawDinhLoiFx({},800);
+ assert.equal(attacks.length,2,'basic projectile reaches the owner attack on both sampled frames');
+ assert.equal(attacks[0][3],actor,'owner attack receives the enemy actor');assert.equal(attacks[0][4],target,'and the player target');
+ // The owner attack mirrors once at its draw owner and spans the enemy->player midpoint.
+ const visual=read('src/runtime/owner-visual-review.js');
+ const owner=visual.slice(visual.indexOf('function drawOwnerDinhAttack('),visual.indexOf('function ownerRefreshSoundEvent('));
+ const ops=[];const fake={save(){},restore(){},translate:(x,y)=>ops.push(['t',x,y]),scale:(x,y)=>ops.push(['s',x,y]),drawImage:(...a)=>ops.push(['d',...a])};
+ const octx=vm.createContext({battleCharacterBody:u=>({centerX:u.x,centerY:u.y}),battleVfxMirror});
+ vm.runInContext(owner,octx);
+ octx.drawOwnerDinhAttack(fake,{complete:true,naturalWidth:480,naturalHeight:270},0,actor,target);
+ assert.deepEqual(ops.filter(o=>o[0]==='s'),[['s',-1,1]],'mirrors once for an enemy actor');
+ assert.deepEqual(ops.filter(o=>o[0]==='t'),[['t',750,520]],'spans the enemy->player midpoint');
 });
 
 test('browser fixture extracts the current hook despite intervening validation statement',async()=>{

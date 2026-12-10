@@ -3976,6 +3976,7 @@ function mixedStatView(unit,combat){
   const DINH_LOI_ASSET_BASE="assets/characters/dinh-loi/";
   const DINH_LOI_ASSET_NAMES=Object.freeze({idle:"idle-atlas.png",run:"run-atlas.png",hurt:"hit-atlas.png",defeated:"fall-atlas.png",attack:"basic-cast-atlas.png",ultimate:"ultimate-cast-atlas.png",basicProjectile:"basic-projectile-atlas.png",basicImpact:"basic-impact-atlas.png",skill1Shield:"skill1-shield-atlas.png",ultimateVfx:"ultimate-vfx-atlas.png",ultimateImpact:"ultimate-impact-atlas.png"});
   const DINH_LOI_CLIPS=Object.fromEntries(Object.entries(DINH_LOI_ASSET_NAMES).map(([key,file])=>{const portrait=key==='ultimateVfx'||key==='ultimateImpact';const source=DINH_LOI_ASSET_BASE+file,mobile=__HV_BATTLE_LOW_MEMORY?__HV_DINH_LOI_MOBILE_ATLASES[source]:null;const cellW=mobile?(portrait?135:240):(portrait?270:480),cellH=mobile?(portrait?240:135):(portrait?480:270);return [key,{src:mobile?.src||source,cols:8,rows:8,cellW,cellH,atlasWidth:mobile?.width||cellW*8,atlasHeight:mobile?.height||cellH*8}]}));
+  for(const key of ['ultimateVfx','ultimateImpact']){const c=DINH_LOI_CLIPS[key];const scale=c.cellW/270;c.cellW=480*scale;c.cellH=270*scale;c.atlasWidth=c.cellW*8;c.atlasHeight=c.cellH*8;}
   function dinhLoiImage(key){const clip=DINH_LOI_CLIPS[key];return clip?BATTLE_NATIVE_ATLAS_CACHE.ensure('dinh-loi:'+key,clip):null;}
   const DINH_LOI_IMAGES=new Proxy({}, {get(_target,key){return dinhLoiImage(key);}});
   function isDinhLoi(unit){return !!unit&&String(unit.sourceId||unit.sourceHeroId||unit.id)===DINH_LOI_ID;}
@@ -4019,20 +4020,20 @@ function battleVfxMirror(actor,sourceFacing=1){
  const facing=override==='left'||override===-1?-1:override==='right'||override===1?1:actor?.team==='enemy'?-1:1;
  return facing!==sourceFacing;
 }
-  function drawDinhLoiFx(context,time){
+  /*HV_BUILD:owner-visual-runtime*/
+function drawDinhLoiFx(context,time){
     const fx=dinhLoiFx;if(!fx)return;const elapsed=time-fx.started;if(elapsed<0)return;if(elapsed>=fx.duration){dinhLoiFx=null;return;}
     const actor=getUnit(fx.actorId),target=getUnit(fx.targetId);if(!actor)return;
     const p=Math.max(0,Math.min(1,elapsed/fx.duration)),frame=dinhLoiFrame(elapsed/fx.duration*DINH_LOI_ACTION_MS,false);
-    if(fx.kind==="basicProjectile"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-82+(target.y-actor.y)*p;drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicProjectile,frame,x,y,300,169,{baseline:84,flip:battleVfxMirror(actor)});}
-    else if(fx.kind==="basicImpact"&&target)drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicImpact,frame,target.x,target.y,370,208,{baseline:104,screen:true,flip:battleVfxMirror(actor)});
-    else if(fx.kind==="ultimateVfx"){const image=DINH_LOI_IMAGES.ultimateVfx;if(image?.complete&&image.naturalWidth>1){const cellW=Math.round(image.naturalWidth/8),cellH=Math.round(image.naturalHeight/8),sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.92;context.drawImage(image,sx,sy,cellW,cellH,170,45,WORLD.width-340,WORLD.height-90);context.restore();}}
-    else if(fx.kind==="ultimateImpact"){const image=DINH_LOI_IMAGES.ultimateImpact;if(image?.complete&&image.naturalWidth>1){const cellW=Math.round(image.naturalWidth/8),cellH=Math.round(image.naturalHeight/8),sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.96;context.drawImage(image,sx,sy,cellW,cellH,120,10,WORLD.width-240,WORLD.height-20);context.restore();}}
+    if((fx.kind==="basicProjectile"||fx.kind==="basicImpact")&&target)drawOwnerDinhAttack(context,DINH_LOI_IMAGES[fx.kind],frame,actor,target);
+    else if(fx.kind==="ultimateVfx"){const image=DINH_LOI_IMAGES.ultimateVfx;if(image?.complete&&image.naturalWidth>1){const cellW=Math.round(image.naturalWidth/8),cellH=Math.round(image.naturalHeight/8),sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.92;drawOwnerDinhUltimate(context,image,sx,sy,cellW,cellH,actor);context.restore();}}
+    else if(fx.kind==="ultimateImpact"){const image=DINH_LOI_IMAGES.ultimateImpact;if(image?.complete&&image.naturalWidth>1){const cellW=Math.round(image.naturalWidth/8),cellH=Math.round(image.naturalHeight/8),sx=(frame%8)*cellW,sy=Math.floor(frame/8)*cellH;context.save();context.globalCompositeOperation="screen";context.globalAlpha=.96;drawOwnerDinhUltimate(context,image,sx,sy,cellW,cellH,actor);context.restore();}}
   }
   function drawDinhLoiPersistentShields(context,time){
     const guarded=living(TEAM_PLAYER).concat(living(TEAM_ENEMY)).filter(unit=>(unit.statuses||[]).some(s=>s.type==="guard"&&s.sourceHeroId===DINH_LOI_ID)&&(typeof window==="undefined"||typeof window.authoredShieldShownAtIdleSlot!=="function"||window.authoredShieldShownAtIdleSlot(unit)));
     if(!guarded.length){__hvPersistentPages.release('dinh-shield');return;}
     const frame=dinhLoiFrame(time,true);
-    for(const unit of guarded)__hvPersistentPages.draw(context,'dinh-shield',frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});
+    for(const unit of guarded)drawOwnerDinhShield(context,unit,frame);
   }
   // QA probe (read-only): exposes the idle-slot decision per unit so a battle take can prove that the
   // painted aura follows the slot, not the moving body. Never affects gameplay.
@@ -8151,7 +8152,7 @@ function __hvRequestBattleSkip() {
   const __hvAuthoredAudioCueEvents=[];
   function __hvScheduleAuthoredSfx(actor,action,cuePerformanceMs,cue,actionId,signal=null,sampleCue='onset',eventOverride=null){
     if(__hvIsSkipping())return Promise.resolve(false);
-    const event=eventOverride||(action==='ultimate'?'ultimate':action==='skill'?'skill':'basic');
+    const event=eventOverride||ownerRefreshSoundEvent(actor,action)||(action==='ultimate'?'ultimate':action==='skill'?'skill':'basic'); /* OWNER_REFRESH_20261018 */
     const item={actionId:actionId||null,actorId:actor?.id||null,sourceId:actor?.sourceId||actor?.sourceHeroId||actor?.id||null,action,event,cue,sampleCue,cuePerformanceMs,requestedPerformanceMs:performance.now()};
     __hvAuthoredAudioCueEvents.push(item);
     if(__hvAuthoredAudioCueEvents.length>160)__hvAuthoredAudioCueEvents.splice(0,__hvAuthoredAudioCueEvents.length-160);
@@ -9631,7 +9632,7 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
       if(!target||target.hp<=0||target.team===actor.team)return;
       applyDamage(actor,target,multiplier);
       gainEnergy(actor,15);
-      const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;
+      const protectedAlly=ownerDinhProtectedAlly(actor,target,friends);
       const recipients=[actor,protectedAlly].filter((unit,index,list)=>unit&&list.indexOf(unit)===index);
       recipients.forEach(friend=>{const shield=settleLegacyShield(actor,friend,Math.max(1,Math.round(friend.maxHp*.20)),{combat:typeof splusCombat==='function'?splusCombat():null});addStatus(friend,{type:"guard",turns:2,sourceId:actor.id,sourceHeroId:DINH_LOI_ID});addFloater(friend,`HỒI VĂN +${shield}`,"#e7bd68",true);});
       actor.counterReady=true;actor._dinhLoiCounterSource=protectedAlly.id;
@@ -11362,6 +11363,8 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     let __hvActionAssets,__hvLegacyActionAssets;
     try{
       __hvActionAssets=await __hvSkipVisualAssets(()=>__hvBattleAssets.prepare(actor,action,target,battleId),battleId);
+      const ownerCue=ownerRefreshSoundEvent(actor,action);
+      if(ownerCue&&state.sound)await __hvSkipVisualAssets(()=>window.HonVietSfx?.prepare(ownerCue,{signal:__hvActionAssets.signal,timeoutMs:2000}),battleId);
       try{__hvLegacyActionAssets=await __hvSkipVisualAssets(()=>__hvLegacyAuthored.prepare(actor,action,__hvActionAssets.signal),battleId);}
       catch(error){__hvActionAssets.release();throw error;}
       if(isThayMoAuthored(actor)){
@@ -11593,7 +11596,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     if(linhImpact){linhImpact.clock.advance(LINH_DONG_TIMELINE[linhImpact.action].impactMs);linhImpact.impactResolved=true;}
     if(bachImpact){bachImpact.clock.advance(BACH_DIEN_TIMELINE[bachImpact.action].impactMs);bachImpact.impactResolved=true;}
     if(resolveAtImpact){phase1Trace?.marker('impact',{actionId:phase1ActionId,targetId:target?.id||null,position:{x:target?.x??actor.x,y:target?.y??actor.y}});resolveAction(actor, action, target, phase1ActionId);}
-    if(!usesThayMoAuthored && !usesLucAnh && !usesLinhDong && !usesBachDien) triggerImpactPresentation(actor, target, action);
+    if(!usesDinhLoi && !usesThayMoAuthored && !usesLucAnh && !usesLinhDong && !usesBachDien) triggerImpactPresentation(actor, target, action);
     if(usesOngPhoGif && action === "basic" && actor._ongPhoBasicSecondHitPlan){
       const plan=actor._ongPhoBasicSecondHitPlan; delete actor._ongPhoBasicSecondHitPlan;
       // v3.17.3 chain semantics: strike #2 is the SAME complete authored basic attack.
@@ -12216,7 +12219,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     lac_yen:'assets/heroes-concept/crops/ranger-00.png',cung_thu_tre:'assets/heroes-concept/crops/ranger-00.png',
     co_dao_ganh_hoi:'assets/heroes-concept/crops/duelist-00.png',phong_tu:'assets/heroes-concept/crops/duelist-00.png',
     thuy_nuong_roi_nuoc:'assets/heroes-concept/crops/mystic-00.png',hong_lien_dao_nuong:'assets/heroes-concept/crops/striker-00.png',
-    thach_quyen:'assets/heroes-concept/crops/striker-00.png',dinh_loi:'assets/heroes-concept/crops/guardian-00.png',
+    thach_quyen:'assets/heroes-concept/crops/striker-00.png',dinh_loi:'assets/characters/dinh-loi/owner-portrait.webp',
     to_diep:'assets/heroes-concept/crops/duelist-00.png'
   });
   const RESULT_PORTRAIT_CACHE=new Map();
@@ -13176,7 +13179,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       const frame=Math.min(THAY_MO_ULTIMATE_VFX_FRAMES-1,Math.floor(t/THAY_MO_ULTIMATE_VFX_FRAME_MS));
       const sx=(frame%THAY_MO_ULTIMATE_VFX_COLS)*THAY_MO_ULTIMATE_VFX_STRIDE_W+THAY_MO_ULTIMATE_VFX_PAD;
       const sy=Math.floor(frame/THAY_MO_ULTIMATE_VFX_COLS)*THAY_MO_ULTIMATE_VFX_STRIDE_H+THAY_MO_ULTIMATE_VFX_PAD;
-      const drawW=Math.min(790,Math.max(710,bounds.w+270)),drawH=Math.min(430,Math.max(390,bounds.h+250));
+      const drawW=Math.min(790,Math.max(710,bounds.w+270)),drawH=drawW*270/480;
       context.save();context.translate(bounds.cx,bounds.cy);context.globalCompositeOperation="screen";context.globalAlpha=.96;
       context.drawImage(THAY_MO_ULTIMATE_VFX_IMAGE(),sx,sy,THAY_MO_ULTIMATE_VFX_CELL_W,THAY_MO_ULTIMATE_VFX_CELL_H,-drawW*.5,-drawH*.5,drawW,drawH);context.restore();
     }
@@ -13377,8 +13380,8 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     const elapsed = time - unit.stateStarted;
     const progress = Core.clamp(elapsed / Math.max(1, unit.stateDuration), 0, 1);
     const runPhase = elapsed * 0.025;
-    const idleBob = REDUCED_MOTION || isLucAnh(unit) || isLinhDong(unit) || isBachDien(unit) ? 0 : Math.sin(time * 0.0032 + unit.phase) * 3.2;
-    const runBob = unit.state === "run" ? Math.abs(Math.sin(runPhase)) * -6 : 0;
+    const idleBob = REDUCED_MOTION || isThayMoAuthored(unit) || isLucAnh(unit) || isLinhDong(unit) || isBachDien(unit) ? 0 : Math.sin(time * 0.0032 + unit.phase) * 3.2;
+    const runBob = !isThayMoAuthored(unit) && unit.state === "run" ? Math.abs(Math.sin(runPhase)) * -6 : 0;
     const hurtJitter = unit.state === "hurt" && !isOngPho(unit) && !isLinhDong(unit) && !isBachDien(unit) && !isThayMoHitQa(unit) ? Math.sin(progress * Math.PI * 7) * 8 : 0;
     let dodgeRecoilX = 0;
     let dodgeLean = 0;
@@ -13430,7 +13433,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       context.rotate((unit.team === TEAM_PLAYER ? -1 : 1) * eased * 1.42);
       context.translate(0, eased * 30);
     }
-    if (!alive && !isOngPho(unit) && !isLinhDong(unit) && !isBachDien(unit)) {
+    if (!alive && !isThayMoAuthored(unit) && !isOngPho(unit) && !isLinhDong(unit) && !isBachDien(unit)) {
       context.rotate((unit.team === TEAM_PLAYER ? -1 : 1) * defeat.fallProgress * 1.45);
       context.translate(0, defeat.fallProgress * 30);
     }
@@ -13445,7 +13448,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       lean = -0.12 + strikeCurve * 0.34;
       legSwing = strikeCurve * 9;
     }
-    if (!isOngPho(unit) && !isLucAnh(unit) && !isLinhDong(unit) && !isBachDien(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));
+    if (!isThayMoAuthored(unit) && !isOngPho(unit) && !isLucAnh(unit) && !isLinhDong(unit) && !isBachDien(unit)) context.rotate(lean * (unit.team === TEAM_PLAYER ? 1 : -1));
 
     if (unit.team === TEAM_ENEMY && !(typeof isLinhDong === "function" && isLinhDong(unit)) && !(typeof isBachDien === "function" && isBachDien(unit))) context.scale(-1, 1);
 
@@ -14631,7 +14634,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
  }
  function show(victory,snap){
   const m=mvpFromSnapshot(snap),name=m?.name||'Chiến tướng',damage=Math.round(Number(m?.damage)||0),kills=Math.round(Number(m?.kills)||0);root.className='show '+(victory?'irv-victory':'irv-defeat');
-  const base=victory?'assets/result-victory-v6/':'assets/result-defeat-v4/';root.innerHTML=`<main class="irv-viewport"><img class="irv-stage" src="${base}victory-stage-original-quality-smooth-v5.apng"><img class="irv-card" src="${base}victory-info-card-portrait-v6.png"><img class="irv-title" src="${base}${victory?'victory-text-clean-smooth-v5.apng':'defeat-clean-loop.apng'}"><div class="irv-hero-wrap"><canvas class="irv-hero ${victory?'run':'fall'}" width="480" height="270"></canvas>${victory?'<canvas class="irv-hero idle" width="480" height="270"></canvas>':''}</div><section class="irv-result"><small>Xuất sắc nhất phe ta</small><h1>${name}</h1><p>⚔ ${damage} sát thương · ☠ ${kills} kết liễu</p></section>${victory?`${renderResultRewards(snap)}`:`<section class="irv-tips"><div class="irv-grid"><button class="irv-tip" data-nav="campaign"><img src="${base}idle-reward.png">Thưởng treo máy</button><button class="irv-tip" data-nav="heroes"><img src="${base}upgrade-hero.png">Tăng cấp tướng</button><button class="irv-tip" data-nav="summon"><img src="${base}summon-hero.png">Chiêu mộ danh tướng</button><button class="irv-tip" data-nav="forge"><img src="${base}equip-gear.png">Mang trang bị</button></div></section>`}<section class="irv-actions"><button class="irv-btn" data-result-action="confirm">${victory?'Xác nhận':'Xác nhận'}</button><button class="irv-btn" data-result-action="${victory?'next':'back'}">${victory?'Ải sau':'Quay lại'}</button></section></main>`;
+  const base=victory?'assets/result-victory-v6/':'assets/result-defeat-v4/';root.innerHTML=`<main class="irv-viewport"><img class="irv-stage" src="${base}victory-stage-original-quality-smooth-v5.apng"><img class="irv-card" src="${base}victory-info-card-portrait-v6.png"><img class="irv-title" src="assets/owner-refresh-20261018/${victory?'result-victory-wings.png':'result-defeat-wings.png'}"><img class="irv-word" alt="${victory?'Victory':'Defeat'}" decoding="sync" style="opacity:0" onload="this.style.opacity=1" src="assets/result-art/result-word-v2/${victory?'victory':'defeat'}.svg"><div class="irv-hero-wrap"><canvas class="irv-hero ${victory?'run':'fall'}" width="480" height="270"></canvas>${victory?'<canvas class="irv-hero idle" width="480" height="270"></canvas>':''}</div><section class="irv-result"><small>Xuất sắc nhất phe ta</small><h1>${name}</h1><p>⚔ ${damage} sát thương · ☠ ${kills} kết liễu</p></section>${victory?`${renderResultRewards(snap)}`:`<section class="irv-tips"><div class="irv-grid"><button class="irv-tip" data-nav="campaign"><img src="${base}idle-reward.png">Thưởng treo máy</button><button class="irv-tip" data-nav="heroes"><img src="${base}upgrade-hero.png">Tăng cấp tướng</button><button class="irv-tip" data-nav="summon"><img src="${base}summon-hero.png">Chiêu mộ danh tướng</button><button class="irv-tip" data-nav="forge"><img src="${base}equip-gear.png">Mang trang bị</button></div></section>`}<section class="irv-actions"><button class="irv-btn" data-result-action="confirm">${victory?'Xác nhận':'Xác nhận'}</button><button class="irv-btn" data-result-action="${victory?'next':'back'}">${victory?'Ải sau':'Quay lại'}</button></section></main>`;
   if(!window.__HV_RESULT_MOTION_CAN_DRAW?.(m))root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));
  }
  window.__showIntegratedResultV6=show;window.__hideIntegratedResultV6=()=>{root.className='';root.innerHTML=''};

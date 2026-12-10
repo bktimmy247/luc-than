@@ -47,12 +47,17 @@ test('result loot tiles use the shared map instead of a private icon table', () 
 });
 
 test('result word mark is vector, sized to the crest, and no longer the 480px raster', () => {
+  // Deep-clean P2 m2: the word-mark rewrite is pre-applied in source battle.html; its
+  // <style> lives in the chain-position head fragment. Same assertions, new owners.
+  const battle = read('battle.html');
   const patch = read('scripts/build/owner-refresh-20261018.mjs');
-  assert.ok(patch.includes('assets/result-art/result-word-v2/'), 'word mark not pointed at the vector asset');
-  assert.ok(/result-word-v2\/[\s\S]{0,40}\.svg/.test(patch), 'word mark src is not an .svg');
+  const head = read('src/ui/folded/owner-refresh-word-mark-head.html');
+  assert.ok(battle.includes('assets/result-art/result-word-v2/'), 'word mark not pointed at the vector asset');
+  assert.ok(/result-word-v2\/[\s\S]{0,40}\.svg/.test(battle), 'word mark src is not an .svg');
+  assert.ok(!battle.includes('-letters.png'), 'raster lettering still referenced');
   assert.ok(!patch.includes('-letters.png'), 'raster lettering still referenced');
-  assert.match(patch, /\.irv-word\{[^}]*width:min\(62vw,286px\)!important/);
-  assert.match(patch, /\.irv-word\{[^}]*aspect-ratio:auto!important/);
+  assert.match(head, /\.irv-word\{[^}]*width:min\(62vw,286px\)!important/);
+  assert.match(head, /\.irv-word\{[^}]*aspect-ratio:auto!important/);
   const svg = read('assets/result-art/result-word-v2/victory.svg');
   assert.match(svg, /viewBox="0 0 [\d.]+ [\d.]+"/);
   assert.ok(!/<text/.test(svg), 'word mark must be outlines, not live text');
