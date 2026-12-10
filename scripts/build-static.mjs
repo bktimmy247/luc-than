@@ -45,6 +45,23 @@ for (const name of ['index.html', 'battle.html']) {
   writeFileSync(slotPath, slotHtml.replace(/<!--HV_SLOT_(?:HEAD|BODY)_\d{3}(?::[^>]*)?-->\n?/g, ''));
 }
 
+// S6-DC-P1: marker-slot contract (deep-clean audit strategy B). Modules with a
+// computed head/body payload fill their own `<!--HV_BUILD:*-->` slot instead of
+// anchor-matching surrounding code. A source-static marker right before
+// </head>/</body> would flip dist byte order against the chain-position fragment
+// installs (see the afk-chest-runtime-v1 comment below), so the marker is placed
+// HERE at the module's chain position and consumed by the module in the same step.
+function placeBuildMarker(file, marker, at) {
+  const tag = at === 'head' ? '</head>' : at === 'body' ? '</body>' : null;
+  if (!tag) throw new Error(`placeBuildMarker: unknown position ${at}`);
+  const htmlPath = join(out, file);
+  let html = readFileSync(htmlPath, 'utf8');
+  if (html.includes(marker)) throw new Error(`placeBuildMarker: ${marker} already present in ${file}`);
+  if (html.split(tag).length !== 2) throw new Error(`placeBuildMarker: ${file} must contain exactly one ${tag}`);
+  html = html.replace(tag, `${marker}\n${tag}`);
+  writeFileSync(htmlPath, html);
+}
+
 // S3a: the hub stylesheet is a real file now (src/ui/styles/*.css), linked from
 // index.html at the exact position of the <style> blocks it replaced. Copy it
 // before the patch owners run so dist always ships what the <link> points at.
@@ -214,8 +231,11 @@ installFoldedFragment(root, { fragment: 'afk-chest-runtime-v1-body.html', id: 'h
   html = html.replace(tail, tail.slice(0, -2) + ' window.HonVietReturnContext?.afterScreenChange?.({name}); }');
   writeFileSync(indexPath, html);
 }
-// S6-generators: forge-item-assets-v1.mjs moved to scripts/build/forge-item-assets.mjs (top-level
-// build step: forge runtime/CSS + registry head install into dist/index.html).
+// S6-generators: forge-item-assets-v1.mjs moved to scripts/build/forge-item-assets.mjs.
+// S6-DC-P1 (strategy B): head slot placed at this chain position; the module fills
+// <!--HV_BUILD:forge-head--> + the static <!--HV_BUILD:forge-runtime--> slot in
+// source index.html (dead renderForge region deleted). No anchor matching remains.
+placeBuildMarker('index.html', '<!--HV_BUILD:forge-head-->', 'head');
 await import('./build/forge-item-assets.mjs');
 // S6-coupled: settlement-navigation-v1 + return-context-v1 + opening-loop-v1 folded into
 // source as one coupled group (opening-loop's battleMarker edit lands on settlement-nav's
