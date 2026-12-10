@@ -63,19 +63,22 @@ export function installFarmAttackSpecs(root) {
   }
   const file = join(root, 'dist', 'index.html');
   const html = readFileSync(file, 'utf8');
-  const anchor = 'function sampleCampaignFarm(';
-  if (!html.includes(anchor)) throw new Error('FARM_SPECS: anchor not found');
+  // Owned slot (S6-P3 deep-clean, strategy C): the afk-chest fragment authors
+  // /*HV_BUILD:farm-attack-specs*/ immediately before `function sampleCampaignFarm(`; this
+  // step consumes it with the computed Object.assign pair. No cross-step text dependency.
+  const specsSlot = '/*HV_BUILD:farm-attack-specs*/';
+  if (html.split(specsSlot).length !== 2) throw new Error('FARM_SPECS: specs slot missing/ambiguous');
   if (html.includes('/* farm-attack-specs */')) return html;      // idempotent
   const inject = '/* farm-attack-specs */Object.assign(farmAttackSpecs,' + JSON.stringify(attacks) + ');\n'
     + 'Object.assign(farmBasicVfxSpecs,' + JSON.stringify(vfx) + ');\n';
-  let out = html.replace(anchor, inject + anchor);
+  let out = html.replace(specsSlot, () => inject);
   // campaign-resource-lifecycle-v1 removed the attack prefetch (it used untracked Images), so an atlas was only
   // requested once its hero had started swinging and then queued behind six heroes' idle pages - only the first
   // hero ever got to attack. Request every squad member's attack page through the budgeted cache once the march
   // is over (spawn phase, ~1.2 s before the first swing): during the march the run pages need that room.
-  const pre = '    // Attack atlases are requested with their spec only by the attacking actor.';
-  if (out.split(pre).length !== 2) throw new Error('FARM_SPECS: prefetch anchor not found');
-  out = out.replace(pre, pre + '\n    if(farm.phase!==\'march\')for(const actor of farm.actors){const k=campaignActorArtId(actor.id),a=farmAttackSpecs[k];'
+  const preSlot = '/*HV_BUILD:farm-prefetch*/';
+  if (out.split(preSlot).length !== 2) throw new Error('FARM_SPECS: prefetch slot missing/ambiguous');
+  out = out.replace(preSlot, () => '\n    if(farm.phase!==\'march\')for(const actor of farm.actors){const k=campaignActorArtId(actor.id),a=farmAttackSpecs[k];'
     + 'if(a){const first=campaignPagedSprite(a,farmAttackPacks[k],0).spec;imageForScene(first.src,first);}}');
   // Six idle pages + run pages + six attack pages do not fit the old scene budget (96 MiB): the later heroes'
   // attacks were refused every round. 128 MiB - still below the 144 MiB the battle already runs at on phones,

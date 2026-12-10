@@ -863,6 +863,8 @@ installDinhLoiMobileAtlases(root);
 // AFK/preparation farm: every authored hero gets a run-in + attack spec from the atlas they already ship.
 // S6-generators: campaign-farm-attack-specs-v1.mjs moved to scripts/build/campaign-farm-attack-specs.mjs
 // (AFK farm attack/VFX spec table + prefetch + scene budget on dist/index.html).
+// S6-P3(dc): anchors replaced by slots this step owns, authored in the afk-chest fragment:
+// /*HV_BUILD:farm-attack-specs*/, /*HV_BUILD:farm-prefetch*/, /*HV_BUILD:campaign-cache*/.
 const { installFarmAttackSpecs } = await import('./build/campaign-farm-attack-specs.mjs');
 installFarmAttackSpecs(root);
 // Đình Lôi glow sheets at half size on phones: his 443 MiB of atlases evicted our heroes' idle pages (flicker).

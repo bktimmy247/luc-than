@@ -1306,7 +1306,7 @@ function campaignWorldForChapter(index) {
   return CAMPAIGN_CHAPTER_WORLDS[Number.isInteger(index) ? index : 0] || CAMPAIGN_CHAPTER_WORLDS[0];
 }
 // One shared, deterministic presentation clock; no transactions or combat state.
-function sampleCampaignFarm(time, squad, quiet = false, specs = {}, world = null) {
+/*HV_BUILD:farm-attack-specs*/function sampleCampaignFarm(time, squad, quiet = false, specs = {}, world = null) {
   if (quiet || !squad.length) return null;
   const tick=Math.max(0,Number(time)||0), cycle=Math.floor(tick/24000), elapsed=tick%24000;
   const path=world?.path||CAMPAIGN_TRAVEL_PATH;
@@ -1413,7 +1413,7 @@ function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
   const image=imageForScene(monster.src);
   const ready=image.complete&&image.naturalWidth>0;
   if(layer==='monsters-back'||layer==='monsters-front') {
-    // Attack atlases are requested with their spec only by the attacking actor.
+    // Attack atlases are requested with their spec only by the attacking actor./*HV_BUILD:farm-prefetch*/
 
     for(const mob of [...farm.mobs].sort((a,b)=>a.worldY-b.worldY)) {
       if(!ready||mob.alpha<=0)continue;
