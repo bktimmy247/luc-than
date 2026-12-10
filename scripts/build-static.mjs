@@ -907,9 +907,13 @@ installFarmAttackSpecs(root);
 installFoldedFragment(root, { fragment: 'hero-rarity-stars-end.html', id: 'hv-polished-close-controls', at: 'end' });
 
 // Owner-requested clean tower scene preview, after legacy art owners.
-// S6-generators: hub-main-city-art-v1.mjs moved to scripts/build/hub-main-city-art.mjs (hub art URL rewrite).
-const { installMainCityArt } = await import('./build/hub-main-city-art.mjs');
-installMainCityArt(root);
+// S6-DC-P1 (strategy A): the hub-main-city-art module is folded and DELETED — the background
+// URL rewrite (citadel -> main-city-tower-cranes-v1) and the hub-foreground-depth <img>
+// removal are pre-applied to source index.html; the static head style is a chain-position
+// fragment (a source-inline </head> style would flip dist byte order). The module's
+// missing-asset guard stays fail-closed here.
+if (!existsSync(join(root, 'dist/assets/hub/an-ba-dao/main-city-tower-cranes-v1.webp'))) throw new Error('Main city art asset missing');
+installFoldedFragment(root, { fragment: 'main-city-art-v1-head.html', id: 'hv-main-city-art-v1', at: 'head' });
 
 // Owner 2026-11-05: SSR showcase reuses the exact detail idle renderers (optional target canvas). Keep LAST.
 // S6-generators: detail-idle-target-v1.mjs moved to scripts/build/detail-idle-target.mjs

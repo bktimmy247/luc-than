@@ -4410,9 +4410,9 @@ function renderArtHub(st){
   const nextText=next?`Chương ${next.idx+1} · ${next.name||'Hành trình tiếp theo'}`:'Biên Niên hiện tại đã hoàn tất';
   st.innerHTML=`<div class="art-hub" data-testid="art-hub-v3">
     <div class="hv-parallax" aria-label="Thành Chính Hồn Việt trên mây, kiến trúc Việt Nam trong nắng sớm">
-      <img class="hv-parallax-layer hv-daylight-base" src="assets/hub/background-v3240/vietnamese-cloud-citadel.lossless-v1.webp" alt="" draggable="false">
+      <img class="hv-parallax-layer hv-daylight-base" src="assets/hub/an-ba-dao/main-city-tower-cranes-v1.webp" alt="" draggable="false">
     </div>
-    <img class="hub-foreground-depth" src="assets/hub/foreground-v3240/vietnamese-gateway-foreground.lossless-v1.webp" alt="" draggable="false">
+    
     <div class="art-top">
       <div class="art-player"><div class="art-avatar${lead&&characterAsset(P.squad[0]?.id,'avatar')?' hero-hub-avatar':''}" style="${lead?heroThumbInline(P.squad[0]?.id,'avatar'):''}">${lead?heroThumbText(P.squad[0]?.id,lead.name):'HV'}</div><div class="art-playercopy"><b>${lead?.name||'Kẻ Mất Ngủ'}</b><small>Lv.${P.playerLevel||P.level||1}</small><div class="art-power">🔥 ${teamPower().toLocaleString('vi-VN')}</div></div></div>
       <div class="art-resources"><div class="art-res" data-resource-go="campaign" role="button" tabindex="0" aria-label="Khiêu chiến để kiếm vàng"><i class="res-icon res-icon-gold" aria-hidden="true"></i><span class="res-value">${Number(P.gold||0).toLocaleString('vi-VN')}</span><span class="art-res-plus" aria-hidden="true">+</span></div><div class="art-res" data-resource-go="daily" role="button" tabindex="0" aria-label="Mở Lịch Luyện để nhận ngọc"><i class="res-icon res-icon-gem" aria-hidden="true"></i><span class="res-value">${Number(P.gems||0).toLocaleString('vi-VN')}</span><span class="art-res-plus" aria-hidden="true">+</span></div><div class="art-res" data-resource-go="daily" role="button" tabindex="0" aria-label="Mở Lịch Luyện để nhận thể lực"><i class="res-icon res-icon-energy" aria-hidden="true"></i><span class="res-value">${P.stamina||0}</span><span class="art-res-plus" aria-hidden="true">+</span></div></div>
