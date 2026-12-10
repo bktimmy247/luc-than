@@ -916,10 +916,12 @@ if (!existsSync(join(root, 'dist/assets/hub/an-ba-dao/main-city-tower-cranes-v1.
 installFoldedFragment(root, { fragment: 'main-city-art-v1-head.html', id: 'hv-main-city-art-v1', at: 'head' });
 
 // Owner 2026-11-05: SSR showcase reuses the exact detail idle renderers (optional target canvas). Keep LAST.
-// S6-generators: detail-idle-target-v1.mjs moved to scripts/build/detail-idle-target.mjs
-// (last-in-chain detail-idle optional-target pass; slot preserved).
-const { installDetailIdleTargets } = await import('./build/detail-idle-target.mjs');
-installDetailIdleTargets(root);
+// S6-DC-P1 (strategy A): detail-idle-target module folded into source index.html and DELETED.
+// The optional-target (target) rewrite of startLucAnh/startLinhDong/startBeAn/startOwnerRefresh
+// detail idles is pre-applied to source index.html (const own=!target contract, see
+// tests/hero-detail-idle-frame.test.mjs). No build step remains: the transform was
+// "same text, restructured" and is silent once the (target) form is present, so a
+// fail-closed assert on the source bodies replaces the deleted module.
 
 // S6a: tower / arena / expedition concept skins moved to static fragments
 // (src/ui/folded/index-concepts-*.html). Keep this call at the same position:

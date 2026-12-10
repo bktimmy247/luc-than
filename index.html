@@ -4880,11 +4880,11 @@ function renderHeroes(){ const g=document.getElementById('heroGrid'); g.innerHTM
 }
 function heroPower(id){ const s=heroStats(id); return Math.round(s.hp/8+s.atk*4+s.def*3+s.spd*2); }
 let _lucDetailRaf=0;
-function startLucAnhDetailIdle(){
-  cancelAnimationFrame(_lucDetailRaf);const cv=document.getElementById('lucAnhDetailIdle');if(!cv)return;const css=260,dpr=Math.min(3,window.devicePixelRatio||1);cv.style.width=css+'px';cv.style.height=css+'px';cv.style.filter='none';cv.width=Math.round(css*dpr);cv.height=Math.round(css*dpr);const c=cv.getContext('2d'),a=LUC_ANH_ANIMS.idle,preferred=LUC_ANH_IMAGES.idle,start=performance.now();
-  function tick(){if(!cv.isConnected)return;c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.clearRect(0,0,css,css);if(preferred?.complete&&preferred.naturalWidth>1){const f=lucFrame(a,start,true),sx=(f%a.cols)*a.w,sy=Math.floor(f/a.cols)*a.h;c.drawImage(preferred,sx,sy,a.w,a.h,0,0,css,css);}_lucDetailRaf=requestAnimationFrame(tick);}
+function startLucAnhDetailIdle(target){const own=!target;let raf=0;
+  if(own)cancelAnimationFrame(_lucDetailRaf);const cv=(target||document.getElementById('lucAnhDetailIdle'));if(!cv)return;const css=260,dpr=Math.min(3,window.devicePixelRatio||1);cv.style.width=css+'px';cv.style.height=css+'px';cv.style.filter='none';cv.width=Math.round(css*dpr);cv.height=Math.round(css*dpr);const c=cv.getContext('2d'),a=LUC_ANH_ANIMS.idle,preferred=LUC_ANH_IMAGES.idle,start=performance.now();
+  function tick(){if(!cv.isConnected)return;c.setTransform(dpr,0,0,dpr,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.clearRect(0,0,css,css);if(preferred?.complete&&preferred.naturalWidth>1){const f=lucFrame(a,start,true),sx=(f%a.cols)*a.w,sy=Math.floor(f/a.cols)*a.h;c.drawImage(preferred,sx,sy,a.w,a.h,0,0,css,css);}(raf=requestAnimationFrame(tick),own&&(_lucDetailRaf=raf));}
   tick();
-}
+;return()=>cancelAnimationFrame(raf);}
 
 function renderHeroDetail(id){ const _enteringHeroDetail=(ST.screen!=='heroDetail'||ST._heroDetailId!==id); window.HonVietReturnContext?.enterHeroDetail?.({entering:_enteringHeroDetail,from:ST.screen,mode:ST.mode||null,encounterId:ST.battleId||ST.chapterIdx||null,heroId:id,filter:typeof heFilter==='string'?heFilter:'all'}); ST._heroDetailId=id; const h=DATA.heroes[id], st=heroStats(id), lo=DATA.lore[id]||{epi:h.role,unlock:null,lines:["Cư dân Giang Hồ. Chuyện đời họ sẽ được kể vào một đêm đủ dài."]}, shards=P.shards[id]||0, _masterArt=characterAsset(id,'master'), _detailPortrait=_masterArt?heroArtInline(id,'master'):roleArtInline(id), _detailSrc=portraitSrc(id,'master'), _detailBackground=characterAsset(id,'detailBackground'), _kit=typeof window!=='undefined'&&typeof window.honVietSkillKitFor==='function'?window.honVietSkillKitFor(id):null, _kitProgression=typeof window!=='undefined'&&typeof window.honVietSkillProgressionFor==='function'?window.honVietSkillProgressionFor(id,{skillLevels:P.heroes?.[id]?.skillLevels||{}}):null, _basicAction=_kit?.actions?.basic, _ultimateAction=_kit?.actions?.ultimate, _passiveAction=_kit?.passives?.[0], _basicName=_basicAction?.name||h.skill?.name||'Đánh thường', _basicDesc=_basicAction?.description||h.skill?.desc||'Đòn đánh cơ bản của chiến tướng.', _basicCost=_basicAction?.cost??h.skill?.cost??0, _ultimateName=_ultimateAction?.name||h.ultimate?.name||'Tuyệt kỹ', _ultimateDesc=_ultimateAction?.description||h.ultimate?.desc||'Tuyệt kỹ riêng của chiến tướng.', _ultimateCost=_ultimateAction?.cost??h.ultimate?.cost??60, _passiveName=_passiveAction?.name||h.passive?.name||'Nội tại', _passiveDesc=_passiveAction?.effect||h.passive?.desc||'Nội tại riêng của chiến tướng.', _basicLevel=_kitProgression?.skillLevels?.basic||1, _ultimateLevel=_kitProgression?.skillLevels?.ultimate||1, _legacySkillLevel=_kitProgression?.legacySkillLevels?.skill||1;
   document.getElementById('hdName').textContent=h.name;
@@ -5073,43 +5073,43 @@ function startHongThuongDetailIdle(targetCanvas){
 }
 
 // Uses the existing detail RAF owner; closing/replacing the detail cancels it.
-function startOwnerRefreshDetailIdle(id){
- cancelAnimationFrame(_lucDetailRaf);
- const stage=document.querySelector('#hdBody .hstage[data-hero-id="'+id+'"]');if(!stage)return;
- const portrait=stage.querySelector('.hsava');if(!portrait)return;
- const cv=document.createElement('canvas'),ctx=cv.getContext('2d');if(!ctx)return;
+function startOwnerRefreshDetailIdle(id,target){const own=!target;let raf=0;
+ if(own)cancelAnimationFrame(_lucDetailRaf);
+ const stage=own&&document.querySelector('#hdBody .hstage[data-hero-id="'+id+'"]');if(own&&!stage)return;
+ const portrait=own?stage.querySelector('.hsava'):null;if(own&&!portrait)return;
+ const cv=target||document.createElement('canvas'),ctx=cv.getContext('2d');if(!ctx)return;
  const dpr=Math.min(2,window.devicePixelRatio||1),size=300;
- cv.width=cv.height=size*dpr;cv.style.cssText='width:300px;height:300px;max-width:100%;display:block;margin:0 auto;position:relative;z-index:2';
+ cv.width=cv.height=size*dpr;if(!own){cv.style.width='300px';cv.style.height='300px';}else cv.style.cssText='width:300px;height:300px;max-width:100%;display:block;margin:0 auto;position:relative;z-index:2';
  cv.setAttribute('aria-label',(id==='dinh_loi'?'Đình Lôi':'Thầy Mo')+' idle');
- portrait.after(cv);
+ if(own)portrait.after(cv);
  const image=new Image();image.decoding='async';
  let meta=null,started=performance.now();
  const abort=new AbortController();
  fetch('assets/owner-refresh-20261018/manifest.json',{signal:abort.signal}).then(r=>{if(!r.ok)throw Error('idle manifest '+r.status);return r.json();}).then(m=>{if(!cv.isConnected)return;meta=m.clips[id==='dinh_loi'?'dinh-idle':'thay-idle'];image.src='assets/owner-refresh-20261018/'+meta.file;}).catch(()=>{});
  function tick(){
-  if(!cv.isConnected||ST.screen!=='heroDetail'){abort.abort();return;}
+  if(!cv.isConnected||(own&&ST.screen!=='heroDetail')){abort.abort();return;}
   if(meta&&image.complete&&image.naturalWidth>1){
-   portrait.hidden=true;portrait.style.display='none';
+   if(portrait){portrait.hidden=true;portrait.style.display='none';}
    const total=meta.durations.reduce((a,b)=>a+b,0);let t=(performance.now()-started)%total,f=0;
    while(f<meta.frames-1&&t>=meta.durations[f])t-=meta.durations[f++];
    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,size,size);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
    const scale=285/meta.cellH,w=meta.cellW*scale;
    ctx.drawImage(image,f%meta.cols*meta.cellW,Math.floor(f/meta.cols)*meta.cellH,meta.cellW,meta.cellH,(size-w)/2,15,w,285);
   }
-  _lucDetailRaf=requestAnimationFrame(tick);
+  (raf=requestAnimationFrame(tick),own&&(_lucDetailRaf=raf));
  }
- _lucDetailRaf=requestAnimationFrame(tick);
-}
+ (raf=requestAnimationFrame(tick),own&&(_lucDetailRaf=raf));
+;return()=>{cancelAnimationFrame(raf);abort.abort();};}
 
 const BE_AN_META_DETAIL={"cellW":528,"cellH":336,"cols":6,"frames":30,"durationMs":2833.333,"src":"assets/characters/be-an/detail-8bded80b.webp"};
- function startBeAnDetailIdle(){
- cancelAnimationFrame(_lucDetailRaf);const cv=document.getElementById('beAnDetailIdle');if(!cv)return;
+ function startBeAnDetailIdle(target){const own=!target;let raf=0;
+ if(own)cancelAnimationFrame(_lucDetailRaf);const cv=(target||document.getElementById('beAnDetailIdle'));if(!cv)return;if(target){cv.width=BE_AN_META_DETAIL.cellW;cv.height=BE_AN_META_DETAIL.cellH;}
  const cellW=BE_AN_META_DETAIL.cellW,cellH=BE_AN_META_DETAIL.cellH,ctx=cv.getContext('2d');
  const image=new Image();image.decoding='async';image.src=BE_AN_META_DETAIL.src;
  const start=performance.now();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  const rate=BE_AN_META_DETAIL.frames/BE_AN_META_DETAIL.durationMs,cols=BE_AN_META_DETAIL.cols;
- function tick(){if(!cv.isConnected){image.src='';return;}const frame=Math.floor((performance.now()-start)*rate)%BE_AN_META_DETAIL.frames;if(image.complete&&image.naturalWidth){ctx.clearRect(0,0,cellW,cellH);ctx.imageSmoothingQuality='high';ctx.drawImage(image,(frame%cols)*cellW,Math.floor(frame/cols)*cellH,cellW,cellH,0,0,cellW,cellH);}_lucDetailRaf=requestAnimationFrame(tick);}tick();
- }
+ function tick(){if(!cv.isConnected){image.src='';return;}const frame=Math.floor((performance.now()-start)*rate)%BE_AN_META_DETAIL.frames;if(image.complete&&image.naturalWidth){ctx.clearRect(0,0,cellW,cellH);ctx.imageSmoothingQuality='high';ctx.drawImage(image,(frame%cols)*cellW,Math.floor(frame/cols)*cellH,cellW,cellH,0,0,cellW,cellH);}(raf=requestAnimationFrame(tick),own&&(_lucDetailRaf=raf));}tick();
+ ;return()=>cancelAnimationFrame(raf);}
  function startAuthoredDetailIdle(id,targetCanvas){
  let localRaf=0,disposed=false;
  if(!targetCanvas&&window.__AUTHORED_DETAIL_IDLE_STATE&&window.__AUTHORED_DETAIL_IDLE_STATE.id===id){const prevCv=document.getElementById('authoredDetailIdle');if(prevCv&&window.__AUTHORED_DETAIL_IDLE_STATE.cv===prevCv&&prevCv.isConnected)return;}
@@ -5139,9 +5139,9 @@ const BE_AN_META_DETAIL={"cellW":528,"cellH":336,"cols":6,"frames":30,"durationM
  return ()=>{disposed=true;cancelAnimationFrame(localRaf);image.src='';};
 }
 function startBachDienDetailIdle(){cancelAnimationFrame(_lucDetailRaf);const cv=document.getElementById('bachDienDetailIdle');if(!cv)return;const css=270,dpr=Math.min(3,window.devicePixelRatio||1);cv.style.width=css+'px';cv.style.height=css+'px';cv.width=Math.round(css*dpr);cv.height=Math.round(css*dpr);const c=cv.getContext('2d'),a=BACH_DIEN_ANIMS.idle;if(!_bachDienIdleIm){_bachDienIdleIm=new Image();_bachDienIdleIm.decoding='async';_bachDienIdleIm.src=a.src;}const im=_bachDienIdleIm,start=performance.now();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';function tick(){if(!cv.isConnected)return;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,css,css);if(im.complete&&im.naturalWidth>1){const f=lucFrame(a,start,true),sx=(f%a.cols)*a.w,sy=Math.floor(f/a.cols)*a.h;c.drawImage(im,sx,sy,a.w,a.h,0,0,css,css);}_lucDetailRaf=requestAnimationFrame(tick);}tick();}
-function startLinhDongDetailIdle(){
-  cancelAnimationFrame(_lucDetailRaf);
-  const cv=document.getElementById('linhDongDetailIdle');if(!cv)return;
+function startLinhDongDetailIdle(target){const own=!target;let raf=0;
+  if(own)cancelAnimationFrame(_lucDetailRaf);
+  const cv=(target||document.getElementById('linhDongDetailIdle'));if(!cv)return;
   const css=270,dpr=Math.min(3,window.devicePixelRatio||1);
   cv.style.width=css+'px';cv.style.height=css+'px';cv.width=Math.round(css*dpr);cv.height=Math.round(css*dpr);
   const c=cv.getContext('2d'),a=LINH_DONG_ANIMS.idle,start=performance.now();
@@ -5149,9 +5149,9 @@ function startLinhDongDetailIdle(){
   const scale=css/Math.max(a.w,a.h),dw=a.w*scale,dh=a.h*scale;
   c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   function tick(){
-    _lucDetailRaf=0;
-    if(!cv.isConnected||ST.screen!=='heroDetail')return;
-    if(document.hidden){_lucDetailRaf=requestAnimationFrame(tick);return;}
+    if(own)_lucDetailRaf=0;
+    if(!cv.isConnected||(own&&ST.screen!=='heroDetail'))return;
+    if(document.hidden){(raf=requestAnimationFrame(tick),own&&(_lucDetailRaf=raf));return;}
     c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,css,css);
     const im=LINH_DONG_IMAGES.idle;
     if(im?.complete&&im.naturalWidth>1){
@@ -5159,11 +5159,11 @@ function startLinhDongDetailIdle(){
       const f=lucFrame(a,start,true),sx=(f%a.cols)*a.w*atlasScale,sy=Math.floor(f/a.cols)*a.h*atlasScale;
       c.drawImage(im,sx,sy,a.w*atlasScale,a.h*atlasScale,(css-dw)/2,css-dh,dw,dh);
     }
-    _lucDetailRaf=requestAnimationFrame(tick);
+    (raf=requestAnimationFrame(tick),own&&(_lucDetailRaf=raf));
   }
   // renderHeroDetail runs before showScreen; wait for that route transition.
-  _lucDetailRaf=requestAnimationFrame(tick);
-}
+  (raf=requestAnimationFrame(tick),own&&(_lucDetailRaf=raf));
+;return()=>cancelAnimationFrame(raf);}
 /* ---------- KHO ĐỒ — xuất/nhập save + mã quà ---------- */
 function renderVault(){ const b=document.getElementById('vaultBody'); if(!b) return;
   const ex=exportSave();
