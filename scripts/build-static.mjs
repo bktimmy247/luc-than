@@ -838,8 +838,10 @@ console.log(`Static preview written to ${out}`);
 
 
 // S6-generators: summon-showcase-assets-v1.mjs moved to scripts/build/summon-showcase.mjs
-// (build-time generator: 3 scene + 8 hero poster webp, then rewrites the dist SUMMON_POSTERS_BUILD
-// marker; reads the dist-only preparationIdlePacks emitted above. Same logic, same bytes).
+// S6-DC-P1 (strategy A+C): 3 scene + 8 hero poster webp are still computed here; the poster
+// map is now a static literal in src/ui/summon-runtime.js (SUMMON_POSTERS_BUILD) and this
+// step only asserts it matches the derived map. Reads the dist-only preparationIdlePacks
+// emitted above (frozen format, cross-package contract with campaign-preparation-idle).
 const { finalizeSummonShowcase } = await import('./build/summon-showcase.mjs');
 await finalizeSummonShowcase(root);
 // Final host DATA/save registration for the authored Cổ Nương hero.
