@@ -92,68 +92,20 @@ export function patchDinhOpening(s){
   s=once(s,'  async function performAction(actor, action, target) {', '  async function performAction(actor, action, target) {\n    if(isDinhLoi(actor)&&action==="skill"){action="basic";target=preferredTargetFor(actor,action);}');
   return s;
 }
-export function patchOwnerRefresh(input,kind){
- if(input.includes('/* OWNER_REFRESH_20261018 */'))return input;
- let s=input;
- if(kind==='battle'){
-  s=s.replace(/if \(!alive && !isOngPho\(unit\)([^\n]*?)\) \{/g,(_,rest)=>'if (!alive && !isThayMoAuthored(unit) && !isOngPho(unit)'+rest+') {');
-  s=s.replace('const idleBob = REDUCED_MOTION ||','const idleBob = REDUCED_MOTION || isThayMoAuthored(unit) ||');
-  s=s.replace('const runBob = unit.state === "run" ?', 'const runBob = !isThayMoAuthored(unit) && unit.state === "run" ?');
-  s=s.replace(/if \(!isOngPho\(unit\)([^\n]*?)\) context.rotate\(lean/g,(_,rest)=>'if (!isThayMoAuthored(unit) && !isOngPho(unit)'+rest+') context.rotate(lean');
-  const event="const event=eventOverride||(action==='ultimate'?'ultimate':action==='skill'?'skill':'basic');";
-  s=once(s,event,"const event=eventOverride||ownerRefreshSoundEvent(actor,action)||(action==='ultimate'?'ultimate':action==='skill'?'skill':'basic'); /* OWNER_REFRESH_20261018 */");
-  // This final installer runs AFTER battle-instant-skip-v1, which wraps every
-  // readiness await. Bind to that production owner and share its cancellation.
-  const ready='__hvActionAssets=await __hvSkipVisualAssets(()=>__hvBattleAssets.prepare(actor,action,target,battleId),battleId);';
-  s=once(s,ready,ready+`\n      const ownerCue=ownerRefreshSoundEvent(actor,action);
-      if(ownerCue&&state.sound)await __hvSkipVisualAssets(()=>window.HonVietSfx?.prepare(ownerCue,{signal:__hvActionAssets.signal,timeoutMs:2000}),battleId);`);
-  const visualRuntime=readFileSync(new URL('../../src/runtime/owner-visual-review.js',import.meta.url),'utf8');
-  s=once(s,'function drawDinhLoiFx(',visualRuntime+'\nfunction drawDinhLoiFx(');
-  // Patch the final descriptor before any action can prepare these new cells.
-  s=once(s,'function dinhLoiImage(key){',`for(const key of ['ultimateVfx','ultimateImpact']){const c=DINH_LOI_CLIPS[key];const scale=c.cellW/270;c.cellW=480*scale;c.cellH=270*scale;c.atlasWidth=c.cellW*8;c.atlasHeight=c.cellH*8;}
-  function dinhLoiImage(key){`);
-  s=once(s,'const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;',
-   'const protectedAlly=ownerDinhProtectedAlly(actor,target,friends);');
-  const attackStart=s.indexOf('    if(fx.kind==="basicProjectile"&&target)');
-  const attackEnd=s.indexOf('    else if(fx.kind==="ultimateVfx"',attackStart);
-  if(attackStart<0||attackEnd<0)throw new Error('Owner ATK phase owner missing');
-  s=s.slice(0,attackStart)+`    if((fx.kind==="basicProjectile"||fx.kind==="basicImpact")&&target)drawOwnerDinhAttack(context,DINH_LOI_IMAGES[fx.kind],frame,actor,target);
-`+s.slice(attackEnd);
-  // The authored contact is sufficient: do not add a generic impact ring.
-  const genericImpact=s.match(/if\(([^\n]*!usesLucAnh[^\n]*)\) triggerImpactPresentation\(actor, target, action\);/g)||[];
-  if(genericImpact.length!==1)throw new Error('Owner generic impact guard missing');
-  s=s.replace(genericImpact[0],genericImpact[0].replace('if(','if(!usesDinhLoi && '));
-
-  for(const [x,y,pad] of [[170,45,340],[120,10,240]]){
-   s=once(s,`context.drawImage(image,sx,sy,cellW,cellH,${x},${y},WORLD.width-${pad},WORLD.height-${y*2})`,
-    'drawOwnerDinhUltimate(context,image,sx,sy,cellW,cellH,actor)');
-  }
-  s=once(s,"__hvPersistentPages.draw(context,'dinh-shield',frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82})",
-   'drawOwnerDinhShield(context,unit,frame)');
-  s=once(s,'drawW=Math.min(790,Math.max(710,bounds.w+270)),drawH=Math.min(430,Math.max(390,bounds.h+250))','drawW=Math.min(790,Math.max(710,bounds.w+270)),drawH=drawW*270/480');
-  s=s.replaceAll("dinh_loi:'assets/heroes-concept/crops/guardian-00.png'","dinh_loi:'assets/characters/dinh-loi/owner-portrait.webp'");
-  s=once(s,"${base}${victory?'victory-text-clean-smooth-v5.apng':'defeat-clean-loop.apng'}","assets/owner-refresh-20261018/${victory?'result-victory-wings.png':'result-defeat-wings.png'}");
-  s=once(s,'<div class="irv-hero-wrap">',`<img class="irv-word" alt="\${victory?'Victory':'Defeat'}" decoding="sync" style="opacity:0" onload="this.style.opacity=1" src="assets/result-art/result-word-v2/\${victory?'victory':'defeat'}.svg"><div class="irv-hero-wrap">`);
-  s=once(s,'</head>',`<style>
-/* Word mark: vector outlines sized to the wing crest; wings stay the top layer. */
-.irv-title{clip-path:none!important;z-index:3}
-.irv-word{position:absolute!important;left:50%!important;transform:translateX(-50%)!important;width:min(62vw,286px)!important;height:auto!important;aspect-ratio:auto!important;object-fit:contain!important;top:calc(min(100vw,56.25vh) * .085)!important;z-index:6!important;pointer-events:none;opacity:0;transition:opacity .16s linear;filter:drop-shadow(0 5px 9px rgba(30,13,3,.55))}
-.irv-defeat .irv-word{width:min(46vw,212px)!important;top:calc(min(100vw,56.25vh) * .125)!important}
-</style></head>`);
-  const legacyHideStyle='<style id="owner-hide-legacy-result-art">/* legacy result art carried the old lettering; hide it everywhere */\n.v151-art-result .v151-art-bg,.v151-art-result .v151-reward-art,.v151-art-result .v151-art-bg img,.v151-art-result .v151-art-bg::before,.v151-art-result .v151-art-bg::after{display:none!important;background-image:none!important;opacity:0!important}\n</style>';
-  if(s.split('</body>').length===2)s=s.replace('</body>',()=>legacyHideStyle+'</body>');else s+=legacyHideStyle;
-
- }else{
-  const art={slug:'dinh-loi',displayName:'Đình Lôi — Vệ Binh Trống Đồng',identityVersion:'owner-20261018',reference:{master:'assets/characters/dinh-loi/owner-portrait.webp',runtime:true},assets:Object.fromEntries(['master','avatar','card','dialogue','icon'].map(k=>[k,'assets/characters/dinh-loi/owner-portrait.webp']))};
-  s=once(s,'let P=null, MEMORY_ONLY=false;',`/* OWNER_REFRESH_20261018 */\nCHARACTER_MANIFEST.dinh_loi=${JSON.stringify(art)};\nlet P=null, MEMORY_ONLY=false;`);
-  s=once(s,"  if(id==='bach_dien'){ startBachDienDetailIdle(); }","  if(id==='bach_dien'){ startBachDienDetailIdle(); }\n  if(id==='dinh_loi'||id==='thay_mo')startOwnerRefreshDetailIdle(id);");
-  const runtime=readFileSync(new URL('../../src/ui/owner-refresh-detail.js',import.meta.url),'utf8');
-  s=once(s,'function startBachDienDetailIdle(){',runtime+'\nfunction startBachDienDetailIdle(){');
- }
- return s;
+// Deep-clean P2 (audit A+C): every battle.html presentation rewrite of the 2026-10-18
+// owner refresh is pre-applied in source battle.html (marker /* OWNER_REFRESH_20261018 */);
+// the word-mark head style and the legacy result-art hide body style install as
+// chain-position fragments from build-static.mjs. This installer fills one explicit slot
+// with the canonical visual runtime, then fingerprints owner assets. No ad-hoc HTML anchors.
+export const OWNER_VISUAL_RUNTIME_SLOT='/*HV_BUILD:owner-visual-runtime*/';
+export function fillOwnerVisualRuntimeSlot(html){
+ if(html.split(OWNER_VISUAL_RUNTIME_SLOT).length!==2)throw new Error('Owner refresh visual runtime slot missing/ambiguous');
+ const visualRuntime=readFileSync(new URL('../../src/runtime/owner-visual-review.js',import.meta.url),'utf8');
+ return html.replace(OWNER_VISUAL_RUNTIME_SLOT,()=>visualRuntime);
 }
 export function installOwnerRefresh(root=process.cwd()){
- for(const [file,kind] of [['index.html','host'],['battle.html','battle']]){const p=join(root,'dist',file);writeFileSync(p,patchOwnerRefresh(readFileSync(p,'utf8'),kind));}
+ const p=join(root,'dist','battle.html');
+ writeFileSync(p,fillOwnerVisualRuntimeSlot(readFileSync(p,'utf8')));
  fingerprintOwnerAssets(root);
 }
 

@@ -84,7 +84,12 @@ test('mọi chỗ gọi enhGlowTier đều truyền phẩm và dùng trần theo
   }
   assert.match(board, /gearMaxLvl\(item\)/);
   assert.match(forge, /gearMaxLvl\(it\)/);
-  assert.match(html, /gearMaxLvl\(it\)/);
+  // S6-DC-P1: source index.html's dead renderForge region (stale duplicate of the forge
+  // runtime) was deleted; the page ships the runtime through the build slot instead.
+  // Intent preserved: the page keeps NO own enhGlowTier call site and NO hardcoded 15 cap,
+  // and the shipped renderer is the slot-filled forge runtime asserted above.
+  assert.match(html, /<!--HV_BUILD:forge-runtime-->/);
+  assert.doesNotMatch(html, /enhGlowTier\(/);
   assert.doesNotMatch(html, /it\.lvl>=15\?/, 'không còn chặn cứng ở 15');
   assert.equal(loadGlow().gearMaxLvl({ rar: 'b' }), 10);
   assert.equal(loadGlow().gearMaxLvl({ rar: 'ssr' }), 15);

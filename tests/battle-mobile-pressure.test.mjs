@@ -223,8 +223,10 @@ test('static pipeline applies battle mobile after final battle owners and before
   // chain slot; its fold comment carries the order intent (same migration as the 137 fold).
   const result=build.indexOf('result-character-motion-v1.mjs folded');
   const mobile=build.indexOf('battle-mobile-pressure-v1.mjs folded');
-  const campaign=build.indexOf('await installCampaignMobileAtlases(root);');
+  // S6-P3 deep-clean: campaign-mobile-atlas folded into the afk-chest fragment; the next
+  // chain landmark after battle-mobile pressure is the preparation-idle install.
+  const prep=build.indexOf('await installCampaignPreparationIdle(root);');
   const entry=build.indexOf("await import('./battle-entry-fail-open-v1.mjs');");
   const sync=build.indexOf('let embeddedIndex = readFileSync');
-  assert.ok(result>=0 && result<mobile && mobile<campaign && campaign<sync,{result,mobile,campaign,sync});
+  assert.ok(result>=0 && result<mobile && mobile<prep && prep<sync,{result,mobile,prep,sync});
 });
