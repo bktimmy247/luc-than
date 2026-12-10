@@ -1000,7 +1000,7 @@ const spriteSpecs = {
 
 // Filled by the build from the final authored descriptors. Each page preserves
 // complete source cells; only current/next pages and one small idle are leased.
-const preparationIdlePacks = {};
+const preparationIdlePacks = /*HV_BUILD:packs:preparationIdle*/{};
 Object.assign(spriteSpecs,{"lac_yen":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"cung_thu_tre":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"co_dao_ganh_hoi":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"phong_tu":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"thuy_nuong_roi_nuoc":{"src":"assets/battle-runtime/embedded-10.webp","frames":1,"cols":4,"cellW":384,"cellH":455,"ms":1000,"pivot":192,"foot":455,"body":411},"hong_lien_dao_nuong":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"thach_quyen":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"to_diep":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332}});
 Object.assign(spriteSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/idle-0.webp","frames":83,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"durations":[33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333]}});
 Object.assign(preparationIdlePacks,{ky_van:{"pageFrames":16,"pages":[{"src":"assets/characters/ky-van/campaign/idle-0.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-1.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-2.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-3.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-4.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-5.webp","frames":3,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":1}],"poster":{"src":"assets/characters/ky-van/campaign/idle-poster.webp","frames":1,"cols":1,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":1,"frameIndex":0}}});
@@ -1026,10 +1026,10 @@ function preparationSpriteFor(pick, time) {
 }
 
 // Authored Basic atlases. Fixed pivots measured once, never recentered per frame.
-const farmAttackPacks = {};
-const farmVfxPacks = {};
-const farmRunPacks = {};
-const farmAttackSpecs = {
+const farmAttackPacks = /*HV_BUILD:packs:farmAttack*/{};
+const farmVfxPacks = /*HV_BUILD:packs:farmVfx*/{};
+const farmRunPacks = /*HV_BUILD:packs:farmRun*/{};
+const farmAttackSpecs = /*HV_BUILD:farmAttackSpecs*/{
   co_nuong: { src:'assets/characters/co-nuong/basic.webp',frames:18,cols:6,cellW:480,cellH:440,ms:4000/18,pivot:215,foot:431,body:409 },
   linh_dong: {src:'assets/characters/linh-dong/basic-atlas.webp',frames:44,cols:8,cellW:480,cellH:440,ms:34,pivot:240,foot:424,body:335,moveToTarget:true},
   bach_dien: {src:'assets/characters/bach-dien/basic-atlas.webp',frames:30,cols:6,cellW:480,cellH:440,ms:1000/30,pivot:253.5,foot:415,body:395,moveToTarget:true},
