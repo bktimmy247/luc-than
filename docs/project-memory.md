@@ -2839,3 +2839,26 @@ still needs the campaign-scene embed relocation.
   summon-showcase, ios-atlas-budget, dinh-loi-mobile-atlas, campaign-farm-attack-specs,
   hub-main-city-art, detail-idle-target). They are build steps, not patch-chain owners, but they
   are the residual string-editing surface; no further fold is planned for them.
+## S6 deep-clean — residual 15 anchor-editing build modules (integration branch `s6/deep-clean`)
+- Scope: the 15 modules listed at the end of the S6 section above (post-#512 residual
+  string-editing surface). Authoritative tracker with per-module strategy/commit/gate evidence:
+  `docs/deep-clean-list.md`.
+- Strategy codes: A = rewrite pre-applied to source (module deleted or assert-only);
+  B = module fills owned build-marker slots (self-removal regexes dropped);
+  C = computed/data payload behind owned fail-closed slots.
+- Merged so far (2026-12-10): P0 3 modules (`87fa01ec`: loading-lossless, battle-enemy-cell-cleanup,
+  owner-refresh host half) + P1 6 modules (`s6/dc-p1` @ `a3af4d6e`: forge-item-assets B, summon-runtime B,
+  login-gate B, summon-showcase A+C, hub-main-city-art A, detail-idle-target A) + P3 3 modules
+  (`s6/dc-p3` @ `0ddd540f`: campaign-mobile-atlas A, campaign-preparation-idle C,
+  campaign-farm-attack-specs C). P3 members 4-5 (loading/enemy-cell asset halves) were already
+  done by P0 — no double count. 12/15 rows filled.
+- P2 (battle-persistent-pages, ios-atlas-budget, dinh-loi-mobile-atlas + owner-refresh battle half):
+  still running, NOT merged yet (its m1 battle-persistent-pages 0953ea97 + m2 owner-refresh battle half already gated on the package branch).
+- Integration head: `719d37fd` on `s6/deep-clean` (base `origin/s6/dc-p0` @ `87fa01ec`).
+- Invariant kept at every step: dist BYTE-IDENTICAL to ground truth `C:\lt\s6-main-wt\dist`
+  (3397 files, sha256 3397/3397), guardrails 38/38 ×2 with 0 NEW (known flakes: flow.battle-to-result
+  timing, golden.structure, loading-lossless EPERM), full suite in 4 shards (487 files) with failing
+  names ⊆ 19-name baseline (`C:\lt\pr487-vs-main-fails.txt`, ASCII-normalised) → 0 NEW,
+  mojibake marker deltas 0.
+- Owner rule: only `s6/deep-clean` is pushed; NEVER merged to `main`; a new PR stays DRAFT until
+  the owner approves.
