@@ -313,7 +313,13 @@ installFoldedFragment(root, { fragment: 'expedition-runtime-v1-body.html', id: '
 // unimported (tests read/execute it); source index.html unchanged.
 installFoldedFragment(root, { fragment: 'shop-runtime-v1-head.html', id: 'hv-shop-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'shop-runtime-v1-body.html', id: 'hv-shop-js', at: 'body' });
-// S6-generators: summon-runtime-v1.mjs moved to scripts/build/summon-runtime.mjs (summon screen runtime injector).
+// S6-generators: summon-runtime-v1.mjs moved to scripts/build/summon-runtime.mjs.
+// S6-DC-P1 (strategy B): head/body slots placed at this chain position; the module fills
+// <!--HV_BUILD:summon-head--> / <!--HV_BUILD:summon-body--> deterministically (no anchors,
+// no self-removal regexes). Must stay before summon-showcase (fills SUMMON_POSTERS_BUILD
+// inside the inlined src/ui/summon-runtime.js).
+placeBuildMarker('index.html', '<!--HV_BUILD:summon-head-->', 'head');
+placeBuildMarker('index.html', '<!--HV_BUILD:summon-body-->', 'body');
 await import('./build/summon-runtime.mjs');
 // S6-coupled: arena-runtime-v1.mjs folded — exact injected output committed as fragment(s)
 // in src/ui/folded/ and installed here at the old chain position. Owner file kept
