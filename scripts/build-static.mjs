@@ -859,11 +859,10 @@ console.log('HERO DOCTOR PASS '+JSON.stringify(await runHeroDoctor(root,{dist:tr
 // foot-shadow and hit-floater owner; S+ recovery hooks). Their head style is installed below
 // as a fragment at this exact chain position so later head appenders still land after it.
 installFoldedFragment(root, { file: 'battle.html', fragment: 'battle-hit-feedback-v1-head.html', id: 'action-damage-total-style', at: 'head' });
-// Last, after every anchor-based patch has matched the original text: full-quality atlases on phones.
-// S6-generators: ios-atlas-budget-v1.mjs moved to scripts/build/ios-atlas-budget.mjs (final text
-// rewrite of the maxBytes literal that battle-persistent-pages produced; same logic, same bytes).
-const { raiseIosAtlasBudget } = await import('./build/ios-atlas-budget.mjs');
-raiseIosAtlasBudget(root);
+// S6 deep-clean P2 m3/4: ios-atlas-budget folded into source — battle.html now declares the
+// 144 MiB iOS budget inline (maxBytes=(__hvNativeLowMemoryIOS?144*1024*1024:...)), and the
+// battle-persistent-pages step still fills /*HV_BUILD:persistent-budget*/ with the -20275200
+// partition. No build-time text rewrite remains.
 // S6-generators: dinh-loi-mobile-atlas-v1.mjs moved to scripts/build/dinh-loi-mobile-atlas.mjs
 // (phone glow-sheet table + cell-from-image draw rewrite on dist/battle.html).
 const { installDinhLoiMobileAtlases } = await import('./build/dinh-loi-mobile-atlas.mjs');
