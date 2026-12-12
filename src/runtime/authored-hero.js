@@ -547,15 +547,45 @@ function authoredHeroEvent(event){
 // every living target left->right (in the caster's facing) at body height; each target is hit the moment the
 // bird passes it. Opt-in: heroes without area.sweep never reach this code. Pure, so tests can call it.
 // Returns [{id,x,y,at}] sorted by hit time plus the flight line {x0,x1,y,from,to}.
-function authoredSweepPlan(spec,actor,victims){
+function authoredSweepPlan(spec,actor,victims,allies){
  const sw=spec.area.sweep,f=actor.team===TEAM_ENEMY?-1:1,fly=Math.max(200,Number(sw.flyMs)||1070),from=Number(spec.release)||0;
  const list=victims.filter(Boolean).map(t=>({id:t.id,x:t.x,y:t.y-authoredBodyHeight(t)*.55}));
  if(!list.length)return {hits:[],line:null};
  const xs=list.map(t=>t.x*f),pad=Math.max(160,Number(sw.pad)||260);
- const x0=Math.min(actor.x*f,Math.min(...xs))-pad,x1=Math.max(...xs)+pad;
+ // Phase 2 (owner 12/12): the bird starts IN FRONT of our line (never across allies' bodies).
+ const front=Math.max(actor.x*f,...(allies||[]).filter(Boolean).map(a=>a.x*f));
+ const x0=Math.min(front+40,Math.min(...xs)-60),x1=Math.max(...xs)+pad;
  const y=list.reduce((v,t)=>v+t.y,0)/list.length;
- const hits=list.map(t=>({...t,at:Math.round(from+fly*(t.x*f-x0)/(x1-x0))})).sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id)));
- return {hits,line:{x0:x0*f,x1:x1*f,y,from,to:from+fly,dir:f}};
+ const hits=list.map(t=>({...t,at:Math.round(from+fly*(t.x*f-x0)/(x1-x0))})).sort((a,b)=>a.at-b.at||a.y-b.y||String(a.id).localeCompare(String(b.id)));
+ // Same column (hits within 30 ms): stagger top->bottom by sweep.staggerMs (default 60) so they read sequential.
+ const stg=Number.isFinite(Number(sw.staggerMs))?Number(sw.staggerMs):60;
+ for(let i=1;i<hits.length;i++)if(hits[i].at-hits[i-1].at<30)hits[i].at=hits[i-1].at+stg;
+ const summon=Math.max(0,Number(sw.summonMs)||0);
+ return {hits,line:{x0:x0*f,x1:x1*f,y,from,to:from+fly,dir:f,summonFrom:from-summon,ax:actor.x,ay:actor.y}};
+}
+// area.sweep burn layer (phase 2). Root cause of the invisible burn in phase 1: the flames were drawn from the
+// cast's pending entry, which is removed when the action ends (~0.5-0.8 s after the pass), and with additive blend
+// on the light arena floor. Burns now live in their own list for sweep.burnMs (+ fade) and use source-over.
+var authoredSweepBurns=[];
+if(typeof window!=='undefined')window.__HV_SWEEP_BURNS=()=>authoredSweepBurns.map(b=>({id:b.id,age:performance.now()-b.at,life:b.life,fade:b.fade,live:b.battleId===state.battleId}));
+function authoredSweepBurnAlpha(local,life,fade){
+ if(local<0||local>life+fade)return 0;
+ return Math.min(1,local/150)*(local<=life?1:1-(local-life)/fade);
+}
+function drawAuthoredSweepBurns(ctx,time){
+ for(let i=authoredSweepBurns.length-1;i>=0;i--){
+  const b=authoredSweepBurns[i],t=getUnit(b.id),local=(time-b.at)*b.speed,al=authoredSweepBurnAlpha(local,b.life,b.fade);
+  if(!t||t.hp<=0||al<=0||b.battleId!==state.battleId){if(local>b.life+b.fade||!t||b.battleId!==state.battleId)authoredSweepBurns.splice(i,1);continue;}
+  const c=b.def.clips[b.vfx];if(!c)continue;const th=authoredBodyHeight(t);
+  ctx.save();ctx.globalAlpha*=al;drawAuthoredVfxClip(ctx,b.def,b.vfx,local%(c.frames*(c.frameMs||70)),t.x,t.y,th*1.08);ctx.restore();
+ }
+ // Lingering status: while a Chu Tuoc burn stays on a unit (later turns), only a small flicker at the feet.
+ for(const u of (typeof units==='undefined'?[]:units)){
+  if(u.hp<=0||authoredSweepBurns.some(b=>b.id===u.id))continue;
+  const st=(u.statuses||[]).find(x=>x.type==='burn'&&String(x.sourceHeroId||'').includes('chu_tuoc'));if(!st)continue;
+  const src=getUnit(st.sourceId),def=src?authoredDef(src):null;const sw=def?.battle?.actions?.ultimate?.area?.sweep,c=sw&&def.clips[sw.burn];if(!c)continue;
+  const th=authoredBodyHeight(u);ctx.save();ctx.globalAlpha*=.38+.12*Math.sin(time/140);drawAuthoredVfxClip(ctx,def,sw.burn,time%(c.frames*(c.frameMs||70)),u.x,u.y,th*.34);ctx.restore();
+ }
 }
 // hero.json hitTargets: 'sequential' = hit i lands on target i only (chained projectiles);
 // 'rows' = targets split front row then back row, spec.waves hits per row; default = every target every hit.
@@ -800,6 +830,7 @@ function authoredShieldShownAtIdleSlot(u){
 // keeping a second, drifting copy of the idle-slot decision.
 if(typeof window!=='undefined')window.authoredShieldShownAtIdleSlot=authoredShieldShownAtIdleSlot;
 function drawAuthoredHeroVfx(ctx,time){
+ drawAuthoredSweepBurns(ctx,time);
  // Render the actual live shield layer, not a cast timer: absorption, expiry,
  // removal and death therefore remove the visual at the same time as protection.
  for(const u of (typeof units==='undefined'?[]:units)){
@@ -888,18 +919,22 @@ function drawAuthoredHeroVfx(ctx,time){
    drawAuthoredVfxClip(ctx,def,pr.vfx,pr.animate?Math.max(0,age-fl.from):0,x,y,bh*(pr.scale||1),{mirror,rotate:angle});
   }
   if(spec.area?.sweep&&info.sweep?.line){
-   // area.sweep draw: trail + 3-pose flapping phoenix along the line, cream flash + hit tint as it passes each
-   // target, then a burn loop on the body until vfxEnd. Light shake only (area.shake <= 2).
+   // area.sweep draw: summon beat (bird fades/scales in above the caster with a warm sigil, no full-screen flash),
+   // then trail + 3-pose phoenix along the line; cream flash + hit tint as it passes each target. The burn
+   // itself lives in authoredSweepBurns (drawAuthoredSweepBurns) so it outlives the cast.
    const a=spec.area,sw=a.sweep,L=info.sweep.line,p=(age-L.from)/Math.max(1,L.to-L.from);
    const h=Math.max(...info.sweep.hits.map(t=>{const x=getUnit(t.id);return x?authoredBodyHeight(x):120;}));
+   const fly=def.clips[a.vfx],bs=Number(sw.scale)||1.25,mirror=L.dir<0,hiY=L.ay-h*1.45;
    for(const hT of info.sweep.hits){const t=getUnit(hT.id);if(!t)continue;const local=age-hT.at,th=authoredBodyHeight(t);
-    if(local>=0&&local<=(Number(spec.vfxEnd)||0)-hT.at&&def.clips[sw.burn]){const c=def.clips[sw.burn],fade=Math.min(1,local/180);ctx.save();ctx.globalAlpha*=.9*fade;drawAuthoredVfxClip(ctx,def,sw.burn,local%(c.frames*(c.frameMs||70)),t.x,t.y-th*.04,th*1.05);ctx.restore();}
     if(local>=0&&local<=(Number(sw.tintMs)||100)*3){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55*(1-local/((Number(sw.tintMs)||100)*3));const g=ctx.createRadialGradient(t.x,t.y-th*.5,0,t.x,t.y-th*.5,th*.6);g.addColorStop(0,'rgba(255,120,60,1)');g.addColorStop(1,'rgba(255,60,20,0)');ctx.fillStyle=g;ctx.fillRect(t.x-th*.6,t.y-th*1.1,th*1.2,th*1.2);ctx.restore();}
     if(local>=0&&def.clips[sw.impact])drawAuthoredVfxClip(ctx,def,sw.impact,local,t.x,hT.y,th*.7);
    }
-   if(p>=0&&p<=1){const x=L.x0+(L.x1-L.x0)*p,bob=Math.sin(p*Math.PI*6)*h*.04,y=L.y+bob,mirror=L.dir<0;
-    if(def.clips[sw.trail])drawAuthoredVfxClip(ctx,def,sw.trail,age-L.from,x-L.dir*h*.15,y+h*.05,h*.55,{mirror});
-    const fly=def.clips[a.vfx];if(fly){const fr=Math.floor((age-L.from)/(fly.frameMs||85))%fly.frames;authoredSprite(ctx,def,a.vfx,fr,x,y,h*(Number(sw.scale)||1.25)/fly.cellH,mirror,{});}}
+   if(age>=L.summonFrom&&age<L.from+120){const q=Math.min(1,(age-L.summonFrom)/Math.max(1,L.from-L.summonFrom)),gl=age<L.from?q:1-(age-L.from)/120;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6*gl;const g=ctx.createRadialGradient(L.ax,L.ay,0,L.ax,L.ay,h*.75);g.addColorStop(0,'rgba(255,170,80,.9)');g.addColorStop(.6,'rgba(255,90,30,.35)');g.addColorStop(1,'rgba(255,60,20,0)');ctx.fillStyle=g;ctx.save();ctx.translate(L.ax,L.ay);ctx.scale(1,.32);ctx.translate(-L.ax,-L.ay);ctx.fillRect(L.ax-h,L.ay-h,h*2,h*2);ctx.restore();ctx.restore();
+    if(fly&&age<L.from){const fr=Math.floor(age/(fly.frameMs||85))%fly.frames;authoredSprite(ctx,def,a.vfx,fr,L.ax,hiY,h*bs*(.55+.45*q)/fly.cellH,mirror,{alpha:q});}}
+   if(p>=0&&p<=1){const e=Math.min(1,p/.2),k=e*e*(3-2*e),x=L.x0+(L.x1-L.x0)*p,bob=Math.sin(p*Math.PI*6)*h*.04,y=hiY+(L.y-hiY)*k+bob,xs=L.ax+(x-L.ax)*Math.min(1,p/.08);
+    if(def.clips[sw.trail])drawAuthoredVfxClip(ctx,def,sw.trail,age-L.from,xs-L.dir*h*.15,y+h*.05,h*.55,{mirror,alpha:k});
+    if(fly){const fr=Math.floor((age-L.from)/(fly.frameMs||85))%fly.frames;authoredSprite(ctx,def,a.vfx,fr,xs,y,h*bs/fly.cellH,mirror,{alpha:Math.min(1,.6+p*4)});}}
   }
   else if(spec.area?.drop?.center&&victims.length){const a=spec.area,c=def.clips[a.vfx],fm=c?.frameMs||60,dms=Number(a.drop.ms)||380,ff=a.drop.fallFrames||[0,0],land=Number(a.drop.landFrame)||0,local=age-spec.hits[0];
    if(c&&local>=-dms&&local<=(c.frames-land)*fm){const h=Math.max(...victims.map(authoredBodyHeight)),size=h*(a.scale||1),cx=victims.reduce((v,t)=>v+t.x,0)/victims.length,gy=victims.reduce((v,t)=>v+t.y,0)/victims.length-h*.5;
@@ -1127,7 +1162,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(spec.area?.sweep){
    // area.sweep: one hit per target, at the moment the phoenix passes it (authoredSweepPlan). Same cues/shake
    // path as the generic loop; combat still resolves the impact (damage + burn) per target.
-   info.sweep=authoredSweepPlan(spec,actor,info.targets.map(getUnit).filter(Boolean));
+   info.sweep=authoredSweepPlan(spec,actor,info.targets.map(getUnit).filter(Boolean),(typeof units==='undefined'?[]:units).filter(x=>x&&x.team===actor.team&&x.hp>0&&x.id!==actor.id));
    for(const hT of info.sweep.hits){
     if(!await wait(hT.at))return;
     trace?.marker('impact',{actionId:presentationId,hit:0,target:hT.id});
@@ -1136,6 +1171,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'sweep-hit',target:hT.id,at:performance.now()});
     e.resolveAuthoredImpact(actor.id,cast.castId,hT.id,0);
+    if(spec.area.sweep.burn)authoredSweepBurns.push({id:hT.id,def,vfx:spec.area.sweep.burn,at:performance.now(),speed:info.clock?.rate||info.speed||1,life:Number(spec.area.sweep.burnMs)||1700,fade:Number(spec.area.sweep.burnFadeMs)||450,battleId});
     updateTeamCounters();splusStateView();
    }
   }

@@ -17,7 +17,8 @@ function extract(name) {
 }
 const ctx = vm.createContext({TEAM_ENEMY: 2, authoredBodyHeight: () => 200});
 vm.runInContext(extract('authoredSweepPlan'), ctx);
-const plan = (spec, actor, victims) => ctx.authoredSweepPlan(spec, actor, victims);
+vm.runInContext(extract('authoredSweepBurnAlpha'), ctx);
+const plan = (spec, actor, victims, allies) => ctx.authoredSweepPlan(spec, actor, victims, allies);
 const hero = JSON.parse(readFileSync(new URL('assets/characters/chu-tuoc-hoa-than/hero.json', root), 'utf8'));
 const ult = hero.battle.actions.ultimate;
 
@@ -30,7 +31,7 @@ test('area.sweep: hits every target once, left to right, inside the flight windo
   // per-target timing follows the bird: gaps proportional to horizontal distance
   const g1 = p.hits[1].at - p.hits[0].at, g2 = p.hits[2].at - p.hits[1].at;
   assert.ok(Math.abs(g1 - g2) <= 2, `${g1} vs ${g2}`);
-  assert.ok(p.line.x1 > 1100 && p.line.x0 < 300, 'flies from behind the caster to past the last enemy');
+  assert.ok(p.line.x1 > 1100 && p.line.x0 >= 300 && p.line.x0 < 700, 'starts in front of the caster, ends past the last enemy');
 });
 
 test('area.sweep: enemy-side caster flies right to left', () => {
@@ -66,4 +67,29 @@ test('area.sweep is opt-in: only Chu Tước declares it, runtime branches are g
 test('area.sweep: no victims yields an empty plan', () => {
   const p = plan(ult, {team: 1, x: 0, y: 0}, []);
   assert.deepEqual(p.hits.length, 0);
+});
+
+test('area.sweep: same-column targets are staggered top to bottom (40-80 ms)', () => {
+  const p = plan(ult, {team: 1, x: 300, y: 520}, [{id: 'low', x: 800, y: 700}, {id: 'top', x: 800, y: 400}, {id: 'mid', x: 800, y: 550}]);
+  assert.deepEqual(p.hits.map(h => h.id), ['top', 'mid', 'low']);
+  for (let i = 1; i < 3; i++) { const g = p.hits[i].at - p.hits[i - 1].at; assert.ok(g >= 40 && g <= 80, String(g)); }
+});
+
+test('area.sweep: the flight starts in front of the ally line', () => {
+  const p = plan(ult, {team: 1, x: 300, y: 520}, [{id: 'a', x: 900, y: 500}], [{id: 'ally', x: 460, y: 500}]);
+  assert.ok(p.line.x0 >= 460, String(p.line.x0));
+  assert.equal(p.line.summonFrom, ult.release - ult.area.sweep.summonMs);
+  assert.ok(ult.area.sweep.summonMs >= 300 && ult.area.sweep.summonMs <= 500);
+});
+
+test('area.sweep burn visual: fades in, holds ~1.5-2 s after the pass, then fades out', () => {
+  const sw = ult.area.sweep, life = sw.burnMs, fade = sw.burnFadeMs;
+  assert.ok(life + fade >= 1500 && life + fade <= 2400, 'lifetime ' + (life + fade));
+  const A = t => ctx.authoredSweepBurnAlpha(t, life, fade);
+  assert.equal(A(-1), 0);
+  assert.ok(A(40) > 0 && A(40) < 1);
+  assert.equal(A(1000), 1);
+  assert.ok(A(life + fade / 2) > 0 && A(life + fade / 2) < 1);
+  assert.equal(A(life + fade + 1), 0);
+  assert.ok(src.includes('var authoredSweepBurns=[]') && src.includes(' drawAuthoredSweepBurns(ctx,time);'), 'burn layer outlives the cast');
 });
