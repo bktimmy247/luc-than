@@ -53,4 +53,33 @@ Phase 2 status: items 1–6 done.
 
 Remaining: iPhone QA (canvas `filter: blur` support/perf on iOS Safari still needs checking; without it the tongues just render sharper), burn SFX, a video with audio, and owner visual sign-off.
 
-STATUS: phase 2b (demo-v3 flame port) pushed to draft PR #514; awaiting owner review.
+Phase 2b status: demo-v3 flame port done.
+
+## Phase 2c: flame density + brightness gap closed (owner follow-up 12/12/2026)
+
+Owner: flames had the right shape/timing but were SPARSER and DIMMER than the approved demo (only ~3–5 tongues
+visible vs 9; weak ground flare). Fixes, all in `src/runtime/authored-hero.js`, demo colours/shape/timing kept:
+
+- **All 9 tongues now present.** Root cause of "3–5": anchor bands with no edge pixel were skipped (`continue`).
+  Now every band falls back to the nearest edge pixel, so all 9 anchors exist (QA probe confirms `anchors:9` for
+  all 3 enemies). Roots are also fanned across the body width (`(i-4)*bodyH*0.05`) and picked farthest-in-x from
+  the previous anchor, so on narrow game sprites the licks stay separate instead of merging into 2 columns.
+  Measured on the isolated tongue layer: **6–8 distinct tongues per enemy** (was 3–5), 5–7 clear tips.
+- **Brighter + denser.** Painted-tongue opacity raised (alpha `h*3.0`), additive rim `.55`, tongues wider
+  (`11+7*ph`) and a touch taller (`.27+.09*hot`), blur sharpened (`max(1.0,1.5*k`). Isolated-layer mean luminance
+  rose ~30 → ~75; full-frame flame luminance ~185 vs demo ~145 (game floor is light, so flames are painted, not
+  added on a dark beat). Orange-red rim / gold core / cream-tip colours unchanged.
+- **Ground flare + warm glow back.** Wider, brighter two-layer ground fire ellipse at the feet + hot inner core,
+  a warm local glow wrapping the body, and a subtle LOCAL darkening under the burning enemy (no full-screen dim).
+  Embers 90 → 120, slightly larger/brighter.
+- **Glare budget kept:** full-frame near-white highlight = **0.02%** (≤ 11%); no full-screen flash.
+
+Proof: `flame-compare-enemy1/2/3.png` (demo frame 180 left | game right, rebuilt), `ult-burn-v4.png`,
+`ult-sweep-v4.mp4` (3 enemies, no audio). QA isolate probe `window.__HV_BURN_ISOLATE` renders the tongue layer
+alone (transparent) so density is measurable without sprite/background contamination.
+
+- hero-doctor: `HERO DOCTOR PASS ... {"hero":"chu_tuoc_hoa_than","clips":10,"peakPageMiB":6.4,"cues":6}`
+
+Remaining: iPhone QA (canvas `filter: blur` on iOS Safari), burn SFX, video with audio, owner visual sign-off.
+
+STATUS: phase 2c (density/brightness gap) pushed to draft PR #514; awaiting owner review.
