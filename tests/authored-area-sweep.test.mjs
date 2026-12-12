@@ -17,7 +17,6 @@ function extract(name) {
 }
 const ctx = vm.createContext({TEAM_ENEMY: 2, authoredBodyHeight: () => 200});
 vm.runInContext(extract('authoredSweepPlan'), ctx);
-vm.runInContext(extract('authoredSweepBurnAlpha'), ctx);
 const plan = (spec, actor, victims, allies) => ctx.authoredSweepPlan(spec, actor, victims, allies);
 const hero = JSON.parse(readFileSync(new URL('assets/characters/chu-tuoc-hoa-than/hero.json', root), 'utf8'));
 const ult = hero.battle.actions.ultimate;
@@ -82,14 +81,14 @@ test('area.sweep: the flight starts in front of the ally line', () => {
   assert.ok(ult.area.sweep.summonMs >= 300 && ult.area.sweep.summonMs <= 500);
 });
 
-test('area.sweep burn visual: fades in, holds ~1.5-2 s after the pass, then fades out', () => {
-  const sw = ult.area.sweep, life = sw.burnMs, fade = sw.burnFadeMs;
-  assert.ok(life + fade >= 1500 && life + fade <= 2400, 'lifetime ' + (life + fade));
-  const A = t => ctx.authoredSweepBurnAlpha(t, life, fade);
-  assert.equal(A(-1), 0);
-  assert.ok(A(40) > 0 && A(40) < 1);
-  assert.equal(A(1000), 1);
-  assert.ok(A(life + fade / 2) > 0 && A(life + fade / 2) < 1);
-  assert.equal(A(life + fade + 1), 0);
+test('area.sweep burn visual = demo v3 timing: ignite 4f, hold to 14f, die down over 46f (30 fps)', () => {
+  vm.runInContext(extract('authoredSm') + ';' + extract('authoredDemoBurnAmt'), ctx);
+  const B = ctx.authoredDemoBurnAmt;
+  assert.equal(B(-1), 0);
+  assert.ok(B(2) > 0 && B(2) < 1);
+  assert.ok(B(8) > 0.99);
+  assert.ok(B(40) > 0 && B(40) < B(14));
+  assert.ok(B(60) < 0.01, 'gone ~2 s after the pass');
   assert.ok(src.includes('var authoredSweepBurns=[]') && src.includes('drawAuthoredSweepBurns(ctx,time);'), 'burn layer outlives the cast');
+  assert.ok(src.includes('const AUTHORED_TONGUE_LEVELS') && /for\(let i=0;i<NT;i\+\+\)/.test(src) && src.includes('NT=9'), '9 demo tongues');
 });

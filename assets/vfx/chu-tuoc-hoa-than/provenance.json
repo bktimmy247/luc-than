@@ -84,24 +84,6 @@
       "bytes": 40752,
       "source": "procedural (scripts/hero/build-chu-tuoc-phoenix-vfx.py), own work"
     },
-    "vfx-phoenix-burn": {
-      "file": "vfx-phoenix-burn-4f3ef785.webp",
-      "frames": 12,
-      "cols": 6,
-      "rows": 2,
-      "cellW": 220,
-      "cellH": 320,
-      "atlasWidth": 1320,
-      "atlasHeight": 640,
-      "frameMs": 70,
-      "blend": "source-over",
-      "pivot": 110,
-      "foot": 298,
-      "role": "burn loop on an enemy body (status burn), body-masked",
-      "sha256": "4f3ef785eff306bbcaef090a87f4517f45a465c3736ae1b7dd861c35a8deb9bb",
-      "bytes": 103836,
-      "source": "procedural (scripts/hero/build-chu-tuoc-phoenix-vfx.py), own work"
-    },
     "vfx-phoenix-impact": {
       "file": "vfx-phoenix-impact-8b8dbfb2.webp",
       "frames": 3,
