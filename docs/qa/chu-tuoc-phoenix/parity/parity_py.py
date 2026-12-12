@@ -12,8 +12,8 @@ V3 = os.path.join(DEMO, 'render_battle_v3.py')
 src = open(V3, encoding='utf-8').read()
 g = {'__file__': V3, '__name__': 'demo_v3'}
 exec(src.split('rows = []')[0], g)  # all functions + E, SIL, HIT_FR, BG, FW, FH, N1/N2/N3, EMB_*
-globals().update({k: g[k] for k in ('FW','FH','BG','E','SIL','HIT_FR','N1','N2','N3','EMB_GOLD',
-    'ss','sm','radial','noise2','smoke_col','ground_fire','tongues','burn','scorch','pil_np','dark_amt')})
+globals().update({k: g[k] for k in ('FW','FH','BG','E','SIL','HIT_FR','N1','N2','N3','EMB_GOLD','EMB_AMB','FONT',
+    'ss','sm','radial','noise2','smoke_col','ground_fire','tongues','burn','scorch','pil_np','paste_np','dark_amt','dive_pose','T_FLY','T_PEND')})
 
 n = int(sys.argv[1]) if len(sys.argv) > 1 else 0
 d = int(sys.argv[2]) if len(sys.argv) > 2 else 20
@@ -65,6 +65,25 @@ if b > 0:
 if f >= HIT_FR[n]:
     ea = max(b, sc_ * 0.6)
     EMB_GOLD.draw(dr, t * 0.8 + n * 0.37, (px - 120, py - 330, px + 120, py), ea * 0.8, col=(1.0, 0.78, 0.3), rise=70, size=2.2)
+# --- scene layers the isolated harness originally MISSED vs the demo video (phase 10 fix) ---
+# (--isolated skips them: JS fire-core parity compares against the single-enemy scene)
+if '--isolated' not in sys.argv:
+    # ambient embers (demo: EMB_AMB over the whole lower screen)
+    EMB_AMB.draw(dr, t, (0, 300, FW, 720), 0.35, rise=60, size=1.6)
+    # phoenix fire ribbon trail (demo render() block, exec'd verbatim; still fading at f165)
+    import textwrap
+    rib = src.split('    # fire ribbon trail')[1]
+    rib = '    # fire ribbon trail' + rib.split('\n    if st:')[0]
+    ns = dict(g); ns.update({'f': f, 't': t, 'add': add, 'd': dr, 'lay': lay})
+    exec(textwrap.dedent(rib), ns)
+    # damage number (demo)
+    dd = d
+    if 2 <= dd < 32 and FONT:
+        al = 1 - sm((dd - 20) / 12)
+        txt = ['30 172', '18 640', '21 905'][n]
+        img2 = Image.new('RGBA', (220, 50)); dn = ImageDraw.Draw(img2)
+        dn.text((2, 2), txt, font=FONT, fill=(255, 196, 70, 255), stroke_width=3, stroke_fill=(70, 15, 5, 255))
+        paste_np(fr, pil_np(img2), px - 60, py - 300 - dd * 1.6, 'normal', al)
 add += pil_np(lay)
 out = fr + add * (1 - 0.35 * fr)
 KN, TOP = 0.74, 0.97

@@ -1,0 +1,70 @@
+{
+ "meanAbsDiff": 19.33,
+ "flameMaskedDiff": 53.75,
+ "flameMaskPct": 13.01,
+ "demo": {
+  "meanLum": 60.55,
+  "peakLum": 198.2,
+  "hotPct": 3.75,
+  "hotTopFracOfH": 0.941,
+  "orange": 6.38
+ },
+ "game": {
+  "meanLum": 59.15,
+  "peakLum": 194.3,
+  "hotPct": 2.29,
+  "hotTopFracOfH": 0.941,
+  "orange": 5.46
+ },
+ "orangeBandsDemo": [
+  1.46,
+  4.07,
+  19.11
+ ],
+ "orangeBandsGame": [
+  0.38,
+  2.47,
+  19.63
+ ],
+ "e0": {
+  "id": "e-0",
+  "age": 2339.1000000089407,
+  "sil": true,
+  "anchors": 9,
+  "k": 0.749,
+  "bhW": 198,
+  "footDx": 841,
+  "footDy": 291,
+  "topDy": 145,
+  "bhDev": 146,
+  "renderer": "procedural-additive",
+  "bw": 476,
+  "bhh": 436,
+  "bhSil": 185,
+  "dpr": 1,
+  "rect": {
+   "x": 0,
+   "y": 122,
+   "sx": 1,
+   "sy": 0.9983194040697675
+  },
+  "dbg": {
+   "d": 20,
+   "f": 165,
+   "amt": 0.953,
+   "k": 0.749,
+   "W": 476,
+   "H": 436,
+   "bhSil": 185,
+   "peakFire": 1.799,
+   "keepMean": 0.1341,
+   "ctxA": 0.791,
+   "cw": 1265,
+   "gA": 1,
+   "gco": "source-over",
+   "filter": "none",
+   "shadowBlur": 0,
+   "grade": 0.66
+  }
+ }
+}
