@@ -401,6 +401,90 @@ function drawAuthoredGhosts(ctx,u,scale,mirror,back){
  }
  if(!list.length)authoredGhosts.delete(u.id);
 }
+// ---- Bạch Hổ "pounce" lunge (opt-in: hero.json battle.actions.<kind>.lunge.mode:"pounce") -------------------
+// Owner 12/12/2026 ("lao đến cắn tự nhiên"): the white tiger must LUNGE and BITE with natural motion —
+// anticipation crouch, accelerating dash with stretch + afterimages + dust, jaws-snap impact, ease-out
+// spring back. Only a hero that declares mode:"pounce" enters this path; every other lunging hero keeps
+// the old tweenUnit slide. All particles are procedural (no new art); the bite itself stays the owner's
+// giant-tiger VFX through the existing bite layer.
+var authoredPounceDust=[],authoredPounceFx=[];
+function authoredPouncePuff(x,y,n,spread,up){
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return;
+ for(let i=0;i<n;i++){const sp=(spread||26)*(0.4+Math.random()*0.8);
+  authoredPounceDust.push({x:x+(Math.random()-0.5)*14,y:y-2,vx:sp*(Math.random()<0.5?-1:1),vy:-(up||18)*(0.3+Math.random()*0.7),r:2.5+Math.random()*3.5,at:performance.now(),ms:380+Math.random()*220});}
+ if(authoredPounceDust.length>160)authoredPounceDust.splice(0,authoredPounceDust.length-160);
+}
+function authoredPounceEmbers(x,y,n){
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return;
+ for(let i=0;i<n;i++)authoredPounceFx.push({kind:'ember',x:x+(Math.random()-0.5)*30,y:y-10-Math.random()*20,vx:(Math.random()-0.5)*14,vy:-22-Math.random()*26,r:1.2+Math.random()*1.6,at:performance.now(),ms:700+Math.random()*400});
+}
+function authoredPounceBite(x,y,forward){
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return;
+ // Cream flash CORE at the jaws: tiny (radius ~16 px), ~90 ms (≤2 painted frames) — never a full-screen flash.
+ authoredPounceFx.push({kind:'core',x,y,at:performance.now(),ms:90,r:16});
+ // Three orange/gold claw arcs raking across the bite point (coloured glow, white only in the tiny core).
+ for(let i=0;i<3;i++)authoredPounceFx.push({kind:'arc',x,y,forward,at:performance.now()+i*40,ms:220,r:20+i*8,seed:i});
+}
+function drawAuthoredPounceLayer(ctx,time){
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION){authoredPounceDust.length=0;authoredPounceFx.length=0;return;}
+ const now=performance.now();
+ for(let i=authoredPounceDust.length-1;i>=0;i--){
+  const p=authoredPounceDust[i],age=now-p.at;if(age>p.ms){authoredPounceDust.splice(i,1);continue;}
+  const k=age/p.ms,dt=age/1000;
+  ctx.save();ctx.globalAlpha=0.34*(1-k);
+  ctx.fillStyle='rgb(186,168,138)';
+  ctx.beginPath();ctx.arc(p.x+p.vx*dt,p.y+p.vy*dt+14*dt*dt,p.r*(1+k*1.6),0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+ for(let i=authoredPounceFx.length-1;i>=0;i--){
+  const f=authoredPounceFx[i],age=now-f.at;
+  if(age<0)continue;
+  if(age>f.ms){authoredPounceFx.splice(i,1);continue;}
+  const k=age/f.ms;
+  ctx.save();
+  if(f.kind==='core'){
+   const a=0.85*(1-k),r=f.r*(0.7+0.5*k);
+   const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,r);
+   g.addColorStop(0,`rgba(246,231,196,${a})`);g.addColorStop(0.55,`rgba(240,214,160,${a*0.55})`);g.addColorStop(1,'rgba(240,214,160,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,r,0,Math.PI*2);ctx.fill();
+  }else if(f.kind==='arc'){
+   ctx.globalAlpha=0.8*(1-k);
+   ctx.strokeStyle=f.seed===1?'#d9a441':'#e8862a';
+   ctx.lineWidth=3-1.6*k;ctx.lineCap='round';
+   const dir=f.forward||1,a0=(-0.6+f.seed*0.45)*dir,a1=a0+1.5*dir;
+   ctx.beginPath();ctx.arc(f.x,f.y,f.r*(0.8+0.45*k),Math.min(a0,a1),Math.max(a0,a1));ctx.stroke();
+  }else if(f.kind==='ember'){
+   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.7*(1-k);
+   ctx.fillStyle='#e8b34a';
+   ctx.beginPath();ctx.arc(f.x+f.vx*age/1000,f.y+f.vy*age/1000,f.r*(1-k*0.5),0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+ }
+}
+// Accelerating dash (ease-in p²): the crouch stores the energy, the body drives forward — never a
+// constant-speed slide. Run-pose afterimages + a low dust streak spawn along the path. ease:'out' is the
+// spring-back (fast leave, soft landing). Resolves false when the battle changed mid-tween.
+function authoredPounceTween(actor,from,to,ms,battleId,opts={}){
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION){actor.x=to.x;actor.y=to.y;return Promise.resolve(battleId===state.battleId);}
+ const dur=Math.max(1,typeof motionDuration==='function'?motionDuration(ms):ms),t0=performance.now();
+ const nG=Number(opts.ghosts)||0,out=opts.ease==='out';let gIdx=0,lastDust=0;
+ const forward=to.x>=from.x?1:-1;
+ return new Promise(resolve=>{
+  function step(now){
+   if(battleId!==state.battleId)return resolve(false);
+   const p=(typeof __hvIsSkipping==='function'&&__hvIsSkipping())?1:Math.min(1,(now-t0)/dur);
+   const e=out?1-Math.pow(1-p,2.4):p*p;
+   actor.x=from.x+(to.x-from.x)*e;actor.y=from.y+(to.y-from.y)*e;
+   if(nG&&gIdx<nG&&p>=0.12+0.66*gIdx/nG){
+    authoredPushGhost(actor,{x:actor.x,y:actor.y,at:now,ms:Number(opts.ghostMs)||420,holdMs:70,kind:'run',frame:(gIdx*4)%18,dirX:forward,scale:authoredScale(actor),tint:opts.ghostTint||'#e8d9b0',alpha:0.4});
+    gIdx++;
+   }
+   if(!out&&now-lastDust>45&&p<0.95){lastDust=now;authoredPouncePuff(actor.x-forward*10,actor.y,2,16,10);}
+   if(p>=1)return resolve(true);
+   requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+ });
+}
 function drawAuthoredHero(ctx,u,time){
  warmAuthoredBattle();
  const def=authoredDef(u);
@@ -417,6 +501,15 @@ function drawAuthoredHero(ctx,u,time){
  // Knocked-down jerk: while the collapse is being cut short the body is drawn a little higher (10-15% of its
  // height) on top of the frame roll-back, so the stutter reads as "giật lên chút rồi ngã tiếp".
  const jerkY=m&&m.fall?authoredFallJerk(m,elapsed)*authoredBodyHeight(u)*0.10:0;
+ // Pounce pose modifiers (opt-in, see authoredPounceTween): anticipation lean-back + squash, dash stretch
+ // along the motion, and the body hides while the giant-tiger bite VFX owns the target (it IS the tiger).
+ const pn=m?.pounce;
+ let pnX=0,pnY=0,pnSX=1,pnSY=1,pnHide=false,pnGlint=false;
+ if(pn){
+  if(elapsed<pn.dashFrom){const k=Math.min(1,elapsed/Math.max(1,pn.dashFrom));pnX=-pn.forward*5*k;pnY=3*k;pnSX=1+0.03*k;pnSY=1-0.05*k;pnGlint=elapsed>pn.dashFrom-180;}
+  else if(elapsed<pn.dashTo){pnSX=1+(pn.stretch||0.12);pnSY=1-(pn.stretch||0.12)*0.6;}
+  else if(elapsed<pn.returnFrom)pnHide=true;
+ }
  if(m){m.lastFrame=frame;m.lastKind=kind;}
  // NYX blink (see performAuthoredAction): the body is hidden between blink-out and arrival, and a purple afterimage
  // of the same frame fades at the origin (blink-out) and at the target (blink-in). Heroes without blink never reach this.
@@ -435,12 +528,22 @@ function drawAuthoredHero(ctx,u,time){
  // the body, so the real heroine at the target is never covered by her own afterimage.
  drawAuthoredGhosts(ctx,u,scale,mirror,true);
  if(bl&&bl.vanishedAt&&!bl.arrived)return;
+ // Pounce bite window: the body is the giant-tiger VFX now (drawn by drawAuthoredBiteLayer); hide the slot
+ // body so the two tigers never overlap. Ghosts still fade above (drawAuthoredClones).
+ if(pnHide)return;
+ // Pounce lean/squash/stretch is a transform around the foot; the body draw call below stays byte-identical
+ // for every non-pounce hero (NYX guards that exact line).
+ const pnActive=!!pn&&(pnSX!==1||pnSY!==1||pnX!==0||pnY!==0);
+ if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
  let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,{clipRight});
+ if(pnActive)ctx.restore();
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(time*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
  // is still decoding the slot shows only its HUD; pages are small enough to arrive in <1 s.
  if(!painted)window.__HV_AUTHORED_UNPAINTED=(window.__HV_AUTHORED_UNPAINTED||0)+1;
+ // Anticipation eye glint: a tiny coloured (gold) additive dot at the head, last 180 ms of the crouch.
+ if(pnGlint){const ph=authoredBodyHeight(u);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.75;ctx.fillStyle='#e8b34a';ctx.beginPath();ctx.arc(u.x+pn.forward*ph*0.16,u.y-ph*0.72,2.6,0,Math.PI*2);ctx.fill();ctx.restore();}
  if(u.hp>0)drawUnitHud(ctx,u,time,1);
 }
 // Ultimate clones: some heroes split into a copy of themselves at every standing enemy and play the same clip
@@ -472,6 +575,8 @@ function authoredDrawPriority(u){
 }
 function drawAuthoredClones(ctx,time){
  const list=(typeof units!=='undefined'&&Array.isArray(units))?units:[];
+ // Pounce dust / claw arcs / embers paint on the front layer, after every unit (opt-in particles only).
+ drawAuthoredPounceLayer(ctx,time);
  // Blink afterimages paint here, on the front layer, after every unit: drawn inside drawAuthoredHero they sat in
  // NYX's depth slot, so a nearer ally painted over the ghost's legs and the afterimage looked sunk into the floor.
  for(const u of list){
@@ -1188,7 +1293,7 @@ async function authoredSkipTurn(actor){
  addLog(actor.name+' bị khống chế, mất lượt.');if(typeof addFloater==='function')addFloater(actor,'MẤT LƯỢT','#ffd36e',true);
  if(checkBattleEnd())return;if(await sleep(TIMING.turnRest,battleId))void advanceTurn();
 }
-function cancelAuthoredHeroes(){if(!authoredActions)return;for(const i of authoredActions)i.abort.abort();authoredActions.clear();authoredMotions.clear();authoredBursts.length=0;authoredGhosts.clear();}
+function cancelAuthoredHeroes(){if(!authoredActions)return;for(const i of authoredActions)i.abort.abort();authoredActions.clear();authoredMotions.clear();authoredBursts.length=0;authoredGhosts.clear();authoredPounceDust.length=0;authoredPounceFx.length=0;}
 async function performAuthoredAction(actor,action,target,e,battleId){
  const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',spec=def.battle.actions[kind];
  const speed=authoredSpeed()*(Number(def.battle.tempo?.[kind])||1);
@@ -1215,6 +1320,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   const rangedActor=String(actor?.range||def.battle?.range||'').toLowerCase()==='ranged';
   const lungeSpec=rangedActor?null:spec.lunge,lungeTarget=lungeSpec&&info.targets[0]?getUnit(info.targets[0]):null;
   let lungeOrigin=null,homeSlot=null;
+  // Pounce (Bạch Hổ ultimate, owner 12/12/2026): opt-in natural lunge-and-bite. Declared only by her hero.json.
+  const pounceSpec=(lungeSpec&&lungeSpec.mode==='pounce'&&lungeTarget)?lungeSpec:null;
+  let pounceReturn=null;
   const duration=Math.max(spec.recovery,spec.vfxEnd||0,...spec.hits);
   const originalVfxMs=Math.max(1,(Number(spec.vfxEnd||duration)-spec.release)/(Number(def.battle.tempo?.[kind])||1));
   // Owner 03/12/2026: one blow = dash + clip + step back inside ONE attack cadence. When the lunge declares
@@ -1250,13 +1358,44 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(!await tweenUnit(actor,home.x,home.y,120,battleId))return;
     if(!current())return;
    }
+   // Pounce also starts from its own square (opt-in; the returnEarly line above is left byte-identical for NYX).
+   if(pounceSpec&&home&&Number.isFinite(home.x)&&(Math.abs(actor.x-home.x)>3||Math.abs(actor.y-home.y)>3)){
+    if(!await tweenUnit(actor,home.x,home.y,120,battleId))return;
+    if(!current())return;
+   }
    const anchor=authoredMeleeAnchor(actor,lungeTarget,lungeSpec);
    lungeOrigin={x:actor.x,y:actor.y};homeSlot=lungeOrigin;abortHome=lungeSpec?.returnEarly?homeSlot:null;
-   const dashMs=Math.max(120,Number(lungeSpec.dashMs??240));
-   if(clipLeads)armMotion();
-   authoredTrace(info,'lunge');
-   if(!await tweenUnit(actor,anchor.x,anchor.y,dashMs,battleId)){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
-   if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+   if(pounceSpec){
+    abortHome=homeSlot;
+    // The clip starts NOW: its crouch frames ARE the anticipation. The dash is clocked to land exactly on
+    // release, and hero.json puts the hit marker on the bite VFX's jaws frame (release + biteAnchor.frame×frameMs).
+    armMotion();
+    const mo=authoredMotions.get(actor.id);
+    const dashA=Math.max(120,Number(pounceSpec.dashMs)||360);
+    const forward=anchor.x>=actor.x?1:-1;
+    const pn={forward,dashFrom:Math.max(0,spec.release-dashA),dashTo:spec.release,stretch:Number(pounceSpec.stretch)||0.12,
+     returnFrom:(spec.hits[0]||spec.release)+(Number(pounceSpec.biteHoldMs)||600)};
+    pn.returnTo=pn.returnFrom+(Number(pounceSpec.returnMs)||380);
+    if(mo)mo.pounce=pn;
+    authoredTrace(info,'pounce-anticipate');
+    authoredPouncePuff(actor.x,actor.y,4,14,8);
+    if(!await wait(pn.dashFrom))return;
+    if(mo)mo.pounce.phase='dash';
+    // Slight camera push (2-4 px) toward the victim during the dash — a push, not a shake.
+    const push=Number(pounceSpec.cameraPush)||0;
+    if(push&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){const cv=document.querySelector('canvas');if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${forward*push}px,${-push*0.3}px)`},{transform:'translate(0,0)'}],{duration:Math.round(dashA/Math.max(0.2,speed))+140,easing:'ease-out'});}
+    authoredTrace(info,'pounce-dash');
+    if(!await authoredPounceTween(actor,lungeOrigin,anchor,dashA/Math.max(0.2,speed),battleId,{ghosts:Number(pounceSpec.ghosts)||4,ghostMs:Number(pounceSpec.ghostMs)||420,ghostTint:pounceSpec.ghostTint})){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+    if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+    if(mo)mo.pounce.phase='bite';
+    pounceReturn={from:anchor,to:lungeOrigin,at:pn.returnFrom,ms:(Number(pounceSpec.returnMs)||380)/Math.max(0.2,speed)};
+   }else{
+    const dashMs=Math.max(120,Number(lungeSpec.dashMs??240));
+    if(clipLeads)armMotion();
+    authoredTrace(info,'lunge');
+    if(!await tweenUnit(actor,anchor.x,anchor.y,dashMs,battleId)){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+    if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+   }
   }
   if(!clipLeads)armMotion();
   const title=(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
@@ -1321,6 +1460,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    const qk=spec.quake;
    if(qk&&hit===(Number(qk.hit)||0)&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){const canvas=document.querySelector('canvas'),q=authoredQuakeFrames(Number(qk.shake)||5);if(canvas?.animate)canvas.animate(q,{duration:Number(qk.ms)||190,iterations:Math.max(1,Number(qk.repeat)||1),easing:'ease-out'});if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'quake',hit,at:performance.now()});}
    if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:`translate(${-jolt*.8}px,${jolt*.5}px)`},{transform:`translate(${jolt*.4}px,0)`},{transform:'translate(0,0)'}],{duration:190,easing:'ease-out'});
+   // Pounce bite impact: cream flash CORE at the jaws + orange/gold claw arcs + gold embers, on the bite frame
+   // (the hit marker), never on the dash start. Victim flinch + hit tint come from the existing damage reaction.
+   if(pounceSpec&&info.targets[0]){const bt=getUnit(info.targets[0]);if(bt){const bp=authoredBiteTarget(bt,actor);authoredPounceBite(bp.x,bp.y,bp.forward);authoredPounceEmbers(bt.x,bt.y-authoredBodyHeight(bt)*0.5,8);}}
    const step=info.plan[hit];for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
    updateTeamCounters();splusStateView();
   }
@@ -1328,6 +1470,18 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   const record=intelUnit(actor);if(record){record.actions++;if(kind==='ultimate')record.ultimates++;}
   addLog(actor.name+' · '+title);
   authoredTrace(info,'recovery');
+  // Pounce spring-back: after the bite hold the body reappears at the anchor and returns to its slot with
+  // ease-out (fast leave, soft landing) + landing dust. The rest of the recovery plays at home.
+  if(pounceReturn&&state.battleId===battleId){
+   const mo=authoredMotions.get(actor.id);
+   if(!await wait(pounceReturn.at))return;
+   if(mo?.pounce)mo.pounce.phase='return';
+   authoredTrace(info,'pounce-return');
+   await authoredPounceTween(actor,pounceReturn.from,pounceReturn.to,pounceReturn.ms,battleId,{ease:'out'});
+   if(mo?.pounce)mo.pounce.phase='land';
+   authoredPouncePuff(actor.x,actor.y,6,20,12);
+   lungeOrigin=null;homeSlot=null;
+  }
   // Owner 03/12/2026: step back to her own square as soon as the strike window is over. The rest of the
   // recovery then plays at home, so she is never left standing on the victim and the next blow starts at the
   // same X she left. `returnDelayMs` keeps the step-back off the extended-blade frames.
