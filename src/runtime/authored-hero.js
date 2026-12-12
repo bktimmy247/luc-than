@@ -579,14 +579,14 @@ function authoredSweepScorchAmt(d){return d<0?0:authoredSm(d/6)*(1-authoredSm((d
 function authoredSweepGradeAmt(d){return d<0?0:authoredSm(d/5)*(1-authoredSm((d-20)/40))*0.66;}
 function authoredSweepSmokeAmt(d){return d<2?0:authoredSm((d-2)/10)*(1-authoredSm((d-30)/40));}
 function authoredRng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
-if(typeof window!=='undefined')window.__HV_SWEEP_BURNS=()=>authoredSweepBurns.map(b=>{const S=authoredBurnSil.get(b.id)||{};return {id:b.id,age:performance.now()-b.at,sil:!!authoredBurnSil.get(b.id),anchors:(S.anchors||[]).length,k:+(S.k||0).toFixed(3),bhW:Math.round(S.bhW||0),footDx:Math.round(S.footDx||0),footDy:Math.round(S.footDy||0),topDy:Math.round(S.topDy||0),bhDev:Math.round(S.bhDev||0),renderer:'procedural-additive'};});
+if(typeof window!=='undefined')window.__HV_SWEEP_BURNS=()=>authoredSweepBurns.map(b=>{const S=authoredBurnSil.get(b.id)||{};return {id:b.id,age:performance.now()-b.at,sil:!!authoredBurnSil.get(b.id),anchors:(S.anchors||[]).length,k:+(S.k||0).toFixed(3),bhW:Math.round(S.bhW||0),footDx:Math.round(S.footDx||0),footDy:Math.round(S.footDy||0),topDy:Math.round(S.topDy||0),bhDev:Math.round(S.bhDev||0),renderer:'procedural-additive',bw:S.bw,bhh:S.bhh,bhSil:S.bhSil,dpr:window.devicePixelRatio,rect:(()=>{const c=document.querySelector('canvas'),r=c&&c.getBoundingClientRect();return r?{x:r.left,y:r.top,sx:r.width/c.width,sy:r.height/c.height}:null;})(),dbg:S.dbg||null};});
 // Procedural per-frame demo flames (port of render_battle_v2.py tongues/ground_fire/embers) drawn ADDITIVELY on the
 // dark grade. The silhouette + tongues live in a WORLD-space offscreen buffer blitted through the CURRENT camera
 // transform, so they track camera shake/zoom and unit motion (the world-space anchoring fix). No static stamps.
 function authoredBurnSilhouette(ctx,t,time,seed){
  if(typeof document==='undefined'||typeof drawUnit!=='function')return null;
  const bhW=authoredBodyHeight(t);if(!(bhW>20))return null;
- const k=Math.max(.25,bhW/330);
+ let k=Math.max(.25,bhW/330); // provisional (buffer size only); replaced by silhouette-measured k below
  const bw=Math.max(48,Math.ceil(bhW*2.4)),bhh=Math.max(48,Math.ceil(bhW*2.2));
  const ox0=-bw/2,oy0=-(bhh-bhW*0.4);           // buffer top-left as a world offset from (t.x,t.y)
  const off=document.createElement('canvas');off.width=bw;off.height=bhh;const o=off.getContext('2d',{willReadFrequently:true});
@@ -596,6 +596,7 @@ function authoredBurnSilhouette(ctx,t,time,seed){
  for(let y=0;y<bhh;y++)for(let x=0;x<bw;x++){const a=px[(y*bw+x)*4+3];if(a>150){m[y*bw+x]=1;if(y<top)top=y;if(y>bot)bot=y;sxsum+=x;cnt++;}}
  if(cnt<50)return null;
  const bh=bot-top,cxm=sxsum/cnt;
+ k=Math.max(.25,bh/247); // demo scale: k=1 <=> measured silhouette height 247 px (render_battle_v3 enemy0). All px constants follow the SAME body height as tongue length.
  // edge = mask minus erosion (demo MinFilter(13) -> radius 6 at demo scale)
  const r=Math.max(2,Math.round(6*k)),tmp=new Uint8Array(bw*bhh),er=new Uint8Array(bw*bhh);
  for(let y=0;y<bhh;y++){let run=0;for(let x=0;x<bw;x++){run=m[y*bw+x]?run+1:0;tmp[y*bw+x]=run;}}
@@ -666,6 +667,8 @@ function authoredDrawDemoBurn(ctx,S,d,seed,t){
  const ea=Math.max(amt,sc*.6)*.8;
  if(ea>0){const lay=new Float32Array(W*H*3);authoredEmbersGold(W,H,lay,tt*.8+seed*.37,[fx-120*k,fy-330*k,fx+120*k,fy],ea,[1,.78,.3],70,2.2,k);for(let i=0;i<fire.length;i++)fire[i]+=lay[i];}
  if(!S.fireCv){S.fireCv=authoredFireCanvas(W,H);S.occCv=authoredFireCanvas(W,H);S.smokeCv=authoredFireCanvas(W,H);}
+ {let pk=0,kn=0;for(let i=0;i<fire.length;i++)if(fire[i]>pk)pk=fire[i];for(let q=0;q<W*H;q++)kn+=S.keepA[q];const M=ctx.getTransform();
+  S.dbg={d:+d.toFixed(1),f:+f.toFixed(1),amt:+amt.toFixed(3),k:+k.toFixed(3),W,H,bhSil:S.bhSil,peakFire:+pk.toFixed(3),keepMean:+(kn/(W*H)).toFixed(4),ctxA:+M.a.toFixed(3),cw:ctx.canvas.width,gA:ctx.globalAlpha,gco:ctx.globalCompositeOperation,filter:ctx.filter||'',shadowBlur:ctx.shadowBlur,grade:+authoredSweepGradeAmt(d).toFixed(3)};}
  authoredPutRGB(S.fireCv,fire,W,H);
  if(th)authoredPutA(S.occCv,th,W,H,0,0,0,.3);else S.occCv.getContext('2d').clearRect(0,0,W,H);
  if(sa>0&&d>=2){const al=authoredSmokeCol(W,H,fx+(10+.5*d)*k,fy-60*k,360*k,60*k,tt+seed,sa*.8,N1,N2);authoredPutA(S.smokeCv,al,W,H,43,28,20,1);}else S.smokeCv.getContext('2d').clearRect(0,0,W,H);
@@ -676,7 +679,7 @@ function authoredDrawDemoBurn(ctx,S,d,seed,t){
  if(typeof document==='undefined')return;
  // dark beat: strongest active burn drives a scene-wide grade (bg+units already painted); flames go on top additive
  let grade=0;
- for(const b of authoredSweepBurns){const d=(time-b.at)*b.speed/(1000/30);if(d>=0&&d<=62)grade=Math.max(grade,authoredSweepGradeAmt(d));}
+ for(const b of authoredSweepBurns){const fz=window.__HV_BURN_FREEZE_D,d=Number.isFinite(fz)?fz:(time-b.at)*b.speed/(1000/30);if(d>=0&&d<=62)grade=Math.max(grade,authoredSweepGradeAmt(d));}
  if(grade>0.01&&!window.__HV_BURN_ISOLATE){
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';
   ctx.globalAlpha=Math.min(.8,grade);ctx.fillStyle='#050302';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();
@@ -684,7 +687,8 @@ function authoredDrawDemoBurn(ctx,S,d,seed,t){
  for(let i=authoredSweepBurns.length-1;i>=0;i--){
   const b=authoredSweepBurns[i],t=getUnit(b.id);
   if(!t||b.battleId!==state.battleId){authoredSweepBurns.splice(i,1);continue;}
-  const d=(time-b.at)*b.speed/(1000/30);if(d>90){authoredSweepBurns.splice(i,1);continue;}if(d<0)continue;
+  const fz=typeof window!=='undefined'?window.__HV_BURN_FREEZE_D:null; // QA-only: pin burn age for numeric pipeline parity
+  const d=Number.isFinite(fz)?fz:(time-b.at)*b.speed/(1000/30);if(d>90){authoredSweepBurns.splice(i,1);continue;}if(d<0)continue;
   let S=authoredBurnSil.get(b.id);
   if(!S||S.castAt!==b.at){S=authoredBurnSilhouette(ctx,t,time,b.seed);if(!S)continue;S.castAt=b.at;authoredBurnSil.set(b.id,S);}
   authoredDrawDemoBurn(ctx,S,d,b.seed,t);

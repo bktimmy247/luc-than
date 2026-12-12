@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 const OUT = resolve(process.argv[2] || 'docs/qa/chu-tuoc-phoenix/out');
 const NE = Number(process.argv[3] || 4), TAG = process.argv[4] || '', VIDEO = process.argv[5] !== '0'; mkdirSync(OUT, { recursive: true });
 const FR = join(OUT, '_frames'); rmSync(FR, { recursive: true, force: true }); mkdirSync(FR);
-const PORT = 18533, DBG = 9333, sleep = ms => new Promise(r => setTimeout(r, ms));
+const PORT = 18547, DBG = 9447, sleep = ms => new Promise(r => setTimeout(r, ms));
 const CHROME = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
 const FFMPEG = existsSync('C:/ffmpeg/bin/ffmpeg.exe') ? 'C:/ffmpeg/bin/ffmpeg.exe' : 'ffmpeg';
 const server = spawn('python', ['-m', 'http.server', String(PORT), '--bind', '127.0.0.1', '--directory', 'dist'], { stdio: 'ignore' });
@@ -44,7 +44,8 @@ try {
   await ev(`void(window.__f=__HON_VIET__.qaForceAuthoredAction(${JSON.stringify(actor)},'ultimate'));1`, false);
   let shot = false; const t0 = Date.now();
   while (Date.now() - t0 < 9000) {
-    await sleep(100);
+    await sleep(5);
+    if (!report.d20Shot) { const nh = await ev(`(window.__HV_VFX_TIMING_PROOF||[]).filter(x=>x.marker==='sweep-hit').length`); if (nh >= NE) { await sleep(400); await ev('window.__HV_BURN_FREEZE_D=20;1'); await sleep(500); } const bl = JSON.parse(await ev("JSON.stringify(window.__HV_SWEEP_BURNS?.()||[])") || '[]'); const b0 = nh >= NE && bl.find(x => x.id === 'e-0' && x.dbg && x.dbg.d === 20); if (b0) { const s3 = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, (TAG || 'ult') + '-d20.png'), Buffer.from(s3.data, 'base64')); report.d20 = bl; report.d20Shot = true; await ev('window.__HV_BURN_FREEZE_D=null;1'); } }
     if (!report.burnShot) { const n = await ev(`(window.__HV_VFX_TIMING_PROOF||[]).filter(x=>x.marker==='sweep-hit').length`); if (n >= NE) { await sleep(700); report.burnList = await ev("JSON.stringify(window.__HV_SWEEP_BURNS?.())"); const s2 = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, TAG ? TAG + '-burn.png' : 'ult-burn.png'), Buffer.from(s2.data, 'base64')); report.burnShot = true;
       const iso = await ev('JSON.stringify(window.__HV_BURN_ISOLATE?.()||[])'); report.isolate = JSON.parse(iso).map(x => ({ id: x.id, anchors: x.anchors, amt: x.amt, w: x.w, h: x.h }));
       for (const x of JSON.parse(iso)) writeFileSync(join(OUT, (TAG || 'ult') + '-iso-' + x.id + '.png'), Buffer.from(x.png.split(',')[1], 'base64')); } }
