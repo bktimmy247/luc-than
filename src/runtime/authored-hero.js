@@ -1478,15 +1478,18 @@ function authoredSolarAnchorsFromMask(B,seed,n){
  for(let i=0;i<n;i++){const c=cols[Math.floor(rnd()*cols.length)],y=c[1]+rnd()*(c[2]-c[1])*.7;out.push({x:x0+c[0],y:y0+y,ph:rnd()*6.28,sp:.25+.2*rnd(),hm:.5+.7*rnd()});}
  return out;
 }
-function authoredSolarGradeMul(dk){const g0=1-.835*dk;return [(1-dk+.78*dk)*g0,(1-dk+.82*dk)*g0,Math.min(1,(1-dk+1.05*dk)*g0)];}
+function authoredSolarGradeMul(dk){const g0=1-.81*dk;return [(1-dk+.78*dk)*g0,(1-dk+.82*dk)*g0,Math.min(1,(1-dk+1.05*dk)*g0)];}
 function authoredSolarSunCell(S,def,key,fr,w){
  const c=def.clips[key];if(!c)return null;const ck=key+'|'+fr+'|'+w;
  S.sunCells=S.sunCells||new Map();const hit=S.sunCells.get(ck);if(hit)return hit;
- const im=authoredPage(def,key,Math.floor(fr/c.pageFrames),c.pages[Math.floor(fr/c.pageFrames)],c);if(!authoredReady(im))return null;
- const local=fr%c.pageFrames,cv=document.createElement('canvas');cv.width=w;cv.height=w;const g=cv.getContext('2d');
- g.drawImage(im,(local%c.cols)*c.cellW,Math.floor(local/c.cols)*c.cellH,c.cellW,c.cellH,0,0,w,w);
+ const pg=c.pages[Math.floor(fr/c.pageFrames)];let im=authoredSolarSunCell.img.get(pg.src);if(!im){im=new Image();im.decoding='async';im.src=pg.src;authoredSolarSunCell.img.set(pg.src,im);}if(!authoredReady(im))return null; // own Image: the shared atlas cache may refuse a 10 MiB sheet
+ const local=fr%c.pageFrames,cv=document.createElement('canvas');cv.width=w;cv.height=w;const g=cv.getContext('2d',{willReadFrequently:true});
+ const cols=pg.cols||c.cols||4; // cols lives on the page, not the clip
+ g.drawImage(im,(local%cols)*c.cellW,Math.floor(local/cols)*c.cellH,c.cellW,c.cellH,0,0,w,w);
+ const cd=g.getImageData(w>>1,w>>1,1,1).data;if(!(cd[0]+cd[1]+cd[2]))return null; // decode not landed yet: retry next frame, never cache an empty cell
  S.sunCells.set(ck,cv);return cv;
 }
+authoredSolarSunCell.img=new Map();
 function authoredSolarCast(info){
  const S={info,def:info.def,spec:info.spec,actor:info.actor,battleId:info.battleId,start:info.start,clock:info.clock,speed:info.speed,plan:info.solar,anchors:new Map()};
  authoredSolarCasts.push(S);return S;
@@ -1546,7 +1549,7 @@ function authoredSolarFrame(ctx,S,tm,time){
     const g=ctx.createRadialGradient(cx0+wob,yy,0,cx0+wob,yy,rr);g.addColorStop(0,`rgba(41,28,20,${al.toFixed(3)})`);g.addColorStop(1,'rgba(41,28,20,0)');ctx.fillStyle=g;ctx.fillRect(cx0+wob-rr,yy-rr,rr*2,rr*2);}ctx.restore();}}}
  // ---- whole-scene grade: dusk/eclipse, cool shadows, vignette (normal / multiply) ----
  const dk=K.dk;
- if(dk>0.002){ctx.save();ctx.globalCompositeOperation='multiply';const g0=1-.835*dk,mr=(1-dk+.78*dk)*g0,mg=(1-dk+.74*dk)*g0,mb=Math.min(1,(1-dk+1.05*dk)*g0);
+ if(dk>0.002){ctx.save();ctx.globalCompositeOperation='multiply';const g0=1-.81*dk,mr=(1-dk+.78*dk)*g0,mg=(1-dk+.74*dk)*g0,mb=Math.min(1,(1-dk+1.05*dk)*g0);
   ctx.fillStyle=`rgb(${Math.round(mr*255)},${Math.round(mg*255)},${Math.round(mb*255)})`;ctx.fillRect(0,0,W,H);
   const vx=760*sx,vy=300*sy,g=ctx.createRadialGradient(0,0,0,0,0,1.4);ctx.translate(vx,vy);ctx.scale(760*sx,520*sy);
   for(let j=0;j<=10;j++){const r=j/10*1.4,v=1-.25*dk*authoredSolarSm((r-.45)/.65),c=Math.round(255*v);g.addColorStop(j/10,`rgb(${c},${c},${c})`);}
