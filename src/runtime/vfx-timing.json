@@ -11,6 +11,7 @@
     "nguyet-diep": { "ultimate": 3900 },
     "khiet-dan": { "ultimate": 2800 },
     "nyx": { "basic": 210, "ultimate": 620 },
-    "da-diep": { "ultimate": "original" }
+    "da-diep": { "ultimate": "original" },
+    "kim-o-chien-than": { "ultimate": "original" }
   }
 }

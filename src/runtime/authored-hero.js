@@ -93,6 +93,8 @@ function warmAuthoredBattle(){
  const battleId=state.battleId;if(authoredWarmBattles.has(battleId))return;authoredWarmBattles.add(battleId);
  const defs=[...new Set(units.filter(isAuthoredHero).map(u=>u.sourceId))].map(id=>AUTHORED_HEROES[id]);
  for(const d of defs)authoredPage(d,'idle',0);
+ // preload the solar noise atlas at battle start so its one-off decode/typed-array build never lands on a visible beat
+ for(const d of defs){const so=d.battle?.actions?.ultimate?.solar;if(so)authoredSolarNoiseData(d,so.noise||'vfx-solar-noise');}
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
@@ -265,6 +267,8 @@ function authoredBodyFrame(def,m,elapsed){
   const f=authoredFallFrame(m,elapsed);
   if(f>=0)return f;
  }
+ const ch=m.kind==='ultimate'?def.battle.actions?.ultimate?.castHold:null;
+ if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
  let progress=elapsed/(c.durationMs||1);
  // Owner 30/11/2026 (Hoả Tinh Lân): with a VFX clock the fixed phase squeezes the
  // post-release frames (rate ~2.07x at x1), so the punch-down and the explosion tail
@@ -619,6 +623,7 @@ function authoredHudGate(u,time){
  return !authoredBiteLayers(Number.isFinite(time)?time:performance.now()).some(l=>l.t===u);
 }
 function drawAuthoredBiteLayer(ctx,time){
+ if(typeof drawAuthoredSolar==='function')drawAuthoredSolar(ctx,time); // opt-in ultimate.solar (Kim Ô)
  const layers=authoredBiteLayers(time);if(!layers.length)return;
  const bitten=[];
  for(const {info,t,age} of layers){
@@ -1096,7 +1101,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!await wait(spec.release))return;
   trace?.marker('release',{actionId:presentationId});authoredTrace(info,'release');
   if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'release',at:performance.now()});
-  for(let hit=0;hit<spec.hits.length;hit++){
+  if(spec.solar){if(!await authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId))return;}
+  else for(let hit=0;hit<spec.hits.length;hit++){
    const cuesHere=hitCues.filter(s=>s.hit==null||Number(s.hit)===hit),early=cuesHere.filter(s=>Number(s.lead)>0).sort((a,b)=>Number(b.lead)-Number(a.lead));
    for(const s of early){if(!await wait(Math.max(0,spec.hits[hit]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,info.clock.rate);}
    if(!await wait(spec.hits[hit]))return;
@@ -1158,4 +1164,315 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!completed&&state.battleId===battleId&&abortHome){actor.x=abortHome.x;actor.y=abortHome.y;}
   if(!completed&&state.battleId===battleId){state.currentId=null;state.locked=false;if(!battleHasWinner())void advanceTurn();}
  }
+}
+// ---- hero.json battle.actions.ultimate.solar (Kim Ô Chiến Thần, owner-approved demo v3b 12/12/2026) -----------
+// Port of projects/vfx-kimo-demo/render_kimo_v3b.py: whole scene darkens to a cool dusk, purple clouds roll in,
+// the sky opens over the enemy line, a layered sun appears, 44 god-rays pour down broken by cloud gaps, then 3 soft
+// heat shafts land on up to 3 enemies ~100 ms apart (the cast target is hit when ITS shaft lands), enemies soak red
+// with scorch / flame tongues / embers / rim light, and everything releases while the grade returns (~0.8 s).
+// Technique per layer: grade, clouds, god-rays, shafts, pools, embers, rim, heat tint and flame tongues are drawn
+// procedurally every frame with the demo's own formulas and blend modes (normal for grade/clouds/smoke/scorch,
+// additive 'lighter' for all light); only scene-fixed pixels are pre-baked by scripts/hero/build-kimo-solar-vfx.py:
+// the sun disc animation (vfx-solar-sun) and the demo's noise fields (vfx-solar-noise). Opt-in: heroes without
+// `solar` never reach this code. Times below are the demo frames relative to the cast frame (f30), in ms.
+var authoredSolarCasts=[],authoredSolarNoise=null;
+const AUTHORED_SOLAR_T={dk:[467,1067],gr:[4933,5733],cl:[467,1533],clOut:[5067,5867],gp:[1400,2333],gpOut:[4600,5333],sn:[1533,2333],snOut:[4667,5333],fn:[2000,2733],fnOut:[4600,5200],
+ beam:2600,stag:100,drop:200,rel:4600,cool:6400,end:7200,motes:[1000,2467]};
+function authoredSolarRamp(t,a,b){return authoredSolarSm((t-a)/(b-a));}
+function authoredSolarK(t){const T=AUTHORED_SOLAR_T,r=authoredSolarRamp;return {
+ dk:r(t,...T.dk)*(1-r(t,...T.gr)),cl:r(t,...T.cl)*(1-r(t,...T.clOut)),gp:r(t,...T.gp)*(1-r(t,...T.gpOut)),
+ sn:r(t,...T.sn)*(1-r(t,...T.snOut)),fn:r(t,...T.fn)*(1-r(t,...T.fnOut))};}
+function authoredSolarSm(t){t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);}
+function authoredSolarRng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+// Pure (tests): visual shaft order and per-target hit times. Up to 3 living foes, the cast target always included,
+// ordered left->right on screen in the caster's facing (demo: Khaos -> Chu Tước -> Bạch Hổ), staggered `stag` ms.
+function authoredSolarPlan(spec,actor,foes,targetIds){
+ const so=spec.solar||{},n=Math.max(1,Math.min(3,Number(so.shafts)||3)),f=actor.team===TEAM_ENEMY?-1:1;
+ const live=foes.filter(t=>t&&t.hp>0),tg=new Set(targetIds||[]);
+ const pick=live.filter(t=>tg.has(t.id));
+ const rest=live.filter(t=>!tg.has(t.id)).sort((a,b)=>{const c=pick[0];return c?Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y):a.x*f-b.x*f;});
+ const chosen=[...pick,...rest].slice(0,Math.max(n,pick.length)).sort((a,b)=>a.x*f-b.x*f||a.y-b.y);
+ const beam=Number(so.beamMs)||AUTHORED_SOLAR_T.beam,stag=Number.isFinite(Number(so.staggerMs))?Number(so.staggerMs):AUTHORED_SOLAR_T.stag,contact=Number(so.contactMs)||133;
+ return chosen.map((t,i)=>({id:t.id,start:beam+i*stag,at:beam+i*stag+contact,hit:tg.has(t.id)}));
+}
+function authoredSolarNoiseData(def,key){
+ if(authoredSolarNoise&&authoredSolarNoise.key===key)return authoredSolarNoise.ready?authoredSolarNoise:null;
+ const c=def.clips[key];if(!c||typeof document==='undefined')return null;
+ const im=new Image();authoredSolarNoise={key,ready:false};const N=authoredSolarNoise;
+ im.onload=()=>{try{const W=im.naturalWidth,H=im.naturalHeight,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,W,H).data,ch=(x,y,k)=>d[(y*W+x)*4+k]/255;
+  N.W=W;N.cloud=new Float32Array(W*210);N.cloud2=new Float32Array(W*210);N.haze=new Float32Array(750*400);
+  for(let y=0;y<210;y++)for(let x=0;x<W;x++){N.cloud[y*W+x]=ch(x,y,0);N.cloud2[y*W+x]=ch(x,y,1);}
+  for(let y=0;y<400;y++)for(let x=0;x<750;x++)N.haze[y*750+x]=ch(x,y,2);
+  const row=(r0,len,k)=>{const a=new Float32Array(len);for(let i=0;i<len;i++)a[i]=ch(i%W,r0+Math.floor(i/W),k);return a;};
+  N.occ=row(210,49152,0);N.occ2=row(210,49152,1);N.stream=row(260,9000,0);N.ready=true;}catch(e){N.error=String(e);}};
+ im.src=c.pages[0].src;return null;
+}
+function authoredSolarInterp(a,x){const n=a.length;x=Math.max(0,Math.min(n-1.001,x));const i=x|0,f=x-i;return a[i]*(1-f)+a[i+1]*f;}
+function authoredSolarWrap(a){return ((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;}
+// additive elliptical radial (demo add_radial: (1-d)^power), screen px
+function authoredSolarRadial(ctx,cx,cy,rx,ry,col,power,gain){
+ if(!(gain>0.002)||rx<=0||ry<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(cx,cy);ctx.scale(1,ry/rx);
+ const g=ctx.createRadialGradient(0,0,0,0,0,rx);for(let i=0;i<=8;i++){const d=i/8,v=Math.pow(1-d,power)*gain;g.addColorStop(d,`rgba(${Math.round(Math.min(1,col[0]*v)*255)},${Math.round(Math.min(1,col[1]*v)*255)},${Math.round(Math.min(1,col[2]*v)*255)},1)`);}
+ ctx.fillStyle=g;ctx.fillRect(-rx,-rx,2*rx,2*rx);ctx.restore();
+}
+function authoredSolarGauss(ctx,S,cx,cy,sig,col,amp){
+ if(!(amp>0.002))return;const R=sig*3,n=Math.max(24,Math.ceil(R/3)),cv=authoredSolarBuf(S,'gauss',n*2,n*2),g=cv.getContext('2d');
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.clearRect(0,0,n*2,n*2);
+ const gr=g.createRadialGradient(n,n,0,n,n,n);
+ for(let i=0;i<=10;i++){const r=i/10*R,v=amp*Math.exp(-(r/sig)*(r/sig));gr.addColorStop(i/10,`rgba(${Math.round(Math.min(1,col[0]*v)*255)},${Math.round(Math.min(1,col[1]*v)*255)},${Math.round(Math.min(1,col[2]*v)*255)},1)`);}
+ g.fillStyle=gr;g.fillRect(0,0,n*2,n*2);
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;ctx.drawImage(cv,cx-R,cy-R,R*2,R*2);ctx.restore();
+}
+function authoredSolarBuf(S,key,w,h){let c=S[key];if(!c||c.width!==w||c.height!==h){c=document.createElement('canvas');c.width=w;c.height=h;S[key]=c;}return c;}
+// body-only pass of a unit into a screen-size buffer (same transform as the scene)
+function authoredSolarBody(S,key,u,M,time,cx,cy,bh){
+ // body-only pass of a unit into a LOCAL buffer around it (same transform as the scene, shifted)
+ const pad=Math.ceil(bh*.35),x0=Math.floor(cx-bh*.95-pad),y0=Math.floor(cy-bh*1.35-pad),w=Math.ceil(bh*1.9+2*pad),h=Math.ceil(bh*1.5+2*pad);
+ const cv=authoredSolarBuf(S,key,w,h),g=cv.getContext('2d',{willReadFrequently:true});
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.clearRect(0,0,w,h);
+ g.setTransform(M.a,M.b,M.c,M.d,M.e-x0,M.f-y0);
+ const prev=authoredBodyOnlyPass;authoredBodyOnlyPass=true;try{if(typeof drawUnit==='function')drawUnit(g,u,time);}catch(_){}finally{authoredBodyOnlyPass=prev;}
+ g.setTransform(1,0,0,1,0,0);return {cv,x0,y0,w,h};
+}
+function authoredSolarEmbers(ctx,seed,n,t,area,amt,col,rise,size,k){
+ if(!(amt>0.01))return;const rnd=authoredSolarRng(seed),[x0,y0,x1,y1]=area;ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<n;i++){const p=[rnd(),rnd(),rnd(),rnd(),rnd(),rnd()],life=(t*(.25+.3*p[2])+p[3])%1;
+  const x=x0+(x1-x0)*p[0]+14*k*Math.sin(t*2+p[4]*6),y=y1-(y1-y0)*((p[1]+life)%1)-rise*k*life,a=Math.sin(Math.PI*life)*amt*(.4+.6*p[5]),r=Math.max(.6,size*k*(.6+p[5]));
+  ctx.fillStyle=`rgba(${Math.round(255*col[0])},${Math.round(255*col[1])},${Math.round(255*col[2])},${Math.min(1,a).toFixed(3)})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+}
+// vfxlib.flame_tongues: tapered flickering tongues grown up from anchor points, additive, colour body + 4px bloom
+// + hot core. Anchors are fixed per seed (as the demo re-seeds every frame); flicker comes from sin(f*sp+ph).
+function authoredSolarTongues(ctx,S,anchors,f,k,color,core,height,strength){
+ if(!(strength>0.01)||!anchors.length)return;
+ const hmax=height*k*1.2+12*k,x0=Math.floor(Math.min(...anchors.map(a=>a.x))-hmax-16),x1=Math.ceil(Math.max(...anchors.map(a=>a.x))+hmax+16),
+  y0=Math.floor(Math.min(...anchors.map(a=>a.y))-hmax-16),y1=Math.ceil(Math.max(...anchors.map(a=>a.y))+16),w=Math.max(4,x1-x0),h=Math.max(4,y1-y0);
+ const m=authoredSolarBuf(S,'tg',w,h),mc=authoredSolarBuf(S,'tgc',w,h),g=m.getContext('2d'),gc=mc.getContext('2d');
+ for(const c of[g,gc]){c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.filter='none';c.clearRect(0,0,w,h);c.translate(-x0,-y0);}
+ g.fillStyle='rgba(255,255,255,.784)';gc.fillStyle='#fff';
+ for(const A of anchors){const hgt=height*k*A.hm*(.7+.3*Math.sin(f*A.sp+A.ph)),sway=6*k*Math.sin(f*.2+A.ph),wd=hgt*.28,x=A.x,y=A.y;
+  g.beginPath();g.moveTo(x-wd,y);g.lineTo(x-wd*.4+sway*.4,y-hgt*.5);g.lineTo(x+sway,y-hgt);g.lineTo(x+wd*.4+sway*.4,y-hgt*.5);g.lineTo(x+wd,y);g.closePath();g.fill();
+  gc.beginPath();gc.moveTo(x-wd*.3,y);gc.lineTo(x+sway*.5,y-hgt*.45);gc.lineTo(x+wd*.3,y);gc.closePath();gc.fill();}
+ const tint=(cv,col,blur,alpha)=>{const o=authoredSolarBuf(S,'tgo',w,h),q=o.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);
+  q.filter=blur>0?`blur(${blur.toFixed(2)}px)`:'none';q.drawImage(cv,0,0);q.filter='none';q.globalCompositeOperation='source-in';q.fillStyle=`rgb(${Math.round(255*col[0])},${Math.round(255*col[1])},${Math.round(255*col[2])})`;q.fillRect(0,0,w,h);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,alpha);ctx.drawImage(o,x0,y0);ctx.restore();};
+ tint(m,color,1.0*S.s,strength);tint(m,color,4*S.s,strength*.35);tint(mc,core,.6*S.s,strength*.5);
+}
+function authoredSolarAnchorsFromMask(B,seed,n){
+ // vfxlib anchor pick on the placed alpha: random column with alpha>0.3, y in the top 70% of that column
+ const x0=B.x0,y0=B.y0,w=B.w,h=B.h;if(w<=2||h<=2)return [];
+ const d=B.cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,cols=[];
+ for(let x=0;x<w;x++){let top=-1,bot=-1;for(let y=0;y<h;y++)if(d[(y*w+x)*4+3]>77){if(top<0)top=y;bot=y;}if(top>=0)cols.push([x,top,bot]);}
+ if(!cols.length)return [];const rnd=authoredSolarRng(seed),out=[];
+ for(let i=0;i<n;i++){const c=cols[Math.floor(rnd()*cols.length)],y=c[1]+rnd()*(c[2]-c[1])*.7;out.push({x:x0+c[0],y:y0+y,ph:rnd()*6.28,sp:.25+.2*rnd(),hm:.5+.7*rnd()});}
+ return out;
+}
+function authoredSolarGradeMul(dk){const g0=1-.835*dk;return [(1-dk+.78*dk)*g0,(1-dk+.82*dk)*g0,Math.min(1,(1-dk+1.05*dk)*g0)];}
+function authoredSolarSunCell(S,def,key,fr,w){
+ const c=def.clips[key];if(!c)return null;const ck=key+'|'+fr+'|'+w;
+ S.sunCells=S.sunCells||new Map();const hit=S.sunCells.get(ck);if(hit)return hit;
+ const im=authoredPage(def,key,Math.floor(fr/c.pageFrames),c.pages[Math.floor(fr/c.pageFrames)],c);if(!authoredReady(im))return null;
+ const local=fr%c.pageFrames,cv=document.createElement('canvas');cv.width=w;cv.height=w;const g=cv.getContext('2d');
+ g.drawImage(im,(local%c.cols)*c.cellW,Math.floor(local/c.cols)*c.cellH,c.cellW,c.cellH,0,0,w,w);
+ S.sunCells.set(ck,cv);return cv;
+}
+function authoredSolarCast(info){
+ const S={info,def:info.def,spec:info.spec,actor:info.actor,battleId:info.battleId,start:info.start,clock:info.clock,speed:info.speed,plan:info.solar,anchors:new Map()};
+ authoredSolarCasts.push(S);return S;
+}
+function drawAuthoredSolar(ctx,time){
+ if(!authoredSolarCasts.length||typeof document==='undefined')return;
+ for(let i=authoredSolarCasts.length-1;i>=0;i--){const S=authoredSolarCasts[i];const age=S.clock?vfxClockAge(S.clock,time-S.start):(time-S.start)*S.speed;
+  if(S.battleId!==state.battleId||age>AUTHORED_SOLAR_T.end){authoredSolarCasts.splice(i,1);continue;}
+  const c0=performance.now();try{authoredSolarFrame(ctx,S,age,time);S.cost=Math.max(S.cost||0,performance.now()-c0);S.costSum=(S.costSum||0)+performance.now()-c0;S.costN=(S.costN||0)+1;}catch(e){S.error=String(e&&e.stack||e);window.__HV_SOLAR_ERROR=S.error;authoredSolarCasts.splice(i,1);}}
+}
+function authoredSolarCloudField(N,bw,bh,D,L,off,ck,gk,sk,dSX,dSY,roll){
+ for(let by=0;by<bh;by++){const y=by*4+2;for(let bx=0;bx<bw;bx++){const x=bx*4+2,ci=by*N.W,c=N.cloud[ci+Math.min(N.W-1,(off+x)>>1)],c2=N.cloud2[ci+Math.min(N.W-1,(off+80+x)>>1)],dens=.7*c+.3*c2;
+   const vert=1-authoredSolarSm((y+roll+90*(c2-.5)-150)/210);let a=authoredSolarSm((dens+.18*(ck-1)-.36)/.2)*vert*ck;
+   if(gk>0){const ex=(x-dSX)/(40+330*gk),ey=(y-dSY)/(30+190*gk),e=Math.sqrt(ex*ex+ey*ey),hole=1-authoredSolarSm((e+.55*(dens-.5)-.7)/.45);a*=1-hole*gk;}
+   a=Math.min(.92,Math.max(0,a));const shade=.6+.8*(c2-.5),lift=(1+.6*(1-y/420))*shade,o=(by*bw+bx)*4;
+   D[o]=Math.min(255,.11*lift*255);D[o+1]=Math.min(255,.09*lift*255);D[o+2]=Math.min(255,.17*lift*255);D[o+3]=a*255;
+   if(sk>0){const dist=Math.hypot(x-dSX,y-dSY),lin=a*(1-a)*4*(Math.exp(-dist/300)+.25*Math.exp(-dist/900))*sk*.8;L[o]=Math.min(255,lin*255);L[o+1]=Math.min(255,lin*.62*255);L[o+2]=Math.min(255,lin*.22*255);L[o+3]=255;}else L[o+3]=0;}}
+}
+function authoredSolarFrame(ctx,S,tm,time){
+ const T=AUTHORED_SOLAR_T,K=authoredSolarK(tm),def=S.def,so=S.spec.solar,t=1+tm/1000,f=30+tm/(1000/30);
+ const W=ctx.canvas.width,H=ctx.canvas.height,M=ctx.getTransform(),sx=W/1280,sy=H/720,s=Math.min(sx,sy);S.W=W;S.H=H;S.s=s;
+ const toS=(x,y)=>[M.a*x+M.c*y+M.e,M.b*x+M.d*y+M.f],ms=(Math.abs(M.a)+Math.abs(M.d))/2||1;
+ const shafts=S.plan.map(p=>{const u=getUnit(p.id);if(!u)return null;const[x,y]=toS(u.x,u.y),bh=authoredBodyHeight(u)*ms;return {...p,u,x,y,bh,k:s};}).filter(Boolean);
+ const ex0=shafts.length?shafts.reduce((v,q)=>v+q.u.x,0)/shafts.length:1160;
+ if(!S.sun)S.sun={x:Math.max(W*.3,Math.min(W*.9,toS(Math.min(1400,Math.max(900,ex0))+30,0)[0])),y:96*sy};
+ const SX=S.sun.x,SY=S.sun.y;
+ const beam=n=>{const s_=S.plan[n].start;if(tm<s_)return [0,0];const drop=authoredSolarSm((tm-s_)/T.drop);let amt=authoredSolarSm((tm-s_)/167);if(tm>=T.rel)amt*=1-authoredSolarSm((tm-T.rel)/400);return [drop,amt];};
+ const soak=q=>{const d=tm-q.at;if(d<0)return 0;return authoredSolarSm(d/600)*(1-authoredSolarSm((tm-T.rel)/(T.cool-T.rel)));};
+ const scorch=q=>{const d=tm-q.at;if(d<0)return 0;return authoredSolarSm(d/200)*(1-authoredSolarSm((d-1333)/2667));};
+ const actor=S.actor,live=u=>u&&u.hp>0;
+ if(!S.warmed){S.warmed=true;if(live(actor)){const [hx,hy]=toS(actor.x,actor.y);authoredSolarBody(S,'hb',actor,M,time,hx,hy,authoredBodyHeight(actor)*ms);}for(const q of shafts)authoredSolarBody(S,'eb',q.u,M,time,q.x,q.y,q.bh);
+  // pay the one-off canvas-filter / blend / scaling shader compiles during the lead-in, never on a visible beat.
+  // All warm-up draws go into OFFSCREEN buffers so nothing flashes on the visible plate.
+  const wc=authoredSolarBuf(S,'warm',8,8),wg=wc.getContext('2d');wg.clearRect(0,0,8,8);wg.filter='blur(2px)';wg.drawImage(wc,0,0);wg.filter='none';
+  const N0=authoredSolarNoiseData(def,so.noise||'vfx-solar-noise');
+  const wfull=authoredSolarBuf(S,'warmfull',W,H),wf=wfull.getContext('2d');
+  wf.globalCompositeOperation='multiply';wf.fillStyle='rgb(120,120,140)';wf.fillRect(0,0,W,H);
+  wf.globalCompositeOperation='lighter';wf.fillStyle='rgba(255,180,80,0.5)';wf.fillRect(0,0,W,H);
+  wf.globalCompositeOperation='source-over';
+  const cw=authoredSolarBuf(S,'cl',320,105),cg=cw.getContext('2d',{willReadFrequently:true}),cid=cg.createImageData(320,105);for(let i=3;i<cid.data.length;i+=4)cid.data[i]=128;cg.putImageData(cid,0,0);
+  const lw=authoredSolarBuf(S,'lin',320,105);
+  const wsc=authoredSolarBuf(S,'warmscale',W,Math.max(2,Math.ceil(420*sy))),ws=wsc.getContext('2d');ws.imageSmoothingEnabled=true;ws.drawImage(cw,0,0,W,420*sy);ws.globalCompositeOperation='lighter';ws.drawImage(lw,0,0,W,420*sy);
+  const rw=authoredSolarBuf(S,'ray',640,360),rg=rw.getContext('2d',{willReadFrequently:true});rg.fillStyle='rgba(255,160,60,0.4)';rg.fillRect(0,0,640,360);
+  const wr=authoredSolarBuf(S,'warmray',W,H),wrg=wr.getContext('2d');wrg.imageSmoothingEnabled=true;wrg.globalCompositeOperation='lighter';wrg.drawImage(rw,0,0,W,H);
+  if(N0&&N0.ready){const so0=so.sun||'vfx-solar-sun',c0=def.clips[so0];if(c0)authoredSolarSunCell(S,def,so0,0,Math.round(168*2*s));}
+  // compile the multiply/lighter blend shaders on the MAIN context too (identity colours = no visible change)
+  ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle='rgb(255,255,255)';ctx.fillRect(0,0,1,1);ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(0,0,0,0)';ctx.fillRect(0,0,1,1);
+  // compile the bilinear small->large scaling shaders on the MAIN context (near-zero alpha = invisible)
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.drawImage(cw,0,0,8,8);ctx.drawImage(cw,0,0,64,21);ctx.globalCompositeOperation='lighter';ctx.drawImage(rw,0,0,8,8);ctx.drawImage(rw,0,0,64,36);ctx.restore();
+  if(N0&&N0.ready){const wd=new Uint8ClampedArray(320*105*4),wl=new Uint8ClampedArray(320*105*4);authoredSolarCloudField(N0,320,105,wd,wl,300,1,.5,.5,SX/sx,SY/sy,0);}}
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.filter='none';
+ // ---- ground scorch + smoke (normal, demo: painted on the plate) ----
+ for(const q of shafts){const sc=scorch(q),d0=tm-q.at;
+  if(sc>0){ctx.save();ctx.globalCompositeOperation='source-over';ctx.translate(q.x,q.y-4*q.k);ctx.scale(1,30/150);const R=150*q.k*2,g=ctx.createRadialGradient(0,0,0,0,0,R);for(let j=0;j<=6;j++){const r=j/6;g.addColorStop(r,`rgba(0,0,0,${(.4*sc*Math.exp(-(r*2)*(r*2))).toFixed(3)})`);}ctx.fillStyle=g;ctx.fillRect(-R,-R,2*R,2*R);ctx.restore();}
+  if(d0>=1333){const sa=authoredSolarSm((d0-1333)/400)*(1-authoredSolarSm((d0-2333)/1333))*.6;if(sa>0.01){ctx.save();ctx.globalCompositeOperation='source-over';const cx0=q.x+(8+.4*d0/33.3)*q.k;
+   for(let j=0;j<9;j++){const v=j/8,yy=q.y-50*q.k-v*320*q.k,wob=.25*Math.sin(v*7-(t+q.u.slot)*5)*55*q.k*v,rr=(30+45*v)*q.k,al=sa*.8*authoredSolarSm(v/.15)*(1-authoredSolarSm((v-.7)/.4));
+    const g=ctx.createRadialGradient(cx0+wob,yy,0,cx0+wob,yy,rr);g.addColorStop(0,`rgba(41,28,20,${al.toFixed(3)})`);g.addColorStop(1,'rgba(41,28,20,0)');ctx.fillStyle=g;ctx.fillRect(cx0+wob-rr,yy-rr,rr*2,rr*2);}ctx.restore();}}}
+ // ---- whole-scene grade: dusk/eclipse, cool shadows, vignette (normal / multiply) ----
+ const dk=K.dk;
+ if(dk>0.002){ctx.save();ctx.globalCompositeOperation='multiply';const g0=1-.835*dk,mr=(1-dk+.78*dk)*g0,mg=(1-dk+.74*dk)*g0,mb=Math.min(1,(1-dk+1.05*dk)*g0);
+  ctx.fillStyle=`rgb(${Math.round(mr*255)},${Math.round(mg*255)},${Math.round(mb*255)})`;ctx.fillRect(0,0,W,H);
+  const vx=760*sx,vy=300*sy,g=ctx.createRadialGradient(0,0,0,0,0,1.4);ctx.translate(vx,vy);ctx.scale(760*sx,520*sy);
+  for(let j=0;j<=10;j++){const r=j/10*1.4,v=1-.25*dk*authoredSolarSm((r-.45)/.65),c=Math.round(255*v);g.addColorStop(j/10,`rgb(${c},${c},${c})`);}
+  ctx.fillStyle=g;ctx.fillRect(-1.4,-1.4,2.8,2.8);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(0,0,${Math.round(255*.025*dk*g0*.7)},1)`;ctx.fillRect(0,0,W,H);ctx.restore();}
+ // caster keeps ~half his light (he is the source)
+ let heroBody=null;
+ if(dk>0.002&&live(actor)){const [hx,hy]=toS(actor.x,actor.y);heroBody=authoredSolarBody(S,'hb',actor,M,time,hx,hy,authoredBodyHeight(actor)*ms);const hk=Math.min(1,.5*K.sn+.2);ctx.save();ctx.globalAlpha=hk*.85;ctx.drawImage(heroBody.cv,heroBody.x0,heroBody.y0);ctx.restore();}
+ // ---- heat soak tint on the enemies, BEFORE the light (demo: heat_tint on the sprite, then grade, then light) ----
+ for(const q of shafts){const sk_=soak(q);if(!(sk_>0)||!live(q.u))continue;
+  const B=q.B||(q.B=authoredSolarBody(S,'eb',q.u,M,time,q.x,q.y,q.bh));
+  // demo heat_tint approximated with blend ops (fast): rgb*(1-.78k) + hot*k*lum, hot=(1,.22,.06), then grade
+  const o=authoredSolarBuf(S,'heat',B.w,B.h),g=o.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';g.globalCompositeOperation='source-over';g.clearRect(0,0,B.w,B.h);g.drawImage(B.cv,0,0);
+  const m=authoredSolarBuf(S,'heatm',B.w,B.h),gm2=m.getContext('2d');gm2.setTransform(1,0,0,1,0,0);gm2.globalAlpha=1;gm2.filter='none';gm2.globalCompositeOperation='source-over';gm2.clearRect(0,0,B.w,B.h);gm2.drawImage(B.cv,0,0);gm2.globalCompositeOperation='source-in';gm2.fillStyle='rgb(255,56,15)';gm2.fillRect(0,0,B.w,B.h);
+  const inv=1-.78*sk_,gmul=authoredSolarGradeMul(dk);
+  g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${Math.round(inv*255)},${Math.round(inv*255)},${Math.round(inv*255)})`;g.fillRect(0,0,B.w,B.h);g.globalCompositeOperation='destination-in';g.drawImage(B.cv,0,0);
+  g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,sk_);g.drawImage(m,0,0);g.globalAlpha=1;
+  g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${Math.round(gmul[0]*255)},${Math.round(gmul[1]*255)},${Math.round(gmul[2]*255)})`;g.fillRect(0,0,B.w,B.h);g.globalCompositeOperation='destination-in';g.drawImage(B.cv,0,0);
+  ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(o,B.x0,B.y0);ctx.restore();}
+ // ---- clouds (normal) + silver lining (additive), demo half resolution, screen-fixed ----
+ const N=authoredSolarNoiseData(def,so.noise||'vfx-solar-noise');
+ const prof=(k,fn)=>fn();
+ prof('clouds',()=>{if(N&&K.cl>0.002){const bw=320,bh=105,cv=authoredSolarBuf(S,'cl',bw,bh),lc=authoredSolarBuf(S,'lin',bw,bh),g=cv.getContext('2d',{willReadFrequently:true}),gl=lc.getContext('2d',{willReadFrequently:true});
+  const id=g.createImageData(bw,bh),il=gl.createImageData(bw,bh),D=id.data,L=il.data,off=Math.floor(300+t*14),ck=K.cl,gk=K.gp,sk=K.sn,dSX=SX/sx,dSY=SY/sy,roll=(1-ck)*330;
+  authoredSolarCloudField(N,bw,bh,D,L,off,ck,gk,sk,dSX,dSY,roll);
+  g.putImageData(id,0,0);gl.putImageData(il,0,0);
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(cv,0,0,W,420*sy);ctx.globalCompositeOperation='lighter';ctx.drawImage(lc,0,0,W,420*sy);ctx.restore();}});
+ // ---- additive light: god-ray fan + 3 hero shafts (demo polar field), half resolution ----
+ const fk=K.fn,anyBeam=shafts.some((q,n)=>beam(n)[1]>0);
+ let I1=null,bw=0,bh=0;
+ prof('rays',()=>{if(N&&(fk>0.002||anyBeam)){bw=640;bh=360;const fx=W/bw,fy=H/bh;const NB=8192,cv=authoredSolarBuf(S,'ray',bw,bh),g=cv.getContext('2d',{willReadFrequently:true});
+  if(!S.polar||S.polar.w!==bw||S.polar.h!==bh){const TI=new Uint16Array(bw*bh),DI=new Uint16Array(bw*bh);
+   for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const px=(x+.5)*fx-SX,py=(y+.5)*fy-SY,th=Math.atan2(py,px);TI[y*bw+x]=Math.min(NB-1,Math.max(0,Math.floor((th+Math.PI)/(2*Math.PI)*NB)));DI[y*bw+x]=Math.min(2999,Math.floor(Math.hypot(px/sx,py/sy)));}
+   S.polar={w:bw,h:bh,TI,DI};}
+  const rmark=k=>{};
+  const {TI,DI}=S.polar,A=new Float32Array(NB),near=new Float32Array(3000),far=new Float32Array(3000);
+  const binT=i=>(i+.5)/NB*2*Math.PI-Math.PI;
+  if(fk>0.002){const rays=so.rays||[];
+   for(let i=0;i<NB;i++){const th=binT(i);A[i]=(th<.05||th>Math.PI-.05)?0:.05*Math.exp(-(((th-Math.PI/2)/.9)**2));}
+   for(const r of rays){const fl=.78+.22*Math.sin(t*r[3]+r[4]),c=r[0]+.02*Math.sin(t*.3+r[4]),w=r[1],amp=r[2]*fl*.75;
+    const i0=Math.max(0,Math.floor((c-6*w+Math.PI)/(2*Math.PI)*NB)),i1=Math.min(NB-1,Math.ceil((c+6*w+Math.PI)/(2*Math.PI)*NB));
+    for(let i=i0;i<=i1;i++){const u=Math.abs((binT(i)-c)/w);A[i]+=amp/(1+u*u*u);}}
+   for(let i=0;i<NB;i++){const o1=authoredSolarInterp(N.occ,i+t*22),o2=authoredSolarInterp(N.occ2,i-t*40+3000);
+    A[i]*=Math.min(1,Math.max(0,.05+2.4*(o1-.4)))*Math.min(1.2,Math.max(.2,.6+.8*(o2-.5)))*fk;}
+   for(let d=0;d<3000;d++){const st=authoredSolarInterp(N.stream,d-t*60+2000),base=authoredSolarSm((d-67.2)/112)*(.55+.45*Math.exp(-d/500))*(.75+.5*(st-.5))*(1-authoredSolarSm((d-850)/150));near[d]=base*Math.exp(-d/380);far[d]=base-near[d];}}
+  rmark('fan');
+  const SH=shafts.map((q,n)=>{const [drop,amt]=beam(n);if(amt<=0)return null;const tx=q.x/sx-SX/sx,ty=(q.y-6*q.k*sy)/sy-SY/sy,ang=Math.atan2(ty*sy,tx*sx),Dn=Math.hypot(tx,ty);
+   const halfw=95*q.k*(.55+.45*drop)*(1-(tm>=T.rel?.6*authoredSolarSm((tm-T.rel)/400):0)),wd=Math.atan(halfw/Dn),br=1+.1*Math.sin(t*3.1+n),P=new Float32Array(NB),G=new Float32Array(3000),Aa=new Float32Array(3000);
+   for(let i=0;i<NB;i++){const u=authoredSolarWrap(binT(i)-ang)/(wd*br),au=Math.abs(u)/.75;if(au>40)continue;P[i]=(1/(1+au*au*au))*(.6+.25*Math.sin(u*7+t*.6+n)+.15*Math.sin(u*19-t*1.1))*amt*.55*.85;}
+   const cur=Dn*drop+30;for(let d=0;d<3000;d++){const v=Math.min(1.2,d/Dn),env=authoredSolarSm((v-.05)/.25)*(.3+.7*Math.pow(v,1.6))*(1-authoredSolarSm((d-cur+30)/55))*(.82+.18*Math.sin(d*.03-t*5)),vv=Math.min(1,v);G[d]=env*(1-vv);Aa[d]=env*vv;}
+   return {P,G,Aa};}).filter(Boolean);
+  rmark('shafts');
+  const id=g.createImageData(bw,bh),D=id.data,hz=N.haze,hy=Math.floor(t*6),hx=Math.floor(t*18);I1=new Float32Array(bw*bh);
+  if(!S.kneeLUT){S.kneeLUT=new Uint8Array(256);const KN=.74,TOP=.97;for(let i=0;i<256;i++){const v=i/255+.1;S.kneeLUT[i]=Math.round(((v>KN?KN+(1-Math.exp(-(v-KN)/(TOP-KN)))*(TOP-KN):v)-.1)*255);}}
+  const KL=S.kneeLUT;
+  for(let y=0;y<bh;y++){const ry=Math.floor((y+.5)*fy/sy),hrow=(((ry+hy)%800)>>1)*750;for(let x=0;x<bw;x++){const p=y*bw+x,ti=TI[p],di=DI[p];let r=0,gg=0,b=0;
+    if(fk>0.002){const a=A[ti];if(a>0){const rx=Math.floor((x+.5)*fx/sx),h=hz[hrow+(((rx+hx)%1500)>>1)],k2=Math.min(1.6,Math.max(.18,.20+1.4*(h-.3)))*a,nn=near[di]*k2*.9,ff=far[di]*k2*.9;r+=nn+ff*.95;gg+=nn*.66+ff*.44;b+=nn*.36+ff*.20;}}
+    for(const s_ of SH){const pp=s_.P[ti];if(pp>0){const g1=pp*s_.G[di],a1=pp*s_.Aa[di];r+=g1+a1*.98;gg+=g1*.7+a1*.44;b+=g1*.26+a1*.09;}}
+    r=r>1?1:r;gg=gg>1?1:gg;b=b>1?1:b;I1[p]=(r+gg+b)/3;const o=p*4;D[o]=KL[(r*255)|0];D[o+1]=KL[(gg*255)|0];D[o+2]=KL[(b*255)|0];D[o+3]=255;}}
+  rmark('pixels');g.putImageData(id,0,0);rmark('put');ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;ctx.drawImage(cv,0,0,W,H);ctx.restore();rmark('draw');}});
+ // ---- sun (pre-baked disc/corona/wisps atlas, additive) + wide colour bloom ----
+ const sk=K.sn;
+ prof('sun',()=>{if(sk>0.002){const amp=sk*(.85+.15*authoredSolarRamp(tm,T.sn[0],T.sn[1]+333)),R=95*s;
+  authoredSolarGauss(ctx,S,SX,SY,R*3.6,[.60,.25,.05],.72*amp);authoredSolarGauss(ctx,S,SX,SY,R*1.7,[.90,.52,.13],.40*amp);
+  const key=so.sun||'vfx-solar-sun',c=def.clips[key];if(c){const fr=Math.max(0,Math.min(c.frames-1,Math.floor((t-2.5)/.25))),w=Math.round(285*2*s),cell=authoredSolarSunCell(S,def,key,fr,w);
+   if(cell){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,amp);ctx.drawImage(cell,SX-w/2,SY-w/2);ctx.restore();}}}});
+ // ---- charge: gold motes rising from the caster up to the gap ----
+ if(tm>=T.motes[0]&&tm<T.motes[1]&&live(actor)){const kk=(tm-T.motes[0])/(T.motes[1]-T.motes[0]),[hx,hy]=toS(actor.x,actor.y),hb=authoredBodyHeight(actor)*ms,rnd=authoredSolarRng(17);ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let j=0;j<60;j++){const p=[rnd(),rnd(),rnd(),rnd(),rnd()],life=(kk*1.6+p[0])%1,x0=hx+20*s,y0=hy-hb*.8;
+   const x=x0+(SX-x0)*Math.pow(life,1.3)+40*s*Math.sin(life*6+p[1]*6),y=y0+(SY-y0)*life+30*s*Math.sin(life*4+p[2]*6),a=Math.sin(Math.PI*life)*.7*Math.sin(Math.PI*kk)*(.4+.6*p[3]),r=(1.2+1.6*p[4])*s;
+   ctx.fillStyle=`rgba(255,195,80,${a.toFixed(3)})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ // ---- dust motes glittering inside the shafts ----
+ if(I1&&fk>0.002){const rnd=authoredSolarRng(16);ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let j=0;j<220;j++){const p=[rnd(),rnd(),rnd(),rnd(),rnd(),rnd()],x=(280+p[0]*1000+25*Math.sin(t*.5+p[3]*6))*sx,y=(((p[1]+t*(.015+.03*p[2]))%1)*640+70)*sy;
+   const xi=Math.min(bw-1,Math.max(0,Math.floor(x*bw/W))),yi=Math.min(bh-1,Math.floor(y*bh/H)),tw=.5+.5*Math.sin(t*(2+3*p[4])+p[5]*6),a=Math.min(1,I1[yi*bw+xi]*3.2)*tw*(.4+.6*p[2]);if(a<.03)continue;
+   ctx.fillStyle=`rgba(255,215,140,${a.toFixed(3)})`;ctx.beginPath();ctx.arc(x,y,(.7+1.1*p[3])*s,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ // ambient embers over the lower field
+ authoredSolarEmbers(ctx,11,36,t,[0,300*sy,W,H],.25*Math.max(K.dk,K.fn),[1,.7,.25],60,1.5,s);
+ // ---- ground pools / heat aura / scorch glow / beam embers (additive) ----
+ prof('pools',()=>{for(let n=0;n<shafts.length;n++){const q=shafts[n],[drop,amt]=beam(n),pa=amt*drop,k=q.k,gy=q.y-4*k;
+  if(pa>0){authoredSolarRadial(ctx,q.x,gy,240*k,58*k,[1,.55,.14],1.4,pa*.5);authoredSolarRadial(ctx,q.x,gy,120*k,30*k,[1,.72,.3],1.3,pa*.32);
+   for(let j=0;j<24;j++){const a_=j*2*Math.PI/24+t*.2,r2=(150+30*drop)*k;authoredSolarRadial(ctx,q.x+Math.cos(a_)*r2,gy+Math.sin(a_)*r2*.24,34*k,12*k,[.85,.25,.04],1.5,pa*.28);}
+   authoredSolarEmbers(ctx,13+n*101,80,t*.9+n*.4,[q.x-130*k,q.y-260*k,q.x+130*k,q.y],pa*.9,[1,.62,.2],90,1.8,k);}
+  const sk_=soak(q),sc=scorch(q);
+  if(sk_>0)authoredSolarRadial(ctx,q.x,q.y-150*k,120*k,190*k,[.9,.2,.05],2,sk_*.28);
+  if(sc>0)authoredSolarRadial(ctx,q.x,q.y-6*k,160*k,36*k,[.6,.22,.04],1.5,sc*.55);}
+ if(fk>0.002&&shafts.length){const gx=shafts.reduce((v,q)=>v+q.x,0)/shafts.length,gy=shafts.reduce((v,q)=>v+q.y,0)/shafts.length;authoredSolarRadial(ctx,gx,gy,520*s,150*s,[.55,.32,.1],1.6,fk*.22);}});
+ // ---- heat soak: red tint + inner glow on each enemy body, rim light toward the sun, flame tongues ----
+ const lk=Math.max(fk,sk);
+ prof('heat',()=>{const rim=(B,u,amtR)=>{if(!(amtR>0.01))return;const [ux,uy]=toS(u.x,u.y-authoredBodyHeight(u)*.6),dx=SX-ux,dy=SY-uy,nm=Math.hypot(dx,dy)||1,kk=Math.max(1.5,5*s);
+  const o=authoredSolarBuf(S,'rim',B.w,B.h),q=o.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.filter='none';q.clearRect(0,0,B.w,B.h);q.drawImage(B.cv,0,0);
+  q.globalCompositeOperation='destination-out';q.drawImage(B.cv,-dx/nm*kk,-dy/nm*kk);q.globalCompositeOperation='source-in';q.fillStyle='rgb(255,179,82)';q.fillRect(0,0,B.w,B.h);
+  const ob=authoredSolarBuf(S,'rimb',B.w,B.h),qb=ob.getContext('2d');qb.setTransform(1,0,0,1,0,0);qb.globalCompositeOperation='source-over';qb.clearRect(0,0,B.w,B.h);qb.filter=`blur(${(1.2*s).toFixed(2)}px)`;qb.drawImage(o,0,0);qb.filter='none';
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,.75*amtR);ctx.drawImage(ob,B.x0,B.y0);ctx.restore();};
+ if(heroBody)rim(heroBody,actor,.8*lk);
+ let skmax=0;
+ for(let n=0;n<shafts.length;n++){const q=shafts[n],sk_=soak(q),[drop,amt]=beam(n),fa=Math.max(amt*drop,.5*sk_);if(!live(q.u))continue;skmax=Math.max(skmax,sk_);
+  const need=lk>0.01||sk_>0||fa>.05;if(!need)continue;const B=q.B||(q.B=authoredSolarBody(S,'eb',q.u,M,time,q.x,q.y,q.bh));
+   if(sk_>0){const m=authoredSolarBuf(S,'heatm',B.w,B.h),gm2=m.getContext('2d');gm2.setTransform(1,0,0,1,0,0);gm2.globalCompositeOperation='source-over';gm2.globalAlpha=1;gm2.filter='none';gm2.clearRect(0,0,B.w,B.h);gm2.drawImage(B.cv,0,0);gm2.globalCompositeOperation='source-in';gm2.fillStyle='rgb(255,61,15)';gm2.fillRect(0,0,B.w,B.h);
+    const gb=authoredSolarBuf(S,'heatb',B.w,B.h),qg=gb.getContext('2d');qg.setTransform(1,0,0,1,0,0);qg.globalCompositeOperation='source-over';qg.clearRect(0,0,B.w,B.h);qg.filter=`blur(${(4*s).toFixed(2)}px)`;qg.drawImage(m,0,0);qg.filter='none';
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,.5*sk_);ctx.drawImage(gb,B.x0,B.y0);ctx.restore();}
+  rim(B,q.u,lk);
+  // anchors are picked once per cast per enemy (same seed every frame, like the demo) and follow the unit
+  let A=S.anchors.get(q.id);const bhp=q.bh;
+  if(!A){A={ux:q.u.x,uy:q.u.y,body:authoredSolarAnchorsFromMask(B,31+n*7,4),ground:[]};
+   const rnd=authoredSolarRng(50+n),hw=133*q.k;for(let j=0;j<9;j++){const xx=(rnd()*2-1)*hw,hh=12*q.k*Math.sqrt(Math.max(0,1.0498-(xx/(130*q.k))**2));A.ground.push({x:q.x+xx,y:q.y-6*q.k-hh+rnd()*2*hh*.7,ph:rnd()*6.28,sp:.25+.2*rnd(),hm:.5+.7*rnd()});}
+   S.anchors.set(q.id,A);}
+  const [ox,oy]=toS(q.u.x,q.u.y),[ax,ay]=toS(A.ux,A.uy),sh=a=>a.map(p=>({...p,x:p.x+ox-ax,y:p.y+oy-ay}));
+  if(fa>.05)authoredSolarTongues(ctx,S,sh(A.ground),f,q.k,[1,.42,.08],[1,.7,.32],60,.5*fa);
+  if(sk_>.05)authoredSolarTongues(ctx,S,sh(A.body),f,q.k,[1,.45,.1],[1,.72,.38],45,.42*skmax);}});
+ ctx.restore();
+ // HP bars / names stay readable ABOVE the grade (the demo's UI layer): repaint every living unit's HUD.
+ if(dk>0.02&&typeof drawUnitHud==='function'){const prev=authoredBiteHudPass;authoredBiteHudPass=true;try{for(const u of (typeof units==='undefined'?[]:units))if(u&&u.hp>0)drawUnitHud(ctx,u,time,1);}catch(_){}finally{authoredBiteHudPass=prev;}}
+ S.last={tm:Math.round(tm),dk:+K.dk.toFixed(3),cl:+K.cl.toFixed(3),sn:+K.sn.toFixed(3),fn:+K.fn.toFixed(3),sun:[Math.round(SX),Math.round(SY)],shafts:shafts.map(q=>({id:q.id,at:q.at,hit:q.hit,k:+q.k.toFixed(2)}))};
+}
+if(typeof window!=='undefined')window.__HV_SOLAR=()=>authoredSolarCasts.map(S=>({actor:S.actor.id,plan:S.plan,start:S.start,clock:S.clock,costMax:Math.round(S.cost||0),costAvg:+((S.costSum||0)/Math.max(1,S.costN||1)).toFixed(1),last:S.last||null,error:S.error||null,noise:!!(authoredSolarNoise&&authoredSolarNoise.ready)}));
+// Called from performAuthoredAction instead of the generic hit loop when the ultimate declares `solar`.
+// Balance is untouched: combat still resolves exactly the engine's cast targets (Kim Ô: 1 target, 280%, +15 rage);
+// each target is hit at the moment ITS shaft lands. Shafts on other enemies are light only (no damage).
+async function authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId){
+ const actor=info.actor,spec=info.spec,def=info.def;
+ const foes=(typeof units==='undefined'?[]:units).filter(u=>u&&u.team!==actor.team&&u.hp>0);
+ info.solar=authoredSolarPlan(spec,actor,foes,info.targets);
+ for(const k of [spec.solar.sun||'vfx-solar-sun'])if(def.clips[k])authoredPage(def,k,0);
+ authoredSolarNoiseData(def,spec.solar.noise||'vfx-solar-noise');
+ authoredSolarCast(info);
+ for(const p of info.solar){
+  if(!await wait(p.at))return false;
+  trace?.marker('impact',{actionId:presentationId,hit:0,target:p.id});
+  for(const s of hitCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
+  const cv=!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
+  if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:'translate(2px,-1px)'},{transform:'translate(-1px,1px)'},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
+  if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind:info.kind,marker:'solar-shaft',target:p.id,hit:p.hit,at:performance.now()});
+  if(p.hit){e.resolveAuthoredImpact(actor.id,cast.castId,p.id,0);updateTeamCounters();splusStateView();}
+ }
+ // a cast target that is not among the drawn shafts (should not happen) still takes its hit on the last shaft
+ for(const id of info.targets)if(!info.solar.some(p=>p.id===id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,0);updateTeamCounters();splusStateView();}
+ return true;
 }

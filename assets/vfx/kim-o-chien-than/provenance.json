@@ -99,6 +99,42 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "48c681598a99b150c652fe8d1842fe2e423f3581a7bec20910681d76a19fd190",
       "bytes": 724298
+    },
+    "vfx-solar-sun": {
+      "file": "vfx-solar-sun-eadcce9d.webp",
+      "frames": 16,
+      "cols": 4,
+      "rows": 4,
+      "cellW": 416,
+      "cellH": 416,
+      "atlasWidth": 1664,
+      "atlasHeight": 1664,
+      "frameMs": 250,
+      "blend": "lighter",
+      "pivot": 208,
+      "foot": 208,
+      "role": "Kim O solar ultimate: layered sun (limb darkening, granulation, corona streamers, front cloud wisps), additive on black; t=2.5..6.25 s step 0.25 s. Re-baked at larger cell (416 px, atlas 1664x1664 decodes to ~10.6 MiB, under the 12 MiB hero-doctor budget) to match the approved demo's larger disc (~0.26x frame height vs the old 0.12x).",
+      "generator": "scripts/hero/build-kimo-solar-vfx.py (port of render_kimo_v3b.sun_patch; own renderer, no third-party pixels)",
+      "sha256": "eadcce9d10ecd0e3b6d12d4d360068ee5f8268f03ea1edd5304acef40bc4231a",
+      "bytes": 160328
+    },
+    "vfx-solar-noise": {
+      "file": "vfx-solar-noise-902efc3d.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 1090,
+      "cellH": 400,
+      "atlasWidth": 1090,
+      "atlasHeight": 400,
+      "frameMs": 1000,
+      "blend": "source-over",
+      "pivot": 0,
+      "foot": 0,
+      "role": "Kim O solar ultimate: demo noise fields sampled at runtime (data, never drawn): R/G rows 0-209 cloud fbm, rows 210-255 god-ray occlusion OCC/OCC2, R rows 260-268 ray streaming; B haze fbm",
+      "generator": "scripts/hero/build-kimo-solar-vfx.py (same seeds as render_kimo_v3b.py; lossless)",
+      "sha256": "902efc3d23bf1e6eedfcc162332357d8b7a1414b5e10713e52b213353a486839",
+      "bytes": 239688
     }
   },
   "sfx": {
