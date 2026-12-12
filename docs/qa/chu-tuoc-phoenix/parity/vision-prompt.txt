@@ -1,0 +1,5 @@
+You are gating a visual-effects port. LEFT half = the approved reference demo (Python-rendered phoenix burn flames on a dark battlefield). RIGHT half = the in-game runtime render that must match it.
+
+Judge ONLY the burn flames on the enemy bodies: flame tongue SHAPE (tall licking tongues hugging the silhouette), COLOUR (orange body with cream-white hot cores), COVERAGE (flames on torso/legs, not a ground blob), and the dark grade. Ignore UI/HUD differences and arena layout.
+
+Answer in <=60 words: does the RIGHT flame read as the SAME effect as LEFT (shape+colour+coverage)? End with exactly one token: VERDICT: MATCH or VERDICT: NOT_MATCH.
