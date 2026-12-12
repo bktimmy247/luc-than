@@ -119,10 +119,18 @@
           }
         ],
         "area": {
-          "vfx": "vfx-ultimate",
+          "vfx": "vfx-phoenix-fly",
           "anchor": "body",
-          "scale": 1.6,
-          "shake": 7
+          "shake": 2,
+          "sweep": {
+            "trail": "vfx-phoenix-trail",
+            "impact": "vfx-phoenix-impact",
+            "burn": "vfx-phoenix-burn",
+            "flyMs": 1070,
+            "scale": 1.25,
+            "burnMs": 1600,
+            "tintMs": 100
+          }
         }
       }
     },
