@@ -563,156 +563,124 @@ function authoredSweepPlan(spec,actor,victims,allies){
  const summon=Math.max(0,Number(sw.summonMs)||0);
  return {hits,line:{x0:x0*f,x1:x1*f,y,from,to:from+fly,dir:f,summonFrom:from-summon,ax:actor.x,ay:actor.y}};
 }
-// area.sweep burn = JS port of demo v3 (projects/vfx-battle-phoenix/render_battle_v3.py, owner-approved 12/12/2026):
-// tongues() 9 curved flickering tongues rooted on the enemy's OWN alpha edge (torso->head band 8..65%), 3 heat
-// levels (red-orange rim -> gold core), cream tips only on the 3 hottest (upper) ones, masked by the dilated +
-// feathered silhouette ("keep"); ground_fire + scorch glow at the feet, brown smoke column, gold embers.
-// Timing = demo burn(): ignite over 4 frames, full to frame 14, die down over 46 frames (30 fps, ~2 s).
-// Geometry constants are the demo's pixels scaled by k = body height / 330 (demo body height).
+// area.sweep burn (Chu Tuoc, owner 12/12/2026 second rejection: "chỉ 3-5 ngọn, boxy, cháy core") — the flames are
+// now the APPROVED demo's own pixels, pre-baked by scripts/hero/build-chu-tuoc-demo-flames.py from
+// projects/vfx-battle-phoenix/render_battle_v3.py (tongues / ground_fire / smoke_col / embers), so this code only
+// PLACES them: 9 tongues along the hit enemy's own alpha outline (torso->head), ground flare at the feet, brown
+// smoke column above the head, gold embers. Normal source-over, no additive layer anywhere (no blow-out on the
+// light arena floor). Timing = demo burn(): ignite 4 frames, hold to 14, die down over 46 (30 fps).
 var authoredSweepBurns=[],authoredBurnSil=new Map();
 function authoredSm(t){t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);}
-function authoredDemoBurnAmt(d){return d<0?0:authoredSm(d/4)*(1-authoredSm((d-14)/46));}
-function authoredDemoScorchAmt(d){return d<0?0:authoredSm(d/6)*(1-authoredSm((d-20)/60));}
-function authoredDemoSmokeAmt(d){return d<2?0:authoredSm((d-2)/10)*(1-authoredSm((d-30)/40));}
+function authoredSweepBurnAmt(d){return d<0?0:authoredSm(d/4)*(1-authoredSm((d-14)/46));}
+function authoredSweepScorchAmt(d){return d<0?0:authoredSm(d/6)*(1-authoredSm((d-20)/60));}
+function authoredSweepSmokeAmt(d){return d<2?0:authoredSm((d-2)/10)*(1-authoredSm((d-30)/40));}
 function authoredRng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
-if(typeof window!=='undefined')window.__HV_SWEEP_BURNS=()=>authoredSweepBurns.map(b=>({id:b.id,age:performance.now()-b.at,sil:!!authoredBurnSil.get(b.id),anchors:(authoredBurnSil.get(b.id)||{}).anchors?.length||0}));
-// QA: render ONLY the tongue layer per burning enemy onto a transparent canvas (no sprites/bg) so density can be measured.
-if(typeof window!=='undefined')window.__HV_BURN_ISOLATE=()=>{const out=[];const cv=document.querySelector('canvas');if(!cv)return out;
- for(const b of authoredSweepBurns){const S=authoredBurnSil.get(b.id);if(!S)continue;const t=getUnit(b.id);if(!t)continue;
-  const d=(performance.now()-b.at)*b.speed/(1000/30),amt=authoredDemoBurnAmt(d);if(amt<=0)continue;
-  const c=document.createElement('canvas');c.width=S.rw;c.height=S.rh;const cc=c.getContext('2d');
-  const M=cc.getTransform();authoredDrawTongues(cc,S,d+ b.seed*7,1,1,-S.rx0,-S.ry0);
-  out.push({id:b.id,anchors:S.anchors.length,amt:+amt.toFixed(2),w:S.rw,h:S.rh,png:c.toDataURL('image/png')});}
- return out;};
+if(typeof window!=='undefined')window.__HV_SWEEP_BURNS=()=>authoredSweepBurns.map(b=>({id:b.id,age:performance.now()-b.at,sil:!!authoredBurnSil.get(b.id),anchors:(authoredBurnSil.get(b.id)||{}).anchors?.length||0,
+ footX:Math.round((authoredBurnSil.get(b.id)||{}).footX||0),footY:Math.round((authoredBurnSil.get(b.id)||{}).footY||0),bh:Math.round((authoredBurnSil.get(b.id)||{}).bh||0),
+ key:(b.key||''),clips:{tongue:!!(b.def?.clips||{})['vfx-fire-tongue'],ground:!!(b.def?.clips||{})['vfx-fire-ground'],smoke:!!(b.def?.clips||{})['vfx-fire-smoke'],ember:!!(b.def?.clips||{})['vfx-fire-ember']}}));
 // Silhouette of the unit as painted right now (body-only pass of drawUnit into an offscreen canvas, device px).
 function authoredBurnSilhouette(ctx,t,time,seed){
  if(typeof document==='undefined'||typeof drawUnit!=='function')return null;
  const cv=ctx.canvas,W=cv.width,H=cv.height,M=ctx.getTransform(),sx=M.a*t.x+M.c*t.y+M.e,sy=M.b*t.x+M.d*t.y+M.f;
  const bh0=authoredBodyHeight(t)*Math.abs(M.a);
- const rx0=Math.max(0,Math.floor(sx-bh0*1.1)),ry0=Math.max(0,Math.floor(sy-bh0*1.7)),rx1=Math.min(W,Math.ceil(sx+bh0*1.1)),ry1=Math.min(H,Math.ceil(sy+bh0*.25));
- const rw=rx1-rx0,rh=ry1-ry0;if(rw<8||rh<8)return null;
+ const rx0=Math.max(0,Math.floor(sx-bh0*1.3)),ry0=Math.max(0,Math.floor(sy-bh0*1.9)),rx1=Math.min(W,Math.ceil(sx+bh0*1.3)),ry1=Math.min(H,Math.ceil(sy+bh0*.35));
+ const rw=rx1-rx0,rh=ry1-ry0;if(rw<12||rh<12)return null;
  const off=document.createElement('canvas');off.width=rw;off.height=rh;const o=off.getContext('2d',{willReadFrequently:true});
  o.setTransform(M.a,M.b,M.c,M.d,M.e-rx0,M.f-ry0);
  const prev=authoredBodyOnlyPass;authoredBodyOnlyPass=true;try{drawUnit(o,t,time);}catch(_){}finally{authoredBodyOnlyPass=prev;}
- const px=o.getImageData(0,0,rw,rh).data,m=new Uint8Array(rw*rh);let top=rh,bot=-1,sumx=0,cnt=0;
- for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const a=px[(y*rw+x)*4+3];if(a>127){m[y*rw+x]=1;if(y<top)top=y;if(y>bot)bot=y;sumx+=x;cnt++;}}
+ const px=o.getImageData(0,0,rw,rh).data,m=new Uint8Array(rw*rh);let top=rh,bot=-1,sxsum=0,cnt=0;
+ for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const a=px[(y*rw+x)*4+3];if(a>127){m[y*rw+x]=1;if(y<top)top=y;if(y>bot)bot=y;sxsum+=x;cnt++;}}
  if(cnt<50)return null;
- const bh=bot-top,k=Math.max(.25,bh/330),cxm=sumx/cnt,S_bh=bh;
- // edge = mask minus erosion (demo MinFilter(13) -> radius 6 px at demo scale)
+ const bh=bot-top,k=Math.max(.25,bh/330),cxm=sxsum/cnt;
+ // edge = mask minus erosion; 9 roots spread along the torso->head band, alternating side and bin order
  const r=Math.max(2,Math.round(6*k)),tmp=new Uint8Array(rw*rh),er=new Uint8Array(rw*rh);
  for(let y=0;y<rh;y++){let run=0;for(let x=0;x<rw;x++){run=m[y*rw+x]?run+1:0;tmp[y*rw+x]=run;}}
- for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const xr=Math.min(rw-1,x+r);tmp[y*rw+x]=(x-r>=0&&tmp[y*rw+xr]>=2*r+1&&xr-x===r)?1:0;}
+ for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const xr=x+r;tmp[y*rw+x]=(x-r>=0&&xr<rw&&tmp[y*rw+xr]>=2*r+1)?1:0;}
  for(let x=0;x<rw;x++){let run=0;const col=[];for(let y=0;y<rh;y++){run=tmp[y*rw+x]?run+1:0;col.push(run);}for(let y=0;y<rh;y++){const yr=y+r;er[y*rw+x]=(y-r>=0&&yr<rh&&col[yr]>=2*r+1)?1:0;}}
  const ex=[],ey=[];
- for(let y=Math.round(top+.08*bh);y<top+.65*bh;y++)for(let x=0;x<rw;x++)if(m[y*rw+x]&&!er[y*rw+x]){ex.push(x);ey.push(y);}
+ for(let y=Math.round(top+.06*bh);y<top+.68*bh;y++)for(let x=0;x<rw;x++)if(m[y*rw+x]&&!er[y*rw+x]){ex.push(x);ey.push(y);}
  const rand=authoredRng(40+seed),anchors=[],NT=9;
  for(let i=0;i<NT;i++){
-  const y0=top+(.08+.57*i/NT)*bh,y1=top+(.08+.57*(i+1)/NT)*bh,idx=[];
+  const y0=top+(.06+.62*i/NT)*bh,y1=top+(.06+.62*(i+1)/NT)*bh,idx=[];
   for(let j=0;j<ey.length;j++)if(ey[j]>=y0&&ey[j]<y1)idx.push(j);
+  // alternate left/right so tongues wrap both edges, and keep the pick off the exact same column every time
+  const side=i%2?-1:1;
+  let pool=idx.filter(j=>((ex[j]<cxm?-1:1)===side));
+  if(pool.length<2)pool=idx;
   let j;
-  if(idx.length){const prev=anchors.length?anchors[anchors.length-1].x:cxm;let best=-1;j=idx[0];
-   for(const q of idx){const score=Math.abs(ex[q]-prev)+rand()*bh*.08;if(score>best){best=score;j=q;}}}
+  if(pool.length){j=pool[Math.floor(rand()*pool.length)];}
   else{const ym=(y0+y1)/2;let bd=1e9;j=0;for(let q=0;q<ey.length;q++){const dd=Math.abs(ey[q]-ym);if(dd<bd){bd=dd;j=q;}}}
-  anchors.push({x:ex[j]+(ex[j]<cxm?6:-6)*k+(i-4)*S_bh*.05,y:ey[j]+6*k,ph:rand(),hot:i<3?1:0});
+  anchors.push({x:ex[j]+(ex[j]<cxm?4:-4)*k,y:ey[j]+4*k,v:i%3,seed:rand(),hot:i<3?1:0});
  }
- // keep = silhouette dilated (MaxFilter 41 -> r 20) + feathered (blur 10 then 2), as in the demo
- const sil=document.createElement('canvas');sil.width=rw;sil.height=rh;const sc=sil.getContext('2d');const id=sc.createImageData(rw,rh);
- for(let q=0;q<rw*rh;q++)if(px[q*4+3]>102){id.data[q*4]=id.data[q*4+1]=id.data[q*4+2]=255;id.data[q*4+3]=255;}
- sc.putImageData(id,0,0);
- const dil=document.createElement('canvas');dil.width=rw;dil.height=rh;const dc=dil.getContext('2d');const R=20*k;
- dc.drawImage(sil,0,0);for(let a=0;a<16;a++)for(const f of [.5,1]){dc.drawImage(sil,Math.cos(a*Math.PI/8)*R*f,Math.sin(a*Math.PI/8)*R*f);}
- const keep=document.createElement('canvas');keep.width=rw;keep.height=rh;const kc=keep.getContext('2d');
- if('filter' in kc){kc.filter=`blur(${(10*k+2).toFixed(1)}px)`;}kc.drawImage(dil,0,0);
- return {keep,anchors,bh,k,rx0,ry0,rw,rh,top:top+ry0,footX:sx,footY:sy,unitX:t.x,unitY:t.y,buf:null};
-}
-const AUTHORED_TONGUE_LEVELS=[[1,1,110],[.6,.8,190],[.3,.55,255]];
-// Exact demo compositing per pixel: heat h (PIL 'L' polygons, blur 2.2, * keep), cream c (blur 1.2, * keep);
-// rgb = (.55+.45h, .12+.62h^2, .03+.15h^3)*h + c*(.55,.5,.38); frame = frame*(1-.3h) + .5*rgb*amt, add += .35*rgb*amt.
-function authoredDrawTongues(ctx,S,f,amt,alpha,ox=0,oy=0,anchors=S.anchors){
- const W=S.rw,H=S.rh,k=S.k;
- if(!S.buf){const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c;};S.buf=mk();S.cr=mk();S.blur=mk();S.out1=mk();S.out2=mk();
-  S.keepA=S.keep.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data;}
- const b=S.buf.getContext('2d'),cr=S.cr.getContext('2d');
- for(const c of [b,cr]){c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,W,H);c.globalCompositeOperation='lighten';}
- for(const A of anchors){
-  const jit=authoredRng(Math.floor(f)*131+Math.floor(A.ph*997))()-.5;
-  const fl1=Math.sin(f*.9+A.ph*20)*.5+Math.sin(f*1.7+A.ph*9)*.3+jit*.6;
-  const hgt=(.27+.09*A.hot)*S.bh*(.75+.3*fl1)*(.35+.65*amt),wid=(11+7*A.ph)*k;
-  for(let lvl=0;lvl<3;lvl++){const [sw,sh,val]=AUTHORED_TONGUE_LEVELS[lvl],L=[],Rr=[];
-   for(let i=0;i<9;i++){const u=i/8,cx=A.x+10*k*Math.sin(f*.55+A.ph*13)*Math.pow(u,1.4)+5*k*Math.sin(u*6-f*.8+A.ph*7)*u,cy=A.y-hgt*sh*u;
-    const ww=wid*sw*Math.pow(1-u,.85)*(.75+.5*Math.sin(Math.PI*Math.min(1,u*1.6)));L.push([cx-ww,cy]);Rr.push([cx+ww,cy]);}
-   b.fillStyle=`rgb(${val},${val},${val})`;b.beginPath();b.moveTo(L[0][0],L[0][1]);for(const p of L.slice(1))b.lineTo(p[0],p[1]);for(const p of Rr.slice().reverse())b.lineTo(p[0],p[1]);b.closePath();b.fill();
-   if(lvl===2&&A.hot){cr.strokeStyle='#fff';cr.lineWidth=Math.max(1,2*k);cr.beginPath();for(let i=4;i<9;i++){const x=(L[i][0]+Rr[i][0])/2,y=L[i][1];i===4?cr.moveTo(x,y):cr.lineTo(x,y);}cr.stroke();}}
- }
- const bl=S.blur.getContext('2d',{willReadFrequently:true});
- bl.filter=`blur(${Math.max(1.0,1.5*k).toFixed(2)}px)`;bl.clearRect(0,0,W,H);bl.drawImage(S.buf,0,0);const hd=bl.getImageData(0,0,W,H).data;
- bl.filter=`blur(${(1.2*k).toFixed(2)}px)`;bl.clearRect(0,0,W,H);bl.drawImage(S.cr,0,0);const cd=bl.getImageData(0,0,W,H).data;bl.filter='none';
- const o1=S.out1.getContext('2d'),o2=S.out2.getContext('2d'),d1=o1.createImageData(W,H),d2=o2.createImageData(W,H),K=S.keepA,am=amt*alpha;
- for(let q=0;q<W*H*4;q+=4){const kk=K[q+3]/255;if(kk<=0)continue;const h=hd[q]/255*kk;if(h<=0.004)continue;const c=cd[q]/255*kk;
-  const r=(.55+.45*h)*h+c*.55,g=(.12+.62*h*h)*h+c*.5,bb=(.03+.15*h*h*h)*h+c*.38;
-  // Painted tongue (demo colours, normalised so the gold core keeps its hue on the light arena floor) + a small
-  // additive rim. The demo got its contrast from the 82% dark beat; the game does not dim, so paint instead of add.
-  const m=Math.max(r,g,bb,1e-3);d1.data[q]=255*r/m;d1.data[q+1]=255*g/m;d1.data[q+2]=255*bb/m;d1.data[q+3]=Math.min(255,255*Math.min(1,h*3.0)*am);
-  const add=.55*am;d2.data[q]=Math.min(255,255*r*add);d2.data[q+1]=Math.min(255,255*g*add);d2.data[q+2]=Math.min(255,255*bb*add);d2.data[q+3]=255;}
- o1.putImageData(d1,0,0);o2.putImageData(d2,0,0);
- ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';ctx.drawImage(S.out1,S.rx0+ox,S.ry0+oy);
- ctx.globalCompositeOperation='lighter';ctx.drawImage(S.out2,S.rx0+ox,S.ry0+oy);ctx.restore();
-}
-function authoredDemoGlow(ctx,cx,cy,rx,ry,rgb,a,clipBelow){
- if(a<=0)return;ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';
- if(clipBelow!=null){ctx.beginPath();ctx.rect(cx-rx*2,cy-ry*4,rx*4,ry*4+clipBelow);ctx.clip();}
- ctx.translate(cx,cy);ctx.scale(1,ry/rx);const g=ctx.createRadialGradient(0,0,0,0,0,rx);
- g.addColorStop(0,`rgba(${rgb},${Math.min(1,a)})`);g.addColorStop(.45,`rgba(${rgb},${Math.min(1,a)*.45})`);g.addColorStop(1,`rgba(${rgb},0)`);
- ctx.fillStyle=g;ctx.fillRect(-rx,-rx,rx*2,rx*2);ctx.restore();
-}
-function authoredDrawDemoBurn(ctx,S,d,seed,t){
- const k=S.k,amt=authoredDemoBurnAmt(d),sc=authoredDemoScorchAmt(d),sa=authoredDemoSmokeAmt(d),f=d+seed*7,M=ctx.getTransform();
- const fx=M.a*t.x+M.c*t.y+M.e,fy=M.b*t.x+M.d*t.y+M.f,ox=fx-S.footX,oy=fy-S.footY;
- // smoke: dark brown column rising from above the head (demo smoke_col, normal blend), drifting right
- if(sa>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);const base=S.top+oy+20*k,cx0=fx+(10+.5*d)*k;
-  for(let i=0;i<9;i++){const v=i/8,yy=base-v*300*k,wob=.25*Math.sin(v*7-f/30*5)*60*k*v,rr=(28+46*v)*k,al=sa*.55*authoredSm(v/.15+.2)*(1-authoredSm((v-.7)/.4));
-   const g=ctx.createRadialGradient(cx0+wob,yy,0,cx0+wob,yy,rr);g.addColorStop(0,`rgba(43,28,20,${al.toFixed(3)})`);g.addColorStop(1,'rgba(43,28,20,0)');ctx.fillStyle=g;ctx.fillRect(cx0+wob-rr,yy-rr,rr*2,rr*2);}
-  ctx.restore();}
- // ground scorch glow + ground fire at the feet (low ellipse, cut just below the ground line)
- // subtle local darkening under the burning enemy so flames read like the demo's dark beat, floor elsewhere stays lit
- if(amt>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.translate(fx,fy-4*k);ctx.scale(1,.32);
-  const dg=ctx.createRadialGradient(0,0,0,0,0,190*k);dg.addColorStop(0,`rgba(30,12,4,${(.20*amt).toFixed(3)})`);dg.addColorStop(1,'rgba(30,12,4,0)');
-  ctx.fillStyle=dg;ctx.fillRect(-190*k,-190*k,380*k,380*k);ctx.restore();}
- authoredDemoGlow(ctx,fx,fy-8*k,170*k,38*k,'128,43,8',sc*.8,null);
- const flick=.5+.7*authoredRng(Math.floor(f/2)*977+seed)();
- // wider, brighter ground flare (demo ground_fire amt*1.7) + hot inner core
- authoredDemoGlow(ctx,fx,fy-2*k,215*k*.8,165*.55*k*.5,'255,140,30',amt*1.7*.62*flick,14*k);
- authoredDemoGlow(ctx,fx,fy-4*k,120*k*.8,165*.55*k*.34,'255,190,70',amt*1.7*.5*flick,10*k);
- // warm local glow wrapping the burning body (kept low so glare stays <=11% highlight)
- authoredDemoGlow(ctx,fx,fy-S.bh*.5,S.bh*.95,S.bh*.8,'255,120,30',amt*.26,null);
- // flame tongues on the body
- if(amt>0)authoredDrawTongues(ctx,S,f,amt,1,ox,oy);
- // gold embers (demo EMB_GOLD: 90 particles, area px+-120 / py-330..py, rise 70, size 2.2)
- const ea=Math.max(amt,sc*.6);if(ea>0){ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';
-  const rnd=authoredRng(13+seed*101),tt=f/30*.8+seed*.37;
-  for(let i=0;i<120;i++){const p=[rnd(),rnd(),rnd(),rnd(),rnd(),rnd()],life=(tt*(.25+.3*p[2])+p[3])%1;
-   const x=fx-120*k+240*k*p[0]+14*k*Math.sin(tt*2+p[4]*6),y=fy-330*k*((p[1]+life)%1)-70*k*life,a=Math.sin(Math.PI*life)*ea*(.4+.6*p[5]),r=Math.max(.9,2.8*k*(.6+p[5]));
-   ctx.fillStyle=`rgba(255,199,77,${a.toFixed(3)})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
-  ctx.restore();}
+ // the sprite's own feet (bottom of its alpha) - t.y is the logical slot and can sit below the art
+ let bx=0,bn=0;for(let x=0;x<rw;x++)if(m[bot*rw+x]){bx+=x;bn++;}
+ return {anchors,k,bh,rx0,ry0,rw,rh,top:top+ry0,footX:rx0+(bn?bx/bn:rw/2),footY:ry0+bot,unitX:t.x,unitY:t.y,mi:M.inverse(),mscale:(Math.abs(M.a)+Math.abs(M.d))/2||1,capX:t.x,capY:t.y};
 }
 function drawAuthoredSweepBurns(ctx,time){
  if(typeof document==='undefined')return;
  for(let i=authoredSweepBurns.length-1;i>=0;i--){
-  const b=authoredSweepBurns[i],t=getUnit(b.id),d=(time-b.at)*b.speed/(1000/30);
-  if(!t||b.battleId!==state.battleId||d>80){authoredSweepBurns.splice(i,1);continue;}
-  if(d<0)continue;
+  const b=authoredSweepBurns[i],t=getUnit(b.id);
+  if(!t||b.battleId!==state.battleId){authoredSweepBurns.splice(i,1);continue;}
+  const d=(time-b.at)*b.speed/(1000/30);if(d>90){authoredSweepBurns.splice(i,1);continue;}if(d<0)continue;
   let S=authoredBurnSil.get(b.id);
   if(!S||S.castAt!==b.at){S=authoredBurnSilhouette(ctx,t,time,b.seed);if(!S)continue;S.castAt=b.at;authoredBurnSil.set(b.id,S);}
-  authoredDrawDemoBurn(ctx,S,d,b.seed,t);
+  authoredPlaceDemoFlames(ctx,b,S,d,t);
  }
- // Later turns: while the Chu Tuoc burn status remains, only a small flicker of the same tongues (no ground fire).
+ // Later turns: while the Chu Tuoc burn status remains, only three small tongues flicker (no ground fire/smoke).
  for(const u of (typeof units==='undefined'?[]:units)){
-  if(u.hp<=0||authoredSweepBurns.some(b=>b.id===u.id))continue;
+  if(!u||u.hp<=0||authoredSweepBurns.some(b=>b.id===u.id))continue;
   const st=(u.statuses||[]).find(x=>x.type==='burn'&&String(x.sourceHeroId||'').includes('chu_tuoc'));if(!st)continue;
+  const def=authoredDef(u);if(!def||!def.clips['vfx-fire-tongue'])continue;
   let S=authoredBurnSil.get(u.id);
   if(!S||Math.abs(S.unitX-u.x)>2||Math.abs(S.unitY-u.y)>2){S=authoredBurnSilhouette(ctx,u,time,7);if(!S)continue;authoredBurnSil.set(u.id,S);}
-  authoredDrawTongues(ctx,S,time/(1000/30),.18,.55+.15*Math.sin(time/160),0,0,S.anchors.slice(0,3));
+  const f=(time/60)%16;
+  for(let i=0;i<3;i++){const A=S.anchors[i];if(!A)continue;
+   authoredSprite(ctx,def,'vfx-fire-tongue',Math.floor(f+i*4)%16,A.x,A.y,S.k*(.72+.06*i),false,{alpha:.5+.16*Math.sin(time/170+i)});}
  }
+}
+// Place the pre-baked demo sprites: tongues on the outline, ground flare at the feet, smoke above the head, embers.
+// Everything is measured in DEVICE pixels (from the silhouette pass), so it is mapped back through the inverse of
+// the current camera transform before drawing - otherwise camera zoom/shake would displace the flames.
+function authoredPlaceDemoFlames(ctx,b,S,d,t){
+ const def=b.def,seed=b.seed;
+ const M=ctx.getTransform(),sx=M.a||1,sy=M.d||1,s=(Math.abs(sx)+Math.abs(sy))/2||1;
+ const dx=t.x-(S.capX??S.unitX),dy=t.y-(S.capY??S.unitY)-S.bh*0.10;
+ const toUser=(x,y)=>{const q=(S.mi||M.inverse()).transformPoint(new DOMPoint(x,y));return [q.x+dx,q.y+dy];};
+ const amt=authoredSweepBurnAmt(d),sc=authoredSweepScorchAmt(d),sa=authoredSweepSmokeAmt(d);
+ const has=k=>!!def.clips[k];
+ const fx=S.footX,fy=S.footY,k=S.k/(S.mscale||s);                       // k: device px -> user units
+ const [ufx,ufy]=toUser(fx,fy);
+ ctx.save();ctx.globalCompositeOperation='source-over';
+ if(sa>0&&has('vfx-fire-smoke')){
+  const f=Math.floor(d/1.8)%12,[tx,ty]=toUser(fx+(4+.45*d)*k*s,S.top+4*S.k);
+  authoredSprite(ctx,def,'vfx-fire-smoke',f,tx,ty,k*.62,false,{alpha:Math.min(.34,sa*.3)});
+ }
+ if(sc>0&&has('vfx-fire-ground')){
+  const f=Math.floor(d/1.9)%16;
+  authoredSprite(ctx,def,'vfx-fire-ground',f,ufx,ufy+1,Math.max(.24,k*.78),false,{alpha:Math.min(.85,sc*.7)});
+ }
+ if(amt>0&&has('vfx-fire-tongue')){
+  for(const A of S.anchors){
+   const r=authoredRng(Math.floor(A.seed*1e6)+seed*31)();
+   const f=(Math.floor(d/1.7+A.seed*16)+A.v*16)%48;
+   const [tx,ty]=toUser(A.x+S.rx0,A.y+S.ry0);
+   const sc2=k*(1.15+.55*r)*(1+.07*A.hot);
+   authoredSprite(ctx,def,'vfx-fire-tongue',f,tx,ty,sc2,(A.seed*7)%1<.35,{alpha:Math.min(.97,amt*(.85+.15*r)),rotate:((A.seed*13)%1-.5)*.22});
+  }
+ }
+ if(has('vfx-fire-ember')){
+  const ea=Math.max(amt,sc*.55);
+  if(ea>0){
+   const rnd=authoredRng(13+seed*101),tt=(d/30)+seed*.37;
+   for(let i=0;i<26;i++){
+    const p0=rnd(),p1=rnd(),p2=rnd(),p3=rnd(),p4=rnd(),p5=rnd();
+    const life=(tt*(.25+.3*p2)+p3)%1;
+    const [tx,ty]=toUser(fx-110*S.k+220*S.k*p0+12*S.k*Math.sin(tt*2+p4*6),fy-300*S.k*((p1+life)%1)-60*S.k*life);
+    authoredSprite(ctx,def,'vfx-fire-ember',Math.floor((d/2+i*3)%6),tx,ty,k*(1.2+.8*p5),false,{alpha:Math.min(.9,ea*Math.sin(Math.PI*life)*(.4+.6*p5)*1.6)});
+   }
+  }
+ }
+ ctx.restore();
 }
 // hero.json hitTargets: 'sequential' = hit i lands on target i only (chained projectiles);
 // 'rows' = targets split front row then back row, spec.waves hits per row; default = every target every hit.
@@ -1196,7 +1164,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,spec.area?.sweep?.burnTongue,spec.area?.sweep?.burnGround,spec.area?.sweep?.burnSmoke,spec.area?.sweep?.burnEmber].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   authoredTrace(info,'sfx');
   if(state.sound)await Promise.all((spec.sfx||[]).map(s=>window.HonVietSfx?.prepare?.(s.cue,{signal:info.abort.signal,timeoutMs:3000})));
@@ -1298,7 +1266,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'sweep-hit',target:hT.id,at:performance.now()});
     e.resolveAuthoredImpact(actor.id,cast.castId,hT.id,0);
-    authoredSweepBurns.push({id:hT.id,at:performance.now(),speed:info.clock?.rate||info.speed||1,seed:info.sweep.hits.indexOf(hT),battleId});
+     authoredSweepBurns.push({id:hT.id,def,at:performance.now(),speed:info.clock?.rate||info.speed||1,seed:info.sweep.hits.indexOf(hT),battleId});
     updateTeamCounters();splusStateView();
    }
   }

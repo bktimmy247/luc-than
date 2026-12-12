@@ -130,7 +130,10 @@
             "tintMs": 100,
             "summonMs": 400,
             "staggerMs": 60,
-            "burnRenderer": "demo-v3-tongues"
+            "burnTongue": "vfx-fire-tongue",
+            "burnGround": "vfx-fire-ground",
+            "burnSmoke": "vfx-fire-smoke",
+            "burnEmber": "vfx-fire-ember"
           }
         }
       }

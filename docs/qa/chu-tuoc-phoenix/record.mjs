@@ -31,7 +31,7 @@ try {
   await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/battle.html?qaPhase01=1` });
   await sleep(3000);
   await ev(`new Promise(r=>{const t=setInterval(()=>{if(window.__HON_VIET__?.getUnits?.().length>=2){clearInterval(t);r(1)}},100)})`);
-  await ev(`window.__vErr=[];addEventListener('error',e=>__vErr.push(e.message));document.getElementById('startBattle')?.click();1`);
+  await ev(`window.__vErr=[];addEventListener('error',e=>__vErr.push((e.message||'')+' @@ '+((e.error&&e.error.stack)||'').split('\\n').slice(0,4).join(' | ')));document.getElementById('startBattle')?.click();1`);
   await sleep(3000);
   const frames = [];
   listeners.push(d => { if (d.method === 'Page.screencastFrame') { frames.push({ data: d.params.data, ts: d.params.metadata.timestamp }); send('Page.screencastFrameAck', { sessionId: d.params.sessionId }).catch(() => {}); } });
@@ -53,6 +53,7 @@ try {
   await send('Page.stopScreencast').catch(() => {});
   report.timing = await ev(`JSON.stringify(window.__HV_VFX_TIMING_PROOF||[])`);
   report.burn = await ev(`JSON.stringify(__HON_VIET__.getUnits().filter(u=>u.team!=='player').map(u=>({id:u.id,statuses:(u.statuses||[]).map(s=>s.name||s.id||s.status||s)})))`);
+  report.canvas = JSON.parse(await ev(`JSON.stringify((()=>{const c=document.querySelector('canvas');return c?{w:c.width,h:c.height}:null})())`));
   report.errors = await ev(`JSON.stringify(window.__vErr||[])`);
   report.frames = frames.length;
   // Pick frames by page time (screencast timestamps are wall-clock seconds): summon = release-200ms, burn = hit+330ms.
