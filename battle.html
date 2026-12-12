@@ -8188,7 +8188,6 @@ function authoredSolarSunCell(S,def,key,fr,w){
  const local=fr%c.pageFrames,cv=document.createElement('canvas');cv.width=w;cv.height=w;const g=cv.getContext('2d',{willReadFrequently:true});
  const cols=pg.cols||c.cols||4; // cols lives on the page, not the clip
  g.drawImage(im,(local%cols)*c.cellW,Math.floor(local/cols)*c.cellH,c.cellW,c.cellH,0,0,w,w);
- const cd=g.getImageData(w>>1,w>>1,1,1).data;if(!(cd[0]+cd[1]+cd[2]))return null; // decode not landed yet: retry next frame, never cache an empty cell
  S.sunCells.set(ck,cv);return cv;
 }
 authoredSolarSunCell.img=new Map();
@@ -8236,7 +8235,8 @@ function authoredSolarFrame(ctx,S,tm,time){
   const wsc=authoredSolarBuf(S,'warmscale',W,Math.max(2,Math.ceil(420*sy))),ws=wsc.getContext('2d');ws.imageSmoothingEnabled=true;ws.drawImage(cw,0,0,W,420*sy);ws.globalCompositeOperation='lighter';ws.drawImage(lw,0,0,W,420*sy);
   const rw=authoredSolarBuf(S,'ray',640,360),rg=rw.getContext('2d',{willReadFrequently:true});rg.fillStyle='rgba(255,160,60,0.4)';rg.fillRect(0,0,640,360);
   const wr=authoredSolarBuf(S,'warmray',W,H),wrg=wr.getContext('2d');wrg.imageSmoothingEnabled=true;wrg.globalCompositeOperation='lighter';wrg.drawImage(rw,0,0,W,H);
-  if(N0&&N0.ready){const so0=so.sun||'vfx-solar-sun',c0=def.clips[so0];if(c0)authoredSolarSunCell(S,def,so0,0,Math.round(168*2*s));}
+  if(!S.fxWarm){S.fxWarm=1;try{const wc=document.createElement('canvas');wc.width=wc.height=256;const wq=wc.getContext('2d'),wc2=document.createElement('canvas');wc2.width=wc2.height=256;const wq2=wc2.getContext('2d');wq2.fillRect(40,40,120,160);for(const b of [1.2*s,4*s,(1.2*s).toFixed(2),(4*s).toFixed(2)]){wq.filter=`blur(${b}px)`;wq.drawImage(wc2,0,0);}wq.filter='none';for(const op of ['destination-out','source-in','lighter']){wq.globalCompositeOperation=op;wq.drawImage(wc2,2,2);}wq.getImageData(0,0,1,1);}catch{}} // warm the blur/composite paths in the lead-in so the first heat frame does not stall
+ if(N0&&N0.ready){const so0=so.sun||'vfx-solar-sun',c0=def.clips[so0];if(c0)authoredSolarSunCell(S,def,so0,0,Math.round(168*2*s));}
   // compile the multiply/lighter blend shaders on the MAIN context too (identity colours = no visible change)
   ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle='rgb(255,255,255)';ctx.fillRect(0,0,1,1);ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(0,0,0,0)';ctx.fillRect(0,0,1,1);
   // compile the bilinear small->large scaling shaders on the MAIN context (near-zero alpha = invisible)
@@ -8316,7 +8316,7 @@ function authoredSolarFrame(ctx,S,tm,time){
  const sk=K.sn;
  prof('sun',()=>{if(sk>0.002){const amp=sk*(.85+.15*authoredSolarRamp(tm,T.sn[0],T.sn[1]+333)),R=95*s;
   authoredSolarGauss(ctx,S,SX,SY,R*3.6,[.60,.25,.05],.72*amp);authoredSolarGauss(ctx,S,SX,SY,R*1.7,[.90,.52,.13],.40*amp);
-  const key=so.sun||'vfx-solar-sun',c=def.clips[key];if(c){const fr=Math.max(0,Math.min(c.frames-1,Math.floor((t-2.5)/.25))),w=Math.round(285*2*s),cell=authoredSolarSunCell(S,def,key,fr,w);
+  const key=so.sun||'vfx-solar-sun',c=def.clips[key];if(c){const fr=Math.max(0,Math.min(c.frames-1,Math.floor((t-2.5)/.25))),w=Math.round(168*2*s),cell=authoredSolarSunCell(S,def,key,fr,w);
    if(cell){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,amp);ctx.drawImage(cell,SX-w/2,SY-w/2);ctx.restore();}}}});
  // ---- charge: gold motes rising from the caster up to the gap ----
  if(tm>=T.motes[0]&&tm<T.motes[1]&&live(actor)){const kk=(tm-T.motes[0])/(T.motes[1]-T.motes[0]),[hx,hy]=toS(actor.x,actor.y),hb=authoredBodyHeight(actor)*ms,rnd=authoredSolarRng(17);ctx.save();ctx.globalCompositeOperation='lighter';
@@ -8375,7 +8375,7 @@ async function authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId){
  const actor=info.actor,spec=info.spec,def=info.def;
  const foes=(typeof units==='undefined'?[]:units).filter(u=>u&&u.team!==actor.team&&u.hp>0);
  info.solar=authoredSolarPlan(spec,actor,foes,info.targets);
- for(const k of [spec.solar.sun||'vfx-solar-sun'])if(def.clips[k])authoredPage(def,k,0);
+ for(const k of [spec.solar.sun||'vfx-solar-sun'])if(def.clips[k]){for(const pg of def.clips[k].pages){if(authoredSolarSunCell.img.has(pg.src))continue;const im=new Image();im.decoding='async';im.src=pg.src;authoredSolarSunCell.img.set(pg.src,im);im.decode?.().catch(()=>{});}}
  authoredSolarNoiseData(def,spec.solar.noise||'vfx-solar-noise');
  authoredSolarCast(info);
  for(const p of info.solar){
