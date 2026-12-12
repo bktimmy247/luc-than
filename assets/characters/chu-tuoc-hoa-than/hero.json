@@ -128,8 +128,11 @@
             "burn": "vfx-phoenix-burn",
             "flyMs": 1070,
             "scale": 1.25,
-            "burnMs": 1600,
-            "tintMs": 100
+            "burnMs": 1700,
+            "tintMs": 100,
+            "summonMs": 400,
+            "burnFadeMs": 450,
+            "staggerMs": 60
           }
         }
       }

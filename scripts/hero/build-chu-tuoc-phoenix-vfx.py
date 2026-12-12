@@ -70,23 +70,33 @@ for f in range(N):
 meta.append(save_atlas('vfx-phoenix-trail', trail, 4, 60, 'lighter', TW - 30, TH // 2, 'flame ribbon behind the phoenix'))
 
 # ---- burn-loop: flame tongues licking up a body-shaped column (silhouette-agnostic, 12 frame loop) ----
-BW, BH, N = 200, 280, 12
+# Phase 2: source-over (additive washed out on the light arena floor), dense tongues climbing torso->head,
+# clipped by a feathered body-shaped mask (narrow column, slightly wider at the feet) so flames stay inside
+# a generic silhouette; a short ground-fire band sits at the feet.
+BW, BH, N = 220, 320, 12
+FOOT = BH - 22
 yy, xx = np.mgrid[0:BH, 0:BW].astype(float)
-tongues = [(rng.uniform(.2, .8), rng.uniform(.5, 1), rng.uniform(0, 2 * math.pi), rng.uniform(.11, .19)) for _ in range(9)]
+lift = (FOOT - yy) / (FOOT - 24)  # 0 feet .. 1 head top
+half = BW * (0.27 + 0.08 * np.clip(1 - lift * 3, 0, 1)) * np.clip(1 - np.clip(lift - .78, 0, 1) * 3, .45, 1)
+body_mask = np.clip((half - np.abs(xx - BW / 2)) / 14, 0, 1) * np.clip((lift + .06) / .06, 0, 1) * np.clip((1.0 - lift) / .12, 0, 1)
+tongues = [(rng.uniform(.2, .8), rng.uniform(.35, .9), rng.uniform(0, 2 * math.pi), rng.uniform(.10, .17)) for _ in range(22)]
 burn = []
 for f in range(N):
     ph = f / N * 2 * math.pi
     heat = np.zeros((BH, BW))
     for cx, hgt, p0, wd in tongues:
-        lift = (BH - 20 - yy) / (BH - 40)  # 0 bottom .. 1 top
-        flick = hgt * (0.75 + 0.25 * math.sin(ph + p0))
-        x0 = cx * BW + 10 * np.sin(lift * 7 + ph * 2 + p0) * lift
-        width = wd * BW * np.clip(1 - lift / flick, 0, 1) ** .6
-        heat = np.maximum(heat, np.clip(1 - np.abs(xx - x0) / (width + 1e-3), 0, 1) * np.clip(lift + .25, 0, 1) * (lift < flick))
-    heat *= np.clip((BH - 12 - yy) / 30, 0, 1)
-    r, g, b = fire_colour(heat ** .8)
-    burn.append(rgba(r, g, b, np.clip(heat * 1.3, 0, 1) * 240).filter(ImageFilter.GaussianBlur(1.5)))
-meta.append(save_atlas('vfx-phoenix-burn', burn, 6, 70, 'lighter', BW // 2, BH - 20, 'burn loop over an enemy body (status burn)'))
+        flick = hgt * (0.8 + 0.2 * math.sin(ph + p0))
+        x0 = cx * BW + 9 * np.sin(lift * 8 + ph * 2 + p0) * lift
+        width = wd * BW * np.clip(1 - lift / flick, 0, 1) ** .55
+        heat = np.maximum(heat, np.clip(1 - np.abs(xx - x0) / (width + 1e-3), 0, 1) * np.clip(lift * .6 + .45, 0, 1) * (lift < flick) * (lift > -0.05))
+    heat *= body_mask
+    # ground fire: wide short tongues hugging the feet (ellipse, outside the body mask on purpose)
+    gx = np.abs(xx - BW / 2) / (BW * .42); gy = (FOOT - yy) / 34
+    ground = np.clip(1 - gx ** 2, 0, 1) * np.clip(1 - gy, 0, 1) * (gy > -.15) * (0.7 + 0.3 * np.sin(xx * .19 + ph * 3)) * np.clip((FOOT + 6 - yy) / 6, 0, 1) * np.clip((BH - 8 - yy) / 6, 0, 1)
+    heat = np.maximum(heat, ground * .9)
+    r, g, b = fire_colour(np.clip(heat * 1.15, 0, 1) ** .7)
+    burn.append(rgba(r, g, b, np.clip(heat * 1.4, 0, 1) * 200).filter(ImageFilter.GaussianBlur(1.2)))
+meta.append(save_atlas('vfx-phoenix-burn', burn, 6, 70, 'source-over', BW // 2, FOOT, 'burn loop on an enemy body (status burn), body-masked'))
 
 # ---- phoenix-impact: small cream flash, 3 frames ----
 IS = 200
