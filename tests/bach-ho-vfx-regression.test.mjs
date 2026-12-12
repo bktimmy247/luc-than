@@ -6,9 +6,9 @@ import {loadAuthoredHeroes,battleDescriptor} from '../scripts/authored-hero-inst
 const root=process.cwd();
 const hero=loadAuthoredHeroes(root).find(h=>h.hero.slug==='bach-ho-sat-than');
 const d=battleDescriptor(hero);
-test('ultimate remains at origin and includes Kiếm Thế roar and correctly scaled actor',()=>{
+test('ultimate pounces (owner 12/12 "lao đến cắn") and includes Kiếm Thế roar and correctly scaled actor',()=>{
  const a=d.battle.actions.ultimate;
- assert.equal(a.lunge,undefined);assert.equal(d.clips.ultimate.scaleFix,1.25);
+ assert.equal(a.lunge.mode,'pounce');assert.equal(d.clips.ultimate.scaleFix,1.25);
  assert.equal(a.roar.vfx,'vfx-sutu-hong');assert.ok(d.clips[a.roar.vfx]);
  assert.equal(a.area.persistOnDefeat,true);assert.equal(d.clips[a.area.vfx].frameMs,120);
  assert.ok(d.sfxCues.includes('bach-ho-sat-than-sutu-hong'));

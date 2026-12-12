@@ -100,12 +100,12 @@
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 1330,
+        "release": 780,
         "hits": [
-          1730
+          1860
         ],
-        "vfxEnd": 4210,
-        "recovery": 4210,
+        "vfxEnd": 3660,
+        "recovery": 3660,
         "sfx": [
           {
             "cue": "bach-ho-sat-than-ultimate",
@@ -131,13 +131,25 @@
           "vfx": "vfx-ultimate",
           "anchor": "bite",
           "scale": 1.9,
-          "shake": 10,
+          "shake": 3,
           "persistOnDefeat": true
         },
         "roar": {
           "vfx": "vfx-sutu-hong",
           "at": 350,
           "scale": 1.9
+        },
+        "lunge": {
+          "mode": "pounce",
+          "dashMs": 360,
+          "distanceBodies": 0.5,
+          "ghosts": 4,
+          "ghostMs": 420,
+          "ghostTint": "#e8d9b0",
+          "stretch": 0.12,
+          "cameraPush": 3,
+          "biteHoldMs": 600,
+          "returnMs": 380
         }
       }
     },
