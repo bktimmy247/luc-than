@@ -110,3 +110,9 @@ verified beats (anticipation/bite/recovery), `ult-lunge.mp4` and `report.json` k
 
 STATUS: DONE — M0/M1/M2/M3 complete; pounce lunge+bite live (opt-in), 55 bach-ho/NYX + 49 subset green,
 hero-doctor PASS, glare PASS, proof video + 4 screenshots recorded; draft PR opened (never merged).
+
+## Rebased onto main after #514 (2026-12-13)
+- Merged origin/main b3ae2ed (Chu Tước phoenix sweep) as 5b4bb7c. authored-hero.js auto-merged (area.sweep + lunge.mode pounce both opt-in); resync script took main's (adds numpy-rng/authored-fire); battle.html regenerated.
+- hero-doctor PASS (bach_ho_sat_than, chu_tuoc_hoa_than); targeted 49/49; full suite 2989 pass / 19 fail (pre-existing); smoke both ultimates, 0 JS errors.
+
+STATUS: merged-with-main, ready-for-review, mergeable
