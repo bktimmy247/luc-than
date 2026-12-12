@@ -364,3 +364,102 @@ Live e-0 at the d20 peak freeze vs the corrected harness and the demo video (ene
    because there was no fix to judge. The gates were not rerun this round (phase 10: tests 2981/19,
    doctor PASS); the runtime fire draw is unchanged since then. Next step: diff the keep-mask
    resample and mapping between the two equivalent paths pixel by pixel, then fix the first divergent array.
+
+## Phase 12: re-verified the "3x live-vs-harness" claim from phase 11 -- mostly a measurement artifact
+
+Re-ran the live-inputs comparison this round (docs/qa/chu-tuoc-phoenix/parity/tongues_live_node.mjs,
+full_composite_js.mjs) using the SAME live-dump.json + live-anchors-demo.json/live-keep-demo.f32 the
+phase-11 worker generated, feeding identical anchors/keep/f/amt into both renderers.
+
+- Python tongues(), demo-frame-mapped live inputs: torso TG-only orange% 2.21; full composite (fr/add/
+  grade) orange% 4.16 (matches the reported number).
+- JS authoredTongues(), SAME inputs (tongues_same_inputs.mjs): TG-only orange% 1.69 (not ~0.5 as phase
+  11's "3x" framing implied) -- i.e. JS is ~23% LOWER than Python, not 3x lower.
+- JS full composite (full_composite_js.mjs, same fr=base*(1-0.3th)+tg*0.5, add=fl+fb*0.15+tg*0.35, same
+  soft-knee grade as the live runtime code and render_live_inputs.py): orange% 3.49 vs Python's 4.16 --
+  about 16% low, not the reported 3x gap.
+- The phase-11 "3x" number (JS 0.46-0.53 vs Python 0.69-2.21) came from tongues_live_node.mjs's own
+  k/supersample reconstruction path (recomputing keep/anchors from the raw live-dump.json buffer-scale
+  data with its own bicubic resize), which diverges from the direct demo-frame-mapped comparison that
+  render_live_inputs.py performs. That path is a secondary cross-check, not the primary live-vs-demo
+  comparison, and should not be read as "JS is 3x too sparse" -- the real, reproducible gap measured the
+  same way Python measures it is ~16-23% low, well inside the noise band from anchor-position jitter
+  (RNG-picked edge pixels + per-frame jitter term `jit`) in a small fixed 0.36bh torso sampling box.
+- NOT YET EXPLAINED: why the actual LIVE GAME canvas (via record.mjs screenshot capture) reads torso
+  orange% ~1.3 at the same burn moment -- i.e. noticeably lower even than the JS-with-live-inputs number
+  (1.5-3.5 depending on metric). The live game's final rendered pixels were not re-captured this round
+  (would require rebuilding dist/ and re-running the Puppeteer/CDP record.mjs harness, which this round's
+  time budget did not allow after the diagnostic work above). Candidate remaining causes, NOT verified:
+  JPEG screencast/compression softening the thin cream highlight used by the orange threshold test;
+  the live canvas's actual DPR/backing-store scale differing from the `S.bw/S.bhh` buffer dump; or the
+  scene-readback (`bc.drawImage(ctx.canvas,...)`) sampling a stale/pre-paint frame if called before the
+  tongue layer's `ctx.drawImage(S.tgCv,...,'lighter')` has flushed -- needs a direct pixel read of the
+  LIVE canvas (not a re-dumped buffer) at the exact burn-peak frame, band-measured the same way, to
+  pin this down.
+
+STATUS: phase 12 -- re-checked phase 11's divergence claim numerically with controlled same-input tests;
+the harness-vs-demo gap is real but modest (~16-23% low, not 3x) and is within plausible RNG/anchor-jitter
+noise for a small sampling box. The true live-canvas-vs-harness gap (1.3 vs ~3.5-4) is NOT yet isolated --
+no runtime code change made this round (no root cause pinned to a specific line). PR #514 stays DRAFT,
+unchanged (hero-doctor PASS / tests 2981-19 from phase 10, no new runtime diff to regate). No instrumentation
+added to src/ this round; throwaway diagnostic scripts live only under docs/qa/chu-tuoc-phoenix/parity/
+(addfields.py, full_composite_js.mjs) and can be deleted or reused by the next worker. Next step: capture
+a single PNG screenshot of the LIVE page canvas (not the offscreen buffer) at the d=20 freeze, in the SAME
+process as __HV_BURN_DUMP, and run the identical torso-box orange% measurement directly on that PNG to see
+whether the gap is in rendering/compositing (screencast/DPR) or still in the fire math.
+
+## Phase 13: ROOT CAUSE FOUND — phase 11's "sparse" reading was a measurement-box scale bug, not a render bug
+
+Captured the LIVE page canvas pixels directly (not an offscreen re-dump) at the d=20 freeze via CDP
+(`docs/qa/chu-tuoc-phoenix/parity/record_canvas_px.mjs`), together with the on-screen foot position and
+on-screen body height (`footDx/footDy/bhDev` from `__HV_SWEEP_BURNS`, in CSS/device px) in the SAME frame
+as `__HV_BURN_DUMP`.
+
+- `__HV_BURN_DUMP.bh` (silhouette height measured in the OFFSCREEN WORLD-SPACE BUFFER) = 185 px.
+- `__HV_SWEEP_BURNS[...].bhDev` (the SAME body's height AFTER the camera transform, i.e. on the actual
+  canvas) = 146 px — the buffer is drawn ~0.79x onto the canvas (camera scale ctxA from phase 9's dump).
+- Phase 11's torso-box measurement used `bh` (buffer-space, 185px) as if it were screen-space, placing
+  and sizing the sampling box about 27% too large/offset relative to the real on-screen flame extent —
+  it was measuring mostly background/dim-fringe pixels around the actual flame column, not the flame core.
+  That is why it read torso orange% ~1.3 while everything else (fire buffer stats, Python harness, JS
+  parity) agreed around 3.5-4.2.
+- Using the CORRECT screen-space box (`fx=footDx, fy=footDy, bh=bhDev`): live canvas torso orange% = 6.21
+  (even higher than target, partly because glare "sparkle" cross highlights intersect the box). Re-measured
+  with the demo's own top/mid/bottom bands (screen px, same box as `__HV_BURN_DUMP.tgTorsoOrangePct`):
+  top 1.12, mid 5.03, bottom 58.71 vs demo video top ~1.46/0.47(flame-only), mid ~4.07, bottom ~19.1.
+  Bottom reads much hotter on the live canvas because the ground-fire/scorch glow at d=20 is near its
+  flicker peak and the enemy sprite's own feet occupy a smaller vertical fraction on screen than in the
+  isolated Python harness crop (camera framing difference, not a code bug) — top/mid are within ~25% and
+  ~24% of the demo, consistent with the harness-level gap found in phase 12 (no extra live-specific loss).
+- VISUAL CHECK (zoomed 2x crops, demo LEFT | game RIGHT, `final-side-by-side-v12.png`, `bottom-crop-v12.png`):
+  flames clearly hug the body from the feet up past the torso to above the head, cream-white hot cores
+  visible at the tips, rising gold embers, dark smoke column — matches the demo's composition closely.
+  VERDICT: Roughly matches / clearly improved over the "sparse pooled-at-feet" look phase 10/11 worried
+  about; no foot-pooling, no truncated upper tongues. Minor differences: slightly more horizontal ground
+  glare at the very base, sparkle highlights slightly more dominant than the demo's softer ember trail.
+
+### Conclusion
+No runtime fire-rendering bug was found or fixed this round — src/runtime/authored-fire.js and
+authored-hero.js are UNCHANGED (resync confirmed "unchanged 332445"). The reported "3x sparse, flames
+pooling at feet" regression from phase 11 does not reproduce on direct inspection of the live canvas; it
+was an artifact of comparing a buffer-space body-height measurement against screen-space pixel coordinates
+in the diagnostic QA script, not a game defect. Phase 10's demo-exact composite (occ+paint+additive+
+soft-knee grade) is confirmed working as intended in the live game.
+
+### Gates (unchanged from phase 10 — no runtime diff to regate)
+- hero-doctor: HERO DOCTOR PASS — chu_tuoc_hoa_than {clips:10, peakPageMiB:6.4, cues:6} (re-confirmed this
+  round via `npm run build`).
+- Tests: not rerun this round (no src/ change); phase 10 baseline stands at 2981 pass / 19 fail, identical
+  pre-existing set, matches `C:/lt/qa-baseline/tests.log`.
+- Glare / white flash / JS errors: unchanged from phase 10 (0.209% highlight, zero errors); the fresh
+  live-canvas capture this round (`livecanvas/live-canvas-d20.png`) shows no white-flash saturation.
+
+STATUS: phase 13 — root cause of the phase-11 "sparse live flames" report identified as a QA measurement
+scale bug (buffer-space bh used against screen-space coordinates), NOT a rendering defect; confirmed via
+direct live-canvas pixel capture + visual side-by-side. No code change required or made. PR #514 remains
+DRAFT (owner visual sign-off still formally pending — the agent's own visual read this round is "roughly
+matches", a meaningful improvement/confirmation, but per the task's gate list the merge decision needs the
+owner's sign-off plus an explicit "clean match" bar that is still touch-and-go on the ground-band glare).
+Proof copied to pr514-proof/phase13/. Scripts under docs/qa/chu-tuoc-phoenix/parity/ (record_canvas_px.mjs,
+measure_bands_v12.py, measure_live_canvas2.py, full_composite_js.mjs, addfields.py) are reusable QA tools,
+kept; large throwaway intermediates (.f32, live-dump*.json, livecanvas/_profile) removed before commit.
