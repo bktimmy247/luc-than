@@ -141,4 +141,22 @@ step (demo pixels + placement-only runtime) for the next round, which should sta
   the demo likely needs a local darkening/contrast beat under the burning enemy (as the demo's dark_amt does) plus
   a controlled additive core — a design decision for the owner, not something to keep blind-tuning.
 
-STATUS: phase 2e pushed to draft PR #514; vision check STILL FAILS (flat/pill sprites on light floor). NOT for merge; needs owner decision on local darkening + additive core.
+### Phase 2f: owner approved the demo's compositing context — dark beat + additive restored
+
+- Owner ruling: demo v3 was approved EXACTLY, and it darkens the scene during the burn beat then paints additive glow
+  on top. The earlier "no additive / don't darken" constraint was wrong; it stripped the context that makes it read.
+- MEASURED the demo grade from battle_phoenix_v3.mp4 (frames 60-235): idle whole-frame mean 97.9 -> burn-beat mean
+  ~32 (bg probe darkens ~0.82, matching render_battle_v2 dark_amt peak 0.82); highlight <=2.5% throughout.
+- Applied the same grade in-game: authoredSweepGradeAmt(d)=sm(d/5)*(1-sm((d-20)/40))*0.66, a dark overlay on bg+units
+  at ignite, hold, ease out with the fade; flames drawn AFTER it; HUD/damage numbers stay above it.
+- Replicated the demo layer split (render_battle_v2.py): tongues/ground/embers ADDITIVE ('lighter'), smoke normal.
+  Re-baked tongue/ground/ember with the demo colour ramp and heat-as-alpha (no source-over floor).
+- In-game result: burn-frame mean 31.0 (demo ~32), highlight 0.26% (budget <=11%) — the dark beat now matches.
+- 2 vision iterations (softer additive + precise per-enemy crops; then 6 shorter contour licks + wider ground pool).
+  **Final verdict, verbatim (short):** "RIGHT ... blurry, teardrop-shaped flame sprites ... dimmer and muddier ...
+  Ground flare: No ... floating detached ... Verdict: Clearly fails."
+- Remaining gap: discrete pre-baked tongue stamps still don't merge into the demo's organic contour-hugging fire;
+  the demo redraws tongues procedurally each frame with additive glow. Matching it likely needs per-frame procedural
+  tongues (as the demo) rather than static stamps, or owner sign-off on the current look.
+
+STATUS: phase 2f pushed to draft PR #514; dark beat + additive restored and numerically on-spec (mean 31 vs 32, glare 0.26%), but vision STILL FAILS on tongue shape/attachment. NOT for merge.
