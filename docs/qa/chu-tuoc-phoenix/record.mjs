@@ -45,7 +45,9 @@ try {
   let shot = false; const t0 = Date.now();
   while (Date.now() - t0 < 9000) {
     await sleep(100);
-    if (!report.burnShot) { const n = await ev(`(window.__HV_VFX_TIMING_PROOF||[]).filter(x=>x.marker==='sweep-hit').length`); if (n >= NE) { await sleep(700); report.burnList = await ev("JSON.stringify(window.__HV_SWEEP_BURNS?.())"); const s2 = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, TAG ? TAG + '-burn.png' : 'ult-burn.png'), Buffer.from(s2.data, 'base64')); report.burnShot = true; } }
+    if (!report.burnShot) { const n = await ev(`(window.__HV_VFX_TIMING_PROOF||[]).filter(x=>x.marker==='sweep-hit').length`); if (n >= NE) { await sleep(700); report.burnList = await ev("JSON.stringify(window.__HV_SWEEP_BURNS?.())"); const s2 = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, TAG ? TAG + '-burn.png' : 'ult-burn.png'), Buffer.from(s2.data, 'base64')); report.burnShot = true;
+      const iso = await ev('JSON.stringify(window.__HV_BURN_ISOLATE?.()||[])'); report.isolate = JSON.parse(iso).map(x => ({ id: x.id, anchors: x.anchors, amt: x.amt, w: x.w, h: x.h }));
+      for (const x of JSON.parse(iso)) writeFileSync(join(OUT, (TAG || 'ult') + '-iso-' + x.id + '.png'), Buffer.from(x.png.split(',')[1], 'base64')); } }
     if (!shot) { const n = await ev(`(window.__HV_VFX_TIMING_PROOF||[]).filter(x=>x.marker==='sweep-hit').length`); if (n >= Math.max(1, Math.ceil(NE / 2))) { const s = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, TAG ? TAG + '-mid.png' : 'ult-sweep.png'), Buffer.from(s.data, 'base64')); shot = true; } }
   }
   await send('Page.stopScreencast').catch(() => {});
