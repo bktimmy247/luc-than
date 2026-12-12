@@ -81,14 +81,17 @@ test('area.sweep: the flight starts in front of the ally line', () => {
   assert.ok(ult.area.sweep.summonMs >= 300 && ult.area.sweep.summonMs <= 500);
 });
 
-test('area.sweep burn visual = demo v3 timing: ignite 4f, hold to 14f, die down over 46f (30 fps)', () => {
-  vm.runInContext(extract('authoredSm') + ';' + extract('authoredDemoBurnAmt'), ctx);
-  const B = ctx.authoredDemoBurnAmt;
+test('area.sweep burn = demo v3 timing and demo pixels, placed by code', () => {
+  vm.runInContext(extract('authoredSm') + ';' + extract('authoredSweepBurnAmt'), ctx);
+  const B = ctx.authoredSweepBurnAmt;
   assert.equal(B(-1), 0);
   assert.ok(B(2) > 0 && B(2) < 1);
   assert.ok(B(8) > 0.99);
   assert.ok(B(40) > 0 && B(40) < B(14));
   assert.ok(B(60) < 0.01, 'gone ~2 s after the pass');
   assert.ok(src.includes('var authoredSweepBurns=[]') && src.includes('drawAuthoredSweepBurns(ctx,time);'), 'burn layer outlives the cast');
-  assert.ok(src.includes('const AUTHORED_TONGUE_LEVELS') && /for\(let i=0;i<NT;i\+\+\)/.test(src) && src.includes('NT=9'), '9 demo tongues');
+  for (const key of ['vfx-fire-tongue', 'vfx-fire-ground', 'vfx-fire-smoke', 'vfx-fire-ember'])
+    assert.ok(src.includes(key), 'pre-baked demo clip ' + key);
+  assert.ok(src.includes("globalCompositeOperation='source-over'"), 'no additive flame layer');
+  assert.ok(!src.includes('AUTHORED_TONGUE_LEVELS'), 'procedural tongue code removed');
 });
