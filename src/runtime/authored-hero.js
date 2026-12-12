@@ -583,6 +583,8 @@ if(typeof window!=='undefined')window.__HV_SWEEP_BURNS=()=>authoredSweepBurns.ma
 // Procedural per-frame demo flames (port of render_battle_v2.py tongues/ground_fire/embers) drawn ADDITIVELY on the
 // dark grade. The silhouette + tongues live in a WORLD-space offscreen buffer blitted through the CURRENT camera
 // transform, so they track camera shake/zoom and unit motion (the world-space anchoring fix). No static stamps.
+if(typeof window!=='undefined')window.__HV_BURN_DUMP=()=>{const S=authoredBurnSil.get('e-0');if(!S)return null;const tg=S.lastTg,W=S.bw,H=S.bhh,bh=S.bhSil;const fBX=S.footOx+W/2,fBY=S.footOy+(H-S.bhW*0.4);let tgor=0,tgn=0,tgmax=0,tgsum=0;if(tg){const cx=Math.round(fBX),cy=Math.round(fBY-0.55*bh),h=Math.round(0.18*bh);for(let y=cy-h;y<cy+h;y++)for(let x=cx-h;x<cx+h;x++){if(x<0||y<0||x>=W||y>=H)continue;const q=(y*W+x)*3;const r=tg[q],gg=tg[q+1],b=tg[q+2];tgn++;tgsum+=r;if(r>tgmax)tgmax=r;if(r*255>160&&gg*255>60&&b*255<120)tgor++;}}
+return {keep:S.keep.toDataURL(),anchors:S.anchors,bh:S.bhSil,k:S.k,bw:S.bw,bhh:S.bhh,footOx:S.footOx,footOy:S.footOy,topOy:S.topOy,ox0:S.ox0,oy0:S.oy0,bhW:S.bhW,f:S.lastF,amt:S.lastAmt,tgTorsoOrangePct:tgn?+(tgor/tgn*100).toFixed(2):null,tgMax:+tgmax.toFixed(3),tgMean:+(tgsum/(tgn||1)).toFixed(4)};};
 function authoredBurnSilhouette(ctx,t,time,seed){
  if(typeof document==='undefined'||typeof drawUnit!=='function')return null;
  const bhW=authoredBodyHeight(t);if(!(bhW>20))return null;
@@ -661,7 +663,7 @@ function authoredDrawDemoBurn(ctx,S,d,seed,t){
   const fl=authoredGroundFire(W,H,fx,fy-2*k,165*k,tt+seed*1.7,amt*1.7);
   const fb=authoredGroundFire(W,H,fx+6*k*Math.sin(tt*9+seed),fy-95*k,95*k,tt*1.3+seed,amt*1.25);
   const anchors=S.anchors.map(A=>[A.x,A.y,A.ph,A.hot]);
-  const T=authoredTongues(W,H,anchors,S.keepA,S.bhSil,f,amt,k);th=T.th;
+  const T=authoredTongues(W,H,anchors,S.keepA,S.bhSil,f,amt,k);th=T.th;S.lastTg=T.tg;S.lastTh=T.th;S.lastF=f;S.lastAmt=amt;
   for(let q=0;q<W*H;q++){const o=q*3;fire[o]+=fl[o]+fb[o]*.15+T.tg[o]*.35;fire[o+1]+=fl[o+1]+fb[o+1]*.15+T.tg[o+1]*.35;fire[o+2]+=fl[o+2]+fb[o+2]*.15+T.tg[o+2]*.35;}
   if(!S.tg5Cv)S.tg5Cv=authoredFireCanvas(W,H);
   const t5=new Float32Array(W*H*3);for(let i=0;i<t5.length;i++)t5[i]=T.tg[i]*.5;authoredPutRGB(S.tg5Cv,t5,W,H);tg5=S.tg5Cv;

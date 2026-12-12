@@ -229,3 +229,23 @@ function authoredNoise2(seed, sx, sy, FW, FH) {
   authoredNoiseCache.set(key, f);
   return f;
 }
+// Area (box) downsample of an RGB float buffer W2xH2 -> WxH. Used to render the demo fire at the demo's own
+// pixel scale (k=1) and bring it to the game buffer, so polygon/blur rasterization matches the demo's scale.
+function authoredDownsample3(src, W2, H2, W, H) {
+  const out = new Float32Array(W * H * 3), sx = W2 / W, sy = H2 / H;
+  for (let y = 0; y < H; y++) {
+    const y0 = y * sy, y1 = y0 + sy;
+    for (let x = 0; x < W; x++) {
+      const x0 = x * sx, x1 = x0 + sx; let r = 0, g = 0, b = 0, wsum = 0;
+      for (let yy = Math.floor(y0); yy < Math.ceil(y1) && yy < H2; yy++) {
+        const wy = Math.min(y1, yy + 1) - Math.max(y0, yy);
+        for (let xx = Math.floor(x0); xx < Math.ceil(x1) && xx < W2; xx++) {
+          const w = wy * (Math.min(x1, xx + 1) - Math.max(x0, xx)), o = (yy * W2 + xx) * 3;
+          r += src[o] * w; g += src[o + 1] * w; b += src[o + 2] * w; wsum += w;
+        }
+      }
+      const o = (y * W + x) * 3; out[o] = r / wsum; out[o + 1] = g / wsum; out[o + 2] = b / wsum;
+    }
+  }
+  return out;
+}
