@@ -82,4 +82,47 @@ alone (transparent) so density is measurable without sprite/background contamina
 
 Remaining: iPhone QA (canvas `filter: blur` on iOS Safari), burn SFX, video with audio, owner visual sign-off.
 
-STATUS: phase 2c (density/brightness gap) pushed to draft PR #514; awaiting owner review.
+Phase 2c status: superseded by 2d.
+## Phase 2d: pre-baked demo flame pixels (new method after the v4 rejection)
+
+Reviewer rejected v4 (numeric proxies misled; only ~3–5 tongues, boxy, detached, blown cores, washed floor). Method
+changed: no more tuning a blind JS renderer.
+
+- **Pre-baked the approved demo's own pixels.** `scripts/hero/build-chu-tuoc-demo-flames.py` copies the drawing
+  maths of `projects/vfx-battle-phoenix/render_battle_v3.py` (`tongues`, `ground_fire`, `smoke_col`, gold embers)
+  and renders four transparent atlases (`assets/vfx/chu-tuoc-hoa-than/`):
+  - `vfx-fire-tongue` 1280x1200, 48 frames (3 variants x 16 frames), cell 160x200, 54 KiB — heat polygons
+    120/205/255 with blur 2.2, cream centre lines on the hot tips, colour ramp red-orange rim -> gold core, gold
+    floored so thin edges never go muddy on the light floor.
+  - `vfx-fire-ground` 3840x400, 16 frames, cell 480x200, 88 KiB — demo ground-fire ellipse + hot core, edged
+    faded so no rectangular seam.
+  - `vfx-fire-smoke` 960x1200, 12 frames, cell 240x400, 88 KiB — demo brown column, edge faded.
+  - `vfx-fire-ember` 192x32, 6 frames, cell 32x32, <1 KiB — demo gold spark.
+  Total ~231 KiB, well inside the hero-doctor budget.
+- **Runtime is placement only.** `authoredPlaceDemoFlames` blits those sprites: 9 tongues from anchors sampled on
+  the hit enemy's own alpha edge (torso->head, alternate sides, per-tongue variant/phase/scale/mirror/rotation),
+  ground flare at the sprite's own feet, smoke above the head, 26 embers. **Normal source-over only — the additive
+  layer is gone** (that was the blow-out). Procedural tongue code deleted.
+- **Camera-safe anchoring.** Placement is captured in device px during the body-only silhouette pass, then mapped
+  back through the capture-time inverse transform plus the unit's own movement, so camera zoom/shake and idle bob
+  do not displace the flames.
+- Timing unchanged: ignite on the pass, hold, die down over ~2 s; later turns keep a small 3-tongue flicker.
+
+### Verdict of the vision helper (gemini-4-argon, via projects/vfx-study-20261211/_vision.mjs)
+
+Runs performed: 6 (density/shape, full frame, compare x3). Progress: tongues went from "0 on the body / 23
+floating on empty floor" (a real bug: buffer-local coords drawn through the camera transform) to "9-12 per
+character on the bodies, no boxy edges, no rectangular clipping". **Final verdict still negative**, quoted:
+
+> "RIGHT is brighter/more opaque over the character bodies ... several flame tongues are floating completely off
+> the body (especially hanging in mid-air below the bottom character's feet) ... repetitive elongated vertical
+> pill/teardrop shapes ... the ground glow is much dimmer than LEFT. Verdict: Clearly fails."
+
+So the remaining defects are (a) a residual vertical offset of the flame layer relative to the sprite (still not
+root-caused), (b) tongues read as repeated vertical pills rather than merging into a body of fire, (c) ground
+flare too dim. This phase is therefore **NOT ready for owner review as a match**; it is committed as a structural
+step (demo pixels + placement-only runtime) for the next round, which should start from the offset bug.
+
+- hero-doctor: pending in this commit (see PR body).
+
+STATUS: phase 2d committed to draft PR #514 but the look still FAILS the vision check; not for merge.
