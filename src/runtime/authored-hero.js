@@ -573,6 +573,10 @@ var authoredSweepBurns=[],authoredBurnSil=new Map();
 function authoredSm(t){t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);}
 function authoredSweepBurnAmt(d){return d<0?0:authoredSm(d/4)*(1-authoredSm((d-14)/46));}
 function authoredSweepScorchAmt(d){return d<0?0:authoredSm(d/6)*(1-authoredSm((d-20)/60));}
+// Demo v3 dark beat (measured from battle_phoenix_v3.mp4: whole-frame mean 97.9 idle -> ~32 at peak, bg darkens
+// ~0.82). Ease in at ignite, hold, ease out with the burn fade. Dark overlay on bg+units; flames drawn ADDITIVELY
+// after it; HUD/damage numbers stay above it. A sustained darkening, not a flash.
+function authoredSweepGradeAmt(d){return d<0?0:authoredSm(d/5)*(1-authoredSm((d-20)/40))*0.66;}
 function authoredSweepSmokeAmt(d){return d<2?0:authoredSm((d-2)/10)*(1-authoredSm((d-30)/40));}
 function authoredRng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
 if(typeof window!=='undefined')window.__HV_SWEEP_BURNS=()=>authoredSweepBurns.map(b=>{const S=authoredBurnSil.get(b.id)||{};return {id:b.id,age:performance.now()-b.at,sil:!!authoredBurnSil.get(b.id),anchors:(S.anchors||[]).length,k:+(S.k||0).toFixed(3),bhW:Math.round(S.bhW||0),clips:{tongue:!!(b.def?.clips||{})['vfx-fire-tongue'],ground:!!(b.def?.clips||{})['vfx-fire-ground'],smoke:!!(b.def?.clips||{})['vfx-fire-smoke'],ember:!!(b.def?.clips||{})['vfx-fire-ember']}};});
@@ -624,6 +628,13 @@ function authoredBurnSilhouette(ctx,t,time,seed){
 }
 function drawAuthoredSweepBurns(ctx,time){
  if(typeof document==='undefined')return;
+ // dark beat: strongest active burn drives a scene-wide grade (bg+units already painted); flames go on top additive
+ let grade=0;
+ for(const b of authoredSweepBurns){const d=(time-b.at)*b.speed/(1000/30);if(d>=0&&d<=62)grade=Math.max(grade,authoredSweepGradeAmt(d));}
+ if(grade>0.01&&!window.__HV_BURN_ISOLATE){
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=Math.min(.8,grade);ctx.fillStyle='#050302';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();
+ }
  for(let i=authoredSweepBurns.length-1;i>=0;i--){
   const b=authoredSweepBurns[i],t=getUnit(b.id);
   if(!t||b.battleId!==state.battleId){authoredSweepBurns.splice(i,1);continue;}

@@ -60,14 +60,13 @@ def tongue_rgba(ph, hot, f):
     # demo colour ramp (red-orange rim -> gold core), un-premultiplied: the demo multiplied by heat because it
     # ADDED onto a dimmed frame; as a sprite the heat belongs in alpha so source-over reproduces the same look.
     r = 0.55 + 0.45 * h
-    g = 0.26 + 0.58 * h ** 1.3
-    b = 0.06 + 0.20 * h ** 2.2
-    r = np.maximum(r, 0.86); g = np.maximum(g, 0.36); b = np.maximum(b, 0.10)
+    g = 0.12 + 0.62 * h * h
+    b = 0.03 + 0.15 * h ** 3
     cream_k = np.clip(c / np.maximum(h, 0.25), 0, 1) * np.clip(h * 2.2, 0, 1)
     r = r * (1 - cream_k) + 0.62 * cream_k
     g = g * (1 - cream_k) + 0.56 * cream_k
     b = b * (1 - cream_k) + 0.42 * cream_k
-    a = np.clip(np.maximum(h ** 1.25, c * 0.9) * 1.2, 0, 1)
+    a = np.clip(np.maximum(h, c * 0.9), 0, 1)
     out = np.dstack([r * 255, g * 255, b * 255, a * 255]).clip(0, 255).astype(np.uint8)
     return out
 
@@ -82,7 +81,7 @@ def build_tongue():
             atlas.paste(Image.fromarray(tongue_rgba(ph, hot, f), 'RGBA'), ((k % cols) * TONGUE_W, (k // cols) * TONGUE_H))
             k += 1
     return atlas, dict(frames=len(variants) * TONGUE_FRAMES, cols=cols, rows=rows, cellW=TONGUE_W, cellH=TONGUE_H,
-                       frameMs=60, blend='source-over', pivot=TONGUE_W // 2, foot=TONGUE_H - TONGUE_ROOT_Y,
+                       frameMs=60, blend='lighter', pivot=TONGUE_W // 2, foot=TONGUE_H - TONGUE_ROOT_Y,
                        variants=len(variants), framesPerVariant=TONGUE_FRAMES,
                        role='demo v3 flame tongue (one lick); 3 variants x 16 frames')
 
@@ -109,10 +108,10 @@ def ground_rgba(f):
         else:
             acc = np.maximum(acc, fld * 0.9)
     acc = np.clip(acc, 0, 1)
-    r = acc * 1.0
-    g = acc * 0.55 * (0.6 + 0.4 * acc)
-    b = acc * 0.12
-    a = np.clip(acc * 1.35, 0, 1)
+    r = np.ones_like(acc)
+    g = 0.55 * (0.6 + 0.4 * acc)
+    b = np.full_like(acc, 0.12)
+    a = np.clip(acc * 1.2, 0, 1)
     return np.dstack([r * 255, g * 255, b * 255, a * 255]).clip(0, 255).astype(np.uint8)
 
 
@@ -121,7 +120,7 @@ def build_ground():
     atlas = Image.new('RGBA', (cols * GW, rows * GH), (0, 0, 0, 0))
     for f in range(GFRAMES):
         atlas.paste(Image.fromarray(ground_rgba(f), 'RGBA'), ((f % cols) * GW, (f // cols) * GH))
-    return atlas, dict(frames=GFRAMES, cols=cols, rows=rows, cellW=GW, cellH=GH, frameMs=80, blend='source-over',
+    return atlas, dict(frames=GFRAMES, cols=cols, rows=rows, cellW=GW, cellH=GH, frameMs=80, blend='lighter',
                        pivot=GW // 2, foot=GH - GROUND_ROOT_Y, role='demo v3 ground fire flare at the feet')
 
 
@@ -173,7 +172,7 @@ def build_ember():
     atlas = Image.new('RGBA', (cols * EW, rows * EH), (0, 0, 0, 0))
     for f in range(EFRAMES):
         atlas.paste(Image.fromarray(ember_rgba(f), 'RGBA'), (f * EW, 0))
-    return atlas, dict(frames=EFRAMES, cols=cols, rows=rows, cellW=EW, cellH=EH, frameMs=70, blend='source-over',
+    return atlas, dict(frames=EFRAMES, cols=cols, rows=rows, cellW=EW, cellH=EH, frameMs=70, blend='lighter',
                        pivot=EW // 2, foot=EH // 2, role='demo v3 gold ember spark')
 
 
