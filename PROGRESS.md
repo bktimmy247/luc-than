@@ -93,3 +93,8 @@ rendered in a real tile.** Which screen actually shows the chapter-complete rewa
 No code was changed for this attempt; nothing was forced to fake a pass.
 
 STATUS: ALL DONE (code verified on result loot + defeat tips; gems/shards tiles UNVERIFIED in renderer)
+
+## Kim Ô solar ultimate (feat/kimo-solar-ult)
+Darken 0.81 → 22.0 vs 25.7; sun disc 112 px vs demo 111 px; merged #514 + #515; gates PASS.
+
+STATUS: Kim Ô solar — DONE (draft PR, awaiting owner review)
