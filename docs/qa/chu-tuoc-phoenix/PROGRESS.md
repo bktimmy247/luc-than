@@ -36,4 +36,21 @@ Validation:
 
 Remaining: iPhone/narrow-screen QA, a dedicated burn SFX, a video with an audio track, smoke puffs (the demo has brown smoke; not done), per-sprite alpha masking (the mask is a generic body shape, not the enemy's real alpha), and owner balance and visual review.
 
-STATUS: phase 2 items 1–6 done and pushed to draft PR #514; awaiting owner review.
+Phase 2 status: items 1–6 done.
+
+## Phase 2b: demo v3 flames (owner correction 12/12/2026: "anh duyệt lửa như demo")
+
+- Reference frames from `battle_phoenix_v3.mp4` are saved as `demo-ref-150/165/180/200.png`.
+- The flames are a straight JS port of demo `render_battle_v3.py` (`tongues()` / `burn()` / `scorch()` / `ground_fire()` / `smoke_col()` / `EMB_GOLD`), in `src/runtime/authored-hero.js`:
+  - **Silhouette:** the enemy's live sprite is drawn body-only into an offscreen canvas. From its alpha we take the edge (mask minus a 6 px erosion). In 9 bands from 8% to 65% of body height (torso to head) we place 9 anchors, offset 6 px inward, using seed 40+n. The 3 upper anchors are "hot". The "keep" mask is the silhouette dilated by 20 px and blurred (demo MaxFilter 41 + blur 10).
+  - **Tongues:** the same formulas as the demo. Each tongue has 9 points, height (.24+.08·hot)·bodyH·(.75+.3·flicker)·(.35+.65·amt), width 9+6·ph, a 3-level heat polygon (110/190/255) with blur 2.2, and cream centre lines on the hot tips only. Colour is rgb = (.55+.45h, .12+.62h², .03+.15h³)·h. Every pixel is masked by "keep". Demo pixel sizes are scaled by bodyH/330.
+  - **Ground and air:** ground scorch glow + ground fire (a low ellipse, cut just below the ground line), a brown smoke column drifting right, and 90 gold embers.
+  - **Timing (demo, 30 fps):** ignite over 4 frames at the pass hit, hold to frame 14, die down over 46 frames (~2 s total). Smoke and scorch follow the demo curves. On later turns, while the burn status stays, only the 3 hot tongues flicker at 18% strength.
+  - **One difference from the demo:** the demo got its contrast from the 82% dark beat. The game has no dimming, so the tongue colour is painted (normalised to keep the hue) with a small additive rim instead of a pure additive blend.
+- Removed: the procedural burn atlas, `vfx-phoenix-burn`. The flames are now drawn by code.
+- Proof: `flame-compare-enemy1/2/3.png` (demo frame 180 on the left | game ~20 frames after the pass on the right), `ult-burn-v3.png`, `ult-summon.png` (inside the 400 ms summon lead-in), `ult-sweep-v3.mp4` (3 enemies, no audio).
+- hero-doctor: `HERO DOCTOR PASS ... {"hero":"chu_tuoc_hoa_than","clips":10,"peakPageMiB":6.4,"cues":6}`
+
+Remaining: iPhone QA (canvas `filter: blur` support/perf on iOS Safari still needs checking; without it the tongues just render sharper), burn SFX, a video with audio, and owner visual sign-off.
+
+STATUS: phase 2b (demo-v3 flame port) pushed to draft PR #514; awaiting owner review.

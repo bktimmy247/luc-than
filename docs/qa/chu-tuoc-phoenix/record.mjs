@@ -38,6 +38,7 @@ try {
   await ev(`window.__HV_VFX_TIMING_PROOF_ENABLED=true;window.__HV_VFX_TIMING_PROOF=[];1`);
   await send('Page.startScreencast', { format: 'jpeg', quality: 88, everyNthFrame: 1 });
   await sleep(300);
+  const pageNow0 = await ev('performance.now()'), wall0 = Date.now() / 1000;
   const actor = await ev(`(__HON_VIET__.getUnits().find(u=>String(u.sourceId).includes('chu_tuoc'))||{}).id`);
   report.actor = actor;
   await ev(`void(window.__f=__HON_VIET__.qaForceAuthoredAction(${JSON.stringify(actor)},'ultimate'));1`, false);
@@ -52,6 +53,14 @@ try {
   report.burn = await ev(`JSON.stringify(__HON_VIET__.getUnits().filter(u=>u.team!=='player').map(u=>({id:u.id,statuses:(u.statuses||[]).map(s=>s.name||s.id||s.status||s)})))`);
   report.errors = await ev(`JSON.stringify(window.__vErr||[])`);
   report.frames = frames.length;
+  // Pick frames by page time (screencast timestamps are wall-clock seconds): summon = release-200ms, burn = hit+330ms.
+  const marks = JSON.parse(report.timing), toWall = t => wall0 + (t - pageNow0) / 1000;
+  const pick = (t, name) => { if (!frames.length) return; const w = toWall(t); let best = frames[0]; for (const f of frames) if (Math.abs(f.ts - w) < Math.abs(best.ts - w)) best = f; writeFileSync(join(OUT, name), Buffer.from(best.data, 'base64')); };
+  const rel = marks.find(m => m.marker === 'release'), hits = marks.filter(m => m.marker === 'sweep-hit');
+  if (rel) pick(rel.at - 200, (TAG || 'ult') + '-summon.jpg');
+  if (hits.length) pick(hits[hits.length - 1].at + 330, (TAG || 'ult') + '-burnframe.jpg');
+  if (hits.length) pick(hits[hits.length - 1].at + 1300, (TAG || 'ult') + '-linger.jpg');
+  if (hits.length) pick(hits[hits.length - 1].at + 650, (TAG || 'ult') + '-burn600.jpg');
   const lines = ['ffconcat version 1.0'];
   frames.forEach((f, i) => { const n = String(i).padStart(5, '0') + '.jpg'; writeFileSync(join(FR, n), Buffer.from(f.data, 'base64')); lines.push(`file '${n}'`, `duration ${(i + 1 < frames.length ? Math.max(.001, frames[i + 1].ts - f.ts) : .05).toFixed(4)}`); });
   if (frames.length && VIDEO) { lines.push(`file '${String(frames.length - 1).padStart(5, '0')}.jpg'`); writeFileSync(join(FR, 'list.ffconcat'), lines.join('\n') + '\n');
