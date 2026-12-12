@@ -1,0 +1,11 @@
+{
+  "enemy": 0,
+  "d": 20,
+  "frame": 165,
+  "meanAbsDiff": 0.3958,
+  "pctPixelsMeanGt10": 0.624,
+  "pctPixelsAnyGt10": 0.888,
+  "maxChannelDiff": 172,
+  "target": "meanAbsDiff < 3",
+  "pass": true
+}
