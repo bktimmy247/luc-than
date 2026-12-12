@@ -6774,10 +6774,12 @@ function drawAuthoredHero(ctx,u,time){
  // Pounce bite window: the body is the giant-tiger VFX now (drawn by drawAuthoredBiteLayer); hide the slot
  // body so the two tigers never overlap. Ghosts still fade above (drawAuthoredClones).
  if(pnHide)return;
- const pnXform=pnSX!==1||pnSY!==1;
- if(pnXform){ctx.save();ctx.translate(u.x+pnX,u.y);ctx.scale(pnSX,pnSY);ctx.translate(-(u.x+pnX),-u.y);}
- let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x+pnX,u.y-hoverY-jumpY-jerkY+pnY,scale*authoredClipFix(def,kind),mirror,{clipRight});
- if(pnXform)ctx.restore();
+ // Pounce lean/squash/stretch is a transform around the foot; the body draw call below stays byte-identical
+ // for every non-pounce hero (NYX guards that exact line).
+ const pnActive=!!pn&&(pnSX!==1||pnSY!==1||pnX!==0||pnY!==0);
+ if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
+ let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,{clipRight});
+ if(pnActive)ctx.restore();
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(time*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
@@ -7369,7 +7371,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   let lungeOrigin=null,homeSlot=null;
   // Pounce (Bạch Hổ ultimate, owner 12/12/2026): opt-in natural lunge-and-bite. Declared only by her hero.json.
   const pounceSpec=(lungeSpec&&lungeSpec.mode==='pounce'&&lungeTarget)?lungeSpec:null;
-  let pounceArmed=false,pounceReturn=null;
+  let pounceReturn=null;
   const duration=Math.max(spec.recovery,spec.vfxEnd||0,...spec.hits);
   const originalVfxMs=Math.max(1,(Number(spec.vfxEnd||duration)-spec.release)/(Number(def.battle.tempo?.[kind])||1));
   // Owner 03/12/2026: one blow = dash + clip + step back inside ONE attack cadence. When the lunge declares
@@ -7401,16 +7403,22 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    // turn, a cancelled action) she is still standing on the enemy. Walk home first so the X before the strike
    // equals the X after it.
    const home=actor.homeAnchor;
-   if((lungeSpec?.returnEarly||pounceSpec)&&home&&Number.isFinite(home.x)&&(Math.abs(actor.x-home.x)>3||Math.abs(actor.y-home.y)>3)){
+   if(lungeSpec?.returnEarly&&home&&Number.isFinite(home.x)&&(Math.abs(actor.x-home.x)>3||Math.abs(actor.y-home.y)>3)){
+    if(!await tweenUnit(actor,home.x,home.y,120,battleId))return;
+    if(!current())return;
+   }
+   // Pounce also starts from its own square (opt-in; the returnEarly line above is left byte-identical for NYX).
+   if(pounceSpec&&home&&Number.isFinite(home.x)&&(Math.abs(actor.x-home.x)>3||Math.abs(actor.y-home.y)>3)){
     if(!await tweenUnit(actor,home.x,home.y,120,battleId))return;
     if(!current())return;
    }
    const anchor=authoredMeleeAnchor(actor,lungeTarget,lungeSpec);
-   lungeOrigin={x:actor.x,y:actor.y};homeSlot=lungeOrigin;abortHome=(lungeSpec?.returnEarly||pounceSpec)?homeSlot:null;
+   lungeOrigin={x:actor.x,y:actor.y};homeSlot=lungeOrigin;abortHome=lungeSpec?.returnEarly?homeSlot:null;
    if(pounceSpec){
+    abortHome=homeSlot;
     // The clip starts NOW: its crouch frames ARE the anticipation. The dash is clocked to land exactly on
     // release, and hero.json puts the hit marker on the bite VFX's jaws frame (release + biteAnchor.frame×frameMs).
-    armMotion();pounceArmed=true;
+    armMotion();
     const mo=authoredMotions.get(actor.id);
     const dashA=Math.max(120,Number(pounceSpec.dashMs)||360);
     const forward=anchor.x>=actor.x?1:-1;
@@ -7438,7 +7446,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
    }
   }
-  if(!clipLeads&&!pounceArmed)armMotion();
+  if(!clipLeads)armMotion();
   const title=(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
   // Ultimate name banner (see drawAuthoredBanner): stacks the skill name over the battlefield like the reference
