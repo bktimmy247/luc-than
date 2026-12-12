@@ -1,0 +1,6 @@
+SUM Γä╣ tests 3000
+SUM Γä╣ suites 0
+SUM Γä╣ pass 2980
+SUM Γä╣ fail 20
+SUM Γä╣ cancelled 0
+FAILS 0

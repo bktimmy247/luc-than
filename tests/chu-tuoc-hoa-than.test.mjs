@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
+import {AUTHORED_EFFECTS} from '../src/domain/combat/authored-effects-registry.mjs';
 import {SPLUS_EXTRA_BY_ID, resolveSplusExtraId} from '../src/domain/hero/splus-extras.mjs';
 const H=(key,team=1,slot=0,extra={})=>({id:`${team}:${key}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e6,maxHp:1e6,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,statuses:[],...extra});
 const make=units=>{const e=createSplusCombat({units,rng:()=>.5});e.start();return e;};
@@ -47,4 +48,24 @@ test("Chu Tước Hỏa Thần effect: passive #1 roundStart energy",()=>{
   const e=make0(U({}));
   e.beginRound(2);
   assert.ok(e.events.some(x=>x.type==='energy'&&x.reason==='authored-fx'&&x.targetId==='1:chu_tuoc_hoa_than'),'energy to 1:chu_tuoc_hoa_than');
+});
+
+// ---- phoenix sweep ultimate (owner 12/12/2026): burn 8% ATK per turn for 2 turns on every enemy ----
+test("Chu Tước Hoả Thần ultimate: burn 8% ATK x 2 turns on every enemy, armorDown kept",()=>{
+  const e=make0(U({}));
+  e.act('1:chu_tuoc_hoa_than','ultimate','2:a');
+  for(const id of ['2:a','2:b']){
+    assert.ok(e.hasStatus(id,'burn'),'burn on '+id);
+    assert.ok(e.hasStatus(id,'armorDown'),'armorDown on '+id);
+    const st=e.unit(id).statuses.find(s=>s.name==='burn'||s.id==='burn'||s.status==='burn');
+    if(st&&st.turns!=null)assert.equal(st.turns,2);
+  }
+  const reg=AUTHORED_EFFECTS.chu_tuoc_hoa_than.ultimate.effects.find(f=>f.status==='burn');
+  assert.deepEqual({pct:reg.pctAtk,turns:reg.turns},{pct:0.08,turns:2});
+});
+
+test("Chu Tước Hoả Thần ultimate: basic does not burn",()=>{
+  const e=make0(U({}));
+  e.act('1:chu_tuoc_hoa_than','basic','2:a');
+  assert.ok(!e.hasStatus('2:a','burn'));
 });

@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Tuyệt Kỹ Chu",
       "cost": 60,
-      "desc": "Hỏa thần bay vút lên, hóa thân thành chim chu tước lửa khổng lồ; giảm giáp 15% cho mục tiêu trong 2 lượt.",
+      "desc": "Hỏa thần triệu hồi chim chu tước lửa bay quét ngang toàn bộ đội hình địch, gây sát thương lần lượt từng địch khi bay qua; thiêu đốt 8% công mỗi lượt trong 2 lượt và giảm giáp 15% trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
@@ -119,10 +119,18 @@
           }
         ],
         "area": {
-          "vfx": "vfx-ultimate",
+          "vfx": "vfx-phoenix-fly",
           "anchor": "body",
-          "scale": 1.6,
-          "shake": 7
+          "shake": 2,
+          "sweep": {
+            "trail": "vfx-phoenix-trail",
+            "impact": "vfx-phoenix-impact",
+            "flyMs": 1070,
+            "scale": 1.25,
+            "tintMs": 100,
+            "summonMs": 400,
+            "staggerMs": 60
+          }
         }
       }
     },
