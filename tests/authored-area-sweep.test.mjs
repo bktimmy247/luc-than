@@ -91,5 +91,5 @@ test('area.sweep burn visual: fades in, holds ~1.5-2 s after the pass, then fade
   assert.equal(A(1000), 1);
   assert.ok(A(life + fade / 2) > 0 && A(life + fade / 2) < 1);
   assert.equal(A(life + fade + 1), 0);
-  assert.ok(src.includes('var authoredSweepBurns=[]') && src.includes(' drawAuthoredSweepBurns(ctx,time);'), 'burn layer outlives the cast');
+  assert.ok(src.includes('var authoredSweepBurns=[]') && src.includes('drawAuthoredSweepBurns(ctx,time);'), 'burn layer outlives the cast');
 });

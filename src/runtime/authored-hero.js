@@ -830,7 +830,7 @@ function authoredShieldShownAtIdleSlot(u){
 // keeping a second, drifting copy of the idle-slot decision.
 if(typeof window!=='undefined')window.authoredShieldShownAtIdleSlot=authoredShieldShownAtIdleSlot;
 function drawAuthoredHeroVfx(ctx,time){
- drawAuthoredSweepBurns(ctx,time);
+ if(typeof drawAuthoredSweepBurns==='function')drawAuthoredSweepBurns(ctx,time);
  // Render the actual live shield layer, not a cast timer: absorption, expiry,
  // removal and death therefore remove the visual at the same time as protection.
  for(const u of (typeof units==='undefined'?[]:units)){
