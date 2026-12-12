@@ -117,9 +117,9 @@
    "role": "demo v3 flame tongue (one lick); 3 variants x 16 frames",
    "atlasWidth": 1280,
    "atlasHeight": 1200,
-   "file": "vfx-fire-tongue-c256e383.webp",
-   "sha256": "c256e383a64b98bc707d3230ccdf140caea7558dbfbb159112273f0801ccb17f",
-   "bytes": 56142,
+   "file": "vfx-fire-tongue-9cc32e1c.webp",
+   "sha256": "9cc32e1c4645ba08898a5a4e82ea8abc45a9debb90639411a033e9d944109aa1",
+   "bytes": 48252,
    "source": "pre-baked from the approved demo (projects/vfx-battle-phoenix/render_battle_v3.py), own work"
   },
   "vfx-fire-ground": {

@@ -575,13 +575,16 @@ function authoredSweepBurnAmt(d){return d<0?0:authoredSm(d/4)*(1-authoredSm((d-1
 function authoredSweepScorchAmt(d){return d<0?0:authoredSm(d/6)*(1-authoredSm((d-20)/60));}
 function authoredSweepSmokeAmt(d){return d<2?0:authoredSm((d-2)/10)*(1-authoredSm((d-30)/40));}
 function authoredRng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
-if(typeof window!=='undefined')window.__HV_SWEEP_BURNS=()=>authoredSweepBurns.map(b=>({id:b.id,age:performance.now()-b.at,sil:!!authoredBurnSil.get(b.id),anchors:(authoredBurnSil.get(b.id)||{}).anchors?.length||0,
- footX:Math.round((authoredBurnSil.get(b.id)||{}).footX||0),footY:Math.round((authoredBurnSil.get(b.id)||{}).footY||0),bh:Math.round((authoredBurnSil.get(b.id)||{}).bh||0),
- key:(b.key||''),clips:{tongue:!!(b.def?.clips||{})['vfx-fire-tongue'],ground:!!(b.def?.clips||{})['vfx-fire-ground'],smoke:!!(b.def?.clips||{})['vfx-fire-smoke'],ember:!!(b.def?.clips||{})['vfx-fire-ember']}}));
+if(typeof window!=='undefined')window.__HV_SWEEP_BURNS=()=>authoredSweepBurns.map(b=>{const S=authoredBurnSil.get(b.id)||{};return {id:b.id,age:performance.now()-b.at,sil:!!authoredBurnSil.get(b.id),anchors:(S.anchors||[]).length,k:+(S.k||0).toFixed(3),bhW:Math.round(S.bhW||0),clips:{tongue:!!(b.def?.clips||{})['vfx-fire-tongue'],ground:!!(b.def?.clips||{})['vfx-fire-ground'],smoke:!!(b.def?.clips||{})['vfx-fire-smoke'],ember:!!(b.def?.clips||{})['vfx-fire-ember']}};});
 // Silhouette of the unit as painted right now (body-only pass of drawUnit into an offscreen canvas, device px).
+// Anchors/feet are converted to WORLD-space offsets from the unit's (x,y) so that, at draw time, they are placed
+// through the CURRENT camera transform - this keeps the flames glued to the sprite through camera shake/zoom and
+// the unit's own movement (the earlier device-px + capture-inverse approach drifted during the ultimate shake).
 function authoredBurnSilhouette(ctx,t,time,seed){
  if(typeof document==='undefined'||typeof drawUnit!=='function')return null;
- const cv=ctx.canvas,W=cv.width,H=cv.height,M=ctx.getTransform(),sx=M.a*t.x+M.c*t.y+M.e,sy=M.b*t.x+M.d*t.y+M.f;
+ const cv=ctx.canvas,W=cv.width,H=cv.height,M=ctx.getTransform(),inv=M.inverse();
+ const sx=M.a*t.x+M.c*t.y+M.e,sy=M.b*t.x+M.d*t.y+M.f;
+ const mscale=(Math.abs(M.a)+Math.abs(M.d))/2||1;
  const bh0=authoredBodyHeight(t)*Math.abs(M.a);
  const rx0=Math.max(0,Math.floor(sx-bh0*1.3)),ry0=Math.max(0,Math.floor(sy-bh0*1.9)),rx1=Math.min(W,Math.ceil(sx+bh0*1.3)),ry1=Math.min(H,Math.ceil(sy+bh0*.35));
  const rw=rx1-rx0,rh=ry1-ry0;if(rw<12||rh<12)return null;
@@ -589,32 +592,35 @@ function authoredBurnSilhouette(ctx,t,time,seed){
  o.setTransform(M.a,M.b,M.c,M.d,M.e-rx0,M.f-ry0);
  const prev=authoredBodyOnlyPass;authoredBodyOnlyPass=true;try{drawUnit(o,t,time);}catch(_){}finally{authoredBodyOnlyPass=prev;}
  const px=o.getImageData(0,0,rw,rh).data,m=new Uint8Array(rw*rh);let top=rh,bot=-1,sxsum=0,cnt=0;
- for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const a=px[(y*rw+x)*4+3];if(a>127){m[y*rw+x]=1;if(y<top)top=y;if(y>bot)bot=y;sxsum+=x;cnt++;}}
+ for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const a=px[(y*rw+x)*4+3];if(a>150){m[y*rw+x]=1;if(y<top)top=y;if(y>bot)bot=y;sxsum+=x;cnt++;}}
  if(cnt<50)return null;
  const bh=bot-top,k=Math.max(.25,bh/330),cxm=sxsum/cnt;
- // edge = mask minus erosion; 9 roots spread along the torso->head band, alternating side and bin order
+ const toWorld=(dx,dy)=>{const q=inv.transformPoint(new DOMPoint(dx,dy));return [q.x-t.x,q.y-t.y];};
  const r=Math.max(2,Math.round(6*k)),tmp=new Uint8Array(rw*rh),er=new Uint8Array(rw*rh);
  for(let y=0;y<rh;y++){let run=0;for(let x=0;x<rw;x++){run=m[y*rw+x]?run+1:0;tmp[y*rw+x]=run;}}
  for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){const xr=x+r;tmp[y*rw+x]=(x-r>=0&&xr<rw&&tmp[y*rw+xr]>=2*r+1)?1:0;}
  for(let x=0;x<rw;x++){let run=0;const col=[];for(let y=0;y<rh;y++){run=tmp[y*rw+x]?run+1:0;col.push(run);}for(let y=0;y<rh;y++){const yr=y+r;er[y*rw+x]=(y-r>=0&&yr<rh&&col[yr]>=2*r+1)?1:0;}}
  const ex=[],ey=[];
- for(let y=Math.round(top+.06*bh);y<top+.68*bh;y++)for(let x=0;x<rw;x++)if(m[y*rw+x]&&!er[y*rw+x]){ex.push(x);ey.push(y);}
+ for(let y=Math.round(top+.12*bh);y<top+.66*bh;y++)for(let x=0;x<rw;x++)if(m[y*rw+x]&&!er[y*rw+x]){ex.push(x);ey.push(y);}
  const rand=authoredRng(40+seed),anchors=[],NT=9;
  for(let i=0;i<NT;i++){
-  const y0=top+(.06+.62*i/NT)*bh,y1=top+(.06+.62*(i+1)/NT)*bh,idx=[];
+  const y0=top+(.12+.54*i/NT)*bh,y1=top+(.12+.54*(i+1)/NT)*bh,idx=[];
   for(let j=0;j<ey.length;j++)if(ey[j]>=y0&&ey[j]<y1)idx.push(j);
-  // alternate left/right so tongues wrap both edges, and keep the pick off the exact same column every time
   const side=i%2?-1:1;
   let pool=idx.filter(j=>((ex[j]<cxm?-1:1)===side));
   if(pool.length<2)pool=idx;
   let j;
   if(pool.length){j=pool[Math.floor(rand()*pool.length)];}
   else{const ym=(y0+y1)/2;let bd=1e9;j=0;for(let q=0;q<ey.length;q++){const dd=Math.abs(ey[q]-ym);if(dd<bd){bd=dd;j=q;}}}
-  anchors.push({x:ex[j]+(ex[j]<cxm?4:-4)*k,y:ey[j]+4*k,v:i%3,seed:rand(),hot:i<3?1:0});
+  const ax=ex[j]+(ex[j]<cxm?4:-4)*k,ay=ey[j]+4*k;
+  const [ox,oy]=toWorld(rx0+ax,ry0+ay);
+  anchors.push({ox,oy,v:i%3,seed:rand(),hot:i<3?1:0});
  }
- // the sprite's own feet (bottom of its alpha) - t.y is the logical slot and can sit below the art
  let bx=0,bn=0;for(let x=0;x<rw;x++)if(m[bot*rw+x]){bx+=x;bn++;}
- return {anchors,k,bh,rx0,ry0,rw,rh,top:top+ry0,footX:rx0+(bn?bx/bn:rw/2),footY:ry0+bot,unitX:t.x,unitY:t.y,mi:M.inverse(),mscale:(Math.abs(M.a)+Math.abs(M.d))/2||1,capX:t.x,capY:t.y};
+ const [fox,foy]=toWorld(rx0+(bn?bx/bn:rw/2),ry0+bot);
+ const [,topOy]=toWorld(rx0+cxm,ry0+top);
+ const bhW=bh/mscale;
+ return {anchors,k:bhW/330,bhW,footOx:fox,footOy:foy,topOy,unitX:t.x,unitY:t.y};
 }
 function drawAuthoredSweepBurns(ctx,time){
  if(typeof document==='undefined')return;
@@ -635,37 +641,31 @@ function drawAuthoredSweepBurns(ctx,time){
   if(!S||Math.abs(S.unitX-u.x)>2||Math.abs(S.unitY-u.y)>2){S=authoredBurnSilhouette(ctx,u,time,7);if(!S)continue;authoredBurnSil.set(u.id,S);}
   const f=(time/60)%16;
   for(let i=0;i<3;i++){const A=S.anchors[i];if(!A)continue;
-   authoredSprite(ctx,def,'vfx-fire-tongue',Math.floor(f+i*4)%16,A.x,A.y,S.k*(.72+.06*i),false,{alpha:.5+.16*Math.sin(time/170+i)});}
+   authoredSprite(ctx,def,'vfx-fire-tongue',Math.floor(f+i*4)%16,u.x+A.ox,u.y+A.oy,S.k*(.72+.06*i),false,{alpha:.5+.16*Math.sin(time/170+i)});}
  }
 }
-// Place the pre-baked demo sprites: tongues on the outline, ground flare at the feet, smoke above the head, embers.
-// Everything is measured in DEVICE pixels (from the silhouette pass), so it is mapped back through the inverse of
-// the current camera transform before drawing - otherwise camera zoom/shake would displace the flames.
+// Place the pre-baked demo sprites in WORLD space (current camera transform): tongues on the outline, ground flare
+// at the feet, smoke above the head, embers. Normal source-over only - no additive blow-out on the light floor.
 function authoredPlaceDemoFlames(ctx,b,S,d,t){
  const def=b.def,seed=b.seed;
- const M=ctx.getTransform(),sx=M.a||1,sy=M.d||1,s=(Math.abs(sx)+Math.abs(sy))/2||1;
- const dx=t.x-(S.capX??S.unitX),dy=t.y-(S.capY??S.unitY)-S.bh*0.10;
- const toUser=(x,y)=>{const q=(S.mi||M.inverse()).transformPoint(new DOMPoint(x,y));return [q.x+dx,q.y+dy];};
  const amt=authoredSweepBurnAmt(d),sc=authoredSweepScorchAmt(d),sa=authoredSweepSmokeAmt(d);
  const has=k=>!!def.clips[k];
- const fx=S.footX,fy=S.footY,k=S.k/(S.mscale||s);                       // k: device px -> user units
- const [ufx,ufy]=toUser(fx,fy);
+ const fx=t.x+S.footOx,fy=t.y+S.footOy,k=S.k,bhW=S.bhW;
  ctx.save();ctx.globalCompositeOperation='source-over';
  if(sa>0&&has('vfx-fire-smoke')){
-  const f=Math.floor(d/1.8)%12,[tx,ty]=toUser(fx+(4+.45*d)*k*s,S.top+4*S.k);
-  authoredSprite(ctx,def,'vfx-fire-smoke',f,tx,ty,k*.62,false,{alpha:Math.min(.34,sa*.3)});
+  const f=Math.floor(d/1.8)%12;
+  authoredSprite(ctx,def,'vfx-fire-smoke',f,fx+(2+.3*d)*k,t.y+S.topOy,k*.62,false,{alpha:Math.min(.32,sa*.28)});
  }
  if(sc>0&&has('vfx-fire-ground')){
   const f=Math.floor(d/1.9)%16;
-  authoredSprite(ctx,def,'vfx-fire-ground',f,ufx,ufy+1,Math.max(.24,k*.78),false,{alpha:Math.min(.85,sc*.7)});
+  authoredSprite(ctx,def,'vfx-fire-ground',f,fx,fy,Math.max(.24,k*.85),false,{alpha:Math.min(.9,sc*.8)});
  }
  if(amt>0&&has('vfx-fire-tongue')){
   for(const A of S.anchors){
    const r=authoredRng(Math.floor(A.seed*1e6)+seed*31)();
    const f=(Math.floor(d/1.7+A.seed*16)+A.v*16)%48;
-   const [tx,ty]=toUser(A.x+S.rx0,A.y+S.ry0);
-   const sc2=k*(1.15+.55*r)*(1+.07*A.hot);
-   authoredSprite(ctx,def,'vfx-fire-tongue',f,tx,ty,sc2,(A.seed*7)%1<.35,{alpha:Math.min(.97,amt*(.85+.15*r)),rotate:((A.seed*13)%1-.5)*.22});
+   const sc2=k*(.95+.4*r)*(1+.06*A.hot);
+   authoredSprite(ctx,def,'vfx-fire-tongue',f,t.x+A.ox,t.y+A.oy,sc2,(A.seed*7)%1<.35,{alpha:Math.min(.97,amt*(.85+.15*r)),rotate:((A.seed*13)%1-.5)*.22});
   }
  }
  if(has('vfx-fire-ember')){
@@ -675,8 +675,8 @@ function authoredPlaceDemoFlames(ctx,b,S,d,t){
    for(let i=0;i<26;i++){
     const p0=rnd(),p1=rnd(),p2=rnd(),p3=rnd(),p4=rnd(),p5=rnd();
     const life=(tt*(.25+.3*p2)+p3)%1;
-    const [tx,ty]=toUser(fx-110*S.k+220*S.k*p0+12*S.k*Math.sin(tt*2+p4*6),fy-300*S.k*((p1+life)%1)-60*S.k*life);
-    authoredSprite(ctx,def,'vfx-fire-ember',Math.floor((d/2+i*3)%6),tx,ty,k*(1.2+.8*p5),false,{alpha:Math.min(.9,ea*Math.sin(Math.PI*life)*(.4+.6*p5)*1.6)});
+    const ex=fx-bhW*.36+bhW*.72*p0+bhW*.04*Math.sin(tt*2+p4*6),ey=fy-bhW*((p1+life)%1)-bhW*.2*life;
+    authoredSprite(ctx,def,'vfx-fire-ember',Math.floor((d/2+i*3)%6),ex,ey,k*(1.2+.8*p5),false,{alpha:Math.min(.9,ea*Math.sin(Math.PI*life)*(.4+.6*p5)*1.6)});
    }
   }
  }

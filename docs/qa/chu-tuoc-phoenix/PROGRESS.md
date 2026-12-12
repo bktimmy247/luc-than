@@ -125,4 +125,20 @@ step (demo pixels + placement-only runtime) for the next round, which should sta
 
 - hero-doctor: pending in this commit (see PR body).
 
-STATUS: phase 2d committed to draft PR #514 but the look still FAILS the vision check; not for merge.
+### Phase 2e (resume): world-space anchoring + 2 vision iterations — STILL FAILS
+
+- Fixed the real placement bug: anchors/feet are now stored as WORLD-space offsets from the unit and drawn through
+  the CURRENT camera transform each frame, so camera shake/zoom and unit movement no longer displace the flames
+  (the old device-px + capture-inverse approach drifted during the ultimate shake). Alpha threshold raised to 150.
+- Iteration 2: shorter/wider tongue bake (hgt .20+.06hot, wid 13+8ph, hotter core 135/220/255), head band pulled
+  down (.12-.66) so nothing floats above the sprite, tongue scale reduced to .95+.4r.
+- Vision helper (gemini-4-argon) run on flame-compare-enemy2/3.png and the full frame after each iteration.
+  **Final verdict, verbatim (short):** "RIGHT is dimmer/flatter ... opaque, flat yellow-orange sprites that lack
+  luminance against the bright floor ... Repetitive pill/teardrop shapes ... flames sit flatly on top of the render
+  in a grid-like cluster rather than wrapping around the character's contours ... Verdict: Clearly fails."
+- Root tension: the approved demo reads as bright fire because it is ADDITIVE glow on a DARKENED frame; the game
+  floor is light and the brief forbids additive blow-out, so source-over demo pixels read as flat decals. Matching
+  the demo likely needs a local darkening/contrast beat under the burning enemy (as the demo's dark_amt does) plus
+  a controlled additive core — a design decision for the owner, not something to keep blind-tuning.
+
+STATUS: phase 2e pushed to draft PR #514; vision check STILL FAILS (flat/pill sprites on light floor). NOT for merge; needs owner decision on local darkening + additive core.

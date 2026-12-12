@@ -42,9 +42,9 @@ def tongue_rgba(ph, hot, f):
     ax, ay = TONGUE_W / 2.0, float(TONGUE_ROOT_Y)
     jit = np.random.default_rng(int(f) * 131 + int(ph * 997)).random() - 0.5
     fl1 = math.sin(f * 0.9 + ph * 20) * 0.5 + math.sin(f * 1.7 + ph * 9) * 0.3 + jit * 0.6
-    hgt = (0.30 + 0.09 * hot) * BH_REF * (0.75 + 0.3 * fl1)      # amt applied at runtime via globalAlpha
-    wid = 10 + 6.5 * ph
-    for lvl, sc_w, sc_h, val in [(0, 1.0, 1.0, 120), (1, 0.66, 0.82, 205), (2, 0.44, 0.6, 255)]:
+    hgt = (0.20 + 0.06 * hot) * BH_REF * (0.75 + 0.3 * fl1)      # amt applied at runtime via globalAlpha
+    wid = 13 + 8 * ph
+    for lvl, sc_w, sc_h, val in [(0, 1.0, 1.0, 135), (1, 0.7, 0.84, 220), (2, 0.5, 0.62, 255)]:
         L_, R_ = [], []
         for i in range(9):
             u = i / 8
@@ -60,7 +60,7 @@ def tongue_rgba(ph, hot, f):
     # demo colour ramp (red-orange rim -> gold core), un-premultiplied: the demo multiplied by heat because it
     # ADDED onto a dimmed frame; as a sprite the heat belongs in alpha so source-over reproduces the same look.
     r = 0.55 + 0.45 * h
-    g = 0.20 + 0.60 * h ** 1.4
+    g = 0.26 + 0.58 * h ** 1.3
     b = 0.06 + 0.20 * h ** 2.2
     r = np.maximum(r, 0.86); g = np.maximum(g, 0.36); b = np.maximum(b, 0.10)
     cream_k = np.clip(c / np.maximum(h, 0.25), 0, 1) * np.clip(h * 2.2, 0, 1)
