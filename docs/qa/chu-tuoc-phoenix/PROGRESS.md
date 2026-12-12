@@ -159,4 +159,25 @@ step (demo pixels + placement-only runtime) for the next round, which should sta
   the demo redraws tongues procedurally each frame with additive glow. Matching it likely needs per-frame procedural
   tongues (as the demo) rather than static stamps, or owner sign-off on the current look.
 
-STATUS: phase 2f pushed to draft PR #514; dark beat + additive restored and numerically on-spec (mean 31 vs 32, glare 0.26%), but vision STILL FAILS on tongue shape/attachment. NOT for merge.
+### Phase 3g: COMBINE the two halves — procedural per-frame tongues + the dark grade + additive
+
+- Restored the phase-3 PROCEDURAL renderer (port of render_battle_v2.py tongues/ground_fire/embers): per-frame polygon
+  tongues sampled from the enemy alpha edge torso->head, seeded per-frame flicker, orange-red rim / gold core / cream
+  tip gradient, keep-mask (dilate+feather) clipping to the body. Deleted the static stamp-atlas placement path
+  (authoredPlaceDemoFlames) and removed the 4 vfx-fire-* atlases from hero.json/provenance (clips 14 -> 10).
+- Kept THIS round's context: the measured dark grade (authoredSweepGradeAmt) + ADDITIVE compositing ('lighter') for
+  tongues/ground/embers, smoke normal — exactly the demo layer split. Tongues now output one additive layer blitted
+  through the CURRENT camera transform in world space (the world-space anchoring fix is preserved).
+- Parameter parity: 7 contour licks (demo shows ~5-6), hgt (.19+.06hot)*bhW, wid (8+5ph)*k, 3 levels
+  [1,1,110]/[.6,.8,190]/[.3,.55,255], blur 2.2k heat / 1.2k cream, ground scorch+fire glows at the feet, 60 rising embers.
+- In-game burn mean 30.7 (demo ~32), highlight 0.15% (<=11% budget).
+- Vision gate (stricter: full-frame + 2x zoom, single-enemy to avoid the stacked-column crop contamination):
+  * single-enemy zoom, verbatim (short): "Roughly matches (all core elements - body flames, rising embers, dark smoke
+    column, and ground glow - are present and functioning, though the flame sprites on the right feel a bit more
+    uniform/repetitive)." Tongue count now ~6-7 vs demo ~5-6; ground flare present.
+  * full-frame: ground fire YES at each feet, 3 burning enemies; tongues read small at full scale and the stacked
+    column overlaps neighbours' heads; smoke reads as dark vertical smudges.
+- Remaining gap to a clean "match": tongues still read slightly uniform/stamped vs the demo's organic lick, and a faint
+  white hotspot where cores overlap. Big improvement over the stamp round ("Clearly fails" -> "Roughly matches").
+
+STATUS: phase 3g pushed to draft PR #514; procedural+grade+additive combined, vision "Roughly matches" (single-enemy), not a clean match. NOT for merge; owner visual sign-off pending.

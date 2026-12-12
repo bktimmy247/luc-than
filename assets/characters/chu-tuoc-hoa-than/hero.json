@@ -129,11 +129,7 @@
             "scale": 1.25,
             "tintMs": 100,
             "summonMs": 400,
-            "staggerMs": 60,
-            "burnTongue": "vfx-fire-tongue",
-            "burnGround": "vfx-fire-ground",
-            "burnSmoke": "vfx-fire-smoke",
-            "burnEmber": "vfx-fire-ember"
+            "staggerMs": 60
           }
         }
       }

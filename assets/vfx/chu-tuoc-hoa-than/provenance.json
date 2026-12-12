@@ -1,261 +1,187 @@
 {
- "source": {
-  "vfx": "basic: owner-supplied green-screen clip vfxatk.mp4; ultimate (phoenix sweep): our own AI-generated phoenix art in the owner style + procedural trail/burn/impact, built by scripts/hero/build-chu-tuoc-phoenix-vfx.py",
-  "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
- },
- "clips": {
-  "vfx-basic": {
-   "file": "vfx-basic-7b6af990.webp",
-   "frames": 16,
-   "cols": 8,
-   "rows": 2,
-   "cellW": 300,
-   "cellH": 169,
-   "atlasWidth": 2400,
-   "atlasHeight": 338,
-   "frameMs": 60,
-   "blend": "source-over",
-   "pivot": 150,
-   "foot": 84,
-   "sourceClip": "vfxatk.mp4",
-   "sourceFrames": [
-    0,
-    6,
-    13,
-    19,
-    25,
-    32,
-    38,
-    44,
-    51,
-    57,
-    63,
-    70,
-    76,
-    82,
-    89,
-    95
-   ],
-   "sourceFrameCount": 96,
-   "sourceRect": [
-    0,
-    0,
-    1280,
-    720
-   ],
-   "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
-   "role": "basic VFX (owner clip vfxatk)",
-   "sha256": "7b6af990a6a209d26eff78f01ca55665b03b650a0f9ca820d7beb201d3daf9cd",
-   "bytes": 273496
+  "source": {
+    "vfx": "basic: owner-supplied green-screen clip vfxatk.mp4; ultimate (phoenix sweep): our own AI-generated phoenix art in the owner style + procedural trail/burn/impact, built by scripts/hero/build-chu-tuoc-phoenix-vfx.py",
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
   },
-  "vfx-phoenix-fly": {
-   "file": "vfx-phoenix-fly-b12f3b2f.webp",
-   "frames": 3,
-   "cols": 3,
-   "rows": 1,
-   "cellW": 560,
-   "cellH": 347,
-   "atlasWidth": 1680,
-   "atlasHeight": 347,
-   "frameMs": 85,
-   "blend": "source-over",
-   "pivot": 280,
-   "foot": 173,
-   "role": "phoenix body, 3-pose flap (up/key/down), flown by area.sweep",
-   "sha256": "b12f3b2f1140148a0b2520b1c5ba869f2f7c5b4f984c11fdc783a1ba6739bc65",
-   "bytes": 126504,
-   "source": "own AI-generated art (Gemini nano-banana-3, owner-approved 12/12/2026) in the owner Chu Tuoc sprite style"
+  "clips": {
+    "vfx-basic": {
+      "file": "vfx-basic-7b6af990.webp",
+      "frames": 16,
+      "cols": 8,
+      "rows": 2,
+      "cellW": 300,
+      "cellH": 169,
+      "atlasWidth": 2400,
+      "atlasHeight": 338,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 150,
+      "foot": 84,
+      "sourceClip": "vfxatk.mp4",
+      "sourceFrames": [
+        0,
+        6,
+        13,
+        19,
+        25,
+        32,
+        38,
+        44,
+        51,
+        57,
+        63,
+        70,
+        76,
+        82,
+        89,
+        95
+      ],
+      "sourceFrameCount": 96,
+      "sourceRect": [
+        0,
+        0,
+        1280,
+        720
+      ],
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "role": "basic VFX (owner clip vfxatk)",
+      "sha256": "7b6af990a6a209d26eff78f01ca55665b03b650a0f9ca820d7beb201d3daf9cd",
+      "bytes": 273496
+    },
+    "vfx-phoenix-fly": {
+      "file": "vfx-phoenix-fly-b12f3b2f.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 560,
+      "cellH": 347,
+      "atlasWidth": 1680,
+      "atlasHeight": 347,
+      "frameMs": 85,
+      "blend": "source-over",
+      "pivot": 280,
+      "foot": 173,
+      "role": "phoenix body, 3-pose flap (up/key/down), flown by area.sweep",
+      "sha256": "b12f3b2f1140148a0b2520b1c5ba869f2f7c5b4f984c11fdc783a1ba6739bc65",
+      "bytes": 126504,
+      "source": "own AI-generated art (Gemini nano-banana-3, owner-approved 12/12/2026) in the owner Chu Tuoc sprite style"
+    },
+    "vfx-phoenix-trail": {
+      "file": "vfx-phoenix-trail-de435a2a.webp",
+      "frames": 8,
+      "cols": 4,
+      "rows": 2,
+      "cellW": 480,
+      "cellH": 120,
+      "atlasWidth": 1920,
+      "atlasHeight": 240,
+      "frameMs": 60,
+      "blend": "lighter",
+      "pivot": 450,
+      "foot": 60,
+      "role": "flame ribbon behind the phoenix",
+      "sha256": "de435a2aceba0b9b3363efb09a4f4613a6afe2cceb85eec0054ef3eff9bec8e7",
+      "bytes": 40752,
+      "source": "procedural (scripts/hero/build-chu-tuoc-phoenix-vfx.py), own work"
+    },
+    "vfx-phoenix-impact": {
+      "file": "vfx-phoenix-impact-8b8dbfb2.webp",
+      "frames": 3,
+      "cols": 3,
+      "rows": 1,
+      "cellW": 200,
+      "cellH": 200,
+      "atlasWidth": 600,
+      "atlasHeight": 200,
+      "frameMs": 55,
+      "blend": "lighter",
+      "pivot": 100,
+      "foot": 100,
+      "role": "cream hit flash where the phoenix passes",
+      "sha256": "8b8dbfb2b60255e85a441d5668ae6c764163efe64d765c5f39abd8a1b112a1ff",
+      "bytes": 11642,
+      "source": "procedural (scripts/hero/build-chu-tuoc-phoenix-vfx.py), own work"
+    }
   },
-  "vfx-phoenix-trail": {
-   "file": "vfx-phoenix-trail-de435a2a.webp",
-   "frames": 8,
-   "cols": 4,
-   "rows": 2,
-   "cellW": 480,
-   "cellH": 120,
-   "atlasWidth": 1920,
-   "atlasHeight": 240,
-   "frameMs": 60,
-   "blend": "lighter",
-   "pivot": 450,
-   "foot": 60,
-   "role": "flame ribbon behind the phoenix",
-   "sha256": "de435a2aceba0b9b3363efb09a4f4613a6afe2cceb85eec0054ef3eff9bec8e7",
-   "bytes": 40752,
-   "source": "procedural (scripts/hero/build-chu-tuoc-phoenix-vfx.py), own work"
-  },
-  "vfx-phoenix-impact": {
-   "file": "vfx-phoenix-impact-8b8dbfb2.webp",
-   "frames": 3,
-   "cols": 3,
-   "rows": 1,
-   "cellW": 200,
-   "cellH": 200,
-   "atlasWidth": 600,
-   "atlasHeight": 200,
-   "frameMs": 55,
-   "blend": "lighter",
-   "pivot": 100,
-   "foot": 100,
-   "role": "cream hit flash where the phoenix passes",
-   "sha256": "8b8dbfb2b60255e85a441d5668ae6c764163efe64d765c5f39abd8a1b112a1ff",
-   "bytes": 11642,
-   "source": "procedural (scripts/hero/build-chu-tuoc-phoenix-vfx.py), own work"
-  },
-  "vfx-fire-tongue": {
-   "frames": 48,
-   "cols": 8,
-   "rows": 6,
-   "cellW": 160,
-   "cellH": 200,
-   "frameMs": 60,
-   "blend": "lighter",
-   "pivot": 80,
-   "foot": 20,
-   "variants": 3,
-   "framesPerVariant": 16,
-   "role": "demo v3 flame tongue (one lick); 3 variants x 16 frames",
-   "atlasWidth": 1280,
-   "atlasHeight": 1200,
-   "file": "vfx-fire-tongue-8f67b337.webp",
-   "sha256": "8f67b3376ca127dce27fdc7ee7b0b09140b135be006b7008af3e7e3706813b96",
-   "bytes": 52752,
-   "source": "pre-baked from the approved demo (projects/vfx-battle-phoenix/render_battle_v3.py), own work"
-  },
-  "vfx-fire-ground": {
-   "frames": 16,
-   "cols": 8,
-   "rows": 2,
-   "cellW": 480,
-   "cellH": 200,
-   "frameMs": 80,
-   "blend": "lighter",
-   "pivot": 240,
-   "foot": 60,
-   "role": "demo v3 ground fire flare at the feet",
-   "atlasWidth": 3840,
-   "atlasHeight": 400,
-   "file": "vfx-fire-ground-83042936.webp",
-   "sha256": "8304293619d58809b1d994920c5e531484749837552068ba14f0af3005c86c4d",
-   "bytes": 75564,
-   "source": "pre-baked from the approved demo (projects/vfx-battle-phoenix/render_battle_v3.py), own work"
-  },
-  "vfx-fire-smoke": {
-   "frames": 12,
-   "cols": 4,
-   "rows": 3,
-   "cellW": 240,
-   "cellH": 400,
-   "frameMs": 110,
-   "blend": "source-over",
-   "pivot": 120,
-   "foot": 24,
-   "role": "demo v3 brown smoke column",
-   "atlasWidth": 960,
-   "atlasHeight": 1200,
-   "file": "vfx-fire-smoke-bf412412.webp",
-   "sha256": "bf412412310d442edf7aac32b958878c1eadc14f7a1dc424b2e1cfbc4953399a",
-   "bytes": 90386,
-   "source": "pre-baked from the approved demo (projects/vfx-battle-phoenix/render_battle_v3.py), own work"
-  },
-  "vfx-fire-ember": {
-   "frames": 6,
-   "cols": 6,
-   "rows": 1,
-   "cellW": 32,
-   "cellH": 32,
-   "frameMs": 70,
-   "blend": "lighter",
-   "pivot": 16,
-   "foot": 16,
-   "role": "demo v3 gold ember spark",
-   "atlasWidth": 192,
-   "atlasHeight": 32,
-   "file": "vfx-fire-ember-7b04c545.webp",
-   "sha256": "7b04c545df437790e49e921b3d13d3d7ba4dafd27daa1f72e73f8bb77c14e178",
-   "bytes": 572,
-   "source": "pre-baked from the approved demo (projects/vfx-battle-phoenix/render_battle_v3.py), own work"
+  "sfx": {
+    "chu-tuoc-hoa-than-basic": {
+      "file": "chu-tuoc-hoa-than/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.25,
+        1.15
+      ],
+      "sha256": "49a909f8eb84f0aba3c27d7ea87314432b198b5c1257f60c53357a4a470ffab2",
+      "durationMs": 1150,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "chu-tuoc-hoa-than-basic-hit": {
+      "file": "chu-tuoc-hoa-than/basic-hit.wav",
+      "source": "vfxatk.mp4",
+      "trim": [
+        3.18,
+        0.85
+      ],
+      "sha256": "049e9db2ce60d7aee902ac01bbe55fd40ce239dced6b6d28f1aa309ef2eac4ab",
+      "durationMs": 850,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "chu-tuoc-hoa-than-ultimate": {
+      "file": "chu-tuoc-hoa-than/ultimate.wav",
+      "source": "ulti.mp4",
+      "trim": [
+        2.48,
+        0.81
+      ],
+      "sha256": "ef6c7987e89e7cdb66823edcdb6a8c8183bdf86f7226033cfca80445bca08512",
+      "durationMs": 810,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "chu-tuoc-hoa-than-ultimate-vfx": {
+      "file": "chu-tuoc-hoa-than/ultimate-vfx.wav",
+      "source": "vfxulti.mp4",
+      "trim": [
+        3.16,
+        0.87
+      ],
+      "sha256": "01110a2f935ec6c5f604eb0ffec2af4155a326f9fda435f38116d2a7824a70f2",
+      "durationMs": 870,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+    },
+    "chu-tuoc-hoa-than-ultimate-hit": {
+      "file": "chu-tuoc-hoa-than/ultimate-hit.wav",
+      "source": "SKILLPACK/sfx/tianren/tr_tsth_f.wav",
+      "sha256": "59d06c82ea5654c333f385af994fe00871339cbcfb19368363b49ea8dc35ccfb",
+      "durationMs": 1313,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK tr_tsth_f (kho Kiếm Thế, phái tianren); owner review pending"
+    },
+    "chu-tuoc-hoa-than-hit": {
+      "file": "chu-tuoc-hoa-than/hit.wav",
+      "source": "SKILLPACK/sfx/tianren/tr_bsqf_c.wav",
+      "sha256": "50efc5a2a1b052acdc847bd738da79a736ba70275fa662d1445abd011df1db87",
+      "durationMs": 1490,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK tr_bsqf_c (kho Kiếm Thế, phái tianren); owner review pending"
+    },
+    "chu-tuoc-hoa-than-passive": {
+      "file": "chu-tuoc-hoa-than/passive.wav",
+      "source": "SKILLPACK/sfx/tianren/tr_cyrx_c.wav",
+      "sha256": "4aea46b92866da3924e8c1fb10280bb51f3997908aaf4abaec18194154adddc5",
+      "durationMs": 555,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK tr_cyrx_c (kho Kiếm Thế, phái tianren); owner review pending"
+    }
   }
- },
- "sfx": {
-  "chu-tuoc-hoa-than-basic": {
-   "file": "chu-tuoc-hoa-than/basic.wav",
-   "source": "atk.mp4",
-   "trim": [
-    2.25,
-    1.15
-   ],
-   "sha256": "49a909f8eb84f0aba3c27d7ea87314432b198b5c1257f60c53357a4a470ffab2",
-   "durationMs": 1150,
-   "sampleRate": 44100,
-   "channels": 1,
-   "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-  },
-  "chu-tuoc-hoa-than-basic-hit": {
-   "file": "chu-tuoc-hoa-than/basic-hit.wav",
-   "source": "vfxatk.mp4",
-   "trim": [
-    3.18,
-    0.85
-   ],
-   "sha256": "049e9db2ce60d7aee902ac01bbe55fd40ce239dced6b6d28f1aa309ef2eac4ab",
-   "durationMs": 850,
-   "sampleRate": 44100,
-   "channels": 1,
-   "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-  },
-  "chu-tuoc-hoa-than-ultimate": {
-   "file": "chu-tuoc-hoa-than/ultimate.wav",
-   "source": "ulti.mp4",
-   "trim": [
-    2.48,
-    0.81
-   ],
-   "sha256": "ef6c7987e89e7cdb66823edcdb6a8c8183bdf86f7226033cfca80445bca08512",
-   "durationMs": 810,
-   "sampleRate": 44100,
-   "channels": 1,
-   "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-  },
-  "chu-tuoc-hoa-than-ultimate-vfx": {
-   "file": "chu-tuoc-hoa-than/ultimate-vfx.wav",
-   "source": "vfxulti.mp4",
-   "trim": [
-    3.16,
-    0.87
-   ],
-   "sha256": "01110a2f935ec6c5f604eb0ffec2af4155a326f9fda435f38116d2a7824a70f2",
-   "durationMs": 870,
-   "sampleRate": 44100,
-   "channels": 1,
-   "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
-  },
-  "chu-tuoc-hoa-than-ultimate-hit": {
-   "file": "chu-tuoc-hoa-than/ultimate-hit.wav",
-   "source": "SKILLPACK/sfx/tianren/tr_tsth_f.wav",
-   "sha256": "59d06c82ea5654c333f385af994fe00871339cbcfb19368363b49ea8dc35ccfb",
-   "durationMs": 1313,
-   "sampleRate": 44100,
-   "channels": 1,
-   "provenance": "Kiếm Thế SKILLPACK tr_tsth_f (kho Kiếm Thế, phái tianren); owner review pending"
-  },
-  "chu-tuoc-hoa-than-hit": {
-   "file": "chu-tuoc-hoa-than/hit.wav",
-   "source": "SKILLPACK/sfx/tianren/tr_bsqf_c.wav",
-   "sha256": "50efc5a2a1b052acdc847bd738da79a736ba70275fa662d1445abd011df1db87",
-   "durationMs": 1490,
-   "sampleRate": 44100,
-   "channels": 1,
-   "provenance": "Kiếm Thế SKILLPACK tr_bsqf_c (kho Kiếm Thế, phái tianren); owner review pending"
-  },
-  "chu-tuoc-hoa-than-passive": {
-   "file": "chu-tuoc-hoa-than/passive.wav",
-   "source": "SKILLPACK/sfx/tianren/tr_cyrx_c.wav",
-   "sha256": "4aea46b92866da3924e8c1fb10280bb51f3997908aaf4abaec18194154adddc5",
-   "durationMs": 555,
-   "sampleRate": 44100,
-   "channels": 1,
-   "provenance": "Kiếm Thế SKILLPACK tr_cyrx_c (kho Kiếm Thế, phái tianren); owner review pending"
-  }
- }
 }

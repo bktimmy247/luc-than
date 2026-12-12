@@ -90,8 +90,9 @@ test('area.sweep burn = demo v3 timing and demo pixels, placed by code', () => {
   assert.ok(B(40) > 0 && B(40) < B(14));
   assert.ok(B(60) < 0.01, 'gone ~2 s after the pass');
   assert.ok(src.includes('var authoredSweepBurns=[]') && src.includes('drawAuthoredSweepBurns(ctx,time);'), 'burn layer outlives the cast');
-  for (const key of ['vfx-fire-tongue', 'vfx-fire-ground', 'vfx-fire-smoke', 'vfx-fire-ember'])
-    assert.ok(src.includes(key), 'pre-baked demo clip ' + key);
-  assert.ok(src.includes("globalCompositeOperation='source-over'"), 'no additive flame layer');
-  assert.ok(!src.includes('AUTHORED_TONGUE_LEVELS'), 'procedural tongue code removed');
+  assert.ok(src.includes('AUTHORED_TONGUE_LEVELS') && src.includes('function authoredDrawTongues'), 'procedural per-frame demo tongues restored');
+  assert.ok(src.includes('function authoredDrawDemoBurn') && src.includes('function authoredDemoGlowWorld'), 'procedural ground flare + embers');
+  assert.ok(src.includes("globalCompositeOperation='lighter'"), 'flames drawn additively on the dark grade');
+  assert.ok(src.includes('function authoredSweepGradeAmt'), 'demo dark beat grade applied during the burn window');
+  assert.ok(!src.includes('function authoredPlaceDemoFlames'), 'static stamp-atlas placement path removed');
 });
