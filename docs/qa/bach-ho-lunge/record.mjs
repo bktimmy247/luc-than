@@ -34,7 +34,7 @@ try {
   await ev(`window.__vErr=[];addEventListener('error',e=>__vErr.push(e.message));document.getElementById('startBattle')?.click();1`);
   await sleep(3000);
   const frames = [];
-  listeners.push(d => { if (d.method === 'Page.screencastFrame') { frames.push({ data: d.params.data, ts: d.params.metadata.timestamp }); send('Page.screencastFrameAck', { sessionId: d.params.sessionId }).catch(() => {}); } });
+  listeners.push(d => { if (d.method === 'Page.screencastFrame') { frames.push({ data: d.params.data, ts: d.params.metadata.timestamp, wall: Date.now() / 1000 }); send('Page.screencastFrameAck', { sessionId: d.params.sessionId }).catch(() => {}); } });
   await ev(`window.__HV_VFX_TIMING_PROOF_ENABLED=true;window.__HV_VFX_TIMING_PROOF=[];1`);
   await send('Page.startScreencast', { format: 'jpeg', quality: 90, everyNthFrame: 1 });
   await sleep(300);
@@ -50,7 +50,7 @@ try {
   report.enemies = await ev(`JSON.stringify(__HON_VIET__.getUnits().filter(u=>u.team!=='player').map(u=>({id:u.id,hp:u.hp,maxHp:u.maxHp})))`);
   report.frames = frames.length;
   const marks = JSON.parse(report.timing), toWall = t => wall0 + (t - pageNow0) / 1000;
-  const pick = (t, name) => { if (!frames.length) return; const w = toWall(t); let best = frames[0]; for (const f of frames) if (Math.abs(f.ts - w) < Math.abs(best.ts - w)) best = f; writeFileSync(join(OUT, name), Buffer.from(best.data, 'base64')); };
+  const pick = (t, name) => { if (!frames.length) return; const w = toWall(t); let best = frames[0]; for (const f of frames) if (Math.abs(f.wall - w) < Math.abs(best.wall - w)) best = f; writeFileSync(join(OUT, name), Buffer.from(best.data, 'base64')); };
   const rel = marks.find(m => m.marker === 'release');
   // The timing proof emits release/vfx-end; the bite (hit) is release + (hits[0]-release)/tempo in wall ms.
   const hj = JSON.parse((await import('node:fs')).readFileSync('assets/characters/bach-ho-sat-than/hero.json', 'utf8'));
@@ -61,7 +61,8 @@ try {
   // anticipation = crouch before the dash; mid-dash = just before release (dash lands on release);
   // bite = the jaws-snap hit; recovery = spring-back home + settle.
   if (rel) pick(rel.at - 380, 'anticipation.jpg');
-  if (rel) pick(rel.at - 120, 'mid-dash.jpg');
+  // Ease-in dash (p²): late-dash is where the tiger is clearly between slot and target with ghosts trailing.
+  if (rel) pick(rel.at - 50, 'mid-dash.jpg');
   if (hitAt) pick(hitAt + 40, 'bite.jpg');
   if (hitAt) pick(hitAt + 1150, 'recovery.jpg');
   const lines = ['ffconcat version 1.0'];

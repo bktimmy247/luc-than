@@ -99,5 +99,14 @@ art; particles are procedural). Resync re-folded source `battle.html` (305884 by
 - Image-model visual review unavailable this session (rate-limited until 13:20); numeric motion +
   timing + damage + glare evidence stand in. Contact sheets `sheet-*.png` kept as M0 inventory.
 
+### Follow-up fix — mid-dash.jpg retimed (verified mid-dash)
+The first `mid-dash.jpg` was mistimed (tiger still in its slot): the recorder mapped CDP screencast
+`metadata.timestamp` (monotonic base) against `Date.now()` (epoch), so frame picks landed early.
+Fixed `record.mjs` to pick frames by epoch receipt-time (`Date.now()` when each frame arrives), which
+shares the marker time base; mid-dash now picked at release−50 ms (late ease-in dash). Re-recorded and
+**visually confirmed via gemini-3-flash**: tiger clearly mid-dash in center field between slot and
+target, cream ghost afterimages trailing toward the slot. Only `mid-dash.jpg` replaced; the other
+verified beats (anticipation/bite/recovery), `ult-lunge.mp4` and `report.json` kept unchanged.
+
 STATUS: DONE — M0/M1/M2/M3 complete; pounce lunge+bite live (opt-in), 55 bach-ho/NYX + 49 subset green,
 hero-doctor PASS, glare PASS, proof video + 4 screenshots recorded; draft PR opened (never merged).
