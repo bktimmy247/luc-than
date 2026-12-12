@@ -3,7 +3,9 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync, rmSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-const OUT = resolve(process.argv[2] || 'docs/qa/chu-tuoc-phoenix/out'); mkdirSync(OUT, { recursive: true });
+// args: <outDir> [enemyCount=4] [tag=''] [video=1]
+const OUT = resolve(process.argv[2] || 'docs/qa/chu-tuoc-phoenix/out');
+const NE = Number(process.argv[3] || 4), TAG = process.argv[4] || '', VIDEO = process.argv[5] !== '0'; mkdirSync(OUT, { recursive: true });
 const FR = join(OUT, '_frames'); rmSync(FR, { recursive: true, force: true }); mkdirSync(FR);
 const PORT = 18533, DBG = 9333, sleep = ms => new Promise(r => setTimeout(r, ms));
 const CHROME = process.env.CHROME_PATH || ['C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync);
@@ -23,7 +25,8 @@ try {
   await send('Page.enable'); await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
   const P = (sid, slot) => ({ id: 'p-' + slot, sourceId: sid, team: 'player', slot }), E = (sid, slot) => ({ id: 'e-' + slot, sourceId: sid, team: 'enemy', slot });
-  const cfg = { heroes: [P('hero_splus_chu_tuoc_hoa_than', 0), P('khaos', 1), E('khaos', 0), E('hero_splus_kim_o_chien_than', 1), E('hero_splus_bach_ho_sat_than', 2), E('hero_splus_tam_lo_hong_nu', 4)], timingScale: 1 };
+  const FOES = ['khaos', 'hero_splus_kim_o_chien_than', 'hero_splus_bach_ho_sat_than', 'hero_splus_tam_lo_hong_nu', 'hero_splus_chuc_long_hoa_dong'], SLOTS = [0, 1, 2, 4, 3];
+  const cfg = { heroes: [P('hero_splus_chu_tuoc_hoa_than', 0), P('khaos', 1), ...FOES.slice(0, NE).map((f, k) => E(f, SLOTS[k]))], timingScale: 1 };
   await ev(`window.name=${JSON.stringify('hvBattleConfig:' + encodeURIComponent(JSON.stringify(cfg)))};1`);
   await send('Page.navigate', { url: `http://127.0.0.1:${PORT}/battle.html?qaPhase01=1` });
   await sleep(3000);
@@ -41,9 +44,9 @@ try {
   let shot = false; const t0 = Date.now();
   while (Date.now() - t0 < 9000) {
     await sleep(100);
-    if (!shot) { const n = await ev(`(window.__HV_VFX_TIMING_PROOF||[]).filter(x=>x.marker==='sweep-hit').length`); if (n >= 2) { const s = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, 'ult-sweep.png'), Buffer.from(s.data, 'base64')); shot = true; } }
+    if (!report.burnShot) { const n = await ev(`(window.__HV_VFX_TIMING_PROOF||[]).filter(x=>x.marker==='sweep-hit').length`); if (n >= NE) { await sleep(700); report.burnList = await ev("JSON.stringify(window.__HV_SWEEP_BURNS?.())"); const s2 = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, TAG ? TAG + '-burn.png' : 'ult-burn.png'), Buffer.from(s2.data, 'base64')); report.burnShot = true; } }
+    if (!shot) { const n = await ev(`(window.__HV_VFX_TIMING_PROOF||[]).filter(x=>x.marker==='sweep-hit').length`); if (n >= Math.max(1, Math.ceil(NE / 2))) { const s = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, TAG ? TAG + '-mid.png' : 'ult-sweep.png'), Buffer.from(s.data, 'base64')); shot = true; } }
   }
-  const s2 = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(OUT, 'ult-after-burn.png'), Buffer.from(s2.data, 'base64'));
   await send('Page.stopScreencast').catch(() => {});
   report.timing = await ev(`JSON.stringify(window.__HV_VFX_TIMING_PROOF||[])`);
   report.burn = await ev(`JSON.stringify(__HON_VIET__.getUnits().filter(u=>u.team!=='player').map(u=>({id:u.id,statuses:(u.statuses||[]).map(s=>s.name||s.id||s.status||s)})))`);
@@ -51,8 +54,8 @@ try {
   report.frames = frames.length;
   const lines = ['ffconcat version 1.0'];
   frames.forEach((f, i) => { const n = String(i).padStart(5, '0') + '.jpg'; writeFileSync(join(FR, n), Buffer.from(f.data, 'base64')); lines.push(`file '${n}'`, `duration ${(i + 1 < frames.length ? Math.max(.001, frames[i + 1].ts - f.ts) : .05).toFixed(4)}`); });
-  if (frames.length) { lines.push(`file '${String(frames.length - 1).padStart(5, '0')}.jpg'`); writeFileSync(join(FR, 'list.ffconcat'), lines.join('\n') + '\n');
-    execFileSync(FFMPEG, ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(FR, 'list.ffconcat'), '-vf', 'fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '22', '-movflags', '+faststart', join(OUT, 'ult-sweep.mp4')]); }
+  if (frames.length && VIDEO) { lines.push(`file '${String(frames.length - 1).padStart(5, '0')}.jpg'`); writeFileSync(join(FR, 'list.ffconcat'), lines.join('\n') + '\n');
+    execFileSync(FFMPEG, ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', join(FR, 'list.ffconcat'), '-vf', 'fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '22', '-movflags', '+faststart', join(OUT, TAG ? TAG + '.mp4' : 'ult-sweep.mp4')]); }
 } finally {
   try { ws?.close(); } catch {} chrome.kill(); server.kill();
   await sleep(800); rmSync(FR, { recursive: true, force: true }); try { rmSync(profile, { recursive: true, force: true }); } catch {}

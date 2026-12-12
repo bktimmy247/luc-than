@@ -16,4 +16,24 @@ Owner decisions 12/12/2026: approach B (code-flown phoenix via opt-in `area.swee
 
 Left for phase 2: owner visual review; a summon/hover beat before the sweep (the bird currently enters from behind the caster at release); fading the bird alpha over allies (demo fix #2); masking the burn to the enemy silhouette (fix #3); a dedicated burn SFX cue; QA with 1/3/5 enemies and narrow/iPhone screens; an audio-muxed video; balance review.
 
-STATUS: phase 1 complete (M0–M4), draft PR opened, awaiting owner review.
+Phase 1 status: complete (M0–M4).
+
+## Phase 2 (owner approved 12/12/2026, "Làm đợt 2 luôn")
+
+1. **Visible burn, root cause.** In phase 1 the flames were drawn from the cast's pending entry. That entry is removed when the action ends, about 0.5–0.8 s after the pass, so the burn was gone before the "after" screenshot. The flames were also additive ('lighter'), which washes out on the light arena floor. **Fix:** a persistent `authoredSweepBurns` layer drawn from `drawAuthoredHeroVfx`, anchored at the enemy's feet and scaled to 1.08× the enemy's body height. It fades in over 150 ms, holds for `burnMs` 1700, then fades out over `burnFadeMs` 450 (≈2.15 s total). The atlas uses source-over. While the Chu Tước burn status stays on a unit in later turns, it shows only a small flicker at the feet (0.34× size, alpha 0.26–0.5). The runtime fold was resynced.
+2. **Flames inside the silhouette.** The burn atlas was rebuilt as 12 frames, 1320×640, 101 KB. It uses 22 flame tongues climbing torso→head, clipped by a feathered body-shaped mask (narrow at the head), plus a short ground-fire ellipse at the feet. The border-alpha check passes.
+3. **Summon beat.** For 400 ms before release (`sweep.summonMs`), the phoenix fades and scales in (0.55→1) above Chu Tước over a warm elliptical sigil glow at her feet, with no full-screen flash. It then eases down to body height over the first 20% of the flight. Release, hit and recovery are unchanged (2480 / 2880 / 4032): the summon fits inside the existing clip, and hero-doctor passes.
+4. **Fade over allies.** The flight now starts in front of the ally line (the frontmost living ally + 40 px). The bird and trail fade in over the first part of the flight.
+5. **Stagger.** Same-column hits (within 30 ms of each other) are ordered top→bottom, with `sweep.staggerMs` 60 between them. Recorded hits are ~70 ms apart.
+6. **QA matrix.** `qa-1.png`, `qa-3.png` and `qa-5.png` are mid-pass shots; `qa-5-burn.png` is the post-pass burn for 5 enemies. In every case sweep-hit count = burn count = enemy count, with no page errors.
+
+Proof: `ult-sweep-v2.mp4` (3 enemies, screencast without audio; the recorder captures no audio path) and `ult-burn-v2.png` (visible flames on the bodies).
+
+Validation:
+- hero-doctor: `HERO DOCTOR PASS [ ... {"hero":"chu_tuoc_hoa_than","clips":11,"peakPageMiB":6.4,"cues":6}`
+- Tests: 10 tests in `authored-area-sweep.test.mjs` (adds stagger, ally-line start/summon, and burn-visual lifetime) and 8 in `chu-tuoc-hoa-than.test.mjs`. The subset of sweep, chu-tuoc, nyx, authored-hero and vfx-end tests: 56 pass, 0 fail.
+- Full npm test vs baseline: see the PR. The only flagged item is the pre-existing `dinh-loi-golden-runtime:53`, which also fails on origin/main.
+
+Remaining: iPhone/narrow-screen QA, a dedicated burn SFX, a video with an audio track, smoke puffs (the demo has brown smoke; not done), per-sprite alpha masking (the mask is a generic body shape, not the enemy's real alpha), and owner balance and visual review.
+
+STATUS: phase 2 items 1–6 done and pushed to draft PR #514; awaiting owner review.
