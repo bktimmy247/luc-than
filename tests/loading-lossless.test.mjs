@@ -24,7 +24,9 @@ test('build preserves dimensions and all visible RGBA pixels without touching or
  const file=join(dir,'heroes.png');await sharp(pixels,{raw:{width:64,height:64,channels:4}}).png().toFile(file);
  const before=readFileSync(file);writeFileSync(join(root,'dist/index.html'),'assets/ui/menu-v3233/icons/lossless-v1/${icon}.webp');writeFileSync(join(root,'dist/battle.html'),'assets/ui/menu-v3233/icons/lossless-v1/heroes.webp');
  const report=await buildLoadingLossless(root,{backgrounds:[]});assert.equal(report.images.length,1);
- const out=await sharp(join(dir,'lossless-v1/heroes.webp')).ensureAlpha().raw().toBuffer({resolveWithObject:true});assert.equal(out.info.width,64);assert.equal(out.info.height,64);
+ // Decode from a buffer: a path input lets libvips keep the file handle cached on Windows,
+ // which makes the temp-dir cleanup fail with EPERM.
+ const out=await sharp(readFileSync(join(dir,'lossless-v1/heroes.webp'))).ensureAlpha().raw().toBuffer({resolveWithObject:true});assert.equal(out.info.width,64);assert.equal(out.info.height,64);
  for(let i=0;i<pixels.length;i+=4){assert.equal(out.data[i+3],pixels[i+3]);if(pixels[i+3])assert.deepEqual(out.data.subarray(i,i+3),pixels.subarray(i,i+3));}
  assert.deepEqual(readFileSync(file),before);assert.match(readFileSync(join(root,'dist/battle.html'),'utf8'),/heroes.webp/);
  }finally{rmSync(root,{recursive:true,force:true});}

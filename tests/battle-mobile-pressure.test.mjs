@@ -27,7 +27,9 @@ test('Luc Anh authored source catalog remains available without runtime derivati
 
 test('Đình Lôi mobile policy preserves native scale',()=>{
   assert.equal(DINH_LOI_MOBILE_SCALE,1);
-  assert.equal(DINH_LOI_MOBILE_SOURCES.length,14);
+  // 16947b94 dropped skill1 cast/wave/impact atlases (no separate skill): 14 -> 11.
+  assert.equal(DINH_LOI_MOBILE_SOURCES.length,11);
+  for(const retired of ['skill1-cast-atlas.png','skill1-wave-atlas.png','skill1-impact-atlas.png'])assert.ok(!DINH_LOI_MOBILE_SOURCES.some(s=>s.endsWith('/'+retired)),retired);
   assert.equal(dinhLoiMobileVariantPath('assets/characters/dinh-loi/idle-atlas.png'),'assets/characters/dinh-loi/mobile-v1/idle-atlas.webp');
 });
 
@@ -84,7 +86,7 @@ const ONG_PHO_ATTACK_SOURCE = "assets/battle-runtime/embedded-11.png";
   function actorShadowOwners(){
     let key="idle",attacking=false,skill1=false,ultimate=false,strike=0;const context={};
     context.shadowBlur = (attacking || skill1 || ultimate) ? 12 : 5;
-    context.shadowBlur=["attack","skill1","ultimate"].includes(key)?14:5;
+    context.shadowBlur=["attack","ultimate"].includes(key)?14:5;
     context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;
     context.shadowBlur=['attack','ultimate'].includes(key)?14:5;
     context.shadowBlur=['attack','ultimate'].includes(key)?14:5;
@@ -210,7 +212,7 @@ const qaApi={getPoseAtlasStatus: () => Object.fromEntries(Object.entries(POSE_AT
   assert.match(patched,/__hvTelemetryAt/);
   assert.match(patched,/time-__hvTelemetryAt>=250/);
   assert.doesNotMatch(patched,/shadowBlur\s*=\s*__HV_BATTLE_LOW_MEMORY\s*\?\s*0/);
-  assert.match(patched,/context\.shadowBlur=\["attack","skill1","ultimate"\]\.includes\(key\)\?14:5/);
+  assert.match(patched,/context\.shadowBlur=\["attack","ultimate"\]\.includes\(key\)\?14:5/);
   assert.match(patched,/context\.shadowBlur = 8 \+ strike \* 16/);
 
   const shield=patched.slice(patched.indexOf('function drawDinhLoiPersistentShields'),patched.indexOf('function render'));

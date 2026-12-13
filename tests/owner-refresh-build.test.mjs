@@ -6,9 +6,23 @@ import {fillOwnerVisualRuntimeSlot, OWNER_VISUAL_RUNTIME_SLOT} from '../scripts/
 // Deep-clean P2: the battle-half presentation rewrites of the final owner refresh are
 // pre-applied in source battle.html (marker /* OWNER_REFRESH_20261018 */); the production
 // readiness seam composition and the slot contract now live in the source itself.
-// Keep every strict final-owner anchor in this regression as a source-shape contract.
+// Keep every strict final-owner anchor in this regression as a source-shape contract,
+// including the production seam after battle-instant-skip-v1 (16947b94 Dinh Loi settlement).
 const battle=()=>readFileSync(new URL('../battle.html',import.meta.url),'utf8');
 const once=(s,t)=>assert.equal(s.split(t).length-1,1,'exactly once: '+t.slice(0,70));
+
+test('final owner seam anchors survive in source battle.html',()=>{
+ const src=battle();
+ once(src,'__hvActionAssets=await __hvSkipVisualAssets(()=>__hvBattleAssets.prepare(actor,action,target,battleId),battleId);');
+ once(src,'function dinhLoiImage(key)');
+ once(src,'    if(isDinhLoi(actor)&&action==="basic"){');
+ once(src,'    if(isDinhLoi(actor)&&action==="ultimate"){');
+ once(src,'    if (action === "basic" && !(isVersionedSkillKit(actor) && isOngPhoCarry(actor))) {');
+ once(src,'  async function performAction(actor, action, target) {');
+ once(src,'    if((fx.kind==="basicProjectile"||fx.kind==="basicImpact")&&target)drawOwnerDinhAttack(context,DINH_LOI_IMAGES[fx.kind],frame,actor,target);');
+ once(src,'    else if(fx.kind==="ultimateVfx"){');
+ once(src,'if(!spearAction&&!shadowAction&&!fanAction&&!kyAction&&!linhAction&&!bachAction)triggerImpactPresentation(actor,target,action);');
+});
 
 test('final installer composes with production instant-skip readiness owner',()=>{
  const src=battle();

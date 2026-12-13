@@ -1,0 +1,4305 @@
+{
+ "hero": "lang-tieu",
+ "frames": 800,
+ "actor": "p-0",
+ "probes": [
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act",
+      "age": 524,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 1150,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act",
+      "age": 1097,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 1150,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act",
+      "age": 1661,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 1150,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act",
+      "age": 2233,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 1150,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act",
+      "age": 2800,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 1150,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act",
+      "age": 3379,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 1150,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act",
+      "age": 3945,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "act"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 1150,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "release",
+      "age": 4430,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "release"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 1150,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1350,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "recovery",
+      "age": 4673,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "recovery"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "recovery",
+      "age": 4834,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "recovery"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "recovery",
+      "age": 5238,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "recovery"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": true,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "recovery",
+      "age": 5648,
+      "targets": [
+       "e-0",
+       "e-1",
+       "e-2"
+      ]
+     }
+    ],
+    "pending": [
+     {
+      "actor": "p-0",
+      "kind": "ultimate",
+      "stage": "recovery"
+     }
+    ],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "ultimate",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  },
+  {
+   "qa": {
+    "battleId": 3,
+    "locked": false,
+    "currentId": "p-0",
+    "warm": {
+     "battleId": 3,
+     "heroes": [
+      "lang_tieu",
+      "khaos",
+      "chu_tuoc_hoa_than",
+      "bach_ho_sat_than"
+     ],
+     "cues": [
+      "lang-tieu-basic",
+      "lang-tieu-basic-hit",
+      "lang-tieu-ultimate",
+      "lang-tieu-ultimate-vfx",
+      "lang-tieu-ultimate-hit",
+      "lang-tieu-hit",
+      "lang-tieu-passive",
+      "khaos-basic",
+      "khaos-impact",
+      "khaos-ultimate",
+      "chu-tuoc-hoa-than-basic",
+      "chu-tuoc-hoa-than-basic-hit",
+      "chu-tuoc-hoa-than-ultimate",
+      "chu-tuoc-hoa-than-ultimate-vfx",
+      "chu-tuoc-hoa-than-ultimate-hit",
+      "chu-tuoc-hoa-than-hit",
+      "bach-ho-sat-than-basic",
+      "bach-ho-sat-than-basic-hit",
+      "bach-ho-sat-than-ultimate",
+      "bach-ho-sat-than-ultimate-vfx",
+      "bach-ho-sat-than-ultimate-hit",
+      "bach-ho-sat-than-hit",
+      "bach-ho-sat-than-sutu-hong"
+     ]
+    },
+    "actions": [],
+    "pending": [],
+    "log": [
+     "e-0:basic:decode",
+     "e-0:basic:sfx",
+     "e-0:basic:act",
+     "e-0:basic:release",
+     "e-0:basic:recovery",
+     "p-0:ultimate:decode",
+     "e-0:basic:aborted",
+     "p-0:ultimate:sfx",
+     "p-0:ultimate:act",
+     "p-0:ultimate:release",
+     "p-0:ultimate:recovery",
+     "p-0:ultimate:done"
+    ],
+    "units": [
+     {
+      "id": "p-0",
+      "sourceId": "hero_splus_lang_tieu",
+      "team": "player",
+      "slot": 0,
+      "x": 535,
+      "y": 340,
+      "hp": 990,
+      "state": "idle",
+      "homeX": 535,
+      "homeY": 340,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-0",
+      "sourceId": "hero_splus_khaos",
+      "team": "enemy",
+      "slot": 0,
+      "x": 1065,
+      "y": 340,
+      "hp": 841,
+      "state": "attack",
+      "homeX": 1065,
+      "homeY": 340,
+      "shieldIdle": false,
+      "shields": 0
+     },
+     {
+      "id": "e-1",
+      "sourceId": "hero_splus_chu_tuoc_hoa_than",
+      "team": "enemy",
+      "slot": 1,
+      "x": 1065,
+      "y": 520,
+      "hp": 1083,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 520,
+      "shieldIdle": true,
+      "shields": 0
+     },
+     {
+      "id": "e-2",
+      "sourceId": "hero_splus_bach_ho_sat_than",
+      "team": "enemy",
+      "slot": 2,
+      "x": 1065,
+      "y": 700,
+      "hp": 1104,
+      "state": "idle",
+      "homeX": 1065,
+      "homeY": 700,
+      "shieldIdle": true,
+      "shields": 0
+     }
+    ]
+   },
+   "cam": null
+  }
+ ],
+ "timing": [
+  {
+   "actor": "p-0",
+   "hero": "lang-tieu",
+   "kind": "ultimate",
+   "marker": "release",
+   "at": 10765.599999999627
+  },
+  {
+   "actor": "p-0",
+   "hero": "lang-tieu",
+   "kind": "ultimate",
+   "marker": "vfx-end",
+   "at": 12990.5
+  }
+ ],
+ "errors": [],
+ "release": 10765.599999999627,
+ "luma": {
+  "min": 35.4,
+  "max": 120.9,
+  "blackFrames": 0,
+  "samples": 776
+ },
+ "endVsIdleDiff": 4.08,
+ "cam": [],
+ "camPeak": 0,
+ "camEnd": null,
+ "stages": [
+  "act",
+  "release",
+  "recovery"
+ ],
+ "hpAfter": [
+  {
+   "id": "e-0",
+   "hp": 841
+  },
+  {
+   "id": "e-1",
+   "hp": 1083
+  },
+  {
+   "id": "e-2",
+   "hp": 1104
+  }
+ ],
+ "releaseMarker": 10765.599999999627,
+ "endMarker": 12990.5
+}

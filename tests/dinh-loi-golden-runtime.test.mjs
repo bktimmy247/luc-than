@@ -44,14 +44,17 @@ test('Đình Lôi reference adapter keeps attack distance readable and support c
 });
 
 test('Đình Lôi action choreography resolves at authored impact and returns home',()=>{
-  assert.match(battle,/Đánh thường • Hồi văn bay/);
-  assert.match(battle,/Kỹ năng nâng cấp • Hồi văn truyền khiên/);
-  assert.match(battle,/Tuyệt kỹ • Lôi trận phủ sân/);
+  // 16947b94 removed the skill; the #512 fold drives basic/ultimate through the legacy-fixed VFX owner.
+  assert.match(battle,/startDinhLoiFx\(action==='basic'\?'basicProjectile':'ultimateVfx'/);
+  assert.match(battle,/startDinhLoiFx\(action==='basic'\?'basicImpact':'ultimateImpact'/);
+  assert.doesNotMatch(battle,/startDinhLoiFx\("skill1Wave"/);
   assert.match(battle,/tweenUnit\(actor,origin\.x,origin\.y,520,battleId\)/);
 });
 
 test('Đình Lôi gameplay grants targeted shield, team shield, counter and enemy shock damage',()=>{
-  assert.match(battle,/isDinhLoi\(actor\)&&action==="skill"/);
+  // 16947b94: the basic grants the targeted guard; a skill request is a no-op.
+  assert.match(battle,/isDinhLoi\(actor\)&&action==="basic"/);
+  assert.match(battle,/if \(isDinhLoi\(actor\) && action === "skill"\) return;/);
   assert.match(battle,/friend\.maxHp\*\.20/);
   assert.match(battle,/isDinhLoi\(actor\)&&action==="ultimate"/);
   assert.match(battle,/friend\.maxHp\*\.28/);
@@ -61,7 +64,8 @@ test('Đình Lôi gameplay grants targeted shield, team shield, counter and enem
 
 test('one-battle QA sequence covers Basic, Talent Skill and Ultimate',()=>{
   assert.match(battle,/qaRunDinhLoiShowcase:async/);
-  assert.match(battle,/for\(const action of \["basic","skill","ultimate"\]\)/);
+  assert.match(battle,/const DINH_LOI_SHOWCASE_ACTIONS=\["basic","ultimate"\];/);
+  assert.match(battle,/for\(const action of DINH_LOI_SHOWCASE_ACTIONS\)/);
   assert.match(battle,/qaPreviewDinhLoiHit/);
   assert.match(battle,/qaPreviewDinhLoiFall/);
 });
