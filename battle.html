@@ -15698,19 +15698,21 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     qaRunDinhLoiShowcase:async()=>{
       const actor=units.find(isDinhLoi);if(!actor||actor.hp<=0||state.mode!=="battle")return {ok:false,reason:"DINH_LOI_NOT_IN_BATTLE"};
       const report=[];state.auto=false;
-      for(const action of ["basic","skill","ultimate"]){
+      // Dinh Loi has no separate skill (16947b94): the basic carries the guard, so the showcase
+      // exercises basic + ultimate only.
+      const DINH_LOI_SHOWCASE_ACTIONS=["basic","ultimate"];
+      for(const action of DINH_LOI_SHOWCASE_ACTIONS){
         const foes=living(actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER),friends=living(actor.team);if(!foes.length||!friends.length)break;
         const enemy=Core.preferredOppositeTarget(actor,foes,{ignoreFormation:true})||foes[0];
         const ally=friends.filter(u=>u.id!==actor.id).slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0]||actor;
-        if(action==="skill")ally.hp=Math.max(1,Math.round(ally.maxHp*.42));
+        if(action==="basic")ally.hp=Math.max(1,Math.round(ally.maxHp*.42));
         state.battleId+=1;state.locked=false;state.currentId=actor.id;actor.energy=100;actor.accuracy=10000;
-        if(action==="skill")actor._talentSkillActive=true;
         const before={actorShield:actor.shield,allyShield:ally.shield,enemyHp:enemy.hp};
-        updateActorHud(actor);await performAction(actor,action,action==="skill"?ally:enemy);
+        updateActorHud(actor);await performAction(actor,action,enemy);
         report.push({action,before,after:{actorShield:actor.shield,allyShield:ally.shield,enemyHp:enemy.hp}});
         await new Promise(resolve=>setTimeout(resolve,220));
       }
-      return {ok:report.length===3,actor:actor.name,report};
+      return {ok:report.length===DINH_LOI_SHOWCASE_ACTIONS.length,actor:actor.name,report};
     },
     qaPreviewDinhLoiHit:()=>{const unit=units.find(isDinhLoi);if(!unit||unit.hp<=0)return false;unit.flashUntil=performance.now()+170;setUnitState(unit,"hurt",DINH_LOI_HIT_MS);setTimeout(()=>{if(unit.hp>0&&unit.state==="hurt")setUnitState(unit,"idle",800);},DINH_LOI_HIT_MS);return true;},
     qaPreviewDinhLoiFall:()=>{const unit=units.find(isDinhLoi);if(!unit||unit.hp<=0)return false;markDefeated(unit);updateTeamCounters();return true;},
