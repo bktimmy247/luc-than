@@ -105,3 +105,20 @@ the beats), `proof/final-*-full.jpg` / `final-*-zoom.jpg` (demo vs port side-by-
 - Smoke test (all three ultimates, 0 JS errors): Kim Ô solar-shaft, Bạch Hổ release→vfx-end with damage, Chu Tước sweep-hit.
 - Tests vs C:/lt/qa-baseline: 20 fail = 20 baseline. `splus-hud-qa-only:78` showed up once in the full run but passes 3/3 in
   isolation (order-dependent dist read); `dinh-loi-golden-runtime` lines shift as before.
+
+## Sun v2 (13/12/2026): richer layered sun
+
+- The owner said the in-game sun looked simpler than demo v3b. It is now a **24-frame flipbook baked by calling the demo's own
+  `sun_patch()`** (`render_kimo_v3b.py`, imported, not ported): limb darkening, colour ramp, two-scale animated granulation,
+  faculae, turbulent rotating corona streamers, chromosphere and front cloud wisps with backlit lining. Only the two wide bloom terms
+  are subtracted (they stay runtime radial gradients). Script: `scripts/hero/bake-kimo-sun-flipbook.py`.
+- Cells are 672 px (2x the 336 px on-screen cell at 720p), t = 2.5..6.18 s step 0.16 s, 4 pages of 3x2 = 2016x1344 WebP q90
+  (~92 KB each, 10.3 MiB decoded per page). hero-doctor: `kim_o_chien_than clips 10 peakPageMiB 10.3` (was 10.6), PASS.
+- Runtime: same open/fade envelope, cloud occlusion and bloom. The flipbook frame now follows `frameMs` (160 ms). Before the
+  additive blit, the disc area is re-seated on a dark base (rgb 26,12,6 at 0.72 x envelope). The demo's disc sits on a ~0.1 sky,
+  and our shafts, haze and bloom had already lit that spot and washed the plasma flat. A normal-blended disc was tried and rejected
+  because it read as a grey ball.
+- Proof: `proof/sun-compare.png` (demo f116 | game pour beat), `proof/sun-flipbook-strip.png`, `proof/ult-solar.mp4` (re-recorded).
+- Gates: glare highlight max 4.30%, white 0%, jump max 45 (PASS). JS errors 0. hero-doctor PASS (all heroes, including kim_o,
+  bach_ho_sat_than and chu_tuoc_hoa_than). Tests: 19 failures, all in the baseline (0 new). Smoke: Kim O release, solar-shaft
+  and vfx-end; Chu Tuoc sweep-hit; Bach Ho release and vfx-end; 0 errors.

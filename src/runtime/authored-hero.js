@@ -1764,12 +1764,12 @@ function authoredSolarFrame(ctx,S,tm,time){
     for(const s_ of SH){const pp=s_.P[ti];if(pp>0){const g1=pp*s_.G[di],a1=pp*s_.Aa[di];r+=g1+a1*.98;gg+=g1*.7+a1*.44;b+=g1*.26+a1*.09;}}
     r=r>1?1:r;gg=gg>1?1:gg;b=b>1?1:b;I1[p]=(r+gg+b)/3;const o=p*4;D[o]=KL[(r*255)|0];D[o+1]=KL[(gg*255)|0];D[o+2]=KL[(b*255)|0];D[o+3]=255;}}
   rmark('pixels');g.putImageData(id,0,0);rmark('put');ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;ctx.drawImage(cv,0,0,W,H);ctx.restore();rmark('draw');}});
- // ---- sun (pre-baked disc/corona/wisps atlas, additive) + wide colour bloom ----
+ // ---- sun v2 (24-frame flipbook baked from the demo's own sun_patch: plasma, corona, wisps; additive) + wide colour bloom ----
  const sk=K.sn;
  prof('sun',()=>{if(sk>0.002){const amp=sk*(.85+.15*authoredSolarRamp(tm,T.sn[0],T.sn[1]+333)),R=95*s;
   authoredSolarGauss(ctx,S,SX,SY,R*3.6,[.60,.25,.05],.72*amp);authoredSolarGauss(ctx,S,SX,SY,R*1.7,[.90,.52,.13],.40*amp);
-  const key=so.sun||'vfx-solar-sun',c=def.clips[key];if(c){const fr=Math.max(0,Math.min(c.frames-1,Math.floor((t-2.5)/.25))),w=Math.round(168*2*s),cell=authoredSolarSunCell(S,def,key,fr,w);
-   if(cell){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,amp);ctx.drawImage(cell,SX-w/2,SY-w/2);ctx.restore();}}}});
+  const key=so.sun||'vfx-solar-sun',c=def.clips[key];if(c){const fr=Math.max(0,Math.min(c.frames-1,Math.floor((t-2.5)/((c.frameMs||250)/1000)))),w=Math.round(168*2*s),cell=authoredSolarSunCell(S,def,key,fr,w);
+   if(cell){const ka=Math.min(1,amp);ctx.save();ctx.beginPath();ctx.arc(SX,SY,w/6*.99,0,Math.PI*2);ctx.clip();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.72*ka;ctx.fillStyle='rgb(26,12,6)';ctx.fillRect(SX-w/2,SY-w/2,w,w);ctx.restore();ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=ka;ctx.drawImage(cell,SX-w/2,SY-w/2);ctx.restore();}}}});
  // ---- charge: gold motes rising from the caster up to the gap ----
  if(tm>=T.motes[0]&&tm<T.motes[1]&&live(actor)){const kk=(tm-T.motes[0])/(T.motes[1]-T.motes[0]),[hx,hy]=toS(actor.x,actor.y),hb=authoredBodyHeight(actor)*ms,rnd=authoredSolarRng(17);ctx.save();ctx.globalCompositeOperation='lighter';
   for(let j=0;j<60;j++){const p=[rnd(),rnd(),rnd(),rnd(),rnd()],life=(kk*1.6+p[0])%1,x0=hx+20*s,y0=hy-hb*.8;

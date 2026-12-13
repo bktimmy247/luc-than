@@ -101,22 +101,60 @@
       "bytes": 724298
     },
     "vfx-solar-sun": {
-      "file": "vfx-solar-sun-eadcce9d.webp",
-      "frames": 16,
-      "cols": 4,
-      "rows": 4,
-      "cellW": 416,
-      "cellH": 416,
-      "atlasWidth": 1664,
-      "atlasHeight": 1664,
-      "frameMs": 250,
+      "frames": 24,
+      "cellW": 672,
+      "cellH": 672,
+      "frameMs": 160,
       "blend": "lighter",
-      "pivot": 208,
-      "foot": 208,
-      "role": "Kim O solar ultimate: layered sun (limb darkening, granulation, corona streamers, front cloud wisps), additive on black; t=2.5..6.25 s step 0.25 s. Re-baked at larger cell (416 px, atlas 1664x1664 decodes to ~10.6 MiB, under the 12 MiB hero-doctor budget) to match the approved demo's larger disc (~0.26x frame height vs the old 0.12x).",
-      "generator": "scripts/hero/build-kimo-solar-vfx.py (port of render_kimo_v3b.sun_patch; own renderer, no third-party pixels)",
-      "sha256": "eadcce9d10ecd0e3b6d12d4d360068ee5f8268f03ea1edd5304acef40bc4231a",
-      "bytes": 160328
+      "pivot": 336,
+      "foot": 336,
+      "role": "Kim O solar ultimate sun v2: 24-frame flipbook baked by calling the approved demo renderer's own sun_patch() (render_kimo_v3b.py): limb darkening, granulation, faculae, corona streamers, chromosphere, front cloud wisps; wide bloom removed (runtime radial gradients). Additive on black, 672 px cells = 2x display, t=2.5..6.18 s step 0.16 s, 4 pages 2016x1344 (~10.3 MiB decoded each).",
+      "generator": "scripts/hero/bake-kimo-sun-flipbook.py (imports render_kimo_v3b.sun_patch; own renderer, no third-party pixels)",
+      "pageFrames": 6,
+      "cols": 3,
+      "rows": 2,
+      "pages": [
+        {
+          "file": "vfx-solar-sun-p0-6f0bb82c.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2016,
+          "atlasHeight": 1344,
+          "sha256": "6f0bb82c7ad34c29ee08654001e262fdeb4f3799e48fe1a6dfcded4a240f36b6",
+          "bytes": 91618
+        },
+        {
+          "file": "vfx-solar-sun-p1-56d78635.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2016,
+          "atlasHeight": 1344,
+          "sha256": "56d786355b4f027572a9a6634bdeb187c24dcc1e8b3ff1802fbf61c5fc4878d6",
+          "bytes": 93538
+        },
+        {
+          "file": "vfx-solar-sun-p2-580068c5.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2016,
+          "atlasHeight": 1344,
+          "sha256": "580068c561d5373aa4e2b2f38bf34c8f62c1f1ff5b1c6ff70d862e357009857d",
+          "bytes": 93830
+        },
+        {
+          "file": "vfx-solar-sun-p3-9a32a50b.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2016,
+          "atlasHeight": 1344,
+          "sha256": "9a32a50b49885ad0956f32a8eb9ec74bb7d9b1a681438f2289ea42a8865825cb",
+          "bytes": 94350
+        }
+      ]
     },
     "vfx-solar-noise": {
       "file": "vfx-solar-noise-902efc3d.webp",
