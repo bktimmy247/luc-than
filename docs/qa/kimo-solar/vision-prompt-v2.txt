@@ -1,0 +1,17 @@
+You are a VFX QA reviewer. Each image is a SIDE-BY-SIDE comparison: LEFT = approved reference demo (Kim O solar ultimate), RIGHT = the in-game port at the same beat.
+
+ALLOWED differences (do NOT count these as defects): the game's units are smaller; the game stacks the three enemies in a vertical formation at the right edge while the demo spreads them; the game HUD/frame is present; background art differs.
+
+Judge ONLY the VFX technique and the beat:
+1. Scene darkens to a cool blue-violet grade with purple clouds rolling in.
+2. Clouds part; a layered sun (bright disc, corona, wisps) appears top-right.
+3. Many varied-width god-rays fan down from the sun, broken by cloud gaps, with haze.
+4. The strongest shafts land on the enemies, staggered; soft cones brightest at the ground pool.
+5. Enemies soak red-hot with scorch, flame tongues, embers, warm rim light.
+6. Release: clouds close, grade returns to normal.
+
+Answer briefly (<=100 words):
+- VERDICT: MATCH / CLOSE / MISMATCH
+- Techniques present on the RIGHT vs missing.
+- Any real defect (white flash, blown highlights, missing sun, no rays, flat red blob, unreadable HUD).
+Do not judge character art or enemy arrangement.

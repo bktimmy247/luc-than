@@ -99,6 +99,80 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "48c681598a99b150c652fe8d1842fe2e423f3581a7bec20910681d76a19fd190",
       "bytes": 724298
+    },
+    "vfx-solar-sun": {
+      "frames": 24,
+      "cellW": 672,
+      "cellH": 672,
+      "frameMs": 160,
+      "blend": "lighter",
+      "pivot": 336,
+      "foot": 336,
+      "role": "Kim O solar ultimate sun v2: 24-frame flipbook baked by calling the approved demo renderer's own sun_patch() (render_kimo_v3b.py): limb darkening, granulation, faculae, corona streamers, chromosphere, front cloud wisps; wide bloom removed (runtime radial gradients). Additive on black, 672 px cells = 2x display, t=2.5..6.18 s step 0.16 s, 4 pages 2016x1344 (~10.3 MiB decoded each).",
+      "generator": "scripts/hero/bake-kimo-sun-flipbook.py (imports render_kimo_v3b.sun_patch; own renderer, no third-party pixels)",
+      "pageFrames": 6,
+      "cols": 3,
+      "rows": 2,
+      "pages": [
+        {
+          "file": "vfx-solar-sun-p0-6f0bb82c.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2016,
+          "atlasHeight": 1344,
+          "sha256": "6f0bb82c7ad34c29ee08654001e262fdeb4f3799e48fe1a6dfcded4a240f36b6",
+          "bytes": 91618
+        },
+        {
+          "file": "vfx-solar-sun-p1-56d78635.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2016,
+          "atlasHeight": 1344,
+          "sha256": "56d786355b4f027572a9a6634bdeb187c24dcc1e8b3ff1802fbf61c5fc4878d6",
+          "bytes": 93538
+        },
+        {
+          "file": "vfx-solar-sun-p2-580068c5.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2016,
+          "atlasHeight": 1344,
+          "sha256": "580068c561d5373aa4e2b2f38bf34c8f62c1f1ff5b1c6ff70d862e357009857d",
+          "bytes": 93830
+        },
+        {
+          "file": "vfx-solar-sun-p3-9a32a50b.webp",
+          "cols": 3,
+          "rows": 2,
+          "frames": 6,
+          "atlasWidth": 2016,
+          "atlasHeight": 1344,
+          "sha256": "9a32a50b49885ad0956f32a8eb9ec74bb7d9b1a681438f2289ea42a8865825cb",
+          "bytes": 94350
+        }
+      ]
+    },
+    "vfx-solar-noise": {
+      "file": "vfx-solar-noise-902efc3d.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 1090,
+      "cellH": 400,
+      "atlasWidth": 1090,
+      "atlasHeight": 400,
+      "frameMs": 1000,
+      "blend": "source-over",
+      "pivot": 0,
+      "foot": 0,
+      "role": "Kim O solar ultimate: demo noise fields sampled at runtime (data, never drawn): R/G rows 0-209 cloud fbm, rows 210-255 god-ray occlusion OCC/OCC2, R rows 260-268 ray streaming; B haze fbm",
+      "generator": "scripts/hero/build-kimo-solar-vfx.py (same seeds as render_kimo_v3b.py; lossless)",
+      "sha256": "902efc3d23bf1e6eedfcc162332357d8b7a1414b5e10713e52b213353a486839",
+      "bytes": 239688
     }
   },
   "sfx": {
