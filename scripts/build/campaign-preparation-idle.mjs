@@ -70,8 +70,11 @@ export async function buildPreparationIdlePages(root, specs, { pageFrames = PREP
 export async function installCampaignPreparationIdle(root) {
   const file = join(root, 'dist', 'index.html');
   let html = readFileSync(file, 'utf8');
-  const anchor = 'const preparationIdlePacks = {};';
-  if (html.split(anchor).length !== 2) throw new Error('Preparation idle pack anchor');
+  // Owned slots (S6-P3 deep-clean, strategy C): the afk-chest fragment authors each pack
+  // table as `const X = /*HV_BUILD:packs:x*/{};` and this step consumes the markers with
+  // computed JSON. Descriptor parsing stays genuine vm evaluation of the built page.
+  const anchor = '/*HV_BUILD:packs:preparationIdle*/{}';
+  if (html.split(anchor).length !== 2) throw new Error('Preparation idle pack slot');
   const packs = await buildPreparationIdlePages(root, preparationSourceSpecs(html));
   const attacks=preparationSourceSpecs(html,'farmAttackSpecs');
   const bach=JSON.parse(readFileSync(join(root,'assets/characters/bach-dien/runtime-meta.json'),'utf8'));
@@ -83,14 +86,16 @@ export async function installCampaignPreparationIdle(root) {
   const runPacks=await buildPreparationIdlePages(root,runs,{pageFrames:8,outputBase:'assets/characters/campaign-run-v1',includePoster:false});
   const vfx=preparationSourceSpecs(html,'farmBasicVfxSpecs');
   const vfxPacks=await buildPreparationIdlePages(root,vfx,{pageFrames:8,outputBase:'assets/characters/campaign-vfx-v1',includePoster:false});
-  html=html.replace(anchor, () => 'const preparationIdlePacks = ' + JSON.stringify(packs) + ';');
-  for(const [name,value] of [['farmAttackPacks',attackPacks],['farmVfxPacks',vfxPacks],['farmRunPacks',runPacks]]){
-    const token='const '+name+' = {};';if(html.split(token).length!==2)throw new Error('Campaign pack anchor '+name);
-    html=html.replace(token,()=> 'const '+name+' = '+JSON.stringify(value)+';');
+  html=html.replace(anchor, () => JSON.stringify(packs));
+  for(const [name,slot,value] of [['farmAttackPacks','/*HV_BUILD:packs:farmAttack*/{}',attackPacks],['farmVfxPacks','/*HV_BUILD:packs:farmVfx*/{}',vfxPacks],['farmRunPacks','/*HV_BUILD:packs:farmRun*/{}',runPacks]]){
+    if(html.split(slot).length!==2)throw new Error('Campaign pack slot '+name);
+    html=html.replace(slot,()=>JSON.stringify(value));
   }
-  const descriptor='const farmAttackSpecs =';
-  const start=html.indexOf(descriptor),end=html.indexOf(';',start);
-  html=html.slice(0,start)+descriptor+' '+JSON.stringify(attacks)+';'+html.slice(end+1);
+  const specSlot='/*HV_BUILD:farmAttackSpecs*/';
+  const start=html.indexOf(specSlot);
+  if(start<0||html.indexOf(specSlot,start+1)>=0)throw new Error('farmAttackSpecs slot missing/ambiguous');
+  const end=html.indexOf(';',start);
+  html=html.slice(0,start)+JSON.stringify(attacks)+';'+html.slice(end+1);
   writeFileSync(file,html);
   writeFileSync(join(root, 'dist', 'preparation-idle-packs.json'), JSON.stringify(packs));
   console.log('Preparation idle + campaign ATK/VFX: canonical RGBA pages, authored registration.');

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { REWARD_ICONS, REWARD_ICON_FALLBACK } from '../scripts/result-reward-icons.mjs';
+import { patchLoadingImages } from '../scripts/build/loading-lossless.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
@@ -27,7 +28,7 @@ test('battle.html reward cards mirror the shared map (no drift, gems present, ne
   assert.match(battle, /RESULT_REWARD_ART_FALLBACK = "assets\/result-art\/reward-empty-slot-imagen-v154\.png"/);
   for (const [id, src] of Object.entries(REWARD_ICONS)) {
     const key = id === 'shards' ? 'shards' : id;
-    assert.ok(battle.includes(`${key}: "${src}"`), `battle.html missing ${key} -> ${src}`);
+    assert.ok(battle.includes(patchLoadingImages(`${key}: "${src}"`)), `battle.html missing ${key} -> ${src}`);
   }
   const cardMap = battle.slice(battle.indexOf('RESULT_REWARD_ART_ICONS = Object.freeze({'),
     battle.indexOf('const RESULT_REWARD_ART_FALLBACK'));
@@ -46,12 +47,17 @@ test('result loot tiles use the shared map instead of a private icon table', () 
 });
 
 test('result word mark is vector, sized to the crest, and no longer the 480px raster', () => {
+  // Deep-clean P2 m2: the word-mark rewrite is pre-applied in source battle.html; its
+  // <style> lives in the chain-position head fragment. Same assertions, new owners.
+  const battle = read('battle.html');
   const patch = read('scripts/build/owner-refresh-20261018.mjs');
-  assert.ok(patch.includes('assets/result-art/result-word-v2/'), 'word mark not pointed at the vector asset');
-  assert.ok(/result-word-v2\/[\s\S]{0,40}\.svg/.test(patch), 'word mark src is not an .svg');
+  const head = read('src/ui/folded/owner-refresh-word-mark-head.html');
+  assert.ok(battle.includes('assets/result-art/result-word-v2/'), 'word mark not pointed at the vector asset');
+  assert.ok(/result-word-v2\/[\s\S]{0,40}\.svg/.test(battle), 'word mark src is not an .svg');
+  assert.ok(!battle.includes('-letters.png'), 'raster lettering still referenced');
   assert.ok(!patch.includes('-letters.png'), 'raster lettering still referenced');
-  assert.match(patch, /\.irv-word\{[^}]*width:min\(62vw,286px\)!important/);
-  assert.match(patch, /\.irv-word\{[^}]*aspect-ratio:auto!important/);
+  assert.match(head, /\.irv-word\{[^}]*width:min\(62vw,286px\)!important/);
+  assert.match(head, /\.irv-word\{[^}]*aspect-ratio:auto!important/);
   const svg = read('assets/result-art/result-word-v2/victory.svg');
   assert.match(svg, /viewBox="0 0 [\d.]+ [\d.]+"/);
   assert.ok(!/<text/.test(svg), 'word mark must be outlines, not live text');

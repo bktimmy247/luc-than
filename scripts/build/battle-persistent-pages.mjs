@@ -43,7 +43,12 @@ export function patchBattlePersistentPages(input, packs) {
   if (!(budget > 0) || budget > 32 * 1024 * 1024) throw new Error('Persistent atlas window exceeds 32 MiB');
   const helpers = [atlasDecodedBytes, atlasDecodeScale, clipSource, downsampleDecodedAtlas, createDecodedAtlasCache]
     .map(fn => fn.toString()).join('\n');
-  once('  const BATTLE_NATIVE_ATLAS_CACHE=', `  /* HV_BATTLE_PERSISTENT_PAGES_V1 */
+  // Explicit slot contract (deep-clean P2): source battle.html owns
+  // /*HV_BUILD:persistent-pages*/ (resident runtime block) and
+  // /*HV_BUILD:persistent-budget*/0 (native budget partition). The three
+  // draw-call rewrites are pre-applied in source battle.html, so this step
+  // fills exactly two slots and edits no ad-hoc anchors.
+  once('/*HV_BUILD:persistent-pages*/', `/* HV_BATTLE_PERSISTENT_PAGES_V1 */
   const __hvPersistentPages=(()=>{
     ${helpers}
     const cache=createDecodedAtlasCache({maxBytes:${budget},maxLoading:1});
@@ -51,21 +56,10 @@ export function patchBattlePersistentPages(input, packs) {
   })();
   window.__HV_PERSISTENT_ATLASES=()=>__hvPersistentPages.inspect();
   window.addEventListener('pagehide',()=>__hvPersistentPages.clear(),{once:true});
-  /* HV_BATTLE_PERSISTENT_PAGES_END */
-  const BATTLE_NATIVE_ATLAS_CACHE=`);
+  /* HV_BATTLE_PERSISTENT_PAGES_END */`);
   // Partition the existing normal native budget, rather than add another full
   // atlas budget. Authored action leases retain their existing temporary peak.
-  once('maxBytes=__hvNativeLowMemoryIOS?64*1024*1024:128*1024*1024,',
-    `maxBytes=(__hvNativeLowMemoryIOS?64*1024*1024:128*1024*1024)-${budget},`);
-  once('function drawLucAnhAtlas(context,key,frame,x,y,width,height,options={}){',
-    `function drawLucAnhAtlas(context,key,frame,x,y,width,height,options={}){
-    if(key==='idle')return __hvPersistentPages.draw(context,'luc-idle',frame,x,y,width,height,{baseline:46,...options,round:true});`);
-  once('drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES[key],frame,0,0,620,348,{baseline:42})',
-    `(key==='idle'?__hvPersistentPages.draw(context,'dinh-idle',frame,0,0,620,348,{baseline:42}):drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES[key],frame,0,0,620,348,{baseline:42}))`);
-  once('    if(!guarded.length)return;\n    const image=DINH_LOI_IMAGES.skill1Shield;if(!image?.complete||image.naturalWidth<2)return;const frame=dinhLoiFrame(time,true);\n    for(const unit of guarded)drawDinhLoiAtlasFrame(context,image,frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});',
-    `    if(!guarded.length){__hvPersistentPages.release('dinh-shield');return;}
-    const frame=dinhLoiFrame(time,true);
-    for(const unit of guarded)__hvPersistentPages.draw(context,'dinh-shield',frame,unit.x,unit.y,330,186,{baseline:93,screen:true,alpha:.82});`);
+  once('/*HV_BUILD:persistent-budget*/0', String(budget));
   return html;
 }
 

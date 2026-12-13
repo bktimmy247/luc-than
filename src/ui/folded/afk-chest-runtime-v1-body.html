@@ -904,14 +904,16 @@ function rosterPortraitStyle(source) {
 
 const AFK_THAY_MO_IDLE_DURATIONS = [60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 60];
 /* Presentation owner for Chinh chiến. Rewards and battles keep their domain owners. */
+/* HV_CAMPAIGN_MOBILE_ATLAS_V1 */
+const __HV_CAMPAIGN_LOW_MEMORY=(()=>{try{const n=navigator,ua=String(n?.userAgent||''),platform=String(n?.platform||''),touch=Number(n?.maxTouchPoints||0),memory=Number(n?.deviceMemory||0);return /iPad|iPhone|iPod/i.test(ua)||(platform==='MacIntel'&&touch>1)||(memory>0&&memory<=4);}catch(_){return false;}})();
 const sceneState = { root: null, canvas: null, active: false, scope: null, resizeObserver: null,
   raf: 0, rafRelease: null, timer: 0, timerRelease: null, booted: false,
   lastFrame: 0, farmTime: 0, farmReady: true, width: 390, height: 300, draft: null, slot: 0, checkpoint: null, launching: false,
   claiming: false, activationGeneration: 0 };
 const sceneResourceCache = typeof createCampaignResourcePackCache === 'function'
   ? createCampaignResourcePackCache({
-      maxDecodedBytes: 96 * 1024 * 1024,
-      maxLoading: 2,
+      maxDecodedBytes: /*HV_BUILD:campaign-cache*/96 * 1024 * 1024,
+      maxLoading: __HV_CAMPAIGN_LOW_MEMORY ? 1 : 2,
       clearDelayMs: 10_000,
       makeImage: () => { const image = new Image(); image.decoding = 'async'; return image; },
       load: (pack, image) => new Promise((resolve, reject) => {
@@ -966,7 +968,7 @@ function preparationEnemyArt(pick, enemies) {
     src: 'assets/battle-runtime/embedded-' + poses[pick.archetype] + '.webp',
     cols: 4, rows: 2, column: 0, row: 1, mirror: true
   };
-  return { src: 'assets/battle-runtime/embedded-04.webp', cols: 3, rows: 2,
+  return { src: 'assets/battle-runtime/embedded-04-isolated-v1.webp', cols: 3, rows: 2,
     column: pick.slot % 3, row: Math.floor(pick.slot / 3), mirror: true };
 }
 const escapeScene = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -975,7 +977,7 @@ const sceneClock = value => { const s = Math.max(0, Math.floor(value)); return [
 const sceneRewards = [
   ['gold', 'Vàng', 'assets/result-icons-art/gold-imagen.png'],
   ['tinh', 'Tinh thông', 'assets/result-icons-art/mastery-imagen.png'],
-  ['hoat', 'Hoạt lực', 'assets/ui/menu-v3233/icons/resource-energy-imagen.png']
+  ['hoat', 'Hoạt lực', 'assets/ui/menu-v3233/icons/lossless-v1/resource-energy-imagen.webp']
 ];
 const sceneDock = [['hub', 'hub', 'Thành Chính'], ['heroes', 'heroes', 'Tướng'], ['team', 'team', 'Trợ trận'], ['daily', 'daily', 'Lịch Luyện'], ['campaign', 'expedition', 'Chinh chiến']];
 function campaignActorArtId(value) {
@@ -998,7 +1000,7 @@ const spriteSpecs = {
 
 // Filled by the build from the final authored descriptors. Each page preserves
 // complete source cells; only current/next pages and one small idle are leased.
-const preparationIdlePacks = {};
+const preparationIdlePacks = /*HV_BUILD:packs:preparationIdle*/{};
 Object.assign(spriteSpecs,{"lac_yen":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"cung_thu_tre":{"src":"assets/battle-runtime/embedded-06.webp","frames":1,"cols":4,"cellW":384,"cellH":461,"ms":1000,"pivot":192,"foot":461,"body":403},"co_dao_ganh_hoi":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"phong_tu":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332},"thuy_nuong_roi_nuoc":{"src":"assets/battle-runtime/embedded-10.webp","frames":1,"cols":4,"cellW":384,"cellH":455,"ms":1000,"pivot":192,"foot":455,"body":411},"hong_lien_dao_nuong":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"thach_quyen":{"src":"assets/battle-runtime/embedded-08.webp","frames":1,"cols":4,"cellW":443.5,"cellH":412,"ms":1000,"pivot":221.75,"foot":412,"body":389},"to_diep":{"src":"assets/battle-runtime/embedded-09.webp","frames":1,"cols":4,"cellW":443.5,"cellH":376,"ms":1000,"pivot":221.75,"foot":376,"body":332}});
 Object.assign(spriteSpecs,{ky_van:{"src":"assets/characters/ky-van/campaign/idle-0.webp","frames":83,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"durations":[33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333]}});
 Object.assign(preparationIdlePacks,{ky_van:{"pageFrames":16,"pages":[{"src":"assets/characters/ky-van/campaign/idle-0.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-1.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-2.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-3.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-4.webp","frames":16,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":4},{"src":"assets/characters/ky-van/campaign/idle-5.webp","frames":3,"cols":4,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":1}],"poster":{"src":"assets/characters/ky-van/campaign/idle-poster.webp","frames":1,"cols":1,"cellW":240,"cellH":220,"pivot":120,"foot":215.5,"body":209.5,"ms":null,"rows":1,"frameIndex":0}}});
@@ -1024,10 +1026,10 @@ function preparationSpriteFor(pick, time) {
 }
 
 // Authored Basic atlases. Fixed pivots measured once, never recentered per frame.
-const farmAttackPacks = {};
-const farmVfxPacks = {};
-const farmRunPacks = {};
-const farmAttackSpecs = {
+const farmAttackPacks = /*HV_BUILD:packs:farmAttack*/{};
+const farmVfxPacks = /*HV_BUILD:packs:farmVfx*/{};
+const farmRunPacks = /*HV_BUILD:packs:farmRun*/{};
+const farmAttackSpecs = /*HV_BUILD:farmAttackSpecs*/{
   co_nuong: { src:'assets/characters/co-nuong/basic.webp',frames:18,cols:6,cellW:480,cellH:440,ms:4000/18,pivot:215,foot:431,body:409 },
   linh_dong: {src:'assets/characters/linh-dong/basic-atlas.webp',frames:44,cols:8,cellW:480,cellH:440,ms:34,pivot:240,foot:424,body:335,moveToTarget:true},
   bach_dien: {src:'assets/characters/bach-dien/basic-atlas.webp',frames:30,cols:6,cellW:480,cellH:440,ms:1000/30,pivot:253.5,foot:415,body:395,moveToTarget:true},
@@ -1304,7 +1306,7 @@ function campaignWorldForChapter(index) {
   return CAMPAIGN_CHAPTER_WORLDS[Number.isInteger(index) ? index : 0] || CAMPAIGN_CHAPTER_WORLDS[0];
 }
 // One shared, deterministic presentation clock; no transactions or combat state.
-function sampleCampaignFarm(time, squad, quiet = false, specs = {}, world = null) {
+/*HV_BUILD:farm-attack-specs*/function sampleCampaignFarm(time, squad, quiet = false, specs = {}, world = null) {
   if (quiet || !squad.length) return null;
   const tick=Math.max(0,Number(time)||0), cycle=Math.floor(tick/24000), elapsed=tick%24000;
   const path=world?.path||CAMPAIGN_TRAVEL_PATH;
@@ -1411,7 +1413,7 @@ function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
   const image=imageForScene(monster.src);
   const ready=image.complete&&image.naturalWidth>0;
   if(layer==='monsters-back'||layer==='monsters-front') {
-    // Attack atlases are requested with their spec only by the attacking actor.
+    // Attack atlases are requested with their spec only by the attacking actor./*HV_BUILD:farm-prefetch*/
 
     for(const mob of [...farm.mobs].sort((a,b)=>a.worldY-b.worldY)) {
       if(!ready||mob.alpha<=0)continue;
@@ -1712,9 +1714,9 @@ function mountScene() {
   if (sceneState.root) { observeSceneCanvas(); return; }
   const root = document.createElement('section'); root.id = 'hvCampaignScene'; root.hidden = true;
   root.setAttribute('aria-label', 'Chinh chiến');
-  root.innerHTML = `<div class="cs-home"><header class="cs-header"><img class="cs-avatar" data-scene-avatar src="assets/ui/menu-v3233/icons/profile-ong-pho-imagen.png" alt=""><div><span class="cs-eyebrow">AN BÁ ĐẠO</span><b class="cs-leader" data-scene-leader></b><small>Lực chiến <strong data-scene-power></strong></small><small class="cs-player-xp" data-player-level></small></div><div class="cs-wallet"><span><img src="assets/ui/menu-v3233/icons/resource-gold-imagen.png" alt="Vàng"><b data-scene-gold></b></span><span><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="Ngọc"><b data-scene-gems></b></span><span><img src="assets/ui/menu-v3233/icons/resource-energy-imagen.png" alt="Thể lực"><b data-scene-stamina></b></span></div></header>
+  root.innerHTML = `<div class="cs-home"><header class="cs-header"><img class="cs-avatar" data-scene-avatar src="assets/ui/menu-v3233/icons/lossless-v1/profile-ong-pho-imagen.webp" alt=""><div><span class="cs-eyebrow">AN BÁ ĐẠO</span><b class="cs-leader" data-scene-leader></b><small>Lực chiến <strong data-scene-power></strong></small><small class="cs-player-xp" data-player-level></small></div><div class="cs-wallet"><span><img src="assets/ui/menu-v3233/icons/lossless-v1/resource-gold-imagen.webp" alt="Vàng"><b data-scene-gold></b></span><span><img src="assets/ui/menu-v3233/icons/lossless-v1/resource-gem-imagen.webp" alt="Ngọc"><b data-scene-gems></b></span><span><img src="assets/ui/menu-v3233/icons/lossless-v1/resource-energy-imagen.webp" alt="Thể lực"><b data-scene-stamina></b></span></div></header>
     <main class="cs-scroll"><section class="cs-landscape"><div class="cs-route"><span class="cs-eyebrow" data-scene-chapter></span><h1 data-scene-title></h1><button type="button" class="cs-stage-pill" data-scene-action="open-stages" aria-label="Xem tiến độ ải">Ải <b data-scene-stage-label>—</b></button><div class="cs-level-gate" data-player-gate hidden><span data-player-gate-text></span><br><button type="button" class="cs-xp-help" data-scene-action="open-chest">Nhận EXP từ rương</button> · <button type="button" class="cs-xp-help" data-scene-action="player-quests">Nhiệm vụ</button></div></div><button type="button" class="cs-minimap" data-scene-action="open-map" aria-label="Mở bản đồ hành quân"><span class="cs-map-art"><img src="assets/ui/campaign/campaign-map-v3.webp" alt="Tuyến đường qua làng và cổng thành"><i data-map-viewport aria-hidden="true"></i><i data-map-party aria-hidden="true"></i></span><span>Bản đồ</span></button><canvas class="cs-canvas" aria-label="Đội tướng đang thám hiểm"></canvas><div class="cs-hud"><button type="button" class="cs-chest-fab" data-scene-action="open-chest" aria-label="Rương treo máy"><img src="assets/ui/campaign-v1/afk-chest-v1.webp" alt=""><time data-afk-time>00:00:00</time><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress></button><button type="button" class="cs-swap" data-scene-action="prepare">Đổi đội hình</button><button type="button" class="cs-primary cs-challenge" data-hv-afk-challenge aria-label="Khiêu chiến"><span class="cs-challenge-badge" aria-hidden="true"><img class="cs-sword cs-sword-left" src="assets/ui/campaign/challenge-sword-v1.webp" alt="" draggable="false"><img class="cs-sword cs-sword-right" src="assets/ui/campaign/challenge-sword-v1.webp" alt="" draggable="false"><i class="cs-sword-flash"></i></span><span class="cs-challenge-label">Khiêu chiến</span></button></div></section></main>
-    <nav class="cs-dock" aria-label="Điều hướng game">${sceneDock.map(([target, icon, label]) => `<button data-scene-nav="${target}" ${target === 'campaign' ? 'aria-current="page"' : ''}><img src="assets/ui/menu-v3233/icons/${icon}.png" alt="">${label}</button>`).join('')}</nav></div>
+    <nav class="cs-dock" aria-label="Điều hướng game">${sceneDock.map(([target, icon, label]) => `<button data-scene-nav="${target}" ${target === 'campaign' ? 'aria-current="page"' : ''}><img src="assets/ui/menu-v3233/icons/lossless-v1/${icon}.webp" alt="">${label}</button>`).join('')}</nav></div>
     <section class="cs-prepare" hidden aria-labelledby="csPrepareTitle"></section>
     <dialog class="cs-chest-sheet" aria-labelledby="csChestTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-chest" aria-label="Đóng">×</button><span class="cs-eyebrow">THU HOẠCH TREO MÁY</span><h2 id="csChestTitle">Rương treo máy</h2><p data-afk-status></p><div class="cs-time"><time data-afk-time>00:00:00</time><span>/ 15:00:00</span></div><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress><p class="cs-cap-note">Tối đa 15 giờ</p><p data-player-exp-help><b data-afk-player-xp></b><br>240 EXP/giờ · chỉ cộng khi nhận rương.<br>Thắng ải lần đầu và nhận nhiệm vụ cũng cho EXP.</p><div class="cs-rewards">${sceneRewards.map(([key, name, src]) => `<div><img src="${src}" alt=""><b data-afk-amount="${key}">0</b><small>${name}</small></div>`).join('')}</div><button type="button" class="cs-secondary cs-claim" data-hv-afk-claim disabled>Nhận thưởng</button></dialog>
     <dialog class="cs-map-sheet" aria-labelledby="csMapTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-map" aria-label="Đóng bản đồ">×</button><h2 id="csMapTitle">Đường hành quân</h2><span class="cs-map-art"><img src="assets/ui/campaign/campaign-map-v3.webp" alt="Tuyến đường qua làng và cổng thành"><i data-map-viewport aria-hidden="true"></i><i data-map-party aria-hidden="true"></i></span><p>Điểm vàng: đội hình · Khung sáng: vùng đang xem</p></dialog>

@@ -18,5 +18,5 @@ test('Dinh Loi and Luc Anh source declares shared loader ownership hooks', () =>
   assert.match(battle, /BATTLE_NATIVE_ATLAS_CACHE/);
   assert.match(battle, /function dinhLoiImage/);
   assert.match(battle, /function lucAnhImage/);
-  assert.match(battle, /maxBytes=__hvNativeLowMemoryIOS\?64\*1024\*1024:128\*1024\*1024/);
+  assert.match(battle, /maxBytes=\(__hvNativeLowMemoryIOS\?144\*1024\*1024:128\*1024\*1024\)-\/\*HV_BUILD:persistent-budget\*\//);
 });

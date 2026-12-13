@@ -98,3 +98,18 @@ test('the shell installs the idle-fit runtime next to the tabs runtime', () => {
   const ui = read('src/ui/hero-detail-tabs.js');
   assert.doesNotMatch(ui, /idleH:|idleShiftU:|idleShiftXU:/);
 });
+
+// S6-DC-P1 (strategy A): the detail-idle optional-target rewrite is pre-applied to source
+// index.html (scripts/build/detail-idle-target.mjs deleted). This is the fail-closed contract
+// that replaced the silent `continue` of the old build step: every detail idle renderer must
+// ship the (target) signature + `const own=!target` so the SSR/summon screen can reuse them.
+test('all four detail idle renderers ship the optional-target contract in source', () => {
+  const html = read('index.html');
+  const once = (needle) => assert.equal(html.split(needle).length - 1, 1, needle + ' must appear exactly once');
+  once('function startLucAnhDetailIdle(target){const own=!target;');
+  once('function startLinhDongDetailIdle(target){const own=!target;');
+  once('function startBeAnDetailIdle(target){const own=!target;');
+  once('function startOwnerRefreshDetailIdle(id,target){const own=!target;');
+  assert.ok(!existsSync(new URL('../scripts/build/detail-idle-target.mjs', import.meta.url)), 'anchor-editing module must be deleted');
+});
+

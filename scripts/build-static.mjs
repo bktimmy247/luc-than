@@ -45,6 +45,23 @@ for (const name of ['index.html', 'battle.html']) {
   writeFileSync(slotPath, slotHtml.replace(/<!--HV_SLOT_(?:HEAD|BODY)_\d{3}(?::[^>]*)?-->\n?/g, ''));
 }
 
+// S6-DC-P1: marker-slot contract (deep-clean audit strategy B). Modules with a
+// computed head/body payload fill their own `<!--HV_BUILD:*-->` slot instead of
+// anchor-matching surrounding code. A source-static marker right before
+// </head>/</body> would flip dist byte order against the chain-position fragment
+// installs (see the afk-chest-runtime-v1 comment below), so the marker is placed
+// HERE at the module's chain position and consumed by the module in the same step.
+function placeBuildMarker(file, marker, at) {
+  const tag = at === 'head' ? '</head>' : at === 'body' ? '</body>' : null;
+  if (!tag) throw new Error(`placeBuildMarker: unknown position ${at}`);
+  const htmlPath = join(out, file);
+  let html = readFileSync(htmlPath, 'utf8');
+  if (html.includes(marker)) throw new Error(`placeBuildMarker: ${marker} already present in ${file}`);
+  if (html.split(tag).length !== 2) throw new Error(`placeBuildMarker: ${file} must contain exactly one ${tag}`);
+  html = html.replace(tag, `${marker}\n${tag}`);
+  writeFileSync(htmlPath, html);
+}
+
 // S3a: the hub stylesheet is a real file now (src/ui/styles/*.css), linked from
 // index.html at the exact position of the <style> blocks it replaced. Copy it
 // before the patch owners run so dist always ships what the <link> points at.
@@ -214,8 +231,11 @@ installFoldedFragment(root, { fragment: 'afk-chest-runtime-v1-body.html', id: 'h
   html = html.replace(tail, tail.slice(0, -2) + ' window.HonVietReturnContext?.afterScreenChange?.({name}); }');
   writeFileSync(indexPath, html);
 }
-// S6-generators: forge-item-assets-v1.mjs moved to scripts/build/forge-item-assets.mjs (top-level
-// build step: forge runtime/CSS + registry head install into dist/index.html).
+// S6-generators: forge-item-assets-v1.mjs moved to scripts/build/forge-item-assets.mjs.
+// S6-DC-P1 (strategy B): head slot placed at this chain position; the module fills
+// <!--HV_BUILD:forge-head--> + the static <!--HV_BUILD:forge-runtime--> slot in
+// source index.html (dead renderForge region deleted). No anchor matching remains.
+placeBuildMarker('index.html', '<!--HV_BUILD:forge-head-->', 'head');
 await import('./build/forge-item-assets.mjs');
 // S6-coupled: settlement-navigation-v1 + return-context-v1 + opening-loop-v1 folded into
 // source as one coupled group (opening-loop's battleMarker edit lands on settlement-nav's
@@ -293,7 +313,13 @@ installFoldedFragment(root, { fragment: 'expedition-runtime-v1-body.html', id: '
 // unimported (tests read/execute it); source index.html unchanged.
 installFoldedFragment(root, { fragment: 'shop-runtime-v1-head.html', id: 'hv-shop-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'shop-runtime-v1-body.html', id: 'hv-shop-js', at: 'body' });
-// S6-generators: summon-runtime-v1.mjs moved to scripts/build/summon-runtime.mjs (summon screen runtime injector).
+// S6-generators: summon-runtime-v1.mjs moved to scripts/build/summon-runtime.mjs.
+// S6-DC-P1 (strategy B): head/body slots placed at this chain position; the module fills
+// <!--HV_BUILD:summon-head--> / <!--HV_BUILD:summon-body--> deterministically (no anchors,
+// no self-removal regexes). Must stay before summon-showcase (fills SUMMON_POSTERS_BUILD
+// inside the inlined src/ui/summon-runtime.js).
+placeBuildMarker('index.html', '<!--HV_BUILD:summon-head-->', 'head');
+placeBuildMarker('index.html', '<!--HV_BUILD:summon-body-->', 'body');
 await import('./build/summon-runtime.mjs');
 // S6-coupled: arena-runtime-v1.mjs folded — exact injected output committed as fragment(s)
 // in src/ui/folded/ and installed here at the old chain position. Owner file kept
@@ -459,7 +485,12 @@ installFoldedFragment(root, { fragment: 'challenge-3d-v1-body.html', id: 'hv-cha
 installFoldedFragment(root, { fragment: 'net-auth-v1-head.html', id: 'hv-net-auth-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'net-auth-v1-body.html', id: 'hv-net-auth-js', at: 'body' });
 // login-gate-v1.mjs stays in the chain (gate runtime is still build-time injected, anchored by the fold above).
-// S6-generators: login-gate-v1.mjs moved to scripts/build/login-gate.mjs (login gate runtime/CSS injector).
+// S6-generators: login-gate-v1.mjs moved to scripts/build/login-gate.mjs.
+// S6-DC-P1 (strategy B): head/body slots placed at this chain position; the module fills
+// <!--HV_BUILD:login-noise-head--> (noise script + css, exact order) and
+// <!--HV_BUILD:login-body--> deterministically (no anchors, no self-removal regexes).
+placeBuildMarker('index.html', '<!--HV_BUILD:login-noise-head-->', 'head');
+placeBuildMarker('index.html', '<!--HV_BUILD:login-body-->', 'body');
 await import('./build/login-gate.mjs');
 // 2026-09-27 login-gate modal stacking + battle-return route preservation.
 // Keep AFTER tkt-0074 (anchors on the inlined gate runtime). Do not edit index.html.
@@ -618,11 +649,12 @@ installFoldedFragment(root, { file: 'battle.html', fragment: 'result-screen-cont
 // 136) folded first (480/270 cells). Owner KEPT UNCHANGED + unimported (3 tests read it).
 // Prerequisite for roster-enemies-size (519). Roster-unblock step 3.
 
-// Low-memory campaign derivatives are generated before lifetime ownership is finalized.
-// S6-generators: campaign-mobile-atlas-v1.mjs moved to scripts/build/campaign-mobile-atlas.mjs
-// (campaign low-memory cache policy pass on dist/index.html; no resampled derivatives).
-const { installCampaignMobileAtlases } = await import('./build/campaign-mobile-atlas.mjs');
-await installCampaignMobileAtlases(root);
+// S6-P3(dc): campaign-mobile-atlas folded (strategy A - 100% static). The low-memory const
+// (/* HV_CAMPAIGN_MOBILE_ATLAS_V1 */ + __HV_CAMPAIGN_LOW_MEMORY IIFE) and the maxLoading
+// ternary are pre-applied verbatim to src/ui/folded/afk-chest-runtime-v1-body.html, installed
+// earlier in this chain. No mobile derivatives: canonical authored pixels on every device.
+// The dead 64/96 cache-bytes rewrite was dropped; campaign-farm-attack-specs owns the final
+// budget via the /*HV_BUILD:campaign-cache*/ slot in the same fragment.
 
 // Full-quality idle pages fit the preparation squad into the mobile cache.
 // S6-generators: campaign-preparation-idle-v1.mjs moved to scripts/build/campaign-preparation-idle.mjs
@@ -807,8 +839,10 @@ console.log(`Static preview written to ${out}`);
 
 
 // S6-generators: summon-showcase-assets-v1.mjs moved to scripts/build/summon-showcase.mjs
-// (build-time generator: 3 scene + 8 hero poster webp, then rewrites the dist SUMMON_POSTERS_BUILD
-// marker; reads the dist-only preparationIdlePacks emitted above. Same logic, same bytes).
+// S6-DC-P1 (strategy A+C): 3 scene + 8 hero poster webp are still computed here; the poster
+// map is now a static literal in src/ui/summon-runtime.js (SUMMON_POSTERS_BUILD) and this
+// step only asserts it matches the derived map. Reads the dist-only preparationIdlePacks
+// emitted above (frozen format, cross-package contract with campaign-preparation-idle).
 const { finalizeSummonShowcase } = await import('./build/summon-showcase.mjs');
 await finalizeSummonShowcase(root);
 // Final host DATA/save registration for the authored Cổ Nương hero.
@@ -817,6 +851,14 @@ await finalizeSummonShowcase(root);
 // Owner kept unimported (tests/co-nuong-bridge-contract.test.mjs executes its patch fn).
 
 
+// S6 deep-clean P2 m2/4: owner-refresh-20261018 battle half folded. All presentation
+// rewrites are pre-applied in source battle.html (marker /* OWNER_REFRESH_20261018 */);
+// installOwnerRefresh fills the /*HV_BUILD:owner-visual-runtime*/ slot with the canonical
+// src/runtime/owner-visual-review.js and fingerprints owner assets. The two injected
+// <style> blocks stay chain-position fragments so later head/body appenders keep their
+// order (the word-mark head style has no id attr in GT bytes; guard id is chain-unique).
+installFoldedFragment(root, { file: 'battle.html', fragment: 'owner-refresh-word-mark-head.html', id: 'owner-refresh-word-mark', at: 'head' });
+installFoldedFragment(root, { file: 'battle.html', fragment: 'owner-hide-legacy-result-art-body.html', id: 'owner-hide-legacy-result-art', at: 'body' });
 installOwnerRefresh(root);
 // S6-k2-reg: be-an's host registration (BE_AN_HOST_V1 block + detail dispatch + detail runtime) is
 // now pre-applied in source index.html in its chain order: owner-refresh line -> be-an -> authored
@@ -831,8 +873,9 @@ installOwnerRefresh(root);
 installFoldedFragment(root, { fragment: 'be-an-detail-layout-head.html', id: 'be-an-detail-layout', at: 'head' });
 // S6-k2-reg: authored-hero-install.mjs folded. Its generated host block (DATA.heroes /
 // CHARACTER_MANIFEST / AUTHORED_DETAIL_IDLE / roster arrays / detail idle) is pre-applied in
-// source index.html together with owner-refresh's host patch (owner marker => patchOwnerRefresh
-// returns early for index.html; it still patches battle.html + fingerprints assets); its scene +
+// source index.html together with owner-refresh's host patch (owner marker => host content
+// already in source; deep-clean P2: the battle rewrites are pre-applied too, installer =
+// slot fill + fingerprint); its scene +
 // splus-id assigns are pre-applied in the afk-chest body fragment; its battle runtime is
 // pre-applied in source battle.html; its authored SFX map fills the head fragment placeholder.
 // Its </head> detail style stays a chain-position fragment (later head appenders land after it).
@@ -850,11 +893,10 @@ console.log('HERO DOCTOR PASS '+JSON.stringify(await runHeroDoctor(root,{dist:tr
 // foot-shadow and hit-floater owner; S+ recovery hooks). Their head style is installed below
 // as a fragment at this exact chain position so later head appenders still land after it.
 installFoldedFragment(root, { file: 'battle.html', fragment: 'battle-hit-feedback-v1-head.html', id: 'action-damage-total-style', at: 'head' });
-// Last, after every anchor-based patch has matched the original text: full-quality atlases on phones.
-// S6-generators: ios-atlas-budget-v1.mjs moved to scripts/build/ios-atlas-budget.mjs (final text
-// rewrite of the maxBytes literal that battle-persistent-pages produced; same logic, same bytes).
-const { raiseIosAtlasBudget } = await import('./build/ios-atlas-budget.mjs');
-raiseIosAtlasBudget(root);
+// S6 deep-clean P2 m3/4: ios-atlas-budget folded into source — battle.html now declares the
+// 144 MiB iOS budget inline (maxBytes=(__hvNativeLowMemoryIOS?144*1024*1024:...)), and the
+// battle-persistent-pages step still fills /*HV_BUILD:persistent-budget*/ with the -20275200
+// partition. No build-time text rewrite remains.
 // S6-generators: dinh-loi-mobile-atlas-v1.mjs moved to scripts/build/dinh-loi-mobile-atlas.mjs
 // (phone glow-sheet table + cell-from-image draw rewrite on dist/battle.html).
 const { installDinhLoiMobileAtlases } = await import('./build/dinh-loi-mobile-atlas.mjs');
@@ -862,6 +904,8 @@ installDinhLoiMobileAtlases(root);
 // AFK/preparation farm: every authored hero gets a run-in + attack spec from the atlas they already ship.
 // S6-generators: campaign-farm-attack-specs-v1.mjs moved to scripts/build/campaign-farm-attack-specs.mjs
 // (AFK farm attack/VFX spec table + prefetch + scene budget on dist/index.html).
+// S6-P3(dc): anchors replaced by slots this step owns, authored in the afk-chest fragment:
+// /*HV_BUILD:farm-attack-specs*/, /*HV_BUILD:farm-prefetch*/, /*HV_BUILD:campaign-cache*/.
 const { installFarmAttackSpecs } = await import('./build/campaign-farm-attack-specs.mjs');
 installFarmAttackSpecs(root);
 // Đình Lôi glow sheets at half size on phones: his 443 MiB of atlases evicted our heroes' idle pages (flicker).
@@ -874,15 +918,21 @@ installFarmAttackSpecs(root);
 installFoldedFragment(root, { fragment: 'hero-rarity-stars-end.html', id: 'hv-polished-close-controls', at: 'end' });
 
 // Owner-requested clean tower scene preview, after legacy art owners.
-// S6-generators: hub-main-city-art-v1.mjs moved to scripts/build/hub-main-city-art.mjs (hub art URL rewrite).
-const { installMainCityArt } = await import('./build/hub-main-city-art.mjs');
-installMainCityArt(root);
+// S6-DC-P1 (strategy A): the hub-main-city-art module is folded and DELETED — the background
+// URL rewrite (citadel -> main-city-tower-cranes-v1) and the hub-foreground-depth <img>
+// removal are pre-applied to source index.html; the static head style is a chain-position
+// fragment (a source-inline </head> style would flip dist byte order). The module's
+// missing-asset guard stays fail-closed here.
+if (!existsSync(join(root, 'dist/assets/hub/an-ba-dao/main-city-tower-cranes-v1.webp'))) throw new Error('Main city art asset missing');
+installFoldedFragment(root, { fragment: 'main-city-art-v1-head.html', id: 'hv-main-city-art-v1', at: 'head' });
 
 // Owner 2026-11-05: SSR showcase reuses the exact detail idle renderers (optional target canvas). Keep LAST.
-// S6-generators: detail-idle-target-v1.mjs moved to scripts/build/detail-idle-target.mjs
-// (last-in-chain detail-idle optional-target pass; slot preserved).
-const { installDetailIdleTargets } = await import('./build/detail-idle-target.mjs');
-installDetailIdleTargets(root);
+// S6-DC-P1 (strategy A): detail-idle-target module folded into source index.html and DELETED.
+// The optional-target (target) rewrite of startLucAnh/startLinhDong/startBeAn/startOwnerRefresh
+// detail idles is pre-applied to source index.html (const own=!target contract, see
+// tests/hero-detail-idle-frame.test.mjs). No build step remains: the transform was
+// "same text, restructured" and is silent once the (target) form is present, so a
+// fail-closed assert on the source bodies replaces the deleted module.
 
 // S6a: tower / arena / expedition concept skins moved to static fragments
 // (src/ui/folded/index-concepts-*.html). Keep this call at the same position:

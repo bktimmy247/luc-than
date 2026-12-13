@@ -445,7 +445,7 @@
       <b class="hv-ptsf-title">Tụ Bảo Các</b>
       <button type="button" class="hv-ptsf-x" data-pts-back aria-label="Về chọn chợ"></button>
       <span class="hv-ptsf-pill p0"><img src="assets/items/materials/gold.png" alt="">${fmtN(P.gold)}</span>
-      <span class="hv-ptsf-pill p1"><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="">${fmtN(P.gems)}</span>
+      <span class="hv-ptsf-pill p1"><img src="assets/ui/menu-v3233/icons/lossless-v1/resource-gem-imagen.webp" alt="">${fmtN(P.gems)}</span>
       <span class="hv-ptsf-pill p2">${SO_IC}${fmtN(P.so)}</span>
       <div class="hv-ptsf-badge">Điểm <b>${fmtN(pts)}</b></div>
       ${SHOP.slice(0, 6).map((it, i) => {

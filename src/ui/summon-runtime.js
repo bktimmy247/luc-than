@@ -2,7 +2,7 @@
   if (typeof document === 'undefined' || !document.body) return;
   if (typeof prepareSummonPull !== 'function') return;
 
-  const summonPosters = {}; // SUMMON_POSTERS_BUILD
+  const summonPosters = {"linh_dong":"assets/ui/summon-scenes/hero-linh_dong.webp","bach_dien":"assets/ui/summon-scenes/hero-bach_dien.webp","thay_mo":"assets/ui/summon-scenes/hero-thay_mo.webp","luc_anh":"assets/ui/summon-scenes/hero-luc_anh.webp","dinh_loi":"assets/ui/summon-scenes/hero-dinh_loi.webp","ong_hang_pho":"assets/ui/summon-scenes/hero-ong_hang_pho.webp","tieu_phong":"assets/ui/summon-scenes/hero-tieu_phong.webp","ky_van":"assets/ui/summon-scenes/hero-ky_van.webp"}; // SUMMON_POSTERS_BUILD
   let showcaseIndex = 0;
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function paintShowcase() {

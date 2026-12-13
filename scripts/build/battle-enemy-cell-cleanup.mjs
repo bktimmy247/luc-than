@@ -22,8 +22,11 @@ export async function installBattleEnemyCellCleanup(root) {
     for(let x=r.x;x<r.x+r.w;x++)data.fill(0,(y*info.width+x)*4,(y*info.width+x)*4+4);
   await sharp(data,{raw:{width:info.width,height:info.height,channels:4}})
     .webp({lossless:true,effort:2}).toFile(join(root,'dist',OUTPUT));
+  // P0: the isolated URL now lives in the owning source files (root battle.html and
+  // the campaign fragment); this step only builds the asset and asserts the map.
   for(const file of ['battle.html','index.html']){
-    const path=join(root,'dist',file),html=readFileSync(path,'utf8');
-    writeFileSync(path,html.replaceAll(SOURCE,OUTPUT));
+    const html=readFileSync(join(root,'dist',file),'utf8');
+    if(html.includes(SOURCE))throw new Error('Enemy sheet source URL still present in dist/'+file);
+    if(!html.includes(OUTPUT))throw new Error('Enemy sheet isolated URL missing in dist/'+file);
   }
 }
