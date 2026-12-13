@@ -24,7 +24,7 @@ export const CHU_TUOC_HOA_THAN_HERO = Object.freeze({
     basic: Object.freeze({ id: 'chu_tuoc_hoa_than.basic', name: "Đòn Chu", description: "Hỏa thần dang đôi cánh lửa, vỗ mạnh một cái về bên phải; tăng bạo kích 8% cho bản thân trong 2 lượt.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'chu_tuoc_hoa_than.skill', name: "Đòn Chu", description: "Alias hiển thị của đòn thường, Chu Tước Hỏa Thần không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'chu_tuoc_hoa_than.ultimate', name: "Tuyệt Kỹ Chu", description: "Hỏa thần bay vút lên, hóa thân thành chim chu tước lửa khổng lồ; giảm giáp 15% cho mục tiêu trong 2 lượt.", target: 'Toàn bộ địch',
-      effects: [{"do":"status","who":"target","status":"armorDown","value":0.15,"turns":2}], cost: 60, cooldown: 0 })
+    ultimate: Object.freeze({ id: 'chu_tuoc_hoa_than.ultimate', name: "Tuyệt Kỹ Chu", description: "Hỏa thần triệu hồi chim chu tước lửa bay quét ngang toàn bộ đội hình địch, gây sát thương lần lượt từng địch khi bay qua; thiêu đốt 8% công mỗi lượt trong 2 lượt và giảm giáp 15% trong 2 lượt.", target: 'Toàn bộ địch',
+      effects: [{"do":"status","who":"target","status":"armorDown","value":0.15,"turns":2},{"do":"status","who":"target","status":"burn","pctAtk":0.08,"turns":2}], cost: 60, cooldown: 0 })
   })
 });

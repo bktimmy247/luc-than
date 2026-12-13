@@ -1,0 +1,2492 @@
+{
+ "frames": 353,
+ "calib": {
+  "dateNow0": 1797129029.146,
+  "perfNow0": 7408.299999999814,
+  "lastFrameTs": 1797129029.125181,
+  "nFrames": 29
+ },
+ "actor": "p-0",
+ "canvas": {
+  "w": 1265,
+  "h": 688,
+  "cw": 1265,
+  "ch": 687,
+  "rect": [
+   0,
+   122,
+   1265,
+   686.84375
+  ],
+  "dpr": 1,
+  "inner": [
+   1280,
+   720
+  ]
+ },
+ "hpBefore": [
+  {
+   "id": "p-0",
+   "hp": 990,
+   "energy": 35
+  },
+  {
+   "id": "e-0",
+   "hp": 1150,
+   "energy": 58
+  },
+  {
+   "id": "e-1",
+   "hp": 1350,
+   "energy": 35
+  },
+  {
+   "id": "e-2",
+   "hp": 1350,
+   "energy": 35
+  }
+ ],
+ "hpAfter": [
+  {
+   "id": "p-0",
+   "hp": 990,
+   "energy": 63
+  },
+  {
+   "id": "e-0",
+   "hp": 757,
+   "energy": 58
+  },
+  {
+   "id": "e-1",
+   "hp": 1350,
+   "energy": 35
+  },
+  {
+   "id": "e-2",
+   "hp": 1350,
+   "energy": 35
+  }
+ ],
+ "timing": [
+  {
+   "actor": "p-0",
+   "hero": "kim-o-chien-than",
+   "kind": "ultimate",
+   "marker": "release",
+   "at": 7937.199999999953
+  },
+  {
+   "actor": "p-0",
+   "hero": "kim-o-chien-than",
+   "kind": "ultimate",
+   "marker": "solar-shaft",
+   "target": "e-0",
+   "hit": true,
+   "at": 10219.399999999907
+  },
+  {
+   "actor": "p-0",
+   "hero": "kim-o-chien-than",
+   "kind": "ultimate",
+   "marker": "solar-shaft",
+   "target": "e-1",
+   "hit": false,
+   "at": 10302.299999999814
+  },
+  {
+   "actor": "p-0",
+   "hero": "kim-o-chien-than",
+   "kind": "ultimate",
+   "marker": "solar-shaft",
+   "target": "e-2",
+   "hit": false,
+   "at": 10425.399999999907
+  },
+  {
+   "actor": "p-0",
+   "hero": "kim-o-chien-than",
+   "kind": "ultimate",
+   "marker": "vfx-end",
+   "at": 13604.59999999986
+  }
+ ],
+ "solar": [
+  {
+   "tm": 469,
+   "dk": 0,
+   "cl": 0,
+   "sn": 0,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 802,
+   "dk": 0.588,
+   "cl": 0.234,
+   "sn": 0,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 1236,
+   "dk": 1,
+   "cl": 0.81,
+   "sn": 0,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 1486,
+   "dk": 1,
+   "cl": 0.994,
+   "sn": 0,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 1602,
+   "dk": 1,
+   "cl": 1,
+   "sn": 0.021,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 2119,
+   "dk": 1,
+   "cl": 1,
+   "sn": 0.824,
+   "fn": 0.071,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 2119,
+   "dk": 1,
+   "cl": 1,
+   "sn": 0.824,
+   "fn": 0.071,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 2686,
+   "dk": 1,
+   "cl": 1,
+   "sn": 1,
+   "fn": 0.988,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 2869,
+   "dk": 1,
+   "cl": 1,
+   "sn": 1,
+   "fn": 1,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 2869,
+   "dk": 1,
+   "cl": 1,
+   "sn": 1,
+   "fn": 1,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 3436,
+   "dk": 1,
+   "cl": 1,
+   "sn": 1,
+   "fn": 1,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 3769,
+   "dk": 1,
+   "cl": 1,
+   "sn": 1,
+   "fn": 1,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 4069,
+   "dk": 1,
+   "cl": 1,
+   "sn": 1,
+   "fn": 1,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 4202,
+   "dk": 1,
+   "cl": 1,
+   "sn": 1,
+   "fn": 1,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 4202,
+   "dk": 1,
+   "cl": 1,
+   "sn": 1,
+   "fn": 1,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 4869,
+   "dk": 1,
+   "cl": 1,
+   "sn": 0.78,
+   "fn": 0.577,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 5202,
+   "dk": 0.736,
+   "cl": 0.924,
+   "sn": 0.1,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 5486,
+   "dk": 0.228,
+   "cl": 0.465,
+   "sn": 0,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 5752,
+   "dk": 0,
+   "cl": 0.056,
+   "sn": 0,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 6002,
+   "dk": 0,
+   "cl": 0,
+   "sn": 0,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 6169,
+   "dk": 0,
+   "cl": 0,
+   "sn": 0,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 6552,
+   "dk": 0,
+   "cl": 0,
+   "sn": 0,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 6819,
+   "dk": 0,
+   "cl": 0,
+   "sn": 0,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  },
+  {
+   "tm": 7069,
+   "dk": 0,
+   "cl": 0,
+   "sn": 0,
+   "fn": 0,
+   "sun": [
+    866,
+    92
+   ],
+   "shafts": [
+    {
+     "id": "e-0",
+     "at": 2733,
+     "hit": true,
+     "k": 0.96
+    },
+    {
+     "id": "e-1",
+     "at": 2833,
+     "hit": false,
+     "k": 0.96
+    },
+    {
+     "id": "e-2",
+     "at": 2933,
+     "hit": false,
+     "k": 0.96
+    }
+   ]
+  }
+ ],
+ "solarProbe": [
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 230,
+   "costAvg": 229.8,
+   "last": {
+    "tm": 469,
+    "dk": 0,
+    "cl": 0,
+    "sn": 0,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 230,
+   "costAvg": 60.8,
+   "last": {
+    "tm": 802,
+    "dk": 0.588,
+    "cl": 0.234,
+    "sn": 0,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 230,
+   "costAvg": 19.2,
+   "last": {
+    "tm": 1236,
+    "dk": 1,
+    "cl": 0.81,
+    "sn": 0,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 230,
+   "costAvg": 10.8,
+   "last": {
+    "tm": 1486,
+    "dk": 1,
+    "cl": 0.994,
+    "sn": 0,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 20.2,
+   "last": {
+    "tm": 1602,
+    "dk": 1,
+    "cl": 1,
+    "sn": 0.021,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 20.6,
+   "last": {
+    "tm": 2119,
+    "dk": 1,
+    "cl": 1,
+    "sn": 0.824,
+    "fn": 0.071,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 20.6,
+   "last": {
+    "tm": 2119,
+    "dk": 1,
+    "cl": 1,
+    "sn": 0.824,
+    "fn": 0.071,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 22.8,
+   "last": {
+    "tm": 2686,
+    "dk": 1,
+    "cl": 1,
+    "sn": 1,
+    "fn": 0.988,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 24.6,
+   "last": {
+    "tm": 2869,
+    "dk": 1,
+    "cl": 1,
+    "sn": 1,
+    "fn": 1,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 24.6,
+   "last": {
+    "tm": 2869,
+    "dk": 1,
+    "cl": 1,
+    "sn": 1,
+    "fn": 1,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 27.4,
+   "last": {
+    "tm": 3436,
+    "dk": 1,
+    "cl": 1,
+    "sn": 1,
+    "fn": 1,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 30.5,
+   "last": {
+    "tm": 3769,
+    "dk": 1,
+    "cl": 1,
+    "sn": 1,
+    "fn": 1,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 33.3,
+   "last": {
+    "tm": 4069,
+    "dk": 1,
+    "cl": 1,
+    "sn": 1,
+    "fn": 1,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 34.1,
+   "last": {
+    "tm": 4202,
+    "dk": 1,
+    "cl": 1,
+    "sn": 1,
+    "fn": 1,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 34.1,
+   "last": {
+    "tm": 4202,
+    "dk": 1,
+    "cl": 1,
+    "sn": 1,
+    "fn": 1,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 36.5,
+   "last": {
+    "tm": 4869,
+    "dk": 1,
+    "cl": 1,
+    "sn": 0.78,
+    "fn": 0.577,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 36.6,
+   "last": {
+    "tm": 5202,
+    "dk": 0.736,
+    "cl": 0.924,
+    "sn": 0.1,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 33.4,
+   "last": {
+    "tm": 5486,
+    "dk": 0.228,
+    "cl": 0.465,
+    "sn": 0,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 30.6,
+   "last": {
+    "tm": 5752,
+    "dk": 0,
+    "cl": 0.056,
+    "sn": 0,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 28.5,
+   "last": {
+    "tm": 6002,
+    "dk": 0,
+    "cl": 0,
+    "sn": 0,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 27.2,
+   "last": {
+    "tm": 6169,
+    "dk": 0,
+    "cl": 0,
+    "sn": 0,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 26.1,
+   "last": {
+    "tm": 6552,
+    "dk": 0,
+    "cl": 0,
+    "sn": 0,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 23,
+   "last": {
+    "tm": 6819,
+    "dk": 0,
+    "cl": 0,
+    "sn": 0,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  },
+  {
+   "actor": "p-0",
+   "plan": [
+    {
+     "id": "e-0",
+     "start": 2600,
+     "at": 2733,
+     "hit": true
+    },
+    {
+     "id": "e-1",
+     "start": 2700,
+     "at": 2833,
+     "hit": false
+    },
+    {
+     "id": "e-2",
+     "start": 2800,
+     "at": 2933,
+     "hit": false
+    }
+   ],
+   "start": 7468.899999999907,
+   "clock": {
+    "release": 467,
+    "end": 6133,
+    "speed": 1,
+    "original": 5666,
+    "duration": 5666,
+    "rate": 1
+   },
+   "costMax": 336,
+   "costAvg": 20.7,
+   "last": {
+    "tm": 7069,
+    "dk": 0,
+    "cl": 0,
+    "sn": 0,
+    "fn": 0,
+    "sun": [
+     866,
+     92
+    ],
+    "shafts": [
+     {
+      "id": "e-0",
+      "at": 2733,
+      "hit": true,
+      "k": 0.96
+     },
+     {
+      "id": "e-1",
+      "at": 2833,
+      "hit": false,
+      "k": 0.96
+     },
+     {
+      "id": "e-2",
+      "at": 2933,
+      "hit": false,
+      "k": 0.96
+     }
+    ]
+   },
+   "error": null,
+   "noise": true
+  }
+ ],
+ "solarError": null,
+ "errors": [],
+ "release": 7937.199999999953,
+ "shaftMs": [
+  2282,
+  2365,
+  2488
+ ],
+ "solarClock": {
+  "start": 7468.899999999907,
+  "clock": {
+   "release": 467,
+   "end": 6133,
+   "speed": 1,
+   "original": 5666,
+   "duration": 5666,
+   "rate": 1
+  },
+  "costMax": 336,
+  "costAvg": 20.7
+ },
+ "castStart": 7468.899999999907
+}

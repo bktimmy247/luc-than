@@ -93,6 +93,8 @@ function warmAuthoredBattle(){
  const battleId=state.battleId;if(authoredWarmBattles.has(battleId))return;authoredWarmBattles.add(battleId);
  const defs=[...new Set(units.filter(isAuthoredHero).map(u=>u.sourceId))].map(id=>AUTHORED_HEROES[id]);
  for(const d of defs)authoredPage(d,'idle',0);
+ // preload the solar noise atlas at battle start so its one-off decode/typed-array build never lands on a visible beat
+ for(const d of defs){const so=d.battle?.actions?.ultimate?.solar;if(so)authoredSolarNoiseData(d,so.noise||'vfx-solar-noise');}
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
@@ -265,6 +267,8 @@ function authoredBodyFrame(def,m,elapsed){
   const f=authoredFallFrame(m,elapsed);
   if(f>=0)return f;
  }
+ const ch=m.kind==='ultimate'?def.battle.actions?.ultimate?.castHold:null;
+ if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
  let progress=elapsed/(c.durationMs||1);
  // Owner 30/11/2026 (Hoả Tinh Lân): with a VFX clock the fixed phase squeezes the
  // post-release frames (rate ~2.07x at x1), so the punch-down and the explosion tail
@@ -401,6 +405,90 @@ function drawAuthoredGhosts(ctx,u,scale,mirror,back){
  }
  if(!list.length)authoredGhosts.delete(u.id);
 }
+// ---- Bạch Hổ "pounce" lunge (opt-in: hero.json battle.actions.<kind>.lunge.mode:"pounce") -------------------
+// Owner 12/12/2026 ("lao đến cắn tự nhiên"): the white tiger must LUNGE and BITE with natural motion —
+// anticipation crouch, accelerating dash with stretch + afterimages + dust, jaws-snap impact, ease-out
+// spring back. Only a hero that declares mode:"pounce" enters this path; every other lunging hero keeps
+// the old tweenUnit slide. All particles are procedural (no new art); the bite itself stays the owner's
+// giant-tiger VFX through the existing bite layer.
+var authoredPounceDust=[],authoredPounceFx=[];
+function authoredPouncePuff(x,y,n,spread,up){
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return;
+ for(let i=0;i<n;i++){const sp=(spread||26)*(0.4+Math.random()*0.8);
+  authoredPounceDust.push({x:x+(Math.random()-0.5)*14,y:y-2,vx:sp*(Math.random()<0.5?-1:1),vy:-(up||18)*(0.3+Math.random()*0.7),r:2.5+Math.random()*3.5,at:performance.now(),ms:380+Math.random()*220});}
+ if(authoredPounceDust.length>160)authoredPounceDust.splice(0,authoredPounceDust.length-160);
+}
+function authoredPounceEmbers(x,y,n){
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return;
+ for(let i=0;i<n;i++)authoredPounceFx.push({kind:'ember',x:x+(Math.random()-0.5)*30,y:y-10-Math.random()*20,vx:(Math.random()-0.5)*14,vy:-22-Math.random()*26,r:1.2+Math.random()*1.6,at:performance.now(),ms:700+Math.random()*400});
+}
+function authoredPounceBite(x,y,forward){
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return;
+ // Cream flash CORE at the jaws: tiny (radius ~16 px), ~90 ms (≤2 painted frames) — never a full-screen flash.
+ authoredPounceFx.push({kind:'core',x,y,at:performance.now(),ms:90,r:16});
+ // Three orange/gold claw arcs raking across the bite point (coloured glow, white only in the tiny core).
+ for(let i=0;i<3;i++)authoredPounceFx.push({kind:'arc',x,y,forward,at:performance.now()+i*40,ms:220,r:20+i*8,seed:i});
+}
+function drawAuthoredPounceLayer(ctx,time){
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION){authoredPounceDust.length=0;authoredPounceFx.length=0;return;}
+ const now=performance.now();
+ for(let i=authoredPounceDust.length-1;i>=0;i--){
+  const p=authoredPounceDust[i],age=now-p.at;if(age>p.ms){authoredPounceDust.splice(i,1);continue;}
+  const k=age/p.ms,dt=age/1000;
+  ctx.save();ctx.globalAlpha=0.34*(1-k);
+  ctx.fillStyle='rgb(186,168,138)';
+  ctx.beginPath();ctx.arc(p.x+p.vx*dt,p.y+p.vy*dt+14*dt*dt,p.r*(1+k*1.6),0,Math.PI*2);ctx.fill();ctx.restore();
+ }
+ for(let i=authoredPounceFx.length-1;i>=0;i--){
+  const f=authoredPounceFx[i],age=now-f.at;
+  if(age<0)continue;
+  if(age>f.ms){authoredPounceFx.splice(i,1);continue;}
+  const k=age/f.ms;
+  ctx.save();
+  if(f.kind==='core'){
+   const a=0.85*(1-k),r=f.r*(0.7+0.5*k);
+   const g=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,r);
+   g.addColorStop(0,`rgba(246,231,196,${a})`);g.addColorStop(0.55,`rgba(240,214,160,${a*0.55})`);g.addColorStop(1,'rgba(240,214,160,0)');
+   ctx.fillStyle=g;ctx.beginPath();ctx.arc(f.x,f.y,r,0,Math.PI*2);ctx.fill();
+  }else if(f.kind==='arc'){
+   ctx.globalAlpha=0.8*(1-k);
+   ctx.strokeStyle=f.seed===1?'#d9a441':'#e8862a';
+   ctx.lineWidth=3-1.6*k;ctx.lineCap='round';
+   const dir=f.forward||1,a0=(-0.6+f.seed*0.45)*dir,a1=a0+1.5*dir;
+   ctx.beginPath();ctx.arc(f.x,f.y,f.r*(0.8+0.45*k),Math.min(a0,a1),Math.max(a0,a1));ctx.stroke();
+  }else if(f.kind==='ember'){
+   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.7*(1-k);
+   ctx.fillStyle='#e8b34a';
+   ctx.beginPath();ctx.arc(f.x+f.vx*age/1000,f.y+f.vy*age/1000,f.r*(1-k*0.5),0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+ }
+}
+// Accelerating dash (ease-in p²): the crouch stores the energy, the body drives forward — never a
+// constant-speed slide. Run-pose afterimages + a low dust streak spawn along the path. ease:'out' is the
+// spring-back (fast leave, soft landing). Resolves false when the battle changed mid-tween.
+function authoredPounceTween(actor,from,to,ms,battleId,opts={}){
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION){actor.x=to.x;actor.y=to.y;return Promise.resolve(battleId===state.battleId);}
+ const dur=Math.max(1,typeof motionDuration==='function'?motionDuration(ms):ms),t0=performance.now();
+ const nG=Number(opts.ghosts)||0,out=opts.ease==='out';let gIdx=0,lastDust=0;
+ const forward=to.x>=from.x?1:-1;
+ return new Promise(resolve=>{
+  function step(now){
+   if(battleId!==state.battleId)return resolve(false);
+   const p=(typeof __hvIsSkipping==='function'&&__hvIsSkipping())?1:Math.min(1,(now-t0)/dur);
+   const e=out?1-Math.pow(1-p,2.4):p*p;
+   actor.x=from.x+(to.x-from.x)*e;actor.y=from.y+(to.y-from.y)*e;
+   if(nG&&gIdx<nG&&p>=0.12+0.66*gIdx/nG){
+    authoredPushGhost(actor,{x:actor.x,y:actor.y,at:now,ms:Number(opts.ghostMs)||420,holdMs:70,kind:'run',frame:(gIdx*4)%18,dirX:forward,scale:authoredScale(actor),tint:opts.ghostTint||'#e8d9b0',alpha:0.4});
+    gIdx++;
+   }
+   if(!out&&now-lastDust>45&&p<0.95){lastDust=now;authoredPouncePuff(actor.x-forward*10,actor.y,2,16,10);}
+   if(p>=1)return resolve(true);
+   requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+ });
+}
 function drawAuthoredHero(ctx,u,time){
  warmAuthoredBattle();
  const def=authoredDef(u);
@@ -417,6 +505,15 @@ function drawAuthoredHero(ctx,u,time){
  // Knocked-down jerk: while the collapse is being cut short the body is drawn a little higher (10-15% of its
  // height) on top of the frame roll-back, so the stutter reads as "giật lên chút rồi ngã tiếp".
  const jerkY=m&&m.fall?authoredFallJerk(m,elapsed)*authoredBodyHeight(u)*0.10:0;
+ // Pounce pose modifiers (opt-in, see authoredPounceTween): anticipation lean-back + squash, dash stretch
+ // along the motion, and the body hides while the giant-tiger bite VFX owns the target (it IS the tiger).
+ const pn=m?.pounce;
+ let pnX=0,pnY=0,pnSX=1,pnSY=1,pnHide=false,pnGlint=false;
+ if(pn){
+  if(elapsed<pn.dashFrom){const k=Math.min(1,elapsed/Math.max(1,pn.dashFrom));pnX=-pn.forward*5*k;pnY=3*k;pnSX=1+0.03*k;pnSY=1-0.05*k;pnGlint=elapsed>pn.dashFrom-180;}
+  else if(elapsed<pn.dashTo){pnSX=1+(pn.stretch||0.12);pnSY=1-(pn.stretch||0.12)*0.6;}
+  else if(elapsed<pn.returnFrom)pnHide=true;
+ }
  if(m){m.lastFrame=frame;m.lastKind=kind;}
  // NYX blink (see performAuthoredAction): the body is hidden between blink-out and arrival, and a purple afterimage
  // of the same frame fades at the origin (blink-out) and at the target (blink-in). Heroes without blink never reach this.
@@ -435,12 +532,22 @@ function drawAuthoredHero(ctx,u,time){
  // the body, so the real heroine at the target is never covered by her own afterimage.
  drawAuthoredGhosts(ctx,u,scale,mirror,true);
  if(bl&&bl.vanishedAt&&!bl.arrived)return;
+ // Pounce bite window: the body is the giant-tiger VFX now (drawn by drawAuthoredBiteLayer); hide the slot
+ // body so the two tigers never overlap. Ghosts still fade above (drawAuthoredClones).
+ if(pnHide)return;
+ // Pounce lean/squash/stretch is a transform around the foot; the body draw call below stays byte-identical
+ // for every non-pounce hero (NYX guards that exact line).
+ const pnActive=!!pn&&(pnSX!==1||pnSY!==1||pnX!==0||pnY!==0);
+ if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
  let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,{clipRight});
+ if(pnActive)ctx.restore();
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(time*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
  // is still decoding the slot shows only its HUD; pages are small enough to arrive in <1 s.
  if(!painted)window.__HV_AUTHORED_UNPAINTED=(window.__HV_AUTHORED_UNPAINTED||0)+1;
+ // Anticipation eye glint: a tiny coloured (gold) additive dot at the head, last 180 ms of the crouch.
+ if(pnGlint){const ph=authoredBodyHeight(u);ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=0.75;ctx.fillStyle='#e8b34a';ctx.beginPath();ctx.arc(u.x+pn.forward*ph*0.16,u.y-ph*0.72,2.6,0,Math.PI*2);ctx.fill();ctx.restore();}
  if(u.hp>0)drawUnitHud(ctx,u,time,1);
 }
 // Ultimate clones: some heroes split into a copy of themselves at every standing enemy and play the same clip
@@ -472,6 +579,8 @@ function authoredDrawPriority(u){
 }
 function drawAuthoredClones(ctx,time){
  const list=(typeof units!=='undefined'&&Array.isArray(units))?units:[];
+ // Pounce dust / claw arcs / embers paint on the front layer, after every unit (opt-in particles only).
+ drawAuthoredPounceLayer(ctx,time);
  // Blink afterimages paint here, on the front layer, after every unit: drawn inside drawAuthoredHero they sat in
  // NYX's depth slot, so a nearer ally painted over the ghost's legs and the afterimage looked sunk into the floor.
  for(const u of list){
@@ -541,6 +650,181 @@ function authoredHeroEvent(event){
   authoredMotions.set(target.id,{kind:'hit',start:performance.now(),speed,duration:def.clips.hit?.durationMs||1});
   // The reaction clip is a motion, not a cue: play the hero's own hit sound once per reaction.
   if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,speed);
+ }
+}
+// hero.json area.sweep (Chu Tước Hoả Thần, owner 12/12/2026 "bay qua rồi thiêu đốt"): ONE phoenix flies across
+// every living target left->right (in the caster's facing) at body height; each target is hit the moment the
+// bird passes it. Opt-in: heroes without area.sweep never reach this code. Pure, so tests can call it.
+// Returns [{id,x,y,at}] sorted by hit time plus the flight line {x0,x1,y,from,to}.
+function authoredSweepPlan(spec,actor,victims,allies){
+ const sw=spec.area.sweep,f=actor.team===TEAM_ENEMY?-1:1,fly=Math.max(200,Number(sw.flyMs)||1070),from=Number(spec.release)||0;
+ const list=victims.filter(Boolean).map(t=>({id:t.id,x:t.x,y:t.y-authoredBodyHeight(t)*.55}));
+ if(!list.length)return {hits:[],line:null};
+ const xs=list.map(t=>t.x*f),pad=Math.max(160,Number(sw.pad)||260);
+ // Phase 2 (owner 12/12): the bird starts IN FRONT of our line (never across allies' bodies).
+ const front=Math.max(actor.x*f,...(allies||[]).filter(Boolean).map(a=>a.x*f));
+ const x0=Math.min(front+40,Math.min(...xs)-60),x1=Math.max(...xs)+pad;
+ const y=list.reduce((v,t)=>v+t.y,0)/list.length;
+ const hits=list.map(t=>({...t,at:Math.round(from+fly*(t.x*f-x0)/(x1-x0))})).sort((a,b)=>a.at-b.at||a.y-b.y||String(a.id).localeCompare(String(b.id)));
+ // Same column (hits within 30 ms): stagger top->bottom by sweep.staggerMs (default 60) so they read sequential.
+ const stg=Number.isFinite(Number(sw.staggerMs))?Number(sw.staggerMs):60;
+ for(let i=1;i<hits.length;i++)if(hits[i].at-hits[i-1].at<30)hits[i].at=hits[i-1].at+stg;
+ const summon=Math.max(0,Number(sw.summonMs)||0);
+ return {hits,line:{x0:x0*f,x1:x1*f,y,from,to:from+fly,dir:f,summonFrom:from-summon,ax:actor.x,ay:actor.y}};
+}
+// area.sweep burn (Chu Tuoc, owner 12/12/2026 second rejection: "chỉ 3-5 ngọn, boxy, cháy core") — the flames are
+// now the APPROVED demo's own pixels, pre-baked by scripts/hero/build-chu-tuoc-demo-flames.py from
+// projects/vfx-battle-phoenix/render_battle_v3.py (tongues / ground_fire / smoke_col / embers), so this code only
+// PLACES them: 9 tongues along the hit enemy's own alpha outline (torso->head), ground flare at the feet, brown
+// smoke column above the head, gold embers. Normal source-over, no additive layer anywhere (no blow-out on the
+// light arena floor). Timing = demo burn(): ignite 4 frames, hold to 14, die down over 46 (30 fps).
+var authoredSweepBurns=[],authoredBurnSil=new Map();
+function authoredSm(t){t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);}
+function authoredSweepBurnAmt(d){return d<0?0:authoredSm(d/4)*(1-authoredSm((d-14)/46));}
+function authoredSweepScorchAmt(d){return d<0?0:authoredSm(d/6)*(1-authoredSm((d-20)/60));}
+// Demo v3 dark beat (measured from battle_phoenix_v3.mp4: whole-frame mean 97.9 idle -> ~32 at peak, bg darkens
+// ~0.82). Ease in at ignite, hold, ease out with the burn fade. Dark overlay on bg+units; flames drawn ADDITIVELY
+// after it; HUD/damage numbers stay above it. A sustained darkening, not a flash.
+function authoredSweepGradeAmt(d){return d<0?0:authoredSm(d/5)*(1-authoredSm((d-20)/40))*0.66;}
+function authoredSweepSmokeAmt(d){return d<2?0:authoredSm((d-2)/10)*(1-authoredSm((d-30)/40));}
+function authoredRng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+if(typeof window!=='undefined')window.__HV_SWEEP_BURNS=()=>authoredSweepBurns.map(b=>{const S=authoredBurnSil.get(b.id)||{};return {id:b.id,age:performance.now()-b.at,sil:!!authoredBurnSil.get(b.id),anchors:(S.anchors||[]).length,k:+(S.k||0).toFixed(3),bhW:Math.round(S.bhW||0),footDx:Math.round(S.footDx||0),footDy:Math.round(S.footDy||0),topDy:Math.round(S.topDy||0),bhDev:Math.round(S.bhDev||0),renderer:'procedural-additive',bw:S.bw,bhh:S.bhh,bhSil:S.bhSil,dpr:window.devicePixelRatio,rect:(()=>{const c=document.querySelector('canvas'),r=c&&c.getBoundingClientRect();return r?{x:r.left,y:r.top,sx:r.width/c.width,sy:r.height/c.height}:null;})(),dbg:S.dbg||null};});
+// Procedural per-frame demo flames (port of render_battle_v2.py tongues/ground_fire/embers) drawn ADDITIVELY on the
+// dark grade. The silhouette + tongues live in a WORLD-space offscreen buffer blitted through the CURRENT camera
+// transform, so they track camera shake/zoom and unit motion (the world-space anchoring fix). No static stamps.
+if(typeof window!=='undefined')window.__HV_BURN_DUMP=()=>{const S=authoredBurnSil.get('e-0');if(!S)return null;const tg=S.lastTg,W=S.bw,H=S.bhh,bh=S.bhSil;const fBX=S.footOx+W/2,fBY=S.footOy+(H-S.bhW*0.4);let tgor=0,tgn=0,tgmax=0,tgsum=0;if(tg){const cx=Math.round(fBX),cy=Math.round(fBY-0.55*bh),h=Math.round(0.18*bh);for(let y=cy-h;y<cy+h;y++)for(let x=cx-h;x<cx+h;x++){if(x<0||y<0||x>=W||y>=H)continue;const q=(y*W+x)*3;const r=tg[q],gg=tg[q+1],b=tg[q+2];tgn++;tgsum+=r;if(r>tgmax)tgmax=r;if(r*255>160&&gg*255>60&&b*255<120)tgor++;}}
+return {keep:S.keep.toDataURL(),anchors:S.anchors,bh:S.bhSil,k:S.k,bw:S.bw,bhh:S.bhh,footOx:S.footOx,footOy:S.footOy,topOy:S.topOy,ox0:S.ox0,oy0:S.oy0,bhW:S.bhW,f:S.lastF,amt:S.lastAmt,tgTorsoOrangePct:tgn?+(tgor/tgn*100).toFixed(2):null,tgMax:+tgmax.toFixed(3),tgMean:+(tgsum/(tgn||1)).toFixed(4)};};
+function authoredBurnSilhouette(ctx,t,time,seed){
+ if(typeof document==='undefined'||typeof drawUnit!=='function')return null;
+ const bhW=authoredBodyHeight(t);if(!(bhW>20))return null;
+ let k=Math.max(.25,bhW/330); // provisional (buffer size only); replaced by silhouette-measured k below
+ const bw=Math.max(48,Math.ceil(bhW*2.4)),bhh=Math.max(48,Math.ceil(bhW*2.2));
+ const ox0=-bw/2,oy0=-(bhh-bhW*0.4);           // buffer top-left as a world offset from (t.x,t.y)
+ const off=document.createElement('canvas');off.width=bw;off.height=bhh;const o=off.getContext('2d',{willReadFrequently:true});
+ o.setTransform(1,0,0,1,bw/2-t.x,(bhh-bhW*0.4)-t.y);
+ const prev=authoredBodyOnlyPass;authoredBodyOnlyPass=true;try{drawUnit(o,t,time);}catch(_){}finally{authoredBodyOnlyPass=prev;}
+ const px=o.getImageData(0,0,bw,bhh).data,m=new Uint8Array(bw*bhh);let top=bhh,bot=-1,sxsum=0,cnt=0;
+ for(let y=0;y<bhh;y++)for(let x=0;x<bw;x++){const a=px[(y*bw+x)*4+3];if(a>150){m[y*bw+x]=1;if(y<top)top=y;if(y>bot)bot=y;sxsum+=x;cnt++;}}
+ if(cnt<50)return null;
+ const bh=bot-top,cxm=sxsum/cnt;
+ k=Math.max(.25,bh/247); // demo scale: k=1 <=> measured silhouette height 247 px (render_battle_v3 enemy0). All px constants follow the SAME body height as tongue length.
+ // edge = mask minus erosion (demo MinFilter(13) -> radius 6 at demo scale)
+ const r=Math.max(2,Math.round(6*k)),tmp=new Uint8Array(bw*bhh),er=new Uint8Array(bw*bhh);
+ for(let y=0;y<bhh;y++){let run=0;for(let x=0;x<bw;x++){run=m[y*bw+x]?run+1:0;tmp[y*bw+x]=run;}}
+ for(let y=0;y<bhh;y++)for(let x=0;x<bw;x++){const xr=x+r;tmp[y*bw+x]=(x-r>=0&&xr<bw&&tmp[y*bw+xr]>=2*r+1)?1:0;}
+ for(let x=0;x<bw;x++){let run=0;const col=[];for(let y=0;y<bhh;y++){run=tmp[y*bw+x]?run+1:0;col.push(run);}for(let y=0;y<bhh;y++){const yr=y+r;er[y*bw+x]=(y-r>=0&&yr<bhh&&col[yr]>=2*r+1)?1:0;}}
+ const ex=[],ey=[];
+ for(let y=Math.round(top+.08*bh);y<top+.65*bh;y++)for(let x=0;x<bw;x++)if(m[y*bw+x]&&!er[y*bw+x]){ex.push(x);ey.push(y);}
+ const rand=new NumpyRng(40+seed),anchors=[],NT=9;
+ for(let i=0;i<NT;i++){
+  const y0=top+(.08+.57*i/NT)*bh,y1=top+(.08+.57*(i+1)/NT)*bh,idx=[];
+  for(let j=0;j<ey.length;j++)if(ey[j]>=y0&&ey[j]<y1)idx.push(j);
+  let pool=idx;
+  if(!pool.length){ // fallback: nearest edge pixel to the band centre (keep all 9 tongues on narrow sprites)
+   const yc=(y0+y1)/2;let best=-1,bd=1e9;for(let j=0;j<ey.length;j++){const dd=Math.abs(ey[j]-yc);if(dd<bd){bd=dd;best=j;}}
+   if(best<0)continue;pool=[best];
+  }
+  const j=pool[rand.integers(pool.length)];
+  anchors.push({x:ex[j]+(ex[j]<cxm?6:-6)*k,y:ey[j]+6*k,ph:rand.random(),hot:i<3?1:0});
+ }
+ // keep = dilated (MaxFilter 41 -> r20) + feathered (blur 10 then 2) silhouette, as in the demo
+ const sil=document.createElement('canvas');sil.width=bw;sil.height=bhh;const sc=sil.getContext('2d');const id=sc.createImageData(bw,bhh);
+ for(let q=0;q<bw*bhh;q++)if(px[q*4+3]>102){id.data[q*4]=id.data[q*4+1]=id.data[q*4+2]=255;id.data[q*4+3]=255;}
+ sc.putImageData(id,0,0);
+ const dil=document.createElement('canvas');dil.width=bw;dil.height=bhh;const dc=dil.getContext('2d');const R=20*k;
+ dc.drawImage(sil,0,0);for(let a=0;a<16;a++)for(const f of[.5,1]){dc.drawImage(sil,Math.cos(a*Math.PI/8)*R*f,Math.sin(a*Math.PI/8)*R*f);}
+ const keep=document.createElement('canvas');keep.width=bw;keep.height=bhh;const kc=keep.getContext('2d');
+ if('filter'in kc){kc.filter=`blur(${(10*k+2).toFixed(1)}px)`;}kc.drawImage(dil,0,0);
+ let bx=0,bn=0;for(let x=0;x<bw;x++)if(m[bot*bw+x]){bx+=x;bn++;}
+ const footBufX=bn?bx/bn:bw/2;
+ const footOx=footBufX-bw/2,footOy=bot-(bhh-bhW*0.4),topOy=top-(bhh-bhW*0.4);
+ const M=ctx.getTransform(),mscale=(Math.abs(M.a)+Math.abs(M.d))/2||1;
+ const wfx=t.x+footOx,wfy=t.y+footOy;
+ const keepA=new Float32Array(bw*bhh);{const kd=keep.getContext('2d',{willReadFrequently:true}).getImageData(0,0,bw,bhh).data;for(let q=0;q<bw*bhh;q++)keepA[q]=kd[q*4+3]/255;}
+ return {keep,keepA,anchors,bw,bhh,k,bhW,bhSil:bh,ox0,oy0,footOx,footOy,topOy,unitX:t.x,unitY:t.y,buf:null,
+  footDx:M.a*wfx+M.c*wfy+M.e,footDy:M.b*wfx+M.d*wfy+M.f,topDy:M.b*(t.x)+M.d*(t.y+topOy)+M.f,bhDev:bh*mscale};
+}
+// Exact demo fire (src/runtime/authored-fire.js core) rendered per-pixel into a WORLD-space buffer and
+// blitted through the CURRENT camera transform. Layer split = demo v3: tongue occlusion + smoke NORMAL,
+// ground/tongues/embers ADDITIVE. Constants/RNG/colour ramp are the demo's (see parity/PARITY-TABLE.md).
+function authoredFireCanvas(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;return c;}
+function authoredPutRGB(cv,rgb,W,H){const c=cv.getContext('2d'),id=c.createImageData(W,H);for(let q=0;q<W*H;q++){const o=q*4;id.data[o]=Math.min(255,Math.max(0,Math.round(rgb[q*3]*255)));id.data[o+1]=Math.min(255,Math.max(0,Math.round(rgb[q*3+1]*255)));id.data[o+2]=Math.min(255,Math.max(0,Math.round(rgb[q*3+2]*255)));id.data[o+3]=255;}c.putImageData(id,0,0);}
+function authoredPutA(cv,a,W,H,r,g,b,mul){const c=cv.getContext('2d'),id=c.createImageData(W,H);for(let q=0;q<W*H;q++){const o=q*4;id.data[o]=r;id.data[o+1]=g;id.data[o+2]=b;let al=a[q]*mul;al=al<0?0:al>1?1:al;id.data[o+3]=Math.round(al*255);}c.putImageData(id,0,0);}
+// later-turn flicker: tongues only, additive (demo hot tongues at low strength)
+function authoredDrawTongues(ctx,S,f,amt,alpha,t,subset){
+ const W=S.bw,H=S.bhh,k=S.k,anchors=(subset||S.anchors).map(A=>[A.x,A.y,A.ph,A.hot]);
+ const T=authoredTongues(W,H,anchors,S.keepA,S.bhSil,f,amt,k);
+ if(!S.tgCv)S.tgCv=authoredFireCanvas(W,H);
+ const rgb=new Float32Array(W*H*3);for(let i=0;i<rgb.length;i++)rgb[i]=T.tg[i]*alpha;
+ authoredPutRGB(S.tgCv,rgb,W,H);
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(S.tgCv,t.x+S.ox0,t.y+S.oy0,W,H);ctx.restore();
+}
+function authoredDrawDemoBurn(ctx,S,d,seed,t){
+ const W=S.bw,H=S.bhh,k=S.k;
+ const amt=authoredSweepBurnAmt(d),sc=authoredSweepScorchAmt(d),sa=authoredSweepSmokeAmt(d);
+ const f=d+[145,156,152][seed%3],tt=f/30;            // demo absolute-frame phase per enemy
+ const fx=S.footOx-S.ox0,fy=S.footOy-S.oy0;          // foot in buffer-local px
+ const N1=authoredNoise2(1,40,24,W,H),N2=authoredNoise2(2,90,50,W,H);
+ const fire=new Float32Array(W*H*3);
+ if(sc>0){const r=authoredRadial(W,H,fx,fy-8*k,170*k,38*k,[.5,.17,.03],1.4);for(let i=0;i<fire.length;i++)fire[i]+=r[i]*sc*.8;}
+ let th=null,tg5=null;
+ if(amt>0){
+  const fl=authoredGroundFire(W,H,fx,fy-2*k,165*k,tt+seed*1.7,amt*1.7);
+  const fb=authoredGroundFire(W,H,fx+6*k*Math.sin(tt*9+seed),fy-95*k,95*k,tt*1.3+seed,amt*1.25);
+  const anchors=S.anchors.map(A=>[A.x,A.y,A.ph,A.hot]);
+  const T=authoredTongues(W,H,anchors,S.keepA,S.bhSil,f,amt,k);th=T.th;S.lastTg=T.tg;S.lastTh=T.th;S.lastF=f;S.lastAmt=amt;
+  for(let q=0;q<W*H;q++){const o=q*3;fire[o]+=fl[o]+fb[o]*.15+T.tg[o]*.35;fire[o+1]+=fl[o+1]+fb[o+1]*.15+T.tg[o+1]*.35;fire[o+2]+=fl[o+2]+fb[o+2]*.15+T.tg[o+2]*.35;}
+  if(!S.tg5Cv)S.tg5Cv=authoredFireCanvas(W,H);
+  const t5=new Float32Array(W*H*3);for(let i=0;i<t5.length;i++)t5[i]=T.tg[i]*.5;authoredPutRGB(S.tg5Cv,t5,W,H);tg5=S.tg5Cv;
+ }
+ const ea=Math.max(amt,sc*.6)*.8;
+ if(ea>0){const lay=new Float32Array(W*H*3);authoredEmbersGold(W,H,lay,tt*.8+seed*.37,[fx-120*k,fy-330*k,fx+120*k,fy],ea,[1,.78,.3],70,2.2,k);for(let i=0;i<fire.length;i++)fire[i]+=lay[i];}
+ if(!S.fireCv){S.fireCv=authoredFireCanvas(W,H);S.occCv=authoredFireCanvas(W,H);S.smokeCv=authoredFireCanvas(W,H);S.baseCv=authoredFireCanvas(W,H);}
+ {let pk=0,kn=0;for(let i=0;i<fire.length;i++)if(fire[i]>pk)pk=fire[i];for(let q=0;q<W*H;q++)kn+=S.keepA[q];const M=ctx.getTransform();
+  S.dbg={d:+d.toFixed(1),f:+f.toFixed(1),amt:+amt.toFixed(3),k:+k.toFixed(3),W,H,bhSil:S.bhSil,peakFire:+pk.toFixed(3),keepMean:+(kn/(W*H)).toFixed(4),ctxA:+M.a.toFixed(3),cw:ctx.canvas.width,gA:ctx.globalAlpha,gco:ctx.globalCompositeOperation,filter:ctx.filter||'',shadowBlur:ctx.shadowBlur,grade:+authoredSweepGradeAmt(d).toFixed(3),anch:S.anchors.map(A=>[Math.round(A.x),Math.round(A.y),A.hot])};}
+ if(th)authoredPutA(S.occCv,th,W,H,0,0,0,.3);else S.occCv.getContext('2d').clearRect(0,0,W,H);
+ if(sa>0&&d>=2){const al=authoredSmokeCol(W,H,fx+(10+.5*d)*k,fy-60*k,360*k,60*k,tt+seed,sa*.8,N1,N2);authoredPutA(S.smokeCv,al,W,H,43,28,20,1);}else S.smokeCv.getContext('2d').clearRect(0,0,W,H);
+ const bx=t.x+S.ox0,by=t.y+S.oy0;
+ ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(S.occCv,bx,by,W,H);ctx.drawImage(S.smokeCv,bx,by,W,H);ctx.restore();
+ if(amt<=0&&sc<=0)return;
+ if(tg5){ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(tg5,bx,by,W,H);ctx.restore();}
+ // Demo-exact final composite (render_battle_v3): out = fr + add*(1-0.35*fr), soft-knee .74->.97.
+ // fr is read back from the live canvas (occ+smoke+paint already applied), so the grade matches the demo.
+ const M=ctx.getTransform(),dx=M.a*bx+M.e,dy=M.d*by+M.f,dw=M.a*W,dh=M.d*H;
+ const bc=S.baseCv.getContext('2d',{willReadFrequently:true});
+ bc.setTransform(1,0,0,1,0,0);bc.drawImage(ctx.canvas,dx,dy,dw,dh,0,0,W,H);
+ const bd=bc.getImageData(0,0,W,H).data,fc=S.fireCv.getContext('2d'),id=fc.createImageData(W,H);
+ const KN=.74,TOP=.97,SPAN=TOP-KN;
+ for(let q=0;q<W*H;q++){const o=q*3,p=q*4;
+  for(let c=0;c<3;c++){const b=bd[p+c]/255;let v=b+fire[o+c]*(1-.35*b);if(v>KN)v=KN+(1-Math.exp(-(v-KN)/SPAN))*SPAN;id.data[p+c]=Math.round(Math.min(1,Math.max(0,v))*255);}
+  id.data[p+3]=255;}
+ fc.putImageData(id,0,0);
+ ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(S.fireCv,bx,by,W,H);ctx.restore();
+}function drawAuthoredSweepBurns(ctx,time){
+ if(typeof document==='undefined')return;
+ // dark beat: strongest active burn drives a scene-wide grade (bg+units already painted); flames go on top additive
+ let grade=0;
+ for(const b of authoredSweepBurns){const fz=window.__HV_BURN_FREEZE_D,d=Number.isFinite(fz)?fz:(time-b.at)*b.speed/(1000/30);if(d>=0&&d<=62)grade=Math.max(grade,authoredSweepGradeAmt(d));}
+ if(grade>0.01&&!window.__HV_BURN_ISOLATE){
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='source-over';
+  ctx.globalAlpha=Math.min(.8,grade);ctx.fillStyle='#050302';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.restore();
+ }
+ for(let i=authoredSweepBurns.length-1;i>=0;i--){
+  const b=authoredSweepBurns[i],t=getUnit(b.id);
+  if(!t||b.battleId!==state.battleId){authoredSweepBurns.splice(i,1);continue;}
+  const fz=typeof window!=='undefined'?window.__HV_BURN_FREEZE_D:null; // QA-only: pin burn age for numeric pipeline parity
+  const d=Number.isFinite(fz)?fz:(time-b.at)*b.speed/(1000/30);if(d>90){authoredSweepBurns.splice(i,1);continue;}if(d<0)continue;
+  let S=authoredBurnSil.get(b.id);
+  if(!S||S.castAt!==b.at){S=authoredBurnSilhouette(ctx,t,time,b.seed);if(!S)continue;S.castAt=b.at;authoredBurnSil.set(b.id,S);}
+  authoredDrawDemoBurn(ctx,S,d,b.seed,t);
+ }
+ // Later turns: while the Chu Tuoc burn status remains, a small flicker of the same procedural tongues (no ground fire).
+ for(const u of (typeof units==='undefined'?[]:units)){
+  if(!u||u.hp<=0||authoredSweepBurns.some(b=>b.id===u.id))continue;
+  const st=(u.statuses||[]).find(x=>x.type==='burn'&&String(x.sourceHeroId||'').includes('chu_tuoc'));if(!st)continue;
+  let S=authoredBurnSil.get(u.id);
+  if(!S||Math.abs(S.unitX-u.x)>2||Math.abs(S.unitY-u.y)>2){S=authoredBurnSilhouette(ctx,u,time,7);if(!S)continue;authoredBurnSil.set(u.id,S);}
+  authoredDrawTongues(ctx,S,time/(1000/30),.18,.55+.15*Math.sin(time/160),u,S.anchors.slice(0,3));
  }
 }
 // hero.json hitTargets: 'sequential' = hit i lands on target i only (chained projectiles);
@@ -619,6 +903,7 @@ function authoredHudGate(u,time){
  return !authoredBiteLayers(Number.isFinite(time)?time:performance.now()).some(l=>l.t===u);
 }
 function drawAuthoredBiteLayer(ctx,time){
+ if(typeof drawAuthoredSolar==='function')drawAuthoredSolar(ctx,time); // opt-in ultimate.solar (Kim Ô)
  const layers=authoredBiteLayers(time);if(!layers.length)return;
  const bitten=[];
  for(const {info,t,age} of layers){
@@ -786,6 +1071,7 @@ function authoredShieldShownAtIdleSlot(u){
 // keeping a second, drifting copy of the idle-slot decision.
 if(typeof window!=='undefined')window.authoredShieldShownAtIdleSlot=authoredShieldShownAtIdleSlot;
 function drawAuthoredHeroVfx(ctx,time){
+ if(typeof drawAuthoredSweepBurns==='function')drawAuthoredSweepBurns(ctx,time);
  // Render the actual live shield layer, not a cast timer: absorption, expiry,
  // removal and death therefore remove the visual at the same time as protection.
  for(const u of (typeof units==='undefined'?[]:units)){
@@ -873,7 +1159,25 @@ function drawAuthoredHeroVfx(ctx,time){
    const mirror=dx<0,angle=Math.atan2(dy-bh*arcK*4*(1-2*p),Math.abs(dx))*(mirror?-1:1);
    drawAuthoredVfxClip(ctx,def,pr.vfx,pr.animate?Math.max(0,age-fl.from):0,x,y,bh*(pr.scale||1),{mirror,rotate:angle});
   }
-  if(spec.area?.drop?.center&&victims.length){const a=spec.area,c=def.clips[a.vfx],fm=c?.frameMs||60,dms=Number(a.drop.ms)||380,ff=a.drop.fallFrames||[0,0],land=Number(a.drop.landFrame)||0,local=age-spec.hits[0];
+  if(spec.area?.sweep&&info.sweep?.line){
+   // area.sweep draw: summon beat (bird fades/scales in above the caster with a warm sigil, no full-screen flash),
+   // then trail + 3-pose phoenix along the line; cream flash + hit tint as it passes each target. The burn
+   // itself lives in authoredSweepBurns (drawAuthoredSweepBurns) so it outlives the cast.
+   const a=spec.area,sw=a.sweep,L=info.sweep.line,p=(age-L.from)/Math.max(1,L.to-L.from);
+   const h=Math.max(...info.sweep.hits.map(t=>{const x=getUnit(t.id);return x?authoredBodyHeight(x):120;}));
+   const fly=def.clips[a.vfx],bs=Number(sw.scale)||1.25,mirror=L.dir<0,hiY=L.ay-h*1.45;
+   for(const hT of info.sweep.hits){const t=getUnit(hT.id);if(!t)continue;const local=age-hT.at,th=authoredBodyHeight(t);
+    if(local>=0&&local<=(Number(sw.tintMs)||100)*3){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55*(1-local/((Number(sw.tintMs)||100)*3));const g=ctx.createRadialGradient(t.x,t.y-th*.5,0,t.x,t.y-th*.5,th*.6);g.addColorStop(0,'rgba(255,120,60,1)');g.addColorStop(1,'rgba(255,60,20,0)');ctx.fillStyle=g;ctx.fillRect(t.x-th*.6,t.y-th*1.1,th*1.2,th*1.2);ctx.restore();}
+    if(local>=0&&def.clips[sw.impact])drawAuthoredVfxClip(ctx,def,sw.impact,local,t.x,hT.y,th*.7);
+   }
+   if(age>=L.summonFrom&&age<L.from+120){const q=Math.min(1,(age-L.summonFrom)/Math.max(1,L.from-L.summonFrom)),gl=age<L.from?q:1-(age-L.from)/120;
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.6*gl;const g=ctx.createRadialGradient(L.ax,L.ay,0,L.ax,L.ay,h*.75);g.addColorStop(0,'rgba(255,170,80,.9)');g.addColorStop(.6,'rgba(255,90,30,.35)');g.addColorStop(1,'rgba(255,60,20,0)');ctx.fillStyle=g;ctx.save();ctx.translate(L.ax,L.ay);ctx.scale(1,.32);ctx.translate(-L.ax,-L.ay);ctx.fillRect(L.ax-h,L.ay-h,h*2,h*2);ctx.restore();ctx.restore();
+    if(fly&&age<L.from){const fr=Math.floor(age/(fly.frameMs||85))%fly.frames;authoredSprite(ctx,def,a.vfx,fr,L.ax,hiY,h*bs*(.55+.45*q)/fly.cellH,mirror,{alpha:q});}}
+   if(p>=0&&p<=1){const e=Math.min(1,p/.2),k=e*e*(3-2*e),x=L.x0+(L.x1-L.x0)*p,bob=Math.sin(p*Math.PI*6)*h*.04,y=hiY+(L.y-hiY)*k+bob,xs=L.ax+(x-L.ax)*Math.min(1,p/.08);
+    if(def.clips[sw.trail])drawAuthoredVfxClip(ctx,def,sw.trail,age-L.from,xs-L.dir*h*.15,y+h*.05,h*.55,{mirror,alpha:k});
+    if(fly){const fr=Math.floor((age-L.from)/(fly.frameMs||85))%fly.frames;authoredSprite(ctx,def,a.vfx,fr,xs,y,h*bs/fly.cellH,mirror,{alpha:Math.min(1,.6+p*4)});}}
+  }
+  else if(spec.area?.drop?.center&&victims.length){const a=spec.area,c=def.clips[a.vfx],fm=c?.frameMs||60,dms=Number(a.drop.ms)||380,ff=a.drop.fallFrames||[0,0],land=Number(a.drop.landFrame)||0,local=age-spec.hits[0];
    if(c&&local>=-dms&&local<=(c.frames-land)*fm){const h=Math.max(...victims.map(authoredBodyHeight)),size=h*(a.scale||1),cx=victims.reduce((v,t)=>v+t.x,0)/victims.length,gy=victims.reduce((v,t)=>v+t.y,0)/victims.length-h*.5;
     if(local<0){const q=1+local/dms,fy=-size*.8+(gy+size*.8)*q*q;drawAuthoredVfxClip(ctx,def,a.vfx,(ff[0]+(ff[1]-ff[0])*q)*fm,cx,fy,size);}
     else drawAuthoredVfxClip(ctx,def,a.vfx,land*fm+local,cx,gy,size);}
@@ -994,7 +1298,7 @@ async function authoredSkipTurn(actor){
  addLog(actor.name+' bị khống chế, mất lượt.');if(typeof addFloater==='function')addFloater(actor,'MẤT LƯỢT','#ffd36e',true);
  if(checkBattleEnd())return;if(await sleep(TIMING.turnRest,battleId))void advanceTurn();
 }
-function cancelAuthoredHeroes(){if(!authoredActions)return;for(const i of authoredActions)i.abort.abort();authoredActions.clear();authoredMotions.clear();authoredBursts.length=0;authoredGhosts.clear();}
+function cancelAuthoredHeroes(){if(!authoredActions)return;for(const i of authoredActions)i.abort.abort();authoredActions.clear();authoredMotions.clear();authoredBursts.length=0;authoredGhosts.clear();authoredPounceDust.length=0;authoredPounceFx.length=0;}
 async function performAuthoredAction(actor,action,target,e,battleId){
  const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',spec=def.battle.actions[kind];
  const speed=authoredSpeed()*(Number(def.battle.tempo?.[kind])||1);
@@ -1006,7 +1310,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   authoredTrace(info,'sfx');
   if(state.sound)await Promise.all((spec.sfx||[]).map(s=>window.HonVietSfx?.prepare?.(s.cue,{signal:info.abort.signal,timeoutMs:3000})));
@@ -1021,6 +1325,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   const rangedActor=String(actor?.range||def.battle?.range||'').toLowerCase()==='ranged';
   const lungeSpec=rangedActor?null:spec.lunge,lungeTarget=lungeSpec&&info.targets[0]?getUnit(info.targets[0]):null;
   let lungeOrigin=null,homeSlot=null;
+  // Pounce (Bạch Hổ ultimate, owner 12/12/2026): opt-in natural lunge-and-bite. Declared only by her hero.json.
+  const pounceSpec=(lungeSpec&&lungeSpec.mode==='pounce'&&lungeTarget)?lungeSpec:null;
+  let pounceReturn=null;
   const duration=Math.max(spec.recovery,spec.vfxEnd||0,...spec.hits);
   const originalVfxMs=Math.max(1,(Number(spec.vfxEnd||duration)-spec.release)/(Number(def.battle.tempo?.[kind])||1));
   // Owner 03/12/2026: one blow = dash + clip + step back inside ONE attack cadence. When the lunge declares
@@ -1056,13 +1363,44 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(!await tweenUnit(actor,home.x,home.y,120,battleId))return;
     if(!current())return;
    }
+   // Pounce also starts from its own square (opt-in; the returnEarly line above is left byte-identical for NYX).
+   if(pounceSpec&&home&&Number.isFinite(home.x)&&(Math.abs(actor.x-home.x)>3||Math.abs(actor.y-home.y)>3)){
+    if(!await tweenUnit(actor,home.x,home.y,120,battleId))return;
+    if(!current())return;
+   }
    const anchor=authoredMeleeAnchor(actor,lungeTarget,lungeSpec);
    lungeOrigin={x:actor.x,y:actor.y};homeSlot=lungeOrigin;abortHome=lungeSpec?.returnEarly?homeSlot:null;
-   const dashMs=Math.max(120,Number(lungeSpec.dashMs??240));
-   if(clipLeads)armMotion();
-   authoredTrace(info,'lunge');
-   if(!await tweenUnit(actor,anchor.x,anchor.y,dashMs,battleId)){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
-   if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+   if(pounceSpec){
+    abortHome=homeSlot;
+    // The clip starts NOW: its crouch frames ARE the anticipation. The dash is clocked to land exactly on
+    // release, and hero.json puts the hit marker on the bite VFX's jaws frame (release + biteAnchor.frame×frameMs).
+    armMotion();
+    const mo=authoredMotions.get(actor.id);
+    const dashA=Math.max(120,Number(pounceSpec.dashMs)||360);
+    const forward=anchor.x>=actor.x?1:-1;
+    const pn={forward,dashFrom:Math.max(0,spec.release-dashA),dashTo:spec.release,stretch:Number(pounceSpec.stretch)||0.12,
+     returnFrom:(spec.hits[0]||spec.release)+(Number(pounceSpec.biteHoldMs)||600)};
+    pn.returnTo=pn.returnFrom+(Number(pounceSpec.returnMs)||380);
+    if(mo)mo.pounce=pn;
+    authoredTrace(info,'pounce-anticipate');
+    authoredPouncePuff(actor.x,actor.y,4,14,8);
+    if(!await wait(pn.dashFrom))return;
+    if(mo)mo.pounce.phase='dash';
+    // Slight camera push (2-4 px) toward the victim during the dash — a push, not a shake.
+    const push=Number(pounceSpec.cameraPush)||0;
+    if(push&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){const cv=document.querySelector('canvas');if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${forward*push}px,${-push*0.3}px)`},{transform:'translate(0,0)'}],{duration:Math.round(dashA/Math.max(0.2,speed))+140,easing:'ease-out'});}
+    authoredTrace(info,'pounce-dash');
+    if(!await authoredPounceTween(actor,lungeOrigin,anchor,dashA/Math.max(0.2,speed),battleId,{ghosts:Number(pounceSpec.ghosts)||4,ghostMs:Number(pounceSpec.ghostMs)||420,ghostTint:pounceSpec.ghostTint})){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+    if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+    if(mo)mo.pounce.phase='bite';
+    pounceReturn={from:anchor,to:lungeOrigin,at:pn.returnFrom,ms:(Number(pounceSpec.returnMs)||380)/Math.max(0.2,speed)};
+   }else{
+    const dashMs=Math.max(120,Number(lungeSpec.dashMs??240));
+    if(clipLeads)armMotion();
+    authoredTrace(info,'lunge');
+    if(!await tweenUnit(actor,anchor.x,anchor.y,dashMs,battleId)){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+    if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+   }
   }
   if(!clipLeads)armMotion();
   const title=(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
@@ -1096,7 +1434,24 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!await wait(spec.release))return;
   trace?.marker('release',{actionId:presentationId});authoredTrace(info,'release');
   if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'release',at:performance.now()});
-  for(let hit=0;hit<spec.hits.length;hit++){
+  if(spec.solar){if(!await authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId))return;}
+  else if(spec.area?.sweep){
+   // area.sweep: one hit per target, at the moment the phoenix passes it (authoredSweepPlan). Same cues/shake
+   // path as the generic loop; combat still resolves the impact (damage + burn) per target.
+   info.sweep=authoredSweepPlan(spec,actor,info.targets.map(getUnit).filter(Boolean),(typeof units==='undefined'?[]:units).filter(x=>x&&x.team===actor.team&&x.hp>0&&x.id!==actor.id));
+   for(const hT of info.sweep.hits){
+    if(!await wait(hT.at))return;
+    trace?.marker('impact',{actionId:presentationId,hit:0,target:hT.id});
+    for(const s of hitCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
+    const jolt=Math.min(2,Number(spec.area.shake)||0),cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
+    if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
+    if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'sweep-hit',target:hT.id,at:performance.now()});
+    e.resolveAuthoredImpact(actor.id,cast.castId,hT.id,0);
+     authoredSweepBurns.push({id:hT.id,def,at:performance.now(),speed:info.clock?.rate||info.speed||1,seed:info.sweep.hits.indexOf(hT),battleId});
+    updateTeamCounters();splusStateView();
+   }
+  }
+  else for(let hit=0;hit<spec.hits.length;hit++){
    const cuesHere=hitCues.filter(s=>s.hit==null||Number(s.hit)===hit),early=cuesHere.filter(s=>Number(s.lead)>0).sort((a,b)=>Number(b.lead)-Number(a.lead));
    for(const s of early){if(!await wait(Math.max(0,spec.hits[hit]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,info.clock.rate);}
    if(!await wait(spec.hits[hit]))return;
@@ -1111,6 +1466,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    const qk=spec.quake;
    if(qk&&hit===(Number(qk.hit)||0)&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){const canvas=document.querySelector('canvas'),q=authoredQuakeFrames(Number(qk.shake)||5);if(canvas?.animate)canvas.animate(q,{duration:Number(qk.ms)||190,iterations:Math.max(1,Number(qk.repeat)||1),easing:'ease-out'});if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'quake',hit,at:performance.now()});}
    if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:`translate(${-jolt*.8}px,${jolt*.5}px)`},{transform:`translate(${jolt*.4}px,0)`},{transform:'translate(0,0)'}],{duration:190,easing:'ease-out'});
+   // Pounce bite impact: cream flash CORE at the jaws + orange/gold claw arcs + gold embers, on the bite frame
+   // (the hit marker), never on the dash start. Victim flinch + hit tint come from the existing damage reaction.
+   if(pounceSpec&&info.targets[0]){const bt=getUnit(info.targets[0]);if(bt){const bp=authoredBiteTarget(bt,actor);authoredPounceBite(bp.x,bp.y,bp.forward);authoredPounceEmbers(bt.x,bt.y-authoredBodyHeight(bt)*0.5,8);}}
    const step=info.plan[hit];for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
    updateTeamCounters();splusStateView();
   }
@@ -1118,6 +1476,18 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   const record=intelUnit(actor);if(record){record.actions++;if(kind==='ultimate')record.ultimates++;}
   addLog(actor.name+' · '+title);
   authoredTrace(info,'recovery');
+  // Pounce spring-back: after the bite hold the body reappears at the anchor and returns to its slot with
+  // ease-out (fast leave, soft landing) + landing dust. The rest of the recovery plays at home.
+  if(pounceReturn&&state.battleId===battleId){
+   const mo=authoredMotions.get(actor.id);
+   if(!await wait(pounceReturn.at))return;
+   if(mo?.pounce)mo.pounce.phase='return';
+   authoredTrace(info,'pounce-return');
+   await authoredPounceTween(actor,pounceReturn.from,pounceReturn.to,pounceReturn.ms,battleId,{ease:'out'});
+   if(mo?.pounce)mo.pounce.phase='land';
+   authoredPouncePuff(actor.x,actor.y,6,20,12);
+   lungeOrigin=null;homeSlot=null;
+  }
   // Owner 03/12/2026: step back to her own square as soon as the strike window is over. The rest of the
   // recovery then plays at home, so she is never left standing on the victim and the next blow starts at the
   // same X she left. `returnDelayMs` keeps the step-back off the extended-blade frames.
@@ -1158,4 +1528,318 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!completed&&state.battleId===battleId&&abortHome){actor.x=abortHome.x;actor.y=abortHome.y;}
   if(!completed&&state.battleId===battleId){state.currentId=null;state.locked=false;if(!battleHasWinner())void advanceTurn();}
  }
+}
+// ---- hero.json battle.actions.ultimate.solar (Kim Ô Chiến Thần, owner-approved demo v3b 12/12/2026) -----------
+// Port of projects/vfx-kimo-demo/render_kimo_v3b.py: whole scene darkens to a cool dusk, purple clouds roll in,
+// the sky opens over the enemy line, a layered sun appears, 44 god-rays pour down broken by cloud gaps, then 3 soft
+// heat shafts land on up to 3 enemies ~100 ms apart (the cast target is hit when ITS shaft lands), enemies soak red
+// with scorch / flame tongues / embers / rim light, and everything releases while the grade returns (~0.8 s).
+// Technique per layer: grade, clouds, god-rays, shafts, pools, embers, rim, heat tint and flame tongues are drawn
+// procedurally every frame with the demo's own formulas and blend modes (normal for grade/clouds/smoke/scorch,
+// additive 'lighter' for all light); only scene-fixed pixels are pre-baked by scripts/hero/build-kimo-solar-vfx.py:
+// the sun disc animation (vfx-solar-sun) and the demo's noise fields (vfx-solar-noise). Opt-in: heroes without
+// `solar` never reach this code. Times below are the demo frames relative to the cast frame (f30), in ms.
+var authoredSolarCasts=[],authoredSolarNoise=null;
+const AUTHORED_SOLAR_T={dk:[467,1067],gr:[4933,5733],cl:[467,1533],clOut:[5067,5867],gp:[1400,2333],gpOut:[4600,5333],sn:[1533,2333],snOut:[4667,5333],fn:[2000,2733],fnOut:[4600,5200],
+ beam:2600,stag:100,drop:200,rel:4600,cool:6400,end:7200,motes:[1000,2467]};
+function authoredSolarRamp(t,a,b){return authoredSolarSm((t-a)/(b-a));}
+function authoredSolarK(t){const T=AUTHORED_SOLAR_T,r=authoredSolarRamp;return {
+ dk:r(t,...T.dk)*(1-r(t,...T.gr)),cl:r(t,...T.cl)*(1-r(t,...T.clOut)),gp:r(t,...T.gp)*(1-r(t,...T.gpOut)),
+ sn:r(t,...T.sn)*(1-r(t,...T.snOut)),fn:r(t,...T.fn)*(1-r(t,...T.fnOut))};}
+function authoredSolarSm(t){t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);}
+function authoredSolarRng(seed){let s=(seed>>>0)||1;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+// Pure (tests): visual shaft order and per-target hit times. Up to 3 living foes, the cast target always included,
+// ordered left->right on screen in the caster's facing (demo: Khaos -> Chu Tước -> Bạch Hổ), staggered `stag` ms.
+function authoredSolarPlan(spec,actor,foes,targetIds){
+ const so=spec.solar||{},n=Math.max(1,Math.min(3,Number(so.shafts)||3)),f=actor.team===TEAM_ENEMY?-1:1;
+ const live=foes.filter(t=>t&&t.hp>0),tg=new Set(targetIds||[]);
+ const pick=live.filter(t=>tg.has(t.id));
+ const rest=live.filter(t=>!tg.has(t.id)).sort((a,b)=>{const c=pick[0];return c?Math.hypot(a.x-c.x,a.y-c.y)-Math.hypot(b.x-c.x,b.y-c.y):a.x*f-b.x*f;});
+ const chosen=[...pick,...rest].slice(0,Math.max(n,pick.length)).sort((a,b)=>a.x*f-b.x*f||a.y-b.y);
+ const beam=Number(so.beamMs)||AUTHORED_SOLAR_T.beam,stag=Number.isFinite(Number(so.staggerMs))?Number(so.staggerMs):AUTHORED_SOLAR_T.stag,contact=Number(so.contactMs)||133;
+ return chosen.map((t,i)=>({id:t.id,start:beam+i*stag,at:beam+i*stag+contact,hit:tg.has(t.id)}));
+}
+function authoredSolarNoiseData(def,key){
+ if(authoredSolarNoise&&authoredSolarNoise.key===key)return authoredSolarNoise.ready?authoredSolarNoise:null;
+ const c=def.clips[key];if(!c||typeof document==='undefined')return null;
+ const im=new Image();authoredSolarNoise={key,ready:false};const N=authoredSolarNoise;
+ im.onload=()=>{try{const W=im.naturalWidth,H=im.naturalHeight,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(im,0,0);
+  const d=g.getImageData(0,0,W,H).data,ch=(x,y,k)=>d[(y*W+x)*4+k]/255;
+  N.W=W;N.cloud=new Float32Array(W*210);N.cloud2=new Float32Array(W*210);N.haze=new Float32Array(750*400);
+  for(let y=0;y<210;y++)for(let x=0;x<W;x++){N.cloud[y*W+x]=ch(x,y,0);N.cloud2[y*W+x]=ch(x,y,1);}
+  for(let y=0;y<400;y++)for(let x=0;x<750;x++)N.haze[y*750+x]=ch(x,y,2);
+  const row=(r0,len,k)=>{const a=new Float32Array(len);for(let i=0;i<len;i++)a[i]=ch(i%W,r0+Math.floor(i/W),k);return a;};
+  N.occ=row(210,49152,0);N.occ2=row(210,49152,1);N.stream=row(260,9000,0);N.ready=true;}catch(e){N.error=String(e);}};
+ im.src=c.pages[0].src;return null;
+}
+function authoredSolarInterp(a,x){const n=a.length;x=Math.max(0,Math.min(n-1.001,x));const i=x|0,f=x-i;return a[i]*(1-f)+a[i+1]*f;}
+function authoredSolarWrap(a){return ((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;}
+// additive elliptical radial (demo add_radial: (1-d)^power), screen px
+function authoredSolarRadial(ctx,cx,cy,rx,ry,col,power,gain){
+ if(!(gain>0.002)||rx<=0||ry<=0)return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(cx,cy);ctx.scale(1,ry/rx);
+ const g=ctx.createRadialGradient(0,0,0,0,0,rx);for(let i=0;i<=8;i++){const d=i/8,v=Math.pow(1-d,power)*gain;g.addColorStop(d,`rgba(${Math.round(Math.min(1,col[0]*v)*255)},${Math.round(Math.min(1,col[1]*v)*255)},${Math.round(Math.min(1,col[2]*v)*255)},1)`);}
+ ctx.fillStyle=g;ctx.fillRect(-rx,-rx,2*rx,2*rx);ctx.restore();
+}
+function authoredSolarGauss(ctx,S,cx,cy,sig,col,amp){
+ if(!(amp>0.002))return;const R=sig*3,n=Math.max(24,Math.ceil(R/3)),cv=authoredSolarBuf(S,'gauss',n*2,n*2),g=cv.getContext('2d');
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.clearRect(0,0,n*2,n*2);
+ const gr=g.createRadialGradient(n,n,0,n,n,n);
+ for(let i=0;i<=10;i++){const r=i/10*R,v=amp*Math.exp(-(r/sig)*(r/sig));gr.addColorStop(i/10,`rgba(${Math.round(Math.min(1,col[0]*v)*255)},${Math.round(Math.min(1,col[1]*v)*255)},${Math.round(Math.min(1,col[2]*v)*255)},1)`);}
+ g.fillStyle=gr;g.fillRect(0,0,n*2,n*2);
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;ctx.drawImage(cv,cx-R,cy-R,R*2,R*2);ctx.restore();
+}
+function authoredSolarBuf(S,key,w,h){let c=S[key];if(!c||c.width!==w||c.height!==h){c=document.createElement('canvas');c.width=w;c.height=h;S[key]=c;}return c;}
+// body-only pass of a unit into a screen-size buffer (same transform as the scene)
+function authoredSolarBody(S,key,u,M,time,cx,cy,bh){
+ // body-only pass of a unit into a LOCAL buffer around it (same transform as the scene, shifted)
+ const pad=Math.ceil(bh*.35),x0=Math.floor(cx-bh*.95-pad),y0=Math.floor(cy-bh*1.35-pad),w=Math.ceil(bh*1.9+2*pad),h=Math.ceil(bh*1.5+2*pad);
+ const cv=authoredSolarBuf(S,key,w,h),g=cv.getContext('2d',{willReadFrequently:true});
+ g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1;g.filter='none';g.clearRect(0,0,w,h);
+ g.setTransform(M.a,M.b,M.c,M.d,M.e-x0,M.f-y0);
+ const prev=authoredBodyOnlyPass;authoredBodyOnlyPass=true;try{if(typeof drawUnit==='function')drawUnit(g,u,time);}catch(_){}finally{authoredBodyOnlyPass=prev;}
+ g.setTransform(1,0,0,1,0,0);return {cv,x0,y0,w,h};
+}
+function authoredSolarEmbers(ctx,seed,n,t,area,amt,col,rise,size,k){
+ if(!(amt>0.01))return;const rnd=authoredSolarRng(seed),[x0,y0,x1,y1]=area;ctx.save();ctx.globalCompositeOperation='lighter';
+ for(let i=0;i<n;i++){const p=[rnd(),rnd(),rnd(),rnd(),rnd(),rnd()],life=(t*(.25+.3*p[2])+p[3])%1;
+  const x=x0+(x1-x0)*p[0]+14*k*Math.sin(t*2+p[4]*6),y=y1-(y1-y0)*((p[1]+life)%1)-rise*k*life,a=Math.sin(Math.PI*life)*amt*(.4+.6*p[5]),r=Math.max(.6,size*k*(.6+p[5]));
+  ctx.fillStyle=`rgba(${Math.round(255*col[0])},${Math.round(255*col[1])},${Math.round(255*col[2])},${Math.min(1,a).toFixed(3)})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+}
+// vfxlib.flame_tongues: tapered flickering tongues grown up from anchor points, additive, colour body + 4px bloom
+// + hot core. Anchors are fixed per seed (as the demo re-seeds every frame); flicker comes from sin(f*sp+ph).
+function authoredSolarTongues(ctx,S,anchors,f,k,color,core,height,strength){
+ if(!(strength>0.01)||!anchors.length)return;
+ const hmax=height*k*1.2+12*k,x0=Math.floor(Math.min(...anchors.map(a=>a.x))-hmax-16),x1=Math.ceil(Math.max(...anchors.map(a=>a.x))+hmax+16),
+  y0=Math.floor(Math.min(...anchors.map(a=>a.y))-hmax-16),y1=Math.ceil(Math.max(...anchors.map(a=>a.y))+16),w=Math.max(4,x1-x0),h=Math.max(4,y1-y0);
+ const m=authoredSolarBuf(S,'tg',w,h),mc=authoredSolarBuf(S,'tgc',w,h),g=m.getContext('2d'),gc=mc.getContext('2d');
+ for(const c of[g,gc]){c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='source-over';c.filter='none';c.clearRect(0,0,w,h);c.translate(-x0,-y0);}
+ g.fillStyle='rgba(255,255,255,.784)';gc.fillStyle='#fff';
+ for(const A of anchors){const hgt=height*k*A.hm*(.7+.3*Math.sin(f*A.sp+A.ph)),sway=6*k*Math.sin(f*.2+A.ph),wd=hgt*.28,x=A.x,y=A.y;
+  g.beginPath();g.moveTo(x-wd,y);g.lineTo(x-wd*.4+sway*.4,y-hgt*.5);g.lineTo(x+sway,y-hgt);g.lineTo(x+wd*.4+sway*.4,y-hgt*.5);g.lineTo(x+wd,y);g.closePath();g.fill();
+  gc.beginPath();gc.moveTo(x-wd*.3,y);gc.lineTo(x+sway*.5,y-hgt*.45);gc.lineTo(x+wd*.3,y);gc.closePath();gc.fill();}
+ const tint=(cv,col,blur,alpha)=>{const o=authoredSolarBuf(S,'tgo',w,h),q=o.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.clearRect(0,0,w,h);
+  q.filter=blur>0?`blur(${blur.toFixed(2)}px)`:'none';q.drawImage(cv,0,0);q.filter='none';q.globalCompositeOperation='source-in';q.fillStyle=`rgb(${Math.round(255*col[0])},${Math.round(255*col[1])},${Math.round(255*col[2])})`;q.fillRect(0,0,w,h);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,alpha);ctx.drawImage(o,x0,y0);ctx.restore();};
+ tint(m,color,1.0*S.s,strength);tint(m,color,4*S.s,strength*.35);tint(mc,core,.6*S.s,strength*.5);
+}
+function authoredSolarAnchorsFromMask(B,seed,n){
+ // vfxlib anchor pick on the placed alpha: random column with alpha>0.3, y in the top 70% of that column
+ const x0=B.x0,y0=B.y0,w=B.w,h=B.h;if(w<=2||h<=2)return [];
+ const d=B.cv.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,cols=[];
+ for(let x=0;x<w;x++){let top=-1,bot=-1;for(let y=0;y<h;y++)if(d[(y*w+x)*4+3]>77){if(top<0)top=y;bot=y;}if(top>=0)cols.push([x,top,bot]);}
+ if(!cols.length)return [];const rnd=authoredSolarRng(seed),out=[];
+ for(let i=0;i<n;i++){const c=cols[Math.floor(rnd()*cols.length)],y=c[1]+rnd()*(c[2]-c[1])*.7;out.push({x:x0+c[0],y:y0+y,ph:rnd()*6.28,sp:.25+.2*rnd(),hm:.5+.7*rnd()});}
+ return out;
+}
+function authoredSolarGradeMul(dk){const g0=1-.81*dk;return [(1-dk+.78*dk)*g0,(1-dk+.82*dk)*g0,Math.min(1,(1-dk+1.05*dk)*g0)];}
+function authoredSolarSunCell(S,def,key,fr,w){
+ const c=def.clips[key];if(!c)return null;const ck=key+'|'+fr+'|'+w;
+ S.sunCells=S.sunCells||new Map();const hit=S.sunCells.get(ck);if(hit)return hit;
+ const pg=c.pages[Math.floor(fr/c.pageFrames)];let im=authoredSolarSunCell.img.get(pg.src);if(!im){im=new Image();im.decoding='async';im.src=pg.src;authoredSolarSunCell.img.set(pg.src,im);}if(!authoredReady(im))return null; // own Image: the shared atlas cache may refuse a 10 MiB sheet
+ const local=fr%c.pageFrames,cv=document.createElement('canvas');cv.width=w;cv.height=w;const g=cv.getContext('2d',{willReadFrequently:true});
+ const cols=pg.cols||c.cols||4; // cols lives on the page, not the clip
+ g.drawImage(im,(local%cols)*c.cellW,Math.floor(local/cols)*c.cellH,c.cellW,c.cellH,0,0,w,w);
+ S.sunCells.set(ck,cv);return cv;
+}
+authoredSolarSunCell.img=new Map();
+function authoredSolarCast(info){
+ const S={info,def:info.def,spec:info.spec,actor:info.actor,battleId:info.battleId,start:info.start,clock:info.clock,speed:info.speed,plan:info.solar,anchors:new Map()};
+ authoredSolarCasts.push(S);return S;
+}
+function drawAuthoredSolar(ctx,time){
+ if(!authoredSolarCasts.length||typeof document==='undefined')return;
+ for(let i=authoredSolarCasts.length-1;i>=0;i--){const S=authoredSolarCasts[i];const age=S.clock?vfxClockAge(S.clock,time-S.start):(time-S.start)*S.speed;
+  if(S.battleId!==state.battleId||age>AUTHORED_SOLAR_T.end){authoredSolarCasts.splice(i,1);continue;}
+  const c0=performance.now();try{authoredSolarFrame(ctx,S,age,time);S.cost=Math.max(S.cost||0,performance.now()-c0);S.costSum=(S.costSum||0)+performance.now()-c0;S.costN=(S.costN||0)+1;}catch(e){S.error=String(e&&e.stack||e);window.__HV_SOLAR_ERROR=S.error;authoredSolarCasts.splice(i,1);}}
+}
+function authoredSolarCloudField(N,bw,bh,D,L,off,ck,gk,sk,dSX,dSY,roll){
+ for(let by=0;by<bh;by++){const y=by*4+2;for(let bx=0;bx<bw;bx++){const x=bx*4+2,ci=by*N.W,c=N.cloud[ci+Math.min(N.W-1,(off+x)>>1)],c2=N.cloud2[ci+Math.min(N.W-1,(off+80+x)>>1)],dens=.7*c+.3*c2;
+   const vert=1-authoredSolarSm((y+roll+90*(c2-.5)-150)/210);let a=authoredSolarSm((dens+.18*(ck-1)-.36)/.2)*vert*ck;
+   if(gk>0){const ex=(x-dSX)/(40+330*gk),ey=(y-dSY)/(30+190*gk),e=Math.sqrt(ex*ex+ey*ey),hole=1-authoredSolarSm((e+.55*(dens-.5)-.7)/.45);a*=1-hole*gk;}
+   a=Math.min(.92,Math.max(0,a));const shade=.6+.8*(c2-.5),lift=(1+.6*(1-y/420))*shade,o=(by*bw+bx)*4;
+   D[o]=Math.min(255,.11*lift*255);D[o+1]=Math.min(255,.09*lift*255);D[o+2]=Math.min(255,.17*lift*255);D[o+3]=a*255;
+   if(sk>0){const dist=Math.hypot(x-dSX,y-dSY),lin=a*(1-a)*4*(Math.exp(-dist/300)+.25*Math.exp(-dist/900))*sk*.8;L[o]=Math.min(255,lin*255);L[o+1]=Math.min(255,lin*.62*255);L[o+2]=Math.min(255,lin*.22*255);L[o+3]=255;}else L[o+3]=0;}}
+}
+function authoredSolarFrame(ctx,S,tm,time){
+ const T=AUTHORED_SOLAR_T,K=authoredSolarK(tm),def=S.def,so=S.spec.solar,t=1+tm/1000,f=30+tm/(1000/30);
+ const W=ctx.canvas.width,H=ctx.canvas.height,M=ctx.getTransform(),sx=W/1280,sy=H/720,s=Math.min(sx,sy);S.W=W;S.H=H;S.s=s;
+ const toS=(x,y)=>[M.a*x+M.c*y+M.e,M.b*x+M.d*y+M.f],ms=(Math.abs(M.a)+Math.abs(M.d))/2||1;
+ const shafts=S.plan.map(p=>{const u=getUnit(p.id);if(!u)return null;const[x,y]=toS(u.x,u.y),bh=authoredBodyHeight(u)*ms;return {...p,u,x,y,bh,k:s};}).filter(Boolean);
+ const ex0=shafts.length?shafts.reduce((v,q)=>v+q.u.x,0)/shafts.length:1160;
+ if(!S.sun)S.sun={x:Math.max(W*.3,Math.min(W*.9,toS(Math.min(1400,Math.max(900,ex0))+30,0)[0])),y:96*sy};
+ const SX=S.sun.x,SY=S.sun.y;
+ const beam=n=>{const s_=S.plan[n].start;if(tm<s_)return [0,0];const drop=authoredSolarSm((tm-s_)/T.drop);let amt=authoredSolarSm((tm-s_)/167);if(tm>=T.rel)amt*=1-authoredSolarSm((tm-T.rel)/400);return [drop,amt];};
+ const soak=q=>{const d=tm-q.at;if(d<0)return 0;return authoredSolarSm(d/600)*(1-authoredSolarSm((tm-T.rel)/(T.cool-T.rel)));};
+ const scorch=q=>{const d=tm-q.at;if(d<0)return 0;return authoredSolarSm(d/200)*(1-authoredSolarSm((d-1333)/2667));};
+ const actor=S.actor,live=u=>u&&u.hp>0;
+ if(!S.warmed){S.warmed=true;if(live(actor)){const [hx,hy]=toS(actor.x,actor.y);authoredSolarBody(S,'hb',actor,M,time,hx,hy,authoredBodyHeight(actor)*ms);}for(const q of shafts)authoredSolarBody(S,'eb',q.u,M,time,q.x,q.y,q.bh);
+  // pay the one-off canvas-filter / blend / scaling shader compiles during the lead-in, never on a visible beat.
+  // All warm-up draws go into OFFSCREEN buffers so nothing flashes on the visible plate.
+  const wc=authoredSolarBuf(S,'warm',8,8),wg=wc.getContext('2d');wg.clearRect(0,0,8,8);wg.filter='blur(2px)';wg.drawImage(wc,0,0);wg.filter='none';
+  const N0=authoredSolarNoiseData(def,so.noise||'vfx-solar-noise');
+  const wfull=authoredSolarBuf(S,'warmfull',W,H),wf=wfull.getContext('2d');
+  wf.globalCompositeOperation='multiply';wf.fillStyle='rgb(120,120,140)';wf.fillRect(0,0,W,H);
+  wf.globalCompositeOperation='lighter';wf.fillStyle='rgba(255,180,80,0.5)';wf.fillRect(0,0,W,H);
+  wf.globalCompositeOperation='source-over';
+  const cw=authoredSolarBuf(S,'cl',320,105),cg=cw.getContext('2d',{willReadFrequently:true}),cid=cg.createImageData(320,105);for(let i=3;i<cid.data.length;i+=4)cid.data[i]=128;cg.putImageData(cid,0,0);
+  const lw=authoredSolarBuf(S,'lin',320,105);
+  const wsc=authoredSolarBuf(S,'warmscale',W,Math.max(2,Math.ceil(420*sy))),ws=wsc.getContext('2d');ws.imageSmoothingEnabled=true;ws.drawImage(cw,0,0,W,420*sy);ws.globalCompositeOperation='lighter';ws.drawImage(lw,0,0,W,420*sy);
+  const rw=authoredSolarBuf(S,'ray',640,360),rg=rw.getContext('2d',{willReadFrequently:true});rg.fillStyle='rgba(255,160,60,0.4)';rg.fillRect(0,0,640,360);
+  const wr=authoredSolarBuf(S,'warmray',W,H),wrg=wr.getContext('2d');wrg.imageSmoothingEnabled=true;wrg.globalCompositeOperation='lighter';wrg.drawImage(rw,0,0,W,H);
+  if(!S.fxWarm){S.fxWarm=1;try{const wc=document.createElement('canvas');wc.width=wc.height=256;const wq=wc.getContext('2d'),wc2=document.createElement('canvas');wc2.width=wc2.height=256;const wq2=wc2.getContext('2d');wq2.fillRect(40,40,120,160);for(const b of [1.2*s,4*s,(1.2*s).toFixed(2),(4*s).toFixed(2)]){wq.filter=`blur(${b}px)`;wq.drawImage(wc2,0,0);}wq.filter='none';for(const op of ['destination-out','source-in','lighter']){wq.globalCompositeOperation=op;wq.drawImage(wc2,2,2);}wq.getImageData(0,0,1,1);}catch{}} // warm the blur/composite paths in the lead-in so the first heat frame does not stall
+ if(N0&&N0.ready){const so0=so.sun||'vfx-solar-sun',c0=def.clips[so0];if(c0)authoredSolarSunCell(S,def,so0,0,Math.round(168*2*s));}
+  // compile the multiply/lighter blend shaders on the MAIN context too (identity colours = no visible change)
+  ctx.save();ctx.globalCompositeOperation='multiply';ctx.fillStyle='rgb(255,255,255)';ctx.fillRect(0,0,1,1);ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgba(0,0,0,0)';ctx.fillRect(0,0,1,1);
+  // compile the bilinear small->large scaling shaders on the MAIN context (near-zero alpha = invisible)
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.drawImage(cw,0,0,8,8);ctx.drawImage(cw,0,0,64,21);ctx.globalCompositeOperation='lighter';ctx.drawImage(rw,0,0,8,8);ctx.drawImage(rw,0,0,64,36);ctx.restore();
+  if(N0&&N0.ready){const wd=new Uint8ClampedArray(320*105*4),wl=new Uint8ClampedArray(320*105*4);authoredSolarCloudField(N0,320,105,wd,wl,300,1,.5,.5,SX/sx,SY/sy,0);}}
+ ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.filter='none';
+ // ---- ground scorch + smoke (normal, demo: painted on the plate) ----
+ for(const q of shafts){const sc=scorch(q),d0=tm-q.at;
+  if(sc>0){ctx.save();ctx.globalCompositeOperation='source-over';ctx.translate(q.x,q.y-4*q.k);ctx.scale(1,30/150);const R=150*q.k*2,g=ctx.createRadialGradient(0,0,0,0,0,R);for(let j=0;j<=6;j++){const r=j/6;g.addColorStop(r,`rgba(0,0,0,${(.4*sc*Math.exp(-(r*2)*(r*2))).toFixed(3)})`);}ctx.fillStyle=g;ctx.fillRect(-R,-R,2*R,2*R);ctx.restore();}
+  if(d0>=1333){const sa=authoredSolarSm((d0-1333)/400)*(1-authoredSolarSm((d0-2333)/1333))*.6;if(sa>0.01){ctx.save();ctx.globalCompositeOperation='source-over';const cx0=q.x+(8+.4*d0/33.3)*q.k;
+   for(let j=0;j<9;j++){const v=j/8,yy=q.y-50*q.k-v*320*q.k,wob=.25*Math.sin(v*7-(t+q.u.slot)*5)*55*q.k*v,rr=(30+45*v)*q.k,al=sa*.8*authoredSolarSm(v/.15)*(1-authoredSolarSm((v-.7)/.4));
+    const g=ctx.createRadialGradient(cx0+wob,yy,0,cx0+wob,yy,rr);g.addColorStop(0,`rgba(41,28,20,${al.toFixed(3)})`);g.addColorStop(1,'rgba(41,28,20,0)');ctx.fillStyle=g;ctx.fillRect(cx0+wob-rr,yy-rr,rr*2,rr*2);}ctx.restore();}}}
+ // ---- whole-scene grade: dusk/eclipse, cool shadows, vignette (normal / multiply) ----
+ const dk=K.dk;
+ if(dk>0.002){ctx.save();ctx.globalCompositeOperation='multiply';const g0=1-.81*dk,mr=(1-dk+.78*dk)*g0,mg=(1-dk+.74*dk)*g0,mb=Math.min(1,(1-dk+1.05*dk)*g0);
+  ctx.fillStyle=`rgb(${Math.round(mr*255)},${Math.round(mg*255)},${Math.round(mb*255)})`;ctx.fillRect(0,0,W,H);
+  const vx=760*sx,vy=300*sy,g=ctx.createRadialGradient(0,0,0,0,0,1.4);ctx.translate(vx,vy);ctx.scale(760*sx,520*sy);
+  for(let j=0;j<=10;j++){const r=j/10*1.4,v=1-.25*dk*authoredSolarSm((r-.45)/.65),c=Math.round(255*v);g.addColorStop(j/10,`rgb(${c},${c},${c})`);}
+  ctx.fillStyle=g;ctx.fillRect(-1.4,-1.4,2.8,2.8);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(0,0,${Math.round(255*.025*dk*g0*.7)},1)`;ctx.fillRect(0,0,W,H);ctx.restore();}
+ // caster keeps ~half his light (he is the source)
+ let heroBody=null;
+ if(dk>0.002&&live(actor)){const [hx,hy]=toS(actor.x,actor.y);heroBody=authoredSolarBody(S,'hb',actor,M,time,hx,hy,authoredBodyHeight(actor)*ms);const hk=Math.min(1,.5*K.sn+.2);ctx.save();ctx.globalAlpha=hk*.85;ctx.drawImage(heroBody.cv,heroBody.x0,heroBody.y0);ctx.restore();}
+ // ---- heat soak tint on the enemies, BEFORE the light (demo: heat_tint on the sprite, then grade, then light) ----
+ for(const q of shafts){const sk_=soak(q);if(!(sk_>0)||!live(q.u))continue;
+  const B=q.B||(q.B=authoredSolarBody(S,'eb',q.u,M,time,q.x,q.y,q.bh));
+  // demo heat_tint approximated with blend ops (fast): rgb*(1-.78k) + hot*k*lum, hot=(1,.22,.06), then grade
+  const o=authoredSolarBuf(S,'heat',B.w,B.h),g=o.getContext('2d');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';g.globalCompositeOperation='source-over';g.clearRect(0,0,B.w,B.h);g.drawImage(B.cv,0,0);
+  const m=authoredSolarBuf(S,'heatm',B.w,B.h),gm2=m.getContext('2d');gm2.setTransform(1,0,0,1,0,0);gm2.globalAlpha=1;gm2.filter='none';gm2.globalCompositeOperation='source-over';gm2.clearRect(0,0,B.w,B.h);gm2.drawImage(B.cv,0,0);gm2.globalCompositeOperation='source-in';gm2.fillStyle='rgb(255,56,15)';gm2.fillRect(0,0,B.w,B.h);
+  const inv=1-.78*sk_,gmul=authoredSolarGradeMul(dk);
+  g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${Math.round(inv*255)},${Math.round(inv*255)},${Math.round(inv*255)})`;g.fillRect(0,0,B.w,B.h);g.globalCompositeOperation='destination-in';g.drawImage(B.cv,0,0);
+  g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,sk_);g.drawImage(m,0,0);g.globalAlpha=1;
+  g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${Math.round(gmul[0]*255)},${Math.round(gmul[1]*255)},${Math.round(gmul[2]*255)})`;g.fillRect(0,0,B.w,B.h);g.globalCompositeOperation='destination-in';g.drawImage(B.cv,0,0);
+  ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(o,B.x0,B.y0);ctx.restore();}
+ // ---- clouds (normal) + silver lining (additive), demo half resolution, screen-fixed ----
+ const N=authoredSolarNoiseData(def,so.noise||'vfx-solar-noise');
+ const prof=(k,fn)=>fn();
+ prof('clouds',()=>{if(N&&K.cl>0.002){const bw=320,bh=105,cv=authoredSolarBuf(S,'cl',bw,bh),lc=authoredSolarBuf(S,'lin',bw,bh),g=cv.getContext('2d',{willReadFrequently:true}),gl=lc.getContext('2d',{willReadFrequently:true});
+  const id=g.createImageData(bw,bh),il=gl.createImageData(bw,bh),D=id.data,L=il.data,off=Math.floor(300+t*14),ck=K.cl,gk=K.gp,sk=K.sn,dSX=SX/sx,dSY=SY/sy,roll=(1-ck)*330;
+  authoredSolarCloudField(N,bw,bh,D,L,off,ck,gk,sk,dSX,dSY,roll);
+  g.putImageData(id,0,0);gl.putImageData(il,0,0);
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(cv,0,0,W,420*sy);ctx.globalCompositeOperation='lighter';ctx.drawImage(lc,0,0,W,420*sy);ctx.restore();}});
+ // ---- additive light: god-ray fan + 3 hero shafts (demo polar field), half resolution ----
+ const fk=K.fn,anyBeam=shafts.some((q,n)=>beam(n)[1]>0);
+ let I1=null,bw=0,bh=0;
+ prof('rays',()=>{if(N&&(fk>0.002||anyBeam)){bw=640;bh=360;const fx=W/bw,fy=H/bh;const NB=8192,cv=authoredSolarBuf(S,'ray',bw,bh),g=cv.getContext('2d',{willReadFrequently:true});
+  if(!S.polar||S.polar.w!==bw||S.polar.h!==bh){const TI=new Uint16Array(bw*bh),DI=new Uint16Array(bw*bh);
+   for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const px=(x+.5)*fx-SX,py=(y+.5)*fy-SY,th=Math.atan2(py,px);TI[y*bw+x]=Math.min(NB-1,Math.max(0,Math.floor((th+Math.PI)/(2*Math.PI)*NB)));DI[y*bw+x]=Math.min(2999,Math.floor(Math.hypot(px/sx,py/sy)));}
+   S.polar={w:bw,h:bh,TI,DI};}
+  const rmark=k=>{};
+  const {TI,DI}=S.polar,A=new Float32Array(NB),near=new Float32Array(3000),far=new Float32Array(3000);
+  const binT=i=>(i+.5)/NB*2*Math.PI-Math.PI;
+  if(fk>0.002){const rays=so.rays||[];
+   for(let i=0;i<NB;i++){const th=binT(i);A[i]=(th<.05||th>Math.PI-.05)?0:.05*Math.exp(-(((th-Math.PI/2)/.9)**2));}
+   for(const r of rays){const fl=.78+.22*Math.sin(t*r[3]+r[4]),c=r[0]+.02*Math.sin(t*.3+r[4]),w=r[1],amp=r[2]*fl*.75;
+    const i0=Math.max(0,Math.floor((c-6*w+Math.PI)/(2*Math.PI)*NB)),i1=Math.min(NB-1,Math.ceil((c+6*w+Math.PI)/(2*Math.PI)*NB));
+    for(let i=i0;i<=i1;i++){const u=Math.abs((binT(i)-c)/w);A[i]+=amp/(1+u*u*u);}}
+   for(let i=0;i<NB;i++){const o1=authoredSolarInterp(N.occ,i+t*22),o2=authoredSolarInterp(N.occ2,i-t*40+3000);
+    A[i]*=Math.min(1,Math.max(0,.05+2.4*(o1-.4)))*Math.min(1.2,Math.max(.2,.6+.8*(o2-.5)))*fk;}
+   for(let d=0;d<3000;d++){const st=authoredSolarInterp(N.stream,d-t*60+2000),base=authoredSolarSm((d-67.2)/112)*(.55+.45*Math.exp(-d/500))*(.75+.5*(st-.5))*(1-authoredSolarSm((d-850)/150));near[d]=base*Math.exp(-d/380);far[d]=base-near[d];}}
+  rmark('fan');
+  const SH=shafts.map((q,n)=>{const [drop,amt]=beam(n);if(amt<=0)return null;const tx=q.x/sx-SX/sx,ty=(q.y-6*q.k*sy)/sy-SY/sy,ang=Math.atan2(ty*sy,tx*sx),Dn=Math.hypot(tx,ty);
+   const halfw=95*q.k*(.55+.45*drop)*(1-(tm>=T.rel?.6*authoredSolarSm((tm-T.rel)/400):0)),wd=Math.atan(halfw/Dn),br=1+.1*Math.sin(t*3.1+n),P=new Float32Array(NB),G=new Float32Array(3000),Aa=new Float32Array(3000);
+   for(let i=0;i<NB;i++){const u=authoredSolarWrap(binT(i)-ang)/(wd*br),au=Math.abs(u)/.75;if(au>40)continue;P[i]=(1/(1+au*au*au))*(.6+.25*Math.sin(u*7+t*.6+n)+.15*Math.sin(u*19-t*1.1))*amt*.55*.85;}
+   const cur=Dn*drop+30;for(let d=0;d<3000;d++){const v=Math.min(1.2,d/Dn),env=authoredSolarSm((v-.05)/.25)*(.3+.7*Math.pow(v,1.6))*(1-authoredSolarSm((d-cur+30)/55))*(.82+.18*Math.sin(d*.03-t*5)),vv=Math.min(1,v);G[d]=env*(1-vv);Aa[d]=env*vv;}
+   return {P,G,Aa};}).filter(Boolean);
+  rmark('shafts');
+  const id=g.createImageData(bw,bh),D=id.data,hz=N.haze,hy=Math.floor(t*6),hx=Math.floor(t*18);I1=new Float32Array(bw*bh);
+  if(!S.kneeLUT){S.kneeLUT=new Uint8Array(256);const KN=.74,TOP=.97;for(let i=0;i<256;i++){const v=i/255+.1;S.kneeLUT[i]=Math.round(((v>KN?KN+(1-Math.exp(-(v-KN)/(TOP-KN)))*(TOP-KN):v)-.1)*255);}}
+  const KL=S.kneeLUT;
+  for(let y=0;y<bh;y++){const ry=Math.floor((y+.5)*fy/sy),hrow=(((ry+hy)%800)>>1)*750;for(let x=0;x<bw;x++){const p=y*bw+x,ti=TI[p],di=DI[p];let r=0,gg=0,b=0;
+    if(fk>0.002){const a=A[ti];if(a>0){const rx=Math.floor((x+.5)*fx/sx),h=hz[hrow+(((rx+hx)%1500)>>1)],k2=Math.min(1.6,Math.max(.18,.20+1.4*(h-.3)))*a,nn=near[di]*k2*.9,ff=far[di]*k2*.9;r+=nn+ff*.95;gg+=nn*.66+ff*.44;b+=nn*.36+ff*.20;}}
+    for(const s_ of SH){const pp=s_.P[ti];if(pp>0){const g1=pp*s_.G[di],a1=pp*s_.Aa[di];r+=g1+a1*.98;gg+=g1*.7+a1*.44;b+=g1*.26+a1*.09;}}
+    r=r>1?1:r;gg=gg>1?1:gg;b=b>1?1:b;I1[p]=(r+gg+b)/3;const o=p*4;D[o]=KL[(r*255)|0];D[o+1]=KL[(gg*255)|0];D[o+2]=KL[(b*255)|0];D[o+3]=255;}}
+  rmark('pixels');g.putImageData(id,0,0);rmark('put');ctx.save();ctx.globalCompositeOperation='lighter';ctx.imageSmoothingEnabled=true;ctx.drawImage(cv,0,0,W,H);ctx.restore();rmark('draw');}});
+ // ---- sun v2 (24-frame flipbook baked from the demo's own sun_patch: plasma, corona, wisps; additive) + wide colour bloom ----
+ const sk=K.sn;
+ prof('sun',()=>{if(sk>0.002){const amp=sk*(.85+.15*authoredSolarRamp(tm,T.sn[0],T.sn[1]+333)),R=95*s;
+  authoredSolarGauss(ctx,S,SX,SY,R*3.6,[.60,.25,.05],.72*amp);authoredSolarGauss(ctx,S,SX,SY,R*1.7,[.90,.52,.13],.40*amp);
+  const key=so.sun||'vfx-solar-sun',c=def.clips[key];if(c){const fr=Math.max(0,Math.min(c.frames-1,Math.floor((t-2.5)/((c.frameMs||250)/1000)))),w=Math.round(168*2*s),cell=authoredSolarSunCell(S,def,key,fr,w);
+   if(cell){const ka=Math.min(1,amp);ctx.save();ctx.beginPath();ctx.arc(SX,SY,w/6*.99,0,Math.PI*2);ctx.clip();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.72*ka;ctx.fillStyle='rgb(26,12,6)';ctx.fillRect(SX-w/2,SY-w/2,w,w);ctx.restore();ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=ka;ctx.drawImage(cell,SX-w/2,SY-w/2);ctx.restore();}}}});
+ // ---- charge: gold motes rising from the caster up to the gap ----
+ if(tm>=T.motes[0]&&tm<T.motes[1]&&live(actor)){const kk=(tm-T.motes[0])/(T.motes[1]-T.motes[0]),[hx,hy]=toS(actor.x,actor.y),hb=authoredBodyHeight(actor)*ms,rnd=authoredSolarRng(17);ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let j=0;j<60;j++){const p=[rnd(),rnd(),rnd(),rnd(),rnd()],life=(kk*1.6+p[0])%1,x0=hx+20*s,y0=hy-hb*.8;
+   const x=x0+(SX-x0)*Math.pow(life,1.3)+40*s*Math.sin(life*6+p[1]*6),y=y0+(SY-y0)*life+30*s*Math.sin(life*4+p[2]*6),a=Math.sin(Math.PI*life)*.7*Math.sin(Math.PI*kk)*(.4+.6*p[3]),r=(1.2+1.6*p[4])*s;
+   ctx.fillStyle=`rgba(255,195,80,${a.toFixed(3)})`;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ // ---- dust motes glittering inside the shafts ----
+ if(I1&&fk>0.002){const rnd=authoredSolarRng(16);ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let j=0;j<220;j++){const p=[rnd(),rnd(),rnd(),rnd(),rnd(),rnd()],x=(280+p[0]*1000+25*Math.sin(t*.5+p[3]*6))*sx,y=(((p[1]+t*(.015+.03*p[2]))%1)*640+70)*sy;
+   const xi=Math.min(bw-1,Math.max(0,Math.floor(x*bw/W))),yi=Math.min(bh-1,Math.floor(y*bh/H)),tw=.5+.5*Math.sin(t*(2+3*p[4])+p[5]*6),a=Math.min(1,I1[yi*bw+xi]*3.2)*tw*(.4+.6*p[2]);if(a<.03)continue;
+   ctx.fillStyle=`rgba(255,215,140,${a.toFixed(3)})`;ctx.beginPath();ctx.arc(x,y,(.7+1.1*p[3])*s,0,Math.PI*2);ctx.fill();}ctx.restore();}
+ // ambient embers over the lower field
+ authoredSolarEmbers(ctx,11,36,t,[0,300*sy,W,H],.25*Math.max(K.dk,K.fn),[1,.7,.25],60,1.5,s);
+ // ---- ground pools / heat aura / scorch glow / beam embers (additive) ----
+ prof('pools',()=>{for(let n=0;n<shafts.length;n++){const q=shafts[n],[drop,amt]=beam(n),pa=amt*drop,k=q.k,gy=q.y-4*k;
+  if(pa>0){authoredSolarRadial(ctx,q.x,gy,240*k,58*k,[1,.55,.14],1.4,pa*.5);authoredSolarRadial(ctx,q.x,gy,120*k,30*k,[1,.72,.3],1.3,pa*.32);
+   for(let j=0;j<24;j++){const a_=j*2*Math.PI/24+t*.2,r2=(150+30*drop)*k;authoredSolarRadial(ctx,q.x+Math.cos(a_)*r2,gy+Math.sin(a_)*r2*.24,34*k,12*k,[.85,.25,.04],1.5,pa*.28);}
+   authoredSolarEmbers(ctx,13+n*101,80,t*.9+n*.4,[q.x-130*k,q.y-260*k,q.x+130*k,q.y],pa*.9,[1,.62,.2],90,1.8,k);}
+  const sk_=soak(q),sc=scorch(q);
+  if(sk_>0)authoredSolarRadial(ctx,q.x,q.y-150*k,120*k,190*k,[.9,.2,.05],2,sk_*.28);
+  if(sc>0)authoredSolarRadial(ctx,q.x,q.y-6*k,160*k,36*k,[.6,.22,.04],1.5,sc*.55);}
+ if(fk>0.002&&shafts.length){const gx=shafts.reduce((v,q)=>v+q.x,0)/shafts.length,gy=shafts.reduce((v,q)=>v+q.y,0)/shafts.length;authoredSolarRadial(ctx,gx,gy,520*s,150*s,[.55,.32,.1],1.6,fk*.22);}});
+ // ---- heat soak: red tint + inner glow on each enemy body, rim light toward the sun, flame tongues ----
+ const lk=Math.max(fk,sk);
+ prof('heat',()=>{const rim=(B,u,amtR)=>{if(!(amtR>0.01))return;const [ux,uy]=toS(u.x,u.y-authoredBodyHeight(u)*.6),dx=SX-ux,dy=SY-uy,nm=Math.hypot(dx,dy)||1,kk=Math.max(1.5,5*s);
+  const o=authoredSolarBuf(S,'rim',B.w,B.h),q=o.getContext('2d');q.setTransform(1,0,0,1,0,0);q.globalCompositeOperation='source-over';q.filter='none';q.clearRect(0,0,B.w,B.h);q.drawImage(B.cv,0,0);
+  q.globalCompositeOperation='destination-out';q.drawImage(B.cv,-dx/nm*kk,-dy/nm*kk);q.globalCompositeOperation='source-in';q.fillStyle='rgb(255,179,82)';q.fillRect(0,0,B.w,B.h);
+  const ob=authoredSolarBuf(S,'rimb',B.w,B.h),qb=ob.getContext('2d');qb.setTransform(1,0,0,1,0,0);qb.globalCompositeOperation='source-over';qb.clearRect(0,0,B.w,B.h);qb.filter=`blur(${(1.2*s).toFixed(2)}px)`;qb.drawImage(o,0,0);qb.filter='none';
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,.75*amtR);ctx.drawImage(ob,B.x0,B.y0);ctx.restore();};
+ if(heroBody)rim(heroBody,actor,.8*lk);
+ let skmax=0;
+ for(let n=0;n<shafts.length;n++){const q=shafts[n],sk_=soak(q),[drop,amt]=beam(n),fa=Math.max(amt*drop,.5*sk_);if(!live(q.u))continue;skmax=Math.max(skmax,sk_);
+  const need=lk>0.01||sk_>0||fa>.05;if(!need)continue;const B=q.B||(q.B=authoredSolarBody(S,'eb',q.u,M,time,q.x,q.y,q.bh));
+   if(sk_>0){const m=authoredSolarBuf(S,'heatm',B.w,B.h),gm2=m.getContext('2d');gm2.setTransform(1,0,0,1,0,0);gm2.globalCompositeOperation='source-over';gm2.globalAlpha=1;gm2.filter='none';gm2.clearRect(0,0,B.w,B.h);gm2.drawImage(B.cv,0,0);gm2.globalCompositeOperation='source-in';gm2.fillStyle='rgb(255,61,15)';gm2.fillRect(0,0,B.w,B.h);
+    const gb=authoredSolarBuf(S,'heatb',B.w,B.h),qg=gb.getContext('2d');qg.setTransform(1,0,0,1,0,0);qg.globalCompositeOperation='source-over';qg.clearRect(0,0,B.w,B.h);qg.filter=`blur(${(4*s).toFixed(2)}px)`;qg.drawImage(m,0,0);qg.filter='none';
+    ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,.5*sk_);ctx.drawImage(gb,B.x0,B.y0);ctx.restore();}
+  rim(B,q.u,lk);
+  // anchors are picked once per cast per enemy (same seed every frame, like the demo) and follow the unit
+  let A=S.anchors.get(q.id);const bhp=q.bh;
+  if(!A){A={ux:q.u.x,uy:q.u.y,body:authoredSolarAnchorsFromMask(B,31+n*7,4),ground:[]};
+   const rnd=authoredSolarRng(50+n),hw=133*q.k;for(let j=0;j<9;j++){const xx=(rnd()*2-1)*hw,hh=12*q.k*Math.sqrt(Math.max(0,1.0498-(xx/(130*q.k))**2));A.ground.push({x:q.x+xx,y:q.y-6*q.k-hh+rnd()*2*hh*.7,ph:rnd()*6.28,sp:.25+.2*rnd(),hm:.5+.7*rnd()});}
+   S.anchors.set(q.id,A);}
+  const [ox,oy]=toS(q.u.x,q.u.y),[ax,ay]=toS(A.ux,A.uy),sh=a=>a.map(p=>({...p,x:p.x+ox-ax,y:p.y+oy-ay}));
+  if(fa>.05)authoredSolarTongues(ctx,S,sh(A.ground),f,q.k,[1,.42,.08],[1,.7,.32],60,.5*fa);
+  if(sk_>.05)authoredSolarTongues(ctx,S,sh(A.body),f,q.k,[1,.45,.1],[1,.72,.38],45,.42*skmax);}});
+ ctx.restore();
+ // HP bars / names stay readable ABOVE the grade (the demo's UI layer): repaint every living unit's HUD.
+ if(dk>0.02&&typeof drawUnitHud==='function'){const prev=authoredBiteHudPass;authoredBiteHudPass=true;try{for(const u of (typeof units==='undefined'?[]:units))if(u&&u.hp>0)drawUnitHud(ctx,u,time,1);}catch(_){}finally{authoredBiteHudPass=prev;}}
+ S.last={tm:Math.round(tm),dk:+K.dk.toFixed(3),cl:+K.cl.toFixed(3),sn:+K.sn.toFixed(3),fn:+K.fn.toFixed(3),sun:[Math.round(SX),Math.round(SY)],shafts:shafts.map(q=>({id:q.id,at:q.at,hit:q.hit,k:+q.k.toFixed(2)}))};
+}
+if(typeof window!=='undefined')window.__HV_SOLAR=()=>authoredSolarCasts.map(S=>({actor:S.actor.id,plan:S.plan,start:S.start,clock:S.clock,costMax:Math.round(S.cost||0),costAvg:+((S.costSum||0)/Math.max(1,S.costN||1)).toFixed(1),last:S.last||null,error:S.error||null,noise:!!(authoredSolarNoise&&authoredSolarNoise.ready)}));
+// Called from performAuthoredAction instead of the generic hit loop when the ultimate declares `solar`.
+// Balance is untouched: combat still resolves exactly the engine's cast targets (Kim Ô: 1 target, 280%, +15 rage);
+// each target is hit at the moment ITS shaft lands. Shafts on other enemies are light only (no damage).
+async function authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId){
+ const actor=info.actor,spec=info.spec,def=info.def;
+ const foes=(typeof units==='undefined'?[]:units).filter(u=>u&&u.team!==actor.team&&u.hp>0);
+ info.solar=authoredSolarPlan(spec,actor,foes,info.targets);
+ for(const k of [spec.solar.sun||'vfx-solar-sun'])if(def.clips[k]){for(const pg of def.clips[k].pages){if(authoredSolarSunCell.img.has(pg.src))continue;const im=new Image();im.decoding='async';im.src=pg.src;authoredSolarSunCell.img.set(pg.src,im);im.decode?.().catch(()=>{});}}
+ authoredSolarNoiseData(def,spec.solar.noise||'vfx-solar-noise');
+ authoredSolarCast(info);
+ for(const p of info.solar){
+  if(!await wait(p.at))return false;
+  trace?.marker('impact',{actionId:presentationId,hit:0,target:p.id});
+  for(const s of hitCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
+  const cv=!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
+  if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:'translate(2px,-1px)'},{transform:'translate(-1px,1px)'},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
+  if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind:info.kind,marker:'solar-shaft',target:p.id,hit:p.hit,at:performance.now()});
+  if(p.hit){e.resolveAuthoredImpact(actor.id,cast.castId,p.id,0);updateTeamCounters();splusStateView();}
+ }
+ // a cast target that is not among the drawn shafts (should not happen) still takes its hit on the last shaft
+ for(const id of info.targets)if(!info.solar.some(p=>p.id===id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,0);updateTeamCounters();splusStateView();}
+ return true;
 }

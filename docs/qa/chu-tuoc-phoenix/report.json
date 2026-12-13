@@ -1,0 +1,14 @@
+{
+ "frames": 75,
+ "actor": "p-0",
+ "burnList": "[]",
+ "burnShot": true,
+ "isolate": [],
+ "timing": "[{\"actor\":\"p-0\",\"hero\":\"chu-tuoc-hoa-than\",\"kind\":\"ultimate\",\"marker\":\"release\",\"at\":9416.29999999702},{\"actor\":\"p-0\",\"hero\":\"chu-tuoc-hoa-than\",\"kind\":\"ultimate\",\"marker\":\"sweep-hit\",\"target\":\"e-0\",\"at\":10295.20000000298},{\"actor\":\"p-0\",\"hero\":\"chu-tuoc-hoa-than\",\"kind\":\"ultimate\",\"marker\":\"sweep-hit\",\"target\":\"e-1\",\"at\":10296.89999999106},{\"actor\":\"p-0\",\"hero\":\"chu-tuoc-hoa-than\",\"kind\":\"ultimate\",\"marker\":\"sweep-hit\",\"target\":\"e-2\",\"at\":10367.79999999702},{\"actor\":\"p-0\",\"hero\":\"chu-tuoc-hoa-than\",\"kind\":\"ultimate\",\"marker\":\"vfx-end\",\"at\":12517.29999999702}]",
+ "burn": "[{\"id\":\"e-0\",\"statuses\":[{\"type\":\"armorDown\",\"power\":0.15,\"turns\":2,\"splus\":true,\"polarity\":\"debuff\",\"sourceId\":\"p-0\",\"sourceHeroId\":\"hero_splus_chu_tuoc_hoa_than\",\"iconId\":\"splus.chu_tuoc_hoa_than.ultimate\",\"stacks\":1,\"maxStacks\":1,\"expiresRound\":4,\"appliedRound\":1,\"ticksLeft\":2},{\"type\":\"burn\",\"power\":0,\"turns\":2,\"rawPerTick\":13.44,\"splus\":true,\"polarity\":\"debuff\",\"sourceId\":\"p-0\",\"sourceHeroId\":\"hero_splus_chu_tuoc_hoa_than\",\"iconId\":\"splus.chu_tuoc_hoa_than.ultimate\",\"stacks\":1,\"maxStacks\":1,\"expiresRound\":4,\"appliedRound\":1,\"ticksLeft\":2}]},{\"id\":\"e-1\",\"statuses\":[{\"type\":\"armorDown\",\"power\":0.15,\"turns\":2,\"splus\":true,\"polarity\":\"debuff\",\"sourceId\":\"p-0\",\"sourceHeroId\":\"hero_splus_chu_tuoc_hoa_than\",\"iconId\":\"splus.chu_tuoc_hoa_than.ultimate\",\"stacks\":1,\"maxStacks\":1,\"expiresRound\":3,\"appliedRound\":1,\"ticksLeft\":2},{\"type\":\"burn\",\"power\":0,\"turns\":2,\"rawPerTick\":13.44,\"splus\":true,\"polarity\":\"debuff\",\"sourceId\":\"p-0\",\"sourceHeroId\":\"hero_splus_chu_tuoc_hoa_than\",\"iconId\":\"splus.chu_tuoc_hoa_than.ultimate\",\"stacks\":1,\"maxStacks\":1,\"expiresRound\":3,\"appliedRound\":1,\"ticksLeft\":2}]},{\"id\":\"e-2\",\"statuses\":[{\"type\":\"armorDown\",\"power\":0.15,\"turns\":2,\"splus\":true,\"polarity\":\"debuff\",\"sourceId\":\"p-0\",\"sourceHeroId\":\"hero_splus_chu_tuoc_hoa_than\",\"iconId\":\"splus.chu_tuoc_hoa_than.ultimate\",\"stacks\":1,\"maxStacks\":1,\"expiresRound\":3,\"appliedRound\":1,\"ticksLeft\":2},{\"type\":\"burn\",\"power\":0,\"turns\":2,\"rawPerTick\":13.44,\"splus\":true,\"polarity\":\"debuff\",\"sourceId\":\"p-0\",\"sourceHeroId\":\"hero_splus_chu_tuoc_hoa_than\",\"iconId\":\"splus.chu_tuoc_hoa_than.ultimate\",\"stacks\":1,\"maxStacks\":1,\"expiresRound\":3,\"appliedRound\":1,\"ticksLeft\":2}]}]",
+ "canvas": {
+  "w": 1265,
+  "h": 688
+ },
+ "errors": "[]"
+}
