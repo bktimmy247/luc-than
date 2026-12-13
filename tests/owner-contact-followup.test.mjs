@@ -29,14 +29,18 @@ test('Cổ Nương ultimate pays once, each of three pulses damages, dead victim
 });
 test('Đình Lôi basic targets enemy, deals damage and grants both guards in the same resolver',()=>{
  const kit=HERO_SKILL_KIT_REGISTRY.dinh_loi;assert.equal(kit.actions.basic.kind,'damage');assert.equal(kit.actions.basic.target,'single_enemy');assert.equal(kit.actions.basic.cost,0);
- let html=readFileSync(new URL('./fixtures/battle-pre-splus.html',import.meta.url),'utf8');html=html.replace('const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;','const protectedAlly=ownerDinhProtectedAlly(actor,target,friends);');html=patchDinhOpening(html);
- const start=html.indexOf('  function resolveAction(actor, action, target) {'),end=html.indexOf('\n  function ',start+5),fn=html.slice(start,end);
+ let html=readFileSync(new URL('./fixtures/battle-pre-splus.html',import.meta.url),'utf8');html=html.replace('const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;','const protectedAlly=ownerDinhProtectedAlly(actor,target,friends);');
+ // 16947b94 moved the guard onto the basic in source, so the fixture already has the basic branch;
+ // patchDinhOpening (skill->basic rewrite) no longer applies and is not used by the build.
+ assert.ok(html.includes('    if(isDinhLoi(actor)&&action==="basic"){'));
+ // #512: resolveAction is now the recording wrapper; the action body lives in __hvResolveAction3qAdapter.
+ const start=html.indexOf('  function __hvResolveAction3qAdapter(actor, action, target) {'),end=html.indexOf('\n  function ',start+5),fn=html.slice(start,end);assert.ok(start>=0);
  for(const team of ['player','enemy']){
   const a={id:'a',team,hp:10,maxHp:100,shield:0,statuses:[],basicMultiplier:1},ally={id:'b',team,hp:50,maxHp:100,shield:0,statuses:[]},enemy={id:'e',team:team==='player'?'enemy':'player',hp:100};
   const c={Core:{skillLevelMultiplier:()=>1,lowestHealth:xs=>xs[0]},state:{resolvedActionIds:new Set()},TEAM_PLAYER:'player',TEAM_ENEMY:'enemy',DINH_LOI_ID:'dinh_loi',actionKind:()=> 'damage',isVersionedBasic:()=>true,isDinhLoi:()=>true,living:t=>[a,ally,enemy].filter(u=>u.team===t),applyDamage:(actor,t,m)=>{t.hp-=20*m;},gainEnergy:(actor,n)=>{actor.energy=(actor.energy||0)+n;},addStatus:(u,s)=>u.statuses.push(s),addFloater(){},addLog(){}};
   vm.createContext(c);vm.runInContext(readFileSync(new URL('../src/runtime/owner-visual-review.js',import.meta.url),'utf8')+'\n'+fn,c);
-  c.resolveAction(a,'basic',enemy,'hit1');assert.equal(enemy.hp,80);assert.equal(a.shield,20);assert.equal(ally.shield,20);assert.equal(a.energy,15);
-  c.resolveAction(a,'basic',enemy,'hit1');assert.equal(enemy.hp,80);assert.equal(a.energy,15);
+  c.__hvResolveAction3qAdapter(a,'basic',enemy,'hit1');assert.equal(enemy.hp,80);assert.equal(a.shield,20);assert.equal(ally.shield,20);assert.equal(a.energy,15);
+  c.__hvResolveAction3qAdapter(a,'basic',enemy,'hit1');assert.equal(enemy.hp,80);assert.equal(a.energy,15);
  }
 });
 test('Cổ Nương splits stored true poison over three audible waves, without an extra final damage tick',()=>{

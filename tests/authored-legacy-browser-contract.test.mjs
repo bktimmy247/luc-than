@@ -15,14 +15,18 @@ test('legacy authored QA exposes deterministic Lục Ảnh actions and real Đì
 
 test('legacy authored browser QA covers Basic Skill Ultimate for all three authored heroes', () => {
   for (const hero of ['luc-anh','dinh-loi','ong-pho']) assert.ok(qa.includes(`key: '${hero}'`), hero);
-  assert.ok(qa.includes("for (const action of ['basic','skill','ultimate'])"));
+  // 16947b94: Đình Lôi has no separate skill, so actions come from each hero's actionAssets.
+  assert.ok(qa.includes('for (const action of Object.keys(spec.actionAssets))'));
+  assert.ok(qa.includes("skill: ['idle','skill1','skill1Vfx']"));
+  assert.ok(qa.includes("skill: ['idle','skill1']"));
   assert.ok(qa.includes("e.type==='marker:impact'"));
   assert.ok(qa.includes("e.type==='action:complete'"));
   assert.ok(qa.includes('Math.hypot(row.after.x-row.after.baseX,row.after.y-row.after.baseY)<=2'));
 });
 
 test('legacy authored browser QA requires action-scoped assets and both desktop/mobile viewports', () => {
-  for (const asset of ['basicProjectile','basicImpact','skill1Vfx','ultimateVfx','skill1Wave','skill1Impact','skill1Shield','ultimateImpact']) {
+  // 16947b94 retired Đình Lôi's skill1Wave/skill1Impact; skill1Shield is now granted by his basic.
+  for (const asset of ['basicProjectile','basicImpact','skill1Vfx','ultimateVfx','skill1Shield','ultimateImpact']) {
     assert.ok(qa.includes(asset), asset);
   }
   assert.ok(qa.includes('actionAssets: {'));
@@ -43,7 +47,8 @@ test('Linh Đồng build patch preserves the shared Phase-1 impact marker', () =
 });
 
 test('legacy authored browser QA proves gameplay effect resolution, not trace markers alone', () => {
-  assert.ok(qa.includes("row.enemyHpAfter < row.enemyHpBefore"));
-  assert.ok(qa.includes("row.playerShieldAfter > row.playerShieldBefore"));
-  assert.ok(qa.includes("row.effectResolved"));
+  // 16947b94: damage is proven on effective HP (hp+shield) and Đình Lôi guards on exact max() shield + guard status.
+  assert.ok(qa.includes("row.effectResolved = row.enemyEffectiveHpAfter < row.enemyEffectiveHpBefore"));
+  assert.ok(qa.includes("row.effectResolved = row.recipients.every(r=>r.guard && r.shieldAfter===r.expectedShield)"));
+  assert.ok(qa.includes("row.effectResolved &&"));
 });

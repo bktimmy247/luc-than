@@ -9,13 +9,15 @@ function finalBattle(){return [
  "const event=eventOverride||(action==='ultimate'?'ultimate':action==='skill'?'skill':'basic');",
  '__hvActionAssets=await __hvSkipVisualAssets(()=>__hvBattleAssets.prepare(actor,action,target,battleId),battleId);',
  'function dinhLoiImage(key){}',
- readFileSync(new URL('../battle.html',import.meta.url),'utf8').match(/    if\(isDinhLoi\(actor\)&&action==="skill"\)\{[\s\S]*?(?=    if\(isDinhLoi\(actor\)&&action==="ultimate")/)[0],
+ // 16947b94: Dinh Loi's guard settlement (protectedAlly owner) now lives in the basic branch.
+ readFileSync(new URL('../battle.html',import.meta.url),'utf8').match(/    if\(isDinhLoi\(actor\)&&action==="basic"\)\{[\s\S]*?\n    \}\n/)[0],
  '    if(isDinhLoi(actor)&&action==="ultimate"){',
  '    if (action === "basic" && !(isVersionedSkillKit(actor) && isOngPhoCarry(actor))) {',
  '  async function performAction(actor, action, target) {',
  'function drawDinhLoiFx(){}',
  '    if(fx.kind==="basicProjectile"&&target){}',
- '    else if(fx.kind==="skill1Wave"&&target){}',
+ // 16947b94 retired skill1Wave; the ATK phase owner now ends at the ultimate VFX branch.
+ '    else if(fx.kind==="ultimateVfx"){}',
  'if(!usesLucAnh) triggerImpactPresentation(actor, target, action);',
 
  'context.drawImage(image,sx,sy,cellW,cellH,170,45,WORLD.width-340,WORLD.height-90)',
