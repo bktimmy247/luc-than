@@ -156,68 +156,39 @@
         "cost": 100,
         "clones": true,
         "cinematic": {
-          "cutin": {
+          "freeze": {
             "from": 150,
-            "to": 5550,
-            "in": 520,
-            "out": 520,
-            "layer": "behind",
-            "art": false,
-            "text": false,
-            "bolts": false,
-            "dark": 0.68,
+            "full": 1650,
+            "spin": 1550,
+            "streak": [
+              1550,
+              1820
+            ],
+            "crack": 1650,
+            "hit": 0,
+            "fall": 1250,
+            "desat": 0.8,
+            "tint": "rgba(120,190,225,.14)",
+            "edge": "rgba(205,238,252,.42)",
+            "frost": "#dff6ff",
             "color": "#5fb8d8",
-            "glow": "#d4f4ff",
-            "band": [
-              "#021620",
-              "#1a6b8f",
-              "#021620"
-            ]
-          },
-          "dim": {
-            "from": 1200,
-            "full": 1700,
-            "to": 5200,
-            "out": 400,
-            "color": "#020d16",
-            "alpha": 0.45
-          },
-          "zoom": {
-            "from": 1700,
-            "full": 2000,
-            "to": 3600,
-            "out": 500,
-            "focus": "enemies",
-            "amount": 0.06
-          },
-          "storm": {
-            "from": 1200,
-            "to": 5550,
-            "bolts": false,
-            "fall": true,
-            "color": "#5fb8d8",
-            "mid": "#9fe2ff",
-            "core": "#f2fcff",
-            "edge": "rgba(3,38,62,.72)",
-            "motes": 60,
-            "sparks": 20,
-            "sparkMs": 900
+            "core": "#f2fcff"
           },
           "impact": {
             "hit": 0,
-            "flash": 0.6,
+            "flash": 0.3,
             "flashColor": "#e8f9ff",
-            "flashMs": 300,
-            "shake": 10,
-            "shakeMs": 420,
-            "ring": true
+            "flashMs": 180,
+            "shake": 12,
+            "shakeMs": 460,
+            "ring": false
           },
           "slowmo": {
             "at": 2000,
-            "ms": 200,
+            "ms": 220,
             "factor": 0.3
           },
-          "source": "owner 13/12/2026: same full-screen backdrop as Lang Tieu (#520) in Lang Van's water/ice colours: band behind the heroes, no art, no title, no lightning; clones kept"
+          "source": "Owner 13/12/2026: v1 (Lang Tieu band in blue) 'giống kiểu lăng tiêu ko có sự sáng tạo gì khác'. v2: Song Thương Loạn Vân Phá freezes the whole screen (colour drains, frost grows in), the clones' spear whirls crack it, and on the hit the frozen frame shatters like glass and the battle returns in colour."
         }
       }
     },
