@@ -233,8 +233,10 @@ function authoredClipProgress(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
  let progress=elapsed/(c.durationMs||1);
  if(m.kind==='ultimate'&&m.clock&&typeof vfxClockWall==='function'&&Number.isFinite(c.durationMs)){
-  const total=vfxClockWall(m.clock,c.durationMs);
-  if(Number.isFinite(total)&&total>1)progress=vfxClockWall(m.clock,Math.min(elapsed,c.durationMs))/total;
+  // `true` = ignore an opt-in slow-motion window, so the body really slows down inside it (clock.slow is unset for
+  // every hero without cinematic.slowmo, where this is the exact old mapping).
+  const total=vfxClockWall(m.clock,c.durationMs,true);
+  if(Number.isFinite(total)&&total>1)progress=vfxClockWall(m.clock,Math.min(elapsed,c.durationMs),true)/total;
  }
  return progress;
 }
@@ -273,8 +275,10 @@ function authoredBodyFrame(def,m,elapsed){
  // instead: every frame keeps an equal share, all 18 always play, and the hit/shake
  // markers (mapped by the same clock) stay on the punch frame.
  if(m.kind==='ultimate'&&m.clock&&typeof vfxClockWall==='function'&&Number.isFinite(c.durationMs)){
-  const total=vfxClockWall(m.clock,c.durationMs);
-  if(Number.isFinite(total)&&total>1)progress=vfxClockWall(m.clock,Math.min(elapsed,c.durationMs))/total;
+  // `true` = ignore an opt-in slow-motion window, so the body really slows down inside it (clock.slow is unset for
+  // every hero without cinematic.slowmo, where this is the exact old mapping).
+  const total=vfxClockWall(m.clock,c.durationMs,true);
+  if(Number.isFinite(total)&&total>1)progress=vfxClockWall(m.clock,Math.min(elapsed,c.durationMs),true)/total;
  }
  // NYX basic strike hold (battle.actions.basic.strikeHold, action/source ms): the 18 frames used to spread evenly
  // over the 1.10 s wall, so the two extended-blade frames flashed by in 61 ms each and the screencast dropped them.
@@ -944,6 +948,237 @@ function drawAuthoredCinematic(ctx,time){
   }
  }
 }
+// ---- full-screen ultimate overlay (opt-in: hero.json battle.actions.<kind>.cinematic.{cutin,storm,impact,slowmo}) ----
+// Owner 12/12/2026 ("vfx toàn màn hình đẹp đẹp kiểu game đánh theo lượt", mẫu Lăng Tiêu): one reusable layer, every
+// look comes from hero.json, so another hero only adds a cinematic block with its own colours.
+//  cutin  {from,to,in,out,art?,label?,name?,color,glow,band:[c0,c1,c2],eye:[x,y]} - the screen goes dark, a tilted
+//         colour band sweeps across, the hero's art slides in and the skill name lands beside it. Replaces the
+//         vertical name banner for that action (the name is not written twice) and plays the 'ulti-name' cue.
+//         Set `name` to the skill's name: the battle descriptor does not carry hero.json's kit.
+//  storm  {from,to,color,core,bolts,leadFrom,sparks} - after the cut-in: tinted vignette, drifting motes, thin
+//         leader bolts, then full bolts from the top of the screen onto every target at the impact hit.
+//  impact {hit,flash,flashMs,shake,shakeMs,ring} - white flash + big screen shake + shock ring on that hit marker.
+//  slowmo {at,ms,factor} - handled by the action clock (vfx-clock.js), so body, VFX and markers slow together.
+// Cost: plain fills, gradients and cached glow sprites in screen space, no shadowBlur and no per-frame allocations
+// beyond a few arrays; motes/sparks are capped (halved on narrow screens). REDUCED_MOTION drops the motion parts.
+var authoredUltArt=new Map(),authoredUltGlow=new Map();
+function authoredUltImage(src){
+ if(!src||typeof Image==='undefined')return null;
+ let im=authoredUltArt.get(src);if(!im){im=new Image();im.decoding='async';im.src=src;authoredUltArt.set(src,im);}
+ return im;
+}
+async function authoredUltPrepare(def,spec){
+ const cut=spec&&spec.cinematic&&spec.cinematic.cutin;if(!cut)return;
+ const im=authoredUltImage(cut.art||def.portrait);
+ if(im&&!authoredReady(im)&&im.decode){try{await Promise.race([im.decode(),new Promise(r=>setTimeout(r,1500))]);}catch(_){}}
+}
+function authoredUltSprite(color){
+ let c=authoredUltGlow.get(color);if(c)return c;
+ if(typeof document==='undefined'||!document.createElement)return null;
+ c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');if(!g)return null;
+ const r=g.createRadialGradient(32,32,0,32,32,32);
+ r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.22,color);r.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=r;g.fillRect(0,0,64,64);authoredUltGlow.set(color,c);return c;
+}
+function authoredUltEase(t){t=Math.min(1,Math.max(0,t));return 1-Math.pow(1-t,3);}
+function authoredUltBack(t){t=Math.min(1,Math.max(0,t));const k=1.6;return 1+(k+1)*Math.pow(t-1,3)+k*Math.pow(t-1,2);}
+// Jagged bolt from (x0,y0) to (x1,y1): midpoint displacement, deterministic for a seed so a bolt holds its shape
+// for one flicker step instead of crawling every frame.
+function authoredUltBolt(x0,y0,x1,y1,seed,rough,depth){
+ const rnd=authoredRng(seed),pts=[[x0,y0],[x1,y1]];let off=rough;
+ for(let d=0;d<depth;d++){
+  for(let i=pts.length-1;i>0;i--){
+   const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],len=Math.hypot(dx,dy)||1;
+   const k=(rnd()-.5)*2*off;pts.splice(i,0,[(a[0]+b[0])/2-dy/len*k,(a[1]+b[1])/2+dx/len*k]);
+  }
+  off*=.55;
+ }
+ return pts;
+}
+function authoredUltStroke(ctx,pts,widths,colors,alpha){
+ ctx.lineJoin='round';ctx.lineCap='round';
+ for(let w=0;w<widths.length;w++){
+  ctx.globalAlpha=alpha*(w===widths.length-1?1:.55);ctx.strokeStyle=colors[w];ctx.lineWidth=widths[w];
+  ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0],pts[i][1]);ctx.stroke();
+ }
+}
+function authoredUltTargets(info,m){
+ const out=[];
+ for(const id of info.targets||[]){
+  const u=typeof getUnit==='function'?getUnit(id):null;if(!u)continue;
+  const h=authoredBodyHeight(u),x=u.x,y=u.y-h*.5;
+  out.push({x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,foot:m.b*u.x+m.d*u.y+m.f,h:h*Math.abs(m.d||1)});
+ }
+ return out;
+}
+function drawAuthoredUltCutin(ctx,info,cut,age,W,H,reduced){
+ const from=Number(cut.from)||0,to=Number(cut.to)||from+2000,tin=Math.max(1,Number(cut.in)||320),tout=Math.max(1,Number(cut.out)||380);
+ if(age<from||age>to)return;
+ if(!info.ultCue){info.ultCue=true;if(state.sound&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping()))void window.HonVietSfx?.play('ulti-name',{group:'combat',playbackRate:1,maxDelayMs:200});}
+ const a=age-from,len=to-from,pin=authoredUltEase(a/tin),pout=a>len-tout?authoredUltEase((a-(len-tout))/tout):0,vis=Math.min(pin*1.4,1)*(1-pout);
+ const L=Math.min(W,H),def=info.def,color=cut.color||'#8f6bff',glow=cut.glow||'#c9b2ff',band=cut.band||['#12062b',color,'#12062b'];
+ ctx.globalCompositeOperation='source-over';
+ // 1. darken the whole field (the vignette of the storm takes over when the cut-in leaves)
+ ctx.globalAlpha=.82*vis;ctx.fillStyle=cut.backdrop||'#05020c';ctx.fillRect(0,0,W,H);
+ // 2. tilted band, swept in from the left, thrown out to the right
+ const tilt=-(Number(cut.tilt)||7)*Math.PI/180,bh=H*(Number(cut.height)||.46),cy=H*(Number(cut.y)||.52);
+ const slide=reduced?0:(1-authoredUltEase(a/(tin*1.1)))*-W*1.3+pout*W*1.3;
+ ctx.save();ctx.translate(W/2+slide,cy);ctx.rotate(tilt);
+ const g=ctx.createLinearGradient(0,-bh/2,0,bh/2);g.addColorStop(0,band[0]);g.addColorStop(.5,band[1]);g.addColorStop(1,band[2]);
+ ctx.globalAlpha=.94*Math.min(1,pin*1.2);ctx.fillStyle=g;ctx.fillRect(-W,-bh/2,W*2,bh);
+ ctx.globalAlpha=.9*Math.min(1,pin*1.2);ctx.fillStyle=glow;ctx.fillRect(-W,-bh/2-L*.006,W*2,L*.006);ctx.fillRect(-W,bh/2,W*2,L*.006);
+ // speed lines racing right-to-left inside the band
+ ctx.beginPath();ctx.rect(-W,-bh/2,W*2,bh);ctx.clip();
+ ctx.globalCompositeOperation='lighter';
+ const lines=W<600?14:24,rl=authoredRng(7);
+ for(let i=0;i<lines;i++){
+  const y=(rl()-.5)*bh,sp=1.2+rl()*1.8,lw=W*(.12+rl()*.3),x=W-((a*sp*W/900+rl()*W*2)%(W*2.4));
+  ctx.globalAlpha=(.12+rl()*.25)*vis;ctx.fillStyle=i%3?'#ffffff':glow;ctx.fillRect(x-W,y,lw,Math.max(1,L*(.002+rl()*.004)));
+ }
+ // crackling bolts along the band
+ if(!reduced)for(let i=0;i<2;i++){
+  const step=Math.floor(age/70),y=(i?.28:-.3)*bh;
+  const pts=authoredUltBolt(-W,y,W,y*.6,step*13+i*101+1,bh*.18,5);
+  authoredUltStroke(ctx,pts,[L*.02,L*.008,L*.0025],[color,glow,'#ffffff'],.55*vis);
+ }
+ ctx.restore();
+ ctx.globalCompositeOperation='source-over';
+ // 3. the hero's art, sliding in from the left with a short afterimage
+ const im=authoredUltImage(cut.art||def.portrait);
+ if(authoredReady(im)){
+  const ih=Math.min(H*(Number(cut.artHeight)||.78),W*.62*im.naturalHeight/im.naturalWidth),iw=ih*im.naturalWidth/im.naturalHeight;
+  const tx=W*(Number(cut.artX)||.04),ty=cy-ih*.55;
+  const enter=reduced?1:authoredUltBack(a/(tin*1.25)),drift=reduced?0:(a/len)*W*.025;
+  const x=tx+(1-enter)*-W*.7+drift+pout*W*.9;
+  if(!reduced&&enter<1){ctx.globalAlpha=.35*vis;ctx.drawImage(im,x-W*.08*(1-enter),ty,iw,ih);}
+  ctx.globalAlpha=vis;ctx.drawImage(im,x,ty,iw,ih);
+  // eye glint: a four-point flare on the glowing eyes once the art has landed
+  const eye=cut.eye;
+  if(Array.isArray(eye)&&!reduced){
+   const k=Math.max(0,Math.min(1,(a-tin*1.3)/260)),fade=k*(1-Math.max(0,(a-tin*1.3-520)/400));
+   if(fade>0){
+    const ex=x+iw*eye[0],ey=ty+ih*eye[1],r=L*.09*fade,spr=authoredUltSprite(glow);
+    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fade*vis;
+    if(spr)ctx.drawImage(spr,ex-r*.5,ey-r*.5,r,r);
+    ctx.fillStyle='#ffffff';ctx.fillRect(ex-r*1.4,ey-L*.0018,r*2.8,L*.0036);ctx.fillRect(ex-L*.0018,ey-r*.8,L*.0036,r*1.6);
+    ctx.globalCompositeOperation='source-over';
+   }
+  }
+ }
+ // 4. skill name, landing from the right
+ const name=String(cut.name||def.kit?.ultimate?.name||'').toLocaleUpperCase('vi');
+ if(name){
+  const label=String(cut.label||'TUYỆT KỸ'),boxW=W*.5,x1=W*.95;
+  let size=Math.min(H*.11,L*.13);ctx.font=`italic 900 ${size}px "HV Brush", "Times New Roman", Georgia, serif`;
+  const tw=ctx.measureText(name).width;if(tw>boxW)size*=boxW/tw;
+  const land=reduced?1:authoredUltEase((a-tin*.6)/(tin*.9)),ox=(1-land)*W*.5+pout*W*.6,ny=cy+bh*.06;
+  ctx.textAlign='right';ctx.textBaseline='middle';ctx.lineJoin='round';
+  ctx.globalAlpha=vis*land;
+  ctx.font=`700 ${Math.max(10,size*.32)}px "Times New Roman", Georgia, serif`;
+  ctx.fillStyle=glow;ctx.fillText(label.split('').join(' '),x1+ox,ny-size*.8);
+  ctx.font=`italic 900 ${size}px "HV Brush", "Times New Roman", Georgia, serif`;
+  ctx.lineWidth=Math.max(3,size*.16);ctx.strokeStyle=band[0];ctx.strokeText(name,x1+ox,ny);
+  ctx.lineWidth=Math.max(2,size*.07);ctx.strokeStyle=color;ctx.strokeText(name,x1+ox,ny);
+  ctx.fillStyle='#ffffff';ctx.fillText(name,x1+ox,ny);
+  // a quick white sheen sweeping over the letters once they land
+  const sheen=(a-tin*1.5)/420;
+  if(sheen>0&&sheen<1&&!reduced){
+   ctx.save();ctx.beginPath();const sx=x1+ox-size*name.length*.6*(1-sheen)-size;ctx.rect(sx,ny-size,size*.8,size*2);ctx.clip();
+   ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.8*vis;ctx.fillStyle=glow;ctx.fillText(name,x1+ox,ny);ctx.restore();
+  }
+ }
+ // 5. white wipe on the exit
+ if(pout>0&&pout<1&&!reduced){ctx.globalAlpha=.55*Math.sin(pout*Math.PI);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);}
+ ctx.globalAlpha=1;
+}
+function drawAuthoredUltStorm(ctx,info,st,imp,age,W,H,m,reduced){
+ const from=Number(st.from)||0,to=Number(st.to)||from+2000;if(age<from||age>to)return;
+ const a=age-from,len=to-from,vis=Math.min(1,a/220)*Math.min(1,(to-age)/360),L=Math.min(W,H);
+ const color=st.color||'#8f6bff',core=st.core||'#efe6ff',spr=authoredUltSprite(color),targets=authoredUltTargets(info,m);
+ // tinted vignette: the field keeps its centre, the edges glow in the element colour
+ const r=ctx.createRadialGradient(W/2,H*.55,L*.25,W/2,H*.55,Math.hypot(W,H)*.62);
+ r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,st.edge||'rgba(40,10,90,.72)');
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=vis;ctx.fillStyle=r;ctx.fillRect(0,0,W,H);
+ if(reduced)return;
+ ctx.globalCompositeOperation='lighter';
+ // drifting motes over the whole screen
+ const n=Math.round((Number(st.motes)||50)*(W<600?.5:1)),rm=authoredRng(31);
+ if(spr)for(let i=0;i<n;i++){
+  const x0=rm()*W,sp=.04+rm()*.09,ph=rm(),y=H-((ph*H+a*sp*H/600)%(H*1.1)),x=x0+Math.sin(a/500+i)*L*.02,s=L*(.012+rm()*.03);
+  ctx.globalAlpha=vis*(.25+.5*rm());ctx.drawImage(spr,x-s/2,y-s/2,s,s);
+ }
+ const hit=Number(imp&&imp.at)||Infinity,lead=Number(st.leadFrom)||hit-350,step=Math.floor(age/60);
+ const widths=[L*.03,L*.012,L*.004],cols=[color,st.mid||'#b99bff',core];
+ // leader bolts: thin, flickering, before the strike
+ if(age>=lead&&age<hit)for(let i=0;i<targets.length;i++){
+  if(((step+i)%3)===2)continue;const t=targets[i];
+  const pts=authoredUltBolt(t.x+(i%2?-1:1)*L*.12,-L*.05,t.x,t.y,step*7+i*17+3,L*.09,5);
+  authoredUltStroke(ctx,pts,[L*.008,L*.003],[color,core],.6*vis);
+ }
+ // strike bolts: one heavy bolt per target from the top edge, plus forks, for `bolts` ms after the hit
+ const boltMs=Number(st.boltMs)||420;
+ if(age>=hit&&age<hit+boltMs){
+  const k=1-(age-hit)/boltMs;
+  for(let i=0;i<targets.length;i++){
+   const t=targets[i],sx=t.x+(i%2?-1:1)*L*.06;
+   const pts=authoredUltBolt(sx,-L*.08,t.x,t.y,step*11+i*29+5,L*.12,6);
+   authoredUltStroke(ctx,pts,widths,cols,Math.min(1,k*1.6)*vis);
+   const fork=pts[Math.floor(pts.length*.55)],fp=authoredUltBolt(fork[0],fork[1],fork[0]+(i%2?1:-1)*L*.14,fork[1]+L*.12,step*5+i,L*.05,4);
+   authoredUltStroke(ctx,fp,[L*.012,L*.003],[color,core],.7*k*vis);
+   if(spr){const s=L*.34*(.8+.2*Math.sin(age/30+i));ctx.globalAlpha=k*vis;ctx.drawImage(spr,t.x-s/2,t.y-s/2,s,s);}
+  }
+ }
+ // spark bursts + shock ring at every target after the hit (analytic, no particle state to keep)
+ if(age>=hit&&spr){
+  const d=age-hit,life=Number(st.sparkMs)||700;
+  if(d<life){
+   const per=Math.round((Number(st.sparks)||16)*(W<600?.6:1));
+   for(let i=0;i<targets.length;i++){
+    const t=targets[i],rs=authoredRng(97+i*13);
+    for(let j=0;j<per;j++){
+     const ang=rs()*Math.PI*2,sp=L*(.25+rs()*.55)/1000,tt=d*(.7+rs()*.3),x=t.x+Math.cos(ang)*sp*tt,y=t.y+Math.sin(ang)*sp*tt+L*.25*(tt/1000)*(tt/1000);
+     const s=L*(.018+rs()*.02)*(1-d/life);ctx.globalAlpha=vis*(1-d/life);ctx.drawImage(spr,x-s/2,y-s/2,s,s);
+    }
+    if(imp&&imp.ring!==false){
+     const rr=L*(.04+.32*authoredUltEase(d/(life*.6))),ra=(1-d/(life*.6));
+     if(ra>0){ctx.globalAlpha=ra*.85*vis;ctx.strokeStyle=core;ctx.lineWidth=L*.012*ra+1;ctx.beginPath();ctx.ellipse(t.x,t.foot,rr,rr*.32,0,0,Math.PI*2);ctx.stroke();}
+    }
+   }
+  }
+ }
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+}
+function drawAuthoredUltOverlay(ctx,time){
+ if(typeof authoredActions==='undefined'||!authoredActions||!authoredActions.size)return;
+ const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+ for(const info of authoredActions){
+  const cin=info.spec&&info.spec.cinematic;if(!cin||!(cin.cutin||cin.storm||cin.impact)||!info.start||info.battleId!==state.battleId)continue;
+  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())continue;
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
+  let m;try{m=ctx.getTransform();}catch(_){m={a:1,b:0,c:0,d:1,e:0,f:0};}
+  const W=ctx.canvas.width,H=ctx.canvas.height,imp=cin.impact?{...cin.impact,at:info.spec.hits[Number(cin.impact.hit)||0]}:null;
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);
+  try{
+   if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
+   if(cin.cutin)drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
+   // impact flash, timed on the wall clock so the slow-motion window does not stretch it into a long white-out
+   if(imp&&info.ultHitAt&&!reduced){
+    const d=performance.now()-info.ultHitAt,fm=Number(imp.flashMs)||320;
+    if(d>=0&&d<fm){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=(Number(imp.flash)||.85)*Math.pow(1-d/fm,1.6);ctx.fillStyle=imp.flashColor||'#ffffff';ctx.fillRect(0,0,W,H);}
+   }
+  }finally{ctx.restore();}
+ }
+}
+function authoredUltImpact(info,hit){
+ const imp=info.spec&&info.spec.cinematic&&info.spec.cinematic.impact;if(!imp||hit!==(Number(imp.hit)||0))return;
+ info.ultHitAt=performance.now();
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return;
+ const j=Number(imp.shake)||0,cv=j?document.querySelector('canvas'):null;
+ if(cv&&cv.animate){
+  const fr=[];for(let i=0;i<=8;i++){const k=j*(1-i/8),s=i%2?-1:1;fr.push({transform:`translate(${(s*k).toFixed(1)}px,${(-s*k*.6).toFixed(1)}px)`});}
+  cv.animate(fr,{duration:Number(imp.shakeMs)||420,easing:'linear'});
+ }
+}
 // ---- ultimate name banner -----------------------------------------------------------------------------------
 // Owner 2026-10-24 ("cái chữ hiện ra theo ulti này rất đáng học hỏi"): when an ultimate fires, the skill name is
 // written over the field in a tall, brush-flavoured face, off-white, glowing softly, with no box behind it, and it
@@ -969,6 +1204,7 @@ function authorBanner(text,start,speed){
  if(authoredBanners.length>4)authoredBanners.shift();
 }
 function drawAuthoredBanner(ctx,time){
+ drawAuthoredUltOverlay(ctx,time);
  if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION){authoredBanners.length=0;return;}
  for(let i=authoredBanners.length-1;i>=0;i--){
   const b=authoredBanners[i];
@@ -1307,6 +1543,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   authoredPending.push(info);authoredTrace(info,'decode');
   const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
+  if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
   if(state.sound)await Promise.all((spec.sfx||[]).map(s=>window.HonVietSfx?.prepare?.(s.cue,{signal:info.abort.signal,timeoutMs:3000})));
   if(!current())return;
@@ -1333,6 +1570,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   const armMotion=()=>{
    if(info.start)return;
    info.clock=makeVfxClock(def.slug,kind,spec.release,Math.max(spec.release+1,Number(spec.vfxEnd)||duration),speed,originalVfxMs);
+   // cinematic.slowmo (opt-in): slow window on the action clock, see vfx-clock.js. Off under reduced motion.
+   if(spec.cinematic?.slowmo&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION))info.clock.slow={...spec.cinematic.slowmo};
    info.start=performance.now();authoredActions.add(info);
    authoredMotions.set(actor.id,{kind:spec.clip,start:info.start,speed,duration,clock:info.clock,
     lungeId:info.lungeTargetId||null,blink:info.blink||null});
@@ -1404,7 +1643,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // clip the owner sent - brush-ish calligraphy, off-white strong glow, no panel, fading out by itself.
   // The catalog does not always carry a display name (Bạch Y Vân Phong fell back to the raw kind), so prefer the
   // hero definition's own kit name and only then the catalog label.
-  if(kind==='ultimate'&&typeof authorBanner==='function'){
+  // A cinematic cut-in writes the skill name itself (drawAuthoredUltCutin); the vertical banner would repeat it.
+  if(kind==='ultimate'&&typeof authorBanner==='function'&&!spec.cinematic?.cutin){
    const skillName=(def.kit&&def.kit.ultimate&&def.kit.ultimate.name)||title;
    // release is measured in action time; the banner clock runs in real time, so divide by the playing speed or the
    // name lands after the hit instead of on it.
@@ -1460,6 +1700,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    const qk=spec.quake;
    if(qk&&hit===(Number(qk.hit)||0)&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){const canvas=document.querySelector('canvas'),q=authoredQuakeFrames(Number(qk.shake)||5);if(canvas?.animate)canvas.animate(q,{duration:Number(qk.ms)||190,iterations:Math.max(1,Number(qk.repeat)||1),easing:'ease-out'});if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'quake',hit,at:performance.now()});}
    if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:`translate(${-jolt*.8}px,${jolt*.5}px)`},{transform:`translate(${jolt*.4}px,0)`},{transform:'translate(0,0)'}],{duration:190,easing:'ease-out'});
+   // cinematic.impact: flash + big shake, created after the small jolt so its animation is the one on top.
+   authoredUltImpact(info,hit);
    // Pounce bite impact: cream flash CORE at the jaws + orange/gold claw arcs + gold embers, on the bite frame
    // (the hit marker), never on the dash start. Victim flinch + hit tint come from the existing damage reaction.
    if(pounceSpec&&info.targets[0]){const bt=getUnit(info.targets[0]);if(bt){const bp=authoredBiteTarget(bt,actor);authoredPounceBite(bp.x,bp.y,bp.forward);authoredPounceEmbers(bt.x,bt.y-authoredBodyHeight(bt)*0.5,8);}}
