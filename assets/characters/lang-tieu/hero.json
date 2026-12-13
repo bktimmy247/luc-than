@@ -126,6 +126,69 @@
           "heightFactor": 3,
           "loop": true,
           "shake": 7
+        },
+        "cinematic": {
+          "cutin": {
+            "from": 300,
+            "to": 3100,
+            "in": 380,
+            "out": 420,
+            "color": "#8f6bff",
+            "glow": "#d9caff",
+            "band": [
+              "#110524",
+              "#4a22ad",
+              "#110524"
+            ],
+            "eye": [
+              0.58,
+              0.29
+            ],
+            "label": "TUYỆT KỸ",
+            "name": "Vạn Kiếp Tử Lôi Trảm"
+          },
+          "dim": {
+            "from": 3000,
+            "full": 3300,
+            "to": 5500,
+            "out": 500,
+            "color": "#0a0418",
+            "alpha": 0.5
+          },
+          "zoom": {
+            "from": 4200,
+            "full": 4600,
+            "to": 5400,
+            "out": 400,
+            "focus": "enemies",
+            "amount": 0.06
+          },
+          "storm": {
+            "from": 3000,
+            "to": 5950,
+            "leadFrom": 4250,
+            "color": "#8f6bff",
+            "mid": "#b99bff",
+            "core": "#f4efff",
+            "edge": "rgba(40,10,90,.7)",
+            "motes": 50,
+            "sparks": 16,
+            "boltMs": 420,
+            "sparkMs": 700
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.85,
+            "flashMs": 320,
+            "shake": 12,
+            "shakeMs": 460,
+            "ring": true
+          },
+          "slowmo": {
+            "at": 4600,
+            "ms": 180,
+            "factor": 0.3
+          }
         }
       }
     },
