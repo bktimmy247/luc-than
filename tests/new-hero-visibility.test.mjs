@@ -28,9 +28,12 @@ function harness(slug, title, team = 'player') {
 for(const [slug,title] of [['ky-van','KyVan'],['tieu-phong','TieuPhong'],['tich-dao','TichDao']]) {
   test(slug+': visible page is requested before speculative next page',()=>{
     const h=harness(slug,title);h.draw();
-    assert.ok(h.requests[0].src.endsWith('/idle-authored-0.webp'));
+    // Content-hashed packs (e63122f1) name each idle page in runtime-meta clips.
+    const meta=JSON.parse(readFileSync(new URL('../assets/characters/'+slug+'/runtime-meta.json',import.meta.url)));
+    const page=i=>'/'+(meta.clips['idle-authored-'+i]?.file||'idle-authored-'+i+'.webp');
+    assert.ok(h.requests[0].src.split('?')[0].endsWith(page(0)));
     assert.equal(h.requests[0].priority,'visible');
-    const next=h.requests.find(r=>r.src.endsWith('/idle-authored-1.webp'));
+    const next=h.requests.find(r=>r.src.split('?')[0].endsWith(page(1)));
     assert.equal(next?.priority,'prefetch');
   });
   for(const team of ['player','enemy']) test(slug+' '+team+': body survives atlas loss and resumes live frames',()=>{
