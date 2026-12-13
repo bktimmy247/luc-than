@@ -93,3 +93,10 @@ rendered in a real tile.** Which screen actually shows the chapter-complete rewa
 No code was changed for this attempt; nothing was forced to fake a pass.
 
 STATUS: ALL DONE (code verified on result loot + defeat tips; gems/shards tiles UNVERIFIED in renderer)
+
+## Kim Ô solar ultimate (feat/kimo-solar-ult)
+Darken 0.81 → 22.0 vs 25.7; sun disc 112 px vs demo 111 px; merged #514 + #515; gates PASS.
+
+STATUS: Kim Ô solar — DONE (draft PR, awaiting owner review)
+
+STATUS (kimo-solar, 13/12/2026): Sun v2 done. 24-frame flipbook from the demo sun_patch (4x 2016x1344 WebP pages), dark re-seat plus additive. hero-doctor kim_o 10.3 MiB PASS, glare 4.3%, 0 JS errors, 0 new test failures. PR #519 still draft.
