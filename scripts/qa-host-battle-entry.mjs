@@ -26,14 +26,17 @@ try {
       // The hub is unusable behind the post-login boot loader; entry is a real
       // player tap, so wait for the loader to finish and remove itself.
       await waitBootReady(page);
-      await page.evaluate('window.__qaHostDraws=0;const __qaDraw=drawBattle;drawBattle=function(...args){window.__qaHostDraws++;return __qaDraw.apply(this,args)}');
+      // The legacy in-page drawBattle renderer was removed in #487; the host
+      // renderLoop now only calls drawVnStars. Count frames where the host
+      // actually paints (story screen) so any host render behind battle fails.
+      await page.evaluate('window.__qaHostDraws=0;const __qaDraw=drawVnStars;drawVnStars=function(...args){if(ST.screen===\'story\')window.__qaHostDraws++;return __qaDraw.apply(this,args)}');
       for (let cycle = 1; cycle <= 2; cycle++) {
         await enterCampaignScene(page);
-        await page.click('#hvCampaignScene [data-hv-afk-challenge]');
-        await page.wait('!document.querySelector(".cs-prepare").hidden');
-        await page.screenshot(join(out, name + '-' + cycle + '-prepare.png'));
+        await page.screenshot(join(out, name + '-' + cycle + '-campaign.png'));
+        // Since #490 one tap on Khieu chien starts the fight directly; the
+        // pre-battle preparation lobby is skipped, so time from that tap.
         const began = Date.now();
-        await page.click('[data-scene-action="launch"]');
+        await page.click('#hvCampaignScene [data-hv-afk-challenge]');
         await page.wait(owner + '.suspended && !!' + frame + '.__HON_VIET__', 45000);
         await page.wait(frame + '.__HON_VIET__.getState().actionCount >= 2', 60000);
         const entry = await page.evaluate(`({cache:${owner}.inspect(),draws:window.__qaHostDraws,
