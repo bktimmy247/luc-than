@@ -130,22 +130,20 @@
         "cinematic": {
           "cutin": {
             "from": 300,
-            "to": 3100,
+            "to": 5950,
             "in": 380,
             "out": 420,
+            "layer": "behind",
+            "art": false,
+            "text": false,
+            "dark": 0.7,
             "color": "#8f6bff",
             "glow": "#d9caff",
             "band": [
               "#110524",
               "#4a22ad",
               "#110524"
-            ],
-            "eye": [
-              0.58,
-              0.29
-            ],
-            "label": "TUYỆT KỸ",
-            "name": "Vạn Kiếp Tử Lôi Trảm"
+            ]
           },
           "dim": {
             "from": 3000,
