@@ -95,3 +95,43 @@ test('battle runtime wiring: overlay, impact, slow-motion and banner hand-off',(
  const battle=readFileSync('battle.html','utf8');
  assert.ok(battle.includes('function drawAuthoredUltOverlay('),'battle.html carries the synced runtime');
 });
+
+// Lang Van (owner 13/12/2026 "Làm Lăng Vân"): the same backdrop in water/ice colours, no lightning, snow-like motes,
+// and the ultimate clones (a copy at every standing enemy) stay.
+test('Lang Van ultimate: water/ice backdrop, no bolts, clones kept, dry-run without NaN',()=>{
+ const lv=JSON.parse(readFileSync('assets/characters/lang-van/hero.json','utf8'));
+ const u=lv.battle.actions.ultimate,c=u.cinematic;
+ assert.equal(u.clones,true,'clones kept');
+ for(const k of ['cutin','storm','impact','slowmo','dim','zoom'])assert.ok(c[k],k);
+ assert.equal(c.cutin.art,false);assert.equal(c.cutin.text,false);assert.equal(c.cutin.layer,'behind');
+ assert.equal(c.cutin.bolts,false);assert.equal(c.storm.bolts,false);assert.equal(c.storm.fall,true);
+ assert.equal(c.slowmo.at,u.hits[c.impact.hit],'slow-motion starts on the hit');
+ assert.ok(c.cutin.to<=u.vfxEnd&&c.storm.to<=u.vfxEnd);
+ for(const reduced of [false,true]){
+  const s=overlayScope(reduced),{ctx,calls,bad}=recorder();
+  const clock=s.makeVfxClock(lv.slug,'ultimate',u.release,Math.max(u.recovery,u.vfxEnd),lv.battle.tempo.ultimate);
+  clock.slow={...c.slowmo};
+  const info={spec:u,def:{portrait:'p.webp',name:lv.host.name},clock,start:1,battleId:1,speed:1,targets:['e1','e2']};
+  s.authoredActions.add(info);
+  const wallEnd=s.vfxClockWall(clock,u.vfxEnd);let drawn=0;
+  for(let t=0;t<=wallEnd+50;t+=16){
+   s.__now=1+t;
+   if(!info.ultHitAt&&s.vfxClockAge(clock,t)>=u.hits[c.impact.hit])s.authoredUltImpact(info,0);
+   const before=calls.length;s.drawAuthoredCinematic(ctx,1+t);s.drawAuthoredUltOverlay(ctx,1+t);if(calls.length>before)drawn++;
+  }
+  assert.deepEqual(bad,[],'no NaN/Infinity reached the canvas');
+  assert.ok(info.ultHitAt>0,'impact registered');
+  assert.ok(drawn>40,`overlay drew on ${drawn} frames`);
+  assert.ok(!calls.includes('lineTo'),'no lightning bolts on the water/ice hero');
+  assert.ok(!calls.includes('fillText'),'no title on the band');
+ }
+ // storm.fall: the first mote moves down the screen as the storm runs (Lang Tieu's motes rise)
+ const s=overlayScope(false);let first=null;
+ const ctx=new Proxy({canvas:{width:390,height:844}},{get(t,k){if(k in t)return t[k];
+  if(k==='createRadialGradient'||k==='createLinearGradient')return()=>({addColorStop(){}});
+  if(k==='drawImage')return(im,x,y)=>{if(first===null)first=y;};
+  return()=>{};},set(t,k,v){t[k]=v;return true;}});
+ const m={a:1,b:0,c:0,d:1,e:0,f:0},ys=[];
+ for(const age of [c.storm.from+400,c.storm.from+440]){first=null;s.drawAuthoredUltStorm(ctx,{targets:[]},c.storm,null,age,390,844,m,false);ys.push(first);}
+ assert.ok(Number.isFinite(ys[0])&&ys[1]>ys[0],`mote falls: ${ys}`);
+});
