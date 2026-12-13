@@ -12,10 +12,11 @@ const clockScope=()=>{const s=vm.createContext({VFX_TIMING:timing});vm.runInCont
 
 test('Lang Tieu ultimate declares the full-screen cinematic inside its own timeline',()=>{
  for(const k of ['cutin','storm','impact','slowmo','dim','zoom'])assert.ok(cin[k],k);
- assert.ok(cin.cutin.to<=ult.release+200,'cut-in leaves around the release');
+ assert.ok(cin.cutin.to<=ult.vfxEnd,'the backdrop band stays inside the ultimate');
  assert.equal(cin.slowmo.at,ult.hits[cin.impact.hit],'slow-motion starts on the hit');
  assert.ok(cin.storm.to<=ult.vfxEnd);
- assert.equal(cin.cutin.name,hero.kit.ultimate.name,'cut-in shows the real skill name');
+ // Owner 13/12/2026: no hero art and no big title on the band; it is the backdrop, the name runs as for others
+ assert.equal(cin.cutin.art,false);assert.equal(cin.cutin.text,false);assert.equal(cin.cutin.layer,'behind');
 });
 
 test('slow-motion window stretches only the window and keeps the clock invertible',()=>{
@@ -50,14 +51,14 @@ function recorder(){
  return {ctx,calls,bad};
 }
 function overlayScope(reduced){
- const start=runtime.indexOf('var authoredUltArt='),end=runtime.indexOf('// ---- ultimate name banner');
+ const start=runtime.indexOf('function authoredCinematicLevel('),end=runtime.indexOf('// ---- ultimate name banner');
  assert.ok(start>0&&end>start);
  const rng=runtime.match(/function authoredRng\(seed\)\{.*\}/)[0]+'\n'+runtime.match(/function authoredReady\(im\)\{.*\}/)[0];
  const sprite={width:64,height:64,getContext:()=>recorder().ctx};
  const units={e1:{x:300,y:600},e2:{x:250,y:700}};
  const s=vm.createContext({VFX_TIMING:timing,Math,Number,Map,Promise,setTimeout,REDUCED_MOTION:reduced,state:{battleId:1,sound:false},
   document:{createElement:()=>sprite,querySelector:()=>null},window:{},performance:{now:()=>s.__now},
-  getUnit:id=>units[id],authoredBodyHeight:()=>120,Image:class{constructor(){this.complete=true;this.naturalWidth=569;this.naturalHeight=446;}},authoredActions:new Set(),__now:0});
+  getUnit:id=>units[id],WORLD:{width:960,height:540},authoredBodyHeight:()=>120,Image:class{constructor(){this.complete=true;this.naturalWidth=569;this.naturalHeight=446;}},authoredActions:new Set(),__now:0});
  vm.runInContext(clockSrc+'\n'+rng+'\n'+runtime.slice(start,end),s,{filename:'ult-overlay'});
  return s;
 }
@@ -72,13 +73,14 @@ for(const reduced of [false,true])test(`overlay draws across the whole ultimate 
  for(let t=0;t<=wallEnd+50;t+=16){
   s.__now=1+t;
   if(!info.ultHitAt&&s.vfxClockAge(clock,t)>=ult.hits[cin.impact.hit])s.authoredUltImpact(info,0);
-  const before=calls.length;s.drawAuthoredUltOverlay(ctx,1+t);if(calls.length>before)drawn++;
+  const before=calls.length;s.drawAuthoredCinematic(ctx,1+t);s.drawAuthoredUltOverlay(ctx,1+t);if(calls.length>before)drawn++;
  }
  assert.deepEqual(bad,[],'no NaN/Infinity reached the canvas');
  assert.ok(info.ultHitAt>0,'impact registered');
  assert.ok(drawn>100,`overlay drew on ${drawn} frames`);
  assert.ok(calls.includes('fillRect'));
- if(!reduced){assert.ok(calls.includes('lineTo'),'bolts drawn');assert.ok(calls.includes('fillText'),'skill name drawn');}
+ if(!reduced)assert.ok(calls.includes('lineTo'),'bolts drawn');
+ assert.ok(!calls.includes('fillText'),'the band writes no title: the running name banner does');
  // a different battle or no cinematic draws nothing
  const {ctx:c2,calls:k2}=recorder();info.battleId=2;s.drawAuthoredUltOverlay(c2,500);assert.equal(k2.length,0);
 });
@@ -87,7 +89,9 @@ test('battle runtime wiring: overlay, impact, slow-motion and banner hand-off',(
  assert.match(runtime,/function drawAuthoredBanner\(ctx,time\)\{\s*drawAuthoredUltOverlay\(ctx,time\);/);
  assert.match(runtime,/authoredUltImpact\(info,hit\);/);
  assert.match(runtime,/spec\.cinematic\?\.slowmo&&!\(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION\)\)info\.clock\.slow=/);
- assert.match(runtime,/&&!spec\.cinematic\?\.cutin/);
+ assert.match(runtime,/&&!\(spec\.cinematic\?\.cutin&&spec\.cinematic\.cutin\.text!==false\)/);
+ assert.match(runtime,/cin\.cutin\.layer==='behind'&&!\(typeof __hvIsSkipping/,'backdrop band is painted in the world pass');
+ assert.match(runtime,/cin\.cutin&&cin\.cutin\.layer!=='behind'\)drawAuthoredUltCutin/,'and not again over the heroes');
  const battle=readFileSync('battle.html','utf8');
  assert.ok(battle.includes('function drawAuthoredUltOverlay('),'battle.html carries the synced runtime');
 });
