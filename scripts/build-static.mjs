@@ -900,3 +900,8 @@ installFoldedFragment(root, { fragment: 'forge-skin-a-v1-body.html', id: 'hv-for
 // CUSTOM_ALPHA body scale for Dinh Loi/Linh Dong/Luc Anh/Ong Pho/Thay Mo; the
 // src/runtime/custom-alpha-scale.json table is frozen inline). Runs after every custom
 // renderer owner - keep this tombstone at the same chain position.
+
+// Giang Ho Do theme v1: one shared look for headers, back buttons, buttons and cards,
+// taken from the Giang Ho Do campaign map (art in assets/ui/kit/ghd/). Paint only, no
+// game logic. Installed last so it sits above the older skins.
+installFoldedFragment(root, { fragment: 'giang-ho-theme-v1-head.html', id: 'hv-ghd-theme', at: 'body' });
