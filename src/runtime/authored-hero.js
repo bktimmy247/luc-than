@@ -972,6 +972,8 @@ function drawAuthoredCinematic(ctx,time){
 //         `dark` sets how much the field behind the band is darkened (default .82).
 //  storm  {from,to,color,core,bolts,leadFrom,sparks} - after the cut-in: tinted vignette, drifting motes, thin
 //         leader bolts, then full bolts from the top of the screen onto every target at the impact hit.
+//         `bolts:false` drops every bolt (also cutin.bolts:false for the band's crackle) and `fall:true` makes the
+//         motes drift down like snow: Lang Van (13/12/2026) is water/ice, lightning would read as the wrong element.
 //  impact {hit,flash,flashMs,shake,shakeMs,ring} - white flash + big screen shake + shock ring on that hit marker.
 //  slowmo {at,ms,factor} - handled by the action clock (vfx-clock.js), so body, VFX and markers slow together.
 // Cost: plain fills, gradients and cached glow sprites in screen space, no shadowBlur and no per-frame allocations
@@ -1051,8 +1053,8 @@ function drawAuthoredUltCutin(ctx,info,cut,age,W,H,reduced){
   const y=(rl()-.5)*bh,sp=1.2+rl()*1.8,lw=W*(.12+rl()*.3),x=W-((a*sp*W/900+rl()*W*2)%(W*2.4));
   ctx.globalAlpha=(.12+rl()*.25)*vis;ctx.fillStyle=i%3?'#ffffff':glow;ctx.fillRect(x-W,y,lw,Math.max(1,L*(.002+rl()*.004)));
  }
- // crackling bolts along the band
- if(!reduced)for(let i=0;i<2;i++){
+ // crackling bolts along the band (cutin.bolts:false drops them: lightning reads wrong on a water/ice hero)
+ if(!reduced&&cut.bolts!==false)for(let i=0;i<2;i++){
   const step=Math.floor(age/70),y=(i?.28:-.3)*bh;
   const pts=authoredUltBolt(-W,y,W,y*.6,step*13+i*101+1,bh*.18,5);
   authoredUltStroke(ctx,pts,[L*.02,L*.008,L*.0025],[color,glow,'#ffffff'],.55*vis);
@@ -1118,22 +1120,25 @@ function drawAuthoredUltStorm(ctx,info,st,imp,age,W,H,m,reduced){
  if(reduced)return;
  ctx.globalCompositeOperation='lighter';
  // drifting motes over the whole screen
- const n=Math.round((Number(st.motes)||50)*(W<600?.5:1)),rm=authoredRng(31);
+ // storm.fall: the motes drift DOWN (snow / spray) instead of rising (embers / sparks).
+ const n=Math.round((Number(st.motes)||50)*(W<600?.5:1)),rm=authoredRng(31),fall=!!st.fall;
  if(spr)for(let i=0;i<n;i++){
-  const x0=rm()*W,sp=.04+rm()*.09,ph=rm(),y=H-((ph*H+a*sp*H/600)%(H*1.1)),x=x0+Math.sin(a/500+i)*L*.02,s=L*(.012+rm()*.03);
+  const x0=rm()*W,sp=.04+rm()*.09,ph=rm(),drop=(ph*H+a*sp*H/600)%(H*1.1),y=fall?drop-H*.05:H-drop,x=x0+Math.sin(a/500+i)*L*.02,s=L*(.012+rm()*.03);
   ctx.globalAlpha=vis*(.25+.5*rm());ctx.drawImage(spr,x-s/2,y-s/2,s,s);
  }
  const hit=Number(imp&&imp.at)||Infinity,lead=Number(st.leadFrom)||hit-350,step=Math.floor(age/60);
  const widths=[L*.03,L*.012,L*.004],cols=[color,st.mid||'#b99bff',core];
+ // storm.bolts:false (Lang Van, water/ice): no lightning at all; the vignette, motes, spark burst and ring stay.
+ const bolts=st.bolts!==false;
  // leader bolts: thin, flickering, before the strike
- if(age>=lead&&age<hit)for(let i=0;i<targets.length;i++){
+ if(bolts&&age>=lead&&age<hit)for(let i=0;i<targets.length;i++){
   if(((step+i)%3)===2)continue;const t=targets[i];
   const pts=authoredUltBolt(t.x+(i%2?-1:1)*L*.12,-L*.05,t.x,t.y,step*7+i*17+3,L*.09,5);
   authoredUltStroke(ctx,pts,[L*.008,L*.003],[color,core],.6*vis);
  }
  // strike bolts: one heavy bolt per target from the top edge, plus forks, for `bolts` ms after the hit
  const boltMs=Number(st.boltMs)||420;
- if(age>=hit&&age<hit+boltMs){
+ if(bolts&&age>=hit&&age<hit+boltMs){
   const k=1-(age-hit)/boltMs;
   for(let i=0;i<targets.length;i++){
    const t=targets[i],sx=t.x+(i%2?-1:1)*L*.06;
