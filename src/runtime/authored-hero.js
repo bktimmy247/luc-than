@@ -940,6 +940,11 @@ function drawAuthoredCinematic(ctx,time){
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
+  if(cin.cutin&&cin.cutin.layer==='behind'&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){
+   ctx.save();ctx.setTransform(1,0,0,1,0,0);
+   try{drawAuthoredUltCutin(ctx,info,cin.cutin,age,ctx.canvas.width,ctx.canvas.height,typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION);}finally{ctx.restore();}
+  }
   const zl=authoredCinematicLevel(cin.zoom,age);
   if(zl>0&&typeof cameraZoom!=='undefined'&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){
    const list=(cin.zoom.focus==='enemies'?info.targets.map(getUnit):[info.actor]).filter(Boolean);
@@ -955,6 +960,11 @@ function drawAuthoredCinematic(ctx,time){
 //         colour band sweeps across, the hero's art slides in and the skill name lands beside it. Replaces the
 //         vertical name banner for that action (the name is not written twice) and plays the 'ulti-name' cue.
 //         Set `name` to the skill's name: the battle descriptor does not carry hero.json's kit.
+//         Owner 13/12/2026 (iPhone screenshot: "ko cần thiết có màn này ... chỉ có chữ chạy ... bỏ nhân vật bỏ chữ để
+//         đoạn này làm nền diễn ra ulti"): `art:false` drops the hero art, `text:false` drops the name (the usual
+//         running name banner then plays, like every other hero), and `layer:"behind"` paints the band in the
+//         world pass behind the heroes, so it is the backdrop the ultimate plays out on rather than a panel over it.
+//         `dark` sets how much the field behind the band is darkened (default .82).
 //  storm  {from,to,color,core,bolts,leadFrom,sparks} - after the cut-in: tinted vignette, drifting motes, thin
 //         leader bolts, then full bolts from the top of the screen onto every target at the impact hit.
 //  impact {hit,flash,flashMs,shake,shakeMs,ring} - white flash + big screen shake + shock ring on that hit marker.
@@ -968,7 +978,7 @@ function authoredUltImage(src){
  return im;
 }
 async function authoredUltPrepare(def,spec){
- const cut=spec&&spec.cinematic&&spec.cinematic.cutin;if(!cut)return;
+ const cut=spec&&spec.cinematic&&spec.cinematic.cutin;if(!cut||cut.art===false)return;
  const im=authoredUltImage(cut.art||def.portrait);
  if(im&&!authoredReady(im)&&im.decode){try{await Promise.race([im.decode(),new Promise(r=>setTimeout(r,1500))]);}catch(_){}}
 }
@@ -1014,12 +1024,13 @@ function authoredUltTargets(info,m){
 function drawAuthoredUltCutin(ctx,info,cut,age,W,H,reduced){
  const from=Number(cut.from)||0,to=Number(cut.to)||from+2000,tin=Math.max(1,Number(cut.in)||320),tout=Math.max(1,Number(cut.out)||380);
  if(age<from||age>to)return;
- if(!info.ultCue){info.ultCue=true;if(state.sound&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping()))void window.HonVietSfx?.play('ulti-name',{group:'combat',playbackRate:1,maxDelayMs:200});}
+ const behind=cut.layer==='behind',showArt=cut.art!==false,showText=cut.text!==false;
+ if(showText&&!info.ultCue){info.ultCue=true;if(state.sound&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping()))void window.HonVietSfx?.play('ulti-name',{group:'combat',playbackRate:1,maxDelayMs:200});}
  const a=age-from,len=to-from,pin=authoredUltEase(a/tin),pout=a>len-tout?authoredUltEase((a-(len-tout))/tout):0,vis=Math.min(pin*1.4,1)*(1-pout);
  const L=Math.min(W,H),def=info.def,color=cut.color||'#8f6bff',glow=cut.glow||'#c9b2ff',band=cut.band||['#12062b',color,'#12062b'];
  ctx.globalCompositeOperation='source-over';
  // 1. darken the whole field (the vignette of the storm takes over when the cut-in leaves)
- ctx.globalAlpha=.82*vis;ctx.fillStyle=cut.backdrop||'#05020c';ctx.fillRect(0,0,W,H);
+ ctx.globalAlpha=(Number.isFinite(Number(cut.dark))?Number(cut.dark):.82)*vis;ctx.fillStyle=cut.backdrop||'#05020c';ctx.fillRect(0,0,W,H);
  // 2. tilted band, swept in from the left, thrown out to the right
  const tilt=-(Number(cut.tilt)||7)*Math.PI/180,bh=H*(Number(cut.height)||.46),cy=H*(Number(cut.y)||.52);
  const slide=reduced?0:(1-authoredUltEase(a/(tin*1.1)))*-W*1.3+pout*W*1.3;
@@ -1044,8 +1055,8 @@ function drawAuthoredUltCutin(ctx,info,cut,age,W,H,reduced){
  ctx.restore();
  ctx.globalCompositeOperation='source-over';
  // 3. the hero's art, sliding in from the left with a short afterimage
- const im=authoredUltImage(cut.art||def.portrait);
- if(authoredReady(im)){
+ const im=showArt?authoredUltImage(cut.art||def.portrait):null;
+ if(showArt&&authoredReady(im)){
   const ih=Math.min(H*(Number(cut.artHeight)||.78),W*.62*im.naturalHeight/im.naturalWidth),iw=ih*im.naturalWidth/im.naturalHeight;
   const tx=W*(Number(cut.artX)||.04),ty=cy-ih*.55;
   const enter=reduced?1:authoredUltBack(a/(tin*1.25)),drift=reduced?0:(a/len)*W*.025;
@@ -1066,7 +1077,7 @@ function drawAuthoredUltCutin(ctx,info,cut,age,W,H,reduced){
   }
  }
  // 4. skill name, landing from the right
- const name=String(cut.name||def.kit?.ultimate?.name||'').toLocaleUpperCase('vi');
+ const name=showText?String(cut.name||def.kit?.ultimate?.name||'').toLocaleUpperCase('vi'):'';
  if(name){
   const label=String(cut.label||'TUYỆT KỸ'),boxW=W*.5,x1=W*.95;
   let size=Math.min(H*.11,L*.13);ctx.font=`italic 900 ${size}px "HV Brush", "Times New Roman", Georgia, serif`;
@@ -1088,7 +1099,7 @@ function drawAuthoredUltCutin(ctx,info,cut,age,W,H,reduced){
   }
  }
  // 5. white wipe on the exit
- if(pout>0&&pout<1&&!reduced){ctx.globalAlpha=.55*Math.sin(pout*Math.PI);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);}
+ if(!behind&&pout>0&&pout<1&&!reduced){ctx.globalAlpha=.55*Math.sin(pout*Math.PI);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);}
  ctx.globalAlpha=1;
 }
 function drawAuthoredUltStorm(ctx,info,st,imp,age,W,H,m,reduced){
@@ -1160,7 +1171,7 @@ function drawAuthoredUltOverlay(ctx,time){
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
   try{
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
-   if(cin.cutin)drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
+   if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // impact flash, timed on the wall clock so the slow-motion window does not stretch it into a long white-out
    if(imp&&info.ultHitAt&&!reduced){
     const d=performance.now()-info.ultHitAt,fm=Number(imp.flashMs)||320;
@@ -1643,8 +1654,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   // clip the owner sent - brush-ish calligraphy, off-white strong glow, no panel, fading out by itself.
   // The catalog does not always carry a display name (Bạch Y Vân Phong fell back to the raw kind), so prefer the
   // hero definition's own kit name and only then the catalog label.
-  // A cinematic cut-in writes the skill name itself (drawAuthoredUltCutin); the vertical banner would repeat it.
-  if(kind==='ultimate'&&typeof authorBanner==='function'&&!spec.cinematic?.cutin){
+  // A cinematic cut-in that writes the skill name itself (drawAuthoredUltCutin) replaces the banner; one with
+  // text:false keeps the usual running banner.
+  if(kind==='ultimate'&&typeof authorBanner==='function'&&!(spec.cinematic?.cutin&&spec.cinematic.cutin.text!==false)){
    const skillName=(def.kit&&def.kit.ultimate&&def.kit.ultimate.name)||title;
    // release is measured in action time; the banner clock runs in real time, so divide by the playing speed or the
    // name lands after the hit instead of on it.
