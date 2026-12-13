@@ -11957,14 +11957,14 @@ function drawBachDienAtlas(context,key,frame,x,y,width,height,options={}){
   const clip=clipForBachDien(key),image=bachDienImage(key);
   if(!clip||!image?.complete||image.naturalWidth<2)return false;
   const painted=drawCanvasSprite(context,{image,clip,frame,x,y,width,height,flip:!!options.flip,alpha:options.alpha??1,blendMode:options.blend||clip.blendMode||'source-over',baseline:options.baseline??64});
+  if(painted)__hvBattleAssets.painted('bach-dien',key);
+  return painted;
 }
 function drawBachDienBody(context,key,frame,flip){
   const factor=BACH_DIEN_ALPHA_SCALE[key]??1;
   context.save();context.translate(0,64);context.scale(factor,factor);context.translate(0,-64);
   const drawn=drawBachDienAtlas(context,key,frame,0,0,477,440,{baseline:64,flip});
   context.restore();return drawn;
-  if(painted)__hvBattleAssets.painted('bach-dien',key);
-  return painted;
 }
 
 function drawBachDienHero(context,unit,time){
