@@ -28,14 +28,16 @@ for(const [slug,name] of [['ky-van','Kỷ Vân'],['tieu-phong','Tiêu Phong'],['
    assert.equal(c.resolveHero(hero),id);
   }
   const entry=c.manifest[id];assert.ok(entry);
-  assert.ok(entry.run.src.split('?')[0].endsWith('/'+slug+'/run.webp'));
-  assert.ok(entry.fall.src.split('?')[0].endsWith('/'+slug+'/fall-die.webp'));
+  // Content-hashed packs (e63122f1) name each clip file in runtime-meta; legacy packs keep fixed names.
+  const clipFile=(key,legacy)=>meta.clips[key]?.file||legacy;
+  assert.ok(entry.run.src.split('?')[0].endsWith('/'+slug+'/'+clipFile('run','run.webp')));
+  assert.ok(entry.fall.src.split('?')[0].endsWith('/'+slug+'/'+clipFile('fall-die','fall-die.webp')));
   assert.equal(entry.idle.frames,meta.idle.frames);
   assert.deepEqual(Array.from(entry.idle.durations),(slug==='tich-dao'?meta.idleVisual.frameDurationsMs:meta.idle.frameDurationsMs));
   // Repaginated packs page their authored idle through idleVisual; legacy
   // packs keep the 16-frame idle-N pages.
   const pf=meta.clips['idle-0']?16:meta.idleVisual.pageFrames;
-  const pageFile=i=>meta.clips['idle-0']?'idle-'+i+'.webp':'idle-authored-'+i+'.webp';
+  const pageFile=i=>meta.clips['idle-0']?'idle-'+i+'.webp':clipFile('idle-authored-'+i,'idle-authored-'+i+'.webp');
   assert.equal(entry.idle.pageFrames,pf);
   assert.equal(entry.idle.pages.length,Math.ceil(meta.idle.frames/pf));
   for(const [i,page] of entry.idle.pages.entries())assert.ok(page.src.split('?')[0].endsWith('/'+slug+'/'+pageFile(i)));

@@ -34,20 +34,25 @@ test('new bytes get a new immutable URL in both host audio and battle image cons
 test('new ultimate SFX routes all production Thay Mo aliases and Dinh actions',()=>{
  const c={};vm.createContext(c);vm.runInContext(runtime(),c);
  for(const id of ['thay_mo','thay-mo','hero_thay_mo'])assert.equal(c.ownerRefreshSoundEvent({sourceId:id},'ultimate'),'thay-mo-ultimate');
- for(const [a,e] of [['basic','atk'],['skill','skill'],['ultimate','ultimate']])assert.equal(c.ownerRefreshSoundEvent({sourceId:'dinh_loi'},a),'dinh-loi-'+e);
+ // 16947b94 removed Dinh Loi's skill and its dinh-loi-skill cue.
+ for(const [a,e] of [['basic','atk'],['ultimate','ultimate']])assert.equal(c.ownerRefreshSoundEvent({sourceId:'dinh_loi'},a),'dinh-loi-'+e);
+ assert.equal(c.ownerRefreshSoundEvent({sourceId:'dinh_loi'},'skill'),null);
  assert.equal(c.ownerRefreshSoundEvent({sourceId:'linh_dong'},'ultimate'),null);
 });
-test('real legacy resolver gives skill guard to caster plus teammate, ultimate to all living friends',()=>{
+// 16947b94: the guard moved onto the enemy-targeted basic. #512 folded the resolver body into
+// __hvResolveAction3qAdapter (resolveAction is now the session/fixture recording wrapper).
+test('real legacy resolver gives basic guard to caster plus teammate, ultimate to all living friends',()=>{
  const battle=readFileSync(new URL('../battle.html',import.meta.url),'utf8');
- const start=battle.indexOf('  function resolveAction(actor, action, target) {');
+ const start=battle.indexOf('  function __hvResolveAction3qAdapter(actor, action, target) {');
+ const shieldStart=battle.indexOf('function settleLegacyShield('),shieldEnd=battle.indexOf('\n}',shieldStart)+2;assert.ok(start>=0&&shieldStart>=0);
  const end=battle.indexOf('\n  function ',start+5);
  const resolver=battle.slice(start,end).replace('const protectedAlly=target&&target.team===actor.team?target:Core.lowestHealth(friends)||actor;','const protectedAlly=ownerDinhProtectedAlly(actor,target,friends);');
- for(const team of ['player','enemy'])for(const action of ['skill','ultimate']){
+ for(const team of ['player','enemy'])for(const action of ['basic','ultimate']){
   const a={id:'d',name:'d',sourceId:'dinh_loi',team,hp:1,maxHp:100,shield:0,statuses:[],ultimateMultiplier:1,skillMultiplier:1};
-  const friend={id:'f',name:'f',team,hp:50,maxHp:100,shield:0,statuses:[]},dead={id:'dead',team,hp:0,maxHp:100,shield:0,statuses:[]};const roster=[a,friend,dead];
-  const c={state:{resolvedActionIds:new Set()},TEAM_PLAYER:'player',TEAM_ENEMY:'enemy',DINH_LOI_ID:'dinh_loi',Core:{skillLevelMultiplier:()=>1,lowestHealth:xs=>xs.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]},living:t=>roster.filter(u=>u.team===t&&u.hp>0),actionKind:()=> 'guard',isVersionedBasic:()=>false,isVersionedSkillKit:()=>false,isOngPhoCarry:()=>false,isLucAnh:()=>false,isLinhDong:()=>false,isDinhLoi:()=>true,addStatus:(u,s)=>u.statuses.push(s),addFloater(){},addLog(){},applyDamage(){throw Error('no enemies in fixture');}};
-  vm.createContext(c);vm.runInContext(runtime()+'\n'+resolver,c);c.resolveAction(a,action,a);
-  assert.equal(a.shield,action==='skill'?20:28);assert.equal(friend.shield,a.shield);assert.equal(dead.shield,0);
+  const friend={id:'f',name:'f',team,hp:50,maxHp:100,shield:0,statuses:[]},dead={id:'dead',team,hp:0,maxHp:100,shield:0,statuses:[]},foe={id:'e',name:'e',team:team==='player'?'enemy':'player',hp:100,maxHp:100,shield:0,statuses:[]};const roster=[a,friend,dead,foe];
+  const c={state:{resolvedActionIds:new Set()},TEAM_PLAYER:'player',TEAM_ENEMY:'enemy',DINH_LOI_ID:'dinh_loi',Core:{skillLevelMultiplier:()=>1,lowestHealth:xs=>xs.sort((a,b)=>a.hp/a.maxHp-b.hp/b.maxHp)[0]},living:t=>roster.filter(u=>u.team===t&&u.hp>0),actionKind:()=> 'guard',isVersionedBasic:()=>false,isVersionedSkillKit:()=>false,isOngPhoCarry:()=>false,isLucAnh:()=>false,isLinhDong:()=>false,isDinhLoi:()=>true,addStatus:(u,s)=>u.statuses.push(s),addFloater(){},addLog(){},gainEnergy(){},applyDamage:(_,u)=>{if(action!=='basic'&&action!=='ultimate')throw Error('unexpected damage');return 0;}};
+  vm.createContext(c);vm.runInContext(runtime()+'\n'+battle.slice(shieldStart,shieldEnd)+'\n'+resolver,c);c.__hvResolveAction3qAdapter(a,action,action==='basic'?foe:a);
+  assert.equal(a.shield,action==='basic'?20:28);assert.equal(friend.shield,a.shield);assert.equal(dead.shield,0);
   assert.equal(friend.statuses[0].sourceHeroId,'dinh_loi');
  }
 });
