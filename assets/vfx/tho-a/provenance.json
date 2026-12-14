@@ -49,17 +49,17 @@
       "bytes": 483182
     },
     "vfx-ultimate": {
-      "file": "vfx-ultimate-92ec8927.webp",
+      "file": "vfx-ultimate-a04eb690.webp",
       "frames": 24,
       "cols": 8,
       "rows": 3,
-      "cellW": 360,
+      "cellW": 392,
       "cellH": 202,
-      "atlasWidth": 2880,
+      "atlasWidth": 3136,
       "atlasHeight": 606,
       "frameMs": 90,
       "blend": "source-over",
-      "pivot": 180,
+      "pivot": 212,
       "foot": 101,
       "sourceClip": "vfxulti.mp4",
       "sourceFrames": [
@@ -95,10 +95,10 @@
         1280,
         720
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked; edges filled by scripts/hero/fill-vfx-edges.py (mirror axis x=156, corner 70px, pad left 32px right 0px)",
       "role": "ultimate VFX (owner clip vfxulti)",
-      "sha256": "92ec8927c8d506d929b5db8fe1e945c9ebb327a38e77fca8b4feadb9979a3c1c",
-      "bytes": 549718
+      "sha256": "a04eb690070e9acce5fee4959a908e07d14ccfe4cba502f7423cd9a5ae69092a",
+      "bytes": 544278
     },
     "vfx-basic-javelin": {
       "file": "vfx-basic-javelin-e22a8a1a.webp",

@@ -49,13 +49,13 @@
       "bytes": 203708
     },
     "vfx-ultimate": {
-      "file": "vfx-ultimate-484c9462.webp",
+      "file": "vfx-ultimate-517c79ca.webp",
       "frames": 24,
       "cols": 8,
       "rows": 3,
-      "cellW": 360,
+      "cellW": 448,
       "cellH": 199,
-      "atlasWidth": 2880,
+      "atlasWidth": 3584,
       "atlasHeight": 597,
       "frameMs": 90,
       "blend": "source-over",
@@ -95,10 +95,10 @@
         1280,
         684
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked; edges filled by scripts/hero/fill-vfx-edges.py (mirror axis x=219, corner 79px, pad left 0px right 88px)",
       "role": "ultimate VFX (owner clip vfxulti)",
-      "sha256": "484c94621c968bac77cee01a10c53fd3d7fd7011d133d7f06107c798f3ca4e5b",
-      "bytes": 513132
+      "sha256": "517c79cabd92759142855e828577faecf2d53b3f59011880fed043a23b28ce57",
+      "bytes": 551240
     },
     "vfx-bd-cloud": {
       "file": "vfx-bd-cloud-6ea2e11d.webp",
