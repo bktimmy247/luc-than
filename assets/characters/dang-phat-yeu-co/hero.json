@@ -126,6 +126,15 @@
           "stage": {
             "mode": "chain",
             "impactFrame": 15
+          },
+          "stageVariant": {
+            "kind": "hop",
+            "alternate": 1,
+            "size": [
+              0.5,
+              0.62
+            ],
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; tóc quất qua lại từng địch, đổi hướng mỗi lần"
           }
         },
         "cinematic": {

@@ -126,6 +126,16 @@
           "stage": {
             "mode": "wave",
             "impactFrame": 16
+          },
+          "stageVariant": {
+            "kind": "ranks",
+            "n": 2,
+            "size": [
+              1,
+              0.8
+            ],
+            "delay": 200,
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai đợt sóng nối nhau, đợt sau nhỏ hơn"
           }
         },
         "cinematic": {

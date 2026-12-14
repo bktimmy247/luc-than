@@ -126,6 +126,13 @@
           "stage": {
             "mode": "wave",
             "impactFrame": 9
+          },
+          "stageVariant": {
+            "kind": "lanes",
+            "n": 3,
+            "weave": 0.12,
+            "delay": 90,
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba dải bão cát uốn lượn quét ngang"
           }
         },
         "cinematic": {

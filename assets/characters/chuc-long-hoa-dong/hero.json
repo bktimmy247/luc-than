@@ -126,6 +126,10 @@
           "stage": {
             "mode": "volley",
             "impactFrame": 12
+          },
+          "stageVariant": {
+            "kind": "pillars",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; cột rồng lửa bùng lên lần lượt từ gần ra xa, thêm cột ở chỗ trống"
           }
         },
         "cinematic": {

@@ -128,6 +128,11 @@
             "impactFrame": 8,
             "spread": 640,
             "streaks": false
+          },
+          "stageVariant": {
+            "kind": "salvo",
+            "n": 3,
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba loạt bom tim nối nhau, hàng gần trước, hàng xa sau"
           }
         },
         "cinematic": {

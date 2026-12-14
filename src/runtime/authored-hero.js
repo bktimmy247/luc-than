@@ -712,6 +712,167 @@ function authoredStagePlan(spec,actor,victims,clip){
  order.sort((a,b)=>a.at-b.at);
  plan.hits=order.map(({t,at},i)=>({id:t.id,at:Math.round(at),x:t.x,y:t.y,h:authoredBodyHeight(t),i}));
  if(mode==='fall')plan.fallMs=Math.max(120,Number(st.fallMs)||420);
+ return spec.area.stageVariant?authoredStageVariant(plan,spec,actor,vs,clip):plan;
+}
+// ---- hero.json area.stageVariant (owner 14/12/2026: "làm vfx phong phú hơn ... rơi từ trời xuống thì ... có thể rơi
+// nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch để tạo cảm giác hoành tráng có lực") ---------------------------
+// A separate, additive block next to area.stage (area.stage stays byte-identical). It turns the one signature event of
+// area.stage into a composition of several instances ("pieces") of the SAME painted clip, each with its own landing
+// time, size, entry motion and place, so every hero inside a staging family reads differently. The pieces never land
+// together on every victim (that was the monotonous per-victim copy the owner rejected): their landing times are at
+// least AUTHORED_STAGE_GAP ms apart, sizes vary, and some cover empty ground. Damage still lands once per victim.
+//   kind  erupt/fall: satellites | scatter | sprout | grow | pulse | rain | waves | colossal
+//         wave      : lanes | wall | ranks | drift | cross | trail
+//         volley    : salvo | pillars | rain | gaze
+//         chain     : hop | fork | web | strings
+//         pull      : implode | orbit | ring | mirror
+//   optional tuning (all have per-kind defaults): n, fill, size, step, delay, lift, fallMs, riseMs, weave, alternate
+// Pure planner (tests call it); spawns and hits are on the action clock.
+var AUTHORED_STAGE_GAP=30,AUTHORED_STAGE_MAX_PIECES=12;
+function authoredStageVariant(plan,spec,actor,vs,clip){
+ const sv=spec.area.stageVariant;if(!plan||!sv||!sv.kind)return plan;
+ const hit0=plan.hit0,h=plan.h,f=plan.dir,O=plan.origin,rel=Number(spec.release)||0,kind=String(sv.kind);
+ const room=Math.max(0,(Number(spec.vfxEnd)||hit0+900)-hit0-320);
+ const fm=Number(clip?.frameMs)||60,lead=hit0-plan.clipStart;
+ const rnd=authoredRng((hit0*31+vs.length*977+rel*7+kind.length*131)|0);
+ const num=(k,d)=>Number.isFinite(Number(sv[k]))?Number(sv[k]):d;
+ const range=(k,d)=>Array.isArray(sv[k])&&sv[k].length===2?sv[k].map(Number):d;
+ const xs=vs.map(t=>t.x),ys=vs.map(t=>t.y);
+ const box={x0:Math.min(...xs)-h*.55,x1:Math.max(...xs)+h*.55,y0:Math.min(...ys)-h*.22,y1:Math.max(...ys)+h*.12};
+ const spawns=[],links=[];let hits=[];
+ const add=o=>{const s=Object.assign({x:O.x,y:O.y,size:1,alpha:1,lift:num('lift',0),mirror:false,move:null,main:false,ring:false,shadow:false},o);spawns.push(s);return s;};
+ const hitOn=(t,s,extra)=>hits.push({t,s,extra:extra||0});
+ const hitAt=(t,at)=>hits.push({t,s:null,at});
+ const pick=a=>a[0]+(a[1]-a[0])*rnd();
+ const dist=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.6);
+ const order=(how)=>{const a=vs.slice();
+  if(how==='random'){for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+  if(how==='caster')return a.sort((p,q)=>dist(p,actor)-dist(q,actor));
+  if(how==='front')return a.sort((p,q)=>(p.x-q.x)*f||p.y-q.y);
+  if(how==='rows')return a.sort((p,q)=>(p.y-q.y)||(p.x-q.x)*f);
+  return a.sort((p,q)=>dist(p,O)-dist(q,O));};
+ const fillPts=(n)=>{const out=[];for(let i=0;i<n*6&&out.length<n;i++){const p={x:box.x0+(box.x1-box.x0)*rnd(),y:box.y0+(box.y1-box.y0)*rnd()};
+  if(vs.every(t=>dist(t,p)>h*.45)&&out.every(q=>dist(q,p)>h*.5))out.push(p);}return out;};
+ // ---- pieces: an optional main piece + one piece per victim (or per group of victims) + filler pieces ----
+ const pieces=cfg=>{
+  const seq=order(cfg.order||'ripple'),nPer=cfg.group?Math.min(cfg.group,seq.length):seq.length;
+  const slots=(cfg.main?0:0)+nPer+(cfg.fill||0);
+  const step=Math.max(AUTHORED_STAGE_GAP,Math.min(num('step',cfg.step||110),room/Math.max(1,slots)));
+  let k=0,t=hit0;
+  if(cfg.main){const m=add(Object.assign({t:hit0,main:true,ring:true},cfg.main));hitOn(seq[0],m);if(!cfg.group){seq.shift();t=hit0+step;}}
+  if(cfg.group){
+   const chunk=Math.ceil(seq.length/nPer),sz=cfg.size||[.7,1];
+   for(let g=0;g<nPer;g++){const grp=seq.slice(g*chunk,(g+1)*chunk);if(!grp.length)continue;
+    const cx=grp.reduce((v,q)=>v+q.x,0)/grp.length,cy=grp.reduce((v,q)=>v+q.y,0)/grp.length;
+    const s=add({t:hit0+g*step*(cfg.groupGap||2),x:cx,y:cy,size:sz[0]+(sz[1]-sz[0])*(nPer>1?g/(nPer-1):1),move:cfg.move,ring:true,shadow:!!cfg.shadow});
+    const d0=Math.min(...grp.map(q=>dist(q,s)));for(const q of grp)hitOn(q,s,Math.min(70,(dist(q,s)-d0)/h*45));}
+  }else{
+   const sz=cfg.size||[.42,.6],fills=fillPts(cfg.fill||0),slotsT=seq.map(q=>({q})).concat(fills.map(p=>({p})));
+   // fillers are interleaved after the first victim piece, so the first landing is always a real hit
+   const head=slotsT.length&&slotsT[0].q?[slotsT.shift()]:[],rest=slotsT;
+   for(let i=rest.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[rest[i],rest[j]]=[rest[j],rest[i]];}
+   for(const it of head.concat(rest)){const P=it.q||it.p,jx=it.q?(rnd()-.5)*h*.3:0,jy=it.q?(rnd()-.5)*h*.08:0;
+    const s=add({t:t+k*step,x:P.x+jx,y:P.y+jy,size:pick(sz),move:cfg.move,ring:true,shadow:!!cfg.shadow,mirror:cfg.alternate?!!(k%2):(rnd()<.35)});
+    if(it.q)hitOn(it.q,s);k++;}
+  }
+ };
+ // ---- travellers: copies of the clip that cross the enemy line (wave family) ----
+ const P=plan.path,v=P?P.v:f*h*1.6/400,front=f>0?Math.min(...xs):Math.max(...xs);
+ const passAt=(s,q)=>s.t+((q.x-s.x)/(s.move.vx||v));
+ const travel=(o)=>add(Object.assign({x:front,y:O.y,move:{kind:'travel',vx:v,lead:P?P.lead:420}},o));
+ const lanesY=n=>{const out=[];for(let j=0;j<n;j++)out.push(n===1?O.y:box.y0+h*.1+(box.y1-box.y0-h*.1)*j/(n-1));return out;};
+ const byLane=(L)=>{for(const q of vs){let best=L[0];for(const s of L)if(Math.abs(s.y-q.y)<Math.abs(best.y-q.y))best=s;hitAt(q,passAt(best,q));}};
+ switch(kind){
+  // erupt / fall
+  case 'satellites':pieces({main:{size:num('mainSize',1),move:plan.mode==='fall'?{kind:'fall',ms:num('fallMs',plan.fallMs||420)}:null,shadow:plan.mode==='fall'},order:'ripple',size:range('size',[.42,.52]),move:{kind:'rise',ms:num('riseMs',140)},step:130});plan.carry={fissure:true,ring:true,glow:true};break;
+  case 'scatter':pieces({main:{size:num('mainSize',.95)},order:'random',size:range('size',[.42,.58]),move:{kind:'fall',ms:num('fallMs',110)},fill:num('fill',2),step:70});plan.carry={glow:true};break;
+  case 'sprout':pieces({main:{size:num('mainSize',.8),lift:num('mainLift',0)},order:'random',size:range('size',[.34,.5]),move:{kind:'rise',ms:num('riseMs',170)},fill:num('fill',4),step:95});plan.carry={glow:true};break;
+  case 'grow':pieces({main:{size:num('mainSize',1.3),move:{kind:'rise',ms:Math.max(200,hit0-rel+num('riseMs',140))}},order:'ripple',size:range('size',[.34,.44]),move:{kind:'rise',ms:200},step:150});plan.carry={fissure:true,ring:true,glow:true};break;
+  case 'pulse':{const n=Math.max(2,Math.min(4,num('n',3))),gap=Math.min(num('step',150),(hit0-rel-60)/(n-1));
+   for(let i=0;i<n;i++){const last=i===n-1;add({t:hit0-(n-1-i)*gap,size:last?num('mainSize',1.15):.5+.25*i,alpha:last?1:.55+.15*i,main:last,ring:true});}
+   for(const H of plan.hits)hitAt(vs.find(q=>q.id===H.id),H.at);plan.carry={fissure:true,ring:true,glow:true};break;}
+  case 'rain':pieces({order:plan.mode==='volley'?'caster':'random',size:range('size',[.42,.66]),move:{kind:'fall',ms:num('fallMs',380)},fill:num('fill',3),step:num('step',100),shadow:true});plan.carry={glow:true};break;
+  case 'waves':pieces({group:num('n',3),order:'rows',size:range('size',[.62,1.05]),move:{kind:'fall',ms:num('fallMs',300)},step:num('step',90),groupGap:2,shadow:true});plan.carry={glow:true};break;
+  case 'colossal':{const s=add({t:hit0,size:num('mainSize',1.5),main:true,ring:true,shadow:true,move:{kind:'fall',ms:Math.min(hit0-rel+200,num('fallMs',680)),from:1.9}});
+   for(const H of plan.hits)hitAt(vs.find(q=>q.id===H.id),H.at);plan.aftershock=true;plan.carry={fissure:true,ring:true,glow:true};void s;break;}
+  // volley
+  case 'salvo':pieces({group:num('n',3),order:'caster',size:range('size',[.72,.95]),step:num('step',110),groupGap:2});plan.carry={};break;
+  case 'pillars':pieces({order:'caster',size:range('size',[.46,.62]),move:{kind:'rise',ms:num('riseMs',110)},fill:num('fill',2),step:num('step',85)});plan.carry={glow:true};break;
+  case 'gaze':pieces({main:{size:num('mainSize',.85),lift:num('mainLift',.7)},order:'random',size:range('size',[.3,.42]),move:{kind:'rise',ms:num('riseMs',150)},fill:num('fill',3),step:90});for(const s of spawns)if(!s.main)s.lift=num('lift',.95);plan.carry={};break;
+  // wave
+  case 'lanes':case 'wall':case 'drift':{const n=Math.max(2,Math.min(4,num('n',kind==='wall'?3:kind==='drift'?3:2)));
+   const dl=num('delay',kind==='wall'?45:kind==='drift'?110:130),sz=range('size',kind==='wall'?[.78,.9]:kind==='drift'?[.48,.62]:[.72,.82]);
+   const wv=kind==='drift'?{amp:h*.16,ms:760}:(num('weave',0)?{amp:h*num('weave',0),ms:900}:null);
+   const L=lanesY(n).map((y,j)=>travel({t:hit0+j*dl,y,size:sz[0]+(sz[1]-sz[0])*(n>1?((j*7)%n)/(n-1):0),mirror:kind==='drift'&&j%2===1,main:j===0}));
+   for(const s of L)if(wv)s.move.weave=Object.assign({ph:rnd()*6.28},wv);
+   byLane(L);plan.carry={wave:true};break;}
+  case 'ranks':{const n=Math.max(2,Math.min(4,num('n',3))),dl=num('delay',170),sz=range('size',[.95,.7]);
+   const R=[];for(let j=0;j<n;j++)R.push(travel({t:hit0+j*dl,size:sz[0]+(sz[1]-sz[0])*j/(n-1),alpha:1-j*.12,main:j===0}));
+   for(const q of vs)hitAt(q,passAt(R[0],q));plan.carry={wave:true};break;}
+  case 'cross':{const back=f>0?Math.max(...xs):Math.min(...xs),span=Math.abs(back-front)||h,vv=Math.sign(v)*Math.max(Math.abs(v),span/Math.max(160,room*.7));
+   const A=travel({t:hit0,y:O.y-h*.1,size:num('mainSize',.8),main:true}),B=add({t:hit0+num('delay',50),x:back,y:O.y+h*.1,size:num('mainSize',.8),mirror:true,move:{kind:'travel',vx:-vv,lead:A.move.lead}});A.move.vx=vv;
+   for(const q of vs)hitAt(q,Math.min(passAt(A,q),passAt(B,q)));plan.carry={wave:true};break;}
+  case 'trail':{const A=travel({t:hit0,size:num('mainSize',1),main:true});
+   const seen=new Map();for(const q of vs){const at=passAt(A,q),col=Math.round(q.x);const k=seen.get(col)||0;seen.set(col,k+1);hitAt(q,at);
+    add({t:at+90+k*60,x:q.x+(rnd()-.5)*h*.25,y:q.y,size:pick(range('size',[.36,.48])),move:{kind:'rise',ms:num('riseMs',220)},ring:true,mirror:rnd()<.5});}
+   plan.carry={wave:true,glow:true};break;}
+  // chain
+  case 'hop':{const m=add({t:hit0,x:plan.clip.x,y:plan.hits[0].y,size:num('mainSize',1),main:true,ring:true});void m;
+   plan.hits.forEach((H,i)=>{const q=vs.find(t=>t.id===H.id);hitAt(q,H.at);if(i>0)add({t:H.at,x:q.x,y:q.y,size:pick(range('size',[.48,.6])),move:{kind:'rise',ms:num('riseMs',100)},mirror:num('alternate',0)?!!(i%2):false,ring:true});});
+   plan.carry={chain:true};break;}
+  case 'fork':{const first=plan.hits[0],q0=vs.find(t=>t.id===first.id),stepL=Math.max(AUTHORED_STAGE_GAP*2,Math.min(num('step',190),room/3));
+   add({t:hit0,x:plan.clip.x,y:q0.y,size:num('mainSize',1),main:true,ring:true});hitAt(q0,hit0);
+   const left=vs.filter(t=>t!==q0);let level=[q0],L=1;
+   while(left.length){const next=[];let j=0;for(const p of level){for(let b=0;b<2&&left.length;b++){left.sort((a,c)=>dist(a,p)-dist(c,p));const c=left.shift();const at=hit0+L*stepL+j*AUTHORED_STAGE_GAP*1.4;j++;hitAt(c,at);links.push({a:p.id,b:c.id,at});
+     add({t:at,x:c.x,y:c.y,size:pick(range('size',[.4,.5])),move:{kind:'rise',ms:90},ring:true,mirror:rnd()<.5});next.push(c);}}level=next;L++;}
+   plan.carry={chain:true};break;}
+  case 'web':{const m=add({t:hit0,x:plan.clip.x,y:plan.hits[0].y,size:num('mainSize',.9),main:true,ring:true});void m;
+   for(const H of plan.hits)hitAt(vs.find(t=>t.id===H.id),H.at);
+   const last=plan.hits[plan.hits.length-1].at;
+   for(const a of vs){const nb=vs.filter(b=>b!==a).sort((p,q)=>dist(p,a)-dist(q,a)).slice(0,2);for(const b of nb)if(!links.some(l=>(l.a===b.id&&l.b===a.id)))links.push({a:a.id,b:b.id,at:last+60,web:true});}
+   add({t:last+AUTHORED_STAGE_GAP*2,size:num('finaleSize',.85),ring:true});plan.carry={chain:true};break;}
+  case 'strings':{const lift=num('mainLift',1.25),m=add({t:hit0,size:num('mainSize',.75),main:true,lift});
+   const seq=order('random'),step=Math.max(AUTHORED_STAGE_GAP*2,Math.min(num('step',120),room/Math.max(1,seq.length-1)));
+   seq.forEach((q,i)=>{const at=hit0+i*step;hitAt(q,at);links.push({a:'main',b:q.id,at,string:true});
+    if(i>0)add({t:at,x:q.x,y:q.y,size:pick(range('size',[.3,.38])),move:{kind:'rise',ms:80},alpha:.85});});
+   plan.puppet=m;plan.carry={};break;}
+  // pull
+  case 'implode':{const m=add({t:hit0,size:num('mainSize',1),main:true});const last=plan.hits[plan.hits.length-1].at;m.shrink={from:last-200,to:last};
+   add({t:last,size:num('burstSize',1.4),ring:true});for(const H of plan.hits)hitAt(vs.find(t=>t.id===H.id),H.at);plan.carry={tendrils:true,ring:true,glow:true};plan.burstAt=last;break;}
+  case 'orbit':{add({t:hit0,size:num('mainSize',1),main:true});const n=Math.max(2,Math.min(5,num('n',3))),last=plan.hits[plan.hits.length-1].at;
+   for(let i=0;i<n;i++)add({t:hit0+(i+1)*45,size:pick(range('size',[.4,.5])),move:{kind:'orbit',r0:h*1.7,r1:h*.35,a0:i*Math.PI*2/n,w:.0042*f,from:hit0-260,to:last+120,flat:.42},mirror:i%2===1,alpha:.9});
+   for(const H of plan.hits)hitAt(vs.find(t=>t.id===H.id),H.at);plan.carry={tendrils:true};break;}
+  case 'ring':{add({t:hit0,size:num('mainSize',1),main:true});const n=Math.max(3,Math.min(6,num('n',5)));
+   for(let i=0;i<n;i++){const a=i*Math.PI*2/n+.3,t=hit0+(i+1)*40;add({t,size:pick(range('size',[.42,.52])),move:{kind:'converge',x0:O.x+Math.cos(a)*(box.x1-box.x0)*.62,y0:O.y+Math.sin(a)*(box.y1-box.y0)*.7,from:t-420,to:t+260},mirror:Math.cos(a)<0,alpha:.88});}
+   for(const H of plan.hits)hitAt(vs.find(t=>t.id===H.id),H.at);plan.carry={tendrils:true};break;}
+  case 'mirror':{add({t:hit0,size:num('mainSize',1),main:true});const off=h*num('spreadX',1.05);
+   add({t:hit0+num('delay',55),x:O.x-off,y:O.y-h*.12,size:.72,alpha:.55,mirror:true});add({t:hit0+num('delay',55)*2,x:O.x+off,y:O.y+h*.12,size:.72,alpha:.55,mirror:true});
+   for(const H of plan.hits)hitAt(vs.find(t=>t.id===H.id),H.at);plan.carry={tendrils:true};break;}
+  default:return plan;
+ }
+ // ---- settle times: first hit on hits[0], last hit inside the window, spawns moved with their hits ----
+ spawns.sort((a,b)=>a.t-b.t);
+ for(let i=1;i<spawns.length;i++)if(spawns[i].t-spawns[i-1].t<AUTHORED_STAGE_GAP)spawns[i].t=spawns[i-1].t+AUTHORED_STAGE_GAP;
+ hits=hits.filter(x=>x.t).map(x=>({t:x.t,at:x.s?x.s.t+x.extra:x.at}));
+ const seen=new Set();hits=hits.filter(x=>!seen.has(x.t.id)&&seen.add(x.t.id));
+ for(const q of vs)if(!seen.has(q.id))hits.push({t:q,at:hit0});
+ const lo=Math.min(...hits.map(x=>x.at)),hi=Math.max(...hits.map(x=>x.at));
+ const k=hi-lo>room&&hi>lo?room/(hi-lo):1,map=t=>hit0+(t-lo)*(t>=lo?k:1);
+ for(const s of spawns){s.t=map(s.t);if(s.move&&s.move.kind==='travel')s.move.vx/=k;
+  if(s.move&&(s.move.kind==='orbit'||s.move.kind==='converge')){s.move.from=map(s.move.from);s.move.to=map(s.move.to);}
+  if(s.shrink){s.shrink.from=map(s.shrink.from);s.shrink.to=map(s.shrink.to);}}
+ for(const l of links)l.at=map(l.at);
+ hits=hits.map(x=>({t:x.t,at:Math.round(map(x.at))})).sort((a,b)=>a.at-b.at);
+ if(hits.length>1&&hits[hits.length-1].at===hits[0].at)hits[hits.length-1].at=Math.min(hit0+room,hit0+AUTHORED_STAGE_GAP);
+ // pieces never land together: at least AUTHORED_STAGE_GAP ms between any two landings
+ spawns.sort((a,b)=>a.t-b.t);
+ for(let i=1;i<spawns.length;i++)if(spawns[i].t-spawns[i-1].t<AUTHORED_STAGE_GAP)spawns[i].t=spawns[i-1].t+AUTHORED_STAGE_GAP;
+ const ids=new Map(hits.map((x,i)=>[x.t.id,i]));
+ plan.hits=hits.map((x,i)=>({id:x.t.id,at:x.at,x:x.t.x,y:x.t.y,h:authoredBodyHeight(x.t),i}));
+ plan.links=links.map(l=>({a:l.a,b:l.b,at:l.web?plan.hits[plan.hits.length-1].at+60:(hits[ids.get(l.b)]?.at??l.at),web:!!l.web,string:!!l.string}));
+ plan.spawns=spawns.slice(0,AUTHORED_STAGE_MAX_PIECES).map(s=>Object.assign(s,{clipStart:s.t-lead}));
+ plan.variant=kind;plan.carry=plan.carry||{};if(kind==='rain'||kind==='gaze')plan.streaks=false;
+ plan.drawFrom=Math.max(rel,Math.min(...plan.spawns.map(s=>s.clipStart)));
  return plan;
 }
 // x of the travelling clip (wave) at action time `age`.
@@ -758,6 +919,63 @@ function authoredStageRing(ctx,x,y,r,col,alpha,h){
  pass(.22,h*.34,authoredStageRgba(col,1));pass(.55,h*.1,authoredStageRgba(col,1));pass(.8,Math.max(1.5,h*.025),'rgba(255,250,235,1)');
  ctx.restore();
 }
+// area.stageVariant draw helpers: where a piece is, how big, and how opaque at action time `age` (null = hidden).
+function authoredStagePieceAt(plan,s,age,rel,fm,frames){
+ const m=s.move,O=plan.origin,h=plan.h,S=plan.clip.size*s.size,pre=s.main?Math.max(0,s.t-s.clipStart):Math.min(Math.max(0,s.t-s.clipStart),260);
+ let from=Math.max(rel,s.t-pre),x=s.x,y=s.y,k=1,a=s.alpha;
+ if(m&&(m.kind==='fall'||m.kind==='rise'))from=Math.max(rel,Math.min(from,s.t-m.ms));
+ if(m&&m.kind==='travel')from=Math.max(rel,s.t-(m.lead||420)-200);
+ if(m&&(m.kind==='orbit'||m.kind==='converge'))from=Math.max(rel,Math.min(from,m.from));
+ const end=Math.max(s.clipStart+frames*fm,s.t+200);
+ if(age<from||age>end)return null;
+ const yOf=(gy)=>gy-h*.5*Math.min(1,.45+s.size*.55)-(s.lift||0)*h;
+ let yd=yOf(y);
+ if(m){
+  if(m.kind==='fall'&&age<s.t){const q=Math.max(0,1-(s.t-age)/m.ms),top=-S*(m.from||.6);yd=top+(yd-top)*q*q;a*=Math.min(1,q*2.5);}
+  else if(m.kind==='rise'&&age<s.t){const q=Math.max(0,1-(s.t-age)/m.ms),e=q*q*(3-2*q);k=.22+.78*e;a*=Math.min(1,q*2);}
+  else if(m.kind==='travel'){x=s.x+m.vx*(age-s.t);if(m.weave)yd+=Math.sin((age/m.weave.ms)*Math.PI*2+m.weave.ph)*m.weave.amp;const q=Math.min(1,(age-from)/200);a*=q;}
+  else if(m.kind==='orbit'){const p=Math.max(0,Math.min(1,(age-m.from)/Math.max(1,m.to-m.from))),r=m.r0+(m.r1-m.r0)*p,ang=m.a0+m.w*(age-m.from);x=O.x+Math.cos(ang)*r;y=O.y+Math.sin(ang)*r*(m.flat||.4);yd=yOf(y);a*=Math.min(1,(age-from)/160)*(age>m.to?Math.max(0,1-(age-m.to)/200):1);}
+  else if(m.kind==='converge'){const p=Math.max(0,Math.min(1,(age-m.from)/Math.max(1,m.to-m.from))),e=p*p;x=m.x0+(O.x-m.x0)*e;y=m.y0+(O.y-m.y0)*e;yd=yOf(y);k=1-.45*e;a*=Math.min(1,(age-from)/140)*(p>=1?Math.max(0,1-(age-m.to)/160):1);}
+ }
+ if(s.shrink&&age>s.shrink.from){const q=Math.min(1,(age-s.shrink.from)/Math.max(1,s.shrink.to-s.shrink.from));k*=1-q*q;if(q>=1)return null;}
+ if(!(a>0.01)||!(k>0.01))return null;
+ return {x,y,yd,size:S*k,alpha:Math.min(1,a)};
+}
+function drawAuthoredStagePieces(ctx,info,age,plan,col,drawClipAt){
+ const spec=info.spec,def=info.def,c=def.clips[spec.area.vfx],fm=Number(c?.frameMs)||60,frames=Number(c?.frames)||1,rel=Number(spec.release)||0,h=plan.h;
+ // a late piece fades out before the action ends instead of being cut mid-clip
+ const tail=Math.max(Number(spec.recovery)||0,Number(spec.vfxEnd)||0),fadeOut=Math.max(0,Math.min(1,(tail-age)/260));if(!(fadeOut>0))return;
+ const vis=[];
+ for(const s of plan.spawns){
+  // ground marks first: falling shadow, landing ring + glow
+  if(s.shadow&&s.move&&s.move.kind==='fall'&&age<s.t&&age>=s.t-s.move.ms){const q=1-(s.t-age)/s.move.ms;
+   ctx.save();ctx.globalAlpha=.34*q;ctx.fillStyle='rgba(10,6,4,1)';ctx.translate(s.x,s.y);ctx.scale(1,.3);ctx.beginPath();ctx.arc(0,0,h*(.25+.55*q)*Math.min(1.6,s.size+.2),0,Math.PI*2);ctx.fill();ctx.restore();}
+  if(s.ring&&age>=s.t&&age<=s.t+520){const p=(age-s.t)/520;authoredStageRing(ctx,s.x,s.y,h*(.35+1.05*Math.pow(p,.6))*Math.min(1.5,s.size+.25),col,(1-p)*.8,h*Math.min(1,s.size+.2));
+   if(p<.6)authoredStageGlow(ctx,s.x,s.y,h*.75*Math.min(1.5,s.size+.3),col,Math.sin(Math.PI*p/.6)*.7,.36);}
+  const P=authoredStagePieceAt(plan,s,age,rel,fm,frames);if(P){P.alpha*=fadeOut;vis.push({s,P});}
+ }
+ if(plan.aftershock){const p=(age-plan.hit0-220)/700;if(p>0&&p<1){const O=plan.origin;authoredStageRing(ctx,O.x,O.y,h*(1.2+3.4*Math.pow(p,.7)),col,(1-p)*.7,h*1.2);}}
+ vis.sort((A,B)=>A.P.y-B.P.y);
+ for(const {s,P} of vis)drawClipAt(age-s.clipStart,P.x,P.yd,P.size,P.alpha<.999?P.alpha:undefined,s.mirror,s.main);
+}
+// links between victims (fork / web) and puppet strings, drawn under the pieces.
+function drawAuthoredStageLinks(ctx,age,plan,col){
+ if(!plan.links||!plan.links.length)return;
+ const h=plan.h,byId=new Map(plan.hits.map(H=>[H.id,H]));
+ for(const l of plan.links){
+  const B=byId.get(l.b);if(!B)continue;
+  if(l.string){const M=plan.puppet;if(!M)continue;const ax=M.x,ay=M.y-h*.5*Math.min(1,.45+M.size*.55)-(M.lift||0)*h+h*.15,bx=B.x,by=B.y-B.h*.62;
+   const from=l.at-160,p=(age-from)/160,fade=age>l.at?1-(age-l.at)/700:1;if(p<=0||fade<=0)continue;
+   const pts=[];for(let i=0;i<=10;i++){const s=i/10;pts.push([ax+(bx-ax)*s,ay+(by-ay)*s+Math.sin(Math.PI*s)*h*.12]);}
+   authoredStageStroke(ctx,pts,Math.min(1,p),col,Math.max(1.2,h*.012),.9*fade,false);if(p>=1)authoredStageGlow(ctx,bx,by,h*.32,col,.6*fade);continue;}
+  const A=byId.get(l.a);if(!A)continue;
+  const span=l.web?260:140,from=l.at-span,p=(age-from)/span,fade=age>l.at?1-(age-l.at)/(l.web?520:420):1;if(p<=0||fade<=0)continue;
+  const seed=(String(l.a).length*7919+String(l.b).length*104729+(l.web?0:Math.floor(age/55)*31))|0;
+  const pts=authoredStagePath(A.x,A.y-A.h*.5,B.x,B.y-B.h*.5,seed,h*(l.web?.06:.2),l.web?6:11,false);
+  authoredStageStroke(ctx,pts,Math.min(1,p),col,h*(l.web?.022:.045),fade*(l.web?.8:1),false);
+  if(!l.web&&p>=1)authoredStageGlow(ctx,B.x,B.y-B.h*.5,h*.5,col,.8*fade);
+ }
+}
 function drawAuthoredStage(ctx,info,age){
  const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
@@ -766,21 +984,35 @@ function drawAuthoredStage(ctx,info,age){
   drawAuthoredVfxClip(ctx,def,a.vfx,clipAge,x,y,size,{mirror,alpha:alpha==null?undefined:alpha});
   if(bl){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=Number(bl.alpha)||.3;const bs=Number(bl.scale)||1.15;drawAuthoredVfxClip(ctx,def,a.vfx,clipAge,x,y+(bs-1)*size*.25,size*bs,{mirror});ctx.restore();}
  };
+ // area.stageVariant: several pieces of the same clip, each on its own clock (bloom only on the main piece).
+ const V=plan.spawns?plan.carry||{}:null;
+ const drawPiece=(ca,x,y,size,alpha,flip,main)=>{
+  drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y,size,{mirror:flip?!mirror:mirror,alpha});
+  if(bl&&main){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=(Number(bl.alpha)||.3)*(alpha==null?1:alpha);const bs=Number(bl.scale)||1.15;drawAuthoredVfxClip(ctx,def,a.vfx,ca,x,y+(bs-1)*size*.25,size*bs,{mirror:flip?!mirror:mirror});ctx.restore();}
+ };
  // ---- carriers under the clip ----
  if(plan.mode==='erupt'||plan.mode==='fall'){
   const O=plan.origin,start=plan.mode==='fall'?plan.hit0:plan.hit0-120;
   for(const H of plan.hits){
    const p=(age-start)/Math.max(60,H.at-start),fade=age>H.at?1-(age-H.at)/700:1;
    if(p<=0||fade<=0)continue;
+   if(V&&!V.fissure)break;
    const pts=authoredStagePath(O.x,O.y,H.x,H.y,(H.i+1)*7919+(info.start|0),h*.16,9,true);
    authoredStageStroke(ctx,pts,Math.min(1,p),col,h*.05,Math.min(1,p*3)*fade,true);
    if(p>=1)authoredStageGlow(ctx,H.x,H.y,h*.6,col,.7*fade,.36);
   }
   const rp=(age-plan.hit0)/Math.max(200,last-plan.hit0+260);
-  if(rp>0&&rp<1){const far=Math.max(h,...plan.hits.map(H=>Math.hypot(H.x-O.x,(H.y-O.y)*2.9)))+h*.6;authoredStageRing(ctx,O.x,O.y,far*Math.pow(rp,.7),col,(1-rp)*.9,h);}
-  const g=(age-plan.hit0+160)/420;if(g>0&&g<1)authoredStageGlow(ctx,O.x,O.y,h*1.4,col,Math.sin(Math.PI*g)*.8,.36);
+  if(rp>0&&rp<1&&(!V||V.ring)){const far=Math.max(h,...plan.hits.map(H=>Math.hypot(H.x-O.x,(H.y-O.y)*2.9)))+h*.6;authoredStageRing(ctx,O.x,O.y,far*Math.pow(rp,.7),col,(1-rp)*.9,h);}
+  const g=(age-plan.hit0+160)/420;if(g>0&&g<1&&(!V||V.fissure))authoredStageGlow(ctx,O.x,O.y,h*1.4,col,Math.sin(Math.PI*g)*.8,.36);
  }
- if(plan.mode==='wave'&&age>=plan.hit0-plan.path.lead&&age<=last+500){
+ if(plan.mode==='wave'&&V&&V.wave){
+  // one floor glow + wake per travelling piece
+  for(const s of plan.spawns){const m=s.move;if(!m||m.kind!=='travel')continue;const a0=s.t-(m.lead||420);if(age<a0||age>last+500)continue;
+   const x=s.x+m.vx*(age-s.t),gy=s.y,q=Math.min(1,(age-a0)/220)*(age>last?1-(age-last)/500:1)*Math.min(1,s.size+.2),dir=Math.sign(m.vx)||plan.dir;
+   authoredStageGlow(ctx,x,gy,h*1.1*Math.min(1.2,s.size+.2),col,.5*q,.3);
+   for(let i=1;i<=4;i++)authoredStageGlow(ctx,x-dir*h*.34*i,gy+(i%2?-1:1)*h*.04,h*(.8-i*.1),col,.28*q*(1-i/5),.28);}
+ }
+ if(plan.mode==='wave'&&!V&&age>=plan.hit0-plan.path.lead&&age<=last+500){
   const x=authoredStageWaveX(plan,age),q=Math.min(1,(age-plan.hit0+plan.path.lead)/220)*(age>last?1-(age-last)/500:1);
   authoredStageGlow(ctx,x,plan.origin.y,h*1.25,col,.55*q,.3);
   // wake: a fading strip of floor light behind the travelling clip
@@ -797,7 +1029,8 @@ function drawAuthoredStage(ctx,info,age){
    authoredStageStroke(ctx,pts,Math.min(1,p*1.3),col,h*.035,Math.min(1,p*2)*fade,false);
   }
  }
- if(plan.mode==='chain'){
+ if(V)drawAuthoredStageLinks(ctx,age,plan,col);
+ if(plan.mode==='chain'&&(!V||plan.variant==='hop'||plan.variant==='web')){
   for(let k=1;k<plan.hits.length;k++){
    const A=plan.hits[k-1],B=plan.hits[k],from=B.at-140,p=(age-from)/140,fade=age>B.at?1-(age-B.at)/420:1;if(p<=0||fade<=0)continue;
    const seed=(k*104729+Math.floor(age/55)*31)|0,pts=authoredStagePath(A.x,A.y-A.h*.5,B.x,B.y-B.h*.5,seed,h*.22,11,false);
@@ -805,8 +1038,9 @@ function drawAuthoredStage(ctx,info,age){
    if(p>=1)authoredStageGlow(ctx,B.x,B.y-B.h*.5,h*.55,col,.8*fade);
   }
  }
- // ---- the one painted clip ----
- if(age>=plan.drawFrom&&age<=plan.clipEnd&&c){
+ // ---- the painted pieces (stageVariant) or the one painted clip ----
+ if(V)drawAuthoredStagePieces(ctx,info,age,plan,col,drawPiece);
+ else if(age>=plan.drawFrom&&age<=plan.clipEnd&&c){
   if(plan.mode==='fall'){
    const land=plan.hit0,t0=land-plan.fallMs;
    if(age<land){if(age>=Math.max(t0,plan.drawFrom)){const q=(age-t0)/plan.fallMs,y=-plan.clip.size*.6+(plan.clip.y+plan.clip.size*.6)*q*q;drawClip(plan.clip.x,y,plan.clip.size,Math.min(1,q*2.5));}}
