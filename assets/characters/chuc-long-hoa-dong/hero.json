@@ -214,6 +214,21 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "splash": {
+            "from": 140,
+            "to": 1440,
+            "in": 300,
+            "out": 220,
+            "art": [
+              "vfx-splash"
+            ],
+            "aura": "fire",
+            "dark": 0.74,
+            "height": 0.74,
+            "x": 0.26,
+            "y": 0.55,
+            "source": "owner 14/12/2026 (\"e giờ làm thử kiểu tranh tướng to cho tướng nào?\", \"cả 2 đi\"; mẫu video Phá Đảo Tam Giới anh gửi): additive only, tranh chân dung của tướng lao vào trên vệt mực trước đòn rồi vụt ra trước hit 0; clip, hits, release và các block khác giữ nguyên"
           }
         }
       }

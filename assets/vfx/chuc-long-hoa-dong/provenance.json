@@ -189,6 +189,24 @@
       "generator": "scripts/hero/build-ult-backdrops.py (own renderer, numpy + PIL, fixed seeds)",
       "sha256": "9052306c3c3483cd73c6400413b095a6725105be08b00106e3ee23d30e621afe",
       "bytes": 5108
+    },
+    "vfx-splash": {
+      "file": "vfx-splash-3da173e5.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 512,
+      "cellH": 402,
+      "atlasWidth": 1024,
+      "atlasHeight": 804,
+      "frameMs": 1000,
+      "blend": "source-over",
+      "pivot": 256,
+      "foot": 201,
+      "role": "ultimate hero-art splash (fire): rim glow, two aura cells, ink streak",
+      "generator": "scripts/hero/build-ult-splash.py (own renderer, numpy + PIL, fixed seeds; rim glow from the hero portrait)",
+      "sha256": "3da173e5100b3e34c69beaadccd5690ad803ceb89a9123a3bac7b552e916fc59",
+      "bytes": 150850
     }
   },
   "sfx": {

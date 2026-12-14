@@ -95,8 +95,8 @@ function warmAuthoredBattle(){
  for(const d of defs)authoredPage(d,'idle',0);
  // preload the solar noise atlas at battle start so its one-off decode/typed-array build never lands on a visible beat
  for(const d of defs){const so=d.battle?.actions?.ultimate?.solar;if(so)authoredSolarNoiseData(d,so.noise||'vfx-solar-noise');}
- // ultimate backdrop atlases (cinematic.backdrop.art): decode at battle start, not on the cast
- for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
+ // ultimate backdrop and splash atlases (cinematic.backdrop.art, cinematic.splash.art + portrait): decode at battle start, not on the cast
+ for(const d of defs){const c=d.battle?.actions?.ultimate?.cinematic;for(const key of [...(c?.backdrop?.art||[]),...(c?.splash?.art||[])])if(d.clips[key])authoredPage(d,key,0);if(c?.splash&&d.portrait)authoredUltImage(d.portrait);}
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
@@ -1323,8 +1323,8 @@ function authoredUltImage(src){
  return im;
 }
 async function authoredUltPrepare(def,spec){
- const cut=spec&&spec.cinematic&&spec.cinematic.cutin;if(!cut||cut.art===false)return;
- const im=authoredUltImage(cut.art||def.portrait);
+ const cin=spec&&spec.cinematic,cut=cin&&cin.cutin,src=cut&&cut.art!==false?(cut.art||def.portrait):(cin&&cin.splash?def.portrait:null);if(!src)return;
+ const im=authoredUltImage(src);
  if(im&&!authoredReady(im)&&im.decode){try{await Promise.race([im.decode(),new Promise(r=>setTimeout(r,1500))]);}catch(_){}}
 }
 function authoredUltSprite(color){
@@ -1447,6 +1447,75 @@ function drawAuthoredUltCutin(ctx,info,cut,age,W,H,reduced){
  if(!behind&&pout>0&&pout<1&&!reduced){ctx.globalAlpha=.55*Math.sin(pout*Math.PI);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);}
  ctx.globalAlpha=1;
 }
+// ---- big hero-art splash (opt-in: hero.json battle.actions.<kind>.cinematic.splash) --------------------------------
+// Owner 14/12/2026 ("làm thử kiểu tranh tướng to", "cả 2 đi", after the Phá Đảo Tam Giới clip he sent): before the
+// strike the field drops to near black, a painted ink stroke sweeps across, the hero's own art lands on it big with a
+// rim glow and a painted aura behind (fire fan or earth burst), embers or rocks fly past, then the art whips out just
+// before the hit so the ultimate itself plays out on the backdrop. Screen space, over the units, under the flash.
+// Unlike the cut-in there is no band and no text: the running name banner still lands on the release.
+//  splash {from,to,in,out,art:["vfx-splash"],aura:"fire"|"dust",dark,height,x,y,tilt,source}
+//   art    VFX clip baked by scripts/hero/build-ult-splash.py: 0 rim glow, 1-2 aura, 3 ink stroke (2x2 cells at the
+//          portrait's aspect); awaited before the cast with the hero's portrait.
+//   height art height as a share of the screen height (default .74); x,y: art centre as shares of W,H
+//   dark   how dark the field gets on the art's side (default .74; the far side keeps 40% of it)
+// Cost: about a dozen drawImage calls of cached images plus one gradient; no filter, no shadowBlur.
+function drawAuthoredUltSplash(ctx,info,sp,age,W,H,reduced){
+ const from=Number(sp.from)||0,to=Number(sp.to)||from+1200,tin=Math.max(1,Number(sp.in)||300),tout=Math.max(1,Number(sp.out)||220);
+ if(age<from||age>to)return;
+ const def=info.def,im=authoredUltImage(def&&def.portrait),key=(sp.art&&sp.art[0])||'vfx-splash',clip=def&&def.clips&&def.clips[key];
+ if(!authoredReady(im))return;
+ const a=age-from,len=to-from,pin=authoredUltEase(a/tin),pout=a>len-tout?authoredUltEase((a-(len-tout))/tout):0,vis=Math.min(1,pin*1.3)*(1-pout);
+ const k={ctx,def},hasArt=!!(clip&&authoredBackdropImg(def,key)),t=reduced?0:age;
+ const dark=Number.isFinite(Number(sp.dark))?Number(sp.dark):.74;
+ // 1. the field drops away, darkest behind the art
+ const gr=ctx.createLinearGradient(0,0,W,0);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(.55,'rgba(0,0,0,.75)');gr.addColorStop(1,'rgba(0,0,0,.4)');
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=dark*Math.min(1,pin*1.6)*(1-pout*.85);ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+ const ih=H*(Number(sp.height)||.74),iw=ih*im.naturalWidth/im.naturalHeight,cx0=W*(Number(sp.x)||.26),cy=H*(Number(sp.y)||.55);
+ const enter=reduced?1:authoredUltBack(a/(tin*1.2)),push=reduced?1:1+.05*(a/len),whip=reduced?0:pout*pout;
+ const cx=cx0+(1-enter)*-W*.6+(reduced?0:(a/len)*W*.02)-whip*W*.9;
+ const tilt=-(Number(sp.tilt)||6)*Math.PI/180;
+ // 2. ink stroke the art lands on: sweeps in from the left a little ahead of the art
+ if(hasArt){
+  const sweep=reduced?1:authoredUltEase(a/(tin*.8)),sw=W*1.05,sh=ih*.62;
+  ctx.save();ctx.translate(cx0+W*.12+(1-sweep)*-W*1.1-whip*W*.6,cy+ih*.14);ctx.rotate(tilt);
+  authoredBackdropCell(k,key,3,-sw/2,-sh/2,sw,sh,.95*vis,'source-over');ctx.restore();
+ }
+ // 3. painted aura behind the hero
+ const aw=iw*1.55*push,ah=ih*1.55*push,ax=cx-aw/2,ay=cy-ah*.62;
+ if(hasArt){
+  if(sp.aura==='dust'){
+   const g=1+(reduced?0:.08*authoredUltEase(a/700));
+   authoredBackdropCell(k,key,2,cx-aw*g/2,cy-ah*g*.58,aw*g,ah*g,vis*(.75+.25*Math.sin(t*.008)),'lighter');
+   authoredBackdropCell(k,key,1,cx-aw*g*.55,cy-ah*g*.5,aw*g*1.1,ah*g*.95,vis*.92,'source-over');
+  }else{
+   const f=.5+.5*Math.sin(t*.018),j=1+(reduced?0:.035*Math.sin(t*.031));
+   authoredBackdropCell(k,key,1,ax,ay-ah*(j-1),aw,ah*j,vis*(1-f*.6),'lighter');
+   authoredBackdropCell(k,key,2,ax+aw*.02,ay-ah*(j-1)*1.2,aw,ah*j,vis*(.4+f*.6),'lighter');
+  }
+ }
+ // 4. rim glow, then the art (two fading afterimages while it is still flying in)
+ const dw=iw*push,dh=ih*push,dx=cx-dw/2,dy=cy-dh*.55;
+ if(hasArt)authoredBackdropCell(k,key,0,dx-dw*.03,dy-dh*.03,dw*1.06,dh*1.06,vis*(.85+.15*Math.sin(t*.012)),'lighter');
+ ctx.globalCompositeOperation='source-over';
+ if(!reduced&&enter<1)for(let g=2;g>=1;g--){ctx.globalAlpha=vis*.22/g;ctx.drawImage(im,dx-W*.07*g*(1-enter),dy,dw,dh);}
+ if(!reduced&&whip>0){ctx.globalAlpha=vis*.3;ctx.drawImage(im,dx+W*.08*whip,dy,dw,dh);}
+ ctx.globalAlpha=vis;ctx.drawImage(im,dx,dy,dw,dh);
+ // 5. embers rising past the art (fire) or rocks and dust flying across the screen (dust), from the hero's backdrop
+ if(!reduced&&authoredBackdropImg(def,'vfx-bd-sprites')){
+  const L=Math.min(W,H),n=W<600?14:26;
+  for(let i=0;i<n;i++){
+   const R=q=>authoredBackdropRand(i+900,q);
+   if(sp.aura==='dust'){
+    const life=520+R(1)*420,p=((a+R(2)*life)%life)/life,x=-W*.1+p*W*1.25,y=H*(.12+R(3)*.8)+Math.sin(p*3+i)*L*.03-p*L*.08,s=L*(.03+R(4)*.07);
+    const near=R(5)<.3;authoredBackdropSprite(k,'vfx-bd-sprites',near?6+(i&1):i%6,x,y,s*(near?2.4:1),s*(near?1.6:1),t*.004*(R(6)-.5)+i,vis*(near?.5:.9)*Math.min(1,p*6)*Math.min(1,(1-p)*6),'source-over');
+   }else{
+    const life=700+R(1)*900,p=((a+R(2)*life)%life)/life,x=cx+(R(3)-.5)*iw*1.4+Math.sin(t*.004+i)*L*.02,y=cy+ih*.4-p*ih*1.3,s=L*(.012+R(4)*.03)*(1-p*.5);
+    authoredBackdropSprite(k,'vfx-bd-sprites',i&3,x,y,s*2.4,s*2.4,0,vis*Math.min(1,p*5)*Math.min(1,(1-p)*3),'lighter');
+   }
+  }
+ }
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+}
 function drawAuthoredUltStorm(ctx,info,st,imp,age,W,H,m,reduced){
  const from=Number(st.from)||0,to=Number(st.to)||from+2000;if(age<from||age>to)return;
  const a=age-from,len=to-from,vis=Math.min(1,a/220)*Math.min(1,(to-age)/360),L=Math.min(W,H);
@@ -1508,13 +1577,14 @@ function drawAuthoredUltOverlay(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions||!authoredActions.size)return;
  const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
  for(const info of authoredActions){
-  const cin=info.spec&&info.spec.cinematic;if(!cin||!(cin.cutin||cin.storm||cin.impact||cin.ashfire)||!info.start||info.battleId!==state.battleId)continue;
+  const cin=info.spec&&info.spec.cinematic;if(!cin||!(cin.cutin||cin.storm||cin.impact||cin.ashfire||cin.splash)||!info.start||info.battleId!==state.battleId)continue;
   if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   let m;try{m=ctx.getTransform();}catch(_){m={a:1,b:0,c:0,d:1,e:0,f:0};}
   const W=ctx.canvas.width,H=ctx.canvas.height,imp=cin.impact?{...cin.impact,at:info.spec.hits[Number(cin.impact.hit)||0]}:null;
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
   try{
+   if(cin.splash)drawAuthoredUltSplash(ctx,info,cin.splash,age,W,H,reduced);
    if(cin.ashfire)drawAuthoredUltAshfire(ctx,info,cin.ashfire,age,W,H,m,reduced);
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
@@ -2141,9 +2211,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[])].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.splash?.art||[])].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
-  if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
+  if(spec.cinematic?.cutin||spec.cinematic?.splash)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
   if(state.sound)await Promise.all((spec.sfx||[]).map(s=>window.HonVietSfx?.prepare?.(s.cue,{signal:info.abort.signal,timeoutMs:3000})));
   if(!current())return;
