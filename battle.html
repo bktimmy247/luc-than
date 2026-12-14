@@ -7111,7 +7111,7 @@ function drawAuthoredHero(ctx,u,time){
  // for every non-pounce hero (NYX guards that exact line).
  const pnActive=!!pn&&(pnSX!==1||pnSY!==1||pnX!==0||pnY!==0);
  // cinematic.feel victim knock-back (opt-in, set only by an attacker's feel block): offsets the whole draw.
- const kn=authoredFeel.knocks.size?authoredFeelKnock(u,time):null;
+ const kn=typeof authoredFeel!=='undefined'&&authoredFeel.knocks.size?authoredFeelKnock(u,time):null;
  if(kn){ctx.save();ctx.translate(kn.dx,kn.dy);}
  if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
  let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,{clipRight});
@@ -7512,7 +7512,7 @@ function authoredCinematicLevel(c,age){
 }
 function drawAuthoredCinematic(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions)return;
- if(authoredFeel.scorch.length)drawAuthoredFeelFloor(ctx,time);
+ if(typeof authoredFeel!=='undefined'&&authoredFeel.scorch.length)drawAuthoredFeelFloor(ctx,time);
  for(const info of authoredActions){
   const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
@@ -7529,7 +7529,7 @@ function drawAuthoredCinematic(ctx,time){
    if(list.length){cameraFocus={x:list.reduce((n,u)=>n+u.x,0)/list.length,y:list.reduce((n,u)=>n+u.y,0)/list.length-42};}
    cameraZoom=Math.max(cameraZoom,zl*(Number(cin.zoom.amount)||.08));
   }
-  if(cin.feel)drawAuthoredFeelUnder(ctx,info,cin.feel,age,time);
+  if(cin.feel&&typeof drawAuthoredFeelUnder==='function')drawAuthoredFeelUnder(ctx,info,cin.feel,age,time);
  }
 }
 // ---- full-screen ultimate overlay (opt-in: hero.json battle.actions.<kind>.cinematic.{cutin,storm,impact,slowmo}) ----
@@ -8043,7 +8043,7 @@ function authoredShieldShownAtIdleSlot(u){
 // keeping a second, drifting copy of the idle-slot decision.
 if(typeof window!=='undefined')window.authoredShieldShownAtIdleSlot=authoredShieldShownAtIdleSlot;
 function drawAuthoredHeroVfx(ctx,time){
- if(authoredActions.size||authoredFeel.shocks.length)drawAuthoredFeelRefract(ctx,time);
+ if(typeof authoredFeel!=='undefined'&&(authoredActions.size||authoredFeel.shocks.length))drawAuthoredFeelRefract(ctx,time);
  if(typeof drawAuthoredSweepBurns==='function')drawAuthoredSweepBurns(ctx,time);
  // Render the actual live shield layer, not a cast timer: absorption, expiry,
  // removal and death therefore remove the visual at the same time as protection.
@@ -8254,7 +8254,7 @@ function drawAuthoredHeroVfx(ctx,time){
    for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+(Number(spec.impact.startFrame)||0)*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scale||1));}
   }
  }
- if(authoredFeel.debris.length||authoredFeel.dust.length)drawAuthoredFeelFront(ctx,time);
+ if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }
 // QA probe (read-only): which authored action is in flight and at which step.
 window.__HV_AUTHORED_QA=()=>({battleId:state.battleId,locked:state.locked,currentId:state.currentId,warm:window.__HV_AUTHORED_WARM||null,
@@ -8450,7 +8450,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    // cinematic.impact: flash + big shake, created after the small jolt so its animation is the one on top.
    authoredUltImpact(info,hit);
    // cinematic.feel (opt-in): victim flash/knock-back, ground wave, floor debris and scorch on this hit.
-   authoredFeelImpact(info,hit);
+   if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,hit);
    // Pounce bite impact: cream flash CORE at the jaws + orange/gold claw arcs + gold embers, on the bite frame
    // (the hit marker), never on the dash start. Victim flinch + hit tint come from the existing damage reaction.
    if(pounceSpec&&info.targets[0]){const bt=getUnit(info.targets[0]);if(bt){const bp=authoredBiteTarget(bt,actor);authoredPounceBite(bp.x,bp.y,bp.forward);authoredPounceEmbers(bt.x,bt.y-authoredBodyHeight(bt)*0.5,8);}}
