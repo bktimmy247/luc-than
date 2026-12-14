@@ -136,6 +136,79 @@
             ],
             "seed": 1130
           }
+        },
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2700, impact on hit 0 (3100)",
+          "dim": {
+            "color": "#02060e",
+            "alpha": 0.4,
+            "from": 2100,
+            "full": 2700,
+            "to": 3800,
+            "out": 400
+          },
+          "zoom": {
+            "from": 3070,
+            "full": 3100,
+            "to": 3360,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 3100,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#d8f0ff",
+            "shake": 8,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 1800,
+              "to": 2700,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 1600,
+              "full": 2620,
+              "to": 3100,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.24,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "debris": {
+              "n": 8,
+              "size": 0.1,
+              "up": 1.1,
+              "spread": 0.8
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#7fd0ff"
+            }
+          }
         }
       }
     },

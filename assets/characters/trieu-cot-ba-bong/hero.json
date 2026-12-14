@@ -123,6 +123,77 @@
           "anchor": "body",
           "scale": 1.6,
           "shake": 7
+        },
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2010, impact on hit 0 (2410)",
+          "dim": {
+            "color": "#02060e",
+            "alpha": 0.4,
+            "from": 1410,
+            "full": 2010,
+            "to": 3110,
+            "out": 400
+          },
+          "zoom": {
+            "from": 2380,
+            "full": 2410,
+            "to": 2670,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 2410,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#d8f0ff",
+            "shake": 8,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 1110,
+              "to": 2010,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 910,
+              "full": 1930,
+              "to": 2410,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.18,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#7fd0ff"
+            },
+            "bloom": {
+              "alpha": 0.25,
+              "scale": 1.15
+            }
+          }
         }
       }
     },

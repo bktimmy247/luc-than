@@ -1226,9 +1226,10 @@ function authoredUltImpact(info,hit){
 var authoredFeel={knocks:new Map(),debris:[],dust:[],shocks:[],scorch:[],scratch:null};
 function authoredFeelReduced(){return typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;}
 function authoredFeelSm(t){t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);}
-function authoredFeelImpact(info,hit){
+// onlyId: paths that land one target at a time (area.sweep, ultimate.solar) call this once per target.
+function authoredFeelImpact(info,hit,onlyId){
  const f=info&&info.spec&&info.spec.cinematic&&info.spec.cinematic.feel;if(!f||hit!==(Number(f.hit)||0))return;
- const now=performance.now(),actor=info.actor,victims=(info.targets||[]).map(getUnit).filter(Boolean);
+ const now=performance.now(),actor=info.actor,victims=(onlyId!=null?[onlyId]:(info.targets||[])).map(getUnit).filter(Boolean);
  info.feelHitAt=now;
  for(const t of victims){
   const h=authoredBodyHeight(t),dir=(t.x>=actor.x?1:-1),v=f.victim;
@@ -1945,6 +1946,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'sweep-hit',target:hT.id,at:performance.now()});
     e.resolveAuthoredImpact(actor.id,cast.castId,hT.id,0);
+    if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,hT.id); // cinematic.feel, per target as the bird passes
      authoredSweepBurns.push({id:hT.id,def,at:performance.now(),speed:info.clock?.rate||info.speed||1,seed:info.sweep.hits.indexOf(hT),battleId});
     updateTeamCounters();splusStateView();
    }
@@ -2339,7 +2341,7 @@ async function authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId){
   const cv=!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
   if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:'translate(2px,-1px)'},{transform:'translate(-1px,1px)'},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
   if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind:info.kind,marker:'solar-shaft',target:p.id,hit:p.hit,at:performance.now()});
-  if(p.hit){e.resolveAuthoredImpact(actor.id,cast.castId,p.id,0);updateTeamCounters();splusStateView();}
+  if(p.hit){e.resolveAuthoredImpact(actor.id,cast.castId,p.id,0);if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,p.id);updateTeamCounters();splusStateView();}
  }
  // a cast target that is not among the drawn shafts (should not happen) still takes its hit on the last shaft
  for(const id of info.targets)if(!info.solar.some(p=>p.id===id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,0);updateTeamCounters();splusStateView();}
