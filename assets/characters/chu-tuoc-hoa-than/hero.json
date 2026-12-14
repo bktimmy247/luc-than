@@ -131,6 +131,19 @@
             "summonMs": 400,
             "staggerMs": 60
           }
+        },
+        "cinematic": {
+          "ashfire": {
+            "count": 70,
+            "ash": 40,
+            "fuse": 260,
+            "life": 800,
+            "color": "#ff8a2a",
+            "core": "#fff1c2",
+            "deep": "#c0280c",
+            "ashColor": "#241a15",
+            "halo": 0.12
+          }
         }
       }
     },
