@@ -177,6 +177,7 @@ ffmpeg -i truoc.mp4 -i sau.mp4 -filter_complex "[0:v][1:v]hstack=inputs=2" -c:v 
 - Không làm chủ thể hiệu ứng bằng vòng tròn, gradient, tia thẳng vẽ bằng code, hay chấm sáng kiểu đèn LED.
 - Không thay VFX vẽ tay đang đẹp bằng thứ vẽ bằng code.
 - Không phủ tranh chân dung tướng to lên màn hình khi ulti. Chủ dự án 14/12/2026 đã thử bản tranh to cho Chúc Long Hỏa Đồng và Thạch Thai Mẫu rồi bỏ: "như thế diễn hoạt tướng sẽ ko thấy ... ko cần tranh mà là nhân vật diễn hoạt luôn trên nền background đó thôi miễn nền đẹp hoành tráng". Muốn hoành tráng hơn thì làm nền, để tướng diễn hoạt trên đó.
+- Không để hiệu ứng ulti chạm mép khung ảnh thành đường cắt thẳng (chủ dự án 14/12/2026: "bị ulti chạm mép frame nên nhìn ko tự nhiên"). Clip đã tách nền mà còn chạm mép ô atlas hoặc khoét góc Gemini thì chạy `python3 scripts/hero/feather-vfx-edges.py <slug>` để mép và góc mờ dần.
 - Không sửa tay `battle.html` hoặc `dist/`.
 - Không thêm WebGL/3D, không cài thư viện mới khi chủ dự án chưa đồng ý.
 - Không dùng tín dụng ElevenLabs khi chưa có đồng ý.
