@@ -77,18 +77,6 @@ Ghi nguồn trong khối: thêm `"source": "huong-1 <ngày> <ghi chú>"` để a
 
 Test: `tests/ult-backdrop.test.mjs` kiểm hash, kích thước, phép tính lưới và ngân sách của atlas, rồi chạy mọi chủ đề qua cả cửa sổ trên canvas ghi lệnh (không NaN, nguồn ảnh nằm trong atlas, alpha và chế độ hoà trộn hợp lệ, save/restore cân, số lệnh vẽ có giới hạn, không vẽ khi skip hay khi ảnh chưa tải).
 
-**Tranh tướng to `cinematic.splash`** (chủ dự án 14/12/2026, "làm thử kiểu tranh tướng to", "cả 2 đi", theo clip quảng cáo Phá Đảo Tam Giới anh gửi): ngay trước đòn, sân tối hẳn, một vệt mực vẽ tay quét ngang, tranh chân dung của chính tướng lao vào thật to với viền sáng và quầng vẽ sẵn phía sau (quạt lửa hoặc bụi đá nổ tung), tàn lửa hoặc đá bay qua, rồi tranh vụt ra trước hit đầu để chiêu diễn tiếp trên nền ulti. Vẽ trong không gian màn hình, trên các tướng, dưới chớp sáng. Khác cut-in: không có dải màu, không có chữ; băng tên chạy vẫn hiện lúc tung chiêu. Hiện có ở Chúc Long Hỏa Đồng (`aura:"fire"`) và Thạch Thai Mẫu (`aura:"dust"`).
-
-| Trường | Ý nghĩa |
-|---|---|
-| `from`, `to`, `in`, `out` | Cửa sổ (ms theo đồng hồ hành động), thời gian vào và vụt ra. `to` phải trước hit đầu tiên sau `from`. |
-| `art` | `["vfx-splash"]`: atlas 2×2 ô theo tỉ lệ tranh chân dung: 0 viền sáng (lấy từ alpha của tranh), 1–2 quầng, 3 vệt mực. |
-| `aura` | `fire` (hai ô lửa chồng nhau nhấp nháy, tàn lửa bay lên) hoặc `dust` (bụi đá lit và tia vàng, đá bay ngang). |
-| `dark` | Độ tối của sân phía tranh (mặc định .74; phía xa giữ 40%). |
-| `height`, `x`, `y` | Chiều cao tranh theo tỉ lệ màn hình (mặc định .74) và tâm tranh theo W, H. |
-
-Ảnh: `python3 scripts/hero/build-ult-splash.py` vẽ lại cả hai atlas (numpy + PIL, seed cố định), xoá ảnh cũ, ghi `vfx-splash-<sha8>.webp`, dòng provenance và `splash.art`; `--preview DIR` xuất ảnh để xem. Mỗi atlas 1024×804, khoảng 3,1 MiB giải nén. Tranh chân dung hiện chỉ 569×446 nên phóng to sẽ hơi mềm; có tranh lớn hơn thì chỉ cần thay `portrait` của tướng và chạy lại script. Tranh chưa tải xong thì không vẽ gì; tranh và atlas được chờ trước khi tung chiêu và làm nóng lúc vào trận. Test: `tests/ult-splash.test.mjs`.
-
 ## 5. Các bước làm một ulti
 
 1. **Chia pha** trên giấy: gồng → release → impact (hit chính) → dư âm. Ghi ms của từng pha từ `release`, `hits[]`, `recovery`.
@@ -188,6 +176,7 @@ ffmpeg -i truoc.mp4 -i sau.mp4 -filter_complex "[0:v][1:v]hstack=inputs=2" -c:v 
 **Không nên**
 - Không làm chủ thể hiệu ứng bằng vòng tròn, gradient, tia thẳng vẽ bằng code, hay chấm sáng kiểu đèn LED.
 - Không thay VFX vẽ tay đang đẹp bằng thứ vẽ bằng code.
+- Không phủ tranh chân dung tướng to lên màn hình khi ulti. Chủ dự án 14/12/2026 đã thử bản tranh to cho Chúc Long Hỏa Đồng và Thạch Thai Mẫu rồi bỏ: "như thế diễn hoạt tướng sẽ ko thấy ... ko cần tranh mà là nhân vật diễn hoạt luôn trên nền background đó thôi miễn nền đẹp hoành tráng". Muốn hoành tráng hơn thì làm nền, để tướng diễn hoạt trên đó.
 - Không sửa tay `battle.html` hoặc `dist/`.
 - Không thêm WebGL/3D, không cài thư viện mới khi chủ dự án chưa đồng ý.
 - Không dùng tín dụng ElevenLabs khi chưa có đồng ý.

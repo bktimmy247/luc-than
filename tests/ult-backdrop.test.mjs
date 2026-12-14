@@ -118,7 +118,7 @@ test('skipping, an unknown theme or art not loaded yet draws no picture',()=>{
 
 test('the cast waits for the backdrop art and the battle warms it',()=>{
  assert.ok(runtime.includes('...(spec.cinematic?.backdrop?.art||[])'));
- assert.ok(runtime.includes('for(const key of [...(c?.backdrop?.art||[]),...(c?.splash?.art||[])])if(d.clips[key])authoredPage(d,key,0);'));
+ assert.match(runtime,/for\(const key of d\.battle\?\.actions\?\.ultimate\?\.cinematic\?\.backdrop\?\.art\|\|\[\]\)if\(d\.clips\[key\]\)authoredPage\(d,key,0\);/);
  const sec=runtime.slice(runtime.indexOf('// ---- ultimate backdrop (opt-in'),runtime.indexOf('// ---- full-screen ultimate overlay (opt-in')).replace(/\/\/[^\n]*/g,'');
  assert.doesNotMatch(sec,/\.filter\s*=|shadowBlur|getImageData|putImageData/);
 });
