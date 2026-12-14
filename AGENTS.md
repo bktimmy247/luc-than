@@ -1,3 +1,7 @@
+## VFX ulti — 5 tiêu chuẩn của chủ dự án (Bắt buộc từ 14/12/2026)
+
+Khi làm hoặc sửa **ultimate** của bất kỳ tướng nào (animation, VFX, camera, SFX), đọc và làm theo **`docs/ULTI-VFX-GUIDE.md`**: 5 tiêu chuẩn bản 2D, bộ công cụ `cinematic` và lớp `cinematic.feel`, các bước, checklist cho mỗi ulti, việc nên và không nên, cách quay video trước và sau. Giữ 2D canvas (không WebGL/3D), học VFX đang có và xây thêm lên, giữ nguyên khối chủ dự án đã tinh chỉnh, mở PR nháp và chờ chủ dự án duyệt.
+
 ## Quy chuẩn tích hợp tướng mới (Bắt buộc từ 19/10/2026)
 
 Khi nhận yêu cầu tích hợp tướng mới vào An Bá Đạo (hoặc "thêm tướng mới", "tích hợp tướng", "làm tướng mới"), agent bắt buộc đọc và làm theo **`docs/HERO-INTEGRATION-STANDARD.md`**.
