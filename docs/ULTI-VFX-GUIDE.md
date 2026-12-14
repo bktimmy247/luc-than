@@ -62,6 +62,21 @@ Kích thước (`knock`, `lift`, `radius`, `size`…) tính theo chiều cao th�
 
 Ghi nguồn trong khối: thêm `"source": "huong-1 <ngày> <ghi chú>"` để agent sau biết khối nào là mới.
 
+**Nền ulti `cinematic.backdrop`** (chủ dự án 14/12/2026, "Làm cả 6 đi", rồi "học Kim ô ... làm cho thật"): một cảnh sau lưng các tướng, cho những ulti mà cả bầu trời hay cả sân đổi theo chiêu. Làm **đúng cách nền ulti Kim Ô**: mọi pixel cố định được vẽ sẵn ngoài game (nhiễu fbm có chiếu sáng cho khói/mây, tia sáng god-ray, vết nứt, caustic, tán lá, sprite vẽ tay) rồi xuất thành atlas có hash trong gói VFX của tướng (clip `vfx-bd-*`). Lúc chạy chỉ: chỉnh màu cả sân bằng một lớp `multiply` (sân giữ nguyên vân đá), rồi di chuyển, mờ dần, chồng các lớp ảnh: khói trôi (`source-over`), ánh sáng và vết nứt phát sáng (`lighter`), vài chục sprite. **Không vẽ chủ thể bằng hình code** (vòng tròn, gradient, đa giác): bản đầu làm vậy và trông như đồ chơi trẻ con. Vẽ trong không gian thế giới ngay sau `dim`, trước mọi tướng, nên tướng và VFX vẫn sáng ở trên. Không `ctx.filter`, không `shadowBlur`, không vòng lặp từng pixel. `REDUCED_MOTION` đứng yên khói và hạt; khi bỏ qua (skip) thì nền tắt như cut-in; ảnh chưa tải xong thì không vẽ gì (ảnh được chờ trước khi tung chiêu và làm nóng lúc vào trận).
+
+| Trường | Tác dụng |
+|---|---|
+| `theme` | `rockfall` (Thạch Thai), `lantern-night` (Đăng Lung), `eyes` (Bách Nhãn), `firesky` (Chúc Long), `abyss` (Hải Nhãn), `spring` (Thanh Đế). Thêm chủ đề mới: một hàm trong `scripts/hero/ult_backdrops/themes.py` (vẽ ảnh) và một hàm trong `AUTHORED_BACKDROPS` ở `src/runtime/authored-hero.js` (dựng lớp). |
+| `from, full, to, out` | Như `dim`: hiện dần, giữ, tắt dần. Đặt `from` bằng `dim.from` và `to + out` không vượt cuối ulti. |
+| `alpha` | Độ đậm khói/mây/tán lá khi đầy (mặc định 0.9). |
+| `ground` | Độ đậm các lớp mặt sân (vết nứt, caustic, vệt sáng; mặc định 1). Giảm nếu sân bị chìm. |
+| `art` | Các clip ảnh cảnh cần (`vfx-bd-cloud`, `-light`, `-ground`, `-sprites`, `-extra`). Script build tự ghi. |
+| `source` | Ghi nguồn, như các khối khác. |
+
+Ảnh: `python3 scripts/hero/build-ult-backdrops.py` (numpy + PIL, seed cố định, khoảng 1 phút) vẽ lại cả 6 cảnh, xoá ảnh `vfx-bd-*` cũ, ghi `name-<sha8>.webp`, dòng provenance và `backdrop.art`; `--preview DIR` xuất ảnh ghép để xem. Sau đó chạy `node scripts/hero/resync-authored-runtime.mjs`. Ngân sách: mỗi trang ≤ 12 MiB giải nén, cả cảnh của một tướng ≤ 10 MiB (hiện 5,2 đến 8,8 MiB; Kim Ô dùng khoảng 43 MiB).
+
+Test: `tests/ult-backdrop.test.mjs` kiểm hash, kích thước, phép tính lưới và ngân sách của atlas, rồi chạy mọi chủ đề qua cả cửa sổ trên canvas ghi lệnh (không NaN, nguồn ảnh nằm trong atlas, alpha và chế độ hoà trộn hợp lệ, save/restore cân, số lệnh vẽ có giới hạn, không vẽ khi skip hay khi ảnh chưa tải).
+
 ## 5. Các bước làm một ulti
 
 1. **Chia pha** trên giấy: gồng → release → impact (hit chính) → dư âm. Ghi ms của từng pha từ `release`, `hits[]`, `recovery`.
@@ -161,6 +176,8 @@ ffmpeg -i truoc.mp4 -i sau.mp4 -filter_complex "[0:v][1:v]hstack=inputs=2" -c:v 
 **Không nên**
 - Không làm chủ thể hiệu ứng bằng vòng tròn, gradient, tia thẳng vẽ bằng code, hay chấm sáng kiểu đèn LED.
 - Không thay VFX vẽ tay đang đẹp bằng thứ vẽ bằng code.
+- Không phủ tranh chân dung tướng to lên màn hình khi ulti. Chủ dự án 14/12/2026 đã thử bản tranh to cho Chúc Long Hỏa Đồng và Thạch Thai Mẫu rồi bỏ: "như thế diễn hoạt tướng sẽ ko thấy ... ko cần tranh mà là nhân vật diễn hoạt luôn trên nền background đó thôi miễn nền đẹp hoành tráng". Muốn hoành tráng hơn thì làm nền, để tướng diễn hoạt trên đó.
+- Không để hiệu ứng ulti chạm mép khung ảnh thành đường cắt thẳng (chủ dự án 14/12/2026: "bị ulti chạm mép frame nên nhìn ko tự nhiên"). Cũng không làm mờ hay cắt bớt mép: cả bản mờ 34/70 px lẫn bản mềm mép 8/16 px đều bị bỏ ("đừng làm mờ và cắt đi như thế"). Chỗ thiếu thì bổ sung thêm hiệu ứng, lấy phần đối xứng bên kia của chính khung đó ("mirro phía bên đối diện của vfx đó để nó cảm giác đầy đặn"): chạy `python3 scripts/hero/fill-vfx-edges.py <slug>...` trên atlas vừa tách nền (tự tìm trục đối xứng của hiệu ứng, `--axis` để chỉ định tay, `--dry` để xem trước). Script lấp góc Gemini bị khoét bằng phần lật đối xứng ở những khung có hiệu ứng chạm góc đó, và nới ô sang trái/phải (tối đa 96 px) ở những hàng còn chạm mép để hiệu ứng kết thúc tự nhiên như phía bên kia; pivot dịch theo phần nới bên trái nên clip không xê dịch, không nhỏ đi. Xem kết quả từng tướng trước khi giữ: hiệu ứng lệch một phía (quái thú, mũi tên, quả cầu bay) bị lật sẽ sinh bản sao, nên để nguyên (14/12/2026 để nguyên chuc-long-hoa-dong, dang-phat-yeu-co, hau-tho-dia-mau, kho-lau-cham-nu, toan-ban-thuong-nhan, trung-co-dong-tu). Mép trên/dưới chưa lấp được vì phải tăng chiều cao ô, làm đổi cỡ vẽ của clip.
 - Không sửa tay `battle.html` hoặc `dist/`.
 - Không thêm WebGL/3D, không cài thư viện mới khi chủ dự án chưa đồng ý.
 - Không dùng tín dụng ElevenLabs khi chưa có đồng ý.

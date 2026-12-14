@@ -95,6 +95,8 @@ function warmAuthoredBattle(){
  for(const d of defs)authoredPage(d,'idle',0);
  // preload the solar noise atlas at battle start so its one-off decode/typed-array build never lands on a visible beat
  for(const d of defs){const so=d.battle?.actions?.ultimate?.solar;if(so)authoredSolarNoiseData(d,so.noise||'vfx-solar-noise');}
+ // ultimate backdrop atlases (cinematic.backdrop.art): decode at battle start, not on the cast
+ for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
@@ -1352,6 +1354,7 @@ function drawAuthoredCinematic(ctx,time){
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
   if(cin.cutin&&cin.cutin.layer==='behind'&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){
    ctx.save();ctx.setTransform(1,0,0,1,0,0);
@@ -1365,6 +1368,169 @@ function drawAuthoredCinematic(ctx,time){
   }
   if(cin.feel&&typeof drawAuthoredFeelUnder==='function')drawAuthoredFeelUnder(ctx,info,cin.feel,age,time);
  }
+}
+// ---- ultimate backdrop (opt-in: hero.json battle.actions.ultimate.cinematic.backdrop) ----------------------------
+// Owner 14/12/2026 ("ulti nào nên có background để hoành tráng hơn", "Làm cả 6 đi", then "học Kim Ô ... làm cho thật"):
+// the same recipe as the Kim Ô solar ultimate. Every scene-fixed pixel is painted offline by our own renderer
+// (scripts/hero/build-ult-backdrops.py: lit fbm smoke, god rays, ground fissures, caustics, canopy, sprites) and
+// shipped as hashed atlases in the hero's VFX pack (clips vfx-bd-*). At run time the arena is colour-graded with one
+// multiply pass (the floor keeps its own texture), then the baked layers are moved, faded and crossed: drifting smoke,
+// additive light, ground light, and a few dozen painted sprites. World space, drawn right after cinematic.dim and
+// before any unit, so heroes and the ulti VFX stay on top. No ctx.filter, no shadowBlur, no per-pixel loops.
+// Reduced motion freezes drift and particles; skipping hides the layer like the cut-in.
+//  backdrop {theme, from, full, to, out, alpha, ground, art[], source}
+//   theme  rockfall | lantern-night | eyes | firesky | abyss | spring
+//   ramp   from -> full fade in, hold to `to`, fade out over `out` (same as dim)
+//   alpha  smoke/canopy opacity (default .9); ground: floor layer opacity (default 1)
+//   art    VFX clip keys the scene needs (awaited before the cast and warmed at battle start)
+const AUTHORED_BACKDROP_ART=['vfx-bd-cloud','vfx-bd-light','vfx-bd-ground','vfx-bd-sprites','vfx-bd-extra'];
+function authoredBackdropRand(i,s){const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v);}
+function authoredBackdropSm(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t);}
+function authoredBackdropImg(def,key){const c=def&&def.clips&&def.clips[key];if(!c)return null;const im=authoredPage(def,key,0);return authoredReady(im)?im:null;}
+// one cell of a backdrop clip into a world rect
+function authoredBackdropCell(k,key,i,x,y,w,h,alpha,blend){
+ if(!(alpha>0.003))return;const c=k.def.clips[key],im=authoredBackdropImg(k.def,key);if(!im)return;
+ const p=c.pages[0],cols=p.cols||1,sx=(i%cols)*c.cellW,sy=Math.floor(i/cols)*c.cellH,ctx=k.ctx;
+ ctx.globalAlpha=Math.min(1,alpha);ctx.globalCompositeOperation=blend||'source-over';ctx.drawImage(im,sx,sy,c.cellW,c.cellH,x,y,w,h);
+}
+// a sprite cell centred at x,y with rotation and per-axis scale
+function authoredBackdropSprite(k,key,i,x,y,w,h,rot,alpha,blend){
+ if(!(alpha>0.003))return;const ctx=k.ctx;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);
+ authoredBackdropCell(k,key,i,-w/2,-h/2,w,h,alpha,blend);ctx.restore();
+}
+function authoredBackdropGrade(k,rgb,amt){
+ if(!(amt>0.003))return;const ctx=k.ctx;ctx.globalCompositeOperation='multiply';ctx.globalAlpha=Math.min(1,amt);
+ ctx.fillStyle='rgb('+rgb.map(v=>Math.round(v*255)).join(',')+')';ctx.fillRect(-200,-200,k.W+400,k.H+400);
+}
+// two drifting smoke/canopy cells over the whole frame (slightly oversized so the drift never shows an edge)
+function authoredBackdropSmoke(k,a0,a1,speed){
+ const {W,H,t}=k,m=90,d0=Math.sin(t*speed*.00021)*m*.8,d1=Math.cos(t*speed*.00017+1)*m*.8;
+ authoredBackdropCell(k,'vfx-bd-cloud',1,-m+d1,-m*.6,W+2*m,H+1.2*m,a1*k.a,'source-over');
+ authoredBackdropCell(k,'vfx-bd-cloud',0,-m+d0,-m*.6-Math.sin(t*.0003)*10,W+2*m,H+1.2*m,a0*k.a,'source-over');
+}
+function authoredBackdropLight(k,a){authoredBackdropCell(k,'vfx-bd-light',0,0,0,k.W,k.H,a,'lighter');}
+// ground cells are baked around world (1150,560); move them under the real foes
+function authoredBackdropGround(k,i,a,blend){const dx=k.fx-1150,dy=k.fy+40-560;authoredBackdropCell(k,'vfx-bd-ground',i,dx,dy,k.W,k.H,a,blend);}
+const AUTHORED_BACKDROPS={
+ rockfall(k){ // Thạch Thai Mẫu: dust storm, boulders crash onto the foes, the ground splits and glows
+  const {ctx,t,lv,hit,age,fx,fy}=k,after=age-hit;
+  authoredBackdropGrade(k,[.5,.38,.3],lv);
+  if(after>0){const r=authoredBackdropSm(after/380);
+   ctx.save();ctx.beginPath();ctx.ellipse(fx,fy+40,40+r*640,(40+r*640)*.42,0,0,Math.PI*2);ctx.clip();
+   authoredBackdropGround(k,0,lv*k.g,'source-over');
+   const glow=Math.min(1,after/120)*(.62+.38*Math.exp(-after/900))*(.9+.1*Math.sin(t*.03));
+   authoredBackdropGround(k,1,lv*glow,'lighter');ctx.restore();}
+  authoredBackdropLight(k,lv*(.88+.12*Math.sin(t*.004)));
+  // boulders falling out of the storm, staggered around the hit, each landing in a puff of dust
+  for(let i=0;i<9;i++){const R=n=>authoredBackdropRand(i,n),land=hit-560+i*70,f=(age-(land-620))/620;if(f<0)continue;
+   const tx=fx+(R(1)-.5)*620,ty=fy+(R(2)-.5)*300,sz=70+R(3)*80,cell=i%6;
+   if(f<1){const y=ty-(1-f*f)*900,x=tx-(1-f)*160*(R(4)-.3);
+    for(let g=3;g>=1;g--)authoredBackdropSprite(k,'vfx-bd-sprites',cell,x+g*12*(R(4)-.3),y-g*34*f,sz,sz,R(5)*6+f*2,lv*.18/g,'source-over');
+    authoredBackdropSprite(k,'vfx-bd-sprites',cell,x,y,sz,sz,R(5)*6+f*2,lv,'source-over');}
+   else{const g=age-land,fade=1-authoredBackdropSm((g-900)/600);
+    authoredBackdropSprite(k,'vfx-bd-sprites',cell,tx,ty,sz*.8,sz*.8,R(5)*6+2,lv*fade*.9,'source-over');
+    const pf=authoredBackdropSm(g/700);authoredBackdropSprite(k,'vfx-bd-sprites',6+(i&1),tx+pf*30*(R(6)-.5),ty-20-pf*40,sz*(1.2+pf*2.4),sz*(.8+pf*1.4),R(7)*3,lv*(1-pf)*.85,'source-over');}}
+  authoredBackdropSmoke(k,.95,.5,1);
+  for(let i=0;i<14;i++){const R=n=>authoredBackdropRand(i+40,n),x=(R(1)*1700+t*(.02+R(2)*.04))%1700-50,y=60+R(3)*360+Math.sin(t*.001+i)*20,s=26+R(4)*40;
+   authoredBackdropSprite(k,'vfx-bd-sprites',6+(i&1),x,y,s,s*.7,R(5)*3,lv*.35,'source-over');}
+ },
+ 'lantern-night'(k){ // Đăng Lung Ngư Nữ: moonlit night, hundreds of lanterns rise, the wet stones mirror them
+  const {ctx,t,lv,age,full}=k,rise=authoredBackdropSm((age-full+400)/900);
+  authoredBackdropGrade(k,[.3,.38,.62],lv);
+  authoredBackdropGround(k,0,lv*k.g,'source-over');authoredBackdropCell(k,'vfx-bd-ground',1,0,0,k.W,k.H,lv*rise*k.g,'lighter');
+  authoredBackdropLight(k,lv);
+  authoredBackdropSprite(k,'vfx-bd-extra',0,1290,150-40*lv,300,300,0,lv,'lighter');
+  const lantern=(i,front)=>{const R=n=>authoredBackdropRand(i,n),z=.45+R(1)*.55;if((z>.75)!==front)return;
+   const life=5200+R(2)*2400,p=((age-k.from+R(3)*life)%life)/life,y=900-p*1150,x=R(4)*1700-50+Math.sin(t*.0009+i)*26*z+p*60*(R(5)-.5);
+   const s=(34+R(6)*30)*z,a=lv*Math.min(1,p*6)*Math.min(1,(1-p)*5)*(.75+.25*Math.sin(t*.012+i*3)),cell=i&1;
+   authoredBackdropSprite(k,'vfx-bd-sprites',2,x,y,s*3.4,s*3.4,0,a*.75,'lighter');
+   authoredBackdropSprite(k,'vfx-bd-sprites',cell,x,y,s,s,Math.sin(t*.0015+i)*.08,a,'source-over');
+   if(y>320)authoredBackdropSprite(k,'vfx-bd-sprites',2,x,Math.min(860,2*320+(y-320)*.25+260),s*1.2,s*3,0,a*.28,'lighter');};
+  for(let i=0;i<30;i++)lantern(i,false);
+  authoredBackdropSmoke(k,.9,.55,.7);
+  for(let i=0;i<30;i++)lantern(i,true);
+  for(let i=0;i<16;i++){const R=n=>authoredBackdropRand(i+90,n),tw=.5+.5*Math.sin(t*(.004+R(1)*.006)+i*2);
+   authoredBackdropSprite(k,'vfx-bd-sprites',3,R(2)*1600,R(3)*240,30,30,0,lv*tw*.8,'lighter');}
+ },
+ eyes(k){ // Bách Nhãn Đồng Nhân: a miasma closes in, a hundred eyes open in it and stare at the foes
+  const {ctx,t,lv,age,full,hit,fx,fy}=k,flash=Math.exp(-Math.max(0,age-hit)/260)*(age>=hit?1:0);
+  authoredBackdropGrade(k,[.36,.28,.42],lv);
+  const img=authoredBackdropImg(k.def,'vfx-bd-ground');
+  if(img){ctx.save();ctx.translate(fx,fy+30);ctx.scale(1,.42);ctx.rotate(t*.00018);
+   authoredBackdropCell(k,'vfx-bd-ground',0,-470,-470,940,940,lv*k.g*(.55+.25*Math.sin(t*.003)+.5*flash),'lighter');ctx.restore();}
+  authoredBackdropLight(k,lv*(.85+.6*flash));
+  authoredBackdropSmoke(k,.97,.6,.6);
+  const eye=(x,y,w,i,delay)=>{const o=authoredBackdropSm((age-full+500-delay)/320),blink=Math.max(0,Math.sin(t*.0011+i*1.7)-.985)*60;
+   const open=Math.max(0,o-Math.min(1,blink)),f=Math.min(3,Math.round(open*3)),gaze=x<fx-120?2:x>fx+120?0:1;
+   authoredBackdropSprite(k,'vfx-bd-sprites',gaze*4+f,x,y,w,w*.5,0,lv*Math.min(1,o*3),'source-over');};
+  for(let i=0;i<20;i++){const R=n=>authoredBackdropRand(i+7,n),side=i%3,
+   x=side===0?40+R(1)*240:side===1?1330+R(1)*240:160+R(1)*1280,y=side===2?20+R(2)*150:120+R(2)*560;
+   eye(x,y,70+R(3)*90,i,i*45);}
+  const o=authoredBackdropSm((age-full+300)/450),fr=Math.min(3,Math.floor(o*3.999));
+  authoredBackdropSprite(k,'vfx-bd-extra',fr,fx,110,560*(1+.04*flash),280*(1+.04*flash),0,lv*Math.min(1,o*4),'source-over');
+ },
+ firesky(k){ // Chúc Long Hoả Đồng: a dusk sky catches fire at the hit, smoke underlit, embers and flames
+  const {ctx,t,lv,age,hit,fx,fy}=k,f=authoredBackdropSm((age-(hit-260))/320),flare=f*Math.exp(-Math.max(0,age-hit)/500);
+  const g0=[.34,.24,.34],g1=[.62,.3,.2];authoredBackdropGrade(k,g0.map((v,i)=>v+(g1[i]-v)*f),lv);
+  authoredBackdropGround(k,0,lv*f*k.g,'source-over');authoredBackdropGround(k,1,lv*f*(.75+.25*Math.sin(t*.02))*k.g,'lighter');
+  authoredBackdropLight(k,lv*(.22+.78*f+.5*flare));
+  for(let i=0;i<12;i++){const R=n=>authoredBackdropRand(i+60,n),edge=i%3,
+   x=edge===0?R(1)*220:edge===1?1380+R(1)*220:R(1)*1600,y=edge===2?880:420+R(2)*460,s=(.7+R(3)*.8)*f;
+   const fl=Math.floor(t*.012+i)%3,j=1+.12*Math.sin(t*.03+i*5);
+   authoredBackdropSprite(k,'vfx-bd-extra',fl,x,y-80*s*j,96*s*1.6,160*s*1.6*j,Math.sin(t*.004+i)*.08,lv*.85,'lighter');}
+  authoredBackdropSmoke(k,.97,.6,1.2);
+  for(let i=0;i<46;i++){const R=n=>authoredBackdropRand(i+120,n),life=1600+R(1)*1800,p=((age+R(2)*life)%life)/life;
+   const x0=R(3)<.5?fx+(R(4)-.5)*700:R(4)*1600,x=x0+Math.sin(t*.003+i)*30+p*80*(R(5)-.5),y=(R(6)<.5?fy+80:900)-p*(500+R(7)*400);
+   const s=(8+R(8)*16)*(1-p*.6);authoredBackdropSprite(k,'vfx-bd-sprites',i&3,x,y,s*2.6,s*2.6,0,lv*f*Math.min(1,(1-p)*3)*(.6+.4*Math.sin(t*.02+i)),'lighter');}
+ },
+ abyss(k){ // Hải Nhãn Đồng Tử: the field sinks under the sea: light shafts, caustics on the floor, jellyfish, bubbles
+  const {ctx,t,lv,age,fx,fy}=k;
+  authoredBackdropGrade(k,[.2,.42,.56],lv);
+  // caustics on the floor in perspective; three bands so the far edge fades in instead of cutting off
+  if(authoredBackdropImg(k.def,'vfx-bd-ground'))for(const [b0,b1,ba] of [[190,240,.25],[240,290,.6],[290,k.H+60,1]]){
+   ctx.save();ctx.beginPath();ctx.rect(-200,b0,k.W+400,b1-b0);ctx.clip();ctx.translate(0,300);ctx.scale(1,.45);
+   const T=440,ly0=(b0-300)/.45,ly1=(b1-300)/.45;
+   for(const [ox,oy,a] of [[t*.018,t*.011,.42],[-t*.013+170,t*.016+90,.32]]){const x0=(ox%T)-T,y0=(oy%T)-T;
+    for(let y=y0;y<ly1;y+=T)if(y+T>ly0)for(let x=x0;x<k.W+T;x+=T)authoredBackdropCell(k,'vfx-bd-ground',0,x,y,T,T,lv*a*ba*k.g,'lighter');}
+   ctx.restore();}
+  authoredBackdropLight(k,lv*(.7+.15*Math.sin(t*.0023)));
+  ctx.save();ctx.translate(Math.sin(t*.0011)*14,0);authoredBackdropLight(k,lv*(.25+.15*Math.sin(t*.0031+1)));ctx.restore();
+  authoredBackdropSmoke(k,.92,.55,.5);
+  for(let i=0;i<4;i++){const R=n=>authoredBackdropRand(i+200,n),x=200+R(1)*1200+Math.sin(t*.0004+i)*60,y=70+R(2)*130-((t*.012*(.5+R(3)))%80),
+   pulse=1+.12*Math.sin(t*.004+i*2),s=90+R(4)*70;authoredBackdropSprite(k,'vfx-bd-extra',i&1,x,y,s,s*pulse,Math.sin(t*.001+i)*.1,lv*.85,'lighter');}
+  for(let i=0;i<34;i++){const R=n=>authoredBackdropRand(i+240,n),life=2600+R(1)*2600,p=((age+R(2)*life)%life)/life,
+   x=(R(3)<.6?fx+(R(4)-.5)*700:R(4)*1600)+Math.sin(t*.004+i*3)*10,y=880-p*900,s=8+R(5)*20;
+   authoredBackdropSprite(k,'vfx-bd-sprites',i%4===3?3:0,x,y,s,s,0,lv*Math.min(1,p*5)*Math.min(1,(1-p)*4),'lighter');}
+  for(let i=0;i<40;i++){const R=n=>authoredBackdropRand(i+300,n),x=(R(1)*1600+t*.01*(R(2)-.5))%1600,y=(R(3)*870+t*.012*(.3+R(4)))%870;
+   authoredBackdropSprite(k,'vfx-bd-sprites',1,x,y,10+R(5)*10,10+R(5)*10,0,lv*.45,'lighter');}
+ },
+ spring(k){ // Thanh Đế Xuân Thần: a sunlit canopy blooms over the field; light through the leaves, petals fall
+  const {ctx,t,lv,age,full}=k,bloom=authoredBackdropSm((age-full+500)/700);
+  authoredBackdropGrade(k,[.9,.92,.74],lv);
+  const sw=Math.sin(t*.0012)*12;
+  authoredBackdropCell(k,'vfx-bd-ground',0,sw*.5,0,k.W,k.H,lv*k.g,'source-over');
+  authoredBackdropCell(k,'vfx-bd-ground',1,sw,0,k.W,k.H,lv*k.g*(.85+.15*Math.sin(t*.002)),'lighter');
+  authoredBackdropLight(k,lv*(.85+.15*Math.sin(t*.0017)));
+  const m=70;authoredBackdropCell(k,'vfx-bd-cloud',1,-m-sw,-m*.5,k.W+2*m,k.H+m,lv*k.a*.6*bloom,'source-over');
+  authoredBackdropCell(k,'vfx-bd-cloud',0,-m+sw,-m*.5-Math.abs(sw)*.4,k.W+2*m,k.H+m,lv*k.a*bloom,'source-over');
+  for(let i=0;i<46;i++){const R=n=>authoredBackdropRand(i+400,n),life=3800+R(1)*2600,p=((age+R(2)*life)%life)/life;
+   const x=R(3)*1700-150+p*260+Math.sin(t*.002+i)*40,y=-30+p*940,s=18+R(4)*16,spin=t*.003*(R(5)+.4)+i;
+   ctx.save();ctx.translate(x,y);ctx.rotate(spin);ctx.scale(Math.cos(t*.004*(R(6)+.5)+i),1);
+   authoredBackdropCell(k,'vfx-bd-sprites',i&3,-s/2,-s/2,s,s,lv*bloom*Math.min(1,p*8)*Math.min(1,(1-p)*6),'source-over');ctx.restore();}
+  for(let i=0;i<18;i++){const R=n=>authoredBackdropRand(i+470,n),x=R(1)*1600+Math.sin(t*.0013+i)*30,y=80+R(2)*600+Math.cos(t*.001+i)*20;
+   authoredBackdropSprite(k,'vfx-bd-sprites',4,x,y,24,24,0,lv*bloom*(.4+.4*Math.sin(t*.005+i*2)),'lighter');}
+ }
+};
+function drawAuthoredBackdrop(ctx,info,bd,age){
+ const lv=authoredCinematicLevel(bd,age),theme=AUTHORED_BACKDROPS[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
+ const W=WORLD.width,H=WORLD.height,reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+ const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
+ const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
+ const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
+ const k={ctx,def:info.def,W,H,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
+  a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
+ ctx.save();try{theme(k);}finally{ctx.restore();}
 }
 // ---- full-screen ultimate overlay (opt-in: hero.json battle.actions.<kind>.cinematic.{cutin,storm,impact,slowmo}) ----
 // Owner 12/12/2026 ("vfx toàn màn hình đẹp đẹp kiểu game đánh theo lượt", mẫu Lăng Tiêu): one reusable layer, every
@@ -2209,7 +2375,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[])].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');

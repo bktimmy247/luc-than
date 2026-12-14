@@ -142,6 +142,23 @@
             "to": 2914,
             "out": 400
           },
+          "backdrop": {
+            "theme": "lantern-night",
+            "from": 1214,
+            "full": 1814,
+            "to": 3214,
+            "out": 450,
+            "alpha": 0.88,
+            "ground": 1,
+            "source": "owner 14/12/2026 (\"ulti nào nên có background để hoành tráng hơn\" -> \"Làm cả 6 đi\"): additive, dim unchanged; đêm hội trên mặt nước, trăng nhạt, đèn lồng trôi lên từ chân trời; làm lại 14/12/2026 (\"học Kim ô ... làm cho thật\"): lớp ảnh nướng sẵn vfx-bd-* như nền Kim Ô",
+            "art": [
+              "vfx-bd-cloud",
+              "vfx-bd-light",
+              "vfx-bd-ground",
+              "vfx-bd-sprites",
+              "vfx-bd-extra"
+            ]
+          },
           "zoom": {
             "from": 2184,
             "full": 2214,
