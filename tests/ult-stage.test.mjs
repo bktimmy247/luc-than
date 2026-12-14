@@ -72,7 +72,7 @@ test('a staged ultimate draws its painted clip once per frame, not once per vict
 });
 
 test('the runtime keeps staged ultimates out of the per-victim draw and resolves every target', () => {
-  assert.match(runtime, /else if\(spec\.area&&!authoredStageOn\(spec\)&&age>=spec\.release&&age<=spec\.vfxEnd\)/, 'the per-victim draw skips area.stage');
+  { const st = runtime.indexOf("else if(spec.area?.stage&&authoredStageOn(spec)&&victims.length)"), gen = runtime.indexOf("else if(spec.area&&age>=spec.release&&age<=spec.vfxEnd)"); assert.ok(st > 0 && gen > st, "the staged draw is reached before the per-victim draw"); }
   assert.match(runtime, /for\(const id of step\.targets\)if\(!done\.has\(id\)\)\{e\.resolveAuthoredImpact/, 'targets the plan missed are still resolved');
   const battle = read('battle.html');
   assert.ok(battle.includes('function drawAuthoredStage('), 'battle.html carries the staged draw');

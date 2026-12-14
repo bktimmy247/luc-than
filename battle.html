@@ -7228,6 +7228,172 @@ function authoredHeroEvent(event){
   if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,speed,0);
  }
 }
+// ---- hero.json area.stage (owner 14/12/2026: "thiên biến vạn hoá các ulti ... rất nhiều tướng có ulti kiểu nhân ra
+// nhiều vfx ở mỗi tướng địch ... nhìn rất đơn điệu") ------------------------------------------------------------------
+// An AOE ultimate that used to play the SAME painted clip on every victim plays it ONCE as one signature event, and
+// the hit travels from that event to each victim in turn. Opt-in per hero; heroes without area.stage never reach it.
+//   mode  erupt : one big clip in the middle of the enemy formation, glowing fissures race out to each victim
+//         fall  : the clip drops from the sky onto the middle of the formation, a ground ring rolls outwards
+//         pull  : one vortex in the middle, the farthest victims are dragged in first (tendrils)
+//         volley: the clip covers the formation from the caster's side, front row is hit first, back row last
+//         wave  : the clip itself travels across the enemy line and hits each victim as it passes
+//         chain : the clip lands on the nearest victim, then the hit jumps victim to victim (layered arc)
+//   scale  clip height in body heights (default per mode), spread ms between first and last victim,
+//   color  glow colour (default cinematic.feel.scorch.glow / impact.flashColor), streaks (volley, default true),
+//   lift   body heights to raise the clip, fallMs (fall), lead (wave: ms of travel before the first victim),
+//   impactFrame  the painted frame of the clip's own impact: the clip is started so that frame lands on hits[0]
+//          (the old per-target draw started it at release, so most painted impacts came 700-1000 ms after the hit).
+// Pure planner (tests call it). Times are on the action clock, like spec.hits.
+function authoredStageOn(spec){return !!(spec&&spec.area&&spec.area.stage&&!spec.area.sweep&&Array.isArray(spec.hits)&&spec.hits.length===1);}
+var AUTHORED_STAGE_SCALE={erupt:2.8,fall:2.6,pull:2.6,volley:2.6,wave:2.1,chain:2.0};
+function authoredStagePlan(spec,actor,victims,clip){
+ const st=spec.area.stage,mode=AUTHORED_STAGE_SCALE[st.mode]?st.mode:'erupt',hit0=Number(spec.hits?.[0])||0;
+ const vs=victims.filter(Boolean);if(!vs.length)return null;
+ const h=Math.max(...vs.map(authoredBodyHeight)),f=(vs.reduce((v,t)=>v+t.x,0)/vs.length)>=actor.x?1:-1;
+ const room=Math.max(0,(Number(spec.vfxEnd)||hit0+900)-hit0-320);
+ const spread=Math.max(0,Math.min(room,Number.isFinite(Number(st.spread))?Number(st.spread):(mode==='chain'?520:mode==='wave'?560:mode==='volley'?460:380)));
+ const cx=vs.reduce((v,t)=>v+t.x,0)/vs.length,cy=vs.reduce((v,t)=>v+t.y,0)/vs.length;
+ const size=h*(Number(st.scale)||AUTHORED_STAGE_SCALE[mode]),lift=(Number(st.lift)||0)*h;
+ const fm=Number(clip?.frameMs)||60,imp=Number(st.impactFrame);
+ const clipStart=Number.isFinite(imp)?hit0-imp*fm:(Number(spec.release)||0),clipEnd=clipStart+(Number(clip?.frames)||1)*fm;
+ // drawFrom: never before release, the caster is still winding up; an early impactFrame just skips the clip's
+ // own lead-in frames (the release pose is the anticipation).
+ const drawFrom=Math.max(Number(spec.release)||0,clipStart);
+ const plan={mode,hit0,h,dir:f,spread,clipStart,clipEnd,drawFrom,origin:{x:cx,y:cy},clip:{x:cx,y:cy-h*.5-lift,size},hits:[],color:st.color||null};
+ const ofs=(arr,key)=>{const ks=arr.map(key),lo=Math.min(...ks),hi=Math.max(...ks),span=Math.max(1e-6,hi-lo);return arr.map((t,i)=>({t,at:hit0+(hi>lo?(ks[i]-lo)/span:0)*spread}));};
+ let order;
+ if(mode==='erupt'||mode==='fall')order=ofs(vs,t=>Math.hypot(t.x-cx,(t.y-cy)*1.6));
+ else if(mode==='pull')order=ofs(vs,t=>-Math.hypot(t.x-cx,(t.y-cy)*1.6));
+ else if(mode==='volley'){order=ofs(vs,t=>Math.hypot(t.x-actor.x,(t.y-actor.y)*.5));plan.from={x:actor.x+f*h*.35,y:actor.y-h*.75};plan.streaks=st.streaks!==false;}
+ else if(mode==='wave'){
+  const xs=vs.map(t=>t.x*f),x0=Math.min(...xs)*f,x1=Math.max(...xs)*f;order=ofs(vs,t=>t.x*f);
+  const lead=Number(st.lead)||420,v=spread>0?(x1-x0)/spread:h*1.6/400;
+  plan.path={x0,x1,lead,v:Number.isFinite(v)&&Math.abs(v)>1e-6?v:f*h*1.6/400,y:cy-h*.5-lift};
+ }else{ // chain: nearest to the caster first, then nearest neighbour
+  const left=vs.slice(),seq=[];let cur={x:actor.x,y:actor.y};
+  while(left.length){left.sort((a,b)=>Math.hypot(a.x-cur.x,a.y-cur.y)-Math.hypot(b.x-cur.x,b.y-cur.y));cur=left.shift();seq.push(cur);}
+  const step=seq.length>1?spread/(seq.length-1):0;order=seq.map((t,i)=>({t,at:hit0+i*step}));
+  plan.clip={x:seq[0].x,y:seq[0].y-authoredBodyHeight(seq[0])*.5-lift,size};
+ }
+ order.sort((a,b)=>a.at-b.at);
+ plan.hits=order.map(({t,at},i)=>({id:t.id,at:Math.round(at),x:t.x,y:t.y,h:authoredBodyHeight(t),i}));
+ if(mode==='fall')plan.fallMs=Math.max(120,Number(st.fallMs)||420);
+ return plan;
+}
+// x of the travelling clip (wave) at action time `age`.
+function authoredStageWaveX(plan,age){
+ const P=plan.path,first=plan.hits[0];if(!P||!first)return plan.clip.x;
+ const d=age-plan.hit0;return first.x+P.v*d;
+}
+function authoredStageColor(spec,plan){
+ const c=plan.color||spec.cinematic?.feel?.scorch?.glow||spec.cinematic?.impact?.flashColor||'#ffd36e';
+ const m=/^#?([0-9a-f]{6})$/i.exec(String(c));const n=m?parseInt(m[1],16):0xffd36e;
+ return [(n>>16)&255,(n>>8)&255,n&255];
+}
+function authoredStageRgba(c,a){return 'rgba('+c[0]+','+c[1]+','+c[2]+','+Math.max(0,Math.min(1,a)).toFixed(3)+')';}
+// Jagged polyline from A to B, deterministic per seed; `ground` flattens the jitter onto the floor plane.
+function authoredStagePath(ax,ay,bx,by,seed,amp,n,ground){
+ const rnd=authoredRng(seed),pts=[[ax,ay]],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+ for(let i=1;i<n;i++){const p=i/n,j=(rnd()-.5)*2*amp*Math.sin(Math.PI*p);pts.push([ax+dx*p+nx*j,ay+dy*p+ny*j*(ground?.45:1)]);}
+ pts.push([bx,by]);return pts;
+}
+// Stroke the first `p` (0..1) of a polyline in three passes: dark bed (optional), wide glow, hot core.
+function authoredStageStroke(ctx,pts,p,col,w,alpha,bed){
+ if(!(p>0)||!(alpha>0.01))return;
+ const n=pts.length-1,end=Math.min(n,p*n),k=Math.floor(end),fr=end-k;
+ const trace=()=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<=k;i++)ctx.lineTo(pts[i][0],pts[i][1]);
+  if(k<n&&fr>0)ctx.lineTo(pts[k][0]+(pts[k+1][0]-pts[k][0])*fr,pts[k][1]+(pts[k+1][1]-pts[k][1])*fr);};
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ if(bed){ctx.globalAlpha=alpha*.7;ctx.strokeStyle='rgba(12,8,6,1)';ctx.lineWidth=w*1.1;trace();ctx.stroke();}
+ ctx.globalCompositeOperation='lighter';
+ ctx.globalAlpha=alpha*.28;ctx.strokeStyle=authoredStageRgba(col,1);ctx.lineWidth=w*3.2;trace();ctx.stroke();
+ ctx.globalAlpha=alpha*.75;ctx.lineWidth=w;trace();ctx.stroke();
+ ctx.globalAlpha=alpha*.9;ctx.strokeStyle='rgba(255,250,235,1)';ctx.lineWidth=Math.max(1,w*.32);trace();ctx.stroke();
+ ctx.restore();
+}
+function authoredStageGlow(ctx,x,y,r,col,alpha,flat){
+ if(!(alpha>0.01)||!(r>0))return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,alpha);
+ if(flat){ctx.translate(x,y);ctx.scale(1,flat);ctx.translate(-x,-y);}
+ const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,248,230,.95)');g.addColorStop(.25,authoredStageRgba(col,.8));g.addColorStop(1,authoredStageRgba(col,0));
+ ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore();
+}
+// Ground ring rolling out from the origin (erupt / fall): soft halo, bright rim, thin white core, perspective-flat.
+function authoredStageRing(ctx,x,y,r,col,alpha,h){
+ if(!(alpha>0.01)||!(r>2))return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(x,y);ctx.scale(1,.34);
+ const pass=(a,w,s)=>{ctx.globalAlpha=alpha*a;ctx.strokeStyle=s;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();};
+ pass(.22,h*.34,authoredStageRgba(col,1));pass(.55,h*.1,authoredStageRgba(col,1));pass(.8,Math.max(1.5,h*.025),'rgba(255,250,235,1)');
+ ctx.restore();
+}
+function drawAuthoredStage(ctx,info,age){
+ const spec=info.spec,def=info.def,a=spec.area,plan=info.stage,u=info.actor;if(!plan)return;
+ const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
+ const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
+ const drawClip=(x,y,size,alpha)=>{
+  drawAuthoredVfxClip(ctx,def,a.vfx,clipAge,x,y,size,{mirror,alpha:alpha==null?undefined:alpha});
+  if(bl){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=Number(bl.alpha)||.3;const bs=Number(bl.scale)||1.15;drawAuthoredVfxClip(ctx,def,a.vfx,clipAge,x,y+(bs-1)*size*.25,size*bs,{mirror});ctx.restore();}
+ };
+ // ---- carriers under the clip ----
+ if(plan.mode==='erupt'||plan.mode==='fall'){
+  const O=plan.origin,start=plan.mode==='fall'?plan.hit0:plan.hit0-120;
+  for(const H of plan.hits){
+   const p=(age-start)/Math.max(60,H.at-start),fade=age>H.at?1-(age-H.at)/700:1;
+   if(p<=0||fade<=0)continue;
+   const pts=authoredStagePath(O.x,O.y,H.x,H.y,(H.i+1)*7919+(info.start|0),h*.16,9,true);
+   authoredStageStroke(ctx,pts,Math.min(1,p),col,h*.05,Math.min(1,p*3)*fade,true);
+   if(p>=1)authoredStageGlow(ctx,H.x,H.y,h*.6,col,.7*fade,.36);
+  }
+  const rp=(age-plan.hit0)/Math.max(200,last-plan.hit0+260);
+  if(rp>0&&rp<1){const far=Math.max(h,...plan.hits.map(H=>Math.hypot(H.x-O.x,(H.y-O.y)*2.9)))+h*.6;authoredStageRing(ctx,O.x,O.y,far*Math.pow(rp,.7),col,(1-rp)*.9,h);}
+  const g=(age-plan.hit0+160)/420;if(g>0&&g<1)authoredStageGlow(ctx,O.x,O.y,h*1.4,col,Math.sin(Math.PI*g)*.8,.36);
+ }
+ if(plan.mode==='wave'&&age>=plan.hit0-plan.path.lead&&age<=last+500){
+  const x=authoredStageWaveX(plan,age),q=Math.min(1,(age-plan.hit0+plan.path.lead)/220)*(age>last?1-(age-last)/500:1);
+  authoredStageGlow(ctx,x,plan.origin.y,h*1.25,col,.55*q,.3);
+  // wake: a fading strip of floor light behind the travelling clip
+  ctx.save();ctx.globalCompositeOperation='lighter';
+  for(let i=1;i<=6;i++){const bx=x-plan.dir*h*.32*i;authoredStageGlow(ctx,bx,plan.origin.y+(i%2?-1:1)*h*.05,h*(.9-i*.08),col,.32*q*(1-i/7),.28);}
+  ctx.restore();
+ }
+ if(plan.mode==='pull'){
+  const O=plan.origin;
+  for(const H of plan.hits){
+   const from=H.at-520,p=(age-from)/520,fade=age>H.at?1-(age-H.at)/380:1;if(p<=0||fade<=0)continue;
+   const sx=H.x,sy=H.y-H.h*.5,cx=O.x,cy=O.y-h*.55,pts=[];
+   for(let i=0;i<=14;i++){const s=i/14,w=Math.sin(s*Math.PI*2.2+age*.012+H.i)*h*.14*(1-s);pts.push([sx+(cx-sx)*s,sy+(cy-sy)*s+w-Math.sin(Math.PI*s)*h*.25]);}
+   authoredStageStroke(ctx,pts,Math.min(1,p*1.3),col,h*.035,Math.min(1,p*2)*fade,false);
+  }
+ }
+ if(plan.mode==='chain'){
+  for(let k=1;k<plan.hits.length;k++){
+   const A=plan.hits[k-1],B=plan.hits[k],from=B.at-140,p=(age-from)/140,fade=age>B.at?1-(age-B.at)/420:1;if(p<=0||fade<=0)continue;
+   const seed=(k*104729+Math.floor(age/55)*31)|0,pts=authoredStagePath(A.x,A.y-A.h*.5,B.x,B.y-B.h*.5,seed,h*.22,11,false);
+   authoredStageStroke(ctx,pts,Math.min(1,p),col,h*.045,fade,false);
+   if(p>=1)authoredStageGlow(ctx,B.x,B.y-B.h*.5,h*.55,col,.8*fade);
+  }
+ }
+ // ---- the one painted clip ----
+ if(age>=plan.drawFrom&&age<=plan.clipEnd&&c){
+  if(plan.mode==='fall'){
+   const land=plan.hit0,t0=land-plan.fallMs;
+   if(age<land){if(age>=Math.max(t0,plan.drawFrom)){const q=(age-t0)/plan.fallMs,y=-plan.clip.size*.6+(plan.clip.y+plan.clip.size*.6)*q*q;drawClip(plan.clip.x,y,plan.clip.size,Math.min(1,q*2.5));}}
+   else drawClip(plan.clip.x,plan.clip.y,plan.clip.size);
+  }else if(plan.mode==='wave'){
+   const x=authoredStageWaveX(plan,age),a0=plan.hit0-plan.path.lead;
+   if(age>=a0-200)drawClip(x,plan.path.y,plan.clip.size,Math.min(1,(age-a0+200)/200));
+  }else drawClip(plan.clip.x,plan.clip.y,plan.clip.size);
+ }
+ // ---- volley streaks over the clip ----
+ if(plan.mode==='volley'&&plan.streaks){
+  const F=plan.from;
+  for(const H of plan.hits){
+   const fl=380,from=H.at-fl,p=(age-from)/fl;if(p<0||p>1.2)continue;
+   const tx=H.x,ty=H.y-H.h*.5,arc=h*1.1;
+   const pos=s=>[F.x+(tx-F.x)*s,F.y+(ty-F.y)*s-arc*4*s*(1-s)];
+   if(p<=1){for(let i=0;i<8;i++){const s=Math.max(0,p-i*.045),[x,y]=pos(s);authoredStageGlow(ctx,x,y,h*(.16-i*.014),col,.85*(1-i/8));}}
+   else authoredStageGlow(ctx,tx,ty,h*.7,col,(1.2-p)*4);
+  }
+ }
+}
 // hero.json area.sweep (Chu Tước Hoả Thần, owner 12/12/2026 "bay qua rồi thiêu đốt"): ONE phoenix flies across
 // every living target left->right (in the caster's facing) at body height; each target is hit the moment the
 // bird passes it. Opt-in: heroes without area.sweep never reach this code. Pure, so tests can call it.
@@ -7421,172 +7587,6 @@ function authoredHitPlan(spec,targetIds){
   return spec.hits.map((_,i)=>({targets:groups[Math.floor(i/waves)]||[],index:i%waves}));
  }
  return spec.hits.map((_,i)=>({targets:targetIds.slice(),index:i}));
-}
-// ---- hero.json area.stage (owner 14/12/2026: "thiên biến vạn hoá các ulti ... rất nhiều tướng có ulti kiểu nhân ra
-// nhiều vfx ở mỗi tướng địch ... nhìn rất đơn điệu") ------------------------------------------------------------------
-// An AOE ultimate that used to play the SAME painted clip on every victim plays it ONCE as one signature event, and
-// the hit travels from that event to each victim in turn. Opt-in per hero; heroes without area.stage never reach it.
-//   mode  erupt : one big clip in the middle of the enemy formation, glowing fissures race out to each victim
-//         fall  : the clip drops from the sky onto the middle of the formation, a ground ring rolls outwards
-//         pull  : one vortex in the middle, the farthest victims are dragged in first (tendrils)
-//         volley: the clip covers the formation from the caster's side, front row is hit first, back row last
-//         wave  : the clip itself travels across the enemy line and hits each victim as it passes
-//         chain : the clip lands on the nearest victim, then the hit jumps victim to victim (layered arc)
-//   scale  clip height in body heights (default per mode), spread ms between first and last victim,
-//   color  glow colour (default cinematic.feel.scorch.glow / impact.flashColor), streaks (volley, default true),
-//   lift   body heights to raise the clip, fallMs (fall), lead (wave: ms of travel before the first victim),
-//   impactFrame  the painted frame of the clip's own impact: the clip is started so that frame lands on hits[0]
-//          (the old per-target draw started it at release, so most painted impacts came 700-1000 ms after the hit).
-// Pure planner (tests call it). Times are on the action clock, like spec.hits.
-function authoredStageOn(spec){return !!(spec&&spec.area&&spec.area.stage&&!spec.area.sweep&&Array.isArray(spec.hits)&&spec.hits.length===1);}
-var AUTHORED_STAGE_SCALE={erupt:2.8,fall:2.6,pull:2.6,volley:2.6,wave:2.1,chain:2.0};
-function authoredStagePlan(spec,actor,victims,clip){
- const st=spec.area.stage,mode=AUTHORED_STAGE_SCALE[st.mode]?st.mode:'erupt',hit0=Number(spec.hits?.[0])||0;
- const vs=victims.filter(Boolean);if(!vs.length)return null;
- const h=Math.max(...vs.map(authoredBodyHeight)),f=(vs.reduce((v,t)=>v+t.x,0)/vs.length)>=actor.x?1:-1;
- const room=Math.max(0,(Number(spec.vfxEnd)||hit0+900)-hit0-320);
- const spread=Math.max(0,Math.min(room,Number.isFinite(Number(st.spread))?Number(st.spread):(mode==='chain'?520:mode==='wave'?560:mode==='volley'?460:380)));
- const cx=vs.reduce((v,t)=>v+t.x,0)/vs.length,cy=vs.reduce((v,t)=>v+t.y,0)/vs.length;
- const size=h*(Number(st.scale)||AUTHORED_STAGE_SCALE[mode]),lift=(Number(st.lift)||0)*h;
- const fm=Number(clip?.frameMs)||60,imp=Number(st.impactFrame);
- const clipStart=Number.isFinite(imp)?hit0-imp*fm:(Number(spec.release)||0),clipEnd=clipStart+(Number(clip?.frames)||1)*fm;
- // drawFrom: never before release, the caster is still winding up; an early impactFrame just skips the clip's
- // own lead-in frames (the release pose is the anticipation).
- const drawFrom=Math.max(Number(spec.release)||0,clipStart);
- const plan={mode,hit0,h,dir:f,spread,clipStart,clipEnd,drawFrom,origin:{x:cx,y:cy},clip:{x:cx,y:cy-h*.5-lift,size},hits:[],color:st.color||null};
- const ofs=(arr,key)=>{const ks=arr.map(key),lo=Math.min(...ks),hi=Math.max(...ks),span=Math.max(1e-6,hi-lo);return arr.map((t,i)=>({t,at:hit0+(hi>lo?(ks[i]-lo)/span:0)*spread}));};
- let order;
- if(mode==='erupt'||mode==='fall')order=ofs(vs,t=>Math.hypot(t.x-cx,(t.y-cy)*1.6));
- else if(mode==='pull')order=ofs(vs,t=>-Math.hypot(t.x-cx,(t.y-cy)*1.6));
- else if(mode==='volley'){order=ofs(vs,t=>Math.hypot(t.x-actor.x,(t.y-actor.y)*.5));plan.from={x:actor.x+f*h*.35,y:actor.y-h*.75};plan.streaks=st.streaks!==false;}
- else if(mode==='wave'){
-  const xs=vs.map(t=>t.x*f),x0=Math.min(...xs)*f,x1=Math.max(...xs)*f;order=ofs(vs,t=>t.x*f);
-  const lead=Number(st.lead)||420,v=spread>0?(x1-x0)/spread:h*1.6/400;
-  plan.path={x0,x1,lead,v:Number.isFinite(v)&&Math.abs(v)>1e-6?v:f*h*1.6/400,y:cy-h*.5-lift};
- }else{ // chain: nearest to the caster first, then nearest neighbour
-  const left=vs.slice(),seq=[];let cur={x:actor.x,y:actor.y};
-  while(left.length){left.sort((a,b)=>Math.hypot(a.x-cur.x,a.y-cur.y)-Math.hypot(b.x-cur.x,b.y-cur.y));cur=left.shift();seq.push(cur);}
-  const step=seq.length>1?spread/(seq.length-1):0;order=seq.map((t,i)=>({t,at:hit0+i*step}));
-  plan.clip={x:seq[0].x,y:seq[0].y-authoredBodyHeight(seq[0])*.5-lift,size};
- }
- order.sort((a,b)=>a.at-b.at);
- plan.hits=order.map(({t,at},i)=>({id:t.id,at:Math.round(at),x:t.x,y:t.y,h:authoredBodyHeight(t),i}));
- if(mode==='fall')plan.fallMs=Math.max(120,Number(st.fallMs)||420);
- return plan;
-}
-// x of the travelling clip (wave) at action time `age`.
-function authoredStageWaveX(plan,age){
- const P=plan.path,first=plan.hits[0];if(!P||!first)return plan.clip.x;
- const d=age-plan.hit0;return first.x+P.v*d;
-}
-function authoredStageColor(spec,plan){
- const c=plan.color||spec.cinematic?.feel?.scorch?.glow||spec.cinematic?.impact?.flashColor||'#ffd36e';
- const m=/^#?([0-9a-f]{6})$/i.exec(String(c));const n=m?parseInt(m[1],16):0xffd36e;
- return [(n>>16)&255,(n>>8)&255,n&255];
-}
-function authoredStageRgba(c,a){return 'rgba('+c[0]+','+c[1]+','+c[2]+','+Math.max(0,Math.min(1,a)).toFixed(3)+')';}
-// Jagged polyline from A to B, deterministic per seed; `ground` flattens the jitter onto the floor plane.
-function authoredStagePath(ax,ay,bx,by,seed,amp,n,ground){
- const rnd=authoredRng(seed),pts=[[ax,ay]],dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
- for(let i=1;i<n;i++){const p=i/n,j=(rnd()-.5)*2*amp*Math.sin(Math.PI*p);pts.push([ax+dx*p+nx*j,ay+dy*p+ny*j*(ground?.45:1)]);}
- pts.push([bx,by]);return pts;
-}
-// Stroke the first `p` (0..1) of a polyline in three passes: dark bed (optional), wide glow, hot core.
-function authoredStageStroke(ctx,pts,p,col,w,alpha,bed){
- if(!(p>0)||!(alpha>0.01))return;
- const n=pts.length-1,end=Math.min(n,p*n),k=Math.floor(end),fr=end-k;
- const trace=()=>{ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<=k;i++)ctx.lineTo(pts[i][0],pts[i][1]);
-  if(k<n&&fr>0)ctx.lineTo(pts[k][0]+(pts[k+1][0]-pts[k][0])*fr,pts[k][1]+(pts[k+1][1]-pts[k][1])*fr);};
- ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
- if(bed){ctx.globalAlpha=alpha*.7;ctx.strokeStyle='rgba(12,8,6,1)';ctx.lineWidth=w*1.1;trace();ctx.stroke();}
- ctx.globalCompositeOperation='lighter';
- ctx.globalAlpha=alpha*.28;ctx.strokeStyle=authoredStageRgba(col,1);ctx.lineWidth=w*3.2;trace();ctx.stroke();
- ctx.globalAlpha=alpha*.75;ctx.lineWidth=w;trace();ctx.stroke();
- ctx.globalAlpha=alpha*.9;ctx.strokeStyle='rgba(255,250,235,1)';ctx.lineWidth=Math.max(1,w*.32);trace();ctx.stroke();
- ctx.restore();
-}
-function authoredStageGlow(ctx,x,y,r,col,alpha,flat){
- if(!(alpha>0.01)||!(r>0))return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,alpha);
- if(flat){ctx.translate(x,y);ctx.scale(1,flat);ctx.translate(-x,-y);}
- const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,'rgba(255,248,230,.95)');g.addColorStop(.25,authoredStageRgba(col,.8));g.addColorStop(1,authoredStageRgba(col,0));
- ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);ctx.restore();
-}
-// Ground ring rolling out from the origin (erupt / fall): soft halo, bright rim, thin white core, perspective-flat.
-function authoredStageRing(ctx,x,y,r,col,alpha,h){
- if(!(alpha>0.01)||!(r>2))return;ctx.save();ctx.globalCompositeOperation='lighter';ctx.translate(x,y);ctx.scale(1,.34);
- const pass=(a,w,s)=>{ctx.globalAlpha=alpha*a;ctx.strokeStyle=s;ctx.lineWidth=w;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();};
- pass(.22,h*.34,authoredStageRgba(col,1));pass(.55,h*.1,authoredStageRgba(col,1));pass(.8,Math.max(1.5,h*.025),'rgba(255,250,235,1)');
- ctx.restore();
-}
-function drawAuthoredStage(ctx,info,age){
- const spec=info.spec,def=info.def,a=spec.area,plan=info.stage,u=info.actor;if(!plan)return;
- const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
- const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
- const drawClip=(x,y,size,alpha)=>{
-  drawAuthoredVfxClip(ctx,def,a.vfx,clipAge,x,y,size,{mirror,alpha:alpha==null?undefined:alpha});
-  if(bl){ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=Number(bl.alpha)||.3;const bs=Number(bl.scale)||1.15;drawAuthoredVfxClip(ctx,def,a.vfx,clipAge,x,y+(bs-1)*size*.25,size*bs,{mirror});ctx.restore();}
- };
- // ---- carriers under the clip ----
- if(plan.mode==='erupt'||plan.mode==='fall'){
-  const O=plan.origin,start=plan.mode==='fall'?plan.hit0:plan.hit0-120;
-  for(const H of plan.hits){
-   const p=(age-start)/Math.max(60,H.at-start),fade=age>H.at?1-(age-H.at)/700:1;
-   if(p<=0||fade<=0)continue;
-   const pts=authoredStagePath(O.x,O.y,H.x,H.y,(H.i+1)*7919+(info.start|0),h*.16,9,true);
-   authoredStageStroke(ctx,pts,Math.min(1,p),col,h*.05,Math.min(1,p*3)*fade,true);
-   if(p>=1)authoredStageGlow(ctx,H.x,H.y,h*.6,col,.7*fade,.36);
-  }
-  const rp=(age-plan.hit0)/Math.max(200,last-plan.hit0+260);
-  if(rp>0&&rp<1){const far=Math.max(h,...plan.hits.map(H=>Math.hypot(H.x-O.x,(H.y-O.y)*2.9)))+h*.6;authoredStageRing(ctx,O.x,O.y,far*Math.pow(rp,.7),col,(1-rp)*.9,h);}
-  const g=(age-plan.hit0+160)/420;if(g>0&&g<1)authoredStageGlow(ctx,O.x,O.y,h*1.4,col,Math.sin(Math.PI*g)*.8,.36);
- }
- if(plan.mode==='wave'&&age>=plan.hit0-plan.path.lead&&age<=last+500){
-  const x=authoredStageWaveX(plan,age),q=Math.min(1,(age-plan.hit0+plan.path.lead)/220)*(age>last?1-(age-last)/500:1);
-  authoredStageGlow(ctx,x,plan.origin.y,h*1.25,col,.55*q,.3);
-  // wake: a fading strip of floor light behind the travelling clip
-  ctx.save();ctx.globalCompositeOperation='lighter';
-  for(let i=1;i<=6;i++){const bx=x-plan.dir*h*.32*i;authoredStageGlow(ctx,bx,plan.origin.y+(i%2?-1:1)*h*.05,h*(.9-i*.08),col,.32*q*(1-i/7),.28);}
-  ctx.restore();
- }
- if(plan.mode==='pull'){
-  const O=plan.origin;
-  for(const H of plan.hits){
-   const from=H.at-520,p=(age-from)/520,fade=age>H.at?1-(age-H.at)/380:1;if(p<=0||fade<=0)continue;
-   const sx=H.x,sy=H.y-H.h*.5,cx=O.x,cy=O.y-h*.55,pts=[];
-   for(let i=0;i<=14;i++){const s=i/14,w=Math.sin(s*Math.PI*2.2+age*.012+H.i)*h*.14*(1-s);pts.push([sx+(cx-sx)*s,sy+(cy-sy)*s+w-Math.sin(Math.PI*s)*h*.25]);}
-   authoredStageStroke(ctx,pts,Math.min(1,p*1.3),col,h*.035,Math.min(1,p*2)*fade,false);
-  }
- }
- if(plan.mode==='chain'){
-  for(let k=1;k<plan.hits.length;k++){
-   const A=plan.hits[k-1],B=plan.hits[k],from=B.at-140,p=(age-from)/140,fade=age>B.at?1-(age-B.at)/420:1;if(p<=0||fade<=0)continue;
-   const seed=(k*104729+Math.floor(age/55)*31)|0,pts=authoredStagePath(A.x,A.y-A.h*.5,B.x,B.y-B.h*.5,seed,h*.22,11,false);
-   authoredStageStroke(ctx,pts,Math.min(1,p),col,h*.045,fade,false);
-   if(p>=1)authoredStageGlow(ctx,B.x,B.y-B.h*.5,h*.55,col,.8*fade);
-  }
- }
- // ---- the one painted clip ----
- if(age>=plan.drawFrom&&age<=plan.clipEnd&&c){
-  if(plan.mode==='fall'){
-   const land=plan.hit0,t0=land-plan.fallMs;
-   if(age<land){if(age>=Math.max(t0,plan.drawFrom)){const q=(age-t0)/plan.fallMs,y=-plan.clip.size*.6+(plan.clip.y+plan.clip.size*.6)*q*q;drawClip(plan.clip.x,y,plan.clip.size,Math.min(1,q*2.5));}}
-   else drawClip(plan.clip.x,plan.clip.y,plan.clip.size);
-  }else if(plan.mode==='wave'){
-   const x=authoredStageWaveX(plan,age),a0=plan.hit0-plan.path.lead;
-   if(age>=a0-200)drawClip(x,plan.path.y,plan.clip.size,Math.min(1,(age-a0+200)/200));
-  }else drawClip(plan.clip.x,plan.clip.y,plan.clip.size);
- }
- // ---- volley streaks over the clip ----
- if(plan.mode==='volley'&&plan.streaks){
-  const F=plan.from;
-  for(const H of plan.hits){
-   const fl=380,from=H.at-fl,p=(age-from)/fl;if(p<0||p>1.2)continue;
-   const tx=H.x,ty=H.y-H.h*.5,arc=h*1.1;
-   const pos=s=>[F.x+(tx-F.x)*s,F.y+(ty-F.y)*s-arc*4*s*(1-s)];
-   if(p<=1){for(let i=0;i<8;i++){const s=Math.max(0,p-i*.045),[x,y]=pos(s);authoredStageGlow(ctx,x,y,h*(.16-i*.014),col,.85*(1-i/8));}}
-   else authoredStageGlow(ctx,tx,ty,h*.7,col,(1.2-p)*4);
-  }
- }
 }
 // hero.json area.anchor: "body" (default) centres a VFX clip on the target's mid-body, which suits
 // explosions. A creature VFX (Bach Ho's white tiger) has to STAND on the ground line instead of
@@ -8400,11 +8400,6 @@ function drawAuthoredHeroVfx(ctx,time){
     if(def.clips[sw.trail])drawAuthoredVfxClip(ctx,def,sw.trail,age-L.from,xs-L.dir*h*.15,y+h*.05,h*.55,{mirror,alpha:k});
     if(fly){const fr=Math.floor((age-L.from)/(fly.frameMs||85))%fly.frames;authoredSprite(ctx,def,a.vfx,fr,xs,y,h*bs/fly.cellH,mirror,{alpha:Math.min(1,.6+p*4)});}}
   }
-  else if(authoredStageOn(spec)&&victims.length){
-   // area.stage: ONE signature event instead of the same clip on every victim (drawAuthoredStage).
-   if(!info.stage)info.stage=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
-   drawAuthoredStage(ctx,info,age);
-  }
   else if(spec.area?.drop?.center&&victims.length){const a=spec.area,c=def.clips[a.vfx],fm=c?.frameMs||60,dms=Number(a.drop.ms)||380,ff=a.drop.fallFrames||[0,0],land=Number(a.drop.landFrame)||0,local=age-spec.hits[0];
    if(c&&local>=-dms&&local<=(c.frames-land)*fm){const h=Math.max(...victims.map(authoredBodyHeight)),size=h*(a.scale||1),cx=victims.reduce((v,t)=>v+t.x,0)/victims.length,gy=victims.reduce((v,t)=>v+t.y,0)/victims.length-h*.5;
     if(local<0){const q=1+local/dms,fy=-size*.8+(gy+size*.8)*q*q;drawAuthoredVfxClip(ctx,def,a.vfx,(ff[0]+(ff[1]-ff[0])*q)*fm,cx,fy,size);}
@@ -8415,6 +8410,11 @@ function drawAuthoredHeroVfx(ctx,time){
     for(const id of info.plan[i].targets){const t=getUnit(id);if(!t)continue;const h=authoredBodyHeight(t),size=h*(a.scale||1),gy=t.y-h*.5;
      if(local<0){const q=1+local/dms,fy=-size*.6+(gy+size*.6)*q*q;drawAuthoredVfxClip(ctx,def,a.vfx,(ff[0]+(ff[1]-ff[0])*q)*fm,t.x,fy,size);}
      else drawAuthoredVfxClip(ctx,def,a.vfx,land*fm+local,t.x,gy,size);}}
+  }
+  else if(spec.area?.stage&&authoredStageOn(spec)&&victims.length){
+   // area.stage: ONE signature event instead of the same clip on every victim (drawAuthoredStage).
+   if(!info.stage)info.stage=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
+   drawAuthoredStage(ctx,info,age);
   }
   else if(spec.area?.rain&&victims.some(t=>t.team!==u.team)){
    // Generic "meteor rain" area VFX, opt-in per hero through hero.json battle.actions.ultimate.area.rain
@@ -8467,7 +8467,7 @@ function drawAuthoredHeroVfx(ctx,time){
     }
    }
   }
-  else if(spec.area&&!authoredStageOn(spec)&&age>=spec.release&&age<=spec.vfxEnd){
+  else if(spec.area&&age>=spec.release&&age<=spec.vfxEnd){
    const a=spec.area;
    if(a.single&&victims.length){
     // One storm for the whole enemy team (owner 2026-10-24: "chỉ cần 1 vfx để phủ chung cả team địch"), centred on
@@ -8671,7 +8671,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   trace?.marker('release',{actionId:presentationId});authoredTrace(info,'release');
   if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'release',at:performance.now()});
   if(spec.solar){if(!await authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId))return;}
-  else if(authoredStageOn(spec)){
+  else if(spec.area?.stage&&authoredStageOn(spec)){
    // area.stage: the main event lands on hits[0] (cues, flash, shake), then the hit reaches each victim at its own
    // planned time (authoredStagePlan); combat resolves the impact per victim, like area.sweep.
    if(!info.stage)info.stage=authoredStagePlan(spec,actor,info.targets.map(getUnit).filter(Boolean),def.clips[spec.area.vfx]);
