@@ -162,6 +162,12 @@
               8
             ],
             "landFrame": 9
+          },
+          "stage": {
+            "mode": "fall",
+            "impactFrame": 9,
+            "fallMs": 520,
+            "scale": 2.4
           }
         },
         "sfx": [

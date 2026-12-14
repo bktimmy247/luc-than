@@ -1839,16 +1839,16 @@ function drawAuthoredHeroVfx(ctx,time){
     if(local<0){const q=1+local/dms,fy=-size*.8+(gy+size*.8)*q*q;drawAuthoredVfxClip(ctx,def,a.vfx,(ff[0]+(ff[1]-ff[0])*q)*fm,cx,fy,size);}
     else drawAuthoredVfxClip(ctx,def,a.vfx,land*fm+local,cx,gy,size);}
   }
+  else if(spec.area?.stage&&authoredStageOn(spec)&&victims.length){
+   // area.stage: ONE signature event instead of the same clip on every victim (drawAuthoredStage).
+   if(!info.stagePlan)info.stagePlan=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
+   drawAuthoredStage(ctx,info,age);
+  }
   else if(spec.area?.drop&&info.plan){const a=spec.area,c=def.clips[a.vfx],fm=c?.frameMs||60,dms=Number(a.drop.ms)||380,ff=a.drop.fallFrames||[0,0],land=Number(a.drop.landFrame)||0;
    for(let i=0;i<spec.hits.length;i++){const local=age-spec.hits[i];if(!c||local<-dms||local>(c.frames-land)*fm)continue;
     for(const id of info.plan[i].targets){const t=getUnit(id);if(!t)continue;const h=authoredBodyHeight(t),size=h*(a.scale||1),gy=t.y-h*.5;
      if(local<0){const q=1+local/dms,fy=-size*.6+(gy+size*.6)*q*q;drawAuthoredVfxClip(ctx,def,a.vfx,(ff[0]+(ff[1]-ff[0])*q)*fm,t.x,fy,size);}
      else drawAuthoredVfxClip(ctx,def,a.vfx,land*fm+local,t.x,gy,size);}}
-  }
-  else if(spec.area?.stage&&authoredStageOn(spec)&&victims.length){
-   // area.stage: ONE signature event instead of the same clip on every victim (drawAuthoredStage).
-   if(!info.stagePlan)info.stagePlan=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
-   drawAuthoredStage(ctx,info,age);
   }
   else if(spec.area?.rain&&victims.some(t=>t.team!==u.team)){
    // Generic "meteor rain" area VFX, opt-in per hero through hero.json battle.actions.ultimate.area.rain

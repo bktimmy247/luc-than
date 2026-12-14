@@ -132,7 +132,11 @@
           "vfx": "vfx-ultimate",
           "anchor": "body",
           "scale": 1.6,
-          "shake": 7
+          "shake": 7,
+          "stage": {
+            "mode": "erupt",
+            "impactFrame": 8
+          }
         },
         "cinematic": {
           "dim": {

@@ -100,3 +100,14 @@ test('in the live draw loop a staged ultimate paints one clip for six victims, w
     vm.runInContext('authoredActions.clear();', g);
   }
 });
+
+test('no single-hit AOE ultimate still copies its painted clip onto every victim', () => {
+  // Khaos hits twice (its two waves are the look); Nguyet Diep's 18 falling swords are owner-tuned.
+  const KEEP = ['khaos', 'nguyet-diep'];
+  for (const slug of SLUGS) {
+    const h = hero(slug), u = h.battle?.actions?.ultimate, a = u?.area;
+    if (!a || KEEP.includes(slug) || h.kit?.ultimate?.fx?.target !== 'aoe_enemy') continue;
+    if (a.single || a.sweep || a.rain || a.drop?.center) continue;
+    assert.ok(a.stage, slug + ': an AOE ultimate with one hit has its own stage');
+  }
+});
