@@ -120,6 +120,14 @@
           {
             "cue": "mo-bia-kiem-khach-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "mo-bia-kiem-khach-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -224,7 +232,8 @@
     "mo-bia-kiem-khach-ultimate": "mo-bia-kiem-khach/ultimate.wav",
     "mo-bia-kiem-khach-ultimate-vfx": "mo-bia-kiem-khach/ultimate-vfx.wav",
     "mo-bia-kiem-khach-ultimate-hit": "mo-bia-kiem-khach/ultimate-hit.wav",
-    "mo-bia-kiem-khach-hit": "mo-bia-kiem-khach/hit.wav"
+    "mo-bia-kiem-khach-hit": "mo-bia-kiem-khach/hit.wav",
+    "mo-bia-kiem-khach-ult-layer-boom": "mo-bia-kiem-khach/ult-layer-boom-10761892.wav"
   },
   "surfaces": [
     "roster",

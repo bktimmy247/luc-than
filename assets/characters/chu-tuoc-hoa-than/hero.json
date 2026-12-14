@@ -116,6 +116,13 @@
           {
             "cue": "chu-tuoc-hoa-than-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "chu-tuoc-hoa-than-ult-layer-strike",
+            "at": "hit",
+            "lead": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -177,7 +184,8 @@
     "chu-tuoc-hoa-than-ultimate": "chu-tuoc-hoa-than/ultimate.wav",
     "chu-tuoc-hoa-than-ultimate-vfx": "chu-tuoc-hoa-than/ultimate-vfx.wav",
     "chu-tuoc-hoa-than-ultimate-hit": "chu-tuoc-hoa-than/ultimate-hit.wav",
-    "chu-tuoc-hoa-than-hit": "chu-tuoc-hoa-than/hit.wav"
+    "chu-tuoc-hoa-than-hit": "chu-tuoc-hoa-than/hit.wav",
+    "chu-tuoc-hoa-than-ult-layer-strike": "chu-tuoc-hoa-than/ult-layer-strike-9ef9114a.wav"
   },
   "surfaces": [
     "roster",

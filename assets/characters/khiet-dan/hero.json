@@ -117,6 +117,14 @@
           {
             "cue": "khiet-dan-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "khiet-dan-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -228,7 +236,8 @@
     "khiet-dan-ultimate-vfx": "khiet-dan/ultimate-vfx.wav",
     "khiet-dan-ultimate-hit": "khiet-dan/ultimate-hit.wav",
     "khiet-dan-hit": "khiet-dan/hit.wav",
-    "khiet-dan-ultimate": "khiet-dan/ultimate.wav"
+    "khiet-dan-ultimate": "khiet-dan/ultimate.wav",
+    "khiet-dan-ult-layer-boom": "khiet-dan/ult-layer-boom-7808ee04.wav"
   },
   "surfaces": [
     "roster",

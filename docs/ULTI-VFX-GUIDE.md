@@ -108,6 +108,11 @@ console.log(out===s?'IN SYNC':'STALE');if(process.argv.includes('--write'))write
 - Đỉnh âm lệch khung trúng tối đa ~33 ms. Đo bằng dạng sóng, không đoán.
 - **Giới hạn 6 tiếng cùng lúc**: tiếng phản ứng của nạn nhân phải phát ở ưu tiên thấp (`priority 0`) để không cắt tiếng ulti của người tung chiêu khi trúng nhiều mục tiêu. Nếu runtime SFX của main chưa có tham số `priority` trong `src/ui/audio-sfx-runtime.js`, bản sửa đang ở PR nháp `feat/ult-feel-huong-1`; đừng tự viết lại lần nữa.
 - `src/ui/audio-sfx-runtime.js` và `src/ui/folded/mobile-render-sfx-head.html` chứa cùng một runtime; sửa một bên thì sửa bên kia y hệt.
+- **Lớp âm ulti ghép sẵn (chủ dự án 14/12/2026: "Âm gốc + âm miễn phí" → "Làm cả 58 tướng")**: mỗi ulti có thêm 1–2 cue `<slug>-ult-layer-{boom,follow,strike}`, ghép CHỈ từ âm thu thật đã có trong repo (âm game + 3 file Pixabay), không tổng hợp bằng code. Công thức theo hệ và nguồn/giấy phép từng lớp ở `assets/audio/sfx/_ult-layers/recipes.json`; kết quả ở `lock.json`.
+  - Dựng lại: `python3 scripts/hero/build-ult-layers.py [slug…]` rồi `node scripts/hero/apply-ult-layers.mjs`, làm mới bản đồ cue gấp (đoạn lệnh trên) và resync. `--check` của cả hai phải in IN SYNC (`tests/ult-layers.test.mjs`).
+  - Cue lớp mang `priority: 0.5`: khi đủ 6 tiếng, lớp nhường chỗ, không bao giờ cắt cue gốc (ưu tiên 1).
+  - `at: "stage"` (chỉ ulti `area.stage`): phát `lead` ms trước mỗi hàng nạn nhân trúng SAU `hits[0]` (`authoredStageCueTimes`).
+  - Chủ dự án chỉnh tay một tướng: sửa cue gốc như thường; muốn bỏ lớp của tướng đó thì thêm slug vào `"exclude"` trong `recipes.json` rồi chạy lại hai script, đừng sửa tay file `ult-layer-*.wav`.
 
 ## 7. Hiệu năng điện thoại
 

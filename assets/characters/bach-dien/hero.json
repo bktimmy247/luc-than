@@ -99,6 +99,14 @@
             "cue": "bach-dien-ult",
             "at": "release",
             "lead": 180
+          },
+          {
+            "cue": "bach-dien-ult-layer-boom",
+            "at": "hit",
+            "lead": 420,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "projectile": {
@@ -119,7 +127,8 @@
   },
   "sfx": {
     "bach-dien-atk": "bach-dien/atk.wav",
-    "bach-dien-ult": "bach-dien/ult.wav"
+    "bach-dien-ult": "bach-dien/ult.wav",
+    "bach-dien-ult-layer-boom": "bach-dien/ult-layer-boom-602d3a2e.wav"
   },
   "surfaces": [
     "roster",

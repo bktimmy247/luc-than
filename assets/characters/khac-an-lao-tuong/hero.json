@@ -117,6 +117,20 @@
           {
             "cue": "khac-an-lao-tuong-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "khac-an-lao-tuong-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
+          },
+          {
+            "cue": "khac-an-lao-tuong-ult-layer-follow",
+            "at": "stage",
+            "lead": 240,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -221,7 +235,9 @@
     "khac-an-lao-tuong-ultimate": "khac-an-lao-tuong/ultimate.wav",
     "khac-an-lao-tuong-ultimate-vfx": "khac-an-lao-tuong/ultimate-vfx.wav",
     "khac-an-lao-tuong-hit": "khac-an-lao-tuong/hit.wav",
-    "khac-an-lao-tuong-ultimate-hit": "khac-an-lao-tuong/ultimate-hit.wav"
+    "khac-an-lao-tuong-ultimate-hit": "khac-an-lao-tuong/ultimate-hit.wav",
+    "khac-an-lao-tuong-ult-layer-boom": "khac-an-lao-tuong/ult-layer-boom-5278c744.wav",
+    "khac-an-lao-tuong-ult-layer-follow": "khac-an-lao-tuong/ult-layer-follow-d76950e2.wav"
   },
   "surfaces": [
     "roster",

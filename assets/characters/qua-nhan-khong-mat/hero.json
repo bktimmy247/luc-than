@@ -116,6 +116,20 @@
           {
             "cue": "qua-nhan-khong-mat-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "qua-nhan-khong-mat-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
+          },
+          {
+            "cue": "qua-nhan-khong-mat-ult-layer-follow",
+            "at": "stage",
+            "lead": 240,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -214,7 +228,9 @@
     "qua-nhan-khong-mat-ultimate": "qua-nhan-khong-mat/ultimate.wav",
     "qua-nhan-khong-mat-ultimate-vfx": "qua-nhan-khong-mat/ultimate-vfx.wav",
     "qua-nhan-khong-mat-ultimate-hit": "qua-nhan-khong-mat/ultimate-hit.wav",
-    "qua-nhan-khong-mat-hit": "qua-nhan-khong-mat/hit.wav"
+    "qua-nhan-khong-mat-hit": "qua-nhan-khong-mat/hit.wav",
+    "qua-nhan-khong-mat-ult-layer-boom": "qua-nhan-khong-mat/ult-layer-boom-b7462246.wav",
+    "qua-nhan-khong-mat-ult-layer-follow": "qua-nhan-khong-mat/ult-layer-follow-e37df4cd.wav"
   },
   "surfaces": [
     "roster",

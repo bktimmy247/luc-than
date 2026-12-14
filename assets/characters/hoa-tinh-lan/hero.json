@@ -138,6 +138,22 @@
             "cue": "hoa-tinh-lan-ultimate-hit-2",
             "at": "hit",
             "hit": 1
+          },
+          {
+            "cue": "hoa-tinh-lan-ult-layer-boom",
+            "at": "hit",
+            "lead": 420,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
+          },
+          {
+            "cue": "hoa-tinh-lan-ult-layer-follow",
+            "at": "hit",
+            "lead": 240,
+            "hit": 1,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -244,7 +260,9 @@
     "hoa-tinh-lan-basic-punch-5": "hoa-tinh-lan/basic-punch-5.wav",
     "hoa-tinh-lan-basic-punch-6": "hoa-tinh-lan/basic-punch-6.wav",
     "hoa-tinh-lan-ultimate-hit-1": "hoa-tinh-lan/ultimate-hit-1.wav",
-    "hoa-tinh-lan-ultimate-hit-2": "hoa-tinh-lan/ultimate-hit-2.wav"
+    "hoa-tinh-lan-ultimate-hit-2": "hoa-tinh-lan/ultimate-hit-2.wav",
+    "hoa-tinh-lan-ult-layer-boom": "hoa-tinh-lan/ult-layer-boom-4b20fd20.wav",
+    "hoa-tinh-lan-ult-layer-follow": "hoa-tinh-lan/ult-layer-follow-2a6cd0ee.wav"
   },
   "surfaces": [
     "roster",

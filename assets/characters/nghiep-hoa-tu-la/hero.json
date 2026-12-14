@@ -119,6 +119,14 @@
           {
             "cue": "nghiep-hoa-tu-la-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "nghiep-hoa-tu-la-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -220,7 +228,8 @@
     "nghiep-hoa-tu-la-ultimate": "nghiep-hoa-tu-la/ultimate.wav",
     "nghiep-hoa-tu-la-ultimate-vfx": "nghiep-hoa-tu-la/ultimate-vfx.wav",
     "nghiep-hoa-tu-la-ultimate-hit": "nghiep-hoa-tu-la/ultimate-hit.wav",
-    "nghiep-hoa-tu-la-hit": "nghiep-hoa-tu-la/hit.wav"
+    "nghiep-hoa-tu-la-hit": "nghiep-hoa-tu-la/hit.wav",
+    "nghiep-hoa-tu-la-ult-layer-boom": "nghiep-hoa-tu-la/ult-layer-boom-ed523402.wav"
   },
   "surfaces": [
     "roster",

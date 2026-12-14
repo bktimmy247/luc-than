@@ -132,6 +132,14 @@
           {
             "cue": "da-diep-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "da-diep-ult-layer-boom",
+            "at": "hit",
+            "lead": 420,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -206,7 +214,8 @@
     "da-diep-ultimate": "da-diep/ultimate.wav",
     "da-diep-ultimate-vfx": "da-diep/ultimate-vfx.wav",
     "da-diep-ultimate-hit": "da-diep/ultimate-hit.wav",
-    "da-diep-hit": "da-diep/hit.wav"
+    "da-diep-hit": "da-diep/hit.wav",
+    "da-diep-ult-layer-boom": "da-diep/ult-layer-boom-602d3a2e.wav"
   },
   "surfaces": [
     "roster",

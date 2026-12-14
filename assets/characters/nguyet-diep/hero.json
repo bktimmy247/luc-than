@@ -157,6 +157,22 @@
           {
             "cue": "nguyet-diep-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "nguyet-diep-ult-layer-boom",
+            "at": "hit",
+            "lead": 330,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
+          },
+          {
+            "cue": "nguyet-diep-ult-layer-strike",
+            "at": "hit",
+            "lead": 0,
+            "hit": 17,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "order": [
@@ -270,7 +286,9 @@
     "nguyet-diep-ultimate": "nguyet-diep/ultimate.wav",
     "nguyet-diep-ultimate-vfx": "nguyet-diep/ultimate-vfx.wav",
     "nguyet-diep-ultimate-hit": "nguyet-diep/ultimate-hit.wav",
-    "nguyet-diep-passive": "nguyet-diep/passive.wav"
+    "nguyet-diep-passive": "nguyet-diep/passive.wav",
+    "nguyet-diep-ult-layer-boom": "nguyet-diep/ult-layer-boom-80a2f639.wav",
+    "nguyet-diep-ult-layer-strike": "nguyet-diep/ult-layer-strike-5f91e739.wav"
   },
   "surfaces": [
     "roster",

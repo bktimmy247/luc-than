@@ -116,6 +116,20 @@
           {
             "cue": "chuc-long-hoa-dong-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "chuc-long-hoa-dong-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
+          },
+          {
+            "cue": "chuc-long-hoa-dong-ult-layer-follow",
+            "at": "stage",
+            "lead": 240,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -231,7 +245,9 @@
     "chuc-long-hoa-dong-ultimate": "chuc-long-hoa-dong/ultimate.wav",
     "chuc-long-hoa-dong-ultimate-vfx": "chuc-long-hoa-dong/ultimate-vfx.wav",
     "chuc-long-hoa-dong-ultimate-hit": "chuc-long-hoa-dong/ultimate-hit.wav",
-    "chuc-long-hoa-dong-hit": "chuc-long-hoa-dong/hit.wav"
+    "chuc-long-hoa-dong-hit": "chuc-long-hoa-dong/hit.wav",
+    "chuc-long-hoa-dong-ult-layer-boom": "chuc-long-hoa-dong/ult-layer-boom-b0d78fca.wav",
+    "chuc-long-hoa-dong-ult-layer-follow": "chuc-long-hoa-dong/ult-layer-follow-2a6cd0ee.wav"
   },
   "surfaces": [
     "roster",

@@ -119,6 +119,14 @@
           {
             "cue": "xich-nhat-dao-dong-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "xich-nhat-dao-dong-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -223,7 +231,8 @@
     "xich-nhat-dao-dong-ultimate": "xich-nhat-dao-dong/ultimate.wav",
     "xich-nhat-dao-dong-ultimate-vfx": "xich-nhat-dao-dong/ultimate-vfx.wav",
     "xich-nhat-dao-dong-ultimate-hit": "xich-nhat-dao-dong/ultimate-hit.wav",
-    "xich-nhat-dao-dong-hit": "xich-nhat-dao-dong/hit.wav"
+    "xich-nhat-dao-dong-hit": "xich-nhat-dao-dong/hit.wav",
+    "xich-nhat-dao-dong-ult-layer-boom": "xich-nhat-dao-dong/ult-layer-boom-ed523402.wav"
   },
   "surfaces": [
     "roster",

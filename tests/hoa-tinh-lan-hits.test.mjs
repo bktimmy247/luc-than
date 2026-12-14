@@ -28,7 +28,8 @@ test('basic: 6 punch markers at the clip frames, one per-punch SFX cue on each',
 test('ultimate: 2 impact markers, one SFX per impact, cinematic dim is night-black (owner 02/12) + zoom on enemies', () => {
   const u = hero.battle.actions.ultimate;
   assert.deepEqual(u.hits, ULTI);
-  const hitCues = u.sfx.filter(s => s.at === 'hit');
+  // Layered ult cues (owner 14/12/2026 "Làm cả 58 tướng", tests/ult-layers.test.mjs) ride on top; the owner's cues stay 1 per impact.
+  const hitCues = u.sfx.filter(s => s.at === 'hit' && !/-ult-layer-/.test(s.cue));
   assert.deepEqual(hitCues.map(s => s.hit), [0, 1]);
   assert.equal(hero.kit.ultimate.hits, 2); assert.equal(HOA_TINH_LAN_KIT.ultimate.hits, 2);
   assert.equal(u.cinematic.dim.color, '#020308');

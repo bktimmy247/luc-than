@@ -148,6 +148,14 @@
           {
             "cue": "lang-van-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "lang-van-ult-layer-boom",
+            "at": "hit",
+            "lead": 300,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -179,7 +187,8 @@
     "lang-van-ultimate-vortex": "lang-van/ultimate-vortex.wav",
     "lang-van-basic-1": "lang-van/atk-bang-efd892d4.wav",
     "lang-van-basic-2": "lang-van/atk-bang-efd892d4.wav",
-    "lang-van-basic-3": "lang-van/atk-gai-90bd2748.wav"
+    "lang-van-basic-3": "lang-van/atk-gai-90bd2748.wav",
+    "lang-van-ult-layer-boom": "lang-van/ult-layer-boom-466b232d.wav"
   },
   "surfaces": [
     "roster",

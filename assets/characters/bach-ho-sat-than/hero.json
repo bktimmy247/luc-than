@@ -125,6 +125,14 @@
             "cue": "bach-ho-sat-than-sutu-hong",
             "at": "release",
             "lead": 0
+          },
+          {
+            "cue": "bach-ho-sat-than-ult-layer-boom",
+            "at": "hit",
+            "lead": 420,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -235,7 +243,8 @@
     "bach-ho-sat-than-ultimate-vfx": "bach-ho-sat-than/ultimate-vfx.wav",
     "bach-ho-sat-than-ultimate-hit": "bach-ho-sat-than/ultimate-hit.wav",
     "bach-ho-sat-than-hit": "bach-ho-sat-than/hit.wav",
-    "bach-ho-sat-than-sutu-hong": "bach-ho-sat-than/sutu-hong.wav"
+    "bach-ho-sat-than-sutu-hong": "bach-ho-sat-than/sutu-hong.wav",
+    "bach-ho-sat-than-ult-layer-boom": "bach-ho-sat-than/ult-layer-boom-c7803374.wav"
   },
   "surfaces": [
     "roster",

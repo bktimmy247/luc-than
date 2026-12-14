@@ -117,6 +117,14 @@
           {
             "cue": "lang-tieu-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "lang-tieu-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -257,7 +265,8 @@
     "lang-tieu-ultimate-vfx": "lang-tieu/ultimate-vfx.wav",
     "lang-tieu-ultimate-hit": "lang-tieu/ultimate-hit.wav",
     "lang-tieu-hit": "lang-tieu/hit.wav",
-    "lang-tieu-passive": "lang-tieu/passive.wav"
+    "lang-tieu-passive": "lang-tieu/passive.wav",
+    "lang-tieu-ult-layer-boom": "lang-tieu/ult-layer-boom-10761892.wav"
   },
   "surfaces": [
     "roster",

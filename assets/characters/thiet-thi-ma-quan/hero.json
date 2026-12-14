@@ -120,6 +120,14 @@
           {
             "cue": "thiet-thi-ma-quan-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "thiet-thi-ma-quan-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -218,7 +226,8 @@
     "thiet-thi-ma-quan-ultimate": "thiet-thi-ma-quan/ultimate.wav",
     "thiet-thi-ma-quan-ultimate-vfx": "thiet-thi-ma-quan/ultimate-vfx.wav",
     "thiet-thi-ma-quan-ultimate-hit": "thiet-thi-ma-quan/ultimate-hit.wav",
-    "thiet-thi-ma-quan-hit": "thiet-thi-ma-quan/hit.wav"
+    "thiet-thi-ma-quan-hit": "thiet-thi-ma-quan/hit.wav",
+    "thiet-thi-ma-quan-ult-layer-boom": "thiet-thi-ma-quan/ult-layer-boom-10761892.wav"
   },
   "surfaces": [
     "roster",

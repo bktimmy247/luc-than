@@ -117,6 +117,22 @@
           {
             "cue": "khaos-impact",
             "at": "hit"
+          },
+          {
+            "cue": "khaos-ult-layer-boom",
+            "at": "hit",
+            "lead": 300,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
+          },
+          {
+            "cue": "khaos-ult-layer-follow",
+            "at": "hit",
+            "lead": 240,
+            "hit": 1,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "cinematic": {
@@ -214,7 +230,9 @@
   "sfx": {
     "khaos-basic": "khaos/basic.wav",
     "khaos-impact": "khaos/impact.wav",
-    "khaos-ultimate": "khaos/ultimate.wav"
+    "khaos-ultimate": "khaos/ultimate.wav",
+    "khaos-ult-layer-boom": "khaos/ult-layer-boom-715db724.wav",
+    "khaos-ult-layer-follow": "khaos/ult-layer-follow-7304598f.wav"
   },
   "surfaces": [
     "roster",

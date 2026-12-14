@@ -116,6 +116,20 @@
           {
             "cue": "sa-lau-lao-quy-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "sa-lau-lao-quy-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
+          },
+          {
+            "cue": "sa-lau-lao-quy-ult-layer-follow",
+            "at": "stage",
+            "lead": 240,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -217,7 +231,9 @@
     "sa-lau-lao-quy-ultimate": "sa-lau-lao-quy/ultimate.wav",
     "sa-lau-lao-quy-ultimate-vfx": "sa-lau-lao-quy/ultimate-vfx.wav",
     "sa-lau-lao-quy-ultimate-hit": "sa-lau-lao-quy/ultimate-hit.wav",
-    "sa-lau-lao-quy-hit": "sa-lau-lao-quy/hit.wav"
+    "sa-lau-lao-quy-hit": "sa-lau-lao-quy/hit.wav",
+    "sa-lau-lao-quy-ult-layer-boom": "sa-lau-lao-quy/ult-layer-boom-5278c744.wav",
+    "sa-lau-lao-quy-ult-layer-follow": "sa-lau-lao-quy/ult-layer-follow-d76950e2.wav"
   },
   "surfaces": [
     "roster",

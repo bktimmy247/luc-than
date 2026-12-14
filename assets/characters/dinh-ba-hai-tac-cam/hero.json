@@ -119,6 +119,14 @@
           {
             "cue": "dinh-ba-hai-tac-cam-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "dinh-ba-hai-tac-cam-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -217,7 +225,8 @@
     "dinh-ba-hai-tac-cam-ultimate": "dinh-ba-hai-tac-cam/ultimate.wav",
     "dinh-ba-hai-tac-cam-ultimate-vfx": "dinh-ba-hai-tac-cam/ultimate-vfx.wav",
     "dinh-ba-hai-tac-cam-hit": "dinh-ba-hai-tac-cam/hit.wav",
-    "dinh-ba-hai-tac-cam-ultimate-hit": "dinh-ba-hai-tac-cam/ultimate-hit.wav"
+    "dinh-ba-hai-tac-cam-ultimate-hit": "dinh-ba-hai-tac-cam/ultimate-hit.wav",
+    "dinh-ba-hai-tac-cam-ult-layer-boom": "dinh-ba-hai-tac-cam/ult-layer-boom-7808ee04.wav"
   },
   "surfaces": [
     "roster",

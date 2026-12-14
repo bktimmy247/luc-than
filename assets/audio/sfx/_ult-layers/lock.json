@@ -1,0 +1,3476 @@
+{
+ "schema": "hon-viet-ult-layers/v1",
+ "recipes": "assets/audio/sfx/_ult-layers/recipes.json",
+ "heroes": {
+  "bach-dien": {
+   "he": "soul",
+   "cues": [
+    {
+     "cue": "bach-dien-ult-layer-boom",
+     "file": "bach-dien/ult-layer-boom-602d3a2e.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 420,
+     "hitAtMs": 420,
+     "peakMs": 435,
+     "ms": 1320,
+     "mixScale": 0.62,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 180
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 300
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 420
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 420
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 420
+      }
+     ]
+    }
+   ]
+  },
+  "bach-ho-sat-than": {
+   "he": "kim",
+   "cues": [
+    {
+     "cue": "bach-ho-sat-than-ult-layer-boom",
+     "file": "bach-ho-sat-than/ult-layer-boom-c7803374.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 420,
+     "hitAtMs": 420,
+     "peakMs": 424,
+     "ms": 1925,
+     "mixScale": 0.667,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 180
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 300
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 420
+      },
+      {
+       "layer": "armor",
+       "file": "_pixabay/armor-impact-393843.mp3",
+       "atMs": 420
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 420
+      }
+     ]
+    }
+   ]
+  },
+  "bach-nhan-dong-nhan": {
+   "he": "kim",
+   "cues": [
+    {
+     "cue": "bach-nhan-dong-nhan-ult-layer-boom",
+     "file": "bach-nhan-dong-nhan/ult-layer-boom-dc1d1492.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 404,
+     "ms": 1905,
+     "mixScale": 0.743,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "armor",
+       "file": "_pixabay/armor-impact-393843.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "bach-nhan-dong-nhan-ult-layer-follow",
+     "file": "bach-nhan-dong-nhan/ult-layer-follow-e407ebc0.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 719,
+     "mixScale": 0.643,
+     "layers": [
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "execute-hi",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "bach-y-van-phong": {
+   "he": "moc",
+   "cues": [
+    {
+     "cue": "bach-y-van-phong-ult-layer-boom",
+     "file": "bach-y-van-phong/ult-layer-boom-de3abaf2.wav",
+     "at": "hit",
+     "lead": 420,
+     "hitAtMs": 420,
+     "peakMs": 427,
+     "ms": 1420,
+     "mixScale": 0.606,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 420
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 420
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 420
+      }
+     ]
+    },
+    {
+     "cue": "bach-y-van-phong-ult-layer-follow",
+     "file": "bach-y-van-phong/ult-layer-follow-e37df4cd.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 259,
+     "ms": 1140,
+     "mixScale": 0.745,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "bich-diep-thuyen-phu": {
+   "he": "thuy",
+   "cues": [
+    {
+     "cue": "bich-diep-thuyen-phu-ult-layer-boom",
+     "file": "bich-diep-thuyen-phu/ult-layer-boom-b8587afd.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 416,
+     "ms": 1600,
+     "mixScale": 0.721,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "splash",
+       "file": "_pixabay/water-splash-02-352021.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "bich-diep-thuyen-phu-ult-layer-follow",
+     "file": "bich-diep-thuyen-phu/ult-layer-follow-7304598f.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1040,
+     "mixScale": 0.614,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "can-hon-phan-quan": {
+   "he": "hoa",
+   "cues": [
+    {
+     "cue": "can-hon-phan-quan-ult-layer-boom",
+     "file": "can-hon-phan-quan/ult-layer-boom-ed523402.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1300,
+     "mixScale": 0.662,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "chi-dien-hon-su": {
+   "he": "hoa",
+   "cues": [
+    {
+     "cue": "chi-dien-hon-su-ult-layer-boom",
+     "file": "chi-dien-hon-su/ult-layer-boom-b0d78fca.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1300,
+     "mixScale": 0.683,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "chi-dien-hon-su-ult-layer-follow",
+     "file": "chi-dien-hon-su/ult-layer-follow-2a6cd0ee.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 260,
+     "ms": 1040,
+     "mixScale": 0.648,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "chu-tuoc-hoa-than": {
+   "he": "hoa",
+   "cues": [
+    {
+     "cue": "chu-tuoc-hoa-than-ult-layer-strike",
+     "file": "chu-tuoc-hoa-than/ult-layer-strike-9ef9114a.wav",
+     "at": "hit",
+     "hitAtMs": 20,
+     "peakMs": 28,
+     "ms": 820,
+     "mixScale": 0.559,
+     "layers": [
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 20
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 20
+      }
+     ]
+    }
+   ]
+  },
+  "chuc-long-hoa-dong": {
+   "he": "hoa",
+   "cues": [
+    {
+     "cue": "chuc-long-hoa-dong-ult-layer-boom",
+     "file": "chuc-long-hoa-dong/ult-layer-boom-b0d78fca.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1300,
+     "mixScale": 0.683,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "chuc-long-hoa-dong-ult-layer-follow",
+     "file": "chuc-long-hoa-dong/ult-layer-follow-2a6cd0ee.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 260,
+     "ms": 1040,
+     "mixScale": 0.648,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "cot-luan-thiet-nu": {
+   "he": "kim",
+   "cues": [
+    {
+     "cue": "cot-luan-thiet-nu-ult-layer-boom",
+     "file": "cot-luan-thiet-nu/ult-layer-boom-10761892.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 404,
+     "ms": 1905,
+     "mixScale": 0.701,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "armor",
+       "file": "_pixabay/armor-impact-393843.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "da-diep": {
+   "he": "soul",
+   "cues": [
+    {
+     "cue": "da-diep-ult-layer-boom",
+     "file": "da-diep/ult-layer-boom-602d3a2e.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 420,
+     "hitAtMs": 420,
+     "peakMs": 435,
+     "ms": 1320,
+     "mixScale": 0.62,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 180
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 300
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 420
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 420
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 420
+      }
+     ]
+    }
+   ]
+  },
+  "dang-lung-ngu-nu": {
+   "he": "thuy",
+   "cues": [
+    {
+     "cue": "dang-lung-ngu-nu-ult-layer-boom",
+     "file": "dang-lung-ngu-nu/ult-layer-boom-b8587afd.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 416,
+     "ms": 1600,
+     "mixScale": 0.721,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "splash",
+       "file": "_pixabay/water-splash-02-352021.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "dang-lung-ngu-nu-ult-layer-follow",
+     "file": "dang-lung-ngu-nu/ult-layer-follow-7304598f.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1040,
+     "mixScale": 0.614,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "dang-phat-yeu-co": {
+   "he": "moc",
+   "cues": [
+    {
+     "cue": "dang-phat-yeu-co-ult-layer-boom",
+     "file": "dang-phat-yeu-co/ult-layer-boom-b7462246.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 407,
+     "ms": 1400,
+     "mixScale": 0.61,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "dang-phat-yeu-co-ult-layer-follow",
+     "file": "dang-phat-yeu-co/ult-layer-follow-e37df4cd.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 259,
+     "ms": 1140,
+     "mixScale": 0.745,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "dao-ngau-tuong-quan": {
+   "he": "tho",
+   "cues": [
+    {
+     "cue": "dao-ngau-tuong-quan-ult-layer-boom",
+     "file": "dao-ngau-tuong-quan/ult-layer-boom-5278c744.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1400,
+     "mixScale": 0.475,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "dao-ngau-tuong-quan-ult-layer-follow",
+     "file": "dao-ngau-tuong-quan/ult-layer-follow-d76950e2.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1140,
+     "mixScale": 0.688,
+     "layers": [
+      {
+       "layer": "punch-a",
+       "file": "hoa-tinh-lan/basic-punch-4.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "punch-b",
+       "file": "hoa-tinh-lan/basic-punch-3.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "dinh-ba-hai-tac-cam": {
+   "he": "thuy",
+   "cues": [
+    {
+     "cue": "dinh-ba-hai-tac-cam-ult-layer-boom",
+     "file": "dinh-ba-hai-tac-cam/ult-layer-boom-7808ee04.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 416,
+     "ms": 1600,
+     "mixScale": 0.758,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "splash",
+       "file": "_pixabay/water-splash-02-352021.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "hai-nhan-dong-tu": {
+   "he": "thuy",
+   "cues": [
+    {
+     "cue": "hai-nhan-dong-tu-ult-layer-boom",
+     "file": "hai-nhan-dong-tu/ult-layer-boom-b8587afd.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 416,
+     "ms": 1600,
+     "mixScale": 0.721,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "splash",
+       "file": "_pixabay/water-splash-02-352021.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "hai-nhan-dong-tu-ult-layer-follow",
+     "file": "hai-nhan-dong-tu/ult-layer-follow-7304598f.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1040,
+     "mixScale": 0.614,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "hau-tho-dia-mau": {
+   "he": "tho",
+   "cues": [
+    {
+     "cue": "hau-tho-dia-mau-ult-layer-boom",
+     "file": "hau-tho-dia-mau/ult-layer-boom-5278c744.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1400,
+     "mixScale": 0.475,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "hau-tho-dia-mau-ult-layer-follow",
+     "file": "hau-tho-dia-mau/ult-layer-follow-d76950e2.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1140,
+     "mixScale": 0.688,
+     "layers": [
+      {
+       "layer": "punch-a",
+       "file": "hoa-tinh-lan/basic-punch-4.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "punch-b",
+       "file": "hoa-tinh-lan/basic-punch-3.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "ho-lo-thon-thien-dong": {
+   "he": "tho",
+   "cues": [
+    {
+     "cue": "ho-lo-thon-thien-dong-ult-layer-boom",
+     "file": "ho-lo-thon-thien-dong/ult-layer-boom-5278c744.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1400,
+     "mixScale": 0.475,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "ho-lo-thon-thien-dong-ult-layer-follow",
+     "file": "ho-lo-thon-thien-dong/ult-layer-follow-d76950e2.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1140,
+     "mixScale": 0.688,
+     "layers": [
+      {
+       "layer": "punch-a",
+       "file": "hoa-tinh-lan/basic-punch-4.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "punch-b",
+       "file": "hoa-tinh-lan/basic-punch-3.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "hoa-nghiet-nu": {
+   "he": "moc",
+   "cues": [
+    {
+     "cue": "hoa-nghiet-nu-ult-layer-boom",
+     "file": "hoa-nghiet-nu/ult-layer-boom-b7462246.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 407,
+     "ms": 1400,
+     "mixScale": 0.61,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "hoa-nghiet-nu-ult-layer-follow",
+     "file": "hoa-nghiet-nu/ult-layer-follow-e37df4cd.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 259,
+     "ms": 1140,
+     "mixScale": 0.745,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "hoa-tinh-lan": {
+   "he": "hoa",
+   "cues": [
+    {
+     "cue": "hoa-tinh-lan-ult-layer-boom",
+     "file": "hoa-tinh-lan/ult-layer-boom-4b20fd20.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 420,
+     "hitAtMs": 420,
+     "peakMs": 420,
+     "ms": 1320,
+     "mixScale": 0.718,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 420
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 420
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 420
+      }
+     ]
+    },
+    {
+     "cue": "hoa-tinh-lan-ult-layer-follow",
+     "file": "hoa-tinh-lan/ult-layer-follow-2a6cd0ee.wav",
+     "at": "hit",
+     "hit": 1,
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 260,
+     "ms": 1040,
+     "mixScale": 0.648,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "huong-hoa-vo-dau-tang": {
+   "he": "hoa",
+   "cues": [
+    {
+     "cue": "huong-hoa-vo-dau-tang-ult-layer-boom",
+     "file": "huong-hoa-vo-dau-tang/ult-layer-boom-b0d78fca.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1300,
+     "mixScale": 0.683,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "huong-hoa-vo-dau-tang-ult-layer-follow",
+     "file": "huong-hoa-vo-dau-tang/ult-layer-follow-2a6cd0ee.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 260,
+     "ms": 1040,
+     "mixScale": 0.648,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "khac-an-lao-tuong": {
+   "he": "tho",
+   "cues": [
+    {
+     "cue": "khac-an-lao-tuong-ult-layer-boom",
+     "file": "khac-an-lao-tuong/ult-layer-boom-5278c744.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1400,
+     "mixScale": 0.475,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "khac-an-lao-tuong-ult-layer-follow",
+     "file": "khac-an-lao-tuong/ult-layer-follow-d76950e2.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1140,
+     "mixScale": 0.688,
+     "layers": [
+      {
+       "layer": "punch-a",
+       "file": "hoa-tinh-lan/basic-punch-4.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "punch-b",
+       "file": "hoa-tinh-lan/basic-punch-3.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "khaos": {
+   "he": "thuy",
+   "cues": [
+    {
+     "cue": "khaos-ult-layer-boom",
+     "file": "khaos/ult-layer-boom-715db724.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 300,
+     "hitAtMs": 300,
+     "peakMs": 316,
+     "ms": 1500,
+     "mixScale": 0.67,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "splash",
+       "file": "_pixabay/water-splash-02-352021.mp3",
+       "atMs": 300
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 300
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 300
+      }
+     ]
+    },
+    {
+     "cue": "khaos-ult-layer-follow",
+     "file": "khaos/ult-layer-follow-7304598f.wav",
+     "at": "hit",
+     "hit": 1,
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1040,
+     "mixScale": 0.614,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "khiet-dan": {
+   "he": "thuy",
+   "cues": [
+    {
+     "cue": "khiet-dan-ult-layer-boom",
+     "file": "khiet-dan/ult-layer-boom-7808ee04.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 416,
+     "ms": 1600,
+     "mixScale": 0.758,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "splash",
+       "file": "_pixabay/water-splash-02-352021.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "kho-lau-cham-nu": {
+   "he": "tho",
+   "cues": [
+    {
+     "cue": "kho-lau-cham-nu-ult-layer-boom",
+     "file": "kho-lau-cham-nu/ult-layer-boom-5278c744.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1400,
+     "mixScale": 0.475,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "kho-lau-cham-nu-ult-layer-follow",
+     "file": "kho-lau-cham-nu/ult-layer-follow-d76950e2.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1140,
+     "mixScale": 0.688,
+     "layers": [
+      {
+       "layer": "punch-a",
+       "file": "hoa-tinh-lan/basic-punch-4.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "punch-b",
+       "file": "hoa-tinh-lan/basic-punch-3.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "kim-o-chien-than": {
+   "he": "hoa",
+   "cues": [
+    {
+     "cue": "kim-o-chien-than-ult-layer-strike",
+     "file": "kim-o-chien-than/ult-layer-strike-9ef9114a.wav",
+     "at": "hit",
+     "hitAtMs": 20,
+     "peakMs": 28,
+     "ms": 820,
+     "mixScale": 0.559,
+     "layers": [
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 20
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 20
+      }
+     ]
+    }
+   ]
+  },
+  "kinh-ho-yeu": {
+   "he": "thuy",
+   "cues": [
+    {
+     "cue": "kinh-ho-yeu-ult-layer-boom",
+     "file": "kinh-ho-yeu/ult-layer-boom-b8587afd.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 416,
+     "ms": 1600,
+     "mixScale": 0.721,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "splash",
+       "file": "_pixabay/water-splash-02-352021.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "kinh-ho-yeu-ult-layer-follow",
+     "file": "kinh-ho-yeu/ult-layer-follow-7304598f.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1040,
+     "mixScale": 0.614,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "lang-chan": {
+   "he": "thuy",
+   "cues": [
+    {
+     "cue": "lang-chan-ult-layer-boom",
+     "file": "lang-chan/ult-layer-boom-7808ee04.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 416,
+     "ms": 1600,
+     "mixScale": 0.758,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "splash",
+       "file": "_pixabay/water-splash-02-352021.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "lang-nguyet": {
+   "he": "moc",
+   "cues": [
+    {
+     "cue": "lang-nguyet-ult-layer-boom",
+     "file": "lang-nguyet/ult-layer-boom-94f8d081.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 407,
+     "ms": 1400,
+     "mixScale": 0.61,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "lang-tieu": {
+   "he": "kim",
+   "cues": [
+    {
+     "cue": "lang-tieu-ult-layer-boom",
+     "file": "lang-tieu/ult-layer-boom-10761892.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 404,
+     "ms": 1905,
+     "mixScale": 0.701,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "armor",
+       "file": "_pixabay/armor-impact-393843.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "lang-van": {
+   "he": "thuy",
+   "cues": [
+    {
+     "cue": "lang-van-ult-layer-boom",
+     "file": "lang-van/ult-layer-boom-466b232d.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 300,
+     "hitAtMs": 300,
+     "peakMs": 316,
+     "ms": 1500,
+     "mixScale": 0.655,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 60
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 180
+      },
+      {
+       "layer": "splash",
+       "file": "_pixabay/water-splash-02-352021.mp3",
+       "atMs": 300
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 300
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 300
+      }
+     ]
+    }
+   ]
+  },
+  "mo-bia-kiem-khach": {
+   "he": "kim",
+   "cues": [
+    {
+     "cue": "mo-bia-kiem-khach-ult-layer-boom",
+     "file": "mo-bia-kiem-khach/ult-layer-boom-10761892.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 404,
+     "ms": 1905,
+     "mixScale": 0.701,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "armor",
+       "file": "_pixabay/armor-impact-393843.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "mong-diep-lang": {
+   "he": "tho",
+   "cues": [
+    {
+     "cue": "mong-diep-lang-ult-layer-boom",
+     "file": "mong-diep-lang/ult-layer-boom-5278c744.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1400,
+     "mixScale": 0.475,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "mong-diep-lang-ult-layer-follow",
+     "file": "mong-diep-lang/ult-layer-follow-d76950e2.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1140,
+     "mixScale": 0.688,
+     "layers": [
+      {
+       "layer": "punch-a",
+       "file": "hoa-tinh-lan/basic-punch-4.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "punch-b",
+       "file": "hoa-tinh-lan/basic-punch-3.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "nam-doc-tieu-vu": {
+   "he": "moc",
+   "cues": [
+    {
+     "cue": "nam-doc-tieu-vu-ult-layer-boom",
+     "file": "nam-doc-tieu-vu/ult-layer-boom-b7462246.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 407,
+     "ms": 1400,
+     "mixScale": 0.61,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "nam-doc-tieu-vu-ult-layer-follow",
+     "file": "nam-doc-tieu-vu/ult-layer-follow-e37df4cd.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 259,
+     "ms": 1140,
+     "mixScale": 0.745,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "nghiep-hoa-tu-la": {
+   "he": "hoa",
+   "cues": [
+    {
+     "cue": "nghiep-hoa-tu-la-ult-layer-boom",
+     "file": "nghiep-hoa-tu-la/ult-layer-boom-ed523402.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1300,
+     "mixScale": 0.662,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "ngu-cot-kiem-co": {
+   "he": "thuy",
+   "cues": [
+    {
+     "cue": "ngu-cot-kiem-co-ult-layer-boom",
+     "file": "ngu-cot-kiem-co/ult-layer-boom-7808ee04.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 416,
+     "ms": 1600,
+     "mixScale": 0.758,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "splash",
+       "file": "_pixabay/water-splash-02-352021.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "nguyet-diep": {
+   "he": "soul",
+   "cues": [
+    {
+     "cue": "nguyet-diep-ult-layer-boom",
+     "file": "nguyet-diep/ult-layer-boom-80a2f639.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 330,
+     "hitAtMs": 330,
+     "peakMs": 345,
+     "ms": 1230,
+     "mixScale": 0.669,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 330
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 330
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 330
+      }
+     ]
+    },
+    {
+     "cue": "nguyet-diep-ult-layer-strike",
+     "file": "nguyet-diep/ult-layer-strike-5f91e739.wav",
+     "at": "hit",
+     "hit": 17,
+     "hitAtMs": 20,
+     "peakMs": 13,
+     "ms": 453,
+     "mixScale": 0.712,
+     "layers": [
+      {
+       "layer": "execute-hi",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 20
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 20
+      }
+     ]
+    }
+   ]
+  },
+  "nyx": {
+   "he": "soul",
+   "cues": [
+    {
+     "cue": "nyx-ult-layer-boom",
+     "file": "nyx/ult-layer-boom-701d0abb.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 415,
+     "ms": 1300,
+     "mixScale": 0.656,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "qua-nhan-khong-mat": {
+   "he": "moc",
+   "cues": [
+    {
+     "cue": "qua-nhan-khong-mat-ult-layer-boom",
+     "file": "qua-nhan-khong-mat/ult-layer-boom-b7462246.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 407,
+     "ms": 1400,
+     "mixScale": 0.61,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "qua-nhan-khong-mat-ult-layer-follow",
+     "file": "qua-nhan-khong-mat/ult-layer-follow-e37df4cd.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 259,
+     "ms": 1140,
+     "mixScale": 0.745,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "sa-lau-lao-quy": {
+   "he": "tho",
+   "cues": [
+    {
+     "cue": "sa-lau-lao-quy-ult-layer-boom",
+     "file": "sa-lau-lao-quy/ult-layer-boom-5278c744.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1400,
+     "mixScale": 0.475,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "sa-lau-lao-quy-ult-layer-follow",
+     "file": "sa-lau-lao-quy/ult-layer-follow-d76950e2.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1140,
+     "mixScale": 0.688,
+     "layers": [
+      {
+       "layer": "punch-a",
+       "file": "hoa-tinh-lan/basic-punch-4.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "punch-b",
+       "file": "hoa-tinh-lan/basic-punch-3.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "tam-lo-hong-nu": {
+   "he": "hoa",
+   "cues": [
+    {
+     "cue": "tam-lo-hong-nu-ult-layer-boom",
+     "file": "tam-lo-hong-nu/ult-layer-boom-b0d78fca.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1300,
+     "mixScale": 0.683,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "tam-lo-hong-nu-ult-layer-follow",
+     "file": "tam-lo-hong-nu/ult-layer-follow-2a6cd0ee.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 260,
+     "ms": 1040,
+     "mixScale": 0.648,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "tam-ti-lao-mau": {
+   "he": "moc",
+   "cues": [
+    {
+     "cue": "tam-ti-lao-mau-ult-layer-boom",
+     "file": "tam-ti-lao-mau/ult-layer-boom-b7462246.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 407,
+     "ms": 1400,
+     "mixScale": 0.61,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "tam-ti-lao-mau-ult-layer-follow",
+     "file": "tam-ti-lao-mau/ult-layer-follow-e37df4cd.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 259,
+     "ms": 1140,
+     "mixScale": 0.745,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "thach-dien-phat-tu": {
+   "he": "tho",
+   "cues": [
+    {
+     "cue": "thach-dien-phat-tu-ult-layer-boom",
+     "file": "thach-dien-phat-tu/ult-layer-boom-5278c744.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1400,
+     "mixScale": 0.475,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "thach-dien-phat-tu-ult-layer-follow",
+     "file": "thach-dien-phat-tu/ult-layer-follow-d76950e2.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1140,
+     "mixScale": 0.688,
+     "layers": [
+      {
+       "layer": "punch-a",
+       "file": "hoa-tinh-lan/basic-punch-4.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "punch-b",
+       "file": "hoa-tinh-lan/basic-punch-3.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "thach-thai-mau": {
+   "he": "tho",
+   "cues": [
+    {
+     "cue": "thach-thai-mau-ult-layer-boom",
+     "file": "thach-thai-mau/ult-layer-boom-5278c744.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1400,
+     "mixScale": 0.475,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "thach-thai-mau-ult-layer-follow",
+     "file": "thach-thai-mau/ult-layer-follow-d76950e2.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1140,
+     "mixScale": 0.688,
+     "layers": [
+      {
+       "layer": "punch-a",
+       "file": "hoa-tinh-lan/basic-punch-4.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "punch-b",
+       "file": "hoa-tinh-lan/basic-punch-3.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "thanh-de-xuan-than": {
+   "he": "moc",
+   "cues": [
+    {
+     "cue": "thanh-de-xuan-than-ult-layer-boom",
+     "file": "thanh-de-xuan-than/ult-layer-boom-b7462246.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 407,
+     "ms": 1400,
+     "mixScale": 0.61,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "thanh-de-xuan-than-ult-layer-follow",
+     "file": "thanh-de-xuan-than/ult-layer-follow-e37df4cd.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 259,
+     "ms": 1140,
+     "mixScale": 0.745,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "thiet-hac-dao-nhan": {
+   "he": "kim",
+   "cues": [
+    {
+     "cue": "thiet-hac-dao-nhan-ult-layer-boom",
+     "file": "thiet-hac-dao-nhan/ult-layer-boom-10761892.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 404,
+     "ms": 1905,
+     "mixScale": 0.701,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "armor",
+       "file": "_pixabay/armor-impact-393843.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "thiet-phien-ke-nu": {
+   "he": "kim",
+   "cues": [
+    {
+     "cue": "thiet-phien-ke-nu-ult-layer-boom",
+     "file": "thiet-phien-ke-nu/ult-layer-boom-dc1d1492.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 404,
+     "ms": 1905,
+     "mixScale": 0.743,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "armor",
+       "file": "_pixabay/armor-impact-393843.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "thiet-phien-ke-nu-ult-layer-follow",
+     "file": "thiet-phien-ke-nu/ult-layer-follow-e407ebc0.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 719,
+     "mixScale": 0.643,
+     "layers": [
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "execute-hi",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "thiet-thi-ma-quan": {
+   "he": "kim",
+   "cues": [
+    {
+     "cue": "thiet-thi-ma-quan-ult-layer-boom",
+     "file": "thiet-thi-ma-quan/ult-layer-boom-10761892.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 404,
+     "ms": 1905,
+     "mixScale": 0.701,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "armor",
+       "file": "_pixabay/armor-impact-393843.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "tho-a": {
+   "he": "tho",
+   "cues": [
+    {
+     "cue": "tho-a-ult-layer-boom",
+     "file": "tho-a/ult-layer-boom-27dfe4bb.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 250,
+     "hitAtMs": 250,
+     "peakMs": 250,
+     "ms": 1250,
+     "mixScale": 0.481,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "punch-a",
+       "file": "hoa-tinh-lan/basic-punch-4.wav",
+       "atMs": 10
+      },
+      {
+       "layer": "punch-b",
+       "file": "hoa-tinh-lan/basic-punch-3.wav",
+       "atMs": 130
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 250
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 250
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 250
+      }
+     ]
+    }
+   ]
+  },
+  "tieu-linh": {
+   "he": "moc",
+   "cues": [
+    {
+     "cue": "tieu-linh-ult-layer-boom",
+     "file": "tieu-linh/ult-layer-boom-94f8d081.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 407,
+     "ms": 1400,
+     "mixScale": 0.61,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "tinh-mac": {
+   "he": "soul",
+   "cues": [
+    {
+     "cue": "tinh-mac-ult-layer-boom",
+     "file": "tinh-mac/ult-layer-boom-2486b76d.wav",
+     "at": "hit",
+     "lead": 420,
+     "hitAtMs": 420,
+     "peakMs": 435,
+     "ms": 1320,
+     "mixScale": 0.671,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 420
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 420
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 420
+      }
+     ]
+    },
+    {
+     "cue": "tinh-mac-ult-layer-follow",
+     "file": "tinh-mac/ult-layer-follow-2ac3b51f.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 233,
+     "ms": 673,
+     "mixScale": 0.711,
+     "layers": [
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "execute-hi",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "toa-lien-tu-nu": {
+   "he": "kim",
+   "cues": [
+    {
+     "cue": "toa-lien-tu-nu-ult-layer-boom",
+     "file": "toa-lien-tu-nu/ult-layer-boom-dc1d1492.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 404,
+     "ms": 1905,
+     "mixScale": 0.743,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "armor",
+       "file": "_pixabay/armor-impact-393843.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "toa-lien-tu-nu-ult-layer-follow",
+     "file": "toa-lien-tu-nu/ult-layer-follow-e407ebc0.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 719,
+     "mixScale": 0.643,
+     "layers": [
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "execute-hi",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "toan-ban-thuong-nhan": {
+   "he": "kim",
+   "cues": [
+    {
+     "cue": "toan-ban-thuong-nhan-ult-layer-boom",
+     "file": "toan-ban-thuong-nhan/ult-layer-boom-dc1d1492.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 404,
+     "ms": 1905,
+     "mixScale": 0.743,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "armor",
+       "file": "_pixabay/armor-impact-393843.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "toan-ban-thuong-nhan-ult-layer-follow",
+     "file": "toan-ban-thuong-nhan/ult-layer-follow-e407ebc0.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 719,
+     "mixScale": 0.643,
+     "layers": [
+      {
+       "layer": "blade-a",
+       "file": "tinh-mac/blade-hit.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "blade-b",
+       "file": "tinh-mac/blade-hit-2.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "execute-hi",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "crackle-2",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "trieu-cot-ba-bong": {
+   "he": "thuy",
+   "cues": [
+    {
+     "cue": "trieu-cot-ba-bong-ult-layer-boom",
+     "file": "trieu-cot-ba-bong/ult-layer-boom-b8587afd.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 416,
+     "ms": 1600,
+     "mixScale": 0.721,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "splash",
+       "file": "_pixabay/water-splash-02-352021.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "soul",
+       "file": "tinh-mac/soul-burst.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "trieu-cot-ba-bong-ult-layer-follow",
+     "file": "trieu-cot-ba-bong/ult-layer-follow-7304598f.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1040,
+     "mixScale": 0.614,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-stone-s",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "truc-nhan-vo-cot": {
+   "he": "moc",
+   "cues": [
+    {
+     "cue": "truc-nhan-vo-cot-ult-layer-boom",
+     "file": "truc-nhan-vo-cot/ult-layer-boom-94f8d081.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 407,
+     "ms": 1400,
+     "mixScale": 0.61,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  },
+  "trung-co-dong-tu": {
+   "he": "moc",
+   "cues": [
+    {
+     "cue": "trung-co-dong-tu-ult-layer-boom",
+     "file": "trung-co-dong-tu/ult-layer-boom-b7462246.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 407,
+     "ms": 1400,
+     "mixScale": 0.61,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "trung-co-dong-tu-ult-layer-follow",
+     "file": "trung-co-dong-tu/ult-layer-follow-e37df4cd.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 259,
+     "ms": 1140,
+     "mixScale": 0.745,
+     "layers": [
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "bang",
+       "file": "lang-van/atk-bang-efd892d4.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "van-tuong-son-nhan": {
+   "he": "tho",
+   "cues": [
+    {
+     "cue": "van-tuong-son-nhan-ult-layer-boom",
+     "file": "van-tuong-son-nhan/ult-layer-boom-5278c744.wav",
+     "at": "hit",
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1400,
+     "mixScale": 0.475,
+     "layers": [
+      {
+       "layer": "wind",
+       "file": "bach-y-van-phong/ultimate-wind.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "boom-stone",
+       "file": "thach-dien-phat-tu/ultimate-boom.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "explode-lo",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    },
+    {
+     "cue": "van-tuong-son-nhan-ult-layer-follow",
+     "file": "van-tuong-son-nhan/ult-layer-follow-d76950e2.wav",
+     "at": "stage",
+     "lead": 240,
+     "hitAtMs": 240,
+     "peakMs": 240,
+     "ms": 1140,
+     "mixScale": 0.688,
+     "layers": [
+      {
+       "layer": "punch-a",
+       "file": "hoa-tinh-lan/basic-punch-4.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "punch-b",
+       "file": "hoa-tinh-lan/basic-punch-3.wav",
+       "atMs": 120
+      },
+      {
+       "layer": "boom-dark",
+       "file": "tinh-mac/ult-boom.wav",
+       "atMs": 240
+      },
+      {
+       "layer": "execute",
+       "file": "tich-dao/execute-impact.wav",
+       "atMs": 240
+      }
+     ]
+    }
+   ]
+  },
+  "xich-nhat-dao-dong": {
+   "he": "hoa",
+   "cues": [
+    {
+     "cue": "xich-nhat-dao-dong-ult-layer-boom",
+     "file": "xich-nhat-dao-dong/ult-layer-boom-ed523402.wav",
+     "at": "hit",
+     "hit": 0,
+     "lead": 400,
+     "hitAtMs": 400,
+     "peakMs": 400,
+     "ms": 1300,
+     "mixScale": 0.662,
+     "layers": [
+      {
+       "layer": "vortex",
+       "file": "lang-van/ultimate-vortex.wav",
+       "atMs": 0
+      },
+      {
+       "layer": "tick-a",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 160
+      },
+      {
+       "layer": "tick-b",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 280
+      },
+      {
+       "layer": "explode",
+       "file": "_pixabay/supernatural-explosion-104295.mp3",
+       "atMs": 400
+      },
+      {
+       "layer": "crackle",
+       "file": "hong-thuong/impact.wav",
+       "atMs": 400
+      },
+      {
+       "layer": "slam",
+       "file": "hoa-tinh-lan/ultimate-hit-1.wav",
+       "atMs": 400
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

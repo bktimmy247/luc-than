@@ -119,6 +119,20 @@
           {
             "cue": "thach-thai-mau-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "thach-thai-mau-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
+          },
+          {
+            "cue": "thach-thai-mau-ult-layer-follow",
+            "at": "stage",
+            "lead": 240,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -243,7 +257,9 @@
     "thach-thai-mau-ultimate": "thach-thai-mau/ultimate.wav",
     "thach-thai-mau-ultimate-vfx": "thach-thai-mau/ultimate-vfx.wav",
     "thach-thai-mau-ultimate-hit": "thach-thai-mau/ultimate-hit.wav",
-    "thach-thai-mau-hit": "thach-thai-mau/hit.wav"
+    "thach-thai-mau-hit": "thach-thai-mau/hit.wav",
+    "thach-thai-mau-ult-layer-boom": "thach-thai-mau/ult-layer-boom-5278c744.wav",
+    "thach-thai-mau-ult-layer-follow": "thach-thai-mau/ult-layer-follow-d76950e2.wav"
   },
   "surfaces": [
     "roster",

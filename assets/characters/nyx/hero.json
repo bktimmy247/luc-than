@@ -113,6 +113,14 @@
           {
             "cue": "nyx-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "nyx-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "hit": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "blink": {
@@ -216,7 +224,8 @@
     "nyx-hit": "nyx/hit.wav",
     "nyx-basic-hit": "nyx/basic-hit.wav",
     "nyx-ultimate-vfx": "nyx/ultimate-vfx.wav",
-    "nyx-ultimate-hit": "nyx/ultimate-hit.wav"
+    "nyx-ultimate-hit": "nyx/ultimate-hit.wav",
+    "nyx-ult-layer-boom": "nyx/ult-layer-boom-701d0abb.wav"
   },
   "surfaces": [
     "roster",

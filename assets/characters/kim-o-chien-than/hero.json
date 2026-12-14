@@ -119,6 +119,13 @@
           {
             "cue": "kim-o-chien-than-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "kim-o-chien-than-ult-layer-strike",
+            "at": "hit",
+            "lead": 0,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "holdLastMs": 2101,
@@ -489,7 +496,8 @@
     "kim-o-chien-than-ultimate": "kim-o-chien-than/ultimate.wav",
     "kim-o-chien-than-ultimate-vfx": "kim-o-chien-than/ultimate-vfx.wav",
     "kim-o-chien-than-ultimate-hit": "kim-o-chien-than/ultimate-hit.wav",
-    "kim-o-chien-than-hit": "kim-o-chien-than/hit.wav"
+    "kim-o-chien-than-hit": "kim-o-chien-than/hit.wav",
+    "kim-o-chien-than-ult-layer-strike": "kim-o-chien-than/ult-layer-strike-9ef9114a.wav"
   },
   "surfaces": [
     "roster",

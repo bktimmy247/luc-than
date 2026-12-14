@@ -115,6 +115,20 @@
           {
             "cue": "hai-nhan-dong-tu-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "hai-nhan-dong-tu-ult-layer-boom",
+            "at": "hit",
+            "lead": 400,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
+          },
+          {
+            "cue": "hai-nhan-dong-tu-ult-layer-follow",
+            "at": "stage",
+            "lead": 240,
+            "priority": 0.5,
+            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -233,7 +247,9 @@
     "hai-nhan-dong-tu-ultimate-vfx": "hai-nhan-dong-tu/ultimate-vfx.wav",
     "hai-nhan-dong-tu-ultimate-hit": "hai-nhan-dong-tu/ultimate-hit.wav",
     "hai-nhan-dong-tu-ultimate": "hai-nhan-dong-tu/ultimate.wav",
-    "hai-nhan-dong-tu-hit": "hai-nhan-dong-tu/hit.wav"
+    "hai-nhan-dong-tu-hit": "hai-nhan-dong-tu/hit.wav",
+    "hai-nhan-dong-tu-ult-layer-boom": "hai-nhan-dong-tu/ult-layer-boom-b8587afd.wav",
+    "hai-nhan-dong-tu-ult-layer-follow": "hai-nhan-dong-tu/ult-layer-follow-7304598f.wav"
   },
   "surfaces": [
     "roster",
