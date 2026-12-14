@@ -108,7 +108,13 @@
         "area": {
           "vfx": "vfx-ultimate",
           "anchor": "body",
-          "scale": 1.6
+          "scale": 1.6,
+          "stage": {
+            "mode": "wave",
+            "impactFrame": 9,
+            "spread": 600,
+            "lead": 500
+          }
         },
         "sfx": [
           {
