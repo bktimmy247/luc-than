@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const ult = slug => JSON.parse(readFileSync(new URL(`../assets/characters/${slug}/hero.json`, import.meta.url), 'utf8')).battle.actions.ultimate;
 const battle = readFileSync(new URL('../battle.html', import.meta.url), 'utf8');
-const ROLLOUT = ['thach-dien-phat-tu', 'lang-tieu', 'hoa-tinh-lan', 'da-diep'];
+const ROLLOUT = ['thach-dien-phat-tu', 'lang-tieu', 'hoa-tinh-lan', 'da-diep', 'nyx'];
 
 test('each rolled-out ultimate declares a feel block with impact weight and follow-through', () => {
   for (const slug of ROLLOUT) {
@@ -20,7 +20,6 @@ test('each rolled-out ultimate declares a feel block with impact weight and foll
 
 test('heroes without the opt-in are untouched', () => {
   assert.equal(ult('chu-tuoc-hoa-than').cinematic?.feel, undefined);
-  assert.equal(ult('nyx').cinematic?.feel, undefined);
 });
 
 test("Lang Tieu keeps the owner's sample ult (cutin, storm, impact, slowmo) exactly", () => {
@@ -45,6 +44,22 @@ test('Da Diep keeps the even dim with no screen flash (owner 03/12/2026)', () =>
   assert.equal(c.impact, undefined, 'no full-screen flash');
   assert.equal(c.slowmo.at, ult('da-diep').hits[0]);
   assert.ok(c.zoom.to - c.zoom.from <= 400, 'zoom is a short punch-in at the hit');
+});
+
+test('NYX (owner 14/12/2026 "Làm tiếp NYX") keeps her blink, single hit and cues; the feel follows the painted frames', () => {
+  const u = ult('nyx');
+  assert.deepEqual(u.blink, {afterimageMs: 1100, outAt: 0, arriveAt: 140, inAt: 6000, tint: '#8f2bff', alpha: 0.65, afterimageHoldMs: 600});
+  assert.deepEqual(u.hits, [4380]);
+  assert.equal(u.release, 3980);
+  assert.deepEqual(u.sfx.map(s => s.cue), ['nyx-ultimate', 'nyx-ultimate-vfx', 'nyx-ultimate-hit']);
+  const c = u.cinematic, f = c.feel;
+  assert.equal(c.slowmo.at, u.hits[0], 'hitstop lands on the void burst');
+  assert.ok(c.slowmo.ms / c.slowmo.factor <= 120, 'hitstop stays short (about 100 ms of real time)');
+  assert.ok(f.charge.from >= 670 && f.charge.to <= 1677, 'anticipation pull rides the lightning gather frames');
+  assert.ok(f.push.from < u.release && f.push.to === u.hits[0], 'camera leans in through the thrust, up to the hit');
+  assert.ok(c.zoom.to - c.zoom.from <= 400, 'zoom is a short punch-in at the hit');
+  assert.ok(c.impact.flash <= 0.15 && c.dim.alpha <= 0.5, 'the painted burst stays the brightest thing, no white-out');
+  assert.equal(f.debris, undefined, 'a blade strike throws no floor rubble');
 });
 
 test('battle.html carries the same feel blocks (runtime resynced)', () => {
