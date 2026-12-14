@@ -1118,6 +1118,7 @@ function drawAuthoredCinematic(ctx,time){
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
   if(cin.cutin&&cin.cutin.layer==='behind'&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){
    ctx.save();ctx.setTransform(1,0,0,1,0,0);
@@ -1131,6 +1132,146 @@ function drawAuthoredCinematic(ctx,time){
   }
   if(cin.feel&&typeof drawAuthoredFeelUnder==='function')drawAuthoredFeelUnder(ctx,info,cin.feel,age,time);
  }
+}
+// ---- ultimate backdrop (opt-in: hero.json battle.actions.ultimate.cinematic.backdrop) ----------------------------
+// Owner 14/12/2026 ("ulti nào nên có background để hoành tráng hơn", then "Làm cả 6 đi"): a scene painted in code
+// behind the heroes, for a few ultis where the whole sky or field changes. World space, drawn right after
+// cinematic.dim and before any unit, so heroes and the VFX stay bright on top. No images (no atlas cost), no
+// ctx.filter or shadowBlur, at most ~40 particles and a handful of gradients per frame. Reduced motion freezes the
+// particles; skipping hides the backdrop like the cut-in.
+//  backdrop {theme, from, full, to, out, alpha, ground, source}
+//   theme  rockfall | lantern-night | eyes | firesky | abyss | spring
+//   ramp   from -> full fade in, hold to `to`, fade out over `out` (same as dim)
+//   alpha  sky opacity at full (default .88); ground: floor tint opacity (default .5)
+const AUTHORED_BACKDROP_HORIZON=300;// WORLD y where the arena floor meets the sky (drawArena)
+function authoredBackdropRand(i,s){const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v);}
+function authoredBackdropRgba(c,a){return 'rgba('+c[0]+','+c[1]+','+c[2]+','+Math.max(0,Math.min(1,a)).toFixed(3)+')';}
+function authoredBackdropMix(a,b,m){return [0,1,2].map(i=>Math.round(a[i]+(b[i]-a[i])*m));}
+function authoredBackdropClamp(v){return v<0?0:v>1?1:v;}
+// sky from the top of the screen down to the horizon, then a floor tint that keeps the arena readable
+function authoredBackdropSky(k,top,mid,low,floor){
+ const {ctx,W,H,hz}=k,span=hz+300;
+ const s=ctx.createLinearGradient(0,-200,0,hz+100);
+ s.addColorStop(0,authoredBackdropRgba(top,1));s.addColorStop(.55,authoredBackdropRgba(mid,1));
+ s.addColorStop((hz+200)/span,authoredBackdropRgba(low,1));s.addColorStop(1,authoredBackdropRgba(low,0));
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=k.a;ctx.fillStyle=s;ctx.fillRect(-200,-200,W+400,span);
+ const f=ctx.createLinearGradient(0,hz-40,0,H+200);
+ f.addColorStop(0,authoredBackdropRgba(floor,0));f.addColorStop(.12,authoredBackdropRgba(floor,1));f.addColorStop(1,authoredBackdropRgba(floor,1));
+ ctx.globalAlpha=k.g;ctx.fillStyle=f;ctx.fillRect(-200,hz-40,W+400,H-hz+240);
+}
+function authoredBackdropGlow(k,x,y,r,c,a,flat){
+ if(r<=1||a<=.004)return;const {ctx}=k,f=flat||1;
+ const gr=ctx.createRadialGradient(x,y/f,0,x,y/f,r);gr.addColorStop(0,authoredBackdropRgba(c,1));gr.addColorStop(.35,authoredBackdropRgba(c,.45));gr.addColorStop(1,authoredBackdropRgba(c,0));
+ ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=Math.min(1,a);if(f!==1)ctx.scale(1,f);
+ ctx.fillStyle=gr;ctx.fillRect(x-r,y/f-r,r*2,r*2);ctx.restore();
+}
+const AUTHORED_BACKDROPS={
+ // Thạch Thai: the sky caves in, stone brown; the shadow of the stone womb spreads over the enemy side, then the
+ // floor cracks open where it lands
+ rockfall(k){
+  const {ctx,W,hz,t,age,hit,fx,fy}=k;
+  authoredBackdropSky(k,[22,13,8],[70,40,22],[150,90,46],[58,38,22]);
+  for(let i=0;i<3;i++){const x=(authoredBackdropRand(i,3)*W+t*.02*(i%2?1:-1))%(W+400)-200;authoredBackdropGlow(k,x,60+i*70,260,[190,120,60],.18*k.lv,.45);}
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgb(26,16,10)';
+  for(let i=0;i<18;i++){const sp=.18+authoredBackdropRand(i,5)*.22,y=(authoredBackdropRand(i,7)*(hz+60)+t*sp)%(hz+80)-40,x=authoredBackdropRand(i,9)*W+y*.25,r=2+authoredBackdropRand(i,11)*4;
+   ctx.globalAlpha=.75*k.lv;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}
+  const grow=authoredBackdropClamp((age-(hit-900))/900),land=authoredBackdropClamp((age-hit)/260);
+  if(grow>0&&land<1){const rx=80+grow*360;ctx.globalAlpha=.55*k.lv*(1-land);ctx.fillStyle='rgb(10,6,4)';ctx.beginPath();ctx.ellipse(fx,fy+24,rx,rx*.26,0,0,Math.PI*2);ctx.fill();}
+  if(age>=hit){
+   const fade=1-authoredBackdropClamp((age-hit-900)/500);ctx.lineCap='round';
+   for(let i=0;i<7;i++){const ang=Math.PI*2*i/7+authoredBackdropRand(i,13)*.6,len=(180+authoredBackdropRand(i,17)*220)*land;
+    const pts=[[fx,fy+24]];for(let j=1;j<=4;j++){const r=len*j/4,jit=(authoredBackdropRand(i*5+j,19)-.5)*40;pts.push([fx+Math.cos(ang)*r+jit,fy+24+Math.sin(ang)*r*.32+jit*.3]);}
+    for(const [w,c,al] of [[9,'rgb(20,10,4)',.8],[3,'rgb(255,170,80)',.9]]){
+     ctx.globalCompositeOperation=w>5?'source-over':'lighter';ctx.globalAlpha=al*fade*k.lv;ctx.strokeStyle=c;ctx.lineWidth=w;
+     ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);for(let j=1;j<pts.length;j++)ctx.lineTo(pts[j][0],pts[j][1]);ctx.stroke();}}
+   authoredBackdropGlow(k,fx,fy+24,320,[255,140,60],.35*fade*k.lv,.3);
+  }
+ },
+ // Đăng Lung: a festival night on the water, a pale moon, lanterns drifting up from the horizon
+ 'lantern-night'(k){
+  const {ctx,W,hz,t}=k;
+  authoredBackdropSky(k,[3,7,22],[12,26,58],[44,66,104],[10,22,40]);
+  authoredBackdropGlow(k,W*.78,90,150,[170,200,255],.55*k.lv);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.9*k.lv;ctx.fillStyle='rgb(232,240,255)';ctx.beginPath();ctx.arc(W*.78,90,30,0,Math.PI*2);ctx.fill();
+  ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+  for(let i=0;i<10;i++){const y=hz-6+authoredBackdropRand(i,21)*60,x=authoredBackdropRand(i,23)*W,w=60+authoredBackdropRand(i,25)*140,fl=.5+.5*Math.sin(t*.004+i*1.7);
+   ctx.globalAlpha=.22*fl*k.lv;ctx.strokeStyle='rgb(150,190,255)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-w/2,y);ctx.lineTo(x+w/2,y);ctx.stroke();}
+  for(let i=0;i<22;i++){const depth=authoredBackdropRand(i,27),sz=5+depth*10,sp=.012+depth*.02,life=(authoredBackdropRand(i,29)*900+t*sp)%(hz+120);
+   const y=hz+10-life,x=authoredBackdropRand(i,31)*W+Math.sin(t*.0012+i)*14*depth;if(y<-40)continue;
+   authoredBackdropGlow(k,x,y,sz*3.4,[255,150,60],.5*k.lv);
+   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.95*k.lv;ctx.fillStyle='rgb(255,206,130)';ctx.beginPath();ctx.ellipse(x,y,sz*.7,sz,0,0,Math.PI*2);ctx.fill();}
+ },
+ // Bách Nhãn: hundreds of eyes open in the dark and look down at the enemy team; they flare on the hit
+ eyes(k){
+  const {ctx,W,hz,age,hit,fx,fy}=k,full=k.full;
+  authoredBackdropSky(k,[5,4,2],[20,15,6],[46,36,12],[16,13,6]);
+  const list=[[fx,110,120,0]];for(let i=0;i<16;i++){const side=i<10,x=side?60+authoredBackdropRand(i,41)*(W-120):(i%2?60+authoredBackdropRand(i,43)*160:W-60-authoredBackdropRand(i,43)*160);
+   const y=side?40+authoredBackdropRand(i,47)*(hz-70):hz+40+authoredBackdropRand(i,49)*220;list.push([x,y,26+authoredBackdropRand(i,53)*30,1+i]);}
+  const flare=authoredBackdropClamp(1-Math.abs(age-hit)/260);
+  for(const [x,y,w,n] of list){
+   const open=authoredBackdropClamp((age-(full-500+n*45))/240);if(open<=0)continue;
+   const h=w*.42*open,dx=fx-x,dy=fy-120-y,d=Math.hypot(dx,dy)||1,px=x+dx/d*w*.22,py=y+dy/d*h*.3;
+   authoredBackdropGlow(k,x,y,w*1.8,[255,190,70],(.22+.5*flare)*k.lv*open,.6);
+   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=.92*k.lv;ctx.fillStyle='rgb(58,44,16)';
+   ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x,y-h*2,x+w,y);ctx.quadraticCurveTo(x,y+h*2,x-w,y);ctx.closePath();ctx.fill();
+   ctx.fillStyle='rgb(255,206,96)';ctx.beginPath();ctx.ellipse(px,py,Math.min(h,w*.4),Math.min(h,w*.4),0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='rgb(12,8,2)';ctx.beginPath();ctx.ellipse(px,py,w*.09,Math.min(h*.8,w*.3),0,0,Math.PI*2);ctx.fill();
+   ctx.globalAlpha=.8*k.lv;ctx.strokeStyle='rgb(240,190,90)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(x-w,y);ctx.quadraticCurveTo(x,y-h*2,x+w,y);ctx.quadraticCurveTo(x,y+h*2,x-w,y);ctx.closePath();ctx.stroke();
+  }
+ },
+ // Chúc Long: the night sky with a few stars bursts into fire red when the fire pillars rise; embers climb
+ firesky(k){
+  const {ctx,W,H,hz,t,age,hit}=k,m=authoredBackdropClamp((age-(hit-260))/320);
+  const mx=(a,b)=>authoredBackdropMix(a,b,m);
+  authoredBackdropSky(k,mx([4,6,18],[60,8,4]),mx([12,18,40],[160,36,12]),mx([30,34,62],[250,130,40]),mx([14,14,22],[70,26,10]));
+  ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgb(230,235,255)';
+  for(let i=0;i<14;i++){const tw=.5+.5*Math.sin(t*.005+i*2.3);ctx.globalAlpha=.8*tw*(1-m)*k.lv;ctx.beginPath();ctx.arc(authoredBackdropRand(i,61)*W,authoredBackdropRand(i,63)*(hz-40),1.6+authoredBackdropRand(i,65)*1.4,0,Math.PI*2);ctx.fill();}
+  if(m>0){authoredBackdropGlow(k,W*.5,hz,W*.6,[255,110,30],.55*m*k.lv,.22);
+   ctx.fillStyle='rgb(255,170,70)';
+   for(let i=0;i<30;i++){const sp=.08+authoredBackdropRand(i,67)*.14,y=H-((authoredBackdropRand(i,69)*H+(age-hit)*sp)%(H+40)),x=authoredBackdropRand(i,71)*W+Math.sin(age*.003+i)*18,r=1.5+authoredBackdropRand(i,73)*2.5;
+    ctx.globalAlpha=.85*m*k.lv;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();}}
+ },
+ // Hải Nhãn: the field sinks to the sea bed; light shafts sway from above, caustics ripple on the floor, bubbles rise
+ abyss(k){
+  const {ctx,W,H,hz,t}=k;
+  authoredBackdropSky(k,[2,10,22],[4,30,54],[8,56,80],[4,30,44]);
+  ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<5;i++){const x0=W*(.1+.2*i)+Math.sin(t*.0008+i*1.3)*60,dx=180+i*20;
+   const gr=ctx.createLinearGradient(0,-200,0,H);gr.addColorStop(0,'rgba(140,225,255,.22)');gr.addColorStop(1,'rgba(140,225,255,0)');
+   ctx.globalAlpha=k.lv;ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(x0-24,-200);ctx.lineTo(x0+24,-200);ctx.lineTo(x0+dx+110,H);ctx.lineTo(x0+dx-110,H);ctx.closePath();ctx.fill();}
+  ctx.strokeStyle='rgb(150,230,255)';ctx.lineWidth=2;
+  for(let i=0;i<14;i++){const x=authoredBackdropRand(i,81)*W,y=hz+50+authoredBackdropRand(i,83)*(H-hz-60),r=30+authoredBackdropRand(i,85)*50+Math.sin(t*.003+i)*8;
+   ctx.globalAlpha=.16*k.lv;ctx.beginPath();ctx.ellipse(x,y,r,r*.3,0,0,Math.PI*2);ctx.stroke();}
+  ctx.strokeStyle='rgb(190,240,255)';ctx.lineWidth=1.6;
+  for(let i=0;i<20;i++){const sp=.05+authoredBackdropRand(i,87)*.08,y=H-((authoredBackdropRand(i,89)*H+t*sp)%(H+40)),x=authoredBackdropRand(i,91)*W+Math.sin(t*.004+i)*10,r=3+authoredBackdropRand(i,93)*6;
+   ctx.globalAlpha=.55*k.lv;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();}
+ },
+ // Thanh Đế: spring sun through a canopy of leaves, warm rays, petals drifting across the field
+ spring(k){
+  const {ctx,W,H,hz,t}=k;
+  authoredBackdropSky(k,[40,66,28],[118,148,58],[232,212,124],[72,92,40]);
+  authoredBackdropGlow(k,170,-30,420,[255,240,170],.7*k.lv);
+  ctx.globalCompositeOperation='lighter';ctx.fillStyle='rgb(255,244,190)';
+  for(let i=0;i<6;i++){const a0=.28+i*.17+Math.sin(t*.0006+i)*.02,a1=a0+.05,L=W*1.3;
+   ctx.globalAlpha=.1*k.lv;ctx.beginPath();ctx.moveTo(170,-30);ctx.lineTo(170+Math.cos(a0)*L,-30+Math.sin(a0)*L);ctx.lineTo(170+Math.cos(a1)*L,-30+Math.sin(a1)*L);ctx.closePath();ctx.fill();}
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgb(22,46,18)';
+  for(let i=0;i<9;i++){const x=authoredBackdropRand(i,101)*W,rx=110+authoredBackdropRand(i,103)*110;ctx.globalAlpha=.85*k.lv;ctx.beginPath();ctx.ellipse(x,-30+authoredBackdropRand(i,105)*50,rx,rx*.42,0,0,Math.PI*2);ctx.fill();}
+  for(let i=0;i<28;i++){const sp=.06+authoredBackdropRand(i,107)*.08,x=(authoredBackdropRand(i,109)*(W+200)+t*sp)%(W+200)-100,
+   y=(authoredBackdropRand(i,111)*H*.9+t*sp*.35)%(H*.95)+Math.sin(t*.002+i)*16,s=4+authoredBackdropRand(i,113)*4;
+   ctx.globalAlpha=.9*k.lv;ctx.fillStyle=i%3?'rgb(255,182,204)':'rgb(255,236,240)';ctx.beginPath();ctx.ellipse(x,y,s,s*.55,t*.003+i,0,Math.PI*2);ctx.fill();}
+ }
+};
+function drawAuthoredBackdrop(ctx,info,bd,age){
+ const lv=authoredCinematicLevel(bd,age),theme=AUTHORED_BACKDROPS[bd&&bd.theme];if(lv<=0||!theme)return;
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
+ const W=WORLD.width,H=WORLD.height,reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+ const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
+ const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
+ const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
+ const k={ctx,W,H,hz:Number(bd.horizon)||AUTHORED_BACKDROP_HORIZON,t:reduced?0:age,age,lv,hit,full:Number(bd.full)||0,fx,fy,
+  a:Math.min(1,lv*(bd.alpha==null?.88:Number(bd.alpha))),g:Math.min(1,lv*(bd.ground==null?.5:Number(bd.ground)))};
+ ctx.save();try{theme(k);}finally{ctx.restore();}
 }
 // ---- full-screen ultimate overlay (opt-in: hero.json battle.actions.<kind>.cinematic.{cutin,storm,impact,slowmo}) ----
 // Owner 12/12/2026 ("vfx toàn màn hình đẹp đẹp kiểu game đánh theo lượt", mẫu Lăng Tiêu): one reusable layer, every

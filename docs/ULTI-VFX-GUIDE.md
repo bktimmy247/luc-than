@@ -62,6 +62,18 @@ Kích thước (`knock`, `lift`, `radius`, `size`…) tính theo chiều cao th�
 
 Ghi nguồn trong khối: thêm `"source": "huong-1 <ngày> <ghi chú>"` để agent sau biết khối nào là mới.
 
+**Nền ulti `cinematic.backdrop`** (chủ dự án 14/12/2026, "Làm cả 6 đi"): một cảnh vẽ bằng code sau lưng các tướng, cho những ulti mà cả bầu trời hay cả sân đổi theo chiêu. Vẽ trong không gian thế giới ngay sau `dim`, trước mọi tướng, nên tướng và VFX vẫn sáng ở trên. Không dùng ảnh, không `ctx.filter`, không `shadowBlur`; tối đa khoảng 40 hạt mỗi khung. `REDUCED_MOTION` đứng yên các hạt; khi bỏ qua (skip) thì nền tắt như cut-in.
+
+| Trường | Tác dụng |
+|---|---|
+| `theme` | `rockfall` (Thạch Thai), `lantern-night` (Đăng Lung), `eyes` (Bách Nhãn), `firesky` (Chúc Long), `abyss` (Hải Nhãn), `spring` (Thanh Đế). Thêm chủ đề mới vào `AUTHORED_BACKDROPS` trong `src/runtime/authored-hero.js`. |
+| `from, full, to, out` | Như `dim`: hiện dần, giữ, tắt dần. Đặt `from` bằng `dim.from` và `to + out` không vượt cuối ulti. |
+| `alpha` | Độ đậm bầu trời khi đầy (mặc định 0.88). |
+| `ground` | Độ đậm lớp phủ mặt sân (mặc định 0.5). Giảm nếu sân bị chìm. |
+| `source` | Ghi nguồn, như các khối khác. |
+
+Test: `tests/ult-backdrop.test.mjs` chạy mọi chủ đề qua cả cửa sổ trên canvas ghi lệnh (không NaN, alpha trong khoảng, save/restore cân, số lệnh vẽ có giới hạn).
+
 ## 5. Các bước làm một ulti
 
 1. **Chia pha** trên giấy: gồng → release → impact (hit chính) → dư âm. Ghi ms của từng pha từ `release`, `hits[]`, `recovery`.

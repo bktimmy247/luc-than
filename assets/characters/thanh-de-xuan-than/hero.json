@@ -139,6 +139,16 @@
             "to": 2550,
             "out": 400
           },
+          "backdrop": {
+            "theme": "spring",
+            "from": 850,
+            "full": 1450,
+            "to": 2850,
+            "out": 450,
+            "alpha": 0.88,
+            "ground": 0.5,
+            "source": "owner 14/12/2026 (\"ulti nào nên có background để hoành tráng hơn\" -> \"Làm cả 6 đi\"): additive, dim unchanged; nắng xuân xuyên tán lá, tia nắng ấm, cánh hoa bay ngang sân"
+          },
           "zoom": {
             "from": 1820,
             "full": 1850,

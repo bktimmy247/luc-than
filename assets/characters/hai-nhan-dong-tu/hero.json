@@ -137,6 +137,16 @@
             "to": 2914,
             "out": 400
           },
+          "backdrop": {
+            "theme": "abyss",
+            "from": 1214,
+            "full": 1814,
+            "to": 3214,
+            "out": 450,
+            "alpha": 0.88,
+            "ground": 0.5,
+            "source": "owner 14/12/2026 (\"ulti nào nên có background để hoành tráng hơn\" -> \"Làm cả 6 đi\"): additive, dim unchanged; cả sân chìm xuống đáy biển, cột sáng lay động, ánh nước gợn trên mặt sân, bọt nổi lên"
+          },
           "zoom": {
             "from": 2184,
             "full": 2214,
