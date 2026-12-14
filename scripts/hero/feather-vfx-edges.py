@@ -2,10 +2,16 @@
 
 key_vfx.py crops each owner clip to a source rectangle and blanks the bottom-right sparkle corner. When the effect
 in the clip is bigger than that rectangle, every cell ends in a straight line at the cell border and in a square
-notch at the corner, and the game shows those lines in the middle of the field. This pass fades the alpha smoothly
-to zero before each cell border and around the blanked corner, so the effect dissolves instead of being sliced.
+notch at the corner, and the game shows those lines in the middle of the field. This pass softens only those lines:
+a thin alpha ramp (8 px) at each cell border and a 16 px soft, rounded edge around the blanked corner, so the cut
+reads as a soft edge while the rest of the effect stays as it was (~98% of the alpha kept).
 
-  python3 scripts/hero/feather-vfx-edges.py <slug> [<slug> ...] [--clip vfx-ultimate] [--edge 34] [--corner-fade 70]
+Do not widen the ramps: a first version used 34 px borders and a 70 px corner fade and the owner rejected it on
+14/12/2026 because it erased a large part of the effect ("sao e xoá luôn 1 nửa vậy ... làm mờ mép hay thế nào để
+hợp lý chứ ko đc cắt thế"). The art inside the blanked corner is gone from the atlas; only re-keying the owner clip
+with a smaller corner mask brings it back.
+
+  python3 scripts/hero/feather-vfx-edges.py <slug> [<slug> ...] [--clip vfx-ultimate] [--edge 8] [--corner-fade 16]
 
 Alpha only (colour untouched), same cells and timing. Writes <clip>-<sha8>.webp, removes the old atlas of that clip
 and updates its provenance row (file, sha256, bytes, keying note). Idempotent enough: running it twice fades a little
@@ -74,8 +80,8 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('slugs', nargs='+')
     ap.add_argument('--clip', default='vfx-ultimate')
-    ap.add_argument('--edge', type=float, default=34.0)
-    ap.add_argument('--corner-fade', type=float, default=70.0)
+    ap.add_argument('--edge', type=float, default=8.0)
+    ap.add_argument('--corner-fade', type=float, default=16.0)
     args = ap.parse_args()
     for s in args.slugs:
         feather(s, args.clip, args.edge, args.corner_fade)
