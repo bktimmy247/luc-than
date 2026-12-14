@@ -166,7 +166,85 @@
           5,
           4,
           3
-        ]
+        ],
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2620, impact on hit 17 (5840)",
+          "dim": {
+            "color": "#08040e",
+            "alpha": 0.4,
+            "from": 2020,
+            "full": 2620,
+            "to": 6500,
+            "out": 400
+          },
+          "zoom": {
+            "from": 5810,
+            "full": 5840,
+            "to": 6100,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 5840,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 17,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#ecdcff",
+            "shake": 0,
+            "shakeMs": 420
+          },
+          "feel": {
+            "hit": 17,
+            "charge": {
+              "from": 1720,
+              "to": 2620,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 1520,
+              "full": 2540,
+              "to": 5840,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.18,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "debris": {
+              "n": 8,
+              "size": 0.1,
+              "up": 1.1,
+              "spread": 0.8
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#97b6d1"
+            },
+            "bloom": {
+              "alpha": 0.25,
+              "scale": 1.15
+            }
+          }
+        }
       }
     },
     "reactions": {

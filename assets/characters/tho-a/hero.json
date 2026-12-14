@@ -147,6 +147,40 @@
         ],
         "lunge": {
           "dashMs": 240
+        },
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 900, impact on hit 0 (1150)",
+          "dim": {
+            "color": "#120c04",
+            "alpha": 0.32,
+            "from": 300,
+            "full": 900,
+            "to": 1850,
+            "out": 400
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#fff1c8",
+            "shake": 6,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 100,
+              "to": 900,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 0,
+              "full": 820,
+              "to": 1150,
+              "out": 260,
+              "amount": 0.05
+            }
+          }
         }
       }
     },

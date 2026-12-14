@@ -13,7 +13,8 @@ const timing=JSON.parse(readFileSync('src/runtime/vfx-timing.json','utf8'));
 
 test('Chu Tuoc ultimate keeps its approved timing and only opts into the ashfire add-on',()=>{
  assert.ok(af,'cinematic.ashfire');
- assert.deepEqual(Object.keys(ult.cinematic),['ashfire']);
+ assert.deepEqual(Object.keys(ult.cinematic),['ashfire','feel']); // feel: owner 14/12/2026 rollout, victim knock + ground wave only
+ for(const k of ['dim','zoom','slowmo','impact','cutin','storm'])assert.equal(ult.cinematic[k],undefined,'no screen-level layer: '+k);
  assert.equal(ult.vfxEnd,4032);assert.equal(ult.recovery,4032);assert.deepEqual(ult.hits,[2880]);
  assert.equal(timing.heroes['chu-tuoc-hoa-than'],undefined,'no per-hero timing override');
  assert.ok(af.halo<=.15,'the halo stays faint so the painted phoenix keeps its colours');
