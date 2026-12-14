@@ -59,7 +59,7 @@ test('a staged ultimate draws its painted clip once per frame, not once per vict
     let draws = 0, maxPerFrame = 0;
     g.drawAuthoredVfxClip = () => { draws++; };
     const info = {spec, def, actor: caster, targets: enemies.map(e => e.id), start: 0};
-    info.stage = g.authoredStagePlan(spec, caster, enemies, def.clips[spec.area.vfx]);
+    info.stagePlan = g.authoredStagePlan(spec, caster, enemies, def.clips[spec.area.vfx]);
     let any = 0;
     for (let age = 0; age <= spec.recovery + 400; age += 33) {
       draws = 0; g.drawAuthoredStage(ctx, info, age);
@@ -76,4 +76,27 @@ test('the runtime keeps staged ultimates out of the per-victim draw and resolves
   assert.match(runtime, /for\(const id of step\.targets\)if\(!done\.has\(id\)\)\{e\.resolveAuthoredImpact/, 'targets the plan missed are still resolved');
   const battle = read('battle.html');
   assert.ok(battle.includes('function drawAuthoredStage('), 'battle.html carries the staged draw');
+});
+
+test('in the live draw loop a staged ultimate paints one clip for six victims, while the action trace runs', () => {
+  const g = sandbox(), ctx = ctxStub();
+  for (const slug of STAGED) {
+    const spec = hero(slug).battle.actions.ultimate, def = {slug, clips: {[spec.area.vfx]: {frameMs: 90, frames: 24}}};
+    const calls = [];
+    g.drawAuthoredVfxClip = (c, d, key) => { if (key === spec.area.vfx) calls.push(key); };
+    g.getUnit = id => enemies.find(e => e.id === id) || (id === caster.id ? caster : null);
+    g.authoredVfxFitX = (d, k, x) => x;
+    // authoredTrace() keeps the action phase in info.stage as a string: the stage plan must not collide with it.
+    g.__info = {battleId: 1, start: 0, speed: 1, kind: 'ultimate', stage: 'release', def, spec, actor: caster, targets: enemies.map(e => e.id)};
+    vm.runInContext('authoredActions.clear();authoredActions.add(__info);', g);
+    let maxPerFrame = 0;
+    for (let t = spec.release; t <= spec.recovery; t += 33) {
+      calls.length = 0; g.performance.now = () => t;
+      vm.runInContext(`drawAuthoredHeroVfx(__ctx,${t})`, Object.assign(g, {__ctx: ctx}));
+      maxPerFrame = Math.max(maxPerFrame, calls.length / (spec.cinematic?.feel?.bloom ? 2 : 1));
+    }
+    assert.equal(maxPerFrame, 1, slug + ': one painted clip per frame in the real draw loop');
+    assert.ok(g.__info.stagePlan && g.__info.stagePlan.hits.length === 6, slug + ': the plan is kept on the action');
+    vm.runInContext('authoredActions.clear();', g);
+  }
 });

@@ -759,7 +759,7 @@ function authoredStageRing(ctx,x,y,r,col,alpha,h){
  ctx.restore();
 }
 function drawAuthoredStage(ctx,info,age){
- const spec=info.spec,def=info.def,a=spec.area,plan=info.stage,u=info.actor;if(!plan)return;
+ const spec=info.spec,def=info.def,a=spec.area,plan=info.stagePlan,u=info.actor;if(!plan||!plan.hits)return;
  const col=authoredStageColor(spec,plan),h=plan.h,mirror=u.team===TEAM_ENEMY,last=plan.hits[plan.hits.length-1]?.at??plan.hit0;
  const clipAge=age-plan.clipStart,c=def.clips[a.vfx],bl=spec.cinematic?.feel?.bloom;
  const drawClip=(x,y,size,alpha)=>{
@@ -1847,7 +1847,7 @@ function drawAuthoredHeroVfx(ctx,time){
   }
   else if(spec.area?.stage&&authoredStageOn(spec)&&victims.length){
    // area.stage: ONE signature event instead of the same clip on every victim (drawAuthoredStage).
-   if(!info.stage)info.stage=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
+   if(!info.stagePlan)info.stagePlan=authoredStagePlan(spec,u,victims,def.clips[spec.area.vfx]);
    drawAuthoredStage(ctx,info,age);
   }
   else if(spec.area?.rain&&victims.some(t=>t.team!==u.team)){
@@ -2108,7 +2108,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   else if(spec.area?.stage&&authoredStageOn(spec)){
    // area.stage: the main event lands on hits[0] (cues, flash, shake), then the hit reaches each victim at its own
    // planned time (authoredStagePlan); combat resolves the impact per victim, like area.sweep.
-   if(!info.stage)info.stage=authoredStagePlan(spec,actor,info.targets.map(getUnit).filter(Boolean),def.clips[spec.area.vfx]);
+   if(!info.stagePlan)info.stagePlan=authoredStagePlan(spec,actor,info.targets.map(getUnit).filter(Boolean),def.clips[spec.area.vfx]);
    const early=hitCues.filter(s=>Number(s.lead)>0).sort((a,b)=>Number(b.lead)-Number(a.lead));
    for(const s of early){if(!await wait(Math.max(0,spec.hits[0]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,info.clock.rate);}
    if(!await wait(spec.hits[0]))return;
@@ -2118,7 +2118,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:`translate(${-jolt*.8}px,${jolt*.5}px)`},{transform:`translate(${jolt*.4}px,0)`},{transform:'translate(0,0)'}],{duration:190,easing:'ease-out'});
    authoredUltImpact(info,0);
    const done=new Set(),step=info.plan[0];
-   for(const H of (info.stage?info.stage.hits:[])){
+   for(const H of (info.stagePlan?info.stagePlan.hits:[])){
     if(!await wait(H.at))return;
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'stage-hit',target:H.id,at:performance.now()});
     if(!step.targets.includes(H.id))continue;
