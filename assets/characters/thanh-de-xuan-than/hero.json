@@ -146,8 +146,14 @@
             "to": 2850,
             "out": 450,
             "alpha": 0.88,
-            "ground": 0.5,
-            "source": "owner 14/12/2026 (\"ulti nào nên có background để hoành tráng hơn\" -> \"Làm cả 6 đi\"): additive, dim unchanged; nắng xuân xuyên tán lá, tia nắng ấm, cánh hoa bay ngang sân"
+            "ground": 1,
+            "source": "owner 14/12/2026 (\"ulti nào nên có background để hoành tráng hơn\" -> \"Làm cả 6 đi\"): additive, dim unchanged; nắng xuân xuyên tán lá, tia nắng ấm, cánh hoa bay ngang sân; làm lại 14/12/2026 (\"học Kim ô ... làm cho thật\"): lớp ảnh nướng sẵn vfx-bd-* như nền Kim Ô",
+            "art": [
+              "vfx-bd-cloud",
+              "vfx-bd-light",
+              "vfx-bd-ground",
+              "vfx-bd-sprites"
+            ]
           },
           "zoom": {
             "from": 1820,

@@ -62,17 +62,20 @@ Kích thước (`knock`, `lift`, `radius`, `size`…) tính theo chiều cao th�
 
 Ghi nguồn trong khối: thêm `"source": "huong-1 <ngày> <ghi chú>"` để agent sau biết khối nào là mới.
 
-**Nền ulti `cinematic.backdrop`** (chủ dự án 14/12/2026, "Làm cả 6 đi"): một cảnh vẽ bằng code sau lưng các tướng, cho những ulti mà cả bầu trời hay cả sân đổi theo chiêu. Vẽ trong không gian thế giới ngay sau `dim`, trước mọi tướng, nên tướng và VFX vẫn sáng ở trên. Không dùng ảnh, không `ctx.filter`, không `shadowBlur`; tối đa khoảng 40 hạt mỗi khung. `REDUCED_MOTION` đứng yên các hạt; khi bỏ qua (skip) thì nền tắt như cut-in.
+**Nền ulti `cinematic.backdrop`** (chủ dự án 14/12/2026, "Làm cả 6 đi", rồi "học Kim ô ... làm cho thật"): một cảnh sau lưng các tướng, cho những ulti mà cả bầu trời hay cả sân đổi theo chiêu. Làm **đúng cách nền ulti Kim Ô**: mọi pixel cố định được vẽ sẵn ngoài game (nhiễu fbm có chiếu sáng cho khói/mây, tia sáng god-ray, vết nứt, caustic, tán lá, sprite vẽ tay) rồi xuất thành atlas có hash trong gói VFX của tướng (clip `vfx-bd-*`). Lúc chạy chỉ: chỉnh màu cả sân bằng một lớp `multiply` (sân giữ nguyên vân đá), rồi di chuyển, mờ dần, chồng các lớp ảnh: khói trôi (`source-over`), ánh sáng và vết nứt phát sáng (`lighter`), vài chục sprite. **Không vẽ chủ thể bằng hình code** (vòng tròn, gradient, đa giác): bản đầu làm vậy và trông như đồ chơi trẻ con. Vẽ trong không gian thế giới ngay sau `dim`, trước mọi tướng, nên tướng và VFX vẫn sáng ở trên. Không `ctx.filter`, không `shadowBlur`, không vòng lặp từng pixel. `REDUCED_MOTION` đứng yên khói và hạt; khi bỏ qua (skip) thì nền tắt như cut-in; ảnh chưa tải xong thì không vẽ gì (ảnh được chờ trước khi tung chiêu và làm nóng lúc vào trận).
 
 | Trường | Tác dụng |
 |---|---|
-| `theme` | `rockfall` (Thạch Thai), `lantern-night` (Đăng Lung), `eyes` (Bách Nhãn), `firesky` (Chúc Long), `abyss` (Hải Nhãn), `spring` (Thanh Đế). Thêm chủ đề mới vào `AUTHORED_BACKDROPS` trong `src/runtime/authored-hero.js`. |
+| `theme` | `rockfall` (Thạch Thai), `lantern-night` (Đăng Lung), `eyes` (Bách Nhãn), `firesky` (Chúc Long), `abyss` (Hải Nhãn), `spring` (Thanh Đế). Thêm chủ đề mới: một hàm trong `scripts/hero/ult_backdrops/themes.py` (vẽ ảnh) và một hàm trong `AUTHORED_BACKDROPS` ở `src/runtime/authored-hero.js` (dựng lớp). |
 | `from, full, to, out` | Như `dim`: hiện dần, giữ, tắt dần. Đặt `from` bằng `dim.from` và `to + out` không vượt cuối ulti. |
-| `alpha` | Độ đậm bầu trời khi đầy (mặc định 0.88). |
-| `ground` | Độ đậm lớp phủ mặt sân (mặc định 0.5). Giảm nếu sân bị chìm. |
+| `alpha` | Độ đậm khói/mây/tán lá khi đầy (mặc định 0.9). |
+| `ground` | Độ đậm các lớp mặt sân (vết nứt, caustic, vệt sáng; mặc định 1). Giảm nếu sân bị chìm. |
+| `art` | Các clip ảnh cảnh cần (`vfx-bd-cloud`, `-light`, `-ground`, `-sprites`, `-extra`). Script build tự ghi. |
 | `source` | Ghi nguồn, như các khối khác. |
 
-Test: `tests/ult-backdrop.test.mjs` chạy mọi chủ đề qua cả cửa sổ trên canvas ghi lệnh (không NaN, alpha trong khoảng, save/restore cân, số lệnh vẽ có giới hạn).
+Ảnh: `python3 scripts/hero/build-ult-backdrops.py` (numpy + PIL, seed cố định, khoảng 1 phút) vẽ lại cả 6 cảnh, xoá ảnh `vfx-bd-*` cũ, ghi `name-<sha8>.webp`, dòng provenance và `backdrop.art`; `--preview DIR` xuất ảnh ghép để xem. Sau đó chạy `node scripts/hero/resync-authored-runtime.mjs`. Ngân sách: mỗi trang ≤ 12 MiB giải nén, cả cảnh của một tướng ≤ 10 MiB (hiện 5,2 đến 8,8 MiB; Kim Ô dùng khoảng 43 MiB).
+
+Test: `tests/ult-backdrop.test.mjs` kiểm hash, kích thước, phép tính lưới và ngân sách của atlas, rồi chạy mọi chủ đề qua cả cửa sổ trên canvas ghi lệnh (không NaN, nguồn ảnh nằm trong atlas, alpha và chế độ hoà trộn hợp lệ, save/restore cân, số lệnh vẽ có giới hạn, không vẽ khi skip hay khi ảnh chưa tải).
 
 ## 5. Các bước làm một ulti
 
