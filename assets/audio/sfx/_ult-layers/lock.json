@@ -171,7 +171,7 @@
    "he": "moc",
    "cues": [
     {
-     "cue": "bach-y-van-phong-ult-layer-boom",
+     "cue": "van-phong-ult-layer-boom",
      "file": "bach-y-van-phong/ult-layer-boom-de3abaf2.wav",
      "at": "hit",
      "lead": 420,
@@ -203,7 +203,7 @@
      ]
     },
     {
-     "cue": "bach-y-van-phong-ult-layer-follow",
+     "cue": "van-phong-ult-layer-follow",
      "file": "bach-y-van-phong/ult-layer-follow-e37df4cd.wav",
      "at": "stage",
      "lead": 240,

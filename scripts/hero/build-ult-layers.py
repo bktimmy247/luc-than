@@ -134,7 +134,8 @@ def build(slug, hero, R, check):
         else:
             y, used, scale = render([(n, 0.0, None) for n in el['thwack']], STRIKE_ANCHOR, R); name = 'strike'; lead = STRIKE_ANCHOR
         rel, ok = write(slug, name, y, check)
-        cues.append({'cue': f'{slug}-ult-layer-{name}', 'file': rel, **{k: v for k, v in cue.items()},
+        # Cue names start with the hero id (authored-hero.test.mjs), which differs from the folder for bach-y-van-phong (van_phong).
+        cues.append({'cue': f"{hero.get('id', slug).replace('_', '-')}-ult-layer-{name}", 'file': rel, **{k: v for k, v in cue.items()},
                      'hitAtMs': round(lead * 1000), 'peakMs': peak_ms(y), 'ms': round(len(y) / SR * 1000),
                      'mixScale': round(scale, 3), 'layers': used, 'exists': ok})
     return cues
