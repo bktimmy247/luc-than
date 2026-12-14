@@ -1168,13 +1168,14 @@ function drawAuthoredUltOverlay(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions||!authoredActions.size)return;
  const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
  for(const info of authoredActions){
-  const cin=info.spec&&info.spec.cinematic;if(!cin||!(cin.cutin||cin.storm||cin.impact)||!info.start||info.battleId!==state.battleId)continue;
+  const cin=info.spec&&info.spec.cinematic;if(!cin||!(cin.cutin||cin.storm||cin.impact||cin.ashfire)||!info.start||info.battleId!==state.battleId)continue;
   if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   let m;try{m=ctx.getTransform();}catch(_){m={a:1,b:0,c:0,d:1,e:0,f:0};}
   const W=ctx.canvas.width,H=ctx.canvas.height,imp=cin.impact?{...cin.impact,at:info.spec.hits[Number(cin.impact.hit)||0]}:null;
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
   try{
+   if(cin.ashfire)drawAuthoredUltAshfire(ctx,info,cin.ashfire,age,W,H,m,reduced);
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
    // impact flash, timed on the wall clock so the slow-motion window does not stretch it into a long white-out
@@ -1194,6 +1195,88 @@ function authoredUltImpact(info,hit){
   const fr=[];for(let i=0;i<=8;i++){const k=j*(1-i/8),s=i%2?-1:1;fr.push({transform:`translate(${(s*k).toFixed(1)}px,${(-s*k*.6).toFixed(1)}px)`});}
   cv.animate(fr,{duration:Number(imp.shakeMs)||420,easing:'linear'});
  }
+}
+// ---- phoenix ember wake and ash fuse (opt-in: hero.json battle.actions.<kind>.cinematic.ashfire) -----------------
+// Owner 13/12/2026: Chu Tước Hỏa Thần's ultimate already looks right (painted phoenix + fire trail, the dark beat,
+// the demo flames on every enemy) and must stay as it is; this only adds on top of it, never over the bird or
+// the dark beat: no full-screen fill, no flash, no extra shake, the phoenix stays the brightest thing on screen.
+//  ashfire {count,ash,fuse,life,color,core,deep,ashColor,halo}
+//   count  ember sparks the phoenix sheds from its wings while it flies (60% on narrow screens)
+//   ash    dark ash flakes it leaves along its path (60% on narrow screens)
+//   fuse   action-clock ms after the bird passes before a flake catches fire, so the fire runs after the bird
+//          along its path like a fuse and reaches the enemies inside the dark beat
+//   life   ms a spark lives; halo: alpha of the warm glow behind the bird (0 = none)
+// Positions are a pure function of the action clock and the bird path (authoredSweepPlan), built once per cast.
+// REDUCED_MOTION: nothing is added.
+var authoredWingSprites=new Map();
+function authoredWingFeather(c0,c1,c2){
+ const key=c0+c1+c2;let c=authoredWingSprites.get(key);if(c)return c;
+ if(typeof document==='undefined'||!document.createElement)return null;
+ c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');if(!g)return null;
+ // a flame feather: root at x=0, widest at a third, tapering to a ragged tip at x=256; drawn twice (soft glow, body)
+ const shape=(w)=>{g.beginPath();g.moveTo(0,32);g.quadraticCurveTo(70,32-w,256,32-w*.08);g.lineTo(236,32);g.lineTo(256,32+w*.08);g.quadraticCurveTo(70,32+w,0,32);g.closePath();};
+ const lg=g.createLinearGradient(0,0,256,0);
+ lg.addColorStop(0,c0);lg.addColorStop(.22,c0);lg.addColorStop(.55,c1);lg.addColorStop(1,'rgba(0,0,0,0)');
+ g.fillStyle=lg;
+ if('filter'in g){g.filter='blur(6px)';g.globalAlpha=.7;shape(26);g.fill();g.filter='none';}
+ g.globalAlpha=1;shape(17);g.fill();
+ const qg=g.createLinearGradient(0,0,256,0);qg.addColorStop(0,c0);qg.addColorStop(.6,c2);qg.addColorStop(1,'rgba(0,0,0,0)');
+ g.strokeStyle=qg;g.lineWidth=3;g.beginPath();g.moveTo(4,32);g.lineTo(220,32);g.stroke();
+ authoredWingSprites.set(key,c);return c;
+}
+// Where the phoenix is on SCREEN at action age `age` (same path as the sweep draw in drawAuthoredHeroVfx), or null.
+function authoredUltWingBird(info,age,m){
+ const L=info.sweep&&info.sweep.line;if(!L)return null;
+ const hs=(info.sweep.hits||[]).map(t=>{const u=typeof getUnit==='function'?getUnit(t.id):null;return u?authoredBodyHeight(u):120;});
+ const h=hs.length?Math.max(...hs):120,hiY=L.ay-h*1.45,p=(age-L.from)/Math.max(1,L.to-L.from);
+ let x,y;
+ if(p<0){x=L.ax;y=hiY;}
+ else{const e=Math.min(1,p/.2),k=e*e*(3-2*e),lx=L.x0+(L.x1-L.x0)*p;x=L.ax+(lx-L.ax)*Math.min(1,p/.08);y=hiY+(L.y-hiY)*k;}
+ const sa=m.a||1;
+ return {x:m.a*x+m.c*y+m.e,y:m.b*x+m.d*y+m.f,dir:(L.dir<0?-1:1)*(sa<0?-1:1),p};
+}
+function authoredUltAshGeo(info,af,W,H,m){
+ const L0=info.sweep.line,from=Number(L0.from)||0,to=Number(L0.to)||from+1000,L=Math.min(W,H),narrow=W<600;
+ const rnd=authoredRng(4127),sp=[],ash=[],nS=Math.round((Number(af.count)||70)*(narrow?.6:1)),nA=Math.round((Number(af.ash)||40)*(narrow?.6:1));
+ const life=Number(af.life)||800,fuse=Number(af.fuse)||320;
+ for(let i=0;i<nS;i++){const t0=from+(to-from)*(i+rnd())/nS,b=authoredUltWingBird(info,t0,m);if(!b)continue;
+  sp.push({t0,x:b.x,y:b.y+(rnd()-.5)*L*.34,vx:-b.dir*L*(.08+rnd()*.16),vy:-L*(.04+rnd()*.12),life:life*(.6+rnd()*.6),s:L*(.006+rnd()*.01),ph:rnd()*6.28,hot:rnd()<.35});}
+ for(let i=0;i<nA;i++){const t0=from+(to-from)*(.04+.82*(i+rnd())/nA),b=authoredUltWingBird(info,t0,m);if(!b)continue;
+  ash.push({t0,x:b.x-b.dir*L*rnd()*.06,y:b.y+(rnd()-.5)*L*.38,ig:t0+fuse*(.8+rnd()*.5),s:L*(.005+rnd()*.008),r:rnd()*6.28,rs:(rnd()-.5)*4,ph:rnd()*6.28,dir:b.dir});}
+ return {W,H,sp,ash};
+}
+function drawAuthoredUltAshfire(ctx,info,af,age,W,H,m,reduced){
+ const L0=info.sweep&&info.sweep.line;if(!L0||reduced)return;
+ const from=Number(L0.from)||0,to=Number(L0.to)||from+1000,end=Number(info.spec.vfxEnd)||to+600;
+ if(age<from||age>end)return;
+ let G=info.__af;if(!G||G.W!==W||G.H!==H)G=info.__af=authoredUltAshGeo(info,af,W,H,m);
+ const L=Math.min(W,H),core=af.core||'#fff1c2',color=af.color||'#ff8a2a',deep=af.deep||'#c0280c';
+ const glow=authoredUltSprite(color),hot=authoredUltSprite(core),flame=authoredWingFeather(core,color,deep);if(!glow)return;
+ const out=Math.max(0,Math.min(1,(end-age)/220)); // everything is gone by the end of the ultimate
+ ctx.globalCompositeOperation='lighter';
+ // 1. a soft heat halo behind the bird while it flies (low alpha, so the painted phoenix keeps its own colours)
+ const ha=Number(af.halo);if(ha>0&&age<=to){const b=authoredUltWingBird(info,age,m);if(b){const q=Math.min(1,(age-from)/160)*Math.min(1,(to-age)/160),gs=L*.42;
+  ctx.globalAlpha=ha*q;ctx.drawImage(glow,b.x-gs/2,b.y-gs/2,gs,gs);}}
+ // 2. ember sparks shed from the wings, drifting back and up, flickering out
+ for(const p of G.sp){const d=age-p.t0;if(d<0||d>p.life)continue;const k=d/p.life,dt=d/1000;
+  const x=p.x+p.vx*dt+Math.sin(d/90+p.ph)*L*.004,y=p.y+p.vy*dt-L*.05*dt*dt,a=(1-k)*(1-k)*(.65+.35*Math.sin(d/45+p.ph))*out,sz=p.s*(1.6-k);
+  ctx.globalAlpha=Math.max(0,a);ctx.drawImage(p.hot?hot:glow,x-sz,y-sz,sz*2,sz*2);}
+ // 3. ash: dark flakes left on the path, a dying ember on each, until the fuse reaches them
+ ctx.globalCompositeOperation='source-over';ctx.fillStyle=af.ashColor||'#241a15';ctx.beginPath();let any=false;
+ const pos=f=>{const d=age-f.t0;return [f.x-f.dir*L*.03*(1-Math.exp(-d/400))+Math.sin(d/380+f.ph)*L*.006,f.y-L*.025*d/1000];};
+ for(const f of G.ash){if(age<f.t0||age>=f.ig)continue;const [x,y]=pos(f),d=age-f.t0,r=f.r+f.rs*d/1000,c=Math.cos(r),sn=Math.sin(r),z=f.s;any=true;
+  ctx.moveTo(x+c*z,y+sn*z);ctx.lineTo(x-sn*z*.45,y+c*z*.45);ctx.lineTo(x-c*z,y-sn*z);ctx.lineTo(x+sn*z*.45,y-c*z*.45);ctx.closePath();}
+ if(any){ctx.globalAlpha=.8*out;ctx.fill();}
+ ctx.globalCompositeOperation='lighter';
+ for(const f of G.ash){const d=age-f.t0;if(d<0)continue;const [x,y]=pos(f);
+  if(age<f.ig){const z=f.s*2.6;ctx.globalAlpha=(.25+.2*Math.sin(d/120+f.ph))*Math.min(1,d/150)*out;ctx.drawImage(glow,x-z/2,y-z/2,z,z);continue;}
+  // 4. the fuse arrives: the flake flares into a small flame tongue and throws two sparks up, then is gone
+  const e=age-f.ig,FL=360;if(e>FL)continue;const k=e/FL,amp=Math.sin(Math.min(1,e/90)*Math.PI/2)*(1-k);
+  if(flame){const len=f.s*(9+3*Math.sin(e/40+f.ph))*amp,w=len*.42;ctx.setTransform(0,-1,1,0,x,y+f.s);ctx.globalAlpha=.85*amp*out;ctx.drawImage(flame,0,-w/2,len,w);ctx.setTransform(1,0,0,1,0,0);}
+  const z=f.s*4*amp;ctx.globalAlpha=.55*amp*out;ctx.drawImage(hot,x-z/2,y-z/2,z,z);
+  for(let j=0;j<2;j++){const sx=x+(j?1:-1)*L*.012*k+Math.sin(e/70+j)*L*.003,sy=y-L*.09*k*(1+j*.5),sz=f.s*.9*(1-k);ctx.globalAlpha=(1-k)*out;ctx.drawImage(glow,sx-sz,sy-sz,sz*2,sz*2);}
+ }
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
 }
 // ---- ultimate name banner -----------------------------------------------------------------------------------
 // Owner 2026-10-24 ("cái chữ hiện ra theo ulti này rất đáng học hỏi"): when an ultimate fires, the skill name is
