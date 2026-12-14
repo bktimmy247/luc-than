@@ -127,6 +127,17 @@
           "stage": {
             "mode": "volley",
             "impactFrame": 8
+          },
+          "stageVariant": {
+            "kind": "rain",
+            "fill": 2,
+            "size": [
+              0.4,
+              0.55
+            ],
+            "fallMs": 260,
+            "step": 30,
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; mưa đồng tiền vàng rơi khắp sân địch"
           }
         },
         "cinematic": {

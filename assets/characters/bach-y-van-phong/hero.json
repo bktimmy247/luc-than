@@ -114,6 +114,12 @@
             "impactFrame": 9,
             "spread": 600,
             "lead": 500
+          },
+          "stageVariant": {
+            "kind": "lanes",
+            "n": 2,
+            "weave": 0.18,
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai cơn lốc song song uốn lượn qua hàng trước và hàng sau"
           }
         },
         "sfx": [

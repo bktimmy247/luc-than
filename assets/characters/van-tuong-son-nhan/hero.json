@@ -125,6 +125,11 @@
           "stage": {
             "mode": "wave",
             "impactFrame": 6
+          },
+          "stageVariant": {
+            "kind": "lanes",
+            "n": 2,
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai cuộn tranh núi trải qua hàng trước và hàng sau"
           }
         },
         "cinematic": {

@@ -126,6 +126,10 @@
           "stage": {
             "mode": "pull",
             "impactFrame": 14
+          },
+          "stageVariant": {
+            "kind": "ring",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; năm bóng triều từ vòng ngoài cuộn vào tâm"
           }
         },
         "cinematic": {

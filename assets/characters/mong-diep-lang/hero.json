@@ -126,6 +126,10 @@
           "stage": {
             "mode": "wave",
             "impactFrame": 12
+          },
+          "stageVariant": {
+            "kind": "drift",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba bong bóng mộng trôi bập bềnh qua ba làn"
           }
         },
         "cinematic": {

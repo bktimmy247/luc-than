@@ -125,6 +125,10 @@
           "stage": {
             "mode": "chain",
             "impactFrame": 10
+          },
+          "stageVariant": {
+            "kind": "web",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; tơ tằm nhảy từ địch này sang địch kia rồi kết thành mạng, kén nở giữa mạng"
           }
         },
         "cinematic": {

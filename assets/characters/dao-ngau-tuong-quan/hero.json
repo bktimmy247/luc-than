@@ -133,6 +133,16 @@
           "stage": {
             "mode": "wave",
             "impactFrame": 12
+          },
+          "stageVariant": {
+            "kind": "ranks",
+            "n": 3,
+            "size": [
+              0.9,
+              0.7
+            ],
+            "delay": 150,
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba hàng quân đất nung tiến lên nối nhau"
           }
         },
         "cinematic": {

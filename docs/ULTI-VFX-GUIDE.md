@@ -166,3 +166,22 @@ ffmpeg -i truoc.mp4 -i sau.mp4 -filter_complex "[0:v][1:v]hstack=inputs=2" -c:v 
 - Không dùng tín dụng ElevenLabs khi chưa có đồng ý.
 - Không để lóe, rung, hitstop và tiếng lệch nhau; không rung quá nửa giây; không để camera lệch sau ulti.
 - Không gộp vào main khi chưa có chủ dự án duyệt trên GitHub.
+
+## 13. Biến thể dàn cảnh `area.stageVariant` (14/12/2026)
+
+Chủ dự án (14/12/2026): trong cùng một kiểu dàn cảnh, các tướng không được trông giống nhau; ví dụ "rơi từ trời" có thể rơi nhiều đợt, hoặc một đợt nhưng nhiều mảnh phủ kín sân địch.
+
+- Khối mới `battle.actions.ultimate.area.stageVariant` nằm ngay sau `area.stage`; `area.stage` giữ nguyên. Mã: `authoredStageVariant`, `drawAuthoredStagePieces`, `drawAuthoredStageLinks` trong `src/runtime/authored-hero.js`.
+- Biến thể ghép **nhiều mảnh của cùng clip vẽ tay**, mỗi mảnh có thời điểm chạm, cỡ, cách vào (rơi, mọc lên, lướt qua, quay quanh, cuộn vào) và vị trí riêng. Không mảnh nào chạm cùng lúc với mảnh khác (cách nhau ≥ 30 ms), tối đa 12 mảnh, bloom chỉ trên mảnh chính, mảnh muộn mờ dần trước khi chiêu kết thúc.
+- Sát thương vẫn trúng mỗi địch một lần, đúng lúc mảnh của địch đó chạm (hoặc lúc mảnh đang lướt đi qua), hit đầu đúng `hits[0]`, hit cuối trước `vfxEnd - 320`.
+
+| Kiểu `area.stage.mode` | `kind` có sẵn |
+|---|---|
+| erupt / fall | `satellites` (nổ chính + nổ phụ lan dưới từng địch), `scatter` (đánh rải rác ngẫu nhiên), `sprout` (mọc lác đác khắp sân), `grow` (lớn dần thành khổng lồ), `pulse` (nhiều nhịp to dần), `rain` (một đợt nhiều mảnh rơi phủ sân), `waves` (nhiều đợt theo hàng, to dần), `colossal` (một khối khổng lồ, bóng đổ báo trước, hai vòng chấn động) |
+| wave | `lanes` (nhiều làn song song), `wall` (bức tường nhiều làn), `ranks` (nhiều hàng nối nhau), `drift` (trôi bập bềnh), `cross` (hai phía lao vào), `trail` (để lại mảnh nở phía sau) |
+| volley | `salvo` (nhiều loạt), `pillars` (cột bùng lần lượt gần ra xa), `rain`, `gaze` (mắt chính + nhiều mắt nhỏ lơ lửng) |
+| chain | `hop` (mảnh nhỏ bung ở từng địch), `fork` (tách hai nhánh mỗi lần nhảy), `web` (kết mạng rồi nở giữa mạng), `strings` (giật dây từ trên cao) |
+| pull | `implode` (co lại rồi nổ bung), `orbit` (xoáy nhỏ quay quanh), `ring` (từ vòng ngoài cuộn vào), `mirror` (bóng phản chiếu lệch nhịp) |
+
+- Tinh chỉnh tùy chọn: `n`, `fill`, `size: [min,max]`, `step`, `delay`, `lift`, `mainSize`, `fallMs`, `riseMs`, `weave`, `alternate`. Ghi `source` như mọi khối mới.
+- Test: `tests/ult-stage-variant.test.mjs`. Thạch Diện giữ một vụ nổ duy nhất làm mẫu.

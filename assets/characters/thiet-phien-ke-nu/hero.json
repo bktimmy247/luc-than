@@ -126,6 +126,10 @@
           "stage": {
             "mode": "wave",
             "impactFrame": 17
+          },
+          "stageVariant": {
+            "kind": "cross",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai lốc quạt lửa lao vào từ hai phía rồi cắt chéo nhau giữa sân"
           }
         },
         "cinematic": {

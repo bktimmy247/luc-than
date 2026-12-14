@@ -11,6 +11,9 @@ const read = f => readFileSync(new URL(f, root), 'utf8');
 const hero = slug => JSON.parse(read(`assets/characters/${slug}/hero.json`));
 const SLUGS = readdirSync(new URL('assets/characters/', root)).filter(s => existsSync(new URL(`assets/characters/${s}/hero.json`, root)));
 const STAGED = SLUGS.filter(s => hero(s).battle?.actions?.ultimate?.area?.stage).sort();
+// Heroes with area.stageVariant (owner 14/12/2026 "vfx phong phú hơn") compose several pieces on purpose: see
+// tests/ult-stage-variant.test.mjs. The one-clip rule below stays for every staged hero without a variant.
+const ONE_CLIP = STAGED.filter(s => !hero(s).battle.actions.ultimate.area.stageVariant);
 const runtime = read('src/runtime/authored-hero.js');
 
 function sandbox() {
@@ -52,9 +55,10 @@ test('a staged ultimate reaches every victim once, starting on the real hit and 
   }
 });
 
-test('a staged ultimate draws its painted clip once per frame, not once per victim', () => {
+test('a staged ultimate without a variant draws its painted clip once per frame, not once per victim', () => {
   const g = sandbox(), ctx = ctxStub();
-  for (const slug of STAGED) {
+  assert.ok(ONE_CLIP.length > 0, 'at least one staged hero keeps the single signature clip');
+  for (const slug of ONE_CLIP) {
     const spec = hero(slug).battle.actions.ultimate, def = {slug, clips: {[spec.area.vfx]: {frameMs: 90, frames: 24}}};
     let draws = 0, maxPerFrame = 0;
     g.drawAuthoredVfxClip = () => { draws++; };
@@ -78,9 +82,9 @@ test('the runtime keeps staged ultimates out of the per-victim draw and resolves
   assert.ok(battle.includes('function drawAuthoredStage('), 'battle.html carries the staged draw');
 });
 
-test('in the live draw loop a staged ultimate paints one clip for six victims, while the action trace runs', () => {
+test('in the live draw loop a staged ultimate without a variant paints one clip for six victims, while the action trace runs', () => {
   const g = sandbox(), ctx = ctxStub();
-  for (const slug of STAGED) {
+  for (const slug of ONE_CLIP) {
     const spec = hero(slug).battle.actions.ultimate, def = {slug, clips: {[spec.area.vfx]: {frameMs: 90, frames: 24}}};
     const calls = [];
     g.drawAuthoredVfxClip = (c, d, key) => { if (key === spec.area.vfx) calls.push(key); };
