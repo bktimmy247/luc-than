@@ -127,6 +127,10 @@
             "mode": "chain",
             "impactFrame": 15,
             "spread": 520
+          },
+          "stageVariant": {
+            "kind": "fork",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; xích tách làm hai nhánh mỗi lần nhảy, bung ra ở từng địch"
           }
         },
         "cinematic": {

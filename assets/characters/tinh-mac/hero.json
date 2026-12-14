@@ -168,6 +168,14 @@
             "impactFrame": 9,
             "fallMs": 520,
             "scale": 2.4
+          },
+          "stageVariant": {
+            "kind": "satellites",
+            "size": [
+              0.4,
+              0.5
+            ],
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; một nhát bổ giữa đội hình, hồn hỏa bùng lên dưới từng địch theo vòng lan"
           }
         },
         "sfx": [

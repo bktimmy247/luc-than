@@ -127,6 +127,10 @@
           "stage": {
             "mode": "fall",
             "impactFrame": 13
+          },
+          "stageVariant": {
+            "kind": "waves",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba con dấu giáng xuống thành ba đợt, quét từ hàng trên xuống hàng dưới, to dần"
           }
         },
         "cinematic": {

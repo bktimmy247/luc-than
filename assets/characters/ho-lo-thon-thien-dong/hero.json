@@ -127,6 +127,10 @@
             "mode": "pull",
             "impactFrame": 12,
             "spread": 450
+          },
+          "stageVariant": {
+            "kind": "implode",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; xoáy hút rồi co lại, nổ bung to hơn khi địch cuối bị hút vào"
           }
         },
         "cinematic": {

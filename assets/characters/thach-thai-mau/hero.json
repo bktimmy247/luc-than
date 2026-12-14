@@ -132,6 +132,10 @@
           "stage": {
             "mode": "fall",
             "impactFrame": 13
+          },
+          "stageVariant": {
+            "kind": "colossal",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; thai đá khổng lồ, bóng đổ lớn dần rồi giáng xuống, hai vòng chấn động"
           }
         },
         "cinematic": {

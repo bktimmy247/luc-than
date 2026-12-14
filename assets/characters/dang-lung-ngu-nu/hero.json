@@ -125,6 +125,11 @@
           "stage": {
             "mode": "fall",
             "impactFrame": 18
+          },
+          "stageVariant": {
+            "kind": "rain",
+            "fill": 4,
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; mưa đèn lồng rơi phủ kín sân địch, mỗi đèn rơi một nhịp"
           }
         },
         "cinematic": {

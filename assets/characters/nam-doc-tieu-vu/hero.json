@@ -126,6 +126,10 @@
           "stage": {
             "mode": "erupt",
             "impactFrame": 5
+          },
+          "stageVariant": {
+            "kind": "sprout",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; vòng nấm giữa trận rồi nấm mọc lác đác khắp sân địch"
           }
         },
         "cinematic": {

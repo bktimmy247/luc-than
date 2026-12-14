@@ -132,6 +132,10 @@
           "stage": {
             "mode": "erupt",
             "impactFrame": 12
+          },
+          "stageVariant": {
+            "kind": "satellites",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; đất nứt lan ra, hàm đá trồi lên dưới từng địch theo vòng lan"
           }
         },
         "cinematic": {
