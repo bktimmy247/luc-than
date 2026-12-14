@@ -65,6 +65,7 @@
     return copy;
   };
   const active = new Set(), buffers = new Map(), loads = new Map(), analyses = new Map(), last = new Map();
+  let lastReactionAt = -Infinity;
   const timing = [];
   const recordTiming = detail => {
     const item = { atPerformanceMs: performance.now(), ...detail };
@@ -269,6 +270,12 @@
     if (!c || c.state !== 'running') return false;
     const now = performance.now(), key = group + ':' + event;
     if (now - (last.get(key) ?? -Infinity) < (event === 'co-nuong-pierce' ? 0 : event === 'forge-reveal' ? 120 : 70)) return false;
+    // Voice priority (owner quality bar 14/12/2026, "tiếng ulti không bị cắt"): 0 = a victim's own hit reaction,
+    // 1 = every other cue (default). Reactions of several targets struck in the same moment are merged into one
+    // voice, so an ultimate that hits a whole team no longer floods the 6-voice pool.
+    const priority = Number.isFinite(Number(options.priority)) ? Number(options.priority) : 1;
+    if (priority <= 0 && now - lastReactionAt < 60) return false;
+    if (priority <= 0) lastReactionAt = now;
     last.set(key, now);
     const ticket = combatEpoch;
     try {
@@ -280,10 +287,15 @@
       if (disposed || (options.battleSession !== undefined && options.battleSession !== battleSession)) return false;
       if (c.state !== 'running') return false;
       if (group === 'combat' && (!combatEnabled || ticket !== combatEpoch)) return false;
+      // Pool of 6: steal the oldest voice of the LOWEST priority, never a higher-priority one for a reaction.
+      // Before 14/12/2026 the oldest voice of any kind was stopped, which cut the caster's ultimate cue as soon as
+      // three targets reacted at the hit.
       while (active.size >= 6) {
-        const oldest = active.values().next().value;
-        try { oldest.source.stop(); } catch (_) {}
-        oldest.cleanup();
+        let victim = null;
+        for (const v of active) if (!victim || v.priority < victim.priority) victim = v;
+        if (victim.priority > priority) { stamp('sfxLastResult', 'dropped-low-priority'); return false; }
+        try { victim.source.stop(); } catch (_) {}
+        victim.cleanup();
       }
       const analysis = analyseBuffer(event, buffer);
       const cuePerformanceMs = Number.isFinite(Number(options.cuePerformanceMs))
@@ -301,7 +313,7 @@
       if(source.playbackRate)source.playbackRate.value=playbackRate;
       gain.gain.value = event === 'co-nuong-pierce' ? .20 : event === 'forge-reveal' ? 0.4 : group === 'ui' ? 0.3 : 0.38;
       source.connect(gain); gain.connect(c.destination);
-      const voice = { source, group, cleanup: null, cancelled: false, timingEvent: null };
+      const voice = { source, group, priority, cleanup: null, cancelled: false, timingEvent: null };
       let cancel = null;
       voice.cleanup = () => {
         if (active.delete(voice)) stamp('sfxActive', active.size);

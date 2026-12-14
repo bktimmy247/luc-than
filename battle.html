@@ -6676,9 +6676,11 @@ async function awaitAuthoredClips(def,keys,battleId,timeoutMs=4000){
  }
  return false;
 }
-function authoredPlay(cue,signal,speed){
+function authoredPlay(cue,signal,speed,priority){
  if(!cue||!state.sound||__hvIsSkipping())return;
- void window.HonVietSfx?.play(cue,{group:'combat',signal,playbackRate:speed,maxDelayMs:600});
+ // priority 0 marks a victim's own hit reaction: the SFX pool merges simultaneous reactions and never stops the
+ // caster's cues to make room for one (audio-sfx-runtime.js, 14/12/2026).
+ void window.HonVietSfx?.play(cue,{group:'combat',signal,playbackRate:speed,maxDelayMs:600,...(priority===undefined?{}:{priority})});
 }
 function authoredHeroFallMs(u){const d=authoredDef(u),c=d?.clips['fall-die'];return c?c.durationMs/Math.max(1,Number(d.battle.reactions?.tempo)||2):1600;}
 // ---- Opt-in "knocked down" reaction (owner 03/12/2026) --------------------------------------------
@@ -7217,13 +7219,13 @@ function authoredHeroEvent(event){
    // attacker is a drawOnTop hero standing on the same square (see drawAuthoredClones).
    if(attacker)fall.by=attacker.id;
    authoredMotions.set(target.id,fall);
-   if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,speed);
+   if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,speed,0);
    return;
   }
   if(prev)return;
   authoredMotions.set(target.id,{kind:'hit',start:performance.now(),speed,duration:def.clips.hit?.durationMs||1});
   // The reaction clip is a motion, not a cue: play the hero's own hit sound once per reaction.
-  if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,speed);
+  if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,speed,0);
  }
 }
 // hero.json area.sweep (Chu Tước Hoả Thần, owner 12/12/2026 "bay qua rồi thiêu đốt"): ONE phoenix flies across
