@@ -119,20 +119,6 @@
           {
             "cue": "huong-hoa-vo-dau-tang-ultimate-hit",
             "at": "hit"
-          },
-          {
-            "cue": "huong-hoa-vo-dau-tang-ult-layer-boom",
-            "at": "hit",
-            "lead": 400,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
-          },
-          {
-            "cue": "huong-hoa-vo-dau-tang-ult-layer-follow",
-            "at": "stage",
-            "lead": 240,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -235,9 +221,7 @@
     "huong-hoa-vo-dau-tang-ultimate": "huong-hoa-vo-dau-tang/ultimate.wav",
     "huong-hoa-vo-dau-tang-ultimate-vfx": "huong-hoa-vo-dau-tang/ultimate-vfx.wav",
     "huong-hoa-vo-dau-tang-hit": "huong-hoa-vo-dau-tang/hit.wav",
-    "huong-hoa-vo-dau-tang-ultimate-hit": "huong-hoa-vo-dau-tang/ultimate-hit.wav",
-    "huong-hoa-vo-dau-tang-ult-layer-boom": "huong-hoa-vo-dau-tang/ult-layer-boom-b0d78fca.wav",
-    "huong-hoa-vo-dau-tang-ult-layer-follow": "huong-hoa-vo-dau-tang/ult-layer-follow-2a6cd0ee.wav"
+    "huong-hoa-vo-dau-tang-ultimate-hit": "huong-hoa-vo-dau-tang/ultimate-hit.wav"
   },
   "surfaces": [
     "roster",

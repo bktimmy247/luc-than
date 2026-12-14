@@ -680,13 +680,6 @@ function authoredHeroEvent(event){
 //   impactFrame  the painted frame of the clip's own impact: the clip is started so that frame lands on hits[0]
 //          (the old per-target draw started it at release, so most painted impacts came 700-1000 ms after the hit).
 // Pure planner (tests call it). Times are on the action clock, like spec.hits.
-// hero.json ultimate.sfx {at:'stage'} (owner 14/12/2026 "Âm gốc + âm miễn phí" -> "Làm cả 58 tướng"): a follow-up cue
-// played as each LATER row of victims is hit by an area.stage ultimate (the first row gets the hit cues). Returns the
-// action age (ms) of each victim group after hits[0]; hits within `gap` ms are one group. Pure, so tests can call it.
-function authoredStageCueTimes(hits,hit0,gap=60){const out=[];for(const t of (hits||[]).map(h=>Number(h&&h.at)).filter(Number.isFinite).sort((a,b)=>a-b)){if(t<=hit0+gap)continue;if(!out.length||t-out[out.length-1]>gap)out.push(t);}return out;}
-// hero.json sfx entry `priority` (layered ult cues use 0.5): lower than the owner's cues (1), so when the 6-voice pool is
-// full the layer gives way and never cuts an owner cue; above 0, so it is not merged like a victim reaction.
-function authoredCuePriority(s){const p=Number(s&&s.priority);return s&&s.priority!=null&&Number.isFinite(p)?p:undefined;}
 function authoredStageOn(spec){return !!(spec&&spec.area&&spec.area.stage&&!spec.area.sweep&&Array.isArray(spec.hits)&&spec.hits.length===1);}
 var AUTHORED_STAGE_SCALE={erupt:2.8,fall:2.6,pull:2.6,volley:2.6,wave:2.1,chain:2.0};
 function authoredStagePlan(spec,actor,victims,clip){
@@ -2273,7 +2266,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    if(ta){actor.x=bl.anchor.x;actor.y=bl.anchor.y;bl.arrived=true;bl.arrivedAt=performance.now();}
   }
   if(!await wait(Math.max(0,spec.release-lead)))return;
-  for(const s of releaseCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate,authoredCuePriority(s));
+  for(const s of releaseCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
   if(!await wait(spec.release))return;
   trace?.marker('release',{actionId:presentationId});authoredTrace(info,'release');
   if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'release',at:performance.now()});
@@ -2283,20 +2276,15 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    // planned time (authoredStagePlan); combat resolves the impact per victim, like area.sweep.
    if(!info.stagePlan)info.stagePlan=authoredStagePlan(spec,actor,info.targets.map(getUnit).filter(Boolean),def.clips[spec.area.vfx]);
    const early=hitCues.filter(s=>Number(s.lead)>0).sort((a,b)=>Number(b.lead)-Number(a.lead));
-   for(const s of early){if(!await wait(Math.max(0,spec.hits[0]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,info.clock.rate,authoredCuePriority(s));}
+   for(const s of early){if(!await wait(Math.max(0,spec.hits[0]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,info.clock.rate);}
    if(!await wait(spec.hits[0]))return;
    trace?.marker('impact',{actionId:presentationId,hit:0});
-   for(const s of hitCues)if(!(Number(s.lead)>0))authoredPlay(s.cue,info.abort.signal,info.clock.rate,authoredCuePriority(s));
+   for(const s of hitCues)if(!(Number(s.lead)>0))authoredPlay(s.cue,info.abort.signal,info.clock.rate);
    const jolt=Number(spec.area.shake)||0,cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
    if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:`translate(${-jolt*.8}px,${jolt*.5}px)`},{transform:`translate(${jolt*.4}px,0)`},{transform:'translate(0,0)'}],{duration:190,easing:'ease-out'});
    authoredUltImpact(info,0);
-   const done=new Set(),step=info.plan[0],stageHits=info.stagePlan?info.stagePlan.hits:[];
-   // at:'stage' cues: one per later victim group, `lead` ms early but never before hits[0]; interleaved with the hits.
-   const stageCues=[];for(const s of (spec.sfx||[]).filter(s=>s.at==='stage'))for(const g of authoredStageCueTimes(stageHits,spec.hits[0]))stageCues.push({s,at:Math.max(spec.hits[0],g-(Number(s.lead)||0))});
-   stageCues.sort((a,b)=>a.at-b.at);
-   const playStageCues=async until=>{while(stageCues.length&&stageCues[0].at<=until){const c=stageCues.shift();if(!await wait(c.at))return false;authoredPlay(c.s.cue,info.abort.signal,info.clock.rate,authoredCuePriority(c.s));}return true;};
-   for(const H of stageHits){
-    if(!await playStageCues(H.at))return;
+   const done=new Set(),step=info.plan[0];
+   for(const H of (info.stagePlan?info.stagePlan.hits:[])){
     if(!await wait(H.at))return;
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'stage-hit',target:H.id,at:performance.now()});
     if(!step.targets.includes(H.id))continue;
@@ -2314,7 +2302,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    for(const hT of info.sweep.hits){
     if(!await wait(hT.at))return;
     trace?.marker('impact',{actionId:presentationId,hit:0,target:hT.id});
-    for(const s of hitCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate,authoredCuePriority(s));
+    for(const s of hitCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
     const jolt=Math.min(2,Number(spec.area.shake)||0),cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
     if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'sweep-hit',target:hT.id,at:performance.now()});
@@ -2326,11 +2314,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   }
   else for(let hit=0;hit<spec.hits.length;hit++){
    const cuesHere=hitCues.filter(s=>s.hit==null||Number(s.hit)===hit),early=cuesHere.filter(s=>Number(s.lead)>0).sort((a,b)=>Number(b.lead)-Number(a.lead));
-   for(const s of early){if(!await wait(Math.max(0,spec.hits[hit]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,info.clock.rate,authoredCuePriority(s));}
+   for(const s of early){if(!await wait(Math.max(0,spec.hits[hit]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,info.clock.rate);}
    if(!await wait(spec.hits[hit]))return;
    trace?.marker('impact',{actionId:presentationId,hit});
    if(info.plan&&spec.hitTargets&&!info.plan[hit].targets.length)continue;
-   for(const s of cuesHere)if(!(Number(s.lead)>0))authoredPlay(s.cue,info.abort.signal,info.clock.rate,authoredCuePriority(s));
+   for(const s of cuesHere)if(!(Number(s.lead)>0))authoredPlay(s.cue,info.abort.signal,info.clock.rate);
    // hero.json impact.shake (px): short canvas jolt so a heavy hit lands with weight.
    const jolt=Number(spec.impact?.shake||spec.area?.shake)||0,cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
    // hero.json quake = {hit,shake,ms,repeat}: Hoả Tinh Lân's OWN ground-shake branch (owner 02/12/2026 forbade
@@ -2710,7 +2698,7 @@ async function authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId){
  for(const p of info.solar){
   if(!await wait(p.at))return false;
   trace?.marker('impact',{actionId:presentationId,hit:0,target:p.id});
-  for(const s of hitCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate,authoredCuePriority(s));
+  for(const s of hitCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
   const cv=!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
   if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:'translate(2px,-1px)'},{transform:'translate(-1px,1px)'},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
   if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind:info.kind,marker:'solar-shaft',target:p.id,hit:p.hit,at:performance.now()});

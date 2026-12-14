@@ -118,8 +118,7 @@ test('NYX (owner 14/12/2026 "Làm tiếp NYX") keeps her blink, single hit and c
   assert.deepEqual(u.blink, {afterimageMs: 1100, outAt: 0, arriveAt: 140, inAt: 6000, tint: '#8f2bff', alpha: 0.65, afterimageHoldMs: 600});
   assert.deepEqual(u.hits, [4380]);
   assert.equal(u.release, 3980);
-  // Owner cues unchanged; the layered cue (owner 14/12/2026 "Làm cả 58 tướng", tests/ult-layers.test.mjs) comes after them.
-  assert.deepEqual(u.sfx.map(s => s.cue).filter(c => !/-ult-layer-/.test(c)), ['nyx-ultimate', 'nyx-ultimate-vfx', 'nyx-ultimate-hit']);
+  assert.deepEqual(u.sfx.map(s => s.cue), ['nyx-ultimate', 'nyx-ultimate-vfx', 'nyx-ultimate-hit']);
   const c = u.cinematic, f = c.feel;
   assert.equal(c.slowmo.at, u.hits[0], 'hitstop lands on the void burst');
   assert.ok(c.slowmo.ms / c.slowmo.factor <= 120, 'hitstop stays short (about 100 ms of real time)');

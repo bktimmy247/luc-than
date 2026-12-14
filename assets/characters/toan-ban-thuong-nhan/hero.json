@@ -117,20 +117,6 @@
           {
             "cue": "toan-ban-thuong-nhan-ultimate-hit",
             "at": "hit"
-          },
-          {
-            "cue": "toan-ban-thuong-nhan-ult-layer-boom",
-            "at": "hit",
-            "lead": 400,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
-          },
-          {
-            "cue": "toan-ban-thuong-nhan-ult-layer-follow",
-            "at": "stage",
-            "lead": 240,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -229,9 +215,7 @@
     "toan-ban-thuong-nhan-ultimate": "toan-ban-thuong-nhan/ultimate.wav",
     "toan-ban-thuong-nhan-ultimate-vfx": "toan-ban-thuong-nhan/ultimate-vfx.wav",
     "toan-ban-thuong-nhan-hit": "toan-ban-thuong-nhan/hit.wav",
-    "toan-ban-thuong-nhan-ultimate-hit": "toan-ban-thuong-nhan/ultimate-hit.wav",
-    "toan-ban-thuong-nhan-ult-layer-boom": "toan-ban-thuong-nhan/ult-layer-boom-dc1d1492.wav",
-    "toan-ban-thuong-nhan-ult-layer-follow": "toan-ban-thuong-nhan/ult-layer-follow-e407ebc0.wav"
+    "toan-ban-thuong-nhan-ultimate-hit": "toan-ban-thuong-nhan/ultimate-hit.wav"
   },
   "surfaces": [
     "roster",

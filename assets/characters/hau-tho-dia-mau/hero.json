@@ -119,20 +119,6 @@
           {
             "cue": "hau-tho-dia-mau-ultimate-hit",
             "at": "hit"
-          },
-          {
-            "cue": "hau-tho-dia-mau-ult-layer-boom",
-            "at": "hit",
-            "lead": 400,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
-          },
-          {
-            "cue": "hau-tho-dia-mau-ult-layer-follow",
-            "at": "stage",
-            "lead": 240,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -241,9 +227,7 @@
     "hau-tho-dia-mau-ultimate": "hau-tho-dia-mau/ultimate.wav",
     "hau-tho-dia-mau-ultimate-vfx": "hau-tho-dia-mau/ultimate-vfx.wav",
     "hau-tho-dia-mau-ultimate-hit": "hau-tho-dia-mau/ultimate-hit.wav",
-    "hau-tho-dia-mau-hit": "hau-tho-dia-mau/hit.wav",
-    "hau-tho-dia-mau-ult-layer-boom": "hau-tho-dia-mau/ult-layer-boom-5278c744.wav",
-    "hau-tho-dia-mau-ult-layer-follow": "hau-tho-dia-mau/ult-layer-follow-d76950e2.wav"
+    "hau-tho-dia-mau-hit": "hau-tho-dia-mau/hit.wav"
   },
   "surfaces": [
     "roster",

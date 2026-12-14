@@ -117,20 +117,6 @@
           {
             "cue": "kinh-ho-yeu-ultimate-hit",
             "at": "hit"
-          },
-          {
-            "cue": "kinh-ho-yeu-ult-layer-boom",
-            "at": "hit",
-            "lead": 400,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
-          },
-          {
-            "cue": "kinh-ho-yeu-ult-layer-follow",
-            "at": "stage",
-            "lead": 240,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -229,9 +215,7 @@
     "kinh-ho-yeu-ultimate": "kinh-ho-yeu/ultimate.wav",
     "kinh-ho-yeu-ultimate-vfx": "kinh-ho-yeu/ultimate-vfx.wav",
     "kinh-ho-yeu-hit": "kinh-ho-yeu/hit.wav",
-    "kinh-ho-yeu-ultimate-hit": "kinh-ho-yeu/ultimate-hit.wav",
-    "kinh-ho-yeu-ult-layer-boom": "kinh-ho-yeu/ult-layer-boom-b8587afd.wav",
-    "kinh-ho-yeu-ult-layer-follow": "kinh-ho-yeu/ult-layer-follow-7304598f.wav"
+    "kinh-ho-yeu-ultimate-hit": "kinh-ho-yeu/ultimate-hit.wav"
   },
   "surfaces": [
     "roster",

@@ -116,20 +116,6 @@
           {
             "cue": "mong-diep-lang-ultimate-hit",
             "at": "hit"
-          },
-          {
-            "cue": "mong-diep-lang-ult-layer-boom",
-            "at": "hit",
-            "lead": 400,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
-          },
-          {
-            "cue": "mong-diep-lang-ult-layer-follow",
-            "at": "stage",
-            "lead": 240,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -228,9 +214,7 @@
     "mong-diep-lang-ultimate": "mong-diep-lang/ultimate.wav",
     "mong-diep-lang-ultimate-vfx": "mong-diep-lang/ultimate-vfx.wav",
     "mong-diep-lang-hit": "mong-diep-lang/hit.wav",
-    "mong-diep-lang-ultimate-hit": "mong-diep-lang/ultimate-hit.wav",
-    "mong-diep-lang-ult-layer-boom": "mong-diep-lang/ult-layer-boom-5278c744.wav",
-    "mong-diep-lang-ult-layer-follow": "mong-diep-lang/ult-layer-follow-d76950e2.wav"
+    "mong-diep-lang-ultimate-hit": "mong-diep-lang/ultimate-hit.wav"
   },
   "surfaces": [
     "roster",

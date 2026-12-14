@@ -198,20 +198,6 @@
             "cue": "tinh-mac-ultimate-vfx",
             "at": "release",
             "lead": 0
-          },
-          {
-            "cue": "tinh-mac-ult-layer-boom",
-            "at": "hit",
-            "lead": 420,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
-          },
-          {
-            "cue": "tinh-mac-ult-layer-follow",
-            "at": "stage",
-            "lead": 240,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "cinematic": {
@@ -331,9 +317,7 @@
     "tinh-mac-soul-burst": "tinh-mac/soul-burst.wav",
     "tinh-mac-ult-fall": "tinh-mac/ult-fall.wav",
     "tinh-mac-ult-slam": "tinh-mac/ult-slam.wav",
-    "tinh-mac-ult-boom": "tinh-mac/ult-boom.wav",
-    "tinh-mac-ult-layer-boom": "tinh-mac/ult-layer-boom-2486b76d.wav",
-    "tinh-mac-ult-layer-follow": "tinh-mac/ult-layer-follow-2ac3b51f.wav"
+    "tinh-mac-ult-boom": "tinh-mac/ult-boom.wav"
   },
   "surfaces": [
     "roster",

@@ -119,14 +119,6 @@
           {
             "cue": "ngu-cot-kiem-co-ultimate-hit",
             "at": "hit"
-          },
-          {
-            "cue": "ngu-cot-kiem-co-ult-layer-boom",
-            "at": "hit",
-            "lead": 400,
-            "hit": 0,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -231,8 +223,7 @@
     "ngu-cot-kiem-co-ultimate": "ngu-cot-kiem-co/ultimate.wav",
     "ngu-cot-kiem-co-ultimate-vfx": "ngu-cot-kiem-co/ultimate-vfx.wav",
     "ngu-cot-kiem-co-ultimate-hit": "ngu-cot-kiem-co/ultimate-hit.wav",
-    "ngu-cot-kiem-co-hit": "ngu-cot-kiem-co/hit.wav",
-    "ngu-cot-kiem-co-ult-layer-boom": "ngu-cot-kiem-co/ult-layer-boom-7808ee04.wav"
+    "ngu-cot-kiem-co-hit": "ngu-cot-kiem-co/hit.wav"
   },
   "surfaces": [
     "roster",

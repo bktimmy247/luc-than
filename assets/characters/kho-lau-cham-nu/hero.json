@@ -117,20 +117,6 @@
           {
             "cue": "kho-lau-cham-nu-ultimate-hit",
             "at": "hit"
-          },
-          {
-            "cue": "kho-lau-cham-nu-ult-layer-boom",
-            "at": "hit",
-            "lead": 400,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
-          },
-          {
-            "cue": "kho-lau-cham-nu-ult-layer-follow",
-            "at": "stage",
-            "lead": 240,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -229,9 +215,7 @@
     "kho-lau-cham-nu-ultimate": "kho-lau-cham-nu/ultimate.wav",
     "kho-lau-cham-nu-ultimate-vfx": "kho-lau-cham-nu/ultimate-vfx.wav",
     "kho-lau-cham-nu-ultimate-hit": "kho-lau-cham-nu/ultimate-hit.wav",
-    "kho-lau-cham-nu-hit": "kho-lau-cham-nu/hit.wav",
-    "kho-lau-cham-nu-ult-layer-boom": "kho-lau-cham-nu/ult-layer-boom-5278c744.wav",
-    "kho-lau-cham-nu-ult-layer-follow": "kho-lau-cham-nu/ult-layer-follow-d76950e2.wav"
+    "kho-lau-cham-nu-hit": "kho-lau-cham-nu/hit.wav"
   },
   "surfaces": [
     "roster",

@@ -130,20 +130,6 @@
           {
             "cue": "van-phong-ultimate-hit",
             "at": "hit"
-          },
-          {
-            "cue": "van-phong-ult-layer-boom",
-            "at": "hit",
-            "lead": 420,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
-          },
-          {
-            "cue": "van-phong-ult-layer-follow",
-            "at": "stage",
-            "lead": 240,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "cinematic": {
@@ -241,9 +227,7 @@
     "van-phong-impact": "bach-y-van-phong/impact.wav",
     "van-phong-ultimate": "bach-y-van-phong/ultimate.wav",
     "van-phong-ultimate-hit": "bach-y-van-phong/ultimate-hit.wav",
-    "van-phong-ultimate-wind": "bach-y-van-phong/ultimate-wind.wav",
-    "van-phong-ult-layer-boom": "bach-y-van-phong/ult-layer-boom-de3abaf2.wav",
-    "van-phong-ult-layer-follow": "bach-y-van-phong/ult-layer-follow-e37df4cd.wav"
+    "van-phong-ultimate-wind": "bach-y-van-phong/ultimate-wind.wav"
   },
   "surfaces": [
     "roster",

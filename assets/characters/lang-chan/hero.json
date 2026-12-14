@@ -120,14 +120,6 @@
           {
             "cue": "lang-chan-ultimate-hit",
             "at": "hit"
-          },
-          {
-            "cue": "lang-chan-ult-layer-boom",
-            "at": "hit",
-            "lead": 400,
-            "hit": 0,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -237,8 +229,7 @@
     "lang-chan-ultimate-hit": "lang-chan/ultimate-hit.wav",
     "lang-chan-hit": "lang-chan/hit.wav",
     "lang-chan-passive": "lang-chan/passive.wav",
-    "lang-chan-shadow-wind": "lang-chan/shadow-wind.wav",
-    "lang-chan-ult-layer-boom": "lang-chan/ult-layer-boom-7808ee04.wav"
+    "lang-chan-shadow-wind": "lang-chan/shadow-wind.wav"
   },
   "surfaces": [
     "roster",

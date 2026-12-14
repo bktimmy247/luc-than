@@ -116,20 +116,6 @@
           {
             "cue": "ho-lo-thon-thien-dong-ultimate-hit",
             "at": "hit"
-          },
-          {
-            "cue": "ho-lo-thon-thien-dong-ult-layer-boom",
-            "at": "hit",
-            "lead": 400,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
-          },
-          {
-            "cue": "ho-lo-thon-thien-dong-ult-layer-follow",
-            "at": "stage",
-            "lead": 240,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "area": {
@@ -229,9 +215,7 @@
     "ho-lo-thon-thien-dong-ultimate": "ho-lo-thon-thien-dong/ultimate.wav",
     "ho-lo-thon-thien-dong-ultimate-vfx": "ho-lo-thon-thien-dong/ultimate-vfx.wav",
     "ho-lo-thon-thien-dong-ultimate-hit": "ho-lo-thon-thien-dong/ultimate-hit.wav",
-    "ho-lo-thon-thien-dong-hit": "ho-lo-thon-thien-dong/hit.wav",
-    "ho-lo-thon-thien-dong-ult-layer-boom": "ho-lo-thon-thien-dong/ult-layer-boom-5278c744.wav",
-    "ho-lo-thon-thien-dong-ult-layer-follow": "ho-lo-thon-thien-dong/ult-layer-follow-d76950e2.wav"
+    "ho-lo-thon-thien-dong-hit": "ho-lo-thon-thien-dong/hit.wav"
   },
   "surfaces": [
     "roster",

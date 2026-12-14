@@ -123,20 +123,6 @@
           {
             "cue": "thach-dien-phat-tu-ultimate-boom",
             "at": "hit"
-          },
-          {
-            "cue": "thach-dien-phat-tu-ult-layer-boom",
-            "at": "hit",
-            "lead": 400,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
-          },
-          {
-            "cue": "thach-dien-phat-tu-ult-layer-follow",
-            "at": "stage",
-            "lead": 240,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -245,9 +231,7 @@
     "thach-dien-phat-tu-ultimate-vfx": "thach-dien-phat-tu/ultimate-vfx.wav",
     "thach-dien-phat-tu-ultimate-hit": "thach-dien-phat-tu/ultimate-hit.wav",
     "thach-dien-phat-tu-hit": "thach-dien-phat-tu/hit.wav",
-    "thach-dien-phat-tu-ultimate-boom": "thach-dien-phat-tu/ultimate-boom.wav",
-    "thach-dien-phat-tu-ult-layer-boom": "thach-dien-phat-tu/ult-layer-boom-5278c744.wav",
-    "thach-dien-phat-tu-ult-layer-follow": "thach-dien-phat-tu/ult-layer-follow-d76950e2.wav"
+    "thach-dien-phat-tu-ultimate-boom": "thach-dien-phat-tu/ultimate-boom.wav"
   },
   "surfaces": [
     "roster",

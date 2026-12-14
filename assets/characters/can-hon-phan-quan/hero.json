@@ -119,14 +119,6 @@
           {
             "cue": "can-hon-phan-quan-ultimate-hit",
             "at": "hit"
-          },
-          {
-            "cue": "can-hon-phan-quan-ult-layer-boom",
-            "at": "hit",
-            "lead": 400,
-            "hit": 0,
-            "priority": 0.5,
-            "source": "owner 14/12/2026 'Âm gốc + âm miễn phí' -> 'Làm cả 58 tướng': layered from recorded sounds already in the repo (game + Pixabay), see assets/audio/sfx/_ult-layers"
           }
         ],
         "lunge": {
@@ -225,8 +217,7 @@
     "can-hon-phan-quan-ultimate": "can-hon-phan-quan/ultimate.wav",
     "can-hon-phan-quan-ultimate-vfx": "can-hon-phan-quan/ultimate-vfx.wav",
     "can-hon-phan-quan-ultimate-hit": "can-hon-phan-quan/ultimate-hit.wav",
-    "can-hon-phan-quan-hit": "can-hon-phan-quan/hit.wav",
-    "can-hon-phan-quan-ult-layer-boom": "can-hon-phan-quan/ult-layer-boom-ed523402.wav"
+    "can-hon-phan-quan-hit": "can-hon-phan-quan/hit.wav"
   },
   "surfaces": [
     "roster",
