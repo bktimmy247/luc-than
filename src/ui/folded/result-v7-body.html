@@ -1,0 +1,97 @@
+<script id="hv-result-v7-js">
+(()=>{
+"use strict";
+/* Result screen v7. Wraps __showIntegratedResultV6 (after the hero-motion wrapper) and
+   adds a painted scene, a baked Vietnamese title and a paced entrance on top of the v6
+   markup. Paint and pacing only: no game logic, no new sounds (the existing win/lose
+   sound and result music keep playing as before). */
+const ART={
+ sceneVictory:"assets/result-v7/scene-victory-3a5e4f6f.webp",
+ sceneDefeat:"assets/result-v7/scene-defeat-add19b05.webp",
+ titleVictory:"assets/result-v7/title-chien-thang-5af004f1.webp",
+ titleDefeat:"assets/result-v7/title-that-bai-24655acf.webp",
+ rays:"assets/vfx/bach-nhan-dong-nhan/vfx-bd-light-372dfa82.webp"
+};
+/* TIMELINE_V7_BEGIN (read by tests and the before/after video renderer) */
+const TIMELINE={
+ victory:[
+  {el:"flash",delay:0,dur:560,ease:"cubic-bezier(.2,.7,.3,1)",kf:[{o:.92},{o:0}]},
+  {el:"scene",delay:0,dur:1500,ease:"cubic-bezier(.16,.84,.3,1)",kf:[{s:1.16},{s:1}]},
+  {el:"rays",delay:160,dur:760,ease:"ease-out",kf:[{o:0},{o:.9}]},
+  {el:"raysImg",delay:920,dur:3200,ease:"ease-in-out",iter:"inf",dir:"alternate",kf:[{r:-2.4,s:1},{r:2.4,s:1.04}]},
+  {el:"title",delay:120,dur:560,ease:"cubic-bezier(.3,1.35,.5,1)",kf:[{o:0,s:2.3,y:-12},{o:1,s:.94,y:0,off:.62},{o:1,s:1,y:0}]},
+  {el:"view",delay:470,dur:260,ease:"linear",kf:[{X:0,Y:0},{X:-5,Y:4,off:.2},{X:4,Y:-3,off:.45},{X:-2,Y:2,off:.7},{X:0,Y:0}]},
+  {el:"sheen",delay:1050,dur:3400,ease:"cubic-bezier(.4,0,.2,1)",iter:"inf",kf:[{x:-160},{x:330,off:.27},{x:330}]},
+  {el:"mvp",delay:1380,dur:420,ease:"cubic-bezier(.2,.9,.3,1.25)",kf:[{o:0,s:.72,y:18},{o:1,s:1,y:0}]},
+  {el:"count",delay:1480,dur:780},
+  {el:"items",delay:1780,dur:360,stagger:110,ease:"cubic-bezier(.25,1.4,.5,1)",kf:[{o:0,s:.4,y:30},{o:1,s:1.12,y:-4,off:.65},{o:1,s:1,y:0}]},
+  {el:"actions",delay:2250,dur:420,ease:"cubic-bezier(.2,.8,.3,1)",kf:[{o:0,y:60},{o:1,y:0}]}
+ ],
+ defeat:[
+  {el:"flash",delay:0,dur:700,ease:"ease-out",kf:[{o:.85},{o:0}]},
+  {el:"sceneColor",delay:120,dur:1300,ease:"cubic-bezier(.4,0,.6,1)",kf:[{o:1},{o:0}]},
+  {el:"scene",delay:0,dur:6000,ease:"cubic-bezier(.2,.6,.3,1)",kf:[{s:1},{s:1.07}]},
+  {el:"vignette",delay:600,dur:2600,ease:"ease-in-out",iter:"inf",dir:"alternate",kf:[{o:.5},{o:.95}]},
+  {el:"title",delay:180,dur:620,ease:"cubic-bezier(.55,0,.75,.35)",kf:[{o:0,y:-90,s:1.08},{o:1,y:5,s:1,off:.8},{o:1,y:0,s:1}]},
+  {el:"view",delay:680,dur:240,ease:"linear",kf:[{X:0,Y:0},{X:0,Y:6,off:.25},{X:0,Y:-3,off:.55},{X:0,Y:0}]},
+  {el:"mvp",delay:1250,dur:520,ease:"cubic-bezier(.2,.8,.3,1)",kf:[{o:0,y:14},{o:1,y:0}]},
+  {el:"count",delay:1300,dur:700},
+  {el:"items",delay:1650,dur:420,stagger:120,ease:"cubic-bezier(.2,.8,.3,1)",kf:[{o:0,y:24},{o:1,y:0}]},
+  {el:"actions",delay:2150,dur:460,ease:"cubic-bezier(.2,.8,.3,1)",kf:[{o:0,y:60},{o:1,y:0}]}
+ ]
+};
+/* TIMELINE_V7_END */
+const transformOf=k=>{const parts=[];if(k.X!==undefined||k.Y!==undefined)parts.push(`translate(${k.X||0}px,${k.Y||0}px)`);if(k.x!==undefined||k.y!==undefined)parts.push(`translate(${k.x||0}%,${k.y||0}%)`);if(k.s!==undefined)parts.push(`scale(${k.s})`);if(k.r!==undefined)parts.push(`rotate(${k.r}deg)`);return parts.join(" ");};
+const cssFrames=kf=>kf.map((k,i)=>{const f={};if(k.o!==undefined)f.opacity=k.o;const t=transformOf(k);if(t)f.transform=t;f.offset=k.off!==undefined?k.off:(kf.length<2?0:i/(kf.length-1));return f;});
+const reduced=()=>Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+let epoch=0,running=[];
+function stopAll(){epoch++;for(const a of running){try{a.cancel();}catch(_e){}}running=[];}
+function mvpOf(snap){return (snap?.player||[]).slice().sort((a,b)=>(Number(b.damage)||0)-(Number(a.damage)||0)||(Number(b.kills)||0)-(Number(a.kills)||0))[0]||null;}
+function play(el,step,extraDelay=0){
+ if(!el||typeof el.animate!=="function")return;
+ const timing={duration:step.dur,delay:step.delay+extraDelay,easing:step.ease||"linear",fill:"both"};
+ if(step.iter==="inf"){timing.iterations=Infinity;if(step.dir)timing.direction=step.dir;}
+ try{running.push(el.animate(cssFrames(step.kf),timing));}catch(_e){}
+}
+function countUp(node,to,step,ticket){
+ if(!node)return;const start=performance.now()+step.delay;node.textContent="0";
+ const tick=now=>{if(ticket!==epoch||!node.isConnected)return;const t=Math.max(0,Math.min(1,(now-start)/step.dur)),e=1-Math.pow(1-t,3);node.textContent=String(Math.round(to*e));if(t<1)requestAnimationFrame(tick);};
+ requestAnimationFrame(tick);
+}
+function decorate(victory,snap){
+ const root=document.getElementById("integratedResultV6");const view=root?.querySelector(".irv-viewport");if(!root||!view)return;
+ stopAll();const ticket=epoch;
+ root.classList.add("irv-v7");
+ const scene=document.createElement("div");scene.className="rv7-scene";
+ const main=new Image();main.decoding="async";main.alt="";main.src=victory?ART.sceneVictory:ART.sceneDefeat;scene.appendChild(main);
+ let color=null;if(!victory){color=new Image();color.decoding="async";color.alt="";color.src=ART.sceneVictory;scene.appendChild(color);}
+ const scrim=document.createElement("div");scrim.className="rv7-scrim";
+ const title=document.createElement("div");title.className="rv7-title";
+ const titleSrc=victory?ART.titleVictory:ART.titleDefeat;
+ title.style.setProperty("--rv7-title",`url("${titleSrc}")`);
+ title.innerHTML=`<img alt="${victory?"Chiến Thắng":"Thất Bại"}" src="${titleSrc}">${victory?'<span class="rv7-sheen"><i></i></span>':""}`;
+ const flash=document.createElement("div");flash.className="rv7-flash";
+ const ground=document.createElement("div");ground.className="rv7-ground";
+ view.prepend(ground);view.prepend(scrim);view.prepend(scene);
+ let rays=null,vignette=null;
+ if(victory){rays=document.createElement("div");rays.className="rv7-rays";rays.innerHTML=`<img alt="" src="${ART.rays}">`;scene.after(rays);}
+ else{vignette=document.createElement("div");vignette.className="rv7-vignette";scrim.after(vignette);}
+ view.appendChild(title);view.appendChild(flash);
+ const m=mvpOf(snap),damage=Math.round(Number(m?.damage)||0),kills=Math.round(Number(m?.kills)||0);
+ const stats=root.querySelector(".irv-result p");
+ if(stats)stats.innerHTML=`⚔ <b class="rv7-dmg">${damage}</b> sát thương · ☠ <b>${kills}</b> kết liễu`;
+ const targets={flash,scene:main,sceneColor:color,rays,raysImg:rays?.querySelector("img"),title,sheen:title.querySelector(".rv7-sheen i"),view,vignette,mvp:root.querySelector(".irv-result"),actions:root.querySelector(".irv-actions")};
+ if(reduced()||typeof Element.prototype.animate!=="function"){[title,targets.mvp,targets.actions,...root.querySelectorAll(".irv-rewards h2,.irv-loot,.irv-tip,.irv-reward-note")].forEach(n=>{if(n)n.style.opacity="1";});if(color)color.style.opacity="0";if(flash)flash.style.opacity="0";return;}
+ for(const step of TIMELINE[victory?"victory":"defeat"]){
+  if(step.el==="count"){countUp(root.querySelector(".rv7-dmg"),damage,step,ticket);continue;}
+  if(step.el==="items"){root.querySelectorAll(".irv-rewards h2,.irv-loot,.irv-tip,.irv-reward-note").forEach((n,i)=>play(n,step,i*(step.stagger||0)));continue;}
+  play(targets[step.el],step);
+ }
+}
+const originalShow=window.__showIntegratedResultV6,originalHide=window.__hideIntegratedResultV6;
+if(typeof originalShow!=="function"||typeof originalHide!=="function")return;
+window.__showIntegratedResultV6=(victory,snap)=>{const value=originalShow(victory,snap);try{decorate(Boolean(victory),snap);}catch(_e){}return value;};
+window.__hideIntegratedResultV6=(...args)=>{stopAll();document.getElementById("integratedResultV6")?.classList.remove("irv-v7");return originalHide(...args);};
+window.__HV_RESULT_V7=Object.freeze({art:ART,timeline:()=>JSON.parse(JSON.stringify(TIMELINE)),running:()=>running.length});
+})();
+</script>

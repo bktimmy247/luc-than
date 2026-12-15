@@ -905,3 +905,9 @@ installFoldedFragment(root, { fragment: 'forge-skin-a-v1-body.html', id: 'hv-for
 // taken from the Giang Ho Do campaign map (art in assets/ui/kit/ghd/). Paint only, no
 // game logic. Installed last so it sits above the older skins.
 installFoldedFragment(root, { fragment: 'giang-ho-theme-v1-head.html', id: 'hv-ghd-theme', at: 'body' });
+
+// Result screen v7 (owner 2026-12-15): painted scene, baked Vietnamese titles and a paced
+// entrance on top of the v6 result markup. Paint and pacing only. Installed last so its
+// wrapper runs after the hero-motion wrapper and its scoped styles sit above older skins.
+installFoldedFragment(root, { file: 'battle.html', fragment: 'result-v7-head.html', id: 'hv-result-v7-css', at: 'head' });
+installFoldedFragment(root, { file: 'battle.html', fragment: 'result-v7-body.html', id: 'hv-result-v7-js', at: 'body' });
