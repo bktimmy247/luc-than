@@ -2,6 +2,7 @@ import { hashPassword, randomId, signToken, usernameFromEmail, verifyPassword, v
 import { BROADCAST_COOLDOWN_MS, buildBroadcast, cleanGuildName } from '../domain/social/broadcast.mjs';
 import { buildBroadcastCatalog, verifyBroadcastData } from '../domain/social/broadcast-catalog.mjs';
 import { redeemGiftCode } from '../domain/profile/gift-codes.mjs';
+import { buildSaveCatalog, checkProfileSanity, checkSaveSanity } from '../domain/profile/save-sanity.mjs';
 
 const USER_RE = /^[A-Za-z0-9_]{3,16}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -54,6 +55,14 @@ export function createApp(deps) {
   const giftIndex = deps.giftIndex || { currencies: [], heroes: [], items: [], pets: [] };
   let broadcastCatalog = deps.broadcastCatalog || null;
   const getBroadcastCatalog = () => (broadcastCatalog ||= buildBroadcastCatalog());
+  // Ke hoach #543 viec 1.3: SAVE_SANITY_MODE=log|enforce, mac dinh log (chi ghi log, van luu).
+  let saveCatalog = deps.saveCatalog || null;
+  const getSaveCatalog = () => (saveCatalog ||= buildSaveCatalog());
+  const saveSanityMode = () => {
+    const raw = String(deps.saveSanityMode ?? (typeof process !== 'undefined' ? process.env.SAVE_SANITY_MODE : '') ?? '').toLowerCase();
+    return raw === 'enforce' ? 'enforce' : 'log';
+  };
+  const sanityLog = deps.sanityLog || ((...args) => console.warn(...args));
 
   async function currentUser(ctx) {
     const token = bearer(ctx.headers);
@@ -445,6 +454,12 @@ export function createApp(deps) {
       }
       const size = Buffer.byteLength(JSON.stringify(save));
       if (size > SAVE_LIMIT) return fail(413, 'Bản lưu quá lớn.');
+      const sanity = checkSaveSanity(save, getSaveCatalog());
+      if (!sanity.ok) {
+        const mode = saveSanityMode();
+        sanityLog('[save-sanity]', JSON.stringify({ mode, userId: user.id, problems: sanity.problems.slice(0, 20) }));
+        if (mode === 'enforce') return { status: 422, json: { error: 'Bản lưu có số liệu không hợp lệ, không đồng bộ được.', code: 'SAVE_INSANE', problems: sanity.problems.slice(0, 50) } };
+      }
       const version = await store.putSaveIfVersion(user.id, save, body.expectedVersion);
       if (version === null) return { status: 409, json: { error: 'Tiến trình đã thay đổi trên thiết bị khác. Hãy tải lại bản lưu trước khi đồng bộ.', code: 'SAVE_CONFLICT' } };
       return ok({ ok: true, version });
@@ -452,6 +467,11 @@ export function createApp(deps) {
 
     if (m === 'POST' && path === '/api/profile') {
       if (!user) return fail(401, 'Chưa đăng nhập.');
+      const profileSanity = checkProfileSanity(body, getSaveCatalog());
+      if (!profileSanity.ok) {
+        sanityLog('[profile-sanity]', JSON.stringify({ userId: user.id, problems: profileSanity.problems.slice(0, 20) }));
+        return { status: 422, json: { error: 'Hồ sơ có số liệu không hợp lệ.', code: 'PROFILE_INSANE', problems: profileSanity.problems.slice(0, 50) } };
+      }
       await ensureProfile(user);
       await store.patchProfileStats(user.id, {
         power: Number(body.power) || 0,
