@@ -395,8 +395,17 @@ export function createApp(deps) {
     if (m === 'POST' && path === '/api/gift') {
       const preview = redeemGiftCode({ codes: [], gold: 0, gems: 0 }, body.code || query.code, gifts);
       if (!preview.ok) return fail(400, preview.msg);
+      // Ke hoach #543 viec 1.1: nguoi da dang nhap chi nhan moi ma mot lan (ghi o may chu).
+      const giftUser = await currentUser(ctx);
+      let recorded = false;
+      if (giftUser) {
+        const first = await store.claimGiftCode(giftUser.id, preview.key);
+        if (!first) return { status: 409, json: { code: 'GIFT_ALREADY_CLAIMED', error: 'Mã này đã nhận rồi.' } };
+        recorded = true;
+      }
       return ok({
         ok: true,
+        recorded,
         key: preview.key,
         label: preview.label,
         gold: preview.gold,
@@ -413,6 +422,11 @@ export function createApp(deps) {
     }
 
     const user = await currentUser(ctx);
+
+    if (m === 'GET' && path === '/api/gift/claims') {
+      if (!user) return fail(401, 'Chưa đăng nhập.');
+      return ok({ ok: true, codes: await store.listGiftClaims(user.id) });
+    }
 
     if (m === 'GET' && path === '/api/save') {
       if (!user) return fail(401, 'Chưa đăng nhập.');

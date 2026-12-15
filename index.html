@@ -6598,7 +6598,7 @@ async function netUploadSave(quiet){ if(!netOnline()) return false;
 async function netPullSave(){ if(!netOnline()) return false;
   try{ const j=await api('/api/save');
     if(!j.save){ toast('Đám mây chưa có bản lưu nào.'); return false; }
-    P=migrateSave(j.save); persist(); refreshResbar(); navTo('hub'); toast('☁ Đã tải bản lưu từ mây.'); return true;
+    P=migrateSave(j.save); persist(); if(typeof window.__hvSyncGiftClaims==='function') window.__hvSyncGiftClaims(); refreshResbar(); navTo('hub'); toast('☁ Đã tải bản lưu từ mây.'); return true;
   }catch(e){ toast('Tải mây lỗi: '+e.message); return false; } }
 function squadSnapshot(){ return normalizeSquad(P.squad,P,true).map(s=>({id:s.id,row:s.row,stats:heroStats(s.id)})); }
 function teamPower(){ return normalizeSquad(P.squad,P,true).reduce((a,s)=>{ const st=heroStats(s.id);
@@ -7364,7 +7364,7 @@ function integratedConfig(sessionId, battleId) {
       ST.mode = null;
       closeOverlay();
       if (typeof navTo === "function") navTo("campaign");
-      if (typeof toast === "function") toast("Trß║¡n thß╗¡ QA (qaGod/qaUlti): kh├┤ng t├¡nh th╞░ß╗ƒng v├á tiß║┐n tr├¼nh.");
+      if (typeof toast === "function") toast("Trận thử QA (qaGod/qaUlti): không tính thưởng và tiến trình.");
       return true;
     }
     syncResultIntoMongGioi(payload);
