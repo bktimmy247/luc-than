@@ -13,3 +13,16 @@ test('generated painter uses compact renderer and smaller non-damage text',()=>{
 test('crit chain grows a step per crit (capped at 4) and rows bounce when a newer hit lands',()=>{const size=chain=>{const ctx=painter(),fonts=[];ctx.fillText=()=>fonts.push(ctx.font);const cx=vm.createContext({});vm.runInContext(runtime,cx);cx.drawCompactDamageFloater(ctx,{text:'BẠO KÍCH −279',isCrit:true,chain,x:250,y:80,createdAt:0},.5,()=>({x:250}));return Number(fonts.at(-1).match(/(\d+)px/)[1]);};assert.equal(size(1),31);assert.ok(size(2)>size(1)&&size(3)>size(2));assert.equal(size(9),size(4));
  const pop=(bumpAt,age)=>{const ctx=painter();const cx=vm.createContext({});vm.runInContext(runtime,cx);cx.drawCompactDamageFloater(ctx,{text:'−184',isCrit:false,x:250,y:80,createdAt:1000,bumpAt},age,()=>({x:250}));return ctx.getTransform().a;};assert.ok(pop(1400,.47)>1.05);assert.ok(Math.abs(pop(1400,.6)-1)<1e-9);assert.ok(Math.abs(pop(undefined,.47)-1)<1e-9);});
 test('digits and label use the bundled damage fonts, loaded once, with Arial as fallback',()=>{const added=[];const cx=vm.createContext({document:{fonts:{add:f=>added.push(f)}},FontFace:class{constructor(family,src,desc){Object.assign(this,{family,src,desc});}load(){return Promise.resolve(this);}}});vm.runInContext(runtime,cx);const ctx=painter(),fonts=[];ctx.fillText=()=>fonts.push(ctx.font);for(let i=0;i<3;i++)cx.drawCompactDamageFloater(ctx,{text:'BẠO KÍCH −279',isCrit:true,x:250,y:80},.5,()=>({x:250}));assert.deepEqual(added.map(f=>f.family),['HV Damage Digits','HV Damage Label']);assert.match(added[0].src,/assets\/fonts\/lilita-one-damage-digits\.woff2/);assert.match(added[1].src,/assets\/fonts\/paytone-one-bao-kich\.woff2/);assert.match(fonts[0],/"HV Damage Label","Arial"/);assert.match(fonts[1],/"HV Damage Digits","Arial"/);for(const f of ['lilita-one-damage-digits','paytone-one-bao-kich'])assert.ok(readFileSync('assets/fonts/'+f+'.woff2').length<8192);});
+test('a line held to pop after the one before it is not drawn yet; an older chained crit drops its label',()=>{
+  const ctx=painter(),calls=[];ctx.fillText=t=>calls.push(t);
+  const cx=vm.createContext({performance:{now:()=>1000}});vm.runInContext(runtime,cx);
+  cx.drawCompactDamageFloater(ctx,{text:'BẠO KÍCH −9',isCrit:true,x:250,y:80,createdAt:1040},0,()=>({x:250}));
+  assert.deepEqual(calls,[]);
+  cx.drawCompactDamageFloater(ctx,{text:'BẠO KÍCH −9',isCrit:true,x:250,y:80,createdAt:900,labelHidden:true},.5,()=>({x:250}));
+  assert.deepEqual(calls,['−009']);
+});
+test('a pushed line draws where it glides from, not where it lands',()=>{
+  const ctx=painter(),moves=[];ctx.translate=(x,y)=>moves.push(y);
+  c.drawCompactDamageFloater(ctx,{text:'−5',x:250,y:80,pushY:12},.5,()=>({x:250}));
+  assert.equal(moves[0]+moves[1],92);
+});

@@ -39,6 +39,8 @@ function damageFloaterRoll(number,age,still){
 }
 function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   damageFloaterFonts();
+  // A line held back to pop after the one before it is not drawn yet.
+  if(typeof performance!=='undefined'&&floater.createdAt>performance.now())return;
   const still=typeof REDUCED_MOTION!=='undefined'&&Boolean(REDUCED_MOTION);
   const crit=Boolean(floater.isCrit);
   let pop=damageFloaterPop(age,crit,still);
@@ -56,8 +58,10 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   const labelFont=size=>'900 '+size+'px "HV Damage Label","Arial","DejaVu Sans",system-ui,sans-serif';
   const labelPx=13,label='BẠO KÍCH';
   context.font=font(fontPx);const numberWidth=context.measureText(number).width;
+  // Older lines of a crit chain drop the label and keep a star beside the number.
+  const labelled=crit&&!floater.labelHidden;
   let labelWidth=0;
-  if(crit){context.font=labelFont(labelPx);labelWidth=context.measureText(label).width+16;}
+  if(labelled){context.font=labelFont(labelPx);labelWidth=context.measureText(label).width+16;}
   const width=Math.max(numberWidth,labelWidth);
   let safe=visibleFloaterBounds(width*pop,10);
   // The column remains inside the visible canvas even for large damage values.
@@ -66,21 +70,23 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     safe=visibleFloaterBounds(width*pop,10);
   }
   const flash=crit&&!still&&age<DAMAGE_FLOATER_FLASH_S;
-  context.translate(safe.x,floater.y);context.scale(pop,pop);
+  context.translate(safe.x,floater.y);if(floater.pushY)context.translate(0,Number(floater.pushY)||0);context.scale(pop,pop);
   context.textAlign='left';context.lineJoin='round';context.miterLimit=2;
   context.shadowColor='rgba(30,12,18,.5)';context.shadowBlur=2;
   const left=-width/2;
   if(crit){
     // Label sits above the number's top-left: vector star, then the word.
-    const ly=-fontPx*.62,sx=left+6;
+    const ly=labelled?-fontPx*.62:-fontPx*.34,sx=labelled?left+6:left-8;
     context.lineWidth=2.5;context.strokeStyle='rgba(58,6,20,.95)';
     context.fillStyle=flash?'#ffffff':'#ffd8a8';
     context.beginPath();context.moveTo(sx,ly-6);context.lineTo(sx+1.6,ly-1.6);
     context.lineTo(sx+6,ly);context.lineTo(sx+1.6,ly+1.6);context.lineTo(sx,ly+6);
     context.lineTo(sx-1.6,ly+1.6);context.lineTo(sx-6,ly);context.lineTo(sx-1.6,ly-1.6);
     context.closePath();context.stroke();context.fill();
-    context.font=labelFont(labelPx);
-    context.strokeText(label,left+14,ly);context.fillStyle=flash?'#ffffff':'#ff6f8e';context.fillText(label,left+14,ly);
+    if(labelled){
+      context.font=labelFont(labelPx);
+      context.strokeText(label,left+14,ly);context.fillStyle=flash?'#ffffff':'#ff6f8e';context.fillText(label,left+14,ly);
+    }
   }
   context.lineWidth=crit?4.5:3;
   context.strokeStyle=crit?'#ffe6c4':'rgba(45,14,7,.96)';

@@ -32,7 +32,7 @@ function addBattleHitFloater(unit,text,color,large=false){
   const inward=typeof TEAM_ENEMY!=='undefined'&&unit.team===TEAM_ENEMY?-1:1;
   // On a portrait phone the front and back columns stand only ~90px apart, so a front-row
   // number slides toward the middle of the field and its stack keeps off the one behind it.
-  const lane=isDamage&&Number.isInteger(unit.slot)&&unit.slot<3&&battleFeedbackCompact()?inward*36:0;
+  const lane=isDamage&&Number.isInteger(unit.slot)&&unit.slot<3&&battleFeedbackCompact()?inward*48:0;
   const body=battleFeedbackBody(unit),x=body.centerX+lane,y=body.topY-20;
   // Compact overlapping staircase: newest at the head, earlier hits above/outward.
   // Reflow on contact, including rows that have already risen, so slow hits do not
@@ -42,37 +42,62 @@ function addBattleHitFloater(unit,text,color,large=false){
   // each one pops a little larger, and every row already up bounces as it lands.
   const lastCrit=isCrit?rows.filter(f=>f.isCrit).at(-1):null;
   const chain=lastCrit&&now-lastCrit.createdAt<=450?(lastCrit.chain||1)+1:1;
-  if(isDamage)for(const row of rows)row.bumpAt=now;
-  // The visible queue is capped, not the combat/event history.
-  // A crit that lands while two or more other targets just took crits is part of a mass
-  // crit (an AoE ult): each target keeps one older row so the whole formation stays legible.
+  // Crits on one target that land together pop one after another, 55ms apart (held at most
+  // 220ms, four lines), so a burst reads as a run of lines; any hit behind a held line waits its turn too.
+  // A held line is not drawn and does not age; the stack makes room for it only when it shows.
+  const last=isDamage?rows.at(-1):null;
+  const showAt=last&&(isCrit||last.held)?Math.min(now+220,Math.max(now,last.createdAt+55)):now;
+  // The visible queue is capped, not the combat/event history: 3 lines, 4 in a crit chain.
+  // In a mass crit (two or more other targets just took crits, as in an AoE ult) a chain keeps
+  // 3 lines, so each target's stack stays clear of the target standing above it.
   const crowd=isCrit&&new Set(floaters.filter(f=>f.isCrit&&f.unitId!==unit.id&&now-f.createdAt<=400).map(f=>f.unitId)).size>=2;
-  if(isDamage)while(rows.length>(crowd?1:2)){
+  if(isDamage)while(rows.length>(isCrit&&chain>1&&!crowd?3:2)){
     const retired=rows.shift(),index=floaters.indexOf(retired);
     if(index>=0)floaters.splice(index,1);
   }
-  const gap=isDamage?14:22;
-  // A crit is drawn larger with its BẠO KÍCH label above it: the row above a crit clears
-  // that label, and a crit sits a little higher above the row under it.
-  // Chained crits are drawn larger, so they take a little more room each step.
-  const step=f=>f.isCrit?5*(Math.min(4,f.chain||1)-1):0;
-  const top=isDamage?battleFeedbackViewTop():-Infinity;
-  let ceiling=y-gap,offset=0,below={isCrit,chain};
+  const normalized=critical?'BẠO KÍCH '+critical[1]:isDamage?'−'+raw.match(/\d[\d.,]*$/)[0]:raw;
+  const floater={unitId:unit.id,createdAt:isDamage?showAt:now,x,y,text:normalized,color,large,isDamage,isCrit,chain,
+    life:isDamage?1.05:1,drift:0,anchorX:body.centerX,anchorY:body.topY,followVictim:true,inward};
+  if(!isDamage){
+    let ceiling=y-22;
+    for(let i=rows.length-1;i>=0;i--){rows[i].y=Math.min(rows[i].y,ceiling);ceiling=rows[i].y-22;}
+  }
+  if(isDamage&&showAt>now)floater.held=true;
+  floaters.push(floater);
+  if(isDamage&&!floater.held)stackBattleHitRows(floater);
+}
+// Height of a damage row's ink above its baseline: a crit's digits, plus its BẠO KÍCH label
+// unless a newer crit in the chain has taken the label over.
+function battleHitRowClearance(row){
+  if(!row.isCrit)return 13;
+  const px=31*(1+.08*(Math.min(4,row.chain||1)-1));
+  return row.labelHidden?px*.74:px*.62+14;
+}
+// Restack one target's shown damage rows under the line that just appeared: newest at the
+// head, earlier hits above/outward. Rows that have already risen are pulled back in so slow
+// hits leave no holes, and each row glides to its new place instead of jumping.
+// Preserve each row's lifetime and value; never aggregate damage.
+function stackBattleHitRows(newest){
+  const rows=floaters.filter(f=>f!==newest&&f.unitId===newest.unitId&&f.isDamage&&f.life>0&&!f.held);
+  const now=performance.now(),still=typeof REDUCED_MOTION!=='undefined'&&Boolean(REDUCED_MOTION);
+  const top=battleFeedbackViewTop(),inward=newest.inward||1;
+  for(const row of rows){
+    row.bumpAt=now;
+    // In a crit chain only the newest line keeps its BẠO KÍCH label, so the run packs tight.
+    if(newest.isCrit&&(newest.chain||1)>1&&row.isCrit)row.labelHidden=true;
+  }
+  let offset=0,below=newest;
   for(let i=rows.length-1;i>=0;i--){
     const row=rows[i],rank=rows.length-i;
-    if(isDamage){
-      offset+=(below.isCrit?40:gap)+step(below)+(row.isCrit?10+step(row):0);below=row;
-      row.y=y-offset;
-      // A row pushed up to the top of the screen fades out there instead of being cut off.
-      if(row.y<top+(row.isCrit?36:16))row.life=Math.min(row.life,.22);
-      row.x=x-inward*rank*3;
-      row.anchorX=body.centerX;row.anchorY=body.topY;
-    }else row.y=Math.min(row.y,ceiling);
-    ceiling=row.y-gap;
+    offset+=Math.round(battleHitRowClearance(below))+(row.isCrit?9:1);below=row;
+    const shown=row.y+(row.pushY||0);
+    row.y=newest.y-offset;
+    row.pushY=still?0:shown-row.y;
+    // A row pushed up to the top of the screen fades out there instead of being cut off.
+    if(row.y<top+(row.isCrit?36:16))row.life=Math.min(row.life,.22);
+    row.x=newest.x-inward*rank*3;
+    row.anchorX=newest.anchorX;row.anchorY=newest.anchorY;
   }
-  const normalized=critical?'BẠO KÍCH '+critical[1]:isDamage?'−'+raw.match(/\d[\d.,]*$/)[0]:raw;
-  floaters.push({unitId:unit.id,createdAt:now,x,y,text:normalized,color,large,isDamage,isCrit,chain,
-    life:isDamage?1.05:1,drift:0,anchorX:body.centerX,anchorY:body.topY,followVictim:true});
 }
 function battleFeedbackCompact(){
   if(typeof battleUsesCompactFormation!=='function'||typeof battleViewportSize!=='function')return false;
@@ -91,6 +116,14 @@ function updateBattleHitFloater(floater,delta){
     floater.x+=body.centerX-floater.anchorX;
     floater.y+=body.topY-floater.anchorY;
     floater.anchorX=body.centerX;floater.anchorY=body.topY;
+  }
+  if(floater.held){
+    if(floater.createdAt>performance.now())return;
+    floater.held=false;stackBattleHitRows(floater);
+  }
+  if(floater.pushY){
+    floater.pushY*=Math.exp(-delta*45);
+    if(Math.abs(floater.pushY)<.3)floater.pushY=0;
   }
   floater.life-=delta*(floater.isDamage?.78:.82);
   floater.y-=delta*(floater.isDamage?27:42);

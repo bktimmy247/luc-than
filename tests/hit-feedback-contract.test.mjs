@@ -81,19 +81,19 @@ test('counter and reaction damage use numeric style, but shield/rage/status labe
 });
 
 test('spaced hits reflow tightly after travel and mirror inward on the enemy side',()=>{
-  const {c}=feedbackContext();c.TEAM_ENEMY='enemy';c.unit.team='enemy';
+  const {c,tick}=feedbackContext();c.TEAM_ENEMY='enemy';c.unit.team='enemy';
   c.addBattleHitFloater(c.unit,'−1','yellow');
   c.updateBattleHitFloater(c.floaters[0],.6);
-  c.unit.x+=20;c.unit.y-=10;
+  c.unit.x+=20;c.unit.y-=10;tick(600);
   c.addBattleHitFloater(c.unit,'BẠO KÍCH 27','red');
   // The row above a crit clears its BẠO KÍCH label.
-  assert.equal(c.floaters[0].y,c.floaters[1].y-40);
+  assert.equal(c.floaters[0].y,c.floaters[1].y-34);
   assert.equal(c.floaters[0].x,c.floaters[1].x+3);
   const before=c.floaters.map(f=>({x:f.x,y:f.y}));
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));
   assert.deepEqual(c.floaters.map(f=>({x:f.x,y:f.y})),before,'reflow must not apply victim movement twice');
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,.1));
-  assert.ok(Math.abs(c.floaters[1].y-c.floaters[0].y-40)<1e-9);
+  assert.ok(Math.abs(c.floaters[1].y-c.floaters[0].y-34)<1e-9);
 });
 
 test('generated painter preserves status order but paints earlier damage over later damage',async()=>{
@@ -115,12 +115,12 @@ test('three-row cap is per victim and leaves healing/status feedback intact',()=
   assert.equal(c.floaters.filter(f=>!f.isDamage).length,1);
 });
 
-test('rows clear a crit: 40 above a crit for its label, 10 more under a crit for its size',()=>{
+test('rows clear a crit: the row above clears its BẠO KÍCH label, a crit sits a little higher',()=>{
   const {c,tick}=feedbackContext();
-  for(const t of ['−1','BẠO KÍCH 2','−3']){c.addBattleHitFloater(c.unit,t,'yellow');tick(30);}
+  for(const t of ['−1','BẠO KÍCH 2','−3']){c.addBattleHitFloater(c.unit,t,'yellow');tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));}
   assert.deepEqual(Array.from(c.floaters,f=>f.text),['−1','BẠO KÍCH 2','−3']);
-  assert.equal(c.floaters[2].y-c.floaters[1].y,24);
-  assert.equal(c.floaters[1].y-c.floaters[0].y,40);
+  assert.equal(c.floaters[2].y-c.floaters[1].y,22);
+  assert.equal(c.floaters[1].y-c.floaters[0].y,34);
 });
 
 test('crits within 450ms chain up, a slow crit restarts the chain, and landing bumps the rows above',()=>{
@@ -135,16 +135,42 @@ test('crits within 450ms chain up, a slow crit restarts the chain, and landing b
   assert.equal(c.floaters.at(-1).chain,1);
 });
 
-test('mass crit: a target that crits alongside two others keeps one older row',()=>{
+test('mass crit: every target keeps its own chain of three crit lines',()=>{
   const {c,tick}=feedbackContext();
   const units=[c.unit,{id:'b',x:500,y:400,hp:100},{id:'d',x:700,y:400,hp:100}];
   for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3']){for(const u of units){c.addBattleHitFloater(u,t,'red');tick(30);}}
-  // The first target of each wave already sees the other two crit, so every target keeps 2 rows.
-  for(const u of units)assert.equal(c.floaters.filter(f=>f.unitId===u.id).length,2,u.id);
-  // A lone target keeps its usual three rows.
+  for(const u of units)assert.equal(c.floaters.filter(f=>f.unitId===u.id).length,3,u.id);
+  tick(30);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));c.addBattleHitFloater(c.unit,'BẠO KÍCH 4','red');
+  assert.equal(c.floaters.filter(f=>f.unitId===c.unit.id).length,3,'a mass crit chain stays at three lines');
+  // A lone target's chain keeps four.
   const solo=feedbackContext();
-  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3'])solo.c.addBattleHitFloater(solo.c.unit,t,'red');
-  assert.equal(solo.c.floaters.length,3);
+  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3','BẠO KÍCH 4'])solo.c.addBattleHitFloater(solo.c.unit,t,'red');
+  assert.equal(solo.c.floaters.length,4);
+});
+
+test('hits that land together pop 55ms apart, and the stack moves up only when each shows',()=>{
+  const {c,tick}=feedbackContext();
+  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3','BẠO KÍCH 4'])c.addBattleHitFloater(c.unit,t,'red');
+  assert.deepEqual(Array.from(c.floaters,f=>f.createdAt-c.floaters[0].createdAt),[0,55,110,165]);
+  // Each held line waits, then shows in turn.
+  assert.deepEqual(Array.from(c.floaters,f=>f.held||false),[false,true,true,true]);
+  const head=c.floaters[0].y;
+  c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));
+  assert.equal(c.floaters[0].y,head,'nothing moves before the next line shows');
+  tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));
+  assert.equal(c.floaters[1].held,false);
+  assert.ok(c.floaters[0].y<head,'the older line is pushed up');
+  assert.equal(c.floaters[0].y+c.floaters[0].pushY,head,'and glides there from where it was');
+  assert.equal(c.floaters[0].labelHidden,true,'the newest crit of a chain keeps the label');
+  assert.equal(c.floaters[1].labelHidden,undefined);
+  c.floaters.forEach(f=>c.updateBattleHitFloater(f,.2));
+  assert.ok(Math.abs(c.floaters[0].pushY)<1,'the glide settles quickly');
+});
+
+test('reduced motion: the stack still restacks but jumps instead of gliding',()=>{
+  const {c,tick}=feedbackContext();c.REDUCED_MOTION=true;
+  c.addBattleHitFloater(c.unit,'BẠO KÍCH 1','red');tick(100);c.addBattleHitFloater(c.unit,'BẠO KÍCH 2','red');
+  assert.equal(c.floaters[0].pushY,0);
 });
 
 test('portrait phone: front-row numbers slide toward the middle, back row and desktop stay put',()=>{
@@ -155,18 +181,18 @@ test('portrait phone: front-row numbers slide toward the middle, back row and de
   const front={id:'f',slot:1,team:'enemy',x:870,y:520,hp:100},back={id:'k',slot:4,team:'enemy',x:960,y:520,hp:100};
   c.getUnit=id=>[front,back].find(u=>u.id===id)||null;
   c.addBattleHitFloater(front,'BẠO KÍCH 10','red');c.addBattleHitFloater(back,'BẠO KÍCH 11','red');
-  assert.equal(c.floaters[0].x,834);assert.equal(c.floaters[0].anchorX,870);
+  assert.equal(c.floaters[0].x,822);assert.equal(c.floaters[0].anchorX,870);
   assert.equal(c.floaters[1].x,960);
-  c.updateBattleHitFloater(c.floaters[0],0);assert.equal(c.floaters[0].x,834,'following the victim keeps the lane');
+  c.updateBattleHitFloater(c.floaters[0],0);assert.equal(c.floaters[0].x,822,'following the victim keeps the lane');
   compact=false;c.addBattleHitFloater({...front,id:'g'},'−5','yellow');
   assert.equal(c.floaters.at(-1).x,870);
 });
 
 test('rows pushed to the top of the screen fade there instead of being cut off',()=>{
-  const {c}=feedbackContext();
+  const {c,tick}=feedbackContext();
   c.battleViewportSize=()=>({width:1600,height:870});c.battleWorldCropForViewport=()=>({top:0});
-  c.unit.y=300;
-  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3'])c.addBattleHitFloater(c.unit,t,'red');
+  c.unit.y=250;
+  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3']){c.addBattleHitFloater(c.unit,t,'red');tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));}
   const [oldest,middle,newest]=c.floaters;
   assert.ok(oldest.y<36&&oldest.life<=.22,'oldest row near the top fades fast');
   assert.ok(middle.y>=36&&middle.life>1,'rows with room keep their life');
