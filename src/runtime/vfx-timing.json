@@ -1,5 +1,6 @@
 {
   "defaults": { "basic": 700, "skill": 1200, "ultimate": 1800 },
+  "lead": { "basic": { "frameMs": 70, "holdFrames": 2, "holdFrameMs": 130 } },
   "heroes": {
     "hoa-tinh-lan": { "basic": 1500, "ultimate": 2000 },
     "lang-chan": { "basic": 1500 },

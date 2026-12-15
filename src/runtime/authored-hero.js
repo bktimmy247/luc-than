@@ -2517,7 +2517,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   const clipLeads=!!(lungeSpec&&lungeSpec.clipLeads&&!spec.blink&&lungeTarget);
   const armMotion=()=>{
    if(info.start)return;
-   info.clock=makeVfxClock(def.slug,kind,spec.release,Math.max(spec.release+1,Number(spec.vfxEnd)||duration),speed,originalVfxMs);
+   // Phase A (owner 15/12/2026): basic attacks replay their wind-up frames on a snappier schedule (vfxLeadPlan).
+   // Phase B (release -> vfxEnd) and every marker after release keep the exact same wall timing.
+   const leadCfg=kind==='basic'&&typeof vfxLeadPlan==='function'?vfxLeadConfig(def.slug,kind):null,leadClip=leadCfg&&def.clips[spec.clip];
+   const leadPlan=leadClip?vfxLeadPlan(spec.release,leadClip.durationMs/Math.max(1,leadClip.frames),Number(def.battle.tempo?.[kind])||1,leadCfg):null;
+   info.clock=makeVfxClock(def.slug,kind,spec.release,Math.max(spec.release+1,Number(spec.vfxEnd)||duration),speed,originalVfxMs,leadPlan);
    // cinematic.slowmo (opt-in): slow window on the action clock, see vfx-clock.js. Off under reduced motion.
    if(spec.cinematic?.slowmo&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION))info.clock.slow={...spec.cinematic.slowmo};
    info.start=performance.now();authoredActions.add(info);
@@ -2615,7 +2619,10 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    const bl=info.blink,ta=getUnit(bl.targetId);
    if(ta){actor.x=bl.anchor.x;actor.y=bl.anchor.y;bl.arrived=true;bl.arrivedAt=performance.now();}
   }
-  if(!await wait(Math.max(0,spec.release-lead)))return;
+  // A release cue's `lead` is the audio's own run-up: keep it the same number of wall ms before release as before
+  // (lead/speed), so a sped-up wind-up never shifts the sound's peak off the release frame.
+  const cueAt=info.clock.lead?vfxClockAge(info.clock,Math.max(0,vfxClockWall(info.clock,spec.release)-lead/speed)):spec.release-lead;
+  if(!await wait(Math.max(0,cueAt)))return;
   for(const s of releaseCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
   if(!await wait(spec.release))return;
   trace?.marker('release',{actionId:presentationId});authoredTrace(info,'release');
