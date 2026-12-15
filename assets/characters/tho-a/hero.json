@@ -340,7 +340,7 @@
             "flashMs": 120,
             "flashColor": "#fff1c8",
             "shake": 9,
-            "shakeMs": 520
+            "shakeMs": 480
           },
           "slowmo": {
             "at": 3820,
