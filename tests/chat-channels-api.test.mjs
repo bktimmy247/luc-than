@@ -59,25 +59,28 @@ test('CH-T2: guild/clan channels need membership and stay private', async () => 
 });
 
 test('CH-T3: broadcast is server-composed, whitelisted, rate limited, fans out', async () => {
-  const { handle } = setup();
+  const { handle, store } = setup();
   const a = await reg(handle, 'MayMan');
+  // Ke hoach #543 viec 1.2: loa SSR chi phat khi ban luu may co tuong do.
+  const me = await store.findUserByName('MayMan');
+  await store.putSave(me.id, { heroes: { tinh_mac: { owned: true }, lang_van: { owned: true } } });
   await call(handle, 'POST', '/api/guild/create', { token: a, body: { name: 'Bang Gió', kind: 'guild' } });
   clock += 5000;
   assert.equal((await call(handle, 'POST', '/api/broadcast', { token: a, body: { event: 'free_text', data: { text: 'hack' } } })).status, 400);
   assert.equal((await call(handle, 'POST', '/api/broadcast', { token: a, body: { event: 'enhance', data: { item: 'Kiếm', level: 3 } } })).status, 400);
-  const ok = await call(handle, 'POST', '/api/broadcast', { token: a, body: { event: 'ssr', data: { heroes: ['Tịnh Mặc', 'Lăng Vân<script>'] } } });
+  const ok = await call(handle, 'POST', '/api/broadcast', { token: a, body: { event: 'ssr', data: { heroes: ['Tịnh Mặc', 'Lăng Vân'] } } });
   assert.equal(ok.status, 200);
   assert.match(ok.json.text, /Song long xuất thế!/);
   assert.doesNotMatch(ok.json.text, /<script>/);
   clock += 1000;
-  assert.equal((await call(handle, 'POST', '/api/broadcast', { token: a, body: { event: 'bbr_jackpot', data: { prize: '1000 Ngọc' } } })).status, 429);
+  assert.equal((await call(handle, 'POST', '/api/broadcast', { token: a, body: { event: 'bbr_jackpot', data: { prize: '1 Rương Chí Bảo' } } })).status, 429);
   for (const channel of ['sys', 'world', 'guild']) {
     const r = await call(handle, 'GET', '/api/chat', { token: a, query: { channel, since: 0 } });
     assert.equal(r.json.messages.filter(m => m.kind === 'sys').length, 1, channel);
   }
   assert.equal((await call(handle, 'POST', '/api/chat', { token: a, body: { text: 'x', channel: 'sys' } })).status, 403);
   clock += BROADCAST_COOLDOWN_MS;
-  assert.equal((await call(handle, 'POST', '/api/broadcast', { token: a, body: { event: 'bbr_jackpot', data: { prize: '1000 Ngọc' } } })).status, 200);
+  assert.equal((await call(handle, 'POST', '/api/broadcast', { token: a, body: { event: 'bbr_jackpot', data: { prize: '1 Rương Chí Bảo' } } })).status, 200);
 });
 
 test('CH-T5: Hảo Hữu = private thread, only between friends', async () => {

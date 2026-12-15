@@ -1,5 +1,6 @@
 import { hashPassword, randomId, signToken, usernameFromEmail, verifyPassword, verifyToken } from './crypto.mjs';
 import { BROADCAST_COOLDOWN_MS, buildBroadcast, cleanGuildName } from '../domain/social/broadcast.mjs';
+import { buildBroadcastCatalog, verifyBroadcastData } from '../domain/social/broadcast-catalog.mjs';
 import { redeemGiftCode } from '../domain/profile/gift-codes.mjs';
 
 const USER_RE = /^[A-Za-z0-9_]{3,16}$/;
@@ -51,6 +52,8 @@ export function createApp(deps) {
   const fetchImpl = deps.fetchImpl || globalThis.fetch;
   const gifts = deps.gifts || {};
   const giftIndex = deps.giftIndex || { currencies: [], heroes: [], items: [], pets: [] };
+  let broadcastCatalog = deps.broadcastCatalog || null;
+  const getBroadcastCatalog = () => (broadcastCatalog ||= buildBroadcastCatalog());
 
   async function currentUser(ctx) {
     const token = bearer(ctx.headers);
@@ -525,6 +528,13 @@ export function createApp(deps) {
       const last = await store.lastBroadcastAt(user.user);
       if (last && now() - last < BROADCAST_COOLDOWN_MS) return fail(429, 'Loa hệ thống đang hồi, thử lại sau.');
       const b = buildBroadcast(String(body.event || ''), body.data, user.user, now());
+      if (b.ok) {
+        // Ke hoach #543 viec 1.2: chi phat dieu co that (danh muc that + ban luu may cua nguoi gui).
+        const ev = String(body.event || '');
+        const save = (ev === 'ssr' || ev === 'enhance') ? await store.getSave(user.id) : null;
+        const v = verifyBroadcastData(ev, body.data, { catalog: getBroadcastCatalog(), save });
+        if (!v.ok) return { status: 400, json: { error: 'Sự kiện không hợp lệ.', code: 'BROADCAST_UNVERIFIED', reason: v.reason } };
+      }
       if (!b.ok) return fail(400, 'Sự kiện không hợp lệ.');
       const t = now();
       const base = { user: '📢 Hệ Thống', text: b.text, t, kind: 'sys', by: user.user, meta: { event: b.event } };
