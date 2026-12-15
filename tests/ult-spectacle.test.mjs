@@ -113,7 +113,7 @@ test('the cast waits for the spectacle art, the battle warms it, and both passes
  assert.ok(runtime.includes('...(spec.cinematic?.spectacle?.art||[])'));
  assert.match(runtime,/for\(const key of d\.battle\?\.actions\?\.ultimate\?\.cinematic\?\.spectacle\?\.art\|\|\[\]\)if\(d\.clips\[key\]\)authoredPage\(d,key,0\);/);
  assert.ok(runtime.includes('if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,true);'));
- assert.ok(runtime.includes(' drawAuthoredSpectacles(ctx,time);\n if(typeof authoredFeel'));
+ assert.ok(runtime.includes(" if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);\n if(typeof authoredFeel"));
  const sec=runtime.slice(runtime.indexOf('// ---- ultimate spectacle (opt-in'),runtime.indexOf('// ---- full-screen ultimate overlay (opt-in')).replace(/\/\/[^\n]*/g,'');
  assert.doesNotMatch(sec,/\.filter\s*=|shadowBlur|getImageData|putImageData|createRadialGradient|createLinearGradient/);
 });

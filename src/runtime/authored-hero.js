@@ -2479,7 +2479,7 @@ function drawAuthoredHeroVfx(ctx,time){
    for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+(Number(spec.impact.startFrame)||0)*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scale||1));}
   }
  }
- drawAuthoredSpectacles(ctx,time);
+ if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }
 // QA probe (read-only): which authored action is in flight and at which step.
