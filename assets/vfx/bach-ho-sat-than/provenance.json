@@ -49,7 +49,7 @@
       "bytes": 345818
     },
     "vfx-ultimate": {
-      "file": "vfx-ultimate-7912c6a8.webp",
+      "file": "vfx-ultimate-3d0b29d6.webp",
       "frames": 24,
       "cols": 8,
       "rows": 3,
@@ -95,11 +95,15 @@
         1280,
         720
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked; edges filled by scripts/hero/fill-vfx-edges.py (mirror axis x=173, corner 70px, pad left 0px right 0px)",
       "role": "ultimate VFX (owner clip vfxulti)",
-      "biteAnchor": { "frame": 9, "x": 248, "y": 110 },
-      "sha256": "7912c6a8d23d18c9775b75a8648156592aec35abcf2e7e28dddd3e682c7080b4",
-      "bytes": 805768
+      "biteAnchor": {
+        "frame": 9,
+        "x": 248,
+        "y": 110
+      },
+      "sha256": "3d0b29d6347f8735d047020276af0ccdb19b4bf30f617bd60c825fe5557b4f22",
+      "bytes": 804458
     },
     "vfx-sutu-hong": {
       "file": "vfx-sutu-hong-7b3a6553.webp",

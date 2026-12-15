@@ -150,6 +150,70 @@
           "cameraPush": 3,
           "biteHoldMs": 600,
           "returnMs": 380
+        },
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 780, impact on hit 0 (1860)",
+          "dim": {
+            "color": "#0c0a04",
+            "alpha": 0.4,
+            "from": 180,
+            "full": 780,
+            "to": 2560,
+            "out": 400
+          },
+          "zoom": {
+            "from": 1830,
+            "full": 1860,
+            "to": 2120,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 1860,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#fff6d8",
+            "shake": 6,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 100,
+              "to": 780,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.24,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.6,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#ffe08a"
+            },
+            "bloom": {
+              "alpha": 0.25,
+              "scale": 1.15
+            }
+          }
         }
       }
     },

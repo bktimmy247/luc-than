@@ -118,7 +118,79 @@
             "cue": "khaos-impact",
             "at": "hit"
           }
-        ]
+        ],
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2000, impact on hit 1 (2800)",
+          "dim": {
+            "color": "#02060e",
+            "alpha": 0.4,
+            "from": 1400,
+            "full": 2000,
+            "to": 3500,
+            "out": 400
+          },
+          "zoom": {
+            "from": 2770,
+            "full": 2800,
+            "to": 3060,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 2800,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 1,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#d8f0ff",
+            "shake": 6,
+            "shakeMs": 420
+          },
+          "feel": {
+            "hit": 1,
+            "charge": {
+              "from": 1100,
+              "to": 2000,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 900,
+              "full": 1920,
+              "to": 2800,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.18,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#8094a7"
+            },
+            "bloom": {
+              "alpha": 0.25,
+              "scale": 1.15
+            }
+          }
+        }
       }
     },
     "reactions": {

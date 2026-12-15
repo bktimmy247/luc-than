@@ -152,7 +152,43 @@
             "to": 5837,
             "out": 200
           },
-          "source": "owner 03/12/2026: even night-black dim for the WHOLE ultimate (alpha 0.8, no mid-move brightening), 200ms tail; VFX starts at t=0 so the eye shows at 0.5-0.7s"
+          "source": "owner 03/12/2026: even night-black dim for the WHOLE ultimate (alpha 0.8, no mid-move brightening), 200ms tail; VFX starts at t=0 so the eye shows at 0.5-0.7s",
+          "slowmo": {
+            "at": 4030,
+            "ms": 7,
+            "factor": 0.06
+          },
+          "zoom": {
+            "from": 4000,
+            "full": 4040,
+            "to": 4300,
+            "out": 600,
+            "amount": 0.05,
+            "focus": "enemies"
+          },
+          "feel": {
+            "source": "huong-1 rollout 14/12/2026 (owner chose 2D feel layer): additive only, owner-tuned blocks above unchanged",
+            "victim": {
+              "flash": 0.6,
+              "flashMs": 150,
+              "knock": 0.12,
+              "lift": 0.02,
+              "delay": 90,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 2.0,
+              "strength": 0.1,
+              "ms": 620,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 2200,
+              "alpha": 0.34,
+              "glow": "#c0182e"
+            }
+          }
         }
       }
     },
