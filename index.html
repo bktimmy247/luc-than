@@ -4465,7 +4465,7 @@ function renderArtHub(st){
     </div>
     <img class="hub-foreground-depth" src="assets/hub/foreground-v3240/vietnamese-gateway-foreground.png" alt="" draggable="false">
     <div class="art-top">
-      <div class="art-player"><div class="art-avatar${lead&&characterAsset(P.squad[0]?.id,'avatar')?' hero-hub-avatar':''}" style="${lead?heroThumbInline(P.squad[0]?.id,'avatar'):''}">${lead?heroThumbText(P.squad[0]?.id,lead.name):'HV'}</div><div class="art-playercopy"><b>${lead?.name||'Kẻ Mất Ngủ'}</b><small>Lv.${P.playerLevel||P.level||1}</small><div class="art-power">🔥 ${teamPower().toLocaleString('vi-VN')}</div></div></div>
+      <div class="art-player"><div class="art-avatar${lead&&characterAsset(P.squad[0]?.id,'avatar')?' hero-hub-avatar':''}" style="${lead?heroThumbInline(P.squad[0]?.id,'avatar'):''}">${lead?heroThumbText(P.squad[0]?.id,lead.name):'HV'}</div><div class="art-playercopy"><b>${lead?.name||'Kẻ Mất Ngủ'}</b><small>Lv.${P.playerLevel||P.level||1}</small><div class="art-power">🔥 ${hvShownPower(teamPower()).toLocaleString('vi-VN')}</div></div></div>
       <div class="art-resources"><div class="art-res" data-resource-go="campaign" role="button" tabindex="0" aria-label="Khiêu chiến để kiếm vàng"><i class="res-icon res-icon-gold" aria-hidden="true"></i><span class="res-value">${Number(P.gold||0).toLocaleString('vi-VN')}</span><span class="art-res-plus" aria-hidden="true">+</span></div><div class="art-res" data-resource-go="daily" role="button" tabindex="0" aria-label="Mở Lịch Luyện để nhận ngọc"><i class="res-icon res-icon-gem" aria-hidden="true"></i><span class="res-value">${Number(P.gems||0).toLocaleString('vi-VN')}</span><span class="art-res-plus" aria-hidden="true">+</span></div><div class="art-res" data-resource-go="daily" role="button" tabindex="0" aria-label="Mở Lịch Luyện để nhận thể lực"><i class="res-icon res-icon-energy" aria-hidden="true"></i><span class="res-value">${P.stamina||0}</span><span class="art-res-plus" aria-hidden="true">+</span></div></div>
     </div>
     <div class="art-side left">
@@ -4766,7 +4766,7 @@ function renderTeam(){
     const d=document.createElement('div'); d.className='hcard'+(p?' picked':'');
     d.dataset.rarity=h.rarity;
     const _teamArt=characterAsset(id,'card');
-    d.innerHTML=`<div class="badge">✓</div><div class="av${_teamArt?' hero-art':' role-art'}" style="background:${h.col};${portraitInline(id,'card')}"><span class="av-he">${HE[h.he]?HE[h.he].ic:''}</span><span class="av-initial">${initials(h.name)}</span><span class="av-power">⚔ ${heroPower(id).toLocaleString('vi-VN')}</span></div>
+    d.innerHTML=`<div class="badge">✓</div><div class="av${_teamArt?' hero-art':' role-art'}" style="background:${h.col};${portraitInline(id,'card')}"><span class="av-he">${HE[h.he]?HE[h.he].ic:''}</span><span class="av-initial">${initials(h.name)}</span><span class="av-power">⚔ ${hvShownPower(heroPower(id)).toLocaleString('vi-VN')}</span></div>
       <div class="nm"><span class="rar" style="background:${rarCol(h.rarity)}">${h.rarity.toUpperCase()}</span>${h.name}</div><div class="rl">${HE[h.he]?HE[h.he].ic+" ":""}${h.role}</div>
       <div class="lv">Lv.${heroLevel(id)} · <span class="stars">${'★'.repeat(heroStars(id))}</span></div>
       <div class="rowtog"><button data-row="front" class="${p&&p.row==='front'?'on':''}">Hàng trước</button><button data-row="back" class="${p&&p.row==='back'?'on':''}">Hàng sau</button></div>`;
@@ -4813,7 +4813,7 @@ function renderTeam(){
     while(colB.length<3&&spill.length) colB.push(spill.shift());
     const rend=(arr)=>arr.map(mk).join('')+emptyS.repeat(Math.max(0,3-arr.length));
     fp.innerHTML=`
-      <div class="fvs"><b>⚔ ${teamPicks.reduce((a,pk)=>a+heroPower(pk.id),0).toLocaleString('vi-VN')}</b><span>VS</span><b class="foep">⚔ ???</b></div>
+      <div class="fvs"><b>⚔ ${hvShownPower(teamPicks.reduce((a,pk)=>a+heroPower(pk.id),0)).toLocaleString('vi-VN')}</b><span>VS</span><b class="foep">⚔ ???</b></div>
       <div class="wside ally"><div class="wcol back">${rend(colB)}</div><div class="wcol front">${rend(colF)}</div></div>
       <div class="wside foe"><div class="wcol front">${ghostS.repeat(3)}</div><div class="wcol back">${ghostS.repeat(3)}</div></div>
       <div class="wcap left">ĐỘI CỦA ANH</div><div class="wcap right">TÀ PHÁI</div>`;
@@ -4850,7 +4850,7 @@ document.getElementById('teamQuick').addEventListener('click',()=>{
   if(sq) teamPicks=sq;
   renderTeam();
   const pw=teamPicks.reduce((a,x)=>a+heroPower(x.id),0);
-  window.__hvSuggestMsg='Đội gợi ý '+(suggestKind+1)+'/'+SUGGEST_KINDS.length+': '+SUGGEST_KINDS[suggestKind]+' · ⚔ '+pw.toLocaleString('vi-VN');
+  window.__hvSuggestMsg='Đội gợi ý '+(suggestKind+1)+'/'+SUGGEST_KINDS.length+': '+SUGGEST_KINDS[suggestKind]+' · ⚔ '+hvShownPower(pw).toLocaleString('vi-VN');
 });
 document.getElementById('teamSave').addEventListener('click',()=>{
   const button=document.getElementById('teamSave');
@@ -4922,7 +4922,7 @@ function renderHeroes(){ const g=document.getElementById('heroGrid'); g.innerHTM
     const hint=h.rarity==='ssr'?((lo&&lo.unlock===0)?'Có sẵn':((lo&&lo.unlock)?('Chương '+lo.unlock+' / Chiêu Mộ'):'Chiêu Mộ')):'Chiêu Mộ';
     const _cardArt=characterAsset(id,'card');
     const _portraitSrc=portraitSrc(id,'card');
-    d.innerHTML=`<div class="av${_cardArt?' hero-art':' role-art'}" style="background:${own?h.col:'#c2d6d2'};${portraitInline(id,'card')}">${_portraitSrc?`<img class="av-art" src="${_portraitSrc}" alt="" aria-hidden="true">`:''}<span class="av-he">${HE[h.he]?HE[h.he].ic:''}</span><span class="av-initial">${initials(h.name)}</span><span class="av-ribbon">${h.role}</span>${own?('<span class="av-power">⚔ '+heroPower(id).toLocaleString('vi-VN')+'</span>'):''}</div>
+    d.innerHTML=`<div class="av${_cardArt?' hero-art':' role-art'}" style="background:${own?h.col:'#c2d6d2'};${portraitInline(id,'card')}">${_portraitSrc?`<img class="av-art" src="${_portraitSrc}" alt="" aria-hidden="true">`:''}<span class="av-he">${HE[h.he]?HE[h.he].ic:''}</span><span class="av-initial">${initials(h.name)}</span><span class="av-ribbon">${h.role}</span>${own?('<span class="av-power">⚔ '+hvShownPower(heroPower(id)).toLocaleString('vi-VN')+'</span>'):''}</div>
       <div class="nm"><span class="rar" style="background:${rarCol(h.rarity)}">${h.rarity.toUpperCase()}</span>${h.name}</div><div class="rl">${HE[h.he]?HE[h.he].ic+" Hệ "+HE[h.he].nm:""} · ${h.role}</div>
       <div class="lv">${own?('Lv.'+heroLevel(id)+' · <span class="stars">'+'★'.repeat(heroStars(id))+'</span>'):('🔒 '+hint)}</div>`;
     d.addEventListener('click',()=>{ if(!own){ toast(h.rarity==='ssr'?'SSR — vượt chương tương ứng hoặc trúng Chiêu Mộ (3%).':('Chiêu Mộ để gọi '+h.name+'.')); return; }
@@ -4930,6 +4930,15 @@ function renderHeroes(){ const g=document.getElementById('heroGrid'); g.innerHTM
     g.appendChild(d); }
 }
 function heroPower(id){ const s=heroStats(id); return Math.round(s.hp/8+s.atk*4+s.def*3+s.spd*2); }
+/* MENU_STAT_SCALE_V1 (owner 2026-12-15): menus show HP, Công, Thủ and lực chiến ×10 so they match the
+   ×10 battle numbers (COMBAT_STAT_SCALE_V1). Only what is shown is scaled: heroStats, power gates,
+   saves and the server keep base numbers. Tốc and % stats are not scaled. */
+const MENU_STAT_SCALE = 10;
+function hvShownStat(value){ return Math.round((Number(value)||0)*MENU_STAT_SCALE); }
+function hvShownPower(value){ return Math.round((Number(value)||0)*MENU_STAT_SCALE); }
+function hvShownItemStat(item, value){ const v=value===undefined?itemStat(item):value; const key=DATA?.items?.statMap?.[item?.slot]; return key==='hp'||key==='atk'||key==='def'?hvShownStat(v):v; }
+const hvBaseAffixLines = affixLines;
+affixLines = function affixLinesShown(item){ return hvBaseAffixLines(item).map(line => { const def=AFFIX_KEYS[line.key]; if(!def||def.kind!=='flat'||!['hp','atk','def'].includes(def.stat)) return line; return {...line,text:'+'+hvShownStat(line.value)+' '+def.label}; }); };
 let _lucDetailRaf=0;
 function startLucAnhDetailIdle(){
   cancelAnimationFrame(_lucDetailRaf);const cv=document.getElementById('lucAnhDetailIdle');if(!cv)return;const css=260,dpr=Math.min(3,window.devicePixelRatio||1);cv.style.width=css+'px';cv.style.height=css+'px';cv.style.filter='none';cv.width=Math.round(css*dpr);cv.height=Math.round(css*dpr);const c=cv.getContext('2d'),a=LUC_ANH_ANIMS.idle,preferred=LUC_ANH_IMAGES.idle,start=performance.now();
@@ -4946,12 +4955,12 @@ function renderHeroDetail(id){ const _enteringHeroDetail=(ST.screen!=='heroDetai
      <div class="hsnm">${h.name}</div>
      <div class="hsepi">“${lo.epi}”</div>
      <div class="hshe">${HE[h.he]?HE[h.he].ic+' Hệ '+HE[h.he].nm:''} · khắc ${HE[KHAC[h.he]]?HE[KHAC[h.he]].ic:''} · sinh ${HE[SINH[h.he]]?HE[SINH[h.he]].ic:''}</div>
-     <div class="hspow">⚔ ${heroPower(id).toLocaleString('vi-VN')}</div>
+     <div class="hspow">⚔ ${hvShownPower(heroPower(id)).toLocaleString('vi-VN')}</div>
    </div>
    <div class="medalrow">
-     <span class="mstat">❤<b>${st.hp}</b></span><span class="mstat">⚔<b>${st.atk}</b></span>
+     <span class="mstat">❤<b>${hvShownStat(st.hp)}</b></span><span class="mstat">⚔<b>${hvShownStat(st.atk)}</b></span>
      <span class="medal"><b>${heroLevel(id)}</b><small>/30 cấp</small></span>
-     <span class="mstat">🛡<b>${st.def}</b></span><span class="mstat">💨<b>${st.spd}</b></span>
+     <span class="mstat">🛡<b>${hvShownStat(st.def)}</b></span><span class="mstat">💨<b>${st.spd}</b></span>
    </div>
    <div class="section" style="text-align:center;padding:9px 12px"><span style="font-size:12px;color:#aeb8e2">${h.role} · MP ${st.mp} · Mảnh hồn <b style="color:#fff">${shards}</b></span>
     <div style="font-size:11.5px;color:#aeb8e2;margin-top:5px">${equipLine(id)}${setLine(id)}</div></div>
@@ -5807,7 +5816,7 @@ function renderArena(){ ensureSeason(); const tab=ST.arenaTab||'season'; const b
       <div style="margin-top:9px;padding:9px;border:1px solid #39466a;border-radius:10px"><b>${rule.ic} Luật tuần: ${rule.name}</b><div style="font-size:12px;color:#aeb8d6;margin-top:3px">${rule.desc}</div></div>
       <div style="margin-top:9px"><b>🎁 Mốc LP:</b> <span style="display:inline-flex;gap:5px;flex-wrap:wrap;margin-left:5px">${milestones}</span></div><div style="margin-top:9px;font-size:12px;color:#aeb8d6">🏅 Thành tích mùa: ${seasonBadges.length?seasonBadges.map(x=>x.name).join(' · '):'Chuỗi 5 thắng · thắng bằng 3 đội khác nhau · 10 thắng draft để mở huy hiệu.'}</div></div>
       <div class="section"><h3>🛡 Đội phòng thủ Mùa</h3><div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px">${defChips||'Chưa lưu'}</div>
-      <div style="font-size:11.5px;color:#aeb8d6">Power snapshot: ${seasonDefensePower()} · Snapshot tách khỏi đội tấn công hiện tại.</div><button class="btn ghost sm" id="saveSeasonDef" style="margin-top:8px">Lưu đội hiện tại làm phòng thủ</button></div>
+      <div style="font-size:11.5px;color:#aeb8d6">Power snapshot: ${hvShownPower(seasonDefensePower())} · Snapshot tách khỏi đội tấn công hiện tại.</div><button class="btn ghost sm" id="saveSeasonDef" style="margin-top:8px">Lưu đội hiện tại làm phòng thủ</button></div>
       <div class="section"><h3>🚫 Draft / Ban — PvP Mùa</h3><div style="font-size:12px;color:#c3cbee">Mỗi trận cấm 1 tướng địch. Không có stat độc quyền mùa; meta đổi bằng luật + draft.</div></div><div class="grid">${cards}</div>`;
     b.querySelectorAll('.seasonban').forEach(x=>x.addEventListener('click',()=>seasonDraftStart(+x.dataset.i,x.dataset.ban)));
     b.querySelectorAll('.smil').forEach(x=>x.addEventListener('click',()=>seasonClaimMilestone(+x.dataset.lp)));
@@ -5868,15 +5877,15 @@ function huntSettle(){ const bz=todayBoss(); const boss=S.foes.find(f=>f.id==='h
     chatSys(bz.name+' đã ngã trước đội của anh!'); }
   P.so=(P.so||0)+1; P.hunt.best[bz.id]=Math.max(P.hunt.best[bz.id]||0,dmg); claimHuntMarkMilestones(bz);
   persist(); refreshResbar();
-  toast('Săn xong: '+dmg+' sát thương · +🪙'+g+(shN?(' · +'+shN+' mảnh '+DATA.heroes[bz.drop].name):'')+(killed?' · HẠ GỤC! +💎40':'')+(contractOK?contractBonus:'')); }
+  toast('Săn xong: '+hvShownStat(dmg)+' sát thương · +🪙'+g+(shN?(' · +'+shN+' mảnh '+DATA.heroes[bz.drop].name):'')+(killed?' · HẠ GỤC! +💎40':'')+(contractOK?contractBonus:'')); }
 function renderHunt(){ ensureHunt(); const bz=todayBoss(); const b=document.getElementById('huntBody'); const best=P.hunt.best[bz.id]||0, marks=huntMarkCount(bz.id), locked=P.hunt.attempts<HUNT.attemptsPerDay;
   const contracts=Object.entries(HUNT_CONTRACTS).map(([id,c])=>`<button class="tbtn ${P.hunt.contract===id?'on':''}" data-hc="${id}" ${locked&&P.hunt.contract!==id?'disabled':''} style="text-align:left;min-height:88px"><b>${c.icon} ${c.name}</b><br><span style="font-size:11px;color:#c3cbee">${c.desc}</span><br><span style="font-size:10.5px;color:#d6b45a">${c.reward}</span></button>`).join('');
   const mile=Object.entries(HUNT_MARK_MILESTONES).map(([k,r])=>`<span class="tchip" style="opacity:${marks>=+k?1:.55}">${marks>=+k?'✓ ':''}${k} Ấn · ${r.label}</span>`).join(' ');
   b.innerHTML=`<div class="section"><h3>🐋 Hôm nay: <span style="color:${bz.col}">${bz.name}</span></h3>
    <div style="font-size:12.5px;color:#c3cbee;line-height:1.75">${bz.desc}<br>
-   Máu boss: <b>${huntBossHp()}</b> · Giới hạn <b>${HUNT.turnLimit}</b> lượt/lần săn — gây bao nhiêu tính bấy nhiêu, đội gục vẫn có thưởng.<br>
+   Máu boss: <b>${hvShownStat(huntBossHp())}</b> · Giới hạn <b>${HUNT.turnLimit}</b> lượt/lần săn — gây bao nhiêu tính bấy nhiêu, đội gục vẫn có thưởng.<br>
    Thưởng nền: 🪙 theo sát thương · mỗi 6000 ST = 1 mảnh <b style="color:#f2c14e">${DATA.heroes[bz.drop].name}</b> · hạ gục +💎40.<br>
-   Lượt săn: <b style="color:#fff">${P.hunt.attempts}/${HUNT.attemptsPerDay}</b> · Kỷ lục: <b>${best}</b> ST · Săn Ấn boss này: <b style="color:#f2c14e">${marks}</b></div>
+   Lượt săn: <b style="color:#fff">${P.hunt.attempts}/${HUNT.attemptsPerDay}</b> · Kỷ lục: <b>${hvShownStat(best)}</b> ST · Săn Ấn boss này: <b style="color:#f2c14e">${marks}</b></div>
    <div style="margin-top:8px">${mile}</div></div>
    <div class="section"><h3>📜 Săn Khế hôm nay</h3><div style="font-size:11.5px;color:#aeb8d8;margin-bottom:8px">Chọn 1 khế trước lần săn đầu tiên. Nếu lần đầu thất bại, lần thứ hai vẫn có thể hoàn thành cùng khế. ${P.hunt.contractDone?'<b style="color:#8ee0a8">ĐÃ HOÀN THÀNH</b>':''}</div><div class="grid">${contracts}</div>
    <div style="margin-top:11px"><button class="btn sm" id="huntBtn" ${P.hunt.attempts<=0||!P.hunt.contract?'disabled':''}>Vào săn — ${HUNT.cost}⚡</button></div></div>`;
@@ -6207,7 +6216,7 @@ function chooseDualForge(index, commandId, pendingId = forgePendingId(P)) {
 }
 function enhanceItem(uid, commandId) {
   return forgeFeedback(forgeCommand('enhance', { uid }, commandId), value => itemName(value.item) + ' → +' + value.item.lvl
-    + ' · ' + itemStat(value.item) + ' ' + DATA.items.statName[value.item.slot]);
+    + ' · ' + hvShownItemStat(value.item) + ' ' + DATA.items.statName[value.item.slot]);
 }
 function salvageItem(uid, commandId, quote) {
   return forgeFeedback(forgeCommand('salvage', { uid, quote }, commandId),
@@ -6286,8 +6295,8 @@ function bindForgeCommands(body) {
 function renderForge(){ const b=document.getElementById('forgeBody');
   const inv=P.inventory.slice().sort((x,y)=>(RAR_ORDER[x.rar]-RAR_ORDER[y.rar])||x.slot.localeCompare(y.slot)||(y.lvl-x.lvl)); let pickBar='';
   if(ST.equipPick){const it=P.inventory.find(i=>i.uid===ST.equipPick); if(!it)ST.equipPick=null; else {const btns=P.squad.map(s=>`<button class="btn sm eqto" data-h="${s.id}">${DATA.heroes[s.id].name}</button>`).join(''); pickBar=`<div class="econ-panel full" style="border-color:#f2c14e"><h3>Mặc “${itemName(it)}” cho ai?</h3><div class="econ-actions">${btns}<button class="btn ghost sm" id="eqCancel">Huỷ</button></div></div>`;}}
-  const pending=econ().forgePending; const pendingBar=pending?`<div class="econ-panel full forge-pending"><h3>🔥 Song Rèn · chọn 1, bỏ 1</h3><div class="econ-muted">Hai phôi đã tiêu thụ nguyên liệu. Chọn món phù hợp build; lựa chọn còn lại bị tôi hỏng.</div><div class="forge-candidates">${pending.candidates.map((it,i)=>`<button class="btn forge-candidate dualpick" data-i="${i}"><b style="color:${rarCol(it.rar)}">${it.rar.toUpperCase()} · ${itemName(it)}</b><small>+${itemStat(it)} ${DATA.items.statName[it.slot]} · ${FORGE_MOLDS[it.mold].name}</small></button>`).join('')}</div></div>`:'';
-  const cards=inv.map(it=>{const eb=equippedBy(it.uid),m=FORGE_MOLDS[it.mold]||FORGE_MOLDS.strike;return `<div class="econ-item t-${it.rar}"><div class="nm"><span class="rar" style="background:${rarCol(it.rar)}">${it.rar.toUpperCase()}</span>${itemName(it)}</div><div class="meta">${DATA.items.slotName[it.slot]} · +${it.lvl} · +${itemStat(it)} ${DATA.items.statName[it.slot]}</div><div class="meta">${m.icon} ${m.name} · ${eb?('Đang mặc: '+DATA.heroes[eb].name):'Trong kho'}</div><div class="econ-actions"><button class="btn sm enh" data-u="${it.uid}" ${it.lvl>=gearMaxLvl(it)?'disabled':''}>${it.lvl>=gearMaxLvl(it)?'+'+gearMaxLvl(it)+' MAX':('Cường hoá · '+enhCostStr(it))}</button><button class="btn ghost sm eqp" data-u="${it.uid}">Trang bị</button>${eb?`<button class="btn ghost sm uneqp" data-u="${it.uid}" data-h="${eb}">Tháo</button>`:""}<button class="btn ghost sm itemlock" data-u="${it.uid}" data-locked="${isForgeItemLocked(it)}">${isForgeItemLocked(it)?"Mở khóa":"Khóa đồ"}</button><button class="btn ghost sm salv" data-u="${it.uid}" ${eb||isForgeItemLocked(it)?'disabled':''}>Phân giải</button></div></div>`;}).join('');
+  const pending=econ().forgePending; const pendingBar=pending?`<div class="econ-panel full forge-pending"><h3>🔥 Song Rèn · chọn 1, bỏ 1</h3><div class="econ-muted">Hai phôi đã tiêu thụ nguyên liệu. Chọn món phù hợp build; lựa chọn còn lại bị tôi hỏng.</div><div class="forge-candidates">${pending.candidates.map((it,i)=>`<button class="btn forge-candidate dualpick" data-i="${i}"><b style="color:${rarCol(it.rar)}">${it.rar.toUpperCase()} · ${itemName(it)}</b><small>+${hvShownItemStat(it)} ${DATA.items.statName[it.slot]} · ${FORGE_MOLDS[it.mold].name}</small></button>`).join('')}</div></div>`:'';
+  const cards=inv.map(it=>{const eb=equippedBy(it.uid),m=FORGE_MOLDS[it.mold]||FORGE_MOLDS.strike;return `<div class="econ-item t-${it.rar}"><div class="nm"><span class="rar" style="background:${rarCol(it.rar)}">${it.rar.toUpperCase()}</span>${itemName(it)}</div><div class="meta">${DATA.items.slotName[it.slot]} · +${it.lvl} · +${hvShownItemStat(it)} ${DATA.items.statName[it.slot]}</div><div class="meta">${m.icon} ${m.name} · ${eb?('Đang mặc: '+DATA.heroes[eb].name):'Trong kho'}</div><div class="econ-actions"><button class="btn sm enh" data-u="${it.uid}" ${it.lvl>=gearMaxLvl(it)?'disabled':''}>${it.lvl>=gearMaxLvl(it)?'+'+gearMaxLvl(it)+' MAX':('Cường hoá · '+enhCostStr(it))}</button><button class="btn ghost sm eqp" data-u="${it.uid}">Trang bị</button>${eb?`<button class="btn ghost sm uneqp" data-u="${it.uid}" data-h="${eb}">Tháo</button>`:""}<button class="btn ghost sm itemlock" data-u="${it.uid}" data-locked="${isForgeItemLocked(it)}">${isForgeItemLocked(it)?"Mở khóa":"Khóa đồ"}</button><button class="btn ghost sm salv" data-u="${it.uid}" ${eb||isForgeItemLocked(it)?'disabled':''}>Phân giải</button></div></div>`;}).join('');
   const molds=Object.entries(FORGE_MOLDS).map(([id,m])=>`<button class="btn sm moldbtn ${econ().forgeMold===id?'gold':'ghost'}" data-m="${id}"><b>${m.icon} ${m.name}</b><br><small>${m.desc}</small></button>`).join('');
   b.innerHTML=`<div class="econ-stage"><div class="econ-hero"><img class="econ-hero-icon" src="assets/meta/economy/icon-forge.png" alt=""><div><div class="econ-eyebrow">Xưởng Binh · v2.72 Rèn Khuôn</div><div class="econ-title">Rèn Binh</div><div class="econ-copy">Chọn Khuôn để định hướng bộ trang bị, hoặc dùng Song Rèn đổi thêm nguyên liệu lấy quyền chọn giữa hai phôi. Khuôn tạo lối build ngang, không mở cấp vô hạn.</div><div class="econ-chips"><span class="econ-chip">⚗ ${P.tinh||0}</span><span class="econ-chip">🔥 ${P.hoat||0}</span><span class="econ-chip">🪙 ${P.gold}</span><span class="econ-chip">Pity ${econ().craftPity}/${ECON.craftPitySSR}</span></div></div></div><div class="econ-grid"><div class="econ-panel full"><h3>🧩 Khuôn đang dùng</h3><div class="forge-molds">${molds}</div></div><div class="econ-panel full"><h3>🔨 Chọn loại trang bị</h3><div class="forge-slotbar">${DATA.items.slots.map(s=>`<div class="forge-action"><button class="btn forge-slot craftb" data-s="${s}"><img src="assets/meta/economy/icon-forge.png" alt=""><span><b>${DATA.items.slotName[s]}</b><br><small>Rèn thường · ${CRAFT.tinh}⚗ + 🪙${CRAFT.gold}</small></span></button><button class="btn ghost sm dualb" data-s="${s}" ${pending?'disabled':''}>Song Rèn · ${DUAL_FORGE.tinh}⚗ + 🪙${DUAL_FORGE.gold}</button></div>`).join('')}</div></div>${pendingBar}${pickBar}<div class="econ-panel full"><h3>🎒 Kho trang bị · ${inv.length} món</h3>${inv.length?`<div class="econ-itemgrid">${cards}</div>`:'<div class="econ-muted">Chưa có món nào — chọn Khuôn rồi rèn để bắt đầu xây bộ.</div>'}</div></div></div>`;
   const forgeHero=b.querySelector('.econ-hero-icon'); if(forgeHero)forgeHero.src='assets/ui/menu-v3233/icons/forge.png'; b.querySelectorAll('.forge-slot img').forEach(img=>img.src='assets/ui/menu-v3233/icons/forge.png');
@@ -6481,7 +6490,7 @@ function friendAddSuggested(id){const f=ensureFriends();if(f.list.includes(id))r
 function friendClaimStamina(){const f=ensureFriends();if(f.received)return false;const n=Math.min(20,f.list.length*3);P.stamina=Math.min(DATA.daily.stamCap,P.stamina+n);f.received=true;persist();refreshResbar();return n;}
 function renderFriends(){
   const b=document.getElementById('friendsBody'),f=ensureFriends();
-  const cards=f.list.map(id=>{const x=friendById(id);if(!x)return'';const sent=f.sent.includes(id);return `<div class="quest"><div style="display:flex;align-items:center;gap:10px"><div style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#24170d;border:2px solid #c99949;font-size:23px">${x.avatar}</div><div><div class="qt">${x.name}</div><div class="qp">Lv.${x.lv} · Lực chiến ${x.power.toLocaleString('vi-VN')}</div></div></div><button class="btn sm friendSend" data-fid="${x.id}" ${sent?'disabled':''}>${sent?'Đã tặng':'Tặng 3⚡'}</button></div>`;}).join('');
+  const cards=f.list.map(id=>{const x=friendById(id);if(!x)return'';const sent=f.sent.includes(id);return `<div class="quest"><div style="display:flex;align-items:center;gap:10px"><div style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#24170d;border:2px solid #c99949;font-size:23px">${x.avatar}</div><div><div class="qt">${x.name}</div><div class="qp">Lv.${x.lv} · Lực chiến ${hvShownPower(x.power).toLocaleString('vi-VN')}</div></div></div><button class="btn sm friendSend" data-fid="${x.id}" ${sent?'disabled':''}>${sent?'Đã tặng':'Tặng 3⚡'}</button></div>`;}).join('');
   const suggested=FRIEND_SEEDS.filter(x=>!f.list.includes(x.id)).map(x=>`<button class="btn ghost sm friendAdd" data-fid="${x.id}">${x.avatar} Kết giao ${x.name}</button>`).join('');
   b.innerHTML=`<div class="section"><h3>🤝 Bạn Bè · ${f.list.length}</h3><div class="sub2">Tính năng xã hội cá nhân. Gia Tộc đã được chuyển vào Bang Hội để không trùng cấp điều hướng.</div><div style="margin-top:9px"><button class="btn gold sm" id="friendClaim" ${f.received?'disabled':''}>${f.received?'Đã nhận hôm nay':'Nhận thể lực từ bạn'}</button></div></div><div class="section"><h3>💌 Danh sách bạn</h3>${cards||'<div class="sub2">Chưa có bạn bè.</div>'}</div><div class="section"><h3>✨ Gợi ý kết giao</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${suggested||'<span class="sub2">Đã kết giao toàn bộ gợi ý hiện có.</span>'}</div></div>`;
   b.querySelectorAll('.friendSend').forEach(x=>x.onclick=()=>{if(friendSend(x.dataset.fid)){toast('💌 Đã tặng 3 Thể Lực.');renderFriends();}});
@@ -6633,7 +6642,7 @@ async function netLeaderboard(by){ const box=document.getElementById('lbBox'); i
   box.innerHTML='Đang tải...';
   try{ const j=await api('/api/leaderboard?by='+by);
     box.innerHTML=(j.top||[]).map((u,i)=>`<div class="quest"><div class="qt">${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)} ${esc(u.user)}</div>
-      <div class="qp">${by==='arena'?('Hạng '+u.rank):by==='tower'?('Tầng '+u.towerBest):('LC '+u.power)}</div></div>`).join('')||'Chưa có ai.';
+      <div class="qp">${by==='arena'?('Hạng '+u.rank):by==='tower'?('Tầng '+u.towerBest):('LC '+hvShownPower(u.power))}</div></div>`).join('')||'Chưa có ai.';
   }catch(e){ box.innerHTML='Lỗi: '+esc(e.message); } }
 async function netAuth(kind){
   if(__HV_QA_STARUP__){toast('QA chỉ dùng hồ sơ khách cục bộ.');return;}
