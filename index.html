@@ -6936,6 +6936,11 @@ function mapLegacyCombatSkill(combatant) {
     return {level,stars:Math.max(1,h.stars||1),rarity:combatRarityValue(DATA.heroes?.[heroId]?.rarity),preset:build.preset||'assault',specialization:(typeof relState==='function'?(relState(heroId).choice||null):null),mastery:{xp:ms.xp||0,path:ms.path||null,rank:(typeof masteryRank==='function'?masteryRank(heroId).name:'Tập Sự')},talentPoints:Math.min(12,Math.floor(level/5)),kitVersion:skillProgression?.kitVersion||'legacy-v1',legacySkillLevels:skillProgression?.legacySkillLevels||defaultSkillLevels,skillMapping:skillProgression?.mapping||null,skillLevels:skillProgression?.skillLevels||defaultSkillLevels,equipment:battleEquipmentSummary(heroId)};
   }
 
+  /* COMBAT_STAT_SCALE_V1 (owner 2026-12-15): HP/ATK/DEF enter battle ×10 so damage reads in
+     thousands. The combat core and S+ engine divide armor by unit.statScale and lift their flat
+     floors by it, so a scaled fight plays out like the unscaled one. Menus keep the base numbers. */
+  const COMBAT_STAT_SCALE = 10;
+
   function normalizeCombatant(combatant, team, slot) {
     const rawSourceId = safeText(combatant.sourceHeroId || combatant.heroId || combatant.id, combatant.uid);
     const sourceId = /^(?:linh_dong|linh-dong|hero_splus_linh_dong)$/i.test(rawSourceId) ? "hero_splus_linh_dong" : rawSourceId;
@@ -6962,9 +6967,10 @@ function mapLegacyCombatSkill(combatant) {
       initial: typeof initials === "function" ? initials(combatant.name) : safeText(combatant.name, "?").slice(0, 1),
       archetype,
       weapon: weaponByArchetype[archetype] || "sword",
-      hp: Math.max(1, Math.round(combatant.hpMax || combatant.hp || 1)),
-      atk: Math.max(1, Math.round(combatant.atk || 1)),
-      def: Math.max(0, Math.round(combatant.def || 0)),
+      hp: Math.max(1, Math.round(combatant.hpMax || combatant.hp || 1)) * COMBAT_STAT_SCALE,
+      atk: Math.max(1, Math.round(combatant.atk || 1)) * COMBAT_STAT_SCALE,
+      def: Math.max(0, Math.round(combatant.def || 0)) * COMBAT_STAT_SCALE,
+      statScale: COMBAT_STAT_SCALE,
       speed: Math.max(1, Math.round(combatant.spd || combatant.baseSpd || 70)),
       energy: clamp(Math.round(Number(combatant.mp ?? combatant.energy ?? 0) || 0), 0, 100),
       color: combatant.col || (team === "player" ? "#267664" : "#6d3338"),
@@ -7007,7 +7013,7 @@ function mapLegacyCombatSkill(combatant) {
     return {
       id:`pool-${sourceId}`,sourceId,visualSource:"hon-viet",skillKit:globalThis.honVietSkillKitFor?.(sourceId)||null,team:"player",slot:index%6,
       name:safeText(definition.name,"Tướng"),title:safeText(definition.role,"Tướng dự bị"),initial:typeof initials==="function"?initials(definition.name):safeText(definition.name,"?").slice(0,1),
-      archetype,range:attackRangeFor(sourceId,{archetype}),weapon:weaponByArchetype[archetype]||"sword",hp:Math.max(1,Math.round(st.hp||800)),atk:Math.max(1,Math.round(st.atk||100)),def:Math.max(0,Math.round(st.def||40)),speed:Math.max(1,Math.round(st.spd||75)),energy:Math.max(0,Math.min(100,Math.round(st.mp||35))),
+      archetype,range:attackRangeFor(sourceId,{archetype}),weapon:weaponByArchetype[archetype]||"sword",hp:Math.max(1,Math.round(st.hp||800))*COMBAT_STAT_SCALE,atk:Math.max(1,Math.round(st.atk||100))*COMBAT_STAT_SCALE,def:Math.max(0,Math.round(st.def||40))*COMBAT_STAT_SCALE,statScale:COMBAT_STAT_SCALE,speed:Math.max(1,Math.round(st.spd||75)),energy:Math.max(0,Math.min(100,Math.round(st.mp||35))),
       color:definition.col||"#39746a",accent:"#e2bd68",skin:"#c77f57",hair:"#1f1a17",level:heroLevel(sourceId),stars:heroStars(sourceId),rarity:combatRarityValue(definition.rarity),progression:heroBattleProgression(sourceId),...mapSkill(synthetic)
     };
   }
@@ -7075,7 +7081,7 @@ function integratedConfig(sessionId, battleId) {
     ]).map((hero) => {
       if (!qaMode) return hero;
       if (hero.team === "player") return { ...hero, atk: Math.round(hero.atk * 2.2), def: Math.round(hero.def * 1.4) };
-      return { ...hero, hp: Math.min(hero.hp, 180), atk: Math.min(hero.atk, 52), def: Math.min(hero.def, 12) };
+      return { ...hero, hp: Math.min(hero.hp, 180 * COMBAT_STAT_SCALE), atk: Math.min(hero.atk, 52 * COMBAT_STAT_SCALE), def: Math.min(hero.def, 12 * COMBAT_STAT_SCALE) };
     });
     const title = battleLabel(battleId);
     const battleGoldBase = ST.mode === "train" ? 140 : 180;
@@ -7269,7 +7275,9 @@ function integratedConfig(sessionId, battleId) {
       const combatant = list.find((candidate) => candidate.__hvBridgeId === unit.id)
         || list.find((candidate) => safeText(candidate.id, candidate.uid) === safeText(unit.sourceId));
       if (!combatant) continue;
-      combatant.hp = clamp(Math.round(Number(unit.hp) || 0), 0, combatant.hpMax || Number(unit.maxHp) || 1);
+      // Battle units come back on the ×10 combat scale; menus and carried HP stay on the base scale.
+      const statScale = Math.max(1, Number(unit.statScale) || 1);
+      combatant.hp = clamp(Math.round((Number(unit.hp) || 0) / statScale), 0, combatant.hpMax || Math.round((Number(unit.maxHp) || 1) / statScale) || 1);
       combatant.dead = combatant.hp <= 0;
       if (combatant.isHero && Number.isFinite(unit.energy)) combatant.mp = clamp(Math.round(unit.energy), 0, combatant.mpMax || 100);
     }

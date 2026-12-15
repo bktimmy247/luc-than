@@ -19,6 +19,9 @@ export function createSplusMechanics(options={}) {
   const events=[],zones=[];let round=1,started=false,eventDepth=0,actionSerial=0,currentAction=null,preparedTurn=null;
   const rng=options.rng||(()=>{throw new Error('SPLUS_SEEDED_RNG_REQUIRED');});
   const n=(v,f=0)=>Number.isFinite(Number(v))?Number(v):f;
+  // Combat stat scale: live battles run HP/ATK/DEF ×10 (owner 2026-12-15) so damage reads in thousands.
+  // Armor and flat floors divide/multiply by it so a scaled fight plays out like the unscaled one.
+  const scaleOf=u=>Math.max(1,n(u?.statScale,1));
   const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
   const key=u=>String(u?.sourceId||u?.id||'').replace(/^hero_splus_/,'');
   const unit=id=>typeof id==='object'?id:units.find(u=>u.id===id)||null;
@@ -1230,7 +1233,7 @@ export function createSplusMechanics(options={}) {
         critical=critical||rng('splus.crit')<clamp(options.critChanceOverride??critChance);
         if(has(target,'bubble'))critical=false;
         const armor=type==='true'?0:Math.max(0,n(target.def)*(1+(type==='elemental'?tm.magicDefense:tm.defense)))*(1-clamp(Math.max(n(options.armorPierce)+(key(source)==='tinh_mac'&&passive(source)?Math.min(5,n(source.splus.memory.uHon))*.08:0),focusTarget ? rules(source).controlPierce : 0)));
-        amount=Math.max(12,stat(source,'atk')*n(options.multiplier,1)*(100/(100+armor*0.82))*(0.94+clamp(rng('splus.variance'))*0.12)*1.22);
+        amount=Math.max(12*scaleOf(source),stat(source,'atk')*n(options.multiplier,1)*(100/(100+armor*0.82/scaleOf(target)))*(0.94+clamp(rng('splus.variance'))*0.12)*1.22);
         if(critical)amount*=Math.max(1,options.critMultiplierOverride??(n(source.critDamage,1.5)+critBonus));
       }
       if(options.contactFraction!=null)amount*=clamp(options.contactFraction);
