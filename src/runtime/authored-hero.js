@@ -680,6 +680,39 @@ function authoredHeroEvent(event){
 //   impactFrame  the painted frame of the clip's own impact: the clip is started so that frame lands on hits[0]
 //          (the old per-target draw started it at release, so most painted impacts came 700-1000 ms after the hit).
 // Pure planner (tests call it). Times are on the action clock, like spec.hits.
+// ---- Ultimate wave rhythm (owner 15/12/2026 "tập trung vào cải thiện tối đa vfx sfx") -------------------------------
+// An area.stage ultimate reaches the victims wave after wave (authoredStagePlan / stageVariant), but its sound rang
+// once, on hits[0]; the later waves landed in silence. Each LATER wave now re-strikes the hero's OWN ultimate-hit cue:
+// only its loudest moment (AUDIO accent slice, dominant peak on the wave), a little quieter each time, plus a short
+// camera jolt - the repeated-impact rhythm of Hồng Thương's attack that the owner liked. No new sound file.
+// hero.json area.stage.rhythm:false turns it off for one hero.
+var AUTHORED_RHYTHM={gap:110,max:5,gain:.8,decay:.88,before:90,after:240,jolt:2,ahead:160,
+ // stageVariant kinds whose pieces land with an impact of their own: their landings are waves too (travelling and
+ // converging kinds only count the victim hits).
+ landing:['satellites','scatter','sprout','grow','rain','waves','salvo','pillars','gaze','hop','fork','strings']};
+// The cue to re-strike: the hit cue named *ultimate-hit with no lead, else the first hit cue with no lead.
+function authoredRhythmCue(spec){const hc=(spec&&spec.sfx||[]).filter(s=>s&&s.at==='hit'&&!(Number(s.lead)>0)&&s.cue);return (hc.find(s=>/ultimate-hit$/.test(s.cue))||hc[0]||{}).cue||null;}
+// Pure: the waves after hits[0] that get a strike - victim hits and landing pieces more than `gap` after hit0 and after
+// the previous strike, at most `max`; each strike is quieter by `decay`. [{at,gain}]
+function authoredRhythmPlan(spec,plan,cfg=AUTHORED_RHYTHM){
+ if(!spec||!plan||spec.area?.stage?.rhythm===false||!authoredRhythmCue(spec))return [];
+ const hit0=Number(spec.hits?.[0])||0,out=[];
+ const lands=cfg.landing&&cfg.landing.includes(plan.variant)?(plan.spawns||[]).map(p=>Number(p&&p.t)):[];
+ for(const t of (plan.hits||[]).map(h=>Number(h&&h.at)).concat(lands).filter(Number.isFinite).sort((a,b)=>a-b)){
+  if(out.length>=cfg.max)break;
+  const prev=out.length?out[out.length-1].at:hit0;
+  if(t-prev>=cfg.gap)out.push({at:t,gain:+(cfg.gain*Math.pow(cfg.decay,out.length)).toFixed(3)});
+ }
+ return out;
+}
+function authoredRhythmStrike(info,cue,r,wallAt){
+ if(!cue||typeof state==='undefined'||!state.sound||(typeof __hvIsSkipping==='function'&&__hvIsSkipping()))return;
+ // priority .6: below the caster's own cues (1), above victims' merged hit reactions (0).
+ void window.HonVietSfx?.play(cue,{group:'combat',signal:info.abort?.signal,maxDelayMs:400,priority:.6,gain:r.gain,
+  accent:{before:AUTHORED_RHYTHM.before,after:AUTHORED_RHYTHM.after},sampleCue:'dominant',cuePerformanceMs:wallAt,cue:'ult-rhythm'});
+ const j=AUTHORED_RHYTHM.jolt,reduced=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION,cv=!reduced?document.querySelector('canvas'):null;
+ if(cv?.animate){const d=Math.max(0,wallAt-performance.now());setTimeout(()=>cv.animate([{transform:'translate(0,0)'},{transform:`translate(${j}px,${-j*.6}px)`},{transform:`translate(${-j*.6}px,${j*.4}px)`},{transform:'translate(0,0)'}],{duration:120,easing:'ease-out'}),d);}
+}
 function authoredStageOn(spec){return !!(spec&&spec.area&&spec.area.stage&&!spec.area.sweep&&Array.isArray(spec.hits)&&spec.hits.length===1);}
 var AUTHORED_STAGE_SCALE={erupt:2.8,fall:2.6,pull:2.6,volley:2.6,wave:2.1,chain:2.0};
 function authoredStagePlan(spec,actor,victims,clip){
@@ -2518,7 +2551,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:`translate(${-jolt*.8}px,${jolt*.5}px)`},{transform:`translate(${jolt*.4}px,0)`},{transform:'translate(0,0)'}],{duration:190,easing:'ease-out'});
    authoredUltImpact(info,0);
    const done=new Set(),step=info.plan[0];
+   // wave rhythm: each strike is scheduled `ahead` ms early so the cue's peak lands exactly on its wave.
+   const rCue=authoredRhythmCue(spec),rhythm=authoredRhythmPlan(spec,info.stagePlan);
+   const strike=async until=>{while(rhythm.length&&rhythm[0].at-AUTHORED_RHYTHM.ahead<=until){const r=rhythm.shift();if(!await wait(Math.max(spec.hits[0],r.at-AUTHORED_RHYTHM.ahead)))return false;authoredRhythmStrike(info,rCue,r,info.start+vfxClockWall(info.clock,r.at));}return true;};
    for(const H of (info.stagePlan?info.stagePlan.hits:[])){
+    if(!await strike(H.at))return;
     if(!await wait(H.at))return;
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'stage-hit',target:H.id,at:performance.now()});
     if(!step.targets.includes(H.id))continue;

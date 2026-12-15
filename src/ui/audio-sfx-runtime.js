@@ -30,6 +30,27 @@
   // Cues of heroes described by assets/characters/*/hero.json; filled by scripts/authored-hero-install.mjs.
   const authoredFiles = /*HV_AUTHORED_SFX*/{}/*HV_AUTHORED_SFX_END*/;
   Object.assign(files, authoredFiles);
+  // ULT_LEVELS_V1 (owner 15/12/2026 "cải thiện tối đa vfx sfx"): gain in dB for the ultimate cues of heroes whose
+  // ultimate was quieter than their own basic attack or far below the roster. The files are untouched; the values come
+  // from scripts/audio/build-ult-levels.py (measured loudest 300 ms, peak-limited so a boosted cue never clips alone).
+  const levels = /*HV_ULT_LEVELS*/{"can-hon-phan-quan-ultimate":9.0,"can-hon-phan-quan-ultimate-hit":9.0,"can-hon-phan-quan-ultimate-vfx":9.0,"chi-dien-hon-su-ultimate":2.9,"chi-dien-hon-su-ultimate-hit":2.9,"chi-dien-hon-su-ultimate-vfx":2.9,"chu-tuoc-hoa-than-ultimate":5.1,"chu-tuoc-hoa-than-ultimate-hit":5.1,"chu-tuoc-hoa-than-ultimate-vfx":5.1,"chuc-long-hoa-dong-ultimate":2.4,"chuc-long-hoa-dong-ultimate-hit":2.4,"chuc-long-hoa-dong-ultimate-vfx":2.4,"cot-luan-thiet-nu-ultimate":4.2,"cot-luan-thiet-nu-ultimate-hit":4.2,"cot-luan-thiet-nu-ultimate-vfx":4.2,"da-diep-ultimate":2.6,"da-diep-ultimate-hit":2.6,"da-diep-ultimate-vfx":2.6,"dang-lung-ngu-nu-ultimate":2.9,"dang-lung-ngu-nu-ultimate-hit":2.9,"dang-lung-ngu-nu-ultimate-vfx":2.9,"dao-ngau-tuong-quan-ultimate":9.0,"dao-ngau-tuong-quan-ultimate-hit":9.0,"dao-ngau-tuong-quan-ultimate-vfx":9.0,"hau-tho-dia-mau-ultimate":1.2,"hau-tho-dia-mau-ultimate-hit":1.2,"hau-tho-dia-mau-ultimate-vfx":1.2,"ho-lo-thon-thien-dong-ultimate":0.7,"ho-lo-thon-thien-dong-ultimate-hit":0.7,"ho-lo-thon-thien-dong-ultimate-vfx":0.7,"hoa-nghiet-nu-ultimate":1.3,"hoa-nghiet-nu-ultimate-hit":1.3,"hoa-nghiet-nu-ultimate-vfx":1.3,"hoa-tinh-lan-ultimate":2.9,"hoa-tinh-lan-ultimate-hit-1":2.9,"hoa-tinh-lan-ultimate-hit-2":2.9,"huong-hoa-vo-dau-tang-ultimate":5.7,"huong-hoa-vo-dau-tang-ultimate-hit":5.7,"huong-hoa-vo-dau-tang-ultimate-vfx":5.7,"khac-an-lao-tuong-ultimate":0.7,"khac-an-lao-tuong-ultimate-hit":0.7,"khac-an-lao-tuong-ultimate-vfx":0.7,"kho-lau-cham-nu-ultimate":5.4,"kho-lau-cham-nu-ultimate-hit":5.4,"kho-lau-cham-nu-ultimate-vfx":5.4,"lang-chan-ultimate":5.3,"lang-chan-ultimate-hit":5.3,"lang-chan-ultimate-vfx":5.3,"lang-tieu-ultimate":1.6,"lang-tieu-ultimate-hit":1.6,"lang-tieu-ultimate-vfx":1.6,"nghiep-hoa-tu-la-ultimate":1.4,"nghiep-hoa-tu-la-ultimate-hit":1.4,"nghiep-hoa-tu-la-ultimate-vfx":1.4,"nguyet-diep-ultimate":6.6,"nguyet-diep-ultimate-hit":6.6,"nguyet-diep-ultimate-vfx":6.6,"nyx-ultimate":2.3,"nyx-ultimate-hit":2.3,"nyx-ultimate-vfx":2.3,"qua-nhan-khong-mat-ultimate":2.8,"qua-nhan-khong-mat-ultimate-hit":2.8,"qua-nhan-khong-mat-ultimate-vfx":2.8,"sa-lau-lao-quy-ultimate":2.3,"sa-lau-lao-quy-ultimate-hit":2.3,"sa-lau-lao-quy-ultimate-vfx":2.3,"thach-dien-phat-tu-ultimate":1.3,"thach-dien-phat-tu-ultimate-boom":1.3,"thach-dien-phat-tu-ultimate-hit":1.3,"thach-dien-phat-tu-ultimate-vfx":1.3,"thach-thai-mau-ultimate":5.9,"thach-thai-mau-ultimate-hit":5.9,"thach-thai-mau-ultimate-vfx":5.9,"thanh-de-xuan-than-ultimate":5.7,"thanh-de-xuan-than-ultimate-hit":5.7,"thanh-de-xuan-than-ultimate-vfx":5.7,"thiet-hac-dao-nhan-ultimate":1.2,"thiet-hac-dao-nhan-ultimate-hit":1.2,"thiet-hac-dao-nhan-ultimate-vfx":1.2,"thiet-phien-ke-nu-ultimate":6.7,"thiet-phien-ke-nu-ultimate-hit":6.7,"thiet-phien-ke-nu-ultimate-vfx":6.7,"thiet-thi-ma-quan-ultimate":3.8,"thiet-thi-ma-quan-ultimate-hit":3.8,"thiet-thi-ma-quan-ultimate-vfx":3.8,"tho-a-ultimate":2.3,"tho-a-ultimate-hit":2.3,"tho-a-ultimate-vfx":2.3,"tinh-mac-ult-boom":4.1,"tinh-mac-ult-fall":4.1,"tinh-mac-ult-slam":4.1,"tinh-mac-ultimate":4.1,"tinh-mac-ultimate-hit":4.1,"tinh-mac-ultimate-vfx":4.1,"toa-lien-tu-nu-ultimate":1.1,"toa-lien-tu-nu-ultimate-hit":1.1,"toa-lien-tu-nu-ultimate-vfx":1.1,"toan-ban-thuong-nhan-ultimate":5.0,"toan-ban-thuong-nhan-ultimate-hit":5.0,"toan-ban-thuong-nhan-ultimate-vfx":5.0,"trieu-cot-ba-bong-ultimate":9.0,"trieu-cot-ba-bong-ultimate-hit":9.0,"trieu-cot-ba-bong-ultimate-vfx":9.0,"truc-nhan-vo-cot-ultimate":8.5,"truc-nhan-vo-cot-ultimate-hit":8.5,"truc-nhan-vo-cot-ultimate-vfx":8.5,"trung-co-dong-tu-ultimate":6.1,"trung-co-dong-tu-ultimate-hit":6.1,"trung-co-dong-tu-ultimate-vfx":6.1,"van-phong-ultimate":0.9,"van-phong-ultimate-hit":0.9,"van-phong-ultimate-wind":0.9,"xich-nhat-dao-dong-ultimate":8.5,"xich-nhat-dao-dong-ultimate-hit":8.5,"xich-nhat-dao-dong-ultimate-vfx":8.5}/*HV_ULT_LEVELS_END*/;
+  const levelGain = event => { const db = Number(levels[event]); return Number.isFinite(db) ? Math.pow(10, db / 20) : 1; };
+  // COMBAT_BUS_V1: every combat cue goes through one gentle limiter. A single cue (<= -8 dBFS) passes untouched; only the
+  // sum of several cues landing together (an ultimate on a full team) is held back instead of clipping into a crackle.
+  const buses = new WeakMap();
+  function combatBus(c) {
+    if (!c || typeof c.createDynamicsCompressor !== 'function') return c && c.destination;
+    let bus = buses.get(c);
+    if (!bus) {
+      try {
+        bus = c.createDynamicsCompressor();
+        bus.threshold.value = -8; bus.knee.value = 4; bus.ratio.value = 12; bus.attack.value = 0.002; bus.release.value = 0.12;
+        bus.connect(c.destination);
+      } catch (_) { bus = c.destination; }
+      buses.set(c, bus);
+    }
+    return bus;
+  }
   const assetBase = new URL('assets/audio/sfx/', document.baseURI).href;
   let parentBus = null, parentPerformanceOffsetMs = 0;
   try {
@@ -307,12 +328,21 @@
       // cao hơn ~19 nửa cung, owner nghe 'không đúng âm thanh gốc'. Nhịp phát vẫn theo tốc độ trận vì các runtime
       // tự canh thời điểm gọi play().
       const playbackRate=1;
-      const sampleCueOffsetMs = (sampleCue === 'dominant' ? analysis.dominantCueMs : analysis.audibleLeadInMs)/playbackRate;
+      // ACCENT_SLICE_V1 (owner 15/12/2026): options.accent {before, after} plays only the cue's loudest moment,
+      // `before` ms ahead of its dominant peak to `after` ms past it, with short fades. Used to re-strike a hero's own
+      // ultimate-hit cue on each later wave of an area ultimate; the file itself is unchanged.
+      const accent = options.accent && Number.isFinite(Number(options.accent.after)) ? options.accent : null;
+      const sliceFromMs = accent ? Math.max(0, analysis.dominantCueMs - Math.max(0, Number(accent.before) || 0)) : 0;
+      const sliceMs = accent ? Math.max(40, Math.min(buffer.duration * 1000 - sliceFromMs, analysis.dominantCueMs + Number(accent.after) - sliceFromMs)) : 0;
+      const sampleCueOffsetMs = ((sampleCue === 'dominant' ? analysis.dominantCueMs : analysis.audibleLeadInMs) - sliceFromMs)/playbackRate;
       const source = c.createBufferSource(), gain = c.createGain();
       source.buffer = buffer;
       if(source.playbackRate)source.playbackRate.value=playbackRate;
-      gain.gain.value = event === 'co-nuong-pierce' ? .20 : event === 'forge-reveal' ? 0.4 : group === 'ui' ? 0.3 : 0.38;
-      source.connect(gain); gain.connect(c.destination);
+      const extra = Number(options.gain);
+      const level = (event === 'co-nuong-pierce' ? .20 : event === 'forge-reveal' ? 0.4 : group === 'ui' ? 0.3 : 0.38)
+        * levelGain(event) * (Number.isFinite(extra) && extra >= 0 ? Math.min(extra, 2) : 1);
+      gain.gain.value = level;
+      source.connect(gain); gain.connect(group === 'combat' ? combatBus(c) : c.destination);
       const voice = { source, group, priority, cleanup: null, cancelled: false, timingEvent: null };
       let cancel = null;
       voice.cleanup = () => {
@@ -373,7 +403,7 @@
           sourceStartContextTime = contextNow + Math.max(0, sourceScheduledPerformanceMs - sourceRequestPerformanceMs) / 1000;
         }
       }
-      const expectedAudiblePerformanceMs = sourceScheduledPerformanceMs + analysis.audibleLeadInMs/playbackRate;
+      const expectedAudiblePerformanceMs = sourceScheduledPerformanceMs + Math.max(0, analysis.audibleLeadInMs - sliceFromMs)/playbackRate;
       const expectedCuePerformanceMs = sourceScheduledPerformanceMs + sampleCueOffsetMs;
       const baseLatency = Number(c.baseLatency), outputLatency = Number(c.outputLatency);
       voice.timingEvent = recordTiming({
@@ -386,6 +416,7 @@
         sourceScheduledPerformanceMs, sourceStartContextTime,
         expectedAudiblePerformanceMs, expectedCuePerformanceMs,
         signedCueOffsetMs: cuePerformanceMs === null ? null : expectedCuePerformanceMs - cuePerformanceMs,
+        gain: level, accent: accent ? { fromMs: sliceFromMs, ms: sliceMs } : null,
         clockMapping, outputTimestampContextTime, outputTimestampPerformanceMs, estimatedOutputLatencyMs,
         contextBaseLatencyMs: Number.isFinite(baseLatency) ? baseLatency * 1000 : null,
         contextOutputLatencyMs: Number.isFinite(outputLatency) ? outputLatency * 1000 : null,
@@ -394,7 +425,17 @@
         analysisMethod: analysis.method
       });
       if (options.signal?.aborted) { cancel(); return false; }
-      source.start(sourceStartContextTime);
+      if (accent) {
+        const t0 = Math.max(sourceStartContextTime, Number(c.currentTime) || 0);
+        const fade = Math.min(0.07, sliceMs / 3000), end = t0 + sliceMs / 1000;
+        try {
+          gain.gain.setValueAtTime(0, t0);
+          gain.gain.linearRampToValueAtTime(level, t0 + Math.min(0.006, sliceMs / 4000));
+          gain.gain.setValueAtTime(level, end - fade);
+          gain.gain.linearRampToValueAtTime(0, end);
+        } catch (_) {}
+        source.start(t0, sliceFromMs / 1000, sliceMs / 1000);
+      } else source.start(sourceStartContextTime);
       stamp('sfxPlayed', ++played); stamp('sfxLast', event); stamp('sfxActive', active.size); stamp('sfxLastResult', 'played');
       return true;
     } catch (error) { report(error); return false; }
