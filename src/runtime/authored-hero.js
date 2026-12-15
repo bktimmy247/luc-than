@@ -274,6 +274,9 @@ function authoredBodyFrame(def,m,elapsed){
   const f=authoredFallFrame(m,elapsed);
   if(f>=0)return f;
  }
+ // Thổ A volley ultimate (hero.json battle.actions.ultimate.volley, owner 15/12/2026): the ATK clip played on its
+ // own frame schedule (throw poses on each wave). Heroes without `volley` never reach this line.
+ if(m.volley&&typeof authoredVolleyFrame==='function')return authoredVolleyFrame(m.volley,elapsed,c.frames);
  const ch=m.kind==='ultimate'?def.battle.actions?.ultimate?.castHold:null;
  if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
  let progress=elapsed/(c.durationMs||1);
@@ -507,9 +510,10 @@ function drawAuthoredHero(ctx,u,time){
  if(u.hp<=0&&m?.kind!=='fall-die')return;
  const kind=m?m.kind:'idle';
  const frame=m?authoredBodyFrame(def,m,elapsed):Math.floor(time*idle.frames/idle.durationMs)%idle.frames;
- const hover=m?.kind==='basic'?def.battle.actions?.basic?.hover:null;
- const hoverY=hover?authoredHoverOffset(u,hover,elapsed,m.duration):0;
- const clipRight=hover&&frame===hover.afterReleaseFrame?hover.afterReleaseClipRight:undefined;
+ const hover=m?.volley?null:(m?.kind==='basic'?def.battle.actions?.basic?.hover:null);
+ // volley (Thổ A ultimate): own hover window and its own crop of the spear already drawn flying in the ATK frames.
+ const hoverY=m?.volley?authoredVolleyHover(u,m.volley,elapsed,m.duration):hover?authoredHoverOffset(u,hover,elapsed,m.duration):0;
+ const clipRight=m?.volley?authoredVolleyClipRight(m.volley,frame):hover&&frame===hover.afterReleaseFrame?hover.afterReleaseClipRight:undefined;
  const jumpY=m&&def.battle.actions?.[kind]?.jump&&typeof authoredJumpOffset==='function'?authoredJumpOffset(def,m,elapsed,m.lungeId&&typeof getUnit==='function'?getUnit(m.lungeId):null):0;
  // Knocked-down jerk: while the collapse is being cut short the body is drawn a little higher (10-15% of its
  // height) on top of the frame roll-back, so the stutter reads as "giật lên chút rồi ngã tiếp".
@@ -2451,6 +2455,7 @@ function drawAuthoredHeroVfx(ctx,time){
    for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+(Number(spec.impact.startFrame)||0)*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scale||1));}
   }
  }
+ if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }
@@ -2484,7 +2489,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[])].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -2512,7 +2517,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   const clipLeads=!!(lungeSpec&&lungeSpec.clipLeads&&!spec.blink&&lungeTarget);
   const armMotion=()=>{
    if(info.start)return;
-   info.clock=makeVfxClock(def.slug,kind,spec.release,Math.max(spec.release+1,Number(spec.vfxEnd)||duration),speed,originalVfxMs);
+   // Phase A (owner 15/12/2026): basic attacks replay their wind-up frames on a snappier schedule (vfxLeadPlan).
+   // Phase B (release -> vfxEnd) and every marker after release keep the exact same wall timing.
+   const leadCfg=kind==='basic'&&typeof vfxLeadPlan==='function'?vfxLeadConfig(def.slug,kind):null,leadClip=leadCfg&&def.clips[spec.clip];
+   const leadPlan=leadClip?vfxLeadPlan(spec.release,leadClip.durationMs/Math.max(1,leadClip.frames),Number(def.battle.tempo?.[kind])||1,leadCfg):null;
+   info.clock=makeVfxClock(def.slug,kind,spec.release,Math.max(spec.release+1,Number(spec.vfxEnd)||duration),speed,originalVfxMs,leadPlan);
    // cinematic.slowmo (opt-in): slow window on the action clock, see vfx-clock.js. Off under reduced motion.
    if(spec.cinematic?.slowmo&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION))info.clock.slow={...spec.cinematic.slowmo};
    info.start=performance.now();authoredActions.add(info);
@@ -2580,6 +2589,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    }
   }
   if(!clipLeads)armMotion();
+  // volley (Thổ A ultimate): the body runs the ATK clip on the volley's own frame schedule and hover window.
+  if(spec.volley){const mo=authoredMotions.get(actor.id);if(mo)mo.volley=spec.volley;}
   const title=(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
   // Ultimate name banner (see drawAuthoredBanner): stacks the skill name over the battlefield like the reference
@@ -2608,12 +2619,16 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    const bl=info.blink,ta=getUnit(bl.targetId);
    if(ta){actor.x=bl.anchor.x;actor.y=bl.anchor.y;bl.arrived=true;bl.arrivedAt=performance.now();}
   }
-  if(!await wait(Math.max(0,spec.release-lead)))return;
+  // A release cue's `lead` is the audio's own run-up: keep it the same number of wall ms before release as before
+  // (lead/speed), so a sped-up wind-up never shifts the sound's peak off the release frame.
+  const cueAt=info.clock.lead?vfxClockAge(info.clock,Math.max(0,vfxClockWall(info.clock,spec.release)-lead/speed)):spec.release-lead;
+  if(!await wait(Math.max(0,cueAt)))return;
   for(const s of releaseCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
   if(!await wait(spec.release))return;
   trace?.marker('release',{actionId:presentationId});authoredTrace(info,'release');
   if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'release',at:performance.now()});
   if(spec.solar){if(!await authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId))return;}
+  else if(spec.volley){if(!await authoredVolleyHits(info,cast,e,wait,trace,presentationId))return;}
   else if(spec.area?.stage&&authoredStageOn(spec)){
    // area.stage: the main event lands on hits[0] (cues, flash, shake), then the hit reaches each victim at its own
    // planned time (authoredStagePlan); combat resolves the impact per victim, like area.sweep.
@@ -3055,3 +3070,178 @@ async function authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId){
  for(const id of info.targets)if(!info.solar.some(p=>p.id===id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,0);updateTeamCounters();splusStateView();}
  return true;
 }
+// ---- hero.json battle.actions.ultimate.volley (Thổ A, owner 15/12/2026) ------------------------------------------
+// Owner: "dùng chiêu đánh thường ATK để làm thành ulti có thể ném nhiều người nhiều lượt hay nhiều lao hơn", with no
+// portrait cut-in. The body plays the ATK clip (basic) on its own frame schedule (volley.frames): crouch, jump, a
+// whirl that gathers wind, then a throw pose on every wave. The javelins are the painted ATK javelin sprite
+// (volley.javelin), the rain and the final spear land with the painted ulti clip (volley.splash). Waves:
+//  fan    one javelin per enemy, staggered by distance, straight from the hand.
+//  twin   two per enemy: a straight one and a translucent golden ghost javelin on a high arc (its own hit index).
+//  rain   javelins hurled straight up out of frame, then they rain down slanted on every enemy plus a few that
+//         stick into the ground around them (decoys: no damage).
+//  giant  a giant javelin forms over the hero during the charge pose, flies on a high arc and stakes the middle of
+//         the enemy line; every enemy is hit in a ripple outwards from the impact (cinematic.feel lands here).
+// Each enemy takes its hit when ITS javelin lands (e.resolveAuthoredImpact per target and hit index). Opt-in: heroes
+// without `volley` never reach this code.
+function authoredVolleyFrame(v,age,frames){
+ let f=0;for(const [at,fr] of (v.frames||[])){if(age>=at)f=fr;else break;}
+ return Math.max(0,Math.min(frames-1,f));
+}
+function authoredVolleyHover(u,v,age,duration){
+ const h=v.hover;if(!h)return 0;const from=Number(h.from)||0;if(age<=from)return 0;
+ return authoredHoverOffset(u,h,age-from,Math.max(1,duration-from));
+}
+// ATK frames that already paint the spear leaving the hand (or lying on the ground) are cropped: the volley draws its own.
+function authoredVolleyClipRight(v,frame){return (v.cropFrames||[]).includes(frame)&&Number.isFinite(Number(v.clipRight))?Number(v.clipRight):undefined;}
+function authoredVolleyDuration(spec){return Math.max(spec.recovery,spec.vfxEnd||0,...spec.hits);}
+function authoredVolleyTop(){return (typeof view!=='undefined'&&view.scale>0)?Math.max(0,-view.offsetY/view.scale):0;}
+function authoredVolleyPlan(spec,actor,foes,targetIds){
+ const v=spec.volley,ids=new Set(targetIds),bh=authoredBodyHeight(actor),f=authoredFacing(actor);
+ const T=foes.filter(t=>ids.has(t.id)).sort((a,b)=>Math.hypot(a.x-actor.x,a.y-actor.y)-Math.hypot(b.x-actor.x,b.y-actor.y)||String(a.id).localeCompare(String(b.id)));
+ const shots=[],hits=[],rnd=authoredRng(((actor.x*31+actor.y*17)|0)+T.length*101);
+ const pool=T.length?T:foes;
+ const cx=pool.length?pool.reduce((n,t)=>n+t.x,0)/pool.length:actor.x+f*bh*3,cy=pool.length?pool.reduce((n,t)=>n+t.y,0)/pool.length:actor.y;
+ const xs=pool.map(t=>t.x),ys=pool.map(t=>t.y);
+ for(let w=0;w<(v.waves||[]).length;w++){
+  const W=v.waves[w],st=Number(W.stagger)||0;
+  if(W.pattern==='fan'||W.pattern==='twin'){
+   T.forEach((t,i)=>{
+    const launch=W.throw+i*st,land=launch+(Number(W.flight)||320);
+    shots.push({w,kind:'line',id:t.id,launch,land,hit:W.hit});hits.push({w,id:t.id,at:land,hit:W.hit,kind:'line'});
+    if(W.ghost){const g=W.ghost,gl=launch+(Number(g.delay)||0),gd=gl+(Number(g.flight)||460);
+     shots.push({w,kind:'arc',ghost:true,id:t.id,launch:gl,land:gd,hit:g.hit,arc:Number(g.arc)||.9,alpha:Number(g.alpha)||.6});hits.push({w,id:t.id,at:gd,hit:g.hit,kind:'arc'});}
+   });
+  }else if(W.pattern==='rain'){
+   const n=Math.min(12,T.length+(Number(W.decoys)||0)),rise=Number(W.rise)||300,fall=Number(W.fall)||240;
+   for(let k=0;k<n;k++)shots.push({w,kind:'rise',launch:W.throw+k*22,land:W.throw+k*22+rise,tilt:(k/(Math.max(1,n-1))-.35)*.5});
+   T.forEach((t,i)=>{const land=W.land+i*st;shots.push({w,kind:'fall',id:t.id,launch:land-fall,land,hit:W.hit});hits.push({w,id:t.id,at:land,hit:W.hit,kind:'fall'});});
+   const span=Math.max(1,T.length*st+120),nd=Math.min(12-T.length,Number(W.decoys)||0);
+   const x0=Math.min(...xs,cx)-bh*.55,x1=Math.max(...xs,cx)+bh*.55,y0=Math.min(...ys,cy)-bh*.25,y1=Math.max(...ys,cy)+bh*.2;
+   for(let k=0;k<nd;k++){const land=W.land-50+Math.round(span*(k+.5)/nd);
+    shots.push({w,kind:'fall',decoy:true,gx:x0+(x1-x0)*rnd(),gy:y0+(y1-y0)*rnd(),launch:land-fall,land,hit:-1,small:.7+rnd()*.25});}
+  }else if(W.pattern==='giant'){
+   const land=W.throw+(Number(W.flight)||480),ripple=Number(W.ripple)||0;
+   shots.push({w,kind:'giant',gx:cx,gy:cy,launch:W.throw,land,size:Number(W.size)||2.6,arc:Number(W.arc)||1.1,charge:Number(W.charge)||440});
+   const dmax=Math.max(1,...T.map(t=>Math.hypot(t.x-cx,t.y-cy)));
+   T.forEach(t=>{const at=land+Math.round(ripple*Math.hypot(t.x-cx,t.y-cy)/dmax);shots.push({w,kind:'quake',id:t.id,launch:at,land:at,hit:W.hit});hits.push({w,id:t.id,at,hit:W.hit,kind:'quake'});});
+  }
+ }
+ hits.sort((a,b)=>a.at-b.at||a.hit-b.hit);
+ return {shots,hits,targets:T.map(t=>t.id),cx,cy,facing:f,duration:authoredVolleyDuration(spec)};
+}
+async function authoredVolleyHits(info,cast,e,wait,trace,presentationId){
+ const actor=info.actor,spec=info.spec,def=info.def,v=spec.volley;
+ const foes=(typeof units==='undefined'?[]:units).filter(u=>u&&u.team!==actor.team&&u.hp>0);
+ info.volley=authoredVolleyPlan(spec,actor,foes,info.targets);
+ const ev=[],firstLand=new Map();
+ for(const W of v.waves||[]){if(W.cue&&W.throw>spec.release)ev.push({at:W.throw,cues:[].concat(W.cue)});}
+ for(const h of info.volley.hits){ev.push({at:h.at,hit:h});if(!firstLand.has(h.w))firstLand.set(h.w,h.at);}
+ for(const [w,at] of firstLand){const W=v.waves[w];if(W.landCue)ev.push({at,cues:[].concat(W.landCue),pre:true});}
+ ev.sort((a,b)=>a.at-b.at||(b.pre?1:0)-(a.pre?1:0));
+ const done=new Set(),finale=Math.max(...(v.waves||[]).map(W=>Number(W.hit)||0));let big=false;
+ const reduced=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
+ for(const x of ev){
+  if(!await wait(x.at))return false;
+  if(x.cues){for(const c of x.cues)authoredPlay(c,info.abort.signal,info.clock.rate);continue;}
+  const h=x.hit;
+  trace?.marker('impact',{actionId:presentationId,hit:h.hit,target:h.id});
+  if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind:info.kind,marker:'volley-hit',target:h.id,hit:h.hit,at:performance.now()});
+  if(h.hit===finale&&!big){big=true;authoredUltImpact(info,h.hit);}
+  else if(!reduced&&h.kind!=='quake'){const cv=document.querySelector('canvas');if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:'translate(2px,-1px)'},{transform:'translate(-1px,1px)'},{transform:'translate(0,0)'}],{duration:120,easing:'ease-out'});}
+  e.resolveAuthoredImpact(actor.id,cast.castId,h.id,h.hit);done.add(h.id+':'+h.hit);
+  if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,h.hit,h.id);
+  updateTeamCounters();splusStateView();
+ }
+ // a cast target missing from the plan (should not happen) still takes every hit
+ const idx=[...new Set((v.waves||[]).flatMap(W=>[W.hit,W.ghost?.hit]).filter(Number.isInteger))];
+ for(const id of info.targets)for(const i of idx)if(!done.has(id+':'+i)){e.resolveAuthoredImpact(actor.id,cast.castId,id,i);done.add(id+':'+i);}
+ updateTeamCounters();splusStateView();
+ return true;
+}
+// One javelin sprite. heightPx follows drawAuthoredVfxClip (the clip cell height on screen); the sprite points at +x.
+function authoredVolleyJav(ctx,def,key,x,y,dx,dy,heightPx,alpha,lighter){
+ const c=def.clips[key];if(!c||!(alpha>0.01))return;
+ const mirror=dx<0,ang=Math.atan2(dy,Math.abs(dx))*(mirror?-1:1);
+ if(lighter){ctx.save();ctx.globalCompositeOperation='lighter';}
+ authoredSprite(ctx,def,key,0,x,y,heightPx/c.cellH,mirror,{rotate:ang,alpha:Math.min(1,alpha)});
+ if(lighter)ctx.restore();
+}
+// The painted ulti clip from `start` frame, planted so its landing point sits on (x, groundY).
+function authoredVolleySplash(ctx,def,v,local,x,groundY,heightPx,start,mirror,alpha){
+ const c=def.clips[v.splash];if(!c||local<0)return;const fr=start+Math.floor(local/(c.frameMs||90));if(fr>=c.frames)return;
+ const s=heightPx/c.cellH,g=v.splashGround||[0,0],ox=(Number(g[0])||0)*s*(mirror?-1:1);
+ authoredSprite(ctx,def,v.splash,fr,x-ox,groundY-(Number(g[1])||0)*s,s,mirror,alpha!=null&&alpha<1?{alpha}:{});
+}
+function drawAuthoredVolleys(ctx,time){
+ if(typeof authoredActions==='undefined'||!authoredActions)return;
+ for(const info of authoredActions){
+  const v=info.spec&&info.spec.volley,V=info.volley;if(!v||!V||!info.start||info.battleId!==state.battleId)continue;
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
+  try{drawAuthoredVolley(ctx,info,v,V,age,time);}catch(err){window.__HV_VOLLEY_ERROR=String(err&&err.stack||err);}
+ }
+}
+function drawAuthoredVolley(ctx,info,v,V,age,time){
+ const def=info.def,u=info.actor,bh=authoredBodyHeight(u),f=V.facing,key=v.javelin,base=bh*(Number(v.scale)||.45);
+ const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION,trails=reduced?0:3;
+ const hy=authoredVolleyHover(u,v,age,V.duration),hx=u.x+f*bh*v.from[0],hyy=u.y-hy-bh*v.from[1];
+ const clip=def.clips[v.splash],splashMs=clip?clip.frames*(clip.frameMs||90):0;
+ const top=authoredVolleyTop(),lean=38*Math.PI/180;
+ for(const s of V.shots){
+  const t=s.id!=null?getUnit(s.id):null;
+  if(s.kind==='line'||s.kind==='arc'){
+   if(!t)continue;const th=authoredBodyHeight(t),ex=t.x,ey=t.y-th*.5;
+   if(age>=s.launch&&age<=s.land){
+    const pos=p=>{const q=Math.max(0,Math.min(1,p));return {x:hx+(ex-hx)*q,y:hyy+(ey-hyy)*q-(s.kind==='arc'?bh*s.arc*4*q*(1-q):0),dx:ex-hx,dy:(ey-hyy)-(s.kind==='arc'?bh*s.arc*4*(1-2*q):0)};};
+    const p=(age-s.launch)/Math.max(1,s.land-s.launch),a=s.ghost?s.alpha:1;
+    for(let j=trails;j>=1;j--){const q=pos(p-j*.07);authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,base*(1-j*.06),a*.22*(1-j/(trails+1)),true);}
+    const q=pos(p);authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,base*(s.ghost?1.08:1),a,!!s.ghost);
+    if(s.ghost)authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,base*1.25,a*.35,true);
+   }else if(age>s.land&&age<s.land+900&&def.clips[v.splash]){
+    // the same green smoke burst the ATK javelin leaves on the body (basic.impact startFrame 15)
+    const c=def.clips[v.splash],local=age-s.land+15*(c.frameMs||90);
+    drawAuthoredVfxClip(ctx,def,v.splash,local,t.x,t.y-th*.5,th*(s.ghost?.7:.85),{mirror:f<0});
+   }
+  }else if(s.kind==='rise'){
+   if(age<s.launch||age>s.land)continue;
+   const p=(age-s.launch)/Math.max(1,s.land-s.launch),e=p*p,dist=(hyy-top)+bh*1.6,ang=-Math.PI/2+f*s.tilt;
+   const dx=Math.cos(ang),dy=Math.sin(ang);
+   for(let j=trails;j>=0;j--){const q=Math.max(0,e-j*.06);authoredVolleyJav(ctx,def,key,hx+dx*dist*q,hyy+dy*dist*q,dx,dy,base,j?.2*(1-j/(trails+1)):1,!!j);}
+  }else if(s.kind==='fall'){
+   const gx=t?t.x:s.gx,gy=t?t.y:s.gy;if(gx==null)continue;
+   const k=s.decoy?s.small:1,th=t?authoredBodyHeight(t):bh,len=base*k*(clip&&def.clips[key]?def.clips[key].cellW/def.clips[key].cellH:2.7);
+   if(age>=s.launch&&age<s.land){
+    const dx=f*Math.cos(lean),dy=Math.sin(lean),L=Math.max(bh*2,(gy-top+bh*1.4)/dy),p=(age-s.launch)/Math.max(1,s.land-s.launch),e=.35*p+.65*p*p;
+    for(let j=trails;j>=0;j--){const q=Math.max(0,e-j*.07),tipx=gx-dx*L*(1-q),tipy=gy-dy*L*(1-q);
+     authoredVolleyJav(ctx,def,key,tipx-dx*len*.45,tipy-dy*len*.45,dx,dy,base*k,j?.22*(1-j/(trails+1)):1,!!j);}
+   }else if(age>=s.land&&age<s.land+splashMs){
+    authoredVolleySplash(ctx,def,v,age-s.land,gx,gy,th*(s.decoy?.75*k:1.05),8,f<0,s.decoy?.9:1);
+   }
+  }else if(s.kind==='giant'){
+   const size=s.size,gh=base*size,len=gh*(def.clips[key]?def.clips[key].cellW/def.clips[key].cellH:2.7);
+   const ox=hx-f*bh*.1,oy=hyy-bh*1.05,aim=Math.atan2(s.gy-oy,(s.gx-ox));
+   const from=s.launch-s.charge;
+   if(age>=from&&age<s.launch){
+    // anticipation: the giant spear forms over the hero, tilted up, trembling, before it is hurled
+    const p=authoredFeelSm((age-from)/Math.max(1,s.charge)),wob=reduced?0:Math.sin(time/28)*bh*.02*p,tilt=aim-f*.45;
+    const dx=Math.cos(tilt),dy=Math.sin(tilt),sc=.55+.45*p;
+    authoredVolleyJav(ctx,def,key,ox+wob,oy-bh*.15*p,dx,dy,gh*sc,p,false);
+    authoredVolleyJav(ctx,def,key,ox+wob,oy-bh*.15*p,dx,dy,gh*sc*1.12,.45*p*(.75+.25*Math.sin(time/45)),true);
+   }else if(age>=s.launch&&age<s.land){
+    const pos=p=>{const q=Math.max(0,Math.min(1,p)),sx=ox,sy=oy-bh*.15,ex=s.gx,ey=s.gy,A=bh*s.arc;
+     const tx=sx+(ex-sx)*q,ty=sy+(ey-sy)*q-A*4*q*(1-q),ddx=ex-sx,ddy=(ey-sy)-A*4*(1-2*q),n=Math.hypot(ddx,ddy)||1;
+     return {x:tx-ddx/n*len*.45*q,y:ty-ddy/n*len*.45*q,dx:ddx,dy:ddy};};
+    const p=(age-s.launch)/Math.max(1,s.land-s.launch),e=.25*p+.75*p*p;
+    for(let j=trails+1;j>=1;j--){const q=pos(e-j*.05);authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,gh*(1-j*.04),.24*(1-j/(trails+2)),true);}
+    const q=pos(e);authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,gh,1,false);
+    authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,gh*1.1,.4,true);
+   }else if(age>=s.land&&age<s.land+splashMs){
+    const th=bh;authoredVolleySplash(ctx,def,v,age-s.land,s.gx,s.gy,th*size*1.15,7,f<0);
+    if(!reduced&&age<s.land+260){ctx.save();ctx.globalCompositeOperation='lighter';authoredVolleySplash(ctx,def,v,age-s.land,s.gx,s.gy,th*size*1.3,7,f<0,.35*(1-(age-s.land)/260));ctx.restore();}
+   }
+  }else if(s.kind==='quake'){
+   if(!t||age<s.land||age>=s.land+splashMs)continue;
+   authoredVolleySplash(ctx,def,v,age-s.land,t.x,t.y,authoredBodyHeight(t)*.85,9,f<0,.95);
+  }
+ }
+}
+if(typeof window!=='undefined')window.__HV_VOLLEY=()=>[...(typeof authoredActions!=='undefined'&&authoredActions?authoredActions:[])].filter(i=>i.volley).map(i=>({actor:i.actor.id,targets:i.volley.targets,hits:i.volley.hits.map(h=>({id:h.id,hit:h.hit,at:h.at})),shots:i.volley.shots.length,error:window.__HV_VOLLEY_ERROR||null}));
