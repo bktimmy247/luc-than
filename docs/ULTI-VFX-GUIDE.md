@@ -77,6 +77,26 @@ Ghi nguồn trong khối: thêm `"source": "huong-1 <ngày> <ghi chú>"` để a
 
 Test: `tests/ult-backdrop.test.mjs` kiểm hash, kích thước, phép tính lưới và ngân sách của atlas, rồi chạy mọi chủ đề qua cả cửa sổ trên canvas ghi lệnh (không NaN, nguồn ảnh nằm trong atlas, alpha và chế độ hoà trộn hợp lệ, save/restore cân, số lệnh vẽ có giới hạn, không vẽ khi skip hay khi ảnh chưa tải).
 
+### `spectacle`: màn lớn của ulti (15/12/2026)
+
+Chủ dự án xem video tham khảo thứ hai rồi chọn "làm 2,3,4": một màn lớn riêng cho mỗi ulti, vẽ sẵn theo phong cách của mình, không chép tranh của game khác. Giống `backdrop`, mọi điểm ảnh được vẽ offline vào gói VFX của tướng (`vfx-sp-main`, `vfx-sp-spark`, `vfx-sp-ground`); lúc chạy chỉ dời, co giãn và làm mờ các ô ảnh. Có hai lượt: ánh sáng mặt sân vẽ dưới các tướng (trong `drawAuthoredCinematic`), còn màn chính vẽ trên các tướng (cuối `drawAuthoredHeroVfx`), nên động tác của tướng và VFX trên từng mục tiêu vẫn thấy rõ. Chỉ là hình: đòn đánh, mốc `release`, sát thương và âm thanh giữ nguyên.
+
+| Trường | Ý nghĩa |
+|---|---|
+| `kind` | `crescent`: lưỡi chém trăng khuyết khổng lồ quét ngang cả sân địch quanh đòn trúng đầu tiên. `herd`: đàn thú hồn phi xuyên từng hàng địch, lần lượt quanh đòn trúng. `gate`: cổng gương dựng đứng mở ra trước hàng địch, mảnh gương bắn vào địch lúc trúng đòn. |
+| `count` | (`herd`) số con thú, mặc định 5. |
+| `lead` | (`herd`) số ms con đầu tiên xuất phát trước đòn trúng, mặc định 420 (Hoả Tinh Lân dùng 60 để đàn lân chạy khi màn đã tối). |
+| `alpha` | Độ đậm chung (mặc định 1). |
+| `art` | Ba clip `vfx-sp-*`, được chờ trước khi ra đòn và nạp sẵn lúc vào trận. Script build tự ghi. |
+
+Đang dùng: trăng khuyết cho Mộ Bia Kiếm Khách (ngọc bích viền tím), Xích Nhật Đao Đồng (đỏ mặt trời), Ngư Cốt Kiếm Cơ (xanh nước biển); hổ hồn cho Bạch Hổ Sát Thần (dáng con hổ trong chính ulti của tướng, làm thành hồn sáng); lân lửa cho Hoả Tinh Lân (dáng thú bờm lớn đang vồ lấy từ khung thú trong kho VFX, đốt thành lửa); cổng gương cho Kính Hồ Yêu.
+
+Giữ trong khung: đường đi được kẹp để ô ảnh không vượt mép 1600x870, tia lửa và mảnh gương mờ hẳn trước khi chạm mép, vệt sáng mặt sân cũng bị kẹp. Giảm chuyển động (REDUCED_MOTION) và khi skip thì không vẽ; ảnh chưa giải mã xong thì không vẽ.
+
+Ảnh: `python3 scripts/hero/build-ult-spectacles.py` (numpy + PIL, seed cố định, vài giây) vẽ lại cả 6 bộ, xoá ảnh `vfx-sp-*` cũ, ghi `name-<sha8>.webp`, dòng provenance và khối `spectacle`; `--preview DIR` xuất ảnh để xem. Sau đó chạy `node scripts/hero/resync-authored-runtime.mjs`. Ngân sách: mỗi tướng ≤ 8 MiB giải nén (hiện khoảng 2 đến 6 MiB).
+
+Test: `tests/ult-spectacle.test.mjs` kiểm hash, kích thước và ngân sách atlas, rồi chạy từng khung của cả ulti với 6, 1 và 2 mục tiêu trên canvas ghi lệnh có theo dõi phép biến đổi: không NaN, save/restore cân, mọi ô ảnh nằm trong khung, không vẽ ngoài cửa sổ, không vẽ khi giảm chuyển động, skip hay ảnh chưa tải.
+
 ## 5. Các bước làm một ulti
 
 1. **Chia pha** trên giấy: gồng → release → impact (hit chính) → dư âm. Ghi ms của từng pha từ `release`, `hits[]`, `recovery`.

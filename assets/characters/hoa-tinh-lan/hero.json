@@ -207,6 +207,18 @@
               "alpha": 0.44,
               "glow": "#ff9a3c"
             }
+          },
+          "spectacle": {
+            "kind": "herd",
+            "count": 4,
+            "lead": 60,
+            "alpha": 1,
+            "source": "owner 15/12/2026 (video tham khảo thứ hai, \"làm 2,3,4\"): additive, dim/backdrop/hits/sfx unchanged; bốn lân lửa (dáng thú bờm lớn đang vồ, lấy hình khối từ khung thú trong kho VFX rồi đốt thành lửa) phi xuyên các hàng địch; ảnh nướng sẵn vfx-sp-* bằng scripts/hero/build-ult-spectacles.py",
+            "art": [
+              "vfx-sp-main",
+              "vfx-sp-spark",
+              "vfx-sp-ground"
+            ]
           }
         },
         "jump": {

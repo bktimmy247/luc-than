@@ -2,7 +2,62 @@
   "source": {
     "sfx": "basic/ultimate: owner clip audio cut per punch (.qa cut-sfx.py); hit/passive: Kiem The SKILLPACK (unchanged)"
   },
-  "clips": {},
+  "clips": {
+    "vfx-sp-main": {
+      "file": "vfx-sp-main-21e653a1.webp",
+      "frames": 4,
+      "cols": 4,
+      "rows": 1,
+      "cellW": 440,
+      "cellH": 240,
+      "atlasWidth": 1760,
+      "atlasHeight": 240,
+      "frameMs": 80,
+      "blend": "lighter",
+      "pivot": 220,
+      "foot": 158,
+      "role": "ultimate spectacle herd: the set piece",
+      "generator": "scripts/hero/build-ult-spectacles.py (own renderer, numpy + PIL, fixed seeds)",
+      "sha256": "21e653a11e91ee0b239c8f0044e0bc204d7489afd10466c924b7e64fb7a01897",
+      "bytes": 33132
+    },
+    "vfx-sp-spark": {
+      "file": "vfx-sp-spark-0296ce75.webp",
+      "frames": 4,
+      "cols": 4,
+      "rows": 1,
+      "cellW": 64,
+      "cellH": 64,
+      "atlasWidth": 256,
+      "atlasHeight": 64,
+      "frameMs": 80,
+      "blend": "lighter",
+      "pivot": 32,
+      "foot": 32,
+      "role": "ultimate spectacle herd: additive sprites",
+      "generator": "scripts/hero/build-ult-spectacles.py (own renderer, numpy + PIL, fixed seeds)",
+      "sha256": "0296ce759a1ba3044f77b05727043c582e44a4fea1a01c458eafc55bd33e72a2",
+      "bytes": 1572
+    },
+    "vfx-sp-ground": {
+      "file": "vfx-sp-ground-0037461a.webp",
+      "frames": 2,
+      "cols": 2,
+      "rows": 1,
+      "cellW": 512,
+      "cellH": 256,
+      "atlasWidth": 1024,
+      "atlasHeight": 256,
+      "frameMs": 80,
+      "blend": "lighter",
+      "pivot": 256,
+      "foot": 128,
+      "role": "ultimate spectacle herd: floor light pool and floor band",
+      "generator": "scripts/hero/build-ult-spectacles.py (own renderer, numpy + PIL, fixed seeds)",
+      "sha256": "0037461a6527b193a3e7d62c0d8085515434b51e806e351c57c39095655a1bc1",
+      "bytes": 24210
+    }
+  },
   "sfx": {
     "hoa-tinh-lan-hit": {
       "file": "hoa-tinh-lan/hit.wav",
