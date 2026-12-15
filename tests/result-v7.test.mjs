@@ -1,0 +1,57 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+
+const head = readFileSync('src/ui/folded/result-v7-head.html', 'utf8');
+const body = readFileSync('src/ui/folded/result-v7-body.html', 'utf8');
+const build = readFileSync('scripts/build-static.mjs', 'utf8');
+
+function timeline() {
+  const m = body.match(/\/\* TIMELINE_V7_BEGIN[^*]*\*\/\s*const TIMELINE=([\s\S]*?);?\s*\/\* TIMELINE_V7_END \*\//);
+  assert.ok(m, 'timeline markers present');
+  return Function(`return (${m[1]});`)();
+}
+
+test('build installs both v7 fragments last into battle.html', () => {
+  assert.match(build, /fragment: 'result-v7-head\.html', id: 'hv-result-v7-css', at: 'head'/);
+  assert.match(build, /fragment: 'result-v7-body\.html', id: 'hv-result-v7-js', at: 'body'/);
+});
+
+test('every v7 style rule is scoped to the v7 result screen', () => {
+  const css = head.replace(/<\/?style[^>]*>/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const selectors = [...css.matchAll(/(^|})\s*([^{}@]+)\{/g)].map((m) => m[2].trim()).filter((s) => !/^(from|to|\d+%)/.test(s));
+  assert.ok(selectors.length > 10);
+  for (const group of selectors) for (const sel of group.split(',')) assert.match(sel.trim(), /^#integratedResultV6\.irv-v7\b/, sel);
+});
+
+test('art the screen loads exists', () => {
+  const paths = [...body.matchAll(/"(assets\/[^"]+\.webp)"/g), ...head.matchAll(/url\(["']?(assets\/[^"')]+)["']?\)/g)].map((m) => m[1]);
+  assert.ok(paths.length >= 4);
+  for (const p of paths) assert.ok(existsSync(p), p);
+});
+
+test('timeline paces victory and defeat entrances', () => {
+  const tl = timeline();
+  for (const kind of ['victory', 'defeat']) {
+    const steps = tl[kind];
+    assert.ok(Array.isArray(steps) && steps.length >= 8, kind);
+    const at = (el) => steps.find((s) => s.el === el);
+    for (const el of ['flash', 'title', 'mvp', 'count', 'items', 'actions']) assert.ok(at(el), `${kind} ${el}`);
+    assert.ok(at('title').delay < at('mvp').delay && at('mvp').delay < at('items').delay && at('items').delay < at('actions').delay, `${kind} order`);
+    assert.ok(at('actions').delay + at('actions').dur <= 3000, `${kind} buttons ready within 3 s`);
+  }
+});
+
+test('backdrop is the battle arena and every reward and tip gets a framed icon', () => {
+  assert.match(body, /__HV_BATTLE_MAPS\?\.source\?\.\(\)/);
+  assert.match(body, /sceneFallback:"assets\/battle\/backgrounds-v1\/[^"]+\.png"/);
+  for (const id of ['gold', 'goldStage', 'mastery', 'playerXp', 'exp', 'gems', 'shards']) assert.match(body, new RegExp(`\\b${id}:"assets/result-v7/icons/`), id);
+  for (const nav of ['campaign', 'heroes', 'summon', 'forge']) assert.match(body, new RegExp(`\\b${nav}:"assets/result-v7/icons/tip-`), nav);
+  for (const kit of ['plaque', 'card', 'btn-red', 'btn-jade']) assert.match(head, new RegExp(`assets/ui/kit/ghd/${kit}\\.webp`), kit);
+});
+
+test('v7 keeps audio and rewards logic untouched', () => {
+  assert.doesNotMatch(body, /HonVietSfx|new Audio|playbackRate|AudioContext/);
+  assert.match(body, /__showIntegratedResultV6/);
+  assert.match(body, /prefers-reduced-motion/);
+});
