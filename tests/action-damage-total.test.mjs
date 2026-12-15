@@ -43,6 +43,6 @@ test('damage renderer pads presentation only, preserving signs and large values'
   const c=vm.createContext({});vm.runInContext(read('src/runtime/damage-floater-renderer.js'),c);
   for(const [text,crit,want]of [['−1',false,'−001'],['−27',false,'−027'],['BẠO KÍCH −279',true,'−279'],['−12345',false,'−12345']]){
     const calls=[],ctx={measureText:()=>({width:50}),translate(){},scale(){},createLinearGradient:()=>({addColorStop(){}}),beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},fill(){},strokeText(){},fillText:n=>calls.push(n)};
-    const f={text,isCrit:crit,y:0};c.drawCompactDamageFloater(ctx,f,.3,()=>({x:0}));assert.equal(calls[0],want);assert.equal(f.text,text);
+    const f={text,isCrit:crit,y:0};c.drawCompactDamageFloater(ctx,f,.3,()=>({x:0}));assert.equal(calls.at(-1),want);assert.equal(f.text,text);
   }
 });
