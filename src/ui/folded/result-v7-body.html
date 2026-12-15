@@ -2,16 +2,38 @@
 (()=>{
 "use strict";
 /* Result screen v7. Wraps __showIntegratedResultV6 (after the hero-motion wrapper) and
-   adds a painted scene, a baked Vietnamese title and a paced entrance on top of the v6
+   puts the arena the battle was fought in behind the result, a baked Vietnamese title,
+   reward icons in the game's item-icon family and a paced entrance on top of the v6
    markup. Paint and pacing only: no game logic, no new sounds (the existing win/lose
    sound and result music keep playing as before). */
 const ART={
- sceneVictory:"assets/result-v7/scene-victory-3a5e4f6f.webp",
- sceneDefeat:"assets/result-v7/scene-defeat-add19b05.webp",
+ sceneFallback:"assets/battle/backgrounds-v1/20-san-hoi-mua-vang.png",
  titleVictory:"assets/result-v7/title-chien-thang-5af004f1.webp",
  titleDefeat:"assets/result-v7/title-that-bai-24655acf.webp",
- rays:"assets/vfx/bach-nhan-dong-nhan/vfx-bd-light-372dfa82.webp"
+ rays:"assets/vfx/bach-nhan-dong-nhan/vfx-bd-light-372dfa82.webp",
+ icons:{
+  gold:"assets/result-v7/icons/icon-vang-e67534a1.webp",
+  goldStage:"assets/result-v7/icons/icon-vang-ai-973c1250.webp",
+  mastery:"assets/result-v7/icons/icon-tinh-thong-d0d9461b.webp",
+  playerXp:"assets/result-v7/icons/icon-sach-exp-eae50b19.webp",
+  exp:"assets/result-v7/icons/icon-sach-exp-eae50b19.webp",
+  gems:"assets/result-v7/icons/icon-ngoc-514e7ec5.webp",
+  shards:"assets/result-v7/icons/icon-manh-806cb26a.webp"
+ },
+ tips:{
+  campaign:"assets/result-v7/icons/tip-treo-may-64baca80.webp",
+  heroes:"assets/result-v7/icons/tip-tang-cap-500a7348.webp",
+  summon:"assets/result-v7/icons/tip-chieu-mo-64d09c42.webp",
+  forge:"assets/result-v7/icons/tip-trang-bi-19f3fb9d.webp"
+ }
 };
+/* The arena this battle was fought in (battle.html exposes it as __HV_BATTLE_MAPS). */
+function arenaSource(){try{const src=window.__HV_BATTLE_MAPS?.source?.();if(typeof src==="string"&&src)return src;}catch(_e){}return ART.sceneFallback;}
+function rewardIcon(node){
+ const id=String(node.getAttribute("data-reward-id")||""),name=String(node.querySelector("span")?.textContent||"").toLowerCase();
+ if(id==="gold"&&name.includes("vượt ải"))return ART.icons.goldStage;
+ return ART.icons[id]||null;
+}
 /* TIMELINE_V7_BEGIN (read by tests and the before/after video renderer) */
 const TIMELINE={
  victory:[
@@ -24,7 +46,8 @@ const TIMELINE={
   {el:"sheen",delay:1050,dur:3400,ease:"cubic-bezier(.4,0,.2,1)",iter:"inf",kf:[{x:-160},{x:330,off:.27},{x:330}]},
   {el:"mvp",delay:1380,dur:420,ease:"cubic-bezier(.2,.9,.3,1.25)",kf:[{o:0,s:.72,y:18},{o:1,s:1,y:0}]},
   {el:"count",delay:1480,dur:780},
-  {el:"items",delay:1780,dur:360,stagger:110,ease:"cubic-bezier(.25,1.4,.5,1)",kf:[{o:0,s:.4,y:30},{o:1,s:1.12,y:-4,off:.65},{o:1,s:1,y:0}]},
+  {el:"panel",delay:1640,dur:380,ease:"cubic-bezier(.2,.8,.3,1)",kf:[{o:0,s:.96,y:8},{o:1,s:1,y:0}]},
+  {el:"items",delay:1820,dur:360,stagger:110,ease:"cubic-bezier(.25,1.4,.5,1)",kf:[{o:0,s:.4,y:30},{o:1,s:1.12,y:-4,off:.65},{o:1,s:1,y:0}]},
   {el:"actions",delay:2250,dur:420,ease:"cubic-bezier(.2,.8,.3,1)",kf:[{o:0,y:60},{o:1,y:0}]}
  ],
  defeat:[
@@ -36,7 +59,8 @@ const TIMELINE={
   {el:"view",delay:680,dur:240,ease:"linear",kf:[{X:0,Y:0},{X:0,Y:6,off:.25},{X:0,Y:-3,off:.55},{X:0,Y:0}]},
   {el:"mvp",delay:1250,dur:520,ease:"cubic-bezier(.2,.8,.3,1)",kf:[{o:0,y:14},{o:1,y:0}]},
   {el:"count",delay:1300,dur:700},
-  {el:"items",delay:1650,dur:420,stagger:120,ease:"cubic-bezier(.2,.8,.3,1)",kf:[{o:0,y:24},{o:1,y:0}]},
+  {el:"panel",delay:1540,dur:380,ease:"cubic-bezier(.2,.8,.3,1)",kf:[{o:0,s:.96,y:8},{o:1,s:1,y:0}]},
+  {el:"items",delay:1720,dur:420,stagger:120,ease:"cubic-bezier(.2,.8,.3,1)",kf:[{o:0,y:24},{o:1,y:0}]},
   {el:"actions",delay:2150,dur:460,ease:"cubic-bezier(.2,.8,.3,1)",kf:[{o:0,y:60},{o:1,y:0}]}
  ]
 };
@@ -63,8 +87,13 @@ function decorate(victory,snap){
  stopAll();const ticket=epoch;
  root.classList.add("irv-v7");
  const scene=document.createElement("div");scene.className="rv7-scene";
- const main=new Image();main.decoding="async";main.alt="";main.src=victory?ART.sceneVictory:ART.sceneDefeat;scene.appendChild(main);
- let color=null;if(!victory){color=new Image();color.decoding="async";color.alt="";color.src=ART.sceneVictory;scene.appendChild(color);}
+ const arena=arenaSource();
+ const main=new Image();main.decoding="async";main.alt="";main.src=arena;if(!victory)main.className="rv7-drained";scene.appendChild(main);
+ let color=null;if(!victory){color=new Image();color.decoding="async";color.alt="";color.src=arena;scene.appendChild(color);}
+ const tint=document.createElement("div");tint.className="rv7-tint";scene.appendChild(tint);
+ main.onerror=()=>{if(main.src.indexOf(ART.sceneFallback)<0){main.src=ART.sceneFallback;if(color)color.src=ART.sceneFallback;}};
+ root.querySelectorAll(".irv-loot[data-reward-id]").forEach(node=>{const src=rewardIcon(node),im=node.querySelector("img");if(src&&im)im.src=src;});
+ root.querySelectorAll(".irv-tip[data-nav]").forEach(node=>{const src=ART.tips[node.getAttribute("data-nav")],im=node.querySelector("img");if(src&&im)im.src=src;});
  const scrim=document.createElement("div");scrim.className="rv7-scrim";
  const title=document.createElement("div");title.className="rv7-title";
  const titleSrc=victory?ART.titleVictory:ART.titleDefeat;
@@ -81,9 +110,10 @@ function decorate(victory,snap){
  const stats=root.querySelector(".irv-result p");
  if(stats)stats.innerHTML=`⚔ <b class="rv7-dmg">${damage}</b> sát thương · ☠ <b>${kills}</b> kết liễu`;
  const targets={flash,scene:main,sceneColor:color,rays,raysImg:rays?.querySelector("img"),title,sheen:title.querySelector(".rv7-sheen i"),view,vignette,mvp:root.querySelector(".irv-result"),actions:root.querySelector(".irv-actions")};
- if(reduced()||typeof Element.prototype.animate!=="function"){[title,targets.mvp,targets.actions,...root.querySelectorAll(".irv-rewards h2,.irv-loot,.irv-tip,.irv-reward-note")].forEach(n=>{if(n)n.style.opacity="1";});if(color)color.style.opacity="0";if(flash)flash.style.opacity="0";return;}
+ if(reduced()||typeof Element.prototype.animate!=="function"){[title,targets.mvp,targets.actions,...root.querySelectorAll(".irv-rewards,.irv-tips,.irv-rewards h2,.irv-loot,.irv-tip,.irv-reward-note")].forEach(n=>{if(n)n.style.opacity="1";});if(color)color.style.opacity="0";if(flash)flash.style.opacity="0";return;}
  for(const step of TIMELINE[victory?"victory":"defeat"]){
   if(step.el==="count"){countUp(root.querySelector(".rv7-dmg"),damage,step,ticket);continue;}
+  if(step.el==="panel"){root.querySelectorAll(".irv-rewards,.irv-tips").forEach(n=>play(n,step));continue;}
   if(step.el==="items"){root.querySelectorAll(".irv-rewards h2,.irv-loot,.irv-tip,.irv-reward-note").forEach((n,i)=>play(n,step,i*(step.stagger||0)));continue;}
   play(targets[step.el],step);
  }

@@ -42,6 +42,14 @@ test('timeline paces victory and defeat entrances', () => {
   }
 });
 
+test('backdrop is the battle arena and every reward and tip gets a framed icon', () => {
+  assert.match(body, /__HV_BATTLE_MAPS\?\.source\?\.\(\)/);
+  assert.match(body, /sceneFallback:"assets\/battle\/backgrounds-v1\/[^"]+\.png"/);
+  for (const id of ['gold', 'goldStage', 'mastery', 'playerXp', 'exp', 'gems', 'shards']) assert.match(body, new RegExp(`\\b${id}:"assets/result-v7/icons/`), id);
+  for (const nav of ['campaign', 'heroes', 'summon', 'forge']) assert.match(body, new RegExp(`\\b${nav}:"assets/result-v7/icons/tip-`), nav);
+  for (const kit of ['plaque', 'card', 'btn-red', 'btn-jade']) assert.match(head, new RegExp(`assets/ui/kit/ghd/${kit}\\.webp`), kit);
+});
+
 test('v7 keeps audio and rewards logic untouched', () => {
   assert.doesNotMatch(body, /HonVietSfx|new Audio|playbackRate|AudioContext/);
   assert.match(body, /__showIntegratedResultV6/);
