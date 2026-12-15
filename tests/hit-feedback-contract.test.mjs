@@ -86,13 +86,14 @@ test('spaced hits reflow tightly after travel and mirror inward on the enemy sid
   c.updateBattleHitFloater(c.floaters[0],.6);
   c.unit.x+=20;c.unit.y-=10;
   c.addBattleHitFloater(c.unit,'BẠO KÍCH 27','red');
-  assert.equal(c.floaters[0].y,c.floaters[1].y-14);
+  // The row above a crit clears its BẠO KÍCH label.
+  assert.equal(c.floaters[0].y,c.floaters[1].y-40);
   assert.equal(c.floaters[0].x,c.floaters[1].x+3);
   const before=c.floaters.map(f=>({x:f.x,y:f.y}));
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));
   assert.deepEqual(c.floaters.map(f=>({x:f.x,y:f.y})),before,'reflow must not apply victim movement twice');
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,.1));
-  assert.ok(Math.abs(c.floaters[1].y-c.floaters[0].y-14)<1e-9);
+  assert.ok(Math.abs(c.floaters[1].y-c.floaters[0].y-40)<1e-9);
 });
 
 test('generated painter preserves status order but paints earlier damage over later damage',async()=>{
@@ -112,4 +113,12 @@ test('three-row cap is per victim and leaves healing/status feedback intact',()=
   assert.equal(c.floaters.filter(f=>f.unitId==='victim'&&f.isDamage).length,3);
   assert.equal(c.floaters.filter(f=>f.unitId==='other'&&f.isDamage).length,3);
   assert.equal(c.floaters.filter(f=>!f.isDamage).length,1);
+});
+
+test('rows clear a crit: 40 above a crit for its label, 10 more under a crit for its size',()=>{
+  const {c,tick}=feedbackContext();
+  for(const t of ['−1','BẠO KÍCH 2','−3']){c.addBattleHitFloater(c.unit,t,'yellow');tick(30);}
+  assert.deepEqual(Array.from(c.floaters,f=>f.text),['−1','BẠO KÍCH 2','−3']);
+  assert.equal(c.floaters[2].y-c.floaters[1].y,24);
+  assert.equal(c.floaters[1].y-c.floaters[0].y,40);
 });

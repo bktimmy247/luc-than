@@ -40,15 +40,18 @@ function addBattleHitFloater(unit,text,color,large=false){
     if(index>=0)floaters.splice(index,1);
   }
   const gap=isDamage?14:22;
+  // A crit is drawn larger with its BẠO KÍCH label above it: the row above a crit clears
+  // that label, and a crit sits a little higher above the row under it.
   const inward=typeof TEAM_ENEMY!=='undefined'&&unit.team===TEAM_ENEMY?-1:1;
-  let ceiling=y-gap;
+  let ceiling=y-gap,offset=0,belowCrit=isCrit;
   for(let i=rows.length-1;i>=0;i--){
     const row=rows[i],rank=rows.length-i;
-    row.y=isDamage?y-rank*gap:Math.min(row.y,ceiling);
     if(isDamage){
+      offset+=(belowCrit?40:gap)+(row.isCrit?10:0);belowCrit=row.isCrit;
+      row.y=y-offset;
       row.x=x-inward*rank*3;
       row.anchorX=x;row.anchorY=body.topY;
-    }
+    }else row.y=Math.min(row.y,ceiling);
     ceiling=row.y-gap;
   }
   const normalized=critical?'BẠO KÍCH '+critical[1]:isDamage?'−'+raw.match(/\d[\d.,]*$/)[0]:raw;
