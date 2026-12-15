@@ -40,12 +40,14 @@
     "ultimate": {
       "name": "Sa Trường Thiết Bích",
       "cost": 60,
-      "desc": "Thổ A cắm thương xuống đất, cát vàng cuộn thành vòng quanh chân rồi khuỵu gối; khiên tròn bung sáng che 3 đồng minh hàng trước (khiên 12% máu tối đa Thổ A, 2 lượt). Không gây sát thương.",
+      "desc": "Thổ A bật nhảy lên không, xoay thương gom gió rồi ném bốn đợt lao vào toàn bộ địch: đợt 1 mỗi địch một mũi (2,5% máu tối đa), đợt 2 hai mũi gồm một mũi thẳng và một bóng lao vàng vòng cao (1,5% + 1,5%), đợt 3 ném vút lên trời cho lao trút xuống như mưa (2,5%), đợt cuối phóng một ngọn trường thương khổng lồ cắm giữa đội hình địch (4%). Tất cả là sát thương chuẩn (bỏ qua giáp), tổng 12% máu tối đa mỗi địch. Mũi lao đầu tiên chạm địch thì khiên 12% máu tối đa Thổ A bung lên che 3 đồng minh hàng trước trong 2 lượt.",
       "fx": {
-        "kind": "shield",
-        "target": "ally_front",
-        "pctMaxHp": 0.12
-      }
+        "kind": "damage",
+        "target": "aoe_enemy",
+        "pctMaxHp": 0.12,
+        "damageType": "true"
+      },
+      "hits": 5
     }
   },
   "art": {
@@ -115,14 +117,17 @@
         }
       },
       "ultimate": {
-        "clip": "ultimate",
-        "release": 900,
+        "clip": "basic",
+        "release": 1300,
         "hits": [
-          1150
+          1620,
+          2120,
+          2280,
+          2780,
+          3820
         ],
-        "vfxEnd": 2400,
-        "recovery": 3133,
-        "holdLastMs": 1800,
+        "vfxEnd": 4900,
+        "recovery": 5000,
         "persistentShield": {
           "vfx": "vfx-passive",
           "scale": 1.1,
@@ -131,54 +136,257 @@
         },
         "sfx": [
           {
-            "cue": "tho-a-ultimate",
-            "at": "hit",
-            "hit": 0
-          },
-          {
-            "cue": "tho-a-ultimate-vfx",
+            "cue": "tho-a-basic",
             "at": "release",
             "lead": 0
           },
           {
+            "cue": "tho-a-basic-hit",
+            "at": "volley"
+          },
+          {
+            "cue": "tho-a-ultimate-vfx",
+            "at": "volley"
+          },
+          {
+            "cue": "tho-a-ultimate",
+            "at": "volley"
+          },
+          {
             "cue": "tho-a-ultimate-hit",
-            "at": "hit"
+            "at": "volley"
           }
         ],
-        "lunge": {
-          "dashMs": 240
+        "volley": {
+          "source": "owner 15/12/2026: 'dùng chiêu đánh thường ATK để làm thành ulti có thể ném nhiều người nhiều lượt hay nhiều lao hơn', không chèn ảnh tướng. Thân dùng clip ATK (basic) với lịch khung riêng; lao là sprite vfx-basic-javelin, mưa lao và cú cắm cuối dùng vfx-ultimate.",
+          "javelin": "vfx-basic-javelin",
+          "splash": "vfx-ultimate",
+          "from": [
+            0.33,
+            0.3
+          ],
+          "scale": 0.45,
+          "clipRight": 300,
+          "hover": {
+            "height": 2,
+            "from": 450,
+            "riseMs": 650,
+            "landMs": 550
+          },
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              130,
+              1
+            ],
+            [
+              260,
+              2
+            ],
+            [
+              390,
+              3
+            ],
+            [
+              520,
+              4
+            ],
+            [
+              650,
+              5
+            ],
+            [
+              780,
+              6
+            ],
+            [
+              910,
+              7
+            ],
+            [
+              1040,
+              8
+            ],
+            [
+              1170,
+              9
+            ],
+            [
+              1240,
+              10
+            ],
+            [
+              1420,
+              11
+            ],
+            [
+              1720,
+              12
+            ],
+            [
+              1880,
+              13
+            ],
+            [
+              2300,
+              14
+            ],
+            [
+              2460,
+              13
+            ],
+            [
+              2900,
+              9
+            ],
+            [
+              3260,
+              10
+            ],
+            [
+              3600,
+              11
+            ],
+            [
+              4250,
+              16
+            ],
+            [
+              4550,
+              17
+            ]
+          ],
+          "waves": [
+            {
+              "pattern": "fan",
+              "throw": 1300,
+              "flight": 320,
+              "stagger": 45,
+              "hit": 0,
+              "landCue": "tho-a-basic-hit"
+            },
+            {
+              "pattern": "twin",
+              "throw": 1780,
+              "flight": 340,
+              "stagger": 40,
+              "hit": 1,
+              "ghost": {
+                "delay": 40,
+                "flight": 460,
+                "arc": 0.9,
+                "hit": 2,
+                "alpha": 0.6
+              },
+              "cue": "tho-a-basic",
+              "landCue": "tho-a-basic-hit"
+            },
+            {
+              "pattern": "rain",
+              "throw": 2360,
+              "rise": 300,
+              "land": 2780,
+              "fall": 240,
+              "stagger": 70,
+              "hit": 3,
+              "decoys": 7,
+              "cue": "tho-a-ultimate-vfx",
+              "landCue": "tho-a-basic-hit"
+            },
+            {
+              "pattern": "giant",
+              "throw": 3340,
+              "flight": 480,
+              "ripple": 150,
+              "size": 2.6,
+              "arc": 1.1,
+              "hit": 4,
+              "cue": "tho-a-basic",
+              "landCue": [
+                "tho-a-ultimate",
+                "tho-a-ultimate-hit",
+                "tho-a-basic-hit"
+              ]
+            }
+          ],
+          "cropFrames": [
+            11,
+            13,
+            15,
+            16,
+            17
+          ],
+          "splashGround": [
+            20,
+            64
+          ]
         },
         "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 900, impact on hit 0 (1150)",
+          "source": "owner 15/12/2026 ulti ném lao: dim trước khi ném, rút cảnh khi gom gió, hitstop + zoom + rung + sóng đất + mảnh vỡ + cháy sém ở ngọn thương khổng lồ (hit 4)",
           "dim": {
             "color": "#120c04",
-            "alpha": 0.32,
-            "from": 300,
-            "full": 900,
-            "to": 1850,
-            "out": 400
+            "alpha": 0.4,
+            "from": 200,
+            "full": 1200,
+            "to": 4300,
+            "out": 500
           },
           "impact": {
-            "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
+            "hit": 4,
+            "flash": 0.14,
+            "flashMs": 120,
             "flashColor": "#fff1c8",
-            "shake": 6,
-            "shakeMs": 420
+            "shake": 9,
+            "shakeMs": 520
+          },
+          "slowmo": {
+            "at": 3820,
+            "ms": 40,
+            "factor": 0.35
+          },
+          "zoom": {
+            "focus": "enemies",
+            "from": 3560,
+            "full": 3820,
+            "to": 3940,
+            "out": 380,
+            "amount": 0.07
           },
           "feel": {
+            "hit": 4,
             "charge": {
               "from": 100,
-              "to": 900,
+              "to": 1300,
               "radius": 1.4,
               "strength": 0.08
             },
-            "push": {
-              "from": 0,
-              "full": 820,
-              "to": 1150,
-              "out": 260,
-              "amount": 0.05
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 150,
+              "knock": 0.22,
+              "lift": 0.08,
+              "knockMs": 150,
+              "recoverMs": 460
+            },
+            "shock": {
+              "radius": 1.7,
+              "strength": 0.07,
+              "ms": 520,
+              "squash": 0.42
+            },
+            "debris": {
+              "n": 8,
+              "size": 0.09,
+              "up": 1,
+              "spread": 1
+            },
+            "scorch": {
+              "ms": 1600,
+              "alpha": 0.38,
+              "glow": "#c8ff7a"
             }
           }
         }

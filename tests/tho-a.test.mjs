@@ -117,11 +117,33 @@ test('Thổ A shield follows real layer lifecycle without locking ally actions',
  e.beginRound(3);assert.equal(layer(),undefined);
 });
 
-test('Thổ A ultimate: deals NO damage to anyone',()=>{
+// Owner 15/12/2026: the ultimate is now the ATK javelin throw turned into four volleys on every enemy
+// (2.5%, 1.5% + 1.5%, 2.5%, 4% true damage = 12%), and the same front-row shield lands with the first javelin.
+test('Thổ A ultimate: four javelin volleys deal 12% true damage to every enemy and none to allies',()=>{
   const e=make([H('tho_a',1,0),H('ally',1,1),H('f1',2,0),H('f2',2,1),H('b1',2,3)]);
   e.act('1:tho_a','ultimate','2:f1');
-  const dmg=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:tho_a');
-  assert.equal(dmg.length,0,'ultimate never damages anyone');
+  const dmg=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:tho_a'&&!x.reflection);
+  for(const id of ['2:f1','2:f2','2:b1']){
+    const mine=dmg.filter(x=>x.targetId===id);
+    assert.equal(mine.length,5,id+': five javelin hits');
+    assert.ok(mine.every(x=>x.damageType==='true'&&x.action==='ultimate'),id+': true damage from the ultimate');
+    assert.equal(Math.round(mine.reduce((n,x)=>n+x.amount,0)),Math.round(1e6*0.12),id+': 12% of max HP in total');
+  }
+  assert.ok(!dmg.some(x=>x.targetId.startsWith('1:')),'never an ally');
+  const shields=e.events.filter(x=>x.type==='shield'&&x.sourceId==='1:tho_a');
+  assert.equal(new Set(shields.map(x=>x.targetId)).size,shields.length,'each front ally shielded once per cast');
+});
+
+test('Thổ A ultimate presentation: ATK clip, four volleys, every hit index thrown, no portrait cut-in',()=>{
+  const u=visual.actions.ultimate,v=u.volley;
+  assert.equal(u.clip,'basic','the ultimate is built from the ATK clip');
+  assert.equal(u.cinematic.cutin,undefined);
+  assert.deepEqual(v.waves.map(w=>w.pattern),['fan','twin','rain','giant']);
+  const idx=v.waves.flatMap(w=>[w.hit,w.ghost?.hit]).filter(Number.isInteger).sort();
+  assert.deepEqual(idx,[0,1,2,3,4],'every hit index has a javelin');
+  for(let i=1;i<v.frames.length;i++)assert.ok(v.frames[i][0]>v.frames[i-1][0],'frame schedule is ordered');
+  assert.ok(v.waves.every(w=>w.throw>=u.release),'nothing is thrown before release');
+  assert.ok(u.vfxEnd>=u.hits.at(-1)+600,'the giant spear splash has time to finish');
 });
 
 test('Thổ A ultimate: shield 12% of own max HP on the 3 allied front row, not the enemy',()=>{
