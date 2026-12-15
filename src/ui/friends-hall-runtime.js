@@ -48,7 +48,7 @@
         : `<button type="button" data-fr-add="${p.user}">Kết</button>`;
     return `<article class="hv-fr-card">
       <div class="hv-fr-av">${ic}</div>
-      <div><b>${p.user}</b><small>Lực chiến ${(p.power || 0).toLocaleString('vi-VN')} · rank ${p.rank || '—'}</small></div>
+      <div><b>${p.user}</b><small>Lực chiến ${(globalThis.hvShownPower?.(p.power || 0) ?? (p.power || 0)).toLocaleString('vi-VN')} · rank ${p.rank || '—'}</small></div>
       <div class="hv-fr-acts">${acts}</div>
     </article>`;
   }

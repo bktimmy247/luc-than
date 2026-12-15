@@ -131,6 +131,36 @@
             "summonMs": 400,
             "staggerMs": 60
           }
+        },
+        "cinematic": {
+          "ashfire": {
+            "count": 70,
+            "ash": 40,
+            "fuse": 260,
+            "life": 800,
+            "color": "#ff8a2a",
+            "core": "#fff1c2",
+            "deep": "#c0280c",
+            "ashColor": "#241a15",
+            "halo": 0.12
+          },
+          "feel": {
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.18,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            }
+          }
         }
       }
     },

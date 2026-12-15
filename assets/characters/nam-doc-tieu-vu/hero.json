@@ -122,7 +122,86 @@
           "vfx": "vfx-ultimate",
           "anchor": "body",
           "scale": 1.6,
-          "shake": 7
+          "shake": 7,
+          "stage": {
+            "mode": "erupt",
+            "impactFrame": 5
+          },
+          "stageVariant": {
+            "kind": "sprout",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; vòng nấm giữa trận rồi nấm mọc lác đác khắp sân địch"
+          }
+        },
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2280, impact on hit 0 (2680)",
+          "dim": {
+            "color": "#040c06",
+            "alpha": 0.4,
+            "from": 1680,
+            "full": 2280,
+            "to": 3380,
+            "out": 400
+          },
+          "zoom": {
+            "from": 2650,
+            "full": 2680,
+            "to": 2940,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 2680,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#e8ffd8",
+            "shake": 8,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 1380,
+              "to": 2280,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 1180,
+              "full": 2200,
+              "to": 2680,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.18,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#9be36a"
+            },
+            "bloom": {
+              "alpha": 0.25,
+              "scale": 1.15
+            }
+          }
         }
       }
     },

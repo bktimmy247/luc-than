@@ -347,7 +347,7 @@ function buildRosterView({ ids, heroes, player, powerFor, portraitFor,
       // Owner 2026-10-24: the grid stopped at 24 cards. Show exactly the official roster (no legacy tail, no cap).
       ids: [...new Set(['bach_dien', 'linh_dong', ...OFFICIAL_ROSTER_12_IDS])].filter(id => DATA.heroes[id] && !isRetiredHero(id)),
       heroes: DATA.heroes, player: P,
-      powerFor: heroPower, portraitFor: id => rosterPortraitSource(id, portraitSrc(id, 'card')),
+      powerFor: id => (globalThis.hvShownPower?.(heroPower(id)) ?? heroPower(id)), portraitFor: id => rosterPortraitSource(id, portraitSrc(id, 'card')),
       ...state, element: 'all' });
     const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
     const cards = view.cards.filter(card => normalize(card.name).includes(normalize(state.query)) &&

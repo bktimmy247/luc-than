@@ -122,12 +122,13 @@
     if (!next) rows.push(['crit','✧','Bạo kích'],['evasion','◇','Né tránh']);
     for (const [key, icon, label] of rows) {
       const row = vcNode('div', 'vc-attribute-row');
-      const value = Number(stats[key]) || 0;
+      const shown = v => (key === 'hp' || key === 'atk' || key === 'def') ? Number(globalThis.hvShownStat?.(v) ?? v) : v;
+      const value = shown(Number(stats[key]) || 0);
       const percent = key === 'crit' || key === 'evasion';
       row.append(vcNode('i', '', icon), vcNode('span', '', label),
         vcNode('b', '', value.toLocaleString('vi-VN') + (percent ? '%' : '')));
       if (next) {
-        const after = Number(next[key]) || 0, gain = after - value;
+        const after = shown(Number(next[key]) || 0), gain = after - value;
         row.append(vcNode('span', 'vc-stat-arrow', '→'),
           vcNode('b', 'vc-stat-after', after.toLocaleString('vi-VN')),
           vcNode('small', 'vc-stat-gain', (gain >= 0 ? '+' : '') + gain.toLocaleString('vi-VN')));
@@ -242,12 +243,12 @@
       selectedArt.src = gearAPI?.art(selectedSlot, item) || artFor(selectedSlot, item); selectedArt.alt = '';
       details.prepend(selectedArt);
       const stat = DATA.items.statName[item.slot] || '';
-      details.append(el('p', '', stat + ' +' + itemStat(item)));
+      details.append(el('p', '', stat + ' +' + (globalThis.hvShownItemStat?.(item) ?? itemStat(item))));
       if (mode === 'enhance') {
         const max = gearMaxLvl(item), cost = enhCost(item);
         const capped = item.lvl >= max;
         details.append(el('p', 'vc-next-stat', capped ? 'Đã đạt cấp tối đa' :
-          stat + ' +' + itemStat(item) + ' → +' + itemStat({...item, lvl:item.lvl + 1})));
+          stat + ' +' + (globalThis.hvShownItemStat?.(item) ?? itemStat(item)) + ' → +' + (globalThis.hvShownItemStat?.({...item, lvl:item.lvl + 1}) ?? itemStat({...item, lvl:item.lvl + 1}))));
         details.append(el('p', '', capped ? '' : 'Chi phí: ' + cost.gold + ' bạc · ' + cost.hoat + ' Hoạt lực'));
         details.append(button('Cường hoá', () => {
           if (enhanceItem(item.uid)) { panel.dataset.changed = 'true'; refreshResbar(); render(); }

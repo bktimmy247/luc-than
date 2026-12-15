@@ -1,9 +1,10 @@
 {
   "defaults": { "basic": 700, "skill": 1200, "ultimate": 1800 },
+  "lead": { "basic": { "frameMs": 70, "holdFrames": 2, "holdFrameMs": 130 } },
   "heroes": {
     "hoa-tinh-lan": { "basic": 1500, "ultimate": 2000 },
     "lang-chan": { "basic": 1500 },
-    "tho-a": { "basic": 1500 },
+    "tho-a": { "basic": 1500, "ultimate": "original" },
     "tinh-mac": { "basic": "original" },
     "bach-dien": { "basic": 900 },
     "bach-ho-sat-than": { "basic": 500, "ultimate": 2500 },

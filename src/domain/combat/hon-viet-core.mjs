@@ -22,6 +22,13 @@ const moduleShim = { exports: {} };
   const ACTION_COSTS = Object.freeze({ basic: 0, skill: 25, ultimate: 60 });
   const STANDARD_ROUND_LIMIT = 15;
 
+  // Combat stat scale: live battles run HP/ATK/DEF ×10 (owner 2026-12-15) so damage reads in thousands.
+  // Armor and flat numbers follow it so a scaled fight plays out like the unscaled one.
+  function statScale(unit) {
+    const value = Number(unit?.statScale);
+    return Number.isFinite(value) && value > 1 ? value : 1;
+  }
+
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
   }
@@ -295,12 +302,12 @@ const moduleShim = { exports: {} };
     // elementEdge đã tính cả bỏ qua kháng hệ bên trong
     const element = elementEdge(attacker, target);
     const beforeMitigation = attack * multiplier * roleEdge * combo * archetypeEdge * burstFinish * slotCombo * nemViOutgoing * ongPhoTasteEdge * tacticDamageMultiplier(attacker) * zoneDamageOutgoing(attacker) * zoneDamageIncoming(target) * element;
-    const raw = beforeMitigation * (100 / (100 + defense * 0.82));
+    const raw = beforeMitigation * (100 / (100 + defense * 0.82 / statScale(target)));
     // Owner 2026-10-25: sát thương chuẩn = phần ăn thẳng vào máu, không qua giáp/kháng.
     const trueShare = clamp((Number(attacker?.stChuan) || 0) / 100, 0, 0.8);
     const blended = raw * (1 - trueShare) + beforeMitigation * trueShare;
     const COMBAT_LETHALITY_V3148 = 1.22;
-    const amount = Math.max(12, Math.round(blended * variance * guarded * marked * critMultiplier * COMBAT_LETHALITY_V3148));
+    const amount = Math.max(12 * statScale(attacker), Math.round(blended * variance * guarded * marked * critMultiplier * COMBAT_LETHALITY_V3148));
     return { amount, missed: false, critical };
   }
 
@@ -545,7 +552,7 @@ const moduleShim = { exports: {} };
   function normalizeAdaptiveObservation(value={}){ return {healing:Math.max(0,Number(value.healing)||0),dotApplications:Math.max(0,Number(value.dotApplications)||0),focusHits:{...(value.focusHits||{})},highRageSeen:Math.max(0,Number(value.highRageSeen)||0)}; }
   function chooseAdaptiveEnemyRule(observation={}, context={}){
     const o=normalizeAdaptiveObservation(observation);
-    if(o.healing>=Math.max(420,Number(context.playerTeamMaxHp||0)*0.16)) return "antiheal";
+    if(o.healing>=Math.max(420*statScale(context),Number(context.playerTeamMaxHp||0)*0.16)) return "antiheal";
     if(o.highRageSeen>=2) return "ragehunt";
     if(o.dotApplications>=3) return "dotcleanse";
     const focus=Object.values(o.focusHits).reduce((m,v)=>Math.max(m,Number(v)||0),0);
@@ -850,13 +857,13 @@ const moduleShim = { exports: {} };
     const next = [];
     for (const status of unit.statuses || []) {
       if (status.type === "regen" && unit.hp > 0) {
-        const amount = Math.min(unit.maxHp - unit.hp, status.power || 45);
+        const amount = Math.min(unit.maxHp - unit.hp, status.power || 45 * statScale(unit));
         unit.hp += amount;
         if (amount > 0) events.push({ type: "heal", amount, status: status.type });
       }
       if (["burn", "bleed", "poison"].includes(status.type) && unit.hp > 0) {
         const defaults = { burn: 35, bleed: 28, poison: 24 };
-        const amount = Math.min(unit.hp, status.power || defaults[status.type]);
+        const amount = Math.min(unit.hp, status.power || defaults[status.type] * statScale(unit));
         unit.hp -= amount;
         events.push({ type: "damage", amount, status: status.type });
       }
@@ -1332,6 +1339,7 @@ const moduleShim = { exports: {} };
     comboMultiplier,
     calculateDamage,
     calculateDamageDetailed,
+    statScale,
     calculateHeal,
     canUseAction,
     BATTLE_ORDERS,

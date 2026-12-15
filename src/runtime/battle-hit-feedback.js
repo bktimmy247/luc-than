@@ -23,37 +23,143 @@ function battleFeedbackBody(unit,time=performance.now()){
   const dx=position?position.x-unit.x:0,dy=position?position.y-unit.y:0;
   return {...body,centerX:body.centerX+dx,topY:body.topY+dy,footY:body.footY+dy,visible};
 }
-function addBattleHitFloater(unit,text,color,large=false){
+function addBattleHitFloater(unit,text,color,large=false,part=false){
   if(!unit)return;
   const raw=String(text??'');
   const critical=raw.match(/^(?:BẠO KÍCH|BAO KICH|CRIT)\s*([−-]?\d[\d.,]*)$/i);
+  // A crit bursts into a quick run of 3 to 5 crit lines that add up to exactly the damage it
+  // dealt (3 in a mass crit, more for bigger hits); each part pops on its own, the last biggest.
+  if(critical&&!part){
+    battleCritImpact(unit);
+    const parts=battleCritBurstParts(Number(critical[1].replace(/[^\d]/g,'')),battleFeedbackMassCrit(unit));
+    if(parts.length>1){for(const n of parts)addBattleHitFloater(unit,'BẠO KÍCH −'+n,color,large,true);return;}
+  }
   const damage=critical||raw.match(/^(?:[−-]\s*\d[\d.,]*|(?:PHẢN|VIỆN KÍCH|BIẾN CỐ|⚗)\s*[−-]?\s*\d[\d.,]*)$/i);
   const isDamage=Boolean(damage),isCrit=Boolean(critical),now=performance.now();
-  const body=battleFeedbackBody(unit),x=body.centerX,y=body.topY-20;
+  const inward=typeof TEAM_ENEMY!=='undefined'&&unit.team===TEAM_ENEMY?-1:1;
+  // On a portrait phone the front and back columns stand only ~90px apart, so a front-row
+  // number slides toward the middle of the field and its stack keeps off the one behind it.
+  const lane=isDamage&&Number.isInteger(unit.slot)&&unit.slot<3&&battleFeedbackCompact()?inward*48:0;
+  const body=battleFeedbackBody(unit),x=body.centerX+lane,y=body.topY-20;
   // Compact overlapping staircase: newest at the head, earlier hits above/outward.
   // Reflow on contact, including rows that have already risen, so slow hits do not
   // leave holes. Preserve each row's lifetime and value; never aggregate damage.
   const rows=floaters.filter(f=>f.unitId===unit.id&&f.isDamage===isDamage&&f.life>0);
-  // The visible queue is capped, not the combat/event history.
-  if(isDamage)while(rows.length>2){
+  // Crits landing within 450ms of the previous crit on the same unit form a chain:
+  // each one pops a little larger, and every row already up bounces as it lands.
+  const lastCrit=isCrit?rows.filter(f=>f.isCrit).at(-1):null;
+  const chain=lastCrit&&now-lastCrit.createdAt<=450?(lastCrit.chain||1)+1:1;
+  // Crits on one target that land together pop one after another, 55ms apart (held at most
+  // 220ms, four lines), so a burst reads as a run of lines; any hit behind a held line waits its turn too.
+  // A held line is not drawn and does not age; the stack makes room for it only when it shows.
+  const last=isDamage?rows.at(-1):null;
+  const showAt=last&&(isCrit||last.held)?Math.min(now+220,Math.max(now,last.createdAt+55)):now;
+  // The visible queue is capped, not the combat/event history: 3 lines, 4 in a crit chain.
+  // In a mass crit (two or more other targets just took crits, as in an AoE ult) a chain keeps
+  // 3 lines, so each target's stack stays clear of the target standing above it.
+  const crowd=isCrit&&battleFeedbackMassCrit(unit);
+  if(isDamage)while(rows.length>(isCrit&&chain>1&&!crowd?4:2)){
     const retired=rows.shift(),index=floaters.indexOf(retired);
     if(index>=0)floaters.splice(index,1);
   }
-  const gap=isDamage?14:22;
-  const inward=typeof TEAM_ENEMY!=='undefined'&&unit.team===TEAM_ENEMY?-1:1;
-  let ceiling=y-gap;
+  const normalized=critical?'BẠO KÍCH '+critical[1]:isDamage?'−'+raw.match(/\d[\d.,]*$/)[0]:raw;
+  const floater={unitId:unit.id,createdAt:isDamage?showAt:now,x,y,text:normalized,color,large,isDamage,isCrit,chain,
+    life:isDamage?1.05:1,drift:0,anchorX:body.centerX,anchorY:body.topY,followVictim:true,inward};
+  if(!isDamage){
+    let ceiling=y-22;
+    for(let i=rows.length-1;i>=0;i--){rows[i].y=Math.min(rows[i].y,ceiling);ceiling=rows[i].y-22;}
+  }
+  if(isDamage&&showAt>now)floater.held=true;
+  floaters.push(floater);
+  if(isDamage&&!floater.held)stackBattleHitRows(floater);
+}
+// CRIT_FEEL_V1 (owner 15/12/2026 "cải thiện tối đa vfx sfx"): a crit lands with weight. The frame holds for a beat
+// (hit-stop: the render clock stands still, the camera shake keeps going), the screen flashes white and a short
+// crack plays: the accent of Hồng Thương's impact, a recorded sound already in the game, never synthesized.
+// Crits landing together (an ultimate on a full team) share one hold, one flash and one crack.
+var BATTLE_CRIT_FEEL={holdMs:75,flash:.2,cooldownMs:160,cue:'hong-thuong-impact',gain:1,before:60,after:220};
+var battleCritFeelAt=-1e9,battleHitStopUntil=0,battleHitStopFrozenAt=0;
+function battleCritImpact(unit,now=performance.now()){
+  const F=BATTLE_CRIT_FEEL;
+  if(now-battleCritFeelAt<F.cooldownMs)return false;
+  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
+  battleCritFeelAt=now;
+  const reduced=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
+  if(!reduced){
+    battleHitStopUntil=now+F.holdMs;
+    if(typeof cameraFlash!=='undefined'){
+      if(cameraFlash<F.flash)cameraFlashColor='255,255,255';
+      cameraFlash=Math.max(cameraFlash,F.flash);
+    }
+  }
+  if(typeof state!=='undefined'&&state.sound)void window.HonVietSfx?.play(F.cue,{group:'combat',priority:.6,maxDelayMs:120,
+    gain:F.gain,accent:{before:F.before,after:F.after},sampleCue:'dominant',cue:'crit-crack'});
+  return true;
+}
+// The render clock during a hit-stop: it stands at the moment the stop began, then jumps back to real time.
+function battleHitStopTime(time){
+  if(time<battleHitStopUntil){if(!battleHitStopFrozenAt)battleHitStopFrozenAt=time;return battleHitStopFrozenAt;}
+  battleHitStopFrozenAt=0;return time;
+}
+function battleFeedbackMassCrit(unit){
+  const now=performance.now();
+  return new Set(floaters.filter(f=>f.isCrit&&f.unitId!==unit.id&&now-f.createdAt<=400).map(f=>f.unitId)).size>=2;
+}
+// Split a crit's damage into rising parts that sum to it exactly. The split is fixed by the
+// amount, so the same hit always bursts the same way; tiny hits stay one line.
+function battleCritBurstParts(total,mass){
+  if(!(total>=30))return [total];
+  const count=mass?3:Math.max(3,Math.min(5,String(total).length));
+  const weights=[];
+  for(let i=0;i<count;i++){const jitter=(Math.imul(total*(i+7)|0,2654435761)>>>0)%1000/1000;weights.push(1+i*.35+jitter*.3);}
+  const sum=weights.reduce((a,b)=>a+b,0),parts=[];
+  let left=total;
+  for(let i=0;i<count-1;i++){const n=Math.max(1,Math.floor(total*weights[i]/sum));parts.push(n);left-=n;}
+  parts.push(left);
+  return parts;
+}
+// Height of a damage row's ink above its baseline: a crit's digits, plus its BẠO KÍCH label
+// unless a newer crit in the chain has taken the label over.
+function battleHitRowClearance(row){
+  if(!row.isCrit)return 13;
+  const px=31*(1+.08*(Math.min(4,row.chain||1)-1));
+  return row.labelHidden?px*.74:px*.62+14;
+}
+// Restack one target's shown damage rows under the line that just appeared: newest at the
+// head, earlier hits above/outward. Rows that have already risen are pulled back in so slow
+// hits leave no holes, and each row glides to its new place instead of jumping.
+// Preserve each row's lifetime and value; never aggregate damage.
+function stackBattleHitRows(newest){
+  const rows=floaters.filter(f=>f!==newest&&f.unitId===newest.unitId&&f.isDamage&&f.life>0&&!f.held);
+  const now=performance.now(),still=typeof REDUCED_MOTION!=='undefined'&&Boolean(REDUCED_MOTION);
+  const top=battleFeedbackViewTop(),inward=newest.inward||1;
+  for(const row of rows){
+    row.bumpAt=now;
+    // In a crit chain only the newest line keeps its BẠO KÍCH label, so the run packs tight.
+    if(newest.isCrit&&(newest.chain||1)>1&&row.isCrit)row.labelHidden=true;
+  }
+  let offset=0,below=newest;
   for(let i=rows.length-1;i>=0;i--){
     const row=rows[i],rank=rows.length-i;
-    row.y=isDamage?y-rank*gap:Math.min(row.y,ceiling);
-    if(isDamage){
-      row.x=x-inward*rank*3;
-      row.anchorX=x;row.anchorY=body.topY;
-    }
-    ceiling=row.y-gap;
+    offset+=Math.round(battleHitRowClearance(below))+(row.isCrit?9:1);below=row;
+    const shown=row.y+(row.pushY||0);
+    row.y=newest.y-offset;
+    row.pushY=still?0:shown-row.y;
+    // A row pushed up to the top of the screen fades out there instead of being cut off.
+    if(row.y<top+(row.isCrit?36:16))row.life=Math.min(row.life,.22);
+    row.x=newest.x-inward*rank*3;
+    row.anchorX=newest.anchorX;row.anchorY=newest.anchorY;
   }
-  const normalized=critical?'BẠO KÍCH '+critical[1]:isDamage?'−'+raw.match(/\d[\d.,]*$/)[0]:raw;
-  floaters.push({unitId:unit.id,createdAt:now,x,y,text:normalized,color,large,isDamage,isCrit,
-    life:isDamage?1.05:1,drift:0,anchorX:x,anchorY:body.topY,followVictim:true});
+}
+function battleFeedbackCompact(){
+  if(typeof battleUsesCompactFormation!=='function'||typeof battleViewportSize!=='function')return false;
+  const size=battleViewportSize();
+  return battleUsesCompactFormation(size.width,size.height);
+}
+function battleFeedbackViewTop(){
+  if(typeof battleWorldCropForViewport!=='function'||typeof battleViewportSize!=='function')return -Infinity;
+  const size=battleViewportSize(),top=Number(battleWorldCropForViewport(size.width,size.height)?.top);
+  return Number.isFinite(top)?top:-Infinity;
 }
 function updateBattleHitFloater(floater,delta){
   const target=getUnit(floater.unitId);
@@ -62,6 +168,14 @@ function updateBattleHitFloater(floater,delta){
     floater.x+=body.centerX-floater.anchorX;
     floater.y+=body.topY-floater.anchorY;
     floater.anchorX=body.centerX;floater.anchorY=body.topY;
+  }
+  if(floater.held){
+    if(floater.createdAt>performance.now())return;
+    floater.held=false;stackBattleHitRows(floater);
+  }
+  if(floater.pushY){
+    floater.pushY*=Math.exp(-delta*45);
+    if(Math.abs(floater.pushY)<.3)floater.pushY=0;
   }
   floater.life-=delta*(floater.isDamage?.78:.82);
   floater.y-=delta*(floater.isDamage?27:42);

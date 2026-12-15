@@ -5,21 +5,23 @@
 //   * the in-battle reward cards (RESULT_REWARD_ART_ICONS in battle.html)
 //   * the campaign reward chips (src/ui/campaign-scene.js sceneRewards)
 //
-// All ids resolve inside the same painterly "result-icons-art" family, except
-// gems, which has no member in that family; it points at the game's canonical
-// resource gem instead of the shop glyph (that one has baked "300" text on it).
+// Owner 15/12/2026 ("Đồng bộ luôn"): every id resolves to the gold-framed
+// item-icon family in assets/result-v7/icons/ (the frame of the bag's Tinh Thông
+// and Sách EXP icons), baked by scripts/result-v7/bake_icons.py. Gems keep the
+// game's resource gem art inside the frame, never the shop glyph with baked text.
 //
 // tests/result-reward-icons.test.mjs fails if any surface drifts from this map.
 
-export const REWARD_ICON_BASE = 'assets/result-icons-art/';
+export const REWARD_ICON_BASE = 'assets/result-v7/icons/';
 
 export const REWARD_ICONS = Object.freeze({
-  gold: REWARD_ICON_BASE + 'gold-imagen.png',
-  mastery: REWARD_ICON_BASE + 'mastery-imagen.png',
-  playerXp: REWARD_ICON_BASE + 'scroll-imagen.png',
-  exp: REWARD_ICON_BASE + 'scroll-imagen.png',
-  shards: REWARD_ICON_BASE + 'hero-shard-imagen.png',
-  gems: 'assets/ui/menu-v3233/icons/resource-gem-imagen.png',
+  gold: REWARD_ICON_BASE + 'icon-vang-e67534a1.webp',
+  mastery: REWARD_ICON_BASE + 'icon-tinh-thong-d0d9461b.webp',
+  playerXp: REWARD_ICON_BASE + 'icon-sach-exp-eae50b19.webp',
+  exp: REWARD_ICON_BASE + 'icon-sach-exp-eae50b19.webp',
+  shards: REWARD_ICON_BASE + 'icon-manh-806cb26a.webp',
+  gems: REWARD_ICON_BASE + 'icon-ngoc-514e7ec5.webp',
+  stamina: REWARD_ICON_BASE + 'icon-hoat-luc-91290edb.webp',
 });
 
 // Unknown ids must not borrow another reward's art (the old fallback showed a
