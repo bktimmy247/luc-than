@@ -134,3 +134,41 @@ test('crits within 450ms chain up, a slow crit restarts the chain, and landing b
   tick(600);c.addBattleHitFloater(c.unit,'BẠO KÍCH 4','red');
   assert.equal(c.floaters.at(-1).chain,1);
 });
+
+test('mass crit: a target that crits alongside two others keeps one older row',()=>{
+  const {c,tick}=feedbackContext();
+  const units=[c.unit,{id:'b',x:500,y:400,hp:100},{id:'d',x:700,y:400,hp:100}];
+  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3']){for(const u of units){c.addBattleHitFloater(u,t,'red');tick(30);}}
+  // The first target of each wave already sees the other two crit, so every target keeps 2 rows.
+  for(const u of units)assert.equal(c.floaters.filter(f=>f.unitId===u.id).length,2,u.id);
+  // A lone target keeps its usual three rows.
+  const solo=feedbackContext();
+  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3'])solo.c.addBattleHitFloater(solo.c.unit,t,'red');
+  assert.equal(solo.c.floaters.length,3);
+});
+
+test('portrait phone: front-row numbers slide toward the middle, back row and desktop stay put',()=>{
+  const {c}=feedbackContext();
+  c.battleViewportSize=()=>({width:390,height:844});
+  c.TEAM_ENEMY='enemy';
+  let compact=true;c.battleUsesCompactFormation=()=>compact;
+  const front={id:'f',slot:1,team:'enemy',x:870,y:520,hp:100},back={id:'k',slot:4,team:'enemy',x:960,y:520,hp:100};
+  c.getUnit=id=>[front,back].find(u=>u.id===id)||null;
+  c.addBattleHitFloater(front,'BẠO KÍCH 10','red');c.addBattleHitFloater(back,'BẠO KÍCH 11','red');
+  assert.equal(c.floaters[0].x,834);assert.equal(c.floaters[0].anchorX,870);
+  assert.equal(c.floaters[1].x,960);
+  c.updateBattleHitFloater(c.floaters[0],0);assert.equal(c.floaters[0].x,834,'following the victim keeps the lane');
+  compact=false;c.addBattleHitFloater({...front,id:'g'},'−5','yellow');
+  assert.equal(c.floaters.at(-1).x,870);
+});
+
+test('rows pushed to the top of the screen fade there instead of being cut off',()=>{
+  const {c}=feedbackContext();
+  c.battleViewportSize=()=>({width:1600,height:870});c.battleWorldCropForViewport=()=>({top:0});
+  c.unit.y=300;
+  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3'])c.addBattleHitFloater(c.unit,t,'red');
+  const [oldest,middle,newest]=c.floaters;
+  assert.ok(oldest.y<36&&oldest.life<=.22,'oldest row near the top fades fast');
+  assert.ok(middle.y>=36&&middle.life>1,'rows with room keep their life');
+  assert.equal(newest.life,1.05);
+});
