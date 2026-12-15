@@ -10,3 +10,12 @@ Baked by scripts in this folder (Pillow + numpy), from repo art only:
 - `assets/result-v7/icons/*.webp` (`bake_icons.py`): reward and tip icons in the bag's item-icon family. The gold frame is cut from `assets/result-victory-v6/tinh-thong.png`; contents come from `assets/items/materials/gold.png`, `assets/ui/menu-v3233/icons/resource-gem-imagen.png`, `assets/result-icons-art/hero-shard-imagen.png` and `assets/result-defeat-v4/*.png`. Tinh Thông and Sách EXP are the bag's own icons resized.
 
 Rays: `assets/vfx/bach-nhan-dong-nhan/vfx-bd-light-372dfa82.webp`. No AI generation, no new sound.
+
+## Shared reward icons (owner 15/12/2026, "Đồng bộ luôn")
+
+`scripts/result-reward-icons.mjs` now points every reward id at the framed family in
+`assets/result-v7/icons/`. The in-battle reward cards (`RESULT_REWARD_ART_ICONS` in battle.html)
+and the campaign AFK chest chips and flying loot (`sceneRewards` in campaign-scene.js and the
+afk-chest fragment) use the same files. `icon-hoat-luc` is new: the game's resource energy art
+in the same gold frame, baked by `bake_icons.py`. Item cells that already draw their own rarity
+frame (mail, jobs, shops, the bag) keep their unframed item art.

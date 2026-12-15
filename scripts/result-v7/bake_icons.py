@@ -62,6 +62,7 @@ res = {
  'gold': make('icon-vang', ((255, 214, 120), (196, 104, 22), (88, 34, 6)), 'assets/items/materials/gold.png', .78, 6, (255, 236, 160)),
  'goldStage': make('icon-vang-ai', ((236, 96, 70), (150, 28, 20), (62, 8, 6)), 'assets/items/materials/gold.png', .78, 6, (255, 200, 120)),
  'gems': make('icon-ngoc', ((150, 228, 255), (32, 110, 190), (10, 32, 78)), 'assets/ui/menu-v3233/icons/resource-gem-imagen.png', .74, 2, (200, 250, 255)),
+ 'stamina': make('icon-hoat-luc', ((255, 170, 110), (176, 52, 30), (66, 12, 8)), 'assets/ui/menu-v3233/icons/resource-energy-imagen.png', .8, 2, (255, 214, 140)),
  'shards': make('icon-manh', ((214, 150, 255), (104, 40, 170), (36, 10, 70)), 'assets/result-icons-art/hero-shard-imagen.png', .8, 10, None, (46, 88, 146, 188)),
 }
 json.dump(res, open(os.path.join(OUT, 'icons.json'), 'w'), indent=1); print(res)
