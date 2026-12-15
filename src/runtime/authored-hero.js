@@ -97,6 +97,7 @@ function warmAuthoredBattle(){
  for(const d of defs){const so=d.battle?.actions?.ultimate?.solar;if(so)authoredSolarNoiseData(d,so.noise||'vfx-solar-noise');}
  // ultimate backdrop atlases (cinematic.backdrop.art): decode at battle start, not on the cast
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
+ for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
@@ -1388,6 +1389,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
+  if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,true);
   // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
   if(cin.cutin&&cin.cutin.layer==='behind'&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){
    ctx.save();ctx.setTransform(1,0,0,1,0,0);
@@ -1564,6 +1566,79 @@ function drawAuthoredBackdrop(ctx,info,bd,age){
  const k={ctx,def:info.def,W,H,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
  ctx.save();try{theme(k);}finally{ctx.restore();}
+}
+// ---- ultimate spectacle (opt-in: hero.json battle.actions.ultimate.cinematic.spectacle) --------------------------
+// Owner 15/12/2026 (second reference video, then "làm 2,3,4"; after the before/after videos the owner kept only
+// Bạch Hổ Sát Thần's spirit tigers and dropped the crescent blade, the fire qilin and the mirror gate).
+// Like the backdrops, every pixel is painted offline (scripts/hero/build-ult-spectacles.py) into the hero's VFX
+// pack as vfx-sp-main / vfx-sp-spark / vfx-sp-ground; here the baked cells are only moved, scaled and faded.
+//  kind  herd      spectral beasts (vfx-sp-main flipbook) charge through every enemy row, staggered around the hit
+//  count (herd) how many beasts, default 5; lead (herd) ms the first beast sets off before the hit, default 420
+//  alpha overall opacity, default 1; art: the three clip keys
+// Two passes: the ground light runs under the units (drawAuthoredCinematic), the set piece over them
+// (drawAuthoredHeroVfx), so the hero's own animation and the per-target VFX stay visible. Purely visual: hits,
+// release, damage and sfx are untouched. Everything is placed and clamped so nothing leaves the frame: paths end
+// short of the edge and sparks fade out before it. No ctx.filter, no shadowBlur, no per-pixel work. Reduced motion
+// and skipping draw nothing; nothing is drawn until the art is decoded.
+const AUTHORED_SPECTACLE_ART=['vfx-sp-main','vfx-sp-spark','vfx-sp-ground'];
+function authoredSpectacleKit(ctx,info,sp,age){
+ if(!sp||!info.def||!info.spec)return null;
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return null;
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return null;
+ for(const key of AUTHORED_SPECTACLE_ART)if(!authoredBackdropImg(info.def,key))return null;
+ const h0=info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||0;
+ if(age<hit-(Number(sp.lead)>420?Number(sp.lead):420)-500||age>hit+1400)return null;
+ const W=WORLD.width,H=WORLD.height,foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
+ const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
+ const body=foes.length&&typeof authoredBodyHeight==='function'?authoredBodyHeight(foes[0]):230;
+ const ys=foes.length?foes.map(u=>u.y):[fy],xs=foes.length?foes.map(u=>u.x):[fx];
+ const lanes=[];for(const y of [...ys].sort((a,b)=>a-b))if(!lanes.length||y-lanes[lanes.length-1]>40)lanes.push(y);
+ if(lanes.length<2){lanes.length=0;for(const o of [-150,0,150])lanes.push(Math.min(H-40,Math.max(body+40,fy+o)));}
+ return {ctx,def:info.def,sp,age,hit,W,H,fx,fy,body,lanes,minX:Math.min(...xs),maxX:Math.max(...xs),minY:Math.min(...ys),maxY:Math.max(...ys),
+  a:Math.min(1,sp.alpha==null?1:Number(sp.alpha))};
+}
+// 1 well inside the frame, 0 once a sprite of half-size r would touch the edge
+function authoredSpectacleEdge(k,x,y,r){return authoredBackdropSm((Math.min(x,k.W-x,y,k.H-y)-r-8)/60);}
+// a cell of vfx-sp-spark, faded out near the frame edge
+function authoredSpectacleSpark(k,i,x,y,s,rot,alpha){
+ const e=authoredSpectacleEdge(k,x,y,s*.75);if(e<=0)return;authoredBackdropSprite(k,'vfx-sp-spark',i%4,x,y,s,s,rot,alpha*e,'lighter');
+}
+function authoredSpectacleHerd(k,under){
+ const c=k.def.clips['vfx-sp-main'],n=Math.max(1,Math.min(8,Number(k.sp.count)||5)),D=560,lo=k.lanes[0],hi=k.lanes[k.lanes.length-1];
+ const order=[];for(let i=0;i<n;i++)order.push(i);
+ order.sort((a,b)=>k.lanes[a%k.lanes.length]-k.lanes[b%k.lanes.length]);   // back rows first
+ for(const i of order){
+  const tb=k.hit-(k.sp.lead==null?420:Number(k.sp.lead))+i*85,t=k.age-tb;if(t<0||t>D)continue;
+  const lane=k.lanes[i%k.lanes.length]+(authoredBackdropRand(i,5.3)-.5)*36,depth=hi>lo?(lane-lo)/(hi-lo):.5;
+  const dh=k.body*(1.3+.3*depth),dw=dh*c.cellW/c.cellH,foot=(Number(c.foot)||c.cellH*.78)/c.cellH;
+  const x0=12,x1=Math.min(k.W-12-dw,k.maxX+260-dw),u=t/D,e=1-(1-u)*(1-u)*.5-(1-u)*.5,x=x0+(x1-x0)*e,y=Math.min(k.H-12-dh,lane-dh*foot);
+  const al=Math.min(1,u/.12)*(u>.7?Math.max(0,1-(u-.7)/.3):1)*k.a;if(al<=0)continue;
+  if(under){
+   authoredBackdropCell(k,'vfx-sp-ground',0,x+dw*.25,lane-dh*.16,dw*.7,dh*.32,.5*al,'lighter');
+   const tl=Math.max(12,x0+dw*.4),tr=Math.min(k.W-12,x+dw*.8);
+   if(tr>tl+20)authoredBackdropCell(k,'vfx-sp-ground',1,tl,lane-dh*.09,tr-tl,dh*.18,.6*al,'lighter');
+   continue;
+  }
+  authoredBackdropCell(k,'vfx-sp-main',Math.floor(t/70)%Math.max(1,c.frames),x,y,dw,dh,al,'lighter');
+  for(let j=0;j<5;j++){
+   const r1=authoredBackdropRand(i*7+j,2.9),r2=authoredBackdropRand(i*7+j,8.1),sx=x+dw*(.35+r1*.3)-u*r2*60,sy=y+dh*(.3+r2*.45)-u*40*r1;
+   authoredSpectacleSpark(k,j+i,sx,sy,18+r2*22,0,al*.8);
+  }
+ }
+}
+const AUTHORED_SPECTACLES={herd:authoredSpectacleHerd};
+function drawAuthoredSpectacle(ctx,info,sp,age,under){
+ const draw=AUTHORED_SPECTACLES[sp&&sp.kind];if(!draw)return;
+ const k=authoredSpectacleKit(ctx,info,sp,age);if(!k)return;
+ ctx.save();try{draw(k,under);}finally{ctx.restore();}
+}
+// the over-units pass, called at the end of drawAuthoredHeroVfx
+function drawAuthoredSpectacles(ctx,time){
+ if(typeof authoredActions==='undefined'||!authoredActions)return;
+ for(const info of authoredActions){
+  const sp=info.spec?.cinematic?.spectacle;if(!sp||!info.start||info.battleId!==state.battleId)continue;
+  drawAuthoredSpectacle(ctx,info,sp,info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,false);
+ }
 }
 // ---- full-screen ultimate overlay (opt-in: hero.json battle.actions.<kind>.cinematic.{cutin,storm,impact,slowmo}) ----
 // Owner 12/12/2026 ("vfx toàn màn hình đẹp đẹp kiểu game đánh theo lượt", mẫu Lăng Tiêu): one reusable layer, every
@@ -2376,6 +2451,7 @@ function drawAuthoredHeroVfx(ctx,time){
    for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+(Number(spec.impact.startFrame)||0)*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scale||1));}
   }
  }
+ if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }
 // QA probe (read-only): which authored action is in flight and at which step.
@@ -2408,7 +2484,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[])].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[])].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
