@@ -16866,9 +16866,75 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     else drawBackground(context,time);
   }
   window.addEventListener("pagehide",()=>{if(__hvBattleBgCanvas){__hvBattleBgCanvas.width=0;__hvBattleBgCanvas.height=0;}__hvBattleBgCanvas=null;__hvBattleBgContext=null;},{once:true});
+  // FPS_PROBE_V1 (owner 15/12/2026, "Đo FPS luc-than"): opt-in frame meter for measuring on a real phone.
+  // Off unless the battle URL, the parent page URL or localStorage carries fps=1 (?fps=0 turns it off again).
+  // When off, render() pays one null check per section. When on, a small panel in the top-left corner shows:
+  // painted frames per second, the gap between painted frames (p50/p95/worst), how long render() itself runs
+  // (JS that issues the drawing) split into update/background/heroes/VFX/HUD, and the heaviest ultimate so far.
+  // gap minus render = time the phone spent elsewhere (GPU raster, combat logic, DOM, GC). iPhone paints at most
+  // 30 fps by design (__HV_BATTLE_LOW_MEMORY), so 30 is the ceiling there.
+  const __hvFps=(()=>{
+    let on=false;
+    try{
+      const read=s=>new URLSearchParams(s||'').get('fps');
+      let v=read(location.search);
+      if(v==null){try{v=read(parent!==window?parent.location.search:'');}catch(_){}}
+      if(v==='1'){try{localStorage.setItem('hv_fps','1');}catch(_){}on=true;}
+      else if(v==='0'){try{localStorage.removeItem('hv_fps');}catch(_){}}
+      else{try{on=localStorage.getItem('hv_fps')==='1';}catch(_){}}
+    }catch(_){}
+    if(!on)return null;
+    const N=150,gap=new Float32Array(N),js=new Float32Array(N),part=[new Float32Array(N),new Float32Array(N),new Float32Array(N),new Float32Array(N),new Float32Array(N)];
+    const NAMES=['cập nhật','nền','tướng','VFX','HUD'];
+    let i=0,n=0,last=0,t0=0,tl=0,box=null,shownAt=0;const paints=[];const ult=new Map();let worst=null;
+    const pct=(a,c,p)=>{const s=Array.from(a.subarray(0,c)).sort((x,y)=>x-y);return s.length?s[Math.min(s.length-1,Math.floor(p*(s.length-1)))]:0;};
+    const f1=v=>v<10?v.toFixed(1):Math.round(v).toString();
+    function show(now){
+      if(!box){box=document.createElement('div');box.id='hvFpsProbe';
+        box.style.cssText='position:fixed;left:4px;top:4px;z-index:2147483647;pointer-events:none;font:600 10px/1.35 ui-monospace,Menlo,monospace;color:#e8ffe0;background:rgba(0,0,0,.66);padding:4px 6px;border-radius:5px;white-space:pre;max-width:62vw';
+        document.body.appendChild(box);}
+      const c=Math.min(n,N);while(paints.length&&paints[0]<now-1000)paints.shift();
+      const avg=k=>{let s=0;for(let q=0;q<c;q++)s+=part[k][q];return c?s/c:0;};
+      const slow=Array.from(gap.subarray(0,c)).filter(v=>v>50).length;
+      let line5='ulti nặng nhất: —';
+      if(worst)line5=`ulti nặng nhất: ${worst.slug} khung p95 ${f1(worst.p95)} ms, render p95 ${f1(worst.js95)} ms`;
+      box.textContent=`FPS ${paints.length}${__HV_BATTLE_LOW_MEMORY?' (trần 30)':''}  giật>50ms: ${slow}/${c}\n`+
+        `khung p50 ${f1(pct(gap,c,.5))} p95 ${f1(pct(gap,c,.95))} max ${f1(pct(gap,c,1))} ms\n`+
+        `render p50 ${f1(pct(js,c,.5))} p95 ${f1(pct(js,c,.95))} ms\n`+
+        NAMES.map((nm,k)=>`${nm} ${f1(avg(k))}`).join(' · ')+'\n'+line5;
+      shownAt=now;
+    }
+    function rollUlt(slug,g,j){
+      let u=ult.get(slug);if(!u){u={slug,g:[],j:[]};ult.set(slug,u);}
+      u.g.push(g);u.j.push(j);if(u.g.length>600){u.g.shift();u.j.shift();}
+      if(u.g.length>=10&&u.g.length%10===0){
+        const p=(a,q)=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(q*(s.length-1))];};
+        u.p95=p(u.g,.95);u.js95=p(u.j,.95);
+        worst=[...ult.values()].filter(x=>x.p95!=null).sort((a,b)=>b.p95-a.p95)[0];
+      }
+    }
+    const api={
+      begin(){t0=tl=performance.now();},
+      lap(k){const t=performance.now();part[k][i]=t-tl;tl=t;},
+      end(){
+        const t=performance.now();js[i]=t-t0;gap[i]=last?t0-last:0;
+        const g=gap[i];last=t0;paints.push(t0);
+        try{if(typeof authoredActions!=='undefined')for(const a of authoredActions)if(a&&a.kind==='ultimate'&&a.def&&g>0)rollUlt(a.def.slug,g,js[i]);}catch(_){}
+        i=(i+1)%N;n++;if(t-shownAt>500)show(t);
+      },
+      report(){
+        const c=Math.min(n,N);
+        return {frames:n,fps1s:paints.length,gapP50:pct(gap,c,.5),gapP95:pct(gap,c,.95),gapMax:pct(gap,c,1),renderP50:pct(js,c,.5),renderP95:pct(js,c,.95),
+          ultimates:[...ult.values()].map(u=>({slug:u.slug,frames:u.g.length,gapP95:u.p95,renderP95:u.js95})).sort((a,b)=>(b.gapP95||0)-(a.gapP95||0))};
+      }
+    };
+    window.__HV_FPS_REPORT=api.report;
+    return api;
+  })();
   function render(time) {
     if(__hvIsSkipping()){requestAnimationFrame(render);return;}
     if(__HV_BATTLE_LOW_MEMORY&&time-__hvBattlePaintAt<1000/30){requestAnimationFrame(render);return;}
+    if(__hvFps)__hvFps.begin();
     __hvBattlePaintAt=time;
     // CRIT_FEEL_V1: during a crit's hit-stop the frame holds (see battleHitStopTime in the hit feedback owner).
     time=battleHitStopTime(time);
@@ -16876,6 +16942,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     const delta = Math.min(0.05, Math.max(0, (time - lastFrame) / 1000));
     lastFrame = time;
     updateEffects(delta);
+    if(__hvFps)__hvFps.lap(0);
     if (document.body.classList.contains('reference-simple')) {
       cameraFlash = 0; cameraShake = 0; cameraZoom = 0;
     }
@@ -16906,6 +16973,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     ctx.imageSmoothingQuality = "high";
     // Background and actors are painted in the same animation frame.
     __hvDrawBattleBackground(ctx,time);
+    if(__hvFps)__hvFps.lap(1);
     if(!__HV_BATTLE_LOW_MEMORY||time-__hvZoneHudAt>=250){__hvZoneHudAt=time;renderBattlefieldZone();}
     maybeResolveThayMoUltimateFull(time);
     // A hero who is mid-action can ask to be painted in FRONT of the others (owner 2026-10-23: Lăng Vân's
@@ -16918,6 +16986,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     }).forEach((unit) => drawUnit(ctx, unit, time));
     // Authored heroes that split into copies (Lang Van's storm) paint on top of the roster.
     if (typeof drawAuthoredClones === 'function') drawAuthoredClones(ctx, time);
+    if(__hvFps)__hvFps.lap(2);
     drawDinhLoiPersistentShields(ctx,time);
     drawDinhLoiFx(ctx,time);
     drawLucAnhFx(ctx,time);
@@ -16942,6 +17011,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     drawTichDaoVfx(ctx, time);
     drawHongThuongVfx(ctx, time);
     if(typeof drawHongThuongOnTop==='function') drawHongThuongOnTop(ctx, time);
+    if(__hvFps)__hvFps.lap(3);
     drawVignette(ctx);
     if (cameraFlash > 0.01 && !REDUCED_MOTION) {
       ctx.save();
@@ -16962,6 +17032,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     dom.canvas.dataset.cameraFlash = cameraFlash.toFixed(3);
     }
     syncTargets();
+    if(__hvFps){__hvFps.lap(4);__hvFps.end();}
     requestAnimationFrame(render);
   }
 
