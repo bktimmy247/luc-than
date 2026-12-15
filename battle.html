@@ -1885,6 +1885,13 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   const ACTION_COSTS = Object.freeze({ basic: 0, skill: 25, ultimate: 60 });
   const STANDARD_ROUND_LIMIT = 15;
 
+  // Combat stat scale: live battles run HP/ATK/DEF ×10 (owner 2026-12-15) so damage reads in thousands.
+  // Armor and flat numbers follow it so a scaled fight plays out like the unscaled one.
+  function statScale(unit) {
+    const value = Number(unit?.statScale);
+    return Number.isFinite(value) && value > 1 ? value : 1;
+  }
+
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));
   }
@@ -2158,12 +2165,12 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     // elementEdge đã tính cả bỏ qua kháng hệ bên trong
     const element = elementEdge(attacker, target);
     const beforeMitigation = attack * multiplier * roleEdge * combo * archetypeEdge * burstFinish * slotCombo * nemViOutgoing * ongPhoTasteEdge * tacticDamageMultiplier(attacker) * zoneDamageOutgoing(attacker) * zoneDamageIncoming(target) * element;
-    const raw = beforeMitigation * (100 / (100 + defense * 0.82));
+    const raw = beforeMitigation * (100 / (100 + defense * 0.82 / statScale(target)));
     // Owner 2026-10-25: sát thương chuẩn = phần ăn thẳng vào máu, không qua giáp/kháng.
     const trueShare = clamp((Number(attacker?.stChuan) || 0) / 100, 0, 0.8);
     const blended = raw * (1 - trueShare) + beforeMitigation * trueShare;
     const COMBAT_LETHALITY_V3148 = 1.22;
-    const amount = Math.max(12, Math.round(blended * variance * guarded * marked * critMultiplier * COMBAT_LETHALITY_V3148));
+    const amount = Math.max(12 * statScale(attacker), Math.round(blended * variance * guarded * marked * critMultiplier * COMBAT_LETHALITY_V3148));
     return { amount, missed: false, critical };
   }
 
@@ -2408,7 +2415,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
   function normalizeAdaptiveObservation(value={}){ return {healing:Math.max(0,Number(value.healing)||0),dotApplications:Math.max(0,Number(value.dotApplications)||0),focusHits:{...(value.focusHits||{})},highRageSeen:Math.max(0,Number(value.highRageSeen)||0)}; }
   function chooseAdaptiveEnemyRule(observation={}, context={}){
     const o=normalizeAdaptiveObservation(observation);
-    if(o.healing>=Math.max(420,Number(context.playerTeamMaxHp||0)*0.16)) return "antiheal";
+    if(o.healing>=Math.max(420*statScale(context),Number(context.playerTeamMaxHp||0)*0.16)) return "antiheal";
     if(o.highRageSeen>=2) return "ragehunt";
     if(o.dotApplications>=3) return "dotcleanse";
     const focus=Object.values(o.focusHits).reduce((m,v)=>Math.max(m,Number(v)||0),0);
@@ -2713,13 +2720,13 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     const next = [];
     for (const status of unit.statuses || []) {
       if (status.type === "regen" && unit.hp > 0) {
-        const amount = Math.min(unit.maxHp - unit.hp, status.power || 45);
+        const amount = Math.min(unit.maxHp - unit.hp, status.power || 45 * statScale(unit));
         unit.hp += amount;
         if (amount > 0) events.push({ type: "heal", amount, status: status.type });
       }
       if (["burn", "bleed", "poison"].includes(status.type) && unit.hp > 0) {
         const defaults = { burn: 35, bleed: 28, poison: 24 };
-        const amount = Math.min(unit.hp, status.power || defaults[status.type]);
+        const amount = Math.min(unit.hp, status.power || defaults[status.type] * statScale(unit));
         unit.hp -= amount;
         events.push({ type: "damage", amount, status: status.type });
       }
@@ -3195,6 +3202,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
     comboMultiplier,
     calculateDamage,
     calculateDamageDetailed,
+    statScale,
     calculateHeal,
     canUseAction,
     BATTLE_ORDERS,
@@ -4317,9 +4325,9 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
       initial: String(hero?.initial || fallback.initial || "?").slice(0, 2),
       archetype,
       weapon: hero?.weapon || weaponByArchetype[archetype] || fallback.weapon,
-      hp: Math.max(1, Math.round(Number(hero?.hp) || fallback.hp)),
-      atk: Math.max(1, Math.round(Number(hero?.atk) || fallback.atk)),
-      def: Math.max(0, Math.round(Number(hero?.def) || fallback.def)),
+      hp: Math.max(1, Math.round(Number(hero?.hp) || fallback.hp * Core.statScale(hero))),
+      atk: Math.max(1, Math.round(Number(hero?.atk) || fallback.atk * Core.statScale(hero))),
+      def: Math.max(0, Math.round(Number(hero?.def) || fallback.def * Core.statScale(hero))),
       speed: Math.max(1, Math.round(Number(hero?.speed) || fallback.speed)),
       energy: Core.clamp(Math.round((Number(hero?.energy ?? hero?.mp) > 0 ? Number(hero?.energy ?? hero?.mp) : 35)), 0, 100),
       accuracy: Math.max(55, Number(hero?.accuracy) || statFloor.accuracy),
@@ -9784,7 +9792,7 @@ function drawSplusToken(context, unit, time) {
   function renderSupportCall(){if(!dom.supportCall)return;const hero=selectedSupportHero();const active=state.mode==='battle'&&hero;dom.supportCall.hidden=!active;if(!active)return;const used=Boolean(state.supportCall.used);dom.supportCallStatus.textContent=used?'ĐÃ DÙNG':'1 LẦN/TRẬN';dom.supportCallCopy.textContent=`${hero.name} · ${Core.HERO_TACTICAL_ROLE_DEFS[Core.heroTacticalRoleFor(hero)]?.name||''}: ${supportEffectText(hero)}`;dom.supportCallButton.disabled=used||state.locked||state.mode!=='battle';dom.supportCallButton.textContent=used?'ĐÃ TRIỆU VIỆN':`GỌI ${hero.name.toUpperCase()}`;}
 /* HV_SUPPORT_DAMAGE_SETTLEMENT_V1 */
 /* HV_SUPPORT_BENEFIT_SETTLEMENT_V1 */
-  function useSupportCall(){if(state.mode!=='battle'||state.locked||state.supportCall.used)return false;const hero=selectedSupportHero();if(!hero)return false;const benefitCombat=typeof splusCombat==='function'?splusCombat():null;const benefitSource={...hero,id:'__support_'+String(hero.sourceId||hero.id),team:TEAM_PLAYER,hp:0,maxHp:1,energy:0,shield:0,statuses:[]};const role=Core.heroTacticalRoleFor(hero);const allies=living(TEAM_PLAYER),enemies=living(TEAM_ENEMY);if(!allies.length||!enemies.length)return false;let target=null,effect='';if(role==='protector'){target=allies.slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0];const requestedShield=Math.max(1,Math.round(target.maxHp*.14));const shield=benefitCombat?benefitCombat.shield(benefitSource,target,requestedShield,{floor:true}):Math.max(0,requestedShield-(Number(target.shield)||0));if(!benefitCombat)target.shield=Math.max(Number(target.shield)||0,requestedShield);addFloater(target,`VIỆN KHIÊN +${shield}`,'#9bc5ff',true);effect=`${target.name} nhận ${shield} khiên`;}else if(role==='controller'){for(const e of enemies){const drained=benefitCombat?-benefitCombat.gainRage(benefitSource,e,-12,'support-drain'):Math.min(12,e.energy||0);if(!benefitCombat)e.energy=Math.max(0,(e.energy||0)-12);addFloater(e,`NỘ −${drained}`,'#9bc5ff',true);}effect=`${enemies.length} địch bị giảm tối đa 12 Nộ`;}else if(role==='enabler'){target=allies.slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0];const legacyReduction=(target.statuses||[]).filter(s=>!s.splus&&s.type==='healDown').reduce((sum,s)=>sum+(Number(s.power)||.35),0);const requestedHeal=Math.round(Math.max(1,Math.round(target.maxHp*.08))*Math.max(.2,1-legacyReduction));const heal=benefitCombat?benefitCombat.heal(benefitSource,target,requestedHeal,{legacyImpact:true}):Math.min(target.maxHp-target.hp,requestedHeal);if(!benefitCombat)target.hp+=heal;const rage=benefitCombat?benefitCombat.gainRage(benefitSource,target,10,'support-gain'):Math.min(10,100-(target.energy||0));if(!benefitCombat)target.energy=Math.min(100,(target.energy||0)+10);target.hpTween=null;addFloater(target,`HỒI +${heal} · NỘ +${rage}`,'#9bc5ff',true);effect=`hỗ trợ ${target.name}: +${heal} HP · +${rage} Nộ`;}else{const low=enemies.filter(e=>Core.hpRatio(e)<=.4);if(role==='breaker')target=enemies.slice().sort((a,b)=>(Number(a.slot)>=3)-(Number(b.slot)>=3)||Core.hpRatio(a)-Core.hpRatio(b))[0];else target=(low.length?low:enemies).slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0];let mult=role==='finisher'?(Core.hpRatio(target)<=.4?.95:.60):role==='breaker'?.80:.65;const raw=Math.max(1,Math.round((Number(hero.atk)||160)*mult));const supportActor={...hero,id:'__support_'+String(hero.sourceId||hero.id),team:TEAM_PLAYER,hp:0,maxHp:1,energy:0,shield:0,statuses:[]};const impact=settleLegacyDamage(supportActor,target,raw,{combat:typeof splusCombat==='function'?splusCombat():null,action:'skill',secondary:true,noTriggers:true});const dealt=impact.amount;if(impact.shieldAbsorbed>0)addFloater(target,`⛊${impact.shieldAbsorbed}`,'#7de3d0');target.hpTween=null;const rec=intelUnit(target);if(rec)rec.damageTaken+=dealt;addFloater(target,`VIỆN KÍCH −${dealt}`,'#9bc5ff',true);if(target.hp<=0)markDefeated(target);effect=`gây ${dealt} sát thương lên ${target.name}`;}state.supportCall.used=true;state.supportCall.uses+=1;state.supportCall.history.push({round:state.round,action:state.actionCount,heroId:String(hero.sourceId||hero.id),role,effect});addLog(`✦ VIỆN TƯỚNG · ${hero.name}: ${effect}. Không tiêu lượt hành động.`);updateTeamCounters();renderSupportCall();renderBattleObjective();checkBattleEnd();return true;}
+  function useSupportCall(){if(state.mode!=='battle'||state.locked||state.supportCall.used)return false;const hero=selectedSupportHero();if(!hero)return false;const benefitCombat=typeof splusCombat==='function'?splusCombat():null;const benefitSource={...hero,id:'__support_'+String(hero.sourceId||hero.id),team:TEAM_PLAYER,hp:0,maxHp:1,energy:0,shield:0,statuses:[]};const role=Core.heroTacticalRoleFor(hero);const allies=living(TEAM_PLAYER),enemies=living(TEAM_ENEMY);if(!allies.length||!enemies.length)return false;let target=null,effect='';if(role==='protector'){target=allies.slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0];const requestedShield=Math.max(1,Math.round(target.maxHp*.14));const shield=benefitCombat?benefitCombat.shield(benefitSource,target,requestedShield,{floor:true}):Math.max(0,requestedShield-(Number(target.shield)||0));if(!benefitCombat)target.shield=Math.max(Number(target.shield)||0,requestedShield);addFloater(target,`VIỆN KHIÊN +${shield}`,'#9bc5ff',true);effect=`${target.name} nhận ${shield} khiên`;}else if(role==='controller'){for(const e of enemies){const drained=benefitCombat?-benefitCombat.gainRage(benefitSource,e,-12,'support-drain'):Math.min(12,e.energy||0);if(!benefitCombat)e.energy=Math.max(0,(e.energy||0)-12);addFloater(e,`NỘ −${drained}`,'#9bc5ff',true);}effect=`${enemies.length} địch bị giảm tối đa 12 Nộ`;}else if(role==='enabler'){target=allies.slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0];const legacyReduction=(target.statuses||[]).filter(s=>!s.splus&&s.type==='healDown').reduce((sum,s)=>sum+(Number(s.power)||.35),0);const requestedHeal=Math.round(Math.max(1,Math.round(target.maxHp*.08))*Math.max(.2,1-legacyReduction));const heal=benefitCombat?benefitCombat.heal(benefitSource,target,requestedHeal,{legacyImpact:true}):Math.min(target.maxHp-target.hp,requestedHeal);if(!benefitCombat)target.hp+=heal;const rage=benefitCombat?benefitCombat.gainRage(benefitSource,target,10,'support-gain'):Math.min(10,100-(target.energy||0));if(!benefitCombat)target.energy=Math.min(100,(target.energy||0)+10);target.hpTween=null;addFloater(target,`HỒI +${heal} · NỘ +${rage}`,'#9bc5ff',true);effect=`hỗ trợ ${target.name}: +${heal} HP · +${rage} Nộ`;}else{const low=enemies.filter(e=>Core.hpRatio(e)<=.4);if(role==='breaker')target=enemies.slice().sort((a,b)=>(Number(a.slot)>=3)-(Number(b.slot)>=3)||Core.hpRatio(a)-Core.hpRatio(b))[0];else target=(low.length?low:enemies).slice().sort((a,b)=>Core.hpRatio(a)-Core.hpRatio(b))[0];let mult=role==='finisher'?(Core.hpRatio(target)<=.4?.95:.60):role==='breaker'?.80:.65;const raw=Math.max(1,Math.round((Number(hero.atk)||160*Core.statScale(hero))*mult));const supportActor={...hero,id:'__support_'+String(hero.sourceId||hero.id),team:TEAM_PLAYER,hp:0,maxHp:1,energy:0,shield:0,statuses:[]};const impact=settleLegacyDamage(supportActor,target,raw,{combat:typeof splusCombat==='function'?splusCombat():null,action:'skill',secondary:true,noTriggers:true});const dealt=impact.amount;if(impact.shieldAbsorbed>0)addFloater(target,`⛊${impact.shieldAbsorbed}`,'#7de3d0');target.hpTween=null;const rec=intelUnit(target);if(rec)rec.damageTaken+=dealt;addFloater(target,`VIỆN KÍCH −${dealt}`,'#9bc5ff',true);if(target.hp<=0)markDefeated(target);effect=`gây ${dealt} sát thương lên ${target.name}`;}state.supportCall.used=true;state.supportCall.uses+=1;state.supportCall.history.push({round:state.round,action:state.actionCount,heroId:String(hero.sourceId||hero.id),role,effect});addLog(`✦ VIỆN TƯỚNG · ${hero.name}: ${effect}. Không tiêu lượt hành động.`);updateTeamCounters();renderSupportCall();renderBattleObjective();checkBattleEnd();return true;}
   function applyTeamTacticsToHeroes(){
     for(const hero of HEROES) hero.teamTactics = hero.team===TEAM_PLAYER ? state.tactics : Core.normalizeTactics({});
   }
@@ -11413,7 +11421,7 @@ function drawBattleFootShadow(context,unit,time){
     if(REFERENCE_SIMPLE)return;
     const a=state.enemyAdaptive; if(a.pending||state.actionCount-a.lastChangeAction<4)return;
     const players=living(TEAM_PLAYER); a.observation.highRageSeen=Math.max(a.observation.highRageSeen,players.filter(u=>u.energy>=60).length);
-    const playerTeamMaxHp=players.reduce((n,u)=>n+u.maxHp,0); const next=Core.chooseAdaptiveEnemyRule(a.observation,{playerTeamMaxHp});
+    const playerTeamMaxHp=players.reduce((n,u)=>n+u.maxHp,0); const next=Core.chooseAdaptiveEnemyRule(a.observation,{playerTeamMaxHp,statScale:Core.statScale(players[0])});
     if(next && next!==a.active){ if(next==="focusguard")a.lastFocusHits={...a.observation.focusHits}; announceAdaptivePending(next); }
   }
   function adaptiveTarget(actor, action, fallback){
@@ -11879,13 +11887,13 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
     }
     if (kind === "heal") {
       const amount = applyHeal(actor, target, multiplier);
-      addStatus(target, { type: "regen", turns: 2, power: 34, sourceId:actor.id, sourceHeroId:actor.sourceId||actor.id });
+      addStatus(target, { type: "regen", turns: 2, power: 34*Core.statScale(actor), sourceId:actor.id, sourceHeroId:actor.sourceId||actor.id });
       addLog(`${actor.name} hồi ${amount} máu cho ${target.name}.`);
       return;
     }
     if (kind === "healAll") {
       let total = 0;
-      friends.forEach((friend) => { total += applyHeal(actor, friend, multiplier, true); addStatus(friend,{type:"regen",turns:2,power:26,sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id}); });
+      friends.forEach((friend) => { total += applyHeal(actor, friend, multiplier, true); addStatus(friend,{type:"regen",turns:2,power:26*Core.statScale(actor),sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id}); });
       addLog(`${actor.name} hồi phục toàn đội (${total} máu) và ban tái sinh.`);
       return;
     }
@@ -11944,7 +11952,7 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
           if(foe.hp>0){ addStatus(foe,{type:"stun",turns:1,sourceId:actor.id,sourceHeroId:"ong_hang_pho",flavor:"choangVi"}); addFloater(foe,"TIÊU VỊ • BẠO","#ffd36e",true); }
           addLog(`♨ ${actor.name} Tiêu Vị trên ${foe.name}: +30% sát thương, Bạo kích và Choáng Vị.`);
         }
-        if(kind==="aoeBurn"&&foe.hp>0)addStatus(foe,{type:"burn",turns:2,power:32,sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id});
+        if(kind==="aoeBurn"&&foe.hp>0)addStatus(foe,{type:"burn",turns:2,power:32*Core.statScale(actor),sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id});
         if(kind==="aoeDebuff"&&foe.hp>0)addStatus(foe,{type:"atkDown",turns:2,power:0.18,sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id});
       });
       if(isOngPhoUltimate){
@@ -11964,8 +11972,8 @@ function settleLegacyShield(actor,target,minimum,{combat}={}){
     const amount = applyDamage(actor, target, multiplier, { forceCrit, execute:kind==="execute" });
     if(actor?.sourceId === "ong_hang_pho" && action === "skill" && target?.hp>0 && hadNemViBefore>0) applyNemVi(target,1);
     if (kind === "break" && target.hp > 0) { addStatus(target, { type: "armorBreak", turns: 2, sourceId:actor.id, sourceHeroId:actor.sourceId||actor.id }); addFloater(target, "PHÁ GIÁP", "#f0c36a"); }
-    if (kind === "burn" && target.hp > 0) { addStatus(target, { type: "burn", turns: 2, power: 34, sourceId:actor.id, sourceHeroId:actor.sourceId||actor.id }); addFloater(target, "THIÊU ĐỐT", "#ff8a55"); }
-    if (kind === "bleed" && target.hp > 0) { addStatus(target,{type:"bleed",turns:2,power:Math.round(Math.max(22,Math.round(actor.atk*0.18))*(actor?.teamSynergy?.archetype?.mastered&&actor?.teamSynergy?.archetype?.id==="dot"?1.15:1)),sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id}); addFloater(target,"CHẢY MÁU","#ff6f78"); }
+    if (kind === "burn" && target.hp > 0) { addStatus(target, { type: "burn", turns: 2, power: 34*Core.statScale(actor), sourceId:actor.id, sourceHeroId:actor.sourceId||actor.id }); addFloater(target, "THIÊU ĐỐT", "#ff8a55"); }
+    if (kind === "bleed" && target.hp > 0) { addStatus(target,{type:"bleed",turns:2,power:Math.round(Math.max(22*Core.statScale(actor),Math.round(actor.atk*0.18))*(actor?.teamSynergy?.archetype?.mastered&&actor?.teamSynergy?.archetype?.id==="dot"?1.15:1)),sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id}); addFloater(target,"CHẢY MÁU","#ff6f78"); }
     if (kind === "stun" && target.hp > 0) { const chance=action==="ultimate"?1:Math.min(0.82,0.35+(actor.statusPower||0)+(actor?.teamSynergy?.archetype?.mastered&&actor?.teamSynergy?.archetype?.id==="control"?0.05:0)); if(__hvRuleRandom3qAdapter("status.stun")<chance){addStatus(target,{type:"stun",turns:1,sourceId:actor.id,sourceHeroId:actor.sourceId||actor.id});recordControl(actor,target,"stun");applyHeroControllerDrain(actor,target,"stun");addFloater(target,"CHOÁNG","#ffd36e",true);} }
     addLog(`${actor.name} tung ${action === "ultimate" ? actor.ultimateName : actor.skillName}, gây ${amount} sát thương.`);
   }
@@ -14659,6 +14667,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
         slot: unit.slot,
         hp: Math.max(0, Math.round(unit.hp)),
         maxHp: unit.maxHp,
+        statScale: Core.statScale(unit),
         energy: Math.max(0, Math.round(unit.energy)),
         eliteTrait: unit.eliteTrait || null
       }))

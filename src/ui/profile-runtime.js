@@ -252,7 +252,7 @@
       ${src ? `<img class="hv-pf-lead" src="${esc(src)}" alt="">` : ''}
       <div class="hv-pf-id">
         <b>${esc(nick())}</b>
-        <small>⚔ ${fmt(power())}</small>
+        <small>⚔ ${fmt((globalThis.hvShownPower?.(power()) ?? power()))}</small>
       </div>
       <div class="hv-pf-wallet"><span>🪙 ${fmt(P && P.gold)}</span><span>💎 ${fmt(P && P.gems)}</span></div>
     </div>

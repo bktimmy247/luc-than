@@ -70,7 +70,7 @@
     if (!S.friends.length) return `<p class="c2-empty">Chưa có hảo hữu. Kết bạn ở mục <b>Bạn bè</b> rồi quay lại đây trò chuyện riêng.</p>`;
     return S.friends.map(f => `<button type="button" class="c2-fr" data-cc-peer="${esc(f.user)}">
       <span class="c2-av sm">${avatarOf(f.user) ? `<img src="${esc(avatarOf(f.user))}" alt="">` : ''}</span>
-      <b>${esc(f.user)}</b><small>⚔ ${Number(f.power || 0).toLocaleString('vi-VN')}</small></button>`).join('');
+      <b>${esc(f.user)}</b><small>⚔ ${Number(globalThis.hvShownPower?.(f.power || 0) ?? (f.power || 0)).toLocaleString('vi-VN')}</small></button>`).join('');
   }
   function paint() {
     if (root.hidden) return;

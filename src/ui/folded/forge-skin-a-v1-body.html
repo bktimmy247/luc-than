@@ -62,7 +62,7 @@
     var eb = equippedBy(it.uid), d = DIR[it.mold] || DIR.strike, mx = maxLvl(it);
     return '<div class="fa-info" data-fa-infox><div class="fa-info-card r-' + it.rar + '" data-fa-stop>'
       + '<div class="fa-info-top">' + vis(it, 'fa-art') + '<div><div class="fa-info-name">' + esc(itemName(it)) + '</div><div class="fa-info-rar">Phẩm ' + RN[it.rar] + ' · +' + it.lvl + '/' + mx + '</div></div></div>'
-      + '<div class="fa-info-row"><span>' + esc(DATA.items.statName[it.slot]) + '</span><b>+' + itemStat(it) + '</b></div>'
+      + '<div class="fa-info-row"><span>' + esc(DATA.items.statName[it.slot]) + '</span><b>+' + (globalThis.hvShownItemStat?.(it) ?? itemStat(it)) + '</b></div>'
       + '<div class="fa-info-row"><span>Hướng</span><b>' + d[0] + ' ' + d[1] + '</b></div>'
       + '<div class="fa-info-row dim"><span>2 món cùng hướng</span><b>' + d[2] + '</b></div>'
       + '<div class="fa-info-row dim"><span>4 món cùng hướng</span><b>' + d[3] + '</b></div>'
@@ -108,7 +108,7 @@
     if (pending) {
       pend = '<div class="fa-pending"><h3>Phôi Song Rèn còn chờ · chọn 1</h3><div class="fa-cands">'
         + pending.candidates.map(function (it, i) {
-          return '<button class="fa-cand r-' + it.rar + '" data-fa-pick="' + i + '">' + vis(it, 'fa-art') + '<b>' + RN[it.rar] + ' · ' + esc(itemName(it)) + '</b><small>+' + itemStat(it) + ' ' + esc(DATA.items.statName[it.slot]) + '</small></button>';
+          return '<button class="fa-cand r-' + it.rar + '" data-fa-pick="' + i + '">' + vis(it, 'fa-art') + '<b>' + RN[it.rar] + ' · ' + esc(itemName(it)) + '</b><small>+' + (globalThis.hvShownItemStat?.(it) ?? itemStat(it)) + ' ' + esc(DATA.items.statName[it.slot]) + '</small></button>';
         }).join('') + '</div></div>';
     }
     var n = canCraft(), soMode = st.mode === 'so', nSo = canSo();
@@ -178,7 +178,7 @@
       detail = '<div class="fa-detail r-' + it.rar + '">' + vis(it, 'fa-art fa-big')
         + '<div class="fa-dinfo"><b>' + RN[it.rar] + ' · ' + esc(itemName(it)) + '</b>'
         + '<div class="fa-lv">+' + it.lvl + (atMax ? ' <span class="fa-max">MAX</span>' : ' → <b>+' + (it.lvl + 1) + '</b>') + ' <small>(trần +' + mx + ')</small></div>'
-        + '<div class="fa-stat">' + esc(DATA.items.statName[it.slot]) + ' ' + itemStat(it) + (nxt ? ' → <b>' + itemStat(nxt) + '</b>' : '') + '</div>'
+        + '<div class="fa-stat">' + esc(DATA.items.statName[it.slot]) + ' ' + (globalThis.hvShownItemStat?.(it) ?? itemStat(it)) + (nxt ? ' → <b>' + (globalThis.hvShownItemStat?.(nxt) ?? itemStat(nxt)) + '</b>' : '') + '</div>'
         + '<small>' + (eb ? 'Đang mặc: ' + esc(DATA.heroes[eb].name) : 'Trong kho') + '</small></div></div>'
         + '<div class="fa-go">'
         + '<button class="fa-btn main" data-fa-enh="' + it.uid + '"' + (atMax ? ' disabled' : '') + '><b>' + (atMax ? 'ĐÃ TỐI ĐA' : 'CƯỜNG HOÁ') + '</b><span>' + (c ? cost('gold', c.gold) + cost('hoat', c.hoat) : '') + '</span></button>'
@@ -478,7 +478,7 @@
     if (k === 'friend') {
       if (!st.peer) {
         const fs = friends();
-        const html = fs.length ? fs.map(f => `<button type="button" class="ck-fr" data-ck-peer="${esc(f.id)}"><span class="ck-av sm"><img src="${esc(byName(f.name))}" alt=""></span><b>${esc(f.name)}</b><small>Lv.${f.lv} · ⚔ ${Number(f.power || 0).toLocaleString('vi-VN')}</small></button>`).join('')
+        const html = fs.length ? fs.map(f => `<button type="button" class="ck-fr" data-ck-peer="${esc(f.id)}"><span class="ck-av sm"><img src="${esc(byName(f.name))}" alt=""></span><b>${esc(f.name)}</b><small>Lv.${f.lv} · ⚔ ${Number(globalThis.hvShownPower?.(f.power || 0) ?? (f.power || 0)).toLocaleString('vi-VN')}</small></button>`).join('')
           : '<p class="ck-empty">Chưa có hảo hữu. Kết bạn ở mục <b>Bạn bè</b> rồi quay lại đây.</p>';
         return { html, canType: false, title: 'Hảo hữu' };
       }
