@@ -7356,6 +7356,17 @@ function integratedConfig(sessionId, battleId) {
 
   function finishIntegratedBattle(payload) {
     if (!activeBattle || payload.sessionId !== activeBattle.sessionId) return false;
+    if (payload.qa && (payload.qa.god || payload.qa.ulti)) {
+      // Tran thu QA (qaGod/qaUlti): khong settle, khong onEnd, khong persist. Chi chan o may khach.
+      activeBattle = null;
+      S.onBattleEnd = null;
+      S.phase = "over";
+      ST.mode = null;
+      closeOverlay();
+      if (typeof navTo === "function") navTo("campaign");
+      if (typeof toast === "function") toast("Trß║¡n thß╗¡ QA (qaGod/qaUlti): kh├┤ng t├¡nh th╞░ß╗ƒng v├á tiß║┐n tr├¼nh.");
+      return true;
+    }
     syncResultIntoMongGioi(payload);
     // The live combat engine runs in battle.html. Mirror its round/judgement
     // back into the parent so challenge stars and the next encounter use the
