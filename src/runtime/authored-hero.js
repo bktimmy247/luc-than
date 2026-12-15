@@ -1644,7 +1644,7 @@ function drawAuthoredSpectacles(ctx,time){
   drawAuthoredSpectacle(ctx,info,sp,info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,false);
  }
 }
-// ---- full-screen ultimate overlay (opt-in: hero.json battle.actions.<kind>.cinematic.{cutin,storm,impact,slowmo}) ----
+// ---- full-screen ultimate overlay (opt-in: hero.json battle.actions.<kind>.cinematic.{cutin,storm,impact,slowmo,freeze}) ----
 // Owner 12/12/2026 ("vfx toàn màn hình đẹp đẹp kiểu game đánh theo lượt", mẫu Lăng Tiêu): one reusable layer, every
 // look comes from hero.json, so another hero only adds a cinematic block with its own colours.
 //  cutin  {from,to,in,out,art?,label?,name?,color,glow,band:[c0,c1,c2],eye:[x,y]} - the screen goes dark, a tilted
@@ -1850,17 +1850,150 @@ function drawAuthoredUltStorm(ctx,info,st,imp,age,W,H,m,reduced){
  }
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
 }
+// ---- freeze-and-shatter ultimate (opt-in: hero.json battle.actions.<kind>.cinematic.freeze) ------------------------
+// Owner 13/12/2026 on Lang Van's first cut ("cảm giác e làm giống kiểu lăng tiêu ko có sự sáng tạo gì khác"): his ult
+// gets its own idea instead of Lang Tieu's band. Song Thương Loạn Vân Phá freezes and shatters, so the screen itself
+// does: frost grows in from the edges and the colour drains out of the field (time stops), a streak runs from Lang
+// Van to every enemy and his clones spin their twin spears there, cracks race across the screen outward from each
+// clone, and on the hit the frozen frame breaks like a pane of glass: its shards (a copy of that frame) fly apart and
+// fall, and the live battle shows through in full colour. No band, no hero art, no title, no lightning.
+//  freeze {from,full,crack,hit,fall,desat,tint,frost,color,core,spin,streak}
+//   from..full  frost growth and colour drain; crack: when the cracks start (they reach the far corners on the hit)
+//   hit         index into hits: the shatter; fall: how long the shards take to fly off (action-clock ms)
+//   spin        when the twin-spear whirls start at each target; streak: [from,to] of the dash lines
+// Cost: geometry is built once per action (jittered triangle grid, frost branches); one copy of the canvas at the
+// shatter, freed when the shards are gone. REDUCED_MOTION: no growth, no whirl, no shards; the frost just fades.
+function authoredUltFreezeGeo(W,H,targets){
+ const L=Math.min(W,H),rnd=authoredRng(4242),C=Math.max(4,Math.round(W/L*3.5)),R=Math.max(4,Math.round(H/L*3.5));
+ const P=[];for(let j=0;j<=R;j++){const row=[];for(let i=0;i<=C;i++){
+  const jx=i>0&&i<C?(rnd()-.5)*.76:0,jy=j>0&&j<R?(rnd()-.5)*.76:0;row.push([(i+jx)/C*W,(j+jy)/R*H]);}P.push(row);}
+ const pts=targets.length?targets.map(t=>[t.x,t.y]):[[W/2,H/2]];
+ const near=(x,y)=>{let b=Infinity,k=0;for(let i=0;i<pts.length;i++){const d=Math.hypot(x-pts[i][0],y-pts[i][1]);if(d<b){b=d;k=i;}}return [b,k];};
+ const maxd=Math.hypot(W,H)||1,tris=[],edges=[],seen=new Set();
+ const addEdge=(p,q)=>{const k=p.join()+'|'+q.join(),k2=q.join()+'|'+p.join();if(seen.has(k)||seen.has(k2))return;seen.add(k);
+  const [da]=near(p[0],p[1]),[db]=near(q[0],q[1]),a0=da<=db?p:q,a1=da<=db?q:p;
+  edges.push({x0:a0[0],y0:a0[1],x1:a1[0],y1:a1[1],n:Math.min(1,Math.min(da,db)/(maxd*.75))});};
+ for(let j=0;j<R;j++)for(let i=0;i<C;i++){
+  const a=P[j][i],b=P[j][i+1],c=P[j+1][i+1],d=P[j+1][i],flip=rnd()<.5;
+  const cut=flip?[[a,b,c],[a,c,d]]:[[a,b,d],[b,c,d]];
+  for(const t of cut){
+   const cx=(t[0][0]+t[1][0]+t[2][0])/3,cy=(t[0][1]+t[1][1]+t[2][1])/3,[dn,k]=near(cx,cy);
+   let dx=cx-pts[k][0],dy=cy-pts[k][1];const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+   const sp=L*(.35+rnd()*.6)/1000;
+   tris.push({p:t,cx,cy,vx:dx*sp,vy:dy*sp-L*.18/1000,w:(rnd()<.5?-1:1)*(.6+rnd()*1.8)/1000,delay:Math.min(1,dn/(maxd*.75))*90,
+    x0:Math.max(0,Math.floor(Math.min(t[0][0],t[1][0],t[2][0]))),y0:Math.max(0,Math.floor(Math.min(t[0][1],t[1][1],t[2][1]))),
+    x1:Math.min(W,Math.ceil(Math.max(t[0][0],t[1][0],t[2][0]))),y1:Math.min(H,Math.ceil(Math.max(t[0][1],t[1][1],t[2][1])))});
+  }
+  addEdge(a,b);addEdge(b,c);addEdge(c,d);addEdge(d,a);addEdge(flip?a:b,flip?c:d);
+ }
+ // frost: branching crystals rooted on the screen edges, growing inward; s..e is each segment's share of the growth
+ const frost=[],per=2*(W+H),nSeed=Math.max(12,Math.round(per/(L*.2)));
+ const grow=(x,y,ang,len,depth,s)=>{const e=Math.min(1,s+(depth===0?.4:.3));
+  const x1=x+Math.cos(ang)*len,y1=y+Math.sin(ang)*len;frost.push({x0:x,y0:y,x1,y1,s,e,w:depth});
+  if(depth>=2)return;
+  grow(x1,y1,ang+(rnd()-.5)*.5,len*.7,depth+1,e);
+  grow(x1,y1,ang+(rnd()<.5?-1:1)*(.6+rnd()*.45),len*.45,depth+1,e);};
+ for(let i=0;i<nSeed;i++){
+  const u=(i+rnd()*.8)/nSeed*per;let x,y,n;
+  if(u<W){x=u;y=0;n=Math.PI/2;}else if(u<W+H){x=W;y=u-W;n=Math.PI;}else if(u<2*W+H){x=W-(u-W-H);y=H;n=-Math.PI/2;}else{x=0;y=H-(u-2*W-H);n=0;}
+  grow(x,y,n+(rnd()-.5)*.9,L*(.07+rnd()*.12),0,0);
+ }
+ return {W,H,tris,edges,frost,pts};
+}
+function drawAuthoredUltFreeze(ctx,info,fz,age,W,H,m,reduced){
+ const hits=info.spec.hits||[],at=Number(hits[Number(fz.hit)||0])||Number(fz.at)||2000;
+ const from=Number(fz.from)||0,full=Math.max(from+1,Number(fz.full)||at-300),fall=Math.max(1,Number(fz.fall)||1200);
+ const end=at+(reduced?420:fall+120);
+ if(age<from||age>end){if(age>end&&info.__fz){info.__fz.snap=null;}return;}
+ const L=Math.min(W,H),color=fz.color||'#5fb8d8',core=fz.core||'#f2fcff',frostC=fz.frost||'#dff6ff',live=authoredUltTargets(info,m);
+ let G=info.__fz;if(!G||G.W!==W||G.H!==H){G=info.__fz=authoredUltFreezeGeo(W,H,live);}
+ const spr=authoredUltSprite(color);
+ const frozen=age<at||(!reduced&&!G.snap);
+ if(frozen){
+  const t=Math.min(age,at),g=reduced?1:authoredUltEase((t-from)/(full-from)),k=Math.min(1,(t-from)/220);
+  const fade=reduced&&age>at?Math.max(0,1-(age-at)/420):1;
+  // 1. time stops: the colour drains out of the whole field, then a cold tint
+  ctx.globalCompositeOperation='saturation';ctx.globalAlpha=k*fade*(Number(fz.desat)||.8);ctx.fillStyle='#808080';ctx.fillRect(0,0,W,H);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=k*fade;ctx.fillStyle=fz.tint||'rgba(120,190,225,.14)';ctx.fillRect(0,0,W,H);
+  // 2. frost on the glass: pale glow on the edges and crystals growing in from them
+  const r=ctx.createRadialGradient(W/2,H/2,L*.3,W/2,H/2,Math.hypot(W,H)*.6);
+  r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,fz.edge||'rgba(205,238,252,.42)');
+  ctx.globalAlpha=g*fade;ctx.fillStyle=r;ctx.fillRect(0,0,W,H);
+  for(let pass=0;pass<2;pass++){
+   ctx.beginPath();
+   for(const f of G.frost){if(g<=f.s)continue;const q=Math.min(1,(g-f.s)/(f.e-f.s));ctx.moveTo(f.x0,f.y0);ctx.lineTo(f.x0+(f.x1-f.x0)*q,f.y0+(f.y1-f.y0)*q);}
+   ctx.globalAlpha=fade*(pass?.75:.28);ctx.strokeStyle=pass?frostC:color;ctx.lineWidth=pass?Math.max(1,L*.0025):L*.009;ctx.lineCap='round';ctx.stroke();
+  }
+  if(!reduced){
+   // 3. the dash: a streak from Lang Van to every enemy as the clones appear
+   const st=Array.isArray(fz.streak)?fz.streak:[1550,1820],a=info.actor;
+   if(a&&age>=st[0]&&age<st[1]){
+    const h=typeof authoredBodyHeight==='function'?authoredBodyHeight(a):100,ax=m.a*a.x+m.c*(a.y-h*.5)+m.e,ay=m.b*a.x+m.d*(a.y-h*.5)+m.f;
+    const p=(age-st[0])/(st[1]-st[0]),hd=authoredUltEase(p*1.8),tl=authoredUltEase(Math.max(0,p*1.8-.8));
+    ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+    for(const t of live){const x0=ax+(t.x-ax)*tl,y0=ay+(t.y-ay)*tl,x1=ax+(t.x-ax)*hd,y1=ay+(t.y-ay)*hd;
+     for(const [lw,c,al] of [[L*.018,color,.35],[L*.004,core,.95]]){ctx.globalAlpha=al*(1-p*.5);ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();}}
+   }
+   // 4. each clone's twin spears whirl at its enemy: two crescents and their trails, spinning faster to the hit
+   const sp0=Number(fz.spin)||1550;
+   if(age>=sp0){
+    const d=Math.min(age,at)-sp0,ang=d*d*.00004+d*.006,grow=authoredUltEase(d/180);
+    ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
+    for(let i=0;i<live.length;i++){const t=live[i],rx=L*.085*grow,ry=rx*.4;
+     for(let s=0;s<2;s++)for(let tr=0;tr<4;tr++){const a0=ang+s*Math.PI-tr*.22;
+      ctx.globalAlpha=(tr?.5/tr:1)*grow;ctx.strokeStyle=tr?color:core;ctx.lineWidth=Math.max(1,L*(tr?.012:.006));
+      ctx.beginPath();ctx.ellipse(t.x,t.y,rx,ry,0,a0-.8,a0);ctx.stroke();}
+     if(spr){const s=L*.22*grow*(.85+.15*Math.sin(age/40+i));ctx.globalAlpha=.55*grow;ctx.drawImage(spr,t.x-s/2,t.y-s/2,s,s);}
+    }
+   }
+   // 5. cracks race over the glass outward from the clones and reach the far corners on the hit
+   const c0=Number(fz.crack)||1650;
+   if(age>=c0){
+    const span=Math.max(1,at-c0);
+    for(let pass=0;pass<2;pass++){ctx.beginPath();
+     for(const e of G.edges){const q=Math.min(1,Math.max(0,(Math.min(age,at)-c0-e.n*span*.8)/(span*.25)));if(q<=0)continue;
+      ctx.moveTo(e.x0,e.y0);ctx.lineTo(e.x0+(e.x1-e.x0)*q,e.y0+(e.y1-e.y0)*q);}
+     ctx.globalCompositeOperation=pass?'source-over':'lighter';ctx.globalAlpha=pass?.9:.45;ctx.strokeStyle=pass?core:color;ctx.lineWidth=pass?Math.max(1,L*.0022):L*.01;ctx.stroke();}
+   }
+  }
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  // 6. the hit: copy the frozen frame once, it becomes the shards
+  if(!reduced&&age>=at&&!G.snap&&typeof document!=='undefined'&&document.createElement){
+   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g2=cv.getContext&&cv.getContext('2d');
+   if(g2){g2.drawImage(ctx.canvas,0,0);G.snap=cv;}else G.snap=true;
+  }
+  if(!(age>=at&&!reduced))return;
+ }
+ if(reduced)return;
+ // 7. shatter: every shard of the frozen frame flies away from the clone nearest to it and falls, the battle
+ // underneath is already back in colour
+ const d=age-at,snap=G.snap&&G.snap!==true?G.snap:null,gy=L*2.4/1e6;
+ for(const s of G.tris){
+  const td=Math.max(0,d-s.delay),k=td/fall;if(k>=1)continue;
+  const ox=s.vx*td,oy=s.vy*td+gy*td*td,rot=s.w*td,al=1-Math.pow(k,1.5),sc=1-.25*k;
+  ctx.save();ctx.translate(s.cx+ox,s.cy+oy);ctx.rotate(rot);ctx.scale(sc,sc);ctx.translate(-s.cx,-s.cy);
+  ctx.beginPath();ctx.moveTo(s.p[0][0],s.p[0][1]);ctx.lineTo(s.p[1][0],s.p[1][1]);ctx.lineTo(s.p[2][0],s.p[2][1]);ctx.closePath();
+  if(snap&&s.x1>s.x0&&s.y1>s.y0){ctx.save();ctx.clip();ctx.globalAlpha=al;ctx.drawImage(snap,s.x0,s.y0,s.x1-s.x0,s.y1-s.y0,s.x0,s.y0,s.x1-s.x0,s.y1-s.y0);ctx.restore();}
+  else{ctx.globalAlpha=al*.35;ctx.fillStyle=frostC;ctx.fill();}
+  ctx.globalAlpha=al*.8;ctx.strokeStyle=core;ctx.lineWidth=Math.max(1,L*.0025);ctx.stroke();
+  ctx.restore();
+ }
+ // a cold burst where each clone broke the glass
+ if(spr&&d<360){ctx.globalCompositeOperation='lighter';for(const t of live){const s=L*(.2+.5*authoredUltEase(d/360));ctx.globalAlpha=1-d/360;ctx.drawImage(spr,t.x-s/2,t.y-s/2,s,s);}}
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+}
 function drawAuthoredUltOverlay(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions||!authoredActions.size)return;
  const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
  for(const info of authoredActions){
-  const cin=info.spec&&info.spec.cinematic;if(!cin||!(cin.cutin||cin.storm||cin.impact||cin.ashfire)||!info.start||info.battleId!==state.battleId)continue;
+  const cin=info.spec&&info.spec.cinematic;if(!cin||!(cin.cutin||cin.storm||cin.impact||cin.ashfire||cin.freeze)||!info.start||info.battleId!==state.battleId)continue;
   if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   let m;try{m=ctx.getTransform();}catch(_){m={a:1,b:0,c:0,d:1,e:0,f:0};}
   const W=ctx.canvas.width,H=ctx.canvas.height,imp=cin.impact?{...cin.impact,at:info.spec.hits[Number(cin.impact.hit)||0]}:null;
   ctx.save();ctx.setTransform(1,0,0,1,0,0);
   try{
+   if(cin.freeze)drawAuthoredUltFreeze(ctx,info,cin.freeze,age,W,H,m,reduced);
    if(cin.ashfire)drawAuthoredUltAshfire(ctx,info,cin.ashfire,age,W,H,m,reduced);
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);

@@ -154,7 +154,42 @@
           "dashMs": 240
         },
         "cost": 100,
-        "clones": true
+        "clones": true,
+        "cinematic": {
+          "freeze": {
+            "from": 150,
+            "full": 1650,
+            "spin": 1550,
+            "streak": [
+              1550,
+              1820
+            ],
+            "crack": 1650,
+            "hit": 0,
+            "fall": 1250,
+            "desat": 0.8,
+            "tint": "rgba(120,190,225,.14)",
+            "edge": "rgba(205,238,252,.42)",
+            "frost": "#dff6ff",
+            "color": "#5fb8d8",
+            "core": "#f2fcff"
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.3,
+            "flashColor": "#e8f9ff",
+            "flashMs": 180,
+            "shake": 12,
+            "shakeMs": 460,
+            "ring": false
+          },
+          "slowmo": {
+            "at": 2000,
+            "ms": 220,
+            "factor": 0.3
+          },
+          "source": "Owner 13/12/2026: v1 (Lang Tieu band in blue) 'giống kiểu lăng tiêu ko có sự sáng tạo gì khác'. v2: Song Thương Loạn Vân Phá freezes the whole screen (colour drains, frost grows in), the clones' spear whirls crack it, and on the hit the frozen frame shatters like glass and the battle returns in colour."
+        }
       }
     },
     "reactions": {
