@@ -243,3 +243,18 @@ test('Thổ A shield reflect: the reflected hit cannot itself trigger a second r
   assert.equal(fromAlly.length,1,'exactly one reflect off the original hit');
   assert.equal(fromEnemyBack.length,0,'the reflected hit itself never reflects again');
 });
+
+// The browser (dist/battle.html, QA fixture ?qaSplus42=) runs the folded S+ bundle, not splus-mechanics.mjs.
+// Both copies must resolve the javelin ultimate identically, or the preview shows a cast that deals no damage.
+test('Thổ A ultimate: folded browser bundle matches source mechanics hit for hit',()=>{
+  const html=readFileSync(new URL('../src/ui/folded/splus-runtime-v1-head.html',import.meta.url),'utf8');
+  const script=html.match(/<script id="splus42-runtime-v1">([\s\S]*?)<\/script>/)[1],context=vm.createContext({});vm.runInContext(script,context);
+  const units=[H('tho_a',1,0),H('ally',1,1),H('back',1,3),H('f1',2,0),H('f2',2,1),H('b1',2,3)];
+  const a=createSplusCombat({units:structuredClone(units),rng:()=>.5}),b=context.SPLUS42.create({units:structuredClone(units),rng:()=>.5});
+  a.start();b.start();
+  assert.equal(a.act('1:tho_a','ultimate','2:f1').ok,true);assert.equal(b.act('1:tho_a','ultimate','2:f1').ok,true);
+  assert.equal(JSON.stringify(b.events),JSON.stringify(a.events));
+  assert.equal(JSON.stringify(b.units),JSON.stringify(a.units));
+  const hits=b.events.filter(x=>x.type==='damage'&&x.sourceId==='1:tho_a'&&x.targetId.startsWith('2:'));
+  assert.equal(hits.length,15,'five javelins on each of the three enemies in the browser bundle too');
+});
