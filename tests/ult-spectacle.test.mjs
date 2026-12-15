@@ -1,15 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
-// Ultimate set pieces (owner 15/12/2026, second reference video, then "làm 2,3,4"): a crescent blade for three sword
-// ultis, a herd of spirit beasts for Bạch Hổ and Hoả Tinh Lân, a mirror gate for Kính Hồ Yêu. Baked atlases
-// vfx-sp-* moved and faded at run time. Data and atlas checks, then a dry run of every frame of each ultimate against
+// Ultimate set piece (owner 15/12/2026, second reference video, then "làm 2,3,4"; after the before/after videos the
+// owner kept only Bạch Hổ Sát Thần's herd of spirit tigers). Baked atlases vfx-sp-* moved and faded at run time. Data and atlas checks, then a dry run of every frame of each ultimate against
 // a recording canvas that tracks transforms, so nothing may leave the 1600x870 frame.
 const runtime=readFileSync('src/runtime/authored-hero.js','utf8');
-const HEROES={'mo-bia-kiem-khach':'crescent','xich-nhat-dao-dong':'crescent','ngu-cot-kiem-co':'crescent',
- 'bach-ho-sat-than':'herd','hoa-tinh-lan':'herd','kinh-ho-yeu':'gate'};
+const HEROES={'bach-ho-sat-than':'herd'};
+const DROPPED=['mo-bia-kiem-khach','xich-nhat-dao-dong','ngu-cot-kiem-co','hoa-tinh-lan','kinh-ho-yeu'];
 const ART=['vfx-sp-main','vfx-sp-spark','vfx-sp-ground'];
 const hero=slug=>JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`,'utf8'));
 const ult=slug=>hero(slug).battle.actions.ultimate;
@@ -21,13 +20,22 @@ function webpSize(buf){
  return [buf.readUInt16LE(26)&0x3fff,buf.readUInt16LE(28)&0x3fff];
 }
 
-test('six ultis declare an owner-sourced spectacle; hits, release, dim and sfx keep their values',()=>{
+test('Bạch Hổ declares an owner-sourced spectacle; hits, release, dim and sfx keep their values',()=>{
  for(const [slug,kind] of Object.entries(HEROES)){
   const u=ult(slug),sp=u.cinematic.spectacle;
   assert.ok(sp,slug);assert.equal(sp.kind,kind,slug);assert.match(sp.source,/owner 15\/12\/2026/,slug);
   assert.deepEqual(sp.art,ART,slug);assert.ok(sp.alpha>0&&sp.alpha<=1,slug);
   assert.equal(Object.keys(u.cinematic).at(-1),'spectacle',`${slug} new block appended, owner blocks untouched`);
   if(kind==='herd')assert.ok(sp.count>=1&&sp.count<=8,slug);
+ }
+});
+
+test('the five set pieces the owner turned down are gone: no block, no clip rows, no art files',()=>{
+ assert.match(runtime,/const AUTHORED_SPECTACLES=\{herd:authoredSpectacleHerd\};/);
+ for(const slug of DROPPED){
+  assert.equal(ult(slug).cinematic?.spectacle,undefined,slug);
+  assert.deepEqual(Object.keys(pack(slug).clips).filter(k=>k.startsWith('vfx-sp-')),[],slug);
+  assert.deepEqual(readdirSync(hero(slug).vfxBase).filter(f=>f.startsWith('vfx-sp-')),[],slug);
  }
 });
 

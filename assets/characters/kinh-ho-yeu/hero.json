@@ -202,16 +202,6 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          },
-          "spectacle": {
-            "kind": "gate",
-            "alpha": 1,
-            "source": "owner 15/12/2026 (video tham khảo thứ hai, \"làm 2,3,4\"): additive, dim/backdrop/hits/sfx unchanged; cổng gương sáng dựng đứng mở ra trước hàng địch, mặt gương gợn sóng, mảnh gương bắn vào địch khi trúng đòn; ảnh nướng sẵn vfx-sp-* bằng scripts/hero/build-ult-spectacles.py",
-            "art": [
-              "vfx-sp-main",
-              "vfx-sp-spark",
-              "vfx-sp-ground"
-            ]
           }
         }
       }

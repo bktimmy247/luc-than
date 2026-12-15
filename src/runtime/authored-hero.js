@@ -1535,12 +1535,11 @@ function drawAuthoredBackdrop(ctx,info,bd,age){
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
 // ---- ultimate spectacle (opt-in: hero.json battle.actions.ultimate.cinematic.spectacle) --------------------------
-// Owner 15/12/2026 (second reference video, then "làm 2,3,4"): one big set piece per ultimate, in our own style.
+// Owner 15/12/2026 (second reference video, then "làm 2,3,4"; after the before/after videos the owner kept only
+// Bạch Hổ Sát Thần's spirit tigers and dropped the crescent blade, the fire qilin and the mirror gate).
 // Like the backdrops, every pixel is painted offline (scripts/hero/build-ult-spectacles.py) into the hero's VFX
 // pack as vfx-sp-main / vfx-sp-spark / vfx-sp-ground; here the baked cells are only moved, scaled and faded.
-//  kind  crescent  a giant ')' blade of light sweeps across the whole enemy field on the first hit
-//        herd      spectral beasts (vfx-sp-main flipbook) charge through every enemy row, staggered around the hit
-//        gate      an upright mirror gate opens in front of the enemies, shards burst out of it on the hit
+//  kind  herd      spectral beasts (vfx-sp-main flipbook) charge through every enemy row, staggered around the hit
 //  count (herd) how many beasts, default 5; lead (herd) ms the first beast sets off before the hit, default 420
 //  alpha overall opacity, default 1; art: the three clip keys
 // Two passes: the ground light runs under the units (drawAuthoredCinematic), the set piece over them
@@ -1571,40 +1570,6 @@ function authoredSpectacleEdge(k,x,y,r){return authoredBackdropSm((Math.min(x,k.
 function authoredSpectacleSpark(k,i,x,y,s,rot,alpha){
  const e=authoredSpectacleEdge(k,x,y,s*.75);if(e<=0)return;authoredBackdropSprite(k,'vfx-sp-spark',i%4,x,y,s,s,rot,alpha*e,'lighter');
 }
-function authoredSpectacleCrescentPath(k){
- const c=k.def.clips['vfx-sp-main'],top=k.minY-k.body*1.05,bot=k.maxY+k.body*.15;
- let dh=Math.min(k.H-24,Math.max(420,(bot-top)*1.12));const dw=dh*c.cellW/c.cellH*1.55;   // stretched: a fuller, rounder blade
- const cy=Math.min(k.H-12-dh/2,Math.max(12+dh/2,(top+bot)/2));
- const xa=Math.max(12+dw*.8,k.minX-380),xb=Math.min(k.W-12-dw*.2,k.maxX+300);
- const t0=k.hit-300,t1=k.hit+180,p=authoredBackdropSm((k.age-t0)/(t1-t0));
- return {dh,dw,cy,xa,xb,t0,t1,xe:xa+(xb-xa)*(1-(1-p)*(1-p)*.6-(1-p)*.4),p};
-}
-function authoredSpectacleCrescent(k,under){
- const P=authoredSpectacleCrescentPath(k),{dh,dw,cy,xa,xe,t0,t1}=P,age=k.age,c=k.def.clips['vfx-sp-main'];if(age<t0)return;
- const lv=age<t0+70?(age-t0)/70:age>k.hit+620?Math.max(0,1-(age-k.hit-620)/260):1;if(lv<=0)return;
- if(under){
-  // floor light that follows the blade, then the burnt band it leaves along the front row
-  authoredBackdropCell(k,'vfx-sp-ground',0,Math.max(12,Math.min(k.W-612,xe-dw*.25-300)),k.fy-150,600,300,.55*lv*k.a,'lighter');
-  const tl=Math.max(12,xa-dw*.5),tr=Math.min(k.W-12,xe),fade=age>t1?Math.max(0,1-(age-t1)/700):1;
-  if(tr>tl+20)authoredBackdropCell(k,'vfx-sp-ground',1,tl,cy+dh*.33,tr-tl,dh*.26,.5*fade*lv*k.a,'lighter');
-  return;
- }
- const frame=age<t1?(P.p<.12?0:P.p<.3?1:2):Math.min(5,3+Math.floor((age-t1)/115));
- const sy=.9+.1*Math.min(1,(age-t0)/180);
- // a fainter echo a beat behind, then the blade itself
- const echo=Math.max(0,P.p-.18),ex=xa+(xe-xa)*.86;
- if(echo>0)authoredBackdropCell(k,'vfx-sp-main',Math.min(5,frame+1),ex-dw*.8*.86,cy-dh*.43,dw*.86,dh*.86,.42*lv*k.a,'lighter');
- authoredBackdropCell(k,'vfx-sp-main',frame,xe-dw*.8,cy-dh*sy/2,dw,dh*sy,lv*k.a,'lighter');
- // sparks thrown forward off the edge
- const n=28,R=560*dh/640;
- for(let j=0;j<n;j++){
-  const born=t0+j*(t1-t0+120)/n,life=420,t=age-born;if(t<0||t>life)continue;
-  const r1=authoredBackdropRand(j,3.1),r2=authoredBackdropRand(j,7.7),u=t/life;
-  const dy=(r1-.5)*.86*dh,bx=xa+(xe-xa)*Math.min(1,(born-t0)/(t1-t0))-(R-Math.sqrt(Math.max(0,R*R-dy*dy)))*dw/(dh*c.cellW/c.cellH);
-  const x=bx+u*(120+r2*200),y=cy+dy+u*(r1-.5)*90;
-  authoredSpectacleSpark(k,j,x,y,22+r2*30,j%4===2?0:u*3,(1-u)*lv*k.a);
- }
-}
 function authoredSpectacleHerd(k,under){
  const c=k.def.clips['vfx-sp-main'],n=Math.max(1,Math.min(8,Number(k.sp.count)||5)),D=560,lo=k.lanes[0],hi=k.lanes[k.lanes.length-1];
  const order=[];for(let i=0;i<n;i++)order.push(i);
@@ -1628,33 +1593,7 @@ function authoredSpectacleHerd(k,under){
   }
  }
 }
-function authoredSpectacleGate(k,under){
- const c=k.def.clips['vfx-sp-main'],age=k.age,o0=k.hit-520,o1=k.hit-220,c0=k.hit+380,c1=k.hit+640;if(age<o0||age>c1)return;
- let dh=Math.min(k.H-24,Math.max(440,(k.maxY+k.body*.15)-(k.minY-k.body*1.05)));const dw=dh*c.cellW/c.cellH;
- const gx=Math.min(k.W-12-dw/2,Math.max(12+dw/2,k.minX-170)),cy=Math.min(k.H-12-dh/2,Math.max(12+dh/2,k.fy-k.body*.45));
- const op=authoredBackdropSm((age-o0)/(o1-o0)),cl=age>c0?authoredBackdropSm((age-c0)/(c1-c0)):0;
- const sx=Math.max(.04,op*(1+.08*Math.sin(Math.min(1,(age-o0)/(o1-o0))*Math.PI))*(1-cl*.8)),al=Math.min(1,op*1.4)*(1-cl)*k.a;
- const flash=Math.max(0,1-Math.abs(age-k.hit)/160);
- if(under){
-  authoredBackdropCell(k,'vfx-sp-ground',0,gx-dw*1.3,cy+dh*.5-70,dw*2.6,140,.7*al,'lighter');
-  const tl=gx,tr=Math.min(k.W-12,k.maxX+220);
-  if(tr>tl+20)authoredBackdropCell(k,'vfx-sp-ground',1,tl,k.fy-k.body*.9,tr-tl,k.body*1.6,(.3+.4*flash)*al,'lighter');
-  return;
- }
- if(al<=0)return;
- const ctx=k.ctx;ctx.save();ctx.translate(gx,cy);ctx.scale(sx,1);
- authoredBackdropCell(k,'vfx-sp-main',Math.floor(age/80)%Math.max(1,c.frames),-dw/2,-dh/2,dw,dh,al,'lighter');
- if(flash>0)authoredBackdropCell(k,'vfx-sp-main',(Math.floor(age/80)+3)%Math.max(1,c.frames),-dw*.55,-dh*.55,dw*1.1,dh*1.1,flash*.55*al,'lighter');
- ctx.restore();
- // mirror shards burst out of the gate toward the enemies on the hit
- for(let j=0;j<20;j++){
-  const t=age-k.hit-j*9,life=620;if(t<0||t>life)continue;
-  const r1=authoredBackdropRand(j,4.4),r2=authoredBackdropRand(j,9.2),u=t/life,ease=1-(1-u)*(1-u);
-  const x=gx+ease*(140+r2*(k.maxX-gx+120)),y=cy+(r1-.5)*dh*.8+ease*(r1-.5)*120;
-  authoredSpectacleSpark(k,j,x,y,30+r2*34,r1*6+u*(r2-.5)*8,(1-u)*al+(1-u)*.3);
- }
-}
-const AUTHORED_SPECTACLES={crescent:authoredSpectacleCrescent,herd:authoredSpectacleHerd,gate:authoredSpectacleGate};
+const AUTHORED_SPECTACLES={herd:authoredSpectacleHerd};
 function drawAuthoredSpectacle(ctx,info,sp,age,under){
  const draw=AUTHORED_SPECTACLES[sp&&sp.kind];if(!draw)return;
  const k=authoredSpectacleKit(ctx,info,sp,age);if(!k)return;

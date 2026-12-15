@@ -83,19 +83,19 @@ Chủ dự án xem video tham khảo thứ hai rồi chọn "làm 2,3,4": một 
 
 | Trường | Ý nghĩa |
 |---|---|
-| `kind` | `crescent`: lưỡi chém trăng khuyết khổng lồ quét ngang cả sân địch quanh đòn trúng đầu tiên. `herd`: đàn thú hồn phi xuyên từng hàng địch, lần lượt quanh đòn trúng. `gate`: cổng gương dựng đứng mở ra trước hàng địch, mảnh gương bắn vào địch lúc trúng đòn. |
+| `kind` | `herd`: đàn thú hồn phi xuyên từng hàng địch, lần lượt quanh đòn trúng. |
 | `count` | (`herd`) số con thú, mặc định 5. |
-| `lead` | (`herd`) số ms con đầu tiên xuất phát trước đòn trúng, mặc định 420 (Hoả Tinh Lân dùng 60 để đàn lân chạy khi màn đã tối). |
+| `lead` | (`herd`) số ms con đầu tiên xuất phát trước đòn trúng, mặc định 420. |
 | `alpha` | Độ đậm chung (mặc định 1). |
 | `art` | Ba clip `vfx-sp-*`, được chờ trước khi ra đòn và nạp sẵn lúc vào trận. Script build tự ghi. |
 
-Đang dùng: trăng khuyết cho Mộ Bia Kiếm Khách (ngọc bích viền tím), Xích Nhật Đao Đồng (đỏ mặt trời), Ngư Cốt Kiếm Cơ (xanh nước biển); hổ hồn cho Bạch Hổ Sát Thần (dáng con hổ trong chính ulti của tướng, làm thành hồn sáng); lân lửa cho Hoả Tinh Lân (dáng thú bờm lớn đang vồ lấy từ khung thú trong kho VFX, đốt thành lửa); cổng gương cho Kính Hồ Yêu.
+Đang dùng: hổ hồn cho Bạch Hổ Sát Thần (dáng con hổ trong chính ulti của tướng, làm thành hồn sáng). Chủ dự án đã xem video trước/sau và không giữ ba kiểu còn lại (trăng khuyết cho Mộ Bia, Xích Nhật, Ngư Cốt; lân lửa cho Hoả Tinh Lân; cổng gương cho Kính Hồ Yêu), nên các kiểu đó đã được gỡ hẳn, năm tướng ấy giữ ulti như trước.
 
-Giữ trong khung: đường đi được kẹp để ô ảnh không vượt mép 1600x870, tia lửa và mảnh gương mờ hẳn trước khi chạm mép, vệt sáng mặt sân cũng bị kẹp. Giảm chuyển động (REDUCED_MOTION) và khi skip thì không vẽ; ảnh chưa giải mã xong thì không vẽ.
+Giữ trong khung: đường đi được kẹp để ô ảnh không vượt mép 1600x870, tia lửa mờ hẳn trước khi chạm mép, vệt sáng mặt sân cũng bị kẹp. Giảm chuyển động (REDUCED_MOTION) và khi skip thì không vẽ; ảnh chưa giải mã xong thì không vẽ.
 
-Ảnh: `python3 scripts/hero/build-ult-spectacles.py` (numpy + PIL, seed cố định, vài giây) vẽ lại cả 6 bộ, xoá ảnh `vfx-sp-*` cũ, ghi `name-<sha8>.webp`, dòng provenance và khối `spectacle`; `--preview DIR` xuất ảnh để xem. Sau đó chạy `node scripts/hero/resync-authored-runtime.mjs`. Ngân sách: mỗi tướng ≤ 8 MiB giải nén (hiện khoảng 2 đến 6 MiB).
+Ảnh: `python3 scripts/hero/build-ult-spectacles.py` (numpy + PIL, seed cố định, vài giây) vẽ lại bộ của Bạch Hổ, xoá ảnh `vfx-sp-*` cũ, ghi `name-<sha8>.webp`, dòng provenance và khối `spectacle`; `--preview DIR` xuất ảnh để xem. Sau đó chạy `node scripts/hero/resync-authored-runtime.mjs`. Ngân sách: mỗi tướng ≤ 8 MiB giải nén (Bạch Hổ hiện khoảng 2,7 MiB).
 
-Test: `tests/ult-spectacle.test.mjs` kiểm hash, kích thước và ngân sách atlas, rồi chạy từng khung của cả ulti với 6, 1 và 2 mục tiêu trên canvas ghi lệnh có theo dõi phép biến đổi: không NaN, save/restore cân, mọi ô ảnh nằm trong khung, không vẽ ngoài cửa sổ, không vẽ khi giảm chuyển động, skip hay ảnh chưa tải.
+Test: `tests/ult-spectacle.test.mjs` kiểm hash, kích thước và ngân sách atlas, kiểm năm tướng bị bỏ không còn khối hay ảnh `vfx-sp-*`, rồi chạy từng khung của cả ulti với 6, 1 và 2 mục tiêu trên canvas ghi lệnh có theo dõi phép biến đổi: không NaN, save/restore cân, mọi ô ảnh nằm trong khung, không vẽ ngoài cửa sổ, không vẽ khi giảm chuyển động, skip hay ảnh chưa tải.
 
 ## 5. Các bước làm một ulti
 
