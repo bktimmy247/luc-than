@@ -11,7 +11,9 @@ const ROLLOUT = ['thach-dien-phat-tu', 'lang-tieu', 'hoa-tinh-lan', 'da-diep', '
 const ALL = readdirSync(new URL('../assets/characters/', import.meta.url)).filter(s => existsSync(new URL(`../assets/characters/${s}/hero.json`, import.meta.url)) && ult(s)).sort();
 const WAITING = ['lang-van', 'bach-dien']; // Lang Van: PR #521. Bach Dien: battle.owner legacy, drawn by her own canvas runtime
 const BESPOKE = ['chu-tuoc-hoa-than', 'kim-o-chien-than']; // owner-approved sweep / solar looks: feel only
-const ALLY_ONLY = ['tho-a']; // shields allies, deals no damage
+// Owner 15/12/2026: Tho A's ultimate now throws javelin volleys at every enemy (it used to only shield allies), so it
+// takes the full feel layer like everyone else.
+const ALLY_ONLY = [];
 const runtime = readFileSync(new URL('../src/runtime/authored-hero.js', import.meta.url), 'utf8');
 
 test('each rolled-out ultimate declares a feel block with impact weight and follow-through', () => {
@@ -59,10 +61,11 @@ test('Nguyet Diep keeps her own shake: the new impact adds none, and the feel la
   assert.equal(u.area.shake, 5);
 });
 
-test('Tho A shields allies, so nothing knocks, shakes the ground or zooms on them', () => {
-  const c = ult('tho-a').cinematic;
-  for (const k of ['victim', 'shock', 'debris', 'scorch']) assert.equal(c.feel[k], undefined, k);
-  assert.equal(c.zoom, undefined); assert.equal(c.slowmo, undefined);
+test('Tho A volley: the giant javelin carries the feel, the zoom and the slow motion', () => {
+  const u = ult('tho-a'), c = u.cinematic, giant = u.volley.waves.find(w => w.pattern === 'giant');
+  assert.equal(c.feel.hit, giant.hit); assert.equal(c.impact.hit, giant.hit);
+  assert.equal(c.slowmo.at, u.hits[giant.hit]); assert.equal(c.zoom.full, u.hits[giant.hit]);
+  assert.equal(c.cutin, undefined, 'no portrait cut-in (owner 15/12/2026)');
 });
 
 test('Chu Tuoc and Kim O keep their approved looks: feel only, no screen-level layer', () => {
