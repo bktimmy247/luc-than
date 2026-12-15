@@ -23,10 +23,16 @@ function battleFeedbackBody(unit,time=performance.now()){
   const dx=position?position.x-unit.x:0,dy=position?position.y-unit.y:0;
   return {...body,centerX:body.centerX+dx,topY:body.topY+dy,footY:body.footY+dy,visible};
 }
-function addBattleHitFloater(unit,text,color,large=false){
+function addBattleHitFloater(unit,text,color,large=false,part=false){
   if(!unit)return;
   const raw=String(text??'');
   const critical=raw.match(/^(?:BẠO KÍCH|BAO KICH|CRIT)\s*([−-]?\d[\d.,]*)$/i);
+  // A crit bursts into a quick run of 3 to 5 crit lines that add up to exactly the damage it
+  // dealt (3 in a mass crit, more for bigger hits); each part pops on its own, the last biggest.
+  if(critical&&!part){
+    const parts=battleCritBurstParts(Number(critical[1].replace(/[^\d]/g,'')),battleFeedbackMassCrit(unit));
+    if(parts.length>1){for(const n of parts)addBattleHitFloater(unit,'BẠO KÍCH −'+n,color,large,true);return;}
+  }
   const damage=critical||raw.match(/^(?:[−-]\s*\d[\d.,]*|(?:PHẢN|VIỆN KÍCH|BIẾN CỐ|⚗)\s*[−-]?\s*\d[\d.,]*)$/i);
   const isDamage=Boolean(damage),isCrit=Boolean(critical),now=performance.now();
   const inward=typeof TEAM_ENEMY!=='undefined'&&unit.team===TEAM_ENEMY?-1:1;
@@ -50,8 +56,8 @@ function addBattleHitFloater(unit,text,color,large=false){
   // The visible queue is capped, not the combat/event history: 3 lines, 4 in a crit chain.
   // In a mass crit (two or more other targets just took crits, as in an AoE ult) a chain keeps
   // 3 lines, so each target's stack stays clear of the target standing above it.
-  const crowd=isCrit&&new Set(floaters.filter(f=>f.isCrit&&f.unitId!==unit.id&&now-f.createdAt<=400).map(f=>f.unitId)).size>=2;
-  if(isDamage)while(rows.length>(isCrit&&chain>1&&!crowd?3:2)){
+  const crowd=isCrit&&battleFeedbackMassCrit(unit);
+  if(isDamage)while(rows.length>(isCrit&&chain>1&&!crowd?4:2)){
     const retired=rows.shift(),index=floaters.indexOf(retired);
     if(index>=0)floaters.splice(index,1);
   }
@@ -65,6 +71,23 @@ function addBattleHitFloater(unit,text,color,large=false){
   if(isDamage&&showAt>now)floater.held=true;
   floaters.push(floater);
   if(isDamage&&!floater.held)stackBattleHitRows(floater);
+}
+function battleFeedbackMassCrit(unit){
+  const now=performance.now();
+  return new Set(floaters.filter(f=>f.isCrit&&f.unitId!==unit.id&&now-f.createdAt<=400).map(f=>f.unitId)).size>=2;
+}
+// Split a crit's damage into rising parts that sum to it exactly. The split is fixed by the
+// amount, so the same hit always bursts the same way; tiny hits stay one line.
+function battleCritBurstParts(total,mass){
+  if(!(total>=30))return [total];
+  const count=mass?3:Math.max(3,Math.min(5,String(total).length));
+  const weights=[];
+  for(let i=0;i<count;i++){const jitter=(Math.imul(total*(i+7)|0,2654435761)>>>0)%1000/1000;weights.push(1+i*.35+jitter*.3);}
+  const sum=weights.reduce((a,b)=>a+b,0),parts=[];
+  let left=total;
+  for(let i=0;i<count-1;i++){const n=Math.max(1,Math.floor(total*weights[i]/sum));parts.push(n);left-=n;}
+  parts.push(left);
+  return parts;
 }
 // Height of a damage row's ink above its baseline: a crit's digits, plus its BẠO KÍCH label
 // unless a newer crit in the chain has taken the label over.

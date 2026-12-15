@@ -198,3 +198,29 @@ test('rows pushed to the top of the screen fade there instead of being cut off',
   assert.ok(middle.y>=36&&middle.life>1,'rows with room keep their life');
   assert.equal(newest.life,1.05);
 });
+
+test('a crit bursts into 3 to 5 rising crit lines that add up to exactly the damage dealt',()=>{
+  const {c,tick}=feedbackContext();
+  c.addBattleHitFloater(c.unit,'BẠO KÍCH −12345','red');
+  const parts=Array.from(c.floaters,f=>Number(f.text.match(/\d+$/)[0]));
+  assert.equal(parts.length,5,'a five-digit crit keeps all five lines');
+  assert.equal(parts.reduce((a,b)=>a+b,0),12345);
+  assert.ok(c.floaters.every(f=>f.isCrit&&/^BẠO KÍCH −\d+$/.test(f.text)));
+  assert.deepEqual(Array.from(c.floaters,f=>f.createdAt-c.floaters[0].createdAt),[0,55,110,165,220]);
+  assert.deepEqual(Array.from(c.battleCritBurstParts(12345,false)),parts,'the same hit always bursts the same way');
+  for(const n of [688,1008,3725])assert.equal(c.battleCritBurstParts(n,false).length,Math.max(3,String(n).length));
+  assert.deepEqual(Array.from(c.battleCritBurstParts(29,false)),[29],'tiny crits stay one line');
+  tick(1000);
+});
+test('in a mass crit each burst is 3 lines, so stacks stay clear of the row above',()=>{
+  const {c,tick}=feedbackContext();
+  const units=[c.unit,{id:'b',x:500,y:400,hp:100},{id:'d',x:700,y:400,hp:100}];
+  for(const u of units){c.addBattleHitFloater(u,'BẠO KÍCH −3725','red');tick(35);}
+  assert.equal(c.floaters.filter(f=>f.unitId==='d').length,3);
+  assert.equal(c.floaters.filter(f=>f.unitId==='d').reduce((s,f)=>s+Number(f.text.match(/\d+$/)[0]),0),3725);
+});
+test('battle.html embeds the current hit-feedback and damage-floater runtimes verbatim',()=>{
+  const html=readFileSync('battle.html','utf8');
+  for(const path of ['src/runtime/battle-hit-feedback.js','src/runtime/damage-floater-renderer.js'])
+    assert.ok(html.includes(readFileSync(path,'utf8').trim()),path);
+});
