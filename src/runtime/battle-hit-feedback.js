@@ -34,6 +34,11 @@ function addBattleHitFloater(unit,text,color,large=false){
   // Reflow on contact, including rows that have already risen, so slow hits do not
   // leave holes. Preserve each row's lifetime and value; never aggregate damage.
   const rows=floaters.filter(f=>f.unitId===unit.id&&f.isDamage===isDamage&&f.life>0);
+  // Crits landing within 450ms of the previous crit on the same unit form a chain:
+  // each one pops a little larger, and every row already up bounces as it lands.
+  const lastCrit=isCrit?rows.filter(f=>f.isCrit).at(-1):null;
+  const chain=lastCrit&&now-lastCrit.createdAt<=450?(lastCrit.chain||1)+1:1;
+  if(isDamage)for(const row of rows)row.bumpAt=now;
   // The visible queue is capped, not the combat/event history.
   if(isDamage)while(rows.length>2){
     const retired=rows.shift(),index=floaters.indexOf(retired);
@@ -43,11 +48,13 @@ function addBattleHitFloater(unit,text,color,large=false){
   // A crit is drawn larger with its BẠO KÍCH label above it: the row above a crit clears
   // that label, and a crit sits a little higher above the row under it.
   const inward=typeof TEAM_ENEMY!=='undefined'&&unit.team===TEAM_ENEMY?-1:1;
-  let ceiling=y-gap,offset=0,belowCrit=isCrit;
+  // Chained crits are drawn larger, so they take a little more room each step.
+  const step=f=>f.isCrit?5*(Math.min(4,f.chain||1)-1):0;
+  let ceiling=y-gap,offset=0,below={isCrit,chain};
   for(let i=rows.length-1;i>=0;i--){
     const row=rows[i],rank=rows.length-i;
     if(isDamage){
-      offset+=(belowCrit?40:gap)+(row.isCrit?10:0);belowCrit=row.isCrit;
+      offset+=(below.isCrit?40:gap)+step(below)+(row.isCrit?10+step(row):0);below=row;
       row.y=y-offset;
       row.x=x-inward*rank*3;
       row.anchorX=x;row.anchorY=body.topY;
@@ -55,7 +62,7 @@ function addBattleHitFloater(unit,text,color,large=false){
     ceiling=row.y-gap;
   }
   const normalized=critical?'BẠO KÍCH '+critical[1]:isDamage?'−'+raw.match(/\d[\d.,]*$/)[0]:raw;
-  floaters.push({unitId:unit.id,createdAt:now,x,y,text:normalized,color,large,isDamage,isCrit,
+  floaters.push({unitId:unit.id,createdAt:now,x,y,text:normalized,color,large,isDamage,isCrit,chain,
     life:isDamage?1.05:1,drift:0,anchorX:x,anchorY:body.topY,followVictim:true});
 }
 function updateBattleHitFloater(floater,delta){

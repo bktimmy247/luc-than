@@ -1,8 +1,22 @@
 // Damage numbers. A crit lands 1.7x larger than a normal hit, under a small BẠO KÍCH
-// label, and flashes white for its first frame. Every damage number ticks its last digit
-// into place, so a hit reads as "counted" rather than printed. Reduced motion: no flash,
-// no tick, no oversized pop.
+// label, and flashes white for its first frame. Crits in quick succession grow a step
+// each, and the rows already up bounce as each new hit lands. Every damage number ticks
+// its last digit into place, so a hit reads as "counted" rather than printed.
+// Reduced motion: no flash, no tick, no bounce, no oversized pop.
+// Fonts: digits in Lilita One, label in Paytone One (both SIL OFL 1.1, Google Fonts),
+// shipped as tiny subsets in assets/fonts; Arial until they load.
 const DAMAGE_FLOATER_NORMAL_PX=18,DAMAGE_FLOATER_CRIT_PX=31,DAMAGE_FLOATER_FLASH_S=.045,DAMAGE_FLOATER_ROLL_S=.12;
+function damageFloaterFonts(){
+  const g=typeof globalThis!=='undefined'?globalThis:{};
+  if(g.__hvDamageFonts||typeof FontFace==='undefined'||typeof document==='undefined'||!document.fonts)return;
+  g.__hvDamageFonts=true;
+  for(const [family,file] of [['HV Damage Digits','lilita-one-damage-digits'],['HV Damage Label','paytone-one-bao-kich']]){
+    try{
+      const face=new FontFace(family,"url('assets/fonts/"+file+".woff2') format('woff2')",{weight:'100 900'});
+      document.fonts.add(face);face.load().catch(()=>{});
+    }catch(_){}
+  }
+}
 function damageFloaterPop(age,crit,still){
   if(crit&&!still){
     if(age<.07)return .45+(age/.07)*.95;
@@ -24,18 +38,26 @@ function damageFloaterRoll(number,age,still){
   return {head:number.slice(0,-1),tail:String(shown),drop:(1-age/DAMAGE_FLOATER_ROLL_S)*.16};
 }
 function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
+  damageFloaterFonts();
   const still=typeof REDUCED_MOTION!=='undefined'&&Boolean(REDUCED_MOTION);
   const crit=Boolean(floater.isCrit);
   let pop=damageFloaterPop(age,crit,still);
-  const fontPx=crit?DAMAGE_FLOATER_CRIT_PX:DAMAGE_FLOATER_NORMAL_PX;
+  // Bounce when a newer hit lands under this row.
+  if(!still&&floater.bumpAt>=floater.createdAt){
+    const t=(floater.createdAt+age*1000-floater.bumpAt)/1000;
+    if(t>=0&&t<.14)pop*=1+(crit?.16:.08)*Math.sin(Math.PI*t/.14);
+  }
+  const chain=crit&&!still?Math.max(1,Math.min(4,Number(floater.chain)||1)):1;
+  const fontPx=crit?Math.round(DAMAGE_FLOATER_CRIT_PX*(1+.08*(chain-1))):DAMAGE_FLOATER_NORMAL_PX;
   const critical=String(floater.text).match(/^(?:BẠO KÍCH|BAO KICH|CRIT)\s*([−-]?\d[\d.,]*)$/i);
   const rawNumber=critical?critical[1]:String(floater.text);
   const number=rawNumber.replace(/^([−-]?)(\d+)$/,(_,sign,digits)=>sign+digits.padStart(3,'0'));
-  const font=size=>'900 italic '+size+'px "Arial","DejaVu Sans",system-ui,sans-serif';
+  const font=size=>'900 '+size+'px "HV Damage Digits","Arial","DejaVu Sans",system-ui,sans-serif';
+  const labelFont=size=>'900 '+size+'px "HV Damage Label","Arial","DejaVu Sans",system-ui,sans-serif';
   const labelPx=13,label='BẠO KÍCH';
   context.font=font(fontPx);const numberWidth=context.measureText(number).width;
   let labelWidth=0;
-  if(crit){context.font=font(labelPx);labelWidth=context.measureText(label).width+16;}
+  if(crit){context.font=labelFont(labelPx);labelWidth=context.measureText(label).width+16;}
   const width=Math.max(numberWidth,labelWidth);
   let safe=visibleFloaterBounds(width*pop,10);
   // The column remains inside the visible canvas even for large damage values.
@@ -57,7 +79,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     context.lineTo(sx+6,ly);context.lineTo(sx+1.6,ly+1.6);context.lineTo(sx,ly+6);
     context.lineTo(sx-1.6,ly+1.6);context.lineTo(sx-6,ly);context.lineTo(sx-1.6,ly-1.6);
     context.closePath();context.stroke();context.fill();
-    context.font=font(labelPx);
+    context.font=labelFont(labelPx);
     context.strokeText(label,left+14,ly);context.fillStyle=flash?'#ffffff':'#ff6f8e';context.fillText(label,left+14,ly);
   }
   context.lineWidth=crit?4.5:3;

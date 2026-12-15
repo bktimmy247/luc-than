@@ -122,3 +122,15 @@ test('rows clear a crit: 40 above a crit for its label, 10 more under a crit for
   assert.equal(c.floaters[2].y-c.floaters[1].y,24);
   assert.equal(c.floaters[1].y-c.floaters[0].y,40);
 });
+
+test('crits within 450ms chain up, a slow crit restarts the chain, and landing bumps the rows above',()=>{
+  const {c,tick}=feedbackContext();
+  c.addBattleHitFloater(c.unit,'BẠO KÍCH 1','red');tick(70);
+  c.addBattleHitFloater(c.unit,'−2','yellow');tick(70);
+  c.addBattleHitFloater(c.unit,'BẠO KÍCH 3','red');
+  assert.deepEqual(Array.from(c.floaters,f=>f.chain),[1,1,2]);
+  assert.equal(c.floaters[0].bumpAt,c.floaters[2].createdAt);
+  assert.equal(c.floaters[2].bumpAt,undefined);
+  tick(600);c.addBattleHitFloater(c.unit,'BẠO KÍCH 4','red');
+  assert.equal(c.floaters.at(-1).chain,1);
+});
