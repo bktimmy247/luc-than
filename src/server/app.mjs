@@ -691,6 +691,8 @@ export function createApp(deps) {
         return (b.power || 0) - (a.power || 0);
       });
       return ok({
+        // Ke hoach #543 viec 1.4: so lieu do nguoi choi gui, may chu chua kiem.
+        verified: false,
         top: sorted.slice(0, 20).map(p => ({
           user: p.user,
           rank: p.rank,

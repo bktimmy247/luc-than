@@ -6643,6 +6643,7 @@ async function netLeaderboard(by){ const box=document.getElementById('lbBox'); i
   try{ const j=await api('/api/leaderboard?by='+by);
     box.innerHTML=(j.top||[]).map((u,i)=>`<div class="quest"><div class="qt">${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)} ${esc(u.user)}</div>
       <div class="qp">${by==='arena'?('Hạng '+u.rank):by==='tower'?('Tầng '+u.towerBest):('LC '+hvShownPower(u.power))}</div></div>`).join('')||'Chưa có ai.';
+    if(j.verified===false) box.innerHTML+='<div class="lb-unverified" style="font-size:11px;opacity:.7;margin-top:6px">Số liệu do người chơi gửi, chưa được máy chủ kiểm.</div>';
   }catch(e){ box.innerHTML='Lỗi: '+esc(e.message); } }
 async function netAuth(kind){
   if(__HV_QA_STARUP__){toast('QA chỉ dùng hồ sơ khách cục bộ.');return;}
