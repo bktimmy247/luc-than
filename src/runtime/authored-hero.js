@@ -98,6 +98,7 @@ function warmAuthoredBattle(){
  // ultimate backdrop atlases (cinematic.backdrop.art): decode at battle start, not on the cast
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.backdrop?.art||[])if(d.clips[key])authoredPage(d,key,0);
  for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.spectacle?.art||[])if(d.clips[key])authoredPage(d,key,0);
+ for(const d of defs)for(const key of d.battle?.actions?.ultimate?.cinematic?.karmicFire?.art||[])if(d.clips[key])authoredPage(d,key,0);
  const cues=[...new Set(defs.flatMap(d=>d.sfxCues))];
  for(const cue of cues)void window.HonVietSfx?.prepare?.(cue,{timeoutMs:8000});
  window.__HV_AUTHORED_WARM={battleId,heroes:defs.map(d=>d.id),cues};
@@ -1393,6 +1394,7 @@ function drawAuthoredCinematic(ctx,time){
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
+  if(cin.karmicFire)drawAuthoredKarmicFire(ctx,info,age,true);
   if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,true);
   // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
   if(cin.cutin&&cin.cutin.layer==='behind'&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){
@@ -1408,6 +1410,65 @@ function drawAuthoredCinematic(ctx,time){
   if(cin.feel&&typeof drawAuthoredFeelUnder==='function')drawAuthoredFeelUnder(ctx,info,cin.feel,age,time);
  }
 }
+// ---- Tu La karmic fire (opt-in cinematic.karmicFire; additive, no combat or clock ownership) -----------------
+// All visible motifs are cells of the owner's existing painted VFX atlas. No generated principal geometry,
+// filters, private image cache or new atlas. The rear braid/floor reflection and front braid/eruption/embers
+// have separate envelopes. Existing area, dim, slowmo, impact and feel paths remain untouched.
+function drawAuthoredKarmicFire(ctx,info,age,under){
+ const k=info.spec?.cinematic?.karmicFire;if(!k||!info.def||!info.start||info.battleId!==state.battleId)return;
+ if(authoredFeelReduced()||(typeof __hvIsSkipping==='function'&&__hvIsSkipping()))return;
+ const key=k.art?.[0],c=info.def.clips[key];if(!c||!authoredBackdropImg(info.def,key))return;
+ const hit=Number(info.spec.hits[0]),end=Number(info.spec.vfxEnd),q=k.charge,actor=info.actor;
+ if(age<q.from||age>end)return;
+ const packet={ctx,def:info.def},h=authoredBodyHeight(actor),dir=authoredFacing(actor);
+ // Source-over retains the painting's dark red folds instead of blowing it out with additive white.
+ const cell=(frame,x,y,w,ht,rot,a)=>{
+  // Keep the entire rotated painting inside the world, not a clipped or feathered atlas edge.
+  const co=Math.abs(Math.cos(rot)),si=Math.abs(Math.sin(rot)),hx=(w*co+ht*si)*.5+12,hy=(w*si+ht*co)*.5+12;
+  x=Math.max(hx,Math.min(WORLD.width-hx,x));y=Math.max(hy,Math.min(WORLD.height-hy,y));
+  authoredBackdropSprite(packet,key,Math.min(c.frames-1,Math.max(0,frame|0)),x,y,w,ht,rot,a,'source-over');
+ };
+ ctx.save();try{
+  if(age<q.to+q.fade){
+   const p=authoredFeelSm((age-q.from)/(q.to-q.from)),env=Math.min(1,(age-q.from)/180)*Math.max(0,1-Math.max(0,age-q.to)/q.fade);
+   for(let i=0;i<Math.min(4,q.count);i++){
+    const turn=(age-q.from)*.0042+i*Math.PI*2/q.count,back=Math.sin(turn)<0;if(back!==under)continue;
+    const radius=h*(.82-.43*p),x=actor.x+Math.cos(turn)*radius*dir,y=actor.y-h*(.36+.5*p)+Math.sin(turn)*h*.19;
+    cell(2+Math.floor((age-q.from+i*95)/110)%12,x,y,h*(.70-.18*p),h*(.42+.12*p),Math.cos(turn)*.5*dir,env*(under?.42:.62));
+   }
+  }
+  const d=age-hit;if(d<0)return;
+  const foes=(info.targets||[]).map(getUnit).filter(Boolean).sort((a,b)=>a.y-b.y);
+  for(const t of foes){
+   const bh=authoredBodyHeight(t),e=k.eruption,em=k.embers;
+   if(under&&d<em.ms){
+    const env=Math.min(1,d/70)*Math.pow(Math.max(0,1-d/em.ms),.8);
+    cell(9+Math.floor(d/100)%12,t.x,t.y-bh*.025,bh*1.7,bh*.32,0,env*.42);
+   }
+   if(!under&&d<e.ms){
+    const p=d/e.ms,env=Math.min(1,(d+18)/55)*Math.pow(1-p,1.3),height=bh*e.scale*(.74+.26*authoredFeelSm(d/100));
+    cell(4+Math.floor(p*16),t.x,t.y-height*.43,height*c.cellW/c.cellH*.62,height,-dir*.08,e.alpha*env);
+   }
+   if(!under&&d<em.ms){
+    const n=Math.min(18,em.n);
+    for(let i=0;i<n;i++){
+     const seed=authoredBackdropRand(i,4.1),delay=i*13,local=d-delay;if(local<0)continue;
+     const life=em.ms-delay,u=local/life,angle=i*2.39996;
+     const x=t.x+Math.cos(angle)*bh*(.12+u*(.75+seed*.55)),y=t.y-bh*.45-Math.sin(u*Math.PI*.82)*bh*(.35+seed*.9);
+     const size=bh*(.055+seed*.065)*(1-u*.5),alpha=em.alpha*Math.min(1,local/50)*Math.pow(1-u,1.4);
+     cell(12+(i%10),x,y,size*1.6,size,angle+u*2,alpha);
+    }
+   }
+  }
+ }finally{ctx.restore();}
+}
+function drawAuthoredKarmicFires(ctx,time){
+ for(const info of authoredActions){if(!info.spec?.cinematic?.karmicFire)continue;
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
+  drawAuthoredKarmicFire(ctx,info,age,false);
+ }
+}
+// ---- end Tu La karmic fire -------------------------------------------------------------------------------
 // ---- ultimate backdrop (opt-in: hero.json battle.actions.ultimate.cinematic.backdrop) ----------------------------
 // Owner 14/12/2026 ("ulti nào nên có background để hoành tráng hơn", "Làm cả 6 đi", then "học Kim Ô ... làm cho thật"):
 // the same recipe as the Kim Ô solar ultimate. Every scene-fixed pixel is painted offline by our own renderer
@@ -2589,6 +2650,7 @@ function drawAuthoredHeroVfx(ctx,time){
   }
  }
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
+ if(typeof drawAuthoredKarmicFires==='function')drawAuthoredKarmicFires(ctx,time);
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }

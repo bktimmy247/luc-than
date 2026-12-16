@@ -198,7 +198,21 @@
             "bloom": {
               "alpha": 0.25,
               "scale": 1.15
+            },
+            "debris": {
+              "source": "tula-ulti 16/12/2026: real scene-pixel fragments, additive only",
+              "n": 7,
+              "size": 0.07,
+              "up": 0.85,
+              "spread": 0.65
             }
+          },
+          "karmicFire": {
+            "source": "tula-ulti 16/12/2026: owner vfxulti.mp4 atlas pixels only; additive charge braid, contact eruption, ash; original area/feel/camera/SFX preserved",
+            "art": ["vfx-ultimate"],
+            "charge": {"from": 1450, "to": 2480, "fade": 240, "count": 3},
+            "eruption": {"ms": 620, "scale": 2.2, "alpha": 0.52},
+            "embers": {"ms": 1050, "n": 14, "alpha": 0.58}
           }
         }
       }
