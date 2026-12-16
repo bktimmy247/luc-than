@@ -180,6 +180,14 @@ async function runOne(browser, name, seed, roster, { skip = true, speed = 1, tim
   return run;
 }
 
+const median = xs => { const v = xs.filter(Number.isFinite).sort((a, b) => a - b); return v.length ? v[Math.floor((v.length - 1) / 2)] : null; };
+const max = xs => { const v = xs.filter(Number.isFinite); return v.length ? Math.max(...v) : null; };
+function stats(runs) {
+  return { n: runs.length, loadMs: { median: median(runs.map(r => r.loadMs)), max: max(runs.map(r => r.loadMs)) },
+    battleMs: { median: median(runs.map(r => r.battleMs)), max: max(runs.map(r => r.battleMs)) },
+    actions: { median: median(runs.map(r => r.result?.actionCount)), max: max(runs.map(r => r.result?.actionCount)) },
+    heapUsedMB: { median: median(runs.map(r => r.heapUsedMB)), max: max(runs.map(r => r.heapUsedMB)) } };
+}
 const summary = r => ({ name: r.name, loadMs: r.loadMs, battleMs: r.battleMs, winner: r.result?.winner, round: r.result?.round, actions: r.result?.actionCount, outcome: r.outcomeHash, replay: r.replayHash, replayActions: r.replayActions, ruleRng: r.ruleRngCalls, mathRandom: r.result?.random?.total, heapMB: r.heapUsedMB, exceptions: r.exceptions?.length, errors: r.errors?.length ? r.errors : undefined });
 
 export async function run() {
@@ -191,7 +199,7 @@ export async function run() {
   const heroes = allHeroes();
   const roster = heroes.slice(0, 12);
   const browser = await startBrowser();
-  const report = { scope: 'Real built battle.html, real authored heroes, fixed combatSeed. Chromium only. No save, no API.', revision: process.env.GITHUB_SHA || 'local', heroCount: heroes.length, roster: roster.map(h => h.sourceId), runs: [], coverage: [] };
+  const report = { scope: 'Real built battle.html, real authored heroes, fixed combatSeed. Chromium only. No save, no API.', revision: process.env.GITHUB_SHA || 'local', heroCount: heroes.length, roster: roster.map(h => h.sourceId), runs: [], coverage: [], cost: {} };
   try {
     // 0.1 four classic runs
     report.runs.push(await runOne(browser, 'A1-skip', 'det-seed-A', roster));
@@ -212,6 +220,13 @@ export async function run() {
           mathRandom: [first.result?.random?.total, second.result?.random?.total], randomSites: first.result?.random?.sites?.slice(0, 8) || [], battleMs: [first.battleMs, second.battleMs], errors: [...first.errors, ...second.errors] });
         console.log(`${m.id} ${seed}: ${report.coverage.at(-1).same ? 'same' : 'DIFF'} ${first.result?.winner} r${first.result?.round} a${first.result?.actionCount}`);
       }
+    }
+    // 0.2 cost: normal 6v6, boss-objective 6v6, longest (identical teams, 15 rounds), 5x each
+    const mirror = [...roster.slice(0, 6), ...roster.slice(0, 6)];
+    for (const [key, opts, r] of [['normal6v6', {}, roster], ['boss6v6', { boss: true }, roster], ['mirrorLongest', {}, mirror]]) {
+      const runs = [];
+      for (let i = 0; i < 5; i++) runs.push(await runOne(browser, `cost-${key}-${i}`, `det-cost-${i}`, r, opts));
+      report.cost[key] = { ...stats(runs), rounds: runs.map(x => x.result?.round), runs: runs.map(summary) };
     }
   } finally {
     await browser.close();
@@ -248,7 +263,7 @@ export async function run() {
     missingHeroes: heroes.map(h => h.sourceId).filter(id => !covered.has(id))
   };
   writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ verdict: report.verdict, runs: report.runs.map(summary) }, null, 2));
+  console.log(JSON.stringify({ verdict: report.verdict, runs: report.runs.map(summary), cost: Object.fromEntries(Object.entries(report.cost).map(([k, v]) => [k, { ...v, runs: undefined }])) }, null, 2));
   // Report-only: this job measures, it does not gate merges.
 }
 
