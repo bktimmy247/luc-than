@@ -1,0 +1,29 @@
+name: Battle determinism audit
+# Phase 0 of the server battle-verification plan. Report-only: it measures
+# whether the real battle.html gives the same result for the same seed and how
+# long an instant-skip battle takes. It never gates a merge.
+on:
+  push:
+    paths: ['scripts/qa-battle-determinism.mjs', '.github/workflows/battle-determinism.yml']
+  workflow_dispatch:
+permissions: {contents: read}
+jobs:
+  determinism:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: npm install
+      - run: npm run build
+      - name: Same seed twice, other seed, played x3, every hero both sides, cost
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-battle-determinism.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: battle-determinism
+          path: evidence/determinism/
+          retention-days: 14
