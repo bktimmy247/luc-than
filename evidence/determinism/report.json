@@ -1,0 +1,2611 @@
+{
+  "scope": "Real built battle.html, real authored heroes, fixed combatSeed. Chromium only. No save, no API.",
+  "revision": "local",
+  "heroCount": 58,
+  "roster": [
+    "hero_splus_bach_dien",
+    "hero_splus_bach_ho_sat_than",
+    "hero_splus_bach_nhan_dong_nhan",
+    "hero_splus_van_phong",
+    "hero_splus_bich_diep_thuyen_phu",
+    "hero_splus_can_hon_phan_quan",
+    "hero_splus_chi_dien_hon_su",
+    "hero_splus_chu_tuoc_hoa_than",
+    "hero_splus_chuc_long_hoa_dong",
+    "hero_splus_cot_luan_thiet_nu",
+    "hero_splus_da_diep",
+    "hero_splus_dang_lung_ngu_nu"
+  ],
+  "runs": [
+    {
+      "name": "A1-skip",
+      "seed": "det-seed-A",
+      "skip": true,
+      "speed": 1,
+      "boss": false,
+      "autoToggle": false,
+      "matchup": null,
+      "roster": [
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_bach_nhan_dong_nhan",
+        "hero_splus_van_phong",
+        "hero_splus_bich_diep_thuyen_phu",
+        "hero_splus_can_hon_phan_quan",
+        "hero_splus_chi_dien_hon_su",
+        "hero_splus_chu_tuoc_hoa_than",
+        "hero_splus_chuc_long_hoa_dong",
+        "hero_splus_cot_luan_thiet_nu",
+        "hero_splus_da_diep",
+        "hero_splus_dang_lung_ngu_nu"
+      ],
+      "errors": [],
+      "loadMs": 767,
+      "autoToggles": 0,
+      "elapsedMs": 6506,
+      "battleMs": 6506,
+      "heapUsedMB": 8.5,
+      "result": {
+        "mode": "result",
+        "winner": "enemy",
+        "round": 10,
+        "actionCount": 98,
+        "reason": "party-wiped",
+        "units": [
+          {
+            "id": "enemy-hero_splus_chi_dien_hon_su",
+            "team": "enemy",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 48
+          },
+          {
+            "id": "enemy-hero_splus_chu_tuoc_hoa_than",
+            "team": "enemy",
+            "hp": 474,
+            "maxHp": 10500,
+            "energy": 70
+          },
+          {
+            "id": "enemy-hero_splus_chuc_long_hoa_dong",
+            "team": "enemy",
+            "hp": 1353,
+            "maxHp": 11000,
+            "energy": 58
+          },
+          {
+            "id": "enemy-hero_splus_cot_luan_thiet_nu",
+            "team": "enemy",
+            "hp": 9727,
+            "maxHp": 13500,
+            "energy": 34
+          },
+          {
+            "id": "enemy-hero_splus_da_diep",
+            "team": "enemy",
+            "hp": 7293,
+            "maxHp": 11200,
+            "energy": 17
+          },
+          {
+            "id": "enemy-hero_splus_dang_lung_ngu_nu",
+            "team": "enemy",
+            "hp": 6454,
+            "maxHp": 11000,
+            "energy": 62
+          },
+          {
+            "id": "player-hero_splus_bach_dien",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10500,
+            "energy": 85
+          },
+          {
+            "id": "player-hero_splus_bach_ho_sat_than",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 51
+          },
+          {
+            "id": "player-hero_splus_bach_nhan_dong_nhan",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10500,
+            "energy": 27
+          },
+          {
+            "id": "player-hero_splus_bich_diep_thuyen_phu",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11500,
+            "energy": 21
+          },
+          {
+            "id": "player-hero_splus_can_hon_phan_quan",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 72
+          },
+          {
+            "id": "player-hero_splus_van_phong",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10200,
+            "energy": 31
+          }
+        ],
+        "random": {
+          "total": 216,
+          "sites": [
+            [
+              "at authoredPouncePuff (battle.html?embedded=1&session=det-A1-skip:11085",
+              100
+            ],
+            [
+              "at authoredPounceEmbers (battle.html?embedded=1&session=det-A1-skip:11090",
+              96
+            ],
+            [
+              "at authoredPouncePuff (battle.html?embedded=1&session=det-A1-skip:11084",
+              20
+            ]
+          ]
+        }
+      },
+      "replayHash": "f9477e92f44bd2fc",
+      "replaySeed": "det-seed-A",
+      "replayRounds": 0,
+      "replayMoves": 0,
+      "replayActions": 0,
+      "ruleRngCalls": 0,
+      "replayEvents": 0,
+      "replayNonEmpty": false,
+      "outcomeHash": "4dbe9dc8fac3bbb5",
+      "exceptions": []
+    },
+    {
+      "name": "A2-skip",
+      "seed": "det-seed-A",
+      "skip": true,
+      "speed": 1,
+      "boss": false,
+      "autoToggle": false,
+      "matchup": null,
+      "roster": [
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_bach_nhan_dong_nhan",
+        "hero_splus_van_phong",
+        "hero_splus_bich_diep_thuyen_phu",
+        "hero_splus_can_hon_phan_quan",
+        "hero_splus_chi_dien_hon_su",
+        "hero_splus_chu_tuoc_hoa_than",
+        "hero_splus_chuc_long_hoa_dong",
+        "hero_splus_cot_luan_thiet_nu",
+        "hero_splus_da_diep",
+        "hero_splus_dang_lung_ngu_nu"
+      ],
+      "errors": [],
+      "loadMs": 735,
+      "autoToggles": 0,
+      "elapsedMs": 7182,
+      "battleMs": 7182,
+      "heapUsedMB": 8.8,
+      "result": {
+        "mode": "result",
+        "winner": "enemy",
+        "round": 10,
+        "actionCount": 98,
+        "reason": "party-wiped",
+        "units": [
+          {
+            "id": "enemy-hero_splus_chi_dien_hon_su",
+            "team": "enemy",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 48
+          },
+          {
+            "id": "enemy-hero_splus_chu_tuoc_hoa_than",
+            "team": "enemy",
+            "hp": 474,
+            "maxHp": 10500,
+            "energy": 70
+          },
+          {
+            "id": "enemy-hero_splus_chuc_long_hoa_dong",
+            "team": "enemy",
+            "hp": 1353,
+            "maxHp": 11000,
+            "energy": 58
+          },
+          {
+            "id": "enemy-hero_splus_cot_luan_thiet_nu",
+            "team": "enemy",
+            "hp": 9727,
+            "maxHp": 13500,
+            "energy": 34
+          },
+          {
+            "id": "enemy-hero_splus_da_diep",
+            "team": "enemy",
+            "hp": 7293,
+            "maxHp": 11200,
+            "energy": 17
+          },
+          {
+            "id": "enemy-hero_splus_dang_lung_ngu_nu",
+            "team": "enemy",
+            "hp": 6454,
+            "maxHp": 11000,
+            "energy": 62
+          },
+          {
+            "id": "player-hero_splus_bach_dien",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10500,
+            "energy": 85
+          },
+          {
+            "id": "player-hero_splus_bach_ho_sat_than",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 51
+          },
+          {
+            "id": "player-hero_splus_bach_nhan_dong_nhan",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10500,
+            "energy": 27
+          },
+          {
+            "id": "player-hero_splus_bich_diep_thuyen_phu",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11500,
+            "energy": 21
+          },
+          {
+            "id": "player-hero_splus_can_hon_phan_quan",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 72
+          },
+          {
+            "id": "player-hero_splus_van_phong",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10200,
+            "energy": 31
+          }
+        ],
+        "random": {
+          "total": 216,
+          "sites": [
+            [
+              "at authoredPouncePuff (battle.html?embedded=1&session=det-A2-skip:11085",
+              100
+            ],
+            [
+              "at authoredPounceEmbers (battle.html?embedded=1&session=det-A2-skip:11090",
+              96
+            ],
+            [
+              "at authoredPouncePuff (battle.html?embedded=1&session=det-A2-skip:11084",
+              20
+            ]
+          ]
+        }
+      },
+      "replayHash": "f9477e92f44bd2fc",
+      "replaySeed": "det-seed-A",
+      "replayRounds": 0,
+      "replayMoves": 0,
+      "replayActions": 0,
+      "ruleRngCalls": 0,
+      "replayEvents": 0,
+      "replayNonEmpty": false,
+      "outcomeHash": "4dbe9dc8fac3bbb5",
+      "exceptions": []
+    },
+    {
+      "name": "B-skip",
+      "seed": "det-seed-B",
+      "skip": true,
+      "speed": 1,
+      "boss": false,
+      "autoToggle": false,
+      "matchup": null,
+      "roster": [
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_bach_nhan_dong_nhan",
+        "hero_splus_van_phong",
+        "hero_splus_bich_diep_thuyen_phu",
+        "hero_splus_can_hon_phan_quan",
+        "hero_splus_chi_dien_hon_su",
+        "hero_splus_chu_tuoc_hoa_than",
+        "hero_splus_chuc_long_hoa_dong",
+        "hero_splus_cot_luan_thiet_nu",
+        "hero_splus_da_diep",
+        "hero_splus_dang_lung_ngu_nu"
+      ],
+      "errors": [],
+      "loadMs": 617,
+      "autoToggles": 0,
+      "elapsedMs": 5946,
+      "battleMs": 5946,
+      "heapUsedMB": 11,
+      "result": {
+        "mode": "result",
+        "winner": "enemy",
+        "round": 10,
+        "actionCount": 93,
+        "reason": "party-wiped",
+        "units": [
+          {
+            "id": "enemy-hero_splus_chi_dien_hon_su",
+            "team": "enemy",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 20
+          },
+          {
+            "id": "enemy-hero_splus_chu_tuoc_hoa_than",
+            "team": "enemy",
+            "hp": 0,
+            "maxHp": 10500,
+            "energy": 38
+          },
+          {
+            "id": "enemy-hero_splus_chuc_long_hoa_dong",
+            "team": "enemy",
+            "hp": 2189,
+            "maxHp": 11000,
+            "energy": 22
+          },
+          {
+            "id": "enemy-hero_splus_cot_luan_thiet_nu",
+            "team": "enemy",
+            "hp": 10871,
+            "maxHp": 13500,
+            "energy": 22
+          },
+          {
+            "id": "enemy-hero_splus_da_diep",
+            "team": "enemy",
+            "hp": 7348,
+            "maxHp": 11200,
+            "energy": 17
+          },
+          {
+            "id": "enemy-hero_splus_dang_lung_ngu_nu",
+            "team": "enemy",
+            "hp": 7319,
+            "maxHp": 11000,
+            "energy": 74
+          },
+          {
+            "id": "player-hero_splus_bach_dien",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10500,
+            "energy": 55
+          },
+          {
+            "id": "player-hero_splus_bach_ho_sat_than",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 51
+          },
+          {
+            "id": "player-hero_splus_bach_nhan_dong_nhan",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10500,
+            "energy": 27
+          },
+          {
+            "id": "player-hero_splus_bich_diep_thuyen_phu",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11500,
+            "energy": 16
+          },
+          {
+            "id": "player-hero_splus_can_hon_phan_quan",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 13
+          },
+          {
+            "id": "player-hero_splus_van_phong",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10200,
+            "energy": 53
+          }
+        ],
+        "random": {
+          "total": 216,
+          "sites": [
+            [
+              "at authoredPouncePuff (battle.html?embedded=1&session=det-B-skip:11085",
+              100
+            ],
+            [
+              "at authoredPounceEmbers (battle.html?embedded=1&session=det-B-skip:11090",
+              96
+            ],
+            [
+              "at authoredPouncePuff (battle.html?embedded=1&session=det-B-skip:11084",
+              20
+            ]
+          ]
+        }
+      },
+      "replayHash": "48666543e8177d2c",
+      "replaySeed": "det-seed-B",
+      "replayRounds": 0,
+      "replayMoves": 0,
+      "replayActions": 0,
+      "ruleRngCalls": 0,
+      "replayEvents": 0,
+      "replayNonEmpty": false,
+      "outcomeHash": "c6cd0ca0b0d04662",
+      "exceptions": []
+    },
+    {
+      "name": "A3-play-x3",
+      "seed": "det-seed-A",
+      "skip": false,
+      "speed": 3,
+      "boss": false,
+      "autoToggle": false,
+      "matchup": null,
+      "roster": [
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_bach_nhan_dong_nhan",
+        "hero_splus_van_phong",
+        "hero_splus_bich_diep_thuyen_phu",
+        "hero_splus_can_hon_phan_quan",
+        "hero_splus_chi_dien_hon_su",
+        "hero_splus_chu_tuoc_hoa_than",
+        "hero_splus_chuc_long_hoa_dong",
+        "hero_splus_cot_luan_thiet_nu",
+        "hero_splus_da_diep",
+        "hero_splus_dang_lung_ngu_nu"
+      ],
+      "errors": [],
+      "loadMs": 940,
+      "autoToggles": 0,
+      "elapsedMs": 478295,
+      "battleMs": 478295,
+      "heapUsedMB": 9.6,
+      "result": {
+        "mode": "result",
+        "winner": "enemy",
+        "round": 10,
+        "actionCount": 98,
+        "reason": "party-wiped",
+        "units": [
+          {
+            "id": "enemy-hero_splus_chi_dien_hon_su",
+            "team": "enemy",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 48
+          },
+          {
+            "id": "enemy-hero_splus_chu_tuoc_hoa_than",
+            "team": "enemy",
+            "hp": 474,
+            "maxHp": 10500,
+            "energy": 70
+          },
+          {
+            "id": "enemy-hero_splus_chuc_long_hoa_dong",
+            "team": "enemy",
+            "hp": 1353,
+            "maxHp": 11000,
+            "energy": 58
+          },
+          {
+            "id": "enemy-hero_splus_cot_luan_thiet_nu",
+            "team": "enemy",
+            "hp": 9727,
+            "maxHp": 13500,
+            "energy": 34
+          },
+          {
+            "id": "enemy-hero_splus_da_diep",
+            "team": "enemy",
+            "hp": 7293,
+            "maxHp": 11200,
+            "energy": 17
+          },
+          {
+            "id": "enemy-hero_splus_dang_lung_ngu_nu",
+            "team": "enemy",
+            "hp": 6454,
+            "maxHp": 11000,
+            "energy": 62
+          },
+          {
+            "id": "player-hero_splus_bach_dien",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10500,
+            "energy": 85
+          },
+          {
+            "id": "player-hero_splus_bach_ho_sat_than",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 51
+          },
+          {
+            "id": "player-hero_splus_bach_nhan_dong_nhan",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10500,
+            "energy": 27
+          },
+          {
+            "id": "player-hero_splus_bich_diep_thuyen_phu",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11500,
+            "energy": 21
+          },
+          {
+            "id": "player-hero_splus_can_hon_phan_quan",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 72
+          },
+          {
+            "id": "player-hero_splus_van_phong",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10200,
+            "energy": 31
+          }
+        ],
+        "random": {
+          "total": 240,
+          "sites": [
+            [
+              "at authoredPouncePuff (battle.html?embedded=1&session=det-A3-play-x3:11085",
+              120
+            ],
+            [
+              "at authoredPounceEmbers (battle.html?embedded=1&session=det-A3-play-x3:11090",
+              96
+            ],
+            [
+              "at authoredPouncePuff (battle.html?embedded=1&session=det-A3-play-x3:11084",
+              24
+            ]
+          ]
+        }
+      },
+      "replayHash": "f9477e92f44bd2fc",
+      "replaySeed": "det-seed-A",
+      "replayRounds": 0,
+      "replayMoves": 0,
+      "replayActions": 0,
+      "ruleRngCalls": 0,
+      "replayEvents": 0,
+      "replayNonEmpty": false,
+      "outcomeHash": "4dbe9dc8fac3bbb5",
+      "exceptions": []
+    },
+    {
+      "name": "A4-play-x3-auto-toggle",
+      "seed": "det-seed-A",
+      "skip": false,
+      "speed": 3,
+      "boss": false,
+      "autoToggle": true,
+      "matchup": null,
+      "roster": [
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_bach_nhan_dong_nhan",
+        "hero_splus_van_phong",
+        "hero_splus_bich_diep_thuyen_phu",
+        "hero_splus_can_hon_phan_quan",
+        "hero_splus_chi_dien_hon_su",
+        "hero_splus_chu_tuoc_hoa_than",
+        "hero_splus_chuc_long_hoa_dong",
+        "hero_splus_cot_luan_thiet_nu",
+        "hero_splus_da_diep",
+        "hero_splus_dang_lung_ngu_nu"
+      ],
+      "errors": [],
+      "loadMs": 885,
+      "autoToggles": 6,
+      "elapsedMs": 465527,
+      "battleMs": 465527,
+      "heapUsedMB": 8.9,
+      "result": {
+        "mode": "result",
+        "winner": "enemy",
+        "round": 10,
+        "actionCount": 98,
+        "reason": "party-wiped",
+        "units": [
+          {
+            "id": "enemy-hero_splus_chi_dien_hon_su",
+            "team": "enemy",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 48
+          },
+          {
+            "id": "enemy-hero_splus_chu_tuoc_hoa_than",
+            "team": "enemy",
+            "hp": 474,
+            "maxHp": 10500,
+            "energy": 70
+          },
+          {
+            "id": "enemy-hero_splus_chuc_long_hoa_dong",
+            "team": "enemy",
+            "hp": 1353,
+            "maxHp": 11000,
+            "energy": 58
+          },
+          {
+            "id": "enemy-hero_splus_cot_luan_thiet_nu",
+            "team": "enemy",
+            "hp": 9727,
+            "maxHp": 13500,
+            "energy": 34
+          },
+          {
+            "id": "enemy-hero_splus_da_diep",
+            "team": "enemy",
+            "hp": 7293,
+            "maxHp": 11200,
+            "energy": 17
+          },
+          {
+            "id": "enemy-hero_splus_dang_lung_ngu_nu",
+            "team": "enemy",
+            "hp": 6454,
+            "maxHp": 11000,
+            "energy": 62
+          },
+          {
+            "id": "player-hero_splus_bach_dien",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10500,
+            "energy": 85
+          },
+          {
+            "id": "player-hero_splus_bach_ho_sat_than",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 51
+          },
+          {
+            "id": "player-hero_splus_bach_nhan_dong_nhan",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10500,
+            "energy": 27
+          },
+          {
+            "id": "player-hero_splus_bich_diep_thuyen_phu",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11500,
+            "energy": 21
+          },
+          {
+            "id": "player-hero_splus_can_hon_phan_quan",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 11000,
+            "energy": 72
+          },
+          {
+            "id": "player-hero_splus_van_phong",
+            "team": "player",
+            "hp": 0,
+            "maxHp": 10200,
+            "energy": 31
+          }
+        ],
+        "random": {
+          "total": 240,
+          "sites": [
+            [
+              "at authoredPouncePuff (battle.html?embedded=1&session=det-A4-play-x3-auto-toggle:11085",
+              120
+            ],
+            [
+              "at authoredPounceEmbers (battle.html?embedded=1&session=det-A4-play-x3-auto-toggle:11090",
+              96
+            ],
+            [
+              "at authoredPouncePuff (battle.html?embedded=1&session=det-A4-play-x3-auto-toggle:11084",
+              24
+            ]
+          ]
+        }
+      },
+      "replayHash": "f9477e92f44bd2fc",
+      "replaySeed": "det-seed-A",
+      "replayRounds": 0,
+      "replayMoves": 0,
+      "replayActions": 0,
+      "ruleRngCalls": 0,
+      "replayEvents": 0,
+      "replayNonEmpty": false,
+      "outcomeHash": "4dbe9dc8fac3bbb5",
+      "exceptions": []
+    }
+  ],
+  "coverage": [
+    {
+      "matchup": "G1",
+      "seed": "det-seed-A",
+      "roster": [
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_bach_nhan_dong_nhan",
+        "hero_splus_van_phong",
+        "hero_splus_bich_diep_thuyen_phu",
+        "hero_splus_can_hon_phan_quan",
+        "hero_splus_chi_dien_hon_su",
+        "hero_splus_chu_tuoc_hoa_than",
+        "hero_splus_chuc_long_hoa_dong",
+        "hero_splus_cot_luan_thiet_nu",
+        "hero_splus_da_diep",
+        "hero_splus_dang_lung_ngu_nu"
+      ],
+      "outcome": [
+        "4dbe9dc8fac3bbb5",
+        "4dbe9dc8fac3bbb5"
+      ],
+      "replay": [
+        "f9477e92f44bd2fc",
+        "f9477e92f44bd2fc"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 10,
+      "actions": 98,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        216,
+        216
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-det-seed-A-1:11085",
+          100
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G1-det-seed-A-1:11090",
+          96
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-det-seed-A-1:11084",
+          20
+        ]
+      ],
+      "battleMs": [
+        6888,
+        7072
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G1",
+      "seed": "det-seed-B",
+      "roster": [
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_bach_nhan_dong_nhan",
+        "hero_splus_van_phong",
+        "hero_splus_bich_diep_thuyen_phu",
+        "hero_splus_can_hon_phan_quan",
+        "hero_splus_chi_dien_hon_su",
+        "hero_splus_chu_tuoc_hoa_than",
+        "hero_splus_chuc_long_hoa_dong",
+        "hero_splus_cot_luan_thiet_nu",
+        "hero_splus_da_diep",
+        "hero_splus_dang_lung_ngu_nu"
+      ],
+      "outcome": [
+        "c6cd0ca0b0d04662",
+        "c6cd0ca0b0d04662"
+      ],
+      "replay": [
+        "48666543e8177d2c",
+        "48666543e8177d2c"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 10,
+      "actions": 93,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        216,
+        216
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-det-seed-B-1:11085",
+          100
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G1-det-seed-B-1:11090",
+          96
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-det-seed-B-1:11084",
+          20
+        ]
+      ],
+      "battleMs": [
+        5991,
+        6808
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G1",
+      "seed": "det-seed-C",
+      "roster": [
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_bach_nhan_dong_nhan",
+        "hero_splus_van_phong",
+        "hero_splus_bich_diep_thuyen_phu",
+        "hero_splus_can_hon_phan_quan",
+        "hero_splus_chi_dien_hon_su",
+        "hero_splus_chu_tuoc_hoa_than",
+        "hero_splus_chuc_long_hoa_dong",
+        "hero_splus_cot_luan_thiet_nu",
+        "hero_splus_da_diep",
+        "hero_splus_dang_lung_ngu_nu"
+      ],
+      "outcome": [
+        "52664949838ab00d",
+        "52664949838ab00d"
+      ],
+      "replay": [
+        "ea2fe1af4702bd5d",
+        "ea2fe1af4702bd5d"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 12,
+      "actions": 105,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        324,
+        324
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-det-seed-C-1:11085",
+          150
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G1-det-seed-C-1:11090",
+          144
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-det-seed-C-1:11084",
+          30
+        ]
+      ],
+      "battleMs": [
+        6855,
+        6761
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G1-swap",
+      "seed": "det-seed-A",
+      "roster": [
+        "hero_splus_chi_dien_hon_su",
+        "hero_splus_chu_tuoc_hoa_than",
+        "hero_splus_chuc_long_hoa_dong",
+        "hero_splus_cot_luan_thiet_nu",
+        "hero_splus_da_diep",
+        "hero_splus_dang_lung_ngu_nu",
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_bach_nhan_dong_nhan",
+        "hero_splus_van_phong",
+        "hero_splus_bich_diep_thuyen_phu",
+        "hero_splus_can_hon_phan_quan"
+      ],
+      "outcome": [
+        "34f2989b891cddc4",
+        "34f2989b891cddc4"
+      ],
+      "replay": [
+        "d609a9ad8afdbe9d",
+        "d609a9ad8afdbe9d"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 10,
+      "actions": 98,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        324,
+        324
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-swap-det-seed-A-1:11085",
+          150
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G1-swap-det-seed-A-1:11090",
+          144
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-swap-det-seed-A-1:11084",
+          30
+        ]
+      ],
+      "battleMs": [
+        7218,
+        6363
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G1-swap",
+      "seed": "det-seed-B",
+      "roster": [
+        "hero_splus_chi_dien_hon_su",
+        "hero_splus_chu_tuoc_hoa_than",
+        "hero_splus_chuc_long_hoa_dong",
+        "hero_splus_cot_luan_thiet_nu",
+        "hero_splus_da_diep",
+        "hero_splus_dang_lung_ngu_nu",
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_bach_nhan_dong_nhan",
+        "hero_splus_van_phong",
+        "hero_splus_bich_diep_thuyen_phu",
+        "hero_splus_can_hon_phan_quan"
+      ],
+      "outcome": [
+        "5361daa5700d277a",
+        "5361daa5700d277a"
+      ],
+      "replay": [
+        "1689e61cf21df9e6",
+        "1689e61cf21df9e6"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 15,
+      "actions": 135,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        432,
+        432
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-swap-det-seed-B-1:11085",
+          200
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G1-swap-det-seed-B-1:11090",
+          192
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-swap-det-seed-B-1:11084",
+          40
+        ]
+      ],
+      "battleMs": [
+        7999,
+        8572
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G1-swap",
+      "seed": "det-seed-C",
+      "roster": [
+        "hero_splus_chi_dien_hon_su",
+        "hero_splus_chu_tuoc_hoa_than",
+        "hero_splus_chuc_long_hoa_dong",
+        "hero_splus_cot_luan_thiet_nu",
+        "hero_splus_da_diep",
+        "hero_splus_dang_lung_ngu_nu",
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_bach_nhan_dong_nhan",
+        "hero_splus_van_phong",
+        "hero_splus_bich_diep_thuyen_phu",
+        "hero_splus_can_hon_phan_quan"
+      ],
+      "outcome": [
+        "82090bd158e58087",
+        "82090bd158e58087"
+      ],
+      "replay": [
+        "d7741dcb33ee90ea",
+        "d7741dcb33ee90ea"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 11,
+      "actions": 103,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        216,
+        216
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-swap-det-seed-C-1:11085",
+          100
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G1-swap-det-seed-C-1:11090",
+          96
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-swap-det-seed-C-1:11084",
+          20
+        ]
+      ],
+      "battleMs": [
+        6807,
+        6914
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G2",
+      "seed": "det-seed-A",
+      "roster": [
+        "hero_splus_dang_phat_yeu_co",
+        "hero_splus_dao_ngau_tuong_quan",
+        "hero_splus_dinh_ba_hai_tac_cam",
+        "hero_splus_hai_nhan_dong_tu",
+        "hero_splus_hau_tho_dia_mau",
+        "hero_splus_ho_lo_thon_thien_dong",
+        "hero_splus_hoa_nghiet_nu",
+        "hero_splus_hoa_tinh_lan",
+        "hero_splus_huong_hoa_vo_dau_tang",
+        "hero_splus_khac_an_lao_tuong",
+        "hero_splus_khaos",
+        "hero_splus_khiet_dan"
+      ],
+      "outcome": [
+        "b3c5bdac3fe7a49f",
+        "b3c5bdac3fe7a49f"
+      ],
+      "replay": [
+        "0dcc6d0e0ce9376a",
+        "0dcc6d0e0ce9376a"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 15,
+      "actions": 157,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        8369,
+        8290
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G2",
+      "seed": "det-seed-B",
+      "roster": [
+        "hero_splus_dang_phat_yeu_co",
+        "hero_splus_dao_ngau_tuong_quan",
+        "hero_splus_dinh_ba_hai_tac_cam",
+        "hero_splus_hai_nhan_dong_tu",
+        "hero_splus_hau_tho_dia_mau",
+        "hero_splus_ho_lo_thon_thien_dong",
+        "hero_splus_hoa_nghiet_nu",
+        "hero_splus_hoa_tinh_lan",
+        "hero_splus_huong_hoa_vo_dau_tang",
+        "hero_splus_khac_an_lao_tuong",
+        "hero_splus_khaos",
+        "hero_splus_khiet_dan"
+      ],
+      "outcome": [
+        "2c8be0ceea7009c6",
+        "2c8be0ceea7009c6"
+      ],
+      "replay": [
+        "da26c927efe52db2",
+        "da26c927efe52db2"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 15,
+      "actions": 157,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        8377,
+        8496
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G2",
+      "seed": "det-seed-C",
+      "roster": [
+        "hero_splus_dang_phat_yeu_co",
+        "hero_splus_dao_ngau_tuong_quan",
+        "hero_splus_dinh_ba_hai_tac_cam",
+        "hero_splus_hai_nhan_dong_tu",
+        "hero_splus_hau_tho_dia_mau",
+        "hero_splus_ho_lo_thon_thien_dong",
+        "hero_splus_hoa_nghiet_nu",
+        "hero_splus_hoa_tinh_lan",
+        "hero_splus_huong_hoa_vo_dau_tang",
+        "hero_splus_khac_an_lao_tuong",
+        "hero_splus_khaos",
+        "hero_splus_khiet_dan"
+      ],
+      "outcome": [
+        "c2ae54641fc821d2",
+        "c2ae54641fc821d2"
+      ],
+      "replay": [
+        "18078bfb222f1433",
+        "18078bfb222f1433"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 15,
+      "actions": 155,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        7185,
+        7969
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G2-swap",
+      "seed": "det-seed-A",
+      "roster": [
+        "hero_splus_hoa_nghiet_nu",
+        "hero_splus_hoa_tinh_lan",
+        "hero_splus_huong_hoa_vo_dau_tang",
+        "hero_splus_khac_an_lao_tuong",
+        "hero_splus_khaos",
+        "hero_splus_khiet_dan",
+        "hero_splus_dang_phat_yeu_co",
+        "hero_splus_dao_ngau_tuong_quan",
+        "hero_splus_dinh_ba_hai_tac_cam",
+        "hero_splus_hai_nhan_dong_tu",
+        "hero_splus_hau_tho_dia_mau",
+        "hero_splus_ho_lo_thon_thien_dong"
+      ],
+      "outcome": [
+        "1f8524e3706fbd42",
+        "1f8524e3706fbd42"
+      ],
+      "replay": [
+        "1bf21ef931f54de9",
+        "1bf21ef931f54de9"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 15,
+      "actions": 158,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        8246,
+        7932
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G2-swap",
+      "seed": "det-seed-B",
+      "roster": [
+        "hero_splus_hoa_nghiet_nu",
+        "hero_splus_hoa_tinh_lan",
+        "hero_splus_huong_hoa_vo_dau_tang",
+        "hero_splus_khac_an_lao_tuong",
+        "hero_splus_khaos",
+        "hero_splus_khiet_dan",
+        "hero_splus_dang_phat_yeu_co",
+        "hero_splus_dao_ngau_tuong_quan",
+        "hero_splus_dinh_ba_hai_tac_cam",
+        "hero_splus_hai_nhan_dong_tu",
+        "hero_splus_hau_tho_dia_mau",
+        "hero_splus_ho_lo_thon_thien_dong"
+      ],
+      "outcome": [
+        "02c748f1238277a1",
+        "02c748f1238277a1"
+      ],
+      "replay": [
+        "da26c927efe52db2",
+        "da26c927efe52db2"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 15,
+      "actions": 159,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        8544,
+        7821
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G2-swap",
+      "seed": "det-seed-C",
+      "roster": [
+        "hero_splus_hoa_nghiet_nu",
+        "hero_splus_hoa_tinh_lan",
+        "hero_splus_huong_hoa_vo_dau_tang",
+        "hero_splus_khac_an_lao_tuong",
+        "hero_splus_khaos",
+        "hero_splus_khiet_dan",
+        "hero_splus_dang_phat_yeu_co",
+        "hero_splus_dao_ngau_tuong_quan",
+        "hero_splus_dinh_ba_hai_tac_cam",
+        "hero_splus_hai_nhan_dong_tu",
+        "hero_splus_hau_tho_dia_mau",
+        "hero_splus_ho_lo_thon_thien_dong"
+      ],
+      "outcome": [
+        "575b40c9a0cad30d",
+        "575b40c9a0cad30d"
+      ],
+      "replay": [
+        "cea3b7cd34e966c1",
+        "cea3b7cd34e966c1"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 15,
+      "actions": 157,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        7744,
+        7372
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G3",
+      "seed": "det-seed-A",
+      "roster": [
+        "hero_splus_kho_lau_cham_nu",
+        "hero_splus_kim_o_chien_than",
+        "hero_splus_kinh_ho_yeu",
+        "hero_splus_lang_chan",
+        "hero_splus_lang_nguyet",
+        "hero_splus_lang_tieu",
+        "hero_splus_lang_van",
+        "hero_splus_mo_bia_kiem_khach",
+        "hero_splus_mong_diep_lang",
+        "hero_splus_nam_doc_tieu_vu",
+        "hero_splus_nghiep_hoa_tu_la",
+        "hero_splus_ngu_cot_kiem_co"
+      ],
+      "outcome": [
+        "7974c4e7a8303d91",
+        "7974c4e7a8303d91"
+      ],
+      "replay": [
+        "f9477e92f44bd2fc",
+        "f9477e92f44bd2fc"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 7,
+      "actions": 63,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        3804,
+        3919
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G3",
+      "seed": "det-seed-B",
+      "roster": [
+        "hero_splus_kho_lau_cham_nu",
+        "hero_splus_kim_o_chien_than",
+        "hero_splus_kinh_ho_yeu",
+        "hero_splus_lang_chan",
+        "hero_splus_lang_nguyet",
+        "hero_splus_lang_tieu",
+        "hero_splus_lang_van",
+        "hero_splus_mo_bia_kiem_khach",
+        "hero_splus_mong_diep_lang",
+        "hero_splus_nam_doc_tieu_vu",
+        "hero_splus_nghiep_hoa_tu_la",
+        "hero_splus_ngu_cot_kiem_co"
+      ],
+      "outcome": [
+        "088476abc506162b",
+        "088476abc506162b"
+      ],
+      "replay": [
+        "48666543e8177d2c",
+        "48666543e8177d2c"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 9,
+      "actions": 77,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        4204,
+        4185
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G3",
+      "seed": "det-seed-C",
+      "roster": [
+        "hero_splus_kho_lau_cham_nu",
+        "hero_splus_kim_o_chien_than",
+        "hero_splus_kinh_ho_yeu",
+        "hero_splus_lang_chan",
+        "hero_splus_lang_nguyet",
+        "hero_splus_lang_tieu",
+        "hero_splus_lang_van",
+        "hero_splus_mo_bia_kiem_khach",
+        "hero_splus_mong_diep_lang",
+        "hero_splus_nam_doc_tieu_vu",
+        "hero_splus_nghiep_hoa_tu_la",
+        "hero_splus_ngu_cot_kiem_co"
+      ],
+      "outcome": [
+        "036758f310876179",
+        "036758f310876179"
+      ],
+      "replay": [
+        "ea2fe1af4702bd5d",
+        "ea2fe1af4702bd5d"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 9,
+      "actions": 79,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        4301,
+        4349
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G3-swap",
+      "seed": "det-seed-A",
+      "roster": [
+        "hero_splus_lang_van",
+        "hero_splus_mo_bia_kiem_khach",
+        "hero_splus_mong_diep_lang",
+        "hero_splus_nam_doc_tieu_vu",
+        "hero_splus_nghiep_hoa_tu_la",
+        "hero_splus_ngu_cot_kiem_co",
+        "hero_splus_kho_lau_cham_nu",
+        "hero_splus_kim_o_chien_than",
+        "hero_splus_kinh_ho_yeu",
+        "hero_splus_lang_chan",
+        "hero_splus_lang_nguyet",
+        "hero_splus_lang_tieu"
+      ],
+      "outcome": [
+        "b751a70bd7049822",
+        "b751a70bd7049822"
+      ],
+      "replay": [
+        "f9477e92f44bd2fc",
+        "f9477e92f44bd2fc"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 9,
+      "actions": 74,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        4282,
+        4259
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G3-swap",
+      "seed": "det-seed-B",
+      "roster": [
+        "hero_splus_lang_van",
+        "hero_splus_mo_bia_kiem_khach",
+        "hero_splus_mong_diep_lang",
+        "hero_splus_nam_doc_tieu_vu",
+        "hero_splus_nghiep_hoa_tu_la",
+        "hero_splus_ngu_cot_kiem_co",
+        "hero_splus_kho_lau_cham_nu",
+        "hero_splus_kim_o_chien_than",
+        "hero_splus_kinh_ho_yeu",
+        "hero_splus_lang_chan",
+        "hero_splus_lang_nguyet",
+        "hero_splus_lang_tieu"
+      ],
+      "outcome": [
+        "b4d0d63e28158f2f",
+        "b4d0d63e28158f2f"
+      ],
+      "replay": [
+        "1689e61cf21df9e6",
+        "1689e61cf21df9e6"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 9,
+      "actions": 79,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        4992,
+        5073
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G3-swap",
+      "seed": "det-seed-C",
+      "roster": [
+        "hero_splus_lang_van",
+        "hero_splus_mo_bia_kiem_khach",
+        "hero_splus_mong_diep_lang",
+        "hero_splus_nam_doc_tieu_vu",
+        "hero_splus_nghiep_hoa_tu_la",
+        "hero_splus_ngu_cot_kiem_co",
+        "hero_splus_kho_lau_cham_nu",
+        "hero_splus_kim_o_chien_than",
+        "hero_splus_kinh_ho_yeu",
+        "hero_splus_lang_chan",
+        "hero_splus_lang_nguyet",
+        "hero_splus_lang_tieu"
+      ],
+      "outcome": [
+        "f2bb1d7a9698a21d",
+        "f2bb1d7a9698a21d"
+      ],
+      "replay": [
+        "ea2fe1af4702bd5d",
+        "ea2fe1af4702bd5d"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 7,
+      "actions": 61,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        3522,
+        3647
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G4",
+      "seed": "det-seed-A",
+      "roster": [
+        "hero_splus_nguyet_diep",
+        "hero_splus_nyx",
+        "hero_splus_qua_nhan_khong_mat",
+        "hero_splus_sa_lau_lao_quy",
+        "hero_splus_tam_lo_hong_nu",
+        "hero_splus_tam_ti_lao_mau",
+        "hero_splus_thach_dien_phat_tu",
+        "hero_splus_thach_thai_mau",
+        "hero_splus_thanh_de_xuan_than",
+        "hero_splus_thiet_hac_dao_nhan",
+        "hero_splus_thiet_phien_ke_nu",
+        "hero_splus_thiet_thi_ma_quan"
+      ],
+      "outcome": [
+        "c798bfca089c6aa8",
+        "c798bfca089c6aa8"
+      ],
+      "replay": [
+        "1bf21ef931f54de9",
+        "1bf21ef931f54de9"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 15,
+      "actions": 174,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        10106,
+        8809
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G4",
+      "seed": "det-seed-B",
+      "roster": [
+        "hero_splus_nguyet_diep",
+        "hero_splus_nyx",
+        "hero_splus_qua_nhan_khong_mat",
+        "hero_splus_sa_lau_lao_quy",
+        "hero_splus_tam_lo_hong_nu",
+        "hero_splus_tam_ti_lao_mau",
+        "hero_splus_thach_dien_phat_tu",
+        "hero_splus_thach_thai_mau",
+        "hero_splus_thanh_de_xuan_than",
+        "hero_splus_thiet_hac_dao_nhan",
+        "hero_splus_thiet_phien_ke_nu",
+        "hero_splus_thiet_thi_ma_quan"
+      ],
+      "outcome": [
+        "fa2776cf390667fc",
+        "fa2776cf390667fc"
+      ],
+      "replay": [
+        "da26c927efe52db2",
+        "da26c927efe52db2"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 15,
+      "actions": 178,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        9878,
+        9733
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G4",
+      "seed": "det-seed-C",
+      "roster": [
+        "hero_splus_nguyet_diep",
+        "hero_splus_nyx",
+        "hero_splus_qua_nhan_khong_mat",
+        "hero_splus_sa_lau_lao_quy",
+        "hero_splus_tam_lo_hong_nu",
+        "hero_splus_tam_ti_lao_mau",
+        "hero_splus_thach_dien_phat_tu",
+        "hero_splus_thach_thai_mau",
+        "hero_splus_thanh_de_xuan_than",
+        "hero_splus_thiet_hac_dao_nhan",
+        "hero_splus_thiet_phien_ke_nu",
+        "hero_splus_thiet_thi_ma_quan"
+      ],
+      "outcome": [
+        "b6111fcaec62dc7a",
+        "b6111fcaec62dc7a"
+      ],
+      "replay": [
+        "cea3b7cd34e966c1",
+        "cea3b7cd34e966c1"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 15,
+      "actions": 178,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        8936,
+        8716
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G4-swap",
+      "seed": "det-seed-A",
+      "roster": [
+        "hero_splus_thach_dien_phat_tu",
+        "hero_splus_thach_thai_mau",
+        "hero_splus_thanh_de_xuan_than",
+        "hero_splus_thiet_hac_dao_nhan",
+        "hero_splus_thiet_phien_ke_nu",
+        "hero_splus_thiet_thi_ma_quan",
+        "hero_splus_nguyet_diep",
+        "hero_splus_nyx",
+        "hero_splus_qua_nhan_khong_mat",
+        "hero_splus_sa_lau_lao_quy",
+        "hero_splus_tam_lo_hong_nu",
+        "hero_splus_tam_ti_lao_mau"
+      ],
+      "outcome": [
+        "d5ecc7d086198a0d",
+        "d5ecc7d086198a0d"
+      ],
+      "replay": [
+        "0dcc6d0e0ce9376a",
+        "0dcc6d0e0ce9376a"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 15,
+      "actions": 172,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        9517,
+        9648
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G4-swap",
+      "seed": "det-seed-B",
+      "roster": [
+        "hero_splus_thach_dien_phat_tu",
+        "hero_splus_thach_thai_mau",
+        "hero_splus_thanh_de_xuan_than",
+        "hero_splus_thiet_hac_dao_nhan",
+        "hero_splus_thiet_phien_ke_nu",
+        "hero_splus_thiet_thi_ma_quan",
+        "hero_splus_nguyet_diep",
+        "hero_splus_nyx",
+        "hero_splus_qua_nhan_khong_mat",
+        "hero_splus_sa_lau_lao_quy",
+        "hero_splus_tam_lo_hong_nu",
+        "hero_splus_tam_ti_lao_mau"
+      ],
+      "outcome": [
+        "32b33b57836b6411",
+        "32b33b57836b6411"
+      ],
+      "replay": [
+        "5069b7e7badba78c",
+        "5069b7e7badba78c"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 15,
+      "actions": 172,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        9483,
+        9524
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G4-swap",
+      "seed": "det-seed-C",
+      "roster": [
+        "hero_splus_thach_dien_phat_tu",
+        "hero_splus_thach_thai_mau",
+        "hero_splus_thanh_de_xuan_than",
+        "hero_splus_thiet_hac_dao_nhan",
+        "hero_splus_thiet_phien_ke_nu",
+        "hero_splus_thiet_thi_ma_quan",
+        "hero_splus_nguyet_diep",
+        "hero_splus_nyx",
+        "hero_splus_qua_nhan_khong_mat",
+        "hero_splus_sa_lau_lao_quy",
+        "hero_splus_tam_lo_hong_nu",
+        "hero_splus_tam_ti_lao_mau"
+      ],
+      "outcome": [
+        "c58a344f0074c1ca",
+        "c58a344f0074c1ca"
+      ],
+      "replay": [
+        "18078bfb222f1433",
+        "18078bfb222f1433"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 15,
+      "actions": 170,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        0,
+        0
+      ],
+      "randomSites": [],
+      "battleMs": [
+        8392,
+        9398
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G5",
+      "seed": "det-seed-A",
+      "roster": [
+        "hero_splus_tho_a",
+        "hero_splus_tieu_linh",
+        "hero_splus_tinh_mac",
+        "hero_splus_toa_lien_tu_nu",
+        "hero_splus_toan_ban_thuong_nhan",
+        "hero_splus_trieu_cot_ba_bong",
+        "hero_splus_truc_nhan_vo_cot",
+        "hero_splus_trung_co_dong_tu",
+        "hero_splus_van_tuong_son_nhan",
+        "hero_splus_xich_nhat_dao_dong",
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than"
+      ],
+      "outcome": [
+        "757058f767d1709a",
+        "757058f767d1709a"
+      ],
+      "replay": [
+        "d609a9ad8afdbe9d",
+        "d609a9ad8afdbe9d"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 5,
+      "actions": 50,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        216,
+        216
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-det-seed-A-1:11085",
+          100
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G5-det-seed-A-1:11090",
+          96
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-det-seed-A-1:11084",
+          20
+        ]
+      ],
+      "battleMs": [
+        3385,
+        3303
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G5",
+      "seed": "det-seed-B",
+      "roster": [
+        "hero_splus_tho_a",
+        "hero_splus_tieu_linh",
+        "hero_splus_tinh_mac",
+        "hero_splus_toa_lien_tu_nu",
+        "hero_splus_toan_ban_thuong_nhan",
+        "hero_splus_trieu_cot_ba_bong",
+        "hero_splus_truc_nhan_vo_cot",
+        "hero_splus_trung_co_dong_tu",
+        "hero_splus_van_tuong_son_nhan",
+        "hero_splus_xich_nhat_dao_dong",
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than"
+      ],
+      "outcome": [
+        "44bf4a1ea256ce61",
+        "44bf4a1ea256ce61"
+      ],
+      "replay": [
+        "1689e61cf21df9e6",
+        "1689e61cf21df9e6"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 5,
+      "actions": 48,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        216,
+        216
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-det-seed-B-1:11085",
+          100
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G5-det-seed-B-1:11090",
+          96
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-det-seed-B-1:11084",
+          20
+        ]
+      ],
+      "battleMs": [
+        3180,
+        3233
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G5",
+      "seed": "det-seed-C",
+      "roster": [
+        "hero_splus_tho_a",
+        "hero_splus_tieu_linh",
+        "hero_splus_tinh_mac",
+        "hero_splus_toa_lien_tu_nu",
+        "hero_splus_toan_ban_thuong_nhan",
+        "hero_splus_trieu_cot_ba_bong",
+        "hero_splus_truc_nhan_vo_cot",
+        "hero_splus_trung_co_dong_tu",
+        "hero_splus_van_tuong_son_nhan",
+        "hero_splus_xich_nhat_dao_dong",
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than"
+      ],
+      "outcome": [
+        "1c3950a9cdc4caf7",
+        "1c3950a9cdc4caf7"
+      ],
+      "replay": [
+        "d7741dcb33ee90ea",
+        "d7741dcb33ee90ea"
+      ],
+      "same": true,
+      "winner": "player",
+      "round": 5,
+      "actions": 47,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        216,
+        216
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-det-seed-C-1:11085",
+          100
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G5-det-seed-C-1:11090",
+          96
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-det-seed-C-1:11084",
+          20
+        ]
+      ],
+      "battleMs": [
+        3097,
+        3273
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G5-swap",
+      "seed": "det-seed-A",
+      "roster": [
+        "hero_splus_truc_nhan_vo_cot",
+        "hero_splus_trung_co_dong_tu",
+        "hero_splus_van_tuong_son_nhan",
+        "hero_splus_xich_nhat_dao_dong",
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_tho_a",
+        "hero_splus_tieu_linh",
+        "hero_splus_tinh_mac",
+        "hero_splus_toa_lien_tu_nu",
+        "hero_splus_toan_ban_thuong_nhan",
+        "hero_splus_trieu_cot_ba_bong"
+      ],
+      "outcome": [
+        "6717eaf255d31fc8",
+        "6717eaf255d31fc8"
+      ],
+      "replay": [
+        "f9477e92f44bd2fc",
+        "f9477e92f44bd2fc"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 6,
+      "actions": 55,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        216,
+        216
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-swap-det-seed-A-1:11085",
+          100
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G5-swap-det-seed-A-1:11090",
+          96
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-swap-det-seed-A-1:11084",
+          20
+        ]
+      ],
+      "battleMs": [
+        2677,
+        3419
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G5-swap",
+      "seed": "det-seed-B",
+      "roster": [
+        "hero_splus_truc_nhan_vo_cot",
+        "hero_splus_trung_co_dong_tu",
+        "hero_splus_van_tuong_son_nhan",
+        "hero_splus_xich_nhat_dao_dong",
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_tho_a",
+        "hero_splus_tieu_linh",
+        "hero_splus_tinh_mac",
+        "hero_splus_toa_lien_tu_nu",
+        "hero_splus_toan_ban_thuong_nhan",
+        "hero_splus_trieu_cot_ba_bong"
+      ],
+      "outcome": [
+        "91beb02e2392c990",
+        "91beb02e2392c990"
+      ],
+      "replay": [
+        "48666543e8177d2c",
+        "48666543e8177d2c"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 5,
+      "actions": 48,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        216,
+        216
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-swap-det-seed-B-1:11085",
+          100
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G5-swap-det-seed-B-1:11090",
+          96
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-swap-det-seed-B-1:11084",
+          20
+        ]
+      ],
+      "battleMs": [
+        3251,
+        3218
+      ],
+      "errors": []
+    },
+    {
+      "matchup": "G5-swap",
+      "seed": "det-seed-C",
+      "roster": [
+        "hero_splus_truc_nhan_vo_cot",
+        "hero_splus_trung_co_dong_tu",
+        "hero_splus_van_tuong_son_nhan",
+        "hero_splus_xich_nhat_dao_dong",
+        "hero_splus_bach_dien",
+        "hero_splus_bach_ho_sat_than",
+        "hero_splus_tho_a",
+        "hero_splus_tieu_linh",
+        "hero_splus_tinh_mac",
+        "hero_splus_toa_lien_tu_nu",
+        "hero_splus_toan_ban_thuong_nhan",
+        "hero_splus_trieu_cot_ba_bong"
+      ],
+      "outcome": [
+        "12f948237dc4a7d5",
+        "12f948237dc4a7d5"
+      ],
+      "replay": [
+        "ea2fe1af4702bd5d",
+        "ea2fe1af4702bd5d"
+      ],
+      "same": true,
+      "winner": "enemy",
+      "round": 5,
+      "actions": 47,
+      "replayActions": 0,
+      "ruleRng": 0,
+      "mathRandom": [
+        216,
+        216
+      ],
+      "randomSites": [
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-swap-det-seed-C-1:11085",
+          100
+        ],
+        [
+          "at authoredPounceEmbers (battle.html?embedded=1&session=det-G5-swap-det-seed-C-1:11090",
+          96
+        ],
+        [
+          "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-swap-det-seed-C-1:11084",
+          20
+        ]
+      ],
+      "battleMs": [
+        2564,
+        3303
+      ],
+      "errors": []
+    }
+  ],
+  "cost": {
+    "normal6v6": {
+      "n": 5,
+      "loadMs": {
+        "median": 928,
+        "max": 1164
+      },
+      "battleMs": {
+        "median": 7015,
+        "max": 8407
+      },
+      "actions": {
+        "median": 99,
+        "max": 130
+      },
+      "heapUsedMB": {
+        "median": 8.4,
+        "max": 10.7
+      },
+      "rounds": [
+        15,
+        11,
+        12,
+        9,
+        10
+      ],
+      "runs": [
+        {
+          "name": "cost-normal6v6-0",
+          "loadMs": 928,
+          "battleMs": 8407,
+          "winner": "enemy",
+          "round": 15,
+          "actions": 130,
+          "outcome": "8c33c85573673715",
+          "replay": "3ce0f304d3f5f285",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 432,
+          "heapMB": 7.2,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-normal6v6-1",
+          "loadMs": 874,
+          "battleMs": 7171,
+          "winner": "enemy",
+          "round": 11,
+          "actions": 99,
+          "outcome": "2a5875fbdb41b26c",
+          "replay": "d24de4e6e7242dc7",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 324,
+          "heapMB": 8.4,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-normal6v6-2",
+          "loadMs": 872,
+          "battleMs": 7015,
+          "winner": "enemy",
+          "round": 12,
+          "actions": 115,
+          "outcome": "5a9adfd042d611e5",
+          "replay": "c68df1c49121e953",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 324,
+          "heapMB": 10.3,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-normal6v6-3",
+          "loadMs": 1026,
+          "battleMs": 6228,
+          "winner": "enemy",
+          "round": 9,
+          "actions": 88,
+          "outcome": "010657e688a85ed3",
+          "replay": "649751cf0252b806",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 216,
+          "heapMB": 7.6,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-normal6v6-4",
+          "loadMs": 1164,
+          "battleMs": 6562,
+          "winner": "enemy",
+          "round": 10,
+          "actions": 95,
+          "outcome": "2effcff02a8af61e",
+          "replay": "ff97e9834f7c75fd",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 216,
+          "heapMB": 10.7,
+          "exceptions": 0
+        }
+      ]
+    },
+    "boss6v6": {
+      "n": 5,
+      "loadMs": {
+        "median": 884,
+        "max": 921
+      },
+      "battleMs": {
+        "median": 7170,
+        "max": 7709
+      },
+      "actions": {
+        "median": 99,
+        "max": 130
+      },
+      "heapUsedMB": {
+        "median": 7,
+        "max": 8.3
+      },
+      "rounds": [
+        15,
+        11,
+        12,
+        9,
+        10
+      ],
+      "runs": [
+        {
+          "name": "cost-boss6v6-0",
+          "loadMs": 884,
+          "battleMs": 7709,
+          "winner": "enemy",
+          "round": 15,
+          "actions": 130,
+          "outcome": "8c33c85573673715",
+          "replay": "3ce0f304d3f5f285",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 432,
+          "heapMB": 6.8,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-boss6v6-1",
+          "loadMs": 859,
+          "battleMs": 7170,
+          "winner": "enemy",
+          "round": 11,
+          "actions": 99,
+          "outcome": "2a5875fbdb41b26c",
+          "replay": "d24de4e6e7242dc7",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 324,
+          "heapMB": 7,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-boss6v6-2",
+          "loadMs": 895,
+          "battleMs": 7547,
+          "winner": "enemy",
+          "round": 12,
+          "actions": 115,
+          "outcome": "5a9adfd042d611e5",
+          "replay": "c68df1c49121e953",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 324,
+          "heapMB": 7.9,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-boss6v6-3",
+          "loadMs": 873,
+          "battleMs": 6172,
+          "winner": "enemy",
+          "round": 9,
+          "actions": 88,
+          "outcome": "010657e688a85ed3",
+          "replay": "649751cf0252b806",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 216,
+          "heapMB": 6.7,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-boss6v6-4",
+          "loadMs": 921,
+          "battleMs": 6643,
+          "winner": "enemy",
+          "round": 10,
+          "actions": 95,
+          "outcome": "2effcff02a8af61e",
+          "replay": "ff97e9834f7c75fd",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 216,
+          "heapMB": 8.3,
+          "exceptions": 0
+        }
+      ]
+    },
+    "mirrorLongest": {
+      "n": 5,
+      "loadMs": {
+        "median": 934,
+        "max": 1009
+      },
+      "battleMs": {
+        "median": 3753,
+        "max": 4096
+      },
+      "actions": {
+        "median": 144,
+        "max": 150
+      },
+      "heapUsedMB": {
+        "median": 7.8,
+        "max": 9.4
+      },
+      "rounds": [
+        15,
+        15,
+        15,
+        15,
+        15
+      ],
+      "runs": [
+        {
+          "name": "cost-mirrorLongest-0",
+          "loadMs": 934,
+          "battleMs": 3753,
+          "winner": "player",
+          "round": 15,
+          "actions": 137,
+          "outcome": "f64df64bb1a41865",
+          "replay": "b7bbd6a233fa7c1a",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 1188,
+          "heapMB": 7.8,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-mirrorLongest-1",
+          "loadMs": 959,
+          "battleMs": 3409,
+          "winner": "enemy",
+          "round": 15,
+          "actions": 142,
+          "outcome": "ea75383f5d19f965",
+          "replay": "ee667be18f5ad3cb",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 1188,
+          "heapMB": 9.4,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-mirrorLongest-2",
+          "loadMs": 880,
+          "battleMs": 3877,
+          "winner": "enemy",
+          "round": 15,
+          "actions": 146,
+          "outcome": "9a5cc17a45b4221d",
+          "replay": "247125024578c0cf",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 1188,
+          "heapMB": 7.8,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-mirrorLongest-3",
+          "loadMs": 894,
+          "battleMs": 4096,
+          "winner": "player",
+          "round": 15,
+          "actions": 144,
+          "outcome": "dcb886782170e289",
+          "replay": "08591f13a385df23",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 1080,
+          "heapMB": 7.8,
+          "exceptions": 0
+        },
+        {
+          "name": "cost-mirrorLongest-4",
+          "loadMs": 1009,
+          "battleMs": 2917,
+          "winner": "enemy",
+          "round": 15,
+          "actions": 150,
+          "outcome": "334667ea630bcda4",
+          "replay": "ca37b2692a340483",
+          "replayActions": 0,
+          "ruleRng": 0,
+          "mathRandom": 1188,
+          "heapMB": 8,
+          "exceptions": 0
+        }
+      ]
+    }
+  },
+  "verdict": {
+    "sameSeedSameOutcome": true,
+    "sameSeedSameReplay": true,
+    "replayNonEmpty": false,
+    "replayRecordingPopulated": false,
+    "replayRecordingNote": "__HV_COMBAT_LAST_REPLAY has 0 rounds / 0 events for S+ battles: the S+ path (splusCombat().act) never calls recordCombatAction, so only the skeleton (seed, winner, counters=0) is serialised.",
+    "otherSeedDiffers": true,
+    "playedMatchesSkip": true,
+    "autoToggleMatchesSkip": true,
+    "skipMs": [
+      6506,
+      7182,
+      5946
+    ],
+    "mathRandomDuringBattle": [
+      216,
+      216,
+      216,
+      240,
+      240
+    ],
+    "mathRandomSites": [
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-swap-det-seed-B-1:11085",
+        200
+      ],
+      [
+        "at authoredPounceEmbers (battle.html?embedded=1&session=det-G1-swap-det-seed-B-1:11090",
+        192
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-det-seed-C-1:11085",
+        150
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-swap-det-seed-A-1:11085",
+        150
+      ],
+      [
+        "at authoredPounceEmbers (battle.html?embedded=1&session=det-G1-det-seed-C-1:11090",
+        144
+      ],
+      [
+        "at authoredPounceEmbers (battle.html?embedded=1&session=det-G1-swap-det-seed-A-1:11090",
+        144
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-A3-play-x3:11085",
+        120
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-A4-play-x3-auto-toggle:11085",
+        120
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-A1-skip:11085",
+        100
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-A2-skip:11085",
+        100
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-B-skip:11085",
+        100
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-det-seed-A-1:11085",
+        100
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-det-seed-B-1:11085",
+        100
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G1-swap-det-seed-C-1:11085",
+        100
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-det-seed-A-1:11085",
+        100
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-det-seed-B-1:11085",
+        100
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-det-seed-C-1:11085",
+        100
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-swap-det-seed-A-1:11085",
+        100
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-swap-det-seed-B-1:11085",
+        100
+      ],
+      [
+        "at authoredPouncePuff (battle.html?embedded=1&session=det-G5-swap-det-seed-C-1:11085",
+        100
+      ]
+    ],
+    "heroesTotal": 58,
+    "heroesCovered": 58,
+    "heroesOnBothSides": 58,
+    "coverageBattles": 60,
+    "coverageSeeds": [
+      "det-seed-A",
+      "det-seed-B",
+      "det-seed-C"
+    ],
+    "coverageAllSame": true,
+    "divergingMatchups": [],
+    "missingHeroes": []
+  }
+}
