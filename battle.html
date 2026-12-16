@@ -17015,6 +17015,9 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   })();
   function render(time) {
     if(__hvIsSkipping()){requestAnimationFrame(render);return;}
+    // perf(battle-entry): .app-shell is visibility:hidden while html.hv-entry-boot is set, so painting the
+    // canvas then is pure waste; at 3x DPR each invisible frame cost 50-100ms of raster and starved parsing/autostart.
+    if(document.documentElement.classList.contains('hv-entry-boot')){lastFrame=time;requestAnimationFrame(render);return;}
     if(__HV_BATTLE_LOW_MEMORY&&time-__hvBattlePaintAt<1000/30){requestAnimationFrame(render);return;}
     if(__hvFps)__hvFps.begin();
     __hvBattlePaintAt=time;
