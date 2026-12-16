@@ -1,0 +1,23 @@
+[
+  {
+    "cue": "ultimate",
+    "peakMs": 648.98,
+    "rms10msPeakMs": 1274.739,
+    "durationMs": 1550.0,
+    "sha256": "4a9a912023f2a847030e5a71a3b5f9c931d34b6ed750937368824cd4ed9d8724"
+  },
+  {
+    "cue": "ultimate-vfx",
+    "peakMs": 274.195,
+    "rms10msPeakMs": 201.429,
+    "durationMs": 940.0,
+    "sha256": "f838b5e2fa1dd0e1fd696fa43694dc09328693638c9275e1a9a248b0094ccddf"
+  },
+  {
+    "cue": "ultimate-hit",
+    "peakMs": 678.549,
+    "rms10msPeakMs": 348.776,
+    "durationMs": 880.0,
+    "sha256": "42f97a63d631d87f8700ae95321b12e2935343a2ada9ac9d04cfbb4c4a334d97"
+  }
+]

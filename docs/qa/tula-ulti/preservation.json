@@ -1,0 +1,17 @@
+{
+  "semanticOriginalPreserved": true,
+  "literalBlocks": {
+    "area": true,
+    "lunge": true,
+    "dim": true,
+    "zoom": true,
+    "slowmo": true,
+    "impact": true,
+    "charge": true,
+    "push": true,
+    "victim": true,
+    "shock": true,
+    "scorch": true,
+    "bloom": true
+  }
+}

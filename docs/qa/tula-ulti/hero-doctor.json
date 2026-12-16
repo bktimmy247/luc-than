@@ -1,0 +1,354 @@
+{
+  "status": "PASS",
+  "count": 58,
+  "report": [
+    {
+      "hero": "bach_dien",
+      "clips": 14,
+      "peakPageMiB": 6.4,
+      "cues": 2
+    },
+    {
+      "hero": "bach_ho_sat_than",
+      "clips": 12,
+      "peakPageMiB": 8.9,
+      "cues": 7
+    },
+    {
+      "hero": "bach_nhan_dong_nhan",
+      "clips": 13,
+      "peakPageMiB": 9.9,
+      "cues": 6
+    },
+    {
+      "hero": "van_phong",
+      "clips": 8,
+      "peakPageMiB": 7.1,
+      "cues": 5
+    },
+    {
+      "hero": "bich_diep_thuyen_phu",
+      "clips": 8,
+      "peakPageMiB": 7.2,
+      "cues": 6
+    },
+    {
+      "hero": "can_hon_phan_quan",
+      "clips": 8,
+      "peakPageMiB": 10.7,
+      "cues": 6
+    },
+    {
+      "hero": "chi_dien_hon_su",
+      "clips": 8,
+      "peakPageMiB": 9.4,
+      "cues": 6
+    },
+    {
+      "hero": "chu_tuoc_hoa_than",
+      "clips": 10,
+      "peakPageMiB": 6.4,
+      "cues": 6
+    },
+    {
+      "hero": "chuc_long_hoa_dong",
+      "clips": 13,
+      "peakPageMiB": 7.1,
+      "cues": 6
+    },
+    {
+      "hero": "cot_luan_thiet_nu",
+      "clips": 8,
+      "peakPageMiB": 8.4,
+      "cues": 6
+    },
+    {
+      "hero": "da_diep",
+      "clips": 8,
+      "peakPageMiB": 12,
+      "cues": 6
+    },
+    {
+      "hero": "dang_lung_ngu_nu",
+      "clips": 13,
+      "peakPageMiB": 6.7,
+      "cues": 6
+    },
+    {
+      "hero": "dang_phat_yeu_co",
+      "clips": 8,
+      "peakPageMiB": 7.3,
+      "cues": 6
+    },
+    {
+      "hero": "dao_ngau_tuong_quan",
+      "clips": 8,
+      "peakPageMiB": 9,
+      "cues": 6
+    },
+    {
+      "hero": "dinh_ba_hai_tac_cam",
+      "clips": 8,
+      "peakPageMiB": 7.5,
+      "cues": 6
+    },
+    {
+      "hero": "hai_nhan_dong_tu",
+      "clips": 13,
+      "peakPageMiB": 9.5,
+      "cues": 6
+    },
+    {
+      "hero": "hau_tho_dia_mau",
+      "clips": 8,
+      "peakPageMiB": 6.7,
+      "cues": 6
+    },
+    {
+      "hero": "ho_lo_thon_thien_dong",
+      "clips": 8,
+      "peakPageMiB": 9.1,
+      "cues": 6
+    },
+    {
+      "hero": "hoa_nghiet_nu",
+      "clips": 8,
+      "peakPageMiB": 9,
+      "cues": 6
+    },
+    {
+      "hero": "hoa_tinh_lan",
+      "clips": 6,
+      "peakPageMiB": 6.4,
+      "cues": 11
+    },
+    {
+      "hero": "huong_hoa_vo_dau_tang",
+      "clips": 8,
+      "peakPageMiB": 8.2,
+      "cues": 6
+    },
+    {
+      "hero": "khac_an_lao_tuong",
+      "clips": 8,
+      "peakPageMiB": 8.4,
+      "cues": 6
+    },
+    {
+      "hero": "khaos",
+      "clips": 9,
+      "peakPageMiB": 5.9,
+      "cues": 3
+    },
+    {
+      "hero": "khiet_dan",
+      "clips": 9,
+      "peakPageMiB": 6.4,
+      "cues": 6
+    },
+    {
+      "hero": "kho_lau_cham_nu",
+      "clips": 8,
+      "peakPageMiB": 7.7,
+      "cues": 6
+    },
+    {
+      "hero": "kim_o_chien_than",
+      "clips": 10,
+      "peakPageMiB": 10.3,
+      "cues": 6
+    },
+    {
+      "hero": "kinh_ho_yeu",
+      "clips": 8,
+      "peakPageMiB": 8.1,
+      "cues": 6
+    },
+    {
+      "hero": "lang_chan",
+      "clips": 8,
+      "peakPageMiB": 6.8,
+      "cues": 8
+    },
+    {
+      "hero": "lang_nguyet",
+      "clips": 8,
+      "peakPageMiB": 7,
+      "cues": 7
+    },
+    {
+      "hero": "lang_tieu",
+      "clips": 8,
+      "peakPageMiB": 7.8,
+      "cues": 7
+    },
+    {
+      "hero": "lang_van",
+      "clips": 6,
+      "peakPageMiB": 7.1,
+      "cues": 9
+    },
+    {
+      "hero": "mo_bia_kiem_khach",
+      "clips": 8,
+      "peakPageMiB": 9,
+      "cues": 6
+    },
+    {
+      "hero": "mong_diep_lang",
+      "clips": 8,
+      "peakPageMiB": 8.3,
+      "cues": 6
+    },
+    {
+      "hero": "nam_doc_tieu_vu",
+      "clips": 8,
+      "peakPageMiB": 6.6,
+      "cues": 6
+    },
+    {
+      "hero": "nghiep_hoa_tu_la",
+      "clips": 8,
+      "peakPageMiB": 7.2,
+      "cues": 6
+    },
+    {
+      "hero": "ngu_cot_kiem_co",
+      "clips": 8,
+      "peakPageMiB": 9.9,
+      "cues": 6
+    },
+    {
+      "hero": "nguyet_diep",
+      "clips": 9,
+      "peakPageMiB": 7.3,
+      "cues": 6
+    },
+    {
+      "hero": "nyx",
+      "clips": 6,
+      "peakPageMiB": 7.5,
+      "cues": 6
+    },
+    {
+      "hero": "qua_nhan_khong_mat",
+      "clips": 8,
+      "peakPageMiB": 10.1,
+      "cues": 6
+    },
+    {
+      "hero": "sa_lau_lao_quy",
+      "clips": 8,
+      "peakPageMiB": 8.1,
+      "cues": 6
+    },
+    {
+      "hero": "tam_lo_hong_nu",
+      "clips": 8,
+      "peakPageMiB": 6.7,
+      "cues": 6
+    },
+    {
+      "hero": "tam_ti_lao_mau",
+      "clips": 8,
+      "peakPageMiB": 8.4,
+      "cues": 6
+    },
+    {
+      "hero": "thach_dien_phat_tu",
+      "clips": 8,
+      "peakPageMiB": 6.7,
+      "cues": 7
+    },
+    {
+      "hero": "thach_thai_mau",
+      "clips": 12,
+      "peakPageMiB": 8.2,
+      "cues": 6
+    },
+    {
+      "hero": "thanh_de_xuan_than",
+      "clips": 12,
+      "peakPageMiB": 9.3,
+      "cues": 6
+    },
+    {
+      "hero": "thiet_hac_dao_nhan",
+      "clips": 8,
+      "peakPageMiB": 8.7,
+      "cues": 6
+    },
+    {
+      "hero": "thiet_phien_ke_nu",
+      "clips": 8,
+      "peakPageMiB": 9.4,
+      "cues": 6
+    },
+    {
+      "hero": "thiet_thi_ma_quan",
+      "clips": 8,
+      "peakPageMiB": 7.4,
+      "cues": 6
+    },
+    {
+      "hero": "tho_a",
+      "clips": 10,
+      "peakPageMiB": 7.2,
+      "cues": 6
+    },
+    {
+      "hero": "tieu_linh",
+      "clips": 8,
+      "peakPageMiB": 7.8,
+      "cues": 7
+    },
+    {
+      "hero": "tinh_mac",
+      "clips": 8,
+      "peakPageMiB": 6.9,
+      "cues": 17
+    },
+    {
+      "hero": "toa_lien_tu_nu",
+      "clips": 8,
+      "peakPageMiB": 8.2,
+      "cues": 6
+    },
+    {
+      "hero": "toan_ban_thuong_nhan",
+      "clips": 8,
+      "peakPageMiB": 7.3,
+      "cues": 6
+    },
+    {
+      "hero": "trieu_cot_ba_bong",
+      "clips": 8,
+      "peakPageMiB": 8.3,
+      "cues": 6
+    },
+    {
+      "hero": "truc_nhan_vo_cot",
+      "clips": 8,
+      "peakPageMiB": 7.6,
+      "cues": 6
+    },
+    {
+      "hero": "trung_co_dong_tu",
+      "clips": 8,
+      "peakPageMiB": 6.6,
+      "cues": 6
+    },
+    {
+      "hero": "van_tuong_son_nhan",
+      "clips": 8,
+      "peakPageMiB": 8.6,
+      "cues": 6
+    },
+    {
+      "hero": "xich_nhat_dao_dong",
+      "clips": 8,
+      "peakPageMiB": 9.2,
+      "cues": 6
+    }
+  ]
+}
