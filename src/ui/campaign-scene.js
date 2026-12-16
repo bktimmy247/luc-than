@@ -71,9 +71,9 @@ const escapeScene = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&'
 const sceneNumber = value => new Intl.NumberFormat('vi-VN').format(Math.max(0, Number(value) || 0));
 const sceneClock = value => { const s = Math.max(0, Math.floor(value)); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':'); };
 const sceneRewards = [
-  ['gold', 'Vàng', 'assets/result-icons-art/gold-imagen.png'],
-  ['tinh', 'Tinh thông', 'assets/result-icons-art/mastery-imagen.png'],
-  ['hoat', 'Hoạt lực', 'assets/ui/menu-v3233/icons/resource-energy-imagen.png']
+  ['gold', 'Vàng', 'assets/result-v7/icons/icon-vang-e67534a1.webp'],
+  ['tinh', 'Tinh thông', 'assets/result-v7/icons/icon-tinh-thong-d0d9461b.webp'],
+  ['hoat', 'Hoạt lực', 'assets/result-v7/icons/icon-hoat-luc-91290edb.webp']
 ];
 const sceneDock = [['hub', 'hub', 'Thành Chính'], ['heroes', 'heroes', 'Tướng'], ['team', 'team', 'Trợ trận'], ['daily', 'daily', 'Lịch Luyện'], ['campaign', 'expedition', 'Chinh chiến']];
 function campaignActorArtId(value) {
@@ -443,7 +443,7 @@ function drawCampaignFarm(ctx, farm, w, h, layer = 'effects') {
     if(loot.phase==='drop'){const t=Math.min(1,loot.age/550);x=p.x+ox*t;y=p.y-6-Math.sin(t*Math.PI)*26;}
     else if(loot.phase==='fly'){const t=loot.progress*tEase(loot.progress);x+=(chest.x-x)*t;y+=(chest.y-y)*t-Math.sin(t*Math.PI)*48;}
     else {arriving=true;continue;}
-    const art=imageForScene(loot.item?'assets/result-icons-art/mastery-imagen.png':'assets/result-icons-art/gold-imagen.png');
+    const art=imageForScene(loot.item?'assets/result-v7/icons/icon-tinh-thong-d0d9461b.webp':'assets/result-v7/icons/icon-vang-e67534a1.webp');
     if(art.complete&&art.naturalWidth){const s=18*(1-loot.progress*.35);ctx.save();ctx.globalAlpha=1-loot.progress*.2;ctx.drawImage(art,x-s/2,y-s/2,s,s);ctx.restore();}
   }
   sceneState.root?.querySelector('.cs-chest-fab')?.classList.toggle('cs-loot-arrival',arriving);
@@ -811,7 +811,7 @@ function renderScene() {
   const checkpoint = currentCheckpoint(), squad = savedSceneSquad();
   setCampaignWorld(checkpoint?.chapterIndex ?? 0);
   setSceneText('[data-scene-leader]', DATA.heroes[squad[0]?.id]?.name || 'Người dẫn đường');
-  setSceneText('[data-scene-power]', sceneNumber(scenePower(squad)));
+  setSceneText('[data-scene-power]', sceneNumber((globalThis.hvShownPower?.(scenePower(squad)) ?? scenePower(squad))));
   if (squad[0]) sceneState.root.querySelector('[data-scene-avatar]').src = rosterPortraitSource(squad[0].id, portraitSrc(squad[0].id, 'avatar'));
   setSceneText('[data-scene-chapter]', checkpoint ? 'CHƯƠNG ' + (checkpoint.chapterIndex + 1) + (checkpoint.replay ? ' · ÔN LẠI' : ' · CHINH CHIẾN') : 'CHINH CHIẾN');
   setSceneText('[data-scene-title]', checkpoint?.title || 'Lộ Ấn');
@@ -871,9 +871,9 @@ function openPreparation() {
 }
 function renderPreparation(focusSelector) {
   const draft = sceneState.draft; if (!draft) return;
-  setSceneText('[data-prep-power]', sceneNumber(scenePower(draft)));
+  setSceneText('[data-prep-power]', sceneNumber((globalThis.hvShownPower?.(scenePower(draft)) ?? scenePower(draft))));
   const enemyPower = preparationEnemyPower();
-  setSceneText('[data-prep-enemy-power]', enemyPower === null ? '—' : sceneNumber(enemyPower));
+  setSceneText('[data-prep-enemy-power]', enemyPower === null ? '—' : sceneNumber((globalThis.hvShownPower?.(enemyPower) ?? enemyPower)));
 
   const owned = ownedSceneHeroIds();
   setSceneText('[data-prep-owned-count]', owned.length + ' tướng');

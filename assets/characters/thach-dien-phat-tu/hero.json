@@ -119,6 +119,10 @@
           {
             "cue": "thach-dien-phat-tu-ultimate-hit",
             "at": "hit"
+          },
+          {
+            "cue": "thach-dien-phat-tu-ultimate-boom",
+            "at": "hit"
           }
         ],
         "lunge": {
@@ -128,7 +132,87 @@
           "vfx": "vfx-ultimate",
           "anchor": "body",
           "scale": 1.6,
-          "shake": 7
+          "shake": 7,
+          "stage": {
+            "mode": "erupt",
+            "impactFrame": 8
+          }
+        },
+        "cinematic": {
+          "dim": {
+            "from": 900,
+            "full": 1500,
+            "to": 2600,
+            "out": 500,
+            "alpha": 0.42,
+            "color": "#140c04"
+          },
+          "zoom": {
+            "from": 2190,
+            "full": 2215,
+            "to": 2420,
+            "out": 700,
+            "amount": 0.075,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 2190,
+            "ms": 5,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.16,
+            "flashMs": 110,
+            "flashColor": "#fff1c8",
+            "shake": 9,
+            "shakeMs": 480
+          },
+          "feel": {
+            "push": {
+              "from": 500,
+              "full": 1700,
+              "to": 1790,
+              "out": 260,
+              "amount": 0.06
+            },
+            "charge": {
+              "from": 900,
+              "to": 1790,
+              "radius": 1.5,
+              "strength": 0.09
+            },
+            "victim": {
+              "flash": 0.95,
+              "flashMs": 170,
+              "knock": 0.22,
+              "lift": 0.05,
+              "delay": 110,
+              "knockMs": 150,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.9,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "debris": {
+              "n": 9,
+              "size": 0.1,
+              "up": 1.2,
+              "spread": 0.8
+            },
+            "scorch": {
+              "ms": 2200,
+              "alpha": 0.42,
+              "glow": "#ffd36e"
+            },
+            "bloom": {
+              "alpha": 0.3,
+              "scale": 1.2
+            }
+          }
         }
       }
     },
@@ -146,7 +230,8 @@
     "thach-dien-phat-tu-ultimate": "thach-dien-phat-tu/ultimate.wav",
     "thach-dien-phat-tu-ultimate-vfx": "thach-dien-phat-tu/ultimate-vfx.wav",
     "thach-dien-phat-tu-ultimate-hit": "thach-dien-phat-tu/ultimate-hit.wav",
-    "thach-dien-phat-tu-hit": "thach-dien-phat-tu/hit.wav"
+    "thach-dien-phat-tu-hit": "thach-dien-phat-tu/hit.wav",
+    "thach-dien-phat-tu-ultimate-boom": "thach-dien-phat-tu/ultimate-boom.wav"
   },
   "surfaces": [
     "roster",

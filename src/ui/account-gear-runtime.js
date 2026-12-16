@@ -764,11 +764,11 @@
     const copy = root.querySelector('[data-gear-master-copy]');
     if (copy) {
       copy.textContent = progress.active
-        ? ('Đã kích hoạt · HP +' + masterAdd.hp + ' · Công +' + masterAdd.atk + ' · Thủ +' + masterAdd.def + ' · Tốc +' + masterAdd.spd)
+        ? ('Đã kích hoạt · HP +' + (globalThis.hvShownStat?.(masterAdd.hp) ?? masterAdd.hp) + ' · Công +' + (globalThis.hvShownStat?.(masterAdd.atk) ?? masterAdd.atk) + ' · Thủ +' + (globalThis.hvShownStat?.(masterAdd.def) ?? masterAdd.def) + ' · Tốc +' + masterAdd.spd)
         : ('Tất cả trang bị đạt +' + progress.next + ' sẽ kích hoạt (' + progress.ready + '/' + progress.need + ')');
     }
     fillChips();
-    const power = typeof teamPower === 'function' ? teamPower() : 0;
+    const power = typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0;
     root.querySelector('[data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + power.toLocaleString('vi-VN');
     root.querySelectorAll('[data-gear-hero]').forEach(img => { img.src = portrait(); });
     for (const slot of slots) {
@@ -805,8 +805,8 @@
     const add = bonus();
     if (state.tab === 'wear') {
       body.innerHTML = `<div class="hv-gear-stats">
-        <div>HP <b>${Number(add.hp).toLocaleString('vi-VN')}</b></div><div>Tấn công <b>${Number(add.atk).toLocaleString('vi-VN')}</b></div>
-        <div>Vật thủ <b>${Number(add.def).toLocaleString('vi-VN')}</b></div><div>Tốc <b>${Number(add.spd).toLocaleString('vi-VN')}</b></div>
+        <div>HP <b>${Number(globalThis.hvShownStat?.(add.hp) ?? add.hp).toLocaleString('vi-VN')}</b></div><div>Tấn công <b>${Number(globalThis.hvShownStat?.(add.atk) ?? add.atk).toLocaleString('vi-VN')}</b></div>
+        <div>Vật thủ <b>${Number(globalThis.hvShownStat?.(add.def) ?? add.def).toLocaleString('vi-VN')}</b></div><div>Tốc <b>${Number(add.spd).toLocaleString('vi-VN')}</b></div>
       </div><p class="hv-gear-copy">Buff thuộc tính có hiệu lực với toàn thể tướng</p>
       <div class="hv-gear-actions"><button type="button" class="ghost" data-gear-unequip-all>Tháo nhanh</button><button type="button" data-gear-equip-all>Mặc nhanh</button></div>`;
     } else {
@@ -816,7 +816,7 @@
       if (item && item.lvl < gearMaxLvl(item)) {
         try { item.lvl += 1; next = teamHp(); } finally { item.lvl -= 1; }
       }
-      body.innerHTML = `${item && typeof hvAffixLinesHtml === 'function' ? hvAffixLinesHtml(item) : ''}<div class="hv-gear-cost"><span>Lv ${item ? item.lvl : 0} → ${item ? Math.min(15, item.lvl + 1) : 1}</span><span>HP ${now} → ${next}</span></div>
+      body.innerHTML = `${item && typeof hvAffixLinesHtml === 'function' ? hvAffixLinesHtml(item) : ''}<div class="hv-gear-cost"><span>Lv ${item ? item.lvl : 0} → ${item ? Math.min(15, item.lvl + 1) : 1}</span><span>HP ${(globalThis.hvShownStat?.(now) ?? now)} → ${(globalThis.hvShownStat?.(next) ?? next)}</span></div>
         <div class="hv-gear-cost"><span><img src="assets/items/materials/gold.png" alt="">${cost.gold}</span><span><img src="assets/items/materials/hoat-luc.png" alt="">${cost.hoat}</span></div>
         <div class="hv-gear-actions"><button type="button" data-gear-enhance ${item && item.lvl < gearMaxLvl(item) ? '' : 'disabled'}>Cường hóa</button><button type="button" data-gear-enhance-all ${item ? '' : 'disabled'}>Cường hóa nhanh</button></div>`;
     }
@@ -854,9 +854,9 @@
   }
 
   function statLine(stats) {
-    return 'HP +' + Number(stats.hp || 0).toLocaleString('vi-VN')
-      + ' · Công +' + Number(stats.atk || 0).toLocaleString('vi-VN')
-      + ' · Thủ +' + Number(stats.def || 0).toLocaleString('vi-VN')
+    return 'HP +' + Number(globalThis.hvShownStat?.(stats.hp || 0) ?? (stats.hp || 0)).toLocaleString('vi-VN')
+      + ' · Công +' + Number(globalThis.hvShownStat?.(stats.atk || 0) ?? (stats.atk || 0)).toLocaleString('vi-VN')
+      + ' · Thủ +' + Number(globalThis.hvShownStat?.(stats.def || 0) ?? (stats.def || 0)).toLocaleString('vi-VN')
       + ' · Tốc +' + Number(stats.spd || 0).toLocaleString('vi-VN');
   }
 
@@ -869,7 +869,7 @@
       : { level: master, next: master + 1, ready: 0, need: 8, active: master > 0 };
     const masterAdd = typeof accountRelicMasterBonus === 'function' ? accountRelicMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
     fillChips();
-    root.querySelector('[data-gear-view="relic"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-gear-view="relic"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0).toLocaleString('vi-VN');
     root.querySelector('[data-relic-master]').textContent = String(master);
     root.querySelector('[data-relic-master-progress]').textContent = progress.level + '/' + progress.next;
     const fill = root.querySelector('[data-relic-master-fill]');
@@ -893,7 +893,7 @@
     const add = relicBonus();
     const body = root.querySelector('[data-relic-tab-body]');
     if (state.relicTab === 'codex') {
-      body.innerHTML = '<div class="hv-gear-stats"><div>HP <b>' + Number(add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
+      body.innerHTML = '<div class="hv-gear-stats"><div>HP <b>' + Number(globalThis.hvShownStat?.(add.hp) ?? add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(globalThis.hvShownStat?.(add.atk) ?? add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(globalThis.hvShownStat?.(add.def) ?? add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
         + relicSets.map(set => {
           const ready = catalog.filter(item => item.set === set.id && (boardState[item.id]?.lvl || 0) >= 1).length;
           return '<p class="hv-gear-copy">' + set.name + ' ' + ready + '/4 · 2 món ' + statLine(set.two) + ' · 4 món ' + statLine(set.four) + '</p>';
@@ -917,7 +917,7 @@
       : { level: master, next: master + 1, ready: 0, need: 6, active: master > 0 };
     const masterAdd = typeof accountPetMasterBonus === 'function' ? accountPetMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
     fillChips();
-    root.querySelector('[data-gear-view="pet"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-gear-view="pet"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0).toLocaleString('vi-VN');
     root.querySelector('[data-pet-master]').textContent = String(master);
     root.querySelector('[data-pet-master-progress]').textContent = progress.level + '/' + progress.next;
     const fill = root.querySelector('[data-pet-master-fill]');
@@ -943,7 +943,7 @@
     const body = root.querySelector('[data-pet-tab-body]');
     if (state.petTab === 'deploy') {
       const deployed = catalog.find(item => item.id === boardState.deployed);
-      body.innerHTML = '<div class="hv-gear-stats"><div>HP <b>' + Number(add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
+      body.innerHTML = '<div class="hv-gear-stats"><div>HP <b>' + Number(globalThis.hvShownStat?.(add.hp) ?? add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(globalThis.hvShownStat?.(add.atk) ?? add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(globalThis.hvShownStat?.(add.def) ?? add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
         + '<p class="hv-pet-name">' + (picked ? picked.name : 'Linh Thú') + '</p>'
         + '<p class="hv-gear-copy">Xuất chiến: ' + (deployed ? deployed.name : 'Chưa chọn') + ' · thú khác +' + Math.round((typeof PET_SUPPORT_RATIO === 'number' ? PET_SUPPORT_RATIO : 0.25) * 100) + '% chỉ số</p>'
         + '<div class="hv-gear-actions"><button type="button" data-pet-deploy ' + (picked && boardState.deployed !== picked.id ? '' : 'disabled') + '>Xuất chiến</button></div>';
@@ -965,7 +965,7 @@
       : { level: master, next: master + 1, ready: 0, need: 9, active: master > 0 };
     const masterAdd = typeof accountSpiritMasterBonus === 'function' ? accountSpiritMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
     fillChips();
-    root.querySelector('[data-gear-view="spirit"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-gear-view="spirit"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0).toLocaleString('vi-VN');
     root.querySelector('[data-spirit-master]').textContent = String(master);
     root.querySelector('[data-spirit-master-progress]').textContent = progress.level + '/' + progress.next;
     const fill = root.querySelector('[data-spirit-master-fill]');
@@ -1001,7 +1001,7 @@
     const add = spiritBonus();
     const body = root.querySelector('[data-spirit-tab-body]');
     if (state.spiritTab === 'slot') {
-      body.innerHTML = '<div class="hv-gear-stats"><div>HP <b>' + Number(add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
+      body.innerHTML = '<div class="hv-gear-stats"><div>HP <b>' + Number(globalThis.hvShownStat?.(add.hp) ?? add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(globalThis.hvShownStat?.(add.atk) ?? add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(globalThis.hvShownStat?.(add.def) ?? add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
         + spiritSets.map(set => {
           const ready = (boardState.slots || []).filter(id => spirits.find(item => item.id === id)?.set === set.id).length;
           return '<p class="hv-gear-copy">' + set.name + ' ' + ready + '/3 · bộ 3 ' + statLine(set.three) + '</p>';
@@ -1019,7 +1019,7 @@
 
   function pctLine(stats) {
     const fmt = n => ((Number(n) || 0) * 100).toFixed(1).replace(/\.0$/, '') + '%';
-    return 'HP +' + fmt(stats.hp) + ' · Công +' + fmt(stats.atk) + ' · Thủ +' + fmt(stats.def) + ' · Tốc +' + fmt(stats.spd);
+    return 'HP +' + fmt((globalThis.hvShownStat?.(stats.hp) ?? stats.hp)) + ' · Công +' + fmt((globalThis.hvShownStat?.(stats.atk) ?? stats.atk)) + ' · Thủ +' + fmt((globalThis.hvShownStat?.(stats.def) ?? stats.def)) + ' · Tốc +' + fmt(stats.spd);
   }
 
   function renderDivine() {
@@ -1030,7 +1030,7 @@
       : { level: master, next: master + 1, ready: 0, need: 4, active: master > 0 };
     const masterAdd = typeof accountDivineMasterBonus === 'function' ? accountDivineMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
     fillChips();
-    root.querySelector('[data-gear-view="divine"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-gear-view="divine"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0).toLocaleString('vi-VN');
     root.querySelector('[data-divine-master]').textContent = String(master);
     root.querySelector('[data-divine-master-progress]').textContent = progress.level + '/' + progress.next;
     const fill = root.querySelector('[data-divine-master-fill]');
@@ -1071,7 +1071,7 @@
       ? accountStarMasterProgress(P, ids)
       : { level: master, next: master + 1, ready: 0, need: 12, active: master > 0 };
     fillChips();
-    root.querySelector('[data-gear-view="star"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-gear-view="star"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0).toLocaleString('vi-VN');
     root.querySelector('[data-star-master]').textContent = String(master);
     root.querySelector('[data-star-master-progress]').textContent = progress.level + '/' + progress.next;
     const fill = root.querySelector('[data-star-master-fill]');
@@ -1119,7 +1119,7 @@
       : { level: master, next: master + 1, ready: 0, need: 6, active: master > 0 };
     const masterAdd = typeof accountAntiqueMasterBonus === 'function' ? accountAntiqueMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
     fillChips();
-    root.querySelector('[data-gear-view="antique"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-gear-view="antique"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0).toLocaleString('vi-VN');
     root.querySelector('[data-antique-master]').textContent = String(master);
     root.querySelector('[data-antique-master-progress]').textContent = progress.level + '/' + progress.next;
     const fill = root.querySelector('[data-antique-master-fill]');
@@ -1143,7 +1143,7 @@
     if (state.antiqueTab === 'slot') {
       const equipped = antiques.find(item => item.id === boardState.equipped);
       body.innerHTML = '<p class="hv-gear-copy">Chỉ một cổ vật an vị. Đang dùng: <b>' + (equipped ? equipped.name : 'trống') + '</b></p>'
-        + '<div class="hv-gear-stats"><div>HP <b>' + Number(add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
+        + '<div class="hv-gear-stats"><div>HP <b>' + Number(globalThis.hvShownStat?.(add.hp) ?? add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(globalThis.hvShownStat?.(add.atk) ?? add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(globalThis.hvShownStat?.(add.def) ?? add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
         + '<div class="hv-gear-actions"><button type="button" data-antique-anvi>An vị</button></div>';
     } else {
       const cost = typeof antiqueEnhanceCost === 'function' ? antiqueEnhanceCost(level) : { gold: 0, hoat: 0 };
@@ -1163,7 +1163,7 @@
       : { level: master, next: master + 1, ready: 0, need: 5, active: master > 0 };
     const masterAdd = typeof accountLuckMasterBonus === 'function' ? accountLuckMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
     fillChips();
-    root.querySelector('[data-gear-view="luck"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-gear-view="luck"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0).toLocaleString('vi-VN');
     root.querySelector('[data-luck-master]').textContent = String(master);
     root.querySelector('[data-luck-master-progress]').textContent = progress.level + '/' + progress.next;
     const fill = root.querySelector('[data-luck-master-fill]');
@@ -1211,7 +1211,7 @@
       : { level: master, next: master + 1, ready: 0, need: 6, active: master > 0 };
     const masterAdd = typeof accountIllusionMasterBonus === 'function' ? accountIllusionMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
     fillChips();
-    root.querySelector('[data-gear-view="illusion"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-gear-view="illusion"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0).toLocaleString('vi-VN');
     root.querySelector('[data-illusion-master]').textContent = String(master);
     root.querySelector('[data-illusion-master-progress]').textContent = progress.level + '/' + progress.next;
     const fill = root.querySelector('[data-illusion-master-fill]');
@@ -1243,7 +1243,7 @@
     const body = root.querySelector('[data-illusion-tab-body]');
     if (state.illusionTab === 'slot') {
       body.innerHTML = '<p class="hv-gear-copy">Chính 100% · Phụ 50%. An vị để đeo hoặc gỡ.</p>'
-        + '<div class="hv-gear-stats"><div>HP <b>' + Number(add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
+        + '<div class="hv-gear-stats"><div>HP <b>' + Number(globalThis.hvShownStat?.(add.hp) ?? add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(globalThis.hvShownStat?.(add.atk) ?? add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(globalThis.hvShownStat?.(add.def) ?? add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>'
         + '<div class="hv-gear-actions"><button type="button" data-illusion-anvi>An vị</button></div>';
     } else {
       const cost = typeof illusionEnhanceCost === 'function' ? illusionEnhanceCost(level) : { gold: 0, hoat: 0 };
@@ -1263,7 +1263,7 @@
       : { level: master, next: master + 1, ready: 0, need: 8, active: master > 0 };
     const masterAdd = typeof accountFishMasterBonus === 'function' ? accountFishMasterBonus(master) : { hp: 0, atk: 0, def: 0, spd: 0 };
     fillChips();
-    root.querySelector('[data-gear-view="fish"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? teamPower() : 0).toLocaleString('vi-VN');
+    root.querySelector('[data-gear-view="fish"] [data-gear-power]').innerHTML = '<i class="hv-gear-power-ico"></i>' + (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0).toLocaleString('vi-VN');
     root.querySelector('[data-fish-master]').textContent = String(master);
     root.querySelector('[data-fish-master-progress]').textContent = progress.level + '/' + progress.next;
     const fill = root.querySelector('[data-fish-master-fill]');
@@ -1285,7 +1285,7 @@
     const body = root.querySelector('[data-fish-tab-body]');
     if (state.fishTab === 'codex') {
       body.innerHTML = '<p class="hv-gear-copy">Cả đàn cá đã câu đều cộng chỉ số. Câu ngẫu nhiên một loài.</p>'
-        + '<div class="hv-gear-stats"><div>HP <b>' + Number(add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>';
+        + '<div class="hv-gear-stats"><div>HP <b>' + Number(globalThis.hvShownStat?.(add.hp) ?? add.hp).toLocaleString('vi-VN') + '</b></div><div>Tấn công <b>' + Number(globalThis.hvShownStat?.(add.atk) ?? add.atk).toLocaleString('vi-VN') + '</b></div><div>Vật thủ <b>' + Number(globalThis.hvShownStat?.(add.def) ?? add.def).toLocaleString('vi-VN') + '</b></div><div>Tốc <b>' + Number(add.spd).toLocaleString('vi-VN') + '</b></div></div>';
     } else {
       const last = fishes.find(item => item.id === state.lastFish);
       body.innerHTML = '<p class="hv-fish-name">' + (last ? ('Câu được ' + last.name) : (picked ? picked.name : 'Cẩu Cá')) + '</p>'
@@ -1365,7 +1365,7 @@
     const name = slotItemName(slotId, item) || (slot ? slot.name : '');
     const max = typeof gearMaxLvl === 'function' ? gearMaxLvl(item) : 15;
     const statLabel = (typeof DATA !== 'undefined' && DATA.items?.statName?.[item.slot]) || '';
-    const statVal = typeof itemStat === 'function' ? itemStat(item) : '';
+    const statVal = typeof itemStat === 'function' ? (globalThis.hvShownItemStat?.(item) ?? itemStat(item)) : '';
     const mold = (typeof FORGE_MOLDS !== 'undefined' && item.mold && FORGE_MOLDS[item.mold]) ? FORGE_MOLDS[item.mold] : null;
     const affix = typeof hvAffixLinesHtml === 'function' ? hvAffixLinesHtml(item) : '';
     box.innerHTML = `<div class="hv-gear-info-head">
@@ -1530,10 +1530,10 @@
     const enhanceOnce = () => {
       const item = selectedItem();
       if (!item || typeof enhanceItem !== 'function') return false;
-      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      const before = typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0;
       const ok = enhanceItem(item.uid);
       if (ok) {
-        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const gained = (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0) - before;
         const floater = root.querySelector('[data-gear-float]');
         if (gained && floater) {
           floater.hidden = false;
@@ -1563,9 +1563,9 @@
       const result = prepareRelicEnhance(P, { id: state.relic, times });
       if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
       if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
-      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      const before = typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0;
       if (commitRelics(result, 'relic.enhance:' + result.id + ':' + result.level, 'relic.enhance').ok) {
-        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const gained = (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0) - before;
         const floater = root.querySelector('[data-gear-view="relic"] [data-gear-float]');
         if (gained && floater) {
           floater.hidden = false;
@@ -1600,9 +1600,9 @@
       const result = preparePetEnhance(P, { id: state.pet, times });
       if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
       if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
-      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      const before = typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0;
       if (commitPets(result, 'pet.enhance:' + result.id + ':' + result.level, 'pet.enhance').ok) {
-        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const gained = (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0) - before;
         const floater = root.querySelector('[data-gear-view="pet"] [data-gear-float]');
         if (gained && floater) {
           floater.hidden = false;
@@ -1640,9 +1640,9 @@
       const result = prepareSpiritEnhance(P, { id: state.spirit, times });
       if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
       if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
-      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      const before = typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0;
       if (commitSpirits(result, 'spirit.enhance:' + result.id + ':' + result.level, 'spirit.enhance').ok) {
-        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const gained = (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0) - before;
         const floater = root.querySelector('[data-gear-view="spirit"] [data-gear-float]');
         if (gained && floater) {
           floater.hidden = false;
@@ -1667,9 +1667,9 @@
       const result = prepareDivineEnhance(P, { id: state.divine, times });
       if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
       if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
-      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      const before = typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0;
       if (commitDivines(result, 'divine.enhance:' + result.id + ':' + result.level, 'divine.enhance').ok) {
-        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const gained = (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0) - before;
         const floater = root.querySelector('[data-gear-view="divine"] [data-gear-float]');
         if (gained && floater) {
           floater.hidden = false;
@@ -1693,9 +1693,9 @@
       if (typeof prepareStarUp !== 'function') return;
       const result = prepareStarUp(P, { id: state.star });
       if (!result.ok) { toast?.(result.message || 'Không thăng sao được.'); return; }
-      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      const before = typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0;
       if (commitStars(result, 'star.up:' + result.id + ':' + result.stars, 'star.up').ok) {
-        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const gained = (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0) - before;
         const floater = root.querySelector('[data-gear-view="star"] [data-gear-float]');
         if (gained && floater) {
           floater.hidden = false;
@@ -1727,9 +1727,9 @@
       const result = prepareAntiqueEnhance(P, { id: state.antique, times });
       if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
       if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
-      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      const before = typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0;
       if (commitAntiques(result, 'antique.enhance:' + result.id + ':' + result.level, 'antique.enhance').ok) {
-        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const gained = (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0) - before;
         const floater = root.querySelector('[data-gear-view="antique"] [data-gear-float]');
         if (gained && floater) {
           floater.hidden = false;
@@ -1761,9 +1761,9 @@
       const result = prepareLuckEnhance(P, { id: state.luck, times });
       if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
       if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
-      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      const before = typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0;
       if (commitLuck(result, 'luck.enhance:' + result.id + ':' + result.level, 'luck.enhance').ok) {
-        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const gained = (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0) - before;
         const floater = root.querySelector('[data-gear-view="luck"] [data-gear-float]');
         if (gained && floater) {
           floater.hidden = false;
@@ -1803,9 +1803,9 @@
       const result = prepareIllusionEnhance(P, { id: state.illusion, times });
       if (!result.ok) { toast?.(result.message || 'Không cường hóa được.'); return; }
       if (!result.raised) { toast?.('Không đủ nguyên liệu để cường hóa.'); return; }
-      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      const before = typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0;
       if (commitIllusions(result, 'illusion.enhance:' + result.id + ':' + result.level, 'illusion.enhance').ok) {
-        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const gained = (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0) - before;
         const floater = root.querySelector('[data-gear-view="illusion"] [data-gear-float]');
         if (gained && floater) {
           floater.hidden = false;
@@ -1829,11 +1829,11 @@
       if (typeof prepareFishCast !== 'function') return;
       const result = prepareFishCast(P);
       if (!result.ok) { toast?.(result.message || 'Không câu được.'); return; }
-      const before = typeof teamPower === 'function' ? teamPower() : 0;
+      const before = typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0;
       if (commitFish(result, 'fish.cast:' + result.id + ':' + result.level, 'fish.cast').ok) {
         state.fish = result.id;
         state.lastFish = result.id;
-        const gained = (typeof teamPower === 'function' ? teamPower() : 0) - before;
+        const gained = (typeof teamPower === 'function' ? (globalThis.hvShownPower?.(teamPower()) ?? teamPower()) : 0) - before;
         const floater = root.querySelector('[data-gear-view="fish"] [data-gear-float]');
         if (gained && floater) {
           floater.hidden = false;

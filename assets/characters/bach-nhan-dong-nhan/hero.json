@@ -122,7 +122,103 @@
           "vfx": "vfx-ultimate",
           "anchor": "body",
           "scale": 1.6,
-          "shake": 7
+          "shake": 7,
+          "stage": {
+            "mode": "volley",
+            "impactFrame": 13
+          },
+          "stageVariant": {
+            "kind": "gaze",
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; con mắt lớn trên đội hình rồi hàng loạt mắt nhỏ mở ra khắp sân"
+          }
+        },
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2290, impact on hit 0 (2690)",
+          "dim": {
+            "color": "#0c0a04",
+            "alpha": 0.4,
+            "from": 1690,
+            "full": 2290,
+            "to": 3390,
+            "out": 400
+          },
+          "backdrop": {
+            "theme": "eyes",
+            "from": 1690,
+            "full": 2290,
+            "to": 3532,
+            "out": 450,
+            "alpha": 0.88,
+            "ground": 1,
+            "source": "owner 14/12/2026 (\"ulti nào nên có background để hoành tráng hơn\" -> \"Làm cả 6 đi\"): additive, dim unchanged; bóng tối mở ra hàng trăm con mắt nhìn xuống đội địch, rực lên đúng lúc trúng đòn; làm lại 14/12/2026 (\"học Kim ô ... làm cho thật\"): lớp ảnh nướng sẵn vfx-bd-* như nền Kim Ô",
+            "art": [
+              "vfx-bd-cloud",
+              "vfx-bd-light",
+              "vfx-bd-ground",
+              "vfx-bd-sprites",
+              "vfx-bd-extra"
+            ]
+          },
+          "zoom": {
+            "from": 2660,
+            "full": 2690,
+            "to": 2950,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 2690,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#fff6d8",
+            "shake": 8,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 1390,
+              "to": 2290,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 1190,
+              "full": 2210,
+              "to": 2690,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.18,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#ffe08a"
+            },
+            "bloom": {
+              "alpha": 0.25,
+              "scale": 1.15
+            }
+          }
         }
       }
     },

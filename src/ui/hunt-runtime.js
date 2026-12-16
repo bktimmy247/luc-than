@@ -234,7 +234,7 @@
             <div class="hvh-kicker"><span data-hunt-title>Sổ Săn Đêm</span> · ${perDay} lượt/ngày</div>
           </section>
 
-          <div class="hvh-stat hvh-s1"><span>Kỷ lục</span><b data-hunt-best>${fmt(best)}</b></div>
+          <div class="hvh-stat hvh-s1"><span>Kỷ lục</span><b data-hunt-best>${fmt((globalThis.hvShownStat?.(best) ?? best))}</b></div>
           <div class="hvh-stat hvh-s2"><span>Săn Ấn</span><b data-hunt-marks>${fmt(marks)}</b></div>
           <div class="hvh-stat hvh-s3"><span>Lượt săn</span><b data-hunt-attempts>${attempts}/${perDay}</b></div>
 
@@ -251,7 +251,7 @@
             <button type="button" class="hvh-sheet-x" data-hunt-sheet-x aria-label="Đóng"></button>
             <h2>Khế săn &amp; mốc ấn</h2>
             <p class="hvh-desc">${bz.desc}<br>
-              Máu <b data-hunt-hp>${fmt(hp)}</b> · giới hạn ${HUNT_TURN_LIMIT} lượt — gây bao nhiêu tính bấy nhiêu.<br>
+              Máu <b data-hunt-hp>${fmt((globalThis.hvShownStat?.(hp) ?? hp))}</b> · giới hạn ${HUNT_TURN_LIMIT} lượt — gây bao nhiêu tính bấy nhiêu.<br>
               Vàng theo sát thương · mỗi 6000 ST = 1 mảnh <b>${dropName}</b> · hạ gục +40 ngọc.
               ${hunt.contractDone ? '<br><b>Khế hôm nay đã xong.</b>' : ''}
             </p>

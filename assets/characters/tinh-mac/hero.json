@@ -162,6 +162,20 @@
               8
             ],
             "landFrame": 9
+          },
+          "stage": {
+            "mode": "fall",
+            "impactFrame": 9,
+            "fallMs": 520,
+            "scale": 2.4
+          },
+          "stageVariant": {
+            "kind": "satellites",
+            "size": [
+              0.4,
+              0.5
+            ],
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; một nhát bổ giữa đội hình, hồn hỏa bùng lên dưới từng địch theo vòng lan"
           }
         },
         "sfx": [
@@ -193,7 +207,84 @@
             "at": "release",
             "lead": 0
           }
-        ]
+        ],
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2300, impact on hit 0 (2900)",
+          "dim": {
+            "color": "#08040e",
+            "alpha": 0.4,
+            "from": 1700,
+            "full": 2300,
+            "to": 3600,
+            "out": 400
+          },
+          "zoom": {
+            "from": 2870,
+            "full": 2900,
+            "to": 3160,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 2900,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#ecdcff",
+            "shake": 9,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 1400,
+              "to": 2300,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 1200,
+              "full": 2220,
+              "to": 2900,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.18,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "debris": {
+              "n": 8,
+              "size": 0.1,
+              "up": 1.1,
+              "spread": 0.8
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#82c6dc"
+            },
+            "bloom": {
+              "alpha": 0.25,
+              "scale": 1.15
+            }
+          }
+        }
       }
     },
     "reactions": {

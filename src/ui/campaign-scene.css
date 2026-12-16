@@ -49,8 +49,8 @@ body.hv-campaign-active #toast{z-index:100001}
 #hvCampaignScene progress::-webkit-progress-bar{background:#dcd9bf;border-radius:9px}
 #hvCampaignScene progress::-webkit-progress-value{background:linear-gradient(90deg,#6c9469,#c6a55a);border-radius:9px}
 #hvCampaignScene .cs-rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#hvCampaignScene .cs-rewards>div{display:grid;grid-template-columns:26px 1fr;gap:1px 5px;align-items:center;padding:7px 8px;border-radius:8px;border:1px solid #cabf984d;background:#fff9e980}
-#hvCampaignScene .cs-rewards img{width:26px;height:30px;grid-row:1/3}
+#hvCampaignScene .cs-rewards>div{display:grid;grid-template-columns:30px 1fr;gap:1px 5px;align-items:center;padding:7px 8px;border-radius:8px;border:1px solid #cabf984d;background:#fff9e980}
+#hvCampaignScene .cs-rewards img{width:30px;height:30px;object-fit:contain;grid-row:1/3;filter:drop-shadow(0 1px 2px #3a200a66)}
 #hvCampaignScene .cs-rewards b{font-size:13px;font-variant-numeric:tabular-nums;color:#8c642e}
 #hvCampaignScene .cs-rewards small{font-size:9px;color:#797d66;white-space:nowrap}
 #hvCampaignScene .cs-primary,#hvCampaignScene .cs-secondary{min-height:44px;border-radius:9px;font-size:13px;font-weight:800;padding:10px 16px;transition:filter .15s,transform .15s}

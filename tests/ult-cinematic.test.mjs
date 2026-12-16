@@ -95,3 +95,50 @@ test('battle runtime wiring: overlay, impact, slow-motion and banner hand-off',(
  const battle=readFileSync('battle.html','utf8');
  assert.ok(battle.includes('function drawAuthoredUltOverlay('),'battle.html carries the synced runtime');
 });
+
+// Lang Van (owner 13/12/2026 "Làm Lăng Vân", then "giống kiểu lăng tiêu ko có sự sáng tạo gì khác"): not Lang Tieu's
+// band in another colour but his own idea: the screen freezes (colour drains, frost grows in), the clones' spear
+// whirls crack it, and on the hit the frozen frame shatters like glass. The clones stay.
+test('Lang Van ultimate: freeze-and-shatter, its own look, clones kept, dry-run without NaN',()=>{
+ const lv=JSON.parse(readFileSync('assets/characters/lang-van/hero.json','utf8'));
+ const u=lv.battle.actions.ultimate,c=u.cinematic,f=c.freeze,at=u.hits[f.hit];
+ assert.equal(u.clones,true,'clones kept');
+ for(const k of ['freeze','impact','slowmo'])assert.ok(c[k],k);
+ for(const k of ['cutin','storm','dim','zoom'])assert.equal(c[k],undefined,`no Lang Tieu ${k}`);
+ assert.equal(c.slowmo.at,at,'slow-motion starts on the shatter');
+ assert.equal(c.impact.hit,f.hit,'the shake lands on the shatter');
+ assert.ok(f.from<f.crack&&f.crack<at&&f.spin<at,'frost, whirl and cracks all build up to the hit');
+ assert.ok(at+f.fall<=u.vfxEnd,'the shards are gone inside the ultimate');
+ for(const reduced of [false,true]){
+  const s=overlayScope(reduced),{ctx,calls,bad}=recorder();
+  const clock=s.makeVfxClock(lv.slug,'ultimate',u.release,Math.max(u.recovery,u.vfxEnd),lv.battle.tempo.ultimate);
+  clock.slow={...c.slowmo};
+  const info={spec:u,def:{portrait:'p.webp',name:lv.host.name},clock,start:1,battleId:1,speed:1,targets:['e1','e2'],actor:{x:80,y:500}};
+  s.authoredActions.add(info);
+  const wallEnd=s.vfxClockWall(clock,u.vfxEnd);let drawn=0,atHit=-1;
+  for(let t=0;t<=wallEnd+50;t+=16){
+   s.__now=1+t;
+   if(!info.ultHitAt&&s.vfxClockAge(clock,t)>=at){s.authoredUltImpact(info,0);atHit=calls.length;}
+   const before=calls.length;s.drawAuthoredCinematic(ctx,1+t);s.drawAuthoredUltOverlay(ctx,1+t);if(calls.length>before)drawn++;
+  }
+  assert.deepEqual(bad,[],'no NaN/Infinity reached the canvas');
+  assert.ok(info.ultHitAt>0&&atHit>0,'impact registered');
+  assert.ok(drawn>40,`overlay drew on ${drawn} frames`);
+  assert.ok(!calls.includes('fillText'),'no title: the running name banner does it');
+  const after=calls.slice(atHit);
+  if(!reduced){
+   assert.ok(calls.slice(0,atHit).includes('ellipse'),'twin-spear whirls before the hit');
+   assert.ok(after.includes('clip')&&after.includes('drawImage'),'shards cut from the frozen frame after the hit');
+   assert.ok(info.__fz&&info.__fz.snap===null,'the frame copy is let go once the shards are gone');
+  }else assert.ok(!calls.includes('clip'),'no shards under reduced motion');
+ }
+ // the shards tile the whole screen, so the frozen frame breaks without a hole
+ const s=overlayScope(false);
+ for(const [W,H] of [[390,844],[844,390],[1920,1080]]){
+  const g=s.authoredUltFreezeGeo(W,H,[{x:W*.7,y:H*.5},{x:W*.8,y:H*.3}]);
+  const area=g.tris.reduce((n,t)=>{const [a,b,c2]=t.p;return n+Math.abs((b[0]-a[0])*(c2[1]-a[1])-(c2[0]-a[0])*(b[1]-a[1]))/2;},0);
+  assert.ok(Math.abs(area-W*H)<1e-6*W*H,`${W}x${H}: ${area}`);
+  assert.ok(g.tris.length>=32&&g.tris.length<=96,`${g.tris.length} shards`);
+  assert.ok(g.frost.length>0&&g.edges.length>0);
+ }
+});

@@ -1,0 +1,53 @@
+<style id="hv-result-v7-css">
+/* Result screen v7: the battle's own arena as backdrop, baked Vietnamese titles, the
+   Giang Ho Do kit (assets/ui/kit/ghd/: wood plaque, paper card, red and jade buttons)
+   and a paced entrance. Paint and pacing only. The v6 markup, hero motion, rewards and
+   buttons are reused; the old 480x270 stage, brown card and English titles are hidden. */
+#integratedResultV6.irv-v7 .irv-stage,#integratedResultV6.irv-v7 .irv-card,#integratedResultV6.irv-v7 .irv-title,#integratedResultV6.irv-v7 .irv-word{display:none!important}
+#integratedResultV6.irv-v7 .irv-viewport{background:#0b0906;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#integratedResultV6.irv-v7 .rv7-scene{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+#integratedResultV6.irv-v7 .rv7-scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;transform-origin:50% 42%}
+#integratedResultV6.irv-v7 .rv7-scene img.rv7-drained{filter:grayscale(.75) brightness(.5) contrast(1.1)}
+#integratedResultV6.irv-v7 .rv7-tint{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse 95% 55% at 50% 8%,rgba(255,214,140,.30) 0%,rgba(255,190,110,.10) 45%,rgba(255,190,110,0) 75%)}
+#integratedResultV6.irv-v7.irv-defeat .rv7-tint{background:rgba(16,24,46,.30)}
+#integratedResultV6.irv-v7 .rv7-rays{position:absolute;z-index:1;left:-30%;top:-7%;width:160%;pointer-events:none;mix-blend-mode:screen;opacity:0}
+#integratedResultV6.irv-v7 .rv7-rays img{display:block;width:100%;height:auto;transform-origin:50% 0}
+#integratedResultV6.irv-v7 .rv7-scrim{position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,rgba(12,7,3,.40) 0%,rgba(12,7,3,0) 14%,rgba(12,7,3,0) 40%,rgba(12,7,3,.42) 50%,rgba(10,6,3,.62) 62%,rgba(8,5,2,.72) 100%)}
+#integratedResultV6.irv-v7 .rv7-vignette{position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.6;background:radial-gradient(ellipse 78% 58% at 50% 36%,rgba(0,0,0,0) 45%,rgba(64,4,4,.55) 82%,rgba(18,0,0,.9) 100%)}
+#integratedResultV6.irv-v7 .rv7-ground{position:absolute;z-index:4;left:8%;right:8%;top:43%;height:9%;pointer-events:none;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(255,196,96,.34) 0%,rgba(255,150,50,.14) 45%,rgba(0,0,0,0) 72%)}
+#integratedResultV6.irv-v7.irv-defeat .rv7-ground{background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,.55) 0%,rgba(0,0,0,.25) 50%,rgba(0,0,0,0) 74%)}
+#integratedResultV6.irv-v7 .rv7-flash{position:absolute;inset:0;z-index:40;pointer-events:none;opacity:0;background:radial-gradient(ellipse 90% 60% at 50% 22%,#fff8dc 0%,#ffd77a 45%,rgba(255,190,80,.0) 100%)}
+#integratedResultV6.irv-v7.irv-defeat .rv7-flash{background:#000}
+#integratedResultV6.irv-v7 .rv7-title{position:absolute;z-index:9;left:5%;width:90%;top:3.2%;pointer-events:none;opacity:0}
+#integratedResultV6.irv-v7.irv-defeat .rv7-title{left:4%;width:92%;top:4.2%}
+#integratedResultV6.irv-v7 .rv7-title img{display:block;width:100%;height:auto}
+#integratedResultV6.irv-v7 .rv7-sheen{position:absolute;inset:0;overflow:hidden;-webkit-mask:var(--rv7-title) center/100% 100% no-repeat;mask:var(--rv7-title) center/100% 100% no-repeat}
+#integratedResultV6.irv-v7 .rv7-sheen i{position:absolute;top:0;bottom:0;left:0;width:34%;transform:translateX(-160%);background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,250,224,.88) 50%,rgba(255,255,255,0) 100%)}
+#integratedResultV6.irv-v7 .irv-hero-wrap{top:21%!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important}
+#integratedResultV6.irv-v7.irv-defeat .irv-hero-wrap{top:20.5%!important}
+#integratedResultV6.irv-v7 .irv-hero{filter:drop-shadow(0 10px 8px rgba(0,0,0,.7))}
+#integratedResultV6.irv-v7 .irv-result{top:50%!important;left:15%!important;right:15%!important;aspect-ratio:544/195;background:url("assets/ui/kit/ghd/plaque.webp") center/100% 100% no-repeat;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55));display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:none;opacity:0}
+#integratedResultV6.irv-v7 .irv-result small{position:absolute;bottom:100%;left:0;right:0;margin-bottom:2px;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.2em;color:#f0c45c;text-shadow:0 1px 3px #000,0 0 6px #000}
+#integratedResultV6.irv-v7 .irv-result h1{margin:0;padding:0 18%;font-family:"HV Brush",Georgia,serif;font-weight:700;font-size:clamp(24px,7.6vw,36px);line-height:1.05;color:#fff0c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;text-shadow:0 2px 0 #1b0d05,0 0 6px #1b0d05,0 0 14px rgba(240,196,92,.45)}
+#integratedResultV6.irv-v7 .irv-result p{position:absolute;top:100%;left:-20%;right:-20%;margin:2px 0 0;font:700 12px/1.3 system-ui,sans-serif;color:#fff0c8;text-shadow:0 1px 3px #000,0 0 6px #000}
+#integratedResultV6.irv-v7 .irv-result p b{color:#f0c45c;font-weight:900}
+#integratedResultV6.irv-v7 .irv-rewards,#integratedResultV6.irv-v7 .irv-tips{top:65.5%!important;bottom:11.5%!important;left:3%!important;right:3%!important;box-sizing:border-box;overflow-y:auto;padding:2px 4px 0;border-style:solid;border-width:18px 14px;border-image:url("assets/ui/kit/ghd/card.webp") 56 fill/18px 14px stretch;filter:drop-shadow(0 8px 10px rgba(0,0,0,.5));color:#3b2814;text-shadow:none}
+#integratedResultV6.irv-v7 .irv-rewards h2,#integratedResultV6.irv-v7 .irv-tips::before{display:block;margin:-8px 0 4px;font:800 12px/1 "Noto Serif","Times New Roman",Georgia,serif;letter-spacing:.2em;color:#8f1e16;text-transform:uppercase;text-align:center}
+#integratedResultV6.irv-v7 .irv-tips::before{content:"Mạnh lên rồi đánh lại"}
+#integratedResultV6.irv-v7 .irv-tips{bottom:18%!important}
+#integratedResultV6.irv-v7 .irv-grid{gap:6px!important}
+#integratedResultV6.irv-v7 .irv-rewards,#integratedResultV6.irv-v7 .irv-tips,#integratedResultV6.irv-v7 .irv-rewards h2,#integratedResultV6.irv-v7 .irv-loot,#integratedResultV6.irv-v7 .irv-tip,#integratedResultV6.irv-v7 .irv-reward-note{opacity:0}
+#integratedResultV6.irv-v7 .irv-loot{display:flex;flex-direction:column;align-items:center;padding:0;border:0;border-radius:0;background:none!important;box-shadow:none!important}
+#integratedResultV6.irv-v7 .irv-loot img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(59,40,20,.45))}
+#integratedResultV6.irv-v7 .irv-loot strong{margin-top:2px;font:900 15px/1.1 system-ui,sans-serif;color:#8f1e16;text-shadow:none}
+#integratedResultV6.irv-v7 .irv-loot span{font:800 10px/1.2 system-ui,sans-serif;color:#3b2814}
+#integratedResultV6.irv-v7 .irv-loot small{font:500 9px/1.2 system-ui,sans-serif;color:#7a5b34;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#integratedResultV6.irv-v7 .irv-reward-note{margin:4px 0 0;font:500 9.5px/1.3 system-ui,sans-serif;color:#7a5b34;text-shadow:none}
+#integratedResultV6.irv-v7 .irv-tip{color:#3b2814;font:800 10px/1.2 system-ui,sans-serif;text-shadow:none}
+#integratedResultV6.irv-v7 .irv-tip img{filter:drop-shadow(0 3px 3px rgba(59,40,20,.45))}
+#integratedResultV6.irv-v7 .irv-actions{top:auto!important;bottom:max(5%,env(safe-area-inset-bottom))!important;left:5%!important;right:5%!important;gap:10px!important;opacity:0}
+#integratedResultV6.irv-v7 .irv-btn{height:auto!important;aspect-ratio:431/118;border:0!important;border-radius:0!important;box-shadow:none!important;background:url("assets/ui/kit/ghd/btn-red.webp") center/100% 100% no-repeat!important;color:#fff0c8!important;font:800 16px/1 "Noto Serif","Times New Roman",Georgia,serif!important;letter-spacing:.04em;text-shadow:0 1px 1px #3d0704,0 0 3px #5a0c07;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+#integratedResultV6.irv-v7 .irv-btn[data-result-action="confirm"]{background-image:url("assets/ui/kit/ghd/btn-jade.webp")!important;color:#16362c!important;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+#integratedResultV6.irv-v7 .irv-btn:active{filter:brightness(1.15)}
+@media (prefers-reduced-motion:reduce){#integratedResultV6.irv-v7 .rv7-title,#integratedResultV6.irv-v7 .irv-result,#integratedResultV6.irv-v7 .irv-rewards,#integratedResultV6.irv-v7 .irv-tips,#integratedResultV6.irv-v7 .irv-rewards h2,#integratedResultV6.irv-v7 .irv-reward-note,#integratedResultV6.irv-v7 .irv-loot,#integratedResultV6.irv-v7 .irv-tip,#integratedResultV6.irv-v7 .irv-actions{opacity:1}#integratedResultV6.irv-v7 .rv7-rays{opacity:.75}#integratedResultV6.irv-v7 .rv7-sheen{display:none}}
+</style>

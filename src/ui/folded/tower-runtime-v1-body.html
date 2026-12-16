@@ -437,12 +437,12 @@ function prepareTowerClaimMilestone(player, n) {
     if (!gate.power) return 'Chưa đo được lực chiến đội.';
     const needDays = Math.ceil(((gate.required / gate.power) - 1) / ((typeof TOWER_CATCHUP_PER_DAY === 'number' ? TOWER_CATCHUP_PER_DAY : 0.12) || 0.12));
     if (needDays > cap) {
-      return 'Dưới mức đề xuất ' + fmt(gate.missing) + '. Bù tối đa ' + cap + ' ngày (+' + (pct * cap) + '%) vẫn dưới mốc. Có thể thử trận hoặc nâng đội.';
+      return 'Dưới mức đề xuất ' + fmt((globalThis.hvShownPower?.(gate.missing) ?? gate.missing)) + '. Bù tối đa ' + cap + ' ngày (+' + (pct * cap) + '%) vẫn dưới mốc. Có thể thử trận hoặc nâng đội.';
     }
     if (!gate.days) {
-      return 'Dưới mức đề xuất ' + fmt(gate.missing) + '. Vẫn có thể vào trận; nếu thua, đổi đội / Rèn / nâng sao rồi thử lại.';
+      return 'Dưới mức đề xuất ' + fmt((globalThis.hvShownPower?.(gate.missing) ?? gate.missing)) + '. Vẫn có thể vào trận; nếu thua, đổi đội / Rèn / nâng sao rồi thử lại.';
     }
-    return 'Dưới mức đề xuất ' + fmt(gate.missing) + '. Đã kẹt ' + gate.days + ' ngày · mức tham khảo có bù +' + (pct * gate.days) + '%. Chiến thắng vẫn tính theo trận đấu.';
+    return 'Dưới mức đề xuất ' + fmt((globalThis.hvShownPower?.(gate.missing) ?? gate.missing)) + '. Đã kẹt ' + gate.days + ' ngày · mức tham khảo có bù +' + (pct * gate.days) + '%. Chiến thắng vẫn tính theo trận đấu.';
   }
 
   function rewardLine(clear) {
@@ -461,7 +461,7 @@ function prepareTowerClaimMilestone(player, n) {
   }
 
   function failLine(gate) {
-    return 'Lực chiến chưa đủ. Cần ' + fmt(gate.required) + ' · đội ' + fmt(gate.effective) + (gate.days ? ' (gồm bù ' + gate.days + ' ngày)' : '') + '.';
+    return 'Lực chiến chưa đủ. Cần ' + fmt((globalThis.hvShownPower?.(gate.required) ?? gate.required)) + ' · đội ' + fmt((globalThis.hvShownPower?.(gate.effective) ?? gate.effective)) + (gate.days ? ' (gồm bù ' + gate.days + ' ngày)' : '') + '.';
   }
 
   function renderLacquer() {
@@ -495,9 +495,9 @@ function prepareTowerClaimMilestone(player, n) {
           <div class="hv-tower-power${gate.pass ? ' is-ready' : ''}" data-tower-power>
             <div class="hv-tower-power-row">
               <span>Lực chiến</span>
-              <b data-tower-power-have>${fmt(gate.effective)}</b>
+              <b data-tower-power-have>${fmt((globalThis.hvShownPower?.(gate.effective) ?? gate.effective))}</b>
               <span>/</span>
-              <b data-tower-power-need>${fmt(gate.required)}</b>
+              <b data-tower-power-need>${fmt((globalThis.hvShownPower?.(gate.required) ?? gate.required))}</b>
             </div>
             <i class="hv-tower-power-bar"><b data-tower-power-fill style="width:${Math.round(ratio * 100)}%"></b></i>
             <small data-tower-power-hint>${powerHint(gate)}</small>

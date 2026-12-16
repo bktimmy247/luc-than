@@ -397,7 +397,7 @@
             <article class="hvm-row hvm-board"><span class="hvm-pos${i < 3 ? ' is-top' : ''}">${i + 1}</span>
               <img class="hvm-tier-sm" src="${A}tier-${tierOf(u.rank).id}.webp" alt="">
               <div class="hvm-main"><b>${h(u.user)}</b><small>${tierOf(u.rank).name} · Hạng ${fmt(u.rank)}</small></div>
-              <small class="hvm-note">Lực chiến ${fmt(u.power)}</small></article>`).join('') : '<p class="hvm-empty">Server chưa có người chơi nào trên bảng.</p>';
+              <small class="hvm-note">Lực chiến ${fmt((globalThis.hvShownPower?.(u.power) ?? u.power))}</small></article>`).join('') : '<p class="hvm-empty">Server chưa có người chơi nào trên bảng.</p>';
         } catch (e) {
           if (sheetEl && sheetEl.dataset.hvm === 'board') body.innerHTML = `<p class="hvm-empty">Không tải được bảng xếp hạng: ${h(e.message)}</p>`;
         }

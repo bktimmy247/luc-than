@@ -123,6 +123,73 @@
           "tint": "#8f2bff",
           "alpha": 0.65,
           "afterimageHoldMs": 600
+        },
+        "cinematic": {
+          "source": "huong-1 rollout 14/12/2026 (owner chose 2D feel layer, then 'Làm tiếp NYX'): additive only; clip, hits, blink and sfx unchanged. Timed to the painted frames: lightning gather f2-4 (670-1677), thrust f12 (4025), void burst f13 (4360)",
+          "dim": {
+            "color": "#0a0412",
+            "alpha": 0.45,
+            "from": 3350,
+            "full": 3700,
+            "to": 4900,
+            "out": 400
+          },
+          "zoom": {
+            "from": 4340,
+            "full": 4380,
+            "to": 4650,
+            "out": 500,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 4380,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#f3d9ff",
+            "shake": 7,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 700,
+              "to": 1677,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 3350,
+              "full": 4250,
+              "to": 4380,
+              "out": 300,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.2,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#b14cff"
+            }
+          }
         }
       }
     },

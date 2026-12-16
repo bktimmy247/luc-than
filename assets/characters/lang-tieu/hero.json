@@ -186,6 +186,48 @@
             "at": 4600,
             "ms": 180,
             "factor": 0.3
+          },
+          "feel": {
+            "source": "huong-1 rollout 14/12/2026 (owner chose 2D feel layer): additive only, owner-tuned blocks above unchanged",
+            "push": {
+              "from": 3300,
+              "full": 4000,
+              "to": 4200,
+              "out": 220,
+              "amount": 0.05
+            },
+            "charge": {
+              "from": 3300,
+              "to": 4200,
+              "radius": 1.4,
+              "strength": 0.07
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.16,
+              "lift": 0.03,
+              "delay": 90,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.8,
+              "strength": 0.09,
+              "ms": 520,
+              "squash": 0.42
+            },
+            "debris": {
+              "n": 6,
+              "size": 0.08,
+              "up": 1.0,
+              "spread": 0.7
+            },
+            "scorch": {
+              "ms": 2000,
+              "alpha": 0.36,
+              "glow": "#b99bff"
+            }
           }
         }
       }

@@ -112,7 +112,9 @@ export async function run() {
 
         const started = Date.now();
         const samples = [];
-        while (Date.now() - started < 90000) {
+        // 15 full rounds now include the full-screen ultimate cinematics (#519,
+        // #520) and pounce/sweep ultimates (#514, #515); 90s only reached round 5.
+        while (Date.now() - started < 360000) {
           const snap = await page.evaluate(expression(`
             const w=document.querySelector('#battle')?.contentWindow;
             if(!w?.__HON_VIET__)return null;

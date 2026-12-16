@@ -63,7 +63,7 @@
     if (k === 'friend') {
       if (!st.peer) {
         const fs = friends();
-        const html = fs.length ? fs.map(f => `<button type="button" class="ck-fr" data-ck-peer="${esc(f.id)}"><span class="ck-av sm"><img src="${esc(byName(f.name))}" alt=""></span><b>${esc(f.name)}</b><small>Lv.${f.lv} · ⚔ ${Number(f.power || 0).toLocaleString('vi-VN')}</small></button>`).join('')
+        const html = fs.length ? fs.map(f => `<button type="button" class="ck-fr" data-ck-peer="${esc(f.id)}"><span class="ck-av sm"><img src="${esc(byName(f.name))}" alt=""></span><b>${esc(f.name)}</b><small>Lv.${f.lv} · ⚔ ${Number(globalThis.hvShownPower?.(f.power || 0) ?? (f.power || 0)).toLocaleString('vi-VN')}</small></button>`).join('')
           : '<p class="ck-empty">Chưa có hảo hữu. Kết bạn ở mục <b>Bạn bè</b> rồi quay lại đây.</p>';
         return { html, canType: false, title: 'Hảo hữu' };
       }

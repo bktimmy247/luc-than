@@ -49,13 +49,13 @@
       "bytes": 199438
     },
     "vfx-ultimate": {
-      "file": "vfx-ultimate-d604f359.webp",
+      "file": "vfx-ultimate-4c2838e1.webp",
       "frames": 24,
       "cols": 8,
       "rows": 3,
-      "cellW": 360,
+      "cellW": 456,
       "cellH": 202,
-      "atlasWidth": 2880,
+      "atlasWidth": 3648,
       "atlasHeight": 606,
       "frameMs": 90,
       "blend": "source-over",
@@ -95,10 +95,35 @@
         1280,
         720
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked; edges filled by scripts/hero/fill-vfx-edges.py (mirror axis x=235, corner 70px, pad left 0px right 96px)",
       "role": "ultimate VFX (owner clip vfxulti)",
-      "sha256": "d604f3591f301f29f60a4c458350b100da0adba25233cce6153288441a7f7db2",
-      "bytes": 583116
+      "sha256": "4c2838e180388b927ad7fc974952faff69a1306cb73fe31671a90418e524b11e",
+      "bytes": 625946
+    },
+    "vfx-basic-wheel": {
+      "file": "vfx-basic-wheel-bdd37342.webp",
+      "frames": 2,
+      "cols": 2,
+      "rows": 1,
+      "cellW": 208,
+      "cellH": 104,
+      "atlasWidth": 416,
+      "atlasHeight": 104,
+      "frameMs": 70,
+      "blend": "source-over",
+      "pivot": 164,
+      "foot": 52,
+      "sourceClip": "vfxatk.mp4",
+      "sourceAtlas": "vfx-basic-93c9a6c5.webp",
+      "sourceFrames": [
+        4,
+        5
+      ],
+      "keying": "inherited from vfx-basic (no re-key)",
+      "role": "ultimate volley projectile (owner 16/12/2026, Cốt Luân ulti from her ATK): the painted rune saw-wheel with its trail, cut from vfx-basic frames 4-5, each frame re-centred on the wheel hub (frame 4: hub (152.4,83.6) r 31.9; frame 5: hub (197.5,84.0) r 32.1), flying toward +x; the target-lock star of frame 5 dropped; no pixel redrawn",
+      "generator": "scripts/hero/build-cot-luan-wheel.py (numpy + PIL, deterministic)",
+      "sha256": "bdd373424ba7dccc3fd8230e1bfc2a6e2323f4e7953d821de20ad242aad2bcc2",
+      "bytes": 50500
     }
   },
   "sfx": {

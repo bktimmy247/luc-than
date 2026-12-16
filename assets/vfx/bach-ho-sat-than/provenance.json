@@ -49,7 +49,7 @@
       "bytes": 345818
     },
     "vfx-ultimate": {
-      "file": "vfx-ultimate-7912c6a8.webp",
+      "file": "vfx-ultimate-3d0b29d6.webp",
       "frames": 24,
       "cols": 8,
       "rows": 3,
@@ -95,11 +95,15 @@
         1280,
         720
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked; edges filled by scripts/hero/fill-vfx-edges.py (mirror axis x=173, corner 70px, pad left 0px right 0px)",
       "role": "ultimate VFX (owner clip vfxulti)",
-      "biteAnchor": { "frame": 9, "x": 248, "y": 110 },
-      "sha256": "7912c6a8d23d18c9775b75a8648156592aec35abcf2e7e28dddd3e682c7080b4",
-      "bytes": 805768
+      "biteAnchor": {
+        "frame": 9,
+        "x": 248,
+        "y": 110
+      },
+      "sha256": "3d0b29d6347f8735d047020276af0ccdb19b4bf30f617bd60c825fe5557b4f22",
+      "bytes": 804458
     },
     "vfx-sutu-hong": {
       "file": "vfx-sutu-hong-7b3a6553.webp",
@@ -117,6 +121,60 @@
       "source": "Kiếm Thế SKILLPACK vfx/shaolin/sl_50_szh_a",
       "sha256": "7b3a65533c08818c47664efa15846c9985a2dd72cbc11d221ad0eabf7ada62da",
       "bytes": 925206
+    },
+    "vfx-sp-main": {
+      "file": "vfx-sp-main-693dd33a.webp",
+      "frames": 4,
+      "cols": 4,
+      "rows": 1,
+      "cellW": 440,
+      "cellH": 240,
+      "atlasWidth": 1760,
+      "atlasHeight": 240,
+      "frameMs": 80,
+      "blend": "lighter",
+      "pivot": 220,
+      "foot": 190,
+      "role": "ultimate spectacle herd: the set piece",
+      "generator": "scripts/hero/build-ult-spectacles.py (own renderer, numpy + PIL, fixed seeds)",
+      "sha256": "693dd33a26ee8f7883a54ef88dd277e02e51755346268fd7bd9c47214bf72b2f",
+      "bytes": 65804
+    },
+    "vfx-sp-spark": {
+      "file": "vfx-sp-spark-44978eaf.webp",
+      "frames": 4,
+      "cols": 4,
+      "rows": 1,
+      "cellW": 64,
+      "cellH": 64,
+      "atlasWidth": 256,
+      "atlasHeight": 64,
+      "frameMs": 80,
+      "blend": "lighter",
+      "pivot": 32,
+      "foot": 32,
+      "role": "ultimate spectacle herd: additive sprites",
+      "generator": "scripts/hero/build-ult-spectacles.py (own renderer, numpy + PIL, fixed seeds)",
+      "sha256": "44978eaf7d5291c84de4ed3dcf86a5d8f694db0abd77669fcba013553be3be95",
+      "bytes": 1330
+    },
+    "vfx-sp-ground": {
+      "file": "vfx-sp-ground-979b80ee.webp",
+      "frames": 2,
+      "cols": 2,
+      "rows": 1,
+      "cellW": 512,
+      "cellH": 256,
+      "atlasWidth": 1024,
+      "atlasHeight": 256,
+      "frameMs": 80,
+      "blend": "lighter",
+      "pivot": 256,
+      "foot": 128,
+      "role": "ultimate spectacle herd: floor light pool and floor band",
+      "generator": "scripts/hero/build-ult-spectacles.py (own renderer, numpy + PIL, fixed seeds)",
+      "sha256": "979b80eef468bd86aae01003ad1a517416faabf788a630a26e004315b40079a8",
+      "bytes": 15202
     }
   },
   "sfx": {

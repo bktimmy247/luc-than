@@ -185,7 +185,7 @@
     let moldTxt = '';
     if (it) {
       const sn = (typeof DATA !== 'undefined' && DATA.items && DATA.items.statName && DATA.items.statName[it.slot]) || '';
-      const sv = typeof itemStat === 'function' ? itemStat(it) : 0;
+      const sv = typeof itemStat === 'function' ? (globalThis.hvShownItemStat?.(it) ?? itemStat(it)) : 0;
       if (sn) rows.push({ k: sn.charAt(0) + sn.slice(1).toLowerCase(), v: '+' + Number(sv).toLocaleString('vi-VN') });
       const mold = (typeof FORGE_MOLDS !== 'undefined' && it.mold && FORGE_MOLDS[it.mold]) ? FORGE_MOLDS[it.mold] : null;
       if (mold) moldTxt = `<b class="tf-mold">${mold.name}</b> ${mold.desc || ''}`;
