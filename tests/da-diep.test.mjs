@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
+import {readFileSync as rf, existsSync} from 'node:fs';
 import {SPLUS_EXTRA_BY_ID, resolveSplusExtraId} from '../src/domain/hero/splus-extras.mjs';
 const H=(key,team=1,slot=0,extra={})=>({id:`${team}:${key}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e6,maxHp:1e6,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,statuses:[],...extra});
 const make=(units,rng=.5)=>{const e=createSplusCombat({units,rng:()=>rng});e.start();return e;};
@@ -21,11 +22,47 @@ test('Da Diep basic: 2 hits on one target only',()=>{
   assert.equal(hits(e,'1:da_diep','2:b','basic').length,0);
 });
 
-test('Da Diep ultimate: hits every enemy once',()=>{
+// Owner 15/12/2026 "vòng xoay ulti đang chỉ gây damage lẻ ... nảy damage đúng chất lượng": one hit per blade pass.
+test('Da Diep ultimate: hits every enemy once per blade pass (6 hits)',()=>{
   const e=make([H('da_diep',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:da_diep','ultimate','2:a');
-  assert.equal(hits(e,'1:da_diep','2:a','ultimate').length,1);
-  assert.equal(hits(e,'1:da_diep','2:b','ultimate').length,1);
+  assert.equal(hits(e,'1:da_diep','2:a','ultimate').length,6);
+  assert.equal(hits(e,'1:da_diep','2:b','ultimate').length,6);
+});
+
+test('Da Diep ultimate: the passes grow heavier, the burst is the biggest, the total stays 165%',()=>{
+  const e=make([H('da_diep',1,0,{atk:1000}),H('a',2,0,{hp:1e9,maxHp:1e9})]);
+  e.act('1:da_diep','ultimate','2:a');
+  const ult=hits(e,'1:da_diep','2:a','ultimate').map(x=>x.amount);
+  for(let i=1;i<ult.length;i++)assert.ok(ult[i]>=ult[i-1],`pass ${i} (${ult[i]}) >= pass ${i-1} (${ult[i-1]})`);
+  const total=ult.reduce((a,b)=>a+b,0);
+  assert.ok(ult[5]/total>0.28&&ult[5]/total<0.32,'the burst carries ~30% of the ultimate');
+  // Same target, same stats, fresh engine: the first basic hit is 0.4x Cong before any Ma Nhan, so 165% = 4.125x it.
+  const b=make([H('da_diep',1,0,{atk:1000}),H('a',2,0,{hp:1e9,maxHp:1e9})]);
+  b.act('1:da_diep','basic','2:a');
+  const basic0=hits(b,'1:da_diep','2:a','basic')[0].amount;
+  assert.ok(Math.abs(total/basic0-1.65/0.4)<0.05,`ult total ${total} vs 165% = ${(1.65/0.4*basic0).toFixed(0)}`);
+});
+
+test('Da Diep ultimate: Ma Nhan is seeded and a 3-stack target detonates on the final burst, after every pass',()=>{
+  const e=make([H('da_diep',1,0,{atk:1000}),H('a',2,0,{hp:1e9,maxHp:1e9})],.9);
+  e.act('1:da_diep','basic','2:a');e.act('1:da_diep','basic','2:a');
+  assert.equal(stacksOf(e,'2:a','maNhan'),2);
+  const from=e.events.length;
+  e.act('1:da_diep','ultimate','2:a');
+  const ev=e.events.slice(from),lastHit=ev.map((x,i)=>x.type==='damage'&&x.action==='ultimate'&&!x.secondary?i:-1).filter(i=>i>=0).at(-1);
+  const det=ev.findIndex(x=>x.type==='maNhanDetonate');
+  assert.ok(det>lastHit,'detonation pops after the sixth pass');
+});
+
+test('Da Diep ultimate: the folded browser runtime carries the same kit and rule',()=>{
+  const src=rf('src/domain/combat/splus-mechanics.mjs','utf8'),folded=rf('src/ui/folded/splus-runtime-v1-head.html','utf8');
+  const kit=/da_diep:\{basic:\{[^}]*\},ultimate:\{[^}]*\}\}/;
+  assert.equal(kit.exec(folded)?.[0],kit.exec(src)?.[0]);
+  assert.match(kit.exec(folded)[0],/ultimate:\{hits:6,area:true\}/);
+  const rule=t=>t.slice(t.indexOf('da_diep(actor,target,cast,index){'),t.indexOf('// NYX (scaffold)'));
+  assert.ok(rule(src).includes('ultLap=[0.10,0.12,0.14,0.16,0.18,0.30]'));
+  assert.equal(rule(folded),rule(src));
 });
 
 test('Ma Nhan seeds one stack per basic and caps at 3 stacks',()=>{
@@ -47,7 +84,7 @@ test('Ma Nhan on the target: basic heals 25% of damage dealt only when target al
   assert.ok(dealt>0);
 });
 
-test('Ulti: 165% total damage to every enemy (basic 80%), split across hits=1', ()=>{
+test('Ulti: 165% total damage to every enemy (basic 80%), split across the 6 passes', ()=>{
   const e=make([H('da_diep',1,0,{atk:1000}),H('a',2,0,{hp:1e9,maxHp:1e9}),H('b',2,1,{hp:1e9,maxHp:1e9})]);
   e.act('1:da_diep','ultimate','2:a');
   const d=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:da_diep'&&x.action==='ultimate'&&!x.secondary);
@@ -107,7 +144,6 @@ test('Passive: Cong bonus stacks cap at 5 (+30%)',()=>{
 });
 
 // ---- VFX / presentation wiring (owner 03/12/2026: "atk la dung xa ... con mat moi la vfx ulti") ----
-import {readFileSync as rf, existsSync} from 'node:fs';
 const heroJson = JSON.parse(rf('assets/characters/da-diep/hero.json', 'utf8'));
 const vfxProv = JSON.parse(rf('assets/vfx/da-diep/provenance.json', 'utf8'));
 const runtimeSrc = rf('src/runtime/authored-hero.js', 'utf8');

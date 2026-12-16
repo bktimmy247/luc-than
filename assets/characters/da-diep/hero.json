@@ -114,6 +114,11 @@
         "clip": "ultimate",
         "release": 0,
         "hits": [
+          2750,
+          3000,
+          3333,
+          3583,
+          3792,
           4030
         ],
         "vfxEnd": 6000,
@@ -131,7 +136,8 @@
           },
           {
             "cue": "da-diep-ultimate-hit",
-            "at": "hit"
+            "at": "hit",
+            "hit": 5
           }
         ],
         "area": {
@@ -166,8 +172,25 @@
             "amount": 0.05,
             "focus": "enemies"
           },
+          "laps": {
+            "source": "owner 15/12/2026 'vong xoay ulti dang chi gay damage le ... nay damage dung chat luong': one hit per pass of the blade vortex, read off the painted frames (f66 front sweep, f72 cross, f80 first flare, f86 swing-down, f91 second flare); hit 5 is the burst and keeps the feel finale",
+            "hold": 45,
+            "shake": 3,
+            "shakeGrow": 0.25,
+            "flash": 0.38,
+            "flashMs": 120,
+            "knock": 0.05,
+            "lift": 0.012,
+            "grow": 0.18,
+            "knockMs": 90,
+            "recoverMs": 260,
+            "cue": "da-diep-basic-hit",
+            "gain": 0.55,
+            "gainStep": 0.07
+          },
           "feel": {
             "source": "huong-1 rollout 14/12/2026 (owner chose 2D feel layer): additive only, owner-tuned blocks above unchanged",
+            "hit": 5,
             "victim": {
               "flash": 0.6,
               "flashMs": 150,
