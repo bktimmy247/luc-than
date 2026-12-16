@@ -2660,7 +2660,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip)].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -3258,6 +3258,14 @@ async function authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId){
 //         stick into the ground around them (decoys: no damage).
 //  giant  a giant javelin forms over the hero during the charge pose, flies on a high arc and stakes the middle of
 //         the enemy line; every enemy is hit in a ripple outwards from the impact (cinematic.feel lands here).
+//  bounce (Cốt Luân Thiết Nữ, owner 16/12/2026) one wheel ricochets from enemy to enemy, nearest first, every
+//         enemy is hit as the wheel reaches it, then the wheel flies back to the hand (`back` ms, 0 = it fades out).
+//  vortex (Cốt Luân) `n` wheels are hurled one after another and spiral into a point over the middle of the enemy
+//         line, where the painted ulti clip (`clip`) plays with its impact frame (`impactFrame`) on `land`; every
+//         enemy is hit in a ripple outwards from the impact (cinematic.feel lands here).
+// Optional, per hero (Thổ A leaves them out and keeps its exact look): `hitBurst` {vfx, start, end, at:[x,y] cell
+// point put on the target, scale} is the burst drawn on a target where a thrown piece lands; a `javelin` clip with
+// more than one frame alternates its frames every `frameMs` (painted spin).
 // Each enemy takes its hit when ITS javelin lands (e.resolveAuthoredImpact per target and hit index). Opt-in: heroes
 // without `volley` never reach this code.
 function authoredVolleyFrame(v,age,frames){
@@ -3301,6 +3309,22 @@ function authoredVolleyPlan(spec,actor,foes,targetIds){
    shots.push({w,kind:'giant',gx:cx,gy:cy,launch:W.throw,land,size:Number(W.size)||2.6,arc:Number(W.arc)||1.1,charge:Number(W.charge)||440});
    const dmax=Math.max(1,...T.map(t=>Math.hypot(t.x-cx,t.y-cy)));
    T.forEach(t=>{const at=land+Math.round(ripple*Math.hypot(t.x-cx,t.y-cy)/dmax);shots.push({w,kind:'quake',id:t.id,launch:at,land:at,hit:W.hit});hits.push({w,id:t.id,at,hit:W.hit,kind:'quake'});});
+  }else if(W.pattern==='bounce'){
+   // ricochet order: the enemy nearest the caster first, then always the nearest one not hit yet
+   const rest=[...T],order=[];let cur={x:actor.x,y:actor.y};
+   while(rest.length){rest.sort((a,b)=>Math.hypot(a.x-cur.x,a.y-cur.y)-Math.hypot(b.x-cur.x,b.y-cur.y)||String(a.id).localeCompare(String(b.id)));cur=rest.shift();order.push(cur);}
+   const first=W.throw+(Number(W.flight)||300),leg=Number(W.leg)||160;
+   const path=order.map((t,i)=>({id:t.id,at:first+i*leg}));
+   if(path.length){shots.push({w,kind:'bounce',launch:W.throw,path,hop:Number.isFinite(Number(W.hop))?Number(W.hop):.35,back:Math.max(0,Number(W.back)||0),land:path[path.length-1].at});
+    for(const p of path)hits.push({w,id:p.id,at:p.at,hit:W.hit,kind:'bounce'});}
+  }else if(W.pattern==='vortex'){
+   const land=Number(W.land)||W.throw+600,n=Math.max(1,Math.min(10,Number(W.n)||6)),fl=Number(W.flight)||420,lift=Number.isFinite(Number(W.lift))?Number(W.lift):.55,swirl=Number(W.swirl)||.9;
+   for(let k=0;k<n;k++){const l=W.throw+k*st;shots.push({w,kind:'spiral',launch:l,land:Math.min(land-20,l+fl),gx:cx,gy:cy,lift,swirl:(k%2?-1:1)*swirl*(1-.25*(k/n))});}
+   shots.push({w,kind:'vortex',gx:cx,gy:cy,launch:land,land,lift,size:Number(W.size)||2.8,clip:W.clip||v.splash,impactFrame:Number.isFinite(Number(W.impactFrame))?Number(W.impactFrame):12});
+   // the ring of hits spreads from the burst: the enemy nearest its centre is hit ON the burst frame (land), the
+   // farthest `ripple` ms later, so the cinematic's hitstop at hits[i] and the painted flash coincide
+   const ripple=Number(W.ripple)||0,ds=T.map(t=>Math.hypot(t.x-cx,t.y-cy)),dmin=Math.min(...ds),span=Math.max(1,Math.max(...ds)-dmin);
+   T.forEach((t,i)=>{const at=land+Math.round(ripple*(ds[i]-dmin)/span);shots.push({w,kind:'burst',id:t.id,launch:at,land:at,hit:W.hit});hits.push({w,id:t.id,at,hit:W.hit,kind:'vortex'});});
   }
  }
  hits.sort((a,b)=>a.at-b.at||a.hit-b.hit);
@@ -3324,7 +3348,7 @@ async function authoredVolleyHits(info,cast,e,wait,trace,presentationId){
   trace?.marker('impact',{actionId:presentationId,hit:h.hit,target:h.id});
   if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind:info.kind,marker:'volley-hit',target:h.id,hit:h.hit,at:performance.now()});
   if(h.hit===finale&&!big){big=true;authoredUltImpact(info,h.hit);}
-  else if(!reduced&&h.kind!=='quake'){const cv=document.querySelector('canvas');if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:'translate(2px,-1px)'},{transform:'translate(-1px,1px)'},{transform:'translate(0,0)'}],{duration:120,easing:'ease-out'});}
+  else if(!reduced&&h.kind!=='quake'&&h.kind!=='vortex'){const cv=document.querySelector('canvas');if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:'translate(2px,-1px)'},{transform:'translate(-1px,1px)'},{transform:'translate(0,0)'}],{duration:120,easing:'ease-out'});}
   e.resolveAuthoredImpact(actor.id,cast.castId,h.id,h.hit);done.add(h.id+':'+h.hit);
   if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,h.hit,h.id);
   updateTeamCounters();splusStateView();
@@ -3336,11 +3360,14 @@ async function authoredVolleyHits(info,cast,e,wait,trace,presentationId){
  return true;
 }
 // One javelin sprite. heightPx follows drawAuthoredVfxClip (the clip cell height on screen); the sprite points at +x.
+// A clip with several frames (Cốt Luân's wheel) alternates them on the action clock: the painted spin.
+var authoredVolleyAge=0;
 function authoredVolleyJav(ctx,def,key,x,y,dx,dy,heightPx,alpha,lighter){
  const c=def.clips[key];if(!c||!(alpha>0.01))return;
  const mirror=dx<0,ang=Math.atan2(dy,Math.abs(dx))*(mirror?-1:1);
+ const fr=c.frames>1?Math.floor(Math.max(0,authoredVolleyAge)/(c.frameMs||70))%c.frames:0;
  if(lighter){ctx.save();ctx.globalCompositeOperation='lighter';}
- authoredSprite(ctx,def,key,0,x,y,heightPx/c.cellH,mirror,{rotate:ang,alpha:Math.min(1,alpha)});
+ authoredSprite(ctx,def,key,fr,x,y,heightPx/c.cellH,mirror,{rotate:ang,alpha:Math.min(1,alpha)});
  if(lighter)ctx.restore();
 }
 // The painted ulti clip from `start` frame, planted so its landing point sits on (x, groundY).
@@ -3349,11 +3376,25 @@ function authoredVolleySplash(ctx,def,v,local,x,groundY,heightPx,start,mirror,al
  const s=heightPx/c.cellH,g=v.splashGround||[0,0],ox=(Number(g[0])||0)*s*(mirror?-1:1);
  authoredSprite(ctx,def,v.splash,fr,x-ox,groundY-(Number(g[1])||0)*s,s,mirror,alpha!=null&&alpha<1?{alpha}:{});
 }
+// The burst where a thrown piece lands on a target: volley.hitBurst when declared, else (Thổ A) the green smoke burst
+// of the ulti clip from frame 15, exactly as before.
+function authoredVolleyBurst(ctx,def,v,local,t,th,small,mirror){
+ const b=v.hitBurst;
+ if(!b){const c=def.clips[v.splash];if(!c||local>=900)return;drawAuthoredVfxClip(ctx,def,v.splash,local+15*(c.frameMs||90),t.x,t.y-th*.5,th*(small?.7:.85),{mirror});return;}
+ const c=def.clips[b.vfx];if(!c||local<0)return;
+ const fm=c.frameMs||60,start=Number(b.start)||0,end=Math.min(c.frames-1,Number.isFinite(Number(b.end))?Number(b.end):c.frames-1);
+ const pos=local/fm,fr=start+Math.floor(pos);if(fr>end)return;
+ const s=th*(Number(b.scale)||.9)*(small?.8:1)/c.cellH,at=b.at||[c.pivot,c.foot];
+ const ox=((Number(at[0])||c.pivot)-c.pivot)*s*(mirror?-1:1),oy=((Number(at[1])||c.foot)-c.foot)*s;
+ const left=end-start+1-pos,alpha=left<1?Math.max(0,left):1;
+ authoredSprite(ctx,def,b.vfx,fr,t.x-ox,t.y-th*.5-oy,s,mirror,alpha<1?{alpha}:{});
+}
 function drawAuthoredVolleys(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions)return;
  for(const info of authoredActions){
   const v=info.spec&&info.spec.volley,V=info.volley;if(!v||!V||!info.start||info.battleId!==state.battleId)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
+  authoredVolleyAge=age;
   try{drawAuthoredVolley(ctx,info,v,V,age,time);}catch(err){window.__HV_VOLLEY_ERROR=String(err&&err.stack||err);}
  }
 }
@@ -3373,10 +3414,9 @@ function drawAuthoredVolley(ctx,info,v,V,age,time){
     for(let j=trails;j>=1;j--){const q=pos(p-j*.07);authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,base*(1-j*.06),a*.22*(1-j/(trails+1)),true);}
     const q=pos(p);authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,base*(s.ghost?1.08:1),a,!!s.ghost);
     if(s.ghost)authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,base*1.25,a*.35,true);
-   }else if(age>s.land&&age<s.land+900&&def.clips[v.splash]){
-    // the same green smoke burst the ATK javelin leaves on the body (basic.impact startFrame 15)
-    const c=def.clips[v.splash],local=age-s.land+15*(c.frameMs||90);
-    drawAuthoredVfxClip(ctx,def,v.splash,local,t.x,t.y-th*.5,th*(s.ghost?.7:.85),{mirror:f<0});
+   }else if(age>s.land&&age<s.land+900){
+    // the burst the thrown piece leaves on the body (Thổ A: the green smoke of basic.impact startFrame 15)
+    authoredVolleyBurst(ctx,def,v,age-s.land,t,th,!!s.ghost,f<0);
    }
   }else if(s.kind==='rise'){
    if(age<s.launch||age>s.land)continue;
@@ -3418,7 +3458,49 @@ function drawAuthoredVolley(ctx,info,v,V,age,time){
   }else if(s.kind==='quake'){
    if(!t||age<s.land||age>=s.land+splashMs)continue;
    authoredVolleySplash(ctx,def,v,age-s.land,t.x,t.y,authoredBodyHeight(t)*.85,9,f<0,.95);
+  }else if(s.kind==='bounce'){
+   drawAuthoredVolleyBounce(ctx,def,v,s,age,hx,hyy,base,bh,key,trails,f);
+  }else if(s.kind==='spiral'){
+   if(age<s.launch||age>s.land)continue;
+   const ex=s.gx,ey=s.gy-bh*s.lift,ddx=ex-hx,ddy=ey-hyy,L=Math.hypot(ddx,ddy)||1,nx=-ddy/L,ny=ddx/L,A=bh*s.swirl;
+   const pos=p=>{const q=Math.max(0,Math.min(1,p)),k=Math.sin(Math.PI*q)*A;return {x:hx+ddx*q+nx*k,y:hyy+ddy*q+ny*k,dx:ddx+nx*A*Math.PI*Math.cos(Math.PI*q),dy:ddy+ny*A*Math.PI*Math.cos(Math.PI*q)};};
+   const p=(age-s.launch)/Math.max(1,s.land-s.launch),e=.3*p+.7*p*p,sc=1-.45*e,fade=p>.8?Math.max(0,(1-p)/.2):1;
+   for(let j=trails;j>=1;j--){const q=pos(e-j*.06);authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,base*sc*(1-j*.05),.22*fade*(1-j/(trails+1)),true);}
+   const q=pos(e);authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,base*sc,fade,false);
+  }else if(s.kind==='vortex'){
+   const c=def.clips[s.clip];if(!c)continue;const fm=c.frameMs||90,from=s.land-s.impactFrame*fm,local=age-from;
+   if(local<0||local>=c.frames*fm)continue;
+   const gx=s.gx,gy=s.gy-bh*s.lift,hpx=bh*s.size;
+   drawAuthoredVfxClip(ctx,def,s.clip,local,gx,gy,hpx,{mirror:f<0});
+   // bloom on the impact frames: the same painted frame once more, additive, fading out over 260 ms
+   if(!reduced&&age>=s.land&&age<s.land+260){ctx.save();ctx.globalCompositeOperation='lighter';drawAuthoredVfxClip(ctx,def,s.clip,local,gx,gy,hpx*1.12,{mirror:f<0,alpha:.35*(1-(age-s.land)/260)});ctx.restore();}
+  }else if(s.kind==='burst'){
+   if(!t||age<s.land||age>=s.land+900)continue;
+   authoredVolleyBurst(ctx,def,v,age-s.land,t,authoredBodyHeight(t),false,f<0);
   }
  }
+}
+// One wheel that ricochets through s.path: hand -> first enemy straight, then a hop from enemy to enemy, then
+// back to the hand (s.back ms) or a short fade when back is 0. A burst is left on every enemy it reaches.
+function drawAuthoredVolleyBounce(ctx,def,v,s,age,hx,hyy,base,bh,key,trails,f){
+ const pts=[];for(const p of s.path){const t=getUnit(p.id);if(t)pts.push({x:t.x,y:t.y-authoredBodyHeight(t)*.5,at:p.at,t,th:authoredBodyHeight(t)});}
+ if(!pts.length)return;
+ for(const p of pts)if(age>=p.at&&age<p.at+900)authoredVolleyBurst(ctx,def,v,age-p.at,p.t,p.th,false,f<0);
+ const last=pts[pts.length-1],end=last.at+(s.back||140);
+ if(age<s.launch||age>end)return;
+ // legs: [from, to, t0, t1, hop]
+ const legs=[];let px=hx,py=hyy,pt=s.launch;
+ pts.forEach((p,i)=>{legs.push([px,py,p.x,p.y,pt,p.at,i?s.hop:0]);px=p.x;py=p.y;pt=p.at;});
+ if(s.back)legs.push([last.x,last.y,hx,hyy,last.at,end,s.hop*.6]);
+ const at=a=>{let L=legs[legs.length-1];for(const l of legs)if(a<=l[5]){L=l;break;}
+  const q=Math.max(0,Math.min(1,(a-L[4])/Math.max(1,L[5]-L[4]))),H=bh*L[6];
+  return {x:L[0]+(L[2]-L[0])*q,y:L[1]+(L[3]-L[1])*q-H*4*q*(1-q),dx:L[2]-L[0],dy:(L[3]-L[1])-H*4*(1-2*q)};};
+ if(!s.back&&age>last.at){
+  // no return: the wheel keeps going a little and fades
+  const k=(age-last.at)/140,L=legs[legs.length-1],n=Math.hypot(L[2]-L[0],L[3]-L[1])||1,dx=(L[2]-L[0])/n,dy=(L[3]-L[1])/n;
+  authoredVolleyJav(ctx,def,key,last.x+dx*bh*.8*k,last.y+dy*bh*.8*k,L[2]-L[0],L[3]-L[1],base,1-k,false);return;
+ }
+ for(let j=trails;j>=1;j--){const q=at(age-j*28);authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,base*(1-j*.06),.22*(1-j/(trails+1)),true);}
+ const q=at(age);authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,base,1,false);
 }
 if(typeof window!=='undefined')window.__HV_VOLLEY=()=>[...(typeof authoredActions!=='undefined'&&authoredActions?authoredActions:[])].filter(i=>i.volley).map(i=>({actor:i.actor.id,targets:i.volley.targets,hits:i.volley.hits.map(h=>({id:h.id,hit:h.hit,at:h.at})),shots:i.volley.shots.length,error:window.__HV_VOLLEY_ERROR||null}));

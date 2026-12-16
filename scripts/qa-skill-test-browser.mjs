@@ -14,6 +14,10 @@ const HEROES = [
   ['bach-dien','Bạch Diện','qa-bach-dien']
 ];
 const ACTIONS = ['basic','skill','ultimate'];
+// Dinh Loi has no separate skill since 16947b94 (fix(dinh-loi): remove obsolete
+// skill). The QA no longer waits for a cast that can never start; it asserts the
+// real runtime refuses that skill instead (fails if the skill ever comes back).
+const REMOVED_ACTIONS = { 'dinh-loi': ['skill'] };
 const SPEEDS = [1,2,3];
 const TIMING_LIMIT_MS = 50;
 const EXPECTED_EVENT = {
@@ -147,6 +151,14 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
       await page.click(`[data-hero-tab="${heroKey}"]`);
       await page.wait(`window.__SKILL_TEST_QA__.selectedHero===${JSON.stringify(heroKey)}`);
       for (const action of ACTIONS) {
+        if (REMOVED_ACTIONS[heroKey]?.includes(action)) {
+          const refused = await page.evaluate(`(async()=>{const w=document.querySelector('#battleFrame').contentWindow,a=w.__HON_VIET__;const before=a.getState().actionCount;const r=await a.qaForceDinhLoiAction(${JSON.stringify(action)});return {returned:r,actionCount:a.getState().actionCount,before};})()`);
+          const row = { hero:heroKey,heroName,action,speed,removed:true,refused };
+          row.ok = refused.returned===false && refused.actionCount===refused.before;
+          run.actions.push(row);
+          if (!row.ok) throw new Error(heroKey+' '+action+' must stay removed (16947b94) but the runtime accepted it');
+          continue;
+        }
         let temperature = 'warm';
         if (speed===1) {
           const previousSession = await page.evaluate('window.__SKILL_TEST_QA__.sessionIndex');

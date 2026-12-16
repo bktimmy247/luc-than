@@ -15,7 +15,7 @@ export const CHU_TUOC_HOA_THAN_HERO = Object.freeze({
   profileVersion: 'chu-tuoc-hoa-than/2026-11-21-scaffold', gender: "", age: "",
   introduction: "Chu Tước Hỏa Thần, tướng hệ Hỏa giữ vai trò xạ thủ (thần ma) trong đội hình An Bá Đạo.",
   voice: Object.freeze({ lobby: "Chu Tước Hỏa Thần đã sẵn sàng.", ultimate: "Chu Tước Hỏa Thần tung tuyệt kỹ!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/chu-tuoc-hoa-than/portrait-cfe67fb8.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/chu-tuoc-hoa-than/portrait-ce3db1b9.webp' }),
   iconId: 'splus.chu_tuoc_hoa_than.ultimate', passiveName: "Thiên Phú Chu",
   passive: Object.freeze({ id: 'chu_tuoc_hoa_than.passive', name: "Thiên Phú Chu", target: 'Bản thân',
     description: "Đầu mỗi hiệp; cộng 5 nộ của bản thân.",
