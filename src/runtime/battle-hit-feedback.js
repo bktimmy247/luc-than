@@ -49,9 +49,10 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
   // each one pops a little larger, and every row already up bounces as it lands.
   const lastCrit=isCrit?rows.filter(f=>f.isCrit).at(-1):null;
   const chain=lastCrit&&now-lastCrit.createdAt<=450?(lastCrit.chain||1)+1:1;
-  // Crits on one target that land together pop one after another, 55ms apart (held at most
-  // 220ms, four lines), so a burst reads as a run of lines; any hit behind a held line waits its turn too.
-  // A held line is not drawn and does not age; the stack makes room for it only when it shows.
+  // Crits on one target that land together pop one after another, so a burst reads as a run of
+  // lines; any hit behind a held line waits its turn too. A held line is not drawn and does not
+  // age; it shows once the line before it has popped (see updateBattleHitFloater), and the stack
+  // makes room for it only then.
   const last=isDamage?rows.at(-1):null;
   const showAt=last&&(isCrit||last.held)?Math.min(now+220,Math.max(now,last.createdAt+55)):now;
   // The visible queue is capped, not the combat/event history: 3 lines, 4 in a crit chain.
@@ -69,7 +70,7 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
     let ceiling=y-22;
     for(let i=rows.length-1;i>=0;i--){rows[i].y=Math.min(rows[i].y,ceiling);ceiling=rows[i].y-22;}
   }
-  if(isDamage&&showAt>now)floater.held=true;
+  if(isDamage&&showAt>now){floater.held=true;floater.after=last;}
   floaters.push(floater);
   if(isDamage&&!floater.held)stackBattleHitRows(floater);
 }
@@ -134,7 +135,7 @@ function stackBattleHitRows(newest){
   const now=performance.now(),still=typeof REDUCED_MOTION!=='undefined'&&Boolean(REDUCED_MOTION);
   const top=battleFeedbackViewTop(),inward=newest.inward||1;
   for(const row of rows){
-    row.bumpAt=now;
+    row.bumpAt=now;row.bumpAnim=typeof row.anim==='number'?row.anim:undefined;
     // In a crit chain only the newest line keeps its BẠO KÍCH label, so the run packs tight.
     if(newest.isCrit&&(newest.chain||1)>1&&row.isCrit)row.labelHidden=true;
   }
@@ -161,6 +162,18 @@ function battleFeedbackViewTop(){
   const size=battleViewportSize(),top=Number(battleWorldCropForViewport(size.width,size.height)?.top);
   return Number.isFinite(top)?top:-Infinity;
 }
+// Damage numbers animate on their own clock (floater.anim, seconds), advanced once per painted
+// frame by the real time since the last frame, but at most 1/20 s a frame. On a phone that paints
+// only a few frames a second during a big ultimate, a wall-clock pop (160ms) would be over between
+// two frames and a whole crit burst would land on one frame; on this clock every number is drawn
+// through its pop and each line of a burst lands on a later frame than the one before it.
+// The hit-stop does not hold this clock, so a crit's number pops while the frame holds.
+var BATTLE_FLOATER_STEP_S=.05,BATTLE_CRIT_LINE_GAP_S=.045;
+function tickBattleFloaterClock(floater,now=performance.now()){
+  if(typeof floater.anim!=='number'){floater.anim=0;floater.animAt=now;return;}
+  floater.anim+=Math.min(BATTLE_FLOATER_STEP_S,Math.max(0,(now-floater.animAt)/1000));
+  floater.animAt=now;
+}
 function updateBattleHitFloater(floater,delta){
   const target=getUnit(floater.unitId);
   if(floater.followVictim&&target){
@@ -170,9 +183,15 @@ function updateBattleHitFloater(floater,delta){
     floater.anchorX=body.centerX;floater.anchorY=body.topY;
   }
   if(floater.held){
-    if(floater.createdAt>performance.now())return;
-    floater.held=false;stackBattleHitRows(floater);
+    // Wait for the line before to pop first (its clock is advanced here if this frame has
+    // not reached it yet; newer floaters update first). A line never waits more than 1.5s.
+    const before=floater.after,now=performance.now();
+    if(before&&!before.held&&before.life>0&&floaters.includes(before))tickBattleFloaterClock(before,now);
+    const waiting=before&&before.life>0&&floaters.includes(before)&&(before.held||before.anim<BATTLE_CRIT_LINE_GAP_S);
+    if(waiting&&now<floater.createdAt+1500)return;
+    floater.held=false;floater.after=null;floater.createdAt=Math.min(floater.createdAt,now);stackBattleHitRows(floater);
   }
+  tickBattleFloaterClock(floater);
   if(floater.pushY){
     floater.pushY*=Math.exp(-delta*45);
     if(Math.abs(floater.pushY)<.3)floater.pushY=0;

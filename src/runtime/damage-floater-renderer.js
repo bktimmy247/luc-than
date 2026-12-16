@@ -40,13 +40,18 @@ function damageFloaterRoll(number,age,still){
 function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   damageFloaterFonts();
   // A line held back to pop after the one before it is not drawn yet.
-  if(typeof performance!=='undefined'&&floater.createdAt>performance.now())return;
+  if(floater.held)return;
+  // In battle a number animates on its own per-frame clock (tickBattleFloaterClock), so on a slow
+  // phone its pop, digit roll and bounce are still drawn frame by frame instead of skipped.
+  const clocked=typeof floater.anim==='number';
+  if(clocked)age=floater.anim;
+  else if(typeof performance!=='undefined'&&floater.createdAt>performance.now())return;
   const still=typeof REDUCED_MOTION!=='undefined'&&Boolean(REDUCED_MOTION);
   const crit=Boolean(floater.isCrit);
   let pop=damageFloaterPop(age,crit,still);
   // Bounce when a newer hit lands under this row.
-  if(!still&&floater.bumpAt>=floater.createdAt){
-    const t=(floater.createdAt+age*1000-floater.bumpAt)/1000;
+  if(!still&&(clocked?typeof floater.bumpAnim==='number':floater.bumpAt>=floater.createdAt)){
+    const t=clocked?floater.anim-floater.bumpAnim:(floater.createdAt+age*1000-floater.bumpAt)/1000;
     if(t>=0&&t<.14)pop*=1+(crit?.16:.08)*Math.sin(Math.PI*t/.14);
   }
   const chain=crit&&!still?Math.max(1,Math.min(4,Number(floater.chain)||1)):1;

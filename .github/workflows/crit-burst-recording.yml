@@ -1,0 +1,62 @@
+name: Crit burst recording
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: crit-burst-recording-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.head_ref == 'fix/crit-burst-in-game'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-src
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build main (before)
+        working-directory: main-src
+        run: npm ci && npm run build
+      - name: Build this branch (after)
+        working-directory: pr
+        run: npm ci && npm run build
+      - name: Record real battle crits on main (before)
+        working-directory: main-src
+        continue-on-error: true
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          "$CHROME_PATH" --version
+          node ../pr/scripts/qa-crit-burst-recording.mjs truoc
+      - name: Record real battle crits on this branch (after)
+        working-directory: pr
+        continue-on-error: true
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node scripts/qa-crit-burst-recording.mjs sau
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p evidence
+          cp -r main-src/evidence/crit-burst/truoc evidence/ 2>/dev/null || true
+          cp -r pr/evidence/crit-burst/sau evidence/ 2>/dev/null || true
+          rm -rf evidence/*/frames
+          ls -la evidence/*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: crit-burst-recording
+          path: evidence/
+          retention-days: 7
+          compression-level: 0
