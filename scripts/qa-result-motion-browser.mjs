@@ -5,6 +5,22 @@ import { startBrowser } from './qa-battle-readiness-browser.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
+// Victory idle layout for the two authored heroes, measured 2026-12-15.
+// Since commit 5963eb74 (2026-10-20, Be An shared hero-box fix) Luc Anh and
+// Linh Dong sit 35-87 px BELOW the wing crest (negative wingOverlap) instead
+// of overlapping it by >= 4 px. Owner accepted this position on 2026-12-15:
+// assert the exact measured values (+/- 3 px), not a loosened floor.
+const ACCEPTED_VICTORY_LAYOUT = {
+  'desktop-luc-anh':   { wingOverlap: -72.2, copyGap: 15.9 },
+  'desktop-linh-dong': { wingOverlap: -86.7, copyGap: 8.3 },
+  'mobile-luc-anh':    { wingOverlap: -35.9, copyGap: 21.2 },
+  'mobile-linh-dong':  { wingOverlap: -57.1, copyGap: 10.3 }
+};
+const LAYOUT_TOLERANCE_PX = 3;
+const withinAccepted = (got, want) => !!got && !!want &&
+  Math.abs(got.wingOverlap - want.wingOverlap) <= LAYOUT_TOLERANCE_PX &&
+  Math.abs(got.copyGap - want.copyGap) <= LAYOUT_TOLERANCE_PX;
+
 export async function run() {
   const out = resolve('evidence/result-motion');
   mkdirSync(out, { recursive: true });
@@ -108,7 +124,7 @@ export async function run() {
             item.victoryRun.runFrames >= 8 &&
             item.runRect.right > 0 && item.runRect.left < item.runRect.viewport[0] &&
             item.victoryIdle.phase === 'idle' && item.victoryIdle.idleFrames >= 4 &&
-            item.victoryLayout?.wingOverlap >= 4 && item.victoryLayout?.copyGap >= 12 &&
+            withinAccepted(item.victoryLayout, ACCEPTED_VICTORY_LAYOUT[name + '-' + caseName]) &&
             authoredHeldA.generic === false &&
             authoredHeldA.fallCycles === 1 &&
             authoredHeldA.lastFallFrame === authoredHeldA.expectedFallLast &&
