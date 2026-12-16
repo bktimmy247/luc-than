@@ -35,22 +35,30 @@ jobs:
       - name: Record real battle crits on main (before)
         working-directory: main-src
         continue-on-error: true
+        env:
+          HV_EMIT_FRAMES: '1'
+          HV_RECORD_SECONDS: '45'
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           "$CHROME_PATH" --version
-          node ../pr/scripts/qa-crit-burst-recording.mjs truoc
+          HV_CPU_THROTTLE=1 node ../pr/scripts/qa-crit-burst-recording.mjs truoc-nhanh
+          HV_CPU_THROTTLE=4 node ../pr/scripts/qa-crit-burst-recording.mjs truoc-cham
       - name: Record real battle crits on this branch (after)
         working-directory: pr
         continue-on-error: true
+        env:
+          HV_EMIT_FRAMES: '1'
+          HV_RECORD_SECONDS: '45'
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
-          node scripts/qa-crit-burst-recording.mjs sau
+          HV_CPU_THROTTLE=1 node scripts/qa-crit-burst-recording.mjs sau-nhanh
+          HV_CPU_THROTTLE=4 node scripts/qa-crit-burst-recording.mjs sau-cham
       - name: Collect
         if: always()
         run: |
           mkdir -p evidence
-          cp -r main-src/evidence/crit-burst/truoc evidence/ 2>/dev/null || true
-          cp -r pr/evidence/crit-burst/sau evidence/ 2>/dev/null || true
+          cp -r main-src/evidence/crit-burst/* evidence/ 2>/dev/null || true
+          cp -r pr/evidence/crit-burst/* evidence/ 2>/dev/null || true
           rm -rf evidence/*/frames
           ls -la evidence/*
       - uses: actions/upload-artifact@v4

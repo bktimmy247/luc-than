@@ -7,7 +7,7 @@
 // Usage: node scripts/qa-crit-burst-recording.mjs <label>
 // Output: evidence/crit-burst/<label>/{recording.mp4,report.json,frames/}
 import { startBrowser, enterCampaignScene } from './qa-battle-readiness-browser.mjs';
-import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
 
@@ -80,7 +80,7 @@ try{
   report.lowMemory=await page.evaluate(`${W}.eval('typeof __HV_BATTLE_LOW_MEMORY!=="undefined"&&__HV_BATTLE_LOW_MEMORY')`);
   report.reducedMotion=await page.evaluate(`${W}.matchMedia('(prefers-reduced-motion: reduce)').matches`);
   if(throttle>1)await page.send('Emulation.setCPUThrottlingRate',{rate:throttle});
-  await page.send('Page.startScreencast',{format:'jpeg',quality:82,maxWidth:780,maxHeight:1688,everyNthFrame:1});
+  await page.send('Page.startScreencast',{format:'jpeg',quality:72,maxWidth:540,maxHeight:1170,everyNthFrame:1});
   recording=true;
   const began=Date.now();
   while(Date.now()-began<seconds*1000){
@@ -113,8 +113,17 @@ try{
     multiLineBursts:bursts.filter(b=>b.rows.length>1).length,
     samples:bursts.slice(0,12).map(b=>({at:+((b.rows[0].first-t0)/1000).toFixed(2),lines:b.rows.map(r=>({text:r.text,popFrames:r.popFrames,firstAge:r.firstAge,afterMs:+(r.first-b.rows[0].first).toFixed(0)}))}))};
   report.critTimes=bursts.map(b=>+((b.rows[0].first-t0)/1000).toFixed(2));
+  // Frames around each crit burst go to the job log (HV_CRIT_FRAME lines) so the
+  // video can be rebuilt with their real timing where artifacts can't be fetched.
+  if(process.env.HV_EMIT_FRAMES==='1'&&frames.length){
+    const t0s=frames[0].t,keep=new Set();
+    for(const at of report.critTimes)frames.forEach((f,i)=>{const dt=f.t-t0s-at;if(dt>=-.6&&dt<=2.4)keep.add(i);});
+    report.emittedFrames=keep.size;
+    for(const i of [...keep].sort((a,b)=>a-b))console.log('HV_CRIT_FRAME:'+label+':'+i+':'+(frames[i].t-t0s).toFixed(4)+':'+readFileSync(frames[i].file).toString('base64'));
+  }
   // mp4 at real time: each frame shown until the next one arrived
-  if(frames.length>1){
+  let ffmpeg=false;try{execFileSync('ffmpeg',['-version'],{stdio:'ignore'});ffmpeg=true;}catch{}
+  if(ffmpeg&&frames.length>1){
     const lines=[];for(let i=0;i<frames.length;i++){lines.push(`file '${frames[i].file}'`);lines.push('duration '+Math.max(.001,(frames[i+1]?.t??frames[i].t+1/30)-frames[i].t).toFixed(4));}
     lines.push(`file '${frames.at(-1).file}'`);writeFileSync(join(out,'frames.txt'),lines.join('\n'));
     execFileSync('ffmpeg',['-y','-loglevel','error','-f','concat','-safe','0','-i',join(out,'frames.txt'),'-vf','fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2','-pix_fmt','yuv420p','-c:v','libx264','-crf','22',join(out,'recording.mp4')]);
