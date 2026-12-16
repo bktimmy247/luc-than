@@ -110,6 +110,7 @@
         ],
         "vfxEnd": 5180,
         "recovery": 5300,
+        "holdLastMs": 1268,
         "sfx": [
           {
             "cue": "cot-luan-thiet-nu-basic",
