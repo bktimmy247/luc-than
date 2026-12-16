@@ -118,6 +118,10 @@ const FRAME = `const f=document.querySelector('#battle'),w=f.contentWindow,d=f.c
 
 async function runOne(browser, name, seed, roster, { skip = true, speed = 1, timeoutMs = 120000, boss = false, autoToggle = false, matchup = null } = {}) {
   const sessionId = `det-${name}`;
+  // In tien do tung tran: truoc day script chi in sau moi cap coverage, nen
+  // khoang im lang trong luc chay tran played x3 de bi tuong la treo.
+  const startedAt = Date.now();
+  console.log(`[det] start ${name} seed=${seed} skip=${skip} speed=${speed} timeoutMs=${timeoutMs} at=${new Date().toISOString()}`);
   writeFileSync(resolve('dist/qa-determinism-host.html'), hostHtml(configFor(seed, sessionId, roster, { boss })));
   const page = await browser.page(1280, 800, 1);
   const run = { name, seed, skip, speed, boss, autoToggle, matchup, roster: roster.map(h => h.sourceId), errors: [] };
@@ -176,6 +180,7 @@ async function runOne(browser, name, seed, roster, { skip = true, speed = 1, tim
     run.errors.push(String(error.stack || error));
   } finally {
     await page.close();
+    console.log(`[det] done ${name} in ${Date.now() - startedAt}ms mode=${run.result?.mode ?? '?'} errors=${run.errors.length}`);
   }
   return run;
 }
@@ -200,6 +205,49 @@ export async function run() {
   const roster = heroes.slice(0, 12);
   const browser = await startBrowser();
   const report = { scope: 'Real built battle.html, real authored heroes, fixed combatSeed. Chromium only. No save, no API.', revision: process.env.GITHUB_SHA || 'local', heroCount: heroes.length, roster: roster.map(h => h.sourceId), runs: [], coverage: [], cost: {} };
+  // Ghi report ngay ca khi bi watchdog cat: bang chung mot phan con hon khong co.
+  const finish = () => {
+    const byName = Object.fromEntries(report.runs.map(r => [r.name, r]));
+    const a1 = byName['A1-skip'], a2 = byName['A2-skip'], b = byName['B-skip'], a3 = byName['A3-play-x3'], a4 = byName['A4-play-x3-auto-toggle'];
+    const covered = new Map();
+    for (const c of report.coverage) c.roster.forEach((id, i) => { const e = covered.get(id) || { player: 0, enemy: 0 }; e[i < 6 ? 'player' : 'enemy']++; covered.set(id, e); });
+    const diverging = report.coverage.filter(c => !c.same);
+    const allSites = new Map();
+    for (const r of [...report.runs]) for (const [k, n] of r.result?.random?.sites || []) allSites.set(k, (allSites.get(k) || 0) + n);
+    for (const c of report.coverage) for (const [k, n] of c.randomSites) allSites.set(k, (allSites.get(k) || 0) + n);
+    report.verdict = {
+      sameSeedSameOutcome: !!a1?.outcomeHash && a1.outcomeHash === a2?.outcomeHash,
+      sameSeedSameReplay: !!a1?.replayHash && a1.replayHash === a2?.replayHash,
+      replayNonEmpty: !!a1?.replayNonEmpty,
+      // Honest finding (khong phai loi doc truong): tran S+ chay qua SPLUS42/performSplusAction,
+      // khong goi recordCombatAction, nen __HV_COMBAT_LAST_REPLAY chi la vo rong.
+      replayRecordingPopulated: !!a1?.replayNonEmpty,
+      replayRecordingNote: a1?.replayNonEmpty ? null : '__HV_COMBAT_LAST_REPLAY has 0 rounds / 0 events for S+ battles: the S+ path (splusCombat().act) never calls recordCombatAction, so only the skeleton (seed, winner, counters=0) is serialised.',
+      otherSeedDiffers: !!a1?.outcomeHash && a1.outcomeHash !== b?.outcomeHash,
+      playedMatchesSkip: a3 ? !!a3.outcomeHash && a3.outcomeHash === a1.outcomeHash : null,
+      autoToggleMatchesSkip: a4 ? !!a4.outcomeHash && a4.outcomeHash === a1.outcomeHash : null,
+      skipMs: [a1?.elapsedMs, a2?.elapsedMs, b?.elapsedMs],
+      mathRandomDuringBattle: report.runs.map(r => r.result?.random?.total ?? null),
+      mathRandomSites: [...allSites].sort((x, y) => y[1] - x[1]).slice(0, 20),
+      heroesTotal: heroes.length,
+      heroesCovered: covered.size,
+      heroesOnBothSides: [...covered.values()].filter(e => e.player && e.enemy).length,
+      coverageBattles: report.coverage.length * 2,
+      coverageSeeds: seeds,
+      coverageAllSame: diverging.length === 0,
+      divergingMatchups: diverging.map(c => ({ matchup: c.matchup, seed: c.seed, roster: c.roster })),
+      missingHeroes: heroes.map(h => h.sourceId).filter(id => !covered.has(id))
+    };
+    writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 2));
+    console.log(JSON.stringify({ verdict: report.verdict, runs: report.runs.map(summary), cost: Object.fromEntries(Object.entries(report.cost).map(([k, v]) => [k, { ...v, runs: undefined }])) }, null, 2));
+  };
+  const budgetMs = Number(process.env.QA_DET_TIMEOUT_MS || 3500000);
+  const watchdog = setTimeout(() => {
+    report.aborted = `watchdog: qua ${budgetMs}ms (QA_DET_TIMEOUT_MS), ghi bao cao mot phan`;
+    console.error(`[det] WATCHDOG ${report.aborted}`);
+    try { finish(); } catch (error) { console.error(error); }
+    process.exit(2);
+  }, budgetMs);
   try {
     // 0.1 four classic runs
     report.runs.push(await runOne(browser, 'A1-skip', 'det-seed-A', roster));
@@ -231,40 +279,8 @@ export async function run() {
   } finally {
     await browser.close();
   }
-  const byName = Object.fromEntries(report.runs.map(r => [r.name, r]));
-  const a1 = byName['A1-skip'], a2 = byName['A2-skip'], b = byName['B-skip'], a3 = byName['A3-play-x3'], a4 = byName['A4-play-x3-auto-toggle'];
-  const covered = new Map();
-  for (const c of report.coverage) c.roster.forEach((id, i) => { const e = covered.get(id) || { player: 0, enemy: 0 }; e[i < 6 ? 'player' : 'enemy']++; covered.set(id, e); });
-  const diverging = report.coverage.filter(c => !c.same);
-  const allSites = new Map();
-  for (const r of [...report.runs]) for (const [k, n] of r.result?.random?.sites || []) allSites.set(k, (allSites.get(k) || 0) + n);
-  for (const c of report.coverage) for (const [k, n] of c.randomSites) allSites.set(k, (allSites.get(k) || 0) + n);
-  report.verdict = {
-    sameSeedSameOutcome: !!a1?.outcomeHash && a1.outcomeHash === a2?.outcomeHash,
-    sameSeedSameReplay: !!a1?.replayHash && a1.replayHash === a2?.replayHash,
-    replayNonEmpty: !!a1?.replayNonEmpty,
-    // Honest finding (khong phai loi doc truong): tran S+ chay qua SPLUS42/performSplusAction,
-    // khong goi recordCombatAction, nen __HV_COMBAT_LAST_REPLAY chi la vo rong.
-    replayRecordingPopulated: !!a1?.replayNonEmpty,
-    replayRecordingNote: a1?.replayNonEmpty ? null : '__HV_COMBAT_LAST_REPLAY has 0 rounds / 0 events for S+ battles: the S+ path (splusCombat().act) never calls recordCombatAction, so only the skeleton (seed, winner, counters=0) is serialised.',
-    otherSeedDiffers: !!a1?.outcomeHash && a1.outcomeHash !== b?.outcomeHash,
-    playedMatchesSkip: a3 ? !!a3.outcomeHash && a3.outcomeHash === a1.outcomeHash : null,
-    autoToggleMatchesSkip: a4 ? !!a4.outcomeHash && a4.outcomeHash === a1.outcomeHash : null,
-    skipMs: [a1?.elapsedMs, a2?.elapsedMs, b?.elapsedMs],
-    mathRandomDuringBattle: report.runs.map(r => r.result?.random?.total ?? null),
-    mathRandomSites: [...allSites].sort((x, y) => y[1] - x[1]).slice(0, 20),
-    heroesTotal: heroes.length,
-    heroesCovered: covered.size,
-    heroesOnBothSides: [...covered.values()].filter(e => e.player && e.enemy).length,
-    coverageBattles: report.coverage.length * 2,
-    coverageSeeds: seeds,
-    coverageAllSame: diverging.length === 0,
-    divergingMatchups: diverging.map(c => ({ matchup: c.matchup, seed: c.seed, roster: c.roster })),
-    missingHeroes: heroes.map(h => h.sourceId).filter(id => !covered.has(id))
-  };
-  writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 2));
-  console.log(JSON.stringify({ verdict: report.verdict, runs: report.runs.map(summary), cost: Object.fromEntries(Object.entries(report.cost).map(([k, v]) => [k, { ...v, runs: undefined }])) }, null, 2));
-  // Report-only: this job measures, it does not gate merges.
+  clearTimeout(watchdog);
+  finish();
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await run();
