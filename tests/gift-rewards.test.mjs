@@ -44,6 +44,23 @@ test('L86-T2: mã tặng ghi trang bị vào kho đồ, linh thú Trợ Trận v
   assert.equal(b.player.bag['event.lantern'], 3);
 });
 
+test('L86-T2b: trần cấp linh thú dùng chung PET_MAX_LEVEL, không hardcode 15', async () => {
+  const { PET_MAX_LEVEL } = await import('../src/domain/equipment/account-pets.mjs');
+  const capped = applyGiftToPlayer({ pets: {} }, { pets: { 'kim-quy': 999 } });
+  assert.equal(capped.player.pets.levels['kim-quy'].lvl, PET_MAX_LEVEL);
+  const under = applyGiftToPlayer({ pets: {} }, { pets: { 'kim-quy': 4 } });
+  assert.equal(under.player.pets.levels['kim-quy'].lvl, 4);
+  const fs = await import('node:fs');
+  for (const f of ['src/ui/profile-runtime.js', 'src/ui/folded/profile-v1-body.html']) {
+    const ui = fs.readFileSync(f, 'utf8');
+    assert.doesNotMatch(ui, /Math\.min\(want, 15\)/, f);
+    assert.match(ui, /const petMax = typeof PET_MAX_LEVEL === 'number' \? PET_MAX_LEVEL : 15;/, f);
+    assert.match(ui, /Math\.min\(want, petMax\)/, f);
+  }
+  const pets = fs.readFileSync('src/domain/equipment/account-pets.mjs', 'utf8');
+  assert.match(pets, new RegExp('export const PET_MAX_LEVEL = ' + PET_MAX_LEVEL + ';'));
+});
+
 test('L86-T3: GET /api/gift trả index', async () => {
   const handle = createApp({
     store: createMemoryStore(),

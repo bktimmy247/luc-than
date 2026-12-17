@@ -63,9 +63,10 @@
     // Mảnh S+ ở Hắc Thị ưu tiên tướng trong đội hình, rồi tướng đã có, để nâng sao được tướng mình dùng.
     const focus = typeof shardFocusPool === 'function' ? shardFocusPool('ssr') : [];
     const ssr = focus.length ? focus : allSsr;
-    const ownNonSsr = ids.filter(id => data[id] && data[id].rarity !== 'ssr' && data[id].rarity !== 'ss' && P?.heroes?.[id]?.owned);
-    // Đội hình chính thức gần như toàn S+; gói 10 mảnh không còn chỉ ra mãi một tướng.
-    const nonSsr = ownNonSsr.length >= 3 ? ownNonSsr : ssr;
+    const allNonSsr = ids.filter(id => data[id] && data[id].rarity !== 'ssr' && data[id].rarity !== 'ss');
+    const ownNonSsr = allNonSsr.filter(id => P?.heroes?.[id]?.owned);
+    // Gói 10 mảnh 320 vàng (pool nonSsr) chỉ ra tướng không phải S+; ưu tiên tướng đã có, thiếu thì lấy cả pool non-S+.
+    const nonSsr = ownNonSsr.length >= 3 ? ownNonSsr : allNonSsr;
     return { nonSsr, ssr, allow: ids };
   }
 

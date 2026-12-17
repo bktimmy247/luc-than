@@ -129,6 +129,25 @@ test('L08-P2: shop catalog never sells combat power', () => {
   assert.equal(stock.every(s => !s.atk && !s.hp && !s.def && !s.spd), true);
 });
 
+test('L08-P3b: gói 10 mảnh 320 vàng không bao giờ ra mảnh S+', () => {
+  // Pool chồng lấn (UI từng trả nonSsr = ssr khi người chơi có <3 tướng non-S+): gói vàng vẫn phải sạch S+.
+  const overlapping = { nonSsr: ['co_dao', 'ong_pho'], ssr: ['ong_pho'] };
+  for (const r of [0, 0.25, 0.5, 0.75, 0.99]) {
+    const stock = makeShopStock({ heroes: overlapping, rng: () => r });
+    const byKey = Object.fromEntries(stock.map(it => [it.k, it]));
+    assert.equal(overlapping.ssr.includes(byKey.sh10.hero), false);
+    assert.equal(byKey.sh5ssr.hero, 'ong_pho');
+  }
+  const onlyOverlap = makeShopStock({ heroes: { nonSsr: ['ong_pho'], ssr: ['ong_pho'] }, rng: () => 0 });
+  assert.equal(onlyOverlap.find(it => it.k === 'sh10').hero, null);
+  // UI: pool non-S+ khi người chơi sở hữu <3 tướng non-S+ là cả roster non-S+, không phải pool S+.
+  for (const f of ['src/ui/shop-runtime.js', 'src/ui/folded/shop-runtime-v1-body.html']) {
+    const ui = readFileSync(join(root, f), 'utf8');
+    assert.doesNotMatch(ui, /ownNonSsr\.length >= 3 \? ownNonSsr : ssr/);
+    assert.match(ui, /ownNonSsr\.length >= 3 \? ownNonSsr : allNonSsr/);
+  }
+});
+
 test('L08-P3: funds check and grants match live; input player is not mutated', () => {
   const opened = prepareShopOpen(player({ gold: 100 }), { day: 4, heroes, rng: () => 0 });
   const poor = prepareShopBuy(player({ gold: 100, shop: opened.shop }), 'sh10', { day: 4, heroes });

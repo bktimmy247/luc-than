@@ -144,6 +144,8 @@
       });
     }
     if (g.pets && typeof g.pets === 'object') {
+      // Một nguồn duy nhất: PET_MAX_LEVEL của account-pets (folded account-gear) — không hardcode lại.
+      const petMax = typeof PET_MAX_LEVEL === 'number' ? PET_MAX_LEVEL : 15;
       Object.keys(g.pets).forEach(id => {
         if (!id) return;
         // Linh thú Trợ Trận (Kim Quy, Rồng Lạc…) sống ở P.pets.levels; thú đồng hành ở P.pet.owned.
@@ -158,7 +160,7 @@
         P.pets.levels = P.pets.levels || {};
         const want = Math.max(1, Math.floor(Number(g.pets[id]) || 1));
         const cur = Number(P.pets.levels[id] && P.pets.levels[id].lvl) || 0;
-        P.pets.levels[id] = { lvl: Math.max(cur, Math.min(want, 15)) };
+        P.pets.levels[id] = { lvl: Math.max(cur, Math.min(want, petMax)) };
       });
     }
     if (typeof refreshStamina === 'function') refreshStamina();

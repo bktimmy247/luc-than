@@ -83,9 +83,11 @@ function heroPools(heroes) {
 
 export function makeShopStock({ heroes, rng } = {}) {
   const pools = heroPools(heroes);
+  const sPlus = new Set(pools.ssr);
   return SHOP_STALLS.map(stall => {
     if (stall.type !== 'shards') return cloneStall(stall);
-    const pool = stall.pool === 'ssr' ? pools.ssr : pools.nonSsr;
+    // Gói 10 mảnh 320 vàng (pool nonSsr) không bao giờ ra mảnh S+ dù callers truyền pool chồng lấn.
+    const pool = stall.pool === 'ssr' ? pools.ssr : pools.nonSsr.filter(id => !sPlus.has(id));
     return cloneStall(stall, pickId(pool, rng));
   });
 }

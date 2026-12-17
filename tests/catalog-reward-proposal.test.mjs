@@ -4,7 +4,6 @@ import test from 'node:test';
 
 import { extractCatalogFromRuntimeSource } from '../src/domain/catalog/extract-catalog.mjs';
 import {
-  L02B_REWARD_MAPPING_PROPOSAL,
   validateRewardMappingProposal
 } from '../src/domain/catalog/reward-mapping-proposal.mjs';
 
@@ -25,8 +24,40 @@ test('chapter rewards point at the active roster, so the L02b legacy proposal is
   }
 });
 
+// Fixture dựng từ chương hiện tại (quà đã trỏ thẳng vào roster đang hoạt động), không phải
+// bảng L02B cũ đã bị thay thế — để test vẫn canh đúng danh sách proposal đang có hiệu lực.
+function proposalFromChapters(chapters) {
+  return chapters.map(chapter => ({
+    chapterId: chapter.id,
+    chapterName: chapter.name,
+    legacyRefs: [
+      { field: 'reward.shardHero', id: chapter.reward.shardHero },
+      ...(chapter.unlockHero ? [{ field: 'unlockHero', id: chapter.unlockHero }] : [])
+    ],
+    proposedReward: {
+      gold: chapter.reward.gold,
+      gems: chapter.reward.gems,
+      shards: chapter.reward.shards,
+      shardHero: chapter.reward.shardHero
+    },
+    removeFields: chapter.unlockHero ? ['unlockHero'] : []
+  }));
+}
+
 test('L02b proposal rejects legacy or non-playable replacement targets', () => {
-  const invalidProposal = L02B_REWARD_MAPPING_PROPOSAL.map(row =>
+  const fixture = proposalFromChapters(catalog.chapters);
+  const baseline = validateRewardMappingProposal({
+    chapters: catalog.chapters,
+    playableHeroIds: catalog.playableIds,
+    legacyHeroIds,
+    proposal: fixture
+  });
+  assert.equal(baseline.ok, true, JSON.stringify(baseline.errors, null, 2));
+  assert.equal(baseline.summary.chapterCount, 6);
+  assert.equal(baseline.summary.proposalCount, 6);
+  assert.equal(baseline.summary.coveredLegacyRefCount, baseline.summary.legacyRewardRefCount);
+
+  const invalidProposal = fixture.map(row =>
     row.chapterId === 'ch1'
       ? {
           ...row,
@@ -47,7 +78,7 @@ test('L02b proposal rejects legacy or non-playable replacement targets', () => {
   assert.equal(result.ok, false);
   assert.deepEqual(
     result.errors
-      .filter(error => error.chapterId === 'ch1' && error.code.startsWith('PROPOSED_'))
+      .filter(error => error.chapterId === 'ch1')
       .map(error => error.code),
     ['PROPOSED_HERO_NOT_PLAYABLE', 'PROPOSED_HERO_IS_LEGACY']
   );
