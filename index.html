@@ -1,5 +1,14 @@
 <!DOCTYPE html>
 <!-- AN Bá Đạo 3.26.0 — offline static-folder build --><html lang="vi"><head>
+<script id="hv-qa-carry">
+/* QA (?qa=unlock-all): dang nhap Google/Facebook quay ve "/?net_code=..." va lam mat ?qa.
+   Nho token QA trong tab nay de mo lai che do QA sau khi dang nhap. */
+(()=>{try{const u=new URL(location.href);const K='hv.qa.carry';const q=u.searchParams.get('qa');
+if(q){sessionStorage.setItem(K,q);return;}
+if(!u.searchParams.has('net_code'))return;
+const s=sessionStorage.getItem(K);if(!s)return;
+u.searchParams.set('qa',s);history.replaceState(history.state,'',u.pathname+u.search+u.hash);}catch(_){}})();
+</script>
 <script id="honviet-ios-audio-unlock">
 (()=>{
   if(window.HonVietAudio)return;
