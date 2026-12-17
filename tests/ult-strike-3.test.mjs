@@ -63,7 +63,7 @@ test('the change is additive: everything main had is unchanged except the stage 
 test('no near-white frame is ever drawn: held frames map to a frame of the same clip that is not held', () => {
   const g = sandbox();
   const hold = vm.runInContext('AUTHORED_VFX_HOLD', g);
-  for (const slug of SEVEN.filter(x => x !== 'tam-lo-hong-nu')) assert.ok(slug + '|vfx-ultimate' in hold, slug + ': bursts held');
+  for (const slug of SEVEN) assert.ok(slug + '|vfx-ultimate' in hold, slug + ': bursts held');
   for (const [k, t] of Object.entries(hold)) {
     const [slug, key] = k.split('|'), n = pack(slug).clips[key].frames;
     for (const [from, to] of Object.entries(t)) assert.ok(Number(from) < n && to >= 0 && to < n && !(String(to) in t), `${k} ${from}->${to}`);

@@ -1429,6 +1429,7 @@ var AUTHORED_VFX_HOLD={
  'huong-hoa-vo-dau-tang|vfx-ultimate':{17:16,18:20,19:20},
  'kho-lau-cham-nu|vfx-ultimate':{9:11,10:11},
  'sa-lau-lao-quy|vfx-ultimate':{5:4,18:17,19:21,20:21},
+ 'tam-lo-hong-nu|vfx-ultimate':{10:9,12:13,15:14},
  'tam-ti-lao-mau|vfx-ultimate':{19:18,20:22,21:22}
 };
 function authoredHoldFrame(def,key,frame){const t=def&&AUTHORED_VFX_HOLD[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}

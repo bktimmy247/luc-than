@@ -251,23 +251,6 @@
               "fade": 350,
               "alpha": 0.75,
               "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mặt nạ quỷ lớn hiện trên đầu cả sân địch"
-            },
-            {
-              "clip": "vfx-ultimate",
-              "frames": [
-                9,
-                18
-              ],
-              "impact": 16,
-              "size": [
-                0.55,
-                0.65
-              ],
-              "entry": "pop",
-              "entryMs": 200,
-              "at": 40,
-              "step": 90,
-              "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng mặt nạ nhỏ quây quanh từng địch rồi siết lại"
             }
           ]
         }
