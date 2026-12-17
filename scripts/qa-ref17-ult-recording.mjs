@@ -14,7 +14,8 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const label=process.argv[2]||'run';
 const out=resolve('evidence/ref17',label);
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
-const HEROES=['bich_diep_thuyen_phu','thiet_phien_ke_nu','lang_chan','nguyet_diep','lang_tieu','qua_nhan_khong_mat','tinh_mac'];
+// HV_REC_HEROES (comma list) picks the heroes for another branch; the default is the first flourish round
+const HEROES=process.env.HV_REC_HEROES?process.env.HV_REC_HEROES.split(',').map(x=>x.trim()).filter(Boolean):['bich_diep_thuyen_phu','thiet_phien_ke_nu','lang_chan','nguyet_diep','lang_tieu','qua_nhan_khong_mat','tinh_mac'];
 // the battle's own default enemy line (two swapped for heroes not under test)
 const FOES=['lang_van','khiet_dan','hoa_tinh_lan','tieu_linh','khaos','thach_thai_mau'];
 const report={label,revision:(()=>{try{return execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();}catch{return 'unknown';}})(),
