@@ -2142,7 +2142,9 @@ function drawAuthoredFlourishWhiteout(ctx,info,wo,age,W,H){
  const at=Number(info.spec.hits?.[Number(wo.hit)||0])||0;
  if(age>=at&&!info.whiteoutAt)info.whiteoutAt=performance.now();
  if(!info.whiteoutAt)return;
- const d=performance.now()-info.whiteoutAt,hold=Number(wo.hold)||50,ms=Number(wo.ms)||150;if(d<0||d>hold+ms)return;
+ // count drawn frames too, so a hitch right at the hit (first decode, shake) cannot swallow the flash
+ info.whiteoutFrames=(info.whiteoutFrames||0)+1;
+ const d=Math.min(performance.now()-info.whiteoutAt,(info.whiteoutFrames-1)*(1000/60)),hold=Number(wo.hold)||50,ms=Number(wo.ms)||150;if(d<0||d>hold+ms)return;
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=(Number(wo.alpha)||.92)*(d<hold?1:Math.pow(1-(d-hold)/ms,1.5));ctx.fillStyle=wo.color||'#ffffff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
 }
 // Screen-crossing slash streaks cut from the hero's own stroke (screen space).

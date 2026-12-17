@@ -167,3 +167,14 @@ test('the build installs the pillar fragment once, after the star success FX',()
  assert.ok(a>0&&b>a);
  for(const icon of ['icon-vang-e67534a1.webp','icon-sach-exp-eae50b19.webp','icon-tinh-thong-d0d9461b.webp'])assert.ok(readFileSync('assets/result-v7/icons/'+icon).length>0,icon);
 });
+
+test('a long frame right at the hit cannot swallow the white flash',()=>{
+ const u=hero('tinh-mac').battle.actions.ultimate,wo=u.cinematic.whiteout,now={t:1000},{s}=scope({now});
+ const info={start:1000,actor:{x:300,y:520,team:0},targets:['e1'],spec:u,def:defOf('tinh-mac')};
+ const at=u.hits[wo.hit],seen=[];
+ now.t=1000+at;let r=recorder();s.drawAuthoredFlourishWhiteout(r.ctx,info,wo,at,1280,800);seen.push(r.ops.length>0);
+ // the next frame arrives 300 ms late (decode / shake hitch): the flash still shows, then fades by drawn frames
+ for(let i=1;i<=40;i++){now.t=1000+at+300+i*17;r=recorder();s.drawAuthoredFlourishWhiteout(r.ctx,info,wo,at+300+i*17,1280,800);seen.push(r.ops.length>0);}
+ assert.ok(seen[0]&&seen[1]&&seen[2],'flash survives the hitch');
+ assert.ok(!seen[seen.length-1],'flash ends');
+});
