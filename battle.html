@@ -10870,7 +10870,7 @@ function showActionTotal(damage,healing){
   dom.actionTotal.dataset.kind=healOnly?'heal':'damage';
   dom.actionTotal.dataset.damage=String(damage);
   dom.actionTotalLabel.textContent=healOnly?'Tổng trị liệu':'Tổng sát thương';
-  dom.actionTotalValue.textContent=String(healOnly?healing:damage).padStart(3,'0');
+  dom.actionTotalValue.textContent=String(healOnly?healing:damage);
   dom.actionTotal.hidden=false;
   const battleId=state.battleId;
   state.actionTotalTimer=setTimeout(()=>{
@@ -11562,8 +11562,10 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
   const inward=typeof TEAM_ENEMY!=='undefined'&&unit.team===TEAM_ENEMY?-1:1;
   // On a portrait phone the front and back columns stand only ~90px apart, so a front-row
   // number slides toward the middle of the field and its stack keeps off the one behind it.
-  const lane=isDamage&&Number.isInteger(unit.slot)&&unit.slot<3&&battleFeedbackCompact()?inward*48:0;
-  const body=battleFeedbackBody(unit),x=body.centerX+lane,y=body.topY-20;
+  // A crit bursts right over the head (owner 17/12/2026: "nổ ngay trên đầu"); it is small enough now
+  // that it needs no side lane.
+  const lane=isDamage&&!critical&&Number.isInteger(unit.slot)&&unit.slot<3&&battleFeedbackCompact()?inward*48:0;
+  const body=battleFeedbackBody(unit),x=body.centerX+lane,y=body.topY-(critical?12:20);
   // Compact overlapping staircase: newest at the head, earlier hits above/outward.
   // Reflow on contact, including rows that have already risen, so slow hits do not
   // leave holes. Preserve each row's lifetime and value; never aggregate damage.
@@ -11630,28 +11632,35 @@ function battleFeedbackMassCrit(unit){
   return new Set(floaters.filter(f=>f.isCrit&&f.unitId!==unit.id&&now-f.createdAt<=400).map(f=>f.unitId)).size>=2;
 }
 // Split a crit's damage into rising parts that sum to it exactly. The split is fixed by the
-// amount, so the same hit always bursts the same way; tiny hits stay one line.
+// amount, so the same hit always bursts the same way; tiny hits stay one line. It takes the most
+// lines (up to 5, 3 in a mass crit) that keep every line at 1000 or more, so each line reads as a
+// full 4-digit hit (owner 17/12/2026: "đưa lên 4 số"); a crit too small for that keeps 3 lines.
 function battleCritBurstParts(total,mass){
   if(!(total>=30))return [total];
-  const count=mass?3:Math.max(3,Math.min(5,String(total).length));
-  const weights=[];
-  for(let i=0;i<count;i++){const jitter=(Math.imul(total*(i+7)|0,2654435761)>>>0)%1000/1000;weights.push(1+i*.35+jitter*.3);}
-  const sum=weights.reduce((a,b)=>a+b,0),parts=[];
-  let left=total;
-  for(let i=0;i<count-1;i++){const n=Math.max(1,Math.floor(total*weights[i]/sum));parts.push(n);left-=n;}
-  parts.push(left);
-  return parts;
+  const split=count=>{
+    const weights=[];
+    for(let i=0;i<count;i++){const jitter=(Math.imul(total*(i+7)|0,2654435761)>>>0)%1000/1000;weights.push(1+i*.35+jitter*.3);}
+    const sum=weights.reduce((a,b)=>a+b,0),parts=[];
+    let left=total;
+    for(let i=0;i<count-1;i++){const n=Math.max(1,Math.floor(total*weights[i]/sum));parts.push(n);left-=n;}
+    parts.push(left);
+    return parts;
+  };
+  if(mass)return split(3);
+  for(let count=5;count>3;count--){const parts=split(count);if(Math.min(...parts)>=1000)return parts;}
+  return split(3);
 }
 // Room a damage row needs above its middle. A crit's BẠO KÍCH label hangs below its digits
 // (see drawCompactDamageFloater), so only the digits count here.
+var BATTLE_CRIT_PX=31/3;
 function battleHitRowClearance(row){
   if(!row.isCrit)return 13;
-  return 31*(1+.08*(Math.min(4,row.chain||1)-1))*.74;
+  return BATTLE_CRIT_PX*(1+.08*(Math.min(4,row.chain||1)-1))*.74;
 }
 // Full height of a crit's digits with their outline: Lilita One digits stand 0.74 of the font size,
-// and the 4.5px stroke adds half its width above and below.
+// and the 1.5px stroke adds half its width above and below.
 function battleCritDigitHeight(row){
-  return 31*(1+.08*(Math.min(4,row.chain||1)-1))*.74+4.5;
+  return BATTLE_CRIT_PX*(1+.08*(Math.min(4,row.chain||1)-1))*.74+1.5;
 }
 // Distance from the middle of the row below up to this row's middle. Crit lines overlap: each newer
 // line covers the bottom third of the line before it (owner 17/12/2026: "dòng nảy sau phải đè 1/3
@@ -11681,7 +11690,7 @@ function stackBattleHitRows(newest){
     row.y=newest.y-offset;
     row.pushY=still?0:shown-row.y;
     // A row pushed up to the top of the screen fades out there instead of being cut off.
-    if(row.y<top+(row.isCrit?36:16))row.life=Math.min(row.life,.22);
+    if(row.y<top+(row.isCrit?20:16))row.life=Math.min(row.life,.22);
     row.x=newest.x-inward*rank*3;
     row.anchorX=newest.anchorX;row.anchorY=newest.anchorY;
   }
@@ -16765,7 +16774,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       context.restore();
     }
 /* HV_COMPACT_DAMAGE_FLOATERS_V1 */
-// Damage numbers. A crit lands 1.7x larger than a normal hit, over a small BẠO KÍCH
+// Damage numbers. A crit is drawn small (a third of its first size, owner 17/12/2026) over a BẠO KÍCH
 // label, and flashes white for its first frame. It slams in (small to almost twice its size in
 // 50ms, then snaps back) and jolts side to side as it settles. Crits in quick succession grow a
 // step each, and the rows already up kick down and swell as each new line lands. Every damage number ticks
@@ -16773,7 +16782,10 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
 // Reduced motion: no flash, no tick, no bounce, no jolt, no oversized pop.
 // Fonts: digits in Lilita One, label in Paytone One (both SIL OFL 1.1, Google Fonts),
 // shipped as tiny subsets in assets/fonts; Arial until they load.
-const DAMAGE_FLOATER_NORMAL_PX=18,DAMAGE_FLOATER_CRIT_PX=31,DAMAGE_FLOATER_FLASH_S=.045,DAMAGE_FLOATER_ROLL_S=.12;
+// Owner 17/12/2026: crits a third of their earlier size ("kích cỡ giảm đi 3 lần chứ to quá"); the whole
+// crit shrinks with them: digits, outline, star, shake and kick. The label keeps 8px so it can still be read.
+const DAMAGE_FLOATER_CRIT_SIZE=1/3;
+const DAMAGE_FLOATER_NORMAL_PX=18,DAMAGE_FLOATER_CRIT_PX=31*DAMAGE_FLOATER_CRIT_SIZE,DAMAGE_FLOATER_FLASH_S=.045,DAMAGE_FLOATER_ROLL_S=.12;
 function damageFloaterFonts(){
   const g=typeof globalThis!=='undefined'?globalThis:{};
   if(g.__hvDamageFonts||typeof FontFace==='undefined'||typeof document==='undefined'||!document.fonts)return;
@@ -16798,16 +16810,17 @@ function damageFloaterPop(age,crit,still){
   if(age<.30)return 1.02+Math.sin((age-.18)/.12*Math.PI)*.03;
   return 1;
 }
-// Last digit runs up through a few values and settles on the true one. The number's
-// length never changes, so the column does not jitter.
 // A crit's jolt as it lands: a hard side-to-side shake with a little twist, dying out in 180ms.
 // Its period is 100ms, so frames 50ms apart land on opposite sides.
 const DAMAGE_FLOATER_JOLT_S=.18;
 function damageFloaterJolt(age,crit,still){
   if(!crit||still||!(age>=0&&age<DAMAGE_FLOATER_JOLT_S))return {x:0,y:0,turn:0};
   const fade=1-age/DAMAGE_FLOATER_JOLT_S,swing=Math.cos(age*Math.PI*20);
-  return {x:7*fade*swing,y:-2.5*fade*Math.abs(swing),turn:.08*fade*swing};
+  const k=DAMAGE_FLOATER_CRIT_SIZE;
+  return {x:7*k*fade*swing,y:-2.5*k*fade*Math.abs(swing),turn:.08*fade*swing};
 }
+// Last digit runs up through a few values and settles on the true one. The number's
+// length never changes, so the column does not jitter.
 function damageFloaterRoll(number,age,still){
   if(still||age>=DAMAGE_FLOATER_ROLL_S||!/\d$/.test(number))return {head:number,tail:'',drop:0};
   const last=Number(number.slice(-1)),steps=4,step=Math.min(steps,Math.floor(age/DAMAGE_FLOATER_ROLL_S*(steps+1)));
@@ -16829,22 +16842,23 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   // Kick when a newer hit lands under this row: it swells and is knocked down a little.
   if(!still&&(clocked?typeof floater.bumpAnim==='number':floater.bumpAt>=floater.createdAt)){
     const t=clocked?floater.anim-floater.bumpAnim:(floater.createdAt+age*1000-floater.bumpAt)/1000;
-    if(t>=0&&t<.12){const k=Math.sin(Math.PI*t/.12);pop*=1+(crit?.3:.08)*k;kick=(crit?6:2)*k;}
+    if(t>=0&&t<.12){const k=Math.sin(Math.PI*t/.12);pop*=1+(crit?.3:.08)*k;kick=(crit?6*DAMAGE_FLOATER_CRIT_SIZE:2)*k;}
   }
   const jolt=damageFloaterJolt(age,crit,still);
   const chain=crit&&!still?Math.max(1,Math.min(4,Number(floater.chain)||1)):1;
-  const fontPx=crit?Math.round(DAMAGE_FLOATER_CRIT_PX*(1+.08*(chain-1))):DAMAGE_FLOATER_NORMAL_PX;
+  const fontPx=crit?Math.round(DAMAGE_FLOATER_CRIT_PX*(1+.08*(chain-1))*10)/10:DAMAGE_FLOATER_NORMAL_PX;
   const critical=String(floater.text).match(/^(?:BẠO KÍCH|BAO KICH|CRIT)\s*([−-]?\d[\d.,]*)$/i);
   const rawNumber=critical?critical[1]:String(floater.text);
-  const number=rawNumber.replace(/^([−-]?)(\d+)$/,(_,sign,digits)=>sign+digits.padStart(3,'0'));
+  // Shown exactly as dealt, never padded with leading zeros (owner 17/12/2026: "ko được bắt đầu bằng số 0").
+  const number=rawNumber;
   const font=size=>'900 '+size+'px "HV Damage Digits","Arial","DejaVu Sans",system-ui,sans-serif';
   const labelFont=size=>'900 '+size+'px "HV Damage Label","Arial","DejaVu Sans",system-ui,sans-serif';
-  const labelPx=13,label='BẠO KÍCH';
+  const labelPx=8,label='BẠO KÍCH',k=crit?DAMAGE_FLOATER_CRIT_SIZE:1;
   context.font=font(fontPx);const numberWidth=context.measureText(number).width;
   // Older lines of a crit chain drop the label and keep a star beside the number.
   const labelled=crit&&!floater.labelHidden;
   let labelWidth=0;
-  if(labelled){context.font=labelFont(labelPx);labelWidth=context.measureText(label).width+16;}
+  if(labelled){context.font=labelFont(labelPx);labelWidth=context.measureText(label).width+9;}
   const width=Math.max(numberWidth,labelWidth);
   let safe=visibleFloaterBounds(width*pop,10);
   // The column remains inside the visible canvas even for large damage values.
@@ -16861,19 +16875,19 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   if(crit){
     // Label hangs under the number's bottom-left (vector star, then the word), so the older lines
     // stacked above stay clear; an older line keeps only a star beside its number.
-    const ly=labelled?fontPx*.37+10:-fontPx*.34,sx=labelled?left+6:left-8;
-    context.lineWidth=2.5;context.strokeStyle='rgba(58,6,20,.95)';
+    const ly=labelled?fontPx*.37+6:-fontPx*.34,sx=labelled?left+3:left-8*k,r=labelled?3.5:6*k,q=r*.27;
+    context.lineWidth=labelled?1.5:2.5*k;context.strokeStyle='rgba(58,6,20,.95)';
     context.fillStyle=flash?'#ffffff':'#ffd8a8';
-    context.beginPath();context.moveTo(sx,ly-6);context.lineTo(sx+1.6,ly-1.6);
-    context.lineTo(sx+6,ly);context.lineTo(sx+1.6,ly+1.6);context.lineTo(sx,ly+6);
-    context.lineTo(sx-1.6,ly+1.6);context.lineTo(sx-6,ly);context.lineTo(sx-1.6,ly-1.6);
+    context.beginPath();context.moveTo(sx,ly-r);context.lineTo(sx+q,ly-q);
+    context.lineTo(sx+r,ly);context.lineTo(sx+q,ly+q);context.lineTo(sx,ly+r);
+    context.lineTo(sx-q,ly+q);context.lineTo(sx-r,ly);context.lineTo(sx-q,ly-q);
     context.closePath();context.stroke();context.fill();
     if(labelled){
       context.font=labelFont(labelPx);
-      context.strokeText(label,left+14,ly);context.fillStyle=flash?'#ffffff':'#ff6f8e';context.fillText(label,left+14,ly);
+      context.lineWidth=1.5;context.strokeText(label,left+8,ly);context.fillStyle=flash?'#ffffff':'#ff6f8e';context.fillText(label,left+8,ly);
     }
   }
-  context.lineWidth=crit?4.5:3;
+  context.lineWidth=crit?4.5*k:3;
   context.strokeStyle=crit?'#ffe6c4':'rgba(45,14,7,.96)';
   let fill='#ffffff';
   if(!flash){

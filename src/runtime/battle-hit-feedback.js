@@ -39,8 +39,10 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
   const inward=typeof TEAM_ENEMY!=='undefined'&&unit.team===TEAM_ENEMY?-1:1;
   // On a portrait phone the front and back columns stand only ~90px apart, so a front-row
   // number slides toward the middle of the field and its stack keeps off the one behind it.
-  const lane=isDamage&&Number.isInteger(unit.slot)&&unit.slot<3&&battleFeedbackCompact()?inward*48:0;
-  const body=battleFeedbackBody(unit),x=body.centerX+lane,y=body.topY-20;
+  // A crit bursts right over the head (owner 17/12/2026: "nổ ngay trên đầu"); it is small enough now
+  // that it needs no side lane.
+  const lane=isDamage&&!critical&&Number.isInteger(unit.slot)&&unit.slot<3&&battleFeedbackCompact()?inward*48:0;
+  const body=battleFeedbackBody(unit),x=body.centerX+lane,y=body.topY-(critical?12:20);
   // Compact overlapping staircase: newest at the head, earlier hits above/outward.
   // Reflow on contact, including rows that have already risen, so slow hits do not
   // leave holes. Preserve each row's lifetime and value; never aggregate damage.
@@ -107,28 +109,35 @@ function battleFeedbackMassCrit(unit){
   return new Set(floaters.filter(f=>f.isCrit&&f.unitId!==unit.id&&now-f.createdAt<=400).map(f=>f.unitId)).size>=2;
 }
 // Split a crit's damage into rising parts that sum to it exactly. The split is fixed by the
-// amount, so the same hit always bursts the same way; tiny hits stay one line.
+// amount, so the same hit always bursts the same way; tiny hits stay one line. It takes the most
+// lines (up to 5, 3 in a mass crit) that keep every line at 1000 or more, so each line reads as a
+// full 4-digit hit (owner 17/12/2026: "đưa lên 4 số"); a crit too small for that keeps 3 lines.
 function battleCritBurstParts(total,mass){
   if(!(total>=30))return [total];
-  const count=mass?3:Math.max(3,Math.min(5,String(total).length));
-  const weights=[];
-  for(let i=0;i<count;i++){const jitter=(Math.imul(total*(i+7)|0,2654435761)>>>0)%1000/1000;weights.push(1+i*.35+jitter*.3);}
-  const sum=weights.reduce((a,b)=>a+b,0),parts=[];
-  let left=total;
-  for(let i=0;i<count-1;i++){const n=Math.max(1,Math.floor(total*weights[i]/sum));parts.push(n);left-=n;}
-  parts.push(left);
-  return parts;
+  const split=count=>{
+    const weights=[];
+    for(let i=0;i<count;i++){const jitter=(Math.imul(total*(i+7)|0,2654435761)>>>0)%1000/1000;weights.push(1+i*.35+jitter*.3);}
+    const sum=weights.reduce((a,b)=>a+b,0),parts=[];
+    let left=total;
+    for(let i=0;i<count-1;i++){const n=Math.max(1,Math.floor(total*weights[i]/sum));parts.push(n);left-=n;}
+    parts.push(left);
+    return parts;
+  };
+  if(mass)return split(3);
+  for(let count=5;count>3;count--){const parts=split(count);if(Math.min(...parts)>=1000)return parts;}
+  return split(3);
 }
 // Room a damage row needs above its middle. A crit's BẠO KÍCH label hangs below its digits
 // (see drawCompactDamageFloater), so only the digits count here.
+var BATTLE_CRIT_PX=31/3;
 function battleHitRowClearance(row){
   if(!row.isCrit)return 13;
-  return 31*(1+.08*(Math.min(4,row.chain||1)-1))*.74;
+  return BATTLE_CRIT_PX*(1+.08*(Math.min(4,row.chain||1)-1))*.74;
 }
 // Full height of a crit's digits with their outline: Lilita One digits stand 0.74 of the font size,
-// and the 4.5px stroke adds half its width above and below.
+// and the 1.5px stroke adds half its width above and below.
 function battleCritDigitHeight(row){
-  return 31*(1+.08*(Math.min(4,row.chain||1)-1))*.74+4.5;
+  return BATTLE_CRIT_PX*(1+.08*(Math.min(4,row.chain||1)-1))*.74+1.5;
 }
 // Distance from the middle of the row below up to this row's middle. Crit lines overlap: each newer
 // line covers the bottom third of the line before it (owner 17/12/2026: "dòng nảy sau phải đè 1/3
@@ -158,7 +167,7 @@ function stackBattleHitRows(newest){
     row.y=newest.y-offset;
     row.pushY=still?0:shown-row.y;
     // A row pushed up to the top of the screen fades out there instead of being cut off.
-    if(row.y<top+(row.isCrit?36:16))row.life=Math.min(row.life,.22);
+    if(row.y<top+(row.isCrit?20:16))row.life=Math.min(row.life,.22);
     row.x=newest.x-inward*rank*3;
     row.anchorX=newest.anchorX;row.anchorY=newest.anchorY;
   }

@@ -24,7 +24,7 @@ const PROBES=[
   ['__hvBattlePaintAt=time;','__hvBattlePaintAt=time;(window.__hvFrames||(window.__hvFrames=[])).push(performance.timeOrigin+performance.now());'],
   // every crit damage number drawn, with the animation age it was drawn at
   ['drawCompactDamageFloater(context,floater,age,visibleFloaterBounds);',
-   'if(floater.isCrit){floater.__q??=(window.__hvQ=(window.__hvQ||0)+1);(window.__hvCritProbe||(window.__hvCritProbe=[])).push([performance.timeOrigin+performance.now(),floater.__q,String(floater.text),age,typeof floater.anim==="number"?floater.anim:-1,floater.held?1:0]);}drawCompactDamageFloater(context,floater,age,visibleFloaterBounds);'],
+   'if(!floater.__hvSeen){floater.__hvSeen=1;(window.__hvAllDamage||(window.__hvAllDamage=[])).push([performance.timeOrigin+performance.now(),String(floater.text),floater.isCrit?1:0]);}if(floater.isCrit){floater.__q??=(window.__hvQ=(window.__hvQ||0)+1);(window.__hvCritProbe||(window.__hvCritProbe=[])).push([performance.timeOrigin+performance.now(),floater.__q,String(floater.text),age,typeof floater.anim==="number"?floater.anim:-1,floater.held?1:0]);}drawCompactDamageFloater(context,floater,age,visibleFloaterBounds);'],
   // crit-rate floor (legacy and S+ damage paths) so the clip has crits to show
   ['const critical = critRoll < critChance(attacker, target);','const critical = critRoll < Math.max(.45,critChance(attacker, target));'],
   ["let critChance=legacyStat(source,'crit',n(source.crit))/100","let critChance=.45+legacyStat(source,'crit',n(source.crit))/100"],
@@ -91,7 +91,15 @@ try{
   recording=false;await page.send('Page.stopScreencast');await sleep(300);
   if(throttle>1)await page.send('Emulation.setCPUThrottlingRate',{rate:1});
   report.battleMode=await page.evaluate(`${W}?.__HON_VIET__?.getState().mode||null`).catch(()=>null);
-  const probe=await page.evaluate(`({frames:${W}.__hvFrames||[],crit:${W}.__hvCritProbe||[]})`);
+  const probe=await page.evaluate(`({frames:${W}.__hvFrames||[],crit:${W}.__hvCritProbe||[],all:${W}.__hvAllDamage||[]})`);
+  // every damage number drawn: how many read in 1000-9999, and whether any starts with 0
+  const values=probe.all.map(([,text,crit])=>{const m=/[−-]\s*(\d+)/.exec(text);return m&&{digits:m[1],crit};}).filter(Boolean);
+  report.damageDigits={numbers:values.length,
+    under1000:values.filter(v=>v.digits.length<4).length,fourDigits:values.filter(v=>v.digits.length===4).length,over9999:values.filter(v=>v.digits.length>4).length,
+    leadingZero:values.filter(v=>v.digits.length>1&&v.digits[0]==='0').length,
+    critUnder1000:values.filter(v=>v.crit&&v.digits.length<4).length,
+    smallest:values.map(v=>+v.digits).sort((a,b)=>a-b).slice(0,8),largest:values.map(v=>+v.digits).sort((a,b)=>b-a).slice(0,5)};
+  report.units=await page.evaluate(`(()=>{try{const s=${W}.__HON_VIET__?.getState?.();const list=s?.units||s?.heroes||[];return list.map(u=>({team:u.team,name:u.name,maxHp:u.maxHp,atk:u.atk,def:u.def,statScale:u.statScale}));}catch(e){return String(e);}})()`).catch(e=>String(e));
   report.recordedSeconds=frames.length?frames.at(-1).t-frames[0].t:0;
   report.screencastFrames=frames.length;
   // battle paint rate while recording
@@ -136,6 +144,6 @@ try{
 }finally{
   clearInterval(pump);
   writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));
-  console.log(JSON.stringify({label,paint:report.paint,crit:report.crit&&{...report.crit,samples:undefined},probes:report.probes,lowMemory:report.lowMemory,reducedMotion:report.reducedMotion,errors:report.errors},null,2));
+  console.log(JSON.stringify({label,damageDigits:report.damageDigits,units:report.units,paint:report.paint,crit:report.crit&&{...report.crit,samples:undefined},probes:report.probes,lowMemory:report.lowMemory,reducedMotion:report.reducedMotion,errors:report.errors},null,2));
   await page.close().catch(()=>{});await browser.close();
 }
