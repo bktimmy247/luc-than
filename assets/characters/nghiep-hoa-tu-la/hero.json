@@ -122,7 +122,9 @@
           }
         ],
         "lunge": {
-          "dashMs": 240
+          "dashMs": 240,
+          "mode": "step",
+          "stepBodies": 0.3
         },
         "area": {
           "vfx": "vfx-ultimate",
@@ -200,6 +202,32 @@
               "scale": 1.15
             }
           }
+        },
+        "wheels": {
+          "source": "owner 16/12/2026 revision 2: 'tula ko can ap sat nhu the ma chi can dung len hang truoc quan ta 1 chut xiu' va banh xe 'tan luon' sau khi lan qua hang dich (khong quay lai). Visual only: step stance (lunge.mode step), exactly 6 wheels, one-by-one launch removes the wheel from the orbit (6->0), roll across the enemy line and dissolve at the far end; hits [2880], power 2.8, area, cinematic and sfx unchanged.",
+          "vfx": "vfx-wheel",
+          "fire": "vfx-wheel-fire",
+          "count": 6,
+          "size": 0.62,
+          "big": 1.22,
+          "hop": 0.15,
+          "far": 0.62,
+          "every": 110,
+          "ms": 380,
+          "launchMs": 90,
+          "peak": 0,
+          "form": {
+            "from": 1380,
+            "step": 84,
+            "ms": 260
+          },
+          "orbit": {
+            "rx": 1.02,
+            "ry": 0.3,
+            "cx": 0,
+            "cy": 0.52
+          },
+          "color": "#ff7a2c"
         }
       }
     },
