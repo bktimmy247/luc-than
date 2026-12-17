@@ -157,7 +157,7 @@ function savedSceneSquad() {
   return compactCampaignBoard(expandCampaignBoard(picks));
 }
 function scenePower(squad) { return squad.reduce((sum, pick) => sum + heroPower(pick.id), 0); }
-// Thành Chính và Chinh chiến hiện cùng một lực chiến: đội thật sự ra trận (UI review 17/12/2026).
+// Chinh chiến hiện lực chiến bằng teamPower() như Thành Chính, Hồ sơ, Bảo Vật và bảng xếp hạng (UI review 17/12/2026).
 function setSceneText(selector, value) { const el = sceneState.root?.querySelector(selector); if (el && el.textContent !== String(value)) el.textContent = value; }
 function campaignPackFor(src, spec) {
   if (!spec || !src.startsWith('assets/characters/')) return null;
@@ -812,7 +812,8 @@ function renderScene() {
   const checkpoint = currentCheckpoint(), squad = savedSceneSquad();
   setCampaignWorld(checkpoint?.chapterIndex ?? 0);
   setSceneText('[data-scene-leader]', P.profile?.nick || DATA.heroes[squad[0]?.id]?.name || 'Người dẫn đường');
-  setSceneText('[data-scene-power]', sceneNumber((globalThis.hvShownPower?.(scenePower(squad)) ?? scenePower(squad))));
+  const shownTeamPower = typeof teamPower === 'function' ? teamPower() : scenePower(squad);
+  setSceneText('[data-scene-power]', sceneNumber((globalThis.hvShownPower?.(shownTeamPower) ?? shownTeamPower)));
   if (squad[0]) sceneState.root.querySelector('[data-scene-avatar]').src = rosterPortraitSource(squad[0].id, portraitSrc(squad[0].id, 'avatar'));
   setSceneText('[data-scene-chapter]', checkpoint ? 'CHƯƠNG ' + (checkpoint.chapterIndex + 1) + (checkpoint.replay ? ' · ÔN LẠI' : ' · CHINH CHIẾN') : 'CHINH CHIẾN');
   setSceneText('[data-scene-title]', checkpoint?.title || 'Lộ Ấn');
