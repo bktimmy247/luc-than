@@ -189,3 +189,9 @@ test('the lingering fire keeps burning after the ulti lets go of its atlas page'
   assert.ok(drew>10,`${slug} linger drew ${drew} frames without the page`);
  }
 });
+
+test('battle.html carries the current flourish blocks of every hero (resync after a hero.json edit)',()=>{
+ const html=readFileSync(new URL('../battle.html',import.meta.url),'utf8');
+ for(const [slug,want] of Object.entries(HEROES)){const c=hero(slug).battle.actions.ultimate.cinematic;
+  for(const k of want)assert.ok(html.includes(JSON.stringify(c[k])),`${slug} ${k} is stale in battle.html: run scripts/hero/resync-authored-runtime.mjs`);}
+});
