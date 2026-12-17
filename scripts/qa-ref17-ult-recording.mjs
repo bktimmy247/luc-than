@@ -15,7 +15,8 @@ const label=process.argv[2]||'run';
 const out=resolve('evidence/ref17',label);
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
 const HEROES=['bich_diep_thuyen_phu','thiet_phien_ke_nu','lang_chan','nguyet_diep','lang_tieu','qua_nhan_khong_mat','tinh_mac'];
-const FOES=['tieu_linh','khiet_dan','thach_thai_mau','sa_lau_lao_quy','tam_lo_hong_nu','khac_an_lao_tuong'];
+// the battle's own default enemy line (two swapped for heroes not under test)
+const FOES=['lang_van','khiet_dan','hoa_tinh_lan','tieu_linh','khaos','thach_thai_mau'];
 const report={label,revision:(()=>{try{return execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();}catch{return 'unknown';}})(),
   scope:'Headless Chrome on the production build; battle page driven by its qaPhase01 hook; not a phone',clips:{},errors:[]};
 
@@ -69,9 +70,10 @@ for(const hero of HEROES){
       await sleep(400);
       const before=await page.evaluate('(window.__HV_BATTLE_PHASE1_TRACE?.events()||[]).length');
       const ok=await page.evaluate(`__HON_VIET__.qaForceAuthoredAction('qa-actor','ultimate').then(()=>true,e=>String(e))`,true).catch(e=>String(e));
-      const events=await page.evaluate(`(window.__HV_BATTLE_PHASE1_TRACE?.events()||[]).slice(${before}).filter(e=>e.actorId==='qa-actor').map(e=>e.type)`).catch(()=>[]);
+      const evs=await page.evaluate(`(window.__HV_BATTLE_PHASE1_TRACE?.events()||[]).slice(${before}).filter(e=>e.actorId==='qa-actor').map(e=>({type:e.type,targets:e.targetIds||null}))`).catch(()=>[]);
+      const events=evs.map(e=>e.type),targets=(evs.find(e=>e.targets)||{}).targets||null;
       await sleep(2600); // the lingering fire/ice outlives the action
-      return {forced:ok,events:[...new Set(events)]};
+      return {forced:ok,events:[...new Set(events)],targets};
     },{maxWidth:960,maxHeight:540});
   }catch(error){report.errors.push(hero+': '+String(error.stack||error));}
   finally{report.clips['ult-'+hero]??={};report.clips['ult-'+hero].exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,5);await page.close().catch(()=>{});}
