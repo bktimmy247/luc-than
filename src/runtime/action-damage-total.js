@@ -21,7 +21,7 @@ function showActionTotal(damage,healing){
   dom.actionTotal.dataset.kind=healOnly?'heal':'damage';
   dom.actionTotal.dataset.damage=String(damage);
   dom.actionTotalLabel.textContent=healOnly?'Tổng trị liệu':'Tổng sát thương';
-  dom.actionTotalValue.textContent=String(healOnly?healing:damage).padStart(3,'0');
+  dom.actionTotalValue.textContent=String(healOnly?healing:damage);
   dom.actionTotal.hidden=false;
   const battleId=state.battleId;
   state.actionTotalTimer=setTimeout(()=>{

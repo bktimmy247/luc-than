@@ -5,6 +5,7 @@
     "hoa-tinh-lan": { "basic": 1500, "ultimate": 2000 },
     "lang-chan": { "basic": 1500 },
     "tho-a": { "basic": 1500, "ultimate": "original" },
+    "cot-luan-thiet-nu": { "ultimate": "original" },
     "tinh-mac": { "basic": "original" },
     "bach-dien": { "basic": 900 },
     "bach-ho-sat-than": { "basic": 500, "ultimate": 2500 },

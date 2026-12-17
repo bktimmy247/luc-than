@@ -446,7 +446,7 @@
   }
   document.addEventListener('click', event => {
     const control = event.target?.closest?.('button,[role="button"],a[href],select');
-    if (!control || control.disabled || control.getAttribute('aria-disabled') === 'true' || control.id === 'soundButton') return;
+    if (!control || control.disabled || control.getAttribute('aria-disabled') === 'true' || control.id === 'soundButton' || control.id === 'exitBattleButton') return;
     void unlock().then(ready => { if (ready) void play(control.matches('select') ? 'select' : 'ui', { group: 'ui' }); });
   }, { capture: true });
   window.addEventListener('pagehide', parentBus ? dispose : endBattle);
