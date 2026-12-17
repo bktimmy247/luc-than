@@ -1,8 +1,9 @@
 // Damage numbers. A crit lands 1.7x larger than a normal hit, under a small BẠO KÍCH
-// label, and flashes white for its first frame. Crits in quick succession grow a step
-// each, and the rows already up bounce as each new hit lands. Every damage number ticks
+// label, and flashes white for its first frame. It slams in (small to almost twice its size in
+// 50ms, then snaps back) and jolts side to side as it settles. Crits in quick succession grow a
+// step each, and the rows already up kick down and swell as each new line lands. Every damage number ticks
 // its last digit into place, so a hit reads as "counted" rather than printed.
-// Reduced motion: no flash, no tick, no bounce, no oversized pop.
+// Reduced motion: no flash, no tick, no bounce, no jolt, no oversized pop.
 // Fonts: digits in Lilita One, label in Paytone One (both SIL OFL 1.1, Google Fonts),
 // shipped as tiny subsets in assets/fonts; Arial until they load.
 const DAMAGE_FLOATER_NORMAL_PX=18,DAMAGE_FLOATER_CRIT_PX=31,DAMAGE_FLOATER_FLASH_S=.045,DAMAGE_FLOATER_ROLL_S=.12;
@@ -18,10 +19,11 @@ function damageFloaterFonts(){
   }
 }
 function damageFloaterPop(age,crit,still){
+  // A crit peaks exactly at 50ms, so even a phone drawing 20 frames a second shows the peak.
   if(crit&&!still){
-    if(age<.07)return .45+(age/.07)*.95;
-    if(age<.16)return 1.4-((age-.07)/.09)*.43;
-    if(age<.30)return .97+Math.sin((age-.16)/.14*Math.PI)*.05+(age-.16)/.14*.03;
+    if(age<.05)return .35+(age/.05)*1.5;
+    if(age<.12)return 1.85-((age-.05)/.07)*.97;
+    if(age<.26)return .88+Math.sin((age-.12)/.14*Math.PI)*.1+(age-.12)/.14*.12;
     return 1;
   }
   if(age<.09)return .58+(age/.09)*.60;
@@ -31,6 +33,14 @@ function damageFloaterPop(age,crit,still){
 }
 // Last digit runs up through a few values and settles on the true one. The number's
 // length never changes, so the column does not jitter.
+// A crit's jolt as it lands: a hard side-to-side shake with a little twist, dying out in 180ms.
+// Its period is 100ms, so frames 50ms apart land on opposite sides.
+const DAMAGE_FLOATER_JOLT_S=.18;
+function damageFloaterJolt(age,crit,still){
+  if(!crit||still||!(age>=0&&age<DAMAGE_FLOATER_JOLT_S))return {x:0,y:0,turn:0};
+  const fade=1-age/DAMAGE_FLOATER_JOLT_S,swing=Math.cos(age*Math.PI*20);
+  return {x:7*fade*swing,y:-2.5*fade*Math.abs(swing),turn:.08*fade*swing};
+}
 function damageFloaterRoll(number,age,still){
   if(still||age>=DAMAGE_FLOATER_ROLL_S||!/\d$/.test(number))return {head:number,tail:'',drop:0};
   const last=Number(number.slice(-1)),steps=4,step=Math.min(steps,Math.floor(age/DAMAGE_FLOATER_ROLL_S*(steps+1)));
@@ -48,12 +58,13 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   else if(typeof performance!=='undefined'&&floater.createdAt>performance.now())return;
   const still=typeof REDUCED_MOTION!=='undefined'&&Boolean(REDUCED_MOTION);
   const crit=Boolean(floater.isCrit);
-  let pop=damageFloaterPop(age,crit,still);
-  // Bounce when a newer hit lands under this row.
+  let pop=damageFloaterPop(age,crit,still),kick=0;
+  // Kick when a newer hit lands under this row: it swells and is knocked down a little.
   if(!still&&(clocked?typeof floater.bumpAnim==='number':floater.bumpAt>=floater.createdAt)){
     const t=clocked?floater.anim-floater.bumpAnim:(floater.createdAt+age*1000-floater.bumpAt)/1000;
-    if(t>=0&&t<.14)pop*=1+(crit?.16:.08)*Math.sin(Math.PI*t/.14);
+    if(t>=0&&t<.12){const k=Math.sin(Math.PI*t/.12);pop*=1+(crit?.3:.08)*k;kick=(crit?6:2)*k;}
   }
+  const jolt=damageFloaterJolt(age,crit,still);
   const chain=crit&&!still?Math.max(1,Math.min(4,Number(floater.chain)||1)):1;
   const fontPx=crit?Math.round(DAMAGE_FLOATER_CRIT_PX*(1+.08*(chain-1))):DAMAGE_FLOATER_NORMAL_PX;
   const critical=String(floater.text).match(/^(?:BẠO KÍCH|BAO KICH|CRIT)\s*([−-]?\d[\d.,]*)$/i);
@@ -75,7 +86,8 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     safe=visibleFloaterBounds(width*pop,10);
   }
   const flash=crit&&!still&&age<DAMAGE_FLOATER_FLASH_S;
-  context.translate(safe.x,floater.y);if(floater.pushY)context.translate(0,Number(floater.pushY)||0);context.scale(pop,pop);
+  context.translate(safe.x,floater.y);if(floater.pushY)context.translate(0,Number(floater.pushY)||0);
+  if(jolt.x||jolt.y||kick)context.translate(jolt.x,kick+jolt.y);if(jolt.turn)context.rotate(jolt.turn);context.scale(pop,pop);
   context.textAlign='left';context.lineJoin='round';context.miterLimit=2;
   context.shadowColor='rgba(30,12,18,.5)';context.shadowBlur=2;
   const left=-width/2;

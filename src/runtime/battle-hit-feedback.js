@@ -54,7 +54,7 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
   // age; it shows once the line before it has popped (see updateBattleHitFloater), and the stack
   // makes room for it only then.
   const last=isDamage?rows.at(-1):null;
-  const showAt=last&&(isCrit||last.held)?Math.min(now+220,Math.max(now,last.createdAt+55)):now;
+  const showAt=last&&(isCrit||last.held)?Math.min(now+180,Math.max(now,last.createdAt+45)):now;
   // The visible queue is capped, not the combat/event history: 3 lines, 4 in a crit chain.
   // In a mass crit (two or more other targets just took crits, as in an AoE ult) a chain keeps
   // 3 lines, so each target's stack stays clear of the target standing above it.
@@ -120,11 +120,12 @@ function battleCritBurstParts(total,mass){
   return parts;
 }
 // Height of a damage row's ink above its baseline: a crit's digits, plus its BẠO KÍCH label
-// unless a newer crit in the chain has taken the label over.
+// unless a newer crit in the chain has taken the label over. Crit lines pack tight (owner 17/12/2026:
+// "đừng giãn dòng quá xa"), digits nearly touching like the reference games.
 function battleHitRowClearance(row){
   if(!row.isCrit)return 13;
   const px=31*(1+.08*(Math.min(4,row.chain||1)-1));
-  return row.labelHidden?px*.74:px*.62+14;
+  return row.labelHidden?px*.74:px*.62+10;
 }
 // Restack one target's shown damage rows under the line that just appeared: newest at the
 // head, earlier hits above/outward. Rows that have already risen are pulled back in so slow
@@ -142,7 +143,7 @@ function stackBattleHitRows(newest){
   let offset=0,below=newest;
   for(let i=rows.length-1;i>=0;i--){
     const row=rows[i],rank=rows.length-i;
-    offset+=Math.round(battleHitRowClearance(below))+(row.isCrit?9:1);below=row;
+    offset+=Math.round(battleHitRowClearance(below))+(row.isCrit&&!below.isCrit?5:1);below=row;
     const shown=row.y+(row.pushY||0);
     row.y=newest.y-offset;
     row.pushY=still?0:shown-row.y;
@@ -168,7 +169,7 @@ function battleFeedbackViewTop(){
 // two frames and a whole crit burst would land on one frame; on this clock every number is drawn
 // through its pop and each line of a burst lands on a later frame than the one before it.
 // The hit-stop does not hold this clock, so a crit's number pops while the frame holds.
-var BATTLE_FLOATER_STEP_S=.05,BATTLE_CRIT_LINE_GAP_S=.045;
+var BATTLE_FLOATER_STEP_S=.05,BATTLE_CRIT_LINE_GAP_S=.04;
 function tickBattleFloaterClock(floater,now=performance.now()){
   if(typeof floater.anim!=='number'){floater.anim=0;floater.animAt=now;return;}
   floater.anim+=Math.min(BATTLE_FLOATER_STEP_S,Math.max(0,(now-floater.animAt)/1000));

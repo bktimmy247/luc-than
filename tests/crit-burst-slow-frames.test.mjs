@@ -16,7 +16,7 @@ function battle(){
     battleCharacterBody:u=>({centerX:u.x,topY:u.y-140,footY:u.y,height:140}),Core:{clamp:(n,a,b)=>Math.max(a,Math.min(b,n))}});
   vm.runInContext(feedback,c);vm.runInContext(painter,c);
   c.unit={id:'victim',x:300,y:400,hp:100};
-  const ctx={font:'',lineWidth:1,shadowBlur:0,_scale:1,measureText(text){return{width:String(text).length*Number(this.font.match(/(\d+)px/)?.[1]||18)*.6};},translate(){},scale(x){this._scale=x;},getTransform(){return{a:this._scale};},strokeText(){},fillText(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},fill(){},createLinearGradient(){return{addColorStop(){}};}};
+  const ctx={font:'',lineWidth:1,shadowBlur:0,_scale:1,measureText(text){return{width:String(text).length*Number(this.font.match(/(\d+)px/)?.[1]||18)*.6};},translate(){},rotate(){},scale(x){this._scale=x;},getTransform(){return{a:this._scale};},strokeText(){},fillText(){},beginPath(){},moveTo(){},lineTo(){},closePath(){},stroke(){},fill(){},createLinearGradient(){return{addColorStop(){}};}};
   const drawn=[];
   // One painted frame, as render() does it: update newest first, then draw.
   const frame=ms=>{

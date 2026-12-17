@@ -87,13 +87,13 @@ test('spaced hits reflow tightly after travel and mirror inward on the enemy sid
   c.unit.x+=20;c.unit.y-=10;tick(600);
   c.addBattleHitFloater(c.unit,'BẠO KÍCH 27','red');
   // The row above a crit clears its BẠO KÍCH label.
-  assert.equal(c.floaters[0].y,c.floaters[1].y-34);
+  assert.equal(c.floaters[0].y,c.floaters[1].y-30);
   assert.equal(c.floaters[0].x,c.floaters[1].x+3);
   const before=c.floaters.map(f=>({x:f.x,y:f.y}));
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));
   assert.deepEqual(c.floaters.map(f=>({x:f.x,y:f.y})),before,'reflow must not apply victim movement twice');
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,.1));
-  assert.ok(Math.abs(c.floaters[1].y-c.floaters[0].y-34)<1e-9);
+  assert.ok(Math.abs(c.floaters[1].y-c.floaters[0].y-30)<1e-9);
 });
 
 test('generated painter preserves status order but paints earlier damage over later damage',async()=>{
@@ -119,8 +119,8 @@ test('rows clear a crit: the row above clears its BẠO KÍCH label, a crit sits
   const {c,tick}=feedbackContext();
   for(const t of ['−1','BẠO KÍCH 2','−3']){c.addBattleHitFloater(c.unit,t,'yellow');tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));}
   assert.deepEqual(Array.from(c.floaters,f=>f.text),['−1','BẠO KÍCH 2','−3']);
-  assert.equal(c.floaters[2].y-c.floaters[1].y,22);
-  assert.equal(c.floaters[1].y-c.floaters[0].y,34);
+  assert.equal(c.floaters[2].y-c.floaters[1].y,18);
+  assert.equal(c.floaters[1].y-c.floaters[0].y,30);
 });
 
 test('crits within 450ms chain up, a slow crit restarts the chain, and landing bumps the rows above',()=>{
@@ -148,10 +148,10 @@ test('mass crit: every target keeps its own chain of three crit lines',()=>{
   assert.equal(solo.c.floaters.length,4);
 });
 
-test('hits that land together pop 55ms apart, and the stack moves up only when each shows',()=>{
+test('hits that land together pop 45ms apart, and the stack moves up only when each shows',()=>{
   const {c,tick}=feedbackContext();
   for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3','BẠO KÍCH 4'])c.addBattleHitFloater(c.unit,t,'red');
-  assert.deepEqual(Array.from(c.floaters,f=>f.createdAt-c.floaters[0].createdAt),[0,55,110,165]);
+  assert.deepEqual(Array.from(c.floaters,f=>f.createdAt-c.floaters[0].createdAt),[0,45,90,135]);
   // Each held line waits, then shows in turn.
   assert.deepEqual(Array.from(c.floaters,f=>f.held||false),[false,true,true,true]);
   const head=c.floaters[0].y;
@@ -206,7 +206,7 @@ test('a crit bursts into 3 to 5 rising crit lines that add up to exactly the dam
   assert.equal(parts.length,5,'a five-digit crit keeps all five lines');
   assert.equal(parts.reduce((a,b)=>a+b,0),12345);
   assert.ok(c.floaters.every(f=>f.isCrit&&/^BẠO KÍCH −\d+$/.test(f.text)));
-  assert.deepEqual(Array.from(c.floaters,f=>f.createdAt-c.floaters[0].createdAt),[0,55,110,165,220]);
+  assert.deepEqual(Array.from(c.floaters,f=>f.createdAt-c.floaters[0].createdAt),[0,45,90,135,180]);
   assert.deepEqual(Array.from(c.battleCritBurstParts(12345,false)),parts,'the same hit always bursts the same way');
   for(const n of [688,1008,3725])assert.equal(c.battleCritBurstParts(n,false).length,Math.max(3,String(n).length));
   assert.deepEqual(Array.from(c.battleCritBurstParts(29,false)),[29],'tiny crits stay one line');
