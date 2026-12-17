@@ -77,10 +77,11 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
   if(isDamage&&!floater.held)stackBattleHitRows(floater);
 }
 // CRIT_FEEL_V1 (owner 15/12/2026 "cải thiện tối đa vfx sfx"): a crit lands with weight. The frame holds for a beat
-// (hit-stop: the render clock stands still, the camera shake keeps going), the screen flashes white and a short
-// crack plays: the accent of Hồng Thương's impact, a recorded sound already in the game, never synthesized.
-// Crits landing together (an ultimate on a full team) share one hold, one flash and one crack.
-var BATTLE_CRIT_FEEL={holdMs:75,flash:.2,cooldownMs:160,cue:'hong-thuong-impact',gain:1,before:60,after:220};
+// (hit-stop: the render clock stands still, the camera shake keeps going) and a short crack plays: the accent of
+// Hồng Thương's impact, a recorded sound already in the game, never synthesized.
+// Owner 17/12/2026 ("e ko được dùng chớp trắng nữa rất khó chịu"): no white screen flash on a crit, ever.
+// Crits landing together (an ultimate on a full team) share one hold and one crack.
+var BATTLE_CRIT_FEEL={holdMs:75,cooldownMs:160,cue:'hong-thuong-impact',gain:1,before:60,after:220};
 var battleCritFeelAt=-1e9,battleHitStopUntil=0,battleHitStopFrozenAt=0;
 function battleCritImpact(unit,now=performance.now()){
   const F=BATTLE_CRIT_FEEL;
@@ -88,13 +89,7 @@ function battleCritImpact(unit,now=performance.now()){
   if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return false;
   battleCritFeelAt=now;
   const reduced=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
-  if(!reduced){
-    battleHitStopUntil=now+F.holdMs;
-    if(typeof cameraFlash!=='undefined'){
-      if(cameraFlash<F.flash)cameraFlashColor='255,255,255';
-      cameraFlash=Math.max(cameraFlash,F.flash);
-    }
-  }
+  if(!reduced)battleHitStopUntil=now+F.holdMs;
   if(typeof state!=='undefined'&&state.sound)void window.HonVietSfx?.play(F.cue,{group:'combat',priority:.6,maxDelayMs:120,
     gain:F.gain,accent:{before:F.before,after:F.after},sampleCue:'dominant',cue:'crit-crack'});
   return true;

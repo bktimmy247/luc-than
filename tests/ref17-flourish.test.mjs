@@ -3,19 +3,20 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import vm from 'node:vm';
-// Ulti flourishes from the 17/12/2026 reference video (owner: "Làm cả 5"): sweep, whiteout, wash, slashes, linger.
+// Ulti flourishes from the 17/12/2026 reference video (owner: "Làm cả 5"): sweep, wash, slashes, linger. The whiteout
+// is gone (owner 17/12/2026: "e ko được dùng chớp trắng nữa rất khó chịu") and the slashes are thin and sharp.
 // Data checks (additive only, the hero's own frames, inside the ulti), then a dry run of every block over its window.
 const runtime=readFileSync('src/runtime/authored-hero.js','utf8');
 const HEROES={
- 'bich-diep-thuyen-phu':['sweep','whiteout','wash'],
- 'thiet-phien-ke-nu':['sweep','whiteout','wash','linger'],
- 'lang-chan':['whiteout','wash','linger'],
- 'nguyet-diep':['slashes','whiteout','wash'],
+ 'bich-diep-thuyen-phu':['sweep','wash'],
+ 'thiet-phien-ke-nu':['sweep','wash','linger'],
+ 'lang-chan':['wash','linger'],
+ 'nguyet-diep':['slashes','wash'],
  'lang-tieu':['slashes'],
  'qua-nhan-khong-mat':['wash'],
- 'tinh-mac':['whiteout','wash','linger'],
+ 'tinh-mac':['wash','linger'],
 };
-const BLOCKS=['sweep','whiteout','wash','slashes','linger'];
+const BLOCKS=['sweep','wash','slashes','linger'];
 const hero=slug=>JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`,'utf8'));
 const pack=slug=>JSON.parse(readFileSync(hero(slug).vfxMeta,'utf8'));
 const mainHero=slug=>{try{return JSON.parse(execFileSync('git',['show',`origin/main:assets/characters/${slug}/hero.json`],{encoding:'utf8',stdio:['ignore','pipe','ignore']}));}catch{return null;}};
@@ -91,7 +92,6 @@ test('every flourish draws finite, balanced frames over its window and nothing o
    if(c.wash){s.drawAuthoredFlourishWashGround(r.ctx,c.wash,.8);s.drawAuthoredFlourishWashTop(r.ctx,c.wash,.8,1280,800);if(r.ops.length)drawn.wash=1;}
    if(c.sweep){const n=sprites.length;s.drawAuthoredFlourishSweep(r.ctx,info,c.sweep,age);if(sprites.length>n){drawn.sweep=1;assert.ok(age>=c.sweep.from-1&&age<=c.sweep.to+260,`${slug} sweep@${age}`);}}
    if(c.slashes){const n=r.ops.length;s.drawAuthoredFlourishSlashes(r.ctx,info,c.slashes,age,1280,800);if(r.ops.length>n){drawn.slashes=1;assert.ok(age>=c.slashes.at,`${slug} slashes@${age}`);}}
-   if(c.whiteout){const n=r.ops.length;s.drawAuthoredFlourishWhiteout(r.ctx,info,c.whiteout,age,1280,800);if(r.ops.length>n){drawn.whiteout=1;assert.ok(age>=u.hits[c.whiteout.hit]&&age<=u.hits[c.whiteout.hit]+c.whiteout.hold+c.whiteout.ms+17,`${slug} whiteout@${age}`);}}
    if(c.linger){s.authoredFlourishLingerPush(info,c.linger,age);const n=r.ops.length;s.drawAuthoredFlourishLingers(r.ctx,now.t);if(r.ops.length>n)drawn.linger=1;}
    assert.deepEqual(r.bad,[],`${slug}@${age}`);assert.equal(r.depth(),0,`${slug}@${age} save/restore`);
   }
@@ -114,7 +114,7 @@ test('the runtime wires the flourishes in and battle.html carries the same copy'
  for(const k of ['if(spec.cinematic?.sweep)drawAuthoredFlourishSweep(ctx,info,spec.cinematic.sweep,age);',
   'if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(',
   'if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);',
-  'if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(','if(cin.whiteout&&!reduced)drawAuthoredFlourishWhiteout(',
+  'if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(',
   'spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels'])assert.ok(runtime.includes(k),k);
  const sec=runtime.slice(runtime.indexOf('// ---- ulti flourishes from the 17/12/2026'),runtime.indexOf('function authoredUltImpact(')).replace(/\/\/[^\n]*/g,'');
  assert.doesNotMatch(sec,/\.filter\s*=|shadowBlur|getImageData|putImageData|playbackRate/);
@@ -168,15 +168,37 @@ test('the build installs the pillar fragment once, after the star success FX',()
  for(const icon of ['icon-vang-e67534a1.webp','icon-sach-exp-eae50b19.webp','icon-tinh-thong-d0d9461b.webp'])assert.ok(readFileSync('assets/result-v7/icons/'+icon).length>0,icon);
 });
 
-test('a long frame right at the hit cannot swallow the white flash',()=>{
- const u=hero('tinh-mac').battle.actions.ultimate,wo=u.cinematic.whiteout,now={t:1000},{s}=scope({now});
- const info={start:1000,actor:{x:300,y:520,team:0},targets:['e1'],spec:u,def:defOf('tinh-mac')};
- const at=u.hits[wo.hit],seen=[];
- now.t=1000+at;let r=recorder();s.drawAuthoredFlourishWhiteout(r.ctx,info,wo,at,1280,800);seen.push(r.ops.length>0);
- // the next frame arrives 300 ms late (decode / shake hitch): the flash still shows, then fades by drawn frames
- for(let i=1;i<=40;i++){now.t=1000+at+300+i*17;r=recorder();s.drawAuthoredFlourishWhiteout(r.ctx,info,wo,at+300+i*17,1280,800);seen.push(r.ops.length>0);}
- assert.ok(seen[0]&&seen[1]&&seen[2],'flash survives the hitch');
- assert.ok(!seen[seen.length-1],'flash ends');
+test('no white flash anywhere: no whiteout, no impact flash, no white cut-in wipe, no white crit flash',()=>{
+ // owner 17/12/2026: "e ko được dùng chớp trắng nữa rất khó chịu"
+ const all=execFileSync('git',['ls-files','assets/characters/*/hero.json'],{encoding:'utf8'}).trim().split('\n');
+ for(const f of all){const t=readFileSync(f,'utf8');assert.ok(!t.includes('"whiteout"'),f);}
+ const code=runtime.replace(/\/\/[^\n]*/g,'');
+ assert.ok(!code.includes('Whiteout')&&!code.includes('whiteout'),'whiteout code removed');
+ assert.ok(!code.includes('fillStyle=imp.flashColor'),'impact paints no screen flash');
+ assert.doesNotMatch(code,/fillStyle='#ffffff';ctx\.fillRect\(0,0,W,H\)/,'no white full-screen fill');
+ const hit=readFileSync('src/runtime/battle-hit-feedback.js','utf8').replace(/\/\/[^\n]*/g,'');
+ assert.doesNotMatch(hit,/cameraFlash|255,255,255/,'a crit does not flash the screen');
+ const html=readFileSync('battle.html','utf8');
+ assert.ok(html.includes(readFileSync('src/runtime/battle-hit-feedback.js','utf8')),'battle.html carries the crit change');
+ assert.ok(!html.includes('drawAuthoredFlourishWhiteout'),'battle.html carries the flourish change');
+});
+
+test('the screen slashes are thin, hard-edged blades, not a blown-up blur',()=>{
+ for(const slug of ['nguyet-diep','lang-tieu']){
+  const sl=hero(slug).battle.actions.ultimate.cinematic.slashes;
+  assert.ok(sl.thick>0&&sl.thick<=.35,`${slug} thick ${sl.thick}`);
+  assert.ok(sl.harden>=2,`${slug} harden`);assert.ok(sl.glow<=.3,`${slug} glow`);
+  // drawn height against the stretch along the length: at most ~2.2x the painted cell, so the edge stays crisp
+  const cl=pack(slug).clips[sl.clip],w=(sl.crop[2]-sl.crop[0])*cl.cellW,len=Math.hypot(1280,720)*sl.length;
+  assert.ok(len/w*sl.thick<=2.2,`${slug} drawn ${(len/w*sl.thick).toFixed(2)}x tall`);
+ }
+ // the hardening multiplies the painted alpha by itself (destination-in with its own pixels), no pixel reads
+ const now={t:1000},{s}=scope({now});const ops=[];
+ const g={globalCompositeOperation:'source-over',globalAlpha:1,fillStyle:'',drawImage(){ops.push(g.globalCompositeOperation);},fillRect(){},
+  createLinearGradient:()=>({addColorStop(){}})};
+ s.document={createElement:()=>({width:0,height:0,getContext:()=>g})};
+ const def=defOf('lang-tieu');assert.ok(s.authoredFlourishCell(def,'vfx-basic',0,[0,.08,.42,.94],.12,null,3));
+ assert.deepEqual(ops,['source-over','destination-in','destination-in'],'one draw, then the alpha cubed');
 });
 
 test('the lingering fire keeps burning after the ulti lets go of its atlas page',()=>{

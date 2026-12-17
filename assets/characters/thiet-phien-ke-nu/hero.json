@@ -215,13 +215,6 @@
             "trail": 2,
             "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; nhịp 1: quạt lông lửa đánh thường của tướng quét qua từng hàng địch"
           },
-          "whiteout": {
-            "hit": 0,
-            "hold": 50,
-            "ms": 160,
-            "alpha": 0.9,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; nhịp 2: chớp trắng cả màn 2-3 khung, nhịp 3 là ulti sẵn có"
-          },
           "wash": {
             "color": "#ff6a1e",
             "from": 1900,

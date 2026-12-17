@@ -1699,7 +1699,9 @@ function drawAuthoredSpectacles(ctx,time){
 //         `dark` sets how much the field behind the band is darkened (default .82).
 //  storm  {from,to,color,core,bolts,leadFrom,sparks} - after the cut-in: tinted vignette, drifting motes, thin
 //         leader bolts, then full bolts from the top of the screen onto every target at the impact hit.
-//  impact {hit,flash,flashMs,shake,shakeMs,ring} - white flash + big screen shake + shock ring on that hit marker.
+//  impact {hit,flash,flashMs,shake,shakeMs,ring} - big screen shake + shock ring on that hit marker. Owner 17/12/2026
+//         ("e ko được dùng chớp trắng nữa rất khó chịu"): the full-screen flash is gone; flash/flashMs/flashColor are
+//         kept in hero.json untouched and no longer painted.
 //  slowmo {at,ms,factor} - handled by the action clock (vfx-clock.js), so body, VFX and markers slow together.
 // Cost: plain fills, gradients and cached glow sprites in screen space, no shadowBlur and no per-frame allocations
 // beyond a few arrays; motes/sparks are capped (halved on narrow screens). REDUCED_MOTION drops the motion parts.
@@ -1830,8 +1832,7 @@ function drawAuthoredUltCutin(ctx,info,cut,age,W,H,reduced){
    ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.8*vis;ctx.fillStyle=glow;ctx.fillText(name,x1+ox,ny);ctx.restore();
   }
  }
- // 5. white wipe on the exit
- if(!behind&&pout>0&&pout<1&&!reduced){ctx.globalAlpha=.55*Math.sin(pout*Math.PI);ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);}
+ // 5. the exit wipe used to be a white flash; owner 17/12/2026: no white flash, so the panel just slides away
  ctx.globalAlpha=1;
 }
 function drawAuthoredUltStorm(ctx,info,st,imp,age,W,H,m,reduced){
@@ -2027,7 +2028,7 @@ function drawAuthoredUltOverlay(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions||!authoredActions.size)return;
  const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
  for(const info of authoredActions){
-  const cin=info.spec&&info.spec.cinematic;if(!cin||!(cin.cutin||cin.storm||cin.impact||cin.ashfire||cin.freeze||cin.wash||cin.whiteout||cin.slashes)||!info.start||info.battleId!==state.battleId)continue;
+  const cin=info.spec&&info.spec.cinematic;if(!cin||!(cin.cutin||cin.storm||cin.impact||cin.ashfire||cin.freeze||cin.wash||cin.slashes)||!info.start||info.battleId!==state.battleId)continue;
   if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   let m;try{m=ctx.getTransform();}catch(_){m={a:1,b:0,c:0,d:1,e:0,f:0};}
@@ -2038,15 +2039,10 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.ashfire)drawAuthoredUltAshfire(ctx,info,cin.ashfire,age,W,H,m,reduced);
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
-   // 17/12/2026 flourishes: element wash over everything, slash streaks, then the whiteout on top
+   // 17/12/2026 flourishes: element wash over everything, then the slash streaks
    if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
    if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
-   if(cin.whiteout&&!reduced)drawAuthoredFlourishWhiteout(ctx,info,cin.whiteout,age,W,H);
-   // impact flash, timed on the wall clock so the slow-motion window does not stretch it into a long white-out
-   if(imp&&info.ultHitAt&&!reduced){
-    const d=performance.now()-info.ultHitAt,fm=Number(imp.flashMs)||320;
-    if(d>=0&&d<fm){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=(Number(imp.flash)||.85)*Math.pow(1-d/fm,1.6);ctx.fillStyle=imp.flashColor||'#ffffff';ctx.fillRect(0,0,W,H);}
-   }
+   // no impact flash: owner 17/12/2026 "e ko được dùng chớp trắng nữa rất khó chịu"
   }finally{ctx.restore();}
  }
 }
@@ -2055,36 +2051,41 @@ function drawAuthoredUltOverlay(ctx,time){
 // hero.json battle.actions.ultimate.cinematic, each additive: no existing block (dim, zoom, slowmo, impact, area.*)
 // changes, and a hero without the block never reaches this code. Every shape on screen is the hero's OWN painted
 // clip (a frame of its vfx-basic or vfx-ultimate atlas); code only moves, tints, crops and fades it, plus flat
-// screen-wide light (the whiteout and the colour wash).
+// screen-wide light (the colour wash). Owner 17/12/2026: no white flash anywhere ("e ko được dùng chớp trắng nữa").
 //  sweep    {clip,frames:[a,b],from,to,size,lanes,trail,source}  beat 1: the hero's own wave/blade crosses the field
 //           from the caster to past the last enemy, one copy per enemy row, ending where the impact lands.
-//  whiteout {hit,hold,ms,alpha,color,source}  beat 2: the whole screen goes white for 2-3 frames on that hit marker
-//           (wall clock, so slow motion cannot stretch it), then lets go; the hero's own ulti is beat 3.
 //  wash     {color,from,full,to,out,ground,tint,edge,source}  the whole scene takes the hero's element colour while the
 //           ulti plays: the arena is graded before units are drawn, then a light tint and a glowing edge go over all.
-//  slashes  {clip,frame,crop:[x0,y0,x1,y1],at,count,gap,ms,angle,length,thick,tint,source}  screen-crossing slash
-//           streaks cut from the hero's own slash stroke, each wiped on along its length and faded out.
+//  slashes  {clip,frame,crop:[x0,y0,x1,y1],at,count,gap,ms,angle,length,thick,harden,glow,tint,source}  screen-crossing slash
+//           streaks cut from the hero's own slash stroke, each wiped on along its length and faded out. Owner 17/12/2026
+//           ("các vệt chém chéo đang bị mờ"): the stroke is stretched along its length only (`thick` is the height
+//           against that stretch, well under 1), its alpha is hardened (default 3) and the additive glow is light, so
+//           the streak reads as a thin sharp blade instead of a blown-up blur.
 //  linger   {clip,frames:[a,b],band:[y0,y1],hit,delay,ms,size,drop,alpha,source}  after the hit a band (cell height fractions) of the hero's own flame/ice
 //           frames (feathered at the cut) keeps burning at every victim's feet for a few beats, then dies down. Independent of the action,
 //           so it outlives it; cleared when the battle changes.
-// REDUCED_MOTION drops the whiteout, slashes and sweep motion; skipping hides all of it.
+// REDUCED_MOTION drops the slashes and sweep motion; skipping hides all of it.
 var authoredLingers=[],authoredFlourishCells=new Map();
 if(typeof window!=='undefined')window.__HV_FLOURISH_QA={lingers:()=>authoredLingers.map(L=>({x:L.x|0,y:L.y|0,h:L.h|0,dt:(performance.now()-L.at)|0,ms:L.ms,battle:L.battleId===state.battleId})),cells:()=>[...authoredFlourishCells.entries()].map(([k,v])=>({key:k.split('|').slice(1,3).join('#'),w:v.w,h:v.h,cv:v.cv}))};
 function authoredFlourishFoe(u){return !!u&&typeof TEAM_ENEMY!=='undefined'&&u.team===TEAM_ENEMY;}
 function authoredFlourishSkip(){return typeof __hvIsSkipping==='function'&&__hvIsSkipping();}
 function authoredFlourishReduced(){return typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;}
 // One frame of a clip cut out once into its own canvas: optional crop (cell fractions), a soft feather on the cut
-// edges so a cropped flame never ends in a hard line, and an optional tint that keeps the painted alpha and shading.
-function authoredFlourishCell(def,key,frame,crop,feather,tint){
+// edges so a cropped flame never ends in a hard line, an optional tint that keeps the painted alpha and shading, and an
+// optional `harden` (n>1): the painted alpha is raised to the n-th power (destination-in with its own pixels, no pixel
+// reads), so the soft halo around a blade drops away and the stroke keeps a crisp edge when it is stretched.
+function authoredFlourishCell(def,key,frame,crop,feather,tint,harden){
  const c=def&&def.clips&&def.clips[key];if(!c||typeof document==='undefined'||!document.createElement)return null;
- const k=def.slug+'|'+key+'|'+frame+'|'+(crop||[]).join(',')+'|'+(feather||0)+'|'+(tint||'');
+ const hn=Math.max(1,Math.min(4,Math.floor(Number(harden)||1)));
+ const k=def.slug+'|'+key+'|'+frame+'|'+(crop||[]).join(',')+'|'+(feather||0)+'|'+(tint||'')+'|'+hn;
  const hit=authoredFlourishCells.get(k);if(hit)return hit;
  const f=Math.max(0,Math.min(c.frames-1,Math.floor(frame))),pi=Math.floor(f/c.pageFrames),page=c.pages[pi],local=f-pi*c.pageFrames;
  const image=authoredPage(def,key,pi,page,c);if(!authoredReady(image))return null;
  const cr=Array.isArray(crop)?crop:[0,0,1,1],sx=Math.round(cr[0]*c.cellW),sy=Math.round(cr[1]*c.cellH),w=Math.max(1,Math.round((cr[2]-cr[0])*c.cellW)),h=Math.max(1,Math.round((cr[3]-cr[1])*c.cellH));
  let cv;try{
   cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');if(!g)return null;
-  g.drawImage(image,local%page.cols*c.cellW+sx,Math.floor(local/page.cols)*c.cellH+sy,w,h,0,0,w,h);
+  const src=[local%page.cols*c.cellW+sx,Math.floor(local/page.cols)*c.cellH+sy,w,h];g.drawImage(image,...src,0,0,w,h);
+  if(hn>1){g.globalCompositeOperation='destination-in';for(let i=1;i<hn;i++)g.drawImage(image,...src,0,0,w,h);g.globalCompositeOperation='source-over';}
   if(tint){g.globalCompositeOperation='source-atop';g.globalAlpha=.55;g.fillStyle=tint;g.fillRect(0,0,w,h);g.globalAlpha=1;}
   const fe=Number(feather)||0;
   if(fe>0){g.globalCompositeOperation='destination-in';
@@ -2139,15 +2140,6 @@ function drawAuthoredFlourishWashTop(ctx,wa,lv,W,H){
   g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,col);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=lv*e*.55;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
 }
-function drawAuthoredFlourishWhiteout(ctx,info,wo,age,W,H){
- const at=Number(info.spec.hits?.[Number(wo.hit)||0])||0;
- if(age>=at&&!info.whiteoutAt)info.whiteoutAt=performance.now();
- if(!info.whiteoutAt)return;
- // count drawn frames too, so a hitch right at the hit (first decode, shake) cannot swallow the flash
- info.whiteoutFrames=(info.whiteoutFrames||0)+1;
- const d=Math.min(performance.now()-info.whiteoutAt,(info.whiteoutFrames-1)*(1000/60)),hold=Number(wo.hold)||50,ms=Number(wo.ms)||150;if(d<0||d>hold+ms)return;
- ctx.globalCompositeOperation='source-over';ctx.globalAlpha=(Number(wo.alpha)||.92)*(d<hold?1:Math.pow(1-(d-hold)/ms,1.5));ctx.fillStyle=wo.color||'#ffffff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
-}
 // Screen-crossing slash streaks cut from the hero's own stroke (screen space).
 function drawAuthoredFlourishSlashes(ctx,info,sl,age,W,H){
  const n=Math.max(1,Math.min(9,Math.floor(Number(sl.count)||4))),at=Number(sl.at)||0,gap=Number(sl.gap)||70,ms=Math.max(60,Number(sl.ms)||300);
@@ -2157,14 +2149,14 @@ function drawAuthoredFlourishSlashes(ctx,info,sl,age,W,H){
  const side=authoredFlourishFoe(info.actor)?-1:1;
  for(let i=0;i<n;i++){
   const local=age-at-i*gap;if(local<0||local>ms)continue;
-  const cell=authoredFlourishCell(info.def,sl.clip,frames[i%frames.length],sl.crop,sl.feather??.12,sl.tint);if(!cell)continue;
+  const cell=authoredFlourishCell(info.def,sl.clip,frames[i%frames.length],sl.crop,sl.feather??.12,sl.tint,sl.harden??3);if(!cell)continue;
   const r=authoredRng(9973*(i+1)+(info.start|0)),flip=i%2?-1:1,ang=base*flip+(r()-.5)*.28;
   const cx=W*(.5+side*(.12+(r()-.35)*.34)),cy=H*(.48+(r()-.5)*.36);
   const sc=len/cell.w,th=sc*(Number(sl.thick)||1),p=local/ms,wipe=Math.min(1,p/.32),fade=p<.32?1:Math.pow(1-(p-.32)/.68,1.3);
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(ang);if(side<0)ctx.scale(-1,1);
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(ang);if(side<0)ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
   ctx.beginPath();ctx.rect(-len/2,-cell.h*th,len*wipe,cell.h*th*2);ctx.clip();
   ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade;ctx.drawImage(cell.cv,-len/2,-cell.h*th/2,len,cell.h*th);
-  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fade*(sl.glow==null?.55:Number(sl.glow)||0);ctx.drawImage(cell.cv,-len/2,-cell.h*th/2,len,cell.h*th);
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fade*(sl.glow==null?.25:Number(sl.glow)||0);ctx.drawImage(cell.cv,-len/2,-cell.h*th/2,len,cell.h*th);
   ctx.restore();
  }
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;

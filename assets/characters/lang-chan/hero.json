@@ -202,13 +202,6 @@
               "glow": "#ace6f0"
             }
           },
-          "whiteout": {
-            "hit": 0,
-            "hold": 50,
-            "ms": 160,
-            "alpha": 0.9,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; chớp trắng cả màn 2-3 khung đúng lúc kiếm băng dâng lên"
-          },
           "wash": {
             "color": "#7fe6ff",
             "from": 1700,
