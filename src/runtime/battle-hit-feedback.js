@@ -119,22 +119,22 @@ function battleCritBurstParts(total,mass){
   parts.push(left);
   return parts;
 }
-// Height of a damage row's ink above its baseline: a crit's digits, plus its BẠO KÍCH label
-// unless a newer crit in the chain has taken the label over.
+// Room a damage row needs above its middle. A crit's BẠO KÍCH label hangs below its digits
+// (see drawCompactDamageFloater), so only the digits count here.
 function battleHitRowClearance(row){
   if(!row.isCrit)return 13;
-  const px=31*(1+.08*(Math.min(4,row.chain||1)-1));
-  return row.labelHidden?px*.74:px*.62+14;
+  return 31*(1+.08*(Math.min(4,row.chain||1)-1))*.74;
 }
-// Height of a crit's digits (Lilita One caps stand at about 0.7 of the font size).
+// Full height of a crit's digits with their outline: Lilita One digits stand 0.74 of the font size,
+// and the 4.5px stroke adds half its width above and below.
 function battleCritDigitHeight(row){
-  return .7*31*(1+.08*(Math.min(4,row.chain||1)-1));
+  return 31*(1+.08*(Math.min(4,row.chain||1)-1))*.74+4.5;
 }
-// Distance from the baseline of the row below up to this row's baseline. Crit lines overlap: each
-// newer line covers the bottom third of the line before it (owner 17/12/2026: "dòng nảy sau phải
-// đè 1/3 dòng trước") and is painted on top of it. Other rows clear the row below.
+// Distance from the middle of the row below up to this row's middle. Crit lines overlap: each newer
+// line covers the bottom third of the line before it (owner 17/12/2026: "dòng nảy sau phải đè 1/3
+// dòng trước") and is painted on top of it. Other rows clear the row below.
 function battleHitRowStep(row,below){
-  if(row.isCrit&&below.isCrit)return Math.round(battleCritDigitHeight(below)-battleCritDigitHeight(row)/3);
+  if(row.isCrit&&below.isCrit)return Math.round(battleCritDigitHeight(below)/2+battleCritDigitHeight(row)/6);
   return Math.round(battleHitRowClearance(below))+(row.isCrit?5:1);
 }
 // Restack one target's shown damage rows under the line that just appeared: newest at the
@@ -147,8 +147,8 @@ function stackBattleHitRows(newest){
   const top=battleFeedbackViewTop(),inward=newest.inward||1;
   for(const row of rows){
     row.bumpAt=now;row.bumpAnim=typeof row.anim==='number'?row.anim:undefined;
-    // In a crit chain only the newest line keeps its BẠO KÍCH label, so the run packs tight.
-    if(newest.isCrit&&(newest.chain||1)>1&&row.isCrit)row.labelHidden=true;
+    // Only the newest line keeps its BẠO KÍCH label: it hangs below the digits, where the next line lands.
+    if(row.isCrit)row.labelHidden=true;
   }
   let offset=0,below=newest;
   for(let i=rows.length-1;i>=0;i--){

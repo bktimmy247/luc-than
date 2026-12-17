@@ -1,4 +1,4 @@
-// Damage numbers. A crit lands 1.7x larger than a normal hit, under a small BẠO KÍCH
+// Damage numbers. A crit lands 1.7x larger than a normal hit, over a small BẠO KÍCH
 // label, and flashes white for its first frame. It slams in (small to almost twice its size in
 // 50ms, then snaps back) and jolts side to side as it settles. Crits in quick succession grow a
 // step each, and the rows already up kick down and swell as each new line lands. Every damage number ticks
@@ -92,8 +92,9 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   context.shadowColor='rgba(30,12,18,.5)';context.shadowBlur=2;
   const left=-width/2;
   if(crit){
-    // Label sits above the number's top-left: vector star, then the word.
-    const ly=labelled?-fontPx*.62:-fontPx*.34,sx=labelled?left+6:left-8;
+    // Label hangs under the number's bottom-left (vector star, then the word), so the older lines
+    // stacked above stay clear; an older line keeps only a star beside its number.
+    const ly=labelled?fontPx*.37+10:-fontPx*.34,sx=labelled?left+6:left-8;
     context.lineWidth=2.5;context.strokeStyle='rgba(58,6,20,.95)';
     context.fillStyle=flash?'#ffffff':'#ffd8a8';
     context.beginPath();context.moveTo(sx,ly-6);context.lineTo(sx+1.6,ly-1.6);
