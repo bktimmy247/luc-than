@@ -227,6 +227,8 @@ var AUTHORED_VFX_HOLD={
 
 **Các chớp trắng khác cũng cấm**: `impact.flash` trắng, `feel.victim.flash` trắng, cut-in quét trắng, lóe trắng khi chí mạng. Nếu cần nhấn cú trúng, dùng `slowmo`, `zoom`, rung, `wash` màu nguyên tố, mảnh vẽ tay.
 
+**Lóe thân địch của `feel.victim`**: lớp `feel` vẽ bóng thân địch sáng lên khi trúng. Từ PR 560 (ulti đợt 3), ulti nào có `cinematic.wash` thì bóng này lấy **màu của `wash.color`** thay cho trắng (runtime, `authoredFeelFlash`); ulti không có `wash` vẫn lóe trắng. Vì vậy khi làm ulti mới, luôn thêm `wash` để địch không lóe trắng, và không sửa khối `feel` (khối chủ dự án đã chỉnh).
+
 ---
 
 ## 7. Vệt chém sắc nét
