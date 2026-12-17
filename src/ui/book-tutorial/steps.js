@@ -1,0 +1,80 @@
+// Thiên Thư — nội dung 5 trang hướng dẫn đầu game (bản thử).
+// Mỗi trang dạy một việc; sách gập lại, người chơi làm thật, xong việc thì mở trang kế.
+(function (g) {
+  'use strict';
+  if (g.HonVietBookSteps) return;
+  const STEPS = [
+    {
+      key: 'city',
+      left: { key: 'city-l', kicker: 'Thiên Thư · Trang Một', title: 'Ấn Đã Nứt', plate: { img: 'city', crop: [0.05, 0.18, 0.9, 0.5] }, pageNo: 1 },
+      right: {
+        key: 'city-r', pageNo: 2,
+        lines: ['Người Giữ Ấn, sáu ấn trấn giữ Lục Châu đã nứt.', 'Tàn Ảnh tràn khắp phố phường. Muốn đóng ấn, trước hết phải lên đường.'],
+        task: 'Chạm Chinh Chiến ở Thành Chính để mở Giang Hồ Đồ.'
+      },
+      cta: 'Lên đường',
+      hint: 'Chạm Chinh Chiến',
+      target: '#hubScreen [data-art-go="campaign"]'
+    },
+    {
+      key: 'map',
+      left: { key: 'map-l', kicker: 'Thiên Thư · Trang Ba', title: 'Giang Hồ Đồ', plate: { img: 'map', crop: [0.08, 0.3, 0.84, 0.42] }, pageNo: 3 },
+      right: {
+        key: 'map-r', pageNo: 4,
+        lines: ['Sáu dấu sáp trên cuộn là sáu ấn cần đóng.', 'Ấn Phố sáng nhất và gần nhất. Bắt đầu từ đó.'],
+        task: 'Chạm Vào ải để xuống ải đầu.'
+      },
+      cta: 'Mở cuộn',
+      hint: 'Chạm Vào ải',
+      target: '#hvCampMap [data-cm-go]'
+    },
+    {
+      key: 'challenge',
+      left: { key: 'challenge-l', kicker: 'Thiên Thư · Trang Năm', title: 'Rút Kiếm', plate: { img: 'road', crop: [0.1, 0.2, 0.8, 0.6], overlay: 'sword' }, pageNo: 5 },
+      right: {
+        key: 'challenge-r', pageNo: 6,
+        lines: ['Tướng của ngươi tự đánh quái quanh ải, gom vàng cả khi ngươi vắng mặt.', 'Muốn qua ải, phải hạ thủ lĩnh.'],
+        task: 'Chạm Khiêu chiến để vào trận.'
+      },
+      cta: 'Rút kiếm',
+      hint: 'Chạm Khiêu chiến',
+      target: '#hvCampaignScene [data-hv-afk-challenge]'
+    },
+    {
+      key: 'speed',
+      left: { key: 'speed-l', kicker: 'Thiên Thư · Trang Bảy', title: 'Nhịp Trận', plate: { img: 'forest', crop: [0.1, 0.25, 0.8, 0.5] }, pageNo: 7 },
+      right: {
+        key: 'speed-r', pageNo: 8,
+        lines: ['Hai đội đánh theo lượt. Tướng tự ra chiêu, đầy Nộ thì tung tuyệt kỹ.', 'Trận dài thì cứ thúc nhịp lên.'],
+        task: 'Chạm ô tốc độ ×1 để xem nhanh gấp đôi.'
+      },
+      cta: 'Vào trận',
+      hint: 'Chạm để đánh nhanh',
+      target: '#embeddedSpeedBadge',
+      inBattle: true
+    },
+    {
+      key: 'final',
+      left: { key: 'final-l', kicker: 'Thiên Thư · Trang Chín', title: 'Ấn Đầu Đã Khắc', plate: { img: 'city', crop: [0.1, 0.05, 0.8, 0.45] }, pageNo: 9 },
+      right: {
+        key: 'final-r', pageNo: 10,
+        lines: ['Trận đầu đã xong.', 'Từ đây, Thiên Thư giao giang hồ lại cho ngươi. Năm ấn còn lại đang chờ.'],
+        task: null
+      },
+      cta: 'Khép Thiên Thư',
+      stamp: true,
+      final: true
+    }
+  ];
+  const IMAGES = {
+    paper: 'assets/ui/kit/ghd/parchment.webp',
+    tassel: 'assets/ui/kit/ghd/tassel.webp',
+    seal: 'assets/ui/chapter-transition/red-seal-v3220.png',
+    city: 'assets/hub/an-ba-dao/main-city-tower-cranes-v1.webp',
+    map: 'assets/ui/campaign/giang-ho-do.webp',
+    road: 'assets/ui/campaign/campaign-road-v2.webp',
+    sword: 'assets/ui/campaign/challenge-sword-v1.webp',
+    forest: 'assets/ui/campaign/forest-map-v1.webp'
+  };
+  g.HonVietBookSteps = Object.freeze({ STEPS, IMAGES });
+})(typeof globalThis !== 'undefined' ? globalThis : window);
