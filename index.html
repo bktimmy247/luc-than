@@ -1360,12 +1360,12 @@ scenes:{
  ch01_epi_04:{sp:"narrator",text:"Phía chân trời xa, những cột deadline mọc lên như rừng. Chương sau: Rừng Deadline.",emo:"mysterious",next:null},
 },
 chapters:[
- {idx:0,id:"ch1",name:"Giang Hồ",desc:"Thành phố ngủ gục. Ông Phở gánh nồi bước vào giấc mơ chung.",first:"ch01_intro_01",reward:{gold:900,gems:80,shardHero:"ong_chu_wifi",shards:40},unlockHero:"ong_chu_wifi"},
- {idx:1,id:"ch2",name:"Rừng Deadline",desc:"Những cột thời hạn mọc thành rừng, nuốt trọn người trễ hẹn.",first:"ch02_intro_01",reward:{gold:1100,gems:100,shards:40,shardHero:"ky_lan_ca_phe"},unlockHero:"ky_lan_ca_phe"},
- {idx:2,id:"ch3",name:"Biển Khô",desc:"Một đại dương rút cạn chỉ sau một đêm. Ai đã uống hết nước mắt?",first:"ch03_intro_01",reward:{gold:1400,gems:120,shards:40,shardHero:"nang_tien_ca_can"},unlockHero:"ca_tre_biet_buon"},
- {idx:3,id:"ch4",name:"Nhà Máy Giấc Ngủ",desc:"Nơi giấc ngủ bị đóng hộp, dán nhãn, và bán đi.",first:"ch04_intro_01",reward:{gold:1700,gems:140,shards:40,shardHero:"chi_ve_chai_thien_ha"},unlockHero:"chi_ve_chai_thien_ha"},
- {idx:4,id:"ch5",name:"Vùng Quên",desc:"Miền đất nơi mọi thứ bị lãng quên trôi dạt về.",first:"ch05_intro_01",reward:{gold:2000,gems:160,shards:40,shardHero:"hon_cay_bang"},unlockHero:"hon_cay_bang"},
- {idx:5,id:"ch6",name:"Khaos",desc:"Cuối hành trình, kẻ đã vắt kiệt giấc ngủ cả thành phố đang chờ.",first:"ch06_intro_01",reward:{gold:2600,gems:220,shards:40,shardHero:"thang_be_dieu_set"}},
+ {idx:0,id:"ch1",name:"Giang Hồ",desc:"Thành phố ngủ gục. Ông Phở gánh nồi bước vào giấc mơ chung.",first:"ch01_intro_01",reward:{gold:900,gems:80,shardHero:"ong_hang_pho",shards:40},unlockHero:"ong_hang_pho"},
+ {idx:1,id:"ch2",name:"Rừng Deadline",desc:"Những cột thời hạn mọc thành rừng, nuốt trọn người trễ hẹn.",first:"ch02_intro_01",reward:{gold:1100,gems:100,shards:40,shardHero:"sa_lau_lao_quy"},unlockHero:"sa_lau_lao_quy"},
+ {idx:2,id:"ch3",name:"Biển Khô",desc:"Một đại dương rút cạn chỉ sau một đêm. Ai đã uống hết nước mắt?",first:"ch03_intro_01",reward:{gold:1400,gems:120,shards:40,shardHero:"dang_lung_ngu_nu"},unlockHero:"dang_lung_ngu_nu"},
+ {idx:3,id:"ch4",name:"Nhà Máy Giấc Ngủ",desc:"Nơi giấc ngủ bị đóng hộp, dán nhãn, và bán đi.",first:"ch04_intro_01",reward:{gold:1700,gems:140,shards:40,shardHero:"kho_lau_cham_nu"},unlockHero:"kho_lau_cham_nu"},
+ {idx:4,id:"ch5",name:"Vùng Quên",desc:"Miền đất nơi mọi thứ bị lãng quên trôi dạt về.",first:"ch05_intro_01",reward:{gold:2000,gems:160,shards:40,shardHero:"mo_bia_kiem_khach"},unlockHero:"mo_bia_kiem_khach"},
+ {idx:5,id:"ch6",name:"Khaos",desc:"Cuối hành trình, kẻ đã vắt kiệt giấc ngủ cả thành phố đang chờ.",first:"ch06_intro_01",reward:{gold:2600,gems:220,shards:40,shardHero:"khaos"}},
 ],
 daily:{
  stamCap:120, regenMs:5*60*1000, napGain:50,
@@ -1425,7 +1425,7 @@ Object.assign(SCENES,{
  ch02_epi_02:{sp:"narrator",text:"Ba cái đầu gục xuống. Lần đầu sau nhiều năm, rừng ngừng kêu tít tít.",emo:"calm",next:"ch02_epi_03"},
  ch02_epi_03:{sp:"ky_lan_ca_phe",text:"Ơ... im rồi hả? Ba năm nay tôi chưa nghe được sự im lặng nào.",emo:"confused",next:"ch02_epi_04"},
  ch02_epi_04:{sp:"ky_lan_ca_phe",text:"Cho tôi đi cùng. Tôi tỉnh táo lắm, tôi hữu dụng. Với lại... tôi không muốn ở lại một mình lúc trời im.",emo:"sad",next:"ch02_epi_05"},
- ch02_epi_05:{sp:"meo_9_deadline",text:"Meo. Dịch: lên xe.",emo:"happy",unlockHero:"ky_lan_ca_phe",next:"ch02_epi_06"},
+ ch02_epi_05:{sp:"meo_9_deadline",text:"Meo. Dịch: lên xe.",emo:"happy",next:"ch02_epi_06"},
  ch02_epi_06:{sp:"narrator",text:"Phía xa có mùi muối. Nhưng không có tiếng sóng. Chương sau: Biển Khô.",emo:"mysterious",next:null},
 });
 Object.assign(DATA.encounters,{
@@ -1459,7 +1459,7 @@ Object.assign(SCENES,{
  ch03_mid_02:{sp:"narrator",text:"Một nàng tiên cá ngồi xe lăn tự chế, đuôi khô nứt, tay cầm cần câu làm từ cán chổi.",emo:"mysterious",next:"ch03_mid_03"},
  ch03_mid_03:{sp:"nang_tien_ca_can",text:"Mười năm rồi tui đi tìm Giọt Nước Cuối. Vết bánh xe đó là bản đồ của tui. Đừng xoá.",emo:"determined",next:"ch03_mid_04"},
  ch03_mid_04:{sp:"ong_chu_wifi",text:"Mười năm... cô không mệt hả?",emo:"thoughtful",next:"ch03_mid_05"},
- ch03_mid_05:{sp:"nang_tien_ca_can",text:"Mệt chớ. Mà ngồi một chỗ còn mệt hơn. Đi hông, tui biết đường.",emo:"confident",unlockHero:"nang_tien_ca_can",next:"ch03_battle_02"},
+ ch03_mid_05:{sp:"nang_tien_ca_can",text:"Mệt chớ. Mà ngồi một chỗ còn mệt hơn. Đi hông, tui biết đường.",emo:"confident",next:"ch03_battle_02"},
  ch03_battle_02:{type:"battle",battleId:"ch03_fight_tau_ma",next:"ch03_event"},
  ch03_event:{type:"event",activityId:"cau_ky_uc",title:"Câu Ký Ức",desc:"Nàng Tiên Cá dạy cả đội câu bằng cần cán chổi. Không ai câu được cá — đáy biển cạn làm gì còn cá. Nhưng lưỡi câu kéo lên từng mảnh ký ức về biển: một buổi tắm chiều, một tiếng sóng, một bàn tay nắm cát. Ông Phở gom hết bỏ vô nồi. Nước dùng đêm đó mặn hơn mọi khi.",next:"ch03_preboss_01"},
  ch03_preboss_01:{sp:"narrator",text:"Cuối đáy biển cạn, một cái ngai bằng san hô rỉ sét. Trên ngai, thứ duy nhất còn tin mình là vua.",emo:"tense",next:"ch03_preboss_02"},
@@ -1471,7 +1471,7 @@ Object.assign(SCENES,{
  ch03_epi_02:{sp:"narrator",text:"Từ khe cát, một tiếng nấc. Rồi tiếng nữa. Rồi cả một dòng chảy.",emo:"mysterious",next:"ch03_epi_03"},
  ch03_epi_03:{sp:"ca_tre_biet_buon",text:"Hức... xin lỗi... tôi nghe hết rồi... tôi không nhịn được...",emo:"sad",next:"ch03_epi_04"},
  ch03_epi_04:{sp:"nang_tien_ca_can",text:"Cưng... cưng khóc mà nước lên tới đầu gối tui rồi nè. Mười năm tui tìm cái này.",emo:"surprised",next:"ch03_epi_05"},
- ch03_epi_05:{sp:"ca_tre_biet_buon",text:"Vậy... khóc cũng có ích hả? Chưa ai nói với tôi câu đó...",emo:"happy",unlockHero:"ca_tre_biet_buon",next:"ch03_epi_06"},
+ ch03_epi_05:{sp:"ca_tre_biet_buon",text:"Vậy... khóc cũng có ích hả? Chưa ai nói với tôi câu đó...",emo:"happy",next:"ch03_epi_06"},
  ch03_epi_06:{sp:"narrator",text:"Nước theo họ chảy ngược về nguồn. Nguồn ấy dẫn tới một ống khói. Chương sau: Nhà Máy Giấc Ngủ.",emo:"tense",next:null},
 });
 Object.assign(DATA.encounters,{
@@ -1516,7 +1516,7 @@ Object.assign(SCENES,{
  ch04_epi_02:{sp:"narrator",text:"Nhà máy tắt. Trong đống đổ nát, tiếng bánh xe cút kít tiến lại.",emo:"mysterious",next:"ch04_epi_03"},
  ch04_epi_03:{sp:"chi_ve_chai_thien_ha",text:"Ê ê ê! Đống này ai phá vậy? Trời ơi toàn hàng ngon! Chị lấy hết nghen!",emo:"happy",next:"ch04_epi_04"},
  ch04_epi_04:{sp:"meo_9_deadline",text:"Chị lượm rác giữa Giang Hồ?",emo:"confused",next:"ch04_epi_05"},
- ch04_epi_05:{sp:"chi_ve_chai_thien_ha",text:"Đồ người ta bỏ đi, chị vẫn thấy có giá. Cưng cũng vậy đó, đừng tự bỏ mình.",emo:"warm",unlockHero:"chi_ve_chai_thien_ha",next:"ch04_epi_06"},
+ ch04_epi_05:{sp:"chi_ve_chai_thien_ha",text:"Đồ người ta bỏ đi, chị vẫn thấy có giá. Cưng cũng vậy đó, đừng tự bỏ mình.",emo:"warm",next:"ch04_epi_06"},
  ch04_epi_06:{sp:"narrator",text:"Đơn đặt hàng dẫn về một vùng không có trên bản đồ. Vùng mà mọi thứ trôi tới rồi ở lại. Chương sau: Vùng Quên.",emo:"tense",next:null},
 });
 Object.assign(DATA.encounters,{
@@ -1560,7 +1560,7 @@ Object.assign(SCENES,{
  ch05_epi_01:{sp:"boss_ban_the",text:"Vậy... tụi bây nhớ nhau là đủ hả...",emo:"calm",next:"ch05_epi_02"},
  ch05_epi_02:{sp:"narrator",text:"Sáu cái bóng tan. Chỗ đó mọc lên một cái cây. Cây bàng già, tán rộng, thân đầy tên khắc.",emo:"mysterious",next:"ch05_epi_03"},
  ch05_epi_03:{sp:"hon_cay_bang",text:"Ba mươi năm bác đứng ở cổng trường. Không đứa nào quay lại. Bác vẫn đứng, phòng khi có đứa quay lại.",emo:"sad",next:"ch05_epi_04"},
- ch05_epi_04:{sp:"hon_cay_bang",text:"Giờ có mấy đứa quay lại rồi. Bác nhổ rễ đi cùng được không?",emo:"warm",unlockHero:"hon_cay_bang",next:"ch05_epi_05"},
+ ch05_epi_04:{sp:"hon_cay_bang",text:"Giờ có mấy đứa quay lại rồi. Bác nhổ rễ đi cùng được không?",emo:"warm",next:"ch05_epi_05"},
  ch05_epi_05:{sp:"narrator",text:"Trên cao, tầng mây của Giang Hồ nứt ra một khe sáng. Ai đó ở trên đó, đã thức rất lâu. Chương cuối: Khaos.",emo:"tense",next:null},
 });
 Object.assign(DATA.encounters,{
@@ -1609,7 +1609,7 @@ Object.assign(SCENES,{
  ch06_intro_01:{sp:"narrator",text:"Muốn lên tầng cuối của Giang Hồ, phải có người biết đường. Và phải có người biết bay.",emo:"mysterious",next:"ch06_intro_02"},
  ch06_intro_02:{sp:"ong_dia_lac_duong",text:"Hahaha! Đường lên đó hả? Ông thuộc! Ông chỉ không thuộc đường về nhà ông thôi!",emo:"happy",next:"ch06_intro_03"},
  ch06_intro_03:{sp:"thang_be_dieu_set",text:"Cháu thả diều lên đó được! Gió trên đó mạnh lắm, diều cháu chịu được hết!",emo:"happy",next:"ch06_intro_04"},
- ch06_intro_04:{sp:"ong_hang_pho",text:"Đủ mười hai đứa rồi. Ăn một bát nữa rồi đi. Đi xa phải no.",emo:"warm",unlockHero:"ong_dia_lac_duong",next:"ch06_battle_01"},
+ ch06_intro_04:{sp:"ong_hang_pho",text:"Đủ mười hai đứa rồi. Ăn một bát nữa rồi đi. Đi xa phải no.",emo:"warm",next:"ch06_battle_01"},
  ch06_battle_01:{type:"battle",battleId:"ch06_fight_tang_may",next:"ch06_mid_01"},
  ch06_mid_01:{sp:"narrator",text:"Trên đỉnh, không có ngai, không có quái. Chỉ có một người ngồi trước bảng điều khiển khổng lồ, lưng quay lại.",emo:"tense",next:"ch06_mid_02"},
  ch06_mid_02:{sp:"boss_nguoi_gac_mong",text:"Các người tới rồi. Tôi biết sẽ có ngày này. Tôi chỉ mong nó tới muộn hơn.",emo:"calm",next:"ch06_mid_03"},
@@ -5665,7 +5665,7 @@ function ensureShop(){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("shop.pick"); const
   const pick=a=>a[((window.__HV_SCOPE_RNG_V2?.random?.('shop.pick') ?? Math.random())*a.length)|0];
   P.shop={day:d,bought:[],stock:[
     {k:'sh10',type:'shards',hero:pick(nonSsr),qty:10,gold:320,name:'Gói ký ức bỏ quên'},
-    {k:'sh5ssr',type:'shards',hero:pick(poolOf('ssr')),qty:5,gems:60,name:'Mảnh S+'},
+    {k:'sh5ssr',type:'shards',hero:pick(shardFocusPool('ssr')),qty:5,gems:60,name:'Mảnh S+'},
     {k:'stam',type:'stam',qty:20,gold:160,name:'Cà phê muối lúc nửa đêm'},
     {k:'gold',type:'gold',qty:450,gems:40,name:'Heo đất ai đánh rơi'},
     {k:'craft',type:'craftpack',tinh:25,hoat:25,gold:220,name:'Túi đồ nghề thợ rèn'},
@@ -6005,7 +6005,9 @@ const BACH_BAO={slots:[
 ]};
 function bachBaoState(){ P.bachBao=P.bachBao||{spins:0,chests:0,supreme:0,opened:0,history:[]}; if(!Array.isArray(P.bachBao.history))P.bachBao.history=[]; return P.bachBao; }
 function rareHeroPool(rar){ return activeRosterIds().filter(id=>DATA.heroes[id]&&DATA.heroes[id].rarity===rar); }
-function giveHeroShards(rar,n){ const pool=rareHeroPool(rar); const id=pool.length?randOf(pool):randOf(Object.keys(DATA.heroes)); P.shards[id]=(P.shards[id]||0)+n; return `${n} mảnh ${DATA.heroes[id].name}${rar==='ssr'?' (SSR)':''}`; }
+// Mảnh "ngẫu nhiên" rơi vào tướng trong đội hình trước, rồi tướng đã có, rồi cả đội hình chính thức (không tướng nghỉ).
+function shardFocusPool(rar){ const base=rareHeroPool(rar); if(!base.length) return rar==='ssr'?[]:shardFocusPool('ssr'); const squad=new Set((P.squad||[]).map(x=>x&&x.id)); const inSquad=base.filter(id=>squad.has(id)); if(inSquad.length) return inSquad; const owned=base.filter(id=>P.heroes&&P.heroes[id]&&P.heroes[id].owned); return owned.length?owned:base; }
+function giveHeroShards(rar,n){ const pool=shardFocusPool(rar); const id=pool.length?randOf(pool):randOf(activeRosterIds()); P.shards[id]=(P.shards[id]||0)+n; return `${n} mảnh ${DATA.heroes[id].name}${rar==='ssr'?' (SSR)':''}`; }
 function grantBachBaoSlot(z){ if(z.t==='gold'){P.gold+=z.v;return '🪙 '+z.v+' Vàng';} if(z.t==='gems'){P.gems+=z.v;return '💎 '+z.v+' Ngọc';} if(z.t==='stam'){refreshStamina();P.stamina=Math.min(DATA.daily.stamCap,P.stamina+z.v);return '⚡ '+z.v+' Độ Tỉnh Táo';} if(z.t==='tinh'){P.tinh=(P.tinh||0)+z.v;return '⚗ '+z.v+' Tinh Lực';} if(z.t==='hoat'){P.hoat=(P.hoat||0)+z.v;return '🔥 '+z.v+' Hoạt Lực';} if(z.t==='sh_ss')return giveHeroShards('ss',z.v); if(z.t==='sh_ssr')return giveHeroShards('ssr',z.v); if(z.t==='chest'){bachBaoState().chests++;return '🎁 Rương Báu ×1 — mở rương để nhận bảo vật';} bachBaoState().supreme++;return '👑 Rương Chí Bảo ×1 — có thể ra trang bị SSR cực phẩm'; }
 function pickBachBaoIndex(){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("festival.bachBao"); return Math.floor((window.__HV_SCOPE_RNG_V2?.random?.('festival.bachBaoIndex') ?? Math.random())*BACH_BAO.slots.length); }
 function spinBachBaoCore(){ if((P.so||0)<1)return {ok:false,msg:'Hết Sò — kiếm từ điểm danh, săn boss và PvP.'}; P.so--; const idx=pickBachBaoIndex(), z=BACH_BAO.slots[idx], msg=grantBachBaoSlot(z); const b=bachBaoState(); b.spins++; b.history.unshift({kind:'spin',label:msg,t:Date.now()}); if(b.history.length>12)b.history.length=12; questProgress('spin',1);persist();refreshResbar();return {ok:true,idx,msg,z}; }

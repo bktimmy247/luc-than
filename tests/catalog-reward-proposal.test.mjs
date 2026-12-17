@@ -13,29 +13,16 @@ const catalog = extractCatalogFromRuntimeSource(source);
 const legacyHeroIds = Object.keys(catalog.heroes)
   .filter(id => !catalog.playableIds.includes(id));
 
-test('L02b proposal covers every active legacy chapter reward without changing reward values', () => {
-  const chaptersBefore = JSON.stringify(catalog.chapters);
-  const result = validateRewardMappingProposal({
-    chapters: catalog.chapters,
-    playableHeroIds: catalog.playableIds,
-    legacyHeroIds
-  });
-
-  assert.equal(result.ok, true, JSON.stringify(result.errors, null, 2));
-  assert.equal(result.summary.chapterCount, 6);
-  assert.equal(result.summary.proposalCount, 6);
-  assert.equal(result.summary.legacyRewardRefCount, 11);
-  assert.equal(result.summary.coveredLegacyRefCount, 11);
-  assert.equal(result.summary.noUnlockHeroCount, 6);
-  assert.deepEqual(result.summary.proposedTargetIds, [
-    'co_dao_ganh_hoi',
-    'phong_tu',
-    'thuy_nuong_roi_nuoc',
-    'luc_anh',
-    'to_diep',
-    'dinh_loi'
-  ]);
-  assert.equal(JSON.stringify(catalog.chapters), chaptersBefore);
+test('chapter rewards point at the active roster, so the L02b legacy proposal is superseded', () => {
+  // Owner 2026-12-17 ("sửa hết 18 lỗi"): quà chương nay trỏ thẳng vào tướng đang hoạt động.
+  const retired = new Set(JSON.parse(source.match(/RETIRED_HERO_IDS=Object\.freeze\((\[[^\]]*\])/)[1]));
+  const active = catalog.playableIds.filter(id => !retired.has(id));
+  assert.equal(catalog.chapters.length, 6);
+  for (const chapter of catalog.chapters) {
+    assert.ok(active.includes(chapter.reward.shardHero), chapter.id + ' shardHero ' + chapter.reward.shardHero);
+    assert.equal(chapter.reward.shards, 40);
+    if (chapter.unlockHero) assert.equal(chapter.unlockHero, chapter.reward.shardHero, chapter.id);
+  }
 });
 
 test('L02b proposal rejects legacy or non-playable replacement targets', () => {
@@ -60,7 +47,7 @@ test('L02b proposal rejects legacy or non-playable replacement targets', () => {
   assert.equal(result.ok, false);
   assert.deepEqual(
     result.errors
-      .filter(error => error.chapterId === 'ch1')
+      .filter(error => error.chapterId === 'ch1' && error.code.startsWith('PROPOSED_'))
       .map(error => error.code),
     ['PROPOSED_HERO_NOT_PLAYABLE', 'PROPOSED_HERO_IS_LEGACY']
   );

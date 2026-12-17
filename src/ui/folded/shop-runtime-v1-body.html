@@ -58,6 +58,12 @@ function pickId(list, rng) {
 }
 
 function heroPools(heroes) {
+  // Pools given as two id lists are used as-is, so one hero may sit in both (gói 10 mảnh rơi về đội hình S+).
+  if (heroes && !Array.isArray(heroes) && typeof heroes === 'object' &&
+      Array.isArray(heroes.ssr) && Array.isArray(heroes.nonSsr) &&
+      [...heroes.ssr, ...heroes.nonSsr].every(id => typeof id === 'string')) {
+    return { nonSsr: heroes.nonSsr.slice(), ssr: heroes.ssr.slice() };
+  }
   const list = Array.isArray(heroes)
     ? heroes
     : (heroes && typeof heroes === 'object'
@@ -112,7 +118,7 @@ function prepareShopOpen(player, { day, heroes, rng } = {}) {
   const shop = normalizeShop(player?.shop);
   const d = asInt(day, shopDayIndex());
   const pools = heroPools(heroes);
-  const allow = new Set([...(pools.nonSsr || []), ...(pools.ssr || [])]);
+  const allow = new Set([...(pools.nonSsr || []), ...(pools.ssr || []), ...(Array.isArray(heroes?.allow) ? heroes.allow : [])]);
   // A shard pack rolled with no eligible hero (hero:null) is still today's stock; re-rolling for it
   // wiped `bought` on every open, so the same stall could be bought again and again.
   const heroOk = !allow.size || shop.stock.every(it => it.type !== 'shards' || !it.hero || allow.has(it.hero));
@@ -248,9 +254,14 @@ function prepareShopBuy(player, key, opts = {}) {
     const ids = (typeof OFFICIAL_ROSTER_12_IDS !== 'undefined' && OFFICIAL_ROSTER_12_IDS.length)
       ? activeRosterIds()
       : Object.keys(data).filter(id => !isRetiredHero(id));
-    const ssr = ids.filter(id => data[id]?.rarity === 'ssr' || data[id]?.rarity === 'ss');
-    const nonSsr = ids.filter(id => data[id] && data[id].rarity !== 'ssr' && data[id].rarity !== 'ss');
-    return { nonSsr, ssr };
+    const allSsr = ids.filter(id => data[id]?.rarity === 'ssr' || data[id]?.rarity === 'ss');
+    // Mảnh S+ ở Hắc Thị ưu tiên tướng trong đội hình, rồi tướng đã có, để nâng sao được tướng mình dùng.
+    const focus = typeof shardFocusPool === 'function' ? shardFocusPool('ssr') : [];
+    const ssr = focus.length ? focus : allSsr;
+    const ownNonSsr = ids.filter(id => data[id] && data[id].rarity !== 'ssr' && data[id].rarity !== 'ss' && P?.heroes?.[id]?.owned);
+    // Đội hình chính thức gần như toàn S+; gói 10 mảnh không còn chỉ ra mãi một tướng.
+    const nonSsr = ownNonSsr.length >= 3 ? ownNonSsr : ssr;
+    return { nonSsr, ssr, allow: ids };
   }
 
   function heroName(id) {
@@ -295,7 +306,7 @@ function prepareShopBuy(player, key, opts = {}) {
 
   const TIPS = {
     sh10: {
-      what: 'Mảnh tướng 12 chính tuyến.',
+      what: 'Mảnh một tướng trong đội hình đang dùng.',
       use: 'Đủ mảnh thì mở tướng (B 10 · A 20 · S 30 · S+ 50). Thêm mảnh để lên sao, tăng lực chiến.',
       tone: 'shard', how: ['shop', 'fest', 'summon', 'camp']
     },
