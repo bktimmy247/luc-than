@@ -818,19 +818,24 @@ function appendJournal(journal, entry, max = DAILY_JOURNAL_MAX) {
       const isToday = (!claimedToday && i === posDone + 1) || (claimedToday && i === posDone);
       calBtns.push(`<button type="button" class="hv-daily-day${i <= posDone ? ' is-claimed' : ''}${isToday ? ' is-today' : ''}${ms ? ' is-mile' : ''}" data-daily-day="${i}" disabled><b>${i}</b><small>${plain(rw.label)}</small></button>`);
     }
-    const cal = calBtns.slice(-7).join('');
+    // Hiện đúng tuần chứa ngày hôm nay (trước đây luôn hiện ngày 22 đến 28).
+    const calCur = Math.min(DAILY_CALENDAR_DAYS, Math.max(1, claimedToday ? posDone : (posDone >= DAILY_CALENDAR_DAYS ? 1 : posDone + 1)));
+    const calStart = Math.floor((calCur - 1) / 7) * 7;
+    const cal = calBtns.slice(calStart, calStart + 7).join('');
     const idleP = idlePreview(P, openArgs());
     const h = hourNow();
     const noonOpen = napWindowOpen('noon', h);
     const eveOpen = napWindowOpen('eve', h);
     const pts = d.activityPoints || 0;
     const wpts = w.points || 0;
-    const questRows = (d.quests || []).map(q => {
+    // Việc nhận được thưởng lên đầu, việc đang làm kế tiếp, việc đã nhận xuống cuối.
+    const questRank = q => { const def = dailyQuestDefinition(P, q.id); if (!def) return 3; if (q.claimed) return 2; return q.progress >= def.goal ? 0 : 1; };
+    const questRows = (d.quests || []).map((q, i) => ({ q, i, r: questRank(q) })).sort((a, b) => a.r - b.r || a.i - b.i).map(({ q }) => {
       const def = dailyQuestDefinition(P, q.id);
       if (!def) return '';
       const done = q.progress >= def.goal;
       const pct = Math.min(100, (q.progress / def.goal) * 100);
-      return `<div class="hv-daily-quest" data-daily-quest="${q.id}">
+      return `<div class="hv-daily-quest${done && !q.claimed ? ' is-ready' : ''}${q.claimed ? ' is-claimed' : ''}" data-daily-quest="${q.id}">
         <div class="hv-daily-qt"><b>${def.text}</b><small class="hv-daily-reward">${rewardLabel(def.reward)}</small><i style="width:${pct}%"></i></div>
         <span>${Math.min(q.progress, def.goal)}/${def.goal}</span>
         <button type="button" class="hv-daily-claim" data-daily-claim="${q.id}" ${(!done || q.claimed) ? 'disabled' : ''}>${q.claimed ? '✓' : 'Nhận'}</button>
@@ -867,8 +872,15 @@ function appendJournal(journal, entry, max = DAILY_JOURNAL_MAX) {
           <div class="hv-dl-frame">
             <button type="button" class="hv-dl-x" data-daily-back aria-label="Về Thành Chính"></button>
             <div class="hv-dl-ttl" data-daily-title>Nhật Ký Mơ</div>
+            <div class="hv-dl-plq hv-dl-plq1" title="Chuỗi điểm danh">Chuỗi ${fmt(d.streak || 1)} ngày</div>
+            <div class="hv-dl-plq hv-dl-plq2" title="Điểm sôi nổi hôm nay">Sôi nổi ${pts}/100</div>
+            <div class="hv-dl-plq hv-dl-plq3" title="Danh vọng tuần này">Tuần ${wpts}/100</div>
             <div class="hv-dl-days" data-daily-cal>${cal}</div>
             <div class="hv-dl-rows" data-daily-quests>${quests}</div>
+            <div class="hv-dl-band">
+              <button type="button" class="hv-dl-act${claimedToday ? '' : ' is-ready'}" data-daily-sign ${claimedToday ? 'disabled' : ''}><b>${claimedToday ? 'Đã điểm danh ✓' : 'Điểm danh'}</b><small>${claimedToday ? 'Mai quay lại nhé' : 'Nhận quà ngày ' + Math.min(DAILY_CALENDAR_DAYS, posDone + 1 > DAILY_CALENDAR_DAYS ? 1 : posDone + 1)}</small></button>
+              <button type="button" class="hv-dl-act${idleP.gold >= 1 ? ' is-ready' : ''}" data-daily-idle ${idleP.gold < 1 ? 'disabled' : ''}><b>Ca Trực Đêm</b><small>${idleP.gold >= 1 ? '+' + fmt(idleP.gold) + ' vàng đang chờ' : 'Chưa có gì để nhận'}</small></button>
+            </div>
             <div class="hv-dl-chests" data-daily-miles>${acts}<span class="hv-dl-chest-lock">Khoá</span></div>
           </div>
           <div class="hv-dl-more">
@@ -878,7 +890,6 @@ function appendJournal(journal, entry, max = DAILY_JOURNAL_MAX) {
                 <span class="hv-daily-chip" data-daily-gems><img src="assets/ui/festival/bbr/gems.png" alt=""> ${fmt(P.gems)}</span>
                 <span class="hv-daily-chip"><img src="assets/ui/festival/bbr/so.png" alt=""> ${fmt(P.so || 0)}</span>
               </div>
-              <button type="button" class="hv-dl-sign" data-daily-sign ${claimedToday ? 'disabled' : ''}>${claimedToday ? 'Đã điểm danh hôm nay ✓' : 'Điểm danh nhận thưởng'}</button>
               <div class="hv-dl-best">Chuỗi ${fmt(d.streak || 1)} ngày · Sôi nổi ${pts}/100 · Danh vọng ${wpts}/100</div>
 
               <div class="hv-dl-h">😴 Chợp Mắt — +${DAILY_NAP_GAIN}⚡</div>
@@ -889,7 +900,6 @@ function appendJournal(journal, entry, max = DAILY_JOURNAL_MAX) {
 
               <div class="hv-dl-h">🌙 Ca Trực Đêm</div>
               <p class="hv-daily-copy">Tích luỹ <b>${idleP.hrs.toFixed(1)}h</b>/${DAILY_IDLE_CAP_H}h · sẵn nhận <b>🪙 ${fmt(idleP.gold)}</b> <small>×${idleP.chapterMult.toFixed(1)}</small></p>
-              <button type="button" class="hv-dl-sign" data-daily-idle ${idleP.gold < 1 ? 'disabled' : ''}>Nhận ca trực</button>
 
               <div class="hv-dl-h">🏮 Việc Tuần</div>
               <div class="hv-daily-track"><span>Danh Vọng ${wpts}/100</span><div class="hv-daily-bar"><i style="width:${Math.min(100, wpts)}%"></i></div></div>

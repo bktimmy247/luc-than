@@ -75,7 +75,7 @@ const sceneRewards = [
   ['tinh', 'Tinh thông', 'assets/result-v7/icons/icon-tinh-thong-d0d9461b.webp'],
   ['hoat', 'Hoạt lực', 'assets/result-v7/icons/icon-hoat-luc-91290edb.webp']
 ];
-const sceneDock = [['hub', 'hub', 'Thành Chính'], ['heroes', 'heroes', 'Tướng'], ['team', 'team', 'Trợ trận'], ['daily', 'daily', 'Lịch Luyện'], ['campaign', 'expedition', 'Chinh chiến']];
+const sceneDock = [['hub', 'hub', 'Thành Chính'], ['heroes', 'heroes', 'Tướng'], ['team', 'team', 'Trợ trận'], ['daily', 'daily', 'Lịch Luyện'], ['campaign', 'story', 'Chinh chiến']];
 function campaignActorArtId(value) {
   const id=String(value||'').replace(/-/g,'_');
   // Every S+ hero, not only the first three, maps to its art key (the farm attack table uses the short key).
@@ -157,6 +157,8 @@ function savedSceneSquad() {
   return compactCampaignBoard(expandCampaignBoard(picks));
 }
 function scenePower(squad) { return squad.reduce((sum, pick) => sum + heroPower(pick.id), 0); }
+// Thành Chính và Chinh chiến hiện cùng một lực chiến: đội thật sự ra trận (UI review 17/12/2026).
+globalThis.HonVietScenePower = () => { try { return P ? scenePower(savedSceneSquad()) : null; } catch (_) { return null; } };
 function setSceneText(selector, value) { const el = sceneState.root?.querySelector(selector); if (el && el.textContent !== String(value)) el.textContent = value; }
 function campaignPackFor(src, spec) {
   if (!spec || !src.startsWith('assets/characters/')) return null;
@@ -810,7 +812,7 @@ function renderScene() {
   mountScene(); ensureSceneChest();
   const checkpoint = currentCheckpoint(), squad = savedSceneSquad();
   setCampaignWorld(checkpoint?.chapterIndex ?? 0);
-  setSceneText('[data-scene-leader]', DATA.heroes[squad[0]?.id]?.name || 'Người dẫn đường');
+  setSceneText('[data-scene-leader]', P.profile?.nick || DATA.heroes[squad[0]?.id]?.name || 'Người dẫn đường');
   setSceneText('[data-scene-power]', sceneNumber((globalThis.hvShownPower?.(scenePower(squad)) ?? scenePower(squad))));
   if (squad[0]) sceneState.root.querySelector('[data-scene-avatar]').src = rosterPortraitSource(squad[0].id, portraitSrc(squad[0].id, 'avatar'));
   setSceneText('[data-scene-chapter]', checkpoint ? 'CHƯƠNG ' + (checkpoint.chapterIndex + 1) + (checkpoint.replay ? ' · ÔN LẠI' : ' · CHINH CHIẾN') : 'CHINH CHIẾN');

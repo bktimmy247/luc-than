@@ -4398,7 +4398,7 @@ function renderJourney(){ const b=document.getElementById('journeyBody');if(!b)r
  <div class="section"><h3>🎁 Mốc 1 · 7 · 30 ngày</h3><div class="milestone-grid">${ms.map(m=>{const got=P.journey.claimed.includes(m.id);return `<div class="milestone"><b>${got?'✅ ':m.ok?'🎁 ':'🔒 '}${m.name}</b><small>${m.desc}<br>Thưởng: 🪙${m.reward.gold} · 💎${m.reward.gems}</small><button class="btn sm jmclaim" data-id="${m.id}" ${(!m.ok||got)?'disabled':''}>${got?'Đã nhận':m.ok?'Nhận thưởng':'Chưa đạt'}</button></div>`}).join('')}</div></div>
  <div class="section"><h3>📚 Nguyên tắc mở khóa</h3><div style="font-size:12.5px;color:#b9c3df;line-height:1.7">Ch.1 mở Chiêu Mộ/Rèn/Tháp · Ch.2 mở Hành Tẩu/Việc · Ch.3 mở Boss/Đấu · Ch.4 mở Bang/Tộc/Online. Tính năng đã mở sẽ không bị reset theo ngày hay mùa.</div></div>`;
  b.querySelectorAll('.jgo').forEach(x=>x.addEventListener('click',()=>navTo(x.dataset.go))); b.querySelectorAll('.jmclaim').forEach(x=>x.addEventListener('click',()=>claimJourneyMilestone(x.dataset.id)));  window.HonVietOpeningLoop?.renderJourney?.(b);}
-function journeyTutorial(name){ if(!JOURNEY_TIPS[name]||name==='hub'||P.journey.seen[name])return; P.journey.seen[name]=true;persist();setTimeout(()=>toast('💡 '+JOURNEY_TIPS[name]),120); }
+function journeyTutorial(name){ if(!JOURNEY_TIPS[name]||name==='hub'||P.journey.seen[name])return; try{ if(window.HonVietBookTutorial?.active?.()) return; }catch(_){ } P.journey.seen[name]=true;persist();setTimeout(()=>toast('💡 '+JOURNEY_TIPS[name]),120); }
 
 
 function renderArtHub(st){
@@ -4439,12 +4439,13 @@ function renderArtHub(st){
   const badgeFor=(go)=>{ try{
     if(!noticeRelevant(go)) return '';
     const sig=noticeSignature(go);
-    if(!sig || P.uiSeen?.[go]===sig) return '';
+    if(!sig || (go!=='daily' && P.uiSeen?.[go]===sig)) return '';
     if(go==='mail') return Math.max(1,(P.mail||[]).filter(m=>!m.read).length);
     if(go==='daily') return Math.max(1,(P.daily?.quests||[]).filter(q=>{const d=(window.HonVietDailyQuests?.daily(P,q.id)||DATA.daily.quests.find(x=>x.id===q.id));return d&&!q.claimed&&q.progress>=d.goal;}).length);
     return '!';
   }catch(_){return '';}};
   const markNoticeSeen=(go)=>{ try{
+    if(go==='daily') return; /* UI review 17/12: chấm đỏ Nhiệm vụ chỉ tắt khi đã nhận hết thưởng */
     P.uiSeen=P.uiSeen||{};
     if(go==='mail'&&Array.isArray(P.mail)) P.mail.forEach(m=>m.read=true);
     const sig=noticeSignature(go);
@@ -4465,7 +4466,7 @@ function renderArtHub(st){
     </div>
     <img class="hub-foreground-depth" src="assets/hub/foreground-v3240/vietnamese-gateway-foreground.png" alt="" draggable="false">
     <div class="art-top">
-      <div class="art-player"><div class="art-avatar${lead&&characterAsset(P.squad[0]?.id,'avatar')?' hero-hub-avatar':''}" style="${lead?heroThumbInline(P.squad[0]?.id,'avatar'):''}">${lead?heroThumbText(P.squad[0]?.id,lead.name):'HV'}</div><div class="art-playercopy"><b>${lead?.name||'Kẻ Mất Ngủ'}</b><small>Lv.${P.playerLevel||P.level||1}</small><div class="art-power">🔥 ${hvShownPower(teamPower()).toLocaleString('vi-VN')}</div></div></div>
+      <div class="art-player"><div class="art-avatar${lead&&characterAsset(P.squad[0]?.id,'avatar')?' hero-hub-avatar':''}" style="${lead?heroThumbInline(P.squad[0]?.id,'avatar'):''}">${lead?heroThumbText(P.squad[0]?.id,lead.name):'HV'}</div><div class="art-playercopy"><b>${String(P.profile?.nick||'').replace(/[<>&"']/g,'')||lead?.name||'Kẻ Mất Ngủ'}</b><small>Lv.${P.playerLevel||P.level||1}</small><div class="art-power">🔥 ${hvShownPower(globalThis.HonVietScenePower?.() ?? teamPower()).toLocaleString('vi-VN')}</div></div></div>
       <div class="art-resources"><div class="art-res" data-resource-go="campaign" role="button" tabindex="0" aria-label="Khiêu chiến để kiếm vàng"><i class="res-icon res-icon-gold" aria-hidden="true"></i><span class="res-value">${Number(P.gold||0).toLocaleString('vi-VN')}</span><span class="art-res-plus" aria-hidden="true">+</span></div><div class="art-res" data-resource-go="daily" role="button" tabindex="0" aria-label="Mở Lịch Luyện để nhận ngọc"><i class="res-icon res-icon-gem" aria-hidden="true"></i><span class="res-value">${Number(P.gems||0).toLocaleString('vi-VN')}</span><span class="art-res-plus" aria-hidden="true">+</span></div><div class="art-res" data-resource-go="daily" role="button" tabindex="0" aria-label="Mở Lịch Luyện để nhận thể lực"><i class="res-icon res-icon-energy" aria-hidden="true"></i><span class="res-value">${P.stamina||0}</span><span class="art-res-plus" aria-hidden="true">+</span></div></div>
     </div>
     <div class="art-side left">
@@ -6785,7 +6786,7 @@ function hubNoticeSignature(go){ try{
   if(go==='summon') return `s:${day}|free:${typeof freePullAvailable==='function'&&freePullAvailable()?1:0}`;
   return '';
 }catch(_){return '';}}
-function hubMarkNoticeSeen(go){ try{ P.uiSeen=P.uiSeen||{}; if(go==='mail'&&Array.isArray(P.mail)) P.mail.forEach(m=>m.read=true); const sig=hubNoticeSignature(go); if(sig)P.uiSeen[go]=sig; persist(); }catch(_){ } }
+function hubMarkNoticeSeen(go){ try{ if(go==='daily') return; P.uiSeen=P.uiSeen||{}; if(go==='mail'&&Array.isArray(P.mail)) P.mail.forEach(m=>m.read=true); const sig=hubNoticeSignature(go); if(sig)P.uiSeen[go]=sig; persist(); }catch(_){ } }
 /* ---------- NAV + boot ---------- */
 function navTo(name){
   const _hvReturnNavigation=window.HonVietReturnContext?.beforeNavigate?.({from:ST.screen,name,heroId:ST._heroDetailId});

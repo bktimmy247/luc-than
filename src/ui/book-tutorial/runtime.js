@@ -229,7 +229,7 @@
     renderer = RB.create({ images });
     director = RB.createDirector(renderer, { reducedMotion: reduced });
     director.on('impact', k => sfx(k === 'open' ? 'drop' : k === 'cover' ? 'cover' : k === 'turn' ? 'flip' : k === 'stamp' ? 'stamp' : 'close'));
-    director.on('closed', onClosed);
+    director.on('closed', () => { if (phase === 'closing') onClosed(); });
     resize(); addEventListener('resize', resize);
   }
   function resize() {
@@ -246,8 +246,16 @@
   let prog = { step: 0, done: false }, phase = 'idle', raf = 0, hintRect = null, hintLabel = '', hintAlpha = 0, lastPoll = 0, battleDoneAt = 0;
   let speedAtHint = null, resultSeen = false;
 
+  // Sách mở thì trận trong khung giữ lượt kế tiếp, để người chơi đọc xong mới đánh tiếp.
+  let holdOn = false;
+  function syncHold() {
+    const want = !prog.done && (phase === 'book' || phase === 'closing');
+    try { const f = $('hvBattleFrame'); if (f && f.contentWindow) f.contentWindow.__HV_TURN_HOLD = want; } catch (_) {}
+    holdOn = want;
+  }
   function setPhase(p) {
     phase = p;
+    syncHold();
     if (!root) return;
     root.dataset.phase = p;
     root.classList.toggle('is-blocking', p === 'book');
@@ -291,22 +299,29 @@
     loop();
   }
 
+  // Gập sách: hoạt cảnh ~0,7 giây; nếu máy chậm làm khung hình rơi thì vẫn xong trong 1 giây.
+  let closeTok = 0;
+  function closeBook(target) {
+    const tok = ++closeTok;
+    setPhase('closing');
+    director.close(performance.now(), target);
+    setTimeout(() => { if (tok === closeTok && phase === 'closing') onClosed(); }, reduced ? 500 : 1000);
+  }
   function onCta() {
     if (phase !== 'book') return;
     const s = STEPS[prog.step];
     showBar(false); stopVoice(220);
     if (s.final) { finish(); return; }
     const t = s.target ? locate(s.target, s.inBattle) : null;
-    setPhase('closing');
-    director.close(performance.now(), t ? { x: t.x, y: t.y, w: t.w, h: t.h } : null);
+    closeBook(t ? { x: t.x, y: t.y, w: t.w, h: t.h } : null);
   }
   function onSkip() {
     prog = { step: prog.step, done: true }; writeProgress(prog);
-    showBar(false); stopVoice(180); setPhase('closing'); director.close(performance.now(), null);
+    showBar(false); stopVoice(180); closeBook(null);
   }
   function finish() {
     prog = { step: STEPS.length - 1, done: true }; writeProgress(prog);
-    stopVoice(600); setPhase('closing'); director.close(performance.now(), null);
+    stopVoice(600); closeBook(null);
   }
   function onClosed() {
     stopVoice(150);
@@ -337,6 +352,7 @@
   let shownStep = -1;
   function poll(now) {
     if (now - lastPoll < 200) return; lastPoll = now;
+    syncHold();
     if (prog.done || phase === 'book' || phase === 'closing') return;
     resultSeenCheck();
     if (stepDoneNow(prog.step)) { advance(); battleDoneAt = 0; }
@@ -413,7 +429,9 @@
 
   window.HonVietBookTutorial = Object.freeze({
     replay() { stopVoice(100); prog = { step: 0, done: false }; writeProgress(prog); opened = false; shownStep = -1; resultSeen = false; if (director) director.reset(); start(true); setPhase('idle'); loop(); },
-    state() { return { phase, step: prog.step, done: prog.done, key: STEPS[prog.step] && STEPS[prog.step].key, hint: !!hintRect, voice: voiceSet, speaking: !!voiceNow }; },
+    state() { return { phase, step: prog.step, done: prog.done, key: STEPS[prog.step] && STEPS[prog.step].key, hint: !!hintRect, voice: voiceSet, speaking: !!voiceNow, holding: holdOn }; },
+    // Đang dẫn người chơi mới (để các mẹo 💡 khác chờ, khỏi chồng lên sách).
+    active() { return started && !prog.done; },
     skip() { onSkip(); }
   });
 
