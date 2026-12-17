@@ -135,7 +135,8 @@
           },
           "stageVariant": {
             "kind": "satellites",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; đất nứt lan ra, hàm đá trồi lên dưới từng địch theo vòng lan"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; đất nứt lan ra, hàm đá trồi lên dưới từng địch theo vòng lan",
+            "color": "#b0743a"
           }
         },
         "cinematic": {
@@ -220,9 +221,9 @@
             "full": 2600,
             "to": 3700,
             "out": 450,
-            "ground": 0.38,
-            "tint": 0.24,
-            "edge": 0.4,
+            "ground": 0.28,
+            "tint": 0.18,
+            "edge": 0.32,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu đất"
           },
           "strike": {

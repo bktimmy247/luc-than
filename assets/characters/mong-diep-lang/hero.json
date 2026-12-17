@@ -129,7 +129,8 @@
           },
           "stageVariant": {
             "kind": "drift",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba bong bóng mộng trôi bập bềnh qua ba làn"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba bong bóng mộng trôi bập bềnh qua ba làn",
+            "color": "#3fc0c0"
           }
         },
         "cinematic": {
@@ -208,9 +209,9 @@
             "full": 1500,
             "to": 3000,
             "out": 450,
-            "ground": 0.32,
-            "tint": 0.22,
-            "edge": 0.4,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.32,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu mộng ngọc"
           },
           "linger": {

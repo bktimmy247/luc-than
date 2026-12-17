@@ -134,7 +134,8 @@
             "size": [
               0.75,
               1.1
-            ]
+            ],
+            "color": "#2fbf8f"
           }
         },
         "cinematic": {
@@ -219,9 +220,9 @@
             "full": 3150,
             "to": 3900,
             "out": 400,
-            "ground": 0.35,
-            "tint": 0.25,
-            "edge": 0.4,
+            "ground": 0.24,
+            "tint": 0.16,
+            "edge": 0.3,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu ngọc bích của ấn"
           },
           "linger": {

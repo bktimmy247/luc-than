@@ -129,7 +129,12 @@
           "stageVariant": {
             "kind": "lanes",
             "n": 2,
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai cuộn tranh núi trải qua hàng trước và hàng sau"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai cuộn tranh núi trải qua hàng trước và hàng sau",
+            "size": [
+              0.45,
+              0.55
+            ],
+            "color": "#c89a3a"
           }
         },
         "cinematic": {
@@ -221,9 +226,9 @@
             "full": 2150,
             "to": 3300,
             "out": 500,
-            "ground": 0.35,
-            "tint": 0.22,
-            "edge": 0.35,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.3,
             "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu vàng mực của tranh"
           },
           "linger": {
@@ -254,22 +259,22 @@
               "impact": 8,
               "layer": "under",
               "pieces": "one",
-              "size": 3.6,
-              "y": -0.55,
+              "size": 4,
+              "y": 1.4,
               "entry": "unroll",
               "entryMs": 520,
               "until": 3450,
               "fade": 520,
-              "alpha": 0.62,
+              "alpha": 0.5,
               "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bức tranh sơn thủy mở ra thành tấm nền to sau lưng địch"
             },
             {
               "clip": "vfx-ultimate",
               "frames": [
-                16,
+                19,
                 22
               ],
-              "impact": 17,
+              "impact": 19,
               "size": [
                 0.95,
                 1.15

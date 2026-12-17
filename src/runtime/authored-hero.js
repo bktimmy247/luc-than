@@ -766,11 +766,13 @@ function authoredStagePlan(spec,actor,victims,clip){
 //         volley    : salvo | pillars | rain | gaze
 //         chain     : hop | fork | web | strings
 //         pull      : implode | orbit | ring | mirror
-//   optional tuning (all have per-kind defaults): n, fill, size, step, delay, lift, fallMs, riseMs, weave, alternate
+//   optional tuning (all have per-kind defaults): n, fill, size, step, delay, lift, fallMs, riseMs, weave, alternate,
+//   color (rings and floor glow of the pieces)
 // Pure planner (tests call it); spawns and hits are on the action clock.
 var AUTHORED_STAGE_GAP=30,AUTHORED_STAGE_MAX_PIECES=12;
 function authoredStageVariant(plan,spec,actor,vs,clip){
  const sv=spec.area.stageVariant;if(!plan||!sv||!sv.kind)return plan;
+ if(sv.color)plan.color=sv.color; // owner 17/12/2026: rings and glows in the element colour, never near-white
  const hit0=plan.hit0,h=plan.h,f=plan.dir,O=plan.origin,rel=Number(spec.release)||0,kind=String(sv.kind);
  const room=Math.max(0,(Number(spec.vfxEnd)||hit0+900)-hit0-320);
  const fm=Number(clip?.frameMs)||60,lead=hit0-plan.clipStart;
@@ -1412,8 +1414,8 @@ function authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,mirror,opts,c){
 var AUTHORED_VFX_HOLD={
  'van-tuong-son-nhan|vfx-ultimate':{18:17},
  'hau-tho-dia-mau|vfx-ultimate':{9:8,10:8,11:8,12:15,13:15,14:15},
- 'mong-diep-lang|vfx-ultimate':{20:19},
- 'thach-dien-phat-tu|vfx-ultimate':{7:6,8:6,14:13,15:13,16:13}
+ 'mong-diep-lang|vfx-ultimate':{20:19,21:22},
+ 'thach-dien-phat-tu|vfx-ultimate':{6:5,7:5,8:5,9:11,10:11,14:13,15:13,16:13}
 };
 function authoredHoldFrame(def,key,frame){const t=def&&AUTHORED_VFX_HOLD[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){

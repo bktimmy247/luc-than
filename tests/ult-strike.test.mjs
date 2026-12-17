@@ -53,8 +53,8 @@ test('the change is additive: everything main had is unchanged except the stage 
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
     if (w.area.stageVariant) {
-      // only the piece sizes of the existing variant are tuned (the new copies take the stage)
-      for (const k of ['size', 'mainSize']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }
+      // only the piece sizes and ring colour of the existing variant are tuned (the new copies take the stage)
+      for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }
       assert.equal(u.area.stageVariant.kind, w.area.stageVariant.kind, slug + ': same variant kind');
     }
     assert.deepEqual(now, was, slug);
