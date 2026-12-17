@@ -90,7 +90,7 @@
           <div class="hsv-face hsv-back"></div>
           <div class="hsv-face hsv-front"><div class="hsv-art">${art}</div><div class="hsv-frame"></div>
             <div class="hsv-name" style="font-size:${Math.max(5.6, Math.min(10, 80 / Math.max(1, [...name].length))).toFixed(1)}cqw">${esc(name)}</div></div>
-          <b class="hsv-rk">${LABEL[c.k]}</b></button>`;
+          <b class="hsv-rk">${c.p.shard ? 'MẢNH' : LABEL[c.k]}</b></button>`;
       const card = el.querySelector('.hsv-card');
       card.addEventListener('click', () => {
         if (!el.classList.contains('lit')) return;

@@ -5512,10 +5512,10 @@ function activeRosterIds(){ return OFFICIAL_ROSTER_12_IDS.filter(id=>!isRetiredH
 function sortedOwnedIds(){ return Object.keys(P.heroes).filter(id=>!isRetiredHero(id)&&P.heroes[id].owned&&DATA.heroes[id]).sort((x,y)=>(RAR_ORDER[DATA.heroes[x].rarity]-RAR_ORDER[DATA.heroes[y].rarity])||String(DATA.heroes[x].name).localeCompare(String(DATA.heroes[y].name))); }
 function sortedHeroIds(){ return activeRosterIds().sort((x,y)=>(RAR_ORDER[DATA.heroes[x].rarity]-RAR_ORDER[DATA.heroes[y].rarity])||x.localeCompare(y)); }
 function rarCol(t){ return {ssr:'#f2c14e',ss:'#c084fc',s:'#60a5fa',a:'#4ade80',b:'#9aa3b8'}[t]||'#9aa3b8'; }
-const GACHA={cost1:80,cost10:720,rates:[['ssr',3],['ss',12],['s',85]],pityAt:60,dupShards:{ssr:15,ss:10,s:6,a:4,b:3}};
+const GACHA={cost1:80,cost10:720,rates:[['ssr',3],['ssr_shard',97]],pityAt:60,shardQty:5,dupShards:{ssr:15,ss:10,s:6,a:4,b:3}};
 function rollTier(){ P.pity=(P.pity||0)+1; if(P.pity>=GACHA.pityAt){ P.pity=0; return 'ssr'; }
   const r=window.__HV_META_RNG_V1.random('summon.tier')*100; let acc=0; for(const [t,pr] of GACHA.rates){ acc+=pr; if(r<acc){ if(t==='ssr')P.pity=0; return t; } } return 'b'; }
-function poolOf(t){ return activeRosterIds().filter(id=>DATA.heroes[id].rarity===t); }
+function poolOf(t){ const want=t==='ssr_shard'?'ssr':t; return activeRosterIds().filter(id=>DATA.heroes[id].rarity===want); }
 function freePullAvailable(){ return P.freePullDay!==today(); }
 function msToMidnight(){ const d=new Date(); d.setHours(24,0,0,0); const m=Math.max(0,d-Date.now()); return Math.floor(m/3600000)+'g'+String(Math.floor(m%3600000/60000)).padStart(2,'0')+'p'; }
 function doSummon(n,free){ const cost=free?0:(n===10?GACHA.cost10:GACHA.cost1);
@@ -5524,8 +5524,8 @@ function doSummon(n,free){ const cost=free?0:(n===10?GACHA.cost10:GACHA.cost1);
   if(!free) P.gems-=cost;
   econ().spark+=n;
   const tiers=[]; for(let i=0;i<n;i++) tiers.push(rollTier());
-  if(n===10 && !tiers.some(t=>t==='s'||t==='ss'||t==='ssr')) tiers[n-1]='s';
   const res=tiers.map(t=>{ const pool=poolOf(t); const id=pool[(window.__HV_META_RNG_V1.random('summon.pick')*pool.length)|0];
+    if(t==='ssr_shard'){ P.shards[id]=(P.shards[id]||0)+GACHA.shardQty; return {id,t,dup:false,shard:true,sh:GACHA.shardQty}; }
     const hs=P.heroes[id]; let dup=false, sh=0;
     if(hs.owned){ dup=true; sh=GACHA.dupShards[t]; P.shards[id]=(P.shards[id]||0)+sh; econ().dreamEssence+=ECON.essenceByRarity[t]||2; } else hs.owned=true;
     return {id,t,dup,sh}; });
@@ -5535,8 +5535,8 @@ function doSummon(n,free){ const cost=free?0:(n===10?GACHA.cost10:GACHA.cost1);
 function renderSummon(){ const b=document.getElementById('summonBody');
   const pityLeft=Math.max(0,GACHA.pityAt-(P.pity||0)); const pityPct=Math.max(0,Math.min(100,((GACHA.pityAt-pityLeft)/GACHA.pityAt)*100));
   b.innerHTML=`<div class="econ-stage">
-   <div class="econ-hero"><img class="econ-hero-icon" src="assets/meta/economy/icon-summon.png" alt=""><div><div class="econ-eyebrow">Giang Hồ · Linh hồn hội tụ</div><div class="econ-title">Vòng Chiêu Mộ</div><div class="econ-copy">Mỗi lượt gọi tăng Hồi Ức, tướng trùng chuyển thành mảnh hồn và Nội Đan. ×10 luôn có ít nhất một tướng S trở lên; bảo hiểm SSR giữ nguyên theo tài khoản.</div><div class="econ-chips"><span class="econ-chip">SSR 3%</span><span class="econ-chip">Pity 60</span><span class="econ-chip">🕯 ${econ().spark}/${ECON.sparkSelect}</span><span class="econ-chip">💎 ${P.gems}</span></div></div></div>
-   <div class="econ-grid"><div class="econ-panel"><h3>✦ Bảo hiểm triệu hồi</h3><div class="econ-muted">Còn <b style="color:#f2c14e" id="sumPity">${pityLeft}</b> lượt nữa chắc chắn SSR.</div><div class="econ-progress"><i style="width:${pityPct}%"></i></div><div class="econ-muted">SSR 3% · SS 12% · S 85%</div></div>
+   <div class="econ-hero"><img class="econ-hero-icon" src="assets/meta/economy/icon-summon.png" alt=""><div><div class="econ-eyebrow">Giang Hồ · Linh hồn hội tụ</div><div class="econ-title">Vòng Chiêu Mộ</div><div class="econ-copy">Mỗi lượt gọi tăng Hồi Ức, tướng trùng chuyển thành mảnh hồn và Nội Đan. Không trúng SSR thì nhận 5 mảnh của một tướng SSR; bảo hiểm SSR giữ nguyên theo tài khoản.</div><div class="econ-chips"><span class="econ-chip">SSR 3%</span><span class="econ-chip">Pity 60</span><span class="econ-chip">🕯 ${econ().spark}/${ECON.sparkSelect}</span><span class="econ-chip">💎 ${P.gems}</span></div></div></div>
+   <div class="econ-grid"><div class="econ-panel"><h3>✦ Bảo hiểm triệu hồi</h3><div class="econ-muted">Còn <b style="color:#f2c14e" id="sumPity">${pityLeft}</b> lượt nữa chắc chắn SSR.</div><div class="econ-progress"><i style="width:${pityPct}%"></i></div><div class="econ-muted">SSR 3% · Mảnh SSR 97%</div></div>
    <div class="econ-panel"><h3>🎁 Lượt hằng ngày</h3><div class="econ-muted freebar" id="freeBar">${freePullAvailable()?`Lượt miễn phí hôm nay đang sẵn sàng.`:`Quay lại sau <b>${msToMidnight()}</b>.`}</div><div class="econ-actions">${freePullAvailable()?`<button class="btn gold sm" id="sumFree">Chiêu mộ miễn phí</button>`:''}<button class="btn sm" id="sum1">Gọi ×1 · 💎${GACHA.cost1}</button><button class="btn gold sm" id="sum10">Gọi ×10 · 💎${GACHA.cost10}</button></div></div>
    <div class="econ-panel full"><h3>🕯 Hồi Ức Tuyển Chọn · ${ECON.sparkSelect} điểm</h3><div class="econ-muted">Không reset theo banner. Đủ mốc thì tự chọn 1 SSR; nếu đã sở hữu sẽ đổi thành 30 mảnh + 8 Nội Đan.</div><div class="econ-actions">${sortedHeroIds().filter(id=>DATA.heroes[id].rarity==='ssr').map(id=>`<button class="btn ghost sm sparkpick" data-h="${id}" ${econ().spark<ECON.sparkSelect?'disabled':''}>${DATA.heroes[id].name}</button>`).join('')}</div></div></div>
    <div class="sumgrid" id="sumGrid"></div></div>`;
@@ -5548,7 +5548,7 @@ function doSummonUI(n,free){ const res=doSummon(n,free); if(!res) return; refres
   const grid=document.getElementById('sumGrid'); grid.innerHTML='';
   res.forEach((r,i)=>{ const hh=DATA.heroes[r.id]; const d=document.createElement('div');
     d.className='scard t-'+r.t; d.style.animationDelay=(i*90)+'ms';
-    d.innerHTML=`<div class="stier">${r.t.toUpperCase()}</div><div class="sname">${hh.name}</div><div class="ssub">${r.dup?('trùng · +'+r.sh+' mảnh hồn'):'✨ MỚI GIA NHẬP'}</div>`;
+    d.innerHTML=`<div class="stier">${r.shard?'MẢNH':r.t.toUpperCase()}</div><div class="sname">${hh.name}</div><div class="ssub">${r.shard?('+'+r.sh+' mảnh hồn'):r.dup?('trùng · +'+r.sh+' mảnh hồn'):'✨ MỚI GIA NHẬP'}</div>`;
     grid.appendChild(d); });
   const pe=document.getElementById('sumPity'); if(pe) pe.textContent=Math.max(0,GACHA.pityAt-(P.pity||0));
   const ge=document.getElementById('sumGems'); if(ge) ge.textContent=P.gems;
