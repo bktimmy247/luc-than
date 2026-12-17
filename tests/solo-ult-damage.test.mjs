@@ -1,5 +1,6 @@
 // Owner 17/12/2026: "nếu tướng mà ulti đơn thì damage sẽ phải tương đương với ulti toàn đội của tướng khác".
 // A single-target ultimate deals 200% ATK per living enemy (what a 200% team ultimate deals in total), never below its old value.
+// Owner then picked "Trần 600%": capped at 600% so it never one-shots a full-HP hero.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
@@ -14,17 +15,17 @@ function dealt(key,action,foes){
 }
 const unit=dealt('can_hon_phan_quan','basic',1).total/1.1;
 for(const [key,base] of Object.entries(SOLO)){
-  test(`${key}: single-target ult = 200% x living enemies, floor ${base*100}%`,()=>{
-    for(const foes of [1,2,3,6]){
+  test(`${key}: single-target ult = 200% x living enemies, cap 600%, floor ${base*100}%`,()=>{
+    for(const foes of [1,2,3,4,6]){
       const r=dealt(key,'ultimate',foes);
       assert.equal(r.targets,1,'still hits one enemy');
-      const want=Math.max(base,2*foes);
+      const want=Math.max(base,Math.min(6,2*foes));
       assert.ok(Math.abs(r.total/unit-want)<0.05,`${foes} foes: ${(r.total/unit).toFixed(2)} vs ${want}`);
     }
   });
 }
-test('a full-board single-target ult matches a 200% team ult in total damage',()=>{
-  const team=dealt('mong_diep_lang','ultimate',6),solo=dealt('can_hon_phan_quan','ultimate',6);
-  assert.equal(team.targets,6);
-  assert.ok(Math.abs(solo.total/team.total-1)<0.01,`${solo.total} vs ${team.total}`);
+test('single-target ult matches a 200% team ult in total up to 3 enemies, then stops at 600%',()=>{
+  for(const foes of [2,3]){const team=dealt('mong_diep_lang','ultimate',foes),solo=dealt('can_hon_phan_quan','ultimate',foes);assert.ok(Math.abs(solo.total/team.total-1)<0.01,`${foes}: ${solo.total} vs ${team.total}`);}
+  const solo6=dealt('can_hon_phan_quan','ultimate',6);
+  assert.ok(Math.abs(solo6.total/unit-6)<0.05,`6 foes: ${(solo6.total/unit).toFixed(2)}`);
 });
