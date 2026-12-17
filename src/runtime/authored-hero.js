@@ -68,7 +68,7 @@ function authoredSprite(ctx,def,key,frame,x,y,scale,mirror,opts={}){
   if(bmp){const w=c.cellW*scale,h=c.cellH*scale,dx=mirror?x-(c.cellW-c.pivot)*scale:x-c.pivot*scale,dy=y-c.foot*scale;ctx.drawImage(bmp,dx,dy,w,h);return true;}
  }
  ctx.save();ctx.translate(x,y);if(opts.rotate)ctx.rotate(opts.rotate);ctx.scale(mirror?-scale:scale,scale);
- if(c.blend)ctx.globalCompositeOperation=c.blend;if(opts.alpha!=null)ctx.globalAlpha*=opts.alpha;
+ if(opts.blend)ctx.globalCompositeOperation=opts.blend;else if(c.blend)ctx.globalCompositeOperation=c.blend;if(opts.alpha!=null)ctx.globalAlpha*=opts.alpha;
  if(Number.isFinite(opts.clipRight)){ctx.beginPath();ctx.rect(-c.pivot,-c.foot,Math.max(0,Math.min(c.cellW,opts.clipRight)),c.cellH);ctx.clip();}
  ctx.drawImage(image,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);
  ctx.restore();return true;
@@ -1370,10 +1370,47 @@ function drawAuthoredBiteLayer(ctx,time){
  try{for(const t of bitten)if(t.hp>0&&typeof drawUnitHud==='function')drawUnitHud(ctx,t,time,1);}finally{authoredBiteHudPass=false;}
  if(typeof window!=='undefined')window.__HV_BITE_LAYER={time,targets:bitten.map(t=>t.id),redraws:(window.__HV_BITE_LAYER?.redraws||0)+bitten.length};
 }
+// Mirror fill for a painted clip whose effect runs into its OWN cell border (owner 16/12/2026, Tu La ultimate:
+// "cái bánh xe to nó xuất hiện ở mép frame em mirro nửa còn lại ... ko bị dính mép frame như thế nữa").
+// The owner's vfx-ultimate clip paints a big wheel that reaches the left border of its cell in frames 0..3 and is
+// cut there by a straight line in the middle of the field. The atlas stays byte-identical: at draw time the missing
+// part of the wheel is filled with the mirror image of the visible part, reflected about the wheel's own vertical
+// axis. Per frame: [disc centre x, disc centre y, radius] in cell pixels, measured on the atlas (frames 4+ hold a
+// whole disc and are not listed). Opt-in by hero slug + clip key, so every other hero/clip takes no new path.
+var AUTHORED_VFX_MIRROR={'nghiep-hoa-tu-la|vfx-ultimate':[[-1,106,66],[20,105,66],[42,104,66],[65,106,67]]};
+// Geometry of the fill in VISUAL cell pixels: vertical axis of the disc, the band left of the cut border to fill
+// (lo..hi, outside the cell on the clipped side) and the rows of the disc (y0..y1). null = nothing to fill.
+function authoredVfxMirrorGeo(def,key,frame,mirror){
+ const t=def&&AUTHORED_VFX_MIRROR[def.slug+'|'+key];if(!t)return null;
+ const g=t[frame];if(!g)return null;
+ const c=def.clips[key];if(!c)return null;
+ const rad=Math.max(1,g[2]),axis=mirror?c.cellW-g[0]:g[0];
+ const lo=mirror?c.cellW:Math.min(0,axis-rad),hi=mirror?Math.max(c.cellW,axis+rad):0;
+ if(!(hi>lo+.5))return null;
+ return {axis,rad,y0:g[1]-rad,y1:g[1]+rad,lo,hi};
+}
+function authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,mirror,opts,c){
+ const gp=authoredVfxMirrorGeo(def,key,frame,mirror);if(!gp)return false;
+ const pageIndex=Math.floor(frame/c.pageFrames),page=c.pages[pageIndex],local=frame-pageIndex*c.pageFrames;
+ const image=authoredPage(def,key,pageIndex,page,c);if(!authoredReady(image))return false;
+ const bmp=authoredCellCached(image,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,!!mirror);
+ if(!bmp)return false;
+ const s=heightPx/c.cellH,dx=mirror?x-(c.cellW-c.pivot)*s:x-c.pivot*s,dy=y-c.foot*s;
+ ctx.save();
+ ctx.beginPath();ctx.rect(dx+gp.lo*s,dy+gp.y0*s,(gp.hi-gp.lo)*s,(gp.y1-gp.y0)*s);ctx.clip();
+ // clip to the disc itself so the fill has a round edge (no straight seam across the field)
+ ctx.beginPath();ctx.arc(dx+gp.axis*s,dy+(gp.y0+gp.y1)*.5*s,Math.max(1,gp.rad*s),0,Math.PI*2);ctx.clip();
+ if(opts.blend)ctx.globalCompositeOperation=opts.blend;else if(c.blend)ctx.globalCompositeOperation=c.blend;
+ if(opts.alpha!=null)ctx.globalAlpha*=opts.alpha;
+ ctx.translate(dx+gp.axis*s,dy);ctx.scale(-1,1);
+ ctx.drawImage(bmp,-gp.axis*s,0,c.cellW*s,c.cellH*s);
+ ctx.restore();return true;
+}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
  const c=def.clips[key];if(!c)return;
  const frame=c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60)));
  authoredSprite(ctx,def,key,frame,x,y,heightPx/c.cellH,!!opts.mirror,opts);
+ if(def&&AUTHORED_VFX_MIRROR[def.slug+'|'+key])authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,!!opts.mirror,opts,c);
 }
 // ---- ultimate cinematic (opt-in: hero.json battle.actions.<kind>.cinematic) ----------------------------------
 // Owner 2026-12-01 (Hoả Tinh Lân): the ulti dims the screen with the backdrop colour of the source clip and the
@@ -1407,6 +1444,7 @@ function drawAuthoredCinematic(ctx,time){
   }
   if(cin.feel&&typeof drawAuthoredFeelUnder==='function')drawAuthoredFeelUnder(ctx,info,cin.feel,age,time);
  }
+ if(typeof drawAuthoredWheelsUnder==='function')drawAuthoredWheelsUnder(ctx,time);
 }
 // ---- ultimate backdrop (opt-in: hero.json battle.actions.ultimate.cinematic.backdrop) ----------------------------
 // Owner 14/12/2026 ("ulti nào nên có background để hoành tráng hơn", "Làm cả 6 đi", then "học Kim Ô ... làm cho thật"):
@@ -2590,6 +2628,7 @@ function drawAuthoredHeroVfx(ctx,time){
  }
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)
  if(typeof drawAuthoredSpectacles==='function')drawAuthoredSpectacles(ctx,time);
+ if(typeof drawAuthoredWheels==='function')drawAuthoredWheels(ctx,time);
  if(typeof authoredFeel!=='undefined'&&(authoredFeel.debris.length||authoredFeel.dust.length))drawAuthoredFeelFront(ctx,time);
 }
 // QA probe (read-only): which authored action is in flight and at which step.
@@ -2622,7 +2661,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip)].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire]:[])].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -2687,7 +2726,9 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(!await tweenUnit(actor,home.x,home.y,120,battleId))return;
     if(!current())return;
    }
-   const anchor=authoredMeleeAnchor(actor,lungeTarget,lungeSpec);
+   // Owner 16/12/2026 (Tu La ultimate, lunge.mode:"step"): he does NOT close in on the enemy - one short step
+   // to just in front of our own front row, then the cast plays from there (see authoredStepAnchor).
+   const anchor=lungeSpec?.mode==='step'?authoredStepAnchor(actor,lungeSpec):authoredMeleeAnchor(actor,lungeTarget,lungeSpec);
    lungeOrigin={x:actor.x,y:actor.y};homeSlot=lungeOrigin;abortHome=lungeSpec?.returnEarly?homeSlot:null;
    if(pounceSpec){
     abortHome=homeSlot;
@@ -3460,3 +3501,181 @@ function drawAuthoredVolleyBounce(ctx,def,v,s,age,hx,hyy,base,bh,key,trails,f){
  const q=at(age);authoredVolleyJav(ctx,def,key,q.x,q.y,q.dx,q.dy,base,1,false);
 }
 if(typeof window!=='undefined')window.__HV_VOLLEY=()=>[...(typeof authoredActions!=='undefined'&&authoredActions?authoredActions:[])].filter(i=>i.volley).map(i=>({actor:i.actor.id,targets:i.volley.targets,hits:i.volley.hits.map(h=>({id:h.id,hit:h.hit,at:h.at})),shots:i.volley.shots.length,error:window.__HV_VOLLEY_ERROR||null}));
+// ---- hero.json battle.actions.<kind>.wheels (Nghiep Hoa Tu La ultimate, owner 16/12/2026 revision 2) ----------
+// Owner revision 2 (16/12/2026): "tula ko can ap sat nhu the ma chi can dung len hang truoc quan ta 1 chut xiu"
+// and each wheel that has rolled over the enemy line "tan luon" (vanishes there, no arc back). Built from the
+// hero's OWN wheel art (the previous karmicFire tinted draft was rejected as "cha co gi dac biet"):
+//   vfx-wheel       the painted 10-thorn dharma wheel disc cut from cell 3 of vfx-ultimate (the target reticle and
+//                   the flame tail of that cell stay out), rotated by the runtime - the wheel is never drawn by code.
+//   vfx-wheel-fire  the painted burning floor strip cut from cell 10 of vfx-ultimate = the rolling track.
+// Step stance: lunge.mode:"step" = Tu La takes one short step to just in front of our own front row (never dashes
+//    into the enemies); the generic lunge anchor is reported with that change.
+// B: `count` (6) wheels materialise one by one at Tu La and orbit him on a flat ellipse (depth-sorted: the far half
+//    is painted UNDER the units by drawAuthoredWheelsUnder, the near half over them). There are EXACTLY `count`
+//    wheels: each launched wheel is REMOVED from the orbit (orbit count 6 -> 5 -> ... -> 0), nothing respawns.
+// A: then ONE BY ONE (every `every` ms, `peak`-th wheel crossing the primary target exactly on hits[0]) each wheel
+//    leaves the orbit, drops onto the floor (squash on landing), rolls across the enemy line (rotation tied to the
+//    distance travelled, a skip mid-way, the last wheel is bigger and skips twice), leaves the painted fire track
+//    below, flares at every victim it passes, and at the far end of the enemy line dissolves on the spot ("tan
+//    luon"): no return arc, no reabsorption at Tu La.
+// Pure picture: hits[0] (2880), damage, area, sfx and every owner-tuned block stay byte-identical; the wheels only
+// READ the action clock. Cost: <= 8 painted sprites + 2 smear ghosts each; no ctx.filter, no shadowBlur.
+// REDUCED_MOTION drops the smear ghosts and the additive glows. Opt-in: heroes without `wheels` never reach this.
+var AUTHORED_WHEELS={count:6,size:.62,big:1.22,hop:.15,far:.62,every:110,ms:380,launchMs:90,peak:0,
+ form:{from:1380,step:84,ms:260},orbit:{rx:1.02,ry:.3,cx:0,cy:.52},color:'#ff7a2c'};
+// Opt-in short advance (hero.json battle.actions.<kind>.lunge.mode:"step"): stop just in front of OUR OWN front
+// row, `stepBodies` of the caster's body height past it - a foot step, not a dash into the enemy line.
+function authoredStepAnchor(actor,lunge={}){
+ const h=authoredBodyHeight(actor)||120,f=authoredFacing(actor)||1;
+ let front=Number.isFinite(actor.homeAnchor?.x)?actor.homeAnchor.x:actor.x;
+ const own=(typeof units==='undefined'?[]:units).filter(u=>u&&u.team===actor.team&&u.hp>0&&Number.isFinite(u.x));
+ for(const u of own)if(f>0?u.x>front:u.x<front)front=u.x;
+ const step=Math.max(0.1,Math.min(0.6,Number(lunge.stepBodies)||0.3))*h;
+ return {x:front+f*step,y:actor.y};
+}
+function authoredWheelsSpec(spec){const w=spec&&spec.wheels;return w&&w.vfx&&Number(w.count)>0?w:null;}
+function authoredWheelsSmooth(t){t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);}
+function authoredWheelsColor(spec){const m=/^#?([0-9a-f]{6})$/i.exec(String(spec&&spec.wheels&&spec.wheels.color||AUTHORED_WHEELS.color));const n=m?parseInt(m[1],16):0xff7a2c;return [(n>>16)&255,(n>>8)&255,n&255];}
+// Pure planner (tests call it). Positions come from the caster and the enemy line at draw time (after the lunge).
+function authoredWheelsPlan(spec,actor,foes,targets){
+ const w=spec.wheels,D=AUTHORED_WHEELS,h=authoredBodyHeight(actor)||120,f=authoredFacing(actor);
+ const N=Math.max(1,Math.min(8,Math.round(Number(w.count)||D.count)));
+ const num=(k,d)=>Number.isFinite(Number(w[k]))?Number(w[k]):d;
+ const R={size:num('size',D.size),big:num('big',D.big),hop:num('hop',D.hop),far:num('far',D.far),
+  every:Math.max(0,num('every',D.every)),ms:Math.max(120,num('ms',D.ms)),
+  launchMs:Math.max(30,num('launchMs',D.launchMs)),peak:num('peak',D.peak)};
+ const form=Object.assign({},D.form,w.form||{}),orb=Object.assign({},D.orbit,w.orbit||{});
+ const hit0=Array.isArray(spec.hits)&&spec.hits.length?Number(spec.hits[0])||0:Number(spec.release)||0;
+ const live=(foes||[]).filter(t=>t&&Number.isFinite(t.x)&&Number.isFinite(t.y)&&(t.hp==null||t.hp>0));
+ const line=live.length?live:(targets||[]).filter(t=>t&&Number.isFinite(t.x));
+ const xs=line.map(t=>t.x),ys=line.map(t=>t.y);
+ const cy=ys.length?ys.reduce((a,b)=>a+b,0)/ys.length:actor.y;
+ const xEnd=(xs.length?(f>0?Math.max(...xs):Math.min(...xs)):actor.x+f*h*3)+f*h*R.far;
+ const tg=(targets||[]).find(t=>t&&Number.isFinite(t.x))||line[0]||actor;
+ const pT=Math.max(.12,Math.min(.88,(tg.x-(actor.x+f*h*.52))/((xEnd-(actor.x+f*h*.52))||1)));
+ const peak=Math.max(0,Math.min(N-1,Math.round(R.peak))),first=Math.max(Number(spec.release)||0,hit0-pT*R.ms-R.launchMs-peak*R.every);
+ const o={h,f,N,R,hit0,actor:{x:actor.x,y:actor.y},color:authoredWheelsColor(spec),
+  ocx:actor.x+(Number(orb.cx)||0)*h,ocy:actor.y-(Number(orb.cy)||0)*h,
+  orx:Math.max(.2,Number(orb.rx)||D.orbit.rx)*h,ory:Math.max(.08,Number(orb.ry)||D.orbit.ry)*h,
+  form:{from:Number(form.from)||0,step:Math.max(0,Number(form.step)||0),ms:Math.max(1,Number(form.ms)||1)},
+  cy,pT,
+  foes:line.map(t=>{let th=h;try{th=authoredBodyHeight(t)||h;}catch(_){}return {id:t.id,x:t.x,y:t.y,h:th};}),rolls:[]};
+ for(let i=0;i<N;i++){
+  const lane=((i%3)-1)*h*.14+(i%2?h*.03:-h*.03),big=i===N-1?R.big:1,rad=h*R.size*big*.5;
+  const r={i,big,rad,x0:actor.x+f*h*.52,x1:xEnd,y0:actor.y-rad-h*.02,yFar:cy+lane-rad};
+  // "tan luon": the wheel lives exactly until it reaches the far end of the enemy line (done = roll1).
+  r.launch=first+i*R.every;r.roll0=r.launch+R.launchMs;r.roll1=r.roll0+R.ms;r.done=r.roll1;
+  o.rolls.push(r);
+ }
+ return o;
+}
+// Where wheel i is at action time `age` (null = not on screen). Pure: reads only the plan.
+function authoredWheelsAt(o,i,age){
+ const R=o.R,f=o.f,h=o.h,r=o.rolls[i],fm=o.form;
+ if(age<fm.from+i*fm.step||age>=r.done)return null;
+ const u=Math.max(0,(age-fm.from)/1000);
+ const ang=i*Math.PI*2/o.N+f*(2.6*u+5.6*u*u);
+ const ox=o.ocx+Math.cos(ang)*o.orx,oy=o.ocy+Math.sin(ang)*o.ory,depth=Math.sin(ang);
+ const base=h*R.size*r.big,orbRot=ang*f*1.15;
+ if(age<r.roll0){
+  const k=authoredWheelsSmooth((age-(fm.from+i*fm.step))/fm.ms);
+  if(age<r.launch)return {phase:'orbit',x:ox,y:oy,size:base*k*(.86+.14*(1+depth)/2),rot:orbRot,alpha:k,depth:depth,squash:1};
+  const q=Math.max(0,Math.min(1,(age-r.launch)/R.launchMs)),e=q*q;
+  return {phase:'drop',x:ox+(r.x0-ox)*e,y:oy+(r.y0-oy)*e,size:base*(.92+.08*e),rot:orbRot+e*3.2*f,alpha:1,depth:0,squash:1};
+ }
+ if(age<r.roll1){
+  const p=(age-r.roll0)/R.ms,x=r.x0+(r.x1-r.x0)*p,gy=r.y0+(r.yFar-r.y0)*p;
+  const skips=[[.44,.26]];if(r.big>1)skips.push([.72,.22],[.86,.14]);
+  let hop=0,squash=1;
+  for(const [c,wd] of skips){const q=(p-c)/wd;if(q>0&&q<1)hop=Math.max(hop,Math.sin(Math.PI*q)*(c<.5?R.hop:R.hop*.62));}
+  const d0=age-r.roll0;if(d0<60)squash=Math.min(squash,1-.2*(1-d0/60));
+  for(const [c,wd] of skips){const dt=age-(r.roll0+(c+wd)*R.ms);if(dt>=0&&dt<60)squash=Math.min(squash,1-.14*(1-dt/60));}
+  // "tan luon": over the last 14% of the roll (at the far end of the enemy line) the wheel fades out on the spot
+  // and is gone at roll1 - there is no return arc and no reabsorption at Tu La.
+  const fade=p>.86?Math.max(0,1-(p-.86)/.14):1;
+  return {phase:'roll',x,y:gy-hop*h,size:base*(1-.06*(1-fade)),rot:f*(x-r.x0)/(base*.9),alpha:fade,depth:1.5,p,squash};
+ }
+ return null;
+}
+function authoredWheelsSprite(ctx,def,key,st,spin,alpha,lighter,squash){
+ const c=def.clips[key];if(!c)return;
+ ctx.save();
+ if(lighter)ctx.globalCompositeOperation='lighter';
+ if(squash&&st.squash<.999){ctx.translate(st.x,st.y);ctx.scale(1,st.squash);ctx.translate(-st.x,-st.y);}
+ authoredSprite(ctx,def,key,0,st.x,st.y,st.size/c.cellH,false,{rotate:st.rot+(spin||0),alpha:Math.max(0,Math.min(1,alpha==null?st.alpha:alpha)),blend:lighter?'lighter':''});
+ ctx.restore();
+}
+// How many wheels are STILL orbiting Tu La at age: 6 -> 5 -> ... -> 0. A launched wheel is removed from the
+// orbit for good (exactly `count` wheels total; nothing respawns).
+function authoredWheelsOrbitCount(o,age){let n=0;for(let i=0;i<o.N;i++){const st=authoredWheelsAt(o,i,age);if(st&&st.phase==='orbit')n++;}return n;}
+// Below the units: the painted burn track the rolling wheels leave on the floor (one strip per passed tile).
+function drawAuthoredWheelGround(ctx,info,o,spec,age){
+ const def=info.def,key=spec.fire,c=def.clips[key];if(!c)return;
+ const h=o.h,n=4;
+ for(const r of o.rolls){
+  if(age<r.roll0)continue;
+  const p=Math.max(0,Math.min(1,(age-r.roll0)/o.R.ms));
+  const fade=age<r.roll1?1:Math.max(0,1-(age-r.roll1)/1300);
+  if(!(fade>0))continue;
+  for(let k=0;k<n;k++){
+   const ck=(k+.5)/n,vis=Math.max(0,Math.min(1,(p-(ck-.14))/.12));
+   if(!(vis>0))continue;
+   const tx=r.x0+(r.x1-r.x0)*ck;
+   const gy=r.y0+(r.yFar-r.y0)*ck+h*.06,height=h*o.R.size*0.72*r.big*(k%2?.86:1),sc=height/c.cellH;
+   ctx.save();ctx.globalAlpha=Math.min(1,.95*fade*vis);
+   authoredSprite(ctx,def,key,0,tx,gy,sc,k%2===1,{alpha:Math.min(1,.95*fade*vis)});
+   ctx.restore();
+  }
+ }
+}
+// Under / over the units. `under=true`: orbit far half + burn track; false: orbit near half, drops, rolls, sparks.
+function drawAuthoredWheelsPart(ctx,time,under){
+ if(typeof authoredActions==='undefined'||!authoredActions)return;
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
+ const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+ for(const info of authoredActions){
+  const spec=info.spec,w=authoredWheelsSpec(spec);if(!w||!info.start||info.battleId!==state.battleId)continue;
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
+  const fmFrom=w.form&&Number.isFinite(Number(w.form.from))?Number(w.form.from):AUTHORED_WHEELS.form.from;
+  if(age<fmFrom)continue;
+  if(!info.wheels){
+   const foes=(typeof units==='undefined'?[]:units).filter(u=>u&&u.team!==info.actor.team&&u.hp>0);
+   info.wheels=authoredWheelsPlan(spec,info.actor,foes,info.targets.map(getUnit).filter(Boolean));
+  }
+  const o=info.wheels,def=info.def,col=o.color;
+  if(under){
+   drawAuthoredWheelGround(ctx,info,o,w,age);
+   for(let i=0;i<o.N;i++){const st=authoredWheelsAt(o,i,age);if(st&&st.phase==='orbit'&&st.depth<0)authoredWheelsSprite(ctx,def,w.vfx,st,0,st.alpha,false);}
+   continue;
+  }
+  // floor light and sparks: where the wheel lands and at every victim it rolls through
+  if(!reduced){
+   for(const r of o.rolls){
+    const d0=age-r.roll0;if(d0>=0&&d0<220){const k=1-d0/220;authoredStageGlow(ctx,r.x0,r.y0,r.rad*1.7,col,.5*k,.34);}
+    if(age>=r.roll0&&age<=r.roll1+80){const p=Math.max(0,Math.min(1,(age-r.roll0)/o.R.ms)),x=r.x0+(r.x1-r.x0)*p,gy=r.y0+(r.yFar-r.y0)*p;
+     authoredStageGlow(ctx,x,gy,r.rad*1.5,col,.4,.3);}
+    for(const t of o.foes){
+     const pf=(t.x-r.x0)/((r.x1-r.x0)||1);if(pf<=.03||pf>=.97)continue;
+     const d=age-(r.roll0+pf*o.R.ms);if(d<0||d>260)continue;const k=1-d/260;
+     authoredStageGlow(ctx,t.x,t.y-t.h*.5,t.h*(.45+.3*(1-k)),col,.5*k);
+     authoredStageRing(ctx,t.x,t.y,t.h*(.2+.45*(1-k)),col,.75*k,t.h*.45);
+    }
+    // "tan luon": the wheel dissolves at the far end of the enemy line (no ring back at Tu La).
+    const dA=age-r.done;if(dA>=0&&dA<180){const k=1-dA/180;authoredStageRing(ctx,r.x1,r.yFar,r.h*(.14+.26*(1-k)),col,.65*k,r.h*.42);authoredStageGlow(ctx,r.x1,r.yFar-o.h*.1,o.h*.4,col,.42*k);}
+   }
+  }
+  const sts=[];
+  for(let i=0;i<o.N;i++){const st=authoredWheelsAt(o,i,age);if(st&&!(st.phase==='orbit'&&st.depth<0))sts.push(st);}
+  sts.sort((a,b)=>(a.y-b.y)||(a.depth-b.depth));
+  for(const st of sts){
+   if(!reduced&&st.phase==='roll'){
+    const dir=o.f;
+    authoredWheelsSprite(ctx,def,w.vfx,st,-dir*.26,st.alpha*.2,true,false);
+    authoredWheelsSprite(ctx,def,w.vfx,st,-dir*.52,st.alpha*.1,true,false);
+   }
+   authoredWheelsSprite(ctx,def,w.vfx,st,0,st.alpha,false,true);
+  }
+ }
+}
+function drawAuthoredWheelsUnder(ctx,time){drawAuthoredWheelsPart(ctx,time,true);}
+function drawAuthoredWheels(ctx,time){drawAuthoredWheelsPart(ctx,time,false);}
