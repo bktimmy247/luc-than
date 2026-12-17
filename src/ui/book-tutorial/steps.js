@@ -73,7 +73,7 @@
     city: 'assets/hub/an-ba-dao/main-city-tower-cranes-v1.webp',
     map: 'assets/ui/campaign/giang-ho-do.webp',
     road: 'assets/ui/campaign/campaign-road-v2.webp',
-    sword: 'assets/ui/campaign/challenge-sword-v1.webp',
+    sword: 'assets/ui/campaign/challenge-sword-v2.webp',
     forest: 'assets/ui/campaign/forest-map-v1.webp'
   };
   g.HonVietBookSteps = Object.freeze({ STEPS, IMAGES });
