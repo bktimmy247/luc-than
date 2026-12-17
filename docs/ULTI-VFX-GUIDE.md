@@ -222,3 +222,4 @@ Chủ dự án (14/12/2026): trong cùng một kiểu dàn cảnh, các tướng
 
 - Tinh chỉnh tùy chọn: `n`, `fill`, `size: [min,max]`, `step`, `delay`, `lift`, `mainSize`, `fallMs`, `riseMs`, `weave`, `alternate`. Ghi `source` như mọi khối mới.
 - Test: `tests/ult-stage-variant.test.mjs`. Thạch Diện giữ một vụ nổ duy nhất làm mẫu.
+- 17/12/2026 (chủ dự án: "tiếp tục làm vfx ulti các nhân vật e đề xuất đi"): thêm `area.stage` + `stageVariant` cho ba tướng trước đây bị gỡ kiểu trăng khuyết, lần này chỉ dùng clip ulti vẽ tay của chính tướng: Mộ Bia Kiếm Khách `erupt` + `sprout` (rừng kiếm mộ), Xích Nhật Đao Đồng `fall` + `colossal` với `mainSize` 0.85 (mặt trời đỏ rơi xuống, không chạm mép khung), Ngư Cốt Kiếm Cơ `erupt` + `satellites` (cá voi chính lao xuống, nước bung dưới từng địch). Hoả Tinh Lân không có clip ulti riêng, Kính Hồ Yêu đã có `mirror` từ trước, nên hai tướng này giữ nguyên.

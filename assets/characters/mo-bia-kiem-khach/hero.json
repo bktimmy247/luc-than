@@ -129,7 +129,16 @@
           "vfx": "vfx-ultimate",
           "anchor": "body",
           "scale": 1.6,
-          "shake": 7
+          "shake": 7,
+          "stage": {
+            "mode": "erupt",
+            "impactFrame": 2
+          },
+          "stageVariant": {
+            "kind": "sprout",
+            "fill": 4,
+            "source": "owner 17/12/2026 (\"tiếp tục làm vfx ulti các nhân vật e đề xuất đi\"), theo owner 14/12/2026 (\"vfx phong phú hơn ... nhiều cái bao phủ sân địch\"): additive, chỉ dùng clip ulti vẽ tay của tướng; rừng kiếm mộ: quạt kiếm chính bung giữa sân rồi từng cụm kiếm mộ đâm lên lác đác khắp sân địch"
+          }
         },
         "cinematic": {
           "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 909, impact on hit 0 (1309)",
