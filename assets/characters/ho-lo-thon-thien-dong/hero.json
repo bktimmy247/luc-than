@@ -243,8 +243,8 @@
               "impact": 16,
               "layer": "under",
               "pieces": "one",
-              "size": 2.6,
-              "lift": 1.1,
+              "size": 2.2,
+              "lift": 0.45,
               "entry": "fall",
               "entryMs": 420,
               "from": 1.4,
@@ -262,12 +262,13 @@
               ],
               "impact": 12,
               "size": [
-                0.75,
-                0.9
+                0.5,
+                0.6
               ],
               "entry": "pop",
               "entryMs": 220,
               "at": 40,
+              "alpha": 0.85,
               "mirror": "alt",
               "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lốc vàng của hồ lô cuốn hút từng địch"
             }

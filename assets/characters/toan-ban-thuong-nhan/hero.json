@@ -251,7 +251,7 @@
               "layer": "under",
               "pieces": "one",
               "size": 2.2,
-              "lift": 0.9,
+              "lift": 0.35,
               "entry": "pop",
               "entryMs": 360,
               "at": -300,

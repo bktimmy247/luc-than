@@ -1420,7 +1420,7 @@ var AUTHORED_VFX_HOLD={
  'dao-ngau-tuong-quan|vfx-ultimate':{19:18,20:21},
  'ho-lo-thon-thien-dong|vfx-ultimate':{17:16},
  'nam-doc-tieu-vu|vfx-ultimate':{5:6},
- 'toa-lien-tu-nu|vfx-ultimate':{20:22,21:22},
+ 'toa-lien-tu-nu|vfx-ultimate':{16:15,20:22,21:22},
  'kinh-ho-yeu|vfx-ultimate':{20:19,21:22},
  'toan-ban-thuong-nhan|vfx-ultimate':{8:7,9:10}
 };
