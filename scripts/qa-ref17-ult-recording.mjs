@@ -66,7 +66,7 @@ for(const hero of HEROES){
     await record(page,'ult-'+hero,async()=>{
       await sleep(400);
       const before=await page.evaluate('(window.__HV_BATTLE_PHASE1_TRACE?.events()||[]).length');
-      const ok=await page.evaluate(`__HON_VIET__.qaForceAuthoredAction('qa-actor','ultimate').then(()=>true,e=>String(e))`,60000).catch(e=>String(e));
+      const ok=await page.evaluate(`__HON_VIET__.qaForceAuthoredAction('qa-actor','ultimate').then(()=>true,e=>String(e))`,true).catch(e=>String(e));
       const events=await page.evaluate(`(window.__HV_BATTLE_PHASE1_TRACE?.events()||[]).slice(${before}).filter(e=>e.actorId==='qa-actor').map(e=>e.type)`).catch(()=>[]);
       await sleep(2600); // the lingering fire/ice outlives the action
       return {forced:ok,events:[...new Set(events)]};
