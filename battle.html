@@ -8680,6 +8680,7 @@ function drawAuthoredUltOverlay(ctx,time){
 //           so it outlives it; cleared when the battle changes.
 // REDUCED_MOTION drops the whiteout, slashes and sweep motion; skipping hides all of it.
 var authoredLingers=[],authoredFlourishCells=new Map();
+if(typeof window!=='undefined')window.__HV_FLOURISH_QA={lingers:()=>authoredLingers.map(L=>({x:L.x|0,y:L.y|0,h:L.h|0,dt:(performance.now()-L.at)|0,ms:L.ms,battle:L.battleId===state.battleId})),cells:()=>[...authoredFlourishCells.keys()].map(k=>k.split('|').slice(1,3).join('#'))};
 function authoredFlourishFoe(u){return !!u&&typeof TEAM_ENEMY!=='undefined'&&u.team===TEAM_ENEMY;}
 function authoredFlourishSkip(){return typeof __hvIsSkipping==='function'&&__hvIsSkipping();}
 function authoredFlourishReduced(){return typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;}

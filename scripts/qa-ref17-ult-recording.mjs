@@ -72,7 +72,7 @@ for(const hero of HEROES){
       const ok=await page.evaluate(`__HON_VIET__.qaForceAuthoredAction('qa-actor','ultimate').then(()=>true,e=>String(e))`,true).catch(e=>String(e));
       const evs=await page.evaluate(`(window.__HV_BATTLE_PHASE1_TRACE?.events()||[]).slice(${before}).filter(e=>e.actorId==='qa-actor').map(e=>({type:e.type,targets:e.targetIds||null}))`).catch(()=>[]);
       const events=evs.map(e=>e.type),targets=(evs.find(e=>e.targets)||{}).targets||null;
-      const diag=()=>page.evaluate(`(()=>{try{return {lingers:typeof authoredLingers==='undefined'?'none':authoredLingers.map(L=>({x:L.x|0,y:L.y|0,h:L.h|0,dt:(performance.now()-L.at)|0,ms:L.ms,b:L.battleId})),cells:typeof authoredFlourishCells==='undefined'?'none':[...authoredFlourishCells.entries()].map(([k,v])=>k.split('|').slice(1,3).join('#')+':'+(v?v.w+'x'+v.h:'null')).slice(0,30),battleId:typeof state==='undefined'?null:state.battleId};}catch(e){return String(e)}})()`).catch(e=>String(e));
+      const diag=()=>page.evaluate(`(()=>{try{const q=window.__HV_FLOURISH_QA,c=window.__HV_NATIVE_ATLAS_CACHE?.inspect?.();return {lingers:q?q.lingers():'none',cells:q?q.cells():'none',vfxPages:c?c.entries.filter(e=>/vfx/.test(e.key)).map(e=>e.key.split('/').pop()+(e.loading?':loading':'')):'none',pinned:c?c.pinnedKeys.filter(k=>/vfx/.test(k)).map(k=>k.split('/').pop()):'none'};}catch(e){return String(e)}})()`).catch(e=>String(e));
       const lingerAfterCast=await diag();
       await sleep(1200);const lingerLater=await diag();
       await sleep(1400); // the lingering fire/ice outlives the action
