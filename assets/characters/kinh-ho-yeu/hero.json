@@ -130,7 +130,8 @@
           },
           "stageVariant": {
             "kind": "mirror",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai bóng phản chiếu lệch nhịp hai bên mặt hồ"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai bóng phản chiếu lệch nhịp hai bên mặt hồ",
+            "color": "#4ac8e0"
           }
         },
         "cinematic": {
@@ -202,6 +203,52 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "wash": {
+            "color": "#5ad0e8",
+            "from": 2050,
+            "full": 2500,
+            "to": 3000,
+            "out": 400,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.32,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu nước hồ băng"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              3,
+              5
+            ],
+            "band": [
+              0.45,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2600,
+            "size": 1.2,
+            "drop": 0.08,
+            "alpha": 0.8,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; sen băng nhỏ của đòn đánh thường còn nổi dưới chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              12,
+              19
+            ],
+            "impact": 17,
+            "size": [
+              0.7,
+              0.8
+            ],
+            "entry": "rise",
+            "entryMs": 260,
+            "at": 40,
+            "fill": 2,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; sen băng nở dưới chân từng địch rồi phun cột nước"
           }
         }
       }

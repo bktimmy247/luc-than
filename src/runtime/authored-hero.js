@@ -1415,7 +1415,14 @@ var AUTHORED_VFX_HOLD={
  'van-tuong-son-nhan|vfx-ultimate':{18:17},
  'hau-tho-dia-mau|vfx-ultimate':{9:8,10:8,11:8,12:15,13:15,14:15},
  'mong-diep-lang|vfx-ultimate':{20:19,21:22},
- 'thach-dien-phat-tu|vfx-ultimate':{6:5,7:5,8:5,9:11,10:11,14:13,15:13,16:13}
+ 'thach-dien-phat-tu|vfx-ultimate':{6:5,7:5,8:5,9:11,10:11,14:13,15:13,16:13},
+ // round 2 (owner 17/12/2026 "Làm cả 7", after "tiếp tục đề xuất làm tướng khác"): the star/core bursts of seven more ultis
+ 'dao-ngau-tuong-quan|vfx-ultimate':{19:18,20:21},
+ 'ho-lo-thon-thien-dong|vfx-ultimate':{17:16},
+ 'nam-doc-tieu-vu|vfx-ultimate':{5:6},
+ 'toa-lien-tu-nu|vfx-ultimate':{16:15,20:22,21:22},
+ 'kinh-ho-yeu|vfx-ultimate':{20:19,21:22},
+ 'toan-ban-thuong-nhan|vfx-ultimate':{8:7,9:10}
 };
 function authoredHoldFrame(def,key,frame){const t=def&&AUTHORED_VFX_HOLD[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
@@ -2119,7 +2126,7 @@ function authoredFlourishFrame(fr,age,fm){
 function drawAuthoredFlourishSweep(ctx,info,sw,age){
  if(authoredFlourishSkip())return;
  const from=Number(sw.from)||0,to=Math.max(from+1,Number(sw.to)||from+400);if(age<from-1||age>to+260)return;
- const def=info.def,c=def.clips[sw.clip];if(!c)return;
+ const def=info.def,c=def.clips[sw.clip];if(!c||!Array.isArray(c.pages))return; // atlas metadata not loaded yet
  const u=info.actor;if(!u)return;const dir=authoredFlourishFoe(u)?-1:1,victims=(info.targets||[]).map(getUnit).filter(Boolean);if(!victims.length)return;
  const H=Math.max(...victims.map(authoredBodyHeight)),size=H*(Number(sw.size)||1.8);
  const far=dir>0?Math.max(...victims.map(t=>t.x)):Math.min(...victims.map(t=>t.x));

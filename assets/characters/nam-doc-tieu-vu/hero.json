@@ -129,7 +129,8 @@
           },
           "stageVariant": {
             "kind": "sprout",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; vòng nấm giữa trận rồi nấm mọc lác đác khắp sân địch"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; vòng nấm giữa trận rồi nấm mọc lác đác khắp sân địch",
+            "color": "#7fc040"
           }
         },
         "cinematic": {
@@ -201,7 +202,73 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#8fd04a",
+            "from": 2150,
+            "full": 2600,
+            "to": 3600,
+            "out": 450,
+            "ground": 0.26,
+            "tint": 0.15,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu độc xanh"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              17,
+              23
+            ],
+            "band": [
+              0.35,
+              1
+            ],
+            "hit": 0,
+            "delay": 250,
+            "ms": 3200,
+            "size": 1.5,
+            "drop": 0.1,
+            "alpha": 0.85,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; sương độc và bào tử còn bay quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                6,
+                16
+              ],
+              "impact": 8,
+              "pieces": "fill",
+              "fill": 3,
+              "size": [
+                0.5,
+                0.6
+              ],
+              "entry": "rise",
+              "entryMs": 240,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; rừng nấm độc mọc kín đất trống giữa các địch"
+            },
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                1,
+                8
+              ],
+              "impact": 5,
+              "size": [
+                0.6,
+                0.7
+              ],
+              "entry": "fall",
+              "entryMs": 260,
+              "from": 2,
+              "at": -120,
+              "mirror": "alt",
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; nấm tím của đòn đánh thường nảy xuống đầu từng địch"
+            }
+          ]
         }
       }
     },

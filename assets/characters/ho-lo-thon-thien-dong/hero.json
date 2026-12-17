@@ -130,7 +130,8 @@
           },
           "stageVariant": {
             "kind": "implode",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; xoáy hút rồi co lại, nổ bung to hơn khi địch cuối bị hút vào"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; xoáy hút rồi co lại, nổ bung to hơn khi địch cuối bị hút vào",
+            "color": "#d8a83a"
           }
         },
         "cinematic": {
@@ -202,7 +203,76 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#e0b04a",
+            "from": 2700,
+            "full": 3150,
+            "to": 3800,
+            "out": 450,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu vàng hồ lô"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              21,
+              23
+            ],
+            "band": [
+              0.5,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2600,
+            "size": 1.4,
+            "drop": 0.1,
+            "alpha": 0.8,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng lốc vàng và mảnh vụn còn xoáy quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                16,
+                16
+              ],
+              "impact": 16,
+              "layer": "under",
+              "pieces": "one",
+              "size": 2.2,
+              "lift": 0.45,
+              "entry": "fall",
+              "entryMs": 420,
+              "from": 1.4,
+              "at": -500,
+              "until": 3750,
+              "fade": 400,
+              "alpha": 0.92,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hồ lô vàng khổng lồ hạ xuống treo trên đầu cả sân địch"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                4,
+                14
+              ],
+              "impact": 12,
+              "size": [
+                0.5,
+                0.6
+              ],
+              "entry": "pop",
+              "entryMs": 220,
+              "at": 40,
+              "alpha": 0.85,
+              "mirror": "alt",
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lốc vàng của hồ lô cuốn hút từng địch"
+            }
+          ]
         }
       }
     },

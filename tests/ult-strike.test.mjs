@@ -64,7 +64,7 @@ test('the change is additive: everything main had is unchanged except the stage 
 test('no near-white frame is ever drawn: held frames map to a frame of the same clip that is not held', () => {
   const g = sandbox();
   const hold = vm.runInContext('AUTHORED_VFX_HOLD', g);
-  assert.deepEqual(Object.keys(hold).sort(), ['hau-tho-dia-mau|vfx-ultimate', 'mong-diep-lang|vfx-ultimate', 'thach-dien-phat-tu|vfx-ultimate', 'van-tuong-son-nhan|vfx-ultimate']);
+  for (const k of ['hau-tho-dia-mau|vfx-ultimate', 'mong-diep-lang|vfx-ultimate', 'thach-dien-phat-tu|vfx-ultimate', 'van-tuong-son-nhan|vfx-ultimate']) assert.ok(k in hold, k); // later rounds add more (tests/ult-strike-2)
   for (const [k, t] of Object.entries(hold)) {
     const [slug, key] = k.split('|'), n = pack(slug).clips[key].frames;
     for (const [from, to] of Object.entries(t)) assert.ok(Number(from) < n && to >= 0 && to < n && !(String(to) in t), `${k} ${from}->${to}`);
