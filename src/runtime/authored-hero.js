@@ -1424,11 +1424,14 @@ function authoredCinematicLevel(c,age){
 function drawAuthoredCinematic(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions)return;
  if(typeof authoredFeel!=='undefined'&&authoredFeel.scorch.length)drawAuthoredFeelFloor(ctx,time);
+ if(authoredLingers.length)drawAuthoredFlourishLingers(ctx,time);
  for(const info of authoredActions){
   const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   const dl=authoredCinematicLevel(cin.dim,age);
   if(dl>0){ctx.save();ctx.globalAlpha=Math.min(1,dl*(Number(cin.dim.alpha)||.7));ctx.fillStyle=cin.dim.color||'#000';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);ctx.restore();}
+  if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
+  if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
   if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,true);
   // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
@@ -2024,7 +2027,7 @@ function drawAuthoredUltOverlay(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions||!authoredActions.size)return;
  const reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
  for(const info of authoredActions){
-  const cin=info.spec&&info.spec.cinematic;if(!cin||!(cin.cutin||cin.storm||cin.impact||cin.ashfire||cin.freeze)||!info.start||info.battleId!==state.battleId)continue;
+  const cin=info.spec&&info.spec.cinematic;if(!cin||!(cin.cutin||cin.storm||cin.impact||cin.ashfire||cin.freeze||cin.wash||cin.whiteout||cin.slashes)||!info.start||info.battleId!==state.battleId)continue;
   if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
   let m;try{m=ctx.getTransform();}catch(_){m={a:1,b:0,c:0,d:1,e:0,f:0};}
@@ -2035,12 +2038,150 @@ function drawAuthoredUltOverlay(ctx,time){
    if(cin.ashfire)drawAuthoredUltAshfire(ctx,info,cin.ashfire,age,W,H,m,reduced);
    if(cin.storm)drawAuthoredUltStorm(ctx,info,cin.storm,imp,age,W,H,m,reduced);
    if(cin.cutin&&cin.cutin.layer!=='behind')drawAuthoredUltCutin(ctx,info,cin.cutin,age,W,H,reduced);
+   // 17/12/2026 flourishes: element wash over everything, slash streaks, then the whiteout on top
+   if(cin.wash)drawAuthoredFlourishWashTop(ctx,cin.wash,authoredCinematicLevel(cin.wash,age),W,H);
+   if(cin.slashes&&!reduced)drawAuthoredFlourishSlashes(ctx,info,cin.slashes,age,W,H);
+   if(cin.whiteout&&!reduced)drawAuthoredFlourishWhiteout(ctx,info,cin.whiteout,age,W,H);
    // impact flash, timed on the wall clock so the slow-motion window does not stretch it into a long white-out
    if(imp&&info.ultHitAt&&!reduced){
     const d=performance.now()-info.ultHitAt,fm=Number(imp.flashMs)||320;
     if(d>=0&&d<fm){ctx.globalCompositeOperation='source-over';ctx.globalAlpha=(Number(imp.flash)||.85)*Math.pow(1-d/fm,1.6);ctx.fillStyle=imp.flashColor||'#ffffff';ctx.fillRect(0,0,W,H);}
    }
   }finally{ctx.restore();}
+ }
+}
+// ---- ulti flourishes from the 17/12/2026 reference video (owner: "Làm cả 5", on the five ideas proposed after
+// "e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé"). Five opt-in blocks under
+// hero.json battle.actions.ultimate.cinematic, each additive: no existing block (dim, zoom, slowmo, impact, area.*)
+// changes, and a hero without the block never reaches this code. Every shape on screen is the hero's OWN painted
+// clip (a frame of its vfx-basic or vfx-ultimate atlas); code only moves, tints, crops and fades it, plus flat
+// screen-wide light (the whiteout and the colour wash).
+//  sweep    {clip,frames:[a,b],from,to,size,lanes,trail,source}  beat 1: the hero's own wave/blade crosses the field
+//           from the caster to past the last enemy, one copy per enemy row, ending where the impact lands.
+//  whiteout {hit,hold,ms,alpha,color,source}  beat 2: the whole screen goes white for 2-3 frames on that hit marker
+//           (wall clock, so slow motion cannot stretch it), then lets go; the hero's own ulti is beat 3.
+//  wash     {color,from,full,to,out,ground,tint,edge,source}  the whole scene takes the hero's element colour while the
+//           ulti plays: the arena is graded before units are drawn, then a light tint and a glowing edge go over all.
+//  slashes  {clip,frame,crop:[x0,y0,x1,y1],at,count,gap,ms,angle,length,thick,tint,source}  screen-crossing slash
+//           streaks cut from the hero's own slash stroke, each wiped on along its length and faded out.
+//  linger   {clip,frames:[a,b],band:[y0,y1],hit,ms,size,alpha,source}  after the hit a band (cell height fractions) of the hero's own flame/ice
+//           frames (feathered at the cut) keeps burning at every victim's feet for a few beats, then dies down. Independent of the action,
+//           so it outlives it; cleared when the battle changes.
+// REDUCED_MOTION drops the whiteout, slashes and sweep motion; skipping hides all of it.
+var authoredLingers=[],authoredFlourishCells=new Map();
+function authoredFlourishFoe(u){return !!u&&typeof TEAM_ENEMY!=='undefined'&&u.team===TEAM_ENEMY;}
+function authoredFlourishSkip(){return typeof __hvIsSkipping==='function'&&__hvIsSkipping();}
+function authoredFlourishReduced(){return typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;}
+// One frame of a clip cut out once into its own canvas: optional crop (cell fractions), a soft feather on the cut
+// edges so a cropped flame never ends in a hard line, and an optional tint that keeps the painted alpha and shading.
+function authoredFlourishCell(def,key,frame,crop,feather,tint){
+ const c=def&&def.clips&&def.clips[key];if(!c||typeof document==='undefined'||!document.createElement)return null;
+ const k=def.slug+'|'+key+'|'+frame+'|'+(crop||[]).join(',')+'|'+(feather||0)+'|'+(tint||'');
+ const hit=authoredFlourishCells.get(k);if(hit)return hit;
+ const f=Math.max(0,Math.min(c.frames-1,Math.floor(frame))),pi=Math.floor(f/c.pageFrames),page=c.pages[pi],local=f-pi*c.pageFrames;
+ const image=authoredPage(def,key,pi,page,c);if(!authoredReady(image))return null;
+ const cr=Array.isArray(crop)?crop:[0,0,1,1],sx=Math.round(cr[0]*c.cellW),sy=Math.round(cr[1]*c.cellH),w=Math.max(1,Math.round((cr[2]-cr[0])*c.cellW)),h=Math.max(1,Math.round((cr[3]-cr[1])*c.cellH));
+ let cv;try{
+  cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');if(!g)return null;
+  g.drawImage(image,local%page.cols*c.cellW+sx,Math.floor(local/page.cols)*c.cellH+sy,w,h,0,0,w,h);
+  if(tint){g.globalCompositeOperation='source-atop';g.globalAlpha=.55;g.fillStyle=tint;g.fillRect(0,0,w,h);g.globalAlpha=1;}
+  const fe=Number(feather)||0;
+  if(fe>0){g.globalCompositeOperation='destination-in';
+   const top=cr[1]>0,bot=cr[3]<1,lef=cr[0]>0,rig=cr[2]<1;
+   if(top||bot){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,top?'rgba(0,0,0,0)':'#000');gr.addColorStop(Math.min(.49,fe),'#000');gr.addColorStop(Math.max(.51,1-fe),'#000');gr.addColorStop(1,bot?'rgba(0,0,0,0)':'#000');g.fillStyle=gr;g.fillRect(0,0,w,h);}
+   if(lef||rig){const gr=g.createLinearGradient(0,0,w,0);gr.addColorStop(0,lef?'rgba(0,0,0,0)':'#000');gr.addColorStop(Math.min(.49,fe),'#000');gr.addColorStop(Math.max(.51,1-fe),'#000');gr.addColorStop(1,rig?'rgba(0,0,0,0)':'#000');g.fillStyle=gr;g.fillRect(0,0,w,h);}
+  }
+ }catch(_){return null;}
+ if(authoredFlourishCells.size>=160)authoredFlourishCells.clear();
+ const out={cv,w,h,cell:c,crop:cr};authoredFlourishCells.set(k,out);return out;
+}
+function authoredFlourishFrame(fr,age,fm){
+ const a=Math.floor(Number(fr?.[0])||0),b=Math.max(a,Math.floor(Number(fr?.[1])||a)),n=b-a+1;if(n<=1)return a;
+ const i=Math.floor(Math.max(0,age)/(fm||60))%(2*n-2);return a+(i<n?i:2*n-2-i);
+}
+// Beat 1 (world space, with the ulti VFX): the hero's own wave or blade crosses the field.
+function drawAuthoredFlourishSweep(ctx,info,sw,age){
+ if(authoredFlourishSkip())return;
+ const from=Number(sw.from)||0,to=Math.max(from+1,Number(sw.to)||from+400);if(age<from-1||age>to+260)return;
+ const def=info.def,c=def.clips[sw.clip];if(!c)return;
+ const u=info.actor;if(!u)return;const dir=authoredFlourishFoe(u)?-1:1,victims=(info.targets||[]).map(getUnit).filter(Boolean);if(!victims.length)return;
+ const H=Math.max(...victims.map(authoredBodyHeight)),size=H*(Number(sw.size)||1.8);
+ const far=dir>0?Math.max(...victims.map(t=>t.x)):Math.min(...victims.map(t=>t.x));
+ const x0=u.x+dir*H*.35,x1=far+dir*H*1.1;
+ // one lane per enemy row (rounded y), at most `lanes`
+ const ys=[...new Set(victims.map(t=>Math.round(t.y/40)*40))].sort((a,b)=>a-b);let lanes=ys;const L=Math.max(1,Math.floor(Number(sw.lanes)||3));
+ if(lanes.length>L){const step=(lanes.length-1)/(L-1||1);lanes=Array.from({length:L},(_,i)=>lanes[Math.round(i*step)]);}
+ const trail=Math.max(0,Math.min(3,Math.floor(Number(sw.trail??2)))),reduced=authoredFlourishReduced();
+ lanes.forEach((ly,li)=>{
+  const lag=li*(Number(sw.laneLag)||55);
+  for(let k=trail;k>=0;k--){
+   const a=age-lag-k*(Number(sw.trailMs)||55),p=(a-from)/(to-from);if(p<0||p>1.25)continue;
+   const e=reduced?1:Math.min(1.25,p<1?1-Math.pow(1-p,2):p),x=x0+(x1-x0)*e;
+   const fade=Math.min(1,p/.12)*(p>1?Math.max(0,1-(p-1)/.25):1)*(k?(.42/k):1);
+   const frame=authoredFlourishFrame(sw.frames,a-from,c.frameMs);
+   authoredSprite(ctx,def,sw.clip,frame,x,ly-H*(Number(sw.lift)||.12),size/c.cellH,dir<0,{alpha:fade,blend:k?'lighter':undefined});
+  }
+ });
+}
+// Element colour over the arena (world space, before units).
+function drawAuthoredFlourishWashGround(ctx,wa,lv){
+ if(lv<=0)return;ctx.save();
+ ctx.globalCompositeOperation='color';ctx.globalAlpha=lv*(Number(wa.ground)||.45);ctx.fillStyle=wa.color||'#7fd0ff';ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);
+ ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=lv*(Number(wa.ground)||.45)*.9;ctx.fillRect(-200,-200,WORLD.width+400,WORLD.height+400);
+ ctx.restore();
+}
+// Over everything (screen space): light tint on units and VFX, glowing edges in the element colour.
+function drawAuthoredFlourishWashTop(ctx,wa,lv,W,H){
+ if(lv<=0)return;const col=wa.color||'#7fd0ff';
+ ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=lv*(Number(wa.tint)||.35);ctx.fillStyle=col;ctx.fillRect(0,0,W,H);
+ const e=wa.edge==null?.5:Number(wa.edge)||0;if(e>0){const R=Math.hypot(W,H)*.5,g=ctx.createRadialGradient(W/2,H*.52,R*.42,W/2,H*.52,R);
+  g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,col);ctx.globalCompositeOperation='lighter';ctx.globalAlpha=lv*e*.55;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+}
+function drawAuthoredFlourishWhiteout(ctx,info,wo,age,W,H){
+ const at=Number(info.spec.hits?.[Number(wo.hit)||0])||0;
+ if(age>=at&&!info.whiteoutAt)info.whiteoutAt=performance.now();
+ if(!info.whiteoutAt)return;
+ const d=performance.now()-info.whiteoutAt,hold=Number(wo.hold)||50,ms=Number(wo.ms)||150;if(d<0||d>hold+ms)return;
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=(Number(wo.alpha)||.92)*(d<hold?1:Math.pow(1-(d-hold)/ms,1.5));ctx.fillStyle=wo.color||'#ffffff';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;
+}
+// Screen-crossing slash streaks cut from the hero's own stroke (screen space).
+function drawAuthoredFlourishSlashes(ctx,info,sl,age,W,H){
+ const n=Math.max(1,Math.min(9,Math.floor(Number(sl.count)||4))),at=Number(sl.at)||0,gap=Number(sl.gap)||70,ms=Math.max(60,Number(sl.ms)||300);
+ if(age<at||age>at+(n-1)*gap+ms)return;
+ const frames=Array.isArray(sl.frames)?sl.frames:[Number(sl.frame)||0];
+ const D=Math.hypot(W,H),base=(Number(sl.angle)||-28)*Math.PI/180,len=D*(Number(sl.length)||1.1),rnd=authoredRng(((info.start|0)^0x51a5)>>>0);
+ const side=authoredFlourishFoe(info.actor)?-1:1;
+ for(let i=0;i<n;i++){
+  const local=age-at-i*gap;if(local<0||local>ms)continue;
+  const cell=authoredFlourishCell(info.def,sl.clip,frames[i%frames.length],sl.crop,sl.feather??.12,sl.tint);if(!cell)continue;
+  const r=authoredRng(9973*(i+1)+(info.start|0)),flip=i%2?-1:1,ang=base*flip+(r()-.5)*.28;
+  const cx=W*(.5+side*(.12+(r()-.35)*.34)),cy=H*(.48+(r()-.5)*.36);
+  const sc=len/cell.w,th=sc*(Number(sl.thick)||1),p=local/ms,wipe=Math.min(1,p/.32),fade=p<.32?1:Math.pow(1-(p-.32)/.68,1.3);
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(ang);if(side<0)ctx.scale(-1,1);
+  ctx.beginPath();ctx.rect(-len/2,-cell.h*th,len*wipe,cell.h*th*2);ctx.clip();
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=fade;ctx.drawImage(cell.cv,-len/2,-cell.h*th/2,len,cell.h*th);
+  ctx.globalCompositeOperation='lighter';ctx.globalAlpha=fade*(sl.glow==null?.55:Number(sl.glow)||0);ctx.drawImage(cell.cv,-len/2,-cell.h*th/2,len,cell.h*th);
+  ctx.restore();
+ }
+ ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+}
+// Lingering flame / ice at each victim's feet (world space, before units, like the scorch).
+function authoredFlourishLingerPush(info,li,age){
+ if(info.lingerPushed||age<(Number(info.spec.hits?.[Number(li.hit)||0])||0))return;info.lingerPushed=true;
+ const now=performance.now(),def=info.def,c=def.clips[li.clip];if(!c)return;
+ for(const id of info.targets||[]){const t=getUnit(id);if(!t||t.team===info.actor?.team)continue;
+  authoredLingers.push({def,li,x:t.x,y:t.y,h:authoredBodyHeight(t),at:now+(Number(li.delay)||0),ms:Number(li.ms)||3200,mirror:authoredFlourishFoe(info.actor),seed:(t.x*3+t.y*7)|0,battleId:state.battleId});}
+ if(authoredLingers.length>24)authoredLingers.splice(0,authoredLingers.length-24);
+}
+function drawAuthoredFlourishLingers(ctx,time){
+ for(let i=authoredLingers.length-1;i>=0;i--){
+  const L=authoredLingers[i],d=performance.now()-L.at;if(L.battleId!==state.battleId||d>L.ms){authoredLingers.splice(i,1);continue;}if(d<0||authoredFlourishSkip())continue;
+  const li=L.li,c=L.def.clips[li.clip];if(!c)continue;
+  const band=Array.isArray(li.band)?li.band:[.55,1],crop=[0,band[0],1,band[1]],cell=authoredFlourishCell(L.def,li.clip,authoredFlourishFrame(li.frames,d+L.seed%400,c.frameMs),crop,li.feather??.35);if(!cell)continue;
+  const out=Math.min(900,L.ms*.3),a=(Number(li.alpha)||.9)*Math.min(1,d/220)*(d>L.ms-out?Math.max(0,(L.ms-d)/out):1);
+  const w=L.h*(Number(li.size)||1.5),h=w*cell.h/cell.w,y=L.y+L.h*(Number(li.drop)||.1);
+  ctx.save();ctx.globalAlpha=a;ctx.translate(L.x,y);if(L.mirror)ctx.scale(-1,1);ctx.drawImage(cell.cv,-w/2,-h,w,h);ctx.restore();
  }
 }
 function authoredUltImpact(info,hit){
@@ -2440,6 +2581,7 @@ function drawAuthoredHeroVfx(ctx,time){
  for(const info of authoredActions){
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;if(info.battleId!==state.battleId)continue;
   const def=info.def,spec=info.spec,u=info.actor,victims=info.targets.map(getUnit).filter(Boolean);
+  if(spec.cinematic?.sweep)drawAuthoredFlourishSweep(ctx,info,spec.cinematic.sweep,age);
   if(spec.roar){const r=spec.roar,c=def.clips[r.vfx],local=age-(Number(r.at)||0);if(c&&local>=0&&local<c.frames*(c.frameMs||60)){const h=authoredBodyHeight(u);drawAuthoredVfxClip(ctx,def,r.vfx,local,u.x,u.y-h*.5,h*(r.scale||1),{mirror:u.team===TEAM_ENEMY});}}
   // Owner 2026-10-25 (Lăng Chân): 'atk cho bóng màu trắng di chuyển từ vị trí idle bay đến địch, cú đánh cuối của cái
   // bóng có vòng âm dương đập vào địch, lặp lại 1 lần nữa để có 2 lần đánh'. The hero no longer dashes: a bright copy of
@@ -2661,7 +2803,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire]:[])].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire]:[])].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');

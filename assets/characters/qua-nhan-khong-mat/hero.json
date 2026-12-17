@@ -201,6 +201,17 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "wash": {
+            "color": "#7be05a",
+            "from": 900,
+            "full": 1500,
+            "to": 3000,
+            "out": 500,
+            "ground": 0.45,
+            "tint": 0.32,
+            "edge": 0.5,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; phủ màu hệ mộc"
           }
         }
       }

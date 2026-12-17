@@ -201,6 +201,54 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "sweep": {
+            "clip": "vfx-basic",
+            "frames": [
+              2,
+              4
+            ],
+            "from": 2100,
+            "to": 2630,
+            "size": 1.7,
+            "lanes": 3,
+            "trail": 2,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; nhịp 1: quạt lông lửa đánh thường của tướng quét qua từng hàng địch"
+          },
+          "whiteout": {
+            "hit": 0,
+            "hold": 50,
+            "ms": 160,
+            "alpha": 0.9,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; nhịp 2: chớp trắng cả màn 2-3 khung, nhịp 3 là ulti sẵn có"
+          },
+          "wash": {
+            "color": "#ff6a1e",
+            "from": 1900,
+            "full": 2500,
+            "to": 3900,
+            "out": 500,
+            "ground": 0.4,
+            "tint": 0.3,
+            "edge": 0.45,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; phủ màu hệ hỏa"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              7,
+              14
+            ],
+            "band": [
+              0.5,
+              0.92
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 3400,
+            "size": 1.3,
+            "alpha": 0.9,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; phần chân cơn lốc lửa của ulti còn cháy dưới chân địch vài nhịp rồi tắt"
           }
         }
       }
