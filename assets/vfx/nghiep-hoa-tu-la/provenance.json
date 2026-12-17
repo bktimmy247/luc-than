@@ -168,16 +168,15 @@
     },
     "nghiep-hoa-tu-la-ultimate": {
       "file": "nghiep-hoa-tu-la/ultimate.wav",
-      "source": "ulti.mp4",
-      "trim": [
-        2.48,
-        1.55
-      ],
-      "sha256": "4a9a912023f2a847030e5a71a3b5f9c931d34b6ed750937368824cd4ed9d8724",
-      "durationMs": 1550,
+      "source": "earshot generated composition (projects/sfx-tools/scripts/ab_mix_earshot.py -> samples/ab-earshot.wav), 16/12/2026",
+      "composition": "whoosh/deep x2 (0..2.80, fade 2.35-2.75) + fire/camp (-4 dB, 0..2.70) + boom/heavy slam (starts 2.42, peak 2.70); end fade 2.88-3.00; -14 LUFS, peak -0.7 dBTP",
+      "alignment": "slam peak 2.70 s in the wav; ultimate cue starts at release 2480 - lead 2300 = 180 ms, so the peak lands on hits[0] = 2880 ms",
+      "sha256": "5279447705cbfcd88dc68684db14dd2c9921ccedfca8b30a78a3ecc61df380c0",
+      "bytes": 529278,
+      "durationMs": 3000,
       "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+      "channels": 2,
+      "provenance": "earshot-generated composition (blind A/B winner, owner \"1 nghe ok\"), 16/12/2026; licence MIT, no credit required"
     },
     "nghiep-hoa-tu-la-ultimate-vfx": {
       "file": "nghiep-hoa-tu-la/ultimate-vfx.wav",
