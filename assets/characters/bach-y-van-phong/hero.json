@@ -119,7 +119,8 @@
             "kind": "lanes",
             "n": 2,
             "weave": 0.18,
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai cơn lốc song song uốn lượn qua hàng trước và hàng sau"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai cơn lốc song song uốn lượn qua hàng trước và hàng sau",
+            "color": "#7fd0c8"
           }
         },
         "sfx": [
@@ -207,6 +208,64 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "sweep": {
+            "clip": "vfx-basic",
+            "frames": [
+              4,
+              13
+            ],
+            "from": 1950,
+            "to": 2450,
+            "size": 1.3,
+            "lanes": 3,
+            "trail": 1,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; dải gió lá phong của đòn đánh thường quét ngang từng hàng địch"
+          },
+          "wash": {
+            "color": "#7fd0c8",
+            "from": 1950,
+            "full": 2400,
+            "to": 3300,
+            "out": 450,
+            "ground": 0.24,
+            "tint": 0.14,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu ngọc bích"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              21,
+              22
+            ],
+            "band": [
+              0.35,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2600,
+            "size": 1.3,
+            "drop": 0.1,
+            "alpha": 0.8,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lá phong vụn còn bay quanh chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              5,
+              10
+            ],
+            "impact": 9,
+            "size": [
+              0.45,
+              0.55
+            ],
+            "entry": "rise",
+            "entryMs": 220,
+            "at": 0,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lốc ngọc bích nhỏ mọc lên dưới chân từng địch"
           }
         }
       }

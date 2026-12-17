@@ -130,7 +130,8 @@
           },
           "stageVariant": {
             "kind": "pulse",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba nhịp đập ru ngủ to dần, nhịp cuối trúng"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba nhịp đập ru ngủ to dần, nhịp cuối trúng",
+            "color": "#d070d0"
           }
         },
         "cinematic": {
@@ -202,6 +203,64 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "sweep": {
+            "clip": "vfx-basic",
+            "frames": [
+              3,
+              7
+            ],
+            "from": 2050,
+            "to": 2500,
+            "size": 1.3,
+            "lanes": 3,
+            "trail": 1,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; dòng hoa đào tím của đòn đánh thường trôi qua từng hàng địch"
+          },
+          "wash": {
+            "color": "#d070d0",
+            "from": 2050,
+            "full": 2450,
+            "to": 2950,
+            "out": 400,
+            "ground": 0.24,
+            "tint": 0.15,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím hoa đào"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              13,
+              15
+            ],
+            "band": [
+              0.35,
+              1
+            ],
+            "hit": 0,
+            "delay": 250,
+            "ms": 2800,
+            "size": 1.3,
+            "drop": 0.1,
+            "alpha": 0.85,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; cánh hoa đào của đòn đánh thường còn đọng quanh chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              1,
+              7
+            ],
+            "impact": 6,
+            "size": [
+              0.45,
+              0.55
+            ],
+            "entry": "pop",
+            "entryMs": 220,
+            "at": -60,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng hoa đào ru ngủ xoáy quanh từng địch"
           }
         }
       }

@@ -557,7 +557,7 @@ function drawAuthoredHero(ctx,u,time){
  if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
  let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,{clipRight});
  if(pnActive)ctx.restore();
- if(kn){if(kn.flash>0.01&&painted)authoredFeelFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,kn.flash);ctx.restore();}
+ if(kn){if(kn.flash>0.01&&painted)authoredFeelFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,kn.flash,kn.color);ctx.restore();}
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(time*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
@@ -1422,7 +1422,15 @@ var AUTHORED_VFX_HOLD={
  'nam-doc-tieu-vu|vfx-ultimate':{5:6},
  'toa-lien-tu-nu|vfx-ultimate':{16:15,20:22,21:22},
  'kinh-ho-yeu|vfx-ultimate':{20:19,21:22},
- 'toan-ban-thuong-nhan|vfx-ultimate':{8:7,9:10}
+ 'toan-ban-thuong-nhan|vfx-ultimate':{8:7,9:10},
+ // round 3 (owner 17/12/2026 "Làm cả 7", after "Đề xuất tiếp"): the star/core bursts of the last seven team ultis
+ 'bach-y-van-phong|vfx-ultimate':{18:17,19:20},
+ 'chi-dien-hon-su|vfx-ultimate':{20:19},
+ 'huong-hoa-vo-dau-tang|vfx-ultimate':{17:16,18:20,19:20},
+ 'kho-lau-cham-nu|vfx-ultimate':{9:11,10:11},
+ 'sa-lau-lao-quy|vfx-ultimate':{5:4,18:17,19:21,20:21},
+ 'tam-lo-hong-nu|vfx-ultimate':{10:9,12:13,15:14},
+ 'tam-ti-lao-mau|vfx-ultimate':{19:18,20:22,21:22}
 };
 function authoredHoldFrame(def,key,frame){const t=def&&AUTHORED_VFX_HOLD[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
@@ -2319,7 +2327,10 @@ function authoredFeelImpact(info,hit,onlyId){
  for(const t of victims){
   const h=authoredBodyHeight(t),dir=(t.x>=actor.x?1:-1),v=f.victim;
   if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
-   delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId});
+   delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId,
+   // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
+   // in that colour instead of white; every other hero keeps the white body flash
+   color:(info.spec.cinematic.wash&&info.spec.cinematic.wash.color)||null});
   if(f.scorch)authoredFeel.scorch.push({x:t.x,y:t.y,h,at:now,ms:Number(f.scorch.ms)||1800,alpha:Number(f.scorch.alpha)||.4,glow:f.scorch.glow||'#ffcf6a',battleId:state.battleId});
   if(authoredFeelReduced())continue;
   if(f.shock)authoredFeel.shocks.push({x:t.x,y:t.y-h*.12,h,at:now+(Number(f.shock.delay)||0),ms:Number(f.shock.ms)||520,radius:(Number(f.shock.radius)||1.6)*h,strength:Number(f.shock.strength)||.06,squash:Number(f.shock.squash)||.42,battleId:state.battleId});
@@ -2344,10 +2355,10 @@ function authoredFeelKnock(u,time){
   else{const p=Math.min(1,(q-k.knockMs)/k.recoverMs),e=authoredFeelSm(p),over=Math.sin(Math.PI*p)*.12;dx=k.knock*(1-e-over);}
  }
  const flash=d<k.flashMs?k.flash*Math.pow(1-d/k.flashMs,1.4):0;
- return {dx:dx*k.dir,dy,flash};
+ return {dx:dx*k.dir,dy,flash,color:k.color||null};
 }
-function authoredFeelFlash(ctx,def,kind,frame,x,y,scale,mirror,alpha){
- const key=def.clips[kind]?kind:'idle',g=authoredGhostSprite(def,key,Math.floor(frame),'#ffffff');if(!g)return;
+function authoredFeelFlash(ctx,def,kind,frame,x,y,scale,mirror,alpha,color){
+ const key=def.clips[kind]?kind:'idle',g=authoredGhostSprite(def,key,Math.floor(frame),color||'#ffffff');if(!g)return;
  const c=g.clip,w=c.cellW*scale,h=c.cellH*scale,dx=mirror?x-(c.cellW-c.pivot)*scale:x-c.pivot*scale,dy=y-c.foot*scale;
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha*=Math.min(1,alpha);
  if(mirror){ctx.translate(dx+w,dy);ctx.scale(-1,1);ctx.drawImage(g.canvas,0,0,w,h);}else ctx.drawImage(g.canvas,dx,dy,w,h);
