@@ -137,7 +137,8 @@
             ],
             "fallMs": 260,
             "step": 30,
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; mưa đồng tiền vàng rơi khắp sân địch"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; mưa đồng tiền vàng rơi khắp sân địch",
+            "color": "#e0b040"
           }
         },
         "cinematic": {
@@ -209,7 +210,74 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#e8b840",
+            "from": 2050,
+            "full": 2500,
+            "to": 3000,
+            "out": 400,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu vàng tiền"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              11,
+              15
+            ],
+            "band": [
+              0.3,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2800,
+            "size": 1.4,
+            "drop": 0.1,
+            "alpha": 0.85,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đồng tiền vàng của đòn đánh thường còn rơi lách cách quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                1,
+                7
+              ],
+              "impact": 7,
+              "layer": "under",
+              "pieces": "one",
+              "size": 2.2,
+              "lift": 0.9,
+              "entry": "pop",
+              "entryMs": 360,
+              "at": -300,
+              "until": 3000,
+              "fade": 300,
+              "alpha": 0.55,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bàn tính vàng khổng lồ hiện trên đầu cả sân địch"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                12,
+                18
+              ],
+              "impact": 13,
+              "size": [
+                0.8,
+                0.9
+              ],
+              "entry": "rise",
+              "entryMs": 220,
+              "at": 80,
+              "mirror": "alt",
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lốc tiền vàng cuốn từng địch"
+            }
+          ]
         }
       }
     },
