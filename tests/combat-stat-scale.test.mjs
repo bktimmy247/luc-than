@@ -95,3 +95,43 @@ test('battle.html sends statScale back with each unit result', () => {
   assert.match(html, /statScale: Core\.statScale\(unit\),/);
   assert.match(html, /function statScale\(unit\)/);
 });
+
+function battleScaleRuntime() {
+  const html = read('index.html');
+  const start = html.indexOf('  const BATTLE_TYPICAL_HIT = ');
+  const end = html.indexOf('  function normalizeCombatant(');
+  assert.ok(start > 0 && end > start, 'battle stat scale block not found');
+  return new Function('COMBAT_STAT_SCALE', `${html.slice(start, end)}; return { BATTLE_TYPICAL_HIT, battleStatScaleFor, withBattleStatScale, rescaleBattleHero };`)(10);
+}
+
+test('a weak early battle is scaled up so a typical hit reads in thousands', () => {
+  const R = battleScaleRuntime();
+  const unit = (team, atk, def, hp) => ({ team, hp: hp * 10, atk: atk * 10, def: def * 10, statScale: 10 });
+  const early = [0, 1, 2].map(() => unit('player', 60, 20, 500)).concat([0, 1, 2].map(() => unit('enemy', 45, 15, 400)));
+  const scaled = R.withBattleStatScale(early);
+  const S = scaled[0].statScale;
+  assert.ok(S > 10, `scale ${S}`);
+  assert.ok(scaled.every(u => u.statScale === S), 'one scale for every unit in a battle');
+  assert.equal(scaled[0].hp, 500 * S);
+  const hit = 60 * S * 100 / (100 + 15 * 0.82);
+  assert.ok(hit >= R.BATTLE_TYPICAL_HIT * 0.8 && hit <= R.BATTLE_TYPICAL_HIT * 1.4, `typical hit ${hit}`);
+  const strong = [0, 1].map(() => unit('player', 5000, 300, 90000)).concat([0, 1].map(() => unit('enemy', 5000, 300, 90000)));
+  assert.equal(R.battleStatScaleFor(strong), 10, 'never below ×10');
+  assert.deepEqual(R.rescaleBattleHero(unit('player', 60, 20, 500), S), scaled[0]);
+});
+
+test('a bigger battle scale never changes who wins an S+ match', () => {
+  let same = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const pick = k => ALL[(seed * 17 + k * 31) % ALL.length];
+    const teams = [[0, 1, 2, 3, 4, 5].map(pick), [6, 7, 8, 9, 10, 11].map(pick)];
+    const a = playMatch(seed, 10, teams), b = playMatch(seed, 37, teams);
+    assert.equal(b.winner, a.winner, `seed ${seed}`);
+    if (a.round === b.round && Math.max(...a.hp.map((v, i) => Math.abs(v - b.hp[i]))) < 0.02) same++;
+  }
+  assert.ok(same >= 36, `only ${same}/40 matches played out the same`);
+});
+
+test('the support hero pool uses the same battle scale as the units on the field', () => {
+  assert.match(read('index.html'), /rescaleBattleHero\(poolHeroToBattle\(id,def,index\),heroes\[0\]\?\.statScale\|\|COMBAT_STAT_SCALE\)/);
+});

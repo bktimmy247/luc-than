@@ -1,11 +1,18 @@
-// Damage numbers. A crit lands 1.7x larger than a normal hit, under a small BẠO KÍCH
-// label, and flashes white for its first frame. Crits in quick succession grow a step
-// each, and the rows already up bounce as each new hit lands. Every damage number ticks
+// Damage numbers. A crit is drawn small and wide (0.45 of its first size, 1.4 times as wide, owner 17/12/2026) over a BẠO KÍCH
+// label, and flashes white for its first frame. It slams in (small to almost twice its size in
+// 50ms, then snaps back) and jolts side to side as it settles. Crits in quick succession grow a
+// step each, and the rows already up kick down and swell as each new line lands. Every damage number ticks
 // its last digit into place, so a hit reads as "counted" rather than printed.
-// Reduced motion: no flash, no tick, no bounce, no oversized pop.
+// Reduced motion: no flash, no tick, no bounce, no jolt, no oversized pop.
 // Fonts: digits in Lilita One, label in Paytone One (both SIL OFL 1.1, Google Fonts),
 // shipped as tiny subsets in assets/fonts; Arial until they load.
-const DAMAGE_FLOATER_NORMAL_PX=18,DAMAGE_FLOATER_CRIT_PX=31,DAMAGE_FLOATER_FLASH_S=.045,DAMAGE_FLOATER_ROLL_S=.12;
+// Owner 17/12/2026: crits first cut to a third ("kích cỡ giảm đi 3 lần chứ to quá"), then made a bit
+// bigger again ("cho to lên chút"): 0.45 of their first size. Outline, star, shake and kick scale with
+// them. The label keeps 8px so it can still be read.
+const DAMAGE_FLOATER_CRIT_SIZE=.45;
+// Owner 17/12/2026: "kéo dài ngang ra": crit digits are drawn 1.4 times as wide as they are tall.
+const DAMAGE_FLOATER_CRIT_STRETCH=1.4;
+const DAMAGE_FLOATER_NORMAL_PX=18,DAMAGE_FLOATER_CRIT_PX=31*DAMAGE_FLOATER_CRIT_SIZE,DAMAGE_FLOATER_FLASH_S=.045,DAMAGE_FLOATER_ROLL_S=.12;
 function damageFloaterFonts(){
   const g=typeof globalThis!=='undefined'?globalThis:{};
   if(g.__hvDamageFonts||typeof FontFace==='undefined'||typeof document==='undefined'||!document.fonts)return;
@@ -18,16 +25,26 @@ function damageFloaterFonts(){
   }
 }
 function damageFloaterPop(age,crit,still){
+  // A crit peaks exactly at 50ms, so even a phone drawing 20 frames a second shows the peak.
   if(crit&&!still){
-    if(age<.07)return .45+(age/.07)*.95;
-    if(age<.16)return 1.4-((age-.07)/.09)*.43;
-    if(age<.30)return .97+Math.sin((age-.16)/.14*Math.PI)*.05+(age-.16)/.14*.03;
+    if(age<.05)return .35+(age/.05)*1.5;
+    if(age<.12)return 1.85-((age-.05)/.07)*.97;
+    if(age<.26)return .88+Math.sin((age-.12)/.14*Math.PI)*.1+(age-.12)/.14*.12;
     return 1;
   }
   if(age<.09)return .58+(age/.09)*.60;
   if(age<.18)return 1.18-((age-.09)/.09)*.16;
   if(age<.30)return 1.02+Math.sin((age-.18)/.12*Math.PI)*.03;
   return 1;
+}
+// A crit's jolt as it lands: a hard side-to-side shake with a little twist, dying out in 180ms.
+// Its period is 100ms, so frames 50ms apart land on opposite sides.
+const DAMAGE_FLOATER_JOLT_S=.18;
+function damageFloaterJolt(age,crit,still){
+  if(!crit||still||!(age>=0&&age<DAMAGE_FLOATER_JOLT_S))return {x:0,y:0,turn:0};
+  const fade=1-age/DAMAGE_FLOATER_JOLT_S,swing=Math.cos(age*Math.PI*20);
+  const k=DAMAGE_FLOATER_CRIT_SIZE;
+  return {x:7*k*fade*swing,y:-2.5*k*fade*Math.abs(swing),turn:.08*fade*swing};
 }
 // Last digit runs up through a few values and settles on the true one. The number's
 // length never changes, so the column does not jitter.
@@ -40,28 +57,36 @@ function damageFloaterRoll(number,age,still){
 function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   damageFloaterFonts();
   // A line held back to pop after the one before it is not drawn yet.
-  if(typeof performance!=='undefined'&&floater.createdAt>performance.now())return;
+  if(floater.held)return;
+  // In battle a number animates on its own per-frame clock (tickBattleFloaterClock), so on a slow
+  // phone its pop, digit roll and bounce are still drawn frame by frame instead of skipped.
+  const clocked=typeof floater.anim==='number';
+  if(clocked)age=floater.anim;
+  else if(typeof performance!=='undefined'&&floater.createdAt>performance.now())return;
   const still=typeof REDUCED_MOTION!=='undefined'&&Boolean(REDUCED_MOTION);
   const crit=Boolean(floater.isCrit);
-  let pop=damageFloaterPop(age,crit,still);
-  // Bounce when a newer hit lands under this row.
-  if(!still&&floater.bumpAt>=floater.createdAt){
-    const t=(floater.createdAt+age*1000-floater.bumpAt)/1000;
-    if(t>=0&&t<.14)pop*=1+(crit?.16:.08)*Math.sin(Math.PI*t/.14);
+  let pop=damageFloaterPop(age,crit,still),kick=0;
+  // Kick when a newer hit lands under this row: it swells and is knocked down a little.
+  if(!still&&(clocked?typeof floater.bumpAnim==='number':floater.bumpAt>=floater.createdAt)){
+    const t=clocked?floater.anim-floater.bumpAnim:(floater.createdAt+age*1000-floater.bumpAt)/1000;
+    if(t>=0&&t<.12){const k=Math.sin(Math.PI*t/.12);pop*=1+(crit?.3:.08)*k;kick=(crit?6*DAMAGE_FLOATER_CRIT_SIZE:2)*k;}
   }
+  const jolt=damageFloaterJolt(age,crit,still);
   const chain=crit&&!still?Math.max(1,Math.min(4,Number(floater.chain)||1)):1;
-  const fontPx=crit?Math.round(DAMAGE_FLOATER_CRIT_PX*(1+.08*(chain-1))):DAMAGE_FLOATER_NORMAL_PX;
+  const fontPx=crit?Math.round(DAMAGE_FLOATER_CRIT_PX*(1+.08*(chain-1))*10)/10:DAMAGE_FLOATER_NORMAL_PX;
   const critical=String(floater.text).match(/^(?:BẠO KÍCH|BAO KICH|CRIT)\s*([−-]?\d[\d.,]*)$/i);
   const rawNumber=critical?critical[1]:String(floater.text);
-  const number=rawNumber.replace(/^([−-]?)(\d+)$/,(_,sign,digits)=>sign+digits.padStart(3,'0'));
+  // Shown exactly as dealt, never padded with leading zeros (owner 17/12/2026: "ko được bắt đầu bằng số 0").
+  const number=rawNumber;
   const font=size=>'900 '+size+'px "HV Damage Digits","Arial","DejaVu Sans",system-ui,sans-serif';
   const labelFont=size=>'900 '+size+'px "HV Damage Label","Arial","DejaVu Sans",system-ui,sans-serif';
-  const labelPx=13,label='BẠO KÍCH';
-  context.font=font(fontPx);const numberWidth=context.measureText(number).width;
+  const labelPx=8,label='BẠO KÍCH',k=crit?DAMAGE_FLOATER_CRIT_SIZE:1;
+  const stretch=crit?DAMAGE_FLOATER_CRIT_STRETCH:1;
+  context.font=font(fontPx);const numberWidth=context.measureText(number).width*stretch;
   // Older lines of a crit chain drop the label and keep a star beside the number.
   const labelled=crit&&!floater.labelHidden;
   let labelWidth=0;
-  if(labelled){context.font=labelFont(labelPx);labelWidth=context.measureText(label).width+16;}
+  if(labelled){context.font=labelFont(labelPx);labelWidth=context.measureText(label).width+9;}
   const width=Math.max(numberWidth,labelWidth);
   let safe=visibleFloaterBounds(width*pop,10);
   // The column remains inside the visible canvas even for large damage values.
@@ -70,25 +95,27 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     safe=visibleFloaterBounds(width*pop,10);
   }
   const flash=crit&&!still&&age<DAMAGE_FLOATER_FLASH_S;
-  context.translate(safe.x,floater.y);if(floater.pushY)context.translate(0,Number(floater.pushY)||0);context.scale(pop,pop);
+  context.translate(safe.x,floater.y);if(floater.pushY)context.translate(0,Number(floater.pushY)||0);
+  if(jolt.x||jolt.y||kick)context.translate(jolt.x,kick+jolt.y);if(jolt.turn)context.rotate(jolt.turn);context.scale(pop,pop);
   context.textAlign='left';context.lineJoin='round';context.miterLimit=2;
   context.shadowColor='rgba(30,12,18,.5)';context.shadowBlur=2;
   const left=-width/2;
   if(crit){
-    // Label sits above the number's top-left: vector star, then the word.
-    const ly=labelled?-fontPx*.62:-fontPx*.34,sx=labelled?left+6:left-8;
-    context.lineWidth=2.5;context.strokeStyle='rgba(58,6,20,.95)';
+    // Label hangs under the number's bottom-left (vector star, then the word), so the older lines
+    // stacked above stay clear; an older line keeps only a star beside its number.
+    const ly=labelled?fontPx*.37+6:-fontPx*.34,sx=labelled?left+3:left-8*k,r=labelled?3.5:6*k,q=r*.27;
+    context.lineWidth=labelled?1.5:2.5*k;context.strokeStyle='rgba(58,6,20,.95)';
     context.fillStyle=flash?'#ffffff':'#ffd8a8';
-    context.beginPath();context.moveTo(sx,ly-6);context.lineTo(sx+1.6,ly-1.6);
-    context.lineTo(sx+6,ly);context.lineTo(sx+1.6,ly+1.6);context.lineTo(sx,ly+6);
-    context.lineTo(sx-1.6,ly+1.6);context.lineTo(sx-6,ly);context.lineTo(sx-1.6,ly-1.6);
+    context.beginPath();context.moveTo(sx,ly-r);context.lineTo(sx+q,ly-q);
+    context.lineTo(sx+r,ly);context.lineTo(sx+q,ly+q);context.lineTo(sx,ly+r);
+    context.lineTo(sx-q,ly+q);context.lineTo(sx-r,ly);context.lineTo(sx-q,ly-q);
     context.closePath();context.stroke();context.fill();
     if(labelled){
       context.font=labelFont(labelPx);
-      context.strokeText(label,left+14,ly);context.fillStyle=flash?'#ffffff':'#ff6f8e';context.fillText(label,left+14,ly);
+      context.lineWidth=1.5;context.strokeText(label,left+8,ly);context.fillStyle=flash?'#ffffff':'#ff6f8e';context.fillText(label,left+8,ly);
     }
   }
-  context.lineWidth=crit?4.5:3;
+  context.lineWidth=crit?4.5*k:3;
   context.strokeStyle=crit?'#ffe6c4':'rgba(45,14,7,.96)';
   let fill='#ffffff';
   if(!flash){
@@ -99,9 +126,10 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   context.font=font(fontPx);
   const roll=damageFloaterRoll(number,age,still);
   const nx=left+(crit?Math.max(0,(width-numberWidth)/2):0);
-  context.strokeText(roll.head,nx,0);context.fillText(roll.head,nx,0);
+  context.translate(nx,0);if(stretch!==1)context.scale(stretch,1);
+  context.strokeText(roll.head,0,0);context.fillText(roll.head,0,0);
   if(roll.tail){
-    const tx=nx+context.measureText(roll.head).width,ty=-roll.drop*fontPx;
+    const tx=context.measureText(roll.head).width,ty=-roll.drop*fontPx;
     context.strokeText(roll.tail,tx,ty);context.fillText(roll.tail,tx,ty);
   }
 }
