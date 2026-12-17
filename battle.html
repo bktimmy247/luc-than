@@ -8780,9 +8780,14 @@ function drawAuthoredFlourishSlashes(ctx,info,sl,age,W,H){
  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
 }
 // Lingering flame / ice at each victim's feet (world space, before units, like the scorch).
+function authoredFlourishLingerCrop(li){const band=Array.isArray(li.band)?li.band:[.55,1];return [0,band[0],1,band[1]];}
 function authoredFlourishLingerPush(info,li,age){
  if(info.lingerPushed||age<(Number(info.spec.hits?.[Number(li.hit)||0])||0))return;info.lingerPushed=true;
  const now=performance.now(),def=info.def,c=def.clips[li.clip];if(!c)return;
+ // cut every frame now, while the ulti still holds its atlas page: once the action ends the page can be released
+ // (memory budget) and a later cut would find nothing to draw from
+ const fa=Math.floor(Number(li.frames?.[0])||0),fb=Math.max(fa,Math.floor(Number(li.frames?.[1])||fa));
+ for(let f=fa;f<=fb&&f-fa<24;f++)authoredFlourishCell(def,li.clip,f,authoredFlourishLingerCrop(li),li.feather??.35);
  for(const id of info.targets||[]){const t=getUnit(id);if(!t||t.team===info.actor?.team)continue;
   authoredLingers.push({def,li,x:t.x,y:t.y,h:authoredBodyHeight(t),at:now+(Number(li.delay)||0),ms:Number(li.ms)||3200,mirror:authoredFlourishFoe(info.actor),seed:(t.x*3+t.y*7)|0,battleId:state.battleId});}
  if(authoredLingers.length>24)authoredLingers.splice(0,authoredLingers.length-24);
@@ -8791,7 +8796,7 @@ function drawAuthoredFlourishLingers(ctx,time){
  for(let i=authoredLingers.length-1;i>=0;i--){
   const L=authoredLingers[i],d=performance.now()-L.at;if(L.battleId!==state.battleId||d>L.ms){authoredLingers.splice(i,1);continue;}if(d<0||authoredFlourishSkip())continue;
   const li=L.li,c=L.def.clips[li.clip];if(!c)continue;
-  const band=Array.isArray(li.band)?li.band:[.55,1],crop=[0,band[0],1,band[1]],cell=authoredFlourishCell(L.def,li.clip,authoredFlourishFrame(li.frames,d+L.seed%400,c.frameMs),crop,li.feather??.35);if(!cell)continue;
+  const cell=authoredFlourishCell(L.def,li.clip,authoredFlourishFrame(li.frames,d+L.seed%400,c.frameMs),authoredFlourishLingerCrop(li),li.feather??.35);if(!cell)continue;
   const out=Math.min(900,L.ms*.3),a=(Number(li.alpha)||.9)*Math.min(1,d/220)*(d>L.ms-out?Math.max(0,(L.ms-d)/out):1);
   const w=L.h*(Number(li.size)||1.5),h=w*cell.h/cell.w,y=L.y+L.h*(Number(li.drop)||.1);
   ctx.save();ctx.globalAlpha=a;ctx.translate(L.x,y);if(L.mirror)ctx.scale(-1,1);ctx.drawImage(cell.cv,-w/2,-h,w,h);ctx.restore();

@@ -178,3 +178,14 @@ test('a long frame right at the hit cannot swallow the white flash',()=>{
  assert.ok(seen[0]&&seen[1]&&seen[2],'flash survives the hitch');
  assert.ok(!seen[seen.length-1],'flash ends');
 });
+
+test('the lingering fire keeps burning after the ulti lets go of its atlas page',()=>{
+ for(const slug of ['thiet-phien-ke-nu','lang-chan','tinh-mac']){
+  const u=hero(slug).battle.actions.ultimate,li=u.cinematic.linger,now={t:1000},{s}=scope({now});
+  const info={start:1000,actor:{x:300,y:520,team:0},targets:['e1','e2'],spec:u,def:defOf(slug)};
+  s.authoredFlourishLingerPush(info,li,u.hits[li.hit||0]);
+  s.authoredReady=()=>false; // the action ended and the page was evicted
+  let drew=0;for(let d=li.delay+240;d<li.delay+li.ms-100;d+=97){now.t=1000+d;const r=recorder();s.drawAuthoredFlourishLingers(r.ctx,now.t);if(r.ops.length)drew++;}
+  assert.ok(drew>10,`${slug} linger drew ${drew} frames without the page`);
+ }
+});
