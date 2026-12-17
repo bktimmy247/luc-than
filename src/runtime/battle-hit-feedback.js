@@ -39,8 +39,10 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
   const inward=typeof TEAM_ENEMY!=='undefined'&&unit.team===TEAM_ENEMY?-1:1;
   // On a portrait phone the front and back columns stand only ~90px apart, so a front-row
   // number slides toward the middle of the field and its stack keeps off the one behind it.
-  const lane=isDamage&&Number.isInteger(unit.slot)&&unit.slot<3&&battleFeedbackCompact()?inward*48:0;
-  const body=battleFeedbackBody(unit),x=body.centerX+lane,y=body.topY-20;
+  // A crit bursts right over the head (owner 17/12/2026: "nổ ngay trên đầu"); it is small enough now
+  // that it needs no side lane.
+  const lane=isDamage&&!critical&&Number.isInteger(unit.slot)&&unit.slot<3&&battleFeedbackCompact()?inward*48:0;
+  const body=battleFeedbackBody(unit),x=body.centerX+lane,y=body.topY-(critical?12:20);
   // Compact overlapping staircase: newest at the head, earlier hits above/outward.
   // Reflow on contact, including rows that have already risen, so slow hits do not
   // leave holes. Preserve each row's lifetime and value; never aggregate damage.
@@ -49,11 +51,12 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
   // each one pops a little larger, and every row already up bounces as it lands.
   const lastCrit=isCrit?rows.filter(f=>f.isCrit).at(-1):null;
   const chain=lastCrit&&now-lastCrit.createdAt<=450?(lastCrit.chain||1)+1:1;
-  // Crits on one target that land together pop one after another, 55ms apart (held at most
-  // 220ms, four lines), so a burst reads as a run of lines; any hit behind a held line waits its turn too.
-  // A held line is not drawn and does not age; the stack makes room for it only when it shows.
+  // Crits on one target that land together pop one after another, so a burst reads as a run of
+  // lines; any hit behind a held line waits its turn too. A held line is not drawn and does not
+  // age; it shows once the line before it has popped (see updateBattleHitFloater), and the stack
+  // makes room for it only then.
   const last=isDamage?rows.at(-1):null;
-  const showAt=last&&(isCrit||last.held)?Math.min(now+220,Math.max(now,last.createdAt+55)):now;
+  const showAt=last&&(isCrit||last.held)?Math.min(now+180,Math.max(now,last.createdAt+45)):now;
   // The visible queue is capped, not the combat/event history: 3 lines, 4 in a crit chain.
   // In a mass crit (two or more other targets just took crits, as in an AoE ult) a chain keeps
   // 3 lines, so each target's stack stays clear of the target standing above it.
@@ -69,7 +72,7 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
     let ceiling=y-22;
     for(let i=rows.length-1;i>=0;i--){rows[i].y=Math.min(rows[i].y,ceiling);ceiling=rows[i].y-22;}
   }
-  if(isDamage&&showAt>now)floater.held=true;
+  if(isDamage&&showAt>now){floater.held=true;floater.after=last;}
   floaters.push(floater);
   if(isDamage&&!floater.held)stackBattleHitRows(floater);
 }
@@ -106,24 +109,42 @@ function battleFeedbackMassCrit(unit){
   return new Set(floaters.filter(f=>f.isCrit&&f.unitId!==unit.id&&now-f.createdAt<=400).map(f=>f.unitId)).size>=2;
 }
 // Split a crit's damage into rising parts that sum to it exactly. The split is fixed by the
-// amount, so the same hit always bursts the same way; tiny hits stay one line.
+// amount, so the same hit always bursts the same way; tiny hits stay one line. It takes the most
+// lines (up to 5, 3 in a mass crit) that keep every line at 1000 or more, so each line reads as a
+// full 4-digit hit (owner 17/12/2026: "đưa lên 4 số"); a crit too small for that keeps 3 lines.
 function battleCritBurstParts(total,mass){
   if(!(total>=30))return [total];
-  const count=mass?3:Math.max(3,Math.min(5,String(total).length));
-  const weights=[];
-  for(let i=0;i<count;i++){const jitter=(Math.imul(total*(i+7)|0,2654435761)>>>0)%1000/1000;weights.push(1+i*.35+jitter*.3);}
-  const sum=weights.reduce((a,b)=>a+b,0),parts=[];
-  let left=total;
-  for(let i=0;i<count-1;i++){const n=Math.max(1,Math.floor(total*weights[i]/sum));parts.push(n);left-=n;}
-  parts.push(left);
-  return parts;
+  const split=count=>{
+    const weights=[];
+    for(let i=0;i<count;i++){const jitter=(Math.imul(total*(i+7)|0,2654435761)>>>0)%1000/1000;weights.push(1+i*.35+jitter*.3);}
+    const sum=weights.reduce((a,b)=>a+b,0),parts=[];
+    let left=total;
+    for(let i=0;i<count-1;i++){const n=Math.max(1,Math.floor(total*weights[i]/sum));parts.push(n);left-=n;}
+    parts.push(left);
+    return parts;
+  };
+  if(mass)return split(3);
+  for(let count=5;count>3;count--){const parts=split(count);if(Math.min(...parts)>=1000)return parts;}
+  return split(3);
 }
-// Height of a damage row's ink above its baseline: a crit's digits, plus its BẠO KÍCH label
-// unless a newer crit in the chain has taken the label over.
+// Room a damage row needs above its middle. A crit's BẠO KÍCH label hangs below its digits
+// (see drawCompactDamageFloater), so only the digits count here.
+var BATTLE_CRIT_PX=31*.45;
 function battleHitRowClearance(row){
   if(!row.isCrit)return 13;
-  const px=31*(1+.08*(Math.min(4,row.chain||1)-1));
-  return row.labelHidden?px*.74:px*.62+14;
+  return BATTLE_CRIT_PX*(1+.08*(Math.min(4,row.chain||1)-1))*.74;
+}
+// Full height of a crit's digits with their outline: Lilita One digits stand 0.74 of the font size,
+// and the 1.5px stroke adds half its width above and below.
+function battleCritDigitHeight(row){
+  return BATTLE_CRIT_PX*(1+.08*(Math.min(4,row.chain||1)-1))*.74+1.5;
+}
+// Distance from the middle of the row below up to this row's middle. Crit lines overlap: each newer
+// line covers the bottom third of the line before it (owner 17/12/2026: "dòng nảy sau phải đè 1/3
+// dòng trước") and is painted on top of it. Other rows clear the row below.
+function battleHitRowStep(row,below){
+  if(row.isCrit&&below.isCrit)return Math.round(battleCritDigitHeight(below)/2+battleCritDigitHeight(row)/6);
+  return Math.round(battleHitRowClearance(below))+(row.isCrit?5:1);
 }
 // Restack one target's shown damage rows under the line that just appeared: newest at the
 // head, earlier hits above/outward. Rows that have already risen are pulled back in so slow
@@ -134,19 +155,19 @@ function stackBattleHitRows(newest){
   const now=performance.now(),still=typeof REDUCED_MOTION!=='undefined'&&Boolean(REDUCED_MOTION);
   const top=battleFeedbackViewTop(),inward=newest.inward||1;
   for(const row of rows){
-    row.bumpAt=now;
-    // In a crit chain only the newest line keeps its BẠO KÍCH label, so the run packs tight.
-    if(newest.isCrit&&(newest.chain||1)>1&&row.isCrit)row.labelHidden=true;
+    row.bumpAt=now;row.bumpAnim=typeof row.anim==='number'?row.anim:undefined;
+    // Only the newest line keeps its BẠO KÍCH label: it hangs below the digits, where the next line lands.
+    if(row.isCrit)row.labelHidden=true;
   }
   let offset=0,below=newest;
   for(let i=rows.length-1;i>=0;i--){
     const row=rows[i],rank=rows.length-i;
-    offset+=Math.round(battleHitRowClearance(below))+(row.isCrit?9:1);below=row;
+    offset+=battleHitRowStep(row,below);below=row;
     const shown=row.y+(row.pushY||0);
     row.y=newest.y-offset;
     row.pushY=still?0:shown-row.y;
     // A row pushed up to the top of the screen fades out there instead of being cut off.
-    if(row.y<top+(row.isCrit?36:16))row.life=Math.min(row.life,.22);
+    if(row.y<top+(row.isCrit?20:16))row.life=Math.min(row.life,.22);
     row.x=newest.x-inward*rank*3;
     row.anchorX=newest.anchorX;row.anchorY=newest.anchorY;
   }
@@ -161,6 +182,18 @@ function battleFeedbackViewTop(){
   const size=battleViewportSize(),top=Number(battleWorldCropForViewport(size.width,size.height)?.top);
   return Number.isFinite(top)?top:-Infinity;
 }
+// Damage numbers animate on their own clock (floater.anim, seconds), advanced once per painted
+// frame by the real time since the last frame, but at most 1/20 s a frame. On a phone that paints
+// only a few frames a second during a big ultimate, a wall-clock pop (160ms) would be over between
+// two frames and a whole crit burst would land on one frame; on this clock every number is drawn
+// through its pop and each line of a burst lands on a later frame than the one before it.
+// The hit-stop does not hold this clock, so a crit's number pops while the frame holds.
+var BATTLE_FLOATER_STEP_S=.05,BATTLE_CRIT_LINE_GAP_S=.04;
+function tickBattleFloaterClock(floater,now=performance.now()){
+  if(typeof floater.anim!=='number'){floater.anim=0;floater.animAt=now;return;}
+  floater.anim+=Math.min(BATTLE_FLOATER_STEP_S,Math.max(0,(now-floater.animAt)/1000));
+  floater.animAt=now;
+}
 function updateBattleHitFloater(floater,delta){
   const target=getUnit(floater.unitId);
   if(floater.followVictim&&target){
@@ -170,9 +203,15 @@ function updateBattleHitFloater(floater,delta){
     floater.anchorX=body.centerX;floater.anchorY=body.topY;
   }
   if(floater.held){
-    if(floater.createdAt>performance.now())return;
-    floater.held=false;stackBattleHitRows(floater);
+    // Wait for the line before to pop first (its clock is advanced here if this frame has
+    // not reached it yet; newer floaters update first). A line never waits more than 1.5s.
+    const before=floater.after,now=performance.now();
+    if(before&&!before.held&&before.life>0&&floaters.includes(before))tickBattleFloaterClock(before,now);
+    const waiting=before&&before.life>0&&floaters.includes(before)&&(before.held||before.anim<BATTLE_CRIT_LINE_GAP_S);
+    if(waiting&&now<floater.createdAt+1500)return;
+    floater.held=false;floater.after=null;floater.createdAt=Math.min(floater.createdAt,now);stackBattleHitRows(floater);
   }
+  tickBattleFloaterClock(floater);
   if(floater.pushY){
     floater.pushY*=Math.exp(-delta*45);
     if(Math.abs(floater.pushY)<.3)floater.pushY=0;

@@ -6949,6 +6949,33 @@ function mapLegacyCombatSkill(combatant) {
      thousands. The combat core and S+ engine divide armor by unit.statScale and lift their flat
      floors by it, so a scaled fight plays out like the unscaled one. Menus keep the base numbers. */
   const COMBAT_STAT_SCALE = 10;
+  /* BATTLE_STAT_SCALE_V2 (owner 17/12/2026: "đưa lên 4 số nhìn cho dày dame chứ e chỉnh lại máu cho phù hợp
+     với damage 4 số đi và 4 số ko được bắt đầu bằng số 0"): a weak early team at ×10 still hits for hundreds,
+     so each battle picks one scale for every unit in it, never below ×10, that puts a typical hit at
+     BATTLE_TYPICAL_HIT. HP, ATK and DEF all move by the same factor and the engines read unit.statScale,
+     so who wins, how many rounds it takes and the HP left are the same as at ×10. Results are divided by
+     the unit's own statScale before they are saved. */
+  const BATTLE_TYPICAL_HIT = 3200;
+  function battleStatScaleFor(heroes) {
+    const base = (hero, key) => (Number(hero?.[key]) || 0) / Math.max(1, Number(hero?.statScale) || 1);
+    const median = list => { const sorted = list.filter(Number.isFinite).sort((a, b) => a - b); return sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)] : 0; };
+    const hits = [];
+    for (const team of ["player", "enemy"]) {
+      const armor = median(heroes.filter(hero => hero.team !== team).map(hero => base(hero, "def")));
+      for (const hero of heroes.filter(hero => hero.team === team)) hits.push(base(hero, "atk") * 100 / (100 + armor * 0.82));
+    }
+    const hit = median(hits);
+    return hit > 0 ? Math.max(COMBAT_STAT_SCALE, Math.round(BATTLE_TYPICAL_HIT / hit)) : COMBAT_STAT_SCALE;
+  }
+  function rescaleBattleHero(hero, scale) {
+    const factor = scale / Math.max(1, Number(hero.statScale) || 1);
+    if (factor === 1) return hero;
+    return { ...hero, hp: Math.max(1, Math.round(hero.hp * factor)), atk: Math.max(1, Math.round(hero.atk * factor)), def: Math.max(0, Math.round(hero.def * factor)), statScale: scale };
+  }
+  function withBattleStatScale(heroes) {
+    const scale = battleStatScaleFor(heroes);
+    return heroes.map(hero => rescaleBattleHero(hero, scale));
+  }
 
   function normalizeCombatant(combatant, team, slot) {
     const rawSourceId = safeText(combatant.sourceHeroId || combatant.heroId || combatant.id, combatant.uid);
@@ -7084,14 +7111,14 @@ function integratedConfig(sessionId, battleId) {
       ...OFFICIAL_ROSTER_12_IDS.slice(0,6).map((id,index)=>({...poolHeroToBattle(id,DATA.heroes[id],index),id:`roster12-player-${id}`,team:"player",slot:index})),
       ...OFFICIAL_ROSTER_12_IDS.slice(6,12).map((id,index)=>({...poolHeroToBattle(id,DATA.heroes[id],index),id:`roster12-enemy-${id}`,team:"enemy",slot:index,accent:"#ed806b"}))
     ] : null;
-    const heroes = (officialMatch || [
+    const heroes = withBattleStatScale((officialMatch || [
       ...prepareTeam(S.allies, "player"),
       ...prepareTeam(S.foes, "enemy")
     ]).map((hero) => {
       if (!qaMode) return hero;
       if (hero.team === "player") return { ...hero, atk: Math.round(hero.atk * 2.2), def: Math.round(hero.def * 1.4) };
       return { ...hero, hp: Math.min(hero.hp, 180 * COMBAT_STAT_SCALE), atk: Math.min(hero.atk, 52 * COMBAT_STAT_SCALE), def: Math.min(hero.def, 12 * COMBAT_STAT_SCALE) };
-    });
+    }));
     const title = battleLabel(battleId);
     const battleGoldBase = ST.mode === "train" ? 140 : 180;
     const battleGold = (typeof petActive === "function" && petActive("meo_tam_the")) ? Math.round(battleGoldBase * 1.1) : battleGoldBase;
@@ -7134,7 +7161,7 @@ function integratedConfig(sessionId, battleId) {
       heroes,
       objective: battlefieldObjectiveForBattle(battleId,heroes),
       challenge: battleId==='__challenge' ? {id:ST.challengeConfig?.id||'',name:ST.challengeConfig?.name||'Khiêu chiến 15 hiệp',roundLimit:15,tieBreak:'Tổng HP còn lại → tỉ lệ HP → số người sống → hòa tuyệt đối phe người chơi'} : null,
-      heroPool: Object.entries(DATA.heroes).filter(([id])=>P.heroes?.[id]?.owned).map(([id,def],index)=>poolHeroToBattle(id,def,index)),
+      heroPool: Object.entries(DATA.heroes).filter(([id])=>P.heroes?.[id]?.owned).map(([id,def],index)=>rescaleBattleHero(poolHeroToBattle(id,def,index),heroes[0]?.statScale||COMBAT_STAT_SCALE)),
       tactics: P.tactics || {stance:"balanced",targetPriority:"opposite",ragePolicy:"balanced",slotCombo:"linked"},
       tacticalPresets: Array.isArray(P.tacticalPresets)?P.tacticalPresets.slice(0,5):[],
       chapterTitle: "Hồn Việt · Giang Hồ",

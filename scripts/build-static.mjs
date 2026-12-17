@@ -911,3 +911,8 @@ installFoldedFragment(root, { fragment: 'giang-ho-theme-v1-head.html', id: 'hv-g
 // wrapper runs after the hero-motion wrapper and its scoped styles sit above older skins.
 installFoldedFragment(root, { file: 'battle.html', fragment: 'result-v7-head.html', id: 'hv-result-v7-css', at: 'head' });
 installFoldedFragment(root, { file: 'battle.html', fragment: 'result-v7-body.html', id: 'hv-result-v7-js', at: 'body' });
+
+// Thien Thu book tutorial (owner 2026-12-17, ban thu): sach mo dau game cho nguoi choi moi,
+// canvas 2D, lop phu rieng (#hvBookTut). Chi doc trang thai man choi, khong sua logic game.
+const { installBookTutorial } = await import('./build/book-tutorial.mjs');
+installBookTutorial(root);
