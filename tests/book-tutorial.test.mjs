@@ -107,6 +107,29 @@ test('director plays open, turn, stamp and close with impacts in order', () => {
   assert.ok(ctx.__calls.drawImage > 500, 'pages and cover are drawn');
 });
 
+test('pages are drawn at the screen pixel density so text and art stay sharp', () => {
+  const sizes = [];
+  const g = { __HV_BOOK_CANVAS: (w, h) => { sizes.push([w, h]); return fakeCanvas(w, h); }, Math, Map, Set, Number, String, Array, Object, JSON, Uint8ClampedArray };
+  g.globalThis = g; vm.createContext(g);
+  for (const f of ['steps.js', 'renderer.js']) vm.runInContext(src(f), g, { filename: f });
+  const { STEPS } = g.HonVietBookSteps;
+  const R = g.HonVietBookRenderer.create({ images: {} });
+  const D = g.HonVietBookRenderer.createDirector(R, {});
+  const ctx = fakeCanvas(390 * 3, 844 * 3).getContext('2d');
+  const maxW = () => Math.max(...sizes.map(s => s[0]));
+  D.resize(390, 844, 3);
+  const L = R.layout(390, 844, 3);
+  D.open(0, STEPS[0].left, STEPS[0].right, []);
+  for (let t = 0; t <= 1600; t += 16) R.draw(ctx, 390, 844, D.step(t));
+  assert.ok(maxW() >= Math.floor(L.pageW * 3), 'iPhone (3x): page canvases have 3 pixels per CSS pixel');
+  sizes.length = 0; D.resize(390, 844, 1);
+  for (let t = 1600; t <= 1700; t += 16) R.draw(ctx, 390, 844, D.step(t));
+  assert.ok(maxW() < L.pageW * 1.5, 'a 1x screen does not pay for 3x canvases');
+  const rt = src('runtime.js');
+  assert.match(rt, /Math\.min\(3, Math\.max\(1, window\.devicePixelRatio/);
+  assert.match(rt, /director\.resize\(W, H, dpr\)/);
+});
+
 test('reduced motion keeps the same story but shorter', () => {
   const g = loadRenderer();
   const R = g.HonVietBookRenderer.create({ images: {} });

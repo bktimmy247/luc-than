@@ -31,11 +31,24 @@
     return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
   }
 
-  function makeCanvas(w, h) {
+  // Độ phân giải vẽ sẵn: mọi canvas phụ (giấy, chữ, tranh, bìa) được vẽ ở RES điểm ảnh
+  // cho mỗi điểm CSS, bằng devicePixelRatio của màn hình (iPhone = 3). Trước đây canvas phụ
+  // chỉ có 1 điểm ảnh/điểm CSS rồi bị phóng lên 2-3 lần nên chữ và tranh trong sách bị mờ.
+  let RES = 1;
+  function makeCanvasPx(w, h) {
     const W = Math.max(1, Math.ceil(w)), H = Math.max(1, Math.ceil(h));
     if (typeof g.__HV_BOOK_CANVAS === 'function') return g.__HV_BOOK_CANVAS(W, H);
     const c = g.document.createElement('canvas');
     c.width = W; c.height = H; return c;
+  }
+  // Kích thước truyền vào là điểm CSS (logic); canvas thật lớn gấp RES.
+  function makeCanvas(w, h) { return makeCanvasPx(w * RES, h * RES); }
+  // Ngữ cảnh vẽ theo toạ độ logic: đã nhân sẵn RES.
+  function hctx(c) {
+    const x = c.getContext('2d');
+    x.setTransform(RES, 0, 0, RES, 0, 0);
+    if ('imageSmoothingQuality' in x) x.imageSmoothingQuality = 'high';
+    return x;
   }
 
   const FONTS = g.__HV_BOOK_FONTS || {};
@@ -96,7 +109,7 @@
 
   // ---------- Vật liệu dựng sẵn ----------
   function leather(w, h, seed, tone) {
-    const c = makeCanvas(w, h), x = c.getContext('2d'), r = rng(seed);
+    const c = makeCanvas(w, h), x = hctx(c), r = rng(seed);
     const base = x.createLinearGradient(0, 0, w, h);
     base.addColorStop(0, tone[0]); base.addColorStop(0.55, tone[1]); base.addColorStop(1, tone[2]);
     x.fillStyle = base; x.fillRect(0, 0, w, h);
@@ -122,7 +135,7 @@
   }
 
   function paper(w, h, seed, img) {
-    const c = makeCanvas(w, h), x = c.getContext('2d'), r = rng(seed);
+    const c = makeCanvas(w, h), x = hctx(c), r = rng(seed);
     x.fillStyle = '#eddcb4'; x.fillRect(0, 0, w, h);
     if (img) { x.globalAlpha = 0.92; x.drawImage(img, 0, 0, w, h); x.globalAlpha = 1; }
     // sợi giấy dó
@@ -159,7 +172,7 @@
 
   // Tranh minh họa → tranh thủy mặc: khử màu, ngả mực nâu, giữ 30% màu gốc, mép loang.
   function inkPlate(img, w, h, crop, seed) {
-    const c = makeCanvas(w, h), x = c.getContext('2d');
+    const c = makeCanvas(w, h), x = hctx(c);
     if (!img) return c;
     const iw = img.width, ih = img.height;
     const [cx, cy, cw, ch] = crop || [0, 0, 1, 1];
@@ -167,6 +180,7 @@
     const ar = w / h; if (sw / sh > ar) { const nw = sh * ar; sx += (sw - nw) / 2; sw = nw; } else { const nh = sw / ar; sy += (sh - nh) / 2; sh = nh; }
     x.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
     try {
+      x.save(); x.setTransform(1, 0, 0, 1, 0, 0); // đọc/ghi điểm ảnh luôn ở hệ toạ độ điểm ảnh
       const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
       for (let i = 0; i < p.length; i += 4) {
         const l = (p[i] * 0.3 + p[i + 1] * 0.59 + p[i + 2] * 0.11) / 255;
@@ -175,7 +189,8 @@
         p[i] = ir * 0.7 + p[i] * 0.3; p[i + 1] = ig * 0.7 + p[i + 1] * 0.3; p[i + 2] = ib * 0.72 + p[i + 2] * 0.28;
       }
       x.putImageData(d, 0, 0);
-    } catch (_) { /* tranh khác nguồn: giữ màu gốc */ }
+      x.restore();
+    } catch (_) { x.restore(); /* tranh khác nguồn: giữ màu gốc */ }
     // mép loang như mực thấm giấy
     const r = rng(seed || 7);
     x.globalCompositeOperation = 'destination-in';
@@ -197,7 +212,7 @@
   // Khoét chữ/viền (âm bản) trên một canvas riêng rồi trừ đi ở hệ toạ độ gốc,
   // để không thủng nền bên dưới và chạy đúng cả trên @napi-rs/canvas.
   function punch(c, draw) {
-    const m = makeCanvas(c.width, c.height), mx = m.getContext('2d');
+    const m = makeCanvasPx(c.width, c.height), mx = hctx(m);
     mx.fillStyle = '#000'; mx.strokeStyle = '#000';
     draw(mx);
     const x = c.getContext('2d');
@@ -205,7 +220,7 @@
   }
 
   function sealCanvas(S, seed, big) {
-    const c = makeCanvas(S, S), x = c.getContext('2d'), r = rng(seed);
+    const c = makeCanvas(S, S), x = hctx(c), r = rng(seed);
     const h = S * 0.44, o = S / 2, j = S * (big ? 0.02 : 0.035);
     x.beginPath();
     const n = big ? 10 : 6;
@@ -253,14 +268,16 @@
     const cache = new Map();
     let L = null;
 
-    function layout(W, H) {
-      if (L && L.W === W && L.H === H) return L;
+    function layout(W, H, res) {
+      const r = res ? clamp(res, 1, 3) : (L ? L.res : RES);
+      if (L && L.W === W && L.H === H && L.res === r) return L;
+      RES = r; sealCache.clear();
       const portrait = H > W * 1.1;
       let pageW, pageH;
       if (portrait) { pageW = Math.min(W * 0.465, 300); pageH = pageW * 1.42; const maxH = H * 0.6; if (pageH > maxH) { pageH = maxH; pageW = pageH / 1.42; } }
       else { pageH = Math.min(H * 0.62, 520); pageW = pageH / 1.36; const maxW = W * 0.4; if (pageW > maxW) { pageW = maxW; pageH = pageW * 1.36; } }
       const m = pageW * 0.05;
-      L = { W, H, portrait, pageW, pageH, m, boardW: pageW + m, boardH: pageH + 2 * m, cx: W / 2, cy: portrait ? H * 0.44 : H * 0.46, stack: Math.max(3, pageW * 0.03), persp: pageW * 3.4 };
+      L = { W, H, res: r, portrait, pageW, pageH, m, boardW: pageW + m, boardH: pageH + 2 * m, cx: W / 2, cy: portrait ? H * 0.44 : H * 0.46, stack: Math.max(3, pageW * 0.03), persp: pageW * 3.4 };
       cache.clear();
       return L;
     }
@@ -270,9 +287,9 @@
     function coverFront() {
       return cached('cover', () => {
         const { boardW: w, boardH: h, m } = L;
-        const c = makeCanvas(w, h), x = c.getContext('2d');
+        const c = makeCanvas(w, h), x = hctx(c);
         x.save(); rr(x, 0, 0, w, h, m * 0.7); x.clip();
-        x.drawImage(leather(w, h, 11, ['#1d3346', '#122335', '#0a1420']), 0, 0);
+        x.drawImage(leather(w, h, 11, ['#1d3346', '#122335', '#0a1420']), 0, 0, w, h);
         // gờ bìa
         const inset = m * 0.8;
         x.lineWidth = m * 0.16; x.strokeStyle = 'rgba(0,0,0,.55)'; rr(x, inset + 1.2, inset + 1.6, w - inset * 2, h - inset * 2, m * 0.4); x.stroke();
@@ -330,9 +347,9 @@
     function boardInside(key, seed) {
       return cached(key, () => {
         const { boardW: w, boardH: h, m } = L;
-        const c = makeCanvas(w, h), x = c.getContext('2d');
+        const c = makeCanvas(w, h), x = hctx(c);
         x.save(); rr(x, 0, 0, w, h, m * 0.7); x.clip();
-        x.drawImage(leather(w, h, seed, ['#16283a', '#0f1d2b', '#09121c']), 0, 0);
+        x.drawImage(leather(w, h, seed, ['#16283a', '#0f1d2b', '#09121c']), 0, 0, w, h);
         x.restore();
         x.lineWidth = 1.2; x.strokeStyle = 'rgba(0,0,0,.8)'; rr(x, 0.6, 0.6, w - 1.2, h - 1.2, m * 0.7); x.stroke();
         return c;
@@ -343,8 +360,8 @@
     function endpaper() {
       return cached('endpaper', () => {
         const { pageW: w, pageH: h } = L;
-        const c = makeCanvas(w, h), x = c.getContext('2d');
-        x.drawImage(paper(w, h, 41, images.paper), 0, 0);
+        const c = makeCanvas(w, h), x = hctx(c);
+        x.drawImage(paper(w, h, 41, images.paper), 0, 0, w, h);
         x.globalAlpha = 0.16;
         const s = w * 0.2;
         for (let j = 0; j < 7; j++) for (let i = 0; i < 4; i++) {
@@ -370,8 +387,8 @@
       return cached(key, () => {
         const { pageW: w, pageH: h } = L;
         const base = makeCanvas(w, h), ink = makeCanvas(w, h);
-        const b = base.getContext('2d'), k = ink.getContext('2d');
-        b.drawImage(pageBase(side === 'left' ? 23 : 37), 0, 0);
+        const b = hctx(base), k = hctx(ink);
+        b.drawImage(pageBase(side === 'left' ? 23 : 37), 0, 0, w, h);
         const pad = w * 0.09;
         // khung son kép, góc vát
         b.strokeStyle = 'rgba(150,48,20,.55)'; b.lineWidth = Math.max(1, w * 0.006);
@@ -383,7 +400,7 @@
         k.textBaseline = 'alphabetic'; k.textAlign = 'left';
         if (side === 'left') {
           let y = pad * 1.55;
-          k.font = `700 ${Math.max(9, w * 0.05)}px ${FONT_UI}`; k.fillStyle = CINNABAR;
+          k.font = `700 ${Math.max(10.5, w * 0.054)}px ${FONT_UI}`; k.fillStyle = CINNABAR;
           k.fillText(String(content.kicker || '').toUpperCase(), pad, y + w * 0.045); push(y, y + w * 0.06); y += w * 0.08;
           // tựa bút lông, tự co cho vừa trang
           let ts = w * 0.15; k.font = `700 ${ts}px ${FONT_BRUSH}`;
@@ -397,7 +414,7 @@
           const ph = h - y - pad * 1.9, pw = w - pad * 2;
           if (content.plate && images[content.plate.img]) {
             const plate = inkPlate(images[content.plate.img], pw, ph, content.plate.crop, content.key.length * 13);
-            b.save(); b.globalCompositeOperation = 'multiply'; b.drawImage(plate, pad, y); b.restore();
+            b.save(); b.globalCompositeOperation = 'multiply'; b.drawImage(plate, pad, y, pw, ph); b.restore();
             if (content.plate.overlay && images[content.plate.overlay]) {
               const ov = images[content.plate.overlay], oh = ph * 0.7, ow = oh * ov.width / ov.height;
               b.save(); b.globalAlpha = 0.92; b.drawImage(ov, pad + pw / 2 - ow / 2, y + ph * 0.14, ow, oh); b.restore();
@@ -406,7 +423,7 @@
           if (content.chop) drawChop(b, w - pad - w * 0.09, h - pad * 1.85, w * 0.15, content.chop, content.key.length);
         } else {
           let y = pad * 1.7;
-          const fs = Math.max(10, Math.min(16, w * 0.068));
+          const fs = Math.max(12.5, Math.min(17, w * 0.074));
           k.font = `600 ${fs}px ${FONT_UI}`; k.fillStyle = INK;
           for (const para of content.lines || []) {
             for (const ln of wrapLines(k, para, w - pad * 2.1)) { k.fillText(ln, pad, y + fs); push(y, y + fs * 1.3); y += fs * 1.42; }
@@ -462,7 +479,7 @@
     // Canvas mặt tờ (trang + bóng gáy), dùng cho chiếu phối cảnh. side quyết định bóng gáy.
     function faceCanvas(key, side, draw) {
       const c = cached('face:' + key, () => makeCanvas(L.pageW, L.pageH));
-      const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+      const x = hctx(c); x.clearRect(0, 0, L.pageW, L.pageH);
       draw(x);
       gutter(x, side, L.pageW, L.pageH);
       return c;
@@ -591,7 +608,7 @@
         const endC = faceCanvas('endpaper', 'left', x => x.drawImage(endpaper(), 0, 0, pw, ph));
         // mặt trong bìa = da + giấy lót, ghép thành một canvas cùng cỡ bìa (giấy lót sát gáy)
         const inside = cached('insideBoard', () => makeCanvas(bw, bh));
-        const ix = inside.getContext('2d'); ix.clearRect(0, 0, bw, bh); ix.drawImage(boardInside('front-in', 29), 0, 0); ix.drawImage(endC, bw - pw, m, pw, ph);
+        const ix = hctx(inside); ix.clearRect(0, 0, bw, bh); ix.drawImage(boardInside('front-in', 29), 0, 0, bw, bh); ix.drawImage(endC, bw - pw, m, pw, ph);
         if (open < PI - 0.002) castShadow(ctx, spineX, cy, pw, ph, open, open < PI / 2);
         drawLeaf(ctx, { spineX, cy, w: bw, h: bh, theta: open, curl: 0, front: coverFront(), back: inside });
         // khóa cài vàng ở mép bìa (bật ra khi mở)
@@ -808,7 +825,7 @@
       }
     }
 
-    return { layout: (W, H) => layout(W, H), draw, drawHint, invalidate: () => cache.clear(), cacheKeys: () => [...cache.keys()] };
+    return { layout: (W, H, res) => layout(W, H, res), draw, drawHint, invalidate: () => cache.clear(), cacheKeys: () => [...cache.keys()] };
   }
 
   // ---------- Đạo diễn chuyển động ----------
@@ -968,7 +985,7 @@
     }
 
     return {
-      resize(w, h) { W = w; H = h; motes = []; renderer.layout(w, h); },
+      resize(w, h, res) { W = w; H = h; motes = []; renderer.layout(w, h, res); },
       open: (now, l, rgt, hist) => openSeq(now, l, rgt, hist),
       turn: (now, l, rgt) => turnSeq(now, l, rgt),
       stamp: now => stampSeq(now),

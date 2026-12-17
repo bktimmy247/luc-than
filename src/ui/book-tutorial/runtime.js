@@ -156,10 +156,11 @@
   }
   function resize() {
     if (!canvas) return;
-    dpr = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+    // Vẽ đúng mật độ điểm ảnh của màn hình (iPhone = 3), không chặn ở 2, để chữ và tranh trong sách nét.
+    dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1)); W = innerWidth; H = innerHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
-    director.resize(W, H);
+    director.resize(W, H, dpr);
   }
 
   // ---------- máy trạng thái ----------
