@@ -44,6 +44,9 @@ export function prepareEquipmentChange(player, catalog, slots, { uid, heroId, ac
     return loadoutFailure('INVALID_EQUIPMENT', 'Không tìm thấy trang bị hợp lệ trong kho.');
   }
   const item = matches[0];
+  if (action === 'equip' && Object.values(player.gear || {}).includes(uid)) {
+    return loadoutFailure('EQUIPMENT_ON_BOARD', 'Món này đang gắn ở Bảng trang bị. Gỡ ở đó trước.');
+  }
   const equip = JSON.parse(JSON.stringify(player.equip || {}));
   const owners = Object.entries(equip).flatMap(([id, entries]) =>
     Object.entries(entries || {}).filter(([, value]) => value === uid).map(([slot]) => ({ heroId: id, slot })));

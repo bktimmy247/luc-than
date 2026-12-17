@@ -18,20 +18,27 @@ test('L86-T1: tướng/vật phẩm mới tự vào danh sách thưởng', () =>
   assert.ok(idx.currencies.includes('gold'));
 });
 
-test('L86-T2: mã tặng item + pet ghi bag/owned', () => {
+test('L86-T2: mã tặng ghi trang bị vào kho đồ, linh thú Trợ Trận vào pets.levels, đạo cụ vào túi', () => {
   const cat = {
     EVENT: {
       label: 'Quà event',
-      items: { 'equipment.weapon.ssr': 1, 'event.lantern': 3 },
-      pets: ['kim-quy'],
+      items: { 'equipment.weapon.ssr': 1, 'event.lantern': 3, 'material.tinh-luc': 5 },
+      pets: ['kim-quy', 'meo_muop'],
       shards: { tan_tuong_72: 10 }
     }
   };
-  const a = redeemGiftCode({ codes: [], bag: {}, pet: { owned: {} }, shards: {} }, 'event', cat);
+  const a = redeemGiftCode({ codes: [], bag: {}, pet: { owned: {} }, shards: {}, inventory: [], itemSeq: 4 }, 'event', cat);
   assert.equal(a.ok, true);
-  assert.equal(a.player.bag['equipment.weapon.ssr'], 1);
+  assert.equal(a.player.bag['equipment.weapon.ssr'], undefined);
+  assert.equal(a.player.inventory.length, 1);
+  assert.deepEqual([a.player.inventory[0].uid, a.player.inventory[0].slot, a.player.inventory[0].rar], [5, 'weapon', 'ssr']);
+  assert.equal(a.player.itemSeq, 5);
+  assert.equal(a.player.tinh, 5);
+  assert.equal(a.player.bag['material.tinh-luc'], undefined);
   assert.equal(a.player.bag['event.lantern'], 3);
-  assert.equal(a.player.pet.owned['kim-quy'], true);
+  assert.equal(a.player.pets.levels['kim-quy'].lvl, 1);
+  assert.equal(a.player.pet.owned['kim-quy'], undefined);
+  assert.equal(a.player.pet.owned.meo_muop, true);
   assert.equal(a.player.shards.tan_tuong_72, 10);
   const b = applyGiftToPlayer({ bag: { 'event.lantern': 1 } }, { items: { 'event.lantern': 2 } });
   assert.equal(b.player.bag['event.lantern'], 3);

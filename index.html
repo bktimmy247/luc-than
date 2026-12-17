@@ -1714,7 +1714,7 @@ DATA.pets={
   'Mỗi lần đội về, nó cọ chân từng người như đang kiểm quân.',
   'Đêm mưa, nó tha về đúng đồng xu Ông Phở làm rơi ngoài ngõ.',
   'Cả phố thôi gọi nó là mèo ghé quán — từ nay là người nhà.']},
- cho_dom:{ic:'🐕',name:'Chó Đốm Gác Ngõ',fx:'Đầu trận: hàng trước +8% máu thành KHIÊN',how:'Quà lần Càn Quét đầu tiên',activity:'guarded_battle',activityLabel:'Thắng trận còn ít nhất 5 đồng đội',memories:[
+ cho_dom:{ic:'🐕',name:'Chó Đốm Gác Ngõ',fx:'Đầu trận: hàng trước +8% máu thành KHIÊN',how:'Quà lần Càn Quét đầu tiên (nút Càn Quét ở Giang Hồ Đồ)',activity:'guarded_battle',activityLabel:'Thắng trận còn ít nhất 5 đồng đội',memories:[
   'Nó đã nhớ mùi từng người trong đội, không sủa nhầm ai nữa.',
   'Đêm nào đội về thiếu người, nó nằm chắn cửa không chịu ngủ.',
   'Nó đào được chiếc vòng cổ cũ dưới gốc bàng rồi tự mang tới.',
@@ -1873,7 +1873,7 @@ function sweepRun(times,chapter){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("loot.sw
   for(let i=0;i<(times||1);i++){ if(!spendStamina(6)) break; runs++;
     gold+=220; questProgress('win',1);
     let sh=((window.__HV_SCOPE_RNG_V2?.random?.('loot.sweepShard') ?? Math.random())<0.3)?2:0; if(petActive('ca_koi_mo')) sh+=2;
-    if(sh){ const pool=Object.keys(DATA.heroes).filter(x=>DATA.heroes[x].rarity!=='ssr');
+    if(sh){ const pool=typeof shardFocusPool==='function'?shardFocusPool('ssr'):Object.keys(DATA.heroes).filter(x=>DATA.heroes[x].rarity!=='ssr');
       const hid=pool[((window.__HV_SCOPE_RNG_V2?.random?.('loot.sweepPick') ?? Math.random())*pool.length)|0]; P.shards[hid]=(P.shards[hid]||0)+sh; shards+=sh; } }
   if(!runs) return {ok:false,msg:'Không đủ ⚡ (mỗi lượt 6).'};
   P.gold+=gold;
@@ -2891,6 +2891,9 @@ function prepareEquipmentChange(player, catalog, slots, { uid, heroId, action = 
     return loadoutFailure('INVALID_EQUIPMENT', 'Không tìm thấy trang bị hợp lệ trong kho.');
   }
   const item = matches[0];
+  if (action === 'equip' && Object.values(player.gear || {}).includes(uid)) {
+    return loadoutFailure('EQUIPMENT_ON_BOARD', 'Món này đang gắn ở Bảng trang bị. Gỡ ở đó trước.');
+  }
   const equip = JSON.parse(JSON.stringify(player.equip || {}));
   const owners = Object.entries(equip).flatMap(([id, entries]) =>
     Object.entries(entries || {}).filter(([, value]) => value === uid).map(([slot]) => ({ heroId: id, slot })));
