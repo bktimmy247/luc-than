@@ -161,23 +161,19 @@ test('book overlay only blocks taps while the book is open', () => {
   for (const m of css.matchAll(/url\('([^']+)'\)/g)) assert.ok(existsSync(m[1]), m[1]);
 });
 
-test('every page has a narrated line, female voice by default, male kept for comparison', () => {
+test('every page has a narrated line in the male voice the owner chose', () => {
   const g = loadRenderer();
   const { STEPS, VOICES, VOICE_DEFAULT } = g.HonVietBookSteps;
-  assert.equal(VOICE_DEFAULT, 'nu');
-  for (const set of ['nu', 'nam']) {
-    assert.ok(VOICES[set], set);
-    for (const s of STEPS) {
-      const url = VOICES[set][s.key];
-      if (url == null) { assert.equal(set, 'nu', 'only a pending female take may be missing: ' + s.key); continue; }
-      assert.match(url, /^assets\/audio\/thien-thu\/(nu|nam)\/\d-[a-z]+\.mp3$/);
-      assert.ok(existsSync(url), url);
-      const size = readFileSync(url).length;
-      assert.ok(size > 20000 && size < 400000, url + ' ' + size);
-    }
+  assert.equal(VOICE_DEFAULT, 'nam');
+  assert.deepEqual(Object.keys(VOICES), ['nam'], 'the female trial voice is not shipped');
+  for (const s of STEPS) {
+    const url = VOICES.nam[s.key];
+    assert.match(url, /^assets\/audio\/thien-thu\/nam\/\d-[a-z]+\.mp3$/, s.key);
+    assert.ok(existsSync(url), url);
+    const size = readFileSync(url).length;
+    assert.ok(size > 20000 && size < 400000, url + ' ' + size);
   }
-  for (const s of STEPS) assert.ok(VOICES.nam[s.key], 'male take for ' + s.key);
-  assert.ok(VOICES.nu.city && VOICES.nu.final, 'female opens and closes the book');
+  assert.ok(!existsSync('assets/audio/thien-thu/nu'));
 });
 
 test('narration follows the book: starts after the clasp, fades on every exit, obeys volume, never blocks', () => {
@@ -192,7 +188,6 @@ test('narration follows the book: starts after the clasp, fades on every exit, o
   assert.match(fn('voiceLevel'), /v\.voice != null \? v\.voice : v && v\.sfx != null \? v\.sfx : 1/);
   assert.match(fn('loadVoice'), /\.catch\(\(\) => \{ voiceBufs\.delete\(url\); return null; \}\)/);
   assert.match(fn('playVoice'), /'pointerdown', 'touchend', 'keydown'/, 'iOS: first tap starts the line');
-  assert.match(rt, /q\.get\('bookVoice'\)/);
 });
 
 test('narration plays the open page, fades on exit, waits for a tap when audio is locked', async () => {
@@ -231,7 +226,7 @@ test('narration plays the open page, fades on exit, waits for a tap when audio i
   const api = env.api;
   assert.equal(api.voiceLevel(), 0.8, 'follows the sound effects slider');
   api.playVoice(0, 650); await flush();
-  assert.deepEqual(log.find(x => x[0] === 'start'), ['start', 'assets/audio/thien-thu/nu/1-city.mp3']);
+  assert.deepEqual(log.find(x => x[0] === 'start'), ['start', 'assets/audio/thien-thu/nam/1-city.mp3']);
   assert.deepEqual(log.find(x => x[0] === 'ramp'), ['ramp', 0.8, 10.06]);
   log.length = 0; api.stopVoice(200);
   assert.deepEqual(log.find(x => x[0] === 'ramp'), ['ramp', 0.0001, 10.2]);
@@ -252,6 +247,6 @@ test('narration plays the open page, fades on exit, waits for a tap when audio i
   listeners.get('pointerdown')({ target: 'cta' }); await flush();
   assert.ok(!log.find(x => x[0] === 'start'), 'tap on the button does not start the line');
   listeners.get('pointerdown')({ target: 'page' }); await flush();
-  assert.deepEqual(log.find(x => x[0] === 'start'), ['start', 'assets/audio/thien-thu/nu/2-map.mp3']);
+  assert.deepEqual(log.find(x => x[0] === 'start'), ['start', 'assets/audio/thien-thu/nam/2-map.mp3']);
   assert.ok(!listeners.has('pointerdown'), 'listener removed');
 });

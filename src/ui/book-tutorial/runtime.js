@@ -124,12 +124,7 @@
   // sách gập thì giọng tắt dần ~0,2 giây. Âm lượng theo "Hiệu ứng âm thanh" trong Cài đặt; để 0 thì
   // không đọc. Lỗi tải hay trình duyệt chưa cho phát tiếng thì sách vẫn chạy bình thường.
   const VOICES = BS.VOICES || {};
-  const voiceSet = (() => {
-    const pick = String(q.get('bookVoice') || '').toLowerCase();
-    if (pick && VOICES[pick]) { try { localStorage.setItem('hv_book_voice', pick); } catch (_) {} return pick; }
-    try { const s = localStorage.getItem('hv_book_voice'); if (s && VOICES[s]) return s; } catch (_) {}
-    return BS.VOICE_DEFAULT && VOICES[BS.VOICE_DEFAULT] ? BS.VOICE_DEFAULT : Object.keys(VOICES)[0];
-  })();
+  const voiceSet = BS.VOICE_DEFAULT && VOICES[BS.VOICE_DEFAULT] ? BS.VOICE_DEFAULT : Object.keys(VOICES)[0];
   function voiceUrl(i) { const s = STEPS[i], set = VOICES[voiceSet]; return (s && set && set[s.key]) || null; }
   function voiceLevel() {
     const p = saveObj(), v = p && p.profile && p.profile.vol;

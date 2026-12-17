@@ -76,16 +76,9 @@
     sword: 'assets/ui/campaign/challenge-sword-v2.webp',
     forest: 'assets/ui/campaign/forest-map-v1.webp'
   };
-  // Giọng đọc Thiên Thư (ElevenLabs eleven_v4, 17/12/2026). Mặc định giọng nữ miền Nam (Han Quyen);
-  // giọng nam (Vinh) giữ để so sánh: thêm ?bookVoice=nam vào địa chỉ. Trang thiếu file thì im lặng.
+  // Giọng đọc Thiên Thư (ElevenLabs eleven_v4, 17/12/2026): giọng nam Vinh, anh chọn sau khi nghe
+  // thử giọng nữ miền Nam. Trang thiếu file thì im lặng.
   const VOICES = {
-    nu: {
-      city: 'assets/audio/thien-thu/nu/1-city.mp3',
-      map: 'assets/audio/thien-thu/nu/2-map.mp3',
-      challenge: null,
-      speed: 'assets/audio/thien-thu/nu/4-speed.mp3',
-      final: 'assets/audio/thien-thu/nu/5-final.mp3'
-    },
     nam: {
       city: 'assets/audio/thien-thu/nam/1-city.mp3',
       map: 'assets/audio/thien-thu/nam/2-map.mp3',
@@ -94,5 +87,5 @@
       final: 'assets/audio/thien-thu/nam/5-final.mp3'
     }
   };
-  g.HonVietBookSteps = Object.freeze({ STEPS, IMAGES, VOICES, VOICE_DEFAULT: 'nu' });
+  g.HonVietBookSteps = Object.freeze({ STEPS, IMAGES, VOICES, VOICE_DEFAULT: 'nam' });
 })(typeof globalThis !== 'undefined' ? globalThis : window);
