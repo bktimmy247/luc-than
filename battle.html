@@ -11643,12 +11643,12 @@ function battleCritBurstParts(total,mass){
   return parts;
 }
 // Height of a damage row's ink above its baseline: a crit's digits, plus its BẠO KÍCH label
-// unless a newer crit in the chain has taken the label over. Crit lines pack tight (owner 17/12/2026:
-// "đừng giãn dòng quá xa"), digits nearly touching like the reference games.
+// unless a newer crit in the chain has taken the label over. The rows above pack tight against it
+// (owner 17/12/2026: "đừng giãn dòng quá xa"), digits nearly touching like the reference games.
 function battleHitRowClearance(row){
   if(!row.isCrit)return 13;
   const px=31*(1+.08*(Math.min(4,row.chain||1)-1));
-  return row.labelHidden?px*.74:px*.62+10;
+  return row.labelHidden?px*.74:px*.62+14;
 }
 // Restack one target's shown damage rows under the line that just appeared: newest at the
 // head, earlier hits above/outward. Rows that have already risen are pulled back in so slow

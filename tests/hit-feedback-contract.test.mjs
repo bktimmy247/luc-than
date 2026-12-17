@@ -87,13 +87,13 @@ test('spaced hits reflow tightly after travel and mirror inward on the enemy sid
   c.unit.x+=20;c.unit.y-=10;tick(600);
   c.addBattleHitFloater(c.unit,'BẠO KÍCH 27','red');
   // The row above a crit clears its BẠO KÍCH label.
-  assert.equal(c.floaters[0].y,c.floaters[1].y-30);
+  assert.equal(c.floaters[0].y,c.floaters[1].y-34);
   assert.equal(c.floaters[0].x,c.floaters[1].x+3);
   const before=c.floaters.map(f=>({x:f.x,y:f.y}));
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));
   assert.deepEqual(c.floaters.map(f=>({x:f.x,y:f.y})),before,'reflow must not apply victim movement twice');
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,.1));
-  assert.ok(Math.abs(c.floaters[1].y-c.floaters[0].y-30)<1e-9);
+  assert.ok(Math.abs(c.floaters[1].y-c.floaters[0].y-34)<1e-9);
 });
 
 test('generated painter preserves status order but paints earlier damage over later damage',async()=>{
@@ -120,7 +120,7 @@ test('rows clear a crit: the row above clears its BẠO KÍCH label, a crit sits
   for(const t of ['−1','BẠO KÍCH 2','−3']){c.addBattleHitFloater(c.unit,t,'yellow');tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));}
   assert.deepEqual(Array.from(c.floaters,f=>f.text),['−1','BẠO KÍCH 2','−3']);
   assert.equal(c.floaters[2].y-c.floaters[1].y,18);
-  assert.equal(c.floaters[1].y-c.floaters[0].y,30);
+  assert.equal(c.floaters[1].y-c.floaters[0].y,34);
 });
 
 test('crits within 450ms chain up, a slow crit restarts the chain, and landing bumps the rows above',()=>{
