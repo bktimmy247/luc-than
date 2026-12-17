@@ -213,6 +213,34 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "wash": {
+            "color": "#c98a4a",
+            "from": 2100,
+            "full": 2600,
+            "to": 3700,
+            "out": 450,
+            "ground": 0.38,
+            "tint": 0.24,
+            "edge": 0.4,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu đất"
+          },
+          "strike": {
+            "clip": "vfx-basic",
+            "frames": [
+              2,
+              11
+            ],
+            "impact": 8,
+            "pieces": "fill",
+            "fill": 4,
+            "size": [
+              0.7,
+              0.85
+            ],
+            "entry": "rise",
+            "entryMs": 220,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; cột đá của đòn đánh thường trồi lên ở đất trống giữa các hàm đá"
           }
         }
       }

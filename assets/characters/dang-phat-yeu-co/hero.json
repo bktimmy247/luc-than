@@ -131,10 +131,11 @@
             "kind": "hop",
             "alternate": 1,
             "size": [
-              0.5,
-              0.62
+              0.3,
+              0.38
             ],
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; tóc quất qua lại từng địch, đổi hướng mỗi lần"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; tóc quất qua lại từng địch, đổi hướng mỗi lần",
+            "mainSize": 0.6
           }
         },
         "cinematic": {
@@ -206,6 +207,52 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "wash": {
+            "color": "#b04ae0",
+            "from": 1300,
+            "full": 1800,
+            "to": 3300,
+            "out": 450,
+            "ground": 0.35,
+            "tint": 0.25,
+            "edge": 0.4,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím độc"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              9,
+              12
+            ],
+            "band": [
+              0.35,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 3200,
+            "size": 1.6,
+            "drop": 0.1,
+            "alpha": 0.9,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; dây gai hoa đỏ của đòn đánh thường còn nở quanh chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              9,
+              18
+            ],
+            "impact": 15,
+            "size": [
+              0.8,
+              0.95
+            ],
+            "entry": "rise",
+            "entryMs": 200,
+            "at": 150,
+            "mirror": "alt",
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; cây ăn thịt mọc lên dưới chân từng địch rồi đớp"
           }
         }
       }

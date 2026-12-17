@@ -212,7 +212,53 @@
               "alpha": 0.3,
               "scale": 1.2
             }
-          }
+          },
+          "wash": {
+            "color": "#ffc23a",
+            "from": 1600,
+            "full": 2100,
+            "to": 2800,
+            "out": 300,
+            "ground": 0.3,
+            "tint": 0.18,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu vàng kim"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                9,
+                13
+              ],
+              "impact": 10,
+              "pieces": "one",
+              "size": 3.4,
+              "y": -0.2,
+              "entry": "fall",
+              "entryMs": 380,
+              "from": 1.6,
+              "alpha": 0.95,
+              "fade": 300,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bàn tay Phật vàng khổng lồ đập xuống phủ cả sân địch"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                17,
+                21
+              ],
+              "impact": 17,
+              "size": [
+                0.7,
+                0.8
+              ],
+              "entry": "pop",
+              "entryMs": 120,
+              "at": 40,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng vàng nổ trên từng địch"
+            }
+          ]
         }
       }
     },

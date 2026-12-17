@@ -201,6 +201,50 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "wash": {
+            "color": "#6fe0d6",
+            "from": 1000,
+            "full": 1500,
+            "to": 3000,
+            "out": 450,
+            "ground": 0.32,
+            "tint": 0.22,
+            "edge": 0.4,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu mộng ngọc"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              11,
+              14
+            ],
+            "band": [
+              0,
+              0.55
+            ],
+            "hit": 0,
+            "delay": 1000,
+            "ms": 2600,
+            "size": 1.1,
+            "drop": -1,
+            "alpha": 0.9,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mây ngủ Zzz của đòn đánh thường bay trên đầu địch sau khi bong bóng vỡ"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              12,
+              23
+            ],
+            "impact": 12,
+            "size": [
+              0.75,
+              0.85
+            ],
+            "entry": "pop",
+            "entryMs": 200,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mỗi địch bị nhốt trong một bong bóng, bong bóng vỡ lần lượt"
           }
         }
       }

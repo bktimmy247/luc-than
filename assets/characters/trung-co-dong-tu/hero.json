@@ -129,7 +129,12 @@
           },
           "stageVariant": {
             "kind": "hop",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; bầy trùng nhảy sang từng địch, mỗi chỗ bung một ổ trùng nhỏ"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; bầy trùng nhảy sang từng địch, mỗi chỗ bung một ổ trùng nhỏ",
+            "mainSize": 0.55,
+            "size": [
+              0.3,
+              0.38
+            ]
           }
         },
         "cinematic": {
@@ -201,7 +206,68 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "sweep": {
+            "clip": "vfx-basic",
+            "frames": [
+              5,
+              8
+            ],
+            "from": 2700,
+            "to": 3000,
+            "size": 1.6,
+            "lanes": 3,
+            "trail": 2,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bầy trùng xanh của đòn đánh thường bay qua từng hàng địch"
+          },
+          "wash": {
+            "color": "#7a4ae0",
+            "from": 2400,
+            "full": 2900,
+            "to": 3800,
+            "out": 400,
+            "ground": 0.38,
+            "tint": 0.25,
+            "edge": 0.42,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím độc"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                2,
+                19
+              ],
+              "impact": 9,
+              "layer": "under",
+              "pieces": "one",
+              "size": 2.4,
+              "x": 1.2,
+              "lift": -0.3,
+              "flip": true,
+              "entry": "rise",
+              "entryMs": 500,
+              "until": 3700,
+              "fade": 400,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; con rết khổng lồ trồi lên sau hàng địch, quay đầu phun độc lên cả sân địch"
+            },
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                10,
+                14
+              ],
+              "impact": 10,
+              "size": [
+                0.7,
+                0.85
+              ],
+              "entry": "pop",
+              "entryMs": 120,
+              "at": 60,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; độc nổ tím trên từng địch"
+            }
+          ]
         }
       }
     },

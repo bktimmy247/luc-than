@@ -130,7 +130,11 @@
           },
           "stageVariant": {
             "kind": "waves",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba con dấu giáng xuống thành ba đợt, quét từ hàng trên xuống hàng dưới, to dần"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba con dấu giáng xuống thành ba đợt, quét từ hàng trên xuống hàng dưới, to dần",
+            "size": [
+              0.75,
+              1.1
+            ]
           }
         },
         "cinematic": {
@@ -208,6 +212,53 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "wash": {
+            "color": "#3fdcae",
+            "from": 2700,
+            "full": 3150,
+            "to": 3900,
+            "out": 400,
+            "ground": 0.35,
+            "tint": 0.25,
+            "edge": 0.4,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu ngọc bích của ấn"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              12,
+              14
+            ],
+            "band": [
+              0.55,
+              1
+            ],
+            "hit": 0,
+            "delay": 500,
+            "ms": 3000,
+            "size": 1.5,
+            "drop": 0.12,
+            "alpha": 0.8,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng ấn đỏ còn in dưới chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-basic",
+            "frames": [
+              5,
+              14
+            ],
+            "impact": 7,
+            "size": [
+              0.8,
+              0.95
+            ],
+            "entry": "fall",
+            "entryMs": 260,
+            "from": 2,
+            "at": 40,
+            "fill": 2,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; ấn vàng đỏ của đòn đánh thường rơi xuống đóng dấu lên từng địch giữa các đợt ấn ngọc"
           }
         }
       }
