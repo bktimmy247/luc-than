@@ -128,7 +128,8 @@
           },
           "stageVariant": {
             "kind": "web",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; tơ tằm nhảy từ địch này sang địch kia rồi kết thành mạng, kén nở giữa mạng"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; tơ tằm nhảy từ địch này sang địch kia rồi kết thành mạng, kén nở giữa mạng",
+            "color": "#7ad8c0"
           }
         },
         "cinematic": {
@@ -200,6 +201,64 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "sweep": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              3,
+              9
+            ],
+            "from": 1700,
+            "to": 2200,
+            "size": 1.2,
+            "lanes": 3,
+            "trail": 1,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bầy bướm tơ của ulti bay qua từng hàng địch"
+          },
+          "wash": {
+            "color": "#7ad8c0",
+            "from": 1700,
+            "full": 2150,
+            "to": 3300,
+            "out": 450,
+            "ground": 0.24,
+            "tint": 0.15,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tơ ngọc"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              22,
+              23
+            ],
+            "band": [
+              0.4,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2600,
+            "size": 1.2,
+            "drop": 0.08,
+            "alpha": 0.8,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bướm tơ còn bay quanh chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              12,
+              23
+            ],
+            "impact": 18,
+            "size": [
+              0.5,
+              0.6
+            ],
+            "entry": "pop",
+            "entryMs": 220,
+            "at": 0,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; kén tơ bọc từng địch rồi vỡ ra thành bướm"
           }
         }
       }

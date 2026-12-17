@@ -2,6 +2,7 @@
 
 - Ngày khóa: 14/12/2026. Áp dụng cho mọi agent sửa hoặc làm mới **ultimate** (animation, VFX, camera, SFX) của tướng authored (`assets/characters/<slug>/hero.json`).
 - Nguồn: 5 tiêu chuẩn chủ dự án đặt ngày 14/12/2026, bản tùy biến cho 2D đã được chủ dự án chọn ("Hướng 1"), và bản thử ulti Thạch Diện Phật Tử.
+- Sổ tay chi tiết từng bước (khối hoa mỹ, không chớp trắng, lấp mép, quay video, test): `docs/VFX-HUONG-DAN-CHI-TIET.md`.
 - Đọc kèm: `docs/COMBAT-HIT-FEEDBACK-STANDARD.md` (số damage, bóng chân), `docs/GLM-HERO-VFX-SFX-GUIDE.md` (chọn asset, ZIP tướng), `docs/HERO-INTEGRATION-STANDARD.md` (cấu trúc tướng). Tài liệu này không thay các tài liệu đó; nó nói riêng về **cảm giác ulti**.
 
 ## 1. Năm tiêu chuẩn (nguyên văn chủ dự án)
