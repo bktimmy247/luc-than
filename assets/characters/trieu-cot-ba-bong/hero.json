@@ -129,7 +129,8 @@
           },
           "stageVariant": {
             "kind": "ring",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; năm bóng triều từ vòng ngoài cuộn vào tâm"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; năm bóng triều từ vòng ngoài cuộn vào tâm",
+            "color": "#7a4ae0"
           }
         },
         "cinematic": {
@@ -201,6 +202,64 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "sweep": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              3,
+              11
+            ],
+            "from": 1850,
+            "to": 2400,
+            "size": 1.7,
+            "lanes": 3,
+            "trail": 2,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; con sóng tím của ulti cuộn qua từng hàng địch"
+          },
+          "wash": {
+            "color": "#8a5ae8",
+            "from": 1800,
+            "full": 2300,
+            "to": 3300,
+            "out": 450,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.32,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím biển đêm"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              14,
+              15
+            ],
+            "band": [
+              0.3,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 3000,
+            "size": 1.4,
+            "drop": 0.1,
+            "alpha": 0.9,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; xương cá của đòn đánh thường còn nằm dưới chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-basic",
+            "frames": [
+              8,
+              13
+            ],
+            "impact": 12,
+            "size": [
+              0.7,
+              0.85
+            ],
+            "entry": "rise",
+            "entryMs": 200,
+            "at": 60,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bàn tay xương của đòn đánh thường trồi lên tóm từng địch"
           }
         }
       }
