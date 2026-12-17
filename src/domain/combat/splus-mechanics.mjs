@@ -165,6 +165,12 @@ export function createSplusMechanics(options={}) {
     damage(actor,target,{raw,type:'true',action:'passive',secondary:true,noTriggers:true});
     if(alive(target)&&rng('splus.da-diep-charm')<0.4){emit('daDiepCharm',actor,target,{effect:'confusion'});addStatus(actor,target,{type:'confusion',turns:1,polarity:'debuff'});}
   }
+  // Owner 17/12/2026: "nếu tướng mà ulti đơn thì damage sẽ phải tương đương với ulti toàn đội của tướng khác".
+  // Ulti toàn đội gây 200% Công lên MỖI địch còn sống, nên ulti đánh 1 địch gây 200% × số địch còn sống lúc ra đòn
+  // (6 địch = 1200%), không bao giờ thấp hơn mức riêng cũ của tướng (280%, Nyx 310%).
+  // Owner 17/12/2026 chọn "Trần 600%": tối đa 600% để ulti đơn không hạ gục ngay một tướng đầy máu.
+  const SOLO_ULT_PER_FOE=2,SOLO_ULT_CAP=6;
+  function soloUltPower(actor,base){return Math.max(base,Math.min(SOLO_ULT_CAP,SOLO_ULT_PER_FOE*foes(actor).length));}
   const INK_SET=new Set(['inkMark','speedDown','armorDown']);
   function khaosInk(actor,target){
     mark(actor,target,'inkMark',0,{turns:3,stack:true,maxStacks:3,polarity:'debuff',iconId:'inkMark'});
@@ -728,7 +734,7 @@ export function createSplusMechanics(options={}) {
     // Cân Hồn Phán Quan (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/can-hon-phan-quan.test.mjs.
     can_hon_phan_quan(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Cốt Luân Thiết Nữ: đòn thường 110% một địch. Ulti (owner 16/12/2026, ném nhiều đợt như Thổ A) đánh toàn bộ địch
@@ -748,7 +754,7 @@ export function createSplusMechanics(options={}) {
     // Mộ Bia Kiếm Khách (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/mo-bia-kiem-khach.test.mjs.
     mo_bia_kiem_khach(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Mộng Diệp Lang (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -814,7 +820,7 @@ export function createSplusMechanics(options={}) {
     // Xích Nhật Đao Đồng (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/xich-nhat-dao-dong.test.mjs.
     xich_nhat_dao_dong(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Hồ Lô Thôn Thiên Đồng (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -826,7 +832,7 @@ export function createSplusMechanics(options={}) {
     // Trúc Nhân Vô Cốt (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/truc-nhan-vo-cot.test.mjs.
     truc_nhan_vo_cot(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Sa Lậu Lão Quỷ (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -880,7 +886,7 @@ export function createSplusMechanics(options={}) {
     // Đinh Ba Hải Tặc Câm (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/dinh-ba-hai-tac-cam.test.mjs.
     dinh_ba_hai_tac_cam(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Khô Lâu Chẩm Nữ (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -898,7 +904,7 @@ export function createSplusMechanics(options={}) {
     // Thiết Hạc Đạo Nhân (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/thiet-hac-dao-nhan.test.mjs.
     thiet_hac_dao_nhan(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Hoa Nghiệt Nữ (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -916,7 +922,7 @@ export function createSplusMechanics(options={}) {
     // Ngư Cốt Kiếm Cơ (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/ngu-cot-kiem-co.test.mjs.
     ngu_cot_kiem_co(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Nấm Độc Tiểu Vu (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -934,13 +940,13 @@ export function createSplusMechanics(options={}) {
     // Kim Ô Chiến Thần (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/kim-o-chien-than.test.mjs.
     kim_o_chien_than(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Thiết Thi Ma Quân (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/thiet-thi-ma-quan.test.mjs.
     thiet_thi_ma_quan(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Thanh Đế Xuân Thần (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -952,7 +958,7 @@ export function createSplusMechanics(options={}) {
     // Nghiệp Hỏa Tu La (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/nghiep-hoa-tu-la.test.mjs.
     nghiep_hoa_tu_la(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Bạch Hổ Sát Thần: Săn mồi + Hổ Ấn (rules ở BACH_HO phía trên). Test: tests/bach-ho-sat-than.test.mjs.
@@ -962,7 +968,7 @@ export function createSplusMechanics(options={}) {
         if(alive(target))bachHoAddMark(actor,target);
       }else{
         const marks=bachHoMarks(target);
-        bachHoStrike(actor,target,2.8/cast.hits,'ultimate');
+        bachHoStrike(actor,target,soloUltPower(actor,2.8)/cast.hits,'ultimate');
         if(marks>0){
           target.splus.memory.hoAn=0;
           emit('hoAnBurst',actor,target,{consumed:marks});
@@ -1039,7 +1045,7 @@ export function createSplusMechanics(options={}) {
     // NYX (scaffold): default rule 100% / 310% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/nyx.test.mjs.
     nyx(actor,target,cast,index){
-      const power=cast.kind==='basic'?1:3.1;
+      const power=cast.kind==='basic'?1:soloUltPower(actor,3.1);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     tinh_mac(actor,target,cast,index){
