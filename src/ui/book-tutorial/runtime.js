@@ -89,10 +89,14 @@
     for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     return b;
   }
+  function sfxLevel() {
+    try { const v = P && P.profile && P.profile.vol, x = Number(v && v.sfx != null ? v.sfx : 1); return Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 1; } catch (_) { return 1; }
+  }
   function sfx(kind) {
     const c = audioCtx(); if (!c) return;
+    const lv = sfxLevel(); if (lv <= 0) return;
     try {
-      const t = c.currentTime, out = c.createGain(); out.gain.value = 0.5; out.connect(c.destination);
+      const t = c.currentTime, out = c.createGain(); out.gain.value = 0.5 * lv; out.connect(c.destination);
       const thump = (f0, f1, dur, vol) => {
         const o = c.createOscillator(), g = c.createGain();
         o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -113,6 +117,85 @@
       else if (kind === 'stamp') { thump(160, 38, 0.5, 1); hiss(0.18, 900, 0.6, 0.4, 0.003); hiss(0.4, 2600, 1, 0.08, 0.05, 0.05); }
       else if (kind === 'close') { thump(110, 40, 0.38, 0.85); hiss(0.22, 500, 0.8, 0.3, 0.005); }
     } catch (_) {}
+  }
+
+  // ---------- giọng đọc (ElevenLabs) ----------
+  // Mỗi trang đọc một câu khi sách mở xong (sau tiếng khóa bật). Lật trang, bấm nút, bỏ qua hay
+  // sách gập thì giọng tắt dần ~0,2 giây. Âm lượng theo "Hiệu ứng âm thanh" trong Cài đặt; để 0 thì
+  // không đọc. Lỗi tải hay trình duyệt chưa cho phát tiếng thì sách vẫn chạy bình thường.
+  const VOICES = BS.VOICES || {};
+  const voiceSet = (() => {
+    const pick = String(q.get('bookVoice') || '').toLowerCase();
+    if (pick && VOICES[pick]) { try { localStorage.setItem('hv_book_voice', pick); } catch (_) {} return pick; }
+    try { const s = localStorage.getItem('hv_book_voice'); if (s && VOICES[s]) return s; } catch (_) {}
+    return BS.VOICE_DEFAULT && VOICES[BS.VOICE_DEFAULT] ? BS.VOICE_DEFAULT : Object.keys(VOICES)[0];
+  })();
+  function voiceUrl(i) { const s = STEPS[i], set = VOICES[voiceSet]; return (s && set && set[s.key]) || null; }
+  function voiceLevel() {
+    const p = saveObj(), v = p && p.profile && p.profile.vol;
+    const n = v && v.voice != null ? v.voice : v && v.sfx != null ? v.sfx : 1;
+    const x = Number(n); return Number.isFinite(x) ? Math.max(0, Math.min(1, x)) : 1;
+  }
+  function voiceCtx() {
+    try { const A = window.HonVietAudio, c = (A && A.context && A.context()) || window.__HV_EARLY_CTX; return c || null; } catch (_) { return null; }
+  }
+  const voiceBufs = new Map();
+  function loadVoice(url) {
+    if (!url) return Promise.resolve(null);
+    if (voiceBufs.has(url)) return voiceBufs.get(url);
+    const p = (async () => {
+      const A = window.HonVietAudio;
+      if (A && A.preload) { try { const b = await A.preload(url); if (b && b.duration) return b; } catch (_) {} }
+      const c = voiceCtx(); if (!c) return null;
+      const r = await fetch(url, { cache: 'force-cache' }); if (!r.ok) throw new Error('voice ' + r.status);
+      return await c.decodeAudioData(await r.arrayBuffer());
+    })().catch(() => { voiceBufs.delete(url); return null; });
+    voiceBufs.set(url, p); return p;
+  }
+  let voiceNow = null, voiceToken = 0, voiceGesture = null;
+  function stopVoice(fadeMs) {
+    voiceToken++;
+    if (voiceGesture) { voiceGesture(); voiceGesture = null; }
+    const v = voiceNow; voiceNow = null; if (!v) return;
+    try {
+      const t = v.c.currentTime, f = Math.max(0.02, (fadeMs == null ? 200 : fadeMs) / 1000);
+      v.g.gain.cancelScheduledValues(t); v.g.gain.setValueAtTime(v.g.gain.value, t);
+      v.g.gain.linearRampToValueAtTime(0.0001, t + f); v.s.stop(t + f + 0.02);
+    } catch (_) { try { v.s.stop(); } catch (_e) {} }
+  }
+  function playVoice(i, delayMs) {
+    stopVoice(120);
+    const url = voiceUrl(i), level = voiceLevel();
+    if (!url || level <= 0) return;
+    const token = voiceToken, at = performance.now() + (delayMs || 0);
+    loadVoice(url).then(buf => {
+      if (!buf || token !== voiceToken) return;
+      const go = () => {
+        if (token !== voiceToken || phase !== 'book' || prog.step !== i) return;
+        const c = voiceCtx(); if (!c || c.state !== 'running') return false;
+        try {
+          const s = c.createBufferSource(), g = c.createGain(), t = c.currentTime;
+          s.buffer = buf; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(level, t + 0.06);
+          s.connect(g); g.connect(c.destination); s.start(t);
+          s.onended = () => { if (voiceNow && voiceNow.s === s) voiceNow = null; };
+          voiceNow = { c, s, g }; return true;
+        } catch (_) { return false; }
+      };
+      const wait = Math.max(0, at - performance.now());
+      setTimeout(() => {
+        if (go() !== false) return;
+        // iOS: tiếng chỉ mở sau một lần chạm. Chạm đầu tiên vào sách sẽ bắt đầu đọc trang đang mở.
+        const once = e => {
+          // chạm vào nút dưới sách thì trang sắp đóng, không bắt đầu đọc nữa
+          if (e && e.target && bar && bar.contains(e.target)) return;
+          off(); try { const c = voiceCtx(); if (c && c.state !== 'running' && c.resume) c.resume().then(go, () => {}); else go(); } catch (_) {} };
+        const evs = ['pointerdown', 'touchend', 'keydown'];
+        const off = () => { evs.forEach(e => removeEventListener(e, once, true)); if (voiceGesture === off) voiceGesture = null; };
+        evs.forEach(e => addEventListener(e, once, true));
+        voiceGesture = off;
+      }, wait);
+    });
+    const next = voiceUrl(Math.min(i + 1, STEPS.length - 1)); if (next) setTimeout(() => loadVoice(next), 2500);
   }
 
   // ---------- DOM ----------
@@ -206,6 +289,7 @@
     live.textContent = s.left.title + '. ' + (s.right.lines || []).join(' ') + (s.right.task ? ' ' + s.right.task : '');
     if (!first) sfx('flip');
     setTimeout(() => sfx('clasp'), reduced ? 0 : 330);
+    playVoice(i, reduced ? 250 : 650);
     // nút hiện khi chữ đã thấm xong
     setTimeout(() => { if (phase === 'book') showBar(true); }, reduced ? 350 : 1350);
     if (s.stamp) setTimeout(() => { if (phase === 'book') director.stamp(performance.now()); }, reduced ? 300 : 1250);
@@ -215,7 +299,7 @@
   function onCta() {
     if (phase !== 'book') return;
     const s = STEPS[prog.step];
-    showBar(false);
+    showBar(false); stopVoice(220);
     if (s.final) { finish(); return; }
     const t = s.target ? locate(s.target, s.inBattle) : null;
     setPhase('closing');
@@ -223,13 +307,14 @@
   }
   function onSkip() {
     prog = { step: prog.step, done: true }; writeProgress(prog);
-    showBar(false); setPhase('closing'); director.close(performance.now(), null);
+    showBar(false); stopVoice(180); setPhase('closing'); director.close(performance.now(), null);
   }
   function finish() {
     prog = { step: STEPS.length - 1, done: true }; writeProgress(prog);
-    setPhase('closing'); director.close(performance.now(), null);
+    stopVoice(600); setPhase('closing'); director.close(performance.now(), null);
   }
   function onClosed() {
+    stopVoice(150);
     if (prog.done) { setPhase('idle'); stopSoon(); return; }
     const s = STEPS[prog.step];
     if (s.key === 'speed') { const st = battleState(); speedAtHint = st ? st.speed : 1; }
@@ -306,6 +391,7 @@
   function start(force) {
     if (started && !force) return;
     started = true;
+    loadVoice(voiceUrl(prog.step));
     Promise.all([loadImages(), loadFonts()]).then(() => {
       build(); if (renderer) renderer.invalidate();
       if (root) root.classList.remove('is-gone');
@@ -331,8 +417,8 @@
   }
 
   window.HonVietBookTutorial = Object.freeze({
-    replay() { prog = { step: 0, done: false }; writeProgress(prog); opened = false; shownStep = -1; resultSeen = false; if (director) director.reset(); start(true); setPhase('idle'); loop(); },
-    state() { return { phase, step: prog.step, done: prog.done, key: STEPS[prog.step] && STEPS[prog.step].key, hint: !!hintRect }; },
+    replay() { stopVoice(100); prog = { step: 0, done: false }; writeProgress(prog); opened = false; shownStep = -1; resultSeen = false; if (director) director.reset(); start(true); setPhase('idle'); loop(); },
+    state() { return { phase, step: prog.step, done: prog.done, key: STEPS[prog.step] && STEPS[prog.step].key, hint: !!hintRect, voice: voiceSet, speaking: !!voiceNow }; },
     skip() { onSkip(); }
   });
 
