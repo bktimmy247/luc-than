@@ -76,5 +76,16 @@
     sword: 'assets/ui/campaign/challenge-sword-v2.webp',
     forest: 'assets/ui/campaign/forest-map-v1.webp'
   };
-  g.HonVietBookSteps = Object.freeze({ STEPS, IMAGES });
+  // Giọng đọc Thiên Thư (ElevenLabs eleven_v4, 17/12/2026): giọng nam Vinh, anh chọn sau khi nghe
+  // thử giọng nữ miền Nam. Trang thiếu file thì im lặng.
+  const VOICES = {
+    nam: {
+      city: 'assets/audio/thien-thu/nam/1-city.mp3',
+      map: 'assets/audio/thien-thu/nam/2-map.mp3',
+      challenge: 'assets/audio/thien-thu/nam/3-challenge.mp3',
+      speed: 'assets/audio/thien-thu/nam/4-speed.mp3',
+      final: 'assets/audio/thien-thu/nam/5-final.mp3'
+    }
+  };
+  g.HonVietBookSteps = Object.freeze({ STEPS, IMAGES, VOICES, VOICE_DEFAULT: 'nam' });
 })(typeof globalThis !== 'undefined' ? globalThis : window);
