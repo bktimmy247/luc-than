@@ -199,7 +199,7 @@ function createCloudSession(deps) {
     } catch (e) {
       if (typeof toast === 'function') toast('Google: ' + ((e && e.message) || e));
     }
-    try { history.replaceState({}, '', location.pathname + location.hash); } catch {}
+    try { const keepQa = new URLSearchParams(location.search).get('qa'); history.replaceState({}, '', location.pathname + (keepQa ? '?qa=' + encodeURIComponent(keepQa) : '') + location.hash); } catch {}
   }
 
   function enhance() {

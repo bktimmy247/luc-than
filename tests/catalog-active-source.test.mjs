@@ -38,9 +38,18 @@ test('active index catalog is classified without silently hiding known legacy is
   assert.deepEqual(report.summary.negativePriceIds, []);
   assert.deepEqual(report.summary.invalidPriceIds, []);
   assert.equal(report.summary.issueCountByCode.MISSING_SCENE_REF, 5);
-  assert.equal(report.summary.issueCountByCode.LEGACY_REWARD_HERO, 11);
+  // Chương truyện và lời thoại giờ trỏ về đội hình chính thức: không còn phần thưởng tướng cũ.
+  assert.equal(report.summary.issueCountByCode.LEGACY_REWARD_HERO, undefined);
   // The 57 authored hero.json installs are shipped DATA heroes that the official catalog registry
   // does not list yet: main's dist reports them as UNKNOWN_PLAYABLE_ID (not hidden, not dropped).
   assert.equal(report.summary.issueCountByCode.UNKNOWN_PLAYABLE_ID, 57);
-  assert.deepEqual([...codes].sort(), ['LEGACY_REWARD_HERO', 'MISSING_SCENE_REF', 'UNKNOWN_PLAYABLE_ID']);
+  // Chương 2–6 trỏ về tướng S+ cài từ hero.json. Bộ đọc tĩnh không thấy khối cài đó (giống 57
+  // UNKNOWN_PLAYABLE_ID ở trên), nên báo UNKNOWN_REWARD_HERO_ID; mỗi id đó phải là tướng playable thật.
+  const unknownRewards = report.issues.filter((entry) => entry.code === 'UNKNOWN_REWARD_HERO_ID');
+  assert.equal(unknownRewards.length, 9);
+  for (const entry of unknownRewards) {
+    assert.ok(catalog.playableIds.includes(entry.id), entry.id + ' phải là tướng playable');
+    assert.match(source, new RegExp('"' + entry.id + '":\\{"he"'), entry.id + ' phải có trong khối cài tướng');
+  }
+  assert.deepEqual([...codes].sort(), ['MISSING_SCENE_REF', 'UNKNOWN_PLAYABLE_ID', 'UNKNOWN_REWARD_HERO_ID']);
 });

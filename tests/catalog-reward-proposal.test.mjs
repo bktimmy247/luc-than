@@ -4,7 +4,6 @@ import test from 'node:test';
 
 import { extractCatalogFromRuntimeSource } from '../src/domain/catalog/extract-catalog.mjs';
 import {
-  L02B_REWARD_MAPPING_PROPOSAL,
   validateRewardMappingProposal
 } from '../src/domain/catalog/reward-mapping-proposal.mjs';
 
@@ -13,33 +12,52 @@ const catalog = extractCatalogFromRuntimeSource(source);
 const legacyHeroIds = Object.keys(catalog.heroes)
   .filter(id => !catalog.playableIds.includes(id));
 
-test('L02b proposal covers every active legacy chapter reward without changing reward values', () => {
-  const chaptersBefore = JSON.stringify(catalog.chapters);
-  const result = validateRewardMappingProposal({
-    chapters: catalog.chapters,
-    playableHeroIds: catalog.playableIds,
-    legacyHeroIds
-  });
-
-  assert.equal(result.ok, true, JSON.stringify(result.errors, null, 2));
-  assert.equal(result.summary.chapterCount, 6);
-  assert.equal(result.summary.proposalCount, 6);
-  assert.equal(result.summary.legacyRewardRefCount, 11);
-  assert.equal(result.summary.coveredLegacyRefCount, 11);
-  assert.equal(result.summary.noUnlockHeroCount, 6);
-  assert.deepEqual(result.summary.proposedTargetIds, [
-    'co_dao_ganh_hoi',
-    'phong_tu',
-    'thuy_nuong_roi_nuoc',
-    'luc_anh',
-    'to_diep',
-    'dinh_loi'
-  ]);
-  assert.equal(JSON.stringify(catalog.chapters), chaptersBefore);
+test('chapter rewards point at the active roster, so the L02b legacy proposal is superseded', () => {
+  // Owner 2026-12-17 ("sửa hết 18 lỗi"): quà chương nay trỏ thẳng vào tướng đang hoạt động.
+  const retired = new Set(JSON.parse(source.match(/RETIRED_HERO_IDS=Object\.freeze\((\[[^\]]*\])/)[1]));
+  const active = catalog.playableIds.filter(id => !retired.has(id));
+  assert.equal(catalog.chapters.length, 6);
+  for (const chapter of catalog.chapters) {
+    assert.ok(active.includes(chapter.reward.shardHero), chapter.id + ' shardHero ' + chapter.reward.shardHero);
+    assert.equal(chapter.reward.shards, 40);
+    if (chapter.unlockHero) assert.equal(chapter.unlockHero, chapter.reward.shardHero, chapter.id);
+  }
 });
 
+// Fixture dựng từ chương hiện tại (quà đã trỏ thẳng vào roster đang hoạt động), không phải
+// bảng L02B cũ đã bị thay thế — để test vẫn canh đúng danh sách proposal đang có hiệu lực.
+function proposalFromChapters(chapters) {
+  return chapters.map(chapter => ({
+    chapterId: chapter.id,
+    chapterName: chapter.name,
+    legacyRefs: [
+      { field: 'reward.shardHero', id: chapter.reward.shardHero },
+      ...(chapter.unlockHero ? [{ field: 'unlockHero', id: chapter.unlockHero }] : [])
+    ],
+    proposedReward: {
+      gold: chapter.reward.gold,
+      gems: chapter.reward.gems,
+      shards: chapter.reward.shards,
+      shardHero: chapter.reward.shardHero
+    },
+    removeFields: chapter.unlockHero ? ['unlockHero'] : []
+  }));
+}
+
 test('L02b proposal rejects legacy or non-playable replacement targets', () => {
-  const invalidProposal = L02B_REWARD_MAPPING_PROPOSAL.map(row =>
+  const fixture = proposalFromChapters(catalog.chapters);
+  const baseline = validateRewardMappingProposal({
+    chapters: catalog.chapters,
+    playableHeroIds: catalog.playableIds,
+    legacyHeroIds,
+    proposal: fixture
+  });
+  assert.equal(baseline.ok, true, JSON.stringify(baseline.errors, null, 2));
+  assert.equal(baseline.summary.chapterCount, 6);
+  assert.equal(baseline.summary.proposalCount, 6);
+  assert.equal(baseline.summary.coveredLegacyRefCount, baseline.summary.legacyRewardRefCount);
+
+  const invalidProposal = fixture.map(row =>
     row.chapterId === 'ch1'
       ? {
           ...row,
