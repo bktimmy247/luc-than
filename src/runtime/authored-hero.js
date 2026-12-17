@@ -1422,7 +1422,14 @@ var AUTHORED_VFX_HOLD={
  'nam-doc-tieu-vu|vfx-ultimate':{5:6},
  'toa-lien-tu-nu|vfx-ultimate':{16:15,20:22,21:22},
  'kinh-ho-yeu|vfx-ultimate':{20:19,21:22},
- 'toan-ban-thuong-nhan|vfx-ultimate':{8:7,9:10}
+ 'toan-ban-thuong-nhan|vfx-ultimate':{8:7,9:10},
+ // round 3 (owner 17/12/2026 "Làm cả 7", after "Đề xuất tiếp"): the star/core bursts of the last seven team ultis
+ 'bach-y-van-phong|vfx-ultimate':{18:17,19:20},
+ 'chi-dien-hon-su|vfx-ultimate':{20:19},
+ 'huong-hoa-vo-dau-tang|vfx-ultimate':{17:16,18:20,19:20},
+ 'kho-lau-cham-nu|vfx-ultimate':{9:11,10:11},
+ 'sa-lau-lao-quy|vfx-ultimate':{5:4,18:17,19:21,20:21},
+ 'tam-ti-lao-mau|vfx-ultimate':{19:18,20:22,21:22}
 };
 function authoredHoldFrame(def,key,frame){const t=def&&AUTHORED_VFX_HOLD[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){

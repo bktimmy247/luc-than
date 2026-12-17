@@ -129,7 +129,8 @@
           },
           "stageVariant": {
             "kind": "strings",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; mặt nạ treo trên cao giật dây rối xuống từng địch"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; mặt nạ treo trên cao giật dây rối xuống từng địch",
+            "color": "#9a5ae0"
           }
         },
         "cinematic": {
@@ -201,7 +202,74 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#9a5ae0",
+            "from": 1150,
+            "full": 1600,
+            "to": 3000,
+            "out": 450,
+            "ground": 0.24,
+            "tint": 0.16,
+            "edge": 0.32,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím hồn"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              13,
+              15
+            ],
+            "band": [
+              0.35,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2800,
+            "size": 1.2,
+            "drop": 0.08,
+            "alpha": 0.85,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hồn ma xanh của đòn đánh thường còn lượn quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                2,
+                5
+              ],
+              "impact": 5,
+              "layer": "under",
+              "pieces": "one",
+              "size": 1.7,
+              "lift": 0.4,
+              "entry": "pop",
+              "entryMs": 320,
+              "at": -450,
+              "until": 2900,
+              "fade": 350,
+              "alpha": 0.75,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mặt nạ quỷ lớn hiện trên đầu cả sân địch"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                9,
+                18
+              ],
+              "impact": 16,
+              "size": [
+                0.55,
+                0.65
+              ],
+              "entry": "pop",
+              "entryMs": 200,
+              "at": 40,
+              "step": 90,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng mặt nạ nhỏ quây quanh từng địch rồi siết lại"
+            }
+          ]
         }
       }
     },
