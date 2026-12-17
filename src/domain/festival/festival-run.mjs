@@ -197,6 +197,7 @@ export function normalizeHoadang(src, day) {
 export function normalizeBachBao(src) {
   const b = src && typeof src === 'object' ? src : {};
   return {
+    ...b,
     spins: Math.max(0, asInt(b.spins, 0)),
     chests: Math.max(0, asInt(b.chests, 0)),
     supreme: Math.max(0, asInt(b.supreme, 0)),

@@ -279,7 +279,7 @@
     list.className = 'hv-dp-list';
     const steps = typeof BREAKTHROUGH_STEPS !== 'undefined' ? BREAKTHROUGH_STEPS : [];
     const state = typeof canBreakthrough === 'function'
-      ? canBreakthrough(P, id, { level: heroLevel(id), stars: heroStars(id), gold: P.gold, tinh: econ().tinh })
+      ? canBreakthrough(P, id, { level: heroLevel(id), stars: heroStars(id), gold: P.gold, tinh: P.tinh || 0 })
       : { ok: false, code: 'UNAVAILABLE', message: '' };
     for (const step of steps) {
       const done = step.id <= opened;

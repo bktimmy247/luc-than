@@ -3466,9 +3466,9 @@ function heroBreakthrough(id){
   if(!P.heroes[id]||!P.heroes[id].owned) return {ok:false,msg:'Chưa sở hữu tướng này.'};
   if(typeof prepareBreakthrough!=='function') return {ok:false,msg:'Chưa sẵn sàng.'};
   const e=econ();
-  const check=prepareBreakthrough(P,id,{level:heroLevel(id),stars:heroStars(id),gold:P.gold,tinh:e.tinh});
+  const check=prepareBreakthrough(P,id,{level:heroLevel(id),stars:heroStars(id),gold:P.gold,tinh:P.tinh||0});
   if(!check.ok){ toast(check.message); return check; }
-  P.gold-=check.cost.gold; e.tinh-=check.cost.tinh;
+  P.gold-=check.cost.gold; P.tinh=(P.tinh||0)-check.cost.tinh;
   P.heroes[id].dp=check.levelAfter;
   questProgress('level',1);
   persist();
@@ -6430,8 +6430,8 @@ const GUILD_WAR_RIVALS=[
  {id:'mat_trang',name:'Đoàn Mặt Trăng Vỡ',rating:1240,bonus:'Nộ nhanh, dồn kỹ năng'}];
 function myGuild(){ return P.guild&&P.guild.id?GUILDS.find(g=>g.id===P.guild.id):null; }
 function ensureGuildDepth(){ if(!P.guild)return; P.guild.techPts=Number(P.guild.techPts||0); P.guild.dailyEarned=Number(P.guild.dailyEarned||0); P.guild.tech=P.guild.tech||{war:0,guard:0,supply:0}; ['war','guard','supply'].forEach(k=>P.guild.tech[k]=Math.max(0,Math.min(5,Number(P.guild.tech[k]||0))));
-  P.guild.missions=P.guild.missions||{day:today(),battle:0,win:0,donate:0,claimed:[]}; if(P.guild.missions.day!==today())P.guild.missions={day:today(),battle:0,win:0,donate:0,claimed:[]};
-  P.guild.boss=P.guild.boss||{day:today(),attempts:0,phase:1,cleared:[],bestDamage:0}; if(P.guild.boss.day!==today()){P.guild.boss.day=today();P.guild.boss.attempts=0;}
+  P.guild.missions=P.guild.missions||{day:today(),battle:0,win:0,donate:0,claimed:[]}; if(P.guild.missions.day!==today()){P.guild.missions={day:today(),battle:0,win:0,donate:0,claimed:[]};P.guild.dailyEarned=0;}
+  P.guild.boss=P.guild.boss||{day:today(),attempts:0,phase:1,cleared:[],bestDamage:0}; if(P.guild.boss.day!==today()){P.guild.boss.day=today();P.guild.boss.attempts=0;P.guild.boss.phase=1;P.guild.boss.cleared=[];}
   P.guild.campaign=P.guild.campaign||{node:1,claimed:[]}; P.guild.war=P.guild.war||{rating:1000,wins:0,losses:0,day:today(),attempts:0,defense:[]}; if(P.guild.war.day!==today()){P.guild.war.day=today();P.guild.war.attempts=0;}
 }
 function guildPct(){ const g=myGuild(); if(!g||!g.stat) return {stat:null,pct:0}; return {stat:g.stat,pct:g.pct+0.005*Math.min(9,(P.guild.level||1)-1)}; }

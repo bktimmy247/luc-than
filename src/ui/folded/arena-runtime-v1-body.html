@@ -99,7 +99,8 @@ function normalizeArena(src) {
     rank: Math.max(1, asInt(row.rank, base.rank)),
     best: Math.max(1, asInt(row.best, base.best)),
     claimed: Array.isArray(row.claimed) ? row.claimed.map(n => asInt(n, 0)) : [],
-    rivals: Array.isArray(row.rivals) ? row.rivals.map(r => ({ ...r })) : []
+    rivals: Array.isArray(row.rivals) ? row.rivals.map(r => ({ ...r })) : [],
+    ...(row.rivalry && typeof row.rivalry === 'object' ? { rivalry: { ...row.rivalry } } : {})
   };
 }
 
