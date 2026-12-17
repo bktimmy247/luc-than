@@ -8,6 +8,8 @@
   const ICONS = ['assets/result-v7/icons/icon-vang-e67534a1.webp', 'assets/result-v7/icons/icon-sach-exp-eae50b19.webp',
     'assets/result-v7/icons/icon-tinh-thong-d0d9461b.webp'];
   let pending = null;
+  // decode the material icons up front so the first level-up already shows them in flight
+  const warm = () => { try { for (const src of ICONS) { const im = new Image(); im.decoding = 'async'; im.src = src; } } catch (_) {} };
   const levelOf = id => { try { return typeof heroLevel === 'function' ? Number(heroLevel(id)) || 0 : 0; } catch (_) { return 0; } };
   const currentHero = () => {
     try { if (typeof ST !== 'undefined' && ST && ST._heroDetailId) return ST._heroDetailId; } catch (_) {}
@@ -124,8 +126,8 @@
   };
   const observer = new MutationObserver(() => { if (pending) setTimeout(settle, 60); });
   const start = () => observer.observe(document.body, { subtree: true, childList: true });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { start(); warm(); });
+  else { start(); warm(); }
   if (typeof window !== 'undefined') window.__hvUpgradePillar = { play };
 })();
 </script>

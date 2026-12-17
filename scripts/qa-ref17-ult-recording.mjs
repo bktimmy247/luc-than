@@ -15,7 +15,7 @@ const label=process.argv[2]||'run';
 const out=resolve('evidence/ref17',label);
 rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
 const HEROES=['bich_diep_thuyen_phu','thiet_phien_ke_nu','lang_chan','nguyet_diep','lang_tieu','qua_nhan_khong_mat','tinh_mac'];
-const FOES=['luc_anh','dinh_loi','thay_mo','ong_hang_pho','hero_splus_linh_dong','hero_splus_bach_dien'];
+const FOES=['tieu_linh','khiet_dan','thach_thai_mau','sa_lau_lao_quy','tam_lo_hong_nu','khac_an_lao_tuong'];
 const report={label,revision:(()=>{try{return execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();}catch{return 'unknown';}})(),
   scope:'Headless Chrome on the production build; battle page driven by its qaPhase01 hook; not a phone',clips:{},errors:[]};
 
@@ -62,7 +62,9 @@ for(const hero of HEROES){
     await page.evaluate(`(()=>{const a=__HON_VIET__;if(a.getState().mode!=='battle'){const b=document.getElementById('startBattle');if(b&&b.offsetParent)b.click();else a.start();}})()`);
     await page.wait('__HON_VIET__.getState().mode==="battle"',30000);
     await page.evaluate(`(()=>{const a=__HON_VIET__;if(a.getState().auto)a.toggleAuto?.();})()`);
-    await sleep(2500);
+    // let every hero's idle art decode before the cast
+    await page.wait('Object.values(window.__HV_BATTLE_ASSET_QA?.paints?.()||{}).filter(n=>n>0).length>=6',20000).catch(()=>{});
+    await sleep(3500);
     await record(page,'ult-'+hero,async()=>{
       await sleep(400);
       const before=await page.evaluate('(window.__HV_BATTLE_PHASE1_TRACE?.events()||[]).length');

@@ -139,7 +139,7 @@ function domScope({level}){
   addEventListener:(t,f,c)=>listeners.push({t,f,c})};
  class MO{constructor(f){observer=f;}observe(){}}
  class Element{}Object.setPrototypeOf(lv,Element.prototype);
- const s=vm.createContext({document,window:{innerHeight:800,matchMedia:()=>({matches:false})},MutationObserver:MO,Element,Math,Number,
+ const s=vm.createContext({Image:class{},document,window:{innerHeight:800,matchMedia:()=>({matches:false})},MutationObserver:MO,Element,Math,Number,
   setTimeout:(f,ms)=>{timers.push(f);return 1;},heroLevel:()=>level.v,ST:{_heroDetailId:'tinh_mac'}});
  s.window.window=s.window;
  const html=readFileSync('src/ui/folded/upgrade-pillar-fx-body.html','utf8');
