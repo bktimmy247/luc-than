@@ -113,3 +113,23 @@ test('the strikes of the seven draw finite frames inside the ulti, under and ove
     for (const s of sprites) if (s.key === 'vfx-ultimate') assert.ok(!(String(s.frame) in hold), `${slug}: no white frame ${s.frame}`);
   }
 });
+
+test('a victim of an ulti with an element wash flashes in that colour, not white; other heroes keep white', () => {
+  const units = {a: {id: 'a', x: 300, y: 520, team: 0}, e0: {id: 'e0', x: 1065, y: 520, team: 1, h: 230}};
+  const g = sandbox({getUnit: id => units[id]});
+  g.authoredBodyHeight = u => u.h || 230;
+  const victim = {flash: 0.9, flashMs: 160, knock: 0.18, delay: 80, knockMs: 140, recoverMs: 520};
+  for (const slug of SEVEN) {
+    const u = hero(slug).battle.actions.ultimate;
+    if (!u.cinematic.feel?.victim) continue;
+    g.authoredFeel.knocks.clear();
+    g.authoredFeelImpact({spec: u, actor: units.a, targets: ['e0']}, Number(u.cinematic.feel.hit) || 0);
+    const k = g.authoredFeelKnock(units.e0, 0);
+    assert.ok(k && k.flash > 0, slug + ': victim flashes');
+    assert.equal(k.color, u.cinematic.wash.color, slug + ': in the wash colour');
+  }
+  g.authoredFeel.knocks.clear();
+  g.authoredFeelImpact({spec: {hits: [100], cinematic: {feel: {hit: 0, victim}}}, actor: units.a, targets: ['e0']}, 0);
+  assert.equal(g.authoredFeelKnock(units.e0, 0).color, null, 'no wash: the white flash is unchanged');
+  assert.match(runtime, /authoredGhostSprite\(def,key,Math\.floor\(frame\),color\|\|'#ffffff'\)/);
+});
