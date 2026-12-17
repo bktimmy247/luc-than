@@ -127,7 +127,17 @@
           "vfx": "vfx-ultimate",
           "anchor": "body",
           "scale": 1.6,
-          "shake": 7
+          "shake": 7,
+          "stage": {
+            "mode": "erupt",
+            "impactFrame": 15,
+            "scale": 2.0
+          },
+          "stageVariant": {
+            "kind": "pulse",
+            "mainSize": 0.8,
+            "source": "owner 17/12/2026 (\"ok vậy e làm các tướng 1 2 45678 nhé\", sau \"e rà soát lại ulti toàn bộ tướng ... đề xuất a chọn để làm lại\"): additive, chỉ dùng clip ulti vẽ tay của tướng; ulti đánh 1 địch nên dồn thành màn nhiều lớp ngay trên địch đó, không rải khắp sân; cỡ giữ trong khung cả khi địch đứng hàng trên hoặc hàng sau; mưa lông sắt và vòng gió quanh địch nhói lên 3 nhịp lớn dần rồi nổ vàng"
+          }
         },
         "cinematic": {
           "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 2266, impact on hit 0 (2666)",
