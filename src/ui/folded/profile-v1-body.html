@@ -80,9 +80,6 @@
     return sq;
   }
   function power() {
-    // Cùng một con số với Thành Chính và Chinh chiến.
-    const scene = globalThis.HonVietScenePower?.();
-    if (Number.isFinite(scene)) return scene;
     if (typeof teamPower === 'function') return teamPower();
     return 0;
   }

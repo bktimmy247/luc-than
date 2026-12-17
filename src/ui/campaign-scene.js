@@ -158,7 +158,6 @@ function savedSceneSquad() {
 }
 function scenePower(squad) { return squad.reduce((sum, pick) => sum + heroPower(pick.id), 0); }
 // Thành Chính và Chinh chiến hiện cùng một lực chiến: đội thật sự ra trận (UI review 17/12/2026).
-globalThis.HonVietScenePower = () => { try { return P ? scenePower(savedSceneSquad()) : null; } catch (_) { return null; } };
 function setSceneText(selector, value) { const el = sceneState.root?.querySelector(selector); if (el && el.textContent !== String(value)) el.textContent = value; }
 function campaignPackFor(src, spec) {
   if (!spec || !src.startsWith('assets/characters/')) return null;

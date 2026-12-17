@@ -1077,7 +1077,6 @@ function savedSceneSquad() {
   return compactCampaignBoard(expandCampaignBoard(picks));
 }
 function scenePower(squad) { return squad.reduce((sum, pick) => sum + heroPower(pick.id), 0); }
-globalThis.HonVietScenePower = () => { try { return P ? scenePower(savedSceneSquad()) : null; } catch (_) { return null; } };
 function setSceneText(selector, value) { const el = sceneState.root?.querySelector(selector); if (el && el.textContent !== String(value)) el.textContent = value; }
 function campaignPackFor(src, spec) {
   if (!spec || !src.startsWith('assets/')) return null;
