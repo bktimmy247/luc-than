@@ -168,15 +168,15 @@
     },
     "nghiep-hoa-tu-la-ultimate": {
       "file": "nghiep-hoa-tu-la/ultimate.wav",
-      "source": "earshot generated composition (projects/sfx-tools/scripts/ab_mix_earshot.py -> samples/ab-earshot.wav), 16/12/2026",
-      "composition": "whoosh/deep x2 (0..2.80, fade 2.35-2.75) + fire/camp (-4 dB, 0..2.70) + boom/heavy slam (starts 2.42, peak 2.70); end fade 2.88-3.00; -14 LUFS, peak -0.7 dBTP",
-      "alignment": "slam peak 2.70 s in the wav; ultimate cue starts at release 2480 - lead 2300 = 180 ms, so the peak lands on hits[0] = 2880 ms",
-      "sha256": "5279447705cbfcd88dc68684db14dd2c9921ccedfca8b30a78a3ecc61df380c0",
-      "bytes": 529278,
+      "source": "earshot generated composition (projects/sfx-tools/scripts/ab_mix_earshot.py -> samples/ab-earshot.wav, 16/12/2026) + synthesized Bao Vu Le Hoa-style clack cluster (4 bursts 2.5-4 kHz), 17/12/2026 (samples/hybrid-bylh-v1.wav)",
+      "composition": "earshot whoosh/deep x2 + fire/camp (-4 dB) + boom/heavy slam (starts 2.42, peak 2.71) + synthesized petal clack cluster (4 bursts 2.59-2.91, 2.5-4 kHz); end fade 2.88-3.00; -17.3 LUFS integrated, true peak -4.2 dBTP",
+      "alignment": "slam peak 2.708 s in the wav; ultimate cue starts at release 2480 - lead 2300 = 180 ms, so the peak lands at 2888 ms vs hits[0] = 2880 ms (+8 ms, within a frame); clack bursts 2.59-2.91 s",
+      "sha256": "74cffb4cc8d5feaab452bb02011fe7582e40a88aa66c7f771d0a5c438c3504aa",
+      "bytes": 529244,
       "durationMs": 3000,
       "sampleRate": 44100,
       "channels": 2,
-      "provenance": "earshot-generated composition (blind A/B winner, owner \"1 nghe ok\"), 16/12/2026; licence MIT, no credit required"
+      "provenance": "earshot-generated composition (blind A/B winner, owner \"1 nghe ok\", 16/12/2026) + synthesized Bao Vu Le Hoa-style clack cluster (4 bursts 2.5-4 kHz), 17/12/2026; owner A/B: \"Hay hon, giu cum clack\"; licence MIT, no credit required"
     },
     "nghiep-hoa-tu-la-ultimate-vfx": {
       "file": "nghiep-hoa-tu-la/ultimate-vfx.wav",
