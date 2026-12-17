@@ -125,6 +125,9 @@ installFoldedFragment(root, { fragment: 'hero-detail-tabs-body.html', id: 'hero-
   const starFragment = readFileSync(join(root, 'src/ui/folded/star-success-fx-body.html'), 'utf8');
   writeFileSync(starIndexPath, starIndexHtml.slice(0, starEnd) + starFragment + starIndexHtml.slice(starEnd));
 }
+// Owner 17/12/2026 ("Làm cả 5"): level-up light pillar on the hero detail screen. Presentation only,
+// reads the level before/after the existing level-up command (same pattern as star-success-fx).
+installFoldedFragment(root, { fragment: 'upgrade-pillar-fx-body.html', id: 'hv-upgrade-pillar-fx-js', at: 'body' });
 // S6-fold: runtime-mobile-render-sfx-v1.mjs folded. Battle body edits (playActionSound/
 // playReleaseSound reroutes, Luc Anh ultimate SFX guard, 7 tone replacements, iOS native atlas
 // budget, authored idleBob/rotate motion, stable reference camera, opaque backbuffer,

@@ -228,6 +228,21 @@
               "alpha": 0.36,
               "glow": "#b99bff"
             }
+          },
+          "slashes": {
+            "clip": "vfx-basic",
+            "frames": [0, 1],
+            "crop": [0, 0.08, 0.42, 0.94],
+            "at": 4420,
+            "count": 5,
+            "gap": 60,
+            "ms": 320,
+            "angle": -26,
+            "length": 1.05,
+            "thick": 0.17,
+            "harden": 3,
+            "glow": 0.25,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; vệt chém chéo cả màn cắt từ hai lưỡi trăng lôi của đòn đánh thường, chém ngay trước khi sét giáng"
           }
         }
       }
