@@ -766,11 +766,13 @@ function authoredStagePlan(spec,actor,victims,clip){
 //         volley    : salvo | pillars | rain | gaze
 //         chain     : hop | fork | web | strings
 //         pull      : implode | orbit | ring | mirror
-//   optional tuning (all have per-kind defaults): n, fill, size, step, delay, lift, fallMs, riseMs, weave, alternate
+//   optional tuning (all have per-kind defaults): n, fill, size, step, delay, lift, fallMs, riseMs, weave, alternate,
+//   color (rings and floor glow of the pieces)
 // Pure planner (tests call it); spawns and hits are on the action clock.
 var AUTHORED_STAGE_GAP=30,AUTHORED_STAGE_MAX_PIECES=12;
 function authoredStageVariant(plan,spec,actor,vs,clip){
  const sv=spec.area.stageVariant;if(!plan||!sv||!sv.kind)return plan;
+ if(sv.color)plan.color=sv.color; // owner 17/12/2026: rings and glows in the element colour, never near-white
  const hit0=plan.hit0,h=plan.h,f=plan.dir,O=plan.origin,rel=Number(spec.release)||0,kind=String(sv.kind);
  const room=Math.max(0,(Number(spec.vfxEnd)||hit0+900)-hit0-320);
  const fm=Number(clip?.frameMs)||60,lead=hit0-plan.clipStart;
@@ -1406,9 +1408,19 @@ function authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,mirror,opts,c){
  ctx.drawImage(bmp,-gp.axis*s,0,c.cellW*s,c.cellH*s);
  ctx.restore();return true;
 }
+// Owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): a few painted clips hold frames that are a near-white flash (a
+// white star core, white comic speed lines). Those frames are drawn as a neighbouring frame of the same clip instead,
+// wherever the clip is drawn. The atlas stays byte-identical. Opt-in by hero slug + clip key: {frame: shown frame}.
+var AUTHORED_VFX_HOLD={
+ 'van-tuong-son-nhan|vfx-ultimate':{18:17},
+ 'hau-tho-dia-mau|vfx-ultimate':{9:8,10:8,11:8,12:15,13:15,14:15},
+ 'mong-diep-lang|vfx-ultimate':{20:19,21:22},
+ 'thach-dien-phat-tu|vfx-ultimate':{6:5,7:5,8:5,9:11,10:11,14:13,15:13,16:13}
+};
+function authoredHoldFrame(def,key,frame){const t=def&&AUTHORED_VFX_HOLD[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
  const c=def.clips[key];if(!c)return;
- const frame=c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60)));
+ const frame=authoredHoldFrame(def,key,c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60))));
  authoredSprite(ctx,def,key,frame,x,y,heightPx/c.cellH,!!opts.mirror,opts);
  if(def&&AUTHORED_VFX_MIRROR[def.slug+'|'+key])authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,!!opts.mirror,opts,c);
 }
@@ -1433,6 +1445,7 @@ function drawAuthoredCinematic(ctx,time){
   if(cin.wash&&!authoredFlourishSkip())drawAuthoredFlourishWashGround(ctx,cin.wash,authoredCinematicLevel(cin.wash,age));
   if(cin.linger)authoredFlourishLingerPush(info,cin.linger,age);
   if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);
+  if(cin.strike)drawAuthoredFlourishStrikes(ctx,info,age,'under');
   if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,true);
   // cut-in band as the ultimate's backdrop (cutin.layer "behind"): screen space, painted before the heroes
   if(cin.cutin&&cin.cutin.layer==='behind'&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){
@@ -2076,6 +2089,7 @@ function authoredFlourishReduced(){return typeof REDUCED_MOTION!=='undefined'&&!
 // reads), so the soft halo around a blade drops away and the stroke keeps a crisp edge when it is stretched.
 function authoredFlourishCell(def,key,frame,crop,feather,tint,harden){
  const c=def&&def.clips&&def.clips[key];if(!c||typeof document==='undefined'||!document.createElement)return null;
+ frame=Math.floor(Number(frame)||0);if(typeof authoredHoldFrame==='function')frame=authoredHoldFrame(def,key,frame);
  const hn=Math.max(1,Math.min(4,Math.floor(Number(harden)||1)));
  const k=def.slug+'|'+key+'|'+frame+'|'+(crop||[]).join(',')+'|'+(feather||0)+'|'+(tint||'')+'|'+hn;
  const hit=authoredFlourishCells.get(k);if(hit)return hit;
@@ -2183,6 +2197,80 @@ function drawAuthoredFlourishLingers(ctx,time){
   const w=L.h*(Number(li.size)||1.5),h=w*cell.h/cell.w,y=L.y+L.h*(Number(li.drop)||.1);
   ctx.save();ctx.globalAlpha=a;ctx.translate(L.x,y);if(L.mirror)ctx.scale(-1,1);ctx.drawImage(cell.cv,-w/2,-h,w,h);ctx.restore();
  }
+}
+// strike {clip,frames:[a,b],impact,layer,pieces,size,at,step,entry,entryMs,from,lift,fill,fillSize,alpha,mirror,flip,
+//         until,fade,x,y,source}  (one block or a list; owner 17/12/2026 "Làm cả 7", after "rơi nhiều đợt hoặc 1 đợt
+//         nhưng nhiều cái bao phủ sân địch"). Copies of a run of the hero's OWN painted frames [a..b], each played once at
+//         the clip's speed so that frame `impact` lands on its victim's own hit (the area.stage plan when there is one,
+//         else hits[0] + i*step, plus `at`). pieces 'each' (default): one copy on every victim, plus `fill` copies on empty
+//         ground between them, landing in between; 'fill': only the copies on empty ground; 'one': a single big copy over
+//         the enemy side. entry: fall (drops from
+//         above), rise (comes up out of the ground, cut at the floor line), pop (grows in), unroll (opens sideways from
+//         its middle, like a scroll), none. `until` keeps a piece on (its frames ping-pong) up to that action age. layer
+//         'under' draws it before the heroes, like a backdrop; otherwise it is drawn with the ulti VFX.
+// Pure planner (tests call it): victims [{id,x,y,h}], stageHits [{id,at}] or null.
+function authoredStrikePieces(st,dir,victims,stageHits,hit0,seed){
+ const vs=(victims||[]).filter(Boolean);if(!vs.length)return [];
+ const rnd=authoredRng(seed|0),at=Number(st.at)||0,step=Number.isFinite(Number(st.step))?Number(st.step):70;
+ const sz=Array.isArray(st.size)?st.size.map(Number):[Number(st.size)||1,Number(st.size)||1],pick=a=>a[0]+(a[1]-a[0])*rnd();
+ const h=Math.max(...vs.map(v=>v.h||120)),byId=new Map((stageHits||[]).map(H=>[H.id,H.at]));
+ const alt=st.mirror==='alt',rmir=st.mirror==='random',flip=!!st.flip;
+ const out=[];
+ if(st.pieces==='one'){
+  const cx=vs.reduce((a,v)=>a+v.x,0)/vs.length,cy=vs.reduce((a,v)=>a+v.y,0)/vs.length;
+  out.push({x:cx+dir*(Number(st.x)||0)*h,y:cy+(Number(st.y)||0)*h,h,size:h*pick(sz),T:hit0+at,flip});
+  return out;
+ }
+ const timed=vs.map((v,i)=>({v,T:(byId.has(v.id)?byId.get(v.id):hit0+i*step)+at})).sort((a,b)=>a.T-b.T);
+ if(st.pieces!=='fill')timed.forEach(({v,T},i)=>out.push({x:v.x,y:v.y,h:v.h||h,size:(v.h||h)*pick(sz),T,flip:flip!==(alt?!!(i%2):rmir?rnd()<.5:false),id:v.id}));
+ const n=Math.max(0,Math.min(6,Math.floor(Number(st.fill)||0)));
+ if(n){
+  const xs=vs.map(v=>v.x),ys=vs.map(v=>v.y),box={x0:Math.min(...xs)-h*.5,x1:Math.max(...xs)+h*.5,y0:Math.min(...ys)-h*.2,y1:Math.max(...ys)+h*.15};
+  const T0=timed[0].T,T1=Math.max(T0+n*40,timed[timed.length-1].T),fs=Array.isArray(st.fillSize)?st.fillSize.map(Number):sz.map(v=>v*.75);
+  let k=0;for(let tries=0;tries<n*12&&k<n;tries++){
+   const p={x:box.x0+(box.x1-box.x0)*rnd(),y:box.y0+(box.y1-box.y0)*rnd()};
+   if(!vs.every(v=>Math.hypot(v.x-p.x,(v.y-p.y)*1.6)>h*.45)||!out.every(q=>Math.hypot(q.x-p.x,(q.y-p.y)*1.6)>h*.42))continue;
+   out.push({x:p.x,y:p.y,h,size:h*pick(fs),T:T0+(T1-T0)*(k+.5)/n,flip:flip!==(rnd()<.5),fill:true});k++;}
+ }
+ return out.sort((a,b)=>a.y-b.y);
+}
+function authoredStrikeList(cin){const s=cin&&cin.strike;return !s?[]:Array.isArray(s)?s:[s];}
+function drawAuthoredFlourishStrikes(ctx,info,age,layer){
+ if(authoredFlourishSkip())return;
+ const list=authoredStrikeList(info.spec&&info.spec.cinematic);if(!list.length)return;
+ const spec=info.spec,u=info.actor;if(!u)return;
+ info.strikePlans=info.strikePlans||[];
+ list.forEach((st,i)=>{
+  if((st.layer==='under')!==(layer==='under'))return;
+  const c=info.def.clips[st.clip];if(!c||!Array.isArray(c.pages))return; // atlas metadata not loaded yet
+  let P=info.strikePlans[i];
+  if(!P){
+   if(spec.area&&typeof authoredStageOn==='function'&&authoredStageOn(spec)&&!info.stagePlan)return; // wait for the stage plan
+   const vs=(info.targets||[]).map(getUnit).filter(t=>t&&t.team!==u.team).map(t=>({id:t.id,x:t.x,y:t.y,h:authoredBodyHeight(t)}));
+   P=info.strikePlans[i]=authoredStrikePieces(st,authoredFlourishFoe(u)?-1:1,vs,info.stagePlan&&info.stagePlan.hits,Number(spec.hits?.[0])||0,((info.start|0)^(i*7919+311))>>>0);
+  }
+  const base=authoredFlourishFoe(u),fm=c.frameMs||60,fa=Math.floor(Number(st.frames?.[0])||0),fb=Math.max(fa,Math.floor(Number(st.frames?.[1])||fa));
+  const imp=Math.max(fa,Math.min(fb,Number.isFinite(Number(st.impact))?Number(st.impact):fa)),entry=st.entry||'none',eMs=Math.max(1,Number(st.entryMs)||260);
+  const fade=Math.max(1,Number(st.fade)||240),until=Number(st.until)||0,reduced=authoredFlourishReduced();
+  for(const pc of P){
+   const t0=pc.T-(imp-fa)*fm,from=Math.min(t0,pc.T-(entry==='none'?0:eMs)),playEnd=t0+(fb-fa+1)*fm,end=Math.max(playEnd,until);
+   if(age<from||age>end+fade)continue;
+   const k=Math.floor((age-t0)/fm);let frame=k<0?fa:fa+k;
+   if(frame>fb)frame=until?authoredFlourishFrame([fa,fb],age-playEnd,fm):fb;
+   const p=Math.max(0,Math.min(1,(age-(pc.T-eMs))/eMs)),e=p*p*(3-2*p);
+   const x=pc.x;let yc=pc.y-pc.size*.5-(Number(st.lift)||0)*pc.h,S=pc.size,a=(Number(st.alpha)||1)*(age>end?Math.max(0,1-(age-end)/fade):1);
+   const mir=base!==!!pc.flip;
+   ctx.save();
+   if(!reduced&&age<pc.T){
+    if(entry==='fall'){yc-=(Number(st.from)||2.2)*S*(1-p*p);a*=Math.min(1,p*3);}
+    else if(entry==='rise'){ctx.beginPath();ctx.rect(x-S*3,yc-S*3,S*6,S*3+(pc.y-yc)+S*.04);ctx.clip();yc+=S*(1-e);}
+    else if(entry==='pop'){const b=1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2);S*=.45+.55*Math.max(0,Math.min(1.12,b));a*=Math.min(1,p*2.5);}
+    else if(entry==='unroll'){const w=S*3*Math.max(.02,e);ctx.beginPath();ctx.rect(x-w/2,yc-S*2,w,S*4);ctx.clip();}
+   }
+   if(a>.01)authoredSprite(ctx,info.def,st.clip,typeof authoredHoldFrame==='function'?authoredHoldFrame(info.def,st.clip,frame):frame,x,yc,S/c.cellH,mir,{alpha:a,blend:st.blend});
+   ctx.restore();
+  }
+ });
 }
 function authoredUltImpact(info,hit){
  const imp=info.spec&&info.spec.cinematic&&info.spec.cinematic.impact;if(!imp||hit!==(Number(imp.hit)||0))return;
@@ -2620,6 +2708,7 @@ function drawAuthoredHeroVfx(ctx,time){
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;if(info.battleId!==state.battleId)continue;
   const def=info.def,spec=info.spec,u=info.actor,victims=info.targets.map(getUnit).filter(Boolean);
   if(spec.cinematic?.sweep)drawAuthoredFlourishSweep(ctx,info,spec.cinematic.sweep,age);
+  if(spec.cinematic?.strike)drawAuthoredFlourishStrikes(ctx,info,age,'over');
   if(spec.roar){const r=spec.roar,c=def.clips[r.vfx],local=age-(Number(r.at)||0);if(c&&local>=0&&local<c.frames*(c.frameMs||60)){const h=authoredBodyHeight(u);drawAuthoredVfxClip(ctx,def,r.vfx,local,u.x,u.y-h*.5,h*(r.scale||1),{mirror:u.team===TEAM_ENEMY});}}
   // Owner 2026-10-25 (Lăng Chân): 'atk cho bóng màu trắng di chuyển từ vị trí idle bay đến địch, cú đánh cuối của cái
   // bóng có vòng âm dương đập vào địch, lặp lại 1 lần nữa để có 2 lần đánh'. The hero no longer dashes: a bright copy of

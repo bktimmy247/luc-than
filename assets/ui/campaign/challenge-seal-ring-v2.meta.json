@@ -1,0 +1,7 @@
+{
+  "created": "2026-12-17",
+  "source": "derived from assets/ui/arena/kit/banner.webp (existing Giang Ho kit art)",
+  "normalization": "top half of the banner's cloud-scroll gold ring mirrored to a full ring, inner lacquer face cut to transparent (r=87px, 1.6px feather); 240x247 RGBA",
+  "usage": "Gold frame layer of the Khieu chien war seal on the Chinh chien HUD; the crimson lacquer face, ember glow, rays and strike FX are CSS layers underneath and above it",
+  "ticket": "khieu-chien-seal-v2"
+}

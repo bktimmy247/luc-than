@@ -129,7 +129,12 @@
           "stageVariant": {
             "kind": "lanes",
             "n": 2,
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai cuộn tranh núi trải qua hàng trước và hàng sau"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hai cuộn tranh núi trải qua hàng trước và hàng sau",
+            "size": [
+              0.45,
+              0.55
+            ],
+            "color": "#c89a3a"
           }
         },
         "cinematic": {
@@ -201,7 +206,88 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "sweep": {
+            "clip": "vfx-basic",
+            "frames": [
+              5,
+              8
+            ],
+            "from": 1900,
+            "to": 2200,
+            "size": 1.5,
+            "lanes": 3,
+            "trail": 2,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hổ và hạc vàng của đòn đánh thường chạy qua từng hàng địch trước khi núi rơi"
+          },
+          "wash": {
+            "color": "#e0b65a",
+            "from": 1700,
+            "full": 2150,
+            "to": 3300,
+            "out": 500,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu vàng mực của tranh"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              21,
+              23
+            ],
+            "band": [
+              0.45,
+              1
+            ],
+            "hit": 0,
+            "delay": 250,
+            "ms": 3000,
+            "size": 1.6,
+            "drop": 0.1,
+            "alpha": 0.85,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bụi đá và lá bay của ulti còn rơi quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                4,
+                11
+              ],
+              "impact": 8,
+              "layer": "under",
+              "pieces": "one",
+              "size": 4,
+              "y": 1.4,
+              "entry": "unroll",
+              "entryMs": 520,
+              "until": 3450,
+              "fade": 520,
+              "alpha": 0.5,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bức tranh sơn thủy mở ra thành tấm nền to sau lưng địch"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                19,
+                22
+              ],
+              "impact": 19,
+              "size": [
+                0.95,
+                1.15
+              ],
+              "entry": "fall",
+              "entryMs": 300,
+              "from": 2.5,
+              "at": 60,
+              "mirror": "alt",
+              "fill": 2,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"xong lại tiếp tục đề xuất làm ulti các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; núi trong tranh rơi xuống đè từng địch, thêm vài ngọn rơi xuống đất trống"
+            }
+          ]
         }
       }
     },

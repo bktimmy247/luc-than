@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   record:
-    if: github.head_ref == 'feat/vfx-ref17-5y'
+    if: github.head_ref == 'feat/vfx-ref17-5y' || github.head_ref == 'feat/ult-7-heroes'
     strategy:
       fail-fast: false
       matrix:
@@ -45,6 +45,7 @@ jobs:
         continue-on-error: true
         env:
           HV_EMIT_FRAMES: '1'
+          HV_REC_HEROES: ${{ github.head_ref == 'feat/ult-7-heroes' && 'van_tuong_son_nhan,khac_an_lao_tuong,hau_tho_dia_mau,dang_phat_yeu_co,trung_co_dong_tu,mong_diep_lang,thach_dien_phat_tu' || '' }}
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node ../pr/scripts/qa-ref17-ult-recording.mjs ${{ matrix.side }}

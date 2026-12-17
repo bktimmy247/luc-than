@@ -160,3 +160,93 @@ test('book overlay only blocks taps while the book is open', () => {
   assert.match(css, /#hvBookTut\.is-blocking\{pointer-events:auto/);
   for (const m of css.matchAll(/url\('([^']+)'\)/g)) assert.ok(existsSync(m[1]), m[1]);
 });
+
+test('every page has a narrated line in the male voice the owner chose', () => {
+  const g = loadRenderer();
+  const { STEPS, VOICES, VOICE_DEFAULT } = g.HonVietBookSteps;
+  assert.equal(VOICE_DEFAULT, 'nam');
+  assert.deepEqual(Object.keys(VOICES), ['nam'], 'the female trial voice is not shipped');
+  for (const s of STEPS) {
+    const url = VOICES.nam[s.key];
+    assert.match(url, /^assets\/audio\/thien-thu\/nam\/\d-[a-z]+\.mp3$/, s.key);
+    assert.ok(existsSync(url), url);
+    const size = readFileSync(url).length;
+    assert.ok(size > 20000 && size < 400000, url + ' ' + size);
+  }
+  assert.ok(!existsSync('assets/audio/thien-thu/nu'));
+});
+
+test('narration follows the book: starts after the clasp, fades on every exit, obeys volume, never blocks', () => {
+  const rt = src('runtime.js');
+  const fn = name => { const at = rt.indexOf('function ' + name + '('); assert.ok(at > 0, name); return rt.slice(at, rt.indexOf('\n  }\n', at)); };
+  assert.match(fn('openStep'), /playVoice\(i, reduced \? \d+ : (\d+)\)/);
+  assert.ok(Number(fn('openStep').match(/playVoice\(i, reduced \? \d+ : (\d+)\)/)[1]) > 330, 'voice after the clasp');
+  for (const f of ['onCta', 'onSkip', 'finish', 'onClosed']) assert.match(fn(f), /stopVoice\(\d+\)/, f);
+  assert.match(fn('playVoice'), /level <= 0\) return/);
+  assert.match(fn('playVoice'), /phase !== 'book' \|\| prog\.step !== i/, 'stale page never speaks');
+  assert.match(fn('stopVoice'), /linearRampToValueAtTime\(0\.0001/);
+  assert.match(fn('voiceLevel'), /v\.voice != null \? v\.voice : v && v\.sfx != null \? v\.sfx : 1/);
+  assert.match(fn('loadVoice'), /\.catch\(\(\) => \{ voiceBufs\.delete\(url\); return null; \}\)/);
+  assert.match(fn('playVoice'), /'pointerdown', 'touchend', 'keydown'/, 'iOS: first tap starts the line');
+});
+
+test('narration plays the open page, fades on exit, waits for a tap when audio is locked', async () => {
+  const rt = src('runtime.js');
+  const block = rt.slice(rt.indexOf('  // ---------- giọng đọc'), rt.indexOf('  // ---------- DOM ----------'));
+  const g = loadRenderer();
+  const log = [];
+  let now = 0;
+  const timers = [];
+  const listeners = new Map();
+  class Param { constructor() { this.value = 1; } setValueAtTime(v) { this.value = v; } linearRampToValueAtTime(v, t) { log.push(['ramp', v, t]); this.value = v; } cancelScheduledValues() {} }
+  const ctx = {
+    state: 'running', currentTime: 10, destination: {},
+    createBufferSource() { const s = { connect() {}, start(t) { log.push(['start', s.buffer.url]); }, stop(t) { log.push(['stop', t]); } }; return s; },
+    createGain() { return { gain: new Param(), connect() {} }; },
+    decodeAudioData: async b => ({ duration: 8, url: b.url }),
+    resume() { this.state = 'running'; return Promise.resolve(); }
+  };
+  const env = {
+    BS: g.HonVietBookSteps, STEPS: g.HonVietBookSteps.STEPS, q: new URLSearchParams(''),
+    bar: { contains: t => t === 'cta' },
+    saveObj: () => env.P, P: { profile: { vol: { sfx: 0.8 } } },
+    state: { phase: 'book', prog: { step: 0 } },
+    window: { HonVietAudio: { context: () => ctx } },
+    localStorage: { getItem: () => null, setItem() {} },
+    performance: { now: () => now },
+    setTimeout: (f, ms) => { timers.push(f); return timers.length; },
+    fetch: async url => ({ ok: true, arrayBuffer: async () => ({ url }) }),
+    addEventListener: (e, f) => listeners.set(e, f), removeEventListener: e => listeners.delete(e),
+    Number, Math, Map, Promise, String, Object, Error
+  };
+  vm.createContext(env);
+  vm.runInContext(`Object.defineProperty(this, 'phase', { get: () => state.phase }); Object.defineProperty(this, 'prog', { get: () => state.prog });
+    (function(){ ${block}; this.api = { playVoice, stopVoice, voiceLevel, voiceUrl }; }).call(this);`, env);
+  const flush = async () => { for (let i = 0; i < 5; i++) { await new Promise(r => setImmediate(r)); while (timers.length) timers.shift()(); } };
+  const api = env.api;
+  assert.equal(api.voiceLevel(), 0.8, 'follows the sound effects slider');
+  api.playVoice(0, 650); await flush();
+  assert.deepEqual(log.find(x => x[0] === 'start'), ['start', 'assets/audio/thien-thu/nam/1-city.mp3']);
+  assert.deepEqual(log.find(x => x[0] === 'ramp'), ['ramp', 0.8, 10.06]);
+  log.length = 0; api.stopVoice(200);
+  assert.deepEqual(log.find(x => x[0] === 'ramp'), ['ramp', 0.0001, 10.2]);
+  assert.ok(log.find(x => x[0] === 'stop'));
+
+  // trang đã gập trước khi tải xong thì không đọc
+  log.length = 0; api.playVoice(1, 0); env.state.phase = 'closing'; await flush();
+  assert.ok(!log.find(x => x[0] === 'start'));
+
+  // âm lượng 0: im lặng
+  env.state.phase = 'book'; env.P.profile.vol.sfx = 0; api.playVoice(0, 0); await flush();
+  assert.ok(!log.find(x => x[0] === 'start'));
+
+  // iOS chưa mở tiếng: chờ lần chạm đầu (bỏ qua chạm vào nút dưới sách)
+  env.P.profile.vol.sfx = 1; ctx.state = 'suspended'; env.state.prog = { step: 1 };
+  api.playVoice(1, 0); await flush();
+  assert.ok(listeners.has('pointerdown'));
+  listeners.get('pointerdown')({ target: 'cta' }); await flush();
+  assert.ok(!log.find(x => x[0] === 'start'), 'tap on the button does not start the line');
+  listeners.get('pointerdown')({ target: 'page' }); await flush();
+  assert.deepEqual(log.find(x => x[0] === 'start'), ['start', 'assets/audio/thien-thu/nam/2-map.mp3']);
+  assert.ok(!listeners.has('pointerdown'), 'listener removed');
+});

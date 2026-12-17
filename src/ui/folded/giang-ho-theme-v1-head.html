@@ -45,7 +45,15 @@ html body #hvHeroRosterV4 .v4-top{background:#3a2313 url('assets/ui/kit/ghd/wood
 html body #hvHeroRosterV4 .v4-name{color:var(--ghd-ink)!important;font-family:var(--ghd-serif)!important;text-shadow:var(--ghd-glow)}
 html body #hvHeroRosterV4 .v4-sub,html body #hvHeroRosterV4 .v4-sort{color:var(--ghd-ink-2)!important}
 html body #hvHeroRosterV4 .v4-total{color:var(--ghd-gold)!important;text-shadow:var(--ghd-glow)}
-html body #hvHeroRosterV4 .v4-avatar{border:2px solid var(--ghd-gold-2)!important;background:var(--ghd-paper)!important}
+/* Nút về màn Tướng (17/12/2026): cùng nút sơn đỏ viền vàng như mọi màn khác, thay ô giấy hẹp 22px.
+   Vùng chạm 48px nhờ ::after; vẫn là nút data-roster-nav="hub" cũ, không đổi lệnh. */
+html body #hvHeroRosterV4[data-roster-concept] .v4-profile{grid-template-columns:40px 1fr auto!important;gap:6px!important}
+html body #hvHeroRosterV4[data-roster-concept] .v4-avatar,html body #hvHeroRosterV4 .v4-avatar{position:relative;box-sizing:border-box;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;padding:0 2px 3px 0!important;border:0!important;border-radius:50%!important;
+  background:url('assets/ui/kit/ghd/back.webp') center/100% 100% no-repeat!important;color:var(--ghd-ink)!important;font:700 27px/36px var(--ghd-serif)!important;
+  text-shadow:0 1px 1px #3d0704,0 0 3px #5a0c07!important;box-shadow:0 3px 7px #0000005c!important;transition:transform .09s cubic-bezier(.3,1.6,.5,1),filter .09s;-webkit-tap-highlight-color:transparent}
+html body #hvHeroRosterV4 .v4-avatar::after{content:"";position:absolute;inset:-4px;border-radius:50%}
+html body #hvHeroRosterV4 .v4-avatar:active{transform:translateY(1px) scale(.93);filter:brightness(1.12);transition-duration:.06s}
+html body #hvHeroRosterV4 .v4-avatar:focus-visible{outline:2px solid var(--ghd-gold);outline-offset:2px}
 html body #hvHeroRosterV4 .v4-res span{background:#1d0f07b3!important;border:1px solid #b98a3599!important;color:var(--ghd-ink)!important;border-radius:999px!important}
 html body #hvHeroRosterV4 .v4-tab{border:0!important;border-radius:0!important;background:url('assets/ui/kit/ghd/tab-wood.webp') center/100% 100% no-repeat!important;
   color:var(--ghd-ink-2)!important;text-shadow:var(--ghd-glow);box-shadow:none!important}
