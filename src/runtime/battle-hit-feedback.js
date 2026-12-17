@@ -120,12 +120,22 @@ function battleCritBurstParts(total,mass){
   return parts;
 }
 // Height of a damage row's ink above its baseline: a crit's digits, plus its BẠO KÍCH label
-// unless a newer crit in the chain has taken the label over. The rows above pack tight against it
-// (owner 17/12/2026: "đừng giãn dòng quá xa"), digits nearly touching like the reference games.
+// unless a newer crit in the chain has taken the label over.
 function battleHitRowClearance(row){
   if(!row.isCrit)return 13;
   const px=31*(1+.08*(Math.min(4,row.chain||1)-1));
   return row.labelHidden?px*.74:px*.62+14;
+}
+// Height of a crit's digits (Lilita One caps stand at about 0.7 of the font size).
+function battleCritDigitHeight(row){
+  return .7*31*(1+.08*(Math.min(4,row.chain||1)-1));
+}
+// Distance from the baseline of the row below up to this row's baseline. Crit lines overlap: each
+// newer line covers the bottom third of the line before it (owner 17/12/2026: "dòng nảy sau phải
+// đè 1/3 dòng trước") and is painted on top of it. Other rows clear the row below.
+function battleHitRowStep(row,below){
+  if(row.isCrit&&below.isCrit)return Math.round(battleCritDigitHeight(below)-battleCritDigitHeight(row)/3);
+  return Math.round(battleHitRowClearance(below))+(row.isCrit?5:1);
 }
 // Restack one target's shown damage rows under the line that just appeared: newest at the
 // head, earlier hits above/outward. Rows that have already risen are pulled back in so slow
@@ -143,7 +153,7 @@ function stackBattleHitRows(newest){
   let offset=0,below=newest;
   for(let i=rows.length-1;i>=0;i--){
     const row=rows[i],rank=rows.length-i;
-    offset+=Math.round(battleHitRowClearance(below))+(row.isCrit&&!below.isCrit?5:1);below=row;
+    offset+=battleHitRowStep(row,below);below=row;
     const shown=row.y+(row.pushY||0);
     row.y=newest.y-offset;
     row.pushY=still?0:shown-row.y;

@@ -191,7 +191,7 @@ test('portrait phone: front-row numbers slide toward the middle, back row and de
 test('rows pushed to the top of the screen fade there instead of being cut off',()=>{
   const {c,tick}=feedbackContext();
   c.battleViewportSize=()=>({width:1600,height:870});c.battleWorldCropForViewport=()=>({top:0});
-  c.unit.y=250;
+  c.unit.y=220;
   for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3']){c.addBattleHitFloater(c.unit,t,'red');tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));}
   const [oldest,middle,newest]=c.floaters;
   assert.ok(oldest.y<36&&oldest.life<=.22,'oldest row near the top fades fast');
@@ -223,4 +223,16 @@ test('battle.html embeds the current hit-feedback and damage-floater runtimes ve
   const html=readFileSync('battle.html','utf8');
   for(const path of ['src/runtime/battle-hit-feedback.js','src/runtime/damage-floater-renderer.js'])
     assert.ok(html.includes(readFileSync(path,'utf8').trim()),path);
+});
+
+test('each newer crit line covers the bottom third of the line before it',()=>{
+  const {c,tick}=feedbackContext();
+  for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3','BẠO KÍCH 4']){c.addBattleHitFloater(c.unit,t,'red');tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));}
+  const rows=c.floaters.filter(f=>f.isCrit);
+  assert.equal(rows.length,4);
+  for(let i=1;i<rows.length;i++){
+    const older=rows[i-1],newer=rows[i];
+    const overlap=c.battleCritDigitHeight(newer)-(newer.y-older.y);
+    assert.ok(Math.abs(overlap-c.battleCritDigitHeight(older)/3)<=1,`line ${i}: overlap ${overlap}`);
+  }
 });
