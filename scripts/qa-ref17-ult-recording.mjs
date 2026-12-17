@@ -73,9 +73,7 @@ for(const hero of HEROES){
       const evs=await page.evaluate(`(window.__HV_BATTLE_PHASE1_TRACE?.events()||[]).slice(${before}).filter(e=>e.actorId==='qa-actor').map(e=>({type:e.type,targets:e.targetIds||null}))`).catch(()=>[]);
       const events=evs.map(e=>e.type),targets=(evs.find(e=>e.targets)||{}).targets||null;
       const diag=()=>page.evaluate(`(()=>{try{const q=window.__HV_FLOURISH_QA,c=window.__HV_NATIVE_ATLAS_CACHE?.inspect?.();return {lingers:q?q.lingers():'none',cells:q?q.cells().map(c=>{let ink=-1;try{const d=c.cv.getContext('2d').getImageData(0,0,c.w,c.h).data;ink=0;for(let i=3;i<d.length;i+=16)if(d[i]>40)ink++;}catch(e){ink=String(e).slice(0,60);}return c.key+':'+c.w+'x'+c.h+':ink'+ink;}):'none',vfxPages:c?c.entries.filter(e=>/vfx/.test(e.key)).map(e=>e.key.split('/').pop()+(e.loading?':loading':'')):'none',pinned:c?c.pinnedKeys.filter(k=>/vfx/.test(k)).map(k=>k.split('/').pop()):'none'};}catch(e){return String(e)}})()`).catch(e=>String(e));
-      await page.evaluate('window.__HV_FLOURISH_TRACE=[]');
       const lingerAfterCast=await diag();
-      await sleep(200);lingerAfterCast.trace=await page.evaluate('(window.__HV_FLOURISH_TRACE||[]).slice(0,8)').catch(e=>String(e));
       await sleep(1200);const lingerLater=await diag();
       await sleep(1400); // the lingering fire/ice outlives the action
       return {forced:ok,events:[...new Set(events)],targets,lingerAfterCast,lingerLater};
