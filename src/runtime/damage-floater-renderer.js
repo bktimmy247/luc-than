@@ -1,4 +1,4 @@
-// Damage numbers. A crit is drawn small (a third of its first size, owner 17/12/2026) over a BẠO KÍCH
+// Damage numbers. A crit is drawn small and wide (0.45 of its first size, 1.4 times as wide, owner 17/12/2026) over a BẠO KÍCH
 // label, and flashes white for its first frame. It slams in (small to almost twice its size in
 // 50ms, then snaps back) and jolts side to side as it settles. Crits in quick succession grow a
 // step each, and the rows already up kick down and swell as each new line lands. Every damage number ticks
@@ -6,9 +6,12 @@
 // Reduced motion: no flash, no tick, no bounce, no jolt, no oversized pop.
 // Fonts: digits in Lilita One, label in Paytone One (both SIL OFL 1.1, Google Fonts),
 // shipped as tiny subsets in assets/fonts; Arial until they load.
-// Owner 17/12/2026: crits a third of their earlier size ("kích cỡ giảm đi 3 lần chứ to quá"); the whole
-// crit shrinks with them: digits, outline, star, shake and kick. The label keeps 8px so it can still be read.
-const DAMAGE_FLOATER_CRIT_SIZE=1/3;
+// Owner 17/12/2026: crits first cut to a third ("kích cỡ giảm đi 3 lần chứ to quá"), then made a bit
+// bigger again ("cho to lên chút"): 0.45 of their first size. Outline, star, shake and kick scale with
+// them. The label keeps 8px so it can still be read.
+const DAMAGE_FLOATER_CRIT_SIZE=.45;
+// Owner 17/12/2026: "kéo dài ngang ra": crit digits are drawn 1.4 times as wide as they are tall.
+const DAMAGE_FLOATER_CRIT_STRETCH=1.4;
 const DAMAGE_FLOATER_NORMAL_PX=18,DAMAGE_FLOATER_CRIT_PX=31*DAMAGE_FLOATER_CRIT_SIZE,DAMAGE_FLOATER_FLASH_S=.045,DAMAGE_FLOATER_ROLL_S=.12;
 function damageFloaterFonts(){
   const g=typeof globalThis!=='undefined'?globalThis:{};
@@ -78,7 +81,8 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   const font=size=>'900 '+size+'px "HV Damage Digits","Arial","DejaVu Sans",system-ui,sans-serif';
   const labelFont=size=>'900 '+size+'px "HV Damage Label","Arial","DejaVu Sans",system-ui,sans-serif';
   const labelPx=8,label='BẠO KÍCH',k=crit?DAMAGE_FLOATER_CRIT_SIZE:1;
-  context.font=font(fontPx);const numberWidth=context.measureText(number).width;
+  const stretch=crit?DAMAGE_FLOATER_CRIT_STRETCH:1;
+  context.font=font(fontPx);const numberWidth=context.measureText(number).width*stretch;
   // Older lines of a crit chain drop the label and keep a star beside the number.
   const labelled=crit&&!floater.labelHidden;
   let labelWidth=0;
@@ -122,9 +126,10 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
   context.font=font(fontPx);
   const roll=damageFloaterRoll(number,age,still);
   const nx=left+(crit?Math.max(0,(width-numberWidth)/2):0);
-  context.strokeText(roll.head,nx,0);context.fillText(roll.head,nx,0);
+  context.translate(nx,0);if(stretch!==1)context.scale(stretch,1);
+  context.strokeText(roll.head,0,0);context.fillText(roll.head,0,0);
   if(roll.tail){
-    const tx=nx+context.measureText(roll.head).width,ty=-roll.drop*fontPx;
+    const tx=context.measureText(roll.head).width,ty=-roll.drop*fontPx;
     context.strokeText(roll.tail,tx,ty);context.fillText(roll.tail,tx,ty);
   }
 }

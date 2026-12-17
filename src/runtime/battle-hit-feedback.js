@@ -129,7 +129,7 @@ function battleCritBurstParts(total,mass){
 }
 // Room a damage row needs above its middle. A crit's BẠO KÍCH label hangs below its digits
 // (see drawCompactDamageFloater), so only the digits count here.
-var BATTLE_CRIT_PX=31/3;
+var BATTLE_CRIT_PX=31*.45;
 function battleHitRowClearance(row){
   if(!row.isCrit)return 13;
   return BATTLE_CRIT_PX*(1+.08*(Math.min(4,row.chain||1)-1))*.74;

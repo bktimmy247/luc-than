@@ -87,13 +87,13 @@ test('spaced hits reflow tightly after travel and mirror inward on the enemy sid
   c.unit.x+=20;c.unit.y-=10;tick(600);
   c.addBattleHitFloater(c.unit,'BẠO KÍCH 27','red');
   // The row above a crit clears its digits (its BẠO KÍCH label hangs below them).
-  assert.equal(c.floaters[0].y,c.floaters[1].y-9);
+  assert.equal(c.floaters[0].y,c.floaters[1].y-11);
   assert.equal(c.floaters[0].x,c.floaters[1].x+3);
   const before=c.floaters.map(f=>({x:f.x,y:f.y}));
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));
   assert.deepEqual(c.floaters.map(f=>({x:f.x,y:f.y})),before,'reflow must not apply victim movement twice');
   c.floaters.forEach(f=>c.updateBattleHitFloater(f,.1));
-  assert.ok(Math.abs(c.floaters[1].y-c.floaters[0].y-9)<1e-9);
+  assert.ok(Math.abs(c.floaters[1].y-c.floaters[0].y-11)<1e-9);
 });
 
 test('generated painter preserves status order but paints earlier damage over later damage',async()=>{
@@ -120,7 +120,7 @@ test('rows clear a crit: the row above clears its digits, a crit sits a little h
   for(const t of ['−1','BẠO KÍCH 2','−3']){c.addBattleHitFloater(c.unit,t,'yellow');tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));}
   assert.deepEqual(Array.from(c.floaters,f=>f.text),['−1','BẠO KÍCH 2','−3']);
   assert.equal(c.floaters[2].y-c.floaters[1].y,18);
-  assert.equal(c.floaters[1].y-c.floaters[0].y,9);
+  assert.equal(c.floaters[1].y-c.floaters[0].y,11);
 });
 
 test('crits within 450ms chain up, a slow crit restarts the chain, and landing bumps the rows above',()=>{
@@ -194,7 +194,7 @@ test('portrait phone: front-row numbers slide toward the middle, back row and de
 test('rows pushed to the top of the screen fade there instead of being cut off',()=>{
   const {c,tick}=feedbackContext();
   c.battleViewportSize=()=>({width:1600,height:870});c.battleWorldCropForViewport=()=>({top:0});
-  c.unit.y=180;
+  c.unit.y=182;
   for(const t of ['BẠO KÍCH 1','BẠO KÍCH 2','BẠO KÍCH 3']){c.addBattleHitFloater(c.unit,t,'red');tick(60);c.floaters.forEach(f=>c.updateBattleHitFloater(f,0));}
   const [oldest,middle,newest]=c.floaters;
   assert.ok(oldest.y<20&&oldest.life<=.22,'oldest row near the top fades fast');
