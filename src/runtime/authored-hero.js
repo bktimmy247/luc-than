@@ -1445,12 +1445,12 @@ function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
  if(def&&AUTHORED_VFX_MIRROR[def.slug+'|'+key])authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,!!opts.mirror,opts,c);
 }
 // The painted frame as a flat silhouette in `tint` (alpha kept, colour replaced), placed like drawAuthoredVfxClip.
-function drawAuthoredTintedClip(ctx,def,key,age,x,y,heightPx,mirror,tint){
+function drawAuthoredTintedClip(ctx,def,key,age,x,y,heightPx,mirror,tint,alpha){
  const c=def.clips[key];if(!c)return;
  const frame=authoredHoldFrame(def,key,c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60))));
  const g=authoredGhostSprite(def,key,frame,tint);if(!g)return;
  const s=heightPx/c.cellH;
- ctx.save();ctx.translate(x,y);ctx.scale(mirror?-s:s,s);
+ ctx.save();if(alpha!=null)ctx.globalAlpha*=alpha;ctx.translate(x,y);ctx.scale(mirror?-s:s,s);
  ctx.drawImage(g.canvas,0,0,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);
  ctx.restore();
 }
@@ -2846,7 +2846,8 @@ function drawAuthoredHeroVfx(ctx,time){
      // Owner 17/12/2026 ("e ko được dùng chớp trắng nữa", then "Làm cả 5" round 4): the snow-white landing burst
      // takes the ulti's element colour (cinematic.wash.color) instead of white, as the victim body flash does.
      const tint=spec.cinematic?.wash?.color;
-     if(tint)drawAuthoredTintedClip(ctx,def,r.impactVfx,local-m.fallMs,x,gy,h*m.scale*0.65,!!m.mirror,tint);
+     // A tinted silhouette is flat colour, so it lands small and see-through (the 18/12 recording showed solid blue blobs over the foes).
+     if(tint)drawAuthoredTintedClip(ctx,def,r.impactVfx,local-m.fallMs,x,gy,h*m.scale*0.45,!!m.mirror,tint,0.32);
      else drawAuthoredVfxClip(ctx,def,r.impactVfx,local-m.fallMs,x,gy,h*m.scale*0.65,{mirror:m.mirror});
      ctx.restore();
     }

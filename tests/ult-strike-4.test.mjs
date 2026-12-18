@@ -150,7 +150,7 @@ test("Khiet Dan's comet landings are drawn in the wash colour (held frames respe
   for (let age = 0; age < c.frames * c.frameMs; age += 20) g.drawAuthoredTintedClip(ctx, def, 'vfx-ultimate-impact', age, 500, 500, 200, false, tint);
   assert.ok(asked.length && asked.every(a => a.tint === tint && a.frame >= 0 && a.frame < c.frames), 'tinted frames of the clip');
   assert.equal(calls.length, asked.length, 'each frame drawn once');
-  assert.match(runtime, /const tint=spec\.cinematic\?\.wash\?\.color;\n\s*if\(tint\)drawAuthoredTintedClip\(ctx,def,r\.impactVfx,/);
+  assert.match(runtime, /const tint=spec\.cinematic\?\.wash\?\.color;\n(?:\s*\/\/[^\n]*\n)?\s*if\(tint\)drawAuthoredTintedClip\(ctx,def,r\.impactVfx,/);
   assert.match(runtime, /else drawAuthoredVfxClip\(ctx,def,r\.impactVfx,local-m\.fallMs,x,gy,h\*m\.scale\*0\.65,\{mirror:m\.mirror\}\);/);
   assert.match(tint, /^#[0-9a-f]{6}$/i);
 });
