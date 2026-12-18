@@ -398,6 +398,9 @@ async function main() {
   const readyMsValue = await ev(`(()=>window.__GR&&window.__GR.readyMs!=null?window.__GR.readyMs:null)()`).catch(() => null);
   check('neg.battle.dom-legacy-absent', await ev(inFrame(`(()=>!document.getElementById('introPanel')&&!document.getElementById('reserveDeck')&&!document.getElementById('battleScreen'))()`)));
   await sleep(900);
+  // The opening drum phase can run longer on a slow runner; snapshot once the
+  // first actor is up so the battle structure does not depend on runner speed.
+  await waitFor(inFrame(`(()=>{const t=document.getElementById('turnOrder');const p=document.getElementById('phaseLabel');return !!t&&(t.textContent||'').trim()!=='—'&&!!p&&!/khai cuộc/i.test(p.textContent||'');})()`), 15000, 80);
   structures.battle = await ev(snapExpr(structureSpec.battle.items, true));
   shots.battle = await shot('04-battle');
 
