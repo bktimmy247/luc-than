@@ -20,7 +20,11 @@ test('new accounts carry the gacha-start flags and only Bé An', () => {
   vm.runInNewContext(flags + ';this.f=newAccountFlags();', box);
   assert.equal(box.f.gachaStart20261218, true);
   assert.equal(box.f.starterTenPull, 'ready');
-  assert.match(html, /squad:\[\{id:"be_an",row:"front"\}\],\s*flags:newAccountFlags\(\),/);
+  assert.match(html, /squad:\[\{id:"be_an",row:"front"\}\],/);
+  // defaultPlayer is one object literal: a second flags key would silently win, so there must be exactly one.
+  const body = slice('function defaultPlayer(){', '\nfunction ');
+  assert.equal((body.match(/\bflags:/g) || []).length - (body.match(/world:\{[^]*?flags:\{\}/) ? 1 : 0), 1);
+  assert.match(body, /\}, flags:newAccountFlags\(\), freePullDay:-1,/);
 });
 
 test('migration skips every forced hero grant for gacha-start saves', () => {
