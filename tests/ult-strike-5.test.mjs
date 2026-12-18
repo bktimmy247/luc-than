@@ -135,3 +135,17 @@ test('owner 18/12/2026 round 5: black holes and the water ring lie flat at the f
     assert.ok(s.some(x => x.entry === 'fall' && x.at === 0), slug + ': a big piece lands on the hit');
   }
 });
+
+test('owner 18/12/2026 ("khao nằm mới là khao"): the player Khaos keeps its own lying hero art; the dungeon boss Khaos stays a story boss', () => {
+  for (const file of ['src/ui/hunt-battle-visual.js', 'src/ui/folded/hunt-runtime-v1-battle-head.html']) {
+    const src = readFileSync(file, 'utf8');
+    const body = src.slice(src.indexOf('function inferHuntForm(unit)'), src.indexOf('function huntScaleFor('));
+    const inferHuntForm = vm.runInNewContext('(' + body + ')');
+    for (const sourceId of ['hero_splus_khaos', 'khaos']) assert.equal(inferHuntForm({ sourceId, name: 'Khaos' }), null, file + ': hero ' + sourceId);
+    assert.equal(inferHuntForm({ sourceId: 'gac_mong_1', name: 'Khaos' }), 'story_boss', file + ': dungeon boss by name');
+    assert.equal(inferHuntForm({ sourceId: 'gac_mong_1', name: 'Khaos', huntForm: 'story_boss' }), 'story_boss', file + ': dungeon boss by form');
+  }
+  const c = hero('khaos').battle.actions.ultimate.cinematic;
+  assert.equal(c.sweep.clip, 'vfx-basic', 'Khaos: the brush stroke of its own basic attack crosses the field');
+  assert.ok(c.sweep.to <= hero('khaos').battle.actions.ultimate.hits[0], 'Khaos: the brush stroke lands by the first hit');
+});

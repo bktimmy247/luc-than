@@ -205,19 +205,19 @@
             "clip": "vfx-ultimate",
             "frames": [
               14,
-              17
+              16
             ],
             "band": [
-              0.3,
+              0.4,
               1
             ],
             "hit": 1,
             "delay": 250,
-            "ms": 2600,
-            "size": 0.75,
-            "drop": 0.1,
-            "alpha": 0.75,
-            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vệt xoáy tím còn lượn quanh chân địch vài nhịp"
+            "ms": 2200,
+            "size": 1,
+            "drop": 0,
+            "alpha": 0.7,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vệt mực xoáy tím còn vương quanh địch vài nhịp sau nhịp hai"
           },
           "strike": {
             "clip": "vfx-ultimate",
@@ -239,6 +239,19 @@
             "alpha": 0.9,
             "mirror": "alt",
             "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hố đen xoáy nằm phẳng dưới chân từng địch, vẽ đè thường (không cộng sáng) nên lõi tối như hố đen, giữ qua cả hai nhịp"
+          },
+          "sweep": {
+            "clip": "vfx-basic",
+            "frames": [
+              0,
+              0
+            ],
+            "from": 1850,
+            "to": 2300,
+            "size": 1.4,
+            "lanes": 3,
+            "trail": 2,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; Khaos nằm vung bút lông: nét mực xanh của đòn đánh thường quét ngang từng hàng địch đúng lúc vung bút (owner 18/12: \"khao nằm mới là khao\")"
           }
         }
       }
