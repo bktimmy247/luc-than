@@ -7,11 +7,17 @@ export const SPARK_SELECT = 120;
 export const SPARK_OWNED_SHARDS = 30;
 export const SPARK_OWNED_ESSENCE = 8;
 export const TEN_PULL_FLOOR = Object.freeze(['s', 'ss', 'ssr']);
+// Owner 2026-12-17: Chiêu Mộ = 3% tướng S+, 97% mảnh của một tướng S+ ngẫu nhiên.
+// Đội hình chính thức gần như toàn S+, nên bậc ss/s cũ để pool rỗng và khóa Chiêu Mộ.
+export const SHARD_TIER = 'ssr_shard';
+export const SHARD_PULL_QTY = 5;
+// Quà tân thủ ×10 (owner 18/12/2026): số tướng mới chắc chắn có.
+export const STARTER_TEN_HEROES = 3;
+export const SUMMON_GUARANTEED_TIERS = Object.freeze(['ssr']);
 
 export const GACHA_RATES = Object.freeze([
   Object.freeze(['ssr', 3]),
-  Object.freeze(['ss', 12]),
-  Object.freeze(['s', 85])
+  Object.freeze([SHARD_TIER, 97])
 ]);
 
 export const GACHA_DUP_SHARDS = Object.freeze({ ssr: 15, ss: 10, s: 6, a: 4, b: 3 });
@@ -45,7 +51,7 @@ export function gachaRatesSum(rates = GACHA_RATES) {
   return rates.reduce((sum, [, weight]) => sum + Number(weight || 0), 0);
 }
 
-export function validateSummonBanner(rates = GACHA_RATES, poolFor, guaranteedTiers = ['ssr', 's']) {
+export function validateSummonBanner(rates = GACHA_RATES, poolFor, guaranteedTiers = SUMMON_GUARANTEED_TIERS) {
   if (!Array.isArray(rates) || !rates.length) return { ok: false, reason: 'INVALID_RATES' };
   if (rates.some(([tier, weight]) => !tier || !Number.isFinite(weight) || weight < 0) ||
       Math.abs(gachaRatesSum(rates) - 100) > 0.0001) {
@@ -59,7 +65,8 @@ export function validateSummonBanner(rates = GACHA_RATES, poolFor, guaranteedTie
 
 export function poolOfCatalog(rosterIds, heroes, tier) {
   const ids = Array.isArray(rosterIds) ? rosterIds : Object.keys(heroes || {});
-  return ids.filter(id => heroes?.[id]?.rarity === tier);
+  const want = tier === SHARD_TIER ? 'ssr' : tier;
+  return ids.filter(id => heroes?.[id]?.rarity === want);
 }
 
 export function rollTier({ pity = 0, rng, rates = GACHA_RATES, pityAt = GACHA_PITY_AT } = {}) {
@@ -134,15 +141,32 @@ export function prepareSummonPull(player, opts = {}) {
     pity = rolled.pity;
     tiers.push(rolled.tier);
   }
-  if (n === 10 && !tiers.some(t => TEN_PULL_FLOOR.includes(t))) tiers[n - 1] = 's';
+  // Quà tân thủ: Chiêu Mộ giờ 97% ra mảnh, nên lượt ×10 đầu tiên chắc chắn có STARTER_TEN_HEROES tướng mới,
+  // đủ cùng bé An qua ải 1-1. Các lượt còn lại vẫn theo tỉ lệ thường.
+  if (starter) {
+    let need = STARTER_TEN_HEROES - tiers.filter(t => t === 'ssr').length;
+    for (let i = 0; i < tiers.length && need > 0; i++) {
+      if (tiers[i] !== 'ssr') { tiers[i] = 'ssr'; need--; }
+    }
+  }
   const heroState = cloneMap(player?.heroes);
   const shards = cloneMap(player?.shards);
   const economy = economyOf(player);
   const pulls = [];
   for (const tier of tiers) {
-    const pool = poolFor(tier);
+    let pool = poolFor(tier);
+    if (starter && tier !== SHARD_TIER) {
+      // Tướng chắc chắn của quà tân thủ là tướng mới, không trùng nhau và không trùng bé An.
+      const fresh = pool.filter(x => !(heroState[x] && heroState[x].owned));
+      if (fresh.length) pool = fresh;
+    }
     const id = pickId(pool, rng);
     if (!id) return summonFail('EMPTY_POOL', 'Chiêu Mộ tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi. Ngọc, bảo hiểm và lượt miễn phí được giữ nguyên.');
+    if (tier === SHARD_TIER) {
+      shards[id] = asInt(shards[id], 0) + SHARD_PULL_QTY;
+      pulls.push({ id, t: tier, dup: false, shard: true, sh: SHARD_PULL_QTY });
+      continue;
+    }
     const row = heroState[id] && typeof heroState[id] === 'object' ? { ...heroState[id] } : { owned: false };
     let dup = false;
     let sh = 0;
@@ -183,7 +207,7 @@ export function starterSquadAfterPull(squad, pulls) {
   const seen = new Set(out.map(x => x.id));
   const fresh = (Array.isArray(pulls) ? pulls : [])
     .map((r, i) => ({ ...r, i }))
-    .filter(r => r && r.id && !r.dup)
+    .filter(r => r && r.id && !r.dup && !r.shard && r.t !== SHARD_TIER)
     .sort((a, b) => ((TIER_RANK[a.t] ?? 9) - (TIER_RANK[b.t] ?? 9)) || a.i - b.i);
   for (const r of fresh) {
     if (out.length >= 6) break;

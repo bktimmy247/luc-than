@@ -1,5 +1,14 @@
 <!DOCTYPE html>
 <!-- AN Bá Đạo 3.26.0 — offline static-folder build --><html lang="vi"><head>
+<script id="hv-qa-carry">
+/* QA (?qa=unlock-all): dang nhap Google/Facebook quay ve "/?net_code=..." va lam mat ?qa.
+   Nho token QA trong tab nay de mo lai che do QA sau khi dang nhap. */
+(()=>{try{const u=new URL(location.href);const K='hv.qa.carry';const q=u.searchParams.get('qa');
+if(q){sessionStorage.setItem(K,q);return;}
+if(!u.searchParams.has('net_code'))return;
+const s=sessionStorage.getItem(K);if(!s)return;
+u.searchParams.set('qa',s);history.replaceState(history.state,'',u.pathname+u.search+u.hash);}catch(_){}})();
+</script>
 <script id="honviet-ios-audio-unlock">
 (()=>{
   if(window.HonVietAudio)return;
@@ -1360,12 +1369,12 @@ scenes:{
  ch01_epi_04:{sp:"narrator",text:"Phía chân trời xa, những cột deadline mọc lên như rừng. Chương sau: Rừng Deadline.",emo:"mysterious",next:null},
 },
 chapters:[
- {idx:0,id:"ch1",name:"Giang Hồ",desc:"Thành phố ngủ gục. Ông Phở gánh nồi bước vào giấc mơ chung.",first:"ch01_intro_01",reward:{gold:900,gems:80,shardHero:"ong_chu_wifi",shards:40},unlockHero:"ong_chu_wifi"},
- {idx:1,id:"ch2",name:"Rừng Deadline",desc:"Những cột thời hạn mọc thành rừng, nuốt trọn người trễ hẹn.",first:"ch02_intro_01",reward:{gold:1100,gems:100,shards:40,shardHero:"ky_lan_ca_phe"},unlockHero:"ky_lan_ca_phe"},
- {idx:2,id:"ch3",name:"Biển Khô",desc:"Một đại dương rút cạn chỉ sau một đêm. Ai đã uống hết nước mắt?",first:"ch03_intro_01",reward:{gold:1400,gems:120,shards:40,shardHero:"nang_tien_ca_can"},unlockHero:"ca_tre_biet_buon"},
- {idx:3,id:"ch4",name:"Nhà Máy Giấc Ngủ",desc:"Nơi giấc ngủ bị đóng hộp, dán nhãn, và bán đi.",first:"ch04_intro_01",reward:{gold:1700,gems:140,shards:40,shardHero:"chi_ve_chai_thien_ha"},unlockHero:"chi_ve_chai_thien_ha"},
- {idx:4,id:"ch5",name:"Vùng Quên",desc:"Miền đất nơi mọi thứ bị lãng quên trôi dạt về.",first:"ch05_intro_01",reward:{gold:2000,gems:160,shards:40,shardHero:"hon_cay_bang"},unlockHero:"hon_cay_bang"},
- {idx:5,id:"ch6",name:"Khaos",desc:"Cuối hành trình, kẻ đã vắt kiệt giấc ngủ cả thành phố đang chờ.",first:"ch06_intro_01",reward:{gold:2600,gems:220,shards:40,shardHero:"thang_be_dieu_set"}},
+ {idx:0,id:"ch1",name:"Giang Hồ",desc:"Thành phố ngủ gục. Ông Phở gánh nồi bước vào giấc mơ chung.",first:"ch01_intro_01",reward:{gold:900,gems:80,shardHero:"ong_hang_pho",shards:40},unlockHero:"ong_hang_pho"},
+ {idx:1,id:"ch2",name:"Rừng Deadline",desc:"Những cột thời hạn mọc thành rừng, nuốt trọn người trễ hẹn.",first:"ch02_intro_01",reward:{gold:1100,gems:100,shards:40,shardHero:"sa_lau_lao_quy"},unlockHero:"sa_lau_lao_quy"},
+ {idx:2,id:"ch3",name:"Biển Khô",desc:"Một đại dương rút cạn chỉ sau một đêm. Ai đã uống hết nước mắt?",first:"ch03_intro_01",reward:{gold:1400,gems:120,shards:40,shardHero:"dang_lung_ngu_nu"},unlockHero:"dang_lung_ngu_nu"},
+ {idx:3,id:"ch4",name:"Nhà Máy Giấc Ngủ",desc:"Nơi giấc ngủ bị đóng hộp, dán nhãn, và bán đi.",first:"ch04_intro_01",reward:{gold:1700,gems:140,shards:40,shardHero:"kho_lau_cham_nu"},unlockHero:"kho_lau_cham_nu"},
+ {idx:4,id:"ch5",name:"Vùng Quên",desc:"Miền đất nơi mọi thứ bị lãng quên trôi dạt về.",first:"ch05_intro_01",reward:{gold:2000,gems:160,shards:40,shardHero:"mo_bia_kiem_khach"},unlockHero:"mo_bia_kiem_khach"},
+ {idx:5,id:"ch6",name:"Khaos",desc:"Cuối hành trình, kẻ đã vắt kiệt giấc ngủ cả thành phố đang chờ.",first:"ch06_intro_01",reward:{gold:2600,gems:220,shards:40,shardHero:"khaos"}},
 ],
 daily:{
  stamCap:120, regenMs:5*60*1000, napGain:50,
@@ -1425,7 +1434,7 @@ Object.assign(SCENES,{
  ch02_epi_02:{sp:"narrator",text:"Ba cái đầu gục xuống. Lần đầu sau nhiều năm, rừng ngừng kêu tít tít.",emo:"calm",next:"ch02_epi_03"},
  ch02_epi_03:{sp:"ky_lan_ca_phe",text:"Ơ... im rồi hả? Ba năm nay tôi chưa nghe được sự im lặng nào.",emo:"confused",next:"ch02_epi_04"},
  ch02_epi_04:{sp:"ky_lan_ca_phe",text:"Cho tôi đi cùng. Tôi tỉnh táo lắm, tôi hữu dụng. Với lại... tôi không muốn ở lại một mình lúc trời im.",emo:"sad",next:"ch02_epi_05"},
- ch02_epi_05:{sp:"meo_9_deadline",text:"Meo. Dịch: lên xe.",emo:"happy",unlockHero:"ky_lan_ca_phe",next:"ch02_epi_06"},
+ ch02_epi_05:{sp:"meo_9_deadline",text:"Meo. Dịch: lên xe.",emo:"happy",next:"ch02_epi_06"},
  ch02_epi_06:{sp:"narrator",text:"Phía xa có mùi muối. Nhưng không có tiếng sóng. Chương sau: Biển Khô.",emo:"mysterious",next:null},
 });
 Object.assign(DATA.encounters,{
@@ -1459,7 +1468,7 @@ Object.assign(SCENES,{
  ch03_mid_02:{sp:"narrator",text:"Một nàng tiên cá ngồi xe lăn tự chế, đuôi khô nứt, tay cầm cần câu làm từ cán chổi.",emo:"mysterious",next:"ch03_mid_03"},
  ch03_mid_03:{sp:"nang_tien_ca_can",text:"Mười năm rồi tui đi tìm Giọt Nước Cuối. Vết bánh xe đó là bản đồ của tui. Đừng xoá.",emo:"determined",next:"ch03_mid_04"},
  ch03_mid_04:{sp:"ong_chu_wifi",text:"Mười năm... cô không mệt hả?",emo:"thoughtful",next:"ch03_mid_05"},
- ch03_mid_05:{sp:"nang_tien_ca_can",text:"Mệt chớ. Mà ngồi một chỗ còn mệt hơn. Đi hông, tui biết đường.",emo:"confident",unlockHero:"nang_tien_ca_can",next:"ch03_battle_02"},
+ ch03_mid_05:{sp:"nang_tien_ca_can",text:"Mệt chớ. Mà ngồi một chỗ còn mệt hơn. Đi hông, tui biết đường.",emo:"confident",next:"ch03_battle_02"},
  ch03_battle_02:{type:"battle",battleId:"ch03_fight_tau_ma",next:"ch03_event"},
  ch03_event:{type:"event",activityId:"cau_ky_uc",title:"Câu Ký Ức",desc:"Nàng Tiên Cá dạy cả đội câu bằng cần cán chổi. Không ai câu được cá — đáy biển cạn làm gì còn cá. Nhưng lưỡi câu kéo lên từng mảnh ký ức về biển: một buổi tắm chiều, một tiếng sóng, một bàn tay nắm cát. Ông Phở gom hết bỏ vô nồi. Nước dùng đêm đó mặn hơn mọi khi.",next:"ch03_preboss_01"},
  ch03_preboss_01:{sp:"narrator",text:"Cuối đáy biển cạn, một cái ngai bằng san hô rỉ sét. Trên ngai, thứ duy nhất còn tin mình là vua.",emo:"tense",next:"ch03_preboss_02"},
@@ -1471,7 +1480,7 @@ Object.assign(SCENES,{
  ch03_epi_02:{sp:"narrator",text:"Từ khe cát, một tiếng nấc. Rồi tiếng nữa. Rồi cả một dòng chảy.",emo:"mysterious",next:"ch03_epi_03"},
  ch03_epi_03:{sp:"ca_tre_biet_buon",text:"Hức... xin lỗi... tôi nghe hết rồi... tôi không nhịn được...",emo:"sad",next:"ch03_epi_04"},
  ch03_epi_04:{sp:"nang_tien_ca_can",text:"Cưng... cưng khóc mà nước lên tới đầu gối tui rồi nè. Mười năm tui tìm cái này.",emo:"surprised",next:"ch03_epi_05"},
- ch03_epi_05:{sp:"ca_tre_biet_buon",text:"Vậy... khóc cũng có ích hả? Chưa ai nói với tôi câu đó...",emo:"happy",unlockHero:"ca_tre_biet_buon",next:"ch03_epi_06"},
+ ch03_epi_05:{sp:"ca_tre_biet_buon",text:"Vậy... khóc cũng có ích hả? Chưa ai nói với tôi câu đó...",emo:"happy",next:"ch03_epi_06"},
  ch03_epi_06:{sp:"narrator",text:"Nước theo họ chảy ngược về nguồn. Nguồn ấy dẫn tới một ống khói. Chương sau: Nhà Máy Giấc Ngủ.",emo:"tense",next:null},
 });
 Object.assign(DATA.encounters,{
@@ -1516,7 +1525,7 @@ Object.assign(SCENES,{
  ch04_epi_02:{sp:"narrator",text:"Nhà máy tắt. Trong đống đổ nát, tiếng bánh xe cút kít tiến lại.",emo:"mysterious",next:"ch04_epi_03"},
  ch04_epi_03:{sp:"chi_ve_chai_thien_ha",text:"Ê ê ê! Đống này ai phá vậy? Trời ơi toàn hàng ngon! Chị lấy hết nghen!",emo:"happy",next:"ch04_epi_04"},
  ch04_epi_04:{sp:"meo_9_deadline",text:"Chị lượm rác giữa Giang Hồ?",emo:"confused",next:"ch04_epi_05"},
- ch04_epi_05:{sp:"chi_ve_chai_thien_ha",text:"Đồ người ta bỏ đi, chị vẫn thấy có giá. Cưng cũng vậy đó, đừng tự bỏ mình.",emo:"warm",unlockHero:"chi_ve_chai_thien_ha",next:"ch04_epi_06"},
+ ch04_epi_05:{sp:"chi_ve_chai_thien_ha",text:"Đồ người ta bỏ đi, chị vẫn thấy có giá. Cưng cũng vậy đó, đừng tự bỏ mình.",emo:"warm",next:"ch04_epi_06"},
  ch04_epi_06:{sp:"narrator",text:"Đơn đặt hàng dẫn về một vùng không có trên bản đồ. Vùng mà mọi thứ trôi tới rồi ở lại. Chương sau: Vùng Quên.",emo:"tense",next:null},
 });
 Object.assign(DATA.encounters,{
@@ -1560,7 +1569,7 @@ Object.assign(SCENES,{
  ch05_epi_01:{sp:"boss_ban_the",text:"Vậy... tụi bây nhớ nhau là đủ hả...",emo:"calm",next:"ch05_epi_02"},
  ch05_epi_02:{sp:"narrator",text:"Sáu cái bóng tan. Chỗ đó mọc lên một cái cây. Cây bàng già, tán rộng, thân đầy tên khắc.",emo:"mysterious",next:"ch05_epi_03"},
  ch05_epi_03:{sp:"hon_cay_bang",text:"Ba mươi năm bác đứng ở cổng trường. Không đứa nào quay lại. Bác vẫn đứng, phòng khi có đứa quay lại.",emo:"sad",next:"ch05_epi_04"},
- ch05_epi_04:{sp:"hon_cay_bang",text:"Giờ có mấy đứa quay lại rồi. Bác nhổ rễ đi cùng được không?",emo:"warm",unlockHero:"hon_cay_bang",next:"ch05_epi_05"},
+ ch05_epi_04:{sp:"hon_cay_bang",text:"Giờ có mấy đứa quay lại rồi. Bác nhổ rễ đi cùng được không?",emo:"warm",next:"ch05_epi_05"},
  ch05_epi_05:{sp:"narrator",text:"Trên cao, tầng mây của Giang Hồ nứt ra một khe sáng. Ai đó ở trên đó, đã thức rất lâu. Chương cuối: Khaos.",emo:"tense",next:null},
 });
 Object.assign(DATA.encounters,{
@@ -1609,7 +1618,7 @@ Object.assign(SCENES,{
  ch06_intro_01:{sp:"narrator",text:"Muốn lên tầng cuối của Giang Hồ, phải có người biết đường. Và phải có người biết bay.",emo:"mysterious",next:"ch06_intro_02"},
  ch06_intro_02:{sp:"ong_dia_lac_duong",text:"Hahaha! Đường lên đó hả? Ông thuộc! Ông chỉ không thuộc đường về nhà ông thôi!",emo:"happy",next:"ch06_intro_03"},
  ch06_intro_03:{sp:"thang_be_dieu_set",text:"Cháu thả diều lên đó được! Gió trên đó mạnh lắm, diều cháu chịu được hết!",emo:"happy",next:"ch06_intro_04"},
- ch06_intro_04:{sp:"ong_hang_pho",text:"Đủ mười hai đứa rồi. Ăn một bát nữa rồi đi. Đi xa phải no.",emo:"warm",unlockHero:"ong_dia_lac_duong",next:"ch06_battle_01"},
+ ch06_intro_04:{sp:"ong_hang_pho",text:"Đủ mười hai đứa rồi. Ăn một bát nữa rồi đi. Đi xa phải no.",emo:"warm",next:"ch06_battle_01"},
  ch06_battle_01:{type:"battle",battleId:"ch06_fight_tang_may",next:"ch06_mid_01"},
  ch06_mid_01:{sp:"narrator",text:"Trên đỉnh, không có ngai, không có quái. Chỉ có một người ngồi trước bảng điều khiển khổng lồ, lưng quay lại.",emo:"tense",next:"ch06_mid_02"},
  ch06_mid_02:{sp:"boss_nguoi_gac_mong",text:"Các người tới rồi. Tôi biết sẽ có ngày này. Tôi chỉ mong nó tới muộn hơn.",emo:"calm",next:"ch06_mid_03"},
@@ -1714,7 +1723,7 @@ DATA.pets={
   'Mỗi lần đội về, nó cọ chân từng người như đang kiểm quân.',
   'Đêm mưa, nó tha về đúng đồng xu Ông Phở làm rơi ngoài ngõ.',
   'Cả phố thôi gọi nó là mèo ghé quán — từ nay là người nhà.']},
- cho_dom:{ic:'🐕',name:'Chó Đốm Gác Ngõ',fx:'Đầu trận: hàng trước +8% máu thành KHIÊN',how:'Quà lần Càn Quét đầu tiên',activity:'guarded_battle',activityLabel:'Thắng trận còn ít nhất 5 đồng đội',memories:[
+ cho_dom:{ic:'🐕',name:'Chó Đốm Gác Ngõ',fx:'Đầu trận: hàng trước +8% máu thành KHIÊN',how:'Quà lần Càn Quét đầu tiên (nút Càn Quét ở Giang Hồ Đồ)',activity:'guarded_battle',activityLabel:'Thắng trận còn ít nhất 5 đồng đội',memories:[
   'Nó đã nhớ mùi từng người trong đội, không sủa nhầm ai nữa.',
   'Đêm nào đội về thiếu người, nó nằm chắn cửa không chịu ngủ.',
   'Nó đào được chiếc vòng cổ cũ dưới gốc bàng rồi tự mang tới.',
@@ -1824,6 +1833,13 @@ function claimPetMilestone(id,mark){ const st=petNormalize(P),m=Number(mark),rw=
   st.claimed[id].push(m); st.claimed[id].sort((a,b)=>a-b); P.gold+=rw.gold||0; P.gems+=rw.gems||0;
   const mem=DATA.pets[id].memories[PET_BOND_MILESTONES.indexOf(m)]; petPushLog(st,{at:Date.now(),day:today(),petId:id,kind:'memory',gain:0,text:`mở ký ức “${rw.title}”`});
   persist(); return {ok:true,reward:rw,memory:mem,title:rw.title}; }
+function petPendingClaims(){ const st=petNormalize(P); if(!st)return 0; let n=petRoutineReady()?1:0; Object.keys(DATA.pets).forEach(id=>{ if(!st.owned[id])return; const v=Number(st.bond[id]||0),got=st.claimed[id]||[]; n+=PET_BOND_MILESTONES.filter(m=>v>=m&&!got.includes(m)&&PET_BOND_REWARDS[m]).length; }); return n; }
+// #petHome bị ẩn trong màn Đội hình (team-3d), nên nút ở dải thú cưng nhận hết ký ức và Nếp Nhà đang chờ.
+function claimAllPetRewards(){ const st=petNormalize(P); if(!st)return {ok:false,msg:'Mái Nhà chưa sẵn sàng.'}; let gold=0,gems=0,count=0;
+  Object.keys(DATA.pets).forEach(id=>{ if(!st.owned[id])return; let m; while((m=petClaimableMilestone(id))){ const r=claimPetMilestone(id,m); if(!r.ok)break; gold+=r.reward.gold||0; gems+=r.reward.gems||0; count++; } });
+  if(petRoutineReady()){ const r=claimPetRoutine(); if(r.ok){ gold+=r.reward.gold||0; gems+=r.reward.gems||0; count++; } }
+  if(!count)return {ok:false,msg:'Chưa có quà thú cưng nào. Cho hai thú khác nhau làm sở trường trong ngày, hoặc nuôi Tình Thân tới mốc.'};
+  persist(); return {ok:true,count,reward:{gold,gems}}; }
 function selectPetCompanion(id){ const st=petNormalize(P); if(!st||!st.owned[id])return false; st.active=st.active===id?null:id; persist(); return st.active===id; }
 function petHomeMarkup(){ const st=petNormalize(P),owned=Object.keys(DATA.pets).filter(id=>st.owned[id]); const touched=st.daily.touched.filter(id=>st.owned[id]);
   const cards=owned.map(id=>{ const pd=DATA.pets[id],v=Number(st.bond[id]||0),next=petNextMilestone(v),claimable=petClaimableMilestone(id),mem=petLatestMemory(id),active=st.active===id;
@@ -1866,7 +1882,7 @@ function sweepRun(times,chapter){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("loot.sw
   for(let i=0;i<(times||1);i++){ if(!spendStamina(6)) break; runs++;
     gold+=220; questProgress('win',1);
     let sh=((window.__HV_SCOPE_RNG_V2?.random?.('loot.sweepShard') ?? Math.random())<0.3)?2:0; if(petActive('ca_koi_mo')) sh+=2;
-    if(sh){ const pool=Object.keys(DATA.heroes).filter(x=>DATA.heroes[x].rarity!=='ssr');
+    if(sh){ const pool=typeof shardFocusPool==='function'?shardFocusPool('ssr'):Object.keys(DATA.heroes).filter(x=>DATA.heroes[x].rarity!=='ssr');
       const hid=pool[((window.__HV_SCOPE_RNG_V2?.random?.('loot.sweepPick') ?? Math.random())*pool.length)|0]; P.shards[hid]=(P.shards[hid]||0)+sh; shards+=sh; } }
   if(!runs) return {ok:false,msg:'Không đủ ⚡ (mỗi lượt 6).'};
   P.gold+=gold;
@@ -2903,6 +2919,9 @@ function prepareEquipmentChange(player, catalog, slots, { uid, heroId, action = 
     return loadoutFailure('INVALID_EQUIPMENT', 'Không tìm thấy trang bị hợp lệ trong kho.');
   }
   const item = matches[0];
+  if (action === 'equip' && Object.values(player.gear || {}).includes(uid)) {
+    return loadoutFailure('EQUIPMENT_ON_BOARD', 'Món này đang gắn ở Bảng trang bị. Gỡ ở đó trước.');
+  }
   const equip = JSON.parse(JSON.stringify(player.equip || {}));
   const owners = Object.entries(equip).flatMap(([id, entries]) =>
     Object.entries(entries || {}).filter(([, value]) => value === uid).map(([slot]) => ({ heroId: id, slot })));
@@ -3485,9 +3504,9 @@ function heroBreakthrough(id){
   if(!P.heroes[id]||!P.heroes[id].owned) return {ok:false,msg:'Chưa sở hữu tướng này.'};
   if(typeof prepareBreakthrough!=='function') return {ok:false,msg:'Chưa sẵn sàng.'};
   const e=econ();
-  const check=prepareBreakthrough(P,id,{level:heroLevel(id),stars:heroStars(id),gold:P.gold,tinh:e.tinh});
+  const check=prepareBreakthrough(P,id,{level:heroLevel(id),stars:heroStars(id),gold:P.gold,tinh:P.tinh||0});
   if(!check.ok){ toast(check.message); return check; }
-  P.gold-=check.cost.gold; e.tinh-=check.cost.tinh;
+  P.gold-=check.cost.gold; P.tinh=(P.tinh||0)-check.cost.tinh;
   P.heroes[id].dp=check.levelAfter;
   questProgress('level',1);
   persist();
@@ -4804,13 +4823,13 @@ function renderTeam(){
     ps.innerHTML='<div class="petstrip">'+Object.keys(DATA.pets).map(pid=>{ const pd=DATA.pets[pid],own=!!pst.owned[pid],act=pst.active===pid;
       const tag=own?(act?'Đang dắt':((pst.bond[pid]||0)+' tình thân')):(pd.gold?('🪙'+pd.gold):pd.gems?('💎'+pd.gems):'Quà');
       return `<button class="petchip${act?' on':''}${own?'':' locked'}" data-pet="${pid}" aria-label="${own?(act?'Để '+pd.name+' ở nhà':'Dắt '+pd.name+' theo'):(pd.how)}">${pd.ic}<small>${tag}</small></button>`; }).join('')
-      +`<span class="pethint">${pst.active?('<b>'+DATA.pets[pst.active].name+':</b> '+DATA.pets[pst.active].fx+' · Sở trường: '+DATA.pets[pst.active].activityLabel):'Chọn một thú để dắt theo; năng lực cũ vẫn giữ nguyên, Tình Thân chỉ tăng từ sở trường.'}</span><button class="petjump" data-pet-home-jump>MÁI NHÀ · ${Math.min(2,pst.daily.touched.length)}/2</button></div>`;
+      +`<span class="pethint">${pst.active?('<b>'+DATA.pets[pst.active].name+':</b> '+DATA.pets[pst.active].fx+' · Sở trường: '+DATA.pets[pst.active].activityLabel):'Chọn một thú để dắt theo; năng lực cũ vẫn giữ nguyên, Tình Thân chỉ tăng từ sở trường.'}</span><button class="petjump" data-pet-home-jump>${petPendingClaims()?('NHẬN QUÀ · '+petPendingClaims()):('MÁI NHÀ · '+Math.min(2,pst.daily.touched.length)+'/2')}</button></div>`;
     ps.querySelectorAll('[data-pet]').forEach(b=>b.addEventListener('click',()=>{ const pid=b.dataset.pet, pd=DATA.pets[pid];
       if(pst.owned[pid]){ const on=selectPetCompanion(pid); renderTeam(); toast(on?('🐾 Dắt theo '+pd.name+' — '+pd.activityLabel):'Để thú ở nhà nghỉ.'); return; }
       if(pd.gold){ if(P.gold<pd.gold){ toast('Không đủ 🪙 ('+pd.gold+').'); return; } P.gold-=pd.gold; grantPet(pid); refreshResbar(); renderTeam(); return; }
       if(pd.gems){ if(P.gems<pd.gems){ toast('Không đủ 💎 ('+pd.gems+').'); return; } P.gems-=pd.gems; grantPet(pid); refreshResbar(); renderTeam(); return; }
       toast(pd.how+'.'); }));
-    const jump=ps.querySelector('[data-pet-home-jump]'); if(jump)jump.addEventListener('click',()=>{const home=document.getElementById('petHome');if(home)home.scrollIntoView({behavior:'smooth',block:'start'});}); }
+    const jump=ps.querySelector('[data-pet-home-jump]'); if(jump)jump.addEventListener('click',()=>{const home=document.getElementById('petHome'); if(home&&home.offsetParent){home.scrollIntoView({behavior:'smooth',block:'start'});return;} const r=claimAllPetRewards(); if(!r.ok){toast(r.msg);return;} refreshResbar(); renderTeam(); toast('🐾 Nhận '+r.count+' quà thú cưng · '+petRewardLabel(r.reward));}); }
   const ph=document.getElementById('petHome');
   if(ph){ ph.innerHTML=petHomeMarkup();
     ph.querySelectorAll('[data-pet-home-select]').forEach(b=>b.addEventListener('click',()=>{const pid=b.dataset.petHomeSelect,on=selectPetCompanion(pid);renderTeam();toast(on?('🐾 Dắt theo '+DATA.pets[pid].name+' — '+DATA.pets[pid].activityLabel):'Để thú ở nhà nghỉ.');}));
@@ -5535,10 +5554,10 @@ function activeRosterIds(){ return OFFICIAL_ROSTER_12_IDS.filter(id=>!isRetiredH
 function sortedOwnedIds(){ return Object.keys(P.heroes).filter(id=>!isRetiredHero(id)&&P.heroes[id].owned&&DATA.heroes[id]).sort((x,y)=>(RAR_ORDER[DATA.heroes[x].rarity]-RAR_ORDER[DATA.heroes[y].rarity])||String(DATA.heroes[x].name).localeCompare(String(DATA.heroes[y].name))); }
 function sortedHeroIds(){ return activeRosterIds().sort((x,y)=>(RAR_ORDER[DATA.heroes[x].rarity]-RAR_ORDER[DATA.heroes[y].rarity])||x.localeCompare(y)); }
 function rarCol(t){ return {ssr:'#f2c14e',ss:'#c084fc',s:'#60a5fa',a:'#4ade80',b:'#9aa3b8'}[t]||'#9aa3b8'; }
-const GACHA={cost1:80,cost10:720,rates:[['ssr',3],['ss',12],['s',85]],pityAt:60,dupShards:{ssr:15,ss:10,s:6,a:4,b:3}};
+const GACHA={cost1:80,cost10:720,rates:[['ssr',3],['ssr_shard',97]],pityAt:60,shardQty:5,dupShards:{ssr:15,ss:10,s:6,a:4,b:3}};
 function rollTier(){ P.pity=(P.pity||0)+1; if(P.pity>=GACHA.pityAt){ P.pity=0; return 'ssr'; }
   const r=window.__HV_META_RNG_V1.random('summon.tier')*100; let acc=0; for(const [t,pr] of GACHA.rates){ acc+=pr; if(r<acc){ if(t==='ssr')P.pity=0; return t; } } return 'b'; }
-function poolOf(t){ return activeRosterIds().filter(id=>DATA.heroes[id].rarity===t); }
+function poolOf(t){ const want=t==='ssr_shard'?'ssr':t; return activeRosterIds().filter(id=>DATA.heroes[id].rarity===want); }
 function freePullAvailable(){ return P.freePullDay!==today(); }
 function msToMidnight(){ const d=new Date(); d.setHours(24,0,0,0); const m=Math.max(0,d-Date.now()); return Math.floor(m/3600000)+'g'+String(Math.floor(m%3600000/60000)).padStart(2,'0')+'p'; }
 function doSummon(n,free){ const cost=free?0:(n===10?GACHA.cost10:GACHA.cost1);
@@ -5547,8 +5566,8 @@ function doSummon(n,free){ const cost=free?0:(n===10?GACHA.cost10:GACHA.cost1);
   if(!free) P.gems-=cost;
   econ().spark+=n;
   const tiers=[]; for(let i=0;i<n;i++) tiers.push(rollTier());
-  if(n===10 && !tiers.some(t=>t==='s'||t==='ss'||t==='ssr')) tiers[n-1]='s';
   const res=tiers.map(t=>{ const pool=poolOf(t); const id=pool[(window.__HV_META_RNG_V1.random('summon.pick')*pool.length)|0];
+    if(t==='ssr_shard'){ P.shards[id]=(P.shards[id]||0)+GACHA.shardQty; return {id,t,dup:false,shard:true,sh:GACHA.shardQty}; }
     const hs=P.heroes[id]; let dup=false, sh=0;
     if(hs.owned){ dup=true; sh=GACHA.dupShards[t]; P.shards[id]=(P.shards[id]||0)+sh; econ().dreamEssence+=ECON.essenceByRarity[t]||2; } else hs.owned=true;
     return {id,t,dup,sh}; });
@@ -5558,8 +5577,8 @@ function doSummon(n,free){ const cost=free?0:(n===10?GACHA.cost10:GACHA.cost1);
 function renderSummon(){ const b=document.getElementById('summonBody');
   const pityLeft=Math.max(0,GACHA.pityAt-(P.pity||0)); const pityPct=Math.max(0,Math.min(100,((GACHA.pityAt-pityLeft)/GACHA.pityAt)*100));
   b.innerHTML=`<div class="econ-stage">
-   <div class="econ-hero"><img class="econ-hero-icon" src="assets/meta/economy/icon-summon.png" alt=""><div><div class="econ-eyebrow">Giang Hồ · Linh hồn hội tụ</div><div class="econ-title">Vòng Chiêu Mộ</div><div class="econ-copy">Mỗi lượt gọi tăng Hồi Ức, tướng trùng chuyển thành mảnh hồn và Nội Đan. ×10 luôn có ít nhất một tướng S trở lên; bảo hiểm SSR giữ nguyên theo tài khoản.</div><div class="econ-chips"><span class="econ-chip">SSR 3%</span><span class="econ-chip">Pity 60</span><span class="econ-chip">🕯 ${econ().spark}/${ECON.sparkSelect}</span><span class="econ-chip">💎 ${P.gems}</span></div></div></div>
-   <div class="econ-grid"><div class="econ-panel"><h3>✦ Bảo hiểm triệu hồi</h3><div class="econ-muted">Còn <b style="color:#f2c14e" id="sumPity">${pityLeft}</b> lượt nữa chắc chắn SSR.</div><div class="econ-progress"><i style="width:${pityPct}%"></i></div><div class="econ-muted">SSR 3% · SS 12% · S 85%</div></div>
+   <div class="econ-hero"><img class="econ-hero-icon" src="assets/meta/economy/icon-summon.png" alt=""><div><div class="econ-eyebrow">Giang Hồ · Linh hồn hội tụ</div><div class="econ-title">Vòng Chiêu Mộ</div><div class="econ-copy">Mỗi lượt gọi tăng Hồi Ức, tướng trùng chuyển thành mảnh hồn và Nội Đan. Không trúng SSR thì nhận 5 mảnh của một tướng SSR; bảo hiểm SSR giữ nguyên theo tài khoản.</div><div class="econ-chips"><span class="econ-chip">SSR 3%</span><span class="econ-chip">Pity 60</span><span class="econ-chip">🕯 ${econ().spark}/${ECON.sparkSelect}</span><span class="econ-chip">💎 ${P.gems}</span></div></div></div>
+   <div class="econ-grid"><div class="econ-panel"><h3>✦ Bảo hiểm triệu hồi</h3><div class="econ-muted">Còn <b style="color:#f2c14e" id="sumPity">${pityLeft}</b> lượt nữa chắc chắn SSR.</div><div class="econ-progress"><i style="width:${pityPct}%"></i></div><div class="econ-muted">SSR 3% · Mảnh SSR 97%</div></div>
    <div class="econ-panel"><h3>🎁 Lượt hằng ngày</h3><div class="econ-muted freebar" id="freeBar">${freePullAvailable()?`Lượt miễn phí hôm nay đang sẵn sàng.`:`Quay lại sau <b>${msToMidnight()}</b>.`}</div><div class="econ-actions">${freePullAvailable()?`<button class="btn gold sm" id="sumFree">Chiêu mộ miễn phí</button>`:''}<button class="btn sm" id="sum1">Gọi ×1 · 💎${GACHA.cost1}</button><button class="btn gold sm" id="sum10">Gọi ×10 · 💎${GACHA.cost10}</button></div></div>
    <div class="econ-panel full"><h3>🕯 Hồi Ức Tuyển Chọn · ${ECON.sparkSelect} điểm</h3><div class="econ-muted">Không reset theo banner. Đủ mốc thì tự chọn 1 SSR; nếu đã sở hữu sẽ đổi thành 30 mảnh + 8 Nội Đan.</div><div class="econ-actions">${sortedHeroIds().filter(id=>DATA.heroes[id].rarity==='ssr').map(id=>`<button class="btn ghost sm sparkpick" data-h="${id}" ${econ().spark<ECON.sparkSelect?'disabled':''}>${DATA.heroes[id].name}</button>`).join('')}</div></div></div>
    <div class="sumgrid" id="sumGrid"></div></div>`;
@@ -5571,7 +5590,7 @@ function doSummonUI(n,free){ const res=doSummon(n,free); if(!res) return; refres
   const grid=document.getElementById('sumGrid'); grid.innerHTML='';
   res.forEach((r,i)=>{ const hh=DATA.heroes[r.id]; const d=document.createElement('div');
     d.className='scard t-'+r.t; d.style.animationDelay=(i*90)+'ms';
-    d.innerHTML=`<div class="stier">${r.t.toUpperCase()}</div><div class="sname">${hh.name}</div><div class="ssub">${r.dup?('trùng · +'+r.sh+' mảnh hồn'):'✨ MỚI GIA NHẬP'}</div>`;
+    d.innerHTML=`<div class="stier">${r.shard?'MẢNH':r.t.toUpperCase()}</div><div class="sname">${hh.name}</div><div class="ssub">${r.shard?('+'+r.sh+' mảnh hồn'):r.dup?('trùng · +'+r.sh+' mảnh hồn'):'✨ MỚI GIA NHẬP'}</div>`;
     grid.appendChild(d); });
   const pe=document.getElementById('sumPity'); if(pe) pe.textContent=Math.max(0,GACHA.pityAt-(P.pity||0));
   const ge=document.getElementById('sumGems'); if(ge) ge.textContent=P.gems;
@@ -5681,7 +5700,7 @@ function ensureShop(){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("shop.pick"); const
   const pick=a=>a[((window.__HV_SCOPE_RNG_V2?.random?.('shop.pick') ?? Math.random())*a.length)|0];
   P.shop={day:d,bought:[],stock:[
     {k:'sh10',type:'shards',hero:pick(nonSsr),qty:10,gold:320,name:'Gói ký ức bỏ quên'},
-    {k:'sh5ssr',type:'shards',hero:pick(poolOf('ssr')),qty:5,gems:60,name:'Mảnh S+'},
+    {k:'sh5ssr',type:'shards',hero:pick(shardFocusPool('ssr')),qty:5,gems:60,name:'Mảnh S+'},
     {k:'stam',type:'stam',qty:20,gold:160,name:'Cà phê muối lúc nửa đêm'},
     {k:'gold',type:'gold',qty:450,gems:40,name:'Heo đất ai đánh rơi'},
     {k:'craft',type:'craftpack',tinh:25,hoat:25,gold:220,name:'Túi đồ nghề thợ rèn'},
@@ -6021,7 +6040,9 @@ const BACH_BAO={slots:[
 ]};
 function bachBaoState(){ P.bachBao=P.bachBao||{spins:0,chests:0,supreme:0,opened:0,history:[]}; if(!Array.isArray(P.bachBao.history))P.bachBao.history=[]; return P.bachBao; }
 function rareHeroPool(rar){ return activeRosterIds().filter(id=>DATA.heroes[id]&&DATA.heroes[id].rarity===rar); }
-function giveHeroShards(rar,n){ const pool=rareHeroPool(rar); const id=pool.length?randOf(pool):randOf(Object.keys(DATA.heroes)); P.shards[id]=(P.shards[id]||0)+n; return `${n} mảnh ${DATA.heroes[id].name}${rar==='ssr'?' (SSR)':''}`; }
+// Mảnh "ngẫu nhiên" rơi vào tướng trong đội hình trước, rồi tướng đã có, rồi cả đội hình chính thức (không tướng nghỉ).
+function shardFocusPool(rar){ const base=rareHeroPool(rar); if(!base.length) return rar==='ssr'?[]:shardFocusPool('ssr'); const squad=new Set((P.squad||[]).map(x=>x&&x.id)); const inSquad=base.filter(id=>squad.has(id)); if(inSquad.length) return inSquad; const owned=base.filter(id=>P.heroes&&P.heroes[id]&&P.heroes[id].owned); return owned.length?owned:base; }
+function giveHeroShards(rar,n){ const pool=shardFocusPool(rar); const id=pool.length?randOf(pool):randOf(activeRosterIds()); P.shards[id]=(P.shards[id]||0)+n; return `${n} mảnh ${DATA.heroes[id].name}${rar==='ssr'?' (SSR)':''}`; }
 function grantBachBaoSlot(z){ if(z.t==='gold'){P.gold+=z.v;return '🪙 '+z.v+' Vàng';} if(z.t==='gems'){P.gems+=z.v;return '💎 '+z.v+' Ngọc';} if(z.t==='stam'){refreshStamina();P.stamina=Math.min(DATA.daily.stamCap,P.stamina+z.v);return '⚡ '+z.v+' Độ Tỉnh Táo';} if(z.t==='tinh'){P.tinh=(P.tinh||0)+z.v;return '⚗ '+z.v+' Tinh Lực';} if(z.t==='hoat'){P.hoat=(P.hoat||0)+z.v;return '🔥 '+z.v+' Hoạt Lực';} if(z.t==='sh_ss')return giveHeroShards('ss',z.v); if(z.t==='sh_ssr')return giveHeroShards('ssr',z.v); if(z.t==='chest'){bachBaoState().chests++;return '🎁 Rương Báu ×1 — mở rương để nhận bảo vật';} bachBaoState().supreme++;return '👑 Rương Chí Bảo ×1 — có thể ra trang bị SSR cực phẩm'; }
 function pickBachBaoIndex(){ window.__HV_SCOPE_RNG_V2?.beginRoll?.("festival.bachBao"); return Math.floor((window.__HV_SCOPE_RNG_V2?.random?.('festival.bachBaoIndex') ?? Math.random())*BACH_BAO.slots.length); }
 function spinBachBaoCore(){ if((P.so||0)<1)return {ok:false,msg:'Hết Sò — kiếm từ điểm danh, săn boss và PvP.'}; P.so--; const idx=pickBachBaoIndex(), z=BACH_BAO.slots[idx], msg=grantBachBaoSlot(z); const b=bachBaoState(); b.spins++; b.history.unshift({kind:'spin',label:msg,t:Date.now()}); if(b.history.length>12)b.history.length=12; questProgress('spin',1);persist();refreshResbar();return {ok:true,idx,msg,z}; }
@@ -6446,16 +6467,16 @@ const GUILD_CAMPAIGN=[
  {n:2,name:'Đường Đèn Tắt',need:60,reward:{tinh:35},desc:'Cần tổng đóng góp ngày để mở tuyến.'},
  {n:3,name:'Kho Đồ Bị Cướp',need:90,reward:{gems:25},desc:'Giành lại kho vật tư của bang.'},
  {n:4,name:'Cầu Ba Giấc',need:120,reward:{hoat:40},desc:'Giữ ba đầu cầu qua đêm.'},
- {n:5,name:'Trấn Bang Thú',need:150,reward:{gems:40,gold:500},desc:'Mốc cuối tuần — phối hợp toàn bang.'}];
+ {n:5,name:'Trấn Bang Thú',need:120,reward:{gems:40,gold:500},desc:'Mốc cao nhất — đủ trần đóng góp ngày. Mở lại mỗi tuần.'}];
 const GUILD_WAR_RIVALS=[
  {id:'tram_suong',name:'Trạm Sương Đêm',rating:920,bonus:'Đội hình cân bằng'},
  {id:'hoang_hon',name:'Phường Hoàng Hôn',rating:1080,bonus:'Tuyến trước cứng'},
  {id:'mat_trang',name:'Đoàn Mặt Trăng Vỡ',rating:1240,bonus:'Nộ nhanh, dồn kỹ năng'}];
 function myGuild(){ return P.guild&&P.guild.id?GUILDS.find(g=>g.id===P.guild.id):null; }
 function ensureGuildDepth(){ if(!P.guild)return; P.guild.techPts=Number(P.guild.techPts||0); P.guild.dailyEarned=Number(P.guild.dailyEarned||0); P.guild.tech=P.guild.tech||{war:0,guard:0,supply:0}; ['war','guard','supply'].forEach(k=>P.guild.tech[k]=Math.max(0,Math.min(5,Number(P.guild.tech[k]||0))));
-  P.guild.missions=P.guild.missions||{day:today(),battle:0,win:0,donate:0,claimed:[]}; if(P.guild.missions.day!==today())P.guild.missions={day:today(),battle:0,win:0,donate:0,claimed:[]};
-  P.guild.boss=P.guild.boss||{day:today(),attempts:0,phase:1,cleared:[],bestDamage:0}; if(P.guild.boss.day!==today()){P.guild.boss.day=today();P.guild.boss.attempts=0;}
-  P.guild.campaign=P.guild.campaign||{node:1,claimed:[]}; P.guild.war=P.guild.war||{rating:1000,wins:0,losses:0,day:today(),attempts:0,defense:[]}; if(P.guild.war.day!==today()){P.guild.war.day=today();P.guild.war.attempts=0;}
+  P.guild.missions=P.guild.missions||{day:today(),battle:0,win:0,donate:0,claimed:[]}; if(P.guild.missions.day!==today()){P.guild.missions={day:today(),battle:0,win:0,donate:0,claimed:[]};P.guild.dailyEarned=0;}
+  P.guild.boss=P.guild.boss||{day:today(),attempts:0,phase:1,cleared:[],bestDamage:0}; if(P.guild.boss.day!==today()){P.guild.boss.day=today();P.guild.boss.attempts=0;P.guild.boss.phase=1;P.guild.boss.cleared=[];}
+  P.guild.campaign=P.guild.campaign||{node:1,claimed:[],week:Math.floor(today()/7)}; if(P.guild.campaign.week!==Math.floor(today()/7)){P.guild.campaign={node:1,claimed:[],week:Math.floor(today()/7)};} P.guild.war=P.guild.war||{rating:1000,wins:0,losses:0,day:today(),attempts:0,defense:[]}; if(P.guild.war.day!==today()){P.guild.war.day=today();P.guild.war.attempts=0;}
 }
 function guildPct(){ const g=myGuild(); if(!g||!g.stat) return {stat:null,pct:0}; return {stat:g.stat,pct:g.pct+0.005*Math.min(9,(P.guild.level||1)-1)}; }
 function guildIdleMult(){ const g=myGuild(); if(!g)return 1; ensureGuildDepth(); return g.idle*(1+0.04*(P.guild.tech.supply||0)); }
@@ -6467,7 +6488,7 @@ function joinGuild(id){ const g=GUILDS.find(x=>x.id===id); if(!g)return false; i
 function guildDonate(){ if(!myGuild()){toast('Gia nhập một bang trước đã.');return false;} ensureGuildDepth(); if(P.guild.donated){toast('Hôm nay đã cống hiến gói vàng.');return false;} if(P.gold<300){toast('Cống hiến cần 🪙300.');return false;} P.gold-=300; const g=guildEarn(30,'donate'); P.guild.donated=true; guildTrack('donate',1); questProgress('guild',1); if(typeof chatSys==='function')chatSys('Một thành viên vừa cống hiến +'+g+' điểm cho bang.','guild','🏯 Bang Vụ'); persist(); refreshResbar(); toast('🏯 +'+g+' điểm đóng góp / công nghệ'); return true; }
 function guildUpgradeTech(k){ if(!myGuild())return false; ensureGuildDepth(); const t=GUILD_TECH[k],lv=P.guild.tech[k]||0;if(!t||lv>=5){toast('Công nghệ đã đạt trần.');return false;} const cost=t.cost(lv);if(P.guild.techPts<cost){toast('Thiếu điểm Công Nghệ Bang.');return false;}P.guild.techPts-=cost;P.guild.tech[k]++;persist();toast(t.ic+' '+t.name+' lên cấp '+P.guild.tech[k]);return true; }
 function guildClaimMission(id){ ensureGuildDepth(); const d=GUILD_MISSIONS.find(x=>x.id===id),m=P.guild.missions;if(!d||m.claimed.includes(id))return false; if((m[id]||0)<d.goal){toast('Chưa đủ tiến độ.');return false;}m.claimed.push(id);const gain=guildEarn(d.reward,'mission');P.gold+=d.reward*4;persist();refreshResbar();toast('🎁 Nhiệm vụ bang: +'+gain+' điểm, +🪙'+(d.reward*4));return true; }
-function guildBuy(k){ if(!myGuild())return false; ensureGuildDepth(); if(P.guild.bought.includes(k)){toast('Món này mai mới có lại.');return false;} const it=GUILD_SHOP.find(x=>x.k===k);if(!it||P.guild.contrib<it.cost){toast('Thiếu điểm cống hiến.');return false;}P.guild.contrib-=it.cost;if(k==='sh'){const id=randOf(Object.keys(DATA.heroes));P.shards[id]=(P.shards[id]||0)+5;}else if(k==='tinh')P.tinh+=30;else if(k==='hoat')P.hoat+=30;else if(k==='gems')P.gems+=20;P.guild.bought.push(k);persist();refreshResbar();return true; }
+function guildBuy(k){ if(!myGuild())return false; ensureGuildDepth(); if(P.guild.bought.includes(k)){toast('Món này mai mới có lại.');return false;} const it=GUILD_SHOP.find(x=>x.k===k);if(!it||P.guild.contrib<it.cost){toast('Thiếu điểm cống hiến.');return false;}P.guild.contrib-=it.cost;if(k==='sh'){const id=randOf(activeRosterIds());P.shards[id]=(P.shards[id]||0)+5;}else if(k==='tinh')P.tinh+=30;else if(k==='hoat')P.hoat+=30;else if(k==='gems')P.gems+=20;P.guild.bought.push(k);persist();refreshResbar();return true; }
 function guildBossEncounter(){ ensureGuildDepth(); const ph=Math.max(1,Math.min(3,P.guild.boss.phase||1)); const mult=[1,1.28,1.62][ph-1]; return [{id:'guild_boss_'+ph,name:['Thạch Hổ Trấn Bang','Thạch Hổ Cuồng Nộ','Thạch Hổ Võ Vương'][ph-1],col:'#8c6b52',row:'front',role:'Boss Bang Phase '+ph,stats:{hp:Math.round(8500*mult),mp:80,atk:Math.round(210*mult),def:Math.round(120*mult),spd:70+ph*8},skill:{name:['Nham Chấn','Sơn Băng','Địa Mạch Nổ'][ph-1],cost:55,vfx:'quake',fx:{kind:'damage',target:'aoe_enemy',power:.72+.12*ph}}}]; }
 function startGuildBoss(){ if(!myGuild())return; ensureGuildDepth(); if(P.guild.boss.phase>3){toast('Boss bang hôm nay đã bị hạ.');return;} if(P.guild.boss.attempts>=2){toast('Hết 2 lượt đánh Boss Bang hôm nay.');return;}P.guild.boss.attempts++;DATA.encounters.__guildboss=guildBossEncounter();ST.mode='guildBoss';runBattle('__guildboss',win=>{guildTrack('battle',1);if(win){guildTrack('win',1);P.guild.boss.cleared.push(P.guild.boss.phase);P.guild.boss.phase++;const g=guildEarn(20,'boss');P.gold+=350;toast('🐯 Hạ phase Boss Bang! +'+g+' điểm bang');}else{P.guild.boss.bestDamage=Math.max(P.guild.boss.bestDamage||0,S.dmgDealt||0);toast('Boss còn trụ — sát thương tốt nhất '+Math.round(P.guild.boss.bestDamage||0));}ST.mode=null;persist();navTo('guild');}); }
 function guildCampaignClaim(n){ ensureGuildDepth(); const d=GUILD_CAMPAIGN.find(x=>x.n===n);if(!d||P.guild.campaign.claimed.includes(n))return false; if(P.guild.dailyEarned<d.need){toast('Bang chưa đủ nhịp đóng góp hôm nay.');return false;}applyReward(d.reward);P.guild.campaign.claimed.push(n);P.guild.campaign.node=Math.max(P.guild.campaign.node,n+1);persist();refreshResbar();toast('🗺 Hoàn thành '+d.name);return true; }

@@ -22,7 +22,7 @@
     const spark = (txt(old, '[data-summon-spark]').match(/\d+\s*\/\s*\d+/) || ['0/0'])[0].replace(/\s/g, '');
     const pity = txt(old, '[data-summon-pity]') || '0';
     const pct = ($(old, '.hv-sum-meter u')?.style.width) || '0%';
-    const rates = txt(old, '.hv-sum-meter small') || 'SSR 3% · SS 12% · S 85%';
+    const rates = txt(old, '.hv-sum-meter small') || 'SSR 3% · Mảnh SSR 97%';
     const [sNow, sNeed] = spark.split('/').map(Number);
     const sparkReady = sNeed > 0 && sNow >= sNeed;
 
@@ -39,7 +39,7 @@
         <button class="hva-hit hva-btn hva-x1 ${freeBtn ? 'free' : ''}" type="button" data-hva-pull="${freeBtn ? 'free' : '1'}" ${locked ? 'disabled' : ''}>
           ${freeBtn ? 'MIỄN PHÍ x1<small>Lượt miễn phí hôm nay</small>' : `TRIỆU HỒI x1<small>💎 ${esc(cost(1))}</small>`}</button>
         <button class="hva-hit hva-btn hva-x10 ${starterBtn ? 'free' : ''}" type="button" data-hva-pull="${starterBtn ? 'starter' : '10'}" ${locked ? 'disabled' : ''}>${starterBtn ? 'x10<small>Miễn phí</small>' : `x10<small>💎 ${esc(cost(10))}</small>`}</button>
-        <div class="hva-strip">${esc(starterBtn ? 'Quà tân thủ: một lượt x10 không tốn ngọc' : (freeTxt || 'x10 chắc chắn có S trở lên'))}</div>
+        <div class="hva-strip">${esc(starterBtn ? 'Quà tân thủ: một lượt x10 không tốn ngọc' : (freeTxt || 'Trượt SSR thì nhận 5 mảnh SSR'))}</div>
         <div class="hva-rates">Tỉ lệ: ${esc(rates)}</div>
         <div class="hva-paper">
           <div class="hva-meter"><span>Còn <b>${esc(pity)}</b> lượt nữa chắc chắn SSR</span><i><u style="width:${esc(pct)}"></u></i></div>
@@ -51,7 +51,7 @@
     $(box, '.hva-close').onclick = () => click('[data-summon-back]');
     box.querySelectorAll('[data-hva-pull]').forEach(b => b.addEventListener('click', () => click(`[data-summon-pull="${b.dataset.hvaPull}"]`)));
     $(box, '.b1').onclick = () => { if (freeBtn && !locked) click('[data-summon-pull="free"]'); else sheet(box, '<h4>Lượt miễn phí</h4><p>' + esc(freeTxt) + '</p>'); };
-    $(box, '.b2').onclick = () => sheet(box, `<h4>Tỉ lệ Chiêu Mộ</h4><p><b>${esc(rates)}</b></p><p>Gọi x10 chắc chắn có ít nhất 1 tướng S trở lên. Sau ${esc(pity)} lượt nữa chắc chắn ra SSR.</p>`);
+    $(box, '.b2').onclick = () => sheet(box, `<h4>Tỉ lệ Chiêu Mộ</h4><p><b>${esc(rates)}</b></p><p>Mỗi lượt không ra tướng SSR thì nhận 5 mảnh của một tướng SSR. Sau ${esc(pity)} lượt nữa chắc chắn ra SSR.</p>`);
     $(box, '.b3').onclick = () => {
       const picks = [...old.querySelectorAll('[data-summon-pick]')];
       const s = sheet(box, `<h4>Hồi Ức Tuyển Chọn · ${esc(spark)}</h4><p>Đủ ${esc(sNeed || 120)} Hồi Ức thì tự chọn 1 SSR.</p><div class="picks">${
@@ -267,7 +267,7 @@
           <div class="hsv-face hsv-back"></div>
           <div class="hsv-face hsv-front"><div class="hsv-art">${art}</div><div class="hsv-frame"></div>
             <div class="hsv-name" style="font-size:${Math.max(5.6, Math.min(10, 80 / Math.max(1, [...name].length))).toFixed(1)}cqw">${esc(name)}</div></div>
-          <b class="hsv-rk">${LABEL[c.k]}</b></button>`;
+          <b class="hsv-rk">${c.p.shard ? 'MẢNH' : LABEL[c.k]}</b></button>`;
       const card = el.querySelector('.hsv-card');
       card.addEventListener('click', () => {
         if (!el.classList.contains('lit')) return;

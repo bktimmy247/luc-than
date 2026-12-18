@@ -132,7 +132,8 @@
             "n": 3,
             "weave": 0.12,
             "delay": 90,
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba dải bão cát uốn lượn quét ngang"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba dải bão cát uốn lượn quét ngang",
+            "color": "#d8b050"
           }
         },
         "cinematic": {
@@ -204,7 +205,71 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#d8b050",
+            "from": 1250,
+            "full": 1650,
+            "to": 2700,
+            "out": 450,
+            "ground": 0.26,
+            "tint": 0.15,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu cát vàng"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              14,
+              15
+            ],
+            "band": [
+              0.35,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2600,
+            "size": 1.2,
+            "drop": 0.08,
+            "alpha": 0.8,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mảnh cát của đòn đánh thường còn rơi quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                0,
+                4
+              ],
+              "impact": 3,
+              "size": [
+                0.5,
+                0.6
+              ],
+              "entry": "rise",
+              "entryMs": 220,
+              "at": -200,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lốc cát nhỏ của đòn đánh thường cuốn lên dưới chân từng địch"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                21,
+                23
+              ],
+              "impact": 21,
+              "size": [
+                0.6,
+                0.7
+              ],
+              "entry": "pop",
+              "entryMs": 180,
+              "at": 60,
+              "mirror": "alt",
+              "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; cát nổ tung quanh từng địch"
+            }
+          ]
         }
       }
     },
