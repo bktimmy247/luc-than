@@ -188,6 +188,25 @@
       "generator": "scripts/hero/build-ult-backdrops.py (own renderer, numpy + PIL, fixed seeds)",
       "sha256": "707af63d9fcd54f0305eaf115321d13ad918350e18306762a9df2125be609acb",
       "bytes": 37838
+    },
+    "vfx-bd-words": {
+      "file": "vfx-bd-words-95d798f3.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 336,
+      "cellH": 210,
+      "atlasWidth": 672,
+      "atlasHeight": 420,
+      "frameMs": 1000,
+      "blend": "source-over",
+      "pivot": 168,
+      "foot": 105,
+      "role": "ultimate backdrop ink-void: large brush words that fall on the foes, one per hit",
+      "generator": "scripts/hero/build-ult-backdrops.py (own renderer, numpy + PIL, fixed seeds)",
+      "sha256": "95d798f32a008622d3c56b4a57b39c2bffaeacc1ebe12b38320ebd0eb8aad700",
+      "bytes": 107484,
+      "font": "Comforter Brush (assets/fonts/comforter-brush-*.woff2), SIL Open Font License 1.1"
     }
   },
   "sfx": {

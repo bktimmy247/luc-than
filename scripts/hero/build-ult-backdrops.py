@@ -6,6 +6,7 @@
 #   vfx-bd-ground  1-2 cells, floor layers (see ground_cells: source-over / lighter)
 #   vfx-bd-sprites painted particles (rocks, lanterns, eyes, embers, bubbles, petals)
 #   vfx-bd-extra   the key element when there is one (moon, the great eye, flame tongues, jellyfish, brush strokes)
+#   vfx-bd-words   Khaos only: the ulti's name in large brush words, one cell per word (owner 18/12/2026)
 # Writes content-hashed webp files into assets/vfx/<slug>/, the clip rows into provenance.json and the clip keys into
 # hero.json battle.actions.ultimate.cinematic.backdrop.art. Deterministic (fixed seeds).
 # Usage: python3 scripts/hero/build-ult-backdrops.py [--preview DIR] [--only SLUG[,SLUG]]
@@ -20,9 +21,10 @@ GRID = {  # key -> (cols, rows) per theme where it is not a single column of ful
     'rockfall': {'sprites': (4, 2)}, 'lantern_night': {'sprites': (4, 1)},
     'eyes': {'sprites': (4, 3), 'extra': (2, 2)}, 'firesky': {'sprites': (4, 1), 'extra': (3, 1)},
     'abyss': {'sprites': (4, 1), 'extra': (2, 1)}, 'spring': {'sprites': (5, 1)},
-    'ink_void': {'sprites': (4, 2), 'extra': (1, 2)}}
+    'ink_void': {'sprites': (4, 2), 'extra': (1, 2), 'words': (2, 2)}}
 ROLE = {'cloud': 'drifting smoke or canopy over the frame (source-over)', 'light': 'additive light: rays, glow, ground pools',
-        'ground': 'floor layers under the foes', 'sprites': 'painted particles', 'extra': 'key element of the scene'}
+        'ground': 'floor layers under the foes', 'sprites': 'painted particles', 'extra': 'key element of the scene',
+        'words': 'large brush words that fall on the foes, one per hit'}
 def webp(img):
     b = io.BytesIO()
     img.save(b, 'WEBP', quality=90, method=6, **({'exact': True} if img.mode == 'RGBA' else {}))
@@ -36,6 +38,7 @@ def main():
         layers = {'cloud': d['cloud'], 'light': d['light'], 'ground': d['ground'], 'sprites': d['sprites']}
         for x in ('moon', 'bigeye', 'flames', 'jelly', 'strokes'):
             if x in d: layers['extra'] = d[x]
+        if 'words' in d: layers['words'] = d['words']
         vdir = os.path.join(ROOT, 'assets', 'vfx', slug); pfile = os.path.join(vdir, 'provenance.json')
         prov = json.load(open(pfile, encoding='utf8'))
         for old in [k for k in prov['clips'] if k.startswith('vfx-bd-')]:
@@ -57,6 +60,8 @@ def main():
                 'role': f'ultimate backdrop {theme.replace("_", "-")}: {ROLE[name]}',
                 'generator': 'scripts/hero/build-ult-backdrops.py (own renderer, numpy + PIL, fixed seeds)',
                 'sha256': sha, 'bytes': len(data)}
+            if name == 'words':  # glyph outlines from the game's own brush font, baked into painted words
+                prov['clips'][key]['font'] = 'Comforter Brush (assets/fonts/comforter-brush-*.woff2), SIL Open Font License 1.1'
             art.append(key)
             if prev:
                 os.makedirs(prev, exist_ok=True); img.save(os.path.join(prev, f'{slug}-{name}.png'))

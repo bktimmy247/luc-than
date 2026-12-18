@@ -42,7 +42,9 @@ test('Khaos declares the ink-void backdrop right after dim, inside its timeline,
  assert.equal(b.from,c.dim.from);assert.ok(b.from<b.full&&b.full<=b.to);
  assert.ok(b.to+b.out<=Math.max(u.vfxEnd,u.recovery,...u.hits),'ends inside the ultimate');
  assert.ok(b.alpha>0&&b.alpha<=1&&b.ground>0&&b.ground<=1);
- assert.deepEqual(u.hits,[2300,2800]);assert.ok(b.full<u.hits[0]&&u.hits[1]<b.to,'both hits play inside the full scene');
+ // four brush words fall on the foes, one per hit (owner 18/12/2026, "chữ ... rơi liên tục vài lần"); hit 1 keeps 2800
+ assert.deepEqual(u.hits,[2300,2800,3000,3200]);assert.ok(b.full<u.hits[0]&&u.hits.at(-1)<b.to,'every hit plays inside the full scene');
+ assert.ok(b.art.includes('vfx-bd-words'));assert.equal(pack('khaos').clips['vfx-bd-words'].frames,4);
  assert.deepEqual(c.dim,{color:'#02060e',alpha:.4,from:1400,full:2000,to:3500,out:400});
  assert.deepEqual(c.impact,{hit:1,flash:.12,flashMs:100,flashColor:'#d8f0ff',shake:6,shakeMs:420});
 });

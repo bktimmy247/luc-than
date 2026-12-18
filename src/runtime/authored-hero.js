@@ -1511,7 +1511,7 @@ function drawAuthoredCinematic(ctx,time){
 //   ramp   from -> full fade in, hold to `to`, fade out over `out` (same as dim)
 //   alpha  smoke/canopy opacity (default .9); ground: floor layer opacity (default 1)
 //   art    VFX clip keys the scene needs (awaited before the cast and warmed at battle start)
-const AUTHORED_BACKDROP_ART=['vfx-bd-cloud','vfx-bd-light','vfx-bd-ground','vfx-bd-sprites','vfx-bd-extra'];
+const AUTHORED_BACKDROP_ART=['vfx-bd-cloud','vfx-bd-light','vfx-bd-ground','vfx-bd-sprites','vfx-bd-extra','vfx-bd-words'];
 function authoredBackdropRand(i,s){const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v);}
 function authoredBackdropSm(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t);}
 function authoredBackdropImg(def,key){const c=def&&def.clips&&def.clips[key];if(!c)return null;const im=authoredPage(def,key,0);return authoredReady(im)?im:null;}
@@ -1635,7 +1635,11 @@ const AUTHORED_BACKDROPS={
  'ink-void'(k){ // Khaos: the field drains into an ink-wash void. Drops of ink climb into the sky, a black hole opens
   // under the foes and turns faster and faster, the brush writes across them on each hit, the hole caves in and
   // bursts on the last one, flinging ink that stays on the floor until the scene fades. Violet light, never white.
-  const {ctx,t,lv,age,from,full,hit,fx,fy}=k,h2=k.hits&&k.hits[1]>hit?k.hits[1]:hit+500,SQ=.54,cx=Math.max(520,Math.min(fx,k.W-520)),cy=fy+40;
+  // Owner 18/12/2026 ("có thêm chữ gì đó to to xong rơi liên tục vài lần xuống team địch", "damage nảy tương ứng"):
+  // the ulti's own name falls on the foes as four brush words (vfx-bd-words), one per hit, so each word lands with
+  // its damage pop; the hole bursts under the last and biggest one.
+  const {ctx,t,lv,age,from,full,hit,fx,fy}=k,hs=(k.hits||[]).filter(h=>h>=hit),last=hs.length>1?hs[hs.length-1]:hit+500;
+  const h2=last,hb=hs.length>1?hs[1]:last,SQ=.54,cx=Math.max(520,Math.min(fx,k.W-520)),cy=fy+40;
   authoredBackdropGrade(k,[.34,.27,.47],lv);
   const open=authoredBackdropSm((age-(full-300))/700),pulse=age>=hit?Math.exp(-(age-hit)/220):0;
   const cave=age<h2?authoredBackdropSm((age-(h2-240))/240):0,burst=age>=h2?1-Math.exp(-(age-h2)/170):0;
@@ -1678,7 +1682,26 @@ const AUTHORED_BACKDROPS={
    authoredBackdropCell(k,'vfx-bd-extra',cell,-len/2,-th/2,len,th,lv*out,'source-over');ctx.restore();};
   const sx=Math.max(560,Math.min(fx,k.W-560));
   stroke(0,hit-140,sx-20,fy-110,1100,230,.45,false);
-  stroke(1,h2-150,sx+20,fy-100,1100,240,-.45,true);
+  stroke(1,hb-150,sx+20,fy-100,1100,240,-.45,true);
+  // the four words: each drops from above the frame and lands on its hit, with a shadow that grows on the floor,
+  // a squash on landing and a ring of ink; earlier words dim as the next lands, all dissolve after the burst
+  if(authoredBackdropImg(k.def,'vfx-bd-words')){
+   const LAY=[[-330,-80,520,.08],[300,-70,540,-.07],[-90,-90,560,.05],[40,-60,760,0]],go=1-authoredBackdropSm((age-h2-250)/550);
+   for(let i=0;i<4&&go>0;i++){const T=i<hs.length?hs[i]:hit+i*300,[ox,oy,w,tilt]=LAY[i],h=w*.625,fall=300;
+    if(age<T-fall)continue;const x=Math.max(w/2+20,Math.min(k.W-w/2-20,cx+ox)),y=fy+oy;
+    const p=Math.min(1,(age-(T-fall))/fall),drop=p*p,land=age>=T?age-T:-1;
+    const nxt=i+1<4?(i+1<hs.length?hs[i+1]:T+300):Infinity,dim=age>=nxt?.6:1;
+    const sq=land>=0?1-.16*Math.exp(-land/90)*Math.cos(land/40):1,sy=land>=0?1/sq:1+.18*drop;
+    const wy=y-(1-drop)*(y+h);
+    // floor shadow under the landing spot
+    ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=lv*go*.45*drop*dim;ctx.fillStyle='#0a0516';
+    ctx.beginPath();ctx.ellipse(x,fy+30,w*.42*(.4+.6*drop),w*.42*SQ*.3*(.4+.6*drop),0,0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.save();ctx.translate(x,wy+h*.5*(1-1/sy));ctx.rotate(tilt*(1-drop*.6));ctx.scale(sq,sy);
+    authoredBackdropCell(k,'vfx-bd-words',i,-w/2,-h/2,w,h,lv*go*dim*Math.min(1,p*3),'source-over');ctx.restore();
+    if(land>=0)for(let j=0;j<8;j++){const R=q=>authoredBackdropRand(j+700+i*16,q),a=R(1)*Math.PI*2,f=authoredBackdropSm(land/(140+R(2)*100));
+     const d=(w*.3+R(3)*w*.35)*f,s=(26+R(4)*30)*(i===3?1.5:1);
+     authoredBackdropSprite(k,'vfx-bd-sprites',[3,6,7][j%3],Math.max(40,Math.min(k.W-40,x+Math.cos(a)*d)),fy+30+Math.sin(a)*d*SQ*.6-Math.sin(f*Math.PI)*30,s,s*(f<1?1:.55),R(5)*6,lv*go*Math.min(1,land/50),'source-over');}
+   }}
   authoredBackdropSmoke(k,.95,.6,.8);
  },
  spring(k){ // Thanh Đế Xuân Thần: a sunlit canopy blooms over the field; light through the leaves, petals fall

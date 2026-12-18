@@ -418,6 +418,45 @@ def brush_stroke(seed,w=1024,h=192):
     rim=np.exp(-((np.abs(d)-.88)/.1)**2)*P.ss(0,.08,t)*(1-P.ss(.7,.95,t))
     rgb=np.ones(a.shape+(3,),np.float32)*P.col('#04020a')+rim[...,None]*P.col('#6a36e0')*.75
     return P.to_rgba8(rgb,a).resize((w,h),Image.LANCZOS)
+
+# the four words of the ulti's name, written large in the game's own brush font (assets/fonts/comforter-brush-*, SIL OFL
+# 1.1, the face the cut-in banner uses), thickened like a loaded brush, dry streaks through the ink and a violet wet glow.
+# Owner 18/12/2026: "thêm chữ gì đó to to xong rơi liên tục vài lần xuống team địch" - one word lands on each hit.
+WORDS=('Vạn','Tượng','Thủy','Mặc')
+_VI=set(list(range(0x102,0x104))+list(range(0x110,0x112))+list(range(0x128,0x12a))+list(range(0x168,0x16a))
+        +list(range(0x1a0,0x1a2))+list(range(0x1af,0x1b1))+list(range(0x1ea0,0x1efa)))
+def ink_word(word,seed,cw=336,chh=210):  # painted at 1280x800, shipped small for the 10 MiB scene budget
+    import os
+    from PIL import ImageFont, ImageFilter
+    fd=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','assets','fonts')
+    Z=2;size=340*Z;fl=ImageFont.truetype(os.path.join(fd,'comforter-brush-latin.woff2'),size)
+    fv=ImageFont.truetype(os.path.join(fd,'comforter-brush-vietnamese.woff2'),size)
+    m=Image.new('L',(1500*Z,600*Z),0);d=ImageDraw.Draw(m);x=60*Z
+    for c in word:
+        f=fv if ord(c) in _VI else fl
+        d.text((x,40*Z),c,font=f,fill=255);x+=f.getlength(c)*.93
+    m=m.filter(ImageFilter.MaxFilter(21)).filter(ImageFilter.GaussianBlur(2))
+    m=m.crop(m.getbbox())
+    pad=44*Z;W2,H2=640*Z,400*Z;k=min((W2-2*pad)/m.width,(H2-2*pad)/m.height)
+    m=m.resize((max(1,int(m.width*k)),max(1,int(m.height*k))),Image.LANCZOS)
+    M=Image.new('L',(W2,H2),0);M.paste(m,((W2-m.width)//2,(H2-m.height)//2))
+    a=np.asarray(M,np.float32)/255
+    rng=np.random.default_rng(seed)
+    streak=np.asarray(Image.fromarray(P.fbm(seed+1,W2,40,4,3),'F').resize((W2,H2),Image.BICUBIC))
+    rough=P.fbm(seed+2,W2,H2,24,4)
+    a=a*(1-.42*P.ss(.62,.8,streak*.7+rough*.3))
+    for _ in range(26):  # splatter flicked off the brush
+        cx,cy=rng.uniform(.08,.92)*W2,rng.uniform(.12,.88)*H2;r=rng.uniform(2,9)*Z
+        if a[int(cy),int(cx)]>.5 or rng.random()<.5:
+            xx,yy=P.grid(W2,H2);a=np.maximum(a,P.ss(1,.4,np.hypot(xx-cx,yy-cy)/r))
+    a=np.clip(a,0,1)
+    glow=P.blur(a,14*Z)
+    ga=np.clip(glow*1.7,0,1)*.85
+    out=np.maximum(a,ga)
+    ink=P.col('#0a0516');vio=P.col('#9a5cff')
+    w=(a/np.maximum(out,1e-4))[...,None]
+    rgb=ink*w+vio*(1-w)
+    return P.to_rgba8(rgb,out).resize((cw,chh),Image.LANCZOS)
 def ink_void():
     xx,yy=P.grid(W,H);X=xx/S;Y=yy/S
     pal=[(0,'#020106'),(.45,'#0c0718'),(.72,'#22143e'),(.9,'#45307a'),(1,'#7a62b8')]
@@ -430,5 +469,5 @@ def ink_void():
         glow_sprite(96,'#a070ff',core=40,halo=6,hal_a=.3).convert('RGBA'),glow_sprite(96,'#d080ff',core=60,halo=10,hal_a=.25).convert('RGBA'),
         ink_drop(5,kind='splat'),ink_drop(6,kind='splat')]
     return dict(cloud=stack(cl),light=P.to_rgb8(light),ground=stack([g0,g1.convert('RGBA')]),
-                strokes=sheet([brush_stroke(7),brush_stroke(11)],1,1024,192),sprites=sheet(sp,4,96,96),
+                strokes=sheet([brush_stroke(7),brush_stroke(11)],1,1024,192),words=sheet([ink_word(w,181+i) for i,w in enumerate(WORDS)],2,336,210),sprites=sheet(sp,4,96,96),
                 grade=(.34,.27,.47),ground_cells=('source-over','lighter'))

@@ -62,6 +62,11 @@ test('the change is additive: everything main had is unchanged except the stage 
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }
       assert.equal(u.area.stageVariant.kind, w.area.stageVariant.kind, slug + ': same variant kind');
     }
+    if (slug === 'khaos') {
+      // owner 18/12/2026 ("chữ ... rơi liên tục vài lần", "damage nảy tương ứng"): four word hits, the old two kept first
+      assert.deepEqual(u.hits.slice(0, w.hits.length), w.hits, 'khaos: main hits kept');
+      u.hits = w.hits;
+    }
     assert.deepEqual(now, was, slug);
   }
 });
