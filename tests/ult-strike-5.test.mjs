@@ -131,7 +131,7 @@ test('owner 18/12/2026 round 5: black holes and the water ring lie flat at the f
   assert.equal(ring.layer, 'under'); assert.ok(ring.squash > 0 && ring.squash < 1, 'Ngự Cốt: water ring flat');
   for (const slug of ['mo-bia-kiem-khach', 'truc-nhan-vo-cot']) {
     const s = strikes(hero(slug).battle.actions.ultimate.cinematic);
-    assert.ok(s.filter(x => x.pieces === 'fill' && x.fill > 0).length >= 2, slug + ': two waves around the target');
+    assert.ok(s.filter(x => x.layer === 'under' && x.at < 0).length >= 2, slug + ': two waves rise behind the target before the hit');
     assert.ok(s.some(x => x.entry === 'fall' && x.at === 0), slug + ': a big piece lands on the hit');
   }
 });

@@ -248,17 +248,15 @@
                 8
               ],
               "impact": 8,
-              "pieces": "fill",
-              "fill": 4,
+              "layer": "under",
               "size": [
-                0.85,
-                0.95
+                0.9,
+                1
               ],
               "entry": "rise",
               "entryMs": 180,
               "at": -320,
-              "mirror": "random",
-              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 1: măng tre nhọn đâm lên quanh địch"
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 1: hàng măng tre nhọn đâm lên sau lưng địch"
             },
             {
               "clip": "vfx-basic",
@@ -267,18 +265,16 @@
                 8
               ],
               "impact": 8,
-              "pieces": "fill",
-              "fill": 3,
+              "layer": "under",
               "size": [
-                0.9,
-                1
+                1.05,
+                1.15
               ],
               "entry": "rise",
               "entryMs": 180,
               "at": -120,
               "flip": true,
-              "mirror": "random",
-              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 2: măng tre đâm lên dày hơn"
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 2: hàng măng tre lớn hơn đâm lên, ngược chiều"
             },
             {
               "clip": "vfx-ultimate",

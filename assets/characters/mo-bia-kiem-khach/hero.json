@@ -254,17 +254,15 @@
                 8
               ],
               "impact": 3,
-              "pieces": "fill",
-              "fill": 4,
+              "layer": "under",
               "size": [
-                0.5,
-                0.6
+                0.85,
+                0.95
               ],
               "entry": "rise",
               "entryMs": 200,
               "at": -300,
-              "mirror": "random",
-              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 1: cụm kiếm mộ trồi lên quanh địch"
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 1: cụm kiếm mộ trồi lên sau lưng địch"
             },
             {
               "clip": "vfx-ultimate",
@@ -273,18 +271,16 @@
                 8
               ],
               "impact": 3,
-              "pieces": "fill",
-              "fill": 4,
+              "layer": "under",
               "size": [
-                0.55,
-                0.65
+                1,
+                1.1
               ],
               "entry": "rise",
               "entryMs": 200,
               "at": -60,
               "flip": true,
-              "mirror": "random",
-              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 2: cụm kiếm mộ trồi lên dày hơn"
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 2: cụm kiếm mộ lớn hơn trồi lên, quay ngược chiều"
             },
             {
               "clip": "vfx-ultimate",
