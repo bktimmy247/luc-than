@@ -917,3 +917,10 @@ installFoldedFragment(root, { file: 'battle.html', fragment: 'result-v7-body.htm
 // canvas 2D, lop phu rieng (#hvBookTut). Chi doc trang thai man choi, khong sua logic game.
 const { installBookTutorial } = await import('./build/book-tutorial.mjs');
 installBookTutorial(root);
+
+// Shared tactile press feedback. Paint only; the host and battle own their
+// original controls, focus, events and navigation.
+for (const file of ['index.html', 'battle.html']) {
+  installFoldedFragment(root, { file, fragment: 'ui-press-head.html', id: 'hv-ui-press-css', at: 'head' });
+  installFoldedFragment(root, { file, fragment: 'ui-press-body.html', id: 'hv-ui-press-js', at: 'body' });
+}
