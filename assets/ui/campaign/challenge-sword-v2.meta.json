@@ -1,0 +1,8 @@
+{
+  "created": "2026-12-17",
+  "source": "ElevenLabs image generation (bytedance-seedream-5.5), true RGBA alpha",
+  "prompt": "ONE single ornate ancient straight jian sword, vertical, tip up, symmetric front view; polished mirror-steel blade with crisp edge highlights, darker fuller with engraved gold cloud inlay; gilded bronze cloud-scroll crossguard with an inset ruby; crimson silk diamond-wrapped grip, gold ferrules, ornate cloud-scroll pommel; premium hand-painted 2.5D mobile game style; transparent background, no shadow, no glow, no text.",
+  "replaces": "challenge-sword-v1.webp (TKT-0117), judged too plain by the owner on 2026-12-17",
+  "normalization": "Tassel below the pommel removed; cropped to the sword, scaled to 331px long on a 176x352 canvas (4x the 44x88 CSS box), blade centred, crossguard at ~68% of length like v1 so the clash pivot is unchanged.",
+  "usage": "Two independent CSS transform layers in the Khieu chien seal; also the sword picture in the Thien Thu tutorial book."
+}

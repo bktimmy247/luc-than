@@ -243,7 +243,99 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "slashes": {
+            "clip": "vfx-basic",
+            "frames": [
+              11,
+              12,
+              10
+            ],
+            "crop": [
+              0.04,
+              0.08,
+              0.96,
+              0.94
+            ],
+            "at": 2700,
+            "count": 6,
+            "gap": 90,
+            "ms": 380,
+            "angle": -24,
+            "length": 1.05,
+            "thick": 0.3,
+            "harden": 3,
+            "glow": 0.25,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; vệt chém chéo cả màn cắt từ nét chém đánh thường của tướng"
+          },
+          "wash": {
+            "color": "#5fe0b0",
+            "from": 2300,
+            "full": 2800,
+            "to": 6200,
+            "out": 500,
+            "ground": 0.4,
+            "tint": 0.3,
+            "edge": 0.45,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; phủ màu ngọc bích"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              17,
+              19
+            ],
+            "band": [
+              0.8,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2800,
+            "size": 1.3,
+            "drop": 0,
+            "alpha": 0.85,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng sóng xanh lá dưới chân kiếm còn loang quanh địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                6,
+                15
+              ],
+              "impact": 13,
+              "size": [
+                1.5,
+                1.7
+              ],
+              "entry": "fall",
+              "entryMs": 260,
+              "from": 1.2,
+              "step": 170,
+              "at": 0,
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; kiếm lớn rơi cắm xuống từng địch, đợt một"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                6,
+                15
+              ],
+              "impact": 13,
+              "size": [
+                1.5,
+                1.7
+              ],
+              "entry": "fall",
+              "entryMs": 260,
+              "from": 1.2,
+              "step": 170,
+              "at": 1530,
+              "mirror": "alt",
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; kiếm lớn rơi cắm xuống từng địch, đợt hai"
+            }
+          ]
         }
       }
     },

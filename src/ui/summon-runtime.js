@@ -29,6 +29,8 @@
       if (next.economy) player.economy = next.economy;
       if (next.summonCount != null) player.summonCount = next.summonCount;
       if (next.freePullDay != null) player.freePullDay = next.freePullDay;
+      if (next.flags) player.flags = next.flags;
+      if (Array.isArray(next.squad)) player.squad = next.squad;
       return { ok: true };
     };
     if (!run) {
@@ -101,6 +103,11 @@
     return rosterIds().filter(id => catalog()[id]?.rarity === 'ssr');
   }
 
+  // Quà tân thủ: tài khoản khởi đầu kiểu gacha có một lượt ×10 miễn phí (owner 18/12/2026).
+  function starterReady() {
+    return bannerState().ok && P.flags?.starterTenPull === 'ready';
+  }
+
   function freeReady() {
     return bannerState().ok && P.freePullDay !== dayNow();
   }
@@ -118,16 +125,16 @@
     if (!grid || !Array.isArray(pulls)) return;
     grid.innerHTML = pulls.map((r, i) => {
       const name = heroName(r.id);
-      const sub = r.dup ? ('trùng · +' + r.sh + ' mảnh hồn') : '✨ MỚI GIA NHẬP';
+      const sub = r.shard ? ('+' + r.sh + ' mảnh hồn') : r.dup ? ('trùng · +' + r.sh + ' mảnh hồn') : '✨ MỚI GIA NHẬP';
       return `<article class="hv-sum-card t-${r.t}" style="animation-delay:${i * 90}ms" data-summon-card="${r.id}">
-        <b class="hv-sum-tier">${String(r.t || '').toUpperCase()}</b>
+        <b class="hv-sum-tier">${r.shard ? 'MẢNH' : String(r.t || '').toUpperCase()}</b>
         <span>${name}</span>
         <small>${sub}</small>
       </article>`;
     }).join('');
     // Owner 2026-11-04: the roi 3 tang theo tu chat + lat the (summon-reveal.js)
     try {
-      window.HV_SUMMON_REVEAL?.play(pulls.map(r => ({ id: r.id, t: r.t, name: heroName(r.id), dup: !!r.dup, sh: r.sh })), grid);
+      window.HV_SUMMON_REVEAL?.play(pulls.map(r => ({ id: r.id, t: r.t, name: heroName(r.id), dup: !!r.dup, shard: !!r.shard, sh: r.sh })), grid);
     } catch (_) {}
   }
 
@@ -146,6 +153,7 @@
     const cost10 = (typeof GACHA === 'object' && GACHA.cost10) || GACHA_COST10;
     const locked = !banner.ok;
     const free = freeReady();
+    const starter = starterReady();
     document.getElementById('hvSummonRoot')?.remove();
     body.innerHTML = `
       <div id="hvSummonRoot" data-testid="hv-summon">
@@ -159,16 +167,18 @@
         </div>
         <section class="hv-sum-showcase" data-summon-showcase aria-label="Giới thiệu tướng"></section>
         <div class="hv-sum-panel">
-          <div class="hv-sum-panel-heading"><div><span class="hv-sum-kicker">TRIỆU HỒI THƯỜNG</span><h2 data-summon-title>Vòng Chiêu Mộ</h2></div><span class="hv-sum-best">×10 có S trở lên</span></div>
+          <div class="hv-sum-panel-heading"><div><span class="hv-sum-kicker">TRIỆU HỒI THƯỜNG</span><h2 data-summon-title>Vòng Chiêu Mộ</h2></div><span class="hv-sum-best">Trượt SSR → 5 mảnh SSR</span></div>
           <p class="hv-sum-scene-note">Các cảnh giới thiệu dùng chung danh sách và tỉ lệ triệu hồi.</p>
           ${locked ? `<p class="hv-sum-lock" data-summon-lock role="status">Chiêu Mộ tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi. Ngọc, bảo hiểm và lượt miễn phí được giữ nguyên.</p>` : `<p class="hv-sum-copy">Mỗi lượt tích 1 Hồi Ức · Tướng trùng đổi thành mảnh hồn và Nội Đan.</p>`}
           <div class="hv-sum-meter">
             <div>Còn <b data-summon-pity>${left}</b> lượt nữa chắc chắn SSR</div>
             <i><u style="width:${pct}%"></u></i>
-            <small>SSR 3% · SS 12% · S 85%</small>
+            <small>SSR 3% · Mảnh SSR 97%</small>
           </div>
           <div class="hv-sum-free" data-summon-free>${free ? 'Lượt miễn phí hôm nay đang sẵn sàng.' : (locked ? 'Trạng thái lượt miễn phí được giữ nguyên.' : ('Quay lại sau <b>' + msToMidnightLabel() + '</b>.'))}</div>
+          ${starter ? `<p class="hv-sum-starter" data-summon-starter-note>Quà tân thủ: một lượt ×10 không tốn ngọc.</p>` : ''}
           <div class="hv-sum-actions">
+            ${starter ? `<button type="button" class="hv-sum-btn is-gold" data-summon-pull="starter">Gọi ×10 · Quà tân thủ</button>` : ''}
             ${free ? `<button type="button" class="hv-sum-btn is-gold" data-summon-pull="free" ${locked ? 'disabled' : ''}>Chiêu mộ miễn phí</button>` : ''}
             <button type="button" class="hv-sum-btn" data-summon-pull="1" ${locked ? 'disabled' : ''}>Gọi ×1 · 💎${cost1}</button>
             <button type="button" class="hv-sum-btn is-gold" data-summon-pull="10" ${locked ? 'disabled' : ''}>Gọi ×10 · 💎${cost10}</button>
@@ -198,6 +208,7 @@
       btn.addEventListener('click', () => {
         const kind = btn.dataset.summonPull;
         if (kind === 'free') honVietSummonPull(1, true);
+        else if (kind === 'starter') honVietSummonPull(10, false, true);
         else honVietSummonPull(Number(kind), false);
       });
     });
@@ -206,17 +217,19 @@
     });
   }
 
-  function honVietSummonPull(n, free) {
+  function honVietSummonPull(n, free, starter) {
     if (typeof refreshStamina === 'function') refreshStamina();
-    const result = prepareSummonPull(P, { n, free, ...openArgs() });
+    const result = prepareSummonPull(P, { n, free, starter: !!starter, ...openArgs() });
     if (!result.ok) {
       toast?.(result.message);
       return null;
     }
-    const cmd = free
-      ? ('summon.free:' + result.freePullDay)
-      : ('summon.pull:' + n + ':' + (P.summonCount || 0));
-    if (commitSummon(result, cmd, free ? 'summon.free' : 'summon.pull').ok) {
+    const cmd = starter
+      ? 'summon.starter'
+      : free
+        ? ('summon.free:' + result.freePullDay)
+        : ('summon.pull:' + n + ':' + (P.summonCount || 0));
+    if (commitSummon(result, cmd, starter ? 'summon.starter' : free ? 'summon.free' : 'summon.pull').ok) {
       questProgress?.('summon', 1);
       refreshResbar?.();
       if (result.pulls.some(r => r.t === 'ssr')) {

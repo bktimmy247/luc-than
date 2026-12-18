@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 
-// CRIT_FEEL_V1: a crit holds the frame for a beat, flashes the screen white and plays one short crack cut from a
+// CRIT_FEEL_V1: a crit holds the frame for a beat (never a white flash, owner 17/12/2026) and plays one short crack cut from a
 // recorded game sound. Crits landing together share one of each; reduced motion keeps the sound only.
 const runtime=readFileSync('src/runtime/battle-hit-feedback.js','utf8');
 function ctx({reduced=false,sound=true,skipping=false}={}){
@@ -17,11 +17,11 @@ function ctx({reduced=false,sound=true,skipping=false}={}){
   c.unit={id:'a',x:300,y:400,hp:100};c.unit2={id:'b',x:500,y:400,hp:100};
   return {c,plays,tick:n=>{now+=n;},now:()=>now};
 }
-test('a crit holds the frame, flashes white and plays the crack once',()=>{
+test('a crit holds the frame and plays the crack once, with no white flash',()=>{
   const {c,plays,now}=ctx();
   vm.runInContext('addBattleHitFloater(unit,"BẠO KÍCH −4800","#f00",true)',c);
   assert.equal(c.battleHitStopUntil,now()+c.BATTLE_CRIT_FEEL.holdMs);
-  assert.equal(c.cameraFlash,c.BATTLE_CRIT_FEEL.flash);assert.equal(c.cameraFlashColor,'255,255,255');
+  assert.equal(c.cameraFlash,0);assert.equal(c.cameraFlashColor,'255,218,126');assert.ok(!/cameraFlash\s*=|255,255,255/.test(runtime));
   assert.equal(plays.length,1,'one crack for the whole burst, not one per line');
   const [cue,o]=plays[0];
   assert.equal(cue,'hong-thuong-impact');assert.equal(o.group,'combat');assert.equal(o.sampleCue,'dominant');
@@ -38,7 +38,7 @@ test('render clock stands still during the hold, then returns to real time',()=>
   assert.equal(c.battleHitStopTime(t+80),t+80);
   assert.equal(c.battleHitStopTime(t+96),t+96);
 });
-test('crits landing together share one hold, flash and crack; a later crit gets its own',()=>{
+test('crits landing together share one hold and crack; a later crit gets its own',()=>{
   const {c,plays,tick}=ctx();
   vm.runInContext('addBattleHitFloater(unit,"BẠO KÍCH −4800","#f00",true)',c);tick(40);
   vm.runInContext('addBattleHitFloater(unit2,"BẠO KÍCH −5200","#f00",true)',c);

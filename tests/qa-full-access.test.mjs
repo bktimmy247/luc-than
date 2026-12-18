@@ -24,5 +24,18 @@ test('QA full access is present but opt-in', () => {
   assert.match(index, /qa=unlock-all/);
   assert.match(index, /qaSafePersist/);
   assert.match(index, /data-testid="qa-full-access-panel"/);
-  assert.match(index, /P\.unlockedChapters=allChapters/);
+  assert.match(index, /profile\.unlockedChapters=allChapters\.slice\(\)/);
+  assert.match(index, /profile\.clearedChapters=allChapters\.slice\(\)/);
+});
+
+test('QA mode survives a Google/Facebook sign-in and never writes to the account cloud save', () => {
+  // OAuth returns to "/?net_code=..." — the head carry script restores ?qa from this tab.
+  assert.match(index, /<script id="hv-qa-carry">/);
+  assert.ok(index.indexOf('id="hv-qa-carry"') < index.indexOf('id="hv-qa-full-access-v1"'));
+  assert.match(index, /sessionStorage\.setItem\('hv\.qa\.carry',token\)/);
+  // The account save loaded at sign-in becomes the real save, then QA reopens on it.
+  assert.match(index, /const adoptReplacedPlayer=\(\)=>/);
+  assert.match(index, /persist=function qaSafePersist\(\)\{\n\s+if\(writing\)return basePersist\(\);\n\s+adoptReplacedPlayer\(\);/);
+  assert.match(index, /netUploadSave=f;/);
+  assert.match(index, /netScheduleSync=f;/);
 });

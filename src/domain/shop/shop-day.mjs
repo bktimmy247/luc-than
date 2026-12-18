@@ -57,6 +57,12 @@ function pickId(list, rng) {
 }
 
 function heroPools(heroes) {
+  // Pools given as two id lists are used as-is, so one hero may sit in both (gói 10 mảnh rơi về đội hình S+).
+  if (heroes && !Array.isArray(heroes) && typeof heroes === 'object' &&
+      Array.isArray(heroes.ssr) && Array.isArray(heroes.nonSsr) &&
+      [...heroes.ssr, ...heroes.nonSsr].every(id => typeof id === 'string')) {
+    return { nonSsr: heroes.nonSsr.slice(), ssr: heroes.ssr.slice() };
+  }
   const list = Array.isArray(heroes)
     ? heroes
     : (heroes && typeof heroes === 'object'
@@ -77,9 +83,11 @@ function heroPools(heroes) {
 
 export function makeShopStock({ heroes, rng } = {}) {
   const pools = heroPools(heroes);
+  const sPlus = new Set(pools.ssr);
   return SHOP_STALLS.map(stall => {
     if (stall.type !== 'shards') return cloneStall(stall);
-    const pool = stall.pool === 'ssr' ? pools.ssr : pools.nonSsr;
+    // Gói 10 mảnh 320 vàng (pool nonSsr) không bao giờ ra mảnh S+ dù callers truyền pool chồng lấn.
+    const pool = stall.pool === 'ssr' ? pools.ssr : pools.nonSsr.filter(id => !sPlus.has(id));
     return cloneStall(stall, pickId(pool, rng));
   });
 }
@@ -111,7 +119,7 @@ export function prepareShopOpen(player, { day, heroes, rng } = {}) {
   const shop = normalizeShop(player?.shop);
   const d = asInt(day, shopDayIndex());
   const pools = heroPools(heroes);
-  const allow = new Set([...(pools.nonSsr || []), ...(pools.ssr || [])]);
+  const allow = new Set([...(pools.nonSsr || []), ...(pools.ssr || []), ...(Array.isArray(heroes?.allow) ? heroes.allow : [])]);
   // A shard pack rolled with no eligible hero (hero:null) is still today's stock; re-rolling for it
   // wiped `bought` on every open, so the same stall could be bought again and again.
   const heroOk = !allow.size || shop.stock.every(it => it.type !== 'shards' || !it.hero || allow.has(it.hero));

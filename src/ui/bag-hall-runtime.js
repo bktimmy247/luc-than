@@ -42,22 +42,20 @@
       icon: 'assets/result-victory-v6/tinh-thong.png',
       stars: 3,
       tone: 'gold',
-      how: ['fest', 'camp'],
-      what: 'Sách tăng Tinh Thông tướng.',
-      use: 'Dùng cho tướng để tăng Tinh Thông. Rơi từ Bách Bảo Rương và Chinh chiến.',
-      action: 'Dùng',
-      go: 'heroes'
+      how: ['mail'],
+      what: 'Sách lưu niệm từ quà tặng.',
+      use: 'Chưa dùng được: Tinh Thông của tướng chưa mở. Sách chỉ đến từ quà tặng, không rơi trong trận.',
+      action: 'Chưa dùng được'
     },
     exp: {
       title: 'Sách EXP',
       icon: 'assets/result-victory-v6/sach-exp.png',
       stars: 3,
       tone: 'gold',
-      how: ['fest', 'camp'],
-      what: 'Sách kinh nghiệm tướng.',
-      use: 'Dùng cho tướng để tăng EXP. Rơi từ Bách Bảo Rương và Chinh chiến.',
-      action: 'Dùng',
-      go: 'heroes'
+      how: ['mail'],
+      what: 'Sách lưu niệm từ quà tặng.',
+      use: 'Chưa dùng được: tướng lên cấp bằng Vàng ở màn Tướng. Sách chỉ đến từ quà tặng, không rơi trong trận.',
+      action: 'Chưa dùng được'
     }
   };
 

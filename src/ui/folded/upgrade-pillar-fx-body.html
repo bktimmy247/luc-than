@@ -1,0 +1,133 @@
+<script id="hv-upgrade-pillar-fx-js">// Owner 17/12/2026 ("Làm cả 5", idea 5 from the reference video): a successful hero level-up
+// plays a gold light pillar on the hero, with the upgrade materials (the game's own reward icons)
+// flying from the Nâng cấp button into the hero, then the hero lights up. Presentation only:
+// the level-up transaction stays the one owner; this reads the level before and after the click
+// (same pattern as star-success-fx) and plays only when the level really went up.
+(() => {
+  const BTN = '#lvBtn,#lv5Btn,#lv5,#lvFiveBtn,#lv5xBtn';
+  const ICONS = ['assets/result-v7/icons/icon-vang-e67534a1.webp', 'assets/result-v7/icons/icon-sach-exp-eae50b19.webp',
+    'assets/result-v7/icons/icon-tinh-thong-d0d9461b.webp'];
+  let pending = null;
+  // decode the material icons up front so the first level-up already shows them in flight
+  const warm = () => { try { for (const src of ICONS) { const im = new Image(); im.decoding = 'async'; im.src = src; } } catch (_) {} };
+  const levelOf = id => { try { return typeof heroLevel === 'function' ? Number(heroLevel(id)) || 0 : 0; } catch (_) { return 0; } };
+  const currentHero = () => {
+    try { if (typeof ST !== 'undefined' && ST && ST._heroDetailId) return ST._heroDetailId; } catch (_) {}
+    return document.getElementById('hvHeroDetailRoot')?.dataset.heroId || '';
+  };
+  const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const centerOf = el => { const r = el && el.getBoundingClientRect(); return r && r.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, r } : null; };
+
+  function styleOnce() {
+    if (document.getElementById('hvUpPillarCss')) return;
+    const style = document.createElement('style');
+    style.id = 'hvUpPillarCss';
+    style.textContent = `
+#hvUpPillar{position:fixed;inset:0;pointer-events:none;z-index:2147482000;overflow:hidden;contain:strict}
+#hvUpPillar .upp-beam{position:absolute;top:0;transform-origin:50% 0;mix-blend-mode:screen;
+ background:linear-gradient(90deg,rgba(255,170,40,0) 0%,rgba(255,186,60,.38) 22%,rgba(255,226,140,.82) 42%,#fffbe8 50%,rgba(255,226,140,.82) 58%,rgba(255,186,60,.38) 78%,rgba(255,170,40,0) 100%);
+ -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 92%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 92%,transparent 100%)}
+#hvUpPillar .upp-halo{position:absolute;top:0;transform-origin:50% 0;mix-blend-mode:screen;
+ background:linear-gradient(90deg,rgba(255,160,40,0),rgba(255,170,50,.22) 35%,rgba(255,200,90,.3) 50%,rgba(255,170,50,.22) 65%,rgba(255,160,40,0));
+ -webkit-mask-image:linear-gradient(180deg,transparent,#000 30%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent,#000 30%,#000 90%,transparent)}
+#hvUpPillar .upp-ring{position:absolute;border-radius:50%;mix-blend-mode:screen;
+ background:radial-gradient(closest-side,rgba(255,250,225,.95),rgba(255,214,110,.7) 40%,rgba(255,170,40,.25) 72%,rgba(255,150,30,0))}
+#hvUpPillar .upp-rise{position:absolute;width:3px;border-radius:2px;mix-blend-mode:screen;
+ background:linear-gradient(180deg,rgba(255,250,220,0),#fff6d0 40%,rgba(255,200,80,0))}
+#hvUpPillar .upp-item{position:absolute;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;object-fit:contain;
+ filter:drop-shadow(0 0 6px rgba(255,214,110,.95)) drop-shadow(0 0 14px rgba(255,170,40,.6))}
+#hvUpPillar .upp-pop{position:absolute;border-radius:50%;mix-blend-mode:screen;
+ background:radial-gradient(closest-side,#fff,rgba(255,230,150,.8) 35%,rgba(255,180,60,0))}`;
+    document.head.appendChild(style);
+  }
+
+  function play(times) {
+    const stage = document.querySelector('#hdBody .hstage');
+    const art = stage && (stage.querySelector(':scope > canvas') || stage.querySelector('img') || stage);
+    const hero = centerOf(art);
+    if (!hero) return;
+    styleOnce();
+    document.getElementById('hvUpPillar')?.remove();
+    const root = document.createElement('div');
+    root.id = 'hvUpPillar';
+    root.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(root);
+    const add = (cls, css) => { const el = document.createElement('div'); el.className = cls; Object.assign(el.style, css); root.appendChild(el); return el; };
+    const r = hero.r, W = Math.max(90, Math.min(r.width * .62, 320)), foot = r.top + r.height * .9, chest = { x: hero.x, y: r.top + r.height * .48 };
+    const still = reduced();
+    const T0 = still ? 0 : 420; // the pillar lands as the first items reach the hero
+    let end = 0;
+    const anim = (el, frames, opts) => { const a = el.animate(frames, { fill: 'both', easing: 'cubic-bezier(.2,.7,.2,1)', ...opts }); end = Math.max(end, (opts.delay || 0) + opts.duration); return a; };
+
+    // the light pillar: crashes down from the top of the screen onto the hero, holds, then narrows and fades
+    const halo = add('upp-halo', { left: hero.x - W * 1.1 + 'px', width: W * 2.2 + 'px', height: foot + 'px' });
+    const beam = add('upp-beam', { left: hero.x - W / 2 + 'px', width: W + 'px', height: foot + 'px' });
+    if (still) {
+      anim(beam, [{ opacity: 0 }, { opacity: .85, offset: .3 }, { opacity: 0 }], { duration: 900 });
+      anim(halo, [{ opacity: 0 }, { opacity: .7, offset: .3 }, { opacity: 0 }], { duration: 900 });
+    } else {
+      anim(beam, [{ transform: 'scale(.18,0)', opacity: 1 }, { transform: 'scale(.35,1)', opacity: 1, offset: .14 },
+        { transform: 'scale(1.12,1)', opacity: 1, offset: .26 }, { transform: 'scale(.92,1)', opacity: .92, offset: .62 },
+        { transform: 'scale(.2,1)', opacity: 0 }], { duration: 1250, delay: T0 });
+      anim(halo, [{ transform: 'scaleX(.3)', opacity: 0 }, { transform: 'scaleX(1)', opacity: 1, offset: .25 }, { transform: 'scaleX(1.25)', opacity: 0 }], { duration: 1450, delay: T0 });
+      // ground ring where the beam hits
+      const ring = add('upp-ring', { left: hero.x - W * 1.2 + 'px', top: foot - W * .32 + 'px', width: W * 2.4 + 'px', height: W * .64 + 'px' });
+      anim(ring, [{ transform: 'scale(.2)', opacity: 0 }, { transform: 'scale(.75)', opacity: 1, offset: .2 }, { transform: 'scale(1.35)', opacity: 0 }], { duration: 900, delay: T0 + 150 });
+      // sparks rising inside the beam
+      for (let i = 0; i < 14; i++) {
+        const h = 40 + Math.random() * 90, x = hero.x + (Math.random() - .5) * W * .8, y = foot - Math.random() * r.height * .4;
+        const s = add('upp-rise', { left: x + 'px', top: y + 'px', height: h + 'px', opacity: 0 });
+        anim(s, [{ transform: 'translateY(0)', opacity: 0 }, { opacity: 1, offset: .2 }, { transform: `translateY(${-(r.height * .7 + Math.random() * 160)}px)`, opacity: 0 }],
+          { duration: 700 + Math.random() * 400, delay: T0 + 220 + i * 45, easing: 'ease-out' });
+      }
+      // the materials fly from the upgrade button into the hero, each on its own arc
+      const from = centerOf(document.querySelector('.vc-primary-upgrade:not([hidden])')) || centerOf(document.getElementById('lvBtn')) || { x: hero.x, y: window.innerHeight - 60 };
+      const n = Math.min(12, 5 + Math.max(1, times) * 1);
+      for (let i = 0; i < n; i++) {
+        const img = document.createElement('img');
+        img.className = 'upp-item'; img.alt = ''; img.decoding = 'async'; img.src = ICONS[i % ICONS.length];
+        root.appendChild(img);
+        const side = i % 2 ? 1 : -1, bend = (90 + Math.random() * 110) * side, lift = 120 + Math.random() * 120;
+        const mx = (from.x + chest.x) / 2 + bend, my = Math.min(from.y, chest.y) - lift;
+        const tx = chest.x + (Math.random() - .5) * W * .25, ty = chest.y + (Math.random() - .5) * r.height * .12;
+        anim(img, [{ transform: `translate(${from.x}px,${from.y}px) scale(.4) rotate(0deg)`, opacity: 0 },
+          { transform: `translate(${from.x + side * 24}px,${from.y - 40}px) scale(1.15) rotate(${side * 40}deg)`, opacity: 1, offset: .18 },
+          { transform: `translate(${mx}px,${my}px) scale(1) rotate(${side * 160}deg)`, opacity: 1, offset: .55 },
+          { transform: `translate(${tx}px,${ty}px) scale(.35) rotate(${side * 300}deg)`, opacity: .9, offset: .96 },
+          { transform: `translate(${tx}px,${ty}px) scale(.1)`, opacity: 0 }],
+          { duration: 620, delay: i * 55, easing: 'cubic-bezier(.45,.05,.55,.95)' });
+        const pop = add('upp-pop', { left: tx - 34 + 'px', top: ty - 34 + 'px', width: '68px', height: '68px', opacity: 0 });
+        anim(pop, [{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: .95, offset: .3 }, { transform: 'scale(1.5)', opacity: 0 }], { duration: 300, delay: i * 55 + 590 });
+      }
+      // the hero lights up as the last material lands
+      if (art && art.animate && art !== stage) {
+        art.animate([{ filter: 'brightness(1) saturate(1)' }, { filter: 'brightness(1.9) saturate(1.25)', offset: .2 }, { filter: 'brightness(1) saturate(1)' }],
+          { duration: 700, delay: Math.max(T0 + 120, (n - 1) * 55 + 560), easing: 'ease-out' });
+      }
+    }
+    setTimeout(() => root.remove(), end + 120);
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target instanceof Element ? event.target.closest(BTN) : null;
+    if (!button || button.disabled) return;
+    const id = currentHero();
+    if (!id) return;
+    pending = { id, before: levelOf(id) };
+  }, true);
+
+  const settle = () => {
+    if (!pending) return;
+    const job = pending;
+    pending = null;
+    const after = levelOf(job.id);
+    if (!(after > job.before)) return;
+    try { play(after - job.before); } catch (_) {}
+  };
+  const observer = new MutationObserver(() => { if (pending) setTimeout(settle, 60); });
+  const start = () => observer.observe(document.body, { subtree: true, childList: true });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => { start(); warm(); });
+  else { start(); warm(); }
+  if (typeof window !== 'undefined') window.__hvUpgradePillar = { play };
+})();
+</script>

@@ -59,9 +59,15 @@
     const ids = (typeof OFFICIAL_ROSTER_12_IDS !== 'undefined' && OFFICIAL_ROSTER_12_IDS.length)
       ? activeRosterIds()
       : Object.keys(data).filter(id => !isRetiredHero(id));
-    const ssr = ids.filter(id => data[id]?.rarity === 'ssr' || data[id]?.rarity === 'ss');
-    const nonSsr = ids.filter(id => data[id] && data[id].rarity !== 'ssr' && data[id].rarity !== 'ss');
-    return { nonSsr, ssr };
+    const allSsr = ids.filter(id => data[id]?.rarity === 'ssr' || data[id]?.rarity === 'ss');
+    // Mảnh S+ ở Hắc Thị ưu tiên tướng trong đội hình, rồi tướng đã có, để nâng sao được tướng mình dùng.
+    const focus = typeof shardFocusPool === 'function' ? shardFocusPool('ssr') : [];
+    const ssr = focus.length ? focus : allSsr;
+    const allNonSsr = ids.filter(id => data[id] && data[id].rarity !== 'ssr' && data[id].rarity !== 'ss');
+    const ownNonSsr = allNonSsr.filter(id => P?.heroes?.[id]?.owned);
+    // Gói 10 mảnh 320 vàng (pool nonSsr) chỉ ra tướng không phải S+; ưu tiên tướng đã có, thiếu thì lấy cả pool non-S+.
+    const nonSsr = ownNonSsr.length >= 3 ? ownNonSsr : allNonSsr;
+    return { nonSsr, ssr, allow: ids };
   }
 
   function heroName(id) {
@@ -106,7 +112,7 @@
 
   const TIPS = {
     sh10: {
-      what: 'Mảnh tướng 12 chính tuyến.',
+      what: 'Mảnh một tướng trong đội hình đang dùng.',
       use: 'Đủ mảnh thì mở tướng (B 10 · A 20 · S 30 · S+ 50). Thêm mảnh để lên sao, tăng lực chiến.',
       tone: 'shard', how: ['shop', 'fest', 'summon', 'camp']
     },

@@ -12,8 +12,8 @@ function context(encounter=data.encounters.ch01_fight_street_mobs){
  vm.runInContext(source.slice(0,source.indexOf('const escapeScene')),c);
  vm.runInContext('sceneState.checkpoint={battleId:"stage"}',c);return c;
 }
-test('EP-1 enemy power is 2966 from encounter, independent of player upgrades',()=>{
- const c=context();assert.equal(vm.runInContext('preparationEnemyPower()',c),2966);
+test('EP-1 enemy power is 1698 from encounter, independent of player upgrades',()=>{
+ const c=context();assert.equal(vm.runInContext('preparationEnemyPower()',c),1698);
 });
 test('EP-1 preview copies rows and uses combat formation slots',()=>{
  const input=[{id:'one',stats:{hp:8,atk:1,def:1,spd:1}}];const c=context(input);

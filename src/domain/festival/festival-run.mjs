@@ -145,8 +145,9 @@ function heroName(catalog, id) {
 
 function heroPools(heroes, rosterIds) {
   const catalog = heroes && typeof heroes === 'object' && !Array.isArray(heroes) ? heroes : {};
-  const all = Object.keys(catalog);
-  const roster = Array.isArray(rosterIds) && rosterIds.length ? rosterIds.filter(id => catalog[id]) : all;
+  const roster = Array.isArray(rosterIds) && rosterIds.length ? rosterIds.filter(id => catalog[id]) : Object.keys(catalog);
+  // Mảnh Hoa Đăng / Rương chỉ rơi vào đội hình chính thức (không tướng nghỉ hay tướng ẩn).
+  const all = roster;
   return {
     catalog,
     all,
@@ -197,6 +198,7 @@ export function normalizeHoadang(src, day) {
 export function normalizeBachBao(src) {
   const b = src && typeof src === 'object' ? src : {};
   return {
+    ...b,
     spins: Math.max(0, asInt(b.spins, 0)),
     chests: Math.max(0, asInt(b.chests, 0)),
     supreme: Math.max(0, asInt(b.supreme, 0)),

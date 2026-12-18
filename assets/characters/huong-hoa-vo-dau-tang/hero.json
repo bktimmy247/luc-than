@@ -135,7 +135,8 @@
           },
           "stageVariant": {
             "kind": "scatter",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; sét đánh rải rác khắp sân địch, thứ tự ngẫu nhiên"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; sét đánh rải rác khắp sân địch, thứ tự ngẫu nhiên",
+            "color": "#e8c040"
           }
         },
         "cinematic": {
@@ -207,7 +208,74 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#e8c040",
+            "from": 1850,
+            "full": 2250,
+            "to": 2750,
+            "out": 400,
+            "ground": 0.24,
+            "tint": 0.15,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu vàng hương"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              22,
+              23
+            ],
+            "band": [
+              0.4,
+              1
+            ],
+            "hit": 0,
+            "delay": 250,
+            "ms": 2400,
+            "size": 1.2,
+            "drop": 0.08,
+            "alpha": 0.8,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; tàn hương còn bay quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                5,
+                15
+              ],
+              "impact": 9,
+              "layer": "under",
+              "pieces": "one",
+              "size": 1.8,
+              "lift": 0.35,
+              "entry": "fall",
+              "entryMs": 380,
+              "from": 1.4,
+              "at": -350,
+              "until": 2750,
+              "fade": 300,
+              "alpha": 0.9,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lư hương đồng lớn rơi xuống giữa sân địch, sét vàng toả ra"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                20,
+                23
+              ],
+              "impact": 20,
+              "size": [
+                0.55,
+                0.65
+              ],
+              "entry": "rise",
+              "entryMs": 200,
+              "at": 40,
+              "source": "owner 17/12/2026 (\"Làm cả 7\", đợt 3 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng khói hương bùng lên dưới chân từng địch"
+            }
+          ]
         }
       }
     },

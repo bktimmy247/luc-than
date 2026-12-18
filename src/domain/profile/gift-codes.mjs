@@ -1,6 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ACCOUNT_PETS, PET_MAX_LEVEL } from '../equipment/account-pets.mjs';
+
+const GIFT_MATERIALS = Object.freeze({ 'material.tinh-luc': 'tinh', 'material.hoat-luc': 'hoat', 'material.gold': 'gold' });
+const GIFT_GEAR_RE = /^equipment\.(weapon|armor|charm|boots)\.(b|a|s|ss|ssr)$/;
+const ACCOUNT_PET_IDS = new Set(ACCOUNT_PETS.map(p => p.id));
 
 export const EXTRA_GIFTCODES = Object.freeze({
   ANBADAO: { label: 'An Bá Đạo khai môn', gold: 5000, gems: 300, stam: 40 },
@@ -133,15 +138,45 @@ export function applyGiftToPlayer(player, reward) {
   }
   if (Object.keys(g.items).length) {
     const bag = { ...(next.bag || {}) };
-    for (const [id, n] of Object.entries(g.items)) bag[id] = (bag[id] || 0) + n;
+    let inventory = null;
+    for (const [id, n] of Object.entries(g.items)) {
+      // Nguyên liệu rèn vào kho tiền tệ, trang bị vào kho đồ mặc được; còn lại là đạo cụ trong túi.
+      if (GIFT_MATERIALS[id]) { next[GIFT_MATERIALS[id]] = (next[GIFT_MATERIALS[id]] || 0) + n; continue; }
+      const gear = GIFT_GEAR_RE.exec(id);
+      if (gear) {
+        inventory = inventory || [...(Array.isArray(next.inventory) ? next.inventory : [])];
+        for (let i = 0; i < Math.min(n, 20); i++) {
+          const uid = (Number(next.itemSeq) || 0) + 1;
+          next.itemSeq = uid;
+          inventory.push({ uid, slot: gear[1], rar: gear[2], lvl: 0, mold: 'strike', from: 'gift', affixes: [] });
+        }
+        continue;
+      }
+      bag[id] = (bag[id] || 0) + n;
+    }
+    if (inventory) next.inventory = inventory;
     next.bag = bag;
   }
   if (Object.keys(g.pets).length) {
     const pet = { ...(next.pet || {}) };
     const owned = { ...(pet.owned || {}) };
-    for (const id of Object.keys(g.pets)) owned[id] = true;
-    pet.owned = owned;
-    next.pet = pet;
+    const board = { ...(next.pets || {}) };
+    const levels = { ...(board.levels || {}) };
+    let companion = false;
+    let account = false;
+    for (const [id, n] of Object.entries(g.pets)) {
+      // Linh thú Trợ Trận sống ở pets.levels; thú đồng hành ở pet.owned.
+      if (ACCOUNT_PET_IDS.has(id)) {
+        const cur = Number(levels[id]?.lvl) || 0;
+        levels[id] = { lvl: Math.max(cur, Math.min(Math.max(1, n), PET_MAX_LEVEL)) };
+        account = true;
+      } else {
+        owned[id] = true;
+        companion = true;
+      }
+    }
+    if (companion) { pet.owned = owned; next.pet = pet; }
+    if (account) { board.levels = levels; next.pets = board; }
   }
   return { player: next, reward: g };
 }

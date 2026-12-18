@@ -29,6 +29,8 @@
     const cur = Math.min(un, chs.length || 6) - 1;
     const ch = chs[cur] || { name: '', desc: '' };
     const gold = (typeof P === 'object' && P) ? (P.gold || 0) : 0;
+    const cleared = (typeof P === 'object' && P && Array.isArray(P.clearedChapters)) ? P.clearedChapters : [];
+    const swept = typeof sweepRun === 'function' && cleared.length ? Math.max.apply(null, cleared) : -1;
     const fmt = n => (typeof fmtNum === 'function' ? fmtNum(n) : Number(n).toLocaleString('vi-VN'));
     root.innerHTML = `
       <div class="hvcm-stage">
@@ -45,6 +47,7 @@
           <b>${esc(ch.name)}</b>
           <p>${esc(ch.desc)}</p>
         </section>
+        ${swept >= 0 ? `<button type="button" class="hvcm-sweep" data-cm-sweep>Càn Quét Ch.${swept + 1} ×3 · 18⚡</button>` : ''}
         <button type="button" class="hvcm-go" data-cm-go><span>Vào ải</span></button>
         <button type="button" class="hvcm-story" data-cm-story><span>Truyện</span></button>
       </div>`;
@@ -68,6 +71,19 @@
         if (!t || t.disabled) return;
         if (t.hasAttribute('data-cm-back')) { close(); if (typeof navTo === 'function') navTo('hub'); return; }
         if (t.hasAttribute('data-cm-go')) { close(); return; }
+        if (t.hasAttribute('data-cm-sweep')) {
+          // Càn Quét: đánh lại chương cao nhất đã vượt, 3 lượt, 6⚡ mỗi lượt. Lần đầu tặng Chó Đốm.
+          if (typeof refreshStamina === 'function') refreshStamina();
+          const r = sweepRun(3);
+          if (typeof toast === 'function') {
+            toast(r && r.ok
+              ? 'Càn Quét Chương ' + r.ch + ' ×' + r.runs + ': +🪙 ' + r.gold + (r.shards ? ' · +' + r.shards + ' mảnh' : '') + (r.gift ? ' · 🐕 Chó Đốm về nhà!' : '')
+              : ((r && r.msg) || 'Chưa Càn Quét được.'));
+          }
+          if (typeof refreshResbar === 'function') refreshResbar();
+          render(root);
+          return;
+        }
         const idx = t.hasAttribute('data-cm-story') ? unlocked() - 1 : (t.dataset.cmCh != null ? Number(t.dataset.cmCh) : -1);
         if (idx >= 0) {
           close();

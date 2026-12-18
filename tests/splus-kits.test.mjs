@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { SPLUS_HEROES, validateSplusCatalog } from '../src/domain/hero/splus-catalog.mjs';
 import { createSplusCombat } from '../src/domain/combat/splus-mechanics.mjs';
 
@@ -33,7 +34,8 @@ test('42 unique identities, seven per element, no replacement art',()=>{
 // Each row asserts an observable authored effect, not merely successful dispatch.
 // Cổ Nương authored harp skill resolves 12 strokes across the 3 visible front-line foes.
 const skills={co_trong:['shield',2,1],cuong_dong:['stun',1,2],lac_an:['damage',1],hac_pha:['armorDown',3,2],thiet_lanh:['disarm',1,2],minh_toa:['shieldBan',1,2],thiem_ngan:['heal',2,1],linh_dong:['confusion',1,2],tieu_hon:['rageBan',1,2],thach_kinh:['attackDown',3,2],han_nuong:['damage',2],vong_co:['silence',1,2],co_nuong:['damage',36],muc_chieu:['heal',3,1],thuy_co:['heal',1,1],ha_lang:['displacement',1,2],giang_quan:['airborne',1,2],thuy_ngoc:['shield',1,1],hai_phong:['stun',1,2],tram_chau:['bubble',1,1],da_xoa:['rageSlow',1,2],nung:['stun',1,2],hoa_tieu:['blind',1,2],hoa_khieu:['attackUp',2,1],cuu_tinh:['shieldBan',1,2],hoa_bai:['blind',3,2],hac_dao:['shieldBan',1,2],hoa_duc:['attackUp',2,1],mien_nuong:['statusRemove',2,1],tram_tue:['sleep',1,2],hac_hoa:['disarm',1,2],tam_nuong:['entangle',2,2],son_cuong:['bleed',2,2],tue_y:['regen',3,1],mang_xa:['armorDown',3,2],khaos:['inkMark',1,2],kinh_nuong:['blind',1,2],hoi_anh:['forcedBasic',1,2],van_phap:['attackUp',2,1],cuu_trieu:['damage',4],thach_mong:['taunted',3,2],to_linh:['speedDown',3,2]};
-const ultimates={co_trong:['reflectPhysical',6,1],cuong_dong:['taunted',6,2],lac_an:['damage',7],hac_pha:['damage',3],thiet_lanh:['stun',3,2],minh_toa:['hardSilence',1,2],thiem_ngan:['deathWard',6,1],linh_dong:['silence',6,2],tieu_hon:['damage',1],thach_kinh:['magicResist',6,1],han_nuong:['armorDown',6,2],vong_co:['damageDown',6,2],co_nuong:['heal',5,1],muc_chieu:['healthEqualize',5,1],thuy_co:['speedUp',6,1],ha_lang:['attackDown',6,2],giang_quan:['root',3,2],thuy_ngoc:['heal',3,1],hai_phong:['armorDown',6,2],tram_chau:['critDown',6,2],da_xoa:['damage',1],nung:['armorUp',1,1],hoa_tieu:['damage',18],hoa_khieu:['assist',2,2],cuu_tinh:['damage',6],hoa_bai:['stun',6,2],hac_dao:['antiHeal',3,2],hoa_duc:['critUp',6,1],mien_nuong:['resistUp',6,1],tram_tue:['attackDown',6,2],hac_hoa:['antiHeal',3,2],tam_nuong:['paralysis',3,2],son_cuong:['damage',2],tue_y:['heal',6,1],mang_xa:['blind',6,2],khaos:['damage',12],kinh_nuong:['reflectSkills',6,1],hoi_anh:['stun',2,2],van_phap:['airborne',6,2],cuu_trieu:['damage',54],thach_mong:['shield',6,1],to_linh:['timeFreeze',6,2]};
+// Khaos: 6 foes x 4 falling-word hits (owner 18/12/2026, "damage nảy tương ứng"), was 6 x 2.
+const ultimates={co_trong:['reflectPhysical',6,1],cuong_dong:['taunted',6,2],lac_an:['damage',7],hac_pha:['damage',3],thiet_lanh:['stun',3,2],minh_toa:['hardSilence',1,2],thiem_ngan:['deathWard',6,1],linh_dong:['silence',6,2],tieu_hon:['damage',1],thach_kinh:['magicResist',6,1],han_nuong:['armorDown',6,2],vong_co:['damageDown',6,2],co_nuong:['heal',5,1],muc_chieu:['healthEqualize',5,1],thuy_co:['speedUp',6,1],ha_lang:['attackDown',6,2],giang_quan:['root',3,2],thuy_ngoc:['heal',3,1],hai_phong:['armorDown',6,2],tram_chau:['critDown',6,2],da_xoa:['damage',1],nung:['armorUp',1,1],hoa_tieu:['damage',18],hoa_khieu:['assist',2,2],cuu_tinh:['damage',6],hoa_bai:['stun',6,2],hac_dao:['antiHeal',3,2],hoa_duc:['critUp',6,1],mien_nuong:['resistUp',6,1],tram_tue:['attackDown',6,2],hac_hoa:['antiHeal',3,2],tam_nuong:['paralysis',3,2],son_cuong:['damage',2],tue_y:['heal',6,1],mang_xa:['blind',6,2],khaos:['damage',24],kinh_nuong:['reflectSkills',6,1],hoi_anh:['stun',2,2],van_phap:['airborne',6,2],cuu_trieu:['damage',54],thach_mong:['shield',6,1],to_linh:['timeFreeze',6,2]};
 for(const h of SPLUS_HEROES)for(const action of ['skill','ultimate'])test(`${h.name}: ${action} resolves authored target/effect`,()=>{
   const key=h.id.replace('hero_splus_',''),e=fixture(key);
   if(key==='mien_nuong')for(const u of e.units.filter(u=>u.team===1&&u.slot<3))e.addStatus('2:0',u,{type:'blind',power:0.3});
@@ -152,11 +154,24 @@ test('Khaos ultimate: deferred hits resolve once each; final wave detonates mark
   assert.equal(e.resolveAuthoredImpact('1:0',cast.castId,'2:3',0).ok,true);
   assert.equal(e.resolveAuthoredImpact('1:0',cast.castId,'2:3',0).ok,false);
   assert.ok(e.unit('2:3').hp<hp);
-  for(const id of cast.targetIds)for(const hit of [0,1])e.resolveAuthoredImpact('1:0',cast.castId,id,hit);
-  assert.equal(e.resolveAuthoredImpact('1:0',cast.castId,'2:0',2).ok,false);
+  // Owner 18/12/2026 ("damage nảy tương ứng", then "vết mực ... vẩy lên đội hình địch ... gây damage"): four ink volleys, four hits.
+  for(const id of cast.targetIds)for(const hit of [0,1,2,3])e.resolveAuthoredImpact('1:0',cast.castId,id,hit);
+  assert.equal(e.resolveAuthoredImpact('1:0',cast.castId,'2:0',4).ok,false);
   assert.ok(e.events.some(x=>x.type==='inkDetonate'&&x.targetId==='2:0'));
   for(const id of cast.targetIds)assert.ok(e.unit(id).statuses.some(s=>s.type==='magicArmorDown'));
   assert.equal(e.finishAuthoredCast('1:0',cast.castId),true);assert.equal(e.finishAuthoredCast('1:0',cast.castId),false);
+});
+test('Khaos ultimate: four word hits per foe add up to the old two beats, ink and detonation once',()=>{
+  const e=fixture('khaos');e.unit('1:0').energy=100;e.act('1:0','ultimate');
+  const ev=e.events.filter(x=>x.type==='damage'&&x.sourceId==='1:0'&&x.targetId==='2:3'&&x.action==='ultimate'&&!x.secondary);
+  assert.equal(ev.length,4);
+  const o=fixture('khaos');o.damage('1:0','2:3',{multiplier:1.5,action:'ultimate',type:'elemental'});
+  const one=o.events.filter(x=>x.type==='damage'&&x.targetId==='2:3').reduce((s,x)=>s+x.amount,0);
+  const first=ev[0].amount+ev[1].amount;assert.ok(one>0&&Math.abs(first-one)<=4,`first beat ${first} vs ${one}`);
+  assert.equal(e.events.filter(x=>x.type==='inkDetonate'&&x.targetId==='2:3').length,1);
+  assert.equal(e.unit('2:3').statuses.filter(s=>s.type==='magicArmorDown').length,1);
+  const folded=readFileSync(new URL('../src/ui/folded/splus-runtime-v1-head.html',import.meta.url),'utf8');
+  assert.ok(folded.includes('khaos:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}}'));
 });
 test('Hồi Ảnh swaps rows after two rounds without duplicate slots',()=>{
   const e=fixture('hoi_anh',()=>0.3);e.finishRound();assert.equal(e.events.filter(x=>x.type==='swap').length,0);e.beginRound(2);e.finishRound();assert.equal(e.events.filter(x=>x.type==='swap').length,1);assert.equal(new Set(e.units.map(u=>`${u.team}:${u.slot}`)).size,12);

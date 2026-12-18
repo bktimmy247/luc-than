@@ -155,7 +155,7 @@ export function createSplusMechanics(options={}) {
   // (scripts/authored-hero-install.mjs + src/runtime/authored-hero.js). A new authored
   // hero adds one AUTHORED_KITS entry and one AUTHORED_HIT rule; the runtime resolves each
   // hit on its animation marker through resolveAuthoredImpact, exactly once per target/hit.
-  const AUTHORED_KITS={khaos:{basic:{hits:1,area:false},ultimate:{hits:2,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:6,area:false},ultimate:{hits:2,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:5,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:1,area:true}},da_diep:{basic:{hits:2,area:false},ultimate:{hits:1,area:true}},nyx:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}}};
+  const AUTHORED_KITS={khaos:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:5,area:true}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:6,area:false},ultimate:{hits:2,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:5,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:6,area:true}},da_diep:{basic:{hits:2,area:false},ultimate:{hits:1,area:true}},nyx:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}}};
   // Da Diep (Ma Nhan): detonation = 12% max HP capped at 1.5x own Cong; then 40% Me Hoac (confusion, 1 turn).
   function daDiepDetonate(actor,target){
     const cap=Math.round(stat(actor,'atk')*1.5);
@@ -165,6 +165,12 @@ export function createSplusMechanics(options={}) {
     damage(actor,target,{raw,type:'true',action:'passive',secondary:true,noTriggers:true});
     if(alive(target)&&rng('splus.da-diep-charm')<0.4){emit('daDiepCharm',actor,target,{effect:'confusion'});addStatus(actor,target,{type:'confusion',turns:1,polarity:'debuff'});}
   }
+  // Owner 17/12/2026: "nếu tướng mà ulti đơn thì damage sẽ phải tương đương với ulti toàn đội của tướng khác".
+  // Ulti toàn đội gây 200% Công lên MỖI địch còn sống, nên ulti đánh 1 địch gây 200% × số địch còn sống lúc ra đòn
+  // (6 địch = 1200%), không bao giờ thấp hơn mức riêng cũ của tướng (280%, Nyx 310%).
+  // Owner 17/12/2026 chọn "Trần 600%": tối đa 600% để ulti đơn không hạ gục ngay một tướng đầy máu.
+  const SOLO_ULT_PER_FOE=2,SOLO_ULT_CAP=6;
+  function soloUltPower(actor,base){return Math.max(base,Math.min(SOLO_ULT_CAP,SOLO_ULT_PER_FOE*foes(actor).length));}
   const INK_SET=new Set(['inkMark','speedDown','armorDown']);
   function khaosInk(actor,target){
     mark(actor,target,'inkMark',0,{turns:3,stack:true,maxStacks:3,polarity:'debuff',iconId:'inkMark'});
@@ -728,14 +734,16 @@ export function createSplusMechanics(options={}) {
     // Cân Hồn Phán Quan (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/can-hon-phan-quan.test.mjs.
     can_hon_phan_quan(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
-    // Cốt Luân Thiết Nữ (scaffold): default rule 110% / 280% elemental damage split over the hits.
-    // Write this hero's special mechanics HERE and extend tests/cot-luan-thiet-nu.test.mjs.
+    // Cốt Luân Thiết Nữ: đòn thường 110% một địch. Ulti (owner 16/12/2026, ném nhiều đợt như Thổ A) đánh toàn bộ địch
+    // 5 lần theo 4 đợt bánh xe của hero.json volley (hit 0 = quạt, 1-2 = đôi + bóng, 3 = bánh xe nảy, 4 = nổ xoáy),
+    // sát thương nguyên tố 30/25/25/40/80% = 200% mỗi địch. Cấm khiên + giảm giáp do effects áp ở hit cuối cho từng địch.
     cot_luan_thiet_nu(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
-      damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
+      if(cast.kind==='basic'){damage(actor,target,{multiplier:1.1,action:'basic',type:'elemental'});return;}
+      const mul=[0.3,0.25,0.25,0.4,0.8][index]||0;
+      if(mul>0)damage(actor,target,{multiplier:mul,action:'ultimate',type:'elemental'});
     },
     // Khắc Ấn Lão Tượng (scaffold): default rule 110% / 200% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/khac-an-lao-tuong.test.mjs.
@@ -746,7 +754,7 @@ export function createSplusMechanics(options={}) {
     // Mộ Bia Kiếm Khách (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/mo-bia-kiem-khach.test.mjs.
     mo_bia_kiem_khach(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Mộng Diệp Lang (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -812,7 +820,7 @@ export function createSplusMechanics(options={}) {
     // Xích Nhật Đao Đồng (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/xich-nhat-dao-dong.test.mjs.
     xich_nhat_dao_dong(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Hồ Lô Thôn Thiên Đồng (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -824,7 +832,7 @@ export function createSplusMechanics(options={}) {
     // Trúc Nhân Vô Cốt (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/truc-nhan-vo-cot.test.mjs.
     truc_nhan_vo_cot(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Sa Lậu Lão Quỷ (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -878,7 +886,7 @@ export function createSplusMechanics(options={}) {
     // Đinh Ba Hải Tặc Câm (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/dinh-ba-hai-tac-cam.test.mjs.
     dinh_ba_hai_tac_cam(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Khô Lâu Chẩm Nữ (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -896,7 +904,7 @@ export function createSplusMechanics(options={}) {
     // Thiết Hạc Đạo Nhân (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/thiet-hac-dao-nhan.test.mjs.
     thiet_hac_dao_nhan(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Hoa Nghiệt Nữ (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -914,7 +922,7 @@ export function createSplusMechanics(options={}) {
     // Ngư Cốt Kiếm Cơ (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/ngu-cot-kiem-co.test.mjs.
     ngu_cot_kiem_co(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Nấm Độc Tiểu Vu (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -932,13 +940,13 @@ export function createSplusMechanics(options={}) {
     // Kim Ô Chiến Thần (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/kim-o-chien-than.test.mjs.
     kim_o_chien_than(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Thiết Thi Ma Quân (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/thiet-thi-ma-quan.test.mjs.
     thiet_thi_ma_quan(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Thanh Đế Xuân Thần (scaffold): default rule 110% / 200% elemental damage split over the hits.
@@ -950,7 +958,7 @@ export function createSplusMechanics(options={}) {
     // Nghiệp Hỏa Tu La (scaffold): default rule 110% / 280% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/nghiep-hoa-tu-la.test.mjs.
     nghiep_hoa_tu_la(actor,target,cast,index){
-      const power=cast.kind==='basic'?1.1:2.8;
+      const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Bạch Hổ Sát Thần: Săn mồi + Hổ Ấn (rules ở BACH_HO phía trên). Test: tests/bach-ho-sat-than.test.mjs.
@@ -960,7 +968,7 @@ export function createSplusMechanics(options={}) {
         if(alive(target))bachHoAddMark(actor,target);
       }else{
         const marks=bachHoMarks(target);
-        bachHoStrike(actor,target,2.8/cast.hits,'ultimate');
+        bachHoStrike(actor,target,soloUltPower(actor,2.8)/cast.hits,'ultimate');
         if(marks>0){
           target.splus.memory.hoAn=0;
           emit('hoAnBurst',actor,target,{consumed:marks});
@@ -984,6 +992,8 @@ export function createSplusMechanics(options={}) {
     },
     // Khiết Đan: basic 110% pierces the whole horizontal row (authoredTargets returns the lane, area:true resolves
     // every foe in it), ultimate 200% hits every enemy. Damage total unchanged: 110% per foe struck by the slash.
+    // Owner 18/12/2026 ("Khiết Đan sao băng còn rơi thì còn nảy damage"): the 200% ulti lands in 6 hits spread over
+    // the comet rain (hero.json hits), each power/cast.hits, so the total stays 200%; statuses and energy on the last.
     khiet_dan(actor,target,cast,index){
       const power=cast.kind==='basic'?1.1:2;
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
@@ -1032,7 +1042,7 @@ export function createSplusMechanics(options={}) {
     // NYX (scaffold): default rule 100% / 310% elemental damage split over the hits.
     // Write this hero's special mechanics HERE and extend tests/nyx.test.mjs.
     nyx(actor,target,cast,index){
-      const power=cast.kind==='basic'?1:3.1;
+      const power=cast.kind==='basic'?1:soloUltPower(actor,3.1);
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     tinh_mac(actor,target,cast,index){
@@ -1088,14 +1098,21 @@ export function createSplusMechanics(options={}) {
       if(sealed)buff(actor,target,'silence',0,1);
     },
     khaos(actor,target,cast,index){
-      const final=cast.kind==='ultimate'&&index===cast.hits-1;
-      const stacks=final?n(statuses(target).find(s=>s.type==='inkMark'&&s.sourceId===actor.id)?.stacks):0;
-      const dealt=damage(actor,target,{multiplier:cast.kind==='basic'?1.4:1.5+stacks*.25,action:cast.kind,type:'elemental'});
+      // Owner 18/12/2026 ("thêm chữ gì đó to to xong rơi liên tục vài lần xuống team địch", "nhớ là damage nảy tương
+      // ứng", later "vết mực ... vẩy lên đội hình địch"): four ink volleys (hero.json hits), the old two beats split. Hits
+      // [0,half) share the opening 150%, hits [half,n) share the closing 150% + 25% per ink stack; ink once at the end
+      // of the opening beat, detonation and armour break once on the last hit. Total per foe unchanged.
+      const ult=cast.kind==='ultimate',count=ult?Math.max(1,cast.hits):1,half=Math.max(1,Math.floor(count/2));
+      const closing=ult&&index>=half,final=ult&&index===count-1;
+      const stacks=closing?n(statuses(target).find(s=>s.type==='inkMark'&&s.sourceId===actor.id)?.stacks):0;
+      const share=ult?(closing?count-half:half):1;
+      const dealt=damage(actor,target,{multiplier:(cast.kind==='basic'?1.4:1.5+stacks*.25)/share,action:cast.kind,type:'elemental'});
       if(!(dealt>0)||!alive(target))return;
       if(final){
         if(stacks>0){remove(target,s=>INK_SET.has(s.type)&&s.sourceId===actor.id&&(s.type==='inkMark'||s.inkBound),'detonate');emit('inkDetonate',actor,target,{stacks});}
         buff(actor,target,'magicArmorDown',.3,2);return;
       }
+      if(closing||(ult&&index!==half-1))return;
       if(passive(actor))khaosInk(actor,target);
     }
   };
@@ -1775,7 +1792,7 @@ export function createSplusMechanics(options={}) {
     const previous=currentAction;currentAction=cast.action;
     try{delete actor.splus.memory.shadowCast;actor.splus.cooldowns.ultimate=round;afterAction(actor,'ultimate');return true;}finally{currentAction=previous;}
   }
-  // ---- Hồng Thương (temp) — Sơ Hở / Phá Trận / Kinh Hoồng Phá Trận ----
+  // ---- Hồng Thương (temp) — Sơ Hở / Phá Trận / Kinh Hồng Phá Trận ----
   // Sơ Hở lives in per-target memory like Hoa Ấn, but expires after soHoTurns
   // owner-rounds (REVIEW DEFAULT 3) and is shared between copies of the heroine
   // (REVIEW DEFAULT — undecided by owner, recorded in the integration doc).

@@ -130,7 +130,8 @@
           },
           "stageVariant": {
             "kind": "fork",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; xích tách làm hai nhánh mỗi lần nhảy, bung ra ở từng địch"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; xích tách làm hai nhánh mỗi lần nhảy, bung ra ở từng địch",
+            "color": "#d0304a"
           }
         },
         "cinematic": {
@@ -202,6 +203,65 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "sweep": {
+            "clip": "vfx-basic",
+            "frames": [
+              1,
+              4
+            ],
+            "from": 1150,
+            "to": 1640,
+            "size": 1.7,
+            "lanes": 3,
+            "trail": 2,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; xích đỏ của đòn đánh thường quất qua trói từng hàng địch"
+          },
+          "wash": {
+            "color": "#d84a5a",
+            "from": 1150,
+            "full": 1600,
+            "to": 2700,
+            "out": 450,
+            "ground": 0.24,
+            "tint": 0.16,
+            "edge": 0.32,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu đỏ xích"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              10,
+              11
+            ],
+            "band": [
+              0.25,
+              1
+            ],
+            "hit": 0,
+            "delay": 350,
+            "ms": 2600,
+            "size": 1.2,
+            "drop": 0.05,
+            "alpha": 0.85,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng xích tím của đòn đánh thường còn quấn dưới chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              11,
+              19
+            ],
+            "impact": 15,
+            "size": [
+              0.7,
+              0.8
+            ],
+            "entry": "pop",
+            "entryMs": 180,
+            "at": 60,
+            "step": 110,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; ổ khóa hiện trên từng địch rồi bung lần lượt"
           }
         }
       }

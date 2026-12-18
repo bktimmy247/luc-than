@@ -46,7 +46,7 @@
     const total = durs.reduce((a, b) => a + b, 0);
     cv.width = c.cellW; cv.height = c.cellH;
     const g = cv.getContext('2d');
-    const t0 = performance.now(); let raf = 0, alive = true;
+    const t0 = performance.now(); let raf = 0, alive = true, drawn = -1;
     const tick = () => {
       if (!alive) return;
       let t = (performance.now() - t0) % total, f = 0;
@@ -54,7 +54,9 @@
       let pi = 0, local = f;
       while (pi < pages.length - 1 && local >= pages[pi].frames) { local -= pages[pi].frames; pi++; }
       const pg = pages[pi], cols = pg.cols || c.cols;
-      if (pg.im.complete && pg.im.naturalWidth) {
+      // khung chua doi thi khong ve lai (hinh giong het, bot viec cho GPU/CPU)
+      if (f !== drawn && pg.im.complete && pg.im.naturalWidth) {
+        drawn = f;
         g.clearRect(0, 0, cv.width, cv.height);
         g.drawImage(pg.im, (local % cols) * c.cellW, Math.floor(local / cols) * c.cellH, c.cellW, c.cellH, 0, 0, c.cellW, c.cellH);
       }
@@ -218,10 +220,15 @@
   }
   // Owner 08/11: nap san idle cua MOI tuong dang so huu ngay sau dang nhap -> len dai/vao tran khong phai cho tai
   let warmed = false;
+  // 18/12: chi giai ma san doi hinh dang ra tran, sau khi man tai xong (tuong con lai da duoc man tai keo ve bo nho dem,
+  // giai ma khi can) -> khong tranh bang thong voi man tai va khong giu anh cua ca kho tuong trong RAM.
   function warmAll() {
     if (warmed || typeof P !== 'object' || !P || !P.heroes || typeof DATA !== 'object') return;
+    if (window.HV_BOOT && window.HV_BOOT_DONE !== true) return;
     warmed = true;
-    const ids = Object.keys(P.heroes).filter(id => P.heroes[id].owned && DATA.heroes[id]);
+    const owned = Object.keys(P.heroes).filter(id => P.heroes[id].owned && DATA.heroes[id]);
+    const sq = (Array.isArray(P.squad) ? P.squad : []).map(s => s && (typeof s === 'string' ? s : s.id)).filter(id => owned.includes(id));
+    const ids = sq.length ? [...new Set(sq)].slice(0, 6) : owned.slice(0, 6);
     let k = 0;
     const step = () => {
       const id = ids[k++]; if (!id) return;

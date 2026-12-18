@@ -22,7 +22,9 @@ test('host composes after all authored hero owners; migration grants once withou
  assert.equal(s.split('"co_nuong","be_an",').length-1,1);assert.match(s,/Object.assign\(runSpecs,\{be_an:/);
  assert.match(s,/Object.assign\(preparationIdlePacks,\{be_an:/);
  assert.match(head,/width:600px/);assert.match(head,/aspect-ratio:11\/7/);assert.match(s,/Object.assign\(farmAttackSpecs,\{be_an:/);
- const migration=s.match(/if\(!p.flags\?\.beAnStarter20261018\)\{.*?p.flags.beAnStarter20261018=true;\}/)[0];const p={heroes:{be_an:{owned:false},co_nuong:{level:7}},gold:100,squad:[{id:'co_nuong'}]};vm.runInNewContext(migration,{p});assert.equal(p.heroes.be_an.owned,true);assert.equal(p.gold,100);assert.equal(p.heroes.co_nuong.level,7);p.heroes.be_an.owned=false;vm.runInNewContext(migration,{p});assert.equal(p.heroes.be_an.owned,false);
+ const migration=s.match(/if\(!gachaStart&&!p.flags\?\.beAnStarter20261018\)\{.*?p.flags.beAnStarter20261018=true;\}/)[0];const p={heroes:{be_an:{owned:false},co_nuong:{level:7}},gold:100,squad:[{id:'co_nuong'}]};vm.runInNewContext(migration,{p,gachaStart:false});assert.equal(p.heroes.be_an.owned,true);assert.equal(p.gold,100);assert.equal(p.heroes.co_nuong.level,7);p.heroes.be_an.owned=false;vm.runInNewContext(migration,{p,gachaStart:false});assert.equal(p.heroes.be_an.owned,false);
+ // Owner 2026-12-18: tài khoản mới khởi đầu kiểu gacha, bé An là tướng duy nhất và là đội trưởng.
+ assert.match(source,/squad:\[\{id:"be_an",row:"front"\}\]/);assert.match(source,/heroes\.be_an\.owned=true;/);
 });
 
 test('Bé An formation uses native idle cells at the texture-budget scale (hero:doctor 4096 px / 32 MiB)',()=>{

@@ -27,6 +27,8 @@
     // Boss cốt truyện có animation clip (owner 10/11).
     if (/Sơn Tặc Đầu Đảng/.test(String(unit.name || ""))) return "story_boss";
     if (/Hộ Pháp Ba Đầu/.test(String(unit.name || ""))) return "story_boss";
+    // Tướng Khaos của người chơi (nằm trên bút lông) trùng tên với boss phó bản: giữ hình tướng (owner 18/12/2026).
+    if (/^(?:hero_splus_)?khaos$/.test(sid)) return null;
     if (/Thủy Trại Chúa|Cua Hoàng Đế|Hương Chủ|Giám Đốc Máy Ấp Mơ|Thiên Ảnh|Người Gác Mộng|^Khaos/.test(String(unit.name || "")) && sid.indexOf("huntboss") < 0) return "story_boss";
     if (sid === "huntboss" || sid.indexOf("huntboss") >= 0) {
       const name = String(unit.name || "");

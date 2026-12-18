@@ -201,6 +201,34 @@
               "alpha": 0.3,
               "glow": "#ace6f0"
             }
+          },
+          "wash": {
+            "color": "#7fe6ff",
+            "from": 1700,
+            "full": 2300,
+            "to": 4000,
+            "out": 500,
+            "ground": 0.4,
+            "tint": 0.3,
+            "edge": 0.45,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; phủ màu băng"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              14,
+              16
+            ],
+            "band": [
+              0.2,
+              0.96
+            ],
+            "hit": 0,
+            "delay": 500,
+            "ms": 3600,
+            "size": 1.5,
+            "alpha": 0.85,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", sau \"e xem cả video này để nghiên cứu nâng cấp vfx tiếp nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng; kiếm băng của ulti còn cắm dưới chân địch vài nhịp rồi tan"
           }
         }
       }

@@ -99,6 +99,44 @@
       "role": "ultimate VFX (owner clip vfxulti)",
       "sha256": "0fd3bdeaa4536bc108e42ee763e5c8b3ea0c3fdbfe34bc7cab8a7e4ae3110977",
       "bytes": 543398
+    },
+    "vfx-wheel": {
+      "file": "vfx-wheel-dcc38819.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 192,
+      "cellH": 192,
+      "atlasWidth": 192,
+      "atlasHeight": 192,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 96,
+      "foot": 96,
+      "sourceClip": "vfx-ultimate (owner clip vfxulti.mp4)",
+      "role": "painted dharma wheel disc (cell 3 of vfx-ultimate), rotated at run time",
+      "generator": "scripts/hero/build-tula-wheels.py",
+      "sha256": "dcc38819fc6470aa631bd17e9eda4169d9d4bbbad07278dca5baf7cafc62a900",
+      "bytes": 14028
+    },
+    "vfx-wheel-fire": {
+      "file": "vfx-wheel-fire-032078fe.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 142,
+      "cellH": 42,
+      "atlasWidth": 142,
+      "atlasHeight": 42,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 71,
+      "foot": 42,
+      "sourceClip": "vfx-ultimate (owner clip vfxulti.mp4)",
+      "role": "burning ground strip (cell 10 of vfx-ultimate): rolling track / scorch",
+      "generator": "scripts/hero/build-tula-wheels.py",
+      "sha256": "032078fe1aba2ed07b2d9d39335bc50a7dccdbbe2db071c364b17203ff25dd48",
+      "bytes": 2646
     }
   },
   "sfx": {
@@ -130,16 +168,15 @@
     },
     "nghiep-hoa-tu-la-ultimate": {
       "file": "nghiep-hoa-tu-la/ultimate.wav",
-      "source": "ulti.mp4",
-      "trim": [
-        2.48,
-        1.55
-      ],
-      "sha256": "4a9a912023f2a847030e5a71a3b5f9c931d34b6ed750937368824cd4ed9d8724",
-      "durationMs": 1550,
+      "source": "earshot generated composition (projects/sfx-tools/scripts/ab_mix_earshot.py -> samples/ab-earshot.wav, 16/12/2026) + synthesized Bao Vu Le Hoa-style clack cluster (4 bursts 2.5-4 kHz), 17/12/2026 (samples/hybrid-bylh-v1.wav)",
+      "composition": "earshot whoosh/deep x2 + fire/camp (-4 dB) + boom/heavy slam (starts 2.42, peak 2.71) + synthesized petal clack cluster (4 bursts 2.59-2.91, 2.5-4 kHz); end fade 2.88-3.00; -17.3 LUFS integrated, true peak -4.2 dBTP",
+      "alignment": "slam peak 2.708 s in the wav; ultimate cue starts at release 2480 - lead 2300 = 180 ms, so the peak lands at 2888 ms vs hits[0] = 2880 ms (+8 ms, within a frame); clack bursts 2.59-2.91 s",
+      "sha256": "74cffb4cc8d5feaab452bb02011fe7582e40a88aa66c7f771d0a5c438c3504aa",
+      "bytes": 529244,
+      "durationMs": 3000,
       "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+      "channels": 2,
+      "provenance": "earshot-generated composition (blind A/B winner, owner \"1 nghe ok\", 16/12/2026) + synthesized Bao Vu Le Hoa-style clack cluster (4 bursts 2.5-4 kHz), 17/12/2026; owner A/B: \"Hay hon, giu cum clack\"; licence MIT, no credit required"
     },
     "nghiep-hoa-tu-la-ultimate-vfx": {
       "file": "nghiep-hoa-tu-la/ultimate-vfx.wav",

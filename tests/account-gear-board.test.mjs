@@ -237,3 +237,25 @@ test('assist wheel and 12-slot board are the Trợ trận equipment surface', ()
   assert.match(css, /\.hv-gear-master-bar/);
   new Function(ui);
 });
+
+test('một món không thể vừa gắn Bảng trang bị vừa mặc cho tướng', async () => {
+  const { prepareEquipmentChange } = await import('../src/domain/hero/loadout.mjs');
+  const player = {
+    heroes: { a: { owned: true } },
+    inventory: [
+      { uid: 1, slot: 'weapon', rar: 'ssr', lvl: 0 },
+      { uid: 2, slot: 'weapon', rar: 's', lvl: 0 }
+    ],
+    equip: { a: { weapon: 1 } },
+    gear: { ...emptyAccountGear(), XII: 2 }
+  };
+  const blocked = prepareAccountGearChange(player, { slotId: 'XII', uid: 1, action: 'equip' });
+  assert.equal(blocked.ok, false);
+  assert.equal(blocked.code, 'EQUIPMENT_ON_HERO');
+  assert.deepEqual(candidatesForGearSlot(player, 'XII', { rarOrder }).map(item => item.uid), []);
+  const quick = prepareQuickEquip(player, { rarOrder });
+  assert.equal(quick.gear.XII, 2);
+  const onBoard = prepareEquipmentChange(player, { a: {} }, ['weapon', 'armor', 'charm', 'boots'], { uid: 2, heroId: 'a', action: 'equip' });
+  assert.equal(onBoard.ok, false);
+  assert.equal(onBoard.code, 'EQUIPMENT_ON_BOARD');
+});

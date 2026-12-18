@@ -224,7 +224,9 @@ async function runViewport(browser, out, name, width, height, dpr) {
     run.httpErrors = page.events.filter(event => event.method==='Network.responseReceived' && event.params.response.status>=400)
       .map(event=>({url:event.params.response.url,status:event.params.response.status}));
     run.assetHttpErrors = run.httpErrors.filter(item=>/characters|battle-runtime/.test(item.url));
-    run.networkFailures = page.events.filter(event=>event.method==='Network.loadingFailed').map(event=>event.params);
+    // A media request the page itself cancels (voice line superseded since the
+    // #516/#518 voice packs) is not a load failure; real failures still count.
+    run.networkFailures = page.events.filter(event=>event.method==='Network.loadingFailed'&&!(event.params.canceled===true&&event.params.type==='Media')).map(event=>event.params);
     run.ok =
       Object.values(run.heroes).every(item=>item.ok) &&
       run.exceptions.length===0 &&

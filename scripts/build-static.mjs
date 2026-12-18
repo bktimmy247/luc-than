@@ -125,6 +125,9 @@ installFoldedFragment(root, { fragment: 'hero-detail-tabs-body.html', id: 'hero-
   const starFragment = readFileSync(join(root, 'src/ui/folded/star-success-fx-body.html'), 'utf8');
   writeFileSync(starIndexPath, starIndexHtml.slice(0, starEnd) + starFragment + starIndexHtml.slice(starEnd));
 }
+// Owner 17/12/2026 ("Làm cả 5"): level-up light pillar on the hero detail screen. Presentation only,
+// reads the level before/after the existing level-up command (same pattern as star-success-fx).
+installFoldedFragment(root, { fragment: 'upgrade-pillar-fx-body.html', id: 'hv-upgrade-pillar-fx-js', at: 'body' });
 // S6-fold: runtime-mobile-render-sfx-v1.mjs folded. Battle body edits (playActionSound/
 // playReleaseSound reroutes, Luc Anh ultimate SFX guard, 7 tone replacements, iOS native atlas
 // budget, authored idleBob/rotate motion, stable reference camera, opaque backbuffer,
@@ -911,3 +914,12 @@ installFoldedFragment(root, { fragment: 'giang-ho-theme-v1-head.html', id: 'hv-g
 // wrapper runs after the hero-motion wrapper and its scoped styles sit above older skins.
 installFoldedFragment(root, { file: 'battle.html', fragment: 'result-v7-head.html', id: 'hv-result-v7-css', at: 'head' });
 installFoldedFragment(root, { file: 'battle.html', fragment: 'result-v7-body.html', id: 'hv-result-v7-js', at: 'body' });
+
+// Thien Thu book tutorial (owner 2026-12-17, ban thu): sach mo dau game cho nguoi choi moi,
+// canvas 2D, lop phu rieng (#hvBookTut). Chi doc trang thai man choi, khong sua logic game.
+const { installBookTutorial } = await import('./build/book-tutorial.mjs');
+installBookTutorial(root);
+
+// UI review fixes (owner 2026-12-17: "Làm cả 5"): readability, Nhiem vu, Chinh chien frame,
+// cream panels. Paint on top of the Giang Ho Do theme; installed last so it wins.
+installFoldedFragment(root, { fragment: 'ui-review-fixes-v1-head.html', id: 'hv-ui-review-fixes', at: 'body' });

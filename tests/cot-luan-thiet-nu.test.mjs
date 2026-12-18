@@ -2,6 +2,7 @@
 // Add the hero's own mechanics tests below when AUTHORED_HIT.cot_luan_thiet_nu gains special rules.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 import {SPLUS_EXTRA_BY_ID, resolveSplusExtraId} from '../src/domain/hero/splus-extras.mjs';
 const H=(key,team=1,slot=0,extra={})=>({id:`${team}:${key}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e6,maxHp:1e6,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,statuses:[],...extra});
@@ -20,11 +21,26 @@ test("Cốt Luân Thiết Nữ basic: 1 hit(s), one target",()=>{
   assert.equal(hits(e,'1:cot_luan_thiet_nu','2:b','basic').length,0);
 });
 
-test("Cốt Luân Thiết Nữ ultimate: 1 hit(s), one target",()=>{
+// Owner 16/12/2026: the ultimate became the multi-wave wheel volley (hero.json battle.actions.ultimate.volley), so it
+// hits every enemy 5 times, 30/25/25/40/80% elemental = 200% per enemy.
+test("Cốt Luân Thiết Nữ ultimate: 5 hits on every enemy, 30/25/25/40/80% of a 100% hit",()=>{
   const e=make([H('cot_luan_thiet_nu',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:cot_luan_thiet_nu','ultimate','2:a');
-  assert.equal(hits(e,'1:cot_luan_thiet_nu','2:a','ultimate').length,1);
-  assert.equal(hits(e,'1:cot_luan_thiet_nu','2:b','ultimate').length,0);
+  for(const t of ['2:a','2:b'])assert.equal(hits(e,'1:cot_luan_thiet_nu',t,'ultimate').length,5,t);
+  const one=make([H('cot_luan_thiet_nu',1,0),H('a',2,0)]);one.act('1:cot_luan_thiet_nu','basic','2:a');
+  const base=hits(one,'1:cot_luan_thiet_nu','2:a','basic')[0].amount/1.1;
+  const got=hits(e,'1:cot_luan_thiet_nu','2:b','ultimate').map(x=>x.amount/base);
+  [0.3,0.25,0.25,0.4,0.8].forEach((m,i)=>assert.ok(Math.abs(got[i]-m)<0.02,'hit '+i+': '+got[i]));
+});
+
+test("Cốt Luân Thiết Nữ ultimate: shield ban and armor down land on every enemy, the folded bundle matches",()=>{
+  const e=createSplusCombat({units:[H('cot_luan_thiet_nu',1,0),H('ally',1,1),H('a',2,0),H('b',2,1)],rng:()=>0});e.start();
+  e.act('1:cot_luan_thiet_nu','ultimate','2:a');
+  for(const t of ['2:a','2:b']){assert.ok(e.hasStatus(t,'shieldBan'),'shieldBan on '+t);assert.ok(e.hasStatus(t,'armorDown'),'armorDown on '+t);}
+  assert.ok(!e.hasStatus('1:ally','shieldBan'),'allies are spared');
+  const folded=readFileSync(new URL('../src/ui/folded/splus-runtime-v1-head.html',import.meta.url),'utf8');
+  assert.ok(folded.includes('cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:5,area:true}}'));
+  assert.ok(folded.includes('const mul=[0.3,0.25,0.25,0.4,0.8][index]||0;'));
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----

@@ -21,7 +21,7 @@ function guardSummonCommand(action, validate, reject) {
 
 
 (() => {
-  const validate = () => validateSummonBanner(GACHA.rates, poolOf);
+  const validate = () => validateSummonBanner(GACHA.rates, poolOf, ['ssr']);
   const message = 'Chiêu Mộ tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi. Ngọc, bảo hiểm và lượt miễn phí được giữ nguyên.';
   window.__HV_SUMMON_BANNER_READY = () => { const ok = validate().ok; if (!ok) toast(message); return ok; };
   doSummon = guardSummonCommand(doSummon, validate, () => toast(message));
