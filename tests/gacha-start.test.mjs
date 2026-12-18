@@ -48,7 +48,7 @@ test('save recovery drops the gacha-start flags so a broken old save regains its
   assert.match(contract, /gachaStart20261218/);
 });
 
-test('Chiêu Mộ opens after the 1-1 win, other areas keep their chapter gate', () => {
+test('Chiêu Mộ opens after the 1-1 win (at once for gacha-start accounts), other areas keep their chapter gate', () => {
   const code = slice('const JOURNEY_UNLOCK={', 'function featLockedText') + slice('function featLockedText', '\n');
   const run = P => { const b = { P }; vm.runInNewContext(code + ';this.s=featLocked("summon");this.f=featLocked("forge");this.t=featLockedText("summon");', b); return b; };
   const fresh = run({ clearedChapters: [], campaignStages: [0] });
@@ -59,4 +59,8 @@ test('Chiêu Mộ opens after the 1-1 win, other areas keep their chapter gate',
   assert.equal(won.s, false);
   assert.equal(won.f, true);
   assert.equal(run({ clearedChapters: [0], campaignStages: [8] }).s, false);
+  // a gacha-start account (Bé An alone) gets Chiêu Mộ from the first minute: she can't clear 1-1 solo
+  const starter = run({ clearedChapters: [], campaignStages: [0], flags: { gachaStart20261218: true } });
+  assert.equal(starter.s, false);
+  assert.equal(starter.f, true);
 });

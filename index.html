@@ -4377,14 +4377,15 @@ function hubBadge(){ const canSign=P.daily.signInClaimedDay!==today();
   const canQuest=P.daily.quests.some(q=>{const d=(window.HonVietDailyQuests?.daily(P,q.id)||DATA.daily.quests.find(x=>x.id===q.id));return !q.claimed&&q.progress>=d.goal;});
   return canSign||canQuest||idlePending().hrs>=1; }
 const JOURNEY_UNLOCK={
-  summon:{ch:1,stage:1,label:'Chiêu Mộ',after:'thắng ải 1-1'}, forge:{ch:1,label:'Rèn Binh'}, tower:{ch:1,label:'Thông Thiên Tháp'}, shop:{ch:0,label:'Chợ Đêm'}, bag:{ch:1,label:'Túi Đồ'}, festival:{ch:1,label:'Lễ Hội'},
+  summon:{ch:1,stage:1,starter:true,label:'Chiêu Mộ',after:'thắng ải 1-1'}, forge:{ch:1,label:'Rèn Binh'}, tower:{ch:1,label:'Thông Thiên Tháp'}, shop:{ch:0,label:'Chợ Đêm'}, bag:{ch:1,label:'Túi Đồ'}, festival:{ch:1,label:'Lễ Hội'},
   expedition:{ch:2,label:'Hành Tẩu'}, jobs:{ch:2,label:'Giao Việc'}, hunt:{ch:3,label:'Săn Boss'}, arena:{ch:3,label:'Đấu Trường'},
   guild:{ch:4,label:'Bang Hội'}, clan:{ch:4,label:'Gia Tộc'}, friends:{ch:4,label:'Bạn Bè'}, chat:{ch:4,label:'Chat'}, net:{ch:4,label:'Online'}
 };
 const JOURNEY_TIPS={campaign:'Mục tiêu chính: vượt chương để mở dần thành phố.',team:'1–2–3 là hàng trước; 4–5–6 là hàng sau. Slot 1 còn là Chủ tướng.',heroes:'Đừng nâng đều tất cả. Chọn 6–10 tướng lõi trước.',summon:'Pity và Hồi Ức giúp giảm phụ thuộc may rủi. Tướng trùng vẫn có giá trị.',forge:'Trang bị là hướng build, không phải lý do bỏ đội hình/counter.',tower:'Tháp kiểm tra chiều sâu roster. Bị kẹt thì đổi đội/build trước khi chỉ nâng lực chiến.',expedition:'Hành Tẩu: chọn Phúc Duyên hợp với đội đang có, không theo bảng mạnh–yếu cố định.',hunt:'Boss ưu tiên tối ưu DPS và sống đủ lâu qua cơ chế phase.',arena:'Đấu trường Mùa có draft/ban. Đội phòng thủ được lưu snapshot riêng.',guild:'Bang có công nghệ, boss, Gia Tộc và chiến dịch chung; đóng góp cá nhân có trần ngày.',friends:'Bạn bè dùng để kết giao và tặng thể lực mỗi ngày; không trùng với Gia Tộc/Bang Hội.',daily:'Nhật Ký gom việc ngắn. Không cần làm mọi mode mỗi ngày.',journey:'Đây là bản đồ học game: luôn chỉ ra mục tiêu kế tiếp.'};
 function clearedCount(){ return (P.clearedChapters||[]).length; }
 // stage: mở sớm khi đã qua đủ số ải của chương 1 (Chiêu Mộ mở sau ải 1-1, owner 18/12/2026).
-function featLocked(name){ const r=JOURNEY_UNLOCK[name]; if(!r||clearedCount()>=r.ch) return false; if(r.stage&&Math.floor(Number(P?.campaignStages?.[0])||0)>=r.stage) return false; return true; }
+// starter: tài khoản khởi đầu kiểu gacha (chỉ có bé An) mở Chiêu Mộ ngay, vì bé An một mình chưa thắng nổi ải 1-1.
+function featLocked(name){ const r=JOURNEY_UNLOCK[name]; if(!r||clearedCount()>=r.ch) return false; if(r.starter&&P?.flags?.gachaStart20261218) return false; if(r.stage&&Math.floor(Number(P?.campaignStages?.[0])||0)>=r.stage) return false; return true; }
 function featLockedText(name){ const r=JOURNEY_UNLOCK[name]; return `🔒 ${r?.label||'Khu này'} mở sau khi ${r?.after||('vượt '+(r?.ch||1)+' chương')}.`; }
 function journeyPhase(){ const c=clearedCount(); if(c<1)return 0; if(c<2)return 1; if(c<3)return 2; if(c<4)return 3; return 4; }
 function journeyPhaseInfo(ph=journeyPhase()){

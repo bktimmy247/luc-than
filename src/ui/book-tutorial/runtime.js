@@ -22,16 +22,27 @@
   function lsGet() { try { return JSON.parse(localStorage.getItem(LS_KEY) || 'null'); } catch (_) { return null; } }
   function lsSet(v) { try { localStorage.setItem(LS_KEY, JSON.stringify(v)); } catch (_) {} }
   function saveObj() { try { return (typeof P === 'object' && P) ? P : null; } catch (_) { return null; } }
+  // Tiến độ lưu theo key của trang. Bản cũ chỉ lưu số thứ tự theo 5 trang city, map, challenge, speed, final;
+  // hai trang Lời Tựa thêm vào đầu (18/12/2026) làm lệch số, nên số cũ được đổi qua key trước khi dùng.
+  const LEGACY_KEYS = ['city', 'map', 'challenge', 'speed', 'final'];
+  function stepOf(o) {
+    if (!o) return 0;
+    const byKey = o.key ? STEPS.findIndex(s => s.key === o.key) : -1;
+    if (byKey >= 0) return byKey;
+    const k = LEGACY_KEYS[o.step | 0];
+    const i = k ? STEPS.findIndex(s => s.key === k) : -1;
+    return i >= 0 ? i : 0;
+  }
   function readProgress() {
     const p = saveObj(), a = (p && p.uiSeen && p.uiSeen.bookTutorial) || null, b = lsGet();
     const done = !!((a && a.done) || (b && b.done));
-    const step = Math.max(a ? a.step | 0 : 0, b ? b.step | 0 : 0);
+    const step = Math.max(stepOf(a), stepOf(b));
     return { step: Math.min(step, STEPS.length - 1), done };
   }
   function writeProgress(v) {
-    lsSet(v);
+    lsSet({ step: v.step, key: STEPS[v.step] && STEPS[v.step].key, done: !!v.done });
     const p = saveObj();
-    if (p) { try { p.uiSeen = p.uiSeen || {}; p.uiSeen.bookTutorial = { step: v.step, done: !!v.done }; if (typeof persist === 'function') persist(); } catch (_) {} }
+    if (p) { try { p.uiSeen = p.uiSeen || {}; p.uiSeen.bookTutorial = { step: v.step, key: STEPS[v.step] && STEPS[v.step].key, done: !!v.done }; if (typeof persist === 'function') persist(); } catch (_) {} }
   }
   function isVeteran() {
     const p = saveObj(); if (!p) return false;
@@ -286,7 +297,7 @@
   // Có thể mở sách cho bước i ở màn hiện tại không?
   function canOpen(i) {
     const k = STEPS[i].key;
-    if (k === 'city') return onHub();
+    if (k === 'city') return onHub() && !summonOpen();
     if (k === 'map') return mapOpen();
     if (k === 'challenge') return sceneOpen();
     if (k === 'speed') { const s = battleState(); return !!s && s.mode === 'battle'; }
@@ -364,7 +375,10 @@
   // Gợi ý đường quay lại: nếu nút của bước hiện tại không có trên màn, chỉ nút của bước trước.
   function hintTarget() {
     for (let i = prog.step; i >= 0; i--) {
-      const s = STEPS[i]; if (s.go) break; if (!s.target) continue;
+      const s = STEPS[i];
+      // không lùi qua hai trang Lời Tựa: đã gọi xong thì đừng chỉ ngược về Chiêu Mộ
+      if (i < prog.step && s.starterPull && !STEPS[prog.step].starterPull) break;
+      if (!s.target) continue;
       const t = locate(s.target, s.inBattle);
       if (t) return { rect: t, label: i === prog.step ? s.hint : 'Quay lại: ' + s.hint };
     }
@@ -381,9 +395,9 @@
     if (stepDoneNow(prog.step)) { advance(); battleDoneAt = 0; }
     const cur = STEPS[prog.step];
     if (shownStep !== prog.step) {
-      if (cur.final && afterPull) {
-        // vừa gọi ×10: để người chơi xem hết màn lật thẻ, về Thành Chính rồi mới đóng ấn
-        if (onHub()) {
+      if (afterPull && cur.key === 'city') {
+        // vừa gọi ×10: để người chơi xem hết màn lật thẻ, về Thành Chính rồi mới mở Trang Một
+        if (onHub() && !summonOpen()) {
           if (!battleDoneAt) battleDoneAt = now;
           if (now - battleDoneAt > 600) { shownStep = prog.step; openStep(prog.step, false); return; }
         } else battleDoneAt = 0;
@@ -397,7 +411,7 @@
     }
     if (phase === 'idle') setPhase('hint');
     let h = cur.final ? null : hintTarget();
-    if (cur.final && afterPull && summonOpen()) { const b = locate('#hvSummonRoot .hva-close'); if (b) h = { rect: b, label: 'Về Thành Chính' }; }
+    if (afterPull && cur.key === 'city' && summonOpen()) { const b = locate('#hvSummonRoot .hva-close'); if (b) h = { rect: b, label: 'Về Thành Chính' }; }
     hintRect = h ? h.rect : null; hintLabel = h ? h.label : '';
   }
 

@@ -1,11 +1,39 @@
 // Thiên Thư — nội dung 7 trang hướng dẫn đầu game (bản thử).
-// Owner 18/12/2026: khởi đầu kiểu gacha. Sau trận đầu, hai trang dẫn tới Chiêu Mộ và lượt ×10 quà tân thủ;
-// hai trang này chỉ hiện với tài khoản có quà (starterPull), save cũ đi thẳng tới trang kết.
+// Owner 18/12/2026: khởi đầu kiểu gacha với bé An. Bé An một mình chưa thắng nổi ải 1-1, nên hai trang Lời Tựa
+// dẫn tới Chiêu Mộ và lượt ×10 quà tân thủ trước trận đầu; hai trang này chỉ hiện với tài khoản có quà
+// (starterPull), save cũ bắt đầu thẳng từ Trang Một.
 // Mỗi trang dạy một việc; sách gập lại, người chơi làm thật, xong việc thì mở trang kế.
 (function (g) {
   'use strict';
   if (g.HonVietBookSteps) return;
   const STEPS = [
+    {
+      key: 'summon',
+      left: { key: 'summon-l', kicker: 'Thiên Thư · Lời Tựa', title: 'Gọi Bạn Đồng Hành', plate: { img: 'hall', crop: [0.08, 0.42, 0.84, 0.46] }, pageNo: 'i' },
+      right: {
+        key: 'summon-r', pageNo: 'ii',
+        lines: ['Người Giữ Ấn, một mình khó đóng nổi sáu ấn.', 'Trước khi lên đường, Thiên Thư tặng ngươi một lượt gọi mười linh hồn.'],
+        task: 'Chạm Mở Chiêu Mộ để tới Vòng Chiêu Mộ.'
+      },
+      cta: 'Mở Chiêu Mộ',
+      go: 'summon',
+      hint: 'Chạm Chiêu Mộ',
+      target: '#hubScreen [data-art-go="summon"]',
+      starterPull: true
+    },
+    {
+      key: 'pull',
+      left: { key: 'pull-l', kicker: 'Thiên Thư · Lời Tựa', title: 'Mười Linh Hồn', plate: { img: 'hall', crop: [0.1, 0.04, 0.8, 0.4] }, pageNo: 'iii' },
+      right: {
+        key: 'pull-r', pageNo: 'iv',
+        lines: ['Lư hương đã thắp. Lượt gọi này không tốn ngọc.', 'Mười lần gọi, chắc chắn có một tướng S trở lên.'],
+        task: 'Chạm x10 Miễn phí để gọi.'
+      },
+      cta: 'Thắp hương',
+      hint: 'Chạm x10 miễn phí',
+      target: '#hvSummonRoot .hva-x10',
+      starterPull: true
+    },
     {
       key: 'city',
       left: { key: 'city-l', kicker: 'Thiên Thư · Trang Một', title: 'Ấn Đã Nứt', plate: { img: 'city', crop: [0.05, 0.18, 0.9, 0.5] }, pageNo: 1 },
@@ -56,35 +84,10 @@
       inBattle: true
     },
     {
-      key: 'summon',
-      left: { key: 'summon-l', kicker: 'Thiên Thư · Trang Chín', title: 'Gọi Bạn Đồng Hành', plate: { img: 'hall', crop: [0.08, 0.42, 0.84, 0.46] }, pageNo: 9 },
-      right: {
-        key: 'summon-r', pageNo: 10,
-        lines: ['Một mình khó đóng nổi sáu ấn.', 'Vòng Chiêu Mộ đã mở. Thiên Thư tặng ngươi một lượt gọi mười linh hồn.'],
-        task: 'Chạm Mở Chiêu Mộ để tới Vòng Chiêu Mộ.'
-      },
-      cta: 'Mở Chiêu Mộ',
-      go: 'summon',
-      starterPull: true
-    },
-    {
-      key: 'pull',
-      left: { key: 'pull-l', kicker: 'Thiên Thư · Trang Mười Một', title: 'Mười Linh Hồn', plate: { img: 'hall', crop: [0.1, 0.04, 0.8, 0.4] }, pageNo: 11 },
-      right: {
-        key: 'pull-r', pageNo: 12,
-        lines: ['Lư hương đã thắp. Lượt gọi này không tốn ngọc.', 'Mười lần gọi, chắc chắn có một tướng S trở lên.'],
-        task: 'Chạm x10 Miễn phí để gọi.'
-      },
-      cta: 'Thắp hương',
-      hint: 'Chạm x10 miễn phí',
-      target: '#hvSummonRoot .hva-x10',
-      starterPull: true
-    },
-    {
       key: 'final',
-      left: { key: 'final-l', kicker: 'Thiên Thư · Trang Mười Ba', title: 'Ấn Đầu Đã Khắc', plate: { img: 'city', crop: [0.1, 0.05, 0.8, 0.45] }, pageNo: 13 },
+      left: { key: 'final-l', kicker: 'Thiên Thư · Trang Chín', title: 'Ấn Đầu Đã Khắc', plate: { img: 'city', crop: [0.1, 0.05, 0.8, 0.45] }, pageNo: 9 },
       right: {
-        key: 'final-r', pageNo: 14,
+        key: 'final-r', pageNo: 10,
         lines: ['Trận đầu đã xong.', 'Từ đây, Thiên Thư giao giang hồ lại cho ngươi. Năm ấn còn lại đang chờ.'],
         task: null
       },

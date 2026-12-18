@@ -30,6 +30,7 @@
       if (next.summonCount != null) player.summonCount = next.summonCount;
       if (next.freePullDay != null) player.freePullDay = next.freePullDay;
       if (next.flags) player.flags = next.flags;
+      if (Array.isArray(next.squad)) player.squad = next.squad;
       return { ok: true };
     };
     if (!run) {

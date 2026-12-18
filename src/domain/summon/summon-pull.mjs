@@ -161,6 +161,7 @@ export function prepareSummonPull(player, opts = {}) {
   return {
     ok: true,
     pulls,
+    ...(starter ? { squad: starterSquadAfterPull(player?.squad, pulls) } : {}),
     gems: gems - cost,
     gemsSpent: cost,
     pity,
@@ -172,6 +173,26 @@ export function prepareSummonPull(player, opts = {}) {
     ...(starter ? { flags: { ...(player?.flags || {}), starterTenPull: 'used' } } : {}),
     clearedChapters: Array.isArray(player?.clearedChapters) ? player.clearedChapters.slice() : []
   };
+}
+
+// Quà tân thủ (owner 18/12/2026): bé An đi một mình chưa thắng nổi ải 1-1, nên tướng mới gọi được
+// tự vào các ô trống của đội (tối đa 6), tướng hiếm trước. Đội đang có giữ nguyên.
+const TIER_RANK = Object.freeze({ ssr: 0, ss: 1, s: 2 });
+export function starterSquadAfterPull(squad, pulls) {
+  const out = (Array.isArray(squad) ? squad : []).filter(x => x && x.id).map(x => ({ ...x }));
+  const seen = new Set(out.map(x => x.id));
+  const fresh = (Array.isArray(pulls) ? pulls : [])
+    .map((r, i) => ({ ...r, i }))
+    .filter(r => r && r.id && !r.dup)
+    .sort((a, b) => ((TIER_RANK[a.t] ?? 9) - (TIER_RANK[b.t] ?? 9)) || a.i - b.i);
+  for (const r of fresh) {
+    if (out.length >= 6) break;
+    if (seen.has(r.id)) continue;
+    seen.add(r.id);
+    const front = out.filter(x => x.row !== 'back').length;
+    out.push({ id: r.id, row: front < 3 ? 'front' : 'back' });
+  }
+  return out;
 }
 
 export function prepareSparkSelect(player, heroId, opts = {}) {

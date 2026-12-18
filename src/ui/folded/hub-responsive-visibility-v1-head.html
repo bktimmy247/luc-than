@@ -87,10 +87,13 @@
   color:transparent!important;
   font-size:0!important;
   background-color:transparent!important;
-  background-image:url('assets/ui/menu-v3233/icons/lossless-v1/profile-ong-pho-imagen.webp')!important;
   background-position:center!important;
   background-size:cover!important;
   background-repeat:no-repeat!important
+}
+/* The leader's own portrait (inline style from heroThumbInline / profile avatar) wins; the Ông Phở art is only the fallback when no portrait was set. */
+#hubScreen .art-avatar:not([style*="background-image"]){
+  background-image:url('assets/ui/menu-v3233/icons/lossless-v1/profile-ong-pho-imagen.webp')!important
 }
 #hubScreen .art-res .res-icon,
 #hubScreen .art-res i.res-icon{
