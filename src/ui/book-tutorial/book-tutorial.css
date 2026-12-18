@@ -11,6 +11,7 @@
 #hvBookTut .hbt-cta{min-width:200px;height:56px;padding:0 34px 4px;border:0;background:url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat;color:#fff3d2;font:700 18px/1 'HV UI',system-ui,sans-serif;letter-spacing:.04em;text-shadow:0 2px 0 #5a1206,0 0 10px rgba(255,170,80,.35);filter:drop-shadow(0 6px 10px rgba(0,0,0,.45));cursor:pointer;transition:transform .12s ease,filter .12s ease;-webkit-tap-highlight-color:transparent}
 #hvBookTut .hbt-cta:active{transform:translateY(2px) scale(.97);filter:drop-shadow(0 3px 5px rgba(0,0,0,.45)) brightness(1.08)}
 #hvBookTut .hbt-cta:focus-visible,#hvBookTut .hbt-skip:focus-visible{outline:2px solid #f3cd6a;outline-offset:3px}
-#hvBookTut .hbt-skip{border:0;background:none;padding:6px 12px;color:rgba(246,230,189,.72);font:600 13px/1 'HV UI',system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#hvBookTut .hbt-skip{min-height:40px;border:1px solid rgba(243,205,106,.55);border-radius:999px;background:rgba(20,10,4,.72);padding:8px 18px;color:#f6e6bd;font:700 14px/1 'HV UI',system-ui,sans-serif;letter-spacing:.02em;text-shadow:0 1px 0 rgba(0,0,0,.8);box-shadow:0 4px 12px rgba(0,0,0,.45);cursor:pointer;-webkit-tap-highlight-color:transparent}
+#hvBookTut .hbt-skip:active{transform:translateY(1px);background:rgba(40,20,8,.85)}
 #hvBookTut .hbt-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){#hvBookTut .hbt-bar{transition:opacity .15s linear;transform:none}}

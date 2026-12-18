@@ -56,7 +56,7 @@ không phải thông số chủ dự án đã chốt.
 - **Passive — Phá Trận**: nhát thương KẾ TIẾP của nữ tướng khi địch đủ 3 tầng **tiêu thụ**
   dấu: bỏ qua giáp (35% ĐỀ XUẤT) + thêm sát thương lên khiên (50% lượng khiên vừa hấp thụ,
   ĐỀ XUẤT). **Nhát vừa tạo tầng 3 không tự tiêu thụ** (thứ tự: kiểm dấu → resolve → cộng dấu).
-- **Ultimate — Kinh Hoồng Phá Trận** (60 nộ ĐỀ XUẤT): lần lượt áp sát **tất cả** địch còn
+- **Ultimate — Kinh Hồng Phá Trận** (60 nộ ĐỀ XUẤT): lần lượt áp sát **tất cả** địch còn
   sống **cả hai hàng** (thứ tự bySlot, hàng trước trước — ĐỀ XUẤT), mỗi địch 1 cụm 3 nhát;
   kết thúc bằng **Hồi Mã Thương** chọn lại NGAY trước cú đâm: ưu tiên **tỷ lệ khiên/maxHp cao
   nhất**, hết khiên thì **giáp cao nhất**, tie-break ổn định bySlot. Không có cơ chế kết liễu
@@ -123,7 +123,7 @@ trong `build-static.mjs`; không sửa dist thủ công. Trang test `/hong-thuon
     basic → tích nộ → ultimate tự ra (65 nộ); video 56 frames; **0 exceptions, 0 asset errors**.
   - 1280×800: basic 17/17 + 29 VFX; ult prep 9 + cluster 15 cells + finisher 22 + 379 VFX;
     natural ultimateSeen; video 21 frames; 0 exceptions, 0 asset errors.
-  - Video bàn giao: `evidence/hong-thuong/ultimate-390.mp4` (banner Kinh Hoồng Phá Trận,
+  - Video bàn giao: `evidence/hong-thuong/ultimate-390.mp4` (banner Kinh Hồng Phá Trận,
     VFX 22 nổ tại 2 nạn nhân hàng sau địch), `ultimate-1280.mp4`. Ảnh: detail/afk/basic/
     basic-battle/ultimate/battle cả 2 viewport.
   - Fixture minh bạch: forced actions dùng `qaForceAuthoredAction` (hook QA sẵn có tự ép

@@ -15,6 +15,7 @@
     const old = body; // DOM cu cua renderLacquer
     const locked = !!$(old, '[data-summon-lock]');
     const freeBtn = $(old, '[data-summon-pull="free"]');
+    const starterBtn = $(old, '[data-summon-pull="starter"]');
     const freeTxt = txt(old, '[data-summon-free]');
     const wait = ($(old, '[data-summon-free] b')?.textContent || '').trim();
     const gems = num(txt(old, '[data-summon-gems]')) || '0';
@@ -37,8 +38,8 @@
         ${locked ? '<div class="hva-lock">Chiêu Mộ tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi.</div>' : ''}
         <button class="hva-hit hva-btn hva-x1 ${freeBtn ? 'free' : ''}" type="button" data-hva-pull="${freeBtn ? 'free' : '1'}" ${locked ? 'disabled' : ''}>
           ${freeBtn ? 'MIỄN PHÍ x1<small>Lượt miễn phí hôm nay</small>' : `TRIỆU HỒI x1<small>💎 ${esc(cost(1))}</small>`}</button>
-        <button class="hva-hit hva-btn hva-x10" type="button" data-hva-pull="10" ${locked ? 'disabled' : ''}>x10<small>💎 ${esc(cost(10))}</small></button>
-        <div class="hva-strip">${esc(freeTxt || 'Trượt SSR thì nhận 5 mảnh SSR')}</div>
+        <button class="hva-hit hva-btn hva-x10 ${starterBtn ? 'free' : ''}" type="button" data-hva-pull="${starterBtn ? 'starter' : '10'}" ${locked ? 'disabled' : ''}>${starterBtn ? 'x10<small>Miễn phí</small>' : `x10<small>💎 ${esc(cost(10))}</small>`}</button>
+        <div class="hva-strip">${esc(starterBtn ? 'Quà tân thủ: một lượt x10 không tốn ngọc' : (freeTxt || 'Trượt SSR thì nhận 5 mảnh SSR'))}</div>
         <div class="hva-rates">Tỉ lệ: ${esc(rates)}</div>
         <div class="hva-paper">
           <div class="hva-meter"><span>Còn <b>${esc(pity)}</b> lượt nữa chắc chắn SSR</span><i><u style="width:${esc(pct)}"></u></i></div>

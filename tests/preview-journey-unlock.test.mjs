@@ -9,7 +9,7 @@ const read = rel => readFileSync(join(root, rel), 'utf8');
 
 test('L26-T1: journey unlock table stays frozen', () => {
   const html = read('index.html');
-  assert.match(html, /summon:\{ch:1,label:'Chiêu Mộ'\}/);
+  assert.match(html, /summon:\{ch:1,stage:1,starter:true,label:'Chiêu Mộ',after:'thắng ải 1-1'\}/);
   assert.match(html, /forge:\{ch:1,label:'Rèn Binh'\}/);
   assert.match(html, /tower:\{ch:1,label:'Thông Thiên Tháp'\}/);
   assert.match(html, /expedition:\{ch:2,label:'Hành Tẩu'\}/);

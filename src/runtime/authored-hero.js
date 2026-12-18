@@ -1200,15 +1200,21 @@ function authoredBurnSilhouette(ctx,t,time,seed){
 // blitted through the CURRENT camera transform. Layer split = demo v3: tongue occlusion + smoke NORMAL,
 // ground/tongues/embers ADDITIVE. Constants/RNG/colour ramp are the demo's (see parity/PARITY-TABLE.md).
 function authoredFireCanvas(W,H){const c=document.createElement('canvas');c.width=W;c.height=H;return c;}
-function authoredPutRGB(cv,rgb,W,H){const c=cv.getContext('2d'),id=c.createImageData(W,H);for(let q=0;q<W*H;q++){const o=q*4;id.data[o]=Math.min(255,Math.max(0,Math.round(rgb[q*3]*255)));id.data[o+1]=Math.min(255,Math.max(0,Math.round(rgb[q*3+1]*255)));id.data[o+2]=Math.min(255,Math.max(0,Math.round(rgb[q*3+2]*255)));id.data[o+3]=255;}c.putImageData(id,0,0);}
-function authoredPutA(cv,a,W,H,r,g,b,mul){const c=cv.getContext('2d'),id=c.createImageData(W,H);for(let q=0;q<W*H;q++){const o=q*4;id.data[o]=r;id.data[o+1]=g;id.data[o+2]=b;let al=a[q]*mul;al=al<0?0:al>1?1:al;id.data[o+3]=Math.round(al*255);}c.putImageData(id,0,0);}
+// 18/12 perf: one ImageData per buffer canvas, reused every frame (every pixel is rewritten), and the pixel array is
+// read once instead of through id.data on every write. `mul` (optional) scales the layer as the old Float32Array copy
+// did (Math.fround = the same float32 rounding), so the output bytes are identical.
+function authoredImageData(cv,c,W,H){let id=cv.__hvId;if(!id||id.width!==W||id.height!==H){id=c.createImageData(W,H);cv.__hvId=id;}return id;}
+function authoredPutRGB(cv,rgb,W,H,mul){const c=cv.getContext('2d'),id=authoredImageData(cv,c,W,H),D=id.data,n=W*H,sc=mul!==undefined;
+ for(let q=0;q<n;q++){const o=q*4,i=q*3;const r=sc?Math.fround(rgb[i]*mul):rgb[i],g=sc?Math.fround(rgb[i+1]*mul):rgb[i+1],b=sc?Math.fround(rgb[i+2]*mul):rgb[i+2];
+  D[o]=Math.min(255,Math.max(0,Math.round(r*255)));D[o+1]=Math.min(255,Math.max(0,Math.round(g*255)));D[o+2]=Math.min(255,Math.max(0,Math.round(b*255)));D[o+3]=255;}
+ c.putImageData(id,0,0);}
+function authoredPutA(cv,a,W,H,r,g,b,mul){const c=cv.getContext('2d'),id=authoredImageData(cv,c,W,H),D=id.data,n=W*H;for(let q=0;q<n;q++){const o=q*4;D[o]=r;D[o+1]=g;D[o+2]=b;let al=a[q]*mul;al=al<0?0:al>1?1:al;D[o+3]=Math.round(al*255);}c.putImageData(id,0,0);}
 // later-turn flicker: tongues only, additive (demo hot tongues at low strength)
 function authoredDrawTongues(ctx,S,f,amt,alpha,t,subset){
  const W=S.bw,H=S.bhh,k=S.k,anchors=(subset||S.anchors).map(A=>[A.x,A.y,A.ph,A.hot]);
  const T=authoredTongues(W,H,anchors,S.keepA,S.bhSil,f,amt,k);
  if(!S.tgCv)S.tgCv=authoredFireCanvas(W,H);
- const rgb=new Float32Array(W*H*3);for(let i=0;i<rgb.length;i++)rgb[i]=T.tg[i]*alpha;
- authoredPutRGB(S.tgCv,rgb,W,H);
+ authoredPutRGB(S.tgCv,T.tg,W,H,alpha);
  ctx.save();ctx.globalCompositeOperation='lighter';ctx.drawImage(S.tgCv,t.x+S.ox0,t.y+S.oy0,W,H);ctx.restore();
 }
 function authoredDrawDemoBurn(ctx,S,d,seed,t){
@@ -1217,25 +1223,28 @@ function authoredDrawDemoBurn(ctx,S,d,seed,t){
  const f=d+[145,156,152][seed%3],tt=f/30;            // demo absolute-frame phase per enemy
  const fx=S.footOx-S.ox0,fy=S.footOy-S.oy0;          // foot in buffer-local px
  const N1=authoredNoise2(1,40,24,W,H),N2=authoredNoise2(2,90,50,W,H);
- const fire=new Float32Array(W*H*3);
- if(sc>0){const r=authoredRadial(W,H,fx,fy-8*k,170*k,38*k,[.5,.17,.03],1.4);for(let i=0;i<fire.length;i++)fire[i]+=r[i]*sc*.8;}
+ // 18/12 perf: per-burn buffers are kept on S and reused (zeroed) instead of allocated every frame; the scorch
+ // radial only depends on this silhouette (W,H,foot,k), so it is computed once per burn. Same numbers, same order.
+ const N3=W*H*3;if(!S.fireBuf||S.fireBuf.length!==N3){S.fireBuf=new Float32Array(N3);S.flBuf=new Float32Array(N3);S.fbBuf=new Float32Array(N3);S.layBuf=new Float32Array(N3);S.smokeBuf=new Float32Array(W*H);S.radialBuf=null;}
+ const fire=S.fireBuf;fire.fill(0);
+ if(sc>0){const r=S.radialBuf||(S.radialBuf=authoredRadial(W,H,fx,fy-8*k,170*k,38*k,[.5,.17,.03],1.4));for(let i=0;i<fire.length;i++)fire[i]+=r[i]*sc*.8;}
  let th=null,tg5=null;
  if(amt>0){
-  const fl=authoredGroundFire(W,H,fx,fy-2*k,165*k,tt+seed*1.7,amt*1.7);
-  const fb=authoredGroundFire(W,H,fx+6*k*Math.sin(tt*9+seed),fy-95*k,95*k,tt*1.3+seed,amt*1.25);
+  const fl=authoredGroundFire(W,H,fx,fy-2*k,165*k,tt+seed*1.7,amt*1.7,S.flBuf);
+  const fb=authoredGroundFire(W,H,fx+6*k*Math.sin(tt*9+seed),fy-95*k,95*k,tt*1.3+seed,amt*1.25,S.fbBuf);
   const anchors=S.anchors.map(A=>[A.x,A.y,A.ph,A.hot]);
   const T=authoredTongues(W,H,anchors,S.keepA,S.bhSil,f,amt,k);th=T.th;S.lastTg=T.tg;S.lastTh=T.th;S.lastF=f;S.lastAmt=amt;
   for(let q=0;q<W*H;q++){const o=q*3;fire[o]+=fl[o]+fb[o]*.15+T.tg[o]*.35;fire[o+1]+=fl[o+1]+fb[o+1]*.15+T.tg[o+1]*.35;fire[o+2]+=fl[o+2]+fb[o+2]*.15+T.tg[o+2]*.35;}
   if(!S.tg5Cv)S.tg5Cv=authoredFireCanvas(W,H);
-  const t5=new Float32Array(W*H*3);for(let i=0;i<t5.length;i++)t5[i]=T.tg[i]*.5;authoredPutRGB(S.tg5Cv,t5,W,H);tg5=S.tg5Cv;
+  authoredPutRGB(S.tg5Cv,T.tg,W,H,.5);tg5=S.tg5Cv;
  }
  const ea=Math.max(amt,sc*.6)*.8;
- if(ea>0){const lay=new Float32Array(W*H*3);authoredEmbersGold(W,H,lay,tt*.8+seed*.37,[fx-120*k,fy-330*k,fx+120*k,fy],ea,[1,.78,.3],70,2.2,k);for(let i=0;i<fire.length;i++)fire[i]+=lay[i];}
+ if(ea>0){const lay=S.layBuf;lay.fill(0);authoredEmbersGold(W,H,lay,tt*.8+seed*.37,[fx-120*k,fy-330*k,fx+120*k,fy],ea,[1,.78,.3],70,2.2,k);for(let i=0;i<fire.length;i++)fire[i]+=lay[i];}
  if(!S.fireCv){S.fireCv=authoredFireCanvas(W,H);S.occCv=authoredFireCanvas(W,H);S.smokeCv=authoredFireCanvas(W,H);S.baseCv=authoredFireCanvas(W,H);}
- {let pk=0,kn=0;for(let i=0;i<fire.length;i++)if(fire[i]>pk)pk=fire[i];for(let q=0;q<W*H;q++)kn+=S.keepA[q];const M=ctx.getTransform();
+ {let pk=0,kn=0;for(let i=0;i<fire.length;i++)if(fire[i]>pk)pk=fire[i];if(S.keepSum===undefined){for(let q=0;q<W*H;q++)kn+=S.keepA[q];S.keepSum=kn;}kn=S.keepSum;const M=ctx.getTransform();
   S.dbg={d:+d.toFixed(1),f:+f.toFixed(1),amt:+amt.toFixed(3),k:+k.toFixed(3),W,H,bhSil:S.bhSil,peakFire:+pk.toFixed(3),keepMean:+(kn/(W*H)).toFixed(4),ctxA:+M.a.toFixed(3),cw:ctx.canvas.width,gA:ctx.globalAlpha,gco:ctx.globalCompositeOperation,filter:ctx.filter||'',shadowBlur:ctx.shadowBlur,grade:+authoredSweepGradeAmt(d).toFixed(3),anch:S.anchors.map(A=>[Math.round(A.x),Math.round(A.y),A.hot])};}
  if(th)authoredPutA(S.occCv,th,W,H,0,0,0,.3);else S.occCv.getContext('2d').clearRect(0,0,W,H);
- if(sa>0&&d>=2){const al=authoredSmokeCol(W,H,fx+(10+.5*d)*k,fy-60*k,360*k,60*k,tt+seed,sa*.8,N1,N2);authoredPutA(S.smokeCv,al,W,H,43,28,20,1);}else S.smokeCv.getContext('2d').clearRect(0,0,W,H);
+ if(sa>0&&d>=2){const al=authoredSmokeCol(W,H,fx+(10+.5*d)*k,fy-60*k,360*k,60*k,tt+seed,sa*.8,N1,N2,S.smokeBuf);authoredPutA(S.smokeCv,al,W,H,43,28,20,1);}else S.smokeCv.getContext('2d').clearRect(0,0,W,H);
  const bx=t.x+S.ox0,by=t.y+S.oy0;
  ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(S.occCv,bx,by,W,H);ctx.drawImage(S.smokeCv,bx,by,W,H);ctx.restore();
  if(amt<=0&&sc<=0)return;
@@ -1245,11 +1254,11 @@ function authoredDrawDemoBurn(ctx,S,d,seed,t){
  const M=ctx.getTransform(),dx=M.a*bx+M.e,dy=M.d*by+M.f,dw=M.a*W,dh=M.d*H;
  const bc=S.baseCv.getContext('2d',{willReadFrequently:true});
  bc.setTransform(1,0,0,1,0,0);bc.drawImage(ctx.canvas,dx,dy,dw,dh,0,0,W,H);
- const bd=bc.getImageData(0,0,W,H).data,fc=S.fireCv.getContext('2d'),id=fc.createImageData(W,H);
+ const bd=bc.getImageData(0,0,W,H).data,fc=S.fireCv.getContext('2d'),id=authoredImageData(S.fireCv,fc,W,H),D=id.data;
  const KN=.74,TOP=.97,SPAN=TOP-KN;
  for(let q=0;q<W*H;q++){const o=q*3,p=q*4;
-  for(let c=0;c<3;c++){const b=bd[p+c]/255;let v=b+fire[o+c]*(1-.35*b);if(v>KN)v=KN+(1-Math.exp(-(v-KN)/SPAN))*SPAN;id.data[p+c]=Math.round(Math.min(1,Math.max(0,v))*255);}
-  id.data[p+3]=255;}
+  for(let c=0;c<3;c++){const b=bd[p+c]/255;let v=b+fire[o+c]*(1-.35*b);if(v>KN)v=KN+(1-Math.exp(-(v-KN)/SPAN))*SPAN;D[p+c]=Math.round(Math.min(1,Math.max(0,v))*255);}
+  D[p+3]=255;}
  fc.putImageData(id,0,0);
  ctx.save();ctx.globalCompositeOperation='source-over';ctx.drawImage(S.fireCv,bx,by,W,H);ctx.restore();
 }function drawAuthoredSweepBurns(ctx,time){
