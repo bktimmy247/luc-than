@@ -189,24 +189,23 @@
       "sha256": "707af63d9fcd54f0305eaf115321d13ad918350e18306762a9df2125be609acb",
       "bytes": 37838
     },
-    "vfx-bd-words": {
-      "file": "vfx-bd-words-ff5fb248.webp",
-      "frames": 4,
-      "cols": 2,
+    "vfx-bd-splash": {
+      "file": "vfx-bd-splash-f0b72e62.webp",
+      "frames": 8,
+      "cols": 4,
       "rows": 2,
-      "cellW": 448,
-      "cellH": 280,
-      "atlasWidth": 896,
-      "atlasHeight": 560,
+      "cellW": 256,
+      "cellH": 256,
+      "atlasWidth": 1024,
+      "atlasHeight": 512,
       "frameMs": 1000,
       "blend": "source-over",
-      "pivot": 224,
-      "foot": 140,
-      "role": "ultimate backdrop ink-void: large brush words that fall on the foes, one per hit",
+      "pivot": 128,
+      "foot": 128,
+      "role": "ultimate backdrop ink-void: ink flung off the brush tip onto the foes, one volley per hit",
       "generator": "scripts/hero/build-ult-backdrops.py (own renderer, numpy + PIL, fixed seeds)",
-      "sha256": "ff5fb248f22669db7ec87b1e69877507e8253fa64dd5daa8dda4d8a613669774",
-      "bytes": 87936,
-      "font": "Comforter Brush (assets/fonts/comforter-brush-*.woff2), SIL Open Font License 1.1"
+      "sha256": "f0b72e6200b27ac4ee507fccd634bfe39998d3f05843e1a894c852a80176c096",
+      "bytes": 55426
     }
   },
   "sfx": {

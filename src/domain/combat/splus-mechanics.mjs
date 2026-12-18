@@ -1099,7 +1099,7 @@ export function createSplusMechanics(options={}) {
     },
     khaos(actor,target,cast,index){
       // Owner 18/12/2026 ("thêm chữ gì đó to to xong rơi liên tục vài lần xuống team địch", "nhớ là damage nảy tương
-      // ứng"): the ultimate lands as four falling words (hero.json hits), the old two beats split in halves. Hits
+      // ứng", later "vết mực ... vẩy lên đội hình địch"): four ink volleys (hero.json hits), the old two beats split. Hits
       // [0,half) share the opening 150%, hits [half,n) share the closing 150% + 25% per ink stack; ink once at the end
       // of the opening beat, detonation and armour break once on the last hit. Total per foe unchanged.
       const ult=cast.kind==='ultimate',count=ult?Math.max(1,cast.hits):1,half=Math.max(1,Math.floor(count/2));

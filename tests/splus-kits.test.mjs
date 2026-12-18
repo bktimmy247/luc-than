@@ -154,7 +154,7 @@ test('Khaos ultimate: deferred hits resolve once each; final wave detonates mark
   assert.equal(e.resolveAuthoredImpact('1:0',cast.castId,'2:3',0).ok,true);
   assert.equal(e.resolveAuthoredImpact('1:0',cast.castId,'2:3',0).ok,false);
   assert.ok(e.unit('2:3').hp<hp);
-  // Owner 18/12/2026 ("chữ ... rơi liên tục vài lần", "damage nảy tương ứng"): four falling words, four hits.
+  // Owner 18/12/2026 ("damage nảy tương ứng", then "vết mực ... vẩy lên đội hình địch ... gây damage"): four ink volleys, four hits.
   for(const id of cast.targetIds)for(const hit of [0,1,2,3])e.resolveAuthoredImpact('1:0',cast.castId,id,hit);
   assert.equal(e.resolveAuthoredImpact('1:0',cast.castId,'2:0',4).ok,false);
   assert.ok(e.events.some(x=>x.type==='inkDetonate'&&x.targetId==='2:0'));

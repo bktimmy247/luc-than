@@ -419,47 +419,42 @@ def brush_stroke(seed,w=1024,h=192):
     rgb=np.ones(a.shape+(3,),np.float32)*P.col('#04020a')+rim[...,None]*P.col('#6a36e0')*.75
     return P.to_rgba8(rgb,a).resize((w,h),Image.LANCZOS)
 
-# the four words of the ulti's name, written large in the game's own brush font (assets/fonts/comforter-brush-*, SIL OFL
-# 1.1, the face the cut-in banner uses), thickened like a loaded brush, dry streaks through the ink and a violet wet glow.
-# Owner 18/12/2026: "thêm chữ gì đó to to xong rơi liên tục vài lần xuống team địch" - one word lands on each hit.
-WORDS=('Vạn','Tượng','Thủy','Mặc')
-_VI=set(list(range(0x102,0x104))+list(range(0x110,0x112))+list(range(0x128,0x12a))+list(range(0x168,0x16a))
-        +list(range(0x1a0,0x1a2))+list(range(0x1af,0x1b1))+list(range(0x1ea0,0x1efa)))
-def ink_word(word,seed,cw=448,chh=280):
-    # owner 18/12/2026: "chữ phải là khối nét rõ ràng ko mờ ảo ... mực đen": a solid black slab of ink with a thick
-    # extruded side and one hard lavender rim so it reads on the dark void; no glow, no dry-brush holes.
-    import os
-    from PIL import ImageFont, ImageFilter
-    fd=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','..','assets','fonts')
-    Z=3;size=340*Z;fl=ImageFont.truetype(os.path.join(fd,'comforter-brush-latin.woff2'),size)
-    fv=ImageFont.truetype(os.path.join(fd,'comforter-brush-vietnamese.woff2'),size)
-    m=Image.new('L',(1500*Z,600*Z),0);d=ImageDraw.Draw(m);x=60*Z
-    for c in word:
-        f=fv if ord(c) in _VI else fl
-        d.text((x,40*Z),c,font=f,fill=255);x+=f.getlength(c)*1.08
-    m=m.filter(ImageFilter.MaxFilter(37)).filter(ImageFilter.GaussianBlur(3))
-    m=m.point(lambda v:255 if v>110 else 0).filter(ImageFilter.GaussianBlur(1.2))
-    m=m.crop(m.getbbox())
-    W2,H2=cw*Z,chh*Z;E=int(.06*H2);rim=int(.016*H2);pad=rim*2+2
-    k=min((W2-2*pad-E*.7)/m.width,(H2-2*pad-E)/m.height)
-    m=m.resize((max(1,int(m.width*k)),max(1,int(m.height*k))),Image.LANCZOS)
-    M=Image.new('L',(W2,H2),0);ox=int((W2-m.width-E*.7)/2);oy=int((H2-m.height-E)/2);M.paste(m,(ox,oy))
-    face=np.asarray(M,np.float32)/255
-    ext=face.copy()  # the slab's side, pushed down-right
-    for t in range(1,E+1):
-        sh=np.zeros_like(face);dx=int(round(t*.7));sh[t:,dx:]=face[:H2-t,:W2-dx];ext=np.maximum(ext,sh)
-    body=np.maximum(face,ext)
-    out=np.asarray(Image.fromarray((body*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(2*rim+1)),np.float32)/255
-    bev=np.zeros_like(face);bev[2*Z:,2*Z:]=face[:-2*Z,:-2*Z]  # inner top-left edge of the face catches the light
-    hi=np.clip(face-bev,0,1)
-    yy=np.linspace(0,1,H2)[:,None]*np.ones((1,W2))
-    side=P.col('#1c0c38')*(1-yy[...,None])+P.col('#0a0418')*yy[...,None]
-    top=P.col('#0d0618')*(1-yy[...,None])*.5+P.col('#020104')*(.5+.5*yy[...,None])
-    rgb=P.col('#b49cf2')*np.ones_like(side)
-    rgb=rgb*(1-ext[...,None])+side*ext[...,None]
-    rgb=rgb*(1-face[...,None])+top*face[...,None]
-    rgb=rgb*(1-hi[...,None]*.85)+P.col('#6a4aa8')*hi[...,None]*.85
-    return P.to_rgba8(rgb,np.clip(out,0,1)).resize((cw,chh),Image.LANCZOS)
+# Khaos: the owner first asked for falling words, then on 18/12/2026 swapped them for ink flung off the brush.
+def ink_fling(seed,size=256,kind='splat'):
+    """owner 18/12/2026: "các vết mực thuỷ mặc vẩy lên đội hình địch ... giống các giọt mực bay ra từ đầu bút lông":
+    ink flung off the brush tip. kind 'splat': where a flung gob hits, a dense black blot stretched along its flight
+    (+x) with a tapering tail behind, streaks and satellite drops thrown ahead, and a thin diluted wash rim the way
+    ink-wash bleeds into paper. kind 'drop': the gob in flight, a teardrop with its head at +x. Hard edges, no glow."""
+    Z=size*2;xx,yy=P.grid(Z,Z);c=Z/2;u=(xx-c)/(Z*.5);v=(yy-c)/(Z*.5);rng=np.random.default_rng(seed)
+    if kind=='drop':
+        hd=((u-.42)/.3)**2+(v/.22)**2<1
+        tl=(u<.42)*(u>-.95)*(np.abs(v)<.2*P.ss(-.95,.42,u)**1.6)
+        m=np.maximum(hd*1.0,tl*1.0);wash=np.zeros_like(m)
+    else:
+        sx=1.3+rng.uniform(0,.25);uu=(u-.06)/sx;th=np.arctan2(v,uu);r=np.hypot(uu,v)
+        lobe=.4+.07*np.cos(th*5+seed)+.05*np.cos(th*9+seed*1.7)+.03*np.cos(th*17+seed*.3)
+        m=(r<lobe)*1.0
+        L=rng.uniform(.7,.95);tl=(u<.0)*(u>-L)*(np.abs(v-.04*np.sin(u*6+seed))<.22*P.ss(-L,0,u)**1.1)  # tail it was flung along
+        m=np.maximum(m,tl*1.0)
+        for k in range(7):  # streaks thrown ahead
+            ang=rng.uniform(-.75,.75);ln=rng.uniform(.62,.97);w=rng.uniform(.025,.05)
+            al=u*np.cos(ang)+v*np.sin(ang);pe=np.abs(-u*np.sin(ang)+v*np.cos(ang))
+            m=np.maximum(m,((pe<w*(1-al/ln))*(al>.2)*(al<ln))*1.0)
+        for k in range(12):  # satellite drops, stretched along their own flight
+            ang=rng.uniform(-1.1,1.1);R=rng.uniform(.55,.96);s=rng.uniform(.018,.06)
+            px,py=R*np.cos(ang),R*np.sin(ang);al=(u-px)*np.cos(ang)+(v-py)*np.sin(ang);pe=-(u-px)*np.sin(ang)+(v-py)*np.cos(ang)
+            m=np.maximum(m,((al/(s*1.8))**2+(pe/s)**2<1)*1.0)
+        edge=P.fbm(seed+5,Z,Z,18,3)
+        grow=P.blur(m,18)
+        wash=np.clip((grow>.1+.2*edge)*1.0-m,0,1)
+    m=P.blur(m,.9);wash=P.blur(wash,.9)
+    a=np.clip(np.maximum(m,wash*.62),0,1)
+    sheen=np.exp(-(((u-.12)/.12)**2+((v+.16)/.05)**2))*.35*m
+    rgb=np.ones(m.shape+(3,),np.float32)*P.col('#030106')
+    w=(m/np.maximum(a,1e-4))[...,None]
+    rgb=rgb*w+P.col('#1e1828')*(1-w)
+    rgb=rgb+sheen[...,None]*P.col('#5a3a9a')
+    return P.to_rgba8(rgb,a).resize((size,size),Image.LANCZOS)
 def ink_void():
     xx,yy=P.grid(W,H);X=xx/S;Y=yy/S
     pal=[(0,'#020106'),(.45,'#0c0718'),(.72,'#22143e'),(.9,'#45307a'),(1,'#7a62b8')]
@@ -472,5 +467,5 @@ def ink_void():
         glow_sprite(96,'#a070ff',core=40,halo=6,hal_a=.3).convert('RGBA'),glow_sprite(96,'#d080ff',core=60,halo=10,hal_a=.25).convert('RGBA'),
         ink_drop(5,kind='splat'),ink_drop(6,kind='splat')]
     return dict(cloud=stack(cl),light=P.to_rgb8(light).resize((W//2,H//2),Image.LANCZOS),ground=stack([g0,g1.convert('RGBA')]),
-                strokes=sheet([brush_stroke(7),brush_stroke(11)],1,1024,192),words=sheet([ink_word(w,181+i) for i,w in enumerate(WORDS)],2,448,280),sprites=sheet(sp,4,96,96),
+                strokes=sheet([brush_stroke(7),brush_stroke(11)],1,1024,192),splash=sheet([ink_fling(191+i) for i in range(6)]+[ink_fling(201,kind='drop'),ink_fling(202,kind='drop')],4,256,256),sprites=sheet(sp,4,96,96),
                 grade=(.34,.27,.47),ground_cells=('source-over','lighter'))
