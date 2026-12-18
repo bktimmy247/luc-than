@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 // Ulti flourishes from the 17/12/2026 reference video (owner: "Làm cả 5"): sweep, wash, slashes, linger. The whiteout
 // is gone (owner 17/12/2026: "e ko được dùng chớp trắng nữa rất khó chịu") and the slashes are thin and sharp.
@@ -19,7 +19,21 @@ const HEROES={
 const BLOCKS=['sweep','wash','slashes','linger'];
 const hero=slug=>JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`,'utf8'));
 const pack=slug=>JSON.parse(readFileSync(hero(slug).vfxMeta,'utf8'));
-const mainHero=slug=>{try{return JSON.parse(execFileSync('git',['show',`origin/main:assets/characters/${slug}/hero.json`],{encoding:'utf8',stdio:['ignore','pipe','ignore']}));}catch{return null;}};
+// Approved pre-Ref17 ultimate data at 0829939a2f11468c565bb427fd8bd0ca00822178.
+// Canonical fingerprints avoid a moving origin/main and work in shallow checkouts.
+// Scope this guard to ultimates so unrelated edits to a hero need no fixture update.
+const PRE_REF17_ULTIMATE={
+ 'bich-diep-thuyen-phu': '41839db24bcf23d14b796ac3ee4cc3ee46a594a247321b333a392a2ecd9fa4bd',
+ 'thiet-phien-ke-nu': '940577e01b3abab4bf62d52d68759c24bbbd5b0c4d5d13a0ee19816f9527db09',
+ 'lang-chan': 'bfe023bafde6e3cee4f3745dff935162aaca76e37ad26b7e58838855fcb8a248',
+ 'nguyet-diep': '0a647137305b3ce82e57fff5bf12b75c22d5f066fe52f9d53004d93418cca3e9',
+ 'lang-tieu': '604821448ae22cf73eab08581b6367a7a3c7527c09e629fb38b70e95f5c2a7db',
+ 'qua-nhan-khong-mat': 'c2693c5568c08dee156e7363996762ca9f4c85fccd00f6566a6d31fd533dc8c2',
+ 'tinh-mac': '028f16d40fa3f154d4324f26c326aabf0161e86cc1e264871b2feed2012db62a'
+};
+const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'
+ ?Object.fromEntries(Object.keys(value).sort().map(key=>[key,canonical(value[key])])):value;
+const fingerprint=value=>createHash('sha256').update(JSON.stringify(canonical(value))).digest('hex');
 
 test('each hero declares exactly its flourishes, owner-sourced, with the hero\'s own clips and frames',()=>{
  for(const [slug,want] of Object.entries(HEROES)){
@@ -39,12 +53,11 @@ test('each hero declares exactly its flourishes, owner-sourced, with the hero\'s
  }
 });
 
-test('the change is additive: every key main had is still byte-identical',()=>{
+test('the Ref17 blocks preserve the prior ultimate outside those additions',()=>{
  for(const slug of Object.keys(HEROES)){
-  const was=mainHero(slug);if(!was)continue; // shallow clone without origin/main
-  const now=hero(slug);
-  const strip=h=>{const c=h.battle.actions.ultimate.cinematic;for(const k of BLOCKS)delete c[k];return h;};
-  assert.deepEqual(strip(structuredClone(now)),was,slug);
+  const ultimate=hero(slug).battle.actions.ultimate;
+  for(const key of BLOCKS)delete ultimate.cinematic[key];
+  assert.equal(fingerprint(ultimate),PRE_REF17_ULTIMATE[slug],slug);
  }
 });
 
