@@ -20,8 +20,8 @@ function mountMap(script, unlockedChapters) {
       querySelectorAll: () => [],
       querySelector(selector) { return controls[selector] || info[selector.split(' ').at(-1)]; },
       addEventListener(type, callback) {
-        if (type === 'click') onClick = callback;
-        else assert.equal(type, 'pointerdown');
+        assert.equal(type, 'click');
+        onClick = callback;
       }
     })
   };

@@ -21,23 +21,11 @@
 }
 #hvCampMap .hvcm-stage > *{position:absolute;box-sizing:border-box}
 #hvCampMap .hvcm-stage{isolation:isolate}
-#hvCampMap .hvcm-atmosphere,#hvCampMap .hvcm-route,#hvCampMap .hvcm-ripple-layer{inset:0;pointer-events:none}
+#hvCampMap .hvcm-atmosphere,#hvCampMap .hvcm-route{inset:0;pointer-events:none}
 #hvCampMap .hvcm-atmosphere{z-index:1}
 #hvCampMap .hvcm-route{z-index:2;width:100%;height:100%;fill:none;stroke:#8b4d36;stroke-width:2;stroke-linecap:round;stroke-dasharray:2 5;opacity:.82;display:none}
 #hvCampMap .hvcm-stage.has-clean-map .hvcm-route{display:block}
-#hvCampMap .hvcm-ripple-layer{z-index:3;overflow:hidden}
 #hvCampMap .hvcm-stage > :is(button,span,section){z-index:4}
-#hvCampMap .hvcm-ripple{position:absolute;width:1px;height:1px;pointer-events:none}
-#hvCampMap .hvcm-ripple::before,#hvCampMap .hvcm-ripple::after{
-  content:"";position:absolute;inset:-30px;border:1px solid #a4d3d9;border-radius:50%;
-  opacity:0;animation:hvcmWaterRing .6s cubic-bezier(.12,.42,.38,1) forwards;
-}
-#hvCampMap .hvcm-ripple::after{animation-delay:.08s;border-color:#8dbbc5}
-@keyframes hvcmWaterRing{
-  from{opacity:.62;transform:scale(.075,.035)}
-  to{opacity:0;transform:scale(1.6,.85)}
-}
-@media (prefers-reduced-motion:reduce){#hvCampMap .hvcm-ripple{display:none}}
 #hvCampMap button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #hvCampMap button:not(:disabled):active{transform:translateY(1px)}
 #hvCampMap .hvcm-back{left:2.6%;top:2.5%;width:13%;height:7.5%;border-radius:50%}

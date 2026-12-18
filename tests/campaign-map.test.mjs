@@ -36,19 +36,14 @@ const mapFolded = readFileSync(new URL('../src/ui/folded/campaign-map-v1-body.ht
 const mapCss = readFileSync(new URL('../src/ui/campaign-map.css', import.meta.url), 'utf8');
 const mapCssFolded = readFileSync(new URL('../src/ui/folded/campaign-map-v1-head.html', import.meta.url), 'utf8');
 
-function mapHarness({ reduced = false } = {}) {
-  const events = new Map(), timers = new Map(), actions = [], storyLines = [];
+function mapHarness() {
+  const events = new Map(), actions = [], storyLines = [];
   const find = tag => ({
-    style: {}, tag, attrs: {}, dataset: {},
+    tag, attrs: {}, dataset: {},
     setAttribute(name, value) { this.attrs[name] = value; },
     hasAttribute(name) { return Object.hasOwn(this.attrs, name); },
-    closest() { return this.tag === 'button' ? this : null; },
-    addEventListener() {},
-    remove() { this.removed = true; }
+    closest() { return this.tag === 'button' ? this : null; }
   });
-  const stage = find('div');
-  stage.getBoundingClientRect = () => ({ left: 20, top: 30, width: 390, height: 700 });
-  const layer = { parentElement: stage, nodes: [], append(el) { this.nodes.push(el); } };
   const node = (index, disabled = false) => Object.assign(find('button'), {
     disabled, dataset: { cmCh: String(index) }, attrs: { 'data-cm-ch': String(index) }
   });
@@ -64,7 +59,6 @@ function mapHarness({ reduced = false } = {}) {
   const map = Object.assign(find('section'), {
     addEventListener(name, fn) { events.set(name, fn); },
     querySelector(sel) {
-      if (sel === '.hvcm-ripple-layer') return layer;
       if (sel === '.hvcm-story-dialog') return story;
       if (sel === '[data-cm-go]') return controls.go;
       if (sel === '[data-cm-story]') return controls.story;
@@ -72,10 +66,9 @@ function mapHarness({ reduced = false } = {}) {
     },
     querySelectorAll() { return nodes; }
   });
-  let attached = false, serial = 0;
+  let attached = false;
   const P = { unlockedChapters: [0, 2], clearedChapters: [0], gold: 99, stamina: 14 };
   const window = {
-    matchMedia() { return { matches: reduced }; },
     HonVietCampaignScene: { selectChapter(index) { actions.push(['enter', index]); return true; } }
   };
   runInNewContext(mapRuntime, {
@@ -91,12 +84,10 @@ function mapHarness({ reduced = false } = {}) {
       getElementById() { return attached ? map : null; },
       createElement(tag) { return tag === 'section' ? map : find(tag); },
       body: { append() { attached = true; } }
-    },
-    setTimeout(fn) { timers.set(++serial, fn); return serial; },
-    clearTimeout(id) { timers.delete(id); }
+    }
   });
   function button(name) { return Object.assign(controls[name] || find('button'), { attrs: { ['data-cm-' + name]: '' } }); }
-  return { P, map, nodes, stage, layer, events, timers, actions, story, storyLines, window, button };
+  return { P, map, nodes, events, actions, story, storyLines, window, button };
 }
 
 test('Giang Hồ Đồ canonical JS and CSS match the shipped folded fragments', () => {
@@ -134,31 +125,12 @@ test('Giang Hồ Đồ selects a chapter without touching the save; Truyện rea
   assert.equal(JSON.stringify(h.P), before);
 });
 
-test('Giang Hồ Đồ primary pointer ripple is exact, decorative, bounded and cleared when leaving', () => {
+test('Giang Hồ Đồ leaves pointer feedback out of its own map runtime', () => {
   const h = mapHarness();
   h.window.HonVietCampMap.show();
-  const pointer = h.events.get('pointerdown');
-  const tap = { target: h.stage, button: 0, isPrimary: true, clientX: 117.5, clientY: 380 };
-  pointer({ ...tap, target: h.button('go') });
-  pointer({ ...tap, button: 2 });
-  assert.equal(h.layer.nodes.length, 0);
-  pointer({ ...tap, target: h.nodes[0] });
-  const ring = h.layer.nodes.at(-1);
-  assert.deepEqual(ring.style, { left: '25%', top: '50%' });
-  h.events.get('click')({ target: h.nodes[0] });
-  assert.equal(ring.removed, undefined);
-  pointer(tap); pointer(tap); pointer(tap);
-  assert.equal(h.timers.size, 3);
-  assert.equal(ring.removed, true);
-  const finish = h.timers.values().next().value;
-  finish();
-  assert.equal(h.timers.size, 2);
-  h.window.HonVietCampMap.close();
-  assert.equal(h.timers.size, 0);
-  assert.ok(h.layer.nodes.every(el => el.removed));
-
-  const reduced = mapHarness({ reduced: true });
-  reduced.window.HonVietCampMap.show();
-  reduced.events.get('pointerdown')({ ...tap, target: reduced.stage });
-  assert.equal(reduced.layer.nodes.length, 0);
+  assert.deepEqual([...h.events.keys()], ['click']);
+  assert.match(h.map.innerHTML, /hvcm-atmosphere/);
+  assert.match(h.map.innerHTML, /hvcm-route/);
+  assert.doesNotMatch(h.map.innerHTML, /hvcm-ripple/);
+  assert.doesNotMatch(mapCss, /hvcm-ripple|hvcmWaterRing/);
 });
