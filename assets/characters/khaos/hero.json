@@ -99,7 +99,9 @@
         "release": 2000,
         "hits": [
           2300,
-          2800
+          2800,
+          3000,
+          3200
         ],
         "vfxEnd": 3500,
         "recovery": 3958,
@@ -128,6 +130,24 @@
             "full": 2000,
             "to": 3500,
             "out": 400
+          },
+          "backdrop": {
+            "theme": "ink-void",
+            "from": 1400,
+            "full": 2000,
+            "to": 3500,
+            "out": 450,
+            "alpha": 0.9,
+            "ground": 1,
+            "art": [
+              "vfx-bd-cloud",
+              "vfx-bd-light",
+              "vfx-bd-ground",
+              "vfx-bd-sprites",
+              "vfx-bd-extra",
+              "vfx-bd-splash"
+            ],
+            "source": "owner 18/12/2026 (\"ulti khao chưa thực sự đẹp và hoành tráng\", sau \"e khao nằm mới là khao\"): additive, cảnh nền vẽ bằng bộ vẽ riêng như sáu nền ulti 14/12, không chớp trắng, không che địch; sân chìm vào hư không mực tím: giọt mực bay ngược lên trời, hố đen mực mở dưới chân địch và xoáy nhanh dần, bút lông viết hai nét chéo qua địch đúng hai nhịp, hố sụp rồi nổ ở nhịp cuối, mực văng ra đọng lại trên sân; sau \"a nghĩ có thêm chữ gì đó to to xong rơi liên tục vài lần xuống team địch\" và \"nhớ là damage nảy tương ứng\": bốn chữ bút lông Vạn, Tượng, Thủy, Mặc (tên ulti) rơi xuống đội địch, mỗi chữ đúng một nhịp sát thương (hits 2300/2800/3000/3200, tổng sát thương giữ nguyên), chữ Mặc to nhất kéo hố nổ Owner 18/12/2026, after the first words: \"chữ phải là khối nét rõ ràng ko mờ ảo kiểu đấy và mực đen cảm giác đập từ ngoài màn hình vào team địch\": solid black slab letters with a hard rim, flying in from beyond the screen and slamming down on each hit. Then owner 18/12/2026: \"ôi a ko thích chữ nữa mà thích là các vết mực thuỷ mặc vẩy lên đội hình địch cơ giống các giọt mực bay ra từ đầu bút lông vậy đó e gây damage\": the words are gone; on each of the four hits a volley of black ink is flicked off the brush tip, arcs onto every foe and bursts as a crisp splat, leaving a stain on the floor."
           },
           "zoom": {
             "from": 2770,
@@ -189,6 +209,50 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "wash": {
+            "color": "#5a2ad0",
+            "from": 1800,
+            "full": 2300,
+            "to": 3400,
+            "out": 450,
+            "ground": 0.22,
+            "tint": 0.12,
+            "edge": 0.3,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím đen hư không"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              4,
+              12
+            ],
+            "impact": 6,
+            "layer": "under",
+            "size": 1.1,
+            "lift": -0.55,
+            "squash": 0.4,
+            "entry": "pop",
+            "entryMs": 260,
+            "at": -300,
+            "until": 3550,
+            "fade": 400,
+            "alpha": 0.9,
+            "mirror": "alt",
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; xoáy mực tím nằm phẳng dưới chân từng địch, hòa sáng theo ảnh gốc (nền đen của ảnh không thành ô vuông), giữ qua cả hai nhịp"
+          },
+          "sweep": {
+            "clip": "vfx-basic",
+            "frames": [
+              0,
+              0
+            ],
+            "from": 1850,
+            "to": 2300,
+            "size": 1.4,
+            "lanes": 3,
+            "trail": 2,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; Khaos nằm vung bút lông: nét mực xanh của đòn đánh thường quét ngang từng hàng địch đúng lúc vung bút (owner 18/12: \"khao nằm mới là khao\")"
           }
         }
       }

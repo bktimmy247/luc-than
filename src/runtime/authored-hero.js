@@ -1444,7 +1444,12 @@ var AUTHORED_VFX_HOLD={
  'tieu-linh|vfx-ultimate':{16:15,17:18},
  'lang-nguyet|vfx-ultimate':{7:8},
  'thiet-hac-dao-nhan|vfx-ultimate':{15:14,16:17},
- 'xich-nhat-dao-dong|vfx-ultimate':{17:16,18:19}
+ 'xich-nhat-dao-dong|vfx-ultimate':{17:16,18:19},
+ // round 5 (owner 18/12/2026 "Gộp, làm cả 6"): white star/core frames of Mộ Bia, Trúc Nhân, Hoa Nghiệt, Chúc Long
+ 'mo-bia-kiem-khach|vfx-ultimate':{1:2,19:18,20:21},
+ 'truc-nhan-vo-cot|vfx-ultimate':{17:16,18:19},
+ 'hoa-nghiet-nu|vfx-ultimate':{20:19},
+ 'chuc-long-hoa-dong|vfx-ultimate':{12:11,13:14}
 };
 function authoredHoldFrame(def,key,frame){const t=def&&AUTHORED_VFX_HOLD[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
@@ -1511,11 +1516,11 @@ function drawAuthoredCinematic(ctx,time){
 // before any unit, so heroes and the ulti VFX stay on top. No ctx.filter, no shadowBlur, no per-pixel loops.
 // Reduced motion freezes drift and particles; skipping hides the layer like the cut-in.
 //  backdrop {theme, from, full, to, out, alpha, ground, art[], source}
-//   theme  rockfall | lantern-night | eyes | firesky | abyss | spring
+//   theme  rockfall | lantern-night | eyes | firesky | abyss | spring | ink-void (Khaos, owner 18/12/2026)
 //   ramp   from -> full fade in, hold to `to`, fade out over `out` (same as dim)
 //   alpha  smoke/canopy opacity (default .9); ground: floor layer opacity (default 1)
 //   art    VFX clip keys the scene needs (awaited before the cast and warmed at battle start)
-const AUTHORED_BACKDROP_ART=['vfx-bd-cloud','vfx-bd-light','vfx-bd-ground','vfx-bd-sprites','vfx-bd-extra'];
+const AUTHORED_BACKDROP_ART=['vfx-bd-cloud','vfx-bd-light','vfx-bd-ground','vfx-bd-sprites','vfx-bd-extra','vfx-bd-splash'];
 function authoredBackdropRand(i,s){const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v);}
 function authoredBackdropSm(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t);}
 function authoredBackdropImg(def,key){const c=def&&def.clips&&def.clips[key];if(!c)return null;const im=authoredPage(def,key,0);return authoredReady(im)?im:null;}
@@ -1636,6 +1641,60 @@ const AUTHORED_BACKDROPS={
   for(let i=0;i<40;i++){const R=n=>authoredBackdropRand(i+300,n),x=(R(1)*1600+t*.01*(R(2)-.5))%1600,y=(R(3)*870+t*.012*(.3+R(4)))%870;
    authoredBackdropSprite(k,'vfx-bd-sprites',1,x,y,10+R(5)*10,10+R(5)*10,0,lv*.45,'lighter');}
  },
+ 'ink-void'(k){ // Khaos: the field drains into an ink-wash void. Drops of ink climb into the sky, a black hole opens
+  // under the foes and turns faster and faster, the brush writes across them on each hit, the hole caves in and
+  // bursts on the last one, flinging ink that stays on the floor until the scene fades. Violet light, never white.
+  // Owner 18/12/2026 ("damage nảy tương ứng", then "các vết mực thuỷ mặc vẩy lên đội hình địch"): on each of the four
+  // hits a volley of ink is flicked off the brush onto every foe (vfx-bd-splash), each burst on its damage pop; the
+  // biggest volley lands with the hole's burst.
+  const {ctx,t,lv,age,from,full,hit,fx,fy}=k,hs=(k.hits||[]).filter(h=>h>=hit),last=hs.length>1?hs[hs.length-1]:hit+500;
+  const h2=last,hb=hs.length>1?hs[1]:last,SQ=.54,cx=Math.max(520,Math.min(fx,k.W-520)),cy=fy+40;
+  authoredBackdropGrade(k,[.34,.27,.47],lv);
+  const open=authoredBackdropSm((age-(full-300))/700),pulse=age>=hit?Math.exp(-(age-hit)/220):0;
+  const cave=age<h2?authoredBackdropSm((age-(h2-240))/240):0,burst=age>=h2?1-Math.exp(-(age-h2)/170):0;
+  const flare=age>=h2?Math.exp(-(age-h2)/380):0,settle=age>=h2?authoredBackdropSm((age-h2-350)/900):0;
+  const scale=open*(1+.08*pulse)*(1-.3*cave)*(age>=h2?.7+.5*burst:1),D=1200*scale;
+  if(D>4&&authoredBackdropImg(k.def,'vfx-bd-ground')){
+   const spin=t*.0005+authoredBackdropSm((age-hit)/500)*1.4+burst*.8;
+   ctx.save();ctx.translate(cx,cy);ctx.scale(1,SQ);ctx.rotate(-spin);
+   authoredBackdropCell(k,'vfx-bd-ground',0,-D/2,-D/2,D,D,lv*k.g*open*(1-.4*settle),'source-over');
+   authoredBackdropCell(k,'vfx-bd-ground',1,-D/2,-D/2,D,D,lv*open*Math.min(1,.5+.15*Math.sin(t*.006)+.35*pulse+.6*flare)*(1-.5*settle),'lighter');
+   ctx.restore();}
+  authoredBackdropLight(k,lv*(.35+.45*open+.2*pulse));
+  if(flare>.01)authoredBackdropLight(k,lv*.55*flare);
+  // ink flung out of the hole: a ring on the first hit, a bigger one on the burst; it lands and stays as stains
+  const splat=(i,T,n0,d0,d1,s0,s1)=>{if(age<T)return;const R=q=>authoredBackdropRand(i+n0,q),a=R(1)*Math.PI*2,dist=d0+R(2)*(d1-d0);
+   const f=authoredBackdropSm((age-T)/(150+R(3)*120)),x=Math.max(60,Math.min(k.W-60,cx+Math.cos(a)*dist*f)),y=cy+Math.sin(a)*dist*SQ*f-Math.sin(f*Math.PI)*(30+R(4)*50);
+   const s=s0+(s1-s0)*R(5),sz=s*(.4+.6*f)*(f<1?1:1+.06*Math.min(1,(age-T-300)/600));
+   authoredBackdropSprite(k,'vfx-bd-sprites',[3,6,7][i%3],x,y,sz,sz*(f<1?1:.55),R(6)*6,lv*Math.min(1,(age-T)/60),'source-over');};
+  for(let i=0;i<10;i++)splat(i,hit,500,150,380,44,76);
+  for(let i=0;i<18;i++)splat(i,h2,520,220,560,64,124);
+  // drops of ink climbing from the floor into the sky while the void gathers, gone after the burst
+  const rise=authoredBackdropSm((age-from)/600)*(1-authoredBackdropSm((age-h2)/350));
+  if(rise>.01)for(let i=0;i<26;i++){const R=q=>authoredBackdropRand(i+560,q),life=1300+R(1)*1000,p=((age+R(2)*life)%life)/life;
+   const x=(R(3)<.55?fx+(R(4)-.5)*760:80+R(4)*1440)+Math.sin(t*.003+i)*12,y=860-p*(620+R(5)*240),s=14+R(6)*22;
+   authoredBackdropSprite(k,'vfx-bd-sprites',i%3,x,y,s,s*(1.2+p*.8),Math.PI,lv*rise*Math.min(1,p*6)*Math.min(1,(1-p)*3),'source-over');}
+  // violet sparks sucked into the hole along its spiral, faster as the hits come
+  const suck=open*(1-burst);
+  if(suck>.01)for(let i=0;i<22;i++){const R=q=>authoredBackdropRand(i+600,q),life=900-300*authoredBackdropSm((age-hit)/400)+R(1)*300,p=((age+R(2)*life)%life)/life;
+   const r=(1-p)*(340+R(3)*300)*scale,a=R(4)*Math.PI*2+(1-p)*2.6+t*.0005,s=(14+R(5)*22)*(.5+.5*(1-p));
+   authoredBackdropSprite(k,'vfx-bd-sprites',4+(i&1),cx+Math.cos(a)*r,cy+Math.sin(a)*r*SQ,s*2,s*2,0,lv*suck*Math.min(1,p*4)*Math.min(1,(1-p)*5),'lighter');}
+  // after the burst, violet motes drift up out of the hole
+  if(age>=h2)for(let i=0;i<14;i++){const R=q=>authoredBackdropRand(i+640,q),p=Math.min(1,(age-h2-R(1)*300)/(900+R(2)*700));if(p<=0)continue;
+   const a=R(3)*Math.PI*2,r=60+R(4)*300,x=cx+Math.cos(a)*r+Math.sin(t*.003+i)*14,y=cy+Math.sin(a)*r*SQ-p*(160+R(5)*200),s=16+R(6)*20;
+   authoredBackdropSprite(k,'vfx-bd-sprites',4+(i&1),x,y,s*2,s*2,0,lv*Math.min(1,p*5)*(1-p),'lighter');}
+  // the brush writes across the foes: one stroke on the first hit, the crossing one just before the burst
+  const stroke=(cell,T,x,y,len,th,ang,mir)=>{const p=(age-T)/170;if(p<=0)return;
+   const out=1-authoredBackdropSm((age-h2-500)/700);if(out<=0)return;
+   ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(mir)ctx.scale(-1,1);
+   ctx.beginPath();ctx.rect(-len/2,-th,len*Math.min(1,p),th*2);ctx.clip();
+   authoredBackdropCell(k,'vfx-bd-extra',cell,-len/2,-th/2,len,th,lv*out,'source-over');ctx.restore();};
+  const sx=Math.max(560,Math.min(fx,k.W-560));
+  stroke(0,hit-140,sx-20,fy-110,1100,230,.45,false);
+  stroke(1,hb-150,sx+20,fy-100,1100,240,-.45,true);
+  authoredInkFling(k,false);
+  authoredBackdropSmoke(k,.95,.6,.8);
+ },
  spring(k){ // Thanh Đế Xuân Thần: a sunlit canopy blooms over the field; light through the leaves, petals fall
   const {ctx,t,lv,age,full}=k,bloom=authoredBackdropSm((age-full+500)/700);
   authoredBackdropGrade(k,[.9,.92,.74],lv);
@@ -1653,14 +1712,50 @@ const AUTHORED_BACKDROPS={
    authoredBackdropSprite(k,'vfx-bd-sprites',4,x,y,24,24,0,lv*bloom*(.4+.4*Math.sin(t*.005+i*2)),'lighter');}
  }
 };
-function drawAuthoredBackdrop(ctx,info,bd,age){
- const lv=authoredCinematicLevel(bd,age),theme=AUTHORED_BACKDROPS[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
+// Khaos's four falling brush words (owner 18/12/2026, "chữ ... rơi liên tục vài lần xuống team địch"), in two passes.
+// Over the units (over=true): each word drops from above the frame onto the foes and stamps down on its own hit, then
+// fades within ~400 ms so the foes are covered only for that instant. Under the units (over=false): the floor shadow
+// grows as it falls, and from the landing on the word stays behind the foes as a glowing ink stamp with a ring of ink;
+// earlier stamps dim as the next lands and all dissolve after the burst. Violet bloom, never white.
+function authoredInkFling(k,over){
+ // owner 18/12/2026: "ko thích chữ nữa mà thích là các vết mực thuỷ mặc vẩy lên đội hình địch ... giống các giọt
+ // mực bay ra từ đầu bút lông vậy đó e gây damage": on each hit a volley of ink gobs is flicked off Khaos's brush tip,
+ // arcs over the field and bursts on every foe right on the damage pop: the blot hits the body (over the units, it
+ // fades fast so the foes stay visible) and a stain stays on the floor under them until the scene fades.
+ const {ctx,lv,age,hit}=k;if(!authoredBackdropImg(k.def,'vfx-bd-splash'))return;
+ const hs=(k.hits||[]).filter(h=>h>=hit),h2=hs.length>1?hs[hs.length-1]:hit+500,SQ=.54;
+ const foes=k.foes&&k.foes.length?k.foes:[{x:k.fx,y:k.fy}],nf=foes.length,dir=k.fx>=k.ax?1:-1;
+ const tx=k.ax+dir*110,ty=k.ay-80,go=1-authoredBackdropSm((age-h2-250)/550);if(go<=0)return;
+ for(let i=0;i<4;i++){const T=i<hs.length?hs[i]:hit+i*300,last=i===3,n=last?nf*2:Math.max(nf,5);
+  for(let j=0;j<n;j++){const R=q=>authoredBackdropRand(900+i*40+j,q),f=foes[(j+i)%nf];
+   const fly=230+R(1)*70,arr=T-30+R(2)*45,t0=arr-fly;if(age<t0)continue;
+   const ex=f.x+(R(3)-.5)*(j<nf?70:150),ey=f.y-70+(R(4)-.5)*(j<nf?60:120),mx=(tx+ex)/2,my=Math.min(ty,ey)-(200+R(5)*180);
+   const ang0=Math.atan2(ey-my,ex-mx),land=age-arr;
+   if(land<0){if(!over)continue;  // the gob in flight
+    const p=Math.pow((age-t0)/fly,.85),q=1-p,x=q*q*tx+2*q*p*mx+p*p*ex,y=q*q*ty+2*q*p*my+p*p*ey;
+    const vx=2*q*(mx-tx)+2*p*(ex-mx),vy=2*q*(my-ty)+2*p*(ey-my),L=(70+R(6)*40)*(last?1.25:1)*(1+.6*p);
+    authoredBackdropSprite(k,'vfx-bd-splash',6+(j&1),x,y,L,L*.55,Math.atan2(vy,vx),lv*go*Math.min(1,(age-t0)/40),'source-over');
+    for(let d=1;d<=2;d++){const pp=Math.max(0,p-d*.07),qq=1-pp,s=14-d*4;
+     authoredBackdropSprite(k,'vfx-bd-splash',7,q*0+qq*qq*tx+2*qq*pp*mx+pp*pp*ex,qq*qq*ty+2*qq*pp*my+pp*pp*ey,s*2,s,Math.atan2(vy,vx),lv*go*.8,'source-over');}
+    continue;}
+   const S=(150+R(7)*80)*(last?1.3:1)*(j<nf?1:.7),pop=Math.min(1,land/70),ob=1+.18*Math.sin(pop*Math.PI)*(1-pop*.5);
+   const sc=(.45+.55*pop)*ob,cell=(i*3+j)%6;
+   if(over){const a=lv*go*(1-authoredBackdropSm((land-140)/260));
+    if(a>.003)authoredBackdropSprite(k,'vfx-bd-splash',cell,ex,ey,S*sc,S*sc*.8,ang0*.5,a,'source-over');continue;}
+   const st=authoredBackdropSm(land/180),gy=f.y+28+(R(8)-.5)*30,gx=ex+dir*(20+R(9)*40);  // the stain it leaves on the floor
+   authoredBackdropSprite(k,'vfx-bd-splash',cell,gx,gy,S*1.1*(.5+.5*st),S*1.1*SQ*.55*(.5+.5*st),(R(10)-.5)*.6,lv*go*.85*st,'source-over');
+  }}
+}
+// themes with a second pass over the units (drawn from drawAuthoredSpectacles)
+const AUTHORED_BACKDROP_OVER={'ink-void':k=>authoredInkFling(k,true)};
+function drawAuthoredBackdrop(ctx,info,bd,age,over){
+ const lv=authoredCinematicLevel(bd,age),theme=(over?AUTHORED_BACKDROP_OVER:AUTHORED_BACKDROPS)[bd&&bd.theme];if(lv<=0||!theme||!info.def)return;
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
  const W=WORLD.width,H=WORLD.height,reduced=typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
  const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
- const k={ctx,def:info.def,W,H,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
+ const k={ctx,def:info.def,W,H,foes:foes.map(u=>({x:u.x,y:u.y})),ax:info.actor?info.actor.x:W*.28,ay:info.actor?info.actor.y:H*.6,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
@@ -1733,8 +1828,10 @@ function drawAuthoredSpectacle(ctx,info,sp,age,under){
 function drawAuthoredSpectacles(ctx,time){
  if(typeof authoredActions==='undefined'||!authoredActions)return;
  for(const info of authoredActions){
-  const sp=info.spec?.cinematic?.spectacle;if(!sp||!info.start||info.battleId!==state.battleId)continue;
-  drawAuthoredSpectacle(ctx,info,sp,info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,false);
+  const cin=info.spec?.cinematic;if(!cin||!info.start||info.battleId!==state.battleId)continue;
+  const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed;
+  if(cin.backdrop&&AUTHORED_BACKDROP_OVER[cin.backdrop.theme])drawAuthoredBackdrop(ctx,info,cin.backdrop,age,true);
+  if(cin.spectacle)drawAuthoredSpectacle(ctx,info,cin.spectacle,age,false);
  }
 }
 // ---- full-screen ultimate overlay (opt-in: hero.json battle.actions.<kind>.cinematic.{cutin,storm,impact,slowmo,freeze}) ----
