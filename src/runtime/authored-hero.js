@@ -1435,7 +1435,12 @@ var AUTHORED_VFX_HOLD={
  'tieu-linh|vfx-ultimate':{16:15,17:18},
  'lang-nguyet|vfx-ultimate':{7:8},
  'thiet-hac-dao-nhan|vfx-ultimate':{15:14,16:17},
- 'xich-nhat-dao-dong|vfx-ultimate':{17:16,18:19}
+ 'xich-nhat-dao-dong|vfx-ultimate':{17:16,18:19},
+ // round 5 (owner 18/12/2026 "Gộp, làm cả 6"): white star/core frames of Mộ Bia, Trúc Nhân, Hoa Nghiệt, Chúc Long
+ 'mo-bia-kiem-khach|vfx-ultimate':{1:2,19:18,20:21},
+ 'truc-nhan-vo-cot|vfx-ultimate':{17:16,18:19},
+ 'hoa-nghiet-nu|vfx-ultimate':{20:19},
+ 'chuc-long-hoa-dong|vfx-ultimate':{12:11,13:14}
 };
 function authoredHoldFrame(def,key,frame){const t=def&&AUTHORED_VFX_HOLD[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){

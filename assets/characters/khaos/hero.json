@@ -189,7 +189,75 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#5a2ad0",
+            "from": 1800,
+            "full": 2300,
+            "to": 3400,
+            "out": 450,
+            "ground": 0.3,
+            "tint": 0.18,
+            "edge": 0.34,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím đen hư không"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              14,
+              17
+            ],
+            "band": [
+              0.3,
+              1
+            ],
+            "hit": 1,
+            "delay": 250,
+            "ms": 2600,
+            "size": 0.75,
+            "drop": 0.1,
+            "alpha": 0.75,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vệt xoáy tím còn lượn quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                3,
+                12
+              ],
+              "impact": 6,
+              "layer": "under",
+              "size": 1.1,
+              "lift": -0.55,
+              "squash": 0.4,
+              "entry": "pop",
+              "entryMs": 260,
+              "at": -300,
+              "until": 3300,
+              "fade": 400,
+              "alpha": 0.85,
+              "mirror": "alt",
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hố đen xoáy nằm phẳng dưới chân từng địch, hút địch xuống"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                2,
+                10
+              ],
+              "impact": 5,
+              "size": [
+                0.5,
+                0.6
+              ],
+              "entry": "pop",
+              "entryMs": 200,
+              "at": 480,
+              "mirror": "alt",
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; nhịp 2: xoáy tím nhỏ siết lại trên người từng địch"
+            }
+          ]
         }
       }
     },

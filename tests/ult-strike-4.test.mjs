@@ -64,7 +64,7 @@ test('the change is additive: everything main had is unchanged except the stage 
     }
     // owner 18/12/2026 ("Khiết Đan sao băng còn rơi thì còn nảy damage"): her ulti's one hit becomes six over the comet
     // rain (first hit unchanged), and the hit sound keeps playing once, on the first hit
-    if (slug === 'khiet-dan') {
+    if (slug === 'khiet-dan' && w.hits.length < u.hits.length) { // only while main is older than that change
       assert.equal(u.hits[0], w.hits[0], slug + ': first hit unchanged');
       u.hits = w.hits; for (const s of u.sfx) if (s.at === 'hit') { assert.equal(s.hit, 0); delete s.hit; }
     }
