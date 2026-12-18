@@ -22,8 +22,8 @@ function bootHarness({ saveData = false, cached, idleSupported = true, failingAs
   function clearTimeout(timer) {
     const i = timers.indexOf(timer); if (i !== -1) timers.splice(i, 1);
   }
-  runInNewContext(boot, {
-    window, URL, ST, document,
+  const ctx = {
+    window, URL, ST, document, NET: { user: 'guest-1' },
     P: {
       heroes: lineup ? { test_hero: { owned: true }, first_pick: { owned: true }, locked: { owned: false } } : { test_hero: { owned: true } },
       squad: lineup ? [{ id: 'first_pick' }] : []
@@ -42,14 +42,15 @@ function bootHarness({ saveData = false, cached, idleSupported = true, failingAs
         if (!src.endsWith(failingAsset || '{no-failure}')) queueMicrotask(() => this.onload?.());
       }
     }
-  });
+  };
+  runInNewContext(boot, ctx);
   window.HV_BOOT.run(); window.HV_BOOT.run();
   function fire(ms) {
     const idx = timers.findIndex(timer => timer.ms === ms);
     assert.notEqual(idx, -1, 'timer ' + ms + ' exists');
     timers.splice(idx, 1)[0].fn();
   }
-  return { window, ST, document, requested, timers, idle, frames, manifests, el, fire };
+  return { window, ST, document, requested, timers, idle, frames, manifests, el, fire, ctx };
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
 test('shipped team fragment embeds the same boot code', () => {
@@ -122,15 +123,52 @@ test('loading art gets priority and the 0% shell takes a paint before manifests,
   assert.equal(a.requested.length,9);
 });
 
-test('the saved lineup gets the first hero requests without dropping the rest of the roster', async () => {
-  const a = bootHarness({ lineup:true });
+test('only the saved lineup blocks entry; reserve warms later on an idle visible Hub', async () => {
+  const a = bootHarness({ lineup:true, idleSupported:false });
+  await settle();
+  assert.deepEqual(a.manifests, ['assets/characters/first-pick/runtime-meta.json']);
+  assert.equal(a.requested.filter(([url]) => url.includes('/characters/')).length, 3);
+  a.fire(350);
+  assert.equal(a.window.HV_BOOT_DONE, true);
+  a.fire(600);
+  a.ST.screen = 'battle';
+  a.fire(1400);
+  await settle();
+  assert.equal(a.manifests.length, 1);
+  a.ST.screen = 'hub';
+  a.document.hidden = true;
+  a.fire(1400);
+  await settle();
+  assert.equal(a.manifests.length, 1);
+  a.document.hidden = false;
+  a.ctx.P = structuredClone(a.ctx.P); // Persist may replace the save object without changing account.
+  a.fire(1400);
   await settle();
   assert.deepEqual(a.manifests, [
     'assets/characters/first-pick/runtime-meta.json',
     'assets/characters/test-hero/runtime-meta.json'
   ]);
-  const heroImages = a.requested.map(([url])=>url).filter(url=>url.includes('/characters/'));
-  assert.equal(heroImages.length,6);
-  assert.ok(heroImages.slice(0,3).every(url=>url.includes('/first-pick/')));
-  assert.ok(heroImages.slice(3).every(url=>url.includes('/test-hero/')));
+  assert.equal(a.requested.filter(([url,priority,overlay]) => url.includes('/test-hero/') && priority === 'low' && !overlay).length, 2);
+  a.fire(1400);
+  await settle();
+  assert.equal(a.requested.filter(([url]) => url.includes('/test-hero/')).length, 3);
+  assert.ok(a.requested.every(([url]) => !url.includes('/locked/')));
+});
+test('data saver skips reserve candidates without holding the Hub', async () => {
+  const a = bootHarness({ lineup:true, saveData:true });
+  await settle();
+  a.fire(350); a.fire(600);
+  assert.equal(a.window.HV_BOOT_DONE, true);
+  assert.ok(!a.timers.some(timer => timer.ms === 1400));
+  assert.deepEqual(a.manifests, ['assets/characters/first-pick/runtime-meta.json']);
+});
+
+test('an account switch abandons the previous save’s reserve queue', async () => {
+  const a = bootHarness({ lineup:true, idleSupported:false });
+  await settle();
+  a.fire(350); a.fire(600);
+  a.ctx.NET.user = 'new-login';
+  a.fire(1400);
+  await settle();
+  assert.deepEqual(a.manifests, ['assets/characters/first-pick/runtime-meta.json']);
 });

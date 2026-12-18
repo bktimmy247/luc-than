@@ -2219,13 +2219,11 @@ function normalizeSquad(squad, owner, fill){
 
 function defaultPlayer(){
   const heroes={}; for(const id in DATA.heroes) heroes[id]={owned:false,level:1,...initialHeroStars(DATA.heroes[id])};
-["bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"].forEach(id=>{if(heroes[id])heroes[id].owned=true;});
-heroes.be_an.owned=true;
-  heroes.co_nuong.owned=true;
-  ["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien","ky_van","tieu_phong","tich_dao","hong_thuong","be_an","bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"].forEach(id=>{ if(heroes[id]) heroes[id].owned=true; });
+  // The catalog is not an ownership grant. A new character is earned in game.
+  if (heroes.be_an) heroes.be_an.owned = true;
   return { v:1, schemaVersion:SAVE_SCHEMA_VERSION, revision:0, codes:[], sweepCh:null, gold:500, gems:800, pity:0, summonCount:0, stamina:DATA.daily.stamCap, staminaTickAt:Date.now(), heroes, shards:{},
-    squad:[{id:"ong_hang_pho",row:"front"},{id:"dinh_loi",row:"front"},{id:"co_dao_ganh_hoi",row:"front"},{id:"thay_mo",row:"back"},{id:"lac_yen",row:"back"},{id:"cung_thu_tre",row:"back"}],
-    clearedChapters:[], unlockedChapters:[0], idle:{claimedAt:Date.now()}, tower:{floor:1,best:0,sigils:0,selectedTrial:null,mastery:{},claimedSigils:[]}, shop:{day:-1,stock:[],bought:[]}, arena:{rank:1000,best:1000,claimed:[],rivals:[],rivalry:{day:-1,deeds:[],marks:0,claimed:[],grudges:{},wins:0,losses:0,revenges:0,leaps:0}}, hunt:{day:-1,attempts:0,best:{},marks:{},contract:null,contractDone:false,claimedMarks:{}}, so:3, hoadang:{day:-1,count:0,theme:'ankhang',themesUsed:[],marks:0,claimedMarks:[],wishLog:[],setClaimed:false}, chest:{opened:0,sincePity:0}, bachBao:{spins:0,chests:0,supreme:0,opened:0,history:[]}, arenaPvE:{stage:1,cleared:[]}, tinh:60, hoat:60, itemSeq:0, inventory:[], equip:{}, heroBuilds:{}, tactics:{stance:"balanced",targetPriority:"opposite",ragePolicy:"balanced",slotCombo:"linked"}, tacticalPresets:[], battleReports:[], mail:[{id:1,from:'Giang Hồ',title:'Chào mừng Kẻ Mất Ngủ mới',body:'Thành phố ngủ mãi cần một người còn thức. Quà nhập môn gửi kèm — nhận rồi đi cứu giấc ngủ nào.',reward:{gold:300,gems:30},claimed:false,t:0}], mailSeq:1, chat:[], social:{day:-1,posts:0,claimed:false,rep:0,channel:'world',seen:{world:0,guild:0,team:0}}, guild:{id:null,contrib:0,level:1,xp:0,day:-1,donated:false,bought:[],techPts:0,tech:{war:0,guard:0,supply:0},dailyEarned:0,missions:{day:-1,battle:0,win:0,donate:0,claimed:[]},boss:{day:-1,attempts:0,phase:1,cleared:[],bestDamage:0},campaign:{node:1,claimed:[]},war:{rating:1000,wins:0,losses:0,day:-1,attempts:0,defense:[]}}, clan:{name:null,emblem:'🏮',level:1,xp:0,roles:{pillar:null,steward:null,envoy:null},duties:{day:-1,battle:0,idle:0,talk:0,claimed:[]},reunion:{day:-1,hero:null}}, flags:{}, freePullDay:-1,
+    squad:[{id:"be_an",row:"front"}],
+    clearedChapters:[], unlockedChapters:[0], idle:{claimedAt:Date.now()}, tower:{floor:1,best:0,sigils:0,selectedTrial:null,mastery:{},claimedSigils:[]}, shop:{day:-1,stock:[],bought:[]}, arena:{rank:1000,best:1000,claimed:[],rivals:[],rivalry:{day:-1,deeds:[],marks:0,claimed:[],grudges:{},wins:0,losses:0,revenges:0,leaps:0}}, hunt:{day:-1,attempts:0,best:{},marks:{},contract:null,contractDone:false,claimedMarks:{}}, so:3, hoadang:{day:-1,count:0,theme:'ankhang',themesUsed:[],marks:0,claimedMarks:[],wishLog:[],setClaimed:false}, chest:{opened:0,sincePity:0}, bachBao:{spins:0,chests:0,supreme:0,opened:0,history:[]}, arenaPvE:{stage:1,cleared:[]}, tinh:60, hoat:60, itemSeq:0, inventory:[], equip:{}, heroBuilds:{}, tactics:{stance:"balanced",targetPriority:"opposite",ragePolicy:"balanced",slotCombo:"linked"}, tacticalPresets:[], battleReports:[], mail:[{id:1,from:'Giang Hồ',title:'Chào mừng Kẻ Mất Ngủ mới',body:'Thành phố ngủ mãi cần một người còn thức. Quà nhập môn gửi kèm — nhận rồi đi cứu giấc ngủ nào.',reward:{gold:300,gems:30},claimed:false,t:0}], mailSeq:1, chat:[], social:{day:-1,posts:0,claimed:false,rep:0,channel:'world',seen:{world:0,guild:0,team:0}}, guild:{id:null,contrib:0,level:1,xp:0,day:-1,donated:false,bought:[],techPts:0,tech:{war:0,guard:0,supply:0},dailyEarned:0,missions:{day:-1,battle:0,win:0,donate:0,claimed:[]},boss:{day:-1,attempts:0,phase:1,cleared:[],bestDamage:0},campaign:{node:1,claimed:[]},war:{rating:1000,wins:0,losses:0,day:-1,attempts:0,defense:[]}}, clan:{name:null,emblem:'🏮',level:1,xp:0,roles:{pillar:null,steward:null,envoy:null},duties:{day:-1,battle:0,idle:0,talk:0,claimed:[]},reunion:{day:-1,hero:null}}, flags:{beAnOpening:true}, freePullDay:-1,
     daily:{dayIndex:today(),lastLoginDay:today(),signInDay:0,signInClaimedDay:-1,streak:1,quests:rollQuests(),activityPoints:0,actClaimed:[],napNoon:false,napEve:false},
     weekly:{weekIndex:Math.floor(today()/7),points:0,claimed:[],quests:weeklyQuestState()},
     economy:{dreamEssence:0,spark:0,craftPity:0,awakeningSpent:0,forgeMold:"strike",forgePending:null,forgeStats:{dual:0,chosen:0}}, awaken:{}, mastery:{},
@@ -2273,35 +2271,7 @@ function migrateSave(p){
   const saveValidation = validateSaveObject(p);
   if (!saveValidation.ok) return buildRecoveryPlayer(saveValidation);
   p = migrateSaveObject(p); for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,...initialHeroStars(DATA.heroes[id])};
-["bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"].forEach(id=>{const flag='authoredStarter:'+id;p.flags=p.flags||{};if(!p.flags[flag]&&p.heroes[id]){p.heroes[id].owned=true;p.flags[flag]=true;}});
-if(!p.flags?.beAnStarter20261018){p.heroes.be_an.owned=true;p.flags=p.flags||{};p.flags.beAnStarter20261018=true;}
-  if(!p.flags?.coNuongStarter20261018){p.heroes.co_nuong.owned=true;p.flags=p.flags||{};p.flags.coNuongStarter20261018=true;}
-  const officialRoster12=["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien","ky_van","tieu_phong","tich_dao","hong_thuong","be_an","bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"];
-  officialRoster12.forEach(id=>{ if(p.heroes[id])p.heroes[id].owned=true; });
-  const activeIds=(Array.isArray(p.squad)?p.squad:[]).map(x=>String(x?.id||''));
-  function injectDinhLoiIntoStarterSquad(){
-    const source=Array.isArray(p.squad)?p.squad.filter(x=>x&&DATA.heroes[x.id]).map(x=>({id:String(x.id),row:x.row==='back'?'back':'front'})):[];
-    if(source.some(x=>x.id==='dinh_loi')) return false;
-    const protectedIds=new Set(['ong_hang_pho','thay_mo','lac_yen','cung_thu_tre','co_dao_ganh_hoi']);
-    const replaceAt=source.findIndex(x=>x.id==='phong_tu');
-    if(replaceAt>=0){ source[replaceAt]={id:'dinh_loi',row:source[replaceAt].row}; }
-    else if(source.length<6){
-      const frontCount=source.filter(x=>x.row!=='back').length;
-      source.push({id:'dinh_loi',row:frontCount<3?'front':'back'});
-    }
-    else {
-      const flexIndex=source.findIndex(x=>!protectedIds.has(x.id));
-      source[flexIndex>=0?flexIndex:1]={id:'dinh_loi',row:'front'};
-    }
-    p.squad=normalizeSquad(source,p,true);
-    return true;
-  }
-  if(!activeIds.some(id=>officialRoster12.includes(id)&&id!=="ong_hang_pho")) p.squad=defaultPlayer().squad;
-  else if(!p.flags?.dinhLoiStarterInjected3255){
-    injectDinhLoiIntoStarterSquad();
-    p.flags=p.flags||{};
-    p.flags.dinhLoiStarterInjected3255=true;
-  }
+  // Migrations fill missing catalog rows only; do not change earned ownership or the saved team.
   if(p.pity===undefined) p.pity=0; if(p.summonCount===undefined) p.summonCount=0;
   if(p.daily&&p.daily.quests&&!p.daily.quests.some(q=>q.id==='q_summon')) p.daily.quests.push({id:'q_summon',progress:0,claimed:false});
   if(!p.tower) p.tower={floor:1,best:0};
@@ -3774,13 +3744,29 @@ function startFight(){ if(!S.deploy) return; replayEvent('battleStart',{allyIds:
   if(S._dw){ clearInterval(S._dw); S._dw=null; }
   if(S._introTimer){ clearTimeout(S._introTimer); S._introTimer=null; }
   logLine('⚔ <b>Xuất chiến!</b>'); nextTurn(); }
+// Only the opening fight of a new one-hero journey is a tutorial duel.
+function openingCampaignEncounter(encounter, battleId, player, screen, allies) {
+  const an = allies.length === 1 && allies[0].sourceHeroId === 'be_an' ? allies[0] : null;
+  const firstFoe = encounter[0];
+  if (!player.flags?.beAnOpening || screen.mode !== 'campaign' || screen.chapterIdx !== 0 ||
+      screen.campaignBattleIndex !== 0 || battleId !== 'lt_seal_0_0' ||
+      Number(player.campaignStages?.[0]) > 0 || player.clearedChapters?.includes(0) ||
+      !an || !firstFoe?.stats) return encounter;
+  const cap = (value, max, min = 1) => Math.max(min, Math.min(Number(value) || min, Math.floor(max)));
+  const st = firstFoe.stats;
+  return [{ ...firstFoe, row: 'front', stats: {
+    ...st, hp: cap(st.hp, an.hpMax * 0.7), atk: cap(st.atk, an.atk * 0.45),
+    def: cap(st.def, an.def * 0.5, 0), spd: cap(st.spd, an.spd * 0.85), mp: 0
+  } }];
+}
 function runBattle(battleId, onEnd){
   /* Legacy in-page battle renderer removed: battles run in the battle.html iframe. */
   S.replay={id:'mg-replay-'+Date.now().toString(36),battleId,startedAt:Date.now(),turn:0,events:[]};
   P.squad=normalizeSquad(P.squad,P,true); S.squad=P.squad;
   S.allies=uniqueTeamCombatants(P.squad.map(p=>{ const h=DATA.heroes[p.id]; const def={id:p.id,sourceHeroId:p.id,name:h.name,col:h.col,stats:heroStats(p.id),skill:h.skill,ultimate:h.ultimate,role:h.role,row:p.row}; const c=makeCombatant(def,'ally',true); c.row=p.row; c.lv=heroLevel(p.id); c.stars=heroStars(p.id); return c; }));
   const __enc=(typeof DATA.encounters[battleId]==='function')?DATA.encounters[battleId]():DATA.encounters[battleId];
-  S.foes=uniqueTeamCombatants(__enc.map(e=>makeCombatant(e,'foe',false)));
+  const encounter=openingCampaignEncounter(__enc,battleId,P,ST,S.allies);
+  S.foes=uniqueTeamCombatants(encounter.map(e=>makeCombatant(e,'foe',false)));
   S.challenge=(ST.mode==='challenge')?(ST.challengeConfig||challengeDef(ST.challengeId)):null; S.challengeWave=ST.challenge?1:null; S.challengeForcedLoss=false; S.challengeTimedOut=false; S.challengeRoundLimit=15; S.roundNo=0; S.roundSeen=new Set(); S.challengeJudgement=null; S.escortUnit=null;
   if(S.challenge&&S.challenge.escort){ const removed=S.allies.pop(); const esc=makeCombatant({id:'escort_dreamer_npc',name:'Người Kể Chuyện',col:'#e8c977',row:'back',role:'NPC hộ tống',stats:{hp:2600,mp:0,atk:35,def:105,spd:42},skill:{name:'Nín Thở',cost:0,fx:{kind:'shield',target:'self',amt:.12,dur:1}}},'ally',false); esc._escort=true; esc.sourceHeroId='escort_dreamer_npc'; S.allies.push(esc); S.escortUnit=esc; if(removed)logLine('🛡 Slot 6 tạm nhường cho Người Kể Chuyện trong ải hộ tống.'); }
   /* Campaign balance is the reference baseline. Optional world choices are

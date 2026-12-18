@@ -57,3 +57,43 @@ test('Build ghi danh sách tướng có runtime-meta.json ở đầu runtime Tr�
   assert.ok(listed.includes('ky-van'));
   assert.ok(!listed.includes('ong-hang-pho'));
 });
+
+test('production boot index preserves every clip/page, using the battle profile for Linh Đồng ult VFX', async () => {
+  const { buildBootAtlasIndex } = await import('../scripts/build/boot-atlas-index.mjs');
+  const index = buildBootAtlasIndex(root);
+  const paths = readdirSync(join(root, 'assets/characters')).filter(
+    slug => existsSync(join(root, 'assets/characters', slug, 'runtime-meta.json'))
+  ).sort();
+  assert.deepEqual(Object.keys(index.bySlug), paths);
+  for (const slug of paths) {
+    const base = 'assets/characters/' + slug + '/';
+    const m = JSON.parse(read(base + 'runtime-meta.json'));
+    const expected = [...new Set(Object.values(m.clips || {}).flatMap(
+      clip => [clip?.file, ...(clip?.pages || []).map(page => page?.file)].filter(Boolean)
+    ))];
+    assert.deepEqual(index.bySlug[slug], expected, slug);
+  }
+  const match = read('battle.html').match(/const __HV_READY_ATLASES = (\{[^\n]+\});/);
+  assert.ok(match, 'battle publishes the atlas profile that it actually renders');
+  const battle = JSON.parse(match[1])[index.battleOnly];
+  assert.equal(index.desktop, battle.desktop.src);
+  assert.equal(index.mobile, battle.mobile.src);
+  const fn = read('src/ui/boot-loader.js').match(/function urlsFor\(id\) \{[\s\S]*?\n  \}/);
+  const fetched = [];
+  const ctx = sandbox(fetched);
+  ctx.window.HV_BOOT_ATLAS_INDEX = index;
+  vm.runInNewContext(fn[0] + '; globalThis.urlsFor = urlsFor;', ctx);
+  assert.deepEqual(plain(await ctx.urlsFor('no_atlas')), []);
+  const base = 'assets/characters/linh-dong/';
+  for (const [navigator, variant] of [
+    [{ userAgent: 'Chrome' }, index.desktop],
+    [{ userAgent: 'iPhone' }, index.mobile],
+    [{ userAgent: 'Safari', platform: 'MacIntel', maxTouchPoints: 5 }, index.mobile]
+  ]) {
+    ctx.window.navigator = navigator;
+    assert.deepEqual(plain(await ctx.urlsFor('linh_dong')), index.bySlug['linh-dong'].map(
+      file => base + file === index.battleOnly ? variant : base + file
+    ));
+  }
+  assert.deepEqual(fetched, [], 'no runtime-meta fan-out on the production boot path');
+});

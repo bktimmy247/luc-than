@@ -334,10 +334,8 @@
 })();
 
 /* Owner 08/11: man tai co thanh tien do ngay sau dang nhap.
-   Nap san anh cua MOI tuong dang so huu (idle, danh, chieu, trung don, chay, nga) + anh UI chinh,
-   de vao tran / len dai doi hinh khong bi "tuong chua kip tai".
-   Owner 12/11: PHAI tai het 100% moi vao game (bo moc 25 giay tu vao). Anh nao treo qua 20 giay
-   thi tinh la xong anh do de thanh tien do van chay toi 100%, khong ket mai. */
+   Owner 18/12: ảnh đội hiện tại và UI chặn vào Sảnh; dự bị tải nền
+   sau khi vào. Trận giữ cổng sẵn sàng riêng theo đội thực sự ra sân. */
 (() => {
   const UI = [
     'assets/ui/an-ba-dao/logo-v1.webp',
@@ -403,6 +401,17 @@
 #hvBoot .hvb-tip{color:#ffe3ab;font-size:12.5px;text-shadow:0 1px 2px #000;text-align:center;max-width:92%}`;
   function urlsFor(id) {
     const slug = id.replace(/_/g, '-'), base = 'assets/characters/' + slug + '/';
+    const index = window.HV_BOOT_ATLAS_INDEX;
+    if (index) {
+      const n = window.navigator || {};
+      const ios = /iPad|iPhone|iPod/i.test(String(n.userAgent || '')) ||
+        (n.platform === 'MacIntel' && Number(n.maxTouchPoints || 0) > 1);
+      const files = Object.hasOwn(index.bySlug, slug) ? index.bySlug[slug] : [];
+      return Promise.resolve(files.map(file => {
+        const src = base + file;
+        return src === index.battleOnly ? (ios ? index.mobile : index.desktop) : src;
+      }));
+    }
     // Build ghi danh sách tướng có runtime-meta.json; tướng cũ không có file thì bỏ qua thay vì gọi 404.
     const known = window.HV_RUNTIME_META_SLUGS;
     if (Array.isArray(known) && !known.includes(slug)) return Promise.resolve([]);
@@ -419,9 +428,43 @@
         return out;
       }).catch(() => []);
   }
-  function loadImg(src) {
+  const profileKey = () => typeof NET === 'object' ? NET?.user || null : null;
+  function scheduleReserve(profile, ids, critical) {
+    const saveData = () => window.navigator?.connection?.saveData;
+    if (!ids.length || saveData()) return;
+    let offset = 0;
+    const visited = new Set(critical);
+    const allowed = () => !document.hidden && (!ST?.screen || ST.screen === 'hub') &&
+      !document.querySelector?.('#hvBattleOverlay.is-open') && !saveData();
+    const again = fn => setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: 2000 });
+      else fn();
+    }, 1400);
+    let batch = [], currentId;
+    async function warm() {
+      if (profileKey() !== profile || saveData()) return;
+      if (!allowed()) { again(warm); return; }
+      if (!batch.length) {
+        if (offset >= ids.length) return;
+        currentId = ids[offset++];
+        if (P.heroes[currentId]?.owned) batch = (await urlsFor(currentId)).filter(src => !visited.has(src));
+        if (profileKey() !== profile || saveData()) return;
+        if (!allowed()) { again(warm); return; }
+      }
+      if (!P.heroes[currentId]?.owned) batch = [];
+      const urls = batch.splice(0, 2);
+      await Promise.all(urls.map(src => {
+        visited.add(src);
+        return loadImg(src, false);
+      }));
+      if (batch.length || offset < ids.length) again(warm);
+    }
+    again(warm);
+  }
+  function loadImg(src, blocking = true) {
     return new Promise(res => {
       const im = new Image(); im.decoding = 'async';
+      if (!blocking) im.fetchPriority = 'low';
       let fin = false;
       const done = () => {
         if (fin) return;
@@ -431,9 +474,11 @@
         res();
       };
       const deadline = setTimeout(done, 20000);
-      im.onload = () => { (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(done); };
+      im.onload = () => {
+        if (!blocking || !im.decode) { done(); return; }
+        im.decode().catch(() => {}).then(done);
+      };
       im.onerror = done; im.src = src;
-      (window.__hvBootKeep = window.__hvBootKeep || []).push(im);
     });
   }
   function run() {
@@ -445,14 +490,26 @@
     shown = afterPaint();
     const TIPS = ['Mẹo: Xếp tướng đỡ đòn ở hàng trước để che chắn cho cả đội.','Mẹo: Bấm Đội gợi ý nhiều lần để xem các kiểu đội khác nhau.','Mẹo: Mỗi tầng Hành Tẩu cho chọn một Phúc Duyên, chọn hợp với đội đang có.','Mẹo: Đấu Hạng mỗi tuần có thưởng theo bậc hạng.']; let tipI = 0; const tipEl = el.querySelector('.hvb-tip'); const tipT = setInterval(() => { if (!tipEl || !el.isConnected) { clearInterval(tipT); return; } tipI = (tipI + 1) % TIPS.length; tipEl.textContent = TIPS[tipI]; }, 3000);
   const fill = el.querySelector('.hvb-fill'), pct = el.querySelector('.hvb-pct'), label = el.querySelector('.hvb-label');
-    const squad = new Set((Array.isArray(P.squad) ? P.squad : []).map(pick => pick?.id));
-    const ids = Object.keys(P.heroes).filter(id => P.heroes[id].owned && DATA.heroes && DATA.heroes[id])
-      .sort((a, b) => Number(squad.has(b)) - Number(squad.has(a)));
-    let closed = false;
-    const close = () => { if (closed) return; closed = true; el.classList.add('is-done'); setTimeout(() => { el.remove(); scheduleDeferredUI(); }, 600); window.HV_BOOT_DONE = true; };
+    const owner = P, profile = profileKey();
+    const owned = Object.keys(owner.heroes).filter(id => owner.heroes[id].owned && DATA.heroes?.[id]);
+    // Preserve combat's saved order; don't depend on the catalog insertion order.
+    const ownedSet = new Set(owned);
+    const squad = [...new Set((Array.isArray(owner.squad) ? owner.squad : []).map(pick => pick?.id))]
+      .filter(id => ownedSet.has(id)).slice(0, 6);
+    if (!squad.length && owned.length) squad.push(owned[0]);
+    const squadSet = new Set(squad);
+    const reserve = owned.filter(id => !squadSet.has(id));
+    let closed = false, critical = [];
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      el.classList.add('is-done');
+      setTimeout(() => { el.remove(); scheduleDeferredUI(); scheduleReserve(profile, reserve, critical); }, 600);
+      window.HV_BOOT_DONE = true;
+    };
     // Let the shell paint first. A stalled decorative image must not hold up entry.
-    Promise.all([shown, waitAtMost(shellArt, 800)]).then(() => Promise.all(ids.map(urlsFor))).then(lists => {
-      const all = [...new Set(UI.concat(...lists))];
+    Promise.all([shown, waitAtMost(shellArt, 800)]).then(() => Promise.all(squad.map(urlsFor))).then(lists => {
+      const all = critical = [...new Set(UI.concat(...lists))];
       let n = 0, k = 0;
       const total = all.length || 1;
       label.textContent = 'Đang tải tài nguyên…';

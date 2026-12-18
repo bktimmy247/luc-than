@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { assembleLucAnhIdle } from './luc-anh-idle-asset.mjs';
 import { loadHeroPresentations } from './hero-presentation-registry.mjs';
 import { installFoldedFragment } from './folded-index-blocks.mjs';
+import { installBootAtlasIndex } from './build/boot-atlas-index.mjs';
 
 const root = process.cwd();
 // Validate new heroes and clip registration before producing any battle output.
@@ -416,6 +417,7 @@ installFoldedFragment(root, { fragment: 'net-3d-v1-body.html', id: 'hv-net-3d-js
 // S6-P1 folded: ./lanes/tkt-0060-team.mjs -> team-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them; hybrid slug snapshot).
 installFoldedFragment(root, { fragment: 'team-3d-v1-head.html', id: 'hv-team-3d-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'team-3d-v1-body.html', id: 'hv-team-3d-js', at: 'body' });
+installBootAtlasIndex(root);
 // S6-fold: ./lanes/tkt-0061-skill-seals-a.mjs folded (static head/body appends installed at the old chain position).
 installFoldedFragment(root, { fragment: 'skill-seals-a-v1-head.html', id: 'hv-skill-seals-a-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'skill-seals-a-v1-body.html', id: 'hv-skill-seals-a-js', at: 'body' });
