@@ -68,6 +68,10 @@ test('a pass flashes and knocks every living victim and holds the render clock b
   g.authoredLapImpact({actor: units.a, targets: ['e1', 'e2']}, g.authoredLapBeat(u, 1));
   const k = g.authoredFeel.knocks.get('e1');
   assert.ok(k && k.flash > 0 && k.knock > 0, 'living victim reacts');
+  // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): the pass flash is the hero's crimson, never white
+  assert.equal(k.color, u.cinematic.laps.color);
+  assert.match(u.cinematic.laps.color, /^#[0-9a-f]{6}$/i);
+  assert.notEqual(u.cinematic.laps.color.toLowerCase(), '#ffffff');
   assert.equal(k.dir, -1, 'second pass swings the other way');
   assert.equal(g.authoredFeel.knocks.has('e2'), false, 'the dead are left alone');
   assert.equal(g.battleHitStopUntil, 1000 + u.cinematic.laps.hold);

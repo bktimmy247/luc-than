@@ -186,7 +186,8 @@
             "recoverMs": 260,
             "cue": "da-diep-basic-hit",
             "gain": 0.55,
-            "gainStep": 0.07
+            "gainStep": 0.07,
+            "color": "#c0182e"
           },
           "feel": {
             "source": "huong-1 rollout 14/12/2026 (owner chose 2D feel layer): additive only, owner-tuned blocks above unchanged",

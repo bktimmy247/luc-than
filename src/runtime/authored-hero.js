@@ -2452,8 +2452,9 @@ function authoredFeelImpact(info,hit,onlyId){
   if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
    delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId,
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
-   // in that colour instead of white; every other hero keeps the white body flash
-   color:(info.spec.cinematic.wash&&info.spec.cinematic.wash.color)||null});
+   // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
+   // too (Dạ Diệp, owner 18/12/2026 "e làm tiếp 545 548 đi"); every other hero keeps the white body flash
+   color:(info.spec.cinematic.wash&&info.spec.cinematic.wash.color)||(info.spec.cinematic.laps&&info.spec.cinematic.laps.color)||null});
   if(f.scorch)authoredFeel.scorch.push({x:t.x,y:t.y,h,at:now,ms:Number(f.scorch.ms)||1800,alpha:Number(f.scorch.alpha)||.4,glow:f.scorch.glow||'#ffcf6a',battleId:state.battleId});
   if(authoredFeelReduced())continue;
   if(f.shock)authoredFeel.shocks.push({x:t.x,y:t.y-h*.12,h,at:now+(Number(f.shock.delay)||0),ms:Number(f.shock.ms)||520,radius:(Number(f.shock.radius)||1.6)*h,strength:Number(f.shock.strength)||.06,squash:Number(f.shock.squash)||.42,battleId:state.battleId});
@@ -2469,10 +2470,10 @@ function authoredFeelImpact(info,hit,onlyId){
 // cinematic.laps (opt-in; Dạ Diệp, owner 15/12/2026 "vòng xoay ulti đang chỉ gây damage lẻ ... nảy damage đúng chất
 // lượng"): in a multi-hit ultimate the hits BEFORE the feel hit are passes of one painted motion (a spinning blade).
 // Each pass lands as a small impact of its own and the passes build up to the feel finale: a short render hold, a
-// camera jolt smaller than the finale's (growing each pass), a light victim flash, a knock that swings with the blade
+// camera jolt smaller than the finale's (growing each pass), a light victim flash in laps.color (no white), a knock that swings with the blade
 // (alternate sides) and grows each pass, and the hero's own impact cue (accent slice, a little louder each pass).
 // The feel hit and any hit after it are untouched. No new VFX clip per victim, no new sound file.
-//   {hold, shake, shakeGrow, flash, flashMs, knock, lift, grow, knockMs, recoverMs, cue, gain, gainStep}
+//   {hold, shake, shakeGrow, flash, flashMs, knock, lift, grow, knockMs, recoverMs, cue, gain, gainStep, color}
 // Pure (tests call it): the beat for hit index `hit`, or null.
 function authoredLapBeat(spec,hit){
  const c=spec&&spec.cinematic,L=c&&c.laps,n=Array.isArray(spec&&spec.hits)?spec.hits.length:0;
@@ -2484,7 +2485,7 @@ function authoredLapBeat(spec,hit){
   shake:+((Number(L.shake)||0)*(1+(Number(L.shakeGrow)||0)*hit)).toFixed(2),dir:hit%2?-1:1,
   flash:Number(L.flash)||0,flashMs:Number(L.flashMs)||120,knock:(Number(L.knock)||0)*grow,lift:(Number(L.lift)||0)*grow,
   knockMs:Number(L.knockMs)||90,recoverMs:Number(L.recoverMs)||260,cue:L.cue||null,
-  gain:+Math.min(1.2,(Number(L.gain)||.6)+(Number(L.gainStep)||0)*hit).toFixed(3)};
+  gain:+Math.min(1.2,(Number(L.gain)||.6)+(Number(L.gainStep)||0)*hit).toFixed(3),color:L.color||null};
 }
 // Victim flash + swinging knock (drawn by authoredFeelKnock) and a short render hold (CRIT_FEEL_V1 hit-stop clock).
 function authoredLapImpact(info,b){
@@ -2494,7 +2495,9 @@ function authoredLapImpact(info,b){
   if(!(t.hp>0))continue;
   const h=authoredBodyHeight(t);
   authoredFeel.knocks.set(t.id,{at:now,dir:(t.x>=actor.x?1:-1)*b.dir,h,flash:b.flash,flashMs:b.flashMs,knock:b.knock*h,lift:b.lift*h,
-   delay:0,knockMs:b.knockMs,recoverMs:b.recoverMs,battleId:state.battleId});
+   delay:0,knockMs:b.knockMs,recoverMs:b.recoverMs,battleId:state.battleId,
+   // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): the pass lights its victims in laps.color, never white
+   color:b.color||null});
  }
  if(!authoredFeelReduced()&&b.hold>0&&typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,now+b.hold);
 }
