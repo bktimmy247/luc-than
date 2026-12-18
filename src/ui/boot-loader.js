@@ -19,12 +19,12 @@
 #hvBoot.is-done{opacity:0;pointer-events:none}
 #hvBoot .hvb-logo{position:absolute;left:50%;top:calc(7vh + env(safe-area-inset-top));transform:translateX(-50%);width:min(78vw,320px);height:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(255,170,60,.35));pointer-events:none}
 #hvBoot .hvb-box{width:min(92vw,420px);margin-bottom:calc(64px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
-#hvBoot .hvb-label{color:#fff3d6;font-size:15px;font-weight:700;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);letter-spacing:.2px}
+#hvBoot .hvb-label{color:#fff3d6;font-size:15px;font-weight:700;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);letter-spacing:.2px;padding:3px 12px;border-radius:10px;background:rgba(26,12,4,.5)}
 #hvBoot .hvb-bar{position:relative;width:100%;aspect-ratio:2158/336;background:url('assets/ui/loading/bar-frame.webp') center/100% 100% no-repeat}
 #hvBoot .hvb-trough{position:absolute;left:15.6%;right:4.6%;top:27%;bottom:25%;border-radius:999px;overflow:hidden}
 #hvBoot .hvb-fill{height:100%;width:0;background:linear-gradient(180deg,#ffe9a6 0%,#f2b73c 45%,#c97a16 100%);box-shadow:0 0 10px rgba(255,200,90,.8);transition:width .18s linear}
 #hvBoot .hvb-pct{position:absolute;left:0;width:15.6%;top:0;bottom:0;display:grid;place-items:center;color:#fff3d6;font-size:12px;font-weight:800;text-shadow:0 1px 2px #000}
-#hvBoot .hvb-tip{color:#ffe3ab;font-size:12.5px;text-shadow:0 1px 2px #000;text-align:center;max-width:92%}`;
+#hvBoot .hvb-tip{color:#fff3d6;font-size:14px;font-weight:700;line-height:1.35;text-shadow:0 1px 2px #000;text-align:center;max-width:92%;padding:6px 14px;border-radius:12px;background:rgba(26,12,4,.66);box-shadow:0 0 0 1px rgba(240,196,92,.35)}`;
   function urlsFor(id) {
     const slug = id.replace(/_/g, '-'), base = 'assets/characters/' + slug + '/';
     // Build ghi danh sách tướng có runtime-meta.json; tướng cũ không có file thì bỏ qua thay vì gọi 404.

@@ -1785,7 +1785,7 @@ export function createSplusMechanics(options={}) {
     const previous=currentAction;currentAction=cast.action;
     try{delete actor.splus.memory.shadowCast;actor.splus.cooldowns.ultimate=round;afterAction(actor,'ultimate');return true;}finally{currentAction=previous;}
   }
-  // ---- Hồng Thương (temp) — Sơ Hở / Phá Trận / Kinh Hoồng Phá Trận ----
+  // ---- Hồng Thương (temp) — Sơ Hở / Phá Trận / Kinh Hồng Phá Trận ----
   // Sơ Hở lives in per-target memory like Hoa Ấn, but expires after soHoTurns
   // owner-rounds (REVIEW DEFAULT 3) and is shared between copies of the heroine
   // (REVIEW DEFAULT — undecided by owner, recorded in the integration doc).

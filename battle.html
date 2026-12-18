@@ -15147,6 +15147,8 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     if(!await waitBeAnReactions(state.battleId))return;
     const battleId = state.battleId;
     if (state.mode !== "battle" || checkBattleEnd()) return;
+    // Thiên Thư (sách hướng dẫn) đang mở: giữ lượt kế tiếp cho tới khi sách gập (tối đa 45 giây).
+    if(globalThis.__HV_TURN_HOLD===true){const until=performance.now()+45000;while(globalThis.__HV_TURN_HOLD===true&&state.mode==="battle"&&battleId===state.battleId&&!__hvIsSkipping()&&performance.now()<until)await new Promise(r=>setTimeout(r,120));if(battleId!==state.battleId||state.mode!=="battle")return;}
     clearTargets();
     state.locked = true;
     state.selectedAction = null;
