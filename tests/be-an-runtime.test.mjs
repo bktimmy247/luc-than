@@ -93,3 +93,25 @@ test('Bé An keeps moving through the ultimate: a fresh throw before waves 2 and
 test('passive shield visual stays active only while owned shield layer remains',()=>{const h=harness(1,'basic'),ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},stroke(){},translate(){},scale(){},drawImage(){}};const u=h.actor;u.shield=150;u.statuses=[{splus:true,type:'shieldLayer',sourceId:u.id,shieldRemaining:150}];assert.equal(h.c.beAnPassiveShield(u),true);assert.equal(h.c.drawBeAnWaterShield(ctx,u,100,1),true);u.statuses[0].shieldRemaining=0;assert.equal(h.c.beAnPassiveShield(u),false);});
 
 test('battle idle follows shared 310-world-unit stature on mobile and desktop; no duplicate atlas scale',()=>{for(const viewport of [.34,.74])for(const team of ['player','enemy']){const h=harness(1,'basic'),u={...h.actor,team,baseY:520,y:520};h.c.battleCharacterScale=()=>viewport*310/meta.clips.idle.body;h.c.battleCharacterDepthScale=()=>.83+(520-290)/1500;const scale=h.c.beAnScale(u),scales=[];const ctx={save(){},restore(){},translate(){},scale:(x,y)=>scales.push([x,y]),drawImage(){}};h.c.beAnSprite(ctx,'idle',0,u.x,u.y,scale,team==='enemy');const actual=meta.clips.idle.body*Math.abs(scales[0][1]);const expected=310*viewport*(.83+(520-290)/1500);assert.ok(Math.abs(actual-expected)<1e-8);assert.equal(Math.sign(scales[0][0]),team==='enemy'?-1:1);}});
+test('ultimate winter: the field freezes during the wind-up, snow in two depths, edge frost, thawed after the cast',()=>{
+ const h=harness(1,'ultimate');vm.runInContext('var WORLD={width:1600,height:870},REDUCED_MOTION=false;',h.c);
+ const L=a=>h.c.beAnWinterLevel(a),T=meta.timeline.ultimate;
+ assert.equal(L(100),0);assert.ok(L(800)>0&&L(800)<L(1800)&&L(1800)<1);assert.equal(L(2600),1);assert.equal(L(T.hits[2]),1);assert.equal(L(T.vfxEnd+1),0);
+ assert.ok(T.vfxEnd<=T.recovery);
+ const info=ultInfo(h,six);info.start=1;
+ const rec=()=>{const d=[];let op='source-over',tf=null;const ctx={save(){},restore(){},translate(){},rotate(){},scale(){},beginPath(){},ellipse(){},clip(){},fillRect(){d.push({fill:op});},
+  setTransform:(...a)=>{tf=a.join(',');},drawImage:(im,...a)=>d.push({src:im.src,op,tf,w:a[6]}),globalAlpha:1,canvas:{width:1280,height:720},
+  set globalCompositeOperation(v){op=v;},get globalCompositeOperation(){return op;}};return {d,ctx};};
+ const keys=d=>new Set(d.filter(x=>x.src).map(x=>x.src.split('/').pop().split('-').slice(0,2).join('-')));
+ // wind-up: grade (multiply), the ice sea, cold light, haze, far snow all under the heroes
+ let r=rec();h.c.drawBeAnUnder(r.ctx,1+1500);const under=keys(r.d);
+ for(const k of ['bd-ground','bd-light','bd-cloud','bd-sprites'])assert.ok(under.has(k),k);
+ assert.ok(r.d.some(x=>x.fill==='multiply'),'cold grade');
+ // in front: near snow in world space, frost on the screen edges in screen space
+ r=rec();h.c.drawBeAnVfx(r.ctx,1+2600);
+ const frost=r.d.filter(x=>x.src&&x.src.includes('bd-frost'));assert.ok(frost.length>=1);assert.ok(frost.every(x=>x.tf==='1,0,0,1,0,0'&&x.w===1280));
+ assert.ok(r.d.some(x=>x.src&&x.src.includes('bd-sprites')&&x.tf===null),'near snow');
+ // thawed after the cast, and nothing at all while skipping
+ r=rec();h.c.drawBeAnUnder(r.ctx,1+T.vfxEnd+50);h.c.drawBeAnVfx(r.ctx,1+T.vfxEnd+50);assert.equal(r.d.filter(x=>x.src&&x.src.includes('/bd-')).length,0);
+ h.c.__hvIsSkipping=()=>true;r=rec();h.c.drawBeAnUnder(r.ctx,1+2000);h.c.drawBeAnVfx(r.ctx,1+2000);assert.equal(r.d.filter(x=>x.src&&x.src.includes('/bd-')).length,0);
+});

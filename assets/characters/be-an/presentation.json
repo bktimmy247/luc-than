@@ -50,7 +50,12 @@
     "vfx-basic",
     "vfx-ultimate",
     "shield",
-    "ice"
+    "ice",
+    "bd-cloud",
+    "bd-light",
+    "bd-ground",
+    "bd-sprites",
+    "bd-frost"
   ],
   "states": {
     "idle": [
