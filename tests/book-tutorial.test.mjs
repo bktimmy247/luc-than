@@ -174,15 +174,17 @@ test('every page has a narrated line in the male voice the owner chose', () => {
   const { STEPS, VOICES, VOICE_DEFAULT } = g.HonVietBookSteps;
   assert.equal(VOICE_DEFAULT, 'nam');
   assert.deepEqual(Object.keys(VOICES), ['nam'], 'the female trial voice is not shipped');
-  // Hai trang Chiêu Mộ tân thủ chưa thu giọng (cần owner duyệt credit ElevenLabs); chúng đọc im lặng.
-  for (const s of STEPS) {
-    if (s.starterPull && !VOICES.nam[s.key]) continue;
-    const url = VOICES.nam[s.key];
-    assert.match(url, /^assets\/audio\/thien-thu\/nam\/\d-[a-z]+\.mp3$/, s.key);
+  // Mọi trang đều có giọng, cả 2 trang Chiêu Mộ tân thủ; lời chào nằm ở trang đầu.
+  const keys = STEPS.map(s => s.key);
+  assert.equal(STEPS[0].key, 'summon', 'the greeting page comes first');
+  for (const k of keys) {
+    const url = VOICES.nam[k];
+    assert.match(url, /^assets\/audio\/thien-thu\/nam\/\d-[a-z-]+\.mp3$/, k);
     assert.ok(existsSync(url), url);
     const size = readFileSync(url).length;
     assert.ok(size > 20000 && size < 400000, url + ' ' + size);
   }
+  assert.equal(JSON.stringify(Object.keys(VOICES.nam).sort()), JSON.stringify([...keys].sort()), 'one line per page');
   assert.ok(!existsSync('assets/audio/thien-thu/nu'));
 });
 
@@ -235,9 +237,10 @@ test('narration plays the open page, fades on exit, waits for a tap when audio i
   const flush = async () => { for (let i = 0; i < 5; i++) { await new Promise(r => setImmediate(r)); while (timers.length) timers.shift()(); } };
   const api = env.api;
   assert.equal(api.voiceLevel(), 0.8, 'follows the sound effects slider');
-  // the two starter pages have no voice yet; Trang Một (city) is step 2
+  assert.equal(api.voiceUrl(0), 'assets/audio/thien-thu/nam/0-summon.mp3', 'greeting page');
+  assert.equal(api.voiceUrl(1), 'assets/audio/thien-thu/nam/0-pull.mp3');
   api.playVoice(2, 650); await flush();
-  assert.deepEqual(log.find(x => x[0] === 'start'), ['start', 'assets/audio/thien-thu/nam/1-city.mp3']);
+  assert.deepEqual(log.find(x => x[0] === 'start'), ['start', 'assets/audio/thien-thu/nam/1-city-khong-chao.mp3']);
   assert.deepEqual(log.find(x => x[0] === 'ramp'), ['ramp', 0.8, 10.06]);
   log.length = 0; api.stopVoice(200);
   assert.deepEqual(log.find(x => x[0] === 'ramp'), ['ramp', 0.0001, 10.2]);

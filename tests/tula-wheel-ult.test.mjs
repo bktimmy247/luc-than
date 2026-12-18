@@ -7,13 +7,15 @@ import vm from 'node:vm';
 // Nghiệp Hỏa Tu La ultimate — owner 16/12/2026 revision 2: Tu La takes one short step to just in front of our own
 // front row (no dash into the enemy), exactly 6 painted wheels orbit him, each launched wheel is REMOVED from the
 // orbit (6->5->...->0), rolls across the enemy line and vanishes at the far end ("tan luon", no return arc).
-// Visual only: power 2.8, hits [2880], release 2480, area/cinematic/sfx are untouched (see the hero.json checks).
+// Power 2.8, release 2480, area/cinematic/sfx are untouched (see the hero.json checks). Owner 18/12/2026 ("e làm tiếp
+// 545 548 đi"): the 280% lands in 6 beats, one per wheel as it crosses the target (wheels.beat), first beat still 2880.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
 const SLUG = 'nghiep-hoa-tu-la';
 const hero = JSON.parse(readFileSync(`assets/characters/${SLUG}/hero.json`, 'utf8'));
 const ult = hero.battle.actions.ultimate;
 const pack = JSON.parse(readFileSync(hero.vfxMeta, 'utf8'));
 const ART = ['vfx-wheel', 'vfx-wheel-fire'];
+const PLUME = 'vfx-wheel-plume';
 const MARK = '// ---- hero.json battle.actions.<kind>.wheels';
 
 function webpSize(buf) {
@@ -25,7 +27,7 @@ function webpSize(buf) {
 
 const def = (() => {
   const clips = {};
-  for (const key of ART) {
+  for (const key of [...ART, PLUME]) {
     const c = pack.clips[key];
     clips[key] = { ...c, pageFrames: c.frames, pages: [{ src: hero.vfxBase + c.file, cols: c.cols, rows: c.rows, atlasWidth: c.atlasWidth, atlasHeight: c.atlasHeight }] };
   }
@@ -39,7 +41,8 @@ test('Tu La wheels: visual-only block, owner timing and damage untouched', () =>
   assert.equal(Object.keys(ult).at(-1), 'wheels', 'new block appended after the owner-tuned ones');
   for (const k of ART) { assert.ok(def.clips[k], k); assert.equal(w[k === 'vfx-wheel' ? 'vfx' : 'fire'], k, k); }
   assert.equal(hero.kit.ultimate.fx.power, 2.8);
-  assert.deepEqual(ult.hits, [2880]);
+  assert.equal(ult.hits[0], 2880, 'first beat unchanged');
+  assert.deepEqual(ult.hits, Array.from({ length: w.count }, (_, i) => 2880 + i * w.every), 'one beat per wheel, as each crosses the target');
   assert.equal(ult.release, 2480);
   assert.equal(ult.vfxEnd, 4032);
   assert.equal(ult.recovery, 4032);
@@ -65,7 +68,7 @@ test('Tu La wheels: both painted clips are cut from the hero own atlas, hashed, 
     assert.match(c.generator, /build-tula-wheels\.py/);
     rows.push(key);
   }
-  assert.deepEqual(readdirSync(hero.vfxBase).filter(f => f.startsWith('vfx-wheel')).sort(), ART.map(k => pack.clips[k].file).sort());
+  assert.deepEqual(readdirSync(hero.vfxBase).filter(f => /^vfx-wheel(-fire)?-[0-9a-f]{8}\.webp$/.test(f)).sort(), ART.map(k => pack.clips[k].file).sort());
   const page = pack.clips['vfx-wheel'];
   assert.ok(page.atlasWidth * page.atlasHeight * 4 < 512 * 1024, 'wheel disc is a small atlas');
   assert.match(pack.clips['vfx-wheel'].role, /cell 3 of vfx-ultimate/);
@@ -229,7 +232,7 @@ for (const actorX of [430, 966])
         if (info.wheels && age > Math.max(...info.wheels.rolls.map(r => r.done)) + 1) {
           // every wheel has returned and vanished; only the fading painted burn track stays on the floor
           if (under) assert.deepEqual([...new Set(r.ops.map(o => o.src))].filter(s => s !== 'vfx-wheel-fire'), [], `@${age} only the burn track below`);
-          else assert.equal(r.ops.length, 0, `@${age} front wheels vanished`);
+          else assert.equal(r.ops.filter(o => o.src !== PLUME).length, 0, `@${age} front wheels vanished (a beat plume may still fade)`);
         }
       }
     }
@@ -253,7 +256,7 @@ test('reduced motion keeps the painted wheels but drops smear/glow; skipping dra
 });
 
 test('wiring: the cast waits for both wheel clips, and both draw passes are hooked into the runtime', () => {
-  assert.ok(runtime.includes('...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire]:[])].filter(Boolean);'));
+  assert.ok(runtime.includes('...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);'));
   const rt = runtime.replace(/\r\n/g, '\n');
   assert.ok(rt.includes(" if(typeof drawAuthoredWheelsUnder==='function')drawAuthoredWheelsUnder(ctx,time);\n}"));
   assert.ok(rt.includes(" if(typeof drawAuthoredWheels==='function')drawAuthoredWheels(ctx,time);\n if(typeof authoredFeel!=="));
@@ -305,4 +308,50 @@ test('battle.html carries the wheel runtime, the block and both art files', () =
   assert.ok(html.includes("if(typeof drawAuthoredWheels==='function')drawAuthoredWheels(ctx,time);"));
   for (const key of ART) assert.ok(html.includes(pack.clips[key].file), key);
   assert.ok(html.includes('"wheels":{'), 'wheels block embedded in the battle page');
+});
+
+// ---- owner 18/12/2026 ("e làm tiếp 545 548 đi"): one damage beat per wheel + the painted flame plume -------------
+test('beat plume: cut from cell 13 of the own atlas, hashed, one file, source-over', () => {
+  const c = pack.clips[PLUME];
+  assert.ok(c, PLUME);
+  assert.equal(ult.wheels.beat.plume, PLUME);
+  assert.match(c.file, /^vfx-wheel-plume-[0-9a-f]{8}\.webp$/);
+  const buf = readFileSync(hero.vfxBase + c.file);
+  assert.equal(createHash('sha256').update(buf).digest('hex').slice(0, 8), c.file.slice(-13, -5));
+  assert.deepEqual(webpSize(buf), [c.atlasWidth, c.atlasHeight]);
+  assert.equal(c.blend, 'source-over');
+  assert.match(c.role, /cell 13 of vfx-ultimate/);
+  assert.match(c.generator, /build-tula-plume\.py/);
+  assert.equal(c.foot, c.cellH, 'anchored at its foot');
+  assert.deepEqual(readdirSync(hero.vfxBase).filter(f => f.startsWith(PLUME)), [c.file]);
+  assert.equal(ult.sfx.find(x => x.at === 'hit').hit, 0, 'hit cue stays on the first beat only (sound unchanged)');
+});
+
+test('beat plume: one plume per beat on the primary target, rises from its feet, fades, never white or additive', () => {
+  const { s, info } = scope();
+  const target = s.getUnit(info.targets[0]), every = ult.wheels.every, n = ult.hits.length;
+  let seen = 0;
+  for (let k = 0; k < n; k++) {
+    const r = recorder(); s.drawAuthoredWheels(r.ctx, ult.hits[k] + 200);
+    assert.deepEqual(r.bad, []); assert.equal(r.depth(), 0);
+    const plumes = r.ops.filter(o => o.src === PLUME);
+    assert.ok(plumes.length >= 1 && plumes.length <= 4, `beat ${k}: ${plumes.length} plume(s) on screen`);
+    for (const o of plumes) {
+      assert.equal(o.comp, 'source-over');
+      assert.ok(o.alpha > 0 && o.alpha <= 1);
+      const ys = o.pts.map(p => p[1]), xs = o.pts.map(p => p[0]);
+      assert.ok(Math.abs(Math.max(...ys) - target.y) < 1, 'standing on the target floor');
+      assert.ok(Math.min(...xs) < target.x && Math.max(...xs) > target.x, 'over the target');
+      assert.ok(Math.min(...ys) >= 0, 'whole plume inside the world');
+    }
+    seen += plumes.length;
+  }
+  assert.ok(seen >= n);
+  const before = recorder(); s.drawAuthoredWheels(before.ctx, ult.hits[0] - 5);
+  assert.equal(before.ops.filter(o => o.src === PLUME).length, 0, 'nothing before the first beat');
+  const after = recorder(); s.drawAuthoredWheels(after.ctx, ult.hits[n - 1] + ult.wheels.beat.ms + 5);
+  assert.equal(after.ops.filter(o => o.src === PLUME).length, 0, 'gone after the last beat');
+  const h = k => { const r = recorder(); s.drawAuthoredWheels(r.ctx, ult.hits[k] + 300); const o = r.ops.filter(x => x.src === PLUME).at(-1); const ys = o.pts.map(p => p[1]); return Math.max(...ys) - Math.min(...ys); };
+  assert.ok(h(n - 1) > h(0), 'the big last wheel throws the tallest plume');
+  assert.ok(every > 0);
 });
