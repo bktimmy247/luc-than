@@ -100,7 +100,12 @@
         "clip": "ultimate",
         "release": 2700,
         "hits": [
-          3100
+          3100,
+          3600,
+          4050,
+          4500,
+          4950,
+          5400
         ],
         "vfxEnd": 5800,
         "recovery": 6000,
@@ -116,7 +121,8 @@
           },
           {
             "cue": "khiet-dan-ultimate-hit",
-            "at": "hit"
+            "at": "hit",
+            "hit": 0
           }
         ],
         "area": {

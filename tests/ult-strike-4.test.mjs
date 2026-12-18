@@ -62,6 +62,12 @@ test('the change is additive: everything main had is unchanged except the stage 
       for (const k of ['size', 'mainSize', 'color']) { delete u.area.stageVariant[k]; delete w.area.stageVariant[k]; }
       assert.equal(u.area.stageVariant.kind, w.area.stageVariant.kind, slug + ': same variant kind');
     }
+    // owner 18/12/2026 ("Khiết Đan sao băng còn rơi thì còn nảy damage"): her ulti's one hit becomes six over the comet
+    // rain (first hit unchanged), and the hit sound keeps playing once, on the first hit
+    if (slug === 'khiet-dan') {
+      assert.equal(u.hits[0], w.hits[0], slug + ': first hit unchanged');
+      u.hits = w.hits; for (const s of u.sfx) if (s.at === 'hit') { assert.equal(s.hit, 0); delete s.hit; }
+    }
     assert.deepEqual(now, was, slug);
   }
 });

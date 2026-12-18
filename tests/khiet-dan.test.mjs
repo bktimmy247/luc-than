@@ -48,11 +48,12 @@ test("Khiết Đan basic: an empty front slot still lets the slash reach the bac
   assert.equal(hits(e,'1:khiet_dan','2:c','basic').length,0);
 });
 
-test("Khiết Đan ultimate: 1 hit(s), every enemy",()=>{
+// Owner 18/12/2026 ("Khiết Đan sao băng còn rơi thì còn nảy damage"): 6 hits over the comet rain, total still 200%.
+test("Khiết Đan ultimate: 6 hit(s), every enemy",()=>{
   const e=make([H('khiet_dan',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:khiet_dan','ultimate','2:a');
-  assert.equal(hits(e,'1:khiet_dan','2:a','ultimate').length,1);
-  assert.equal(hits(e,'1:khiet_dan','2:b','ultimate').length,1);
+  assert.equal(hits(e,'1:khiet_dan','2:a','ultimate').length,6);
+  assert.equal(hits(e,'1:khiet_dan','2:b','ultimate').length,6);
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----
@@ -94,4 +95,14 @@ test("Khiết Đan effect: passive always-on stats",()=>{
   e.unit('1:khiet_dan').splus.memory.fx={"bangHon":2};
   const m=e.modifiers('1:khiet_dan');
   assert.ok(Math.abs(m.attack-(0.08))<1e-9,'attack = 0.08');
+});
+
+test("Khiết Đan ultimate: the 6 comet hits add up to the same 200% as the old single hit",()=>{
+  const e=make([H('khiet_dan',1,0),H('a',2,0),H('b',2,1)]);
+  e.act('1:khiet_dan','ultimate','2:a');
+  const sum=hits(e,'1:khiet_dan','2:a','ultimate').reduce((s,x)=>s+x.amount,0);
+  const o=make([H('khiet_dan',1,0),H('a',2,0),H('b',2,1)]);
+  o.damage('1:khiet_dan','2:a',{multiplier:2,action:'ultimate',type:'elemental'});
+  const one=o.events.filter(x=>x.type==='damage'&&x.targetId==='2:a').reduce((s,x)=>s+x.amount,0);
+  assert.ok(one>0&&Math.abs(sum-one)<=6,`six hits ${sum} vs one hit ${one}`);
 });
