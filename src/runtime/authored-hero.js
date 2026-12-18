@@ -1686,9 +1686,9 @@ const AUTHORED_BACKDROPS={
   // the four words: each drops from above the frame and lands on its hit, with a shadow that grows on the floor,
   // a squash on landing and a ring of ink; earlier words dim as the next lands, all dissolve after the burst
   if(authoredBackdropImg(k.def,'vfx-bd-words')){
-   const LAY=[[-330,-80,520,.08],[300,-70,540,-.07],[-90,-90,560,.05],[40,-60,760,0]],go=1-authoredBackdropSm((age-h2-250)/550);
+   const LAY=[[-170,-190,540,.08],[170,-175,560,-.07],[-70,-205,580,.05],[20,-150,780,0]],go=1-authoredBackdropSm((age-h2-250)/550);
    for(let i=0;i<4&&go>0;i++){const T=i<hs.length?hs[i]:hit+i*300,[ox,oy,w,tilt]=LAY[i],h=w*.625,fall=300;
-    if(age<T-fall)continue;const x=Math.max(w/2+20,Math.min(k.W-w/2-20,cx+ox)),y=fy+oy;
+    if(age<T-fall)continue;const x=Math.max(w/2+20,Math.min(k.W-w/2-20,fx+ox)),y=fy+oy;
     const p=Math.min(1,(age-(T-fall))/fall),drop=p*p,land=age>=T?age-T:-1;
     const nxt=i+1<4?(i+1<hs.length?hs[i+1]:T+300):Infinity,dim=age>=nxt?.6:1;
     const sq=land>=0?1-.16*Math.exp(-land/90)*Math.cos(land/40):1,sy=land>=0?1/sq:1+.18*drop;
@@ -1697,7 +1697,10 @@ const AUTHORED_BACKDROPS={
     ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=lv*go*.45*drop*dim;ctx.fillStyle='#0a0516';
     ctx.beginPath();ctx.ellipse(x,fy+30,w*.42*(.4+.6*drop),w*.42*SQ*.3*(.4+.6*drop),0,0,Math.PI*2);ctx.fill();ctx.restore();
     ctx.save();ctx.translate(x,wy+h*.5*(1-1/sy));ctx.rotate(tilt*(1-drop*.6));ctx.scale(sq,sy);
-    authoredBackdropCell(k,'vfx-bd-words',i,-w/2,-h/2,w,h,lv*go*dim*Math.min(1,p*3),'source-over');ctx.restore();
+    const wa=lv*go*dim*Math.min(1,p*3),bl=land>=0?.55+.45*Math.exp(-land/260):.55;
+    authoredBackdropCell(k,'vfx-bd-words',i,-w/2,-h/2,w,h,wa,'source-over');
+    // violet bloom so the dark ink reads on the dark void, stronger as it lands (additive, violet, never white)
+    authoredBackdropCell(k,'vfx-bd-words',i,-w*.56,-h*.56,w*1.12,h*1.12,wa*bl,'lighter');ctx.restore();
     if(land>=0)for(let j=0;j<8;j++){const R=q=>authoredBackdropRand(j+700+i*16,q),a=R(1)*Math.PI*2,f=authoredBackdropSm(land/(140+R(2)*100));
      const d=(w*.3+R(3)*w*.35)*f,s=(26+R(4)*30)*(i===3?1.5:1);
      authoredBackdropSprite(k,'vfx-bd-sprites',[3,6,7][j%3],Math.max(40,Math.min(k.W-40,x+Math.cos(a)*d)),fy+30+Math.sin(a)*d*SQ*.6-Math.sin(f*Math.PI)*30,s,s*(f<1?1:.55),R(5)*6,lv*go*Math.min(1,land/50),'source-over');}
