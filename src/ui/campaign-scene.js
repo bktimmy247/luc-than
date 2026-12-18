@@ -789,9 +789,11 @@ function renderPreparationBench(owned, draft) {
   // Keep card and image nodes on selection/filter changes: no re-fetch or
   // re-decode of unchanged portraits, and keyboard focus/scroll stay put.
   if (bench.dataset.rosterKey !== rosterKey) {
+    sceneState.benchImageObserver?.disconnect();
+    sceneState.benchImageObserver = null;
     const cards = owned.map(id => {
       const name = escapeScene(DATA.heroes[id].name);
-      return `<button type="button" data-scene-hero="${escapeScene(id)}" class="cs-bench-hero"><img loading="lazy" decoding="async" src="${escapeScene(portraitSrc(id, 'card'))}" alt=""><b>${name}</b><small></small><span class="cs-deployed-tick" aria-hidden="true"></span></button>`;
+      return `<button type="button" data-scene-hero="${escapeScene(id)}" class="cs-bench-hero"><img loading="lazy" decoding="async" data-bench-src="${escapeScene(portraitSrc(id, 'card'))}" alt=""><b>${name}</b><small></small><span class="cs-deployed-tick" aria-hidden="true"></span></button>`;
     });
     bench.innerHTML = cards.join('');
     bench.dataset.rosterKey = rosterKey;
@@ -811,6 +813,30 @@ function renderPreparationBench(owned, draft) {
     if (caption.textContent !== level) caption.textContent = level;
     button.hidden = selectedElement !== 'all' && hero.he !== selectedElement;
   }
+  if (sceneState.benchImageObserver) return;
+  const pending = bench.querySelectorAll('img[data-bench-src]');
+  const reveal = image => {
+    const src = image.dataset.benchSrc;
+    delete image.dataset.benchSrc;
+    if (src) image.src = src;
+  };
+  const scroll = root.querySelector('.cs-prep-scroll');
+  if (typeof IntersectionObserver !== 'function' || !scroll) {
+    pending.forEach(reveal);
+    return;
+  }
+  // Native lazy loading can request the whole grid inside a clipped scroller.
+  // Do not give offscreen portraits a URL until they approach the scrollport.
+  const observer = new IntersectionObserver(entries => {
+    if (sceneState.benchImageObserver !== observer) return;
+    for (const entry of entries) {
+      if (!entry.isIntersecting || !entry.target.isConnected) continue;
+      reveal(entry.target);
+      observer.unobserve(entry.target);
+    }
+  }, { root: scroll, rootMargin: '120px 0px' });
+  sceneState.benchImageObserver = observer;
+  pending.forEach(image => observer.observe(image));
 }
 
 function renderPreparationField() {
@@ -865,6 +891,7 @@ function onSceneRoute(name) {
   if (!sceneState.active) {
     clearPreparationDrag(); suppressSlotClick = false;
     stopSceneClock(); sceneState.draft = null; sceneState.preparationIdleStarts = null; sceneState.launching = false;
+    sceneState.benchImageObserver?.disconnect(); sceneState.benchImageObserver = null;
     sceneState.scope?.dispose(); sceneState.scope = null;
     if (sceneState.root) {
       const dialogs = sceneState.root.querySelectorAll?.('dialog');
@@ -932,6 +959,7 @@ function updateLaunchState() {
 function cancelPreparation() {
   clearPreparationDrag(); suppressSlotClick = false;
   sceneState.draft = null; sceneState.preparationIdleStarts = null; sceneState.checkpoint = null;
+  sceneState.benchImageObserver?.disconnect(); sceneState.benchImageObserver = null;
   sceneState.root.querySelector('.cs-prepare').hidden = true;
   sceneState.root.querySelector('.cs-home').hidden = false;
   sceneState.root.querySelector('.cs-landscape').append(sceneState.canvas);

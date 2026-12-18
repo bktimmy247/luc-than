@@ -53,7 +53,12 @@ try{for(const [width,height] of [[390,844],[1280,800]]){
   // Filtering must preserve card/image nodes rather than recreating the roster.
   await page.evaluate(`window.__qaBenchImages=[...document.querySelectorAll('[data-prep-bench] img')]`);
   assert.ok(await page.evaluate('__qaBenchImages.length > 0 && __qaBenchImages.every(i=>i.loading==="lazy" && i.decoding==="async")'));
-  run.bench=await page.evaluate('({total:__qaBenchImages.length, loaded:__qaBenchImages.filter(i=>i.complete&&i.naturalWidth).length})');
+  await page.wait('__qaBenchImages.slice(0,5).every(i=>i.complete&&i.naturalWidth>0)');
+  run.bench=await page.evaluate('({total:__qaBenchImages.length, requested:__qaBenchImages.filter(i=>i.hasAttribute("src")).length})');
+  assert.ok(run.bench.requested<run.bench.total,'portraits deep in the list must not start loading');
+  await page.evaluate('__qaBenchImages.at(-1).scrollIntoView({block:"center",behavior:"instant"})');
+  await page.wait('__qaBenchImages.at(-1).complete&&__qaBenchImages.at(-1).naturalWidth>0');
+  await page.evaluate('document.querySelector(".cs-prep-scroll").scrollTop=0');
   await page.click('.cs-prepare [data-scene-element]:not([data-scene-element="all"])');
   assert.ok(await page.evaluate('__qaBenchImages.some(i=>i.closest("button").hidden)'));
   await page.click('.cs-prepare [data-scene-element="all"]');
