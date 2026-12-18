@@ -160,7 +160,7 @@ function drawBeAnVfx(ctx,time){
  }
  for(const [id,ice] of beAnIces){
   const t=ice.target;if(ice.battleId!==state.battleId||!t||t.hp<=0||!t.statuses?.some(s=>s.type==='timeFreeze'&&(s.sourceId==null||s.sourceId===ice.actor.id))){beAnIces.delete(id);continue;}
-  if(ice.seen!==time)beAnIce(ctx,t,BE_AN_ICE_HOLD[Math.floor((time-ice.at)*ice.speed/90)%6]);
+  if(ice.seen!==time)beAnIce(ctx,t,BE_AN_ICE_HOLD[Math.floor((time-ice.at)*ice.speed/90)%6],.48);
  }
 }
 // vfx-ultimate drawings: 0-87 the seal tumbling down (growing), 88-95 belly hits the water, 96-105 belly slide in
@@ -172,7 +172,7 @@ function beAnRing(ctx,x,y,scale,d,dur){
 }
 // The ice block stays on a frozen enemy for as long as Bé An's freeze holds it, translucent so the enemy shows through.
 const BE_AN_ICE_HOLD=[8,9,10,11,10,9];
-function beAnIce(ctx,t,frame){ctx.save();ctx.globalAlpha*=.62;beAnSprite(ctx,'ice',frame,t.x,t.y+6,beAnScale(t)*(BE_AN_META.clips.idle.body/160)*1.05,false,1.35);ctx.restore();}
+function beAnIce(ctx,t,frame,alpha=.62){ctx.save();ctx.globalAlpha*=alpha;beAnSprite(ctx,'ice',frame,t.x,t.y+6,beAnScale(t)*(BE_AN_META.clips.idle.body/160)*1.05,false,1.35);ctx.restore();}
 function beAnFade(d,hold,out){return d<hold?1:Math.max(0,1-(d-hold)/out);}
 function drawBeAnUltimate(ctx,info,plan,age,mirror,time){
  const hit2=BE_AN_META.timeline.ultimate.hits[2],ringScale=u=>beAnScale(u)*(BE_AN_META.clips.idle.body/160);
