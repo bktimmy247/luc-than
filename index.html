@@ -4044,9 +4044,23 @@ function floatText(t,txt,color,big){ if(S.hideNumbers) return; floats.push({x:t.
 
 /* turn strip */
 
-/* render loop */
-let last=performance.now();
-function renderLoop(){ drawVnStars(); requestAnimationFrame(renderLoop); }
+/* story starfield lifecycle */
+let vnStarFrame = null;
+function syncVnStars(name = ST.screen) {
+  if (name !== 'story' || document.hidden) {
+    if (vnStarFrame !== null) cancelAnimationFrame(vnStarFrame);
+    vnStarFrame = null;
+  } else if (vnStarFrame === null) {
+    vnStarFrame = requestAnimationFrame(renderLoop);
+  }
+}
+function renderLoop() {
+  vnStarFrame = null;
+  if (ST.screen !== 'story' || document.hidden) return;
+  drawVnStars();
+  syncVnStars();
+}
+document.addEventListener('visibilitychange', () => syncVnStars());
 function nm(c){ return `<b style="color:${c.isHero?'#3fd6a0':'#e8455f'}">${c.name}</b>`; }
 
 /* HV_HOST_BATTLE_ATLASES_V1 */
@@ -4356,7 +4370,7 @@ function unlockBgm(){ if(!bgmUnlocked) playBgm(desiredBgm(ST.screen)); }
 ['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,unlockBgm,{once:true,passive:true}));
 window.__MG_BGM={player:bgmPlayer,tracks:BGM_TRACKS,play:playBgm};window.__HV_BGM_RETRY=()=>playBgm(window.__HV_BGM_TRACK_KEY||desiredBgm(ST.screen));
 function showScreen(name){ if(name!=='heroDetail')window.__HV_LINH_DONG_CACHE?.clear();
-  window.HonVietReturnContext?.beforeScreenChange?.({name,from:ST.screen,heroId:ST._heroDetailId}); for(const k in SCREENS){ const el=document.getElementById(SCREENS[k]); if(el) el.style.display=(k===name?'block':'none'); } document.getElementById('progToast')?.classList.remove('show'); if(name==='heroes'&&typeof renderHeroes==='function') renderHeroes(); ST.screen=name; playBgm(desiredBgm(name)); window.HonVietCampaignScene?.onRoute(name); }
+  window.HonVietReturnContext?.beforeScreenChange?.({name,from:ST.screen,heroId:ST._heroDetailId}); for(const k in SCREENS){ const el=document.getElementById(SCREENS[k]); if(el) el.style.display=(k===name?'block':'none'); } document.getElementById('progToast')?.classList.remove('show'); if(name==='heroes'&&typeof renderHeroes==='function') renderHeroes(); syncVnStars(name); ST.screen=name; playBgm(desiredBgm(name)); window.HonVietCampaignScene?.onRoute(name); }
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
 function rewardIcon(label){ const x=String(label||''); if(x.includes('💎')||/ngọc/i.test(x))return '💎'; if(x.includes('🪙')||/vàng/i.test(x))return '🪙'; if(x.includes('⚡'))return '⚡'; if(x.includes('mảnh')||x.includes('🧩'))return '🧩'; if(/tướng|gia nhập/i.test(x))return '✦'; return '🎁'; }
 function showRewardCeremony(title,desc,items,icon='🎁',kicker='Phần thưởng'){ const v=document.getElementById('rewardVeil'); if(!v)return toast(title); v.removeAttribute('data-reward-kind'); const card=v.querySelector('.rewardcard'); if(card){card.classList.remove('star-up-ceremony');card.querySelector('.star-up-close')?.remove();} const burst=document.getElementById('rewardBurst'); burst.replaceChildren(); burst.hidden=false; burst.removeAttribute('aria-label'); burst.textContent=icon; const close=document.getElementById('rewardClose'); if(close)close.textContent='Thu nhận'; document.getElementById('rewardKicker').textContent=kicker; document.getElementById('rewardTitle').textContent=title; document.getElementById('rewardDesc').innerHTML=desc||''; const box=document.getElementById('rewardItems'); box.innerHTML=(items||[]).map(it=>`<div class="rewarditem"><span>${it.icon||rewardIcon(it.label)}</span>${it.value?`<b>${it.value}</b>`:''}<small>${it.label||''}</small></div>`).join(''); v.classList.add('show'); v.setAttribute('aria-hidden','false'); document.getElementById('rewardClose').focus(); }
@@ -6825,7 +6839,6 @@ persist(); navTo('hub'); refreshResbar();
   /* Warm the HTTP cache for the real battle document while the player is in the hub. */
   try { const pf=document.createElement('link'); pf.rel='prefetch'; pf.href='battle.html'; document.head.appendChild(pf); } catch (_) {}
 setInterval(()=>{ if(ST.screen!=='battle') refreshResbar(); },1000);
-requestAnimationFrame(renderLoop);
 </script>
 
 <script>

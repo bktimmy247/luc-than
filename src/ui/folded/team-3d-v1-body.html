@@ -318,8 +318,31 @@
   const UI = [
     'assets/ui/an-ba-dao/logo-v1.webp',
     'assets/ui/team/team-concept-tray.webp', 'assets/ui/team/slot-frame.webp',
-    'assets/ui/expedition/monglo-full.webp', 'assets/ui/expedition/back-medal.webp', 'assets/ui/expedition/floor-plaque.webp'
+    'assets/ui/expedition/back-medal.webp'
   ];
+  // Hành Tẩu loads these from its own styles if opened before the warmup.
+  const DEFERRED_UI = [
+    'assets/ui/expedition/monglo-full.webp', 'assets/ui/expedition/floor-plaque.webp'
+  ];
+  function scheduleDeferredUI() {
+    if (window.navigator?.connection?.saveData) return;
+    const warm = () => {
+      if (document.hidden || window.navigator?.connection?.saveData ||
+          (typeof ST === 'object' && ST?.screen && ST.screen !== 'hub')) return;
+      for (const src of DEFERRED_UI) {
+        const url = new URL(src, document.baseURI).href;
+        const entries = window.performance?.getEntriesByName?.(url, 'resource') || [];
+        if (entries.some(entry => entry.decodedBodySize > 0 || entry.responseStatus === 200)) continue;
+        const im = new Image();
+        im.fetchPriority = 'low';
+        im.src = src;
+      }
+    };
+    setTimeout(() => {
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warm, { timeout: 3000 });
+      else warm();
+    }, 1200);
+  }
   let started = false;
   const css = `
 #hvBoot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
@@ -354,10 +377,17 @@
   function loadImg(src) {
     return new Promise(res => {
       const im = new Image(); im.decoding = 'async';
-      let fin = false; const done = () => { if (!fin) { fin = true; res(); } };
+      let fin = false;
+      const done = () => {
+        if (fin) return;
+        fin = true;
+        clearTimeout(deadline);
+        im.onload = im.onerror = null;
+        res();
+      };
+      const deadline = setTimeout(done, 20000);
       im.onload = () => { (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(done); };
       im.onerror = done; im.src = src;
-      setTimeout(done, 20000);
       (window.__hvBootKeep = window.__hvBootKeep || []).push(im);
     });
   }
@@ -371,7 +401,7 @@
   const fill = el.querySelector('.hvb-fill'), pct = el.querySelector('.hvb-pct'), label = el.querySelector('.hvb-label');
     const ids = Object.keys(P.heroes).filter(id => P.heroes[id].owned && DATA.heroes && DATA.heroes[id]);
     let closed = false;
-    const close = () => { if (closed) return; closed = true; el.classList.add('is-done'); setTimeout(() => { el.remove(); }, 600); window.HV_BOOT_DONE = true; };
+    const close = () => { if (closed) return; closed = true; el.classList.add('is-done'); setTimeout(() => { el.remove(); scheduleDeferredUI(); }, 600); window.HV_BOOT_DONE = true; };
     Promise.all(ids.map(urlsFor)).then(lists => {
       const all = [...new Set(UI.concat(...lists))];
       let n = 0, k = 0;
