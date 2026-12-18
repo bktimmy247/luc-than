@@ -3038,7 +3038,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire]:[])].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -4052,6 +4052,30 @@ function drawAuthoredWheelsPart(ctx,time,under){
    }
    authoredWheelsSprite(ctx,def,w.vfx,st,0,st.alpha,false,true);
   }
+  if(w.beat)drawAuthoredWheelBeats(ctx,info,o,w,age,reduced);
+ }
+}
+// Owner 18/12/2026 ("e làm tiếp 545 548 đi", the damage lands with what you see): wheels.beat. The ulti lands one
+// damage beat per wheel on the primary target (hero.json hits = hits[0] + i*every, the moment wheel i crosses it);
+// on each beat the hero's own painted red flame plume (vfx-wheel-plume, cell 13 of vfx-ultimate) erupts from the
+// target's feet: rises in ~90 ms, holds, fades by `ms`, never taller than the room above a top-row target. Each wheel's plume is a little taller (`grow`), the big last
+// wheel's tallest (`big`). Source-over, alternately mirrored; no white, no filter. Damage itself stays in combat.
+function drawAuthoredWheelBeats(ctx,info,o,w,age,reduced){
+ const b=w.beat,def=info.def,key=b.plume,c=key&&def.clips[key];if(!c)return;
+ const hits=Array.isArray(info.spec.hits)?info.spec.hits:[],ms=Math.max(120,Number(b.ms)||480);
+ const t=getUnit((info.targets||[])[0]);if(!t)return;
+ const th=authoredBodyHeight(t)||o.h,n=hits.length;
+ for(let k=0;k<n;k++){
+  const d=age-Number(hits[k]);if(!(d>=0&&d<ms))continue;
+  const p=d/ms,rise=reduced?1:authoredWheelsSmooth(Math.min(1,d/90));
+  const alpha=(Number(b.alpha)||.92)*(p<.5?1:Math.pow(Math.max(0,1-(p-.5)/.5),1.2));
+  // never past the top of the visible world: a top-row target keeps the whole plume on screen (no frame-edge cut)
+  const top=(typeof view!=='undefined'&&view&&view.scale>0)?Math.max(0,-view.offsetY/view.scale):0;
+  const height=Math.min(th*(Number(b.scale)||1)*(1+(Number(b.grow)||0)*k)*(k===n-1?(Number(b.big)||1):1),Math.max(th*.5,t.y-top-6))*(.9+.1*rise);
+  ctx.save();
+  ctx.translate(t.x,t.y);ctx.scale(1,Math.max(.05,rise));ctx.translate(-t.x,-t.y);
+  authoredSprite(ctx,def,key,0,t.x+((k%3)-1)*th*.05,t.y,height/c.cellH,k%2===1,{alpha:Math.max(0,Math.min(1,alpha))});
+  ctx.restore();
  }
 }
 function drawAuthoredWheelsUnder(ctx,time){drawAuthoredWheelsPart(ctx,time,true);}
