@@ -316,11 +316,9 @@ installFoldedFragment(root, { fragment: 'arena-runtime-v1-body.html', id: 'hv-ar
 installFoldedFragment(root, { fragment: 'hunt-runtime-v1-head.html', id: 'hv-hunt-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'hunt-runtime-v1-body.html', id: 'hv-hunt-js', at: 'body' });
 installFoldedFragment(root, { file: 'battle.html', fragment: 'hunt-runtime-v1-battle-head.html', id: 'hv-hunt-battle-js', at: 'head' });
-// S6-coupled: festival-runtime-v1.mjs folded — exact injected output committed as fragment(s)
-// in src/ui/folded/ and installed here at the old chain position. Owner file kept
-// unimported (tests read/execute it); source index.html unchanged.
-installFoldedFragment(root, { fragment: 'festival-runtime-v1-head.html', id: 'hv-festival-css', at: 'head' });
-installFoldedFragment(root, { fragment: 'festival-runtime-v1-body.html', id: 'hv-festival-js', at: 'body' });
+// Assemble Festival from its domain, UI and CSS at the original chain position.
+const { installFestivalRuntime } = await import('./festival-runtime-v1.mjs');
+installFestivalRuntime(root);
 // S6-fold: daily-runtime-v1.mjs folded. Its definition-owner source edits (HonVietDailyQuests
 // lookup wraps in questProgress/weeklyProgress consumers + HV_DAILY_DEFINITION_OWNER_V1 marker)
 // are pre-applied to source index.html; the lacquer-screen css + domain/runtime embeds install
