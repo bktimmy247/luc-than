@@ -1261,6 +1261,8 @@ function portraitSrc(heroId,kind='card'){if(typeof HV_IDLE_PORTRAIT!=='undefined
   const archetype=resolvedRoleArt(heroId);
   return archetype&&ROLE_ART_CROPS[archetype]?ROLE_ART_CROPS[archetype][0]:'';
 }
+// Hub top-left avatar: a face portrait (dialogue bust) reads far better in a 42px circle than a full-body pose.
+function hubAvatarSrc(heroId){return characterAsset(heroId,'dialogue')||characterAsset(heroId,'avatar')||'';}
 function heroThumbInline(heroId,kind='icon'){const a=characterAsset(heroId,kind)||characterAsset(heroId,'avatar');return a?`background-image:url('${a}');background-size:cover;background-position:center;background-repeat:no-repeat;color:transparent;`:'';}
 function heroThumbText(heroId,name){return characterAsset(heroId,'icon')||characterAsset(heroId,'avatar')?'':initials(name||DATA.heroes[heroId]?.name||'?');}
 
@@ -4507,7 +4509,7 @@ function renderArtHub(st){
     </div>
     <img class="hub-foreground-depth" src="assets/hub/foreground-v3240/vietnamese-gateway-foreground.png" alt="" draggable="false">
     <div class="art-top">
-      <div class="art-player"><div class="art-avatar${lead&&characterAsset(P.squad[0]?.id,'avatar')?' hero-hub-avatar':''}" style="${lead?heroThumbInline(P.squad[0]?.id,'avatar'):''}">${lead?heroThumbText(P.squad[0]?.id,lead.name):'HV'}</div><div class="art-playercopy"><b>${String(P.profile?.nick||'').replace(/[<>&"']/g,'')||lead?.name||'Kẻ Mất Ngủ'}</b><small>Lv.${P.playerLevel||P.level||1}</small><div class="art-power">🔥 ${hvShownPower(teamPower()).toLocaleString('vi-VN')}</div></div></div>
+      <div class="art-player"><div class="art-avatar${lead&&characterAsset(P.squad[0]?.id,'avatar')?' hero-hub-avatar':''}" style="${lead?heroThumbInline(P.squad[0]?.id,'avatar'):''}${lead&&hubAvatarSrc(P.squad[0]?.id)?`--hub-avatar-img:url('${hubAvatarSrc(P.squad[0]?.id)}');`:''}">${lead?heroThumbText(P.squad[0]?.id,lead.name):'HV'}</div><div class="art-playercopy"><b>${String(P.profile?.nick||'').replace(/[<>&"']/g,'')||lead?.name||'Kẻ Mất Ngủ'}</b><small>Lv.${P.playerLevel||P.level||1}</small><div class="art-power">🔥 ${hvShownPower(teamPower()).toLocaleString('vi-VN')}</div></div></div>
       <div class="art-resources"><div class="art-res" data-resource-go="campaign" role="button" tabindex="0" aria-label="Khiêu chiến để kiếm vàng"><i class="res-icon res-icon-gold" aria-hidden="true"></i><span class="res-value">${Number(P.gold||0).toLocaleString('vi-VN')}</span><span class="art-res-plus" aria-hidden="true">+</span></div><div class="art-res" data-resource-go="daily" role="button" tabindex="0" aria-label="Mở Lịch Luyện để nhận ngọc"><i class="res-icon res-icon-gem" aria-hidden="true"></i><span class="res-value">${Number(P.gems||0).toLocaleString('vi-VN')}</span><span class="art-res-plus" aria-hidden="true">+</span></div><div class="art-res" data-resource-go="daily" role="button" tabindex="0" aria-label="Mở Lịch Luyện để nhận thể lực"><i class="res-icon res-icon-energy" aria-hidden="true"></i><span class="res-value">${P.stamina||0}</span><span class="art-res-plus" aria-hidden="true">+</span></div></div>
     </div>
     <div class="art-side left">
