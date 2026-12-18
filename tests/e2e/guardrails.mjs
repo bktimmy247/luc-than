@@ -398,6 +398,21 @@ async function main() {
   const readyMsValue = await ev(`(()=>window.__GR&&window.__GR.readyMs!=null?window.__GR.readyMs:null)()`).catch(() => null);
   check('neg.battle.dom-legacy-absent', await ev(inFrame(`(()=>!document.getElementById('introPanel')&&!document.getElementById('reserveDeck')&&!document.getElementById('battleScreen'))()`)));
   await sleep(900);
+  // A new player meets the Thiên Thư guide book, and the battle holds its next
+  // turn while the book is open. The scripted clicks above go past the book, so
+  // read it here like a player does: press its button until it closes.
+  const bookAt = Date.now();
+  let bookPresses = 0;
+  for (let i = 0; i < 8; i++) {
+    const open = await ev(`(()=>{const r=document.getElementById('hvBookTut');return !!r&&r.dataset.phase==='book';})()`);
+    if (!open) break;
+    await waitFor(`(()=>!!document.querySelector('#hvBookTut .hbt-bar.is-on'))()`, 4000, 100);
+    await ev(`(()=>{const b=document.querySelector('#hvBookTut .hbt-cta');if(b)b.click();return !!b;})()`);
+    bookPresses++;
+    await sleep(1200);
+  }
+  const bookState = await ev(`(()=>{try{return JSON.stringify(window.HonVietBookTutorial&&window.HonVietBookTutorial.state());}catch(e){return 'n/a';}})()`);
+  note(`battle.book pressed ${bookPresses}x in ${Date.now() - bookAt}ms, state ${bookState}`);
   // The opening drum phase can run longer on a slow runner; snapshot once the
   // first actor is up so the battle structure does not depend on runner speed.
   // CI runners have been seen to hold the drum phase past 15 s, so allow 45 s.
