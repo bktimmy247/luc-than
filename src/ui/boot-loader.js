@@ -2,7 +2,10 @@
    Nap san anh cua MOI tuong dang so huu (idle, danh, chieu, trung don, chay, nga) + anh UI chinh,
    de vao tran / len dai doi hinh khong bi "tuong chua kip tai".
    Owner 12/11: PHAI tai het 100% moi vao game (bo moc 25 giay tu vao). Anh nao treo qua 20 giay
-   thi tinh la xong anh do de thanh tien do van chay toi 100%, khong ket mai. */
+   thi tinh la xong anh do de thanh tien do van chay toi 100%, khong ket mai.
+   18/12 (vao game nhanh): man tai chi doi UI + doi hinh dang ra tran (toi da 6 tuong, dung ban atlas
+   ma tran dau that su ve). Tuong con lai tai ngam sau khi vao Sanh: chi keo file ve bo nho dem trinh duyet,
+   2 file mot luc, tam dung khi dang danh tran (#hvBattleOverlay mo) / an tab / bat tiet kiem du lieu. ?bootAll=1 de tai het nhu cu. */
 (() => {
   const UI = [
     'assets/ui/an-ba-dao/logo-v1.webp',
@@ -50,6 +53,51 @@
       (window.__hvBootKeep = window.__hvBootKeep || []).push(im);
     });
   }
+  // Ban atlas tran dau dung (ready-v1 / ready-mobile-v1) thay cho atlas goc lon, giong __hvReadyClip trong battle.html.
+  const LOW_MEM_IOS = (() => { try { const n = navigator; return /iPad|iPhone|iPod/i.test(String(n.userAgent || '')) || (n.platform === 'MacIntel' && Number(n.maxTouchPoints || 0) > 1); } catch (_) { return false; } })();
+  function readyMap() {
+    return fetch('battle-readiness-assets.json', { cache: 'force-cache' })
+      .then(r => r.ok ? r.json() : [])
+      .then(list => {
+        const map = {};
+        (Array.isArray(list) ? list : []).forEach(v => { if (v && v.source && v.src && v.profile) (map[v.source] = map[v.source] || {})[v.profile] = v.src; });
+        return map;
+      }).catch(() => ({}));
+  }
+  // atlas goc co ban tran dau -> dung ban tran dau; rieng idle giu ca ban goc vi Sanh/Tran Hinh ve tu ban goc
+  function battleSet(urls, ready) {
+    const out = [];
+    urls.forEach(u => {
+      const v = ready[u];
+      if (!v) { out.push(u); return; }
+      const pick = LOW_MEM_IOS ? (v.mobile || v.desktop) : v.desktop;
+      if (pick) out.push(pick);
+      if (!pick || /\/idle-atlas\.webp$/.test(u)) out.push(u);
+    });
+    return out;
+  }
+  function squadIds(owned) {
+    const sq = (typeof P === 'object' && P && Array.isArray(P.squad) ? P.squad : [])
+      .map(s => s && (typeof s === 'string' ? s : s.id)).filter(id => id && owned.includes(id));
+    const ids = [...new Set(sq)].slice(0, 6);
+    return ids.length ? ids : owned.slice(0, 1);
+  }
+  // Tai ngam: chi lay file ve bo nho dem (khong giai ma, khong giu anh trong RAM)
+  function warmLater(urls) {
+    if (!urls.length) return;
+    try { if (navigator.connection && navigator.connection.saveData) return; } catch (_) {}
+    let k = 0;
+    const busy = () => document.hidden || !!document.querySelector('#hvBattleOverlay.is-open');
+    const one = () => {
+      if (k >= urls.length) return;
+      if (busy()) { setTimeout(one, 1500); return; }
+      const src = urls[k++];
+      let p;
+      try { p = fetch(src, { priority: 'low', credentials: 'same-origin' }).then(r => r.ok ? r.arrayBuffer() : null); } catch (_) { p = Promise.resolve(); }
+      p.catch(() => {}).then(() => setTimeout(one, 30));
+    };
+    setTimeout(() => { one(); one(); }, 1200);
+  }
   function run() {
     if (started) return; started = true;
     const st = document.createElement('style'); st.id = 'hvBootCss'; st.textContent = css; document.head.append(st);
@@ -58,11 +106,16 @@
     document.body.append(el);
     const TIPS = ['Mẹo: Xếp tướng đỡ đòn ở hàng trước để che chắn cho cả đội.','Mẹo: Bấm Đội gợi ý nhiều lần để xem các kiểu đội khác nhau.','Mẹo: Mỗi tầng Hành Tẩu cho chọn một Phúc Duyên, chọn hợp với đội đang có.','Mẹo: Đấu Hạng mỗi tuần có thưởng theo bậc hạng.']; let tipI = 0; const tipEl = el.querySelector('.hvb-tip'); const tipT = setInterval(() => { if (!tipEl || !el.isConnected) { clearInterval(tipT); return; } tipI = (tipI + 1) % TIPS.length; tipEl.textContent = TIPS[tipI]; }, 3000);
   const fill = el.querySelector('.hvb-fill'), pct = el.querySelector('.hvb-pct'), label = el.querySelector('.hvb-label');
-    const ids = Object.keys(P.heroes).filter(id => P.heroes[id].owned && DATA.heroes && DATA.heroes[id]);
-    let closed = false;
-    const close = () => { if (closed) return; closed = true; el.classList.add('is-done'); setTimeout(() => { el.remove(); }, 600); window.HV_BOOT_DONE = true; };
-    Promise.all(ids.map(urlsFor)).then(lists => {
-      const all = [...new Set(UI.concat(...lists))];
+    const owned = Object.keys(P.heroes).filter(id => P.heroes[id].owned && DATA.heroes && DATA.heroes[id]);
+    let bootAll = false;
+    try { bootAll = new URLSearchParams(location.search).get('bootAll') === '1'; } catch (_) {}
+    const now = bootAll ? owned : squadIds(owned), later = owned.filter(id => !now.includes(id));
+    let closed = false, rest = [];
+    const close = () => { if (closed) return; closed = true; el.classList.add('is-done'); setTimeout(() => { el.remove(); }, 600); window.HV_BOOT_DONE = true; warmLater(rest); };
+    Promise.all([Promise.all(now.map(urlsFor)), Promise.all(later.map(urlsFor)), bootAll ? Promise.resolve({}) : readyMap()]).then(([lists, laterLists, ready]) => {
+      const all = [...new Set(UI.concat(...lists.map(l => battleSet(l, ready))))];
+      const seen = new Set(all);
+      rest = [...new Set([].concat(...laterLists.map(l => battleSet(l, ready))))].filter(u => !seen.has(u));
       let n = 0, k = 0;
       const total = all.length || 1;
       label.textContent = 'Đang tải tài nguyên…';
