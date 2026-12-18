@@ -5,20 +5,22 @@
 #   vfx-bd-light   1 cell, additive light: rays, glow, ground pools
 #   vfx-bd-ground  1-2 cells, floor layers (see ground_cells: source-over / lighter)
 #   vfx-bd-sprites painted particles (rocks, lanterns, eyes, embers, bubbles, petals)
-#   vfx-bd-extra   the key element when there is one (moon, the great eye, flame tongues, jellyfish)
+#   vfx-bd-extra   the key element when there is one (moon, the great eye, flame tongues, jellyfish, brush strokes)
 # Writes content-hashed webp files into assets/vfx/<slug>/, the clip rows into provenance.json and the clip keys into
 # hero.json battle.actions.ultimate.cinematic.backdrop.art. Deterministic (fixed seeds).
-# Usage: python3 scripts/hero/build-ult-backdrops.py [--preview DIR]
+# Usage: python3 scripts/hero/build-ult-backdrops.py [--preview DIR] [--only SLUG[,SLUG]]
 import os, sys, json, hashlib, io
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ult_backdrops'))
 import themes as T
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HEROES = {'thach-thai-mau': 'rockfall', 'dang-lung-ngu-nu': 'lantern_night', 'bach-nhan-dong-nhan': 'eyes',
-          'chuc-long-hoa-dong': 'firesky', 'hai-nhan-dong-tu': 'abyss', 'thanh-de-xuan-than': 'spring'}
+          'chuc-long-hoa-dong': 'firesky', 'hai-nhan-dong-tu': 'abyss', 'thanh-de-xuan-than': 'spring',
+          'khaos': 'ink_void'}  # Khaos: owner 18/12/2026, ulti not grand enough yet
 GRID = {  # key -> (cols, rows) per theme where it is not a single column of full cells
     'rockfall': {'sprites': (4, 2)}, 'lantern_night': {'sprites': (4, 1)},
     'eyes': {'sprites': (4, 3), 'extra': (2, 2)}, 'firesky': {'sprites': (4, 1), 'extra': (3, 1)},
-    'abyss': {'sprites': (4, 1), 'extra': (2, 1)}, 'spring': {'sprites': (5, 1)}}
+    'abyss': {'sprites': (4, 1), 'extra': (2, 1)}, 'spring': {'sprites': (5, 1)},
+    'ink_void': {'sprites': (4, 2), 'extra': (1, 2)}}
 ROLE = {'cloud': 'drifting smoke or canopy over the frame (source-over)', 'light': 'additive light: rays, glow, ground pools',
         'ground': 'floor layers under the foes', 'sprites': 'painted particles', 'extra': 'key element of the scene'}
 def webp(img):
@@ -27,10 +29,12 @@ def webp(img):
     return b.getvalue()
 def main():
     prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
+    only = set(sys.argv[sys.argv.index('--only') + 1].split(',')) if '--only' in sys.argv else None
     for slug, theme in HEROES.items():
+        if only and slug not in only: continue
         d = getattr(T, theme)()
         layers = {'cloud': d['cloud'], 'light': d['light'], 'ground': d['ground'], 'sprites': d['sprites']}
-        for x in ('moon', 'bigeye', 'flames', 'jelly'):
+        for x in ('moon', 'bigeye', 'flames', 'jelly', 'strokes'):
             if x in d: layers['extra'] = d[x]
         vdir = os.path.join(ROOT, 'assets', 'vfx', slug); pfile = os.path.join(vdir, 'provenance.json')
         prov = json.load(open(pfile, encoding='utf8'))

@@ -129,6 +129,23 @@
             "to": 3500,
             "out": 400
           },
+          "backdrop": {
+            "theme": "ink-void",
+            "from": 1400,
+            "full": 2000,
+            "to": 3450,
+            "out": 500,
+            "alpha": 0.9,
+            "ground": 1,
+            "art": [
+              "vfx-bd-cloud",
+              "vfx-bd-light",
+              "vfx-bd-ground",
+              "vfx-bd-sprites",
+              "vfx-bd-extra"
+            ],
+            "source": "owner 18/12/2026 (\"ulti khao chưa thực sự đẹp và hoành tráng\", sau \"e khao nằm mới là khao\"): additive, cảnh nền vẽ bằng bộ vẽ riêng như sáu nền ulti 14/12, không chớp trắng, không che địch; sân chìm vào hư không mực tím: giọt mực bay ngược lên trời, hố đen mực mở dưới chân địch và xoáy nhanh dần, bút lông viết hai nét chéo qua địch đúng hai nhịp, hố sụp rồi nổ ở nhịp cuối, mực văng ra đọng lại trên sân"
+          },
           "zoom": {
             "from": 2770,
             "full": 2800,

@@ -357,3 +357,78 @@ def spring():
     sp=[petal(s) for s in (141,142,143,144)]+[glow_sprite(48,'#fff6c0',core=50,halo=7,hal_a=.25)]
     return dict(cloud=stack(cl),light=P.to_rgb8(light),ground=stack([ga,gg]),sprites=sheet(sp,5,48,48),
                 grade=(.9,.92,.74),ground_cells=('over','lighter'))
+
+# ---------------------------------------------------------------- ink void (Khaos, owner 18/12/2026)
+def ink_hole(G=640,seed=171):
+    """the ink black hole seen from above: a dark core and spiral ink arms (RGBA, edges fade to nothing) and the
+    violet glow of its rim and arm edges (RGB, drawn additively; held well below white)"""
+    xx,yy=P.grid(G,G);c=G/2;u=(xx-c)/c;v=(yy-c)/c;r=np.hypot(u,v)+1e-4;th=np.arctan2(v,u)
+    lr=np.log(r)
+    # texture in spiral coordinates, so the grain runs along the arms like brush hairs
+    tex=P.fbm(seed,1024,256,10,4);tex2=P.fbm(seed+5,1024,256,40,3)
+    sa=((th/(2*np.pi)+.5+lr*.35)%1)*1023;sb=np.clip((lr+5)/5.2,0,1)*255
+    hair=P.sample(tex,sa,sb);hair2=P.sample(tex2,sa,sb)
+    ph=th*3-lr*3.2+(hair2-.5)*1.4
+    arms=np.clip(.5+.5*np.cos(ph),0,1)**1.8
+    core=1-P.ss(.11,.24,r)
+    fade=1-P.ss(.5,.96,r)
+    a=np.clip(core+arms*P.ss(.25,.65,hair*.7+arms*.4)*fade*P.ss(.06,.2,r)*1.1,0,1)
+    a=P.blur(a,.8)
+    rgb=P.ramp(np.clip(arms*.55+hair*.3-core*.8+(1-r)*.15,0,1),[(0,'#020107'),(.45,'#0e0519'),(.75,'#251048'),(1,'#4a22a8')])
+    ring=np.exp(-((r-.19)/.022)**2)*.85+np.exp(-((r-.2)/.07)**2)*.25
+    edge=np.clip(P.blur(arms,1.5)-P.blur(arms,7),0,1)*4*fade*P.ss(.12,.3,r)*(.4+.8*hair)
+    g=np.clip(ring*(.75+.35*hair2)+edge,0,1)
+    glow=g[...,None]*P.col('#8a50ff')*.8+(g**4)[...,None]*P.col('#c070ff')*.25
+    return P.to_rgba8(rgb,a),P.to_rgb8(glow)
+def ink_drop(seed,size=96,kind='drop'):
+    """an ink drop or splat (RGBA): near-black ink, a violet wet sheen on the lit side"""
+    Z=size*2;xx,yy=P.grid(Z,Z);c=Z/2;u=(xx-c)/(Z*.5);v=(yy-c)/(Z*.5);rng=np.random.default_rng(seed)
+    if kind=='drop':
+        m=((u/.42)**2+((v+.05)/.55)**2<1)*1.0
+        m=np.maximum(m,((u/(.16*P.ss(-1,-.2,v)+.02))**2<1)*(v<-.3)*(v>-.95))
+    else:
+        th=np.arctan2(v,u);r=np.hypot(u,v);lobe=.42+.12*np.cos(th*7+seed)+.08*np.cos(th*13+seed*2)
+        spikes=np.zeros_like(r)
+        for k in range(9):
+            a=rng.uniform(0,6.28);L=rng.uniform(.6,.95);w=rng.uniform(.04,.08)
+            d=np.abs(np.sin(th-a))*r;spikes=np.maximum(spikes,(d<w*(1-r/L))*(np.cos(th-a)>0)*(r<L))
+        m=np.maximum((r<lobe)*1.0,spikes)
+        for k in range(7):
+            a=rng.uniform(0,6.28);R=rng.uniform(.68,.92);s=rng.uniform(.03,.07)
+            m=np.maximum(m,(np.hypot(u-R*np.cos(a),v-R*np.sin(a))<s)*1.0)
+    m=P.blur(m,1.3)
+    sheen=np.exp(-(((u+.15)/.22)**2+((v+.2)/.16)**2))*.8
+    rgb=np.ones(m.shape+(3,),np.float32)*P.col('#050209')+sheen[...,None]*P.col('#7a4ae0')*m[...,None]
+    return P.to_rgba8(rgb,m).resize((size,size),Image.LANCZOS)
+def brush_stroke(seed,w=1024,h=192):
+    """one calligraphy stroke of the ink brush: a round heavy press at the start, a slight bow, bristle streaks
+    all along that open into dry gaps towards the tail (RGBA); a violet wet rim along its edges"""
+    Z=2;Wz,Hz=w*Z,h*Z;xx,yy=P.grid(Wz,Hz);t=xx/Wz;rng=np.random.default_rng(seed)
+    mid=Hz*(.5+.1*np.sin(t*np.pi*1.1+seed)-.05*t)
+    prof=(.62+.38*(1-P.ss(0,.14,t)))*(1-.5*P.ss(.1,1,t))*(1-P.ss(.84,.99,t))*P.ss(0,.035,t)**.5
+    width=Hz*.4*prof+1
+    wob=(P.fbm(seed+3,Wz,8,120,3)[4]-.5)*Hz*.06
+    d=(yy-mid-wob)/width
+    body=np.clip(1-np.abs(d),0,1)
+    hair=np.asarray(Image.fromarray(P.fbm(seed+1,48,Hz,4,3),'F').resize((Wz,Hz),Image.BICUBIC))
+    rough=P.fbm(seed+2,Wz,Hz,30,4)
+    dry=.12+P.ss(.35,1,t)*.9
+    a=P.ss(0,.12+.1*rough,body)*P.ss(dry*.5,dry*.5+.18,hair*.75+rough*.25+(body-.5)*.2+.1)
+    a=P.blur(np.clip(a,0,1),.8)
+    rim=np.exp(-((np.abs(d)-.88)/.1)**2)*P.ss(0,.08,t)*(1-P.ss(.7,.95,t))
+    rgb=np.ones(a.shape+(3,),np.float32)*P.col('#04020a')+rim[...,None]*P.col('#6a36e0')*.75
+    return P.to_rgba8(rgb,a).resize((w,h),Image.LANCZOS)
+def ink_void():
+    xx,yy=P.grid(W,H);X=xx/S;Y=yy/S
+    pal=[(0,'#020106'),(.45,'#0c0718'),(.72,'#22143e'),(.9,'#45307a'),(1,'#7a62b8')]
+    cl=[P.to_rgba8(*smoke_cell(s,pal,light=(.2,-.95),cell=130,top=300,side=280,bot=190,dens=1.0,warpamt=60,alpha=.93)) for s in (161,162)]
+    light=pool(1150,560,560,230,'#6a2cff',.3,seed=17)
+    light+=rays((1150,620),-2.35,-.8,163,width_cell=22,thr=(.6,.86),reach=(250,520),col='#a27aff',gain=.26,yfade=(700,870))
+    light+=(np.exp(-np.hypot(X-1150,(Y-560)*2.2)/170)*.32)[...,None]*P.col('#8a50ff')
+    g0,g1=ink_hole()
+    sp=[ink_drop(1),ink_drop(2),ink_drop(3),ink_drop(4,kind='splat'),
+        glow_sprite(96,'#a070ff',core=40,halo=6,hal_a=.3).convert('RGBA'),glow_sprite(96,'#d080ff',core=60,halo=10,hal_a=.25).convert('RGBA'),
+        ink_drop(5,kind='splat'),ink_drop(6,kind='splat')]
+    return dict(cloud=stack(cl),light=P.to_rgb8(light),ground=stack([g0,g1.convert('RGBA')]),
+                strokes=sheet([brush_stroke(7),brush_stroke(11)],1,1024,192),sprites=sheet(sp,4,96,96),
+                grade=(.34,.27,.47),ground_cells=('source-over','lighter'))

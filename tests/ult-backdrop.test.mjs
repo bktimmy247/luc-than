@@ -9,6 +9,9 @@ import vm from 'node:vm';
 const runtime=readFileSync('src/runtime/authored-hero.js','utf8');
 const HEROES={'thach-thai-mau':'rockfall','dang-lung-ngu-nu':'lantern-night','bach-nhan-dong-nhan':'eyes',
  'chuc-long-hoa-dong':'firesky','hai-nhan-dong-tu':'abyss','thanh-de-xuan-than':'spring'};
+// Khaos (owner 18/12/2026, "ulti khao chưa thực sự đẹp và hoành tráng"): the ink void, the same recipe and checks.
+const LATER={'khaos':'ink-void'};
+const ALL={...HEROES,...LATER};
 const ult=slug=>JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`,'utf8')).battle.actions.ultimate;
 
 test('six ultis declare an owner-sourced backdrop inside their own timeline, dim untouched',()=>{
@@ -32,8 +35,20 @@ function webpSize(buf){ // VP8 / VP8L / VP8X header
  if(f==='VP8L'){const b=buf.readUInt32LE(21);return [1+(b&0x3fff),1+((b>>14)&0x3fff)];}
  return [buf.readUInt16LE(26)&0x3fff,buf.readUInt16LE(28)&0x3fff];
 }
+test('Khaos declares the ink-void backdrop right after dim, inside its timeline, other blocks untouched',()=>{
+ const u=ult('khaos'),c=u.cinematic,b=c.backdrop;
+ assert.equal(b.theme,'ink-void');assert.match(b.source,/owner 18\/12\/2026/);
+ assert.deepEqual(Object.keys(c).slice(Object.keys(c).indexOf('dim'),Object.keys(c).indexOf('dim')+2),['dim','backdrop']);
+ assert.equal(b.from,c.dim.from);assert.ok(b.from<b.full&&b.full<=b.to);
+ assert.ok(b.to+b.out<=Math.max(u.vfxEnd,u.recovery,...u.hits),'ends inside the ultimate');
+ assert.ok(b.alpha>0&&b.alpha<=1&&b.ground>0&&b.ground<=1);
+ assert.deepEqual(u.hits,[2300,2800]);assert.ok(b.full<u.hits[0]&&u.hits[1]<b.to,'both hits play inside the full scene');
+ assert.deepEqual(c.dim,{color:'#02060e',alpha:.4,from:1400,full:2000,to:3500,out:400});
+ assert.deepEqual(c.impact,{hit:1,flash:.12,flashMs:100,flashColor:'#d8f0ff',shake:6,shakeMs:420});
+});
+
 test('backdrop art is hashed, sized and inside the image budget',()=>{
- for(const slug of Object.keys(HEROES)){
+ for(const slug of Object.keys(ALL)){
   const h=hero(slug),art=h.battle.actions.ultimate.cinematic.backdrop.art,clips=pack(slug).clips;let mib=0;
   assert.ok(art.length>=4&&art.every(k=>/^vfx-bd-/.test(k)),slug);
   for(const key of art){
@@ -92,7 +107,7 @@ function scope({reduced=false,skipping=false,ready=true}={}){
 test('every theme draws finite, bounded, balanced frames over its whole window',()=>{
  for(const reduced of [false,true]){
   const s=scope({reduced});
-  for(const slug of Object.keys(HEROES)){
+  for(const slug of Object.keys(ALL)){
    const u=ult(slug),b=u.cinematic.backdrop,info={targets:['e1','e2','e3'],spec:u,def:defOf(slug)};
    let drawn=0;
    for(let age=b.from-100;age<=b.to+b.out+100;age+=23){
@@ -127,7 +142,7 @@ test('battle.html carries the backdrop runtime and the data',()=>{
  const html=readFileSync('battle.html','utf8');
  assert.ok(html.includes('function drawAuthoredBackdrop('));
  assert.ok(html.includes('if(cin.backdrop)drawAuthoredBackdrop(ctx,info,cin.backdrop,age);'));
- for(const theme of Object.values(HEROES))assert.ok(html.includes(`"theme":"${theme}"`)||html.includes(`"theme": "${theme}"`),theme);
+ for(const theme of Object.values(ALL))assert.ok(html.includes(`"theme":"${theme}"`)||html.includes(`"theme": "${theme}"`),theme);
  assert.ok(html.includes('function authoredBackdropCell('));
- for(const slug of Object.keys(HEROES))for(const c of Object.values(pack(slug).clips))if(c.file.startsWith('vfx-bd-'))assert.ok(html.includes(c.file),`${slug} ${c.file}`);
+ for(const slug of Object.keys(ALL))for(const c of Object.values(pack(slug).clips))if(c.file.startsWith('vfx-bd-'))assert.ok(html.includes(c.file),`${slug} ${c.file}`);
 });

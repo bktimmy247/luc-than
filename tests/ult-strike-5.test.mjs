@@ -10,7 +10,7 @@ import vm from 'node:vm';
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
 const SIX = ['khaos', 'mo-bia-kiem-khach', 'ngu-cot-kiem-co', 'truc-nhan-vo-cot', 'hoa-nghiet-nu', 'chuc-long-hoa-dong'];
 const HELD = ['mo-bia-kiem-khach', 'truc-nhan-vo-cot', 'hoa-nghiet-nu', 'chuc-long-hoa-dong'];
-const NEW = ['sweep', 'wash', 'linger', 'strike'];
+const NEW = ['sweep', 'wash', 'linger', 'strike', 'backdrop']; // backdrop: Khaos ink void (owner 18/12/2026)
 const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`, 'utf8'));
 const pack = slug => JSON.parse(readFileSync(hero(slug).vfxMeta, 'utf8'));
 const mainHero = slug => { try { return JSON.parse(execFileSync('git', ['show', `origin/main:assets/characters/${slug}/hero.json`], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']})); } catch { return null; } };

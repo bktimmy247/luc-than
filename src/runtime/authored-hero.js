@@ -1507,7 +1507,7 @@ function drawAuthoredCinematic(ctx,time){
 // before any unit, so heroes and the ulti VFX stay on top. No ctx.filter, no shadowBlur, no per-pixel loops.
 // Reduced motion freezes drift and particles; skipping hides the layer like the cut-in.
 //  backdrop {theme, from, full, to, out, alpha, ground, art[], source}
-//   theme  rockfall | lantern-night | eyes | firesky | abyss | spring
+//   theme  rockfall | lantern-night | eyes | firesky | abyss | spring | ink-void (Khaos, owner 18/12/2026)
 //   ramp   from -> full fade in, hold to `to`, fade out over `out` (same as dim)
 //   alpha  smoke/canopy opacity (default .9); ground: floor layer opacity (default 1)
 //   art    VFX clip keys the scene needs (awaited before the cast and warmed at battle start)
@@ -1632,6 +1632,54 @@ const AUTHORED_BACKDROPS={
   for(let i=0;i<40;i++){const R=n=>authoredBackdropRand(i+300,n),x=(R(1)*1600+t*.01*(R(2)-.5))%1600,y=(R(3)*870+t*.012*(.3+R(4)))%870;
    authoredBackdropSprite(k,'vfx-bd-sprites',1,x,y,10+R(5)*10,10+R(5)*10,0,lv*.45,'lighter');}
  },
+ 'ink-void'(k){ // Khaos: the field drains into an ink-wash void. Drops of ink climb into the sky, a black hole opens
+  // under the foes and turns faster and faster, the brush writes across them on each hit, the hole caves in and
+  // bursts on the last one, flinging ink that stays on the floor until the scene fades. Violet light, never white.
+  const {ctx,t,lv,age,from,full,hit,fx,fy}=k,h2=k.hits&&k.hits[1]>hit?k.hits[1]:hit+500,cx=fx,cy=fy+30;
+  authoredBackdropGrade(k,[.34,.27,.47],lv);
+  const open=authoredBackdropSm((age-(full-300))/700),pulse=age>=hit?Math.exp(-(age-hit)/220):0;
+  const cave=age<h2?authoredBackdropSm((age-(h2-240))/240):0,burst=age>=h2?1-Math.exp(-(age-h2)/170):0;
+  const flare=age>=h2?Math.exp(-(age-h2)/380):0,settle=age>=h2?authoredBackdropSm((age-h2-350)/900):0;
+  const scale=open*(1+.08*pulse)*(1-.3*cave)*(age>=h2?.7+.5*burst:1),D=900*scale;
+  if(D>4&&authoredBackdropImg(k.def,'vfx-bd-ground')){
+   const spin=t*.0005+authoredBackdropSm((age-hit)/500)*1.4+burst*.8;
+   ctx.save();ctx.translate(cx,cy);ctx.scale(1,.42);ctx.rotate(-spin);
+   authoredBackdropCell(k,'vfx-bd-ground',0,-D/2,-D/2,D,D,lv*k.g*open*(1-.4*settle),'source-over');
+   authoredBackdropCell(k,'vfx-bd-ground',1,-D/2,-D/2,D,D,lv*open*Math.min(1,.5+.15*Math.sin(t*.006)+.35*pulse+.6*flare)*(1-.5*settle),'lighter');
+   ctx.restore();}
+  authoredBackdropLight(k,lv*(.35+.45*open+.2*pulse));
+  if(flare>.01)authoredBackdropLight(k,lv*.55*flare);
+  // ink flung out of the hole: a ring on the first hit, a bigger one on the burst; it lands and stays as stains
+  const splat=(i,T,n0,d0,d1,s0,s1)=>{if(age<T)return;const R=q=>authoredBackdropRand(i+n0,q),a=R(1)*Math.PI*2,dist=d0+R(2)*(d1-d0);
+   const f=authoredBackdropSm((age-T)/(150+R(3)*120)),x=cx+Math.cos(a)*dist*f,y=cy+Math.sin(a)*dist*.42*f-Math.sin(f*Math.PI)*(30+R(4)*50);
+   const s=s0+(s1-s0)*R(5),sz=s*(.4+.6*f)*(f<1?1:1+.06*Math.min(1,(age-T-300)/600));
+   authoredBackdropSprite(k,'vfx-bd-sprites',[3,6,7][i%3],x,y,sz,sz*(f<1?1:.55),R(6)*6,lv*Math.min(1,(age-T)/60),'source-over');};
+  for(let i=0;i<8;i++)splat(i,hit,500,110,300,40,70);
+  for(let i=0;i<16;i++)splat(i,h2,520,170,520,60,120);
+  // drops of ink climbing from the floor into the sky while the void gathers, gone after the burst
+  const rise=authoredBackdropSm((age-from)/600)*(1-authoredBackdropSm((age-h2)/350));
+  if(rise>.01)for(let i=0;i<26;i++){const R=q=>authoredBackdropRand(i+560,q),life=1300+R(1)*1000,p=((age+R(2)*life)%life)/life;
+   const x=(R(3)<.55?fx+(R(4)-.5)*760:80+R(4)*1440)+Math.sin(t*.003+i)*12,y=860-p*(620+R(5)*240),s=14+R(6)*22;
+   authoredBackdropSprite(k,'vfx-bd-sprites',i%3,x,y,s,s*(1.2+p*.8),Math.PI,lv*rise*Math.min(1,p*6)*Math.min(1,(1-p)*3),'source-over');}
+  // violet sparks sucked into the hole along its spiral, faster as the hits come
+  const suck=open*(1-burst);
+  if(suck>.01)for(let i=0;i<22;i++){const R=q=>authoredBackdropRand(i+600,q),life=900-300*authoredBackdropSm((age-hit)/400)+R(1)*300,p=((age+R(2)*life)%life)/life;
+   const r=(1-p)*(260+R(3)*240)*scale,a=R(4)*Math.PI*2+(1-p)*2.6+t*.0005,s=(14+R(5)*22)*(.5+.5*(1-p));
+   authoredBackdropSprite(k,'vfx-bd-sprites',4+(i&1),cx+Math.cos(a)*r,cy+Math.sin(a)*r*.42,s*2,s*2,0,lv*suck*Math.min(1,p*4)*Math.min(1,(1-p)*5),'lighter');}
+  // after the burst, violet motes drift up out of the hole
+  if(age>=h2)for(let i=0;i<14;i++){const R=q=>authoredBackdropRand(i+640,q),p=Math.min(1,(age-h2-R(1)*300)/(900+R(2)*700));if(p<=0)continue;
+   const a=R(3)*Math.PI*2,r=60+R(4)*300,x=cx+Math.cos(a)*r+Math.sin(t*.003+i)*14,y=cy+Math.sin(a)*r*.42-p*(160+R(5)*200),s=16+R(6)*20;
+   authoredBackdropSprite(k,'vfx-bd-sprites',4+(i&1),x,y,s*2,s*2,0,lv*Math.min(1,p*5)*(1-p),'lighter');}
+  // the brush writes across the foes: one stroke on the first hit, the crossing one just before the burst
+  const stroke=(cell,T,x,y,len,th,ang,mir)=>{const p=(age-T)/170;if(p<=0)return;
+   const out=1-authoredBackdropSm((age-h2-500)/700);if(out<=0)return;
+   ctx.save();ctx.translate(x,y);ctx.rotate(ang);if(mir)ctx.scale(-1,1);
+   ctx.beginPath();ctx.rect(-len/2,-th,len*Math.min(1,p),th*2);ctx.clip();
+   authoredBackdropCell(k,'vfx-bd-extra',cell,-len/2,-th/2,len,th,lv*out,'source-over');ctx.restore();};
+  stroke(0,hit-140,fx-10,fy-70,900,170,.3,false);
+  stroke(1,h2-150,fx+20,fy-50,1000,190,-.38,true);
+  authoredBackdropSmoke(k,.95,.6,.8);
+ },
  spring(k){ // Thanh Đế Xuân Thần: a sunlit canopy blooms over the field; light through the leaves, petals fall
   const {ctx,t,lv,age,full}=k,bloom=authoredBackdropSm((age-full+500)/700);
   authoredBackdropGrade(k,[.9,.92,.74],lv);
@@ -1656,7 +1704,7 @@ function drawAuthoredBackdrop(ctx,info,bd,age){
  const foes=(info.targets||[]).map(id=>typeof getUnit==='function'?getUnit(id):null).filter(Boolean);
  const fx=foes.length?foes.reduce((n,u)=>n+u.x,0)/foes.length:W*.72,fy=foes.length?foes.reduce((n,u)=>n+u.y,0)/foes.length:H*.6;
  const h0=info.spec&&info.spec.hits&&info.spec.hits[0],hit=Number(h0&&h0.at!=null?h0.at:h0)||Number(bd.full)||0;
- const k={ctx,def:info.def,W,H,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
+ const k={ctx,def:info.def,W,H,t:reduced?0:age,age:reduced?Math.max(age,hit+400):age,lv,hit,hits:((info.spec&&info.spec.hits)||[]).map(h=>Number(h&&h.at!=null?h.at:h)||0),from:Number(bd.from)||0,full:Number(bd.full)||0,fx,fy,
   a:Math.min(1,bd.alpha==null?.9:Number(bd.alpha)),g:Math.min(1,bd.ground==null?1:Number(bd.ground))};
  ctx.save();try{theme(k);}finally{ctx.restore();}
 }
