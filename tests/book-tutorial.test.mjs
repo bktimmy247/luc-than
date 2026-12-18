@@ -59,14 +59,15 @@ test('installer injects css in head and js before </body>, once', () => {
   assert.throws(() => installBookTutorial(root), /already installed/);
 });
 
-test('five pages, each teaching one action with a real target', () => {
+test('pages each teach one action with a real target; two starter pages lead to the free ×10', () => {
   const g = loadRenderer();
   const { STEPS, IMAGES } = g.HonVietBookSteps;
-  assert.deepEqual(JSON.parse(JSON.stringify(STEPS.map(s => s.key))), ['city', 'map', 'challenge', 'speed', 'final']);
+  assert.deepEqual(JSON.parse(JSON.stringify(STEPS.map(s => s.key))), ['city', 'map', 'challenge', 'speed', 'summon', 'pull', 'final']);
   for (const s of STEPS) {
     assert.ok(s.left.title && s.left.kicker && s.right.lines.length, s.key);
     assert.ok(s.cta, s.key);
     if (s.final) { assert.equal(s.right.task, null); assert.ok(s.stamp); continue; }
+    if (s.go) { assert.equal(s.go, 'summon'); assert.ok(s.starterPull); continue; }
     assert.ok(s.right.task && s.target && s.hint, s.key);
     if (s.left.plate) assert.ok(IMAGES[s.left.plate.img], s.key + ' plate');
   }
@@ -75,6 +76,9 @@ test('five pages, each teaching one action with a real target', () => {
   assert.equal(STEPS[2].target, '#hvCampaignScene [data-hv-afk-challenge]');
   assert.equal(STEPS[3].target, '#embeddedSpeedBadge');
   assert.ok(STEPS[3].inBattle);
+  // Owner 2026-12-18: khởi đầu kiểu gacha; hai trang này chỉ hiện khi còn quà ×10 tân thủ.
+  assert.equal(STEPS[5].target, '#hvSummonRoot .hva-x10');
+  assert.ok(STEPS[5].starterPull);
   for (const p of Object.values(IMAGES)) assert.ok(existsSync(p), p);
 });
 
@@ -166,7 +170,9 @@ test('every page has a narrated line in the male voice the owner chose', () => {
   const { STEPS, VOICES, VOICE_DEFAULT } = g.HonVietBookSteps;
   assert.equal(VOICE_DEFAULT, 'nam');
   assert.deepEqual(Object.keys(VOICES), ['nam'], 'the female trial voice is not shipped');
+  // Hai trang Chiêu Mộ tân thủ chưa thu giọng (cần owner duyệt credit ElevenLabs); chúng đọc im lặng.
   for (const s of STEPS) {
+    if (s.starterPull && !VOICES.nam[s.key]) continue;
     const url = VOICES.nam[s.key];
     assert.match(url, /^assets\/audio\/thien-thu\/nam\/\d-[a-z]+\.mp3$/, s.key);
     assert.ok(existsSync(url), url);

@@ -101,8 +101,13 @@ function economyOf(player) {
 export function prepareSummonPull(player, opts = {}) {
   const n = asInt(opts.n, 0);
   const free = !!opts.free;
-  if (![1, 10].includes(n) || (free && n !== 1)) {
+  // Quà tân thủ (owner 18/12/2026): tài khoản mới có một lượt ×10 không tốn ngọc, dùng một lần.
+  const starter = !!opts.starter;
+  if (![1, 10].includes(n) || (free && n !== 1) || (starter && (n !== 10 || free))) {
     return summonFail('INVALID_COUNT', 'Chỉ gọi ×1 hoặc ×10.');
+  }
+  if (starter && player?.flags?.starterTenPull !== 'ready') {
+    return summonFail('STARTER_USED', 'Quà tân thủ đã nhận rồi.');
   }
   const heroesCatalog = opts.heroes || {};
   const rosterIds = opts.rosterIds || Object.keys(heroesCatalog);
@@ -117,8 +122,8 @@ export function prepareSummonPull(player, opts = {}) {
     return summonFail('FREE_USED', 'Mai lại có lượt miễn phí nghen.');
   }
   const gems = Math.max(0, asInt(player?.gems, 0));
-  const cost = free ? 0 : (n === 10 ? GACHA_COST10 : GACHA_COST1);
-  if (!free && gems < cost) {
+  const cost = (free || starter) ? 0 : (n === 10 ? GACHA_COST10 : GACHA_COST1);
+  if (cost > 0 && gems < cost) {
     return summonFail('NOT_ENOUGH_GEMS', 'Không đủ 💎 — kiếm từ chương, điểm danh, mốc Sôi Nổi.');
   }
   const rng = typeof opts.rng === 'function' ? opts.rng : () => 0;
@@ -164,6 +169,7 @@ export function prepareSummonPull(player, opts = {}) {
     economy,
     summonCount: asInt(player?.summonCount, 0) + n,
     freePullDay: free ? day : asInt(player?.freePullDay, -1),
+    ...(starter ? { flags: { ...(player?.flags || {}), starterTenPull: 'used' } } : {}),
     clearedChapters: Array.isArray(player?.clearedChapters) ? player.clearedChapters.slice() : []
   };
 }

@@ -14,11 +14,12 @@ function stripRetired(p){
   const start=html.indexOf('  // Tướng đã nghỉ rời đội đã lưu một lần');
   const end=html.indexOf('  if(p.pity===undefined)',start);
   assert.ok(start>0&&end>start,'retired squad migration block');
-  const b={p,defaultPlayer:()=>({squad:[{id:'ong_hang_pho',row:'front'},{id:'dinh_loi',row:'front'},{id:'thay_mo',row:'back'}]})};
+  const legacy=[{id:'ong_hang_pho',row:'front'},{id:'dinh_loi',row:'front'},{id:'thay_mo',row:'back'}];
+  const b={p,starterSquad:()=>legacy.map(x=>({...x})),defaultPlayer:()=>({squad:legacy.map(x=>({...x}))})};
   vm.runInNewContext(html.slice(start,end),b);
   return b.p;
 }
-test('starter squad holds no retired hero',()=>{const html=read('index.html');const sq=html.match(/squad:\[(\{id:"ong_hang_pho"[^\]]*)\]/)[1];for(const id of retired)assert.equal(sq.includes('"'+id+'"'),false,id);});
+test('starter squad holds no retired hero',()=>{const html=read('index.html');const sq=html.match(/gachaStart\?defaultPlayer\(\)\.squad:\[(\{id:"ong_hang_pho"[^\]]*)\]/)[1]+html.match(/squad:\[(\{id:"be_an"[^\]]*)\]/)[1];for(const id of retired)assert.equal(sq.includes('"'+id+'"'),false,id);});
 test('old saves drop retired heroes from the squad once and keep the rest in place',()=>{
   const p=stripRetired({squad:[{id:'ong_hang_pho',row:'front',slot:0},{id:'dinh_loi',row:'front',slot:1},{id:'co_dao_ganh_hoi',row:'front',slot:2},{id:'thay_mo',row:'back',slot:3},{id:'lac_yen',row:'back',slot:4},{id:'cung_thu_tre',row:'back',slot:5}],flags:{}});
   assert.deepEqual(p.squad.map(x=>[x.id,x.slot]),[['ong_hang_pho',0],['dinh_loi',1],['thay_mo',3]]);

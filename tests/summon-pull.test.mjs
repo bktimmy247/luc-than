@@ -189,3 +189,25 @@ test('L07-P4: lacquer screen is wired and does not add a second hub landmark', (
     assert.match(readFileSync(build, 'utf8'), /build\/summon-runtime[.]mjs/);
   }
 });
+
+test('Starter ×10 (owner 2026-12-18): one gem-free ×10 for new accounts, then marked used', () => {
+  const allB = () => 0.99;
+  const fresh = player({ gems: 0, flags: { gachaStart20261218: true, starterTenPull: 'ready' } });
+  const gift = prepareSummonPull(fresh, { n: 10, starter: true, rng: allB, ...pullOpts });
+  assert.equal(gift.ok, true);
+  assert.equal(gift.gems, 0);
+  assert.equal(gift.pulls.length, 10);
+  assert.equal(gift.flags.starterTenPull, 'used');
+  assert.equal(gift.flags.gachaStart20261218, true);
+  assert.equal(fresh.flags.starterTenPull, 'ready', 'input player is not mutated');
+  const again = prepareSummonPull({ ...fresh, flags: gift.flags }, { n: 10, starter: true, rng: allB, ...pullOpts });
+  assert.equal(again.ok, false);
+  assert.equal(again.code, 'STARTER_USED');
+  const oldSave = prepareSummonPull(player(), { n: 10, starter: true, rng: allB, ...pullOpts });
+  assert.equal(oldSave.ok, false);
+  assert.equal(oldSave.code, 'STARTER_USED');
+  assert.equal(prepareSummonPull(fresh, { n: 1, starter: true, ...pullOpts }).code, 'INVALID_COUNT');
+  const paid = prepareSummonPull(player({ gems: 800, flags: { starterTenPull: 'ready' } }), { n: 10, rng: allB, ...pullOpts });
+  assert.equal(paid.gems, 80);
+  assert.equal(paid.flags, undefined, 'a paid ×10 leaves the gift flag alone');
+});

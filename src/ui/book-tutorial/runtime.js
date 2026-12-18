@@ -60,6 +60,15 @@
   function battleState() { try { const f = battleFrame(); return f && f.contentWindow.__HON_VIET__ ? f.contentWindow.__HON_VIET__.getState() : null; } catch (_) { return null; } }
   function onHub() { return shown($('hubScreen')) && !shown($('hvCampMap')) && !shown($('hvCampaignScene')) && !battleFrame(); }
   function mapOpen() { return shown($('hvCampMap')); }
+  function summonOpen() { return shown($('hvSummonRoot')); }
+  // Hai trang Chiêu Mộ chỉ dành cho tài khoản còn quà ×10 tân thủ (khởi đầu kiểu gacha, owner 18/12/2026).
+  function hasStarterPull() { const p = saveObj(); try { return !!p && !!p.flags && p.flags.starterTenPull === 'ready'; } catch (_) { return false; } }
+  function stepApplies(i) { const s = STEPS[i]; return !!s && (!s.starterPull || hasStarterPull()); }
+  function skipToApplicable() {
+    let i = prog.step;
+    while (i < STEPS.length - 1 && !stepApplies(i)) i++;
+    if (i !== prog.step) { prog = { step: i, done: prog.done }; writeProgress(prog); }
+  }
   function sceneOpen() { return shown($('hvCampaignScene')) && !mapOpen(); }
 
   // Phần tử mục tiêu (kể cả nút trong khung trận) + toạ độ trên màn hình.
@@ -244,7 +253,7 @@
   // ---------- máy trạng thái ----------
   // phase: idle | book (sách mở, chặn chạm) | closing | hint (sách gập, chỉ nút) | wait (chờ trận xong)
   let prog = { step: 0, done: false }, phase = 'idle', raf = 0, hintRect = null, hintLabel = '', hintAlpha = 0, lastPoll = 0, battleDoneAt = 0;
-  let speedAtHint = null, resultSeen = false;
+  let speedAtHint = null, resultSeen = false, afterPull = false;
 
   // Sách mở thì trận trong khung giữ lượt kế tiếp, để người chơi đọc xong mới đánh tiếp.
   let holdOn = false;
@@ -269,6 +278,8 @@
       case 'map': return sceneOpen() || !!battleFrame();
       case 'challenge': { const s = battleState(); return !!s && (s.mode === 'battle' || s.mode === 'result'); }
       case 'speed': { const s = battleState(); if (!s) return !battleFrame() && resultSeen; if (s.mode === 'result') { resultSeen = true; return true; } return speedAtHint != null && s.speed !== speedAtHint; }
+      case 'summon': return summonOpen();
+      case 'pull': return !hasStarterPull();
       default: return false;
     }
   }
@@ -279,6 +290,8 @@
     if (k === 'map') return mapOpen();
     if (k === 'challenge') return sceneOpen();
     if (k === 'speed') { const s = battleState(); return !!s && s.mode === 'battle'; }
+    if (k === 'summon') return !battleFrame() && (onHub() || mapOpen() || sceneOpen() || summonOpen());
+    if (k === 'pull') return summonOpen() && !!locate(STEPS[i].target);
     if (k === 'final') return true;
     return false;
   }
@@ -312,6 +325,12 @@
     const s = STEPS[prog.step];
     showBar(false); stopVoice(220);
     if (s.final) { finish(); return; }
+    if (s.go) {
+      // Trang dẫn đường: gập sách rồi tự mở màn cần tới (Chiêu Mộ), không bắt người chơi tự tìm nút.
+      closeBook(null);
+      setTimeout(() => { try { if (typeof navTo === 'function') navTo(s.go); } catch (_) {} }, reduced ? 200 : 650);
+      return;
+    }
     const t = s.target ? locate(s.target, s.inBattle) : null;
     closeBook(t ? { x: t.x, y: t.y, w: t.w, h: t.h } : null);
   }
@@ -333,7 +352,10 @@
 
   function advance() {
     resultSeenCheck();
-    prog = { step: Math.min(prog.step + 1, STEPS.length - 1), done: false };
+    if (STEPS[prog.step] && STEPS[prog.step].key === 'pull') afterPull = true;
+    let next = Math.min(prog.step + 1, STEPS.length - 1);
+    while (next < STEPS.length - 1 && !stepApplies(next)) next++;
+    prog = { step: next, done: false };
     writeProgress(prog);
     hintRect = null; setPhase('idle');
   }
@@ -342,7 +364,7 @@
   // Gợi ý đường quay lại: nếu nút của bước hiện tại không có trên màn, chỉ nút của bước trước.
   function hintTarget() {
     for (let i = prog.step; i >= 0; i--) {
-      const s = STEPS[i]; if (!s.target) continue;
+      const s = STEPS[i]; if (s.go) break; if (!s.target) continue;
       const t = locate(s.target, s.inBattle);
       if (t) return { rect: t, label: i === prog.step ? s.hint : 'Quay lại: ' + s.hint };
     }
@@ -354,11 +376,18 @@
     if (now - lastPoll < 200) return; lastPoll = now;
     syncHold();
     if (prog.done || phase === 'book' || phase === 'closing') return;
+    skipToApplicable();
     resultSeenCheck();
     if (stepDoneNow(prog.step)) { advance(); battleDoneAt = 0; }
     const cur = STEPS[prog.step];
     if (shownStep !== prog.step) {
-      if (cur.final) {
+      if (cur.final && afterPull) {
+        // vừa gọi ×10: để người chơi xem hết màn lật thẻ, về Thành Chính rồi mới đóng ấn
+        if (onHub()) {
+          if (!battleDoneAt) battleDoneAt = now;
+          if (now - battleDoneAt > 600) { shownStep = prog.step; openStep(prog.step, false); return; }
+        } else battleDoneAt = 0;
+      } else if (cur.final) {
         // chờ trận đầu xong (màn kết quả, hoặc đã rời trận) rồi mới đóng ấn
         if (resultSeen || !battleFrame()) {
           if (!battleDoneAt) battleDoneAt = now;
@@ -367,7 +396,8 @@
       } else if (canOpen(prog.step)) { shownStep = prog.step; openStep(prog.step, !opened); return; }
     }
     if (phase === 'idle') setPhase('hint');
-    const h = cur.final ? null : hintTarget();
+    let h = cur.final ? null : hintTarget();
+    if (cur.final && afterPull && summonOpen()) { const b = locate('#hvSummonRoot .hva-close'); if (b) h = { rect: b, label: 'Về Thành Chính' }; }
     hintRect = h ? h.rect : null; hintLabel = h ? h.label : '';
   }
 

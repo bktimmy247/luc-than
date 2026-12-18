@@ -1,4 +1,6 @@
-// Thiên Thư — nội dung 5 trang hướng dẫn đầu game (bản thử).
+// Thiên Thư — nội dung 7 trang hướng dẫn đầu game (bản thử).
+// Owner 18/12/2026: khởi đầu kiểu gacha. Sau trận đầu, hai trang dẫn tới Chiêu Mộ và lượt ×10 quà tân thủ;
+// hai trang này chỉ hiện với tài khoản có quà (starterPull), save cũ đi thẳng tới trang kết.
 // Mỗi trang dạy một việc; sách gập lại, người chơi làm thật, xong việc thì mở trang kế.
 (function (g) {
   'use strict';
@@ -54,10 +56,35 @@
       inBattle: true
     },
     {
-      key: 'final',
-      left: { key: 'final-l', kicker: 'Thiên Thư · Trang Chín', title: 'Ấn Đầu Đã Khắc', plate: { img: 'city', crop: [0.1, 0.05, 0.8, 0.45] }, pageNo: 9 },
+      key: 'summon',
+      left: { key: 'summon-l', kicker: 'Thiên Thư · Trang Chín', title: 'Gọi Bạn Đồng Hành', plate: { img: 'hall', crop: [0.08, 0.42, 0.84, 0.46] }, pageNo: 9 },
       right: {
-        key: 'final-r', pageNo: 10,
+        key: 'summon-r', pageNo: 10,
+        lines: ['Một mình khó đóng nổi sáu ấn.', 'Vòng Chiêu Mộ đã mở. Thiên Thư tặng ngươi một lượt gọi mười linh hồn.'],
+        task: 'Chạm Mở Chiêu Mộ để tới Vòng Chiêu Mộ.'
+      },
+      cta: 'Mở Chiêu Mộ',
+      go: 'summon',
+      starterPull: true
+    },
+    {
+      key: 'pull',
+      left: { key: 'pull-l', kicker: 'Thiên Thư · Trang Mười Một', title: 'Mười Linh Hồn', plate: { img: 'hall', crop: [0.1, 0.04, 0.8, 0.4] }, pageNo: 11 },
+      right: {
+        key: 'pull-r', pageNo: 12,
+        lines: ['Lư hương đã thắp. Lượt gọi này không tốn ngọc.', 'Mười lần gọi, chắc chắn có một tướng S trở lên.'],
+        task: 'Chạm x10 Miễn phí để gọi.'
+      },
+      cta: 'Thắp hương',
+      hint: 'Chạm x10 miễn phí',
+      target: '#hvSummonRoot .hva-x10',
+      starterPull: true
+    },
+    {
+      key: 'final',
+      left: { key: 'final-l', kicker: 'Thiên Thư · Trang Mười Ba', title: 'Ấn Đầu Đã Khắc', plate: { img: 'city', crop: [0.1, 0.05, 0.8, 0.45] }, pageNo: 13 },
+      right: {
+        key: 'final-r', pageNo: 14,
         lines: ['Trận đầu đã xong.', 'Từ đây, Thiên Thư giao giang hồ lại cho ngươi. Năm ấn còn lại đang chờ.'],
         task: null
       },
@@ -74,7 +101,8 @@
     map: 'assets/ui/campaign/giang-ho-do.webp',
     road: 'assets/ui/campaign/campaign-road-v2.webp',
     sword: 'assets/ui/campaign/challenge-sword-v2.webp',
-    forest: 'assets/ui/campaign/forest-map-v1.webp'
+    forest: 'assets/ui/campaign/forest-map-v1.webp',
+    hall: 'assets/ui/summon/summon-hall.jpg'
   };
   // Giọng đọc Thiên Thư (ElevenLabs eleven_v4, 17/12/2026): giọng nam Vinh, anh chọn sau khi nghe
   // thử giọng nữ miền Nam. Trang thiếu file thì im lặng.

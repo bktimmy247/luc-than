@@ -2062,6 +2062,8 @@ function buildRecoveryPlayer(reason) {
   const player = typeof defaultPlayer === 'function'
     ? defaultPlayer()
     : { v: 1, heroes: {} };
+  // Bản lưu hỏng thuộc về người chơi cũ: bỏ cờ khởi đầu gacha để migrateSave trả lại đủ tướng như trước.
+  if (player.flags) { delete player.flags.gachaStart20261218; delete player.flags.starterTenPull; }
   return markSaveRecovery(player, reason);
 }
 
@@ -2201,14 +2203,20 @@ function normalizeSquad(squad, owner, fill){
   return out.slice(0,6);
 }
 
+// Cờ của tài khoản mới khởi đầu kiểu gacha (owner 18/12/2026). starterTenPull: một lượt ×10 miễn phí
+// ở Chiêu Mộ, Thiên Thư dẫn tới sau khi thắng ải 1-1. Các cờ đội hình cũ được đánh dấu xong sẵn.
+function newAccountFlags(){
+  return { gachaStart20261218:true, starterTenPull:'ready', dinhLoiStarterInjected3255:true, retiredSquadStripped20261218:true };
+}
 function defaultPlayer(){
   const heroes={}; for(const id in DATA.heroes) heroes[id]={owned:false,level:1,...initialHeroStars(DATA.heroes[id])};
-["bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"].forEach(id=>{if(heroes[id])heroes[id].owned=true;});
-heroes.be_an.owned=true;
-  heroes.co_nuong.owned=true;
-  ["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien","ky_van","tieu_phong","tich_dao","hong_thuong","be_an","bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"].forEach(id=>{ if(heroes[id]) heroes[id].owned=true; });
+  // Owner 18/12/2026: tài khoản mới khởi đầu kiểu gacha, chỉ có Bé An (nguyên mẫu từ con gái owner),
+  // rồi gọi thêm tướng ở Chiêu Mộ. Save cũ giữ nguyên tướng: migrateSave chỉ bỏ qua các bước tặng tướng
+  // khi save mang cờ gachaStart20261218.
+  heroes.be_an.owned=true;
   return { v:1, schemaVersion:SAVE_SCHEMA_VERSION, revision:0, codes:[], sweepCh:null, gold:500, gems:800, pity:0, summonCount:0, stamina:DATA.daily.stamCap, staminaTickAt:Date.now(), heroes, shards:{},
-    squad:[{id:"ong_hang_pho",row:"front"},{id:"dinh_loi",row:"front"},{id:"thay_mo",row:"back"}],
+    squad:[{id:"be_an",row:"front"}],
+    flags:newAccountFlags(),
     clearedChapters:[], unlockedChapters:[0], idle:{claimedAt:Date.now()}, tower:{floor:1,best:0,sigils:0,selectedTrial:null,mastery:{},claimedSigils:[]}, shop:{day:-1,stock:[],bought:[]}, arena:{rank:1000,best:1000,claimed:[],rivals:[],rivalry:{day:-1,deeds:[],marks:0,claimed:[],grudges:{},wins:0,losses:0,revenges:0,leaps:0}}, hunt:{day:-1,attempts:0,best:{},marks:{},contract:null,contractDone:false,claimedMarks:{}}, so:3, hoadang:{day:-1,count:0,theme:'ankhang',themesUsed:[],marks:0,claimedMarks:[],wishLog:[],setClaimed:false}, chest:{opened:0,sincePity:0}, bachBao:{spins:0,chests:0,supreme:0,opened:0,history:[]}, arenaPvE:{stage:1,cleared:[]}, tinh:60, hoat:60, itemSeq:0, inventory:[], equip:{}, heroBuilds:{}, tactics:{stance:"balanced",targetPriority:"opposite",ragePolicy:"balanced",slotCombo:"linked"}, tacticalPresets:[], battleReports:[], mail:[{id:1,from:'Giang Hồ',title:'Chào mừng Kẻ Mất Ngủ mới',body:'Thành phố ngủ mãi cần một người còn thức. Quà nhập môn gửi kèm — nhận rồi đi cứu giấc ngủ nào.',reward:{gold:300,gems:30},claimed:false,t:0}], mailSeq:1, chat:[], social:{day:-1,posts:0,claimed:false,rep:0,channel:'world',seen:{world:0,guild:0,team:0}}, guild:{id:null,contrib:0,level:1,xp:0,day:-1,donated:false,bought:[],techPts:0,tech:{war:0,guard:0,supply:0},dailyEarned:0,missions:{day:-1,battle:0,win:0,donate:0,claimed:[]},boss:{day:-1,attempts:0,phase:1,cleared:[],bestDamage:0},campaign:{node:1,claimed:[]},war:{rating:1000,wins:0,losses:0,day:-1,attempts:0,defense:[]}}, clan:{name:null,emblem:'🏮',level:1,xp:0,roles:{pillar:null,steward:null,envoy:null},duties:{day:-1,battle:0,idle:0,talk:0,claimed:[]},reunion:{day:-1,hero:null}}, flags:{}, freePullDay:-1,
     daily:{dayIndex:today(),lastLoginDay:today(),signInDay:0,signInClaimedDay:-1,streak:1,quests:rollQuests(),activityPoints:0,actClaimed:[],napNoon:false,napEve:false},
     weekly:{weekIndex:Math.floor(today()/7),points:0,claimed:[],quests:weeklyQuestState()},
@@ -2257,11 +2265,15 @@ function migrateSave(p){
   const saveValidation = validateSaveObject(p);
   if (!saveValidation.ok) return buildRecoveryPlayer(saveValidation);
   p = migrateSaveObject(p); for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,...initialHeroStars(DATA.heroes[id])};
-["bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"].forEach(id=>{const flag='authoredStarter:'+id;p.flags=p.flags||{};if(!p.flags[flag]&&p.heroes[id]){p.heroes[id].owned=true;p.flags[flag]=true;}});
-if(!p.flags?.beAnStarter20261018){p.heroes.be_an.owned=true;p.flags=p.flags||{};p.flags.beAnStarter20261018=true;}
-  if(!p.flags?.coNuongStarter20261018){p.heroes.co_nuong.owned=true;p.flags=p.flags||{};p.flags.coNuongStarter20261018=true;}
+  // Tài khoản khởi đầu kiểu gacha không nhận tướng tặng: tướng có được từ Chiêu Mộ và phần thưởng (owner 18/12/2026).
+  const gachaStart=!!p.flags?.gachaStart20261218;
+  // Save cũ cần lấp lại đội thì vẫn dùng đội khởi đầu cũ (Ông Phở, Đình Lôi, Thầy Mo), vì họ đã có các tướng này.
+  const starterSquad=()=>gachaStart?defaultPlayer().squad:[{id:"ong_hang_pho",row:"front"},{id:"dinh_loi",row:"front"},{id:"thay_mo",row:"back"}];
+if(!gachaStart)["bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"].forEach(id=>{const flag='authoredStarter:'+id;p.flags=p.flags||{};if(!p.flags[flag]&&p.heroes[id]){p.heroes[id].owned=true;p.flags[flag]=true;}});
+if(!gachaStart&&!p.flags?.beAnStarter20261018){p.heroes.be_an.owned=true;p.flags=p.flags||{};p.flags.beAnStarter20261018=true;}
+  if(!gachaStart&&!p.flags?.coNuongStarter20261018){p.heroes.co_nuong.owned=true;p.flags=p.flags||{};p.flags.coNuongStarter20261018=true;}
   const officialRoster12=["ong_hang_pho","thay_mo","lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","dinh_loi","luc_anh","to_diep","linh_dong","bach_dien","ky_van","tieu_phong","tich_dao","hong_thuong","be_an","bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"];
-  officialRoster12.forEach(id=>{ if(p.heroes[id])p.heroes[id].owned=true; });
+  if(!gachaStart) officialRoster12.forEach(id=>{ if(p.heroes[id])p.heroes[id].owned=true; });
   const activeIds=(Array.isArray(p.squad)?p.squad:[]).map(x=>String(x?.id||''));
   function injectDinhLoiIntoStarterSquad(){
     const source=Array.isArray(p.squad)?p.squad.filter(x=>x&&DATA.heroes[x.id]).map(x=>({id:String(x.id),row:x.row==='back'?'back':'front'})):[];
@@ -2280,7 +2292,7 @@ if(!p.flags?.beAnStarter20261018){p.heroes.be_an.owned=true;p.flags=p.flags||{};
     p.squad=normalizeSquad(source,p,true);
     return true;
   }
-  if(!activeIds.some(id=>officialRoster12.includes(id)&&id!=="ong_hang_pho")) p.squad=defaultPlayer().squad;
+  if(!activeIds.some(id=>officialRoster12.includes(id)&&id!=="ong_hang_pho")) p.squad=starterSquad();
   else if(!p.flags?.dinhLoiStarterInjected3255){
     injectDinhLoiIntoStarterSquad();
     p.flags=p.flags||{};
@@ -2290,7 +2302,7 @@ if(!p.flags?.beAnStarter20261018){p.heroes.be_an.owned=true;p.flags=p.flags||{};
   if(!p.flags?.retiredSquadStripped20261218){
     const retiredStarterIds=new Set(["lac_yen","cung_thu_tre","co_dao_ganh_hoi","phong_tu","thuy_nuong_roi_nuoc","hong_lien_dao_nuong","thach_quyen","to_diep"]);
     const keptPicks=(Array.isArray(p.squad)?p.squad:[]).filter(x=>x&&!retiredStarterIds.has(String(x.id||'')));
-    if(Array.isArray(p.squad)&&keptPicks.length!==p.squad.length) p.squad=keptPicks.length?keptPicks:defaultPlayer().squad;
+    if(Array.isArray(p.squad)&&keptPicks.length!==p.squad.length) p.squad=keptPicks.length?keptPicks:starterSquad();
     p.flags=p.flags||{};
     p.flags.retiredSquadStripped20261218=true;
   }
@@ -4366,13 +4378,15 @@ function hubBadge(){ const canSign=P.daily.signInClaimedDay!==today();
   const canQuest=P.daily.quests.some(q=>{const d=(window.HonVietDailyQuests?.daily(P,q.id)||DATA.daily.quests.find(x=>x.id===q.id));return !q.claimed&&q.progress>=d.goal;});
   return canSign||canQuest||idlePending().hrs>=1; }
 const JOURNEY_UNLOCK={
-  summon:{ch:1,label:'Chiêu Mộ'}, forge:{ch:1,label:'Rèn Binh'}, tower:{ch:1,label:'Thông Thiên Tháp'}, shop:{ch:0,label:'Chợ Đêm'}, bag:{ch:1,label:'Túi Đồ'}, festival:{ch:1,label:'Lễ Hội'},
+  summon:{ch:1,stage:1,label:'Chiêu Mộ',after:'thắng ải 1-1'}, forge:{ch:1,label:'Rèn Binh'}, tower:{ch:1,label:'Thông Thiên Tháp'}, shop:{ch:0,label:'Chợ Đêm'}, bag:{ch:1,label:'Túi Đồ'}, festival:{ch:1,label:'Lễ Hội'},
   expedition:{ch:2,label:'Hành Tẩu'}, jobs:{ch:2,label:'Giao Việc'}, hunt:{ch:3,label:'Săn Boss'}, arena:{ch:3,label:'Đấu Trường'},
   guild:{ch:4,label:'Bang Hội'}, clan:{ch:4,label:'Gia Tộc'}, friends:{ch:4,label:'Bạn Bè'}, chat:{ch:4,label:'Chat'}, net:{ch:4,label:'Online'}
 };
 const JOURNEY_TIPS={campaign:'Mục tiêu chính: vượt chương để mở dần thành phố.',team:'1–2–3 là hàng trước; 4–5–6 là hàng sau. Slot 1 còn là Chủ tướng.',heroes:'Đừng nâng đều tất cả. Chọn 6–10 tướng lõi trước.',summon:'Pity và Hồi Ức giúp giảm phụ thuộc may rủi. Tướng trùng vẫn có giá trị.',forge:'Trang bị là hướng build, không phải lý do bỏ đội hình/counter.',tower:'Tháp kiểm tra chiều sâu roster. Bị kẹt thì đổi đội/build trước khi chỉ nâng lực chiến.',expedition:'Hành Tẩu: chọn Phúc Duyên hợp với đội đang có, không theo bảng mạnh–yếu cố định.',hunt:'Boss ưu tiên tối ưu DPS và sống đủ lâu qua cơ chế phase.',arena:'Đấu trường Mùa có draft/ban. Đội phòng thủ được lưu snapshot riêng.',guild:'Bang có công nghệ, boss, Gia Tộc và chiến dịch chung; đóng góp cá nhân có trần ngày.',friends:'Bạn bè dùng để kết giao và tặng thể lực mỗi ngày; không trùng với Gia Tộc/Bang Hội.',daily:'Nhật Ký gom việc ngắn. Không cần làm mọi mode mỗi ngày.',journey:'Đây là bản đồ học game: luôn chỉ ra mục tiêu kế tiếp.'};
 function clearedCount(){ return (P.clearedChapters||[]).length; }
-function featLocked(name){ const r=JOURNEY_UNLOCK[name]; return !!(r&&clearedCount()<r.ch); }
+// stage: mở sớm khi đã qua đủ số ải của chương 1 (Chiêu Mộ mở sau ải 1-1, owner 18/12/2026).
+function featLocked(name){ const r=JOURNEY_UNLOCK[name]; if(!r||clearedCount()>=r.ch) return false; if(r.stage&&Math.floor(Number(P?.campaignStages?.[0])||0)>=r.stage) return false; return true; }
+function featLockedText(name){ const r=JOURNEY_UNLOCK[name]; return `🔒 ${r?.label||'Khu này'} mở sau khi ${r?.after||('vượt '+(r?.ch||1)+' chương')}.`; }
 function journeyPhase(){ const c=clearedCount(); if(c<1)return 0; if(c<2)return 1; if(c<3)return 2; if(c<4)return 3; return 4; }
 function journeyPhaseInfo(ph=journeyPhase()){
   return [
@@ -4509,7 +4523,7 @@ function renderArtHub(st){
     if(visual){b.addEventListener('pointerdown',()=>{b.classList.remove('is-confirmed');b.classList.add('is-pressing');},{passive:true});b.addEventListener('pointerup',release,{passive:true});b.addEventListener('pointercancel',release,{passive:true});b.addEventListener('pointerleave',release,{passive:true});}
     b.addEventListener('click',()=>{
       const g=b.dataset.artGo;if(visual){b.classList.remove('is-pressing');void b.offsetWidth;b.classList.add('is-confirmed');}
-      const commit=()=>{if(g==='hub'){toast('🏮 Đang ở Thành Chính');return;}if(featLocked(g)){const r=JOURNEY_UNLOCK[g];toast(`🔒 ${r?.label||'Khu này'} mở sau khi vượt ${r?.ch||1} chương.`);return;}hubMarkNoticeSeen(g);navTo(g);};
+      const commit=()=>{if(g==='hub'){toast('🏮 Đang ở Thành Chính');return;}if(featLocked(g)){toast(featLockedText(g));return;}hubMarkNoticeSeen(g);navTo(g);};
       if(!visual||matchMedia('(prefers-reduced-motion: reduce)').matches)commit();else setTimeout(commit,135);
     });
   });
@@ -6798,7 +6812,7 @@ function hubMarkNoticeSeen(go){ try{ if(go==='daily') return; P.uiSeen=P.uiSeen|
 /* ---------- NAV + boot ---------- */
 function navTo(name){
   const _hvReturnNavigation=window.HonVietReturnContext?.beforeNavigate?.({from:ST.screen,name,heroId:ST._heroDetailId});
-  if(_hvReturnNavigation?.target) name=_hvReturnNavigation.target; const fromScreen=ST.screen; if(name==='hub'&&fromScreen&&fromScreen!=='hub') hubMarkNoticeSeen(fromScreen); document.body.classList.toggle('hub-art-active',name==='hub'); if(name==='team') teamPicks=null; if(featLocked(name)){ const r=JOURNEY_UNLOCK[name]; toast(`🔒 ${r?.label||'Tính năng này'} mở sau khi vượt ${r?.ch||1} chương.`); name='journey'; }
+  if(_hvReturnNavigation?.target) name=_hvReturnNavigation.target; const fromScreen=ST.screen; if(name==='hub'&&fromScreen&&fromScreen!=='hub') hubMarkNoticeSeen(fromScreen); document.body.classList.toggle('hub-art-active',name==='hub'); if(name==='team') teamPicks=null; if(featLocked(name)){ toast(featLockedText(name)); name='journey'; }
   if(name!=='hub') hubMarkNoticeSeen(name);
   if(name==='hub') renderHub(); else if(name==='journey') renderJourney(); else if(name==='campaign') renderCampaign(); else if(name==='team') renderTeam();
   else if(name==='expedition') renderExpedition(); else if(name==='heroes') renderHeroes(); else if(name==='daily') renderDaily(); else if(name==='vault') renderVault(); else if(name==='summon') renderSummon(); else if(name==='tower') renderTower(); else if(name==='jobs') renderJobs(); else if(name==='shop') renderShop(); else if(name==='arena') renderArena(); else if(name==='hunt') renderHunt(); else if(name==='festival') renderFestival(); else if(name==='forge') renderForge(); else if(name==='bag') renderBag(); else if(name==='mail') renderMail(); else if(name==='chat') renderChat(); else if(name==='guild') renderGuild(); else if(name==='clan') renderClan(); else if(name==='friends') renderFriends(); else if(name==='net') renderNet();
