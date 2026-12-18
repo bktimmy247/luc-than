@@ -227,7 +227,6 @@
             ],
             "impact": 6,
             "layer": "under",
-            "blend": "source-over",
             "size": 1.1,
             "lift": -0.55,
             "squash": 0.4,
@@ -238,7 +237,7 @@
             "fade": 400,
             "alpha": 0.9,
             "mirror": "alt",
-            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hố đen xoáy nằm phẳng dưới chân từng địch, vẽ đè thường (không cộng sáng) nên lõi tối như hố đen, giữ qua cả hai nhịp"
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; xoáy mực tím nằm phẳng dưới chân từng địch, hòa sáng theo ảnh gốc (nền đen của ảnh không thành ô vuông), giữ qua cả hai nhịp"
           },
           "sweep": {
             "clip": "vfx-basic",
