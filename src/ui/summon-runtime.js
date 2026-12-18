@@ -99,8 +99,23 @@
     return catalog()[id]?.name || id || 'Kẻ Mất Ngủ';
   }
 
+  // Owner 18/12/2026: bậc hiển thị SSR / SR / S (mã trong code là ssr / ss / s).
+  function tierLabel(t) {
+    if (typeof heroTierLabel === 'function') return heroTierLabel(t);
+    return ({ ssr: 'SSR', ss: 'SR', s: 'S' })[t] || String(t || '').toUpperCase();
+  }
+
+  function ratesText() {
+    const rates = (typeof GACHA === 'object' && GACHA.rates) || GACHA_RATES;
+    return rates.filter(([, w]) => w > 0)
+      .map(([t, w]) => (t === SHARD_TIER ? 'Mảnh SSR' : tierLabel(t)) + ' ' + w + '%')
+      .join(' · ');
+  }
+
   function ssrIds() {
-    return rosterIds().filter(id => catalog()[id]?.rarity === 'ssr');
+    // Bé An là SSR đặc biệt, ai cũng có sẵn, nên không nằm trong danh sách chọn bằng Hồi Ức.
+    const skip = typeof SUMMON_HERO_EXCLUDED_IDS !== 'undefined' ? SUMMON_HERO_EXCLUDED_IDS : ['be_an'];
+    return rosterIds().filter(id => catalog()[id]?.rarity === 'ssr' && !skip.includes(id));
   }
 
   // Quà tân thủ: tài khoản khởi đầu kiểu gacha có một lượt ×10 miễn phí (owner 18/12/2026).
@@ -127,7 +142,7 @@
       const name = heroName(r.id);
       const sub = r.shard ? ('+' + r.sh + ' mảnh hồn') : r.dup ? ('trùng · +' + r.sh + ' mảnh hồn') : '✨ MỚI GIA NHẬP';
       return `<article class="hv-sum-card t-${r.t}" style="animation-delay:${i * 90}ms" data-summon-card="${r.id}">
-        <b class="hv-sum-tier">${r.shard ? 'MẢNH' : String(r.t || '').toUpperCase()}</b>
+        <b class="hv-sum-tier">${r.shard ? 'MẢNH' : tierLabel(r.t)}</b>
         <span>${name}</span>
         <small>${sub}</small>
       </article>`;
@@ -173,7 +188,7 @@
           <div class="hv-sum-meter">
             <div>Còn <b data-summon-pity>${left}</b> lượt nữa chắc chắn SSR</div>
             <i><u style="width:${pct}%"></u></i>
-            <small>SSR 3% · Mảnh SSR 97%</small>
+            <small data-summon-rates>${ratesText()}</small>
           </div>
           <div class="hv-sum-free" data-summon-free>${free ? 'Lượt miễn phí hôm nay đang sẵn sàng.' : (locked ? 'Trạng thái lượt miễn phí được giữ nguyên.' : ('Quay lại sau <b>' + msToMidnightLabel() + '</b>.'))}</div>
           ${starter ? `<p class="hv-sum-starter" data-summon-starter-note>Quà tân thủ: một lượt ×10 không tốn ngọc.</p>` : ''}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
-import {initialHeroStars,normalizeRarityStars,rarityBaseStars,refundableHeroStarShards} from '../src/domain/hero/rarity-stars.mjs';
+import {heroStarFloor,initialHeroStars,normalizeRarityStars,rarityBaseStars,refundableHeroStarShards} from '../src/domain/hero/rarity-stars.mjs';
 import {buildStarUpResultView,runStarUpOnce,patchHeroRarityStars} from '../scripts/hero-rarity-stars-v1.mjs';
 test('star-up QA bypasses the login overlay before touching session or network',()=>{
  const source=readFileSync(new URL('../src/ui/login-gate-runtime.js',import.meta.url),'utf8');
@@ -37,6 +37,22 @@ test('five-to-six costs 100 shards; reset cannot refund free base stars repeated
  hero.stars=rarityBaseStars(defs.ssr);hero.legacyStarRefund=0;
  normalizeRarityStars({heroes:{ssr:hero}},defs);
  assert.equal(refundableHeroStarShards(hero,defs.ssr),0);
+});
+
+test('owner 18/12/2026: a hero moved from SSR to SR/S keeps the stars an owner already has',()=>{
+ const before={rarity:'ssr'},after={rarity:'ss'};
+ const owned={owned:true,level:9,...initialHeroStars(before)};owned.stars=6;
+ const locked={owned:false,level:1,...initialHeroStars(before)};
+ const p={heroes:{owned,locked}};
+ normalizeRarityStars(p,{owned:after,locked:after});
+ assert.equal(p.heroes.owned.stars,6);assert.equal(p.heroes.owned.rarityStarsVersion,1);
+ assert.equal(heroStarFloor(p.heroes.owned,after),5);
+ assert.equal(refundableHeroStarShards(p.heroes.owned,after),100,'only the paid 5→6 step refunds');
+ assert.equal(p.heroes.locked.stars,1);assert.equal(p.heroes.locked.rarityStarsVersion,undefined);
+ assert.equal(heroStarFloor(p.heroes.locked,after),1);
+ const snap=JSON.stringify(p);normalizeRarityStars(p,{owned:after,locked:after});assert.equal(JSON.stringify(p),snap);
+ const fresh={owned:true,...initialHeroStars(after)};fresh.stars=3;
+ assert.equal(heroStarFloor(fresh,after),1);assert.equal(refundableHeroStarShards(fresh,after),60);
 });
 
 test('star-up result uses the registered hero portrait and canonical before/after stars',()=>{

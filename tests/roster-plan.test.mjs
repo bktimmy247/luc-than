@@ -11,10 +11,10 @@ import {
 } from '../src/domain/hero/roster-plan.mjs';
 import { buildRosterView } from '../src/domain/hero/roster-view.mjs';
 
-test('Samkok v2 roster capacity is explicit and totals 72 slots', () => {
+test('roster capacity (owner 18/12/2026): 5 elements × (2 S + 4 SR), the rest SSR, 72 slots', () => {
   assert.equal(ROSTER_PLAN_SCHEMA, 'hon-viet-roster-plan/v1');
-  assert.deepEqual(ROSTER_RARITY_ORDER, ['ssr', 'sr', 'a', 'b']);
-  assert.deepEqual(ROSTER_TARGET_COUNTS, { ssr: 32, sr: 16, a: 16, b: 8 });
+  assert.deepEqual(ROSTER_RARITY_ORDER, ['ssr', 'sr', 's']);
+  assert.deepEqual(ROSTER_TARGET_COUNTS, { ssr: 42, sr: 20, s: 10 });
   assert.equal(ROSTER_TARGET_TOTAL, 72);
 });
 
@@ -23,8 +23,8 @@ test('the current 12-hero production roster leaves future capacity without place
   const heroes = Object.fromEntries(ids.map(id => [id, { rarity: 'ssr' }]));
   const summary = summarizeRosterCapacity({ ids, heroes });
 
-  assert.deepEqual(summary.activeCounts, { ssr: 12, sr: 0, a: 0, b: 0 });
-  assert.deepEqual(summary.remainingCounts, { ssr: 20, sr: 16, a: 16, b: 8 });
+  assert.deepEqual(summary.activeCounts, { ssr: 12, sr: 0, s: 0 });
+  assert.deepEqual(summary.remainingCounts, { ssr: 30, sr: 20, s: 10 });
   assert.equal(summary.activeTotal, 12);
   assert.equal(summary.targetTotal, 72);
   assert.equal(summary.withinCapacity, true);
@@ -33,23 +33,23 @@ test('the current 12-hero production roster leaves future capacity without place
 });
 
 test('future tiers can be counted from authored data before art is attached', () => {
-  const ids = ['ssr_1', 'sr_1', 'a_1', 'b_1', 'sr_1'];
+  const ids = ['ssr_1', 'sr_1', 'ss_1', 's_1', 'sr_1'];
   const heroes = {
     ssr_1: { rarity: 'SSR' },
     sr_1: { rarity: 'sr' },
-    a_1: { rarity: 'a' },
-    b_1: { rarity: 'b' }
+    ss_1: { rarity: 'ss' },
+    s_1: { rarity: 's' }
   };
   const summary = summarizeRosterCapacity({ ids, heroes });
 
-  assert.deepEqual(summary.activeCounts, { ssr: 1, sr: 1, a: 1, b: 1 });
+  assert.deepEqual(summary.activeCounts, { ssr: 1, sr: 2, s: 1 });
   assert.equal(summary.activeTotal, 4);
-  assert.deepEqual(summary.activeIds, ['ssr_1', 'sr_1', 'a_1', 'b_1']);
-  assert.deepEqual(summary.remainingCounts, { ssr: 31, sr: 15, a: 15, b: 7 });
+  assert.deepEqual(summary.activeIds, ['ssr_1', 'sr_1', 'ss_1', 's_1']);
+  assert.deepEqual(summary.remainingCounts, { ssr: 41, sr: 18, s: 9 });
 });
 
 test('invalid, unknown and over-capacity entries fail validation with actionable codes', () => {
-  const ssrIds = Array.from({ length: 33 }, (_, index) => 'ssr_' + index);
+  const ssrIds = Array.from({ length: 43 }, (_, index) => 'ssr_' + index);
   const ids = [...ssrIds, 'missing', 'bad'];
   const heroes = Object.fromEntries(ssrIds.map(id => [id, { rarity: 'ssr' }]));
   heroes.bad = { rarity: 'legendary' };
@@ -60,7 +60,7 @@ test('invalid, unknown and over-capacity entries fail validation with actionable
     result.errors.map(error => error.code),
     ['UNKNOWN_HERO_ID', 'INVALID_RARITY', 'RARITY_CAPACITY_EXCEEDED']
   );
-  assert.equal(result.summary.activeCounts.ssr, 33);
+  assert.equal(result.summary.activeCounts.ssr, 43);
   assert.equal(result.summary.withinCapacity, false);
 });
 
@@ -81,7 +81,7 @@ test('roster read-model carries the capacity summary without changing visible ca
   assert.equal(view.total, 1);
   assert.equal(view.catalog.activeTotal, 1);
   assert.equal(view.catalog.targetTotal, 72);
-  assert.deepEqual(view.catalog.activeCounts, { ssr: 1, sr: 0, a: 0, b: 0 });
+  assert.deepEqual(view.catalog.activeCounts, { ssr: 1, sr: 0, s: 0 });
 });
 
 test('the build embeds the plan module and exposes capacity metadata without fake cards', () => {

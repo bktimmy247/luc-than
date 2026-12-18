@@ -21,6 +21,7 @@ import {
   rollTier,
   starterSquadAfterPull,
   STARTER_TEN_HEROES,
+  SUMMON_HERO_EXCLUDED_IDS,
   validateSummonBanner
 } from '../src/domain/summon/summon-pull.mjs';
 
@@ -74,7 +75,8 @@ test('L07-T1: live catalog frozen — rates sum 100, costs and pity unchanged', 
   assert.equal(GACHA_PITY_AT, 60);
   assert.equal(SPARK_SELECT, 120);
   assert.equal(gachaRatesSum(), 100);
-  assert.deepEqual(GACHA_RATES.map(([t, w]) => [t, w]), [['ssr', 3], ['ssr_shard', 97]]);
+  // Owner 18/12/2026: SSR 3% giữ nguyên, thêm SR 9% và S 18%, còn lại 70% mảnh SSR.
+  assert.deepEqual(GACHA_RATES.map(([t, w]) => [t, w]), [['ssr', 3], ['ss', 9], ['s', 18], ['ssr_shard', 70]]);
   assert.equal(SHARD_TIER, 'ssr_shard');
   assert.equal(SHARD_PULL_QTY, 5);
   assert.deepEqual(GACHA_DUP_SHARDS, { ssr: 15, ss: 10, s: 6, a: 4, b: 3 });
@@ -126,17 +128,20 @@ test('L07-P1: funds check, campaign untouched, empty official-12 pool does not d
   assert.equal(ok.ok, true);
   assert.equal(ok.gems, 720);
   assert.deepEqual(ok.clearedChapters, [0, 1]);
-  // An all-S+ official roster (the live game) must open the banner now.
+  // Owner 18/12/2026: a roster with SSR, SR and S heroes opens the banner.
   const open = prepareSummonPull(player({ gems: 800 }), {
     n: 1,
     rng: rngSeq([0.5, 0]),
-    heroes: officialAllSsr,
-    rosterIds: official12
+    ...pullOpts
   });
   assert.equal(open.ok, true);
   assert.equal(open.pulls[0].t, 'ssr_shard');
   assert.equal(open.shards[open.pulls[0].id], 5);
-  assert.equal(validateSummonBanner(GACHA_RATES, t => poolOfCatalog(official12, officialAllSsr, t)).ok, true);
+  assert.equal(validateSummonBanner(GACHA_RATES, t => poolOfCatalog(mixedIds, mixedHeroes, t)).ok, true);
+  // An all-SSR roster has no SR/S pool, so it locks instead of rolling an empty tier.
+  const allSsr = validateSummonBanner(GACHA_RATES, t => poolOfCatalog(official12, officialAllSsr, t));
+  assert.equal(allSsr.ok, false);
+  assert.deepEqual(allSsr.tiers, ['ss', 's']);
   // A roster with no S+ hero still locks without debiting.
   const noSsr = { s_only: { rarity: 's' } };
   const locked = prepareSummonPull(player({ gems: 800 }), { n: 1, rng: () => 0, heroes: noSsr, rosterIds: ['s_only'] });
@@ -230,10 +235,10 @@ test('Starter ×10 (owner 2026-12-18): one gem-free ×10 for new accounts, then 
   assert.equal(paid.flags, undefined, 'a paid ×10 leaves the gift flag alone');
 });
 
-test('Starter ×10 guarantees STARTER_TEN_HEROES new, distinct heroes even at 97% shards (owner 2026-12-18)', () => {
+test('Starter ×10 guarantees STARTER_TEN_HEROES new, distinct heroes even when every roll is a shard (owner 2026-12-18)', () => {
   const allShard = () => 0.99;
-  const heroes = { be_an: { rarity: 'ssr' }, ...officialAllSsr };
-  const rosterIds = ['be_an', ...official12];
+  const heroes = { be_an: { rarity: 'ssr' }, ...officialAllSsr, ss_a: { rarity: 'ss' }, s_a: { rarity: 's' } };
+  const rosterIds = ['be_an', ...official12, 'ss_a', 's_a'];
   const fresh = {
     gems: 0, pity: 0, shards: {}, summonCount: 0, freePullDay: -1,
     heroes: { be_an: { owned: true } },
@@ -264,4 +269,33 @@ test('starter squad: Bé An keeps her place, new heroes fill empty slots rarest 
   assert.deepEqual(squad.map(x => x.id), ['be_an', 'r1', 'b1', 'a1', 'a2', 'a3']);
   assert.deepEqual(squad.map(x => x.row), ['front', 'front', 'front', 'back', 'back', 'back']);
   assert.deepEqual(starterSquadAfterPull(null, []), []);
+});
+
+test('owner 18/12/2026: rolls land on SSR 3%, SR 9%, S 18%, SSR shards 70%', () => {
+  const tierAt = r => rollTier({ pity: 0, rng: () => r, rates: GACHA_RATES, pityAt: 60 }).tier;
+  assert.equal(tierAt(0.029), 'ssr');
+  assert.equal(tierAt(0.031), 'ss');
+  assert.equal(tierAt(0.119), 'ss');
+  assert.equal(tierAt(0.121), 's');
+  assert.equal(tierAt(0.299), 's');
+  assert.equal(tierAt(0.301), 'ssr_shard');
+  const sr = prepareSummonPull(player(), { n: 1, rng: rngSeq([0.05, 0]), ...pullOpts });
+  assert.equal(sr.pulls[0].t, 'ss');
+  assert.equal(sr.pulls[0].id, 'ss_a');
+  assert.equal(sr.heroes.ss_a.owned, true);
+  assert.equal(sr.pity, 1, 'only SSR resets pity');
+});
+
+test('owner 18/12/2026: Bé An never comes from a hero pull or Hồi Ức, but her shards still can', () => {
+  assert.deepEqual(SUMMON_HERO_EXCLUDED_IDS, ['be_an']);
+  const heroes = { be_an: { rarity: 'ssr' }, ...mixedHeroes };
+  const ids = ['be_an', ...mixedIds];
+  assert.deepEqual(poolOfCatalog(ids, heroes, 'ssr'), ['ssr_a']);
+  assert.deepEqual(poolOfCatalog(ids, heroes, 'ssr_shard'), ['be_an', 'ssr_a']);
+  const spark = prepareSparkSelect(player({ economy: { spark: 120 } }), 'be_an', { heroes });
+  assert.equal(spark.code, 'NOT_SSR');
+  const ui = readFileSync(uiPath, 'utf8');
+  assert.match(ui, /SUMMON_HERO_EXCLUDED_IDS/);
+  assert.match(ui, /function ratesText\(\)/);
+  assert.doesNotMatch(ui, /SSR 3% · Mảnh SSR 97%/);
 });

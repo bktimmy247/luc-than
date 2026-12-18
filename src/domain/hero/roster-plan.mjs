@@ -1,12 +1,12 @@
 export const ROSTER_PLAN_SCHEMA = 'hon-viet-roster-plan/v1';
 
-export const ROSTER_RARITY_ORDER = Object.freeze(['ssr', 'sr', 'a', 'b']);
+export const ROSTER_RARITY_ORDER = Object.freeze(['ssr', 'sr', 's']);
 
+// Owner 18/12/2026: 5 hệ, mỗi hệ 2 tướng S và 4 tướng SR, còn lại SSR → 42 / 20 / 10 trên 72 ô.
 export const ROSTER_TARGET_COUNTS = Object.freeze({
-  ssr: 32,
-  sr: 16,
-  a: 16,
-  b: 8
+  ssr: 42,
+  sr: 20,
+  s: 10
 });
 
 export const ROSTER_TARGET_TOTAL = Object.values(ROSTER_TARGET_COUNTS)
@@ -27,7 +27,9 @@ function normalizedTargets(targetCounts) {
 }
 
 export function normalizeRarity(value) {
-  const rarity = String(value ?? '').trim().toLowerCase();
+  const raw = String(value ?? '').trim().toLowerCase();
+  // Mã trong dữ liệu tướng của SR là 'ss'.
+  const rarity = raw === 'ss' ? 'sr' : raw;
   return ROSTER_RARITY_ORDER.includes(rarity) ? rarity : null;
 }
 
