@@ -192,6 +192,65 @@
               "alpha": 0.3,
               "glow": "#8de1c5"
             }
+          },
+          "sweep": {
+            "clip": "vfx-basic",
+            "frames": [
+              1,
+              7
+            ],
+            "from": 3700,
+            "to": 4450,
+            "size": 1.25,
+            "lanes": 3,
+            "trail": 1,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mũi giáo gió xoắn của đòn đánh thường lao qua từng hàng địch"
+          },
+          "wash": {
+            "color": "#4fd0c0",
+            "from": 4110,
+            "full": 4510,
+            "to": 5600,
+            "out": 400,
+            "ground": 0.24,
+            "tint": 0.15,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu xanh ngọc gió"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              14,
+              15
+            ],
+            "band": [
+              0.3,
+              1
+            ],
+            "hit": 0,
+            "delay": 250,
+            "ms": 2600,
+            "size": 1.2,
+            "drop": 0.08,
+            "alpha": 0.85,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lá và gió vụn còn bay quanh chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-basic",
+            "frames": [
+              10,
+              11
+            ],
+            "impact": 10,
+            "size": [
+              0.5,
+              0.6
+            ],
+            "entry": "pop",
+            "entryMs": 180,
+            "at": 20,
+            "mirror": "alt",
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; gió xé tung quanh từng địch"
           }
         }
       }

@@ -11,7 +11,7 @@ const HEROES={
  'bich-diep-thuyen-phu':['sweep','wash'],
  'thiet-phien-ke-nu':['sweep','wash','linger'],
  'lang-chan':['wash','linger'],
- 'nguyet-diep':['slashes','wash'],
+ 'nguyet-diep':['slashes','wash','linger'], // linger added in ulti round 4 (owner 17/12/2026 "Làm cả 5")
  'lang-tieu':['slashes'],
  'qua-nhan-khong-mat':['wash'],
  'tinh-mac':['wash','linger'],
@@ -44,7 +44,10 @@ test('the change is additive: every key main had is still byte-identical',()=>{
   const was=mainHero(slug);if(!was)continue; // shallow clone without origin/main
   const now=hero(slug);
   const strip=h=>{const c=h.battle.actions.ultimate.cinematic;for(const k of BLOCKS)delete c[k];return h;};
-  assert.deepEqual(strip(structuredClone(now)),was,slug);
+  const cur=strip(structuredClone(now)),u=cur.battle.actions.ultimate,w=was.battle.actions.ultimate;
+  // owner 18/12/2026 ("Khiết Đan sao băng còn rơi thì còn nảy damage"): six hits over the comet rain, first hit and the once-only hit sound unchanged
+  if(slug==='khiet-dan'&&u.hits.length>w.hits.length){assert.equal(u.hits[0],w.hits[0]);u.hits=w.hits;for(const s of u.sfx)if(s.at==='hit'&&s.hit===0&&!w.sfx.some(x=>x.at==='hit'&&'hit' in x))delete s.hit;}
+  assert.deepEqual(cur,was,slug);
  }
 });
 

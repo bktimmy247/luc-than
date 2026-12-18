@@ -137,7 +137,8 @@
           "stageVariant": {
             "kind": "pulse",
             "mainSize": 0.95,
-            "source": "owner 17/12/2026 (\"ok vậy e làm các tướng 1 2 45678 nhé\", sau \"e rà soát lại ulti toàn bộ tướng ... đề xuất a chọn để làm lại\"): additive, chỉ dùng clip ulti vẽ tay của tướng; ulti đánh 1 địch nên dồn thành màn nhiều lớp ngay trên địch đó, không rải khắp sân; cỡ giữ trong khung cả khi địch đứng hàng trên hoặc hàng sau; mỏ neo quăng 3 nhịp lớn dần rồi nện xuống, nước bắn tung"
+            "source": "owner 17/12/2026 (\"ok vậy e làm các tướng 1 2 45678 nhé\", sau \"e rà soát lại ulti toàn bộ tướng ... đề xuất a chọn để làm lại\"): additive, chỉ dùng clip ulti vẽ tay của tướng; ulti đánh 1 địch nên dồn thành màn nhiều lớp ngay trên địch đó, không rải khắp sân; cỡ giữ trong khung cả khi địch đứng hàng trên hoặc hàng sau; mỏ neo quăng 3 nhịp lớn dần rồi nện xuống, nước bắn tung",
+            "color": "#3fb0e0"
           }
         },
         "cinematic": {
@@ -209,7 +210,65 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#3fb0e0",
+            "from": 1210,
+            "full": 1610,
+            "to": 3300,
+            "out": 450,
+            "ground": 0.24,
+            "tint": 0.15,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu xanh biển"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              14,
+              15
+            ],
+            "band": [
+              0.5,
+              1
+            ],
+            "hit": 0,
+            "delay": 350,
+            "ms": 2600,
+            "size": 1,
+            "drop": 0,
+            "alpha": 0.8,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vũng nước của đòn đánh thường còn loang dưới chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                15,
+                18
+              ],
+              "impact": 15,
+              "size": 0.6,
+              "entry": "rise",
+              "entryMs": 180,
+              "at": 150,
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; nhịp 2: cột nước bắn tung bên địch"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                15,
+                18
+              ],
+              "impact": 15,
+              "size": 0.7,
+              "entry": "rise",
+              "entryMs": 180,
+              "at": 320,
+              "flip": true,
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; nhịp 3: cột nước bắn tung lớn hơn"
+            }
+          ]
         }
       }
     },
