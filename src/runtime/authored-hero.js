@@ -1709,26 +1709,36 @@ const AUTHORED_BACKDROPS={
 // grows as it falls, and from the landing on the word stays behind the foes as a glowing ink stamp with a ring of ink;
 // earlier stamps dim as the next lands and all dissolve after the burst. Violet bloom, never white.
 function authoredInkWords(k,over){
+ // owner 18/12/2026: "chữ phải là khối nét rõ ràng ko mờ ảo ... mực đen cảm giác đập từ ngoài màn hình vào team địch":
+ // each solid black word flies in from beyond the screen, huge and close to the camera, speeds up as it shrinks onto
+ // the foes and slams down on its hit (squash, shake, ink burst); it stays as a stamp behind them afterwards.
  const {ctx,lv,age,hit,fx,fy}=k;if(!authoredBackdropImg(k.def,'vfx-bd-words'))return;
  const hs=(k.hits||[]).filter(h=>h>=hit),h2=hs.length>1?hs[hs.length-1]:hit+500,SQ=.54;
- const LAY=[[-170,-190,540,.08],[170,-175,560,-.07],[-70,-205,580,.05],[20,-150,780,0]],go=1-authoredBackdropSm((age-h2-250)/550);
- for(let i=0;i<4&&go>0;i++){const T=i<hs.length?hs[i]:hit+i*300,[ox,oy,w,tilt]=LAY[i],h=w*.625,fall=300;
-  if(age<T-fall)continue;const x=Math.max(w/2+20,Math.min(k.W-w/2-20,fx+ox)),y=fy+oy;
-  const p=Math.min(1,(age-(T-fall))/fall),drop=p*p,land=age>=T?age-T:-1;
-  const nxt=i+1<4?(i+1<hs.length?hs[i+1]:T+300):Infinity,dim=age>=nxt?.6:1;
-  const sq=land>=0?1-.16*Math.exp(-land/90)*Math.cos(land/40):1,sy=land>=0?1/sq:1+.18*drop;
-  const wy=y-(1-drop)*(y+h);
-  const word=(a,bl)=>{ctx.save();ctx.translate(x,wy+h*.5*(1-1/sy));ctx.rotate(tilt*(1-drop*.6));ctx.scale(sq,sy);
-   authoredBackdropCell(k,'vfx-bd-words',i,-w/2,-h/2,w,h,a,'source-over');
-   authoredBackdropCell(k,'vfx-bd-words',i,-w*.56,-h*.56,w*1.12,h*1.12,a*bl,'lighter');ctx.restore();};
-  if(over){const a=lv*.92*Math.min(1,p*3)*(land<0?1:1-authoredBackdropSm((land-90)/300));if(a>.003)word(a,.8);continue;}
-  ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=lv*go*.45*drop*dim;ctx.fillStyle='#0a0516';
-  ctx.beginPath();ctx.ellipse(x,fy+30,w*.42*(.4+.6*drop),w*.42*SQ*.3*(.4+.6*drop),0,0,Math.PI*2);ctx.fill();ctx.restore();
+ const LAY=[[-170,-185,520,.1,-1],[170,-170,540,-.09,1],[-60,-200,560,.06,-1],[20,-150,740,0,0]],go=1-authoredBackdropSm((age-h2-250)/550);
+ for(let i=0;i<4&&go>0;i++){const T=i<hs.length?hs[i]:hit+i*300,[ox,oy,w,tilt,side]=LAY[i],h=w*.625,fly=320;
+  if(age<T-fly)continue;const x=Math.max(w/2+20,Math.min(k.W-w/2-20,fx+ox)),y=fy+oy;
+  const p=Math.min(1,(age-(T-fly))/fly),land=age>=T?age-T:-1;
+  const nxt=i+1<4?(i+1<hs.length?hs[i+1]:T+300):Infinity,dim=age>=nxt?.78:1;
+  // the flight: from near the camera (2.9x, off the top of the frame, a little to one side) straight onto the foes
+  const at=q=>{const e=Math.pow(q,2.3),s=1+1.9*(1-e);return{e,s,cx:x+side*(1-e)*k.W*.22,cy:y-(1-e)*k.H*.95,r:tilt*(1-e)*2.2};};
+  const slam=land>=0?Math.exp(-land/70):0,sq=1+.2*slam*Math.cos(land/28),sy=1/sq;
+  const jx=land>=0?Math.sin(land*.9)*10*slam:0,jy=land>=0?Math.cos(land*1.3)*6*slam:0;
+  const word=(st,a,sx,syy)=>{ctx.save();ctx.translate(st.cx+jx,st.cy+jy+h*.5*(1-syy));ctx.rotate(st.r);ctx.scale(st.s*sx,st.s*syy);
+   authoredBackdropCell(k,'vfx-bd-words',i,-w/2,-h/2,w,h,a,'source-over');ctx.restore();};
+  if(over){
+   if(land<0){for(let j=3;j>=1;j--){const q=p-j*.07;if(q>0)word(at(q),lv*.16/j*Math.min(1,q*4),1,1);}  // speed ghosts
+    word(at(p),lv*Math.min(1,p*4),1,1);}
+   else{const a=lv*(1-authoredBackdropSm((land-120)/220));if(a>.003)word(at(1),a,sq,sy);}
+   continue;}
+  const e=Math.pow(p,2.3);ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=lv*go*.5*e*dim;ctx.fillStyle='#05020c';
+  ctx.beginPath();ctx.ellipse(x,fy+30,w*.44*(.3+.7*e),w*.44*SQ*.3*(.3+.7*e),0,0,Math.PI*2);ctx.fill();ctx.restore();
   if(land<0)continue;
-  word(lv*go*dim*Math.min(1,land/120),.55+.45*Math.exp(-land/260));
-  for(let j=0;j<8;j++){const R=q=>authoredBackdropRand(j+700+i*16,q),a=R(1)*Math.PI*2,f=authoredBackdropSm(land/(140+R(2)*100));
-   const d=(w*.3+R(3)*w*.35)*f,s=(26+R(4)*30)*(i===3?1.5:1);
-   authoredBackdropSprite(k,'vfx-bd-sprites',[3,6,7][j%3],Math.max(40,Math.min(k.W-40,x+Math.cos(a)*d)),fy+30+Math.sin(a)*d*SQ*.6-Math.sin(f*Math.PI)*30,s,s*(f<1?1:.55),R(5)*6,lv*go*Math.min(1,land/50),'source-over');}
+  const ring=authoredBackdropSm(land/260);ctx.save();ctx.globalCompositeOperation='source-over';ctx.globalAlpha=lv*go*.55*(1-ring);
+  ctx.strokeStyle='#05020c';ctx.lineWidth=26*(1-ring)+4;ctx.beginPath();ctx.ellipse(x,fy+30,w*(.3+.5*ring),w*SQ*.3*(.3+.5*ring),0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  word(at(1),lv*go*dim,sq,sy);
+  for(let j=0;j<10;j++){const R=q=>authoredBackdropRand(j+700+i*16,q),a=R(1)*Math.PI*2,f=authoredBackdropSm(land/(110+R(2)*90));
+   const d=(w*.3+R(3)*w*.4)*f,s=(28+R(4)*32)*(i===3?1.5:1);
+   authoredBackdropSprite(k,'vfx-bd-sprites',[3,6,7][j%3],Math.max(40,Math.min(k.W-40,x+Math.cos(a)*d)),fy+30+Math.sin(a)*d*SQ*.6-Math.sin(f*Math.PI)*40,s,s*(f<1?1:.55),R(5)*6,lv*go*Math.min(1,land/40),'source-over');}
  }
 }
 // themes with a second pass over the units (drawn from drawAuthoredSpectacles)
