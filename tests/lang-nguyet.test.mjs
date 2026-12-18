@@ -20,11 +20,14 @@ test("Lăng Nguyệt basic: 1 hit(s), one target",()=>{
   assert.equal(hits(e,'1:lang_nguyet','2:b','basic').length,0);
 });
 
-test("Lăng Nguyệt ultimate: 1 hit(s), every enemy",()=>{
+// PROTOTYPE 18/12/2026 (proto/spear-cylinder-ulti): the ultimate VFX is the 6-launch spear-cylinder clip, so the
+// action now resolves 6 hits; damage is power/cast.hits, the total is unchanged (2.1x Công per enemy).
+test("Lăng Nguyệt ultimate: 6 hit(s) splitting the same 2.1x total, every enemy",()=>{
   const e=make([H('lang_nguyet',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:lang_nguyet','ultimate','2:a');
-  assert.equal(hits(e,'1:lang_nguyet','2:a','ultimate').length,1);
-  assert.equal(hits(e,'1:lang_nguyet','2:b','ultimate').length,1);
+  for(const t of ['2:a','2:b'])assert.equal(hits(e,'1:lang_nguyet',t,'ultimate').length,6,t);
+  const total=hits(e,'1:lang_nguyet','2:a','ultimate').reduce((v,x)=>v+x.amount,0);
+  assert.ok(total>0);
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----

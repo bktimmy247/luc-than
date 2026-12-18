@@ -1408,6 +1408,31 @@ function authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,mirror,opts,c){
  ctx.drawImage(bmp,-gp.axis*s,0,c.cellW*s,c.cellH*s);
  ctx.restore();return true;
 }
+// Edge mirror fill for VFX clips whose painted art runs into its own cell border (owner 17/12/2026: no shrinking, no
+// feathering, no cutting the effect). Ported 18/12/2026 from branch fix/vfx-border-batch1 (AUTHORED_VFX_REFLECT) for the
+// spear-cylinder prototype: the atlas stays untouched; outside each border the frame that reaches it is continued with
+// its own mirror image reflected about that border line, in a band `depth` cell px deep. bits per frame (hex digit):
+// 1 left, 2 right, 4 top, 8 bottom. Opt-in by hero slug + clip key.
+var AUTHORED_VFX_REFLECT={
+ 'lang-nguyet|vfx-ultimate':{depth:50,bits:'444444444444440888888888'}
+};
+function authoredVfxReflect(ctx,def,key,frame,heightPx,x,y,mirror,opts,c){
+ const cfg=def&&AUTHORED_VFX_REFLECT[def.slug+'|'+key];if(!cfg)return false;
+ const bits=typeof cfg.bits==='string'?parseInt(cfg.bits[frame]||'0',16):15;if(!bits)return false;
+ const pageIndex=Math.floor(frame/c.pageFrames),page=c.pages[pageIndex],local=frame-pageIndex*c.pageFrames;
+ const image=authoredPage(def,key,pageIndex,page,c);if(!authoredReady(image))return false;
+ const bmp=authoredCellCached(image,local%page.cols*c.cellW,Math.floor(local/page.cols)*c.cellH,c.cellW,c.cellH,!!mirror);
+ if(!bmp)return false;
+ const s=heightPx/c.cellH,W=c.cellW,H=c.cellH,d=Math.min(cfg.depth,W,H),dx=mirror?x-(W-c.pivot)*s:x-c.pivot*s,dy=y-c.foot*s;
+ ctx.save();
+ if(opts.blend)ctx.globalCompositeOperation=opts.blend;else if(c.blend)ctx.globalCompositeOperation=c.blend;
+ if(opts.alpha!=null)ctx.globalAlpha*=opts.alpha;
+ if(bits&1){ctx.save();ctx.beginPath();ctx.rect(dx-d*s,dy,d*s,H*s);ctx.clip();ctx.translate(dx,dy);ctx.scale(-s,s);ctx.drawImage(bmp,0,0,d,H,0,0,d,H);ctx.restore();}
+ if(bits&2){ctx.save();ctx.beginPath();ctx.rect(dx+W*s,dy,d*s,H*s);ctx.clip();ctx.translate(dx+W*s,dy);ctx.scale(-s,s);ctx.drawImage(bmp,W-d,0,d,H,0,0,d,H);ctx.restore();}
+ if(bits&4){ctx.save();ctx.beginPath();ctx.rect(dx,dy-d*s,W*s,d*s);ctx.clip();ctx.translate(dx,dy);ctx.scale(s,-s);ctx.drawImage(bmp,0,0,W,d,0,0,W,d);ctx.restore();}
+ if(bits&8){ctx.save();ctx.beginPath();ctx.rect(dx,dy+H*s,W*s,d*s);ctx.clip();ctx.translate(dx,dy+H*s);ctx.scale(s,-s);ctx.drawImage(bmp,0,H-d,W,d,0,0,W,d);ctx.restore();}
+ ctx.restore();return true;
+}
 // Owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): a few painted clips hold frames that are a near-white flash (a
 // white star core, white comic speed lines). Those frames are drawn as a neighbouring frame of the same clip instead,
 // wherever the clip is drawn. The atlas stays byte-identical. Opt-in by hero slug + clip key: {frame: shown frame}.
@@ -1438,6 +1463,7 @@ function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
  const frame=authoredHoldFrame(def,key,c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60))));
  authoredSprite(ctx,def,key,frame,x,y,heightPx/c.cellH,!!opts.mirror,opts);
  if(def&&AUTHORED_VFX_MIRROR[def.slug+'|'+key])authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,!!opts.mirror,opts,c);
+ if(def&&AUTHORED_VFX_REFLECT[def.slug+'|'+key])authoredVfxReflect(ctx,def,key,frame,heightPx,x,y,!!opts.mirror,opts,c);
 }
 // ---- ultimate cinematic (opt-in: hero.json battle.actions.<kind>.cinematic) ----------------------------------
 // Owner 2026-12-01 (Hoả Tinh Lân): the ulti dims the screen with the backdrop colour of the source clip and the

@@ -1,193 +1,286 @@
 {
-  "source": {
-    "vfx": "owner-supplied green-screen clips vfxatk_3 / vfxulti_3",
-    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+ "source": {
+  "vfx": "owner-supplied green-screen clips vfxatk_3 / vfxulti_3",
+  "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)",
+  "note": "vfx-ultimate swapped to authored spear-cylinder v4 24f/60ms for a PROTOTYPE test branch (18/12/2026): see vfx-clip source block below"
+ },
+ "clips": {
+  "vfx-basic": {
+   "file": "vfx-basic-afd0ef7a.webp",
+   "frames": 16,
+   "cols": 8,
+   "rows": 2,
+   "cellW": 300,
+   "cellH": 169,
+   "atlasWidth": 2400,
+   "atlasHeight": 338,
+   "frameMs": 60,
+   "blend": "source-over",
+   "pivot": 150,
+   "foot": 84,
+   "sourceClip": "vfxatk_3---bb6965a2-1a2b-486b-a8a0-1f23620a08a3.mp4",
+   "sourceFrames": [
+    0,
+    6,
+    13,
+    19,
+    25,
+    32,
+    38,
+    44,
+    51,
+    57,
+    63,
+    70,
+    76,
+    82,
+    89,
+    95
+   ],
+   "sourceFrameCount": 96,
+   "sourceRect": [
+    0,
+    0,
+    1920,
+    1080
+   ],
+   "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+   "role": "basic VFX (owner clip vfxatk)",
+   "sha256": "afd0ef7aaba860471aee24bf9528da8558eaf68a0a3bfcf150da5d304c5d39bd",
+   "bytes": 358556
   },
-  "clips": {
-    "vfx-basic": {
-      "file": "vfx-basic-afd0ef7a.webp",
-      "frames": 16,
-      "cols": 8,
-      "rows": 2,
-      "cellW": 300,
-      "cellH": 169,
-      "atlasWidth": 2400,
-      "atlasHeight": 338,
-      "frameMs": 60,
-      "blend": "source-over",
-      "pivot": 150,
-      "foot": 84,
-      "sourceClip": "vfxatk_3---bb6965a2-1a2b-486b-a8a0-1f23620a08a3.mp4",
-      "sourceFrames": [
-        0,
-        6,
-        13,
-        19,
-        25,
-        32,
-        38,
-        44,
-        51,
-        57,
-        63,
-        70,
-        76,
-        82,
-        89,
-        95
-      ],
-      "sourceFrameCount": 96,
-      "sourceRect": [
-        0,
-        0,
-        1920,
-        1080
-      ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
-      "role": "basic VFX (owner clip vfxatk)",
-      "sha256": "afd0ef7aaba860471aee24bf9528da8558eaf68a0a3bfcf150da5d304c5d39bd",
-      "bytes": 358556
-    },
-    "vfx-ultimate": {
-      "file": "vfx-ultimate-9323d49d.webp",
-      "frames": 24,
-      "cols": 8,
-      "rows": 3,
-      "cellW": 376,
-      "cellH": 202,
-      "atlasWidth": 3008,
-      "atlasHeight": 606,
-      "frameMs": 90,
-      "blend": "source-over",
-      "pivot": 180,
-      "foot": 101,
-      "sourceClip": "vfxulti_3---07215e33-c44f-4252-8282-523d7b9c6e64.mp4",
-      "sourceFrames": [
-        0,
-        4,
-        8,
-        12,
-        17,
-        21,
-        25,
-        29,
-        33,
-        37,
-        41,
-        45,
-        50,
-        54,
-        58,
-        62,
-        66,
-        70,
-        74,
-        78,
-        83,
-        87,
-        91,
-        95
-      ],
-      "sourceFrameCount": 96,
-      "sourceRect": [
-        0,
-        0,
-        1920,
-        1080
-      ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked; edges filled by scripts/hero/fill-vfx-edges.py (mirror axis x=184, corner 47px, pad left 0px right 16px)",
-      "role": "ultimate VFX (owner clip vfxulti)",
-      "sha256": "9323d49da65f370cfae2b1456cb5dbd4f1606803ce98ac045ac7d2f16fbadde7",
-      "bytes": 993584
+  "vfx-ultimate": {
+   "file": "vfx-ultimate-b0212cdc.webp",
+   "frames": 24,
+   "cols": 8,
+   "rows": 3,
+   "cellW": 360,
+   "cellH": 203,
+   "atlasWidth": 2880,
+   "atlasHeight": 609,
+   "frameMs": 60,
+   "blend": "screen",
+   "pivot": 180,
+   "foot": 102,
+   "sourceClip": "spear-cylinder-v4",
+   "sourceFrameCount": 165,
+   "sourceFrames": [
+    9,
+    16,
+    23,
+    30,
+    36,
+    41,
+    47,
+    53,
+    59,
+    65,
+    71,
+    76,
+    82,
+    88,
+    94,
+    100,
+    106,
+    112,
+    118,
+    124,
+    130,
+    136,
+    142,
+    148
+   ],
+   "sourceTimesMs": [
+    300,
+    540,
+    780,
+    984,
+    1185,
+    1380,
+    1575,
+    1770,
+    1965,
+    2160,
+    2355,
+    2550,
+    2745,
+    2940,
+    3135,
+    3334,
+    3534,
+    3735,
+    3936,
+    4137,
+    4337,
+    4538,
+    4739,
+    4939
+   ],
+   "atlasTimesMs": [
+    0,
+    60,
+    120,
+    180,
+    240,
+    300,
+    360,
+    420,
+    480,
+    540,
+    600,
+    660,
+    720,
+    780,
+    840,
+    900,
+    960,
+    1020,
+    1080,
+    1140,
+    1200,
+    1260,
+    1320,
+    1380
+   ],
+   "retime": {
+    "frames": 24,
+    "frameMs": 60,
+    "durationMs": 1440,
+    "scheme": "v4 5.5 s compressed by a piecewise-linear time warp (build_anim_24f.py); v4 choreography untouched, only time remapped",
+    "order": [
+     "setup 0-120 ms (2 frames)",
+     "fan 120-220 ms",
+     "fast spin 2 turns + brake 220-860 ms",
+     "6 launches every 89.7 ms: 860 950 1039 1129 1219 1308",
+     "last flight ends 1440 ms"
+    ]
+   },
+   "sourceRect": [
+    0,
+    0,
+    1280,
+    720
+   ],
+   "keying": "no chroma key: transparent render (build_atlas.py) - premultiplied light canvas, alpha = max(dst.a, max(rgb)/255), premultiplied LANCZOS downscale 2x->cell, straight RGBA webp",
+   "role": "ultimate VFX (spear-cylinder v4, 24f/60ms): PROTOTYPE test swap for Lăng Nguyệt - 6-spear ring spins, brakes, dispenses 6 spears down-right; full-frame 16:9 cell, area.single storm",
+   "sha256": "b0212cdcb0bcdcea3f61fdd629dcc96c5247b4b461a33f97f29dacc9343ee5c0",
+   "bytes": 396700,
+   "vfxSource": {
+    "vfx": "authored VFX clip spear-cylinder v4 (procedural, owner-approved 18/12/2026), RETIMED to 24 frames x 60 ms on 18/12/2026 (owner choice 'ep ve 24 frame @60ms') - projects/vfx-spear-cylinder",
+    "clip": "spear-cylinder-v4-24f",
+    "version": "v4-24f",
+    "fps": 16.67,
+    "durationMs": 1440,
+    "width": 1280,
+    "height": 720,
+    "build": "build_anim.py (v4, unchanged) + build_anim_24f.py (piecewise time warp 24f x 60ms) + build_atlas.py (transparent RGBA re-composite)",
+    "preview": "preview-final-24f.mp4",
+    "timings": {
+     "setup_s": 0.12,
+     "fan_s": 0.1,
+     "spin_s": 0.64,
+     "rotation_start_s": 0.202,
+     "launch_times_s": [
+      0.86,
+      0.95,
+      1.039,
+      1.129,
+      1.219,
+      1.308
+     ],
+     "launch_interval_ms": 89.7,
+     "avg_omega_deg_s": 1095,
+     "peak_omega_deg_s": 1338,
+     "deg_per_frame_max": 78,
+     "rotation_at_first_launch_deg": 770.9
     }
-  },
-  "sfx": {
-    "lang-nguyet-basic": {
-      "file": "lang-nguyet/basic.wav",
-      "source": "atk_6---551c8cf0-1eb0-4793-9fc9-d46acf0433ee.mp4",
-      "trim": [
-        0.93,
-        0.78
-      ],
-      "sha256": "e94ac1caec7f0d500572b5f049611319c6faacb3aa7efdd561c2e63c26cbfe04",
-      "durationMs": 780,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-    },
-    "lang-nguyet-basic-hit": {
-      "file": "lang-nguyet/basic-hit.wav",
-      "source": "vfxatk_3---bb6965a2-1a2b-486b-a8a0-1f23620a08a3.mp4",
-      "trim": [
-        0.16,
-        1.2
-      ],
-      "sha256": "6c8b98899cc8f29f1a6d14af60692a7b64154468f8ed6e2e4eb222e986108bd9",
-      "durationMs": 1200,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-    },
-    "lang-nguyet-ultimate": {
-      "file": "lang-nguyet/ultimate.wav",
-      "source": "Ulti---b9c6a74f-c677-4a9d-9588-181917ed0648.mp4",
-      "trim": [
-        4.11,
-        0.92
-      ],
-      "sha256": "11b08476181545693658afcaa4d63f8b9d1f2a6650e3575e5a27424690ae810b",
-      "durationMs": 920,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-    },
-    "lang-nguyet-ultimate-vfx": {
-      "file": "lang-nguyet/ultimate-vfx.wav",
-      "source": "vfxulti_3---07215e33-c44f-4252-8282-523d7b9c6e64.mp4",
-      "trim": [
-        0.99,
-        1.6
-      ],
-      "sha256": "106475d72574650a4b950a716c6a255f699bea931a198ea108cbc256091c3f49",
-      "durationMs": 1600,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
-    },
-    "lang-nguyet-ultimate-hit": {
-      "file": "lang-nguyet/ultimate-hit.wav",
-      "source": "vfxulti_3---07215e33-c44f-4252-8282-523d7b9c6e64.mp4",
-      "trim": [
-        3.04,
-        0.6
-      ],
-      "sha256": "4c46f4d9bd610add49b1d248f61846c363c4575ffd0fc0368a9ba758231ba1fd",
-      "durationMs": 600,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip vfx-ultimate, auto-picked last sound event, trimmed (not mixed); owner review pending"
-    },
-    "lang-nguyet-hit": {
-      "file": "lang-nguyet/hit.wav",
-      "source": "hit_3---2e51cf38-280b-4965-8f60-9aeb939d48a2.mp4",
-      "trim": [
-        0.98,
-        0.66
-      ],
-      "sha256": "5aacd910ae82017cda560a24dd11d4d10f5ee6d8d763478427360efe043cc088",
-      "durationMs": 660,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "audio of owner clip hit, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
-    },
-    "lang-nguyet-passive": {
-      "file": "lang-nguyet/passive.wav",
-      "source": "SKILLPACK/sfx/public/sb013.wav",
-      "sha256": "0761edeeea0a5756a095bb185a5019bf602b533187cfd5458a9c67559bd1b9ee",
-      "durationMs": 211,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "Kiếm Thế SKILLPACK sb013 (kho Kiếm Thế, phái mingjiao); owner review pending"
-    }
+   }
   }
+ },
+ "sfx": {
+  "lang-nguyet-basic": {
+   "file": "lang-nguyet/basic.wav",
+   "source": "atk_6---551c8cf0-1eb0-4793-9fc9-d46acf0433ee.mp4",
+   "trim": [
+    0.93,
+    0.78
+   ],
+   "sha256": "e94ac1caec7f0d500572b5f049611319c6faacb3aa7efdd561c2e63c26cbfe04",
+   "durationMs": 780,
+   "sampleRate": 44100,
+   "channels": 1,
+   "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+  },
+  "lang-nguyet-basic-hit": {
+   "file": "lang-nguyet/basic-hit.wav",
+   "source": "vfxatk_3---bb6965a2-1a2b-486b-a8a0-1f23620a08a3.mp4",
+   "trim": [
+    0.16,
+    1.2
+   ],
+   "sha256": "6c8b98899cc8f29f1a6d14af60692a7b64154468f8ed6e2e4eb222e986108bd9",
+   "durationMs": 1200,
+   "sampleRate": 44100,
+   "channels": 1,
+   "provenance": "audio of owner clip vfx-basic, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+  },
+  "lang-nguyet-ultimate": {
+   "file": "lang-nguyet/ultimate.wav",
+   "source": "projects/sfx-tools/samples/spear-sfx-v3.wav (spear SFX v3, 18/12/2026), PROTOTYPE test swap",
+   "alignment": "audio t=0 = VFX clip t=0 (cue at release, lead 0); 6 launches at 860 950 1039 1129 1219 1308 ms inside both the wav and the 24f/60ms atlas",
+   "sha256": "14377d25cb3e0cd5e4961aedb0329c92fd578de65960f0ae88a171c52f7c36a2",
+   "durationMs": 1440,
+   "sampleRate": 44100,
+   "channels": 2,
+   "provenance": "spear-sfx-v3 authored sample (owner test for spear-cylinder ulti), stereo 44.1 kHz, 1.44 s"
+  },
+  "lang-nguyet-ultimate-vfx": {
+   "file": "lang-nguyet/ultimate-vfx.wav",
+   "source": "vfxulti_3---07215e33-c44f-4252-8282-523d7b9c6e64.mp4",
+   "trim": [
+    0.99,
+    1.6
+   ],
+   "sha256": "106475d72574650a4b950a716c6a255f699bea931a198ea108cbc256091c3f49",
+   "durationMs": 1600,
+   "sampleRate": 44100,
+   "channels": 1,
+   "provenance": "audio of owner clip vfx-ultimate, auto-picked first sound event, trimmed (not mixed); owner review pending"
+  },
+  "lang-nguyet-ultimate-hit": {
+   "file": "lang-nguyet/ultimate-hit.wav",
+   "source": "vfxulti_3---07215e33-c44f-4252-8282-523d7b9c6e64.mp4",
+   "trim": [
+    3.04,
+    0.6
+   ],
+   "sha256": "4c46f4d9bd610add49b1d248f61846c363c4575ffd0fc0368a9ba758231ba1fd",
+   "durationMs": 600,
+   "sampleRate": 44100,
+   "channels": 1,
+   "provenance": "audio of owner clip vfx-ultimate, auto-picked last sound event, trimmed (not mixed); owner review pending"
+  },
+  "lang-nguyet-hit": {
+   "file": "lang-nguyet/hit.wav",
+   "source": "hit_3---2e51cf38-280b-4965-8f60-9aeb939d48a2.mp4",
+   "trim": [
+    0.98,
+    0.66
+   ],
+   "sha256": "5aacd910ae82017cda560a24dd11d4d10f5ee6d8d763478427360efe043cc088",
+   "durationMs": 660,
+   "sampleRate": 44100,
+   "channels": 1,
+   "provenance": "audio of owner clip hit, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+  },
+  "lang-nguyet-passive": {
+   "file": "lang-nguyet/passive.wav",
+   "source": "SKILLPACK/sfx/public/sb013.wav",
+   "sha256": "0761edeeea0a5756a095bb185a5019bf602b533187cfd5458a9c67559bd1b9ee",
+   "durationMs": 211,
+   "sampleRate": 44100,
+   "channels": 1,
+   "provenance": "Kiếm Thế SKILLPACK sb013 (kho Kiếm Thế, phái mingjiao); owner review pending"
+  }
+ }
 }

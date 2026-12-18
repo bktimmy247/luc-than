@@ -1,235 +1,163 @@
 {
-  "schema": "an-ba-dao-authored-hero/v1",
-  "id": "lang_nguyet",
-  "sourceId": "hero_splus_lang_nguyet",
-  "slug": "lang-nguyet",
-  "identityVersion": "kiemthe-sixstate-20261024-000713-uniform",
-  "host": {
-    "he": "moc",
-    "faction": "moc",
-    "archetype": "marksman",
-    "rarity": "ssr",
-    "name": "Lăng Nguyệt",
-    "role": "Xạ thủ tầm xa chủ lực, phá giáp bằng Phong Khắc và bắn truy kích khi đồng đội đánh mục tiêu đủ tầng",
-    "col": "#4fd1a5",
-    "stats": {
-      "hp": 1040,
-      "mp": 60,
-      "atk": 162,
-      "def": 54,
-      "spd": 112
-    }
-  },
-  "kit": {
-    "passive": {
-      "name": "Phong Khắc & Tật Phong Xạ",
-      "desc": "Mỗi đòn gây sát thương gắn 1 tầng Phong Khắc (2 hiệp, tối đa 3), mỗi tầng giảm 12% giáp. Khi đồng đội đánh mục tiêu đang đủ 3 tầng, Lăng Nguyệt bắn truy kích 80% Công và hồi 10 Nộ (tối đa 1 lần mỗi vòng)."
-    },
-    "basic": {
-      "name": "Thanh Phong Tiễn",
-      "cost": 0,
-      "desc": "Mũi tên gió xuyên thấu: 110% Công, bỏ qua 20% phòng ngự, gắn 1 tầng Phong Khắc, hồi 20 Nộ. Nếu bạo kích: đẩy lùi 15% thanh hành động của mục tiêu.",
-      "fx": {
-        "kind": "damage",
-        "target": "enemy",
-        "power": 1.1
-      }
-    },
-    "ultimate": {
-      "name": "Bão Phong Vũ Tiễn",
-      "cost": 60,
-      "desc": "Mưa tên lốc xoáy: 210% Công lên toàn địch, gắn 1 tầng Phong Khắc, giảm 25% tốc toàn địch trong 2 hiệp. Sau đó bản thân nhận Thuận Phong 1 hiệp: được đẩy 100% thanh hành động (đánh thường ngay sau đó).",
-      "fx": {
-        "kind": "damage",
-        "target": "aoe_enemy",
-        "power": 2.1
-      }
-    }
-  },
-  "art": {
-    "portrait": "assets/characters/lang-nguyet/portrait-b6f1bae4.webp"
-  },
-  "clipsMeta": "runtime-meta.json",
-  "vfxBase": "assets/vfx/lang-nguyet/",
-  "vfxMeta": "assets/vfx/lang-nguyet/provenance.json",
-  "battle": {
-    "tempo": {
-      "basic": 1.15,
-      "ultimate": 1
-    },
-    "actions": {
-      "basic": {
-        "clip": "basic",
-        "release": 1200,
-        "hits": [
-          1600
-        ],
-        "vfxEnd": 4000,
-        "recovery": 4000,
-        "sfx": [
-          {
-            "cue": "lang-nguyet-basic",
-            "at": "release",
-            "lead": 270
-          },
-          {
-            "cue": "lang-nguyet-basic-hit",
-            "at": "hit"
-          }
-        ],
-        "projectile": {
-          "vfx": "vfx-basic",
-          "from": [
-            0.55,
-            0.5
-          ],
-          "scale": 1.25,
-          "arc": 0,
-          "flight": 400
-        },
-        "impact": {
-          "vfx": "vfx-basic",
-          "anchor": "body",
-          "scale": 1,
-          "shake": 4
-        }
-      },
-      "ultimate": {
-        "clip": "ultimate",
-        "release": 4110,
-        "hits": [
-          4510
-        ],
-        "vfxEnd": 6000,
-        "recovery": 6000,
-        "sfx": [
-          {
-            "cue": "lang-nguyet-ultimate",
-            "at": "release",
-            "lead": 0
-          },
-          {
-            "cue": "lang-nguyet-ultimate-vfx",
-            "at": "release",
-            "lead": 0
-          },
-          {
-            "cue": "lang-nguyet-ultimate-hit",
-            "at": "hit"
-          }
-        ],
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7,
-          "single": true,
-          "heightFactor": 2.4,
-          "loop": true
-        },
-        "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 4110, impact on hit 0 (4510)",
-          "dim": {
-            "color": "#040c06",
-            "alpha": 0.4,
-            "from": 3510,
-            "full": 4110,
-            "to": 5210,
-            "out": 400
-          },
-          "zoom": {
-            "from": 4480,
-            "full": 4510,
-            "to": 4770,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
-          },
-          "slowmo": {
-            "at": 4510,
-            "ms": 6,
-            "factor": 0.06
-          },
-          "impact": {
-            "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
-            "flashColor": "#e8ffd8",
-            "shake": 8,
-            "shakeMs": 420
-          },
-          "feel": {
-            "charge": {
-              "from": 3210,
-              "to": 4110,
-              "radius": 1.4,
-              "strength": 0.08
-            },
-            "push": {
-              "from": 3010,
-              "full": 4030,
-              "to": 4510,
-              "out": 260,
-              "amount": 0.05
-            },
-            "victim": {
-              "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
-            },
-            "shock": {
-              "radius": 1.8,
-              "strength": 0.1,
-              "ms": 560,
-              "squash": 0.42
-            },
-            "scorch": {
-              "ms": 1800,
-              "alpha": 0.3,
-              "glow": "#8de1c5"
-            }
-          }
-        }
-      }
-    },
-    "reactions": {
-      "hitCue": "lang-nguyet-hit",
-      "hit": "hit",
-      "death": "fall-die",
-      "durationMs": 4000
-    },
-    "victory": {
-      "runVisualScale": 1.17
-    },
-    "events": {
-      "tatPhongXa": {
-        "sfx": "lang-nguyet-passive"
-      }
-    }
-  },
-  "sfx": {
-    "lang-nguyet-basic": "lang-nguyet/basic.wav",
-    "lang-nguyet-basic-hit": "lang-nguyet/basic-hit.wav",
-    "lang-nguyet-ultimate": "lang-nguyet/ultimate.wav",
-    "lang-nguyet-ultimate-vfx": "lang-nguyet/ultimate-vfx.wav",
-    "lang-nguyet-ultimate-hit": "lang-nguyet/ultimate-hit.wav",
-    "lang-nguyet-hit": "lang-nguyet/hit.wav",
-    "lang-nguyet-passive": "lang-nguyet/passive.wav"
-  },
-  "surfaces": [
-    "roster",
-    "formation",
-    "hero-detail",
-    "battle"
-  ],
-  "approval": {
-    "animation": "six-state pack kiemthe-sixstate-20261024-000713-uniform (--framing uniform, idle anchor locked); owner review pending",
-    "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
-    "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
-    "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-10-23); owner review pending"
+ "schema": "an-ba-dao-authored-hero/v1",
+ "id": "lang_nguyet",
+ "sourceId": "hero_splus_lang_nguyet",
+ "slug": "lang-nguyet",
+ "identityVersion": "kiemthe-sixstate-20261024-000713-uniform",
+ "host": {
+  "he": "moc",
+  "faction": "moc",
+  "archetype": "marksman",
+  "rarity": "ssr",
+  "name": "Lăng Nguyệt",
+  "role": "Xạ thủ tầm xa chủ lực, phá giáp bằng Phong Khắc và bắn truy kích khi đồng đội đánh mục tiêu đủ tầng",
+  "col": "#4fd1a5",
+  "stats": {
+   "hp": 1040,
+   "mp": 60,
+   "atk": 162,
+   "def": 54,
+   "spd": 112
   }
+ },
+ "kit": {
+  "passive": {
+   "name": "Phong Khắc & Tật Phong Xạ",
+   "desc": "Mỗi đòn gây sát thương gắn 1 tầng Phong Khắc (2 hiệp, tối đa 3), mỗi tầng giảm 12% giáp. Khi đồng đội đánh mục tiêu đang đủ 3 tầng, Lăng Nguyệt bắn truy kích 80% Công và hồi 10 Nộ (tối đa 1 lần mỗi vòng)."
+  },
+  "basic": {
+   "name": "Thanh Phong Tiễn",
+   "cost": 0,
+   "desc": "Mũi tên gió xuyên thấu: 110% Công, bỏ qua 20% phòng ngự, gắn 1 tầng Phong Khắc, hồi 20 Nộ. Nếu bạo kích: đẩy lùi 15% thanh hành động của mục tiêu.",
+   "fx": {
+    "kind": "damage",
+    "target": "enemy",
+    "power": 1.1
+   }
+  },
+  "ultimate": {
+   "name": "Bão Phong Vũ Tiễn",
+   "cost": 60,
+   "desc": "Mưa tên lốc xoáy: 210% Công lên toàn địch, gắn 1 tầng Phong Khắc, giảm 25% tốc toàn địch trong 2 hiệp. Sau đó bản thân nhận Thuận Phong 1 hiệp: được đẩy 100% thanh hành động (đánh thường ngay sau đó).",
+   "fx": {
+    "kind": "damage",
+    "target": "aoe_enemy",
+    "power": 2.1
+   }
+  }
+ },
+ "art": {
+  "portrait": "assets/characters/lang-nguyet/portrait-b6f1bae4.webp"
+ },
+ "clipsMeta": "runtime-meta.json",
+ "vfxBase": "assets/vfx/lang-nguyet/",
+ "vfxMeta": "assets/vfx/lang-nguyet/provenance.json",
+ "battle": {
+  "tempo": {
+   "basic": 1.15,
+   "ultimate": 1
+  },
+  "actions": {
+   "basic": {
+    "clip": "basic",
+    "release": 1200,
+    "hits": [
+     1600
+    ],
+    "vfxEnd": 4000,
+    "recovery": 4000,
+    "sfx": [
+     {
+      "cue": "lang-nguyet-basic",
+      "at": "release",
+      "lead": 270
+     },
+     {
+      "cue": "lang-nguyet-basic-hit",
+      "at": "hit"
+     }
+    ],
+    "projectile": {
+     "vfx": "vfx-basic",
+     "from": [
+      0.55,
+      0.5
+     ],
+     "scale": 1.25,
+     "arc": 0,
+     "flight": 400
+    },
+    "impact": {
+     "vfx": "vfx-basic",
+     "anchor": "body",
+     "scale": 1,
+     "shake": 4
+    }
+   },
+   "ultimate": {
+    "clip": "ultimate",
+    "release": 4110,
+    "hits": [
+     4970,
+     5060,
+     5149,
+     5239,
+     5329,
+     5418
+    ],
+    "vfxEnd": 5550,
+    "recovery": 6000,
+    "sfx": [
+     {
+      "cue": "lang-nguyet-ultimate",
+      "at": "release",
+      "lead": 0
+     }
+    ],
+    "area": {
+     "vfx": "vfx-ultimate",
+     "anchor": "body",
+     "single": true,
+     "heightFactor": 3.2,
+     "shake": 7
+    },
+    "_proto": "PROTOTYPE 18/12/2026: spear-cylinder VFX (24f/60ms) + spear-sfx-v3; hits = launch times of the clip after release; old cinematic block removed so the VFX/SFX sync can be judged cleanly"
+   }
+  },
+  "reactions": {
+   "hitCue": "lang-nguyet-hit",
+   "hit": "hit",
+   "death": "fall-die",
+   "durationMs": 4000
+  },
+  "victory": {
+   "runVisualScale": 1.17
+  },
+  "events": {
+   "tatPhongXa": {
+    "sfx": "lang-nguyet-passive"
+   }
+  }
+ },
+ "sfx": {
+  "lang-nguyet-basic": "lang-nguyet/basic.wav",
+  "lang-nguyet-basic-hit": "lang-nguyet/basic-hit.wav",
+  "lang-nguyet-ultimate": "lang-nguyet/ultimate.wav",
+  "lang-nguyet-ultimate-vfx": "lang-nguyet/ultimate-vfx.wav",
+  "lang-nguyet-ultimate-hit": "lang-nguyet/ultimate-hit.wav",
+  "lang-nguyet-hit": "lang-nguyet/hit.wav",
+  "lang-nguyet-passive": "lang-nguyet/passive.wav"
+ },
+ "surfaces": [
+  "roster",
+  "formation",
+  "hero-detail",
+  "battle"
+ ],
+ "approval": {
+  "animation": "six-state pack kiemthe-sixstate-20261024-000713-uniform (--framing uniform, idle anchor locked); owner review pending",
+  "vfx": "owner VFX clips keyed by scripts/hero/key_vfx.py; owner review pending",
+  "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
+  "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-10-23); owner review pending"
+ }
 }
