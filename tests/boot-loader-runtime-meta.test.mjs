@@ -58,7 +58,7 @@ test('Build ghi danh sách tướng có runtime-meta.json ở đầu runtime Tr�
   assert.ok(!listed.includes('ong-hang-pho'));
 });
 
-test('production boot index preserves every clip/page, using the battle profile for Linh Đồng ult VFX', async () => {
+test('production boot index preserves every clip/page and uses the shipped battle profiles', async () => {
   const { buildBootAtlasIndex } = await import('../scripts/build/boot-atlas-index.mjs');
   const index = buildBootAtlasIndex(root);
   const paths = readdirSync(join(root, 'assets/characters')).filter(
@@ -75,25 +75,32 @@ test('production boot index preserves every clip/page, using the battle profile 
   }
   const match = read('battle.html').match(/const __HV_READY_ATLASES = (\{[^\n]+\});/);
   assert.ok(match, 'battle publishes the atlas profile that it actually renders');
-  const battle = JSON.parse(match[1])[index.battleOnly];
-  assert.equal(index.desktop, battle.desktop.src);
-  assert.equal(index.mobile, battle.mobile.src);
+  const ult = 'assets/characters/linh-dong/ultimate_vfx-atlas.webp';
+  const battle = JSON.parse(match[1])[ult];
+  assert.equal(index.ready[ult].desktop, battle.desktop.src);
+  assert.equal(index.ready[ult].mobile, battle.mobile.src);
   const fn = read('src/ui/boot-loader.js').match(/function urlsFor\(id\) \{[\s\S]*?\n  \}/);
   const fetched = [];
   const ctx = sandbox(fetched);
   ctx.window.HV_BOOT_ATLAS_INDEX = index;
-  vm.runInNewContext(fn[0] + '; globalThis.urlsFor = urlsFor;', ctx);
+  const set = read('src/ui/boot-loader.js').match(/function battleSet\(urls, ready\) \{[\s\S]*?\n  \}/)[0];
+  ctx.URLSearchParams = URLSearchParams;
+  vm.runInNewContext(set + '\n' + fn[0] + '; globalThis.urlsFor = urlsFor;', ctx);
   assert.deepEqual(plain(await ctx.urlsFor('no_atlas')), []);
   const base = 'assets/characters/linh-dong/';
-  for (const [navigator, variant] of [
-    [{ userAgent: 'Chrome' }, index.desktop],
-    [{ userAgent: 'iPhone' }, index.mobile],
-    [{ userAgent: 'Safari', platform: 'MacIntel', maxTouchPoints: 5 }, index.mobile]
+  for (const [navigator, profile] of [
+    [{ userAgent: 'Chrome' }, 'desktop'],
+    [{ userAgent: 'iPhone' }, 'mobile'],
+    [{ userAgent: 'Safari', platform: 'MacIntel', maxTouchPoints: 5 }, 'mobile']
   ]) {
     ctx.window.navigator = navigator;
-    assert.deepEqual(plain(await ctx.urlsFor('linh_dong')), index.bySlug['linh-dong'].map(
-      file => base + file === index.battleOnly ? variant : base + file
-    ));
+    assert.deepEqual(plain(await ctx.urlsFor('linh_dong')), index.bySlug['linh-dong'].flatMap(file => {
+      const src = base + file, v = index.ready[src];
+      const match = v?.[profile] || (profile === 'mobile' ? v?.desktop : null);
+      return match ? (file === 'idle-atlas.webp' ? [match, src] : [match]) : [src];
+    }));
   }
+  ctx.window.location = { search: '?bootAll=1' };
+  assert.deepEqual(plain(await ctx.urlsFor('linh_dong')), index.bySlug['linh-dong'].map(file => base + file));
   assert.deepEqual(fetched, [], 'no runtime-meta fan-out on the production boot path');
 });

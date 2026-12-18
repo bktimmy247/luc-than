@@ -223,12 +223,15 @@
 
   // Owner 08/11: nap san idle cua MOI tuong dang so huu ngay sau dang nhap -> len dai/vao tran khong phai cho tai
   let warmed = false;
+  // 18/12: chi giai ma san doi hinh dang ra tran, sau khi man tai xong (tuong con lai da duoc man tai keo ve bo nho dem,
+  // giai ma khi can) -> khong tranh bang thong voi man tai va khong giu anh cua ca kho tuong trong RAM.
   function warmAll() {
-    // An idle formation must not compete with the login/loading shell.
-    if (window.HV_BOOT && !window.HV_BOOT_DONE) return;
     if (warmed || typeof P !== 'object' || !P || !P.heroes || typeof DATA !== 'object') return;
+    if (window.HV_BOOT && window.HV_BOOT_DONE !== true) return;
     warmed = true;
-    const ids = Object.keys(P.heroes).filter(id => P.heroes[id].owned && DATA.heroes[id]);
+    const owned = Object.keys(P.heroes).filter(id => P.heroes[id].owned && DATA.heroes[id]);
+    const sq = (Array.isArray(P.squad) ? P.squad : []).map(s => s && (typeof s === 'string' ? s : s.id)).filter(id => owned.includes(id));
+    const ids = sq.length ? [...new Set(sq)].slice(0, 6) : owned.slice(0, 1);
     let k = 0;
     const step = () => {
       const id = ids[k++]; if (!id) return;

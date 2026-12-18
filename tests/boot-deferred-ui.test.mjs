@@ -23,7 +23,7 @@ function bootHarness({ saveData = false, cached, idleSupported = true, failingAs
     const i = timers.indexOf(timer); if (i !== -1) timers.splice(i, 1);
   }
   const ctx = {
-    window, URL, ST, document, NET: { user: 'guest-1' },
+    window, URL, URLSearchParams, ST, document, NET: { user: 'guest-1' },
     P: {
       heroes: lineup ? { test_hero: { owned: true }, first_pick: { owned: true }, locked: { owned: false } } : { test_hero: { owned: true } },
       squad: lineup ? [{ id: 'first_pick' }] : []

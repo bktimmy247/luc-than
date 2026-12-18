@@ -141,5 +141,7 @@ export function buildRecoveryPlayer(reason) {
   const player = typeof defaultPlayer === 'function'
     ? defaultPlayer()
     : { v: 1, heroes: {} };
+  // Bản lưu hỏng thuộc về người chơi cũ: bỏ cờ khởi đầu gacha để migrateSave trả lại đủ tướng như trước.
+  if (player.flags) { delete player.flags.gachaStart20261218; delete player.flags.starterTenPull; }
   return markSaveRecovery(player, reason);
 }

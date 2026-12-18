@@ -11,7 +11,7 @@ const HEROES={
  'bich-diep-thuyen-phu':['sweep','wash'],
  'thiet-phien-ke-nu':['sweep','wash','linger'],
  'lang-chan':['wash','linger'],
- 'nguyet-diep':['slashes','wash'],
+ 'nguyet-diep':['slashes','wash','linger'], // linger added in ulti round 4 (owner 17/12/2026 "Làm cả 5")
  'lang-tieu':['slashes'],
  'qua-nhan-khong-mat':['wash'],
  'tinh-mac':['wash','linger'],
@@ -58,6 +58,8 @@ test('the Ref17 blocks preserve the prior ultimate outside those additions',()=>
  for(const slug of Object.keys(HEROES)){
   const ultimate=hero(slug).battle.actions.ultimate;
   for(const key of BLOCKS)delete ultimate.cinematic[key];
+  // Round 4 separately tests the approved Nguyệt Điệp strike layers.
+  if(slug==='nguyet-diep') delete ultimate.cinematic.strike;
   assert.equal(fingerprint(ultimate),PRE_REF17_ULTIMATE[slug],slug);
  }
 });

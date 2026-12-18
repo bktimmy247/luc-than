@@ -1,18 +1,16 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-// This effect is rendered by battle's readiness profile, not the host's hero
-// detail or campaign. Keep the full-size campaign basic effect and hero poses.
-const battleOnly = 'assets/characters/linh-dong/ultimate_vfx-atlas.webp';
-
+// Compile the exact battle variants shipped with this build, avoiding a
+// request per hero (and a readiness-manifest fetch) on the cold boot path.
 export function buildBootAtlasIndex(root) {
   const characters = join(root, 'assets/characters');
   const readiness = JSON.parse(readFileSync(join(root, 'battle-readiness-assets.json'), 'utf8'));
-  const variants = readiness.filter(row => row.source === battleOnly);
-  const desktop = variants.find(row => row.profile === 'desktop')?.src;
-  const mobile = variants.find(row => row.profile === 'mobile')?.src;
-  if (!desktop || !mobile || ![desktop, mobile].every(src => existsSync(join(root, src)))) {
-    throw new Error('Missing Linh Đồng battle ult VFX atlas for boot');
+  const ready = Object.create(null);
+  for (const row of readiness) {
+    if (row.source && row.src && ['desktop', 'mobile'].includes(row.profile) && existsSync(join(root, row.src))) {
+      (ready[row.source] ||= {})[row.profile] = row.src;
+    }
   }
   const bySlug = Object.create(null);
   for (const slug of readdirSync(characters).sort()) {
@@ -27,7 +25,7 @@ export function buildBootAtlasIndex(root) {
     }
     bySlug[slug] = [...files];
   }
-  return { bySlug, battleOnly, desktop, mobile };
+  return { bySlug, ready };
 }
 
 export function installBootAtlasIndex(root) {

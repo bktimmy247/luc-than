@@ -926,3 +926,7 @@ for (const file of ['index.html', 'battle.html']) {
   installFoldedFragment(root, { file, fragment: 'ui-press-head.html', id: 'hv-ui-press-css', at: 'head' });
   installFoldedFragment(root, { file, fragment: 'ui-press-body.html', id: 'hv-ui-press-js', at: 'body' });
 }
+
+// UI review fixes (owner 2026-12-17: "Làm cả 5"): readability, Nhiem vu, Chinh chien frame,
+// cream panels. Paint on top of the Giang Ho Do theme; installed last so it wins.
+installFoldedFragment(root, { fragment: 'ui-review-fixes-v1-head.html', id: 'hv-ui-review-fixes', at: 'body' });

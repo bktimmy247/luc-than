@@ -101,7 +101,12 @@
         "clip": "ultimate",
         "release": 2480,
         "hits": [
-          2880
+          2880,
+          2990,
+          3100,
+          3210,
+          3320,
+          3430
         ],
         "vfxEnd": 4032,
         "recovery": 4032,
@@ -118,7 +123,8 @@
           },
           {
             "cue": "nghiep-hoa-tu-la-ultimate-hit",
-            "at": "hit"
+            "at": "hit",
+            "hit": 0
           }
         ],
         "lunge": {
@@ -227,7 +233,16 @@
             "cx": 0,
             "cy": 0.52
           },
-          "color": "#ff7a2c"
+          "color": "#ff7a2c",
+          "beat": {
+            "source": "owner 18/12/2026 ('e làm tiếp 545 548 đi', damage that lands with what you see): the 280% ulti lands in 6 beats, one per wheel, each when that wheel crosses the primary target (hits = hits[0] + i*every); total power, cues (hit cue stays on beat 0) and every owner-tuned block unchanged. On each beat the painted red flame plume of vfx-ultimate cell 13 erupts at the target, a little taller each wheel, tallest for the big last wheel. Source-over, no white flash.",
+            "plume": "vfx-wheel-plume",
+            "ms": 340,
+            "scale": 1,
+            "grow": 0.06,
+            "big": 1.15,
+            "alpha": 0.92
+          }
         }
       }
     },

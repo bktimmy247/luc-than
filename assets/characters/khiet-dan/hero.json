@@ -100,7 +100,12 @@
         "clip": "ultimate",
         "release": 2700,
         "hits": [
-          3100
+          3100,
+          3600,
+          4050,
+          4500,
+          4950,
+          5400
         ],
         "vfxEnd": 5800,
         "recovery": 6000,
@@ -116,7 +121,8 @@
           },
           {
             "cue": "khiet-dan-ultimate-hit",
-            "at": "hit"
+            "at": "hit",
+            "hit": 0
           }
         ],
         "area": {
@@ -208,6 +214,37 @@
               "alpha": 0.3,
               "glow": "#7fd0ff"
             }
+          },
+          "wash": {
+            "color": "#3f6fe0",
+            "from": 2700,
+            "full": 3150,
+            "to": 5400,
+            "out": 500,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.32,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu xanh đêm; cú nổ sao chổi lấy màu này thay cho trắng"
+          },
+          "strike": {
+            "clip": "vfx-basic",
+            "frames": [
+              0,
+              15
+            ],
+            "impact": 4,
+            "layer": "under",
+            "size": 1.1,
+            "lift": -0.55,
+            "squash": 0.38,
+            "entry": "pop",
+            "entryMs": 400,
+            "at": -350,
+            "step": 90,
+            "until": 5300,
+            "fade": 400,
+            "alpha": 0.8,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; owner 18/12/2026 (\"Thiết thi ulti đang bị tầm thường so với tướng, Khiết Đan thì xoáy nước anchor nhầm trên đầu địch chứ chưa phải dưới chân\"): xoáy nước xanh nằm phẳng dưới chân từng địch, sao chổi rơi xuống vào đó"
           }
         }
       }

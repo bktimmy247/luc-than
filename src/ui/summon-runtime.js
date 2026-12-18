@@ -29,6 +29,8 @@
       if (next.economy) player.economy = next.economy;
       if (next.summonCount != null) player.summonCount = next.summonCount;
       if (next.freePullDay != null) player.freePullDay = next.freePullDay;
+      if (next.flags) player.flags = next.flags;
+      if (Array.isArray(next.squad)) player.squad = next.squad;
       return { ok: true };
     };
     if (!run) {
@@ -101,6 +103,11 @@
     return rosterIds().filter(id => catalog()[id]?.rarity === 'ssr');
   }
 
+  // Quà tân thủ: tài khoản khởi đầu kiểu gacha có một lượt ×10 miễn phí (owner 18/12/2026).
+  function starterReady() {
+    return bannerState().ok && P.flags?.starterTenPull === 'ready';
+  }
+
   function freeReady() {
     return bannerState().ok && P.freePullDay !== dayNow();
   }
@@ -146,6 +153,7 @@
     const cost10 = (typeof GACHA === 'object' && GACHA.cost10) || GACHA_COST10;
     const locked = !banner.ok;
     const free = freeReady();
+    const starter = starterReady();
     document.getElementById('hvSummonRoot')?.remove();
     body.innerHTML = `
       <div id="hvSummonRoot" data-testid="hv-summon">
@@ -168,7 +176,9 @@
             <small>SSR 3% · Mảnh SSR 97%</small>
           </div>
           <div class="hv-sum-free" data-summon-free>${free ? 'Lượt miễn phí hôm nay đang sẵn sàng.' : (locked ? 'Trạng thái lượt miễn phí được giữ nguyên.' : ('Quay lại sau <b>' + msToMidnightLabel() + '</b>.'))}</div>
+          ${starter ? `<p class="hv-sum-starter" data-summon-starter-note>Quà tân thủ: một lượt ×10 không tốn ngọc.</p>` : ''}
           <div class="hv-sum-actions">
+            ${starter ? `<button type="button" class="hv-sum-btn is-gold" data-summon-pull="starter">Gọi ×10 · Quà tân thủ</button>` : ''}
             ${free ? `<button type="button" class="hv-sum-btn is-gold" data-summon-pull="free" ${locked ? 'disabled' : ''}>Chiêu mộ miễn phí</button>` : ''}
             <button type="button" class="hv-sum-btn" data-summon-pull="1" ${locked ? 'disabled' : ''}>Gọi ×1 · 💎${cost1}</button>
             <button type="button" class="hv-sum-btn is-gold" data-summon-pull="10" ${locked ? 'disabled' : ''}>Gọi ×10 · 💎${cost10}</button>
@@ -198,6 +208,7 @@
       btn.addEventListener('click', () => {
         const kind = btn.dataset.summonPull;
         if (kind === 'free') honVietSummonPull(1, true);
+        else if (kind === 'starter') honVietSummonPull(10, false, true);
         else honVietSummonPull(Number(kind), false);
       });
     });
@@ -206,17 +217,19 @@
     });
   }
 
-  function honVietSummonPull(n, free) {
+  function honVietSummonPull(n, free, starter) {
     if (typeof refreshStamina === 'function') refreshStamina();
-    const result = prepareSummonPull(P, { n, free, ...openArgs() });
+    const result = prepareSummonPull(P, { n, free, starter: !!starter, ...openArgs() });
     if (!result.ok) {
       toast?.(result.message);
       return null;
     }
-    const cmd = free
-      ? ('summon.free:' + result.freePullDay)
-      : ('summon.pull:' + n + ':' + (P.summonCount || 0));
-    if (commitSummon(result, cmd, free ? 'summon.free' : 'summon.pull').ok) {
+    const cmd = starter
+      ? 'summon.starter'
+      : free
+        ? ('summon.free:' + result.freePullDay)
+        : ('summon.pull:' + n + ':' + (P.summonCount || 0));
+    if (commitSummon(result, cmd, starter ? 'summon.starter' : free ? 'summon.free' : 'summon.pull').ok) {
       questProgress?.('summon', 1);
       refreshResbar?.();
       if (result.pulls.some(r => r.t === 'ssr')) {

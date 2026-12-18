@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   record:
-    if: github.head_ref == 'feat/vfx-ref17-5y' || github.head_ref == 'feat/ult-7-heroes' || github.head_ref == 'feat/ult-7-heroes-2' || github.head_ref == 'feat/ult-7-heroes-3'
+    if: github.head_ref == 'feat/vfx-ref17-5y' || github.head_ref == 'feat/ult-7-heroes' || github.head_ref == 'feat/ult-7-heroes-2' || github.head_ref == 'feat/ult-7-heroes-3' || github.head_ref == 'feat/ult-9-heroes-4' || github.head_ref == 'feat/ult-6-heroes-5' || github.head_ref == 'feat/ulti-vfx-nghiep-hoa-tu-la' || github.head_ref == 'claude/project-thread-qmsras'
     strategy:
       fail-fast: false
       matrix:
@@ -45,7 +45,7 @@ jobs:
         continue-on-error: true
         env:
           HV_EMIT_FRAMES: '1'
-          HV_REC_HEROES: ${{ github.head_ref == 'feat/ult-7-heroes' && 'van_tuong_son_nhan,khac_an_lao_tuong,hau_tho_dia_mau,dang_phat_yeu_co,trung_co_dong_tu,mong_diep_lang,thach_dien_phat_tu' || github.head_ref == 'feat/ult-7-heroes-2' && 'dao_ngau_tuong_quan,ho_lo_thon_thien_dong,nam_doc_tieu_vu,trieu_cot_ba_bong,toa_lien_tu_nu,kinh_ho_yeu,toan_ban_thuong_nhan' || github.head_ref == 'feat/ult-7-heroes-3' && 'van_phong,chi_dien_hon_su,huong_hoa_vo_dau_tang,kho_lau_cham_nu,sa_lau_lao_quy,tam_lo_hong_nu,tam_ti_lao_mau' || '' }}
+          HV_REC_HEROES: ${{ github.head_ref == 'feat/ult-7-heroes' && 'van_tuong_son_nhan,khac_an_lao_tuong,hau_tho_dia_mau,dang_phat_yeu_co,trung_co_dong_tu,mong_diep_lang,thach_dien_phat_tu' || github.head_ref == 'feat/ult-7-heroes-2' && 'dao_ngau_tuong_quan,ho_lo_thon_thien_dong,nam_doc_tieu_vu,trieu_cot_ba_bong,toa_lien_tu_nu,kinh_ho_yeu,toan_ban_thuong_nhan' || github.head_ref == 'feat/ult-7-heroes-3' && 'van_phong,chi_dien_hon_su,huong_hoa_vo_dau_tang,kho_lau_cham_nu,sa_lau_lao_quy,tam_lo_hong_nu,tam_ti_lao_mau' || github.head_ref == 'feat/ult-9-heroes-4' && 'thiet_thi_ma_quan,khiet_dan' || github.head_ref == 'feat/ult-6-heroes-5' && 'khaos' || github.head_ref == 'feat/ulti-vfx-nghiep-hoa-tu-la' && 'nghiep_hoa_tu_la' || github.head_ref == 'claude/project-thread-qmsras' && 'da_diep' || '' }}
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node ../pr/scripts/qa-ref17-ult-recording.mjs ${{ matrix.side }}

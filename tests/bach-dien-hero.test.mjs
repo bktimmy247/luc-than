@@ -27,6 +27,9 @@ test('L156-T2 official ids and stars include Bạch Diện and keep Linh Đồng
   const index = read('index.html');
   assert.match(index, /OFFICIAL_ROSTER_12_IDS=Object\.freeze\(\[[^\]]*linh_dong/);
   assert.match(index, /OFFICIAL_ROSTER_12_IDS=Object\.freeze\(\[[^\]]*bach_dien/);
+  // Owner 2026-12-18: tài khoản mới chỉ có bé An; tướng chính thức vẫn được cấp cho save cũ qua officialRoster12.
+  assert.match(index, /officialRoster12=\[.*bach_dien/);
+  assert.match(index, /officialRoster12=\[.*linh_dong/);
   assert.equal(STAR_ROSTER_IDS.includes('bach_dien'), true);
   assert.equal(STAR_ROSTER_IDS.includes('linh_dong'), true);
   assert.equal(STAR_ROSTER_IDS.includes('luc_anh'), true);

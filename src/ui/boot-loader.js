@@ -58,24 +58,20 @@
 #hvBoot.is-done{opacity:0;pointer-events:none}
 #hvBoot .hvb-logo{position:absolute;left:50%;top:calc(7vh + env(safe-area-inset-top));transform:translateX(-50%);width:min(78vw,320px);height:auto;filter:drop-shadow(0 3px 8px rgba(0,0,0,.6)) drop-shadow(0 0 16px rgba(255,170,60,.35));pointer-events:none}
 #hvBoot .hvb-box{width:min(92vw,420px);margin-bottom:calc(64px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:8px}
-#hvBoot .hvb-label{color:#fff3d6;font-size:15px;font-weight:700;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);letter-spacing:.2px}
+#hvBoot .hvb-label{color:#fff3d6;font-size:15px;font-weight:700;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.8);letter-spacing:.2px;padding:3px 12px;border-radius:10px;background:rgba(26,12,4,.5)}
 #hvBoot .hvb-bar{position:relative;width:100%;aspect-ratio:2158/336;border-radius:24px;background:#3b2615 url('assets/ui/loading/bar-frame.webp') center/100% 100% no-repeat}
 #hvBoot .hvb-trough{position:absolute;left:15.6%;right:4.6%;top:27%;bottom:25%;border-radius:999px;overflow:hidden}
 #hvBoot .hvb-fill{height:100%;width:0;background:linear-gradient(180deg,#ffe9a6 0%,#f2b73c 45%,#c97a16 100%);box-shadow:0 0 10px rgba(255,200,90,.8);transition:width .18s linear}
 #hvBoot .hvb-pct{position:absolute;left:0;width:15.6%;top:0;bottom:0;display:grid;place-items:center;color:#fff3d6;font-size:12px;font-weight:800;text-shadow:0 1px 2px #000}
-#hvBoot .hvb-tip{color:#ffe3ab;font-size:12.5px;text-shadow:0 1px 2px #000;text-align:center;max-width:92%}`;
+#hvBoot .hvb-tip{color:#fff3d6;font-size:14px;font-weight:700;line-height:1.35;text-shadow:0 1px 2px #000;text-align:center;max-width:92%;padding:6px 14px;border-radius:12px;background:rgba(26,12,4,.66);box-shadow:0 0 0 1px rgba(240,196,92,.35)}`;
   function urlsFor(id) {
     const slug = id.replace(/_/g, '-'), base = 'assets/characters/' + slug + '/';
     const index = window.HV_BOOT_ATLAS_INDEX;
     if (index) {
-      const n = window.navigator || {};
-      const ios = /iPad|iPhone|iPod/i.test(String(n.userAgent || '')) ||
-        (n.platform === 'MacIntel' && Number(n.maxTouchPoints || 0) > 1);
       const files = Object.hasOwn(index.bySlug, slug) ? index.bySlug[slug] : [];
-      return Promise.resolve(files.map(file => {
-        const src = base + file;
-        return src === index.battleOnly ? (ios ? index.mobile : index.desktop) : src;
-      }));
+      const urls = files.map(file => base + file);
+      const bootAll = new URLSearchParams(window.location?.search || '').get('bootAll') === '1';
+      return Promise.resolve(bootAll ? urls : battleSet(urls, index.ready));
     }
     // Build ghi danh sách tướng có runtime-meta.json; tướng cũ không có file thì bỏ qua thay vì gọi 404.
     const known = window.HV_RUNTIME_META_SLUGS;
@@ -146,6 +142,23 @@
       im.onerror = done; im.src = src;
     });
   }
+  function battleSet(urls, ready) {
+    const n = window.navigator || {};
+    const ios = /iPad|iPhone|iPod/i.test(String(n.userAgent || '')) ||
+      (n.platform === 'MacIntel' && Number(n.maxTouchPoints || 0) > 1);
+    return urls.flatMap(src => {
+      const v = Object.hasOwn(ready, src) ? ready[src] : null;
+      const pick = v && (ios ? (v.mobile || v.desktop) : v.desktop);
+      return pick ? (/\/idle-atlas\.webp$/.test(src) ? [pick, src] : [pick]) : [src];
+    });
+  }
+  function squadIds(owned, owner = P) {
+    const ownedSet = new Set(owned);
+    const squad = [...new Set((Array.isArray(owner.squad) ? owner.squad : [])
+      .map(pick => typeof pick === 'string' ? pick : pick?.id))]
+      .filter(id => ownedSet.has(id)).slice(0, 6);
+    return squad.length ? squad : owned.slice(0, 1);
+  }
   function run() {
     if (shown) return shown;
     const st = document.createElement('style'); st.id = 'hvBootCss'; st.textContent = css; document.head.append(st);
@@ -157,11 +170,8 @@
   const fill = el.querySelector('.hvb-fill'), pct = el.querySelector('.hvb-pct'), label = el.querySelector('.hvb-label');
     const owner = P, profile = profileKey();
     const owned = Object.keys(owner.heroes).filter(id => owner.heroes[id].owned && DATA.heroes?.[id]);
-    // Preserve combat's saved order; don't depend on the catalog insertion order.
-    const ownedSet = new Set(owned);
-    const squad = [...new Set((Array.isArray(owner.squad) ? owner.squad : []).map(pick => pick?.id))]
-      .filter(id => ownedSet.has(id)).slice(0, 6);
-    if (!squad.length && owned.length) squad.push(owned[0]);
+    const bootAll = new URLSearchParams(window.location?.search || '').get('bootAll') === '1';
+    const squad = bootAll ? owned : squadIds(owned, owner);
     const squadSet = new Set(squad);
     const reserve = owned.filter(id => !squadSet.has(id));
     let closed = false, critical = [];
