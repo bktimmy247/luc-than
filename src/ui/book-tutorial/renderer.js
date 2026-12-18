@@ -284,10 +284,22 @@
 
     function cached(key, make) { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); }
 
+    // Bìa ảnh (anh Cuong vẽ): da đỏ sẫm, trống đồng. Mặt trong, gáy, ánh lóe đổi tông theo bìa.
+    const art = () => !!(images.cover && images.cover.width);
+    const LEATHER_IN = () => art() ? ['#4a1410', '#33100c', '#1e0907'] : ['#16283a', '#0f1d2b', '#09121c'];
+    const SPINE_CAP = () => art() ? '#2a0c08' : '#0d1a26';
+    // vị trí khóa trên ảnh bìa (tỉ lệ theo bìa): mép trái, mép trên, rộng, cao
+    const CLASP_BOX = { x: 0.8228, y: 0.3894, w: 0.1986, h: 0.1854 };
+
     function coverFront() {
       return cached('cover', () => {
         const { boardW: w, boardH: h, m } = L;
         const c = makeCanvas(w, h), x = hctx(c);
+        if (art()) {
+          x.imageSmoothingEnabled = true; if ('imageSmoothingQuality' in x) x.imageSmoothingQuality = 'high';
+          x.drawImage(images.cover, 0, 0, w, h);
+          return c;
+        }
         x.save(); rr(x, 0, 0, w, h, m * 0.7); x.clip();
         x.drawImage(leather(w, h, 11, ['#1d3346', '#122335', '#0a1420']), 0, 0, w, h);
         // gờ bìa
@@ -349,7 +361,7 @@
         const { boardW: w, boardH: h, m } = L;
         const c = makeCanvas(w, h), x = hctx(c);
         x.save(); rr(x, 0, 0, w, h, m * 0.7); x.clip();
-        x.drawImage(leather(w, h, seed, ['#16283a', '#0f1d2b', '#09121c']), 0, 0, w, h);
+        x.drawImage(leather(w, h, seed, LEATHER_IN()), 0, 0, w, h);
         x.restore();
         x.lineWidth = 1.2; x.strokeStyle = 'rgba(0,0,0,.8)'; rr(x, 0.6, 0.6, w - 1.2, h - 1.2, m * 0.7); x.stroke();
         return c;
@@ -651,7 +663,7 @@
         const gg = ctx.createLinearGradient(spineX - gw, 0, spineX + gw, 0);
         gg.addColorStop(0, 'rgba(40,20,6,0)'); gg.addColorStop(0.5, `rgba(40,20,6,${0.5 * openF})`); gg.addColorStop(1, 'rgba(40,20,6,0)');
         ctx.fillStyle = gg; ctx.fillRect(spineX - gw, cy - ph / 2, gw * 2, ph);
-        ctx.fillStyle = '#0d1a26'; rr(ctx, spineX - m * 0.55, cy - bh / 2 - m * 0.12, m * 1.1, m * 0.9, m * 0.3); ctx.fill();
+        ctx.fillStyle = SPINE_CAP(); rr(ctx, spineX - m * 0.55, cy - bh / 2 - m * 0.12, m * 1.1, m * 0.9, m * 0.3); ctx.fill();
         rr(ctx, spineX - m * 0.55, cy + bh / 2 - m * 0.78, m * 1.1, m * 0.9, m * 0.3); ctx.fill();
         ctx.fillStyle = goldGrad(ctx, spineX - m, 0, spineX + m, 0);
         ctx.fillRect(spineX - m * 0.5, cy - bh / 2 + m * 0.2, m, m * 0.14); ctx.fillRect(spineX - m * 0.5, cy + bh / 2 - m * 0.34, m, m * 0.14);
@@ -678,6 +690,17 @@
 
     function drawClasp(ctx, x, cy, bh, t) {
       const off = E.outCubic(t) * bh * 0.08, a = 1 - t;
+      const k = images.coverClasp;
+      if (art() && k && k.width) {
+        // khóa đồng trong ảnh bìa: nằm đúng chỗ khi đóng, bật sang phải và mờ đi khi mở
+        const bw = L.boardW, B = CLASP_BOX;
+        ctx.save(); ctx.globalAlpha *= a;
+        ctx.translate(x - bw + off, cy - bh / 2);
+        ctx.rotate(E.outCubic(t) * 0.18);
+        ctx.drawImage(k, bw * B.x, bh * B.y, bw * B.w, bh * B.h);
+        ctx.restore();
+        return;
+      }
       ctx.save(); ctx.globalAlpha *= a; ctx.translate(x + off - bh * 0.03, cy);
       const w = bh * 0.1, h = bh * 0.16;
       ctx.fillStyle = 'rgba(0,0,0,.5)'; rr(ctx, -w * 0.5 + 1.5, -h / 2 + 2, w, h, w * 0.3); ctx.fill();
@@ -695,7 +718,8 @@
       ctx.save(); ctx.beginPath(); ctx.rect(x0, cy - h / 2, ww, h); ctx.clip();
       ctx.globalCompositeOperation = 'lighter';
       const gr = ctx.createLinearGradient(sx - ww * 0.25, cy - h / 2, sx + ww * 0.25, cy + h / 2);
-      gr.addColorStop(0, 'rgba(160,210,255,0)'); gr.addColorStop(0.5, `rgba(200,230,255,${0.28 * Math.sin(t * PI)})`); gr.addColorStop(1, 'rgba(160,210,255,0)');
+      const tone = art() ? '255,222,160' : '200,230,255', edge = art() ? '255,200,130' : '160,210,255';
+      gr.addColorStop(0, `rgba(${edge},0)`); gr.addColorStop(0.5, `rgba(${tone},${0.28 * Math.sin(t * PI)})`); gr.addColorStop(1, `rgba(${edge},0)`);
       ctx.fillStyle = gr; ctx.fillRect(x0, cy - h / 2, ww, h); ctx.restore();
     }
 
@@ -952,6 +976,8 @@
           st.leftStatic = false;
           if (k < 1) st.leaves.push({ id: 'close', front: null, back: spread.left, theta: Math.max(0.0001, st.cover) });
           if (k >= 1 && !f.slam) { f.slam = 1; kick(L.pageW * 0.02, 200, now); puff(L.cx - L.pageW / 2, L.cy + L.boardH * 0.5, L.boardW); emit('impact', 'close'); }
+          // khóa cài trượt về khớp lại khi sách sập
+          st.clasp = 1 - E.outCubic(seg(t, dur, dur + 110));
           // bay về phía nút cần bấm
           const fly = E.inCubic(seg(t, dur + 40, dur + 300));
           const tgt = seq.target;
