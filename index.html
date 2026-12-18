@@ -5190,7 +5190,7 @@ const BE_AN_META_DETAIL={"cellW":528,"cellH":336,"cols":6,"frames":30,"durationM
  function tick(){if(!cv.isConnected){image.src='';return;}const frame=Math.floor((performance.now()-start)*rate)%BE_AN_META_DETAIL.frames;if(image.complete&&image.naturalWidth){ctx.clearRect(0,0,cellW,cellH);ctx.imageSmoothingQuality='high';ctx.drawImage(image,(frame%cols)*cellW,Math.floor(frame/cols)*cellH,cellW,cellH,0,0,cellW,cellH);}_lucDetailRaf=requestAnimationFrame(tick);}tick();
  }
  function startAuthoredDetailIdle(id,targetCanvas){
- let localRaf=0,disposed=false;
+ let localRaf=0,disposed=false,drawnFrame=-1;
  if(!targetCanvas&&window.__AUTHORED_DETAIL_IDLE_STATE&&window.__AUTHORED_DETAIL_IDLE_STATE.id===id){const prevCv=document.getElementById('authoredDetailIdle');if(prevCv&&window.__AUTHORED_DETAIL_IDLE_STATE.cv===prevCv&&prevCv.isConnected)return;}
  if(!targetCanvas)cancelAnimationFrame(_lucDetailRaf);const cv=targetCanvas||document.getElementById('authoredDetailIdle'),m=AUTHORED_DETAIL_IDLE[id];if(!cv||!m)return;
  cv.style.setProperty('--authored-idle-ar',m.cellW+'/'+m.cellH);
@@ -5212,7 +5212,8 @@ const BE_AN_META_DETAIL={"cellW":528,"cellH":336,"cols":6,"frames":30,"durationM
  const start=performance.now();if(!targetCanvas)window.__AUTHORED_DETAIL_IDLE_STATE={id:id,cv:cv,start:start};
  function tick(){if(disposed||!cv.isConnected){image.src='';if(!targetCanvas)window.__AUTHORED_DETAIL_IDLE_STATE=null;return;}
   const el=(performance.now()-start)%total;const frame=Math.min(m.frames-1,Math.floor(el/total*m.frames));
-  if(image.complete&&image.naturalWidth){const dy=0;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,(frame%m.cols)*m.cellW,Math.floor(frame/m.cols)*m.cellH,m.cellW,m.cellH,ox,oy+dy,m.cellW*dpr,m.cellH*dpr);}
+  // Only repaint when the authored frame changes (same pixels otherwise; saves a dpr-sized high-quality blit per rAF).
+  if(frame!==drawnFrame&&image.complete&&image.naturalWidth){drawnFrame=frame;const dy=0;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(image,(frame%m.cols)*m.cellW,Math.floor(frame/m.cols)*m.cellH,m.cellW,m.cellH,ox,oy+dy,m.cellW*dpr,m.cellH*dpr);}
   localRaf=requestAnimationFrame(tick);if(!targetCanvas)_lucDetailRaf=localRaf;}
  tick();
  return ()=>{disposed=true;cancelAnimationFrame(localRaf);image.src='';};
