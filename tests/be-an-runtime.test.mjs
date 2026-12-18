@@ -18,20 +18,72 @@ for(const team of ['player','enemy'])test('body and VFX mirror exactly once: '+t
  h.c.beAnSprite(ctx,'basic',49,100,400,1,team==='enemy');assert.equal(scales.length,1);assert.ok(Math.abs(scales[0][0]-(team==='enemy'?-1:1))<1e-9);assert.equal(draws.length,1);assert.ok(draws[0][1]>=0&&draws[0][2]>=0);
 });
 
-test('ultimate renders one independent giant seal for each living target',()=>{
- const h=harness(1,'ultimate'),calls=[];
- const ctx={save(){},restore(){},translate(){},scale(){},drawImage(){}};
- h.c.beAnSprite=(context,key,frame,x,y,scale,mirror)=>{calls.push({key,x,y,scale,mirror});return true;};
- const info={actor:h.actor,kind:'ultimate',battleId:1,speed:1,start:0,release:meta.timeline.ultimate.release,vfxEnd:meta.timeline.ultimate.vfxEnd,targets:Array.from({length:6},(_,i)=>'e'+i)};
- h.c.info=info;vm.runInContext('beAnActions.add(info)',h.c);
- h.c.drawBeAnVfx(ctx,meta.timeline.ultimate.hits[0]);
+const ultInfo=(h,ids)=>{const info={actor:h.actor,kind:'ultimate',battleId:1,speed:1,start:0,release:meta.timeline.ultimate.release,vfxEnd:meta.timeline.ultimate.vfxEnd,targets:ids};info.plan=h.c.beAnUltimatePlan(h.actor,ids);h.c.info=info;vm.runInContext('beAnActions.add(info)',h.c);return info;};
+const spy=h=>{const calls=[];h.c.beAnSprite=(ctx,key,frame,x,y,scale,mirror,stretchY)=>{calls.push({key,frame,x,y,scale,mirror,stretchY});return true;};return calls;};
+const ctx0={save(){},restore(){},translate(){},scale(){},drawImage(){},globalAlpha:1};
+const six=Array.from({length:6},(_,i)=>'e'+i);
+test('ultimate wave 1: a small seal per living target, each landing off the beat around the first hit',()=>{
+ const h=harness(1,'ultimate'),calls=spy(h),info=ultInfo(h,six),hit=meta.timeline.ultimate.hits[0];
+ const at=[...info.plan.land[0].values()];
+ assert.equal(new Set(at).size,6);assert.ok(at.every(t=>Math.abs(t-hit)<=200));
+ h.c.drawBeAnVfx(ctx0,hit);
  const seals=calls.filter(c=>c.key==='vfx-ultimate');
- assert.equal(seals.length,6);
- assert.equal(new Set(seals.map(c=>c.y)).size,6);
- assert.ok(seals.every(c=>c.scale>0));
+ assert.equal(seals.length,6);assert.equal(new Set(seals.map(c=>c.y)).size,6);
+ // smaller than the old one-giant-per-enemy seal
+ assert.ok(seals.every(c=>c.scale>0&&c.scale<h.c.beAnScale(h.e.unit('e0'))));
 });
-
-test('ultimate seal starts two body heights above every target and reaches contact with acceleration',()=>{const h=harness(1,'ultimate'),calls=[];h.c.beAnSprite=(ctx,key,frame,x,y,scale,mirror)=>{calls.push({key,x,y,scale,mirror});return true;};const ctx={};const info={actor:h.actor,kind:'ultimate',battleId:1,speed:1,start:0,release:meta.timeline.ultimate.release,vfxEnd:meta.timeline.ultimate.vfxEnd,targets:['e0']};h.c.info=info;vm.runInContext('beAnActions.add(info)',h.c);h.c.drawBeAnVfx(ctx,info.release);const target=h.e.unit('e0'),start=calls.find(x=>x.key==='vfx-ultimate');assert.ok(start);assert.ok(Math.abs(start.y-(target.y-2*meta.clips.idle.body*h.c.beAnScale(target)))<1e-6);calls.length=0;h.c.drawBeAnVfx(ctx,meta.timeline.ultimate.hits[0]);assert.ok(Math.abs(calls[0].y-target.y)<1e-6);});
+test('ultimate wave 1 seal falls from two body heights and lands on its own contact moment with acceleration',()=>{
+ const h=harness(1,'ultimate'),calls=spy(h),info=ultInfo(h,['e0']),at=info.plan.land[0].get('e0'),target=h.e.unit('e0');
+ const fall=480,at0=at-fall;
+ h.c.drawBeAnVfx(ctx0,at0);assert.ok(Math.abs(calls[0].y-(target.y-2*meta.clips.idle.body*h.c.beAnScale(target)))<1e-6);
+ calls.length=0;h.c.drawBeAnVfx(ctx0,at0+fall/2);const mid=calls[0].y;
+ calls.length=0;h.c.drawBeAnVfx(ctx0,at);assert.ok(Math.abs(calls.find(c=>c.key==='vfx-ultimate').y-target.y)<1e-6);
+ // cubic: half the time covers only 1/8 of the drop
+ assert.ok(Math.abs((mid-(target.y-2*meta.clips.idle.body*h.c.beAnScale(target)))/(2*meta.clips.idle.body*h.c.beAnScale(target))-.125)<1e-6);
+});
+test('ultimate wave 2: one sliding seal per row, front row hit before back row, all between waves 1 and 3',()=>{
+ const h=harness(1,'ultimate');const grid=[[1065,340],[1065,520],[1065,700],[1235,340],[1235,520],[1235,700]];
+ six.forEach((id,i)=>{const u=h.e.unit(id);u.x=grid[i][0];u.y=grid[i][1];});
+ const info=ultInfo(h,six),T=meta.timeline.ultimate;
+ assert.equal(info.plan.lanes.length,3);
+ for(const r of [0,1,2])assert.ok(info.plan.land[1].get('e'+r)<info.plan.land[1].get('e'+(r+3)));
+ const midpoint=(T.hits[0]+T.hits[1])/2;
+ for(const at of info.plan.land[1].values())assert.ok(at>Math.max(...info.plan.land[0].values())&&at>midpoint&&at<T.hits[2]);
+ const calls=spy(h);h.c.drawBeAnVfx(ctx0,T.hits[1]+100);
+ const slides=calls.filter(c=>c.key==='vfx-ultimate'&&c.frame>=96&&c.frame<=103);
+ assert.equal(slides.length,3);assert.deepEqual(slides.map(c=>c.y).sort((a,b)=>a-b),[340,520,700]);
+ // an enemy Bé An slides the other way
+ const e=harness(1,'ultimate');e.actor.team='enemy';const ei=ultInfo(e,six);assert.equal(ei.plan.dir,-1);
+});
+test('ultimate wave 3: giant seal slams the team centre on the final hit; footprints burst; three marks freeze in ice',async()=>{
+ const h=harness(1,'ultimate');vm.runInContext('const __plan=beAnUltimatePlan;beAnUltimatePlan=(...a)=>(globalThis.lastPlan=__plan(...a));',h.c);
+ await h.run();const plan=h.c.lastPlan;
+ assert.equal(plan.burst.size,6);assert.ok([...plan.burst.values()].every(m=>m===2));
+ assert.equal(plan.frozen.size,6);assert.ok(six.every(id=>h.e.unit(id).statuses.some(s=>s.type==='timeFreeze')));
+ const calls=spy(h),info=ultInfo(h,six),T=meta.timeline.ultimate;info.plan.burst=plan.burst;info.plan.frozen=plan.frozen;
+ h.c.drawBeAnVfx(ctx0,T.hits[2]-1);
+ const falling=calls.find(c=>c.key==='vfx-ultimate'&&c.scale===info.plan.giant);assert.ok(falling&&falling.y<info.plan.center.y);
+ calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+200);
+ const giant=calls.find(c=>c.key==='vfx-ultimate'&&c.scale===info.plan.giant);assert.ok(giant);assert.equal(giant.y,info.plan.center.y);
+ assert.ok(info.plan.giant>2*h.c.beAnScale(h.e.unit('e0')));
+ assert.ok(calls.some(c=>c.key==='shield'),'water ring');assert.equal(calls.filter(c=>c.key==='vfx-basic').length,6);
+ assert.equal(calls.filter(c=>c.key==='ice').length,6);assert.ok(calls.filter(c=>c.key==='ice').every(c=>c.stretchY>1));
+});
+test('ultimate impacts carry weight: shake grows per wave, hit-stop on waves 2-3 only, nothing when skipping',()=>{
+ const h=harness(1,'ultimate');vm.runInContext('var cameraShake=0,battleHitStopUntil=0,REDUCED_MOTION=false;',h.c);
+ const f=(hit,first)=>{vm.runInContext('cameraShake=0;battleHitStopUntil=0;',h.c);h.c.beAnUltimateFeel({hit},first);return [vm.runInContext('cameraShake',h.c),vm.runInContext('battleHitStopUntil',h.c)];};
+ const [s0,h0]=f(0,true),[s1,h1]=f(1,true),[s2,h2]=f(2,true);
+ assert.ok(s0<s1&&s1<s2);assert.equal(h0,0);assert.ok(h1>0&&h2>h1);assert.ok(h2-h.now()<=140&&h1-h.now()>=80);
+ assert.equal(f(1,false)[1],0);
+ h.c.__hvIsSkipping=()=>true;assert.deepEqual(f(2,true),[0,0]);
+});
+test('Bé An keeps moving through the ultimate: a fresh throw before waves 2 and 3, no long frozen pose',()=>{
+ const h=harness(1,'ultimate'),m={kind:'ultimate'},F=t=>h.c.beAnBodyFrame(m,t);
+ let still=0,run=0,prev=F(3200);for(let t=3210;t<5700;t+=10){const f=Math.floor(F(t));run=f===Math.floor(prev)?run+10:0;still=Math.max(still,run);prev=f;}
+ assert.ok(still<400,'longest still stretch '+still);
+ for(const t of [4000,4750])assert.ok(F(t)<69,'winding up with a seal in hand at '+t);
+ for(const t of [4249,4999])assert.ok(F(t)>=79,'thrown by '+t);
+});
 test('passive shield visual stays active only while owned shield layer remains',()=>{const h=harness(1,'basic'),ctx={save(){},restore(){},beginPath(){},ellipse(){},fill(){},stroke(){},translate(){},scale(){},drawImage(){}};const u=h.actor;u.shield=150;u.statuses=[{splus:true,type:'shieldLayer',sourceId:u.id,shieldRemaining:150}];assert.equal(h.c.beAnPassiveShield(u),true);assert.equal(h.c.drawBeAnWaterShield(ctx,u,100,1),true);u.statuses[0].shieldRemaining=0;assert.equal(h.c.beAnPassiveShield(u),false);});
 
 test('battle idle follows shared 310-world-unit stature on mobile and desktop; no duplicate atlas scale',()=>{for(const viewport of [.34,.74])for(const team of ['player','enemy']){const h=harness(1,'basic'),u={...h.actor,team,baseY:520,y:520};h.c.battleCharacterScale=()=>viewport*310/meta.clips.idle.body;h.c.battleCharacterDepthScale=()=>.83+(520-290)/1500;const scale=h.c.beAnScale(u),scales=[];const ctx={save(){},restore(){},translate(){},scale:(x,y)=>scales.push([x,y]),drawImage(){}};h.c.beAnSprite(ctx,'idle',0,u.x,u.y,scale,team==='enemy');const actual=meta.clips.idle.body*Math.abs(scales[0][1]);const expected=310*viewport*(.83+(520-290)/1500);assert.ok(Math.abs(actual-expected)<1e-8);assert.equal(Math.sign(scales[0][0]),team==='enemy'?-1:1);}});

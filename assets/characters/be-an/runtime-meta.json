@@ -601,6 +601,25 @@
           "sfx/tangmen/tm_csc_h.wav"
         ]
       }
+    },
+    "ice": {
+      "frames": 17,
+      "pageFrames": 17,
+      "cols": 5,
+      "cellW": 224,
+      "cellH": 224,
+      "pivot": 112,
+      "foot": 202,
+      "durationMs": 1020,
+      "blend": "screen",
+      "pages": [
+        {
+          "file": "ice-3ca75810.webp",
+          "frames": 17,
+          "cols": 5
+        }
+      ],
+      "source": "derived:shield frames 0-16, ice ramp (scripts/hero/build-be-an-ice.py)"
     }
   },
   "sources": {
@@ -676,7 +695,7 @@
         4412.820512820513,
         5212.820512820512
       ],
-      "vfxEnd": 5566.666666666666,
+      "vfxEnd": 6400,
       "recovery": 6650,
       "sourcePhases": [
         [
