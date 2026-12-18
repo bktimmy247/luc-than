@@ -2285,7 +2285,7 @@ function migrateSave(p){
   if (!saveValidation.ok) return buildRecoveryPlayer(saveValidation);
   p = migrateSaveObject(p); for(const id in DATA.heroes) if(!p.heroes[id]) p.heroes[id]={owned:false,level:1,...initialHeroStars(DATA.heroes[id])};
   // Tài khoản khởi đầu kiểu gacha không nhận tướng tặng: tướng có được từ Chiêu Mộ và phần thưởng (owner 18/12/2026).
-  const gachaStart=!!p.flags?.gachaStart20261218;
+  const gachaStart=!!(p.flags?.gachaStart20261218 || p.flags?.beAnOpening);
   // Save cũ cần lấp lại đội thì vẫn dùng đội khởi đầu cũ (Ông Phở, Đình Lôi, Thầy Mo), vì họ đã có các tướng này.
   const starterSquad=()=>gachaStart?defaultPlayer().squad:[{id:"ong_hang_pho",row:"front"},{id:"dinh_loi",row:"front"},{id:"thay_mo",row:"back"}];
 if(!gachaStart)["bach_ho_sat_than","bach_nhan_dong_nhan","van_phong","bich_diep_thuyen_phu","can_hon_phan_quan","chi_dien_hon_su","chu_tuoc_hoa_than","chuc_long_hoa_dong","cot_luan_thiet_nu","da_diep","dang_lung_ngu_nu","dang_phat_yeu_co","dao_ngau_tuong_quan","dinh_ba_hai_tac_cam","hai_nhan_dong_tu","hau_tho_dia_mau","ho_lo_thon_thien_dong","hoa_nghiet_nu","hoa_tinh_lan","huong_hoa_vo_dau_tang","khac_an_lao_tuong","khaos","khiet_dan","kho_lau_cham_nu","kim_o_chien_than","kinh_ho_yeu","lang_chan","lang_nguyet","lang_tieu","lang_van","mo_bia_kiem_khach","mong_diep_lang","nam_doc_tieu_vu","nghiep_hoa_tu_la","ngu_cot_kiem_co","nguyet_diep","nyx","qua_nhan_khong_mat","sa_lau_lao_quy","tam_lo_hong_nu","tam_ti_lao_mau","thach_dien_phat_tu","thach_thai_mau","thanh_de_xuan_than","thiet_hac_dao_nhan","thiet_phien_ke_nu","thiet_thi_ma_quan","tho_a","tieu_linh","tinh_mac","toa_lien_tu_nu","toan_ban_thuong_nhan","trieu_cot_ba_bong","truc_nhan_vo_cot","trung_co_dong_tu","van_tuong_son_nhan","xich_nhat_dao_dong"].forEach(id=>{const flag='authoredStarter:'+id;p.flags=p.flags||{};if(!p.flags[flag]&&p.heroes[id]){p.heroes[id].owned=true;p.flags[flag]=true;}});
@@ -3797,13 +3797,29 @@ function startFight(){ if(!S.deploy) return; replayEvent('battleStart',{allyIds:
   if(S._dw){ clearInterval(S._dw); S._dw=null; }
   if(S._introTimer){ clearTimeout(S._introTimer); S._introTimer=null; }
   logLine('⚔ <b>Xuất chiến!</b>'); nextTurn(); }
+// Only the opening fight of a new one-hero journey is a tutorial duel.
+function openingCampaignEncounter(encounter, battleId, player, screen, allies) {
+  const an = allies.length === 1 && allies[0].sourceHeroId === 'be_an' ? allies[0] : null;
+  const firstFoe = encounter[0];
+  if (!(player.flags?.gachaStart20261218 || player.flags?.beAnOpening) || screen.mode !== 'campaign' || screen.chapterIdx !== 0 ||
+      screen.campaignBattleIndex !== 0 || battleId !== 'lt_seal_0_0' ||
+      Number(player.campaignStages?.[0]) > 0 || player.clearedChapters?.includes(0) ||
+      !an || !firstFoe?.stats) return encounter;
+  const cap = (value, max, min = 1) => Math.max(min, Math.min(Number(value) || min, Math.floor(max)));
+  const st = firstFoe.stats;
+  return [{ ...firstFoe, row: 'front', stats: {
+    ...st, hp: cap(st.hp, an.hpMax * 0.18), atk: cap(st.atk, an.atk * 0.15),
+    def: cap(st.def, an.def * 0.25, 0), spd: cap(st.spd, an.spd * 0.85), mp: 0
+  } }];
+}
 function runBattle(battleId, onEnd){
   /* Legacy in-page battle renderer removed: battles run in the battle.html iframe. */
   S.replay={id:'mg-replay-'+Date.now().toString(36),battleId,startedAt:Date.now(),turn:0,events:[]};
   P.squad=normalizeSquad(P.squad,P,true); S.squad=P.squad;
   S.allies=uniqueTeamCombatants(P.squad.map(p=>{ const h=DATA.heroes[p.id]; const def={id:p.id,sourceHeroId:p.id,name:h.name,col:h.col,stats:heroStats(p.id),skill:h.skill,ultimate:h.ultimate,role:h.role,row:p.row}; const c=makeCombatant(def,'ally',true); c.row=p.row; c.lv=heroLevel(p.id); c.stars=heroStars(p.id); return c; }));
   const __enc=(typeof DATA.encounters[battleId]==='function')?DATA.encounters[battleId]():DATA.encounters[battleId];
-  S.foes=uniqueTeamCombatants(__enc.map(e=>makeCombatant(e,'foe',false)));
+  const encounter=openingCampaignEncounter(__enc,battleId,P,ST,S.allies);
+  S.foes=uniqueTeamCombatants(encounter.map(e=>makeCombatant(e,'foe',false)));
   S.challenge=(ST.mode==='challenge')?(ST.challengeConfig||challengeDef(ST.challengeId)):null; S.challengeWave=ST.challenge?1:null; S.challengeForcedLoss=false; S.challengeTimedOut=false; S.challengeRoundLimit=15; S.roundNo=0; S.roundSeen=new Set(); S.challengeJudgement=null; S.escortUnit=null;
   if(S.challenge&&S.challenge.escort){ const removed=S.allies.pop(); const esc=makeCombatant({id:'escort_dreamer_npc',name:'Người Kể Chuyện',col:'#e8c977',row:'back',role:'NPC hộ tống',stats:{hp:2600,mp:0,atk:35,def:105,spd:42},skill:{name:'Nín Thở',cost:0,fx:{kind:'shield',target:'self',amt:.12,dur:1}}},'ally',false); esc._escort=true; esc.sourceHeroId='escort_dreamer_npc'; S.allies.push(esc); S.escortUnit=esc; if(removed)logLine('🛡 Slot 6 tạm nhường cho Người Kể Chuyện trong ải hộ tống.'); }
   /* Campaign balance is the reference baseline. Optional world choices are
@@ -4067,9 +4083,23 @@ function floatText(t,txt,color,big){ if(S.hideNumbers) return; floats.push({x:t.
 
 /* turn strip */
 
-/* render loop */
-let last=performance.now();
-function renderLoop(){ drawVnStars(); requestAnimationFrame(renderLoop); }
+/* story starfield lifecycle */
+let vnStarFrame = null;
+function syncVnStars(name = ST.screen) {
+  if (name !== 'story' || document.hidden) {
+    if (vnStarFrame !== null) cancelAnimationFrame(vnStarFrame);
+    vnStarFrame = null;
+  } else if (vnStarFrame === null) {
+    vnStarFrame = requestAnimationFrame(renderLoop);
+  }
+}
+function renderLoop() {
+  vnStarFrame = null;
+  if (ST.screen !== 'story' || document.hidden) return;
+  drawVnStars();
+  syncVnStars();
+}
+document.addEventListener('visibilitychange', () => syncVnStars());
 function nm(c){ return `<b style="color:${c.isHero?'#3fd6a0':'#e8455f'}">${c.name}</b>`; }
 
 /* HV_HOST_BATTLE_ATLASES_V1 */
@@ -4379,7 +4409,7 @@ function unlockBgm(){ if(!bgmUnlocked) playBgm(desiredBgm(ST.screen)); }
 ['pointerdown','touchstart','keydown'].forEach(type=>document.addEventListener(type,unlockBgm,{once:true,passive:true}));
 window.__MG_BGM={player:bgmPlayer,tracks:BGM_TRACKS,play:playBgm};window.__HV_BGM_RETRY=()=>playBgm(window.__HV_BGM_TRACK_KEY||desiredBgm(ST.screen));
 function showScreen(name){ if(name!=='heroDetail')window.__HV_LINH_DONG_CACHE?.clear();
-  window.HonVietReturnContext?.beforeScreenChange?.({name,from:ST.screen,heroId:ST._heroDetailId}); for(const k in SCREENS){ const el=document.getElementById(SCREENS[k]); if(el) el.style.display=(k===name?'block':'none'); } document.getElementById('progToast')?.classList.remove('show'); if(name==='heroes'&&typeof renderHeroes==='function') renderHeroes(); ST.screen=name; playBgm(desiredBgm(name)); window.HonVietCampaignScene?.onRoute(name); }
+  window.HonVietReturnContext?.beforeScreenChange?.({name,from:ST.screen,heroId:ST._heroDetailId}); for(const k in SCREENS){ const el=document.getElementById(SCREENS[k]); if(el) el.style.display=(k===name?'block':'none'); } document.getElementById('progToast')?.classList.remove('show'); if(name==='heroes'&&typeof renderHeroes==='function') renderHeroes(); syncVnStars(name); ST.screen=name; playBgm(desiredBgm(name)); window.HonVietCampaignScene?.onRoute(name); }
 function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('show'),2200); }
 function rewardIcon(label){ const x=String(label||''); if(x.includes('💎')||/ngọc/i.test(x))return '💎'; if(x.includes('🪙')||/vàng/i.test(x))return '🪙'; if(x.includes('⚡'))return '⚡'; if(x.includes('mảnh')||x.includes('🧩'))return '🧩'; if(/tướng|gia nhập/i.test(x))return '✦'; return '🎁'; }
 function showRewardCeremony(title,desc,items,icon='🎁',kicker='Phần thưởng'){ const v=document.getElementById('rewardVeil'); if(!v)return toast(title); v.removeAttribute('data-reward-kind'); const card=v.querySelector('.rewardcard'); if(card){card.classList.remove('star-up-ceremony');card.querySelector('.star-up-close')?.remove();} const burst=document.getElementById('rewardBurst'); burst.replaceChildren(); burst.hidden=false; burst.removeAttribute('aria-label'); burst.textContent=icon; const close=document.getElementById('rewardClose'); if(close)close.textContent='Thu nhận'; document.getElementById('rewardKicker').textContent=kicker; document.getElementById('rewardTitle').textContent=title; document.getElementById('rewardDesc').innerHTML=desc||''; const box=document.getElementById('rewardItems'); box.innerHTML=(items||[]).map(it=>`<div class="rewarditem"><span>${it.icon||rewardIcon(it.label)}</span>${it.value?`<b>${it.value}</b>`:''}<small>${it.label||''}</small></div>`).join(''); v.classList.add('show'); v.setAttribute('aria-hidden','false'); document.getElementById('rewardClose').focus(); }
@@ -6853,7 +6883,6 @@ persist(); navTo('hub'); refreshResbar();
   /* Warm the HTTP cache for the real battle document while the player is in the hub. */
   try { const pf=document.createElement('link'); pf.rel='prefetch'; pf.href='battle.html'; document.head.appendChild(pf); } catch (_) {}
 setInterval(()=>{ if(ST.screen!=='battle') refreshResbar(); },1000);
-requestAnimationFrame(renderLoop);
 </script>
 
 <script>

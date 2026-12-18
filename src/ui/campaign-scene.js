@@ -2,7 +2,7 @@
 const sceneState = { root: null, canvas: null, active: false, scope: null, resizeObserver: null,
   raf: 0, rafRelease: null, timer: 0, timerRelease: null, booted: false,
   lastFrame: 0, farmTime: 0, farmReady: true, width: 390, height: 300, draft: null, slot: 0, checkpoint: null, launching: false,
-  claiming: false, activationGeneration: 0 };
+  claiming: false, activationGeneration: 0, selectedChapter: null };
 const sceneResourceCache = typeof createCampaignResourcePackCache === 'function'
   ? createCampaignResourcePackCache({
       maxDecodedBytes: 96 * 1024 * 1024,
@@ -148,7 +148,14 @@ const runSpecs = {
   bach_dien: { src: 'assets/characters/bach-dien/campaign-lite/run-atlas.webp', frames: 45, cols: 6, cellW: 240, cellH: 220, ms: 1000 / 30, pivot: 120, foot: 220, body: 165 }
 };
 
-function currentCheckpoint() { return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence); }
+function currentCheckpoint() { return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence, sceneState.selectedChapter); }
+function selectSceneChapter(index) {
+  if (!sceneState.active || sceneState.launching || !Number.isInteger(index)) return false;
+  if (!campaignCheckpoint(P, DATA.chapters, chapterBattleSequence, index)) return false;
+  sceneState.selectedChapter = index;
+  renderScene();
+  return true;
+}
 function ownedSceneHeroIds() { return [...new Set([...OFFICIAL_ROSTER_12_IDS])].filter(id => !isRetiredHero(id) && DATA.heroes[id] && P.heroes[id]?.owned); }
 function savedSceneSquad() {
   const picks = normalizeSquad(P.squad, P, false).filter(pick => !isRetiredHero(pick.id)).map(pick => ({ ...pick }));
@@ -528,7 +535,10 @@ function drawScene(time) {
       const attackImage=attackSprite?imageForScene(attackSprite.spec.src,attackSprite.spec):null;
       const readyAttack=attackImage?.complete&&attackImage.naturalWidth>0;
       if(attack&&!readyAttack)sceneState.farmReady=false;
-      const preparation=preparing||farm?.phase!=='march'?preparationSpriteFor(pick,time):null;
+      const prepClock = preparing ? sceneState.preparationIdleStarts : null;
+      const firstPaintAt = prepClock?.get(artId);
+      const idleTime = prepClock ? (firstPaintAt == null ? 0 : Math.max(0, time - firstPaintAt)) : time;
+      const preparation=preparing||farm?.phase!=='march'?preparationSpriteFor(pick,idleTime):null;
       const running=pose?.moving||farm?.phase==='march';
       const runBase=running?specForAfk(pick):null,runSprite=runBase&&farmRunPacks[artId]?campaignPagedSprite(runBase,farmRunPacks[artId],(time%(runBase.frames*runBase.ms))):null;
       const spec=preparing&&!preparationBodiesReady&&preparation?.poster?preparation.poster:readyAttack?attackSprite.spec:running?(runSprite?.spec||runBase):preparation?.spec||spriteSpecs[artId];
@@ -538,7 +548,12 @@ function drawScene(time) {
       const standby = preparation?.poster;
       const standbyImage = standby ? imageForScene(standby.src, standby) : null;
       let image = imageForScene(spec?.src || enemyArt?.src || portraitSrc(pick.id, 'master'), spec);
-      if (preparing && preparationBodiesReady && preparation?.next && !reducedMotion.matches) imageForScene(preparation.next.src, preparation.next);
+      if (preparing && preparationBodiesReady && preparation?.next) {
+        // Hold the first page until this hero can animate. A cold request
+        // must not chase a moving frame across pages that are not ready.
+        if (prepClock && firstPaintAt == null && image.complete && image.naturalWidth > 0) prepClock.set(artId, time);
+        if (!reducedMotion.matches && (!prepClock || prepClock.has(artId))) imageForScene(preparation.next.src, preparation.next);
+      }
       if ((!image.complete || image.naturalWidth < 1) && standbyImage?.complete && standbyImage.naturalWidth > 0) {
         image = standbyImage; drawSpec = standby;
       }
@@ -769,6 +784,62 @@ function mountPreparationView() {
   panel.addEventListener('lostpointercapture', cancelDrag);
 }
 
+function renderPreparationBench(owned, draft) {
+  const root = sceneState.root, bench = root.querySelector('[data-prep-bench]');
+  const rosterKey = owned.join('|');
+  // Keep card and image nodes on selection/filter changes: no re-fetch or
+  // re-decode of unchanged portraits, and keyboard focus/scroll stay put.
+  if (bench.dataset.rosterKey !== rosterKey) {
+    sceneState.benchImageObserver?.disconnect();
+    sceneState.benchImageObserver = null;
+    const cards = owned.map(id => {
+      const name = escapeScene(DATA.heroes[id].name);
+      return `<button type="button" data-scene-hero="${escapeScene(id)}" class="cs-bench-hero"><img loading="lazy" decoding="async" data-bench-src="${escapeScene(portraitSrc(id, 'card'))}" alt=""><b>${name}</b><small></small><span class="cs-deployed-tick" aria-hidden="true"></span></button>`;
+    });
+    bench.innerHTML = cards.join('');
+    bench.dataset.rosterKey = rosterKey;
+  }
+  const deployedIds = new Set(draft.map(pick => pick.id));
+  const selectedElement = root.querySelector('[data-scene-element][aria-pressed="true"]')?.dataset.sceneElement || 'all';
+  for (const button of bench.querySelectorAll('[data-scene-hero]')) {
+    const id = button.dataset.sceneHero, hero = DATA.heroes[id], deployed = deployedIds.has(id);
+    const stamp = deployed ? '✓' : '';
+    const level = deployed ? 'Đang ra trận' : 'Cấp ' + heroLevel(id);
+    const label = (deployed ? 'Gỡ ' : 'Ra trận ') + hero.name;
+    const tick = button.querySelector('.cs-deployed-tick'), caption = button.querySelector('small');
+    button.classList.toggle('is-deployed', deployed);
+    if (button.getAttribute('aria-pressed') !== String(deployed)) button.setAttribute('aria-pressed', String(deployed));
+    if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
+    if (tick.textContent !== stamp) tick.textContent = stamp;
+    if (caption.textContent !== level) caption.textContent = level;
+    button.hidden = selectedElement !== 'all' && hero.he !== selectedElement;
+  }
+  if (sceneState.benchImageObserver) return;
+  const pending = bench.querySelectorAll('img[data-bench-src]');
+  const reveal = image => {
+    const src = image.dataset.benchSrc;
+    delete image.dataset.benchSrc;
+    if (src) image.src = src;
+  };
+  const scroll = root.querySelector('.cs-prep-scroll');
+  if (typeof IntersectionObserver !== 'function' || !scroll) {
+    pending.forEach(reveal);
+    return;
+  }
+  // Native lazy loading can request the whole grid inside a clipped scroller.
+  // Do not give offscreen portraits a URL until they approach the scrollport.
+  const observer = new IntersectionObserver(entries => {
+    if (sceneState.benchImageObserver !== observer) return;
+    for (const entry of entries) {
+      if (!entry.isIntersecting || !entry.target.isConnected) continue;
+      reveal(entry.target);
+      observer.unobserve(entry.target);
+    }
+  }, { root: scroll, rootMargin: '120px 0px' });
+  sceneState.benchImageObserver = observer;
+  pending.forEach(image => observer.observe(image));
+}
+
 function renderPreparationField() {
   const draft = sceneState.draft, board = expandCampaignBoard(draft);
   setSceneText('.cs-team-count', draft.length + ' / 6');
@@ -784,15 +855,6 @@ function renderPreparationField() {
     const rowIndex = Number.isInteger(Number(enemy.slot)) ? Number(enemy.slot) % 3 : 0;
     return `<span class="cs-field-enemy" style="left:${enemy.row === 'front' ? 65 : 88}%;top:${38 + rowIndex * 27}%">${escapeScene(enemy.name)}</span>`;
   }).join('');
-  for (const button of sceneState.root.querySelectorAll('[data-scene-hero]')) {
-    const id = button.dataset.sceneHero, deployed = draft.some(pick => pick.id === id);
-    button.setAttribute('aria-pressed', String(deployed));
-    button.setAttribute('aria-label', (deployed ? 'Gỡ ' : 'Ra trận ') + DATA.heroes[id].name);
-    const tick = document.createElement('span'); tick.className = 'cs-deployed-tick';
-    tick.textContent = deployed ? '✓' : ''; tick.setAttribute('aria-hidden','true'); button.append(tick);
-  }
-  const selectedElement = sceneState.root.querySelector('[data-scene-element][aria-pressed="true"]')?.dataset.sceneElement || 'all';
-  for (const button of sceneState.root.querySelectorAll('[data-scene-hero]')) button.hidden = selectedElement !== 'all' && DATA.heroes[button.dataset.sceneHero].he !== selectedElement;
   resizeScene();
 }
 function setCampaignWorld(chapterIndex) {
@@ -825,11 +887,13 @@ function renderScene() {
   updateSceneNumbers();
 }
 function onSceneRoute(name) {
+  sceneState.selectedChapter = null;
   sceneState.active = name === 'campaign';
   document.body.classList.toggle('hv-campaign-active', sceneState.active);
   if (!sceneState.active) {
     clearPreparationDrag(); suppressSlotClick = false;
-    stopSceneClock(); sceneState.draft = null; sceneState.launching = false;
+    stopSceneClock(); sceneState.draft = null; sceneState.preparationIdleStarts = null; sceneState.launching = false;
+    sceneState.benchImageObserver?.disconnect(); sceneState.benchImageObserver = null;
     sceneState.scope?.dispose(); sceneState.scope = null;
     if (sceneState.root) {
       const dialogs = sceneState.root.querySelectorAll?.('dialog');
@@ -845,7 +909,7 @@ function onSceneRoute(name) {
     sceneState.activationGeneration += 1;
     sceneState.farmTime = 0;
   }
-  sceneState.draft = null; sceneState.checkpoint = null; sceneState.launching = false;
+  sceneState.draft = null; sceneState.preparationIdleStarts = null; sceneState.checkpoint = null; sceneState.launching = false;
   renderScene(); sceneState.root.hidden = false;
   sceneState.root.querySelector('.cs-home').hidden = false;
   sceneState.root.querySelector('.cs-prepare').hidden = true;
@@ -858,6 +922,7 @@ function openPreparation() {
   const checkpoint = currentCheckpoint();
   if (!checkpoint) { toast('Chưa có ải nào được mở.'); return; }
   sceneState.checkpoint = checkpoint; sceneState.draft = savedSceneSquad().map(pick => ({ ...pick })); sceneState.slot = -1;
+  sceneState.preparationIdleStarts = new Map();
   sceneState.root.querySelector('.cs-home').hidden = true;
   sceneState.root.querySelector('.cs-prepare').hidden = false;
   sceneState.root.querySelector('.cs-battlefield').prepend(sceneState.canvas);
@@ -879,7 +944,7 @@ function renderPreparation(focusSelector) {
 
   const owned = ownedSceneHeroIds();
   setSceneText('[data-prep-owned-count]', owned.length + ' tướng');
-  sceneState.root.querySelector('[data-prep-bench]').innerHTML = owned.map(id => `<button data-scene-hero="${escapeScene(id)}" class="cs-bench-hero ${draft.some(pick => pick.id === id) ? 'is-deployed' : ''}" aria-label="Đổi vị trí ${sceneState.slot + 1} thành ${escapeScene(DATA.heroes[id].name)}"><img src="${escapeScene(portraitSrc(id, 'card'))}" alt=""><b>${escapeScene(DATA.heroes[id].name)}</b><small>${draft.some(pick => pick.id === id) ? 'Đang ra trận' : 'Cấp ' + heroLevel(id)}</small></button>`).join('');
+  renderPreparationBench(owned, draft);
   updateLaunchState();
   renderPreparationField();
   if (focusSelector) sceneState.root.querySelector(focusSelector)?.focus();
@@ -895,7 +960,8 @@ function updateLaunchState() {
 }
 function cancelPreparation() {
   clearPreparationDrag(); suppressSlotClick = false;
-  sceneState.draft = null; sceneState.checkpoint = null;
+  sceneState.draft = null; sceneState.preparationIdleStarts = null; sceneState.checkpoint = null;
+  sceneState.benchImageObserver?.disconnect(); sceneState.benchImageObserver = null;
   sceneState.root.querySelector('.cs-prepare').hidden = true;
   sceneState.root.querySelector('.cs-home').hidden = false;
   sceneState.root.querySelector('.cs-landscape').append(sceneState.canvas);
@@ -1033,7 +1099,9 @@ function strikeChallengeSeal(button) {
   clearTimeout(button.__csStrikeTimer);
   button.__csStrikeTimer = setTimeout(() => button.classList.remove('is-struck'), 640);
 }
-window.HonVietCampaignScene = Object.freeze({ render: renderScene, onRoute: onSceneRoute, prepare: openPreparation });
+window.HonVietCampaignScene = Object.freeze({
+  render: renderScene, onRoute: onSceneRoute, prepare: openPreparation, selectChapter: selectSceneChapter
+});
 // Preserve the existing AFK debug contract for saves and QA tools.
 window.__HV_AFK_CHEST_RUNTIME_V1 = { module: { AFK_CHEST_SCHEMA, AFK_CAP_SECONDS, createAfkChestState, normalizeAfkChestState, accrueAfkChest, getAfkChestView, claimAfkChest }, render: renderScene, claim: grantSceneClaim, challenge: openPreparation };
 function bootCampaignScene() {

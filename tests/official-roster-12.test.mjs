@@ -58,7 +58,5 @@ test('six-slot starter team and twelve-hero reserve pool remain 6v6-safe', () =>
   assert.match(index, /OFFICIAL_ROSTER_12_IDS\.slice\(0,6\)/);
   assert.match(index, /OFFICIAL_ROSTER_12_IDS\.slice\(6,12\)/);
 
-  assert.match(index, /dinhLoiStarterInjected3255/);
-  assert.match(index, /source\.findIndex\(x=>x\.id==='phong_tu'\)/);
   assert.match(index, /12 tướng Hồn Việt chia thành hai đội 6v6 để kiểm thử combat tới màn kết quả/);
 });

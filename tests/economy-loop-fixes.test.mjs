@@ -17,9 +17,18 @@ test('festival normalize keeps Bách Bảo Rương fields it does not own', () =
   assert.equal(kept.supPity, 7);
   assert.equal(kept.bet, 3);
   assert.equal(kept.crafted, 1);
-  for (const f of ['src/domain/festival/festival-run.mjs', 'src/ui/folded/festival-runtime-v1-body.html']) {
-    assert.match(src(f), /function normalizeBachBao\(src\) \{\n  const b = [^\n]+\n  return \{\n    \.\.\.b,/);
-  }
+  assert.equal(kept.day, 9);
+});
+
+test('festival build uses the canonical domain and UI sources', () => {
+  const dist = src('dist/index.html');
+  const domain = src('src/domain/festival/festival-run.mjs').replace(/^export /gm, '');
+  const runtime = src('src/ui/festival-runtime.js');
+  const css = src('src/ui/festival-screen.css');
+  const script = `<script id="hv-festival-js">(()=>{\n${domain}\n${runtime}\n})();</script>\n`;
+  assert.equal(dist.split('id="hv-festival-js"').length - 1, 1);
+  assert.ok(dist.includes(script));
+  assert.ok(dist.includes(`<style id="hv-festival-css">${css}</style>\n`));
 });
 
 test('arena rival refresh keeps rivalry progress', () => {

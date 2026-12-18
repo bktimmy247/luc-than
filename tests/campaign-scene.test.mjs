@@ -16,6 +16,18 @@ test('opening AFK and preparation retains the saved checkpoint and does not adva
   for (let i = 0; i < 10; i++) assert.equal(campaignCheckpoint(p, chapters, sequence).battleId, 'chapter-1-boss');
   assert.deepEqual(p, before);
 });
+test('explicit chapter selection is unlocked-only and leaves the default campaign checkpoint intact', () => {
+  const p = { ...player(), unlockedChapters: [0, 1], clearedChapters: [0] };
+  const snapshot = JSON.stringify(p);
+  assert.equal(campaignCheckpoint(p, chapters, sequence).chapterIndex, 1);
+  assert.equal(campaignCheckpoint(p, chapters, sequence, 0).chapterIndex, 0);
+  assert.equal(campaignCheckpoint(p, chapters, sequence, 0).replay, true);
+  assert.equal(campaignCheckpoint(p, chapters, sequence, 2), null);
+  assert.equal(campaignCheckpoint({ ...p, unlockedChapters: 2 }, chapters, sequence, 0).chapterIndex, 0);
+  assert.equal(campaignCheckpoint({ ...p, unlockedChapters: 1 }, chapters, sequence, 1), null);
+  assert.equal(JSON.stringify(p), snapshot);
+});
+
 test('no unlocked chapter cannot launch; completed campaign replays latest unlocked chapter', () => {
   assert.equal(campaignCheckpoint({ unlockedChapters: [] }, chapters, sequence), null);
   const p = player(); p.clearedChapters = [0, 1];
