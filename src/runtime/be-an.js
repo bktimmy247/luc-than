@@ -1,5 +1,5 @@
 // Injected in the existing battle closure. Domain alone owns damage and statuses.
-const beAnImages=new Map(),beAnMotions=new Map(),beAnActions=new Set(),beAnBursts=[],beAnIces=new Map();
+const beAnImages=new Map(),beAnMotions=new Map(),beAnActions=new Set(),beAnBursts=[],beAnIces=new Map();let beAnThaw=null;
 // The shared battleCharacterScale already applies 310 / presentation.referenceBodyHeight.
 // Do not multiply 160 / 480 again: that rendered the 3x source at one-third size.
 const isBeAn=u=>u?.sourceId==='hero_splus_be_an';
@@ -164,6 +164,7 @@ function drawBeAnVfx(ctx,time){
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,lv=beAnWinterLevel(age);
   if(lv>0)drawBeAnWinterFront(ctx,info,age,time,lv);
  }
+ if(beAnThaw){const tl=beAnThawLevel(time);if(tl>0)drawBeAnWinterFront(ctx,beAnThaw.info,beAnThaw.age,time,tl,true);}
  for(const [id,ice] of beAnIces){
   const t=ice.target;if(ice.battleId!==state.battleId||!t||t.hp<=0||!t.statuses?.some(s=>s.type==='timeFreeze'&&(s.sourceId==null||s.sourceId===ice.actor.id))){beAnIces.delete(id);continue;}
   if(ice.seen!==time)beAnIce(ctx,t,BE_AN_ICE_HOLD[Math.floor(Math.max(0,time-ice.at)*ice.speed/90)%6],.48);
@@ -220,12 +221,18 @@ function drawBeAnUltimate(ctx,info,plan,age,mirror,time){
 }
 // Under the units (called before the roster is painted): the arena dims a little for the ultimate, the falling
 // seals cast growing shadows (you see where they will land), the camera leans in on the giant's landing.
+// After the cast: the thaw, on wall time (see Winter)
+function beAnThawLevel(time){
+ const w=beAnThaw;if(!w)return 0;if(w.battleId!==state.battleId||(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){beAnThaw=null;return 0;}
+ const lv=1-beAnSm(Math.max(0,time-w.at)/BE_AN_WINTER.thaw);if(!(lv>0))beAnThaw=null;return lv;
+}
 function drawBeAnUnder(ctx,time){
+ const tl=beAnThawLevel(time);if(tl>0)drawBeAnWinterUnder(ctx,beAnThaw.info,beAnThaw.age,time,tl,true);
  for(const info of beAnActions){
   if(info.kind!=='ultimate'||!info.plan||!info.start||info.battleId!==state.battleId)continue;
   const age=info.clock?vfxClockAge(info.clock,time-info.start):(time-info.start)*info.speed,plan=info.plan;
   const lv=beAnWinterLevel(age);
-  if(lv>0&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping()))drawBeAnWinterUnder(ctx,info,age,time,lv);
+  if(lv>0&&!(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){info.winter=true;drawBeAnWinterUnder(ctx,info,age,time,lv);}
   const shadow=(x,y,r,a)=>{if(!(a>0)||!(r>0))return;ctx.save();ctx.translate(x,y);ctx.scale(1,.32);const g=ctx.createRadialGradient(0,0,0,0,0,r);
    g.addColorStop(0,'rgba(2,10,24,'+(.55*a)+')');g.addColorStop(.7,'rgba(2,10,24,'+(.25*a)+')');g.addColorStop(1,'rgba(2,10,24,0)');
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.restore();};
@@ -242,14 +249,19 @@ function drawBeAnUnder(ctx,time){
 // During the wind-up the field turns to winter: frost spreads out from Bé An's feet and freezes the floor into an ice
 // sea (its moving edge lit), the light goes cold, a snow-storm haze closes in around the frame, frost ferns grow in
 // from the screen edges and snow falls in two depths, behind and in front of the heroes. Each landing gusts the snow
-// away; after the last wave it all thaws. Every pixel is baked offline (scripts/hero/build-be-an-winter.py), the
+// on. Winter holds to the end of the cast, then thaws over BE_AN_WINTER.thaw ms of wall time (the frost recedes
+// through its stages, the ice fades, the snow thins), so the season changes back instead of cutting. Every pixel is baked offline (scripts/hero/build-be-an-winter.py), the
 // runtime only moves, fades and crosses the cells. No ctx.filter, no shadowBlur, no per-pixel work.
-const BE_AN_WINTER={from:250,full:2600,front:[450,2300],to:5950,out:450,grade:[.62,.74,.9]};
+const BE_AN_WINTER={from:250,full:2600,front:[450,2300],thaw:1300,grade:[.62,.74,.9]};
 function beAnSm(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t);}
 function beAnRand(i,s){const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v);}
-function beAnWinterLevel(age){
- const w=BE_AN_WINTER;if(!(age>=w.from)||age>w.to+w.out)return 0;
- if(age<w.full)return beAnSm((age-w.from)/(w.full-w.from));return age<=w.to?1:1-beAnSm((age-w.to)/w.out);
+function beAnWinterLevel(age){const w=BE_AN_WINTER;return age>=w.from?beAnSm((age-w.from)/(w.full-w.from)):0;}
+// the freeze line: an ellipse broken by crystal lobes, which shift as it grows
+function beAnFrontPath(ctx,cx,cy,R,sub){
+ if(!sub)ctx.beginPath();const ph=R*.004;
+ for(let i=0;i<=56;i++){const a=i/56*Math.PI*2,r=R*(1+.09*Math.sin(a*5+1.3+ph)+.05*Math.sin(a*11-ph*1.7)+.025*Math.sin(a*23+2));
+  const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.5;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+ ctx.closePath();
 }
 // one cell of a winter clip into a rect (alpha and blend set here; callers save/restore)
 function beAnCell(ctx,key,i,x,y,w,h,alpha,blend){
@@ -258,19 +270,23 @@ function beAnCell(ctx,key,i,x,y,w,h,alpha,blend){
  ctx.globalAlpha=Math.min(1,alpha);ctx.globalCompositeOperation=blend||c.blend||'source-over';
  ctx.drawImage(im,(i%p.cols)*c.cellW,Math.floor(i/p.cols)*c.cellH,c.cellW,c.cellH,x,y,w,h);return true;
 }
-function drawBeAnWinterUnder(ctx,info,age,time,lv){
+function drawBeAnWinterUnder(ctx,info,age,time,lv,thawing=false){
  const W=WORLD.width,H=WORLD.height,M=30,t=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION?0:time,u=info.actor,B=BE_AN_WINTER;
  ctx.save();
  // cold grade: one multiply pass, the floor keeps its own texture under the ice
  ctx.globalCompositeOperation='multiply';ctx.globalAlpha=lv;ctx.fillStyle='rgb('+B.grade.map(v=>Math.round(v*255)).join(',')+')';
  ctx.fillRect(-200,-200,W+400,H+400);
  // the freeze spreads from her feet across the field; its edge is a bright frost line
- const fp=beAnSm((age-B.front[0])/(B.front[1]-B.front[0])),R=60+fp*2100,cx=u.x,cy=u.y+10,thaw=age>B.to?lv:1;
+ const fp=thawing?1:beAnSm((age-B.front[0])/(B.front[1]-B.front[0])),R=60+fp*2100,cx=u.x,cy=u.y+10,thaw=thawing?lv:1;
  if(fp>0){
-  ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,R,R*.5,0,0,Math.PI*2);ctx.clip();
+  ctx.save();beAnFrontPath(ctx,cx,cy,R);ctx.clip();
   beAnCell(ctx,'bd-ground',0,-M,-M,W+2*M,H+2*M,.8*thaw,'source-over');beAnCell(ctx,'bd-ground',1,-M,-M,W+2*M,H+2*M,.7*thaw,'lighter');ctx.restore();
-  if(fp<1){const r=Math.max(1,R-110);ctx.save();ctx.beginPath();ctx.ellipse(cx,cy,R,R*.5,0,0,Math.PI*2);ctx.ellipse(cx,cy,r,r*.5,0,0,Math.PI*2);ctx.clip('evenodd');
-   beAnCell(ctx,'bd-ground',1,-M,-M,W+2*M,H+2*M,1,'lighter');beAnCell(ctx,'bd-ground',1,-M,-M,W+2*M,H+2*M,.9*(1-fp),'lighter');ctx.restore();}
+  if(fp<1){ // the moving frost line: a band of sheen just inside the front, glints riding on it
+   ctx.save();beAnFrontPath(ctx,cx,cy,R);beAnFrontPath(ctx,cx,cy,Math.max(1,R-110),true);ctx.clip('evenodd');
+   beAnCell(ctx,'bd-ground',1,-M,-M,W+2*M,H+2*M,1,'lighter');beAnCell(ctx,'bd-ground',1,-M,-M,W+2*M,H+2*M,.9*(1-fp),'lighter');ctx.restore();
+   for(let i=0;i<18;i++){const a=i/18*Math.PI*2+beAnRand(i,3),r=R*(1+.09*Math.sin(a*5+1.3+R*.004))-30,s=26+beAnRand(i,4)*30;
+    ctx.save();ctx.translate(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.5);beAnCell(ctx,'bd-sprites',5,-s/2,-s/2,s,s,(1-fp)*(.6+.4*Math.sin(t*.02+i*2)),'lighter');ctx.restore();}
+  }
  }
  beAnCell(ctx,'bd-light',0,-M,-M,W+2*M,H+2*M,lv*(.85+.15*Math.sin(t*.0017)),'lighter');
  beAnSnow(ctx,t,lv,age,info,false);
@@ -297,16 +313,16 @@ function beAnSnow(ctx,t,lv,age,info,front){
 }
 // In front of everything: the near snow (world space), then the frost ferns on the screen edges (screen space). The
 // frost grows through four baked stages as the freeze spreads and fades out with the thaw.
-function drawBeAnWinterFront(ctx,info,age,time,lv){
+function drawBeAnWinterFront(ctx,info,age,time,lv,thawing=false){
  const t=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION?0:time,B=BE_AN_WINTER;
  ctx.save();beAnSnow(ctx,t,lv,age,info,true);ctx.restore();
- const g=3*beAnSm((age-B.from-150)/(B.full-B.from)),k=Math.min(2,Math.floor(g)),f=g-k,base=.85*(age>B.to?lv:1)*Math.min(1,g*2);
+ const g=thawing?3*lv:3*beAnSm((age-B.from-150)/(B.full-B.from)),k=Math.min(2,Math.floor(g)),f=g-k,base=.85*Math.min(1,g*2);
  const cv=ctx.canvas;if(!cv||!(base>.003))return;
  ctx.save();ctx.setTransform(1,0,0,1,0,0);
  beAnCell(ctx,'bd-frost',k,0,0,cv.width,cv.height,base*(1-f),'source-over');beAnCell(ctx,'bd-frost',k+1,0,0,cv.width,cv.height,base*f,'source-over');
  ctx.restore();
 }
-function cancelBeAn(){for(const i of beAnActions)i.abort.abort();beAnActions.clear();for(const m of beAnMotions.values())m.abort?.abort();beAnMotions.clear();beAnBursts.length=0;}
+function cancelBeAn(){for(const i of beAnActions)i.abort.abort();beAnActions.clear();for(const m of beAnMotions.values())m.abort?.abort();beAnMotions.clear();beAnBursts.length=0;beAnThaw=null;}
 async function performBeAnAction(actor,action,target,e,battleId){
  const kind=action==='ultimate'?'ultimate':'basic',speed=Math.max(1,Math.min(3,Number(state.speed)||1))*beAnTempo(kind);
  const info={actor,kind,battleId,speed,start:0,release:BE_AN_META.timeline[kind].release,vfxEnd:BE_AN_META.timeline[kind].vfxEnd,targets:[],abort:new AbortController()};
@@ -370,7 +386,7 @@ async function performBeAnAction(actor,action,target,e,battleId){
   if(battleHasWinner()){if(!await waitForDefeatExit(battleId))return;if(checkBattleEnd()){splusStateView();return;}}
   trace?.marker('recovery',{actionId:presentationId,position:{x:actor.x,y:actor.y}});trace?.complete({actionId:presentationId,position:{x:actor.x,y:actor.y}});
   completed=true;void advanceTurn();
- }finally{info.abort.abort();beAnActions.delete(info);if(beAnMotions.get(actor.id)?.start===info.start)beAnMotions.delete(actor.id);if(!completed&&state.battleId===battleId){state.currentId=null;state.locked=false;if(!battleHasWinner())void advanceTurn();}}
+ }finally{info.abort.abort();beAnActions.delete(info);if(info.winter&&state.battleId===battleId)beAnThaw={info,at:performance.now(),age:BE_AN_META.timeline.ultimate.vfxEnd,battleId};if(beAnMotions.get(actor.id)?.start===info.start)beAnMotions.delete(actor.id);if(!completed&&state.battleId===battleId){state.currentId=null;state.locked=false;if(!battleHasWinner())void advanceTurn();}}
 }
 
 async function waitBeAnReactions(battleId){

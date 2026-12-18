@@ -96,22 +96,32 @@ test('battle idle follows shared 310-world-unit stature on mobile and desktop; n
 test('ultimate winter: the field freezes during the wind-up, snow in two depths, edge frost, thawed after the cast',()=>{
  const h=harness(1,'ultimate');vm.runInContext('var WORLD={width:1600,height:870},REDUCED_MOTION=false;',h.c);
  const L=a=>h.c.beAnWinterLevel(a),T=meta.timeline.ultimate;
- assert.equal(L(100),0);assert.ok(L(800)>0&&L(800)<L(1800)&&L(1800)<1);assert.equal(L(2600),1);assert.equal(L(T.hits[2]),1);assert.equal(L(T.vfxEnd+1),0);
+ assert.equal(L(100),0);assert.ok(L(800)>0&&L(800)<L(1800)&&L(1800)<1);assert.equal(L(2600),1);assert.equal(L(T.hits[2]),1);assert.equal(L(T.vfxEnd),1);
  assert.ok(T.vfxEnd<=T.recovery);
  const info=ultInfo(h,six);info.start=1;
- const rec=()=>{const d=[];let op='source-over',tf=null;const ctx={save(){},restore(){},translate(){},rotate(){},scale(){},beginPath(){},ellipse(){},clip(){},fillRect(){d.push({fill:op});},
+ const rec=()=>{const d=[];let op='source-over',tf=null;const ctx={save(){},restore(){},translate(){},rotate(){},scale(){},beginPath(){},ellipse(){},moveTo(){},lineTo(){},closePath(){},clip(){},fillRect(){d.push({fill:op});},
   setTransform:(...a)=>{tf=a.join(',');},drawImage:(im,...a)=>d.push({src:im.src,op,tf,w:a[6]}),globalAlpha:1,canvas:{width:1280,height:720},
   set globalCompositeOperation(v){op=v;},get globalCompositeOperation(){return op;}};return {d,ctx};};
  const keys=d=>new Set(d.filter(x=>x.src).map(x=>x.src.split('/').pop().split('-').slice(0,2).join('-')));
  // wind-up: grade (multiply), the ice sea, cold light, haze, far snow all under the heroes
- let r=rec();h.c.drawBeAnUnder(r.ctx,1+1500);const under=keys(r.d);
+ let r=rec();h.c.drawBeAnUnder(r.ctx,1+1500);const under=keys(r.d);assert.ok(info.winter,'cast marked as played in winter');
  for(const k of ['bd-ground','bd-light','bd-cloud','bd-sprites'])assert.ok(under.has(k),k);
  assert.ok(r.d.some(x=>x.fill==='multiply'),'cold grade');
  // in front: near snow in world space, frost on the screen edges in screen space
  r=rec();h.c.drawBeAnVfx(r.ctx,1+2600);
  const frost=r.d.filter(x=>x.src&&x.src.includes('bd-frost'));assert.ok(frost.length>=1);assert.ok(frost.every(x=>x.tf==='1,0,0,1,0,0'&&x.w===1280));
  assert.ok(r.d.some(x=>x.src&&x.src.includes('bd-sprites')&&x.tf===null),'near snow');
- // thawed after the cast, and nothing at all while skipping
- r=rec();h.c.drawBeAnUnder(r.ctx,1+T.vfxEnd+50);h.c.drawBeAnVfx(r.ctx,1+T.vfxEnd+50);assert.equal(r.d.filter(x=>x.src&&x.src.includes('/bd-')).length,0);
+ // nothing at all while skipping
  h.c.__hvIsSkipping=()=>true;r=rec();h.c.drawBeAnUnder(r.ctx,1+2000);h.c.drawBeAnVfx(r.ctx,1+2000);assert.equal(r.d.filter(x=>x.src&&x.src.includes('/bd-')).length,0);
+});
+test('ultimate winter thaws after the cast on wall time, then nothing is left',async()=>{
+ const h=harness(1,'ultimate');vm.runInContext('var WORLD={width:1600,height:870},REDUCED_MOTION=false,cameraZoom=0,cameraFocus=null;',h.c);
+ const d=[];const ctx={save(){},restore(){},translate(){},rotate(){},scale(){},beginPath(){},ellipse(){},moveTo(){},lineTo(){},closePath(){},clip(){},fillRect(){},setTransform(){},
+  drawImage:(im,...a)=>d.push(im.src),globalAlpha:1,globalCompositeOperation:'source-over',canvas:{width:1280,height:720},createRadialGradient:()=>({addColorStop(){}}),arc(){},fill(){}};
+ // the battle loop drew a frame of the cast (marks it as played in winter; drawing itself is covered above)
+ const sleep=h.c.sleepVisualMilliseconds;let seen=null;
+ h.c.sleepVisualMilliseconds=async ms=>{const info=[...vm.runInContext('beAnActions',h.c)][0];if(info&&!seen){seen=info;info.winter=true;}return sleep(ms);};
+ await h.run();assert.ok(seen&&seen.winter);const end=h.now(),bd=()=>d.filter(s=>s&&s.includes('/bd-')).length;
+ d.length=0;h.c.drawBeAnUnder(ctx,end+400);h.c.drawBeAnVfx(ctx,end+400);assert.ok(bd()>0,'thawing');
+ d.length=0;h.c.drawBeAnUnder(ctx,end+1400);h.c.drawBeAnVfx(ctx,end+1400);assert.equal(bd(),0,'thawed');
 });
