@@ -1,5 +1,5 @@
 // Injected in the existing battle closure. Domain alone owns damage and statuses.
-const beAnImages=new Map(),beAnMotions=new Map(),beAnActions=new Set(),beAnBursts=[];
+const beAnImages=new Map(),beAnMotions=new Map(),beAnActions=new Set(),beAnBursts=[],beAnIces=new Map();
 // The shared battleCharacterScale already applies 310 / presentation.referenceBodyHeight.
 // Do not multiply 160 / 480 again: that rendered the 3x source at one-third size.
 const isBeAn=u=>u?.sourceId==='hero_splus_be_an';
@@ -156,7 +156,11 @@ function drawBeAnVfx(ctx,time){
    const x=handX+(target.x-handX)*p;
    const y=handY+(target.y-handY)*p-32*sourceRatio*scale*4*p*(1-p);
    beAnSprite(ctx,'vfx-basic',(age-info.release)/1500*144,x,y,scale*1.25,mirror);
-  }else if(info.plan)drawBeAnUltimate(ctx,info,info.plan,age,mirror);
+  }else if(info.plan)drawBeAnUltimate(ctx,info,info.plan,age,mirror,time);
+ }
+ for(const [id,ice] of beAnIces){
+  const t=ice.target;if(ice.battleId!==state.battleId||!t||t.hp<=0||!t.statuses?.some(s=>s.type==='timeFreeze'&&(s.sourceId==null||s.sourceId===ice.actor.id))){beAnIces.delete(id);continue;}
+  if(ice.seen!==time)beAnIce(ctx,t,BE_AN_ICE_HOLD[Math.floor((time-ice.at)*ice.speed/90)%6]);
  }
 }
 // vfx-ultimate drawings: 0-87 the seal tumbling down (growing), 88-95 belly hits the water, 96-105 belly slide in
@@ -166,8 +170,11 @@ function beAnRing(ctx,x,y,scale,d,dur){
  if(d<0||d>dur)return;const p=d/dur;
  ctx.save();ctx.globalAlpha*=1-p*p;beAnSprite(ctx,'shield',15+9*p,x,y,scale*(1+.7*p),false,.8);ctx.restore();
 }
+// The ice block stays on a frozen enemy for as long as Bé An's freeze holds it, translucent so the enemy shows through.
+const BE_AN_ICE_HOLD=[8,9,10,11,10,9];
+function beAnIce(ctx,t,frame){ctx.save();ctx.globalAlpha*=.62;beAnSprite(ctx,'ice',frame,t.x,t.y+6,beAnScale(t)*(BE_AN_META.clips.idle.body/160)*1.05,false,1.35);ctx.restore();}
 function beAnFade(d,hold,out){return d<hold?1:Math.max(0,1-(d-hold)/out);}
-function drawBeAnUltimate(ctx,info,plan,age,mirror){
+function drawBeAnUltimate(ctx,info,plan,age,mirror,time){
  const hit2=BE_AN_META.timeline.ultimate.hits[2],ringScale=u=>beAnScale(u)*(BE_AN_META.clips.idle.body/160);
  // Wave 1: the off-beat pack. A small seal per enemy, each on its own landing moment.
  plan.land[0].forEach((at,id)=>{
@@ -193,16 +200,15 @@ function drawBeAnUltimate(ctx,info,plan,age,mirror){
  else if(age>=hit2){
   const d=age-hit2;
   beAnRing(ctx,c.x,c.y+8,G*1.05,d,700);beAnRing(ctx,c.x,c.y+8,G*.8,d-140,620);
-  if(d<900){ctx.save();ctx.globalAlpha*=beAnFade(d,420,480);beAnSprite(ctx,'vfx-ultimate',Math.min(117,87+Math.min(18,d/260*18)+Math.max(0,d-260)/400*12),gx,c.y,G,mirror);ctx.restore();}
+  if(d<900){ctx.save();ctx.globalAlpha*=beAnFade(d,420,480);beAnSprite(ctx,'vfx-ultimate',d<260?87+d/260*8:Math.min(117,106+(d-260)/400*11),gx,c.y,G,mirror);ctx.restore();}
   plan.burst.forEach((marks,id)=>{
    const t=getUnit(id);if(!t)return;const q=d-Math.min(140,Math.hypot(t.x-c.x,t.y-c.y)/4);if(q<0||q>560)return;
    ctx.save();ctx.globalAlpha*=beAnFade(q,380,180);beAnSprite(ctx,'vfx-basic',54+q/560*26,t.x,t.y,beAnScale(t)*(.75+.15*marks),mirror);ctx.restore();
   });
   for(const id of plan.frozen){
    const t=getUnit(id);if(!t||t.hp<=0)continue;const q=d-80;if(q<0)continue;
-   const frame=q<300?q/300*9:[8,9,10,11,10,9][Math.floor((q-300)/90)%6];
-   ctx.save();ctx.globalAlpha*=.9*Math.max(0,Math.min(1,(info.vfxEnd-age)/300));
-   beAnSprite(ctx,'ice',frame,t.x,t.y+6,ringScale(t)*1.05,false,1.7);ctx.restore();
+   const frame=q<300?q/300*9:BE_AN_ICE_HOLD[Math.floor((q-300)/90)%6],ice=beAnIces.get(id);if(ice)ice.seen=time;
+   beAnIce(ctx,t,frame);
   }
  }
 }
@@ -267,7 +273,7 @@ async function performBeAnAction(actor,action,target,e,battleId){
     if(step.hit<2&&landed)plan.marks.set(step.id,(plan.marks.get(step.id)||0)+1);
     if(step.hit===2&&landed){
      plan.burst.set(step.id,plan.marks.get(step.id)||0);
-     const t=e.unit?.(step.id)||getUnit(step.id);if(t?.statuses?.some(s=>s.type==='timeFreeze'&&(s.sourceId==null||s.sourceId===actor.id)))plan.frozen.add(step.id);
+     const t=e.unit?.(step.id)||getUnit(step.id);if(t?.statuses?.some(s=>s.type==='timeFreeze'&&(s.sourceId==null||s.sourceId===actor.id))){plan.frozen.add(step.id);beAnIces.set(step.id,{target:getUnit(step.id)||t,actor,battleId:state.battleId,at:performance.now(),speed:Math.max(1,Number(state.speed)||1),seen:0});}
     }
     beAnUltimateFeel(step,first);
     updateTeamCounters();splusStateView();

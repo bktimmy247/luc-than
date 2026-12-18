@@ -68,6 +68,10 @@ test('ultimate wave 3: giant seal slams the team centre on the final hit; footpr
  assert.ok(info.plan.giant>2*h.c.beAnScale(h.e.unit('e0')));
  assert.ok(calls.some(c=>c.key==='shield'),'water ring');assert.equal(calls.filter(c=>c.key==='vfx-basic').length,6);
  assert.equal(calls.filter(c=>c.key==='ice').length,6);assert.ok(calls.filter(c=>c.key==='ice').every(c=>c.stretchY>1));
+ // after the ultimate the ice stays for as long as the freeze holds, then goes
+ calls.length=0;h.c.drawBeAnVfx(ctx0,1e7);assert.equal(calls.filter(c=>c.key==='ice').length,6,'ice lingers while frozen');
+ for(const id of six)h.e.unit(id).statuses=h.e.unit(id).statuses.filter(s=>s.type!=='timeFreeze');
+ calls.length=0;h.c.drawBeAnVfx(ctx0,1e7+16);assert.equal(calls.filter(c=>c.key==='ice').length,0,'ice melts when the freeze ends');
 });
 test('ultimate impacts carry weight: shake grows per wave, hit-stop on waves 2-3 only, nothing when skipping',()=>{
  const h=harness(1,'ultimate');vm.runInContext('var cameraShake=0,battleHitStopUntil=0,REDUCED_MOTION=false;',h.c);
