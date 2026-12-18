@@ -348,6 +348,20 @@ async function main() {
   check('flow.boot', booted);
   await sleep(600);
 
+  // starter x10 summon: a fresh account starts with only Be An and takes the
+  // free starter pull first, so the battle below is a full team, as for players.
+  await ev(`(typeof navTo==='function'?(navTo('summon'),true):false)`);
+  const starterReady = await waitFor(`(()=>{const b=document.querySelector('[data-summon-pull="starter"]');return !!b&&!b.disabled;})()`, 15000);
+  check('flow.starter-ready', starterReady);
+  // The pull uses Math.random; seed it for this one click so the team, and so
+  // the hub/map power text in the structure golden, is the same on every run.
+  await ev(`(()=>{const b=document.querySelector('[data-summon-pull="starter"]');if(!b)return false;const orig=Math.random;let t=20261218>>>0;Math.random=()=>{t=(t+0x6D2B79F5)>>>0;let r=Math.imul(t^(t>>>15),1|t);r=(r+Math.imul(r^(r>>>7),61|r))^r;return((r^(r>>>14))>>>0)/4294967296;};try{b.click();}finally{Math.random=orig;}return true;})()`);
+  const starterDone = await waitFor(`(()=>{try{return P&&P.flags&&P.flags.starterTenPull==='used';}catch(e){return false;}})()`, 20000);
+  check('flow.starter-pull', starterDone);
+  await waitFor(`!!document.getElementById('hvSumReveal')`, 5000);
+  await ev(`(()=>{const r=document.getElementById('hvSumReveal');if(r)r.remove();return true;})()`);
+  await sleep(400);
+
   // hub
   await ev(`(typeof navTo==='function'?(navTo('hub'),true):false)`);
   const hubOk = await waitFor(`(()=>{const e=document.querySelector('#hubScreen .art-dock');if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0;})()`, 15000);
