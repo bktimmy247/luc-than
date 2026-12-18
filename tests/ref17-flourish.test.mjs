@@ -11,7 +11,7 @@ const HEROES={
  'bich-diep-thuyen-phu':['sweep','wash'],
  'thiet-phien-ke-nu':['sweep','wash','linger'],
  'lang-chan':['wash','linger'],
- 'nguyet-diep':['slashes','wash'],
+ 'nguyet-diep':['slashes','wash','linger'], // linger added in ulti round 4 (owner 17/12/2026 "Làm cả 5")
  'lang-tieu':['slashes'],
  'qua-nhan-khong-mat':['wash'],
  'tinh-mac':['wash','linger'],

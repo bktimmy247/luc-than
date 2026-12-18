@@ -138,7 +138,8 @@
           "stageVariant": {
             "kind": "grow",
             "mainSize": 0.8,
-            "source": "owner 17/12/2026 (\"ok vậy e làm các tướng 1 2 45678 nhé\", sau \"e rà soát lại ulti toàn bộ tướng ... đề xuất a chọn để làm lại\"): additive, chỉ dùng clip ulti vẽ tay của tướng; ulti đánh 1 địch nên dồn thành màn nhiều lớp ngay trên địch đó, không rải khắp sân; cỡ giữ trong khung cả khi địch đứng hàng trên hoặc hàng sau; vòng triệu hồi mở rộng dần, thây ma trồi lên quanh địch"
+            "source": "owner 17/12/2026 (\"ok vậy e làm các tướng 1 2 45678 nhé\", sau \"e rà soát lại ulti toàn bộ tướng ... đề xuất a chọn để làm lại\"): additive, chỉ dùng clip ulti vẽ tay của tướng; ulti đánh 1 địch nên dồn thành màn nhiều lớp ngay trên địch đó, không rải khắp sân; cỡ giữ trong khung cả khi địch đứng hàng trên hoặc hàng sau; vòng triệu hồi mở rộng dần, thây ma trồi lên quanh địch",
+            "color": "#8cd048"
           }
         },
         "cinematic": {
@@ -210,7 +211,65 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#8cd048",
+            "from": 1960,
+            "full": 2360,
+            "to": 3700,
+            "out": 400,
+            "ground": 0.24,
+            "tint": 0.15,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu xanh độc"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              12,
+              14
+            ],
+            "band": [
+              0.5,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2800,
+            "size": 1,
+            "drop": 0,
+            "alpha": 0.85,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; rêu ma xanh còn bám quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                10,
+                12
+              ],
+              "impact": 10,
+              "size": 0.6,
+              "entry": "rise",
+              "entryMs": 200,
+              "at": -250,
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; nhịp 1: gai ma xanh trồi lên quanh địch"
+            },
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                10,
+                12
+              ],
+              "impact": 10,
+              "size": 0.75,
+              "entry": "rise",
+              "entryMs": 200,
+              "at": 0,
+              "flip": true,
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; nhịp 2: gai ma trồi lên lớn hơn đúng cú trúng"
+            }
+          ]
         }
       }
     },

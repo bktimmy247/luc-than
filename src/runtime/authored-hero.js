@@ -1430,7 +1430,12 @@ var AUTHORED_VFX_HOLD={
  'kho-lau-cham-nu|vfx-ultimate':{9:11,10:11},
  'sa-lau-lao-quy|vfx-ultimate':{5:4,18:17,19:21,20:21},
  'tam-lo-hong-nu|vfx-ultimate':{10:9,12:13,15:14},
- 'tam-ti-lao-mau|vfx-ultimate':{19:18,20:22,21:22}
+ 'tam-ti-lao-mau|vfx-ultimate':{19:18,20:22,21:22},
+ // round 4 (owner 17/12/2026 "Làm cả 5", after "Đề xuất tiếp"): white star/core frames of Tiểu Linh, Lăng Nguyệt, Thiết Hạc, Xích Nhật
+ 'tieu-linh|vfx-ultimate':{16:15,17:18},
+ 'lang-nguyet|vfx-ultimate':{7:8},
+ 'thiet-hac-dao-nhan|vfx-ultimate':{15:14,16:17},
+ 'xich-nhat-dao-dong|vfx-ultimate':{17:16,18:19}
 };
 function authoredHoldFrame(def,key,frame){const t=def&&AUTHORED_VFX_HOLD[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
@@ -1438,6 +1443,16 @@ function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
  const frame=authoredHoldFrame(def,key,c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60))));
  authoredSprite(ctx,def,key,frame,x,y,heightPx/c.cellH,!!opts.mirror,opts);
  if(def&&AUTHORED_VFX_MIRROR[def.slug+'|'+key])authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,!!opts.mirror,opts,c);
+}
+// The painted frame as a flat silhouette in `tint` (alpha kept, colour replaced), placed like drawAuthoredVfxClip.
+function drawAuthoredTintedClip(ctx,def,key,age,x,y,heightPx,mirror,tint){
+ const c=def.clips[key];if(!c)return;
+ const frame=authoredHoldFrame(def,key,c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60))));
+ const g=authoredGhostSprite(def,key,frame,tint);if(!g)return;
+ const s=heightPx/c.cellH;
+ ctx.save();ctx.translate(x,y);ctx.scale(mirror?-s:s,s);
+ ctx.drawImage(g.canvas,0,0,c.cellW,c.cellH,-c.pivot,-c.foot,c.cellW,c.cellH);
+ ctx.restore();
 }
 // ---- ultimate cinematic (opt-in: hero.json battle.actions.<kind>.cinematic) ----------------------------------
 // Owner 2026-12-01 (Hoả Tinh Lân): the ulti dims the screen with the backdrop colour of the source clip and the
@@ -2828,7 +2843,11 @@ function drawAuthoredHeroVfx(ctx,time){
      ctx.restore();
     }else if(ic&&local-m.fallMs<=impactDur){
      ctx.save();ctx.globalAlpha=1;
-     drawAuthoredVfxClip(ctx,def,r.impactVfx,local-m.fallMs,x,gy,h*m.scale*0.65,{mirror:m.mirror});
+     // Owner 17/12/2026 ("e ko được dùng chớp trắng nữa", then "Làm cả 5" round 4): the snow-white landing burst
+     // takes the ulti's element colour (cinematic.wash.color) instead of white, as the victim body flash does.
+     const tint=spec.cinematic?.wash?.color;
+     if(tint)drawAuthoredTintedClip(ctx,def,r.impactVfx,local-m.fallMs,x,gy,h*m.scale*0.65,!!m.mirror,tint);
+     else drawAuthoredVfxClip(ctx,def,r.impactVfx,local-m.fallMs,x,gy,h*m.scale*0.65,{mirror:m.mirror});
      ctx.restore();
     }
    }
