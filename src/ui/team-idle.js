@@ -46,7 +46,11 @@
     const total = durs.reduce((a, b) => a + b, 0);
     cv.width = c.cellW; cv.height = c.cellH;
     const g = cv.getContext('2d');
-    const t0 = performance.now(); let raf = 0, alive = true;
+    const t0 = performance.now();
+    let raf = 0, alive = true, paintedFrame = -1;
+    // The RAF clock stays time-based; canvas contents need updating only when the authored frame changes.
+    const onRestored = () => { paintedFrame = -1; };
+    cv.addEventListener('contextrestored', onRestored);
     const tick = () => {
       if (!alive) return;
       let t = (performance.now() - t0) % total, f = 0;
@@ -54,15 +58,21 @@
       let pi = 0, local = f;
       while (pi < pages.length - 1 && local >= pages[pi].frames) { local -= pages[pi].frames; pi++; }
       const pg = pages[pi], cols = pg.cols || c.cols;
-      if (pg.im.complete && pg.im.naturalWidth) {
+      if (f !== paintedFrame && !g.isContextLost?.() && pg.im.complete && pg.im.naturalWidth) {
         g.clearRect(0, 0, cv.width, cv.height);
         g.drawImage(pg.im, (local % cols) * c.cellW, Math.floor(local / cols) * c.cellH, c.cellW, c.cellH, 0, 0, c.cellW, c.cellH);
+        paintedFrame = f;
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return {
-      stop: () => { alive = false; cancelAnimationFrame(raf); },
+      stop: () => {
+        alive = false;
+        cancelAnimationFrame(raf);
+        cv.removeEventListener('contextrestored', onRestored);
+      },
+      hasPaint: () => paintedFrame !== -1,
       foot: { x: (c.pivot != null ? c.pivot : c.cellW / 2) / c.cellW, y: (c.foot != null ? c.foot : c.cellH) / c.cellH }
     };
   }
@@ -99,7 +109,7 @@
   }
   function make(i, id, slot, L) {
     const wrap = document.createElement('div'); wrap.className = 'hv-tidle';
-    const cur = { id, wrap, stop: () => {}, foot: null, cv: null, kind: 'wait', tries: 0, h: 0.27, ph: null };
+    const cur = { id, slot, wrap, stop: () => {}, foot: null, cv: null, kind: 'wait', tries: 0, h: 0.27, ph: null };
     L.append(wrap); live.set(i, cur);
     // Owner 08/11: tuong hien NGAY bang anh toan than (nhe), idle thay vao khi da san sang - khong de dai trong
     const phSrc = staticArt(slot);
@@ -116,7 +126,7 @@
       if (live.get(i) !== cur) return;
       if (meta) {
         const cv = document.createElement('canvas'); cv.style.visibility = 'hidden'; wrap.append(cv); cur.cv = cv; cur.kind = 'atlas';
-        const pl = atlasPlayer(cv, meta); cur.stop = pl.stop; cur.foot = pl.foot;
+        const pl = atlasPlayer(cv, meta); cur.stop = pl.stop; cur.foot = pl.foot; cur.hasPaint = pl.hasPaint;
         // body = chieu cao than trong o: chuan hoa de cac tuong cung co
         if (meta.c.body) cur.h = 0.27 * meta.c.cellH / meta.c.body * 0.78;
       } else {
@@ -155,7 +165,7 @@
   }
   function sync() {
     const root = document.getElementById('hvTeamRoot');
-    const field = root && root.querySelector('#fieldPrev');
+    const field = root && !root.hidden && root.querySelector('#fieldPrev');
     if (!field || !field.getBoundingClientRect().width) { clearAll(); return; }
     const L = layer(field);
     const lr = L.getBoundingClientRect();
@@ -178,7 +188,9 @@
       if (cur.kind === 'detail' && w0 && !cur.foot && cur.tries < 40) { cur.tries++; cur.foot = footOf(el); if (cur.foot) FOOT[cur.id] = cur.foot; }
       let foot = cur.foot, usePh = false;
       // canvas idle phai da ve that (co diem anh) moi thay anh cho
-      const drawn = !!(w0 && h0 && foot && (cur.kind !== 'detail' || cur.drawn || (cur.drawn = !!footOf(el))));
+      const drawn = !!(w0 && h0 && foot && (cur.kind === 'atlas'
+        ? cur.hasPaint()
+        : cur.kind !== 'detail' || cur.drawn || (cur.drawn = !!footOf(el))));
       if (!drawn) {
         const ph = cur.ph;
         if (!ph || !ph.complete || !ph.naturalWidth) { cur.wrap.style.opacity = '0'; return; }
@@ -202,20 +214,13 @@
   function kill(k) {
     const c = live.get(k); if (!c) return;
     try { c.stop(); } catch (_) {}
+    c.slot.classList.remove('hv-idle-on', 'hv-idle-wait');
     c.wrap.remove(); live.delete(k);
   }
   function clearAll() { [...live.keys()].forEach(kill); }
 
 
 
-  // Owner 08/11: chon tuong la idle hien ngay - goi sync ngay sau moi lan renderTeam (khong cho nhip 250ms)
-  function hookRender() {
-    if (typeof window.renderTeam !== 'function' || window.renderTeam.__hvIdle) return;
-    const orig = window.renderTeam;
-    const wrapped = function () { const r = orig.apply(this, arguments); try { sync(); requestAnimationFrame(() => { try { sync(); } catch (_) {} }); } catch (_) {} return r; };
-    wrapped.__hvIdle = true;
-    window.renderTeam = wrapped;
-  }
   // Owner 08/11: nap san idle cua MOI tuong dang so huu ngay sau dang nhap -> len dai/vao tran khong phai cho tai
   let warmed = false;
   function warmAll() {
@@ -243,7 +248,23 @@
     };
     setTimeout(warmDet, 200);
   }
-  setInterval(() => { try { hookRender(); warmAll(); } catch (_) {} }, 300);
-  setInterval(() => { try { sync(); } catch (_) {} }, 120);
-  window.HV_TEAM_IDLE = { sync, clearAll, live };
+  const warmTimer = setInterval(() => {
+    try { warmAll(); } catch (_) {}
+    if (warmed) clearInterval(warmTimer);
+  }, 300);
+  // The overlay calls this on navigation and after renderTeam, including when
+  // the Đội gợi ý button rebuilds the slots. Only poll for readiness while open.
+  let syncTimer = null;
+  const safeSync = () => { try { sync(); } catch (_) {} };
+  function setOpen(open) {
+    if (open) {
+      safeSync();
+      if (syncTimer === null) syncTimer = setInterval(safeSync, 120);
+    } else if (syncTimer !== null) {
+      clearInterval(syncTimer);
+      syncTimer = null;
+      clearAll();
+    }
+  }
+  window.HV_TEAM_IDLE = { sync, setOpen, clearAll, live };
 })();
