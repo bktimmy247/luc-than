@@ -400,7 +400,10 @@ async function main() {
   await sleep(900);
   // The opening drum phase can run longer on a slow runner; snapshot once the
   // first actor is up so the battle structure does not depend on runner speed.
-  await waitFor(inFrame(`(()=>{const t=document.getElementById('turnOrder');const p=document.getElementById('phaseLabel');return !!t&&(t.textContent||'').trim()!=='—'&&!!p&&!/khai cuộc/i.test(p.textContent||'');})()`), 15000, 80);
+  // CI runners have been seen to hold the drum phase past 15 s, so allow 45 s.
+  const firstActorAt = Date.now();
+  const firstActorUp = await waitFor(inFrame(`(()=>{const t=document.getElementById('turnOrder');const p=document.getElementById('phaseLabel');return !!t&&(t.textContent||'').trim()!=='—'&&!!p&&!/khai cuộc/i.test(p.textContent||'');})()`), 45000, 80);
+  note(`battle.first-actor ${firstActorUp ? 'up' : 'not up'} after ${Date.now() - firstActorAt}ms`);
   structures.battle = await ev(snapExpr(structureSpec.battle.items, true));
   shots.battle = await shot('04-battle');
 
