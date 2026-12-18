@@ -26,7 +26,7 @@
       left: { key: 'pull-l', kicker: 'Thiên Thư · Lời Tựa', title: 'Mười Linh Hồn', plate: { img: 'hall', crop: [0.1, 0.04, 0.8, 0.4] }, pageNo: 'iii' },
       right: {
         key: 'pull-r', pageNo: 'iv',
-        lines: ['Lư hương đã thắp. Lượt gọi này không tốn ngọc.', 'Mười lần gọi, chắc chắn có một tướng S trở lên.'],
+        lines: ['Lư hương đã thắp. Lượt gọi này không tốn ngọc.', 'Mười lần gọi, chắc chắn có ba bạn đồng hành mới.'],
         task: 'Chạm x10 Miễn phí để gọi.'
       },
       cta: 'Thắp hương',
