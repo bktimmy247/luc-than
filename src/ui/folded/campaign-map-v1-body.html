@@ -13,8 +13,12 @@
   let open = false;
 
   function unlocked() {
-    const u = (typeof P === 'object' && P && P.unlockedChapters) || 1;
-    return Math.max(1, Math.min(6, Number(u) || 1));
+    const value = typeof P === 'object' && P ? P.unlockedChapters : null;
+    if (Array.isArray(value)) {
+      return value.reduce((highest, index) => Number.isInteger(index) && index >= 0 && index < NODES.length
+        ? Math.max(highest, index + 1) : highest, 1);
+    }
+    return Math.max(1, Math.min(NODES.length, Number(value) || 1));
   }
   function chapters() {
     return (typeof DATA === 'object' && Array.isArray(DATA.chapters)) ? DATA.chapters : [];
