@@ -111,7 +111,11 @@
   // thử giọng nữ miền Nam. Trang thiếu file thì im lặng.
   const VOICES = {
     nam: {
-      city: 'assets/audio/thien-thu/nam/1-city.mp3',
+      // Câu chào mừng nằm ở trang đầu (summon); trang Thành Chính đọc câu không có lời chào.
+      // File Thành Chính đổi tên vì /assets được cache 1 năm: giữ tên cũ thì máy đã chơi vẫn nghe bản có lời chào.
+      summon: 'assets/audio/thien-thu/nam/0-summon.mp3',
+      pull: 'assets/audio/thien-thu/nam/0-pull.mp3',
+      city: 'assets/audio/thien-thu/nam/1-city-khong-chao.mp3',
       map: 'assets/audio/thien-thu/nam/2-map.mp3',
       challenge: 'assets/audio/thien-thu/nam/3-challenge.mp3',
       speed: 'assets/audio/thien-thu/nam/4-speed.mp3',
