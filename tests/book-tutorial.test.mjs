@@ -240,7 +240,7 @@ test('narration plays the open page, fades on exit, waits for a tap when audio i
   assert.equal(api.voiceUrl(0), 'assets/audio/thien-thu/nam/0-summon.mp3', 'greeting page');
   assert.equal(api.voiceUrl(1), 'assets/audio/thien-thu/nam/0-pull.mp3');
   api.playVoice(2, 650); await flush();
-  assert.deepEqual(log.find(x => x[0] === 'start'), ['start', 'assets/audio/thien-thu/nam/1-city.mp3']);
+  assert.deepEqual(log.find(x => x[0] === 'start'), ['start', 'assets/audio/thien-thu/nam/1-city-khong-chao.mp3']);
   assert.deepEqual(log.find(x => x[0] === 'ramp'), ['ramp', 0.8, 10.06]);
   log.length = 0; api.stopVoice(200);
   assert.deepEqual(log.find(x => x[0] === 'ramp'), ['ramp', 0.0001, 10.2]);
