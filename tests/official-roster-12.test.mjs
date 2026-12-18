@@ -47,7 +47,7 @@ test('every official hero has Basic runtime, Skill 1 and Ultimate contracts', ()
 });
 
 test('six-slot starter team and twelve-hero reserve pool remain 6v6-safe', () => {
-  assert.match(index, /squad:\[\{id:"ong_hang_pho"[\s\S]{0,500}\{id:"cung_thu_tre",row:"back"\}\]/);
+  assert.match(index, /squad:\[\{id:"ong_hang_pho",row:"front"\},\{id:"dinh_loi",row:"front"\},\{id:"thay_mo",row:"back"\}\]/);
   assert.match(index, /if\s*\(prepared\.length\s*>=\s*6\) break;/);
   assert.match(index, /heroPool: Object\.entries\(DATA\.heroes\)\.filter\(\(\[id\]\)=>P\.heroes\?\.\[id\]\?\.owned\)/);
   assert.match(index, /objective: battlefieldObjectiveForBattle\(battleId,heroes\)/);
