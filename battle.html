@@ -6106,7 +6106,7 @@ function beAnPageClip(src){
  return null;
 }
 function beAnSprite(ctx,key,frame,x,y,scale=1,mirror=false,stretchY=1){
- const c=BE_AN_META.clips[key];if(!c)return false;
+ const c=BE_AN_META.clips[key];if(!c||!Number.isFinite(frame))return false;
  frame=Math.max(0,Math.min(c.frames-1,Math.floor(frame)));
  const page=c.pages[Math.floor(frame/c.pageFrames)],local=frame%c.pageFrames;
  const next=c.pages[(Math.floor(frame/c.pageFrames)+1)%c.pages.length];beAnImage('assets/characters/be-an/'+next.file);
@@ -6187,7 +6187,7 @@ function drawBeAnVfx(ctx,time){
  }
  for(const [id,ice] of beAnIces){
   const t=ice.target;if(ice.battleId!==state.battleId||!t||t.hp<=0||!t.statuses?.some(s=>s.type==='timeFreeze'&&(s.sourceId==null||s.sourceId===ice.actor.id))){beAnIces.delete(id);continue;}
-  if(ice.seen!==time)beAnIce(ctx,t,BE_AN_ICE_HOLD[Math.floor((time-ice.at)*ice.speed/90)%6],.48);
+  if(ice.seen!==time)beAnIce(ctx,t,BE_AN_ICE_HOLD[Math.floor(Math.max(0,time-ice.at)*ice.speed/90)%6],.48);
  }
 }
 // vfx-ultimate drawings: 0-87 the seal tumbling down (growing), 88-95 belly hits the water, 96-105 belly slide in

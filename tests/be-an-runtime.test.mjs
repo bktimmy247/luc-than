@@ -70,6 +70,8 @@ test('ultimate wave 3: giant seal slams the team centre on the final hit; footpr
  assert.equal(calls.filter(c=>c.key==='ice').length,6);assert.ok(calls.filter(c=>c.key==='ice').every(c=>c.stretchY>1));
  // after the ultimate the ice stays for as long as the freeze holds, then goes
  calls.length=0;h.c.drawBeAnVfx(ctx0,1e7);assert.equal(calls.filter(c=>c.key==='ice').length,6,'ice lingers while frozen');
+ // a hit-stop holds the render clock behind the moment the ice was made: still drawn, never throws
+ calls.length=0;h.c.drawBeAnVfx(ctx0,-50);assert.equal(calls.filter(c=>c.key==='ice').length,6);
  for(const id of six)h.e.unit(id).statuses=h.e.unit(id).statuses.filter(s=>s.type!=='timeFreeze');
  calls.length=0;h.c.drawBeAnVfx(ctx0,1e7+16);assert.equal(calls.filter(c=>c.key==='ice').length,0,'ice melts when the freeze ends');
 });
