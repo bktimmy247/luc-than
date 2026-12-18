@@ -219,11 +219,21 @@
   const images = {};
   let renderer = null, director = null;
 
-  function loadImages() {
-    return Promise.all(Object.entries(IMAGES).map(([k, src]) => new Promise(res => {
+  const imgLoads = {};
+  function loadImage(k) {
+    if (!imgLoads[k]) imgLoads[k] = new Promise(res => {
       const im = new Image(); im.decoding = 'async';
-      im.onload = () => { images[k] = im; res(); }; im.onerror = () => res(); im.src = src;
-    })));
+      im.onload = () => { images[k] = im; res(); }; im.onerror = () => res(); im.src = IMAGES[k];
+    });
+    return imgLoads[k];
+  }
+  function loadImages() { return Promise.all(Object.keys(IMAGES).map(loadImage)); }
+  // Ảnh bìa nặng hơn các ảnh khác: tải sớm từ lúc trang mở, trước khi game tải nền các tướng,
+  // để sách không phải chờ bìa (sách mở đúng nhịp như khi bìa còn vẽ bằng code).
+  function preloadCover() {
+    const b = lsGet();
+    if ((b && b.done) || (automated && !FORCE)) return;
+    ['cover', 'coverClasp'].forEach(k => { if (IMAGES[k]) loadImage(k); });
   }
   function loadFonts() {
     try {
@@ -454,6 +464,7 @@
     });
   }
   function boot() {
+    preloadCover();
     let tries = 0;
     const tick = () => {
       tries++;
