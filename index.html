@@ -6619,7 +6619,7 @@ async function netUploadSave(quiet){ if(!netOnline()) return false;
 async function netPullSave(){ if(!netOnline()) return false;
   try{ const j=await api('/api/save');
     if(!j.save){ toast('Đám mây chưa có bản lưu nào.'); return false; }
-    P=migrateSave(j.save); persist(); refreshResbar(); navTo('hub'); toast('☁ Đã tải bản lưu từ mây.'); return true;
+    P=migrateSave(j.save); persist(); if(typeof window.__hvSyncGiftClaims==='function') window.__hvSyncGiftClaims(); refreshResbar(); navTo('hub'); toast('☁ Đã tải bản lưu từ mây.'); return true;
   }catch(e){ toast('Tải mây lỗi: '+e.message); return false; } }
 function squadSnapshot(){ return normalizeSquad(P.squad,P,true).map(s=>({id:s.id,row:s.row,stats:heroStats(s.id)})); }
 function teamPower(){ return normalizeSquad(P.squad,P,true).reduce((a,s)=>{ const st=heroStats(s.id);
@@ -6664,6 +6664,7 @@ async function netLeaderboard(by){ const box=document.getElementById('lbBox'); i
   try{ const j=await api('/api/leaderboard?by='+by);
     box.innerHTML=(j.top||[]).map((u,i)=>`<div class="quest"><div class="qt">${i<3?['🥇','🥈','🥉'][i]:'#'+(i+1)} ${esc(u.user)}</div>
       <div class="qp">${by==='arena'?('Hạng '+u.rank):by==='tower'?('Tầng '+u.towerBest):('LC '+hvShownPower(u.power))}</div></div>`).join('')||'Chưa có ai.';
+    if(j.verified===false) box.innerHTML+='<div class="lb-unverified" style="font-size:11px;opacity:.7;margin-top:6px">Số liệu do người chơi gửi, chưa được máy chủ kiểm.</div>';
   }catch(e){ box.innerHTML='Lỗi: '+esc(e.message); } }
 async function netAuth(kind){
   if(__HV_QA_STARUP__){toast('QA chỉ dùng hồ sơ khách cục bộ.');return;}
@@ -7404,6 +7405,17 @@ function integratedConfig(sessionId, battleId) {
 
   function finishIntegratedBattle(payload) {
     if (!activeBattle || payload.sessionId !== activeBattle.sessionId) return false;
+    if (payload.qa && (payload.qa.god || payload.qa.ulti)) {
+      // Tran thu QA (qaGod/qaUlti): khong settle, khong onEnd, khong persist. Chi chan o may khach.
+      activeBattle = null;
+      S.onBattleEnd = null;
+      S.phase = "over";
+      ST.mode = null;
+      closeOverlay();
+      if (typeof navTo === "function") navTo("campaign");
+      if (typeof toast === "function") toast("Trận thử QA (qaGod/qaUlti): không tính thưởng và tiến trình.");
+      return true;
+    }
     syncResultIntoMongGioi(payload);
     // The live combat engine runs in battle.html. Mirror its round/judgement
     // back into the parent so challenge stars and the next encounter use the

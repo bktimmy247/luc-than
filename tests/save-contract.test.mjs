@@ -72,3 +72,48 @@ test('recovery marker is non-enumerable and survives migration', () => {
   const migrated = migrateSaveObject(recovery);
   assert.equal(isSaveRecovery(migrated), true);
 });
+
+// ---- Ke hoach #543 viec 1.3: PUT /api/save va POST /api/profile chan so lieu vo ly ----
+import { createMemoryStore } from '../src/server/store.mjs';
+import { createApp } from '../src/server/app.mjs';
+
+async function sanityApp(mode) {
+  const store = createMemoryStore(), logs = [];
+  const handle = createApp({ store, secret: 'save-sanity-secret', now: () => 1_700_000_000_000, saveSanityMode: mode, sanityLog: (...a) => logs.push(a.join(' ')) });
+  const reg = await handle('POST', '/api/register', { body: { user: 'kiemtra', pass: 'matkhau1' }, headers: {}, query: {} });
+  const headers = { authorization: 'Bearer ' + reg.json.token };
+  const call = (m, p, body) => handle(m, p, { body, headers, query: {} });
+  return { store, logs, call };
+}
+const insane = { v: 1, gold: 10, gems: -5, heroes: {} };
+
+test('1.3 enforce mode: insane save -> 422 SAVE_INSANE and nothing is written', async () => {
+  const { call, logs } = await sanityApp('enforce');
+  const r = await call('PUT', '/api/save', { expectedVersion: 0, save: insane });
+  assert.equal(r.status, 422); assert.equal(r.json.code, 'SAVE_INSANE');
+  assert.deepEqual(r.json.problems, [{ path: 'gems', reason: 'negative' }]);
+  const got = await call('GET', '/api/save');
+  assert.equal(got.json.save, null); assert.equal(got.json.version, 0);
+  assert.equal(logs.length, 1);
+  const okSave = await call('PUT', '/api/save', { expectedVersion: 0, save: { v: 1, gold: 42, gems: 3, heroes: {} } });
+  assert.equal(okSave.status, 200);
+});
+
+test('1.3 log mode (default): insane save is logged but saved normally', async () => {
+  for (const mode of ['log', undefined]) {
+    const { call, logs } = await sanityApp(mode);
+    const r = await call('PUT', '/api/save', { expectedVersion: 0, save: insane });
+    assert.equal(r.status, 200); assert.equal(r.json.version, 1);
+    assert.equal((await call('GET', '/api/save')).json.save.gems, -5);
+    assert.equal(logs.length, 1); assert.match(logs[0], /save-sanity.*"mode":"log".*gems/);
+  }
+});
+
+test('1.3 POST /api/profile with negative numbers or unknown hero -> 422', async () => {
+  const { call } = await sanityApp();
+  assert.equal((await call('POST', '/api/profile', { power: 900, towerBest: 3, chapter: 2, squad: [{ id: 'lac_yen', row: 'front' }] })).status, 200);
+  assert.equal((await call('POST', '/api/profile', { power: -900 })).status, 422);
+  assert.equal((await call('POST', '/api/profile', { power: 1.5 })).status, 422);
+  const r = await call('POST', '/api/profile', { power: 10, squad: [{ id: 'tuong_bia', row: 'front' }] });
+  assert.equal(r.status, 422); assert.equal(r.json.code, 'PROFILE_INSANE');
+});

@@ -92,6 +92,31 @@
     const src = art(id, 'avatar') || art(id, 'card');
     if (src) el.style.backgroundImage = 'url("' + src + '")';
   }
+  function loggedIn() {
+    try { return typeof netOnline === 'function' && netOnline() && typeof NET === 'object' && !!NET.server && !!NET.token; } catch { return false; }
+  }
+  function markClaimed(key) {
+    if (typeof P !== 'object' || !P || !key) return;
+    if (!Array.isArray(P.codes)) P.codes = [];
+    if (P.codes.indexOf(key) < 0) P.codes.push(key);
+    try { if (typeof persist === 'function') persist(); } catch {}
+  }
+  // Sau khi dang nhap va tai ban luu: hop nhat danh sach ma da nhan tu may chu vao P.codes.
+  async function syncGiftClaims() {
+    if (!loggedIn()) return false;
+    try {
+      const r = await fetch(String(NET.server).replace(/\/+$/, '') + '/api/gift/claims', { headers: { authorization: 'Bearer ' + NET.token } });
+      if (!r.ok) return false;
+      const j = await r.json().catch(() => ({}));
+      if (!Array.isArray(j.codes) || typeof P !== 'object' || !P) return false;
+      if (!Array.isArray(P.codes)) P.codes = [];
+      let changed = false;
+      for (const c of j.codes) if (typeof c === 'string' && P.codes.indexOf(c) < 0) { P.codes.push(c); changed = true; }
+      if (changed && typeof persist === 'function') persist();
+      return true;
+    } catch { return false; }
+  }
+  window.__hvSyncGiftClaims = syncGiftClaims;
   function origin() {
     try { return location.origin; } catch { return ''; }
   }
@@ -189,6 +214,27 @@
     if (!key) return { ok: false, msg: 'Chưa nhập mã.' };
     if (typeof P === 'object' && P && Array.isArray(P.codes) && P.codes.indexOf(key) >= 0) {
       return { ok: false, msg: 'Mã này đã nhận rồi.' };
+    }
+    // Ke hoach #543 viec 1.1: da dang nhap -> may chu ghi nhan truoc; loi mang thi KHONG roi ve ma cuc bo.
+    if (loggedIn()) {
+      let r, j = {};
+      try {
+        r = await fetch(String(NET.server).replace(/\/+$/, '') + '/api/gift', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + NET.token },
+          body: JSON.stringify({ code: str })
+        });
+        j = await r.json().catch(() => ({}));
+      } catch (e) {
+        return { ok: false, msg: 'Không đổi mã được. Thử lại.' };
+      }
+      if (r.status === 409 || j.code === 'GIFT_ALREADY_CLAIMED') {
+        markClaimed(key);
+        return { ok: false, msg: 'Mã này đã nhận rồi.' };
+      }
+      if (r.status === 400) return { ok: false, msg: j.error || j.msg || 'Mã không tồn tại hoặc đã hết hạn.' };
+      if (!r.ok || !j.ok) return { ok: false, msg: 'Không đổi mã được. Thử lại.' };
+      return applyGift({ ok: true, key: j.key || key, label: j.label, gold: j.gold, gems: j.gems, stam: j.stam, tinh: j.tinh, hoat: j.hoat, so: j.so, essence: j.essence, shards: j.shards, items: j.items, pets: j.pets });
     }
     if (typeof redeemCode === 'function') {
       const r = redeemCode(str);
