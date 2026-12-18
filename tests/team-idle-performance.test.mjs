@@ -19,7 +19,7 @@ test('team idle polling starts only while open, refreshes on re-render, and stop
   let id = 0, layouts = 0;
   const field = { getBoundingClientRect: () => { layouts++; return { width: 0 }; } };
   const root = { hidden: true, querySelector: () => field };
-  const window = {};
+  const window = { HV_BOOT: {} };
   runInNewContext(idle, {
     window,
     document: { getElementById: () => root },
@@ -30,7 +30,10 @@ test('team idle polling starts only while open, refreshes on re-render, and stop
   });
   const values = () => [...timers.values()];
   assert.deepEqual(values().map(x => x.ms), [300]);
-  values()[0].fn(); // Existing warmup runs once, then retires its own timer.
+  values()[0].fn();
+  assert.deepEqual(values().map(x => x.ms), [300], 'do not warm the formation while the boot shell is loading');
+  window.HV_BOOT_DONE = true;
+  values()[0].fn(); // Warmup runs once after boot, then retires its timer.
   assert.deepEqual(values(), []);
   const api = window.HV_TEAM_IDLE;
   assert.equal(layouts, 0);

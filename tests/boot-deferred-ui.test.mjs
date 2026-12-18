@@ -6,8 +6,8 @@ const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8'
 const boot = read('src/ui/boot-loader.js');
 const art = ['assets/ui/expedition/monglo-full.webp', 'assets/ui/expedition/floor-plaque.webp'];
 
-function bootHarness({ saveData = false, cached, idleSupported = true, failingAsset } = {}) {
-  const requested = [], timers = [], idle = [];
+function bootHarness({ saveData = false, cached, idleSupported = true, failingAsset, controlledPaint = false, lineup = false } = {}) {
+  const requested = [], timers = [], idle = [], frames = [], manifests = [];
   const el = { isConnected: true, classList: { add() {} }, querySelector: () => ({ style: {} }),
     remove() { this.isConnected = false; } };
   const ST = { screen: 'hub' };
@@ -17,19 +17,24 @@ function bootHarness({ saveData = false, cached, idleSupported = true, failingAs
     navigator: { connection: { saveData } },
     performance: { getEntriesByName: url => url.endsWith(cached || '{not-cached}') ? [{ responseStatus: 200 }] : [] }
   };
+  if (controlledPaint) window.requestAnimationFrame = fn => frames.push(fn);
   if (idleSupported) window.requestIdleCallback = fn => idle.push(fn);
   function clearTimeout(timer) {
     const i = timers.indexOf(timer); if (i !== -1) timers.splice(i, 1);
   }
   runInNewContext(boot, {
     window, URL, ST, document,
-    P: { heroes: { test_hero: { owned: true } } }, DATA: { heroes: { test_hero: {} } },
+    P: {
+      heroes: lineup ? { test_hero: { owned: true }, first_pick: { owned: true }, locked: { owned: false } } : { test_hero: { owned: true } },
+      squad: lineup ? [{ id: 'first_pick' }] : []
+    },
+    DATA: { heroes: { test_hero: {}, first_pick: {}, locked: {} } },
     setInterval() { return 0; }, clearInterval() {},
     setTimeout(fn, ms) { const timer = { fn, ms }; timers.push(timer); return timer; },
     clearTimeout,
-    fetch: async () => ({ ok: true, json: async () => ({ clips: {
+    fetch: async src => { manifests.push(src); return { ok: true, json: async () => ({ clips: {
       idle: { file: 'idle.webp' }, attack: { pages: [{ file: 'attack-0.webp' }, { file: 'attack-1.webp' }] }
-    } }) }),
+    } }) }; },
     Image: class {
       decode() { return Promise.resolve(); }
       set src(src) {
@@ -44,7 +49,7 @@ function bootHarness({ saveData = false, cached, idleSupported = true, failingAs
     assert.notEqual(idx, -1, 'timer ' + ms + ' exists');
     timers.splice(idx, 1)[0].fn();
   }
-  return { window, ST, document, requested, timers, idle, el, fire };
+  return { window, ST, document, requested, timers, idle, frames, manifests, el, fire };
 }
 const settle = () => new Promise(resolve => setImmediate(resolve));
 test('shipped team fragment embeds the same boot code', () => {
@@ -54,6 +59,7 @@ test('owned hero pages and Team block boot; side-route art waits until removal a
   const a = bootHarness();
   await settle();
   assert.deepEqual(a.requested.map(([url]) => url), [
+    'assets/ui/loading/boot-bg.webp', 'assets/ui/loading/bar-frame.webp',
     'assets/ui/an-ba-dao/logo-v1.webp', 'assets/ui/team/team-concept-tray.webp',
     'assets/ui/team/slot-frame.webp', 'assets/ui/expedition/back-medal.webp',
     'assets/characters/test-hero/idle.webp', 'assets/characters/test-hero/attack-0.webp',
@@ -61,12 +67,12 @@ test('owned hero pages and Team block boot; side-route art waits until removal a
   ]);
   assert.ok(!a.timers.some(timer => timer.ms === 20000), 'settled images cancel their watchdogs');
   a.fire(350); assert.equal(a.window.HV_BOOT_DONE, true); assert.equal(a.el.isConnected, true);
-  assert.equal(a.requested.length, 7);
-  a.fire(600); assert.equal(a.el.isConnected, false); assert.equal(a.requested.length, 7);
-  a.fire(1200); assert.equal(a.requested.length, 7);
+  assert.equal(a.requested.length, 9);
+  a.fire(600); assert.equal(a.el.isConnected, false); assert.equal(a.requested.length, 9);
+  a.fire(1200); assert.equal(a.requested.length, 9);
   assert.equal(a.idle.length, 1);
   a.idle[0]();
-  assert.deepEqual(a.requested.slice(7), art.map(src => [src, 'low', false]));
+  assert.deepEqual(a.requested.slice(9), art.map(src => [src, 'low', false]));
 });
 test('save-data and navigation suppress warm; fallback skips route-loaded art', async () => {
   const saving = bootHarness({ saveData: true });
@@ -77,13 +83,13 @@ test('save-data and navigation suppress warm; fallback skips route-loaded art', 
   saving.fire(350); saving.fire(600);
   assert.equal(saving.timers.some(timer => timer.ms === 1200), false);
   cached.fire(350); cached.fire(600); cached.fire(1200);
-  assert.deepEqual(cached.requested.slice(7), [[art[1], 'low', false]]);
+  assert.deepEqual(cached.requested.slice(9), [[art[1], 'low', false]]);
   navigating.fire(350); navigating.fire(600); navigating.fire(1200);
   navigating.ST.screen = 'battle'; navigating.idle[0]();
-  assert.equal(navigating.requested.length, 7);
+  assert.equal(navigating.requested.length, 9);
   hidden.fire(350); hidden.fire(600); hidden.fire(1200);
   hidden.document.hidden = true; hidden.idle[0]();
-  assert.equal(hidden.requested.length, 7);
+  assert.equal(hidden.requested.length, 9);
 });
 test('a stalled hero page retains its deadline and does not trap the login screen', async () => {
   const a = bootHarness({ failingAsset:'attack-0.webp' });
@@ -95,4 +101,36 @@ test('a stalled hero page retains its deadline and does not trap the login scree
   a.fire(350); a.fire(600);
   assert.equal(a.window.HV_BOOT_DONE, true);
   assert.equal(a.el.isConnected, false);
+});
+
+test('loading art gets priority and the 0% shell takes a paint before manifests, even if artwork stalls', async () => {
+  const a = bootHarness({ controlledPaint:true, failingAsset:'boot-bg.webp' });
+  assert.deepEqual(a.requested.map(([url, priority]) => [url, priority]), [
+    ['assets/ui/loading/boot-bg.webp','high'], ['assets/ui/loading/bar-frame.webp','high']
+  ]);
+  assert.match(a.el.innerHTML, />0%<\/div>/);
+  assert.deepEqual(a.manifests, []);
+  a.frames.shift()();
+  await settle();
+  assert.deepEqual(a.manifests, []);
+  a.frames.shift()();
+  await settle();
+  assert.deepEqual(a.manifests, [], 'the art has a small head start');
+  a.fire(800);
+  await settle();
+  assert.equal(a.manifests.length,1,'a stalled backdrop cannot strand the game');
+  assert.equal(a.requested.length,9);
+});
+
+test('the saved lineup gets the first hero requests without dropping the rest of the roster', async () => {
+  const a = bootHarness({ lineup:true });
+  await settle();
+  assert.deepEqual(a.manifests, [
+    'assets/characters/first-pick/runtime-meta.json',
+    'assets/characters/test-hero/runtime-meta.json'
+  ]);
+  const heroImages = a.requested.map(([url])=>url).filter(url=>url.includes('/characters/'));
+  assert.equal(heroImages.length,6);
+  assert.ok(heroImages.slice(0,3).every(url=>url.includes('/first-pick/')));
+  assert.ok(heroImages.slice(3).every(url=>url.includes('/test-hero/')));
 });

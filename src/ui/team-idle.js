@@ -224,6 +224,8 @@
   // Owner 08/11: nap san idle cua MOI tuong dang so huu ngay sau dang nhap -> len dai/vao tran khong phai cho tai
   let warmed = false;
   function warmAll() {
+    // An idle formation must not compete with the login/loading shell.
+    if (window.HV_BOOT && !window.HV_BOOT_DONE) return;
     if (warmed || typeof P !== 'object' || !P || !P.heroes || typeof DATA !== 'object') return;
     warmed = true;
     const ids = Object.keys(P.heroes).filter(id => P.heroes[id].owned && DATA.heroes[id]);
