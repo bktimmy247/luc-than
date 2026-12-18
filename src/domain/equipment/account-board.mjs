@@ -46,6 +46,17 @@ function inventoryItem(player, uid) {
   return matches.length === 1 ? matches[0] : null;
 }
 
+// Món đang mặc cho tướng (Đội hình) không được gắn thêm lên Bảng trang bị, để chỉ số không cộng hai lần.
+function heroWornUids(player) {
+  const used = new Set();
+  for (const links of Object.values(player?.equip || {})) {
+    for (const uid of Object.values(links || {})) {
+      if (Number.isSafeInteger(uid) && uid > 0) used.add(uid);
+    }
+  }
+  return used;
+}
+
 function wornUids(gear, exceptSlot = null) {
   const used = new Set();
   const board = normalizeAccountGear(gear);
@@ -60,8 +71,9 @@ export function candidatesForGearSlot(player, slotId, { rarOrder = {} } = {}) {
   const slot = findAccountGearSlot(slotId);
   if (!slot) return [];
   const used = wornUids(player?.gear);
+  const onHero = heroWornUids(player);
   return (player?.inventory || [])
-    .filter(item => item && item.slot === slot.kind && Number.isSafeInteger(item.uid) && !used.has(item.uid))
+    .filter(item => item && item.slot === slot.kind && Number.isSafeInteger(item.uid) && !used.has(item.uid) && !onHero.has(item.uid))
     .slice()
     .sort((a, b) => rankGearItem(b, rarOrder) - rankGearItem(a, rarOrder) || a.uid - b.uid);
 }
@@ -79,6 +91,7 @@ export function prepareAccountGearChange(player, { slotId, uid, action = 'equip'
   const item = inventoryItem(player, uid);
   if (!item) return failure('INVALID_EQUIPMENT', 'Không tìm thấy trang bị hợp lệ trong kho.');
   if (item.slot !== slot.kind) return failure('WRONG_SLOT_KIND', 'Món này không đúng loại ô.');
+  if (heroWornUids(player).has(uid)) return failure('EQUIPMENT_ON_HERO', 'Món này đang mặc cho tướng. Tháo ở Đội hình trước.');
   if (gear[slotId] === uid) return { ok: true, gear, unchanged: true, slotId, uid, action };
   for (const id of SLOT_IDS) if (gear[id] === uid) gear[id] = null;
   gear[slotId] = uid;
@@ -89,10 +102,11 @@ export function prepareQuickEquip(player, { rarOrder = {} } = {}) {
   const gear = normalizeAccountGear(player?.gear);
   let changed = 0;
   const kinds = ['weapon', 'armor', 'charm', 'boots'];
+  const onHero = heroWornUids(player);
   for (const kind of kinds) {
     const slots = ACCOUNT_GEAR_SLOTS.filter(slot => slot.kind === kind).sort((a, b) => a.priority - b.priority);
     const bag = (player?.inventory || [])
-      .filter(item => item && item.slot === kind)
+      .filter(item => item && item.slot === kind && !onHero.has(item.uid))
       .slice()
       .sort((a, b) => rankGearItem(b, rarOrder) - rankGearItem(a, rarOrder) || a.uid - b.uid);
     const assigned = new Set();
@@ -199,11 +213,7 @@ function isLockedItem(item) {
 
 function allWornUids(player) {
   const used = wornUids(player?.gear);
-  for (const links of Object.values(player?.equip || {})) {
-    for (const uid of Object.values(links || {})) {
-      if (Number.isSafeInteger(uid) && uid > 0) used.add(uid);
-    }
-  }
+  for (const uid of heroWornUids(player)) used.add(uid);
   return used;
 }
 

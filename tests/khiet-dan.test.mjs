@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 import {SPLUS_EXTRA_BY_ID, resolveSplusExtraId} from '../src/domain/hero/splus-extras.mjs';
+import {readFileSync} from 'node:fs';
 const H=(key,team=1,slot=0,extra={})=>({id:`${team}:${key}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e6,maxHp:1e6,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,statuses:[],...extra});
 const make=units=>{const e=createSplusCombat({units,rng:()=>.5});e.start();return e;};
 const hits=(e,src,tgt,action)=>e.events.filter(x=>x.type==='damage'&&x.sourceId===src&&x.targetId===tgt&&x.action===action&&!x.secondary);
@@ -48,11 +49,12 @@ test("Khiết Đan basic: an empty front slot still lets the slash reach the bac
   assert.equal(hits(e,'1:khiet_dan','2:c','basic').length,0);
 });
 
-test("Khiết Đan ultimate: 1 hit(s), every enemy",()=>{
+// Owner 18/12/2026 ("Khiết Đan sao băng còn rơi thì còn nảy damage"): 6 hits over the comet rain, total still 200%.
+test("Khiết Đan ultimate: 6 hit(s), every enemy",()=>{
   const e=make([H('khiet_dan',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:khiet_dan','ultimate','2:a');
-  assert.equal(hits(e,'1:khiet_dan','2:a','ultimate').length,1);
-  assert.equal(hits(e,'1:khiet_dan','2:b','ultimate').length,1);
+  assert.equal(hits(e,'1:khiet_dan','2:a','ultimate').length,6);
+  assert.equal(hits(e,'1:khiet_dan','2:b','ultimate').length,6);
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----
@@ -94,4 +96,19 @@ test("Khiết Đan effect: passive always-on stats",()=>{
   e.unit('1:khiet_dan').splus.memory.fx={"bangHon":2};
   const m=e.modifiers('1:khiet_dan');
   assert.ok(Math.abs(m.attack-(0.08))<1e-9,'attack = 0.08');
+});
+
+test("Khiết Đan ultimate: the 6 comet hits add up to the same 200% as the old single hit",()=>{
+  const e=make([H('khiet_dan',1,0),H('a',2,0),H('b',2,1)]);
+  e.act('1:khiet_dan','ultimate','2:a');
+  const sum=hits(e,'1:khiet_dan','2:a','ultimate').reduce((s,x)=>s+x.amount,0);
+  const o=make([H('khiet_dan',1,0),H('a',2,0),H('b',2,1)]);
+  o.damage('1:khiet_dan','2:a',{multiplier:2,action:'ultimate',type:'elemental'});
+  const one=o.events.filter(x=>x.type==='damage'&&x.targetId==='2:a').reduce((s,x)=>s+x.amount,0);
+  assert.ok(one>0&&Math.abs(sum-one)<=6,`six hits ${sum} vs one hit ${one}`);
+});
+
+test("Khiết Đan ultimate: the game page runs the same 6-hit kit",()=>{
+  const folded=readFileSync(new URL('../src/ui/folded/splus-runtime-v1-head.html',import.meta.url),'utf8');
+  assert.ok(folded.includes('khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:6,area:true}}'));
 });

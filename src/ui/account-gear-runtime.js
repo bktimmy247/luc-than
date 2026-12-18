@@ -454,7 +454,9 @@
     });
   }
   function bonus() {
-    return accountGearBonus(board(), P.inventory || [], {
+    // Bản lưu cũ có thể còn món vừa gắn bảng vừa mặc cho tướng: chỉ tính một lần, ở tướng.
+    const onHero = new Set(Object.values(P.equip || {}).flatMap(links => Object.values(links || {})));
+    return accountGearBonus(board(), (P.inventory || []).filter(item => !onHero.has(item.uid)), {
       statMap: DATA?.items?.statMap || { weapon: 'atk', armor: 'hp', charm: 'def', boots: 'spd' },
       itemStat: typeof itemStat === 'function' ? itemStat : (() => 0)
     });

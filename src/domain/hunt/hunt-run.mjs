@@ -22,7 +22,7 @@ export const HUNT_BOSSES = Object.freeze([
     id: 'ca_voi_nuot_trang',
     name: 'Bạch Hổ Rừng Trúc',
     col: '#5a7fd6',
-    drop: 'hon_cay_bang',
+    drop: 'bach_ho_sat_than',
     desc: 'Hổ trắng vằn vàng canh miếu đá giữa rừng trúc. Hắc Liên Giáo trói nó bằng bùa, nó đánh cả kẻ đến cứu.',
     mech: Object.freeze({ name: 'Hổ Gầm Trúc Lâm', fx: Object.freeze({ kind: 'shield', target: 'aoe_ally', power: 1.0 }) })
   }),
@@ -30,7 +30,7 @@ export const HUNT_BOSSES = Object.freeze([
     id: 'nhen_det_ac_mong',
     name: 'Hắc Xà Đầm Lầy',
     col: '#8a5fae',
-    drop: 'ong_ke_that_nghiep',
+    drop: 'dang_phat_yeu_co',
     desc: 'Rắn đen trăm năm dưới đầm lầy, nọc độc làm người trúng sợ hãi run tay, không cầm nổi kiếm.',
     mech: Object.freeze({ name: 'Nọc Độc Hắc Xà', fx: Object.freeze({ kind: 'fear', target: 'aoe_enemy', power: 1.0 }) })
   }),
@@ -38,7 +38,7 @@ export const HUNT_BOSSES = Object.freeze([
     id: 'dong_ho_cat_vo',
     name: 'Thiết Giáp Ngưu',
     col: '#d6b45a',
-    drop: 'ky_lan_ca_phe',
+    drop: 'thiet_thi_ma_quan',
     desc: 'Trâu sắt luyện từ lò đan Hắc Liên. Càng đánh lâu, nó càng húc nhanh.',
     mech: Object.freeze({ name: 'Cuồng Ngưu Xung Trận', fx: Object.freeze({ kind: 'haste', target: 'aoe_ally', power: 1.0 }) })
   })
