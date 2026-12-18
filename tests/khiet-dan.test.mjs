@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 import {SPLUS_EXTRA_BY_ID, resolveSplusExtraId} from '../src/domain/hero/splus-extras.mjs';
+import {readFileSync} from 'node:fs';
 const H=(key,team=1,slot=0,extra={})=>({id:`${team}:${key}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e6,maxHp:1e6,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,statuses:[],...extra});
 const make=units=>{const e=createSplusCombat({units,rng:()=>.5});e.start();return e;};
 const hits=(e,src,tgt,action)=>e.events.filter(x=>x.type==='damage'&&x.sourceId===src&&x.targetId===tgt&&x.action===action&&!x.secondary);
@@ -105,4 +106,9 @@ test("Khiết Đan ultimate: the 6 comet hits add up to the same 200% as the old
   o.damage('1:khiet_dan','2:a',{multiplier:2,action:'ultimate',type:'elemental'});
   const one=o.events.filter(x=>x.type==='damage'&&x.targetId==='2:a').reduce((s,x)=>s+x.amount,0);
   assert.ok(one>0&&Math.abs(sum-one)<=6,`six hits ${sum} vs one hit ${one}`);
+});
+
+test("Khiết Đan ultimate: the game page runs the same 6-hit kit",()=>{
+  const folded=readFileSync(new URL('../src/ui/folded/splus-runtime-v1-head.html',import.meta.url),'utf8');
+  assert.ok(folded.includes('khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:6,area:true}}'));
 });
