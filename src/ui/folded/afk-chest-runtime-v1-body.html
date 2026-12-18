@@ -314,11 +314,16 @@ function swapCampaignPositions(squad, from, to) {
   return compactCampaignBoard(board);
 }
 
-function campaignCheckpoint(player, chapters, sequenceFor) {
-  const unlocked = new Set(player?.unlockedChapters || []);
-  const cleared = new Set(player?.clearedChapters || []);
-  const available = chapters.filter(chapter => unlocked.has(chapter.idx));
-  const chapter = available.find(candidate => !cleared.has(candidate.idx)) || available.at(-1);
+function campaignCheckpoint(player, chapters, sequenceFor, chapterIndex = null) {
+  const rawUnlocked = player?.unlockedChapters;
+  const unlocked = new Set(Array.isArray(rawUnlocked) ? rawUnlocked : []);
+  const legacyCount = Math.max(0, Math.min(chapters.length, Math.floor(Number(rawUnlocked) || 0)));
+  const cleared = new Set(Array.isArray(player?.clearedChapters) ? player.clearedChapters : []);
+  const available = chapters.filter(chapter => unlocked.has(chapter.idx) ||
+    (!Array.isArray(rawUnlocked) && chapter.idx >= 0 && chapter.idx < legacyCount));
+  const chapter = chapterIndex == null
+    ? available.find(candidate => !cleared.has(candidate.idx)) || available.at(-1)
+    : available.find(candidate => candidate.idx === chapterIndex);
   if (!chapter) return null;
   const sequence = sequenceFor(chapter.idx);
   if (!Array.isArray(sequence) || !sequence.length) return null;
@@ -912,7 +917,7 @@ const AFK_THAY_MO_IDLE_DURATIONS = [60, 70, 60, 60, 60, 70, 60, 60, 60, 70, 60, 
 const sceneState = { root: null, canvas: null, active: false, scope: null, resizeObserver: null,
   raf: 0, rafRelease: null, timer: 0, timerRelease: null, booted: false,
   lastFrame: 0, farmTime: 0, farmReady: true, width: 390, height: 300, draft: null, slot: 0, checkpoint: null, launching: false,
-  claiming: false, activationGeneration: 0 };
+  claiming: false, activationGeneration: 0, selectedChapter: null };
 const sceneResourceCache = typeof createCampaignResourcePackCache === 'function'
   ? createCampaignResourcePackCache({
       maxDecodedBytes: 96 * 1024 * 1024,
@@ -1068,7 +1073,14 @@ const runSpecs = {
   bach_dien: { src: 'assets/characters/bach-dien/campaign-lite/run-atlas.webp', frames: 45, cols: 6, cellW: 240, cellH: 220, ms: 1000 / 30, pivot: 120, foot: 220, body: 165 }
 };
 
-function currentCheckpoint() { if (!hvEnsurePlayerProgress()) return null; return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence); }
+function currentCheckpoint() { if (!hvEnsurePlayerProgress()) return null; return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence, sceneState.selectedChapter); }
+function selectSceneChapter(index) {
+  if (!sceneState.active || sceneState.launching || !Number.isInteger(index)) return false;
+  if (!campaignCheckpoint(P, DATA.chapters, chapterBattleSequence, index)) return false;
+  sceneState.selectedChapter = index;
+  renderScene();
+  return true;
+}
 function ownedSceneHeroIds() { return [...new Set([...OFFICIAL_ROSTER_12_IDS])].filter(id => !isRetiredHero(id) && DATA.heroes[id] && P.heroes[id]?.owned); }
 function savedSceneSquad() {
   const picks = normalizeSquad(P.squad, P, false).filter(pick => !isRetiredHero(pick.id)).map(pick => ({ ...pick }));
@@ -1845,6 +1857,7 @@ function renderScene() {
   updateSceneNumbers();
 }
 function onSceneRoute(name) {
+  sceneState.selectedChapter = null;
   sceneState.active = name === 'campaign';
   document.body.classList.toggle('hv-campaign-active', sceneState.active);
   if (!sceneState.active) {
@@ -2058,7 +2071,9 @@ function strikeChallengeSeal(button) {
   clearTimeout(button.__csStrikeTimer);
   button.__csStrikeTimer = setTimeout(() => button.classList.remove('is-struck'), 640);
 }
-window.HonVietCampaignScene = Object.freeze({ render: renderScene, onRoute: onSceneRoute, prepare: openPreparation });
+window.HonVietCampaignScene = Object.freeze({
+  render: renderScene, onRoute: onSceneRoute, prepare: openPreparation, selectChapter: selectSceneChapter
+});
 // Preserve the existing AFK debug contract for saves and QA tools.
 window.__HV_AFK_CHEST_RUNTIME_V1 = { module: { AFK_CHEST_SCHEMA, AFK_CAP_SECONDS, createAfkChestState, normalizeAfkChestState, accrueAfkChest, getAfkChestView, claimAfkChest }, render: renderScene, claim: grantSceneClaim, challenge: openPreparation };
 function bootCampaignScene() {

@@ -2,7 +2,7 @@
 const sceneState = { root: null, canvas: null, active: false, scope: null, resizeObserver: null,
   raf: 0, rafRelease: null, timer: 0, timerRelease: null, booted: false,
   lastFrame: 0, farmTime: 0, farmReady: true, width: 390, height: 300, draft: null, slot: 0, checkpoint: null, launching: false,
-  claiming: false, activationGeneration: 0 };
+  claiming: false, activationGeneration: 0, selectedChapter: null };
 const sceneResourceCache = typeof createCampaignResourcePackCache === 'function'
   ? createCampaignResourcePackCache({
       maxDecodedBytes: 96 * 1024 * 1024,
@@ -148,7 +148,14 @@ const runSpecs = {
   bach_dien: { src: 'assets/characters/bach-dien/campaign-lite/run-atlas.webp', frames: 45, cols: 6, cellW: 240, cellH: 220, ms: 1000 / 30, pivot: 120, foot: 220, body: 165 }
 };
 
-function currentCheckpoint() { return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence); }
+function currentCheckpoint() { return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence, sceneState.selectedChapter); }
+function selectSceneChapter(index) {
+  if (!sceneState.active || sceneState.launching || !Number.isInteger(index)) return false;
+  if (!campaignCheckpoint(P, DATA.chapters, chapterBattleSequence, index)) return false;
+  sceneState.selectedChapter = index;
+  renderScene();
+  return true;
+}
 function ownedSceneHeroIds() { return [...new Set([...OFFICIAL_ROSTER_12_IDS])].filter(id => !isRetiredHero(id) && DATA.heroes[id] && P.heroes[id]?.owned); }
 function savedSceneSquad() {
   const picks = normalizeSquad(P.squad, P, false).filter(pick => !isRetiredHero(pick.id)).map(pick => ({ ...pick }));
@@ -823,6 +830,7 @@ function renderScene() {
   updateSceneNumbers();
 }
 function onSceneRoute(name) {
+  sceneState.selectedChapter = null;
   sceneState.active = name === 'campaign';
   document.body.classList.toggle('hv-campaign-active', sceneState.active);
   if (!sceneState.active) {
@@ -1031,7 +1039,9 @@ function strikeChallengeSeal(button) {
   clearTimeout(button.__csStrikeTimer);
   button.__csStrikeTimer = setTimeout(() => button.classList.remove('is-struck'), 640);
 }
-window.HonVietCampaignScene = Object.freeze({ render: renderScene, onRoute: onSceneRoute, prepare: openPreparation });
+window.HonVietCampaignScene = Object.freeze({
+  render: renderScene, onRoute: onSceneRoute, prepare: openPreparation, selectChapter: selectSceneChapter
+});
 // Preserve the existing AFK debug contract for saves and QA tools.
 window.__HV_AFK_CHEST_RUNTIME_V1 = { module: { AFK_CHEST_SCHEMA, AFK_CAP_SECONDS, createAfkChestState, normalizeAfkChestState, accrueAfkChest, getAfkChestView, claimAfkChest }, render: renderScene, claim: grantSceneClaim, challenge: openPreparation };
 function bootCampaignScene() {
