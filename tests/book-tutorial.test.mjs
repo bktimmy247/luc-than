@@ -174,15 +174,17 @@ test('every page has a narrated line in the male voice the owner chose', () => {
   const { STEPS, VOICES, VOICE_DEFAULT } = g.HonVietBookSteps;
   assert.equal(VOICE_DEFAULT, 'nam');
   assert.deepEqual(Object.keys(VOICES), ['nam'], 'the female trial voice is not shipped');
-  // Hai trang Chiêu Mộ tân thủ chưa thu giọng (cần owner duyệt credit ElevenLabs); chúng đọc im lặng.
-  for (const s of STEPS) {
-    if (s.starterPull && !VOICES.nam[s.key]) continue;
-    const url = VOICES.nam[s.key];
-    assert.match(url, /^assets\/audio\/thien-thu\/nam\/\d-[a-z]+\.mp3$/, s.key);
+  // Mọi trang đều có giọng, cả 2 trang Chiêu Mộ tân thủ; trang Thành Chính có thêm bản sau lượt gọi.
+  const keys = STEPS.map(s => s.key).concat('cityAfterPull');
+  assert.equal(STEPS[0].key, 'summon', 'the greeting page comes first');
+  for (const k of keys) {
+    const url = VOICES.nam[k];
+    assert.match(url, /^assets\/audio\/thien-thu\/nam\/\d-[a-z-]+\.mp3$/, k);
     assert.ok(existsSync(url), url);
     const size = readFileSync(url).length;
     assert.ok(size > 20000 && size < 400000, url + ' ' + size);
   }
+  assert.notEqual(VOICES.nam.city, VOICES.nam.cityAfterPull);
   assert.ok(!existsSync('assets/audio/thien-thu/nu'));
 });
 
@@ -219,7 +221,8 @@ test('narration plays the open page, fades on exit, waits for a tap when audio i
   const env = {
     BS: g.HonVietBookSteps, STEPS: g.HonVietBookSteps.STEPS, q: new URLSearchParams(''),
     bar: { contains: t => t === 'cta' },
-    saveObj: () => env.P, P: { profile: { vol: { sfx: 0.8 } } },
+    saveObj: () => env.P, P: { profile: { vol: { sfx: 0.8 } } }, afterPull: false,
+    hasStarterPull: () => !!(env.P.flags && env.P.flags.starterTenPull === 'ready'),
     state: { phase: 'book', prog: { step: 2 } },
     window: { HonVietAudio: { context: () => ctx } },
     localStorage: { getItem: () => null, setItem() {} },
@@ -235,7 +238,18 @@ test('narration plays the open page, fades on exit, waits for a tap when audio i
   const flush = async () => { for (let i = 0; i < 5; i++) { await new Promise(r => setImmediate(r)); while (timers.length) timers.shift()(); } };
   const api = env.api;
   assert.equal(api.voiceLevel(), 0.8, 'follows the sound effects slider');
-  // the two starter pages have no voice yet; Trang Một (city) is step 2
+  // save cũ không có lượt gọi miễn phí: Thành Chính (step 2) vẫn đọc câu có lời chào
+  assert.equal(api.voiceUrl(2), 'assets/audio/thien-thu/nam/1-city.mp3');
+  // người chơi mới: lời chào ở trang đầu, Thành Chính đọc bản không có lời chào
+  env.P.flags = { starterTenPull: 'ready' };
+  assert.equal(api.voiceUrl(0), 'assets/audio/thien-thu/nam/0-summon.mp3');
+  assert.equal(api.voiceUrl(1), 'assets/audio/thien-thu/nam/0-pull.mp3');
+  assert.equal(api.voiceUrl(2), 'assets/audio/thien-thu/nam/1-city-sau-chieu-mo.mp3', 'preloaded from the pull page');
+  env.P.flags = { starterTenPull: 'used' };
+  assert.equal(api.voiceUrl(2), 'assets/audio/thien-thu/nam/1-city-sau-chieu-mo.mp3', 'after a reload');
+  delete env.P.flags; env.afterPull = true;
+  assert.equal(api.voiceUrl(2), 'assets/audio/thien-thu/nam/1-city-sau-chieu-mo.mp3', 'right after the pull');
+  env.afterPull = false;
   api.playVoice(2, 650); await flush();
   assert.deepEqual(log.find(x => x[0] === 'start'), ['start', 'assets/audio/thien-thu/nam/1-city.mp3']);
   assert.deepEqual(log.find(x => x[0] === 'ramp'), ['ramp', 0.8, 10.06]);

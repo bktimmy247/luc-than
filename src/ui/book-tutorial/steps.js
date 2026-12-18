@@ -111,7 +111,13 @@
   // thử giọng nữ miền Nam. Trang thiếu file thì im lặng.
   const VOICES = {
     nam: {
+      // Người chơi mới: câu chào mừng ở trang đầu (summon). Trang Thành Chính sau lượt gọi miễn phí
+      // đọc bản không có lời chào (cityAfterPull). Save cũ bỏ qua 2 trang gọi bạn nên vẫn nghe
+      // câu chào ở trang Thành Chính (city).
+      summon: 'assets/audio/thien-thu/nam/0-summon.mp3',
+      pull: 'assets/audio/thien-thu/nam/0-pull.mp3',
       city: 'assets/audio/thien-thu/nam/1-city.mp3',
+      cityAfterPull: 'assets/audio/thien-thu/nam/1-city-sau-chieu-mo.mp3',
       map: 'assets/audio/thien-thu/nam/2-map.mp3',
       challenge: 'assets/audio/thien-thu/nam/3-challenge.mp3',
       speed: 'assets/audio/thien-thu/nam/4-speed.mp3',

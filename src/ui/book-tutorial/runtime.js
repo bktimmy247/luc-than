@@ -145,7 +145,14 @@
   // không đọc. Lỗi tải hay trình duyệt chưa cho phát tiếng thì sách vẫn chạy bình thường.
   const VOICES = BS.VOICES || {};
   const voiceSet = BS.VOICE_DEFAULT && VOICES[BS.VOICE_DEFAULT] ? BS.VOICE_DEFAULT : Object.keys(VOICES)[0];
-  function voiceUrl(i) { const s = STEPS[i], set = VOICES[voiceSet]; return (s && set && set[s.key]) || null; }
+  // Người chơi có lượt gọi miễn phí (còn 'ready' hay đã 'used') đã nghe lời chào ở trang đầu, nên trang
+  // Thành Chính đọc câu không có lời chào. Save cũ không có lượt này thì vẫn nghe lời chào ở Thành Chính.
+  function starterPullDone() { if (afterPull) return true; const p = saveObj(); try { return !!p && !!p.flags && p.flags.starterTenPull === 'used'; } catch (_) { return false; } }
+  function voiceUrl(i) {
+    const s = STEPS[i], set = VOICES[voiceSet]; if (!s || !set) return null;
+    if (s.key === 'city' && set.cityAfterPull && (hasStarterPull() || starterPullDone())) return set.cityAfterPull;
+    return set[s.key] || null;
+  }
   function voiceLevel() {
     const p = saveObj(), v = p && p.profile && p.profile.vol;
     const n = v && v.voice != null ? v.voice : v && v.sfx != null ? v.sfx : 1;
