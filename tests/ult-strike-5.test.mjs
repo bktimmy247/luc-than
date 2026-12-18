@@ -124,7 +124,9 @@ test('the strikes of the six draw finite frames inside the ulti, under and over 
 test('owner 18/12/2026 round 5: black holes and the water ring lie flat at the feet; single-target swords and shoots come in waves', () => {
   const kh = strikes(hero('khaos').battle.actions.ultimate.cinematic)[0];
   assert.equal(kh.layer, 'under'); assert.ok(Math.abs(kh.lift + kh.size / 2) < 1e-9, 'Khaos: centre on the feet'); assert.ok(kh.squash > 0 && kh.squash < 1);
-  assert.equal(hero('khaos').battle.actions.ultimate.cinematic.linger.hit, 1, 'Khaos: the swirl lingers after the second hit');
+  // the clip is screen-blended (it turns near white on a light floor); drawn plainly its dark navy core reads as a black hole
+  assert.equal(kh.blend, 'source-over', 'Khaos: drawn plainly, not added as light');
+  assert.ok(kh.until >= hero('khaos').battle.actions.ultimate.hits[1], 'Khaos: held through the second hit');
   const ring = strikes(hero('ngu-cot-kiem-co').battle.actions.ultimate.cinematic)[0];
   assert.equal(ring.layer, 'under'); assert.ok(ring.squash > 0 && ring.squash < 1, 'Ngự Cốt: water ring flat');
   for (const slug of ['mo-bia-kiem-khach', 'truc-nhan-vo-cot']) {
