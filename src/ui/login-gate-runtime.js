@@ -289,6 +289,8 @@
     }
     if (typeof saveNet === 'function') saveNet();
     hideLogin();
+    // Mount the loading shell in this event, then allow it to paint before routing.
+    await window.HV_BOOT?.run();
     // Restore a pending battle before navigating to the hub. Continue also
     // retries a return interrupted by an unavailable account save.
     if (await window.__HV_RESUME_BATTLE_RETURN?.()) return true;

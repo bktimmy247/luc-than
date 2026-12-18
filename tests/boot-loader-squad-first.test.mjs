@@ -12,8 +12,8 @@ const pick = name => src.match(new RegExp(`function ${name}\\([^)]*\\) \\{[\\s\\
 
 test('Màn tải: atlas có bản trận đấu thì chờ bản trận đấu, idle giữ cả bản gốc cho Sảnh', () => {
   for (const [ua, want] of [['Mozilla/5.0 (X11; Linux x86_64)', 'ready-v1'], ['Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)', 'ready-mobile-v1']]) {
-    const ctx = { navigator: { userAgent: ua, platform: 'x', maxTouchPoints: 0 } };
-    vm.runInNewContext(src.match(/const LOW_MEM_IOS = [^\n]*/)[0] + '\n' + pick('battleSet') + '; globalThis.battleSet = battleSet;', ctx);
+    const ctx = { window: { navigator: { userAgent: ua, platform: 'x', maxTouchPoints: 0 } } };
+    vm.runInNewContext(pick('battleSet') + '; globalThis.battleSet = battleSet;', ctx);
     const b = 'assets/characters/linh-dong/';
     const ready = { [b + 'idle-atlas.webp']: { desktop: b + 'ready-v1/idle-atlas.webp', mobile: b + 'ready-mobile-v1/idle-atlas.webp' },
       [b + 'basic-atlas.webp']: { desktop: b + 'ready-v1/basic-atlas.webp', mobile: b + 'ready-mobile-v1/basic-atlas.webp' } };
@@ -31,9 +31,9 @@ test('Màn tải: chỉ chờ đội hình đang ra trận (tối đa 6), không
 });
 
 test('Màn tải: tướng còn lại chỉ tải ngầm sau khi vào Sảnh, dừng khi đang đánh trận', () => {
-  assert.match(src, /window\.HV_BOOT_DONE = true; warmLater\(rest\);/);
+  assert.match(src, /el\.remove\(\); scheduleDeferredUI\(\); scheduleReserve\(profile, reserve, critical\);/);
   assert.match(src, /#hvBattleOverlay\.is-open/);
-  assert.match(src, /priority: 'low'/);
+  assert.match(src, /fetchPriority = 'low'/);
   assert.match(src, /bootAll/, 'còn đường tải hết như cũ bằng ?bootAll=1');
   const fold = readFileSync(join(root, 'src/ui/folded/team-3d-v1-body.html'), 'utf8');
   assert.ok(fold.includes(src), 'bản gập team-3d-v1-body.html giống boot-loader.js');
@@ -42,7 +42,7 @@ test('Màn tải: tướng còn lại chỉ tải ngầm sau khi vào Sảnh, d�
 
 test('Idle không vẽ lại khi khung hình chưa đổi', () => {
   const idle = readFileSync(join(root, 'src/ui/team-idle.js'), 'utf8');
-  assert.match(idle, /if \(f !== drawn && pg\.im\.complete/);
+  assert.match(idle, /if \(f !== paintedFrame && !g\.isContextLost\?\.\(\) && pg\.im\.complete/);
   const html = readFileSync(join(root, 'index.html'), 'utf8');
   assert.match(html, /if\(frame!==drawnFrame&&image\.complete&&image\.naturalWidth\)\{drawnFrame=frame;/);
 });

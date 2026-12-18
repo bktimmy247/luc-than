@@ -1,0 +1,119 @@
+<script id="hv-ui-press-js">
+(() => {
+  'use strict';
+  if (!document.body) return;
+  // Only real controls. Do not decorate map artwork, canvas, disabled nodes,
+  // text entry or sliders; their gestures still reach their original owners.
+  const controls = [
+    'button', 'a[href]', 'summary', 'select:not([multiple])',
+    'input:is([type=button],[type=submit],[type=reset],[type=checkbox],[type=radio],[type=image])',
+    '[role=button]', '[role=tab]', '[role=menuitem]', '[role=menuitemcheckbox]',
+    '[role=menuitemradio]', '[role=checkbox]', '[role=radio]', '[role=switch]'
+  ].join(',');
+  const motion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const passive = { capture:true, passive:true };
+  let active = null;
+  let removal = 0;
+  function clear() {
+    clearTimeout(removal);
+    removal = 0;
+    active?.layer.remove();
+    active = null;
+  }
+  function controlOf(target) {
+    const control = target?.closest?.(controls);
+    if (!control || control.matches(':disabled,[aria-disabled=true]') ||
+        control.closest('[hidden],[inert],[aria-disabled=true],[contenteditable=true]')) return null;
+    return control;
+  }
+  function begin(control, info) {
+    if (!control) return;
+    clear();
+    const rect = control.getBoundingClientRect();
+    if (rect.width < 1 || rect.height < 1 || rect.right <= 0 || rect.bottom <= 0 ||
+        rect.left >= innerWidth || rect.top >= innerHeight) return;
+    const css = getComputedStyle(control);
+    if (css.visibility === 'hidden' || css.visibility === 'collapse') return;
+    const layer = document.createElement('i');
+    layer.className = 'hv-ui-press-feedback';
+    layer.setAttribute('aria-hidden','true');
+    const dialog = control.closest('dialog[open]');
+    let { left, top, width, height } = rect;
+    if (dialog) {
+      // Native dialog is its own top layer. Body siblings are beneath it.
+      if (getComputedStyle(dialog).position === 'static') return;
+      const box = dialog.getBoundingClientRect();
+      if (!box.width || !box.height || !dialog.offsetWidth || !dialog.offsetHeight) return;
+      const sx = dialog.offsetWidth / box.width, sy = dialog.offsetHeight / box.height;
+      left = (left - box.left) * sx - dialog.clientLeft + dialog.scrollLeft;
+      top = (top - box.top) * sy - dialog.clientTop + dialog.scrollTop;
+      width *= sx; height *= sy;
+      layer.setAttribute('data-hv-ui-press-dialog','');
+    }
+    Object.assign(layer.style,{
+      left:left+'px', top:top+'px', width:width+'px', height:height+'px',
+      borderRadius:css.borderRadius === '0px' ? '4px' : css.borderRadius
+    });
+    (dialog || document.body).append(layer);
+    active = { control, layer, dialog, ...info, releasing:false };
+  }
+  function release() {
+    if (!active || active.releasing) return;
+    if (motion?.matches) { clear(); return; }
+    const entry = active;
+    entry.releasing = true;
+    entry.layer.addEventListener('animationend',event => {
+      if (active === entry && event.animationName === 'hvUiPressRelease') clear();
+    });
+    entry.layer.classList.add('is-releasing');
+    // Fallback if navigation, CSS or backgrounding prevents animationend.
+    removal = setTimeout(() => { if (active === entry) clear(); },235);
+  }
+  document.addEventListener('pointerdown',event => {
+    if (!event.isTrusted || event.button !== 0 || event.isPrimary === false) return;
+    const control = controlOf(event.target);
+    if (!control) { clear(); return; }
+    begin(control,{ kind:'pointer', id:event.pointerId, x:event.clientX, y:event.clientY });
+  },passive);
+  document.addEventListener('pointermove',event => {
+    if (!active || active.kind !== 'pointer' || active.releasing || active.id !== event.pointerId) return;
+    if (Math.abs(event.clientX-active.x)>9 || Math.abs(event.clientY-active.y)>9) clear();
+  },passive);
+  document.addEventListener('pointerup',event => {
+    if (event.isTrusted && active?.kind === 'pointer' && active.id === event.pointerId) release();
+  },passive);
+  document.addEventListener('pointercancel',event => {
+    if (active?.kind === 'pointer' && active.id === event.pointerId) clear();
+  },passive);
+  function keyOf(event) { return event.key === 'Enter' || event.key === ' ' ? event.key : null; }
+  document.addEventListener('keydown',event => {
+    const key = keyOf(event);
+    if (!event.isTrusted || !key || event.repeat || event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+    const control = controlOf(event.target);
+    // Space does not activate a link; leave its native page scrolling alone.
+    if (!control || (key === ' ' && control.matches('a[href]'))) return;
+    begin(control,{kind:'keyboard',id:key});
+  },passive);
+  document.addEventListener('keyup',event => {
+    if (event.isTrusted && active?.kind === 'keyboard' && keyOf(event) === active.id) release();
+  },passive);
+  document.addEventListener('focusout',event => {
+    if (active?.kind === 'keyboard' && event.target === active.control) clear();
+  },passive);
+  document.addEventListener('click',event => {
+    const entry = active;
+    if (!event.isTrusted || !entry) return;
+    // Let the click run first. Do not paint over an unrelated next screen.
+    requestAnimationFrame(() => {
+      if (active !== entry) return;
+      if (!entry.control.isConnected || entry.control.closest('[hidden],[inert]') ||
+          (entry.dialog && !entry.dialog.open) || !entry.control.getClientRects().length ||
+          getComputedStyle(entry.control).visibility === 'hidden') clear();
+    });
+  },passive);
+  for (const type of ['scroll','contextmenu','dragstart']) document.addEventListener(type,clear,passive);
+  for (const type of ['blur','pagehide','popstate','resize']) window.addEventListener(type,clear,{ passive:true });
+  document.addEventListener('visibilitychange',() => { if (document.hidden) clear(); },passive);
+  motion?.addEventListener?.('change',clear);
+})();
+</script>

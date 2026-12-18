@@ -23,7 +23,7 @@ test('L156-T1 DATA.heroes.bach_dien and CHARACTER_MANIFEST surfaces match Linh �
   assert.match(index, /soul:\{ic:'🔥',nm:'Hỏa'\}/);
 });
 
-test('L156-T2 official ids, default owned, stars include Bạch Diện and keep Linh Đồng', () => {
+test('L156-T2 official ids and stars include Bạch Diện and keep Linh Đồng', () => {
   const index = read('index.html');
   assert.match(index, /OFFICIAL_ROSTER_12_IDS=Object\.freeze\(\[[^\]]*linh_dong/);
   assert.match(index, /OFFICIAL_ROSTER_12_IDS=Object\.freeze\(\[[^\]]*bach_dien/);

@@ -20,11 +20,28 @@ test('mirrored attacker bites the opposite edge',()=>{
 });
 
 test('no hard clip: the tiger is drawn whole and the bitten body is redrawn over it, under the UI',()=>{
- const layer=source.slice(source.indexOf('function drawAuthoredBiteLayer('),source.indexOf('function drawAuthoredVfxClip('));
+ const calls=[];
+ const target={id:'bite-target',x:700,y:400,hp:10};
+ const info={def:{},spec:{release:0,area:{vfx:'tiger',anchor:'bite'}},actor:{team:'player'}};
+ const scope=vm.createContext({
+  window:{},Map,Set,Math,Number,TEAM_ENEMY:'enemy',
+  drawUnit:()=>calls.push('body'),
+  drawUnitHud:()=>calls.push('hud'),
+ });
+ vm.runInContext(source,scope);
+ scope.drawAuthoredSolar=undefined;
+ scope.authoredBiteLayers=()=>[{info,t:target,age:100}];
+ scope.authoredBodyHeight=()=>135;
+ scope.authoredBitePlacement=()=>({xDraw:700,yDraw:390,mirror:false});
+ scope.drawAuthoredVfxClip=(_ctx,_def,clip,_age,_x,_y,_height,opts)=>{
+  assert.equal(clip,'tiger');
+  assert.equal(opts.clipRight,undefined,'the whole tiger is drawn');
+  calls.push('tiger');
+ };
+ scope.drawAuthoredBiteLayer({clip(){assert.fail('no hard clip plane on the tiger');}},100);
+ assert.deepEqual(calls,['tiger','body','hud'],'tiger -> body redraw -> deferred HUD');
  const area=source.slice(source.indexOf("else if(spec.area&&age>=spec.release&&age<=spec.vfxEnd)"),source.indexOf('if(spec.impact)for'));
- assert.doesNotMatch(layer+area,/\.clip\(\)|bite\.x-10000/,'no hard clip plane on the tiger');
- const tiger=layer.indexOf('drawAuthoredVfxClip('),body=layer.indexOf('drawUnit(ctx,t,time)'),hud=layer.indexOf('drawUnitHud(ctx,t,time,1)');
- assert.ok(tiger>0&&body>tiger&&hud>body,'tiger -> body redraw -> deferred HUD');
+ assert.match(area,/if\(a\.anchor==='bite'\)continue;/,'the main area pass must not draw the bite a second time');
  const install=readFileSync(new URL('../scripts/authored-hero-install.mjs',import.meta.url),'utf8');
  assert.match(install,/drawAuthoredBiteLayer\(ctx,time\);\\n    drawEffects\(ctx, time\);/,'bite layer runs before damage numbers/effects');
  assert.match(install,/authoredHudGate\(unit, time\)\) return;/);

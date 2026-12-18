@@ -199,3 +199,28 @@ test('L08-P4: lacquer screen is wired and does not add a second hub landmark', (
     assert.match(readFileSync(build, 'utf8'), /shop-runtime-v1[.]mjs/);
   }
 });
+
+
+test('same-day stale shard stock repairs only invalid rows and preserves bought', () => {
+  const heroes = { nonSsr: ['co_dao'], ssr: ['focused_plus'], allSsr: ['focused_plus', 'other_plus'], allow: ['co_dao', 'focused_plus', 'other_plus'] };
+  const stock = makeShopStock({ heroes, rng: () => 0 });
+  const shop = { day: 10, bought: ['stam', 'sh10'], stock: stock.map(item => ({ ...item, ...(item.k === 'sh10' || item.k === 'sh5ssr' ? { hero: 'other_plus' } : {}) })) };
+  let rolls = 0;
+  const opts = { day: 10, heroes, rng: () => { rolls++; return 0; } };
+  const opened = prepareShopOpen(player({ shop }), opts);
+  assert.equal(opened.refreshed, true);
+  assert.equal(rolls, 1);
+  assert.deepEqual(opened.shop.bought, ['stam', 'sh10']);
+  assert.equal(opened.shop.stock.find(item => item.k === 'sh10').hero, 'co_dao');
+  assert.equal(opened.shop.stock.find(item => item.k === 'sh5ssr').hero, 'other_plus');
+  assert.equal(shop.stock.find(item => item.k === 'sh10').hero, 'other_plus');
+  assert.equal(prepareShopBuy(player({ shop: opened.shop }), 'sh10', opts).code, 'ALREADY_BOUGHT');
+  const same = prepareShopOpen(player({ shop: opened.shop }), opts);
+  assert.equal(same.refreshed, false);
+  assert.deepEqual(same.shop, opened.shop);
+  assert.equal(rolls, 1);
+  const wrongPremium = { ...opened.shop, stock: opened.shop.stock.map(item => item.k === 'sh5ssr' ? { ...item, hero: 'co_dao' } : item) };
+  const premium = prepareShopOpen(player({ shop: wrongPremium }), opts);
+  assert.equal(premium.shop.stock.find(item => item.k === 'sh5ssr').hero, 'focused_plus');
+  assert.deepEqual(premium.shop.bought, shop.bought);
+});
