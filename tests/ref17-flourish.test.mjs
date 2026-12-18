@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync,readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 // Ulti flourishes from the 17/12/2026 reference video (owner: "Làm cả 5"): sweep, wash, slashes, linger. The whiteout
@@ -22,6 +22,7 @@ const pack=slug=>JSON.parse(readFileSync(hero(slug).vfxMeta,'utf8'));
 // Approved pre-Ref17 ultimate data at 0829939a2f11468c565bb427fd8bd0ca00822178.
 // Canonical fingerprints avoid a moving origin/main and work in shallow checkouts.
 // Scope this guard to ultimates so unrelated edits to a hero need no fixture update.
+// Update a fingerprint only for an intentional, reviewed edit to those existing fields.
 const PRE_REF17_ULTIMATE={
  'bich-diep-thuyen-phu': '41839db24bcf23d14b796ac3ee4cc3ee46a594a247321b333a392a2ecd9fa4bd',
  'thiet-phien-ke-nu': '940577e01b3abab4bf62d52d68759c24bbbd5b0c4d5d13a0ee19816f9527db09',
@@ -183,7 +184,10 @@ test('the build installs the pillar fragment once, after the star success FX',()
 
 test('no white flash anywhere: no whiteout, no impact flash, no white cut-in wipe, no white crit flash',()=>{
  // owner 17/12/2026: "e ko được dùng chớp trắng nữa rất khó chịu"
- const all=execFileSync('git',['ls-files','assets/characters/*/hero.json'],{encoding:'utf8'}).trim().split('\n');
+ const all=readdirSync('assets/characters',{withFileTypes:true})
+  .filter(entry=>entry.isDirectory()).map(entry=>`assets/characters/${entry.name}/hero.json`)
+  .filter(path=>existsSync(path));
+ assert.ok(all.length>0,'hero manifests are present');
  for(const f of all){const t=readFileSync(f,'utf8');assert.ok(!t.includes('"whiteout"'),f);}
  const code=runtime.replace(/\/\/[^\n]*/g,'');
  assert.ok(!code.includes('Whiteout')&&!code.includes('whiteout'),'whiteout code removed');
