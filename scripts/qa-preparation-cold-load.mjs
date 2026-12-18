@@ -37,7 +37,9 @@ try{for(const [width,height] of [[390,844],[1280,800]]){
   await page.send('Page.navigate',{url:browser.origin+'/'});
   await page.wait('!!document.getElementById("hvLoginContinue")');await page.click('#hvLoginContinue');
   await waitBootReady(page);
-  await page.evaluate(`P.squad=${JSON.stringify(ids)}.map((id,slot)=>({id,slot,row:slot<3?'front':'back'}));`);
+  // This fixture tests a veteran roster. Real fresh guests have only Bé An.
+  await page.evaluate(`for(const id of activeRosterIds()) P.heroes[id].owned=true;
+    P.squad=${JSON.stringify(ids)}.map((id,slot)=>({id,slot,row:slot<3?'front':'back'}));`);
   await enterCampaignScene(page);
   const stamina=await page.evaluate('P.stamina');
   await page.evaluate('window.__prepProbe.start=performance.now()');

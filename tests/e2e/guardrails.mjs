@@ -342,8 +342,20 @@ async function main() {
 
   structures.login = await ev(snapExpr(structureSpec.login.items));
 
-  // guest login
-  await ev(`(()=>{const b=document.getElementById('hvLoginContinue');if(!b)return false;b.click();return true;})()`);
+  // Assert the true clean profile, then seed the veteran display fixture used
+  // by the existing 6v4 structure/screenshots. This is not a production grant.
+  check('save.fresh-be-an-only', await ev(`(()=>{
+    const owned=Object.keys(P.heroes).filter(id=>P.heroes[id].owned);
+    return owned.length===1&&owned[0]==='be_an'&&P.squad.length===1&&P.squad[0].id==='be_an';
+  })()`));
+  await ev(`(()=>{
+    for(const id of OFFICIAL_ROSTER_12_IDS) if(P.heroes[id]) P.heroes[id].owned=true;
+    P.squad=['ong_hang_pho','dinh_loi','co_dao_ganh_hoi','thay_mo','lac_yen','cung_thu_tre']
+      .map((id,index)=>({id,row:index<3?'front':'back'}));
+    delete P.flags.beAnOpening;
+    persist();
+    const b=document.getElementById('hvLoginContinue');if(!b)return false;b.click();return true;
+  })()`);
   const booted = await waitFor(`window.HV_BOOT_DONE===true&&!document.getElementById('hvBoot')`, 120000, 250);
   check('flow.boot', booted);
   await sleep(600);
