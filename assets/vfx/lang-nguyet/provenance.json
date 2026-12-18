@@ -2,7 +2,7 @@
  "source": {
   "vfx": "owner-supplied green-screen clips vfxatk_3 / vfxulti_3",
   "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)",
-  "note": "vfx-ultimate swapped to authored spear-cylinder v4 24f/60ms for a PROTOTYPE test branch (18/12/2026): see vfx-clip source block below"
+  "note": "vfx-ultimate swapped to authored spear-cylinder v4 24f/60ms for a PROTOTYPE test branch (18/12/2026): see vfx-clip source block below; blend screen->source-over for the prototype because screen washes the bronze/dark-blue tip to white on bright backgrounds"
  },
  "clips": {
   "vfx-basic": {
@@ -59,7 +59,7 @@
    "atlasWidth": 2880,
    "atlasHeight": 609,
    "frameMs": 60,
-   "blend": "screen",
+   "blend": "source-over",
    "pivot": 180,
    "foot": 102,
    "sourceClip": "spear-cylinder-v4",
