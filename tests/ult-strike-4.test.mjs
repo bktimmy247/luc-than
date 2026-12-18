@@ -156,3 +156,17 @@ test("Khiet Dan's comet landings are drawn in the wash colour (held frames respe
   assert.match(runtime, /else drawAuthoredVfxClip\(ctx,def,r\.impactVfx,local-m\.fallMs,x,gy,h\*m\.scale\*0\.65,\{mirror:m\.mirror\}\);/);
   assert.match(tint, /^#[0-9a-f]{6}$/i);
 });
+
+test('owner 18/12/2026: Khiết Đan whirlpools lie flat under each foe, Thiết Thi ulti is layered', () => {
+  const kd = strikes(hero('khiet-dan').battle.actions.ultimate.cinematic)[0];
+  // one whirlpool per foe (not one over the enemy side), centred on the feet and squashed to the floor
+  assert.equal(kd.pieces, undefined);
+  assert.equal(kd.layer, 'under');
+  assert.ok(Math.abs(kd.lift + kd.size / 2) < 1e-9, 'centre on the feet');
+  assert.ok(kd.squash > 0 && kd.squash < 1, 'laid flat');
+  assert.match(readFileSync('src/runtime/authored-hero.js', 'utf8'), /const sq=Number\(st\.squash\);if\(sq>0&&sq<1\)\{ctx\.translate\(x,yc\);ctx\.scale\(1,sq\);ctx\.translate\(-x,-yc\);\}/);
+  const tt = strikes(hero('thiet-thi-ma-quan').battle.actions.ultimate.cinematic);
+  assert.ok(tt.length >= 4, 'several beats');
+  assert.ok(tt.some(s => s.layer === 'under' && s.pieces === 'one' && s.size >= 2), 'a large summoning circle under the target');
+  assert.ok(tt.some(s => s.fill > 0), 'a ring of risen dead around the target');
+});

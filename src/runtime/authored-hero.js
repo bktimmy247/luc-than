@@ -2229,7 +2229,7 @@ function drawAuthoredFlourishLingers(ctx,time){
  }
 }
 // strike {clip,frames:[a,b],impact,layer,pieces,size,at,step,entry,entryMs,from,lift,fill,fillSize,alpha,mirror,flip,
-//         until,fade,x,y,source}  (one block or a list; owner 17/12/2026 "Làm cả 7", after "rơi nhiều đợt hoặc 1 đợt
+//         until,fade,x,y,squash,source}  (one block or a list; owner 17/12/2026 "Làm cả 7", after "rơi nhiều đợt hoặc 1 đợt
 //         nhưng nhiều cái bao phủ sân địch"). Copies of a run of the hero's OWN painted frames [a..b], each played once at
 //         the clip's speed so that frame `impact` lands on its victim's own hit (the area.stage plan when there is one,
 //         else hits[0] + i*step, plus `at`). pieces 'each' (default): one copy on every victim, plus `fill` copies on empty
@@ -2297,6 +2297,8 @@ function drawAuthoredFlourishStrikes(ctx,info,age,layer){
     else if(entry==='pop'){const b=1+2.2*Math.pow(p-1,3)+1.2*Math.pow(p-1,2);S*=.45+.55*Math.max(0,Math.min(1.12,b));a*=Math.min(1,p*2.5);}
     else if(entry==='unroll'){const w=S*3*Math.max(.02,e);ctx.beginPath();ctx.rect(x-w/2,yc-S*2,w,S*4);ctx.clip();}
    }
+   // squash: lays the painted copy flat on the floor (vertical scale about its own centre), for a ring or whirlpool under the feet
+   const sq=Number(st.squash);if(sq>0&&sq<1){ctx.translate(x,yc);ctx.scale(1,sq);ctx.translate(-x,-yc);}
    if(a>.01)authoredSprite(ctx,info.def,st.clip,typeof authoredHoldFrame==='function'?authoredHoldFrame(info.def,st.clip,frame):frame,x,yc,S/c.cellH,mir,{alpha:a,blend:st.blend});
    ctx.restore();
   }

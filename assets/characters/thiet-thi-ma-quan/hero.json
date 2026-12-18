@@ -133,7 +133,7 @@
           "stage": {
             "mode": "erupt",
             "impactFrame": 10,
-            "scale": 2.0
+            "scale": 2
           },
           "stageVariant": {
             "kind": "grow",
@@ -243,17 +243,23 @@
           },
           "strike": [
             {
-              "clip": "vfx-basic",
+              "clip": "vfx-ultimate",
               "frames": [
-                10,
-                12
+                1,
+                5
               ],
-              "impact": 10,
-              "size": 0.6,
-              "entry": "rise",
-              "entryMs": 200,
-              "at": -250,
-              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; nhịp 1: gai ma xanh trồi lên quanh địch"
+              "impact": 3,
+              "layer": "under",
+              "pieces": "one",
+              "size": 2.4,
+              "lift": -0.6,
+              "entry": "pop",
+              "entryMs": 350,
+              "at": -650,
+              "until": 3300,
+              "fade": 450,
+              "alpha": 0.85,
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; owner 18/12/2026 (\"Thiết thi ulti đang bị tầm thường so với tướng, Khiết Đan thì xoáy nước anchor nhầm trên đầu địch chứ chưa phải dưới chân\"): trận pháp triệu hồi cỡ lớn mở dưới chân địch trước cú trúng"
             },
             {
               "clip": "vfx-basic",
@@ -262,12 +268,45 @@
                 12
               ],
               "impact": 10,
-              "size": 0.75,
+              "size": 0.9,
+              "fill": 5,
+              "fillSize": [
+                0.55,
+                0.75
+              ],
+              "entry": "rise",
+              "entryMs": 200,
+              "at": -250,
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; owner 18/12/2026 (\"Thiết thi ulti đang bị tầm thường so với tướng, Khiết Đan thì xoáy nước anchor nhầm trên đầu địch chứ chưa phải dưới chân\"): nhịp 1: đạo quân thây ma trồi lên thành vòng quanh địch"
+            },
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                10,
+                12
+              ],
+              "impact": 10,
+              "size": 1.2,
               "entry": "rise",
               "entryMs": 200,
               "at": 0,
               "flip": true,
-              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; nhịp 2: gai ma trồi lên lớn hơn đúng cú trúng"
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; owner 18/12/2026 (\"Thiết thi ulti đang bị tầm thường so với tướng, Khiết Đan thì xoáy nước anchor nhầm trên đầu địch chứ chưa phải dưới chân\"): nhịp 2: gai ma trồi lên lớn đúng cú trúng"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                19,
+                22
+              ],
+              "impact": 20,
+              "pieces": "one",
+              "size": 1.7,
+              "lift": -0.48,
+              "entry": "pop",
+              "entryMs": 200,
+              "at": 500,
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; owner 18/12/2026 (\"Thiết thi ulti đang bị tầm thường so với tướng, Khiết Đan thì xoáy nước anchor nhầm trên đầu địch chứ chưa phải dưới chân\"): dư chấn: cả đạo quân thây ma nổ bung trên địch sau cú trúng"
             }
           ]
         }

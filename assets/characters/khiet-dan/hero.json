@@ -220,24 +220,6 @@
             "edge": 0.32,
             "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu xanh đêm; cú nổ sao chổi lấy màu này thay cho trắng"
           },
-          "linger": {
-            "clip": "vfx-basic",
-            "frames": [
-              14,
-              15
-            ],
-            "band": [
-              0.3,
-              1
-            ],
-            "hit": 0,
-            "delay": 400,
-            "ms": 2800,
-            "size": 0.75,
-            "drop": 0.12,
-            "alpha": 0.75,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hố xoáy xanh còn sáng dưới chân địch vài nhịp"
-          },
           "strike": {
             "clip": "vfx-basic",
             "frames": [
@@ -246,16 +228,17 @@
             ],
             "impact": 4,
             "layer": "under",
-            "pieces": "one",
-            "size": 1.5,
-            "lift": 1.3,
+            "size": 1.1,
+            "lift": -0.55,
+            "squash": 0.38,
             "entry": "pop",
             "entryMs": 400,
             "at": -350,
+            "step": 90,
             "until": 5300,
             "fade": 400,
-            "alpha": 0.7,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; xoáy nước xanh lớn mở ra trên trời phe địch, sao chổi rơi xuống từ đó"
+            "alpha": 0.8,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; owner 18/12/2026 (\"Thiết thi ulti đang bị tầm thường so với tướng, Khiết Đan thì xoáy nước anchor nhầm trên đầu địch chứ chưa phải dưới chân\"): xoáy nước xanh nằm phẳng dưới chân từng địch, sao chổi rơi xuống vào đó"
           }
         }
       }
