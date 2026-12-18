@@ -87,7 +87,10 @@
   color:transparent!important;
   font-size:0!important;
   background-color:transparent!important;
-  background-image:url('assets/ui/menu-v3233/icons/lossless-v1/profile-ong-pho-imagen.webp')!important;
+  /* The leader's own portrait comes in as --hub-avatar-img (hub markup / profile pinAvatar).
+     A plain inline background-image loses to the !important bronze gradient in
+     hub-visual-foundation.css, so the portrait rides on this variable; Ông Phở is only the fallback. */
+  background-image:var(--hub-avatar-img,url('assets/ui/menu-v3233/icons/lossless-v1/profile-ong-pho-imagen.webp'))!important;
   background-position:center!important;
   background-size:cover!important;
   background-repeat:no-repeat!important

@@ -129,7 +129,8 @@
           },
           "stageVariant": {
             "kind": "trail",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hoa nghiệt quét qua, hoa nhỏ nở lại sau lưng ở chỗ từng địch"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; hoa nghiệt quét qua, hoa nhỏ nở lại sau lưng ở chỗ từng địch",
+            "color": "#d03050"
           }
         },
         "cinematic": {
@@ -201,6 +202,66 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "sweep": {
+            "clip": "vfx-basic",
+            "frames": [
+              1,
+              3
+            ],
+            "from": 1950,
+            "to": 2300,
+            "size": 1.3,
+            "lanes": 3,
+            "trail": 1,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; dây gai đỏ của đòn đánh thường quất qua từng hàng địch"
+          },
+          "wash": {
+            "color": "#d03050",
+            "from": 1800,
+            "full": 2250,
+            "to": 3500,
+            "out": 450,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.32,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu đỏ nghiệt"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              14,
+              15
+            ],
+            "band": [
+              0.2,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2600,
+            "size": 1,
+            "drop": 0.08,
+            "alpha": 0.8,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; cánh hoa đỏ và phấn vàng còn bay quanh chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              4,
+              19
+            ],
+            "impact": 16,
+            "layer": "under",
+            "size": [
+              0.9,
+              1
+            ],
+            "entry": "rise",
+            "entryMs": 260,
+            "at": 0,
+            "mirror": "alt",
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; hoa ăn thịt mọc lên sau lưng từng địch, rễ đỏ bung ra đúng cú trúng"
           }
         }
       }

@@ -11,6 +11,8 @@ export const TEN_PULL_FLOOR = Object.freeze(['s', 'ss', 'ssr']);
 // Đội hình chính thức gần như toàn S+, nên bậc ss/s cũ để pool rỗng và khóa Chiêu Mộ.
 export const SHARD_TIER = 'ssr_shard';
 export const SHARD_PULL_QTY = 5;
+// Quà tân thủ ×10 (owner 18/12/2026): số tướng mới chắc chắn có.
+export const STARTER_TEN_HEROES = 3;
 export const SUMMON_GUARANTEED_TIERS = Object.freeze(['ssr']);
 
 export const GACHA_RATES = Object.freeze([
@@ -106,8 +108,13 @@ function economyOf(player) {
 export function prepareSummonPull(player, opts = {}) {
   const n = asInt(opts.n, 0);
   const free = !!opts.free;
-  if (![1, 10].includes(n) || (free && n !== 1)) {
+  // Quà tân thủ (owner 18/12/2026): tài khoản mới có một lượt ×10 không tốn ngọc, dùng một lần.
+  const starter = !!opts.starter;
+  if (![1, 10].includes(n) || (free && n !== 1) || (starter && (n !== 10 || free))) {
     return summonFail('INVALID_COUNT', 'Chỉ gọi ×1 hoặc ×10.');
+  }
+  if (starter && player?.flags?.starterTenPull !== 'ready') {
+    return summonFail('STARTER_USED', 'Quà tân thủ đã nhận rồi.');
   }
   const heroesCatalog = opts.heroes || {};
   const rosterIds = opts.rosterIds || Object.keys(heroesCatalog);
@@ -122,8 +129,8 @@ export function prepareSummonPull(player, opts = {}) {
     return summonFail('FREE_USED', 'Mai lại có lượt miễn phí nghen.');
   }
   const gems = Math.max(0, asInt(player?.gems, 0));
-  const cost = free ? 0 : (n === 10 ? GACHA_COST10 : GACHA_COST1);
-  if (!free && gems < cost) {
+  const cost = (free || starter) ? 0 : (n === 10 ? GACHA_COST10 : GACHA_COST1);
+  if (cost > 0 && gems < cost) {
     return summonFail('NOT_ENOUGH_GEMS', 'Không đủ 💎 — kiếm từ chương, điểm danh, mốc Sôi Nổi.');
   }
   const rng = typeof opts.rng === 'function' ? opts.rng : () => 0;
@@ -134,12 +141,25 @@ export function prepareSummonPull(player, opts = {}) {
     pity = rolled.pity;
     tiers.push(rolled.tier);
   }
+  // Quà tân thủ: Chiêu Mộ giờ 97% ra mảnh, nên lượt ×10 đầu tiên chắc chắn có STARTER_TEN_HEROES tướng mới,
+  // đủ cùng bé An qua ải 1-1. Các lượt còn lại vẫn theo tỉ lệ thường.
+  if (starter) {
+    let need = STARTER_TEN_HEROES - tiers.filter(t => t === 'ssr').length;
+    for (let i = 0; i < tiers.length && need > 0; i++) {
+      if (tiers[i] !== 'ssr') { tiers[i] = 'ssr'; need--; }
+    }
+  }
   const heroState = cloneMap(player?.heroes);
   const shards = cloneMap(player?.shards);
   const economy = economyOf(player);
   const pulls = [];
   for (const tier of tiers) {
-    const pool = poolFor(tier);
+    let pool = poolFor(tier);
+    if (starter && tier !== SHARD_TIER) {
+      // Tướng chắc chắn của quà tân thủ là tướng mới, không trùng nhau và không trùng bé An.
+      const fresh = pool.filter(x => !(heroState[x] && heroState[x].owned));
+      if (fresh.length) pool = fresh;
+    }
     const id = pickId(pool, rng);
     if (!id) return summonFail('EMPTY_POOL', 'Chiêu Mộ tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi. Ngọc, bảo hiểm và lượt miễn phí được giữ nguyên.');
     if (tier === SHARD_TIER) {
@@ -165,6 +185,7 @@ export function prepareSummonPull(player, opts = {}) {
   return {
     ok: true,
     pulls,
+    ...(starter ? { squad: starterSquadAfterPull(player?.squad, pulls) } : {}),
     gems: gems - cost,
     gemsSpent: cost,
     pity,
@@ -173,8 +194,29 @@ export function prepareSummonPull(player, opts = {}) {
     economy,
     summonCount: asInt(player?.summonCount, 0) + n,
     freePullDay: free ? day : asInt(player?.freePullDay, -1),
+    ...(starter ? { flags: { ...(player?.flags || {}), starterTenPull: 'used' } } : {}),
     clearedChapters: Array.isArray(player?.clearedChapters) ? player.clearedChapters.slice() : []
   };
+}
+
+// Quà tân thủ (owner 18/12/2026): bé An đi một mình chưa thắng nổi ải 1-1, nên tướng mới gọi được
+// tự vào các ô trống của đội (tối đa 6), tướng hiếm trước. Đội đang có giữ nguyên.
+const TIER_RANK = Object.freeze({ ssr: 0, ss: 1, s: 2 });
+export function starterSquadAfterPull(squad, pulls) {
+  const out = (Array.isArray(squad) ? squad : []).filter(x => x && x.id).map(x => ({ ...x }));
+  const seen = new Set(out.map(x => x.id));
+  const fresh = (Array.isArray(pulls) ? pulls : [])
+    .map((r, i) => ({ ...r, i }))
+    .filter(r => r && r.id && !r.dup && !r.shard && r.t !== SHARD_TIER)
+    .sort((a, b) => ((TIER_RANK[a.t] ?? 9) - (TIER_RANK[b.t] ?? 9)) || a.i - b.i);
+  for (const r of fresh) {
+    if (out.length >= 6) break;
+    if (seen.has(r.id)) continue;
+    seen.add(r.id);
+    const front = out.filter(x => x.row !== 'back').length;
+    out.push({ id: r.id, row: front < 3 ? 'front' : 'back' });
+  }
+  return out;
 }
 
 export function prepareSparkSelect(player, heroId, opts = {}) {

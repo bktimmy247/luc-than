@@ -89,8 +89,13 @@
     const el = document.querySelector('#hubScreen .art-player .art-avatar') || document.querySelector('#hubScreen .art-avatar');
     if (!el) return;
     const id = profile().avatarId || leaderId();
-    const src = art(id, 'avatar') || art(id, 'card');
-    if (src) el.style.backgroundImage = 'url("' + src + '")';
+    // A face portrait (dialogue bust) reads better in the small hub circle than a full-body pose.
+    const face = typeof characterAsset === 'function' ? characterAsset(id, 'dialogue') : '';
+    const src = face || art(id, 'avatar') || art(id, 'card');
+    if (src) {
+      el.style.backgroundImage = 'url("' + src + '")';
+      el.style.setProperty('--hub-avatar-img', 'url("' + src + '")');
+    }
   }
   function origin() {
     try { return location.origin; } catch { return ''; }

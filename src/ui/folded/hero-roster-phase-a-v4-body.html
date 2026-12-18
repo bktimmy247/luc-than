@@ -355,14 +355,21 @@ function buildRosterView({ ids, heroes, player, powerFor, portraitFor,
       powerFor: id => (globalThis.hvShownPower?.(heroPower(id)) ?? heroPower(id)), portraitFor: id => rosterPortraitSource(id, portraitSrc(id, 'card')),
       ...state, element: 'all' });
     const normalize = value => String(value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').toLowerCase();
-    const cards = view.cards.filter(card => normalize(card.name).includes(normalize(state.query)) &&
-      (state.element === 'all' || (HE[card.element]?.nm || card.element) === (HE[state.element]?.nm || state.element)));
+    const matches = card => normalize(card.name).includes(normalize(state.query)) &&
+      (state.element === 'all' || (HE[card.element]?.nm || card.element) === (HE[state.element]?.nm || state.element));
+    const cards = view.cards.filter(matches);
+    // UI review 17/12: số đếm theo đúng bộ lọc hệ và ô tìm kiếm đang chọn.
+    const filtered = state.element !== 'all' || state.query;
+    const catalogCards = filtered ? buildRosterView({ ids: [...new Set(['bach_dien', 'linh_dong', ...OFFICIAL_ROSTER_12_IDS])].filter(id => DATA.heroes[id] && !isRetiredHero(id)),
+      heroes: DATA.heroes, player: P, powerFor: () => 0, portraitFor: () => '', ...state, scope: 'all', element: 'all' }).cards.filter(matches) : null;
+    const countOwned = filtered ? catalogCards.filter(card => card.owned).length : view.owned;
+    const countTotal = filtered ? catalogCards.length : view.total;
     root.innerHTML = `<header class="v4-top"><div class="v4-profile">
       <button class="v4-avatar" data-roster-nav="hub" aria-label="Về Thành Chính">‹</button>
       <div><div class="v4-name"><img src="assets/ui/an-ba-dao/logo-v1.webp" alt="An Bá Đạo"></div><div class="v4-sub">Bộ sưu tập tướng</div></div>
       <div class="v4-res"><span aria-label="Vàng" data-roster-gold>🪙 ${number(view.gold)}</span>
       <span aria-label="Ngọc" data-roster-gems>💎 ${number(view.gems)}</span></div></div>
-      <div class="v4-roster-heading"><h1>TƯỚNG</h1><span>${view.owned}/${view.total}</span></div>
+      <div class="v4-roster-heading"><h1>TƯỚNG</h1><span>${countOwned}/${countTotal}</span></div>
       <label class="v4-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Tìm kiếm tướng..." aria-label="Tìm kiếm tướng" value="${esc(state.query)}" data-roster-search></label>
       <div class="v4-tabs" role="group" aria-label="Chế độ danh sách">
       ${[['owned', 'Tướng'], ['all', 'Đồ Giám']].map(([key, label]) =>
@@ -383,7 +390,7 @@ function buildRosterView({ ids, heroes, player, powerFor, portraitFor,
         <div class="v4-art"><img src="${esc(card.portrait)}" style="${rosterPortraitStyle(card.portrait)}" data-portrait-reviewed="${Boolean(rosterPortraitLandmark(card.portrait))}" alt="" loading="lazy" decoding="async"></div>
         <div class="v4-grade">${esc(card.rarity)}</div><div class="v4-level">${card.owned ? 'Lv.' + card.level : '🔒'}</div>
         <div class="v4-veil">
-          <div class="v4-element">${card.element === 'soul' ? '🎭' : (HE[card.element]?.ic || '')}</div>
+          <div class="v4-element">${HE[card.element]?.ic || ''}</div>
           <div class="v4-stars">${stars}</div>
           <div class="v4-cardname" title="${esc(card.name)}">${esc(card.shortName)}</div>
         </div></button>`;

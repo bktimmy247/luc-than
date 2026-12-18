@@ -338,4 +338,50 @@ html body #hvDailyRoot .hv-dl-rows .hv-daily-claim{left:71.8%!important;width:17
 html body #hvDailyRoot .hv-dl-rows .hv-daily-qt{width:66%!important}
 html body #hvDailyRoot .hv-dl-rows .hv-daily-claim{left:72.6%!important;width:16.6%!important;font-size:2.1cqw!important;
   padding-left:1.2cqw!important;overflow:visible!important;letter-spacing:0!important}
+
+/* UI review 17/12/2026: khung vừa màn điện thoại, thanh tiến độ nằm đúng rãnh vẽ sẵn,
+   việc nhận được nổi lên, điểm danh và ca trực đặt ngay trong khung. */
+html body #hvDailyRoot{overflow-x:hidden!important}
+html body #hvDailyRoot.hv-daily-on .hv-dl{width:min(100%,calc(100dvh * 768 / 1376))!important}
+html body #hvDailyRoot .hv-dl-x{left:89.8%!important;top:2%!important;width:10.2%!important;height:5.6%!important;border-radius:50%!important}
+html body #hvDailyRoot .hv-dl-rows{top:32.41%!important;height:43.6%!important}
+html body #hvDailyRoot .hv-dl-rows .hv-daily-qt{left:5.6%!important;top:12%!important;width:65.3%!important;height:44%!important}
+html body #hvDailyRoot .hv-dl-rows .hv-daily-qt:after{display:none!important}
+html body #hvDailyRoot .hv-dl-rows .hv-daily-qt i{left:0!important;top:127.3%!important;bottom:auto!important;height:21.2%!important;
+  border-radius:.9cqw!important;box-shadow:inset 0 -.25cqw 0 rgba(120,60,10,.35),0 0 1cqw rgba(255,200,90,.35)!important}
+html body #hvDailyRoot .hv-dl-rows .hv-daily-qt b{font-size:3.1cqw!important}
+html body #hvDailyRoot .hv-dl-rows .hv-daily-qt small{font-size:2.3cqw!important;color:#7a4a10!important}
+html body #hvDailyRoot .hv-dl-rows .hv-daily-claim{left:77.2%!important;width:19.5%!important;top:30%!important;height:32%!important;
+  padding:0!important;font-size:2.9cqw!important;letter-spacing:.02em!important;border-radius:1.4cqw!important;transition:filter .2s,transform .12s}
+html body #hvDailyRoot .hv-dl-rows .hv-daily-claim:disabled{color:rgba(74,42,6,.32)!important}
+html body #hvDailyRoot .hv-dl-rows .is-ready .hv-daily-claim{color:#3a1d02!important;
+  box-shadow:0 0 0 .3cqw rgba(255,236,170,.9),0 0 2.4cqw rgba(255,190,70,.85)!important;animation:hvDlReady 1.6s ease-in-out infinite}
+html body #hvDailyRoot .hv-dl-rows .is-ready .hv-daily-claim:active{transform:translateY(.3cqw) scale(.97)}
+html body #hvDailyRoot .hv-dl-rows .is-claimed{opacity:.6}
+html body #hvDailyRoot .hv-dl-rows .is-claimed .hv-daily-claim{color:#1f6b3a!important;font-size:3.4cqw!important}
+@keyframes hvDlReady{0%,100%{box-shadow:0 0 0 .3cqw rgba(255,236,170,.85),0 0 1.4cqw rgba(255,190,70,.55)}50%{box-shadow:0 0 0 .35cqw rgba(255,244,200,1),0 0 3.2cqw rgba(255,200,80,.95)}}
+/* ba tấm biển trống trên mái */
+html body #hvDailyRoot .hv-dl-plq{top:11.55%;height:2.4%;display:grid;place-items:center;white-space:nowrap;overflow:hidden;
+  font-size:2.25cqw;font-weight:900;letter-spacing:.02em;color:#ffe3a3;text-shadow:0 1px 0 rgba(0,0,0,.8),0 0 .8cqw rgba(255,190,90,.45)}
+html body #hvDailyRoot .hv-dl-plq1{left:32.8%;width:15.2%}
+html body #hvDailyRoot .hv-dl-plq2{left:53.8%;width:15.2%}
+html body #hvDailyRoot .hv-dl-plq3{left:78.8%;width:11.1%;font-size:2.05cqw}
+/* dải tối giữa việc và rương: điểm danh + ca trực đêm */
+html body #hvDailyRoot .hv-dl-band{left:8.5%;top:77.9%;width:83%;height:6.9%;display:grid;grid-template-columns:1fr 1fr;gap:2.2cqw;align-items:center}
+html body #hvDailyRoot .hv-dl-act{position:relative;height:84%;min-height:0;border:0!important;border-radius:1.6cqw;padding:0 1.6cqw;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4cqw;cursor:pointer;
+  background:url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat,#7a1a12;color:#fff0c8;
+  box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.55);text-shadow:0 1px 0 rgba(0,0,0,.7);transition:transform .12s,filter .2s}
+html body #hvDailyRoot .hv-dl-act b{font-size:3.1cqw;font-weight:900;letter-spacing:.03em;line-height:1}
+html body #hvDailyRoot .hv-dl-act small{font-size:2.2cqw;font-weight:800;color:#ffd98a;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html body #hvDailyRoot .hv-dl-act.is-ready{background:url('assets/ui/kit/ghd/btn-jade.webp') center/100% 100% no-repeat,#2f6a55;
+  animation:hvDlAct 1.8s ease-in-out infinite}
+html body #hvDailyRoot .hv-dl-act:active:not(:disabled){transform:translateY(.4cqw) scale(.98)}
+html body #hvDailyRoot .hv-dl-act:disabled{filter:grayscale(.75) brightness(.7);cursor:default}
+@keyframes hvDlAct{0%,100%{box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.55),0 0 0 rgba(120,240,190,0)}50%{box-shadow:0 .6cqw 1.4cqw rgba(0,0,0,.55),0 0 2.6cqw rgba(140,240,190,.55)}}
+html body #hvDailyRoot .hv-dl-chests .hv-daily-mile{font-size:2.3cqw!important}
+html body #hvDailyRoot .hv-dl-chests .hv-daily-mile:not(:disabled):not(.is-got){animation:hvDlChest 1.4s ease-in-out infinite}
+@keyframes hvDlChest{0%,100%{filter:drop-shadow(0 0 0 rgba(255,200,90,0))}50%{filter:drop-shadow(0 0 2cqw rgba(255,210,100,.95))}}
+html body #hvDailyRoot .hv-dl-days .hv-daily-day small{font-size:2.2cqw!important}
+@media(prefers-reduced-motion:reduce){html body #hvDailyRoot .hv-dl-act.is-ready,html body #hvDailyRoot .hv-dl-rows .is-ready .hv-daily-claim,html body #hvDailyRoot .hv-dl-chests .hv-daily-mile{animation:none!important}}
 </style>

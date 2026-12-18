@@ -69,7 +69,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "Ông Phở Lv.1 🔥 68.160 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè H"
+        "AN Lv.1 🔥 63.960 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè Hòm th"
       ],
       "attrs": [
         {
@@ -81,7 +81,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "Ông Phở Lv.1 🔥 68.160 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè H"
+        "AN Lv.1 🔥 63.960 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè Hòm th"
       ],
       "attrs": [
         {
@@ -195,7 +195,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "AN BÁ ĐẠO Ông Phở Lực chiến 37.690 Cấp 1 · EXP 0/100 500 800 120/120 CHƯƠNG 1 · "
+        "AN BÁ ĐẠO AN Lực chiến 63.960 Cấp 1 · EXP 0/100 500 800 120/120 CHƯƠNG 1 · CHINH"
       ],
       "attrs": [
         {
@@ -285,7 +285,7 @@
       "attrs": [
         {
           "id": "gameCanvas",
-          "aria-label": "Sân đấu 2,5D với 6 chiến binh phe ta và 4 chiến binh phe địc"
+          "aria-label": "Sân đấu 2,5D với 4 chiến binh phe ta và 4 chiến binh phe địc"
         }
       ],
       "canvas": [
@@ -297,7 +297,7 @@
       "count": 1,
       "visible": 0,
       "texts": [
-        "Ông Phở vận lực Basic"
+        "Thổ A · Thương Phá Sa Trường"
       ],
       "attrs": [
         {
@@ -309,7 +309,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "Basic • Vận lực"
+        "Thương Phá Sa Trường"
       ],
       "attrs": [
         {
@@ -321,9 +321,9 @@
       "count": 3,
       "visible": 0,
       "texts": [
-        "1 Thiết Vá Chấn KìnhLao tới quét chiếc vá hai nhịp; mỗi lần chạm có thể bồi Nêm ",
-        "2 Thiết Vá Chấn KìnhLiên kích 2–3 nhịp • bạo kích tăng theo Nêm Vị • 50 khí",
-        "3 Thiết Vá Long TriềuQuét toàn địch; mỗi tầng Nêm Vị tăng sát thương, đủ 3 tầng "
+        "1 Thương Phá Sa TrườngThổ A ném ba mũi trường thương bạc vào một mục tiêu; mỗi m",
+        "2 Thương Phá Sa TrườngAlias hiển thị của đòn thường, Thổ A không có Skill tiêu h",
+        "3 Sa Trường Thiết BíchThổ A bật nhảy lên không, xoay thương gom gió rồi ném bốn "
       ],
       "attrs": [
         {
@@ -341,7 +341,7 @@
       "count": 1,
       "visible": 0,
       "texts": [
-        "ÔP›nullTĐnullGHnullTMnullLYTT"
+        "null›nullnullnullnullnullnullnull"
       ],
       "attrs": [
         {
@@ -354,7 +354,7 @@
       "count": 1,
       "visible": 0,
       "texts": [
-        "MỤC TIÊU · KHIÊU CHIẾN 15 HIỆPHiệp 1/15 · HP 338.024 · 88.560 Một trận duy nhất,"
+        "MỤC TIÊU · KHIÊU CHIẾN 15 HIỆPHiệp 1/15 · HP 724.828 · 36.040 Một trận duy nhất,"
       ],
       "attrs": [
         {
@@ -381,7 +381,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH Ông Phở Lv.1 ★★★★★ Đình Lôi — Vệ Binh Trống Đồng "
+        "✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH MVP Bé An Lv.1 ★★★★★ Đinh Ba Hải Tặc Câm Lv.1 ★★★"
       ],
       "attrs": [
         {
@@ -417,7 +417,7 @@
       "count": 1,
       "visible": 0,
       "texts": [
-        "CHIẾN THẮNG KHẢI HOÀN Tà Phái đã bị quét khỏi chiến trường. Ô MVP · CHIẾN TƯỚNG "
+        "CHIẾN THẮNG KHẢI HOÀN Tà Phái đã bị quét khỏi chiến trường. NULL MVP · CHIẾN TƯỚ"
       ],
       "attrs": [
         {
@@ -429,7 +429,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH Ông Phở Lv.1 ★★★★★ Đình Lôi — Vệ Binh Trống Đồng "
+        "✦ CHIẾN BÁO PHE TA VS PHE ĐỊCH MVP Bé An Lv.1 ★★★★★ Đinh Ba Hải Tặc Câm Lv.1 ★★★"
       ],
       "attrs": [
         {

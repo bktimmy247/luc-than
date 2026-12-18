@@ -20,7 +20,7 @@ test('Hồng Thương registry: idea-locked kit + temp technical name (all numbe
  assert.equal(resolveSplusExtraId('hong-thuong'),'hero_splus_hong_thuong');
  assert.equal(hero.actions.basic?.name,'Tam Điểm Phá Giáp');
  assert.equal(hero.actions.basic?.cost,0);
- assert.equal(hero.actions.ultimate?.name,'Kinh Hoồng Phá Trận');
+ assert.equal(hero.actions.ultimate?.name,'Kinh Hồng Phá Trận');
  assert.equal(hero.actions.skill?.name,'Tam Điểm Phá Giáp','skill slot là alias hiển thị');
  assert.equal(hero.actions.skill?.cost,0);
  assert.equal(hero.passive?.name,'Phá Trận');
