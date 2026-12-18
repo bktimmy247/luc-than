@@ -53,7 +53,7 @@ test('only a new Bé An solo on campaign 1-1 gets the opening duel', () => {
   const id = 'lt_seal_0_0';
   const intro = choose(base,id,player,screen,starter);
   assert.deepEqual(JSON.parse(JSON.stringify(intro)), [
-    {id:'enemy',row:'front',stats:{hp:700,atk:67,def:27,spd:85,mp:0}}
+    {id:'enemy',row:'front',stats:{hp:180,atk:22,def:13,spd:85,mp:0}}
   ]);
   assert.equal(base[0].stats.hp, 2000);
   assert.equal(choose(base,id,{ ...player, flags:{} },screen,starter),base);

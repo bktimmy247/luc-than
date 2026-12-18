@@ -3755,8 +3755,8 @@ function openingCampaignEncounter(encounter, battleId, player, screen, allies) {
   const cap = (value, max, min = 1) => Math.max(min, Math.min(Number(value) || min, Math.floor(max)));
   const st = firstFoe.stats;
   return [{ ...firstFoe, row: 'front', stats: {
-    ...st, hp: cap(st.hp, an.hpMax * 0.7), atk: cap(st.atk, an.atk * 0.45),
-    def: cap(st.def, an.def * 0.5, 0), spd: cap(st.spd, an.spd * 0.85), mp: 0
+    ...st, hp: cap(st.hp, an.hpMax * 0.18), atk: cap(st.atk, an.atk * 0.15),
+    def: cap(st.def, an.def * 0.25, 0), spd: cap(st.spd, an.spd * 0.85), mp: 0
   } }];
 }
 function runBattle(battleId, onEnd){
