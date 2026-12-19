@@ -45,7 +45,7 @@ async function record(page,clip,run,{maxWidth,maxHeight}){ // frames come in at 
       row.cropped=!!sharp;try{if(sharp)row.frameWidth=(await sharp(readFileSync(frames[0].file)).metadata()).width;}catch{}
       for(let i=0;i<frames.length;i++){
         let buf=readFileSync(frames[i].file);
-        if(sharp){try{const m=await sharp(buf).metadata(),k=m.width/960;buf=await sharp(buf).extract({left:Math.round(250*k),top:Math.round(80*k),width:Math.round(560*k),height:Math.round(240*k)}).jpeg({quality:74}).toBuffer();}catch(e){row.cropError=String(e.message||e);}}
+        if(sharp&&!VIEW){try{const m=await sharp(buf).metadata(),k=m.width/960;buf=await sharp(buf).extract({left:Math.round(250*k),top:Math.round(80*k),width:Math.round(560*k),height:Math.round(240*k)}).jpeg({quality:74}).toBuffer();}catch(e){row.cropError=String(e.message||e);}}
         writeSync(1,'HV_REC:'+label+':'+clip+':'+i+':'+(frames[i].t-frames[0].t).toFixed(4)+':'+buf.toString('base64')+'\n');
       }
     }
@@ -56,7 +56,8 @@ async function record(page,clip,run,{maxWidth,maxHeight}){ // frames come in at 
 
 const page=await browser.page(960,540,2);
 // screencast frames come at CSS size; ask Chrome to scale the view image so the 4px bar keeps its device pixels
-await page.send('Emulation.setDeviceMetricsOverride',{width:960,height:540,deviceScaleFactor:2,mobile:false,scale:2}).catch(e=>report.errors.push('scale: '+e.message));
+const VIEW={x:250,y:80,width:560,height:240,scale:1.7}; // the strip where both front lines and their HP bars sit
+const zoomView=()=>page.send('Emulation.setDeviceMetricsOverride',{width:960,height:540,deviceScaleFactor:2,mobile:false,viewport:VIEW}).catch(e=>report.errors.push('viewport: '+e.message));
 try{
   const session='hpbar-'+label;
   const cfg={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,
@@ -78,6 +79,7 @@ try{
     const ok=await page.evaluate(`__HON_VIET__.qaForceAuthoredAction(${JSON.stringify(id)},${JSON.stringify(action)}).then(r=>r,e=>String(e))`,true).catch(e=>String(e));
     await sleep(pause);report.steps.push({id,action,ok,hp:await hpOf()});
   };
+  await zoomView();await sleep(300);
   await record(page,'thanh-mau',async()=>{
     await sleep(500);
     for(let i=0;i<4;i++)await act('qa-actor','basic',1500);
