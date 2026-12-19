@@ -7150,7 +7150,7 @@ function authoredReactionMotion(def,prev,now,r){
   fallSegs:segs,fallEnd:delayMs+fallMs};
 }
 // A falling reaction clears itself; the real death clip stays on screen forever.
-function authoredMotionExpired(m,elapsed){return !!m&&elapsed>=m.duration&&(m.kind!=='fall-die'||!!m.fall)&&!(m.follow&&typeof authoredFollowLive==='function'&&authoredFollowLive(m,performance.now()));}
+function authoredMotionExpired(m,elapsed){return !!m&&elapsed>=m.duration&&(m.kind!=='fall-die'||!!m.fall)&&!m.followActive&&!(m.follow&&typeof authoredFollowLive==='function'&&authoredFollowLive(m,performance.now()));}
 function authoredClipProgress(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
  let progress=elapsed/(c.durationMs||1);
@@ -10176,6 +10176,11 @@ function authoredFollowCue(info,s,wallAt){
 async function authoredRunFollowUps(info,cast,e,current){
  const cfg=info.spec&&info.spec.followUp,actor=info.actor,def=info.def,battleId=info.battleId;
  if(!cfg||!e||typeof e.nextAuthoredFollowUp!=='function'||typeof e.resolveAuthoredFollowUp!=='function')return {moved:false};
+ // The action's motion stays alive (and keeps NYX on the front layer, authoredDrawPriority) for the whole follow-up
+ // phase, also while she runs home and dashes out between strikes; a short basic would otherwise expire under her.
+ const motion=authoredMotions.get(actor.id);
+ if(motion)motion.followActive=true;
+ try{
  let moved=false;
  for(let n=0;n<8;n++){
   const f=e.nextAuthoredFollowUp(actor.id,cast.castId);if(!f)break;
@@ -10184,6 +10189,7 @@ async function authoredRunFollowUps(info,cast,e,current){
   if(!c||!target||skipping||!Array.isArray(c.frames)){e.resolveAuthoredFollowUp(actor.id,cast.castId);updateTeamCounters();splusStateView();continue;}
   const sp=Math.max(.2,authoredSpeed()),ms=x=>Math.max(0,Number(x)||0)/sp,reduced=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
   if(!await sleepVisualMilliseconds(ms(c.gap),battleId)||!current())return false;
+  if(motion&&authoredMotions.get(actor.id)!==motion&&!authoredMotions.has(actor.id))authoredMotions.set(actor.id,motion);
   const col=authoredDashTint(def,0),mo=authoredMotions.get(actor.id);
   if(f.type==='chain'){
    // Truy kích (owner 19/12/2026 "nhân vật trở lại vị trí rồi mới lại lao lên địch đánh tiếp"): she steps back to her
@@ -10221,6 +10227,7 @@ async function authoredRunFollowUps(info,cast,e,current){
   if(!await sleepVisualMilliseconds(Math.max(0,playMs+holdMs-strikeIn),battleId)||!current())return false;
  }
  return {moved};
+ }finally{if(motion){motion.followActive=false;}}
 }
 async function performAuthoredAction(actor,action,target,e,battleId){
  const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',spec=def.battle.actions[kind];

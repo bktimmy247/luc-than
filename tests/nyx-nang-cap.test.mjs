@@ -190,6 +190,7 @@ test('runtime: an extra slash replays her frames on the spot; truy kích goes ho
   assert.deepEqual(s.floaters.map(f=>f[1]),['ĐÁNH THÊM','TRUY KÍCH']);
   assert.equal(s.ghosts.length,0,'no blink: she runs, she does not teleport');
   const m=s.context.authoredMotions.get('1:nyx');assert.ok(m.follow,'the body is on the follow-up frames');
+  assert.equal(m.followActive,false,'released once the follow-ups are done');
 });
 test('runtime: follow-up frames run a..b over ms, hold b, then hand back to the action clock',()=>{
   const s=stage([]);
@@ -201,6 +202,7 @@ test('runtime: follow-up frames run a..b over ms, hold b, then hand back to the 
   assert.equal(s.context.authoredFollowFrame(m,550),9);
   assert.equal(s.context.authoredFollowFrame(m,600),-1);
   assert.equal(s.context.authoredMotionExpired({duration:10,kind:'basic',follow:{at:0,ms:1e9,hold:0}},20),false,'not dropped mid follow-up');
+  assert.equal(s.context.authoredMotionExpired({duration:10,kind:'basic',followActive:true},20),false,'not dropped between follow-up strikes (running home, dashing out)');
   assert.equal(s.context.authoredMotionExpired({duration:10,kind:'basic'},20),true,'other motions expire as before');
 });
 test('runtime: skipping resolves every follow-up at once with no staging; heroes without followUp never reach it',async()=>{
