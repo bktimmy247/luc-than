@@ -296,18 +296,18 @@ function drawBeAnWinterUnder(ctx,info,age,time,lv,thawing=false){
  beAnCell(ctx,'bd-cloud',0,-m-e+d0,-m*.6-e-Math.sin(t*.0003)*10,W+2*m+2*e,H+1.2*m+2*e,.9*lv,'source-over');
  ctx.restore();
 }
-// Snow in two depths. Behind the heroes: 46 small crystals and soft flakes, slow. In front: 16 large out-of-focus
+// Snow in two depths. Behind the heroes: 72 small crystals and soft flakes, slow. In front: 22 large out-of-focus
 // flakes and crystals, faster, so the heroes stand inside the snowfall. The wind leans the way she throws; the second
 // and third landings gust it on.
 function beAnSnow(ctx,t,lv,age,info,front){
- const W=WORLD.width,H=WORLD.height,n=front?16:46,dir=info.plan?.dir||1,hits=BE_AN_META.timeline.ultimate.hits;
+ const W=WORLD.width,H=WORLD.height,n=front?22:72,dir=info.plan?.dir||1,hits=BE_AN_META.timeline.ultimate.hits;
  let gust=0;for(let h=1;h<3;h++){const d=age-hits[h];if(d>0)gust+=(1-Math.exp(-d/260))*(h===2?1.6:1);}
  for(let i=0;i<n;i++){
   const R=k=>beAnRand(i+(front?500:0),k),z=front?1.6+R(1)*1.4:.45+R(1)*.6,vy=(front?.16:.055)+R(2)*.05*z,life=(H+200)/vy;
   const p=((t+R(3)*life)%life)/life,y=-100+p*(H+200),span=W+300;
   const x=(((R(4)*span+t*.018*z*dir+Math.sin(t*.0013*(.5+R(5))+i)*30*z+gust*dir*70*z)%span)+span)%span-150;
-  const cell=front?(R(6)<.7?3+(i&1):i%3):(R(6)<.6?i%3:R(6)<.92?3:5),s=(front?34:16)*z;
-  const a=lv*(front?.5:.75)*Math.min(1,p*8)*(.75+.25*Math.sin(t*.003+i));
+  const cell=front?(R(6)<.7?3+(i&1):i%3):(R(6)<.6?i%3:R(6)<.92?3:5),s=(front?36:20)*z;
+  const a=lv*(front?.6:.85)*Math.min(1,p*8)*(.75+.25*Math.sin(t*.003+i));
   ctx.save();ctx.translate(x,y);ctx.rotate(t*.0024*(R(7)-.5)+R(8)*6);beAnCell(ctx,'bd-sprites',cell,-s/2,-s/2,s,s,a,'source-over');ctx.restore();
  }
 }
