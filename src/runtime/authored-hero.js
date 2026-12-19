@@ -1414,7 +1414,7 @@ function authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,mirror,opts,c){
 // its own mirror image reflected about that border line, in a band `depth` cell px deep. bits per frame (hex digit):
 // 1 left, 2 right, 4 top, 8 bottom. Opt-in by hero slug + clip key.
 var AUTHORED_VFX_REFLECT={
- 'lang-nguyet|vfx-ultimate':{depth:50,bits:'444444444444440888888888'}
+ 'lang-nguyet|vfx-ultimate':{depth:50,bits:'0000005555555555555444cccccccccccc888888'}
 };
 function authoredVfxReflect(ctx,def,key,frame,heightPx,x,y,mirror,opts,c){
  const cfg=def&&AUTHORED_VFX_REFLECT[def.slug+'|'+key];if(!cfg)return false;

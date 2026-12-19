@@ -98,15 +98,21 @@
     "clip": "ultimate",
     "release": 4110,
     "hits": [
-     4970,
-     5060,
-     5149,
-     5239,
-     5329,
-     5418
+     8688,
+     8928,
+     9168,
+     9408,
+     9648,
+     9888,
+     10128,
+     10368,
+     10608,
+     10848,
+     11088,
+     11328
     ],
-    "vfxEnd": 5550,
-    "recovery": 6000,
+    "vfxEnd": 12110,
+    "recovery": 12110,
     "sfx": [
      {
       "cue": "lang-nguyet-ultimate",
@@ -121,7 +127,7 @@
      "heightFactor": 3.2,
      "shake": 7
     },
-    "_proto": "PROTOTYPE 18/12/2026: spear-cylinder VFX (24f/60ms) + spear-sfx-v3; hits = launch times of the clip after release; old cinematic block removed so the VFX/SFX sync can be judged cleanly"
+    "_proto": "PROTOTYPE 19/12/2026: spear-cylinder v10 VFX (40f/200ms = 8.0 s, 12 spears, 4-turn disc) + old spear-sfx-v3 (1.44 s, MISMATCHED: tuned to the old 24f/60ms clip) ; hits = 12 impact times of the v10 clip after release (4.578/4.818/5.058/5.298/5.538/5.778/6.018/6.258/6.498/6.738/6.978/7.218 s)"
    }
   },
   "reactions": {
