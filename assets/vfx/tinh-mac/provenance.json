@@ -5,13 +5,14 @@
   },
   "clips": {
     "vfx-basic": {
-      "file": "vfx-basic-7eaf34f6.webp",
+      "file": "vfx-basic-24b208fa.webp",
       "frames": 16,
       "cols": 8,
       "rows": 2,
-      "cellW": 300,
+      "cellW": 308,
+      "padRight": 8,
       "cellH": 169,
-      "atlasWidth": 2400,
+      "atlasWidth": 2464,
       "atlasHeight": 338,
       "frameMs": 60,
       "blend": "source-over",
@@ -43,10 +44,10 @@
         1920,
         1080
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked; corner edges filled by mirror, axis per frame (frame:x 9:156,10:152,11:154,12:154,13:150), corner 39px, no pad; right edge widened 8px with the frame mirrored about its own axis (frame:x 12:154)",
       "role": "basic VFX (owner clip vfxatk: crescent blue soul-flame slash wave)",
-      "sha256": "7eaf34f6c142af9017637b5352132fc4990690243bf6338253412678774e339b",
-      "bytes": 317402
+      "sha256": "24b208facbf668c69e5941cbb04683c76df5abd30e8da7f1b4ef34c93e154887",
+      "bytes": 306966
     },
     "vfx-ultimate": {
       "file": "vfx-ultimate-29b85819.webp",

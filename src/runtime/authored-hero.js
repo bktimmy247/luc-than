@@ -1694,9 +1694,39 @@ var AUTHORED_VFX_HOLD={
  'chuc-long-hoa-dong|vfx-ultimate':{12:11,13:14}
 };
 function authoredHoldFrame(def,key,frame){const t=def&&AUTHORED_VFX_HOLD[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
+// Basic-attack edges (owner 19/12/2026 "ko để chiếu bị dính mép frame"): a few painted frames still run into their own cell
+// border after the corner/right-edge fills. Like AUTHORED_VFX_HOLD, such a frame is drawn as its clean neighbour, but only
+// where the clip is drawn as a projectile/impact (drawAuthoredVfxClip); frame 0 of a static projectile is the first whole
+// frame of the thrown object. Opt-in by hero slug + clip key: {frame: shown frame}.
+var AUTHORED_VFX_EDGE_FRAME={
+ 'can-hon-phan-quan|vfx-basic':{11:10},
+ 'chi-dien-hon-su|vfx-basic':{0:3},
+ 'cot-luan-thiet-nu|vfx-basic':{0:4},
+ 'dang-lung-ngu-nu|vfx-basic':{0:5},
+ 'dao-ngau-tuong-quan|vfx-basic':{12:13},
+ 'ho-lo-thon-thien-dong|vfx-basic':{12:11},
+ 'hoa-nghiet-nu|vfx-basic':{8:9},
+ 'khac-an-lao-tuong|vfx-basic':{0:4},
+ 'kim-o-chien-than|vfx-basic':{0:1},
+ 'lang-nguyet|vfx-basic':{0:1,9:8,13:14},
+ 'lang-tieu|vfx-basic':{0:1},
+ 'mong-diep-lang|vfx-basic':{0:4},
+ 'nam-doc-tieu-vu|vfx-basic':{0:2},
+ 'ngu-cot-kiem-co|vfx-basic':{0:3},
+ 'thach-dien-phat-tu|vfx-basic':{9:8},
+ 'thanh-de-xuan-than|vfx-basic':{0:3,9:8,11:12},
+ 'thiet-thi-ma-quan|vfx-basic':{0:2},
+ 'trieu-cot-ba-bong|vfx-basic':{0:2},
+ 'trung-co-dong-tu|vfx-basic':{7:6}
+};
+// Where a basic attack's impact clip opens with the painted strike still travelling in from its cell border (the art
+// enters from the edge of the frame), the impact starts on the first whole frame instead: the projectile or the lunge
+// has already brought the strike to the victim. Same rule as hero.json impact.startFrame, which wins when it is set.
+var AUTHORED_BASIC_IMPACT_START={'can-hon-phan-quan':2,'chi-dien-hon-su':3,'cot-luan-thiet-nu':4,'dang-lung-ngu-nu':5,'dao-ngau-tuong-quan':5,'khac-an-lao-tuong':4,'kim-o-chien-than':1,'lang-nguyet':1,'lang-tieu':1,'mong-diep-lang':4,'nam-doc-tieu-vu':2,'nghiep-hoa-tu-la':3,'ngu-cot-kiem-co':3,'tam-ti-lao-mau':2,'thanh-de-xuan-than':3,'thiet-hac-dao-nhan':2,'thiet-thi-ma-quan':2,'trieu-cot-ba-bong':2,'trung-co-dong-tu':6};
+function authoredEdgeFrame(def,key,frame){const t=def&&AUTHORED_VFX_EDGE_FRAME[def.slug+'|'+key];if(!t)return frame;const f=t[frame];return Number.isInteger(f)?f:frame;}
 function drawAuthoredVfxClip(ctx,def,key,age,x,y,heightPx,opts={}){
  const c=def.clips[key];if(!c)return;
- const frame=authoredHoldFrame(def,key,c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60))));
+ const frame=authoredEdgeFrame(def,key,authoredHoldFrame(def,key,c.frames<=1?0:Math.min(c.frames-1,Math.floor(age/(c.frameMs||60)))));
  authoredSprite(ctx,def,key,frame,x,y,heightPx/c.cellH,!!opts.mirror,opts);
  if(def&&AUTHORED_VFX_MIRROR[def.slug+'|'+key])authoredVfxMirrorFill(ctx,def,key,frame,heightPx,x,y,!!opts.mirror,opts,c);
  if(def&&AUTHORED_VFX_REFLECT[def.slug+'|'+key])authoredVfxReflect(ctx,def,key,frame,heightPx,x,y,!!opts.mirror,opts,c);
@@ -2474,7 +2504,9 @@ function authoredFlourishCell(def,key,frame,crop,feather,tint,harden){
  const hit=authoredFlourishCells.get(k);if(hit)return hit;
  const f=Math.max(0,Math.min(c.frames-1,Math.floor(frame))),pi=Math.floor(f/c.pageFrames),page=c.pages[pi],local=f-pi*c.pageFrames;
  const image=authoredPage(def,key,pi,page,c);if(!authoredReady(image))return null;
- const cr=Array.isArray(crop)?crop:[0,0,1,1],sx=Math.round(cr[0]*c.cellW),sy=Math.round(cr[1]*c.cellH),w=Math.max(1,Math.round((cr[2]-cr[0])*c.cellW)),h=Math.max(1,Math.round((cr[3]-cr[1])*c.cellH));
+ // padRight: cells widened on the right by an edge fill (basic-attack edges, owner 19/12/2026); crops keep meaning the
+ // original cell so ultimate flourishes cut the same pieces as before.
+ const cw=c.cellW-(Number(c.padRight)||0),cr=Array.isArray(crop)?crop:[0,0,1,1],sx=Math.round(cr[0]*cw),sy=Math.round(cr[1]*c.cellH),w=Math.max(1,Math.round((cr[2]-cr[0])*cw)),h=Math.max(1,Math.round((cr[3]-cr[1])*c.cellH));
  let cv;try{
   cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');if(!g)return null;
   const src=[local%page.cols*c.cellW+sx,Math.floor(local/page.cols)*c.cellH+sy,w,h];g.drawImage(image,...src,0,0,w,h);
@@ -3403,9 +3435,11 @@ function drawAuthoredHeroVfx(ctx,time){
    }
   }
   if(spec.impact)for(const hit of spec.hits){
-   const local=age-hit,c=def.clips[spec.impact.vfx];if(!c||local<0||local>c.frames*(c.frameMs||60))continue;
+   const local=age-hit,c=def.clips[spec.impact.vfx];if(!c||local<0)continue;
+   const edge=spec.impact.startFrame==null&&info.kind==='basic'&&AUTHORED_BASIC_IMPACT_START[def.slug]||0,sf=spec.impact.startFrame!=null?Number(spec.impact.startFrame)||0:edge;
+   if(local>(c.frames-edge)*(c.frameMs||60))continue; // an edge start ends with the clip's last frame, it does not hold it
    const hitIdx=spec.hits.indexOf(hit),onto=info.plan&&spec.hitTargets?info.plan[hitIdx].targets.map(getUnit).filter(Boolean):victims;
-   for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+(Number(spec.impact.startFrame)||0)*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scale||1));}
+   for(const t of onto){const h=authoredBodyHeight(t);drawAuthoredVfxClip(ctx,def,spec.impact.vfx,local+sf*(c.frameMs||60),t.x,t.y-h*.5,h*(spec.impact.scale||1));}
   }
  }
  if(typeof drawAuthoredVolleys==='function')drawAuthoredVolleys(ctx,time); // opt-in ultimate.volley (Thổ A)

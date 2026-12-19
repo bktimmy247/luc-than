@@ -20,7 +20,7 @@ const unit=(id,sourceId,team,slot,extra={})=>({id,sourceId,name:sourceId,team,sl
 const FOES=['lang_van','khiet_dan','hoa_tinh_lan','tieu_linh','khaos','thach_thai_mau'];
 // hero id -> actions to force, in order
 // hero:actions[:flags]  flags: shield (every foe starts with a big shield), dodge (the actor's accuracy is low, foes evade)
-const PLAN=(process.env.HV_ATK_PLAN||'mo_bia_kiem_khach:basic+basic,bach_ho_sat_than:basic+basic,kinh_ho_yeu:basic+basic,khaos:basic+basic,thiet_thi_ma_quan:basic+basic+basic:shield,xich_nhat_dao_dong:ultimate,chu_tuoc_hoa_than:ultimate,lang_van:ultimate,hoa_tinh_lan:basic+basic+basic:dodge')
+const PLAN=(process.env.HV_ATK_PLAN||'cot_luan_thiet_nu:basic+basic,chuc_long_hoa_dong:basic+basic,thach_dien_phat_tu:basic+basic,khac_an_lao_tuong:basic+basic,chu_tuoc_hoa_than:basic+basic,lang_chan:basic+basic,bich_diep_thuyen_phu:basic+basic,hoa_tinh_lan:basic+basic+basic:dodge')
   .split(',').filter(Boolean).map(s=>{const [h,a,f]=s.split(':');return {hero:h,actions:(a||'basic').split('+'),flags:(f||'').split('+').filter(Boolean)};});
 
 // main has no qaSetShield yet: add the same QA-only hook to the build under test so both sides can show shielded hits.
@@ -59,8 +59,8 @@ for(const {hero,actions,flags} of PLAN){
     const session='atk-'+hero+'-'+label;
     const cfg={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,
       objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
-      heroes:[unit('qa-actor',hero,'player',1,{speed:400,...(flags.includes('dodge')?{accuracy:55}:{})}),unit('qa-ally-0','luc_anh','player',0),unit('qa-ally-2','dinh_loi','player',2),
-        ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,...(flags.includes('dodge')?{evasion:45}:{})}))]};
+      heroes:[unit('qa-actor',hero,'player',1,{speed:400,...(flags.includes('dodge')?{accuracy:0}:{})}),unit('qa-ally-0','luc_anh','player',0),unit('qa-ally-2','dinh_loi','player',2),
+        ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,...(flags.includes('dodge')?{evasion:100}:{})}))]};
     await page.send('Page.navigate',{url:browser.origin+'/__atk_blank'});await sleep(400);
     await page.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(cfg))})`);
     await page.send('Page.navigate',{url:browser.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session});
