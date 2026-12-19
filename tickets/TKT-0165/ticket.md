@@ -25,3 +25,13 @@ lại được. Màn nhỏ vẫn phải đọc được nhãn chặn.
 - RED: hồi quy kệ mới thất bại trên 1b124697 (nút chọn/mua tách riêng).
 - GREEN: kệ ngang, popup thông tin chỉ đọc, không sửa domain.
 - Ảnh: xem [nguồn và thông số](../../assets/ui/shop/hac-thi-art.md).
+
+### QA 19/12 (Chromium; iPhone/Safari thật chưa thử)
+
+Build production chạy cục bộ. Từ Thành Chính bấm Hắc Thị → Hắc Thị,
+320×568, 390×844, 1280×800: đủ 8 món; chạm ly cà phê đổi hình và giá
+không trừ Vàng. Mua cà phê: −160 Vàng, +20 thể lực; sau đó «Đã mua».
+Mua Gói Tinh Hỏa ở cuối kệ: −50 Ngọc, kệ không nhảy vị trí.
+Kiểm vuốt cảm ứng Chromium 390×844 không tự chọn hay mua.
+Về Chợ Lục Châu và vào/ra Tụ Bảo Các vẫn hoạt động. Không có lỗi JS
+hoặc tải ảnh quầy. Build không nạp nền quầy khi còn ở màn chọn chợ.
