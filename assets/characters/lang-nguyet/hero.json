@@ -127,7 +127,7 @@
      "heightFactor": 3.2,
      "shake": 7
     },
-    "_proto": "PROTOTYPE 19/12/2026: spear-cylinder v10 VFX (40f/200ms = 8.0 s, 12 spears, 4-turn disc) + old spear-sfx-v3 (1.44 s, MISMATCHED: tuned to the old 24f/60ms clip) ; hits = 12 impact times of the v10 clip after release (4.578/4.818/5.058/5.298/5.538/5.778/6.018/6.258/6.498/6.738/6.978/7.218 s)"
+    "_proto": "PROTOTYPE 19/12/2026: spear-cylinder v10 VFX (40f/200ms = 8.0 s, 12 spears, 4-turn disc) + spear-sfx-v4.wav (8.45 s, 44.1 kHz stereo, attacks aligned to the clip at 4.5777+0.24k s) ; hits = 12 impact times of the v10 clip after release (4.578/4.818/5.058/5.298/5.538/5.778/6.018/6.258/6.498/6.738/6.978/7.218 s)"
    }
   },
   "reactions": {
