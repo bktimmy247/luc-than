@@ -12,8 +12,8 @@ function beAnBodyHeight(u){return typeof battleCharacterBody==='function'?battle
 //  hit 0  a pack of small seals drops on every enemy, OFF the beat (each lands on its own moment);
 //  hit 1  one seal per enemy row belly-slides across the row (vfx-ultimate splash-slide frames), hitting each
 //         enemy the moment it passes over them, front row first;
-//  hit 2  Bé An hurls one GIANT seal into the middle of the enemy team: the shadow grows, it slams down, a water
-//         ring rolls out, every footprint left by hits 0-1 bursts into a water spout (seal pup leaping out), and
+//  hit 2  Bé An hurls one GIANT seal into the middle of the enemy team: the shadow grows, it slams down and bounces
+//         three times (BE_AN_GIANT_HOPS), a water ring rolls out at each landing, every footprint left by hits 0-1 bursts into a water spout (seal pup leaping out), and
 //         whoever carries three footprints is sealed in a blue ice block (her water-shield, re-lit cold offline:
 //         scripts/hero/build-be-an-ice.py).
 // Every landing has weight: camera shake (stronger each wave), a short hit-stop on waves 2-3, a water ring under the
@@ -22,6 +22,41 @@ function beAnBodyHeight(u){return typeof battleCharacterBody==='function'?battle
 // Damage and rules are the domain's: still 3 contacts per enemy (100% ATK each, final +40%/footprint, 40% armor
 // pierce, freeze at 3 footprints). Only WHEN each enemy's contact resolves inside its wave follows the drawing.
 const BE_AN_ULT_OFFBEAT=[-150,40,-70,170,-20,110],BE_AN_ULT_FALL=480,BE_AN_ULT_SLIDE=640,BE_AN_ULT_GIANT_FALL=330;
+// The giant's tail (owner 19/12/2026: "cho con hải cẩu to cuối cùng nó nảy lên xuống 3 lần ... vfx nhịp nhanh quá ko
+// đã con mắt"): after the slam it bounces three times, each hop lower, like a heavy ball losing height. Every landing
+// pays off something so the ending breathes: the slam deals the damage, landing 1 bursts the footprints into water
+// spouts, landing 2 seals the triple-marked enemies in ice, landing 3 is a little hop before it sits and fades.
+// Source ms after hits[2]; h is the hop height in giant body heights. The timeline's vfxEnd/recovery grew to make room;
+// the clock keeps the rate of the old window (release..BE_AN_ULT_RATE_END in the default ultimate phase), so the
+// first two waves, the slam and the ult sound play exactly as before and the bounces simply add wall time.
+const BE_AN_GIANT_HOPS=[{up:300,land:820,h:1.15},{up:1010,land:1440,h:.68},{up:1600,land:1940,h:.34}],BE_AN_GIANT_SIT=[2100,2480,2780];
+const BE_AN_ULT_RATE_END=6650,BE_AN_ULT_BODY_END=6650; // old recovery: the clock rate's window; her own return arc ends there too, she idles while the giant bounces
+function beAnGiantLandings(){return [0,...BE_AN_GIANT_HOPS.map(h=>h.land)];}
+// Pose of the giant d source ms after the slam: drawing frame, lift (body heights), squash/stretch and fade.
+// Frames: 87-95 belly hits the water, 105-107 pushes off, 114-117 round in the air, 118-119 tips forward, 120-132 sits.
+function beAnGiantPose(d){
+ const H=BE_AN_GIANT_HOPS,[s0,s1,s2]=BE_AN_GIANT_SIT;
+ if(d<0)return null;
+ if(d<H[0].up){const p=d/H[0].up,q=Math.sin(p*Math.PI);return {frame:87+p*8,lift:0,sx:1+.12*q,sy:1-.14*q,alpha:1};}
+ for(let k=0;k<H.length;k++){
+  const hop=H[k],end=k+1<H.length?H[k+1].up:s0;
+  if(d<hop.land){
+   const p=(d-hop.up)/(hop.land-hop.up),st=p<.2?1+.12*(1-p/.2):p>.82?1+.1*(p-.82)/.18:1;
+   const frame=p<.18?105+p/.18*2.9:p<.74?114+(p-.18)/.56*3.9:118+(p-.74)/.26*1.9;
+   return {frame,lift:hop.h*4*p*(1-p),sx:1/Math.sqrt(st),sy:st,alpha:1};
+  }
+  if(d<end){const p=(d-hop.land)/(end-hop.land),q=Math.sin(p*Math.PI)*(.5+.5*hop.h/H[0].h);return {frame:90+p*5,lift:0,sx:1+.12*q,sy:1-.15*q,alpha:1};}
+ }
+ return {frame:Math.min(132,120+(d-s0)/(s1-s0)*12),lift:0,sx:1,sy:1,alpha:d<s1?1:Math.max(0,1-(d-s1)/(s2-s1))};
+}
+// Each bounce landing shakes the camera once, softer each time; the first holds the frame for a beat.
+function beAnGiantFeel(plan,k){
+ if(plan.hops?.has(k))return;(plan.hops??=new Set()).add(k);
+ if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
+ if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return;
+ if(typeof cameraShake!=='undefined')cameraShake=Math.max(cameraShake,[0,9,6,3.5][k]);
+ if(k===1&&typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,performance.now()+90);
+}
 function beAnUltimatePlan(actor,ids){
  const hits=BE_AN_META.timeline.ultimate.hits,dir=actor.team===TEAM_ENEMY?-1:1;
  const list=ids.map(getUnit).filter(Boolean),land=[new Map(),new Map(),new Map()],lanes=[];
@@ -201,20 +236,27 @@ function drawBeAnUltimate(ctx,info,plan,age,mirror,time){
   beAnSprite(ctx,'vfx-ultimate',frame,x-plan.dir*55*s,y,s,mirror);ctx.restore();
  }
  plan.land[1].forEach((at,id)=>{const t=getUnit(id);if(t)beAnRing(ctx,t.x,t.y+4,ringScale(t)*.85,age-at,420);});
- // Wave 3: the giant into the middle of the team, then the footprints burst and the triple-marked freeze.
+ // Wave 3: the giant into the middle of the team; it slams, then bounces three times (BE_AN_GIANT_HOPS).
  const c=plan.center,G=plan.giant,gx=c.x-plan.dir*55*G,start=hit2-BE_AN_ULT_GIANT_FALL;
  if(age>=start&&age<hit2){const p=(age-start)/BE_AN_ULT_GIANT_FALL;beAnSprite(ctx,'vfx-ultimate',40+47*p,gx,c.y-900*(1-p*p*p),G,mirror);}
  else if(age>=hit2){
-  const d=age-hit2;
-  beAnRing(ctx,c.x,c.y+8,G*1.05,d,700);beAnRing(ctx,c.x,c.y+8,G*.8,d-140,620);
-  if(d<900){ctx.save();ctx.globalAlpha*=beAnFade(d,420,480);beAnSprite(ctx,'vfx-ultimate',d<260?87+d/260*8:Math.min(117,106+(d-260)/400*11),gx,c.y,G,mirror);ctx.restore();}
+  const d=age-hit2,L=beAnGiantLandings(),body=BE_AN_META.clips['vfx-ultimate'].body||120;
+  L.forEach((at,k)=>{const w=[1,.82,.64,.46][k];beAnRing(ctx,c.x,c.y+8,G*1.05*w,d-at,700*w);if(k<2)beAnRing(ctx,c.x,c.y+8,G*.8*w,d-at-140,620*w);if(k&&d>=at)beAnGiantFeel(plan,k);});
+  const pose=beAnGiantPose(d);
+  if(pose&&pose.alpha>0){
+   ctx.save();ctx.globalAlpha*=pose.alpha;ctx.translate(gx,c.y);ctx.scale(pose.sx,1);ctx.translate(-gx,-c.y);
+   beAnSprite(ctx,'vfx-ultimate',pose.frame,gx,c.y-pose.lift*body*G,G,mirror,pose.sy);ctx.restore();
+  }
+  // landing 1: every footprint left by waves 1-2 bursts into a water spout (nearest first)
+  const spout=d-L[1];
   plan.burst.forEach((marks,id)=>{
-   const t=getUnit(id);if(!t)return;const q=d-Math.min(140,Math.hypot(t.x-c.x,t.y-c.y)/4);if(q<0||q>560)return;
+   const t=getUnit(id);if(!t)return;const q=spout-Math.min(140,Math.hypot(t.x-c.x,t.y-c.y)/4);if(q<0||q>560)return;
    ctx.save();ctx.globalAlpha*=beAnFade(q,380,180);beAnSprite(ctx,'vfx-basic',54+q/560*26,t.x,t.y,beAnScale(t)*(.75+.15*marks),mirror);ctx.restore();
   });
+  // landing 2: the triple-marked enemies are sealed in ice (the lingering block waits for this moment)
   for(const id of plan.frozen){
-   const t=getUnit(id);if(!t||t.hp<=0)continue;const q=d-80;if(q<0)continue;
-   const frame=q<300?q/300*9:BE_AN_ICE_HOLD[Math.floor((q-300)/90)%6],ice=beAnIces.get(id);if(ice)ice.seen=time;
+   const t=getUnit(id),ice=beAnIces.get(id);if(ice)ice.seen=time;if(!t||t.hp<=0)continue;const q=d-L[2]-40;if(q<0)continue;
+   const frame=q<300?q/300*9:BE_AN_ICE_HOLD[Math.floor((q-300)/90)%6];
    beAnIce(ctx,t,frame);
   }
  }
@@ -238,9 +280,10 @@ function drawBeAnUnder(ctx,time){
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.restore();};
   plan.land[0].forEach((at,id)=>{const t=getUnit(id);if(!t||t.hp<=0)return;const p=1-(at-age)/BE_AN_ULT_FALL;if(p>0&&age<at+120)shadow(t.x,t.y+2,beAnBodyHeight(t)*.28*Math.min(1,p),Math.min(1,p)*(age<at?1:1-(age-at)/120));});
   const hit2=BE_AN_META.timeline.ultimate.hits[2],c=plan.center,lead=hit2-age;
-  if(lead<480&&lead>-160)shadow(c.x,c.y+6,plan.giant*90*Math.min(1,1-lead/480),Math.min(1,1-lead/480)*(lead<0?1+lead/160:1));
+  if(lead<480&&lead>=0)shadow(c.x,c.y+6,plan.giant*90*Math.min(1,1-lead/480),Math.min(1,1-lead/480));
+  else if(lead<0){const pose=beAnGiantPose(-lead);if(pose){const up=pose.lift/BE_AN_GIANT_HOPS[0].h;shadow(c.x,c.y+6,plan.giant*90*(1-.4*up),(1-.55*up)*pose.alpha);}}
   if(typeof cameraZoom!=='undefined'&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)){
-   const z=Math.max(0,Math.min(1,(age-hit2+420)/420,(hit2+650-age)/300));
+   const z=Math.max(0,Math.min(1,(age-hit2+420)/420,(hit2+BE_AN_GIANT_SIT[1]-age)/400));
    if(z>0){cameraFocus={x:c.x,y:c.y-60};cameraZoom=Math.max(cameraZoom,.05*z);}
   }
  }
@@ -341,9 +384,10 @@ async function performBeAnAction(actor,action,target,e,battleId){
   if(!current())return;
   cast=e.act(actor.id,kind,target?.id,{deferBeAn:true});if(!cast.ok)return;
   const timeline=BE_AN_META.timeline[kind],duration=Math.max(timeline.recovery,timeline.vfxEnd,...timeline.hits);
-  info.clock=makeVfxClock('be-an',kind,info.release,duration,speed);
+  info.clock=makeVfxClock('be-an',kind,info.release,kind==='ultimate'?Math.min(duration,BE_AN_ULT_RATE_END):duration,speed);
+  if(kind==='ultimate'&&duration>BE_AN_ULT_RATE_END){info.clock.end=duration;info.clock.original=duration-info.release;info.clock.duration=info.clock.original/info.clock.rate;}
   info.targets=cast.targetIds;if(kind==='ultimate')info.plan=beAnUltimatePlan(actor,info.targets);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});info.start=performance.now();beAnActions.add(info);
-  beAnMotions.set(actor.id,{kind,start:info.start,speed,duration,clock:info.clock});
+  beAnMotions.set(actor.id,{kind,start:info.start,speed,duration:kind==='ultimate'?Math.min(duration,BE_AN_ULT_BODY_END):duration,clock:info.clock});
   setUnitState(actor,kind==='basic'?'attack':'ultimate',duration/speed);
   const title=globalThis.SPLUS42.catalog.find(h=>h.id===actor.sourceId)?.actions[kind]?.name;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;

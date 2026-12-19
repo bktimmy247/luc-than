@@ -10,9 +10,9 @@ function harness(speed,action,cancelAt=Infinity){
  return {c,e,actor,played,totals,state,run:()=>c.performBeAnAction(actor,action,e.unit('e0'),e,1),advanced:()=>advanced,now:()=>now};
 }
 for(const speed of [1,2,3])for(const action of ['basic','ultimate'])test(`${action} at x${speed}: exact hits, cue count, total and next turn`,async()=>{
- const h=harness(speed,action);await h.run();assert.equal(h.e.events.filter(x=>x.type==='damage').length,action==='basic'?2:18);assert.equal(h.played.length,action==='basic'?2:1);const timeline=meta.timeline[action],end=Math.max(timeline.recovery,timeline.vfxEnd,...timeline.hits),rate=(end-timeline.release)/(action==='basic'?700:1800);assert.equal(h.played[0][1],rate);if(action==='basic'){assert.equal(h.played[1][0],'be-an-basic-hit');assert.equal(h.played[1][1],rate);}assert.equal(h.advanced(),1);assert.equal(h.state.locked,false);assert.equal(h.totals[0],h.e.events.filter(x=>x.type==='damage').reduce((s,x)=>s+x.amount,0));const release=meta.timeline[action].release,tempo=action==='basic'?1.25:1.4,phase=action==='basic'?700:1800;assert.ok(Math.abs(h.now()-(release/(tempo*speed)+phase))<1);
+ const h=harness(speed,action);await h.run();assert.equal(h.e.events.filter(x=>x.type==='damage').length,action==='basic'?2:18);assert.equal(h.played.length,action==='basic'?2:1);const timeline=meta.timeline[action],end=Math.max(timeline.recovery,timeline.vfxEnd,...timeline.hits),rate=((action==='basic'?end:6650)-timeline.release)/(action==='basic'?700:1800);assert.equal(h.played[0][1],rate);if(action==='basic'){assert.equal(h.played[1][0],'be-an-basic-hit');assert.equal(h.played[1][1],rate);}assert.equal(h.advanced(),1);assert.equal(h.state.locked,false);assert.equal(h.totals[0],h.e.events.filter(x=>x.type==='damage').reduce((s,x)=>s+x.amount,0));const release=meta.timeline[action].release,tempo=action==='basic'?1.25:1.4,phase=action==='basic'?700:(end-release)/rate;assert.ok(Math.abs(h.now()-(release/(tempo*speed)+phase))<1);
 });
-test('scene change after the first seal contact cancels remaining contacts and does not advance the new battle',async()=>{const hits=meta.timeline.ultimate.hits;const tempo=1.4;const release=meta.timeline.ultimate.release,end=Math.max(meta.timeline.ultimate.recovery,meta.timeline.ultimate.vfxEnd,...hits);const cancelAt=release/tempo+((hits[0]+hits[1])/2-release)*1800/(end-release);const h=harness(1,'ultimate',cancelAt);await h.run();assert.equal(h.e.events.filter(x=>x.type==='damage').length,6);assert.equal(h.advanced(),0);assert.equal(h.totals.length,0);});
+test('scene change after the first seal contact cancels remaining contacts and does not advance the new battle',async()=>{const hits=meta.timeline.ultimate.hits;const tempo=1.4;const release=meta.timeline.ultimate.release,end=Math.max(meta.timeline.ultimate.recovery,meta.timeline.ultimate.vfxEnd,...hits);const cancelAt=release/tempo+((hits[0]+hits[1])/2-release)*1800/(6650-release);const h=harness(1,'ultimate',cancelAt);await h.run();assert.equal(h.e.events.filter(x=>x.type==='damage').length,6);assert.equal(h.advanced(),0);assert.equal(h.totals.length,0);});
 for(const team of ['player','enemy'])test('body and VFX mirror exactly once: '+team,()=>{
  const h=harness(1,'basic'),scales=[],draws=[];const ctx={save(){},restore(){},translate(){},scale:(x,y)=>scales.push([x,y]),drawImage:(...a)=>draws.push(a)};
  h.c.beAnSprite(ctx,'basic',49,100,400,1,team==='enemy');assert.equal(scales.length,1);assert.ok(Math.abs(scales[0][0]-(team==='enemy'?-1:1))<1e-9);assert.equal(draws.length,1);assert.ok(draws[0][1]>=0&&draws[0][2]>=0);
@@ -66,7 +66,14 @@ test('ultimate wave 3: giant seal slams the team centre on the final hit; footpr
  calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+200);
  const giant=calls.find(c=>c.key==='vfx-ultimate'&&c.scale===info.plan.giant);assert.ok(giant);assert.equal(giant.y,info.plan.center.y);
  assert.ok(info.plan.giant>2*h.c.beAnScale(h.e.unit('e0')));
- assert.ok(calls.some(c=>c.key==='shield'),'water ring');assert.equal(calls.filter(c=>c.key==='vfx-basic').length,6);
+ assert.ok(calls.some(c=>c.key==='shield'),'water ring');
+ // owner 19/12/2026: after the slam the giant bounces three times; landing 1 bursts the spouts, landing 2 the ice
+ assert.equal(calls.filter(c=>c.key==='vfx-basic'||c.key==='ice').length,0,'nothing bursts or freezes on the slam itself, the lingering ice waits too');
+ const hops=[[300,820],[1010,1440],[1600,1940]];let last=Infinity;
+ for(const [up,land] of hops){calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+(up+land)/2);const g=calls.find(c=>c.key==='vfx-ultimate'&&c.scale===info.plan.giant);assert.ok(g&&g.y<info.plan.center.y,'in the air');const lift=info.plan.center.y-g.y;assert.ok(lift<last,'each hop lower');last=lift;
+  calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+land+60);const l=calls.find(c=>c.key==='vfx-ultimate'&&c.scale===info.plan.giant);assert.equal(l.y,info.plan.center.y,'lands');}
+ calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+820+200);assert.equal(calls.filter(c=>c.key==='vfx-basic').length,6);assert.equal(calls.filter(c=>c.key==='ice').length,0);
+ calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+1440+200);
  assert.equal(calls.filter(c=>c.key==='ice').length,6);assert.ok(calls.filter(c=>c.key==='ice').every(c=>c.stretchY>1));
  // after the ultimate the ice stays for as long as the freeze holds, then goes
  calls.length=0;h.c.drawBeAnVfx(ctx0,1e7);assert.equal(calls.filter(c=>c.key==='ice').length,6,'ice lingers while frozen');
