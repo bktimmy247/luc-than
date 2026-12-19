@@ -129,35 +129,19 @@ const voiceBridge = String.raw`<script id="luc-anh-ultimate-voice-guaranteed">
        audio.muted=oldMuted;audio.volume=oldVolume;unlocking=null;
      });
    }catch(_e){
-     audio.muted=oldMuted;audio.volume=oldVolume;unlocking=Promise.resolve(false);
+     audio.muted=oldMuted;audio.volume=oldVolume;return Promise.resolve(false);
    }
    return unlocking;
  };
  try{audio.load();}catch(_e){}
  audio.addEventListener('ended',()=>{try{audio.currentTime=0;}catch(_e){}});
- const fallback=()=>{
-   if(window.HonVietSfx?.isBattleActive?.()===false)return Promise.resolve(false);
-   try{
-     const bus=getBus();
-     if(bus&&typeof bus.playVoice==='function'){
-       const p=bus.playVoice(URL,5);
-       if(p&&typeof p.catch==='function')p.catch(()=>{});
-       return p&&typeof p.catch==='function'?p.catch(()=>false):Promise.resolve(true);
-     }
-   }catch(_e){}
-   try{
-     const a=new Audio(URL);a.preload='auto';a.volume=1;
-     const p=a.play();return p&&typeof p.catch==='function'?p.catch(()=>false):Promise.resolve(true);
-   }catch(_e){return Promise.resolve(false);}
- };
+ const isActive=()=>window.HonVietSfx?.isBattleActive?.()!==false;
  const play=()=>{
-   if(window.HonVietSfx?.isBattleActive?.()===false)return Promise.resolve(false);
-   try{
-     audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=1;
-     const p=audio.play();
-     if(p&&typeof p.catch==='function')return p.catch(()=>Promise.resolve(fallback()).catch(()=>false));
-     return Promise.resolve(true);
-   }catch(_e){return fallback();}
+   if(!isActive())return Promise.resolve(false);
+   const bus=getBus();
+   if(typeof bus?.playVoice!=='function')return Promise.resolve(false);
+   // Keep the already primed media element, but let the shared combat owner play and stop it.
+   return bus.playVoice(URL,5,{element:audio,ready:unlocking,isActive}).catch(()=>false);
  };
  window.__HV_LUC_ANH_ULTIMATE_AUDIO_V2={audio,unlock,play,isUnlocked:()=>unlocked,url:URL};
  window.__playLucAnhUltimateVoiceGuaranteed=()=>{try{const p=window.__HV_LUC_ANH_ULTIMATE_AUDIO_V2.play();if(p&&typeof p.catch==='function')p.catch(()=>{});return p;}catch(_e){return false;}};
