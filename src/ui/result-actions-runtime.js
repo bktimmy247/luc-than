@@ -29,7 +29,9 @@
     try{
       const api=window.__HV_BATTLE_RESULT_API;
       if(!api)throw new Error('Kết quả chưa sẵn sàng. Anh bấm lại giúp em.');
-      const action=button.dataset.resultAction;
+      // Training Back uses the same settlement and hall callback as Confirm, never campaign nav.
+      const rawAction=button.dataset.resultAction;
+      const action=rawAction==='back'&&api.isTraining?.()?'confirm':rawAction;
       let sent;
       if(action==='confirm'||action==='next')sent=api.embedded()?api.publish(action):api.continue();
       else sent=window.postToHonVietHost?.('battle-nav',{sessionId:api.sessionId(),target:button.dataset.nav||'campaign'});

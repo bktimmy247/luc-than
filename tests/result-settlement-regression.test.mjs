@@ -57,11 +57,11 @@ test('iframe result uses the annotated parent transport; Back uses the same full
  const page=transport();page.ctx.postToHonVietHost('battle-nav',{sessionId:'regression',target:'campaign'});assert.equal(page.saved[0][1].type,'battle-nav');assert.equal(page.nav.length,1);
 });
 
-function actionHarness(){
+function actionHarness(training = false){
  const events={},messages={},sent=[],buttons=['confirm','next','back'].map(action=>({dataset:{resultAction:action},isConnected:true,disabled:false}));
  let status=null,fail=false;
  const root={contains:b=>buttons.includes(b),addEventListener:(e,f)=>events[e]=f,querySelectorAll:()=>buttons,querySelector:s=>s==='[data-result-status]'?status:{append:p=>{status=p;}}};
- const parent={},window={addEventListener:(e,f)=>messages[e]=f,__HV_BATTLE_RESULT_API:{embedded:()=>true,sessionId:()=>result.sessionId,publish:action=>{if(fail)return false;sent.push(action);return true;},retry(){sent.push('retry');}},postToHonVietHost:(...args)=>{sent.push(args);return true;}};
+ const parent={},window={addEventListener:(e,f)=>messages[e]=f,__HV_BATTLE_RESULT_API:{embedded:()=>true,isTraining:()=>training,sessionId:()=>result.sessionId,publish:action=>{if(fail)return false;sent.push(action);return true;},retry(){sent.push('retry');}},postToHonVietHost:(...args)=>{sent.push(args);return true;}};
  run(actions,{window,parent,location:{origin:'https://game.test'},console:{error(){}},document:{getElementById:()=>root,createElement:()=>({dataset:{},setAttribute(){}})}});
  return{events,sent,buttons,window,click(i){events.click({target:{closest:()=>buttons[i]},preventDefault(){},stopPropagation(){}});},fail(v){fail=v;},status:()=>status,
  nack(){messages.message({source:parent,origin:'https://game.test',data:{source:'hon-viet-parent',type:'battle-settlement-error',payload:{sessionId:result.sessionId}}});}};
@@ -73,6 +73,7 @@ test('publish failure and host save rejection re-enable buttons with a visible r
  const a=actionHarness();a.fail(true);a.click(0);assert.ok(a.buttons.every(b=>!b.disabled));assert.match(a.status().textContent,/bấm lại/i);
  a.fail(false);a.click(0);a.nack();assert.ok(a.buttons.every(b=>!b.disabled));a.click(0);assert.deepEqual(a.sent,['confirm','retry','confirm']);
 });
+test('Giáo Trường: clicking Back settles once through its original completion callback',()=>{const a=actionHarness(true);a.click(2);a.click(2);assert.deepEqual(a.sent,['confirm']);});
 test('defeat Back does not post to itself on a full-page battle',()=>{const a=actionHarness();a.click(2);assert.equal(a.sent[0][0],'battle-nav');assert.equal(a.sent[0][1].target,'campaign');});
 
 function settlementHarness(){
