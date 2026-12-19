@@ -338,8 +338,8 @@
 
 
 /* Owner 08/11: man tai co thanh tien do ngay sau dang nhap.
-   Owner 18/12: ảnh đội hiện tại và UI chặn vào Sảnh; dự bị tải nền
-   sau khi vào. Trận giữ cổng sẵn sàng riêng theo đội thực sự ra sân. */
+   Owner 18/12: chỉ UI và idle của đội hiện tại chặn vào Sảnh;
+   atlas chiến đấu của đội được tải nền trước tướng dự bị. Trận giữ cổng sẵn sàng riêng theo đội thực sự ra sân. */
 (() => {
   const UI = [
     'assets/ui/an-ba-dao/logo-v1.webp',
@@ -403,14 +403,15 @@
 #hvBoot .hvb-fill{height:100%;width:0;background:linear-gradient(180deg,#ffe9a6 0%,#f2b73c 45%,#c97a16 100%);box-shadow:0 0 10px rgba(255,200,90,.8);transition:width .18s linear}
 #hvBoot .hvb-pct{position:absolute;left:0;width:15.6%;top:0;bottom:0;display:grid;place-items:center;color:#fff3d6;font-size:12px;font-weight:800;text-shadow:0 1px 2px #000}
 #hvBoot .hvb-tip{color:#fff3d6;font-size:14px;font-weight:700;line-height:1.35;text-shadow:0 1px 2px #000;text-align:center;max-width:92%;padding:6px 14px;border-radius:12px;background:rgba(26,12,4,.66);box-shadow:0 0 0 1px rgba(240,196,92,.35)}`;
-  function urlsFor(id) {
+  function urlsFor(id, phase = 'battle') {
     const slug = id.replace(/_/g, '-'), base = 'assets/characters/' + slug + '/';
     const index = window.HV_BOOT_ATLAS_INDEX;
     if (index) {
-      const files = Object.hasOwn(index.bySlug, slug) ? index.bySlug[slug] : [];
+      const bank = phase === 'hub' ? index.idleBySlug : index.bySlug;
+      const files = bank && Object.hasOwn(bank, slug) ? bank[slug] : [];
       const urls = files.map(file => base + file);
       const bootAll = new URLSearchParams(window.location?.search || '').get('bootAll') === '1';
-      return Promise.resolve(bootAll ? urls : battleSet(urls, index.ready));
+      return Promise.resolve(bootAll || phase === 'hub' ? urls : battleSet(urls, index.ready));
     }
     // Build ghi danh sách tướng có runtime-meta.json; tướng cũ không có file thì bỏ qua thay vì gọi 404.
     const known = window.HV_RUNTIME_META_SLUGS;
@@ -420,7 +421,8 @@
       .then(m => {
         const out = [];
         if (!m || !m.clips) return out;
-        Object.values(m.clips).forEach(c => {
+        const clips = phase === 'hub' ? [m.clips.idle] : Object.values(m.clips);
+        clips.forEach(c => {
           if (!c) return;
           if (c.file) out.push(base + c.file);
           (c.pages || []).forEach(p => p && p.file && out.push(base + p.file));
@@ -429,7 +431,7 @@
       }).catch(() => []);
   }
   const profileKey = () => typeof NET === 'object' ? NET?.user || null : null;
-  function scheduleReserve(profile, ids, critical) {
+  function scheduleBattleWarmup(profile, ids, critical) {
     const saveData = () => window.navigator?.connection?.saveData;
     if (!ids.length || saveData()) return;
     let offset = 0;
@@ -512,17 +514,17 @@
     const bootAll = new URLSearchParams(window.location?.search || '').get('bootAll') === '1';
     const squad = bootAll ? owned : squadIds(owned, owner);
     const squadSet = new Set(squad);
-    const reserve = owned.filter(id => !squadSet.has(id));
+    const warmup = bootAll ? [] : [...squad, ...owned.filter(id => !squadSet.has(id))];
     let closed = false, critical = [];
     const close = () => {
       if (closed) return;
       closed = true;
       el.classList.add('is-done');
-      setTimeout(() => { el.remove(); scheduleDeferredUI(); scheduleReserve(profile, reserve, critical); }, 600);
+      setTimeout(() => { el.remove(); scheduleDeferredUI(); scheduleBattleWarmup(profile, warmup, critical); }, 600);
       window.HV_BOOT_DONE = true;
     };
     // Let the shell paint first. A stalled decorative image must not hold up entry.
-    Promise.all([shown, waitAtMost(shellArt, 800)]).then(() => Promise.all(squad.map(urlsFor))).then(lists => {
+    Promise.all([shown, waitAtMost(shellArt, 800)]).then(() => Promise.all(squad.map(id => urlsFor(id, bootAll ? 'battle' : 'hub')))).then(lists => {
       const all = critical = [...new Set(UI.concat(...lists))];
       let n = 0, k = 0;
       const total = all.length || 1;

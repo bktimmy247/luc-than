@@ -21,8 +21,8 @@ function sandbox(fetched) {
 }
 
 test('Màn tải (boot-loader): không gọi runtime-meta.json cho tướng không có file', async () => {
-  const fn = read('src/ui/boot-loader.js').match(/function urlsFor\(id\) \{[\s\S]*?\n  \}/);
-  assert.ok(fn, 'boot-loader.js phải có urlsFor(id)');
+  const fn = read('src/ui/boot-loader.js').match(/function urlsFor\(id[^)]*\) \{[\s\S]*?\n  \}/);
+  assert.ok(fn, 'boot-loader.js phải có urlsFor(id, phase)');
   const fetched = [], ctx = sandbox(fetched);
   vm.runInNewContext(fn[0] + '; globalThis.urlsFor = urlsFor;', ctx);
   assert.deepEqual(plain(await ctx.urlsFor('ong_hang_pho')), [], 'tướng không có runtime-meta trả danh sách rỗng');
@@ -72,6 +72,10 @@ test('production boot index preserves every clip/page and uses the shipped battl
       clip => [clip?.file, ...(clip?.pages || []).map(page => page?.file)].filter(Boolean)
     ))];
     assert.deepEqual(index.bySlug[slug], expected, slug);
+    const idle = m.clips?.idle;
+    assert.deepEqual(index.idleBySlug[slug] || [], [...new Set(
+      [idle?.file, ...(idle?.pages || []).map(page => page?.file)].filter(Boolean)
+    )], slug);
   }
   const match = read('battle.html').match(/const __HV_READY_ATLASES = (\{[^\n]+\});/);
   assert.ok(match, 'battle publishes the atlas profile that it actually renders');
@@ -79,7 +83,7 @@ test('production boot index preserves every clip/page and uses the shipped battl
   const battle = JSON.parse(match[1])[ult];
   assert.equal(index.ready[ult].desktop, battle.desktop.src);
   assert.equal(index.ready[ult].mobile, battle.mobile.src);
-  const fn = read('src/ui/boot-loader.js').match(/function urlsFor\(id\) \{[\s\S]*?\n  \}/);
+  const fn = read('src/ui/boot-loader.js').match(/function urlsFor\(id[^)]*\) \{[\s\S]*?\n  \}/);
   const fetched = [];
   const ctx = sandbox(fetched);
   ctx.window.HV_BOOT_ATLAS_INDEX = index;
@@ -94,6 +98,8 @@ test('production boot index preserves every clip/page and uses the shipped battl
     [{ userAgent: 'Safari', platform: 'MacIntel', maxTouchPoints: 5 }, 'mobile']
   ]) {
     ctx.window.navigator = navigator;
+    assert.deepEqual(plain(await ctx.urlsFor('linh_dong', 'hub')),
+      index.idleBySlug['linh-dong'].map(file => base + file));
     assert.deepEqual(plain(await ctx.urlsFor('linh_dong')), index.bySlug['linh-dong'].flatMap(file => {
       const src = base + file, v = index.ready[src];
       const match = v?.[profile] || (profile === 'mobile' ? v?.desktop : null);

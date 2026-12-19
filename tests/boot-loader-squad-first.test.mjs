@@ -31,7 +31,7 @@ test('Màn tải: chỉ chờ đội hình đang ra trận (tối đa 6), không
 });
 
 test('Màn tải: tướng còn lại chỉ tải ngầm sau khi vào Sảnh, dừng khi đang đánh trận', () => {
-  assert.match(src, /el\.remove\(\); scheduleDeferredUI\(\); scheduleReserve\(profile, reserve, critical\);/);
+  assert.match(src, /el\.remove\(\); scheduleDeferredUI\(\); scheduleBattleWarmup\(profile, warmup, critical\);/);
   assert.match(src, /#hvBattleOverlay\.is-open/);
   assert.match(src, /fetchPriority = 'low'/);
   assert.match(src, /bootAll/, 'còn đường tải hết như cũ bằng ?bootAll=1');

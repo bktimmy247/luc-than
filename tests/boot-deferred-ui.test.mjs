@@ -56,24 +56,23 @@ const settle = () => new Promise(resolve => setImmediate(resolve));
 test('shipped team fragment embeds the same boot code', () => {
   assert.ok(read('src/ui/folded/team-3d-v1-body.html').includes(boot));
 });
-test('owned hero pages and Team block boot; side-route art waits until removal and idle', async () => {
+test('owned hero idle and Team block boot; side-route art waits until removal and idle', async () => {
   const a = bootHarness();
   await settle();
   assert.deepEqual(a.requested.map(([url]) => url), [
     'assets/ui/loading/boot-bg.webp', 'assets/ui/loading/bar-frame.webp',
     'assets/ui/an-ba-dao/logo-v1.webp', 'assets/ui/team/team-concept-tray.webp',
     'assets/ui/team/slot-frame.webp', 'assets/ui/expedition/back-medal.webp',
-    'assets/characters/test-hero/idle.webp', 'assets/characters/test-hero/attack-0.webp',
-    'assets/characters/test-hero/attack-1.webp'
+    'assets/characters/test-hero/idle.webp'
   ]);
   assert.ok(!a.timers.some(timer => timer.ms === 20000), 'settled images cancel their watchdogs');
   a.fire(350); assert.equal(a.window.HV_BOOT_DONE, true); assert.equal(a.el.isConnected, true);
-  assert.equal(a.requested.length, 9);
-  a.fire(600); assert.equal(a.el.isConnected, false); assert.equal(a.requested.length, 9);
-  a.fire(1200); assert.equal(a.requested.length, 9);
+  assert.equal(a.requested.length, 7);
+  a.fire(600); assert.equal(a.el.isConnected, false); assert.equal(a.requested.length, 7);
+  a.fire(1200); assert.equal(a.requested.length, 7);
   assert.equal(a.idle.length, 1);
   a.idle[0]();
-  assert.deepEqual(a.requested.slice(9), art.map(src => [src, 'low', false]));
+  assert.deepEqual(a.requested.slice(7), art.map(src => [src, 'low', false]));
 });
 test('save-data and navigation suppress warm; fallback skips route-loaded art', async () => {
   const saving = bootHarness({ saveData: true });
@@ -84,16 +83,16 @@ test('save-data and navigation suppress warm; fallback skips route-loaded art', 
   saving.fire(350); saving.fire(600);
   assert.equal(saving.timers.some(timer => timer.ms === 1200), false);
   cached.fire(350); cached.fire(600); cached.fire(1200);
-  assert.deepEqual(cached.requested.slice(9), [[art[1], 'low', false]]);
+  assert.deepEqual(cached.requested.slice(7), [[art[1], 'low', false]]);
   navigating.fire(350); navigating.fire(600); navigating.fire(1200);
   navigating.ST.screen = 'battle'; navigating.idle[0]();
-  assert.equal(navigating.requested.length, 9);
+  assert.equal(navigating.requested.length, 7);
   hidden.fire(350); hidden.fire(600); hidden.fire(1200);
   hidden.document.hidden = true; hidden.idle[0]();
-  assert.equal(hidden.requested.length, 9);
+  assert.equal(hidden.requested.length, 7);
 });
 test('a stalled hero page retains its deadline and does not trap the login screen', async () => {
-  const a = bootHarness({ failingAsset:'attack-0.webp' });
+  const a = bootHarness({ failingAsset:'idle.webp' });
   await settle();
   assert.equal(a.timers.filter(x=>x.ms===20000).length,1);
   assert.equal(a.window.HV_BOOT_DONE, undefined);
@@ -120,14 +119,15 @@ test('loading art gets priority and the 0% shell takes a paint before manifests,
   a.fire(800);
   await settle();
   assert.equal(a.manifests.length,1,'a stalled backdrop cannot strand the game');
-  assert.equal(a.requested.length,9);
+  assert.equal(a.requested.length,7);
 });
 
 test('only the saved lineup blocks entry; reserve warms later on an idle visible Hub', async () => {
   const a = bootHarness({ lineup:true, idleSupported:false });
   await settle();
   assert.deepEqual(a.manifests, ['assets/characters/first-pick/runtime-meta.json']);
-  assert.equal(a.requested.filter(([url]) => url.includes('/characters/')).length, 3);
+  assert.deepEqual(a.requested.filter(([url]) => url.includes('/characters/')),
+    [['assets/characters/first-pick/idle.webp', 'auto', true]]);
   a.fire(350);
   assert.equal(a.window.HV_BOOT_DONE, true);
   a.fire(600);
@@ -145,6 +145,17 @@ test('only the saved lineup blocks entry; reserve warms later on an idle visible
   a.fire(1400);
   await settle();
   assert.deepEqual(a.manifests, [
+    'assets/characters/first-pick/runtime-meta.json',
+    'assets/characters/first-pick/runtime-meta.json'
+  ]);
+  assert.deepEqual(a.requested.filter(([url, priority]) => url.includes('/characters/') && priority === 'low'), [
+    ['assets/characters/first-pick/attack-0.webp', 'low', false],
+    ['assets/characters/first-pick/attack-1.webp', 'low', false]
+  ]);
+  a.fire(1400);
+  await settle();
+  assert.deepEqual(a.manifests, [
+    'assets/characters/first-pick/runtime-meta.json',
     'assets/characters/first-pick/runtime-meta.json',
     'assets/characters/test-hero/runtime-meta.json'
   ]);
