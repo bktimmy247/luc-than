@@ -4,11 +4,19 @@
   const hoist = () => {
     const nodes = [...document.querySelectorAll('#hvDailyRoot')];
     if (!nodes.length) return null;
-    nodes.slice(0, -1).forEach(node => node.remove());
-    const root = nodes[nodes.length - 1];
+    // A rerender creates the current panel in dailyBody, before the previous
+    // body overlay in document order. Keep the new panel, not the stale overlay.
+    const root = document.querySelector('#dailyBody #hvDailyRoot') || nodes[nodes.length - 1];
+    const previous = nodes.find(node => node !== root && node.parentElement === document.body && node.classList.contains('is-open'));
+    const scrollTop = previous?.scrollTop ?? null;
+    if (previous?.classList.contains('is-tile-open')) {
+      root.dataset.dcity = previous.dataset.dcity;
+      root.classList.add('is-tile-open');
+    }
+    nodes.filter(node => node !== root).forEach(node => node.remove());
     if (root.parentElement !== document.body) document.body.append(root);
     root.setAttribute('aria-label', 'Nhật Ký Mơ');
-    return root;
+    return { root, scrollTop };
   };
 
   const TILES = [
@@ -48,13 +56,17 @@
   };
 
   const syncOpen = name => {
-    const root = hoist();
-    if (!root) return;
+    const panel = hoist();
+    if (!panel) return;
+    const { root, scrollTop } = panel;
     const open = name === 'daily';
     root.hidden = !open;
     root.classList.toggle('is-open', open);
     document.body.classList.toggle('daily-3d-active', open);
-    if (open) ensureCity(root);
+    if (open) {
+      ensureCity(root);
+      if (scrollTop !== null) root.scrollTop = scrollTop;
+    }
   };
 
   const baseShowScreen = showScreen;

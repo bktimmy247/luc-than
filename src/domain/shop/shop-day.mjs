@@ -159,6 +159,19 @@ function cloneMap(src) {
   return out;
 }
 
+export function shopStaminaPackAvailability(stamina, qty, stamCap = SHOP_STAM_CAP) {
+  const current = Math.max(0, asInt(stamina, 0));
+  const cap = Math.max(1, asInt(stamCap, SHOP_STAM_CAP));
+  const amount = Math.max(0, asInt(qty, 0));
+  if (current >= cap) {
+    return shopFail('STAMINA_FULL', 'Độ Tỉnh Táo đã đầy. Chưa mua và chưa trừ Vàng.');
+  }
+  if (cap - current < amount) {
+    return shopFail('STAMINA_PACK_NO_ROOM', 'Cần trống ' + amount + ' Độ Tỉnh Táo để nhận đủ gói. Chưa trừ Vàng.');
+  }
+  return { ok: true, stamina: current + amount };
+}
+
 export function prepareShopBuy(player, key, opts = {}) {
   const opened = prepareShopOpen(player, opts);
   if (!opened.ok) return opened;
@@ -172,6 +185,10 @@ export function prepareShopBuy(player, key, opts = {}) {
   if (!item) return shopFail('UNKNOWN_ITEM', 'Món này không có trên quầy hôm nay.');
   if (shop.bought.includes(k)) return shopFail('ALREADY_BOUGHT', 'Món này hết hàng hôm nay.');
   if (item.type === 'shards' && !item.hero) return shopFail('UNKNOWN_HERO', 'Gói ký ức chưa chọn được tướng.');
+  const staminaPack = item.type === 'stam'
+    ? shopStaminaPackAvailability(player?.stamina, item.qty, opts.stamCap)
+    : null;
+  if (staminaPack && !staminaPack.ok) return staminaPack;
   const gold = Math.max(0, asInt(player?.gold, 0));
   const gems = Math.max(0, asInt(player?.gems, 0));
   const costGold = asInt(item.gold, 0);
@@ -184,9 +201,8 @@ export function prepareShopBuy(player, key, opts = {}) {
   let stamina = Math.max(0, asInt(player?.stamina, 0));
   let tinh = Math.max(0, asInt(player?.tinh, 0));
   let hoat = Math.max(0, asInt(player?.hoat, 0));
-  const cap = Math.max(1, asInt(opts.stamCap, SHOP_STAM_CAP));
   if (item.type === 'shards') shards[item.hero] = asInt(shards[item.hero], 0) + asInt(item.qty, 0);
-  else if (item.type === 'stam') stamina = Math.min(cap, stamina + asInt(item.qty, 0));
+  else if (staminaPack) stamina = staminaPack.stamina;
   else if (item.type === 'gold') nextGold += asInt(item.qty, 0);
   else if (item.type === 'craftpack') {
     tinh += asInt(item.tinh, 0);

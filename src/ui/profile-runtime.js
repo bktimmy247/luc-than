@@ -251,7 +251,10 @@
     const p = profile();
     p.vol = p.vol || {};
     p.vol[kind] = n;
-    if (kind === 'bgm') { if (typeof bgmPlayer !== 'undefined' && bgmPlayer) bgmPlayer.volume = n; window.HonVietAudio?.setMusicVolume?.(n); }
+    if (kind === 'bgm') {
+      if (typeof bgmPlayer !== 'undefined' && bgmPlayer) bgmPlayer.volume = n;
+      window.HonVietAudio?.setMusicVolume?.(n);
+    } else if (kind === 'sfx') window.HonVietSfx?.setVolume?.(n);
     saveP();
   }
   function open() {
@@ -371,11 +374,11 @@
     }
     if (m === 'settings') {
       const vol = profile().vol || {};
-      const bgm = vol.bgm != null ? vol.bgm : 0.7;
-      const sfx = vol.sfx != null ? vol.sfx : 1;
+      const bgm = window.HonVietAudioLevels?.get('bgm') ?? vol.bgm ?? 0.34;
+      const sfx = window.HonVietAudioLevels?.get('sfx') ?? vol.sfx ?? 1;
       return `<div class="hv-pf-mask"><div class="hv-pf-dialog hv-pf-settings" role="dialog">
         <h3>Cài đặt trò chơi</h3>
-        <label>Nhạc <input type="range" min="0" max="1" step="0.05" value="${bgm}" data-pf-vol="bgm"></label>
+        <label>Nhạc <input type="range" min="0" max="1" step="0.01" value="${bgm}" data-pf-vol="bgm"></label>
         <label>Hiệu ứng âm thanh <input type="range" min="0" max="1" step="0.05" value="${sfx}" data-pf-vol="sfx"></label>
         <p class="hv-pf-lang">Ngôn ngữ: <b>Tiếng Việt</b> (bản khác sắp có)</p>
         <div class="hv-pf-grid2">

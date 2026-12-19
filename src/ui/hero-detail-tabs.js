@@ -249,7 +249,7 @@
         const capped = item.lvl >= max;
         details.append(el('p', 'vc-next-stat', capped ? 'Đã đạt cấp tối đa' :
           stat + ' +' + (globalThis.hvShownItemStat?.(item) ?? itemStat(item)) + ' → +' + (globalThis.hvShownItemStat?.({...item, lvl:item.lvl + 1}) ?? itemStat({...item, lvl:item.lvl + 1}))));
-        details.append(el('p', '', capped ? '' : 'Chi phí: ' + cost.gold + ' bạc · ' + cost.hoat + ' Hoạt lực'));
+        details.append(el('p', '', capped ? '' : 'Chi phí: ' + cost.gold + ' Vàng · ' + cost.hoat + ' Hoạt lực'));
         details.append(button('Cường hoá', () => {
           if (enhanceItem(item.uid)) { panel.dataset.changed = 'true'; refreshResbar(); render(); }
         }, capped || P.gold < cost.gold || (P.hoat || 0) < cost.hoat));
@@ -469,21 +469,22 @@
       const modeButtons = [];
       const updateUpgrade = () => {
         const source = count === 5 ? five : one;
-        const available = !!source && !source.disabled;
+        const offer = typeof heroLevelUpOffer === 'function' ? heroLevelUpOffer(id, count) : null;
+        const available = !!source && !source.disabled && (!offer || offer.count > 0);
         price.classList.toggle('is-batch', count === 5);
         primary.disabled = !available;
-        primary.title = source?.title || '';
-        // Owner layout 2026-10-26: one coin pill, cost read from the live button.
-        const sourceText = (source?.textContent || '').trim();
-        const cost = sourceText.match(/(\d[\d.,]*)\s*$/);
+        primary.textContent = count === 5 && offer?.count ? 'Nâng ' + offer.count + ' cấp' : 'Nâng cấp';
         const coin = document.createElement('i');
         coin.className = 'vc-coin'; coin.setAttribute('aria-hidden', 'true');
+        const fmtGold = n => new Intl.NumberFormat('vi-VN').format(n) + ' Vàng';
         if (!source) price.textContent = 'Chưa có lệnh nâng cấp ' + count + ' cấp';
-        else if (cost && count === 1) price.replaceChildren(coin, cost[1] + ' bạc');
-        else {
-          const firstCost = (one?.textContent || '').match(/(\d[\d.,]*)\s*$/);
-          price.replaceChildren(coin, count === 5 && firstCost ? 'Từ ' + firstCost[1] + ' bạc/cấp' : sourceText);
-        }
+        else if (!offer) price.textContent = source.textContent.trim();
+        else if (offer.count) price.replaceChildren(coin, fmtGold(offer.total));
+        else if (offer.cap) price.textContent = 'Đã tối đa';
+        else price.replaceChildren(coin, fmtGold(offer.nextCost));
+        primary.title = offer && offer.count
+          ? 'Nâng ' + offer.count + ' cấp · ' + fmtGold(offer.total)
+          : (offer?.cap ? 'Đã đạt cấp tối đa' : 'Không đủ Vàng');
         for (const option of modeButtons) {
           const active = Number(option.dataset.count) === count;
           option.setAttribute('aria-pressed', String(active));
