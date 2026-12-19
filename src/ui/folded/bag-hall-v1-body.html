@@ -92,7 +92,7 @@
       out.push(cell('t-' + rar, pic, '+' + (it.lvl || 0), name, {
         title: name, ic: '⚔️', icon: art ? `assets/items/equipment/slots/${art}-${rar}.webp` : undefined,
         qty: 1, tone: 'gold', how: ['hunt', 'forge'], lvl: it.lvl || 0, item: it, kind: slot ? 'Trang bị · ' + slot : 'Trang bị',
-        what: (slot ? slot + ' · ' : '') + 'phẩm ' + rar.toUpperCase().replace('SSR', 'S+').replace('SS', 'S') + ' · +' + (it.lvl || 0) + '.',
+        what: (slot ? slot + ' · ' : '') + 'phẩm ' + rar.toUpperCase() + ' · +' + (it.lvl || 0) + '.',
         use: 'Mặc cho tướng ở Đội hình. Cường hoá ở Rèn (vàng + Hoạt, tối đa +15).',
         action: 'Dùng', go: 'heroes'
       }));

@@ -1,7 +1,7 @@
 const fail = (code, message) => ({ ok: false, code, message });
 
-/** Bậc mảnh trên UI — không dùng SR/SSR. */
-export const RAR_UI = Object.freeze({ b: 'B', a: 'A', s: 'S', ss: 'S+', ssr: 'S+' });
+/** Bậc mảnh trên UI: SSR / SR / S (chủ dự án chọn tên SSR, 19/12/2026). */
+export const RAR_UI = Object.freeze({ b: 'B', a: 'A', s: 'S', ss: 'SR', ssr: 'SSR' });
 
 /** Mảnh mở tướng lần đầu. */
 export const UNLOCK_SHARDS = Object.freeze({ b: 10, a: 20, s: 30, ss: 50, ssr: 50 });

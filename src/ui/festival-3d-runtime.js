@@ -226,12 +226,12 @@
       <p class="hv-vault-note">Rương trúng ở Bách Bảo (bấm Thưởng) sẽ nằm đây. Mở để nhận mảnh / ngọc / đồ.</p>
       <div class="hv-vault-card">
         <img src="assets/ui/festival/bbr/chest.png" alt="">
-        <div><b>Rương Báu ×${n}</b><p>Mảnh S · S+ · ngọc. Trúng ô rương gỗ trên vành.</p></div>
+        <div><b>Rương Báu ×${n}</b><p>Mảnh SR · mảnh SSR · ngọc. Trúng ô rương gỗ trên vành.</p></div>
         <button type="button" data-vault-open="normal" ${n < 1 ? 'disabled' : ''}>Mở</button>
       </div>
       <div class="hv-vault-card">
         <img src="assets/ui/festival/bbr/supreme.png" alt="">
-        <div><b>Rương Chí Bảo ×${s}</b><p>Mảnh S+ · đồ cực phẩm. Trúng ô giữa trên/dưới vành.</p></div>
+        <div><b>Rương Chí Bảo ×${s}</b><p>Mảnh SSR · đồ cực phẩm. Trúng ô giữa trên/dưới vành.</p></div>
         <button type="button" data-vault-open="supreme" ${s < 1 ? 'disabled' : ''}>Mở</button>
       </div>`;
   }

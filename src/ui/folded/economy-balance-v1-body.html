@@ -1,8 +1,8 @@
 <script id="hv-econ-js">(()=>{
 const fail = (code, message) => ({ ok: false, code, message });
 
-/** Bậc mảnh trên UI — không dùng SR/SSR. */
-const RAR_UI = Object.freeze({ b: 'B', a: 'A', s: 'S', ss: 'S+', ssr: 'S+' });
+/** Bậc mảnh trên UI: SSR / SR / S (chủ dự án chọn tên SSR, 19/12/2026). */
+const RAR_UI = Object.freeze({ b: 'B', a: 'A', s: 'S', ss: 'SR', ssr: 'SSR' });
 
 /** Mảnh mở tướng lần đầu. */
 const UNLOCK_SHARDS = Object.freeze({ b: 10, a: 20, s: 30, ss: 50, ssr: 50 });
@@ -67,7 +67,7 @@ function applyDripTable(id, reward, table) {
   if (typeof document === 'undefined' || !document.body) return;
   if (typeof applyReward !== 'function') return;
 
-  const RAR_UI = { b: 'B', a: 'A', s: 'S', ss: 'S+', ssr: 'S+' };
+  const RAR_UI = { b: 'B', a: 'A', s: 'S', ss: 'SR', ssr: 'SSR' };
   const JOB_DRIP = {
     ship_pho: { tinh: 4 },
     trong_quan: { hoat: 6 },
@@ -123,8 +123,8 @@ function applyDripTable(id, reward, table) {
     root.querySelectorAll && root.querySelectorAll('*').forEach(el => {
       if (!el.childNodes) return;
       el.childNodes.forEach(n => {
-        if (n.nodeType === 3 && /SSR|SR\b/.test(n.textContent)) {
-          n.textContent = n.textContent.replace(/SSR/g, 'S+').replace(/\bSR\b/g, 'S');
+        if (n.nodeType === 3 && /(^|[^A-Za-z])S\+/.test(n.textContent)) {
+          n.textContent = n.textContent.replace(/(^|[^A-Za-z])S\+/g, '$1SSR');
         }
       });
     });
