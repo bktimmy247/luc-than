@@ -29,7 +29,10 @@ const BE_AN_ULT_OFFBEAT=[-150,40,-70,170,-20,110],BE_AN_ULT_FALL=480,BE_AN_ULT_S
 // Source ms after hits[2]; h is the hop height in giant body heights. The timeline's vfxEnd/recovery grew to make room;
 // the clock keeps the rate of the old window (release..BE_AN_ULT_RATE_END in the default ultimate phase), so the
 // first two waves, the slam and the ult sound play exactly as before and the bounces simply add wall time.
-const BE_AN_GIANT_HOPS=[{up:300,land:820,h:.9},{up:1010,land:1440,h:.55},{up:1600,land:1940,h:.28}],BE_AN_GIANT_SIT=[2100,2480,2780];
+// Owner 19/12/2026 again: "nó nảy nhanh quá cảm giác ko có sức nặng". Each hop now hangs about twice as long, the
+// heights follow one gravity (h ~ T^2), every landing squashes deep, freezes the frame for a beat and holds the
+// squash, then crouches again before the push-off, so the weight is felt on the ground, not only in the air.
+const BE_AN_GIANT_HOPS=[{up:340,land:1340,h:.9},{up:1690,land:2500,h:.59},{up:2790,land:3410,h:.35}],BE_AN_GIANT_SIT=[3640,4150,4500];
 const BE_AN_ULT_RATE_END=6650,BE_AN_ULT_BODY_END=6650; // old recovery: the clock rate's window; her own return arc ends there too, she idles while the giant bounces
 function beAnGiantLandings(){return [0,...BE_AN_GIANT_HOPS.map(h=>h.land)];}
 // Pose of the giant d source ms after the slam: drawing frame, lift (body heights), squash/stretch and fade.
@@ -37,25 +40,30 @@ function beAnGiantLandings(){return [0,...BE_AN_GIANT_HOPS.map(h=>h.land)];}
 function beAnGiantPose(d){
  const H=BE_AN_GIANT_HOPS,[s0,s1,s2]=BE_AN_GIANT_SIT;
  if(d<0)return null;
- if(d<H[0].up){const p=d/H[0].up,q=Math.sin(p*Math.PI);return {frame:87+p*8,lift:0,sx:1+.12*q,sy:1-.14*q,alpha:1};}
+ // On the ground: hit (fast squash), hold it, ease up a little, then crouch again to push off. w = how hard it hit.
+ const ground=(p,w,last)=>{
+  const q=p<.22?Math.sin(p/.22*Math.PI/2):p<.55?1-.45*(p-.22)/.33:last?.55*(1-(p-.55)/.45):.55+.4*Math.sin((p-.55)/.45*Math.PI/2);
+  return {frame:p<.5?89+p/.5*6:last?95+(p-.5)/.5*9:104+(p-.5)/.5*1,lift:0,sx:1+.2*q*w,sy:1-.24*q*w,alpha:1};
+ };
+ if(d<H[0].up)return ground(d/H[0].up,1,false);
  for(let k=0;k<H.length;k++){
   const hop=H[k],end=k+1<H.length?H[k+1].up:s0;
   if(d<hop.land){
-   const p=(d-hop.up)/(hop.land-hop.up),st=p<.2?1+.12*(1-p/.2):p>.82?1+.1*(p-.82)/.18:1;
-   const frame=p<.18?105+p/.18*2.9:p<.74?114+(p-.18)/.56*3.9:118+(p-.74)/.26*1.9;
+   const p=(d-hop.up)/(hop.land-hop.up),st=p<.16?1+.16*(1-p/.16):p>.86?1+.12*(p-.86)/.14:1;
+   const frame=p<.16?105+p/.16*2.9:p<.72?114+(p-.16)/.56*3.9:118+(p-.72)/.28*1.9;
    return {frame,lift:hop.h*4*p*(1-p),sx:1/Math.sqrt(st),sy:st,alpha:1};
   }
-  if(d<end){const p=(d-hop.land)/(end-hop.land),q=Math.sin(p*Math.PI)*(.5+.5*hop.h/H[0].h);return {frame:90+p*5,lift:0,sx:1+.12*q,sy:1-.15*q,alpha:1};}
+  if(d<end)return ground((d-hop.land)/(end-hop.land),.45+.55*hop.h/H[0].h,k===H.length-1);
  }
  return {frame:Math.min(132,120+(d-s0)/(s1-s0)*12),lift:0,sx:1,sy:1,alpha:d<s1?1:Math.max(0,1-(d-s1)/(s2-s1))};
 }
-// Each bounce landing shakes the camera once, softer each time; the first holds the frame for a beat.
+// Each bounce landing shakes the camera once and holds the frame for a beat, both softer each time.
 function beAnGiantFeel(plan,k){
  if(plan.hops?.has(k))return;(plan.hops??=new Set()).add(k);
  if(typeof __hvIsSkipping==='function'&&__hvIsSkipping())return;
  if(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)return;
  if(typeof cameraShake!=='undefined')cameraShake=Math.max(cameraShake,[0,9,6,3.5][k]);
- if(k===1&&typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,performance.now()+90);
+ if(typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,performance.now()+[0,110,95,80][k]);
 }
 function beAnUltimatePlan(actor,ids){
  const hits=BE_AN_META.timeline.ultimate.hits,dir=actor.team===TEAM_ENEMY?-1:1;

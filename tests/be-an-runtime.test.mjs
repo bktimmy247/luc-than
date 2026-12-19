@@ -69,11 +69,11 @@ test('ultimate wave 3: giant seal slams the team centre on the final hit; footpr
  assert.ok(calls.some(c=>c.key==='shield'),'water ring');
  // owner 19/12/2026: after the slam the giant bounces three times; landing 1 bursts the spouts, landing 2 the ice
  assert.equal(calls.filter(c=>c.key==='vfx-basic'||c.key==='ice').length,0,'nothing bursts or freezes on the slam itself, the lingering ice waits too');
- const hops=[[300,820],[1010,1440],[1600,1940]];let last=Infinity;
+ const hops=[[340,1340],[1690,2500],[2790,3410]];let last=Infinity;
  for(const [up,land] of hops){calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+(up+land)/2);const g=calls.find(c=>c.key==='vfx-ultimate'&&c.scale===info.plan.giant);assert.ok(g&&g.y<info.plan.center.y,'in the air');const lift=info.plan.center.y-g.y;assert.ok(lift<last,'each hop lower');last=lift;
   calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+land+60);const l=calls.find(c=>c.key==='vfx-ultimate'&&c.scale===info.plan.giant);assert.equal(l.y,info.plan.center.y,'lands');}
- calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+820+200);assert.equal(calls.filter(c=>c.key==='vfx-basic').length,6);assert.equal(calls.filter(c=>c.key==='ice').length,0);
- calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+1440+200);
+ calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+1340+200);assert.equal(calls.filter(c=>c.key==='vfx-basic').length,6);assert.equal(calls.filter(c=>c.key==='ice').length,0);
+ calls.length=0;h.c.drawBeAnVfx(ctx0,T.hits[2]+2500+200);
  assert.equal(calls.filter(c=>c.key==='ice').length,6);assert.ok(calls.filter(c=>c.key==='ice').every(c=>c.stretchY>1));
  // after the ultimate the ice stays for as long as the freeze holds, then goes
  calls.length=0;h.c.drawBeAnVfx(ctx0,1e7);assert.equal(calls.filter(c=>c.key==='ice').length,6,'ice lingers while frozen');
