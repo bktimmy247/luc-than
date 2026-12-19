@@ -17385,6 +17385,72 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     drawUnitHud(context, unit, time, defeat.alpha);
   }
 
+  /* hp-bar-feel-v1 (19/12/2026): thanh máu tụt có lực, học từ video tham khảo chủ dự án gửi.
+     Vệt máu vừa mất (giữ 0,45 giây rồi tụt theo), rung + nảy lúc trúng đòn, đổi màu theo lượng máu,
+     nhấp nháy khi máu thấp, hồi máu thì lấp lánh ở mép. Không chớp trắng: mọi lớp sáng đều có màu ấm. */
+  const HP_BAR_FEEL = Object.freeze({ lostHoldMs: 450, lostRate: 5, shakeMs: 220, bounceMs: 460, bounceScale: 1.6, flashMs: 160, healMs: 700,
+    lostColor: "#ffc24a", flashColor: "#ff7a2e", healColor: "#8ff7b8", midColor: "#f2b84b", lowColor: "#ff3d55", midAt: 0.6, lowAt: 0.3 });
+  function hpBarFeelUpdate(unit, now, delta) {
+    const hp = Number(unit.hp) || 0, maxHp = Math.max(1, Number(unit.maxHp) || 1);
+    let fx = unit.hpFx;
+    if (!fx) { unit.hpFx = { lastHp: hp, lost: hp, holdUntil: 0, hitAt: -1e9, hitPower: 0, healAt: -1e9 }; return; }
+    const shown = Number.isFinite(unit.displayHp) ? unit.displayHp : hp;
+    if (hp < fx.lastHp - 0.5) {
+      // the trail starts where the bar stood before this hit; chained hits keep the longest trail
+      fx.lost = Math.max(fx.lost, shown);
+      fx.holdUntil = now + motionDuration(HP_BAR_FEEL.lostHoldMs);
+      fx.hitAt = now;
+      fx.hitPower = Math.max(0.35, Math.min(1, (fx.lastHp - hp) / maxHp * 4));
+    } else if (hp > fx.lastHp + 0.5) {
+      fx.healAt = now;
+      fx.lost = Math.min(fx.lost, hp);
+    }
+    fx.lastHp = hp;
+    if (fx.lost < shown) fx.lost = shown;
+    if (now >= fx.holdUntil && fx.lost > shown) {
+      const speed = HP_BAR_FEEL.lostHoldMs / Math.max(1, motionDuration(HP_BAR_FEEL.lostHoldMs));
+      fx.lost += (shown - fx.lost) * (1 - Math.exp(-HP_BAR_FEEL.lostRate * speed * Math.max(0, delta)));
+      if (fx.lost - shown < 0.5) fx.lost = shown;
+    }
+  }
+  function hpBarFeelColor(unit, ratio) {
+    if (ratio > HP_BAR_FEEL.midAt) return unit.team === TEAM_PLAYER ? "#55dfbd" : "#ff735f";
+    return ratio > HP_BAR_FEEL.lowAt ? HP_BAR_FEEL.midColor : HP_BAR_FEEL.lowColor;
+  }
+  function drawHpBarFeel(context, unit, x0, y0, fullWidth, height, ratio, now) {
+    const fx = unit.hpFx, maxHp = Math.max(1, Number(unit.maxHp) || 1);
+    const lost = fx ? Math.max(ratio, Math.min(1, fx.lost / maxHp)) : ratio;
+    if (lost > ratio + 0.002) { context.fillStyle = HP_BAR_FEEL.lostColor; context.fillRect(x0 + fullWidth * ratio, y0, fullWidth * (lost - ratio), height); }
+    let alpha = 1;
+    if (ratio > 0 && ratio <= HP_BAR_FEEL.lowAt) alpha = 0.62 + 0.38 * (0.5 + 0.5 * Math.sin(now * 0.0125));
+    context.save(); context.globalAlpha *= alpha; context.fillStyle = hpBarFeelColor(unit, ratio); context.fillRect(x0, y0, fullWidth * ratio, height); context.restore();
+    if (!fx) return;
+    const flashP = (now - fx.hitAt) / Math.max(1, motionDuration(HP_BAR_FEEL.flashMs));
+    if (flashP >= 0 && flashP < 1) { context.save(); context.globalAlpha *= 0.85 * (1 - flashP); context.fillStyle = HP_BAR_FEEL.flashColor; context.fillRect(x0, y0, fullWidth * Math.max(ratio, 0.04), height); context.restore(); }
+    const healP = (now - fx.healAt) / Math.max(1, motionDuration(HP_BAR_FEEL.healMs));
+    if (healP >= 0 && healP < 1 && ratio > 0) {
+      const edge = x0 + fullWidth * ratio;
+      context.save();
+      context.globalAlpha *= 0.55 * (1 - healP); context.fillStyle = HP_BAR_FEEL.healColor;
+      context.fillRect(Math.max(x0, edge - fullWidth * 0.28), y0, Math.min(edge - x0, fullWidth * 0.28), height);
+      context.globalAlpha = Math.max(0, 1 - healP);
+      for (let i = 0; i < 4; i++) {
+        const sx = edge + (i - 1.5) * 4.5, sy = y0 + height / 2 - healP * (10 + i * 3) - (i % 2) * 3, r = 2.6 * (1 - healP * 0.5);
+        context.beginPath(); context.moveTo(sx, sy - r); context.lineTo(sx + r * 0.32, sy - r * 0.32); context.lineTo(sx + r, sy); context.lineTo(sx + r * 0.32, sy + r * 0.32);
+        context.lineTo(sx, sy + r); context.lineTo(sx - r * 0.32, sy + r * 0.32); context.lineTo(sx - r, sy); context.lineTo(sx - r * 0.32, sy - r * 0.32); context.closePath(); context.fill();
+      }
+      context.restore();
+    }
+  }
+  function hpBarFeelTransform(unit, now) {
+    const fx = unit.hpFx; if (!fx) return { dx: 0, sx: 1, sy: 1 };
+    const t = now - fx.hitAt, shakeP = t / Math.max(1, motionDuration(HP_BAR_FEEL.shakeMs)), bounceP = t / Math.max(1, motionDuration(HP_BAR_FEEL.bounceMs));
+    const dx = shakeP >= 0 && shakeP < 1 ? Math.sin(t * 0.09) * (1.6 + 2.6 * fx.hitPower) * Math.pow(1 - shakeP, 2) : 0;
+    let sy = 1, sx = 1;
+    if (bounceP >= 0 && bounceP < 1) { const spring = Math.exp(-5.5 * bounceP) * Math.cos(Math.PI * 2.2 * bounceP); sy = 1 + (HP_BAR_FEEL.bounceScale - 1) * (0.55 + 0.45 * fx.hitPower) * spring; sx = 1 + 0.05 * spring; }
+    return { dx, sx, sy };
+  }
+
   function drawUnitHud(context, unit, time, visibilityAlpha = 1) {
     if (typeof authoredHudGate === 'function' && !authoredHudGate(unit, time)) return;
     if (visibilityAlpha <= 0) return;
@@ -17394,10 +17460,13 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     /* compact-column-hud-v2 */ const y = battleCharacterBody(unit).topY - 18;
     const hp=Math.max(0,Math.min(1,(Number(unit.displayHp??unit.hp)||0)/Math.max(1,unit.maxHp))), rage=Math.max(0,Math.min(1,(Number(unit.energy)||0)/100));
     context.save();context.globalAlpha=visibilityAlpha;
+    const hpNow=performance.now(), barH=compact?12:14, feel=hpBarFeelTransform(unit,hpNow);
+    context.save();context.translate(unit.x+feel.dx,y+barH/2);context.scale(feel.sx,feel.sy);context.translate(-unit.x,-(y+barH/2));
     context.fillStyle="rgba(2,12,12,.76)";context.strokeStyle=unit.team===TEAM_PLAYER?"rgba(85,223,189,.42)":"rgba(255,115,95,.42)";context.lineWidth=1;
-    context.beginPath();context.roundRect(unit.x-width/2,y,width,compact?12:14,4);context.fill();context.stroke();
-    context.fillStyle="rgba(255,255,255,.08)";context.fillRect(unit.x-width/2+3,y+3,width-6,4);context.fillStyle=unit.team===TEAM_PLAYER?"#55dfbd":"#ff735f";context.fillRect(unit.x-width/2+3,y+3,(width-6)*hp,4);
+    context.beginPath();context.roundRect(unit.x-width/2,y,width,barH,4);context.fill();context.stroke();
+    context.fillStyle="rgba(255,255,255,.08)";context.fillRect(unit.x-width/2+3,y+3,width-6,4);drawHpBarFeel(context,unit,unit.x-width/2+3,y+3,width-6,4,hp,hpNow);
     context.fillStyle="rgba(255,255,255,.07)";context.fillRect(unit.x-width/2+3,y+8,width-6,2);context.fillStyle="#f6c64e";context.fillRect(unit.x-width/2+3,y+8,(width-6)*rage,2);
+    context.restore();
     const tasteStacks=nemViStacks(unit);
     // v3.14.1: every visible combat status lives on ONE horizontal lane above the unit.
     // Nêm Vị keeps its authored identity and stack pips, but no longer occupies a second row.
@@ -17458,6 +17527,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     const hpNow=performance.now();
     for(const unit of units){
       if(!Number.isFinite(unit.displayHp))unit.displayHp=unit.hp;
+      hpBarFeelUpdate(unit,hpNow,delta);
       if(!unit.hpTween&&Math.abs(unit.displayHp-unit.hp)>.5)unit.hpTween={from:unit.displayHp,to:unit.hp,started:hpNow,duration:motionDuration(COMBAT_PRESENTATION_STANDARD.hpTweenMs)};
       if(unit.hpTween){const p=Math.min(1,(hpNow-unit.hpTween.started)/Math.max(1,unit.hpTween.duration));unit.displayHp=unit.hpTween.from+(unit.hpTween.to-unit.hpTween.from)*(1-Math.pow(1-p,3));if(p>=1){unit.displayHp=unit.hp;unit.hpTween=null;}}
     }
