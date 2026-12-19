@@ -412,3 +412,13 @@ html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-go{
 html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-sub button:disabled{
   opacity:.62;cursor:default;filter:saturate(.55);
 }
+
+/* No second illustration above the pavilion. Keep the festival's back bar. */
+#hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"]{background:#322019!important}
+#hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-hero{display:none!important}
+#hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-panel{
+  background:transparent!important;padding:8px 8px 18px!important;
+}
+#hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-wheel-shell{
+  margin:0;padding:0;background:none;box-shadow:none;
+}
