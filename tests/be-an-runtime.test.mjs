@@ -10,7 +10,7 @@ function harness(speed,action,cancelAt=Infinity){
  return {c,e,actor,played,totals,state,run:()=>c.performBeAnAction(actor,action,e.unit('e0'),e,1),advanced:()=>advanced,now:()=>now};
 }
 for(const speed of [1,2,3])for(const action of ['basic','ultimate'])test(`${action} at x${speed}: exact hits, cue count, total and next turn`,async()=>{
- const h=harness(speed,action);await h.run();assert.equal(h.e.events.filter(x=>x.type==='damage').length,action==='basic'?2:18);assert.equal(h.played.length,action==='basic'?2:1);const timeline=meta.timeline[action],end=Math.max(timeline.recovery,timeline.vfxEnd,...timeline.hits),rate=((action==='basic'?end:6650)-timeline.release)/(action==='basic'?700:1800);assert.equal(h.played[0][1],rate);if(action==='basic'){assert.equal(h.played[1][0],'be-an-basic-hit');assert.equal(h.played[1][1],rate);}assert.equal(h.advanced(),1);assert.equal(h.state.locked,false);assert.equal(h.totals[0],h.e.events.filter(x=>x.type==='damage').reduce((s,x)=>s+x.amount,0));const release=meta.timeline[action].release,tempo=action==='basic'?1.25:1.4,phase=action==='basic'?700:(end-release)/rate;assert.ok(Math.abs(h.now()-(release/(tempo*speed)+phase))<1);
+ const h=harness(speed,action);await h.run();assert.equal(h.e.events.filter(x=>x.type==='damage').length,action==='basic'?2:36);assert.equal(h.played.length,action==='basic'?2:1);const timeline=meta.timeline[action],end=Math.max(timeline.recovery,timeline.vfxEnd,...timeline.hits),rate=((action==='basic'?end:6650)-timeline.release)/(action==='basic'?700:1800);assert.equal(h.played[0][1],rate);if(action==='basic'){assert.equal(h.played[1][0],'be-an-basic-hit');assert.equal(h.played[1][1],rate);}assert.equal(h.advanced(),1);assert.equal(h.state.locked,false);assert.equal(h.totals[0],h.e.events.filter(x=>x.type==='damage').reduce((s,x)=>s+x.amount,0));const release=meta.timeline[action].release,tempo=action==='basic'?1.25:1.4,phase=action==='basic'?700:(end-release)/rate;assert.ok(Math.abs(h.now()-(release/(tempo*speed)+phase))<1);
 });
 test('scene change after the first seal contact cancels remaining contacts and does not advance the new battle',async()=>{const hits=meta.timeline.ultimate.hits;const tempo=1.4;const release=meta.timeline.ultimate.release,end=Math.max(meta.timeline.ultimate.recovery,meta.timeline.ultimate.vfxEnd,...hits);const cancelAt=release/tempo+((hits[0]+hits[1])/2-release)*1800/(6650-release);const h=harness(1,'ultimate',cancelAt);await h.run();assert.equal(h.e.events.filter(x=>x.type==='damage').length,6);assert.equal(h.advanced(),0);assert.equal(h.totals.length,0);});
 for(const team of ['player','enemy'])test('body and VFX mirror exactly once: '+team,()=>{
@@ -58,6 +58,10 @@ test('ultimate wave 2: one sliding seal per row, front row hit before back row, 
 test('ultimate wave 3: giant seal slams the team centre on the final hit; footprints burst; three marks freeze in ice',async()=>{
  const h=harness(1,'ultimate');vm.runInContext('const __plan=beAnUltimatePlan;beAnUltimatePlan=(...a)=>(globalThis.lastPlan=__plan(...a));',h.c);
  await h.run();const plan=h.c.lastPlan;
+ // owner 19/12 "Cach 1": the slam and each of the giant's three bounce landings resolve their own contact
+ const L0=meta.timeline.ultimate.hits[2];assert.equal(plan.land.length,6);
+ [0,1340,2500,3410].forEach((d,k)=>{for(const id of six)assert.equal(plan.land[2+k].get(id),L0+d);});
+ assert.equal(h.e.events.filter(x=>x.type==='damage'&&x.action==='ultimate').length,36);
  assert.equal(plan.burst.size,6);assert.ok([...plan.burst.values()].every(m=>m===2));
  assert.equal(plan.frozen.size,6);assert.ok(six.every(id=>h.e.unit(id).statuses.some(s=>s.type==='timeFreeze')));
  const calls=spy(h),info=ultInfo(h,six),T=meta.timeline.ultimate;info.plan.burst=plan.burst;info.plan.frozen=plan.frozen;
