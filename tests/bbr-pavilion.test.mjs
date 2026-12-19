@@ -38,3 +38,13 @@ test('đình tối bao quanh, giấy ngà chỉ nằm trong khung điều khiể
   assert.ok(p.includes("background:#2f1e16!important;color:#fae8c5!important"));
   assert.doesNotMatch(p, /#hvShopPts|#hvShopRoot/);
 });
+
+test('ô thưởng giữ độ rõ khi quay; Lễ Hội và Sò có chữ sáng riêng', () => {
+  const css = read('src/ui/bach-bao-ruong.css');
+  const p = css.slice(css.indexOf('/* Bách Bảo Rương: đình hội'));
+  assert.ok(p.includes('.hv-bbr-ring .hv-bbr-cell{\n  opacity:1!important'));
+  assert.ok(p.includes('.hv-bbr-stack img{\n  opacity:1!important'));
+  assert.ok(p.includes('.hv-fest-top > b,'));
+  assert.ok(p.includes('[data-fest-so],[data-fest-gold]'));
+  assert.ok(p.includes('color:#ffeac5!important;opacity:1!important'));
+});

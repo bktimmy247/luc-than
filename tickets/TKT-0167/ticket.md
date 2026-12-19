@@ -29,3 +29,7 @@ Chỉ đổi CSS; không thay cách quay, phí sò, số điểm hay Tụ Bảo 
 Theo ảnh mẫu anh gửi lại: tối ở gỗ, rèm và viền ngoài, không làm đen tấm giấy.
 Tấm giấy ngà nằm trong khung gỗ dưới vòng; ô vàng nhạt, sơn son và nút đúc
 mây bám hình mẫu. Giữ 22 ô theo gameplay thật (minh họa chỉ có 16).
+
+Sau bản thử: tất cả ô thưởng luôn giữ opacity 1, kể cả trong lúc quay/giữ
+kết quả; chỉ ô đang chọn có viền chạy. Bổ sung viền đổ bóng vật phẩm nhẹ
+và chữ sáng riêng cho Lễ Hội, Sò và Vàng ở thanh đầu, không đổi gameplay.
