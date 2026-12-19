@@ -44,7 +44,7 @@ test('result actions and all result assets are present', () => {
     'assets/result-defeat-v4/equip-gear.png'
   ]) assert.ok(fs.existsSync(new URL(`../${relative}`, import.meta.url)), relative);
 
-  assert.match(battle, />\$\{victory\?'Ải sau':'Quay lại'\}</);
+  assert.match(battle, /data-result-action="\$\{victory&&EMBED_CONFIG\.battleId!=='luyen_tap'\?'next':'back'\}">\$\{victory&&EMBED_CONFIG\.battleId!=='luyen_tap'\?'Ải sau':'Quay lại'\}</);
   // S6-fold (m0-p0-runtime-repair-v1, S6-core-chain): source battle.html now carries the
   // m0-p0 show() template verbatim (it used to be injected at build time over a legacy
   // show() whose dead text mentioned data-nav="daily" - a route that NEVER shipped in dist).
