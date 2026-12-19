@@ -6186,8 +6186,8 @@ const legacyUltScene=(()=>{
      if(a>=90)sprite(k,'glow',1,f.x,foot-4,70,26,0,lv*live*(.45+.35*Math.sin(t*.03+(h.k||0))),'lighter');
      // the bolt from the storm onto the foe
      if(a>=50&&a<520){const fa=a<110?1:Math.exp(-(a-110)/150),fl=(Math.floor(a/45)%2)?.65:1;
-      const bx=f.x,by=f.y-f.h*.5,len=by+80;cell(k,'bolt',(h.k||0)%3,bx-70,-80,140,len,lv*fa*fl,'lighter');
-      sprite(k,'glow',2,bx,by,f.h*1.3,f.h*1.3,0,lv*fa*.7,'lighter');}
+      const bx=f.x,by=f.y-f.h*.5,len=by+80;cell(k,'bolt',(h.k||0)%3,bx-60,-80,120,len,lv*fa*fl*.68,'lighter');
+      sprite(k,'glow',2,bx,by,f.h*1.2,f.h*1.2,0,lv*fa*.32,'lighter');}
      // sparks thrown off the strike
      if(a>=50&&a<650)for(let s=0;s<7;s++){const R=n=>rand((h.k||0)*13+s,n),p=(a-50)/600,ang=R(1)*Math.PI*2,d=p*(60+R(2)*90);
       sprite(k,'glow',s%2,f.x+Math.cos(ang)*d,f.y-f.h*.5+Math.sin(ang)*d*.7+p*p*60,18,18,0,lv*(1-p),'lighter');}
@@ -6313,7 +6313,7 @@ const legacyUltScene=(()=>{
     k.hits.forEach((h,hi)=>{const a=since(k,h);if(a<-140||a>520)return;
      for(const f of struck(k,h)){const R=n=>rand(hi*29+f.x,n),ex=f.x+(R(1)-.5)*30,ey=f.y-f.h*.45,ox=sx+(R(2)-.5)*120,oy=sy-80-R(3)*120;
       const p=sm((a+140)/140),x=ox+(ex-ox)*p,y=oy+(ey-oy)*p,ang=Math.atan2(ey-oy,ex-ox)-Math.PI/2,L=Math.min(320,Math.hypot(ex-ox,ey-oy)*.6);
-      const fade=a<0?1:1-sm(a/300);sprite(k,'lance',0,x-Math.cos(ang+Math.PI/2)*L/2,y-Math.sin(ang+Math.PI/2)*L/2,34,L,ang,lv*fade,'lighter');
+      const fade=a<0?1:1-sm(a/300);sprite(k,'lance',0,x-Math.cos(ang+Math.PI/2)*L/2,y-Math.sin(ang+Math.PI/2)*L/2,62,L,ang,lv*fade,'lighter');
       if(a>=0){sprite(k,'glow',hi%2,ex,ey,f.h*.9,f.h*.9,0,lv*Math.exp(-a/160)*.8,'lighter');
        for(let s=0;s<5;s++){const Q=n=>rand(hi*37+s+f.x,n),q=a/520,an=-Math.PI*(.1+Q(1)*.8),d=q*(50+Q(2)*90);sprite(k,'glow',1,ex+Math.cos(an)*d,ey+Math.sin(an)*d+q*q*90,12,12,0,lv*(1-q),'lighter');}}}});
     const n=k.hits.length;if(n>=9){const a=since(k,k.hits[n-1]);if(a>=0&&a<1400)for(let s=0;s<40;s++){const R=q=>rand(s+151,q),p=(a-R(1)*200)/1200;if(p<0||p>1)continue;
@@ -6328,10 +6328,10 @@ const legacyUltScene=(()=>{
      const o=sm((age-150-i*90)/500),s=70+R(3)*50;sprite(k,'mask',0,x+Math.sin(t*.001+i)*8,y+Math.sin(t*.0017+i)*10,s*.86*(R(4)>.5?1:-1),s,Math.sin(t*.001+i)*.12,lv*o*.55,'source-over');
      sprite(k,'glow',0,x-s*.15,y-s*.04,s*.4,s*.4,0,lv*o*.35*(.6+.4*Math.sin(t*.006+i)),'lighter');}
     // the giant mask rises behind the target; on the hit it cracks, then shatters
-    const rise=sm((age-100)/700),H2=f.h*2.3,W2=H2*.86,my=f.y-f.h*.55-f.h*.35*rise,shake=hit&&a>=0&&a<260?(rand(a|0,1)-.5)*10:0;
-    const gone=hit?sm((a-260)/140):0;
-    if(gone<1)sprite(k,'mask',hit&&a>=0?1:0,f.x+shake,my,W2,H2,0,lv*rise*.82*(1-gone),'source-over');
-    if(!hit||a<260)sprite(k,'glow',0,f.x,my-H2*.08,W2*.9,H2*.35,0,lv*rise*(.35+.25*Math.sin(t*.01))*(hit&&a>=0?1.6:1),'lighter');
+    const rise=sm((age-100)/700),H2=f.h*2.7,W2=H2*.86,my=f.y-f.h*.8-f.h*.45*rise,shake=hit&&a>=0&&a<260?(rand(a|0,1)-.5)*10:0;
+    const gone=hit?sm((a-260)/140):0,stare=(.55+.35*Math.sin(t*.008))*(hit&&a>=0?1.5:1);
+    if(gone<1){sprite(k,'mask',hit&&a>=0?1:0,f.x+shake,my,W2,H2,0,lv*rise*.6*(1-gone),'source-over');
+     for(const sx of [-1,1])sprite(k,'glow',0,f.x+shake+sx*W2*.155,my-H2*.05,W2*.32,W2*.2,0,lv*rise*stare*(1-gone),'lighter');}
     // shadow hands climb the target's legs, snap away on the hit
     for(let i=0;i<4;i++){const R=n=>rand(i+191,n),g=sm((age-300-i*80)/600)*(hit&&a>=0?1-sm(a/200):1);if(g<=0)continue;
      const x=f.x+(i-1.5)*f.h*.22,hh=f.h*(.7+R(1)*.4)*g;sprite(k,'hand',i%2,x,f.y+10-hh/2,f.h*.32*(i%2?1:-1),hh,(i-1.5)*.15,lv*.9,'source-over');}
