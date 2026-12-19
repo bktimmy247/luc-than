@@ -6,7 +6,7 @@
 // Usage: node scripts/qa-hp-bar-recording.mjs <label>
 // Output: evidence/hp-bar/<label>/<clip>.mp4 and, with HV_EMIT_FRAMES=1, HV_REC lines in the job log.
 import { startBrowser } from './qa-battle-readiness-browser.mjs';
-import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, writeSync, rmSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
 
@@ -21,7 +21,7 @@ const unit=(id,sourceId,team,slot,extra={})=>({id,sourceId,name:sourceId,team,sl
 const FOES=['lang_van','khiet_dan','hoa_tinh_lan','khaos','thach_thai_mau','mo_bia_kiem_khach'];
 
 const browser=await startBrowser();
-async function record(page,clip,run,{maxWidth,maxHeight}){
+async function record(page,clip,run,{maxWidth,maxHeight}){ // frames come in at device pixels (dpr 2)
   const dir=join(out,clip,'frames');mkdirSync(dir,{recursive:true});
   const frames=[];let on=true;
   const pump=setInterval(()=>{
@@ -38,7 +38,16 @@ async function record(page,clip,run,{maxWidth,maxHeight}){
     const lines=[];for(let i=0;i<frames.length;i++){lines.push(`file '${frames[i].file}'`);lines.push('duration '+Math.max(.001,(frames[i+1]?.t??frames[i].t+1/30)-frames[i].t).toFixed(4));}
     lines.push(`file '${frames.at(-1).file}'`);writeFileSync(join(out,clip,'frames.txt'),lines.join('\n'));
     try{execFileSync('ffmpeg',['-y','-loglevel','error','-f','concat','-safe','0','-i',join(out,clip,'frames.txt'),'-vf','fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2','-pix_fmt','yuv420p','-c:v','libx264','-crf','20',join(out,clip+'.mp4')]);}catch(e){row.ffmpeg=String(e.message||e);}
-    if(process.env.HV_EMIT_FRAMES==='1')for(let i=0;i<frames.length;i++)console.log('HV_REC:'+label+':'+clip+':'+i+':'+(frames[i].t-frames[0].t).toFixed(4)+':'+readFileSync(frames[i].file).toString('base64'));
+    if(process.env.HV_EMIT_FRAMES==='1'){
+      // only the strip where the HP bars sit, at full device pixels, so the bars are readable when zoomed
+      let sharp=null;try{sharp=(await import('sharp')).default;}catch{}
+      row.cropped=!!sharp;
+      for(let i=0;i<frames.length;i++){
+        let buf=readFileSync(frames[i].file);
+        if(sharp){try{const m=await sharp(buf).metadata(),k=m.width/960;buf=await sharp(buf).extract({left:Math.round(250*k),top:Math.round(80*k),width:Math.round(560*k),height:Math.round(240*k)}).jpeg({quality:74}).toBuffer();}catch(e){row.cropError=String(e.message||e);}}
+        writeSync(1,'HV_REC:'+label+':'+clip+':'+i+':'+(frames[i].t-frames[0].t).toFixed(4)+':'+buf.toString('base64')+'\n');
+      }
+    }
   }
   report.clips[clip]=row;
   console.log('CLIP',clip,JSON.stringify(row));
@@ -51,6 +60,7 @@ try{
     objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
     heroes:[unit('qa-actor','kinh_ho_yeu','player',1,{speed:400,hp:2200}),unit('qa-ally-0','dinh_loi','player',0,{hp:2200}),unit('qa-healer','tieu_linh','player',2,{hp:2200}),
       ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,atk:i<2?520:220}))]};
+  cfg.heroes[0].atk=380;
   await page.send('Page.navigate',{url:browser.origin+'/__hpbar_blank'});await sleep(400);
   await page.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(cfg))})`);
   await page.send('Page.navigate',{url:browser.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session});
@@ -72,10 +82,10 @@ try{
     await act('qa-foe-1','basic',1500);
     await act('qa-healer','ultimate',3500);
     return {start:report.steps[0]?.hp,end:await hpOf()};
-  },{maxWidth:1440,maxHeight:810});
+  },{maxWidth:1920,maxHeight:1080});
 }catch(error){report.errors.push(String(error.stack||error));}
 finally{report.exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,5);await page.close().catch(()=>{});}
 writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));
-console.log(JSON.stringify(report,null,2));
+writeSync(1,'HV_REPORT '+JSON.stringify(report)+'\n');
 await browser.close().catch(()=>{});
 process.exit(0);
