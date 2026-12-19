@@ -210,3 +210,79 @@ img.hv-so-ic{width:18px;height:18px;object-fit:contain;background:transparent;bo
 @media (max-width:430px){
   .hv-bbr-ring{grid-template-rows:repeat(6,minmax(44px,1fr))}
 }
+
+/* Tụ Bảo Các: frame and case are painted; items, points and checkout are live. */
+html body #hvShopRoot #hvShopPts .hv-cabinet {
+  position:relative;box-sizing:border-box;overflow:hidden;isolation:isolate;container-type:inline-size;
+  width:min(calc(100vw - 16px),460px,max(280px,calc((100dvh - 18px) * .54)))!important;
+  height:min(884px,max(516px,calc(100dvh - 18px)));aspect-ratio:auto;
+  border:1px solid #8e8761;border-radius:11px;color:#f5e6bc;background:#242e25;
+}
+html body #hvShopRoot.is-tile-open[data-scity="pts"] #hvShopPts .hv-cabinet{
+  background:#242e25 url('assets/ui/shop/tubao-cabinet.webp') center/100% 100% no-repeat;
+}
+#hvShopPts .hv-cabinet-title {
+  inset:5.15% 20% auto;transform:translateY(-50%);margin:0;text-align:center;white-space:nowrap;
+  font:800 clamp(20px,7.5cqw,33px)/1.05 Georgia,serif;color:#fff0c9;text-shadow:0 2px 4px #0f251d;
+}
+html body #hvShopRoot #hvShopPts .hv-cabinet .hv-cabinet-back{
+  display:grid!important;place-items:center;width:44px!important;height:44px!important;min-height:44px!important;min-width:44px;
+  inset:2% auto auto 1.7%!important;appearance:none!important;margin:0!important;padding:0!important;
+  background:linear-gradient(#304f42,#202f27)!important;border:1px solid #dfcb91!important;border-radius:10px!important;
+  font:800 36px/1 Georgia,serif!important;color:#fff0ca!important;box-shadow:0 2px 8px #0a2019a0!important;
+}
+#hvShopPts .hv-cabinet-points{
+  inset:18.7% 20% auto 29%;transform:translateY(-50%);text-align:center;
+  font:750 clamp(16px,6.2cqw,29px)/1.05 Georgia,serif;color:#243421;white-space:nowrap;
+}
+#hvShopPts .hv-cabinet-points b{font-size:1.32em}
+#hvShopPts .hv-cabinet-wallet{
+  inset:22.2% 16% auto;display:flex;justify-content:center;gap:3cqw;
+  padding:2px 6px;background:#1d382ce8;border:1px solid #b7a274;border-radius:999px;color:#fff0ce;
+  font:700 clamp(10px,3.4cqw,15px)/1 system-ui,sans-serif;white-space:nowrap;
+}
+#hvShopPts .hv-cabinet-wallet span{display:flex;align-items:center;gap:3px}
+#hvShopPts .hv-cabinet-wallet img{display:block;width:clamp(12px,5cqw,20px);height:clamp(12px,5cqw,20px);object-fit:contain}
+#hvShopPts .hv-cabinet-shelves{
+  inset:25.8% 8% 20.3%;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));
+  gap:1px 5%;
+}
+html body #hvShopRoot #hvShopPts .hv-cabinet-item {
+  min-height:44px;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:end;justify-items:center;
+  margin:0;padding:3px 0 3px;background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:8px;cursor:pointer;
+}
+#hvShopPts .hv-cabinet-item img{
+  height:100%;width:90%;min-height:0;object-fit:contain;object-position:center bottom;pointer-events:none;
+  filter:drop-shadow(0 3px 4px #130e05a0);
+}
+#hvShopPts .hv-cabinet-label{
+  box-sizing:border-box;display:grid;justify-items:center;gap:1px;width:92%;padding:3px 2px;
+  text-align:center;color:#263725;background:linear-gradient(#f7e6bc,#e7cfa0);border:1px solid #987d52;
+  border-radius:5px;box-shadow:0 2px 3px #0b160e8a;
+  font:750 clamp(11px,3.45cqw,16px)/1.08 Georgia,serif;overflow-wrap:anywhere;
+}
+#hvShopPts .hv-cabinet-label span{font:750 clamp(10px,3cqw,14px)/1.08 system-ui,sans-serif}
+#hvShopPts .hv-cabinet-item[aria-pressed="true"] img{filter:drop-shadow(0 0 3px #c5e7b0) drop-shadow(0 0 9px #87cf806e)}
+#hvShopPts .hv-cabinet-item[aria-pressed="true"] .hv-cabinet-label{
+  color:#22422c;background:#f4edca;box-shadow:0 0 0 2px #a6cb8d,0 3px 6px #0a190e;
+}
+#hvShopPts .hv-cabinet-checkout{
+  inset:86.7% 5% 4.1%;display:grid;grid-template-columns:1fr 1.24fr;gap:5px;align-items:center;
+  text-align:center;
+}
+#hvShopPts .hv-cabinet-order{display:grid;justify-content:center;gap:3px;color:#2c3a27}
+#hvShopPts .hv-cabinet-order b{font:800 clamp(13px,4.7cqw,22px)/1 Georgia,serif}
+#hvShopPts [data-pts-note]{font:750 clamp(10px,3.25cqw,14px)/1.08 system-ui,sans-serif;color:#6a3429}
+#hvShopPts [data-pts-note]:empty{display:none}
+html body #hvShopRoot #hvShopPts .hv-cabinet-redeem{
+  min-height:44px;height:clamp(44px,14cqw,62px);width:100%;padding:2px 5px;margin:0;
+  border:1px solid #b09c61!important;border-radius:8px!important;
+  background:linear-gradient(#365a46,#1a3628)!important;box-shadow:inset 0 0 0 2px #203a2c,0 2px 5px #2b312884!important;
+  color:#fff0cd!important;font:800 clamp(13px,4.4cqw,21px)/1.1 Georgia,serif;
+}
+html body #hvShopRoot #hvShopPts .hv-cabinet-redeem:disabled{opacity:1;background:#536454!important;color:#fff1cf!important}
+html body #hvShopRoot #hvShopPts .hv-cabinet button:focus-visible{outline:2px solid #fff0a6!important;outline-offset:-2px}
+@media(max-height:530px){
+  html body #hvShopRoot.hv-shopl[data-scity="pts"]{justify-content:flex-start!important}
+}
