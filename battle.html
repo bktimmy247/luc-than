@@ -6056,7 +6056,7 @@ const BE_AN_ULT_OFFBEAT=[-150,40,-70,170,-20,110],BE_AN_ULT_FALL=480,BE_AN_ULT_S
 // Source ms after hits[2]; h is the hop height in giant body heights. The timeline's vfxEnd/recovery grew to make room;
 // the clock keeps the rate of the old window (release..BE_AN_ULT_RATE_END in the default ultimate phase), so the
 // first two waves, the slam and the ult sound play exactly as before and the bounces simply add wall time.
-const BE_AN_GIANT_HOPS=[{up:300,land:820,h:1.15},{up:1010,land:1440,h:.68},{up:1600,land:1940,h:.34}],BE_AN_GIANT_SIT=[2100,2480,2780];
+const BE_AN_GIANT_HOPS=[{up:300,land:820,h:.9},{up:1010,land:1440,h:.55},{up:1600,land:1940,h:.28}],BE_AN_GIANT_SIT=[2100,2480,2780];
 const BE_AN_ULT_RATE_END=6650,BE_AN_ULT_BODY_END=6650; // old recovery: the clock rate's window; her own return arc ends there too, she idles while the giant bounces
 function beAnGiantLandings(){return [0,...BE_AN_GIANT_HOPS.map(h=>h.land)];}
 // Pose of the giant d source ms after the slam: drawing frame, lift (body heights), squash/stretch and fade.
@@ -6269,10 +6269,12 @@ function drawBeAnUltimate(ctx,info,plan,age,mirror,time){
  else if(age>=hit2){
   const d=age-hit2,L=beAnGiantLandings(),body=BE_AN_META.clips['vfx-ultimate'].body||120;
   L.forEach((at,k)=>{const w=[1,.82,.64,.46][k];beAnRing(ctx,c.x,c.y+8,G*1.05*w,d-at,700*w);if(k<2)beAnRing(ctx,c.x,c.y+8,G*.8*w,d-at-140,620*w);if(k&&d>=at)beAnGiantFeel(plan,k);});
-  const pose=beAnGiantPose(d);
+  // the highest hop stays on screen: all hops scale down together when the team stands near the top of the view
+  const tr=ctx.getTransform?.(),top=tr&&tr.d>0?-tr.f/tr.d:-Infinity;
+  const pose=beAnGiantPose(d),fit=Math.max(0,Math.min(1,(c.y-body*G*1.05-34/(tr?.d||1)-top)/(BE_AN_GIANT_HOPS[0].h*body*G)));
   if(pose&&pose.alpha>0){
    ctx.save();ctx.globalAlpha*=pose.alpha;ctx.translate(gx,c.y);ctx.scale(pose.sx,1);ctx.translate(-gx,-c.y);
-   beAnSprite(ctx,'vfx-ultimate',pose.frame,gx,c.y-pose.lift*body*G,G,mirror,pose.sy);ctx.restore();
+   beAnSprite(ctx,'vfx-ultimate',pose.frame,gx,c.y-pose.lift*body*G*fit,G,mirror,pose.sy);ctx.restore();
   }
   // landing 1: every footprint left by waves 1-2 bursts into a water spout (nearest first)
   const spout=d-L[1];
