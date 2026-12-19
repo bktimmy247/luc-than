@@ -6,6 +6,7 @@ Board GitHub không có. File `tickets/TKT-00xx/ticket.md` là nguồn sự th�
 
 | ID | Wave | Việc | Status |
 |---|---|---|---|
+| TKT-0163 | — | Tranh màn tải xuất hiện cùng phần trăm | REVIEW |
 | TKT-0035 | — | Màn Tướng overlay | LIVE |
 | TKT-0036 | — | Rèn hall | LIVE |
 | TKT-0037 | A | Túi đồ hall | LIVE |
