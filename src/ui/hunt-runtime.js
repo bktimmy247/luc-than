@@ -130,7 +130,8 @@
     if (!item || item.from !== 'boss' || ST?.screen !== 'hunt') return;
     const api = window.HonVietAccountGear?.heroDetailGear;
     const slots = (api?.slots || []).filter(slot => slot.kind === item.slot);
-    const rare = item.rar === 'ssr' || item.rar === 'ss';
+    const legendary = item.rar === 'ssr';
+    const rare = legendary || item.rar === 'ss';
     let slotId = (slots.find(slot => P.gear?.[slot.id] == null) || slots[0])?.id;
     let compared = false;
     let displayedUid;
@@ -149,7 +150,8 @@
       button.addEventListener('click', onClick);
       return button;
     };
-    const dialog = node('dialog', 'hvh-loot' + (rare ? ' is-rare' : ''));
+    const dialog = node('dialog', 'hvh-loot' + (legendary ? ' is-legendary' : rare ? ' is-epic' : ''));
+    dialog.dataset.rarity = item.rar;
     dialog.setAttribute('aria-labelledby', 'hvhLootTitle');
     const title = node('h2', '', 'Chiến lợi phẩm Săn Boss');
     title.id = 'hvhLootTitle';
@@ -237,7 +239,10 @@
     if (typeof dialog.showModal !== 'function') { dialog.remove(); return; }
     dialog.showModal();
     close.focus();
-    if (rare) void window.HonVietSfx?.play?.('hunt-gear-reveal', { group: 'ui', gain: item.rar === 'ssr' ? .68 : .5, signal: cue.signal, maxDelayMs: 480 });
+    if (rare) void window.HonVietSfx?.play?.(legendary ? 'hunt-gear-reveal-ssr' : 'hunt-gear-reveal-ss', {
+      group: 'ui', gain: legendary ? .68 : .55, signal: cue.signal, maxDelayMs: 480,
+      accent: legendary ? { before: 110, after: 450 } : { before: 45, after: 230 }
+    });
   }
 
   function stageGearDrop(result, day) {

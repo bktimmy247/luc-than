@@ -21,7 +21,7 @@
 'tieu-phong-basic-x1':'tieu-phong/basic-x1.m4a','tieu-phong-basic-x2':'tieu-phong/basic-x2.m4a','tieu-phong-basic-x3':'tieu-phong/basic-x3.m4a','tieu-phong-ultimate-x1':'tieu-phong/ultimate-x1.m4a','tieu-phong-ultimate-x2':'tieu-phong/ultimate-x2.m4a','tieu-phong-ultimate-x3':'tieu-phong/ultimate-x3.m4a',
     'ky-van-basic-x1':'ky-van/basic-x1.m4a','ky-van-basic-x2':'ky-van/basic-x2.m4a','ky-van-basic-x3':'ky-van/basic-x3.m4a','ky-van-ultimate-x1':'ky-van/ultimate-x1.m4a','ky-van-ultimate-x2':'ky-van/ultimate-x2.m4a','ky-van-ultimate-x3':'ky-van/ultimate-x3.m4a',
     ui: 'se_button_click.mp3', select: 'se_icon_click.wav',
-    victory: 'se_battlewin.mp3', defeat: 'se_battlelose.mp3', heal: 'se_gift.mp3', 'hunt-gear-reveal': 'se_gift.mp3',
+    victory: 'se_battlewin.mp3', defeat: 'se_battlelose.mp3', heal: 'se_gift.mp3', 'hunt-gear-reveal-ss': 'se_icon_click.wav', 'hunt-gear-reveal-ssr': 'se_gift.mp3',
     basic: '201800_se_atk.wav', skill: '201800_se_s1.wav',
     ultimate: '201800_se_s2.wav', 'forge-reveal': '400500_se_s1_beaten.wav',
     'linh-dong-atk': 'linh-dong/atk.wav', 'linh-dong-ult': 'linh-dong/ult.wav',

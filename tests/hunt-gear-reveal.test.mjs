@@ -85,9 +85,13 @@ test('uses committed receipt item and existing account gear owner; reveal motion
     assert.match(src, /HonVietAccountGear\?\.heroDetailGear/);
     assert.match(src, /api\.change\(slotId, uid, 'equip'\)/);
     assert.match(src, /Để sau/);
-    assert.match(src, /hunt-gear-reveal', \{ group: 'ui'/);
+    assert.match(src, /legendary \? 'hunt-gear-reveal-ssr' : 'hunt-gear-reveal-ss'/);
+    assert.match(src, /group: 'ui'/);
   }
   for (const path of ['src/ui/hunt-screen.css', 'src/ui/folded/hunt-runtime-v1-head.html']) {
-    assert.match(read(path), /prefers-reduced-motion:reduce[^}]+animation:none/);
+    const css = read(path);
+    assert.match(css, /prefers-reduced-motion:reduce[^}]+animation:none/);
+    assert.match(css, /is-epic[^}]+560ms/);
+    assert.match(css, /is-legendary[^}]+1100ms/);
   }
 });
