@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
-import {loadAuthoredHeroes} from '../scripts/authored-hero-install.mjs';
+import {loadAuthoredHeroes,battleDescriptor} from '../scripts/authored-hero-install.mjs';
 const src=readFileSync(new URL('../src/runtime/authored-hero.js',import.meta.url),'utf8');
 
 function dashContext(extra={}){
@@ -24,7 +24,7 @@ function dashContext(extra={}){
  context.authoredPushGhost=(u,g)=>ghosts.push(g);
  return {context,ghosts,step:dt=>{clock+=dt;const q=raf.splice(0);for(const cb of q)cb(clock);}};
 }
-const DEF={host:{col:'#b44fd6'}};
+const DEF={col:'#b44fd6'};
 
 test('dash lands on the same anchor in the same dashMs, with a hard (ease-out) start',async()=>{
  const {context,step,ghosts}=dashContext();
@@ -57,8 +57,11 @@ test('pose: stretch + forward lean on the first frame, narrow/tall squash on the
 test('every dash colour is the hero hue, capped below white',()=>{
  const {context}=dashContext();
  for(const h of loadAuthoredHeroes(process.cwd())){
+  // the runtime gets the battle descriptor, not hero.json: it must carry the hero's own colour
+  const d=battleDescriptor(h);
+  if(h.hero.host?.col)assert.equal(d.col,h.hero.host.col,h.hero.slug+' descriptor carries host.col');
   for(const lift of [0,0.42,1]){
-   const c=context.authoredDashTint(h.hero,lift);
+   const c=context.authoredDashTint(d,lift);
    assert.ok(Math.max(c.r,c.g,c.b)<=235,`${h.hero.slug} lift ${lift} -> ${c.hex}`);
    assert.ok(Math.max(c.r,c.g,c.b)-Math.min(c.r,c.g,c.b)>=12,`${h.hero.slug} keeps a hue (${c.hex})`);
   }

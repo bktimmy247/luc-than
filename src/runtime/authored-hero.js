@@ -517,7 +517,8 @@ var authoredDashPose=new Map(),authoredDashFx=[];
 function authoredDashReduced(){return typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;}
 // Hero colour, optionally lifted toward its own pale shade; channels are capped at 235 so it never reads white.
 function authoredDashTint(def,lift){
- const hx=String(def?.host?.col||'#c9a641').replace('#','');
+ // def is the battle descriptor (AUTHORED_HEROES row): its col is hero.json host.col (battleDescriptor).
+ const hx=String(def?.col||def?.host?.col||'#c9a641').replace('#','');
  let rgb=[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16));
  if(!rgb.every(Number.isFinite))rgb=[201,166,65];
  const L=Math.max(0,Math.min(0.5,Number(lift)||0));
