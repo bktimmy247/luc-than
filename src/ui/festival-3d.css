@@ -82,67 +82,150 @@
 #hvFestCity .hv-ftile img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:10px;display:block;background:#f7ead2}
 #hvFestCity .hv-ftile b{margin-top:6px;font-size:11px;line-height:1.25;color:#5a3a18;text-align:center;min-height:2.4em}
 
+/* Approved Hoa Đăng and Rương Báu: exact illustrated scenery, live controls. */
+#hvFestivalRoot.hv-city.is-tile-open:is([data-fcity="lamp"],[data-fcity="chest"]){
+  --fest-brass:#c48a45;
+  --fest-cream:#ffeac5;
+  --fest-plaque:radial-gradient(ellipse at top,#662a19,#341a12 75%);
+  background:#21130e!important;color:var(--fest-cream)!important;
+}
+#hvFestivalRoot.hv-city.is-tile-open:is([data-fcity="lamp"],[data-fcity="chest"]) > *{
+  box-sizing:border-box;width:min(100%,600px);margin-inline:auto;flex:none;
+}
+#hvFestivalRoot.hv-city.is-tile-open:is([data-fcity="lamp"],[data-fcity="chest"]) .hv-fest-top{
+  position:absolute;top:env(safe-area-inset-top);inset-inline:0;z-index:3;
+  padding:0;display:block;pointer-events:none;
+}
+#hvFestivalRoot.hv-city.is-tile-open:is([data-fcity="lamp"],[data-fcity="chest"]) .hv-fest-top > :not(button){
+  display:none!important;
+}
+#hvFestivalRoot.hv-city.is-tile-open:is([data-fcity="lamp"],[data-fcity="chest"]) .hv-fest-back{
+  width:44px;height:44px;margin:clamp(9px,2.9vw,19px) 0 0 3.25%;
+  border:1px solid #bd8849;background:#291811;color:#ffe7bf;
+  font:28px/1 Georgia,serif;pointer-events:auto;box-shadow:0 2px 5px #130b08;
+}
+#hvFestivalRoot .hv-concept-sr{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;border:0;
+}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-hero{
+  aspect-ratio:617/668;height:auto;min-height:0;padding:0;overflow:hidden;
+  background:#161929 url('assets/ui/festival/concept/hoa-dang-river.webp') center/100% 100% no-repeat!important;
+}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-hero > :not(h1),
+#hvFestivalRoot.hv-city[data-fcity="chest"] .hv-fest-hero{
+  display:none!important;
+}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-hero::before,
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-hero::after{
+  content:"";position:absolute;left:54.5%;top:84%;width:18%;height:5%;border-radius:50%;opacity:0;
+  border:2px solid #ffc16e;box-shadow:0 0 0 1px #3a190e,0 0 8px #b9632d;pointer-events:none;
+}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-hero.is-lantern-released::before,
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-hero.is-lantern-released::after{
+  animation:hvLotusRipple .86s ease-out both;
+}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-hero.is-lantern-released::after{animation-delay:.12s}
+@keyframes hvLotusRipple{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}
+  18%{opacity:.95}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}
+}
 #hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-panel{
-  position:relative;overflow:hidden;min-height:58vh;
-  filter:brightness(1.28) saturate(1.08);
-  background:
-    linear-gradient(180deg,rgba(255,236,200,.12) 0%,rgba(48,28,14,.28) 46%,rgba(32,18,10,.52) 100%),
-    url('assets/ui/festival/lamp-river.jpg') center top/cover no-repeat!important;
-  color:#f6e6c0!important;
-  padding-top:10px;
+  border:1px solid #87583d!important;border-radius:18px 18px 0 0;
+  padding:12px clamp(10px,4vw,26px) 24px;gap:12px;
+  background:var(--fest-plaque)!important;color:var(--fest-cream)!important;
 }
 #hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-copy,
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-log,
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-current,
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-wish{display:block!important;position:relative;z-index:1}
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-copy,
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-wish,
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-log,
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-lamps,
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-current small{color:#f0d9a0!important}
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-theme,
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-current{
-  background:rgba(28,16,10,.72)!important;color:#fff4d4!important;
-  box-shadow:0 0 0 1px rgba(226,180,90,.55)!important;backdrop-filter:blur(4px);
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-lamps .hv-fest-lamp{
+  display:none!important;
 }
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-theme{min-height:76px}
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-theme small{
-  display:block!important;margin-top:4px;font-size:10px;line-height:1.3;color:#e8c98a!important;
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-lamps{
+  justify-content:center;text-align:center;color:var(--fest-cream)!important;font:700 clamp(14px,4vw,20px) Georgia,serif;
 }
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-themes{gap:clamp(6px,2vw,14px)}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-theme{
+  border:1px solid #c19561;border-radius:12px;padding:5px 1px 8px;min-height:80px;
+  display:grid;justify-items:center;align-content:center;gap:3px;
+  background:var(--fest-plaque)!important;color:var(--fest-cream)!important;
+  box-shadow:inset 0 0 0 2px #3f2016,inset 0 0 0 3px #855435!important;
+}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-theme b{
+  font:700 clamp(12px,3.5vw,18px) Georgia,serif;white-space:nowrap;
+}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-theme small{display:none!important}
 #hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-theme.is-on{
-  background:linear-gradient(180deg,#e2b45a,#c09028)!important;color:#2a1608!important;
+  border-color:#ffdb89;box-shadow:inset 0 0 0 2px #c68636,0 0 8px #e68b38!important;
 }
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-theme.is-on small{color:#4a2e10!important}
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-go{
-  position:relative;z-index:1;min-height:52px;font-size:16px;
-  box-shadow:0 6px 0 #7a4a10,0 0 18px rgba(255,176,60,.45);
+#hvFestivalRoot .hv-fest-theme-art{
+  display:block;width:min(88%,108px);aspect-ratio:1;background:center/contain no-repeat;
+  mask-image:radial-gradient(ellipse at center,#000 46%,transparent 75%);
 }
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-mile{
-  background:rgba(28,16,10,.7)!important;color:#f6e6c0!important;
+#hvFestivalRoot [data-fest-theme="ankhang"] .hv-fest-theme-art{background-image:url('assets/ui/festival/concept/ankhang.webp')}
+#hvFestivalRoot [data-fest-theme="duyenpho"] .hv-fest-theme-art{background-image:url('assets/ui/festival/concept/duyenpho.webp')}
+#hvFestivalRoot [data-fest-theme="khailo"] .hv-fest-theme-art{background-image:url('assets/ui/festival/concept/khailo.webp')}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-go,
+#hvFestivalRoot #hvFestVault .hv-vault-card button{
+  width:min(76%,340px);min-height:44px;margin-inline:auto;justify-self:center;
+  border:2px solid #d79b4f;border-radius:12px;padding:4px 14px;
+  color:#311909!important;font:700 clamp(17px,4.5vw,24px) Georgia,serif;
+  background:linear-gradient(#ffc66f,#d5812c 49%,#f6ad48)!important;
+  box-shadow:inset 0 0 0 1px #683411,inset 0 0 0 3px #fbc775,0 3px 6px #140b08!important;
 }
-#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-log{
-  padding:8px 10px;border-radius:12px;background:rgba(16,10,6,.55);
+#hvFestivalRoot button:focus-visible,#hvFestivalRoot summary:focus-visible{outline:2px solid #ffe8a2;outline-offset:2px}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-wish{
+  display:block;color:#ffdf9f!important;text-align:center;
 }
-.hv-lamp-sky{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.hv-float-lamp{
-  position:absolute;bottom:-12%;width:16px;height:24px;border-radius:40% 40% 46% 46%;
-  background:radial-gradient(circle at 50% 38%,#ffe9a8,#e07018 70%);
-  box-shadow:0 0 14px #ffb24a,0 -6px 10px rgba(255,180,60,.35);
-  animation:hvLampRise 8s linear infinite;
-  opacity:.9;
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-wish:empty{display:none}
+#hvFestivalRoot .hv-fest-books{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;
+  border:1px solid #c19561;border-radius:9px;background:#d9ac75;color:#321b10;
 }
-.hv-float-lamp:before{
-  content:"";position:absolute;left:50%;top:-7px;width:2px;height:7px;margin-left:-1px;background:#c09028;
+#hvFestivalRoot .hv-fest-books summary{
+  list-style:none;cursor:pointer;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;padding:2px;
+  font:700 clamp(14px,4vw,20px) Georgia,serif;
 }
-@keyframes hvLampRise{
-  from{transform:translateY(0) scale(.7);opacity:0}
-  12%{opacity:.95}
-  to{transform:translateY(-118%) scale(1.05);opacity:.15}
+#hvFestivalRoot .hv-fest-books summary::before{
+  content:"";width:clamp(27px,8vw,45px);aspect-ratio:1;background:center/contain no-repeat;
+  mask-image:radial-gradient(ellipse,#000 54%,transparent 73%);
 }
-.hv-float-lamp.is-burst{animation:hvLampBurst 2.4s ease-out forwards}
-@keyframes hvLampBurst{
-  from{transform:translateY(10%) scale(.6);opacity:1}
-  to{transform:translateY(-90%) scale(1.2);opacity:0}
+#hvFestivalRoot .hv-fest-books details:first-child summary::before{background-image:url('assets/ui/festival/concept/wish-book.webp')}
+#hvFestivalRoot .hv-fest-books details:last-child summary::before{background-image:url('assets/ui/festival/concept/marks-box.webp')}
+#hvFestivalRoot .hv-fest-books summary::-webkit-details-marker{display:none}
+#hvFestivalRoot .hv-fest-books details[open]{grid-column:1/-1}
+#hvFestivalRoot .hv-fest-books details[open] > :not(summary){margin:4px;color:#321b10!important;font-size:12px}
+#hvFestivalRoot .hv-fest-books .hv-fest-current small{color:#321b10!important}
+#hvFestivalRoot .hv-fest-books .hv-fest-log b{color:#4f230f}
+#hvFestivalRoot #hvFestVault{margin-inline:auto;padding:0 0 14px;color:var(--fest-cream);background:#29160f url('assets/ui/festival/concept/vault-footer.webp') center bottom/100% auto no-repeat}
+#hvFestivalRoot #hvFestVault .hv-vault-card{
+  display:block;margin:0;padding:0;border-radius:0;box-shadow:none;background:none;
+}
+#hvFestivalRoot .hv-vault-art{width:100%;background-position:center;background-repeat:no-repeat;background-size:100% 100%}
+#hvFestivalRoot .hv-vault-art--normal{
+  aspect-ratio:617/474;background-image:url('assets/ui/festival/concept/vault-upper.webp');
+}
+#hvFestivalRoot .hv-vault-art--supreme{
+  aspect-ratio:617/279;background-image:url('assets/ui/festival/concept/vault-lower.webp');
+}
+#hvFestivalRoot #hvFestVault .hv-vault-card{
+  background-image:url('assets/ui/festival/concept/vault-sides.webp'),url('assets/ui/festival/concept/vault-sides.webp');
+  background-size:31% 112px,31% 112px;background-position:left bottom,right bottom;background-repeat:no-repeat;
+}
+#hvFestivalRoot .hv-vault-plaque{
+  text-align:center;margin:0 11.5% 4px;padding:8px 6px 10px;border:1px solid #b9844e;border-radius:9px;
+  background:var(--fest-plaque);box-shadow:inset 0 0 0 2px #35190f,inset 0 0 0 3px #815232;
+}
+#hvFestivalRoot #hvFestVault .hv-vault-plaque b{
+  color:var(--fest-cream);font:italic 700 clamp(17px,5vw,28px) Georgia,serif;
+}
+#hvFestivalRoot .hv-vault-plaque b span{margin-inline-start:.35em;white-space:nowrap;font-style:normal}
+#hvFestivalRoot #hvFestVault .hv-vault-plaque p{
+  color:var(--fest-cream);font-size:clamp(11px,3.3vw,15px);margin:4px 0 7px;
+}
+#hvFestivalRoot #hvFestVault .hv-vault-note{margin:10px 10%;text-align:center;color:#eccfa4;font-size:11px}
+@media(prefers-reduced-motion:reduce){
+  #hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-hero.is-lantern-released::before,
+  #hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-hero.is-lantern-released::after{animation:none}
 }
 
 #hvChestFx{
@@ -200,7 +283,6 @@
   to{transform:scale(1) translateY(0);opacity:1}
 }
 @media(prefers-reduced-motion:reduce){
-  .hv-float-lamp{animation:none;opacity:.8}
   .hv-chest-fx-frame img{animation:none}
   .hv-chest-fx-stage.is-shake{animation:none}
 }

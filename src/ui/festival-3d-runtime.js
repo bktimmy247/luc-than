@@ -4,7 +4,10 @@
   const hoist = () => {
     const all = Array.from(document.querySelectorAll('#hvFestivalRoot'));
     if (!all.length) return null;
-    const root = all.find(el => el.parentElement === document.body) || all[0];
+    const mounted = all.find(el => el.parentElement === document.body);
+    // A committed wish or theme change replaces the body; keep the fresh lantern controls.
+    const rendered = mounted?.dataset.fcity === 'lamp' && document.querySelector('#festivalBody > #hvFestivalRoot');
+    const root = rendered || mounted || all[0];
     all.forEach(el => { if (el !== root) el.remove(); });
     if (root.parentElement !== document.body) document.body.append(root);
     root.setAttribute('aria-label', 'Lễ Hội');
@@ -37,6 +40,8 @@
         prevTileOpen = true;
         paintVault(root);
         paintLamp(root);
+        setBackLabel(root);
+        root.scrollTop = 0;
       });
       root.addEventListener('click', ev => {
         if (!ev.target.closest('[data-fest-back]')) return;
@@ -47,6 +52,8 @@
           root.dataset.fcity = '';
           prevFcity = '';
           prevTileOpen = false;
+          setBackLabel(root);
+          root.scrollTop = 0;
           return;
         }
         if (typeof navTo === 'function') navTo('hub');
@@ -61,28 +68,12 @@
 
   function paintLamp(root) {
     if (!root || root.dataset.fcity !== 'lamp') return;
-    const panel = root.querySelector('.hv-fest-panel');
-    if (!panel) return;
-    if (panel.querySelector('.hv-lamp-sky')) return;
-    const sky = document.createElement('div');
-    sky.className = 'hv-lamp-sky';
-    sky.setAttribute('aria-hidden', 'true');
-    sky.innerHTML = Array.from({ length: 12 }, (_, i) =>
-      '<i class="hv-float-lamp" style="left:' + (4 + i * 8) + '%;animation-delay:' + (i * 0.55) + 's;animation-duration:' + (7 + (i % 5)) + 's"></i>'
-    ).join('');
-    panel.prepend(sky);
-  }
-
-  function burstLamps() {
-    const sky = document.querySelector('#hvFestivalRoot .hv-lamp-sky');
-    if (!sky) return;
-    for (let i = 0; i < 6; i++) {
-      const el = document.createElement('i');
-      el.className = 'hv-float-lamp is-burst';
-      el.style.left = (18 + i * 12) + '%';
-      sky.append(el);
-      setTimeout(() => el.remove(), 2500);
-    }
+    const hero = root.querySelector('.hv-fest-hero');
+    if (!hero || hero.querySelector('.hv-lamp-heading')) return;
+    const title = document.createElement('h1');
+    title.className = 'hv-lamp-heading hv-concept-sr';
+    title.textContent = 'Hoa Đăng';
+    hero.append(title);
   }
 
   function lootArt(result, kind) {
@@ -222,18 +213,34 @@
     const bb = (typeof P === 'object' && P.bachBao) || {};
     const n = bb.chests || 0;
     const s = bb.supreme || 0;
-    vault.innerHTML = `
-      <p class="hv-vault-note">Rương trúng ở Bách Bảo (bấm Thưởng) sẽ nằm đây. Mở để nhận mảnh / ngọc / đồ.</p>
-      <div class="hv-vault-card">
-        <img src="assets/ui/festival/bbr/chest.png" alt="">
-        <div><b>Rương Báu ×${n}</b><p>Mảnh SR · mảnh SSR · ngọc. Trúng ô rương gỗ trên vành.</p></div>
-        <button type="button" data-vault-open="normal" ${n < 1 ? 'disabled' : ''}>Mở</button>
-      </div>
-      <div class="hv-vault-card">
-        <img src="assets/ui/festival/bbr/supreme.png" alt="">
-        <div><b>Rương Chí Bảo ×${s}</b><p>Mảnh SSR · đồ cực phẩm. Trúng ô giữa trên/dưới vành.</p></div>
-        <button type="button" data-vault-open="supreme" ${s < 1 ? 'disabled' : ''}>Mở</button>
-      </div>`;
+    if (!vault.firstElementChild) vault.innerHTML = `
+      <h1 class="hv-concept-sr">Rương Báu</h1>
+      <section class="hv-vault-card" aria-labelledby="hv-vault-normal-label">
+        <div class="hv-vault-art hv-vault-art--normal" aria-hidden="true"></div>
+        <div class="hv-vault-plaque">
+          <b id="hv-vault-normal-label">Rương Báu <span data-vault-count="normal"></span></b>
+          <p>Mảnh SR · Mảnh SSR · Ngọc</p>
+          <button type="button" data-vault-open="normal" aria-label="Mở Rương Báu">Mở</button>
+        </div>
+      </section>
+      <section class="hv-vault-card" aria-labelledby="hv-vault-supreme-label">
+        <div class="hv-vault-art hv-vault-art--supreme" aria-hidden="true"></div>
+        <div class="hv-vault-plaque">
+          <b id="hv-vault-supreme-label">Rương Chí Bảo <span data-vault-count="supreme"></span></b>
+          <p>Mảnh SSR · Đồ cực phẩm</p>
+          <button type="button" data-vault-open="supreme" aria-label="Mở Rương Chí Bảo">Mở</button>
+        </div>
+      </section>
+      <p class="hv-vault-note">Bấm Thưởng ở Bách Bảo Rương để đưa rương về đây.</p>`;
+    for (const [kind, count] of [['normal', n], ['supreme', s]]) {
+      vault.querySelector('[data-vault-count="' + kind + '"]').textContent = '×' + count;
+      vault.querySelector('[data-vault-open="' + kind + '"]').disabled = count < 1;
+    }
+  }
+
+  function setBackLabel(root) {
+    root.querySelector('[data-fest-back]')?.setAttribute('aria-label',
+      root.classList.contains('is-tile-open') ? 'Về sảnh Lễ Hội' : 'Về Thành Chính');
   }
 
   const restoreCity = root => {
@@ -255,6 +262,7 @@
       ensureCity(root);
       restoreCity(root);
       paintLamp(root);
+      setBackLabel(root);
     }
   };
 
@@ -268,21 +276,15 @@
     const baseRender = renderFestival;
     renderFestival = function renderFestivalWith3d() {
       const old = document.getElementById('hvFestivalRoot');
+      const scroll = old?.classList.contains('is-tile-open') ? old.scrollTop : 0;
       if (old) {
         prevFcity = old.dataset.fcity || prevFcity;
         prevTileOpen = old.classList.contains('is-tile-open');
       }
       baseRender.apply(this, arguments);
       syncOpen(typeof ST === 'object' ? ST.screen : 'festival');
-    };
-  }
-
-  if (typeof releaseLantern === 'function') {
-    const prevRelease = releaseLantern;
-    releaseLantern = function releaseLanternWithRise() {
-      const r = prevRelease.apply(this, arguments);
-      if (r && r.ok) burstLamps();
-      return r;
+      const live = document.getElementById('hvFestivalRoot');
+      if (live?.classList.contains('is-tile-open')) live.scrollTop = scroll;
     };
   }
 
