@@ -302,4 +302,114 @@ html body #hvShopRoot #hvShopPts .hv-cabinet button:focus-visible{outline:2px so
 @media(max-height:530px){
   html body #hvShopRoot.hv-shopl[data-scity="pts"]{justify-content:flex-start!important}
 }
+
+/* Bách Bảo Rương: đình hội sơn son. Scoped to the game board, not the prize shop. */
+#hvBbrDesk.hv-bbr-pavilion{
+  box-sizing:border-box;width:100%;max-width:590px;margin-inline:auto;padding:0 0 8px;
+  overflow:hidden;isolation:isolate;container-type:inline-size;border-radius:12px;
+  background:linear-gradient(105deg,#51251b,#2f1813);border:1px solid #92603c;
+  box-shadow:0 6px 20px #1409048c;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-kt-head{
+  position:relative;width:100%;aspect-ratio:3;min-height:94px;
+  background:#62322a url('assets/ui/festival/bbr/pavilion-header.webp') center/100% 100% no-repeat;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-kt-head h3{
+  position:absolute;inset:34.6% 17% auto;transform:translateY(-50%);
+  color:#ffe9b9;text-align:center;white-space:nowrap;
+  margin:0;font:800 clamp(17px,5.75cqw,33px)/1.08 Georgia,serif!important;text-shadow:0 2px 3px #3d180d;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-kt-body{
+  display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:8px;padding:0 clamp(4px,2cqw,11px);
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-ring{
+  display:grid;min-width:0;grid-template-columns:repeat(7,minmax(0,1fr));
+  grid-template-rows:repeat(6,clamp(34px,12.2cqw,63px));
+  gap:3px;padding:5px;border-radius:9px;border:1px solid #b18356;
+  background:linear-gradient(142deg,#835037,#42231b 62%,#71412d);
+  box-shadow:inset 0 0 0 2px #321a13,0 3px 8px #1a08067a;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-cell{
+  opacity:1;min-width:0;min-height:0;padding:0;margin:0;cursor:default;
+  background:linear-gradient(150deg,#f4dfb3,#dec08c)!important;color:#462d1b!important;
+  border:1px solid #a8784c!important;border-radius:6px!important;
+  box-shadow:inset 0 1px #fff1c992!important;
+  transition:opacity .1s ease,border-color .1s ease;filter:none;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-cell.is-sup{
+  background:linear-gradient(145deg,#e9c68b,#bc8547)!important;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-cell.is-hot,
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-ring.is-hold .hv-bbr-cell.is-hot{
+  background:linear-gradient(145deg,#e9ba72,#be8547)!important;border-color:#ffe1a1!important;
+  box-shadow:0 0 0 1px #ffde9a,0 0 9px #ffc87499,inset 0 0 4px #e5ba68!important;
+  opacity:1;filter:none;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-cell.is-hot:after{content:none!important;animation:none!important}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-ring.is-run .hv-bbr-cell:not(.is-hot),
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-ring.is-hold .hv-bbr-cell:not(.is-hot){opacity:.74;filter:none}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-hub{
+  display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:end;
+  padding:3px 5px 5px;border:1px solid #935a3a;border-radius:6px;
+  background:radial-gradient(ellipse at 50% 26%,#9b5740,#593124 66%,#3a2219);
+  box-shadow:inset 0 0 18px #3d1d1377;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-hub:before,
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-hub-mark{display:none}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-hub-chest{
+  display:block;min-height:0;height:100%;width:85%;max-height:150px;
+  object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 6px #1c0b07af);
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-stars{
+  box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;
+  margin:1px 0 0;padding:2px 4px;background:#f4e1bc;border:1px solid #d1a578;border-radius:4px;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-star{font-size:clamp(8px,2.55cqw,13px);line-height:1.15;white-space:nowrap;color:#4c2c1b}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-side{
+  box-sizing:border-box;padding:7px 8px 6px;min-width:0;
+  color:#4c2b1a;background:linear-gradient(145deg,#f8ebcb,#ead1a4);border:1px solid #b88c59;
+  box-shadow:inset 0 0 0 2px #f4ddb4;border-radius:8px;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-row{
+  display:grid;grid-template-columns:1fr 1.25fr;gap:4px;margin:0;text-align:center;
+  font:700 clamp(10px,3.75cqw,16px)/1.1 Georgia,serif;color:#4f2d18;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-row > *{
+  padding:4px 1px;background:#cd9c6029;border-radius:4px;white-space:nowrap;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-row img{width:15px;height:15px}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-row strong{margin-left:2px;color:#673316}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-meter-row{
+  display:flex;justify-content:space-around;gap:3px;margin-top:4px;color:#674428;
+  font:650 clamp(10px,3cqw,13px)/1.17 system-ui,sans-serif;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-bets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0;gap:5px}
+html body #hvBbrDesk.hv-bbr-pavilion :is(.hv-bbr-bet,.hv-bbr-sub button){
+  min-width:0;min-height:44px;padding:1px 3px;
+  border:1px solid #a97747!important;border-radius:7px;box-shadow:inset 0 0 0 1px #f8e6c6!important;
+  background:#f9e8c7!important;color:#55341d!important;font:750 13px/1.1 Georgia,serif;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-bet.is-on{
+  background:#ddad6a!important;border-color:#875224!important;color:#38200e!important;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-go{
+  min-height:48px;width:76%;margin:3px auto;display:block;
+  background:transparent url('assets/ui/festival/bbr/pavilion-action.webp') center/100% 100% no-repeat!important;
+  border:0!important;border-radius:9px!important;
+  color:#3b2112!important;font:800 clamp(15px,5cqw,26px)/1 Georgia,serif!important;
+  box-shadow:none!important;filter:drop-shadow(0 2px 2px #71462970);
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-now{
+  margin:1px 0 3px;text-align:center;font-size:clamp(10px,3.15cqw,13px);color:#67472d;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-sub{margin:5px 0 2px}
+#hvBbrDesk.hv-bbr-pavilion :is(.hv-bbr-bet,.hv-bbr-go,.hv-bbr-sub button):focus-visible{
+  outline:2px solid #a24924;outline-offset:1px;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-pts-note{
+  margin:4px 0 0;text-align:center;font-size:clamp(9px,2.75cqw,12px);line-height:1.15;color:#6a472b;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-sub button:disabled{
+  opacity:.62;cursor:default;filter:saturate(.55);
+}
 </style>

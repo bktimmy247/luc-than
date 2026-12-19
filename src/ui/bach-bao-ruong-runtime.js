@@ -490,11 +490,9 @@
     const bet = b.bet || 2;
     const pend = b.pending;
     const type = pend ? pend.t : 'gold';
-    shell.innerHTML = `<div id="hvBbrDesk" class="hv-bbr-kt">
+    shell.innerHTML = `<div id="hvBbrDesk" class="hv-bbr-kt hv-bbr-pavilion">
       <div class="hv-bbr-kt-head">
         <h3>Bách Bảo Rương</h3>
-        <div class="hv-bbr-row"><b>${SO_IC} ${P.so || 0}</b><span>Hũ ${b.pool}</span><span>Pity ${Math.min(200, (b.spent || 0) - (b.pityAt || 0))}/200</span></div>
-        <p class="hv-bbr-pts-note">Điểm tích luỹ <b>${b.pts || 0}</b> · tự động nhận sau khi tiêu mỗi 100 sò</p>
       </div>
       <div class="hv-bbr-kt-body">
         <div class="hv-bbr-ring${pend ? ' is-hold' : ''}" data-bbr-grid>
@@ -508,24 +506,32 @@
           }).join('')}
           <div class="hv-bbr-hub">
             <i class="hv-bbr-hub-mark" aria-hidden="true"></i>
-            <img class="hv-bbr-hub-chest" src="assets/ui/festival/bbr/supreme.png" alt="">
+            <img class="hv-bbr-hub-chest" src="assets/ui/shop/tubao-supreme.webp" loading="lazy" decoding="async" alt="">
             <ul class="hv-bbr-stars">${starTable(type, bet, pend && pend.stars)}</ul>
           </div>
         </div>
         <div class="hv-bbr-side">
-            <div class="hv-bbr-bets">${BETS.map(n =>
-              `<button type="button" class="hv-bbr-bet${bet === n ? ' is-on' : ''}" data-bbr-bet="${n}">${n} ${SO_IC}</button>`
+            <div class="hv-bbr-row" aria-label="Số dư Bách Bảo Rương">
+              <b>${SO_IC} Sò <strong>${pointsFmt(P.so)}</strong></b>
+              <span>Điểm tích luỹ <strong>${pointsFmt(b.pts)}</strong></span>
+            </div>
+            <div class="hv-bbr-meter-row">
+              <span>Hũ ${pointsFmt(b.pool)}</span><span>Bảo hiểm ${Math.min(200, (b.spent || 0) - (b.pityAt || 0))}/200</span>
+            </div>
+            <div class="hv-bbr-bets" role="group" aria-label="Số sò mỗi lượt">${BETS.map(n =>
+              `<button type="button" class="hv-bbr-bet${bet === n ? ' is-on' : ''}" data-bbr-bet="${n}" aria-pressed="${bet === n}">${n} ${SO_IC}</button>`
             ).join('')}</div>
             <p class="hv-bbr-now">${pend
               ? ((pend.t === 'chest' || pend.t === 'supreme')
                 ? (pend.stars + '★ ' + LAB[pend.t] + ' · chỉ nhận thưởng, không đổi sò')
                 : (pend.stars + '★ ' + LAB[pend.t] + ' · Đổi sò ' + convertQty(pend.t, pend.stars, bet)))
-              : 'Cược sò rồi Quay.'}</p>
+              : 'Chọn số sò cho một lượt.'}</p>
             <button type="button" class="hv-bbr-go" data-bbr-step ${((P.so || 0) < bet) ? 'disabled' : ''}>${pend ? 'Tiếp' : 'Quay'} · ${bet} ${SO_IC}</button>
             <div class="hv-bbr-sub">
               <button type="button" data-bbr-take ${pend ? '' : 'disabled'}>Thưởng</button>
               <button type="button" data-bbr-convert ${(pend && pend.t !== 'chest' && pend.t !== 'supreme') ? '' : 'disabled'}>Đổi sò</button>
             </div>
+            <p class="hv-bbr-pts-note">Tự động nhận Điểm tích luỹ sau khi tiêu mỗi 100 sò.</p>
         </div>
       </div>
     </div>`;

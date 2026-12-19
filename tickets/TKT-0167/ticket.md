@@ -1,0 +1,20 @@
+---
+id: TKT-0167
+title: Giao diện đình hội Bách Bảo Rương
+status: REVIEW
+baseline: e2e70c6
+---
+
+Thay phần nhìn của bàn chơi theo concept đã duyệt, không thay Tụ Bảo Các,
+Hắc Thị, cách quay, xác suất, số sò, điểm, thưởng hoặc lưu trữ.
+
+A1: đình đỏ son, rương giữa vòng 22 ô, nút Quay viền đồng; viền hổ phách nhận
+ra ô đang chạy mà không chớp trắng. Bảng sao, Sò, Điểm tích luỹ, Hũ và Bảo hiểm
+vẫn hiện. A2: chọn 2/10/50, Quay/Tiếp, Thưởng/Đổi sò đều nối nút cũ.
+A3: chạm chọn không trừ sò; một lượt 10 sò và điểm theo luật cũ; thưởng chỉ
+nhận sau nút Thưởng. Không thay Tụ Bảo Các.
+
+RED: source main chưa có lớp đình hội. GREEN: runtime gấp qua Chromium
+320×568, 390×844, 1280×800; đủ 22 ô, đổi mức không trừ sò, một lượt trừ
+đúng 10 sò, điểm 320 lên 330, sáng 1 ô và nhận thưởng xóa kết quả chờ.
+Chưa thử iPhone vật lý.
