@@ -108,7 +108,8 @@ try{
 }catch(error){report.errors.push('probe ultimate: '+String(error.stack||error));}
 try{
   const pb=await probe('basic');report.probes.basic=pb;
-  const hp={};hp[pb.slot]=Math.max(30,Math.round(pb.lost*0.8/(pb.scale||1)));
+  // the probe's basic may include the 50% extra slash (two strikes): 0.4x always dies to the first strike
+  const hp={};hp[pb.slot]=Math.max(30,Math.round(pb.lost*0.4/(pb.scale||1)));
   await scene('truy-kich-danh-thuong',hp,async page=>{await sleep(500);return steps(page,['basic']);});
 }catch(error){report.errors.push('probe basic: '+String(error.stack||error));}
 
