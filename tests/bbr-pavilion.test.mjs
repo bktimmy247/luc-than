@@ -39,12 +39,13 @@ test('đình tối bao quanh, giấy ngà chỉ nằm trong khung điều khiể
   assert.doesNotMatch(p, /#hvShopPts|#hvShopRoot/);
 });
 
-test('ô thưởng giữ độ rõ khi quay; Lễ Hội và Sò có chữ sáng riêng', () => {
+test('ô thưởng và Sò vẫn rõ; chỉ ẩn tiêu đề Lễ Hội bên trong bàn quay', () => {
   const css = read('src/ui/bach-bao-ruong.css');
   const p = css.slice(css.indexOf('/* Bách Bảo Rương: đình hội'));
   assert.ok(p.includes('.hv-bbr-ring .hv-bbr-cell{\n  opacity:1!important'));
   assert.ok(p.includes('.hv-bbr-stack img{\n  opacity:1!important'));
-  assert.ok(p.includes('.hv-fest-top > b,'));
+  assert.ok(p.includes('[data-fcity="wheel"] .hv-fest-top > b{display:none!important}'));
+  assert.ok(p.includes('[data-fcity="wheel"] .hv-fest-top > .hv-fest-chips{grid-column:3;justify-self:end;margin-inline-start:auto}'));
   assert.ok(p.includes('[data-fest-so],[data-fest-gold]'));
   assert.ok(p.includes('color:#ffeac5!important;opacity:1!important'));
 });
