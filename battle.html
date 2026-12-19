@@ -15811,8 +15811,8 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     }
 
     state.ultimateFocus = null;
-    if(legacyUlt)(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
     phase1Trace?.marker('recovery',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
+    if(legacyUlt)(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
     if(actionRec)showActionTotal((Number(actionRec.damage)||0)-actionTotalsBefore.damage,(Number(actionRec.healing)||0)-actionTotalsBefore.healing);
     phase1Trace?.complete({actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
     actor._talentSkillActive=false;
