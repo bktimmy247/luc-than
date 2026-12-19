@@ -15,13 +15,27 @@ test('basic defers HP, resolves exactly two contacts and one mark, grants rage o
  e.finishBeAnCast('an',c.castId);assert.equal(e.unit('an').energy,15);assert.equal(e.finishBeAnCast('an',c.castId),false);
  assert.equal(e.events.filter(x=>x.type==='damage').length,2);
 });
-test('four natural basics earn ultimate; three AoE hits consume marks and freeze',()=>{
+test('four natural basics earn ultimate; six AoE contacts consume marks and freeze',()=>{
  const e=setup();for(let i=0;i<4;i++)e.act('an','basic','e0');assert.equal(e.chooseAction('an'),'ultimate');
  const c=e.act('an','ultimate',null,{deferBeAn:true});assert.equal(c.targetIds.length,6);
- for(let hit=0;hit<3;hit++)for(const id of c.targetIds)e.resolveBeAnImpact('an',c.castId,id,hit);
+ for(let hit=0;hit<6;hit++)for(const id of c.targetIds)e.resolveBeAnImpact('an',c.castId,id,hit);
+ assert.equal(e.resolveBeAnImpact('an',c.castId,'e1',6).ok,false);
  e.finishBeAnCast('an',c.castId);
  for(const id of c.targetIds){assert.ok(e.hasStatus(id,'timeFreeze'));assert.equal(e.hasStatus(id,'sealPaw'),false);}
- assert.equal(e.events.filter(x=>x.type==='damage'&&x.action==='ultimate').length,18);
+ assert.equal(e.events.filter(x=>x.type==='damage'&&x.action==='ultimate').length,36);
+});
+test('owner 19/12 "Cach 1": the giant slam and its three bounces share the old final hit, smaller each bounce',()=>{
+ const e=setup();e.unit('an').energy=100;const c=e.act('an','ultimate',null,{deferBeAn:true});assert.ok(c.ok);
+ for(const hit of [0,1])for(const id of c.targetIds)e.resolveBeAnImpact('an',c.castId,id,hit);
+ const hp=()=>e.unit('e1').hp,parts=[];
+ for(const hit of [2,3,4,5]){const before=hp();e.resolveBeAnImpact('an',c.castId,'e1',hit);parts.push(before-hp());
+  if(hit===2){assert.equal(e.hud('e1').find(s=>s.type==='sealPaw').stacks,2,'the slam does not detonate yet');assert.equal(e.hasStatus('e1','timeFreeze'),false);}
+  if(hit===3){assert.equal(e.hasStatus('e1','sealPaw'),false,'bounce 1 detonates the footprints');assert.equal(e.hasStatus('e1','timeFreeze'),false);}
+  if(hit===4)assert.ok(e.hasStatus('e1','timeFreeze'),'bounce 2 freezes (three footprints)');}
+ assert.ok(parts.every(p=>p>0));for(let k=1;k<4;k++)assert.ok(parts[k]<parts[k-1],'each bounce lands smaller');
+ // the old single final hit: (1 + 3 x 40%) ATK, 40% armor pierce
+ const old=setup(),before=old.unit('e1').hp;old.damage('an','e1',{multiplier:2.2,armorPierce:.4,action:'ultimate',type:'elemental'});
+ const total=parts.reduce((a,b)=>a+b,0),ref=before-old.unit('e1').hp;assert.ok(Math.abs(total-ref)<=4,total+' vs '+ref);
 });
 test('dead victim is not replaced mid-combo and invalid target cannot be damaged',()=>{
  const e=setup();e.unit('e0').hp=1;const c=e.act('an','basic','e0',{deferBeAn:true});e.resolveBeAnImpact('an',c.castId,'e0',0);

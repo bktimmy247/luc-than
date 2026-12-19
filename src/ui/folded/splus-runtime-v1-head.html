@@ -1501,7 +1501,7 @@
         const cast={id:currentAction.id,action:currentAction,kind:action,targets:(action==='basic'?[target]:legal).map(t=>t.id),resolved:[]};
         actor.splus.memory.sealCast=cast;
         if(settings.deferBeAn)return {ok:true,castId:cast.id,targetIds:cast.targets.slice(),events:events.slice(startIndex)};
-        for(let hit=0;hit<(action==='ultimate'?3:2);hit++)for(const id of cast.targets)resolveBeAnImpact(actor.id,cast.id,id,hit);
+        for(let hit=0;hit<(action==='ultimate'?BE_AN_ULT_CONTACTS:2);hit++)for(const id of cast.targets)resolveBeAnImpact(actor.id,cast.id,id,hit);
         finishBeAnCast(actor.id,cast.id);return {ok:true,events:events.slice(startIndex)};
       }
       if(key(actor)==='co_nuong'){
@@ -1566,19 +1566,27 @@
     finally{currentAction=previous;}
   }
   function sealMark(actor,target){return mark(actor,target,'sealPaw',0,{turns:2,stack:true,maxStacks:3,polarity:'debuff',iconId:'sealPaw'});}
+  // Bé An ultimate contacts (owner 19/12/2026 "Cách 1": the giant seal's slam and its three bounces each pop a
+  // number). 0 small seal, 1 belly slide, 2 giant slam, 3-5 the giant's bounces. The old final hit
+  // ((1 + 40%/footprint) ATK, 40% armor pierce) is shared 46/27/17/10 over slam + bounces, so the total is unchanged
+  // and each bounce lands smaller; the footprints detonate on bounce 1 (the water spouts), the freeze lands on bounce 2 (the ice).
+  const BE_AN_ULT_CONTACTS=6,BE_AN_FINAL_SHARES=[.46,.27,.17,.10];
   function resolveBeAnImpact(actorId,castId,targetId,index){
     const actor=unit(actorId),target=unit(targetId),cast=actor?.splus?.memory?.sealCast,token=targetId+':'+index;
-    if(!cast||cast.id!==castId||!Number.isInteger(index)||index<0||index>=(cast.kind==='ultimate'?3:2)||!cast.targets.includes(targetId)||cast.resolved.includes(token))return {ok:false,events:[]};
+    if(!cast||cast.id!==castId||!Number.isInteger(index)||index<0||index>=(cast.kind==='ultimate'?BE_AN_ULT_CONTACTS:2)||!cast.targets.includes(targetId)||cast.resolved.includes(token))return {ok:false,events:[]};
     cast.resolved.push(token);if(!alive(actor)||!alive(target))return {ok:true,events:[]};
     const previous=currentAction,startIndex=events.length;currentAction=cast.action;
     try{
-      const final=cast.kind==='ultimate'&&index===2;
+      const part=cast.kind==='ultimate'&&index>=2?index-2:-1;
       const prior=statuses(target).find(s=>s.type==='sealPaw'&&s.sourceId===actor.id);
-      const marks=Math.min(3,(prior?.stacks||0)+1);
-      const amount=damage(actor,target,{multiplier:cast.kind==='basic'?.7:1+(final?marks*.4:0),armorPierce:final?.4:0,action:cast.kind,type:'elemental'});
+      const finalMarks=cast.finalMarks??={};
+      if(part===0||(part>0&&finalMarks[targetId]==null))finalMarks[targetId]=Math.min(3,(prior?.stacks||0)+1);
+      const marks=part>=0?finalMarks[targetId]:0;
+      const amount=damage(actor,target,{multiplier:cast.kind==='basic'?.7:part<0?1:(1+marks*.4)*BE_AN_FINAL_SHARES[part],armorPierce:part>=0?.4:0,action:cast.kind,type:'elemental'});
       if(amount>0&&alive(target)){
-        if(final){if(marks===3)mark(actor,target,'timeFreeze',0,{turns:1});remove(target,s=>s.type==='sealPaw'&&s.sourceId===actor.id,'detonate');}
-        else if(cast.kind==='ultimate'||index===1)sealMark(actor,target);
+        if(part===1)remove(target,s=>s.type==='sealPaw'&&s.sourceId===actor.id,'detonate');
+        else if(part===2){if(marks===3)mark(actor,target,'timeFreeze',0,{turns:1});}
+        else if(part<0&&(cast.kind==='ultimate'||index===1))sealMark(actor,target);
       }
       return {ok:true,events:events.slice(startIndex)};
     }finally{currentAction=previous;}

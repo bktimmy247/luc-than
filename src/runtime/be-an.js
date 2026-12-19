@@ -67,7 +67,7 @@ function beAnGiantFeel(plan,k){
 }
 function beAnUltimatePlan(actor,ids){
  const hits=BE_AN_META.timeline.ultimate.hits,dir=actor.team===TEAM_ENEMY?-1:1;
- const list=ids.map(getUnit).filter(Boolean),land=[new Map(),new Map(),new Map()],lanes=[];
+ const list=ids.map(getUnit).filter(Boolean),land=[new Map(),new Map(),new Map(),new Map(),new Map(),new Map()],lanes=[];
  list.forEach((u,i)=>land[0].set(u.id,hits[0]+BE_AN_ULT_OFFBEAT[i%BE_AN_ULT_OFFBEAT.length]));
  // Rows: enemies on one horizontal line (same y, give or take) share one sliding seal.
  for(const u of [...list].sort((a,b)=>a.y-b.y)){const l=lanes.find(l=>Math.abs(l.y-u.y)<60);if(l)l.ids.push(u.id);else lanes.push({y:u.y,ids:[u.id]});}
@@ -77,7 +77,8 @@ function beAnUltimatePlan(actor,ids){
   l.scale=s;l.x0=near-dir*230*s;l.x1=far+dir*260*s;l.s0=hits[1]-240+k*70;l.s1=l.s0+BE_AN_ULT_SLIDE;
   for(const u of us)land[1].set(u.id,l.s0+(u.x-l.x0)/(l.x1-l.x0)*(l.s1-l.s0));
  });
- for(const u of list)land[2].set(u.id,hits[2]);
+ // hit 2 the giant's slam, hits 3-5 its three bounce landings: each contact pops its own number (owner 19/12 "Cách 1")
+ for(const u of list)beAnGiantLandings().forEach((at,k)=>land[2+k].set(u.id,hits[2]+at));
  const n=Math.max(1,list.length),center={x:list.reduce((a,u)=>a+u.x,0)/n,y:list.reduce((a,u)=>a+u.y,0)/n};
  const order=[];land.forEach((m,hit)=>m.forEach((at,id)=>order.push({at,id,hit})));order.sort((a,b)=>a.at-b.at||a.hit-b.hit);
  const giant=list.length?Math.max(...list.map(beAnScale))*2.35:1;
@@ -409,17 +410,19 @@ async function performBeAnAction(actor,action,target,e,battleId){
   trace?.marker('release',{actionId:presentationId});
   const hits=BE_AN_META.timeline[kind].hits;
   if(info.plan){
-   const seen=[false,false,false];
+   const seen=new Array(6).fill(false);
    for(const step of info.plan.order){
     if(!await wait(step.at))return;
     const first=!seen[step.hit];if(first){seen[step.hit]=true;trace?.marker('impact',{actionId:presentationId,hit:step.hit});}
     const plan=info.plan,r=e.resolveBeAnImpact(actor.id,cast.castId,step.id,step.hit),landed=!!r?.events?.some(ev=>ev.type==='damage'&&ev.amount>0);
     if(step.hit<2&&landed)plan.marks.set(step.id,(plan.marks.get(step.id)||0)+1);
-    if(step.hit===2&&landed){
-     plan.burst.set(step.id,plan.marks.get(step.id)||0);
+    if(step.hit===2&&landed)plan.burst.set(step.id,plan.marks.get(step.id)||0);
+    // the freeze lands with bounce 2 (hit 4), the moment the ice block forms
+    if(step.hit===4&&landed){
      const t=e.unit?.(step.id)||getUnit(step.id);if(t?.statuses?.some(s=>s.type==='timeFreeze'&&(s.sourceId==null||s.sourceId===actor.id))){plan.frozen.add(step.id);beAnIces.set(step.id,{target:getUnit(step.id)||t,actor,battleId:state.battleId,at:performance.now(),speed:Math.max(1,Number(state.speed)||1),seen:0});}
     }
-    beAnUltimateFeel(step,first);
+    // bounces (hits 3-5) take their shake and hit-stop from beAnGiantFeel, once per landing
+    if(step.hit<=2)beAnUltimateFeel(step,first);
     updateTeamCounters();splusStateView();
    }
   }else for(let hit=0;hit<hits.length;hit++){
