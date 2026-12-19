@@ -42,3 +42,11 @@ for(const file of [canonical,folded]){
     assert.match(section(file,'  function honVietSignIn()'),/if \(go === 'train'\) \{ navTo\('hub'\); openLichWheel\(\); return; \}/);
   });
 }
+
+test('Journal uses the canonical Giang Hồ buttons and puts navigation above the work list',()=>{
+  const css=read('src/ui/daily-screen.css');
+  assert.match(css,/\.hv-dream-back\{[^}]*ghd\/back\.webp/);
+  assert.match(css,/\.is-claim\{[^}]*ghd\/btn-red\.webp/);
+  const owner=section(canonical,'  function honVietSignIn()');
+  assert.ok(owner.indexOf('<nav class="hv-dream-tabs"') < owner.indexOf('class="hv-dream-content"'));
+});

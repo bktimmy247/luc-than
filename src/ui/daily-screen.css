@@ -339,37 +339,52 @@ html body #hvDailyRoot .hv-dl-rows .hv-daily-qt{width:66%!important}
 html body #hvDailyRoot .hv-dl-rows .hv-daily-claim{left:72.6%!important;width:16.6%!important;font-size:2.1cqw!important;
   padding-left:1.2cqw!important;overflow:visible!important;letter-spacing:0!important}
 
-/* Nhật Ký Mơ: all headings, goals and yields stay live. */
-#hvDailyRoot.hv-dream-log{background:#160e09!important;color:#f7e0ae!important;align-items:center;padding:0!important;overscroll-behavior:contain;font-family:inherit}
-#hvDailyRoot.hv-dream-log .hv-dream-shell{box-sizing:border-box;position:relative;width:min(100%,680px);height:100%;min-height:0;display:flex;flex-direction:column;background:linear-gradient(90deg,#170a0477,#1f100b15 50%,#170a0477),url('assets/ui/kit/ghd/wood.webp') center/100% auto repeat-y,#2b170c;border-inline:1px solid #825731;box-shadow:0 0 48px #0d0705}
-#hvDailyRoot.hv-dream-log button{font:inherit;cursor:pointer;touch-action:manipulation}
-#hvDailyRoot.hv-dream-log button:disabled{cursor:default;opacity:.64}
-#hvDailyRoot.hv-dream-log button:focus-visible,#hvDailyRoot.hv-dream-log summary:focus-visible{outline:2px solid #e5ad55;outline-offset:2px}
-.hv-dream-header{position:relative;isolation:isolate;display:grid;place-items:center;flex:none;min-height:86px;padding:max(8px,env(safe-area-inset-top)) 52px 7px;background:linear-gradient(90deg,#29150cad,#32180c55,#29150cad),url('assets/ui/daily/daily-hall.jpg') center 40%/cover;border-block:3px double #bc8d54;box-shadow:inset 0 0 0 5px #3c2116}
-.hv-dream-header:after{content:"";position:absolute;z-index:-1;inset:10px 20px;border:1px solid #b88247;border-radius:28% 28% 9px 9px;box-shadow:inset 0 0 14px #2c170c;pointer-events:none}
-#hvDailyRoot .hv-dream-header h1{margin:0;color:#ffe0a2;font:800 clamp(25px,7.1vw,44px)/1.06 Georgia,serif;text-align:center;letter-spacing:.01em;text-shadow:0 2px 1px #251008,0 4px 12px #160902}
-.hv-dream-back{position:absolute;top:max(12px,env(safe-area-inset-top));left:7px;min-width:44px;min-height:44px;border:1px solid #c79b58;border-radius:50%;background:#23140d;color:#ffe1a0;font-size:30px!important;line-height:1!important}
-.hv-dream-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:8px;border-bottom:2px double #87623b;background:#24160ed9}
-.hv-dream-chips span{padding:6px 2px;text-align:center;color:#f3d9a6;border:1px solid #a07949;border-radius:6px;background:#21130c;font-size:11.5px;line-height:1.3;white-space:nowrap}
-.hv-dream-chips b{color:#ffdfa2;font-size:12px}
-.hv-dream-content{padding:4px 8px 14px;flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-.hv-dream-group{margin:0 0 11px}.hv-dream-group h2{display:flex;align-items:center;gap:8px;margin:6px 0;color:#fae4b5;text-align:center;font:700 clamp(16px,4vw,23px)/1.2 Georgia,serif}
-.hv-dream-group h2:before,.hv-dream-group h2:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,#b28b51)}.hv-dream-group h2:after{transform:scaleX(-1)}
-.hv-dream-group h2 span{padding:4px 16px;background:linear-gradient(#355741,#182e23);border:2px double #c59c58;border-radius:12px 2px 12px 2px}
-.hv-dream-card{box-sizing:border-box;display:grid;grid-template-columns:48px minmax(0,1fr) minmax(66px,auto);align-items:center;gap:8px;margin:5px 0;padding:7px;border:2px double #ae8951;border-radius:9px 3px 9px 3px;min-height:70px;background:radial-gradient(ellipse at 20% 0%,#fff3d8,transparent 65%),linear-gradient(110deg,#f6e1ba,#e9cfa0);color:#2a180e;box-shadow:0 2px 3px #1b1008}
-.hv-dream-card>img{display:block;width:48px;height:48px;object-fit:cover;border-radius:6px;border:1px solid #916a41}
-.hv-dream-copy{min-width:0;display:grid;gap:4px}.hv-dream-copy b{font:700 15px/1.17 Georgia,serif;overflow-wrap:anywhere}.hv-dream-copy small,.hv-dream-progress em{font-size:11px;font-weight:800;color:#623418;font-style:normal;line-height:1.3}
-.hv-dream-button{box-sizing:border-box;max-width:108px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:4px 9px;text-align:center;border-radius:7px 2px 7px 2px;border:2px double #e2b66b;background:linear-gradient(#335847,#192f25);color:#fff0c7;font-size:12px!important;font-weight:800!important;line-height:1.12!important;text-wrap:balance}
-.hv-dream-button.is-claim{background:linear-gradient(#ffe18e,#c88731);border-color:#9c622d;color:#351c08}.hv-dream-got{font-size:12px;color:#315441;font-weight:800}
-.hv-dream-progress{display:flex;gap:5px;align-items:center}.hv-dream-track{display:block;flex:1;min-width:15px;background:#583620;border-radius:10px;height:6px;overflow:hidden}.hv-dream-track i{height:100%;display:block;background:linear-gradient(#edbd62,#ca8640)}
-.hv-dream-empty{margin:6px 2px;color:#e1cba2;font-size:12px;line-height:1.35;text-align:center}
-.hv-dream-miles{display:flex;justify-content:stretch;gap:4px}.hv-dream-mile{flex:1 1 0;min-width:0;min-height:62px;padding:2px;display:grid;justify-items:center;align-content:center;gap:2px;border:1px solid #a7804b;border-radius:6px;background:#2c190d;color:#ffe0a2}.hv-dream-mile.is-ready{background:#35553e;box-shadow:inset 0 0 0 1px #e1ab55}.hv-dream-mile img{width:31px;height:28px;object-fit:contain}.hv-dream-mile b,.hv-dream-mile small{font-size:11px;line-height:1.1}.hv-dream-mile small{overflow-wrap:anywhere}
-.hv-dream-utility,.hv-dream-entries,.hv-dream-done{background:#2e1a0f;border:1px solid #83582f;border-radius:6px;padding:7px;margin-top:7px;color:#f4dbac}.hv-dream-utility>button{max-width:none}.hv-dream-utility h2{font-size:14px;margin:7px 0 4px}.hv-dream-utility summary,.hv-dream-done summary{cursor:pointer;min-height:44px;padding:10px 3px;font-size:13px;box-sizing:border-box}.hv-dream-naps{display:flex;gap:6px}.hv-dream-naps button{max-width:none;flex:1}.hv-dream-entries p{margin:0;padding:8px 3px;border-bottom:1px solid #705033;font-size:13px;line-height:1.4}.hv-dream-entries p:last-child{border:0}.hv-dream-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.hv-dream-calendar span{display:grid;gap:2px;padding:5px 2px;border:1px solid #8f6840;border-radius:4px;text-align:center;font-size:10px;line-height:1.1}.hv-dream-calendar .is-today{border-color:#ffda7c;background:#4a3a20}
-.hv-dream-tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:7px 8px max(7px,env(safe-area-inset-bottom));background:#27180ff5;border-top:3px double #b5864a;z-index:2}.hv-dream-tabs button{min-height:44px;border:2px double #b58349;border-radius:9px 3px 9px 3px;color:#f6ddaf;background:#4b2917;font:700 14px/1 Georgia,serif!important}.hv-dream-tabs button[aria-pressed=true]{background:linear-gradient(#ffefc9,#d7ac69);color:#2e190e}
-#hvDailyRoot.hv-dream-log .hv-dream-button{color:#fff0c7!important}
-#hvDailyRoot.hv-dream-log .hv-dream-button.is-claim{color:#351c08!important}
-#hvDailyRoot.hv-dream-log .hv-dream-tabs button{color:#f6ddaf!important}
-#hvDailyRoot.hv-dream-log .hv-dream-tabs button[aria-pressed=true]{color:#2e190e!important}
-#hvDailyRoot.hv-dream-log .hv-dream-mile{color:#ffe0a2!important}
-#hvDailyRoot.hv-dream-log .hv-dream-back{color:#ffe1a0!important}
-@media(max-width:374px){.hv-dream-header{min-height:80px}.hv-dream-card{grid-template-columns:39px minmax(0,1fr) minmax(60px,auto);gap:5px}.hv-dream-card>img{width:39px;height:39px}.hv-dream-copy b{font-size:14px}.hv-dream-button{max-width:89px}.hv-dream-chips b{font-size:11px}}
+/* Nhật Ký Mơ: all headings and actions use the shared Giang Hồ art; inner paper stays quiet. */
+#hvDailyRoot.hv-dream-log{background:#21140e!important;color:#fff0d3!important;align-items:center;padding:0!important;overscroll-behavior:contain;font-family:inherit}
+#hvDailyRoot.hv-dream-log .hv-dream-shell{position:relative;box-sizing:border-box;width:min(100%,580px);height:100%;min-height:0;display:flex;flex-direction:column;background:#3a2313 url('assets/ui/kit/ghd/wood.webp') center/auto 96px repeat;border-inline:1px solid #906338;box-shadow:0 0 42px #100803}
+#hvDailyRoot.hv-dream-log button{box-sizing:border-box;cursor:pointer;touch-action:manipulation}
+#hvDailyRoot.hv-dream-log button:disabled{cursor:default;filter:saturate(.65)}
+#hvDailyRoot.hv-dream-log :is(button,summary):focus-visible{outline:2px solid #b55221;outline-offset:1px}
+#hvDailyRoot .hv-dream-header{position:relative;display:grid;place-items:center;flex:none;min-height:64px;padding:max(4px,env(safe-area-inset-top)) 65px 3px;border-bottom:2px solid #a57241;box-shadow:0 2px 7px #24140b}
+#hvDailyRoot .hv-dream-header h1{display:grid;place-items:center;width:min(100%,260px);min-height:58px;margin:0;padding:4px 13px;background:url('assets/ui/kit/ghd/plaque.webp') center/100% 100% no-repeat;color:#fff0cf;font:800 clamp(23px,6.7vw,30px)/1.08 Georgia,serif;text-align:center;text-shadow:0 2px 2px #391904}
+#hvDailyRoot.hv-dream-log .hv-dream-back{position:absolute;top:max(11px,env(safe-area-inset-top));left:12px;display:grid;place-items:center;width:46px;height:46px;min-width:44px;min-height:44px;border:0;border-radius:50%;padding:0 2px 3px 0;background:url('assets/ui/kit/ghd/back.webp') center/100% 100% no-repeat;color:#fff3d1!important;font:700 30px/1 Georgia,serif;text-shadow:0 1px 2px #3d0704}
+#hvDailyRoot .hv-dream-banner{box-sizing:border-box;position:relative;display:flex;align-items:flex-end;flex:none;min-height:clamp(110px,19dvh,155px);padding:0 9px 8px;background:linear-gradient(transparent 30%,#231408b0 82%),url('assets/ui/daily/daily-hall.jpg') center 66%/cover no-repeat;border-bottom:1px solid #bf9061}
+#hvDailyRoot .hv-dream-chips{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px 2px;background:#361c10d9;border:1px solid #af7a42;border-radius:3px;color:#f9e1b7}
+#hvDailyRoot .hv-dream-chips span{display:grid;gap:2px;text-align:center;font:600 11px/1.15 system-ui,sans-serif;white-space:nowrap}
+#hvDailyRoot .hv-dream-chips span+span{border-left:1px solid #ad79585c}
+#hvDailyRoot .hv-dream-chips b{color:#fff1cc;font:800 16px/1.12 Georgia,serif}
+#hvDailyRoot .hv-dream-tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px 8px;border-bottom:1px solid #9e744a}
+#hvDailyRoot.hv-dream-log :is(.hv-dream-tabs button,.hv-dream-button){--dream-art:url('assets/ui/kit/ghd/tab-wood.webp');min-height:44px;min-width:0;padding:6px 13px;border:0;border-radius:0;box-shadow:none;color:#fff3d8!important;background:var(--dream-art) center/100% 100% no-repeat;font:700 14px/1.12 Georgia,serif!important;text-shadow:0 1px 2px #271509;text-align:center;text-wrap:balance}
+#hvDailyRoot.hv-dream-log :is(.hv-dream-tabs button[aria-pressed=true],.hv-dream-button){--dream-art:url('assets/ui/kit/ghd/btn-jade.webp')}
+#hvDailyRoot.hv-dream-log .hv-dream-button.is-claim{--dream-art:url('assets/ui/kit/ghd/btn-red.webp')}
+#hvDailyRoot.hv-dream-log .hv-dream-button:disabled{--dream-art:url('assets/ui/kit/ghd/tab-wood.webp');color:#ead9ba!important}
+#hvDailyRoot .hv-dream-content{box-sizing:border-box;padding:10px 9px max(18px,env(safe-area-inset-bottom));flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(#21130ca0,#21130c38)}
+#hvDailyRoot .hv-dream-group,#hvDailyRoot .hv-dream-utility,#hvDailyRoot .hv-dream-content>.hv-dream-done{box-sizing:border-box;position:relative;margin:0 0 12px;padding:8px 12px 10px;border:1px solid #bc8e52;border-radius:4px;background:linear-gradient(105deg,#fff0cd55,#ad7e4630),#eed9af url('assets/ui/kit/ghd/parchment.webp') center/240px auto repeat;color:#352218;box-shadow:inset 0 0 0 3px #b48a563f,0 3px 6px #180e078a}
+#hvDailyRoot :is(.hv-dream-group,.hv-dream-utility) h2{display:flex;align-items:center;gap:7px;margin:1px 0 4px;padding:4px 0 8px;border-bottom:1px solid #ae7d4e77;color:#642c1d;font:800 clamp(17px,5vw,22px)/1.15 Georgia,serif}
+#hvDailyRoot .hv-dream-group h2::before{content:"◆";color:#806638;font:12px/1 Georgia,serif}
+#hvDailyRoot .hv-dream-card{box-sizing:border-box;display:grid;grid-template-columns:44px minmax(0,1fr) minmax(56px,auto);align-items:center;gap:7px;min-height:70px;padding:7px 0;border-top:1px solid #b1865c69;color:#332118}
+#hvDailyRoot .hv-dream-card:first-child{border-top:0}
+#hvDailyRoot .hv-dream-card>img{display:block;width:44px;height:44px;object-fit:cover;border-radius:5px;border:1px solid #a77c4b}
+#hvDailyRoot .hv-dream-copy{min-width:0;display:grid;gap:4px}
+#hvDailyRoot .hv-dream-copy b{font:800 15px/1.14 Georgia,serif;overflow-wrap:anywhere}
+#hvDailyRoot :is(.hv-dream-copy small,.hv-dream-progress em){font:700 11px/1.25 system-ui,sans-serif;color:#654429}
+#hvDailyRoot .hv-dream-card .hv-dream-button{max-width:116px;font-size:12px!important}
+#hvDailyRoot .hv-dream-got{font:800 12px/1 system-ui,sans-serif;color:#345747}
+#hvDailyRoot .hv-dream-progress{display:flex;gap:6px;align-items:center}
+#hvDailyRoot .hv-dream-track{display:block;flex:1;min-width:15px;background:#b69467;border-radius:8px;height:5px;overflow:hidden}
+#hvDailyRoot .hv-dream-track i{height:100%;display:block;background:#3a6046}
+#hvDailyRoot .hv-dream-empty{margin:10px 0 5px;color:#654429;font:600 13px/1.4 system-ui,sans-serif}
+#hvDailyRoot .hv-dream-miles{display:grid;grid-template-columns:repeat(auto-fit,minmax(46px,1fr));gap:3px;padding:4px 0}
+#hvDailyRoot.hv-dream-log .hv-dream-mile{min-width:0;min-height:61px;padding:3px;display:grid;justify-items:center;align-content:center;gap:3px;border:1px solid transparent;border-radius:5px;background:none;color:#5b3c24!important}
+#hvDailyRoot.hv-dream-log .hv-dream-mile.is-ready{background:#f5e1ac;border-color:#a05530;color:#752e1a!important}
+#hvDailyRoot .hv-dream-mile img{width:34px;height:30px;object-fit:contain}
+#hvDailyRoot .hv-dream-mile b,#hvDailyRoot .hv-dream-mile small{font:800 11px/1.1 system-ui,sans-serif;overflow-wrap:anywhere}
+#hvDailyRoot :is(.hv-dream-utility,.hv-dream-done) summary{cursor:pointer;min-height:44px;padding:13px 1px;box-sizing:border-box;color:#6b3421;font:700 14px/1.2 Georgia,serif}
+#hvDailyRoot .hv-dream-naps{display:flex;gap:6px}
+#hvDailyRoot .hv-dream-naps button{flex:1}
+#hvDailyRoot .hv-dream-entries p{margin:0;padding:11px 0;border-bottom:1px solid #a47b5470;font:500 15px/1.46 Georgia,serif}
+#hvDailyRoot .hv-dream-entries p:last-child{border:0}
+#hvDailyRoot .hv-dream-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:6px}
+#hvDailyRoot .hv-dream-calendar span{display:grid;gap:3px;padding:5px 2px;border:1px solid #ad8958;border-radius:3px;text-align:center;font:700 11px/1.1 system-ui,sans-serif;overflow-wrap:anywhere}
+#hvDailyRoot .hv-dream-calendar .is-today{border-color:#8e3c27;background:#fbebc2}
+@media(max-width:360px){#hvDailyRoot .hv-dream-card{grid-template-columns:36px minmax(0,1fr) minmax(52px,auto);gap:5px}#hvDailyRoot .hv-dream-card>img{width:36px;height:36px}#hvDailyRoot .hv-dream-card .hv-dream-button{max-width:93px}}

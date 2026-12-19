@@ -7,8 +7,7 @@
   root.id = 'hvMailRoot';
   root.setAttribute('aria-labelledby', 'hvMailTitle');
   root.innerHTML = `<div class="hv-mail-frame">
-    <header class="hv-mail-top"><h2 id="hvMailTitle">Hòm thư</h2></header>
-    <button type="button" class="hv-mail-back" data-mail-close aria-label="Đóng hòm thư">×</button>
+    <header class="hv-mail-top"><button type="button" class="hv-mail-back" data-mail-close aria-label="Về Thành Chính"><span aria-hidden="true">‹</span></button><h2 id="hvMailTitle">Hòm thư</h2></header>
     <div class="hv-mail-stage"></div>
   </div>`;
   root.querySelector('.hv-mail-stage').append(body);
@@ -40,6 +39,17 @@
     if (rw.shards && rw.shardHero) out.push({ img: 'assets/result-v7/icons/icon-manh-806cb26a.webp', n: rw.shards, label: 'Mảnh ' + heroName(rw.shardHero), r: 'r-purple' });
     return out;
   };
+  // Legacy saves keep their original letter and receipt. Only the built-in
+  // welcome letter (reserved id/timestamp and original copy) gets new display text.
+  function mailStoryCopy(letter) {
+    if (letter.id === 1 && letter.t === 0 && letter.from === 'Giang Hồ' &&
+        letter.title === 'Chào mừng Kẻ Mất Ngủ mới' &&
+        letter.body === 'Thành phố ngủ mãi cần một người còn thức. Quà nhập môn gửi kèm — nhận rồi đi cứu giấc ngủ nào.') {
+      return { title: 'Quà nhập môn Giang Hồ',
+        body: 'Bé An vừa rời nhà đi tìm Ba. Giang Hồ gửi chút lộ phí cho chuyến đi. Hẹn gặp ở Trấn Đình Làng!' };
+    }
+    return letter;
+  }
   function draw({ focus } = {}) {
     const all = (typeof P === 'object' && P && P.mail) || [];
     const gift = all.filter(m => m.reward);
@@ -54,9 +64,10 @@
 
     const rows = list.map(m => {
       const pending = m.reward && !m.claimed;
+      const {title} = mailStoryCopy(m);
       return `<button type="button" class="mx-row${m.id === ui.sel ? ' on' : ''}" data-mail="${esc(m.id)}" aria-pressed="${m.id === ui.sel}" aria-controls="hvMailReader">
         <span class="mx-env">${ENV}${pending || !m.read ? '<span class="mx-unread"></span>' : ''}</span>
-        <span class="mx-tx"><span class="mx-t">${esc(m.title)}</span><span class="mx-f"><span>${esc(m.from)}</span><span>${esc(ago(m.t))}</span></span></span>
+        <span class="mx-tx"><span class="mx-t">${esc(title)}</span><span class="mx-f"><span>${esc(m.from)}</span><span>${esc(ago(m.t))}</span></span></span>
         ${m.reward ? `<small class="mx-row-state">${m.claimed ? 'Đã nhận' : 'Có quà'}</small>` : ''}
       </button>`;
     }).join('');
@@ -64,13 +75,14 @@
     let reader = '', action = '';
     if (sel) {
       const its = items(sel.reward);
+      const copy = mailStoryCopy(sel);
       const slots = its.map(it => `<span class="mx-slot ${it.r}">
         <img src="${it.img}" width="54" height="54" alt="" decoding="async">
         <strong>×${Number(it.n).toLocaleString('vi-VN')}</strong><span>${esc(it.label)}</span>
       </span>`).join('');
       reader = `<article id="hvMailReader" class="mx-read" aria-labelledby="hvMailLetterTitle">
-        <h3 id="hvMailLetterTitle" class="mx-dt">${esc(sel.title)}</h3><div class="mx-rule" aria-hidden="true">◆</div>
-        <div class="mx-from">Từ: ${esc(sel.from)}</div><div class="mx-db">${esc(sel.body)}</div>
+        <h3 id="hvMailLetterTitle" class="mx-dt">${esc(copy.title)}</h3><div class="mx-rule" aria-hidden="true">◆</div>
+        <div class="mx-from">Từ: ${esc(sel.from)}</div><div class="mx-db">${esc(copy.body)}</div>
         ${slots ? `<div class="mx-slots" aria-label="Quà đính kèm">${slots}</div>` : ''}
       </article>`;
       action = !sel.reward ? '' : sel.claimed

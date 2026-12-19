@@ -126,7 +126,7 @@
       : q.claimed ? '<span class="hv-dream-got">Đã nhận</span>'
       : canGo ? `<button class="hv-dream-button" type="button" data-dream-quest-go="${dreamEsc(def.type)}">Đến ${dreamEsc(dest[1])}</button>` : '';
     return `<article class="hv-dream-card" ${weekly ? 'data-daily-week' : 'data-daily-quest'}="${dreamEsc(q.id)}">
-      <img src="${dreamArt(dest?.[2] || 'viec-vat')}" width="52" height="52" alt="">
+      <img src="${dreamArt(dest?.[2] || 'viec-vat')}" width="46" height="46" alt="" decoding="async">
       <div class="hv-dream-copy"><b>${dreamEsc(def.text)}</b><small>${dreamEsc(rewardLabel(def.reward))}</small>
       ${ready || q.claimed ? '' : `<div class="hv-dream-progress"><span class="hv-dream-track" role="progressbar" aria-label="${dreamEsc(def.text)}" aria-valuemin="0" aria-valuemax="${goal}" aria-valuenow="${progress}"><i style="width:${progress / goal * 100}%"></i></span><em>${progress}/${goal}</em></div>`}</div>${action}</article>`;
   }
@@ -168,8 +168,9 @@
     const journal = (P.journal || []).slice(0, 40).map(j => `<p>${dreamEsc(j.text)}</p>`).join('');
     const doing = rows.filter(r => !r.ready && !r.q.claimed);
     const work = cards(doing.slice(0, 2)) + (doing.length > 2 ? `<details class="hv-dream-done"><summary>Xem thêm ${doing.length - 2} việc</summary>${cards(doing.slice(2))}</details>` : '');
+    const ready = cards(rows.filter(r => r.ready)) + (readyIdle ? idleCard : '');
     const list = dreamTab === 'journal' ? dreamGroup('Nhật ký', `<div class="hv-dream-entries" data-daily-journal>${journal || '<p>Chưa có dòng nào. Điểm danh hoặc nhận Ca Trực Đêm để ghi lại chuyến đi.</p>'}</div>`)
-      : dreamGroup('Có thể nhận', cards(rows.filter(r => r.ready)) + (readyIdle ? idleCard : ''), 'Chưa có thưởng chờ nhận.')
+      : (ready ? dreamGroup('Có thể nhận', ready) : '')
         + dreamGroup('Đang làm', `<div${isWeek ? ' data-daily-weekly' : ' data-daily-quests'}>${work || '<p class="hv-dream-empty">Đã hoàn thành hết việc.</p>'}</div>`)
         + dreamGroup(isWeek ? 'Mốc Danh Vọng' : 'Mốc Sôi nổi', dreamMilestones(isWeek ? WEEKLY_MILESTONES : ACT_MILESTONES, isWeek ? weeks : acts, isWeek ? w.claimed : d.actClaimed, isWeek))
         + (isWeek ? '' : `<section class="hv-dream-utility"><button type="button" class="hv-dream-button${signed ? '' : ' is-claim'}" data-daily-sign ${signed ? 'disabled' : ''}>${signed ? 'Đã điểm danh ✓' : 'Điểm danh'}</button><details><summary>Lịch điểm danh 28 ngày</summary><div class="hv-dream-calendar" data-daily-cal>${dayCells}</div></details>${readyIdle ? '' : idleCard}<h2>Chợp Mắt · +${DAILY_NAP_GAIN}⚡</h2><div class="hv-dream-naps">${napButton('noon','Trưa 11–14h',d.napNoon)}${napButton('eve','Tối 18–21h',d.napEve)}</div></section>`)
@@ -178,10 +179,12 @@
     const previousY = previousContent?.dataset.dreamContent === dreamTab ? previousContent.scrollTop : 0;
     body.innerHTML = `<div id="hvDailyRoot" class="hv-dream-log hv-daily-on" data-testid="hv-daily">
       <main class="hv-dream-shell">
-        <header class="hv-dream-header"><button type="button" class="hv-dream-back" data-daily-back aria-label="Về Thành Chính">‹</button><h1 data-daily-title>Nhật Ký Mơ</h1></header>
-        <div class="hv-dream-chips"><span>Chuỗi <b>${fmt(d.streak || 1)} ngày</b></span><span>Sôi nổi <b>${fmt(acts)}/${actTarget}</b></span><span>Tuần <b>${fmt(weeks)}/${weekTarget}</b></span></div>
-        <div class="hv-dream-content" data-dream-content="${dreamTab}">${list}</div>
+        <header class="hv-dream-header"><button type="button" class="hv-dream-back" data-daily-back aria-label="Về Thành Chính"><span aria-hidden="true">‹</span></button><h1 data-daily-title>Nhật Ký Mơ</h1></header>
+        <aside class="hv-dream-banner" aria-label="Tiến độ">
+          <div class="hv-dream-chips"><span>Chuỗi <b>${fmt(d.streak || 1)} ngày</b></span><span>Sôi nổi <b>${fmt(acts)}/${actTarget}</b></span><span>Tuần <b>${fmt(weeks)}/${weekTarget}</b></span></div>
+        </aside>
         <nav class="hv-dream-tabs" aria-label="Các mục Nhật Ký Mơ">${[['today','Hôm nay'],['week','Tuần'],['journal','Nhật ký']].map(([id, text]) => `<button type="button" data-dream-tab="${id}" aria-pressed="${id === dreamTab}">${text}</button>`).join('')}</nav>
+        <div class="hv-dream-content" data-dream-content="${dreamTab}">${list}</div>
       </main>
     </div>`;
     const root = body.querySelector('#hvDailyRoot');
