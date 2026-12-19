@@ -9,6 +9,7 @@ import { startBrowser } from './qa-battle-readiness-browser.mjs';
 import { mkdirSync, writeFileSync, writeSync, rmSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
+import { createRequire } from 'node:module';
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const label=process.argv[2]||'run';
@@ -40,7 +41,7 @@ async function record(page,clip,run,{maxWidth,maxHeight}){ // frames come in at 
     try{execFileSync('ffmpeg',['-y','-loglevel','error','-f','concat','-safe','0','-i',join(out,clip,'frames.txt'),'-vf','fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2','-pix_fmt','yuv420p','-c:v','libx264','-crf','20',join(out,clip+'.mp4')]);}catch(e){row.ffmpeg=String(e.message||e);}
     if(process.env.HV_EMIT_FRAMES==='1'){
       // only the strip where the HP bars sit, at full device pixels, so the bars are readable when zoomed
-      let sharp=null;try{sharp=(await import('sharp')).default;}catch{}
+      let sharp=null;try{sharp=createRequire(join(process.cwd(),'package.json'))('sharp');}catch(e){row.sharpError=String(e.message||e).slice(0,200);}
       row.cropped=!!sharp;
       for(let i=0;i<frames.length;i++){
         let buf=readFileSync(frames[i].file);
