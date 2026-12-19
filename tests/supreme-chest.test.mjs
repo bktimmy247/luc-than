@@ -81,3 +81,11 @@ test('unknown recruit threshold is never presented as real progression', () => {
   assert.equal(result.prize.progress,null);
   assert.match(result.prize.detail,/Đang có 69 mảnh/);
 });
+
+test('visible Festival city vault uses Gác Đèn only for its supreme button', () => {
+  const city = readFileSync(new URL('../src/ui/festival-3d-runtime.js',import.meta.url),'utf8');
+  const foldedCity = readFileSync(new URL('../src/ui/folded/festival-3d-v1-body.html',import.meta.url),'utf8');
+  const route = /if \(kind === 'supreme'\) \{[\s\S]*?HonVietSupremeChest\?\.show[\s\S]*?openBachBaoChest\('supreme'\)[\s\S]*?return;\s+\}\s+let result = null;[\s\S]*?playChestFx\(kind, result\)/;
+  assert.match(city,route);
+  assert.match(foldedCity,route);
+});

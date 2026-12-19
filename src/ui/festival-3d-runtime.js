@@ -219,6 +219,15 @@
         if (!btn) return;
         if (document.getElementById('hvChestFx')?.open) return;
         const kind = btn.getAttribute('data-vault-open');
+        if (kind === 'supreme') {
+          const count = Number(P.bachBao?.supreme || 0);
+          window.HonVietSupremeChest?.show(() => {
+            const result = openBachBaoChest('supreme');
+            paintVault(document.getElementById('hvFestivalRoot') || root);
+            return result;
+          }, count);
+          return;
+        }
         let result = null;
         if (typeof openBachBaoChest === 'function') result = openBachBaoChest(kind);
         else if (typeof honVietOpen === 'function') result = honVietOpen(kind);
@@ -243,7 +252,7 @@
         <div class="hv-vault-art hv-vault-art--supreme" aria-hidden="true"></div>
         <div class="hv-vault-plaque">
           <b id="hv-vault-supreme-label">Rương Chí Bảo <span data-vault-count="supreme"></span></b>
-          <p>Mảnh SSR · Đồ cực phẩm</p>
+          <p>Mảnh SSR, đồ SSR +12/+15; một số gói có thêm Ngọc.</p>
           <button type="button" data-vault-open="supreme" aria-label="Mở Rương Chí Bảo">Mở</button>
         </div>
       </section>
