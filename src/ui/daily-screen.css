@@ -354,8 +354,9 @@ html body #hvDailyRoot .hv-dl-rows .hv-daily-claim{left:72.6%!important;width:16
 #hvDailyRoot .hv-dream-chips span+span{border-left:1px solid #ad79585c}
 #hvDailyRoot .hv-dream-chips b{color:#fff1cc;font:800 16px/1.12 Georgia,serif}
 #hvDailyRoot .hv-dream-tabs{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px 8px;border-bottom:1px solid #9e744a}
-#hvDailyRoot.hv-dream-log :is(.hv-dream-tabs button,.hv-dream-button){--dream-art:url('assets/ui/kit/ghd/tab-wood.webp');min-height:44px;min-width:0;padding:6px 13px;border:0;border-radius:0;box-shadow:none;color:#fff3d8!important;background:var(--dream-art) center/100% 100% no-repeat;font:700 14px/1.12 Georgia,serif!important;text-shadow:0 1px 2px #271509;text-align:center;text-wrap:balance}
-#hvDailyRoot.hv-dream-log :is(.hv-dream-tabs button[aria-pressed=true],.hv-dream-button){--dream-art:url('assets/ui/kit/ghd/btn-jade.webp')}
+#hvDailyRoot.hv-dream-log .hv-dream-tabs button{--dream-art:url('assets/ui/kit/ghd/tab-wood.webp')}
+#hvDailyRoot.hv-dream-log :is(.hv-dream-tabs button,.hv-dream-button){min-height:44px;min-width:0;padding:6px 13px;border:0;border-radius:0;box-shadow:none;color:#fff3d8!important;background:var(--dream-art) center/100% 100% no-repeat;font:700 14px/1.12 Georgia,serif!important;text-shadow:0 1px 2px #271509;text-align:center;text-wrap:balance}
+#hvDailyRoot.hv-dream-log .hv-dream-tabs button[aria-pressed=true],#hvDailyRoot.hv-dream-log .hv-dream-button{--dream-art:url('assets/ui/kit/ghd/btn-jade.webp')}
 #hvDailyRoot.hv-dream-log .hv-dream-button.is-claim{--dream-art:url('assets/ui/kit/ghd/btn-red.webp')}
 #hvDailyRoot.hv-dream-log .hv-dream-button:disabled{--dream-art:url('assets/ui/kit/ghd/tab-wood.webp');color:#ead9ba!important}
 #hvDailyRoot .hv-dream-content{box-sizing:border-box;padding:10px 9px max(18px,env(safe-area-inset-bottom));flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(#21130ca0,#21130c38)}
