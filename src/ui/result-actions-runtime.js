@@ -29,9 +29,10 @@
     try{
       const api=window.__HV_BATTLE_RESULT_API;
       if(!api)throw new Error('Kết quả chưa sẵn sàng. Anh bấm lại giúp em.');
-      // Training Back uses the same settlement and hall callback as Confirm, never campaign nav.
+      // A finished fight must settle through its own mode callback, not the
+      // in-fight abort route. Intentional destination shortcuts are separate.
       const rawAction=button.dataset.resultAction;
-      const action=rawAction==='back'&&api.isTraining?.()?'confirm':rawAction;
+      const action=rawAction==='back'?'confirm':rawAction;
       let sent;
       if(action==='confirm'||action==='next')sent=api.embedded()?api.publish(action):api.continue();
       else sent=window.postToHonVietHost?.('battle-nav',{sessionId:api.sessionId(),target:button.dataset.nav||'campaign'});
