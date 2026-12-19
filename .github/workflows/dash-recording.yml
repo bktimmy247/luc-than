@@ -1,0 +1,66 @@
+name: Dash recording
+# Before/after screen recording of the lunge dash (cu luot co luc). "truoc" builds main, "sau" builds the PR head;
+# both run the PR's scripts/qa-dash-recording.mjs. Add a branch to the if: line to reuse it.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: dash-recording-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.head_ref == 'feat/cu-luot-co-luc'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [truoc, sau]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'truoc'
+        with:
+          ref: main
+          path: target
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'sau'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Record
+        working-directory: target
+        continue-on-error: true
+        env:
+          HV_EMIT_FRAMES: '1'
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../pr/scripts/qa-dash-recording.mjs ${{ matrix.side }}
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p evidence
+          cp -r target/evidence/dash/* evidence/ 2>/dev/null || true
+          find evidence -name frames -type d -prune -exec rm -rf {} +
+          ls -laR evidence | head -40
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dash-recording-${{ matrix.side }}
+          path: evidence/
+          retention-days: 7
+          compression-level: 0
