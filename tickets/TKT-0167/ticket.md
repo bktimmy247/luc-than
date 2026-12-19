@@ -18,3 +18,6 @@ RED: source main chưa có lớp đình hội. GREEN: runtime gấp qua Chromium
 320×568, 390×844, 1280×800; đủ 22 ô, đổi mức không trừ sò, một lượt trừ
 đúng 10 sò, điểm 320 lên 330, sáng 1 ô và nhận thưởng xóa kết quả chờ.
 Chưa thử iPhone vật lý.
+
+Kiểm trong build game cục bộ ở cả ba khung: Lễ Hội → Bách Bảo Rương,
+bỏ banner Hoa Đăng lặp, giữ thanh quay lại; kiểm tải hai ảnh mới và trọn lượt.

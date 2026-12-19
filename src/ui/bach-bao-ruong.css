@@ -422,3 +422,6 @@ html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-sub button:disabled{
 #hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-wheel-shell{
   margin:0;padding:0;background:none;box-shadow:none;
 }
+#hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-top{
+  background:#f3e4c4;color:#2d251f;border-bottom:1px solid #a77c4f;
+}
