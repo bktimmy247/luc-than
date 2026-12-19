@@ -102,14 +102,14 @@ async function resolveTieuPhongCast(e,info,actor,action,target,battleId){
  const result=e.act(actor.id,action,target?.id,{deferTieuPhong:true});if(!result.ok)return result;
  // Owner 19/12/2026 ("Làm cả hai đợt"): the arena dims while the three passes sweep, every pass shakes the
  // camera as it hits (harder each pass) and the first contact of a pass holds the frame (legacyUltFeel).
- (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,info.impacts.map(h=>getUnit(h.targetId)));
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,info.impacts.map(h=>getUnit(h.targetId)),{dim:false,scene:'tieu-phong'});
  try{
   const felt=new Set();
   for(const hit of info.impacts){
    if(!await waitTieuPhongMarker(info,hit.at,battleId))return {ok:false};
    e.resolveTieuPhongImpact(actor,result.castId,hit.wave,hit.targetId);
    // Show each pass as it contacts its own target, never aggregate all three.
-   (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[4,6,9][hit.wave]||6,felt.has(hit.wave)?0:[60,80,110][hit.wave]);felt.add(hit.wave);
+   (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[4,6,9][hit.wave]||6,felt.has(hit.wave)?0:[60,80,110][hit.wave],{targets:[hit.targetId],wave:hit.wave});felt.add(hit.wave);
    updateTeamCounters();splusStateView();
   }
   e.finishTieuPhongCast(actor,result.castId);return result;

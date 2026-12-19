@@ -293,7 +293,7 @@ async function performCoNuongAction(actor,action,target,e,battleId){
       }
     }
     events.sort((a,b)=>a.at-b.at);
-    if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,victims);
+    if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,victims,{dim:false,scene:'co-nuong'});
     for(const event of events){
       if(!await wait(event.at)||!current())return;
       if(event.release){
@@ -301,7 +301,7 @@ async function performCoNuongAction(actor,action,target,e,battleId){
 
       }else{
         for(const victim of victims)present(()=>e.resolveCoNuongImpact(actor.id,cast.castId,victim.id,event.hit));
-        if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,9][event.hit>>1]||7,event.hit%2?0:[70,90,120][event.hit>>1]);
+        if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,9][event.hit>>1]||7,event.hit%2?0:[70,90,120][event.hit>>1],{k:event.hit,n:6});
         // the echo contact keeps the wave's one cue (the ultimate's audio is unchanged)
         if(kind==='basic'||event.hit%2===0)sound(kind==='basic'?'co-nuong-pierce':cue);
       }

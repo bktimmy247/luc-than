@@ -1,0 +1,46 @@
+// Owner 19/12/2026 ("sao tự dưng e làm vfx kém thế? ... hãy sáng tạo đi"): the ten SSR ultimates on the older runtimes
+// each play inside a scene of their own (src/runtime/legacy-ult-scene.js, art from scripts/hero/build-legacy-ult-scenes.py).
+import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync,existsSync} from 'node:fs';
+const src=readFileSync('src/runtime/legacy-ult-scene.js','utf8'),battle=readFileSync('battle.html','utf8');
+const art=JSON.parse(readFileSync('assets/vfx/legacy-ult/scenes.json','utf8'));
+const SLUGS=['ky-van','linh-dong','co-nuong','tieu-phong','tich-dao','hong-thuong','bach-dien','luc-anh','ong-pho','thay-mo'];
+function load(){
+ let T=1000,draws=0;const foes=[0,1,2,3,4,5].map(i=>({id:'e'+i,x:1000+(i%3)*130,y:420+Math.floor(i/3)*170}));const actor={id:'a',x:400,y:520};const units=[actor,...foes];
+ const ctx=new Proxy({},{get(t,k){if(k==='drawImage')return (...a)=>{draws++;assert.ok(a.slice(1).every(Number.isFinite),'finite drawImage args');};return typeof k==='string'&&!(k in t)?()=>{}:t[k];},set(t,k,v){t[k]=v;return true;}});
+ const sb={WORLD:{width:1600,height:870},state:{battleId:1},units,getUnit:id=>units.find(u=>u.id===id)||null,REDUCED_MOTION:false,battleCharacterBody:()=>({height:160}),
+  window:{__HV_NATIVE_ATLAS_CACHE:{ensure:()=>({complete:true,naturalWidth:8})}},performance:{now:()=>T},cameraZoom:0,cameraFocus:{x:0,y:0},Math};
+ vm.createContext(sb);vm.runInContext(src+';this.L=legacyUltScene;this.U=drawLegacyUltSceneUnder;this.O=drawLegacyUltSceneOver;',sb);
+ return {sb,ctx,actor,foes,set:t=>{T=t;},get draws(){return draws;}};
+}
+test('the clip table in the runtime is the baked scenes.json, and every atlas it names is committed',()=>{
+ const m=src.match(/const LEGACY_ULT_SCENE_ART=(\{.*\});\n/);assert.ok(m);assert.deepEqual(JSON.parse(m[1]),art);
+ assert.deepEqual(Object.keys(art).sort(),[...SLUGS].sort());
+ for(const [slug,clips] of Object.entries(art)){for(const k of ['cloud','light'])assert.ok(clips[k],slug+' '+k);
+  for(const c of Object.values(clips))assert.ok(existsSync('assets/vfx/legacy-ult/'+slug+'/'+c.file),c.file);}
+});
+test('the runtime ships verbatim inside battle.html and paints under and over the roster',()=>{
+ assert.ok(battle.includes(src));
+ const r=battle.indexOf('function render(time)');const under=battle.indexOf('drawLegacyUltSceneUnder(ctx, time)',r),units=battle.indexOf('.forEach((unit) => drawUnit(ctx, unit, time))',r),over=battle.indexOf('drawLegacyUltSceneOver(ctx, time)',r);
+ assert.ok(r>0&&under>r&&units>under&&over>units);
+ assert.ok(battle.includes("legacyUltScene.reset()"),'a battle reset drops the scene');
+});
+test('each of the ten heroes starts its own scene from its ultimate',()=>{
+ const all=battle+readFileSync('src/runtime/splus-battle-bridge.js','utf8');
+ for(const s of ['ky-van','linh-dong','co-nuong','tieu-phong','tich-dao','hong-thuong','bach-dien'])assert.ok(all.includes(`scene:'${s}'`),s);
+ assert.ok(battle.includes("scene:usesOngPhoUltimate?'ong-pho':usesThayMoAuthored?'thay-mo':'luc-anh'"));
+ // Hồng Thương keeps the owner's 26/10 decision: no shake
+ assert.match(battle,/shake:false,scene:'hong-thuong'/);
+});
+test('the scenes never deal damage: they only listen to begin/beat/end',()=>{
+ assert.doesNotMatch(src,/resolve[A-Z]\w*\(|\.act\(|damage\(|hp\s*-=|hp\s*=/);
+});
+for(const slug of SLUGS)test(`${slug}: the scene plays start to end without errors and fades out`,()=>{
+ const L0=load(),L=L0.sb.L;L.start(slug,L0.actor,slug==='bach-dien'?[L0.foes[1]]:L0.foes);
+ const n=slug==='co-nuong'?6:slug==='hong-thuong'?9:slug==='ky-van'?12:3;
+ for(let age=0;age<6000;age+=33){L0.set(1000+age);const k=Math.floor((age-800)/250);
+  if(age>=800&&k<n&&(age-800)%250<33)L.hit(L0.actor,{k,n,wave:Math.min(2,Math.floor(k*3/n)),targets:[L0.foes[k%6].id],kind:slug==='tich-dao'&&k===n-1?'execute':'hit'});
+  if(age===800+n*250+500-((800+n*250+500)%33))L.end(L0.actor);
+  L0.sb.U(L0.ctx,1000+age);L0.sb.O(L0.ctx,1000+age);}
+ assert.equal(L.lastError,null,String(L.lastError&&L.lastError.stack));assert.ok(L0.draws>500);
+ const before=L0.draws;L0.set(1000+12000);L0.sb.U(L0.ctx,13000);L0.sb.O(L0.ctx,13000);assert.equal(L0.draws,before,'nothing left on screen after the linger');
+});

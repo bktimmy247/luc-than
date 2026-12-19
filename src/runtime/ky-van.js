@@ -105,14 +105,14 @@ async function resolveKyVanCast(e,info,actor,battleId){
  const result=e.act(actor.id,'ultimate',null,{deferContacts:true});if(!result.ok||!result.castId)return result; // confusion can turn it into a basic
  const strikes=[...(info.lightningStrikes||[])].filter(s=>result.targetIds.includes(s.target.id)).sort((a,b)=>a.at-b.at);
  const total=new Map();for(const s of strikes)total.set(s.target.id,(total.get(s.target.id)||0)+1);
- const done=new Map(),wave=at=>at<2180?0:at<2860?1:2,felt=new Set();
- (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,result.targetIds.map(getUnit));
+ const done=new Map(),wave=at=>at<2180?0:at<2860?1:2,felt=new Set();let si=0;
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,result.targetIds.map(getUnit),{dim:false,scene:'ky-van'});
  try{
   for(const s of strikes){
    if(!await waitKyVanMarker(info,s.at+60,battleId))return {ok:false};
    const id=s.target.id,k=done.get(id)||0;done.set(id,k+1);
    e.resolveContactImpact(actor.id,result.castId,id,k,total.get(id));
-   const w=wave(s.at);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,9][w],felt.has(w)?0:[70,90,120][w]);felt.add(w);
+   const w=wave(s.at);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,9][w],felt.has(w)?0:[70,90,120][w],{targets:[id],wave:w,k:si++,n:strikes.length});felt.add(w);
    updateTeamCounters();splusStateView();
   }
   // an enemy the bolts never reached (outside the six formation slots) still takes the whole ultimate

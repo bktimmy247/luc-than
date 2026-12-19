@@ -158,20 +158,24 @@ const legacyUltFeel=(()=>{
   function begin(actor,foes,options={}){
     if(!actor)return;
     if(cur)end();
+    // owner 19/12/2026 ("hãy sáng tạo đi"): each hero's own ultimate scene (legacyUltScene, legacy-ult-scene.js)
+    if(options.scene&&typeof legacyUltScene!=='undefined')try{legacyUltScene.start(options.scene,actor,foes);}catch(_){}
     const mine={actorId:actor.id,battleId:state.battleId,dim:options.dim!==false,shake:options.shake!==false};
     cur=mine;
     // never leave the arena dimmed if a cast is cut short (scene change, skip, defeat)
-    mine.timer=setTimeout(()=>{if(cur===mine)end();},10000);
+    mine.timer=typeof setTimeout==='function'?setTimeout(()=>{if(cur===mine)end();},10000):0;
     if(mine.dim&&!quiet())try{hvScreenFx.punch(0,{hero:actor,foes:(foes||[]).filter(Boolean)});}catch(_){}
   }
-  function beat(actor,shake=5,hold=0){
+  function beat(actor,shake=5,hold=0,info){
+    if(typeof legacyUltScene!=='undefined')try{legacyUltScene.hit(actor,info||{});}catch(_){}
     if(!cur||cur.actorId!==actor?.id||cur.battleId!==state.battleId||quiet())return;
     if(cur.shake&&shake>0&&typeof cameraShake!=='undefined')cameraShake=Math.max(cameraShake,shake);
     if(hold>0&&typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,performance.now()+hold);
   }
   function end(actor){
+    if(typeof legacyUltScene!=='undefined')try{legacyUltScene.end(actor||null);}catch(_){}
     if(!cur||(actor&&cur.actorId!==actor.id))return;
-    const dimmed=cur.dim;clearTimeout(cur.timer);cur=null;
+    const dimmed=cur.dim;if(cur.timer&&typeof clearTimeout==='function')clearTimeout(cur.timer);cur=null;
     if(dimmed)try{hvScreenFx.stop();}catch(_){}
   }
   return {begin,beat,end,get active(){return cur;}};
@@ -373,6 +377,8 @@ function drawHongThuongVfx(context,time){
  const tl=HONG_THUONG_META.ultimateTimeline;
  // Owner 2026-10-26: tối sân + zoom khi bắt đầu tuyệt kỹ toàn sân.
  try{hvScreenFx.start();}catch(_){}
+ // Owner 19/12/2026 ("hãy sáng tạo đi"): the crimson battlefield scene; no shake and no flash, as decided on 26/10
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,e.targets(actor.id,'ultimate').filter(Boolean).map(v=>getUnit(v.id)).filter(Boolean),{dim:false,shake:false,scene:'hong-thuong'});
 
  // Read-only cast plan (engine legal-target list) — the authoritative per-hit
  // sequencing stays in the engine via struckIds as markers resolve below.
@@ -439,11 +445,12 @@ function drawHongThuongVfx(context,time){
    const u=getUnit(f.id);
    if(u)spawnHongThuongVfxQuad(u.x,u.y-60,info,u);
   }
+  (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,0,0,{k:w.wave,n:waves.length,targets:foes.map(f=>f.id)});
   hongThuongSfx(info);flush();
  }
  try{hvScreenFx.punch(2);}catch(_){}
  if(!await hitAt(info.actionTotalMs))return {ok:false};
- e.finishHongThuongCast(actor.id,result.castId);flush();
+ e.finishHongThuongCast(actor.id,result.castId);flush();(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
  try{hvScreenFx.stop();hvUltFxReset();}catch(_){}
  return result;
 }
