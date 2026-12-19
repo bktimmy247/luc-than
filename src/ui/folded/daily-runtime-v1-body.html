@@ -1119,8 +1119,7 @@ function appendJournal(journal, entry, max = DAILY_JOURNAL_MAX) {
   };
 
   function spokeIcon(spoke) {
-    const name = spoke.key || spoke.icon || 'campaign';
-    return 'assets/daily/spokes/' + name + '.jpg';
+    return spoke.go ? 'assets/daily/san-dinh/' + spoke.key + '.webp' : 'assets/daily/spokes/' + spoke.key + '.jpg';
   }
 
   function clearedN() {
@@ -1136,15 +1135,25 @@ function appendJournal(journal, entry, max = DAILY_JOURNAL_MAX) {
     if (stam) stam.textContent = '⚡ ' + fmt(P.stamina);
   }
 
-  function paintLichWheel() {
+  function paintLichHall() {
     const root = document.getElementById('hvLichRoot');
-    const ring = root?.querySelector('[data-lich-ring]');
-    if (!ring || typeof LICH_LUYEN_SPOKES === 'undefined') return;
-    const n = clearedN();
-    ring.innerHTML = LICH_LUYEN_SPOKES.map(spoke => {
-      const locked = typeof lichSpokeLocked === 'function' ? lichSpokeLocked(spoke, n) : true;
-      return '<button type="button" class="hv-lich-spoke' + (locked ? ' is-locked' : '') + (spoke.go ? '' : ' is-soon') + (spoke.key === 'campaign' ? ' is-on' : '') + '" data-lich-spoke="' + spoke.key + '" style="transform:rotate(' + spoke.angle + 'deg) translate(0, calc(-1 * var(--lich-r))) rotate(-' + spoke.angle + 'deg)" aria-label="' + spoke.label + '"><span><img src="' + spokeIcon(spoke) + '" alt=""></span>' + (locked ? '<i class="hv-lich-lock" aria-hidden="true"></i>' : '') + '<small><b>' + spoke.label + '</b>' + spoke.sub + '</small></button>';
-    }).join('');
+    if (!root || typeof LICH_LUYEN_SPOKES === 'undefined') return;
+    const n = clearedN(), groups = { open: [], locked: [], soon: [] };
+    LICH_LUYEN_SPOKES.forEach(spoke => {
+      const locked = lichSpokeLocked(spoke, n);
+      const group = !spoke.go ? 'soon' : locked ? 'locked' : 'open';
+      const gate = group === 'locked' ? 'Vượt Chương ' + spoke.ch : '';
+      const label = group === 'open' ? spoke.label + ' ' + spoke.sub : spoke.label;
+      const gateId = 'hvLichGate-' + spoke.key;
+      groups[group].push('<button type="button" class="hv-lich-card" data-lich-spoke="' + spoke.key + '" data-lich-status="' + group + '"'
+        + (gate ? ' aria-describedby="' + gateId + '"' : '') + '>'
+        + '<img class="hv-lich-art" src="' + spokeIcon(spoke) + '" alt=""' + (group === 'soon' ? ' loading="lazy"' : '') + '>'
+        + '<span class="hv-lich-copy"><b>' + label + '</b>'
+        + (gate ? '<small id="' + gateId + '">' + gate + '</small>' : '') + '</span>'
+        + (locked ? '<i class="hv-lich-lock" aria-hidden="true"></i>' : '<i class="hv-lich-arrow" aria-hidden="true">›</i>') + '</button>');
+    });
+    Object.entries(groups).forEach(([group, cards]) => { root.querySelector('[data-lich-' + group + ']').innerHTML = cards.join(''); });
+    root.querySelector('[data-lich-locked-section]').hidden = !groups.locked.length;
     fillLichChips(root);
   }
 
@@ -1154,20 +1163,22 @@ function appendJournal(journal, entry, max = DAILY_JOURNAL_MAX) {
     root = document.createElement('div');
     root.id = 'hvLichRoot';
     root.hidden = true;
-    root.innerHTML = '<section class="hv-lich-screen">'
-      + '<div class="hv-lich-top">'
+    root.innerHTML = '<section class="hv-lich-screen" data-testid="hv-lich" aria-labelledby="hvLichTitle">'
+      + '<header class="hv-lich-top">'
       + '<button type="button" class="hv-lich-back" data-lich-back aria-label="Về Thành Chính">‹</button>'
-      + '<b>Lịch luyện</b>'
-      + '<div class="hv-lich-chips">'
-      + '<span class="hv-lich-chip" data-lich-gold>🪙 0</span>'
-      + '<span class="hv-lich-chip" data-lich-gems>💎 0</span>'
-      + '<span class="hv-lich-chip" data-lich-stam>⚡ 0</span>'
-      + '</div></div>'
+      + '<h1 id="hvLichTitle">Lịch Luyện</h1>'
+      + '<div class="hv-lich-chips" aria-label="Tài nguyên">'
+      + '<span class="hv-lich-chip" data-lich-gold></span>'
+      + '<span class="hv-lich-chip" data-lich-gems></span>'
+      + '<span class="hv-lich-chip" data-lich-stam></span></div></header>'
       + '<div class="hv-lich-stage">'
-      + '<div class="hv-lich-wheel" data-testid="hv-lich">'
-      + '<div class="hv-lich-ring" data-lich-ring></div>'
-      + '<div class="hv-lich-core" data-lich-core><b data-lich-title>Lịch luyện</b></div>'
-      + '</div></div></section>';
+      + '<section class="hv-lich-section" aria-labelledby="hvLichOpen"><h2 id="hvLichOpen"><span>Chơi ngay</span></h2>'
+      + '<div class="hv-lich-open-list" data-lich-open></div></section>'
+      + '<section class="hv-lich-section" data-lich-locked-section aria-labelledby="hvLichLocked"><h2 id="hvLichLocked"><span>Chưa mở khóa</span></h2>'
+      + '<div class="hv-lich-mini-grid" data-lich-locked></div></section>'
+      + '<details class="hv-lich-soon"><summary>Sắp ra mắt <i aria-hidden="true">⌄</i></summary>'
+      + '<div class="hv-lich-mini-grid" data-lich-soon></div></details>'
+      + '</div></section>';
     document.body.appendChild(root);
     root.addEventListener('click', event => {
       if (event.target.closest('[data-lich-back]')) {
@@ -1189,8 +1200,10 @@ function appendJournal(journal, entry, max = DAILY_JOURNAL_MAX) {
   function openLichWheel() {
     const root = ensureLichRoot();
     if (typeof refreshStamina === 'function') refreshStamina();
-    paintLichWheel();
+    paintLichHall();
     root.hidden = false;
+    root.scrollTop = 0;
+    root.querySelector('.hv-lich-soon').open = false;
     root.classList.add('is-open');
     document.body.classList.add('hv-lich-open');
     markDockDaily(true);
