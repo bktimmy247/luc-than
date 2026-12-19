@@ -127,7 +127,7 @@
       const name = heroName(r.id);
       const sub = r.shard ? ('+' + r.sh + ' mảnh hồn') : r.dup ? ('trùng · +' + r.sh + ' mảnh hồn') : '✨ MỚI GIA NHẬP';
       return `<article class="hv-sum-card t-${r.t}" style="animation-delay:${i * 90}ms" data-summon-card="${r.id}">
-        <b class="hv-sum-tier">${r.shard ? 'MẢNH' : String(r.t || '').toUpperCase()}</b>
+        <b class="hv-sum-tier">${r.shard ? 'MẢNH' : r.t === 'ssr' ? 'S+' : String(r.t || '').toUpperCase()}</b>
         <span>${name}</span>
         <small>${sub}</small>
       </article>`;
@@ -154,6 +154,11 @@
     const locked = !banner.ok;
     const free = freeReady();
     const starter = starterReady();
+    const freshCount = starter ? new Set(ssrIds().filter(id => !P.heroes?.[id]?.owned)).size : 0;
+    const starterMinimum = Math.min(STARTER_TEN_HEROES, freshCount);
+    const starterNote = starterMinimum
+      ? 'Quà tân thủ ×10 miễn phí · Ít nhất ' + starterMinimum + ' tướng mới'
+      : 'Quà tân thủ ×10 miễn phí · Chỉ nhận một lần';
     document.getElementById('hvSummonRoot')?.remove();
     body.innerHTML = `
       <div id="hvSummonRoot" data-testid="hv-summon">
@@ -167,16 +172,16 @@
         </div>
         <section class="hv-sum-showcase" data-summon-showcase aria-label="Giới thiệu tướng"></section>
         <div class="hv-sum-panel">
-          <div class="hv-sum-panel-heading"><div><span class="hv-sum-kicker">TRIỆU HỒI THƯỜNG</span><h2 data-summon-title>Vòng Chiêu Mộ</h2></div><span class="hv-sum-best">Trượt SSR → 5 mảnh SSR</span></div>
+          <div class="hv-sum-panel-heading"><div><span class="hv-sum-kicker">TRIỆU HỒI THƯỜNG</span><h2 data-summon-title>Vòng Chiêu Mộ</h2></div><span class="hv-sum-best">Trượt S+ → 5 mảnh S+</span></div>
           <p class="hv-sum-scene-note">Các cảnh giới thiệu dùng chung danh sách và tỉ lệ triệu hồi.</p>
           ${locked ? `<p class="hv-sum-lock" data-summon-lock role="status">Chiêu Mộ tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi. Ngọc, bảo hiểm và lượt miễn phí được giữ nguyên.</p>` : `<p class="hv-sum-copy">Mỗi lượt tích 1 Hồi Ức · Tướng trùng đổi thành mảnh hồn và Nội Đan.</p>`}
           <div class="hv-sum-meter">
-            <div>Còn <b data-summon-pity>${left}</b> lượt nữa chắc chắn SSR</div>
+            <div>Còn <b data-summon-pity>${left}</b> lượt nữa chắc chắn S+</div>
             <i><u style="width:${pct}%"></u></i>
-            <small>SSR 3% · Mảnh SSR 97%</small>
+            <small>S+ 3% · Mảnh S+ 97%</small>
           </div>
           <div class="hv-sum-free" data-summon-free>${free ? 'Lượt miễn phí hôm nay đang sẵn sàng.' : (locked ? 'Trạng thái lượt miễn phí được giữ nguyên.' : ('Quay lại sau <b>' + msToMidnightLabel() + '</b>.'))}</div>
-          ${starter ? `<p class="hv-sum-starter" data-summon-starter-note>Quà tân thủ: một lượt ×10 không tốn ngọc.</p>` : ''}
+          ${starter ? `<p class="hv-sum-starter" data-summon-starter-note>${escapeHtml(starterNote)}</p>` : ''}
           <div class="hv-sum-actions">
             ${starter ? `<button type="button" class="hv-sum-btn is-gold" data-summon-pull="starter">Gọi ×10 · Quà tân thủ</button>` : ''}
             ${free ? `<button type="button" class="hv-sum-btn is-gold" data-summon-pull="free" ${locked ? 'disabled' : ''}>Chiêu mộ miễn phí</button>` : ''}
@@ -185,7 +190,7 @@
           </div>
           <details class="hv-sum-spark"><summary>Hồi Ức Tuyển Chọn · ${fmt(spark)}/${sparkNeed}</summary>
             <div class="hv-sum-spark-h">🕯 Hồi Ức Tuyển Chọn · ${sparkNeed}</div>
-            <small>Không reset theo banner. Đủ mốc thì tự chọn 1 SSR; đã sở hữu → 30 mảnh + 8 Nội Đan.</small>
+            <small>Không reset theo banner. Đủ mốc thì tự chọn 1 S+; đã sở hữu → 30 mảnh + 8 Nội Đan.</small>
             <div class="hv-sum-picks" data-summon-picks>
               ${ssrIds().map(id => `<button type="button" class="hv-sum-pick" data-summon-pick="${id}" ${spark < sparkNeed ? 'disabled' : ''}>${heroName(id)}</button>`).join('')}
             </div>
@@ -233,8 +238,8 @@
       questProgress?.('summon', 1);
       refreshResbar?.();
       if (result.pulls.some(r => r.t === 'ssr')) {
-        chatSys?.('Vòng Chiêu Mộ loé sáng — một SSR vừa xuất hiện!');
-        toast?.('🌟 SSR xuất hiện ×' + result.pulls.filter(r => r.t === 'ssr').length + '!');
+        chatSys?.('Vòng Chiêu Mộ loé sáng — một S+ vừa xuất hiện!');
+        toast?.('🌟 S+ xuất hiện ×' + result.pulls.filter(r => r.t === 'ssr').length + '!');
       }
       renderSummon();
       paintResults(result.pulls);
