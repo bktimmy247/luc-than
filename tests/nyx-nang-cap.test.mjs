@@ -1,6 +1,7 @@
 // NYX nâng cấp (owner 19/12/2026): "NYX là tướng đánh đơn 100% atk chí mạng, hạ gục tướng đầu tiên sẽ liên kích tướng
 // tiếp theo bằng 200% chí mạng", "giữ 3 nhát chém đó", "đánh đơn cũng 100% chí mạng", "có 50% xác xuất đánh thêm lần
-// nữa" (anh chọn: "Đánh thường"), "atk hay ulti kết liễu địch sẽ liên kích sang tướng khác".
+// nữa" (anh chọn: "Đánh thường"), "atk hay ulti kết liễu địch sẽ liên kích sang tướng khác", then "sửa lại truy kích ko
+// phải liên kích tức là nhân vật trở lại vị trí rồi mới lại lao lên địch đánh tiếp".
 // Covers: every strike crits, the basic's 50% extra slash, the three ultimate slashes, the 200% chain on a kill (and
 // again on the next kill), the browser copy of the engine matching src, the hero.json staging blocks (own frames,
 // own cues, no white) and the runtime that stages the follow-ups.
@@ -122,8 +123,8 @@ test('NYX deferred cast (battle path): follow-ups wait for the runtime and resol
 
 test('NYX kit text: every screen says the new rules (hero.json, catalog, host data, browser copy)',()=>{
   const basic=hero.kit.basic.desc,ult=hero.kit.ultimate.desc;
-  assert.match(basic,/luôn chí mạng/);assert.match(basic,/50%/);assert.match(basic,/liên kích/);assert.match(basic,/200%/);
-  assert.match(ult,/3 nhát/);assert.match(ult,/chí mạng/);assert.match(ult,/liên kích/);assert.doesNotMatch(ult,/310% Công\./);
+  assert.match(basic,/luôn chí mạng/);assert.match(basic,/50%/);assert.match(basic,/truy kích, về vị trí rồi lao lên/);assert.match(basic,/200%/);
+  assert.match(ult,/3 nhát/);assert.match(ult,/chí mạng/);assert.match(ult,/truy kích, về vị trí rồi lao lên/);assert.doesNotMatch(basic+ult,/liên kích/);assert.doesNotMatch(ult,/310% Công\./);
   assert.equal(NYX_HERO.actions.basic.description,basic);assert.equal(NYX_HERO.actions.ultimate.description,ult);
   assert.equal(NYX_KIT.ultimate.hits,3);
   for(const f of ['index.html','src/ui/folded/splus-runtime-v1-head.html']){const t=read(f);assert.ok(t.includes(basic)&&t.includes(ult),f);assert.ok(!t.includes('30% tỉ lệ chém thêm 1 nhát vuốt trái'),f+' old basic text gone');}
@@ -148,6 +149,7 @@ test('NYX hero.json: the three hits sit on her painted slashes and every colour 
     assert.ok(c.frames[0]<=c.strike&&c.strike<=c.frames[1]&&c.frames[1]<n,`${kind}.${type} frames inside the clip`);
     for(const s of c.cues)assert.ok(cues.has(s.cue),`${kind}.${type} ${s.cue} is her own cue`);
     assert.ok(c.label&&c.ms>0);
+    if(type==='chain'){assert.equal(c.label,'TRUY KÍCH');assert.ok(c.dashMs>0&&c.returnMs>0&&c.dashFrames[1]<n,`${kind}.chain runs home then dashes`);}
   }
   assert.deepEqual(Object.keys(b.followUp).filter(k=>k!=='source').sort(),['chain','extra']);
   assert.deepEqual(Object.keys(u.followUp).filter(k=>k!=='source'),['chain'],'the ultimate only chains (the extra slash is the basic\'s)');
@@ -166,21 +168,27 @@ function stage(queue){
     addFloater:(u,t)=>floaters.push([u.id,t]),authoredScale:()=>1});
   vm.runInContext(runtime,context);
   context.authoredPushGhost=(u,g)=>ghosts.push(g);
+  const path=[];
+  context.tweenUnit=async(u,x,y)=>{u.x=x;u.y=y;path.push(['home',x,y]);return true;};
+  context.authoredDashTween=async(u,to)=>{u.x=to.x;u.y=to.y;path.push(['dash',to.x,to.y]);return true;};
   const e={nextAuthoredFollowUp:()=>queue[0]||null,resolveAuthoredFollowUp:()=>{const f=queue.shift();resolved.push(f);return {ok:true,type:f.type,targetId:f.targetId};}};
   const actor=units.get('1:nyx');
   context.authoredMotions.set(actor.id,{kind:'basic'});
-  return {context,e,actor,units,resolved,floaters,ghosts,clock:()=>clock};
+  return {context,e,actor,units,resolved,floaters,ghosts,path,clock:()=>clock};
 }
-test('runtime: an extra slash replays her frames on the spot; a chain blinks her beside the next foe',async()=>{
+test('runtime: an extra slash replays her frames on the spot; truy kích goes home first, then dashes onto the next foe',async()=>{
   const s=stage([{type:'extra',targetId:'2:a'},{type:'chain',targetId:'2:b'}]);
   s.actor.x=930;s.actor.y=500;
-  const info={actor:s.actor,def:{col:'#b44fd6',clips:{basic:{frames:18}}},spec:{clip:'basic',followUp:hero.battle.actions.basic.followUp},battleId:1,abort:{signal:null}};
+  const info={actor:s.actor,def:{col:'#b44fd6',clips:{basic:{frames:18}}},spec:{clip:'basic',followUp:hero.battle.actions.basic.followUp},battleId:1,abort:{signal:null},followHome:{x:300,y:500}};
   const r=await s.context.authoredRunFollowUps(info,{castId:'c'},s.e,()=>true);
   assert.equal(r.moved,true);
   assert.deepEqual(s.resolved.map(f=>f.type),['extra','chain'],'both strikes resolved in order');
-  const b=s.units.get('2:b');assert.ok(Math.abs(s.actor.x-(b.x-135*.45))<1&&s.actor.y===b.y,'she stands beside the chained foe');
-  assert.deepEqual(s.floaters.map(f=>f[1]),['ĐÁNH THÊM','LIÊN KÍCH']);
-  assert.ok(s.ghosts.length>=1,'an afterimage stays where she blinked from');
+  const b=s.units.get('2:b');
+  assert.deepEqual(s.path.map(p=>p[0]),['home','dash'],'back to her square, then the dash');
+  assert.deepEqual(s.path[0].slice(1),[300,500]);
+  assert.ok(Math.abs(s.actor.x-(b.x-135*.45))<1&&s.actor.y===b.y,'she lands beside the chased foe');
+  assert.deepEqual(s.floaters.map(f=>f[1]),['ĐÁNH THÊM','TRUY KÍCH']);
+  assert.equal(s.ghosts.length,0,'no blink: she runs, she does not teleport');
   const m=s.context.authoredMotions.get('1:nyx');assert.ok(m.follow,'the body is on the follow-up frames');
 });
 test('runtime: follow-up frames run a..b over ms, hold b, then hand back to the action clock',()=>{
@@ -196,11 +204,12 @@ test('runtime: follow-up frames run a..b over ms, hold b, then hand back to the 
   assert.equal(s.context.authoredMotionExpired({duration:10,kind:'basic'},20),true,'other motions expire as before');
 });
 test('runtime: skipping resolves every follow-up at once with no staging; heroes without followUp never reach it',async()=>{
+  // (truy kích also has no movement under skip)
   const s=stage([{type:'chain',targetId:'2:b'},{type:'chain',targetId:'2:a'}]);
   s.context.__hvIsSkipping=()=>true;
   const info={actor:s.actor,def:{col:'#b44fd6',clips:{}},spec:{clip:'basic',followUp:hero.battle.actions.basic.followUp},battleId:1,abort:{}};
   const r=await s.context.authoredRunFollowUps(info,{castId:'c'},s.e,()=>true);
-  assert.equal(s.resolved.length,2);assert.equal(r.moved,false);assert.equal(s.floaters.length,0);assert.equal(s.clock(),0);
+  assert.equal(s.resolved.length,2);assert.equal(r.moved,false);assert.equal(s.floaters.length,0);assert.equal(s.clock(),0);assert.equal(s.path.length,0);
   assert.equal((await s.context.authoredRunFollowUps({...info,spec:{}},{castId:'c'},s.e,()=>true)).moved,false);
-  assert.match(runtime,/if\(spec\.followUp\)\{\n\s+const fu=await authoredRunFollowUps\(info,cast,e,current\);if\(fu===false\)return;/);
+  assert.match(runtime,/if\(spec\.followUp\)\{\n\s+info\.followHome=homeSlot\|\|\(info\.blink&&info\.blink\.origin\)\|\|null;\n\s+const fu=await authoredRunFollowUps\(info,cast,e,current\);if\(fu===false\)return;/);
 });

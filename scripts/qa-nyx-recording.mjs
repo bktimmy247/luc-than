@@ -1,10 +1,10 @@
-// Screen recording for "NYX nâng cấp" (owner 19/12/2026): the real battle page (headless Chrome, production build; the
+// Screen recording for "NYX nâng cấp" (owner 19/12/2026, chain = truy kích): the real battle page (headless Chrome, production build; the
 // opt-in qaPhase01 hook only picks who acts). Run once on main (truoc) and once on the branch (sau) with this script.
 // Scenes, each a fresh battle:
 //  danh-thuong        healthy foes, four basics (each roll may add the extra slash)
 //  ulti               healthy foes, one ultimate (the three slashes)
-//  lien-kich-ulti     the ultimate's target dies on the burst, the next foe is low, the one after is healthy
-//  lien-kich-danh-thuong  the basic's target (back line) dies to the strike, the next back-line foe is healthy
+//  truy-kich-ulti     the ultimate's target dies on the burst, the next foe is low, the one after is healthy
+//  truy-kich-danh-thuong  the basic's target (back line) dies to the strike, the next back-line foe is healthy
 // The two kill scenes size the foes' HP from a probe of the same action on the same side (hp is all we set), so main
 // and the branch both show a kill. Sounds are not captured by a screencast: HonVietSfx.play is wrapped to log each cue
 // (no audio is played) so the cues can be mixed back onto the video offline.
@@ -104,12 +104,12 @@ try{
   // Target dies on the last painted slash (the first two land ~55% on the branch), the next foe dies to the chain
   // (200% ATK ~ a third of a 600% ultimate), the third stays healthy so the chain stops there.
   const k=1/(pu.scale||1),hp={};hp[pu.slot]=Math.max(50,Math.round(pu.lost*0.8*k));const order=[0,1,2,3,4,5].filter(i=>i!==pu.slot);hp[order[0]]=Math.max(30,Math.round(pu.lost*0.18*k));
-  await scene('lien-kich-ulti',hp,async page=>{await sleep(500);return steps(page,['ultimate']);});
+  await scene('truy-kich-ulti',hp,async page=>{await sleep(500);return steps(page,['ultimate']);});
 }catch(error){report.errors.push('probe ultimate: '+String(error.stack||error));}
 try{
   const pb=await probe('basic');report.probes.basic=pb;
   const hp={};hp[pb.slot]=Math.max(30,Math.round(pb.lost*0.8/(pb.scale||1)));
-  await scene('lien-kich-danh-thuong',hp,async page=>{await sleep(500);return steps(page,['basic']);});
+  await scene('truy-kich-danh-thuong',hp,async page=>{await sleep(500);return steps(page,['basic']);});
 }catch(error){report.errors.push('probe basic: '+String(error.stack||error));}
 
 writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));

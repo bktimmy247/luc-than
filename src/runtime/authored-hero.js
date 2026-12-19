@@ -3233,15 +3233,16 @@ async function authoredSkipTurn(actor){
  if(checkBattleEnd())return;if(await sleep(TIMING.turnRest,battleId))void advanceTurn();
 }
 function cancelAuthoredHeroes(){if(!authoredActions)return;for(const i of authoredActions)i.abort.abort();authoredActions.clear();authoredMotions.clear();authoredBursts.length=0;authoredGhosts.clear();authoredPounceDust.length=0;authoredPounceFx.length=0;}
-// ---- NYX đánh thêm + liên kích (owner 19/12/2026) -------------------------------------------------------------
+// ---- NYX đánh thêm + truy kích (owner 19/12/2026) --------------------------------------------------------------
 // "có 50% xác xuất đánh thêm lần nữa" (anh chọn: đánh thường) and "atk hay ulti kết liễu địch sẽ liên kích sang tướng
 // khác". The engine decides and resolves each follow-up strike (splus-mechanics nextAuthoredFollowUp /
 // resolveAuthoredFollowUp); this only stages it with her own painted frames, before the cast finishes:
 //  extra  the same foe again: her slash frames replay on the spot;
-//  chain  blink beside the next foe (the cú lướt blink-out ring, the slash streak to where she appears, the hard stop)
-//         and slash. A chain that kills chains again (engine queue, at most 8).
+//  chain  truy kích: back to her own square, then the cú lướt dash onto the next foe, and slash. A chained kill
+//         chains again (engine queue, at most 8).
 // Opt-in: hero.json battle.actions.<kind>.followUp {extra?, chain?}: {frames:[a,b], strike, ms, hold, gap,
-// shake, flash, knock, lift, label, cues:[{cue, at:'strike'|'blink', gain, accent}]}. Colours: host.col, never white.
+// shake, flash, knock, lift, label, chain: returnMs, homeMs, dashMs, dashFrames, cues:[{cue, at:'strike'|'dash', gain, accent}]}.
+// Colours: host.col, never white.
 // Skip (and reduced motion for the camera jolt) resolves the strikes with no drawing.
 function authoredFollowFrame(m,now){
  const f=m&&m.follow;if(!f)return -1;
@@ -3270,21 +3271,27 @@ async function authoredRunFollowUps(info,cast,e,current){
   if(!await sleepVisualMilliseconds(ms(c.gap),battleId)||!current())return false;
   const col=authoredDashTint(def,0),mo=authoredMotions.get(actor.id);
   if(f.type==='chain'){
-   const from={x:actor.x,y:actor.y},anchor=authoredMeleeAnchor(actor,target,{distanceBodies:Number(c.distanceBodies)||0.45});
+   // Truy kích (owner 19/12/2026 "nhân vật trở lại vị trí rồi mới lại lao lên địch đánh tiếp"): she steps back to her
+   // own square first, then the cú lướt dash carries her onto the next foe.
+   const home=info.followHome||actor.homeAnchor;
+   if(home&&Number.isFinite(home.x)&&(Math.abs(actor.x-home.x)>3||Math.abs(actor.y-home.y)>3)){
+    if(!await tweenUnit(actor,home.x,home.y,Math.max(90,Number(c.returnMs)||200),battleId)||!current())return false;
+    if(info.blink)info.blink.anchor={x:home.x,y:home.y};
+    if(!await sleepVisualMilliseconds(ms(c.homeMs),battleId)||!current())return false;
+   }
+   const anchor=authoredMeleeAnchor(actor,target,{distanceBodies:Number(c.distanceBodies)||0.45}),dashMs=Math.max(120,Number(c.dashMs)||240);
    const now=performance.now();
-   authoredPushGhost(actor,{x:from.x,y:from.y,at:now,ms:520,holdMs:140,kind:mo?.lastKind||info.spec.clip,frame:mo?.lastFrame||0,dirX:actor.team===TEAM_ENEMY?-1:1,scale:authoredScale(actor),tint:col.hex,alpha:0.5});
-   authoredDashBlinkOut(actor,def,from,anchor);
-   for(const s of (c.cues||[]))if(s.at==='blink')authoredFollowCue(info,s,now);
-   actor.x=anchor.x;actor.y=anchor.y;moved=true;
-   if(info.blink)info.blink.anchor={x:anchor.x,y:anchor.y};
-   authoredDashBlinkIn(actor,def,from,anchor);
+   for(const s of (c.cues||[]))if(s.at==='dash')authoredFollowCue(info,s,now);
+   if(mo&&Array.isArray(c.dashFrames))mo.follow={at:now,from:Number(c.dashFrames[0])||0,to:Number(c.dashFrames[1])||0,ms:dashMs/sp,hold:dashMs/sp};
+   if(!await authoredDashTween(actor,anchor,dashMs,battleId,def)||!current())return false;
+   moved=true;if(info.blink)info.blink.anchor={x:anchor.x,y:anchor.y};
   }
   if(c.label&&typeof addFloater==='function')addFloater(actor,String(c.label),authoredDashTint(def,.3).hex,true);
   const a=Number(c.frames[0])||0,b=Math.max(a,Number(c.frames[1])||a),strike=Math.max(a,Math.min(b,Number(c.strike)||a));
   const playMs=Math.max(1,ms(c.ms)),holdMs=ms(c.hold),strikeIn=playMs*(strike-a)/(b-a+1);
   const at=performance.now();
   if(mo)mo.follow={at,from:a,to:b,ms:playMs,hold:holdMs};
-  for(const s of (c.cues||[]))if(s.at!=='blink')authoredFollowCue(info,s,at+strikeIn);
+  for(const s of (c.cues||[]))if(s.at!=='dash')authoredFollowCue(info,s,at+strikeIn);
   if(!await sleepVisualMilliseconds(strikeIn,battleId)||!current())return false;
   const res=e.resolveAuthoredFollowUp(actor.id,cast.castId);
   if(res&&res.ok){
@@ -3533,14 +3540,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    const step=info.plan[hit];for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
    updateTeamCounters();splusStateView();
   }
-  // NYX đánh thêm / liên kích (opt-in spec.followUp): staged before the cast closes; a chain away from her strike
-  // spot blinks her home instead of the step-back tween across the field.
+  // NYX đánh thêm / truy kích (opt-in spec.followUp): staged before the cast closes; a basic that chased a foe still
+  // steps back home with the returnEarly tween below, an ultimate blinks back home at the end as before.
   if(spec.followUp){
+   info.followHome=homeSlot||(info.blink&&info.blink.origin)||null;
    const fu=await authoredRunFollowUps(info,cast,e,current);if(fu===false)return;
-   if(fu.moved&&!info.blink&&homeSlot&&state.battleId===battleId){
-    const here={x:actor.x,y:actor.y};authoredDashBlinkOut(actor,def,here,homeSlot);actor.x=homeSlot.x;actor.y=homeSlot.y;authoredDashBlinkIn(actor,def,here,homeSlot);
-    homeSlot=null;lungeOrigin=null;
-   }
   }
   e.finishAuthoredCast(actor.id,cast.castId);state.actionCount++;state.actionBreakdown[kind]=(state.actionBreakdown[kind]||0)+1;
   const record=intelUnit(actor);if(record){record.actions++;if(kind==='ultimate')record.ultimates++;}

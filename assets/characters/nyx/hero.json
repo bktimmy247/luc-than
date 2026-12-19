@@ -28,7 +28,7 @@
     "basic": {
       "name": "Ma Trảo Xé Gió",
       "cost": 0,
-      "desc": "Gây 100% Công lên 1 mục tiêu, luôn chí mạng, và nhận 1 tầng Áp Suất. 50% tỉ lệ chém thêm 1 nhát 100% Công chí mạng. Hạ gục mục tiêu: liên kích sang địch kế tiếp, gây 200% Công chí mạng, và liên kích tiếp nếu lại hạ gục.",
+      "desc": "Gây 100% Công lên 1 mục tiêu, luôn chí mạng, và nhận 1 tầng Áp Suất. 50% tỉ lệ chém thêm 1 nhát 100% Công chí mạng. Hạ gục mục tiêu: truy kích, về vị trí rồi lao lên địch kế tiếp gây 200% Công chí mạng, và truy kích tiếp nếu lại hạ gục.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Tử Ảnh Xuyên Tâm",
       "cost": 60,
-      "desc": "Dịch chuyển tới sát kẻ địch có % HP thấp nhất và chém 3 nhát: chém X, chém ngang, đâm xuyên kích nổ. Mọi nhát đều chí mạng, tổng 200% Công nhân số địch còn sống (thấp nhất 310%, tối đa 600%). Hạ gục: liên kích sang địch kế tiếp, gây 200% Công chí mạng, và liên kích tiếp nếu lại hạ gục.",
+      "desc": "Dịch chuyển tới sát kẻ địch có % HP thấp nhất và chém 3 nhát: chém X, chém ngang, đâm xuyên kích nổ. Mọi nhát đều chí mạng, tổng 200% Công nhân số địch còn sống (thấp nhất 310%, tối đa 600%). Hạ gục: truy kích, về vị trí rồi lao lên địch kế tiếp gây 200% Công chí mạng, và truy kích tiếp nếu lại hạ gục.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -113,7 +113,7 @@
           }
         },
         "followUp": {
-          "source": "owner 19/12/2026 (\"nâng cấp NYX lên 1 tầm cao mới\", \"giữ 3 nhát chém đó\", \"đánh đơn cũng 100% chí mạng\", \"Đánh thường\", \"atk hay ulti kết liễu địch sẽ liên kích sang tướng khác\"): her own painted frames and her own recorded cues only, no white; 50% extra slash on the same foe, a kill chains to her next target (engine queue)",
+          "source": "owner 19/12/2026 (\"nâng cấp NYX lên 1 tầm cao mới\", \"giữ 3 nhát chém đó\", \"đánh đơn cũng 100% chí mạng\", \"Đánh thường\", \"atk hay ulti kết liễu địch sẽ liên kích sang tướng khác\"): her own painted frames and her own recorded cues only, no white; 50% extra slash on the same foe, a kill chains (truy kích) to her next target (engine queue)",
           "extra": {
             "frames": [
               6,
@@ -155,11 +155,11 @@
             "knock": 0.1,
             "lift": 0.02,
             "stop": 60,
-            "label": "LIÊN KÍCH",
+            "label": "TRUY KÍCH",
             "cues": [
               {
                 "cue": "nyx-ultimate-vfx",
-                "at": "blink",
+                "at": "dash",
                 "accent": true,
                 "gain": 0.75
               },
@@ -171,7 +171,15 @@
                 "accent": true,
                 "gain": 0.95
               }
-            ]
+            ],
+            "returnMs": 200,
+            "homeMs": 120,
+            "dashMs": 240,
+            "dashFrames": [
+              4,
+              5
+            ],
+            "source": "owner 19/12/2026 (\"sửa lại truy kích ko phải liên kích tức là nhân vật trở lại vị trí rồi mới lại lao lên địch đánh tiếp\"): back to her own square, then the cú lướt dash onto the next foe"
           }
         }
       },
@@ -322,7 +330,7 @@
           }
         },
         "followUp": {
-          "source": "owner 19/12/2026 (\"nâng cấp NYX lên 1 tầm cao mới\", \"giữ 3 nhát chém đó\", \"đánh đơn cũng 100% chí mạng\", \"Đánh thường\", \"atk hay ulti kết liễu địch sẽ liên kích sang tướng khác\"): her own painted frames and her own recorded cues only, no white; a kill chains to her next target: blink beside it and slash (f10-12)",
+          "source": "owner 19/12/2026 (\"nâng cấp NYX lên 1 tầm cao mới\", \"giữ 3 nhát chém đó\", \"đánh đơn cũng 100% chí mạng\", \"Đánh thường\", \"atk hay ulti kết liễu địch sẽ liên kích sang tướng khác\"): her own painted frames and her own recorded cues only, no white; a kill chains (truy kích) to her next target: blink beside it and slash (f10-12)",
           "chain": {
             "frames": [
               10,
@@ -338,11 +346,11 @@
             "knock": 0.12,
             "lift": 0.02,
             "stop": 70,
-            "label": "LIÊN KÍCH",
+            "label": "TRUY KÍCH",
             "cues": [
               {
                 "cue": "nyx-ultimate-vfx",
-                "at": "blink",
+                "at": "dash",
                 "accent": true,
                 "gain": 0.8
               },
@@ -354,7 +362,15 @@
                 "accent": true,
                 "gain": 1
               }
-            ]
+            ],
+            "returnMs": 200,
+            "homeMs": 120,
+            "dashMs": 240,
+            "dashFrames": [
+              5,
+              6
+            ],
+            "source": "owner 19/12/2026 (\"sửa lại truy kích ko phải liên kích tức là nhân vật trở lại vị trí rồi mới lại lao lên địch đánh tiếp\"): back to her own square, then the cú lướt dash onto the next foe"
           }
         }
       }
