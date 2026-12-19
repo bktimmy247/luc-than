@@ -41,7 +41,11 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
     if(parts.length>1){for(const n of parts)addBattleHitFloater(unit,'BẠO KÍCH −'+n,color,large,true);return;}
   }
   const damage=critical||raw.match(/^(?:[−-]\s*\d[\d.,]*|(?:PHẢN|VIỆN KÍCH|BIẾN CỐ|⚗)\s*[−-]?\s*\d[\d.,]*)$/i);
-  const isDamage=Boolean(damage),isCrit=Boolean(critical),now=performance.now();
+  // What a shield ate (⛊ / 🛡 + amount) is drawn like a damage number (owner 19/12/2026: "damage nảy ra từ khiên cũng
+  // phải design giống damage bình thường", the shield lines used to stack upward with no cap): it joins the same
+  // compact staircase and the same 3-line cap, in its own teal with a shield mark, and is never counted as HP lost.
+  const shieldHit=!critical&&raw.match(/^(?:⛊|\u{1F6E1})\s*[−-]?\s*\d[\d.,]*$/u);
+  const isDamage=Boolean(damage||shieldHit),isCrit=Boolean(critical),now=performance.now();
   const inward=typeof TEAM_ENEMY!=='undefined'&&unit.team===TEAM_ENEMY?-1:1;
   // On a portrait phone the front and back columns stand only ~90px apart, so a front-row
   // number slides toward the middle of the field and its stack keeps off the one behind it.
@@ -73,7 +77,7 @@ function addBattleHitFloater(unit,text,color,large=false,part=false){
   }
   const normalized=critical?'BẠO KÍCH '+critical[1]:isDamage?'−'+raw.match(/\d[\d.,]*$/)[0]:raw;
   const floater={unitId:unit.id,createdAt:isDamage?showAt:now,x,y,text:normalized,color,large,isDamage,isCrit,chain,
-    life:isDamage?1.05:1,drift:0,anchorX:body.centerX,anchorY:body.topY,followVictim:true,inward};
+    life:isDamage?1.05:1,drift:0,anchorX:body.centerX,anchorY:body.topY,followVictim:true,inward,isShield:Boolean(shieldHit)};
   if(!isDamage){
     let ceiling=y-22;
     for(let i=rows.length-1;i>=0;i--){rows[i].y=Math.min(rows[i].y,ceiling);ceiling=rows[i].y-22;}

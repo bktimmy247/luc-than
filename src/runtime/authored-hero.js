@@ -812,7 +812,10 @@ function authoredHeroEvent(event){
  if(!isAuthoredHero(target))return;
  const def=authoredDef(target),tempo=Math.max(1,Number(def.battle.reactions?.tempo)||2),speed=authoredSpeed()*tempo;
  if(event.type==='death')authoredMotions.set(target.id,{kind:'fall-die',start:performance.now(),speed,duration:def.clips['fall-die']?.durationMs||1});
- else if(event.type==='damage'&&target.hp>0){
+ else if(event.type==='miss'&&target.hp>0&&source&&source.id!==target.id)authoredDodge(target,source);
+ // a hit fully eaten by a shield is still a hit: the body reacts the same (only the number differs)
+ else if((event.type==='damage'||event.type==='shieldAbsorb')&&target.hp>0&&authoredAoeReaction(target,source,def))return;
+ else if((event.type==='damage'||event.type==='shieldAbsorb')&&target.hp>0){
   const prev=authoredMotions.get(target.id);
   // Opt-in fall (owner 03/12/2026): every slash while the target is still going down adds a jerk (progress pulls
   // back a little, then continues — never swallowed, never restarted mid-fall); a slash that lands when the body
@@ -836,6 +839,52 @@ function authoredHeroEvent(event){
   // The reaction clip is a motion, not a cue: play the hero's own hit sound once per reaction.
   if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,speed,0);
  }
+}
+// ---- AOE reactions in sync (owner 19/12/2026: "đồng bộ animation hit và fall nếu 1 tướng có skill AOE thì toàn bộ hoặc
+// 1 phần team địch chịu ảnh hưởng bởi skill đó sẽ cùng đồng bộ animation hit hoặc là fall trừ khi nhân vật né được thì
+// sẽ chỉ lùi và trở lại vị trí đầu") ------------------------------------------------------------------------------------
+// Before: in one AOE each victim reacted on its own terms: a hero with its own fallOnHit toppled while the rest played
+// a hit clip at their own tempo (2x of clips of different lengths), a victim still inside the hit clip of the previous
+// pass did not react to the next one, and a dodge showed nothing. Now, when an authored action has two or more victims:
+//  - the ATTACKER decides the reaction for all of them: its reactions.fallOnHit makes every victim fall (the fall path
+//    and its jerk/restart rules), otherwise every victim plays its hit clip (a victim's own fallOnHit waits for a
+//    single-target hit);
+//  - every hit clip lasts the same AUTHORED_AOE_HIT_MS and restarts on every pass, so the line moves as one;
+//  - a victim that dodges (engine 'miss') does not take the hit: it steps back from the attacker and slides home, with
+//    no flash and no hit pose (authoredDodge), and shows NÉ like the legacy path.
+// Victims of an area.stage / sweep wave still react when the wave reaches them (the hit itself travels).
+var AUTHORED_AOE_HIT_MS=520;
+function authoredActionOf(source){
+ if(!source||!authoredActions)return null;
+ for(const i of authoredActions)if(i.actor===source&&i.battleId===state.battleId)return i;
+ return null;
+}
+function authoredAoeReaction(target,source,def){
+ const info=authoredActionOf(source);
+ if(!info||!Array.isArray(info.targets)||info.targets.length<2||!info.targets.includes(target.id))return false;
+ const now=performance.now(),prev=authoredMotions.get(target.id),atk=authoredDef(source);
+ const r=atk&&atk.battle&&atk.battle.reactions&&atk.battle.reactions.fallOnHit?atk.battle.reactions:null;
+ if(r){
+  const fall=authoredReactionMotion(def,prev||null,now,r);
+  if(fall){fall.by=source.id;authoredMotions.set(target.id,fall);if(def.battle.reactions?.hitCue)authoredPlay(def.battle.reactions.hitCue,null,authoredSpeed(),0);}
+  return true;
+ }
+ if(prev&&(prev.fall||(prev.kind!=='hit'&&prev.kind!=='idle')))return true; // already down, or busy with its own action
+ const clip=def.clips.hit;if(!clip)return true;
+ const wall=AUTHORED_AOE_HIT_MS/authoredSpeed();
+ authoredMotions.set(target.id,{kind:'hit',start:now,speed:clip.durationMs/wall,duration:clip.durationMs,aoe:info});
+ if(def.battle.reactions?.hitCue&&!(prev&&prev.aoe===info))authoredPlay(def.battle.reactions.hitCue,null,authoredSpeed(),0);
+ return true;
+}
+// A dodge: step back away from the attacker and slide home, nothing that reads as a hit.
+var AUTHORED_DODGE={step:.16,outMs:150,backMs:360};
+function authoredDodge(target,source){
+ if(typeof authoredFeel==='undefined')return;
+ const h=authoredBodyHeight(target),dir=target.x>=source.x?1:-1,D=AUTHORED_DODGE;
+ const prev=authoredFeel.knocks.get(target.id),now=performance.now();
+ if(prev&&prev.battleId===state.battleId&&!prev.dodge&&now-prev.at<prev.delay+prev.knockMs+prev.recoverMs)return;
+ authoredFeel.knocks.set(target.id,{at:now,dir,h,flash:0,flashMs:1,knock:D.step*h,lift:0,delay:0,knockMs:D.outMs,recoverMs:D.backMs,battleId:state.battleId,dodge:true});
+ if(typeof addFloater==='function')addFloater(target,'NÉ','#9fe8ff',true);
 }
 // ---- hero.json area.stage (owner 14/12/2026: "thiên biến vạn hoá các ulti ... rất nhiều tướng có ulti kiểu nhân ra
 // nhiều vfx ở mỗi tướng địch ... nhìn rất đơn điệu") ------------------------------------------------------------------
@@ -2813,7 +2862,7 @@ function authoredBasicImpact(info,b){
   if(!reduced&&b.dust>0)authoredDashKick(t.x-d*h*.06,t.y,-d,h,dust,b.dust);
   if(!isAuthoredHero(t))continue; // legacy-runtime bodies keep their own hurt jitter
   const prev=authoredFeel.knocks.get(t.id);
-  if(prev&&prev.battleId===state.battleId&&!prev.basic&&now-prev.at<prev.delay+prev.knockMs+prev.recoverMs)continue;
+  if(prev&&prev.battleId===state.battleId&&!prev.basic&&!prev.dodge&&now-prev.at<prev.delay+prev.knockMs+prev.recoverMs)continue;
   authoredFeel.knocks.set(t.id,{at:now,dir:d,h,flash:b.flash,flashMs:b.flashMs,knock:b.knock*h,lift:b.lift*h,
    delay:hold,knockMs:b.knockMs,recoverMs:b.recoverMs,battleId:state.battleId,color:col.hex,basic:true});
  }

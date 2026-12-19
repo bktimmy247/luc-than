@@ -16,12 +16,16 @@ rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
 const report={label,revision:(()=>{try{return execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();}catch{return 'unknown';}})(),
   scope:'Headless Chrome on the production build; battle page driven by its qaPhase01 hook; not a phone',clips:{},errors:[]};
 const unit=(id,sourceId,team,slot,extra={})=>({id,sourceId,name:sourceId,team,slot,hp:extra.hp||900000,atk:220,def:80,speed:extra.speed||120,
-  accuracy:10000,evasion:0,crit:0,energy:100,level:30,stars:6,rarity:5});
+  accuracy:extra.accuracy??10000,evasion:extra.evasion??0,crit:0,energy:100,level:30,stars:6,rarity:5});
 const FOES=['lang_van','khiet_dan','hoa_tinh_lan','tieu_linh','khaos','thach_thai_mau'];
 // hero id -> actions to force, in order
-const PLAN=(process.env.HV_ATK_PLAN||'mo_bia_kiem_khach:basic+basic,bach_ho_sat_than:basic+basic,thiet_thi_ma_quan:basic+basic,lang_van:basic+basic,kinh_ho_yeu:basic+basic,khaos:basic+basic,chu_tuoc_hoa_than:basic+basic')
-  .split(',').filter(Boolean).map(s=>{const [h,a]=s.split(':');return {hero:h,actions:(a||'basic').split('+')};});
+// hero:actions[:flags]  flags: shield (every foe starts with a big shield), dodge (the actor's accuracy is low, foes evade)
+const PLAN=(process.env.HV_ATK_PLAN||'mo_bia_kiem_khach:basic+basic,bach_ho_sat_than:basic+basic,kinh_ho_yeu:basic+basic,khaos:basic+basic,thiet_thi_ma_quan:basic+basic+basic:shield,xich_nhat_dao_dong:ultimate,chu_tuoc_hoa_than:ultimate,lang_van:ultimate,hoa_tinh_lan:basic+basic+basic:dodge')
+  .split(',').filter(Boolean).map(s=>{const [h,a,f]=s.split(':');return {hero:h,actions:(a||'basic').split('+'),flags:(f||'').split('+').filter(Boolean)};});
 
+// main has no qaSetShield yet: add the same QA-only hook to the build under test so both sides can show shielded hits.
+{const f=resolve('dist/battle.html');try{let h=readFileSync(f,'utf8');if(!h.includes('qaSetShield')){h=h.replace('qaForceAuthoredAction: async(id,action=',
+ "qaSetShield:(ids,amount)=>{if(!new URLSearchParams(location.search).has('qaPhase01'))return false;for(const id of [].concat(ids)){const u=getUnit(id);if(u&&u.hp>0)u.shield=Math.max(0,Number(amount)||0);}return true;},\n    qaForceAuthoredAction: async(id,action=");writeFileSync(f,h);report.qaShieldHookInjected=true;}}catch(e){report.errors.push('shield hook: '+e.message);}}
 const browser=await startBrowser();
 async function record(page,clip,run,{maxWidth,maxHeight}){
   const dir=join(out,clip,'frames');mkdirSync(dir,{recursive:true});
@@ -35,7 +39,7 @@ async function record(page,clip,run,{maxWidth,maxHeight}){
   await page.send('Page.startScreencast',{format:'jpeg',quality:72,maxWidth,maxHeight,everyNthFrame:1});
   let info={};
   try{info=await run()||{};}finally{on=false;await page.send('Page.stopScreencast').catch(()=>{});await sleep(200);clearInterval(pump);}
-  const row={...info,frames:frames.length,seconds:frames.length?+(frames.at(-1).t-frames[0].t).toFixed(2):0};
+  const row={...(report.clips[clip]||{}),...info,frames:frames.length,seconds:frames.length?+(frames.at(-1).t-frames[0].t).toFixed(2):0};
   if(frames.length>1){
     const lines=[];for(let i=0;i<frames.length;i++){lines.push(`file '${frames[i].file}'`);lines.push('duration '+Math.max(.001,(frames[i+1]?.t??frames[i].t+1/30)-frames[i].t).toFixed(4));}
     lines.push(`file '${frames.at(-1).file}'`);writeFileSync(join(out,clip,'frames.txt'),lines.join('\n'));
@@ -48,15 +52,15 @@ async function record(page,clip,run,{maxWidth,maxHeight}){
   console.log('CLIP',clip,JSON.stringify(row));
 }
 
-for(const {hero,actions} of PLAN){
-  const clip='atk-'+hero;
+for(const {hero,actions,flags} of PLAN){
+  const clip='atk-'+hero+(flags.length?'-'+flags.join('-'):'');
   const page=await browser.page(960,540,1); // dpr 1: dpr 2 gave only ~14 fps on the runner, too few for a 240 ms dash
   try{
     const session='atk-'+hero+'-'+label;
     const cfg={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,
       objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
-      heroes:[unit('qa-actor',hero,'player',1,{speed:400}),unit('qa-ally-0','luc_anh','player',0),unit('qa-ally-2','dinh_loi','player',2),
-        ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10}))]};
+      heroes:[unit('qa-actor',hero,'player',1,{speed:400,...(flags.includes('dodge')?{accuracy:55}:{})}),unit('qa-ally-0','luc_anh','player',0),unit('qa-ally-2','dinh_loi','player',2),
+        ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,...(flags.includes('dodge')?{evasion:45}:{})}))]};
     await page.send('Page.navigate',{url:browser.origin+'/__atk_blank'});await sleep(400);
     await page.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(cfg))})`);
     await page.send('Page.navigate',{url:browser.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session});
@@ -68,6 +72,7 @@ for(const {hero,actions} of PLAN){
     await sleep(3500);
     // warm the action pages once off camera, so the recorded dash never waits on a decode
     for(const a of new Set(actions.filter(x=>x==="basic"))){await page.evaluate(`__HON_VIET__.qaForceAuthoredAction('qa-actor',${JSON.stringify(a)}).then(()=>true,e=>String(e))`,true).catch(()=>{});await sleep(900);}
+    if(flags.includes('shield'))report.clips[clip]={shieldSet:await page.evaluate(`__HON_VIET__.qaSetShield?.(${JSON.stringify(FOES.map((_,i)=>'qa-foe-'+i))},400000)??'no hook'`).catch(e=>String(e))};
     await record(page,clip,async()=>{
       await sleep(500);
       const steps=[];
