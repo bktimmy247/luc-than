@@ -96,7 +96,7 @@ test('directional spotlight uses the clean cutout and idle-safe lighting, never 
   assert.match(src,/gac-den-lotus-open-[a-f0-9]+\.webp/);
   assert.doesNotMatch(src,/supreme-0120\.png|hv-gd-glow/);
   assert.match(css,/-webkit-mask:var\(--hv-gd-cutout\)/);
-  assert.match(css,/prefers-reduced-motion:reduce\)\{\.hv-gd-light\{animation:none\}\}/);
+  assert.match(css,/prefers-reduced-motion:reduce\)\{\.hv-gd-light,[^}]*animation:none\}/);
 });
 
 test('concept keeps the title live and frames the whole item at portrait stage scale', () => {
@@ -106,5 +106,69 @@ test('concept keeps the title live and frames the whole item at portrait stage s
   assert.match(css,/height:min\(100dvh,820px\)/);
   assert.match(css,/\.hv-gd-object\{[^}]*width:82%;[^}]*height:63%/);
   assert.match(css,/\.hv-gd-prize\{[^}]*drop-shadow\(0 0 1px #ffe9a8\)/);
-  assert.match(css,/\.hv-gd-art\.is-revealed \.hv-gd-open-prop\{[^}]*inset:auto 0 9%/);
+  assert.match(css,/\.hv-gd-prop\{[^}]*bottom:9%/);
+});
+
+test('Gác Đèn commits once before shake and hinge, only then exposes the prize', async () => {
+  const queue = [];
+  const prev = [];
+  let calls = 0;
+  let reduce = false;
+  class El {
+    constructor(tag) { this.tag = tag; this.children = []; this.style = { setProperty() {} }; this.dataset = {}; this.listeners = {}; }
+    append(...children) { this.children.push(...children); }
+    prepend(...children) { this.children.unshift(...children); }
+    replaceChildren(...children) { this.children = children; }
+    addEventListener(type, fn) { this.listeners[type] = fn; }
+    setAttribute() {}
+    focus() {}
+    decode() { return Promise.resolve(); }
+    showModal() { this.open = true; }
+    close() { this.open = false; this.listeners.close(); }
+    get isConnected() { return body.contains(this); }
+    contains(el) { return this === el || this.children.some(child => child.contains(el)); }
+  }
+  const body = new El('body');
+  const window = {
+    matchMedia: () => ({ matches:reduce }),
+    setTimeout: (fn, ms) => queue.push({fn,ms}),
+    HonVietSfx: { play: () => prev.push('reward-sound') }
+  };
+  const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
+  runInNewContext(readFileSync(new URL('../src/ui/supreme-chest-runtime.js', import.meta.url), 'utf8'),
+    { document:{body, createElement: tag => new El(tag)}, window });
+  const openResult = () => { calls++; return {ok:true, prize:{type:'gear',src:'gear.webp',title:'Đồ thật'}}; };
+  window.HonVietSupremeChest.show(openResult, 2);
+  const dlg = body.children[0];
+  const panel = dlg.children[0];
+  const [, , close, art, copy] = panel.children;
+  const open = copy.children[1];
+  const animation = open.listeners.click();
+  await open.listeners.click();
+  assert.equal(calls,1);
+  assert.equal(panel.dataset.motion,'shake');
+  assert.equal(panel.dataset.phase,'ready');
+  assert.equal(art.children.length,1);
+  assert.equal(close.disabled,true);
+  dlg.listeners.cancel({preventDefault:() => prev.push('cancelled')});
+  assert.deepEqual(prev,['cancelled']);
+  queue.shift().fn();
+  await flush();
+  assert.equal(panel.dataset.motion,'hinge');
+  assert.equal(art.children.length,1);
+  const hinge = queue.find(entry => entry.ms === 320);
+  hinge.fn();
+  await animation;
+  assert.equal(panel.dataset.phase,'gear');
+  assert.equal(panel.dataset.motion,'open');
+  assert.equal(art.children.length,3);
+  assert.equal(close.disabled,false);
+  assert.deepEqual(prev,['cancelled','reward-sound']);
+  dlg.close();
+  reduce = true;
+  window.HonVietSupremeChest.show(openResult, 1);
+  const still = dlg.children[0];
+  await still.children[4].children[1].listeners.click();
+  assert.equal(still.dataset.motion,'open');
+  assert.equal(calls,2);
 });

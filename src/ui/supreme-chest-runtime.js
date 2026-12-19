@@ -3,7 +3,11 @@
   const stage = 'assets/ui/festival/bbr/gac-den-66477eff.webp';
   const chest = 'assets/ui/festival/bbr/gac-den-lotus-closed-e5cdb858.webp';
   const openedChest = 'assets/ui/festival/bbr/gac-den-lotus-open-1923b60a.webp';
-  let dialog, openChest;
+  const shakeMs = 390;
+  const hingeMs = 320;
+  let dialog, openChest, opening = false;
+
+  const wait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
 
   function node(tag, className, value) {
     const el = document.createElement(tag);
@@ -31,9 +35,13 @@
     if (dialog) return;
     dialog = node('dialog', 'hv-gd');
     dialog.setAttribute('aria-labelledby', 'hvGdTitle');
+    dialog.addEventListener('cancel', event => {
+      if (opening) event.preventDefault();
+    });
     dialog.addEventListener('close', () => {
       if (dialog.open) return;
       openChest = null;
+      opening = false;
       dialog.replaceChildren();
     });
     document.body.append(dialog);
@@ -45,24 +53,34 @@
     const scene = image('hv-gd-scene', stage);
     const title = node('h2', 'hv-gd-title', 'Rương Chí Bảo');
     title.id = 'hvGdTitle';
-    const close = action('×', () => dialog.close(), 'hv-gd-close');
+    const close = action('×', () => { if (!opening) dialog.close(); }, 'hv-gd-close');
     close.setAttribute('aria-label', 'Đóng Rương Chí Bảo');
     const art = node('div', 'hv-gd-art');
     const copy = node('div', 'hv-gd-copy');
     panel.append(scene, title, close, art, copy);
     dialog.replaceChildren(panel);
-    return { art, copy };
+    return { panel, art, copy, close };
   }
 
-  function reveal(prize) {
-    const { art, copy } = base(prize.type);
-    art.classList.add('is-revealed');
+  function chestProp() {
+    const prop = node('span', 'hv-gd-prop');
+    prop.setAttribute('aria-hidden', 'true');
+    const frames = [
+      image('hv-gd-frame hv-gd-closed', chest),
+      image('hv-gd-frame hv-gd-closed-lid', chest),
+      image('hv-gd-frame hv-gd-open', openedChest),
+      image('hv-gd-frame hv-gd-open-lid', openedChest)
+    ];
+    prop.append(...frames);
+    const decoded = Promise.all(frames.map(frame => frame.decode?.())).catch(() => {});
+    return { prop, decoded };
+  }
+
+  function reveal({ art, copy }, prize) {
     const light = node('i', 'hv-gd-light');
     light.setAttribute('aria-hidden', 'true');
-    const openProp = node('span', 'hv-gd-open-prop');
-    openProp.append(image('hv-gd-chest', openedChest));
-    openProp.style.setProperty('--hv-gd-lid-cutout', 'url(' + JSON.stringify(openedChest) + ')');
-    art.append(light, openProp);
+    art.prepend(light);
+    copy.replaceChildren();
     if (prize.src) {
       const item = node('span', 'hv-gd-object');
       item.append(image('hv-gd-prize', prize.src, prize.artLabel || prize.title));
@@ -102,18 +120,41 @@
     shell();
     if (dialog.open) return true;
     openChest = triggerOpen;
-    const { art, copy } = base('ready');
-    art.append(image('hv-gd-chest', chest));
+    const view = base('ready');
+    const { panel, art, copy, close } = view;
+    const { prop, decoded } = chestProp();
+    art.append(prop);
     const label = node('p', 'hv-gd-detail', 'Đang có ' + count + ' rương');
     label.setAttribute('aria-live', 'polite');
-    const open = action('Mở rương', () => {
+    const open = action('Mở rương', async () => {
       if (open.disabled || !openChest) return;
       open.disabled = true;
       let result;
       try { result = openChest(); } catch (_) { result = null; }
       if (result?.ok && result.prize) {
         openChest = null;
-        reveal(result.prize);
+        opening = true;
+        close.disabled = true;
+        const still = () => panel.isConnected && dialog.open && dialog.contains(panel);
+        const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (!motion.matches) {
+          label.textContent = 'Đang mở rương…';
+          panel.style.setProperty('--hv-gd-shake', shakeMs + 'ms');
+          panel.style.setProperty('--hv-gd-hinge', hingeMs + 'ms');
+          panel.dataset.motion = 'shake';
+          await Promise.all([wait(shakeMs), Promise.race([decoded, wait(shakeMs + 180)])]);
+          if (!still()) return;
+          if (!motion.matches) {
+            panel.dataset.motion = 'hinge';
+            await wait(hingeMs);
+            if (!still()) return;
+          }
+        }
+        panel.dataset.phase = result.prize.type;
+        panel.dataset.motion = 'open';
+        opening = false;
+        close.disabled = false;
+        reveal(view, result.prize);
       } else {
         label.textContent = result?.message || 'Chưa thể mở rương. Vui lòng thử lại.';
         open.disabled = false;
