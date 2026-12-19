@@ -71,7 +71,7 @@
     const hero = root.querySelector('.hv-fest-hero');
     if (!hero || hero.querySelector('.hv-lamp-heading')) return;
     const title = document.createElement('h1');
-    title.className = 'hv-lamp-heading hv-concept-sr';
+    title.className = 'hv-lamp-heading hv-fest-plate-title';
     title.textContent = 'Hoa Đăng';
     hero.append(title);
   }
@@ -214,9 +214,8 @@
     const n = bb.chests || 0;
     const s = bb.supreme || 0;
     if (!vault.firstElementChild) vault.innerHTML = `
-      <h1 class="hv-concept-sr">Rương Báu</h1>
       <section class="hv-vault-card" aria-labelledby="hv-vault-normal-label">
-        <div class="hv-vault-art hv-vault-art--normal" aria-hidden="true"></div>
+        <div class="hv-vault-art hv-vault-art--normal"><h1 class="hv-fest-plate-title">Rương Báu</h1></div>
         <div class="hv-vault-plaque">
           <b id="hv-vault-normal-label">Rương Báu <span data-vault-count="normal"></span></b>
           <p>Mảnh SR · Mảnh SSR · Ngọc</p>

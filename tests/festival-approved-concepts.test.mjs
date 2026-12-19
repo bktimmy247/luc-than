@@ -38,3 +38,12 @@ test('treasury buttons retain actual limits, grants, and spelling', () => {
   assert.match(ui,/Rương Chí Bảo [\s\S]*Mảnh SSR · Đồ cực phẩm/);
   assert.doesNotMatch(ui,/Rương Chí Báo/);
 });
+
+test('Hoa Đăng và Rương Báu dùng biển chữ đứng cùng Tụ Bảo Các', () => {
+  const css = read('src/ui/festival-3d.css');
+  const start = css.indexOf('.hv-fest-plate-title{');
+  assert.ok(start >= 0 && css.slice(start, css.indexOf('}', start)).includes('font:800 clamp(20px,7.5cqw,33px)/1.05 Georgia,serif'));
+  const runtime = read('src/ui/festival-3d-runtime.js');
+  assert.ok(runtime.includes('hv-lamp-heading hv-fest-plate-title'));
+  assert.ok(runtime.includes('<h1 class="hv-fest-plate-title">Rương Báu</h1>'));
+});
