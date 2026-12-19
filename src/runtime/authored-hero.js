@@ -501,6 +501,162 @@ function authoredPounceTween(actor,from,to,ms,battleId,opts={}){
   requestAnimationFrame(step);
  });
 }
+// ---- Cú lướt có lực (owner 19/12/2026, video tham khảo "cách làm cú lướt nhanh và mạnh hơn") ----------------
+// Every generic lunge (hero.json battle.actions.<kind>.lunge with no mode) and NYX's ultimate blink get six
+// procedural layers, all coloured with the hero's own host.col and never white (owner rule 17/12/2026):
+//  1 stretch + forward lean on the first dash frame, easing out over the dash;
+//  2 a short colour body flash (the reference's white flash, recoloured) + a ground ring at the start spot;
+//  3 a few short tinted afterimages along the path;
+//  4 dust + floor streaks thrown backwards from the feet;
+//  5 a tapered slash from the start spot to the body, fading right after arrival;
+//  6 a hard stop: narrow/tall squash leaning forward, then a damped spring back to the normal pose.
+// Path, dashMs, hits, damage and every marker are unchanged; the dash curve only front-loads its speed (ease-out)
+// so the body leaves hard and still lands on time. Bạch Hổ's pounce and Tu La's step keep their own code paths.
+// Opt-out per action: lunge.dashFeel:false. Off under reduced motion.
+var authoredDashPose=new Map(),authoredDashFx=[];
+function authoredDashReduced(){return typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;}
+// Hero colour, optionally lifted toward its own pale shade; channels are capped at 235 so it never reads white.
+function authoredDashTint(def,lift){
+ // def is the battle descriptor (AUTHORED_HEROES row): its col is hero.json host.col (battleDescriptor).
+ const hx=String(def?.col||def?.host?.col||'#c9a641').replace('#','');
+ let rgb=[0,2,4].map(i=>parseInt(hx.slice(i,i+2),16));
+ if(!rgb.every(Number.isFinite))rgb=[201,166,65];
+ const L=Math.max(0,Math.min(0.5,Number(lift)||0));
+ rgb=rgb.map(c=>Math.min(235,Math.round(c+(235-c)*L)));
+ return {r:rgb[0],g:rgb[1],b:rgb[2],hex:'#'+rgb.map(v=>v.toString(16).padStart(2,'0')).join('')};
+}
+function authoredDashRgba(c,a){return `rgba(${c.r},${c.g},${c.b},${Math.max(0,Math.min(1,a)).toFixed(3)})`;}
+function authoredDashKick(x,y,dir,h,col,n){
+ const now=performance.now();
+ for(let i=0;i<n;i++)authoredDashFx.push({kind:'dust',x:x-dir*Math.random()*10,y:y-1,vx:-dir*(40+Math.random()*90),vy:-(12+Math.random()*30),r:2+Math.random()*3.2,at:now,ms:320+Math.random()*200});
+ for(let i=0;i<Math.ceil(n/2);i++)authoredDashFx.push({kind:'streak',x:x-dir*4,y:y-1-Math.random()*Math.max(3,h*0.05),vx:-dir*(170+Math.random()*120),len:14+Math.random()*26,at:now+i*18,ms:200+Math.random()*80,col});
+ if(authoredDashFx.length>220)authoredDashFx.splice(0,authoredDashFx.length-220);
+}
+// Layers 1, 2, 4 and the live slash (5) at the first dash frame.
+function authoredDashStart(actor,def,from,to,ms){
+ if(authoredDashReduced()||!actor)return;
+ const now=performance.now(),dir=to.x>=from.x?1:-1,h=authoredBodyHeight(actor),col=authoredDashTint(def,0),pale=authoredDashTint(def,0.42);
+ authoredDashPose.set(actor.id,{at:now,ms:Math.max(1,ms),dir,stopped:false,stopAt:0,col});
+ authoredDashFx.push({kind:'ring',x:from.x,y:from.y,at:now,ms:320,r0:h*0.08,r1:h*0.55,col});
+ authoredDashFx.push({kind:'slash',actor,x0:from.x,y0:from.y-h*0.45,dir,h,at:now,live:Math.max(1,ms),fade:120,col:pale,core:col});
+ authoredDashKick(from.x,from.y,dir,h,col,7);
+}
+// Layer 6 on arrival (and the slash stops following the body).
+function authoredDashStop(actor){
+ const p=actor&&authoredDashPose.get(actor.id);if(!p)return;
+ const now=performance.now();p.stopped=true;p.stopAt=now;
+ for(const f of authoredDashFx)if(f.kind==='slash'&&f.actor===actor&&!f.end)f.end={x:actor.x,y:actor.y,at:now};
+ authoredDashKick(actor.x,actor.y,-p.dir,authoredBodyHeight(actor),p.col,3);
+}
+function authoredDashAbort(actor){if(actor)authoredDashPose.delete(actor.id);}
+// Generic lunge tween: same from/to/ms as tweenUnit, ease-out cubic (hard start, soft landing on time), with
+// afterimages and running dust. Resolves false when the battle changed mid-dash.
+function authoredDashTween(actor,to,ms,battleId,def){
+ if(authoredDashReduced()||(typeof __hvIsSkipping==='function'&&__hvIsSkipping())){actor.x=to.x;actor.y=to.y;return Promise.resolve(battleId===state.battleId);}
+ const from={x:actor.x,y:actor.y},dur=Math.max(1,typeof motionDuration==='function'?motionDuration(ms):ms),t0=performance.now();
+ authoredDashStart(actor,def,from,to,dur);
+ const dir=to.x>=from.x?1:-1,ghostAt=[0.18,0.42,0.66];let gi=0,lastDust=t0;
+ return new Promise(resolve=>{
+  function step(now){
+   if(battleId!==state.battleId){authoredDashAbort(actor);return resolve(false);}
+   const p=(typeof __hvIsSkipping==='function'&&__hvIsSkipping())?1:Math.min(1,(now-t0)/dur);
+   const e=1-Math.pow(1-p,3);
+   actor.x=from.x+(to.x-from.x)*e;actor.y=from.y+(to.y-from.y)*e;
+   const pose=authoredDashPose.get(actor.id);
+   if(gi<ghostAt.length&&p>=ghostAt[gi]&&pose){
+    authoredPushGhost(actor,{x:actor.x,y:actor.y,at:now,ms:150,holdMs:0,kind:pose.kind||'idle',frame:pose.frame||0,dirX:actor.team===TEAM_ENEMY?-1:1,scale:authoredScale(actor),tint:pose.col.hex,alpha:0.34-gi*0.07});
+    gi++;
+   }
+   if(now-lastDust>50&&p<0.9){lastDust=now;authoredDashKick(actor.x,actor.y,dir,authoredBodyHeight(actor),pose?.col||authoredDashTint(def,0),2);}
+   if(p>=1){authoredDashStop(actor);return resolve(true);}
+   requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+ });
+}
+// NYX ultimate blink has no tween: ring + dust where she vanishes, the slash drawn straight to where she appears,
+// and the hard stop on arrival.
+function authoredDashBlinkOut(actor,def,origin,anchor){
+ if(authoredDashReduced()||!actor)return;
+ const now=performance.now(),dir=anchor.x>=origin.x?1:-1,h=authoredBodyHeight(actor),col=authoredDashTint(def,0);
+ authoredDashFx.push({kind:'ring',x:origin.x,y:origin.y,at:now,ms:320,r0:h*0.08,r1:h*0.55,col});
+ authoredDashKick(origin.x,origin.y,dir,h,col,7);
+}
+function authoredDashBlinkIn(actor,def,origin,anchor){
+ if(authoredDashReduced()||!actor)return;
+ const now=performance.now(),dir=anchor.x>=origin.x?1:-1,h=authoredBodyHeight(actor),col=authoredDashTint(def,0);
+ authoredDashFx.push({kind:'slash',actor,x0:origin.x,y0:origin.y-h*0.45,dir,h,at:now,live:1,fade:220,col:authoredDashTint(def,0.42),core:col,end:{x:anchor.x,y:anchor.y,at:now}});
+ authoredDashPose.set(actor.id,{at:now,ms:1,dir,stopped:true,stopAt:now,col});
+ authoredDashKick(anchor.x,anchor.y,-dir,h,col,4);
+}
+// Body pose for drawAuthoredHero: {sx,sy,sk,flash} or null. Also remembers the painted clip/frame for the ghosts.
+function authoredDashTransform(u,now,kind,frame){
+ const p=authoredDashPose.get(u.id);if(!p)return null;
+ p.kind=kind;p.frame=frame;
+ if(!p.stopped){
+  const t=now-p.at,k=Math.min(1,t/p.ms),a=Math.pow(1-k,1.6);
+  return {sx:1+0.24*a,sy:1-0.15*a,sk:-p.dir*0.2*a,flash:t<60?0.38*(1-t/60):0,col:p.col};
+ }
+ const s=now-p.stopAt;
+ if(s>340){authoredDashPose.delete(u.id);return null;}
+ const w=Math.exp(-s/95)*Math.cos(s/150*Math.PI*2);
+ return {sx:1-0.15*w,sy:1+0.12*w,sk:-p.dir*0.08*w,flash:0,col:p.col};
+}
+// Colour silhouette over the body (source-over, never additive, so it cannot burn to white).
+function authoredDashFlash(ctx,def,kind,frame,x,y,scale,mirror,alpha,col){
+ const key=def.clips[kind]?kind:'idle',g=authoredGhostSprite(def,key,Math.floor(frame),col.hex);if(!g)return;
+ const c=g.clip,w=c.cellW*scale,h=c.cellH*scale,dx=mirror?x-(c.cellW-c.pivot)*scale:x-c.pivot*scale,dy=y-c.foot*scale;
+ ctx.save();ctx.globalAlpha*=Math.min(1,alpha);
+ if(mirror){ctx.translate(dx+w,dy);ctx.scale(-1,1);ctx.drawImage(g.canvas,0,0,w,h);}else ctx.drawImage(g.canvas,dx,dy,w,h);
+ ctx.restore();
+}
+// Front layer (drawAuthoredClones): rings, slashes, dust and floor streaks.
+function drawAuthoredDashLayer(ctx){
+ if(authoredDashReduced()){authoredDashFx.length=0;authoredDashPose.clear();return;}
+ if(!authoredDashFx.length)return;
+ const now=performance.now();
+ for(let i=authoredDashFx.length-1;i>=0;i--){
+  const f=authoredDashFx[i],age=now-f.at;
+  if(age<0)continue;
+  ctx.save();
+  if(f.kind==='ring'){
+   if(age>f.ms){ctx.restore();authoredDashFx.splice(i,1);continue;}
+   const k=age/f.ms,e=1-Math.pow(1-k,2.2),r=f.r0+(f.r1-f.r0)*e;
+   ctx.strokeStyle=authoredDashRgba(f.col,0.85*(1-k));ctx.lineWidth=Math.max(0.6,4.2*(1-k));
+   ctx.beginPath();ctx.ellipse(f.x,f.y-2,r,r*0.32,0,0,Math.PI*2);ctx.stroke();
+   ctx.strokeStyle=authoredDashRgba(f.col,0.45*(1-k));ctx.lineWidth=Math.max(0.5,2*(1-k));
+   ctx.beginPath();ctx.ellipse(f.x,f.y-2,r*0.62,r*0.2,0,0,Math.PI*2);ctx.stroke();
+  }else if(f.kind==='slash'){
+   const endAt=f.end?f.end.at:0,fadeK=f.end?(now-endAt)/f.fade:0;
+   if(fadeK>=1||(!f.end&&age>f.live+600)){ctx.restore();authoredDashFx.splice(i,1);continue;}
+   const tip=f.end||f.actor,tx=tip.x-f.dir*f.h*0.16,ty=tip.y-f.h*0.45;
+   const len=Math.hypot(tx-f.x0,ty-f.y0);
+   if(len>4){
+    const a=0.8*(1-Math.max(0,fadeK)),wid=f.h*0.085*(1-0.5*Math.max(0,fadeK)),nx=-(ty-f.y0)/len,ny=(tx-f.x0)/len;
+    const g=ctx.createLinearGradient(f.x0,f.y0,tx,ty);
+    g.addColorStop(0,authoredDashRgba(f.col,0));g.addColorStop(0.55,authoredDashRgba(f.col,a*0.55));g.addColorStop(1,authoredDashRgba(f.col,a));
+    ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(f.x0,f.y0);ctx.lineTo(tx+nx*wid,ty+ny*wid);
+    ctx.quadraticCurveTo(tx+f.dir*wid*1.2,ty,tx-nx*wid,ty-ny*wid);ctx.closePath();ctx.fill();
+    // thin saturated core line so the slash keeps the hero's hue at its brightest point
+    const g2=ctx.createLinearGradient(f.x0,f.y0,tx,ty);
+    g2.addColorStop(0,authoredDashRgba(f.core,0));g2.addColorStop(1,authoredDashRgba(f.core,a*0.9));
+    ctx.strokeStyle=g2;ctx.lineWidth=Math.max(0.8,wid*0.35);ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(f.x0+(tx-f.x0)*0.25,f.y0+(ty-f.y0)*0.25);ctx.lineTo(tx,ty);ctx.stroke();
+   }
+  }else if(f.kind==='dust'){
+   if(age>f.ms){ctx.restore();authoredDashFx.splice(i,1);continue;}
+   const k=age/f.ms,dt=age/1000;
+   ctx.globalAlpha=0.36*(1-k);ctx.fillStyle='rgb(176,160,134)';
+   ctx.beginPath();ctx.arc(f.x+f.vx*dt*(1-k*0.4),f.y+f.vy*dt+40*dt*dt,f.r*(1+k*1.4),0,Math.PI*2);ctx.fill();
+  }else if(f.kind==='streak'){
+   if(age>f.ms){ctx.restore();authoredDashFx.splice(i,1);continue;}
+   const k=age/f.ms,dt=age/1000,x=f.x+f.vx*dt,l=f.len*(1-k*0.6);
+   ctx.strokeStyle=authoredDashRgba(f.col,0.75*(1-k));ctx.lineWidth=Math.max(0.6,1.8*(1-k));ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(x,f.y);ctx.lineTo(x-Math.sign(f.vx)*l,f.y);ctx.stroke();
+  }
+  ctx.restore();
+ }
+}
 function drawAuthoredHero(ctx,u,time){
  warmAuthoredBattle();
  const def=authoredDef(u);
@@ -555,7 +711,11 @@ function drawAuthoredHero(ctx,u,time){
  const kn=typeof authoredFeel!=='undefined'&&authoredFeel.knocks.size?authoredFeelKnock(u,time):null;
  if(kn){ctx.save();ctx.translate(kn.dx,kn.dy);}
  if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
+ // Cú lướt (see authoredDashTransform): stretch/lean on the dash, squash-and-spring on the stop, around the foot.
+ const dsh=!pnActive&&authoredDashPose.size?authoredDashTransform(u,performance.now(),def.clips[kind]?kind:'idle',frame):null;
+ if(dsh){ctx.save();ctx.translate(u.x,u.y);ctx.transform(1,0,dsh.sk,1,0,0);ctx.scale(dsh.sx,dsh.sy);ctx.translate(-u.x,-u.y);}
  let painted=authoredSprite(ctx,def,def.clips[kind]?kind:'idle',frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,{clipRight});
+ if(dsh){if(dsh.flash>0.01&&painted)authoredDashFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,dsh.flash,dsh.col);ctx.restore();}
  if(pnActive)ctx.restore();
  if(kn){if(kn.flash>0.01&&painted)authoredFeelFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,kn.flash,kn.color);ctx.restore();}
  // While an action page is still decoding keep the idle pose instead of an empty slot.
@@ -598,6 +758,8 @@ function drawAuthoredClones(ctx,time){
  const list=(typeof units!=='undefined'&&Array.isArray(units))?units:[];
  // Pounce dust / claw arcs / embers paint on the front layer, after every unit (opt-in particles only).
  drawAuthoredPounceLayer(ctx,time);
+ // Cú lướt rings / slashes / dust / floor streaks (generic lunges and NYX blink).
+ drawAuthoredDashLayer(ctx);
  // Blink afterimages paint here, on the front layer, after every unit: drawn inside drawAuthoredHero they sat in
  // NYX's depth slot, so a nearer ally painted over the ghost's legs and the afterimage looked sunk into the floor.
  for(const u of list){
@@ -3176,7 +3338,10 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     const dashMs=Math.max(120,Number(lungeSpec.dashMs??240));
     if(clipLeads)armMotion();
     authoredTrace(info,'lunge');
-    if(!await tweenUnit(actor,anchor.x,anchor.y,dashMs,battleId)){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
+    // Cú lướt có lực (owner 19/12/2026): same anchor and dashMs, ease-out + the six dash layers. lunge.mode:"step"
+    // (Tu La: a short step, not a dash) and lunge.dashFeel:false keep the plain tweenUnit slide.
+    const dashFeel=lungeSpec.mode!=='step'&&lungeSpec.dashFeel!==false;
+    if(!await (dashFeel?authoredDashTween(actor,anchor,dashMs,battleId,def):tweenUnit(actor,anchor.x,anchor.y,dashMs,battleId))){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
     if(!current()){actor.x=lungeOrigin.x;actor.y=lungeOrigin.y;return;}
    }
   }
@@ -3207,9 +3372,10 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    // never inherit the target coordinates.
    info.blink.outPos={x:actor.x,y:actor.y};
    info.blink.vanishedAt=info.blink.vanishedAt||performance.now();
+   authoredDashBlinkOut(actor,def,info.blink.outPos,info.blink.anchor);
    if(!await wait(info.blink.arriveAt))return;
    const bl=info.blink,ta=getUnit(bl.targetId);
-   if(ta){actor.x=bl.anchor.x;actor.y=bl.anchor.y;bl.arrived=true;bl.arrivedAt=performance.now();}
+   if(ta){actor.x=bl.anchor.x;actor.y=bl.anchor.y;bl.arrived=true;bl.arrivedAt=performance.now();authoredDashBlinkIn(actor,def,bl.outPos||bl.origin,bl.anchor);}
   }
   // A release cue's `lead` is the audio's own run-up: keep it the same number of wall ms before release as before
   // (lead/speed), so a sped-up wind-up never shifts the sound's peak off the release frame.
