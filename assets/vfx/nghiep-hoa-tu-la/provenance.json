@@ -137,6 +137,25 @@
       "generator": "scripts/hero/build-tula-wheels.py",
       "sha256": "032078fe1aba2ed07b2d9d39335bc50a7dccdbbe2db071c364b17203ff25dd48",
       "bytes": 2646
+    },
+    "vfx-wheel-plume": {
+      "file": "vfx-wheel-plume-a7221be2.webp",
+      "frames": 1,
+      "cols": 1,
+      "rows": 1,
+      "cellW": 140,
+      "cellH": 145,
+      "atlasWidth": 140,
+      "atlasHeight": 145,
+      "frameMs": 60,
+      "blend": "source-over",
+      "pivot": 70,
+      "foot": 145,
+      "sourceClip": "vfx-ultimate (owner clip vfxulti.mp4)",
+      "role": "red flame plume (cell 13 of vfx-ultimate): erupts on each wheel damage beat",
+      "generator": "scripts/hero/build-tula-plume.py",
+      "sha256": "a7221be21ea71db386f7615c552955c528de738db7d62ccadb42e694a9317684",
+      "bytes": 10166
     }
   },
   "sfx": {

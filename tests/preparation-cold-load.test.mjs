@@ -42,3 +42,23 @@ test('queued formation body overtakes old animation requests without exceeding d
  pending.shift()();for(let i=0;i<10;i++)await Promise.resolve();
  assert.equal(started[2],'body');assert.equal(cache.inspect().loading,2);cache.purge();
 });
+test('cold formation holds page zero until each hero first paints, then advances from that time',()=>{
+ const f=fixture();
+ f.c.sceneState.preparationIdleStarts=new Map();
+ for(const raw of f.ids)f.ready.add(raw.replace('hero_splus_','')+'/poster');
+ f.c.drawScene(45000);
+ assert.equal(new Set(f.requests.filter(src=>src.endsWith('/page-0'))).size,6);
+ assert.ok(f.requests.every(src=>!src.endsWith('/page-1')),'do not queue second pages before first paint');
+ f.requests.length=0;
+ const first='thay_mo';
+ f.ready.add(first+'/page-0');
+ f.c.drawScene(90000);
+ assert.equal(f.c.sceneState.preparationIdleStarts.get(first),90000);
+ assert.deepEqual(f.requests.filter(src=>src.endsWith('/page-1')),[first+'/page-1']);
+ f.requests.length=0;
+ f.ready.add(first+'/page-1');
+ f.c.drawScene(90330);
+ assert.ok(f.drawn.includes(first+'/page-1'));
+ assert.equal(f.c.sceneState.preparationIdleStarts.size,1);
+ assert.equal(new Set(f.requests.filter(src=>src.endsWith('/page-0')&&!src.startsWith(first+'/'))).size,5);
+});

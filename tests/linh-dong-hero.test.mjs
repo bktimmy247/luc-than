@@ -21,7 +21,7 @@ test('L141-T1 DATA.heroes.linh_dong and CHARACTER_MANIFEST surfaces match Lục 
   assert.equal(exists('assets/ui/hero-detail/linh-dong-showcase-bg.jpg'), true);
 });
 
-test('L141-T2 official ids, default owned, stars include Linh Đồng', () => {
+test('L141-T2 official ids and stars include Linh Đồng', () => {
   const index = read('index.html');
   assert.match(index, /OFFICIAL_ROSTER_12_IDS=Object\.freeze\(\[[^\]]*linh_dong/);
   // Owner 2026-12-18: tài khoản mới chỉ có bé An; tướng chính thức vẫn được cấp cho save cũ qua officialRoster12.

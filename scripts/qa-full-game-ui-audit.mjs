@@ -1,10 +1,14 @@
 import {mkdirSync,writeFileSync} from 'node:fs';
 import sharp from 'sharp';
-import {startBrowser} from './qa-battle-readiness-browser.mjs';
-const out='evidence/full-ui-audit';mkdirSync(out,{recursive:true});
+import {startBrowser,waitBootReady} from './qa-battle-readiness-browser.mjs';
+const out=process.env.QA_FULL_UI_OUT||'evidence/full-ui-audit';mkdirSync(out,{recursive:true});
 const browser=await startBrowser(),report={revision:process.env.GITHUB_SHA,scope:'Full production build, actual owners; QA unlock only for gated-screen inventory; not owner-preview default',runs:[]};
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-const routes=['hub','heroes','team','daily','campaign','summon','shop','arena','expedition','hunt','festival','forge','bag','mail','jobs','guild','clan','friends','chat','net','tower','vault','journey'];
+const allRoutes=['hub','heroes','team','daily','campaign','summon','shop','arena','expedition','hunt','festival','forge','bag','mail','jobs','guild','clan','friends','chat','net','tower','vault','journey'];
+const requested=(process.env.QA_FULL_UI_ROUTES||'').split(',').map(x=>x.trim()).filter(Boolean);
+const routes=requested.length?[...new Set(requested)]:allRoutes;
+if(routes.some(route=>!allRoutes.includes(route))){await browser.close();throw new Error('Unknown QA UI route (QA_FULL_UI_ROUTES)');}
+report.requestedRoutes=routes;
 try{for(const [width,height] of [[390,844],[1280,800]]){
  const run={width,height,screens:[]};report.runs.push(run);const tiles=[];
  for(const route of routes){
@@ -13,6 +17,8 @@ try{for(const [width,height] of [[390,844],[1280,800]]){
    await page.send('Page.navigate',{url:browser.origin+'/?qa=unlock-all'});
    await page.wait('typeof navTo==="function" && !!document.getElementById("hvLoginContinue")');
    await page.click('#hvLoginContinue');await page.wait('document.getElementById("hvLoginRoot").hidden');
+   // The login prompt disappears before the loading overlay; never capture that overlay as a screen.
+   await waitBootReady(page,120000);
    await page.evaluate('document.getElementById("hvQaFullAccess")?.remove()');
    if(route!=='hub'){
     const selector='#hubScreen [data-art-go="'+route+'"]';

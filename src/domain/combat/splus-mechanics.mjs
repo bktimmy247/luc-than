@@ -155,7 +155,7 @@ export function createSplusMechanics(options={}) {
   // (scripts/authored-hero-install.mjs + src/runtime/authored-hero.js). A new authored
   // hero adds one AUTHORED_KITS entry and one AUTHORED_HIT rule; the runtime resolves each
   // hit on its animation marker through resolveAuthoredImpact, exactly once per target/hit.
-  const AUTHORED_KITS={khaos:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:5,area:true}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:6,area:false},ultimate:{hits:2,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:5,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:6,area:true}},da_diep:{basic:{hits:2,area:false},ultimate:{hits:1,area:true}},nyx:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}}};
+  const AUTHORED_KITS={khaos:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:5,area:true}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:6,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:6,area:false},ultimate:{hits:2,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:5,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:6,area:true}},da_diep:{basic:{hits:2,area:false},ultimate:{hits:6,area:true}},nyx:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}}};
   // Da Diep (Ma Nhan): detonation = 12% max HP capped at 1.5x own Cong; then 40% Me Hoac (confusion, 1 turn).
   function daDiepDetonate(actor,target){
     const cap=Math.round(stat(actor,'atk')*1.5);
@@ -956,6 +956,8 @@ export function createSplusMechanics(options={}) {
       damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
     },
     // Nghiệp Hỏa Tu La (scaffold): default rule 110% / 280% elemental damage split over the hits.
+    // Owner 18/12/2026 ("e làm tiếp 545 548 đi"): the ulti lands in 6 beats, one per rolling wheel (hero.json hits),
+    // each power/cast.hits, so the total stays 280% on the one target.
     // Write this hero's special mechanics HERE and extend tests/nghiep-hoa-tu-la.test.mjs.
     nghiep_hoa_tu_la(actor,target,cast,index){
       const power=cast.kind==='basic'?1.1:soloUltPower(actor,2.8);
@@ -1026,9 +1028,14 @@ export function createSplusMechanics(options={}) {
       if(index===0)mem.daDiepHad=n(status(target,'maNhan')?.stacks)>0;
       const hadMark=Boolean(mem.daDiepHad);
       const wasAlive=alive(target);
-      const dealt=damage(actor,target,{multiplier:(isBasic?0.8:1.65)/cast.hits,action:cast.kind,type:'elemental'});
+      // Owner 15/12/2026 "vòng xoay ulti đang chỉ gây damage lẻ ... nảy damage đúng chất lượng": the ultimate lands one
+      // hit per lap of the blade vortex, each heavier than the last, and the burst takes the biggest share. Same 165%
+      // total (the weights sum to 1); Ma Nhan is seeded, and a 3-stack target detonates, on the final burst.
+      const ultLap=[0.10,0.12,0.14,0.16,0.18,0.30];
+      const share=isBasic?0.8/cast.hits:1.65*(cast.hits===ultLap.length?ultLap[index]:1/cast.hits);
+      const dealt=damage(actor,target,{multiplier:share,action:cast.kind,type:'elemental'});
       if(isBasic&&hadMark&&dealt>0&&alive(actor))heal(actor,actor,Math.round(dealt*0.25));
-      if(index===0&&alive(target)){
+      if(index===(isBasic?0:cast.hits-1)&&alive(target)){
         buff(actor,target,'maNhan',0,null,{stack:true,maxStacks:MAX,polarity:'debuff',iconId:'maNhan'});
         buff(actor,target,'attackDown',0.08,null,{stack:true,maxStacks:MAX,daDiep:true,polarity:'debuff'});
         buff(actor,target,'armorDown',0.08,null,{stack:true,maxStacks:MAX,daDiep:true,polarity:'debuff'});
@@ -1520,7 +1527,7 @@ export function createSplusMechanics(options={}) {
         const cast={id:currentAction.id,action:currentAction,kind:action,targets:(action==='basic'?[target]:legal).map(t=>t.id),resolved:[]};
         actor.splus.memory.sealCast=cast;
         if(settings.deferBeAn)return {ok:true,castId:cast.id,targetIds:cast.targets.slice(),events:events.slice(startIndex)};
-        for(let hit=0;hit<(action==='ultimate'?3:2);hit++)for(const id of cast.targets)resolveBeAnImpact(actor.id,cast.id,id,hit);
+        for(let hit=0;hit<(action==='ultimate'?BE_AN_ULT_CONTACTS:2);hit++)for(const id of cast.targets)resolveBeAnImpact(actor.id,cast.id,id,hit);
         finishBeAnCast(actor.id,cast.id);return {ok:true,events:events.slice(startIndex)};
       }
       if(key(actor)==='co_nuong'){
@@ -1585,19 +1592,27 @@ export function createSplusMechanics(options={}) {
     finally{currentAction=previous;}
   }
   function sealMark(actor,target){return mark(actor,target,'sealPaw',0,{turns:2,stack:true,maxStacks:3,polarity:'debuff',iconId:'sealPaw'});}
+  // Bé An ultimate contacts (owner 19/12/2026 "Cách 1": the giant seal's slam and its three bounces each pop a
+  // number). 0 small seal, 1 belly slide, 2 giant slam, 3-5 the giant's bounces. The old final hit
+  // ((1 + 40%/footprint) ATK, 40% armor pierce) is shared 46/27/17/10 over slam + bounces, so the total is unchanged
+  // and each bounce lands smaller; the footprints detonate on bounce 1 (the water spouts), the freeze lands on bounce 2 (the ice).
+  const BE_AN_ULT_CONTACTS=6,BE_AN_FINAL_SHARES=[.46,.27,.17,.10];
   function resolveBeAnImpact(actorId,castId,targetId,index){
     const actor=unit(actorId),target=unit(targetId),cast=actor?.splus?.memory?.sealCast,token=targetId+':'+index;
-    if(!cast||cast.id!==castId||!Number.isInteger(index)||index<0||index>=(cast.kind==='ultimate'?3:2)||!cast.targets.includes(targetId)||cast.resolved.includes(token))return {ok:false,events:[]};
+    if(!cast||cast.id!==castId||!Number.isInteger(index)||index<0||index>=(cast.kind==='ultimate'?BE_AN_ULT_CONTACTS:2)||!cast.targets.includes(targetId)||cast.resolved.includes(token))return {ok:false,events:[]};
     cast.resolved.push(token);if(!alive(actor)||!alive(target))return {ok:true,events:[]};
     const previous=currentAction,startIndex=events.length;currentAction=cast.action;
     try{
-      const final=cast.kind==='ultimate'&&index===2;
+      const part=cast.kind==='ultimate'&&index>=2?index-2:-1;
       const prior=statuses(target).find(s=>s.type==='sealPaw'&&s.sourceId===actor.id);
-      const marks=Math.min(3,(prior?.stacks||0)+1);
-      const amount=damage(actor,target,{multiplier:cast.kind==='basic'?.7:1+(final?marks*.4:0),armorPierce:final?.4:0,action:cast.kind,type:'elemental'});
+      const finalMarks=cast.finalMarks??={};
+      if(part===0||(part>0&&finalMarks[targetId]==null))finalMarks[targetId]=Math.min(3,(prior?.stacks||0)+1);
+      const marks=part>=0?finalMarks[targetId]:0;
+      const amount=damage(actor,target,{multiplier:cast.kind==='basic'?.7:part<0?1:(1+marks*.4)*BE_AN_FINAL_SHARES[part],armorPierce:part>=0?.4:0,action:cast.kind,type:'elemental'});
       if(amount>0&&alive(target)){
-        if(final){if(marks===3)mark(actor,target,'timeFreeze',0,{turns:1});remove(target,s=>s.type==='sealPaw'&&s.sourceId===actor.id,'detonate');}
-        else if(cast.kind==='ultimate'||index===1)sealMark(actor,target);
+        if(part===1)remove(target,s=>s.type==='sealPaw'&&s.sourceId===actor.id,'detonate');
+        else if(part===2){if(marks===3)mark(actor,target,'timeFreeze',0,{turns:1});}
+        else if(part<0&&(cast.kind==='ultimate'||index===1))sealMark(actor,target);
       }
       return {ok:true,events:events.slice(startIndex)};
     }finally{currentAction=previous;}

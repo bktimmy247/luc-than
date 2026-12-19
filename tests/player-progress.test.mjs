@@ -72,3 +72,15 @@ test('AC1/3: all108 stages reachable with claimed EXP and previous wins; final c
  }
  assert.equal(s.hvPlayerProgress.clears.length,108);assert.equal(p.hvPlayerLevel(s.hvPlayerProgress.xp),60);
 });
+
+test('level gate exposes the exact EXP shortfall only when level is the blocker',()=>{
+ const s={...fresh(),unlockedChapters:[0,1,2],clearedChapters:[0,1],campaignStages:{2:0}};
+ p.hvMigratePlayerProgress(s);
+ s.hvPlayerProgress.xp=p.hvLevelXp(21)-112;
+ assert.deepEqual(p.hvCampaignGate(s,2,0),{ok:false,code:'PLAYER_LEVEL',requiredLevel:21,level:20,missingXp:112});
+ assert.equal(p.hvCampaignGate(s,2,1).missingXp,undefined);
+ p.hvAddPlayerXp(s,112);
+ assert.equal(p.hvCampaignGate(s,2,0).ok,true);
+ assert.equal(p.hvCampaignGate(s,2,0).missingXp,undefined);
+ assert.equal(p.hvCampaignGate(s,0,0).missingXp,undefined);
+});

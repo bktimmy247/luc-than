@@ -105,7 +105,11 @@
     road: 'assets/ui/campaign/campaign-road-v2.webp',
     sword: 'assets/ui/campaign/challenge-sword-v2.webp',
     forest: 'assets/ui/campaign/forest-map-v1.webp',
-    hall: 'assets/ui/summon/summon-hall.jpg'
+    hall: 'assets/ui/summon/summon-hall.jpg',
+    // Bìa Thiên Thư anh Cuong vẽ (18/12/2026): da đỏ, mặt trống đồng, chim hạc, ngọc bích.
+    // Khóa cài tách riêng để vẫn bật ra khi mở sách. Thiếu ảnh thì vẽ bìa da xanh cũ bằng code.
+    cover: 'assets/ui/thien-thu/bia-thien-thu-v1.webp',
+    coverClasp: 'assets/ui/thien-thu/khoa-thien-thu-v1.webp'
   };
   // Giọng đọc Thiên Thư (ElevenLabs eleven_v4, 17/12/2026): giọng nam Vinh, anh chọn sau khi nghe
   // thử giọng nữ miền Nam. Trang thiếu file thì im lặng.

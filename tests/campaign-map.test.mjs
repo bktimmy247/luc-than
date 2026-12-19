@@ -30,3 +30,107 @@ test('AC11 map and scene share art; map opens and closes through the existing sc
   assert.match(source, /data-map-viewport/);
   assert.doesNotMatch(source, /document\.addEventListener\(['"]click/);
 });
+
+const mapRuntime = readFileSync(new URL('../src/ui/campaign-map-runtime.js', import.meta.url), 'utf8');
+const mapFolded = readFileSync(new URL('../src/ui/folded/campaign-map-v1-body.html', import.meta.url), 'utf8');
+const mapCss = readFileSync(new URL('../src/ui/campaign-map.css', import.meta.url), 'utf8');
+const mapCssFolded = readFileSync(new URL('../src/ui/folded/campaign-map-v1-head.html', import.meta.url), 'utf8');
+
+function mapHarness() {
+  const events = new Map(), actions = [], storyLines = [];
+  const find = tag => ({
+    tag, attrs: {}, dataset: {},
+    setAttribute(name, value) { this.attrs[name] = value; },
+    hasAttribute(name) { return Object.hasOwn(this.attrs, name); },
+    closest() { return this.tag === 'button' ? this : null; }
+  });
+  const node = (index, disabled = false) => Object.assign(find('button'), {
+    disabled, dataset: { cmCh: String(index) }, attrs: { 'data-cm-ch': String(index) }
+  });
+  const nodes = [node(0), node(1), node(2)];
+  const controls = { go: find('button'), story: find('button') };
+  const info = { small: {}, b: {}, p: {} };
+  const story = { open: false, title: {}, body: {
+    replaceChildren() { storyLines.length = 0; },
+    append(line) { storyLines.push(line.textContent); }
+  },
+  querySelector(sel) { return sel === 'h2' ? this.title : this.body; },
+  showModal() { this.open = true; }, close() { this.open = false; } };
+  const map = Object.assign(find('section'), {
+    addEventListener(name, fn) { events.set(name, fn); },
+    querySelector(sel) {
+      if (sel === '.hvcm-story-dialog') return story;
+      if (sel === '[data-cm-go]') return controls.go;
+      if (sel === '[data-cm-story]') return controls.story;
+      return info[sel.split(' ').at(-1)];
+    },
+    querySelectorAll() { return nodes; }
+  });
+  let attached = false;
+  const P = { unlockedChapters: [0, 2], clearedChapters: [0], gold: 99, stamina: 14 };
+  const window = {
+    HonVietCampaignScene: { selectChapter(index) { actions.push(['enter', index]); return true; } }
+  };
+  runInNewContext(mapRuntime, {
+    P, window,
+    DATA: { chapters: [
+      { name: 'Đô Thành', desc: 'Thành cũ', first: 'intro' }, { name: 'Rừng' },
+      { name: 'Biển', desc: 'Bờ biển' }
+    ] },
+    SCENES: { intro: { text: 'Lời dẫn thật', next: 'fight' }, fight: { type: 'battle', next: 'after' }, after: { text: 'Không vượt qua đoạn chiến đấu' } },
+    startChapter() { throw new Error('Map must never start combat'); },
+    startStory() { throw new Error('Map must never enter stateful story'); },
+    document: {
+      getElementById() { return attached ? map : null; },
+      createElement(tag) { return tag === 'section' ? map : find(tag); },
+      body: { append() { attached = true; } }
+    }
+  });
+  function button(name) { return Object.assign(controls[name] || find('button'), { attrs: { ['data-cm-' + name]: '' } }); }
+  return { P, map, nodes, events, actions, story, storyLines, window, button };
+}
+
+test('Giang Hồ Đồ canonical JS and CSS match the shipped folded fragments', () => {
+  assert.equal(mapFolded, '<script id="hv-campmap-js">' + mapRuntime + '</script>\n');
+  assert.equal(mapCssFolded, '<style id="hv-campmap-css">' + mapCss + '</style>\n');
+});
+
+test('Giang Hồ Đồ selects a chapter without touching the save; Truyện reads it and Vào ải only reveals its AFK scene', () => {
+  const h = mapHarness();
+  const before = JSON.stringify(h.P);
+  h.window.HonVietCampMap.show();
+  assert.match(h.map.innerHTML, /data-cm-ch="2"\s+aria-pressed="true"/);
+  h.events.get('click')({ target: h.nodes[1] });
+  assert.equal(h.nodes[1].attrs['aria-pressed'], 'true');
+  assert.match(h.map.querySelector('.hvcm-info small').textContent, /Chưa mở/);
+  assert.equal(h.button('go').disabled, true);
+  assert.equal(h.button('story').disabled, true);
+  h.events.get('click')({ target: h.button('go') });
+  h.events.get('click')({ target: h.button('story') });
+  assert.equal(h.story.open, false);
+  assert.deepEqual(h.actions, []);
+  h.events.get('click')({ target: h.nodes[0] });
+  assert.equal(h.nodes[0].attrs['aria-pressed'], 'true');
+  assert.equal(h.nodes[2].attrs['aria-pressed'], 'false');
+  assert.match(h.map.querySelector('.hvcm-info b').textContent, /Đô Thành/);
+  assert.equal(h.map.hidden, false);
+  h.events.get('click')({ target: h.button('story') });
+  assert.equal(h.story.title.textContent, 'Đô Thành');
+  assert.deepEqual(h.storyLines, ['Lời dẫn thật']);
+  assert.deepEqual(h.actions, []);
+  h.events.get('click')({ target: h.button('story-close') });
+  h.events.get('click')({ target: h.button('go') });
+  assert.deepEqual(h.actions, [['enter', 0]]);
+  assert.equal(h.map.hidden, true);
+  assert.equal(JSON.stringify(h.P), before);
+});
+
+test('Giang Hồ Đồ leaves pointer feedback out of its own map runtime', () => {
+  const h = mapHarness();
+  h.window.HonVietCampMap.show();
+  assert.deepEqual([...h.events.keys()], ['click']);
+  assert.match(h.map.innerHTML, /hvcm-atmosphere/);
+  assert.match(h.map.innerHTML, /hvcm-route/);
+  assert.doesNotMatch(h.map.innerHTML, /hvcm-ripple/);
+  assert.doesNotMatch(mapCss, /hvcm-ripple|hvcmWaterRing/);
+});

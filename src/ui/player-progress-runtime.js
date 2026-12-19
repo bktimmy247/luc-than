@@ -5,8 +5,9 @@ function hvEnsurePlayerProgress() {
     mutate: player => { hvMigratePlayerProgress(player); return { ok: true }; } }).ok;
 }
 function hvPlayerGateMessage(gate) {
-  return gate.code === 'PLAYER_LEVEL' ? 'Cần cấp ' + gate.requiredLevel + ' · Nhận rương AFK hoặc làm nhiệm vụ để thêm EXP.'
-    : 'Vượt ải trước để mở khóa.';
+  return gate.code === 'PLAYER_LEVEL'
+    ? 'Thiếu ' + gate.missingXp.toLocaleString('vi-VN') + ' EXP để lên cấp ' + gate.requiredLevel
+    : gate.code === 'PREVIOUS_CHAPTER' ? 'Vượt chương trước để mở khóa.' : 'Vượt ải trước để mở khóa.';
 }
 function hvCheckCampaignEntry(idx) {
   if (!hvEnsurePlayerProgress()) { toast('Chưa lưu được cấp người chơi. Vui lòng thử lại.'); return false; }

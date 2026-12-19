@@ -5,7 +5,7 @@ export const DA_DIEP_KIT = Object.freeze({
   key: 'da_diep',
   passive: Object.freeze({ name: "Ánh Nhìn Ác Mộng" }),
   basic: Object.freeze({ name: "Điệp Nhận Trảm Hồn", cost: 0, hits: 2, target: 'enemy', multiplier: 0.8 }),
-  ultimate: Object.freeze({ name: "Vạn Nhãn Huyết Điệp", cost: 60, hits: 1, target: 'aoe_enemy', multiplier: 1.65 })
+  ultimate: Object.freeze({ name: "Vạn Nhãn Huyết Điệp", cost: 60, hits: 6, target: 'aoe_enemy', multiplier: 1.65 })
 });
 
 export const DA_DIEP_HERO = Object.freeze({

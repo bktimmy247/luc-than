@@ -112,7 +112,9 @@ test('Da Diep keeps the even dim with no screen flash (owner 03/12/2026)', () =>
   const c = ult('da-diep').cinematic;
   assert.deepEqual(c.dim, {color: '#020308', alpha: 0.8, from: 0, full: 120, to: 5837, out: 200});
   assert.equal(c.impact, undefined, 'no full-screen flash');
-  assert.equal(c.slowmo.at, ult('da-diep').hits[0]);
+  // Owner 15/12/2026: the vortex now hits once per pass; hitstop, zoom and the feel finale stay on the burst (last hit).
+  assert.equal(c.slowmo.at, ult('da-diep').hits.at(-1));
+  assert.equal(c.feel.hit, ult('da-diep').hits.length - 1);
   assert.ok(c.zoom.to - c.zoom.from <= 400, 'zoom is a short punch-in at the hit');
 });
 

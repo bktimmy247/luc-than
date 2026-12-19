@@ -2452,8 +2452,9 @@ function authoredFeelImpact(info,hit,onlyId){
   if(v)authoredFeel.knocks.set(t.id,{at:now,dir,h,flash:Number(v.flash)||0,flashMs:Number(v.flashMs)||140,knock:(Number(v.knock)||0)*h,lift:(Number(v.lift)||0)*h,
    delay:Number(v.delay)||0,knockMs:Number(v.knockMs)||150,recoverMs:Number(v.recoverMs)||420,battleId:state.battleId,
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
-   // in that colour instead of white; every other hero keeps the white body flash
-   color:(info.spec.cinematic.wash&&info.spec.cinematic.wash.color)||null});
+   // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
+   // too (Dạ Diệp, owner 18/12/2026 "e làm tiếp 545 548 đi"); every other hero keeps the white body flash
+   color:(info.spec.cinematic.wash&&info.spec.cinematic.wash.color)||(info.spec.cinematic.laps&&info.spec.cinematic.laps.color)||null});
   if(f.scorch)authoredFeel.scorch.push({x:t.x,y:t.y,h,at:now,ms:Number(f.scorch.ms)||1800,alpha:Number(f.scorch.alpha)||.4,glow:f.scorch.glow||'#ffcf6a',battleId:state.battleId});
   if(authoredFeelReduced())continue;
   if(f.shock)authoredFeel.shocks.push({x:t.x,y:t.y-h*.12,h,at:now+(Number(f.shock.delay)||0),ms:Number(f.shock.ms)||520,radius:(Number(f.shock.radius)||1.6)*h,strength:Number(f.shock.strength)||.06,squash:Number(f.shock.squash)||.42,battleId:state.battleId});
@@ -2465,6 +2466,46 @@ function authoredFeelImpact(info,hit,onlyId){
    if(authoredFeel.debris.length>48)authoredFeel.debris.splice(0,authoredFeel.debris.length-48);
    if(authoredFeel.dust.length>60)authoredFeel.dust.splice(0,authoredFeel.dust.length-60);}
  }
+}
+// cinematic.laps (opt-in; Dạ Diệp, owner 15/12/2026 "vòng xoay ulti đang chỉ gây damage lẻ ... nảy damage đúng chất
+// lượng"): in a multi-hit ultimate the hits BEFORE the feel hit are passes of one painted motion (a spinning blade).
+// Each pass lands as a small impact of its own and the passes build up to the feel finale: a short render hold, a
+// camera jolt smaller than the finale's (growing each pass), a light victim flash in laps.color (no white), a knock that swings with the blade
+// (alternate sides) and grows each pass, and the hero's own impact cue (accent slice, a little louder each pass).
+// The feel hit and any hit after it are untouched. No new VFX clip per victim, no new sound file.
+//   {hold, shake, shakeGrow, flash, flashMs, knock, lift, grow, knockMs, recoverMs, cue, gain, gainStep, color}
+// Pure (tests call it): the beat for hit index `hit`, or null.
+function authoredLapBeat(spec,hit){
+ const c=spec&&spec.cinematic,L=c&&c.laps,n=Array.isArray(spec&&spec.hits)?spec.hits.length:0;
+ if(!L||n<2)return null;
+ const fin=c.feel&&c.feel.hit!=null?Number(c.feel.hit):n-1;
+ if(!(hit>=0&&hit<fin&&hit<n))return null;
+ const grow=1+(Number(L.grow)||0)*hit;
+ return {hit,at:Number(spec.hits[hit]),hold:Math.max(0,Number(L.hold)||0),
+  shake:+((Number(L.shake)||0)*(1+(Number(L.shakeGrow)||0)*hit)).toFixed(2),dir:hit%2?-1:1,
+  flash:Number(L.flash)||0,flashMs:Number(L.flashMs)||120,knock:(Number(L.knock)||0)*grow,lift:(Number(L.lift)||0)*grow,
+  knockMs:Number(L.knockMs)||90,recoverMs:Number(L.recoverMs)||260,cue:L.cue||null,
+  gain:+Math.min(1.2,(Number(L.gain)||.6)+(Number(L.gainStep)||0)*hit).toFixed(3),color:L.color||null};
+}
+// Victim flash + swinging knock (drawn by authoredFeelKnock) and a short render hold (CRIT_FEEL_V1 hit-stop clock).
+function authoredLapImpact(info,b){
+ if(!b||!info)return;
+ const now=performance.now(),actor=info.actor;
+ for(const t of (info.targets||[]).map(getUnit).filter(Boolean)){
+  if(!(t.hp>0))continue;
+  const h=authoredBodyHeight(t);
+  authoredFeel.knocks.set(t.id,{at:now,dir:(t.x>=actor.x?1:-1)*b.dir,h,flash:b.flash,flashMs:b.flashMs,knock:b.knock*h,lift:b.lift*h,
+   delay:0,knockMs:b.knockMs,recoverMs:b.recoverMs,battleId:state.battleId,
+   // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): the pass lights its victims in laps.color, never white
+   color:b.color||null});
+ }
+ if(!authoredFeelReduced()&&b.hold>0&&typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,now+b.hold);
+}
+// The pass's sound: the accent of the hero's own cue, its loudest moment landing on the pass (wallAt).
+function authoredLapStrike(info,b,wallAt){
+ if(!b||!b.cue||typeof state==='undefined'||!state.sound||(typeof __hvIsSkipping==='function'&&__hvIsSkipping()))return;
+ void window.HonVietSfx?.play(b.cue,{group:'combat',signal:info.abort?.signal,maxDelayMs:400,priority:.6,gain:b.gain,
+  accent:{before:AUTHORED_RHYTHM.before,after:AUTHORED_RHYTHM.after},sampleCue:'dominant',cuePerformanceMs:wallAt,cue:'ult-lap'});
 }
 // Body offset + flash for the victim draw (drawAuthoredHero). Returns null when nothing applies.
 function authoredFeelKnock(u,time){
@@ -3038,7 +3079,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire]:[])].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
@@ -3228,12 +3269,16 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   else for(let hit=0;hit<spec.hits.length;hit++){
    const cuesHere=hitCues.filter(s=>s.hit==null||Number(s.hit)===hit),early=cuesHere.filter(s=>Number(s.lead)>0).sort((a,b)=>Number(b.lead)-Number(a.lead));
    for(const s of early){if(!await wait(Math.max(0,spec.hits[hit]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,info.clock.rate);}
+   // cinematic.laps: the pass's cue starts `ahead` ms early so its loudest moment lands on the pass.
+   const lap=authoredLapBeat(spec,hit);
+   if(lap&&lap.cue){if(!await wait(Math.max(0,spec.hits[hit]-AUTHORED_RHYTHM.ahead)))return;authoredLapStrike(info,lap,info.start+vfxClockWall(info.clock,spec.hits[hit]));}
    if(!await wait(spec.hits[hit]))return;
    trace?.marker('impact',{actionId:presentationId,hit});
    if(info.plan&&spec.hitTargets&&!info.plan[hit].targets.length)continue;
    for(const s of cuesHere)if(!(Number(s.lead)>0))authoredPlay(s.cue,info.abort.signal,info.clock.rate);
    // hero.json impact.shake (px): short canvas jolt so a heavy hit lands with weight.
-   const jolt=Number(spec.impact?.shake||spec.area?.shake)||0,cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
+   // (a cinematic.laps pass uses its own, smaller jolt; the finale keeps impact/area.shake)
+   const jolt=lap?lap.shake:Number(spec.impact?.shake||spec.area?.shake)||0,cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
    // hero.json quake = {hit,shake,ms,repeat}: Hoả Tinh Lân's OWN ground-shake branch (owner 02/12/2026 forbade
    // sharing shake code with Nguyet Diep). Params are a copy of her ultimate (5px x 190ms), repeated `repeat`
    // times from the frame-13 slam, but it goes through authoredQuakeFrames and never touches Nguyet Diep's path.
@@ -3244,6 +3289,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    authoredUltImpact(info,hit);
    // cinematic.feel (opt-in): victim flash/knock-back, ground wave, floor debris and scorch on this hit.
    if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,hit);
+   if(lap)authoredLapImpact(info,lap);
+   if(lap&&window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'lap',hit,at:performance.now()});
    // Pounce bite impact: cream flash CORE at the jaws + orange/gold claw arcs + gold embers, on the bite frame
    // (the hit marker), never on the dash start. Victim flinch + hit tint come from the existing damage reaction.
    if(pounceSpec&&info.targets[0]){const bt=getUnit(info.targets[0]);if(bt){const bp=authoredBiteTarget(bt,actor);authoredPounceBite(bp.x,bp.y,bp.forward);authoredPounceEmbers(bt.x,bt.y-authoredBodyHeight(bt)*0.5,8);}}
@@ -4052,6 +4099,30 @@ function drawAuthoredWheelsPart(ctx,time,under){
    }
    authoredWheelsSprite(ctx,def,w.vfx,st,0,st.alpha,false,true);
   }
+  if(w.beat)drawAuthoredWheelBeats(ctx,info,o,w,age,reduced);
+ }
+}
+// Owner 18/12/2026 ("e làm tiếp 545 548 đi", the damage lands with what you see): wheels.beat. The ulti lands one
+// damage beat per wheel on the primary target (hero.json hits = hits[0] + i*every, the moment wheel i crosses it);
+// on each beat the hero's own painted red flame plume (vfx-wheel-plume, cell 13 of vfx-ultimate) erupts from the
+// target's feet: rises in ~90 ms, holds, fades by `ms`, never taller than the room above a top-row target. Each wheel's plume is a little taller (`grow`), the big last
+// wheel's tallest (`big`). Source-over, alternately mirrored; no white, no filter. Damage itself stays in combat.
+function drawAuthoredWheelBeats(ctx,info,o,w,age,reduced){
+ const b=w.beat,def=info.def,key=b.plume,c=key&&def.clips[key];if(!c)return;
+ const hits=Array.isArray(info.spec.hits)?info.spec.hits:[],ms=Math.max(120,Number(b.ms)||480);
+ const t=getUnit((info.targets||[])[0]);if(!t)return;
+ const th=authoredBodyHeight(t)||o.h,n=hits.length;
+ for(let k=0;k<n;k++){
+  const d=age-Number(hits[k]);if(!(d>=0&&d<ms))continue;
+  const p=d/ms,rise=reduced?1:authoredWheelsSmooth(Math.min(1,d/90));
+  const alpha=(Number(b.alpha)||.92)*(p<.5?1:Math.pow(Math.max(0,1-(p-.5)/.5),1.2));
+  // never past the top of the visible world: a top-row target keeps the whole plume on screen (no frame-edge cut)
+  const top=(typeof view!=='undefined'&&view&&view.scale>0)?Math.max(0,-view.offsetY/view.scale):0;
+  const height=Math.min(th*(Number(b.scale)||1)*(1+(Number(b.grow)||0)*k)*(k===n-1?(Number(b.big)||1):1),Math.max(th*.5,t.y-top-6))*(.9+.1*rise);
+  ctx.save();
+  ctx.translate(t.x,t.y);ctx.scale(1,Math.max(.05,rise));ctx.translate(-t.x,-t.y);
+  authoredSprite(ctx,def,key,0,t.x+((k%3)-1)*th*.05,t.y,height/c.cellH,k%2===1,{alpha:Math.max(0,Math.min(1,alpha))});
+  ctx.restore();
  }
 }
 function drawAuthoredWheelsUnder(ctx,time){drawAuthoredWheelsPart(ctx,time,true);}
