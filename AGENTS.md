@@ -2,7 +2,7 @@
 
 Khi làm hoặc sửa **ultimate** của bất kỳ tướng nào (animation, VFX, camera, SFX), đọc và làm theo **`docs/ULTI-VFX-GUIDE.md`**: 5 tiêu chuẩn bản 2D, bộ công cụ `cinematic` và lớp `cinematic.feel`, các bước, checklist cho mỗi ulti, việc nên và không nên, cách quay video trước và sau. Giữ 2D canvas (không WebGL/3D), học VFX đang có và xây thêm lên, giữ nguyên khối chủ dự án đã tinh chỉnh, mở PR nháp và chờ chủ dự án duyệt.
 
-Khi bắt tay làm ulti, đọc thêm **`docs/VFX-HUONG-DAN-CHI-TIET.md`** (17/12/2026): sổ tay chi tiết cho agent về file và đường đi dữ liệu, các khối `strike`/`sweep`/`wash`/`linger`/`slashes`, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng (`AUTHORED_VFX_HOLD`), vệt chém sắc nét, lấp mép bằng đối xứng, sát thương ulti đánh 1 địch (200% × địch còn sống, trần 600%), quay video trước/sau trong trận thật, test và lỗi có sẵn trên main, làm cùng agent khác.
+Khi bắt tay làm ulti, đọc thêm **`docs/VFX-HUONG-DAN-CHI-TIET.md`** (17/12/2026, viết lại 19/12/2026). Đọc mục 0 (thước đo sáng tạo: mỗi tướng một ulti chữ ký, bốn nhịp gồng/phóng/cao trào/dư âm, các lớp cảnh, học game thương mại) và mục 16–19 (vì sao một đợt bị chê tầm thường, lựa chọn đã chốt cho từng tướng, tướng chạy runtime cũ, checklist) trước khi đề xuất. Sổ tay còn có: sổ tay chi tiết cho agent về file và đường đi dữ liệu, các khối `strike`/`sweep`/`wash`/`linger`/`slashes`, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng (`AUTHORED_VFX_HOLD`), vệt chém sắc nét, lấp mép bằng đối xứng, sát thương ulti đánh 1 địch (200% × địch còn sống, trần 600%), quay video trước/sau trong trận thật, test và lỗi có sẵn trên main, làm cùng agent khác.
 
 ## Quy chuẩn tích hợp tướng mới (Bắt buộc từ 19/10/2026)
 
