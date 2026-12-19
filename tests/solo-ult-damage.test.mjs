@@ -19,7 +19,8 @@ for(const [key,base] of Object.entries(SOLO)){
     for(const foes of [1,2,3,4,6]){
       const r=dealt(key,'ultimate',foes);
       assert.equal(r.targets,1,'still hits one enemy');
-      const want=Math.max(base,Math.min(6,2*foes));
+      // Owner 19/12/2026: every NYX strike is a guaranteed crit (default x1.5 here), the power itself is unchanged.
+      const want=Math.max(base,Math.min(6,2*foes))*(key==='nyx'?1.5:1);
       assert.ok(Math.abs(r.total/unit-want)<0.05,`${foes} foes: ${(r.total/unit).toFixed(2)} vs ${want}`);
     }
   });

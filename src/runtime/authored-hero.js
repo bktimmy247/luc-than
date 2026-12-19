@@ -235,7 +235,7 @@ function authoredReactionMotion(def,prev,now,r){
   fallSegs:segs,fallEnd:delayMs+fallMs};
 }
 // A falling reaction clears itself; the real death clip stays on screen forever.
-function authoredMotionExpired(m,elapsed){return !!m&&elapsed>=m.duration&&(m.kind!=='fall-die'||!!m.fall);}
+function authoredMotionExpired(m,elapsed){return !!m&&elapsed>=m.duration&&(m.kind!=='fall-die'||!!m.fall)&&!m.followActive&&!(m.follow&&typeof authoredFollowLive==='function'&&authoredFollowLive(m,performance.now()));}
 function authoredClipProgress(def,m,elapsed){
  const c=def.clips[m.kind]||def.clips.idle;
  let progress=elapsed/(c.durationMs||1);
@@ -277,6 +277,8 @@ function authoredBodyFrame(def,m,elapsed){
  // Thổ A volley ultimate (hero.json battle.actions.ultimate.volley, owner 15/12/2026): the ATK clip played on its
  // own frame schedule (throw poses on each wave). Heroes without `volley` never reach this line.
  if(m.volley&&typeof authoredVolleyFrame==='function')return authoredVolleyFrame(m.volley,elapsed,c.frames);
+ // NYX follow-up strike (authoredRunFollowUps): her slash frames replay on their own wall schedule.
+ if(m.follow){const ff=authoredFollowFrame(m,performance.now());if(ff>=0)return Math.min(c.frames-1,ff);}
  const ch=m.kind==='ultimate'?def.battle.actions?.ultimate?.castHold:null;
  if(ch)return Math.max(0,Math.min(Number(ch.frame)||0,c.frames-1,Math.floor(elapsed/Math.max(1,Number(ch.frameMs)||100))));
  let progress=elapsed/(c.durationMs||1);
@@ -2646,7 +2648,8 @@ function authoredFeelImpact(info,hit,onlyId){
    // owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): an ulti that carries an element wash lights its victims
    // in that colour instead of white; an ulti without a wash whose passes carry laps.color lights its finale in it
    // too (Dạ Diệp, owner 18/12/2026 "e làm tiếp 545 548 đi"); every other hero keeps the white body flash
-   color:(info.spec.cinematic.wash&&info.spec.cinematic.wash.color)||(info.spec.cinematic.laps&&info.spec.cinematic.laps.color)||null});
+   // feel.victim.color (NYX basic, owner 19/12/2026): an action with no wash/laps names its own body-flash colour.
+   color:(v&&v.color)||(info.spec.cinematic.wash&&info.spec.cinematic.wash.color)||(info.spec.cinematic.laps&&info.spec.cinematic.laps.color)||null});
   if(f.scorch)authoredFeel.scorch.push({x:t.x,y:t.y,h,at:now,ms:Number(f.scorch.ms)||1800,alpha:Number(f.scorch.alpha)||.4,glow:f.scorch.glow||'#ffcf6a',battleId:state.battleId});
   if(authoredFeelReduced())continue;
   if(f.shock)authoredFeel.shocks.push({x:t.x,y:t.y-h*.12,h,at:now+(Number(f.shock.delay)||0),ms:Number(f.shock.ms)||520,radius:(Number(f.shock.radius)||1.6)*h,strength:Number(f.shock.strength)||.06,squash:Number(f.shock.squash)||.42,battleId:state.battleId});
@@ -3358,6 +3361,87 @@ async function authoredSkipTurn(actor){
  if(checkBattleEnd())return;if(await sleep(TIMING.turnRest,battleId))void advanceTurn();
 }
 function cancelAuthoredHeroes(){if(!authoredActions)return;for(const i of authoredActions)i.abort.abort();authoredActions.clear();authoredMotions.clear();authoredBursts.length=0;authoredGhosts.clear();authoredPounceDust.length=0;authoredPounceFx.length=0;}
+// ---- NYX đánh thêm + truy kích (owner 19/12/2026) --------------------------------------------------------------
+// "có 50% xác xuất đánh thêm lần nữa" (anh chọn: đánh thường) and "atk hay ulti kết liễu địch sẽ liên kích sang tướng
+// khác". The engine decides and resolves each follow-up strike (splus-mechanics nextAuthoredFollowUp /
+// resolveAuthoredFollowUp); this only stages it with her own painted frames, before the cast finishes:
+//  extra  the same foe again: her slash frames replay on the spot;
+//  chain  truy kích: back to her own square, then the cú lướt dash onto the next foe, and slash. A chained kill
+//         chains again (engine queue, at most 8).
+// Opt-in: hero.json battle.actions.<kind>.followUp {extra?, chain?}: {frames:[a,b], strike, ms, hold, gap,
+// shake, flash, knock, lift, label, chain: returnMs, homeMs, dashMs, dashFrames, cues:[{cue, at:'strike'|'dash', gain, accent}]}.
+// Colours: host.col, never white.
+// Skip (and reduced motion for the camera jolt) resolves the strikes with no drawing.
+function authoredFollowFrame(m,now){
+ const f=m&&m.follow;if(!f)return -1;
+ const t=now-f.at;if(t<0||t>=f.ms+f.hold)return -1;
+ const span=f.to-f.from+1;return t>=f.ms?f.to:Math.max(f.from,Math.min(f.to,f.from+Math.floor(t/Math.max(1,f.ms)*span)));
+}
+function authoredFollowLive(m,now){const f=m&&m.follow;return !!f&&now<f.at+f.ms+f.hold;}
+function authoredFollowCue(info,s,wallAt){
+ if(!s||!s.cue||typeof state==='undefined'||!state.sound||(typeof __hvIsSkipping==='function'&&__hvIsSkipping()))return;
+ const gain=Number.isFinite(Number(s.gain))?Number(s.gain):undefined;
+ if(s.accent)void window.HonVietSfx?.play(s.cue,{group:'combat',signal:info.abort?.signal,maxDelayMs:400,priority:.8,gain,
+  accent:{before:AUTHORED_RHYTHM.before,after:AUTHORED_RHYTHM.after},sampleCue:'dominant',cuePerformanceMs:wallAt,cue:'follow-up'});
+ else void window.HonVietSfx?.play(s.cue,{group:'combat',signal:info.abort?.signal,maxDelayMs:400,priority:.8,...(gain===undefined?{}:{gain})});
+}
+// Plays every queued follow-up. Returns false when the battle changed, else {moved} (she left her strike spot).
+async function authoredRunFollowUps(info,cast,e,current){
+ const cfg=info.spec&&info.spec.followUp,actor=info.actor,def=info.def,battleId=info.battleId;
+ if(!cfg||!e||typeof e.nextAuthoredFollowUp!=='function'||typeof e.resolveAuthoredFollowUp!=='function')return {moved:false};
+ // The action's motion stays alive (and keeps NYX on the front layer, authoredDrawPriority) for the whole follow-up
+ // phase, also while she runs home and dashes out between strikes; a short basic would otherwise expire under her.
+ const motion=authoredMotions.get(actor.id);
+ if(motion)motion.followActive=true;
+ try{
+ let moved=false;
+ for(let n=0;n<8;n++){
+  const f=e.nextAuthoredFollowUp(actor.id,cast.castId);if(!f)break;
+  const c=cfg[f.type],target=getUnit(f.targetId);
+  const skipping=typeof __hvIsSkipping==='function'&&__hvIsSkipping();
+  if(!c||!target||skipping||!Array.isArray(c.frames)){e.resolveAuthoredFollowUp(actor.id,cast.castId);updateTeamCounters();splusStateView();continue;}
+  const sp=Math.max(.2,authoredSpeed()),ms=x=>Math.max(0,Number(x)||0)/sp,reduced=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
+  if(!await sleepVisualMilliseconds(ms(c.gap),battleId)||!current())return false;
+  if(motion&&authoredMotions.get(actor.id)!==motion&&!authoredMotions.has(actor.id))authoredMotions.set(actor.id,motion);
+  const col=authoredDashTint(def,0),mo=authoredMotions.get(actor.id);
+  if(f.type==='chain'){
+   // Truy kích (owner 19/12/2026 "nhân vật trở lại vị trí rồi mới lại lao lên địch đánh tiếp"): she steps back to her
+   // own square first, then the cú lướt dash carries her onto the next foe.
+   const home=info.followHome||actor.homeAnchor;
+   if(home&&Number.isFinite(home.x)&&(Math.abs(actor.x-home.x)>3||Math.abs(actor.y-home.y)>3)){
+    if(!await tweenUnit(actor,home.x,home.y,Math.max(90,Number(c.returnMs)||200),battleId)||!current())return false;
+    if(info.blink)info.blink.anchor={x:home.x,y:home.y};
+    if(!await sleepVisualMilliseconds(ms(c.homeMs),battleId)||!current())return false;
+   }
+   const anchor=authoredMeleeAnchor(actor,target,{distanceBodies:Number(c.distanceBodies)||0.45}),dashMs=Math.max(120,Number(c.dashMs)||240);
+   const now=performance.now();
+   for(const s of (c.cues||[]))if(s.at==='dash')authoredFollowCue(info,s,now);
+   if(mo&&Array.isArray(c.dashFrames))mo.follow={at:now,from:Number(c.dashFrames[0])||0,to:Number(c.dashFrames[1])||0,ms:dashMs/sp,hold:dashMs/sp};
+   if(!await authoredDashTween(actor,anchor,dashMs,battleId,def)||!current())return false;
+   moved=true;if(info.blink)info.blink.anchor={x:anchor.x,y:anchor.y};
+  }
+  if(c.label&&typeof addFloater==='function')addFloater(actor,String(c.label),authoredDashTint(def,.3).hex,true);
+  const a=Number(c.frames[0])||0,b=Math.max(a,Number(c.frames[1])||a),strike=Math.max(a,Math.min(b,Number(c.strike)||a));
+  const playMs=Math.max(1,ms(c.ms)),holdMs=ms(c.hold),strikeIn=playMs*(strike-a)/(b-a+1);
+  const at=performance.now();
+  if(mo)mo.follow={at,from:a,to:b,ms:playMs,hold:holdMs};
+  for(const s of (c.cues||[]))if(s.at!=='dash')authoredFollowCue(info,s,at+strikeIn);
+  if(!await sleepVisualMilliseconds(strikeIn,battleId)||!current())return false;
+  const res=e.resolveAuthoredFollowUp(actor.id,cast.castId);
+  if(res&&res.ok){
+   const h=authoredBodyHeight(target),dir=target.x>=actor.x?1:-1;
+   authoredFeel.knocks.set(target.id,{at:performance.now(),dir,h,flash:Number(c.flash)||0,flashMs:140,knock:(Number(c.knock)||0)*h,lift:(Number(c.lift)||0)*h,
+    delay:0,knockMs:90,recoverMs:300,battleId:state.battleId,color:col.hex});
+   const j=Number(c.shake)||0,cv=j&&!reduced?document.querySelector('canvas'):null;
+   if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${j}px,${-j*.6}px)`},{transform:`translate(${-j*.8}px,${j*.5}px)`},{transform:'translate(0,0)'}],{duration:170,easing:'ease-out'});
+   if(!reduced&&Number(c.stop)>0&&typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,performance.now()+Number(c.stop));
+  }
+  updateTeamCounters();splusStateView();
+  if(!await sleepVisualMilliseconds(Math.max(0,playMs+holdMs-strikeIn),battleId)||!current())return false;
+ }
+ return {moved};
+ }finally{if(motion){motion.followActive=false;}}
+}
 async function performAuthoredAction(actor,action,target,e,battleId){
  const def=authoredDef(actor),kind=action==='ultimate'?'ultimate':'basic',spec=def.battle.actions[kind];
  const speed=authoredSpeed()*(Number(def.battle.tempo?.[kind])||1);
@@ -3594,6 +3678,12 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    if(pounceSpec&&info.targets[0]){const bt=getUnit(info.targets[0]);if(bt){const bp=authoredBiteTarget(bt,actor);authoredPounceBite(bp.x,bp.y,bp.forward);authoredPounceEmbers(bt.x,bt.y-authoredBodyHeight(bt)*0.5,8);}}
    const step=info.plan[hit];for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
    updateTeamCounters();splusStateView();
+  }
+  // NYX đánh thêm / truy kích (opt-in spec.followUp): staged before the cast closes; a basic that chased a foe still
+  // steps back home with the returnEarly tween below, an ultimate blinks back home at the end as before.
+  if(spec.followUp){
+   info.followHome=homeSlot||(info.blink&&info.blink.origin)||null;
+   const fu=await authoredRunFollowUps(info,cast,e,current);if(fu===false)return;
   }
   e.finishAuthoredCast(actor.id,cast.castId);state.actionCount++;state.actionBreakdown[kind]=(state.actionBreakdown[kind]||0)+1;
   const record=intelUnit(actor);if(record){record.actions++;if(kind==='ultimate')record.ultimates++;}
