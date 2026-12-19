@@ -160,6 +160,19 @@ function cloneMap(src) {
   return out;
 }
 
+function shopStaminaPackAvailability(stamina, qty, stamCap = SHOP_STAM_CAP) {
+  const current = Math.max(0, asInt(stamina, 0));
+  const cap = Math.max(1, asInt(stamCap, SHOP_STAM_CAP));
+  const amount = Math.max(0, asInt(qty, 0));
+  if (current >= cap) {
+    return shopFail('STAMINA_FULL', 'Độ Tỉnh Táo đã đầy. Chưa mua và chưa trừ Vàng.');
+  }
+  if (cap - current < amount) {
+    return shopFail('STAMINA_PACK_NO_ROOM', 'Cần trống ' + amount + ' Độ Tỉnh Táo để nhận đủ gói. Chưa trừ Vàng.');
+  }
+  return { ok: true, stamina: current + amount };
+}
+
 function prepareShopBuy(player, key, opts = {}) {
   const opened = prepareShopOpen(player, opts);
   if (!opened.ok) return opened;
@@ -173,6 +186,10 @@ function prepareShopBuy(player, key, opts = {}) {
   if (!item) return shopFail('UNKNOWN_ITEM', 'Món này không có trên quầy hôm nay.');
   if (shop.bought.includes(k)) return shopFail('ALREADY_BOUGHT', 'Món này hết hàng hôm nay.');
   if (item.type === 'shards' && !item.hero) return shopFail('UNKNOWN_HERO', 'Gói ký ức chưa chọn được tướng.');
+  const staminaPack = item.type === 'stam'
+    ? shopStaminaPackAvailability(player?.stamina, item.qty, opts.stamCap)
+    : null;
+  if (staminaPack && !staminaPack.ok) return staminaPack;
   const gold = Math.max(0, asInt(player?.gold, 0));
   const gems = Math.max(0, asInt(player?.gems, 0));
   const costGold = asInt(item.gold, 0);
@@ -185,9 +202,8 @@ function prepareShopBuy(player, key, opts = {}) {
   let stamina = Math.max(0, asInt(player?.stamina, 0));
   let tinh = Math.max(0, asInt(player?.tinh, 0));
   let hoat = Math.max(0, asInt(player?.hoat, 0));
-  const cap = Math.max(1, asInt(opts.stamCap, SHOP_STAM_CAP));
   if (item.type === 'shards') shards[item.hero] = asInt(shards[item.hero], 0) + asInt(item.qty, 0);
-  else if (item.type === 'stam') stamina = Math.min(cap, stamina + asInt(item.qty, 0));
+  else if (staminaPack) stamina = staminaPack.stamina;
   else if (item.type === 'gold') nextGold += asInt(item.qty, 0);
   else if (item.type === 'craftpack') {
     tinh += asInt(item.tinh, 0);
@@ -466,10 +482,16 @@ function prepareShopBuy(player, key, opts = {}) {
     paintTip();
   };
 
+  function staminaPackStatus(it) {
+    return it?.type === 'stam' ? shopStaminaPackAvailability(P.stamina, it.qty, DATA?.daily?.stamCap) : null;
+  }
+
   function showUse(k) {
     const it = (P.shop && P.shop.stock || []).find(x => x.k === k);
     const tip = TIPS[k] || { what: 'Vật phẩm ngày.', use: 'Xem mô tả trên thẻ.', tone: 'gold', how: ['shop'] };
     const sold = (P.shop && P.shop.bought || []).includes(k);
+    const status = staminaPackStatus(it);
+    const blocked = status && !status.ok;
     let qty = 0;
     if (it?.type === 'shards') qty = (P.shards && it.hero && P.shards[it.hero]) || 0;
     else if (it?.type === 'stam') qty = P.stamina || 0;
@@ -479,12 +501,12 @@ function prepareShopBuy(player, key, opts = {}) {
       icon: it ? stallIcon(it) : '',
       title: it?.name || k,
       what: tip.what,
-      use: tip.use,
+      use: !sold && blocked ? tip.use + ' ' + status.message : tip.use,
       tone: tip.tone,
       how: tip.how,
       qty,
-      action: sold ? '' : 'Mua',
-      buyKey: sold ? '' : k
+      action: sold || blocked ? '' : 'Mua',
+      buyKey: sold || blocked ? '' : k
     });
   }
 
@@ -531,11 +553,14 @@ function prepareShopBuy(player, key, opts = {}) {
           <div class="hv-shop-shelf" data-shop-shelf>
             ${(shop.stock || []).slice(0, 8).map((it, i) => {
               const out = (shop.bought || []).includes(it.k);
-              return `<article class="hv-shop-card t-${tone(it)}${out ? ' is-sold' : ''}" data-shop-card="${it.k}" style="left:${CARD_X[i % 4]}%;top:${CARD_Y[i >> 2]}%" title="${stallWhat(it)}">
+              const status = staminaPackStatus(it);
+              const blocked = !out && status && !status.ok;
+              const blockedLabel = blocked ? (status.code === 'STAMINA_FULL' ? 'Thể lực đầy' : 'Cần trống ' + it.qty + ' thể lực') : '';
+              return `<article class="hv-shop-card t-${tone(it)}${out ? ' is-sold' : ''}" data-shop-card="${it.k}" style="left:${CARD_X[i % 4]}%;top:${CARD_Y[i >> 2]}%" title="${blocked ? status.message : stallWhat(it)}">
                 <span class="hv-shopf-ic"><img src="${stallIcon(it)}" alt="">${it.qty ? `<em>x${fmt(it.qty)}</em>` : ''}</span>
                 <b>${it.name}</b>
-                <span class="hv-shopf-price" data-shop-price="${it.k}">${out ? 'Đã mua hôm nay' : costHtml(it)}</span>
-                <button type="button" class="hv-shop-buy" data-shop-buy="${it.k}" ${out ? 'disabled' : ''}>${out ? 'ĐÃ MUA' : 'MUA'}</button>
+                <span class="hv-shopf-price" data-shop-price="${it.k}">${out ? 'Đã mua hôm nay' : blocked ? blockedLabel : costHtml(it)}</span>
+                <button type="button" class="hv-shop-buy" data-shop-buy="${it.k}" ${out || blocked ? 'disabled' : ''}>${out ? 'ĐÃ MUA' : 'MUA'}</button>
               </article>`;
             }).join('')}
           </div>

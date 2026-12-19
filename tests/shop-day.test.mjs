@@ -165,9 +165,30 @@ test('L08-P3: funds check and grants match live; input player is not mutated', (
   assert.equal(shards.shards.co_dao, 10);
   const rare = prepareShopBuy(player({ shop: opened.shop }), 'sh5ssr', { day: 4, heroes });
   assert.equal(rare.shards.ong_pho, 5);
-  const cap = prepareShopBuy(player({ shop: opened.shop, stamina: 120 }), 'stam', { day: 4, heroes, stamCap: 120 });
-  assert.equal(cap.stamina, 120);
-  assert.equal(cap.gold, 340);
+});
+
+test('coffee preserves Vàng and daily stock unless there is room for the full +20 stamina', () => {
+  const opts = { day: 4, heroes, stamCap: 120, rng: () => 0 };
+  const { shop } = prepareShopOpen(player(), opts);
+  for (const [stamina, code] of [[120, 'STAMINA_FULL'], [119, 'STAMINA_PACK_NO_ROOM'], [101, 'STAMINA_PACK_NO_ROOM']]) {
+    const src = player({ shop, stamina, gold: 500 });
+    const snapshot = structuredClone(src);
+    const buy = prepareShopBuy(src, 'stam', opts);
+    assert.equal(buy.ok, false);
+    assert.equal(buy.code, code);
+    assert.match(buy.message, /chưa trừ Vàng/i);
+    assert.deepEqual(src, snapshot);
+    assert.equal(src.shop.bought.includes('stam'), false);
+  }
+  const src = player({ shop, stamina: 100, gold: 500 });
+  const exact = prepareShopBuy(src, 'stam', opts);
+  assert.equal(exact.ok, true);
+  assert.equal(exact.stamina, 120);
+  assert.equal(exact.gold, 340);
+  assert.deepEqual(exact.shop.bought, ['stam']);
+  assert.deepEqual(src.shop.bought, []);
+  assert.equal(prepareShopBuy(player({ shop, stamina: 98 }), 'stam', opts).stamina, 118);
+  assert.equal(prepareShopBuy(player({ shop, stamina: 109 }), 'stam', { ...opts, stamCap: 130 }).stamina, 129);
 });
 
 const uiPath = new URL('../src/ui/shop-runtime.js', import.meta.url);

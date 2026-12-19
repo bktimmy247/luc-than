@@ -251,10 +251,16 @@
     paintTip();
   };
 
+  function staminaPackStatus(it) {
+    return it?.type === 'stam' ? shopStaminaPackAvailability(P.stamina, it.qty, DATA?.daily?.stamCap) : null;
+  }
+
   function showUse(k) {
     const it = (P.shop && P.shop.stock || []).find(x => x.k === k);
     const tip = TIPS[k] || { what: 'Vật phẩm ngày.', use: 'Xem mô tả trên thẻ.', tone: 'gold', how: ['shop'] };
     const sold = (P.shop && P.shop.bought || []).includes(k);
+    const status = staminaPackStatus(it);
+    const blocked = status && !status.ok;
     let qty = 0;
     if (it?.type === 'shards') qty = (P.shards && it.hero && P.shards[it.hero]) || 0;
     else if (it?.type === 'stam') qty = P.stamina || 0;
@@ -264,12 +270,12 @@
       icon: it ? stallIcon(it) : '',
       title: it?.name || k,
       what: tip.what,
-      use: tip.use,
+      use: !sold && blocked ? tip.use + ' ' + status.message : tip.use,
       tone: tip.tone,
       how: tip.how,
       qty,
-      action: sold ? '' : 'Mua',
-      buyKey: sold ? '' : k
+      action: sold || blocked ? '' : 'Mua',
+      buyKey: sold || blocked ? '' : k
     });
   }
 
@@ -316,11 +322,14 @@
           <div class="hv-shop-shelf" data-shop-shelf>
             ${(shop.stock || []).slice(0, 8).map((it, i) => {
               const out = (shop.bought || []).includes(it.k);
-              return `<article class="hv-shop-card t-${tone(it)}${out ? ' is-sold' : ''}" data-shop-card="${it.k}" style="left:${CARD_X[i % 4]}%;top:${CARD_Y[i >> 2]}%" title="${stallWhat(it)}">
+              const status = staminaPackStatus(it);
+              const blocked = !out && status && !status.ok;
+              const blockedLabel = blocked ? (status.code === 'STAMINA_FULL' ? 'Thể lực đầy' : 'Cần trống ' + it.qty + ' thể lực') : '';
+              return `<article class="hv-shop-card t-${tone(it)}${out ? ' is-sold' : ''}" data-shop-card="${it.k}" style="left:${CARD_X[i % 4]}%;top:${CARD_Y[i >> 2]}%" title="${blocked ? status.message : stallWhat(it)}">
                 <span class="hv-shopf-ic"><img src="${stallIcon(it)}" alt="">${it.qty ? `<em>x${fmt(it.qty)}</em>` : ''}</span>
                 <b>${it.name}</b>
-                <span class="hv-shopf-price" data-shop-price="${it.k}">${out ? 'Đã mua hôm nay' : costHtml(it)}</span>
-                <button type="button" class="hv-shop-buy" data-shop-buy="${it.k}" ${out ? 'disabled' : ''}>${out ? 'ĐÃ MUA' : 'MUA'}</button>
+                <span class="hv-shopf-price" data-shop-price="${it.k}">${out ? 'Đã mua hôm nay' : blocked ? blockedLabel : costHtml(it)}</span>
+                <button type="button" class="hv-shop-buy" data-shop-buy="${it.k}" ${out || blocked ? 'disabled' : ''}>${out ? 'ĐÃ MUA' : 'MUA'}</button>
               </article>`;
             }).join('')}
           </div>

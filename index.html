@@ -2565,7 +2565,21 @@ function heroStats(id){ const b=DATA.heroes[id].stats; const lm=1+0.08*(heroLeve
     khangHe:eq.khangHe||0, satHe:eq.satHe||0,
     boQuaKhang:eq.boQuaKhang||0, stChuan:eq.stChuan||0, boQuaNe:eq.boQuaNe||0,
     evasion:5+(eq.evasion||0), accuracy:100+(eq.accuracy||0)}; }
-function levelCost(id){ return 60*heroLevel(id); }
+const HERO_LEVEL_CAP = 30;
+function levelCost(id, atLevel=heroLevel(id)){ return 60*atLevel; }
+function heroLevelUpOffer(id, requested=1){
+  const level=heroLevel(id), wallet=Math.max(0,Number(P.gold)||0);
+  const cap=level>=HERO_LEVEL_CAP, nextCost=cap?0:levelCost(id,level);
+  let count=0,total=0;
+  const limit=Math.min(5,Math.max(0,Math.floor(Number(requested)||0)));
+  while(count<limit&&level+count<HERO_LEVEL_CAP){
+    const cost=levelCost(id,level+count);
+    if(total+cost>wallet) break;
+    total+=cost;
+    count++;
+  }
+  return {count,total,nextCost,cap};
+}
 function starCost(id){ return 20*heroStars(id); }
 const TRANSACTION_CONTRACT_SCHEMA = 'hon-viet-transaction-contract/v1';
 const TRANSACTION_SCHEMA_VERSION = 1;
@@ -3485,7 +3499,7 @@ function levelUpHero(id,commandId){
   if(duplicate) return duplicate;
   const hero=P.heroes[id];
   if(!hero) return {ok:false,msg:'Không tìm thấy tướng.',code:'HERO_NOT_FOUND'};
-  if(heroLevel(id)>=30) return {ok:false,msg:"Đã đạt cấp tối đa (30)",code:'HERO_MAX_LEVEL'};
+  if(heroLevel(id)>=HERO_LEVEL_CAP) return {ok:false,msg:"Đã đạt cấp tối đa (30)",code:'HERO_MAX_LEVEL'};
   const c=levelCost(id);
   if(P.gold<c) return {ok:false,msg:"Không đủ vàng",code:'INSUFFICIENT_FUNDS'};
   const tx=hvRunCommittedTransaction({
@@ -4381,7 +4395,9 @@ function playBgm(track){
   window.__HV_BGM_TRACK_KEY=key;
   const bus=window.HonVietAudio;
   const mixGain=key==='combat'?.25:1;
-  if(bgmFallbackVolume===null||bgmPlayer.volume!==bgmFallbackVolume)bgmFallbackBase=bgmPlayer.volume;
+  const pref=window.HonVietAudioLevels?.get('bgm');
+  if(pref!=null)bgmFallbackBase=pref;
+  else if(bgmFallbackVolume===null||bgmPlayer.volume!==bgmFallbackVolume)bgmFallbackBase=bgmPlayer.volume;
   if(bus?.context?.()&&bus.playMusic){
     // Every screen uses the device unlocked by the first gesture. Keep the
     // compatibility player for profile volume and unsupported-browser fallback.
@@ -6746,7 +6762,7 @@ function renderNet(){ const b=document.getElementById('netBody'); const on=netOn
   const NIS='background:#10152e;border:1px solid #2a3158;border-radius:10px;color:#e8ecff;padding:10px 12px;font-size:13px;font-family:inherit';
   b.innerHTML=`
   <div class="section"><h3>🌐 Kết nối server Giang Hồ</h3>
-   <div style="font-size:12px;color:#c3cbee;line-height:1.7">Không có server vẫn chơi offline đầy đủ. Chạy file <b>mong-gioi-server.js</b> bằng Node ở đâu đó, nhập địa chỉ vào đây để mở khoá: lưu đám mây, chat người thật, PvP đội thật, bảng xếp hạng.</div>
+   <div style="font-size:12px;color:#c3cbee;line-height:1.7">Đăng nhập để lưu đám mây, trò chuyện và xem bảng xếp hạng. Không cần đăng nhập để chơi các chế độ ngoại tuyến.</div>
    <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;max-width:440px">
     <input id="netServer" placeholder="Địa chỉ server (vd http://localhost:8123)" value="${esc(NET.server)}" style="${NIS}">
     <div style="display:flex;gap:8px"><input id="netUser" placeholder="Tên tài khoản (3-16 chữ/số/_)" value="${esc(NET.user)}" style="${NIS};flex:1">
@@ -6767,7 +6783,7 @@ function renderNet(){ const b=document.getElementById('netBody'); const on=netOn
     <button class="btn ghost sm lbb" data-b="power" ${on?'':'disabled'}>💪 Lực Chiến</button></div>
    <div id="lbBox" style="font-size:12.5px"></div></div>
   <div class="section"><h3>ℹ Minh bạch</h3>
-   <div style="font-size:11.5px;color:var(--muted);line-height:1.7">Hạng Đấu Trường do server phân xử (thắng là hoán hạng hai bên). Kết quả trận hiện do máy anh báo lên — chống gian lận triệt để cần server tự mô phỏng trận, là bước nâng cấp sau.</div></div>`;
+   <div style="font-size:11.5px;color:var(--muted);line-height:1.7">Đấu hạng với người chơi khác đang bảo trì. Anh vẫn có thể đấu với đối thủ máy và chơi Võ Đài; các trận này không đổi hạng trực tuyến.</div></div>`;
   const w=(id,fn)=>{ const el=document.getElementById(id); if(el) el.addEventListener('click',fn); };
   w('netIn',()=>netAuth('login')); w('netReg',()=>netAuth('register')); w('netOut',netLogout);
   w('netUp',()=>netUploadSave(false)); w('netDown',netPullSave);
@@ -7183,6 +7199,18 @@ function attackRangeFor(id,definition){
   const arch=String((definition&&definition.archetype)||'').toLowerCase();
   return RANGED_ARCHETYPES.has(arch)?'ranged':'melee';
 }
+function expeditionBlessingBonusForBattle(battleId) {
+  if (battleId !== '__rogue' || ST.mode !== 'rogue') return null;
+  let accuracy = 0, crit = 0;
+  for (const id of new Set(rogueState().blessings)) {
+    const blessing = ROGUE_BLESSINGS.find(row => row.id === id);
+    accuracy += blessing?.accuracy || 0;
+    crit += blessing?.crit || 0;
+  }
+  // Phúc Duyên dùng tỷ lệ; chỉ số trong engine dùng điểm phần trăm.
+  return { accuracy: Math.round(accuracy * 100), crit: Math.round(crit * 100) };
+}
+
 function integratedConfig(sessionId, battleId) {
     const allowQa = window.__HV_QA__ === true || location.hostname === "localhost" || location.hostname === "127.0.0.1";
     const qaParam = allowQa ? (new URLSearchParams(location.search).get("qa") || "") : "";
@@ -7240,6 +7268,7 @@ function integratedConfig(sessionId, battleId) {
       autoStart: true,
       sessionId,
       battleId,
+      ...(battleId === '__rogue' ? { expeditionBlessingBonus: expeditionBlessingBonusForBattle(battleId) } : {}),
       heroes,
       objective: battlefieldObjectiveForBattle(battleId,heroes),
       challenge: battleId==='__challenge' ? {id:ST.challengeConfig?.id||'',name:ST.challengeConfig?.name||'Khiêu chiến 15 hiệp',roundLimit:15,tieBreak:'Tổng HP còn lại → tỉ lệ HP → số người sống → hòa tuyệt đối phe người chơi'} : null,
@@ -7754,16 +7783,18 @@ function integratedConfig(sessionId, battleId) {
       try{if(typeof bgmPlayer!=='undefined')bgmPlayer.pause();}catch(_e){}
       const ticket=epoch;
       active=kind;
+      const volume=.9*(window.HonVietAudioLevels?.get('bgm')??.34);
+      if(volume<=0)return true;
       const bus=window.HonVietAudio;
       if(bus?.playMusic){
-        const played=await bus.playMusic(src,{loop:false,volume:.9,category:'result',fadeMs:260});
+        const played=await bus.playMusic(src,{loop:false,volume,category:'result',fadeMs:260});
         if(ticket!==epoch)return false;
         if(played)return true;
       }
       if(bus)try{await bus.unlock();}catch(_e){}
       if(ticket!==epoch)return false;
       const previous=fallbackPlayer;
-      const next=new Audio();next.preload='auto';next.loop=false;next.volume=.9;next.src=src;
+      const next=new Audio();next.preload='auto';next.loop=false;next.volume=volume;next.src=src;
       await next.play();
       if(ticket!==epoch){try{next.pause();next.currentTime=0;}catch(_e){}return false;}
       fallbackPlayer=next;

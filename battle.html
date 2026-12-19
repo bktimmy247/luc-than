@@ -2728,7 +2728,7 @@ body.result-active .game-viewport{aspect-ratio:auto!important;border:0!important
         const defaults = { burn: 35, bleed: 28, poison: 24 };
         const amount = Math.min(unit.hp, status.power || defaults[status.type] * statScale(unit));
         unit.hp -= amount;
-        events.push({ type: "damage", amount, status: status.type });
+        events.push({ type: "damage", amount, status: status.type, ...(status.sourceId != null ? { sourceId:status.sourceId } : {}) });
       }
       if (["stun", "fear"].includes(status.type)) events.push({ type: "control", status: status.type });
       if (status.type === "nemVi") {
@@ -4311,6 +4311,8 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
     const skillProgression=globalThis.honVietSkillProgressionFor?.(sourceId,hero?.progression||{})||null;
     const archetype = hero?.archetype || ({support:"support",guardian:"guardian",healer:"healer",ranger:"ranger",striker:"striker",duelist:"duelist",mystic:"mystic"}[kit?.roleClass] || fallback.archetype);
     const statFloor = ARCHETYPE_STATS[archetype] || ARCHETYPE_STATS.striker;
+    const expeditionBonus = requestedTeam === TEAM_PLAYER && EMBED_CONFIG.battleId === '__rogue'
+      ? EMBED_CONFIG.expeditionBlessingBonus : null;
     const weaponByArchetype = { guardian: "shield", ranger: "bow", healer: "fan", striker: "gauntlet", duelist: "sword", mystic: "staff" };
     return ({
       ...fallback,
@@ -4330,9 +4332,9 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
       def: Math.max(0, Math.round(Number(hero?.def) || fallback.def * Core.statScale(hero))),
       speed: Math.max(1, Math.round(Number(hero?.speed) || fallback.speed)),
       energy: Core.clamp(Math.round((Number(hero?.energy ?? hero?.mp) > 0 ? Number(hero?.energy ?? hero?.mp) : 35)), 0, 100),
-      accuracy: Math.max(55, Number(hero?.accuracy) || statFloor.accuracy),
+      accuracy: Math.max(55, Number(hero?.accuracy) || statFloor.accuracy) + Core.clamp(Number(expeditionBonus?.accuracy) || 0, 0, 100),
       evasion: Math.max(0, Number(hero?.evasion) || statFloor.evasion),
-      crit: Math.max(0, Number(hero?.crit) || (sourceId === "ong_hang_pho" ? 32 : statFloor.crit)),
+      crit: Math.max(0, Number(hero?.crit) || (sourceId === "ong_hang_pho" ? 32 : statFloor.crit)) + Core.clamp(Number(expeditionBonus?.crit) || 0, 0, 100),
       critRes: Math.max(0, Number(hero?.critRes) || statFloor.critRes),
       critDamage: Math.max(1.35, Number(hero?.critDamage) || (sourceId === "ong_hang_pho" ? 1.85 : 1.55)),
       roleClass: kit?.roleClass || archetype,
@@ -4875,13 +4877,16 @@ function splusEvent(event) {authoredHeroEvent(event);beAnEvent(event);
   if(event.type==='death'){const u=getUnit(event.targetId);if(isKyVan(u))kyVanImage('fall-die');}
   // Persistent parasite art is derived from the combat HUD status, never a timed burst.
   const t=getUnit(event.targetId),a=getUnit(event.sourceId);
-  if(t&&event.type==='damage'&&!event.legacyImpact){splusFloater(t,event.amount,false,event.critical);t.hpTween=null;const rec=intelUnit(t);if(rec)rec.damageTaken+=event.amount;const ar=intelUnit(a);if(ar)ar.damage+=event.amount;if(typeof isLinhDong==='function'&&isLinhDong(t)&&t.hp>0&&typeof linhDongActionMs==='function'){const hurtMs=linhDongActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}else if(typeof isBachDien==='function'&&isBachDien(t)&&t.hp>0&&typeof bachDienActionMs==='function'){const hurtMs=bachDienActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}}
+  if(t&&event.type==='damage'&&!event.legacyImpact){splusFloater(t,event.amount,false,event.critical);t.hpTween=null;const rec=intelUnit(t);if(rec)rec.damageTaken+=event.amount;const ar=intelUnit(event.dot&&a===t?null:a);if(ar)ar.damage+=event.amount;if(typeof isLinhDong==='function'&&isLinhDong(t)&&t.hp>0&&typeof linhDongActionMs==='function'){const hurtMs=linhDongActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}else if(typeof isBachDien==='function'&&isBachDien(t)&&t.hp>0&&typeof bachDienActionMs==='function'){const hurtMs=bachDienActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}}
   if(t?.sourceId==='hero_splus_co_nuong'&&event.type==='damage'&&t.hp>0)coNuongMotion.set(t.id,{kind:'hit',start:performance.now(),duration:850});
   if(t?.sourceId==='hero_splus_co_nuong'&&event.type==='death')coNuongMotion.set(t.id,{kind:'fall-die',start:performance.now(),duration:4000});
   if(t&&event.type==='heal'&&!event.legacyImpact){splusFloater(t,event.amount,true);t.hpTween=null;const ar=intelUnit(a);if(ar)ar.healing+=event.amount;}
   // Owner 2026-10-25: a shielded hit must show what the shield ate (teal, shield mark), never 'nothing happened'.
   if(t&&event.type==='shieldAbsorb'&&!event.legacyImpact&&event.amount>0)addFloater(t,`\u{1F6E1} −${event.amount}`,'#7de3d0',false);
-  if(t&&event.type==='death'&&!event.legacyImpact)markDefeated(t);
+  if(t&&event.type==='death'&&!event.legacyImpact){
+    recordReportDeath(a,t);
+    markDefeated(t);
+  }
   if(t&&event.type==='resurrect'){t.defeatedAt=0;t.displayHp=t.hp;setUnitState(t,'idle',800);}
   if(event.type==='extraTurn')state.queue.unshift(event.sourceId);
   if(event.type==='actionDelay'){
@@ -11763,6 +11768,8 @@ function __hvRequestBattleSkip() {
 
   function tone(frequency, duration = 0.08, type = "sine", volume = 0.035, delay = 0) {
     if (REFERENCE_SIMPLE || !state.sound) return;
+    volume *= window.HonVietAudioLevels?.get('sfx') ?? 1;
+    if (volume <= 0) return;
     initAudio();
     if (!audioContext) return;
     if (audioContext.state === "suspended") audioContext.resume().catch(() => {});
@@ -12914,6 +12921,14 @@ function drawBattleFootShadow(context,unit,time){
     if(!unit)return null; const key=String(unit.id);
     if(!state.intelligence.units[key]) state.intelligence.units[key]={id:key,sourceId:unit.sourceId||unit.id,name:unit.name,team:unit.team,slot:unit.slot,damage:0,healing:0,damageTaken:0,controls:0,kills:0,actions:0,ultimates:0,energyWaste:0,deathAction:null};
     return state.intelligence.units[key];
+  }
+  // This ledger is only for reporting. The engine still owns kill/rage settlement.
+  function recordReportDeath(source,target){
+    if(!target)return;
+    const credit=intelUnit(source&&source!==target?source:null),dead=intelUnit(target);
+    if(credit)credit.kills+=1;
+    if(dead&&dead.deathAction==null)dead.deathAction=state.actionCount;
+    if(!state.intelligence.firstDeath)state.intelligence.firstDeath={name:target.name,team:target.team,slot:target.slot,action:state.actionCount};
   }
   function gainEnergy(unit, amount){
     if(splusCombat())return splusCombat().gainRage(unit,unit,amount);
@@ -15658,7 +15673,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
           fixture.impact({
             type: impactType,
             amount: eventType === 'damage' || eventType === 'heal' ? Number(event.amount) || 0 : null,
-            actorId: statusBefore?.sourceId || statusAfter?.sourceId || null,
+            actorId: event.sourceId ?? statusBefore?.sourceId ?? statusAfter?.sourceId ?? null,
             targetId: unit?.id ?? null,
             before,
             after,
@@ -15671,15 +15686,23 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       }
     };
     const statusEvents = __hvTickStatuses3qAdapter(actor);
-    let controlled=false;
+    let controlled=false, lastPeriodicSource=null;
     for (const event of statusEvents) {
       if (event.type === "heal") { addFloater(actor, `+${event.amount}`, "#7ff1c6"); addLog(`${actor.name} hồi ${event.amount} máu nhờ tái sinh.`); }
-      else if(event.type==="damage"){ const rr=intelUnit(actor);if(rr)rr.damageTaken+=event.amount; addFloater(actor, `−${event.amount}`, "#ff8a55"); burst(actor.x, actor.y, "#e76a45", 8); addLog(`${actor.name} chịu ${event.amount} sát thương ${event.status==="bleed"?"chảy máu":event.status==="poison"?"độc":"thiêu đốt"}.`); }
+      else if(event.type==="damage"){
+        // Legacy ticks lack an engine damage event; credit only an actual source.
+        const source=getUnit(event.sourceId),rr=intelUnit(actor),ar=intelUnit(source!==actor?source:null);
+        if(rr)rr.damageTaken+=event.amount;
+        if(ar)ar.damage+=event.amount;
+        lastPeriodicSource=source;
+        addFloater(actor, `−${event.amount}`, "#ff8a55"); burst(actor.x, actor.y, "#e76a45", 8); addLog(`${actor.name} chịu ${event.amount} sát thương ${event.status==="bleed"?"chảy máu":event.status==="poison"?"độc":"thiêu đốt"}.`); }
       else if(event.type==="control") controlled=true;
     }
     updateTeamCounters();
     if (actor.hp <= 0) {
-      markDefeated(actor); const deadRec=intelUnit(actor);if(deadRec&&deadRec.deathAction==null)deadRec.deathAction=state.actionCount;if(!state.intelligence.firstDeath)state.intelligence.firstDeath={name:actor.name,team:actor.team,slot:actor.slot,action:state.actionCount};
+      markDefeated(actor);
+      // Mixed S+ periodic damage arrives via splusEvent; its tick list has no damage to credit again.
+      recordReportDeath(lastPeriodicSource,actor);
       state.currentId = null;
       if (battleHasWinner()) {
         if (!await waitForDefeatExit(battleId)) return;
@@ -15761,7 +15784,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       } else {
         const bgm = window.__HV_BATTLE_BGM || new Audio("assets/audio/bgm-combat-new.mp3");
         bgm.loop = true;
-        bgm.volume = 0.105;
+        bgm.volume = (window.HonVietAudioLevels?.get('bgm') ?? .34) * .25;
         bgm.setAttribute("playsinline", "");
         bgm.onerror = () => {
           if (!bgm.dataset.fallback) {
@@ -15978,10 +16001,14 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
   }
 
 
-  function reportUnitRecord(unit){
-    const rec=state.intelligence?.units?.[String(unit?.id)]||{};
-    return {damage:Number(rec.damage)||0,healing:Number(rec.healing)||0,kills:Number(rec.kills)||0,actions:Number(rec.actions)||0};
+  function reportStats(record){
+    const known=value=>Number.isFinite(value)&&value>=0?value:null;
+    return {damage:known(record?.damage),healing:known(record?.healing),kills:known(record?.kills),actions:known(record?.actions)};
   }
+  function reportUnitRecord(unit){
+    return reportStats(state.intelligence?.units?.[String(unit?.id)]);
+  }
+  const reportStatLabel=value=>value===null?'—':Math.round(value);
   function reportTeamSnapshot(team){
     return units.filter(u=>u.team===team).slice().sort((a,b)=>a.slot-b.slot).map(unit=>{
       const hero=HEROES.find(h=>String(h.id)===String(unit.id)||String(h.sourceId||h.id)===String(unit.sourceId||unit.id))||{};
@@ -16054,7 +16081,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     return rows.slice().sort((a,b)=>(Number(a.slot)||0)-(Number(b.slot)||0)).map(row=>{
       const hero=HEROES.find(h=>String(h.id)===String(row.id)||String(h.sourceId||h.id)===String(row.sourceId||row.id))||{name:row.name,level:row.level,stars:row.stars};
       const unit={id:row.id,sourceId:row.sourceId||row.id,name:row.name,slot:row.slot,team,hp:Number(row.hp)||0,maxHp:Number(row.maxHp)||1,archetype:hero.archetype||'balanced',accent:hero.accent||'#d7aa57'};
-      const rec={damage:Number(row.damage)||0,healing:Number(row.healing)||0,kills:Number(row.kills)||0,actions:Number(row.actions)||0};
+      const rec=reportStats(row);
       return {unit,hero:{...hero,name:row.name||hero.name,level:Number(row.level)||hero.level||50,stars:Number(row.stars)||hero.stars||5},rec,alive:Boolean(row.alive)};
     });
   }
@@ -16063,12 +16090,13 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     const pc=document.getElementById('reportPlayerCards'), ec=document.getElementById('reportEnemyCards');
     if(pc){pc.innerHTML=player.map(x=>reportCardHtml(x,mvp)).join('');pc.querySelectorAll('[data-report-unit]').forEach((el,i)=>drawReportPortrait(el.querySelector('canvas'),player[i]));}
     if(ec){ec.innerHTML=enemy.map(x=>reportCardHtml(x,null)).join('');ec.querySelectorAll('[data-report-unit]').forEach((el,i)=>drawReportPortrait(el.querySelector('canvas'),enemy[i]));}
-    const summarize=(arr)=>({alive:arr.filter(x=>x.alive).length,damage:arr.reduce((n,x)=>n+x.rec.damage,0),actions:arr.reduce((n,x)=>n+x.rec.actions,0)});
+    const total=(arr,key)=>arr.length&&arr.every(x=>x.rec[key]!==null)?arr.reduce((n,x)=>n+x.rec[key],0):null;
+    const summarize=(arr)=>({alive:arr.filter(x=>x.alive).length,damage:total(arr,'damage'),actions:total(arr,'actions')});
     const ps=summarize(player), es=summarize(enemy);
     const teamMax=Math.max(1,player.length||6); const enemyMax=Math.max(1,enemy.length||6);
     const pSum=document.getElementById('reportPlayerSummary'),eSum=document.getElementById('reportEnemySummary');
-    if(pSum)pSum.innerHTML=`<span>Sống<b>${ps.alive}/${teamMax}</b></span><span>Tổng ST<b>${Math.round(ps.damage)}</b></span><span>Hành động<b>${Math.round(ps.actions)}</b></span>`;
-    if(eSum)eSum.innerHTML=`<span>Sống<b>${es.alive}/${enemyMax}</b></span><span>Tổng ST<b>${Math.round(es.damage)}</b></span><span>Hành động<b>${Math.round(es.actions)}</b></span>`;
+    if(pSum)pSum.innerHTML=`<span>Sống<b>${ps.alive}/${teamMax}</b></span><span>Tổng ST<b>${reportStatLabel(ps.damage)}</b></span><span>Hành động<b>${reportStatLabel(ps.actions)}</b></span>`;
+    if(eSum)eSum.innerHTML=`<span>Sống<b>${es.alive}/${enemyMax}</b></span><span>Tổng ST<b>${reportStatLabel(es.damage)}</b></span><span>Hành động<b>${reportStatLabel(es.actions)}</b></span>`;
     const pn=document.getElementById('reportPlayerName'),en=document.getElementById('reportEnemyName'); if(pn)pn.textContent='PHE TA'; if(en)en.textContent='PHE ĐỊCH';
     const reportRewards=(Array.isArray(snapshot?.rewards)?snapshot.rewards:state.resultRewards)||[];
     const rr=document.getElementById('reportRewards'); if(rr){rr.innerHTML=reportRewards.slice(0,4).map(item=>`<div class="v154-report-reward"><img src="${rewardArtIcon(item)}" alt="${item.name||'Phần thưởng'}"><b>+${item.value}${item.suffix||''}</b></div>`).join('')||'<span>Không có phần thưởng</span>';}
@@ -18518,7 +18546,8 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     if (EMBED_CONFIG.autoStart || EMBEDDED) {
       const __hvAutoStartBattle=()=>{
         if (STATUS_ICON_QA) return;
-        if (state.mode === "battle") return;
+        // A fast Skip can finish before a queued retry. Never restart its result.
+        if (state.mode !== "intro") return;
         try { beginBattle(); if(state.mode==="battle")__hvNotifyBattleReady(); }
         catch (error) { console.error("Battle autostart retry failed.", error); }
       };
@@ -18593,9 +18622,17 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
    const icons={"gold":"assets/result-icons-art/gold-imagen.png","mastery":"assets/result-icons-art/mastery-imagen.png","playerXp":"assets/result-icons-art/scroll-imagen.png","exp":"assets/result-icons-art/scroll-imagen.png","shards":"assets/result-icons-art/hero-shard-imagen.png","gems":"assets/ui/menu-v3233/icons/resource-gem-imagen.png"};const fallback="assets/result-art/reward-empty-slot-imagen-v154.png";
    return '<section class="irv-rewards"><h2>Chiến lợi phẩm</h2><div class="irv-grid">'+rows.map(r=>'<div class="irv-loot" data-reward-id="'+esc(r.id)+'"><img src="'+esc(icons[r.id]||fallback)+'" alt=""><strong>+'+Number(r.value).toLocaleString('vi-VN')+'</strong><span>'+esc(r.name)+'</span><small>'+esc(r.detail||'')+'</small></div>').join('')+'</div><p class="irv-reward-note">'+esc(progress.rewardNote||'Nhận khi xác nhận kết quả trận.')+'</p></section>';
  }
+ function integratedResultStats(row) {
+  const known=value=>Number.isFinite(value)&&value>=0;
+  const damage=known(row?.damage)?Math.round(row.damage):null;
+  const kills=known(row?.kills)?Math.round(row.kills):null;
+  const available=damage!==null||kills!==null;
+  return {available,html:available?`⚔ <b class="rv7-dmg">${damage??'—'}</b> sát thương · ☠ <b>${kills??'—'}</b> kết liễu`:'Chưa có thống kê trận'};
+ }
  function show(victory,snap){
-  const m=mvpFromSnapshot(snap),name=m?.name||'Chiến tướng',damage=Math.round(Number(m?.damage)||0),kills=Math.round(Number(m?.kills)||0);root.className='show '+(victory?'irv-victory':'irv-defeat');
-  const base=victory?'assets/result-victory-v6/':'assets/result-defeat-v4/';root.innerHTML=`<main class="irv-viewport"><img class="irv-stage" src="${base}victory-stage-original-quality-smooth-v5.apng"><img class="irv-card" src="${base}victory-info-card-portrait-v6.png"><img class="irv-title" src="${base}${victory?'victory-text-clean-smooth-v5.apng':'defeat-clean-loop.apng'}"><div class="irv-hero-wrap"><canvas class="irv-hero ${victory?'run':'fall'}" width="480" height="270"></canvas>${victory?'<canvas class="irv-hero idle" width="480" height="270"></canvas>':''}</div><section class="irv-result"><small>Xuất sắc nhất phe ta</small><h1>${name}</h1><p>⚔ ${damage} sát thương · ☠ ${kills} kết liễu</p></section>${victory?`${renderResultRewards(snap)}`:`<section class="irv-tips"><div class="irv-grid"><button class="irv-tip" data-nav="campaign"><img src="${base}idle-reward.png">Thưởng treo máy</button><button class="irv-tip" data-nav="heroes"><img src="${base}upgrade-hero.png">Tăng cấp tướng</button><button class="irv-tip" data-nav="summon"><img src="${base}summon-hero.png">Chiêu mộ danh tướng</button><button class="irv-tip" data-nav="forge"><img src="${base}equip-gear.png">Mang trang bị</button></div></section>`}<section class="irv-actions"><button class="irv-btn" data-result-action="confirm">${victory?'Xác nhận':'Xác nhận'}</button><button class="irv-btn" data-result-action="${victory?'next':'back'}">${victory?'Ải sau':'Quay lại'}</button></section></main>`;
+  const m=mvpFromSnapshot(snap),name=m?.name||'Chiến tướng',totals=integratedResultStats(m);
+  root.className='show '+(victory?'irv-victory':'irv-defeat');
+  const base=victory?'assets/result-victory-v6/':'assets/result-defeat-v4/';root.innerHTML=`<main class="irv-viewport"><img class="irv-stage" src="${base}victory-stage-original-quality-smooth-v5.apng"><img class="irv-card" src="${base}victory-info-card-portrait-v6.png"><img class="irv-title" src="${base}${victory?'victory-text-clean-smooth-v5.apng':'defeat-clean-loop.apng'}"><div class="irv-hero-wrap"><canvas class="irv-hero ${victory?'run':'fall'}" width="480" height="270"></canvas>${victory?'<canvas class="irv-hero idle" width="480" height="270"></canvas>':''}</div><section class="irv-result"><small>${totals.available?'Xuất sắc nhất phe ta':'Tướng phe ta'}</small><h1>${name}</h1><p>${totals.html}</p></section>${victory?`${renderResultRewards(snap)}`:`<section class="irv-tips"><div class="irv-grid"><button class="irv-tip" data-nav="campaign"><img src="${base}idle-reward.png">Thưởng treo máy</button><button class="irv-tip" data-nav="heroes"><img src="${base}upgrade-hero.png">Tăng cấp tướng</button><button class="irv-tip" data-nav="summon"><img src="${base}summon-hero.png">Chiêu mộ danh tướng</button><button class="irv-tip" data-nav="forge"><img src="${base}equip-gear.png">Mang trang bị</button></div></section>`}<section class="irv-actions"><button class="irv-btn" data-result-action="confirm">${victory?'Xác nhận':'Xác nhận'}</button><button class="irv-btn" data-result-action="${victory?'next':'back'}">${victory?'Ải sau':'Quay lại'}</button></section></main>`;
   if(!window.__HV_RESULT_MOTION_CAN_DRAW?.(m))root.querySelectorAll('canvas.irv-hero').forEach(c=>paintHero(c,m));
  }
  window.__showIntegratedResultV6=show;window.__hideIntegratedResultV6=()=>{root.className='';root.innerHTML=''};
