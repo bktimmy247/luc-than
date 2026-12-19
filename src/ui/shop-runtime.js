@@ -307,48 +307,38 @@
     const shop = opened.shop || P.shop;
     const sold = shop.bought?.length || 0;
     const GEM_ICO = 'assets/ui/menu-v3233/icons/resource-gem-imagen.png';
-    const CARD_X = [8.368, 29.289, 50.209, 71.13];
-    const CARD_Y = [29.397, 52.01];
-    const tone = it => {
-      if (it.type === 'shards') {
-        const rr = DATA?.heroes?.[it.hero]?.rarity;
-        return (rr === 'ssr' || rr === 'ss') ? 'gold' : 'purple';
-      }
-      if (it.type === 'craftpack') return 'purple';
-      return 'blue';
-    };
     const costHtml = it => it.gold
-      ? `<img class="hv-cur-ico" src="assets/items/materials/gold.png" alt="">${fmt(it.gold)}`
-      : `<img class="hv-cur-ico" src="${GEM_ICO}" alt="">${fmt(it.gems)}`;
+      ? `<img class="hv-cur-ico" src="assets/items/materials/gold.png" alt="Vàng">${fmt(it.gold)}`
+      : `<img class="hv-cur-ico" src="${GEM_ICO}" alt="Ngọc">${fmt(it.gems)}`;
     const inner = `
         <button type="button" class="hv-shopc-x" data-shop-back aria-label="Đóng">×</button>
         <b class="hv-shopc-title">Chợ Lục Châu</b>
         <div class="hv-shopf">
-          <button type="button" class="hv-shop-back" data-shop-back aria-label="Về Thành Chính"></button>
-          <b class="hv-shopf-title" data-shop-title>Hắc Thị</b>
-          <span class="hv-shop-chip hv-shopf-pill g" data-shop-gold><img class="hv-cur-ico" src="assets/items/materials/gold.png" alt=""> ${fmt(P.gold)}</span>
-          <span class="hv-shop-chip hv-shopf-pill m" data-shop-gems><img class="hv-cur-ico" src="${GEM_ICO}" alt=""> ${fmt(P.gems)}</span>
+          <header class="hv-shop-canopy">
+            <button type="button" class="hv-shop-back" data-shop-back aria-label="Về Chợ Lục Châu"></button>
+            <b class="hv-shopf-title" data-shop-title>Hắc Thị</b>
+            <span class="hv-shop-chip hv-shopf-pill g" data-shop-gold><img class="hv-cur-ico" src="assets/items/materials/gold.png" alt="Vàng"> ${fmt(P.gold)}</span>
+            <span class="hv-shop-chip hv-shopf-pill m" data-shop-gems><img class="hv-cur-ico" src="${GEM_ICO}" alt="Ngọc"> ${fmt(P.gems)}</span>
+            <span class="hv-shopf-pill c" data-shop-sold aria-label="Đã mua ${sold} trên 8 món">Mua <b>${sold}/8</b></span>
+          </header>
           <div class="hv-shop-shelf" data-shop-shelf>
-            ${(shop.stock || []).slice(0, 8).map((it, i) => {
+            ${(shop.stock || []).slice(0, 8).map(it => {
               const status = purchaseStatus(it, (shop.bought || []).includes(it.k));
               const out = status.state === 'sold';
-              return `<article class="hv-shop-card t-${tone(it)}${out ? ' is-sold' : ''}" data-shop-card="${it.k}" data-shop-state="${status.state}" style="left:${CARD_X[i % 4]}%;top:${CARD_Y[i >> 2]}%" title="${status.message || stallWhat(it)}">
+              return `<article class="hv-shop-card${out ? ' is-sold' : ''}" data-shop-card="${it.k}" data-shop-state="${status.state}" title="${status.message || stallWhat(it)}">
                 <span class="hv-shopf-ic"><img src="${stallIcon(it)}" alt="">${it.qty ? `<em>x${fmt(it.qty)}</em>` : ''}</span>
-                <b>${it.name}</b>
+                <button type="button" class="hv-shop-name" data-shop-detail="${it.k}">${it.name}</button>
                 <span class="hv-shopf-price" data-shop-price="${it.k}">${out ? 'Hôm nay' : costHtml(it)}</span>
                 <button type="button" class="hv-shop-buy" data-shop-buy="${it.k}" ${status.state !== 'ready' ? 'disabled' : ''}>${status.label}</button>
               </article>`;
             }).join('')}
           </div>
-          <div class="hv-shopf-res">
-            <span class="r1" title="Tinh lực">${fmt(P.tinh || 0)}</span>
-            <span class="r2" title="Hoạt lực">${fmt(P.hoat || 0)}</span>
-            <span class="r3" title="Độ tỉnh táo">${fmt(P.stamina || 0)}</span>
-          </div>
-          <span class="hv-shopf-pill c" data-shop-sold>Đã mua <b>${sold}/8</b></span>
-          <div class="hv-shop-note"><span>Mỗi món một lần mỗi ngày · Đổi hàng lúc nửa đêm<br>Tinh/Hoạt mua ở chợ có giới hạn mỗi ngày</span></div>
+          <div class="hv-shop-note"><span>Mỗi món mua một lần mỗi ngày · Đổi hàng lúc nửa đêm</span></div>
         </div>`;
     let root = liveShopRoot();
+    const activeNight = root?.classList.contains('is-tile-open') && root.dataset.scity === 'night';
+    const previousScroll = activeNight ? (root.querySelector('[data-shop-shelf]')?.scrollTop || 0) : 0;
+    const focusKey = activeNight ? document.activeElement?.dataset?.shopBuy : null;
     if (!root) {
       body.innerHTML = `<div id="hvShopRoot" data-testid="hv-shop">${inner}</div>`;
       root = body.querySelector('#hvShopRoot');
@@ -372,6 +362,15 @@
     });
     root.querySelectorAll('[data-shop-card]').forEach(card => {
       card.addEventListener('click', () => showUse(card.getAttribute('data-shop-card')));
+    });
+    if (activeNight && (previousScroll || focusKey)) requestAnimationFrame(() => {
+      if (root.hidden || !root.classList.contains('is-tile-open') || root.dataset.scity !== 'night') return;
+      const shelf = root.querySelector('[data-shop-shelf]');
+      if (shelf) shelf.scrollTop = previousScroll;
+      if (focusKey) {
+        const detail = [...root.querySelectorAll('[data-shop-detail]')].find(el => el.dataset.shopDetail === focusKey);
+        detail?.focus({ preventScroll: true });
+      }
     });
   }
 

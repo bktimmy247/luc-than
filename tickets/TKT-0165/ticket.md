@@ -14,3 +14,11 @@ UI và giao dịch dùng cùng một hàm kiểm chỉ đọc. Thử thiếu/đ�
 thiếu chỗ nhận trọn gói và ưu tiên dấu đã mua. Chơi khách cục bộ: vào Hắc Thị,
 mua một cà phê hợp lệ, thấy trừ đúng Vàng, xem lại trạng thái và không mua
 lại được. Màn nhỏ vẫn phải đọc được nhãn chặn.
+
+## 19/12: bố cục quầy hai cột
+
+Giữ mái gỗ và đèn lồng từ tranh sẵn có, chỉ dùng phần đầu tranh. Tám món
+nằm trong lưới tự cuộn: hai cột trên điện thoại, bốn cột khi đủ chỗ. Thẻ chỉ
+gồm ảnh, tên mở mô tả, giá và trạng thái. Nút cao ít nhất 44 px; số dư và nút
+đóng vẫn thấy khi cuộn. Mua món ở cuối danh sách không đẩy người chơi về đầu.
+Chợ Lục Châu và Tụ Bảo Các giữ nguyên đường vào.
