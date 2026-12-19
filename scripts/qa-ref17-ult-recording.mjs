@@ -55,7 +55,7 @@ for(const hero of HEROES){
     const session='ref17-'+hero;
     const cfg={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,
       objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
-      heroes:[unit('qa-actor',hero,'player',1,{speed:400}),unit('qa-ally-0','luc_anh','player',0),unit('qa-ally-2','dinh_loi','player',2),
+      heroes:[unit('qa-actor',hero,'player',1,{speed:400}),unit('qa-ally-0',hero==='luc_anh'?'thay_mo':'luc_anh','player',0),unit('qa-ally-2','dinh_loi','player',2),
         ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10}))]};
     await page.send('Page.navigate',{url:browser.origin+'/__ref17_blank'});await sleep(400);
     await page.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(cfg))})`);

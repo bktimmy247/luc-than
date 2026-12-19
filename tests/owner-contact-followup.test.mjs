@@ -43,7 +43,8 @@ test('Đình Lôi basic targets enemy, deals damage and grants both guards in th
   c.__hvResolveAction3qAdapter(a,'basic',enemy,'hit1');assert.equal(enemy.hp,80);assert.equal(a.energy,15);
  }
 });
-test('Cổ Nương splits stored true poison over three audible waves, without an extra final damage tick',()=>{
+// owner 19/12/2026 ("Làm cả hai đợt"): each wave's echo is a contact too, so the poison splits over six contacts
+test('Cổ Nương splits stored true poison over the six ultimate contacts (three waves and their echoes), without an extra final damage tick',()=>{
  const {e,a,t}=combat();
  for(let i=0;i<3;i++)e.act(a.id,'basic',t.id);
  const parasite=t.statuses.find(s=>s.type==='parasite');
@@ -52,9 +53,9 @@ test('Cổ Nương splits stored true poison over three audible waves, without a
  const stored=e.storedDotDamage(t.id,parasite);assert.equal(stored,450);
  const cast=e.act(a.id,'ultimate',t.id,{deferCoNuong:true});
  let poison=0;
- for(let i=0;i<3;i++){
+ for(let i=0;i<6;i++){
   const before=t.hp,result=e.resolveCoNuongImpact(a.id,cast.castId,t.id,i);
-  assert.ok(result.ok);assert.ok(before-t.hp>=150);
+  assert.ok(result.ok);assert.ok(before-t.hp>=75);
   const dot=result.events.filter(x=>x.type==='damage'&&x.dot);
   poison+=dot.reduce((n,x)=>n+x.amount,0);
  }

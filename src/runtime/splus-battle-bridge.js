@@ -288,10 +288,12 @@ async function performCoNuongAction(actor,action,target,e,battleId){
     }else{
       for(let wave=0;wave<3;wave++)for(let echo=0;echo<2;echo++){
         events.push({at:1380+wave*900+echo*300,release:true,wave,echo});
-        if(!echo)events.push({at:1380+wave*900+180,hit:wave});
+        // Owner 19/12/2026 ("Làm cả hai đợt"): the echo rings too, so each wave lands two contacts (hit wave*2+echo)
+        events.push({at:1380+wave*900+echo*300+180,hit:wave*2+echo});
       }
     }
     events.sort((a,b)=>a.at-b.at);
+    if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,victims);
     for(const event of events){
       if(!await wait(event.at)||!current())return;
       if(event.release){
@@ -299,17 +301,20 @@ async function performCoNuongAction(actor,action,target,e,battleId){
 
       }else{
         for(const victim of victims)present(()=>e.resolveCoNuongImpact(actor.id,cast.castId,victim.id,event.hit));
-        sound(kind==='basic'?'co-nuong-pierce':cue);
+        if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,9][event.hit>>1]||7,event.hit%2?0:[70,90,120][event.hit>>1]);
+        // the echo contact keeps the wave's one cue (the ultimate's audio is unchanged)
+        if(kind==='basic'||event.hit%2===0)sound(kind==='basic'?'co-nuong-pierce':cue);
       }
     }
     present(()=>e.finishCoNuongCast(actor.id,cast.castId));
+    if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
     state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;
     const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);updateActorHud(actor);
     if(!await wait(kind==='ultimate'?4500:2000)||!current())return;
     setUnitState(actor,'idle',800);state.currentId=null;state.locked=false;
     if(battleHasWinner()){if(!await waitForDefeatExit(battleId))return;if(checkBattleEnd()){splusStateView();return;}}
     void advanceTurn();
-  }finally{info.abort.abort();coNuongActive.delete(info);if(coNuongMotion.get(actor.id)?.start===info.start)coNuongMotion.delete(actor.id);}
+  }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);info.abort.abort();coNuongActive.delete(info);if(coNuongMotion.get(actor.id)?.start===info.start)coNuongMotion.delete(actor.id);}
 }
 async function performSplusAction(actor, action, target) {
   const e=splusCombat(),battleId=state.battleId;
