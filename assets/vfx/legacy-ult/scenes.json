@@ -1,0 +1,590 @@
+{
+ "bach-dien": {
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-30fe43f4.webp",
+   "rows": 2
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-063f7d43.webp",
+   "rows": 1
+  },
+  "hand": {
+   "additive": false,
+   "cellH": 256,
+   "cellW": 96,
+   "cols": 2,
+   "file": "lu-hand-3a55b3db.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-3ac0b458.webp",
+   "rows": 1
+  },
+  "mask": {
+   "additive": false,
+   "cellH": 384,
+   "cellW": 330,
+   "cols": 2,
+   "file": "lu-mask-5f6d3f91.webp",
+   "rows": 1
+  },
+  "shard": {
+   "additive": false,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 4,
+   "file": "lu-shard-8f3847a0.webp",
+   "rows": 1
+  }
+ },
+ "co-nuong": {
+  "bog": {
+   "additive": false,
+   "cellH": 557,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-bog-56518ab2.webp",
+   "rows": 1
+  },
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-9eeff809.webp",
+   "rows": 2
+  },
+  "drop": {
+   "additive": false,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 1,
+   "file": "lu-drop-744a31f6.webp",
+   "rows": 1
+  },
+  "geyser": {
+   "additive": true,
+   "cellH": 256,
+   "cellW": 96,
+   "cols": 3,
+   "file": "lu-geyser-0961a53a.webp",
+   "rows": 1
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 4,
+   "file": "lu-glow-0e0dbb2a.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-58950074.webp",
+   "rows": 1
+  },
+  "moth": {
+   "additive": false,
+   "cellH": 72,
+   "cellW": 72,
+   "cols": 2,
+   "file": "lu-moth-ae58026b.webp",
+   "rows": 1
+  },
+  "sheen": {
+   "additive": true,
+   "cellH": 557,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-sheen-1307b959.webp",
+   "rows": 1
+  }
+ },
+ "hong-thuong": {
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-e725667d.webp",
+   "rows": 2
+  },
+  "feather": {
+   "additive": false,
+   "cellH": 128,
+   "cellW": 48,
+   "cols": 2,
+   "file": "lu-feather-2cec2837.webp",
+   "rows": 1
+  },
+  "form": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-form-f00ab4db.webp",
+   "rows": 1
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 3,
+   "file": "lu-glow-e3012e22.webp",
+   "rows": 1
+  },
+  "lance": {
+   "additive": true,
+   "cellH": 512,
+   "cellW": 64,
+   "cols": 1,
+   "file": "lu-lance-8dd68c65.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-e6d60d65.webp",
+   "rows": 1
+  }
+ },
+ "ky-van": {
+  "array": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-array-744c2bbb.webp",
+   "rows": 1
+  },
+  "bolt": {
+   "additive": true,
+   "cellH": 512,
+   "cellW": 128,
+   "cols": 3,
+   "file": "lu-bolt-96d4c14a.webp",
+   "rows": 1
+  },
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-911f7ae4.webp",
+   "rows": 2
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 4,
+   "file": "lu-glow-d09dfa52.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-62cc14b2.webp",
+   "rows": 1
+  },
+  "needle": {
+   "additive": false,
+   "cellH": 384,
+   "cellW": 48,
+   "cols": 1,
+   "file": "lu-needle-f71494f2.webp",
+   "rows": 1
+  },
+  "scorch": {
+   "additive": false,
+   "cellH": 256,
+   "cellW": 256,
+   "cols": 1,
+   "file": "lu-scorch-56f7c29a.webp",
+   "rows": 1
+  }
+ },
+ "linh-dong": {
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-67d484e4.webp",
+   "rows": 2
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 4,
+   "file": "lu-glow-80133351.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-e935a30b.webp",
+   "rows": 1
+  },
+  "river": {
+   "additive": true,
+   "cellH": 557,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-river-c8f5ef17.webp",
+   "rows": 1
+  },
+  "seal": {
+   "additive": true,
+   "cellH": 512,
+   "cellW": 512,
+   "cols": 1,
+   "file": "lu-seal-e162a428.webp",
+   "rows": 1
+  },
+  "wisp": {
+   "additive": true,
+   "cellH": 160,
+   "cellW": 96,
+   "cols": 3,
+   "file": "lu-wisp-af2325b1.webp",
+   "rows": 1
+  }
+ },
+ "luc-anh": {
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-9cae27ec.webp",
+   "rows": 2
+  },
+  "drop": {
+   "additive": false,
+   "cellH": 96,
+   "cellW": 96,
+   "cols": 3,
+   "file": "lu-drop-6bdb7445.webp",
+   "rows": 1
+  },
+  "enso": {
+   "additive": false,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-enso-7a51db74.webp",
+   "rows": 1
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-9a9dd277.webp",
+   "rows": 1
+  },
+  "inkfall": {
+   "additive": false,
+   "cellH": 225,
+   "cellW": 312,
+   "cols": 8,
+   "file": "lu-inkfall-b0a07408.webp",
+   "rows": 8
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-089d229a.webp",
+   "rows": 1
+  },
+  "mountains": {
+   "additive": false,
+   "cellH": 260,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-mountains-9e4e68c6.webp",
+   "rows": 1
+  },
+  "stroke": {
+   "additive": false,
+   "cellH": 192,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-stroke-1ed88735.webp",
+   "rows": 2
+  }
+ },
+ "ong-pho": {
+  "bits": {
+   "additive": false,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-bits-02fb5617.webp",
+   "rows": 1
+  },
+  "broth": {
+   "additive": false,
+   "cellH": 557,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-broth-a3c6a36a.webp",
+   "rows": 1
+  },
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-ee0628b0.webp",
+   "rows": 2
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-654c6cc4.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-34f22ad6.webp",
+   "rows": 1
+  },
+  "noodle": {
+   "additive": false,
+   "cellH": 64,
+   "cellW": 256,
+   "cols": 1,
+   "file": "lu-noodle-96cb1318.webp",
+   "rows": 1
+  },
+  "puff": {
+   "additive": false,
+   "cellH": 128,
+   "cellW": 128,
+   "cols": 2,
+   "file": "lu-puff-494da458.webp",
+   "rows": 1
+  },
+  "wave": {
+   "additive": false,
+   "cellH": 320,
+   "cellW": 768,
+   "cols": 1,
+   "file": "lu-wave-938ecc32.webp",
+   "rows": 1
+  }
+ },
+ "thay-mo": {
+  "ash": {
+   "additive": false,
+   "cellH": 24,
+   "cellW": 24,
+   "cols": 2,
+   "file": "lu-ash-18ce0686.webp",
+   "rows": 1
+  },
+  "circle": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-circle-cfe5629d.webp",
+   "rows": 1
+  },
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-e91b4e58.webp",
+   "rows": 2
+  },
+  "flame": {
+   "additive": true,
+   "cellH": 224,
+   "cellW": 96,
+   "cols": 3,
+   "file": "lu-flame-e2b63c0a.webp",
+   "rows": 1
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-55e35da3.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-ae0a7f63.webp",
+   "rows": 1
+  },
+  "talisman": {
+   "additive": false,
+   "cellH": 112,
+   "cellW": 48,
+   "cols": 2,
+   "file": "lu-talisman-37fb982f.webp",
+   "rows": 1
+  }
+ },
+ "tich-dao": {
+  "bloom": {
+   "additive": true,
+   "cellH": 384,
+   "cellW": 384,
+   "cols": 1,
+   "file": "lu-bloom-378d3273.webp",
+   "rows": 1
+  },
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-301228b7.webp",
+   "rows": 2
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-c4f034d2.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-27c7c893.webp",
+   "rows": 1
+  },
+  "mark": {
+   "additive": true,
+   "cellH": 512,
+   "cellW": 512,
+   "cols": 1,
+   "file": "lu-mark-31619492.webp",
+   "rows": 1
+  },
+  "moon": {
+   "additive": true,
+   "cellH": 256,
+   "cellW": 256,
+   "cols": 1,
+   "file": "lu-moon-de6ebd02.webp",
+   "rows": 1
+  },
+  "petal": {
+   "additive": false,
+   "cellH": 48,
+   "cellW": 48,
+   "cols": 4,
+   "file": "lu-petal-b8b7f938.webp",
+   "rows": 1
+  },
+  "slash": {
+   "additive": true,
+   "cellH": 160,
+   "cellW": 512,
+   "cols": 1,
+   "file": "lu-slash-db9a4eed.webp",
+   "rows": 2
+  }
+ },
+ "tieu-phong": {
+  "blade": {
+   "additive": true,
+   "cellH": 192,
+   "cellW": 512,
+   "cols": 1,
+   "file": "lu-blade-6646414d.webp",
+   "rows": 2
+  },
+  "cloud": {
+   "additive": false,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-cloud-aeaa8cba.webp",
+   "rows": 2
+  },
+  "glow": {
+   "additive": true,
+   "cellH": 64,
+   "cellW": 64,
+   "cols": 2,
+   "file": "lu-glow-7d16e84f.webp",
+   "rows": 1
+  },
+  "leaf": {
+   "additive": false,
+   "cellH": 48,
+   "cellW": 48,
+   "cols": 4,
+   "file": "lu-leaf-391bafb8.webp",
+   "rows": 1
+  },
+  "light": {
+   "additive": true,
+   "cellH": 435,
+   "cellW": 800,
+   "cols": 1,
+   "file": "lu-light-cc1455b1.webp",
+   "rows": 1
+  },
+  "swirl": {
+   "additive": true,
+   "cellH": 1024,
+   "cellW": 1024,
+   "cols": 1,
+   "file": "lu-swirl-bc5fdf91.webp",
+   "rows": 1
+  },
+  "tornado": {
+   "additive": true,
+   "cellH": 512,
+   "cellW": 192,
+   "cols": 1,
+   "file": "lu-tornado-606771f5.webp",
+   "rows": 1
+  }
+ }
+}

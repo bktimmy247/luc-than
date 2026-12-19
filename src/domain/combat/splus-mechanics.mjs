@@ -1540,7 +1540,7 @@ export function createSplusMechanics(options={}) {
         const cast={id:currentAction.id,action:currentAction,kind:action,targets:(action==='basic'?[target]:legal).map(t=>t.id),resolved:[],marked:[],dealt:0};
         actor.splus.memory.harpCast=cast;
         if(settings.deferCoNuong)return {ok:true,castId:cast.id,targetIds:cast.targets.slice(),events:events.slice(startIndex)};
-        const count=action==='ultimate'?3:12;
+        const count=action==='ultimate'?CO_NUONG_ULT_CONTACTS:12;
         for(let hit=0;hit<count;hit++)for(const id of cast.targets)resolveCoNuongImpact(actor.id,cast.id,id,hit);
         finishCoNuongCast(actor.id,cast.id);
         return {ok:true,events:events.slice(startIndex)};
@@ -1577,6 +1577,12 @@ export function createSplusMechanics(options={}) {
         }
         resolveHongThuongFinale(actor.id,cast.id);
         delete actor.splus.memory.spearCast;
+      }else if(action==='ultimate'&&settings.deferContacts&&(key(actor)==='ky_van'||key(actor)==='linh_dong')){
+        // Owner 19/12/2026 ("Làm cả hai đợt"): Kỷ Vân's lightning and Linh Đồng's ghost sweep touch each enemy
+        // more than once, so the runtime resolves one share of the ultimate per visible contact (resolveContactImpact).
+        const cast={id:currentAction.id,action:currentAction,targets:legal.map(t=>t.id),resolved:[]};
+        actor.splus.memory.contactCast=cast;
+        return {ok:true,castId:cast.id,targetIds:cast.targets.slice(),events:events.slice(startIndex)};
       }else resolveSkill(actor,action,target);
       if(action!=='basic')actor.splus.cooldowns[action]=round+(action==='skill'?defaults.skillCooldown:0)+(has(actor,'cooldownDelay')?1:0);
       if(action==='ultimate'&&key(actor)==='cuu_trieu'&&n(actor.kills)>killsBefore&&actor.splus.memory.extraRound!==round&&!has(actor,'noExtraTurn')&&alive(actor)){actor.splus.memory.extraRound=round;emit('extraTurn',actor,actor);}
@@ -1617,6 +1623,34 @@ export function createSplusMechanics(options={}) {
       nyxAfterStrike(actor,target,cast,false);
       return {ok:true,type:f.type,targetId:f.targetId,events:events.slice(startIndex)};
     }finally{currentAction=previous;}
+  }
+  // One visible contact of a split ultimate: `count` contacts per target share the old single hit
+  // (contactFraction), the stun or silence still rolls once, on the last contact.
+  function resolveContactImpact(actorId,castId,targetId,index,count){
+    const actor=unit(actorId),cast=actor?.splus?.memory?.contactCast,target=unit(targetId),token=targetId+':'+index;
+    if(!cast||cast.id!==castId||!Number.isInteger(count)||count<1||count>6||!Number.isInteger(index)||index<0||index>=count||!cast.targets.includes(targetId)||cast.resolved.includes(token))return {ok:false,events:[]};
+    cast.resolved.push(token);if(!alive(actor)||!alive(target))return {ok:true,events:[]};
+    const previous=currentAction,startIndex=events.length;currentAction=cast.action;
+    try{
+      const k=key(actor),r=rules(actor,'ultimate'),last=index===count-1;
+      if(k==='ky_van'){
+        damage(actor,target,{multiplier:n(r.multiplier,1.2),contactFraction:1/count,action:'ultimate',type:'elemental'});
+        if(last&&alive(target)&&rng('splus.ky-van-stun')<clamp(n(r.stunChance,.3))){
+          const stun=buff(actor,target,'stun',0,null,{remainingTurns:1});
+          if(stun&&(target.statuses||[]).includes(stun))buff(actor,target,'antiHeal',1,null,{remainingTurns:1});
+        }
+      }else if(k==='linh_dong'){
+        damage(actor,target,{multiplier:defaults.aoeUltimateMultiplier,contactFraction:1/count,action:'ultimate'});
+        if(last&&alive(target))buff(actor,target,'silence',0,1);
+      }
+      return {ok:true,events:events.slice(startIndex)};
+    }finally{currentAction=previous;}
+  }
+  function finishContactCast(actorId,castId){
+    const actor=unit(actorId),cast=actor?.splus?.memory?.contactCast;if(!cast||cast.id!==castId)return false;
+    const previous=currentAction;currentAction=cast.action;
+    try{delete actor.splus.memory.contactCast;actor.splus.cooldowns.ultimate=round+(has(actor,'cooldownDelay')?1:0);afterAction(actor,'ultimate');return true;}
+    finally{currentAction=previous;}
   }
   function resolveAuthoredImpact(actorId,castId,targetId,index){
     const actor=unit(actorId),target=unit(targetId),cast=actor?.splus?.memory?.authoredCast,token=targetId+':'+index;
@@ -1667,9 +1701,12 @@ export function createSplusMechanics(options={}) {
       return true;
     }finally{currentAction=previous;}
   }
+  // Owner 19/12/2026 ("Làm cả hai đợt"): each of Cổ Nương's three ultimate waves rings twice (the echo), so the
+  // ultimate lands six contacts per target sharing the same total (contactFraction 1/6, poison 1/6 per contact).
+  const CO_NUONG_ULT_CONTACTS=6;
   function resolveCoNuongImpact(actorId,castId,targetId,hitIndex){
     const actor=unit(actorId),cast=actor?.splus?.memory?.harpCast,target=unit(targetId);
-    const count=cast?.kind==='ultimate'?3:12,token=targetId+':'+hitIndex;
+    const count=cast?.kind==='ultimate'?CO_NUONG_ULT_CONTACTS:12,token=targetId+':'+hitIndex;
     if(!cast||cast.id!==castId||!Number.isInteger(hitIndex)||hitIndex<0||hitIndex>=count||!cast.targets.includes(targetId)||cast.resolved.includes(token))return {ok:false,events:[]};
     cast.resolved.push(token);
     if(!alive(actor)||!alive(target))return {ok:true,events:[]};
@@ -2293,7 +2330,7 @@ export function createSplusMechanics(options={}) {
       default:D(target,defaults.singleUltimateMultiplier);return;
     }
   }
-  return {schema:'an-ba-dao-splus-combat/v2',profileVersion:'splus-profile/2026-09-08-v2',units,events,unit,start,beginTurn,beginRound,finishRound,consumeTurnStatuses,act,resolveAuthoredImpact,finishAuthoredCast,nextAuthoredFollowUp,resolveAuthoredFollowUp,resolveBeAnImpact,finishBeAnCast,resolveCoNuongImpact,finishCoNuongCast,resolveTieuPhongImpact,finishTieuPhongCast,resolveTichDaoImpact,resolveTichDaoExecute,nextTichDaoExecution,resolveTichDaoExecution,tichDaoOpeningTarget,tichDaoStrikeTarget,finishTichDaoCast,resolveHongThuongHit,nextHongThuongCluster,nextHongThuongFinale,resolveHongThuongFinale,finishHongThuongCast,hongThuongStacks,damage,consumeHitAttempt,heal,shield,gainRage:energy,addStatus,restoreStatus,extendStatus,storedDotDamage,cleanse,hasStatus:(targetId,type)=>has(unit(targetId),type),modifiers,stat,canUse,canMove,targets,chooseAction,hud,get round(){return round;}};
+  return {schema:'an-ba-dao-splus-combat/v2',profileVersion:'splus-profile/2026-09-08-v2',units,events,unit,start,beginTurn,beginRound,finishRound,consumeTurnStatuses,act,resolveAuthoredImpact,finishAuthoredCast,nextAuthoredFollowUp,resolveAuthoredFollowUp,resolveContactImpact,finishContactCast,resolveBeAnImpact,finishBeAnCast,resolveCoNuongImpact,finishCoNuongCast,resolveTieuPhongImpact,finishTieuPhongCast,resolveTichDaoImpact,resolveTichDaoExecute,nextTichDaoExecution,resolveTichDaoExecution,tichDaoOpeningTarget,tichDaoStrikeTarget,finishTichDaoCast,resolveHongThuongHit,nextHongThuongCluster,nextHongThuongFinale,resolveHongThuongFinale,finishHongThuongCast,hongThuongStacks,damage,consumeHitAttempt,heal,shield,gainRage:energy,addStatus,restoreStatus,extendStatus,storedDotDamage,cleanse,hasStatus:(targetId,type)=>has(unit(targetId),type),modifiers,stat,canUse,canMove,targets,chooseAction,hud,get round(){return round;}};
 }
 
 
