@@ -427,9 +427,16 @@ function prepareHuntSettle(player, { day, dmg, killed, addsDown, hpMax, chapters
       if (next.so != null) player.so = next.so;
       if (next.stamina != null) player.stamina = next.stamina;
       if (next.shards) player.shards = next.shards;
-      return { ok: true };
+      if (next.gearDrop) {
+        player.gearPity = { ...player.gearPity, hunt: next.gearDrop.pity };
+        player.gearDay = { ...player.gearDay, [next.gearDrop.key]: next.gearDrop.hits };
+        player.itemSeq = next.gearDrop.item.uid;
+        player.inventory = [...(player.inventory || []), next.gearDrop.item];
+      }
+      return { ok: true, gearUid: next.gearDrop?.item.uid ?? null };
     };
     if (!run) {
+      if (next.gearDrop) return { ok: false, code: 'NO_SETTLEMENT_OWNER' };
       apply(P);
       persist?.();
       return { ok: true };
@@ -513,15 +520,16 @@ function prepareHuntSettle(player, { day, dmg, killed, addsDown, hpMax, chapters
       toast?.(result.message);
       return result;
     }
-    if (!commitHunt(result, 'hunt.start:' + dayNow() + ':' + (P.hunt?.attempts || 0), 'hunt.start').ok) {
-      return result;
-    }
+    const startKey = dayNow() + ':' + (P.hunt?.attempts || 0);
+    const tx = commitHunt(result, 'hunt.start:' + startKey, 'hunt.start');
+    if (!tx.ok || tx.duplicate) return { ...tx, ok: false, code: 'HUNT_START_NOT_SAVED' };
     questProgress?.('hunt', 1);
     refreshResbar?.();
     if (typeof DATA === 'object') DATA.encounters.__hunt = result.encounter;
     if (typeof ST === 'object') {
       ST.mode = 'hunt';
       ST.huntTurns = 0;
+      ST.huntAttempt = startKey;
     }
     try { if (typeof bgmPlayer !== 'undefined' && bgmPlayer) bgmPlayer.pause(); window.HonVietAudio?.stopMusic?.(); } catch {}
     runBattle?.('__hunt', () => {
@@ -532,11 +540,145 @@ function prepareHuntSettle(player, { day, dmg, killed, addsDown, hpMax, chapters
     return result;
   }
 
+  function openGearReveal(uid) {
+    const itemOf = id => (P.inventory || []).find(item => item.uid === id);
+    const item = itemOf(uid);
+    if (!item || item.from !== 'boss' || ST?.screen !== 'hunt') return;
+    const api = window.HonVietAccountGear?.heroDetailGear;
+    const slots = (api?.slots || []).filter(slot => slot.kind === item.slot);
+    const rare = item.rar === 'ssr' || item.rar === 'ss';
+    let slotId = (slots.find(slot => P.gear?.[slot.id] == null) || slots[0])?.id;
+    let compared = false;
+    let displayedUid;
+    const focusFrom = document.activeElement;
+    document.querySelector('.hvh-loot')?.close();
+    const cue = new AbortController();
+    const node = (tag, className, copy) => {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (copy != null) el.textContent = copy;
+      return el;
+    };
+    const createButton = (copy, onClick, className = '') => {
+      const button = node('button', className, copy);
+      button.type = 'button';
+      button.addEventListener('click', onClick);
+      return button;
+    };
+    const dialog = node('dialog', 'hvh-loot' + (rare ? ' is-rare' : ''));
+    dialog.setAttribute('aria-labelledby', 'hvhLootTitle');
+    const title = node('h2', '', 'Chiến lợi phẩm Săn Boss');
+    title.id = 'hvhLootTitle';
+    const content = node('div', 'hvh-loot-content');
+    const close = createButton('Để sau', () => dialog.close(), 'hvh-loot-alt');
+    dialog.append(node('p', 'hvh-loot-kicker', 'ĐÃ CẤT VÀO TÚI ĐỒ'), title, content);
+    dialog.addEventListener('close', () => {
+      cue.abort();
+      dialog.remove();
+      if (focusFrom?.isConnected && focusFrom !== document.body) focusFrom.focus({ preventScroll: true });
+    }, { once: true });
+
+    const stat = gear => (typeof hvShownItemStat === 'function' ? hvShownItemStat(gear) : itemStat(gear));
+    const statLabel = DATA?.items?.statName?.[item.slot] || 'Chỉ số chính';
+    const gearCard = (caption, gear) => {
+      const card = node('section', 'hvh-loot-card');
+      card.append(node('small', '', caption));
+      if (!gear) { card.append(node('p', '', 'Ô trống')); return card; }
+      const art = api?.art?.(slotId, gear) || window.honVietEquipmentAssetFor?.(gear);
+      if (art) { const img = node('img'); img.src = art; img.alt = ''; card.append(img); }
+      card.append(
+        node('strong', '', itemName(gear)),
+        node('span', 'hvh-loot-rarity', String(gear.rar || '').toUpperCase() + ' · +' + (gear.lvl || 0)),
+        node('span', '', statLabel + ' +' + fmt(stat(gear)))
+      );
+      if (typeof hvAffixLinesHtml === 'function') {
+        const affixes = node('div', 'hvh-loot-affixes');
+        affixes.innerHTML = hvAffixLinesHtml(gear);
+        if (affixes.textContent.trim()) card.append(affixes);
+      }
+      return card;
+    };
+    function draw(message) {
+      content.replaceChildren();
+      const owned = itemOf(uid);
+      const equippedUid = P.gear?.[slotId] ?? null;
+      const current = itemOf(equippedUid);
+      const cards = node('div', 'hvh-loot-cards');
+      if (compared) cards.append(gearCard('Đang mặc', current));
+      cards.append(gearCard('Món vừa nhận', item));
+      content.append(cards);
+      const notice = node('p', 'hvh-loot-note', message || '');
+      notice.setAttribute('role', 'status');
+      const actions = node('div', 'hvh-loot-actions');
+      if (compared && slots.length) {
+        displayedUid = equippedUid;
+        const label = node('label', 'hvh-loot-slot', 'Ô trang bị toàn đội');
+        const pick = node('select');
+        for (const slot of slots) {
+          const occupied = itemOf(P.gear?.[slot.id]);
+          const opt = node('option', '', slot.id + ' · ' + slot.name + (occupied ? ' — ' + itemName(occupied) : ' — Ô trống'));
+          opt.value = slot.id;
+          pick.append(opt);
+        }
+        pick.value = slotId;
+        pick.addEventListener('change', () => { slotId = pick.value; draw(); content.querySelector('select')?.focus(); });
+        label.append(pick);
+        content.insertBefore(label, cards);
+        const diff = (Number(stat(item)) || 0) - (Number(current && stat(current)) || 0);
+        if (!message) notice.textContent = equippedUid === uid ? 'Đang trang bị ở ô này.'
+          : 'Chỉ số chính: ' + (diff > 0 ? '+' : '') + fmt(diff) + ' ' + statLabel
+          + (current ? ' · Món đang mặc sẽ về Túi Đồ.' : '');
+        if (owned && equippedUid !== uid) {
+          actions.append(createButton(current ? 'Thay ở ô ' + slotId : 'Trang bị vào ô ' + slotId, () => {
+            if ((P.gear?.[slotId] ?? null) !== displayedUid) return draw('Ô đã thay đổi. So sánh lại trước khi trang bị.');
+            const outcome = api.change(slotId, uid, 'equip');
+            if (!outcome?.ok || P.gear?.[slotId] !== uid) return draw(outcome?.message || 'Chưa lưu được trang bị. Món đồ vẫn ở Túi Đồ.');
+            refreshResbar?.();
+            draw('Đã trang bị vào ô ' + slotId + '.');
+            close.focus();
+          }, 'hvh-loot-primary'));
+        }
+      } else if (owned && slots.length) {
+        actions.append(createButton('So sánh trang bị', () => {
+          compared = true;
+          draw();
+          content.querySelector('select')?.focus();
+        }, 'hvh-loot-primary'));
+      } else if (!message) notice.textContent = 'Món đồ đã ở Túi Đồ. Chưa có ô trang bị phù hợp.';
+      actions.append(close);
+      content.append(notice, actions);
+    }
+    draw();
+    document.body.append(dialog);
+    if (typeof dialog.showModal !== 'function') { dialog.remove(); return; }
+    dialog.showModal();
+    close.focus();
+    if (rare) void window.HonVietSfx?.play?.('hunt-gear-reveal', { group: 'ui', gain: item.rar === 'ssr' ? .68 : .5, signal: cue.signal, maxDelayMs: 480 });
+  }
+
+  function stageGearDrop(result, day) {
+    if (!result.killed || typeof rollHuntDrop !== 'function' || typeof buildDropItem !== 'function') return;
+    const key = result.boss.id + ':' + day;
+    const hits = Number(P.gearDay?.[key]) || 0;
+    const roll = rollHuntDrop({ bossId: result.boss.id, firstOfDay: hits === 0, pity: Number(P.gearPity?.hunt) || 0, overCap: hits >= 1, rng: Math.random });
+    const slots = ['weapon', 'armor', 'charm', 'boots'];
+    const slot = slots[Math.floor(Math.random() * slots.length)];
+    const lastUid = (P.inventory || []).reduce((uid, item) => Number.isSafeInteger(item?.uid) ? Math.max(uid, item.uid) : uid, Number(P.itemSeq) || 0);
+    const item = buildDropItem({ uid: lastUid + 1, slot, rar: roll.rar, source: 'boss',
+      rollAffixes: typeof rollAffixes === 'function' ? rollAffixes : null });
+    if (item) result.gearDrop = { item, key, hits: hits + 1, pity: roll.pity };
+  }
+
   function honVietSettle(snap) {
     const shot = snap || battleSnapshot();
     if (!shot) return { ok: false, code: 'MISSING_SNAPSHOT' };
+    const day = dayNow();
+    const attempt = typeof ST === 'object' ? ST.huntAttempt : null;
+    const key = attempt ? 'hunt.settle:' + attempt : 'hunt.settle:' + day + ':' + (shot.dmg || 0);
+    const previous = typeof hvReceiptForCommand === 'function' ? hvReceiptForCommand(key) : null;
+    if (previous) return previous;
     const result = prepareHuntSettle(P, {
-      day: dayNow(),
+      day,
       dmg: shot.dmg,
       killed: shot.killed,
       addsDown: shot.addsDown,
@@ -544,40 +686,23 @@ function prepareHuntSettle(player, { day, dmg, killed, addsDown, hpMax, chapters
       chapters: P.clearedChapters
     });
     if (!result.ok) return result;
-    // Owner 2026-10-25: hạ boss săn thì rơi 1 món trang bị (bảng riêng, tỉ lệ cao hơn phó bản).
-    try {
-      if (shot.killed && typeof rollHuntDrop === 'function' && typeof buildDropItem === 'function') {
-        const day = dayNow();
-        const bossId = todayBoss(day).id;
-        P.gearPity = P.gearPity || {}; P.gearDay = P.gearDay || {};
-        const key = bossId + ':' + day;
-        const hits = Number(P.gearDay[key]) || 0;
-        const roll = rollHuntDrop({ bossId, firstOfDay: hits === 0, pity: Number(P.gearPity.hunt) || 0, overCap: hits >= 1, rng: Math.random });
-        P.gearPity.hunt = roll.pity;
-        P.gearDay[key] = hits + 1;
-        const slot = ['weapon', 'armor', 'charm', 'boots'][Math.floor(Math.random() * 4)];
-        const item = buildDropItem({ uid: (Number(P.itemSeq) || 0) + 1, slot, rar: roll.rar, source: 'boss',
-          rollAffixes: typeof rollAffixes === 'function' ? rollAffixes : null });
-        if (item) { P.itemSeq = item.uid; P.inventory = P.inventory || []; P.inventory.push(item); result.gearDrop = item; }
+    stageGearDrop(result, day);
+    const tx = commitHunt(result, key, 'hunt.settle');
+    if (!tx.ok) return { ...tx, code: tx.code || 'SETTLEMENT_FAILED' };
+    if (tx.duplicate) return tx;
+    deliver(result);
+    refreshResbar?.();
+    // Only reveal an item identified by the successful settlement receipt.
+    const uid = tx.receipt?.result?.gearUid;
+    const item = Number.isSafeInteger(uid) && (P.inventory || []).find(x => x.uid === uid);
+    if (item) {
+      const rarity = String(item.rar).toLowerCase();
+      if (rarity === 'ss' || rarity === 'ssr') {
+        window.HV_MARQUEE?.announce('boss_drop', { item: itemName(item), boss: result.boss.name, rarity: rarity === 'ssr' ? 'legend' : 'epic' });
       }
-    } catch (_) {}
-    if (result.gearDrop && typeof itemName === 'function') {
-      result.toasts = result.toasts || [];
-      result.toasts.push('🎁 Rơi trang bị: ' + itemName(result.gearDrop) + ' (' + String(result.gearDrop.rar).toUpperCase() + ')');
-      // Owner 2026-11-04: do hiem tu boss -> chu chay + loa he thong
-      try {
-        const rr = String(result.gearDrop.rar || '').toLowerCase();
-        if (rr === 'ss' || rr === 'ssr') {
-          const bz = typeof todayBoss === 'function' ? todayBoss(dayNow()) : null;
-          window.HV_MARQUEE?.announce('boss_drop', { item: itemName(result.gearDrop), boss: (bz && (bz.name || bz.title)) || 'Boss Săn', rarity: rr === 'ssr' ? 'legend' : 'epic' });
-        }
-      } catch (_) {}
+      requestAnimationFrame(() => openGearReveal(uid));
     }
-    if (commitHunt(result, 'hunt.settle:' + dayNow() + ':' + (shot.dmg || 0), 'hunt.settle').ok) {
-      deliver(result);
-      refreshResbar?.();
-    }
-    return result;
+    return { ...result, gearDrop: item || null, receipt: tx.receipt, duplicate: false };
   }
 
   // Trạng thái sheet phải sống ngoài lần render: renderLacquer() bị gọi lại
@@ -733,7 +858,7 @@ function prepareHuntSettle(player, { day, dmg, killed, addsDown, hpMax, chapters
   const baseStart = typeof startHunt === 'function' ? startHunt : null;
   startHunt = function honVietStartHunt() {
     const result = honVietStart();
-    if (!result.ok && result.code !== 'NO_CONTRACT' && result.code !== 'NO_ATTEMPTS' && result.code !== 'INSUFFICIENT_STAMINA' && baseStart) {
+    if (!result.ok && result.code !== 'NO_CONTRACT' && result.code !== 'NO_ATTEMPTS' && result.code !== 'INSUFFICIENT_STAMINA' && result.code !== 'HUNT_START_NOT_SAVED' && baseStart) {
       return baseStart();
     }
     return result;
@@ -742,7 +867,7 @@ function prepareHuntSettle(player, { day, dmg, killed, addsDown, hpMax, chapters
   const baseSettle = typeof huntSettle === 'function' ? huntSettle : null;
   huntSettle = function honVietHuntSettle() {
     const result = honVietSettle();
-    if ((!result || !result.ok) && baseSettle) return baseSettle();
+    if (result?.code === 'MISSING_SNAPSHOT' && !ST?.huntAttempt && baseSettle) return baseSettle();
     return result;
   };
 
