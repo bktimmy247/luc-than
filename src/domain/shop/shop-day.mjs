@@ -172,6 +172,25 @@ export function shopStaminaPackAvailability(stamina, qty, stamCap = SHOP_STAM_CA
   return { ok: true, stamina: current + amount };
 }
 
+// Read-only view of the same checks the purchase path enforces. The caller
+// supplies the freshly opened stock item and its same-day bought flag.
+export function shopPurchaseAvailability(player, item, { bought = false, stamCap } = {}) {
+  if (!item) return shopFail('UNKNOWN_ITEM', 'Món này không có trên quầy hôm nay.');
+  if (bought) return shopFail('ALREADY_BOUGHT', 'Món này hết hàng hôm nay.');
+  if (item.type === 'shards' && !item.hero) return shopFail('UNKNOWN_HERO', 'Gói ký ức chưa chọn được tướng.');
+  const staminaPack = item.type === 'stam'
+    ? shopStaminaPackAvailability(player?.stamina, item.qty, stamCap)
+    : null;
+  if (staminaPack && !staminaPack.ok) return staminaPack;
+  const gold = Math.max(0, asInt(player?.gold, 0));
+  const gems = Math.max(0, asInt(player?.gems, 0));
+  const costGold = asInt(item.gold, 0);
+  const costGems = asInt(item.gems, 0);
+  if (costGold && gold < costGold) return shopFail('NOT_ENOUGH_GOLD', 'Không đủ vàng.');
+  if (costGems && gems < costGems) return shopFail('NOT_ENOUGH_GEMS', 'Không đủ 💎.');
+  return { ok: true, staminaPack, gold, gems, costGold, costGems };
+}
+
 export function prepareShopBuy(player, key, opts = {}) {
   const opened = prepareShopOpen(player, opts);
   if (!opened.ok) return opened;
@@ -182,19 +201,9 @@ export function prepareShopBuy(player, key, opts = {}) {
   };
   const k = String(key || '');
   const item = shop.stock.find(it => it.k === k);
-  if (!item) return shopFail('UNKNOWN_ITEM', 'Món này không có trên quầy hôm nay.');
-  if (shop.bought.includes(k)) return shopFail('ALREADY_BOUGHT', 'Món này hết hàng hôm nay.');
-  if (item.type === 'shards' && !item.hero) return shopFail('UNKNOWN_HERO', 'Gói ký ức chưa chọn được tướng.');
-  const staminaPack = item.type === 'stam'
-    ? shopStaminaPackAvailability(player?.stamina, item.qty, opts.stamCap)
-    : null;
-  if (staminaPack && !staminaPack.ok) return staminaPack;
-  const gold = Math.max(0, asInt(player?.gold, 0));
-  const gems = Math.max(0, asInt(player?.gems, 0));
-  const costGold = asInt(item.gold, 0);
-  const costGems = asInt(item.gems, 0);
-  if (costGold && gold < costGold) return shopFail('NOT_ENOUGH_GOLD', 'Không đủ vàng.');
-  if (costGems && gems < costGems) return shopFail('NOT_ENOUGH_GEMS', 'Không đủ 💎.');
+  const available = shopPurchaseAvailability(player, item, { bought: shop.bought.includes(k), stamCap: opts.stamCap });
+  if (!available.ok) return available;
+  const { staminaPack, gold, gems, costGold, costGems } = available;
   let nextGold = gold - costGold;
   let nextGems = gems - costGems;
   const shards = cloneMap(player?.shards);

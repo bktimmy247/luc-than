@@ -212,7 +212,7 @@ test('L08-P4: lacquer screen is wired and does not add a second hub landmark', (
   assert.match(ui, /OFFICIAL_ROSTER_12_IDS/);
   assert.doesNotMatch(ui, /data-art-go="shop"/);
   assert.match(css, /#hvShopRoot/);
-  assert.match(css, /[.]hv-shop-shelf/);
+  assert.match(css, /[.]hv-night-shelf/);
   assert.match(inject, /shop-day[.]mjs/);
   new Function(ui);
   const build = join(root, 'scripts/build-static.mjs');
