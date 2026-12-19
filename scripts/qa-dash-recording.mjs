@@ -5,7 +5,7 @@
 // Usage: node scripts/qa-dash-recording.mjs <label>
 // Output: evidence/dash/<label>/<clip>.mp4 and, with HV_EMIT_FRAMES=1, HV_REC lines in the job log.
 import { startBrowser } from './qa-battle-readiness-browser.mjs';
-import { mkdirSync, writeFileSync, writeSync, rmSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, writeSync, rmSync, readFileSync, appendFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { resolve, join } from 'node:path';
 
@@ -32,7 +32,7 @@ async function record(page,clip,run,{maxWidth,maxHeight}){
       page.send('Page.screencastFrameAck',{sessionId:e.params.sessionId}).catch(()=>{});}
     if(list.length>4000)list.splice(0,list.length-500);
   },8);
-  await page.send('Page.startScreencast',{format:'jpeg',quality:62,maxWidth,maxHeight,everyNthFrame:1});
+  await page.send('Page.startScreencast',{format:'jpeg',quality:72,maxWidth,maxHeight,everyNthFrame:1});
   let info={};
   try{info=await run()||{};}finally{on=false;await page.send('Page.stopScreencast').catch(()=>{});await sleep(200);clearInterval(pump);}
   const row={...info,frames:frames.length,seconds:frames.length?+(frames.at(-1).t-frames[0].t).toFixed(2):0};
@@ -40,7 +40,9 @@ async function record(page,clip,run,{maxWidth,maxHeight}){
     const lines=[];for(let i=0;i<frames.length;i++){lines.push(`file '${frames[i].file}'`);lines.push('duration '+Math.max(.001,(frames[i+1]?.t??frames[i].t+1/30)-frames[i].t).toFixed(4));}
     lines.push(`file '${frames.at(-1).file}'`);writeFileSync(join(out,clip,'frames.txt'),lines.join('\n'));
     try{execFileSync('ffmpeg',['-y','-loglevel','error','-f','concat','-safe','0','-i',join(out,clip,'frames.txt'),'-vf','fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2','-pix_fmt','yuv420p','-c:v','libx264','-crf','20',join(out,clip+'.mp4')]);}catch(e){row.ffmpeg=String(e.message||e);}
-    if(process.env.HV_EMIT_FRAMES==='1')for(let i=0;i<frames.length;i++)writeSync(1,'HV_REC:'+label+':'+clip+':'+i+':'+(frames[i].t-frames[0].t).toFixed(4)+':'+readFileSync(frames[i].file).toString('base64')+'\n');
+    // Frame lines go to a file the workflow prints in its own step: writing ~15 MB straight to the job's stdout
+    // pipe failed with EAGAIN and lost every clip after the first two.
+    if(process.env.HV_EMIT_FRAMES==='1')for(let i=0;i<frames.length;i++)appendFileSync(join(out,'hv_rec.txt'),'HV_REC:'+label+':'+clip+':'+i+':'+(frames[i].t-frames[0].t).toFixed(4)+':'+readFileSync(frames[i].file).toString('base64')+'\n');
   }
   report.clips[clip]=row;
   console.log('CLIP',clip,JSON.stringify(row));
@@ -48,7 +50,7 @@ async function record(page,clip,run,{maxWidth,maxHeight}){
 
 for(const {hero,actions} of PLAN){
   const clip='luot-'+hero;
-  const page=await browser.page(960,540,2);
+  const page=await browser.page(960,540,1); // dpr 1: dpr 2 gave only ~14 fps on the runner, too few for a 240 ms dash
   try{
     const session='dash-'+hero+'-'+label;
     const cfg={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,
@@ -74,7 +76,7 @@ for(const {hero,actions} of PLAN){
         steps.push({action:a,ok});await sleep(a==='ultimate'?1200:700);
       }
       return {steps,dashPose:await page.evaluate('typeof authoredDashPose!=="undefined"').catch(()=>null)};
-    },{maxWidth:1280,maxHeight:720});
+    },{maxWidth:960,maxHeight:540});
   }catch(error){report.errors.push(hero+': '+String(error.stack||error));}
   finally{report.clips[clip]??={};report.clips[clip].exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,5);await page.close().catch(()=>{});}
 }

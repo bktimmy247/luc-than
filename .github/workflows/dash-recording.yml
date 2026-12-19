@@ -50,12 +50,16 @@ jobs:
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node ../pr/scripts/qa-dash-recording.mjs ${{ matrix.side }}
+      - name: Emit frames
+        if: always()
+        run: cat target/evidence/dash/*/hv_rec.txt 2>/dev/null || true
       - name: Collect
         if: always()
         run: |
           mkdir -p evidence
           cp -r target/evidence/dash/* evidence/ 2>/dev/null || true
           find evidence -name frames -type d -prune -exec rm -rf {} +
+          find evidence -name hv_rec.txt -delete
           ls -laR evidence | head -40
       - uses: actions/upload-artifact@v4
         if: always()
