@@ -36,7 +36,7 @@ test('timeline paces victory and defeat entrances', () => {
     const steps = tl[kind];
     assert.ok(Array.isArray(steps) && steps.length >= 8, kind);
     const at = (el) => steps.find((s) => s.el === el);
-    for (const el of ['flash', 'title', 'mvp', 'count', 'items', 'actions']) assert.ok(at(el), `${kind} ${el}`);
+    for (const el of ['flash', 'title', 'mvp', 'stats', 'items', 'actions']) assert.ok(at(el), `${kind} ${el}`);
     assert.ok(at('title').delay < at('mvp').delay && at('mvp').delay < at('items').delay && at('items').delay < at('actions').delay, `${kind} order`);
     assert.ok(at('actions').delay + at('actions').dur <= 3000, `${kind} buttons ready within 3 s`);
   }

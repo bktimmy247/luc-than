@@ -5,7 +5,7 @@ export const SHOP_STALL_COUNT = 8;
 
 export const SHOP_STALLS = Object.freeze([
   Object.freeze({ k: 'sh10', type: 'shards', qty: 10, gold: 320, gems: 0, name: 'Gói ký ức bỏ quên', pool: 'nonSsr' }),
-  Object.freeze({ k: 'sh5ssr', type: 'shards', qty: 5, gold: 0, gems: 60, name: 'Mảnh S+', pool: 'ssr' }),
+  Object.freeze({ k: 'sh5ssr', type: 'shards', qty: 5, gold: 0, gems: 60, name: 'Mảnh SSR', pool: 'ssr' }),
   Object.freeze({ k: 'stam', type: 'stam', qty: 20, gold: 160, gems: 0, name: 'Cà phê muối lúc nửa đêm' }),
   Object.freeze({ k: 'gold', type: 'gold', qty: 450, gold: 0, gems: 40, name: 'Heo đất ai đánh rơi' }),
   Object.freeze({ k: 'craft', type: 'craftpack', tinh: 25, hoat: 25, gold: 220, gems: 0, name: 'Túi đồ nghề' }),
@@ -83,13 +83,18 @@ function heroPools(heroes) {
 
 export function makeShopStock({ heroes, rng } = {}) {
   const pools = heroPools(heroes);
-  const sPlus = new Set(pools.ssr);
-  return SHOP_STALLS.map(stall => {
-    if (stall.type !== 'shards') return cloneStall(stall);
-    // Gói 10 mảnh 320 vàng (pool nonSsr) không bao giờ ra mảnh S+ dù callers truyền pool chồng lấn.
-    const pool = stall.pool === 'ssr' ? pools.ssr : pools.nonSsr.filter(id => !sPlus.has(id));
-    return cloneStall(stall, pickId(pool, rng));
-  });
+  const sPlus = knownSPlus(heroes, pools);
+  return SHOP_STALLS.map(stall => rollShopStall(stall, pools, sPlus, rng));
+}
+
+function knownSPlus(heroes, pools) {
+  return new Set([...pools.ssr, ...(Array.isArray(heroes?.allSsr) ? heroes.allSsr : [])]);
+}
+
+function rollShopStall(stall, pools, sPlus, rng) {
+  if (stall.type !== 'shards') return cloneStall(stall);
+  const pool = stall.pool === 'ssr' ? pools.ssr : pools.nonSsr.filter(id => !sPlus.has(id));
+  return cloneStall(stall, pickId(pool, rng));
 }
 
 function normalizeStock(stock) {
@@ -120,11 +125,24 @@ export function prepareShopOpen(player, { day, heroes, rng } = {}) {
   const d = asInt(day, shopDayIndex());
   const pools = heroPools(heroes);
   const allow = new Set([...(pools.nonSsr || []), ...(pools.ssr || []), ...(Array.isArray(heroes?.allow) ? heroes.allow : [])]);
-  // A shard pack rolled with no eligible hero (hero:null) is still today's stock; re-rolling for it
-  // wiped `bought` on every open, so the same stall could be bought again and again.
-  const heroOk = !allow.size || shop.stock.every(it => it.type !== 'shards' || !it.hero || allow.has(it.hero));
-  if (shop.day === d && shop.stock.length === SHOP_STALL_COUNT && heroOk) {
-    return { ok: true, shop, refreshed: false };
+  if (shop.day === d && shop.stock.length === SHOP_STALL_COUNT) {
+    // Focused pools choose new stock; the full catalog validates persisted stock.
+    const sPlus = knownSPlus(heroes, pools);
+    const completeSPlus = Array.isArray(heroes) || Array.isArray(heroes?.allSsr);
+    const nonSPlus = new Set(pools.nonSsr);
+    let refreshed = false;
+    shop.stock = shop.stock.map((item, index) => {
+      if (item.type !== 'shards' || !item.hero) return item;
+      const stall = SHOP_STALLS[index];
+      const retired = allow.size && !allow.has(item.hero);
+      const wrongRarity = stall.pool === 'nonSsr'
+        ? sPlus.has(item.hero)
+        : !sPlus.has(item.hero) && (completeSPlus || nonSPlus.has(item.hero));
+      if (!retired && !wrongRarity) return item;
+      refreshed = true;
+      return rollShopStall(stall, pools, sPlus, rng);
+    });
+    return { ok: true, shop, refreshed };
   }
   const next = emptyShop();
   next.day = d;
@@ -141,6 +159,38 @@ function cloneMap(src) {
   return out;
 }
 
+export function shopStaminaPackAvailability(stamina, qty, stamCap = SHOP_STAM_CAP) {
+  const current = Math.max(0, asInt(stamina, 0));
+  const cap = Math.max(1, asInt(stamCap, SHOP_STAM_CAP));
+  const amount = Math.max(0, asInt(qty, 0));
+  if (current >= cap) {
+    return shopFail('STAMINA_FULL', 'Độ Tỉnh Táo đã đầy. Chưa mua và chưa trừ Vàng.');
+  }
+  if (cap - current < amount) {
+    return shopFail('STAMINA_PACK_NO_ROOM', 'Cần trống ' + amount + ' Độ Tỉnh Táo để nhận đủ gói. Chưa trừ Vàng.');
+  }
+  return { ok: true, stamina: current + amount };
+}
+
+// Read-only view of the same checks the purchase path enforces. The caller
+// supplies the freshly opened stock item and its same-day bought flag.
+export function shopPurchaseAvailability(player, item, { bought = false, stamCap } = {}) {
+  if (!item) return shopFail('UNKNOWN_ITEM', 'Món này không có trên quầy hôm nay.');
+  if (bought) return shopFail('ALREADY_BOUGHT', 'Món này hết hàng hôm nay.');
+  if (item.type === 'shards' && !item.hero) return shopFail('UNKNOWN_HERO', 'Gói ký ức chưa chọn được tướng.');
+  const staminaPack = item.type === 'stam'
+    ? shopStaminaPackAvailability(player?.stamina, item.qty, stamCap)
+    : null;
+  if (staminaPack && !staminaPack.ok) return staminaPack;
+  const gold = Math.max(0, asInt(player?.gold, 0));
+  const gems = Math.max(0, asInt(player?.gems, 0));
+  const costGold = asInt(item.gold, 0);
+  const costGems = asInt(item.gems, 0);
+  if (costGold && gold < costGold) return shopFail('NOT_ENOUGH_GOLD', 'Không đủ vàng.');
+  if (costGems && gems < costGems) return shopFail('NOT_ENOUGH_GEMS', 'Không đủ 💎.');
+  return { ok: true, staminaPack, gold, gems, costGold, costGems };
+}
+
 export function prepareShopBuy(player, key, opts = {}) {
   const opened = prepareShopOpen(player, opts);
   if (!opened.ok) return opened;
@@ -151,24 +201,17 @@ export function prepareShopBuy(player, key, opts = {}) {
   };
   const k = String(key || '');
   const item = shop.stock.find(it => it.k === k);
-  if (!item) return shopFail('UNKNOWN_ITEM', 'Món này không có trên quầy hôm nay.');
-  if (shop.bought.includes(k)) return shopFail('ALREADY_BOUGHT', 'Món này hết hàng hôm nay.');
-  if (item.type === 'shards' && !item.hero) return shopFail('UNKNOWN_HERO', 'Gói ký ức chưa chọn được tướng.');
-  const gold = Math.max(0, asInt(player?.gold, 0));
-  const gems = Math.max(0, asInt(player?.gems, 0));
-  const costGold = asInt(item.gold, 0);
-  const costGems = asInt(item.gems, 0);
-  if (costGold && gold < costGold) return shopFail('NOT_ENOUGH_GOLD', 'Không đủ vàng.');
-  if (costGems && gems < costGems) return shopFail('NOT_ENOUGH_GEMS', 'Không đủ 💎.');
+  const available = shopPurchaseAvailability(player, item, { bought: shop.bought.includes(k), stamCap: opts.stamCap });
+  if (!available.ok) return available;
+  const { staminaPack, gold, gems, costGold, costGems } = available;
   let nextGold = gold - costGold;
   let nextGems = gems - costGems;
   const shards = cloneMap(player?.shards);
   let stamina = Math.max(0, asInt(player?.stamina, 0));
   let tinh = Math.max(0, asInt(player?.tinh, 0));
   let hoat = Math.max(0, asInt(player?.hoat, 0));
-  const cap = Math.max(1, asInt(opts.stamCap, SHOP_STAM_CAP));
   if (item.type === 'shards') shards[item.hero] = asInt(shards[item.hero], 0) + asInt(item.qty, 0);
-  else if (item.type === 'stam') stamina = Math.min(cap, stamina + asInt(item.qty, 0));
+  else if (staminaPack) stamina = staminaPack.stamina;
   else if (item.type === 'gold') nextGold += asInt(item.qty, 0);
   else if (item.type === 'craftpack') {
     tinh += asInt(item.tinh, 0);

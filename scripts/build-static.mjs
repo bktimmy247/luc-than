@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { assembleLucAnhIdle } from './luc-anh-idle-asset.mjs';
 import { loadHeroPresentations } from './hero-presentation-registry.mjs';
 import { installFoldedFragment } from './folded-index-blocks.mjs';
+import { installBootAtlasIndex } from './build/boot-atlas-index.mjs';
+import { installBootShellPreview } from './build/boot-shell-preview.mjs';
 
 const root = process.cwd();
 // Validate new heroes and clip registration before producing any battle output.
@@ -316,11 +318,9 @@ installFoldedFragment(root, { fragment: 'arena-runtime-v1-body.html', id: 'hv-ar
 installFoldedFragment(root, { fragment: 'hunt-runtime-v1-head.html', id: 'hv-hunt-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'hunt-runtime-v1-body.html', id: 'hv-hunt-js', at: 'body' });
 installFoldedFragment(root, { file: 'battle.html', fragment: 'hunt-runtime-v1-battle-head.html', id: 'hv-hunt-battle-js', at: 'head' });
-// S6-coupled: festival-runtime-v1.mjs folded — exact injected output committed as fragment(s)
-// in src/ui/folded/ and installed here at the old chain position. Owner file kept
-// unimported (tests read/execute it); source index.html unchanged.
-installFoldedFragment(root, { fragment: 'festival-runtime-v1-head.html', id: 'hv-festival-css', at: 'head' });
-installFoldedFragment(root, { fragment: 'festival-runtime-v1-body.html', id: 'hv-festival-js', at: 'body' });
+// Assemble Festival from its domain, UI and CSS at the original chain position.
+const { installFestivalRuntime } = await import('./festival-runtime-v1.mjs');
+installFestivalRuntime(root);
 // S6-fold: daily-runtime-v1.mjs folded. Its definition-owner source edits (HonVietDailyQuests
 // lookup wraps in questProgress/weeklyProgress consumers + HV_DAILY_DEFINITION_OWNER_V1 marker)
 // are pre-applied to source index.html; the lacquer-screen css + domain/runtime embeds install
@@ -418,6 +418,8 @@ installFoldedFragment(root, { fragment: 'net-3d-v1-body.html', id: 'hv-net-3d-js
 // S6-P1 folded: ./lanes/tkt-0060-team.mjs -> team-3d-v1.mjs (static head+body appends; lane+owner kept unimported, tests read them; hybrid slug snapshot).
 installFoldedFragment(root, { fragment: 'team-3d-v1-head.html', id: 'hv-team-3d-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'team-3d-v1-body.html', id: 'hv-team-3d-js', at: 'body' });
+installBootAtlasIndex(root);
+await installBootShellPreview(root);
 // S6-fold: ./lanes/tkt-0061-skill-seals-a.mjs folded (static head/body appends installed at the old chain position).
 installFoldedFragment(root, { fragment: 'skill-seals-a-v1-head.html', id: 'hv-skill-seals-a-css', at: 'head' });
 installFoldedFragment(root, { fragment: 'skill-seals-a-v1-body.html', id: 'hv-skill-seals-a-js', at: 'body' });
@@ -919,3 +921,14 @@ installFoldedFragment(root, { file: 'battle.html', fragment: 'result-v7-body.htm
 // canvas 2D, lop phu rieng (#hvBookTut). Chi doc trang thai man choi, khong sua logic game.
 const { installBookTutorial } = await import('./build/book-tutorial.mjs');
 installBookTutorial(root);
+
+// Shared tactile press feedback. Paint only; the host and battle own their
+// original controls, focus, events and navigation.
+for (const file of ['index.html', 'battle.html']) {
+  installFoldedFragment(root, { file, fragment: 'ui-press-head.html', id: 'hv-ui-press-css', at: 'head' });
+  installFoldedFragment(root, { file, fragment: 'ui-press-body.html', id: 'hv-ui-press-js', at: 'body' });
+}
+
+// UI review fixes (owner 2026-12-17: "Làm cả 5"): readability, Nhiem vu, Chinh chien frame,
+// cream panels. Paint on top of the Giang Ho Do theme; installed last so it wins.
+installFoldedFragment(root, { fragment: 'ui-review-fixes-v1-head.html', id: 'hv-ui-review-fixes', at: 'body' });

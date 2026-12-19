@@ -29,7 +29,8 @@ test('L74-T6: do not edit frozen shells', () => {
   const html = read('index.html');
   assert.match(html, /async function netAuth\(kind\)/);
   assert.match(html, /function renderNet\(\)/);
-  assert.match(html, /mong-gioi-server\.js/);
+  assert.match(html, /api\('\/api\/save','PUT'/);
+  assert.match(html, /Đấu hạng với người chơi khác đang bảo trì/i);
   assert.doesNotMatch(html, /hv-net-google/);
   assert.doesNotMatch(html, /\/api\/auth\/oauth\/google/);
   const battle = read('battle.html');

@@ -71,7 +71,7 @@ test('L109: cược 2/10/50, sao nhân, chế sò Tinh/Hoạt, shop điểm', ()
   assert.equal(BBR_UNLOCK.ssr, 50);
   assert.equal(BBR_UNLOCK.b, 10);
   assert.match(ui, /bbr\/so\.png/);
-  assert.match(ui, /S\+/);
+  assert.match(ui, /Mảnh SSR/);
   assert.equal(BBR_BOARD.length, 22);
   assert.equal(BBR_BOARD.filter(c => c.t === 'so').length, 0);
   assert.ok(BBR_BOARD.filter(c => c.t === 'supreme').every(c => c.n === 1));

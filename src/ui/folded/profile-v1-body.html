@@ -54,7 +54,9 @@
   function nick() {
     const n = profile().nick;
     if (n) return n;
-    if (typeof NET === 'object' && NET.user) return String(NET.user).replace(/@tmp$/, '');
+    // UI review 17/12: chưa đặt tên thì hiện đúng tên như Thành Chính (tướng dẫn đầu), không hiện mã khách thô.
+    try { const lead = typeof DATA === 'object' && P && P.squad && P.squad[0] && DATA.heroes[P.squad[0].id]; if (lead && lead.name) return lead.name; } catch (_) {}
+    if (typeof NET === 'object' && NET.user && !/^\d{6,}(@tmp)?$/.test(String(NET.user))) return String(NET.user).replace(/@tmp$/, '');
     return 'Lữ khách';
   }
   function roster() {
@@ -89,8 +91,13 @@
     const el = document.querySelector('#hubScreen .art-player .art-avatar') || document.querySelector('#hubScreen .art-avatar');
     if (!el) return;
     const id = profile().avatarId || leaderId();
-    const src = art(id, 'avatar') || art(id, 'card');
-    if (src) el.style.backgroundImage = 'url("' + src + '")';
+    // A face portrait (dialogue bust) reads better in the small hub circle than a full-body pose.
+    const face = typeof characterAsset === 'function' ? characterAsset(id, 'dialogue') : '';
+    const src = face || art(id, 'avatar') || art(id, 'card');
+    if (src) {
+      el.style.backgroundImage = 'url("' + src + '")';
+      el.style.setProperty('--hub-avatar-img', 'url("' + src + '")');
+    }
   }
   function origin() {
     try { return location.origin; } catch { return ''; }
@@ -246,7 +253,10 @@
     const p = profile();
     p.vol = p.vol || {};
     p.vol[kind] = n;
-    if (kind === 'bgm') { if (typeof bgmPlayer !== 'undefined' && bgmPlayer) bgmPlayer.volume = n; window.HonVietAudio?.setMusicVolume?.(n); }
+    if (kind === 'bgm') {
+      if (typeof bgmPlayer !== 'undefined' && bgmPlayer) bgmPlayer.volume = n;
+      window.HonVietAudio?.setMusicVolume?.(n);
+    } else if (kind === 'sfx') window.HonVietSfx?.setVolume?.(n);
     saveP();
   }
   function open() {
@@ -267,8 +277,12 @@
     const n = (typeof P === 'object' && Array.isArray(P.clearedChapters)) ? P.clearedChapters.length : 0;
     return (n + 1) + '-1';
   }
+  function catalog() {
+    // Cùng danh sách với màn Tướng: bỏ tướng đã nghỉ và id không có dữ liệu.
+    return roster().filter(id => (typeof DATA !== 'object' || (DATA.heroes && DATA.heroes[id])) && !(typeof isRetiredHero === 'function' && isRetiredHero(id)));
+  }
   function ownedCount() {
-    return roster().filter(owned).length;
+    return catalog().filter(owned).length;
   }
 
   function homeHtml() {
@@ -292,7 +306,7 @@
     </div>
     <dl class="hv-pf-meta">
       <div><dt>Ải nhiệm vụ chính</dt><dd>${esc(chapterLine())}</dd></div>
-      <div><dt>Thu thập tướng</dt><dd>${ownedCount()}/12</dd></div>
+      <div><dt>Thu thập tướng</dt><dd>${ownedCount()}/${catalog().length}</dd></div>
       <div><dt>Hạng Đấu trường</dt><dd>${fmt(P && P.arena && P.arena.rank)}</dd></div>
       <div><dt>Thông Thiên Tháp</dt><dd>Tầng ${fmt(P && P.tower && P.tower.best)}</dd></div>
     </dl>
@@ -366,19 +380,19 @@
     }
     if (m === 'settings') {
       const vol = profile().vol || {};
-      const bgm = vol.bgm != null ? vol.bgm : 0.7;
-      const sfx = vol.sfx != null ? vol.sfx : 1;
+      const bgm = window.HonVietAudioLevels?.get('bgm') ?? vol.bgm ?? 0.34;
+      const sfx = window.HonVietAudioLevels?.get('sfx') ?? vol.sfx ?? 1;
       return `<div class="hv-pf-mask"><div class="hv-pf-dialog hv-pf-settings" role="dialog">
         <h3>Cài đặt trò chơi</h3>
-        <label>Nhạc <input type="range" min="0" max="1" step="0.05" value="${bgm}" data-pf-vol="bgm"></label>
+        <label>Nhạc <input type="range" min="0" max="1" step="0.01" value="${bgm}" data-pf-vol="bgm"></label>
         <label>Hiệu ứng âm thanh <input type="range" min="0" max="1" step="0.05" value="${sfx}" data-pf-vol="sfx"></label>
         <p class="hv-pf-lang">Ngôn ngữ: <b>Tiếng Việt</b> (bản khác sắp có)</p>
         <div class="hv-pf-grid2">
           <button type="button" data-pf-do="logout">Đổi tài khoản</button>
-          <button type="button" data-pf-do="wipe">Hủy tài khoản</button>
+          <button type="button" class="is-danger" data-pf-do="wipe">Hủy tài khoản</button>
           <button type="button" data-pf-act="contact">Liên hệ CSKH</button>
         </div>
-        <button type="button" data-pf-x>Đóng</button>
+        <button type="button" class="hv-pf-close" data-pf-x>Đóng</button>
       </div></div>`;
     }
     if (m === 'contact') {

@@ -37,16 +37,56 @@
   const levelGain = event => { const db = Number(levels[event]); return Number.isFinite(db) ? Math.pow(10, db / 20) : 1; };
   // COMBAT_BUS_V1: every combat cue goes through one gentle limiter. A single cue (<= -8 dBFS) passes untouched; only the
   // sum of several cues landing together (an ultimate on a full team) is held back instead of clipping into a crackle.
+  const defaults = Object.freeze({ bgm: 0.34, sfx: 1 });
+  const clampLevel = (value, fallback) => {
+    if (value == null || value === '' || !Number.isFinite(Number(value))) return fallback;
+    return Math.max(0, Math.min(1, Number(value)));
+  };
+  let storedPrefs;
+  function savedLevels() {
+    // Host settings follow the live profile, including an account switch or cloud restore.
+    try { if (typeof P !== 'undefined' && P) return P.profile?.vol || {}; } catch (_) {}
+    // Direct battle.html has no host P. Read the same origin's saved levels only once.
+    if (storedPrefs === undefined) {
+      storedPrefs = {};
+      try {
+        const raw = window.localStorage?.getItem('an_ba_dao_save_v1');
+        if (raw) storedPrefs = JSON.parse(raw)?.profile?.vol || {};
+      } catch (_) {}
+    }
+    return storedPrefs;
+  }
+  const getVolume = kind => clampLevel(savedLevels()[kind], defaults[kind]);
+  window.HonVietAudioLevels = Object.freeze({ get: getVolume, defaults });
+
+  // The master is after any combat limiter, so moving the slider never changes cue balance.
+  const volumes = new WeakMap();
+  let activeMaster = null;
+  function setVolume(value) {
+    const n = clampLevel(value, defaults.sfx);
+    if (activeMaster) activeMaster.gain.value = n;
+    return n;
+  }
+  function sfxMaster(c) {
+    if (!volumes.has(c)) {
+      const node = c.createGain();
+      node.connect(c.destination);
+      volumes.set(c, node);
+    }
+    activeMaster = volumes.get(c);
+    setVolume(getVolume('sfx'));
+    return activeMaster;
+  }
   const buses = new WeakMap();
-  function combatBus(c) {
-    if (!c || typeof c.createDynamicsCompressor !== 'function') return c && c.destination;
+  function combatBus(c, output) {
+    if (!c || typeof c.createDynamicsCompressor !== 'function') return output;
     let bus = buses.get(c);
     if (!bus) {
       try {
         bus = c.createDynamicsCompressor();
         bus.threshold.value = -8; bus.knee.value = 4; bus.ratio.value = 12; bus.attack.value = 0.002; bus.release.value = 0.12;
-        bus.connect(c.destination);
-      } catch (_) { bus = c.destination; }
+        bus.connect(output);
+      } catch (_) { bus = output; }
       buses.set(c, bus);
     }
     return bus;
@@ -212,7 +252,9 @@
     return resumed.then(() => {
       stamp('sfxState', c.state);
       if (c.state !== 'running') return false;
-      for (const event of Object.keys(files)) load(event).catch(report);
+      // A hub gesture needs only the UI cues. Active battles already prepare
+      // their own actors/action cues; explicit play still loads a cache miss.
+      for (const event of ['ui', 'select']) load(event).catch(report);
       return true;
     }).catch(error => { report(error); return false; });
   }
@@ -280,7 +322,7 @@
     if (options.signal?.aborted) return false;
     if (!isBattleActive()) return false;
     if (parentBus) return parentBus.play(event, optionsForParent(options));
-    if (!files[event]) return false;
+    if (!files[event] || getVolume('sfx') <= 0) return false;
     // Forge audio belongs to an explicit shell UI command, never combat.
     if (event === 'forge-reveal' && options.group !== 'ui') return false;
     const group = options.group || (['ui', 'select'].includes(event) ? 'ui' : 'combat');
@@ -306,7 +348,8 @@
         stamp('sfxLastResult', 'expired'); return false;
       }
       if (disposed || (options.battleSession !== undefined && options.battleSession !== battleSession)) return false;
-      if (c.state !== 'running') return false;
+      const masterLevel = getVolume('sfx');
+      if (c.state !== 'running' || masterLevel <= 0) return false;
       if (group === 'combat' && (!combatEnabled || ticket !== combatEpoch)) return false;
       // Pool of 6: steal the oldest voice of the LOWEST priority, never a higher-priority one for a reaction.
       // Before 14/12/2026 the oldest voice of any kind was stopped, which cut the caster's ultimate cue as soon as
@@ -342,7 +385,8 @@
       const level = (event === 'co-nuong-pierce' ? .20 : event === 'forge-reveal' ? 0.4 : group === 'ui' ? 0.3 : 0.38)
         * levelGain(event) * (Number.isFinite(extra) && extra >= 0 ? Math.min(extra, 2) : 1);
       gain.gain.value = level;
-      source.connect(gain); gain.connect(group === 'combat' ? combatBus(c) : c.destination);
+      const output = sfxMaster(c);
+      source.connect(gain); gain.connect(group === 'combat' ? combatBus(c, output) : output);
       const voice = { source, group, priority, cleanup: null, cancelled: false, timingEvent: null };
       let cancel = null;
       voice.cleanup = () => {
@@ -416,7 +460,7 @@
         sourceScheduledPerformanceMs, sourceStartContextTime,
         expectedAudiblePerformanceMs, expectedCuePerformanceMs,
         signedCueOffsetMs: cuePerformanceMs === null ? null : expectedCuePerformanceMs - cuePerformanceMs,
-        gain: level, accent: accent ? { fromMs: sliceFromMs, ms: sliceMs } : null,
+        gain: level * masterLevel, accent: accent ? { fromMs: sliceFromMs, ms: sliceMs } : null,
         clockMapping, outputTimestampContextTime, outputTimestampPerformanceMs, estimatedOutputLatencyMs,
         contextBaseLatencyMs: Number.isFinite(baseLatency) ? baseLatency * 1000 : null,
         contextOutputLatencyMs: Number.isFinite(outputLatency) ? outputLatency * 1000 : null,
@@ -440,7 +484,7 @@
       return true;
     } catch (error) { report(error); return false; }
   }
-  window.HonVietSfx = { play, prepare, unlock, stopCombat, setCombatEnabled, createBattleChannel, endBattle, dispose, isBattleActive, timingEvents };
+  window.HonVietSfx = { play, prepare, unlock, setVolume, stopCombat, setCombatEnabled, createBattleChannel, endBattle, dispose, isBattleActive, timingEvents };
   for (const event of ['pointerdown', 'touchend', 'keydown']) {
     document.addEventListener(event, () => { void unlock(); }, { capture: true, passive: true });
   }

@@ -2,7 +2,7 @@
   if (typeof document === 'undefined' || !document.body) return;
   if (typeof applyReward !== 'function') return;
 
-  const RAR_UI = { b: 'B', a: 'A', s: 'S', ss: 'S+', ssr: 'S+' };
+  const RAR_UI = { b: 'B', a: 'A', s: 'S', ss: 'SR', ssr: 'SSR' };
   const JOB_DRIP = {
     ship_pho: { tinh: 4 },
     trong_quan: { hoat: 6 },
@@ -58,8 +58,8 @@
     root.querySelectorAll && root.querySelectorAll('*').forEach(el => {
       if (!el.childNodes) return;
       el.childNodes.forEach(n => {
-        if (n.nodeType === 3 && /SSR|SR\b/.test(n.textContent)) {
-          n.textContent = n.textContent.replace(/SSR/g, 'S+').replace(/\bSR\b/g, 'S');
+        if (n.nodeType === 3 && /(^|[^A-Za-z])S\+/.test(n.textContent)) {
+          n.textContent = n.textContent.replace(/(^|[^A-Za-z])S\+/g, '$1SSR');
         }
       });
     });

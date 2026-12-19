@@ -1,9 +1,39 @@
-// Thiên Thư — nội dung 5 trang hướng dẫn đầu game (bản thử).
+// Thiên Thư — nội dung 7 trang hướng dẫn đầu game (bản thử).
+// Owner 18/12/2026: khởi đầu kiểu gacha với bé An. Bé An một mình chưa thắng nổi ải 1-1, nên hai trang Lời Tựa
+// dẫn tới Chiêu Mộ và lượt ×10 quà tân thủ trước trận đầu; hai trang này chỉ hiện với tài khoản có quà
+// (starterPull), save cũ bắt đầu thẳng từ Trang Một.
 // Mỗi trang dạy một việc; sách gập lại, người chơi làm thật, xong việc thì mở trang kế.
 (function (g) {
   'use strict';
   if (g.HonVietBookSteps) return;
   const STEPS = [
+    {
+      key: 'summon',
+      left: { key: 'summon-l', kicker: 'Thiên Thư · Lời Tựa', title: 'Gọi Bạn Đồng Hành', plate: { img: 'hall', crop: [0.08, 0.42, 0.84, 0.46] }, pageNo: 'i' },
+      right: {
+        key: 'summon-r', pageNo: 'ii',
+        lines: ['Người Giữ Ấn, một mình khó đóng nổi sáu ấn.', 'Trước khi lên đường, Thiên Thư tặng ngươi một lượt gọi mười linh hồn.'],
+        task: 'Chạm Mở Chiêu Mộ để tới Vòng Chiêu Mộ.'
+      },
+      cta: 'Mở Chiêu Mộ',
+      go: 'summon',
+      hint: 'Chạm Chiêu Mộ',
+      target: '#hubScreen [data-art-go="summon"]',
+      starterPull: true
+    },
+    {
+      key: 'pull',
+      left: { key: 'pull-l', kicker: 'Thiên Thư · Lời Tựa', title: 'Mười Linh Hồn', plate: { img: 'hall', crop: [0.1, 0.04, 0.8, 0.4] }, pageNo: 'iii' },
+      right: {
+        key: 'pull-r', pageNo: 'iv',
+        lines: ['Lư hương đã thắp. Lượt gọi này không tốn ngọc.', 'Mười lần gọi, chắc chắn có ba bạn đồng hành mới.'],
+        task: 'Chạm x10 Miễn phí để gọi.'
+      },
+      cta: 'Thắp hương',
+      hint: 'Chạm x10 miễn phí',
+      target: '#hvSummonRoot .hva-x10',
+      starterPull: true
+    },
     {
       key: 'city',
       left: { key: 'city-l', kicker: 'Thiên Thư · Trang Một', title: 'Ấn Đã Nứt', plate: { img: 'city', crop: [0.05, 0.18, 0.9, 0.5] }, pageNo: 1 },
@@ -74,13 +104,22 @@
     map: 'assets/ui/campaign/giang-ho-do.webp',
     road: 'assets/ui/campaign/campaign-road-v2.webp',
     sword: 'assets/ui/campaign/challenge-sword-v2.webp',
-    forest: 'assets/ui/campaign/forest-map-v1.webp'
+    forest: 'assets/ui/campaign/forest-map-v1.webp',
+    hall: 'assets/ui/summon/summon-hall.jpg',
+    // Bìa Thiên Thư anh Cuong vẽ (18/12/2026): da đỏ, mặt trống đồng, chim hạc, ngọc bích.
+    // Khóa cài tách riêng để vẫn bật ra khi mở sách. Thiếu ảnh thì vẽ bìa da xanh cũ bằng code.
+    cover: 'assets/ui/thien-thu/bia-thien-thu-v1.webp',
+    coverClasp: 'assets/ui/thien-thu/khoa-thien-thu-v1.webp'
   };
   // Giọng đọc Thiên Thư (ElevenLabs eleven_v4, 17/12/2026): giọng nam Vinh, anh chọn sau khi nghe
   // thử giọng nữ miền Nam. Trang thiếu file thì im lặng.
   const VOICES = {
     nam: {
-      city: 'assets/audio/thien-thu/nam/1-city.mp3',
+      // Câu chào mừng nằm ở trang đầu (summon); trang Thành Chính đọc câu không có lời chào.
+      // File Thành Chính đổi tên vì /assets được cache 1 năm: giữ tên cũ thì máy đã chơi vẫn nghe bản có lời chào.
+      summon: 'assets/audio/thien-thu/nam/0-summon.mp3',
+      pull: 'assets/audio/thien-thu/nam/0-pull.mp3',
+      city: 'assets/audio/thien-thu/nam/1-city-khong-chao.mp3',
       map: 'assets/audio/thien-thu/nam/2-map.mp3',
       challenge: 'assets/audio/thien-thu/nam/3-challenge.mp3',
       speed: 'assets/audio/thien-thu/nam/4-speed.mp3',

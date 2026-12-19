@@ -12,3 +12,17 @@ test('AC02-03 swords have mirrored motion, collision flash and accessible static
  assert.match(css,/prefers-reduced-motion:reduce[^]*cs-challenge[^]*animation:none/);
  assert.match(css,/cs-motion-paused[^]*animation-play-state:paused/);assert.match(css,/cs-challenge:focus-visible/);
 });
+test('AC04 the approved cloud sword is served in both builds with a mirrored right blade',()=>{
+ const asset='assets/ui/campaign/challenge-sword-cloud-v3.webp';
+ const fold=readFileSync(new URL('../src/ui/folded/afk-chest-runtime-v1-body.html',import.meta.url),'utf8');
+ const style=readFileSync(new URL('../src/ui/folded/afk-chest-runtime-v1-head.html',import.meta.url),'utf8');
+ for(const source of [js,fold]) assert.equal(source.split(asset).length-1,2);
+ for(const source of [css,style]){
+  assert.match(source,/\.cs-sword-right\{[^}]*scaleX\(-1\)/);
+  const loop=source.split('@keyframes cs-sword-right')[1].split('@keyframes')[0];
+  assert.equal(loop.match(/scaleX\(-1\)/g)?.length,4);
+ }
+ const bytes=readFileSync(new URL('../'+asset,import.meta.url));
+ assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+ assert.ok(bytes.length<30_000,'one shared sprite should stay under 30 KB');
+});

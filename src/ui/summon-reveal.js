@@ -12,7 +12,7 @@
   ];
   const ORDER = TIERS.flatMap(t => t.xs.map(x => ({ x, b: t.b, w: t.w })));
   const MAP = { ssr: 'g', ss: 'p', s: 'w', a: 'w', b: 'w' };
-  const LABEL = { g: 'SSR', p: 'SS', w: 'S' };
+  const LABEL = { g: 'SSR', p: 'SR', w: 'S' };
   const GLOW = { g: 'red', p: 'gold', w: 'purple' };
   const RANK = { g: 3, p: 2, w: 1 };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

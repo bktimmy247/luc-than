@@ -1,11 +1,13 @@
 # Hướng dẫn chi tiết làm VFX ulti (cho agent)
 
 - Viết ngày 17/12/2026 theo yêu cầu của chủ dự án: "viết 1 bản hướng dẫn tạo vfx 1 cách tường tận chi tiết để agent khác đọc cũng biết cách làm".
+- Viết lại và mở rộng ngày 19/12/2026, sau khi chủ dự án chê đợt làm lại 10 tướng SSR mã cũ (PR 593, bản đầu): "sao tự dưng e làm vfx kém thế? e ko thấy chiêu thức của 10 tướng này thật tầm thường à? vfx ko biết cho trí tưởng tượng bay xa chút à? nhìn đơn điệu quá vậy? ... hãy sáng tạo đi", rồi yêu cầu "e viết 1 bản hướng dẫn ... về làm vfx ulti phong phú được ko để agent khác biết làm". Phần mới là mục 0 (thước đo sáng tạo), mục 16 (vì sao một đợt bị chê là tầm thường), mục 17 (lựa chọn chủ dự án đã chốt cho từng tướng), mục 18 (tướng chạy runtime cũ, không phải authored) và mục 19 (checklist trước khi gửi chủ dự án).
 - Tài liệu này là **sổ tay làm việc**: file nào, khối nào, số nào, lệnh nào, sai ở đâu. Nó **không thay** `docs/ULTI-VFX-GUIDE.md` (5 tiêu chuẩn, `feel`, `backdrop`, `spectacle`, `stageVariant`, checklist). Đọc tài liệu đó trước, rồi dùng tài liệu này khi bắt tay làm.
-- Mọi quy tắc ở đây đều đến từ lời chủ dự án hoặc từ lỗi đã gặp thật trong các đợt ulti 14–17/12/2026 (PR 528, 530, 550, 553, 554, 555, 557, 560). Mỗi quy tắc ghi kèm lý do để agent sau không tự "sửa cho hợp lý" rồi lặp lại lỗi cũ.
+- Mọi quy tắc ở đây đều đến từ lời chủ dự án hoặc từ lỗi đã gặp thật trong các đợt ulti 14–19/12/2026 (PR 528, 530, 550, 553, 554, 555, 557, 560, 565, 566, 571, 574, 593). Mỗi quy tắc ghi kèm lý do để agent sau không tự "sửa cho hợp lý" rồi lặp lại lỗi cũ.
 
 ## Mục lục
 
+0. Thước đo sáng tạo: một ulti phong phú cần có gì (đọc đầu tiên)
 1. Quy tắc cứng (đọc trước khi làm bất cứ gì)
 2. Bản đồ file và đường đi của dữ liệu
 3. Một ulti chạy thế nào: đồng hồ, release, hits, stage plan
@@ -21,6 +23,76 @@
 13. Làm cùng agent khác và các PR đang mở
 14. Lỗi đã gặp và cách tránh
 15. Phụ lục: công cụ nhỏ (soi khung, tìm khung trắng, giải mã video, ghép video)
+16. Vì sao một đợt bị chê là "tầm thường": bài học PR 593
+17. Lựa chọn chủ dự án đã chốt cho từng tướng (không được đảo ngược)
+18. Tướng chạy runtime cũ (không phải authored): `legacyUltFeel` và cảnh riêng `legacyUltScene`
+19. Checklist trước khi gửi video cho chủ dự án
+
+---
+
+## 0. Thước đo sáng tạo: một ulti phong phú cần có gì
+
+Chủ dự án không chấm một ulti theo "có hiệu ứng hay chưa". Ông chấm theo **cảm giác**: nhìn có hoành tráng, có lực, có đã mắt, có khác các tướng khác không. Lời gốc: "rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch để tạo cảm giác hoành tráng có lực", "có hàng ngàn ý tưởng diễn đạt vfx khác của hàng trăm nghìn game kiểu đánh theo lượt này có thể tham khảo", "hãy sáng tạo đi". Một ulti chỉ được coi là xong khi đạt đủ các điểm dưới đây.
+
+### 0.1 Mỗi tướng một ulti "chữ ký", không dùng chung khuôn
+
+- Bắt đầu từ **tướng là ai**: tên chiêu, vũ khí, nguyên tố, tính cách, màu trang phục. Ví dụ "Thiên Lôi Châm Trận" là trận pháp kim châm gọi sét, nên ulti phải có trận pháp dưới chân địch, kim châm cắm xuống và sét giáng theo từng kim. "Ông Phở" là ông bán phở, nên ulti là hơi nước bếp đêm, nồi nước dùng lan dưới chân địch, rồi một con sóng nước phở cuốn qua với hoa hồi, ớt, sợi phở văng ra.
+- Mỗi tướng có **ngôn ngữ hình khối riêng**: sét gãy khúc, lưỡi trăng khuyết, vòng xoáy, giọt mực, lá bùa chữ nhật, cánh hoa năm cánh, mặt nạ. Hai tướng trong cùng một đợt không được dùng cùng một hình chủ đạo.
+- **Cấm một khuôn cho cả đợt.** Thêm "tối nền + rung + khựng + tách số" giống nhau cho 10 tướng là chỉnh cảm giác đòn đánh, không phải VFX. Đó chính là lý do bản đầu của PR 593 bị chê (mục 16).
+
+### 0.2 Giải phẫu một ulti: bốn nhịp
+
+| Nhịp | Làm gì | Ví dụ đã làm |
+|---|---|---|
+| **Gồng (anticipation)** | Báo trước điều lớn sắp đến: cảnh đổi màu, trận pháp vẽ dần dưới chân địch, mây kéo đến, vật thể bay vào vị trí. Kéo 0,5–2 giây, không để trống. | Kỷ Vân: mây bão kéo kín trời, trận pháp vàng tím xoay dưới đội địch. Thầy Mo: lá bùa bay khỏi tay, lượn quanh đội địch rồi dán lên từng địch. |
+| **Phóng (release)** | Đòn đi ra: sét giáng, lưỡi quét, sóng cuốn. Nhanh, rõ hướng. | Tịch Dao: vệt trăng khuyết cắt chéo qua từng địch, mỗi nhát một góc. |
+| **Cao trào (climax)** | Một khoảnh khắc đáng nhớ, to nhất, ở đòn cuối: một thứ chỉ tướng này có. | Bạch Diện: mặt nạ khổng lồ sau lưng mục tiêu nứt đỏ rồi vỡ tung thành mảnh. Tiểu Phong: một cơn lốc khổng lồ phủ cả đội hình ở đợt ba. Tịch Dao: đòn kết liễu nở thành một đóa hoa đỏ lớn. |
+| **Dư âm (linger)** | Dấu vết còn lại vài giây rồi tan: kim cắm còn tóe điện, vết cháy, vết mực, tro bay, hơi nước bốc. Cảnh tan dần, không cắt phụt. | Kỷ Vân: kim vẫn cắm và lóe điện cho tới khi cảnh tan. Lục Anh: vết mực trên đất và vòng ensō còn lại. |
+
+### 0.3 Các lớp phải có (từ sau ra trước)
+
+1. **Cảnh (scene / backdrop)**: đổi màu cả sân bằng một lần `multiply` (sàn vẫn giữ vân), khói hoặc mây trôi ở mép khung, ánh sáng cộng (tia sáng, quầng trời, vũng sáng dưới chân địch). Đây là thứ làm ulti "hoành tráng". Chủ dự án đã khen nền ulti: "e làm khá đẹp rồi đó", "miễn nền đẹp hoành tráng".
+2. **Dấu trên đất (ground decal)**: trận pháp, vết cháy, vũng độc, dòng sông hồn, vòng xoáy bụi. Vẽ ép dẹt theo phối cảnh (`scale(1, .42)`), xoay chậm, sáng lên theo từng đòn.
+3. **Lớp giữa (dưới tướng)**: lốc, cột lửa, mạch độc phun, mặt nạ khổng lồ sau lưng mục tiêu.
+4. **Tướng và địch** (không đè, không che diễn hoạt).
+5. **Lớp đòn (trên tướng)**: tia sét, lưỡi chém, giáo rơi, sóng cuốn, mảnh vỡ, giọt văng, tia lửa. Mỗi lần chạm phải có một thứ chạm đúng vào người địch đúng lúc số nảy.
+6. **Hạt bay khắp màn hình**: lá, cánh hoa, lông vũ, tro, mưa, bọt. Hạt có quỹ đạo, xoay, lật, có độ sâu, nhanh dần theo đợt.
+
+### 0.4 Chất lượng hình
+
+- **Không vẽ bằng hình học trần trên canvas** (vòng tròn, gradient, đường thẳng). Chủ dự án 14/12/2026: "e làm như trẻ con vậy đó??? ... tí code nhìn chán vc". Có hai nguồn hình được chấp nhận:
+  - Khung vẽ tay của chính tướng trong atlas (`vfx-ultimate`, `vfx-basic`), dời, nhân bản, co giãn, nhuộm (mục 4, 5).
+  - Hình **vẽ offline bằng renderer của mình** (numpy + PIL, seed cố định), nướng vào atlas có hash: khói fbm có đổ sáng, tia sáng, nứt đất, trận pháp, tia sét phân nhánh, ngọn lửa, cánh hoa, mặt nạ... Xem `scripts/hero/build-ult-backdrops.py`, `scripts/hero/build-be-an-winter.py`, và `scripts/hero/build-legacy-ult-scenes.py` (PR 593). Lúc chạy, code chỉ dời, co giãn, làm mờ dần và chồng các ô.
+- Không `ctx.filter`, không `shadowBlur`, không xử lý từng điểm ảnh lúc chạy. Một khung hình nên dưới khoảng 150 lệnh `drawImage`.
+- Lõi sáng luôn nhuộm màu và chặn trần (kênh sáng nhất ≤ 0,9) khi nướng ảnh, để chồng cộng (`lighter`) không thành trắng.
+
+### 0.5 Học từ game thương mại
+
+Chủ dự án đã gửi nhiều clip game đánh theo lượt. Khung trích đã lưu trong thư mục chung của dự án:
+
+- `/mnt/project-files/luc-than-vfx/tham-khao-3/` (`sheet_01…07.jpg`, `combat_strip.jpg`): quảng cáo Phá Đảo Tam Giới. Điểm học: sân tối lại khi ulti nổ, sét tím xanh lõi sáng nhưng không trắng màn, số damage văng khắp sân, ô tổng sát thương đếm tăng liên tục.
+- `/mnt/project-files/luc-than-vfx/ref17-5y/`: các ulti làm theo clip 17/12 (sóng lưỡi liềm quét qua từng hàng, băng gai mọc, kiếm lửa cắm đất và sàn dung nham, cả cảnh nhuộm màu nguyên tố, vệt chém chéo màn hình). Bản `-khong-chop` là bản đã bỏ chớp trắng, dùng làm chuẩn.
+- `/mnt/project-files/luc-than-vfx/chi-mang-tham-khao/`: nhịp nảy số chí mạng từng khung (dòng sau đè 1/3 dòng trước, số 4 chữ số, giật mạnh).
+- `/mnt/project-files/luc-than-vfx/mep-ulti-*`: ảnh và video hiệu ứng chạm mép khung (xem mục 8).
+
+Những thủ pháp game thương mại dùng nhiều nhất và đáng dùng lại: **nhiều đợt** (3 đợt to dần), **phủ kín sân địch** (mỗi địch một mảnh, cộng một mảnh khổng lồ ở đòn cuối), **vật thể có trọng lượng** (rơi, cắm, nảy, vỡ), **đổi bối cảnh** (cả sân thành bão, đầm độc, tranh thủy mặc), **quỹ đạo có hướng** (từ tay tướng tới địch, không hiện ra từ hư không), **dư âm** (vết, tro, khói).
+
+### 0.6 Ý tưởng thì nhiều, chọn ý hợp tướng
+
+Khi đề xuất, mỗi tướng viết một dòng: tướng là ai, cảnh gì, gồng gì, phóng gì, cao trào gì, dư âm gì. Mười cảnh đã làm cho 10 tướng SSR mã cũ (PR 593) là ví dụ mẫu:
+
+| Tướng | Cảnh | Cao trào |
+|---|---|---|
+| Kỷ Vân | Bão đêm tím, trận pháp vàng có quẻ bát quái dưới chân địch | Mỗi kim châm cắm xuống gọi một tia sét; kim còn cắm và tóe điện; trận pháp bùng ở đòn cuối |
+| Linh Đồng | Sông hồn ban đêm, ma trơi có hốc mắt | Ba lượt đoàn ma trơi lao qua từng hàng địch, hồn địch bị rút lên; ấn câm lặng bừng dưới chân ở lượt cuối |
+| Cổ Nương | Đầm độc tím xanh, bầy ngài cổ | Từng cặp ngài lao vào địch đúng lúc trúng; hai đòn cuối đầm phun cột độc |
+| Tiểu Phong | Cuồng phong, lá bay | Đợt 1 lưỡi gió khuyết, đợt 2 lốc trên từng địch, đợt 3 một cơn lốc khổng lồ phủ cả đội hình |
+| Tịch Dao | Trăng máu, mưa cánh hoa | Ấn hoa dưới chân địch đầy dần theo nhát chém; đòn kết liễu nở thành đóa hoa đỏ lớn |
+| Hồng Thương | Hoàng hôn chiến trường đỏ, lông vũ đỏ rơi | Mỗi nhát từ trên cao trút một loạt giáo đỏ xuống toàn đội địch (không rung, không lóe) |
+| Bạch Diện | Cõi mặt nạ, mặt nạ trắng mở mắt trong bóng tối | Mặt nạ khổng lồ trồi sau lưng mục tiêu, tay bóng tối bò lên chân, đòn trúng làm mặt nạ nứt đỏ rồi vỡ |
+| Lục Ảnh | Tranh thủy mặc: núi mực xa, mưa mực | Hai nét bút lông khổng lồ gạch chéo đội hình, vòng ensō khép quanh địch; máy quay đứng yên |
+| Ông Phở | Hơi nước bếp đêm, nồi nước dùng lan dưới chân | Sóng nước phở cuốn qua đội hình, hoa hồi, ớt, sợi phở văng ra, hơi nước bốc lên |
+| Thầy Mo | Khói nhang, trận đồ đỏ | Lá bùa bay quanh rồi dán lên từng địch, tất cả bốc cháy thành cột lửa cùng lúc |
 
 ---
 
@@ -36,6 +108,8 @@
 | **Không sửa tay `battle.html` hay `dist/`.** Sau mỗi lần sửa `src/` hoặc `hero.json`, chạy `node scripts/hero/resync-authored-runtime.mjs`; `--check` phải in `IN SYNC`. | `AGENTS.md`. |
 | **Không thêm script vá** (patch script) hay chèn bằng regex vào `index.html`/`battle.html`. | `AGENTS.md`. |
 | **Không tự gộp PR.** Mỗi lần gộp cần chủ dự án nói rõ bằng lời ("Gộp đi", "Đồng ý, gộp 532 và 533"…). Câu chọn tướng ("Làm cả 7") **không** phải lời cho gộp. | Quy tắc dự án. |
+| **Số damage nảy theo từng lần chạm, tổng giữ nguyên.** Hình chạm bao nhiêu lần thì số nảy bấy nhiêu lần, đúng lúc chạm. Chia bằng `contactFraction` trong `splus-mechanics.mjs` (mỗi lần `1/n`), hiệu ứng phụ (choáng, câm, đóng băng) chỉ áp ở lần chạm cuối. Không tăng tổng sát thương khi thêm hình. | Chủ dự án: "nhớ là damage nảy tương ứng nhé", "Khiết Đan sao băng còn rơi thì còn nảy damage", "xem damage ulti bé an nảy tương ứng số lần nảy của Hải cẩu chưa". |
+| **Giữ lựa chọn chủ dự án đã chốt cho từng tướng** (mục 17). Đề xuất mới không được lặng lẽ đảo ngược. | Ví dụ Hồng Thương: không rung màn hình, không lóe (26/10). |
 | **Âm thanh ulti giữ nguyên** trừ khi chủ dự án yêu cầu riêng. Không đổi `playbackRate`, không đổi cao độ, không âm tổng hợp bằng code, không dùng ElevenLabs. | Chủ dự án đã bác bộ âm mới: "ko ưng các âm thanh này ... âm thanh thì giữ nguyên". |
 | **Không cài thư viện, không tải trình duyệt** khi chưa có đồng ý. Không đăng nhập Facebook để xem video tham khảo. | Quy tắc dự án. |
 | **iPhone thật: báo `NOT_RUN`** nếu chưa đo. Chrome responsive không thay iPhone. | `docs/ULTI-VFX-GUIDE.md` mục 7. |
@@ -510,3 +584,76 @@ Ulti dây tơ (`area.stage.mode: chain`, `stageVariant.kind: web`), `release 181
 ```
 
 và trong `AUTHORED_VFX_HOLD`: `'tam-ti-lao-mau|vfx-ultimate':{19:18,20:22,21:22}` (ba khung lõi nổ trắng). `sweep` xong ở 2200, trước cú trúng 2214; `wash` kết thúc ở 3750, trước `end + 600`.
+
+---
+
+## 16. Vì sao một đợt bị chê là "tầm thường": bài học PR 593
+
+Bản đầu của PR 593 (19/12/2026, 10 tướng SSR mã cũ) chỉ thêm: tối nền quanh tướng và địch, rung màn hình, khựng khung ở đòn đầu mỗi đợt, tách số damage theo lần chạm. Video trước/sau sạch, không chớp trắng, test qua hết, nhưng chủ dự án chê: "vfx kém", "tầm thường", "đơn điệu", "kiến thức a gửi e đâu hết rồi". Lý do, để không lặp lại:
+
+1. **Chỉ chỉnh cảm giác, không thêm hình.** Tối nền, rung, khựng là gia vị. Người xem không thấy thứ gì mới xuất hiện trên sân.
+2. **Một khuôn cho cả 10 tướng.** Cùng một bộ tối/rung/khựng, chỉ khác con số. Mười ulti vẫn nhìn như mười ulti cũ.
+3. **Sân không đổi.** Nền gạch be vẫn y nguyên trong lúc tung tuyệt kỹ. Ulti mạnh nhất của tướng phải đổi cả thế giới quanh nó (mục 0.3).
+4. **Không có nhịp gồng và không có cao trào riêng.** Đòn đầu và đòn cuối trông như nhau.
+5. **Hiệu ứng quá nhỏ so với màn hình.** Phần VFX chiếm một góc nhỏ quanh đội địch; game thương mại phủ kín sân địch và tràn ra cả khung.
+6. **Không mở lại tài liệu tham khảo** chủ dự án đã gửi (mục 0.5) trước khi đề xuất.
+
+Tự kiểm trước khi gửi: đặt video trước/sau cạnh nhau ở cỡ ảnh nhỏ. Nếu chỉ nhìn **một khung giữa ulti** mà không đoán được đó là tướng nào, ulti chưa có chữ ký. Nếu bản sau chỉ là bản trước tối hơn và rung hơn, làm lại.
+
+---
+
+## 17. Lựa chọn chủ dự án đã chốt cho từng tướng (không được đảo ngược)
+
+| Tướng / chủ đề | Đã chốt | Nguồn |
+|---|---|---|
+| Mọi ulti | Không chớp trắng màn hình, không khung gần trắng, không cut-in trắng. | 17/12/2026 |
+| Mọi ulti | Không tranh chân dung to che tướng; tướng diễn hoạt trên nền cảnh. | 14/12/2026 |
+| Mọi ulti | Âm thanh giữ nguyên, không âm tổng hợp, không ElevenLabs. | 15/12/2026 |
+| Mọi ulti | Số damage nảy theo từng lần chạm, tổng giữ nguyên. | 18–19/12/2026 |
+| Ulti đánh 1 địch | Sát thương = 200% × số địch còn sống, trần 600%. | 17/12/2026 (PR 553) |
+| Hồng Thương | Không rung màn hình, không lóe. Đứng trước hàng giữa đội địch, 3 đợt × 3 nhát lên toàn đội; hiệu ứng nhân lên ở từng địch. | 26/10/2026 |
+| Lục Ảnh (Lục Anh) | Máy quay đứng yên khi ulti (không rung, không zoom). | 12/9/2026 |
+| Bé An | Sân hóa mùa đông; damage nảy theo 6 lần hải cẩu chạm (con nhỏ, trượt bụng, cú đập, 3 lần nảy). | 18–19/12/2026 (PR 571, 574) |
+| Khaos | Không dùng chữ; vết mực thủy mặc vẩy từ đầu bút lên từng địch, damage nảy theo từng loạt. | 18/12/2026 (PR 566) |
+| Bạch Hổ Sát Thần | Giữ bầy hổ thần; các màn lớn khác của đợt 15/12 đã bỏ. | 15/12/2026 |
+| Khiết Đan | Xoáy nước dưới chân địch (không trên đầu); sao băng còn rơi thì còn nảy damage. | 18/12/2026 |
+| Hải Nhãn Đồng Tử, Bách Nhãn Đồng Nhân | Hiệu ứng chạm mép lấp bằng nửa đối xứng, không cắt, không làm mờ. | 14/12/2026 |
+| Số chí mạng | Nổ ngay trên đầu, nhỏ, số 4 chữ số không bắt đầu bằng 0, dòng sau đè 1/3 dòng trước, nảy liên tiếp có giật. | 16–17/12/2026 (PR 547) |
+
+Khi một đề xuất mới chạm vào các điểm này, ghi rõ trong đề xuất và hỏi trước, đừng tự đổi.
+
+---
+
+## 18. Tướng chạy runtime cũ (không phải authored): `legacyUltFeel` và `legacyUltScene`
+
+Mười tướng SSR sau **không** đọc `hero.json → battle.actions.ultimate.cinematic`, nên các khối ở mục 5 không có tác dụng với họ: Kỷ Vân, Tiểu Phong, Tịch Dao, Hồng Thương (mỗi tướng một file `src/runtime/<slug>.js`, nhúng **nguyên văn** trong `battle.html`), Linh Đồng, Bạch Diện, Lục Ảnh, Ông Phở, Thầy Mo (code nằm thẳng trong `battle.html`), Cổ Nương (`src/runtime/splus-battle-bridge.js` và bản chép trong `battle.html`).
+
+- **Sát thương**: chia theo lần chạm trong `src/domain/combat/splus-mechanics.mjs` (`deferContacts` + `resolveContactImpact(actorId, castId, targetId, index, count)` + `finishContactCast`, hoặc hàm riêng của tướng như `resolveCoNuongImpact`, `resolveTichDaoImpact`). File `src/ui/folded/splus-runtime-v1-head.html` là bản soi của `splus-mechanics.mjs`: sửa cả hai giống hệt.
+- **Cảm giác** (`legacyUltFeel`, trong `src/runtime/hong-thuong.js`): `begin(actor, foes, {dim, shake, scene})` lúc tung chiêu, `beat(actor, shake, hold, info)` ở mỗi lần chạm, `end(actor)` khi xong. `info` = `{targets, wave, k, n, kind}` (ai trúng, đợt mấy, lần chạm thứ mấy trên tổng bao nhiêu, `kind: 'execute'` cho đòn kết liễu).
+- **Cảnh riêng** (`legacyUltScene`, `src/runtime/legacy-ult-scene.js`, đến cùng PR 593; trước khi PR được gộp, đọc trên nhánh `feat/ult-10-legacy-ssr`): `begin(..., {scene: '<slug>'})` mở cảnh của tướng; mỗi `beat` đẩy một lần chạm vào cảnh; `end` cho cảnh tan trong khoảng 1,6 giây. Cảnh vẽ hai lượt trong `render()`: `drawLegacyUltSceneUnder` (sau `drawBeAnUnder`, trước tướng) và `drawLegacyUltSceneOver` (sau `drawHongThuongOnTop`). Cảnh không bao giờ gây sát thương.
+- **Thêm hoặc sửa một cảnh**:
+  1. Viết hàm vẽ trong `scripts/hero/build-legacy-ult-scenes.py` (khóa trong `SCENES`), trả về `cloud` (2 ô 800×435), `light` (1 ô cộng sáng), `ground` và `sprites` (danh sách `(key, ảnh, cột, hàng)`). Dùng lại `scripts/hero/ult_backdrops/paint.py` và `themes.py`. Lõi sáng qua `cap()`.
+  2. Chạy `python3 scripts/hero/build-legacy-ult-scenes.py --only <slug> --preview /tmp/xem` (khoảng 1 phút cho 10 cảnh). Mở ảnh xem trước, sửa đến khi đẹp.
+  3. Chép `assets/vfx/legacy-ult/scenes.json` vào hằng `LEGACY_ULT_SCENE_ART` (một dòng JSON gọn) trong `src/runtime/legacy-ult-scene.js`; test so hai bản.
+  4. Viết `SCENES['<slug>'].under(k)` và `.over(k)`. `k` có `age` (ms từ lúc `begin`), `lv` (độ hiện của cả cảnh), `hits` (mỗi lần chạm có `at`), `foes` (x, y, h), `fx, fy` (tâm đội địch), `ax, ay` (vị trí tướng), `dir`. Dùng `cell`, `sprite`, `floorSigil`, `floorCell`, `grade`, `smoke`, `light`.
+  5. Sửa file `src/runtime/legacy-ult-scene.js` và bản nhúng trong `battle.html` **giống hệt nhau** bằng thay chuỗi chính xác (python `str.replace`, kiểm số lần khớp = 1), không regex, không script vá.
+  6. `node --test tests/legacy-ult-scene.test.mjs` (chạy từng cảnh từ đầu tới cuối trong vm, bắt lỗi, kiểm không còn gì trên màn sau khi tan).
+- **Lần chạm đến sau sự kiện**: `beat` gọi đúng lúc damage nảy, nên thứ gì phải "đến" trước cú chạm (ngài lao vào, bùa bay tới) cần lịch dự đoán. Ví dụ Cổ Nương có lịch cố định `hitsAt` (1560, 1860, 2460, 2760, 3360, 3660 ms từ lúc `begin`), bầy ngài bổ nhào để tới đúng những mốc đó; tia sét Kỷ Vân thì giáng ngay sau sự kiện (50 ms), đủ nhanh để mắt thấy là một.
+- **Bảo vệ tướng đã có lựa chọn riêng**: Hồng Thương gọi `begin(..., {dim:false, shake:false, scene:'hong-thuong'})` và `beat(actor, 0, 0, info)`; Lục Ảnh không zoom trong cảnh.
+
+---
+
+## 19. Checklist trước khi gửi video cho chủ dự án
+
+- [ ] Mỗi tướng có một cảnh hoặc một hình chủ đạo riêng, không trùng tướng khác trong đợt (mục 0.1).
+- [ ] Có đủ bốn nhịp: gồng, phóng, cao trào, dư âm (mục 0.2).
+- [ ] Có cảnh hoặc dấu trên đất, có hạt bay, có thứ chạm vào người địch ở mỗi lần nảy số (mục 0.3).
+- [ ] Không có hình học trần vẽ bằng code làm chủ thể (mục 0.4).
+- [ ] Số damage nảy đúng số lần chạm, tổng bằng bản cũ (test so tổng), hiệu ứng phụ áp ở lần cuối.
+- [ ] Không chớp trắng: đo phần điểm ảnh có L > 235 trên từng khung, bản sau không cao hơn bản trước đáng kể; xem khung cao nhất bằng mắt.
+- [ ] Không đảo ngược lựa chọn ở mục 17.
+- [ ] Hiệu ứng không che kín tướng hoặc địch quá 0,4 giây; không chạm mép bị cắt.
+- [ ] `resync-authored-runtime.mjs --check` in `IN SYNC`; file `src/runtime/*.js` vẫn nằm nguyên văn trong `battle.html`.
+- [ ] Test của đợt và test liên quan qua; lỗi còn lại trùng với `main`.
+- [ ] Video trước/sau cho từng tướng (mục 11), đã tự xem từng video và sửa trước khi gửi.
+- [ ] PR nháp, mô tả Trước/Sau/Cách làm; chờ chủ dự án nói gộp.

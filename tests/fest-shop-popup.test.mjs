@@ -10,16 +10,16 @@ const read = rel => readFileSync(join(root, rel), 'utf8');
 
 test('L119-T1: 3 ô Lễ Hội là icon hoạt động lantern / wheel / chest', () => {
   const ui = read('src/ui/festival-3d-runtime.js');
-  assert.match(ui, /data-fact="\$\{t\.fact\}"|data-fact="\$\{t\.id\}"/);
+  assert.match(ui, /data-fact[\s\S]{1,20}t\.fact/);
   assert.match(ui, /fact:\s*'lantern'/);
   assert.match(ui, /fact:\s*'wheel'/);
   assert.match(ui, /fact:\s*'chest'/);
   const css = read('src/ui/festival-3d.css');
-  assert.match(css, /#hvFestCity \.hv-ftile img\{[^}]*object-fit:contain/);
-  for (const f of ['hoa-dang', 'bach-bao', 'ruong']) {
-    const p = join(root, 'assets/ui/festival/tiles', f + '.jpg');
-    assert.equal(existsSync(p), true, f);
-    assert.ok(statSync(p).size > 40000, f + ' too small');
+  for (const kind of ['lamp','wheel','chest']) {
+    assert.ok(css.includes('[data-fcity="' + kind + '"] .hv-city-picture'));
+  }
+  for (const f of ['concept/hoa-dang-river.webp','tiles/bach-bao.jpg','fx/png/supreme-0001.png']) {
+    assert.ok(statSync(join(root, 'assets/ui/festival', f)).size > 20000, f);
   }
 });
 
@@ -27,7 +27,7 @@ test('L119-T2: Shop điểm là popup lưới thẻ có icon', () => {
   const ui = read('src/ui/bach-bao-ruong-runtime.js');
   const css = read('src/ui/bach-bao-ruong.css');
   assert.match(ui, /hvBbrShop/);
-  assert.match(ui, /hv-bbr-good/);
+  assert.match(ui, /hv-cabinet-redeem/);
   // Owner 2026-11-03: Shop điểm dựng trên khung concept đã duyệt (pts-frame.png) thay ảnh quầy cũ.
   assert.match(ui, /hv-ptsf/);
   assert.match(css, /#hvFestivalRoot > #hvBbrShop/);

@@ -6,6 +6,7 @@ Board GitHub không có. File `tickets/TKT-00xx/ticket.md` là nguồn sự th�
 
 | ID | Wave | Việc | Status |
 |---|---|---|---|
+| TKT-0163 | — | Tranh màn tải xuất hiện cùng phần trăm | REVIEW |
 | TKT-0035 | — | Màn Tướng overlay | LIVE |
 | TKT-0036 | — | Rèn hall | LIVE |
 | TKT-0037 | A | Túi đồ hall | LIVE |
@@ -102,11 +103,13 @@ Board GitHub không có. File `tickets/TKT-00xx/ticket.md` là nguồn sự th�
 | TKT-0138 | — | Vệt sáng loop mượt, không khựng | LIVE (#131) |
 | TKT-0139 | — | Bind Linh Đồng authored animation, VFX, SFX | LIVE (#133) |
 | TKT-0140 | — | Hiện thẻ Linh Đồng trên Tướng và Đồ Giám | SUPERSEDED (#135) |
+| TKT-0165 | — | Nhìn trạng thái món Hắc Thị trước khi bấm | REVIEW |
 | TKT-0141 | — | Linh Đồng tướng đầy đủ như Lục Ảnh | LIVE (#135) |
 | TKT-0142 | — | Gắn tỷ lệ trận + VFX/SFX Linh Đồng | LIVE (#136) |
 | TKT-0143 | — | Thay pack Linh Đồng Blender rekey | LIVE (#137) |
 | TKT-0144 | — | Giảm bộ nhớ atlas Linh Đồng + thân đủ chân trên sân | LIVE (#138) |
 | TKT-0145 | — | Clock animation/VFX/SFX Linh Đồng | LIVE (#140) |
+| TKT-0164 | — | Đồng bộ bảng chỉ đường ở Thành Chính | REVIEW |
 | TKT-0146 | — | S+ Linh Đồng dùng cùng clock ATK/Ultimate | LIVE (#142) |
 | TKT-0147 | — | Ải 1-2 khóa dù đã thắng ải trước | LIVE (#143) |
 | TKT-0148 | — | Địch Bày trận quay trái + màn Tướng cuộn được | LIVE (#144) |
@@ -120,6 +123,7 @@ Board GitHub không có. File `tickets/TKT-00xx/ticket.md` là nguồn sự th�
 | TKT-0156 | — | Bạch Diện tướng đầy đủ như Linh Đồng | LIVE (#152) |
 | TKT-0157 | — | iOS trận chết tab vì atlas S+ quá nặng | LIVE (#156) |
 | TKT-0158 | — | Audio trận phát cùng game trên iOS Chrome | LIVE (#157) |
+| TKT-0162 | — | Vào Sảnh trước, tải atlas chiến đấu sau | REVIEW |
 
 
 

@@ -19,7 +19,7 @@ test('L04a roster route owns a full viewport surface for card hit targets', () =
   assert.match(css, /transform:translate\(var\(--portrait-x,-50%\),var\(--portrait-y,-34%\)\)/);
   assert.match(css, /v4-veil/);
   assert.match(runtime, /v4-veil/);
-  assert.match(runtime, /S\+/);
+  assert.match(runtime, /SSR: 'splus', SR: 'sr'/, 'owner 18/12/2026: card grades read SSR / SR / S');
   assert.match(runtime, /class="v4-grade">\$\{esc\(card\.rarity\)\}/, 'rarity grade stays visible as text on the card');
   assert.match(css, /v4-element\{[^}]*width:14px/);
   assert.match(runtime, /back\.dataset\.nav = 'heroes'/);

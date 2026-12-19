@@ -137,7 +137,8 @@
             "kind": "implode",
             "mainSize": 0.85,
             "burstSize": 0.65,
-            "source": "owner 17/12/2026 (\"ok vậy e làm các tướng 1 2 45678 nhé\", sau \"e rà soát lại ulti toàn bộ tướng ... đề xuất a chọn để làm lại\"): additive, chỉ dùng clip ulti vẽ tay của tướng; ulti đánh 1 địch nên dồn thành màn nhiều lớp ngay trên địch đó, không rải khắp sân; cỡ giữ trong khung cả khi địch đứng hàng trên hoặc hàng sau; cán cân phán quyết hiện to trên đầu địch, hút hồn rồi nổ tím"
+            "source": "owner 17/12/2026 (\"ok vậy e làm các tướng 1 2 45678 nhé\", sau \"e rà soát lại ulti toàn bộ tướng ... đề xuất a chọn để làm lại\"): additive, chỉ dùng clip ulti vẽ tay của tướng; ulti đánh 1 địch nên dồn thành màn nhiều lớp ngay trên địch đó, không rải khắp sân; cỡ giữ trong khung cả khi địch đứng hàng trên hoặc hàng sau; cán cân phán quyết hiện to trên đầu địch, hút hồn rồi nổ tím",
+            "color": "#9a50e0"
           }
         },
         "cinematic": {
@@ -209,7 +210,64 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#9a50e0",
+            "from": 2440,
+            "full": 2840,
+            "to": 3800,
+            "out": 400,
+            "ground": 0.24,
+            "tint": 0.15,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím hồn"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              14,
+              15
+            ],
+            "band": [
+              0.4,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2600,
+            "size": 0.9,
+            "drop": 0.08,
+            "alpha": 0.8,
+            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng lửa hồn xanh còn cháy quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                8,
+                11
+              ],
+              "impact": 9,
+              "size": 0.6,
+              "entry": "pop",
+              "entryMs": 220,
+              "at": -200,
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; ấn tử đỏ hiện trên địch trước cú trúng"
+            },
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                12,
+                14
+              ],
+              "impact": 12,
+              "size": 0.65,
+              "entry": "rise",
+              "entryMs": 180,
+              "at": 80,
+              "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lửa hồn xanh bùng lên dưới chân địch sau cú trúng"
+            }
+          ]
         }
       }
     },

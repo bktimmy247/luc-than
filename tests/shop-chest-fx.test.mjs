@@ -25,24 +25,19 @@ test('L129-T1: Hắc Thị 2 ô, bỏ shop icon trên BBR', () => {
   assert.ok(statSync(tile).size > 8000);
 });
 
-test('L129-T2: sprite chroma 60fps, loot sau khi bung sáng', async () => {
+test('L129-T2: keyframes mở nắp, hiện loot thật, hai khung nhỏ mỗi rương', async () => {
   const ui = read('src/ui/festival-3d-runtime.js');
   const css = read('src/ui/festival-3d.css');
-  assert.match(ui, /chest-sheet\.webp/);
-  assert.match(ui, /supreme-sheet\.webp/);
-  assert.match(ui, /requestAnimationFrame/);
-  assert.match(ui, /const FX_FPS = 60/);
-  assert.match(ui, /cols: 12/);
-  assert.match(ui, /n: 145/);
-  assert.match(ui, /cell: 180/);
+  assert.match(ui, /const REVEAL_MS = 700/);
+  assert.match(ui, /setTimeout\(\(\) => revealChest\(fx\), REVEAL_MS\)/);
   assert.match(ui, /loot\.hidden = true/);
-  assert.match(ui, /stage\.hidden = true|stage\.classList\.add\('is-done'\)/);
-  assert.match(css, /hv-chest-fx-burst/);
-  assert.match(css, /hvGoldBurst/);
-  for (const f of ['chest-sheet.webp', 'supreme-sheet.webp']) {
-    const p = join(root, 'assets/ui/festival/fx', f);
-    assert.equal(existsSync(p), true, f);
-    assert.ok(statSync(p).size > 80000, f);
+  assert.match(ui, /fx\.querySelector\('\.hv-chest-fx-loot'\)\.hidden = false/);
+  assert.match(css, /@keyframes hvChestLid/);
+  assert.match(css, /@keyframes hvChestWarm/);
+  assert.doesNotMatch(ui, /sheet\.webp|\.mp4|drawImage/);
+  for (const f of ['chest-0001.png','chest-0120.png','supreme-0001.png','supreme-0120.png']) {
+    const p = join(root, 'assets/ui/festival/fx/png', f);
+    assert.ok(statSync(p).size < 60 * 1024, f);
     const { data } = await sharp(p).ensureAlpha().extract({ left: 0, top: 0, width: 2, height: 2 }).raw().toBuffer({ resolveWithObject: true });
     assert.equal(data[3], 0, f + ' corner alpha');
   }

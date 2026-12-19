@@ -210,4 +210,238 @@ img.hv-so-ic{width:18px;height:18px;object-fit:contain;background:transparent;bo
 @media (max-width:430px){
   .hv-bbr-ring{grid-template-rows:repeat(6,minmax(44px,1fr))}
 }
+
+/* Tụ Bảo Các: frame and case are painted; items, points and checkout are live. */
+html body #hvShopRoot #hvShopPts .hv-cabinet {
+  position:relative;box-sizing:border-box;overflow:hidden;isolation:isolate;container-type:inline-size;
+  width:min(calc(100vw - 16px),460px,max(280px,calc((100dvh - 18px) * .54)))!important;
+  height:min(884px,max(516px,calc(100dvh - 18px)));aspect-ratio:auto;
+  border:1px solid #8e8761;border-radius:11px;color:#f5e6bc;background:#242e25;
+}
+html body #hvShopRoot.is-tile-open[data-scity="pts"] #hvShopPts .hv-cabinet{
+  background:#242e25 url('assets/ui/shop/tubao-cabinet.webp') center/100% 100% no-repeat;
+}
+#hvShopPts .hv-cabinet-title {
+  inset:5.15% 20% auto;transform:translateY(-50%);margin:0;text-align:center;white-space:nowrap;
+  font:800 clamp(20px,7.5cqw,33px)/1.05 Georgia,serif;color:#fff0c9;text-shadow:0 2px 4px #0f251d;
+}
+html body #hvShopRoot #hvShopPts .hv-cabinet .hv-cabinet-back{
+  display:grid!important;place-items:center;width:44px!important;height:44px!important;min-height:44px!important;min-width:44px;
+  inset:2% auto auto 1.7%!important;appearance:none!important;margin:0!important;padding:0!important;
+  background:linear-gradient(#304f42,#202f27)!important;border:1px solid #dfcb91!important;border-radius:10px!important;
+  font:800 36px/1 Georgia,serif!important;color:#fff0ca!important;box-shadow:0 2px 8px #0a2019a0!important;
+}
+#hvShopPts .hv-cabinet-points{
+  inset:18.7% 20% auto 29%;transform:translateY(-50%);text-align:center;
+  font:750 clamp(16px,6.2cqw,29px)/1.05 Georgia,serif;color:#243421;white-space:nowrap;
+}
+#hvShopPts .hv-cabinet-points b{font-size:1.32em}
+#hvShopPts .hv-cabinet-wallet{
+  inset:22.2% 16% auto;display:flex;justify-content:center;gap:3cqw;
+  padding:2px 6px;background:#1d382ce8;border:1px solid #b7a274;border-radius:999px;color:#fff0ce;
+  font:700 clamp(10px,3.4cqw,15px)/1 system-ui,sans-serif;white-space:nowrap;
+}
+#hvShopPts .hv-cabinet-wallet span{display:flex;align-items:center;gap:3px}
+#hvShopPts .hv-cabinet-wallet img{display:block;width:clamp(12px,5cqw,20px);height:clamp(12px,5cqw,20px);object-fit:contain}
+#hvShopPts .hv-cabinet-shelves{
+  inset:25.8% 8% 20.3%;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(2,minmax(0,1fr));
+  gap:1px 5%;
+}
+html body #hvShopRoot #hvShopPts .hv-cabinet-item {
+  min-height:44px;min-width:0;display:grid;grid-template-rows:minmax(0,1fr) auto;align-items:end;justify-items:center;
+  margin:0;padding:3px 0 3px;background:transparent!important;border:0!important;box-shadow:none!important;
+  border-radius:8px;cursor:pointer;
+}
+#hvShopPts .hv-cabinet-item img{
+  height:100%;width:90%;min-height:0;object-fit:contain;object-position:center bottom;pointer-events:none;
+  filter:drop-shadow(0 3px 4px #130e05a0);
+}
+#hvShopPts .hv-cabinet-label{
+  box-sizing:border-box;display:grid;justify-items:center;gap:1px;width:92%;padding:3px 2px;
+  text-align:center;color:#263725;
+  padding:clamp(4px,1.3cqw,6px) 13% clamp(5px,1.45cqw,7px);
+  background:url('assets/ui/shop/tubao-nameplate.webp') center/100% 100% no-repeat;
+  filter:drop-shadow(0 2px 2px #07140a70);
+  font:750 clamp(11px,3.55cqw,17px)/1.04 Georgia,serif;overflow-wrap:anywhere;
+}
+html body #hvShopRoot #hvShopPts .hv-cabinet :is(.hv-cabinet-label,.hv-cabinet-label b,.hv-cabinet-price,.hv-cabinet-order b,.hv-cabinet-redeem){
+  font-family:Georgia,"Times New Roman",serif!important;
+}
+#hvShopPts .hv-cabinet-price{
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;
+  font:750 clamp(11px,3.45cqw,16px)/1 Georgia,serif;
+}
+#hvShopPts .hv-cabinet-price svg{width:1.12em;height:.78em;display:block;color:#4f6140}
+#hvShopPts .hv-cabinet-visually-hidden{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+#hvShopPts .hv-cabinet-item[aria-pressed="true"] img{filter:drop-shadow(0 0 3px #c5e7b0) drop-shadow(0 0 9px #87cf806e)}
+#hvShopPts .hv-cabinet-item[aria-pressed="true"] .hv-cabinet-label{
+  filter:drop-shadow(0 2px 2px #101f15a0) brightness(1.08);
+}
+#hvShopPts .hv-cabinet-checkout{
+  inset:86.7% 5% 4.1%;display:grid;grid-template-columns:1fr 1.24fr;gap:5px;align-items:center;
+  text-align:center;
+}
+#hvShopPts .hv-cabinet-order{display:grid;justify-content:center;gap:3px;color:#2c3a27}
+#hvShopPts .hv-cabinet-order b{font:800 clamp(13px,4.7cqw,22px)/1 Georgia,serif}
+#hvShopPts [data-pts-note]{font:750 clamp(10px,3.25cqw,14px)/1.08 system-ui,sans-serif;color:#6a3429}
+#hvShopPts [data-pts-note]:empty{display:none}
+html body #hvShopRoot #hvShopPts .hv-cabinet-redeem{
+  min-height:44px;height:clamp(44px,14cqw,62px);width:100%;padding:2px 5px;margin:0;
+  border:0!important;border-radius:8px!important;
+  background:transparent url('assets/ui/shop/tubao-exchange.webp') center/100% 100% no-repeat!important;
+  box-shadow:none!important;filter:drop-shadow(0 2px 3px #1633248a);
+  color:#fff0cd!important;text-shadow:0 1px 2px #12271c;text-transform:uppercase;
+  font:800 clamp(12px,4.1cqw,21px)/1.06 Georgia,serif;
+}
+html body #hvShopRoot #hvShopPts .hv-cabinet-redeem:disabled{
+  opacity:1;filter:saturate(.23) brightness(.88);color:#fff1cf!important;
+}
+html body #hvShopRoot #hvShopPts .hv-cabinet button:focus-visible{outline:2px solid #fff0a6!important;outline-offset:-2px}
+@media(max-height:530px){
+  html body #hvShopRoot.hv-shopl[data-scity="pts"]{justify-content:flex-start!important}
+}
+
+/* Bách Bảo Rương: đình hội sơn son. Scoped to the game board, not the prize shop. */
+#hvBbrDesk.hv-bbr-pavilion{
+  box-sizing:border-box;width:100%;max-width:590px;margin-inline:auto;padding:0;
+  overflow:hidden;isolation:isolate;container-type:inline-size;border-radius:12px;
+  background:linear-gradient(105deg,#51251b,#2f1813);border:1px solid #92603c;
+  box-shadow:0 6px 20px #1409048c;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-kt-head{
+  position:relative;width:100%;aspect-ratio:948/428;min-height:112px;
+  background:#62322a url('assets/ui/festival/bbr/pavilion-gate.webp') center/100% 100% no-repeat;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-kt-head h3{
+  position:absolute;inset:42.7% 17% auto;transform:translateY(-50%);
+  color:#fff0c9;text-align:center;white-space:nowrap;
+  margin:0;font:800 clamp(20px,7.5cqw,33px)/1.05 Georgia,serif;text-shadow:0 2px 4px #0f251d;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-kt-body{
+  display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:0;padding:0;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-ring{
+  display:grid;min-width:0;grid-template-columns:repeat(7,minmax(0,1fr));
+  grid-template-rows:repeat(6,minmax(0,1fr));aspect-ratio:948/811;
+  gap:clamp(2px,.85cqw,5px);padding:4.9% 10.9% 5.7%;border-radius:0;border:0;
+  background:#51271a url('assets/ui/festival/bbr/pavilion-board.webp') center/100% 100% no-repeat;
+  box-shadow:none;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-cell{
+  opacity:1;min-width:0;min-height:0;padding:0;margin:0;cursor:default;
+  background:linear-gradient(150deg,#e6d1aa,#c4a272)!important;color:#39231a!important;
+  border:1px solid #9d714b!important;border-radius:6px!important;
+  box-shadow:inset 0 1px #fff0c68c!important;
+  transition:opacity .1s ease,border-color .1s ease;filter:none;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-cell.is-sup{
+  background:linear-gradient(145deg,#dcbd84,#b18b55)!important;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-cell.is-hot,
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-ring.is-hold .hv-bbr-cell.is-hot{
+  background:linear-gradient(145deg,#e9ba72,#be8547)!important;border-color:#ffe1a1!important;
+  box-shadow:0 0 0 1px #ffde9a,0 0 9px #ffc87499,inset 0 0 4px #e5ba68!important;
+  opacity:1;filter:none;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-cell.is-hot:after{content:none!important;animation:none!important}
+/* Disabled tiles are display-only, not unavailable rewards. Highlight the
+   target with its border; never fade the other prizes. */
+html body #hvFestivalRoot #hvBbrDesk.hv-bbr-pavilion .hv-bbr-ring .hv-bbr-cell{
+  opacity:1!important;filter:none!important;
+}
+html body #hvFestivalRoot #hvBbrDesk.hv-bbr-pavilion .hv-bbr-stack img{
+  opacity:1!important;filter:drop-shadow(0 1px 1px #3b251fba);
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-hub{
+  display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;align-items:end;
+  padding:3px 5px 5px;border:0;border-radius:6px;
+  background:transparent;
+  box-shadow:none;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-hub:before,
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-hub-mark{display:none}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-hub-chest{
+  display:block;min-height:0;height:100%;width:85%;max-height:150px;
+  object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 6px #1c0b07af);
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-stars{
+  box-sizing:border-box;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;
+  margin:1px 0 0;padding:2px 4px;background:#38251d;border:1px solid #a57650;border-radius:4px;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-star{font-size:clamp(8px,2.55cqw,13px);line-height:1.15;white-space:nowrap;color:#f9e5be}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-side{
+  box-sizing:border-box;padding:5.4% 14% 6.7%;min-width:0;
+  color:#3d261a;background:#d5b48b url('assets/ui/festival/bbr/pavilion-paper.webp') center/100% 100% no-repeat;border:0;
+  box-shadow:none;border-radius:0;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-row{
+  display:grid;grid-template-columns:1fr 1.25fr;gap:4px;margin:0;text-align:center;
+  font:700 clamp(10px,3.75cqw,16px)/1.1 Georgia,serif;color:#3f2a18;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-row > *{
+  padding:4px 1px;background:#79562e20;border-radius:4px;white-space:nowrap;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-row img{width:15px;height:15px}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-row strong{margin-left:2px;color:#4f2e16}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-meter-row{
+  display:flex;justify-content:space-around;gap:3px;margin-top:4px;color:#4a351f;
+  font:650 clamp(10px,3cqw,13px)/1.17 system-ui,sans-serif;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-bets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0;gap:5px}
+html body #hvBbrDesk.hv-bbr-pavilion :is(.hv-bbr-bet,.hv-bbr-sub button){
+  min-width:0;min-height:44px;padding:1px 3px;
+  border:1px solid #a47a52!important;border-radius:7px;box-shadow:inset 0 0 0 1px #fff2d2!important;
+  background:#f3ddb4!important;color:#42301b!important;font:750 13px/1.1 Georgia,serif;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-bet.is-on{
+  background:#ddad6a!important;border-color:#875224!important;color:#38200e!important;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-go{
+  min-height:48px;width:76%;margin:3px auto;display:block;
+  background:transparent url('assets/ui/festival/bbr/pavilion-action.webp') center/100% 100% no-repeat!important;
+  border:0!important;border-radius:9px!important;
+  color:#3b2112!important;font:800 clamp(15px,5cqw,26px)/1 Georgia,serif!important;
+  box-shadow:none!important;filter:drop-shadow(0 2px 2px #71462970);
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-now{
+  margin:1px 0 3px;text-align:center;font-size:clamp(10px,3.15cqw,13px);color:#50391f;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-sub{margin:5px 0 2px}
+#hvBbrDesk.hv-bbr-pavilion :is(.hv-bbr-bet,.hv-bbr-go,.hv-bbr-sub button):focus-visible{
+  outline:2px solid #a24e26;outline-offset:1px;
+}
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-pts-note{
+  margin:4px auto 0;max-width:76%;text-align:center;font-size:clamp(9px,2.75cqw,12px);line-height:1.15;color:#50391f;
+}
+html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-sub button:disabled{
+  opacity:.62;cursor:default;filter:saturate(.55);
+}
+
+/* No second illustration above the pavilion. Keep the festival's back bar. */
+#hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"]{background:#322019!important}
+#hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-hero{display:none!important}
+#hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-panel{
+  background:transparent!important;padding:8px 8px 18px!important;
+}
+#hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-wheel-shell{
+  margin:0;padding:0;background:none;box-shadow:none;
+}
+#hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-top{
+  background:#2f1e16!important;color:#fae8c5!important;border-bottom:1px solid #946443;
+}
+
+#hvBbrDesk.hv-bbr-pavilion .hv-bbr-star.is-on{
+  color:#38200e;background:#ddad6a;
+}
+html body #hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-top > b{display:none!important}
+html body #hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-top > .hv-fest-chips{grid-column:3;justify-self:end;margin-inline-start:auto}
+html body #hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-top :is(.hv-fest-back,[data-fest-so],[data-fest-gold]),
+html body #hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-top [data-fest-so] *{
+  color:#ffeac5!important;opacity:1!important;text-shadow:0 1px 2px #1a100c!important;
+}
+html body #hvFestivalRoot.hv-city.is-tile-open[data-fcity="wheel"] .hv-fest-top :is([data-fest-so],[data-fest-gold]){
+  background:#493025!important;font-weight:800!important;box-shadow:0 0 0 1px #9d7549!important;
+}
 </style>

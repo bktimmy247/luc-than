@@ -56,17 +56,49 @@ test('host releases detached Image instances and blocks reloads until resume', (
   assert.equal(owner.inspect().entries, 0);
 });
 
-test('legacy in-page battle screen is gone; host loop only animates the story stars', () => {
+test('legacy in-page battle screen is gone; story starfield has no idle hub or battle frames', () => {
   assert.equal(html.includes('id="battleScreen"'), false, 'legacy #battleScreen markup must not ship');
   assert.equal(html.includes('id="deployGo"'), false, 'legacy deploy button must not ship');
   assert.equal(html.includes('function drawBattle('), false, 'legacy host battle renderer must not ship');
-  const start = html.indexOf('function renderLoop(');
-  assert.ok(start >= 0);
-  let draws = 0, frames = 0;
-  const context = { drawVnStars: () => draws++, requestAnimationFrame: () => frames++ };
-  vm.runInNewContext(html.slice(start, html.indexOf('}', html.indexOf('requestAnimationFrame(renderLoop)', start)) + 1) + '\nrenderLoop(16);', context);
-  assert.equal(draws, 1, 'only the story starfield is drawn');
-  assert.equal(frames, 1, 'one animation loop');
+  const start = html.indexOf('/* story starfield lifecycle */');
+  const end = html.indexOf('function nm(', start);
+  assert.ok(start >= 0 && end > start);
+  assert.match(html, /syncVnStars\(name\); ST\.screen=name;/, 'the real route owner starts or stops the loop');
+  assert.doesNotMatch(html, /^requestAnimationFrame\(renderLoop\);/m, 'boot does not start a global loop');
+  let draws = 0, scheduled = 0, visibility;
+  const pending = new Map();
+  const ST = { screen: 'hub' };
+  const document = {
+    hidden: false,
+    addEventListener(type, listener) {
+      assert.equal(type, 'visibilitychange');
+      visibility = listener;
+    }
+  };
+  const sync = vm.runInNewContext(html.slice(start, end) + '\nsyncVnStars;', {
+    ST, document, drawVnStars: () => draws++,
+    requestAnimationFrame(cb) { const id = scheduled++; pending.set(id, cb); return id; },
+    cancelAnimationFrame(id) { pending.delete(id); }
+  });
+  function route(name) { sync(name); ST.screen = name; }
+  for (const name of ['hub', 'campaign', 'battle', 'hub']) route(name);
+  assert.equal(scheduled, 0, 'the host has zero story callbacks outside story');
+  route('story'); route('story');
+  assert.equal(pending.size, 1, 'repeated dialogue screens reuse one pending frame');
+  const [id, frame] = pending.entries().next().value;
+  pending.delete(id); frame();
+  assert.equal(draws, 1);
+  assert.equal(pending.size, 1);
+  document.hidden = true; visibility();
+  assert.equal(pending.size, 0, 'abstractly hidden tabs stop scheduling');
+  document.hidden = false; visibility();
+  assert.equal(pending.size, 1, 'return to visible story resumes once');
+  route('battle');
+  assert.equal(pending.size, 0, 'leaving the story cancels its pending frame');
+  visibility();
+  assert.equal(pending.size, 0);
+  route('story');
+  assert.equal(pending.size, 1, 'subsequent story opens remain animated');
 });
 
 test('close clears child before restoring host images', () => {

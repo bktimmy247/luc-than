@@ -137,7 +137,8 @@
           "stageVariant": {
             "kind": "pulse",
             "mainSize": 0.95,
-            "source": "owner 17/12/2026 (\"ok vậy e làm các tướng 1 2 45678 nhé\", sau \"e rà soát lại ulti toàn bộ tướng ... đề xuất a chọn để làm lại\"): additive, chỉ dùng clip ulti vẽ tay của tướng; ulti đánh 1 địch nên dồn thành màn nhiều lớp ngay trên địch đó, không rải khắp sân; cỡ giữ trong khung cả khi địch đứng hàng trên hoặc hàng sau; lồng trúc chụp xuống 3 nhịp lớn dần, chém xanh trong lồng"
+            "source": "owner 17/12/2026 (\"ok vậy e làm các tướng 1 2 45678 nhé\", sau \"e rà soát lại ulti toàn bộ tướng ... đề xuất a chọn để làm lại\"): additive, chỉ dùng clip ulti vẽ tay của tướng; ulti đánh 1 địch nên dồn thành màn nhiều lớp ngay trên địch đó, không rải khắp sân; cỡ giữ trong khung cả khi địch đứng hàng trên hoặc hàng sau; lồng trúc chụp xuống 3 nhịp lớn dần, chém xanh trong lồng",
+            "color": "#58c890"
           }
         },
         "cinematic": {
@@ -209,7 +210,90 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#58c890",
+            "from": 2350,
+            "full": 2850,
+            "to": 3900,
+            "out": 450,
+            "ground": 0.2,
+            "tint": 0.12,
+            "edge": 0.28,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu xanh trúc"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              22,
+              23
+            ],
+            "band": [
+              0.6,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2600,
+            "size": 1,
+            "drop": 0.06,
+            "alpha": 0.75,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lá trúc vụn còn rơi quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                5,
+                8
+              ],
+              "impact": 8,
+              "layer": "under",
+              "size": [
+                0.9,
+                1
+              ],
+              "entry": "rise",
+              "entryMs": 180,
+              "at": -320,
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 1: hàng măng tre nhọn đâm lên sau lưng địch"
+            },
+            {
+              "clip": "vfx-basic",
+              "frames": [
+                5,
+                8
+              ],
+              "impact": 8,
+              "layer": "under",
+              "size": [
+                1.05,
+                1.15
+              ],
+              "entry": "rise",
+              "entryMs": 180,
+              "at": -120,
+              "flip": true,
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 2: hàng măng tre lớn hơn đâm lên, ngược chiều"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                7,
+                13
+              ],
+              "impact": 9,
+              "size": [
+                1,
+                1.1
+              ],
+              "entry": "fall",
+              "entryMs": 280,
+              "from": 1.4,
+              "at": 0,
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lồng tre úp xuống trùm địch đúng cú trúng"
+            }
+          ]
         }
       }
     },

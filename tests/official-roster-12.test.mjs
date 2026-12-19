@@ -26,8 +26,9 @@ test('official production roster contains the locked 12 plus Linh Đồng', () =
     assert.match(index, new RegExp(`\\b${id}:\\{`), id);
     assert.ok(index.includes(`name:"${name}"`), name);
   }
-  const ownership = index.match(/\["ong_hang_pho","thay_mo"[^\]]*"bach_dien"(?:,[^\]]*)?\]\.forEach\(id=>\{ if\(heroes\[id\]\) heroes\[id\]\.owned=true; \}\);/);
-  assert.ok(ownership, 'default profile unlocks official identities including Linh Đồng and Bạch Diện');
+  // Owner 2026-12-18: tài khoản mới chỉ có bé An; save cũ vẫn được cấp đủ tướng chính thức khi nạp.
+  const ownership = index.match(/officialRoster12=\[[^\]]*"linh_dong"[^\]]*"bach_dien"[^\]]*\];\s*if\(!gachaStart\) officialRoster12\.forEach/);
+  assert.ok(ownership, 'old saves unlock official identities including Linh Đồng and Bạch Diện');
 });
 
 test('every official hero has Basic runtime, Skill 1 and Ultimate contracts', () => {
@@ -47,7 +48,9 @@ test('every official hero has Basic runtime, Skill 1 and Ultimate contracts', ()
 });
 
 test('six-slot starter team and twelve-hero reserve pool remain 6v6-safe', () => {
-  assert.match(index, /squad:\[\{id:"ong_hang_pho"[\s\S]{0,500}\{id:"cung_thu_tre",row:"back"\}\]/);
+  // Owner 2026-12-18: tài khoản mới chỉ có bé An; save cũ mất đội vẫn về đội ba người cũ.
+  assert.match(index, /squad:\[\{id:"be_an",row:"front"\}\]/);
+  assert.match(index, /gachaStart\?defaultPlayer\(\)\.squad:\[\{id:"ong_hang_pho",row:"front"\},\{id:"dinh_loi",row:"front"\},\{id:"thay_mo",row:"back"\}\]/);
   assert.match(index, /if\s*\(prepared\.length\s*>=\s*6\) break;/);
   assert.match(index, /heroPool: Object\.entries\(DATA\.heroes\)\.filter\(\(\[id\]\)=>P\.heroes\?\.\[id\]\?\.owned\)/);
   assert.match(index, /objective: battlefieldObjectiveForBattle\(battleId,heroes\)/);
@@ -55,7 +58,5 @@ test('six-slot starter team and twelve-hero reserve pool remain 6v6-safe', () =>
   assert.match(index, /OFFICIAL_ROSTER_12_IDS\.slice\(0,6\)/);
   assert.match(index, /OFFICIAL_ROSTER_12_IDS\.slice\(6,12\)/);
 
-  assert.match(index, /dinhLoiStarterInjected3255/);
-  assert.match(index, /source\.findIndex\(x=>x\.id==='phong_tu'\)/);
   assert.match(index, /12 tướng Hồn Việt chia thành hai đội 6v6 để kiểm thử combat tới màn kết quả/);
 });

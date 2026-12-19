@@ -36,7 +36,8 @@ test('L122-T3: file vàng Chinh chiến + Bách Bảo cùng bytes túi', () => {
 test('L122-T4: chip Chợ img vàng; không document click', () => {
   const shop = read('src/ui/shop-runtime.js');
   const css = read('src/ui/shop-screen.css');
-  assert.match(shop, /data-shop-gold><img class="hv-cur-ico" src="assets\/items\/materials\/gold\.png"/);
+  assert.match(shop, /const GOLD_ICO = 'assets\/items\/materials\/gold\.png'/);
+  assert.match(shop, /data-shop-gold><img class="hv-cur-ico" src="\$\{GOLD_ICO\}" alt="Vàng"/);
   assert.match(css, /\.hv-cur-ico\{/);
   assert.doesNotMatch(shop, /document\.addEventListener\(['"](?:click|pointerdown)/);
 });

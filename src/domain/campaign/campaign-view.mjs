@@ -72,11 +72,16 @@ export function swapCampaignPositions(squad, from, to) {
   return compactCampaignBoard(board);
 }
 
-export function campaignCheckpoint(player, chapters, sequenceFor) {
-  const unlocked = new Set(player?.unlockedChapters || []);
-  const cleared = new Set(player?.clearedChapters || []);
-  const available = chapters.filter(chapter => unlocked.has(chapter.idx));
-  const chapter = available.find(candidate => !cleared.has(candidate.idx)) || available.at(-1);
+export function campaignCheckpoint(player, chapters, sequenceFor, chapterIndex = null) {
+  const rawUnlocked = player?.unlockedChapters;
+  const unlocked = new Set(Array.isArray(rawUnlocked) ? rawUnlocked : []);
+  const legacyCount = Math.max(0, Math.min(chapters.length, Math.floor(Number(rawUnlocked) || 0)));
+  const cleared = new Set(Array.isArray(player?.clearedChapters) ? player.clearedChapters : []);
+  const available = chapters.filter(chapter => unlocked.has(chapter.idx) ||
+    (!Array.isArray(rawUnlocked) && chapter.idx >= 0 && chapter.idx < legacyCount));
+  const chapter = chapterIndex == null
+    ? available.find(candidate => !cleared.has(candidate.idx)) || available.at(-1)
+    : available.find(candidate => candidate.idx === chapterIndex);
   if (!chapter) return null;
   const sequence = sequenceFor(chapter.idx);
   if (!Array.isArray(sequence) || !sequence.length) return null;

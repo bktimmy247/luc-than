@@ -25,7 +25,7 @@
     return '<div class="fa-res">' + mat('tinh', P.tinh || 0) + mat('hoat', P.hoat || 0) + mat('gold', P.gold || 0) + '</div>'
       + '<div class="fa-tabs" role="tablist">'
       + [['craft', 'Chế tạo'], ['enh', 'Cường hoá'], ['salv', 'Phân giải']].map(function (t) {
-        return '<button class="fa-tabbtn' + (fa().tab === t[0] ? ' on' : '') + '" role="tab" data-fa-tab="' + t[0] + '">' + t[1] + '</button>';
+        return '<button class="fa-tabbtn' + (fa().tab === t[0] ? ' on' : '') + '" role="tab" aria-selected="' + (fa().tab === t[0]) + '" data-fa-tab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
   }
 
@@ -142,7 +142,7 @@
     if (!inv.length) return '<div class="fa-empty">Chưa có món nào. Sang tab Chế tạo để rèn.</div>';
     return '<div class="fa-inv">' + inv.map(function (it) {
       var eb = equippedBy(it.uid);
-      return '<button class="fa-cell r-' + it.rar + (it.uid === selUid ? ' on' : '') + '" data-fa-sel="' + it.uid + '">' + vis(it, 'fa-art')
+      return '<button class="fa-cell r-' + it.rar + (it.uid === selUid ? ' on' : '') + '" aria-pressed="' + (it.uid === selUid) + '" data-fa-sel="' + it.uid + '">' + vis(it, 'fa-art')
         + '<em>+' + it.lvl + '</em>' + (eb ? '<i class="fa-worn">Mặc</i>' : '') + ((it.locked || it.lock) ? '<i class="fa-lock">🔒</i>' : '') + '</button>';
     }).join('') + '</div>';
   }
@@ -168,29 +168,49 @@
       + '<div class="fa-msrow ' + (n >= 4 ? 'on' : '') + '"><b>4 món</b><span>Chỉ số thêm +' + pc(SETS.p4[it.rar]) + (it.rar === 'ssr' ? ', Tốc +6' : '') + '</span></div></div>';
   }
 
+  // Paint the approved smithy; quotes, values and transactions still come from the real forge.
   function enhTab() {
     var st = fa(), it = P.inventory.find(function (i) { return i.uid === st.sel; });
-    var detail = '<div class="fa-detail fa-hint">Chọn một món bên dưới để cường hoá.</div>';
-    if (it) {
-      var mx = maxLvl(it), atMax = it.lvl >= mx, eb = equippedBy(it.uid);
-      var nxt = atMax ? null : Object.assign({}, it, { lvl: it.lvl + 1 });
-      var c = (!atMax && typeof enhCost === 'function') ? enhCost(it) : null;
-      detail = '<div class="fa-detail r-' + it.rar + '">' + vis(it, 'fa-art fa-big')
-        + '<div class="fa-dinfo"><b>' + RN[it.rar] + ' · ' + esc(itemName(it)) + '</b>'
-        + '<div class="fa-lv">+' + it.lvl + (atMax ? ' <span class="fa-max">MAX</span>' : ' → <b>+' + (it.lvl + 1) + '</b>') + ' <small>(trần +' + mx + ')</small></div>'
-        + '<div class="fa-stat">' + esc(DATA.items.statName[it.slot]) + ' ' + itemStat(it) + (nxt ? ' → <b>' + itemStat(nxt) + '</b>' : '') + '</div>'
-        + '<small>' + (eb ? 'Đang mặc: ' + esc(DATA.heroes[eb].name) : 'Trong kho') + '</small></div></div>'
-        + '<div class="fa-go">'
-        + '<button class="fa-btn main" data-fa-enh="' + it.uid + '"' + (atMax ? ' disabled' : '') + '><b>' + (atMax ? 'ĐÃ TỐI ĐA' : 'CƯỜNG HOÁ') + '</b><span>' + (c ? cost('gold', c.gold) + cost('hoat', c.hoat) : '') + '</span></button>'
-        + '<button class="fa-btn alt sm" data-fa-equip="' + it.uid + '"><b>TRANG BỊ</b></button>'
-        + '</div>'
-        + '<div class="fa-tip">' + milestones(it) + setInfo(it) + '</div>';
-      if (ST.equipPick === it.uid) {
-        detail += '<div class="fa-pick">' + P.squad.map(function (s) { return '<button class="fa-chipbtn" data-fa-to="' + s.id + '">' + esc(DATA.heroes[s.id].name) + '</button>'; }).join('')
-          + '<button class="fa-chipbtn ghost" data-fa-pickx>Huỷ</button></div>';
-      }
+    var shownStat = function (item) { return globalThis.hvShownItemStat?.(item) ?? itemStat(item); };
+    var qfmt = function (v) { return Number(v || 0).toLocaleString('vi-VN'); };
+    var stage = '<section class="fa-forge-workbench" id="hvForgePreview" aria-label="Bàn cường hoá" tabindex="-1">'
+      + '<h2>Rèn Binh</h2><div class="fa-forge-display">'
+      + (it ? vis(it, 'fa-art fa-forge-display-art') : '<p>Chưa có trang bị trên bàn rèn.</p>') + '</div>'
+      + (it ? '<p class="fa-forge-name"><span>' + esc(RN[it.rar] || '') + '</span> ' + esc(itemName(it)) + '</p>' : '')
+      + '</section>';
+    if (!it) {
+      return stage + '<div class="fa-forge-empty">Chưa có trang bị để cường hoá.'
+        + '<button type="button" class="fa-btn alt" data-fa-tab="craft"><b>Sang Chế tạo</b></button></div>';
     }
-    return detail + invGrid(function () { return true; }, st.sel);
+    var mx = maxLvl(it), atMax = it.lvl >= mx, eb = equippedBy(it.uid);
+    var wearer = eb && DATA.heroes[eb] ? 'Đang mặc: ' + esc(DATA.heroes[eb].name) : 'Trong kho';
+    var nxt = atMax ? null : Object.assign({}, it, { lvl: it.lvl + 1 });
+    var c = (!atMax && typeof enhCost === 'function') ? enhCost(it) : null;
+    var shortGold = c ? Math.max(0, c.gold - (P.gold || 0)) : 0;
+    var shortHoat = c ? Math.max(0, c.hoat - (P.hoat || 0)) : 0;
+    var short = [shortGold ? qfmt(shortGold) + ' Vàng' : '', shortHoat ? qfmt(shortHoat) + ' Hoạt Lực' : ''].filter(Boolean).join(' và ');
+    var blocked = atMax || !c || Boolean(short);
+    var note = atMax ? 'Trang bị đã đạt trần +' + mx + '.' : short ? 'Thiếu ' + short + '.' : !c ? 'Chưa có báo giá.' : '';
+    var detail = '<section class="fa-forge-compare" aria-label="Chỉ số trước và sau nâng cấp">'
+      + '<div class="fa-forge-level"><span>' + wearer + '</span><b>+' + it.lvl + (nxt ? ' → +' + nxt.lvl : ' · Tối đa') + '</b></div>'
+      + '<div class="fa-forge-stats"><span></span><span>Hiện tại</span><span></span><span>Sau nâng cấp</span>'
+      + '<b>' + esc(DATA.items.statName[it.slot]) + '</b><strong data-fa-stat-now>' + qfmt(shownStat(it)) + '</strong>'
+      + '<i aria-hidden="true">→</i><strong data-fa-stat-next>' + (nxt ? qfmt(shownStat(nxt)) : '—') + '</strong></div></section>'
+      + (c ? '<div class="fa-forge-quote" aria-label="Chi phí nâng cấp">'
+      + '<span>' + cost('gold', 'Vàng ' + qfmt(c.gold)) + '</span>'
+      + '<span>' + cost('hoat', 'Hoạt Lực ' + qfmt(c.hoat)) + '</span></div>' : '')
+      + (note ? '<p class="fa-forge-note" role="status">' + note + '</p>' : '')
+      + '<div class="fa-forge-act"><button type="button" class="fa-btn main fa-forge-up" data-fa-enh="' + it.uid + '"' + (blocked ? ' disabled' : '') + '><b>' + (atMax ? 'Đã tối đa' : 'Nâng cấp') + '</b></button>'
+      + '<button type="button" class="fa-btn alt sm fa-forge-equip" data-fa-equip="' + it.uid + '"><b>Trang bị</b></button></div>';
+    if (ST.equipPick === it.uid) {
+      detail += '<div class="fa-pick">' + P.squad.map(function (slot) {
+        return '<button type="button" class="fa-chipbtn" data-fa-to="' + slot.id + '">' + esc(DATA.heroes[slot.id].name) + '</button>';
+      }).join('') + '<button type="button" class="fa-chipbtn ghost" data-fa-pickx>Huỷ</button></div>';
+    }
+    return stage + detail
+      + '<section class="fa-forge-inv"><h3>Chọn trang bị</h3>' + invGrid(function () { return true; }, st.sel) + '</section>'
+      + '<details class="fa-forge-notes"><summary>Mốc cường hoá và bộ trang bị</summary><div class="fa-tip">'
+      + milestones(it) + setInfo(it) + '</div></details>';
   }
 
   // Phân giải: chọn theo phẩm (hàng loạt) hoặc chạm từng món. Đồ đang mặc / đã khoá tự bỏ qua.
@@ -371,6 +391,9 @@
     var st = fa();
     if (st.sel && !P.inventory.some(function (i) { return i.uid === st.sel; })) st.sel = null;
     if (econ().forgePending) st.tab = 'craft';
+    if (st.tab === 'enh' && !st.sel && P.inventory.length) {
+      st.sel = (P.inventory.find(function (i) { return equippedBy(i.uid); }) || P.inventory[0]).uid;
+    }
     var body = st.tab === 'enh' ? enhTab() : st.tab === 'salv' ? salvTab() : craftTab();
     b.innerHTML = '<div class="fa-root" data-tab="' + st.tab + '">' + header() + '<div class="fa-body">' + body + '</div>' + reveal() + infoCard() + '</div>';
     var on = function (sel, fn) { b.querySelectorAll(sel).forEach(function (x) { x.addEventListener('click', act(fn)); }); };
@@ -391,7 +414,17 @@
     on('[data-fa-cfno]', function () { st.confirm = false; });
     on('[data-fa-cfyes]', function () { doSmelt(); });
     on('[data-fa-pick]', function (x) { var before = P.inventory.length; if (chooseDualForge(+x.dataset.faPick) && P.inventory.length > before) afterForge([P.inventory[P.inventory.length - 1]]); });
-    on('[data-fa-sel]', function (x) { st.sel = +x.dataset.faSel; ST.equipPick = null; });
+    on('[data-fa-sel]', function (x) {
+      st.sel = +x.dataset.faSel;
+      ST.equipPick = null;
+      if (st.tab === 'enh') requestAnimationFrame(function () {
+        var stage = b.querySelector('#hvForgePreview');
+        if (stage) {
+          stage.scrollIntoView({ block: 'start' });
+          stage.focus({ preventScroll: true });
+        }
+      });
+    });
     on('[data-fa-enh]', function (x) { var it = P.inventory.find(function (i) { return i.uid === +x.dataset.faEnh; }); if (it) enhanceItem(it.uid, cid('enhance', it.uid + ':' + it.lvl)); });
     on('[data-fa-equip]', function (x) { ST.equipPick = ST.equipPick === +x.dataset.faEquip ? null : +x.dataset.faEquip; });
     on('[data-fa-to]', function (x) { if (equipItem(ST.equipPick, x.dataset.faTo)) ST.equipPick = null; });
