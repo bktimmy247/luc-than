@@ -353,42 +353,88 @@
     return { ok: true };
   };
 
+  function supremePrize(reward) {
+    if (reward.type === 'gear') {
+      const gear = P.inventory.find(it => it.uid === reward.uid);
+      if (!gear) return { type: 'gear', title: reward.label };
+      return {
+        type: 'gear', title: itemName(gear), detail: 'SSR +' + gear.lvl,
+        src: window.honVietEquipmentAssetFor?.(gear),
+        onView: () => navTo('bag')
+      };
+    }
+    const hero = DATA.heroes[reward.heroId];
+    if (!hero) return { type: 'shards', title: reward.label };
+    const current = Number(P.shards?.[reward.heroId] || 0);
+    const owned = P.heroes?.[reward.heroId]?.owned;
+    const target = owned && typeof starCost === 'function' ? Number(starCost(reward.heroId)) : 0;
+    const atMax = owned && typeof heroStars === 'function' && heroStars(reward.heroId) >= 6;
+    return {
+      type: 'shards', title: '+' + reward.quantity + ' mảnh SSR',
+      detail: hero.name + (reward.gems ? ' · +' + reward.gems + ' Ngọc' : '') + ((!target || atMax) ? ' · Đang có ' + current + ' mảnh' : ''),
+      src: typeof characterAsset === 'function' ? characterAsset(reward.heroId, 'icon') : null,
+      artLabel: hero.name, progress: target > 0 && !atMax ? { current, target, label: 'Lên sao' } : null
+    };
+  }
+
   function openSupreme() {
     const b = st();
-    if ((b.supreme || 0) < 1) { toast?.('Chưa có Rương Chí Bảo.'); return { ok: false }; }
-    b.supreme--;
-    b.opened = (b.opened || 0) + 1;
-    b.supPity = (b.supPity || 0) + 1;
-    let r = Math.random() * 100;
-    if (b.supPity >= 8) { r = 99; b.supPity = 0; }
-    let msg = '', ic = '👑';
-    if (r < 50) {
-      msg = typeof giveHeroShards === 'function' ? giveHeroShards('ssr', 80) : '80 mảnh SSR';
-      ic = '🌟';
-    } else if (r < 72) {
-      msg = typeof grantExtremeEquipment === 'function' ? grantExtremeEquipment(12) : 'SSR +12';
-      ic = '⚔️';
-    } else if (r < 87) {
-      P.gems = (P.gems || 0) + 150;
-      giveHeroShards?.('ssr', 20);
-      msg = '💎150 + 20 mảnh SSR';
-      ic = '💎';
-    } else if (r < 95) {
-      msg = typeof grantExtremeEquipment === 'function' ? grantExtremeEquipment(15) : 'SSR +15';
-      ic = '🗡️';
-    } else {
-      b.supPity = 0;
-      P.gems = (P.gems || 0) + 200;
-      msg = (typeof giveHeroShards === 'function' ? giveHeroShards('ssr', 60) : '60 mảnh SSR') + ' + 💎200';
-      ic = '👑';
+    if ((b.supreme || 0) < 1) return { ok: false, message: 'Chưa có Rương Chí Bảo.' };
+    if (typeof hvRunCommittedTransaction !== 'function') return { ok: false, message: 'Chưa thể lưu phần thưởng.' };
+    const transaction = hvRunCommittedTransaction({
+      commandId: 'festival.open:supreme:' + ((b.opened || 0) + 1),
+      source: 'festival.open', reason: 'festival',
+      mutate() {
+        b.supreme--;
+        b.opened = (b.opened || 0) + 1;
+        b.supPity = (b.supPity || 0) + 1;
+        let r = Math.random() * 100;
+        if (b.supPity >= 8) { r = 99; b.supPity = 0; }
+
+        let msg, reward, ic;
+        if ((r >= 50 && r < 72) || (r >= 87 && r < 95)) {
+          const lvl = r < 72 ? 12 : 15;
+          const previousSeq = Number(P.itemSeq || 0);
+          msg = grantExtremeEquipment(lvl);
+          const gear = P.inventory.find(it => it.uid === P.itemSeq && it.uid !== previousSeq);
+          if (!gear) return { ok: false, message: 'Không tìm thấy trang bị vừa nhận.' };
+          reward = { type: 'gear', uid: gear.uid, gems: 0 };
+          ic = lvl === 12 ? '⚔️' : '🗡️';
+        } else {
+          const quantity = r < 50 ? 80 : r < 87 ? 20 : 60;
+          const gems = r < 50 ? 0 : r < 87 ? 150 : 200;
+          if (r >= 95) b.supPity = 0;
+          if (gems) P.gems = (P.gems || 0) + gems;
+          const before = { ...P.shards };
+          const shardLabel = giveHeroShards('ssr', quantity);
+          const heroId = Object.keys(P.shards).find(id => P.shards[id] - (before[id] || 0) === quantity);
+          if (!heroId) return { ok: false, message: 'Không tìm thấy mảnh tướng vừa nhận.' };
+          msg = quantity === 20 ? '💎150 + 20 mảnh SSR' : shardLabel + (gems ? ' + 💎' + gems : '');
+          reward = { type: 'shards', heroId, quantity, gems };
+          ic = quantity === 80 ? '🌟' : quantity === 20 ? '💎' : '👑';
+        }
+        b.history = b.history || [];
+        b.history.unshift({ kind: 'open', label: 'Chí Bảo: ' + msg, t: Date.now() });
+        return { ok: true, msg, ic, reward: { ...reward, label: msg } };
+      }
+    });
+    if (!transaction.ok || transaction.duplicate || !transaction.result?.reward) {
+      return { ok: false, message: transaction.message || 'Rương chưa được mở.' };
     }
-    b.history = b.history || [];
-    b.history.unshift({ kind: 'open', label: 'Chí Bảo: ' + msg, t: Date.now() });
-    persist?.();
+    const { msg, ic, reward } = transaction.result;
     refreshResbar?.();
-    toast?.('👑 ' + msg);
     paintDesk();
-    return { ok: true, msg, ic, kind: 'supreme' };
+    return { ok: true, msg, ic, kind: 'supreme', reward, prize: supremePrize(reward) };
+  }
+
+  function requestSupreme() {
+    const count = Number(st().supreme || 0);
+    if (count < 1) { toast?.('Chưa có Rương Chí Bảo.'); return; }
+    window.HonVietSupremeChest?.show(() => {
+      const result = openSupreme();
+      if (result.ok && ST?.screen === 'festival') renderFestival();
+      return result;
+    }, count);
   }
 
   if (typeof spinBachBaoCore === 'function') {
@@ -583,7 +629,7 @@
     const open = ev.target.closest('[data-bbr-open]');
     if (open) {
       const kind = open.getAttribute('data-bbr-open');
-      if (kind === 'supreme') openSupreme();
+      if (kind === 'supreme') requestSupreme();
       else if (typeof openBachBaoChest === 'function') openBachBaoChest('chest');
       paintDesk();
       return;
@@ -631,7 +677,7 @@
       if (ev.target.closest('[data-fest-open-supreme], #bbwOpenSupreme')) {
         ev.preventDefault();
         ev.stopImmediatePropagation();
-        openSupreme();
+        requestSupreme();
       }
     }, true);
   }
@@ -642,6 +688,10 @@
       base.apply(this, arguments);
       bindCapture(document.getElementById('hvFestivalRoot'));
       bindCapture(document.getElementById('festivalBody'));
+      // This capture route owns the legacy live table, not the earlier canonical table.
+      const opener = document.querySelector('[data-fest-open-supreme], #bbwOpenSupreme');
+      const rules = opener?.parentElement?.querySelector('p');
+      if (rules) rules.textContent = '80 mảnh SSR, SSR +12/+15, 150 Ngọc + 20 mảnh hoặc 200 Ngọc + 60 mảnh. Bảo đảm gói 200 Ngọc + 60 mảnh nếu 7 rương trước chưa ra gói này.';
       paintDesk();
     };
   }

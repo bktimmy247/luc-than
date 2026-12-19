@@ -1,0 +1,83 @@
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { runInNewContext } from 'node:vm';
+const owner = readFileSync(new URL('../src/ui/bach-bao-ruong-runtime.js', import.meta.url), 'utf8');
+const folded = readFileSync(new URL('../src/ui/folded/bach-bao-ruong-v1-body.html', import.meta.url), 'utf8');
+const section = owner.slice(owner.indexOf('  function supremePrize('), owner.indexOf("  if (typeof spinBachBaoCore"));
+const build = (roll, { pity = 0, fail = false } = {}) => {
+  const batch = { supreme: 2, opened: 3, history: [], supPity: pity };
+  const state = { bachBao: batch, itemSeq: 0, inventory: [], shards: { an: 7, linh: 9 }, gems: 100, heroes: { linh: { owned:true, stars:2 } } };
+  let rolls = 0, saves = 0;
+  const vm = {
+    P: state,
+    DATA: { heroes: { linh: { name:'Tiểu Linh',rarity:'ssr' } } },
+    window: { honVietEquipmentAssetFor: () => 'equip.webp' },
+    Math: { random: () => { rolls++; return roll; } }, Date,
+    st: () => batch, itemName: () => 'Tiêu Dao Giáp', characterAsset: () => 'linh.webp',
+    giveHeroShards: (rar, n) => { assert.equal(rar,'ssr'); state.shards.linh += n; return n+' mảnh Tiểu Linh (SSR)'; },
+    grantExtremeEquipment: lvl => { state.inventory.push({ uid: ++state.itemSeq, lvl, rar:'ssr',slot:'armor' }); return 'SSR +'+lvl; },
+    starCost: () => 40, heroStars: () => 2, toast() {}, refreshResbar() {}, paintDesk() {},
+    hvRunCommittedTransaction: ({ commandId, mutate }) => {
+      assert.equal(commandId, 'festival.open:supreme:4');
+      saves++;
+      return fail ? { ok:false, message:'Không thể lưu giao dịch.' } : { ok:true, result:mutate() };
+    }
+  };
+  runInNewContext(section+';globalThis.openSupreme = openSupreme;', vm);
+  return { vm,state,counters:() => ({rolls,saves}) };
+};
+
+test('Gác Đèn uses same owner block as build, attaches to existing supreme controls only', () => {
+  assert.ok(folded.includes(section));
+  assert.match(owner, /kind === 'supreme'\) requestSupreme\(\)/);
+  assert.match(owner, /else if \(typeof openBachBaoChest === 'function'\) openBachBaoChest\('chest'\)/);
+  assert.match(owner, /data-fest-open-supreme.*bbwOpenSupreme/);
+});
+
+for (const [roll,expected] of [[.499,80],[.5,12],[.719,12],[.72,20],[.869,20],[.87,15],[.949,15],[.95,60]]) {
+  test('unchanged legacy cutpoint '+roll+' awards '+expected+' to committed actual item/hero', () => {
+    const {vm,state,counters} = build(roll);
+    const result = vm.openSupreme();
+    assert.equal(result.ok,true);
+    assert.equal(state.bachBao.supreme,1);
+    assert.equal(state.bachBao.opened,4);
+    const gear = expected === 12 || expected === 15;
+    assert.equal(result.reward.type, gear ? 'gear' : 'shards');
+    if (gear) {
+      assert.equal(state.inventory[0].lvl,expected);
+      assert.equal(result.reward.uid,state.inventory[0].uid);
+      assert.match(result.prize.detail,new RegExp('SSR \\+'+expected));
+    } else {
+      assert.equal(state.shards.linh,9+expected);
+      assert.equal(result.reward.heroId,'linh');
+      assert.equal(result.reward.quantity,expected);
+      assert.equal(result.prize.progress.current,9+expected);
+      assert.equal(result.prize.progress.target,40);
+      assert.equal(result.prize.src,'linh.webp');
+    }
+    assert.equal(result.reward.gems,expected===20 ? 150 : (expected===60 ? 200 : 0));
+    assert.equal(state.gems,100+result.reward.gems);
+    assert.deepEqual(counters(),{rolls:1,saves:1});
+  });
+}
+
+test('pity is unchanged and an unsuccessful commit cannot produce a reveal', () => {
+  const pity = build(.5,{pity:7});
+  const result = pity.vm.openSupreme();
+  assert.equal(result.reward.quantity,60);
+  assert.equal(result.reward.gems,200);
+  assert.equal(pity.state.bachBao.supPity,0);
+  const failed = build(.5,{fail:true});
+  assert.equal(failed.vm.openSupreme().prize,undefined);
+  assert.equal(failed.state.bachBao.supreme,2);
+  assert.equal(failed.state.inventory.length,0);
+});
+
+test('unknown recruit threshold is never presented as real progression', () => {
+  const {vm,state} = build(.95);
+  state.heroes.linh.owned = false;
+  const result = vm.openSupreme();
+  assert.equal(result.prize.progress,null);
+  assert.match(result.prize.detail,/Đang có 69 mảnh/);
+});
