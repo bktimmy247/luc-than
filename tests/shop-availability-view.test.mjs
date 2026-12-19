@@ -30,13 +30,14 @@ test('shop cards and transaction agree on exact price, resource, cap and per-day
   assert.equal(prepareShopBuy(state, 'stam', opts).code, 'ALREADY_BOUGHT');
 });
 
-test('shipped cards and details share eligibility, with translated visible states', () => {
+test('shipped stage shows purchase eligibility while item info stays read-only', () => {
   const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
   const body = read('src/ui/folded/shop-runtime-v1-body.html');
   const domain = read('src/domain/shop/shop-day.mjs').replace(/^export /gm, '');
   assert.ok(body.includes(domain), 'folded purchase gate matches current domain');
   for (const text of ['Thiếu Vàng', 'Thiếu Ngọc', 'Thể lực đầy', 'Chưa đủ chỗ', 'Đã mua']) assert.ok(body.includes(text), text);
-  assert.match(body,/data-shop-state="\$\{status.state\}"/);
-  assert.match(body,/buyKey: canBuy \? k : ''/);
-  assert.match(body,/status\.state !== 'ready' \? 'disabled' : ''/);
+  assert.match(body, /buy\.disabled = status\.state !== 'ready'/);
+  const details = body.slice(body.indexOf('function showUse(k)'), body.indexOf('function openArgs()'));
+  assert.match(details, /purchaseStatus\(it,/);
+  assert.doesNotMatch(details, /buyKey:|action:/);
 });

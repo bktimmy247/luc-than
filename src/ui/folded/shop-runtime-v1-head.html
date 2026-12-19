@@ -302,90 +302,115 @@ html body #hvShopRoot.is-open #hvShopCity{display:none!important}
 html body #hvShopRoot.hv-shopl .hv-cityf,
 html body #hvShopRoot.hv-shopl .hv-ptsf,
 html body #hvShopRoot.hv-shopl .hv-shopf{z-index:2}
-/* Live Hắc Thị shelf. Reuse only the painted canopy (above the baked cards). */
-html body #hvShopRoot.hv-shopl .hv-shopf{
-  position:relative;display:flex;flex-direction:column;min-height:0;
-  width:min(100%,648px);max-height:min(calc(100dvh - 24px),720px);
-  box-sizing:border-box;overflow:hidden;
-  color:#fff0d2;background:#2b1913;border:1px solid #a37846;border-radius:16px;
-  box-shadow:0 15px 44px #060301ba;
+/* Hắc Thị: empty painted stall behind live controls. Never fetch its art from the city chooser. */
+html body #hvShopRoot.hv-shopl .hv-night{
+  position:relative;isolation:isolate;container-type:inline-size;box-sizing:border-box;flex:none;
+  width:min(100%,470px,max(300px,calc((100dvh - 24px) * .59)));
+  height:min(890px,max(490px,calc(100dvh - 24px)));overflow:hidden;
+  color:#fff0d3;background:#21150f;border:1px solid #8c6946;border-radius:12px;
+  box-shadow:0 16px 50px #050302dd;
 }
-html body #hvShopRoot.hv-shopl .hv-shop-canopy{
-  position:relative;flex:none;height:clamp(106px,35vw,156px);
-  background:#2b1913 url('assets/ui/shop/shop-lacquer-frame.png') center top / 100% 350% no-repeat;
+html body #hvShopRoot.hv-shopl.is-tile-open[data-scity="night"] .hv-night{
+  background-image:url('assets/ui/shop/hac-thi-antique.webp');
+  background-size:100% 100%;background-repeat:no-repeat;
 }
-html body #hvShopRoot.hv-shopl .hv-shopf-title{
-  position:absolute;inset:6% 24% auto;display:grid;place-items:center;height:23%;
-  font:800 clamp(19px,5vw,29px)/1.1 Georgia,serif;color:#563013;text-shadow:0 1px #fff3d7;
+#hvShopRoot .hv-night [hidden]{display:none!important}
+#hvShopRoot .hv-night :is(.hv-night-head,.hv-night-info,.hv-night-stage,.hv-night-purchase,.hv-night-foot){
+  position:absolute;box-sizing:border-box;
 }
-html body #hvShopRoot.hv-shopl .hv-shop-canopy .hv-shop-back{
-  position:absolute;top:4px;right:4px;left:auto;width:44px;height:44px;min-width:44px;min-height:44px;
-  border:0!important;background:transparent url('assets/ui/jobs/jobs-close.png') center / 36px 36px no-repeat!important;
-  box-shadow:none!important;border-radius:50%!important;padding:0;z-index:2;
+#hvShopRoot .hv-night-head{
+  inset:8.85% 5% auto;transform:translateY(-50%);min-height:44px;
+  display:grid;grid-template-columns:minmax(0,1fr) auto 44px;align-items:center;gap:clamp(3px,1.3cqw,7px);
+  color:#fff0d2;text-shadow:0 1px 4px #000;
 }
-html body #hvShopRoot.hv-shopl .hv-shop-canopy .hv-shopf-pill{
-  position:absolute;top:40%;height:15%;width:18%;display:flex;align-items:center;justify-content:center;gap:4px;
-  padding:0 2px!important;box-sizing:border-box;
-  background:#352215!important;color:#fff0c8!important;border:1px solid #8f6235!important;border-radius:999px!important;
-  font:800 clamp(10px,3vw,14px)/1 system-ui,sans-serif;white-space:nowrap;text-shadow:none!important;
+#hvShopRoot .hv-night-head h2{
+  margin:0;color:inherit;font:700 clamp(22px,8.1cqw,36px)/1.05 Georgia,serif;white-space:nowrap;
 }
-html body #hvShopRoot.hv-shopl .hv-shop-canopy .g{left:31%}
-html body #hvShopRoot.hv-shopl .hv-shop-canopy .m{left:51.5%}
-html body #hvShopRoot.hv-shopl .hv-shop-canopy .c{left:73%}
-html body #hvShopRoot.hv-shopl .hv-shopf-pill img{width:14px;height:14px;object-fit:contain}
-html body #hvShopRoot.hv-shopl .hv-shop-shelf{
-  position:relative;min-height:0;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));
-  padding:8px 12px 12px!important;gap:10px;grid-auto-rows:max-content;align-content:start;overflow-y:auto;overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;
+#hvShopRoot .hv-night-wallet{display:flex;align-items:center;gap:clamp(5px,2.4cqw,12px)}
+#hvShopRoot .hv-night-wallet span{
+  display:flex;align-items:center;gap:3px;color:inherit;
+  font:750 clamp(11px,3.7cqw,16px)/1 system-ui,sans-serif;white-space:nowrap;
 }
-html body #hvShopRoot.hv-shopl .hv-shop-card{
-  box-sizing:border-box;position:relative;display:grid!important;grid-template-columns:minmax(0,1fr);
-  grid-template-rows:44px minmax(32px,auto) 20px 44px;justify-items:center;align-items:center;
-  inset:auto;width:auto;height:auto;min-height:170px!important;margin:0!important;padding:8px!important;gap:4px;
-  border:1px solid #846246!important;border-radius:11px!important;
-  background:linear-gradient(#493024,#38251d)!important;box-shadow:inset 0 1px #e9b87626!important;
-  color:#fff0d2!important;filter:none!important;text-align:center;
+#hvShopRoot .hv-night-wallet img{width:clamp(12px,5.1cqw,22px);height:clamp(12px,5.1cqw,22px)}
+html body #hvShopRoot .hv-night :is(.hv-night-close,.hv-night-detail){
+  display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;
+  margin:0;padding:0;border:0!important;border-radius:50%!important;
+  box-shadow:none!important;color:#ffe9bd!important;background:transparent!important;
+  font:500 29px/1 Georgia,serif;text-shadow:0 1px 4px #000;
 }
-html body #hvShopRoot.hv-shopl .hv-shopf-ic{position:relative;width:44px;height:44px;display:grid;place-items:center}
-html body #hvShopRoot.hv-shopl .hv-shopf-ic img{width:42px!important;height:42px!important;object-fit:contain}
-html body #hvShopRoot.hv-shopl .hv-shopf-ic em{
-  position:absolute;right:-10px;bottom:-1px;line-height:1.15;font:800 10px/1.3 system-ui,sans-serif;
-  background:#27180f;color:#ffe7ad;padding:1px 4px;border-radius:99px;
+#hvShopRoot .hv-night-stage{
+  inset:auto 29% 58.8%;height:24.5%;display:grid;align-items:end;justify-items:center;pointer-events:none;
 }
-html body #hvShopRoot.hv-shopl .hv-shop-name{
-  min-width:0;width:100%;min-height:32px;margin:0;padding:0 2px;border:0;border-radius:4px;
-  color:#fff1d7;background:transparent;font:800 13px/1.2 system-ui,sans-serif;text-align:center;
-  white-space:normal;overflow-wrap:anywhere;cursor:pointer;
+#hvShopRoot .hv-night-stage img{
+  display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:bottom;
+  filter:drop-shadow(0 8px 7px #020100b0);
 }
-html body #hvShopRoot.hv-shopl .hv-shopf-price{
-  position:static;inset:auto;display:flex;align-items:center;justify-content:center;gap:5px;
-  color:#ffe39b!important;font:750 13px/1 system-ui,sans-serif;white-space:nowrap;
+#hvShopRoot .hv-night-stage .is-revealed{animation:hv-night-set .22s ease-out both}
+@keyframes hv-night-set{from{transform:translateY(5px) scale(.92);opacity:.55}to{transform:translateY(0) scale(1);opacity:1}}
+#hvShopRoot .hv-night-info{
+  inset:53% 11% auto;min-height:48px;height:11.1%;display:grid;grid-template-columns:minmax(0,1fr) 44px;
+  align-content:center;align-items:center;padding:2px 3px 2px 10px;
+  background:linear-gradient(105deg,#f1dfb9,#dbc197);
+  color:#352016;text-align:center;border:1px solid #b59059;border-radius:5px;box-shadow:0 3px 8px #0d0606a0;
 }
-html body #hvShopRoot.hv-shopl .hv-shopf-price img{width:15px;height:15px;object-fit:contain}
-html body #hvShopRoot.hv-shopl .hv-shop-card .hv-shop-buy{
-  position:static;inset:auto;width:100%;height:44px;min-height:44px;
-  margin:0;padding:0 5px;border:1px solid #edc376!important;border-radius:8px!important;box-shadow:none!important;
-  color:#321807!important;background:linear-gradient(#f0c87c,#ce963d)!important;
-  font:800 13px/1.1 system-ui,sans-serif;white-space:nowrap;text-shadow:none!important;
+#hvShopRoot .hv-night-info h3{
+  margin:0;color:inherit;font:700 clamp(15px,5.1cqw,24px)/1.08 Georgia,serif;
 }
-html body #hvShopRoot.hv-shopl .hv-shop-card .hv-shop-buy:disabled{
-  opacity:1!important;background:#372923!important;border-color:#92725c!important;color:#fff0d2!important;
+#hvShopRoot .hv-night-info p{
+  margin:3px 0 0;color:#523421;font:650 clamp(10px,3.3cqw,15px)/1.13 system-ui,sans-serif;
 }
-html body #hvShopRoot.hv-shopl [data-shop-state="funds"] .hv-shop-buy:disabled{
-  background:#6a3228!important;border-color:#b4775f!important;
+html body #hvShopRoot .hv-night .hv-night-detail{color:#5a371e!important;font-size:19px;text-shadow:none}
+#hvShopRoot .hv-night-detail::before{content:none}
+#hvShopRoot .hv-night-purchase{inset:65.1% 13% auto;display:grid;gap:2px;text-align:center}
+html body #hvShopRoot .hv-night .hv-night-buy{
+  display:block;width:100%;height:clamp(44px,13cqw,57px);min-height:44px;margin:0;padding:0 5px;
+  background:linear-gradient(#9a3426,#76241c)!important;border:1px solid #cda66e!important;border-radius:8px!important;
+  box-shadow:inset 0 0 0 2px #3a160d73,0 3px 7px #100704a0!important;
+  font:750 clamp(14px,5.1cqw,24px)/1.1 Georgia,serif;color:#fff0d1!important;text-shadow:0 1px 2px #32140a;
 }
-html body #hvShopRoot.hv-shopl [data-shop-state="sold"] .hv-shop-buy:disabled{
-  background:#4c5840!important;border-color:#85936c!important;
+html body #hvShopRoot .hv-night .hv-night-buy:disabled{
+  opacity:1;background:#3e2f26!important;border-color:#967854!important;
 }
-html body #hvShopRoot.hv-shopl .hv-shop-card.is-sold .hv-shopf-ic{filter:grayscale(.65)}
-html body #hvShopRoot.hv-shopl :is(.hv-shop-name,.hv-shop-buy,.hv-shop-back):focus-visible{
-  outline:2px solid #fff0af!important;outline-offset:2px;
+html body #hvShopRoot .hv-night .hv-night-buy[data-shop-state="sold"]{background:#344237!important;color:#f3f4d9!important}
+#hvShopRoot .hv-night-status{
+  font:650 clamp(9px,2.7cqw,12px)/1.16 system-ui,sans-serif;color:#ffe4b8;text-shadow:0 1px 4px #000;
 }
-html body #hvShopRoot.hv-shopl .hv-shop-note{
-  position:static;flex:none;margin:0;padding:8px 10px;border-top:1px solid #8f643870;
-  background:#2a1b14;color:#e8cfab;font:600 11px/1.3 system-ui,sans-serif;text-align:center;
+#hvShopRoot .hv-night-shelf{
+  position:absolute;inset:77.2% 5.5% 12.4%;display:flex;align-items:stretch;
+  box-sizing:border-box;gap:4px;padding:2px 2px 4px;
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;scroll-snap-type:x proximity;
+  touch-action:pan-x pinch-zoom;scrollbar-width:thin;scrollbar-color:#ab8054 #241811;
 }
-@media(min-width:720px){
-  html body #hvShopRoot.hv-shopl .hv-shop-shelf{grid-template-columns:repeat(4,minmax(0,1fr))}
+html body #hvShopRoot .hv-night .hv-night-slot{
+  position:relative;flex:0 0 calc((100% - 15px)/4.25);
+  min-width:44px;min-height:44px;
+  display:grid;place-items:end center;box-sizing:border-box;margin:0;padding:1px 3px 4px;
+  border:0!important;border-bottom:2px solid transparent!important;border-radius:7px!important;
+  background:transparent!important;box-shadow:none!important;scroll-snap-align:start;
+}
+#hvShopRoot .hv-night-slot img{
+  pointer-events:none;width:100%;height:100%;max-height:clamp(44px,17cqw,74px);min-height:0;
+  object-fit:contain;object-position:bottom;filter:drop-shadow(0 2px 3px #070402);
+}
+html body #hvShopRoot .hv-night .hv-night-slot[aria-pressed="true"]{
+  border-bottom-color:#c9e6b2!important;background:radial-gradient(ellipse at bottom,#91ba6e44,transparent 70%)!important;
+}
+#hvShopRoot .hv-night-slot[data-sold] img{filter:brightness(.64) saturate(.7)}
+#hvShopRoot .hv-night-slot span{
+  position:absolute;right:1px;top:1px;background:#2c4234;border:1px solid #a5b98e;color:#fff1cf;
+  font:800 10px/14px system-ui,sans-serif;width:16px;height:16px;border-radius:50%;text-align:center;
+}
+#hvShopRoot .hv-night-foot{
+  inset:92.2% 4% auto;color:#ffe9c1;text-align:center;
+  font:600 clamp(10px,3.45cqw,15px)/1.2 Georgia,serif;text-shadow:0 1px 2px #000;
+}
+html body #hvShopRoot .hv-night :is(button):focus-visible{outline:2px solid #fcf1bf!important;outline-offset:-2px}
+@media(max-height:540px){
+  html body #hvShopRoot.hv-shopl.is-tile-open[data-scity="night"]{align-items:flex-start!important}
+  #hvShopRoot .hv-night-wallet span{gap:2px}
+  #hvShopRoot .hv-night-purchase{inset-block-start:64.3%}
+}
+@media(prefers-reduced-motion:reduce){
+  #hvShopRoot .hv-night-stage .is-revealed{animation:none}
 }
 </style>

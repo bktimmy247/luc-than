@@ -15,10 +15,13 @@ thiếu chỗ nhận trọn gói và ưu tiên dấu đã mua. Chơi khách cụ
 mua một cà phê hợp lệ, thấy trừ đúng Vàng, xem lại trạng thái và không mua
 lại được. Màn nhỏ vẫn phải đọc được nhãn chặn.
 
-## 19/12: bố cục quầy hai cột
+## 19/12: quầy đồ cổ dưới đèn lồng (thay bản hai cột)
 
-Giữ mái gỗ và đèn lồng từ tranh sẵn có, chỉ dùng phần đầu tranh. Tám món
-nằm trong lưới tự cuộn: hai cột trên điện thoại, bốn cột khi đủ chỗ. Thẻ chỉ
-gồm ảnh, tên mở mô tả, giá và trạng thái. Nút cao ít nhất 44 px; số dư và nút
-đóng vẫn thấy khi cuộn. Mua món ở cuối danh sách không đẩy người chơi về đầu.
-Chợ Lục Châu và Tụ Bảo Các giữ nguyên đường vào.
+- Chọn món trên kệ ngang đưa hình, tên và giá lên bục, không mua.
+- Một nút Mua dùng cổng kiểm và giao dịch hiện có. Không đổi quà,
+  giá hay giới hạn; món đã mua vẫn xem được. Giữ vị trí kệ khi mua.
+- Không thay Chợ Lục Châu / Tụ Bảo Các. Không nạp nền quầy ở màn chọn chợ.
+- Khi đổi ngày trong lúc đang xem, cập nhật hàng trước khi cho mua.
+- RED: hồi quy kệ mới thất bại trên 1b124697 (nút chọn/mua tách riêng).
+- GREEN: kệ ngang, popup thông tin chỉ đọc, không sửa domain.
+- Ảnh: xem [nguồn và thông số](../../assets/ui/shop/hac-thi-art.md).
