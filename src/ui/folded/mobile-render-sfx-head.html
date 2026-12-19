@@ -212,7 +212,9 @@
     return resumed.then(() => {
       stamp('sfxState', c.state);
       if (c.state !== 'running') return false;
-      for (const event of Object.keys(files)) load(event).catch(report);
+      // A hub gesture needs only the UI cues. Active battles already prepare
+      // their own actors/action cues; explicit play still loads a cache miss.
+      for (const event of ['ui', 'select']) load(event).catch(report);
       return true;
     }).catch(error => { report(error); return false; });
   }
