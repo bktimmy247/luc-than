@@ -5,7 +5,7 @@ export const SHOP_STALL_COUNT = 8;
 
 export const SHOP_STALLS = Object.freeze([
   Object.freeze({ k: 'sh10', type: 'shards', qty: 10, gold: 320, gems: 0, name: 'Gói ký ức bỏ quên', pool: 'nonSsr' }),
-  Object.freeze({ k: 'sh5ssr', type: 'shards', qty: 5, gold: 0, gems: 60, name: 'Mảnh S+', pool: 'ssr' }),
+  Object.freeze({ k: 'sh5ssr', type: 'shards', qty: 5, gold: 0, gems: 60, name: 'Mảnh SSR', pool: 'ssr' }),
   Object.freeze({ k: 'stam', type: 'stam', qty: 20, gold: 160, gems: 0, name: 'Cà phê muối lúc nửa đêm' }),
   Object.freeze({ k: 'gold', type: 'gold', qty: 450, gold: 0, gems: 40, name: 'Heo đất ai đánh rơi' }),
   Object.freeze({ k: 'craft', type: 'craftpack', tinh: 25, hoat: 25, gold: 220, gems: 0, name: 'Túi đồ nghề' }),

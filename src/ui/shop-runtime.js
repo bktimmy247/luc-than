@@ -113,12 +113,12 @@
   const TIPS = {
     sh10: {
       what: 'Mảnh một tướng trong đội hình đang dùng.',
-      use: 'Đủ mảnh thì mở tướng (B 10 · A 20 · S 30 · S+ 50). Thêm mảnh để lên sao, tăng lực chiến.',
+      use: 'Đủ mảnh thì mở tướng (S 30 · SR 50 · SSR 50). Thêm mảnh để lên sao, tăng lực chiến.',
       tone: 'shard', how: ['shop', 'fest', 'summon', 'camp']
     },
     sh5ssr: {
-      what: 'Mảnh tướng phẩm S+.',
-      use: 'Đủ 50 mảnh mở tướng S+. Thêm mảnh lên sao. Dùng ở Đội hình / chi tiết tướng.',
+      what: 'Mảnh tướng phẩm SSR.',
+      use: 'Đủ 50 mảnh mở tướng SSR. Thêm mảnh lên sao. Dùng ở Đội hình / chi tiết tướng.',
       tone: 'shard', how: ['shop', 'fest', 'summon']
     },
     stam: {

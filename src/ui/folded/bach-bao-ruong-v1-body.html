@@ -44,15 +44,15 @@
   };
   const LAB = {
     gold: 'Vàng', gems: 'Ngọc', so: 'Sò', tinh: 'Tinh', hoat: 'Hoạt',
-    sh_ss: 'Mảnh S', sh_ssr: 'Mảnh S+', chest: 'Rương Báu', supreme: 'Chí Bảo'
+    sh_ss: 'Mảnh SR', sh_ssr: 'Mảnh SSR', chest: 'Rương Báu', supreme: 'Chí Bảo'
   };
   const SHOP = [
     { id: 'ss8', pts: 100, sh_ss: 8, name: '8 mảnh S' },
-    { id: 'ssr12', pts: 250, sh_ssr: 12, name: '12 mảnh S+' },
+    { id: 'ssr12', pts: 250, sh_ssr: 12, name: '12 mảnh SSR' },
     { id: 'chest', pts: 400, chest: 1, name: 'Rương Báu' },
     { id: 'gems40', pts: 800, gems: 40, name: '40 Ngọc' },
     { id: 'supreme', pts: 1500, supreme: 1, name: 'Rương Chí Bảo' },
-    { id: 'ssr40', pts: 3000, sh_ssr: 40, name: '40 mảnh S+' }
+    { id: 'ssr40', pts: 3000, sh_ssr: 40, name: '40 mảnh SSR' }
   ];
   const SO_IC = '<img class="hv-so-ic" src="assets/ui/festival/bbr/so.png" alt="sò">';
 
@@ -132,7 +132,7 @@
     const prevGive = giveHeroShards;
     giveHeroShards = function giveHeroShardsUnlock(rar, n) {
       const msg = prevGive(rar, n);
-      return String(msg || '').replace(/SSR/g, 'S+').replace(/\bSS\b/g, 'S');
+      return String(msg || '');
     };
   }
 
@@ -363,23 +363,23 @@
     if (b.supPity >= 8) { r = 99; b.supPity = 0; }
     let msg = '', ic = '👑';
     if (r < 50) {
-      msg = typeof giveHeroShards === 'function' ? giveHeroShards('ssr', 80) : '80 mảnh S+';
+      msg = typeof giveHeroShards === 'function' ? giveHeroShards('ssr', 80) : '80 mảnh SSR';
       ic = '🌟';
     } else if (r < 72) {
-      msg = typeof grantExtremeEquipment === 'function' ? grantExtremeEquipment(12) : 'S+ +12';
+      msg = typeof grantExtremeEquipment === 'function' ? grantExtremeEquipment(12) : 'SSR +12';
       ic = '⚔️';
     } else if (r < 87) {
       P.gems = (P.gems || 0) + 150;
       giveHeroShards?.('ssr', 20);
-      msg = '💎150 + 20 mảnh S+';
+      msg = '💎150 + 20 mảnh SSR';
       ic = '💎';
     } else if (r < 95) {
-      msg = typeof grantExtremeEquipment === 'function' ? grantExtremeEquipment(15) : 'S+ +15';
+      msg = typeof grantExtremeEquipment === 'function' ? grantExtremeEquipment(15) : 'SSR +15';
       ic = '🗡️';
     } else {
       b.supPity = 0;
       P.gems = (P.gems || 0) + 200;
-      msg = (typeof giveHeroShards === 'function' ? giveHeroShards('ssr', 60) : '60 mảnh S+') + ' + 💎200';
+      msg = (typeof giveHeroShards === 'function' ? giveHeroShards('ssr', 60) : '60 mảnh SSR') + ' + 💎200';
       ic = '👑';
     }
     b.history = b.history || [];
@@ -425,7 +425,7 @@
   }
   function shopTitle(it) {
     if (it.sh_ss) return 'Mảnh S';
-    if (it.sh_ssr) return it.pts >= 1500 ? 'Rương Mảnh S+' : 'Túi Mảnh S+';
+    if (it.sh_ssr) return it.pts >= 1500 ? 'Rương Mảnh SSR' : 'Túi Mảnh SSR';
     if (it.chest) return 'Rương Báu';
     if (it.gems) return 'Ngọc';
     if (it.supreme) return 'Rương Chí Bảo';

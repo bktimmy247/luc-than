@@ -234,7 +234,7 @@
     [/Mộng Lộ/g, 'Hành Tẩu'],
     [/Phúc Mộng/g, 'Phúc Duyên'],
     [/Mộng Tủy/g, 'Nội Đan'],
-    [/Mảnh mộng hiếm/g, 'Mảnh S+'],
+    [/Mảnh mộng hiếm/g, 'Mảnh SSR'],
     [/Người Dẫn Mộng|Người Kể Ấn/g, 'Người Kể Chuyện'],
     [/Kẻ Mất Ngủ|Người Giữ Ấn/g, 'AN'],
     [/Mộng Phố|Mộng Giới|Lục Châu|Mộng Châu|Cõi Mơ/g, 'Giang Hồ'],

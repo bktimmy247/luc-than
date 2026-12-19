@@ -10,9 +10,9 @@ import {
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-test('L111: Tinh/Hoạt nhỏ giọt + nhãn B/A/S/S+ + mở tướng', () => {
-  assert.equal(rarLabel('ssr'), 'S+');
-  assert.equal(rarLabel('ss'), 'S+');
+test('L111: Tinh/Hoạt nhỏ giọt + nhãn S/SR/SSR + mở tướng', () => {
+  assert.equal(rarLabel('ssr'), 'SSR');
+  assert.equal(rarLabel('ss'), 'SR');
   assert.equal(rarLabel('s'), 'S');
   assert.equal(UNLOCK_SHARDS.ssr, 50);
   assert.equal(UNLOCK_SHARDS.b, 10);
