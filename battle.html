@@ -17386,10 +17386,10 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
   }
 
   /* hp-bar-feel-v1 (19/12/2026): thanh máu tụt có lực, học từ video tham khảo chủ dự án gửi.
-     Vệt máu vừa mất (giữ 0,45 giây rồi tụt theo), rung + nảy lúc trúng đòn, đổi màu theo lượng máu,
+     Vệt máu vừa mất màu kem ấm (giữ 0,45 giây rồi tụt theo), rung + nảy lúc trúng đòn, đổi màu theo lượng máu,
      nhấp nháy khi máu thấp, hồi máu thì lấp lánh ở mép. Không chớp trắng: mọi lớp sáng đều có màu ấm. */
   const HP_BAR_FEEL = Object.freeze({ lostHoldMs: 450, lostRate: 5, shakeMs: 220, bounceMs: 460, bounceScale: 1.6, flashMs: 160, healMs: 700,
-    lostColor: "#ffc24a", flashColor: "#ff7a2e", healColor: "#8ff7b8", midColor: "#f2b84b", lowColor: "#ff3d55", midAt: 0.6, lowAt: 0.3 });
+    lostColor: "#ffdfa6", flashColor: "#ff5a36", healColor: "#8ff7b8", midColor: "#ff9f2e", lowColor: "#ff3d55", midAt: 0.6, lowAt: 0.3 });
   function hpBarFeelUpdate(unit, now, delta) {
     const hp = Number(unit.hp) || 0, maxHp = Math.max(1, Number(unit.maxHp) || 1);
     let fx = unit.hpFx;
