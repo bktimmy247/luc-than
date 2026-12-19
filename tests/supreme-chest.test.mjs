@@ -93,8 +93,18 @@ test('visible Festival city vault uses Gác Đèn only for its supreme button', 
 test('directional spotlight uses the clean cutout and idle-safe lighting, never the baked flare', () => {
   const src = readFileSync(new URL('../src/ui/supreme-chest-runtime.js',import.meta.url),'utf8');
   const css = readFileSync(new URL('../src/ui/supreme-chest-screen.css',import.meta.url),'utf8');
-  assert.match(src,/gac-den-open-[a-f0-9]+\.webp/);
+  assert.match(src,/gac-den-lotus-open-[a-f0-9]+\.webp/);
   assert.doesNotMatch(src,/supreme-0120\.png|hv-gd-glow/);
   assert.match(css,/-webkit-mask:var\(--hv-gd-cutout\)/);
   assert.match(css,/prefers-reduced-motion:reduce\)\{\.hv-gd-light\{animation:none\}\}/);
+});
+
+test('concept keeps the title live and frames the whole item at portrait stage scale', () => {
+  const src = readFileSync(new URL('../src/ui/supreme-chest-runtime.js',import.meta.url),'utf8');
+  const css = readFileSync(new URL('../src/ui/supreme-chest-screen.css',import.meta.url),'utf8');
+  assert.match(src,/node\('h2', 'hv-gd-title', 'Rương Chí Bảo'\)/);
+  assert.match(css,/height:min\(100dvh,820px\)/);
+  assert.match(css,/\.hv-gd-object\{[^}]*width:82%;[^}]*height:63%/);
+  assert.match(css,/\.hv-gd-prize\{[^}]*drop-shadow\(0 0 1px #ffe9a8\)/);
+  assert.match(css,/\.hv-gd-art\.is-revealed \.hv-gd-open-prop\{[^}]*inset:auto 0 9%/);
 });

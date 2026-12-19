@@ -1,8 +1,8 @@
 (() => {
   if (!document.body) return;
   const stage = 'assets/ui/festival/bbr/gac-den-66477eff.webp';
-  const chest = 'assets/ui/festival/fx/png/supreme-0001.png';
-  const openedChest = 'assets/ui/festival/bbr/gac-den-open-2cd03acf.webp';
+  const chest = 'assets/ui/festival/bbr/gac-den-lotus-closed-e5cdb858.webp';
+  const openedChest = 'assets/ui/festival/bbr/gac-den-lotus-open-1923b60a.webp';
   let dialog, openChest;
 
   function node(tag, className, value) {
