@@ -360,7 +360,7 @@
       return {
         type: 'gear', title: itemName(gear), detail: 'SSR +' + gear.lvl,
         src: window.honVietEquipmentAssetFor?.(gear),
-        onView: () => navTo('bag')
+        onView: typeof featLocked === 'function' && !featLocked('bag') ? () => navTo('bag') : null
       };
     }
     const hero = DATA.heroes[reward.heroId];

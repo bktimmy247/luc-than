@@ -16,7 +16,7 @@ export function installFestivalRuntime(root) {
   new Function(runtime);
 
   let html = readFileSync(target, 'utf8');
-  if (html.includes('id="hv-festival-css"') || html.includes('id="hv-festival-js"')) {
+  if (html.includes('id="hv-festival-css"') || html.includes('id="hv-festival-js"') || html.includes('id="hv-gac-den-js"')) {
     throw new Error('Festival runtime already present');
   }
   const head = html.indexOf('</head>');
@@ -24,6 +24,6 @@ export function installFestivalRuntime(root) {
   html = html.slice(0, head) + `<style id="hv-festival-css">${css}</style>\n<style id="hv-gac-den-css">${supremeCss}</style>\n` + html.slice(head);
   const body = html.lastIndexOf('</body>');
   if (body < 0) throw new Error('Festival shell body end missing');
-  const script = `<script id="hv-festival-js">(()=>{\n${domain}\n${runtime}\n${supreme}\n})();</script>\n`;
+  const script = `<script id="hv-festival-js">(()=>{\n${domain}\n${runtime}\n})();</script>\n<script id="hv-gac-den-js">${supreme}</script>\n`;
   writeFileSync(target, html.slice(0, body) + script + html.slice(body));
 }

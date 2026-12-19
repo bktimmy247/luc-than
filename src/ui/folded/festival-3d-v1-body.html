@@ -223,7 +223,10 @@
           const count = Number(P.bachBao?.supreme || 0);
           window.HonVietSupremeChest?.show(() => {
             const result = openBachBaoChest('supreme');
-            paintVault(document.getElementById('hvFestivalRoot') || root);
+            const live = document.getElementById('hvFestivalRoot') || root;
+            paintVault(live);
+            const city = live.querySelector('#hvFestCity');
+            if (city) paintCitySummary(live, city);
             return result;
           }, count);
           return;
