@@ -7453,7 +7453,7 @@ function authoredDashStart(actor,def,from,to,ms){
  const now=performance.now(),dir=to.x>=from.x?1:-1,h=authoredBodyHeight(actor),col=authoredDashTint(def,0),pale=authoredDashTint(def,0.42);
  authoredDashPose.set(actor.id,{at:now,ms:Math.max(1,ms),dir,stopped:false,stopAt:0,col});
  authoredDashFx.push({kind:'ring',x:from.x,y:from.y,at:now,ms:320,r0:h*0.08,r1:h*0.55,col});
- authoredDashFx.push({kind:'slash',actor,x0:from.x,y0:from.y-h*0.45,dir,h,at:now,live:Math.max(1,ms),fade:150,col:pale,core:col});
+ authoredDashFx.push({kind:'slash',actor,x0:from.x,y0:from.y-h*0.45,dir,h,at:now,live:Math.max(1,ms),fade:120,col:pale,core:col});
  authoredDashKick(from.x,from.y,dir,h,col,7);
 }
 // Layer 6 on arrival (and the slash stops following the body).
@@ -7479,7 +7479,7 @@ function authoredDashTween(actor,to,ms,battleId,def){
    actor.x=from.x+(to.x-from.x)*e;actor.y=from.y+(to.y-from.y)*e;
    const pose=authoredDashPose.get(actor.id);
    if(gi<ghostAt.length&&p>=ghostAt[gi]&&pose){
-    authoredPushGhost(actor,{x:actor.x,y:actor.y,at:now,ms:200,holdMs:30,kind:pose.kind||'idle',frame:pose.frame||0,dirX:actor.team===TEAM_ENEMY?-1:1,scale:authoredScale(actor),tint:pose.col.hex,alpha:0.5-gi*0.08});
+    authoredPushGhost(actor,{x:actor.x,y:actor.y,at:now,ms:150,holdMs:0,kind:pose.kind||'idle',frame:pose.frame||0,dirX:actor.team===TEAM_ENEMY?-1:1,scale:authoredScale(actor),tint:pose.col.hex,alpha:0.34-gi*0.07});
     gi++;
    }
    if(now-lastDust>50&&p<0.9){lastDust=now;authoredDashKick(actor.x,actor.y,dir,authoredBodyHeight(actor),pose?.col||authoredDashTint(def,0),2);}
@@ -7510,7 +7510,7 @@ function authoredDashTransform(u,now,kind,frame){
  p.kind=kind;p.frame=frame;
  if(!p.stopped){
   const t=now-p.at,k=Math.min(1,t/p.ms),a=Math.pow(1-k,1.6);
-  return {sx:1+0.24*a,sy:1-0.15*a,sk:-p.dir*0.2*a,flash:t<70?0.55*(1-t/70):0,col:p.col};
+  return {sx:1+0.24*a,sy:1-0.15*a,sk:-p.dir*0.2*a,flash:t<60?0.38*(1-t/60):0,col:p.col};
  }
  const s=now-p.stopAt;
  if(s>340){authoredDashPose.delete(u.id);return null;}

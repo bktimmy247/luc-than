@@ -36,7 +36,7 @@ test('dash lands on the same anchor in the same dashMs, with a hard (ease-out) s
  assert.equal(await p,true);
  assert.equal(actor.x,200);assert.equal(actor.y,300);
  assert.ok(ghosts.length>=2&&ghosts.length<=3,'a few short afterimages along the path');
- for(const g of ghosts){assert.ok(g.ms<=240,'afterimages fade fast');assert.equal(g.tint,'#b44fd6','tinted with the hero colour');}
+ for(const g of ghosts){assert.ok(g.ms<=160&&g.alpha<=0.35,'afterimages are faint and fade fast');assert.equal(g.tint,'#b44fd6','tinted with the hero colour');}
 });
 
 test('pose: stretch + forward lean on the first frame, narrow/tall squash on the stop, back to normal',async()=>{
@@ -46,7 +46,7 @@ test('pose: stretch + forward lean on the first frame, narrow/tall squash on the
  const t0=context.authoredDashTransform(actor,0,'idle',0);
  assert.ok(t0.sx>1.15&&t0.sy<0.9,'stretched along the dash');
  assert.ok(t0.sk<0,'forward lean for a rightward dash (negative x-skew tilts the head forward)');
- assert.ok(t0.flash>0&&t0.flash<=0.6,'short colour flash, not a full-strength fill');
+ assert.ok(t0.flash>0&&t0.flash<=0.4,'short colour flash, not a full-strength fill');
  for(let i=0;i<5;i++)step(60);
  await p;
  const s=context.authoredDashTransform(actor,240,'idle',0);
