@@ -29,3 +29,12 @@ test('tranh đình và nút Quay riêng, ô đang chọn chỉ viền hổ phác
     assert.ok(statSync(file('assets/ui/festival/bbr/' + art)).size < 65 * 1024);
   }
 });
+
+test('gỗ tối chỉ áp cho bàn Bách Bảo Rương; giữ nút Quay vàng', () => {
+  const css = read('src/ui/bach-bao-ruong.css');
+  const p = css.slice(css.indexOf('/* Bách Bảo Rương: đình hội'));
+  assert.match(p, /\.hv-bbr-side\{[^}]+#523125,#332219/);
+  assert.match(p, /\.hv-fest-top\{\s*background:#2f1e16!important;color:#fae8c5!important/);
+  assert.match(p, /pavilion-action\.webp/);
+  assert.doesNotMatch(p, /#hvShopPts|#hvShopRoot/);
+});

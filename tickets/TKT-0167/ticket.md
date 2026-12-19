@@ -21,3 +21,7 @@ Chưa thử iPhone vật lý.
 
 Kiểm trong build game cục bộ ở cả ba khung: Lễ Hội → Bách Bảo Rương,
 bỏ banner Hoa Đăng lặp, giữ thanh quay lại; kiểm tải hai ảnh mới và trọn lượt.
+
+Chỉnh sau khi duyệt thử: bỏ mảng kem, đổi thanh đầu và bảng thao tác sang nâu
+gỗ tối, nhãn sáng; ô thưởng là tông đồng trầm và nút Quay giữ vàng hổ phách.
+Chỉ đổi CSS; không thay cách quay, phí sò, số điểm hay Tụ Bảo Các.
