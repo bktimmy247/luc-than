@@ -69,7 +69,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "AN Lv.1 🔥 63.960 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè Hòm th"
+        "AN Lv.1 🔥 87.970 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè Hòm th"
       ],
       "attrs": [
         {
@@ -81,7 +81,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "AN Lv.1 🔥 63.960 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè Hòm th"
+        "AN Lv.1 🔥 87.970 500 + 800 + 120 + Sự kiện ! Nhiệm vụ 1 Giao việc Bạn bè Hòm th"
       ],
       "attrs": [
         {
@@ -195,7 +195,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "AN BÁ ĐẠO AN Lực chiến 63.960 Cấp 1 · EXP 0/100 500 800 120/120 CHƯƠNG 1 · CHINH"
+        "AN BÁ ĐẠO AN Lực chiến 87.970 Cấp 1 · EXP 0/100 500 800 120/120 CHƯƠNG 1 · CHINH"
       ],
       "attrs": [
         {
@@ -285,7 +285,7 @@
       "attrs": [
         {
           "id": "gameCanvas",
-          "aria-label": "Sân đấu 2,5D với 4 chiến binh phe ta và 4 chiến binh phe địc"
+          "aria-label": "Sân đấu 2,5D với 6 chiến binh phe ta và 4 chiến binh phe địc"
         }
       ],
       "canvas": [
@@ -297,7 +297,7 @@
       "count": 1,
       "visible": 0,
       "texts": [
-        "Thổ A · Thương Phá Sa Trường"
+        "Bé An · Bắt Lấy Nè!"
       ],
       "attrs": [
         {
@@ -309,7 +309,7 @@
       "count": 1,
       "visible": 1,
       "texts": [
-        "Thương Phá Sa Trường"
+        "Bắt Lấy Nè!"
       ],
       "attrs": [
         {
@@ -321,9 +321,9 @@
       "count": 3,
       "visible": 0,
       "texts": [
-        "1 Thương Phá Sa TrườngThổ A ném ba mũi trường thương bạc vào một mục tiêu; mỗi m",
-        "2 Thương Phá Sa TrườngAlias hiển thị của đòn thường, Thổ A không có Skill tiêu h",
-        "3 Sa Trường Thiết BíchThổ A bật nhảy lên không, xoay thương gom gió rồi ném bốn "
+        "1 Bắt Lấy Nè!Ném hải cẩu chạm hai lần, mỗi lần 70% Công. Hit cuối đặt một Dấu Ch",
+        "2 Bắt Lấy Nè!Bắt Lấy Nè! là đòn thường; không có kỹ năng tiêu Nộ riêng.",
+        "3 Hải Cẩu Ơi, Xử Đi!Ba lần hải cẩu đáp xuống toàn đội địch, mỗi lần 100% Công và"
       ],
       "attrs": [
         {
@@ -341,7 +341,7 @@
       "count": 1,
       "visible": 0,
       "texts": [
-        "null›nullnullnullnullnullnullnull"
+        "null›nullnullnullnullnullnullnullnullnull"
       ],
       "attrs": [
         {

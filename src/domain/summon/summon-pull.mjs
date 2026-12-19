@@ -7,18 +7,25 @@ export const SPARK_SELECT = 120;
 export const SPARK_OWNED_SHARDS = 30;
 export const SPARK_OWNED_ESSENCE = 8;
 export const TEN_PULL_FLOOR = Object.freeze(['s', 'ss', 'ssr']);
-// Owner 2026-12-17: Chiêu Mộ = 3% tướng S+, 97% mảnh của một tướng S+ ngẫu nhiên.
-// Đội hình chính thức gần như toàn S+, nên bậc ss/s cũ để pool rỗng và khóa Chiêu Mộ.
+// Owner 2026-12-17: một lượt trượt cho 5 mảnh của một tướng SSR ngẫu nhiên.
+// Owner 2026-12-18: thêm lại bậc SR (ss) và S (s), mỗi hệ 2 S và 4 SR.
 export const SHARD_TIER = 'ssr_shard';
 export const SHARD_PULL_QTY = 5;
 // Quà tân thủ ×10 (owner 18/12/2026): số tướng mới chắc chắn có.
 export const STARTER_TEN_HEROES = 3;
 export const SUMMON_GUARANTEED_TIERS = Object.freeze(['ssr']);
 
+// Owner 18/12/2026: mỗi hệ 2 tướng S, 4 tướng SR, còn lại SSR (xem src/domain/hero/hero-tiers.mjs).
+// Giữ SSR 3% như cũ, thêm SR 9% và S 18%, phần còn lại là mảnh SSR.
 export const GACHA_RATES = Object.freeze([
   Object.freeze(['ssr', 3]),
-  Object.freeze([SHARD_TIER, 97])
+  Object.freeze(['ss', 9]),
+  Object.freeze(['s', 18]),
+  Object.freeze([SHARD_TIER, 70])
 ]);
+// Bé An (owner 18/12/2026) là SSR đặc biệt: ai cũng có từ đầu, nên không ra ở lượt gọi tướng
+// và không chọn được bằng Hồi Ức. Mảnh của bé vẫn có thể ra để nâng sao.
+export const SUMMON_HERO_EXCLUDED_IDS = Object.freeze(['be_an']);
 
 export const GACHA_DUP_SHARDS = Object.freeze({ ssr: 15, ss: 10, s: 6, a: 4, b: 3 });
 export const ESSENCE_BY_RARITY = Object.freeze({ ssr: 12, ss: 8, s: 5, a: 3, b: 2 });
@@ -66,7 +73,8 @@ export function validateSummonBanner(rates = GACHA_RATES, poolFor, guaranteedTie
 export function poolOfCatalog(rosterIds, heroes, tier) {
   const ids = Array.isArray(rosterIds) ? rosterIds : Object.keys(heroes || {});
   const want = tier === SHARD_TIER ? 'ssr' : tier;
-  return ids.filter(id => heroes?.[id]?.rarity === want);
+  return ids.filter(id => heroes?.[id]?.rarity === want &&
+    (tier === SHARD_TIER || !SUMMON_HERO_EXCLUDED_IDS.includes(id)));
 }
 
 export function rollTier({ pity = 0, rng, rates = GACHA_RATES, pityAt = GACHA_PITY_AT } = {}) {
@@ -227,7 +235,7 @@ export function prepareSparkSelect(player, heroId, opts = {}) {
   const id = String(heroId || '');
   const catalog = opts.heroes || {};
   const def = catalog[id];
-  if (!def || def.rarity !== 'ssr') return summonFail('NOT_SSR', 'Chỉ chọn SSR.');
+  if (!def || def.rarity !== 'ssr' || SUMMON_HERO_EXCLUDED_IDS.includes(id)) return summonFail('NOT_SSR', 'Chỉ chọn SSR.');
   economy.spark -= SPARK_SELECT;
   const heroState = cloneMap(player?.heroes);
   const shards = cloneMap(player?.shards);
