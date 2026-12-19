@@ -124,3 +124,23 @@ test('every hero: basic hits, damage data and opt-outs stay as authored',()=>{
   assert.match(String(battleDescriptor(h).col||''),/^#[0-9a-fA-F]{6}$/,`${h.hero.slug} flashes in its own colour`);
  }
 });
+
+test('the victim reads as hit, not as a dodge: shudder in the hold, flinch pose, full flash, then settles',()=>{
+ const {context,units,tick,now}=ctx();
+ const actor={id:'a',x:100,y:300,team:'player',hp:10},foe={id:'f',x:300,y:300,team:'enemy',hp:10};
+ units.set('a',actor);units.set('f',foe);
+ const b=context.authoredBasicBeat(MELEE,0,1);
+ context.authoredBasicImpact({actor,def:{col:'#c04040'},spec:MELEE,targets:['f'],plan:[{targets:['f']}]},b);
+ // during the hit-stop the render clock is frozen at the hit, the real clock runs
+ const frozen=now(),xs=[];
+ for(let i=0;i<4;i++){tick(22);xs.push(context.authoredFeelKnock(foe,frozen).dx);}
+ assert.ok(xs.some(v=>v>0)&&xs.some(v=>v<0),`shudders on the spot while the frame holds: ${xs.map(v=>v.toFixed(1))}`);
+ const k=context.authoredFeelKnock(foe,frozen);
+ assert.ok(k.sy<0.95&&k.sx>1.02,'squashed down by the blow');
+ assert.ok(k.sk<0,'head thrown back away from an attacker on the left (negative x-skew tilts the top right)');
+ assert.equal(k.flash,b.flash,'flash at full strength through the freeze');
+ tick(800);assert.equal(context.authoredFeelKnock(foe,now()),null,'reaction ends and clears');
+ // an ultimate knock keeps its old shape (no pose)
+ context.authoredFeel.knocks.set('f',{at:now(),delay:0,knockMs:150,recoverMs:420,battleId:1,knock:30,dir:1,h:135,flash:0,flashMs:140});
+ tick(10);assert.equal(context.authoredFeelKnock(foe,now()).sx,undefined);
+});
