@@ -98,161 +98,36 @@
         "clip": "ultimate",
         "release": 4110,
         "hits": [
-          4510
+          8688,
+          8928,
+          9168,
+          9408,
+          9648,
+          9888,
+          10128,
+          10368,
+          10608,
+          10848,
+          11088,
+          11328
         ],
-        "vfxEnd": 6000,
-        "recovery": 6000,
+        "vfxEnd": 12110,
+        "recovery": 12110,
         "sfx": [
           {
             "cue": "lang-nguyet-ultimate",
             "at": "release",
             "lead": 0
-          },
-          {
-            "cue": "lang-nguyet-ultimate-vfx",
-            "at": "release",
-            "lead": 0
-          },
-          {
-            "cue": "lang-nguyet-ultimate-hit",
-            "at": "hit"
           }
         ],
         "area": {
           "vfx": "vfx-ultimate",
           "anchor": "body",
-          "scale": 1.6,
-          "shake": 7,
           "single": true,
-          "heightFactor": 2.4,
-          "loop": true
+          "heightFactor": 3.2,
+          "shake": 7
         },
-        "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 4110, impact on hit 0 (4510)",
-          "dim": {
-            "color": "#040c06",
-            "alpha": 0.4,
-            "from": 3510,
-            "full": 4110,
-            "to": 5210,
-            "out": 400
-          },
-          "zoom": {
-            "from": 4480,
-            "full": 4510,
-            "to": 4770,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
-          },
-          "slowmo": {
-            "at": 4510,
-            "ms": 6,
-            "factor": 0.06
-          },
-          "impact": {
-            "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
-            "flashColor": "#e8ffd8",
-            "shake": 8,
-            "shakeMs": 420
-          },
-          "feel": {
-            "charge": {
-              "from": 3210,
-              "to": 4110,
-              "radius": 1.4,
-              "strength": 0.08
-            },
-            "push": {
-              "from": 3010,
-              "full": 4030,
-              "to": 4510,
-              "out": 260,
-              "amount": 0.05
-            },
-            "victim": {
-              "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.18,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
-            },
-            "shock": {
-              "radius": 1.8,
-              "strength": 0.1,
-              "ms": 560,
-              "squash": 0.42
-            },
-            "scorch": {
-              "ms": 1800,
-              "alpha": 0.3,
-              "glow": "#8de1c5"
-            }
-          },
-          "sweep": {
-            "clip": "vfx-basic",
-            "frames": [
-              1,
-              7
-            ],
-            "from": 3700,
-            "to": 4450,
-            "size": 1.25,
-            "lanes": 3,
-            "trail": 1,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mũi giáo gió xoắn của đòn đánh thường lao qua từng hàng địch"
-          },
-          "wash": {
-            "color": "#4fd0c0",
-            "from": 4110,
-            "full": 4510,
-            "to": 5600,
-            "out": 400,
-            "ground": 0.24,
-            "tint": 0.15,
-            "edge": 0.3,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu xanh ngọc gió"
-          },
-          "linger": {
-            "clip": "vfx-basic",
-            "frames": [
-              14,
-              15
-            ],
-            "band": [
-              0.3,
-              1
-            ],
-            "hit": 0,
-            "delay": 250,
-            "ms": 2600,
-            "size": 1.2,
-            "drop": 0.08,
-            "alpha": 0.85,
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; lá và gió vụn còn bay quanh chân địch vài nhịp"
-          },
-          "strike": {
-            "clip": "vfx-basic",
-            "frames": [
-              10,
-              11
-            ],
-            "impact": 10,
-            "size": [
-              0.5,
-              0.6
-            ],
-            "entry": "pop",
-            "entryMs": 180,
-            "at": 20,
-            "mirror": "alt",
-            "source": "owner 17/12/2026 (\"Làm cả 5\", đợt 4 sau \"Đề xuất tiếp\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; gió xé tung quanh từng địch"
-          }
-        }
+        "_proto": "PROTOTYPE 19/12/2026: spear-cylinder v10 VFX (40f/200ms = 8.0 s, 12 spears, 4-turn disc) + spear-sfx-v4.wav (8.45 s, 44.1 kHz stereo, attacks aligned to the clip at 4.5777+0.24k s) ; hits = 12 impact times of the v10 clip after release (4.578/4.818/5.058/5.298/5.538/5.778/6.018/6.258/6.498/6.738/6.978/7.218 s)"
       }
     },
     "reactions": {
