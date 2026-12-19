@@ -89,3 +89,12 @@ test('visible Festival city vault uses Gác Đèn only for its supreme button', 
   assert.match(city,route);
   assert.match(foldedCity,route);
 });
+
+test('directional spotlight uses the clean cutout and idle-safe lighting, never the baked flare', () => {
+  const src = readFileSync(new URL('../src/ui/supreme-chest-runtime.js',import.meta.url),'utf8');
+  const css = readFileSync(new URL('../src/ui/supreme-chest-screen.css',import.meta.url),'utf8');
+  assert.match(src,/gac-den-open-[a-f0-9]+\.webp/);
+  assert.doesNotMatch(src,/supreme-0120\.png|hv-gd-glow/);
+  assert.match(css,/-webkit-mask:var\(--hv-gd-cutout\)/);
+  assert.match(css,/prefers-reduced-motion:reduce\)\{\.hv-gd-light\{animation:none\}\}/);
+});

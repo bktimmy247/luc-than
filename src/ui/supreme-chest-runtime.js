@@ -2,7 +2,7 @@
   if (!document.body) return;
   const stage = 'assets/ui/festival/bbr/gac-den-66477eff.webp';
   const chest = 'assets/ui/festival/fx/png/supreme-0001.png';
-  const openedChest = 'assets/ui/festival/fx/png/supreme-0120.png';
+  const openedChest = 'assets/ui/festival/bbr/gac-den-open-2cd03acf.webp';
   let dialog, openChest;
 
   function node(tag, className, value) {
@@ -57,9 +57,18 @@
   function reveal(prize) {
     const { art, copy } = base(prize.type);
     art.classList.add('is-revealed');
-    art.append(image('hv-gd-chest is-open', openedChest), node('i', 'hv-gd-glow'));
-    if (prize.src) art.append(image('hv-gd-prize', prize.src, prize.artLabel || prize.title));
-    else art.append(node('span', 'hv-gd-sigil', prize.type === 'shards' ? '✦' : '◇'));
+    const light = node('i', 'hv-gd-light');
+    light.setAttribute('aria-hidden', 'true');
+    const openProp = node('span', 'hv-gd-open-prop');
+    openProp.append(image('hv-gd-chest', openedChest));
+    openProp.style.setProperty('--hv-gd-lid-cutout', 'url(' + JSON.stringify(openedChest) + ')');
+    art.append(light, openProp);
+    if (prize.src) {
+      const item = node('span', 'hv-gd-object');
+      item.append(image('hv-gd-prize', prize.src, prize.artLabel || prize.title));
+      item.style.setProperty('--hv-gd-cutout', 'url(' + JSON.stringify(prize.src) + ')');
+      art.append(item);
+    } else art.append(node('span', 'hv-gd-sigil', prize.type === 'shards' ? '✦' : '◇'));
     copy.append(
       node('p', 'hv-gd-label', 'Đã cất vào túi đồ'),
       node('h3', 'hv-gd-reward', prize.title)
