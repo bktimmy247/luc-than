@@ -255,7 +255,7 @@
         <div class="hv-vault-art hv-vault-art--supreme" aria-hidden="true"></div>
         <div class="hv-vault-plaque">
           <b id="hv-vault-supreme-label">Rương Chí Bảo <span data-vault-count="supreme"></span></b>
-          <p>Mảnh SSR, đồ SSR +12/+15; một số gói có thêm Ngọc.</p>
+          <p>Mảnh SSR · Đồ cực phẩm</p>
           <button type="button" data-vault-open="supreme" aria-label="Mở Rương Chí Bảo">Mở</button>
         </div>
       </section>
