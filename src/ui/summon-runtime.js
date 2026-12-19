@@ -182,7 +182,7 @@
         </div>
         <section class="hv-sum-showcase" data-summon-showcase aria-label="Giới thiệu tướng"></section>
         <div class="hv-sum-panel">
-          <div class="hv-sum-panel-heading"><div><span class="hv-sum-kicker">TRIỆU HỒI THƯỜNG</span><h2 data-summon-title>Vòng Chiêu Mộ</h2></div><span class="hv-sum-best">Trượt SSR → 5 mảnh SSR</span></div>
+          <div class="hv-sum-panel-heading"><div><span class="hv-sum-kicker">TRIỆU HỒI THƯỜNG</span><h2 data-summon-title>Vòng Chiêu Mộ</h2></div><span class="hv-sum-best">Mảnh SSR → 5 mảnh tướng SSR</span></div>
           <p class="hv-sum-scene-note">Các cảnh giới thiệu dùng chung danh sách và tỉ lệ triệu hồi.</p>
           ${locked ? `<p class="hv-sum-lock" data-summon-lock role="status">Chiêu Mộ tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi. Ngọc, bảo hiểm và lượt miễn phí được giữ nguyên.</p>` : `<p class="hv-sum-copy">Mỗi lượt tích 1 Hồi Ức · Tướng trùng đổi thành mảnh hồn và Nội Đan.</p>`}
           <div class="hv-sum-meter">

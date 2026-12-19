@@ -12,7 +12,7 @@
   ];
   const ORDER = TIERS.flatMap(t => t.xs.map(x => ({ x, b: t.b, w: t.w })));
   const MAP = { ssr: 'g', ss: 'p', s: 'w', a: 'w', b: 'w' };
-  const LABEL = { g: 'S+', p: 'SS', w: 'S' };
+  const LABEL = { g: 'SSR', p: 'SR', w: 'S' };
   const GLOW = { g: 'red', p: 'gold', w: 'purple' };
   const RANK = { g: 3, p: 2, w: 1 };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -45,11 +45,11 @@
   }
 
   const TICK1 = [
-    n => `✦ Thiên mệnh chiếu rọi! Đại hiệp đã chiêu mộ thành công <em>【S+】${n}</em> — kỳ tài hiếm có, giang hồ chấn động! ✦`,
-    n => `✦ Long ngâm cửu thiên! <em>【S+】${n}</em> đã đầu quân dưới trướng đại hiệp — chúc mừng duyên trời định! ✦`
+    n => `✦ Thiên mệnh chiếu rọi! Đại hiệp đã chiêu mộ thành công <em>【SSR】${n}</em> — kỳ tài hiếm có, giang hồ chấn động! ✦`,
+    n => `✦ Long ngâm cửu thiên! <em>【SSR】${n}</em> đã đầu quân dưới trướng đại hiệp — chúc mừng duyên trời định! ✦`
   ];
-  const TICK2 = (a, b) => `✦ Song long xuất thế! <em>【S+】${a}</em> và <em>【S+】${b}</em> cùng quy về một mối — vạn hùng cúi đầu, giang hồ dậy sóng! ✦`;
-  const TICK3 = ns => `✦ Quần hùng tụ hội! ${ns.map(n => `<em>【S+】${n}</em>`).join(', ')} cùng tề tựu — <b>Thiên Mệnh</b> đã chọn đại hiệp! ✦`;
+  const TICK2 = (a, b) => `✦ Song long xuất thế! <em>【SSR】${a}</em> và <em>【SSR】${b}</em> cùng quy về một mối — vạn hùng cúi đầu, giang hồ dậy sóng! ✦`;
+  const TICK3 = ns => `✦ Quần hùng tụ hội! ${ns.map(n => `<em>【SSR】${n}</em>`).join(', ')} cùng tề tựu — <b>Thiên Mệnh</b> đã chọn đại hiệp! ✦`;
 
   function play(pulls) {
     if (!Array.isArray(pulls) || !pulls.length) return;

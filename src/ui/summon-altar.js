@@ -23,7 +23,7 @@
     const spark = (txt(old, '[data-summon-spark]').match(/\d+\s*\/\s*\d+/) || ['0/0'])[0].replace(/\s/g, '');
     const pity = txt(old, '[data-summon-pity]') || '0';
     const pct = ($(old, '.hv-sum-meter u')?.style.width) || '0%';
-    const rates = txt(old, '.hv-sum-meter small') || 'S+ 3% · Mảnh S+ 97%';
+    const rates = txt(old, '.hv-sum-meter small') || 'SSR 3% · SR 9% · S 18% · Mảnh SSR 70%';
     const [sNow, sNeed] = spark.split('/').map(Number);
     const sparkReady = sNeed > 0 && sNow >= sNeed;
 
@@ -31,7 +31,7 @@
     box.className = 'hva';
     box.innerHTML = `<div class="hva-panel">
         <button class="hva-hit hva-close" type="button" aria-label="Về Thành Chính"></button>
-        <div class="hva-plq hva-pity" title="Bảo hiểm S+">S+ sau ${esc(pity)}</div>
+        <div class="hva-plq hva-pity" title="Bảo hiểm SSR">SSR sau ${esc(pity)}</div>
         <div class="hva-plq hva-gems" title="Ngọc">${esc(gems)}</div>
         <button class="hva-hit hva-box b1 ${freeBtn && !locked ? 'ready' : ''}" type="button" aria-label="Lượt miễn phí"><em>${freeBtn ? 'Miễn phí' : esc(wait || 'Đã nhận')}</em></button>
         <button class="hva-hit hva-box b2" type="button" aria-label="Tỉ lệ"><em>Tỉ lệ</em></button>
@@ -43,8 +43,8 @@
         ${starterBtn && starterNote ? `<div class="hva-starter-note" id="hvaStarterNote">${esc(starterNote)}</div>` : ''}
         <div class="hva-rates">Tỉ lệ: ${esc(rates)}</div>
         <div class="hva-paper">
-          <div class="hva-meter"><span>Còn <b>${esc(pity)}</b> lượt nữa chắc chắn S+</span><i><u style="width:${esc(pct)}"></u></i></div>
-          <div class="hva-note">Mỗi lượt tích 1 Hồi Ức · đủ ${esc(sNeed || 120)} được tự chọn 1 S+. Tướng trùng đổi thành mảnh hồn và Nội Đan.</div>
+          <div class="hva-meter"><span>Còn <b>${esc(pity)}</b> lượt nữa chắc chắn SSR</span><i><u style="width:${esc(pct)}"></u></i></div>
+          <div class="hva-note">Mỗi lượt tích 1 Hồi Ức · đủ ${esc(sNeed || 120)} được tự chọn 1 SSR. Tướng trùng đổi thành mảnh hồn và Nội Đan.</div>
         </div>
         <canvas class="hva-fx"></canvas>
       </div>`;
@@ -52,10 +52,10 @@
     $(box, '.hva-close').onclick = () => click('[data-summon-back]');
     box.querySelectorAll('[data-hva-pull]').forEach(b => b.addEventListener('click', () => click(`[data-summon-pull="${b.dataset.hvaPull}"]`)));
     $(box, '.b1').onclick = () => { if (freeBtn && !locked) click('[data-summon-pull="free"]'); else sheet(box, '<h4>Lượt miễn phí</h4><p>' + esc(freeTxt) + '</p>'); };
-    $(box, '.b2').onclick = () => sheet(box, `<h4>Tỉ lệ Chiêu Mộ</h4><p><b>${esc(rates)}</b></p><p>Mỗi lượt không ra tướng S+ thì nhận 5 mảnh của một tướng S+. Sau ${esc(pity)} lượt nữa bảo đảm ra S+ (có thể trùng).</p>`);
+    $(box, '.b2').onclick = () => sheet(box, `<h4>Tỉ lệ Chiêu Mộ</h4><p><b>${esc(rates)}</b></p><p>Lượt ra Mảnh SSR nhận 5 mảnh của một tướng SSR. Sau ${esc(pity)} lượt nữa bảo đảm ra SSR (có thể trùng).</p>`);
     $(box, '.b3').onclick = () => {
       const picks = [...old.querySelectorAll('[data-summon-pick]')];
-      const s = sheet(box, `<h4>Hồi Ức Tuyển Chọn · ${esc(spark)}</h4><p>Đủ ${esc(sNeed || 120)} Hồi Ức thì tự chọn 1 S+.</p><div class="picks">${
+      const s = sheet(box, `<h4>Hồi Ức Tuyển Chọn · ${esc(spark)}</h4><p>Đủ ${esc(sNeed || 120)} Hồi Ức thì tự chọn 1 SSR.</p><div class="picks">${
         picks.map(p => `<button type="button" data-id="${esc(p.dataset.summonPick)}" ${p.disabled ? 'disabled' : ''}>${esc(p.textContent.trim())}</button>`).join('')}</div>`);
       s.querySelectorAll('.picks button').forEach(b => b.onclick = () => click(`[data-summon-pick="${b.dataset.id}"]`));
     };
