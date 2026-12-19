@@ -709,6 +709,9 @@ function drawAuthoredHero(ctx,u,time){
  const pnActive=!!pn&&(pnSX!==1||pnSY!==1||pnX!==0||pnY!==0);
  // cinematic.feel victim knock-back (opt-in, set only by an attacker's feel block): offsets the whole draw.
  const kn=typeof authoredFeel!=='undefined'&&authoredFeel.knocks.size?authoredFeelKnock(u,time):null;
+ // Đòn đánh thường có lực: the attacker drives into the blow (melee) or kicks back on release (ranged).
+ const bp=typeof authoredBasicPush!=='undefined'&&authoredBasicPush.size?authoredBasicPushOffset(u,time):0;
+ if(bp){ctx.save();ctx.translate(bp,0);}
  if(kn){ctx.save();ctx.translate(kn.dx,kn.dy);}
  if(pnActive){ctx.save();ctx.translate(u.x+pnX,u.y+pnY);ctx.scale(pnSX,pnSY);ctx.translate(-u.x,-u.y);}
  // Cú lướt (see authoredDashTransform): stretch/lean on the dash, squash-and-spring on the stop, around the foot.
@@ -718,6 +721,7 @@ function drawAuthoredHero(ctx,u,time){
  if(dsh){if(dsh.flash>0.01&&painted)authoredDashFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,dsh.flash,dsh.col);ctx.restore();}
  if(pnActive)ctx.restore();
  if(kn){if(kn.flash>0.01&&painted)authoredFeelFlash(ctx,def,kind,frame,u.x,u.y-hoverY-jumpY-jerkY,scale*authoredClipFix(def,kind),mirror,kn.flash,kn.color);ctx.restore();}
+ if(bp)ctx.restore();
  // While an action page is still decoding keep the idle pose instead of an empty slot.
  if(!painted&&kind!=='idle')painted=authoredSprite(ctx,def,'idle',Math.floor(time*idle.frames/idle.durationMs)%idle.frames,u.x,u.y,scale*authoredClipFix(def,'idle'),mirror);
  // No opaque portrait fallback (it rendered as a white card on iPhone). While the idle page
@@ -2716,6 +2720,104 @@ function authoredFeelFlash(ctx,def,kind,frame,x,y,scale,mirror,alpha,color){
  if(mirror){ctx.translate(dx+w,dy);ctx.scale(-1,1);ctx.drawImage(g.canvas,0,0,w,h);}else ctx.drawImage(g.canvas,dx,dy,w,h);
  ctx.restore();
 }
+// ---- Đòn đánh thường có lực (owner 19/12/2026 "e chuyển qua rà soát làm atk có lực hơn") ---------------------------
+// Audit of the basic attack before this block: on the hit the victim only played its own hit clip (at 2x, and not at
+// all when it was busy with an action of its own), the canvas jolted 4px in a fixed pattern with no direction, the
+// frame never held (only crits had a hit-stop) and the attacker stood still. The ultimate feel layer
+// (cinematic.feel / laps) already had every piece needed; this block gives a basic hit the same weight, smaller:
+//  1. impact     a short render hold (hit-stop, the CRIT_FEEL_V1 clock), only on the last hit of the basic, with a
+//                gap between holds so a full 6v6 at x2/x3 never stutters.
+//  2. victim     pushed away from the attacker, eased back with a small overshoot (follow-through), and lit for a
+//                moment in the ATTACKER's colour (hero.json host.col, channels capped at 235: never white).
+//  3. camera     the hero's own impact.shake, now pushed in the direction of the blow instead of a fixed wobble
+//                (heroes with no impact.shake keep no jolt; Hoả Tinh Lân keeps her own quake).
+//  4. attacker   melee: the body drives a little further into the blow, then settles; ranged: a small kick back on
+//                release.
+//  5. floor      a few dust puffs and floor streaks at the victim's feet, in the push direction.
+// Weight follows the hero's own tuning: impact.shake / 4 (most heroes 1.0, Bạch Hổ / Khaos 1.6). In a multi-hit
+// basic the earlier hits are lighter and only the last one holds. Opt-out per hero: battle.actions.basic.feel:false;
+// an object there overrides any key of AUTHORED_BASIC_FEEL. Damage, timing and hit markers are not touched: the
+// hold freezes only the render clock, the action clock keeps its wall time. No ctx.filter, no shadowBlur, no white.
+var AUTHORED_BASIC_FEEL={
+ hold:62,holdRanged:44,holdGap:150,
+ knock:.085,knockRanged:.06,lift:.012,knockMs:75,recoverMs:300,
+ flash:.55,flashMs:130,tint:.3,
+ joltMs:180,
+ push:.045,pushMs:70,pushBackMs:240,recoil:.03,recoilMs:55,recoilBackMs:220,
+ dust:4,
+ early:.55
+};
+var authoredBasicPush=new Map(),authoredBasicHoldAt=-1e9;
+function authoredBasicFeelReduced(){return typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;}
+function authoredBasicFeelOn(spec){return !!spec&&spec.feel!==false;}
+function authoredBasicCfg(spec){
+ const o=spec&&spec.feel&&typeof spec.feel==='object'?spec.feel:null;
+ return o?Object.assign({},AUTHORED_BASIC_FEEL,o):AUTHORED_BASIC_FEEL;
+}
+function authoredBasicMelee(spec){return !!(spec&&spec.lunge&&!spec.blink);}
+// Pure (tests call it): the beat of hit index `hit` of a basic attack, or null when the hero opted out.
+// speed = state.speed (x1/x2/x3): the hold gets shorter as the battle runs faster (sqrt, so x3 still reads).
+function authoredBasicBeat(spec,hit,speed){
+ if(!authoredBasicFeelOn(spec)||!Array.isArray(spec.hits)||!(hit>=0&&hit<spec.hits.length))return null;
+ const C=authoredBasicCfg(spec),melee=authoredBasicMelee(spec),last=hit===spec.hits.length-1;
+ const shake=Number(spec.impact&&spec.impact.shake)||0,w=Math.max(.75,Math.min(1.6,(shake||4)/4)),k=(last?1:C.early)*w;
+ const sp=Math.max(1,Math.min(3,Number(speed)||1));
+ return {hit,last,melee,weight:+w.toFixed(3),
+  hold:last?Math.round((melee?C.hold:C.holdRanged)*Math.min(1.25,w)/Math.sqrt(sp)):0,
+  knock:+((melee?C.knock:C.knockRanged)*k).toFixed(4),lift:+(C.lift*k).toFixed(4),knockMs:C.knockMs,recoverMs:C.recoverMs,
+  flash:+Math.min(.8,C.flash*(last?1:.7)).toFixed(3),flashMs:C.flashMs,
+  // the shake keeps the hero's own px; heroes without one (or with their own quake branch) get none
+  jolt:spec.quake?0:+(shake*(last?1:.6)).toFixed(2),joltMs:C.joltMs,
+  push:melee?+(C.push*k).toFixed(4):0,pushMs:C.pushMs,pushBackMs:C.pushBackMs,
+  dust:Math.round(C.dust*(last?1:.5))};
+}
+// Directional camera jolt: first push along the blow, a smaller rebound, settle (no fixed wobble).
+function authoredBasicJoltFrames(j,dir){
+ return [{transform:'translate(0,0)'},{transform:`translate(${(dir*j).toFixed(1)}px,${(-j*.3).toFixed(1)}px)`},
+  {transform:`translate(${(-dir*j*.45).toFixed(1)}px,${(j*.18).toFixed(1)}px)`},{transform:`translate(${(dir*j*.18).toFixed(1)}px,0px)`},{transform:'translate(0,0)'}];
+}
+function authoredBasicImpact(info,b){
+ if(!b||!info||authoredFlourishSkip())return;
+ const now=performance.now(),actor=info.actor,reduced=authoredBasicFeelReduced(),def=info.def;
+ const col=authoredDashTint(def,AUTHORED_BASIC_FEEL.tint),dust=authoredDashTint(def,0);
+ const hold=!reduced&&b.hold>0&&now-authoredBasicHoldAt>=AUTHORED_BASIC_FEEL.holdGap?b.hold:0;
+ const step=info.plan&&info.plan[b.hit],ids=step?step.targets:(info.targets||[]);
+ let dir=0;
+ for(const t of ids.map(getUnit).filter(Boolean)){
+  if(!(t.hp>0))continue;
+  const h=authoredBodyHeight(t),d=t.x>=actor.x?1:-1;dir=dir||d;
+  // an ultimate's bigger knock that is still travelling is never cut short by a basic
+  if(!reduced&&b.dust>0)authoredDashKick(t.x-d*h*.06,t.y,-d,h,dust,b.dust);
+  if(!isAuthoredHero(t))continue; // legacy-runtime bodies keep their own hurt jitter
+  const prev=authoredFeel.knocks.get(t.id);
+  if(prev&&prev.battleId===state.battleId&&!prev.basic&&now-prev.at<prev.delay+prev.knockMs+prev.recoverMs)continue;
+  authoredFeel.knocks.set(t.id,{at:now,dir:d,h,flash:b.flash,flashMs:b.flashMs,knock:b.knock*h,lift:b.lift*h,
+   delay:hold,knockMs:b.knockMs,recoverMs:b.recoverMs,battleId:state.battleId,color:col.hex,basic:true});
+ }
+ if(!dir)dir=actor.team===TEAM_ENEMY?-1:1;
+ if(hold){authoredBasicHoldAt=now;if(typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,now+hold);}
+ if(!reduced&&b.push>0)authoredBasicPush.set(actor.id,{at:now,delay:hold,dir,amt:b.push*authoredBodyHeight(actor),ms:b.pushMs,back:b.pushBackMs,battleId:state.battleId});
+ if(!reduced&&b.jolt>0){const cv=document.querySelector('canvas');if(cv&&cv.animate)cv.animate(authoredBasicJoltFrames(b.jolt,dir),{duration:b.joltMs,easing:'ease-out'});}
+}
+// Ranged basics: the body kicks back a little on the release frame.
+function authoredBasicRelease(info){
+ const spec=info&&info.spec;
+ if(!authoredBasicFeelOn(spec)||authoredBasicMelee(spec)||authoredBasicFeelReduced()||authoredFlourishSkip())return;
+ const C=authoredBasicCfg(spec),actor=info.actor,t=getUnit((info.targets||[])[0]);
+ const dir=t?(t.x>=actor.x?1:-1):(actor.team===TEAM_ENEMY?-1:1);
+ authoredBasicPush.set(actor.id,{at:performance.now(),delay:0,dir:-dir,amt:C.recoil*authoredBodyHeight(actor),ms:C.recoilMs,back:C.recoilBackMs,battleId:state.battleId});
+}
+// Body offset (px) for drawAuthoredHero: out fast (ease-out), back slow with a small overshoot.
+function authoredBasicPushOffset(u,time){
+ const p=authoredBasicPush.get(u.id);if(!p)return 0;
+ if(p.battleId!==state.battleId){authoredBasicPush.delete(u.id);return 0;}
+ const d=time-p.at-p.delay;
+ if(d<0)return 0;
+ if(d<p.ms){const q=d/p.ms;return p.dir*p.amt*(1-Math.pow(1-q,3));}
+ const q=(d-p.ms)/p.back;
+ if(q>=1){authoredBasicPush.delete(u.id);return 0;}
+ return p.dir*p.amt*(1-authoredFeelSm(q)-Math.sin(Math.PI*q)*.1);
+}
 // Under the units (from drawAuthoredCinematic): camera lean-in on the caster during the wind-up, floor scorch.
 function drawAuthoredFeelUnder(ctx,info,f,age,time){
  if(f.push&&typeof cameraZoom!=='undefined'&&!authoredFeelReduced()){
@@ -3410,6 +3512,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   for(const s of releaseCues)authoredPlay(s.cue,info.abort.signal,info.clock.rate);
   if(!await wait(spec.release))return;
   trace?.marker('release',{actionId:presentationId});authoredTrace(info,'release');
+  if(kind==='basic')authoredBasicRelease(info);
   if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'release',at:performance.now()});
   if(spec.solar){if(!await authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId))return;}
   else if(spec.volley){if(!await authoredVolleyHits(info,cast,e,wait,trace,presentationId))return;}
@@ -3463,6 +3566,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    for(const s of early){if(!await wait(Math.max(0,spec.hits[hit]-Number(s.lead))))return;authoredPlay(s.cue,info.abort.signal,info.clock.rate);}
    // cinematic.laps: the pass's cue starts `ahead` ms early so its loudest moment lands on the pass.
    const lap=authoredLapBeat(spec,hit);
+   // Đòn đánh thường có lực: hit-stop, victim push + colour flash, directional jolt, attacker drive (see AUTHORED_BASIC_FEEL).
+   const basicBeat=kind==='basic'?authoredBasicBeat(spec,hit,state.speed):null;
    if(lap&&lap.cue){if(!await wait(Math.max(0,spec.hits[hit]-AUTHORED_RHYTHM.ahead)))return;authoredLapStrike(info,lap,info.start+vfxClockWall(info.clock,spec.hits[hit]));}
    if(!await wait(spec.hits[hit]))return;
    trace?.marker('impact',{actionId:presentationId,hit});
@@ -3470,7 +3575,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    for(const s of cuesHere)if(!(Number(s.lead)>0))authoredPlay(s.cue,info.abort.signal,info.clock.rate);
    // hero.json impact.shake (px): short canvas jolt so a heavy hit lands with weight.
    // (a cinematic.laps pass uses its own, smaller jolt; the finale keeps impact/area.shake)
-   const jolt=lap?lap.shake:Number(spec.impact?.shake||spec.area?.shake)||0,cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
+   const jolt=basicBeat?0:lap?lap.shake:Number(spec.impact?.shake||spec.area?.shake)||0,cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
    // hero.json quake = {hit,shake,ms,repeat}: Hoả Tinh Lân's OWN ground-shake branch (owner 02/12/2026 forbade
    // sharing shake code with Nguyet Diep). Params are a copy of her ultimate (5px x 190ms), repeated `repeat`
    // times from the frame-13 slam, but it goes through authoredQuakeFrames and never touches Nguyet Diep's path.
@@ -3482,6 +3587,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    // cinematic.feel (opt-in): victim flash/knock-back, ground wave, floor debris and scorch on this hit.
    if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,hit);
    if(lap)authoredLapImpact(info,lap);
+   if(basicBeat)authoredBasicImpact(info,basicBeat);
    if(lap&&window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'lap',hit,at:performance.now()});
    // Pounce bite impact: cream flash CORE at the jaws + orange/gold claw arcs + gold embers, on the bite frame
    // (the hit marker), never on the dash start. Victim flinch + hit tint come from the existing damage reaction.

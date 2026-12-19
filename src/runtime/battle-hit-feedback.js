@@ -20,7 +20,13 @@ function battleFeedbackBody(unit,time=performance.now()){
       if(shadow.action==='ultimate')visible=Boolean(tichDaoPhaseAt(elapsed)?.visible);
     }
   }
-  const dx=position?position.x-unit.x:0,dy=position?position.y-unit.y:0;
+  let dx=position?position.x-unit.x:0,dy=position?position.y-unit.y:0;
+  // Authored push offsets (the victim knock of an ultimate feel or a basic hit, the attacker's drive into the blow)
+  // move only the painted body; the shadow and the numbers follow it.
+  if(unit.hp>0&&typeof authoredFeel!=='undefined'&&authoredFeel.knocks.has(unit.id)&&typeof authoredFeelKnock==='function'){
+    const k=authoredFeelKnock(unit,time);if(k)dx+=k.dx; // a hop (lift) leaves the shadow on the floor
+  }
+  if(unit.hp>0&&typeof authoredBasicPush!=='undefined'&&authoredBasicPush.has(unit.id)&&typeof authoredBasicPushOffset==='function')dx+=authoredBasicPushOffset(unit,time);
   return {...body,centerX:body.centerX+dx,topY:body.topY+dy,footY:body.footY+dy,visible};
 }
 function addBattleHitFloater(unit,text,color,large=false,part=false){
