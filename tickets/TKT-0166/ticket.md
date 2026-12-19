@@ -18,3 +18,9 @@ RED: hồi quy kệ mới chưa đạt trên main. GREEN: chạy runtime gấp t
 320×568, 390×844, 1280×800: sáu nhãn, một nút Đổi, chọn không trừ điểm,
 thiếu đúng 1.080 khi có 420 điểm cho Rương Chí Bảo, đổi đúng quà A3.
 Không có lỗi runtime trong luồng này. iPhone/Safari vật lý chưa thử.
+
+### 19/12 · Biển tên và nút Đổi theo concept đã duyệt
+
+Thay hình chữ nhật bo góc bằng biển giấy ngà vai vát, lá ngọc và viền đồng;
+nút Đổi men xanh, nẹp đồng hai tầng. Giá cạnh dấu sen, tên chính xác.
+Điểm lấy từ `st().pts`; 420 là dữ liệu kiểm thử, không in vào ảnh hoặc HTML.

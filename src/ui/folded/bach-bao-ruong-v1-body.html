@@ -412,6 +412,7 @@
     supreme: 'supreme', ssr40: 'reliquary'
   };
   const pointsFmt = n => Number(n || 0).toLocaleString('vi-VN');
+  const CABINET_LOTUS = '<svg viewBox="0 0 24 16" aria-hidden="true"><path fill="currentColor" d="M12 13C7 10 8 5 12 1c4 4 5 9 0 12ZM10 13C5 12 2 8 2 5c4 0 8 2 8 8Zm4 0c0-6 4-8 8-8 0 3-3 7-8 8ZM1 11c4 0 7 1 9 4-5 1-8-1-9-4Zm22 0c-1 3-4 5-9 4 2-3 5-4 9-4Z"/></svg>';
   function cabinetName(it) {
     if (it.sh_ss) return pointsFmt(it.sh_ss) + ' Mảnh S';
     if (it.sh_ssr) return pointsFmt(it.sh_ssr) + ' Mảnh SSR';
@@ -445,7 +446,7 @@
     host.innerHTML = `<div class="hv-ptsf hv-cabinet">
       <h2 class="hv-cabinet-title">Tụ Bảo Các</h2>
       <button type="button" class="hv-ptsf-x hv-cabinet-back" data-pts-back aria-label="Về Chợ Lục Châu">‹</button>
-      <div class="hv-cabinet-points" aria-live="polite"><b>${pointsFmt(pts)}</b> điểm</div>
+      <div class="hv-cabinet-points" aria-live="polite"><b data-pts-balance>${pointsFmt(pts)}</b> điểm</div>
       <div class="hv-cabinet-wallet">
         <span><img src="${ART.gold}" alt="Vàng">${pointsFmt(P.gold)}</span>
         <span><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="Ngọc">${pointsFmt(P.gems)}</span>
@@ -454,7 +455,7 @@
       <div class="hv-cabinet-shelves" role="group" aria-label="Sáu phần thưởng có thể đổi">
         ${SHOP.map(it => `<button type="button" class="hv-cabinet-item" data-pts-pick="${it.id}" aria-pressed="false">
           <img src="assets/ui/shop/tubao-${CABINET_ART[it.id]}.webp" alt="" loading="lazy" decoding="async">
-          <span class="hv-cabinet-label"><b>${cabinetName(it)}</b><span>${pointsFmt(it.pts)} điểm</span></span>
+          <span class="hv-cabinet-label"><b>${cabinetName(it)}</b><span class="hv-cabinet-price">${CABINET_LOTUS}${pointsFmt(it.pts)}<span class="hv-cabinet-visually-hidden"> điểm</span></span></span>
         </button>`).join('')}
       </div>
       <div class="hv-cabinet-checkout">

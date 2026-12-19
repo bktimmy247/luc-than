@@ -32,3 +32,15 @@ test('cabinet art is scoped to the active points panel and has separate lightwei
   }
   assert.ok(bytes < 300 * 1024);
 });
+
+test('plaque and button match the art while balances stay live', () => {
+  const view = source.slice(source.indexOf('function paintShop()'), source.indexOf('window.paintBbrShop'));
+  assert.match(view, /const pts = st\(\)\.pts \|\| 0/);
+  assert.match(view, /data-pts-balance>\$\{pointsFmt\(pts\)\}/);
+  assert.doesNotMatch(view, /420/);
+  assert.match(view, /\$\{CABINET_LOTUS\}\$\{pointsFmt\(it\.pts\)\}/);
+  for (const asset of ['tubao-nameplate.webp','tubao-exchange.webp']) {
+    assert.ok(css.includes(asset));
+    assert.ok(statSync(url('assets/ui/shop/'+asset)).size < 18 * 1024);
+  }
+});

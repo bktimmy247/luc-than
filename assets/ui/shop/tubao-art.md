@@ -7,3 +7,8 @@
 - UI đọc tên, phí và điểm trực tiếp từ catalog / save; ảnh không chứa chữ, giá hay nút.
 
 Bố cục chọn độc lập với giao dịch: 3 tầng × 2 món, xem đủ 6 giá, nút Đổi duy nhất hiện số điểm thiếu. Vàng, Ngọc và Sò vẫn hiển thị riêng. Giữ giá 100 / 250 / 400 / 800 / 1.500 / 3.000, handler đổi cũ và đường quay lại Chợ Lục Châu. Không sửa Bách Bảo Rương hoặc Hắc Thị.
+
+- Hai mặt `tubao-nameplate.webp` / `tubao-exchange.webp`: ImageGen tách từ
+  concept duyệt: biển giấy ngà vai vát, lá ngọc ép nẹp đồng; nút sơn men
+  ngọc viền đồng hai tầng ôm dáng bo bậc. Cả hai không in chữ hay số.
+  WebP 430 / 550 px ngang. Biểu tượng sen là SVG trang trí; điểm là dữ liệu sống.
