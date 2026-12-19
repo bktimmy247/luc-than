@@ -94,9 +94,31 @@ async function beginKyVanAction(actor,action,target,battleId){
  }catch(error){finishKyVanAction(info);if(error.name!=='AbortError')console.error('Kỷ Vân asset readiness failed',error);return null;}
 }
 async function waitKyVanMarker(info,marker,battleId){
- const at=marker==='release'?(info.action==='ultimate'?1730:650):marker==='impact'?(info.action==='ultimate'?2240:1050):KY_VAN_META.clips[info.action].durationMs;
+ const at=typeof marker==='number'?marker:marker==='release'?(info.action==='ultimate'?1730:650):marker==='impact'?(info.action==='ultimate'?2240:1050):KY_VAN_META.clips[info.action].durationMs;
  while(state.battleId===battleId){if(__hvIsSkipping()||kyVanElapsed(info)>=at)return true;if(!await sleepVisualMilliseconds(Math.min(40,(at-kyVanElapsed(info))/info.speed),battleId))break;}
  finishKyVanAction(info);return false;
+}
+// Owner 19/12/2026 ("Làm cả hai đợt"): the ultimate's lightning lands in three waves (front row, every enemy, back
+// row), so each enemy is struck twice; each strike now resolves its share of the ultimate the moment the bolt touches
+// (domain resolveContactImpact, the stun still rolls once), with a camera shake per strike and a held frame per wave.
+async function resolveKyVanCast(e,info,actor,battleId){
+ const result=e.act(actor.id,'ultimate',null,{deferContacts:true});if(!result.ok||!result.castId)return result; // confusion can turn it into a basic
+ const strikes=[...(info.lightningStrikes||[])].filter(s=>result.targetIds.includes(s.target.id)).sort((a,b)=>a.at-b.at);
+ const total=new Map();for(const s of strikes)total.set(s.target.id,(total.get(s.target.id)||0)+1);
+ const done=new Map(),wave=at=>at<2180?0:at<2860?1:2,felt=new Set();let si=0;
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,result.targetIds.map(getUnit),{dim:false,scene:'ky-van'});
+ try{
+  for(const s of strikes){
+   if(!await waitKyVanMarker(info,s.at+60,battleId))return {ok:false};
+   const id=s.target.id,k=done.get(id)||0;done.set(id,k+1);
+   e.resolveContactImpact(actor.id,result.castId,id,k,total.get(id));
+   const w=wave(s.at);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,9][w],felt.has(w)?0:[70,90,120][w],{targets:[id],wave:w,k:si++,n:strikes.length});felt.add(w);
+   updateTeamCounters();splusStateView();
+  }
+  // an enemy the bolts never reached (outside the six formation slots) still takes the whole ultimate
+  for(const id of result.targetIds)if(!total.has(id))e.resolveContactImpact(actor.id,result.castId,id,0,1);
+  e.finishContactCast(actor.id,result.castId);updateTeamCounters();splusStateView();return result;
+ }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);}
 }
 function finishKyVanAction(info){if(!info)return;info.abort.abort();info.lease?.release();kyVanActive.delete(info);if(info.actor._kyVanAction===info)delete info.actor._kyVanAction;}
 function cancelKyVanActions(){for(const info of [...kyVanActive])finishKyVanAction(info);}

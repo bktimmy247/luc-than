@@ -4140,6 +4140,8 @@ function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let k
       const primary=slots.find(u=>Number(u.slot)===1)||slots[0];
       const anchor=fx.anchor||(fx.anchor={x:primary.x,y:primary.y});
       context.save();context.globalCompositeOperation='source-over';
+      // owner 19/12/2026: the ink must not stop at the four sides of its painted rectangle; the re-baked cells run on and dissolve
+      if(!(typeof legacyUltScene!=='undefined'&&legacyUltScene.lucAnhInk(context,frame,anchor.x,anchor.y,battleVfxMirror(actor))))
       drawLucAnhAtlas(context,key,frame,anchor.x,anchor.y,960,660,{baseline:330,screen:false,alpha:1,flip:battleVfxMirror(actor)});
       context.restore();
     }
@@ -5078,10 +5080,12 @@ async function performCoNuongAction(actor,action,target,e,battleId){
     }else{
       for(let wave=0;wave<3;wave++)for(let echo=0;echo<2;echo++){
         events.push({at:1380+wave*900+echo*300,release:true,wave,echo});
-        if(!echo)events.push({at:1380+wave*900+180,hit:wave});
+        // Owner 19/12/2026 ("Làm cả hai đợt"): the echo rings too, so each wave lands two contacts (hit wave*2+echo)
+        events.push({at:1380+wave*900+echo*300+180,hit:wave*2+echo});
       }
     }
     events.sort((a,b)=>a.at-b.at);
+    if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,victims,{dim:false,scene:'co-nuong'});
     for(const event of events){
       if(!await wait(event.at)||!current())return;
       if(event.release){
@@ -5089,10 +5093,13 @@ async function performCoNuongAction(actor,action,target,e,battleId){
 
       }else{
         for(const victim of victims)present(()=>e.resolveCoNuongImpact(actor.id,cast.castId,victim.id,event.hit));
-        sound(kind==='basic'?'co-nuong-pierce':cue);
+        if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,9][event.hit>>1]||7,event.hit%2?0:[70,90,120][event.hit>>1],{k:event.hit,n:6});
+        // the echo contact keeps the wave's one cue (the ultimate's audio is unchanged)
+        if(kind==='basic'||event.hit%2===0)sound(kind==='basic'?'co-nuong-pierce':cue);
       }
     }
     present(()=>e.finishCoNuongCast(actor.id,cast.castId));
+    if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
     state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;
     const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);updateActorHud(actor);
     if(!await wait(kind==='ultimate'?4500:2000)||!current())return;
@@ -5100,7 +5107,7 @@ async function performCoNuongAction(actor,action,target,e,battleId){
   setUnitState(actor,'idle',800);state.currentId=null;state.locked=false;
     if(battleHasWinner()){if(!await waitForDefeatExit(battleId))return;if(checkBattleEnd()){splusStateView();return;}}
     void advanceTurn();
-  }finally{info.abort.abort();coNuongActive.delete(info);if(coNuongMotion.get(actor.id)?.start===info.start)coNuongMotion.delete(actor.id);}
+  }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);info.abort.abort();coNuongActive.delete(info);if(coNuongMotion.get(actor.id)?.start===info.start)coNuongMotion.delete(actor.id);}
 }
 /* HV_KY_VAN_V1 */
 const KY_VAN_META={"schema":"ky-van-authored/v1","sourceCharacter":"kiemthe-green-screen-assets-v2.5.zip","sourceVfx":"SKILLPACK.zip / kunlun / kl_10_klzd_c,d","pending":[],"clips":{"basic":{"file":"basic.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"ultimate":{"file":"ultimate.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"bolt":{"file":"bolt.webp","cols":5,"frames":15,"cellW":260,"cellH":628,"durationMs":900,"ms":60,"blendMode":"screen","strike":{"contactFrame":5,"anchorX":130,"anchorY":540}},"impact":{"file":"impact.webp","cols":5,"frames":10,"cellW":128,"cellH":132,"durationMs":600,"ms":60,"blendMode":"screen"},"standing":{"file":"standing.webp","cols":1,"frames":1,"cellW":480,"cellH":440,"durationMs":1,"ms":1,"blendMode":"source-over"},"idle-0":{"file":"idle-0.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-1":{"file":"idle-1.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-2":{"file":"idle-2.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-3":{"file":"idle-3.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-4":{"file":"idle-4.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-5":{"file":"idle-5.webp","cols":4,"frames":3,"cellW":480,"cellH":440,"blendMode":"source-over"},"run":{"file":"run.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"hit":{"file":"hit.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"fall-die":{"file":"fall-die.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"idle-authored-0":{"file":"idle-authored-0.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[41.666667,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":708.3333309999999,"rows":3},"idle-authored-1":{"file":"idle-authored-1.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":749.999997,"rows":3},"idle-authored-2":{"file":"idle-authored-2.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":749.999997,"rows":3},"idle-authored-3":{"file":"idle-authored-3.webp","cols":3,"frames":3,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,41.666667],"durationMs":208.33333299999998,"rows":3}},"idle":{"frameDurationsMs":[33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333],"durationMs":3466.667,"pageSize":16,"frames":83},"encoding":"WebP q90 derivatives with lossless alpha; RGBA sources retained in supplied ZIPs and source metadata.","idleVisual":{"schema":"honviet.authored-idle/v1","sourcePack":"kiemthe-ky-van-idle-atlas-only-30frame-24fps-v1.zip","sourcePackSha256":"4ad029dae93fd9f453568fae09d6bb845e6d238e7c07f436d06eda679a756efa","frames":30,"durationMs":2416.666658,"frameDurationsMs":[41.666667,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,41.666667],"pageFrames":9,"pages":4,"cols":3,"cellW":432,"cellH":668,"pivot":"bottom-center","avatar":"avatar.webp","avatarFrame":12,"runtimeArtifactSha256":{"idle-authored-0.webp":"660c80056d9cd56e1b746ecc0a832c2939642890432020a626f7715a985f4b2d","idle-authored-1.webp":"2e6ae52e4adb3288bc845745dc07bf791b9c1d9face4994b1cc15708b5a20919","idle-authored-2.webp":"e75b27f9547983f33c3ed72f557e221a5c6c3cfe2ae8df01c31b5555ccf32167","idle-authored-3.webp":"569cd663702b980e69ea4578e5da9681654d1d2ee09f8ce6e302f9fc7d3f91da","avatar.webp":"d15001dbdd84a1291b9f544a4593c1e7e59a82805939531c4c3f7c53faa7ba2b"},"avatarFileSha256":"d15001dbdd84a1291b9f544a4593c1e7e59a82805939531c4c3f7c53faa7ba2b","contentSize":[432,668],"fitPolicy":"contain, centered horizontally, bottom anchored"}};
@@ -5200,9 +5207,31 @@ async function beginKyVanAction(actor,action,target,battleId){
  }catch(error){finishKyVanAction(info);if(error.name!=='AbortError')console.error('Kỷ Vân asset readiness failed',error);return null;}
 }
 async function waitKyVanMarker(info,marker,battleId){
- const at=marker==='release'?(info.action==='ultimate'?1730:650):marker==='impact'?(info.action==='ultimate'?2240:1050):KY_VAN_META.clips[info.action].durationMs;
+ const at=typeof marker==='number'?marker:marker==='release'?(info.action==='ultimate'?1730:650):marker==='impact'?(info.action==='ultimate'?2240:1050):KY_VAN_META.clips[info.action].durationMs;
  while(state.battleId===battleId){if(__hvIsSkipping()||kyVanElapsed(info)>=at)return true;if(!await sleepVisualMilliseconds(Math.min(40,(at-kyVanElapsed(info))/info.speed),battleId))break;}
  finishKyVanAction(info);return false;
+}
+// Owner 19/12/2026 ("Làm cả hai đợt"): the ultimate's lightning lands in three waves (front row, every enemy, back
+// row), so each enemy is struck twice; each strike now resolves its share of the ultimate the moment the bolt touches
+// (domain resolveContactImpact, the stun still rolls once), with a camera shake per strike and a held frame per wave.
+async function resolveKyVanCast(e,info,actor,battleId){
+ const result=e.act(actor.id,'ultimate',null,{deferContacts:true});if(!result.ok||!result.castId)return result; // confusion can turn it into a basic
+ const strikes=[...(info.lightningStrikes||[])].filter(s=>result.targetIds.includes(s.target.id)).sort((a,b)=>a.at-b.at);
+ const total=new Map();for(const s of strikes)total.set(s.target.id,(total.get(s.target.id)||0)+1);
+ const done=new Map(),wave=at=>at<2180?0:at<2860?1:2,felt=new Set();let si=0;
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,result.targetIds.map(getUnit),{dim:false,scene:'ky-van'});
+ try{
+  for(const s of strikes){
+   if(!await waitKyVanMarker(info,s.at+60,battleId))return {ok:false};
+   const id=s.target.id,k=done.get(id)||0;done.set(id,k+1);
+   e.resolveContactImpact(actor.id,result.castId,id,k,total.get(id));
+   const w=wave(s.at);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,9][w],felt.has(w)?0:[70,90,120][w],{targets:[id],wave:w,k:si++,n:strikes.length});felt.add(w);
+   updateTeamCounters();splusStateView();
+  }
+  // an enemy the bolts never reached (outside the six formation slots) still takes the whole ultimate
+  for(const id of result.targetIds)if(!total.has(id))e.resolveContactImpact(actor.id,result.castId,id,0,1);
+  e.finishContactCast(actor.id,result.castId);updateTeamCounters();splusStateView();return result;
+ }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);}
 }
 function finishKyVanAction(info){if(!info)return;info.abort.abort();info.lease?.release();kyVanActive.delete(info);if(info.actor._kyVanAction===info)delete info.actor._kyVanAction;}
 function cancelKyVanActions(){for(const info of [...kyVanActive])finishKyVanAction(info);}
@@ -5335,14 +5364,20 @@ function drawTieuPhongFx(ctx){
 async function resolveTieuPhongCast(e,info,actor,action,target,battleId){
  if(action!=='ultimate')return e.act(actor.id,action,target?.id);
  const result=e.act(actor.id,action,target?.id,{deferTieuPhong:true});if(!result.ok)return result;
- for(const hit of info.impacts){
-  if(!await waitTieuPhongMarker(info,hit.at,battleId))return {ok:false};
-  e.resolveTieuPhongImpact(actor,result.castId,hit.wave,hit.targetId);
-  // Show each pass as it contacts its own target, never aggregate all three.
-  
-  updateTeamCounters();splusStateView();
- }
- e.finishTieuPhongCast(actor,result.castId);return result;
+ // Owner 19/12/2026 ("Làm cả hai đợt"): the arena dims while the three passes sweep, every pass shakes the
+ // camera as it hits (harder each pass) and the first contact of a pass holds the frame (legacyUltFeel).
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,info.impacts.map(h=>getUnit(h.targetId)),{dim:false,scene:'tieu-phong'});
+ try{
+  const felt=new Set();
+  for(const hit of info.impacts){
+   if(!await waitTieuPhongMarker(info,hit.at,battleId))return {ok:false};
+   e.resolveTieuPhongImpact(actor,result.castId,hit.wave,hit.targetId);
+   // Show each pass as it contacts its own target, never aggregate all three.
+   (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[4,6,9][hit.wave]||6,felt.has(hit.wave)?0:[60,80,110][hit.wave],{targets:[hit.targetId],wave:hit.wave});felt.add(hit.wave);
+   updateTeamCounters();splusStateView();
+  }
+  e.finishTieuPhongCast(actor,result.castId);return result;
+ }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);}
 }
 
 
@@ -5530,6 +5565,10 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
   return result;
  }
  const result=e.act(actor.id,action,target?.id,{deferTichDao:true});if(!result.ok)return result;
+ // Owner 19/12/2026 ("Làm cả hai đợt"): the arena dims for the three strikes and the rain; every strike shakes
+ // the camera and holds the frame for a beat, harder each strike, the execution hardest (legacyUltFeel).
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,units.filter(u=>u.team!==actor.team&&u.hp>0),{dim:false,scene:'tich-dao'});
+ try{
  const spotOf=strike=>{
   if(typeof e.tichDaoStrikeTarget!=='function')return null;
   const victim=e.tichDaoStrikeTarget(actor.id,result.castId,strike);
@@ -5555,19 +5594,19 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
  {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
  if(!await at(775)){return {ok:false};}
  strikeVfx(0);
- e.resolveTichDaoImpact(actor,result.castId,0);
+ e.resolveTichDaoImpact(actor,result.castId,0);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,5,70,{k:0});
  
  updateTeamCounters();splusStateView();
  if(!await at(1191.667)){return {ok:false};}
  {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
  if(!await at(1441.667)){return {ok:false};}
  strikeVfx(1);
- e.resolveTichDaoImpact(actor,result.castId,1);
+ e.resolveTichDaoImpact(actor,result.castId,1);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,7,90,{k:1});
  
  updateTeamCounters();splusStateView();
  if(!await at(2330)){return {ok:false};}
  strikeVfx(2);
- e.resolveTichDaoImpact(actor,result.castId,2);
+ e.resolveTichDaoImpact(actor,result.castId,2);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,9,110,{k:2});
  
  updateTeamCounters();splusStateView();
  // Mưa kiếm kết liễu trong phase-08 (2330-2705ms), tối đa 2 mục tiêu.
@@ -5579,7 +5618,7 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
   const visible=getUnit(victim.id);if(visible)spawnTichDaoVfx('rain',visible.x,visible.y,info);
   tichDaoSfx('tich-dao-sword-rain',info);
   if(!await at(atMs+250))return {ok:false};
-  const ex=e.resolveTichDaoExecution(actor,result.castId,victim.id);
+  const ex=e.resolveTichDaoExecution(actor,result.castId,victim.id);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,11,120,{kind:'execute',targets:[victim.id]});
   if(ex.executed.length){
    // Mist appears only on a successful execution, at the exact victim/rain anchor.
    spawnTichDaoVfx('mist',visible.x,visible.y,info,visible);
@@ -5596,6 +5635,7 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
  
  updateTeamCounters();splusStateView();
  e.finishTichDaoCast(actor,result.castId);return result;
+ }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);}
 }
 
 
@@ -5753,6 +5793,37 @@ const hvScreenFx = (() => {
   return { start, punch, stop, get active() { return !!state; } };
 })();
 if (typeof window !== 'undefined') window.HvScreenFx = hvScreenFx;
+// Owner 19/12/2026 ("Làm cả hai đợt"): the SSR heroes on their older runtimes get the weight the reworked
+// ultimates have. While the ultimate plays the arena dims around the caster and the enemies (dark only, never a
+// flash), and every contact that lands numbers shakes the camera, the first contact of a beat holding the frame.
+const legacyUltFeel=(()=>{
+  let cur=null;
+  const quiet=()=>(typeof __hvIsSkipping==='function'&&__hvIsSkipping())||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION);
+  function begin(actor,foes,options={}){
+    if(!actor)return;
+    if(cur)end();
+    // owner 19/12/2026 ("hãy sáng tạo đi"): each hero's own ultimate scene (legacyUltScene, legacy-ult-scene.js)
+    if(options.scene&&typeof legacyUltScene!=='undefined')try{legacyUltScene.start(options.scene,actor,foes);}catch(_){}
+    const mine={actorId:actor.id,battleId:state.battleId,dim:options.dim!==false,shake:options.shake!==false};
+    cur=mine;
+    // never leave the arena dimmed if a cast is cut short (scene change, skip, defeat)
+    mine.timer=typeof setTimeout==='function'?setTimeout(()=>{if(cur===mine)end();},10000):0;
+    if(mine.dim&&!quiet())try{hvScreenFx.punch(0,{hero:actor,foes:(foes||[]).filter(Boolean)});}catch(_){}
+  }
+  function beat(actor,shake=5,hold=0,info){
+    if(typeof legacyUltScene!=='undefined')try{legacyUltScene.hit(actor,info||{});}catch(_){}
+    if(!cur||cur.actorId!==actor?.id||cur.battleId!==state.battleId||quiet())return;
+    if(cur.shake&&shake>0&&typeof cameraShake!=='undefined')cameraShake=Math.max(cameraShake,shake);
+    if(hold>0&&typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,performance.now()+hold);
+  }
+  function end(actor){
+    if(typeof legacyUltScene!=='undefined')try{legacyUltScene.end(actor||null);}catch(_){}
+    if(!cur||(actor&&cur.actorId!==actor.id))return;
+    const dimmed=cur.dim;if(cur.timer&&typeof clearTimeout==='function')clearTimeout(cur.timer);cur=null;
+    if(dimmed)try{hvScreenFx.stop();}catch(_){}
+  }
+  return {begin,beat,end,get active(){return cur;}};
+})();
 
 function hongThuongSpotFor(actor,unitLike,side){
  if(!actor||!unitLike)return null;
@@ -5950,6 +6021,8 @@ function drawHongThuongVfx(context,time){
  const tl=HONG_THUONG_META.ultimateTimeline;
  // Owner 2026-10-26: tối sân + zoom khi bắt đầu tuyệt kỹ toàn sân.
  try{hvScreenFx.start();}catch(_){}
+ // Owner 19/12/2026 ("hãy sáng tạo đi"): the crimson battlefield scene; no shake and no flash, as decided on 26/10
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,e.targets(actor.id,'ultimate').filter(Boolean).map(v=>getUnit(v.id)).filter(Boolean),{dim:false,shake:false,scene:'hong-thuong'});
 
  // Read-only cast plan (engine legal-target list) — the authoritative per-hit
  // sequencing stays in the engine via struckIds as markers resolve below.
@@ -6016,11 +6089,12 @@ function drawHongThuongVfx(context,time){
    const u=getUnit(f.id);
    if(u)spawnHongThuongVfxQuad(u.x,u.y-60,info,u);
   }
+  (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,0,0,{k:w.wave,n:waves.length,targets:foes.map(f=>f.id)});
   hongThuongSfx(info);flush();
  }
  try{hvScreenFx.punch(2);}catch(_){}
  if(!await hitAt(info.actionTotalMs))return {ok:false};
- e.finishHongThuongCast(actor.id,result.castId);flush();
+ e.finishHongThuongCast(actor.id,result.castId);flush();(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
  try{hvScreenFx.stop();hvUltFxReset();}catch(_){}
  return result;
 }
@@ -6028,6 +6102,373 @@ function drawHongThuongVfx(context,time){
 
 
 
+/* LEGACY_ULT_SCENE_V1 */
+// Owner 19/12/2026, after the first pass on the ten SSR heroes on the older runtimes (dim, shake, split numbers):
+// "sao tự dưng e làm vfx kém thế? ... vfx ko biết cho trí tưởng tượng bay xa chút à? nhìn đơn điệu quá vậy? ... hãy
+// sáng tạo đi". Each of the ten now casts its ultimate inside a scene of its own: a storm and a thunder array for Kỷ Vân,
+// a ghost river for Linh Đồng, a poison bog and a gu swarm for Cổ Nương, a gale for Tiểu Phong, a blood moon of
+// blossoms for Tịch Dao, a crimson battlefield for Hồng Thương, a void of masks for Bạch Diện, an ink painting for
+// Lục Anh, a broth wave for Ông Phở and a fire ritual for Thầy Mo. Every pixel is painted offline by our own renderer
+// (scripts/hero/build-legacy-ult-scenes.py, numpy + PIL, fixed seeds) into assets/vfx/legacy-ult/<hero>/; here the
+// baked cells are only moved, scaled, faded and crossed (no ctx.filter, no shadowBlur, no per-pixel work), in two
+// passes: under the units (grade, floor, light, smoke) and over them (strikes, volleys, debris). Additive cores are
+// tinted and capped when baked, so nothing goes white (owner 17/12/2026). Damage never comes from here: the scene
+// only listens to legacyUltFeel's begin/beat/end, so the totals stay the domain's.
+const LEGACY_ULT_SCENE_ART={"bach-dien":{"cloud":{"additive":false,"cellH":435,"cellW":800,"cols":1,"file":"lu-cloud-30fe43f4.webp","rows":2},"glow":{"additive":true,"cellH":64,"cellW":64,"cols":2,"file":"lu-glow-063f7d43.webp","rows":1},"hand":{"additive":false,"cellH":256,"cellW":96,"cols":2,"file":"lu-hand-3a55b3db.webp","rows":1},"light":{"additive":true,"cellH":435,"cellW":800,"cols":1,"file":"lu-light-3ac0b458.webp","rows":1},"mask":{"additive":false,"cellH":384,"cellW":330,"cols":2,"file":"lu-mask-5f6d3f91.webp","rows":1},"shard":{"additive":false,"cellH":64,"cellW":64,"cols":4,"file":"lu-shard-8f3847a0.webp","rows":1}},"co-nuong":{"bog":{"additive":false,"cellH":557,"cellW":1024,"cols":1,"file":"lu-bog-56518ab2.webp","rows":1},"cloud":{"additive":false,"cellH":435,"cellW":800,"cols":1,"file":"lu-cloud-9eeff809.webp","rows":2},"drop":{"additive":false,"cellH":64,"cellW":64,"cols":1,"file":"lu-drop-744a31f6.webp","rows":1},"geyser":{"additive":true,"cellH":256,"cellW":96,"cols":3,"file":"lu-geyser-0961a53a.webp","rows":1},"glow":{"additive":true,"cellH":64,"cellW":64,"cols":4,"file":"lu-glow-0e0dbb2a.webp","rows":1},"light":{"additive":true,"cellH":435,"cellW":800,"cols":1,"file":"lu-light-58950074.webp","rows":1},"moth":{"additive":false,"cellH":72,"cellW":72,"cols":2,"file":"lu-moth-ae58026b.webp","rows":1},"sheen":{"additive":true,"cellH":557,"cellW":1024,"cols":1,"file":"lu-sheen-1307b959.webp","rows":1}},"hong-thuong":{"cloud":{"additive":false,"cellH":435,"cellW":800,"cols":1,"file":"lu-cloud-e725667d.webp","rows":2},"feather":{"additive":false,"cellH":128,"cellW":48,"cols":2,"file":"lu-feather-2cec2837.webp","rows":1},"form":{"additive":true,"cellH":1024,"cellW":1024,"cols":1,"file":"lu-form-f00ab4db.webp","rows":1},"glow":{"additive":true,"cellH":64,"cellW":64,"cols":3,"file":"lu-glow-e3012e22.webp","rows":1},"lance":{"additive":true,"cellH":512,"cellW":64,"cols":1,"file":"lu-lance-8dd68c65.webp","rows":1},"light":{"additive":true,"cellH":435,"cellW":800,"cols":1,"file":"lu-light-e6d60d65.webp","rows":1}},"ky-van":{"array":{"additive":true,"cellH":1024,"cellW":1024,"cols":1,"file":"lu-array-744c2bbb.webp","rows":1},"bolt":{"additive":true,"cellH":512,"cellW":128,"cols":3,"file":"lu-bolt-96d4c14a.webp","rows":1},"cloud":{"additive":false,"cellH":435,"cellW":800,"cols":1,"file":"lu-cloud-911f7ae4.webp","rows":2},"glow":{"additive":true,"cellH":64,"cellW":64,"cols":4,"file":"lu-glow-d09dfa52.webp","rows":1},"light":{"additive":true,"cellH":435,"cellW":800,"cols":1,"file":"lu-light-62cc14b2.webp","rows":1},"needle":{"additive":false,"cellH":384,"cellW":48,"cols":1,"file":"lu-needle-f71494f2.webp","rows":1},"scorch":{"additive":false,"cellH":256,"cellW":256,"cols":1,"file":"lu-scorch-56f7c29a.webp","rows":1}},"linh-dong":{"cloud":{"additive":false,"cellH":435,"cellW":800,"cols":1,"file":"lu-cloud-67d484e4.webp","rows":2},"glow":{"additive":true,"cellH":64,"cellW":64,"cols":4,"file":"lu-glow-80133351.webp","rows":1},"light":{"additive":true,"cellH":435,"cellW":800,"cols":1,"file":"lu-light-e935a30b.webp","rows":1},"river":{"additive":true,"cellH":557,"cellW":1024,"cols":1,"file":"lu-river-c8f5ef17.webp","rows":1},"seal":{"additive":true,"cellH":512,"cellW":512,"cols":1,"file":"lu-seal-e162a428.webp","rows":1},"wisp":{"additive":true,"cellH":160,"cellW":96,"cols":3,"file":"lu-wisp-af2325b1.webp","rows":1}},"luc-anh":{"cloud":{"additive":false,"cellH":435,"cellW":800,"cols":1,"file":"lu-cloud-9cae27ec.webp","rows":2},"drop":{"additive":false,"cellH":96,"cellW":96,"cols":3,"file":"lu-drop-6bdb7445.webp","rows":1},"enso":{"additive":false,"cellH":1024,"cellW":1024,"cols":1,"file":"lu-enso-7a51db74.webp","rows":1},"glow":{"additive":true,"cellH":64,"cellW":64,"cols":2,"file":"lu-glow-9a9dd277.webp","rows":1},"inkfall":{"additive":false,"cellH":225,"cellW":312,"cols":8,"file":"lu-inkfall-b0a07408.webp","rows":8},"light":{"additive":true,"cellH":435,"cellW":800,"cols":1,"file":"lu-light-089d229a.webp","rows":1},"mountains":{"additive":false,"cellH":260,"cellW":800,"cols":1,"file":"lu-mountains-9e4e68c6.webp","rows":1},"stroke":{"additive":false,"cellH":192,"cellW":1024,"cols":1,"file":"lu-stroke-1ed88735.webp","rows":2}},"ong-pho":{"bits":{"additive":false,"cellH":64,"cellW":64,"cols":2,"file":"lu-bits-02fb5617.webp","rows":1},"broth":{"additive":false,"cellH":557,"cellW":1024,"cols":1,"file":"lu-broth-a3c6a36a.webp","rows":1},"cloud":{"additive":false,"cellH":435,"cellW":800,"cols":1,"file":"lu-cloud-ee0628b0.webp","rows":2},"glow":{"additive":true,"cellH":64,"cellW":64,"cols":2,"file":"lu-glow-654c6cc4.webp","rows":1},"light":{"additive":true,"cellH":435,"cellW":800,"cols":1,"file":"lu-light-34f22ad6.webp","rows":1},"noodle":{"additive":false,"cellH":64,"cellW":256,"cols":1,"file":"lu-noodle-96cb1318.webp","rows":1},"puff":{"additive":false,"cellH":128,"cellW":128,"cols":2,"file":"lu-puff-494da458.webp","rows":1},"wave":{"additive":false,"cellH":320,"cellW":768,"cols":1,"file":"lu-wave-938ecc32.webp","rows":1}},"thay-mo":{"ash":{"additive":false,"cellH":24,"cellW":24,"cols":2,"file":"lu-ash-18ce0686.webp","rows":1},"circle":{"additive":true,"cellH":1024,"cellW":1024,"cols":1,"file":"lu-circle-cfe5629d.webp","rows":1},"cloud":{"additive":false,"cellH":435,"cellW":800,"cols":1,"file":"lu-cloud-e91b4e58.webp","rows":2},"flame":{"additive":true,"cellH":224,"cellW":96,"cols":3,"file":"lu-flame-e2b63c0a.webp","rows":1},"glow":{"additive":true,"cellH":64,"cellW":64,"cols":2,"file":"lu-glow-55e35da3.webp","rows":1},"light":{"additive":true,"cellH":435,"cellW":800,"cols":1,"file":"lu-light-ae0a7f63.webp","rows":1},"talisman":{"additive":false,"cellH":112,"cellW":48,"cols":2,"file":"lu-talisman-37fb982f.webp","rows":1}},"tich-dao":{"bloom":{"additive":true,"cellH":384,"cellW":384,"cols":1,"file":"lu-bloom-378d3273.webp","rows":1},"cloud":{"additive":false,"cellH":435,"cellW":800,"cols":1,"file":"lu-cloud-301228b7.webp","rows":2},"glow":{"additive":true,"cellH":64,"cellW":64,"cols":2,"file":"lu-glow-c4f034d2.webp","rows":1},"light":{"additive":true,"cellH":435,"cellW":800,"cols":1,"file":"lu-light-27c7c893.webp","rows":1},"mark":{"additive":true,"cellH":512,"cellW":512,"cols":1,"file":"lu-mark-31619492.webp","rows":1},"moon":{"additive":true,"cellH":256,"cellW":256,"cols":1,"file":"lu-moon-de6ebd02.webp","rows":1},"petal":{"additive":false,"cellH":48,"cellW":48,"cols":4,"file":"lu-petal-b8b7f938.webp","rows":1},"slash":{"additive":true,"cellH":160,"cellW":512,"cols":1,"file":"lu-slash-db9a4eed.webp","rows":2}},"tieu-phong":{"blade":{"additive":true,"cellH":192,"cellW":512,"cols":1,"file":"lu-blade-6646414d.webp","rows":2},"cloud":{"additive":false,"cellH":435,"cellW":800,"cols":1,"file":"lu-cloud-aeaa8cba.webp","rows":2},"glow":{"additive":true,"cellH":64,"cellW":64,"cols":2,"file":"lu-glow-7d16e84f.webp","rows":1},"leaf":{"additive":false,"cellH":48,"cellW":48,"cols":4,"file":"lu-leaf-391bafb8.webp","rows":1},"light":{"additive":true,"cellH":435,"cellW":800,"cols":1,"file":"lu-light-cc1455b1.webp","rows":1},"swirl":{"additive":true,"cellH":1024,"cellW":1024,"cols":1,"file":"lu-swirl-bc5fdf91.webp","rows":1},"tornado":{"additive":true,"cellH":512,"cellW":192,"cols":1,"file":"lu-tornado-606771f5.webp","rows":1}}};
+const LEGACY_ULT_SCENE_BASE='assets/vfx/legacy-ult/';
+const legacyUltScene=(()=>{
+ let cur=null,lastError=null;const fading=[];
+ const rand=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v);};
+ const sm=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t);};
+ const skipping=()=>typeof __hvIsSkipping==='function'&&__hvIsSkipping();
+ const reduced=()=>typeof REDUCED_MOTION!=='undefined'&&!!REDUCED_MOTION;
+ const unitById=id=>typeof getUnit==='function'?getUnit(id):null;
+ function bodyH(u){try{const b=typeof battleCharacterBody==='function'&&battleCharacterBody(u);const h=b&&(b.height||b.bodyH);if(h>0)return Math.min(260,Math.max(90,h));}catch(_){}return 150;}
+ function image(slug,key){
+  const c=LEGACY_ULT_SCENE_ART[slug]&&LEGACY_ULT_SCENE_ART[slug][key];if(!c)return null;
+  const cache=typeof window!=='undefined'?window.__HV_NATIVE_ATLAS_CACHE:null;if(!cache)return null;
+  const src=LEGACY_ULT_SCENE_BASE+slug+'/'+c.file;
+  const im=cache.ensure('legacy-ult:'+slug+':'+key,{src,cols:c.cols,rows:c.rows,cellW:c.cellW,cellH:c.cellH,atlasWidth:c.cols*c.cellW,atlasHeight:c.rows*c.cellH});
+  return im&&im.complete&&im.naturalWidth>0?im:null;
+ }
+ function warm(slug){if(!LEGACY_ULT_SCENE_ART[slug])return;for(const key of Object.keys(LEGACY_ULT_SCENE_ART[slug]))image(slug,key);}
+ // ---- drawing helpers (world space; callers wrap the whole scene in save/restore)
+ function cell(k,key,i,x,y,w,h,alpha,blend){
+  if(!(alpha>.003)||!(w>0)||!(h>0))return;const c=LEGACY_ULT_SCENE_ART[k.slug][key];const im=c&&image(k.slug,key);if(!im)return;
+  const ctx=k.ctx;ctx.globalAlpha=Math.min(1,alpha);ctx.globalCompositeOperation=blend||(c.additive?'lighter':'source-over');
+  ctx.drawImage(im,(i%c.cols)*c.cellW,Math.floor(i/c.cols)*c.cellH,c.cellW,c.cellH,x,y,w,h);
+ }
+ function sprite(k,key,i,x,y,w,h,rot,alpha,blend){
+  if(!(alpha>.003))return;const ctx=k.ctx;ctx.save();ctx.translate(x,y);if(rot)ctx.rotate(rot);if(w<0){ctx.scale(-1,1);w=-w;}
+  cell(k,key,i,-w/2,-h/2,w,h,alpha,blend);ctx.restore();
+ }
+ // a square sigil on the floor: squashed into perspective and turning
+ function floorSigil(k,key,x,y,D,rot,alpha,squash=.42){
+  if(!(alpha>.003)||!(D>2))return;const ctx=k.ctx;ctx.save();ctx.translate(x,y);ctx.scale(1,squash);ctx.rotate(rot);
+  cell(k,key,0,-D/2,-D/2,D,D,alpha);ctx.restore();
+ }
+ function grade(k,rgb,amt){
+  if(!(amt>.003))return;const ctx=k.ctx;ctx.globalCompositeOperation='multiply';ctx.globalAlpha=Math.min(1,amt);
+  ctx.fillStyle='rgb('+rgb.map(v=>Math.round(v*255)).join(',')+')';ctx.fillRect(-200,-200,k.W+400,k.H+400);
+ }
+ function smoke(k,a0,a1,speed){
+  const {W,H,t}=k,m=90,d0=Math.sin(t*speed*.00021)*m*.8,d1=Math.cos(t*speed*.00017+1)*m*.8;
+  cell(k,'cloud',1,-m+d1,-m*.6,W+2*m,H+1.2*m,a1*k.lv,'source-over');
+  cell(k,'cloud',0,-m+d0,-m*.6-Math.sin(t*.0003)*10,W+2*m,H+1.2*m,a0*k.lv,'source-over');
+ }
+ function light(k,a){cell(k,'light',0,0,0,k.W,k.H,a,'lighter');}
+ // 1024x557 floor cells are baked around world (1150,560); move them under the real foes
+ function floorCell(k,key,a,blend,clipR){
+  const ctx=k.ctx;if(clipR!=null){if(!(clipR>2))return;ctx.save();ctx.beginPath();ctx.ellipse(k.fx,k.fy+30,clipR,clipR*.42,0,0,Math.PI*2);ctx.clip();}
+  cell(k,key,0,k.fx-1150,k.fy+40-560,k.W,k.H,a,blend);if(clipR!=null)ctx.restore();
+ }
+ const since=(k,h)=>k.age-h.at;
+ const struck=(k,h)=>(h.targets&&h.targets.length?h.targets:k.foes.map(f=>f.id)).map(id=>k.byId.get(id)).filter(Boolean);
+ function zoomTo(k,x,y,z){if(reduced()||!(z>0)||typeof cameraZoom==='undefined')return;try{cameraFocus={x,y};cameraZoom=Math.max(cameraZoom,z);}catch(_){}}
+
+ // ---- the ten scenes. k: {ctx,W,H,t,age,lv,end,slug,foes[{id,x,y,h}],byId,fx,fy,ax,ay,dir,hits[],n}
+ const SCENES={
+  'ky-van':{ // Thiên Lôi Châm Trận: a storm, a golden thunder array under the foes, a needle and a bolt per strike
+   under(k){const {t,age,lv}=k;let flick=0;for(const h of k.hits){const a=since(k,h);if(a>=0&&a<700)flick+=Math.exp(-a/140)*(a%90<45?1:.55);}
+    grade(k,[.3,.29,.5],lv*.92);
+    const open=sm((age-150)/700),kick=k.hits.reduce((s,h)=>s+sm(since(k,h)/260)*.5,0);
+    floorSigil(k,'array',k.fx,k.fy+30,760*open*(1+.03*Math.min(1,flick)),t*.0003+kick,lv*open*(.5+.35*Math.min(1,flick)+.15*Math.sin(t*.006)));
+    for(const h of k.hits)for(const f of struck(k,h)){const a=since(k,h);if(a<40)continue;cell(k,'scorch',0,f.x-95,f.y-22,190,62,lv*.85*sm((a-40)/120),'source-over');}
+    light(k,lv*Math.min(1,.7+.5*flick));
+    smoke(k,.96,.6,1.4);
+    for(let i=0;i<46;i++){const R=n=>rand(i+11,n),p=((t*(.0009+R(1)*.0006)+R(2))%1),x=R(3)*1800-100+p*120,y=-60+p*980;
+     sprite(k,'glow',3,x,y,3,44+R(4)*30,-.12,lv*(.22+.2*R(5)),'lighter');}
+   },
+   over(k){const {t,age,lv}=k;
+    for(const h of k.hits)for(const f of struck(k,h)){const a=since(k,h);if(a<0||a>2600+(k.end==null?1e9:0))continue;
+     const top=-60,foot=f.y+4,fall=sm(a/90),ny=top+(foot-top)*fall;
+     // the needle: slams down, then stays planted, crackling
+     const nh=190,nw=26,live=k.end==null?1:1-sm((age-k.end-300)/500);
+     sprite(k,'needle',0,f.x+(rand(h.k||0,3)-.5)*16,ny-nh/2,nw,nh,(rand(h.k||0,4)-.5)*.12,lv*live,'source-over');
+     if(a>=90)sprite(k,'glow',1,f.x,foot-4,70,26,0,lv*live*(.45+.35*Math.sin(t*.03+(h.k||0))),'lighter');
+     // the bolt from the storm onto the foe
+     if(a>=50&&a<520){const fa=a<110?1:Math.exp(-(a-110)/150),fl=(Math.floor(a/45)%2)?.65:1;
+      const bx=f.x,by=f.y-f.h*.5,len=by+80;cell(k,'bolt',(h.k||0)%3,bx-60,-80,120,len,lv*fa*fl*.68,'lighter');
+      sprite(k,'glow',2,bx,by,f.h*1.2,f.h*1.2,0,lv*fa*.32,'lighter');}
+     // sparks thrown off the strike
+     if(a>=50&&a<650)for(let s=0;s<7;s++){const R=n=>rand((h.k||0)*13+s,n),p=(a-50)/600,ang=R(1)*Math.PI*2,d=p*(60+R(2)*90);
+      sprite(k,'glow',s%2,f.x+Math.cos(ang)*d,f.y-f.h*.5+Math.sin(ang)*d*.7+p*p*60,18,18,0,lv*(1-p),'lighter');}
+    }
+    const last=k.hits.length&&k.n&&k.hits[k.hits.length-1].k===k.n-1?k.hits[k.hits.length-1]:null;
+    if(last){const a=since(k,last);if(a>=0&&a<900){const p=a/900;floorSigil(k,'array',k.fx,k.fy+30,760*(1+p*.8),t*.0003,lv*(1-p)*.8);zoomTo(k,k.fx,k.fy-90,.05*(1-p));}}
+   }},
+  'linh-dong':{ // a ghost river at night; wisps with hollow eyes stream through the foes on each sweep, souls rise
+   under(k){const {t,age,lv}=k;
+    grade(k,[.2,.33,.38],lv*.92);
+    const open=sm(age/600);
+    k.ctx.save();k.ctx.translate(Math.sin(t*.0007)*40,0);floorCell(k,'river',lv*open*.9,'lighter');k.ctx.restore();
+    k.ctx.save();k.ctx.translate(-Math.sin(t*.0005+1)*60+((t*.04)%120)-60,6);floorCell(k,'river',lv*open*.45,'lighter');k.ctx.restore();
+    const lastSweep=k.hits.length>=3?k.hits[2]:null;
+    if(lastSweep){const a=since(k,lastSweep);for(const f of k.foes){const p=sm(a/260);floorSigil(k,'seal',f.x,f.y+8,(120+90*p)*(1+.25*Math.exp(-a/300)),-t*.0008,lv*p*(.55+.45*Math.exp(-a/500)));}}
+    light(k,lv*(.8+.15*Math.sin(t*.002)));
+    smoke(k,.92,.55,.6);
+    for(let i=0;i<14;i++){const R=n=>rand(i+31,n),side=i%3,x=side===0?60+R(1)*260:side===1?1300+R(1)*260:220+R(1)*1160,y=side===2?60+R(2)*170:140+R(2)*480;
+     const bob=Math.sin(t*.002+i*2)*12,s=.45+R(3)*.35,a=lv*sm((age-200-i*60)/500)*(.45+.25*Math.sin(t*.004+i));
+     sprite(k,'wisp',i%3,x,y+bob,96*s,160*s,Math.sin(t*.0013+i)*.06,a,'lighter');}
+   },
+   over(k){const {t,age,lv}=k;
+    const rows=[];for(const f of k.foes){const r=rows.find(r=>Math.abs(r.y-f.y)<50);if(r){r.n++;r.y=(r.y*(r.n-1)+f.y)/r.n;r.h=Math.max(r.h,f.h);}else rows.push({y:f.y,h:f.h,n:1});}
+    k.hits.forEach((h,si)=>{const a=since(k,h);if(a<-120||a>900)return;
+     rows.forEach((row,ri)=>{for(let j=0;j<7;j++){const R=n=>rand(si*31+ri*7+j,n),st=-120+j*55+R(1)*30,p=(a-st)/560;if(p<0||p>1)continue;
+      const x=k.fx-k.dir*(420-p*980),y=row.y-row.h*(.35+R(2)*.35)+Math.sin(p*9+j)*14,s=.55+R(3)*.35;
+      for(let g=2;g>=0;g--)sprite(k,'wisp',(j+si)%3,x-k.dir*g*34,y,96*s*k.dir*-1,160*s,k.dir*1.35,lv*(g?.25/g:1)*Math.sin(p*Math.PI),'lighter');}});
+     for(const f of struck(k,h))for(let o=0;o<2;o++){const R=n=>rand(si*17+o+f.x,n),p=(a-o*90)/900;if(p<0||p>1)continue;
+      sprite(k,'glow',o?1:0,f.x+(R(1)-.5)*40+Math.sin(p*8+o)*10,f.y-f.h*.55-p*170,26,26,0,lv*(1-p)*Math.min(1,p*6),'lighter');}});
+    const last=k.hits.length>=3?k.hits[2]:null;if(last){const a=since(k,last);if(a>=0&&a<800)zoomTo(k,k.fx,k.fy-90,.045*(1-a/800));}
+   }},
+  'co-nuong':{ // a poison bog under the foes; the gu swarm dives onto them two by two; the last pair bursts geysers
+   hitsAt:[1560,1860,2460,2760,3360,3660],
+   under(k){const {t,age,lv}=k,grow=sm((age-200)/900);
+    grade(k,[.32,.27,.38],lv*.92);
+    floorCell(k,'bog',lv*.95,'source-over',60+grow*640);
+    floorCell(k,'sheen',lv*grow*(.55+.25*Math.sin(t*.004)),'lighter',60+grow*620);
+    light(k,lv*(.8+.15*Math.sin(t*.003)));
+    for(let i=0;i<26;i++){const R=n=>rand(i+51,n),life=1400+R(1)*1400,p=((age+R(2)*life)%life)/life,ang=R(3)*Math.PI*2,r=R(4)*420*grow;
+     const x=k.fx+Math.cos(ang)*r,y=k.fy+30+Math.sin(ang)*r*.42-p*30,s=(8+R(5)*16)*(p<.85?1:1+(p-.85)*6);
+     sprite(k,'glow',2,x,y,s,s,0,lv*grow*(p<.85?.7:(1-p)*4),'lighter');}
+    k.hits.forEach((h,hi)=>{if(hi<4)return;const a=since(k,h);if(a<0||a>1100)return;const p=a/1100;
+     for(const f of k.foes){const hh=f.h*(1.4+.5*Math.sin(f.x))*sm(a/140)*(1-sm((a-600)/500));
+      sprite(k,'geyser',(hi+Math.round(f.x))%3,f.x,f.y-hh/2+10,f.h*.75,hh,0,lv*(1-p*.6),'lighter');}});
+    smoke(k,.94,.6,.9);
+   },
+   over(k){const {t,age,lv}=k,spec=SCENES['co-nuong'];
+    // the swarm: 16 moths spiral out of her, hover over the foes, and dive at each predicted contact
+    const hx=k.fx,hy=k.fy-170;
+    for(let i=0;i<16;i++){const R=n=>rand(i+71,n),out=sm((age-100-i*40)/700),ang=t*.0016*(R(1)>.5?1:-1)+R(2)*6.28;
+     let x=k.ax+(hx+Math.cos(ang)*(180+R(3)*120)-k.ax)*out,y=k.ay-90+(hy+Math.sin(ang)*(60+R(4)*50)-(k.ay-90))*out-Math.sin(out*Math.PI)*120;
+     const hi=i%6,T=spec.hitsAt[hi],f=k.foes[(i+hi)%Math.max(1,k.foes.length)];
+     if(f){const d=(age-(T-240))/240;if(d>0&&d<1.6){const q=d<1?sm(d):1,back=d<1?0:sm((d-1)/.6);const tx=f.x,ty=f.y-f.h*.5;x=x+(tx-x)*q*(1-back);y=y+(ty-y)*q*(1-back);}}
+     const s=26+R(5)*14;sprite(k,'moth',Math.floor(t/70+i)%2,x,y,s*(Math.cos(t*.01+i)>0?1:-1),s,Math.sin(t*.004+i)*.4,lv*out,'source-over');
+     sprite(k,'glow',0,x,y,s*1.4,s*1.4,0,lv*out*.25,'lighter');}
+    k.hits.forEach((h,hi)=>{const a=since(k,h);if(a<0||a>700)return;
+     for(const f of struck(k,h)){sprite(k,'glow',hi%2,f.x,f.y-f.h*.5,f.h*1.1,f.h*1.1,0,lv*Math.exp(-a/180)*.8,'lighter');
+      for(let d=0;d<7;d++){const R=n=>rand(hi*19+d+f.x,n),p=a/700,ang=-Math.PI*(.15+R(1)*.7),v=140+R(2)*160;
+       sprite(k,'drop',0,f.x+Math.cos(ang)*v*p,f.y-f.h*.5+Math.sin(ang)*v*p+p*p*260,14,20,ang+Math.PI/2,lv*(1-p),'source-over');}}});
+    const last=k.hits.length>=6?k.hits[5]:null;if(last){const a=since(k,last);if(a>=0&&a<900)zoomTo(k,k.fx,k.fy-80,.05*(1-a/900));}
+   }},
+  'tieu-phong':{ // a gale: crescent blades on wave one, tornadoes on every foe on wave two, one giant cyclone on three
+   under(k){const {t,age,lv}=k;const wave=k.hits.reduce((m,h)=>Math.max(m,h.wave||0),-1);
+    grade(k,[.4,.5,.46],lv*.85);
+    const sp=1+Math.max(0,wave)*1.4;
+    floorSigil(k,'swirl',k.fx,k.fy+30,(520+wave*120)*sm(age/600),-t*.0012*sp,lv*(.45+.15*Math.max(0,wave)));
+    light(k,lv*(.8+.1*Math.sin(t*.003)));
+    k.ctx.save();k.ctx.translate(((t*.05*sp)%180)*k.dir,0);smoke(k,.9,.55,2.2);k.ctx.restore();
+    // tornadoes: one on each foe from wave two, one giant over the whole formation on wave three
+    const tw=k.hits.filter(h=>(h.wave||0)>=1);const seen=new Set();
+    for(const h of tw){const key=(h.wave)+':'+(h.targets||[]).join(',');if(seen.has(key))continue;seen.add(key);const a=since(k,h);if(a<0||a>1300)continue;
+     const grow=sm(a/220),fade=1-sm((a-800)/500);
+     if(h.wave===1)for(const f of struck(k,h)){const hh=f.h*2.2*grow,w=f.h*.95*(1+.06*Math.sin(t*.03+f.x));sprite(k,'tornado',0,f.x+Math.sin(t*.02+f.x)*6,f.y-hh/2+16,w,hh,0,lv*fade*.85,'lighter');}}
+    const giant=k.hits.find(h=>h.wave===2);if(giant){const a=since(k,giant);if(a>=0&&a<1700){const g=sm(a/300),fade=1-sm((a-1100)/600);
+     sprite(k,'tornado',0,k.fx,k.fy-330*g+20,(380+20*Math.sin(t*.02))*g,700*g,0,lv*fade*.9,'lighter');floorSigil(k,'swirl',k.fx,k.fy+30,900*g,-t*.004,lv*fade*.8);zoomTo(k,k.fx,k.fy-120,.05*fade);}}
+   },
+   over(k){const {t,age,lv}=k;const wave=k.hits.reduce((m,h)=>Math.max(m,h.wave||0),-1),sp=1+Math.max(0,wave)*1.6;
+    // leaves stream across the whole frame with the wind, faster with every wave
+    for(let i=0;i<44;i++){const R=n=>rand(i+91,n),life=(2600+R(1)*1600)/sp,p=((age+R(2)*life)%life)/life,x=k.dir>0?-100+p*1800:1700-p*1800,y=40+R(3)*780+Math.sin(p*7+i)*50;
+     k.ctx.save();k.ctx.translate(x,y);k.ctx.rotate(t*.006*(R(4)+.5)+i);k.ctx.scale(Math.cos(t*.008*(R(5)+.5)+i),1);cell(k,'leaf',i%4,-11,-11,22,22,lv*sm(age/400)*.9,'source-over');k.ctx.restore();}
+    const seen=new Set();
+    for(const h of k.hits){const a=since(k,h);if(a<0||a>520)continue;
+     for(const f of struck(k,h)){const key=h.wave+':'+f.id;if(seen.has(key))continue;seen.add(key);
+      const p=a/520,big=h.wave===2;
+      sprite(k,'blade',(f.x|0)%2,f.x-k.dir*(120-p*260),f.y-f.h*(.45+.1*h.wave),(big?520:380)*-k.dir,big?180:130,(rand(f.x,h.wave)-.5)*.5,lv*Math.sin(p*Math.PI),'lighter');}}
+   }},
+  'tich-dao':{ // a blood moon of blossoms; flower marks fill with each strike; crescent shadows cut; the kill blooms
+   under(k){const {t,age,lv}=k;const strikes=k.hits.filter(h=>h.kind!=='execute').length;
+    grade(k,[.38,.24,.34],lv*.9);
+    const mx=k.dir>0?1280:320;sprite(k,'moon',0,mx,150-30*sm(age/900),260,260,0,lv*sm(age/700),'lighter');
+    light(k,lv*(.85+.1*Math.sin(t*.002)));
+    for(const f of k.foes){const fill=strikes/3,pulse=k.hits.filter(h=>h.kind!=='execute').reduce((s,h)=>s+Math.exp(-Math.max(0,since(k,h))/260)*(since(k,h)>=0?1:0),0);
+     floorSigil(k,'mark',f.x,f.y+8,(150+60*fill)*sm(age/500),t*.0006+f.x,lv*(.3+.4*fill+.3*Math.min(1,pulse)));}
+    smoke(k,.95,.58,.7);
+    for(let i=0;i<50;i++){const R=n=>rand(i+111,n),life=3600+R(1)*2600,p=((age+R(2)*life)%life)/life,x=R(3)*1700-50+p*200*k.dir+Math.sin(t*.002+i)*30,y=-30+p*930;
+     k.ctx.save();k.ctx.translate(x,y);k.ctx.rotate(t*.003*(R(4)+.4)+i);k.ctx.scale(Math.cos(t*.004*(R(5)+.5)+i),1);cell(k,'petal',i%4,-9,-9,18,18,lv*sm(age/600)*Math.min(1,p*8)*Math.min(1,(1-p)*6),'source-over');k.ctx.restore();}
+   },
+   over(k){const {t,age,lv}=k;
+    k.hits.forEach((h,hi)=>{const a=since(k,h);if(a<0)return;
+     if(h.kind==='execute'){if(a>1100)return;for(const f of struck(k,h)){const g=sm(a/280),fade=1-sm((a-500)/600);
+       sprite(k,'bloom',0,f.x,f.y-f.h*.5,f.h*(.6+1.8*g),f.h*(.6+1.8*g),a*.0015,lv*fade,'lighter');
+       for(let s=0;s<16;s++){const R=n=>rand(hi*41+s,n),p=a/1100,ang=R(1)*6.28,d=p*(120+R(2)*200);
+        k.ctx.save();k.ctx.translate(f.x+Math.cos(ang)*d,f.y-f.h*.5+Math.sin(ang)*d*.7+p*p*120);k.ctx.rotate(p*8+s);cell(k,'petal',s%4,-10,-10,20,20,lv*(1-p),'source-over');k.ctx.restore();}
+       zoomTo(k,f.x,f.y-f.h*.5,.05*fade);}return;}
+     if(a>620)return;const ang=[-.55,.55,0][(h.k||hi)%3];
+     for(const f of struck(k,h)){const p=a/620,cut=sm(a/110);
+      k.ctx.save();k.ctx.translate(f.x,f.y-f.h*.5);k.ctx.rotate(ang);k.ctx.beginPath();k.ctx.rect(-f.h*1.3,-f.h,f.h*2.6*cut,f.h*2);k.ctx.clip();
+      cell(k,'slash',hi%2,-f.h*1.3,-f.h*.35,f.h*2.6,f.h*.8,lv*(1-sm((a-180)/440)),'lighter');k.ctx.restore();
+      for(let s=0;s<6;s++){const R=n=>rand(hi*23+s+f.x,n),q=a/620,an=ang+(R(1)-.5)*1.2+(s%2?Math.PI:0),d=q*(60+R(2)*110);
+       k.ctx.save();k.ctx.translate(f.x+Math.cos(an)*d,f.y-f.h*.5+Math.sin(an)*d+q*q*80);k.ctx.rotate(q*6+s);cell(k,'petal',s%4,-8,-8,16,16,lv*(1-q),'source-over');k.ctx.restore();}}});
+   }},
+  'hong-thuong':{ // a crimson dusk battlefield; a golden war formation glows; each thrust rains crimson lances on all
+   under(k){const {t,age,lv}=k;const wave=Math.floor(k.hits.length/3);
+    grade(k,[.56,.36,.32],lv*.6);
+    const pulse=k.hits.reduce((s,h)=>s+(since(k,h)>=0?Math.exp(-since(k,h)/240):0),0);
+    floorSigil(k,'form',k.fx,k.fy+30,(640+wave*60)*sm(age/700),t*.00025,lv*(.35+.12*wave+.3*Math.min(1,pulse)));
+    light(k,lv*.85);
+    smoke(k,.9,.55,.8);
+    for(let i=0;i<30;i++){const R=n=>rand(i+131,n),life=4200+R(1)*2600,p=((age+R(2)*life)%life)/life,x=R(3)*1700-50+Math.sin(t*.0015+i)*60,y=-60+p*960;
+     k.ctx.save();k.ctx.translate(x,y);k.ctx.rotate(Math.sin(t*.002+i)*.9);cell(k,'feather',i%2,-10,-26,20,52,lv*sm(age/600)*Math.min(1,p*8)*Math.min(1,(1-p)*6)*.85,'source-over');k.ctx.restore();}
+   },
+   over(k){const {t,age,lv}=k;const me=unitById(k.actorId),sx=me?me.x:k.ax,sy=(me?me.y:k.ay)-140;
+    k.hits.forEach((h,hi)=>{const a=since(k,h);if(a<-140||a>520)return;
+     for(const f of struck(k,h)){const R=n=>rand(hi*29+f.x,n),ex=f.x+(R(1)-.5)*30,ey=f.y-f.h*.45,ox=sx+(R(2)-.5)*120,oy=sy-80-R(3)*120;
+      const p=sm((a+140)/140),x=ox+(ex-ox)*p,y=oy+(ey-oy)*p,ang=Math.atan2(ey-oy,ex-ox)-Math.PI/2,L=Math.min(320,Math.hypot(ex-ox,ey-oy)*.6);
+      const fade=a<0?1:1-sm(a/300);sprite(k,'lance',0,x-Math.cos(ang+Math.PI/2)*L/2,y-Math.sin(ang+Math.PI/2)*L/2,62,L,ang,lv*fade,'lighter');
+      if(a>=0){sprite(k,'glow',hi%2,ex,ey,f.h*.9,f.h*.9,0,lv*Math.exp(-a/160)*.8,'lighter');
+       for(let s=0;s<5;s++){const Q=n=>rand(hi*37+s+f.x,n),q=a/520,an=-Math.PI*(.1+Q(1)*.8),d=q*(50+Q(2)*90);sprite(k,'glow',1,ex+Math.cos(an)*d,ey+Math.sin(an)*d+q*q*90,12,12,0,lv*(1-q),'lighter');}}}});
+    const n=k.hits.length;if(n>=9){const a=since(k,k.hits[n-1]);if(a>=0&&a<1400)for(let s=0;s<40;s++){const R=q=>rand(s+151,q),p=(a-R(1)*200)/1200;if(p<0||p>1)continue;
+     const x=k.fx+(R(2)-.5)*700,y=k.fy-p*(260+R(3)*260)+Math.sin(p*6+s)*10;sprite(k,'glow',s%3===0?0:1,x,y,10+R(4)*10,10+R(4)*10,0,lv*(1-p)*Math.min(1,p*6),'lighter');}}
+   }},
+  'bach-dien':{ // a void of masks; a giant mask rises behind the target, shadow hands climb, the hit cracks and shatters it
+   under(k){const {t,age,lv}=k;const f=k.foes[0];if(!f)return;const hit=k.hits[0],a=hit?since(k,hit):-1;
+    grade(k,[.24,.24,.38],lv*.95);
+    light(k,lv*(.85+.1*Math.sin(t*.003)));
+    smoke(k,.97,.62,.6);
+    for(let i=0;i<9;i++){const R=n=>rand(i+171,n),side=i%3,x=side===0?70+R(1)*240:side===1?1300+R(1)*240:260+R(1)*1080,y=side===2?60+R(2)*140:150+R(2)*420;
+     const o=sm((age-150-i*90)/500),s=70+R(3)*50;sprite(k,'mask',0,x+Math.sin(t*.001+i)*8,y+Math.sin(t*.0017+i)*10,s*.86*(R(4)>.5?1:-1),s,Math.sin(t*.001+i)*.12,lv*o*.55,'source-over');
+     sprite(k,'glow',0,x-s*.15,y-s*.04,s*.4,s*.4,0,lv*o*.35*(.6+.4*Math.sin(t*.006+i)),'lighter');}
+    // the giant mask rises behind the target; on the hit it cracks, then shatters
+    const rise=sm((age-100)/700),H2=f.h*2.7,W2=H2*.86,my=f.y-f.h*.8-f.h*.45*rise,shake=hit&&a>=0&&a<260?(rand(a|0,1)-.5)*10:0;
+    const gone=hit?sm((a-260)/140):0,stare=(.55+.35*Math.sin(t*.008))*(hit&&a>=0?1.5:1);
+    if(gone<1){sprite(k,'mask',hit&&a>=0?1:0,f.x+shake,my,W2,H2,0,lv*rise*.6*(1-gone),'source-over');
+     for(const sx of [-1,1])sprite(k,'glow',0,f.x+shake+sx*W2*.155,my-H2*.05,W2*.32,W2*.2,0,lv*rise*stare*(1-gone),'lighter');}
+    // shadow hands climb the target's legs, snap away on the hit
+    for(let i=0;i<4;i++){const R=n=>rand(i+191,n),g=sm((age-300-i*80)/600)*(hit&&a>=0?1-sm(a/200):1);if(g<=0)continue;
+     const x=f.x+(i-1.5)*f.h*.22,hh=f.h*(.7+R(1)*.4)*g;sprite(k,'hand',i%2,x,f.y+10-hh/2,f.h*.32*(i%2?1:-1),hh,(i-1.5)*.15,lv*.9,'source-over');}
+   },
+   over(k){const {t,age,lv}=k;const f=k.foes[0],hit=k.hits[0];if(!f||!hit)return;const a=since(k,hit);if(a<0)return;
+    const H2=f.h*2.3,my=f.y-f.h*.9;
+    if(a<500)sprite(k,'glow',0,f.x,f.y-f.h*.5,f.h*1.6,f.h*1.6,0,lv*Math.exp(-a/200)*.7,'lighter');
+    if(a>=200&&a<1300)for(let s=0;s<22;s++){const R=n=>rand(s+211,n),p=(a-200)/1100,ang=R(1)*6.28,v=180+R(2)*320,x=f.x+(R(3)-.5)*H2*.6+Math.cos(ang)*v*p,y=my+(R(4)-.5)*H2*.6+Math.sin(ang)*v*p*.8+p*p*300;
+     const sz=24+R(5)*36;sprite(k,'shard',s%4,x,y,sz,sz,p*10*(R(6)-.5),lv*(1-p),'source-over');}
+    if(a<900)zoomTo(k,f.x,f.y-f.h*.6,.06*(1-a/900));
+   }},
+  'luc-anh':{ // a sumi-e painting: ink mountains, ink rain on the foes, two brush strokes, an ensō; the camera stays still
+   under(k){const {t,age,lv}=k;const hit=k.hits[0],a=hit?since(k,hit):-1;
+    grade(k,[.82,.78,.7],lv);
+    cell(k,'mountains',0,-40,-30+30*(1-sm(age/900)),k.W+80,560,lv*sm(age/900)*.9,'source-over');
+    light(k,lv*.8);
+    smoke(k,.88,.55,.5);
+    // ink drops fall on the foes before the hit and stay on the floor as splats
+    for(let i=0;i<14;i++){const R=n=>rand(i+231,n),f=k.foes[i%Math.max(1,k.foes.length)];if(!f)break;const T=300+i*110,p=(age-T)/260;if(p<0)continue;
+     const x=f.x+(R(1)-.5)*110,gy=f.y+18+(R(2)-.5)*26;if(p<1){continue;}
+     const s=60+R(3)*50,st=sm((p-1)*3);sprite(k,'drop',1+(i%2),x,gy,s*st,s*.42*st,R(4)*3,lv*.85*(k.end==null?1:1-sm((age-k.end-200)/600)),'source-over');}
+    // the ensō closes round the formation on the hit
+    if(hit&&a>=0){const p=sm(a/480),D=Math.max(620,Math.min(980,k.spread*1.5+380));const ctx=k.ctx;ctx.save();ctx.translate(k.fx,k.fy-10);ctx.scale(1,.5);ctx.beginPath();ctx.moveTo(0,0);
+     ctx.arc(0,0,D,-Math.PI*1.25,-Math.PI*1.25+p*Math.PI*2.05);ctx.closePath();ctx.clip();cell(k,'enso',0,-D/2,-D/2,D,D,lv*.92,'source-over');ctx.restore();}
+   },
+   over(k){const {t,age,lv}=k;const hit=k.hits[0],a=hit?since(k,hit):-1;
+    for(let i=0;i<14;i++){const R=n=>rand(i+231,n),f=k.foes[i%Math.max(1,k.foes.length)];if(!f)break;const T=300+i*110,p=(age-T)/260;if(p<0||p>=1)continue;
+     const x=f.x+(R(1)-.5)*110,gy=f.y+18+(R(2)-.5)*26,y=-80+(gy+80)*p*p;sprite(k,'drop',0,x,y,26,40,0,lv,'source-over');}
+    if(!hit||a<0)return;
+    const stroke=(i,T,ang,mir)=>{const p=(a-T)/170;if(p<=0)return;const out=1-sm((a-900)/700);if(out<=0)return;const len=Math.max(900,k.spread*1.6+500),th=190,ctx=k.ctx;
+     ctx.save();ctx.translate(k.fx,k.fy-90);ctx.rotate(ang);if(mir)ctx.scale(-1,1);ctx.beginPath();ctx.rect(-len/2,-th,len*Math.min(1,p),th*2);ctx.clip();
+     cell(k,'stroke',i,-len/2,-th/2,len,th,lv*out*.95,'source-over');ctx.restore();};
+    stroke(0,0,.42*k.dir,false);stroke(1,130,-.42*k.dir,true);
+    for(let s=0;s<26;s++){const R=n=>rand(s+251,n),p=(a-R(1)*400)/1600;if(p<0||p>1)continue;
+     sprite(k,'glow',s%2,k.fx+(R(2)-.5)*620+Math.sin(p*5+s)*20,k.fy-20-p*(240+R(3)*200),8+R(4)*12,8+R(4)*12,0,lv*Math.sin(p*Math.PI)*.9,'lighter');}
+   }},
+  'ong-pho':{ // a night kitchen's steam; a pool of broth spreads, then a giant wave of broth rolls over the foes
+   under(k){const {t,age,lv}=k;const hit=k.hits[0],a=hit?since(k,hit):-1,grow=sm((age-200)/900);
+    grade(k,[.6,.46,.34],lv*.85);
+    floorCell(k,'broth',lv*.92,'source-over',60+grow*560+(a>=0?sm(a/400)*120:0));
+    light(k,lv*(.85+.1*Math.sin(t*.003)));
+    smoke(k,.85,.5,.7);
+    for(let i=0;i<20;i++){const R=n=>rand(i+271,n),life=1600+R(1)*1400,boost=a>=0?1+2*Math.exp(-a/900):1,p=((age*boost+R(2)*life)%life)/life;
+     const x=k.fx+(R(3)-.5)*640*grow,y=k.fy+20-p*(260+R(4)*200),s=(70+R(5)*90)*(.5+p);
+     sprite(k,'puff',i%2,x+Math.sin(t*.001+i)*20,y,s,s,R(6)*3,lv*grow*Math.sin(p*Math.PI)*.55,'source-over');}
+   },
+   over(k){const {t,age,lv}=k;const hit=k.hits[0],a=hit?since(k,hit):-1;if(!hit||a<0)return;
+    if(a<1000){const p=sm(a/620),fade=1-sm((a-650)/350),w=Math.max(1100,k.spread*1.6+600),h=w*.42;
+     const x=k.fx-k.dir*(560-p*700),y=k.fy-h*.28;sprite(k,'wave',0,x,y,w*k.dir,h*(.8+.25*Math.sin(p*Math.PI)),0,lv*fade,'source-over');
+     zoomTo(k,k.fx,k.fy-100,.05*fade);}
+    for(let s=0;s<26;s++){const R=n=>rand(s+291,n),f=k.foes[s%Math.max(1,k.foes.length)];if(!f)break;const p=(a-60-R(1)*150)/1000;if(p<0||p>1)continue;
+     const ang=-Math.PI*(.2+R(2)*.6),v=220+R(3)*260,x=f.x+Math.cos(ang)*v*p*k.dir,y=f.y-f.h*.4+Math.sin(ang)*v*p+p*p*520;
+     if(s%4===3)sprite(k,'noodle',0,x,y,90,24,p*6*(R(4)-.5)+ang,lv*(1-p),'source-over');
+     else sprite(k,'bits',s%2,x,y,22+R(5)*10,22+R(5)*10,p*12*(R(6)-.5),lv*(1-p),'source-over');}
+   }},
+  'thay-mo':{ // incense smoke and a red ritual circle; talismans circle the foes and slap on; all ignite at once
+   under(k){const {t,age,lv}=k;const hit=k.hits[0],a=hit?since(k,hit):-1,open=sm((age-100)/700);
+    grade(k,[.5,.32,.28],lv*.9);
+    floorSigil(k,'circle',k.fx,k.fy+30,Math.max(640,k.spread*1.4+360)*open*(a>=0?1+.12*Math.exp(-a/300):1),t*.0004*(a>=0?3:1),lv*open*(.55+(a>=0?.45*Math.exp(-a/600):.15*Math.sin(t*.008))));
+    light(k,lv*(.8+(a>=0?.3*Math.exp(-a/500):0)));
+    if(a>=0)for(const f of k.foes){const fade=1-sm((a-700)/600);if(fade<=0)continue;const fr=Math.floor(t/80+f.x)%3,hh=f.h*2.1*sm(a/160)*(1+.08*Math.sin(t*.03+f.x));
+     sprite(k,'flame',fr,f.x,f.y-hh/2+14,f.h*.85,hh,0,lv*fade*.9,'lighter');}
+    smoke(k,.92,.58,.8);
+   },
+   over(k){const {t,age,lv}=k;const hit=k.hits[0],a=hit?since(k,hit):-1;
+    const n=k.foes.length,R0=Math.max(300,k.spread*.7+200);
+    k.foes.forEach((f,i)=>{const R=q=>rand(i+311,q),fly=sm((age-200-i*60)/500),ang=t*.0024+i/Math.max(1,n)*Math.PI*2,stick=sm((age-1100-i*70)/260);
+     if(a>=0&&a>350)return;
+     const ox=k.fx+Math.cos(ang)*R0,oy=k.fy-120+Math.sin(ang)*R0*.35,sx=k.ax+(ox-k.ax)*fly,sy=k.ay-80+(oy-(k.ay-80))*fly-Math.sin(fly*Math.PI)*120;
+     const tx=f.x+(R(1)-.5)*16,ty=f.y-f.h*.55,x=sx+(tx-sx)*stick,y=sy+(ty-sy)*stick;
+     const burn=a>=0?1-sm(a/350):1;sprite(k,'talisman',i%2,x,y,26,60,stick<1?Math.sin(t*.01+i)*.5:Math.sin(t*.02+i)*.06,lv*fly*burn,'source-over');
+     if(stick>=1&&a<0)sprite(k,'glow',0,x,y,40,40,0,lv*(.25+.2*Math.sin(t*.012+i)),'lighter');});
+    if(a>=0){for(const f of k.foes)sprite(k,'glow',1,f.x,f.y-f.h*.5,f.h*1.2,f.h*1.2,0,lv*Math.exp(-a/220)*.7,'lighter');
+     for(let s=0;s<40;s++){const R=q=>rand(s+331,q),f=k.foes[s%Math.max(1,n)];if(!f)break;const p=(a-R(1)*300)/1300;if(p<0||p>1)continue;
+      sprite(k,'glow',s%2,f.x+(R(2)-.5)*80+Math.sin(p*6+s)*16,f.y-f.h*.3-p*(200+R(3)*220),8+R(4)*8,8+R(4)*8,0,lv*(1-p),'lighter');}
+     if(a<900)zoomTo(k,k.fx,k.fy-100,.05*(1-a/900));}
+    for(let s=0;s<18;s++){const R=q=>rand(s+351,q),life=2600+R(1)*1800,p=((age+R(2)*life)%life)/life;
+     sprite(k,'ash',s%2,R(3)*1600+Math.sin(t*.002+s)*40,-20+p*900,10+R(4)*8,10+R(4)*8,t*.003+s,lv*sm(age/600)*.7,'source-over');}
+   }}
+ };
+ const LINGER=900;
+ function context(S,ctx,time){
+  const now=time,age=now-S.t0,end=S.endAt==null?null:S.endAt;
+  let lv=sm(age/420);if(end!=null)lv*=1-sm((age-end-LINGER)/700);
+  const foes=S.foes.map(f=>{const u=unitById(f.id);return u?{id:f.id,x:u.x,y:u.y,h:f.h}:f;});
+  const byId=new Map(foes.map(f=>[f.id,f]));
+  const fx=foes.length?foes.reduce((s,f)=>s+f.x,0)/foes.length:S.ax+300,fy=foes.length?foes.reduce((s,f)=>s+f.y,0)/foes.length:S.ay;
+  const spread=foes.length?Math.max(...foes.map(f=>f.x))-Math.min(...foes.map(f=>f.x)):300;
+  return {ctx,W:WORLD.width,H:WORLD.height,t:reduced()?0:age,age:reduced()?Math.max(age,S.hits.length?S.hits[S.hits.length-1].at+600:age):age,lv,end,slug:S.slug,
+   foes,byId,fx,fy,spread,ax:S.ax,ay:S.ay,dir:fx>=S.ax?1:-1,hits:S.hits,n:S.n,actorId:S.actorId};
+ }
+ function live(S,time){return S.battleId===state.battleId&&(S.endAt==null||time-S.t0<S.endAt+LINGER+700);}
+ function draw(ctx,time,pass){
+  if(skipping())return;
+  for(let i=fading.length-1;i>=0;i--)if(!live(fading[i],time))fading.splice(i,1);
+  const list=cur?[...fading,cur]:fading;
+  for(const S of list){const scene=SCENES[S.slug];if(!scene||!scene[pass])continue;if(S.endAt==null&&time-S.t0>12000){end(null,S);continue;}
+   const k=context(S,ctx,time);if(!(k.lv>0))continue;ctx.save();try{scene[pass](k);}catch(err){lastError=err;}finally{ctx.restore();}}
+ }
+ function start(slug,actor,foes){
+  if(!actor||!SCENES[slug])return;warm(slug);if(cur)end(null,cur);
+  const now=performance.now(),list=(foes||[]).filter(Boolean);
+  cur={slug,actorId:actor.id,battleId:state.battleId,t0:now,endAt:null,ax:actor.x,ay:actor.y,hits:[],n:0,
+   foes:list.map(u=>({id:u.id,x:u.x,y:u.y,h:bodyH(u)}))};
+ }
+ function hit(actor,info={}){
+  const S=cur;if(!S||!actor||S.actorId!==actor.id||S.battleId!==state.battleId)return;
+  S.hits.push({at:performance.now()-S.t0,targets:Array.isArray(info.targets)?info.targets.map(u=>u&&u.id!=null?u.id:u).filter(v=>v!=null):null,
+   wave:info.wave|0,k:info.k!=null?info.k:S.hits.length,kind:info.kind||'hit'});
+  if(info.n)S.n=info.n;
+ }
+ function end(actor,S=cur){
+  if(!S||(actor&&S.actorId!==actor.id))return;if(S.endAt==null)S.endAt=performance.now()-S.t0;
+  if(S===cur){cur=null;fading.push(S);}
+ }
+ function reset(){cur=null;fading.length=0;}
+ // warm every scene of the roster at battle start so the first cast is not waiting on the network
+ function warmRoster(list){for(const u of list||[]){const s=sceneFor(u);if(s)warm(s);}}
+ function sceneFor(u){const id=String(u&&(u.sourceId||u.sourceHeroId||u.id)||'').replace(/^hero_splus_/,'').replace(/_/g,'-');
+  return id==='ong-hang-pho'?'ong-pho':SCENES[id]?id:null;}
+ // Lục Anh's own authored ink cloud, re-baked so it no longer stops at the four sides of its painted rectangle: the
+ // cells are larger (416x300 at 3/4 scale) and the ink runs on past the old cut and dissolves. Drawn centred on the
+ // same anchor at the same 3x scale as the authored 320x220 cell; false until the cells are loaded (callers fall back).
+ function lucAnhInk(ctx,frame,x,y,flip){const c=LEGACY_ULT_SCENE_ART['luc-anh']&&LEGACY_ULT_SCENE_ART['luc-anh'].inkfall;const im=c&&image('luc-anh','inkfall');if(!im)return false;
+  const i=Math.max(0,Math.min(c.cols*c.rows-1,Math.floor(Number(frame)||0))),w=1248,h=900;ctx.save();ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(im,(i%c.cols)*c.cellW,Math.floor(i/c.cols)*c.cellH,c.cellW,c.cellH,-w/2,-h/2,w,h);ctx.restore();return true;}
+ return {start,hit,end,reset,warmRoster,sceneFor,lucAnhInk,under:(ctx,time)=>draw(ctx,time,'under'),over:(ctx,time)=>draw(ctx,time,'over'),get active(){return cur;},get lastError(){return lastError;},scenes:Object.keys(SCENES)};
+})();
+let legacyUltSceneWarmed=null;
+function drawLegacyUltSceneUnder(ctx,time){
+ if(legacyUltSceneWarmed!==state.battleId){legacyUltSceneWarmed=state.battleId;try{legacyUltScene.warmRoster(units);}catch(_){}}
+ legacyUltScene.under(ctx,time);
+}
+function drawLegacyUltSceneOver(ctx,time){legacyUltScene.over(ctx,time);}
 /* BE_AN_RUNTIME_V1 */
 const BE_AN_META={"schema":"be-an-assets/v1","assetRevision":"source24-20261018-hires3x","clips":{"idle":{"file":"idle-0-35de8825.webp","frames":30,"cols":6,"cellW":264,"cellH":168,"durationMs":2833.333,"pageFrames":30,"pages":[{"file":"idle-0-35de8825.webp","frames":30,"cols":6,"cellW":264,"cellH":168,"durationMs":2833.333,"atlasWidth":1584,"atlasHeight":840}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":0.917782,"loop":{"startSourceFrame":12,"endSourceFrameInclusive":79,"startPtsSeconds":0.458333,"durationSeconds":2.833334,"alphaSilhouetteIoUStartEnd":0.9774},"budgetScale":0.25,"footOffsets":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"idleWindow":{"start":0,"count":30}},"run":{"file":"run-0-fb3123ce.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"run-0-fb3123ce.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"run-1-a5c09fc0.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"run-2-dee26eac.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"run-3-6a0f65f8.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":0.9937888198757764,"budgetScale":0.25},"basic":{"file":"basic-0-e1cea864.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"basic-0-e1cea864.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"basic-1-02cffbd6.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"basic-2-4270dada.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"basic-3-5c8af256.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":0.9937888198757764,"budgetScale":0.25},"ultimate":{"file":"ultimate-0-1c9cdd76.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"ultimate-0-1c9cdd76.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"ultimate-1-792c1dac.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"ultimate-2-cc59b0e4.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"ultimate-3-c60532bb.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":1.0666666666666667,"budgetScale":0.25},"hit":{"file":"hit-0-acc95b27.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"hit-0-acc95b27.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"hit-1-150e7c5b.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"hit-2-437073d2.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"hit-3-2b7bd5d7.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":0.935672514619883,"budgetScale":0.25},"fall-die":{"file":"fall-die-0-f7e83044.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"fall-die-0-f7e83044.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"fall-die-1-9f7564f7.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"fall-die-2-2d9bf514.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"fall-die-3-d79acd75.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":1.0126582278481013,"budgetScale":0.25},"special":{"file":"special-0-9d2773a1.webp","frames":96,"cols":6,"cellW":264,"cellH":168,"durationMs":4000,"pageFrames":24,"pages":[{"file":"special-0-9d2773a1.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"special-1-f004873d.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"special-2-29f2ed16.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672},{"file":"special-3-4ee0deb7.webp","frames":24,"cols":6,"cellW":264,"cellH":168,"durationMs":1000,"atlasWidth":1584,"atlasHeight":672}],"pivot":132,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":1.1428571428571428,"budgetScale":0.25},"vfx-basic":{"file":"vfx-basic-0-9aa75e26.webp","frames":144,"cols":6,"cellW":288,"cellH":168,"durationMs":6000,"pageFrames":24,"pages":[{"file":"vfx-basic-0-9aa75e26.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-basic-1-65b1d6a0.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-basic-2-61eb0ca4.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-basic-3-7da28130.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-basic-4-4651e0a1.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-basic-5-33db307e.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672}],"pivot":144,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":1,"budgetScale":0.25},"vfx-ultimate":{"file":"vfx-ultimate-0-f4048242.webp","frames":144,"cols":6,"cellW":288,"cellH":168,"durationMs":6000,"pageFrames":24,"pages":[{"file":"vfx-ultimate-0-f4048242.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-ultimate-1-dc9dba8e.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-ultimate-2-8a48d68a.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-ultimate-3-97c80d67.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-ultimate-4-404a5dc5.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672},{"file":"vfx-ultimate-5-9e237fb7.webp","frames":24,"cols":6,"cellW":288,"cellH":168,"durationMs":1000,"atlasWidth":1728,"atlasHeight":672}],"pivot":144,"foot":151.5,"body":120,"sourceFacing":1,"registrationScale":1,"budgetScale":0.25},"shield":{"frames":25,"pageFrames":25,"cols":5,"cellW":224,"cellH":224,"pivot":112,"foot":202,"durationMs":1500,"blend":"screen","pages":[{"file":"shield-afd97a5a.webp","frames":25,"cols":5}],"source":"KIEMTHE-VFX-SFX-FULL-20261017.zip:cy_50_bhcs_a","sourceSha256":"c91480b159063263881859823c7eacbff0047daad651764663c7aa537e458586","sourceInfo":{"ma":"cy_50_bhcs_a","phai":"cuiyan","phai_ten":"Thúy Yên","hanh":"Thủy","frames_n":25,"interval_ms":60,"dirs":null,"nguon":"pak\\image_4.pak #430","dung_boi":[],"sfx":["sfx/tangmen/tm_csc_h.wav"]}},"ice":{"frames":17,"pageFrames":17,"cols":5,"cellW":224,"cellH":224,"pivot":112,"foot":202,"durationMs":1020,"blend":"screen","pages":[{"file":"ice-3ca75810.webp","frames":17,"cols":5}],"source":"derived:shield frames 0-16, ice ramp (scripts/hero/build-be-an-ice.py)"},"bd-cloud":{"frames":2,"pageFrames":2,"cols":1,"cellW":800,"cellH":435,"pivot":400,"foot":217,"durationMs":1000,"blend":"source-over","pages":[{"file":"bd-cloud-f1ddbbad.webp","frames":2,"cols":1}],"source":"derived:own renderer, numpy + PIL, fixed seeds (scripts/hero/build-be-an-winter.py)"},"bd-light":{"frames":1,"pageFrames":1,"cols":1,"cellW":800,"cellH":435,"pivot":400,"foot":217,"durationMs":1000,"blend":"lighter","pages":[{"file":"bd-light-9138b7e3.webp","frames":1,"cols":1}],"source":"derived:own renderer, numpy + PIL, fixed seeds (scripts/hero/build-be-an-winter.py)"},"bd-ground":{"frames":2,"pageFrames":2,"cols":1,"cellW":1024,"cellH":557,"pivot":512,"foot":278,"durationMs":1000,"blend":"source-over","pages":[{"file":"bd-ground-44b1e1b7.webp","frames":2,"cols":1}],"source":"derived:own renderer, numpy + PIL, fixed seeds (scripts/hero/build-be-an-winter.py)"},"bd-sprites":{"frames":6,"pageFrames":6,"cols":6,"cellW":64,"cellH":64,"pivot":32,"foot":32,"durationMs":1000,"blend":"source-over","pages":[{"file":"bd-sprites-4c4ae5c9.webp","frames":6,"cols":6}],"source":"derived:own renderer, numpy + PIL, fixed seeds (scripts/hero/build-be-an-winter.py)"},"bd-frost":{"frames":4,"pageFrames":4,"cols":1,"cellW":640,"cellH":348,"pivot":320,"foot":174,"durationMs":1000,"blend":"source-over","pages":[{"file":"bd-frost-85924adb.webp","frames":4,"cols":1}],"source":"derived:own renderer, numpy + PIL, fixed seeds (scripts/hero/build-be-an-winter.py)"}},"sources":{"idle":{"file":"Character_standing_idle_green_sc…_20261018164037.mp4","sha256":"dd96a33d48301873a47557e0d51f5ecd2a41b7bfcba9cda8b80a571e0ce9a05b","frames":96,"fps":24},"run":{"file":"Tạo_video_nhân_vật_chạy_20261018164245.mp4","sha256":"718f6e9ce2d38f17e9b6a2535fccd06fbacf2dbd1ee9bb2ab0555b3ef3ba8fee","frames":96,"fps":24},"basic":{"file":"Character_throwing_seal_animation_1080p_20261018164450.mp4","sha256":"15ee2f7754c0f55cdeb9833780fb90fa3db341238e1228061a2c7631f6e40eb7","frames":96,"fps":24},"ultimate":{"file":"Animated_character_adjusts_glasses_1080p_20261018164904.mp4","sha256":"c7c45edb64d5c75b3473afc4fe3e4ef54954734e3dad23ba011f34f1dd7f0281","frames":96,"fps":24},"hit":{"file":"Character_hit_reaction_animation…_1080p_20261018164342.mp4","sha256":"497344ceaafde990b04655d3a2965f9cd943837175f7d791422402d2e43674dd","frames":96,"fps":24},"fall-die":{"file":"Character_falling_backwards_gree…_1080p_20261018164143.mp4","sha256":"01afd583e0fd099454f2427f3c0f2fc0f867ac28a5bafeca2fc878169df88fcf","frames":96,"fps":24},"special":{"file":"vfx_special_An---6088ee32-1705-4d1f-a0a9-4f66928692f9.mp4","sha256":"ec061c340f7ede4e4f961b31ec6f460368bb063d0e0382163dd7a7b681b4e84a","frames":96,"fps":24},"vfx-basic":{"file":"vfx_sfx_atk---a7c94b12-c7b2-4908-9e69-01abe6ba8228.mp4","sha256":"510c337e896e7ef07720ca83bcb3809ed19b4ecd6fde2d1a951c6d6e1b20484b","frames":144,"fps":24},"vfx-ultimate":{"file":"vfx_sfx_ulti---3f176666-a49c-4211-a6b7-900d059419b4.mp4","sha256":"63ddbcb577792d7f6504faf888c987b35e72dbe6aebe2890f0475255f5625da9","frames":144,"fps":24}},"timeline":{"basic":{"release":1791.6666666666667,"hits":[2104.166666666667,2947.916666666667],"vfxEnd":3291.666666666667,"recovery":4000},"ultimate":{"release":3166.6666666666665,"hits":[3802.3809523809523,4412.820512820513,5212.820512820512],"vfxEnd":9740,"recovery":9990,"sourcePhases":[[0,112],[60,112],[60,112]]}},"budget":{"reason":"iOS battle working set: idle page <= 8 MiB, any page <= 12 MiB (hero:doctor)","date":"2026-10-19"},"detail":{"file":"detail-8bded80b.webp","frames":30,"cols":6,"cellW":528,"cellH":336,"durationMs":2833.333,"atlasWidth":3168,"atlasHeight":1680,"note":"hero-detail screen only (full resolution); battle uses clips.idle","footOffsets":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"idleWindow":{"start":0,"count":30}},"alphaScale":{"idle":0.9768421052631577,"run":0.9690893901420217,"basic":0.9768421052631577,"ultimate":0.9690893901420217,"hit":0.9847198641765703,"fall-die":1.110047846889952,"special":0.8978328173374611}};
 // Injected in the existing battle closure. Domain alone owns damage and statuses.
@@ -11265,13 +11706,17 @@ async function performSplusAction(actor, action, target) {
   }else if(kyAction){
     if(!await waitKyVanMarker(kyAction,'release',battleId))return;
     presentationTrace?.marker('release',{actionId:presentationId});
-    if(!await waitKyVanMarker(kyAction,'impact',battleId))return;
+    // the ultimate resolves strike by strike in resolveKyVanCast
+    if(kyAction.action!=='ultimate'&&!await waitKyVanMarker(kyAction,'impact',battleId))return;
   } else if(linhAction){
     if(!await waitLinhDongMarker(linhAction,'release',battleId))return;
     emitLinhDongRelease(linhAction);
     presentationTrace?.marker('release',{actionId:presentationId});
-    if(!await waitLinhDongMarker(linhAction,'impact',battleId))return;
+    // the ultimate resolves sweep by sweep in resolveLinhDongCast
+    if(linhAction.action!=='ultimate'&&!await waitLinhDongMarker(linhAction,'impact',battleId))return;
   } else if(bachAction){
+    // Owner 19/12/2026 ("hãy sáng tạo đi"): the void of masks opens from the start of the cast, before the release
+    if(bachAction.action==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,[target],{dim:false,scene:'bach-dien'});
     if(!await waitBachDienMarker(bachAction,'release',battleId))return;
     emitBachDienRelease(bachAction);
     presentationTrace?.marker('release',{actionId:presentationId});
@@ -11305,9 +11750,10 @@ async function performSplusAction(actor, action, target) {
   }
   const totals=new Map();let result;splusPresentation=totals;
   presentationTrace?.marker('impact',{actionId:presentationId,targetId:target?.id||null});
-  try{result=spearAction?await resolveHongThuongCast(e,spearAction,actor,action,target,battleId):shadowAction?await resolveTichDaoCast(e,shadowAction,actor,action,target,battleId):fanAction?await resolveTieuPhongCast(e,fanAction,actor,action,target,battleId):e.act(actor.id,action,target?.id);}finally{flushSplusPresentation();splusPresentation=null;}
+  try{result=spearAction?await resolveHongThuongCast(e,spearAction,actor,action,target,battleId):shadowAction?await resolveTichDaoCast(e,shadowAction,actor,action,target,battleId):fanAction?await resolveTieuPhongCast(e,fanAction,actor,action,target,battleId):kyAction&&kyAction.action==='ultimate'?await resolveKyVanCast(e,kyAction,actor,battleId):linhAction&&linhAction.action==='ultimate'?await resolveLinhDongCast(e,linhAction,actor,battleId):e.act(actor.id,action,target?.id);}finally{flushSplusPresentation();splusPresentation=null;}
   if(linhAction)linhAction.impactResolved=true;
   if(bachAction)bachAction.impactResolved=true;
+  if(bachAction&&bachAction.action==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,10,130,{targets:[target?.id]});
   if(!spearAction&&!shadowAction&&!fanAction&&!kyAction&&!linhAction&&!bachAction)triggerImpactPresentation(actor,target,action);
   if(result.ok){state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);}
   updateTeamCounters();splusStateView();updateActorHud(actor);
@@ -11328,6 +11774,7 @@ async function performSplusAction(actor, action, target) {
     if(typeof finishLinhDongAction==='function')finishLinhDongAction(linhAction);
   } else if(bachAction){
     if(!await waitBachDienMarker(bachAction,'recovery:end',battleId))return;
+    if(bachAction.action==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
     if(typeof finishBachDienAction==='function')finishBachDienAction(bachAction);
   } else {
     if(actor._commonVfxPhase&&!await sleepVisualMilliseconds(actor._commonVfxPhase.hitStop+actor._commonVfxPhase.impactHold,battleId))return;
@@ -11638,6 +12085,7 @@ function drawSplusToken(context, unit, time) {
     for(const finish of [...__hvSkipWaiters])finish();
     state.mode = mode;
     state.ultimateFocus = null;
+    (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end();(typeof legacyUltScene!=='undefined')&&legacyUltScene.reset();
     resetActionDamageTotal();
     state.round = 0;
     state.queue = [];
@@ -12970,7 +13418,8 @@ function drawBattleFootShadow(context,unit,time){
     cameraFocus = stableLucAnhUltimate ? { x: WORLD.width / 2, y: WORLD.height / 2 } : { x: fx, y: fy - 42 };
     cameraZoom = stableLucAnhUltimate ? 0 : Math.max(cameraZoom, REDUCED_MOTION ? 0 : 0.035 + level * 0.055);
     cameraShake = stableLucAnhUltimate ? 0 : Math.max(cameraShake, REDUCED_MOTION ? 0 : 3 + level * 8);
-    cameraFlash = stableLucAnhUltimate ? 0 : Math.max(cameraFlash, REDUCED_MOTION ? 0 : 0.08 + level * 0.18);
+    // Owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): Ông Phở's ultimate lands without the pale screen flash
+    cameraFlash = stableLucAnhUltimate || (action === "ultimate" && isOngPho(actor)) ? 0 : Math.max(cameraFlash, REDUCED_MOTION ? 0 : 0.08 + level * 0.18);
     cameraFlashColor = action === "ultimate" ? "255,218,126" : actor.team === TEAM_PLAYER ? "255,239,205" : "255,185,168";
     // owner 11/11: boss co clip VFX -> chi rung, khong chop, khong vong tron ve bang code.
     if (typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor)) { cameraFlash = 0; return; }
@@ -14493,7 +14942,7 @@ function beginLinhDongAction(actor,action,target,battleId,actionId=null){
 async function waitLinhDongMarker(info,markerType,battleId){
   if(!info)return false;
   const timeline=LINH_DONG_TIMELINE[info.action];
-  const targetMs=markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
+  const targetMs=typeof markerType==='number'?markerType:markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
   while(state.battleId===battleId){
     if(__hvIsSkipping()){info.clock.advance(targetMs);return true;}
     const wall=Math.max(0,performance.now()-info.startedAt);
@@ -14503,6 +14952,24 @@ async function waitLinhDongMarker(info,markerType,battleId){
     if(!await sleepVisualMilliseconds(Math.min(remaining,40),battleId))return false;
   }
   return false;
+}
+// Owner 19/12/2026 ("Làm cả hai đợt"): the ghost swarm sweeps through the enemy team for most of the clip, so the
+// ultimate lands as three sweeps (LINH_DONG_ULT_SWEEPS, the last on the old impact marker) sharing the old total
+// (domain resolveContactImpact, the silence on the last sweep), each sweep shaking the camera and holding the frame.
+const LINH_DONG_ULT_SWEEPS=[900,1250,1600];
+async function resolveLinhDongCast(e,info,actor,battleId){
+  const result=e.act(actor.id,'ultimate',null,{deferContacts:true});if(!result.ok||!result.castId)return result; // confusion can turn it into a basic
+  (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,result.targetIds.map(getUnit),{dim:false,scene:'linh-dong'});
+  try{
+    const n=LINH_DONG_ULT_SWEEPS.length;
+    for(let k=0;k<n;k++){
+      if(!await waitLinhDongMarker(info,LINH_DONG_ULT_SWEEPS[k],battleId))return {ok:false};
+      for(const id of result.targetIds)e.resolveContactImpact(actor.id,result.castId,id,k,n);
+      (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,10][k],[70,90,120][k],{k,n});
+      updateTeamCounters();splusStateView();
+    }
+    e.finishContactCast(actor.id,result.castId);return result;
+  }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);}
 }
 function emitLinhDongRelease(info){
   if(!info||info.releasePlayed)return false;
@@ -15400,6 +15867,10 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     state.ultimateFocus = action === "ultimate"
       ? createCombatUltimateFocus(actor, presentationTargets(actor, target, action))
       : null;
+    // Owner 19/12/2026 ("Làm cả hai đợt"): Ông Phở's and Thầy Mo's ultimates dim the arena and land with a held
+    // frame; Lục Anh keeps the steady camera she was given (no dim, no shake), only the held frame.
+    const legacyUlt=action==="ultimate"&&(usesOngPhoUltimate||usesThayMoAuthored||usesLucAnh);
+    if(legacyUlt)(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,presentationTargets(actor,target,action),{dim:false,shake:!usesLucAnh,scene:usesOngPhoUltimate?'ong-pho':usesThayMoAuthored?'thay-mo':'luc-anh'});
     const dinhLoiCastMoveMs=Math.min(380,TIMING.approach);
     if(usesLucAnh){
       if(!await __hvSkillMovement.approach(actor,action,target,battleId))return;
@@ -15556,6 +16027,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     if(bachImpact){bachImpact.clock.advance(BACH_DIEN_TIMELINE[bachImpact.action].impactMs);bachImpact.impactResolved=true;}
     if(resolveAtImpact){phase1Trace?.marker('impact',{actionId:phase1ActionId,targetId:target?.id||null,position:{x:target?.x??actor.x,y:target?.y??actor.y}});resolveAction(actor, action, target, phase1ActionId);}
     if(!usesThayMoAuthored && !usesLucAnh && !usesLinhDong && !usesBachDien) triggerImpactPresentation(actor, target, action);
+    if(legacyUlt)(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,usesThayMoAuthored?11:0,usesThayMoAuthored?130:110,{});
     if(usesOngPhoGif && action === "basic" && actor._ongPhoBasicSecondHitPlan){
       const plan=actor._ongPhoBasicSecondHitPlan; delete actor._ongPhoBasicSecondHitPlan;
       // v3.17.3 chain semantics: strike #2 is the SAME complete authored basic attack.
@@ -15716,6 +16188,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
 
     state.ultimateFocus = null;
     phase1Trace?.marker('recovery',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
+    if(legacyUlt)(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
     if(actionRec)showActionTotal((Number(actionRec.damage)||0)-actionTotalsBefore.damage,(Number(actionRec.healing)||0)-actionTotalsBefore.healing);
     phase1Trace?.complete({actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
     actor._talentSkillActive=false;
@@ -18361,6 +18834,8 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     if (typeof drawAuthoredCinematic === 'function') drawAuthoredCinematic(ctx, time);
     // Bé An ultimate: arena dim, falling-seal shadows, camera lean-in (under the roster, like the authored cinematic).
     if (typeof drawBeAnUnder === 'function') drawBeAnUnder(ctx, time);
+    // the ten SSR ultimates' own scenes (owner 19/12/2026): grade, floor, light and smoke under the roster
+    if (typeof drawLegacyUltSceneUnder === 'function') drawLegacyUltSceneUnder(ctx, time);
     units.slice().sort((a, b) => {
       const fa = typeof authoredDrawPriority === 'function' ? authoredDrawPriority(a) : 0;
       const fb = typeof authoredDrawPriority === 'function' ? authoredDrawPriority(b) : 0;
@@ -18393,6 +18868,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     drawTichDaoVfx(ctx, time);
     drawHongThuongVfx(ctx, time);
     if(typeof drawHongThuongOnTop==='function') drawHongThuongOnTop(ctx, time);
+    if (typeof drawLegacyUltSceneOver === 'function') drawLegacyUltSceneOver(ctx, time);
     if(__hvFps)__hvFps.lap(3);
     drawVignette(ctx);
     if (cameraFlash > 0.01 && !REDUCED_MOTION) {
