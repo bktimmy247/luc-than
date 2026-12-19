@@ -75,7 +75,7 @@ for(const {hero,actions} of PLAN){
         const ok=await page.evaluate(`__HON_VIET__.qaForceAuthoredAction('qa-actor',${JSON.stringify(a)}).then(()=>true,e=>String(e))`,true).catch(e=>String(e));
         steps.push({action:a,ok});await sleep(a==='ultimate'?1200:900);
       }
-      return {steps,basicFeel:await page.evaluate('typeof AUTHORED_BASIC_FEEL!=="undefined"').catch(()=>null)};
+      return {steps,basicFeel:await page.evaluate('JSON.stringify(window.__HV_BASIC_FEEL_LOG||null)').catch(()=>null)};
     },{maxWidth:960,maxHeight:540});
   }catch(error){report.errors.push(hero+': '+String(error.stack||error));}
   finally{report.clips[clip]??={};report.clips[clip].exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,5);await page.close().catch(()=>{});}

@@ -2741,13 +2741,15 @@ function authoredFeelFlash(ctx,def,kind,frame,x,y,scale,mirror,alpha,color){
 // basic the earlier hits are lighter and only the last one holds. Opt-out per hero: battle.actions.basic.feel:false;
 // an object there overrides any key of AUTHORED_BASIC_FEEL. Damage, timing and hit markers are not touched: the
 // hold freezes only the render clock, the action clock keeps its wall time. No ctx.filter, no shadowBlur, no white.
+// Values after the first real-battle recording (19/12/2026): at the phone scale a body is ~70 px tall, so the first
+// pass (knock .085, hold 62 ms) moved a victim ~6 px and read as nothing; these are roughly doubled.
 var AUTHORED_BASIC_FEEL={
- hold:62,holdRanged:44,holdGap:150,
- knock:.085,knockRanged:.06,lift:.012,knockMs:75,recoverMs:300,
- flash:.55,flashMs:130,tint:.3,
- joltMs:180,
- push:.045,pushMs:70,pushBackMs:240,recoil:.03,recoilMs:55,recoilBackMs:220,
- dust:4,
+ hold:80,holdRanged:58,holdGap:180,
+ knock:.18,knockRanged:.12,lift:.02,knockMs:85,recoverMs:340,
+ flash:.7,flashMs:160,tint:.3,
+ jolt:1.25,joltMs:200,
+ push:.075,pushMs:75,pushBackMs:260,recoil:.05,recoilMs:60,recoilBackMs:240,
+ dust:6,
  early:.55
 };
 var authoredBasicPush=new Map(),authoredBasicHoldAt=-1e9;
@@ -2770,7 +2772,7 @@ function authoredBasicBeat(spec,hit,speed){
   knock:+((melee?C.knock:C.knockRanged)*k).toFixed(4),lift:+(C.lift*k).toFixed(4),knockMs:C.knockMs,recoverMs:C.recoverMs,
   flash:+Math.min(.8,C.flash*(last?1:.7)).toFixed(3),flashMs:C.flashMs,
   // the shake keeps the hero's own px; heroes without one (or with their own quake branch) get none
-  jolt:spec.quake?0:+(shake*(last?1:.6)).toFixed(2),joltMs:C.joltMs,
+  jolt:spec.quake?0:+(shake*C.jolt*(last?1:.6)).toFixed(2),joltMs:C.joltMs,
   push:melee?+(C.push*k).toFixed(4):0,pushMs:C.pushMs,pushBackMs:C.pushBackMs,
   dust:Math.round(C.dust*(last?1:.5))};
 }
@@ -2801,6 +2803,8 @@ function authoredBasicImpact(info,b){
  if(hold){authoredBasicHoldAt=now;if(typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,now+hold);}
  if(!reduced&&b.push>0)authoredBasicPush.set(actor.id,{at:now,delay:hold,dir,amt:b.push*authoredBodyHeight(actor),ms:b.pushMs,back:b.pushBackMs,battleId:state.battleId});
  if(!reduced&&b.jolt>0){const cv=document.querySelector('canvas');if(cv&&cv.animate)cv.animate(authoredBasicJoltFrames(b.jolt,dir),{duration:b.joltMs,easing:'ease-out'});}
+ // QA evidence (the real-battle recording reads it): what this hit did, capped.
+ if(typeof window!=='undefined'){const L=window.__HV_BASIC_FEEL_LOG||(window.__HV_BASIC_FEEL_LOG=[]);L.push({hero:def&&def.slug,hit:b.hit,hold,knock:+b.knock.toFixed(3),jolt:b.jolt,push:b.push,n:ids.length});if(L.length>40)L.splice(0,L.length-40);}
 }
 // Ranged basics: the body kicks back a little on the release frame.
 function authoredBasicRelease(info){

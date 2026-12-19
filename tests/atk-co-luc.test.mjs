@@ -36,11 +36,11 @@ test('beat: only the last hit holds, earlier hits are lighter, weight follows im
  const multi={...MELEE,hits:[900,1100,1300]};
  const b0=context.authoredBasicBeat(multi,0,1),b2=context.authoredBasicBeat(multi,2,1);
  assert.equal(b0.hold,0,'no hold before the last hit');
- assert.ok(b2.hold>=50&&b2.hold<=80,`last hit holds a beat, got ${b2.hold}`);
+ assert.ok(b2.hold>=60&&b2.hold<=100,`last hit holds a beat, got ${b2.hold}`);
  assert.ok(b0.knock<b2.knock&&b0.jolt<b2.jolt,'earlier hits push and jolt less');
  const heavy=context.authoredBasicBeat({...MELEE,impact:{shake:7}},0,1),norm=context.authoredBasicBeat(MELEE,0,1);
  assert.ok(heavy.knock>norm.knock&&heavy.hold>norm.hold,'a heavy hero (shake 7) hits harder');
- assert.equal(norm.jolt,4,'the camera keeps the hero\'s own shake px');
+ assert.equal(norm.jolt,5,'the camera follows the hero\'s own shake px (x1.25 along the blow)');
  assert.ok(context.authoredBasicBeat(RANGED,0,1).hold<norm.hold,'ranged holds shorter than melee');
  assert.equal(context.authoredBasicBeat(RANGED,0,1).push,0,'ranged has no drive into the blow');
 });
@@ -51,7 +51,7 @@ test('beat: opt-out, no jolt without impact.shake or with an own quake, shorter 
  assert.equal(context.authoredBasicBeat({...MELEE,impact:null},0,1).jolt,0,'no shake before, no shake now');
  assert.equal(context.authoredBasicBeat({...MELEE,quake:{hit:0}},0,1).jolt,0,'Hoả Tinh Lân keeps her own quake');
  const h1=context.authoredBasicBeat(MELEE,0,1).hold,h3=context.authoredBasicBeat(MELEE,0,3).hold;
- assert.ok(h3<h1&&h3>=30,`x3 still reads (${h3}ms) but shorter than x1 (${h1}ms)`);
+ assert.ok(h3<h1&&h3>=40,`x3 still reads (${h3}ms) but shorter than x1 (${h1}ms)`);
  assert.equal(context.authoredBasicBeat({...MELEE,feel:{hold:20}},0,1).hold,20,'per-hero override');
 });
 
@@ -119,7 +119,7 @@ test('every hero: basic hits, damage data and opt-outs stay as authored',()=>{
   const b=h.hero.battle?.actions?.basic;if(!b||!Array.isArray(b.hits))continue;
   for(let i=0;i<b.hits.length;i++){
    const beat=context.authoredBasicBeat(b,i,1);if(!beat)continue;
-   assert.ok(beat.hold<=80&&beat.knock<=.14&&beat.jolt<=8,`${h.hero.slug} hit ${i} stays a basic, not an ulti`);
+   assert.ok(beat.hold<=110&&beat.knock<=.3&&beat.jolt<=10,`${h.hero.slug} hit ${i} stays a basic, not an ulti`);
   }
   assert.match(String(battleDescriptor(h).col||''),/^#[0-9a-fA-F]{6}$/,`${h.hero.slug} flashes in its own colour`);
  }
