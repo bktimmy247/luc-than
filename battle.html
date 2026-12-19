@@ -69,7 +69,7 @@ html.hv-entry-boot .app-shell{visibility:hidden!important}
   function stopCombat(){
     combatEnabled=false;combatEpoch++;
     for(const voice of activeVoices)if(voice.combat){voice.stop();voice.cleanup();}
-    document.documentElement.dataset.voiceCombatActive=String([...activeVoices].filter(v=>v.combat).length);
+    syncCombatVoices();
   }
   const voiceUrls=[
     'assets/audio/voice-luc-anh-hero.mp3',
@@ -118,32 +118,72 @@ html.hv-entry-boot .app-shell{visibility:hidden!important}
     };
     return Promise.resolve(resumed).then(settled,settled);
   }
-  async function playVoice(url,gainValue=1){
-    const combat=String(url).includes('voice-luc-anh-ultimate.mp3'),ticket=combatEpoch;
-    const current=()=>!combat||(combatEnabled&&ticket===combatEpoch);
+  const elementOwners=new WeakMap(), elementRequests=new WeakMap();
+  function syncCombatVoices(){
+    document.documentElement.dataset.voiceCombatActive=String([...activeVoices].filter(v=>v.combat&&v.started!==false).length);
+  }
+  async function playMediaVoice(audio,volume,combat,current){
     if(!current())return false;
-    if(!await unlock())return false;
+    const prior=elementOwners.get(audio);
+    if(prior){prior.stop();prior.cleanup();}
+    const voice={
+      combat,started:false,
+      stop(){try{audio.pause();audio.currentTime=0;}catch(_e){}},
+      cleanup(){
+        if(!activeVoices.delete(voice))return;
+        audio.removeEventListener?.('ended',voice.cleanup);
+        audio.removeEventListener?.('error',voice.cleanup);
+        if(elementOwners.get(audio)===voice)elementOwners.delete(audio);
+        syncCombatVoices();
+      }
+    };
+    activeVoices.add(voice);
+    elementOwners.set(audio,voice);
+    audio.addEventListener?.('ended',voice.cleanup,{once:true});
+    audio.addEventListener?.('error',voice.cleanup,{once:true});
+    try{
+      audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=volume;
+      await audio.play();
+      if(!current()||!activeVoices.has(voice)){
+        if(elementOwners.get(audio)===voice)voice.stop();
+        voice.cleanup();return false;
+      }
+      voice.started=true;syncCombatVoices();return true;
+    }catch(_e){
+      if(elementOwners.get(audio)===voice)voice.stop();
+      voice.cleanup();return false;
+    }
+  }
+  async function playVoice(url,gainValue=1,{element,ready,isActive}={}){
+    const combat=String(url).includes('voice-luc-anh-ultimate.mp3'),ticket=combatEpoch,request={};
+    if(element)elementRequests.set(element,request);
+    const level=()=>combat?(window.HonVietAudioLevels?.get?.('sfx')??1):1;
+    // The original iframe can be disposed while waiting for media, unlock, or decode.
+    const current=()=> (typeof isActive!=='function'||isActive())&&(!element||elementRequests.get(element)===request)&&(!combat||(combatEnabled&&ticket===combatEpoch&&level()>0));
     if(!current())return false;
+    if(element){
+      if(ready)try{await ready;}catch(_e){}
+      if(!current())return false;
+      if(await playMediaVoice(element,level(),combat,current))return true;
+    }
+    if(!current()||!await unlock()||!current())return false;
     const c=getCtx();
     if(!c)return false;
     try{
       const buf=await decode(url);
-      if(!current())return false;
       if(c.state!=='running'||!current())return false;
       const src=c.createBufferSource(),gain=c.createGain();
-      src.buffer=buf;gain.gain.value=Math.max(0,Number(gainValue)||1);
+      src.buffer=buf;gain.gain.value=Math.max(0,Number(gainValue)||1)*level();
       src.connect(gain);gain.connect(c.destination);
-      const voice={combat,stop(){try{src.stop();}catch(_e){}},cleanup(){if(!activeVoices.delete(voice))return;src.disconnect();gain.disconnect();document.documentElement.dataset.voiceCombatActive=String([...activeVoices].filter(v=>v.combat).length);}};
-      src.onended=voice.cleanup;activeVoices.add(voice);src.start(0);
-      document.documentElement.dataset.voiceCombatActive=String([...activeVoices].filter(v=>v.combat).length);
-      return true;
+      const voice={combat,started:false,stop(){try{src.stop();}catch(_e){}},cleanup(){if(!activeVoices.delete(voice))return;src.disconnect();gain.disconnect();syncCombatVoices();}};
+      src.onended=voice.cleanup;activeVoices.add(voice);
+      try{src.start(0);}catch(e){voice.cleanup();throw e;}
+      voice.started=true;syncCombatVoices();return true;
     }catch(_e){
       if(!current())return false;
       try{
-        const a=new Audio(url);a.preload='auto';a.volume=1;
-        const voice={combat,stop(){a.pause();a.currentTime=0;},cleanup(){activeVoices.delete(voice);}};
-        a.onended=voice.cleanup;activeVoices.add(voice);
-        try{await a.play();return current();}catch(_e2){voice.cleanup();return false;}
+        const a=new Audio(url);a.preload='auto';
+        return await playMediaVoice(a,level(),combat,current);
       }catch(_e2){return false;}
     }
   }
@@ -18736,35 +18776,19 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
        audio.muted=oldMuted;audio.volume=oldVolume;unlocking=null;
      });
    }catch(_e){
-     audio.muted=oldMuted;audio.volume=oldVolume;unlocking=Promise.resolve(false);
+     audio.muted=oldMuted;audio.volume=oldVolume;return Promise.resolve(false);
    }
    return unlocking;
  };
  try{audio.load();}catch(_e){}
  audio.addEventListener('ended',()=>{try{audio.currentTime=0;}catch(_e){}});
- const fallback=()=>{
-   if(window.HonVietSfx?.isBattleActive?.()===false)return Promise.resolve(false);
-   try{
-     const bus=getBus();
-     if(bus&&typeof bus.playVoice==='function'){
-       const p=bus.playVoice(URL,5);
-       if(p&&typeof p.catch==='function')p.catch(()=>{});
-       return p&&typeof p.catch==='function'?p.catch(()=>false):Promise.resolve(true);
-     }
-   }catch(_e){}
-   try{
-     const a=new Audio(URL);a.preload='auto';a.volume=1;
-     const p=a.play();return p&&typeof p.catch==='function'?p.catch(()=>false):Promise.resolve(true);
-   }catch(_e){return Promise.resolve(false);}
- };
+ const isActive=()=>window.HonVietSfx?.isBattleActive?.()!==false;
  const play=()=>{
-   if(window.HonVietSfx?.isBattleActive?.()===false)return Promise.resolve(false);
-   try{
-     audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=1;
-     const p=audio.play();
-     if(p&&typeof p.catch==='function')return p.catch(()=>Promise.resolve(fallback()).catch(()=>false));
-     return Promise.resolve(true);
-   }catch(_e){return fallback();}
+   if(!isActive())return Promise.resolve(false);
+   const bus=getBus();
+   if(typeof bus?.playVoice!=='function')return Promise.resolve(false);
+   // Keep the already primed media element, but let the shared combat owner play and stop it.
+   return bus.playVoice(URL,5,{element:audio,ready:unlocking,isActive}).catch(()=>false);
  };
  window.__HV_LUC_ANH_ULTIMATE_AUDIO_V2={audio,unlock,play,isUnlocked:()=>unlocked,url:URL};
  window.__playLucAnhUltimateVoiceGuaranteed=()=>{try{const p=window.__HV_LUC_ANH_ULTIMATE_AUDIO_V2.play();if(p&&typeof p.catch==='function')p.catch(()=>{});return p;}catch(_e){return false;}};
