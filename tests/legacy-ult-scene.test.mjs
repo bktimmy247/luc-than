@@ -44,3 +44,14 @@ for(const slug of SLUGS)test(`${slug}: the scene plays start to end without erro
  assert.equal(L.lastError,null,String(L.lastError&&L.lastError.stack));assert.ok(L0.draws>500);
  const before=L0.draws;L0.set(1000+12000);L0.sb.U(L0.ctx,13000);L0.sb.O(L0.ctx,13000);assert.equal(L0.draws,before,'nothing left on screen after the linger');
 });
+test('Lục Anh\'s falling ink no longer stops at the sides of its painted rectangle (owner 19/12/2026)',()=>{
+ const c=art['luc-anh'].inkfall;assert.ok(c&&c.cols===8&&c.rows===8&&!c.additive);
+ // a larger cell than the authored 320x220, drawn at the same 3x and centred where the authored cell was
+ assert.ok(c.cellW/c.cellH>1.3&&c.cellW/c.cellH<1.45);
+ const L0=load();let drawn=null;const ctx=new Proxy({},{get(t,k){if(k==='drawImage')return (...a)=>{drawn=a;};return typeof k==='string'&&!(k in t)?()=>{}:t[k];}});
+ assert.equal(L0.sb.L.lucAnhInk(ctx,20,1150,420,false),true);
+ assert.deepEqual(drawn.slice(5),[-624,-450,1248,900]);
+ assert.equal(L0.sb.L.lucAnhInk(ctx,999,1150,420,true),true,'frame is clamped');
+ const i=battle.indexOf("legacyUltScene.lucAnhInk(context,frame,anchor.x,anchor.y,battleVfxMirror(actor))");
+ assert.ok(i>0&&battle.indexOf('drawLucAnhAtlas(context,key,frame,anchor.x,anchor.y,960,660',i)-i<200,'the authored cell is still the fallback');
+});

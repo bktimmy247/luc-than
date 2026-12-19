@@ -306,6 +306,14 @@
    "file": "lu-glow-9a9dd277.webp",
    "rows": 1
   },
+  "inkfall": {
+   "additive": false,
+   "cellH": 225,
+   "cellW": 312,
+   "cols": 8,
+   "file": "lu-inkfall-b0a07408.webp",
+   "rows": 8
+  },
   "light": {
    "additive": true,
    "cellH": 435,

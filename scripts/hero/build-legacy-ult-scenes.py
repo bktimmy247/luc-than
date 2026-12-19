@@ -438,6 +438,47 @@ def bach_dien():
                 sprites=[('mask', T.sheet(masks, 2, int(384 * .86), 384, 'RGBA'), 2, 1), ('shard', T.sheet(shards, 4, 64, 64, 'RGBA'), 4, 1),
                          ('hand', T.sheet(tend, 2, 96, 256, 'RGBA'), 2, 1), ('glow', T.sheet(glows, 2, 64, 64, 'RGB'), 2, 1)])
 
+def luc_anh_inkfall(px=48, py=40, scale=.75):
+    """Owner 19/12/2026: "sửa 1 chút xíu ở lục ảnh ulti mực trên trời rớt xuống đang dính 4 mép frame nặng".
+    The authored ink cloud of Lục Anh's ultimate was painted inside a paper rectangle in each 320x220 cell: a faint
+    dark wash fills the rectangle and the ink is cut straight at its four sides. Lift the wash off, then let the ink go
+    on past the old cut by mirroring the rim outward and dissolving it along a ragged, fixed edge."""
+    src = os.path.join(ROOT, 'assets', 'characters', 'luc-anh', 'ultimate_vfx-atlas.webp')
+    im = Image.open(src).convert('RGBA'); a = np.asarray(im).astype(np.float32) / 255
+    cw, ch, cols, rows = 320, 220, 8, 8
+    al = a[..., 3]; ys, xs = np.nonzero(al > 0)
+    # the painted rectangle (same in every cell)
+    cx0 = min(x % cw for x in xs[::97]); cx1 = max(x % cw for x in xs[::97]) + 1
+    cy0 = min(y % ch for y in ys[::97]); cy1 = max(y % ch for y in ys[::97]) + 1
+    cx0, cy0, cx1, cy1 = cx0 + 3, cy0 + 3, cx1 - 3, cy1 - 3      # drop the anti-aliased rim of the old cut
+    NW, NH = cw + 2 * px, ch + 2 * py
+    rx0, ry0, rx1, ry1 = cx0 + px, cy0 + py, cx1 + px, cy1 + py
+    yy, xx = np.mgrid[0:NH, 0:NW].astype(np.float32)
+    dx = np.maximum(np.maximum(rx0 - xx, xx - (rx1 - 1)), 0); up = np.maximum(ry0 - yy, 0); dn = np.maximum(yy - (ry1 - 1), 0)
+    n = P.fbm(731, NW, NH, 26, 4)
+    side = min(rx0, NW - rx1) - 2; top = ry0 - 2; bot = 30
+    # how far the ink may run past the cut: far upward (smoke rises), well out to the sides, barely below (the floor)
+    reach = np.where(up > 0, top, np.where(dn > 0, bot, side)).astype(np.float32)
+    d = np.hypot(dx, up + dn)
+    fade = (1 - P.ss(0, reach * (.3 + .7 * n), d)) * (1 - P.ss(reach * .85, reach, d))
+    # nearest point on the old cut, to read how dense the ink was there
+    nx = np.clip(xx, rx0, rx1 - 1).astype(int) - rx0; ny = np.clip(yy, ry0, ry1 - 1).astype(int) - ry0
+    out = np.zeros((rows * NH, cols * NW, 4), np.float32)
+    for f in range(64):
+        c = a[(f // cols) * ch:(f // cols + 1) * ch, (f % cols) * cw:(f % cols + 1) * cw][cy0:cy1, cx0:cx1]
+        t = c[..., 3]
+        t = t * P.ss(.06, .2, t)             # the paper wash (alpha ~.06-.09) goes, the ink stays
+        c = np.dstack([c[..., :3], t])
+        big = np.pad(c, ((ry0, NH - ry1), (rx0, NW - rx1), (0, 0)), mode='reflect')
+        dense = P.ss(.02, .28, P.blur(t, 5)[ny, nx])   # only where the ink was thick at the cut does it run on
+        outside = (d > 0).astype(np.float32)
+        big[..., 3] *= (1 - outside) + outside * fade * dense
+        out[(f // cols) * NH:(f // cols + 1) * NH, (f % cols) * NW:(f % cols + 1) * NW] = big
+    img = P.to_rgba8(out[..., :3], out[..., 3])
+    sw, sh = int(round(NW * scale)), int(round(NH * scale))
+    img = img.resize((sw * cols, sh * rows), Image.LANCZOS)
+    return img
+
 def luc_anh():
     """Lục Anh: the field becomes a sumi-e painting: ink mountains rise in the distance, ink rain falls on the foes,
     two great brush strokes cross them and an ensō closes round the formation; gold leaf drifts. Camera stays still."""
@@ -476,7 +517,8 @@ def luc_anh():
     gold = [glow(64, '#e0b04a', 60, 8, .25), glow(64, '#ffd27a', 120, 14, .15)]
     return dict(cloud=cloud, light=P.to_rgb8(cap(light)), ground=[('enso', enso, 1, 1)],
                 sprites=[('mountains', mountains, 1, 1), ('stroke', T.sheet(st2, 1, 1024, 192, 'RGBA'), 1, 2), ('drop', T.sheet(dr2, 3, 96, 96, 'RGBA'), 3, 1),
-                         ('glow', T.sheet(gold, 2, 64, 64, 'RGB'), 2, 1)])
+                         ('glow', T.sheet(gold, 2, 64, 64, 'RGB'), 2, 1),
+                         ('inkfall', luc_anh_inkfall(), 8, 8)])
 
 def ong_pho():
     """Ông Phở: the arena fills with the steam of a night kitchen; a pool of golden broth spreads under the foes, then a
