@@ -58,7 +58,10 @@ export function hvGrantAfkXp(player, seconds) {
 export function hvQuestXp(source) { return source === 'daily.quest' ? 80 : source === 'daily.weekly' ? 240 : 0; }
 export function hvCampaignGate(player, chapter, stage) {
   const requiredLevel = hvStageLevel(chapter, stage), level = hvPlayerLevel(player.hvPlayerProgress?.xp);
-  const result = code => ({ ok: code === 'OPEN', code, requiredLevel, level });
+  const result = code => ({
+    ok: code === 'OPEN', code, requiredLevel, level,
+    ...(code === 'PLAYER_LEVEL' ? { missingXp: hvLevelXp(requiredLevel) - hvProgressInt(player.hvPlayerProgress?.xp) } : {})
+  });
   if (requiredLevel === null) return result('INVALID_STAGE');
   const clears = player.hvPlayerProgress?.clears || [];
   if ((player.clearedChapters || []).includes(chapter) || clears.includes(chapter + ':' + stage)) return result('OPEN');
