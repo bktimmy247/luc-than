@@ -49,3 +49,12 @@ test('ô thưởng và Sò vẫn rõ; chỉ ẩn tiêu đề Lễ Hội bên tro
   assert.ok(p.includes('[data-fest-so],[data-fest-gold]'));
   assert.ok(p.includes('color:#ffeac5!important;opacity:1!important'));
 });
+
+test('biển Bách Bảo Rương dùng chữ đứng cùng Tụ Bảo Các', () => {
+  const css = read('src/ui/bach-bao-ruong.css');
+  const expected = 'font:800 clamp(20px,7.5cqw,33px)/1.05 Georgia,serif';
+  for (const selector of ['#hvShopPts .hv-cabinet-title {', 'html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-kt-head h3{']) {
+    const start = css.indexOf(selector);
+    assert.ok(start >= 0 && css.slice(start, css.indexOf('}', start)).includes(expected));
+  }
+});

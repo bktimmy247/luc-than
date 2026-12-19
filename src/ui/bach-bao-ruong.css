@@ -316,8 +316,8 @@ html body #hvShopRoot #hvShopPts .hv-cabinet button:focus-visible{outline:2px so
 }
 html body #hvBbrDesk.hv-bbr-pavilion .hv-bbr-kt-head h3{
   position:absolute;inset:42.7% 17% auto;transform:translateY(-50%);
-  color:#ffe9b9;text-align:center;white-space:nowrap;
-  margin:0;font:italic 800 clamp(18px,6.2cqw,36px)/1.08 Georgia,serif!important;text-shadow:0 2px 3px #3d180d;
+  color:#fff0c9;text-align:center;white-space:nowrap;
+  margin:0;font:800 clamp(20px,7.5cqw,33px)/1.05 Georgia,serif;text-shadow:0 2px 4px #0f251d;
 }
 #hvBbrDesk.hv-bbr-pavilion .hv-bbr-kt-body{
   display:grid;min-width:0;grid-template-columns:minmax(0,1fr);gap:0;padding:0;
