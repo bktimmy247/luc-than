@@ -242,63 +242,173 @@
   #hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-hero.is-lantern-released::after{animation:none}
 }
 
-#hvChestFx{
-  display:none;position:fixed;inset:0;z-index:160;align-items:center;justify-content:center;
-  background:rgba(8,5,3,.72);padding:16px;
+/* Lễ Hội: a night gate with three live destinations, scoped to the hall. */
+#hvFestivalRoot .hv-city-heading{display:none}
+#hvFestivalRoot.hv-city:not(.is-tile-open){
+  background:radial-gradient(ellipse at 50% 20%,#47291d,#24160f 70%,#1a110d)!important;
+  color:#fff0c9!important;
 }
-#hvChestFx.is-open{display:flex}
-#hvChestFx .hv-chest-fx-card{
-  width:min(92vw,360px);display:flex;flex-direction:column;align-items:center;gap:12px;
+#hvFestivalRoot.hv-city:not(.is-tile-open) > :is(.hv-fest-top,.hv-fest-hero,#hvFestCity){
+  width:min(100%,600px);margin-inline:auto;flex:none;box-sizing:border-box;
 }
-.hv-chest-fx-stage{width:200px;height:200px;position:relative;background:transparent}
-.hv-chest-fx-stage.is-done{display:none}
-.hv-chest-fx-burst{
-  position:absolute;inset:-72%;pointer-events:none;opacity:0;z-index:2;
-  background:radial-gradient(circle,rgba(255,252,220,1) 0 8%,rgba(255,220,90,.95) 22%,rgba(255,176,48,.55) 46%,transparent 70%);
-  mix-blend-mode:screen;
+#hvFestivalRoot.hv-city:not(.is-tile-open) .hv-fest-top{
+  background:#321e15;min-height:56px;grid-template-columns:44px 1fr auto;gap:0;
+  border-bottom:1px solid #82603f;padding:5px 12px;
 }
-.hv-chest-fx-stage.is-burst .hv-chest-fx-burst{animation:hvGoldBurst 1.05s ease-out}
-@keyframes hvGoldBurst{
-  0%{opacity:0;transform:scale(.35)}
-  30%{opacity:1;transform:scale(1.1)}
-  100%{opacity:0;transform:scale(1.7)}
+#hvFestivalRoot.hv-city:not(.is-tile-open) .hv-fest-top > b{visibility:hidden}
+#hvFestivalRoot.hv-city:not(.is-tile-open) .hv-fest-back{
+  width:44px;height:44px;background:#432a1e;color:#ffeac5!important;
+  border:1px solid #a97545;box-shadow:inset 0 0 0 2px #291913;
 }
-.hv-chest-fx-stage.is-shake{animation:hvChestShake .1s linear 12}
-@keyframes hvChestShake{
-  0%,100%{transform:translate3d(0,0,0) rotate(0)}
-  25%{transform:translate3d(-8px,1px,0) rotate(-2.4deg)}
-  50%{transform:translate3d(7px,-1px,0) rotate(2deg)}
-  75%{transform:translate3d(-5px,0,0) rotate(-1.4deg)}
+html body #hvFestivalRoot.hv-city:not(.is-tile-open) .hv-fest-top :is([data-fest-so],[data-fest-gold]),
+html body #hvFestivalRoot.hv-city:not(.is-tile-open) .hv-fest-top :is([data-fest-so],[data-fest-gold]) *{
+  color:#ffedce!important;opacity:1!important;
 }
-.hv-chest-fx-seq{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;background:transparent}
-#hvChestFx .hv-chest-fx-loot{
-  display:flex;flex-direction:column;align-items:center;gap:8px;min-height:140px;
+#hvFestivalRoot.hv-city:not(.is-tile-open) .hv-fest-chip{
+  display:inline-flex;align-items:center;gap:3px;background:#4a3022;
+  box-shadow:0 0 0 1px #9e764d;padding:4px 9px;
 }
-.hv-chest-fx-frame{
-  width:108px;height:108px;display:flex;align-items:center;justify-content:center;
-  background:linear-gradient(180deg,#fff4d4,#e2c48a);
-  border-radius:18px;
-  box-shadow:0 0 0 2px #c09028,0 0 0 6px #3a2414,0 10px 22px rgba(0,0,0,.4);
+#hvFestivalRoot.hv-city:not(.is-tile-open) .hv-fest-hero{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:1fr;align-content:start;justify-items:center;
+  min-height:0;aspect-ratio:1.68;padding:clamp(29px,10vw,62px) 10px 20px;
+  background:linear-gradient(180deg,#20140c06 72%,#24160f),
+    #171b2c url('assets/ui/festival/concept/hoi-luc-chau.webp') center/cover no-repeat!important;
 }
-.hv-chest-fx-frame img{
-  width:92%;height:92%;object-fit:contain;
-  filter:drop-shadow(0 0 10px #ffd36a);
-  animation:hvLootPop .45s ease-out;
+#hvFestivalRoot.hv-city:not(.is-tile-open) .hv-fest-hero > :not(.hv-city-heading){display:none!important}
+#hvFestivalRoot.hv-city:not(.is-tile-open) .hv-city-heading{
+  display:grid;justify-items:center;color:#fff0c9;text-align:center;
+  padding:7px clamp(30px,9vw,62px) 9px;margin:0;
+  border:1px solid #dcaa69;border-radius:14px 14px 10px 10px;
+  background:radial-gradient(ellipse at top,#733420,#34190f 84%);
+  box-shadow:inset 0 0 0 2px #3f2012,inset 0 0 0 3px #9f6639,0 8px 14px #110c08bb;
 }
-#hvChestFx .hv-chest-fx-loot b{
-  color:#ffe29a;font-size:15px;text-align:center;text-shadow:0 2px 8px #000;line-height:1.35;padding:0 8px;
+#hvFestivalRoot .hv-city-heading span{
+  font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#ffc987;
 }
-#hvChestFx [data-chest-fx-done]{
-  min-height:44px;padding:0 22px;border:0;border-radius:12px;font:800 15px inherit;
-  background:linear-gradient(180deg,#e2b45a,#c09028);color:#2a1608;
+#hvFestivalRoot .hv-city-heading h1{
+  font-size:clamp(26px,7.6vw,43px);line-height:1;margin:0;font-weight:800;text-shadow:0 2px 4px #30120c;
 }
-@keyframes hvLootPop{
-  from{transform:scale(.4) translateY(18px);opacity:0}
-  to{transform:scale(1) translateY(0);opacity:1}
+#hvFestivalRoot.hv-city:not(.is-tile-open) #hvFestCity{
+  grid-template-columns:1fr;gap:10px;padding:4px 12px 22px;z-index:2;
 }
-@media(prefers-reduced-motion:reduce){
-  .hv-chest-fx-frame img{animation:none}
-  .hv-chest-fx-stage.is-shake{animation:none}
+#hvFestivalRoot.hv-city:not(.is-tile-open) #hvFestCity .hv-ftile{
+  min-height:94px;display:grid;grid-template-columns:82px minmax(0,1fr) 23px;
+  gap:10px;text-align:left;padding:6px 10px 6px 6px;
+  border:1px solid #a4744d;border-radius:12px;
+  background:radial-gradient(ellipse at top left,#693820,#3c2419 80%)!important;
+  color:#ffebc5!important;box-shadow:inset 0 0 0 2px #2c1b13,inset 0 0 0 3px #6d4932,0 4px 8px #140d08;
+}
+#hvFestivalRoot.hv-city:not(.is-tile-open) #hvFestCity .hv-ftile:focus-visible{outline:2px solid #ffdb91}
+#hvFestivalRoot .hv-city-picture{
+  aspect-ratio:1;border-radius:8px;border:1px solid #a6774f;
+  background:radial-gradient(ellipse,#975f37,#3c251b);background-repeat:no-repeat;
+}
+#hvFestivalRoot [data-fcity="lamp"] .hv-city-picture{
+  background-image:url('assets/ui/festival/concept/hoa-dang-river.webp');background-size:210%;background-position:52% 82%;
+}
+#hvFestivalRoot [data-fcity="wheel"] .hv-city-picture{
+  background-image:radial-gradient(ellipse at center,transparent 37%,#39251846 87%),url('assets/ui/festival/tiles/bach-bao.jpg');
+  background-size:cover;background-position:center;
+}
+#hvFestivalRoot [data-fcity="chest"] .hv-city-picture{
+  background-image:url('assets/ui/festival/fx/png/supreme-0001.png'),radial-gradient(ellipse,#704228,#48281b);
+  background-size:140%,cover;background-position:center;
+}
+#hvFestivalRoot .hv-city-label{display:grid;gap:2px;min-width:0;margin-block:2px;align-self:center}
+#hvFestivalRoot #hvFestCity .hv-city-label b{
+  color:#ffedc9;font-size:clamp(19px,5.4vw,25px);text-align:left;min-height:0;margin:0;line-height:1.04;
+}
+#hvFestivalRoot .hv-city-label small{color:#f2d2ad;font-size:clamp(11px,3.25vw,14px);line-height:1.2}
+#hvFestivalRoot .hv-city-stock{
+  justify-self:start;border:1px solid #b6834f;border-radius:20px;
+  background:#321d14;color:#ffdc9e;font-size:12px;padding:1px 8px;white-space:nowrap;
+}
+#hvFestivalRoot .hv-city-chevron{font:700 27px/1 Georgia,serif;color:#f8cf88;font-style:normal;text-align:center}
+#hvFestivalRoot .hv-city-progress{
+  display:flex;align-items:center;justify-content:center;gap:12px;padding:9px 10px;
+  color:#f0d2a7;background:#342117;border-block:1px solid #78502f;font-size:13px;
+}
+#hvFestivalRoot .hv-city-progress b{margin-inline-start:3px;color:#ffdf9b}
+#hvFestivalRoot .hv-city-progress span + span::before{content:"◆";margin-inline-end:12px;color:#aa7750;font-size:9px}
+@media(max-width:350px){
+  #hvFestivalRoot.hv-city:not(.is-tile-open) #hvFestCity .hv-ftile{grid-template-columns:66px minmax(0,1fr) 18px;min-height:83px}
 }
 
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-theme-info{
+  display:grid;gap:3px;padding:8px 11px;border:1px solid #9b6b47;border-radius:9px;
+  background:#382219;color:#ffe9c4;text-align:center;font-size:13px;
+}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-theme-info b{font-size:15px;color:#ffd48a}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-lamp-cost{
+  margin:0;text-align:center;color:#ffe0ab;font-size:13px;
+}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-books .hv-fest-miles{
+  display:grid;grid-template-columns:1fr;list-style:none;padding:0;gap:5px;
+}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-mile{
+  display:grid;gap:2px;background:#efcea2!important;color:#321b10!important;
+  padding:6px 8px;border-radius:6px;font-size:13px;
+}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-mile small{font-size:11px;color:#603219}
+#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-books details[open] summary{border-bottom:1px solid #ab7b4e}
+
+#hvChestFx{
+  color:#ffebc8;max-height:calc(100dvh - 34px);width:min(89vw,390px);max-width:calc(100vw - 26px);
+  background:#3c2418 radial-gradient(ellipse at 50% 10%,#6a3b24,#2c1a13 74%);
+  border:1px solid #cf9b61;border-radius:17px;padding:14px 14px 16px;
+  box-shadow:inset 0 0 0 2px #322018,inset 0 0 0 3px #98663d,0 19px 38px #120a0790;
+}
+#hvChestFx::backdrop{background:#140e0ad9}
+#hvChestFx[hidden],#hvChestFx [hidden]{display:none!important}
+#hvChestFx[data-kind="supreme"]{background:radial-gradient(ellipse at top,#6c3b2e,#321519 75%);border-color:#edb478}
+#hvChestFx .hv-chest-fx-card{display:grid;justify-items:center;gap:9px;text-align:center}
+#hvChestFxTitle{font-size:clamp(23px,6vw,32px);line-height:1.08;font-weight:800;margin:2px 0;color:#ffe2a8}
+#hvChestFx .hv-chest-fx-stage{
+  width:min(222px,68vw);height:min(178px,43vw);position:relative;isolation:isolate;overflow:hidden;
+}
+#hvChestFx .hv-chest-fx-stage img{
+  position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;
+}
+#hvChestFx .hv-chest-closed{transform:scale(1.23) translateY(-2%);transform-origin:center 75%}
+#hvChestFx .hv-chest-opened{
+  opacity:0;transform:scale(1.12);filter:brightness(.64) saturate(.85);transform-origin:center 75%;
+}
+#hvChestFx .hv-chest-fx-halo{
+  position:absolute;inset:23% 7% 2%;z-index:-1;border-radius:50%;
+  background:radial-gradient(ellipse,#af682c99,#af682c00 68%);opacity:.5;
+}
+#hvChestFx[data-kind="supreme"] .hv-chest-fx-halo{
+  background:radial-gradient(ellipse,#be672bcb,#923b2600 68%);
+}
+#hvChestFx.is-opening .hv-chest-closed{animation:hvChestLift 700ms ease-out both}
+#hvChestFx.is-opening .hv-chest-opened{animation:hvChestLid 700ms ease-out both}
+#hvChestFx.is-opening .hv-chest-fx-halo{animation:hvChestWarm 700ms ease-out both}
+#hvChestFx.is-revealed .hv-chest-closed{visibility:hidden}
+#hvChestFx.is-revealed .hv-chest-opened{opacity:1}
+#hvChestFx .hv-chest-fx-wait{margin:0;color:#ffe3ad}
+#hvChestFx .hv-chest-fx-loot{
+  display:flex;align-items:center;justify-content:center;gap:11px;
+  width:100%;box-sizing:border-box;text-align:left;padding:7px 9px;border:1px solid #99714e;border-radius:9px;background:#251812;
+}
+#hvChestFx .hv-chest-fx-loot b{font-size:16px;color:#ffe8bc}
+#hvChestFx .hv-chest-fx-frame{
+  width:46px;height:46px;display:grid;place-items:center;flex:none;border:1px solid #b98740;
+  border-radius:8px;background:#744722;
+}
+#hvChestFx .hv-chest-fx-frame img{width:86%;height:86%;object-fit:contain}
+#hvChestFx [data-chest-fx-done]{
+  min-height:44px;width:min(68%,220px);border:2px solid #d69d50;border-radius:10px;padding:0 15px;
+  font-size:17px;font-weight:800;color:#2d170b;background:linear-gradient(#ffc56b,#db943a);
+  box-shadow:inset 0 0 0 1px #693614,0 3px 5px #1e120b;
+}
+@keyframes hvChestLift{
+  0%{opacity:1;transform:scale(1.23) translateY(0)}
+  34%{opacity:1;transform:scale(1.28) translateY(-5%) rotate(-2deg)}
+  58%,100%{opacity:0;transform:scale(1.21) translateY(-8%)}
+}
+@keyframes hvChestLid{0%,31%{opacity:0;transform:translateY(9%) scale(.98)}65%,100%{opacity:1;transform:translateY(0) scale(1.12)}}
+@keyframes hvChestWarm{0%{opacity:.18;transform:scale(.64)}100%{opacity:.68;transform:scale(1.17)}}
+@media(prefers-reduced-motion:reduce){
+  #hvChestFx .hv-chest-fx-stage > *{animation:none!important}
+}
 </style>

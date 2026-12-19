@@ -47,3 +47,31 @@ test('Hoa Đăng và Rương Báu dùng biển chữ đứng cùng Tụ Bảo C�
   assert.ok(runtime.includes('hv-lamp-heading hv-fest-plate-title'));
   assert.ok(runtime.includes('<h1 class="hv-fest-plate-title">Rương Báu</h1>'));
 });
+
+test('sảnh sơn son hiển thị trạng thái từ đúng ba cửa thật', () => {
+  const ui = read('src/ui/festival-3d-runtime.js');
+  const css = read('src/ui/festival-3d.css');
+  assert.match(ui, /id: 'lamp'[\s\S]+id: 'wheel'[\s\S]+id: 'chest'/);
+  assert.match(ui, /paintCitySummary[\s\S]+root.dataset.festLampMax[\s\S]+player.so[\s\S]+chest.chests[\s\S]+chest.supreme/);
+  assert.match(css, /data-fcity="lamp"[\s\S]+hoi-luc-chau\.webp/);
+  assert.ok(statSync(art('hoi-luc-chau')).size < 130 * 1024);
+});
+
+test('Hoa Đăng giải thích hướng, phí, lượt hết và tiền thưởng theo catalog', () => {
+  const ui = read('src/ui/festival-runtime.js');
+  assert.match(ui, /hd.count === 0 \? 0 : HOADANG_COST/);
+  assert.match(ui, /atLampLimit[\s\S]+Thiếu[\s\S]+Đèn đầu tiên trong ngày miễn phí/);
+  assert.match(ui, /hv-fest-theme-info[\s\S]+theme.desc[\s\S]+aria-describedby="hvFestLampCost"/);
+  assert.match(ui, /fmt\(m\.reward\.gold\)[\s\S]+fmt\(m\.reward\.gems\)/);
+  assert.match(ui, /scrollIntoView\(\{ block: 'nearest' \}\)/);
+});
+
+test('mở rương có kết quả thật và không kéo spritesheet hoặc giữ người xem', () => {
+  const ui = read('src/ui/festival-3d-runtime.js');
+  assert.match(ui, /REVEAL_MS = 700/);
+  assert.match(ui, /createElement\('dialog'\)/);
+  assert.match(ui, /if \(fx\.classList\.contains\('is-opening'\)\) revealChest\(fx\)/);
+  assert.match(ui, /prefers-reduced-motion: reduce/);
+  assert.match(ui, /result\?\.msg/);
+  assert.doesNotMatch(ui, /-sheet\.webp|requestAnimationFrame\(tick\)/);
+});

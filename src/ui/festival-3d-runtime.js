@@ -15,10 +15,26 @@
   };
 
   const TILES = [
-    { id: 'lamp', name: 'Hoa Đăng', fact: 'lantern', img: 'assets/ui/festival/tiles/hoa-dang.jpg' },
-    { id: 'wheel', name: 'Bách Bảo Rương', fact: 'wheel', img: 'assets/ui/festival/tiles/bach-bao.jpg' },
-    { id: 'chest', name: 'Rương Báu', fact: 'chest', img: 'assets/ui/festival/tiles/ruong.jpg' }
+    { id: 'lamp', name: 'Hoa Đăng', fact: 'lantern', intro: 'Chọn điều ước, thả đèn xuống sông' },
+    { id: 'wheel', name: 'Bách Bảo Rương', fact: 'wheel', intro: 'Dùng Sò quay vòng, nhận phần thưởng' },
+    { id: 'chest', name: 'Rương Báu', fact: 'chest', intro: 'Mở rương đã nhận từ vòng quay' }
   ];
+  function paintCitySummary(root, city) {
+    const player = typeof P === 'object' && P ? P : {};
+    const lantern = player.hoadang || {};
+    const chest = player.bachBao || {};
+    const count = n => (Number(n) || 0).toLocaleString('vi-VN');
+    const stocks = {
+      lamp: 'Đèn ' + count(lantern.count) + '/' + (root.dataset.festLampMax || '—'),
+      wheel: count(player.so) + ' Sò',
+      chest: count((Number(chest.chests) || 0) + (Number(chest.supreme) || 0)) + ' rương',
+      themes: (Array.isArray(lantern.themesUsed) ? lantern.themesUsed.length : 0) + '/3',
+      marks: count(lantern.marks)
+    };
+    city.querySelectorAll('[data-fcity-stock]').forEach(node => {
+      node.textContent = stocks[node.dataset.fcityStock];
+    });
+  }
 
   let prevFcity = '';
   let prevTileOpen = false;
@@ -30,7 +46,23 @@
     if (!city) {
       city = document.createElement('div');
       city.id = 'hvFestCity';
+      city.setAttribute('aria-label', 'Các hoạt động Lễ Hội');
+      city.innerHTML = TILES.map(t =>
+        '<button type="button" class="hv-ftile" data-fcity="' + t.id + '" data-fact="' + t.fact + '">' +
+        '<i class="hv-city-picture" aria-hidden="true"></i><span class="hv-city-label"><b>' + t.name +
+        '</b><small>' + t.intro + '</small><span class="hv-city-stock" data-fcity-stock="' + t.id +
+        '"></span></span><i class="hv-city-chevron" aria-hidden="true">›</i></button>'
+      ).join('') + '<div class="hv-city-progress" aria-label="Tiến độ hôm nay">' +
+        '<span>Tam Nguyện <b data-fcity-stock="themes"></b></span>' +
+        '<span>Lễ Ấn <b data-fcity-stock="marks"></b></span></div>';
       root.append(city);
+      const hero = root.querySelector('.hv-fest-hero');
+      if (hero) {
+        const heading = document.createElement('div');
+        heading.className = 'hv-city-heading';
+        heading.innerHTML = '<span>Lục Châu</span><h1>Lễ Hội</h1>';
+        hero.append(heading);
+      }
       city.addEventListener('click', ev => {
         const btn = ev.target.closest('[data-fcity]');
         if (!btn) return;
@@ -53,15 +85,14 @@
           prevFcity = '';
           prevTileOpen = false;
           setBackLabel(root);
+          paintCitySummary(root, city);
           root.scrollTop = 0;
           return;
         }
         if (typeof navTo === 'function') navTo('hub');
       }, true);
     }
-    city.innerHTML = TILES.map(t =>
-      `<button type="button" class="hv-ftile" data-fcity="${t.id}" data-fact="${t.fact}"><img src="${t.img}" alt="${t.name}"><b>${t.name}</b></button>`
-    ).join('');
+    paintCitySummary(root, city);
     paintVault(root);
     paintLamp(root);
   };
@@ -94,100 +125,86 @@
     return kind === 'supreme' ? 'assets/ui/festival/bbr/supreme.png' : 'assets/ui/festival/bbr/chest.png';
   }
 
-  const FX_FPS = 60;
-  const FX_SHEET = { cols: 12, n: 145, cell: 180 };
-  const sheetCache = {};
-
-  function loadSheet(src) {
-    if (sheetCache[src]) return Promise.resolve(sheetCache[src]);
-    return new Promise((resolve, reject) => {
-      const im = new Image();
-      im.onload = () => { sheetCache[src] = im; resolve(im); };
-      im.onerror = reject;
-      im.src = src;
-    });
-  }
-
-  function playSheet(cv, img, ondone) {
-    const ctx = cv.getContext('2d');
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    const t0 = performance.now();
-    const stage = cv.closest('.hv-chest-fx-stage');
-    const burstAt = Math.floor(FX_SHEET.n * 0.38);
-    const tick = () => {
-      const i = Math.min(FX_SHEET.n - 1, Math.floor((performance.now() - t0) / 1000 * FX_FPS));
-      const x = (i % FX_SHEET.cols) * FX_SHEET.cell;
-      const y = Math.floor(i / FX_SHEET.cols) * FX_SHEET.cell;
-      ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.drawImage(img, x, y, FX_SHEET.cell, FX_SHEET.cell, 0, 0, cv.width, cv.height);
-      if (i >= burstAt) {
-        stage?.classList.remove('is-shake');
-        stage?.classList.add('is-burst');
-      }
-      if (i < FX_SHEET.n - 1) requestAnimationFrame(tick);
-      else ondone();
-    };
-    requestAnimationFrame(tick);
-  }
-
+  // Reuse only two already-authored frames per chest. The reveal never needs
+  // to download an atlas or keep a canvas running after the dialog closes.
+  const CHEST_ART = 'assets/ui/festival/fx/png/';
+  const REVEAL_MS = 700;
+  let revealTimer;
   function ensureFx() {
     let fx = document.getElementById('hvChestFx');
     if (fx) return fx;
-    fx = document.createElement('div');
+    fx = document.createElement('dialog');
     fx.id = 'hvChestFx';
+    fx.setAttribute('aria-labelledby', 'hvChestFxTitle');
     fx.innerHTML = `
       <div class="hv-chest-fx-card">
-        <div class="hv-chest-fx-stage">
-          <canvas class="hv-chest-fx-seq" width="200" height="200"></canvas>
-          <i class="hv-chest-fx-burst" aria-hidden="true"></i>
+        <h2 id="hvChestFxTitle"></h2>
+        <div class="hv-chest-fx-stage" aria-hidden="true">
+          <i class="hv-chest-fx-halo"></i>
+          <img class="hv-chest-closed" alt="">
+          <img class="hv-chest-opened" alt="">
         </div>
-        <div class="hv-chest-fx-loot" hidden>
+        <p class="hv-chest-fx-wait" role="status">Đang mở rương…</p>
+        <div class="hv-chest-fx-loot" aria-live="polite" hidden>
           <span class="hv-chest-fx-frame"><img alt=""></span>
           <b></b>
         </div>
-        <button type="button" data-chest-fx-done>Nhận</button>
+        <button type="button" data-chest-fx-done>Xem quà</button>
       </div>`;
     document.body.append(fx);
+    fx.addEventListener('close', () => {
+      clearTimeout(revealTimer);
+      fx.classList.remove('is-opening', 'is-revealed');
+      const root = document.getElementById('hvFestivalRoot');
+      const opener = root?.querySelector('[data-vault-open="' + fx.dataset.kind + '"]:not(:disabled)');
+      (opener || root?.querySelector('[data-fest-back]'))?.focus({ preventScroll: true });
+    });
     fx.addEventListener('click', ev => {
-      if (!ev.target.closest('[data-chest-fx-done]') && ev.target !== fx) return;
-      const stage = fx.querySelector('.hv-chest-fx-stage');
-      stage?.classList.remove('is-shake', 'is-burst', 'is-done');
-      if (stage) stage.hidden = false;
-      fx.classList.remove('is-open');
+      if (!ev.target.closest('[data-chest-fx-done]')) return;
+      if (fx.classList.contains('is-opening')) revealChest(fx);
+      else fx.close();
+    });
+    fx.addEventListener('cancel', ev => {
+      if (!fx.classList.contains('is-opening')) return;
+      ev.preventDefault();
+      revealChest(fx);
     });
     return fx;
   }
 
+  function revealChest(fx) {
+    clearTimeout(revealTimer);
+    if (!fx.open) return;
+    fx.classList.remove('is-opening');
+    fx.classList.add('is-revealed');
+    fx.querySelector('.hv-chest-fx-wait').hidden = true;
+    fx.querySelector('.hv-chest-fx-loot').hidden = false;
+    fx.querySelector('[data-chest-fx-done]').textContent = 'Nhận';
+  }
+
   function playChestFx(kind, result) {
     const fx = ensureFx();
-    const cv = fx.querySelector('canvas');
-    const stage = fx.querySelector('.hv-chest-fx-stage');
+    if (fx.open) return;
+    const supreme = kind === 'supreme';
+    const name = supreme ? 'Rương Chí Bảo' : 'Rương Báu';
+    const frame = supreme ? 'supreme' : 'chest';
+    fx.dataset.kind = kind;
+    fx.querySelector('#hvChestFxTitle').textContent = name;
+    fx.querySelector('.hv-chest-closed').src = CHEST_ART + frame + '-0001.png';
+    fx.querySelector('.hv-chest-opened').src = CHEST_ART + frame + '-0120.png';
     const loot = fx.querySelector('.hv-chest-fx-loot');
-    const img = loot.querySelector('img');
-    const lab = loot.querySelector('b');
-    img.src = lootArt(result, kind);
-    lab.textContent = (result && result.msg) || (kind === 'supreme' ? 'Rương Chí Bảo đã mở' : 'Rương Báu đã mở');
+    loot.querySelector('img').src = lootArt(result, kind);
+    loot.querySelector('b').textContent = result?.msg || (name + ' đã mở');
     loot.hidden = true;
-    stage.hidden = false;
-    stage.classList.remove('is-done', 'is-burst', 'is-shake');
-    fx.classList.add('is-open');
-    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const showLoot = () => {
-      loot.hidden = false;
-      stage.classList.remove('is-shake', 'is-burst');
-      stage.classList.add('is-done');
-      stage.hidden = true;
-    };
-    const src = kind === 'supreme'
-      ? 'assets/ui/festival/fx/supreme-sheet.webp'
-      : 'assets/ui/festival/fx/chest-sheet.webp';
-    if (reduced) {
-      showLoot();
-      return;
-    }
-    stage.classList.add('is-shake');
-    loadSheet(src).then(sheet => playSheet(cv, sheet, showLoot)).catch(showLoot);
+    fx.querySelector('.hv-chest-fx-wait').hidden = false;
+    const action = fx.querySelector('[data-chest-fx-done]');
+    action.textContent = 'Xem quà';
+    fx.classList.remove('is-revealed');
+    fx.classList.add('is-opening');
+    fx.showModal();
+    action.focus();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) revealChest(fx);
+    else revealTimer = setTimeout(() => revealChest(fx), REVEAL_MS);
   }
 
   function paintVault(root) {
@@ -200,7 +217,7 @@
       vault.addEventListener('click', ev => {
         const btn = ev.target.closest('[data-vault-open]');
         if (!btn) return;
-        if (document.getElementById('hvChestFx')?.classList.contains('is-open')) return;
+        if (document.getElementById('hvChestFx')?.open) return;
         const kind = btn.getAttribute('data-vault-open');
         let result = null;
         if (typeof openBachBaoChest === 'function') result = openBachBaoChest(kind);
