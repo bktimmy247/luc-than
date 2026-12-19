@@ -18543,7 +18543,8 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     if (EMBED_CONFIG.autoStart || EMBEDDED) {
       const __hvAutoStartBattle=()=>{
         if (STATUS_ICON_QA) return;
-        if (state.mode === "battle") return;
+        // A fast Skip can finish before a queued retry. Never restart its result.
+        if (state.mode !== "intro") return;
         try { beginBattle(); if(state.mode==="battle")__hvNotifyBattleReady(); }
         catch (error) { console.error("Battle autostart retry failed.", error); }
       };

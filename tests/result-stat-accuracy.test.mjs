@@ -87,3 +87,28 @@ test('missing stats are unavailable, actual zero stays valid, and v7 never overw
  assert.doesNotMatch(v7,/countUp|rv7-dmg.*textContent/);
  assert.match(v7,/originalShow\(victory,snap\)/);
 });
+
+test('queued embedded autostart retries never erase a fast Skip result',()=>{
+ const auto=block(html,'      const __hvAutoStartBattle=','    }\n  }\n  if (STATUS_ICON_QA');
+ const timers=[],state={mode:'intro',resultSnapshot:null};
+ let starts=0,ready=0;
+ vm.runInNewContext(auto,{
+   STATUS_ICON_QA:false,state,
+   setTimeout:(fn,ms)=>timers.push({fn,ms}),
+   beginBattle:()=>{starts++;state.mode='battle';state.resultSnapshot=null;},
+   __hvNotifyBattleReady:()=>ready++,
+ });
+ assert.deepEqual(timers.map(x=>x.ms),[50,400,1200,2500]);
+ timers[0].fn();
+ assert.equal(state.mode,'battle');
+ timers[1].fn();
+ const settled={damage:14940,kills:1};
+ state.mode='result';
+ state.resultSnapshot=settled;
+ timers[2].fn();
+ timers[3].fn();
+ assert.equal(starts,1);
+ assert.equal(ready,1);
+ assert.equal(state.mode,'result');
+ assert.equal(state.resultSnapshot,settled);
+});
