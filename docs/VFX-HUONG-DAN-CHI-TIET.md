@@ -353,6 +353,8 @@ function soloUltPower(actor,base){return Math.max(base,Math.min(SOLO_ULT_CAP,SOL
 - Ulti đánh 1 địch gây **200% ATK × số địch còn sống**, tối đa **600%**, không thấp hơn hệ số cũ (2.8 hoặc 3.1).
 - Bằng tổng của một ulti toàn đội 200% khi có 2–3 địch; từ 4 địch trở lên dừng ở 600% để không hạ gục ngay một tướng đầy máu.
 - Test: `tests/solo-ult-damage.test.mjs` (danh sách `SOLO` các tướng đánh 1 địch). Thêm tướng đánh 1 địch mới thì thêm vào danh sách này.
+- Áp cho cả tướng mã cũ có ulti đánh 1 địch (Bạch Diện, Lạc An, Minh Tỏa, Tiêu Hồn; chủ dự án 19/12/2026). Dạ Xoa giữ nguyên: ulti sát thương chuẩn 240% đã mạnh hơn 600% đòn thường.
+- Trận thật chạy bản gập `src/ui/folded/splus-runtime-v1-head.html` (`SPLUS42`), không chạy module. Sửa luật thì sửa cả hai; test trong `solo-ult-damage` so hai bản.
 - Đừng đổi số mục tiêu hay hệ số trong PR làm VFX. VFX chỉ là hình.
 
 ### Hình
