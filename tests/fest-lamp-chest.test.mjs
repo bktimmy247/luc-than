@@ -7,41 +7,34 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = rel => readFileSync(join(root, rel), 'utf8');
 
-test('L125-T1: chữ banner Lễ Hội màu đỏ', () => {
-  const css = read('src/ui/festival-3d.css');
-  assert.match(css, /#hvFestivalRoot\.hv-city \.hv-fest-title\{[^}]*color:#c4161c/);
-  assert.match(css, /#hvFestivalRoot\.hv-city \.hv-fest-kicker/);
-  assert.match(css, /#hvFestivalRoot\.hv-city \.hv-fest-best/);
-  assert.match(css, /color:#b71c1c/);
-});
-
-test('L125-T2: Hoa Đăng sông đêm + đèn nổi', () => {
+test('L125-T1: biển son chữ đứng và số dư sáng trong sảnh Lễ Hội', () => {
   const css = read('src/ui/festival-3d.css');
   const ui = read('src/ui/festival-3d-runtime.js');
-  assert.match(css, /assets\/ui\/festival\/lamp-river\.jpg/);
-  assert.match(css, /hv-float-lamp/);
-  assert.match(css, /data-fcity="lamp"[^}]*\.hv-fest-copy/);
-  assert.match(ui, /hv-lamp-sky/);
-  const river = join(root, 'assets/ui/festival/lamp-river.jpg');
-  assert.equal(existsSync(river), true);
+  assert.match(css, /\.hv-city-heading\{[^}]*color:#fff0c9/);
+  assert.match(css, /\[data-fest-so\],\[data-fest-gold\]/);
+  assert.match(ui, /Lục Châu<\/span><h1>Lễ Hội<\/h1>/);
+});
+test('L125-T2: sông đêm và sóng lan từ chân đèn', () => {
+  const css = read('src/ui/festival-3d.css');
+  const ui = read('src/ui/festival-runtime.js');
+  assert.match(css, /assets\/ui\/festival\/concept\/hoa-dang-river\.webp/);
+  assert.match(css, /@keyframes hvLotusRipple/);
+  assert.match(ui, /is-lantern-released/);
+  const river = join(root, 'assets/ui/festival/concept/hoa-dang-river.webp');
   assert.ok(statSync(river).size > 40000, 'sông đêm');
 });
-
-test('L125-T3: video mở rương + icon loot; tỉ lệ đóng băng', () => {
+test('L125-T3: hai rương có khung mở riêng và tỉ lệ cũ', () => {
   const ui = read('src/ui/festival-3d-runtime.js');
   const bbr = read('src/ui/bach-bao-ruong-runtime.js');
   const domain = read('src/domain/festival/festival-run.mjs');
-  assert.match(ui, /assets\/ui\/festival\/fx\/chest-(open|sheet)\.(mp4|webp)/);
-  assert.match(ui, /assets\/ui\/festival\/fx\/supreme-(open|sheet)\.(mp4|webp)/);
+  assert.match(ui, /supreme \? 'supreme' : 'chest'/);
   assert.match(ui, /hvChestFx/);
   assert.match(ui, /sh_ssr\.png/);
   assert.match(bbr, /const BETS = \[2, 10, 50\]/);
   assert.match(domain, /if \(r < 35\) return giveHeroShards\('ss', 30/);
   assert.match(domain, /if \(r < 45\) return giveHeroShards\('ssr', 40/);
-  for (const f of ['chest-open.mp4', 'supreme-open.mp4']) {
-    const p = join(root, 'assets/ui/festival/fx', f);
-    assert.equal(existsSync(p), true, f);
-    assert.ok(statSync(p).size > 80000, f);
+  for (const f of ['chest-0120.png', 'supreme-0120.png']) {
+    assert.ok(statSync(join(root, 'assets/ui/festival/fx/png', f)).size < 60 * 1024, f);
   }
 });
 

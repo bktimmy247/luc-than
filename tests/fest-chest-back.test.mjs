@@ -9,10 +9,11 @@ const read = rel => readFileSync(join(root, rel), 'utf8');
 
 test('L127-T1: mở rương xong mới hiện loot', () => {
   const ui = read('src/ui/festival-3d-runtime.js');
-  assert.match(ui, /chest-sheet\.webp|chest-open\.mp4/);
-  assert.match(ui, /supreme-sheet\.webp|supreme-open\.mp4/);
+  assert.match(ui, /createElement\('dialog'\)/);
+  assert.match(ui, /fx\.showModal\(\)/);
   assert.match(ui, /loot\.hidden = true/);
-  assert.match(ui, /showLoot/);
+  assert.match(ui, /revealChest\(fx\)/);
+  assert.match(ui, /else fx\.close\(\)/);
 });
 
 test('L127-T2: nút ‹ đóng ô rồi về Thành Chính', () => {
