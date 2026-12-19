@@ -13,19 +13,18 @@ export function buildBootAtlasIndex(root) {
     }
   }
   const bySlug = Object.create(null);
+  const idleBySlug = Object.create(null);
+  const clipFiles = clip => [clip?.file, ...(clip?.pages || []).map(page => page?.file)].filter(Boolean);
   for (const slug of readdirSync(characters).sort()) {
     const dir = join(characters, slug);
     const manifest = join(dir, 'runtime-meta.json');
     if (!existsSync(manifest)) continue;
     const meta = JSON.parse(readFileSync(manifest, 'utf8'));
-    const files = new Set();
-    for (const clip of Object.values(meta.clips || {})) {
-      if (clip?.file) files.add(clip.file);
-      for (const page of clip?.pages || []) if (page?.file) files.add(page.file);
-    }
-    bySlug[slug] = [...files];
+    bySlug[slug] = [...new Set(Object.values(meta.clips || {}).flatMap(clipFiles))];
+    const idle = [...new Set(clipFiles(meta.clips?.idle))];
+    if (idle.length) idleBySlug[slug] = idle;
   }
-  return { bySlug, ready };
+  return { bySlug, idleBySlug, ready };
 }
 
 export function installBootAtlasIndex(root) {

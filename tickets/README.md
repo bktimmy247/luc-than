@@ -120,6 +120,7 @@ Board GitHub không có. File `tickets/TKT-00xx/ticket.md` là nguồn sự th�
 | TKT-0156 | — | Bạch Diện tướng đầy đủ như Linh Đồng | LIVE (#152) |
 | TKT-0157 | — | iOS trận chết tab vì atlas S+ quá nặng | LIVE (#156) |
 | TKT-0158 | — | Audio trận phát cùng game trên iOS Chrome | LIVE (#157) |
+| TKT-0162 | — | Vào Sảnh trước, tải atlas chiến đấu sau | REVIEW |
 
 
 
