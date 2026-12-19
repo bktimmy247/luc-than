@@ -407,57 +407,70 @@
     };
   }
 
-  function shopIcon(it) {
-    if (it.sh_ss) return ART.sh_ss;
-    if (it.sh_ssr) return 'assets/result-icons-art/hero-shard-imagen.png';
-    if (it.chest) return ART.chest;
-    if (it.gems) return ART.gems;
-    if (it.supreme) return ART.supreme;
-    return ART.gold;
-  }
-  function shopTag(it) {
-    if (it.supreme || (it.sh_ssr && it.pts >= 1500)) return { cls: 't-super', label: 'Siêu' };
-    if (it.chest || it.sh_ssr || it.gems) return { cls: 't-rare', label: 'Hiếm' };
-    return { cls: 't-ok', label: 'Thường' };
-  }
-  function shopQty(it) {
-    return it.sh_ss || it.sh_ssr || it.gems || it.chest || it.supreme || 1;
-  }
-  function shopTitle(it) {
-    if (it.sh_ss) return 'Mảnh S';
-    if (it.sh_ssr) return it.pts >= 1500 ? 'Rương Mảnh SSR' : 'Túi Mảnh SSR';
-    if (it.chest) return 'Rương Báu';
-    if (it.gems) return 'Ngọc';
-    if (it.supreme) return 'Rương Chí Bảo';
-    return it.name;
+  const CABINET_ART = {
+    ss8: 'violet', ssr12: 'satchel', chest: 'chest', gems40: 'gems',
+    supreme: 'supreme', ssr40: 'reliquary'
+  };
+  const pointsFmt = n => Number(n || 0).toLocaleString('vi-VN');
+  const CABINET_LOTUS = '<svg viewBox="0 0 24 16" aria-hidden="true"><path fill="currentColor" d="M12 13C7 10 8 5 12 1c4 4 5 9 0 12ZM10 13C5 12 2 8 2 5c4 0 8 2 8 8Zm4 0c0-6 4-8 8-8 0 3-3 7-8 8ZM1 11c4 0 7 1 9 4-5 1-8-1-9-4Zm22 0c-1 3-4 5-9 4 2-3 5-4 9-4Z"/></svg>';
+  function cabinetName(it) {
+    if (it.sh_ss) return pointsFmt(it.sh_ss) + ' Mảnh S';
+    if (it.sh_ssr) return pointsFmt(it.sh_ssr) + ' Mảnh SSR';
+    if (it.gems) return pointsFmt(it.gems) + ' Ngọc';
+    return it.supreme ? 'Rương Chí Bảo' : 'Rương Báu';
   }
 
-  const PTS_CARDS = [{"slot": [15.365, 31.541, 13.021, 7.122], "name": [29.688, 31.541, 18.75, 7.122], "bar": [14.062, 40.262, 32.552, 1.89], "btn": [20.833, 43.314, 19.271, 3.198]}, {"slot": [55.99, 31.541, 13.021, 7.122], "name": [70.312, 31.541, 18.75, 7.122], "bar": [54.427, 40.262, 32.552, 1.89], "btn": [61.458, 43.314, 19.01, 3.198]}, {"slot": [15.365, 51.163, 13.021, 6.977], "name": [29.688, 51.163, 18.75, 6.977], "bar": [14.062, 60.756, 32.552, 2.18], "btn": [20.833, 63.953, 19.271, 3.198]}, {"slot": [55.99, 51.163, 13.021, 6.977], "name": [70.312, 51.163, 18.75, 6.977], "bar": [54.427, 60.756, 32.552, 2.18], "btn": [61.458, 63.953, 19.01, 3.198]}, {"slot": [15.365, 71.802, 13.021, 7.122], "name": [29.688, 71.802, 18.75, 7.122], "bar": [14.062, 82.558, 32.552, 2.035], "btn": [20.833, 85.756, 19.271, 3.198]}, {"slot": [55.99, 71.802, 13.021, 7.122], "name": [70.312, 71.802, 18.75, 7.122], "bar": [54.427, 82.558, 32.552, 2.035], "btn": [61.458, 85.756, 19.01, 3.198]}];
+  function chooseCabinet(host, id) {
+    const it = SHOP.find(entry => entry.id === id);
+    if (!it) return;
+    const pts = st().pts || 0;
+    const short = Math.max(0, it.pts - pts);
+    const buy = host.querySelector('[data-bbr-buy]');
+    if (!buy) return;
+    host.querySelectorAll('[data-pts-pick]').forEach(el => {
+      el.setAttribute('aria-pressed', String(el.dataset.ptsPick === id));
+    });
+    host.querySelector('[data-pts-name]').textContent = cabinetName(it);
+    host.querySelector('[data-pts-note]').textContent = short ? 'Thiếu ' + pointsFmt(short) + ' điểm' : '';
+    buy.dataset.bbrBuy = id;
+    buy.disabled = short > 0;
+    buy.textContent = 'Đổi · ' + pointsFmt(it.pts) + ' điểm';
+  }
+
   function paintShop() {
     const host = document.getElementById('hvShopPts');
     if (!host) return;
-    const b = st();
-    const pts = b.pts || 0;
-    const fmtN = n => Number(n || 0).toLocaleString('vi-VN');
-    const box = r => `left:${r[0]}%;top:${r[1]}%;width:${r[2]}%;height:${r[3]}%`;
-    // Owner 2026-11-03: Shop điểm on the approved Concept frame; real goods, real points, buy via data-bbr-buy.
-    host.innerHTML = `<div class="hv-ptsf">
-      <b class="hv-ptsf-title">Tụ Bảo Các</b>
-      <button type="button" class="hv-ptsf-x" data-pts-back aria-label="Về chọn chợ"></button>
-      <span class="hv-ptsf-pill p0"><img src="assets/items/materials/gold.png" alt="">${fmtN(P.gold)}</span>
-      <span class="hv-ptsf-pill p1"><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="">${fmtN(P.gems)}</span>
-      <span class="hv-ptsf-pill p2">${SO_IC}${fmtN(P.so)}</span>
-      <div class="hv-ptsf-badge">Điểm <b>${fmtN(pts)}</b></div>
-      ${SHOP.slice(0, 6).map((it, i) => {
-        const g = PTS_CARDS[i];
-        const tag = shopTag(it);
-        const low = pts < it.pts;
-        return `<span class="hv-ptsf-ic" style="${box(g.slot)}"><img src="${shopIcon(it)}" alt=""><em>x${shopQty(it)}</em></span>
-        <span class="hv-ptsf-name" style="${box(g.name)}"><b>${shopTitle(it)}</b><i class="hv-bbr-tag ${tag.cls}">${tag.label}</i></span>
-        <span class="hv-ptsf-cost${low ? ' is-low' : ''}" style="${box(g.bar)}">${fmtN(it.pts)} điểm</span>
-        <button type="button" class="hv-bbr-good hv-ptsf-btn${low ? ' is-low' : ''}" style="${box(g.btn)}" data-bbr-buy="${it.id}" ${low ? 'disabled' : ''} aria-label="Đổi ${shopTitle(it)}">ĐỔI</button>`;
-      }).join('')}
+    const pts = st().pts || 0;
+    const id = host.querySelector('[data-pts-pick][aria-pressed="true"]')?.dataset.ptsPick || 'chest';
+    const wasBuyFocused = document.activeElement === host.querySelector('[data-bbr-buy]');
+    host.innerHTML = `<div class="hv-ptsf hv-cabinet">
+      <h2 class="hv-cabinet-title">Tụ Bảo Các</h2>
+      <button type="button" class="hv-ptsf-x hv-cabinet-back" data-pts-back aria-label="Về Chợ Lục Châu">‹</button>
+      <div class="hv-cabinet-points" aria-live="polite"><b data-pts-balance>${pointsFmt(pts)}</b> điểm</div>
+      <div class="hv-cabinet-wallet">
+        <span><img src="${ART.gold}" alt="Vàng">${pointsFmt(P.gold)}</span>
+        <span><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="Ngọc">${pointsFmt(P.gems)}</span>
+        <span>${SO_IC}${pointsFmt(P.so)}</span>
+      </div>
+      <div class="hv-cabinet-shelves" role="group" aria-label="Sáu phần thưởng có thể đổi">
+        ${SHOP.map(it => `<button type="button" class="hv-cabinet-item" data-pts-pick="${it.id}" aria-pressed="false">
+          <img src="assets/ui/shop/tubao-${CABINET_ART[it.id]}.webp" alt="" loading="lazy" decoding="async">
+          <span class="hv-cabinet-label"><b>${cabinetName(it)}</b><span class="hv-cabinet-price">${CABINET_LOTUS}${pointsFmt(it.pts)}<span class="hv-cabinet-visually-hidden"> điểm</span></span></span>
+        </button>`).join('')}
+      </div>
+      <div class="hv-cabinet-checkout">
+        <div class="hv-cabinet-order" aria-live="polite">
+          <b data-pts-name></b><span data-pts-note></span>
+        </div>
+        <button type="button" class="hv-cabinet-redeem" data-bbr-buy disabled></button>
+      </div>
     </div>`;
+    chooseCabinet(host, id);
+    if (wasBuyFocused) {
+      const buy = host.querySelector('[data-bbr-buy]');
+      const target = buy.disabled ? host.querySelector('[data-pts-pick][aria-pressed="true"]') : buy;
+      target?.focus({ preventScroll: true });
+    }
   }
   window.paintBbrShop = paintShop;
 
@@ -567,6 +580,11 @@
       if (kind === 'supreme') openSupreme();
       else if (typeof openBachBaoChest === 'function') openBachBaoChest('chest');
       paintDesk();
+      return;
+    }
+    const pick = ev.target.closest('#hvShopPts [data-pts-pick]');
+    if (pick) {
+      chooseCabinet(pick.closest('#hvShopPts'), pick.dataset.ptsPick);
       return;
     }
     const buy = ev.target.closest('[data-bbr-buy]');
