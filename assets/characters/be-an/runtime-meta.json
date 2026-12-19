@@ -601,6 +601,120 @@
           "sfx/tangmen/tm_csc_h.wav"
         ]
       }
+    },
+    "ice": {
+      "frames": 17,
+      "pageFrames": 17,
+      "cols": 5,
+      "cellW": 224,
+      "cellH": 224,
+      "pivot": 112,
+      "foot": 202,
+      "durationMs": 1020,
+      "blend": "screen",
+      "pages": [
+        {
+          "file": "ice-3ca75810.webp",
+          "frames": 17,
+          "cols": 5
+        }
+      ],
+      "source": "derived:shield frames 0-16, ice ramp (scripts/hero/build-be-an-ice.py)"
+    },
+    "bd-cloud": {
+      "frames": 2,
+      "pageFrames": 2,
+      "cols": 1,
+      "cellW": 800,
+      "cellH": 435,
+      "pivot": 400,
+      "foot": 217,
+      "durationMs": 1000,
+      "blend": "source-over",
+      "pages": [
+        {
+          "file": "bd-cloud-f1ddbbad.webp",
+          "frames": 2,
+          "cols": 1
+        }
+      ],
+      "source": "derived:own renderer, numpy + PIL, fixed seeds (scripts/hero/build-be-an-winter.py)"
+    },
+    "bd-light": {
+      "frames": 1,
+      "pageFrames": 1,
+      "cols": 1,
+      "cellW": 800,
+      "cellH": 435,
+      "pivot": 400,
+      "foot": 217,
+      "durationMs": 1000,
+      "blend": "lighter",
+      "pages": [
+        {
+          "file": "bd-light-9138b7e3.webp",
+          "frames": 1,
+          "cols": 1
+        }
+      ],
+      "source": "derived:own renderer, numpy + PIL, fixed seeds (scripts/hero/build-be-an-winter.py)"
+    },
+    "bd-ground": {
+      "frames": 2,
+      "pageFrames": 2,
+      "cols": 1,
+      "cellW": 1024,
+      "cellH": 557,
+      "pivot": 512,
+      "foot": 278,
+      "durationMs": 1000,
+      "blend": "source-over",
+      "pages": [
+        {
+          "file": "bd-ground-44b1e1b7.webp",
+          "frames": 2,
+          "cols": 1
+        }
+      ],
+      "source": "derived:own renderer, numpy + PIL, fixed seeds (scripts/hero/build-be-an-winter.py)"
+    },
+    "bd-sprites": {
+      "frames": 6,
+      "pageFrames": 6,
+      "cols": 6,
+      "cellW": 64,
+      "cellH": 64,
+      "pivot": 32,
+      "foot": 32,
+      "durationMs": 1000,
+      "blend": "source-over",
+      "pages": [
+        {
+          "file": "bd-sprites-4c4ae5c9.webp",
+          "frames": 6,
+          "cols": 6
+        }
+      ],
+      "source": "derived:own renderer, numpy + PIL, fixed seeds (scripts/hero/build-be-an-winter.py)"
+    },
+    "bd-frost": {
+      "frames": 4,
+      "pageFrames": 4,
+      "cols": 1,
+      "cellW": 640,
+      "cellH": 348,
+      "pivot": 320,
+      "foot": 174,
+      "durationMs": 1000,
+      "blend": "source-over",
+      "pages": [
+        {
+          "file": "bd-frost-85924adb.webp",
+          "frames": 4,
+          "cols": 1
+        }
+      ],
+      "source": "derived:own renderer, numpy + PIL, fixed seeds (scripts/hero/build-be-an-winter.py)"
     }
   },
   "sources": {
@@ -676,8 +790,8 @@
         4412.820512820513,
         5212.820512820512
       ],
-      "vfxEnd": 5566.666666666666,
-      "recovery": 6650,
+      "vfxEnd": 9740,
+      "recovery": 9990,
       "sourcePhases": [
         [
           0,
