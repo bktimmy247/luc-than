@@ -5078,10 +5078,12 @@ async function performCoNuongAction(actor,action,target,e,battleId){
     }else{
       for(let wave=0;wave<3;wave++)for(let echo=0;echo<2;echo++){
         events.push({at:1380+wave*900+echo*300,release:true,wave,echo});
-        if(!echo)events.push({at:1380+wave*900+180,hit:wave});
+        // Owner 19/12/2026 ("Làm cả hai đợt"): the echo rings too, so each wave lands two contacts (hit wave*2+echo)
+        events.push({at:1380+wave*900+echo*300+180,hit:wave*2+echo});
       }
     }
     events.sort((a,b)=>a.at-b.at);
+    if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,victims);
     for(const event of events){
       if(!await wait(event.at)||!current())return;
       if(event.release){
@@ -5089,10 +5091,13 @@ async function performCoNuongAction(actor,action,target,e,battleId){
 
       }else{
         for(const victim of victims)present(()=>e.resolveCoNuongImpact(actor.id,cast.castId,victim.id,event.hit));
-        sound(kind==='basic'?'co-nuong-pierce':cue);
+        if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,9][event.hit>>1]||7,event.hit%2?0:[70,90,120][event.hit>>1]);
+        // the echo contact keeps the wave's one cue (the ultimate's audio is unchanged)
+        if(kind==='basic'||event.hit%2===0)sound(kind==='basic'?'co-nuong-pierce':cue);
       }
     }
     present(()=>e.finishCoNuongCast(actor.id,cast.castId));
+    if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
     state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;
     const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);updateActorHud(actor);
     if(!await wait(kind==='ultimate'?4500:2000)||!current())return;
@@ -5100,7 +5105,7 @@ async function performCoNuongAction(actor,action,target,e,battleId){
   setUnitState(actor,'idle',800);state.currentId=null;state.locked=false;
     if(battleHasWinner()){if(!await waitForDefeatExit(battleId))return;if(checkBattleEnd()){splusStateView();return;}}
     void advanceTurn();
-  }finally{info.abort.abort();coNuongActive.delete(info);if(coNuongMotion.get(actor.id)?.start===info.start)coNuongMotion.delete(actor.id);}
+  }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);info.abort.abort();coNuongActive.delete(info);if(coNuongMotion.get(actor.id)?.start===info.start)coNuongMotion.delete(actor.id);}
 }
 /* HV_KY_VAN_V1 */
 const KY_VAN_META={"schema":"ky-van-authored/v1","sourceCharacter":"kiemthe-green-screen-assets-v2.5.zip","sourceVfx":"SKILLPACK.zip / kunlun / kl_10_klzd_c,d","pending":[],"clips":{"basic":{"file":"basic.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"ultimate":{"file":"ultimate.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"bolt":{"file":"bolt.webp","cols":5,"frames":15,"cellW":260,"cellH":628,"durationMs":900,"ms":60,"blendMode":"screen","strike":{"contactFrame":5,"anchorX":130,"anchorY":540}},"impact":{"file":"impact.webp","cols":5,"frames":10,"cellW":128,"cellH":132,"durationMs":600,"ms":60,"blendMode":"screen"},"standing":{"file":"standing.webp","cols":1,"frames":1,"cellW":480,"cellH":440,"durationMs":1,"ms":1,"blendMode":"source-over"},"idle-0":{"file":"idle-0.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-1":{"file":"idle-1.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-2":{"file":"idle-2.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-3":{"file":"idle-3.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-4":{"file":"idle-4.webp","cols":4,"frames":16,"cellW":480,"cellH":440,"blendMode":"source-over"},"idle-5":{"file":"idle-5.webp","cols":4,"frames":3,"cellW":480,"cellH":440,"blendMode":"source-over"},"run":{"file":"run.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"hit":{"file":"hit.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"fall-die":{"file":"fall-die.webp","cols":6,"frames":18,"cellW":480,"cellH":440,"durationMs":3900.0240000000003,"frameDurationsMs":[216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668,216.668],"blendMode":"source-over"},"idle-authored-0":{"file":"idle-authored-0.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[41.666667,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":708.3333309999999,"rows":3},"idle-authored-1":{"file":"idle-authored-1.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":749.999997,"rows":3},"idle-authored-2":{"file":"idle-authored-2.webp","cols":3,"frames":9,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333],"durationMs":749.999997,"rows":3},"idle-authored-3":{"file":"idle-authored-3.webp","cols":3,"frames":3,"cellW":432,"cellH":668,"blendMode":"source-over","frameDurationsMs":[83.333333,83.333333,41.666667],"durationMs":208.33333299999998,"rows":3}},"idle":{"frameDurationsMs":[33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333,33.333,33.334,66.666,33.334,33.333,33.333,66.667,33.333,33.334,33.333,66.667,33.333],"durationMs":3466.667,"pageSize":16,"frames":83},"encoding":"WebP q90 derivatives with lossless alpha; RGBA sources retained in supplied ZIPs and source metadata.","idleVisual":{"schema":"honviet.authored-idle/v1","sourcePack":"kiemthe-ky-van-idle-atlas-only-30frame-24fps-v1.zip","sourcePackSha256":"4ad029dae93fd9f453568fae09d6bb845e6d238e7c07f436d06eda679a756efa","frames":30,"durationMs":2416.666658,"frameDurationsMs":[41.666667,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,83.333333,41.666667],"pageFrames":9,"pages":4,"cols":3,"cellW":432,"cellH":668,"pivot":"bottom-center","avatar":"avatar.webp","avatarFrame":12,"runtimeArtifactSha256":{"idle-authored-0.webp":"660c80056d9cd56e1b746ecc0a832c2939642890432020a626f7715a985f4b2d","idle-authored-1.webp":"2e6ae52e4adb3288bc845745dc07bf791b9c1d9face4994b1cc15708b5a20919","idle-authored-2.webp":"e75b27f9547983f33c3ed72f557e221a5c6c3cfe2ae8df01c31b5555ccf32167","idle-authored-3.webp":"569cd663702b980e69ea4578e5da9681654d1d2ee09f8ce6e302f9fc7d3f91da","avatar.webp":"d15001dbdd84a1291b9f544a4593c1e7e59a82805939531c4c3f7c53faa7ba2b"},"avatarFileSha256":"d15001dbdd84a1291b9f544a4593c1e7e59a82805939531c4c3f7c53faa7ba2b","contentSize":[432,668],"fitPolicy":"contain, centered horizontally, bottom anchored"}};
@@ -5200,9 +5205,31 @@ async function beginKyVanAction(actor,action,target,battleId){
  }catch(error){finishKyVanAction(info);if(error.name!=='AbortError')console.error('Kỷ Vân asset readiness failed',error);return null;}
 }
 async function waitKyVanMarker(info,marker,battleId){
- const at=marker==='release'?(info.action==='ultimate'?1730:650):marker==='impact'?(info.action==='ultimate'?2240:1050):KY_VAN_META.clips[info.action].durationMs;
+ const at=typeof marker==='number'?marker:marker==='release'?(info.action==='ultimate'?1730:650):marker==='impact'?(info.action==='ultimate'?2240:1050):KY_VAN_META.clips[info.action].durationMs;
  while(state.battleId===battleId){if(__hvIsSkipping()||kyVanElapsed(info)>=at)return true;if(!await sleepVisualMilliseconds(Math.min(40,(at-kyVanElapsed(info))/info.speed),battleId))break;}
  finishKyVanAction(info);return false;
+}
+// Owner 19/12/2026 ("Làm cả hai đợt"): the ultimate's lightning lands in three waves (front row, every enemy, back
+// row), so each enemy is struck twice; each strike now resolves its share of the ultimate the moment the bolt touches
+// (domain resolveContactImpact, the stun still rolls once), with a camera shake per strike and a held frame per wave.
+async function resolveKyVanCast(e,info,actor,battleId){
+ const result=e.act(actor.id,'ultimate',null,{deferContacts:true});if(!result.ok||!result.castId)return result; // confusion can turn it into a basic
+ const strikes=[...(info.lightningStrikes||[])].filter(s=>result.targetIds.includes(s.target.id)).sort((a,b)=>a.at-b.at);
+ const total=new Map();for(const s of strikes)total.set(s.target.id,(total.get(s.target.id)||0)+1);
+ const done=new Map(),wave=at=>at<2180?0:at<2860?1:2,felt=new Set();
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,result.targetIds.map(getUnit));
+ try{
+  for(const s of strikes){
+   if(!await waitKyVanMarker(info,s.at+60,battleId))return {ok:false};
+   const id=s.target.id,k=done.get(id)||0;done.set(id,k+1);
+   e.resolveContactImpact(actor.id,result.castId,id,k,total.get(id));
+   const w=wave(s.at);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,9][w],felt.has(w)?0:[70,90,120][w]);felt.add(w);
+   updateTeamCounters();splusStateView();
+  }
+  // an enemy the bolts never reached (outside the six formation slots) still takes the whole ultimate
+  for(const id of result.targetIds)if(!total.has(id))e.resolveContactImpact(actor.id,result.castId,id,0,1);
+  e.finishContactCast(actor.id,result.castId);updateTeamCounters();splusStateView();return result;
+ }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);}
 }
 function finishKyVanAction(info){if(!info)return;info.abort.abort();info.lease?.release();kyVanActive.delete(info);if(info.actor._kyVanAction===info)delete info.actor._kyVanAction;}
 function cancelKyVanActions(){for(const info of [...kyVanActive])finishKyVanAction(info);}
@@ -5335,14 +5362,20 @@ function drawTieuPhongFx(ctx){
 async function resolveTieuPhongCast(e,info,actor,action,target,battleId){
  if(action!=='ultimate')return e.act(actor.id,action,target?.id);
  const result=e.act(actor.id,action,target?.id,{deferTieuPhong:true});if(!result.ok)return result;
- for(const hit of info.impacts){
-  if(!await waitTieuPhongMarker(info,hit.at,battleId))return {ok:false};
-  e.resolveTieuPhongImpact(actor,result.castId,hit.wave,hit.targetId);
-  // Show each pass as it contacts its own target, never aggregate all three.
-  
-  updateTeamCounters();splusStateView();
- }
- e.finishTieuPhongCast(actor,result.castId);return result;
+ // Owner 19/12/2026 ("Làm cả hai đợt"): the arena dims while the three passes sweep, every pass shakes the
+ // camera as it hits (harder each pass) and the first contact of a pass holds the frame (legacyUltFeel).
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,info.impacts.map(h=>getUnit(h.targetId)));
+ try{
+  const felt=new Set();
+  for(const hit of info.impacts){
+   if(!await waitTieuPhongMarker(info,hit.at,battleId))return {ok:false};
+   e.resolveTieuPhongImpact(actor,result.castId,hit.wave,hit.targetId);
+   // Show each pass as it contacts its own target, never aggregate all three.
+   (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[4,6,9][hit.wave]||6,felt.has(hit.wave)?0:[60,80,110][hit.wave]);felt.add(hit.wave);
+   updateTeamCounters();splusStateView();
+  }
+  e.finishTieuPhongCast(actor,result.castId);return result;
+ }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);}
 }
 
 
@@ -5530,6 +5563,10 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
   return result;
  }
  const result=e.act(actor.id,action,target?.id,{deferTichDao:true});if(!result.ok)return result;
+ // Owner 19/12/2026 ("Làm cả hai đợt"): the arena dims for the three strikes and the rain; every strike shakes
+ // the camera and holds the frame for a beat, harder each strike, the execution hardest (legacyUltFeel).
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,units.filter(u=>u.team!==actor.team&&u.hp>0));
+ try{
  const spotOf=strike=>{
   if(typeof e.tichDaoStrikeTarget!=='function')return null;
   const victim=e.tichDaoStrikeTarget(actor.id,result.castId,strike);
@@ -5555,19 +5592,19 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
  {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
  if(!await at(775)){return {ok:false};}
  strikeVfx(0);
- e.resolveTichDaoImpact(actor,result.castId,0);
+ e.resolveTichDaoImpact(actor,result.castId,0);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,5,70);
  
  updateTeamCounters();splusStateView();
  if(!await at(1191.667)){return {ok:false};}
  {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
  if(!await at(1441.667)){return {ok:false};}
  strikeVfx(1);
- e.resolveTichDaoImpact(actor,result.castId,1);
+ e.resolveTichDaoImpact(actor,result.castId,1);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,7,90);
  
  updateTeamCounters();splusStateView();
  if(!await at(2330)){return {ok:false};}
  strikeVfx(2);
- e.resolveTichDaoImpact(actor,result.castId,2);
+ e.resolveTichDaoImpact(actor,result.castId,2);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,9,110);
  
  updateTeamCounters();splusStateView();
  // Mưa kiếm kết liễu trong phase-08 (2330-2705ms), tối đa 2 mục tiêu.
@@ -5579,7 +5616,7 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
   const visible=getUnit(victim.id);if(visible)spawnTichDaoVfx('rain',visible.x,visible.y,info);
   tichDaoSfx('tich-dao-sword-rain',info);
   if(!await at(atMs+250))return {ok:false};
-  const ex=e.resolveTichDaoExecution(actor,result.castId,victim.id);
+  const ex=e.resolveTichDaoExecution(actor,result.castId,victim.id);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,11,120);
   if(ex.executed.length){
    // Mist appears only on a successful execution, at the exact victim/rain anchor.
    spawnTichDaoVfx('mist',visible.x,visible.y,info,visible);
@@ -5596,6 +5633,7 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
  
  updateTeamCounters();splusStateView();
  e.finishTichDaoCast(actor,result.castId);return result;
+ }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);}
 }
 
 
@@ -5753,6 +5791,33 @@ const hvScreenFx = (() => {
   return { start, punch, stop, get active() { return !!state; } };
 })();
 if (typeof window !== 'undefined') window.HvScreenFx = hvScreenFx;
+// Owner 19/12/2026 ("Làm cả hai đợt"): the SSR heroes on their older runtimes get the weight the reworked
+// ultimates have. While the ultimate plays the arena dims around the caster and the enemies (dark only, never a
+// flash), and every contact that lands numbers shakes the camera, the first contact of a beat holding the frame.
+const legacyUltFeel=(()=>{
+  let cur=null;
+  const quiet=()=>(typeof __hvIsSkipping==='function'&&__hvIsSkipping())||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION);
+  function begin(actor,foes,options={}){
+    if(!actor)return;
+    if(cur)end();
+    const mine={actorId:actor.id,battleId:state.battleId,dim:options.dim!==false,shake:options.shake!==false};
+    cur=mine;
+    // never leave the arena dimmed if a cast is cut short (scene change, skip, defeat)
+    mine.timer=setTimeout(()=>{if(cur===mine)end();},10000);
+    if(mine.dim&&!quiet())try{hvScreenFx.punch(0,{hero:actor,foes:(foes||[]).filter(Boolean)});}catch(_){}
+  }
+  function beat(actor,shake=5,hold=0){
+    if(!cur||cur.actorId!==actor?.id||cur.battleId!==state.battleId||quiet())return;
+    if(cur.shake&&shake>0&&typeof cameraShake!=='undefined')cameraShake=Math.max(cameraShake,shake);
+    if(hold>0&&typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,performance.now()+hold);
+  }
+  function end(actor){
+    if(!cur||(actor&&cur.actorId!==actor.id))return;
+    const dimmed=cur.dim;clearTimeout(cur.timer);cur=null;
+    if(dimmed)try{hvScreenFx.stop();}catch(_){}
+  }
+  return {begin,beat,end,get active(){return cur;}};
+})();
 
 function hongThuongSpotFor(actor,unitLike,side){
  if(!actor||!unitLike)return null;
@@ -11265,16 +11330,20 @@ async function performSplusAction(actor, action, target) {
   }else if(kyAction){
     if(!await waitKyVanMarker(kyAction,'release',battleId))return;
     presentationTrace?.marker('release',{actionId:presentationId});
-    if(!await waitKyVanMarker(kyAction,'impact',battleId))return;
+    // the ultimate resolves strike by strike in resolveKyVanCast
+    if(kyAction.action!=='ultimate'&&!await waitKyVanMarker(kyAction,'impact',battleId))return;
   } else if(linhAction){
     if(!await waitLinhDongMarker(linhAction,'release',battleId))return;
     emitLinhDongRelease(linhAction);
     presentationTrace?.marker('release',{actionId:presentationId});
-    if(!await waitLinhDongMarker(linhAction,'impact',battleId))return;
+    // the ultimate resolves sweep by sweep in resolveLinhDongCast
+    if(linhAction.action!=='ultimate'&&!await waitLinhDongMarker(linhAction,'impact',battleId))return;
   } else if(bachAction){
     if(!await waitBachDienMarker(bachAction,'release',battleId))return;
     emitBachDienRelease(bachAction);
     presentationTrace?.marker('release',{actionId:presentationId});
+    // Owner 19/12/2026 ("Làm cả hai đợt"): Bạch Diện's single-target ultimate dims the arena from the release
+    if(bachAction.action==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,[target]);
     if(!await waitBachDienMarker(bachAction,'impact',battleId))return;
   } else {
     const origin={x:actor.baseX,y:actor.baseY};
@@ -11305,9 +11374,10 @@ async function performSplusAction(actor, action, target) {
   }
   const totals=new Map();let result;splusPresentation=totals;
   presentationTrace?.marker('impact',{actionId:presentationId,targetId:target?.id||null});
-  try{result=spearAction?await resolveHongThuongCast(e,spearAction,actor,action,target,battleId):shadowAction?await resolveTichDaoCast(e,shadowAction,actor,action,target,battleId):fanAction?await resolveTieuPhongCast(e,fanAction,actor,action,target,battleId):e.act(actor.id,action,target?.id);}finally{flushSplusPresentation();splusPresentation=null;}
+  try{result=spearAction?await resolveHongThuongCast(e,spearAction,actor,action,target,battleId):shadowAction?await resolveTichDaoCast(e,shadowAction,actor,action,target,battleId):fanAction?await resolveTieuPhongCast(e,fanAction,actor,action,target,battleId):kyAction&&kyAction.action==='ultimate'?await resolveKyVanCast(e,kyAction,actor,battleId):linhAction&&linhAction.action==='ultimate'?await resolveLinhDongCast(e,linhAction,actor,battleId):e.act(actor.id,action,target?.id);}finally{flushSplusPresentation();splusPresentation=null;}
   if(linhAction)linhAction.impactResolved=true;
   if(bachAction)bachAction.impactResolved=true;
+  if(bachAction&&bachAction.action==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,10,130);
   if(!spearAction&&!shadowAction&&!fanAction&&!kyAction&&!linhAction&&!bachAction)triggerImpactPresentation(actor,target,action);
   if(result.ok){state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);}
   updateTeamCounters();splusStateView();updateActorHud(actor);
@@ -11328,6 +11398,7 @@ async function performSplusAction(actor, action, target) {
     if(typeof finishLinhDongAction==='function')finishLinhDongAction(linhAction);
   } else if(bachAction){
     if(!await waitBachDienMarker(bachAction,'recovery:end',battleId))return;
+    if(bachAction.action==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
     if(typeof finishBachDienAction==='function')finishBachDienAction(bachAction);
   } else {
     if(actor._commonVfxPhase&&!await sleepVisualMilliseconds(actor._commonVfxPhase.hitStop+actor._commonVfxPhase.impactHold,battleId))return;
@@ -11638,6 +11709,7 @@ function drawSplusToken(context, unit, time) {
     for(const finish of [...__hvSkipWaiters])finish();
     state.mode = mode;
     state.ultimateFocus = null;
+    (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end();
     resetActionDamageTotal();
     state.round = 0;
     state.queue = [];
@@ -12970,7 +13042,8 @@ function drawBattleFootShadow(context,unit,time){
     cameraFocus = stableLucAnhUltimate ? { x: WORLD.width / 2, y: WORLD.height / 2 } : { x: fx, y: fy - 42 };
     cameraZoom = stableLucAnhUltimate ? 0 : Math.max(cameraZoom, REDUCED_MOTION ? 0 : 0.035 + level * 0.055);
     cameraShake = stableLucAnhUltimate ? 0 : Math.max(cameraShake, REDUCED_MOTION ? 0 : 3 + level * 8);
-    cameraFlash = stableLucAnhUltimate ? 0 : Math.max(cameraFlash, REDUCED_MOTION ? 0 : 0.08 + level * 0.18);
+    // Owner 17/12/2026 ("e ko được dùng chớp trắng nữa"): Ông Phở's ultimate lands without the pale screen flash
+    cameraFlash = stableLucAnhUltimate || (action === "ultimate" && isOngPho(actor)) ? 0 : Math.max(cameraFlash, REDUCED_MOTION ? 0 : 0.08 + level * 0.18);
     cameraFlashColor = action === "ultimate" ? "255,218,126" : actor.team === TEAM_PLAYER ? "255,239,205" : "255,185,168";
     // owner 11/11: boss co clip VFX -> chi rung, khong chop, khong vong tron ve bang code.
     if (typeof honVietHuntSkipFx === "function" && honVietHuntSkipFx(actor)) { cameraFlash = 0; return; }
@@ -14493,7 +14566,7 @@ function beginLinhDongAction(actor,action,target,battleId,actionId=null){
 async function waitLinhDongMarker(info,markerType,battleId){
   if(!info)return false;
   const timeline=LINH_DONG_TIMELINE[info.action];
-  const targetMs=markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
+  const targetMs=typeof markerType==='number'?markerType:markerType==='release'?timeline.releaseMs:markerType==='impact'?timeline.impactMs:timeline.recoveryEndMs;
   while(state.battleId===battleId){
     if(__hvIsSkipping()){info.clock.advance(targetMs);return true;}
     const wall=Math.max(0,performance.now()-info.startedAt);
@@ -14503,6 +14576,24 @@ async function waitLinhDongMarker(info,markerType,battleId){
     if(!await sleepVisualMilliseconds(Math.min(remaining,40),battleId))return false;
   }
   return false;
+}
+// Owner 19/12/2026 ("Làm cả hai đợt"): the ghost swarm sweeps through the enemy team for most of the clip, so the
+// ultimate lands as three sweeps (LINH_DONG_ULT_SWEEPS, the last on the old impact marker) sharing the old total
+// (domain resolveContactImpact, the silence on the last sweep), each sweep shaking the camera and holding the frame.
+const LINH_DONG_ULT_SWEEPS=[900,1250,1600];
+async function resolveLinhDongCast(e,info,actor,battleId){
+  const result=e.act(actor.id,'ultimate',null,{deferContacts:true});if(!result.ok||!result.castId)return result; // confusion can turn it into a basic
+  (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,result.targetIds.map(getUnit));
+  try{
+    const n=LINH_DONG_ULT_SWEEPS.length;
+    for(let k=0;k<n;k++){
+      if(!await waitLinhDongMarker(info,LINH_DONG_ULT_SWEEPS[k],battleId))return {ok:false};
+      for(const id of result.targetIds)e.resolveContactImpact(actor.id,result.castId,id,k,n);
+      (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,10][k],[70,90,120][k]);
+      updateTeamCounters();splusStateView();
+    }
+    e.finishContactCast(actor.id,result.castId);return result;
+  }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);}
 }
 function emitLinhDongRelease(info){
   if(!info||info.releasePlayed)return false;
@@ -15400,6 +15491,10 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     state.ultimateFocus = action === "ultimate"
       ? createCombatUltimateFocus(actor, presentationTargets(actor, target, action))
       : null;
+    // Owner 19/12/2026 ("Làm cả hai đợt"): Ông Phở's and Thầy Mo's ultimates dim the arena and land with a held
+    // frame; Lục Anh keeps the steady camera she was given (no dim, no shake), only the held frame.
+    const legacyUlt=action==="ultimate"&&(usesOngPhoUltimate||usesThayMoAuthored||usesLucAnh);
+    if(legacyUlt)(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,presentationTargets(actor,target,action),{dim:!usesLucAnh,shake:!usesLucAnh});
     const dinhLoiCastMoveMs=Math.min(380,TIMING.approach);
     if(usesLucAnh){
       if(!await __hvSkillMovement.approach(actor,action,target,battleId))return;
@@ -15556,6 +15651,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     if(bachImpact){bachImpact.clock.advance(BACH_DIEN_TIMELINE[bachImpact.action].impactMs);bachImpact.impactResolved=true;}
     if(resolveAtImpact){phase1Trace?.marker('impact',{actionId:phase1ActionId,targetId:target?.id||null,position:{x:target?.x??actor.x,y:target?.y??actor.y}});resolveAction(actor, action, target, phase1ActionId);}
     if(!usesThayMoAuthored && !usesLucAnh && !usesLinhDong && !usesBachDien) triggerImpactPresentation(actor, target, action);
+    if(legacyUlt)(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,usesThayMoAuthored?11:0,usesThayMoAuthored?130:110);
     if(usesOngPhoGif && action === "basic" && actor._ongPhoBasicSecondHitPlan){
       const plan=actor._ongPhoBasicSecondHitPlan; delete actor._ongPhoBasicSecondHitPlan;
       // v3.17.3 chain semantics: strike #2 is the SAME complete authored basic attack.
@@ -15715,6 +15811,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     }
 
     state.ultimateFocus = null;
+    if(legacyUlt)(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
     phase1Trace?.marker('recovery',{actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
     if(actionRec)showActionTotal((Number(actionRec.damage)||0)-actionTotalsBefore.damage,(Number(actionRec.healing)||0)-actionTotalsBefore.healing);
     phase1Trace?.complete({actionId:phase1ActionId,position:{x:actor.x,y:actor.y}});
