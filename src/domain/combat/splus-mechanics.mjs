@@ -168,9 +168,10 @@ export function createSplusMechanics(options={}) {
   // Owner 17/12/2026: "nếu tướng mà ulti đơn thì damage sẽ phải tương đương với ulti toàn đội của tướng khác".
   // Ulti toàn đội gây 200% Công lên MỖI địch còn sống, nên ulti đánh 1 địch gây 200% × số địch còn sống lúc ra đòn
   // (6 địch = 1200%), không bao giờ thấp hơn mức riêng cũ của tướng (280%, Nyx 310%).
-  // Owner 17/12/2026 chọn "Trần 600%": tối đa 600% để ulti đơn không hạ gục ngay một tướng đầy máu.
-  const SOLO_ULT_PER_FOE=2,SOLO_ULT_CAP=6;
-  function soloUltPower(actor,base){return Math.max(base,Math.min(SOLO_ULT_CAP,SOLO_ULT_PER_FOE*foes(actor).length));}
+  // Owner 17/12/2026 chọn "Trần 600%", rồi 20/12/2026 bỏ trần: tổng ulti đơn phải bằng tổng ulti toàn đội.
+  // Owner 20/12/2026: a single-target ult deals in total what a 200% team ult deals across every living enemy (no cap).
+  const SOLO_ULT_PER_FOE=2;
+  function soloUltPower(actor,base){return Math.max(base,SOLO_ULT_PER_FOE*foes(actor).length);}
   const INK_SET=new Set(['inkMark','speedDown','armorDown']);
   function khaosInk(actor,target){
     mark(actor,target,'inkMark',0,{turns:3,stack:true,maxStacks:3,polarity:'debuff',iconId:'inkMark'});
