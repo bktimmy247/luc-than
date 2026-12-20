@@ -74,20 +74,51 @@ test('the change is additive: everything main had is unchanged except the stage 
 
 test('no near-white frame is ever drawn: held frames map to a frame of the same clip that is not held', () => {
   const g = sandbox();
+  // This frame-selection test spies on sprite draws. Supply atlas pages, but do not decode images.
+  g.Image = class { complete = false; };
   const hold = vm.runInContext('AUTHORED_VFX_HOLD', g);
   for (const slug of HELD) assert.ok(slug + '|vfx-ultimate' in hold, slug + ': bursts held');
   for (const [k, t] of Object.entries(hold)) {
-    const [slug, key] = k.split('|'), n = pack(slug).clips[key].frames;
+    const [slug, key] = k.split('|'), clip = pack(slug).clips[key], n = clip.frames;
     for (const [from, to] of Object.entries(t)) assert.ok(Number(from) < n && to >= 0 && to < n && !(String(to) in t), `${k} ${from}->${to}`);
     const drawn = [];
     g.authoredSprite = (ctx, def, kk, frame) => { drawn.push(frame); return true; };
-    const def = {slug, clips: {[key]: {frames: n, frameMs: 90, cellH: 200}}};
+    const pages = (clip.pages || [clip]).map(page => ({...page, src: hero(slug).vfxBase + page.file}));
+    const def = {slug, clips: {[key]: {...clip, frameMs: 90, pages, pageFrames: clip.pageFrames || clip.cols * clip.rows}}};
     for (let age = 0; age < n * 90; age += 15) g.drawAuthoredVfxClip({}, def, key, age, 0, 0, 200);
     for (const f of Object.keys(t)) assert.ok(!drawn.includes(Number(f)), `${k}: frame ${f} is never drawn`);
     assert.equal(new Set(drawn).size, n - Object.keys(t).length, `${k}: every other frame still plays`);
   }
   // a hero without an entry takes no new path
   assert.equal(g.authoredHoldFrame({slug: 'khaos'}, 'vfx-ultimate', 12), 12);
+});
+
+test('reflected Lăng Nguyệt spear edges use the held atlas frame too', () => {
+  const clip = pack('lang-nguyet').clips['vfx-ultimate'];
+  const meta = {...clip, pages: [{...clip, src: hero('lang-nguyet').vfxBase + clip.file}], pageFrames: clip.cols * clip.rows};
+  const g = sandbox();
+  const key = 'vfx-ultimate', def = {slug: 'lang-nguyet', clips: {[key]: meta}};
+  const frames = [], cells = [], reflections = [];
+  const image = {complete: true, naturalWidth: clip.atlasWidth};
+  const cell = {};
+  g.authoredSprite = (_ctx, _def, _key, frame) => { frames.push(frame); return true; };
+  g.authoredPage = (_def, _key, pageIndex, page) => {
+    assert.equal(pageIndex, 0);
+    assert.equal(page, meta.pages[0]);
+    return image;
+  };
+  g.authoredCellCached = (im, sx, sy) => {
+    assert.equal(im, image);
+    cells.push(sy / clip.cellH * clip.cols + sx / clip.cellW);
+    return cell;
+  };
+  const ctx = new Proxy({}, {get(_target, key) {
+    return key === 'drawImage' ? bmp => reflections.push(bmp) : () => {};
+  }});
+  g.drawAuthoredVfxClip(ctx, def, key, 7 * clip.frameMs, 0, 0, 200);
+  assert.deepEqual(frames, [8], 'base draw skips the held frame 7');
+  assert.deepEqual(cells, [8], 'reflection also skips the held frame 7');
+  assert.deepEqual(reflections, [cell, cell], 'left and top edges are drawn from frame 8');
 });
 
 const enemies = [[1065, 340], [1065, 520], [1065, 700], [1235, 340], [1235, 520], [1235, 700]].map(([x, y], i) => ({id: 'e' + i, x, y, h: 230}));
