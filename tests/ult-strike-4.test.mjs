@@ -8,7 +8,8 @@ import vm from 'node:vm';
 // AUTHORED_VFX_HOLD draws their star/core bursts as a neighbouring frame, and Khiết Đan's snow-white comet landings take
 // the wash colour (no white flash). Additive data only, the hero's own frames only.
 const runtime = readFileSync('src/runtime/authored-hero.js', 'utf8');
-const NINE = ['tieu-linh', 'lang-nguyet', 'nguyet-diep', 'khiet-dan', 'thiet-hac-dao-nhan', 'thiet-thi-ma-quan', 'can-hon-phan-quan', 'dinh-ba-hai-tac-cam', 'xich-nhat-dao-dong'];
+// Lăng Nguyệt now uses the dedicated v10 spear atlas; see its replacement contract below.
+const LEGACY_STRIKES = ['tieu-linh', 'nguyet-diep', 'khiet-dan', 'thiet-hac-dao-nhan', 'thiet-thi-ma-quan', 'can-hon-phan-quan', 'dinh-ba-hai-tac-cam', 'xich-nhat-dao-dong'];
 const HELD = ['tieu-linh', 'lang-nguyet', 'thiet-hac-dao-nhan', 'xich-nhat-dao-dong'];
 const NEW = ['sweep', 'wash', 'linger', 'strike'];
 const hero = slug => JSON.parse(readFileSync(`assets/characters/${slug}/hero.json`, 'utf8'));
@@ -24,8 +25,8 @@ function sandbox(extra = {}) {
   return g;
 }
 
-test('each of the nine heroes adds its new blocks, owner-sourced, with its own clips and frames', () => {
-  for (const slug of NINE) {
+test('each remaining round-four hero adds its new blocks, owner-sourced, with its own clips and frames', () => {
+  for (const slug of LEGACY_STRIKES) {
     const u = hero(slug).battle.actions.ultimate, c = u.cinematic, clips = pack(slug).clips;
     assert.ok(strikes(c).length >= 1, slug + ': at least one strike');
     assert.ok(c.wash || c.slashes, slug + ': element wash');
@@ -53,7 +54,7 @@ test('each of the nine heroes adds its new blocks, owner-sourced, with its own c
 });
 
 test('the change is additive: everything main had is unchanged except the stage variant tuning keys', () => {
-  for (const slug of NINE) {
+  for (const slug of LEGACY_STRIKES) {
     const was = mainHero(slug); if (!was) continue; // shallow clone without origin/main
     const now = structuredClone(hero(slug)), u = now.battle.actions.ultimate, w = was.battle.actions.ultimate;
     for (const k of NEW) if (!w.cinematic[k]) delete u.cinematic[k];
@@ -93,6 +94,38 @@ test('no near-white frame is ever drawn: held frames map to a frame of the same 
   assert.equal(g.authoredHoldFrame({slug: 'khaos'}, 'vfx-ultimate', 12), 12);
 });
 
+test('Lăng Nguyệt v10: spear atlas, release cue and contacts stay aligned in config and embed', () => {
+  const h = hero('lang-nguyet'), u = h.battle.actions.ultimate;
+  const clip = pack('lang-nguyet').clips['vfx-ultimate'];
+  const g = sandbox(), key = h.sourceId;
+  const line = readFileSync('battle.html', 'utf8').split('\n').find(l => l.startsWith('var AUTHORED_HEROES='));
+  assert.ok(line, 'folded runtime must carry the authored hero table');
+  const embedded = JSON.parse(line.slice('var AUTHORED_HEROES='.length, -1))[key];
+  assert.ok(embedded, 'the shipped hero must be in the authored table');
+  assert.deepEqual(embedded.battle.actions.ultimate, u);
+  assert.deepEqual(embedded.sfxCues, Object.keys(h.sfx));
+  assert.equal(u.cinematic, undefined, 'no old cinematic or full-screen flash');
+  assert.deepEqual(u.sfx, [{cue: 'lang-nguyet-ultimate', at: 'release', lead: 0}]);
+  assert.equal(h.sfx[u.sfx[0].cue], 'lang-nguyet/ultimate.wav');
+  assert.deepEqual(h.kit.ultimate.fx, {kind: 'damage', target: 'aoe_enemy', power: 2.1});
+  assert.equal(u.area.vfx, 'vfx-ultimate');
+  assert.equal(u.area.single, true, 'one screen-scale atlas, not a copy per target');
+  assert.equal(clip.sourceClip, 'spear-cylinder-v10');
+  assert.deepEqual([clip.frames, clip.frameMs], [40, 200]);
+  const contacts = clip.vfxSource.timings.hit_times_s;
+  assert.equal(contacts.length, 12, 'visual contacts do not define the engine hit count');
+  assert.deepEqual(u.hits, contacts.map(t => u.release + Math.round(t * 1000)));
+  assert.equal(u.vfxEnd, u.release + clip.frames * clip.frameMs);
+  assert.ok(u.hits.at(-1) < u.vfxEnd && u.recovery >= u.vfxEnd);
+  const atlas = embedded.clips[u.area.vfx];
+  assert.deepEqual([atlas.frames, atlas.frameMs], [clip.frames, clip.frameMs]);
+  assert.equal(atlas.pages[0].src, h.vfxBase + clip.file);
+  const reflect = vm.runInContext('AUTHORED_VFX_REFLECT', g)['lang-nguyet|vfx-ultimate'];
+  assert.equal(reflect.depth, 50, 'keep edge continuation active');
+  assert.match(reflect.bits, /^[0-9a-f]+$/);
+  assert.ok(reflect.bits.length <= clip.frames && /[1-9a-f]/.test(reflect.bits));
+});
+
 test('reflected Lăng Nguyệt spear edges use the held atlas frame too', () => {
   const clip = pack('lang-nguyet').clips['vfx-ultimate'];
   const meta = {...clip, pages: [{...clip, src: hero('lang-nguyet').vfxBase + clip.file}], pageFrames: clip.cols * clip.rows};
@@ -122,8 +155,8 @@ test('reflected Lăng Nguyệt spear edges use the held atlas frame too', () => 
 });
 
 const enemies = [[1065, 340], [1065, 520], [1065, 700], [1235, 340], [1235, 520], [1235, 700]].map(([x, y], i) => ({id: 'e' + i, x, y, h: 230}));
-test('the strikes of the nine draw finite frames inside the ulti, under and over the heroes, and skipping hides them', () => {
-  for (const slug of NINE) for (const reduced of [false, true]) for (const skip of [false, true]) {
+test('round-four cinematic strikes draw finite frames inside the ulti, under and over the heroes, and skipping hides them', () => {
+  for (const slug of LEGACY_STRIKES) for (const reduced of [false, true]) for (const skip of [false, true]) {
     const sprites = [];
     let depth = 0;
     const ctx = new Proxy({}, {get(t, k) { if (k === 'save') return () => depth++; if (k === 'restore') return () => depth--; if (k in t) return t[k]; return () => {}; }, set(t, k, v) { t[k] = v; return true; }});
@@ -162,7 +195,7 @@ test('a victim of an ulti with an element wash flashes in that colour, not white
   const g = sandbox({getUnit: id => units[id]});
   g.authoredBodyHeight = u => u.h || 230;
   const victim = {flash: 0.9, flashMs: 160, knock: 0.18, delay: 80, knockMs: 140, recoverMs: 520};
-  for (const slug of NINE) {
+  for (const slug of LEGACY_STRIKES) {
     const u = hero(slug).battle.actions.ultimate;
     if (!u.cinematic.feel?.victim) continue;
     g.authoredFeel.knocks.clear();

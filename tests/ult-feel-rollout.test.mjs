@@ -9,6 +9,7 @@ const battle = readFileSync(new URL('../battle.html', import.meta.url), 'utf8');
 const ROLLOUT = ['thach-dien-phat-tu', 'lang-tieu', 'hoa-tinh-lan', 'da-diep', 'nyx'];
 // Owner 14/12/2026 "làm toàn bộ tướng còn lại": every other ultimate, except Lang Van (PR #521 owns her cinematic).
 const ALL = readdirSync(new URL('../assets/characters/', import.meta.url)).filter(s => existsSync(new URL(`../assets/characters/${s}/hero.json`, import.meta.url)) && ult(s)).sort();
+const REPLACED_WITH_SPEAR = 'lang-nguyet'; // v10 has its own atlas, timing and playback contract in ult-strike-4.
 const WAITING = ['lang-van', 'bach-dien']; // Lang Van: PR #521. Bach Dien: battle.owner legacy, drawn by her own canvas runtime
 const BESPOKE = ['chu-tuoc-hoa-than', 'kim-o-chien-than']; // owner-approved sweep / solar looks: feel only
 // Owner 15/12/2026: Tho A's ultimate now throws javelin volleys at every enemy (it used to only shield allies), so it
@@ -27,9 +28,10 @@ test('each rolled-out ultimate declares a feel block with impact weight and foll
   }
 });
 
-test('every ultimate has the feel layer except the one that waits on its own PR', () => {
+test('every ultimate outside the dedicated runtimes has the feel layer', () => {
   assert.ok(ALL.length >= 55, 'all heroes with an ultimate were found');
   for (const slug of ALL) {
+    if (slug === REPLACED_WITH_SPEAR) { assert.equal(ult(slug).cinematic, undefined, 'no legacy overlays stacked on the spear atlas'); continue; }
     if (WAITING.includes(slug)) { assert.equal(ult(slug).cinematic?.feel, undefined, slug + ' is left out of this rollout'); continue; }
     assert.ok(ult(slug).cinematic?.feel, slug + ' has cinematic.feel');
   }
@@ -37,7 +39,7 @@ test('every ultimate has the feel layer except the one that waits on its own PR'
 
 test('the full rollout keeps hits and timing, and every layer lands on the real hit', () => {
   for (const slug of ALL) {
-    if (WAITING.includes(slug) || ROLLOUT.includes(slug) || BESPOKE.includes(slug)) continue;
+    if (slug === REPLACED_WITH_SPEAR || WAITING.includes(slug) || ROLLOUT.includes(slug) || BESPOKE.includes(slug)) continue;
     const u = ult(slug), c = u.cinematic, f = c.feel, fi = Number(f.hit) || 0, hit = u.hits[fi];
     assert.ok(fi < u.hits.length, slug + ': feel hit index exists');
     assert.ok(c.dim && c.dim.alpha <= 0.5 && c.dim.full <= u.release, slug + ': dim reaches full by the release and never blacks out');
@@ -141,5 +143,5 @@ test('NYX (owner 14/12/2026 "Làm tiếp NYX", 19/12/2026 three slashes) keeps h
 });
 
 test('battle.html carries the same feel blocks (runtime resynced)', () => {
-  for (const slug of ALL) if (!WAITING.includes(slug)) assert.ok(battle.includes(JSON.stringify(ult(slug).cinematic.feel)), slug + ' feel embedded in battle.html');
+  for (const slug of ALL) if (slug !== REPLACED_WITH_SPEAR && !WAITING.includes(slug)) assert.ok(battle.includes(JSON.stringify(ult(slug).cinematic.feel)), slug + ' feel embedded in battle.html');
 });
