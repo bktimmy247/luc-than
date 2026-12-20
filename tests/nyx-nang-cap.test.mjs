@@ -53,7 +53,7 @@ test('NYX ultimate: three slashes, all crits, 25/30/45 of the single-target powe
     const d=dmg(e);
     assert.equal(d.length,3,foes+' foes: three hits');
     assert.ok(d.every(x=>x.critical&&x.targetId==='2:a0'),'every slash crits, one target');
-    const total=d.reduce((v,x)=>v+x.amount,0)/base/1.5,want=Math.max(3.1,Math.min(6,2*foes));
+    const total=d.reduce((v,x)=>v+x.amount,0)/base/1.5,want=Math.max(3.1,2*foes);
     assert.ok(Math.abs(total-want)<0.08,`${foes} foes: ${total.toFixed(2)} vs ${want}`);
     assert.ok(d[0].amount<d[1].amount&&d[1].amount<d[2].amount,'each slash heavier, the burst biggest');
   }
