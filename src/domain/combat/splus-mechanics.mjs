@@ -2238,13 +2238,13 @@ export function createSplusMechanics(options={}) {
     switch(k){
       case 'co_trong':{const r=rules(actor,action);for(const t of ours)energy(actor,t,r.rage,'ancient-machine');B(ours,'reflectPhysical',r.reflect,r.turns);return;}
       case 'cuong_dong':B(all,'taunted',0,2,{polarity:'debuff'});B(actor,'armorUp',0.6,2);B(actor,'hardControlImmune',0,2);return;
-      case 'lac_an':{const r=rules(actor,action);let t=forced||target||weakBack;for(let i=0;i<r.hits&&alive(actor);i++){if(!alive(t))t=strongest(foes(actor))[0];if(!t)break;D(t,defaults.singleUltimateMultiplier/r.hits*Math.pow(1+r.growth,i),{hitIndex:i,hitCount:r.hits});}return;}
+      case 'lac_an':{const r=rules(actor,action),w=Array.from({length:r.hits},(_,i)=>Math.pow(1+r.growth,i)),ws=w.reduce((s,x)=>s+x,0),power=soloUltPower(actor,defaults.singleUltimateMultiplier*ws/r.hits);let t=forced||target||weakBack;for(let i=0;i<r.hits&&alive(actor);i++){if(!alive(t))t=strongest(foes(actor))[0];if(!t)break;D(t,power*w[i]/ws,{hitIndex:i,hitCount:r.hits});}return;}
       case 'hac_pha':for(const t of ff)breakShield(actor,t);D(ff,2);B(ff.find(t=>t.slot===1)||opp,'stun',0,rules(actor,action).stun);return;
       case 'thiet_lanh':for(const t of ff)breakShield(actor,t);D(ff);B(ff,'stun',0,1);return;
-      case 'minh_toa':{const t=forced||enragedBack(all),r=rules(actor,action);D(t,defaults.singleUltimateMultiplier);B(t,'hardSilence',0,r.turns);B(t,'noExtraTurn',0,r.turns);energy(actor,t,-r.rageDrain,'iron-lock');return;}
+      case 'minh_toa':{const t=forced||enragedBack(all),r=rules(actor,action);D(t,soloUltPower(actor,defaults.singleUltimateMultiplier));B(t,'hardSilence',0,r.turns);B(t,'noExtraTurn',0,r.turns);energy(actor,t,-r.rageDrain,'iron-lock');return;}
       case 'thiem_ngan':H(ours,0.35);B(ours,'resistUp',0.3,2);B(ours,'deathWard',0,2,{charges:1});return;
       case 'linh_dong':D(all);B(all,'silence',0,1);return;
-      case 'tieu_hon':D(strongestEnemy,defaults.singleUltimateMultiplier);energy(actor,strongestEnemy,-n(strongestEnemy?.energy),'soul-empty');B(strongestEnemy,'silence',0,1);return;
+      case 'tieu_hon':D(strongestEnemy,soloUltPower(actor,defaults.singleUltimateMultiplier));energy(actor,strongestEnemy,-n(strongestEnemy?.energy),'soul-empty');B(strongestEnemy,'silence',0,1);return;
       case 'thach_kinh':{const r=rules(actor,action);B(ours,'magicResist',r.magicResist,r.turns);S(of,r.shield);return;}
       case 'han_nuong':hits(all,3,base);B(all,'armorDown',0.4);B(all,'magicArmorDown',0.4);return;
       case 'vong_co':D(all);for(const t of enraged(all).slice(0,2))energy(actor,t,-t.energy,'forgetting');B(all,'damageDown',0.3,2);return;
@@ -2326,7 +2326,7 @@ export function createSplusMechanics(options={}) {
         }
         return;
       }
-      case 'bach_dien':{const t=target||strongestEnemy,r=rules(actor,action);const mates=t?friends(t).filter(u=>u!==t&&alive(u)):[];D(t,n(r.multiplier,4.2),{type:'elemental'});if(t&&alive(t)){const stolen=n(t.atk)*n(r.stealAtk,.25);B(t,'attackDown',n(r.stealAtk,.25),n(r.turns,2));B(actor,'attackUp',stolen/Math.max(1,n(actor.atk)),n(r.turns,2));B(t,'fear',0,n(r.lockTurns,1));B(t,'antiHeal',1,n(r.lockTurns,1));B(t,'buffBan',0,n(r.lockTurns,1));}else if(t){for(const u of mates.filter(alive)){if(rng('splus.bach-dien-panic')<n(r.panicSkipChance,.7))B(u,'fear',0,1);else B(u,'confusion',0,1,{chance:1});}emit('massPanic',actor,t,{count:mates.length});}return;}
+      case 'bach_dien':{const t=target||strongestEnemy,r=rules(actor,action);const mates=t?friends(t).filter(u=>u!==t&&alive(u)):[];D(t,soloUltPower(actor,n(r.multiplier,4.2)),{type:'elemental'});if(t&&alive(t)){const stolen=n(t.atk)*n(r.stealAtk,.25);B(t,'attackDown',n(r.stealAtk,.25),n(r.turns,2));B(actor,'attackUp',stolen/Math.max(1,n(actor.atk)),n(r.turns,2));B(t,'fear',0,n(r.lockTurns,1));B(t,'antiHeal',1,n(r.lockTurns,1));B(t,'buffBan',0,n(r.lockTurns,1));}else if(t){for(const u of mates.filter(alive)){if(rng('splus.bach-dien-panic')<n(r.panicSkipChance,.7))B(u,'fear',0,1);else B(u,'confusion',0,1,{chance:1});}emit('massPanic',actor,t,{count:mates.length});}return;}
       default:D(target,defaults.singleUltimateMultiplier);return;
     }
   }
