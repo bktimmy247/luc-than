@@ -346,14 +346,14 @@ Kiểm: xem video thật ở các ô địch hàng trên (y 340) và hàng sau (
 Chủ dự án 17/12/2026: "nếu tướng mà ulti đơn thì damage sẽ phải tương đương với ulti toàn đội của tướng khác", rồi chọn "Trần 600%".
 
 ```js
-function soloUltPower(actor,base){return Math.max(base,Math.min(SOLO_ULT_CAP,SOLO_ULT_PER_FOE*foes(actor).length));}
-// SOLO_ULT_PER_FOE = 2 (200% ATK cho mỗi địch còn sống), SOLO_ULT_CAP = 6 (600%), không thấp hơn giá trị cũ (base)
+function soloUltPower(actor,base){return Math.max(base,SOLO_ULT_PER_FOE*foes(actor).length);}
+// SOLO_ULT_PER_FOE = 2 (200% ATK cho mỗi địch còn sống), không trần, không thấp hơn giá trị cũ (base)
 ```
 
-- Ulti đánh 1 địch gây **200% ATK × số địch còn sống**, tối đa **600%**, không thấp hơn hệ số cũ (2.8 hoặc 3.1).
-- Bằng tổng của một ulti toàn đội 200% khi có 2–3 địch; từ 4 địch trở lên dừng ở 600% để không hạ gục ngay một tướng đầy máu.
+- Ulti đánh 1 địch gây **200% ATK × số địch còn sống**, không trần (chủ dự án 20/12/2026: "tổng damage của ulti tướng đánh đơn phải bằng tổng damage ulti của tướng AOE để cân bằng game"), không thấp hơn hệ số cũ (2.8 hoặc 3.1).
+- Luôn bằng tổng của một ulti toàn đội 200% đánh trúng mọi địch còn sống. Trần 600% (17/12) đã bỏ ngày 20/12.
 - Test: `tests/solo-ult-damage.test.mjs` (danh sách `SOLO` các tướng đánh 1 địch). Thêm tướng đánh 1 địch mới thì thêm vào danh sách này.
-- Áp cho cả tướng mã cũ có ulti đánh 1 địch (Bạch Diện, Lạc An, Minh Tỏa, Tiêu Hồn; chủ dự án 19/12/2026). Dạ Xoa giữ nguyên: ulti sát thương chuẩn 240% đã mạnh hơn 600% đòn thường.
+- Áp cho cả tướng mã cũ có ulti đánh 1 địch (Bạch Diện, Lạc An, Minh Tỏa, Tiêu Hồn; chủ dự án 19/12/2026). Dạ Xoa giữ nguyên: ulti sát thương chuẩn 240% (khoảng 634% đòn thường).
 - Trận thật chạy bản gập `src/ui/folded/splus-runtime-v1-head.html` (`SPLUS42`), không chạy module. Sửa luật thì sửa cả hai; test trong `solo-ult-damage` so hai bản.
 - Đừng đổi số mục tiêu hay hệ số trong PR làm VFX. VFX chỉ là hình.
 
@@ -612,7 +612,7 @@ Tự kiểm trước khi gửi: đặt video trước/sau cạnh nhau ở cỡ �
 | Mọi ulti | Không tranh chân dung to che tướng; tướng diễn hoạt trên nền cảnh. | 14/12/2026 |
 | Mọi ulti | Âm thanh giữ nguyên, không âm tổng hợp, không ElevenLabs. | 15/12/2026 |
 | Mọi ulti | Số damage nảy theo từng lần chạm, tổng giữ nguyên. | 18–19/12/2026 |
-| Ulti đánh 1 địch | Sát thương = 200% × số địch còn sống, trần 600%. | 17/12/2026 (PR 553) |
+| Ulti đánh 1 địch | Sát thương = 200% × số địch còn sống, không trần. | 17/12/2026 (PR 553), bỏ trần 20/12/2026 |
 | Hồng Thương | Không rung màn hình, không lóe. Đứng trước hàng giữa đội địch, 3 đợt × 3 nhát lên toàn đội; hiệu ứng nhân lên ở từng địch. | 26/10/2026 |
 | Lục Ảnh (Lục Anh) | Máy quay đứng yên khi ulti (không rung, không zoom). | 12/9/2026 |
 | Bé An | Sân hóa mùa đông; damage nảy theo 6 lần hải cẩu chạm (con nhỏ, trượt bụng, cú đập, 3 lần nảy). | 18–19/12/2026 (PR 571, 574) |

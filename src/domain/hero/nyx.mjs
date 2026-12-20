@@ -24,7 +24,7 @@ export const NYX_HERO = Object.freeze({
     basic: Object.freeze({ id: 'nyx.basic', name: "Ma Trảo Xé Gió", description: "Gây 100% Công lên 1 mục tiêu, luôn chí mạng, và nhận 1 tầng Áp Suất. 50% tỉ lệ chém thêm 1 nhát 100% Công chí mạng. Hạ gục mục tiêu: truy kích, về vị trí rồi lao lên địch kế tiếp gây 200% Công chí mạng, và truy kích tiếp nếu lại hạ gục.", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'nyx.skill', name: "Ma Trảo Xé Gió", description: "Alias hiển thị của đòn thường, NYX không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'nyx.ultimate', name: "Tử Ảnh Xuyên Tâm", description: "Dịch chuyển tới sát kẻ địch có % HP thấp nhất và chém 3 nhát: chém X, chém ngang, đâm xuyên kích nổ. Mọi nhát đều chí mạng, tổng 200% Công nhân số địch còn sống (thấp nhất 310%, tối đa 600%). Hạ gục: truy kích, về vị trí rồi lao lên địch kế tiếp gây 200% Công chí mạng, và truy kích tiếp nếu lại hạ gục.", target: '1 địch',
+    ultimate: Object.freeze({ id: 'nyx.ultimate', name: "Tử Ảnh Xuyên Tâm", description: "Dịch chuyển tới sát kẻ địch có % HP thấp nhất và chém 3 nhát: chém X, chém ngang, đâm xuyên kích nổ. Mọi nhát đều chí mạng, tổng 200% Công nhân số địch còn sống (thấp nhất 310%). Hạ gục: truy kích, về vị trí rồi lao lên địch kế tiếp gây 200% Công chí mạng, và truy kích tiếp nếu lại hạ gục.", target: '1 địch',
       effects: [], cost: 60, cooldown: 0 })
   })
 });

@@ -1,6 +1,6 @@
 // Owner 17/12/2026: "nếu tướng mà ulti đơn thì damage sẽ phải tương đương với ulti toàn đội của tướng khác".
 // A single-target ultimate deals 200% ATK per living enemy (what a 200% team ultimate deals in total), never below its old value.
-// Owner then picked "Trần 600%": capped at 600% so it never one-shots a full-HP hero.
+// Owner then picked "Trần 600%" (17/12), then on 20/12/2026: "tổng damage của ulti tướng đánh đơn phải bằng tổng damage ulti của tướng AOE để cân bằng game" -> no cap.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,20 +22,18 @@ function dealt(key,action,foes,make=createSplusCombat){
 }
 const unit=dealt('can_hon_phan_quan','basic',1).total/1.1;
 for(const [key,base] of Object.entries(SOLO)){
-  test(`${key}: single-target ult = 200% x living enemies, cap 600%, floor ${base*100}%`,()=>{
+  test(`${key}: single-target ult = 200% x living enemies, floor ${base*100}%`,()=>{
     for(const foes of [1,2,3,4,6]){
       const r=dealt(key,'ultimate',foes);
       assert.equal(r.targets,1,'still hits one enemy');
       // Owner 19/12/2026: every NYX strike is a guaranteed crit (default x1.5 here), the power itself is unchanged.
-      const want=Math.max(base,Math.min(6,2*foes))*(key==='nyx'?1.5:1);
+      const want=Math.max(base,2*foes)*(key==='nyx'?1.5:1);
       assert.ok(Math.abs(r.total/unit-want)<0.05,`${foes} foes: ${(r.total/unit).toFixed(2)} vs ${want}`);
     }
   });
 }
-test('single-target ult matches a 200% team ult in total up to 3 enemies, then stops at 600%',()=>{
-  for(const foes of [2,3]){const team=dealt('mong_diep_lang','ultimate',foes),solo=dealt('can_hon_phan_quan','ultimate',foes);assert.ok(Math.abs(solo.total/team.total-1)<0.01,`${foes}: ${solo.total} vs ${team.total}`);}
-  const solo6=dealt('can_hon_phan_quan','ultimate',6);
-  assert.ok(Math.abs(solo6.total/unit-6)<0.05,`6 foes: ${(solo6.total/unit).toFixed(2)}`);
+test('single-target ult matches a 200% team ult in total for any number of enemies',()=>{
+  for(const foes of [2,3,4,5,6]){const team=dealt('mong_diep_lang','ultimate',foes),solo=dealt('can_hon_phan_quan','ultimate',foes);assert.ok(Math.abs(solo.total/team.total-1)<0.01,`${foes}: ${solo.total} vs ${team.total}`);}
 });
 test('the game page (folded copy) deals exactly what the engine deals for every single-target ult',()=>{
   for(const key of Object.keys(SOLO))for(const foes of [1,3,6]){
@@ -43,6 +41,6 @@ test('the game page (folded copy) deals exactly what the engine deals for every 
     assert.equal(b.targets,1,key);assert.ok(Math.abs(a.total-b.total)<1e-6,`${key} ${foes} foes: engine ${a.total} vs game ${b.total}`);
   }
 });
-test('Da Xoa keeps its old ult: true damage at 240% already lands above 600% of a normal hit',()=>{
+test('Da Xoa keeps its old ult: 240% true damage, about 634% of a normal hit',()=>{
   for(const foes of [1,3,6])assert.ok(Math.abs(dealt('da_xoa','ultimate',foes).total/unit-6.34)<0.05);
 });
