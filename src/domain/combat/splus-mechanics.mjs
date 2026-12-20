@@ -155,7 +155,7 @@ export function createSplusMechanics(options={}) {
   // (scripts/authored-hero-install.mjs + src/runtime/authored-hero.js). A new authored
   // hero adds one AUTHORED_KITS entry and one AUTHORED_HIT rule; the runtime resolves each
   // hit on its animation marker through resolveAuthoredImpact, exactly once per target/hit.
-  const AUTHORED_KITS={khaos:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:5,area:true}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:6,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:6,area:false},ultimate:{hits:2,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:5,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:6,area:true}},da_diep:{basic:{hits:2,area:false},ultimate:{hits:6,area:true}},nyx:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}}};
+  const AUTHORED_KITS={khaos:{basic:{hits:1,area:false},ultimate:{hits:4,area:true}},van_phong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nguyet_diep:{basic:{hits:1,area:true},ultimate:{hits:3,area:true}},tinh_mac:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_van:{basic:{hits:3,area:false},ultimate:{hits:1,area:true}},lang_tieu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_nguyet:{basic:{hits:1,area:false},ultimate:{hits:6,area:true}},tieu_linh:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},lang_chan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kinh_ho_yeu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bach_nhan_dong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},bich_diep_thuyen_phu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},can_hon_phan_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},cot_luan_thiet_nu:{basic:{hits:1,area:false},ultimate:{hits:5,area:true}},khac_an_lao_tuong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},mo_bia_kiem_khach:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},mong_diep_lang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},qua_nhan_khong_mat:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_lo_hong_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},tam_ti_lao_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_thai_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_phien_ke_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toa_lien_tu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},toan_ban_thuong_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trieu_cot_ba_bong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},van_tuong_son_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},xich_nhat_dao_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},ho_lo_thon_thien_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},truc_nhan_vo_cot:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},sa_lau_lao_quy:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},huong_hoa_vo_dau_tang:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chuc_long_hoa_dong:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thach_dien_phat_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_lung_ngu_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hai_nhan_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chi_dien_hon_su:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dao_ngau_tuong_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dinh_ba_hai_tac_cam:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},kho_lau_cham_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},chu_tuoc_hoa_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},thiet_hac_dao_nhan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hoa_nghiet_nu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},trung_co_dong_tu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},ngu_cot_kiem_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},nam_doc_tieu_vu:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},dang_phat_yeu_co:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},kim_o_chien_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thiet_thi_ma_quan:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},thanh_de_xuan_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},nghiep_hoa_tu_la:{basic:{hits:1,area:false},ultimate:{hits:6,area:false}},bach_ho_sat_than:{basic:{hits:1,area:false},ultimate:{hits:1,area:false}},hau_tho_dia_mau:{basic:{hits:1,area:false},ultimate:{hits:1,area:true}},hoa_tinh_lan:{basic:{hits:6,area:false},ultimate:{hits:2,area:true}},tho_a:{basic:{hits:3,area:false},ultimate:{hits:5,area:true}},khiet_dan:{basic:{hits:1,area:true},ultimate:{hits:6,area:true}},da_diep:{basic:{hits:2,area:false},ultimate:{hits:6,area:true}},nyx:{basic:{hits:1,area:false},ultimate:{hits:3,area:false}}};
   // Da Diep (Ma Nhan): detonation = 12% max HP capped at 1.5x own Cong; then 40% Me Hoac (confusion, 1 turn).
   function daDiepDetonate(actor,target){
     const cap=Math.round(stat(actor,'atk')*1.5);
@@ -168,9 +168,10 @@ export function createSplusMechanics(options={}) {
   // Owner 17/12/2026: "nếu tướng mà ulti đơn thì damage sẽ phải tương đương với ulti toàn đội của tướng khác".
   // Ulti toàn đội gây 200% Công lên MỖI địch còn sống, nên ulti đánh 1 địch gây 200% × số địch còn sống lúc ra đòn
   // (6 địch = 1200%), không bao giờ thấp hơn mức riêng cũ của tướng (280%, Nyx 310%).
-  // Owner 17/12/2026 chọn "Trần 600%": tối đa 600% để ulti đơn không hạ gục ngay một tướng đầy máu.
-  const SOLO_ULT_PER_FOE=2,SOLO_ULT_CAP=6;
-  function soloUltPower(actor,base){return Math.max(base,Math.min(SOLO_ULT_CAP,SOLO_ULT_PER_FOE*foes(actor).length));}
+  // Owner 17/12/2026 chọn "Trần 600%", rồi 20/12/2026 bỏ trần: tổng ulti đơn phải bằng tổng ulti toàn đội.
+  // Owner 20/12/2026: a single-target ult deals in total what a 200% team ult deals across every living enemy (no cap).
+  const SOLO_ULT_PER_FOE=2;
+  function soloUltPower(actor,base){return Math.max(base,SOLO_ULT_PER_FOE*foes(actor).length);}
   const INK_SET=new Set(['inkMark','speedDown','armorDown']);
   function khaosInk(actor,target){
     mark(actor,target,'inkMark',0,{turns:3,stack:true,maxStacks:3,polarity:'debuff',iconId:'inkMark'});
@@ -1046,11 +1047,16 @@ export function createSplusMechanics(options={}) {
         buff(actor,actor,'attackUp',0.06,null,{stack:true,maxStacks:5,iconId:'daDiep'});
       }
     },
-    // NYX (scaffold): default rule 100% / 310% elemental damage split over the hits.
-    // Write this hero's special mechanics HERE and extend tests/nyx.test.mjs.
+    // NYX (scaffold) -> owner 19/12/2026 "NYX là tướng đánh đơn 100% atk chí mạng, hạ gục tướng đầu tiên sẽ liên kích
+    // tướng tiếp theo bằng 200% chí mạng", "giữ 3 nhát chém đó", "có 50% xác xuất đánh thêm lần nữa" -> "Đánh thường",
+    // "atk hay ulti kết liễu địch sẽ liên kích sang tướng khác"): every Nyx strike is a guaranteed crit.
+    // Basic: 100% ATK, then 50% to strike the same foe again (100%). Ultimate: the three painted slashes (X, slash,
+    // thrust-burst) share the single-target ultimate power 25/30/45. Any strike that kills queues a 200% ATK crit
+    // chain on her next target (her own targeting rule), and a chain that kills chains again (NYX_FOLLOW_UP below).
     nyx(actor,target,cast,index){
-      const power=cast.kind==='basic'?1:soloUltPower(actor,3.1);
-      damage(actor,target,{multiplier:power/cast.hits,action:cast.kind,type:'elemental'});
+      const share=cast.kind==='basic'?1:soloUltPower(actor,3.1)*([.25,.30,.45][index]??1/cast.hits);
+      damage(actor,target,{multiplier:share,action:cast.kind,type:'elemental',forceCrit:true});
+      nyxAfterStrike(actor,target,cast,cast.kind==='basic');
     },
     tinh_mac(actor,target,cast,index){
       if(cast.kind==='basic'){
@@ -1521,6 +1527,7 @@ export function createSplusMechanics(options={}) {
         actor.splus.memory.authoredCast=cast;
         if(settings.deferAuthored)return {ok:true,castId:cast.id,targetIds:cast.targets.slice(),events:events.slice(startIndex)};
         for(let hit=0;hit<cast.hits;hit++)for(const id of cast.targets)resolveAuthoredImpact(actor.id,cast.id,id,hit);
+        while(resolveAuthoredFollowUp(actor.id,cast.id).ok);
         finishAuthoredCast(actor.id,cast.id);return {ok:true,events:events.slice(startIndex)};
       }
       if(key(actor)==='be_an'){
@@ -1534,7 +1541,7 @@ export function createSplusMechanics(options={}) {
         const cast={id:currentAction.id,action:currentAction,kind:action,targets:(action==='basic'?[target]:legal).map(t=>t.id),resolved:[],marked:[],dealt:0};
         actor.splus.memory.harpCast=cast;
         if(settings.deferCoNuong)return {ok:true,castId:cast.id,targetIds:cast.targets.slice(),events:events.slice(startIndex)};
-        const count=action==='ultimate'?3:12;
+        const count=action==='ultimate'?CO_NUONG_ULT_CONTACTS:12;
         for(let hit=0;hit<count;hit++)for(const id of cast.targets)resolveCoNuongImpact(actor.id,cast.id,id,hit);
         finishCoNuongCast(actor.id,cast.id);
         return {ok:true,events:events.slice(startIndex)};
@@ -1571,11 +1578,80 @@ export function createSplusMechanics(options={}) {
         }
         resolveHongThuongFinale(actor.id,cast.id);
         delete actor.splus.memory.spearCast;
+      }else if(action==='ultimate'&&settings.deferContacts&&(key(actor)==='ky_van'||key(actor)==='linh_dong')){
+        // Owner 19/12/2026 ("Làm cả hai đợt"): Kỷ Vân's lightning and Linh Đồng's ghost sweep touch each enemy
+        // more than once, so the runtime resolves one share of the ultimate per visible contact (resolveContactImpact).
+        const cast={id:currentAction.id,action:currentAction,targets:legal.map(t=>t.id),resolved:[]};
+        actor.splus.memory.contactCast=cast;
+        return {ok:true,castId:cast.id,targetIds:cast.targets.slice(),events:events.slice(startIndex)};
       }else resolveSkill(actor,action,target);
       if(action!=='basic')actor.splus.cooldowns[action]=round+(action==='skill'?defaults.skillCooldown:0)+(has(actor,'cooldownDelay')?1:0);
       if(action==='ultimate'&&key(actor)==='cuu_trieu'&&n(actor.kills)>killsBefore&&actor.splus.memory.extraRound!==round&&!has(actor,'noExtraTurn')&&alive(actor)){actor.splus.memory.extraRound=round;emit('extraTurn',actor,actor);}
       afterAction(actor,action);return {ok:true,events:events.slice(startIndex),extraTurn:events.slice(startIndex).some(e=>e.type==='extraTurn')};
     }finally{currentAction=previous;}
+  }
+  // NYX follow-ups (owner 19/12/2026): {type:'extra'} strikes the same foe again, {type:'chain'} blinks to the next
+  // foe. Queued on the authored cast; the battle runtime animates each one (nextAuthoredFollowUp / resolveAuthoredFollowUp),
+  // the headless engine resolves them right after the hits. A strike that kills always chains; only the basic's own hit rolls the extra.
+  const NYX_EXTRA_CHANCE=.5,NYX_CHAIN_POWER=2,FOLLOW_UP_MAX=8;
+  function nyxAfterStrike(actor,target,cast,mayExtra){
+    if(!alive(actor))return;
+    const queue=cast.followUps??=[];
+    if(!alive(target)){if(!queue.some(f=>f.type==='chain'&&!f.done))queue.push({type:'chain'});return;}
+    if(mayExtra&&!cast.nyxExtraRolled){cast.nyxExtraRolled=true;if(rng('splus.nyx-extra')<NYX_EXTRA_CHANCE)queue.push({type:'extra',targetId:target.id});}
+  }
+  function nextAuthoredFollowUp(actorId,castId){
+    const actor=unit(actorId),cast=actor?.splus?.memory?.authoredCast;
+    if(!cast||cast.id!==castId||!alive(actor))return null;
+    const queue=cast.followUps||[];
+    while(queue.length){
+      const f=queue[0];
+      if((cast.followUpCount||0)>=FOLLOW_UP_MAX){queue.length=0;return null;}
+      if(f.type==='chain'&&!f.targetId){const next=targets(actor.id,cast.kind).find(u=>alive(u));if(next)f.targetId=next.id;}
+      if(f.targetId&&alive(unit(f.targetId)))return {type:f.type,targetId:f.targetId,index:cast.followUpCount||0};
+      queue.shift();
+    }
+    return null;
+  }
+  function resolveAuthoredFollowUp(actorId,castId){
+    const actor=unit(actorId),cast=actor?.splus?.memory?.authoredCast,f=nextAuthoredFollowUp(actorId,castId);
+    if(!f)return {ok:false,events:[]};
+    cast.followUps.shift();cast.followUpCount=(cast.followUpCount||0)+1;
+    const target=unit(f.targetId),previous=currentAction,startIndex=events.length;currentAction=cast.action;
+    try{
+      emit(f.type==='chain'?'nyxChain':'nyxExtra',actor,target,{index:f.index});
+      damage(actor,target,{multiplier:f.type==='chain'?NYX_CHAIN_POWER:1,action:cast.kind,type:'elemental',forceCrit:true});
+      nyxAfterStrike(actor,target,cast,false);
+      return {ok:true,type:f.type,targetId:f.targetId,events:events.slice(startIndex)};
+    }finally{currentAction=previous;}
+  }
+  // One visible contact of a split ultimate: `count` contacts per target share the old single hit
+  // (contactFraction), the stun or silence still rolls once, on the last contact.
+  function resolveContactImpact(actorId,castId,targetId,index,count){
+    const actor=unit(actorId),cast=actor?.splus?.memory?.contactCast,target=unit(targetId),token=targetId+':'+index;
+    if(!cast||cast.id!==castId||!Number.isInteger(count)||count<1||count>6||!Number.isInteger(index)||index<0||index>=count||!cast.targets.includes(targetId)||cast.resolved.includes(token))return {ok:false,events:[]};
+    cast.resolved.push(token);if(!alive(actor)||!alive(target))return {ok:true,events:[]};
+    const previous=currentAction,startIndex=events.length;currentAction=cast.action;
+    try{
+      const k=key(actor),r=rules(actor,'ultimate'),last=index===count-1;
+      if(k==='ky_van'){
+        damage(actor,target,{multiplier:n(r.multiplier,1.2),contactFraction:1/count,action:'ultimate',type:'elemental'});
+        if(last&&alive(target)&&rng('splus.ky-van-stun')<clamp(n(r.stunChance,.3))){
+          const stun=buff(actor,target,'stun',0,null,{remainingTurns:1});
+          if(stun&&(target.statuses||[]).includes(stun))buff(actor,target,'antiHeal',1,null,{remainingTurns:1});
+        }
+      }else if(k==='linh_dong'){
+        damage(actor,target,{multiplier:defaults.aoeUltimateMultiplier,contactFraction:1/count,action:'ultimate'});
+        if(last&&alive(target))buff(actor,target,'silence',0,1);
+      }
+      return {ok:true,events:events.slice(startIndex)};
+    }finally{currentAction=previous;}
+  }
+  function finishContactCast(actorId,castId){
+    const actor=unit(actorId),cast=actor?.splus?.memory?.contactCast;if(!cast||cast.id!==castId)return false;
+    const previous=currentAction;currentAction=cast.action;
+    try{delete actor.splus.memory.contactCast;actor.splus.cooldowns.ultimate=round+(has(actor,'cooldownDelay')?1:0);afterAction(actor,'ultimate');return true;}
+    finally{currentAction=previous;}
   }
   function resolveAuthoredImpact(actorId,castId,targetId,index){
     const actor=unit(actorId),target=unit(targetId),cast=actor?.splus?.memory?.authoredCast,token=targetId+':'+index;
@@ -1626,9 +1702,12 @@ export function createSplusMechanics(options={}) {
       return true;
     }finally{currentAction=previous;}
   }
+  // Owner 19/12/2026 ("Làm cả hai đợt"): each of Cổ Nương's three ultimate waves rings twice (the echo), so the
+  // ultimate lands six contacts per target sharing the same total (contactFraction 1/6, poison 1/6 per contact).
+  const CO_NUONG_ULT_CONTACTS=6;
   function resolveCoNuongImpact(actorId,castId,targetId,hitIndex){
     const actor=unit(actorId),cast=actor?.splus?.memory?.harpCast,target=unit(targetId);
-    const count=cast?.kind==='ultimate'?3:12,token=targetId+':'+hitIndex;
+    const count=cast?.kind==='ultimate'?CO_NUONG_ULT_CONTACTS:12,token=targetId+':'+hitIndex;
     if(!cast||cast.id!==castId||!Number.isInteger(hitIndex)||hitIndex<0||hitIndex>=count||!cast.targets.includes(targetId)||cast.resolved.includes(token))return {ok:false,events:[]};
     cast.resolved.push(token);
     if(!alive(actor)||!alive(target))return {ok:true,events:[]};
@@ -2160,13 +2239,13 @@ export function createSplusMechanics(options={}) {
     switch(k){
       case 'co_trong':{const r=rules(actor,action);for(const t of ours)energy(actor,t,r.rage,'ancient-machine');B(ours,'reflectPhysical',r.reflect,r.turns);return;}
       case 'cuong_dong':B(all,'taunted',0,2,{polarity:'debuff'});B(actor,'armorUp',0.6,2);B(actor,'hardControlImmune',0,2);return;
-      case 'lac_an':{const r=rules(actor,action);let t=forced||target||weakBack;for(let i=0;i<r.hits&&alive(actor);i++){if(!alive(t))t=strongest(foes(actor))[0];if(!t)break;D(t,defaults.singleUltimateMultiplier/r.hits*Math.pow(1+r.growth,i),{hitIndex:i,hitCount:r.hits});}return;}
+      case 'lac_an':{const r=rules(actor,action),w=Array.from({length:r.hits},(_,i)=>Math.pow(1+r.growth,i)),ws=w.reduce((s,x)=>s+x,0),power=soloUltPower(actor,defaults.singleUltimateMultiplier*ws/r.hits);let t=forced||target||weakBack;for(let i=0;i<r.hits&&alive(actor);i++){if(!alive(t))t=strongest(foes(actor))[0];if(!t)break;D(t,power*w[i]/ws,{hitIndex:i,hitCount:r.hits});}return;}
       case 'hac_pha':for(const t of ff)breakShield(actor,t);D(ff,2);B(ff.find(t=>t.slot===1)||opp,'stun',0,rules(actor,action).stun);return;
       case 'thiet_lanh':for(const t of ff)breakShield(actor,t);D(ff);B(ff,'stun',0,1);return;
-      case 'minh_toa':{const t=forced||enragedBack(all),r=rules(actor,action);D(t,defaults.singleUltimateMultiplier);B(t,'hardSilence',0,r.turns);B(t,'noExtraTurn',0,r.turns);energy(actor,t,-r.rageDrain,'iron-lock');return;}
+      case 'minh_toa':{const t=forced||enragedBack(all),r=rules(actor,action);D(t,soloUltPower(actor,defaults.singleUltimateMultiplier));B(t,'hardSilence',0,r.turns);B(t,'noExtraTurn',0,r.turns);energy(actor,t,-r.rageDrain,'iron-lock');return;}
       case 'thiem_ngan':H(ours,0.35);B(ours,'resistUp',0.3,2);B(ours,'deathWard',0,2,{charges:1});return;
       case 'linh_dong':D(all);B(all,'silence',0,1);return;
-      case 'tieu_hon':D(strongestEnemy,defaults.singleUltimateMultiplier);energy(actor,strongestEnemy,-n(strongestEnemy?.energy),'soul-empty');B(strongestEnemy,'silence',0,1);return;
+      case 'tieu_hon':D(strongestEnemy,soloUltPower(actor,defaults.singleUltimateMultiplier));energy(actor,strongestEnemy,-n(strongestEnemy?.energy),'soul-empty');B(strongestEnemy,'silence',0,1);return;
       case 'thach_kinh':{const r=rules(actor,action);B(ours,'magicResist',r.magicResist,r.turns);S(of,r.shield);return;}
       case 'han_nuong':hits(all,3,base);B(all,'armorDown',0.4);B(all,'magicArmorDown',0.4);return;
       case 'vong_co':D(all);for(const t of enraged(all).slice(0,2))energy(actor,t,-t.energy,'forgetting');B(all,'damageDown',0.3,2);return;
@@ -2248,11 +2327,11 @@ export function createSplusMechanics(options={}) {
         }
         return;
       }
-      case 'bach_dien':{const t=target||strongestEnemy,r=rules(actor,action);const mates=t?friends(t).filter(u=>u!==t&&alive(u)):[];D(t,n(r.multiplier,4.2),{type:'elemental'});if(t&&alive(t)){const stolen=n(t.atk)*n(r.stealAtk,.25);B(t,'attackDown',n(r.stealAtk,.25),n(r.turns,2));B(actor,'attackUp',stolen/Math.max(1,n(actor.atk)),n(r.turns,2));B(t,'fear',0,n(r.lockTurns,1));B(t,'antiHeal',1,n(r.lockTurns,1));B(t,'buffBan',0,n(r.lockTurns,1));}else if(t){for(const u of mates.filter(alive)){if(rng('splus.bach-dien-panic')<n(r.panicSkipChance,.7))B(u,'fear',0,1);else B(u,'confusion',0,1,{chance:1});}emit('massPanic',actor,t,{count:mates.length});}return;}
+      case 'bach_dien':{const t=target||strongestEnemy,r=rules(actor,action);const mates=t?friends(t).filter(u=>u!==t&&alive(u)):[];D(t,soloUltPower(actor,n(r.multiplier,4.2)),{type:'elemental'});if(t&&alive(t)){const stolen=n(t.atk)*n(r.stealAtk,.25);B(t,'attackDown',n(r.stealAtk,.25),n(r.turns,2));B(actor,'attackUp',stolen/Math.max(1,n(actor.atk)),n(r.turns,2));B(t,'fear',0,n(r.lockTurns,1));B(t,'antiHeal',1,n(r.lockTurns,1));B(t,'buffBan',0,n(r.lockTurns,1));}else if(t){for(const u of mates.filter(alive)){if(rng('splus.bach-dien-panic')<n(r.panicSkipChance,.7))B(u,'fear',0,1);else B(u,'confusion',0,1,{chance:1});}emit('massPanic',actor,t,{count:mates.length});}return;}
       default:D(target,defaults.singleUltimateMultiplier);return;
     }
   }
-  return {schema:'an-ba-dao-splus-combat/v2',profileVersion:'splus-profile/2026-09-08-v2',units,events,unit,start,beginTurn,beginRound,finishRound,consumeTurnStatuses,act,resolveAuthoredImpact,finishAuthoredCast,resolveBeAnImpact,finishBeAnCast,resolveCoNuongImpact,finishCoNuongCast,resolveTieuPhongImpact,finishTieuPhongCast,resolveTichDaoImpact,resolveTichDaoExecute,nextTichDaoExecution,resolveTichDaoExecution,tichDaoOpeningTarget,tichDaoStrikeTarget,finishTichDaoCast,resolveHongThuongHit,nextHongThuongCluster,nextHongThuongFinale,resolveHongThuongFinale,finishHongThuongCast,hongThuongStacks,damage,consumeHitAttempt,heal,shield,gainRage:energy,addStatus,restoreStatus,extendStatus,storedDotDamage,cleanse,hasStatus:(targetId,type)=>has(unit(targetId),type),modifiers,stat,canUse,canMove,targets,chooseAction,hud,get round(){return round;}};
+  return {schema:'an-ba-dao-splus-combat/v2',profileVersion:'splus-profile/2026-09-08-v2',units,events,unit,start,beginTurn,beginRound,finishRound,consumeTurnStatuses,act,resolveAuthoredImpact,finishAuthoredCast,nextAuthoredFollowUp,resolveAuthoredFollowUp,resolveContactImpact,finishContactCast,resolveBeAnImpact,finishBeAnCast,resolveCoNuongImpact,finishCoNuongCast,resolveTieuPhongImpact,finishTieuPhongCast,resolveTichDaoImpact,resolveTichDaoExecute,nextTichDaoExecution,resolveTichDaoExecution,tichDaoOpeningTarget,tichDaoStrikeTarget,finishTichDaoCast,resolveHongThuongHit,nextHongThuongCluster,nextHongThuongFinale,resolveHongThuongFinale,finishHongThuongCast,hongThuongStacks,damage,consumeHitAttempt,heal,shield,gainRage:energy,addStatus,restoreStatus,extendStatus,storedDotDamage,cleanse,hasStatus:(targetId,type)=>has(unit(targetId),type),modifiers,stat,canUse,canMove,targets,chooseAction,hud,get round(){return round;}};
 }
 
 
