@@ -152,3 +152,24 @@ test('Cốt Luân throws her wheel from her slot (owner 20/12/2026 "cốt luân 
   assert.equal(cl.projectile.vfx, 'vfx-basic'); assert.deepEqual(cl.hits, [1870]); assert.equal(cl.release, 1470);
   assert.ok(read('tho-a').lunge, 'Thổ A unchanged (owner: "Thổ A thì giữ yên")');
 });
+
+test('legacy-runtime attackers (no hero.json action) get the same basic beat from the S+ damage event', () => {
+ const {context,anims,units,tick,now}=ctx();
+ context.authoredSpeed=()=>1;context.authoredDashKick=()=>{};
+ const be={id:'be',x:280,y:300,team:'player',hp:10,legacy:true},foe={id:'f',x:300,y:300,team:'enemy',hp:10},far={id:'g',x:900,y:300,team:'enemy',hp:10};
+ for(const u of [be,foe,far])units.set(u.id,u);
+ const hit=(src,t,extra={})=>context.authoredLegacyBasicHit({type:'damage',action:'basic',...extra},src,t);
+ const b=hit(be,foe);
+ assert.ok(b&&b.melee&&b.hold>0&&b.jolt>0,'melee beat: hold and jolt');
+ assert.ok(context.battleHitStopUntil>now(),'hit-stop');assert.equal(anims.length,1,'directional jolt');
+ assert.ok(context.authoredFeel.knocks.get('f')?.basic,'the authored victim is knocked and flinches');
+ assert.equal(context.authoredBasicPush.get('be'),undefined,'the legacy body is not pushed (its own draw path)');
+ assert.equal(hit(be,foe),null,'one beat per swing');
+ tick(500);
+ assert.equal(hit(be,far).melee,false,'far victim: ranged values');
+ tick(500);
+ for(const x of [{dot:true},{reflection:true},{secondary:true},{action:'ultimate'}])assert.equal(hit(be,foe,x),null,JSON.stringify(x));
+ assert.equal(hit({...be,legacy:false},foe),null,'authored attackers keep their own path');
+ assert.equal(hit(be,{...foe,team:'player'}),null,'no beat on an ally');
+ assert.match(src,/authoredLegacyBasicHit\(event,source,target\);\n if\(!isAuthoredHero\(target\)\)return;/,'wired before the authored-victim gate');
+});

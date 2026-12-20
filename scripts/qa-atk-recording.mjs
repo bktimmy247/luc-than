@@ -20,7 +20,7 @@ const unit=(id,sourceId,team,slot,extra={})=>({id,sourceId,name:sourceId,team,sl
 const FOES=['lang_van','khiet_dan','hoa_tinh_lan','tieu_linh','khaos','thach_thai_mau'];
 // hero id -> actions to force, in order
 // hero:actions[:flags]  flags: shield (every foe starts with a big shield), dodge (the actor's accuracy is low, foes evade)
-const PLAN=(process.env.HV_ATK_PLAN||'cot_luan_thiet_nu:basic+basic+basic')
+const PLAN=(process.env.HV_ATK_PLAN||'cot_luan_thiet_nu:basic+basic+basic,luc_anh:basic+basic,be_an:basic+basic,dinh_loi:basic+basic,ky_van:basic+basic')
   .split(',').filter(Boolean).map(s=>{const [h,a,f]=s.split(':');return {hero:h,actions:(a||'basic').split('+'),flags:(f||'').split('+').filter(Boolean)};});
 
 // main has no qaSetShield yet: add the same QA-only hook to the build under test so both sides can show shielded hits.

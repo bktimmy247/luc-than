@@ -809,6 +809,7 @@ function authoredHeroEvent(event){
   const spec=def.battle.events?.[event.type];
   if(spec&&target){authoredBursts.push({def,spec,target,start:performance.now(),speed:authoredSpeed(),battleId:state.battleId});authoredPlay(spec.sfx,null,authoredSpeed());}
  }
+ if((event.type==='damage'||event.type==='shieldAbsorb')&&typeof authoredLegacyBasicHit==='function')authoredLegacyBasicHit(event,source,target);
  if(!isAuthoredHero(target))return;
  const def=authoredDef(target),tempo=Math.max(1,Number(def.battle.reactions?.tempo)||2),speed=authoredSpeed()*tempo;
  if(event.type==='death')authoredMotions.set(target.id,{kind:'fall-die',start:performance.now(),speed,duration:def.clips['fall-die']?.durationMs||1});
@@ -2904,6 +2905,25 @@ function authoredBasicImpact(info,b){
  if(!reduced&&b.jolt>0){const cv=document.querySelector('canvas');if(cv&&cv.animate)cv.animate(authoredBasicJoltFrames(b.jolt,dir),{duration:b.joltMs,easing:'ease-out'});}
  // QA evidence (the real-battle recording reads it): what this hit did, capped.
  if(typeof window!=='undefined'){const L=window.__HV_BASIC_FEEL_LOG||(window.__HV_BASIC_FEEL_LOG=[]);L.push({hero:def&&def.slug,hit:b.hit,hold,knock:+b.knock.toFixed(3),jolt:b.jolt,push:b.push,n:ids.length});if(L.length>40)L.splice(0,L.length-40);}
+}
+// Legacy-runtime attackers (Bé An, Lục Ảnh, Đinh Lợi, Kỷ Vân... no hero.json action, owner 20/12/2026 "e làm đủ 68
+// tướng chưa"): their basic swing gets the same beat from the S+ damage event itself. One beat per swing (splash and
+// multi-target hits inside 120 ms share it); melee when the attacker stands within ~1.3 bodies of the victim, else the
+// ranged values. Hit-stop, directional jolt, dust and the victim's knock/flinch (authored victims) as for any basic;
+// the attacker's own body is drawn by its legacy path, so no push. Damage, timing and sound are untouched.
+var authoredLegacyBasicAt=new Map();
+function authoredLegacyBasicHit(event,source,target){
+ if(!source||!target||source.id===target.id||source.team===target.team||!(target.hp>0))return null;
+ if(isAuthoredHero(source)||event.action!=='basic'||event.dot||event.reflection||event.secondary)return null;
+ const now=performance.now(),last=authoredLegacyBasicAt.get(source.id);
+ if(last&&last.battleId===state.battleId&&now-last.at<120)return null;
+ authoredLegacyBasicAt.set(source.id,{at:now,battleId:state.battleId});
+ const melee=Math.abs(target.x-source.x)<authoredBodyHeight(source)*1.3;
+ const spec={hits:[0],impact:{shake:4},...(melee?{lunge:{dashMs:0}}:{})};
+ const b=authoredBasicBeat(spec,0,authoredSpeed());if(!b)return null;
+ b.push=0;
+ authoredBasicImpact({actor:source,def:{slug:String(source.heroId||source.id),col:source.col||source.color},targets:[target.id],plan:null},b);
+ return b;
 }
 // Ranged basics: the body kicks back a little on the release frame.
 function authoredBasicRelease(info){
