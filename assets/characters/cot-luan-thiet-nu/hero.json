@@ -78,9 +78,6 @@
             "at": "hit"
           }
         ],
-        "lunge": {
-          "dashMs": 240
-        },
         "projectile": {
           "vfx": "vfx-basic",
           "from": [

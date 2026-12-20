@@ -46,9 +46,11 @@ export function installFarmAttackSpecs(root) {
             cols: clip.cols ?? 8,
             cellW: clip.cellW, cellH: clip.cellH,
             ms: Math.max(16, (clip.durationMs || (clip.frames ?? 1) * 60) / Math.max(1, clip.frames ?? 1)),
-            pivot: Math.round((clip.cellW || 1) / 2),
-            foot: Math.round((clip.cellH || 1) / 2),
-            body: clip.cellH || 1,
+            // Edge-filled clips (owner 19-20/12/2026) carry margins around the painted cell: centre on and scale by the
+            // painted cell, not the padded one.
+            pivot: (clip.padLeft || 0) + Math.round(((clip.cellW || 1) - (clip.padLeft || 0) - (clip.padRight || 0)) / 2),
+            foot: (clip.padTop || 0) + Math.round(((clip.cellH || 1) - (clip.padTop || 0) - (clip.padBottom || 0)) / 2),
+            body: ((clip.cellH || 1) - (clip.padTop || 0) - (clip.padBottom || 0)) || 1,
           };
         }
       } catch { /* provenance is optional */ }

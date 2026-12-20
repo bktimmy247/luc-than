@@ -74,10 +74,21 @@ test('authored shadow follows the painted spear pose and disappears during shado
   c.unit._tichDaoAction={battleId:1,action:'ultimate'};
   assert.equal(c.battleFeedbackBody(c.unit).visible,false);
 });
-test('counter and reaction damage use numeric style, but shield/rage/status labels do not',()=>{
+test('counter, reaction and shield-absorbed amounts use numeric style, but rage/status labels do not',()=>{
+  // Owner 19/12/2026: a shield hit is designed like normal damage (same staircase and cap), in teal with a shield mark.
+  const one=text=>{const {c}=feedbackContext();c.addBattleHitFloater(c.unit,text,'white');return c.floaters[0];};
+  assert.deepEqual(['PHẢN 1','⚗ −12','VIỆN KÍCH −3','BIẾN CỐ −4','⛊2','\u{1F6E1} −7','−12 NỘ','HỘ TƯỚNG −15%'].map(t=>one(t).isDamage),
+   [true,true,true,true,true,true,false,false]);
+  assert.deepEqual(['⛊2','\u{1F6E1} −7','−5'].map(t=>[one(t).isShield,one(t).text]),[[true,'−2'],[true,'−7'],[false,'−5']],'shield lines carry the amount like a damage number');
+});
+
+test('a run of shield hits stays inside the damage cap instead of stacking up the screen',()=>{
   const {c}=feedbackContext();
-  for(const text of ['PHẢN 1','⚗ −12','VIỆN KÍCH −3','BIẾN CỐ −4','⛊2','−12 NỘ','HỘ TƯỚNG −15%'])c.addBattleHitFloater(c.unit,text,'white');
-  assert.deepEqual(Array.from(c.floaters,f=>f.isDamage),[true,true,true,false,false,false]);
+  for(let i=0;i<12;i++)c.addBattleHitFloater(c.unit,'\u{1F6E1} −'+(10+i),'#7de3d0');
+  const rows=Array.from(c.floaters).filter(f=>f.unitId===c.unit.id);
+  assert.ok(rows.length<=3,`at most 3 lines on screen, got ${rows.length}`);
+  assert.ok(rows.every(f=>f.isDamage&&f.isShield));
+  assert.equal(rows.at(-1).text,'−21','the newest is at the head');
 });
 
 test('spaced hits reflow tightly after travel and mirror inward on the enemy side',()=>{
