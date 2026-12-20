@@ -1027,7 +1027,7 @@
     // thrust-burst) share the single-target ultimate power 25/30/45. Any strike that kills queues a 200% ATK crit
     // chain on her next target (her own targeting rule), and a chain that kills chains again (NYX_FOLLOW_UP below).
     nyx(actor,target,cast,index){
-      const share=cast.kind==='basic'?1:soloUltPower(actor,3.1)*([.25,.30,.45][index]??1/cast.hits);
+      const share=cast.kind==='basic'?1:soloUltPower(actor,3.1)*([.25,.30,.45][index]??1/cast.hits)/Math.max(1,n(actor.critDamage,1.5));
       damage(actor,target,{multiplier:share,action:cast.kind,type:'elemental',forceCrit:true});
       nyxAfterStrike(actor,target,cast,cast.kind==='basic');
     },
