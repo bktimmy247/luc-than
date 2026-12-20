@@ -366,6 +366,9 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
     };
     if(!run.lifecycle.voiceExit.ok) throw new Error('Battle exit did not synchronously stop Lục Ảnh combat voice');
 
+    // Exit stops the iframe's audio immediately; the controller still owns
+    // the in-flight action until its cleanup re-enables the real Reset button.
+    await page.wait('document.querySelector("#resetBattle")?.disabled===false',30000);
     const beforeReset = await page.evaluate('window.__SKILL_TEST_QA__.sessionIndex');
     await page.click('#resetBattle');
     await page.wait(`window.__SKILL_TEST_QA__.ready===true&&window.__SKILL_TEST_QA__.sessionIndex>${beforeReset}`,30000);

@@ -51,7 +51,7 @@ const manager = String.raw`<script id="honviet-ios-audio-unlock">
   function stopCombat(){
     combatEnabled=false;combatEpoch++;
     for(const voice of activeVoices)if(voice.combat){voice.stop();voice.cleanup();}
-    document.documentElement.dataset.voiceCombatActive=String([...activeVoices].filter(v=>v.combat).length);
+    syncCombatVoices();
   }
   const voiceUrls=[
     'assets/audio/voice-luc-anh-hero.mp3',
@@ -100,32 +100,72 @@ const manager = String.raw`<script id="honviet-ios-audio-unlock">
     };
     return Promise.resolve(resumed).then(settled,settled);
   }
-  async function playVoice(url,gainValue=1){
-    const combat=String(url).includes('voice-luc-anh-ultimate.mp3'),ticket=combatEpoch;
-    const current=()=>!combat||(combatEnabled&&ticket===combatEpoch);
+  const elementOwners=new WeakMap(), elementRequests=new WeakMap();
+  function syncCombatVoices(){
+    document.documentElement.dataset.voiceCombatActive=String([...activeVoices].filter(v=>v.combat&&v.started!==false).length);
+  }
+  async function playMediaVoice(audio,volume,combat,current){
     if(!current())return false;
-    if(!await unlock())return false;
+    const prior=elementOwners.get(audio);
+    if(prior){prior.stop();prior.cleanup();}
+    const voice={
+      combat,started:false,
+      stop(){try{audio.pause();audio.currentTime=0;}catch(_e){}},
+      cleanup(){
+        if(!activeVoices.delete(voice))return;
+        audio.removeEventListener?.('ended',voice.cleanup);
+        audio.removeEventListener?.('error',voice.cleanup);
+        if(elementOwners.get(audio)===voice)elementOwners.delete(audio);
+        syncCombatVoices();
+      }
+    };
+    activeVoices.add(voice);
+    elementOwners.set(audio,voice);
+    audio.addEventListener?.('ended',voice.cleanup,{once:true});
+    audio.addEventListener?.('error',voice.cleanup,{once:true});
+    try{
+      audio.pause();audio.currentTime=0;audio.muted=false;audio.volume=volume;
+      await audio.play();
+      if(!current()||!activeVoices.has(voice)){
+        if(elementOwners.get(audio)===voice)voice.stop();
+        voice.cleanup();return false;
+      }
+      voice.started=true;syncCombatVoices();return true;
+    }catch(_e){
+      if(elementOwners.get(audio)===voice)voice.stop();
+      voice.cleanup();return false;
+    }
+  }
+  async function playVoice(url,gainValue=1,{element,ready,isActive}={}){
+    const combat=String(url).includes('voice-luc-anh-ultimate.mp3'),ticket=combatEpoch,request={};
+    if(element)elementRequests.set(element,request);
+    const level=()=>combat?(window.HonVietAudioLevels?.get?.('sfx')??1):1;
+    // The original iframe can be disposed while waiting for media, unlock, or decode.
+    const current=()=> (typeof isActive!=='function'||isActive())&&(!element||elementRequests.get(element)===request)&&(!combat||(combatEnabled&&ticket===combatEpoch&&level()>0));
     if(!current())return false;
+    if(element){
+      if(ready)try{await ready;}catch(_e){}
+      if(!current())return false;
+      if(await playMediaVoice(element,level(),combat,current))return true;
+    }
+    if(!current()||!await unlock()||!current())return false;
     const c=getCtx();
     if(!c)return false;
     try{
       const buf=await decode(url);
-      if(!current())return false;
       if(c.state!=='running'||!current())return false;
       const src=c.createBufferSource(),gain=c.createGain();
-      src.buffer=buf;gain.gain.value=Math.max(0,Number(gainValue)||1);
+      src.buffer=buf;gain.gain.value=Math.max(0,Number(gainValue)||1)*level();
       src.connect(gain);gain.connect(c.destination);
-      const voice={combat,stop(){try{src.stop();}catch(_e){}},cleanup(){if(!activeVoices.delete(voice))return;src.disconnect();gain.disconnect();document.documentElement.dataset.voiceCombatActive=String([...activeVoices].filter(v=>v.combat).length);}};
-      src.onended=voice.cleanup;activeVoices.add(voice);src.start(0);
-      document.documentElement.dataset.voiceCombatActive=String([...activeVoices].filter(v=>v.combat).length);
-      return true;
+      const voice={combat,started:false,stop(){try{src.stop();}catch(_e){}},cleanup(){if(!activeVoices.delete(voice))return;src.disconnect();gain.disconnect();syncCombatVoices();}};
+      src.onended=voice.cleanup;activeVoices.add(voice);
+      try{src.start(0);}catch(e){voice.cleanup();throw e;}
+      voice.started=true;syncCombatVoices();return true;
     }catch(_e){
       if(!current())return false;
       try{
-        const a=new Audio(url);a.preload='auto';a.volume=1;
-        const voice={combat,stop(){a.pause();a.currentTime=0;},cleanup(){activeVoices.delete(voice);}};
-        a.onended=voice.cleanup;activeVoices.add(voice);
-        try{await a.play();return current();}catch(_e2){voice.cleanup();return false;}
+        const a=new Audio(url);a.preload='auto';
+        return await playMediaVoice(a,level(),combat,current);
       }catch(_e2){return false;}
     }
   }
