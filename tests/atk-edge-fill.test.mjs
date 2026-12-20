@@ -27,8 +27,8 @@ test('filled basic atlases are the files their provenance names, with matching s
     filled++;
     const buf = readFileSync(h.vfxBase + c.file);
     assert.equal(buf.length, c.bytes, s); assert.equal(createHash('sha256').update(buf).digest('hex'), c.sha256, s);
-    assert.equal(c.atlasWidth, c.cellW * c.cols, s + ': atlas width');
-    if (c.padRight) { assert.match(c.keying, /right edge widened \d+px/, s); assert.ok(c.padRight > 0 && c.padRight <= 96 && c.padRight % 8 === 0, s + ' pad'); }
+    assert.equal(c.atlasWidth, c.cellW * c.cols, s + ': atlas width'); assert.equal(c.atlasHeight, c.cellH * c.rows, s + ': atlas height');
+    if (c.padRight) { assert.match(c.keying, /right edge widened \d+px|still-cut borders filled by mirror/, s); assert.ok(c.padRight > 0 && c.padRight <= 96 && c.padRight % 8 === 0, s + ' pad'); }
   }
   assert.ok(filled >= 45, 'most heroes have their basic corner filled: ' + filled);
   assert.ok(!/corner edges filled/.test(pack('tho-a').clips['vfx-basic-javelin'].keying), 'Thổ A javelin is one-sided: left as it is');

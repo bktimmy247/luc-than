@@ -59,6 +59,9 @@ function authoredCellCached(image,sx,sy,cw,ch,mirror){
 }
 function authoredSprite(ctx,def,key,frame,x,y,scale,mirror,opts={}){
  const c=def.clips[key];if(!c)return false;
+ // Edge-filled VFX clips (owner 19-20/12/2026: the effect's own mirror fills what its cell border cut) carry margins
+ // padTop/padBottom around the painted cell; callers size the clip by cellH, so scale back to the painted cell.
+ if(c.padTop||c.padBottom)scale*=c.cellH/(c.cellH-(Number(c.padTop)||0)-(Number(c.padBottom)||0));
  frame=Math.max(0,Math.min(c.frames-1,Math.floor(frame)));
  const pageIndex=Math.floor(frame/c.pageFrames),page=c.pages[pageIndex],local=frame-pageIndex*c.pageFrames;
  if(c.pages.length>1)authoredPage(def,key,(pageIndex+1)%c.pages.length,undefined,c);
@@ -1714,7 +1717,6 @@ var AUTHORED_VFX_EDGE_FRAME={
  'mong-diep-lang|vfx-basic':{0:4},
  'nam-doc-tieu-vu|vfx-basic':{0:2},
  'ngu-cot-kiem-co|vfx-basic':{0:3},
- 'thach-dien-phat-tu|vfx-basic':{9:8},
  'thanh-de-xuan-than|vfx-basic':{0:3,9:8,11:12},
  'thiet-thi-ma-quan|vfx-basic':{0:2},
  'trieu-cot-ba-bong|vfx-basic':{0:2},
@@ -2505,9 +2507,9 @@ function authoredFlourishCell(def,key,frame,crop,feather,tint,harden){
  const hit=authoredFlourishCells.get(k);if(hit)return hit;
  const f=Math.max(0,Math.min(c.frames-1,Math.floor(frame))),pi=Math.floor(f/c.pageFrames),page=c.pages[pi],local=f-pi*c.pageFrames;
  const image=authoredPage(def,key,pi,page,c);if(!authoredReady(image))return null;
- // padRight: cells widened on the right by an edge fill (basic-attack edges, owner 19/12/2026); crops keep meaning the
- // original cell so ultimate flourishes cut the same pieces as before.
- const cw=c.cellW-(Number(c.padRight)||0),cr=Array.isArray(crop)?crop:[0,0,1,1],sx=Math.round(cr[0]*cw),sy=Math.round(cr[1]*c.cellH),w=Math.max(1,Math.round((cr[2]-cr[0])*cw)),h=Math.max(1,Math.round((cr[3]-cr[1])*c.cellH));
+ // padLeft/padTop/padRight/padBottom: cells widened by an edge fill (basic-attack edges, owner 19-20/12/2026); crops keep
+ // meaning the original cell so ultimate flourishes cut the same pieces as before.
+ const pl=Number(c.padLeft)||0,pt=Number(c.padTop)||0,cw=c.cellW-pl-(Number(c.padRight)||0),chh=c.cellH-(Number(c.padTop)||0)-(Number(c.padBottom)||0),cr=Array.isArray(crop)?crop:[0,0,1,1],sx=pl+Math.round(cr[0]*cw),sy=pt+Math.round(cr[1]*chh),w=Math.max(1,Math.round((cr[2]-cr[0])*cw)),h=Math.max(1,Math.round((cr[3]-cr[1])*chh));
  let cv;try{
   cv=document.createElement('canvas');cv.width=w;cv.height=h;const g=cv.getContext('2d');if(!g)return null;
   const src=[local%page.cols*c.cellW+sx,Math.floor(local/page.cols)*c.cellH+sy,w,h];g.drawImage(image,...src,0,0,w,h);
@@ -4318,7 +4320,7 @@ function authoredVolleyBurst(ctx,def,v,local,t,th,small,mirror){
  const c=def.clips[b.vfx];if(!c||local<0)return;
  const fm=c.frameMs||60,start=Number(b.start)||0,end=Math.min(c.frames-1,Number.isFinite(Number(b.end))?Number(b.end):c.frames-1);
  const pos=local/fm,fr=start+Math.floor(pos);if(fr>end)return;
- const s=th*(Number(b.scale)||.9)*(small?.8:1)/c.cellH,at=b.at||[c.pivot,c.foot];
+ const s=th*(Number(b.scale)||.9)*(small?.8:1)/c.cellH,at=b.at?[(Number(b.at[0])||0)+(Number(c.padLeft)||0),(Number(b.at[1])||0)+(Number(c.padTop)||0)]:[c.pivot,c.foot];
  const ox=((Number(at[0])||c.pivot)-c.pivot)*s*(mirror?-1:1),oy=((Number(at[1])||c.foot)-c.foot)*s;
  const left=end-start+1-pos,alpha=left<1?Math.max(0,left):1;
  authoredSprite(ctx,def,b.vfx,fr,t.x-ox,t.y-th*.5-oy,s,mirror,alpha<1?{alpha}:{});
