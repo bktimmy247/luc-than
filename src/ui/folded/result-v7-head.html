@@ -23,8 +23,9 @@
 #integratedResultV6.irv-v7 .rv7-title img{display:block;width:100%;height:auto}
 #integratedResultV6.irv-v7 .rv7-sheen{position:absolute;inset:0;overflow:hidden;-webkit-mask:var(--rv7-title) center/100% 100% no-repeat;mask:var(--rv7-title) center/100% 100% no-repeat}
 #integratedResultV6.irv-v7 .rv7-sheen i{position:absolute;top:0;bottom:0;left:0;width:34%;transform:translateX(-160%);background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,250,224,.88) 50%,rgba(255,255,255,0) 100%)}
-#integratedResultV6.irv-v7 .irv-hero-wrap{top:21%!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important}
-#integratedResultV6.irv-v7.irv-defeat .irv-hero-wrap{top:20.5%!important}
+/* On a 9:16 or shorter column the 16:9 hero box at 21% reached past the "Xuất sắc nhất phe ta" label; lift it just enough to end 16px above the plaque. Taller phones keep 21%. */
+#integratedResultV6.irv-v7 .irv-hero-wrap{top:min(21%,calc(50% - min(100vw,56.25vh)*.5625 - 16px))!important;width:100%!important;max-width:100%!important;height:auto!important;aspect-ratio:16/9!important}
+#integratedResultV6.irv-v7.irv-defeat .irv-hero-wrap{top:min(20.5%,calc(50% - min(100vw,56.25vh)*.5625 - 16px))!important}
 #integratedResultV6.irv-v7 .irv-hero{filter:drop-shadow(0 10px 8px rgba(0,0,0,.7))}
 #integratedResultV6.irv-v7 .irv-result{top:50%!important;left:15%!important;right:15%!important;aspect-ratio:544/195;background:url("assets/ui/kit/ghd/plaque.webp") center/100% 100% no-repeat;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55));display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:none;opacity:0}
 #integratedResultV6.irv-v7 .irv-result small{position:absolute;bottom:100%;left:0;right:0;margin-bottom:2px;font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.2em;color:#f0c45c;text-shadow:0 1px 3px #000,0 0 6px #000}
