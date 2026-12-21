@@ -29,6 +29,9 @@ export async function run() {
       try {
         await page.send('Page.navigate', { url: browser.origin + '/battle.html?linhDongQa=1&bachDienQa=1' });
         await page.wait('!!window.__HON_VIET__ && !!window.__showIntegratedResultV6 && !!window.__HV_RESULT_MOTION_QA');
+        // A standalone battle.html starts its own battle 300 ms after boot (setTimeout(beginBattle,300)), and
+        // beginBattle hides the result screen. Show the result only after that start, or it can be wiped mid-run.
+        await page.wait('window.__HON_VIET__.getState().mode !== "intro"');
 
         await page.evaluate('__HON_VIET__.qaShowResult(true)');
         await page.wait('__HV_RESULT_MOTION_QA.state().supported === true');
