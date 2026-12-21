@@ -5,7 +5,7 @@
   "slug": "long-ky-lenh-chu",
   "identityVersion": "kiemthe-sixstate-20261221-225914-uniform",
   "host": {
-    "he": "hoa",
+    "he": "thuy",
     "faction": "an_ba_dao",
     "archetype": "striker",
     "rarity": "ssr",
@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Thiên Kỳ Xuyên Vân Trận",
       "cost": 60,
-      "desc": "14 giáo cờ xoay thành ống rồi lần lượt lao xuyên địch, mỗi cây nổ tại chỗ xuyên rồi bay ra khỏi màn hình. Tổng 200% Công chia đều 14 cây (14,29% mỗi cây). Phân giáo đều cho địch còn sống, mục tiêu có [Tiêu Điểm] nhận giáo trước. Địch chết giữa chừng: giáo còn lại chuyển sang địch máu thấp nhất còn sống. Cây cuối: chắc chắn Phá Giáp 2 lượt (armorDown 25%) lên mục tiêu [Tiêu Điểm] nếu còn sống.",
+      "desc": "14 giáo cờ xoay thành ống rồi lần lượt lao xuyên địch, mỗi cây nổ tại chỗ xuyên rồi bay ra khỏi màn hình. Tổng 200% Công × số địch còn sống, chia đều 14 cây. Phân giáo đều cho địch còn sống, mục tiêu có [Tiêu Điểm] nhận giáo trước. Địch chết giữa chừng: giáo còn lại chuyển sang địch máu thấp nhất còn sống. Cây cuối: chắc chắn Phá Giáp 2 lượt (armorDown 25%) lên mục tiêu [Tiêu Điểm] nếu còn sống.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
@@ -79,29 +79,46 @@
         ],
         "lunge": {
           "dashMs": 240
+        },
+        "projectile": {
+          "vfx": "vfx-ult-spear",
+          "from": [
+            0.5,
+            0.55
+          ],
+          "scale": 0.22,
+          "arc": 0,
+          "animate": true
+        },
+        "impact": {
+          "vfx": "vfx-basic",
+          "anchor": "body",
+          "scale": 2.2,
+          "startFrame": 5,
+          "shake": 4
         }
       },
       "ultimate": {
         "clip": "ultimate",
         "release": 1570,
         "hits": [
-          1900,
-          2058,
-          2215,
-          2373,
-          2531,
-          2688,
-          2846,
-          3004,
-          3162,
-          3319,
-          3477,
-          3635,
-          3792,
-          3950
+          2550,
+          2635,
+          2720,
+          2805,
+          2890,
+          2975,
+          3060,
+          3145,
+          3230,
+          3315,
+          3400,
+          3485,
+          3570,
+          3655
         ],
-        "vfxEnd": 4032,
-        "recovery": 4032,
+        "vfxEnd": 4300,
+        "recovery": 4300,
         "sfx": [
           {
             "cue": "long-ky-lenh-chu-ultimate",
@@ -118,30 +135,27 @@
             "at": "hit"
           }
         ],
-        "lunge": {
-          "dashMs": 240
-        },
-        "hitTargets": "slotOrder",
+        "hitTargets": "spread",
         "cinematic": {
-          "source": "owner 14/12/2026 feel rollout applied to Long Kỳ Lệnh Chủ: additive only; clip, hits, release, sfx unchanged. Anticipation before release 1570, impact on hit 0 (1900)",
+          "source": "owner 14/12/2026 feel rollout + owner 21/12/2026 spear tube: hits retimed to the tube (2550 + 85 ms x 13), release and sfx unchanged",
           "dim": {
-            "color": "#140c04",
+            "color": "#06101e",
             "alpha": 0.4,
             "from": 970,
             "full": 1570,
-            "to": 2670,
+            "to": 3700,
             "out": 400
           },
           "zoom": {
-            "from": 1870,
-            "full": 1900,
-            "to": 2160,
+            "from": 2520,
+            "full": 2550,
+            "to": 2810,
             "out": 450,
             "amount": 0.06,
             "focus": "enemies"
           },
           "slowmo": {
-            "at": 1900,
+            "at": 2550,
             "ms": 6,
             "factor": 0.06
           },
@@ -149,7 +163,7 @@
             "hit": 0,
             "flash": 0.12,
             "flashMs": 100,
-            "flashColor": "#fff1c8",
+            "flashColor": "#5fd3ff",
             "shake": 8,
             "shakeMs": 420
           },
@@ -163,7 +177,7 @@
             "push": {
               "from": 470,
               "full": 1490,
-              "to": 1900,
+              "to": 2550,
               "out": 260,
               "amount": 0.05
             },
@@ -187,7 +201,38 @@
               "alpha": 0.3,
               "glow": "#ffe08a"
             }
+          },
+          "wash": {
+            "color": "#2f9dff",
+            "from": 1300,
+            "full": 1800,
+            "to": 3700,
+            "out": 500,
+            "ground": 0.35,
+            "tint": 0.25,
+            "edge": 0.4,
+            "source": "owner 21/12/2026 (Long Kỳ Lệnh Chủ vào hệ Thủy; \"ko được dùng chớp trắng nữa\"): phủ màu hệ thủy, thân địch lóe xanh thay cho trắng"
           }
+        },
+        "holdLastMs": 300,
+        "impact": {
+          "vfx": "vfx-ult-boom",
+          "anchor": "body",
+          "scale": 3.2,
+          "startFrame": 0,
+          "shake": 5
+        },
+        "spearTube": {
+          "tube": "vfx-ult-tube",
+          "spear": "vfx-ult-spear",
+          "at": [
+            -0.5,
+            1.8
+          ],
+          "tubeScale": 2.5,
+          "spearScale": 0.27,
+          "lead": 180,
+          "source": "owner 21/12/2026 (\"giáo nó xoay trong hình ống ... rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình luôn tạo vụ nổ khi xuyên địch\"; ulti v3 \"nâng cấp vụ nổ trên địch lên đẹp hơn chút to hơn chút\"): 14 giáo cờ xoay thành ống, mỗi nhát một cây bay xuyên mục tiêu rồi ra khỏi màn, không chớp trắng"
         }
       }
     },
@@ -218,7 +263,7 @@
   ],
   "approval": {
     "animation": "six-state pack kiemthe-sixstate-20261221-225914-uniform (--framing uniform, idle anchor locked); owner review pending",
-    "vfx": "no VFX clip supplied",
+    "vfx": "Claude-rendered clips approved by the owner 21/12/2026 (basic vfxatk-giao-co; ulti v3 tube/spear/boom); in-battle look pending owner review",
     "sfx": "cut from the owner clip audio by scripts/hero/extract_sfx.py; owner review pending",
     "timing": "markers derived from the clip audio by scripts/hero/scaffold.mjs (2026-12-21); owner review pending"
   }

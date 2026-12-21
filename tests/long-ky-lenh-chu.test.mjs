@@ -75,3 +75,33 @@ test("Long Kỳ Lệnh Chủ effect: passive always-on stats",()=>{
   const m=e.modifiers('1:long_ky_lenh_chu');
   assert.ok(Math.abs(m.speed-(0.1))<1e-9,'speed = 0.1');
 });
+
+// ---- presentation sync (21/12/2026, spear tube VFX): the battle resolves one foe per hit with the engine's hit index ----
+test("Long Kỳ Lệnh Chủ: a deferred ultimate resolved one foe per hit (hitTargets 'spread') lands all 14 spears",()=>{
+  const units=[H('long_ky_lenh_chu',1,0),H('a',2,0),H('b',2,1),H('c',2,2,{hp:1,maxHp:1e6})];
+  const e=createSplusCombat({units,rng:()=>.5});e.start();
+  const r=e.act('1:long_ky_lenh_chu','ultimate','2:a',{deferAuthored:true});assert.ok(r.castId,'deferred cast');
+  const actor='1:long_ky_lenh_chu',ids=r.targetIds;
+  for(let i=0;i<14;i++){
+    const live=e.unit(actor).splus.memory.authoredCast?.targetPlan;
+    let id=live?.[i]??ids[i%ids.length];
+    if(e.unit(id).hp<=0){const l=ids.filter(x=>e.unit(x).hp>0);id=l.reduce((p,q)=>e.unit(q).hp/e.unit(q).maxHp<e.unit(p).hp/e.unit(p).maxHp?q:p);}
+    e.resolveAuthoredImpact(actor,r.castId,id,i);
+  }
+  const n=['2:a','2:b','2:c'].map(t=>hits(e,actor,t,'ultimate').length);
+  assert.equal(n.reduce((p,q)=>p+q,0),14,`all spears land (${n})`);
+  assert.equal(n[2],1,'the 1-HP foe falls to its first spear, its later spears go to the living foes');
+  assert.ok(e.unit(actor).splus.memory.authoredCast.targetPlan===e.unit(actor).splus.memory.authoredCast.longKyPlan,'one shared live plan');
+});
+
+// Owner 20/12/2026 balance rule: a split ult deals in total what a 200% team ult deals over every living foe.
+test("Long Kỳ Lệnh Chủ ultimate: total damage scales with the living foes (200% × foes, like a team ult)",()=>{
+  const total=foes=>{
+    const e=make([H('long_ky_lenh_chu',1,0),...foes.map((id,i)=>H(id,2,i))]);
+    e.act('1:long_ky_lenh_chu','ultimate','2:'+foes[0]);
+    return foes.reduce((sum,id)=>sum+hits(e,'1:long_ky_lenh_chu','2:'+id,'ultimate').reduce((s,h)=>s+(h.amount||0),0),0);
+  };
+  const one=total(['a']),three=total(['a','b','c']);
+  assert.ok(one>0,'deals damage');
+  assert.ok(Math.abs(three/one-3)<0.05,`three foes take 3x one foe's total (${three} vs ${one})`);
+});
