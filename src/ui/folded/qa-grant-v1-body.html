@@ -33,6 +33,8 @@
       try { P.gems = (Number(P.gems) || 0) + 9999; P.gold = (Number(P.gold) || 0) + 99999; } catch (_) {}
       // Owner 2026-11-12: cấp đủ nguyên liệu Rèn (Tinh/Hoạt) để test chế đồ + cường hoá.
       try { P.tinh = (Number(P.tinh) || 0) + 9999; P.hoat = (Number(P.hoat) || 0) + 9999; } catch (_) {}
+      // Owner 21/12/2026: thêm Thể Lực để test xuất chiến, Tháp, Săn Boss không bị hết.
+      try { P.stamina = (Number(P.stamina) || 0) + 9999; P.staminaTickAt = Date.now(); } catch (_) {}
       // Owner 2026-11-21: link QA phải cho đổi sang MỌI tướng, không chỉ 6 tướng đang sở hữu —
       // normalizeSquad loại tướng chưa owned nên trước đây đổi đội không được.
       try { if (typeof DATA === 'object' && DATA.heroes) for (const id of Object.keys(DATA.heroes)) { P.heroes[id] = { ...(P.heroes[id] || {}), owned: true, level: Math.max(1, Number(P.heroes[id]?.level) || 1) }; } } catch (_) {}

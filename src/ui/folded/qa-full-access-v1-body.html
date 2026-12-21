@@ -66,7 +66,11 @@
   const qaMolds=['strike','ward','tempo'];
   const qaInventory=QA_EQUIPMENT_CATALOG.map((entry,index)=>({uid:index+1,slot:entry.slot,rar:entry.rar,lvl:0,mold:qaMolds[index%qaMolds.length],locked:false}));
   // QA unlock-all: mo moi chuong (da qua) de thay Can Quet va moi khu theo chuong.
+  // Owner 21/12/2026: link QA có sẵn Thể Lực để test thoải mái (chỉ trong phiên QA, không lưu).
+  const QA_STAMINA=9999;
   const applyQa=profile=>{
+    profile.stamina=Math.max(QA_STAMINA,Number(profile.stamina)||0);
+    profile.staminaTickAt=Date.now();
     profile.inventory=qaInventory.map(item=>({...item}));
     profile.itemSeq=qaInventory.length;
     profile.equip={};
@@ -219,7 +223,7 @@
     try{if(typeof netScheduleSync==='function'&&!netScheduleSync.__hvQaBlocked){const f=()=>{};f.__hvQaBlocked=true;netScheduleSync=f;}}catch(_){}
     try{if(typeof netUploadSave==='function'&&!netUploadSave.__hvQaBlocked){const f=async()=>false;f.__hvQaBlocked=true;netUploadSave=f;}}catch(_){}
   };
-  const qaToast=()=>{try{if(typeof toast==='function')toast('🧪 QA: đã mở mọi chức năng, mọi chương và 20 món đồ thử. Không lưu vào tài khoản.');}catch(_){}};
+  const qaToast=()=>{try{if(typeof toast==='function')toast('🧪 QA: đã mở mọi chức năng, mọi chương, 20 món đồ thử và 9999 Thể Lực. Không lưu vào tài khoản.');}catch(_){}};
   blockCloudWrites();
   setTimeout(qaToast,1200);
   setInterval(()=>{
