@@ -1,0 +1,65 @@
+name: Ref17 ulti recording
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ref17-ult-recording-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  record:
+    if: github.head_ref == 'feat/vfx-ref17-5y' || github.head_ref == 'feat/ult-7-heroes' || github.head_ref == 'feat/ult-7-heroes-2' || github.head_ref == 'feat/ult-7-heroes-3' || github.head_ref == 'feat/ult-9-heroes-4' || github.head_ref == 'feat/ult-6-heroes-5' || github.head_ref == 'feat/ulti-vfx-nghiep-hoa-tu-la' || github.head_ref == 'claude/project-thread-qmsras' || github.head_ref == 'claude/project-thread-hjinsy' || github.head_ref == 'fix/be-an-giant-bounce-damage' || github.head_ref == 'feat/ult-10-legacy-ssr' || github.head_ref == 'feat/ult-10-scenes-2'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [truoc, sau]
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'truoc'
+        with:
+          ref: main
+          path: target
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        if: matrix.side == 'sau'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Record
+        working-directory: target
+        continue-on-error: true
+        env:
+          HV_EMIT_FRAMES: '1'
+          HV_REC_HEROES: ${{ github.head_ref == 'feat/ult-7-heroes' && 'van_tuong_son_nhan,khac_an_lao_tuong,hau_tho_dia_mau,dang_phat_yeu_co,trung_co_dong_tu,mong_diep_lang,thach_dien_phat_tu' || github.head_ref == 'feat/ult-7-heroes-2' && 'dao_ngau_tuong_quan,ho_lo_thon_thien_dong,nam_doc_tieu_vu,trieu_cot_ba_bong,toa_lien_tu_nu,kinh_ho_yeu,toan_ban_thuong_nhan' || github.head_ref == 'feat/ult-7-heroes-3' && 'van_phong,chi_dien_hon_su,huong_hoa_vo_dau_tang,kho_lau_cham_nu,sa_lau_lao_quy,tam_lo_hong_nu,tam_ti_lao_mau' || github.head_ref == 'feat/ult-9-heroes-4' && 'thiet_thi_ma_quan,khiet_dan' || github.head_ref == 'feat/ult-6-heroes-5' && 'khaos' || github.head_ref == 'feat/ulti-vfx-nghiep-hoa-tu-la' && 'nghiep_hoa_tu_la' || github.head_ref == 'claude/project-thread-qmsras' && 'da_diep' || github.head_ref == 'claude/project-thread-hjinsy' && 'hero_splus_be_an' || github.head_ref == 'fix/be-an-giant-bounce-damage' && 'hero_splus_be_an' || github.head_ref == 'feat/ult-10-legacy-ssr' && 'hero_splus_hong_thuong,hero_splus_ky_van,hero_splus_tieu_phong,hero_splus_tich_dao,hero_splus_co_nuong,hero_splus_linh_dong,hero_splus_bach_dien,luc_anh,ong_hang_pho,thay_mo' || github.head_ref == 'feat/ult-10-scenes-2' && 'dang_phat_yeu_co,khac_an_lao_tuong,chi_dien_hon_su,mong_diep_lang,tam_ti_lao_mau,can_hon_phan_quan,thiet_hac_dao_nhan,thiet_thi_ma_quan,xich_nhat_dao_dong,truc_nhan_vo_cot' || '' }}
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          node ../pr/scripts/qa-ref17-ult-recording.mjs ${{ matrix.side }}
+      - name: Collect
+        if: always()
+        run: |
+          mkdir -p evidence
+          cp -r target/evidence/ref17/* evidence/ 2>/dev/null || true
+          find evidence -name frames -type d -prune -exec rm -rf {} +
+          ls -laR evidence | head -60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ref17-ult-recording-${{ matrix.side }}
+          path: evidence/
+          retention-days: 7
+          compression-level: 0

@@ -107,11 +107,16 @@ for (const [label, source] of [['runtime', runtime], ['folded head fragment', fo
   test(`${label}: combat cues pass the limiter, UI cues do not, and a context without one still plays`, async () => {
     const f = fixture(source);
     await f.bus.play('basic', {group: 'combat'}); await f.bus.play('ui', {group: 'ui'});
-    assert.equal(f.comps.length, 1); assert.equal(f.gains[0].to, f.comps[0]); assert.equal(f.comps[0].to, f.context.destination);
-    assert.equal(f.gains[1].to, f.context.destination);
+    const combatCue = f.gains[0], master = f.gains[1], uiCue = f.gains[2];
+    assert.equal(f.comps.length, 1);
+    assert.equal(combatCue.to, f.comps[0]);
+    assert.equal(f.comps[0].to, master);
+    assert.equal(uiCue.to, master, 'UI bypasses only the limiter, not the volume master');
+    assert.equal(master.to, f.context.destination);
     const g = fixture(source, {compressor: false});
     assert.equal(await g.bus.play('basic', {group: 'combat'}), true);
-    assert.equal(g.gains[0].to, g.context.destination);
+    assert.equal(g.gains[0].to, g.gains[1]);
+    assert.equal(g.gains[1].to, g.context.destination);
   });
   test(`${label}: embeds scripts/audio/ult-levels.json exactly`, () => {
     const m = source.match(/\/\*HV_ULT_LEVELS\*\/(\{.*?\})\/\*HV_ULT_LEVELS_END\*\//s);

@@ -24,7 +24,7 @@ function fixture(extra = {}) {
   return e;
 }
 
-test('L152-T1 aliases resolve extra Bạch Diện; 42 catalog and 7 soul stay locked', () => {
+test('L152-T1 aliases resolve extra Bạch Diện; S+ kit catalog stays locked at 3 after the 21/12/2026 cleanup', () => {
   assert.equal(BACH_DIEN_CANONICAL_ID, 'hero_splus_bach_dien');
   for (const id of ['hero_splus_bach_dien', 'bach_dien', 'bach-dien', 'BACH_DIEN']) {
     assert.equal(normalizeBachDienId(id), 'hero_splus_bach_dien', id);
@@ -45,12 +45,12 @@ test('L152-T1 aliases resolve extra Bạch Diện; 42 catalog and 7 soul stay lo
   assert.equal(hero.voice.skill, 'Hý biến vô thường... Xem ngươi diễn tiếp ra sao!');
   assert.equal(hero.voice.defeat, 'Mặt nạ... vỡ rồi...');
   assert.deepEqual(validateSplusCatalog().errors, []);
-  assert.equal(SPLUS_HEROES.length, 42);
-  assert.equal(SPLUS_HEROES.filter(h => h.element === 'soul').length, 7);
+  assert.equal(SPLUS_HEROES.length, 3);
+  assert.equal(SPLUS_HEROES.filter(h => h.element === 'soul').length, 2);
   assert.equal(SPLUS_HEROES.some(h => h.key === 'bach_dien'), false);
   assert.equal(SPLUS_EXTRA_HEROES.some(h => h.id === 'hero_splus_bach_dien'), true);
-  assert.equal(SPLUS_PROFILES.length, 42);
-  assert.equal(SPLUS_SKILL_ICONS.length, 126);
+  assert.equal(SPLUS_PROFILES.length, 3);
+  assert.equal(SPLUS_SKILL_ICONS.length, 9);
 });
 
 test('L152-T2 mask swaps Joy then Rage on skill; incoming miss also swaps', () => {

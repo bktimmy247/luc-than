@@ -38,12 +38,13 @@
     "ultimate": {
       "name": "Tuyệt Kỹ Cốt",
       "cost": 60,
-      "desc": "Thiết nữ nhảy lên cao xoay vòng tròn, hai tay quăng liên tiếp; cấm khiên cho mục tiêu trong 2 lượt, giảm giáp 20% cho mục tiêu trong 2 lượt.",
+      "desc": "Thiết nữ nhảy lên cao xoay vòng tròn, hai tay quăng liên tiếp bốn đợt bánh xe xương sắt vào toàn bộ địch: đợt 1 mỗi địch một bánh (30%), đợt 2 hai bánh gồm một bánh thẳng và một bóng bánh vòng cao (25% + 25%), đợt 3 một bánh nảy lần lượt qua từng địch (40%), đợt cuối sáu bánh xoáy gom vào giữa đội hình địch rồi nổ (80%). Tổng 200% sát thương nguyên tố mỗi địch; cấm khiên trong 2 lượt và giảm giáp 20% trong 2 lượt cho mọi địch trúng đòn.",
       "fx": {
         "kind": "damage",
-        "target": "enemy",
-        "power": 2.8
-      }
+        "target": "aoe_enemy",
+        "power": 2
+      },
+      "hits": 5
     }
   },
   "art": {
@@ -77,9 +78,6 @@
             "at": "hit"
           }
         ],
-        "lunge": {
-          "dashMs": 240
-        },
         "projectile": {
           "vfx": "vfx-basic",
           "from": [
@@ -98,106 +96,349 @@
         }
       },
       "ultimate": {
-        "clip": "ultimate",
+        "clip": "basic",
         "release": 1300,
         "hits": [
-          1700
+          1620,
+          2140,
+          2300,
+          2530,
+          4100
         ],
-        "vfxEnd": 3460,
-        "recovery": 4032,
+        "vfxEnd": 5180,
+        "recovery": 5300,
+        "holdLastMs": 1268,
         "sfx": [
           {
-            "cue": "cot-luan-thiet-nu-ultimate",
+            "cue": "cot-luan-thiet-nu-basic",
             "at": "release",
-            "lead": 0
+            "lead": 300
+          },
+          {
+            "cue": "cot-luan-thiet-nu-basic-hit",
+            "at": "volley"
+          },
+          {
+            "cue": "cot-luan-thiet-nu-hit",
+            "at": "volley"
           },
           {
             "cue": "cot-luan-thiet-nu-ultimate-vfx",
-            "at": "release",
-            "lead": 0
+            "at": "volley"
+          },
+          {
+            "cue": "cot-luan-thiet-nu-ultimate",
+            "at": "volley"
           },
           {
             "cue": "cot-luan-thiet-nu-ultimate-hit",
-            "at": "hit"
+            "at": "volley"
           }
         ],
-        "lunge": {
-          "dashMs": 240
-        },
-        "area": {
-          "vfx": "vfx-ultimate",
-          "anchor": "body",
-          "scale": 1.6,
-          "shake": 7
+        "volley": {
+          "source": "owner 16/12/2026 (chọn hướng 1 'Cốt Luân Thiết Nữ'): làm ulti ném nhiều đợt theo cách của Thổ A (PR 540), đúng mô tả 'xoay vòng tròn, hai tay quăng liên tiếp'. Thân dùng clip ATK (basic) với lịch khung riêng; bánh xe là sprite vfx-basic-wheel cắt từ vfx-basic (scripts/hero/build-cot-luan-wheel.py); nổ trúng là khung 8-11 của vfx-basic; xoáy cuối là clip vfx-ultimate vẽ sẵn.",
+          "javelin": "vfx-basic-wheel",
+          "splash": "vfx-ultimate",
+          "hitBurst": {
+            "vfx": "vfx-basic",
+            "start": 8,
+            "end": 11,
+            "at": [
+              225,
+              82
+            ],
+            "scale": 0.8
+          },
+          "from": [
+            0.78,
+            0.63
+          ],
+          "scale": 0.7,
+          "clipRight": 228,
+          "cropFrames": [
+            8,
+            9
+          ],
+          "hover": {
+            "height": 1.6,
+            "from": 300,
+            "riseMs": 600,
+            "landMs": 550
+          },
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              150,
+              1
+            ],
+            [
+              300,
+              2
+            ],
+            [
+              450,
+              3
+            ],
+            [
+              600,
+              4
+            ],
+            [
+              750,
+              5
+            ],
+            [
+              900,
+              6
+            ],
+            [
+              1100,
+              6
+            ],
+            [
+              1240,
+              7
+            ],
+            [
+              1320,
+              8
+            ],
+            [
+              1400,
+              9
+            ],
+            [
+              1480,
+              10
+            ],
+            [
+              1560,
+              11
+            ],
+            [
+              1660,
+              6
+            ],
+            [
+              1760,
+              7
+            ],
+            [
+              1840,
+              8
+            ],
+            [
+              1940,
+              10
+            ],
+            [
+              2110,
+              6
+            ],
+            [
+              2210,
+              7
+            ],
+            [
+              2290,
+              8
+            ],
+            [
+              2390,
+              10
+            ],
+            [
+              2500,
+              11
+            ],
+            [
+              2900,
+              5
+            ],
+            [
+              3030,
+              6
+            ],
+            [
+              3150,
+              7
+            ],
+            [
+              3240,
+              6
+            ],
+            [
+              3310,
+              7
+            ],
+            [
+              3390,
+              6
+            ],
+            [
+              3470,
+              7
+            ],
+            [
+              3550,
+              8
+            ],
+            [
+              3640,
+              10
+            ],
+            [
+              3760,
+              11
+            ],
+            [
+              3900,
+              12
+            ],
+            [
+              4100,
+              13
+            ],
+            [
+              4400,
+              14
+            ],
+            [
+              4700,
+              15
+            ],
+            [
+              4900,
+              16
+            ],
+            [
+              5100,
+              17
+            ]
+          ],
+          "waves": [
+            {
+              "pattern": "fan",
+              "throw": 1300,
+              "flight": 320,
+              "stagger": 45,
+              "hit": 0,
+              "landCue": "cot-luan-thiet-nu-basic-hit"
+            },
+            {
+              "pattern": "twin",
+              "throw": 1800,
+              "flight": 340,
+              "stagger": 40,
+              "hit": 1,
+              "ghost": {
+                "delay": 40,
+                "flight": 460,
+                "arc": 0.8,
+                "hit": 2,
+                "alpha": 0.6
+              },
+              "cue": "cot-luan-thiet-nu-basic",
+              "landCue": "cot-luan-thiet-nu-hit"
+            },
+            {
+              "pattern": "bounce",
+              "throw": 2250,
+              "flight": 280,
+              "leg": 150,
+              "hop": 0.35,
+              "back": 260,
+              "hit": 3,
+              "cue": "cot-luan-thiet-nu-ultimate-vfx",
+              "landCue": "cot-luan-thiet-nu-basic-hit"
+            },
+            {
+              "pattern": "vortex",
+              "throw": 3150,
+              "n": 6,
+              "stagger": 80,
+              "flight": 450,
+              "land": 4100,
+              "lift": 0.55,
+              "swirl": 0.9,
+              "size": 2.4,
+              "impactFrame": 12,
+              "ripple": 160,
+              "hit": 4,
+              "cue": "cot-luan-thiet-nu-ultimate",
+              "landCue": [
+                "cot-luan-thiet-nu-ultimate-hit",
+                "cot-luan-thiet-nu-basic-hit"
+              ]
+            }
+          ]
         },
         "cinematic": {
-          "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 1300, impact on hit 0 (1700)",
+          "source": "owner 16/12/2026 ulti ném bánh xe nhiều đợt: thay bản rollout 14/12 (hit 0 lúc 1700) vì clip, hits và sfx đã đổi; dim trước khi ném, khựng hình + zoom + rung + sóng + cháy sém ở cú nổ xoáy cuối (hit 4)",
           "dim": {
             "color": "#0c0a04",
             "alpha": 0.4,
-            "from": 700,
-            "full": 1300,
-            "to": 2400,
-            "out": 400
-          },
-          "zoom": {
-            "from": 1670,
-            "full": 1700,
-            "to": 1960,
-            "out": 450,
-            "amount": 0.06,
-            "focus": "enemies"
-          },
-          "slowmo": {
-            "at": 1700,
-            "ms": 6,
-            "factor": 0.06
+            "from": 200,
+            "full": 1200,
+            "to": 4600,
+            "out": 500
           },
           "impact": {
-            "hit": 0,
-            "flash": 0.12,
-            "flashMs": 100,
+            "hit": 4,
+            "flash": 0.14,
+            "flashMs": 120,
             "flashColor": "#fff6d8",
-            "shake": 8,
-            "shakeMs": 420
+            "shake": 9,
+            "shakeMs": 480
+          },
+          "slowmo": {
+            "at": 4100,
+            "ms": 40,
+            "factor": 0.35
+          },
+          "zoom": {
+            "focus": "enemies",
+            "from": 3840,
+            "full": 4100,
+            "to": 4220,
+            "out": 380,
+            "amount": 0.07
           },
           "feel": {
+            "hit": 4,
             "charge": {
-              "from": 400,
+              "from": 100,
               "to": 1300,
               "radius": 1.4,
               "strength": 0.08
             },
-            "push": {
-              "from": 200,
-              "full": 1220,
-              "to": 1700,
-              "out": 260,
-              "amount": 0.05
-            },
             "victim": {
               "flash": 0.9,
-              "flashMs": 160,
-              "knock": 0.24,
-              "lift": 0.04,
-              "delay": 80,
-              "knockMs": 140,
-              "recoverMs": 520
+              "flashMs": 150,
+              "knock": 0.22,
+              "lift": 0.06,
+              "knockMs": 150,
+              "recoverMs": 460
             },
             "shock": {
-              "radius": 1.6,
-              "strength": 0.1,
-              "ms": 560,
+              "radius": 1.7,
+              "strength": 0.08,
+              "ms": 540,
               "squash": 0.42
             },
-            "scorch": {
-              "ms": 1800,
-              "alpha": 0.3,
-              "glow": "#ffe08a"
+            "debris": {
+              "n": 8,
+              "size": 0.08,
+              "up": 1,
+              "spread": 1
             },
-            "bloom": {
-              "alpha": 0.25,
-              "scale": 1.15
+            "scorch": {
+              "ms": 1600,
+              "alpha": 0.32,
+              "glow": "#ffe08a"
             }
           }
         }

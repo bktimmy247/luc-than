@@ -33,20 +33,60 @@
   // ULT_LEVELS_V1 (owner 15/12/2026 "cải thiện tối đa vfx sfx"): gain in dB for the ultimate cues of heroes whose
   // ultimate was quieter than their own basic attack or far below the roster. The files are untouched; the values come
   // from scripts/audio/build-ult-levels.py (measured loudest 300 ms, peak-limited so a boosted cue never clips alone).
-  const levels = /*HV_ULT_LEVELS*/{"can-hon-phan-quan-ultimate":9.0,"can-hon-phan-quan-ultimate-hit":9.0,"can-hon-phan-quan-ultimate-vfx":9.0,"chi-dien-hon-su-ultimate":2.9,"chi-dien-hon-su-ultimate-hit":2.9,"chi-dien-hon-su-ultimate-vfx":2.9,"chu-tuoc-hoa-than-ultimate":5.1,"chu-tuoc-hoa-than-ultimate-hit":5.1,"chu-tuoc-hoa-than-ultimate-vfx":5.1,"chuc-long-hoa-dong-ultimate":2.4,"chuc-long-hoa-dong-ultimate-hit":2.4,"chuc-long-hoa-dong-ultimate-vfx":2.4,"cot-luan-thiet-nu-ultimate":4.2,"cot-luan-thiet-nu-ultimate-hit":4.2,"cot-luan-thiet-nu-ultimate-vfx":4.2,"da-diep-ultimate":2.6,"da-diep-ultimate-hit":2.6,"da-diep-ultimate-vfx":2.6,"dang-lung-ngu-nu-ultimate":2.9,"dang-lung-ngu-nu-ultimate-hit":2.9,"dang-lung-ngu-nu-ultimate-vfx":2.9,"dao-ngau-tuong-quan-ultimate":9.0,"dao-ngau-tuong-quan-ultimate-hit":9.0,"dao-ngau-tuong-quan-ultimate-vfx":9.0,"hau-tho-dia-mau-ultimate":1.2,"hau-tho-dia-mau-ultimate-hit":1.2,"hau-tho-dia-mau-ultimate-vfx":1.2,"ho-lo-thon-thien-dong-ultimate":0.7,"ho-lo-thon-thien-dong-ultimate-hit":0.7,"ho-lo-thon-thien-dong-ultimate-vfx":0.7,"hoa-nghiet-nu-ultimate":1.3,"hoa-nghiet-nu-ultimate-hit":1.3,"hoa-nghiet-nu-ultimate-vfx":1.3,"hoa-tinh-lan-ultimate":2.9,"hoa-tinh-lan-ultimate-hit-1":2.9,"hoa-tinh-lan-ultimate-hit-2":2.9,"huong-hoa-vo-dau-tang-ultimate":5.7,"huong-hoa-vo-dau-tang-ultimate-hit":5.7,"huong-hoa-vo-dau-tang-ultimate-vfx":5.7,"khac-an-lao-tuong-ultimate":0.7,"khac-an-lao-tuong-ultimate-hit":0.7,"khac-an-lao-tuong-ultimate-vfx":0.7,"kho-lau-cham-nu-ultimate":5.4,"kho-lau-cham-nu-ultimate-hit":5.4,"kho-lau-cham-nu-ultimate-vfx":5.4,"lang-chan-ultimate":5.3,"lang-chan-ultimate-hit":5.3,"lang-chan-ultimate-vfx":5.3,"lang-tieu-ultimate":1.6,"lang-tieu-ultimate-hit":1.6,"lang-tieu-ultimate-vfx":1.6,"nghiep-hoa-tu-la-ultimate":1.4,"nghiep-hoa-tu-la-ultimate-hit":1.4,"nghiep-hoa-tu-la-ultimate-vfx":1.4,"nguyet-diep-ultimate":6.6,"nguyet-diep-ultimate-hit":6.6,"nguyet-diep-ultimate-vfx":6.6,"nyx-ultimate":2.3,"nyx-ultimate-hit":2.3,"nyx-ultimate-vfx":2.3,"qua-nhan-khong-mat-ultimate":2.8,"qua-nhan-khong-mat-ultimate-hit":2.8,"qua-nhan-khong-mat-ultimate-vfx":2.8,"sa-lau-lao-quy-ultimate":2.3,"sa-lau-lao-quy-ultimate-hit":2.3,"sa-lau-lao-quy-ultimate-vfx":2.3,"thach-dien-phat-tu-ultimate":1.3,"thach-dien-phat-tu-ultimate-boom":1.3,"thach-dien-phat-tu-ultimate-hit":1.3,"thach-dien-phat-tu-ultimate-vfx":1.3,"thach-thai-mau-ultimate":5.9,"thach-thai-mau-ultimate-hit":5.9,"thach-thai-mau-ultimate-vfx":5.9,"thanh-de-xuan-than-ultimate":5.7,"thanh-de-xuan-than-ultimate-hit":5.7,"thanh-de-xuan-than-ultimate-vfx":5.7,"thiet-hac-dao-nhan-ultimate":1.2,"thiet-hac-dao-nhan-ultimate-hit":1.2,"thiet-hac-dao-nhan-ultimate-vfx":1.2,"thiet-phien-ke-nu-ultimate":6.7,"thiet-phien-ke-nu-ultimate-hit":6.7,"thiet-phien-ke-nu-ultimate-vfx":6.7,"thiet-thi-ma-quan-ultimate":3.8,"thiet-thi-ma-quan-ultimate-hit":3.8,"thiet-thi-ma-quan-ultimate-vfx":3.8,"tho-a-ultimate":2.3,"tho-a-ultimate-hit":2.3,"tho-a-ultimate-vfx":2.3,"tinh-mac-ult-boom":4.1,"tinh-mac-ult-fall":4.1,"tinh-mac-ult-slam":4.1,"tinh-mac-ultimate":4.1,"tinh-mac-ultimate-hit":4.1,"tinh-mac-ultimate-vfx":4.1,"toa-lien-tu-nu-ultimate":1.1,"toa-lien-tu-nu-ultimate-hit":1.1,"toa-lien-tu-nu-ultimate-vfx":1.1,"toan-ban-thuong-nhan-ultimate":5.0,"toan-ban-thuong-nhan-ultimate-hit":5.0,"toan-ban-thuong-nhan-ultimate-vfx":5.0,"trieu-cot-ba-bong-ultimate":9.0,"trieu-cot-ba-bong-ultimate-hit":9.0,"trieu-cot-ba-bong-ultimate-vfx":9.0,"truc-nhan-vo-cot-ultimate":8.5,"truc-nhan-vo-cot-ultimate-hit":8.5,"truc-nhan-vo-cot-ultimate-vfx":8.5,"trung-co-dong-tu-ultimate":6.1,"trung-co-dong-tu-ultimate-hit":6.1,"trung-co-dong-tu-ultimate-vfx":6.1,"van-phong-ultimate":0.9,"van-phong-ultimate-hit":0.9,"van-phong-ultimate-wind":0.9,"xich-nhat-dao-dong-ultimate":8.5,"xich-nhat-dao-dong-ultimate-hit":8.5,"xich-nhat-dao-dong-ultimate-vfx":8.5}/*HV_ULT_LEVELS_END*/;
+  const levels = /*HV_ULT_LEVELS*/{"can-hon-phan-quan-ultimate":9.0,"can-hon-phan-quan-ultimate-hit":9.0,"can-hon-phan-quan-ultimate-vfx":9.0,"chi-dien-hon-su-ultimate":2.9,"chi-dien-hon-su-ultimate-hit":2.9,"chi-dien-hon-su-ultimate-vfx":2.9,"chu-tuoc-hoa-than-ultimate":5.1,"chu-tuoc-hoa-than-ultimate-hit":5.1,"chu-tuoc-hoa-than-ultimate-vfx":5.1,"chuc-long-hoa-dong-ultimate":2.4,"chuc-long-hoa-dong-ultimate-hit":2.4,"chuc-long-hoa-dong-ultimate-vfx":2.4,"cot-luan-thiet-nu-ultimate":4.2,"cot-luan-thiet-nu-ultimate-hit":4.2,"cot-luan-thiet-nu-ultimate-vfx":4.2,"da-diep-ultimate":2.6,"da-diep-ultimate-hit":2.6,"da-diep-ultimate-vfx":2.6,"dang-lung-ngu-nu-ultimate":2.9,"dang-lung-ngu-nu-ultimate-hit":2.9,"dang-lung-ngu-nu-ultimate-vfx":2.9,"dao-ngau-tuong-quan-ultimate":9.0,"dao-ngau-tuong-quan-ultimate-hit":9.0,"dao-ngau-tuong-quan-ultimate-vfx":9.0,"hau-tho-dia-mau-ultimate":1.2,"hau-tho-dia-mau-ultimate-hit":1.2,"hau-tho-dia-mau-ultimate-vfx":1.2,"ho-lo-thon-thien-dong-ultimate":0.7,"ho-lo-thon-thien-dong-ultimate-hit":0.7,"ho-lo-thon-thien-dong-ultimate-vfx":0.7,"hoa-nghiet-nu-ultimate":1.3,"hoa-nghiet-nu-ultimate-hit":1.3,"hoa-nghiet-nu-ultimate-vfx":1.3,"hoa-tinh-lan-ultimate":2.9,"hoa-tinh-lan-ultimate-hit-1":2.9,"hoa-tinh-lan-ultimate-hit-2":2.9,"huong-hoa-vo-dau-tang-ultimate":5.7,"huong-hoa-vo-dau-tang-ultimate-hit":5.7,"huong-hoa-vo-dau-tang-ultimate-vfx":5.7,"khac-an-lao-tuong-ultimate":0.7,"khac-an-lao-tuong-ultimate-hit":0.7,"khac-an-lao-tuong-ultimate-vfx":0.7,"kho-lau-cham-nu-ultimate":5.4,"kho-lau-cham-nu-ultimate-hit":5.4,"kho-lau-cham-nu-ultimate-vfx":5.4,"lang-chan-ultimate":5.3,"lang-chan-ultimate-hit":5.3,"lang-chan-ultimate-vfx":5.3,"lang-tieu-ultimate":1.6,"lang-tieu-ultimate-hit":1.6,"lang-tieu-ultimate-vfx":1.6,"nghiep-hoa-tu-la-ultimate":4.5,"nghiep-hoa-tu-la-ultimate-hit":4.5,"nghiep-hoa-tu-la-ultimate-vfx":4.5,"nguyet-diep-ultimate":6.6,"nguyet-diep-ultimate-hit":6.6,"nguyet-diep-ultimate-vfx":6.6,"nyx-ultimate":2.3,"nyx-ultimate-hit":2.3,"nyx-ultimate-vfx":2.3,"qua-nhan-khong-mat-ultimate":2.8,"qua-nhan-khong-mat-ultimate-hit":2.8,"qua-nhan-khong-mat-ultimate-vfx":2.8,"sa-lau-lao-quy-ultimate":2.3,"sa-lau-lao-quy-ultimate-hit":2.3,"sa-lau-lao-quy-ultimate-vfx":2.3,"thach-dien-phat-tu-ultimate":1.3,"thach-dien-phat-tu-ultimate-boom":1.3,"thach-dien-phat-tu-ultimate-hit":1.3,"thach-dien-phat-tu-ultimate-vfx":1.3,"thach-thai-mau-ultimate":5.9,"thach-thai-mau-ultimate-hit":5.9,"thach-thai-mau-ultimate-vfx":5.9,"thanh-de-xuan-than-ultimate":5.7,"thanh-de-xuan-than-ultimate-hit":5.7,"thanh-de-xuan-than-ultimate-vfx":5.7,"thiet-hac-dao-nhan-ultimate":1.2,"thiet-hac-dao-nhan-ultimate-hit":1.2,"thiet-hac-dao-nhan-ultimate-vfx":1.2,"thiet-phien-ke-nu-ultimate":6.7,"thiet-phien-ke-nu-ultimate-hit":6.7,"thiet-phien-ke-nu-ultimate-vfx":6.7,"thiet-thi-ma-quan-ultimate":3.8,"thiet-thi-ma-quan-ultimate-hit":3.8,"thiet-thi-ma-quan-ultimate-vfx":3.8,"tho-a-ultimate":2.3,"tho-a-ultimate-hit":2.3,"tho-a-ultimate-vfx":2.3,"tinh-mac-ult-boom":4.1,"tinh-mac-ult-fall":4.1,"tinh-mac-ult-slam":4.1,"tinh-mac-ultimate":4.1,"tinh-mac-ultimate-hit":4.1,"tinh-mac-ultimate-vfx":4.1,"toa-lien-tu-nu-ultimate":1.1,"toa-lien-tu-nu-ultimate-hit":1.1,"toa-lien-tu-nu-ultimate-vfx":1.1,"toan-ban-thuong-nhan-ultimate":5.0,"toan-ban-thuong-nhan-ultimate-hit":5.0,"toan-ban-thuong-nhan-ultimate-vfx":5.0,"trieu-cot-ba-bong-ultimate":9.0,"trieu-cot-ba-bong-ultimate-hit":9.0,"trieu-cot-ba-bong-ultimate-vfx":9.0,"truc-nhan-vo-cot-ultimate":8.5,"truc-nhan-vo-cot-ultimate-hit":8.5,"truc-nhan-vo-cot-ultimate-vfx":8.5,"trung-co-dong-tu-ultimate":6.1,"trung-co-dong-tu-ultimate-hit":6.1,"trung-co-dong-tu-ultimate-vfx":6.1,"van-phong-ultimate":0.9,"van-phong-ultimate-hit":0.9,"van-phong-ultimate-wind":0.9,"xich-nhat-dao-dong-ultimate":8.5,"xich-nhat-dao-dong-ultimate-hit":8.5,"xich-nhat-dao-dong-ultimate-vfx":8.5}/*HV_ULT_LEVELS_END*/;
   const levelGain = event => { const db = Number(levels[event]); return Number.isFinite(db) ? Math.pow(10, db / 20) : 1; };
   // COMBAT_BUS_V1: every combat cue goes through one gentle limiter. A single cue (<= -8 dBFS) passes untouched; only the
   // sum of several cues landing together (an ultimate on a full team) is held back instead of clipping into a crackle.
+  const defaults = Object.freeze({ bgm: 0.34, sfx: 1 });
+  const clampLevel = (value, fallback) => {
+    if (value == null || value === '' || !Number.isFinite(Number(value))) return fallback;
+    return Math.max(0, Math.min(1, Number(value)));
+  };
+  let storedPrefs;
+  function savedLevels() {
+    // Host settings follow the live profile, including an account switch or cloud restore.
+    try { if (typeof P !== 'undefined' && P) return P.profile?.vol || {}; } catch (_) {}
+    // Direct battle.html has no host P. Read the same origin's saved levels only once.
+    if (storedPrefs === undefined) {
+      storedPrefs = {};
+      try {
+        const raw = window.localStorage?.getItem('an_ba_dao_save_v1');
+        if (raw) storedPrefs = JSON.parse(raw)?.profile?.vol || {};
+      } catch (_) {}
+    }
+    return storedPrefs;
+  }
+  const getVolume = kind => clampLevel(savedLevels()[kind], defaults[kind]);
+  window.HonVietAudioLevels = Object.freeze({ get: getVolume, defaults });
+
+  // The master is after any combat limiter, so moving the slider never changes cue balance.
+  const volumes = new WeakMap();
+  let activeMaster = null;
+  function setVolume(value) {
+    const n = clampLevel(value, defaults.sfx);
+    if (activeMaster) activeMaster.gain.value = n;
+    return n;
+  }
+  function sfxMaster(c) {
+    if (!volumes.has(c)) {
+      const node = c.createGain();
+      node.connect(c.destination);
+      volumes.set(c, node);
+    }
+    activeMaster = volumes.get(c);
+    setVolume(getVolume('sfx'));
+    return activeMaster;
+  }
   const buses = new WeakMap();
-  function combatBus(c) {
-    if (!c || typeof c.createDynamicsCompressor !== 'function') return c && c.destination;
+  function combatBus(c, output) {
+    if (!c || typeof c.createDynamicsCompressor !== 'function') return output;
     let bus = buses.get(c);
     if (!bus) {
       try {
         bus = c.createDynamicsCompressor();
         bus.threshold.value = -8; bus.knee.value = 4; bus.ratio.value = 12; bus.attack.value = 0.002; bus.release.value = 0.12;
-        bus.connect(c.destination);
-      } catch (_) { bus = c.destination; }
+        bus.connect(output);
+      } catch (_) { bus = output; }
       buses.set(c, bus);
     }
     return bus;
@@ -212,7 +252,9 @@
     return resumed.then(() => {
       stamp('sfxState', c.state);
       if (c.state !== 'running') return false;
-      for (const event of Object.keys(files)) load(event).catch(report);
+      // A hub gesture needs only the UI cues. Active battles already prepare
+      // their own actors/action cues; explicit play still loads a cache miss.
+      for (const event of ['ui', 'select']) load(event).catch(report);
       return true;
     }).catch(error => { report(error); return false; });
   }
@@ -280,7 +322,7 @@
     if (options.signal?.aborted) return false;
     if (!isBattleActive()) return false;
     if (parentBus) return parentBus.play(event, optionsForParent(options));
-    if (!files[event]) return false;
+    if (!files[event] || getVolume('sfx') <= 0) return false;
     // Forge audio belongs to an explicit shell UI command, never combat.
     if (event === 'forge-reveal' && options.group !== 'ui') return false;
     const group = options.group || (['ui', 'select'].includes(event) ? 'ui' : 'combat');
@@ -306,7 +348,8 @@
         stamp('sfxLastResult', 'expired'); return false;
       }
       if (disposed || (options.battleSession !== undefined && options.battleSession !== battleSession)) return false;
-      if (c.state !== 'running') return false;
+      const masterLevel = getVolume('sfx');
+      if (c.state !== 'running' || masterLevel <= 0) return false;
       if (group === 'combat' && (!combatEnabled || ticket !== combatEpoch)) return false;
       // Pool of 6: steal the oldest voice of the LOWEST priority, never a higher-priority one for a reaction.
       // Before 14/12/2026 the oldest voice of any kind was stopped, which cut the caster's ultimate cue as soon as
@@ -342,7 +385,8 @@
       const level = (event === 'co-nuong-pierce' ? .20 : event === 'forge-reveal' ? 0.4 : group === 'ui' ? 0.3 : 0.38)
         * levelGain(event) * (Number.isFinite(extra) && extra >= 0 ? Math.min(extra, 2) : 1);
       gain.gain.value = level;
-      source.connect(gain); gain.connect(group === 'combat' ? combatBus(c) : c.destination);
+      const output = sfxMaster(c);
+      source.connect(gain); gain.connect(group === 'combat' ? combatBus(c, output) : output);
       const voice = { source, group, priority, cleanup: null, cancelled: false, timingEvent: null };
       let cancel = null;
       voice.cleanup = () => {
@@ -416,7 +460,7 @@
         sourceScheduledPerformanceMs, sourceStartContextTime,
         expectedAudiblePerformanceMs, expectedCuePerformanceMs,
         signedCueOffsetMs: cuePerformanceMs === null ? null : expectedCuePerformanceMs - cuePerformanceMs,
-        gain: level, accent: accent ? { fromMs: sliceFromMs, ms: sliceMs } : null,
+        gain: level * masterLevel, accent: accent ? { fromMs: sliceFromMs, ms: sliceMs } : null,
         clockMapping, outputTimestampContextTime, outputTimestampPerformanceMs, estimatedOutputLatencyMs,
         contextBaseLatencyMs: Number.isFinite(baseLatency) ? baseLatency * 1000 : null,
         contextOutputLatencyMs: Number.isFinite(outputLatency) ? outputLatency * 1000 : null,
@@ -440,13 +484,13 @@
       return true;
     } catch (error) { report(error); return false; }
   }
-  window.HonVietSfx = { play, prepare, unlock, stopCombat, setCombatEnabled, createBattleChannel, endBattle, dispose, isBattleActive, timingEvents };
+  window.HonVietSfx = { play, prepare, unlock, setVolume, stopCombat, setCombatEnabled, createBattleChannel, endBattle, dispose, isBattleActive, timingEvents };
   for (const event of ['pointerdown', 'touchend', 'keydown']) {
     document.addEventListener(event, () => { void unlock(); }, { capture: true, passive: true });
   }
   document.addEventListener('click', event => {
     const control = event.target?.closest?.('button,[role="button"],a[href],select');
-    if (!control || control.disabled || control.getAttribute('aria-disabled') === 'true' || control.id === 'soundButton') return;
+    if (!control || control.disabled || control.getAttribute('aria-disabled') === 'true' || control.id === 'soundButton' || control.id === 'exitBattleButton') return;
     void unlock().then(ready => { if (ready) void play(control.matches('select') ? 'select' : 'ui', { group: 'ui' }); });
   }, { capture: true });
   window.addEventListener('pagehide', parentBus ? dispose : endBattle);

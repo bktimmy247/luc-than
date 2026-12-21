@@ -20,11 +20,16 @@ test("Nghiệp Hỏa Tu La basic: 1 hit(s), one target",()=>{
   assert.equal(hits(e,'1:nghiep_hoa_tu_la','2:b','basic').length,0);
 });
 
-test("Nghiệp Hỏa Tu La ultimate: 1 hit(s), one target",()=>{
+// Owner 18/12/2026 ("e làm tiếp 545 548 đi"): one damage beat per rolling wheel, total 280% unchanged.
+test("Nghiệp Hỏa Tu La ultimate: 6 hit(s), one target, same total as the old single hit",()=>{
   const e=make([H('nghiep_hoa_tu_la',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:nghiep_hoa_tu_la','ultimate','2:a');
-  assert.equal(hits(e,'1:nghiep_hoa_tu_la','2:a','ultimate').length,1);
+  const six=hits(e,'1:nghiep_hoa_tu_la','2:a','ultimate');
+  assert.equal(six.length,6);
   assert.equal(hits(e,'1:nghiep_hoa_tu_la','2:b','ultimate').length,0);
+  const total=six.reduce((a,x)=>a+(x.amount??x.value??0),0);
+  assert.ok(total>0);
+  assert.ok(Math.max(...six.map(x=>x.amount??x.value??0))<total/3,'split into beats, not one big hit');
 });
 
 // ---- brief effects (generated): every declared effect must actually happen in the engine ----

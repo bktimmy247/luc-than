@@ -149,6 +149,37 @@ const hvScreenFx = (() => {
   return { start, punch, stop, get active() { return !!state; } };
 })();
 if (typeof window !== 'undefined') window.HvScreenFx = hvScreenFx;
+// Owner 19/12/2026 ("Làm cả hai đợt"): the SSR heroes on their older runtimes get the weight the reworked
+// ultimates have. While the ultimate plays the arena dims around the caster and the enemies (dark only, never a
+// flash), and every contact that lands numbers shakes the camera, the first contact of a beat holding the frame.
+const legacyUltFeel=(()=>{
+  let cur=null;
+  const quiet=()=>(typeof __hvIsSkipping==='function'&&__hvIsSkipping())||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION);
+  function begin(actor,foes,options={}){
+    if(!actor)return;
+    if(cur)end();
+    // owner 19/12/2026 ("hãy sáng tạo đi"): each hero's own ultimate scene (legacyUltScene, legacy-ult-scene.js)
+    if(options.scene&&typeof legacyUltScene!=='undefined')try{legacyUltScene.start(options.scene,actor,foes);}catch(_){}
+    const mine={actorId:actor.id,battleId:state.battleId,dim:options.dim!==false,shake:options.shake!==false};
+    cur=mine;
+    // never leave the arena dimmed if a cast is cut short (scene change, skip, defeat)
+    mine.timer=typeof setTimeout==='function'?setTimeout(()=>{if(cur===mine)end();},10000):0;
+    if(mine.dim&&!quiet())try{hvScreenFx.punch(0,{hero:actor,foes:(foes||[]).filter(Boolean)});}catch(_){}
+  }
+  function beat(actor,shake=5,hold=0,info){
+    if(typeof legacyUltScene!=='undefined')try{legacyUltScene.hit(actor,info||{});}catch(_){}
+    if(!cur||cur.actorId!==actor?.id||cur.battleId!==state.battleId||quiet())return;
+    if(cur.shake&&shake>0&&typeof cameraShake!=='undefined')cameraShake=Math.max(cameraShake,shake);
+    if(hold>0&&typeof battleHitStopUntil!=='undefined')battleHitStopUntil=Math.max(battleHitStopUntil,performance.now()+hold);
+  }
+  function end(actor){
+    if(typeof legacyUltScene!=='undefined')try{legacyUltScene.end(actor||null);}catch(_){}
+    if(!cur||(actor&&cur.actorId!==actor.id))return;
+    const dimmed=cur.dim;if(cur.timer&&typeof clearTimeout==='function')clearTimeout(cur.timer);cur=null;
+    if(dimmed)try{hvScreenFx.stop();}catch(_){}
+  }
+  return {begin,beat,end,get active(){return cur;}};
+})();
 
 function hongThuongSpotFor(actor,unitLike,side){
  if(!actor||!unitLike)return null;
@@ -346,6 +377,8 @@ function drawHongThuongVfx(context,time){
  const tl=HONG_THUONG_META.ultimateTimeline;
  // Owner 2026-10-26: tối sân + zoom khi bắt đầu tuyệt kỹ toàn sân.
  try{hvScreenFx.start();}catch(_){}
+ // Owner 19/12/2026 ("hãy sáng tạo đi"): the crimson battlefield scene; no shake and no flash, as decided on 26/10
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,e.targets(actor.id,'ultimate').filter(Boolean).map(v=>getUnit(v.id)).filter(Boolean),{dim:false,shake:false,scene:'hong-thuong'});
 
  // Read-only cast plan (engine legal-target list) — the authoritative per-hit
  // sequencing stays in the engine via struckIds as markers resolve below.
@@ -412,11 +445,12 @@ function drawHongThuongVfx(context,time){
    const u=getUnit(f.id);
    if(u)spawnHongThuongVfxQuad(u.x,u.y-60,info,u);
   }
+  (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,0,0,{k:w.wave,n:waves.length,targets:foes.map(f=>f.id)});
   hongThuongSfx(info);flush();
  }
  try{hvScreenFx.punch(2);}catch(_){}
  if(!await hitAt(info.actionTotalMs))return {ok:false};
- e.finishHongThuongCast(actor.id,result.castId);flush();
+ e.finishHongThuongCast(actor.id,result.castId);flush();(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
  try{hvScreenFx.stop();hvUltFxReset();}catch(_){}
  return result;
 }

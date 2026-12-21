@@ -50,7 +50,7 @@ test('every staged ultimate but the Thach Dien model has its own variant, and ea
   for (const slug of VARIANT) {
     const a = ult(slug).area, sv = a.stageVariant;
     assert.ok(KINDS[a.stage.mode].includes(sv.kind), `${slug}: ${sv.kind} is a ${a.stage.mode} variant`);
-    assert.match(String(sv.source), /owner 14\/12\/2026/, slug + ': the new block names its source');
+    assert.match(String(sv.source), /owner 1[47]\/12\/2026/, slug + ': the new block names its source');
     assert.ok(Object.keys(a).indexOf('stageVariant') === Object.keys(a).indexOf('stage') + 1, slug + ': the block sits next to area.stage');
     (byMode[a.stage.mode] ??= new Set()).add(sv.kind);
   }

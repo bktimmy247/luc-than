@@ -25,12 +25,13 @@ async function ensureHost(page){
 async function launchBattle(page,run,name,cycle){
   await ensureHost(page);
   await enterCampaignScene(page);
+  const prep=name+'-'+cycle+'-campaign.png';await page.screenshot(join(out,prep));run.screenshots.push(prep);
+  // Since #490 the pre-battle prepare lobby (.cs-prepare) is gone: one tap on
+  // Khieu chien starts the fight directly, exactly as a player does.
   await page.click('#hvCampaignScene [data-hv-afk-challenge]');
-  await page.wait('!document.querySelector(".cs-prepare").hidden',15000);
-  const prep=name+'-'+cycle+'-prepare.png';await page.screenshot(join(out,prep));run.screenshots.push(prep);
-  await page.click('[data-scene-action="launch"]');
   await page.wait(readyExpr,45000);
-  await page.wait(actionExpr,60000);
+  // Ultimate cinematics (#519/#520) lengthen the first actions on mobile.
+  await page.wait(actionExpr,120000);
   const snapshot=await page.evaluate(snapshotExpr);
   const shot=name+'-'+cycle+'-battle.png';await page.screenshot(join(out,shot));run.screenshots.push(shot);
   return snapshot;

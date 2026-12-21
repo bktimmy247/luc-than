@@ -5,13 +5,14 @@
   },
   "clips": {
     "vfx-basic": {
-      "file": "vfx-basic-9a02c5f9.webp",
+      "file": "vfx-basic-e35e0b96.webp",
       "frames": 16,
       "cols": 8,
       "rows": 2,
-      "cellW": 300,
+      "cellW": 396,
+      "padRight": 96,
       "cellH": 169,
-      "atlasWidth": 2400,
+      "atlasWidth": 3168,
       "atlasHeight": 338,
       "frameMs": 60,
       "blend": "source-over",
@@ -43,10 +44,10 @@
         1280,
         720
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked; corner edges filled by mirror, axis per frame (frame:x 0:213,1:211,2:213,3:212,4:210,5:211,6:214,7:222,8:188,9:203,10:212,11:211,12:211,13:211,14:208,15:208), corner 59px, no pad; right edge widened 96px with the frame mirrored about its own axis (frame:x 7:222,12:211,13:211)",
       "role": "basic VFX (owner clip vfxatk)",
-      "sha256": "9a02c5f91630f5c359ff2db5e63c537ff2374e431e54dc92aa80e486d908d155",
-      "bytes": 315414
+      "sha256": "e35e0b9662205c7fc80f2d0abdc0d156c5172a7056f1c542eaba4612fec079a2",
+      "bytes": 330542
     },
     "vfx-ultimate": {
       "file": "vfx-ultimate-ba80ade0.webp",

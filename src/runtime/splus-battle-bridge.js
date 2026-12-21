@@ -88,13 +88,16 @@ function splusHeroConfig(raw, index) {
 function splusEvent(event) {
   // Persistent parasite art is derived from the combat HUD status, never a timed burst.
   const t=getUnit(event.targetId),a=getUnit(event.sourceId);
-  if(t&&event.type==='damage'&&!event.legacyImpact){splusFloater(t,event.amount,false,event.critical);t.hpTween=null;const rec=intelUnit(t);if(rec)rec.damageTaken+=event.amount;const ar=intelUnit(a);if(ar)ar.damage+=event.amount;if(typeof isLinhDong==='function'&&isLinhDong(t)&&t.hp>0&&typeof linhDongActionMs==='function'){const hurtMs=linhDongActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}else if(typeof isBachDien==='function'&&isBachDien(t)&&t.hp>0&&typeof bachDienActionMs==='function'){const hurtMs=bachDienActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}}
+  if(t&&event.type==='damage'&&!event.legacyImpact){splusFloater(t,event.amount,false,event.critical);t.hpTween=null;const rec=intelUnit(t);if(rec)rec.damageTaken+=event.amount;const ar=intelUnit(event.dot&&a===t?null:a);if(ar)ar.damage+=event.amount;if(typeof isLinhDong==='function'&&isLinhDong(t)&&t.hp>0&&typeof linhDongActionMs==='function'){const hurtMs=linhDongActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}else if(typeof isBachDien==='function'&&isBachDien(t)&&t.hp>0&&typeof bachDienActionMs==='function'){const hurtMs=bachDienActionMs('hurt');setUnitState(t,'hurt',hurtMs);setTimeout(()=>{ if(t.hp>0&&t.state==='hurt') setUnitState(t,'idle',800); }, hurtMs);}}
   if(t?.sourceId==='hero_splus_co_nuong'&&event.type==='damage'&&t.hp>0)coNuongMotion.set(t.id,{kind:'hit',start:performance.now(),duration:850});
   if(t?.sourceId==='hero_splus_co_nuong'&&event.type==='death')coNuongMotion.set(t.id,{kind:'fall-die',start:performance.now(),duration:4000});
   if(t&&event.type==='heal'&&!event.legacyImpact){splusFloater(t,event.amount,true);t.hpTween=null;const ar=intelUnit(a);if(ar)ar.healing+=event.amount;}
   // Owner 2026-10-25: a shielded hit must show what the shield ate (teal, shield mark), never 'nothing happened'.
   if(t&&event.type==='shieldAbsorb'&&!event.legacyImpact&&event.amount>0)addFloater(t,`\u{1F6E1} −${event.amount}`,'#7de3d0',false);
-  if(t&&event.type==='death'&&!event.legacyImpact)markDefeated(t);
+  if(t&&event.type==='death'&&!event.legacyImpact){
+    recordReportDeath(a,t);
+    markDefeated(t);
+  }
   if(t&&event.type==='resurrect'){t.defeatedAt=0;t.displayHp=t.hp;setUnitState(t,'idle',800);}
   if(event.type==='extraTurn')state.queue.unshift(event.sourceId);
   if(event.type==='actionDelay'){
@@ -285,10 +288,12 @@ async function performCoNuongAction(actor,action,target,e,battleId){
     }else{
       for(let wave=0;wave<3;wave++)for(let echo=0;echo<2;echo++){
         events.push({at:1380+wave*900+echo*300,release:true,wave,echo});
-        if(!echo)events.push({at:1380+wave*900+180,hit:wave});
+        // Owner 19/12/2026 ("Làm cả hai đợt"): the echo rings too, so each wave lands two contacts (hit wave*2+echo)
+        events.push({at:1380+wave*900+echo*300+180,hit:wave*2+echo});
       }
     }
     events.sort((a,b)=>a.at-b.at);
+    if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,victims,{dim:false,scene:'co-nuong'});
     for(const event of events){
       if(!await wait(event.at)||!current())return;
       if(event.release){
@@ -296,17 +301,20 @@ async function performCoNuongAction(actor,action,target,e,battleId){
 
       }else{
         for(const victim of victims)present(()=>e.resolveCoNuongImpact(actor.id,cast.castId,victim.id,event.hit));
-        sound(kind==='basic'?'co-nuong-pierce':cue);
+        if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,[5,7,9][event.hit>>1]||7,event.hit%2?0:[70,90,120][event.hit>>1],{k:event.hit,n:6});
+        // the echo contact keeps the wave's one cue (the ultimate's audio is unchanged)
+        if(kind==='basic'||event.hit%2===0)sound(kind==='basic'?'co-nuong-pierce':cue);
       }
     }
     present(()=>e.finishCoNuongCast(actor.id,cast.castId));
+    if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
     state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;
     const rec=intelUnit(actor);if(rec){rec.actions++;if(action==='ultimate')rec.ultimates++;}addLog(`${actor.name} · ${title}`);updateActorHud(actor);
     if(!await wait(kind==='ultimate'?4500:2000)||!current())return;
     setUnitState(actor,'idle',800);state.currentId=null;state.locked=false;
     if(battleHasWinner()){if(!await waitForDefeatExit(battleId))return;if(checkBattleEnd()){splusStateView();return;}}
     void advanceTurn();
-  }finally{info.abort.abort();coNuongActive.delete(info);if(coNuongMotion.get(actor.id)?.start===info.start)coNuongMotion.delete(actor.id);}
+  }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);info.abort.abort();coNuongActive.delete(info);if(coNuongMotion.get(actor.id)?.start===info.start)coNuongMotion.delete(actor.id);}
 }
 async function performSplusAction(actor, action, target) {
   const e=splusCombat(),battleId=state.battleId;

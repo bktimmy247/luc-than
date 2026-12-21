@@ -61,7 +61,7 @@ export function buildRosterView({ ids, heroes, player, powerFor, portraitFor,
     const hero = heroes[id], saved = player.heroes?.[id];
     const owned = saved?.owned === true;
     return { id, name: hero.name, shortName: hero.name.split(' — ')[0],
-      element: hero.he, role: hero.role, rarity: hero.rarity.toUpperCase(),
+      element: hero.he, role: hero.role, rarity: ({ ssr: 'SSR', ss: 'SR', sr: 'SR', s: 'S' })[hero.rarity] || hero.rarity.toUpperCase(),
       owned, level: owned ? (saved.level || 1) : null,
       stars: owned ? (saved.stars || 1) : 0,
       power: owned ? powerFor(id) : 0,

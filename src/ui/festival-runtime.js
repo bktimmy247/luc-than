@@ -85,6 +85,7 @@
     }
     if (commitFest(result, 'festival.theme:' + id + ':' + dayNow() + ':' + (P.revision || 0), 'festival.theme').ok) {
       renderFestival();
+      document.querySelector('#hvFestivalRoot [data-fest-theme="' + id + '"]')?.focus({ preventScroll: true });
     }
     return result;
   }
@@ -102,6 +103,7 @@
       deliver(result);
       renderFestival();
       const lw = document.querySelector('[data-fest-wish]');
+      document.querySelector('#hvFestivalRoot.hv-city[data-fcity="lamp"] .hv-fest-hero')?.classList.add('is-lantern-released');
       if (lw) lw.textContent = result.themeName + ' · “' + result.wish + '”' + (result.setBonus || '');
     }
     return result;
@@ -194,12 +196,16 @@
     ).join('');
     const themeBtns = LANTERN_THEME_IDS.map(id => {
       const x = LANTERN_THEMES[id];
-      return '<button type="button" class="hv-fest-theme' + (hd.theme === id ? ' is-on' : '') + '" data-fest-theme="' + id + '"><b>' + x.ic + ' ' + x.name + '</b><small>' + x.desc + '</small></button>';
+      const selected = hd.theme === id;
+      return '<button type="button" class="hv-fest-theme' + (selected ? ' is-on' : '') + '" data-fest-theme="' + id + '" aria-pressed="' + selected + '" aria-label="' + x.name + ' — ' + x.desc + '"><i class="hv-fest-theme-art" aria-hidden="true"></i><b>' + x.name + '</b><small>' + x.desc + '</small></button>';
     }).join('');
     const miles = FESTIVAL_MARKS.map(m => {
       const on = hd.marks >= m.n;
       const done = (hd.claimedMarks || []).includes(m.n);
-      return '<span class="hv-fest-mile' + (on ? ' is-on' : '') + '">' + (done ? '✓ ' : '') + m.n + ' Ấn · ' + m.name + '</span>';
+      const status = done ? 'Đã nhận' : 'Tự nhận khi đủ Ấn';
+      return '<li class="hv-fest-mile' + (on ? ' is-on' : '') + '"><b>' +
+        m.n + ' Ấn · ' + m.name + '</b><span>' + fmt(m.reward.gold) + ' Vàng · ' +
+        fmt(m.reward.gems) + ' Ngọc</span><small>' + status + '</small></li>';
     }).join('');
     const recent = (hd.wishLog || []).slice(0, 3).map(x => {
       const th = LANTERN_THEMES[x.theme] || LANTERN_THEMES.ankhang;
@@ -209,16 +215,22 @@
       '<div class="hv-fest-cell' + (z.t === 'chest' ? ' is-chest' : '') + (z.t === 'supreme' ? ' is-supreme' : '') + '" data-fest-cell="' + i + '" style="--a:' + (i * 18) + 'deg;--counter:-' + (i * 18) + 'deg"><div class="hv-fest-cell-inner"><span class="ic">' + z.ic + '</span><b>' + z.l + '</b></div></div>'
     ).join('');
     const hist = (bb.history || []).slice(0, 4).map(x => '<div>• ' + (x.label || '') + '</div>').join('') || '<div>Chưa có lượt quay nào.</div>';
-    const canLamp = hd.count < HOADANG_PER_DAY;
+    const lampCost = hd.count === 0 ? 0 : HOADANG_COST;
+    const atLampLimit = hd.count >= HOADANG_PER_DAY;
+    const canLamp = !atLampLimit && (P.gold || 0) >= lampCost;
+    const lampNote = atLampLimit ? 'Đã thả hết đèn hôm nay. Mai có lượt mới.'
+      : !canLamp ? 'Thiếu ' + fmt(lampCost - (P.gold || 0)) + ' Vàng để thả đèn.'
+      : lampCost === 0 ? 'Đèn đầu tiên trong ngày miễn phí.'
+      : 'Tốn ' + fmt(lampCost) + ' Vàng cho đèn này.';
     const canSpin = (P.so || 0) >= 1;
     body.innerHTML = `
-      <div id="hvFestivalRoot" data-testid="hv-festival">
+      <div id="hvFestivalRoot" data-testid="hv-festival" data-fest-lamp-max="${HOADANG_PER_DAY}">
         <div class="hv-fest-top">
           <button type="button" class="hv-fest-back" data-fest-back aria-label="Về Thành Chính">‹</button>
           <b>Lễ Hội</b>
           <div class="hv-fest-chips">
-            <span class="hv-fest-chip" data-fest-so>🐚 ${fmt(P.so)}</span>
-            <span class="hv-fest-chip" data-fest-gold>🪙 ${fmt(P.gold)}</span>
+            <span class="hv-fest-chip" data-fest-so aria-label="${fmt(P.so)} Sò">🐚 ${fmt(P.so)}</span>
+            <span class="hv-fest-chip" data-fest-gold aria-label="${fmt(P.gold)} Vàng">🪙 ${fmt(P.gold)}</span>
           </div>
         </div>
         <div class="hv-fest-hero">
@@ -228,13 +240,23 @@
         </div>
         <div class="hv-fest-panel">
           <p class="hv-fest-copy">Mỗi đèn là một điều ước. Dùng đủ cả 3 hướng trong ngày nhận 1 Lễ Ấn.</p>
-          <div class="hv-fest-lamps" data-fest-count>${lamps} <b>${hd.count}/${HOADANG_PER_DAY}</b> · Tam Nguyện <b>${(hd.themesUsed || []).length}/3</b></div>
+          <div class="hv-fest-lamps" data-fest-count>${lamps} <b>Đèn ${hd.count}/${HOADANG_PER_DAY}</b> · Tam Nguyện <b>${(hd.themesUsed || []).length}/3</b></div>
           <div class="hv-fest-themes">${themeBtns}</div>
-          <div class="hv-fest-current"><b>${theme.ic} ${theme.name}</b><small>${theme.desc}</small></div>
-          <button type="button" class="hv-fest-go" data-fest-release ${canLamp ? '' : 'disabled'}>Thả hoa đăng ${theme.ic}</button>
-          <span class="hv-fest-wish" data-fest-wish></span>
-          <div class="hv-fest-miles">${miles}</div>
-          <div class="hv-fest-log"><b>Sổ Nguyện</b>${recent}</div>
+          <div class="hv-fest-theme-info" aria-live="polite"><b>${theme.name}</b><span>${theme.desc}</span></div>
+          <button type="button" class="hv-fest-go" data-fest-release aria-describedby="hvFestLampCost" ${canLamp ? '' : 'disabled'}>Thả hoa đăng</button>
+          <p id="hvFestLampCost" class="hv-fest-lamp-cost">${lampNote}</p>
+          <span class="hv-fest-wish" data-fest-wish role="status"></span>
+          <div class="hv-fest-books">
+            <details>
+              <summary>Sổ Nguyện</summary>
+              <div class="hv-fest-log" aria-label="Các điều ước gần đây">${recent}</div>
+            </details>
+            <details>
+              <summary>Mốc thưởng</summary>
+              <p>Lễ Ấn ${fmt(hd.marks)} · Dùng đủ 3 hướng trong ngày nhận 1 Lễ Ấn.</p>
+              <ul class="hv-fest-miles" aria-label="Ba mốc Lễ Ấn">${miles}</ul>
+            </details>
+          </div>
           <div class="hv-fest-wheel-shell">
             <div class="hv-fest-wheel-head">
               <h3>Bách Bảo Luân</h3>
@@ -278,6 +300,14 @@
       btn.addEventListener('click', () => honVietTheme(btn.dataset.festTheme));
     });
     body.querySelector('[data-fest-release]')?.addEventListener('click', () => honVietRelease());
+    const books = [...body.querySelectorAll('.hv-fest-books details')];
+    books.forEach(details => details.addEventListener('toggle', () => {
+      if (!details.open) return;
+      books.forEach(other => { if (other !== details) other.open = false; });
+      requestAnimationFrame(() => {
+        if (details.open) details.scrollIntoView({ block: 'nearest' });
+      });
+    }));
     body.querySelector('[data-fest-spin]')?.addEventListener('click', () => honVietSpinAnimated());
     body.querySelector('[data-fest-open]')?.addEventListener('click', () => honVietOpen('normal'));
     body.querySelector('[data-fest-open-supreme]')?.addEventListener('click', () => honVietOpen('supreme'));

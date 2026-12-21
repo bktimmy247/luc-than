@@ -59,9 +59,15 @@
     const ids = (typeof OFFICIAL_ROSTER_12_IDS !== 'undefined' && OFFICIAL_ROSTER_12_IDS.length)
       ? activeRosterIds()
       : Object.keys(data).filter(id => !isRetiredHero(id));
-    const ssr = ids.filter(id => data[id]?.rarity === 'ssr' || data[id]?.rarity === 'ss');
-    const nonSsr = ids.filter(id => data[id] && data[id].rarity !== 'ssr' && data[id].rarity !== 'ss');
-    return { nonSsr, ssr };
+    const allSsr = ids.filter(id => data[id]?.rarity === 'ssr' || data[id]?.rarity === 'ss');
+    // Mảnh S+ ở Hắc Thị ưu tiên tướng trong đội hình, rồi tướng đã có, để nâng sao được tướng mình dùng.
+    const focus = typeof shardFocusPool === 'function' ? shardFocusPool('ssr') : [];
+    const ssr = focus.length ? focus : allSsr;
+    const allNonSsr = ids.filter(id => data[id] && data[id].rarity !== 'ssr' && data[id].rarity !== 'ss');
+    const ownNonSsr = allNonSsr.filter(id => P?.heroes?.[id]?.owned);
+    // Gói 10 mảnh 320 vàng (pool nonSsr) chỉ ra tướng không phải S+; ưu tiên tướng đã có, thiếu thì lấy cả pool non-S+.
+    const nonSsr = ownNonSsr.length >= 3 ? ownNonSsr : allNonSsr;
+    return { nonSsr, ssr, allSsr, allow: ids };
   }
 
   function heroName(id) {
@@ -106,8 +112,8 @@
 
   const TIPS = {
     sh10: {
-      what: 'Mảnh tướng 12 chính tuyến.',
-      use: 'Đủ mảnh thì mở tướng (B 10 · A 20 · S 30 · S+ 50). Thêm mảnh để lên sao, tăng lực chiến.',
+      what: 'Mảnh một tướng trong đội hình đang dùng.',
+      use: 'Đủ mảnh thì mở tướng (S 30 · SR 50 · SSR 50). Thêm mảnh để lên sao, tăng lực chiến.',
       tone: 'shard', how: ['shop', 'fest', 'summon', 'camp']
     },
     sh5ssr: {
@@ -245,25 +251,37 @@
     paintTip();
   };
 
+  function purchaseStatus(it, bought) {
+    const result = shopPurchaseAvailability(P, it, { bought, stamCap: DATA?.daily?.stamCap });
+    if (result.ok) return { state: 'ready', label: 'Mua', message: '' };
+    const labels = {
+      ALREADY_BOUGHT: ['sold', 'Đã mua'],
+      NOT_ENOUGH_GOLD: ['funds', 'Thiếu Vàng'],
+      NOT_ENOUGH_GEMS: ['funds', 'Thiếu Ngọc'],
+      STAMINA_FULL: ['blocked', 'Thể lực đầy'],
+      STAMINA_PACK_NO_ROOM: ['blocked', 'Chưa đủ chỗ']
+    };
+    const [state, label] = labels[result.code] || ['blocked', 'Chưa mở'];
+    return { state, label, message: result.message };
+  }
+
   function showUse(k) {
     const it = (P.shop && P.shop.stock || []).find(x => x.k === k);
     const tip = TIPS[k] || { what: 'Vật phẩm ngày.', use: 'Xem mô tả trên thẻ.', tone: 'gold', how: ['shop'] };
-    const sold = (P.shop && P.shop.bought || []).includes(k);
+    const status = purchaseStatus(it, (P.shop?.bought || []).includes(k));
     let qty = 0;
     if (it?.type === 'shards') qty = (P.shards && it.hero && P.shards[it.hero]) || 0;
     else if (it?.type === 'stam') qty = P.stamina || 0;
     else if (it?.type === 'gold') qty = P.gold || 0;
     else if (it?.type === 'craftpack') qty = (P.tinh || 0);
     window.hvShowItemTip({
-      icon: it ? stallIcon(it) : '',
-      title: it?.name || k,
+      icon: it ? displayArt(it) : '',
+      title: it ? displayName(it) : k,
       what: tip.what,
-      use: tip.use,
+      use: status.message ? tip.use + ' ' + status.message.replace('💎', 'Ngọc') : tip.use,
       tone: tip.tone,
       how: tip.how,
-      qty,
-      action: sold ? '' : 'Mua',
-      buyKey: sold ? '' : k
+      qty
     });
   }
 
@@ -276,6 +294,28 @@
     return opened.ok ? opened : { ok: false, shop: typeof normalizeShop === 'function' ? normalizeShop(P.shop) : (P.shop || emptyShop()) };
   }
 
+  function shopText(value) {
+    return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+  }
+
+  const GOLD_ICO = 'assets/items/materials/gold.png';
+  const GEM_ICO = 'assets/ui/menu-v3233/icons/resource-gem-imagen.png';
+  function displayName(it) {
+    return it.k === 'sh5ssr' ? 'Mảnh tướng S+' : it.name;
+  }
+
+  const NIGHT_ART = Object.freeze({ sh10:'scroll', sh5ssr:'jade', stam:'coffee', gold:'pig', craft:'pouch' });
+  function displayArt(it) {
+    const art = NIGHT_ART[it.k];
+    if (art) return 'assets/ui/shop/hac-thi-' + art + '.webp';
+    return stallIcon(it);
+  }
+
+  function purchaseMarkup(it, status) {
+    const cost = fmt(it.gold || it.gems) + (it.gold ? ' Vàng' : ' Ngọc');
+    return status.state === 'ready' ? 'Mua · ' + cost : status.label + ' · ' + cost;
+  }
+
   function renderLacquer() {
     const screen = document.getElementById('shopScreen');
     const body = document.getElementById('shopBody');
@@ -284,72 +324,118 @@
     const opened = currentShop();
     adoptShop(opened);
     const shop = opened.shop || P.shop;
-    const sold = shop.bought?.length || 0;
-    const GEM_ICO = 'assets/ui/menu-v3233/icons/resource-gem-imagen.png';
-    const CARD_X = [8.368, 29.289, 50.209, 71.13];
-    const CARD_Y = [29.397, 52.01];
-    const tone = it => {
-      if (it.type === 'shards') {
-        const rr = DATA?.heroes?.[it.hero]?.rarity;
-        return (rr === 'ssr' || rr === 'ss') ? 'gold' : 'purple';
-      }
-      if (it.type === 'craftpack') return 'purple';
-      return 'blue';
-    };
-    const costHtml = it => it.gold
-      ? `<img class="hv-cur-ico" src="assets/items/materials/gold.png" alt="">${fmt(it.gold)}`
-      : `<img class="hv-cur-ico" src="${GEM_ICO}" alt="">${fmt(it.gems)}`;
-    const inner = `
-        <button type="button" class="hv-shopc-x" data-shop-back aria-label="Đóng">×</button>
-        <b class="hv-shopc-title">Chợ Lục Châu</b>
-        <div class="hv-shopf">
-          <button type="button" class="hv-shop-back" data-shop-back aria-label="Về Thành Chính"></button>
-          <b class="hv-shopf-title" data-shop-title>Hắc Thị</b>
-          <span class="hv-shop-chip hv-shopf-pill g" data-shop-gold><img class="hv-cur-ico" src="assets/items/materials/gold.png" alt=""> ${fmt(P.gold)}</span>
-          <span class="hv-shop-chip hv-shopf-pill m" data-shop-gems><img class="hv-cur-ico" src="${GEM_ICO}" alt=""> ${fmt(P.gems)}</span>
-          <div class="hv-shop-shelf" data-shop-shelf>
-            ${(shop.stock || []).slice(0, 8).map((it, i) => {
-              const out = (shop.bought || []).includes(it.k);
-              return `<article class="hv-shop-card t-${tone(it)}${out ? ' is-sold' : ''}" data-shop-card="${it.k}" style="left:${CARD_X[i % 4]}%;top:${CARD_Y[i >> 2]}%" title="${stallWhat(it)}">
-                <span class="hv-shopf-ic"><img src="${stallIcon(it)}" alt="">${it.qty ? `<em>x${fmt(it.qty)}</em>` : ''}</span>
-                <b>${it.name}</b>
-                <span class="hv-shopf-price" data-shop-price="${it.k}">${out ? 'Đã mua hôm nay' : costHtml(it)}</span>
-                <button type="button" class="hv-shop-buy" data-shop-buy="${it.k}" ${out ? 'disabled' : ''}>${out ? 'ĐÃ MUA' : 'MUA'}</button>
-              </article>`;
-            }).join('')}
-          </div>
-          <div class="hv-shopf-res">
-            <span class="r1" title="Tinh lực">${fmt(P.tinh || 0)}</span>
-            <span class="r2" title="Hoạt lực">${fmt(P.hoat || 0)}</span>
-            <span class="r3" title="Độ tỉnh táo">${fmt(P.stamina || 0)}</span>
-          </div>
-          <span class="hv-shopf-pill c" data-shop-sold>Đã mua <b>${sold}/8</b></span>
-          <div class="hv-shop-note"><span>Mỗi món một lần mỗi ngày · Đổi hàng lúc nửa đêm<br>Tinh/Hoạt mua ở chợ có giới hạn mỗi ngày</span></div>
-        </div>`;
+    const stock = (shop.stock || []).slice(0, 8);
+    const sold = new Set(shop.bought || []);
     let root = liveShopRoot();
+    const activeNight = root?.classList.contains('is-tile-open') && root.dataset.scity === 'night';
+    const oldLeft = activeNight ? root.querySelector('[data-shop-shelf]')?.scrollLeft || 0 : 0;
+    const wanted = activeNight ? root.querySelector('[data-shop-select][aria-pressed="true"]')?.dataset.shopSelect : '';
+    const oldFocus = activeNight && root.contains(document.activeElement) ? document.activeElement.dataset : null;
+
+    const slots = stock.map(it => `
+      <button type="button" class="hv-night-slot" data-shop-card="${shopText(it.k)}" data-shop-select="${shopText(it.k)}"
+          aria-pressed="false" aria-label="${shopText(displayName(it))}${sold.has(it.k) ? ', đã mua' : ''}" ${sold.has(it.k) ? 'data-sold' : ''}>
+        <img src="${displayArt(it)}" alt="" decoding="async" loading="lazy">
+        ${sold.has(it.k) ? '<span aria-hidden="true">✓</span>' : ''}
+      </button>`).join('');
+
+    const inner = `
+      <button type="button" class="hv-shopc-x" data-shop-back aria-label="Đóng chợ">×</button>
+      <div class="hv-shopf hv-night">
+        <header class="hv-night-head">
+          <h2 id="hvNightShopTitle" data-shop-title>Hắc Thị</h2>
+          <div class="hv-night-wallet">
+            <span data-shop-gold><img class="hv-cur-ico" src="${GOLD_ICO}" alt="Vàng"> ${fmt(P.gold)}</span>
+            <span data-shop-gems><img class="hv-cur-ico" src="${GEM_ICO}" alt="Ngọc"> ${fmt(P.gems)}</span>
+          </div>
+          <button type="button" class="hv-night-close hv-shop-back" data-shop-back aria-label="Về Chợ Lục Châu">×</button>
+        </header>
+        <div class="hv-night-stage"><img data-shop-art alt="" decoding="async" loading="lazy" hidden></div>
+        <div class="hv-night-info" aria-live="polite">
+          <div>
+            <h3 data-shop-item-name></h3>
+            <p data-shop-description></p>
+          </div>
+          <button type="button" class="hv-night-detail" data-shop-detail aria-label="Xem công dụng vật phẩm">?</button>
+        </div>
+        <div class="hv-night-purchase">
+          <button class="hv-night-buy" type="button" data-shop-buy disabled>Không có món</button>
+          <span class="hv-night-status" data-shop-status role="status"></span>
+        </div>
+        <div class="hv-night-shelf" data-shop-shelf role="group" aria-label="Kệ hàng, vuốt ngang để xem thêm">${slots}</div>
+        <footer class="hv-night-foot"><span data-shop-sold>Đã mua ${sold.size}/${stock.length}</span> · Đổi hàng lúc nửa đêm</footer>
+      </div>`;
+
     if (!root) {
       body.innerHTML = `<div id="hvShopRoot" data-testid="hv-shop">${inner}</div>`;
       root = body.querySelector('#hvShopRoot');
-    } else {
-      root.innerHTML = inner;
-    }
-    if (root && root.parentElement !== document.body) document.body.append(root);
+    } else root.innerHTML = inner;
+    if (root.parentElement !== document.body) document.body.append(root);
     root.hidden = false;
     root.classList.add('is-open', 'hv-shopl');
-    root.querySelectorAll('[data-shop-back]').forEach(el => el.addEventListener('click', ev => {
+    const shelf = root.querySelector('[data-shop-shelf]');
+    const art = root.querySelector('[data-shop-art]');
+    const name = root.querySelector('[data-shop-item-name]');
+    const desc = root.querySelector('[data-shop-description]');
+    const details = root.querySelector('[data-shop-detail]');
+    const buy = root.querySelector('[data-shop-buy]');
+    const statusLine = root.querySelector('[data-shop-status]');
+    let selected = null;
+
+    function select(it) {
+      if (!it || selected?.k === it.k) return;
+      selected = it;
+      const status = purchaseStatus(it, sold.has(it.k));
+      art.src = displayArt(it);
+      art.hidden = false;
+      art.classList.remove('is-revealed');
+      void art.offsetWidth;
+      art.classList.add('is-revealed');
+      name.textContent = displayName(it);
+      desc.textContent = stallWhat(it);
+      details.dataset.shopDetail = it.k;
+      buy.dataset.shopBuy = it.k;
+      buy.dataset.shopState = status.state;
+      buy.textContent = purchaseMarkup(it, status);
+      buy.disabled = status.state !== 'ready';
+      statusLine.textContent = status.state === 'sold' ? 'Đã mua món này hôm nay.' : (status.message || '').replace('💎', 'Ngọc').replace('🪙', 'Vàng');
+      shelf.querySelectorAll('[data-shop-select]').forEach(slot => slot.setAttribute('aria-pressed', String(slot.dataset.shopSelect === it.k)));
+    }
+    select(stock.find(it => it.k === wanted) || stock.find(it => it.k === 'sh5ssr' && !sold.has(it.k)) || stock.find(it => !sold.has(it.k)) || stock[0]);
+    if (!selected) {
+      name.textContent = 'Kệ hàng đang trống';
+      details.disabled = true;
+    }
+
+    root.querySelectorAll('[data-shop-back]').forEach(btn => btn.addEventListener('click', ev => {
       ev.preventDefault();
       ev.stopPropagation();
       closeShop();
     }));
-    root.querySelectorAll('[data-shop-buy]').forEach(btn => {
-      btn.addEventListener('click', ev => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        buyShop(btn.getAttribute('data-shop-buy'));
-      });
+    shelf.addEventListener('click', ev => {
+      const slot = ev.target.closest('[data-shop-select]');
+      if (slot) select(stock.find(it => it.k === slot.dataset.shopSelect));
     });
-    root.querySelectorAll('[data-shop-card]').forEach(card => {
-      card.addEventListener('click', () => showUse(card.getAttribute('data-shop-card')));
+    details.addEventListener('click', () => {
+      if (selected) showUse(selected.k);
+    });
+    buy.addEventListener('click', ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (buy.disabled || !selected) return;
+      // A day change must not substitute a different reward after the buyer saw this one.
+      if (shop.day !== dayNow()) {
+        toast?.('Hắc Thị vừa đổi hàng. Anh chọn lại món nhé.');
+        renderShop();
+        return;
+      }
+      buyShop(selected.k);
+    });
+    if (activeNight && (oldLeft || oldFocus)) requestAnimationFrame(() => {
+      if (!shelf.isConnected || root.hidden || !root.classList.contains('is-tile-open') || root.dataset.scity !== 'night') return;
+      shelf.scrollLeft = oldLeft;
+      const key = oldFocus?.shopBuy || oldFocus?.shopSelect;
+      if (key) [...shelf.querySelectorAll('[data-shop-select]')].find(slot => slot.dataset.shopSelect === key)?.focus({ preventScroll: true });
     });
   }
 

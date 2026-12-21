@@ -5,13 +5,14 @@
   },
   "clips": {
     "vfx-basic": {
-      "file": "vfx-basic-7b6af990.webp",
+      "file": "vfx-basic-be516ee6.webp",
       "frames": 16,
       "cols": 8,
       "rows": 2,
-      "cellW": 300,
+      "cellW": 396,
+      "padRight": 96,
       "cellH": 169,
-      "atlasWidth": 2400,
+      "atlasWidth": 3168,
       "atlasHeight": 338,
       "frameMs": 60,
       "blend": "source-over",
@@ -43,10 +44,10 @@
         1280,
         720
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked; corner edges filled by mirror, axis per frame (frame:x 10:241,11:241,12:190,13:168,14:172,15:150), corner 59px, no pad; right edge widened 96px with the frame mirrored about its own axis (frame:x 10:241,11:241,14:172)",
       "role": "basic VFX (owner clip vfxatk)",
-      "sha256": "7b6af990a6a209d26eff78f01ca55665b03b650a0f9ca820d7beb201d3daf9cd",
-      "bytes": 273496
+      "sha256": "be516ee6a38f172fefec89834e9709501c22b9235405ee94b3b128679c7fa6d3",
+      "bytes": 283514
     },
     "vfx-phoenix-fly": {
       "file": "vfx-phoenix-fly-b12f3b2f.webp",

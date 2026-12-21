@@ -36,7 +36,7 @@ test('timeline paces victory and defeat entrances', () => {
     const steps = tl[kind];
     assert.ok(Array.isArray(steps) && steps.length >= 8, kind);
     const at = (el) => steps.find((s) => s.el === el);
-    for (const el of ['flash', 'title', 'mvp', 'count', 'items', 'actions']) assert.ok(at(el), `${kind} ${el}`);
+    for (const el of ['flash', 'title', 'mvp', 'stats', 'items', 'actions']) assert.ok(at(el), `${kind} ${el}`);
     assert.ok(at('title').delay < at('mvp').delay && at('mvp').delay < at('items').delay && at('items').delay < at('actions').delay, `${kind} order`);
     assert.ok(at('actions').delay + at('actions').dur <= 3000, `${kind} buttons ready within 3 s`);
   }
@@ -54,4 +54,13 @@ test('v7 keeps audio and rewards logic untouched', () => {
   assert.doesNotMatch(body, /HonVietSfx|new Audio|playbackRate|AudioContext/);
   assert.match(body, /__showIntegratedResultV6/);
   assert.match(body, /prefers-reduced-motion/);
+});
+
+test('titles are the 21/12 Alegreya SC bake and the files exist', () => {
+  for (const key of ['titleVictory', 'titleDefeat']) {
+    const m = body.match(new RegExp(`\\b${key}:"(assets/result-v7/title-[a-z-]+-[0-9a-f]{8}\\.webp)"`));
+    assert.ok(m, key);
+    assert.ok(existsSync(m[1]), m[1]);
+  }
+  assert.doesNotMatch(body, /title-chien-thang-5af004f1|title-that-bai-24655acf/, 'old Lobster titles gone');
 });

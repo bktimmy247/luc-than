@@ -20,10 +20,11 @@ test("NYX basic: 1 hit(s), one target",()=>{
   assert.equal(hits(e,'1:nyx','2:b','basic').length,0);
 });
 
-test("NYX ultimate: 1 hit(s), one target",()=>{
+// Owner 19/12/2026 "giữ 3 nhát chém đó": the ultimate lands one hit per painted slash (X, slash, thrust burst).
+test("NYX ultimate: 3 hit(s), one target",()=>{
   const e=make([H('nyx',1,0),H('a',2,0),H('b',2,1)]);
   e.act('1:nyx','ultimate','2:a');
-  assert.equal(hits(e,'1:nyx','2:a','ultimate').length,1);
+  assert.equal(hits(e,'1:nyx','2:a','ultimate').length,3);
   assert.equal(hits(e,'1:nyx','2:b','ultimate').length,0);
 });
 
@@ -254,7 +255,9 @@ test('NYX basic and ultimate are shorter but still draw all 18 clip frames', () 
   }
   // The speed-up is NYX's own: the shared defaults are untouched.
   assert.deepEqual(vfxConfig.defaults, { basic: 700, skill: 1200, ultimate: 1800 });
-  assert.deepEqual(vfxConfig.heroes.nyx, { basic: 210, ultimate: 620 });
+  // Owner 19/12/2026 ("giữ 3 nhát chém đó"): the three slashes span release..vfxEnd at the clip's own pace, so the
+  // ultimate's post-release phase keeps its authored length instead of the old 620 ms squeeze of one thrust.
+  assert.deepEqual(vfxConfig.heroes.nyx, { basic: 210, ultimate: 'original' });
 });
 
 test('NYX basic strike hold: the blade stays in the slash pose for 2-3 captured frames; the impact lands on frame 12', () => {

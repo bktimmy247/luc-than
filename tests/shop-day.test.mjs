@@ -129,6 +129,25 @@ test('L08-P2: shop catalog never sells combat power', () => {
   assert.equal(stock.every(s => !s.atk && !s.hp && !s.def && !s.spd), true);
 });
 
+test('L08-P3b: gói 10 mảnh 320 vàng không bao giờ ra mảnh S+', () => {
+  // Pool chồng lấn (UI từng trả nonSsr = ssr khi người chơi có <3 tướng non-S+): gói vàng vẫn phải sạch S+.
+  const overlapping = { nonSsr: ['co_dao', 'ong_pho'], ssr: ['ong_pho'] };
+  for (const r of [0, 0.25, 0.5, 0.75, 0.99]) {
+    const stock = makeShopStock({ heroes: overlapping, rng: () => r });
+    const byKey = Object.fromEntries(stock.map(it => [it.k, it]));
+    assert.equal(overlapping.ssr.includes(byKey.sh10.hero), false);
+    assert.equal(byKey.sh5ssr.hero, 'ong_pho');
+  }
+  const onlyOverlap = makeShopStock({ heroes: { nonSsr: ['ong_pho'], ssr: ['ong_pho'] }, rng: () => 0 });
+  assert.equal(onlyOverlap.find(it => it.k === 'sh10').hero, null);
+  // UI: pool non-S+ khi người chơi sở hữu <3 tướng non-S+ là cả roster non-S+, không phải pool S+.
+  for (const f of ['src/ui/shop-runtime.js', 'src/ui/folded/shop-runtime-v1-body.html']) {
+    const ui = readFileSync(join(root, f), 'utf8');
+    assert.doesNotMatch(ui, /ownNonSsr\.length >= 3 \? ownNonSsr : ssr/);
+    assert.match(ui, /ownNonSsr\.length >= 3 \? ownNonSsr : allNonSsr/);
+  }
+});
+
 test('L08-P3: funds check and grants match live; input player is not mutated', () => {
   const opened = prepareShopOpen(player({ gold: 100 }), { day: 4, heroes, rng: () => 0 });
   const poor = prepareShopBuy(player({ gold: 100, shop: opened.shop }), 'sh10', { day: 4, heroes });
@@ -146,9 +165,30 @@ test('L08-P3: funds check and grants match live; input player is not mutated', (
   assert.equal(shards.shards.co_dao, 10);
   const rare = prepareShopBuy(player({ shop: opened.shop }), 'sh5ssr', { day: 4, heroes });
   assert.equal(rare.shards.ong_pho, 5);
-  const cap = prepareShopBuy(player({ shop: opened.shop, stamina: 120 }), 'stam', { day: 4, heroes, stamCap: 120 });
-  assert.equal(cap.stamina, 120);
-  assert.equal(cap.gold, 340);
+});
+
+test('coffee preserves Vàng and daily stock unless there is room for the full +20 stamina', () => {
+  const opts = { day: 4, heroes, stamCap: 120, rng: () => 0 };
+  const { shop } = prepareShopOpen(player(), opts);
+  for (const [stamina, code] of [[120, 'STAMINA_FULL'], [119, 'STAMINA_PACK_NO_ROOM'], [101, 'STAMINA_PACK_NO_ROOM']]) {
+    const src = player({ shop, stamina, gold: 500 });
+    const snapshot = structuredClone(src);
+    const buy = prepareShopBuy(src, 'stam', opts);
+    assert.equal(buy.ok, false);
+    assert.equal(buy.code, code);
+    assert.match(buy.message, /chưa trừ Vàng/i);
+    assert.deepEqual(src, snapshot);
+    assert.equal(src.shop.bought.includes('stam'), false);
+  }
+  const src = player({ shop, stamina: 100, gold: 500 });
+  const exact = prepareShopBuy(src, 'stam', opts);
+  assert.equal(exact.ok, true);
+  assert.equal(exact.stamina, 120);
+  assert.equal(exact.gold, 340);
+  assert.deepEqual(exact.shop.bought, ['stam']);
+  assert.deepEqual(src.shop.bought, []);
+  assert.equal(prepareShopBuy(player({ shop, stamina: 98 }), 'stam', opts).stamina, 118);
+  assert.equal(prepareShopBuy(player({ shop, stamina: 109 }), 'stam', { ...opts, stamCap: 130 }).stamina, 129);
 });
 
 const uiPath = new URL('../src/ui/shop-runtime.js', import.meta.url);
@@ -172,11 +212,36 @@ test('L08-P4: lacquer screen is wired and does not add a second hub landmark', (
   assert.match(ui, /OFFICIAL_ROSTER_12_IDS/);
   assert.doesNotMatch(ui, /data-art-go="shop"/);
   assert.match(css, /#hvShopRoot/);
-  assert.match(css, /[.]hv-shop-shelf/);
+  assert.match(css, /[.]hv-night-shelf/);
   assert.match(inject, /shop-day[.]mjs/);
   new Function(ui);
   const build = join(root, 'scripts/build-static.mjs');
   if (existsSync(build)) {
     assert.match(readFileSync(build, 'utf8'), /shop-runtime-v1[.]mjs/);
   }
+});
+
+
+test('same-day stale shard stock repairs only invalid rows and preserves bought', () => {
+  const heroes = { nonSsr: ['co_dao'], ssr: ['focused_plus'], allSsr: ['focused_plus', 'other_plus'], allow: ['co_dao', 'focused_plus', 'other_plus'] };
+  const stock = makeShopStock({ heroes, rng: () => 0 });
+  const shop = { day: 10, bought: ['stam', 'sh10'], stock: stock.map(item => ({ ...item, ...(item.k === 'sh10' || item.k === 'sh5ssr' ? { hero: 'other_plus' } : {}) })) };
+  let rolls = 0;
+  const opts = { day: 10, heroes, rng: () => { rolls++; return 0; } };
+  const opened = prepareShopOpen(player({ shop }), opts);
+  assert.equal(opened.refreshed, true);
+  assert.equal(rolls, 1);
+  assert.deepEqual(opened.shop.bought, ['stam', 'sh10']);
+  assert.equal(opened.shop.stock.find(item => item.k === 'sh10').hero, 'co_dao');
+  assert.equal(opened.shop.stock.find(item => item.k === 'sh5ssr').hero, 'other_plus');
+  assert.equal(shop.stock.find(item => item.k === 'sh10').hero, 'other_plus');
+  assert.equal(prepareShopBuy(player({ shop: opened.shop }), 'sh10', opts).code, 'ALREADY_BOUGHT');
+  const same = prepareShopOpen(player({ shop: opened.shop }), opts);
+  assert.equal(same.refreshed, false);
+  assert.deepEqual(same.shop, opened.shop);
+  assert.equal(rolls, 1);
+  const wrongPremium = { ...opened.shop, stock: opened.shop.stock.map(item => item.k === 'sh5ssr' ? { ...item, hero: 'co_dao' } : item) };
+  const premium = prepareShopOpen(player({ shop: wrongPremium }), opts);
+  assert.equal(premium.shop.stock.find(item => item.k === 'sh5ssr').hero, 'focused_plus');
+  assert.deepEqual(premium.shop.bought, shop.bought);
 });

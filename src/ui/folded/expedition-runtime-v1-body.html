@@ -470,6 +470,7 @@ function prepareRogueLose(player) {
             <h3>Phúc đang mang</h3>
             <div>${worn.length ? worn.map(b => `<span>${b.name}</span>`).join('') : '<small>Chưa có — vượt tầng đầu để chọn.</small>'}</div>
           </div>
+          ${typeof renderChallengeDeck === 'function' ? `<div class="hv-exp-worn hv-exp-challenge" data-expedition-challenge>${renderChallengeDeck()}</div>` : ''}
         </div>
       </div>`;
     body.querySelector('[data-expedition-back]')?.addEventListener('click', () => navTo('hub'));
@@ -483,6 +484,8 @@ function prepareRogueLose(player) {
     body.querySelectorAll('[data-expedition-bless]').forEach(btn => {
       btn.addEventListener('click', () => rogueChooseBlessing(btn.dataset.expeditionBless));
     });
+    // Thử Thách: bước Hành trình "6★ Thử Thách" và mốc Ngày 30 cần lối vào này.
+    if (typeof bindChallengeDeck === 'function') bindChallengeDeck(body);
   }
 
   const baseRender = typeof renderExpedition === 'function' ? renderExpedition : null;

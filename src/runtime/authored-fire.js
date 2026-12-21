@@ -13,10 +13,20 @@ function authoredBicubicKernel(x) {
 function authoredResampleAxis(src, srcN, dstN, get, set) {
   // generic 1D resample helper used via closures below
 }
+var authoredBicubicCoeffCache = new Map();
 function authoredBicubicResize(src, sw, sh, dw, dh) {
   // src: Uint8Array sw*sh (row-major). returns Uint8Array dw*dh. Horizontal then vertical.
   const support = 2.0;
+  // 18/12 perf: the weights depend only on (dstN, srcN), so they are built once and reused (same numbers).
   function coeffs(dstN, srcN) {
+    const ck = dstN + ':' + srcN, hit = authoredBicubicCoeffCache.get(ck);
+    if (hit) return hit;
+    const out = buildCoeffs(dstN, srcN);
+    if (authoredBicubicCoeffCache.size > 32) authoredBicubicCoeffCache.delete(authoredBicubicCoeffCache.keys().next().value);
+    authoredBicubicCoeffCache.set(ck, out);
+    return out;
+  }
+  function buildCoeffs(dstN, srcN) {
     const scaleInv = srcN / dstN;
     const fscale = scaleInv > 1 ? scaleInv : 1.0;
     const sup = support * fscale;
@@ -66,11 +76,18 @@ function authoredGaussBlur(src, W, H, radius) {
   let ks = 0; for (let i = -r; i <= r; i++) { const v = Math.exp(-(i * i) / (2 * sigma * sigma)); k[i + r] = v; ks += v; }
   for (let i = 0; i < k.length; i++) k[i] /= ks;
   const tmp = new Float32Array(W * H), out = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  // 18/12 perf: the heat/cream maps are 0 except around the tongues. Only the box that can reach a non-zero
+  // sample (non-zero box grown by the kernel radius) is summed; everything outside is exactly 0 either way.
+  // Inside the box the loops, clamping and summation order are unchanged, so the result is bit-identical.
+  let x0 = W, x1 = -1, y0 = H, y1 = -1;
+  for (let y = 0; y < H; y++) { const row = y * W; for (let x = 0; x < W; x++) if (src[row + x] !== 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  if (x1 < 0) return out;
+  const bx0 = Math.max(0, x0 - r), bx1 = Math.min(W - 1, x1 + r), by0 = Math.max(0, y0 - r), by1 = Math.min(H - 1, y1 + r);
+  for (let y = y0; y <= y1; y++) for (let x = bx0; x <= bx1; x++) {
     let s = 0; for (let i = -r; i <= r; i++) { let xx = x + i; if (xx < 0) xx = 0; if (xx >= W) xx = W - 1; s += k[i + r] * src[y * W + xx]; }
     tmp[y * W + x] = s;
   }
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  for (let y = by0; y <= by1; y++) for (let x = bx0; x <= bx1; x++) {
     let s = 0; for (let i = -r; i <= r; i++) { let yy = y + i; if (yy < 0) yy = 0; if (yy >= H) yy = H - 1; s += k[i + r] * tmp[yy * W + x]; }
     out[y * W + x] = s;
   }
@@ -85,29 +102,45 @@ function authoredRadial(W, H, cx, cy, rx, ry, col, power) {
   return out;
 }
 // ground_fire: per-pixel noise-driven flame field. flick = noise2(int(t*15)+100, 60, 34) at full frame.
-function authoredGroundFire(W, H, cx, cy, w, t, amt) {
+// 18/12 perf: the u-only factor exp(-u*u*2.2) is computed once per column and the v-only factors once per row
+// (same expressions, same multiplication order, so the result is bit-identical). Rows where the smoothstep is 0
+// are exactly 0 and are written as 0 without the per-pixel work. `out` (optional) is a reusable buffer.
+function authoredGroundFire(W, H, cx, cy, w, t, amt, out) {
   const flick = authoredNoise2(Math.floor(t * 15) + 100, 60, 34, W, H);
-  const out = new Float32Array(W * H * 3);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const u = (x - cx) / w, v = (cy - y) / (w * 0.55);
-    const fl = flick[y * W + x];
-    const vc = v < 0 ? 0 : v;
-    let f = Math.exp(-u * u * 2.2) * Math.exp(-vc * (2.2 + 1.5 * (1 - fl))) * authoredSS(-0.12, 0.05, v) * (0.5 + 0.7 * fl);
-    f *= amt;
-    const o = (y * W + x) * 3; out[o] = f; out[o + 1] = f * 0.55 * (0.6 + 0.4 * f); out[o + 2] = f * 0.12;
+  if (!out || out.length !== W * H * 3) out = new Float32Array(W * H * 3);
+  const ex = new Float64Array(W);
+  for (let x = 0; x < W; x++) { const u = (x - cx) / w; ex[x] = Math.exp(-u * u * 2.2); }
+  for (let y = 0; y < H; y++) {
+    const v = (cy - y) / (w * 0.55), vc = v < 0 ? 0 : v, ss = authoredSS(-0.12, 0.05, v), row = y * W;
+    if (ss === 0) { out.fill(0, row * 3, (row + W) * 3); continue; }
+    for (let x = 0; x < W; x++) {
+      const fl = flick[row + x];
+      let f = ex[x] * Math.exp(-vc * (2.2 + 1.5 * (1 - fl))) * ss * (0.5 + 0.7 * fl);
+      f *= amt;
+      const o = (row + x) * 3; out[o] = f; out[o + 1] = f * 0.55 * (0.6 + 0.4 * f); out[o + 2] = f * 0.12;
+    }
   }
   return out;
 }
 // smoke_col alpha map (normal blend), uses static N1/N2 fields
-function authoredSmokeCol(W, H, cx, base, h, w, t, amt, N1, N2) {
-  const out = new Float32Array(W * H);
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const u = (x - cx) / w, v = (base - y) / h;
-    const wob = 0.25 * Math.sin(v * 7 - t * 5) + 0.15 * (N2[y * W + x] - 0.5) * 2;
-    const vc = v < 0 ? 0 : v;
-    const body = Math.exp(-((u - wob * v) ** 2) / (0.25 + 0.6 * vc)) * authoredSS(0, 0.15, v) * (1 - authoredSS(0.7, 1.1, v));
-    let a = body * (0.55 + 0.45 * N1[y * W + x]) * amt; a = a < 0 ? 0 : a > 0.85 ? 0.85 : a;
-    out[y * W + x] = a;
+// 18/12 perf: row terms (sin wobble, falloff, both smoothsteps) hoisted out of the pixel loop, same expressions and
+// order (bit-identical). Rows outside the column (either smoothstep factor 0) are exactly 0. `out` is optional reuse.
+function authoredSmokeCol(W, H, cx, base, h, w, t, amt, N1, N2, out) {
+  if (!out || out.length !== W * H) out = new Float32Array(W * H);
+  const uc = new Float64Array(W);
+  for (let x = 0; x < W; x++) uc[x] = (x - cx) / w;
+  for (let y = 0; y < H; y++) {
+    const v = (base - y) / h, row = y * W;
+    const s1 = authoredSS(0, 0.15, v), s2 = (1 - authoredSS(0.7, 1.1, v));
+    if (s1 === 0 || s2 === 0) { out.fill(0, row, row + W); continue; }
+    const w0 = 0.25 * Math.sin(v * 7 - t * 5), vc = v < 0 ? 0 : v, den = (0.25 + 0.6 * vc);
+    for (let x = 0; x < W; x++) {
+      const q = row + x, u = uc[x];
+      const wob = w0 + 0.15 * (N2[q] - 0.5) * 2;
+      const body = Math.exp(-((u - wob * v) ** 2) / den) * s1 * s2;
+      let a = body * (0.55 + 0.45 * N1[q]) * amt; a = a < 0 ? 0 : a > 0.85 ? 0.85 : a;
+      out[q] = a;
+    }
   }
   return out;
 }

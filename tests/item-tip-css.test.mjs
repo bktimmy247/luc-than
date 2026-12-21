@@ -42,10 +42,12 @@ test('L120-T3: một thẻ — icon / sao / số lượng / Cách nhận / nút 
   assert.doesNotMatch(ui, /document\.addEventListener\(['"](?:click|pointerdown)/);
 });
 
-test('L120-T4: Sách Tinh Thông có icon + nguồn Bách Bảo / Chinh chiến', () => {
+test('L120-T4: Sách Tinh Thông có icon, ghi rõ chỉ đến từ quà tặng và chưa dùng được', () => {
   const bag = read('src/ui/bag-hall-runtime.js');
   assert.match(bag, /Sách Tinh Thông/);
   assert.match(bag, /tinh-thong\.png/);
-  assert.match(bag, /how:\s*\['fest',\s*'camp'\]/);
+  assert.match(bag, /how:\s*\['mail'\]/);
+  assert.match(bag, /Chưa dùng được/);
+  assert.doesNotMatch(bag, /Rơi từ Bách Bảo Rương và Chinh chiến/);
   assert.doesNotMatch(bag, /document\.addEventListener\(['"](?:click|pointerdown)/);
 });

@@ -129,7 +129,8 @@
           },
           "stageVariant": {
             "kind": "pillars",
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; cột rồng lửa bùng lên lần lượt từ gần ra xa, thêm cột ở chỗ trống"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; cột rồng lửa bùng lên lần lượt từ gần ra xa, thêm cột ở chỗ trống",
+            "color": "#ff7a2a"
           }
         },
         "cinematic": {
@@ -218,6 +219,66 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "sweep": {
+            "clip": "vfx-basic",
+            "frames": [
+              3,
+              8
+            ],
+            "from": 1150,
+            "to": 1500,
+            "size": 1.1,
+            "lanes": 3,
+            "trail": 1,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; rồng lửa nhỏ của đòn đánh thường bay qua từng hàng địch"
+          },
+          "wash": {
+            "color": "#ff7a2a",
+            "from": 1000,
+            "full": 1450,
+            "to": 2800,
+            "out": 400,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.32,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu lửa cam"
+          },
+          "linger": {
+            "clip": "vfx-basic",
+            "frames": [
+              12,
+              14
+            ],
+            "band": [
+              0.45,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2400,
+            "size": 0.8,
+            "drop": 0,
+            "alpha": 0.8,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; vòng lửa còn cháy trên sàn dưới chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              6,
+              11
+            ],
+            "impact": 10,
+            "layer": "under",
+            "size": [
+              1.1,
+              1.2
+            ],
+            "entry": "rise",
+            "entryMs": 240,
+            "at": -150,
+            "mirror": "alt",
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; rồng lửa cuộn quanh từng địch"
           }
         }
       }

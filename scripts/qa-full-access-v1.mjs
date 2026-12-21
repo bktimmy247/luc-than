@@ -66,8 +66,8 @@ const runtime = String.raw`<style id="hv-qa-full-access-v1-style">
     }
   };
 
-  const savedProgress=snapshot(P);
-  const savedState=clone(P);
+  let savedProgress=snapshot(P);
+  let savedState=clone(P);
   const restoreState=(profile,state)=>{
     const nextState=clone(state)||{};
     Object.keys(profile).forEach(key=>{
@@ -78,11 +78,28 @@ const runtime = String.raw`<style id="hv-qa-full-access-v1-style">
   const allChapters=Array.isArray(DATA.chapters)?DATA.chapters.map((_,index)=>index):[];
   const qaMolds=['strike','ward','tempo'];
   const qaInventory=QA_EQUIPMENT_CATALOG.map((entry,index)=>({uid:index+1,slot:entry.slot,rar:entry.rar,lvl:0,mold:qaMolds[index%qaMolds.length],locked:false}));
-  P.inventory=qaInventory.map(item=>({...item}));
-  P.itemSeq=qaInventory.length;
-  P.equip={};
-  P.unlockedChapters=allChapters;
+  // QA unlock-all: mo moi chuong (da qua) de thay Can Quet va moi khu theo chuong.
+  const applyQa=profile=>{
+    profile.inventory=qaInventory.map(item=>({...item}));
+    profile.itemSeq=qaInventory.length;
+    profile.equip={};
+    profile.unlockedChapters=allChapters.slice();
+    profile.clearedChapters=allChapters.slice();
+  };
+  applyQa(P);
+  let trackedPlayer=P;
+  // Dang nhap tai khoan (Google/email) thay P bang ban luu tren may chu. Khi do:
+  // lay ban moi lam ban luu that, roi mo QA lai tren no.
+  const adoptReplacedPlayer=()=>{
+    if(typeof P!=='object'||!P||P===trackedPlayer)return false;
+    savedState=clone(P);
+    savedProgress=snapshot(P);
+    applyQa(P);
+    trackedPlayer=P;
+    return true;
+  };
   document.documentElement.dataset.hvQaFullAccess="1";
+  try{sessionStorage.setItem('hv.qa.carry',token);}catch(_){}
 
   if(typeof featLocked==='function'){
     featLocked=()=>false;
@@ -106,6 +123,7 @@ const runtime = String.raw`<style id="hv-qa-full-access-v1-style">
     let writing=false;
     persist=function qaSafePersist(){
       if(writing)return basePersist();
+      adoptReplacedPlayer();
       if(failPersistOnce())return false;
       const runtimeState=clone(P);
       writing=true;
@@ -140,6 +158,7 @@ const runtime = String.raw`<style id="hv-qa-full-access-v1-style">
     clean.searchParams.delete('qa');
     clean.searchParams.delete('debug');
     clean.searchParams.delete('qaPersistFail');
+    try{sessionStorage.removeItem('hv.qa.carry');}catch(_){}
     window.location.assign(clean.pathname+clean.search+clean.hash);
   });
   document.body.appendChild(qaBanner);
@@ -192,6 +211,7 @@ const runtime = String.raw`<style id="hv-qa-full-access-v1-style">
       clean.searchParams.delete('qa');
       clean.searchParams.delete('debug');
       clean.searchParams.delete('qaPersistFail');
+      try{sessionStorage.removeItem('hv.qa.carry');}catch(_){}
       window.location.assign(clean.pathname+clean.search+clean.hash);
     }
   });
@@ -206,6 +226,23 @@ const runtime = String.raw`<style id="hv-qa-full-access-v1-style">
     }catch(_){}
   };
   rerenderActiveScreen();
+
+  // Che do QA khong ghi gi len tai khoan tren may: chan dong bo mây.
+  const blockCloudWrites=()=>{
+    try{if(typeof netScheduleSync==='function'&&!netScheduleSync.__hvQaBlocked){const f=()=>{};f.__hvQaBlocked=true;netScheduleSync=f;}}catch(_){}
+    try{if(typeof netUploadSave==='function'&&!netUploadSave.__hvQaBlocked){const f=async()=>false;f.__hvQaBlocked=true;netUploadSave=f;}}catch(_){}
+  };
+  const qaToast=()=>{try{if(typeof toast==='function')toast('🧪 QA: đã mở mọi chức năng, mọi chương và 20 món đồ thử. Không lưu vào tài khoản.');}catch(_){}};
+  blockCloudWrites();
+  setTimeout(qaToast,1200);
+  setInterval(()=>{
+    blockCloudWrites();
+    if(adoptReplacedPlayer()){
+      rerenderActiveScreen();
+      try{if(typeof refreshResbar==='function')refreshResbar();}catch(_){}
+      qaToast();
+    }
+  },500);
 })();
 </script>`;
 

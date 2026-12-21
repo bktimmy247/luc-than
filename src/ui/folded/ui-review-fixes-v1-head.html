@@ -1,0 +1,173 @@
+<style id="hv-ui-review-fixes">/* Rà soát UI/UX 17/12/2026 (owner: "Làm cả 5"). Chỉ lớp vẽ, dựa trên bộ Giang Hồ Đồ
+   (assets/ui/kit/ghd/). Cài sau theme Giang Hồ Đồ nên đè lên các lớp cũ. */
+
+/* ---------- Độ dễ đọc: nhãn vòng Lịch Luyện giống nhãn Trợ trận (nền tối, chữ to hơn) ---------- */
+html body .hv-lich-spoke{width:76px;margin-left:-38px}
+html body .hv-lich-spoke small{box-sizing:border-box;width:76px;max-width:76px;padding:2px 4px 3px;border-radius:6px;
+  background:rgba(30,18,8,.8);box-shadow:0 0 0 1px rgba(226,192,122,.35);color:#fff2cf;
+  font:700 11px/1.2 system-ui,-apple-system,sans-serif!important;text-shadow:0 1px 2px #000}
+html body .hv-lich-spoke small b{font-size:11.5px!important;font-weight:800;color:#ffe7a4}
+html body .hv-lich-spoke.is-locked small{color:#e9d8b2}
+/* Nhãn luôn nằm trên ô tròn bên cạnh (không bị icon ải sau che). Ô khoá đã tối bằng span:after nên bỏ opacity để nhãn thoát lớp. */
+html body .hv-lich-spoke.is-locked{opacity:1}
+html body .hv-lich-spoke.is-locked span{opacity:.9}
+html body .hv-lich-spoke small{position:relative;z-index:3}
+/* Vòng 11 ải rất chật: nhãn gọn lại. Ải chưa làm xong đã có ổ khoá trên icon nên chỉ giữ tên, bỏ dòng "Sắp mở". */
+html body .hv-lich-spoke small{padding:1px 3px 2px;font-size:10px!important;line-height:1.12!important}
+html body .hv-lich-spoke small b{font-size:10.5px!important;line-height:1.12!important}
+html body .hv-lich-spoke.is-soon small{font-size:0!important}
+html body .hv-lich-spoke.is-soon small b{display:block}
+@media(max-width:360px){html body .hv-lich-spoke{width:68px;margin-left:-34px}html body .hv-lich-spoke small{width:68px;max-width:68px;font-size:10px!important}}
+html body #hvGearRoot .hv-assist-spoke small{font-size:12px!important;font-weight:700!important;background:rgba(30,18,8,.82)!important;
+  box-shadow:0 0 0 1px rgba(226,192,122,.35);max-height:34px!important}
+
+/* Số lực chiến ở đầu bảng Trợ trận bị cắt nửa vì bảng cuộn (overflow:auto) cắt phần nhô lên trên: đặt hẳn vào trong bảng. */
+html body #hvGearRoot .hv-gear-power{margin:8px auto 4px!important}
+
+/* ---------- Bảo Vật và các bảng Trợ trận: nút vàng chữ nâu đậm, hàng tab dưới là tab gỗ ---------- */
+html body #hvGearRoot .hv-gear-actions button:not(.ghost){color:#3a1f06!important;text-shadow:0 1px 0 rgba(255,240,200,.55)!important;
+  font-weight:900!important;font-size:15px!important;letter-spacing:.02em}
+html body #hvGearRoot .hv-gear-actions button:disabled{filter:grayscale(.6) brightness(.82);color:rgba(58,31,6,.6)!important}
+html body #hvGearRoot .hv-gear-tabs{gap:6px!important;padding:4px;border-radius:14px;background:rgba(20,12,6,.6)}
+html body #hvGearRoot .hv-gear-tabs button{min-height:42px!important;border-radius:10px!important;
+  background:url('assets/ui/kit/ghd/tab-wood.webp') center/100% 100% no-repeat,#3a2313!important;
+  color:#e9d29f!important;font-weight:800!important;font-size:13.5px!important;text-shadow:0 1px 0 rgba(0,0,0,.7)!important;
+  box-shadow:none!important;opacity:.78}
+html body #hvGearRoot .hv-gear-tabs button.is-on{opacity:1;color:#fff0c8!important;
+  box-shadow:inset 0 -3px 0 #f0c45c,0 0 10px rgba(240,196,92,.35)!important}
+
+/* ---------- Thành Chính: chức năng chưa mở có ổ khóa và mờ đi ---------- */
+html body .art-action.is-locked img,html body .art-label-action.is-locked .art-label-icon img{filter:grayscale(.85) brightness(.72)}
+html body .art-action.is-locked .label,html body .art-label-action.is-locked .art-label-text{opacity:.8}
+html body .art-action.is-locked:after,html body .art-label-action.is-locked:after{content:"";position:absolute;z-index:3;pointer-events:none;
+  width:20px;height:20px;border-radius:50%;
+  background:radial-gradient(circle at 50% 66%,#f0d48a 0 3.2px,transparent 3.6px),
+    linear-gradient(#f0d48a,#f0d48a) 50% 74%/10px 7px no-repeat,
+    radial-gradient(circle at 50% 40%,transparent 0 2.6px,#f0d48a 2.8px 4.3px,transparent 4.6px) 50% 0/20px 20px no-repeat,#1a120c;
+  box-shadow:0 0 0 1.5px #e2c07a,0 2px 6px rgba(0,0,0,.5)}
+html body .art-action.is-locked:after{right:2px;top:0}
+html body .art-label-action.is-locked:after{left:-6px;top:-8px}
+
+/* ---------- Chinh chiến: cùng khung Giang Hồ Đồ với Thành Chính (thanh gỗ trên, chip tài nguyên gỗ,
+   thanh điều hướng dưới là các huy hiệu tròn giống hệt Thành Chính). Ấn Khiêu chiến giữ nguyên. ---------- */
+html body #hvCampaignScene.hv-campaign-3d .cs-header,html body #hvCampaignScene .cs-header{
+  background:#3a2313 url('assets/ui/kit/ghd/wood.webp') center/auto 100% repeat!important;
+  border-bottom:2px solid var(--ghd-gold-2,#b98a35)!important;
+  box-shadow:inset 0 -1px #f3cf7a55,0 4px 12px rgba(26,12,5,.45)!important;color:var(--ghd-ink,#fff0c8)!important}
+html body #hvCampaignScene .cs-header .cs-avatar{border:2px solid var(--ghd-gold,#f0c45c)!important;border-radius:12px!important;
+  background:#5a3a1c!important;box-shadow:0 0 0 1px #2a1606,0 3px 8px rgba(0,0,0,.5)!important;
+  object-fit:cover!important;object-position:50% 18%!important}
+html body #hvCampaignScene .cs-header .cs-eyebrow{color:var(--ghd-gold,#f0c45c)!important;text-shadow:0 1px 2px #000}
+html body #hvCampaignScene .cs-header .cs-leader{color:var(--ghd-ink,#fff0c8)!important;text-shadow:0 1px 2px #000;font-size:16px}
+html body #hvCampaignScene .cs-header small{color:var(--ghd-ink-2,#e9d29f)!important;font-size:11px!important;text-shadow:0 1px 1px #000}
+html body #hvCampaignScene .cs-header strong{color:#ffd36b!important;font-size:13px!important}
+html body #hvCampaignScene .cs-header strong::before{content:"🔥 ";font-size:11px}
+html body #hvCampaignScene .cs-wallet{gap:4px!important;min-width:84px!important}
+html body #hvCampaignScene .cs-wallet span{background:#2b190c url('assets/ui/kit/ghd/wood.webp') center/auto 100% repeat!important;
+  border:1px solid var(--ghd-gold-2,#b98a35)!important;border-radius:999px!important;
+  box-shadow:inset 0 0 0 1px #f3cf7a33,0 2px 5px rgba(0,0,0,.45)!important;
+  color:var(--ghd-ink,#fff0c8)!important;font-size:12px!important;font-weight:800!important;padding:2px 9px 2px 4px!important;text-shadow:0 1px 1px #000}
+html body #hvCampaignScene .cs-wallet span b{color:inherit!important}
+/* Tên chương và ải: chữ sáng trên dải tối thay cho dải kem */
+html body #hvCampaignScene .cs-landscape>.cs-route{background:linear-gradient(rgba(26,14,6,.66),rgba(26,14,6,.3) 62%,transparent)!important;text-shadow:none!important}
+html body #hvCampaignScene .cs-route .cs-eyebrow{color:var(--ghd-gold,#f0c45c)!important;font-size:10.5px!important;text-shadow:0 1px 2px #000}
+html body #hvCampaignScene .cs-route h1{color:var(--ghd-ink,#fff0c8)!important;text-shadow:0 2px 4px #000,0 0 10px rgba(0,0,0,.55)!important}
+html body #hvCampaignScene .cs-stage-pill{min-height:40px!important;padding:4px 18px!important;border:0!important;border-radius:10px!important;
+  background:url('assets/ui/kit/ghd/tab-wood.webp') center/100% 100% no-repeat!important;
+  color:var(--ghd-ink,#fff0c8)!important;font-size:14px!important;font-weight:800!important;text-shadow:0 1px 2px #000;box-shadow:0 3px 8px rgba(0,0,0,.45)!important}
+html body #hvCampaignScene .cs-stage-pill b{color:#ffd36b}
+html body #hvCampaignScene .cs-minimap{background:#2b190c url('assets/ui/kit/ghd/wood.webp') center/auto 100% repeat!important;
+  border:1.5px solid var(--ghd-gold-2,#b98a35)!important;border-radius:9px!important;color:var(--ghd-ink,#fff0c8)!important;font-size:10px!important}
+html body #hvCampaignScene .cs-chest-fab{background:#2b190c url('assets/ui/kit/ghd/wood.webp') center/auto 100% repeat!important;
+  border:1.5px solid var(--ghd-gold-2,#b98a35)!important;border-radius:14px!important;box-shadow:inset 0 0 0 1px #f3cf7a33,0 4px 12px rgba(0,0,0,.5)!important}
+html body #hvCampaignScene .cs-chest-fab time{color:var(--ghd-ink,#fff0c8)!important;font-size:11px!important;text-shadow:0 1px 1px #000}
+html body #hvCampaignScene .cs-chest-fab.is-ready{box-shadow:0 0 0 2px #f0c45c,0 0 14px rgba(240,196,92,.55),0 4px 12px rgba(0,0,0,.5)!important}
+html body #hvCampaignScene .cs-hud .cs-swap{min-height:44px!important;padding:8px 16px!important;border:0!important;border-radius:10px!important;
+  background:url('assets/ui/kit/ghd/btn-jade.webp') center/100% 100% no-repeat!important;color:#fffbe8!important;
+  font-size:13px!important;font-weight:800!important;text-shadow:0 1px 2px #0b2a1f,0 0 3px #0b2a1f!important;box-shadow:0 3px 8px rgba(0,0,0,.4)!important}
+/* Thanh điều hướng dưới: giống Thành Chính, huy hiệu tròn nhô lên trên khay gỗ tối */
+html body #hvCampaignScene .cs-hud{bottom:40px!important}
+html body #hvCampaignScene.hv-campaign-3d .cs-dock,html body #hvCampaignScene .cs-dock{position:relative;z-index:6;margin-top:-32px;
+  gap:3px!important;padding:0 4% max(8px,env(safe-area-inset-bottom))!important;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0 31px,rgba(255,223,155,.46) 31px 32px,rgba(45,32,29,.93) 32px,rgba(30,21,21,.98) 58%,#131013)!important;
+  border:0!important;box-shadow:none!important}
+html body #hvCampaignScene .cs-dock button{pointer-events:auto;min-height:0!important;padding:0!important;gap:4px!important;justify-content:flex-start!important;
+  background:transparent!important;box-shadow:none!important;color:#fff0b8!important;font:900 10px/1.1 system-ui,-apple-system,sans-serif!important;
+  text-shadow:0 2px 3px #000!important;border-radius:0!important;transition:transform .1s ease,filter .12s ease}
+html body #hvCampaignScene .cs-dock button img{box-sizing:border-box;width:60px!important;height:60px!important;padding:5px;object-fit:contain;
+  border:2px solid rgba(255,220,135,.58);border-radius:50%;
+  background:radial-gradient(circle at 50% 28%,rgba(147,101,54,.96),rgba(69,45,34,.96) 59%,rgba(33,23,22,.98) 100%);
+  box-shadow:inset 0 2px rgba(255,244,199,.24),0 5px 0 #2d1a12,0 8px 13px rgba(0,0,0,.48);filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+html body #hvCampaignScene .cs-dock button:active{transform:translateY(3px) scale(.93)}
+html body #hvCampaignScene .cs-dock [aria-current]{background:transparent!important;box-shadow:none!important;color:#ffe8a0!important}
+html body #hvCampaignScene .cs-dock [aria-current] img{border-color:#ffd975;background:radial-gradient(circle at 50% 28%,#c68a3f,#6a4528 60%,#33231e 100%);
+  box-shadow:inset 0 2px rgba(255,245,198,.4),0 5px 0 #5c3414,0 0 18px rgba(255,191,55,.4),0 8px 13px rgba(0,0,0,.5)}
+@media(max-width:380px){html body #hvCampaignScene .cs-dock button img{width:54px!important;height:54px!important}html body #hvCampaignScene .cs-dock button{font-size:9.5px!important}}
+@media(prefers-reduced-motion:reduce){html body #hvCampaignScene .cs-dock button{transition:none}}
+/* Nhãn huy hiệu Thành Chính to bằng bên Chinh chiến */
+html body #hubScreen .art-dock .art-action .label{font-size:10px!important;min-width:74px!important}
+/* Màn chọn đội trước trận: đầu trang gỗ như trên */
+html body #hvCampaignScene .cs-prep-header{background:#3a2313 url('assets/ui/kit/ghd/wood.webp') center/auto 100% repeat!important;
+  border-bottom:2px solid var(--ghd-gold-2,#b98a35)!important;color:var(--ghd-ink,#fff0c8)!important}
+html body #hvCampaignScene .cs-prep-header h2,html body #hvCampaignScene .cs-prep-header .cs-eyebrow,html body #hvCampaignScene .cs-prep-header>span{color:var(--ghd-ink,#fff0c8)!important;text-shadow:0 1px 2px #000}
+html body #hvCampaignScene .cs-prep-header .cs-eyebrow{color:var(--ghd-gold,#f0c45c)!important}
+html body #hvCampaignScene .cs-prep-header small{color:var(--ghd-ink-2,#e9d29f)!important}
+html body #hvCampaignScene .cs-back{border:1.5px solid var(--ghd-gold-2,#b98a35)!important;border-radius:50%!important;
+  background:radial-gradient(circle at 50% 35%,#a8301f,#6e150d 70%)!important;color:#fff0c8!important;box-shadow:0 2px 6px rgba(0,0,0,.5)!important}
+
+/* ---------- Bảng Chi tiết tướng: khung gỗ viền vàng, thẻ giấy, tab gỗ (thay nền kem) ---------- */
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"]{background:#2b190c url('assets/ui/kit/ghd/wood.webp') center/auto 64px repeat!important;
+  border:2px solid var(--ghd-gold-2,#b98a35)!important;border-radius:12px!important;
+  box-shadow:inset 0 0 0 3px #1d0f07,inset 0 0 0 4px #f3cf7a66,0 18px 46px rgba(0,0,0,.6)!important}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"] .vc-sheet-header h2{color:var(--ghd-gold,#f0c45c)!important;text-shadow:0 1px 2px #000!important;letter-spacing:.08em}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"] .vc-sheet-close{background:radial-gradient(circle at 50% 35%,#a8301f,#6e150d 70%)!important;border:1.5px solid var(--ghd-gold,#f0c45c)!important;color:#fff0c8!important}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"] .vc-profile-summary{background:#efe0bd url('assets/ui/kit/ghd/parchment.webp') center/240px auto repeat!important;border:1px solid var(--ghd-gold-2,#b98a35)!important;border-radius:8px!important}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"] .hv-detail-tablist button{background:url('assets/ui/kit/ghd/tab-wood.webp') center/100% 100% no-repeat,#3a2313!important;border:0!important;
+  color:var(--ghd-ink-2,#e9d29f)!important;font-weight:700!important;text-shadow:0 1px 1px #000!important;border-radius:8px!important}
+html body #hvHeroDetailRoot[data-vc-layout] .vc-detail-sheet[open][data-sheet-view="attributes"] .hv-detail-tablist button[aria-selected="true"]{background:url('assets/ui/kit/ghd/btn-jade.webp') center/100% 100% no-repeat,#3f7f69!important;color:#fffbe8!important;
+  text-shadow:0 1px 2px #0b2a1f,0 0 3px #0b2a1f!important}
+
+/* ---------- Hồ sơ: lớp phủ tối để chữ sáng dễ đọc, nút gỗ, ô tướng viền vàng ---------- */
+html body #hvProfileRoot::before{background:linear-gradient(180deg,rgba(20,12,6,.2),rgba(26,14,6,.78) 34%,rgba(20,10,4,.95) 100%)!important}
+html body #hvProfileRoot .hv-pf-id b{color:var(--ghd-ink,#fff0c8);text-shadow:0 1px 3px #000}
+html body #hvProfileRoot .hv-pf-id small,html body #hvProfileRoot .hv-pf-wallet{color:var(--ghd-ink-2,#e9d29f);text-shadow:0 1px 2px #000}
+html body #hvProfileRoot .hv-pf-id small{font-size:13px;font-weight:700}
+html body #hvProfileRoot .hv-pf-title{color:var(--ghd-gold,#f0c45c);text-shadow:0 1px 2px #000}
+html body #hvProfileRoot .hv-pf-slot{border:2px solid var(--ghd-gold-2,#b98a35);background:#2b190c url('assets/ui/kit/ghd/wood.webp') center/auto 100% repeat}
+html body #hvProfileRoot .hv-pf-slot.is-empty{background-color:#2b190c;opacity:.7}
+html body #hvProfileRoot .hv-pf-actions button,html body #hvProfileRoot .hv-pf-dock button{min-height:44px;
+  background:url('assets/ui/kit/ghd/tab-wood.webp') center/100% 100% no-repeat,#3a2313;box-shadow:none;
+  color:var(--ghd-ink,#fff0c8);font-size:12.5px;text-shadow:0 1px 1px #000}
+html body #hvProfileRoot .hv-pf-dock button,html body #hvProfileRoot .hv-pf-wear{background:url('assets/ui/kit/ghd/btn-jade.webp') center/100% 100% no-repeat;
+  color:#fffbe8;padding-inline:18px;text-shadow:0 1px 2px #0b2a1f,0 0 3px #0b2a1f;box-shadow:none}
+html body #hvProfileRoot .hv-pf-how{color:var(--ghd-ink-2,#e9d29f)}
+html body #hvProfileRoot .hv-pf-preview b{color:var(--ghd-ink,#fff0c8);text-shadow:0 1px 2px #000}
+/* Hộp thoại Hồ sơ (Cài đặt, Đổi tên, Mã đổi, CSKH): giấy cũ trong khung gỗ */
+html body #hvProfileRoot .hv-pf-mask{background:rgba(14,8,4,.62)}
+html body #hvProfileRoot .hv-pf-dialog{background:#efe0bd url('assets/ui/kit/ghd/parchment.webp') center/240px auto repeat;color:var(--ghd-paper-ink,#3b2814);
+  border:3px solid var(--ghd-gold-2,#b98a35);border-radius:14px;
+  box-shadow:0 0 0 5px #3a2313,0 0 0 6px #f0c45c88,0 18px 40px rgba(0,0,0,.55)}
+html body #hvProfileRoot .hv-pf-dialog h3{font:700 19px/1.3 'Noto Serif','Times New Roman',serif;color:#5a3415;letter-spacing:.03em}
+html body #hvProfileRoot .hv-pf-dialog input{border:1px solid var(--ghd-gold-2,#b98a35);background:#fffaf0}
+html body #hvProfileRoot .hv-pf-settings label{font-size:15px;color:#4a2e12}
+html body #hvProfileRoot .hv-pf-settings input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent;accent-color:#b98a35;cursor:pointer}
+html body #hvProfileRoot .hv-pf-settings input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(#2b190c,#4a2e14);box-shadow:inset 0 1px 2px #000,0 0 0 1px #b98a35}
+html body #hvProfileRoot .hv-pf-settings input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#ffe7a0,#d39a35 60%,#8a5a1c);border:2px solid #5a3415;box-shadow:0 2px 4px rgba(0,0,0,.5)}
+html body #hvProfileRoot .hv-pf-settings input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:#3a2313;box-shadow:0 0 0 1px #b98a35}
+html body #hvProfileRoot .hv-pf-settings input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:#d39a35}
+html body #hvProfileRoot .hv-pf-settings input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#e0aa48;border:2px solid #5a3415}
+html body #hvProfileRoot .hv-pf-row button,html body #hvProfileRoot .hv-pf-settings button{min-height:44px;border:0;border-radius:10px;
+  background:url('assets/ui/kit/ghd/tab-wood.webp') center/100% 100% no-repeat,#3a2313;color:var(--ghd-ink,#fff0c8);font-size:14px;text-shadow:0 1px 1px #000}
+html body #hvProfileRoot .is-gold{background:url('assets/ui/kit/ghd/btn-red.webp') center/100% 100% no-repeat!important;color:#fff6df!important;text-shadow:0 1px 2px #3d0704!important}
+html body #hvProfileRoot .hv-pf-settings .is-danger{background:#5a0f0a!important;border:1.5px solid #e06a50!important;color:#ffd9cf!important;text-shadow:none}
+html body #hvProfileRoot .hv-pf-settings .is-danger::before{content:"⚠ "}
+html body #hvProfileRoot .hv-pf-dialog .hv-pf-close,html body #hvProfileRoot .hv-pf-dialog>[data-pf-x]{display:block;width:100%;min-height:46px;margin-top:6px;
+  background:url('assets/ui/kit/ghd/btn-jade.webp') center/100% 100% no-repeat!important;color:#fffbe8!important;font-size:15px;font-weight:800;text-shadow:0 1px 2px #0b2a1f,0 0 3px #0b2a1f!important}
+
+/* ---------- Màn Tướng: ô Sắp xếp cùng kiểu với ô tìm kiếm ---------- */
+html body #hvHeroRosterV4 .v4-sort{color:var(--ghd-ink-2,#e9d29f)!important;font-size:12px!important;gap:6px}
+html body #hvHeroRosterV4 .v4-sort select{min-height:36px!important;height:36px!important;padding:0 28px 0 10px!important;border-radius:999px!important;
+  -webkit-appearance:none;appearance:none;font-size:13px!important;font-weight:700;
+  background:#1d0f07 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23f0c45c' stroke-width='2'/></svg>") right 10px center/11px 8px no-repeat!important}
+</style>

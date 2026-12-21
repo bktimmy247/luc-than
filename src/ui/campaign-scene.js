@@ -2,7 +2,7 @@
 const sceneState = { root: null, canvas: null, active: false, scope: null, resizeObserver: null,
   raf: 0, rafRelease: null, timer: 0, timerRelease: null, booted: false,
   lastFrame: 0, farmTime: 0, farmReady: true, width: 390, height: 300, draft: null, slot: 0, checkpoint: null, launching: false,
-  claiming: false, activationGeneration: 0 };
+  claiming: false, activationGeneration: 0, selectedChapter: null };
 const sceneResourceCache = typeof createCampaignResourcePackCache === 'function'
   ? createCampaignResourcePackCache({
       maxDecodedBytes: 96 * 1024 * 1024,
@@ -75,7 +75,7 @@ const sceneRewards = [
   ['tinh', 'Tinh thông', 'assets/result-v7/icons/icon-tinh-thong-d0d9461b.webp'],
   ['hoat', 'Hoạt lực', 'assets/result-v7/icons/icon-hoat-luc-91290edb.webp']
 ];
-const sceneDock = [['hub', 'hub', 'Thành Chính'], ['heroes', 'heroes', 'Tướng'], ['team', 'team', 'Trợ trận'], ['daily', 'daily', 'Lịch Luyện'], ['campaign', 'expedition', 'Chinh chiến']];
+const sceneDock = [['hub', 'hub', 'Thành Chính'], ['heroes', 'heroes', 'Tướng'], ['team', 'team', 'Trợ trận'], ['daily', 'daily', 'Lịch Luyện'], ['campaign', 'story', 'Chinh chiến']];
 function campaignActorArtId(value) {
   const id=String(value||'').replace(/-/g,'_');
   // Every S+ hero, not only the first three, maps to its art key (the farm attack table uses the short key).
@@ -148,7 +148,14 @@ const runSpecs = {
   bach_dien: { src: 'assets/characters/bach-dien/campaign-lite/run-atlas.webp', frames: 45, cols: 6, cellW: 240, cellH: 220, ms: 1000 / 30, pivot: 120, foot: 220, body: 165 }
 };
 
-function currentCheckpoint() { return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence); }
+function currentCheckpoint() { return campaignCheckpoint(P, DATA.chapters, chapterBattleSequence, sceneState.selectedChapter); }
+function selectSceneChapter(index) {
+  if (!sceneState.active || sceneState.launching || !Number.isInteger(index)) return false;
+  if (!campaignCheckpoint(P, DATA.chapters, chapterBattleSequence, index)) return false;
+  sceneState.selectedChapter = index;
+  renderScene();
+  return true;
+}
 function ownedSceneHeroIds() { return [...new Set([...OFFICIAL_ROSTER_12_IDS])].filter(id => !isRetiredHero(id) && DATA.heroes[id] && P.heroes[id]?.owned); }
 function savedSceneSquad() {
   const picks = normalizeSquad(P.squad, P, false).filter(pick => !isRetiredHero(pick.id)).map(pick => ({ ...pick }));
@@ -157,6 +164,7 @@ function savedSceneSquad() {
   return compactCampaignBoard(expandCampaignBoard(picks));
 }
 function scenePower(squad) { return squad.reduce((sum, pick) => sum + heroPower(pick.id), 0); }
+// Chinh chiến hiện lực chiến bằng teamPower() như Thành Chính, Hồ sơ, Bảo Vật và bảng xếp hạng (UI review 17/12/2026).
 function setSceneText(selector, value) { const el = sceneState.root?.querySelector(selector); if (el && el.textContent !== String(value)) el.textContent = value; }
 function campaignPackFor(src, spec) {
   if (!spec || !src.startsWith('assets/characters/')) return null;
@@ -527,7 +535,10 @@ function drawScene(time) {
       const attackImage=attackSprite?imageForScene(attackSprite.spec.src,attackSprite.spec):null;
       const readyAttack=attackImage?.complete&&attackImage.naturalWidth>0;
       if(attack&&!readyAttack)sceneState.farmReady=false;
-      const preparation=preparing||farm?.phase!=='march'?preparationSpriteFor(pick,time):null;
+      const prepClock = preparing ? sceneState.preparationIdleStarts : null;
+      const firstPaintAt = prepClock?.get(artId);
+      const idleTime = prepClock ? (firstPaintAt == null ? 0 : Math.max(0, time - firstPaintAt)) : time;
+      const preparation=preparing||farm?.phase!=='march'?preparationSpriteFor(pick,idleTime):null;
       const running=pose?.moving||farm?.phase==='march';
       const runBase=running?specForAfk(pick):null,runSprite=runBase&&farmRunPacks[artId]?campaignPagedSprite(runBase,farmRunPacks[artId],(time%(runBase.frames*runBase.ms))):null;
       const spec=preparing&&!preparationBodiesReady&&preparation?.poster?preparation.poster:readyAttack?attackSprite.spec:running?(runSprite?.spec||runBase):preparation?.spec||spriteSpecs[artId];
@@ -537,7 +548,12 @@ function drawScene(time) {
       const standby = preparation?.poster;
       const standbyImage = standby ? imageForScene(standby.src, standby) : null;
       let image = imageForScene(spec?.src || enemyArt?.src || portraitSrc(pick.id, 'master'), spec);
-      if (preparing && preparationBodiesReady && preparation?.next && !reducedMotion.matches) imageForScene(preparation.next.src, preparation.next);
+      if (preparing && preparationBodiesReady && preparation?.next) {
+        // Hold the first page until this hero can animate. A cold request
+        // must not chase a moving frame across pages that are not ready.
+        if (prepClock && firstPaintAt == null && image.complete && image.naturalWidth > 0) prepClock.set(artId, time);
+        if (!reducedMotion.matches && (!prepClock || prepClock.has(artId))) imageForScene(preparation.next.src, preparation.next);
+      }
       if ((!image.complete || image.naturalWidth < 1) && standbyImage?.complete && standbyImage.naturalWidth > 0) {
         image = standbyImage; drawSpec = standby;
       }
@@ -696,7 +712,7 @@ function mountScene() {
   const root = document.createElement('section'); root.id = 'hvCampaignScene'; root.hidden = true;
   root.setAttribute('aria-label', 'Chinh chiến');
   root.innerHTML = `<div class="cs-home"><header class="cs-header"><img class="cs-avatar" data-scene-avatar src="assets/ui/menu-v3233/icons/profile-ong-pho-imagen.png" alt=""><div><span class="cs-eyebrow">AN BÁ ĐẠO</span><b class="cs-leader" data-scene-leader></b><small>Lực chiến <strong data-scene-power></strong></small></div><div class="cs-wallet"><span><img src="assets/ui/menu-v3233/icons/resource-gold-imagen.png" alt="Vàng"><b data-scene-gold></b></span><span><img src="assets/ui/menu-v3233/icons/resource-gem-imagen.png" alt="Ngọc"><b data-scene-gems></b></span><span><img src="assets/ui/menu-v3233/icons/resource-energy-imagen.png" alt="Thể lực"><b data-scene-stamina></b></span></div></header>
-    <main class="cs-scroll"><section class="cs-landscape"><div class="cs-route"><span class="cs-eyebrow" data-scene-chapter></span><h1 data-scene-title></h1><button type="button" class="cs-stage-pill" data-scene-action="open-stages" aria-label="Xem tiến độ ải">Ải <b data-scene-stage-label>—</b></button></div><button type="button" class="cs-minimap" data-scene-action="open-map" aria-label="Mở bản đồ hành quân"><span class="cs-map-art"><img src="assets/ui/campaign/campaign-map-v3.webp" alt="Tuyến đường qua làng và cổng thành"><i data-map-viewport aria-hidden="true"></i><i data-map-party aria-hidden="true"></i></span><span>Bản đồ</span></button><canvas class="cs-canvas" aria-label="Đội tướng đang thám hiểm"></canvas><div class="cs-hud"><button type="button" class="cs-chest-fab" data-scene-action="open-chest" aria-label="Rương treo máy"><img src="assets/ui/campaign-v1/afk-chest-v1.webp" alt=""><time data-afk-time>00:00:00</time><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress></button><button type="button" class="cs-swap" data-scene-action="prepare">Đổi đội hình</button><button type="button" class="cs-primary cs-challenge" data-hv-afk-challenge aria-label="Khiêu chiến"><span class="cs-challenge-badge" aria-hidden="true"><img class="cs-sword cs-sword-left" src="assets/ui/campaign/challenge-sword-v1.webp" alt="" draggable="false"><img class="cs-sword cs-sword-right" src="assets/ui/campaign/challenge-sword-v1.webp" alt="" draggable="false"><i class="cs-sword-flash"></i></span><span class="cs-challenge-label">Khiêu chiến</span></button></div></section></main>
+    <main class="cs-scroll"><section class="cs-landscape"><div class="cs-route"><span class="cs-eyebrow" data-scene-chapter></span><h1 data-scene-title></h1><button type="button" class="cs-stage-pill" data-scene-action="open-stages" aria-label="Xem tiến độ ải">Ải <b data-scene-stage-label>—</b></button></div><button type="button" class="cs-minimap" data-scene-action="open-map" aria-label="Mở bản đồ hành quân"><span class="cs-map-art"><img src="assets/ui/campaign/campaign-map-v3.webp" alt="Tuyến đường qua làng và cổng thành"><i data-map-viewport aria-hidden="true"></i><i data-map-party aria-hidden="true"></i></span><span>Bản đồ</span></button><canvas class="cs-canvas" aria-label="Đội tướng đang thám hiểm"></canvas><div class="cs-hud"><button type="button" class="cs-chest-fab" data-scene-action="open-chest" aria-label="Rương treo máy"><img src="assets/ui/campaign-v1/afk-chest-v1.webp" alt=""><time data-afk-time>00:00:00</time><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress></button><button type="button" class="cs-swap" data-scene-action="prepare">Đổi đội hình</button><button type="button" class="cs-primary cs-challenge" data-hv-afk-challenge aria-label="Khiêu chiến"><span class="cs-challenge-badge" aria-hidden="true"><i class="cs-challenge-rays"></i><i class="cs-challenge-face"></i><i class="cs-challenge-ember"></i><i class="cs-challenge-ring"></i><img class="cs-sword cs-sword-left" src="assets/ui/campaign/challenge-sword-cloud-v3.webp" alt="" draggable="false"><img class="cs-sword cs-sword-right" src="assets/ui/campaign/challenge-sword-cloud-v3.webp" alt="" draggable="false"><i class="cs-sword-flash"></i><i class="cs-challenge-flare"></i><i class="cs-challenge-shock"></i></span><span class="cs-challenge-label" aria-hidden="true"><b>Khiêu chiến</b></span></button></div></section></main>
     <nav class="cs-dock" aria-label="Điều hướng game">${sceneDock.map(([target, icon, label]) => `<button data-scene-nav="${target}" ${target === 'campaign' ? 'aria-current="page"' : ''}><img src="assets/ui/menu-v3233/icons/${icon}.png" alt="">${label}</button>`).join('')}</nav></div>
     <section class="cs-prepare" hidden aria-labelledby="csPrepareTitle"></section>
     <dialog class="cs-chest-sheet" aria-labelledby="csChestTitle"><button type="button" class="cs-sheet-close" data-scene-action="close-chest" aria-label="Đóng">×</button><span class="cs-eyebrow">THU HOẠCH TREO MÁY</span><h2 id="csChestTitle">Rương treo máy</h2><p data-afk-status></p><div class="cs-time"><time data-afk-time>00:00:00</time><span>/ 15:00:00</span></div><progress data-afk-progress value="0" max="54000" aria-label="Thời gian tích lũy"></progress><p class="cs-cap-note">Tối đa 15 giờ</p><div class="cs-rewards">${sceneRewards.map(([key, name, src]) => `<div><img src="${src}" alt=""><b data-afk-amount="${key}">0</b><small>${name}</small></div>`).join('')}</div><button type="button" class="cs-secondary cs-claim" data-hv-afk-claim disabled>Nhận thưởng</button></dialog>
@@ -768,6 +784,62 @@ function mountPreparationView() {
   panel.addEventListener('lostpointercapture', cancelDrag);
 }
 
+function renderPreparationBench(owned, draft) {
+  const root = sceneState.root, bench = root.querySelector('[data-prep-bench]');
+  const rosterKey = owned.join('|');
+  // Keep card and image nodes on selection/filter changes: no re-fetch or
+  // re-decode of unchanged portraits, and keyboard focus/scroll stay put.
+  if (bench.dataset.rosterKey !== rosterKey) {
+    sceneState.benchImageObserver?.disconnect();
+    sceneState.benchImageObserver = null;
+    const cards = owned.map(id => {
+      const name = escapeScene(DATA.heroes[id].name);
+      return `<button type="button" data-scene-hero="${escapeScene(id)}" class="cs-bench-hero"><img loading="lazy" decoding="async" data-bench-src="${escapeScene(portraitSrc(id, 'card'))}" alt=""><b>${name}</b><small></small><span class="cs-deployed-tick" aria-hidden="true"></span></button>`;
+    });
+    bench.innerHTML = cards.join('');
+    bench.dataset.rosterKey = rosterKey;
+  }
+  const deployedIds = new Set(draft.map(pick => pick.id));
+  const selectedElement = root.querySelector('[data-scene-element][aria-pressed="true"]')?.dataset.sceneElement || 'all';
+  for (const button of bench.querySelectorAll('[data-scene-hero]')) {
+    const id = button.dataset.sceneHero, hero = DATA.heroes[id], deployed = deployedIds.has(id);
+    const stamp = deployed ? '✓' : '';
+    const level = deployed ? 'Đang ra trận' : 'Cấp ' + heroLevel(id);
+    const label = (deployed ? 'Gỡ ' : 'Ra trận ') + hero.name;
+    const tick = button.querySelector('.cs-deployed-tick'), caption = button.querySelector('small');
+    button.classList.toggle('is-deployed', deployed);
+    if (button.getAttribute('aria-pressed') !== String(deployed)) button.setAttribute('aria-pressed', String(deployed));
+    if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label);
+    if (tick.textContent !== stamp) tick.textContent = stamp;
+    if (caption.textContent !== level) caption.textContent = level;
+    button.hidden = selectedElement !== 'all' && hero.he !== selectedElement;
+  }
+  if (sceneState.benchImageObserver) return;
+  const pending = bench.querySelectorAll('img[data-bench-src]');
+  const reveal = image => {
+    const src = image.dataset.benchSrc;
+    delete image.dataset.benchSrc;
+    if (src) image.src = src;
+  };
+  const scroll = root.querySelector('.cs-prep-scroll');
+  if (typeof IntersectionObserver !== 'function' || !scroll) {
+    pending.forEach(reveal);
+    return;
+  }
+  // Native lazy loading can request the whole grid inside a clipped scroller.
+  // Do not give offscreen portraits a URL until they approach the scrollport.
+  const observer = new IntersectionObserver(entries => {
+    if (sceneState.benchImageObserver !== observer) return;
+    for (const entry of entries) {
+      if (!entry.isIntersecting || !entry.target.isConnected) continue;
+      reveal(entry.target);
+      observer.unobserve(entry.target);
+    }
+  }, { root: scroll, rootMargin: '120px 0px' });
+  sceneState.benchImageObserver = observer;
+  pending.forEach(image => observer.observe(image));
+}
+
 function renderPreparationField() {
   const draft = sceneState.draft, board = expandCampaignBoard(draft);
   setSceneText('.cs-team-count', draft.length + ' / 6');
@@ -783,15 +855,6 @@ function renderPreparationField() {
     const rowIndex = Number.isInteger(Number(enemy.slot)) ? Number(enemy.slot) % 3 : 0;
     return `<span class="cs-field-enemy" style="left:${enemy.row === 'front' ? 65 : 88}%;top:${38 + rowIndex * 27}%">${escapeScene(enemy.name)}</span>`;
   }).join('');
-  for (const button of sceneState.root.querySelectorAll('[data-scene-hero]')) {
-    const id = button.dataset.sceneHero, deployed = draft.some(pick => pick.id === id);
-    button.setAttribute('aria-pressed', String(deployed));
-    button.setAttribute('aria-label', (deployed ? 'Gỡ ' : 'Ra trận ') + DATA.heroes[id].name);
-    const tick = document.createElement('span'); tick.className = 'cs-deployed-tick';
-    tick.textContent = deployed ? '✓' : ''; tick.setAttribute('aria-hidden','true'); button.append(tick);
-  }
-  const selectedElement = sceneState.root.querySelector('[data-scene-element][aria-pressed="true"]')?.dataset.sceneElement || 'all';
-  for (const button of sceneState.root.querySelectorAll('[data-scene-hero]')) button.hidden = selectedElement !== 'all' && DATA.heroes[button.dataset.sceneHero].he !== selectedElement;
   resizeScene();
 }
 function setCampaignWorld(chapterIndex) {
@@ -810,9 +873,10 @@ function renderScene() {
   mountScene(); ensureSceneChest();
   const checkpoint = currentCheckpoint(), squad = savedSceneSquad();
   setCampaignWorld(checkpoint?.chapterIndex ?? 0);
-  setSceneText('[data-scene-leader]', DATA.heroes[squad[0]?.id]?.name || 'Người dẫn đường');
-  setSceneText('[data-scene-power]', sceneNumber((globalThis.hvShownPower?.(scenePower(squad)) ?? scenePower(squad))));
-  if (squad[0]) sceneState.root.querySelector('[data-scene-avatar]').src = rosterPortraitSource(squad[0].id, portraitSrc(squad[0].id, 'avatar'));
+  setSceneText('[data-scene-leader]', P.profile?.nick || DATA.heroes[squad[0]?.id]?.name || 'Người dẫn đường');
+  const shownTeamPower = typeof teamPower === 'function' ? teamPower() : scenePower(squad);
+  setSceneText('[data-scene-power]', sceneNumber((globalThis.hvShownPower?.(shownTeamPower) ?? shownTeamPower)));
+  if (squad[0]) sceneState.root.querySelector('[data-scene-avatar]').src = (typeof characterAsset === 'function' && characterAsset(squad[0].id, 'dialogue')) || rosterPortraitSource(squad[0].id, portraitSrc(squad[0].id, 'avatar'));
   setSceneText('[data-scene-chapter]', checkpoint ? 'CHƯƠNG ' + (checkpoint.chapterIndex + 1) + (checkpoint.replay ? ' · ÔN LẠI' : ' · CHINH CHIẾN') : 'CHINH CHIẾN');
   setSceneText('[data-scene-title]', checkpoint?.title || 'Lộ Ấn');
   setSceneText('[data-scene-stage-label]', checkpoint ? (checkpoint.chapterIndex + 1) + '–' + (checkpoint.stageIndex + 1) : '—');
@@ -823,11 +887,13 @@ function renderScene() {
   updateSceneNumbers();
 }
 function onSceneRoute(name) {
+  sceneState.selectedChapter = null;
   sceneState.active = name === 'campaign';
   document.body.classList.toggle('hv-campaign-active', sceneState.active);
   if (!sceneState.active) {
     clearPreparationDrag(); suppressSlotClick = false;
-    stopSceneClock(); sceneState.draft = null; sceneState.launching = false;
+    stopSceneClock(); sceneState.draft = null; sceneState.preparationIdleStarts = null; sceneState.launching = false;
+    sceneState.benchImageObserver?.disconnect(); sceneState.benchImageObserver = null;
     sceneState.scope?.dispose(); sceneState.scope = null;
     if (sceneState.root) {
       const dialogs = sceneState.root.querySelectorAll?.('dialog');
@@ -843,7 +909,7 @@ function onSceneRoute(name) {
     sceneState.activationGeneration += 1;
     sceneState.farmTime = 0;
   }
-  sceneState.draft = null; sceneState.checkpoint = null; sceneState.launching = false;
+  sceneState.draft = null; sceneState.preparationIdleStarts = null; sceneState.checkpoint = null; sceneState.launching = false;
   renderScene(); sceneState.root.hidden = false;
   sceneState.root.querySelector('.cs-home').hidden = false;
   sceneState.root.querySelector('.cs-prepare').hidden = true;
@@ -856,6 +922,7 @@ function openPreparation() {
   const checkpoint = currentCheckpoint();
   if (!checkpoint) { toast('Chưa có ải nào được mở.'); return; }
   sceneState.checkpoint = checkpoint; sceneState.draft = savedSceneSquad().map(pick => ({ ...pick })); sceneState.slot = -1;
+  sceneState.preparationIdleStarts = new Map();
   sceneState.root.querySelector('.cs-home').hidden = true;
   sceneState.root.querySelector('.cs-prepare').hidden = false;
   sceneState.root.querySelector('.cs-battlefield').prepend(sceneState.canvas);
@@ -877,7 +944,7 @@ function renderPreparation(focusSelector) {
 
   const owned = ownedSceneHeroIds();
   setSceneText('[data-prep-owned-count]', owned.length + ' tướng');
-  sceneState.root.querySelector('[data-prep-bench]').innerHTML = owned.map(id => `<button data-scene-hero="${escapeScene(id)}" class="cs-bench-hero ${draft.some(pick => pick.id === id) ? 'is-deployed' : ''}" aria-label="Đổi vị trí ${sceneState.slot + 1} thành ${escapeScene(DATA.heroes[id].name)}"><img src="${escapeScene(portraitSrc(id, 'card'))}" alt=""><b>${escapeScene(DATA.heroes[id].name)}</b><small>${draft.some(pick => pick.id === id) ? 'Đang ra trận' : 'Cấp ' + heroLevel(id)}</small></button>`).join('');
+  renderPreparationBench(owned, draft);
   updateLaunchState();
   renderPreparationField();
   if (focusSelector) sceneState.root.querySelector(focusSelector)?.focus();
@@ -893,7 +960,8 @@ function updateLaunchState() {
 }
 function cancelPreparation() {
   clearPreparationDrag(); suppressSlotClick = false;
-  sceneState.draft = null; sceneState.checkpoint = null;
+  sceneState.draft = null; sceneState.preparationIdleStarts = null; sceneState.checkpoint = null;
+  sceneState.benchImageObserver?.disconnect(); sceneState.benchImageObserver = null;
   sceneState.root.querySelector('.cs-prepare').hidden = true;
   sceneState.root.querySelector('.cs-home').hidden = false;
   sceneState.root.querySelector('.cs-landscape').append(sceneState.canvas);
@@ -979,7 +1047,7 @@ function sceneClick(event) {
     return;
   }
   if (button.dataset.sceneAction === 'close-stages') { sceneState.root.querySelector('.cs-stages-sheet')?.close(); return; }
-  if (button.hasAttribute('data-hv-afk-challenge')) { launchChallengeNow(); return; }
+  if (button.hasAttribute('data-hv-afk-challenge')) { strikeChallengeSeal(button); launchChallengeNow(); return; }
   if (button.dataset.sceneAction === 'prepare') { openPreparation(); return; }
   if (button.dataset.sceneAction === 'cancel') { cancelPreparation(); return; }
   if (button.dataset.sceneAction === 'launch') { launchPreparedBattle(); return; }
@@ -1024,7 +1092,16 @@ function sceneClick(event) {
     renderPreparation('[data-scene-hero="' + id + '"]');
   }
 }
-window.HonVietCampaignScene = Object.freeze({ render: renderScene, onRoute: onSceneRoute, prepare: openPreparation });
+// Visual only: replay the seal's impact on every tap. Launch stays synchronous.
+function strikeChallengeSeal(button) {
+  if (!button.classList) return;
+  button.classList.remove('is-struck'); void button.offsetWidth; button.classList.add('is-struck');
+  clearTimeout(button.__csStrikeTimer);
+  button.__csStrikeTimer = setTimeout(() => button.classList.remove('is-struck'), 640);
+}
+window.HonVietCampaignScene = Object.freeze({
+  render: renderScene, onRoute: onSceneRoute, prepare: openPreparation, selectChapter: selectSceneChapter
+});
 // Preserve the existing AFK debug contract for saves and QA tools.
 window.__HV_AFK_CHEST_RUNTIME_V1 = { module: { AFK_CHEST_SCHEMA, AFK_CAP_SECONDS, createAfkChestState, normalizeAfkChestState, accrueAfkChest, getAfkChestView, claimAfkChest }, render: renderScene, claim: grantSceneClaim, challenge: openPreparation };
 function bootCampaignScene() {

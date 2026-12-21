@@ -15,13 +15,15 @@
     const old = body; // DOM cu cua renderLacquer
     const locked = !!$(old, '[data-summon-lock]');
     const freeBtn = $(old, '[data-summon-pull="free"]');
+    const starterBtn = $(old, '[data-summon-pull="starter"]');
+    const starterNote = txt(old, '[data-summon-starter-note]');
     const freeTxt = txt(old, '[data-summon-free]');
     const wait = ($(old, '[data-summon-free] b')?.textContent || '').trim();
     const gems = num(txt(old, '[data-summon-gems]')) || '0';
     const spark = (txt(old, '[data-summon-spark]').match(/\d+\s*\/\s*\d+/) || ['0/0'])[0].replace(/\s/g, '');
     const pity = txt(old, '[data-summon-pity]') || '0';
     const pct = ($(old, '.hv-sum-meter u')?.style.width) || '0%';
-    const rates = txt(old, '.hv-sum-meter small') || 'SSR 3% · SS 12% · S 85%';
+    const rates = txt(old, '.hv-sum-meter small') || 'SSR 3% · SR 9% · S 18% · Mảnh SSR 70%';
     const [sNow, sNeed] = spark.split('/').map(Number);
     const sparkReady = sNeed > 0 && sNow >= sNeed;
 
@@ -37,8 +39,8 @@
         ${locked ? '<div class="hva-lock">Chiêu Mộ tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi.</div>' : ''}
         <button class="hva-hit hva-btn hva-x1 ${freeBtn ? 'free' : ''}" type="button" data-hva-pull="${freeBtn ? 'free' : '1'}" ${locked ? 'disabled' : ''}>
           ${freeBtn ? 'MIỄN PHÍ x1<small>Lượt miễn phí hôm nay</small>' : `TRIỆU HỒI x1<small>💎 ${esc(cost(1))}</small>`}</button>
-        <button class="hva-hit hva-btn hva-x10" type="button" data-hva-pull="10" ${locked ? 'disabled' : ''}>x10<small>💎 ${esc(cost(10))}</small></button>
-        <div class="hva-strip">${esc(freeTxt || 'x10 chắc chắn có S trở lên')}</div>
+        <button class="hva-hit hva-btn hva-x10 ${starterBtn ? 'free' : ''}" type="button" data-hva-pull="${starterBtn ? 'starter' : '10'}" ${starterNote ? 'aria-describedby="hvaStarterNote"' : ''} ${locked ? 'disabled' : ''}>${starterBtn ? '×10<small>Quà tân thủ</small>' : `x10<small>💎 ${esc(cost(10))}</small>`}</button>
+        ${starterBtn && starterNote ? `<div class="hva-starter-note" id="hvaStarterNote">${esc(starterNote)}</div>` : ''}
         <div class="hva-rates">Tỉ lệ: ${esc(rates)}</div>
         <div class="hva-paper">
           <div class="hva-meter"><span>Còn <b>${esc(pity)}</b> lượt nữa chắc chắn SSR</span><i><u style="width:${esc(pct)}"></u></i></div>
@@ -50,7 +52,7 @@
     $(box, '.hva-close').onclick = () => click('[data-summon-back]');
     box.querySelectorAll('[data-hva-pull]').forEach(b => b.addEventListener('click', () => click(`[data-summon-pull="${b.dataset.hvaPull}"]`)));
     $(box, '.b1').onclick = () => { if (freeBtn && !locked) click('[data-summon-pull="free"]'); else sheet(box, '<h4>Lượt miễn phí</h4><p>' + esc(freeTxt) + '</p>'); };
-    $(box, '.b2').onclick = () => sheet(box, `<h4>Tỉ lệ Chiêu Mộ</h4><p><b>${esc(rates)}</b></p><p>Gọi x10 chắc chắn có ít nhất 1 tướng S trở lên. Sau ${esc(pity)} lượt nữa chắc chắn ra SSR.</p>`);
+    $(box, '.b2').onclick = () => sheet(box, `<h4>Tỉ lệ Chiêu Mộ</h4><p><b>${esc(rates)}</b></p><p>Lượt ra Mảnh SSR nhận 5 mảnh của một tướng SSR. Sau ${esc(pity)} lượt nữa bảo đảm ra SSR (có thể trùng).</p>`);
     $(box, '.b3').onclick = () => {
       const picks = [...old.querySelectorAll('[data-summon-pick]')];
       const s = sheet(box, `<h4>Hồi Ức Tuyển Chọn · ${esc(spark)}</h4><p>Đủ ${esc(sNeed || 120)} Hồi Ức thì tự chọn 1 SSR.</p><div class="picks">${
@@ -74,90 +76,19 @@
   function mount() {
     const root = document.getElementById('hvSummonRoot');
     if (!root) return;
-    if (root.querySelector(':scope > .hva')) return;
+    if (root.querySelector(':scope > .hva')) { try { window.HV_SUMMON_FX?.idle(); } catch (_) {} return; }
     root.classList.add('hv-altar');
     root.append(build(root));
+    try { window.HV_SUMMON_FX?.idle(); } catch (_) {}
   }
 
-  // te dan tu linh: than hong hoi tu, vong sang, loi sang lon dan, cot sang, chop trang
+  // te dan tu linh (owner 21/12/2026 lam lai): bon nhip gong/phong/cao trao/du am theo bac, ve bang atlas ve san
+  // trong summon-fx.js. Khong con hat tron, vong ve bang code va chop trang toan man nhu ban cu.
   function charge(best) {
-    return new Promise(done => {
-      const panel = document.querySelector('#hvSummonRoot .hva-panel');
-      const cv = panel?.querySelector('.hva-fx');
-      if (!panel || !cv) { done(); return; }
-      const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const pxr = Math.min(2, window.devicePixelRatio || 1);
-      const W = cv.clientWidth, H = cv.clientHeight;
-      cv.width = W * pxr; cv.height = H * pxr;
-      const g = cv.getContext('2d'); g.scale(pxr, pxr);
-      const col = best === 'g' ? [255, 196, 70] : best === 'p' ? [196, 120, 255] : [90, 255, 220];
-      const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
-      const cx = W * 0.5, cy = H * 0.455;
-      const R = W * 0.36;
-      const embers = Array.from({ length: 140 }, () => {
-        const a = Math.random() * Math.PI * 2, d = R * (0.7 + Math.random() * 1.4);
-        return { a, d, sp: 0.6 + Math.random() * 0.9, s: 1 + Math.random() * 2.2, w: (Math.random() - 0.5) * 2.2 };
-      });
-      const DUR = reduce ? 600 : 2400;
-      const flash = document.createElement('div');
-      flash.className = 'hva-flash';
-      document.body.append(flash);
-      const t0 = performance.now();
-      let shook = false;
-      function frame(now) {
-        const t = Math.min(1, (now - t0) / DUR);
-        g.clearRect(0, 0, W, H);
-        g.globalCompositeOperation = 'source-over';
-        g.globalCompositeOperation = 'lighter';
-        // than hong bay ve tam
-        embers.forEach(e => {
-          const k = Math.min(1, t * e.sp * 1.25);
-          const d = e.d * (1 - k * k);
-          const a = e.a + e.w * k;
-          const x = cx + Math.cos(a) * d, y = cy + Math.sin(a) * d * 0.55;
-          const al = Math.min(1, t * 4) * (1 - k * 0.6);
-          g.fillStyle = rgba(col, al);
-          g.beginPath(); g.arc(x, y, e.s, 0, Math.PI * 2); g.fill();
-        });
-        // vong sang toa ra
-        for (let i = 0; i < 3; i++) {
-          const p = ((t * 1.6 + i / 3) % 1);
-          if (t < 0.12) break;
-          g.strokeStyle = rgba(col, (1 - p) * 0.75);
-          g.lineWidth = 2 + (1 - p) * 3;
-          g.beginPath(); g.ellipse(cx, cy, R * (0.25 + p * 0.95), R * (0.25 + p * 0.95) * 0.42, 0, 0, Math.PI * 2); g.stroke();
-        }
-        // loi sang
-        const core = W * (0.02 + 0.16 * t * t);
-        const gr = g.createRadialGradient(cx, cy, 0, cx, cy, core * 2.6);
-        gr.addColorStop(0, 'rgba(255,255,255,1)');
-        gr.addColorStop(0.25, rgba(col, 0.9));
-        gr.addColorStop(1, rgba(col, 0));
-        g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, core * 2.6, 0, Math.PI * 2); g.fill();
-        // cot sang len troi o 30% cuoi
-        if (t > 0.62) {
-          const k = (t - 0.62) / 0.38;
-          const bw = W * (0.08 + 0.3 * k);
-          const lg = g.createLinearGradient(0, 0, 0, cy);
-          lg.addColorStop(0, rgba(col, 0));
-          lg.addColorStop(1, 'rgba(255,255,255,' + (0.85 * k) + ')');
-          g.save(); g.filter = 'blur(' + Math.round(W * 0.025) + 'px)';
-          g.fillStyle = lg; g.fillRect(cx - bw / 2, H * 0.17, bw, cy - H * 0.17);
-          g.fillRect(cx - bw * 0.22, H * 0.17, bw * 0.44, cy - H * 0.17);
-          g.restore();
-          if (!shook && k > 0.4) {
-            shook = true;
-            panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake');
-            if (navigator.vibrate) navigator.vibrate(best === 'g' ? [30, 20, 60] : 20);
-          }
-        }
-        if (t < 1) { requestAnimationFrame(frame); return; }
-        flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.35 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' })
-          .onfinish = () => flash.remove();
-        setTimeout(() => { g.clearRect(0, 0, W, H); done(); }, 220);
-      }
-      requestAnimationFrame(frame);
-    });
+    const panel = document.querySelector('#hvSummonRoot .hva-panel');
+    const fx = window.HV_SUMMON_FX;
+    if (!panel || !fx || !fx.charge) return Promise.resolve();
+    return fx.charge(best, panel);
   }
 
   let pend = 0;

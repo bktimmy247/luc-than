@@ -865,7 +865,7 @@ const moduleShim = { exports: {} };
         const defaults = { burn: 35, bleed: 28, poison: 24 };
         const amount = Math.min(unit.hp, status.power || defaults[status.type] * statScale(unit));
         unit.hp -= amount;
-        events.push({ type: "damage", amount, status: status.type });
+        events.push({ type: "damage", amount, status: status.type, ...(status.sourceId != null ? { sourceId:status.sourceId } : {}) });
       }
       if (["stun", "fear"].includes(status.type)) events.push({ type: "control", status: status.type });
       if (status.type === "nemVi") {

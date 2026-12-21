@@ -1,4 +1,4 @@
-/* Chiến Dịch · Giang Hồ Đồ (Mẫu B, owner chốt 09/11). Ảnh 941x1672, toạ độ % đo trên ảnh:
+/* Chiến Dịch · Giang Hồ Đồ (Mẫu B, owner chốt 09/11). Nền sạch 941×1672; ấn và lộ trình được vẽ theo toạ độ % trên ảnh:
    về 2.6/2.5 w13 h7.5 · bảng tên 21.5/1.3 w57 h10 · vàng 82.5/2.5 w13.5 h7.5
    6 ấn sáp (tâm) 16/63.2 · 23.7/50.7 · 32.9/41.3 · 61.5/44 · 76.3/31.3 · 80.4/25.9
    thẻ chương 57/53.8 w41.5 h17.5 · Vào ải 28/78 w46 h7 · Truyện (ngọc) 76.3/79.2 w20 h5 */
@@ -11,15 +11,21 @@
 #hvCampMap[hidden]{display:none!important}
 #hvCampMap::before{
   content:"";position:absolute;inset:-30px;pointer-events:none;
-  background:url('assets/ui/campaign/giang-ho-do.webp') center/cover no-repeat;
+  background:url('assets/ui/campaign/giang-ho-do-clean-c50dadaa83.webp') center/cover no-repeat;
   filter:blur(22px) brightness(.55);transform:scale(1.15);
 }
 #hvCampMap .hvcm-stage{
   position:relative;flex:none;z-index:1;
   width:min(100vw, calc(100vh * 941 / 1672));aspect-ratio:941/1672;
-  background:url('assets/ui/campaign/giang-ho-do.webp') 0 0/100% 100% no-repeat;
+  background:url('assets/ui/campaign/giang-ho-do-clean-c50dadaa83.webp') 0 0/100% 100% no-repeat;
 }
 #hvCampMap .hvcm-stage > *{position:absolute;box-sizing:border-box}
+#hvCampMap .hvcm-stage{isolation:isolate}
+#hvCampMap .hvcm-atmosphere,#hvCampMap .hvcm-route{inset:0;pointer-events:none}
+#hvCampMap .hvcm-atmosphere{z-index:1}
+#hvCampMap .hvcm-route{z-index:2;width:100%;height:100%;fill:none;stroke:#8b4d36;stroke-width:2;stroke-linecap:round;stroke-dasharray:2 5;opacity:.82;display:none}
+#hvCampMap .hvcm-stage.has-clean-map .hvcm-route{display:block}
+#hvCampMap .hvcm-stage > :is(button,span,section){z-index:4}
 #hvCampMap button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #hvCampMap button:not(:disabled):active{transform:translateY(1px)}
 #hvCampMap .hvcm-back{left:2.6%;top:2.5%;width:13%;height:7.5%;border-radius:50%}
@@ -40,18 +46,26 @@
   font-size:12.5px;font-weight:900;color:#5a3006;text-shadow:0 1px 0 rgba(255,240,190,.8);
 }
 #hvCampMap .hvcm-node{
-  width:13%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
-  display:grid;place-items:center;min-width:44px;min-height:44px;
+  width:clamp(44px,11%,56px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  display:grid;place-items:center;
 }
+#hvCampMap .hvcm-node:not(:disabled):active{transform:translate(-50%,-50%)}
 #hvCampMap .hvcm-node span{
-  font-size:13px;font-weight:900;color:#fff6e0;text-shadow:0 1px 2px #3a0a02;
-  margin-top:30px;background:rgba(58,16,4,.72);border-radius:8px;padding:0 6px;line-height:18px;
+  display:grid;place-items:center;width:74%;aspect-ratio:1;box-sizing:border-box;border-radius:50%;
+  border:2px solid #d9a267;background:radial-gradient(ellipse at 35% 24%,#9d5135,#5f2719 76%);color:#fff1ce;
+  box-shadow:0 2px 5px #321b12;
+  font-size:14px;font-weight:900;text-shadow:0 1px 2px #3a0a02;
 }
-#hvCampMap .hvcm-node.is-now{box-shadow:0 0 0 3px #ffd36a,0 0 18px 6px rgba(255,196,80,.85);animation:hvcmPulse 1.6s ease-in-out infinite}
-#hvCampMap .hvcm-node.is-lock{cursor:default}
-#hvCampMap .hvcm-node.is-lock span{background:rgba(40,40,40,.6)}
-@keyframes hvcmPulse{50%{box-shadow:0 0 0 3px #ffd36a,0 0 28px 10px rgba(255,196,80,.55)}}
-@media (prefers-reduced-motion:reduce){#hvCampMap .hvcm-node.is-now{animation:none}}
+#hvCampMap .hvcm-node.is-done span{background:#74401f}
+#hvCampMap .hvcm-node.is-lock span{background:#4c4a45;border-color:#a29b8b;color:#e3ded0}
+#hvCampMap .hvcm-node[aria-pressed="true"] span{
+  border-color:#ffdfa0;background:radial-gradient(ellipse at 35% 24%,#b46336,#833624 76%);box-shadow:0 0 0 2px #b87932,0 0 9px #c79962;
+}
+#hvCampMap :is(.hvcm-go,.hvcm-story):disabled{opacity:.48;cursor:not-allowed}
+#hvCampMap .hvcm-node.is-lock[aria-pressed="true"] span{
+  border-color:#fff1c5;background:#59564e;box-shadow:0 0 0 2px #928675,0 0 7px #c4b99b;
+}
+#hvCampMap .hvcm-node:focus-visible{outline:2px solid #fff3d0;outline-offset:2px}
 #hvCampMap .hvcm-info{
   left:60%;top:57%;width:35%;height:12%;overflow:hidden;
   display:flex;flex-direction:column;gap:2px;
@@ -59,6 +73,10 @@
 #hvCampMap .hvcm-info small{font-size:12px;font-weight:800;color:#8a2a0c}
 #hvCampMap .hvcm-info b{font-size:15px;font-weight:900;color:#4a2408;line-height:1.15}
 #hvCampMap .hvcm-info p{margin:0;font-size:12px;line-height:1.3;color:#5a3412;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#hvCampMap .hvcm-sweep{
+  left:60%;top:70%;width:35%;height:5%;min-height:36px;border:1px solid #8a2a0c;border-radius:999px;
+  background:#f6e2b8;color:#4a2408;font-size:12px;font-weight:900;display:grid;place-items:center;
+}
 #hvCampMap .hvcm-go{
   left:28%;top:78%;width:46%;height:7%;border-radius:12px;display:grid;place-items:center;
   font-size:19px;font-weight:900;color:#fff6e0;text-shadow:0 1px 2px #3a0a02,0 0 5px rgba(58,10,2,.9);
@@ -68,3 +86,49 @@
   font-size:14px;font-weight:900;color:#0d3a24;text-shadow:0 1px 0 rgba(230,255,240,.8);
 }
 @media (max-width:360px){#hvCampMap .hvcm-plaque{font-size:15px}#hvCampMap .hvcm-go{font-size:16px}#hvCampMap .hvcm-info b{font-size:13px}}
+
+#hvCampMap .hvcm-story-dialog{
+  position:relative;box-sizing:border-box;width:min(90vw,420px);max-height:72vh;overflow:auto;
+  padding:22px 24px 18px;color:#4a2408;background:#f7e7c8;border:2px solid #a57442;
+  border-radius:14px;box-shadow:0 12px 44px #20130bb0;
+}
+#hvCampMap .hvcm-story-dialog::backdrop{background:#21150ec7}
+#hvCampMap .hvcm-story-dialog h2{font-size:1.25rem;line-height:1.2;margin:.4rem 2rem .8rem 0}
+#hvCampMap .hvcm-story-dialog p{font-size:.93rem;line-height:1.55}
+#hvCampMap .hvcm-story-dialog small{font-weight:900;letter-spacing:.08em}
+#hvCampMap .hvcm-story-dialog .hvcm-story-close{
+  position:absolute;top:6px;right:8px;width:44px;height:44px;font-size:24px;border-radius:50%;
+}
+/* Chuyển động trên tranh: ba lớp nhỏ, không thay ảnh không gian UI. */
+#hvCampMap .hvcm-atmosphere{
+  inset:0;overflow:hidden;pointer-events:none;z-index:1;
+}
+#hvCampMap .hvcm-atmosphere i{position:absolute;display:block;pointer-events:none}
+#hvCampMap .hvcm-atmosphere i:nth-child(1){
+  left:13%;top:26.8%;width:54%;height:8%;
+  background:radial-gradient(ellipse at 44% 52%,rgba(228,239,233,.33),rgba(228,239,233,0) 69%);
+  animation:hvcmMistDrift 18s ease-in-out infinite alternate;
+}
+#hvCampMap .hvcm-atmosphere i:nth-child(2){
+  left:47.5%;top:51.8%;width:16%;height:2.3%;
+  background:radial-gradient(ellipse,rgba(204,239,219,.54),rgba(204,239,219,0) 68%);
+  animation:hvcmRiverGlint 7.5s ease-in-out infinite;
+}
+#hvCampMap .hvcm-atmosphere i:nth-child(3){
+  left:67.7%;top:38.5%;width:4.7%;height:3.8%;
+  background:radial-gradient(ellipse,rgba(255,205,126,.56),rgba(255,205,126,0) 67%);
+  animation:hvcmGateWarmth 6s ease-in-out infinite alternate;
+}
+@keyframes hvcmMistDrift{
+  from{opacity:.36;transform:translateX(-7%)}
+  to{opacity:.78;transform:translateX(8%)}
+}
+@keyframes hvcmRiverGlint{
+  0%,100%{opacity:.10;transform:translate(-10%,-7%) rotate(-12deg)}
+  48%{opacity:.60}
+  80%{opacity:.12;transform:translate(10%,8%) rotate(-12deg)}
+}
+@keyframes hvcmGateWarmth{from{opacity:.22}to{opacity:.62}}
+@media (prefers-reduced-motion:reduce){
+  #hvCampMap .hvcm-atmosphere i{animation:none;opacity:.26}
+}

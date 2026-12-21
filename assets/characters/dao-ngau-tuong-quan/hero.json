@@ -142,7 +142,8 @@
               0.7
             ],
             "delay": 150,
-            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba hàng quân đất nung tiến lên nối nhau"
+            "source": "owner 14/12/2026 (\"vfx phong phú hơn ... rơi nhiều đợt hoặc 1 đợt nhưng nhiều cái bao phủ sân địch\"): additive, area.stage unchanged; ba hàng quân đất nung tiến lên nối nhau",
+            "color": "#c8963c"
           }
         },
         "cinematic": {
@@ -220,6 +221,65 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          },
+          "sweep": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              7,
+              15
+            ],
+            "from": 2650,
+            "to": 3200,
+            "size": 1.25,
+            "lanes": 3,
+            "trail": 1,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đoàn voi đất nung của ulti xông qua từng hàng địch"
+          },
+          "wash": {
+            "color": "#c8964a",
+            "from": 2600,
+            "full": 3100,
+            "to": 3800,
+            "out": 450,
+            "ground": 0.26,
+            "tint": 0.16,
+            "edge": 0.3,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu đất nung"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              21,
+              23
+            ],
+            "band": [
+              0.45,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2800,
+            "size": 1.5,
+            "drop": 0.1,
+            "alpha": 0.85,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; bụi đất và mảnh gốm còn rơi quanh chân địch vài nhịp"
+          },
+          "strike": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              16,
+              23
+            ],
+            "impact": 17,
+            "size": [
+              0.7,
+              0.85
+            ],
+            "entry": "rise",
+            "entryMs": 200,
+            "at": 60,
+            "fill": 2,
+            "source": "owner 17/12/2026 (\"Làm cả 7\", sau \"tiếp tục đề xuất làm tướng khác\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; gai đá xanh trồi lên dưới chân từng địch sau khi voi giẫm qua"
           }
         }
       }

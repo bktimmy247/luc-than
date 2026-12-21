@@ -61,11 +61,11 @@
         `<button data-roster-element="${key}" class="${state.element === key ? 'active' : ''}" aria-label="${key === 'all' ? 'Tất cả hệ' : 'Hệ ' + HE[key].nm}" aria-pressed="${state.element === key}"><i>${key === 'all' ? '✦' : HE[key].ic}</i><small>${key === 'all' ? 'Tất cả' : HE[key].nm}</small></button>`).join('')}</div></header>
       <div class="v4-grid" aria-label="Thẻ tướng">
       ${cards.map(card => {
-        const grade = ({ SSR: 'S+', SS: 'S', S: 'S', A: 'A', B: 'B' }[card.rarity] || 'B');
-        const gradeFile = grade === 'S+' ? 'splus' : grade.toLowerCase();
+        // Owner 18/12/2026: bậc hiển thị SSR / SR / S.
+        const grade = ({ SSR: 'splus', SR: 'sr', SS: 'sr', S: 's', A: 'a', B: 'b' }[card.rarity] || 'b');
         const starN = Math.max(0, Math.min(5, card.stars || 0));
         const stars = Array.from({ length: 5 }, (_, i) => '<i class="' + (i < starN ? 'on' : '') + '">★</i>').join('');
-        return `<button class="v4-card r-${grade === 'S+' ? 'splus' : grade.toLowerCase()} ${card.owned ? '' : 'is-locked'}" data-hero-id="${esc(card.id)}" aria-label="${esc(card.name)}${card.owned ? ', cấp ' + card.level + ', ' + card.stars + ' sao, lực chiến ' + card.power : ', chưa sở hữu'}">
+        return `<button class="v4-card r-${grade} ${card.owned ? '' : 'is-locked'}" data-hero-id="${esc(card.id)}" aria-label="${esc(card.name)}${card.owned ? ', cấp ' + card.level + ', ' + card.stars + ' sao, lực chiến ' + card.power : ', chưa sở hữu'}">
         <div class="v4-art"><img src="${esc(card.portrait)}" style="${rosterPortraitStyle(card.portrait)}" data-portrait-reviewed="${Boolean(rosterPortraitLandmark(card.portrait))}" alt="" loading="lazy" decoding="async"></div>
         <div class="v4-grade">${esc(card.rarity)}</div><div class="v4-level">${card.owned ? 'Lv.' + card.level : '🔒'}</div>
         <div class="v4-veil">

@@ -25,7 +25,7 @@
     return '<div class="fa-res">' + mat('tinh', P.tinh || 0) + mat('hoat', P.hoat || 0) + mat('gold', P.gold || 0) + '</div>'
       + '<div class="fa-tabs" role="tablist">'
       + [['craft', 'Chế tạo'], ['enh', 'Cường hoá'], ['salv', 'Phân giải']].map(function (t) {
-        return '<button class="fa-tabbtn' + (fa().tab === t[0] ? ' on' : '') + '" role="tab" data-fa-tab="' + t[0] + '">' + t[1] + '</button>';
+        return '<button class="fa-tabbtn' + (fa().tab === t[0] ? ' on' : '') + '" role="tab" aria-selected="' + (fa().tab === t[0]) + '" data-fa-tab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
   }
 
@@ -142,7 +142,7 @@
     if (!inv.length) return '<div class="fa-empty">Chưa có món nào. Sang tab Chế tạo để rèn.</div>';
     return '<div class="fa-inv">' + inv.map(function (it) {
       var eb = equippedBy(it.uid);
-      return '<button class="fa-cell r-' + it.rar + (it.uid === selUid ? ' on' : '') + '" data-fa-sel="' + it.uid + '">' + vis(it, 'fa-art')
+      return '<button class="fa-cell r-' + it.rar + (it.uid === selUid ? ' on' : '') + '" aria-pressed="' + (it.uid === selUid) + '" data-fa-sel="' + it.uid + '">' + vis(it, 'fa-art')
         + '<em>+' + it.lvl + '</em>' + (eb ? '<i class="fa-worn">Mặc</i>' : '') + ((it.locked || it.lock) ? '<i class="fa-lock">🔒</i>' : '') + '</button>';
     }).join('') + '</div>';
   }
@@ -168,29 +168,49 @@
       + '<div class="fa-msrow ' + (n >= 4 ? 'on' : '') + '"><b>4 món</b><span>Chỉ số thêm +' + pc(SETS.p4[it.rar]) + (it.rar === 'ssr' ? ', Tốc +6' : '') + '</span></div></div>';
   }
 
+  // Paint the approved smithy; quotes, values and transactions still come from the real forge.
   function enhTab() {
     var st = fa(), it = P.inventory.find(function (i) { return i.uid === st.sel; });
-    var detail = '<div class="fa-detail fa-hint">Chọn một món bên dưới để cường hoá.</div>';
-    if (it) {
-      var mx = maxLvl(it), atMax = it.lvl >= mx, eb = equippedBy(it.uid);
-      var nxt = atMax ? null : Object.assign({}, it, { lvl: it.lvl + 1 });
-      var c = (!atMax && typeof enhCost === 'function') ? enhCost(it) : null;
-      detail = '<div class="fa-detail r-' + it.rar + '">' + vis(it, 'fa-art fa-big')
-        + '<div class="fa-dinfo"><b>' + RN[it.rar] + ' · ' + esc(itemName(it)) + '</b>'
-        + '<div class="fa-lv">+' + it.lvl + (atMax ? ' <span class="fa-max">MAX</span>' : ' → <b>+' + (it.lvl + 1) + '</b>') + ' <small>(trần +' + mx + ')</small></div>'
-        + '<div class="fa-stat">' + esc(DATA.items.statName[it.slot]) + ' ' + (globalThis.hvShownItemStat?.(it) ?? itemStat(it)) + (nxt ? ' → <b>' + (globalThis.hvShownItemStat?.(nxt) ?? itemStat(nxt)) + '</b>' : '') + '</div>'
-        + '<small>' + (eb ? 'Đang mặc: ' + esc(DATA.heroes[eb].name) : 'Trong kho') + '</small></div></div>'
-        + '<div class="fa-go">'
-        + '<button class="fa-btn main" data-fa-enh="' + it.uid + '"' + (atMax ? ' disabled' : '') + '><b>' + (atMax ? 'ĐÃ TỐI ĐA' : 'CƯỜNG HOÁ') + '</b><span>' + (c ? cost('gold', c.gold) + cost('hoat', c.hoat) : '') + '</span></button>'
-        + '<button class="fa-btn alt sm" data-fa-equip="' + it.uid + '"><b>TRANG BỊ</b></button>'
-        + '</div>'
-        + '<div class="fa-tip">' + milestones(it) + setInfo(it) + '</div>';
-      if (ST.equipPick === it.uid) {
-        detail += '<div class="fa-pick">' + P.squad.map(function (s) { return '<button class="fa-chipbtn" data-fa-to="' + s.id + '">' + esc(DATA.heroes[s.id].name) + '</button>'; }).join('')
-          + '<button class="fa-chipbtn ghost" data-fa-pickx>Huỷ</button></div>';
-      }
+    var shownStat = function (item) { return globalThis.hvShownItemStat?.(item) ?? itemStat(item); };
+    var qfmt = function (v) { return Number(v || 0).toLocaleString('vi-VN'); };
+    var stage = '<section class="fa-forge-workbench" id="hvForgePreview" aria-label="Bàn cường hoá" tabindex="-1">'
+      + '<h2>Rèn Binh</h2><div class="fa-forge-display">'
+      + (it ? vis(it, 'fa-art fa-forge-display-art') : '<p>Chưa có trang bị trên bàn rèn.</p>') + '</div>'
+      + (it ? '<p class="fa-forge-name"><span>' + esc(RN[it.rar] || '') + '</span> ' + esc(itemName(it)) + '</p>' : '')
+      + '</section>';
+    if (!it) {
+      return stage + '<div class="fa-forge-empty">Chưa có trang bị để cường hoá.'
+        + '<button type="button" class="fa-btn alt" data-fa-tab="craft"><b>Sang Chế tạo</b></button></div>';
     }
-    return detail + invGrid(function () { return true; }, st.sel);
+    var mx = maxLvl(it), atMax = it.lvl >= mx, eb = equippedBy(it.uid);
+    var wearer = eb && DATA.heroes[eb] ? 'Đang mặc: ' + esc(DATA.heroes[eb].name) : 'Trong kho';
+    var nxt = atMax ? null : Object.assign({}, it, { lvl: it.lvl + 1 });
+    var c = (!atMax && typeof enhCost === 'function') ? enhCost(it) : null;
+    var shortGold = c ? Math.max(0, c.gold - (P.gold || 0)) : 0;
+    var shortHoat = c ? Math.max(0, c.hoat - (P.hoat || 0)) : 0;
+    var short = [shortGold ? qfmt(shortGold) + ' Vàng' : '', shortHoat ? qfmt(shortHoat) + ' Hoạt Lực' : ''].filter(Boolean).join(' và ');
+    var blocked = atMax || !c || Boolean(short);
+    var note = atMax ? 'Trang bị đã đạt trần +' + mx + '.' : short ? 'Thiếu ' + short + '.' : !c ? 'Chưa có báo giá.' : '';
+    var detail = '<section class="fa-forge-compare" aria-label="Chỉ số trước và sau nâng cấp">'
+      + '<div class="fa-forge-level"><span>' + wearer + '</span><b>+' + it.lvl + (nxt ? ' → +' + nxt.lvl : ' · Tối đa') + '</b></div>'
+      + '<div class="fa-forge-stats"><span></span><span>Hiện tại</span><span></span><span>Sau nâng cấp</span>'
+      + '<b>' + esc(DATA.items.statName[it.slot]) + '</b><strong data-fa-stat-now>' + qfmt(shownStat(it)) + '</strong>'
+      + '<i aria-hidden="true">→</i><strong data-fa-stat-next>' + (nxt ? qfmt(shownStat(nxt)) : '—') + '</strong></div></section>'
+      + (c ? '<div class="fa-forge-quote" aria-label="Chi phí nâng cấp">'
+      + '<span>' + cost('gold', 'Vàng ' + qfmt(c.gold)) + '</span>'
+      + '<span>' + cost('hoat', 'Hoạt Lực ' + qfmt(c.hoat)) + '</span></div>' : '')
+      + (note ? '<p class="fa-forge-note" role="status">' + note + '</p>' : '')
+      + '<div class="fa-forge-act"><button type="button" class="fa-btn main fa-forge-up" data-fa-enh="' + it.uid + '"' + (blocked ? ' disabled' : '') + '><b>' + (atMax ? 'Đã tối đa' : 'Nâng cấp') + '</b></button>'
+      + '<button type="button" class="fa-btn alt sm fa-forge-equip" data-fa-equip="' + it.uid + '"><b>Trang bị</b></button></div>';
+    if (ST.equipPick === it.uid) {
+      detail += '<div class="fa-pick">' + P.squad.map(function (slot) {
+        return '<button type="button" class="fa-chipbtn" data-fa-to="' + slot.id + '">' + esc(DATA.heroes[slot.id].name) + '</button>';
+      }).join('') + '<button type="button" class="fa-chipbtn ghost" data-fa-pickx>Huỷ</button></div>';
+    }
+    return stage + detail
+      + '<section class="fa-forge-inv"><h3>Chọn trang bị</h3>' + invGrid(function () { return true; }, st.sel) + '</section>'
+      + '<details class="fa-forge-notes"><summary>Mốc cường hoá và bộ trang bị</summary><div class="fa-tip">'
+      + milestones(it) + setInfo(it) + '</div></details>';
   }
 
   // Phân giải: chọn theo phẩm (hàng loạt) hoặc chạm từng món. Đồ đang mặc / đã khoá tự bỏ qua.
@@ -371,6 +391,9 @@
     var st = fa();
     if (st.sel && !P.inventory.some(function (i) { return i.uid === st.sel; })) st.sel = null;
     if (econ().forgePending) st.tab = 'craft';
+    if (st.tab === 'enh' && !st.sel && P.inventory.length) {
+      st.sel = (P.inventory.find(function (i) { return equippedBy(i.uid); }) || P.inventory[0]).uid;
+    }
     var body = st.tab === 'enh' ? enhTab() : st.tab === 'salv' ? salvTab() : craftTab();
     b.innerHTML = '<div class="fa-root" data-tab="' + st.tab + '">' + header() + '<div class="fa-body">' + body + '</div>' + reveal() + infoCard() + '</div>';
     var on = function (sel, fn) { b.querySelectorAll(sel).forEach(function (x) { x.addEventListener('click', act(fn)); }); };
@@ -391,7 +414,17 @@
     on('[data-fa-cfno]', function () { st.confirm = false; });
     on('[data-fa-cfyes]', function () { doSmelt(); });
     on('[data-fa-pick]', function (x) { var before = P.inventory.length; if (chooseDualForge(+x.dataset.faPick) && P.inventory.length > before) afterForge([P.inventory[P.inventory.length - 1]]); });
-    on('[data-fa-sel]', function (x) { st.sel = +x.dataset.faSel; ST.equipPick = null; });
+    on('[data-fa-sel]', function (x) {
+      st.sel = +x.dataset.faSel;
+      ST.equipPick = null;
+      if (st.tab === 'enh') requestAnimationFrame(function () {
+        var stage = b.querySelector('#hvForgePreview');
+        if (stage) {
+          stage.scrollIntoView({ block: 'start' });
+          stage.focus({ preventScroll: true });
+        }
+      });
+    });
     on('[data-fa-enh]', function (x) { var it = P.inventory.find(function (i) { return i.uid === +x.dataset.faEnh; }); if (it) enhanceItem(it.uid, cid('enhance', it.uid + ':' + it.lvl)); });
     on('[data-fa-equip]', function (x) { ST.equipPick = ST.equipPick === +x.dataset.faEquip ? null : +x.dataset.faEquip; });
     on('[data-fa-to]', function (x) { if (equipItem(ST.equipPick, x.dataset.faTo)) ST.equipPick = null; });
@@ -414,19 +447,13 @@
 })();
 </script>
 <script id="hv-chat-ink-js">// Owner 2026-11-12: man Tro Chuyen kieu giay thuy mac (mau 2 da duyet), du 6 kenh khi offline.
-// Offline: Thế Giới / Bang Hội / Tổ Đội dung kenh cu (setChatChannel, sendChat); Gia Tộc / Hảo Hữu / Hệ Thống la kenh cua man nay.
+// Owner 21/12/2026 "ko chat giả nữa": offline khong con tin nhan dung san, hao huu gia hay tra loi tu dong.
+// Offline: cac kenh chat bao that la chua noi may chu; Hệ Thống chi hien loa that tu chinh tran cua nguoi choi.
 // Online: de chat-channels-runtime (#hvChat2) xu ly, CSS dung chung giao dien.
 (() => {
   if (typeof document === 'undefined' || typeof renderChat !== 'function') return;
   const esc = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const online = () => { try { return typeof netOnline === 'function' && netOnline(); } catch (_) { return false; } };
-  const lv = name => { let h = 7; for (const c of String(name)) h = (h * 17 + c.charCodeAt(0)) | 0; return 20 + Math.abs(h) % 80; };
-  const hhmm = t => { const d = new Date(Number(t) || Date.now()); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
-  // Cu dan khong co anh rieng: lay anh tuong co dinh theo ten (giong ban online), khong de chu cai tron.
-  const AV = (() => { try { return Object.values(CHARACTER_MANIFEST).map(c => c && c.assets && c.assets.avatar).filter(Boolean); } catch (_) { return []; } })();
-  const byName = n => { if (!AV.length) return ''; let h = 0; for (const c of String(n)) h = (h * 31 + c.charCodeAt(0)) | 0; return AV[Math.abs(h) % AV.length]; };
-  const avatar = m => { try { return (m.heroId && characterAsset(m.heroId, 'avatar')) || byName(m.who || ''); } catch (_) { return byName(m.who || ''); } };
-  const myAvatar = () => { try { const id = (P.squad || [])[0]?.id; return id ? characterAsset(id, 'avatar') : ''; } catch (_) { return ''; } };
   const fixName = t => String(t || '').replace(/Kênh Giang Hồ/g, 'Kênh Giang Hồ');
 
   const TABS = [
@@ -436,8 +463,10 @@
     { k: 'friend', label: 'Hảo Hữu' },
     { k: 'sys', label: 'Hệ Thống' }
   ];
-  const isSys = m => !m.me && (/^(Hệ thống|Loa)/i.test(m.who || '') || /Chúc mừng/i.test(m.text || ''));
-  const st = { tab: null, peer: '', quick: false };
+  const FLAVOR = /Chào mừng tới Kênh Giang Hồ|đã mở\. Dùng nơi này|đã mở\. Đây là nơi/;
+  const isSys = m => !!m && !m.me && !m.heroId && !String(m.channel || '').startsWith('friend:') && !FLAVOR.test(m.text || '');
+  const OFFLINE = 'Chưa nối máy chủ. Đăng nhập để trò chuyện với người chơi thật.';
+  const st = { tab: null, quick: false };
 
   const root = document.createElement('section');
   root.id = 'hvChatInk'; root.hidden = true;
@@ -446,27 +475,13 @@
 
   const baseCh = () => (P.social && P.social.channel) || 'world';
   const cur = () => st.tab || baseCh();
-  const friends = () => {
-    try { const f = typeof ensureFriends === 'function' ? ensureFriends() : P.friends; const ids = (f && f.list) || [];
-      return ids.map(id => FRIEND_SEEDS.find(x => x.id === id)).filter(Boolean); } catch (_) { return []; }
-  };
-  const peerName = () => (friends().find(f => f.id === st.peer) || {}).name || '';
-
   function banner() {
-    const hit = [...(P.chat || [])].reverse().find(m => /Chúc mừng/i.test(m.text || ''));
+    const hit = [...(P.chat || [])].reverse().find(m => isSys(m) && /Chúc mừng/i.test(m.text || ''));
     return hit ? hit.text : 'Chào mừng đại hiệp tới Kênh Giang Hồ';
   }
 
   function row(m) {
-    if (isSys(m) || (!m.me && !m.heroId && /Bang Vụ|Chỉ Huy/i.test(m.who || ''))) {
-      return `<div class="ck-sys"><b>${esc(m.who || 'Hệ thống')}</b><span>${esc(fixName(m.text))}</span></div>`;
-    }
-    const av = m.me ? myAvatar() : avatar(m);
-    const name = m.me ? 'Ta' : (m.who || '?');
-    return `<div class="ck-row${m.me ? ' me' : ''}">
-      <div class="ck-av">${av ? `<img src="${esc(av)}" alt="">` : `<b>${esc(String(name).slice(0, 1))}</b>`}</div>
-      <div class="ck-col"><div class="ck-meta"><b>${esc(name)}</b><i>Lv.${lv(m.who || name)}</i></div>
-        <div class="ck-line"><div class="ck-bub">${esc(fixName(m.text))}</div><time>${hhmm(m.t)}</time></div></div></div>`;
+    return `<div class="ck-sys"><b>${esc(String(m.who || 'Hệ thống').replace(/^📣\s*/, ''))}</b><span>${esc(fixName(m.text))}</span></div>`;
   }
 
   function feedFor(k) {
@@ -475,19 +490,9 @@
       const list = all.filter(isSys).slice(-60);
       return { html: list.map(row).join('') || '<p class="ck-empty">Chưa có thông báo. Rèn ra đồ SSR hay chiêu mộ tướng hiếm sẽ được loa báo ở đây.</p>', canType: false, title: 'Loa hệ thống' };
     }
-    if (k === 'friend') {
-      if (!st.peer) {
-        const fs = friends();
-        const html = fs.length ? fs.map(f => `<button type="button" class="ck-fr" data-ck-peer="${esc(f.id)}"><span class="ck-av sm"><img src="${esc(byName(f.name))}" alt=""></span><b>${esc(f.name)}</b><small>Lv.${f.lv} · ⚔ ${Number(globalThis.hvShownPower?.(f.power || 0) ?? (f.power || 0)).toLocaleString('vi-VN')}</small></button>`).join('')
-          : '<p class="ck-empty">Chưa có hảo hữu. Kết bạn ở mục <b>Bạn bè</b> rồi quay lại đây.</p>';
-        return { html, canType: false, title: 'Hảo hữu' };
-      }
-      const list = all.filter(m => m.channel === 'friend:' + st.peer).slice(-80);
-      return { html: list.map(row).join('') || `<p class="ck-empty">Gửi lời chào tới ${esc(peerName())} nào!</p>`, canType: true, title: '✉ ' + peerName(), back: true };
-    }
-    const list = all.filter(m => (m.channel || 'world') === k && !isSys(m) || ((m.channel || 'world') === k && /^Loa/.test(m.who || ''))).slice(-80);
-    const ch = (typeof CHAT_CHANNELS === 'object' && CHAT_CHANNELS[k]) || {};
-    return { html: list.map(row).join('') || `<p class="ck-empty">${esc(ch.hint || '')}</p>`, canType: true, title: '' };
+    if (k === 'friend') return { html: `<p class="ck-empty">${OFFLINE}</p>`, canType: false, title: 'Hảo hữu' };
+    // Thế Giới / Bang Hội / Tổ Đội chi co nguoi that qua may chu: offline thi noi that, khong dung tin.
+    return { html: `<p class="ck-empty">${OFFLINE}</p>`, canType: false, title: '' };
   }
 
   function paint() {
@@ -502,12 +507,12 @@
       <header class="ck-top"><button type="button" class="ck-back" data-ck-close aria-label="Về Thành Chính">‹</button>
         <h2 class="ck-title">Trò Chuyện</h2></header>
       <nav class="ck-tabs">${tabs}</nav>
-      <div class="ck-banner">${f.back ? '<button type="button" class="ck-mini" data-ck-peer="">‹ Danh sách</button>' : ''}<span>${esc(f.title || banner())}</span></div>
+      <div class="ck-banner"><span>${esc(f.title || banner())}</span></div>
       <div class="ck-feed">${f.html}</div>
       <div class="ck-quick"${st.quick && f.canType ? '' : ' hidden'}>${['Chào các huynh đệ!', 'Ai đi Boss không?', 'Đa tạ!', 'Chúc mừng!', 'Lập tổ đội nào!'].map(q => `<button type="button" data-ck-q="${esc(q)}">${q}</button>`).join('')}</div>
       <form class="ck-input${f.canType ? '' : ' off'}" data-ck-send>
         <button type="button" class="ck-emo" data-ck-emo aria-label="Câu nhanh" ${f.canType ? '' : 'disabled'}>☺</button>
-        <input name="text" maxlength="160" autocomplete="off" placeholder="${f.canType ? 'Nhập tin nhắn...' : 'Kênh này chỉ để xem'}" ${f.canType ? '' : 'disabled'}>
+        <input name="text" maxlength="160" autocomplete="off" placeholder="${f.canType ? 'Nhập tin nhắn...' : (k === 'sys' ? 'Kênh này chỉ để xem' : 'Đăng nhập để trò chuyện')}" ${f.canType ? '' : 'disabled'}>
         <button type="submit" class="ck-send" ${f.canType ? '' : 'disabled'}>Gửi</button>
       </form></div>`;
     const el = root.querySelector('.ck-feed'); if (el) el.scrollTop = el.scrollHeight;
@@ -533,23 +538,15 @@
     }
   };
 
-  function friendReply(id) {
-    const f = FRIEND_SEEDS.find(x => x.id === id); if (!f) return;
-    const pool = (typeof CHAT_REPLIES === 'object' && CHAT_REPLIES.world) || ['Ừ ừ!', 'Chuẩn luôn!', 'Đa tạ huynh!'];
-    setTimeout(() => { chatPush(f.name, pool[(Math.random() * pool.length) | 0], false, 'friend:' + id); if (ST.screen === 'chat' && cur() === 'friend' && st.peer === id) paint(); }, 800 + Math.random() * 900);
-  }
-
   root.addEventListener('click', ev => {
-    const t = ev.target.closest('[data-ck-tab],[data-ck-close],[data-ck-emo],[data-ck-q],[data-ck-peer]');
+    const t = ev.target.closest('[data-ck-tab],[data-ck-close],[data-ck-emo],[data-ck-q]');
     if (!t) return;
     ev.preventDefault();
     if (t.matches('[data-ck-close]')) return close();
     if (t.matches('[data-ck-emo]')) { st.quick = !st.quick; const q = root.querySelector('.ck-quick'); if (q) q.hidden = !st.quick; return; }
     if (t.matches('[data-ck-q]')) { const i = root.querySelector('.ck-input input'); i.value = t.dataset.ckQ; i.focus(); st.quick = false; root.querySelector('.ck-quick').hidden = true; return; }
-    if (t.matches('[data-ck-peer]')) { st.peer = t.dataset.ckPeer; paint(); return; }
     if (t.matches('[data-ck-tab]')) {
       const k = t.dataset.ckTab, def = TABS.find(x => x.k === k);
-      st.peer = '';
       if (def && def.base) { st.tab = null; if (k === baseCh()) paint(); else setChatChannel(k); }
       else { st.tab = k; paint(); }
     }
@@ -557,9 +554,7 @@
   root.addEventListener('submit', ev => {
     ev.preventDefault();
     const i = ev.target.text; const text = (i.value || '').trim(); if (!text) return;
-    i.value = '';
-    if (cur() === 'friend' && st.peer) { chatPush('Anh', text, true, 'friend:' + st.peer); try { socialTrackPost?.(); } catch (_) {} paint(); friendReply(st.peer); return; }
-    if (typeof sendChat === 'function') sendChat(text);
+    if (typeof sendChat === 'function' && sendChat(text)) i.value = '';
   });
   window.HV_CHAT_INK = { paint, state: st };
 })();
@@ -602,15 +597,31 @@
   const feed = box.querySelector('.hc-feed'), quick = box.querySelector('.hc-quick');
   let lastKey = '';
 
-  const tag = m => /Chúc mừng/i.test(m.text || '') || /^(Hệ thống|Loa)/i.test(m.who || '') ? '<i class="hc-t sys">Hệ thống</i>'
-    : (m.channel === 'guild' ? '<i class="hc-t gd">Bang</i>' : m.channel === 'team' ? '<i class="hc-t tm">Đội</i>' : '<i class="hc-t wd">Thế giới</i>');
+  // Owner 21/12/2026 "ko chat giả nữa": o Thanh Chinh chi hien tin that — nguoi choi that tu may chu (kenh Thế Giới)
+  // va loa that tu chinh tran cua nguoi choi. Khong con cu dan noi ngam.
+  const FLAVOR = /Chào mừng tới Kênh Giang Hồ|đã mở\. Dùng nơi này|đã mở\. Đây là nơi/;
+  const realLocal = m => !!m && !m.me && !m.heroId && !String(m.channel || '').startsWith('friend:') && !FLAVOR.test(m.text || '');
+  let world = [], worldLast = 0, worldBusy = false;
+  async function pullWorld() {
+    if (worldBusy || box.hidden || !online() || typeof api !== 'function') return;
+    worldBusy = true;
+    try {
+      const j = await api('/api/chat?channel=world&since=' + worldLast);
+      worldLast = Math.max(worldLast, j.last || 0);
+      const add = (j.messages || []).filter(m => m && m.kind !== 'sys');
+      if (add.length) { world = world.concat(add).slice(-2); paint(); }
+    } catch (_) {} finally { worldBusy = false; }
+  }
+  const lineOf = m => m.user
+    ? '<div class="hc-line"><i class="hc-t wd">Thế giới</i><b>' + esc(m.user === ((typeof NET === 'object' && NET.user) || '') ? 'Ta' : m.user) + ':</b> <span>' + esc(m.text) + '</span></div>'
+    : '<div class="hc-line"><i class="hc-t sys">Hệ thống</i><span>' + esc(m.text) + '</span></div>';
   function paint() {
-    const list = (P.chat || []).filter(m => !String(m.channel || '').startsWith('friend:') && !/đã mở\. Đây là nơi/.test(m.text || '')).slice(-2);
+    const list = (online() ? world.map(m => ({ ...m, t: Number(m.t) || 0 })) : []).concat((P.chat || []).filter(realLocal)).sort((a, b) => (a.t || 0) - (b.t || 0)).slice(-2);
     const key = list.map(m => m.t + m.text).join('|');
     if (key === lastKey) return;
     lastKey = key;
-    feed.innerHTML = list.length ? list.map(m => '<div class="hc-line">' + tag(m) + '<b>' + esc(m.me ? 'Ta' : m.who) + ':</b> <span>' + esc(String(m.text || '').replace(/Kênh Giang Hồ/g, 'Kênh Giang Hồ')) + '</span></div>').join('')
-      : '<div class="hc-line"><i class="hc-t wd">Thế giới</i><span>Chạm để trò chuyện cùng giang hồ…</span></div>';
+    feed.innerHTML = list.length ? list.map(lineOf).join('')
+      : '<div class="hc-line"><i class="hc-t wd">Thế giới</i><span>' + (online() ? 'Chạm để trò chuyện cùng giang hồ…' : 'Đăng nhập để trò chuyện với người chơi thật') + '</span></div>';
     feed.classList.remove('bump'); void feed.offsetWidth; feed.classList.add('bump');
   }
   function place() {
@@ -623,31 +634,17 @@
   function sync() {
     const on = typeof ST === 'object' && ST.screen === 'hub' && place();
     box.hidden = !on;
-    if (on) paint();
+    if (on) { paint(); pullWorld(); }
   }
-  // Cu dan noi chuyen ngam khi o Thanh Chinh (offline) de kenh luon co hoi tho.
-  function ambient() {
-    if (box.hidden || online() || document.hidden) return;
-    try {
-      const hid = typeof randChannelHero === 'function' && randChannelHero('world'); if (!hid) return;
-      const pool = (typeof CHAT_AMBIENT === 'object' && CHAT_AMBIENT.world) || []; if (!pool.length) return;
-      chatPush(DATA.heroes[hid].name, pool[(Math.random() * pool.length) | 0], false, 'world', hid);
-    } catch (_) {}
-    paint();
-  }
-  (function loop() { setTimeout(() => { ambient(); loop(); }, 7000 + Math.random() * 8000); })();
   setInterval(() => { if (!box.hidden) paint(); }, 1500);
+  setInterval(() => { if (!document.hidden) pullWorld(); }, 10000);
 
   feed.addEventListener('click', () => { if (typeof navTo === 'function') navTo('chat'); });
   box.querySelector('.hc-say').addEventListener('click', e => { e.stopPropagation(); quick.hidden = !quick.hidden; });
   quick.addEventListener('click', e => {
     const b = e.target.closest('[data-hc-q]'); if (!b) return;
     quick.hidden = true;
-    if (online()) { if (typeof navTo === 'function') navTo('chat'); return; }
-    const prevCh = P.social && P.social.channel;
-    try { if (P.social) P.social.channel = 'world'; if (typeof sendChat === 'function') sendChat(b.dataset.hcQ); else chatPush('Anh', b.dataset.hcQ, true, 'world'); }
-    finally { if (P.social && prevCh) P.social.channel = prevCh; }
-    lastKey = ''; paint();
+    if (typeof navTo === 'function') navTo('chat');
   });
   document.addEventListener('click', e => { if (!e.target.closest('#hvHubChat')) quick.hidden = true; });
 

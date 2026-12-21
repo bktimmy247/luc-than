@@ -173,7 +173,7 @@
     btn.className = 'art-landmark tower' + (locked ? ' locked' : '');
     btn.dataset.artGo = 'tower';
     btn.setAttribute('aria-label', 'Tháp');
-    const src = typeof towerArt === 'function' ? towerArt('hub') : 'assets/ui/tower/hub-icon.png';
+    const src = typeof towerArt === 'function' ? towerArt('hub') : 'assets/ui/tower/thap-son-143d58d7.webp';
     btn.innerHTML = `<img src="${src}" alt="" draggable="false"><span class="hv-tap-ring" aria-hidden="true"></span><span class="label">Tháp</span>`;
     btn.addEventListener('click', () => {
       if (locked) {

@@ -101,7 +101,12 @@
         "clip": "ultimate",
         "release": 2480,
         "hits": [
-          2880
+          2880,
+          2990,
+          3100,
+          3210,
+          3320,
+          3430
         ],
         "vfxEnd": 4032,
         "recovery": 4032,
@@ -109,7 +114,7 @@
           {
             "cue": "nghiep-hoa-tu-la-ultimate",
             "at": "release",
-            "lead": 0
+            "lead": 2300
           },
           {
             "cue": "nghiep-hoa-tu-la-ultimate-vfx",
@@ -118,11 +123,14 @@
           },
           {
             "cue": "nghiep-hoa-tu-la-ultimate-hit",
-            "at": "hit"
+            "at": "hit",
+            "hit": 0
           }
         ],
         "lunge": {
-          "dashMs": 240
+          "dashMs": 240,
+          "mode": "step",
+          "stepBodies": 0.3
         },
         "area": {
           "vfx": "vfx-ultimate",
@@ -199,6 +207,41 @@
               "alpha": 0.25,
               "scale": 1.15
             }
+          }
+        },
+        "wheels": {
+          "source": "owner 16/12/2026 revision 2: 'tula ko can ap sat nhu the ma chi can dung len hang truoc quan ta 1 chut xiu' va banh xe 'tan luon' sau khi lan qua hang dich (khong quay lai). Visual only: step stance (lunge.mode step), exactly 6 wheels, one-by-one launch removes the wheel from the orbit (6->0), roll across the enemy line and dissolve at the far end; hits [2880], power 2.8, area, cinematic and sfx unchanged.",
+          "vfx": "vfx-wheel",
+          "fire": "vfx-wheel-fire",
+          "count": 6,
+          "size": 0.62,
+          "big": 1.22,
+          "hop": 0.15,
+          "far": 0.62,
+          "every": 110,
+          "ms": 380,
+          "launchMs": 90,
+          "peak": 0,
+          "form": {
+            "from": 1380,
+            "step": 84,
+            "ms": 260
+          },
+          "orbit": {
+            "rx": 1.02,
+            "ry": 0.3,
+            "cx": 0,
+            "cy": 0.52
+          },
+          "color": "#ff7a2c",
+          "beat": {
+            "source": "owner 18/12/2026 ('e làm tiếp 545 548 đi', damage that lands with what you see): the 280% ulti lands in 6 beats, one per wheel, each when that wheel crosses the primary target (hits = hits[0] + i*every); total power, cues (hit cue stays on beat 0) and every owner-tuned block unchanged. On each beat the painted red flame plume of vfx-ultimate cell 13 erupts at the target, a little taller each wheel, tallest for the big last wheel. Source-over, no white flash.",
+            "plume": "vfx-wheel-plume",
+            "ms": 340,
+            "scale": 1,
+            "grow": 0.06,
+            "big": 1.15,
+            "alpha": 0.92
           }
         }
       }

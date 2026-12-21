@@ -12,7 +12,7 @@
   ];
   const ORDER = TIERS.flatMap(t => t.xs.map(x => ({ x, b: t.b, w: t.w })));
   const MAP = { ssr: 'g', ss: 'p', s: 'w', a: 'w', b: 'w' };
-  const LABEL = { g: 'SSR', p: 'SS', w: 'S' };
+  const LABEL = { g: 'SSR', p: 'SR', w: 'S' };
   const GLOW = { g: 'red', p: 'gold', w: 'purple' };
   const RANK = { g: 3, p: 2, w: 1 };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -67,6 +67,9 @@
     document.body.append(box);
     const stage = box.querySelector('.hsv-stage');
     const btn = box.querySelector('.hsv-btn');
+    // Owner 21/12/2026: cot sang don the SSR, bui va vong sang khi the cham dai, tia sang khi lat the SR/SSR (summon-fx.js).
+    let fx = null;
+    try { fx = window.HV_SUMMON_FX?.stageFx(stage) || null; } catch (_) {}
     const close = () => { timers.forEach(clearTimeout); box.remove(); };
 
     // hiem nhat nam tang tren
@@ -90,12 +93,12 @@
           <div class="hsv-face hsv-back"></div>
           <div class="hsv-face hsv-front"><div class="hsv-art">${art}</div><div class="hsv-frame"></div>
             <div class="hsv-name" style="font-size:${Math.max(5.6, Math.min(10, 80 / Math.max(1, [...name].length))).toFixed(1)}cqw">${esc(name)}</div></div>
-          <b class="hsv-rk">${LABEL[c.k]}</b></button>`;
+          <b class="hsv-rk">${c.p.shard ? 'MẢNH' : LABEL[c.k]}</b></button>`;
       const card = el.querySelector('.hsv-card');
       card.addEventListener('click', () => {
         if (!el.classList.contains('lit')) return;
         if (card.classList.contains('done')) openDetail(c.p.id, box);
-        else { card.classList.add('done'); if (c.k === 'g') showcase([cards.find(x => x.card === card)]); afterFlip(); }
+        else { card.classList.add('done'); try { fx?.flip(el, c.k); } catch (_) {} if (c.k === 'g') showcase([cards.find(x => x.card === card)]); afterFlip(); }
       });
       stage.appendChild(el);
       return { el, card, k: c.k, name, id: c.p.id, full: c.p.name };
@@ -109,6 +112,7 @@
       c.el.classList.add('lit');
       c.card.dataset.glow = GLOW[c.k];
       try { window.HV_ENH_FX?.attach(c.el); } catch (_) {}
+      try { fx?.land(c.el, c.k); } catch (_) {}
       if (c.k !== 'w') { stage.classList.remove('shake'); void stage.offsetWidth; stage.classList.add('shake'); }
       if (navigator.vibrate) navigator.vibrate(c.k === 'g' ? [40, 30, 80] : c.k === 'p' ? 25 : 8);
     }
@@ -141,14 +145,17 @@
       // roi tu tang duoi len tang tren; the SSR luon roi cuoi
       const seq = [...cards].reverse().sort((a, b) => (a.k === 'g') - (b.k === 'g'));
       let t = 0;
-      seq.forEach(c => { if (c.k === 'g') t += 450; fall(c, t); t += c.k === 'g' ? 700 : 220; });
+      seq.forEach(c => {
+        if (c.k === 'g') { const tb = t; T(() => { try { fx?.beam(c.el, c.k); } catch (_) {} }, tb); t += 450; }
+        fall(c, t); t += c.k === 'g' ? 700 : 220;
+      });
       T(() => { box.querySelector('.hsv-brush').classList.add('on'); btn.classList.add('on'); box.querySelector('.hsv-hint').classList.add('on'); }, t + 900);
       T(runTicker, t + 1500);
     }
     btn.onclick = () => {
       const todo = cards.filter(c => c.el.classList.contains('lit') && !c.card.classList.contains('done'))
         .sort((a, b) => RANK[a.k] - RANK[b.k]);
-      todo.forEach((c, i) => T(() => { c.card.classList.add('done'); afterFlip(); }, i * 140));
+      todo.forEach((c, i) => T(() => { c.card.classList.add('done'); try { fx?.flip(c.el, c.k); } catch (_) {} afterFlip(); }, i * 140));
       const ssr = todo.filter(c => c.k === 'g');
       if (ssr.length) T(() => showcase(ssr), todo.length * 140 + 450);
     };
@@ -285,8 +292,12 @@
           </div>
           <div class="hsv-tap">Chạm để tiếp tục</div>`;
         box.append(sc);
+        // Owner 21/12/2026: tia sang xoay va than vang bay sau tuong SSR.
+        let stopFx = null;
+        try { stopFx = window.HV_SUMMON_FX?.showcase(sc.querySelector('.hsv-pf')) || null; } catch (_) {}
         // Owner 2026-11-04: tuong o san dinh phai SONG - chay idle va mo thoai cua tuong.
-        const stop = idlePlay(sc, c.id, src);
+        const stopIdle = idlePlay(sc, c.id, src);
+        const stop = () => { stopIdle(); if (stopFx) stopFx(); };
         if (navigator.vibrate) navigator.vibrate([40, 30, 90]);
         let ok = false;
         T(() => { ok = true; }, 700);

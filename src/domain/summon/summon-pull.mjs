@@ -7,12 +7,25 @@ export const SPARK_SELECT = 120;
 export const SPARK_OWNED_SHARDS = 30;
 export const SPARK_OWNED_ESSENCE = 8;
 export const TEN_PULL_FLOOR = Object.freeze(['s', 'ss', 'ssr']);
+// Owner 2026-12-17: một lượt trượt cho 5 mảnh của một tướng SSR ngẫu nhiên.
+// Owner 2026-12-18: thêm lại bậc SR (ss) và S (s), mỗi hệ 2 S và 4 SR.
+export const SHARD_TIER = 'ssr_shard';
+export const SHARD_PULL_QTY = 5;
+// Quà tân thủ ×10 (owner 18/12/2026): số tướng mới chắc chắn có.
+export const STARTER_TEN_HEROES = 3;
+export const SUMMON_GUARANTEED_TIERS = Object.freeze(['ssr']);
 
+// Owner 18/12/2026: mỗi hệ 2 tướng S, 4 tướng SR, còn lại SSR (xem src/domain/hero/hero-tiers.mjs).
+// Giữ SSR 3% như cũ, thêm SR 9% và S 18%, phần còn lại là mảnh SSR.
 export const GACHA_RATES = Object.freeze([
   Object.freeze(['ssr', 3]),
-  Object.freeze(['ss', 12]),
-  Object.freeze(['s', 85])
+  Object.freeze(['ss', 9]),
+  Object.freeze(['s', 18]),
+  Object.freeze([SHARD_TIER, 70])
 ]);
+// Bé An (owner 18/12/2026) là SSR đặc biệt: ai cũng có từ đầu, nên không ra ở lượt gọi tướng
+// và không chọn được bằng Hồi Ức. Mảnh của bé vẫn có thể ra để nâng sao.
+export const SUMMON_HERO_EXCLUDED_IDS = Object.freeze(['be_an']);
 
 export const GACHA_DUP_SHARDS = Object.freeze({ ssr: 15, ss: 10, s: 6, a: 4, b: 3 });
 export const ESSENCE_BY_RARITY = Object.freeze({ ssr: 12, ss: 8, s: 5, a: 3, b: 2 });
@@ -45,7 +58,7 @@ export function gachaRatesSum(rates = GACHA_RATES) {
   return rates.reduce((sum, [, weight]) => sum + Number(weight || 0), 0);
 }
 
-export function validateSummonBanner(rates = GACHA_RATES, poolFor, guaranteedTiers = ['ssr', 's']) {
+export function validateSummonBanner(rates = GACHA_RATES, poolFor, guaranteedTiers = SUMMON_GUARANTEED_TIERS) {
   if (!Array.isArray(rates) || !rates.length) return { ok: false, reason: 'INVALID_RATES' };
   if (rates.some(([tier, weight]) => !tier || !Number.isFinite(weight) || weight < 0) ||
       Math.abs(gachaRatesSum(rates) - 100) > 0.0001) {
@@ -59,7 +72,9 @@ export function validateSummonBanner(rates = GACHA_RATES, poolFor, guaranteedTie
 
 export function poolOfCatalog(rosterIds, heroes, tier) {
   const ids = Array.isArray(rosterIds) ? rosterIds : Object.keys(heroes || {});
-  return ids.filter(id => heroes?.[id]?.rarity === tier);
+  const want = tier === SHARD_TIER ? 'ssr' : tier;
+  return ids.filter(id => heroes?.[id]?.rarity === want &&
+    (tier === SHARD_TIER || !SUMMON_HERO_EXCLUDED_IDS.includes(id)));
 }
 
 export function rollTier({ pity = 0, rng, rates = GACHA_RATES, pityAt = GACHA_PITY_AT } = {}) {
@@ -101,8 +116,13 @@ function economyOf(player) {
 export function prepareSummonPull(player, opts = {}) {
   const n = asInt(opts.n, 0);
   const free = !!opts.free;
-  if (![1, 10].includes(n) || (free && n !== 1)) {
+  // Quà tân thủ (owner 18/12/2026): tài khoản mới có một lượt ×10 không tốn ngọc, dùng một lần.
+  const starter = !!opts.starter;
+  if (![1, 10].includes(n) || (free && n !== 1) || (starter && (n !== 10 || free))) {
     return summonFail('INVALID_COUNT', 'Chỉ gọi ×1 hoặc ×10.');
+  }
+  if (starter && player?.flags?.starterTenPull !== 'ready') {
+    return summonFail('STARTER_USED', 'Quà tân thủ đã nhận rồi.');
   }
   const heroesCatalog = opts.heroes || {};
   const rosterIds = opts.rosterIds || Object.keys(heroesCatalog);
@@ -117,8 +137,8 @@ export function prepareSummonPull(player, opts = {}) {
     return summonFail('FREE_USED', 'Mai lại có lượt miễn phí nghen.');
   }
   const gems = Math.max(0, asInt(player?.gems, 0));
-  const cost = free ? 0 : (n === 10 ? GACHA_COST10 : GACHA_COST1);
-  if (!free && gems < cost) {
+  const cost = (free || starter) ? 0 : (n === 10 ? GACHA_COST10 : GACHA_COST1);
+  if (cost > 0 && gems < cost) {
     return summonFail('NOT_ENOUGH_GEMS', 'Không đủ 💎 — kiếm từ chương, điểm danh, mốc Sôi Nổi.');
   }
   const rng = typeof opts.rng === 'function' ? opts.rng : () => 0;
@@ -129,15 +149,32 @@ export function prepareSummonPull(player, opts = {}) {
     pity = rolled.pity;
     tiers.push(rolled.tier);
   }
-  if (n === 10 && !tiers.some(t => TEN_PULL_FLOOR.includes(t))) tiers[n - 1] = 's';
+  // Quà tân thủ: Chiêu Mộ giờ 97% ra mảnh, nên lượt ×10 đầu tiên chắc chắn có STARTER_TEN_HEROES tướng mới,
+  // đủ cùng bé An qua ải 1-1. Các lượt còn lại vẫn theo tỉ lệ thường.
+  if (starter) {
+    let need = STARTER_TEN_HEROES - tiers.filter(t => t === 'ssr').length;
+    for (let i = 0; i < tiers.length && need > 0; i++) {
+      if (tiers[i] !== 'ssr') { tiers[i] = 'ssr'; need--; }
+    }
+  }
   const heroState = cloneMap(player?.heroes);
   const shards = cloneMap(player?.shards);
   const economy = economyOf(player);
   const pulls = [];
   for (const tier of tiers) {
-    const pool = poolFor(tier);
+    let pool = poolFor(tier);
+    if (starter && tier !== SHARD_TIER) {
+      // Tướng chắc chắn của quà tân thủ là tướng mới, không trùng nhau và không trùng bé An.
+      const fresh = pool.filter(x => !(heroState[x] && heroState[x].owned));
+      if (fresh.length) pool = fresh;
+    }
     const id = pickId(pool, rng);
     if (!id) return summonFail('EMPTY_POOL', 'Chiêu Mộ tạm khóa: danh sách tướng chưa khớp cấu hình triệu hồi. Ngọc, bảo hiểm và lượt miễn phí được giữ nguyên.');
+    if (tier === SHARD_TIER) {
+      shards[id] = asInt(shards[id], 0) + SHARD_PULL_QTY;
+      pulls.push({ id, t: tier, dup: false, shard: true, sh: SHARD_PULL_QTY });
+      continue;
+    }
     const row = heroState[id] && typeof heroState[id] === 'object' ? { ...heroState[id] } : { owned: false };
     let dup = false;
     let sh = 0;
@@ -156,6 +193,7 @@ export function prepareSummonPull(player, opts = {}) {
   return {
     ok: true,
     pulls,
+    ...(starter ? { squad: starterSquadAfterPull(player?.squad, pulls) } : {}),
     gems: gems - cost,
     gemsSpent: cost,
     pity,
@@ -164,8 +202,29 @@ export function prepareSummonPull(player, opts = {}) {
     economy,
     summonCount: asInt(player?.summonCount, 0) + n,
     freePullDay: free ? day : asInt(player?.freePullDay, -1),
+    ...(starter ? { flags: { ...(player?.flags || {}), starterTenPull: 'used' } } : {}),
     clearedChapters: Array.isArray(player?.clearedChapters) ? player.clearedChapters.slice() : []
   };
+}
+
+// Quà tân thủ (owner 18/12/2026): bé An đi một mình chưa thắng nổi ải 1-1, nên tướng mới gọi được
+// tự vào các ô trống của đội (tối đa 6), tướng hiếm trước. Đội đang có giữ nguyên.
+const TIER_RANK = Object.freeze({ ssr: 0, ss: 1, s: 2 });
+export function starterSquadAfterPull(squad, pulls) {
+  const out = (Array.isArray(squad) ? squad : []).filter(x => x && x.id).map(x => ({ ...x }));
+  const seen = new Set(out.map(x => x.id));
+  const fresh = (Array.isArray(pulls) ? pulls : [])
+    .map((r, i) => ({ ...r, i }))
+    .filter(r => r && r.id && !r.dup && !r.shard && r.t !== SHARD_TIER)
+    .sort((a, b) => ((TIER_RANK[a.t] ?? 9) - (TIER_RANK[b.t] ?? 9)) || a.i - b.i);
+  for (const r of fresh) {
+    if (out.length >= 6) break;
+    if (seen.has(r.id)) continue;
+    seen.add(r.id);
+    const front = out.filter(x => x.row !== 'back').length;
+    out.push({ id: r.id, row: front < 3 ? 'front' : 'back' });
+  }
+  return out;
 }
 
 export function prepareSparkSelect(player, heroId, opts = {}) {
@@ -176,7 +235,7 @@ export function prepareSparkSelect(player, heroId, opts = {}) {
   const id = String(heroId || '');
   const catalog = opts.heroes || {};
   const def = catalog[id];
-  if (!def || def.rarity !== 'ssr') return summonFail('NOT_SSR', 'Chỉ chọn SSR.');
+  if (!def || def.rarity !== 'ssr' || SUMMON_HERO_EXCLUDED_IDS.includes(id)) return summonFail('NOT_SSR', 'Chỉ chọn SSR.');
   economy.spark -= SPARK_SELECT;
   const heroState = cloneMap(player?.heroes);
   const shards = cloneMap(player?.shards);

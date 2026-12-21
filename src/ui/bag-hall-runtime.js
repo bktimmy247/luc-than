@@ -42,22 +42,20 @@
       icon: 'assets/result-victory-v6/tinh-thong.png',
       stars: 3,
       tone: 'gold',
-      how: ['fest', 'camp'],
-      what: 'Sách tăng Tinh Thông tướng.',
-      use: 'Dùng cho tướng để tăng Tinh Thông. Rơi từ Bách Bảo Rương và Chinh chiến.',
-      action: 'Dùng',
-      go: 'heroes'
+      how: ['mail'],
+      what: 'Sách lưu niệm từ quà tặng.',
+      use: 'Chưa dùng được: Tinh Thông của tướng chưa mở. Sách chỉ đến từ quà tặng, không rơi trong trận.',
+      action: 'Chưa dùng được'
     },
     exp: {
       title: 'Sách EXP',
       icon: 'assets/result-victory-v6/sach-exp.png',
       stars: 3,
       tone: 'gold',
-      how: ['fest', 'camp'],
-      what: 'Sách kinh nghiệm tướng.',
-      use: 'Dùng cho tướng để tăng EXP. Rơi từ Bách Bảo Rương và Chinh chiến.',
-      action: 'Dùng',
-      go: 'heroes'
+      how: ['mail'],
+      what: 'Sách lưu niệm từ quà tặng.',
+      use: 'Chưa dùng được: tướng lên cấp bằng Vàng ở màn Tướng. Sách chỉ đến từ quà tặng, không rơi trong trận.',
+      action: 'Chưa dùng được'
     }
   };
 
@@ -94,7 +92,7 @@
       out.push(cell('t-' + rar, pic, '+' + (it.lvl || 0), name, {
         title: name, ic: '⚔️', icon: art ? `assets/items/equipment/slots/${art}-${rar}.webp` : undefined,
         qty: 1, tone: 'gold', how: ['hunt', 'forge'], lvl: it.lvl || 0, item: it, kind: slot ? 'Trang bị · ' + slot : 'Trang bị',
-        what: (slot ? slot + ' · ' : '') + 'phẩm ' + rar.toUpperCase().replace('SSR', 'S+').replace('SS', 'S') + ' · +' + (it.lvl || 0) + '.',
+        what: (slot ? slot + ' · ' : '') + 'phẩm ' + rar.toUpperCase() + ' · +' + (it.lvl || 0) + '.',
         use: 'Mặc cho tướng ở Đội hình. Cường hoá ở Rèn (vàng + Hoạt, tối đa +15).',
         action: 'Dùng', go: 'heroes'
       }));

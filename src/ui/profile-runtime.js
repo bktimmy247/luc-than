@@ -89,8 +89,13 @@
     const el = document.querySelector('#hubScreen .art-player .art-avatar') || document.querySelector('#hubScreen .art-avatar');
     if (!el) return;
     const id = profile().avatarId || leaderId();
-    const src = art(id, 'avatar') || art(id, 'card');
-    if (src) el.style.backgroundImage = 'url("' + src + '")';
+    // A face portrait (dialogue bust) reads better in the small hub circle than a full-body pose.
+    const face = typeof characterAsset === 'function' ? characterAsset(id, 'dialogue') : '';
+    const src = face || art(id, 'avatar') || art(id, 'card');
+    if (src) {
+      el.style.backgroundImage = 'url("' + src + '")';
+      el.style.setProperty('--hub-avatar-img', 'url("' + src + '")');
+    }
   }
   function loggedIn() {
     try { return typeof netOnline === 'function' && netOnline() && typeof NET === 'object' && !!NET.server && !!NET.token; } catch { return false; }
@@ -144,15 +149,49 @@
     }
     if (g.items && typeof g.items === 'object') {
       P.bag = P.bag || {};
+      const MATS = { 'material.tinh-luc': 'tinh', 'material.hoat-luc': 'hoat', 'material.gold': 'gold' };
       Object.keys(g.items).forEach(id => {
         const n = Math.floor(Number(g.items[id]) || 0);
-        if (id && n > 0) P.bag[id] = (P.bag[id] || 0) + n;
+        if (!id || n <= 0) return;
+        // Nguyên liệu rèn vào thẳng kho tiền tệ, trang bị vào kho đồ mặc được; còn lại mới là đạo cụ trong túi.
+        if (MATS[id]) { P[MATS[id]] = (P[MATS[id]] || 0) + n; return; }
+        const gear = /^equipment\.(weapon|armor|charm|boots)\.(b|a|s|ss|ssr)$/.exec(id);
+        if (gear) {
+          P.inventory = Array.isArray(P.inventory) ? P.inventory : [];
+          for (let i = 0; i < Math.min(n, 20); i++) {
+            const uid = (Number(P.itemSeq) || 0) + 1;
+            const it = typeof buildDropItem === 'function'
+              ? buildDropItem({ uid, slot: gear[1], rar: gear[2], source: 'stage', rollAffixes: typeof rollAffixes === 'function' ? rollAffixes : null })
+              : { uid, slot: gear[1], rar: gear[2], lvl: 0, mold: 'strike', affixes: [] };
+            if (!it) break;
+            it.from = 'gift';
+            P.itemSeq = uid;
+            P.inventory.push(it);
+          }
+          return;
+        }
+        P.bag[id] = (P.bag[id] || 0) + n;
       });
     }
     if (g.pets && typeof g.pets === 'object') {
-      P.pet = P.pet || { owned: {} };
-      P.pet.owned = P.pet.owned || {};
-      Object.keys(g.pets).forEach(id => { if (id) P.pet.owned[id] = true; });
+      // Một nguồn duy nhất: PET_MAX_LEVEL của account-pets (folded account-gear) — không hardcode lại.
+      const petMax = typeof PET_MAX_LEVEL === 'number' ? PET_MAX_LEVEL : 15;
+      Object.keys(g.pets).forEach(id => {
+        if (!id) return;
+        // Linh thú Trợ Trận (Kim Quy, Rồng Lạc…) sống ở P.pets.levels; thú đồng hành ở P.pet.owned.
+        const isCompanion = typeof DATA === 'object' && DATA.pets && DATA.pets[id];
+        if (isCompanion) {
+          if (typeof grantPet === 'function') grantPet(id, true);
+          else { P.pet = P.pet || { owned: {} }; P.pet.owned = P.pet.owned || {}; P.pet.owned[id] = true; }
+          return;
+        }
+        if (typeof normalizeAccountPets === 'function') P.pets = normalizeAccountPets(P.pets);
+        P.pets = P.pets || {};
+        P.pets.levels = P.pets.levels || {};
+        const want = Math.max(1, Math.floor(Number(g.pets[id]) || 1));
+        const cur = Number(P.pets.levels[id] && P.pets.levels[id].lvl) || 0;
+        P.pets.levels[id] = { lvl: Math.max(cur, Math.min(want, petMax)) };
+      });
     }
     if (typeof refreshStamina === 'function') refreshStamina();
     if (g.stam && P.stamina != null && typeof DATA === 'object') {
@@ -258,7 +297,10 @@
     const p = profile();
     p.vol = p.vol || {};
     p.vol[kind] = n;
-    if (kind === 'bgm') { if (typeof bgmPlayer !== 'undefined' && bgmPlayer) bgmPlayer.volume = n; window.HonVietAudio?.setMusicVolume?.(n); }
+    if (kind === 'bgm') {
+      if (typeof bgmPlayer !== 'undefined' && bgmPlayer) bgmPlayer.volume = n;
+      window.HonVietAudio?.setMusicVolume?.(n);
+    } else if (kind === 'sfx') window.HonVietSfx?.setVolume?.(n);
     saveP();
   }
   function open() {
@@ -378,11 +420,11 @@
     }
     if (m === 'settings') {
       const vol = profile().vol || {};
-      const bgm = vol.bgm != null ? vol.bgm : 0.7;
-      const sfx = vol.sfx != null ? vol.sfx : 1;
+      const bgm = window.HonVietAudioLevels?.get('bgm') ?? vol.bgm ?? 0.34;
+      const sfx = window.HonVietAudioLevels?.get('sfx') ?? vol.sfx ?? 1;
       return `<div class="hv-pf-mask"><div class="hv-pf-dialog hv-pf-settings" role="dialog">
         <h3>Cài đặt trò chơi</h3>
-        <label>Nhạc <input type="range" min="0" max="1" step="0.05" value="${bgm}" data-pf-vol="bgm"></label>
+        <label>Nhạc <input type="range" min="0" max="1" step="0.01" value="${bgm}" data-pf-vol="bgm"></label>
         <label>Hiệu ứng âm thanh <input type="range" min="0" max="1" step="0.05" value="${sfx}" data-pf-vol="sfx"></label>
         <p class="hv-pf-lang">Ngôn ngữ: <b>Tiếng Việt</b> (bản khác sắp có)</p>
         <div class="hv-pf-grid2">

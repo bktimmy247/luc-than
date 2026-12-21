@@ -234,7 +234,7 @@
     [/Mộng Lộ/g, 'Hành Tẩu'],
     [/Phúc Mộng/g, 'Phúc Duyên'],
     [/Mộng Tủy/g, 'Nội Đan'],
-    [/Mảnh mộng hiếm/g, 'Mảnh S+'],
+    [/Mảnh mộng hiếm/g, 'Mảnh SSR'],
     [/Người Dẫn Mộng|Người Kể Ấn/g, 'Người Kể Chuyện'],
     [/Kẻ Mất Ngủ|Người Giữ Ấn/g, 'AN'],
     [/Mộng Phố|Mộng Giới|Lục Châu|Mộng Châu|Cõi Mơ/g, 'Giang Hồ'],
@@ -397,7 +397,9 @@
       if (!reward.gold) return reward;
       if (pendingLoot?.commandId === commandId && commandId) return { ...pendingLoot.reward };
       if (reward.shards) {
-        const pool = Object.keys(DATA.heroes || {});
+        // Chỉ rút từ đội hình đang dùng (ưu tiên tướng trong đội), không rơi vào tướng nghỉ hay tướng ẩn.
+        const pool = typeof shardFocusPool === 'function' ? shardFocusPool('ssr')
+          : (typeof activeRosterIds === 'function' ? activeRosterIds() : Object.keys(DATA.heroes || {}));
         if (pool.length) reward.shardHero = pool[(Math.random() * pool.length) | 0];
         else reward.shards = 0;
       }

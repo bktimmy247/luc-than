@@ -22,6 +22,7 @@
     root.hidden = !open;
     root.classList.toggle('is-open', open);
     document.body.classList.toggle('team-3d-active', open);
+    window.HV_TEAM_IDLE?.setOpen(open);
   };
 
   const baseShowScreen = showScreen;

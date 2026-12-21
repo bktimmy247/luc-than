@@ -31,6 +31,9 @@
 .hva-box.ready::after{content:"";position:absolute;inset:-4%;border-radius:8%;box-shadow:0 0 0 2px rgba(255,226,140,.9),0 0 14px rgba(255,210,110,.85);
   animation:hvaPulse 1.4s ease-in-out infinite alternate;pointer-events:none}
 @keyframes hvaPulse{from{opacity:.45}to{opacity:1}}
+/* Quà tân thủ ×10 miễn phí sáng lên như ô miễn phí (owner 18/12/2026) */
+.hva-x10.free::after{content:"";position:absolute;inset:-6%;border-radius:12%;box-shadow:0 0 0 2px rgba(255,226,140,.9),0 0 14px rgba(255,210,110,.85);
+  animation:hvaPulse 1.4s ease-in-out infinite alternate;pointer-events:none}
 
 /* nut goi */
 .hva-btn{display:grid;place-items:center;align-content:center;color:#3e2410;font-weight:900;line-height:1.05;text-shadow:0 1px 0 rgba(255,240,200,.6)}
@@ -41,7 +44,6 @@
 .hva-btn.free{color:#7a2a08}
 
 /* dai giay mong + giay duoi */
-.hva-strip{position:absolute;left:9%;right:9%;top:78.5%;height:1.5%;display:grid;place-items:center;font-size:2.15cqw;font-weight:700;color:#4a2c12;white-space:nowrap}
 .hva-rates{position:absolute;left:8%;right:8%;top:83.6%;height:2.9%;display:grid;place-items:center;font-size:3.05cqw;font-weight:700;color:#3b2612}
 .hva-paper{position:absolute;left:9.5%;right:9.5%;top:87.4%;height:9.4%;display:flex;flex-direction:column;gap:1.1cqw;color:#3b2612;font-size:2.6cqw}
 .hva-meter{display:flex;align-items:center;gap:2cqw;font-weight:700}
@@ -63,5 +65,8 @@
 
 /* lop hieu ung tu linh tren te dan */
 .hva-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
-.hva-flash{position:fixed;inset:0;z-index:8999;pointer-events:none;background:#fff;opacity:0}
-.hva-strip{display:none}
+.hva-wash{position:fixed;inset:0;z-index:9500;pointer-events:none;opacity:0}
+/* Owner 21/12/2026: lop VFX tren dai bia va sau tuong SSR (summon-fx.js) */
+#hvSumReveal .hsv-stage>canvas.hsv-fx{position:absolute;inset:0;width:100%;height:100%;z-index:20;pointer-events:none}
+#hvSumReveal .hsv-pf>canvas.hsv-sfx:not(.hsv-glow):not(.hsv-hero){position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hva-starter-note{position:absolute;z-index:3;left:9%;right:9%;top:76%;padding:.65cqw 1cqw;border:1px solid #a66a35;border-radius:1.6cqw;background:#fff0cc;color:#542906;text-align:center;font-size:clamp(11px,2.9cqw,18px);font-weight:800;line-height:1.2;pointer-events:none}

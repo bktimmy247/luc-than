@@ -124,7 +124,7 @@ test('L154-T4 lazy loader boots idle only; ATK+VFX on action; shared 128 MiB LRU
   assert.doesNotMatch(patch, /spine/i);
 });
 
-test('L154-T5 wav SFX on HonVietSfx; 42 catalog stays 42; roster 12 closed', () => {
+test('L154-T5 wav SFX on HonVietSfx; S+ kit catalog stays 3; roster 12 closed', () => {
   assert.ok(exists('assets/audio/sfx/bach-dien/atk.wav'));
   assert.ok(exists('assets/audio/sfx/bach-dien/ult.wav'));
   const sfx = read('src/ui/audio-sfx-runtime.js');
@@ -134,8 +134,8 @@ test('L154-T5 wav SFX on HonVietSfx; 42 catalog stays 42; roster 12 closed', () 
   assert.doesNotMatch(read('assets/characters/bach-dien/skill1/skill.json'), /\.ogg/);
   assert.equal(getSplusHero('bach_dien')?.art.atlas, 'assets/characters/bach-dien/idle-atlas.webp');
   assert.deepEqual(validateSplusCatalog().errors, []);
-  assert.equal(SPLUS_HEROES.length, 42);
-  assert.equal(SPLUS_HEROES.filter(h => h.element === 'soul').length, 7);
+  assert.equal(SPLUS_HEROES.length, 3);
+  assert.equal(SPLUS_HEROES.filter(h => h.element === 'soul').length, 2);
   const index = read('index.html');
   assert.match(index, /OFFICIAL_ROSTER_12_IDS=Object\.freeze\(\[[^\]]*bach_dien/);
   const campaign = read('src/ui/campaign-scene.js');

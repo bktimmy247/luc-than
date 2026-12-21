@@ -4,13 +4,13 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 const source=readFileSync(new URL('../src/ui/audio-sfx-runtime.js',import.meta.url),'utf8');
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
-function fixture({pending,parent}={}) {
+function fixture({pending,parent,runtime=source}={}) {
   const played=[],fetched=[],dataset={};let now=1000;
   const audio={state:'running',destination:{},decodeAudioData:async b=>({bytes:b,duration:1}),
     createGain:()=>({gain:{},connect(){},disconnect(){}}),
     createBufferSource:()=>({connect(){},disconnect(){},start(){played.push(this.buffer);},stop(){}})};
   const window={HonVietAudio:{context:()=>audio},addEventListener(){}};window.parent=parent?.window||window;
-  vm.runInNewContext(source,{window,URL,console,Date:{now:()=>now},performance:{now:()=>now},setTimeout,clearTimeout,
+  vm.runInNewContext(runtime,{window,URL,console,Date:{now:()=>now},performance:{now:()=>now},setTimeout,clearTimeout,
     document:{baseURI:'https://game.example/',documentElement:{dataset},addEventListener(){},querySelectorAll:()=>[]},
     fetch:async url=>{fetched.push(url);return {ok:true,arrayBuffer:()=>pending?pending.promise:Promise.resolve(new ArrayBuffer(1))};}});
   return {window,bus:window.HonVietSfx,audio,played,fetched,dataset,advance:ms=>{now+=ms;}};
@@ -41,3 +41,24 @@ test('preparation timeout is bounded and does not convert into delayed playback'
   const pending=deferred(),f=fixture({pending});assert.equal(await f.bus.prepare('basic',{timeoutMs:10}),false);
   pending.resolve(new ArrayBuffer(1));await Promise.resolve();assert.equal(f.played.length,0);
 });
+const folded=readFileSync(new URL('../src/ui/folded/mobile-render-sfx-head.html',import.meta.url),'utf8');
+const production=folded.slice(folded.indexOf('>')+1,folded.lastIndexOf('</script>')).trim();
+for(const [label,runtime] of [['source',source],['production',production]]) {
+test(label+': a hub gesture warms UI only; active cues stay lazy and share the cache',async()=>{
+  const f=fixture({runtime});
+  f.audio.state='suspended';
+  f.audio.resume=()=>{f.audio.state='running';return Promise.resolve();};
+  assert.equal(await f.bus.unlock(),true);
+  assert.equal(await f.bus.unlock(),true);
+  const names=()=>f.fetched.map(url=>url.split('/sfx/').at(-1));
+  assert.deepEqual(names(),['se_button_click.mp3','se_icon_click.wav']);
+  assert.equal(f.played.length,0);
+  assert.equal(await f.bus.play('ui',{group:'ui'}),true);
+  const child=fixture({parent:f,runtime});
+  assert.equal(await child.bus.prepare('be-an-basic'),true);
+  assert.equal(await child.bus.play('be-an-basic',{maxDelayMs:250}),true);
+  assert.deepEqual(names(),['se_button_click.mp3','se_icon_click.wav','be-an/basic.wav']);
+  assert.equal(child.fetched.length,0);
+  assert.equal(f.played.length,2);
+});
+}

@@ -179,6 +179,10 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
   return result;
  }
  const result=e.act(actor.id,action,target?.id,{deferTichDao:true});if(!result.ok)return result;
+ // Owner 19/12/2026 ("Làm cả hai đợt"): the arena dims for the three strikes and the rain; every strike shakes
+ // the camera and holds the frame for a beat, harder each strike, the execution hardest (legacyUltFeel).
+ (typeof legacyUltFeel!=='undefined')&&legacyUltFeel.begin(actor,units.filter(u=>u.team!==actor.team&&u.hp>0),{dim:false,scene:'tich-dao'});
+ try{
  const spotOf=strike=>{
   if(typeof e.tichDaoStrikeTarget!=='function')return null;
   const victim=e.tichDaoStrikeTarget(actor.id,result.castId,strike);
@@ -204,19 +208,19 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
  {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
  if(!await at(775)){return {ok:false};}
  strikeVfx(0);
- e.resolveTichDaoImpact(actor,result.castId,0);
+ e.resolveTichDaoImpact(actor,result.castId,0);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,5,70,{k:0});
  
  updateTeamCounters();splusStateView();
  if(!await at(1191.667)){return {ok:false};}
  {const spot=info.spot||actor;spawnTichDaoVfx('vanish',spot.x,spot.y,info);}
  if(!await at(1441.667)){return {ok:false};}
  strikeVfx(1);
- e.resolveTichDaoImpact(actor,result.castId,1);
+ e.resolveTichDaoImpact(actor,result.castId,1);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,7,90,{k:1});
  
  updateTeamCounters();splusStateView();
  if(!await at(2330)){return {ok:false};}
  strikeVfx(2);
- e.resolveTichDaoImpact(actor,result.castId,2);
+ e.resolveTichDaoImpact(actor,result.castId,2);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,9,110,{k:2});
  
  updateTeamCounters();splusStateView();
  // Mưa kiếm kết liễu trong phase-08 (2330-2705ms), tối đa 2 mục tiêu.
@@ -228,7 +232,7 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
   const visible=getUnit(victim.id);if(visible)spawnTichDaoVfx('rain',visible.x,visible.y,info);
   tichDaoSfx('tich-dao-sword-rain',info);
   if(!await at(atMs+250))return {ok:false};
-  const ex=e.resolveTichDaoExecution(actor,result.castId,victim.id);
+  const ex=e.resolveTichDaoExecution(actor,result.castId,victim.id);(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,11,120,{kind:'execute',targets:[victim.id]});
   if(ex.executed.length){
    // Mist appears only on a successful execution, at the exact victim/rain anchor.
    spawnTichDaoVfx('mist',visible.x,visible.y,info,visible);
@@ -245,6 +249,7 @@ async function resolveTichDaoCast(e,info,actor,action,target,battleId){
  
  updateTeamCounters();splusStateView();
  e.finishTichDaoCast(actor,result.castId);return result;
+ }finally{(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);}
 }
 
 

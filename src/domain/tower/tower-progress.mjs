@@ -98,7 +98,7 @@ export function normalizeTower(tower) {
 }
 
 export function towerArt(kind) {
-  if (kind === 'hub') return 'assets/ui/tower/hub-icon.png';
+  if (kind === 'hub') return 'assets/ui/tower/thap-son-143d58d7.webp';
   if (kind === 'stage') return 'assets/ui/tower/night-pagoda.webp';
   if (findTowerTrial(kind)) return 'assets/ui/tower/seal-' + kind + '.png';
   return '';

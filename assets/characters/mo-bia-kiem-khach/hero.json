@@ -129,7 +129,17 @@
           "vfx": "vfx-ultimate",
           "anchor": "body",
           "scale": 1.6,
-          "shake": 7
+          "shake": 7,
+          "stage": {
+            "mode": "erupt",
+            "impactFrame": 2
+          },
+          "stageVariant": {
+            "kind": "sprout",
+            "fill": 4,
+            "source": "owner 17/12/2026 (\"tiếp tục làm vfx ulti các nhân vật e đề xuất đi\"), theo owner 14/12/2026 (\"vfx phong phú hơn ... nhiều cái bao phủ sân địch\"): additive, chỉ dùng clip ulti vẽ tay của tướng; rừng kiếm mộ: quạt kiếm chính bung giữa sân rồi từng cụm kiếm mộ đâm lên lác đác khắp sân địch",
+            "color": "#7a4ab8"
+          }
         },
         "cinematic": {
           "source": "huong-1 rollout 14/12/2026 (owner: 'làm toàn bộ tướng còn lại'): additive only; clip, hits, release, area and sfx unchanged. Anticipation before release 909, impact on hit 0 (1309)",
@@ -206,7 +216,90 @@
               "alpha": 0.25,
               "scale": 1.15
             }
-          }
+          },
+          "wash": {
+            "color": "#7a4ab8",
+            "from": 700,
+            "full": 1150,
+            "to": 2600,
+            "out": 400,
+            "ground": 0.24,
+            "tint": 0.15,
+            "edge": 0.3,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; phủ màu tím mộ địa"
+          },
+          "linger": {
+            "clip": "vfx-ultimate",
+            "frames": [
+              22,
+              23
+            ],
+            "band": [
+              0.55,
+              1
+            ],
+            "hit": 0,
+            "delay": 300,
+            "ms": 2400,
+            "size": 0.9,
+            "drop": 0,
+            "alpha": 0.8,
+            "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; mảnh kiếm và khói tím còn quanh chân địch vài nhịp"
+          },
+          "strike": [
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                2,
+                8
+              ],
+              "impact": 3,
+              "layer": "under",
+              "size": [
+                0.85,
+                0.95
+              ],
+              "entry": "rise",
+              "entryMs": 200,
+              "at": -300,
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 1: cụm kiếm mộ trồi lên sau lưng địch"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                2,
+                8
+              ],
+              "impact": 3,
+              "layer": "under",
+              "size": [
+                1,
+                1.1
+              ],
+              "entry": "rise",
+              "entryMs": 200,
+              "at": -60,
+              "flip": true,
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; đợt 2: cụm kiếm mộ lớn hơn trồi lên, quay ngược chiều"
+            },
+            {
+              "clip": "vfx-ultimate",
+              "frames": [
+                10,
+                15
+              ],
+              "impact": 13,
+              "size": [
+                0.95,
+                1.05
+              ],
+              "entry": "fall",
+              "entryMs": 260,
+              "from": 1.4,
+              "at": 0,
+              "source": "owner 18/12/2026 (\"Gộp, làm cả 6\", đợt 5 sau \"xong đề xuất tiếp các tướng khác nhé\"): additive, chỉ dùng hình vẽ tay của chính tướng, không chớp trắng; quạt kiếm lớn cắm xuống đúng cú trúng"
+            }
+          ]
         }
       }
     },

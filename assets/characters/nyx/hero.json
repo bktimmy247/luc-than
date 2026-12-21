@@ -28,7 +28,7 @@
     "basic": {
       "name": "Ma Trảo Xé Gió",
       "cost": 0,
-      "desc": "Gây 100% Công lên 1 mục tiêu và nhận 1 tầng Áp Suất. Nếu mục tiêu dưới 50% HP: 30% tỉ lệ chém thêm 1 nhát vuốt trái gây 40% Công.",
+      "desc": "Gây 60% Công lên 1 mục tiêu, luôn chí mạng, và nhận 1 tầng Áp Suất. 50% tỉ lệ chém thêm 1 nhát 60% Công chí mạng. Hạ gục mục tiêu: truy kích, về vị trí rồi lao lên địch kế tiếp gây 100% Công chí mạng, và truy kích tiếp nếu lại hạ gục.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Tử Ảnh Xuyên Tâm",
       "cost": 60,
-      "desc": "Dịch chuyển tới sát kẻ địch có % HP thấp nhất, chém X, khóa rồi đâm xuyên, kích nổ, về vị trí cũ. Gây 310% Công. Quá Tải (tiêu 5 tầng): bỏ qua 100% Khiên và 40% Phòng Thủ. Chắc chắn bạo kích nếu mục tiêu dưới 30% HP. Hạ gục: nhận Ảo Ảnh +50% Né Tránh trong 1 lượt.",
+      "desc": "Dịch chuyển tới sát kẻ địch có % HP thấp nhất và chém 3 nhát: chém X, chém ngang, đâm xuyên kích nổ. Mọi nhát đều chí mạng, tổng 200% Công nhân số địch còn sống (thấp nhất 310%). Hạ gục: truy kích, về vị trí rồi lao lên địch kế tiếp gây 100% Công chí mạng, và truy kích tiếp nếu lại hạ gục.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -89,30 +89,139 @@
           "to": 14,
           "at": 1600,
           "ms": 1900
+        },
+        "cinematic": {
+          "feel": {
+            "source": "owner 19/12/2026 (\"nâng cấp NYX lên 1 tầm cao mới\", \"giữ 3 nhát chém đó\", \"đánh đơn cũng 100% chí mạng\", \"Đánh thường\", \"atk hay ulti kết liễu địch sẽ liên kích sang tướng khác\"): her own painted frames and her own recorded cues only, no white; every basic is a crit: knock + flash in her colour on the hit",
+            "hit": 0,
+            "victim": {
+              "flash": 0.7,
+              "flashMs": 140,
+              "knock": 0.1,
+              "lift": 0.02,
+              "delay": 40,
+              "knockMs": 110,
+              "recoverMs": 380,
+              "color": "#b44fd6"
+            },
+            "shock": {
+              "radius": 1.2,
+              "strength": 0.06,
+              "ms": 380,
+              "squash": 0.4
+            }
+          }
+        },
+        "followUp": {
+          "source": "owner 19/12/2026 (\"nâng cấp NYX lên 1 tầm cao mới\", \"giữ 3 nhát chém đó\", \"đánh đơn cũng 100% chí mạng\", \"Đánh thường\", \"atk hay ulti kết liễu địch sẽ liên kích sang tướng khác\"): her own painted frames and her own recorded cues only, no white; 50% extra slash on the same foe, a kill chains (truy kích) to her next target (engine queue)",
+          "extra": {
+            "frames": [
+              6,
+              9
+            ],
+            "strike": 7,
+            "ms": 300,
+            "hold": 120,
+            "gap": 120,
+            "shake": 2,
+            "flash": 0.5,
+            "knock": 0.06,
+            "lift": 0.012,
+            "stop": 40,
+            "label": "ĐÁNH THÊM",
+            "cues": [
+              {
+                "cue": "nyx-basic"
+              },
+              {
+                "cue": "nyx-basic-hit",
+                "accent": true,
+                "gain": 0.9
+              }
+            ]
+          },
+          "chain": {
+            "frames": [
+              6,
+              9
+            ],
+            "strike": 7,
+            "ms": 340,
+            "hold": 160,
+            "gap": 200,
+            "distanceBodies": 0.45,
+            "shake": 4,
+            "flash": 0.75,
+            "knock": 0.1,
+            "lift": 0.02,
+            "stop": 60,
+            "label": "TRUY KÍCH",
+            "cues": [
+              {
+                "cue": "nyx-ultimate-vfx",
+                "at": "dash",
+                "accent": true,
+                "gain": 0.75
+              },
+              {
+                "cue": "nyx-basic"
+              },
+              {
+                "cue": "nyx-ultimate-hit",
+                "accent": true,
+                "gain": 0.95
+              }
+            ],
+            "returnMs": 200,
+            "homeMs": 120,
+            "dashMs": 240,
+            "dashFrames": [
+              4,
+              5
+            ],
+            "source": "owner 19/12/2026 (\"sửa lại truy kích ko phải liên kích tức là nhân vật trở lại vị trí rồi mới lại lao lên địch đánh tiếp\"): back to her own square, then the cú lướt dash onto the next foe"
+          }
         }
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 3980,
+        "release": 2300,
         "hits": [
+          2400,
+          3720,
           4380
         ],
         "vfxEnd": 5080,
         "recovery": 6037,
         "sfx": [
           {
+            "cue": "nyx-basic",
+            "at": "hit",
+            "hit": 0,
+            "lead": 140
+          },
+          {
+            "cue": "nyx-basic",
+            "at": "hit",
+            "hit": 1,
+            "lead": 140
+          },
+          {
             "cue": "nyx-ultimate",
-            "at": "release",
-            "lead": 0
+            "at": "hit",
+            "hit": 2,
+            "lead": 400
           },
           {
             "cue": "nyx-ultimate-vfx",
-            "at": "release",
-            "lead": 0
+            "at": "hit",
+            "hit": 2,
+            "lead": 400
           },
           {
             "cue": "nyx-ultimate-hit",
-            "at": "hit"
+            "at": "hit",
+            "hit": 2
           }
         ],
         "blink": {
@@ -129,8 +238,8 @@
           "dim": {
             "color": "#0a0412",
             "alpha": 0.45,
-            "from": 3350,
-            "full": 3700,
+            "from": 2150,
+            "full": 2400,
             "to": 4900,
             "out": 400
           },
@@ -148,14 +257,15 @@
             "factor": 0.06
           },
           "impact": {
-            "hit": 0,
+            "hit": 2,
             "flash": 0.12,
             "flashMs": 100,
-            "flashColor": "#f3d9ff",
+            "flashColor": "#b14cff",
             "shake": 7,
             "shakeMs": 420
           },
           "feel": {
+            "hit": 2,
             "charge": {
               "from": 700,
               "to": 1677,
@@ -189,6 +299,78 @@
               "alpha": 0.3,
               "glow": "#b14cff"
             }
+          },
+          "laps": {
+            "source": "owner 19/12/2026 (\"nâng cấp NYX lên 1 tầm cao mới\", \"giữ 3 nhát chém đó\", \"đánh đơn cũng 100% chí mạng\", \"Đánh thường\", \"atk hay ulti kết liễu địch sẽ liên kích sang tướng khác\"): her own painted frames and her own recorded cues only, no white; slash 1 (X, f7) and slash 2 (f11) land as passes building to the thrust burst (f13, the feel finale)",
+            "hold": 50,
+            "shake": 3,
+            "shakeGrow": 0.35,
+            "flash": 0.45,
+            "flashMs": 120,
+            "knock": 0.06,
+            "lift": 0.012,
+            "grow": 0.25,
+            "knockMs": 90,
+            "recoverMs": 260,
+            "cue": "nyx-basic-hit",
+            "gain": 0.6,
+            "gainStep": 0.12,
+            "color": "#b44fd6"
+          },
+          "wash": {
+            "color": "#b44fd6",
+            "from": 2150,
+            "full": 2650,
+            "to": 4900,
+            "out": 450,
+            "ground": 0.14,
+            "tint": 0.08,
+            "edge": 0.3,
+            "source": "owner 19/12/2026 (\"nâng cấp NYX lên 1 tầm cao mới\", \"giữ 3 nhát chém đó\", \"đánh đơn cũng 100% chí mạng\", \"Đánh thường\", \"atk hay ulti kết liễu địch sẽ liên kích sang tướng khác\"): her own painted frames and her own recorded cues only, no white; her purple over the three slashes"
+          }
+        },
+        "followUp": {
+          "source": "owner 19/12/2026 (\"nâng cấp NYX lên 1 tầm cao mới\", \"giữ 3 nhát chém đó\", \"đánh đơn cũng 100% chí mạng\", \"Đánh thường\", \"atk hay ulti kết liễu địch sẽ liên kích sang tướng khác\"): her own painted frames and her own recorded cues only, no white; a kill chains (truy kích) to her next target: blink beside it and slash (f10-12)",
+          "chain": {
+            "frames": [
+              10,
+              12
+            ],
+            "strike": 11,
+            "ms": 420,
+            "hold": 220,
+            "gap": 260,
+            "distanceBodies": 0.45,
+            "shake": 6,
+            "flash": 0.85,
+            "knock": 0.12,
+            "lift": 0.02,
+            "stop": 70,
+            "label": "TRUY KÍCH",
+            "cues": [
+              {
+                "cue": "nyx-ultimate-vfx",
+                "at": "dash",
+                "accent": true,
+                "gain": 0.8
+              },
+              {
+                "cue": "nyx-basic"
+              },
+              {
+                "cue": "nyx-ultimate-hit",
+                "accent": true,
+                "gain": 1
+              }
+            ],
+            "returnMs": 200,
+            "homeMs": 120,
+            "dashMs": 240,
+            "dashFrames": [
+              5,
+              6
+            ],
+            "source": "owner 19/12/2026 (\"sửa lại truy kích ko phải liên kích tức là nhân vật trở lại vị trí rồi mới lại lao lên địch đánh tiếp\"): back to her own square, then the cú lướt dash onto the next foe"
           }
         }
       }

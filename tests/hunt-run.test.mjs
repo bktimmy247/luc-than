@@ -57,9 +57,9 @@ test('L19-T1: live catalog frozen — 6⚡, 2 lượt, 60 hiệp, 3 boss, 3 kh�
   assert.equal(LIVE_HUNT.cost, 6);
   assert.equal(Object.isFrozen(HUNT_BOSSES), true);
   assert.equal(HUNT_BOSSES[0].id, 'ca_voi_nuot_trang');
-  assert.equal(HUNT_BOSSES[0].drop, 'hon_cay_bang');
-  assert.equal(HUNT_BOSSES[1].drop, 'ong_ke_that_nghiep');
-  assert.equal(HUNT_BOSSES[2].drop, 'ky_lan_ca_phe');
+  assert.equal(HUNT_BOSSES[0].drop, 'bach_ho_sat_than');
+  assert.equal(HUNT_BOSSES[1].drop, 'dang_phat_yeu_co');
+  assert.equal(HUNT_BOSSES[2].drop, 'thiet_thi_ma_quan');
 });
 
 test('L19-T2: todayBoss / HP / encounter keep live formulas', () => {
@@ -92,7 +92,7 @@ test('L19-T3: settle vàng/mảnh theo ST; hạ gục +💎40; không mutate inp
   const win = prepareHuntSettle(src, { day: 9, dmg: 8000, killed: false, addsDown: false, hpMax: 76500 });
   assert.equal(win.ok, true);
   assert.equal(win.gold, 400 + Math.floor(8000 / 40));
-  assert.equal(win.shards.hon_cay_bang, Math.floor(8000 / 6000));
+  assert.equal(win.shards.bach_ho_sat_than, Math.floor(8000 / 6000));
   assert.equal(win.so, 3);
   assert.equal(win.gems, 80);
   assert.equal(src.gold, 400);
