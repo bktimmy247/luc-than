@@ -1027,7 +1027,7 @@ html,body,body *{font-family:'HV UI','Asap Condensed','Arial Narrow',system-ui,s
 
 <!-- FRIENDS -->
 <div id="friendsScreen" class="screen">
-  <div class="pagehdr"><span class="back" data-nav="hub">‹</span><span class="ttl">Bạn Bè</span><span class="sub2">— kết giao · tặng thể lực · thăm đội hình</span></div>
+  <div class="pagehdr"><span class="back" data-nav="hub">‹</span><span class="ttl">Bạn Bè</span><span class="sub2">— kết giao · tặng thể lực</span></div>
   <div id="friendsBody"></div>
 </div>
 
@@ -6548,7 +6548,7 @@ function socialTrackPost(){ socialEnsureDay(); P.social.posts=Math.min(3,(P.soci
 function socialClaimDaily(){ socialEnsureDay(); if(P.social.claimed)return false; if((P.social.posts||0)<3){toast('Hôm nay cần trò chuyện đủ 3 lần trước.');return false;} P.social.claimed=true;P.social.rep=(P.social.rep||0)+1;P.gold+=120;persist();refreshResbar();toast('💬 Hoàn thành Giao Lưu Phố: +🪙120 · Uy tín phố +1');return true; }
 function setChatChannel(ch){ socialEnsureDay(); if(!CHAT_CHANNELS[ch]||!chatChannelOpen(ch)){toast(ch==='guild'?'Gia nhập Bang Hội trước đã.':'Cần có đội hình trước đã.');return;} P.social.channel=ch;P.social.seen[ch]=Date.now();persist();renderChat(); }
 function socialUnread(ch){ socialEnsureDay(); const seen=Number(P.social.seen[ch]||0); return (P.chat||[]).filter(m=>(m.channel||'world')===ch&&!m.me&&!m.heroId&&Number(m.t||0)>seen).length; }
-function sendChat(text){ text=(text||'').trim().slice(0,160); if(!text)return false; socialEnsureDay(); if(!netOnline()){ toast('Đăng nhập để trò chuyện với người chơi thật.'); return false; } const ch=P.social.channel||'world'; if(ch!=='world')return false; netSendChat(text); socialTrackPost(); return true; }
+function sendChat(text){ text=(text||'').trim().slice(0,160); if(!text)return false; socialEnsureDay(); if(!netOnline()){ toast('Đăng nhập để trò chuyện.'); return false; } const ch=P.social.channel||'world'; if(ch!=='world')return false; netSendChat(text); socialTrackPost(); return true; }
 function renderChat(){ const b=document.getElementById('chatBody');socialEnsureDay(); const on=netOnline();let ch=P.social.channel||'world';if(!chatChannelOpen(ch)){ch='world';P.social.channel='world';}
   P.social.seen[ch]=Date.now();persist();
   const tabs=Object.entries(CHAT_CHANNELS).map(([k,v])=>{const open=chatChannelOpen(k),u=socialUnread(k);return `<button class="btn ${k===ch?'gold':'ghost'} sm chatTab" data-ch="${k}" ${open?'':'disabled'}>${v.ic} ${v.label}${u?` · ${u}`:''}</button>`;}).join('');
@@ -6559,7 +6559,7 @@ function renderChat(){ const b=document.getElementById('chatBody');socialEnsureD
   const posts=Math.min(3,P.social.posts||0); const claimable=posts>=3&&!P.social.claimed;
   b.innerHTML=`<div class="section" style="padding:10px 12px"><div style="display:flex;gap:6px;flex-wrap:wrap">${tabs}</div><div style="font-size:11px;color:${ch==='world'&&on?'#3fd6a0':'var(--muted)'};margin-top:8px">${info}</div></div>
    <div class="section" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>Giao Lưu Phố</b> · ${posts}/3 <span style="color:#8790b8">· Uy tín ${P.social.rep||0}</span><div style="font-size:11px;color:#8790b8">Gửi 3 tin/ngày ở bất kỳ kênh nào. Không tạo buff combat.</div></div><button class="btn sm" id="socialClaim" ${claimable?'':'disabled'}>${P.social.claimed?'Đã nhận ✓':'Nhận 🪙120'}</button></div></div>
-   <div class="section" style="max-height:40vh;overflow-y:auto" id="chatFeed">${feed||(on?'<div style="color:#8790b8;font-size:12px">Chưa có tin nào — mở lời đi anh.</div>':'<div style="color:#8790b8;font-size:12px">Chưa nối máy chủ. Đăng nhập để trò chuyện với người chơi thật.</div>')}</div>
+   <div class="section" style="max-height:40vh;overflow-y:auto" id="chatFeed">${feed||(on?'<div style="color:#8790b8;font-size:12px">Chưa có tin nào — mở lời đi anh.</div>':'<div style="color:#8790b8;font-size:12px">Chưa nối máy chủ. Đăng nhập để trò chuyện.</div>')}</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px">${quick}</div>
    <div style="display:flex;gap:8px"><input id="chatInput" maxlength="160" placeholder="Nhắn vào ${CHAT_CHANNELS[ch].label}..." style="flex:1;background:#10152e;border:1px solid #2a3158;border-radius:10px;color:#e8ecff;padding:10px 12px;font-size:13px;font-family:inherit"><button class="btn sm" id="chatSend">Gửi</button></div>`;
   const cf=document.getElementById('chatFeed');if(cf)cf.scrollTop=99999; const ci=document.getElementById('chatInput'),cs=document.getElementById('chatSend');
@@ -6626,32 +6626,17 @@ function renderGuild(){ const b=document.getElementById('guildBody'); const mine
  b.querySelectorAll('.gjoin').forEach(x=>x.onclick=()=>{if(joinGuild(x.dataset.g))renderGuild();}); const gd=document.getElementById('gdonate');if(gd)gd.onclick=()=>{if(guildDonate())renderGuild();}; b.querySelectorAll('.gtech').forEach(x=>x.onclick=()=>{guildUpgradeTech(x.dataset.k);renderGuild();});b.querySelectorAll('.gmis').forEach(x=>x.onclick=()=>{guildClaimMission(x.dataset.id);renderGuild();});b.querySelectorAll('.gbuy').forEach(x=>x.onclick=()=>{guildBuy(x.dataset.k);renderGuild();});b.querySelectorAll('.gcamp').forEach(x=>x.onclick=()=>{guildCampaignClaim(Number(x.dataset.n));renderGuild();});b.querySelectorAll('.gwar').forEach(x=>x.onclick=()=>startGuildWar(x.dataset.id));const gb=document.getElementById('gboss');if(gb)gb.onclick=startGuildBoss;const gf=document.getElementById('gdef');if(gf)gf.onclick=saveGuildDefense; const oc=document.getElementById('openClanFromGuild');if(oc)oc.onclick=()=>navTo('clan'); }
 
 /* ---- Bạn Bè ---- */
-const FRIEND_SEEDS=[
- {id:'lan_den',name:'Lan Đèn',lv:54,power:286400,avatar:'🏮'},
- {id:'tho_ren_dem',name:'Thợ Rèn Đêm',lv:51,power:271900,avatar:'⚒️'},
- {id:'co_phat_thanh',name:'Cô Phát Thanh',lv:49,power:258600,avatar:'📻'},
- {id:'chu_tiem',name:'Chủ Tiệm Tạp Hóa',lv:47,power:244100,avatar:'🧺'},
- {id:'nguoi_gac',name:'Người Gác Cầu',lv:45,power:231700,avatar:'🌉'},
- {id:'ba_pho',name:'Bà Phở',lv:43,power:218900,avatar:'🍜'}
-];
+/* Owner 21/12/2026: màn Bạn bè chỉ có người chơi thật (/api/friends), không hảo hữu dựng sẵn. */
 function ensureFriends(){
-  P.friends=P.friends||{list:['lan_den','tho_ren_dem','co_phat_thanh','chu_tiem'],day:today(),sent:[],received:false};
-  if(P.friends.day!==today()){P.friends.day=today();P.friends.sent=[];P.friends.received=false;}
-  P.friends.list=Array.isArray(P.friends.list)?P.friends.list.filter(id=>FRIEND_SEEDS.some(f=>f.id===id)):[];
+  P.friends=P.friends||{day:today(),received:false};
+  if(P.friends.day!==today()){P.friends.day=today();P.friends.received=false;}
+  delete P.friends.list;delete P.friends.sent;
   return P.friends;
 }
-function friendById(id){return FRIEND_SEEDS.find(f=>f.id===id);}
-function friendSend(id){const f=ensureFriends();if(!f.list.includes(id)||f.sent.includes(id))return false;f.sent.push(id);persist();return true;}
-function friendAddSuggested(id){const f=ensureFriends();if(f.list.includes(id))return false;f.list.push(id);persist();return true;}
-function friendClaimStamina(){const f=ensureFriends();if(f.received)return false;const n=Math.min(20,f.list.length*3);P.stamina=Math.min(DATA.daily.stamCap,P.stamina+n);f.received=true;persist();refreshResbar();return n;}
+function friendClaimStamina(realCount){const f=ensureFriends();const n=Math.min(20,Math.max(0,Number(realCount)|0)*3);if(!n||f.received)return 0;P.stamina=Math.min(DATA.daily.stamCap,P.stamina+n);f.received=true;persist();refreshResbar();return n;}
 function renderFriends(){
-  const b=document.getElementById('friendsBody'),f=ensureFriends();
-  const cards=f.list.map(id=>{const x=friendById(id);if(!x)return'';const sent=f.sent.includes(id);return `<div class="quest"><div style="display:flex;align-items:center;gap:10px"><div style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#24170d;border:2px solid #c99949;font-size:23px">${x.avatar}</div><div><div class="qt">${x.name}</div><div class="qp">Lv.${x.lv} · Lực chiến ${hvShownPower(x.power).toLocaleString('vi-VN')}</div></div></div><button class="btn sm friendSend" data-fid="${x.id}" ${sent?'disabled':''}>${sent?'Đã tặng':'Tặng 3⚡'}</button></div>`;}).join('');
-  const suggested=FRIEND_SEEDS.filter(x=>!f.list.includes(x.id)).map(x=>`<button class="btn ghost sm friendAdd" data-fid="${x.id}">${x.avatar} Kết giao ${x.name}</button>`).join('');
-  b.innerHTML=`<div class="section"><h3>🤝 Bạn Bè · ${f.list.length}</h3><div class="sub2">Tính năng xã hội cá nhân. Gia Tộc đã được chuyển vào Bang Hội để không trùng cấp điều hướng.</div><div style="margin-top:9px"><button class="btn gold sm" id="friendClaim" ${f.received?'disabled':''}>${f.received?'Đã nhận hôm nay':'Nhận thể lực từ bạn'}</button></div></div><div class="section"><h3>💌 Danh sách bạn</h3>${cards||'<div class="sub2">Chưa có bạn bè.</div>'}</div><div class="section"><h3>✨ Gợi ý kết giao</h3><div style="display:flex;gap:8px;flex-wrap:wrap">${suggested||'<span class="sub2">Đã kết giao toàn bộ gợi ý hiện có.</span>'}</div></div>`;
-  b.querySelectorAll('.friendSend').forEach(x=>x.onclick=()=>{if(friendSend(x.dataset.fid)){toast('💌 Đã tặng 3 Thể Lực.');renderFriends();}});
-  b.querySelectorAll('.friendAdd').forEach(x=>x.onclick=()=>{if(friendAddSuggested(x.dataset.fid)){toast('🤝 Đã kết giao bạn mới.');renderFriends();}});
-  const fc=document.getElementById('friendClaim');if(fc)fc.onclick=()=>{const n=friendClaimStamina();toast(n?('⚡ Nhận '+n+' Thể Lực từ bạn bè.'):'Hôm nay đã nhận rồi.');renderFriends();};
+  const b=document.getElementById('friendsBody');ensureFriends();
+  if(b)b.innerHTML='<div class="section"><div class="sub2">Chưa có hảo hữu.</div></div>';
 }
 
 /* ---- Gia Tộc ---- */

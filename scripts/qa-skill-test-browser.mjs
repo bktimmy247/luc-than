@@ -22,7 +22,12 @@ const SPEEDS = [1,2,3];
 const TIMING_LIMIT_MS = 50;
 const EXPECTED_EVENT = {
   'linh-dong': action => action === 'ultimate' ? 'linh-dong-ult' : 'linh-dong-atk',
-  'bach-dien': action => action === 'ultimate' ? 'bach-dien-ult' : 'bach-dien-atk'
+  'bach-dien': action => action === 'ultimate' ? 'bach-dien-ult' : 'bach-dien-atk',
+  // Đình Lôi and Thầy Mo play their own authored sounds (audio-sfx-runtime.js:
+  // dinh-loi/atk.m4a, dinh-loi ultimate, thay-mo/ultimate.m4a), so the combat
+  // timing events carry those names, as owner-visual-review.js maps them.
+  'dinh-loi': action => action === 'ultimate' ? 'dinh-loi-ultimate' : action === 'basic' ? 'dinh-loi-atk' : null,
+  'thay-mo': action => action === 'ultimate' ? 'thay-mo-ultimate' : null
 };
 const VISUAL_CUE_SPEC = {
   'luc-anh': {
@@ -54,6 +59,17 @@ const VISUAL_CUE_SPEC = {
     ultimate:{src:'/assets/characters/bach-dien/ultimate_vfx-atlas.webp'}
   }
 };
+// Built atlases now carry a content hash (basic-projectile-atlas.0333a740865e69cb.png).
+// Match the spec's file to the drawn file with the hash, and only that file.
+function resolveVisualSpec(evidence, spec) {
+  if (!spec?.src) return spec;
+  const draws = evidence?.draws || {};
+  if (draws[spec.src]) return spec;
+  const dot = spec.src.lastIndexOf('.');
+  const stem = spec.src.slice(0, dot), ext = spec.src.slice(dot);
+  const hashed = Object.keys(draws).filter(key => key.startsWith(stem + '.') && key.endsWith(ext) && /^\.[0-9a-f]{8,}$/.test(key.slice(stem.length, key.length - ext.length)));
+  return hashed.length === 1 ? { ...spec, src: hashed[0] } : spec;
+}
 function timingContract(row) {
   const evidence = row.result?.evidence;
   const all = Array.isArray(evidence?.audioTiming) ? evidence.audioTiming : [];
@@ -76,7 +92,7 @@ function timingContract(row) {
     item.timingBasis !== 'web-audio-output-scheduled' ||
     item.audibleCueBasis !== 'decoded-buffer-envelope'
   );
-  const visualSpec = VISUAL_CUE_SPEC[row.hero]?.[row.canonicalAction] || null;
+  const visualSpec = resolveVisualSpec(evidence, VISUAL_CUE_SPEC[row.hero]?.[row.canonicalAction] || null);
   const visualTimes = authoredVisualCueTimes(evidence,visualSpec);
   const {cues:visualCues,bad:visualBad} = pairAuthoredAudioToVisual(scoped,visualTimes,TIMING_LIMIT_MS,visualSpec);
   const voice = Array.isArray(evidence?.audio) ? evidence.audio.filter(item => String(item.kind || '').startsWith('voice') && item.played === true) : [];
@@ -224,7 +240,7 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
       }
     }
 
-    run.lifecycle = { muteUnmute:null, exit:null, voiceMuteUnmute:null, voiceExit:null };
+    run.lifecycle = { muteUnmute:null, exit:null, ultimateNoVoice:null };
     const resetLifecycleSession = async () => {
       const previousSession = await page.evaluate('window.__SKILL_TEST_QA__.sessionIndex');
       await page.evaluate('window.__SKILL_TEST_QA__.reset()');
@@ -260,17 +276,29 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
         owner:owner===w?'iframe':'parent'
       };
     })()`);
-    const startLifecycleUltimate = async () => {
+    // Owner 2026-10-24: ultimates carry no voice-over any more (the brush
+    // calligraphy name announces them; voice files are for the hero screen
+    // only, see playLucAnhUltimateVoice in battle.html). The old voice
+    // mute/exit lifecycle can never start, so this checks the rule itself:
+    // a whole Lục Ảnh ultimate, sound on, must never start a combat voice.
+    const runLifecycleUltimateNoVoice = async () => {
       await page.wait('!document.querySelector(\'[data-action="ultimate"]\').disabled');
       await page.click('[data-action="ultimate"]');
       await page.wait('window.__SKILL_TEST_QA__.lastRun?.hero==="luc-anh"&&window.__SKILL_TEST_QA__.lastRun?.action==="ultimate"&&window.__SKILL_TEST_QA__.lastRun?.started===true',15000);
       const actionId=await page.evaluate('window.__SKILL_TEST_QA__.lastRun.actionId');
-      await page.wait(`(()=>{
-        const w=document.querySelector('#battleFrame').contentWindow;
-        const owner=(w.parent&&w.parent!==w&&w.parent.HonVietAudio)?w.parent:w;
-        return Number(owner.document.documentElement.dataset.voiceCombatActive||0)>0;
-      })()`,10000);
-      return {actionId,state:await voiceOwnerState()};
+      const start=await voiceOwnerState();
+      let maxActive=Number(start.active)||0,samples=1,complete=false;
+      const deadline=Date.now()+30000;
+      while(Date.now()<deadline){
+        const st=await voiceOwnerState();
+        maxActive=Math.max(maxActive,Number(st.active)||0);samples++;
+        complete=await page.evaluate('window.__SKILL_TEST_QA__.lastRun?.complete===true');
+        if(complete)break;
+        await sleep(100);
+      }
+      const end=await voiceOwnerState();
+      maxActive=Math.max(maxActive,Number(end.active)||0);
+      return {actionId,start,end,maxActive,samples,complete};
     };
 
     await resetLifecycleSession();
@@ -324,47 +352,12 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
     if(!run.lifecycle.exit.ok) throw new Error('Battle exit did not synchronously cancel scheduled combat audio');
 
     await resetLifecycleSession();
-    const voiceMutedStart = await startLifecycleUltimate();
-    await page.evaluate(`document.querySelector('#battleFrame').contentWindow.document.querySelector('#soundButton')?.click()`);
-    await page.wait(`(()=>{
-      const w=document.querySelector('#battleFrame').contentWindow;
-      const owner=(w.parent&&w.parent!==w&&w.parent.HonVietAudio)?w.parent:w;
-      return (owner.document.documentElement.dataset.voiceCombatActive||'0')==='0';
-    })()`,5000);
-    const voiceAfterMute = await voiceOwnerState();
-    await page.wait('window.__SKILL_TEST_QA__.lastRun?.complete===true',30000);
-    await page.evaluate(`document.querySelector('#battleFrame').contentWindow.document.querySelector('#soundButton')?.click()`);
-    const voiceResumedStart = await startLifecycleUltimate();
-    const voiceResumed = await voiceOwnerState();
-    run.lifecycle.voiceMuteUnmute = {
-      firstActionId:voiceMutedStart.actionId,
-      resumedActionId:voiceResumedStart.actionId,
-      beforeMute:voiceMutedStart.state,
-      afterMute:voiceAfterMute,
-      resumed:voiceResumed,
-      ok:Number(voiceMutedStart.state.active)>0 && voiceAfterMute.active==='0' &&
-        voiceAfterMute.sound===false && Number(voiceResumed.active)>0 && voiceResumed.sound===true
+    const ultimateNoVoice = await runLifecycleUltimateNoVoice();
+    run.lifecycle.ultimateNoVoice = {
+      ...ultimateNoVoice,
+      ok: ultimateNoVoice.complete===true && ultimateNoVoice.maxActive===0 && ultimateNoVoice.start.sound===true
     };
-    if(!run.lifecycle.voiceMuteUnmute.ok) throw new Error('Lục Ảnh combat voice did not stop/restart across mute/unmute');
-    await page.evaluate(`document.querySelector('#battleFrame').contentWindow.document.querySelector('#soundButton')?.click()`);
-    await page.wait('window.__SKILL_TEST_QA__.lastRun?.complete===true',30000);
-
-    await resetLifecycleSession();
-    const voiceExitStart = await startLifecycleUltimate();
-    await page.evaluate(`document.querySelector('#battleFrame').contentWindow.document.querySelector('#exitBattleButton')?.click()`);
-    await page.wait(`(()=>{
-      const w=document.querySelector('#battleFrame').contentWindow;
-      const owner=(w.parent&&w.parent!==w&&w.parent.HonVietAudio)?w.parent:w;
-      return (owner.document.documentElement.dataset.voiceCombatActive||'0')==='0';
-    })()`,5000);
-    const voiceAfterExit = await voiceOwnerState();
-    run.lifecycle.voiceExit = {
-      actionId:voiceExitStart.actionId,
-      beforeExit:voiceExitStart.state,
-      afterExit:voiceAfterExit,
-      ok:Number(voiceExitStart.state.active)>0 && voiceAfterExit.active==='0'
-    };
-    if(!run.lifecycle.voiceExit.ok) throw new Error('Battle exit did not synchronously stop Lục Ảnh combat voice');
+    if(!run.lifecycle.ultimateNoVoice.ok) throw new Error('Lục Ảnh ultimate must finish with sound on and no combat voice (owner 2026-10-24)');
 
     const beforeReset = await page.evaluate('window.__SKILL_TEST_QA__.sessionIndex');
     await page.click('#resetBattle');
@@ -376,10 +369,12 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
     run.exceptions = page.events.filter(event=>event.method==='Runtime.exceptionThrown');
     run.httpErrors = page.events.filter(event=>event.method==='Network.responseReceived'&&event.params.response.status>=400).map(event=>({url:event.params.response.url,status:event.params.response.status}));
     run.criticalHttpErrors = run.httpErrors.filter(item=>!item.url.includes('/favicon.ico'));
-    run.networkFailures = page.events.filter(event=>event.method==='Network.loadingFailed').map(event=>event.params);
+    // Name what failed to load, so a red run says which file it was.
+    const requestUrl = new Map(page.events.filter(event=>event.method==='Network.requestWillBeSent').map(event=>[event.params.requestId,event.params.request?.url]));
+    run.networkFailures = page.events.filter(event=>event.method==='Network.loadingFailed').map(event=>({...event.params,url:requestUrl.get(event.params.requestId)||null}));
     run.criticalNetworkFailures = run.networkFailures.filter(item=>!(item.canceled===true && item.type==='Media'));
     run.qaErrors = await page.evaluate('window.__SKILL_TEST_QA__.errors');
-    run.ok = run.actions.every(item=>item.ok) && run.lifecycle.muteUnmute?.ok===true && run.lifecycle.exit?.ok===true && run.lifecycle.voiceMuteUnmute?.ok===true && run.lifecycle.voiceExit?.ok===true && run.afterReset.ready===true && run.afterReset.resetCount>=1 && run.exceptions.length===0 && run.criticalHttpErrors.length===0 && run.criticalNetworkFailures.length===0 && run.qaErrors.length===0;
+    run.ok = run.actions.every(item=>item.ok) && run.lifecycle.muteUnmute?.ok===true && run.lifecycle.exit?.ok===true && run.lifecycle.ultimateNoVoice?.ok===true && run.afterReset.ready===true && run.afterReset.resetCount>=1 && run.exceptions.length===0 && run.criticalHttpErrors.length===0 && run.criticalNetworkFailures.length===0 && run.qaErrors.length===0;
     if (!run.ok) run.errors.push('Direct skill-test browser acceptance failed.');
   } catch (error) {
     run.ok=false;
@@ -405,7 +400,7 @@ export async function run() {
     }
     report.ok=report.runs.every(item=>item.ok);
     writeFileSync(resolve(out,'report.json'),JSON.stringify(report,null,2));
-    console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(item=>({name:item.name,ok:item.ok,actions:item.actions.map(row=>({hero:row.hero,action:row.action,speed:row.speed,temperature:row.temperature,sessionIndex:row.sessionIndex,ok:row.ok,timingOk:row.timingOk,actionId:row.actionId,snapApproach:row.snapApproach,maxOffsetMs:row.timing?.visualCues?.length?Math.max(...row.timing.visualCues.map(c=>Math.abs(Number(c.visualSignedOffsetMs)||0))):null,schedulerOffsetMs:row.timing?.cues?.length?Math.max(...row.timing.cues.map(c=>Math.abs(Number(c.signedCueOffsetMs)||0))):null,timingCount:row.timing?.count||0})),lifecycle:item.lifecycle,afterReset:item.afterReset,errors:item.errors,exceptions:item.exceptions?.length,httpErrors:item.httpErrors?.length,criticalHttpErrors:item.criticalHttpErrors?.length,networkFailures:item.networkFailures?.length,criticalNetworkFailures:item.criticalNetworkFailures?.length,qaErrors:item.qaErrors?.length}))},null,2));
+    console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(item=>({name:item.name,ok:item.ok,actions:item.actions.map(row=>({hero:row.hero,action:row.action,speed:row.speed,temperature:row.temperature,sessionIndex:row.sessionIndex,ok:row.ok,timingOk:row.timingOk,actionId:row.actionId,snapApproach:row.snapApproach,maxOffsetMs:row.timing?.visualCues?.length?Math.max(...row.timing.visualCues.map(c=>Math.abs(Number(c.visualSignedOffsetMs)||0))):null,visualOffsetsMs:(row.timing?.visualCues||[]).map(c=>Number.isFinite(Number(c.visualSignedOffsetMs))?Math.round(Number(c.visualSignedOffsetMs)):null),presentLagMs:(row.result?.evidence?.authoredAudioCues||[]).filter(e=>e?.actionId===row.actionId).map(e=>Number.isFinite(Number(e.presentLagMs))?Math.round(Number(e.presentLagMs)):null),leadInSkippedMs:(row.result?.evidence?.audioTiming||[]).filter(e=>e?.actionId===row.actionId||String(e?.actionId||'').startsWith(row.actionId+':')).map(e=>e.leadInSkippedMs??null),schedulerOffsetMs:row.timing?.cues?.length?Math.max(...row.timing.cues.map(c=>Math.abs(Number(c.signedCueOffsetMs)||0))):null,timingCount:row.timing?.count||0})),lifecycle:item.lifecycle,afterReset:item.afterReset,errors:item.errors,exceptions:item.exceptions?.length,httpErrors:item.httpErrors?.length,criticalHttpErrors:item.criticalHttpErrors?.length,networkFailures:item.networkFailures?.length,criticalNetworkFailures:item.criticalNetworkFailures?.length,criticalNetworkFailureList:(item.criticalNetworkFailures||[]).map(f=>({url:f.url,type:f.type,errorText:f.errorText,canceled:f.canceled})),qaErrors:item.qaErrors?.length}))},null,2));
     if(!report.ok) process.exitCode=1;
   } finally {
     await browser.close();
