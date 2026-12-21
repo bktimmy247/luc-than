@@ -12276,7 +12276,8 @@ function drawSplusToken(context, unit, time) {
   function __hvVfxLagFor(unit,move,paints=1){const v=__hvVfxShowLag.get(__hvVfxLagKey(unit,move));return Math.max(0,Math.min(120,Number.isFinite(v)?v:__hvPaintGapMs*paints));}
   function __hvNoteVfxShown(unit,plannedAt,move){
     const d=performance.now()-Number(plannedAt),key=__hvVfxLagKey(unit,move);if(!key||!(d>=0&&d<250))return;
-    const v=__hvVfxShowLag.get(key);__hvVfxShowLag.set(key,Number.isFinite(v)?v+(d-v)*.35:d);
+    // One stalled paint (a cold atlas decode) must not swing the next cue: each sample moves the estimate by at most 12 ms.
+    const v=__hvVfxShowLag.get(key);__hvVfxShowLag.set(key,Number.isFinite(v)?v+Math.max(-25,Math.min(25,d-v))*.5:Math.min(120,d));
     try{localStorage.setItem(__HV_VFX_LAG_STORE,JSON.stringify(Object.fromEntries([...__hvVfxShowLag].slice(-64))));}catch(_){}
   }
   let __hvZoneHudAt=-Infinity,__hvTelemetryAt=-Infinity;
