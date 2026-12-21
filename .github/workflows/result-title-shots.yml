@@ -35,6 +35,8 @@ jobs:
       - name: Screenshots on main (before)
         working-directory: main-src
         continue-on-error: true
+        env:
+          HV_EMIT_SHOTS: '1'
         run: |
           cp ../pr/scripts/qa-result-title-shots.mjs scripts/
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
@@ -42,6 +44,8 @@ jobs:
       - name: Screenshots on this branch (after)
         working-directory: pr
         continue-on-error: true
+        env:
+          HV_EMIT_SHOTS: '1'
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           dbus-run-session -- node scripts/qa-result-title-shots.mjs sau

@@ -25,6 +25,12 @@ try {
         const file = `${label}-${victory ? 'victory' : 'defeat'}-${name}.png`;
         await page.screenshot(resolve(out, file));
         report.shots.push({ file, title });
+        if (process.env.HV_EMIT_SHOTS === '1') {
+          // artifacts are not always downloadable; also print a JPEG copy into the job log
+          const sharp = (await import('sharp')).default;
+          const jpg = await sharp(resolve(out, file)).jpeg({ quality: 86 }).toBuffer();
+          console.log('HV_TITLE_SHOT:' + file.replace(/\.png$/, '.jpg') + ':' + jpg.toString('base64'));
+        }
         if (victory) {
           await page.click('#integratedResultV6 [data-result-action="confirm"]');
           await page.wait('!document.getElementById("integratedResultV6").classList.contains("show")', 10000);
