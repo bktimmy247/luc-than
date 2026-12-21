@@ -14078,12 +14078,12 @@ function drawBattleFootShadow(context,unit,time){
       const cy=foot-h*.5,rx=h*.46,ry=h*.62,t=time/1000,pulse=.85+.15*Math.sin(t*2.2+(u.slot||0));
       context.save();
       const fill=context.createRadialGradient(cx,cy,rx*.2,cx,cy,Math.max(rx,ry));
-      fill.addColorStop(0,"rgba("+look.fill+",0)");fill.addColorStop(.75,"rgba("+look.fill+","+(.10*pulse).toFixed(3)+")");fill.addColorStop(1,"rgba("+look.fill+","+(.24*pulse).toFixed(3)+")");
+      fill.addColorStop(0,"rgba("+look.fill+",0)");fill.addColorStop(.7,"rgba("+look.fill+","+(.16*pulse).toFixed(3)+")");fill.addColorStop(1,"rgba("+look.fill+","+(.34*pulse).toFixed(3)+")");
       context.fillStyle=fill;context.beginPath();context.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);context.fill();
-      context.strokeStyle="rgba("+look.rim+","+(.75*pulse).toFixed(3)+")";context.lineWidth=2.4;
+      context.strokeStyle="rgba("+look.rim+","+(.95*pulse).toFixed(3)+")";context.lineWidth=3;
       context.beginPath();context.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);context.stroke();
       context.save();context.beginPath();context.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);context.clip();
-      context.strokeStyle="rgba("+look.rim+","+(.32*pulse).toFixed(3)+")";context.fillStyle="rgba("+look.rim+","+(.5*pulse).toFixed(3)+")";context.lineWidth=1.3;
+      context.strokeStyle="rgba("+look.rim+","+(.5*pulse).toFixed(3)+")";context.fillStyle="rgba("+look.rim+","+(.65*pulse).toFixed(3)+")";context.lineWidth=1.6;
       if(look.look==="plates"){
         // honeycomb armour plates
         const r=h*.11,w=r*Math.sqrt(3);
