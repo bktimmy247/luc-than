@@ -12258,6 +12258,11 @@ function drawSplusToken(context, unit, time) {
   let audioContext = null;
   let lastFrame = performance.now();
   let __hvBattlePaintAt = lastFrame;
+  // PRESENT_LAG_V1 (owner 21/12/2026 "Dời lúc phát âm"): a VFX that starts when a timed wait ends is first drawn on
+  // the next painted frame, so the eye sees it about one paint interval after its start time. Keep a smoothed
+  // paint interval (real gaps only: pauses and hidden tabs are ignored) for the release cues of the authored SFX.
+  let __hvPaintGapMs = 1000/60;
+  function __hvNotePaintGap(gap){if(gap>0&&gap<250)__hvPaintGapMs+=(gap-__hvPaintGapMs)*.1;}
   let __hvZoneHudAt=-Infinity,__hvTelemetryAt=-Infinity;
   let targetIds = [];
   let targetTeam = null;
@@ -12819,7 +12824,13 @@ function __hvRequestBattleSkip() {
   function __hvScheduleAuthoredSfx(actor,action,cuePerformanceMs,cue,actionId,signal=null,sampleCue='onset',eventOverride=null){
     if(__hvIsSkipping())return Promise.resolve(false);
     const event=eventOverride||(action==='ultimate'?'ultimate':action==='skill'?'skill':'basic');
-    const item={actionId:actionId||null,actorId:actor?.id||null,sourceId:actor?.sourceId||actor?.sourceHeroId||actor?.id||null,action,event,cue,sampleCue,cuePerformanceMs,requestedPerformanceMs:performance.now()};
+    // A release cue names the moment a timed wait starts the VFX; it reaches the screen on the next paint
+    // (PRESENT_LAG_V1), so the hit sound is cued one smoothed paint interval later. Contact cues ride a sheet
+    // frame that is already picked from the paint time, so they keep their exact time.
+    const vfxStartPerformanceMs=cuePerformanceMs;
+    const presentLagMs=String(cue||'').startsWith('release:')?Math.max(0,Math.min(120,__hvPaintGapMs)):0;
+    if(Number.isFinite(Number(cuePerformanceMs)))cuePerformanceMs=Number(cuePerformanceMs)+presentLagMs;
+    const item={actionId:actionId||null,actorId:actor?.id||null,sourceId:actor?.sourceId||actor?.sourceHeroId||actor?.id||null,action,event,cue,sampleCue,cuePerformanceMs,vfxStartPerformanceMs,presentLagMs,requestedPerformanceMs:performance.now()};
     __hvAuthoredAudioCueEvents.push(item);
     if(__hvAuthoredAudioCueEvents.length>160)__hvAuthoredAudioCueEvents.splice(0,__hvAuthoredAudioCueEvents.length-160);
     if(!state.sound||!window.HonVietSfx?.play){item.result=false;return Promise.resolve(false);}
@@ -19225,6 +19236,7 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
     if(document.documentElement.classList.contains('hv-entry-boot')){lastFrame=time;requestAnimationFrame(render);return;}
     if(__HV_BATTLE_LOW_MEMORY&&time-__hvBattlePaintAt<1000/30){requestAnimationFrame(render);return;}
     if(__hvFps)__hvFps.begin();
+    __hvNotePaintGap(time-__hvBattlePaintAt);
     __hvBattlePaintAt=time;
     // CRIT_FEEL_V1: during a crit's hit-stop the frame holds (see battleHitStopTime in the hit feedback owner).
     time=battleHitStopTime(time);
