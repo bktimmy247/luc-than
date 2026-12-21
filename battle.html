@@ -12267,13 +12267,17 @@ function drawSplusToken(context, unit, time) {
   // A hero whose release VFX is started by a timed wait reaches the screen later still: the timer wakes, then the
   // first paint after it draws the effect. Measure, per hero, how long after its planned start the effect was really
   // first drawn, and cue that hero's next hit sound of the same move by that much (a projectile and an ultimate
-  // cloud reach the screen differently). Until that move has been seen once, use one paint. Only release effects count.
-  const __hvVfxShowLag=new Map();
+  // cloud reach the screen differently). Each battle loads a fresh page, so the numbers are kept on the device.
+  // Until a move has been seen once: one paint for a VFX the paint clock starts itself, two for one a timer starts
+  // (the timer wakes, the paint in progress has already begun, the next one draws it). Only release effects count.
+  const __HV_VFX_LAG_STORE='hv_vfx_show_lag_v1';
+  const __hvVfxShowLag=new Map((()=>{try{return Object.entries(JSON.parse(localStorage.getItem(__HV_VFX_LAG_STORE)||'{}')).filter(([key,v])=>typeof key==='string'&&Number.isFinite(v)&&v>=0&&v<250).slice(0,64);}catch(_){return [];}})());
   function __hvVfxLagKey(unit,move){const hero=String(unit?.sourceId||unit?.sourceHeroId||unit?.id||'');return hero&&move?hero+'|'+move:'';}
-  function __hvVfxLagFor(unit,move){const v=__hvVfxShowLag.get(__hvVfxLagKey(unit,move));return Math.max(0,Math.min(120,Number.isFinite(v)?v:__hvPaintGapMs));}
+  function __hvVfxLagFor(unit,move,paints=1){const v=__hvVfxShowLag.get(__hvVfxLagKey(unit,move));return Math.max(0,Math.min(120,Number.isFinite(v)?v:__hvPaintGapMs*paints));}
   function __hvNoteVfxShown(unit,plannedAt,move){
     const d=performance.now()-Number(plannedAt),key=__hvVfxLagKey(unit,move);if(!key||!(d>=0&&d<250))return;
     const v=__hvVfxShowLag.get(key);__hvVfxShowLag.set(key,Number.isFinite(v)?v+(d-v)*.35:d);
+    try{localStorage.setItem(__HV_VFX_LAG_STORE,JSON.stringify(Object.fromEntries([...__hvVfxShowLag].slice(-64))));}catch(_){}
   }
   let __hvZoneHudAt=-Infinity,__hvTelemetryAt=-Infinity;
   let targetIds = [];
@@ -12840,7 +12844,7 @@ function __hvRequestBattleSkip() {
     // (PRESENT_LAG_V1), so the hit sound is cued one smoothed paint interval later. Contact cues ride a sheet
     // frame that is already picked from the paint time, so they keep their exact time.
     const vfxStartPerformanceMs=cuePerformanceMs;
-    const presentLagMs=String(cue||'').startsWith('release:')?__hvVfxLagFor(actor,action):0;
+    const presentLagMs=String(cue||'').startsWith('release:')?__hvVfxLagFor(actor,action,cue==='release:first-vfx'?2:1):0;
     if(Number.isFinite(Number(cuePerformanceMs)))cuePerformanceMs=Number(cuePerformanceMs)+presentLagMs;
     const item={actionId:actionId||null,actorId:actor?.id||null,sourceId:actor?.sourceId||actor?.sourceHeroId||actor?.id||null,action,event,cue,sampleCue,cuePerformanceMs,vfxStartPerformanceMs,presentLagMs,requestedPerformanceMs:performance.now()};
     __hvAuthoredAudioCueEvents.push(item);
@@ -15440,7 +15444,7 @@ function playLinhDongSfx(action,info){
   const releaseAt=(Number(item.startedAt)||performance.now())+(Number(timeline?.releaseMs)||0)/(item.phase?.speed||item.playbackRate||1);
   // PRESENT_LAG_V1: the release VFX shows on the first paint after the release wait; cue the hit then.
   if(info)info.sfxCueAt=releaseAt;
-  const cuePerformanceMs=releaseAt+(typeof __hvVfxLagFor==='function'?__hvVfxLagFor(getUnit(item.actorId),normalized):0);
+  const cuePerformanceMs=releaseAt+(typeof __hvVfxLagFor==='function'?__hvVfxLagFor(getUnit(item.actorId),normalized,2):0);
   return __hvBattleAssets.playSfx(item,normalized==='ultimate'?'linh-dong-ult':'linh-dong-atk',{actionId:item.actionId||null,cue:'release:authored-marker',cuePerformanceMs,sampleCue:'onset',playbackRate:item.phase?.rate||1});
 }
 function startLinhDongFx(action,actor,target=null,info=null){
