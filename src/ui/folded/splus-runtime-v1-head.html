@@ -1111,7 +1111,9 @@
       if(!cast.nguyetDiepRage){
         cast.nguyetDiepRage=true;
         for(const t of friends(actor))heal(actor,t,stat(actor,'atk')*.8);
-        const ally=friends(actor).filter(t=>t!==actor).sort((a,b)=>damageDealtBy(b)-damageDealtBy(a)||stat(b,'atk')-stat(a,'atk'))[0];
+        // near-equal damage (within 1%, e.g. only rounding apart) counts as a tie, so the stronger ally gets the rage at any stat scale
+        const dealtBy=new Map(friends(actor).map(t=>[t,damageDealtBy(t)])),close=(a,b)=>Math.abs(a-b)<=Math.max(a,b)*.01;
+        const ally=friends(actor).filter(t=>t!==actor).sort((a,b)=>(close(dealtBy.get(a),dealtBy.get(b))?0:dealtBy.get(b)-dealtBy.get(a))||stat(b,'atk')-stat(a,'atk'))[0];
         if(ally){energy(actor,ally,100,'nguyetDiepMirror');emit('linhKinhRage',actor,ally,{amount:100});}
       }
     },
