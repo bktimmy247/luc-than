@@ -39,3 +39,12 @@ test('QA mode survives a Google/Facebook sign-in and never writes to the account
   assert.match(index, /netUploadSave=f;/);
   assert.match(index, /netScheduleSync=f;/);
 });
+
+test('QA link gives plenty of stamina in the sandbox only', () => {
+  assert.match(index, /const QA_STAMINA=9999;/);
+  assert.match(index, /profile\.stamina=Math\.max\(QA_STAMINA,Number\(profile\.stamina\)\|\|0\);/);
+  assert.match(index, /profile\.staminaTickAt=Date\.now\(\);/);
+  // The real save is snapshotted before QA stamina is applied, so it is never written to the account.
+  assert.ok(index.indexOf('let savedState=clone(P);') < index.indexOf('applyQa(P);'));
+  assert.match(index, /P\.stamina = \(Number\(P\.stamina\) \|\| 0\) \+ 9999;/);
+});
