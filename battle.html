@@ -4014,12 +4014,13 @@ function drawDinhLoiHero(context,unit,time){
     const item={clock,started:performance.now(),lead,sourceDuration};actor._legacyFixedVfx=item;return item;
   }
   async function waitLegacyFixedVfx(item,sourceTime,battleId){
+    item.plannedAt=item.started+vfxClockWall(item.clock,sourceTime);
     return sleepVisualMilliseconds(Math.max(0,vfxClockWall(item.clock,sourceTime)-(performance.now()-item.started)),battleId);
   }
   function legacyFixedDuration(item,sourceDuration){return sourceDuration/item.clock.rate;}
   function legacyFixedAge(unit,time){const item=unit._legacyFixedVfx;return item?vfxClockAge(item.clock,Math.max(0,time-item.started)):null;}
   let dinhLoiFx=null;
-  function startDinhLoiFx(kind,actor,target,duration=1000){dinhLoiFx={kind,actorId:actor?.id,targetId:target?.id||null,started:performance.now(),duration:Math.max(1,duration)};}
+  function startDinhLoiFx(kind,actor,target,duration=1000){dinhLoiFx={kind,actorId:actor?.id,targetId:target?.id||null,started:performance.now(),plannedAt:actor?._legacyFixedVfx?.plannedAt,duration:Math.max(1,duration)};}
   /* HV_ENEMY_VFX_DIRECTION_V1 */
 function battleVfxMirror(actor,sourceFacing=1){
  const override=actor?.visualFacing??actor?.facing;
@@ -4028,7 +4029,7 @@ function battleVfxMirror(actor,sourceFacing=1){
 }
   function drawDinhLoiFx(context,time){
     const fx=dinhLoiFx;if(!fx)return;const elapsed=time-fx.started;if(elapsed<0)return;if(elapsed>=fx.duration){dinhLoiFx=null;return;}
-    const actor=getUnit(fx.actorId),target=getUnit(fx.targetId);if(!actor)return;
+    const actor=getUnit(fx.actorId),target=getUnit(fx.targetId);if(!actor)return;if(!fx.shown){fx.shown=true;if(typeof __hvNoteVfxShown==='function')__hvNoteVfxShown(actor,fx.plannedAt);}
     const p=Math.max(0,Math.min(1,elapsed/fx.duration)),frame=dinhLoiFrame(elapsed/fx.duration*DINH_LOI_ACTION_MS,false);
     if(fx.kind==="basicProjectile"&&target){const x=actor.x+(target.x-actor.x)*p,y=actor.y-82+(target.y-actor.y)*p;drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicProjectile,frame,x,y,300,169,{baseline:84,flip:battleVfxMirror(actor)});}
     else if(fx.kind==="basicImpact"&&target)drawDinhLoiAtlasFrame(context,DINH_LOI_IMAGES.basicImpact,frame,target.x,target.y,370,208,{baseline:104,screen:true,flip:battleVfxMirror(actor)});
@@ -4126,8 +4127,8 @@ function lucAnhPlaybackRate(){const v=Number(state?.speed)||1;return v===2||v===
     context.drawImage(image,sx,sy,cellW,cellH,Math.round(-drawW*.5),Math.round(-drawH+baseline),Math.round(drawW),Math.round(drawH));
     context.restore();return true;}
 function drawLucAnhHero(context,unit,time){if(!isLucAnh(unit))return false;let key="idle",loop=true;if(unit.hp<=0){key="defeated";loop=false;}else if(unit.state==="hurt"){key="hurt";loop=false;}else if(unit.state==="run"){key="run";loop=true;}else if(unit.state==="attack"){key="attack";loop=false;}else if(unit.state==="skill1"){key="skill1";loop=false;}else if(unit.state==="ultimate"){key="ultimate";loop=false;}const meta=LUC_ANH_META[key],rawElapsed=key==="idle"?time:Math.max(0,time-(unit.stateStarted||time)),elapsed=(unit.hp>0&&["attack","skill1","ultimate"].includes(key)?legacyFixedAge(unit,time):null)??rawElapsed*(unit.hp<=0?(unit.defeatFallPlaybackRate||lucAnhPlaybackRate()):lucAnhPlaybackRate()),frame=lucAnhFrame(key,elapsed,loop);context.save();{const f=CUSTOM_ALPHA["luc-anh"][key],b=lucAnhDisplayBaseline(key);context.translate(0,b);context.scale(f,f);context.translate(0,-b);}context.shadowColor="rgba(133,103,55,.34)";context.shadowBlur=["attack","skill1","ultimate"].includes(key)?15:5;const lucAnhVisualSize=lucAnhDisplaySize(key),lucAnhBaseline=lucAnhDisplayBaseline(key);const drawn=drawLucAnhAtlas(context,key,frame,0,0,lucAnhVisualSize,lucAnhVisualSize,{baseline:lucAnhBaseline});context.restore();return __hvHeroVisibility.finish(context,'luc-anh',unit,time,drawn,drawLucAnhHero);}
-  function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),duration:Math.max(1,duration)});}
-  function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0)return true;if(elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
+  function startLucAnhFx(kind,actor,target=null,duration=1000){lucAnhFx.push({kind,actorId:actor?.id,targetId:target?.id||null,team:actor?.team,started:performance.now(),plannedAt:actor?._legacyFixedVfx?.plannedAt,duration:Math.max(1,duration)});}
+  function drawLucAnhFx(context,time){lucAnhFx=lucAnhFx.filter(fx=>{const elapsed=time-fx.started;if(elapsed<0)return true;if(elapsed>=fx.duration)return false;const actor=getUnit(fx.actorId);if(!actor)return false;if(!fx.shown){fx.shown=true;if(typeof __hvNoteVfxShown==='function')__hvNoteVfxShown(actor,fx.plannedAt);}const target=getUnit(fx.targetId),key=fx.kind,m=LUC_ANH_META[key],frame=lucAnhFrame(key,elapsed/fx.duration*(m.frames*m.ms),false),p=Math.max(0,Math.min(1,elapsed/fx.duration));
     if(key==="basicProjectile"&&target){const from=lucAnhAnchor(actor,"castAnchor"),to=lucAnhAnchor(target,"hitAnchor"),x=from.x+(to.x-from.x)*p,y=from.y+(to.y-from.y)*p,sc=LUC_ANH_SPATIAL.vfxScale.basicProjectile;drawLucAnhAtlas(context,key,frame,x,y,300*sc,206*sc,{baseline:103,flip:actor.team===TEAM_ENEMY,alpha:.98});}
     else if(key==="basicImpact"&&target){const hit=lucAnhAnchor(target,"hitAnchor"),sc=LUC_ANH_SPATIAL.vfxScale.basicImpact;drawLucAnhAtlas(context,key,frame,hit.x,hit.y,350*sc,241*sc,{baseline:120,screen:true,alpha:.96,flip:battleVfxMirror(actor)});}
     else if(key==="skill1Vfx"){const enemyTeam=actor.team===TEAM_PLAYER?TEAM_ENEMY:TEAM_PLAYER,sc=LUC_ANH_SPATIAL.vfxScale.skill1Vfx;units.filter(u=>u.team===enemyTeam&&u.hp>0).forEach(u=>{const hit=lucAnhAnchor(u,"hitAnchor");drawLucAnhAtlas(context,key,frame,hit.x,hit.y,250*sc,172*sc,{baseline:86,screen:true,alpha:.92,flip:battleVfxMirror(actor)});});}
@@ -12263,6 +12264,16 @@ function drawSplusToken(context, unit, time) {
   // paint interval (real gaps only: pauses and hidden tabs are ignored) for the release cues of the authored SFX.
   let __hvPaintGapMs = 1000/60;
   function __hvNotePaintGap(gap){if(gap>0&&gap<250)__hvPaintGapMs+=(gap-__hvPaintGapMs)*.1;}
+  // A hero whose release VFX is started by a timed wait reaches the screen later still: the timer wakes, then the
+  // first paint after it draws the effect. Measure, per hero, how long after its planned start the effect was really
+  // first drawn, and cue that hero's next hit sound by that much. Until a hero has been seen once, use one paint.
+  const __hvVfxShowLag=new Map();
+  function __hvVfxLagKey(unit){return String(unit?.sourceId||unit?.sourceHeroId||unit?.id||'');}
+  function __hvVfxLagFor(unit){const v=__hvVfxShowLag.get(__hvVfxLagKey(unit));return Math.max(0,Math.min(120,Number.isFinite(v)?v:__hvPaintGapMs));}
+  function __hvNoteVfxShown(unit,plannedAt){
+    const d=performance.now()-Number(plannedAt),key=__hvVfxLagKey(unit);if(!key||!(d>=0&&d<250))return;
+    const v=__hvVfxShowLag.get(key);__hvVfxShowLag.set(key,Number.isFinite(v)?v+(d-v)*.35:d);
+  }
   let __hvZoneHudAt=-Infinity,__hvTelemetryAt=-Infinity;
   let targetIds = [];
   let targetTeam = null;
@@ -12828,7 +12839,7 @@ function __hvRequestBattleSkip() {
     // (PRESENT_LAG_V1), so the hit sound is cued one smoothed paint interval later. Contact cues ride a sheet
     // frame that is already picked from the paint time, so they keep their exact time.
     const vfxStartPerformanceMs=cuePerformanceMs;
-    const presentLagMs=String(cue||'').startsWith('release:')?Math.max(0,Math.min(120,__hvPaintGapMs)):0;
+    const presentLagMs=String(cue||'').startsWith('release:')?__hvVfxLagFor(actor):0;
     if(Number.isFinite(Number(cuePerformanceMs)))cuePerformanceMs=Number(cuePerformanceMs)+presentLagMs;
     const item={actionId:actionId||null,actorId:actor?.id||null,sourceId:actor?.sourceId||actor?.sourceHeroId||actor?.id||null,action,event,cue,sampleCue,cuePerformanceMs,vfxStartPerformanceMs,presentLagMs,requestedPerformanceMs:performance.now()};
     __hvAuthoredAudioCueEvents.push(item);
@@ -15425,13 +15436,16 @@ function playLinhDongSfx(action,info){
   if(!normalized)return Promise.resolve(false);
   const timeline=LINH_DONG_TIMELINE[normalized];
   const item=info||{battleId:state.battleId,startedAt:performance.now(),actionId:null};
-  const cuePerformanceMs=(Number(item.startedAt)||performance.now())+(Number(timeline?.releaseMs)||0)/(item.phase?.speed||item.playbackRate||1);
+  const releaseAt=(Number(item.startedAt)||performance.now())+(Number(timeline?.releaseMs)||0)/(item.phase?.speed||item.playbackRate||1);
+  // PRESENT_LAG_V1: the release VFX shows on the first paint after the release wait; cue the hit then.
+  if(info)info.sfxCueAt=releaseAt;
+  const cuePerformanceMs=releaseAt+(typeof __hvVfxLagFor==='function'?__hvVfxLagFor(getUnit(item.actorId)):0);
   return __hvBattleAssets.playSfx(item,normalized==='ultimate'?'linh-dong-ult':'linh-dong-atk',{actionId:item.actionId||null,cue:'release:authored-marker',cuePerformanceMs,sampleCue:'onset',playbackRate:item.phase?.rate||1});
 }
 function startLinhDongFx(action,actor,target=null,info=null){
   const normalized=normalizeLinhDongAction(action);if(!normalized||!actor)return false;
   const timeline=LINH_DONG_TIMELINE[normalized];
-  linhDongFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createLinhDongTimelineController(normalized,{timeline}),phase:info?.phase||makeVfxClock("linh-dong",normalized==="atk"?"basic":"ultimate",timeline.releaseMs,timeline.recoveryEndMs,1),startedAt:info?.startedAt||performance.now(),releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
+  linhDongFx={action:normalized,kind:normalized==='ultimate'?'ultimateVfx':'atkVfx',actorId:actor.id,targetId:target?.id||null,clock:info?.clock||createLinhDongTimelineController(normalized,{timeline}),phase:info?.phase||makeVfxClock("linh-dong",normalized==="atk"?"basic":"ultimate",timeline.releaseMs,timeline.recoveryEndMs,1),startedAt:info?.startedAt||performance.now(),plannedAt:info?.sfxCueAt,releaseMs:timeline.releaseMs,recoveryEndMs:timeline.recoveryEndMs};
   return true;
 }
 function drawLinhDongFx(context,time){
@@ -15447,6 +15461,7 @@ function drawLinhDongFx(context,time){
   const vfxDuration=recoveryWindow;
   const vfxElapsed=Math.max(0,elapsed-fx.releaseMs);
   if(vfxElapsed>=vfxDuration){linhDongFx=null;return;}
+  if(!fx.shown){fx.shown=true;if(typeof __hvNoteVfxShown==='function')__hvNoteVfxShown(actor,fx.plannedAt);}
   const sourceDuration=Math.max(1,Number(clip?.durationMs)||Number(timeline?.combinedVfx?.sourceDurationMs)||4000);
   const sourceElapsed=(vfxElapsed/vfxDuration)*sourceDuration;
   const target=getUnit(fx.targetId),frame=linhDongFrame(fx.kind,sourceElapsed,false),p=Math.max(0,Math.min(1,vfxElapsed/vfxDuration));
