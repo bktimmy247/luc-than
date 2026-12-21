@@ -42,13 +42,10 @@ export function createSplusMechanics(options={}) {
   const adjacent=(target,list)=>list.filter(v=>v!==target&&near(target,v)===1).sort(bySlot);
   const opposite=(actor,list)=>{const first=front(list),column=(first.length?first:list).slice().sort(bySlot);return column.find(v=>v.slot%3===actor.slot%3)||column[0];};
   const weakestBack=list=>weakest(back(list).length?back(list):list)[0];
-  const strongestBack=list=>strongest(back(list).length?back(list):list)[0];
   // Ảnh Bộ hunts the deepest back-line foe: the column farthest from the
   // attacker's column, ties broken toward the lower slot.
   const farthestFrom=actor=>list=>list.slice().sort((a,b)=>
     Math.abs(b.slot%3-actor.slot%3)-Math.abs(a.slot%3-actor.slot%3)||bySlot(a,b));
-  const enraged=list=>list.slice().sort((a,b)=>b.energy-a.energy||bySlot(a,b));
-  const enragedBack=list=>enraged(back(list).length?back(list):list)[0];
   const random=list=>{const result=list.slice();for(let i=result.length-1;i>0;i--){const j=Math.min(i,Math.floor(clamp(rng('splus.targets'),0,0.999999999)*(i+1)));[result[i],result[j]]=[result[j],result[i]];}return result;};
   const hardCC=new Set(['stun','sleep','paralysis','timeFreeze','stasis','fear']);
   const control=new Set([...hardCC,'root','disarm','silence','hardSilence','confusion','entangle']);
@@ -91,7 +88,7 @@ export function createSplusMechanics(options={}) {
         if(rng('splus.control-reflect')<n(ward.chance,.35)){emit('controlReflect',target,source,{effect:type,iconId:ward.iconId});
           return addStatus(target,source,{...effect,reflected:true,sourceHeroId:ward.sourceHeroId,iconId:ward.iconId});}
       }
-      const resistance=clamp(n(target.effectResist)+modifiers(target).resist+(type==='stun'&&key(target)==='giang_quan'&&target.slot<3&&passive(target)?0.2:0));
+      const resistance=clamp(n(target.effectResist)+modifiers(target).resist);
       if(resistance>0&&rng('splus.resistance')<resistance){emit('resist',source,target,{effect:type});return null;}
     }
     const same=statuses(target).find(s=>s.type===type&&s.sourceId===(source?.id||null));
@@ -99,7 +96,6 @@ export function createSplusMechanics(options={}) {
     const expiresRound=turns==null?null:round+turns+(target.splus.lastActRound===round?1:0);
     const entry={...effect,type,splus:true,polarity:effect.polarity||(harmful.has(type)?'debuff':'buff'),sourceId:source?.id||null,sourceHeroId:effect.sourceHeroId||source?.sourceId||null,iconId:effect.iconId||def(source)?.iconId||null,stacks:Math.min(n(effect.maxStacks,1),n(effect.stacks,1)+(effect.stack?same?.stacks||0:0)),maxStacks:n(effect.maxStacks,1),turns,expiresRound,appliedRound:round,ticksLeft:turns};
     if(same)Object.assign(same,entry);else target.statuses.push(entry);
-    if(key(target)==='cuu_trieu'&&['silence','hardSilence','stun'].includes(type))target.splus.memory.cadence=Math.floor(n(target.splus.memory.cadence)/2);
     if(type==='stealthBan')remove(target,s=>s.type==='stealth','revealed');
     emit('status',source,target,{effect:type,stacks:entry.stacks,iconId:entry.iconId});return same||entry;
   }
@@ -1149,14 +1145,7 @@ export function createSplusMechanics(options={}) {
     if(has(u,'rageMask')){const rage=status(u,'rageMask');m.critDamage+=n(rage.power,.3);m.lifesteal+=n(rage.lifesteal,.15);}
     if(has(u,'resinPoison'))m.defense-=0.3;
     if(has(u,'ink'))m.resist-=0.2;
-    for(const source of holders(u,'co_trong'))m.defense+=Math.min(10,n(source.splus.memory.gears))*rules(source).armorPerStack;
     if(passive(u)){
-      if(key(u)==='lac_an'){const stacks=Math.min(8,n(u.splus.memory.focus));m.crit+=stacks*rules(u).crit;m.critDamage+=stacks*rules(u).critDamage;}
-      if(key(u)==='hac_pha'&&ratio(u)<0.5){m.speed+=rules(u).speed;m.lifesteal+=rules(u).lifesteal;}
-      if(key(u)==='cuu_trieu'){const stacks=n(u.splus.memory.cadence);m.attack+=stacks*rules(u).attack;m.crit+=stacks*rules(u).crit;}
-      if(key(u)==='thach_mong')m.mitigation=Math.max(m.mitigation,0.35);
-      if(key(u)==='tram_chau')m.defense+=Math.min(5,n(u.splus.memory.pearlArmor))*rules(u).armor;
-      if(key(u)==='thach_kinh')m.magicDefense+=n(u.splus.memory.resentment)*rules(u).magicArmor;
       if(key(u)==='van_phong')m.resist+=0.15;
       if(key(u)==='nguyet_diep')m.resist+=0.3;
       fx.modifiers(u,m);
@@ -1190,10 +1179,6 @@ export function createSplusMechanics(options={}) {
     if(!layer)return 0;target.shield+=value;
     emit('shield',source,target,{amount:value,iconId:def(source)?.iconId||null});return value;
   }
-  function breakShield(source,target) {
-    if(!target)return;const lost=target.shield;const layers=statuses(target).filter(s=>s.shieldRemaining!=null);target.shield=0;emit('shieldBreak',source,target,{amount:lost});
-    for(const layer of layers){layer.shieldRemaining=0;remove(target,s=>s===layer,'shield-broken');if(layer.type==='waterShield')waterExplosion(layer,source,target);}
-  }
   function waterExplosion(layer,attacker,target){const caster=unit(layer.sourceId)||target;const list=alive(attacker)?[attacker,...adjacent(attacker,foes(caster))]:foes(caster);for(const t of list.slice(0,2))damage(caster,t,{multiplier:layer.power,secondary:true,noTriggers:true});}
   function absorbShield(source,target,amount){const value=Math.min(target.shield,amount),layers=statuses(target).filter(s=>s.shieldRemaining!=null);let left=Math.max(0,value-Math.max(0,target.shield-layers.reduce((v,s)=>v+s.shieldRemaining,0)));target.shield-=value;
     for(const layer of layers){const used=Math.min(left,layer.shieldRemaining);layer.shieldRemaining-=used;left-=used;if(layer.shieldRemaining<=0){remove(target,s=>s===layer,'shield-broken');if(layer.type==='waterShield')waterExplosion(layer,source,target);}}
@@ -1206,10 +1191,6 @@ export function createSplusMechanics(options={}) {
     const converted=source!==target&&has(target,'wound')?Math.round(permitted*0.5):0;
     const actual=Math.min(target.maxHp-target.hp,permitted-converted);target.hp+=actual;
     emit('heal',source,target,{amount:actual,requested:amount,blocked:Math.round(amount-permitted),iconId:def(source)?.iconId||null,...(extra.legacyImpact?{legacyImpact:true}:{})});
-    if(source&&key(source)==='thiem_ngan'&&passive(source)){
-      buff(source,target,'armorUp',0.1);const over=permitted-converted-actual;if(over>0)shield(source,target,over);
-    }
-    if(source&&key(source)==='tue_y'&&passive(source)&&actual>0)cleanse(target,1,s=>dots.has(s.type)&&s.type!=='parasite');
     if(converted>0)damage(unit(status(target,'wound')?.sourceId)||source,target,{raw:converted,type:'true',secondary:true,noTriggers:true,bypassShield:true});
     return actual;
   }
@@ -1224,19 +1205,7 @@ export function createSplusMechanics(options={}) {
     if(has(target,'immortal')){target.hp=1;emit('deathPrevented',unit(status(target,'immortal').sourceId),target);return true;}
     const silver=status(target,'deathWard');
     if(silver){silver.charges=0;target.hp=1;heal(unit(silver.sourceId),target,target.maxHp*0.2);emit('deathPrevented',unit(silver.sourceId),target,{iconId:silver.iconId});return true;}
-    const guardian=holders(target,'muc_chieu').find(u=>!u.splus.memory.rescueUsed);
-    if(guardian){guardian.splus.memory.rescueUsed=true;target.hp=1;buff(guardian,target,'immortal',0,1);heal(guardian,target,target.maxHp*0.15);emit('deathPrevented',guardian,target,{iconId:def(guardian)?.iconId});return true;}
-    if(key(target)==='cuu_trieu'&&!has(target,'hardSilence')&&!target.splus.memory.rescueUsed&&!has(target,'silence')&&!statuses(target).some(s=>hardCC.has(s.type))){
-      target.splus.memory.rescueUsed=true;target.hp=1;buff(target,target,'damageImmune',0,1);heal(target,target,target.maxHp*0.35);emit('deathPrevented',target,target,{iconId:def(target)?.iconId});return true;
-    }
     return false;
-  }
-  function rescueLow(target) {
-    if(!alive(target)||ratio(target)>=0.3)return;
-    for(const healer of holders(target,'tue_y')){
-      if(n(healer.splus.memory.rescueReady)>round)continue;
-      healer.splus.memory.rescueReady=round+2;heal(healer,target,target.maxHp*0.25);buff(healer,target,'controlImmune',0,1);break;
-    }
   }
   function consumeHitAttempt(sourceId) {
     const blind=status(unit(sourceId),'blind');
@@ -1250,7 +1219,6 @@ export function createSplusMechanics(options={}) {
       const action=options.action||currentAction?.action||'basic',sm=modifiers(source),tm=modifiers(target);
       const targetRatio=ratio(target);const specifiedRaw=options.raw!=null;let critical=Boolean(options.critical||options.forceCrit);
       let type=options.type||(['ranger','striker','duelist','guardian'].includes(def(source)?.role)?'physical':'elemental');
-      if(key(source)==='cuu_trieu'&&passive(source)&&source.splus.memory.cadence>=8)type='true';
       let amount=Math.max(0,n(options.raw));
       if(!specifiedRaw){
         const accuracy=clamp(stat(source,'accuracy')/100-stat(target,'evasion')/100*(key(source)==='tinh_mac'&&passive(source)?.5:1),0,1);
@@ -1258,28 +1226,18 @@ export function createSplusMechanics(options={}) {
         if(!options.forceHit&&rng('splus.hit')>=accuracy){emit('miss',source,target,{action});if(key(target)==='bach_dien')swapBachDienMask(target);if(key(target)==='van_phong'&&passive(target)&&!options.secondary&&!options.reflection)vanPhongCounter(target,source);return 0;}
         let critChance=legacyStat(source,'crit',n(source.crit))/100+sm.crit-legacyStat(target,'critRes',n(target.critRes))/100;
         let critBonus=sm.critDamage+power(target,'bloodDebt');
-        if(key(source)==='tieu_hon'&&source.splus.memory.rageCritReady){critBonus+=.3;source.splus.memory.rageCritReady=false;}
-        const focusTarget=key(source)==='lac_an'&&passive(source)&&statuses(target).some(s=>control.has(s.type));
-        if(focusTarget)critical=true;
-        if(key(source)==='da_xoa'&&passive(source)&&targetRatio<0.5){critChance+=0.35;critBonus+=0.5;}
-        if(holders(source,'hoa_khieu').length&&statuses(target).some(isBurn))critChance+=0.15;
         critChance+=n(options.critBonus)+(has(target,'resinPoison')?0.2:0);
         critical=critical||rng('splus.crit')<clamp(options.critChanceOverride??critChance);
         if(has(target,'bubble'))critical=false;
-        const armor=type==='true'?0:Math.max(0,n(target.def)*(1+(type==='elemental'?tm.magicDefense:tm.defense)))*(1-clamp(Math.max(n(options.armorPierce)+(key(source)==='tinh_mac'&&passive(source)?Math.min(5,n(source.splus.memory.uHon))*.08:0),focusTarget ? rules(source).controlPierce : 0)));
+        const armor=type==='true'?0:Math.max(0,n(target.def)*(1+(type==='elemental'?tm.magicDefense:tm.defense)))*(1-clamp(Math.max(n(options.armorPierce)+(key(source)==='tinh_mac'&&passive(source)?Math.min(5,n(source.splus.memory.uHon))*.08:0),0)));
         amount=Math.max(12*scaleOf(source),stat(source,'atk')*n(options.multiplier,1)*(100/(100+armor*0.82/scaleOf(target)))*(0.94+clamp(rng('splus.variance'))*0.12)*1.22);
         if(critical)amount*=Math.max(1,options.critMultiplierOverride??(n(source.critDamage,1.5)+critBonus));
       }
       if(options.contactFraction!=null)amount*=clamp(options.contactFraction);
       if(has(target,'bubble'))critical=false;
       if(critical&&!options.dot&&!options.secondary&&!options.reflection&&tryWorldSubstitute(target,source))return 0;
-      if(action==='ultimate'&&key(source)==='cuu_trieu'&&targetRatio<.4)amount*=1.4;
       // A successful mirror proc replaces the incoming hit entirely. Reflections
       // carry provenance and never re-enter on-hit/reflect dispatch.
-      if(action==='basic'&&!options.secondary&&!options.dot&&key(target)==='kinh_nuong'&&passive(target)&&rng('splus.reflect')<.25){
-        emit('basicReflected',target,source,{amount:Math.round(amount)});damage(target,source,{raw:amount,type,reflection:true,secondary:true,noTriggers:true});return 0;
-      }
-      const suppression=action!=='basic'&&!options.secondary&&!options.dot&&holders(source,'minh_toa',true).find(h=>strongest(foes(h))[0]===source);
       const incomingMelee=options.melee??melee(source);
       // Fixed HP-loss requests still use shields and the normal hit pipeline, but
       // must not be scaled by attacker/defender damage modifiers.
@@ -1287,27 +1245,17 @@ export function createSplusMechanics(options={}) {
       amount*=1-clamp(power(source,'damageDown'));
       // Hồn Xiêu Phách Lạc: the rent soul takes +15% from the applier's side.
       amount*=1+statuses(target).filter(s=>s.type==='soulRend'&&unit(s.sourceId)?.team===source.team).reduce((v,s)=>v+n(s.power),0);
-      if(suppression)amount*=0.75;
       amount*=1-clamp(tm.mitigation);
-      if(passive(target)&&!options.dot&&!options.secondary){if(key(target)==='cuong_dong'&&!incomingMelee)amount*=.75;if(key(target)==='thiet_lanh')amount*=.8;}
       if(type==='elemental')amount*=1-clamp(power(target,'magicResist'));
-      if(key(target)==='giang_quan'&&passive(target)&&incomingMelee)amount*=0.8;
       if(critical){
-        const pearl=holders(target,'tram_chau').find(h=>h===target||back(friends(h)).sort((a,b)=>near(h,a)-near(h,b)||bySlot(a,b)).slice(0,2).includes(target));
-        if(pearl){amount*=0.5;pearl.splus.memory.pearlArmor=Math.min(5,n(pearl.splus.memory.pearlArmor)+1);}
         const windGuard=!options.dot&&holders(target,'van_phong').find(h=>h!==target&&Math.floor(h.slot/3)===Math.floor(target.slot/3)&&!h.splus.memory.vanPhongGuardUsed);
         if(windGuard){amount*=0.7;windGuard.splus.memory.vanPhongGuardUsed=true;emit('vanPhongGuard',windGuard,target,{reduced:.3});}
       }
-      if(critical&&key(target)==='hai_phong'&&passive(target)&&amount>target.maxHp*0.2){amount=target.maxHp*0.2;buff(target,target,'attackUp',0.25);buff(target,target,'lifesteal',0.2);}
       }
       if(amount<=0)return 0;
       const cocoon=status(target,'cocoon');
       if(cocoon&&options.dot!==true){cocoon.charges--;emit('blockedHit',unit(cocoon.sourceId),target,{charges:cocoon.charges,iconId:cocoon.iconId});return 0;}
       if(!options.bypassGuard&&!options.secondary){
-        const guard=holders(target,'thach_mong').find(h=>h!==target);
-        if(guard){const shared=Math.round(amount*0.3);amount-=shared;guard.splus.memory.intercepted=n(guard.splus.memory.intercepted)+shared;guard.splus.memory.interceptMeter=n(guard.splus.memory.interceptMeter)+shared;damage(source,guard,{raw:shared,type,critical:false,secondary:true,noTriggers:true,bypassGuard:true});emit('intercept',guard,target,{amount:shared,iconId:def(guard)?.iconId});
-          if(alive(guard)&&guard.splus.memory.interceptMeter>=guard.maxHp*0.2){guard.splus.memory.interceptMeter%=guard.maxHp*.2;for(const t of front(foes(guard)))displace(guard,t,'push');}
-        }
         if(key(target)==='khaos'&&passive(target)&&target.splus.memory.cloneHp>0){const absorbed=Math.min(target.splus.memory.cloneHp,amount*0.5);target.splus.memory.cloneHp-=absorbed;amount-=absorbed;emit('cloneAbsorb',target,target,{amount:absorbed,remaining:target.splus.memory.cloneHp});
           if(target.splus.memory.cloneHp<=0){target.splus.memory.cloneReady=round+3;emit('cloneDestroyed',target,source);for(const t of [source,...adjacent(source,foes(target))].filter(alive).slice(0,2))damage(target,t,{multiplier:.5,type:'elemental',secondary:true,noTriggers:true});}
         }
@@ -1327,7 +1275,7 @@ export function createSplusMechanics(options={}) {
       if(target.hp<=0&&!preventDeath(target,source)){
         target.hp=0;target.dead=true;target.splus.memory.deathSequence=events.length;source.kills=n(source.kills)+1;
         emit('death',source,target,options.legacyImpact?{legacyImpact:true}:{});energy(source,source,12,'kill');fx.onKill(source,target);
-      } else rescueLow(target);
+      }
       if(dealt>0)tinhMacSoul(target,before);
       // Hoa Ấn: every landed Tịch Dao basic carve stamps one mark (max 3) on
       // the victim; the ultimate consumes them for bonus damage per strike.
@@ -1337,23 +1285,17 @@ export function createSplusMechanics(options={}) {
         target.splus.memory.hoaAnSourceId=source.id;
         emit('hoaAn',source,target,{marks:target.splus.memory.hoaAn});
       }
-      if(options.dot&&options.burning&&dealt>0)for(const healer of holders(source,'hoa_duc')){
-        const recipient=weakest(friends(healer))[0];if(recipient)heal(healer,recipient,dealt*0.5);
-      }
       if(!options.noTriggers&&!options.secondary&&!options.dot){
         if(dealt>0&&sm.lifesteal>0)heal(source,source,dealt*sm.lifesteal);
-        if(dealt>0&&key(source)==='hac_pha'&&passive(source)&&ratio(source)<.5)shield(source,source,dealt*.15);
         onHit(source,target,{dealt,rawDamage:amount,action,critical,targetRatio});
         onReceive(target,source,dealt,incomingMelee,options.actionId);
         if(alive(source)&&(dealt>0||(thoShieldActive&&absorbed>0))){
           let reflect=power(target,'reflectAll');
           if(type==='physical')reflect=Math.max(reflect,power(target,'reflectPhysical'));
           if(action!=='basic')reflect=Math.max(reflect,power(target,'reflectSkills'));
-          if(key(target)==='cuong_dong'&&passive(target))reflect=Math.max(reflect,0.3);
           // Keep strongest-reflect semantics; include absorption even when this hit breaks the layer.
           const reflectAmount=Math.max(dealt*reflect,thoShieldActive?(dealt+absorbed)*0.3:0);
           if(reflectAmount>0)damage(target,source,{raw:Math.round(reflectAmount),type:action!=='basic'&&has(target,'reflectSkills')?'true':'elemental',reflection:true,secondary:true,noTriggers:true});
-          if(suppression&&alive(suppression)&&alive(source))damage(suppression,source,{raw:Math.round(dealt*0.2),reflection:true,secondary:true,noTriggers:true});
         }
       }
       return dealt;
@@ -1363,12 +1305,6 @@ export function createSplusMechanics(options={}) {
   function onHit(source,target,hit) {
     if(!passive(source))return;
     fx.onHit(source,target,hit);
-    if(key(source)==='lac_an')source.splus.memory.focus=Math.min(8,n(source.splus.memory.focus)+1);
-    if(key(source)==='ha_lang'||(hit.action==='basic'&&key(source)==='hoa_tieu')){
-      const count=key(source)==='ha_lang'?1:2;
-      for(const next of adjacent(target,foes(source)).slice(0,count))damage(source,next,{raw:hit.rawDamage*0.3,secondary:true});
-    }
-    if(holders(source,'hoa_khieu').length&&statuses(target).some(isBurn))for(const h of holders(source,'hoa_khieu'))buff(h,source,'speedUp',.2);
     if(key(source)==='co_nuong'&&hit.dealt>0&&['basic','skill'].includes(hit.action)&&alive(target)){
       const cast=source.splus.memory.harpCast;
       if(cast?.marked.includes(target.id))return;
@@ -1379,28 +1315,6 @@ export function createSplusMechanics(options={}) {
     if(!alive(target))return;
     switch(key(source)){
       case 'linh_dong':if(hit.action==='basic'){mark(source,target,'healDown',.2);const s=mark(source,target,'spiritMark',0,{stack:true,maxStacks:3,polarity:'debuff'});if(s?.stacks===3){remove(target,x=>x===s,'detonate');energy(source,target,-15,'spirit-mark');}}break;
-      case 'tieu_hon':if(hit.action==='basic'){siphon(source,target,15);if(source.energy>=100)source.splus.memory.rageCritReady=true;}break;
-      case 'han_nuong':mark(source,target,'speedDown',.15,{stack:true,maxStacks:3});mark(source,target,'moveSlow',.15,{stack:true,maxStacks:3});break;
-      case 'hoa_bai':{let z=zones.find(z=>z.team===target.team&&z.slot===target.slot&&z.sourceId===source.id);if(!z){z={team:target.team,slot:target.slot,sourceId:source.id};zones.push(z);}z.expiresRound=round+defaults.markDuration;syncZones();break;}
-      case 'hac_dao':mark(source,target,'wound',.05,{rawPerTick:stat(source,'atk')*.05});break;
-      case 'hac_hoa':if(hit.action==='basic'){mark(source,target,'thornsDot',.04,{percentMaxHp:.04});mark(source,target,'healDown',.2);}break;
-      case 'cuu_tinh':{
-        const previous=status(target,'bloodDebt')?.stacks||0;
-        const s=mark(source,target,'bloodDebt',0.04,{stack:true,maxStacks:5});
-        if(s&&previous<5&&s.stacks===5){remove(target,x=>x===s,'detonate');buff(source,target,'stun',0,1);}break;
-      }
-      case 'son_cuong':{
-        const s=mark(source,target,'resinBleed',0.06,{percentMaxHp:0.06,stack:true,maxStacks:4});
-        if(s?.stacks===4){remove(target,x=>x===s,'convert');mark(source,target,'resinPoison',0.3);}break;
-      }
-      case 'mang_xa':{
-        const s=mark(source,target,'viperPoison',0.05,{percentMaxHp:0.05,stack:true,maxStacks:5});
-        if(s?.stacks===5)buff(source,target,'speedDown',0.3);break;
-      }
-      case 'to_linh':{
-        const s=mark(source,target,'ink',0.2,{stack:true,maxStacks:3});
-        if(s?.stacks===3){remove(target,x=>x===s,'convert');buff(source,target,'stasis',0,1);}break;
-      }
     }
   }
   function onReceive(target,source,dealt,incomingMelee,externalActionId) {
@@ -1417,15 +1331,6 @@ export function createSplusMechanics(options={}) {
           if(alive(source)){const dealt=damage(target,source,{multiplier:1.8,type:'elemental',secondary:true,noTriggers:true});if(dealt>0&&alive(source))sealMark(target,source);}
           shield(target,target,target.maxHp*.15,{turns:2});
         }break;
-      }
-      case 'thiet_lanh':buff(target,source,'coldSteel',.06,2,{stack:true,maxStacks:4});break;
-      case 'nung':if(incomingMelee)buff(target,source,'burn',.03,2,{rawPerTick:target.maxHp*.03,stack:true,maxStacks:3});break;
-      case 'tram_tue':buff(target,source,'attackDown',.15,2,{stack:true,maxStacks:2});buff(target,source,'speedDown',.1,2,{stack:true,maxStacks:2});break;
-      case 'thach_kinh':{
-        const m=target.splus.memory;m.resentmentMeter=n(m.resentmentMeter)+dealt;
-        const earned=Math.floor(m.resentmentMeter/(target.maxHp*.1));m.resentmentMeter%=target.maxHp*.1;
-        m.resentment=n(m.resentment)+earned;
-        if(m.resentment>=5){m.resentment%=5;heal(target,target,(target.maxHp-target.hp)*.15);buff(target,source,'attackDown',.15);}break;
       }
     }
   }
@@ -1469,7 +1374,6 @@ export function createSplusMechanics(options={}) {
   function displace(source,target,mode='push') {
     if(!alive(target))return;
     if(!canMove(target)){emit('moveBlocked',source,target);return;}
-    if(mode!=='pull'&&mode!=='random'&&key(target)==='giang_quan'&&target.slot<3&&passive(target)&&rng('splus.push-resist')<.2){emit('resist',target,target,{effect:'push'});return;}
     const old=target.slot;
     if(mode==='half'){emit('displacement',source,target,{from:old,to:old,distance:0.5,presentationOnly:true});return;}
     const desired=mode==='random'?random([0,1,2,3,4,5].filter(s=>s!==old))[0]:mode==='pull'?source.slot%3:old%3+3;
@@ -1486,21 +1390,10 @@ export function createSplusMechanics(options={}) {
   function resolveSkill(actor,action,target) { return skillHandlers(actor,action,target); }
   function afterAction(actor,action) {
     actor.splus.lastActRound=round;
-    for(const support of holders(actor,'co_trong')){
-      const before=n(support.splus.memory.gears);support.splus.memory.gears=Math.min(10,before+1);
-      if(before<10&&support.splus.memory.gears===10)for(const t of friends(support))shield(support,t,support.maxHp*.15,{turns:2});
-    }
-    for(const h of units.filter(u=>key(u)==='cuu_trieu'&&passive(u)))h.splus.memory.cadence=Math.min(15,n(h.splus.memory.cadence)+1);
-    for(const h of holders(actor,'van_phap'))buff(h,actor,'ccReflect',0,2,{charges:1,chance:.35});
     for(const s of statuses(actor).filter(s=>s.type==='viperPoison'&&s.stacks===5)){
       const next=adjacent(actor,friends(actor))[0],source=unit(s.sourceId);if(next&&source)mark(source,next,'viperPoison',.05,{percentMaxHp:.05,stack:true,maxStacks:5});
     }
     if(!passive(actor))return;
-    if(key(actor)==='thuy_co')for(const ally of friends(actor).filter(t=>t!==actor&&Math.floor(t.slot/3)===Math.floor(actor.slot/3))){buff(actor,ally,'speedUp',.12);buff(actor,ally,'moveSpeedUp',.1);}
-    if(key(actor)==='thuy_ngoc'&&action!=='basic'){const ally=strongest(friends(actor).filter(u=>u!==actor))[0]||actor;energy(actor,ally,15,'pearl-passive');}
-    if(key(actor)==='cuu_trieu'){
-      if(actor.splus.memory.cadence>=8){const amount=Math.min(actor.hp-1,Math.round(actor.hp*.06));actor.hp-=Math.max(0,amount);emit('selfCost',actor,actor,{amount:Math.max(0,amount)});}
-    }
     if(key(actor)==='bach_dien'&&action!=='basic')swapBachDienMask(actor);
   }
   function act(actorId,action,targetId,settings={}) {
@@ -1586,7 +1479,6 @@ export function createSplusMechanics(options={}) {
         return {ok:true,castId:cast.id,targetIds:cast.targets.slice(),events:events.slice(startIndex)};
       }else resolveSkill(actor,action,target);
       if(action!=='basic')actor.splus.cooldowns[action]=round+(action==='skill'?defaults.skillCooldown:0)+(has(actor,'cooldownDelay')?1:0);
-      if(action==='ultimate'&&key(actor)==='cuu_trieu'&&n(actor.kills)>killsBefore&&actor.splus.memory.extraRound!==round&&!has(actor,'noExtraTurn')&&alive(actor)){actor.splus.memory.extraRound=round;emit('extraTurn',actor,actor);}
       afterAction(actor,action);return {ok:true,events:events.slice(startIndex),extraTurn:events.slice(startIndex).some(e=>e.type==='extraTurn')};
     }finally{currentAction=previous;}
   }
@@ -2002,11 +1894,6 @@ export function createSplusMechanics(options={}) {
   function start() {
     if(started)return;started=true;
     for(const actor of units.filter(passive)){
-      if(key(actor)==='tam_nuong'){
-        const other=weakest(friends(actor).filter(u=>u!==actor))[0];
-        for(const t of [actor,other].filter(Boolean)){buff(actor,t,'cocoon',0,2,{charges:2});buff(actor,t,'armorUp',0.3,2);}
-      }
-      if(key(actor)==='vong_co'){const t=strongest(foes(actor))[0];if(t)buff(actor,t,'cooldownDelay',1,1);}
       if(key(actor)==='bach_dien'){actor.splus.memory.masks=n(rules(actor).masks,3);actor.splus.memory.maskFace=null;}
     }
     emit('battleStart',null,null);
@@ -2024,7 +1911,6 @@ export function createSplusMechanics(options={}) {
   }
   function beginTurn(actorId){start();const actor=unit(actorId);if(!alive(actor))return;preparedTurn=actor.id;
     syncZones();emit('turnStart',actor,actor);
-    for(const h of holders(actor,'mien_nuong')){const t=weakest(friends(h))[0];if(t)heal(h,t,h.maxHp*.05);}
     for(const s of statuses(actor).filter(s=>s.type==='brimstone'&&s.zone))tickDot(actor,s);
   }
   function consumeTurnStatuses(targetId){
@@ -2033,9 +1919,6 @@ export function createSplusMechanics(options={}) {
   }
   function finishRound() {
     start();if(lastFinished===round)return;lastFinished=round;
-    for(const source of units.filter(passive)){
-      if(key(source)==='hoi_anh'&&round%2===0){const fs=random(front(foes(source))),bs=random(back(foes(source)));if(fs[0]&&bs[0]&&canMove(fs[0])&&canMove(bs[0])){const a=fs[0].slot,b=bs[0].slot;fs[0].slot=b;bs[0].slot=a;emit('swap',source,fs[0],{otherId:bs[0].id,from:a,to:b});}}
-    }
     for(const target of units.filter(alive))for(const s of statuses(target).slice()){
       if(!alive(target))break;
       const source=unit(s.sourceId)||target;
@@ -2056,18 +1939,15 @@ export function createSplusMechanics(options={}) {
       for(const actor of units.filter(passive)){
         fx.onRoundStart(actor);
         if(key(actor)==='nguyet_diep')nguyetDiepMirror(actor);
-        if(key(actor)==='vong_co'){const t=strongest(foes(actor))[0];for(const u of foes(actor))remove(u,s=>s.type==='cooldownDelay'&&s.sourceId===actor.id,'retarget');if(t)buff(actor,t,'cooldownDelay',1,1);}
-        if(key(actor)==='tam_nuong'&&(round-1)%2===0){const other=weakest(friends(actor).filter(t=>t!==actor))[0];for(const t of [actor,other].filter(Boolean)){buff(actor,t,'cocoon',0,2,{charges:2});buff(actor,t,'armorUp',.3,2);}}
       }
       emit('roundStart',null,null);
     }
   }
   const frontOrAll=list=>{const row=front(list);return row.length?row:list;};
   const backOrAll=list=>{const row=back(list);return row.length?row:list;};
-  const unique=list=>list.filter((item,index,array)=>item&&array.findIndex(other=>other.id===item.id)===index);
   function authoredTargets(actor,action,enemies,allies) {
-    const k=key(actor),r=rules(actor,action),enemyFront=frontOrAll(enemies),enemyBack=backOrAll(enemies),allyFront=frontOrAll(allies),allyBack=backOrAll(allies);
-    const oppositeTarget=opposite(actor,enemies),strongestEnemy=strongest(enemies)[0],weakestEnemyBack=weakestBack(enemies),strongestEnemyBack=strongestBack(enemies);
+    const k=key(actor),r=rules(actor,action),enemyFront=frontOrAll(enemies),enemyBack=backOrAll(enemies);
+    const oppositeTarget=opposite(actor,enemies),strongestEnemy=strongest(enemies)[0];
     const one=value=>value?[value]:[];
     // Ảnh Bộ is an assassin Basic: it dives past the front line and carves
     // the deepest back-line foe (farthest column), not the weakest one.
@@ -2089,27 +1969,9 @@ export function createSplusMechanics(options={}) {
     // holes: Khaos' old front/back swap returned [x,undefined] and froze the battle on his turn.
     if(action==='skill'&&AUTHORED_KITS[k])return null;
     if(action==='skill')switch(k){
-      case 'co_trong':return allyFront.slice(0,r.count||2);
-      case 'cuong_dong':case 'thiet_lanh':case 'minh_toa':case 'linh_dong':case 'ha_lang':case 'giang_quan':case 'hac_dao':case 'hac_hoa':case 'nung':return one(oppositeTarget);
-      case 'lac_an':case 'da_xoa':return one(weakestEnemyBack);
+      case 'linh_dong':return one(oppositeTarget);
       case 'bach_dien':return one(weakest(enemies)[0]);
-      case 'hac_pha':case 'thach_kinh':case 'co_nuong':case 'hoa_bai':case 'thach_mong':case 'to_linh':return enemyFront;
-      case 'tieu_hon':return one(enragedBack(enemies));
-      case 'han_nuong':return enemyFront.slice(0,r.count||2);
-      case 'vong_co':case 'tram_tue':case 'kinh_nuong':return one(strongestEnemy);
-      case 'muc_chieu':return weakest(allies).slice(0,r.count||3);
-      case 'thuy_co':return one(weakest(allyFront)[0]);
-      case 'thuy_ngoc':return one(strongest(allyBack)[0]);
-      case 'hai_phong':case 'hoa_tieu':case 'cuu_tinh':return one(strongestEnemyBack);
-      case 'tram_chau':return one(weakest(allies)[0]);
-      case 'hoa_khieu':return strongest(allies.filter(u=>u!==actor&&Math.floor(u.slot/3)===Math.floor(actor.slot/3))).slice(0,r.count||2);
-      case 'mien_nuong':return weakest(allyFront).slice(0,r.count||2);
-      case 'tam_nuong':case 'van_phap':return enemyFront.slice(0,r.count||2);
-      case 'son_cuong':return enemies.filter(u=>u.slot%3===actor.slot%3);
-      case 'tue_y':return weakest(allies).slice(0,r.count||3);
-      case 'mang_xa':return enemies;
-      case 'hoi_anh':return one(oppositeTarget);
-      case 'cuu_trieu':return unique([...enemyFront,...back(enemies).filter(u=>u.slot%3===actor.slot%3).slice(0,1)]);
+      case 'co_nuong':return enemyFront;
       default:return null;
     }
     // AUTHORED_KITS ultimates target the enemy team; AUTHORED_KITS[k].ultimate.area picks all vs one.
@@ -2120,20 +1982,10 @@ export function createSplusMechanics(options={}) {
     if(k==='nyx')return one(weakest(enemies)[0]);
     if(AUTHORED_KITS[k])return enemies;
     switch(k){
-      case 'co_trong':case 'thiem_ngan':case 'muc_chieu':case 'thuy_co':case 'tram_chau':case 'hoa_duc':case 'mien_nuong':case 'kinh_nuong':case 'thach_mong':return allies;
-      case 'thuy_ngoc':return allyBack;
-      case 'lac_an':return enemies;
-      case 'minh_toa':return one(enragedBack(enemies));
-      case 'tieu_hon':return one(strongestEnemy);
       case 'bach_dien':return one(strongestEnemy);
-      case 'da_xoa':return one(weakestEnemyBack);
-      case 'hac_pha':case 'thiet_lanh':case 'thach_kinh':case 'giang_quan':case 'hac_hoa':return enemyFront;
-      case 'nung':return enemyFront;
-      case 'hoa_khieu':return one(strongestEnemy);
-      case 'hac_dao':{const target=tankiest(enemies)[0];return target?unique([target,...adjacent(target,enemies).slice(0,4)]):[];}
       case 'tieu_phong':{const lane=oppositeTarget?.slot%3;return enemies.filter(t=>t.slot%3===lane);}
       case 'tich_dao':case 'hong_thuong':return enemies;
-      case 'be_an':case 'ky_van':case 'to_linh':case 'linh_dong':case 'cuong_dong':case 'han_nuong':case 'vong_co':case 'co_nuong':case 'ha_lang':case 'hai_phong':case 'hoa_tieu':case 'tram_tue':case 'hoi_anh':case 'cuu_trieu':return enemies;
+      case 'be_an':case 'ky_van':case 'linh_dong':case 'co_nuong':return enemies;
       default:return null;
     }
   }
@@ -2160,96 +2012,29 @@ export function createSplusMechanics(options={}) {
       entries.unshift({id:'soHo:'+target.id,type:soHo>=3?'loDiemYeu':'soHo',iconId:'soHo',name:soHo>=3?'Lộ Điểm Yếu':'Sơ Hở',sourceId:target.splus.memory.soHoSourceId||null,sourceHeroId:'hero_splus_hong_thuong',polarity:'debuff',stacks:soHo,maxStacks:3,charges:null,remainingRounds:turnsLeft});
     }
     function aura(source,type,stacks=1,extra={}) {if(source&&stacks>0)entries.push({id:`aura:${type}:${source.id}`,type,iconId:def(source)?.iconId||null,sourceId:source.id,sourceHeroId:source.sourceId,polarity:'buff',stacks,maxStacks:null,charges:null,remainingRounds:null,name:def(source)?.passiveName||type,...extra});}
-    for(const s of holders(target,'co_trong'))aura(s,'gears',n(s.splus.memory.gears));
     if(passive(target)){
-      if(['cuong_dong','giang_quan','thiet_lanh','kinh_nuong'].includes(key(target)))aura(target,'passive');
-      if(key(target)==='lac_an')aura(target,'focus',n(target.splus.memory.focus));
-      if(key(target)==='hac_pha'&&ratio(target)<0.5)aura(target,'berserk');
-      if(key(target)==='thach_kinh')aura(target,'resentment',n(target.splus.memory.resentment));
-      if(key(target)==='cuu_trieu')aura(target,'cadence',n(target.splus.memory.cadence));
     }
-    for(const s of holders(target,'thach_mong'))aura(s,'interception');
-    for(const s of holders(target,'tram_chau'))if(s===target||back(friends(s)).sort((a,b)=>near(s,a)-near(s,b)||bySlot(a,b)).slice(0,2).includes(target))aura(s,'antiCrit');
-    for(const s of holders(target,'minh_toa',true))if(strongest(foes(s))[0]===target)aura(s,'suppression',1,{polarity:'debuff'});
     return entries;
   }
 
   function skillHandlers(actor,action,target) {
-    const all=foes(actor),ours=friends(actor),ff=front(all).length?front(all):all,of=front(ours),ob=back(ours);
+    const all=foes(actor),ours=friends(actor),ff=front(all).length?front(all):all;
     const taunter=unit(status(actor,'taunted')?.sourceId),forced=alive(taunter)&&taunter.team!==actor.team?taunter:null;
-    const strongestEnemy=forced||strongest(all)[0],backCarry=forced||strongestBack(all),weakBack=forced||weakestBack(all),opp=forced||opposite(actor,all);
+    const strongestEnemy=forced||strongest(all)[0],opp=forced||opposite(actor,all);
     const skill=action==='skill',base=skill?defaults.skillMultiplier:defaults.aoeUltimateMultiplier;
     const D=(targets,multiplier=base,extra={})=>(Array.isArray(targets)?targets:[targets]).filter(Boolean).reduce((sum,t)=>sum+damage(actor,t,{multiplier,action,...extra}),0);
-    const H=(targets,pct)=>(Array.isArray(targets)?targets:[targets]).filter(Boolean).reduce((sum,t)=>sum+heal(actor,t,(rules(actor,action).hpBasis==='source'?actor.maxHp:t.maxHp)*pct),0);
     const B=(targets,type,powerValue=0,turns=defaults.duration,extra={})=>{for(const t of (Array.isArray(targets)?targets:[targets]).filter(Boolean))buff(actor,t,type,powerValue,turns,extra);};
-    const S=(targets,pct)=>{for(const t of targets)shield(actor,t,actor.maxHp*pct);};
-    const airborne=targets=>{for(const t of targets)emit('airborne',actor,t,{seconds:1,presentationOnly:true});};
-    const strip=(targets,count=Infinity)=>{for(const t of targets)cleanse(t,count,s=>s.polarity==='buff');};
-    const hits=(targets,count,total,extra={})=>{let totalDamage=0;for(let i=0;i<count&&alive(actor);i++)totalDamage+=D(targets,total/count,{...extra,hitIndex:i,hitCount:count});return totalDamage;};
     const k=key(actor);
     if(skill){
       switch(k){
-        case 'co_trong':{const r=rules(actor,action),list=of.slice(0,r.count);S(list,r.shield);B(list,'resistUp',r.resist,r.turns);return;}
-        case 'cuong_dong':{const r=rules(actor,action);D(opp,0,{raw:actor.maxHp*r.sourceHpDamage,type:'physical'});B(opp,'stun',0,r.stun);B(opp,'armorDown',r.armorDown,2);return;}
-        case 'lac_an':{const r=rules(actor,action);D(weakBack,base,{armorPierce:r.armorPierce,type:'elemental'});B(weakBack,'stealthBan',0,r.turns);return;}
-        case 'hac_pha':D(ff);B(ff,'armorDown',0.25);return;
-        case 'thiet_lanh':D(opp);B(opp,'disarm',0,1,{weaponSkills:true});return;
-        case 'minh_toa':breakShield(actor,opp);D(opp);B(opp,'shieldBan',0,rules(actor,action).turns);return;
-        case 'thiem_ngan':{const r=rules(actor,action),list=weakest(of).slice(0,r.count);H(list,r.heal);B(list,'armorUp',r.armor,r.turns);return;}
         case 'linh_dong':D(opp);B(opp,'confusion',0,1,{chance:rules(actor,action).confusionChance});return;
-        case 'tieu_hon':{const t=forced||enragedBack(all);D(t);B(t,'rageBan',0,rules(actor,action).turns);return;}
-        case 'thach_kinh':D(ff);B(ff,'attackDown',0.3);return;
-        case 'han_nuong':{const r=rules(actor,action),list=ff.slice(0,r.count);D(list);for(const t of list){const selected=random(statuses(t).filter(s=>s.polarity==='buff'))[0];if(selected)remove(t,s=>s===selected,'dispel');}B(list,'buffBan',0,r.turns);return;}
-        case 'vong_co':D(target);B(target,'silence',0,1);energy(actor,target,-rules(actor,action).rageDrain,'amnesia');return;
         case 'co_nuong':{const r=rules(actor,action);D(ff,n(r.multiplier,.8),{type:'elemental'});energy(actor,actor,defaults.basicRage,'basic');return;}
-        case 'muc_chieu':{const list=weakest(ours).slice(0,3);H(list,rules(actor,action).heal);for(const t of list)cleanse(t,Infinity,s=>['healDown','wound','antiHeal','bloodDebt','parasite','cooldownDelay'].includes(s.type));return;}
-        case 'thuy_co':{const t=weakest(of)[0]||weakest(ours)[0];H(t,rules(actor,action).heal);if(t)cleanse(t,1,s=>['burn','poison'].includes(s.type));return;}
-        case 'ha_lang':D(opp);displace(actor,opp,'push');return;
-        case 'giang_quan':D(opp);airborne([opp].filter(Boolean));return;
-        case 'thuy_ngoc':{const t=strongest(ob)[0]||strongest(ours)[0];shield(actor,t,actor.maxHp*rules(actor,action).shield,{explodes:true});return;}
-        case 'hai_phong':D(backCarry);displace(actor,backCarry,'pull');B(backCarry,'stun',0,1);return;
-        case 'tram_chau':{const r=rules(actor,action);shield(actor,weakest(ours)[0],actor.maxHp*r.shield,{bubble:true,turns:r.turns});return;}
-        case 'da_xoa':hits([weakBack],2,base);B(weakBack,'rageSlow',0.3);return;
-        case 'nung':{const primary=opp;D(primary);D(adjacent(primary,all),base*.5);B(primary,'stun',0,1);return;}
-        case 'hoa_tieu':{const t=strongestBack(all)||strongestEnemy;D(t);B(t,'blind',0.35,2);return;}
-        case 'hoa_khieu':{const row=Math.floor(actor.slot/3);const list=strongest(ours.filter(u=>u!==actor&&Math.floor(u.slot/3)===row)).slice(0,2);B(list,'attackUp',0.2);B(list,'lifesteal',0.15,2);return;}
-        case 'cuu_tinh':D(backCarry,base,{type:'true'});B(backCarry,'shieldBan');return;
-        case 'hoa_bai':D(ff);B(ff,'blind',0.3,2);return;
-        case 'hac_dao':D(target);B(target,'armorDown',0.4);B(target,'shieldBan');return;
-        case 'hoa_duc':{const list=strongest(ob).slice(0,2);B(list,'attackUp',0.2);for(const t of list)energy(actor,t,20,'elixir');return;}
-        case 'mien_nuong':{const list=weakest(of).slice(0,2);for(const t of list){cleanse(t,1);H(t,0.15);}return;}
-        case 'tram_tue':B(target,'sleep',0,1);return;
-        case 'hac_hoa':D(opp);B(opp,'disarm',0,1,{weaponSkills:false});return;
-        case 'tam_nuong':{const list=ff.slice(0,2);D(list);B(list,'entangle',0,2);B(list,'attackDown',0.2,2);return;}
-        case 'son_cuong':{const list=all.filter(t=>t.slot%3===actor.slot%3);D(list,base,{critBonus:0.4});B(list,'bleed',0.04,2,{percentMaxHp:0.04});return;}
-        case 'tue_y':{const list=weakest(ours).slice(0,3);H(list,0.2);B(list,'regen',0.06,2);return;}
-        case 'mang_xa':{const list=random(all).slice(0,3);for(const t of list)breakShield(actor,t);D(list);B(list,'armorDown',0.25,2);return;}
-        case 'kinh_nuong':D(strongestEnemy);B(strongestEnemy,'blind',1,2,{charges:1});return;
-        case 'hoi_anh':{const victim=opp,friend=victim&&adjacent(victim,friends(victim))[0];if(victim&&friend){emit('forcedBasic',actor,victim,{victimId:friend.id});damage(victim,friend,{multiplier:1,action:'basic'});}return;}
-        case 'van_phap':{
-          const donors=ff.slice(0,2),recipients=random(ours).slice(0,2);D(ff);
-          donors.forEach((t,i)=>{const removed=cleanse(t,Infinity,s=>['attackUp','armorUp'].includes(s.type));for(const s of removed)B(recipients[i%recipients.length],s.type,s.power,2);});return;
-        }
-        case 'cuu_trieu':{const list=[...ff,...back(all).filter(t=>t.slot%3===actor.slot%3).slice(0,1)];D(list,base,{type:'true'});strip(list,1);energy(actor,actor,25,'drum');return;}
-        case 'thach_mong':D(ff);B(ff,'taunted',0,2,{polarity:'debuff'});for(const t of ff)siphon(actor,t,15);return;
-        case 'to_linh':D(ff);for(const t of ff)displace(actor,t,'half');B(ff,'speedDown',0.3);return;
         case 'bach_dien':{const t=target||weakest(all)[0],r=rules(actor,action);const execute=t&&ratio(t)<n(r.executeRatio,.4);D(t,n(r.multiplier,2.4),{type:'elemental',forceCrit:execute,critical:execute});if(execute)B(t,'magicArmorDown',n(r.magicArmorDown,.5),n(r.turns,2));return;}
         default:D(target);return; // Legacy test opponent; no invented S+ kit.
       }
     }
     switch(k){
-      case 'co_trong':{const r=rules(actor,action);for(const t of ours)energy(actor,t,r.rage,'ancient-machine');B(ours,'reflectPhysical',r.reflect,r.turns);return;}
-      case 'cuong_dong':B(all,'taunted',0,2,{polarity:'debuff'});B(actor,'armorUp',0.6,2);B(actor,'hardControlImmune',0,2);return;
-      case 'lac_an':{const r=rules(actor,action),w=Array.from({length:r.hits},(_,i)=>Math.pow(1+r.growth,i)),ws=w.reduce((s,x)=>s+x,0),power=soloUltPower(actor,defaults.singleUltimateMultiplier*ws/r.hits);let t=forced||target||weakBack;for(let i=0;i<r.hits&&alive(actor);i++){if(!alive(t))t=strongest(foes(actor))[0];if(!t)break;D(t,power*w[i]/ws,{hitIndex:i,hitCount:r.hits});}return;}
-      case 'hac_pha':for(const t of ff)breakShield(actor,t);D(ff,2);B(ff.find(t=>t.slot===1)||opp,'stun',0,rules(actor,action).stun);return;
-      case 'thiet_lanh':for(const t of ff)breakShield(actor,t);D(ff);B(ff,'stun',0,1);return;
-      case 'minh_toa':{const t=forced||enragedBack(all),r=rules(actor,action);D(t,soloUltPower(actor,defaults.singleUltimateMultiplier));B(t,'hardSilence',0,r.turns);B(t,'noExtraTurn',0,r.turns);energy(actor,t,-r.rageDrain,'iron-lock');return;}
-      case 'thiem_ngan':H(ours,0.35);B(ours,'resistUp',0.3,2);B(ours,'deathWard',0,2,{charges:1});return;
       case 'linh_dong':D(all);B(all,'silence',0,1);return;
-      case 'tieu_hon':D(strongestEnemy,soloUltPower(actor,defaults.singleUltimateMultiplier));energy(actor,strongestEnemy,-n(strongestEnemy?.energy),'soul-empty');B(strongestEnemy,'silence',0,1);return;
-      case 'thach_kinh':{const r=rules(actor,action);B(ours,'magicResist',r.magicResist,r.turns);S(of,r.shield);return;}
-      case 'han_nuong':hits(all,3,base);B(all,'armorDown',0.4);B(all,'magicArmorDown',0.4);return;
-      case 'vong_co':D(all);for(const t of enraged(all).slice(0,2))energy(actor,t,-t.energy,'forgetting');B(all,'damageDown',0.3,2);return;
       case 'co_nuong':{
         const r=rules(actor,action);let dealt=D(all,n(r.multiplier,1.2),{type:'elemental'});
         for(const t of all)dealt+=detonate(t,s=>s.type==='parasite'&&s.sourceId===actor.id,1,false);
@@ -2257,65 +2042,6 @@ export function createSplusMechanics(options={}) {
         for(const t of recipients)heal(actor,t,pool/Math.max(1,recipients.length));
         return;
       }
-      case 'muc_chieu':{
-        H(ours,0.35);for(const t of ours)cleanse(t,Infinity,s=>s.type==='silence'||s.type==='hardSilence');const recipients=ours.filter(t=>t!==actor),mean=recipients.reduce((sum,t)=>sum+ratio(t),0)/Math.max(1,recipients.length);
-        // Incoming equalization is healing and obeys anti-heal/conversion.
-        // Donating health never kills the donor or invokes damage reflection.
-        for(const t of recipients){const before=t.hp,desired=Math.max(1,Math.round(t.maxHp*mean));if(desired>before)heal(actor,t,desired-before);else t.hp=desired;emit('healthEqualize',actor,t,{amount:t.hp-before});cleanse(t,Infinity,s=>s.type==='silence'||s.type==='hardSilence');}return;
-      }
-      case 'thuy_co':H(ours,rules(actor,action).heal);for(const t of ours)cleanse(t);B(ours,'speedUp',0.25,2);return;
-      case 'ha_lang':D(all);B(all,'attackDown',0.3);return;
-      case 'giang_quan':D(ff);B(ff,'root',0,2,{blocksMelee:true});return;
-      case 'thuy_ngoc':H(ob,0.2);for(const t of ob)energy(actor,t,30,'pearl-ultimate');B(ob,'rageRate',.2,2);return;
-      case 'hai_phong':D(all);B(all,'armorDown',0.4);return;
-      case 'tram_chau':S(ours,0.3);B(ours,'damageToRage',0.5,1);B(all,'critDown',0.35,2);return;
-      case 'da_xoa':{const t=weakBack;D(t,defaults.singleUltimateMultiplier,{type:'true',bypassGuard:true});if(t&&!alive(t))B(actor,'stealth',0,1);return;}
-      case 'nung':B(actor,'armorUp',0.4,2);B(ff,'burn',0.03,2,{percentMaxHp:0.03,rawPerTick:actor.maxHp*0.03});return;
-      case 'hoa_tieu':{hits(all,3,1.8);for(const t of all)detonate(t,isBurn,1.2);return;}
-      case 'hoa_khieu':{
-        for(const helper of strongest(ours.filter(u=>u!==actor)).slice(0,2)){
-          if(!canUse(helper,'basic')){emit('assistBlocked',actor,helper);continue;}
-          const t=alive(strongestEnemy)?strongestEnemy:strongest(foes(helper))[0];if(!t)break;
-          emit('assist',actor,helper,{targetId:t.id});damage(helper,t,{multiplier:1,action:'basic'});energy(helper,helper,defaults.basicRage,'assist-basic');
-        }return;
-      }
-      case 'cuu_tinh':{
-        let dealt=D(all);for(const t of all){const s=status(t,'bloodDebt');if(s){const stacks=s.stacks;remove(t,x=>x===s,'detonate');dealt+=D(t,stacks*0.2,{secondary:true});}}
-        heal(actor,actor,dealt*0.2);return;
-      }
-      case 'hoa_bai':{const burning=all.filter(t=>statuses(t).some(isBurn));hits(all,3,1.5);for(const t of all)detonate(t,s=>s.type==='brimstone'&&s.zone);B(burning,'stun',0,1);return;}
-      case 'hac_dao':{const t=tankiest(all)[0],list=t?[t,...adjacent(t,all).slice(0,4)]:[];D(list,defaults.singleUltimateMultiplier);B(list,'antiHeal',1,2);return;}
-      case 'hoa_duc':{
-        H(ours,0.3);B(ours,'critUp',0.25);let pool=0;
-        for(const t of all)for(const s of statuses(t).filter(isBurn)){pool+=n(s.rawPerTick,t.maxHp*n(s.percentMaxHp,s.power))*s.stacks*Math.max(0,n(s.ticksLeft));if(s.zone)for(let i=zones.length-1;i>=0;i--)if(zones[i].sourceId===s.sourceId&&zones[i].team===t.team&&zones[i].slot===t.slot)zones.splice(i,1);remove(t,x=>x===s,'healing-detonation');}
-        for(const t of ours)heal(actor,t,pool/Math.max(1,ours.length));return;
-      }
-      case 'mien_nuong':H(ours,0.25);B(ours,'resistUp',0.2,2);B(ours,'regen',0.06,2,{beginRound:true,ticksLeft:2});return;
-      case 'tram_tue':D(all);B(all,'attackDown',0.3,2);B(all,'actionSlow',0.4,2);for(const t of all)emit('actionDelay',actor,t,{fraction:.4});return;
-      case 'hac_hoa':D(ff);B(ff,'antiHeal',1,2);B(ff,'root',0,1);return;
-      case 'tam_nuong':D(all);B(ff,'paralysis',0,1);H(ours,0.25);return;
-      case 'son_cuong':{
-        const col=all.filter(t=>t.slot%3===actor.slot%3),killsBefore=n(actor.kills);D(col,2.1,{forceCrit:true});for(const t of col)detonate(t,s=>s.type==='bleed'||s.type==='resinBleed');
-        if(n(actor.kills)>killsBefore&&alive(actor)){emit('recast',actor,actor);const remaining=foes(actor).filter(t=>t.slot%3===actor.slot%3);D(remaining.length?remaining:[opposite(actor,foes(actor))],2.1,{forceCrit:true});}return;
-      }
-      case 'tue_y':{
-        H(ours,0.4);for(const t of ours)cleanse(t);
-        const fallen=units.filter(t=>t.team===actor.team&&!alive(t)).sort((a,b)=>n(b.splus.memory.deathSequence)-n(a.splus.memory.deathSequence)||bySlot(a,b))[0];
-        if(fallen&&!actor.splus.memory.reviveUsed){actor.splus.memory.reviveUsed=true;fallen.dead=false;fallen.hp=Math.round(fallen.maxHp*0.5);fallen.energy=50;fallen.statuses=[];fallen.defeatedAt=0;emit('resurrect',actor,fallen,{hp:fallen.hp,energy:50});}return;
-      }
-      case 'mang_xa':{
-        D(all);for(const t of all)for(const s of statuses(t).filter(s=>s.type==='viperPoison'||s.type==='poison')){const raw=n(s.rawPerTick,t.maxHp*n(s.percentMaxHp,s.power))*s.stacks*Math.max(0,n(s.ticksLeft));remove(t,x=>x===s,'detonate');D(t,0,{raw,type:'true',secondary:true,noTriggers:true});}
-        B(all,'blind',0.4,2,{charges:1});return;
-      }
-      case 'kinh_nuong':B(ours,'reflectSkills',0.35,1);return;
-      case 'hoi_anh':{
-        D(all);const movable=all.filter(canMove),slots=random(movable.map(t=>t.slot));for(let i=0;i<movable.length;i++){const t=movable[i],old=t.slot;t.slot=slots[i];emit('displacement',actor,t,{from:old,to:t.slot});}
-        syncZones();B(random(all).slice(0,2),'stun',0,1);return;
-      }
-      case 'van_phap':for(const t of ours){const removed=cleanse(t);H(t,removed.length*0.05);}airborne(all);return;
-      case 'cuu_trieu':hits(all,9,1.8);return;
-      case 'thach_mong':{S(ours,0.35);const stored=n(actor.splus.memory.intercepted);for(const t of all)D(t,0,{raw:stored*0.3,type:'true',secondary:true});actor.splus.memory.intercepted=0;return;}
-      case 'to_linh':B(all,'timeFreeze',0,1);return;
       case 'ky_van':{
         const r=rules(actor,action);
         for(const t of all){
