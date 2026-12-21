@@ -122,7 +122,11 @@ try {
     const k = await page.evaluate(tiers);
     await page.click('#hvSumReveal .hsv-btn').catch(() => {});
     await sleep(4200);
-    return { press: r, tiers: k };
+    // diagnostics: the layer behind the SSR hero exists, has size, sits under the hero and holds pixels
+    const sfx = await page.evaluate(`(()=>{const c=document.querySelector('#hvSumReveal .hsv-sfx');if(!c)return {missing:true,fx:!!window.HV_SUMMON_FX,show:!!document.querySelector('#hvSumReveal .hsv-show')};
+      const cs=getComputedStyle(c);let lit=0;try{const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;for(let i=3;i<d.length;i+=4*97)if(d[i]>8)lit++;}catch(e){lit='err '+e.message;}
+      return {w:c.width,h:c.height,cw:c.clientWidth,ch:c.clientHeight,z:cs.zIndex,pos:cs.position,disp:cs.display,lit};})()`);
+    return { press: r, tiers: k, sfx };
   });
   report.exceptions = page.events.filter(e => e.method === 'Runtime.exceptionThrown').map(e => e.params.exceptionDetails?.exception?.description || e.params.exceptionDetails?.text);
   await page.close();
