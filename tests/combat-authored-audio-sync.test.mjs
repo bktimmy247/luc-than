@@ -28,7 +28,7 @@ function fixture() {
       const node = {
         connect() {},
         disconnect() {},
-        start(when = 0) { this.startedAt = when; starts.push(when); },
+        start(when = 0, offset = 0) { this.startedAt = when; this.startOffset = offset; starts.push(when); },
         stop() { this.stopped = true; }
       };
       sources.push(node);
@@ -333,17 +333,39 @@ test('RED: output clock reports unavoidable late cue when requested inside devic
     group:'combat',
     actionId:'qa:output-too-late',
     cue:'release:first-vfx',
-    cuePerformanceMs:1100,
+    cuePerformanceMs:1005,
     sampleCue:'onset'
   }),true);
   const event=f.bus.timingEvents().find(item=>item.actionId==='qa:output-too-late');
-  // currentTime 10.00 cannot reach output before ~1020 ms. The decoded
-  // source onset is measured from the actual buffer envelope, so the unavoidable
-  // audible cue is earliest-output + that measured lead-in.
-  const expectedCueMs=1020+Number(event?.audibleLeadInMs);
+  // currentTime 10.00 cannot reach output before ~1020 ms, so a cue at 1005 ms is
+  // late even after the quiet lead-in is skipped (owner 21/12/2026): the onset
+  // starts at the earliest output and the 15 ms that cannot be won back is reported.
+  const leadIn=Number(event?.audibleLeadInMs);
   assert.ok(Math.abs(f.starts[0]-10)<0.0001);
-  assert.ok(Math.abs(event?.expectedCuePerformanceMs-expectedCueMs)<0.01);
-  assert.ok(Math.abs(event?.signedCueOffsetMs-(expectedCueMs-1100))<0.01);
+  assert.ok(Math.abs(event?.leadInSkippedMs-leadIn)<0.01,'a late cue skips the whole quiet lead-in, never more');
+  assert.ok(Math.abs(f.sources.at(-1).startOffset-leadIn/1000)<0.0001,'the source starts at its onset');
+  assert.ok(Math.abs(event?.expectedCuePerformanceMs-1020)<0.01);
+  assert.ok(Math.abs(event?.signedCueOffsetMs-15)<0.01);
+});
+
+test('Dời lúc phát âm: a cue asked for inside the lead-in window skips only the quiet lead-in and lands on time', async () => {
+  const f=fixture();
+  f.context.getOutputTimestamp=()=>({contextTime:9.98,performanceTime:1000});
+  assert.equal(await f.bus.prepare('basic'),true);
+  assert.equal(await f.bus.play('basic',{
+    group:'combat',
+    actionId:'qa:lead-in-trim',
+    cue:'release:first-vfx',
+    cuePerformanceMs:1100,
+    sampleCue:'onset'
+  }),true);
+  const event=f.bus.timingEvents().find(item=>item.actionId==='qa:lead-in-trim');
+  const leadIn=Number(event?.audibleLeadInMs);
+  // The file would have to start at 1100-leadIn, before the earliest output (1020).
+  const late=Math.max(0,1020-(1100-leadIn));
+  assert.ok(Math.abs(event?.leadInSkippedMs-Math.min(late,leadIn))<0.01);
+  assert.ok(Math.abs(event?.expectedCuePerformanceMs-(1020+leadIn-Math.min(late,leadIn)))<0.01);
+  if(late<=leadIn)assert.ok(Math.abs(event?.signedCueOffsetMs)<0.01,'the onset lands on the cue');
 });
 
 

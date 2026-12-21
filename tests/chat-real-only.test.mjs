@@ -30,7 +30,9 @@ test('offline chat screen and hub box show no NPC chatter or fake friends', () =
   for (const bad of [/CHAT_AMBIENT/, /CHAT_REPLIES/, /FRIEND_SEEDS/, /friendReply/, /randChannelHero/, /Lv\.\$\{/]) {
     assert.doesNotMatch(ink, bad, String(bad));
   }
-  assert.match(ink, /Đăng nhập để trò chuyện với người chơi thật/);
+  assert.match(ink, /Đăng nhập để trò chuyện/);
+  // Owner 21/12/2026: no in-game notes about "real players" or NPCs; plain game wording only.
+  assert.doesNotMatch(ink, /người chơi thật|NPC/);
   assert.match(ink, /\/api\/chat\?channel=world/);
 });
 
