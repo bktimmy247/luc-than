@@ -22,7 +22,12 @@ const SPEEDS = [1,2,3];
 const TIMING_LIMIT_MS = 50;
 const EXPECTED_EVENT = {
   'linh-dong': action => action === 'ultimate' ? 'linh-dong-ult' : 'linh-dong-atk',
-  'bach-dien': action => action === 'ultimate' ? 'bach-dien-ult' : 'bach-dien-atk'
+  'bach-dien': action => action === 'ultimate' ? 'bach-dien-ult' : 'bach-dien-atk',
+  // Đình Lôi and Thầy Mo play their own authored sounds (audio-sfx-runtime.js:
+  // dinh-loi/atk.m4a, dinh-loi ultimate, thay-mo/ultimate.m4a), so the combat
+  // timing events carry those names, as owner-visual-review.js maps them.
+  'dinh-loi': action => action === 'ultimate' ? 'dinh-loi-ultimate' : action === 'basic' ? 'dinh-loi-atk' : null,
+  'thay-mo': action => action === 'ultimate' ? 'thay-mo-ultimate' : null
 };
 const VISUAL_CUE_SPEC = {
   'luc-anh': {
@@ -54,6 +59,17 @@ const VISUAL_CUE_SPEC = {
     ultimate:{src:'/assets/characters/bach-dien/ultimate_vfx-atlas.webp'}
   }
 };
+// Built atlases now carry a content hash (basic-projectile-atlas.0333a740865e69cb.png).
+// Match the spec's file to the drawn file with the hash, and only that file.
+function resolveVisualSpec(evidence, spec) {
+  if (!spec?.src) return spec;
+  const draws = evidence?.draws || {};
+  if (draws[spec.src]) return spec;
+  const dot = spec.src.lastIndexOf('.');
+  const stem = spec.src.slice(0, dot), ext = spec.src.slice(dot);
+  const hashed = Object.keys(draws).filter(key => key.startsWith(stem + '.') && key.endsWith(ext) && /^\.[0-9a-f]{8,}$/.test(key.slice(stem.length, key.length - ext.length)));
+  return hashed.length === 1 ? { ...spec, src: hashed[0] } : spec;
+}
 function timingContract(row) {
   const evidence = row.result?.evidence;
   const all = Array.isArray(evidence?.audioTiming) ? evidence.audioTiming : [];
@@ -76,7 +92,7 @@ function timingContract(row) {
     item.timingBasis !== 'web-audio-output-scheduled' ||
     item.audibleCueBasis !== 'decoded-buffer-envelope'
   );
-  const visualSpec = VISUAL_CUE_SPEC[row.hero]?.[row.canonicalAction] || null;
+  const visualSpec = resolveVisualSpec(evidence, VISUAL_CUE_SPEC[row.hero]?.[row.canonicalAction] || null);
   const visualTimes = authoredVisualCueTimes(evidence,visualSpec);
   const {cues:visualCues,bad:visualBad} = pairAuthoredAudioToVisual(scoped,visualTimes,TIMING_LIMIT_MS,visualSpec);
   const voice = Array.isArray(evidence?.audio) ? evidence.audio.filter(item => String(item.kind || '').startsWith('voice') && item.played === true) : [];
