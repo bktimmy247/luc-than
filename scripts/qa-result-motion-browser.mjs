@@ -119,39 +119,49 @@ export async function run() {
           item.screenshots.push(name + '-' + caseName + '-defeat-hold.png');
           await page.evaluate('window.__hideIntegratedResultV6?.()');
 
-          item.ok =
-            item.victoryRun.generic === false &&
-            item.victoryRun.runFrames >= 8 &&
-            item.runRect.right > 0 && item.runRect.left < item.runRect.viewport[0] &&
-            item.victoryIdle.phase === 'idle' && item.victoryIdle.idleFrames >= 4 &&
-            withinAccepted(item.victoryLayout, ACCEPTED_VICTORY_LAYOUT[name + '-' + caseName]) &&
-            authoredHeldA.generic === false &&
-            authoredHeldA.fallCycles === 1 &&
-            authoredHeldA.lastFallFrame === authoredHeldA.expectedFallLast &&
-            authoredHeldB.fallFrames === authoredHeldA.fallFrames &&
-            authoredHeldB.lastFallFrame === authoredHeldA.lastFallFrame &&
-            item.defeatLayout?.opaqueTop <= item.defeatLayout?.cardTop + 12 &&
-            item.defeatLayout?.opaqueBottom >= item.defeatLayout?.cardTop + 16 &&
-            item.defeatLayout?.gap >= 4;
+          item.checks = {
+            runNotGeneric: item.victoryRun.generic === false,
+            runFrames8: item.victoryRun.runFrames >= 8,
+            runOnScreen: item.runRect.right > 0 && item.runRect.left < item.runRect.viewport[0],
+            idle4: item.victoryIdle.phase === 'idle' && item.victoryIdle.idleFrames >= 4,
+            victoryLayoutAccepted: withinAccepted(item.victoryLayout, ACCEPTED_VICTORY_LAYOUT[name + '-' + caseName]),
+            fallNotGeneric: authoredHeldA.generic === false,
+            fallOneCycle: authoredHeldA.fallCycles === 1,
+            fallEndsOnLastFrame: authoredHeldA.lastFallFrame === authoredHeldA.expectedFallLast,
+            fallHeld: authoredHeldB.fallFrames === authoredHeldA.fallFrames && authoredHeldB.lastFallFrame === authoredHeldA.lastFallFrame,
+            defeatTopOnCard: item.defeatLayout?.opaqueTop <= item.defeatLayout?.cardTop + 12,
+            defeatBottomOnCard: item.defeatLayout?.opaqueBottom >= item.defeatLayout?.cardTop + 16,
+            defeatGap: item.defeatLayout?.gap >= 4
+          };
+          item.ok = Object.values(item.checks).every(Boolean);
         }
 
         run.exceptions = page.events.filter(event => event.method === 'Runtime.exceptionThrown');
         run.httpErrors = page.events.filter(event => event.method === 'Network.responseReceived' && event.params.response.status >= 400).map(event => ({ url: event.params.response.url, status: event.params.response.status }));
         run.resultAssetErrors = run.httpErrors.filter(item => /result-|characters|battle-runtime/.test(item.url));
-        run.ok =
-          run.victoryRun.runFrames >= 3 &&
-          run.victoryIdle.phase === 'idle' && run.victoryIdle.idleFrames >= 3 &&
-          Number(run.victoryRoot.idleOpacity) > 0.9 &&
-          run.victoryRoot.confirmRect?.w >= 44 && run.victoryRoot.confirmRect?.h >= 44 &&
-          heldA.fallCycles === 1 && heldA.lastFallFrame === expectedLast &&
-          heldB.fallFrames === heldA.fallFrames && heldB.lastFallFrame === heldA.lastFallFrame &&
-          (heldA.generic ? run.defeatRoot.transform !== 'none' : run.defeatRoot.transform === 'none') &&
-          Number.isFinite(run.defeatRoot.cardBottomGap) && run.defeatRoot.cardBottomGap <= 2 &&
-          run.defeatRoot.confirmRect?.w >= 44 && run.defeatRoot.confirmRect?.h >= 44 &&
-          run.victoryConfirm.mode === 'battle' && run.defeatConfirm.mode === 'battle' &&
-          Object.values(run.authored).every(item => item.ok) &&
-          run.exceptions.length === 0 && run.resultAssetErrors.length === 0;
-        if (!run.ok) run.errors.push('Result motion or interaction acceptance failed; inspect report and screenshots.');
+        run.checks = {
+          victoryRunFrames: run.victoryRun.runFrames >= 3,
+          victoryIdle: run.victoryIdle.phase === 'idle' && run.victoryIdle.idleFrames >= 3,
+          victoryIdleOpaque: Number(run.victoryRoot.idleOpacity) > 0.9,
+          victoryConfirmSize: run.victoryRoot.confirmRect?.w >= 44 && run.victoryRoot.confirmRect?.h >= 44,
+          defeatOneCycle: heldA.fallCycles === 1,
+          defeatEndsOnLastFrame: heldA.lastFallFrame === expectedLast,
+          defeatHeld: heldB.fallFrames === heldA.fallFrames && heldB.lastFallFrame === heldA.lastFallFrame,
+          defeatTransform: heldA.generic ? run.defeatRoot.transform !== 'none' : run.defeatRoot.transform === 'none',
+          defeatCardBottomGap: Number.isFinite(run.defeatRoot.cardBottomGap) && run.defeatRoot.cardBottomGap <= 2,
+          defeatConfirmSize: run.defeatRoot.confirmRect?.w >= 44 && run.defeatRoot.confirmRect?.h >= 44,
+          confirmBackToBattle: run.victoryConfirm.mode === 'battle' && run.defeatConfirm.mode === 'battle',
+          authored: Object.values(run.authored).every(item => item.ok),
+          noExceptions: run.exceptions.length === 0,
+          noResultAssetErrors: run.resultAssetErrors.length === 0
+        };
+        run.ok = Object.values(run.checks).every(Boolean);
+        if (!run.ok) {
+          const failed = Object.keys(run.checks).filter(key => !run.checks[key]);
+          for (const [caseName, item] of Object.entries(run.authored)) for (const key of Object.keys(item.checks || {})) if (!item.checks[key]) failed.push(caseName + '.' + key);
+          run.failedChecks = failed;
+          run.errors.push('Result motion or interaction acceptance failed: ' + failed.join(', ') + '; inspect report and screenshots.');
+        }
       } catch (error) {
         run.ok = false;
         run.errors.push(String(error.stack || error));
@@ -165,7 +175,7 @@ export async function run() {
     report.requests = browser.requestLog;
     report.ok = report.runs.every(run => run.ok);
     writeFileSync(resolve(out, 'report.json'), JSON.stringify(report, null, 2));
-    console.log(JSON.stringify({ ok: report.ok, runs: report.runs.map(run => ({ name: run.name, ok: run.ok, victory: run.victoryIdle?.hero, defeat: run.defeatHold?.first?.hero, errors: run.errors, exceptions: run.exceptions?.length, resultAssetErrors: run.resultAssetErrors?.length })) }, null, 2));
+    console.log(JSON.stringify({ ok: report.ok, runs: report.runs.map(run => ({ name: run.name, ok: run.ok, victory: run.victoryIdle?.hero, defeat: run.defeatHold?.first?.hero, errors: run.errors, failedChecks: run.failedChecks, layouts: Object.fromEntries(Object.entries(run.authored || {}).map(([k, v]) => [k, { victory: v.victoryLayout, defeat: v.defeatLayout }])), defeatRoot: run.defeatRoot, exceptions: run.exceptions?.length, resultAssetErrors: run.resultAssetErrors?.length })) }, null, 2));
     if (!report.ok) process.exitCode = 1;
   } finally {
     await browser.close();
