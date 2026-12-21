@@ -3674,6 +3674,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!clipLeads)armMotion();
   // volley (Thổ A ultimate): the body runs the ATK clip on the volley's own frame schedule and hover window.
   if(spec.volley){const mo=authoredMotions.get(actor.id);if(mo)mo.volley=spec.volley;}
+  // Owner 21/12/2026 ("1 và 2 nhé" after the audit of the ultimates that only flash once): ten authored heroes cast
+  // their ultimate inside a scene of their own (legacy-ult-scene.js). The scene opens with the wind-up, beats on
+  // each victim's stage hit and fades out after the action; it draws only, damage stays the domain's.
+  if(kind==='ultimate'&&typeof legacyUltScene!=='undefined'&&legacyUltScene.authoredScene){const sc=legacyUltScene.authoredScene(actor);
+   if(sc)try{info.scene=sc;legacyUltScene.start(sc,actor,info.targets.map(getUnit).filter(Boolean),{hitAt:vfxClockWall(info.clock,spec.hits[0]||spec.release)});}catch(_){}}
   const title=(globalThis.SPLUS42?.catalog||[]).find(h=>h.id===actor.sourceId)?.actions?.[kind]?.name||kind;
   setStatus(actor.name+' · '+title);dom.phaseLabel.textContent=title;
   // Ultimate name banner (see drawAuthoredBanner): stacks the skill name over the battlefield like the reference
@@ -3736,10 +3741,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'stage-hit',target:H.id,at:performance.now()});
     if(!step.targets.includes(H.id))continue;
     e.resolveAuthoredImpact(actor.id,cast.castId,H.id,step.index);done.add(H.id);authoredHeldRelease([H.id]);
+    if(info.scene)try{legacyUltScene.hit(actor,{targets:[H.id]});}catch(_){}
     if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,H.id);
     updateTeamCounters();splusStateView();
    }
-   for(const id of step.targets)if(!done.has(id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,id);}
+   for(const id of step.targets)if(!done.has(id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);if(info.scene)try{legacyUltScene.hit(actor,{targets:[id]});}catch(_){}if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,id);}
    authoredHeldRelease();
    updateTeamCounters();splusStateView();
   }
@@ -3858,6 +3864,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!completed)authoredTrace(info,'aborted');
   authoredPending.splice(authoredPending.indexOf(info)>>>0,1);
   info.abort.abort();authoredActions.delete(info);
+  if(info.scene)try{legacyUltScene.end(actor);}catch(_){}
   if(authoredMotions.get(actor.id)?.start===info.start)authoredMotions.delete(actor.id);
   if(cast?.ok&&!completed)e.finishAuthoredCast?.(actor.id,cast.castId);
   if(!completed&&state.battleId===battleId&&abortHome){actor.x=abortHome.x;actor.y=abortHome.y;}
