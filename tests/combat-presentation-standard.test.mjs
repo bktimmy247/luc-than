@@ -19,7 +19,7 @@ test('movement profiles distinguish contact actions from stationary ranged actio
 
 test('damage, critical, healing and HP presentation follow impact-readable rules', () => {
   assert.match(battle, /BẠO KÍCH −\$\{amount\}/);
-  assert.match(battle, /colors: Object\.freeze\(\{ damage: "#fff7e8", critical: "#ffc94f", heal: "#70efae"/);
+  assert.match(battle, /colors: Object\.freeze\(\{ damage: "#fff7e8", critical: "#ffc94f", heal: "#3cf07a"/);
   assert.match(battle, /displayHp: hero\.hp/);
   assert.match(battle, /hpTweenMs: 220/);
   assert.match(battle, /unit\.displayHp=unit\.hp;unit\.hpTween=null/);

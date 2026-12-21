@@ -36,7 +36,7 @@ test('Linh Đồng, Cổ Nương and Khaos remain after the 39 unused S+ heroes 
 // Cổ Nương authored harp skill resolves 12 strokes across the 3 visible front-line foes.
 const skills={linh_dong:['confusion',1,2],co_nuong:['damage',36],khaos:['inkMark',1,2],};
 // Khaos: 6 foes x 4 falling-word hits (owner 18/12/2026, "damage nảy tương ứng"), was 6 x 2.
-const ultimates={linh_dong:['silence',6,2],co_nuong:['heal',5,1],khaos:['damage',24],};
+const ultimates={linh_dong:['silence',6,2],co_nuong:['heal',6,1],khaos:['damage',24],};
 for(const h of SPLUS_HEROES)for(const action of ['skill','ultimate'])test(`${h.name}: ${action} resolves authored target/effect`,()=>{
   const key=h.id.replace('hero_splus_',''),e=fixture(key);
   const [type,count,team]=(action==='skill'?skills:ultimates)[key];

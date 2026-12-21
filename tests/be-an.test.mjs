@@ -33,8 +33,9 @@ test('owner 19/12 "Cach 1": the giant slam and its three bounces share the old f
   if(hit===3){assert.equal(e.hasStatus('e1','sealPaw'),false,'bounce 1 detonates the footprints');assert.equal(e.hasStatus('e1','timeFreeze'),false);}
   if(hit===4)assert.ok(e.hasStatus('e1','timeFreeze'),'bounce 2 freezes (three footprints)');}
  assert.ok(parts.every(p=>p>0));for(let k=1;k<4;k++)assert.ok(parts[k]<parts[k-1],'each bounce lands smaller');
- // the old single final hit: (1 + 3 x 40%) ATK, 40% armor pierce
- const old=setup(),before=old.unit('e1').hp;old.damage('an','e1',{multiplier:2.2,armorPierce:.4,action:'ultimate',type:'elemental'});
+ // the old single final hit: (1 + 3 x 40%) ATK, 40% armor pierce; halved on 21/12/2026 when Bé An became the Thủy tank:
+ // (0.5 + 3 x 20%) ATK
+ const old=setup(),before=old.unit('e1').hp;old.damage('an','e1',{multiplier:1.1,armorPierce:.4,action:'ultimate',type:'elemental'});
  const total=parts.reduce((a,b)=>a+b,0),ref=before-old.unit('e1').hp;assert.ok(Math.abs(total-ref)<=4,total+' vs '+ref);
 });
 test('dead victim is not replaced mid-combo and invalid target cannot be damaged',()=>{

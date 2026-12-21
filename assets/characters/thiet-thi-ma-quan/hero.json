@@ -7,42 +7,42 @@
   "host": {
     "he": "kim",
     "faction": "an_ba_dao",
-    "archetype": "duelist",
+    "archetype": "guardian",
     "rarity": "ssr",
     "name": "Thiết Thi Ma Quân",
-    "role": "Đấu sĩ (Thần Ma)",
+    "role": "Hộ vệ (Thần Ma)",
     "col": "#c9a641",
     "stats": {
-      "hp": 1350,
+      "hp": 1500,
       "mp": 60,
-      "atk": 150,
-      "def": 85,
-      "spd": 100
+      "atk": 110,
+      "def": 135,
+      "spd": 92
     }
   },
   "kit": {
     "passive": {
       "name": "Thiên Phú Thiết",
-      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân."
+      "desc": "Đầu mỗi hiệp; cộng 5 nộ của bản thân. Giáp thây ma giảm 15% mọi sát thương nhận vào."
     },
     "basic": {
       "name": "Đòn Thiết",
       "cost": 0,
-      "desc": "Ma quân giơ đại kiếm sắt đen lên cao rồi bổ mạnh xuống về bên phải; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
+      "desc": "Ma quân giơ đại kiếm sắt đen lên cao rồi bổ mạnh xuống về bên phải: 90% Công; chảy máu 15% công mỗi lượt cho mục tiêu trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
-        "power": 1.1
+        "power": 0.9
       }
     },
     "ultimate": {
       "name": "Tuyệt Kỹ Thiết",
       "cost": 60,
-      "desc": "Ma quân cắm kiếm, gầm lên, đội quân thây ma sau lưng đứng dậy; giảm giáp 20% cho mục tiêu trong 2 lượt.",
+      "desc": "Ma quân cắm kiếm, gầm lên, đội quân thây ma sau lưng đứng dậy: 100% Công lên toàn bộ địch, giảm giáp 20% và khiêu khích mọi địch trúng đòn 1 lượt. Bản thân +30% Giáp và khiên 15% máu tối đa trong 2 lượt.",
       "fx": {
         "kind": "damage",
-        "target": "enemy",
-        "power": 2.8
+        "target": "aoe_enemy",
+        "power": 1
       }
     }
   },

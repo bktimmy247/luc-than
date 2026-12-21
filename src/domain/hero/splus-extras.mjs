@@ -106,7 +106,8 @@ export const SPLUS_EXTRA_HEROES = Object.freeze([
     fullName: 'Bạch Diện Thần Quân',
     rarity: 'S+',
     element: 'soul', elementName: 'Hỏa',
-    role: 'duelist',
+    // Owner 21/12/2026: class label fixed to assassin (sát thủ), as her profile says.
+    role: 'assassin',
     recommendedSlots: Object.freeze([4, 5]),
     weapon: 'Huyễn Hồn Phiến',
     profileVersion: 'splus-extra/2026-09-15-bach-dien',
