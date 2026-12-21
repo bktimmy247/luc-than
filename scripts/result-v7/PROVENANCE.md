@@ -6,7 +6,7 @@ Panels and buttons: the Giang Hồ Đồ kit already in the game (`assets/ui/kit
 
 Baked by scripts in this folder (Pillow + numpy), from repo art only:
 
-- `assets/result-v7/title-*.webp` (`bake.py`): "Chiến Thắng" and "Thất Bại" in Lobster (SIL Open Font License 1.1, Google Fonts `ofl/lobster`); the defeat title sits on a darkened `assets/ui/expedition/ribbon-warm.webp`.
+- `assets/result-v7/title-*.webp` (`bake_titles.py`, since 21/12/2026): "Chiến Thắng" and "Thất Bại" in Alegreya SC Black (SIL Open Font License 1.1, Google Fonts `ofl/alegreyasc`, full Vietnamese coverage), carved gold for victory and steel for defeat; the defeat title sits on a darkened `assets/ui/expedition/ribbon-warm.webp`. Command: `python3 scripts/result-v7/bake_titles.py . assets/result-v7 AlegreyaSC-Black.ttf 900 0.03`. Owner asked for a nicer title font than the first Lobster bake (`bake.py`, 15/12/2026).
 - `assets/result-v7/icons/*.webp` (`bake_icons.py`): reward and tip icons in the bag's item-icon family. The gold frame is cut from `assets/result-victory-v6/tinh-thong.png`; contents come from `assets/items/materials/gold.png`, `assets/ui/menu-v3233/icons/resource-gem-imagen.png`, `assets/result-icons-art/hero-shard-imagen.png` and `assets/result-defeat-v4/*.png`. Tinh Thông and Sách EXP are the bag's own icons resized.
 
 Rays: `assets/vfx/bach-nhan-dong-nhan/vfx-bd-light-372dfa82.webp`. No AI generation, no new sound.

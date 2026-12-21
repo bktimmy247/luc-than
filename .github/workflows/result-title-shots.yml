@@ -1,0 +1,57 @@
+name: Result title screenshots
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: result-title-shots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shots:
+    if: github.head_ref == 'feat/result-title-font'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-src
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build main (before)
+        working-directory: main-src
+        run: npm ci && npm run build
+      - name: Build this branch (after)
+        working-directory: pr
+        run: npm ci && npm run build
+      - name: Screenshots on main (before)
+        working-directory: main-src
+        continue-on-error: true
+        run: |
+          cp ../pr/scripts/qa-result-title-shots.mjs scripts/
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          dbus-run-session -- node scripts/qa-result-title-shots.mjs truoc
+      - name: Screenshots on this branch (after)
+        working-directory: pr
+        continue-on-error: true
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          dbus-run-session -- node scripts/qa-result-title-shots.mjs sau
+      - name: Collect
+        if: always()
+        run: mkdir -p shots && cp main-src/evidence/result-title/* shots/ 2>/dev/null; cp pr/evidence/result-title/* shots/ 2>/dev/null; ls -la shots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result-title-shots
+          path: shots/
+          retention-days: 7
+          compression-level: 0
