@@ -4780,7 +4780,7 @@ let splusEngine = null;
 let splusPresentation = null;
 let splusSkillUI=null;
 let splusRuntimeDisabled=false;
-function splusReset(){cancelAuthoredHeroes();cancelBeAn();cancelHongThuongActions();cancelTichDaoActions();cancelTieuPhongActions();
+function splusReset(){(typeof deathHold!=='undefined')&&deathHold.clear();cancelAuthoredHeroes();cancelBeAn();cancelHongThuongActions();cancelTichDaoActions();cancelTieuPhongActions();
   cancelKyVanActions();
   for(const info of coNuongActive)info.abort.abort();coNuongActive.clear();
   coNuongImpacts.length=0;coNuongMotion.clear();
@@ -4868,7 +4868,72 @@ function splusHeroConfig(raw, index) {
   if(!kit)return h;
   return {...h,name:kit.name,title:kit.elementName,initial:String(kit.number),archetype:kit.role,roleClass:kit.role,kitVersion:'splus42-v2',skillKit:null,passive:kit.passive.description,passiveIds:[kit.passive.id],basicId:kit.actions.basic.id,basicName:kit.actions.basic.name,basicDetail:kit.actions.basic.description,basicKind:'damage',skillName:kit.actions.skill.name,skillDetail:kit.actions.skill.description,skillKind:['healer','support'].includes(kit.role)?'heal':'damage',ultimateId:kit.actions.ultimate.id,ultimateName:kit.actions.ultimate.name,ultimateDetail:kit.actions.ultimate.description,ultimateKind:'aoe',visualId:kit.id,visualSource:kit.key==='be_an'?'be-an-authored':kit.key==='linh_dong'?'linh-dong-authored':kit.key==='bach_dien'?'bach-dien-authored':kit.key==='co_nuong'?'co-nuong-authored':'splus-pending-art'};
 }
-function splusEvent(event) {authoredHeroEvent(event);beAnEvent(event);
+/* DEATH_HOLD_V1 */
+// Owner 21/12/2026 ("Tướng chết thì phải đợi đòn đánh diễn hoạt xong mới được biến mất khỏi trận dù có hết máu thì vẫn
+// phải diễn hoạt hết mới được biến mất", "NYX đánh chết địch từ nhát chém đầu thì địch chết biến mất mà vẫn chém nhát sau
+// ko có địch"): a unit the engine kills in the middle of an S+ action stays on its feet, and still takes the hits, until the
+// strikes of that action that still reach it have played; then it falls and leaves exactly as before.
+// Presentation only. The engine has already applied the damage and the death (hp 0, kills, chases, targeting, win checks);
+// only the 'death' event's presentation (fall clip, defeatedAt, kill report) is held and replayed later, so damage, numbers
+// and balance do not change. The battle opens a hold per S+ action (performSplusAction) and releases it:
+//  - authored heroes: after the last planned hit that reaches the unit, before the follow-ups, after each follow-up strike;
+//  - every other S+ runtime: once all of the action's strikes are resolved;
+//  - always before the winner check (battleHasWinner) and when the next action starts; a reset drops it.
+// While held the body is drawn standing (hp 0 is only swapped for the draw call) and keeps its hit reactions.
+var DEATH_HOLD_DISPLAY_HP=1e-6;
+var deathHold=(()=>{
+ const held=new Map(),log=[];let token=null,replaying=false;
+ // QA trace (last 64 steps), read by the recording script through window.__HV_DEATH_HOLD under ?qaPhase01
+ const note=(op,id)=>{log.push({op,id:id??null,at:Math.round(typeof performance!=='undefined'?performance.now():0)});if(log.length>64)log.shift();};
+ const unitOf=id=>typeof getUnit==='function'?getUnit(id):null;
+ const skipping=()=>typeof __hvIsSkipping==='function'&&__hvIsSkipping();
+ function react(t,sourceId){if(t&&held.has(t.id)&&typeof authoredHeldHit==='function')authoredHeldHit(t,unitOf(sourceId));}
+ function begin(){note('begin');release();token={};return token;}
+ function end(t){note(t===token?'end':'end-stale');if(t&&t===token){release();token=null;}}
+ // one S+ action: a nested action (the next turn starting from inside this one) takes the hold over
+ async function during(run){const t=begin();try{return await run();}finally{end(t);}}
+ function active(){return !!token;}
+ // true: the death is held (the caller must not present it now)
+ function capture(event,replay){
+  if(replaying||!token||!event||event.type!=='death'||event.legacyImpact||typeof replay!=='function'||skipping())return false;
+  const t=unitOf(event.targetId);if(!t||t.hp>0||t.defeatedAt||held.has(t.id))return false;
+  held.set(t.id,{event,replay});t.deathHeld=true;note('hold',t.id);
+  // The killing blow still reads as a hit when the body stays up. A death released in the same tick (the last strike)
+  // never gets here, so it falls exactly as before.
+  setTimeout(()=>{if(held.get(t.id)?.event===event)react(t,event.sourceId);},0);
+  return true;
+ }
+ function isHeld(id){return held.has(id);}
+ function ids(){return [...held.keys()];}
+ // ids: only these units (default all). force: replay even when the unit came back (resurrect in the same action).
+ function release(only,{force=false}={}){
+  for(const [id,h] of [...held]){
+   if(only&&!only.includes(id))continue;
+   held.delete(id);const t=unitOf(id);if(t)t.deathHeld=false;
+   if(!t||t.defeatedAt||(t.hp>0&&!force)){note('drop',id);continue;}
+   note('fall',id);
+   const hp=t.hp;replaying=true;
+   try{if(force)t.hp=0;h.replay(h.event);}finally{replaying=false;if(force&&hp>0)t.hp=hp;}
+  }
+ }
+ // A later strike of the same action reaches a held body: play its normal hit reaction.
+ function hit(idsHit,sourceId){for(const id of idsHit||[])if(held.has(id)){note('hit',id);react(unitOf(id),sourceId);}}
+ // Release every held unit that no later strike of this action reaches.
+ function spent(laterIds){const later=new Set(laterIds||[]);note('spent:'+[...later].length);release(ids().filter(id=>!later.has(id)));}
+ function clear(){for(const id of held.keys()){const t=unitOf(id);if(t)t.deathHeld=false;}held.clear();token=null;}
+ function drawStanding(unit,draw){const hp=unit.hp;unit.hp=DEATH_HOLD_DISPLAY_HP;try{return draw();}finally{unit.hp=hp;}}
+ function trace(){return log.slice();}
+ return {begin,end,during,active,capture,isHeld,ids,release,hit,spent,clear,drawStanding,trace};
+})();
+try{if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('qaPhase01'))window.__HV_DEATH_HOLD=deathHold;}catch(_){}
+/* /DEATH_HOLD_V1 */
+function splusEvent(event) {
+  // DEATH_HOLD_V1: a death in the middle of an action waits for the action's last strike on that unit
+  if(typeof deathHold!=='undefined'){
+    if(event?.type==='death'&&deathHold.capture(event,splusEvent))return;
+    if(event?.type==='resurrect'&&deathHold.isHeld(event.targetId))deathHold.release([event.targetId],{force:true});
+  }
+  authoredHeroEvent(event);beAnEvent(event);
   if(event.type==='damage'){const u=getUnit(event.targetId);if(isTichDao(u)&&u.hp>0&&!u._tichDaoAction){setUnitState(u,'hurt',TICH_DAO_META.clips.hit.durationMs);tichDaoImage('hit');}}
   if(event.type==='death'){const u=getUnit(event.targetId);if(isTichDao(u))tichDaoImage('fall-die');}
   if(event.type==='damage'){const u=getUnit(event.targetId);if(isHongThuong(u)&&u.hp>0&&!u._hongThuongAction){setUnitState(u,'hurt',HONG_THUONG_META.clips.hit.durationMs);hongThuongImage('hit');}}
@@ -5098,6 +5163,7 @@ async function performCoNuongAction(actor,action,target,e,battleId){
         if(kind==='basic'||event.hit%2===0)sound(kind==='basic'?'co-nuong-pierce':cue);
       }
     }
+    (typeof deathHold!=='undefined')&&deathHold.release(); // DEATH_HOLD_V1: the last blade pass has landed
     present(()=>e.finishCoNuongCast(actor.id,cast.castId));
     if(kind==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.end(actor);
     state.actionCount++;state.actionBreakdown[action]=(state.actionBreakdown[action]||0)+1;
@@ -6907,6 +6973,7 @@ async function performBeAnAction(actor,action,target,e,battleId){
    if(kind==='basic'&&hit>0&&state.sound&&!__hvIsSkipping())void window.HonVietSfx?.play('be-an-basic-hit',{group:'combat',signal:info.abort.signal,playbackRate:info.clock.rate,maxDelayMs:180});
    updateTeamCounters();splusStateView();
   }
+  (typeof deathHold!=='undefined')&&deathHold.release(); // DEATH_HOLD_V1: the seal's last contact has landed
   e.finishBeAnCast(actor.id,cast.castId);state.actionCount++;state.actionBreakdown[kind]=(state.actionBreakdown[kind]||0)+1;
   const record=intelUnit(actor);if(record){record.actions++;if(kind==='ultimate')record.ultimates++;}
   addLog(actor.name+' · '+title);
@@ -8135,7 +8202,7 @@ function drawAuthoredClones(ctx,time){
  // that hid the victim's topple. Repaint that victim's own body above her for the whole fall. Opt-in: only when
  // the attacker declares battle.drawOnTop, so every other hero keeps the normal depth order.
  for(const v of list){
-  if(!v||v.hp<=0)continue;
+  if(!v||(v.hp<=0&&!v.deathHeld))continue; // a body held up by the death hold (owner 21/12/2026) still topples on top
   const m=authoredMotions.get(v.id);if(!m||!m.fall||!m.by)continue;
   const a=typeof getUnit==='function'?getUnit(m.by):null;if(!a||a.id===v.id)continue;
   const ad=authoredDef(a);if(!ad||ad.battle?.drawOnTop!==true)continue;
@@ -8161,6 +8228,18 @@ function drawAuthoredClones(ctx,time){
   for(const v of authoredCloneTargets(u))if(v.id!==m.lungeId)authoredSprite(ctx,def,'ultimate',frame,v.x,v.y,authoredScale(v)*authoredClipFix(def,'ultimate'),mirror);
  }
 }
+// ---- Tướng chết sau khi đòn diễn xong (owner 21/12/2026: "Tướng chết thì phải đợi đòn đánh diễn hoạt xong mới được biến
+// mất khỏi trận") -----------------------------------------------------------------------------------------------------
+// The battle's death hold (DEATH_HOLD_V1 in battle.html) keeps a foe killed mid-action standing until the action's last
+// strike on it. These are the authored hooks: the hit plan says when a held body is spent, and a held body still plays
+// its own hit reaction (hit clip, or the attacker's fallOnHit topple) on every strike that reaches it. Presentation only.
+function authoredDeathHold(){return typeof deathHold!=='undefined'&&deathHold?deathHold:null;}
+function authoredHeldHit(target,source){
+ if(!target||!isAuthoredHero(target)||!(target.deathHeld))return false;
+ authoredHeroEvent({type:'damage',targetId:target.id,sourceId:source?source.id:null,amount:0,heldDeath:true});
+ return true;
+}
+function authoredHeldRelease(ids){const h=authoredDeathHold();if(h)h.release(ids);}
 function authoredHeroEvent(event){
  if(!authoredBursts)return;
  const target=getUnit(event.targetId),source=getUnit(event.sourceId);
@@ -8174,8 +8253,8 @@ function authoredHeroEvent(event){
  if(event.type==='death')authoredMotions.set(target.id,{kind:'fall-die',start:performance.now(),speed,duration:def.clips['fall-die']?.durationMs||1});
  else if(event.type==='miss'&&target.hp>0&&source&&source.id!==target.id)authoredDodge(target,source);
  // a hit fully eaten by a shield is still a hit: the body reacts the same (only the number differs)
- else if((event.type==='damage'||event.type==='shieldAbsorb')&&target.hp>0&&authoredAoeReaction(target,source,def))return;
- else if((event.type==='damage'||event.type==='shieldAbsorb')&&target.hp>0){
+ else if((event.type==='damage'||event.type==='shieldAbsorb')&&(target.hp>0||event.heldDeath)&&authoredAoeReaction(target,source,def))return;
+ else if((event.type==='damage'||event.type==='shieldAbsorb')&&(target.hp>0||event.heldDeath)){
   const prev=authoredMotions.get(target.id);
   // Opt-in fall (owner 03/12/2026): every slash while the target is still going down adds a jerk (progress pulls
   // back a little, then continues — never swallowed, never restarted mid-fall); a slash that lands when the body
@@ -10127,7 +10206,7 @@ function authoredLapImpact(info,b){
  if(!b||!info)return;
  const now=performance.now(),actor=info.actor;
  for(const t of (info.targets||[]).map(getUnit).filter(Boolean)){
-  if(!(t.hp>0))continue;
+  if(!(t.hp>0||t.deathHeld))continue; // a body held up by the death hold still takes the pass (owner 21/12/2026)
   const h=authoredBodyHeight(t);
   authoredFeel.knocks.set(t.id,{at:now,dir:(t.x>=actor.x?1:-1)*b.dir,h,flash:b.flash,flashMs:b.flashMs,knock:b.knock*h,lift:b.lift*h,
    delay:0,knockMs:b.knockMs,recoverMs:b.recoverMs,battleId:state.battleId,
@@ -10247,7 +10326,7 @@ function authoredBasicImpact(info,b){
  const step=info.plan&&info.plan[b.hit],ids=step?step.targets:(info.targets||[]);
  let dir=0;
  for(const t of ids.map(getUnit).filter(Boolean)){
-  if(!(t.hp>0))continue;
+  if(!(t.hp>0||t.deathHeld))continue; // a body held up by the death hold still takes the blow (owner 21/12/2026)
   const h=authoredBodyHeight(t),d=t.x>=actor.x?1:-1;dir=dir||d;
   // an ultimate's bigger knock that is still travelling is never cut short by a basic
   if(!reduced&&b.dust>0)authoredDashKick(t.x-d*h*.06,t.y,-d,h,dust,b.dust);
@@ -10882,7 +10961,7 @@ async function authoredRunFollowUps(info,cast,e,current){
   const f=e.nextAuthoredFollowUp(actor.id,cast.castId);if(!f)break;
   const c=cfg[f.type],target=getUnit(f.targetId);
   const skipping=typeof __hvIsSkipping==='function'&&__hvIsSkipping();
-  if(!c||!target||skipping||!Array.isArray(c.frames)){e.resolveAuthoredFollowUp(actor.id,cast.castId);updateTeamCounters();splusStateView();continue;}
+  if(!c||!target||skipping||!Array.isArray(c.frames)){e.resolveAuthoredFollowUp(actor.id,cast.castId);authoredHeldRelease();updateTeamCounters();splusStateView();continue;}
   const sp=Math.max(.2,authoredSpeed()),ms=x=>Math.max(0,Number(x)||0)/sp,reduced=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
   if(!await sleepVisualMilliseconds(ms(c.gap),battleId)||!current())return false;
   if(motion&&authoredMotions.get(actor.id)!==motion&&!authoredMotions.has(actor.id))authoredMotions.set(actor.id,motion);
@@ -10911,6 +10990,7 @@ async function authoredRunFollowUps(info,cast,e,current){
   for(const s of (c.cues||[]))if(s.at!=='dash')authoredFollowCue(info,s,at+strikeIn);
   if(!await sleepVisualMilliseconds(strikeIn,battleId)||!current())return false;
   const res=e.resolveAuthoredFollowUp(actor.id,cast.castId);
+  authoredHeldRelease(); // a follow-up is one strike: what it kills falls on it
   if(res&&res.ok){
    const h=authoredBodyHeight(target),dir=target.x>=actor.x?1:-1;
    authoredFeel.knocks.set(target.id,{at:performance.now(),dir,h,flash:Number(c.flash)||0,flashMs:140,knock:(Number(c.knock)||0)*h,lift:(Number(c.lift)||0)*h,
@@ -11104,11 +11184,12 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(!await wait(H.at))return;
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'stage-hit',target:H.id,at:performance.now()});
     if(!step.targets.includes(H.id))continue;
-    e.resolveAuthoredImpact(actor.id,cast.castId,H.id,step.index);done.add(H.id);
+    e.resolveAuthoredImpact(actor.id,cast.castId,H.id,step.index);done.add(H.id);authoredHeldRelease([H.id]);
     if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,H.id);
     updateTeamCounters();splusStateView();
    }
    for(const id of step.targets)if(!done.has(id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,id);}
+   authoredHeldRelease();
    updateTeamCounters();splusStateView();
   }
   else if(spec.area?.sweep){
@@ -11122,7 +11203,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     const jolt=Math.min(2,Number(spec.area.shake)||0),cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
     if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'sweep-hit',target:hT.id,at:performance.now()});
-    e.resolveAuthoredImpact(actor.id,cast.castId,hT.id,0);
+    e.resolveAuthoredImpact(actor.id,cast.castId,hT.id,0);authoredHeldRelease([hT.id]);
     if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,hT.id); // cinematic.feel, per target as the bird passes
      authoredSweepBurns.push({id:hT.id,def,at:performance.now(),speed:info.clock?.rate||info.speed||1,seed:info.sweep.hits.indexOf(hT),battleId});
     updateTeamCounters();splusStateView();
@@ -11159,9 +11240,16 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    // Pounce bite impact: cream flash CORE at the jaws + orange/gold claw arcs + gold embers, on the bite frame
    // (the hit marker), never on the dash start. Victim flinch + hit tint come from the existing damage reaction.
    if(pounceSpec&&info.targets[0]){const bt=getUnit(info.targets[0]);if(bt){const bp=authoredBiteTarget(bt,actor);authoredPounceBite(bp.x,bp.y,bp.forward);authoredPounceEmbers(bt.x,bt.y-authoredBodyHeight(bt)*0.5,8);}}
-   const step=info.plan[hit];for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
+   const step=info.plan[hit],held=authoredDeathHold(),heldBefore=held?step.targets.filter(id=>held.isHeld(id)):[];
+   for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
+   // Death hold (owner 21/12/2026): a foe killed by an earlier strike is still standing here and takes this one too;
+   // once no later strike of the plan reaches it, it falls.
+   if(held){held.hit(heldBefore,actor.id);held.spent(info.plan.slice(hit+1).flatMap(s=>s.targets));}
    updateTeamCounters();splusStateView();
   }
+  // every strike of the cast has landed: whoever it killed goes down now, before any follow-up
+  authoredHeldRelease();
+  authoredHeldRelease(); // death hold: the cast's strikes are over (solar / volley release here)
   // NYX đánh thêm / truy kích (opt-in spec.followUp): staged before the cast closes; a basic that chased a foe still
   // steps back home with the returnEarly tween below, an ultimate blinks back home at the end as before.
   if(spec.followUp){
@@ -12100,6 +12188,7 @@ async function performSplusAction(actor, action, target) {
   const totals=new Map();let result;splusPresentation=totals;
   presentationTrace?.marker('impact',{actionId:presentationId,targetId:target?.id||null});
   try{result=spearAction?await resolveHongThuongCast(e,spearAction,actor,action,target,battleId):shadowAction?await resolveTichDaoCast(e,shadowAction,actor,action,target,battleId):fanAction?await resolveTieuPhongCast(e,fanAction,actor,action,target,battleId):kyAction&&kyAction.action==='ultimate'?await resolveKyVanCast(e,kyAction,actor,battleId):linhAction&&linhAction.action==='ultimate'?await resolveLinhDongCast(e,linhAction,actor,battleId):e.act(actor.id,action,target?.id);}finally{flushSplusPresentation();splusPresentation=null;}
+  (typeof deathHold!=='undefined')&&deathHold.release(); // DEATH_HOLD_V1: all strikes resolved, the fallen go down now
   if(linhAction)linhAction.impactResolved=true;
   if(bachAction)bachAction.impactResolved=true;
   if(bachAction&&bachAction.action==='ultimate')(typeof legacyUltFeel!=='undefined')&&legacyUltFeel.beat(actor,10,130,{targets:[target?.id]});
@@ -12406,6 +12495,7 @@ function drawSplusToken(context, unit, time) {
   }
 
   function battleHasWinner() {
+    (typeof deathHold!=='undefined')&&deathHold.release(); // DEATH_HOLD_V1: the winner check and the defeat-exit wait see every fall
     if (QA_GOD) { try { units.forEach(qaGodHold); } catch (e) {} }
     const noPlayer = living(TEAM_PLAYER).length === 0;
     const noEnemy = living(TEAM_ENEMY).length === 0;
@@ -14734,7 +14824,7 @@ function legacyReactionEffects(combat,grantLegacyStatus){
     if(actor?.kitVersion==='splus42-v2'&&splusCombat()){
       if(isAuthoredHero(actor)&&!state.locked&&state.mode==='battle'&&actor.id===state.currentId&&!splusCombat().canUse(actor,action)){const chosen=splusCombat().chooseAction(actor);authoredLog.push(actor.id+':gate:'+action+'->'+(chosen||'none'));if(!chosen)return authoredSkipTurn(actor);action=chosen;target=splusCombat().targets(actor,action)[0]||target;}
       if(state.locked||state.mode!=='battle'||actor.id!==state.currentId||!splusCombat().canUse(actor,action))return;
-      return performSplusAction(actor,action,target);
+      return typeof deathHold!=='undefined'?deathHold.during(()=>performSplusAction(actor,action,target)):performSplusAction(actor,action,target); // DEATH_HOLD_V1: one hold per S+ action
     }
     const fixture = window.__HV_COMBAT_FIXTURE_V1;
     const fixtureActionId = fixture?.isEnabled?.() ? fixture.beginAction({ round: state.round, actorId: actor?.id, action, rngCursor: __hvCombatRngCursor3qAdapter() }) : null;
@@ -18168,6 +18258,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
   /* HV_HERO_VISIBILITY_CACHE_END */
   /* HV_BATTLE_DEFEAT_EXIT_V1 */
   function drawUnit(context, unit, time) {
+    if(unit&&unit.deathHeld&&unit.hp<=0&&typeof deathHold!=='undefined')return deathHold.drawStanding(unit,()=>drawUnit(context,unit,time)); // DEATH_HOLD_V1
     if (!unit || (unit.hp <= 0 && !defeatState(unit, time).visible)) return;
     drawBattleFootShadow(context,unit,time);
     if (!isCombatFocusUnitVisible(state.ultimateFocus, unit.id)) return;
