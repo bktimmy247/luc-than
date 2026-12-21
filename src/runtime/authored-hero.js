@@ -1525,6 +1525,10 @@ function authoredDrawDemoBurn(ctx,S,d,seed,t){
 // 'rows' = targets split front row then back row, spec.waves hits per row; default = every target every hit.
 function authoredHitPlan(spec,targetIds){
  const n=spec.hits.length,mode=spec.hitTargets;
+ // 'spread' (Long Kỳ Lệnh Chủ, owner 21/12/2026): hit i lands on ONE foe with the engine's hit index i, the foes taken in
+ // turn; authoredSpreadSync below aligns it with the engine's own plan (marked foes first, later spears of a fallen foe
+ // to the living foe with the lowest HP ratio), so the spear, the burst and the damage all land on the same foe.
+ if(mode==='spread'){const k=targetIds.length;return spec.hits.map((_,i)=>({targets:k?[targetIds[i%k]]:[],index:i}));}
  if(mode==='sequential')return spec.hits.map((_,i)=>({targets:targetIds[i]?[targetIds[i]]:[],index:0}));
  // 'slotOrder': swords fall one by one in spec.order (formation slots), repeated spec.waves times;
  // occupied slots are packed first so no beat is spent on an empty slot.
@@ -3577,7 +3581,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
   if(!current())return;
   authoredTrace(info,'act');
   cast=e.act(actor.id,kind,target?.id,{deferAuthored:true});if(!cast.ok){authoredTrace(info,'act-failed:'+(cast.reason||''));return;}
-  info.targets=cast.targetIds;info.plan=authoredHitPlan(spec,info.targets);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
+  info.targets=cast.targetIds;info.plan=authoredHitPlan(spec,info.targets);if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,0,true);trace?.begin({actionId:presentationId,roundId:state.round,actorId:actor.id,targetIds:info.targets,skillId:kind,position:{x:actor.x,y:actor.y}});
   // Walk up to the target first, then the action animation plays from there.
   // Owner 2026-10-26: tướng đánh xa đứng tại chỗ ra đòn, không lao tới mục tiêu.
   // Owner 03/12/2026 (Dạ Điệp): đánh thường là vệt chém bán nguyệt ném từ chỗ đứng; hero.json
@@ -3801,6 +3805,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    if(pounceSpec&&info.targets[0]){const bt=getUnit(info.targets[0]);if(bt){const bp=authoredBiteTarget(bt,actor);authoredPounceBite(bp.x,bp.y,bp.forward);authoredPounceEmbers(bt.x,bt.y-authoredBodyHeight(bt)*0.5,8);}}
    const step=info.plan[hit],held=authoredDeathHold(),heldBefore=held?step.targets.filter(id=>held.isHeld(id)):[];
    for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
+   if(spec.hitTargets==='spread')authoredSpreadSync(info,e,actor,hit+1,false);
    // Death hold (owner 21/12/2026): a foe killed by an earlier strike is still standing here and takes this one too;
    // once no later strike of the plan reaches it, it falls.
    if(held){held.hit(heldBefore,actor.id);held.spent(info.plan.slice(hit+1).flatMap(s=>s.targets));}
@@ -4187,6 +4192,26 @@ async function authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId){
  for(const id of info.targets)if(!info.solar.some(p=>p.id===id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,0);updateTeamCounters();splusStateView();}
  return true;
 }
+function authoredSpreadSync(info,e,actor,from,initial){
+ if(!info||!info.plan||!e)return;
+ const ids=(info.targets||[]).slice(),eu=id=>typeof e.unit==='function'?e.unit(id):null;
+ const alive=id=>{const u=eu(id);return u?u.hp>0:(getUnit(id)?.hp>0);},ratio=id=>{const u=eu(id);return u?u.hp/Math.max(1,u.maxHp):1;};
+ const cast=eu(actor.id)?.splus?.memory?.authoredCast,live=cast&&Array.isArray(cast.targetPlan)?cast.targetPlan:null;
+ if(initial&&!live){
+  const has=id=>typeof e.hasStatus==='function'&&!!e.hasStatus(id,'armorDown');
+  const slot=id=>{const u=eu(id);return u?u.slot:0;};
+  const list=ids.filter(alive).sort((a,b)=>slot(a)-slot(b)||String(a).localeCompare(String(b),'en'));
+  const marked=list.filter(has),order=[...marked,...list.filter(id=>!has(id))],n=info.plan.length;
+  const plan=info.plan.map((_,i)=>order.length?order[i%order.length]:null),ms=new Set(marked);
+  if(order.length&&!ms.has(plan[n-1]))for(let j=n-2;j>=0;j--)if(ms.has(plan[j])){const t=plan[j];plan[j]=plan[n-1];plan[n-1]=t;break;}
+  plan.forEach((id,i)=>{info.plan[i]={targets:id?[id]:[],index:i};});return;
+ }
+ for(let j=from;j<info.plan.length;j++){
+  let id=live&&live[j]?live[j]:info.plan[j].targets[0];
+  if(!id||!alive(id)){const l=ids.filter(alive);id=l.length?l.reduce((a,b)=>ratio(b)<ratio(a)?b:a):null;}
+  info.plan[j]={targets:id?[id]:[],index:j};
+ }
+}
 // ---- hero.json battle.actions.ultimate.spearTube (Long Kỳ Lệnh Chủ, owner 21/12/2026) ---------------------------
 // Owner's reference video: "giáo nó xoay trong hình ống thế kìa rồi từng giáo bay xuống xuyên địch bay ra khỏi màn hình
 // luôn tạo vụ nổ khi xuyên địch". The `tube` clip (14 banner-spears: wheel -> spinning tube, one spear leaving per hit)
@@ -4210,7 +4235,8 @@ function drawAuthoredSpearTubes(ctx,time){
   const lead=Math.max(60,Number(st.lead)||180),loopMs=sc.frames*(sc.frameMs||60),W0=(typeof WORLD!=='undefined'&&WORLD.width)||1600,H0=(typeof WORLD!=='undefined'&&WORLD.height)||900;
   for(let i=0;i<spec.hits.length;i++){
    const hit=spec.hits[i],local=age-(hit-lead);if(local<0)continue;
-   const t=(info.plan&&info.plan[i]?getUnit(info.plan[i].targets[0]):null)||getUnit((info.targets||[])[Math.min(i,(info.targets||[]).length-1)]);if(!t)continue;
+   const lock=info.spearLock||(info.spearLock={}),tid=lock[i]||(lock[i]=info.plan&&info.plan[i]?info.plan[i].targets[0]:(info.targets||[])[Math.min(i,(info.targets||[]).length-1)]);
+   const t=tid?getUnit(tid):null;if(!t)continue;
    const th=authoredBodyHeight(t),sx=o.x+o.f*o.bh*.45,sy=o.y+Math.sin(i*2.1)*o.bh*.45,ex=t.x,ey=t.y-th*.5;
    const vx=(ex-sx)/lead,vy=(ey-sy)/lead,x=sx+vx*local,y=sy+vy*local;
    if(x<-300||x>W0+300||y<-300||y>H0+300||local>lead+900)continue;

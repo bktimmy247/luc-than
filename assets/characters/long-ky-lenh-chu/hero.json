@@ -138,7 +138,7 @@
         "lunge": {
           "dashMs": 240
         },
-        "hitTargets": "slotOrder",
+        "hitTargets": "spread",
         "cinematic": {
           "source": "owner 14/12/2026 feel rollout + owner 21/12/2026 spear tube: hits retimed to the tube (2550 + 85 ms x 13), release and sfx unchanged",
           "dim": {

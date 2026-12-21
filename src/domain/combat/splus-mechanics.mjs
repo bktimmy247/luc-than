@@ -1069,7 +1069,7 @@ export function createSplusMechanics(options={}) {
       if(!cast.longKyPlan){
         const list=living(),marked=list.filter(t=>has(t,'armorDown')),rest=list.filter(t=>!has(t,'armorDown'));
         const order=[...marked,...rest];
-        cast.longKyPlan=Array.from({length:cast.hits},(_,i)=>order.length?order[i%order.length].id:null);
+        cast.longKyPlan=Array.from({length:cast.hits},(_,i)=>order.length?order[i%order.length].id:null);cast.targetPlan=cast.longKyPlan;
         // Cây cuối phải rơi vào mục tiêu [Tiêu Điểm]: đổi chỗ với cây gần nhất đang nhắm mục tiêu đó (giữ đều số giáo).
         const lastIdx=cast.hits-1,markedIds=new Set(marked.map(t=>t.id));
         if(order.length&&!markedIds.has(cast.longKyPlan[lastIdx])){for(let j=lastIdx-1;j>=0;j--)if(markedIds.has(cast.longKyPlan[j])){const tmp=cast.longKyPlan[j];cast.longKyPlan[j]=cast.longKyPlan[lastIdx];cast.longKyPlan[lastIdx]=tmp;break;}}
