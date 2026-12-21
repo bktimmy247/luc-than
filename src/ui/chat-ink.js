@@ -17,7 +17,7 @@
   ];
   const FLAVOR = /Chào mừng tới Kênh Giang Hồ|đã mở\. Dùng nơi này|đã mở\. Đây là nơi/;
   const isSys = m => !!m && !m.me && !m.heroId && !String(m.channel || '').startsWith('friend:') && !FLAVOR.test(m.text || '');
-  const OFFLINE = 'Chưa nối máy chủ. Đăng nhập để trò chuyện với người chơi thật.';
+  const OFFLINE = 'Chưa nối máy chủ. Đăng nhập để trò chuyện.';
   const st = { tab: null, quick: false };
 
   const root = document.createElement('section');
@@ -173,7 +173,7 @@
     if (key === lastKey) return;
     lastKey = key;
     feed.innerHTML = list.length ? list.map(lineOf).join('')
-      : '<div class="hc-line"><i class="hc-t wd">Thế giới</i><span>' + (online() ? 'Chạm để trò chuyện cùng giang hồ…' : 'Đăng nhập để trò chuyện với người chơi thật') + '</span></div>';
+      : '<div class="hc-line"><i class="hc-t wd">Thế giới</i><span>' + (online() ? 'Chạm để trò chuyện cùng giang hồ…' : 'Đăng nhập để trò chuyện') + '</span></div>';
     feed.classList.remove('bump'); void feed.offsetWidth; feed.classList.add('bump');
   }
   function place() {

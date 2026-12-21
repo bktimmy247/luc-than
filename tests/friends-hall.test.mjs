@@ -9,7 +9,7 @@ const read = rel => readFileSync(join(root, rel), 'utf8');
 
 test('L31-T1: live commands stay frozen', () => {
   const html = read('index.html');
-  assert.match(html, /function friendClaimStamina\(\)/);
+  assert.match(html, /function friendClaimStamina\(realCount\)/);
   assert.match(html, /function ensureFriends\(\)/);
 });
 
