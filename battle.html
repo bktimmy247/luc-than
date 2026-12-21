@@ -14143,11 +14143,12 @@ function drawBattleFootShadow(context,unit,time){
       // hammered copper pot lid with a handle knob
       context.fillStyle=C(look.light,.22);
       for(let i=0;i<14;i++){const a=i*2.39,r=(.12+.3*((i*37)%10)/10)*h;context.beginPath();context.ellipse(Math.cos(a)*r*.9,Math.sin(a)*r*.75,h*.05,h*.035,a,0,Math.PI*2);context.fill();}
-      context.strokeStyle=C(look.dark,.7);context.lineWidth=Math.max(1,h*.02);
-      context.beginPath();context.ellipse(0,0,w*.3,h*.3,0,0,Math.PI*2);context.stroke();
+      context.strokeStyle=C(look.dark,.8);context.lineWidth=Math.max(1.5,h*.026);
+      for(const r of [.18,.31,.42]){context.beginPath();context.ellipse(0,0,w*r,h*r,0,0,Math.PI*2);context.stroke();}
       const knob=context.createRadialGradient(-h*.03,-h*.05,0,0,-h*.02,h*.11);
       knob.addColorStop(0,C(look.glow,.95));knob.addColorStop(.6,C(look.rim,.95));knob.addColorStop(1,C(look.dark,.95));
-      context.fillStyle=knob;context.beginPath();context.ellipse(0,-h*.02,h*.1,h*.08,0,0,Math.PI*2);context.fill();
+      context.fillStyle=knob;context.beginPath();context.ellipse(0,-h*.02,h*.13,h*.1,0,0,Math.PI*2);context.fill();
+      context.strokeStyle=C(look.dark,.9);context.lineWidth=Math.max(1,h*.018);context.stroke();
     }
     // a coloured sheen sweeping across, like the light on Đình Lôi's drum face
     const sweep=((t*.35+look.phase*.1)%1.6-.3)*w*1.6-w*.8;
@@ -14172,6 +14173,9 @@ function drawBattleFootShadow(context,unit,time){
   }
   const battleTankShieldSince=new Map();
   function drawBattleTankShield(context,u,time){
+    // QA probe (read-only): the roster's paint order in the latest frame; this runs right after each drawUnit
+    if(typeof window!=="undefined"){if(window.__HV_TANK_SHIELD_FRAME!==time){window.__HV_TANK_SHIELD_FRAME=time;window.__HV_TANK_SHIELDS=[];window.__HV_ROSTER_ORDER=[];}
+      if(u)window.__HV_ROSTER_ORDER.push({id:u.id,y:Math.round(u.y)});}
     if(!u||!(u.hp>0))return;
     const src=battleTankArmorSource(u);
     if(!src){battleTankShieldSince.delete(u.id);return;}
@@ -14183,10 +14187,11 @@ function drawBattleFootShadow(context,unit,time){
     const appear=REDUCED_MOTION?1:Math.min(1,(time-battleTankShieldSince.get(u.id).at)/420);
     const body=typeof battleCharacterBody==="function"?battleCharacterBody(u):{centerX:u.x,topY:u.y-140,footY:u.y,height:140};
     const h=Math.max(60,Number(body.height)||140),cx=body.centerX??u.x,foot=body.footY??u.y,facing=u.team===TEAM_ENEMY?-1:1;
-    drawTankShieldArt(context,BATTLE_TANK_ARMOR[src],cx+facing*h*.2,foot-h*.46,h*.6,time/1000,appear);
+    context.save();context.globalAlpha*=.84;
+    drawTankShieldArt(context,BATTLE_TANK_ARMOR[src],cx+facing*h*.26,foot-h*.44,h*.52,time/1000,appear);
+    context.restore();
     if(typeof window!=="undefined"){window.__HV_TANK_ARMOR_PAINTS=(window.__HV_TANK_ARMOR_PAINTS||0)+1; // QA counters, read-only
-      if(window.__HV_TANK_SHIELD_FRAME!==time){window.__HV_TANK_SHIELD_FRAME=time;window.__HV_TANK_SHIELDS=[];}
-      window.__HV_TANK_SHIELDS.push({id:u.id,src,x:Math.round(cx),foot:Math.round(foot),h:Math.round(h)});}
+      window.__HV_TANK_SHIELDS.push({id:u.id,src,x:Math.round(cx),foot:Math.round(foot),h:Math.round(h),paintedAfter:window.__HV_ROSTER_ORDER.length});}
   }
 
 

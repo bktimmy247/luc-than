@@ -38,7 +38,7 @@ async function openBattle(scene,actor){
     // a full six on our side, so the front row (0-2) and the back row (3-5) overlap and the shield draw order shows
     heroes:[unit('qa-actor',actor,'player',1,{speed:400}),unit('qa-ally-0','luc_anh','player',0),unit('qa-ally-2','hong_thuong','player',2),
       unit('qa-ally-3','linh_dong','player',3),unit('qa-ally-4','bach_dien','player',4),unit('qa-ally-5','ky_van','player',5),
-      ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,hp:900000,atk:600}))]};
+      ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,hp:900000,atk:220}))]};
   await page.send('Page.navigate',{url:browser.origin+'/__rr_blank'});await sleep(400);
   await page.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(cfg))})`);
   await page.send('Page.navigate',{url:browser.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session});
@@ -54,7 +54,7 @@ async function openBattle(scene,actor){
 const team=page=>page.evaluate(`__HON_VIET__.getUnits().filter(u=>u.team==='player').map(u=>({id:u.id,hp:Math.round(u.hp),maxHp:Math.round(u.maxHp)}))`);
 // what the HP bars actually show (displayHp), sampled while the heal lands
 async function track(page,ms){const rows=[];const t0=Date.now();while(Date.now()-t0<ms){rows.push(await page.evaluate(`({t:Math.round(performance.now()),bars:__HON_VIET__.getUnits().filter(u=>u.team==='player').map(u=>[u.id,Math.round(u.displayHp??u.hp),Math.round(u.hp)])})`).catch(()=>null));await sleep(150);}return rows.filter(Boolean);}
-const shields=page=>page.evaluate(`JSON.stringify(window.__HV_TANK_SHIELDS||[])`).then(JSON.parse).catch(()=>[]);
+const shields=page=>page.evaluate(`JSON.stringify({shields:window.__HV_TANK_SHIELDS||[],order:window.__HV_ROSTER_ORDER||[]})`).then(JSON.parse).catch(()=>({}));
 const act=(page,id,a)=>page.evaluate(`__HON_VIET__.qaForceAuthoredAction(${JSON.stringify(id)},${JSON.stringify(a)}).then(()=>true,e=>String(e))`,true).catch(e=>String(e));
 const paints=page=>page.evaluate(`({heal:window.__HV_HEAL_GLOW_PAINTS||0,armor:window.__HV_TANK_ARMOR_PAINTS||0})`).catch(()=>({}));
 async function record(page,clip,run){
@@ -99,13 +99,15 @@ async function healer(page){
   await sleep(300);
   const hurt=await act(page,'qa-foe-1','ultimate');await sleep(2800);
   const before=await team(page);
-  const pending=act(page,'qa-actor','ultimate');const bars=await track(page,3400);const ok=await pending;
+  const pending=act(page,'qa-actor','ultimate');const bars=await track(page,6000);const ok=await pending;
   return {hurt,ok,before,after:await team(page),bars};
 }
 for(const [name,actor] of [['thiet-thi-ulti','thiet_thi_ma_quan'],['da-diep-ulti','da_diep'],['be-an-ulti','be_an'],['ong-pho-ulti','ong_hang_pho']])
   await scene(name,actor,tank);
 for(const [name,actor] of [['nguyet-diep-ulti','nguyet_diep'],['co-nuong-ulti','co_nuong']])
   await scene(name,actor,healer);
+// reference for the owner's "học khiên Đình Lôi": Đình Lôi's basic raises his drum shield on himself and the weakest ally
+await scene('dinh-loi-tham-khao','dinh_loi',async page=>{const ok=await act(page,'qa-actor','basic');await sleep(3000);return {ok,shieldsShown:await shields(page)};});
 
 writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2));
 writeSync(1,'HV_REPORT '+JSON.stringify({...report,clips:Object.fromEntries(Object.entries(report.clips).map(([k,v])=>[k,{...v,sfx:(v.sfx||[]).length}]))})+'\n');
