@@ -678,7 +678,7 @@ function drawAuthoredHero(ctx,u,time){
  const jumpY=m&&def.battle.actions?.[kind]?.jump&&typeof authoredJumpOffset==='function'?authoredJumpOffset(def,m,elapsed,m.lungeId&&typeof getUnit==='function'?getUnit(m.lungeId):null):0;
  // Knocked-down jerk: while the collapse is being cut short the body is drawn a little higher (10-15% of its
  // height) on top of the frame roll-back, so the stutter reads as "giật lên chút rồi ngã tiếp".
- const jerkY=m&&m.fall?authoredFallJerk(m,elapsed)*authoredBodyHeight(u)*0.10:0;
+ const jerkY=(m&&m.fall?authoredFallJerk(m,elapsed)*authoredBodyHeight(u)*0.10:0)+(m&&m.groundJolt?authoredGroundJolt(m,time)*authoredBodyHeight(u)*AUTHORED_GROUND_JOLT.lift:0);
  // Pounce pose modifiers (opt-in, see authoredPounceTween): anticipation lean-back + squash, dash stretch
  // along the motion, and the body hides while the giant-tiger bite VFX owns the target (it IS the tiger).
  const pn=m?.pounce;
@@ -779,7 +779,7 @@ function drawAuthoredClones(ctx,time){
  // that hid the victim's topple. Repaint that victim's own body above her for the whole fall. Opt-in: only when
  // the attacker declares battle.drawOnTop, so every other hero keeps the normal depth order.
  for(const v of list){
-  if(!v||(v.hp<=0&&!v.deathHeld))continue; // a body held up by the death hold (owner 21/12/2026) still topples on top
+  if(!v||v.hp<=0)continue;
   const m=authoredMotions.get(v.id);if(!m||!m.fall||!m.by)continue;
   const a=typeof getUnit==='function'?getUnit(m.by):null;if(!a||a.id===v.id)continue;
   const ad=authoredDef(a);if(!ad||ad.battle?.drawOnTop!==true)continue;
@@ -806,17 +806,27 @@ function drawAuthoredClones(ctx,time){
  }
 }
 // ---- Tướng chết sau khi đòn diễn xong (owner 21/12/2026: "Tướng chết thì phải đợi đòn đánh diễn hoạt xong mới được biến
-// mất khỏi trận") -----------------------------------------------------------------------------------------------------
-// The battle's death hold (DEATH_HOLD_V1 in battle.html) keeps a foe killed mid-action standing until the action's last
-// strike on it. These are the authored hooks: the hit plan says when a held body is spent, and a held body still plays
-// its own hit reaction (hit clip, or the attacker's fallOnHit topple) on every strike that reaches it. Presentation only.
+// mất khỏi trận", then "nhát cuối chết thì ngã luôn ko đứng dậy nữa ... vẫn diễn hoạt xong thì ngã chết chứ chưa vội biến
+// mất ... nyx đánh địch chết nhát 1 thì nhát 2 ngã xong nhát 3 ngã nữa là mới biến mất") ----------------------------------
+// The battle's death hold (DEATH_HOLD_V1 in battle.html) lets a foe killed mid-action fall at once and then stay down on
+// the ground until the whole action is over. These are the authored hooks: a later strike that reaches a body already
+// down jolts it where it lies (it never stands back up), with the attacker's own colour on the flash, never white.
 function authoredDeathHold(){return typeof deathHold!=='undefined'&&deathHold?deathHold:null;}
+var AUTHORED_GROUND_JOLT={ms:150,lift:.06,flash:.32,flashMs:130,knock:.03};
 function authoredHeldHit(target,source){
- if(!target||!isAuthoredHero(target)||!(target.deathHeld))return false;
- authoredHeroEvent({type:'damage',targetId:target.id,sourceId:source?source.id:null,amount:0,heldDeath:true});
+ if(!target||!isAuthoredHero(target)||!target.deathHeld)return false;
+ const now=performance.now(),m=authoredMotions.get(target.id);
+ if(m&&m.kind==='fall-die')m.groundJolt={at:now,ms:AUTHORED_GROUND_JOLT.ms};
+ const sd=source?authoredDef(source):null,col=sd&&typeof authoredDashTint==='function'?authoredDashTint(sd,.3).hex:null;
+ if(typeof authoredFeel!=='undefined'){const h=authoredBodyHeight(target),dir=source&&target.x<source.x?-1:1;
+  authoredFeel.knocks.set(target.id,{at:now,dir,h,flash:col?AUTHORED_GROUND_JOLT.flash:0,flashMs:AUTHORED_GROUND_JOLT.flashMs,
+   knock:AUTHORED_GROUND_JOLT.knock*h,lift:0,delay:0,knockMs:80,recoverMs:220,battleId:state.battleId,color:col});}
  return true;
 }
-function authoredHeldRelease(ids){const h=authoredDeathHold();if(h)h.release(ids);}
+// 0..1..0 over the jolt's ms: the lying body is lifted a little and dropped back by a later strike.
+function authoredGroundJolt(m,time){
+ const g=m&&m.groundJolt;if(!g)return 0;const t=time-g.at;if(t<0||t>g.ms)return 0;return Math.sin(Math.PI*t/g.ms);
+}
 function authoredHeroEvent(event){
  if(!authoredBursts)return;
  const target=getUnit(event.targetId),source=getUnit(event.sourceId);
@@ -830,8 +840,8 @@ function authoredHeroEvent(event){
  if(event.type==='death')authoredMotions.set(target.id,{kind:'fall-die',start:performance.now(),speed,duration:def.clips['fall-die']?.durationMs||1});
  else if(event.type==='miss'&&target.hp>0&&source&&source.id!==target.id)authoredDodge(target,source);
  // a hit fully eaten by a shield is still a hit: the body reacts the same (only the number differs)
- else if((event.type==='damage'||event.type==='shieldAbsorb')&&(target.hp>0||event.heldDeath)&&authoredAoeReaction(target,source,def))return;
- else if((event.type==='damage'||event.type==='shieldAbsorb')&&(target.hp>0||event.heldDeath)){
+ else if((event.type==='damage'||event.type==='shieldAbsorb')&&target.hp>0&&authoredAoeReaction(target,source,def))return;
+ else if((event.type==='damage'||event.type==='shieldAbsorb')&&target.hp>0){
   const prev=authoredMotions.get(target.id);
   // Opt-in fall (owner 03/12/2026): every slash while the target is still going down adds a jerk (progress pulls
   // back a little, then continues — never swallowed, never restarted mid-fall); a slash that lands when the body
@@ -2783,7 +2793,7 @@ function authoredLapImpact(info,b){
  if(!b||!info)return;
  const now=performance.now(),actor=info.actor;
  for(const t of (info.targets||[]).map(getUnit).filter(Boolean)){
-  if(!(t.hp>0||t.deathHeld))continue; // a body held up by the death hold still takes the pass (owner 21/12/2026)
+  if(!(t.hp>0))continue;
   const h=authoredBodyHeight(t);
   authoredFeel.knocks.set(t.id,{at:now,dir:(t.x>=actor.x?1:-1)*b.dir,h,flash:b.flash,flashMs:b.flashMs,knock:b.knock*h,lift:b.lift*h,
    delay:0,knockMs:b.knockMs,recoverMs:b.recoverMs,battleId:state.battleId,
@@ -2903,7 +2913,7 @@ function authoredBasicImpact(info,b){
  const step=info.plan&&info.plan[b.hit],ids=step?step.targets:(info.targets||[]);
  let dir=0;
  for(const t of ids.map(getUnit).filter(Boolean)){
-  if(!(t.hp>0||t.deathHeld))continue; // a body held up by the death hold still takes the blow (owner 21/12/2026)
+  if(!(t.hp>0))continue;
   const h=authoredBodyHeight(t),d=t.x>=actor.x?1:-1;dir=dir||d;
   // an ultimate's bigger knock that is still travelling is never cut short by a basic
   if(!reduced&&b.dust>0)authoredDashKick(t.x-d*h*.06,t.y,-d,h,dust,b.dust);
@@ -3538,7 +3548,7 @@ async function authoredRunFollowUps(info,cast,e,current){
   const f=e.nextAuthoredFollowUp(actor.id,cast.castId);if(!f)break;
   const c=cfg[f.type],target=getUnit(f.targetId);
   const skipping=typeof __hvIsSkipping==='function'&&__hvIsSkipping();
-  if(!c||!target||skipping||!Array.isArray(c.frames)){e.resolveAuthoredFollowUp(actor.id,cast.castId);authoredHeldRelease();updateTeamCounters();splusStateView();continue;}
+  if(!c||!target||skipping||!Array.isArray(c.frames)){e.resolveAuthoredFollowUp(actor.id,cast.castId);updateTeamCounters();splusStateView();continue;}
   const sp=Math.max(.2,authoredSpeed()),ms=x=>Math.max(0,Number(x)||0)/sp,reduced=typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION;
   if(!await sleepVisualMilliseconds(ms(c.gap),battleId)||!current())return false;
   if(motion&&authoredMotions.get(actor.id)!==motion&&!authoredMotions.has(actor.id))authoredMotions.set(actor.id,motion);
@@ -3567,7 +3577,6 @@ async function authoredRunFollowUps(info,cast,e,current){
   for(const s of (c.cues||[]))if(s.at!=='dash')authoredFollowCue(info,s,at+strikeIn);
   if(!await sleepVisualMilliseconds(strikeIn,battleId)||!current())return false;
   const res=e.resolveAuthoredFollowUp(actor.id,cast.castId);
-  authoredHeldRelease(); // a follow-up is one strike: what it kills falls on it
   if(res&&res.ok){
    const h=authoredBodyHeight(target),dir=target.x>=actor.x?1:-1;
    authoredFeel.knocks.set(target.id,{at:performance.now(),dir,h,flash:Number(c.flash)||0,flashMs:140,knock:(Number(c.knock)||0)*h,lift:(Number(c.lift)||0)*h,
@@ -3761,12 +3770,11 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     if(!await wait(H.at))return;
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'stage-hit',target:H.id,at:performance.now()});
     if(!step.targets.includes(H.id))continue;
-    e.resolveAuthoredImpact(actor.id,cast.castId,H.id,step.index);done.add(H.id);authoredHeldRelease([H.id]);
+    e.resolveAuthoredImpact(actor.id,cast.castId,H.id,step.index);done.add(H.id);
     if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,H.id);
     updateTeamCounters();splusStateView();
    }
    for(const id of step.targets)if(!done.has(id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,id);}
-   authoredHeldRelease();
    updateTeamCounters();splusStateView();
   }
   else if(spec.area?.sweep){
@@ -3780,7 +3788,7 @@ async function performAuthoredAction(actor,action,target,e,battleId){
     const jolt=Math.min(2,Number(spec.area.shake)||0),cv=jolt&&!(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION)?document.querySelector('canvas'):null;
     if(cv?.animate)cv.animate([{transform:'translate(0,0)'},{transform:`translate(${jolt}px,${-jolt*.6}px)`},{transform:'translate(0,0)'}],{duration:130,easing:'ease-out'});
     if(window.__HV_VFX_TIMING_PROOF_ENABLED)(window.__HV_VFX_TIMING_PROOF??=[]).push({actor:actor.id,hero:def.slug,kind,marker:'sweep-hit',target:hT.id,at:performance.now()});
-    e.resolveAuthoredImpact(actor.id,cast.castId,hT.id,0);authoredHeldRelease([hT.id]);
+    e.resolveAuthoredImpact(actor.id,cast.castId,hT.id,0);
     if(typeof authoredFeelImpact==='function')authoredFeelImpact(info,0,hT.id); // cinematic.feel, per target as the bird passes
      authoredSweepBurns.push({id:hT.id,def,at:performance.now(),speed:info.clock?.rate||info.speed||1,seed:info.sweep.hits.indexOf(hT),battleId});
     updateTeamCounters();splusStateView();
@@ -3817,16 +3825,12 @@ async function performAuthoredAction(actor,action,target,e,battleId){
    // Pounce bite impact: cream flash CORE at the jaws + orange/gold claw arcs + gold embers, on the bite frame
    // (the hit marker), never on the dash start. Victim flinch + hit tint come from the existing damage reaction.
    if(pounceSpec&&info.targets[0]){const bt=getUnit(info.targets[0]);if(bt){const bp=authoredBiteTarget(bt,actor);authoredPounceBite(bp.x,bp.y,bp.forward);authoredPounceEmbers(bt.x,bt.y-authoredBodyHeight(bt)*0.5,8);}}
-   const step=info.plan[hit],held=authoredDeathHold(),heldBefore=held?step.targets.filter(id=>held.isHeld(id)):[];
+   const step=info.plan[hit],held=authoredDeathHold(),downBefore=held?step.targets.filter(id=>held.isHeld(id)):[];
    for(const id of step.targets)e.resolveAuthoredImpact(actor.id,cast.castId,id,step.index);
-   // Death hold (owner 21/12/2026): a foe killed by an earlier strike is still standing here and takes this one too;
-   // once no later strike of the plan reaches it, it falls.
-   if(held){held.hit(heldBefore,actor.id);held.spent(info.plan.slice(hit+1).flatMap(s=>s.targets));}
+   // Death hold (owner 21/12/2026): a foe an earlier strike killed is already down; this strike jolts it where it lies.
+   if(held)held.hit(downBefore,actor.id);
    updateTeamCounters();splusStateView();
   }
-  // every strike of the cast has landed: whoever it killed goes down now, before any follow-up
-  authoredHeldRelease();
-  authoredHeldRelease(); // death hold: the cast's strikes are over (solar / volley release here)
   // NYX đánh thêm / truy kích (opt-in spec.followUp): staged before the cast closes; a basic that chased a foe still
   // steps back home with the returnEarly tween below, an ultimate blinks back home at the end as before.
   if(spec.followUp){
