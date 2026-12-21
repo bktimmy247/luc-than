@@ -342,20 +342,16 @@ async function main() {
 
   structures.login = await ev(snapExpr(structureSpec.login.items));
 
-  // Assert the true clean profile, then seed the veteran display fixture used
-  // by the existing 6v4 structure/screenshots. This is not a production grant.
+  // A fresh guest account starts with Be An only (#564). Assert it, then log in
+  // as a real new player: the free starter x10 pull below builds the team that
+  // the hub/map/battle goldens record. (#563 had seeded a veteran Ong Pho squad
+  // here, which made the starter pull land on a full squad and the hub show a
+  // team no new player ever has.)
   check('save.fresh-be-an-only', await ev(`(()=>{
     const owned=Object.keys(P.heroes).filter(id=>P.heroes[id].owned);
     return owned.length===1&&owned[0]==='be_an'&&P.squad.length===1&&P.squad[0].id==='be_an';
   })()`));
-  await ev(`(()=>{
-    for(const id of OFFICIAL_ROSTER_12_IDS) if(P.heroes[id]) P.heroes[id].owned=true;
-    P.squad=['ong_hang_pho','dinh_loi','co_dao_ganh_hoi','thay_mo','lac_yen','cung_thu_tre']
-      .map((id,index)=>({id,row:index<3?'front':'back'}));
-    delete P.flags.beAnOpening;
-    persist();
-    const b=document.getElementById('hvLoginContinue');if(!b)return false;b.click();return true;
-  })()`);
+  await ev(`(()=>{const b=document.getElementById('hvLoginContinue');if(!b)return false;b.click();return true;})()`);
   const booted = await waitFor(`window.HV_BOOT_DONE===true&&!document.getElementById('hvBoot')`, 120000, 250);
   check('flow.boot', booted);
   await sleep(600);
@@ -409,7 +405,26 @@ async function main() {
   check('flow.battle-ready-message', readyMs);
   const readyMsValue = await ev(`(()=>window.__GR&&window.__GR.readyMs!=null?window.__GR.readyMs:null)()`).catch(() => null);
   check('neg.battle.dom-legacy-absent', await ev(inFrame(`(()=>!document.getElementById('introPanel')&&!document.getElementById('reserveDeck')&&!document.getElementById('battleScreen'))()`)));
-  await sleep(900);
+  // The battle structure golden records the FIRST actor's turn. Turns run
+  // between Thiên Thư pages and right after the book closes, so a snapshot
+  // taken after blind pauses landed on whichever actor was up by then (the 2nd
+  // or 3rd once basic attacks got faster). Watch for the first actor while
+  // waiting and snapshot it the moment its action is named ("Bé An · ..."),
+  // before its hit lands, so the HP line is the battle's opening HP.
+  const firstActorExpr = inFrame(`(()=>{const t=document.getElementById('turnOrder');const p=document.getElementById('phaseLabel');const st=document.getElementById('battleStatus');return !!t&&(t.textContent||'').trim()!=='—'&&!!p&&!/khai cuộc/i.test(p.textContent||'')&&!!st&&(st.textContent||'').includes(' · ');})()`);
+  let firstActorSeenAt = null;
+  const watchFirstActor = async (ms) => {
+    const until = Date.now() + ms;
+    do {
+      if (!structures.battle) {
+        let up = false;
+        try { up = !!(await ev(firstActorExpr)); } catch {}
+        if (up) { firstActorSeenAt = Date.now(); structures.battle = await ev(snapExpr(structureSpec.battle.items, true)); }
+      }
+      await sleep(40);
+    } while (Date.now() < until);
+  };
+  await watchFirstActor(900);
   // A new player meets the Thiên Thư guide book, and the battle holds its next
   // turn while the book is open. The scripted clicks above go past the book, so
   // read it here like a player does: press its button until it closes.
@@ -421,7 +436,7 @@ async function main() {
     await waitFor(`(()=>!!document.querySelector('#hvBookTut .hbt-bar.is-on'))()`, 4000, 100);
     await ev(`(()=>{const b=document.querySelector('#hvBookTut .hbt-cta');if(b)b.click();return !!b;})()`);
     bookPresses++;
-    await sleep(1200);
+    await watchFirstActor(1200);
   }
   const bookState = await ev(`(()=>{try{return JSON.stringify(window.HonVietBookTutorial&&window.HonVietBookTutorial.state());}catch(e){return 'n/a';}})()`);
   note(`battle.book pressed ${bookPresses}x in ${Date.now() - bookAt}ms, state ${bookState}`);
@@ -429,9 +444,9 @@ async function main() {
   // first actor is up so the battle structure does not depend on runner speed.
   // CI runners have been seen to hold the drum phase past 15 s, so allow 45 s.
   const firstActorAt = Date.now();
-  const firstActorUp = await waitFor(inFrame(`(()=>{const t=document.getElementById('turnOrder');const p=document.getElementById('phaseLabel');return !!t&&(t.textContent||'').trim()!=='—'&&!!p&&!/khai cuộc/i.test(p.textContent||'');})()`), 45000, 80);
-  note(`battle.first-actor ${firstActorUp ? 'up' : 'not up'} after ${Date.now() - firstActorAt}ms`);
-  structures.battle = await ev(snapExpr(structureSpec.battle.items, true));
+  const firstActorUp = structures.battle ? true : await waitFor(firstActorExpr, 45000, 40);
+  note(`battle.first-actor ${firstActorUp ? 'up' : 'not up'} ${firstActorSeenAt ? 'during the book' : 'after ' + (Date.now() - firstActorAt) + 'ms'}`);
+  if (!structures.battle) structures.battle = await ev(snapExpr(structureSpec.battle.items, true));
   shots.battle = await shot('04-battle');
 
   // Real play loop under a time cap: turn on auto + max speed and wait for the
