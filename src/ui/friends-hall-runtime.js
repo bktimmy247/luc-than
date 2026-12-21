@@ -129,9 +129,13 @@
     if (t.hasAttribute('data-fr-tab')) { tab = t.getAttribute('data-fr-tab'); paint(); return; }
     if (t.hasAttribute('data-fr-chat')) { navTo('chat'); return; }
     if (t.hasAttribute('data-fr-gift')) {
+      // Owner 21/12/2026: quà Thể Lực chỉ tính theo hảo hữu thật từ server, không còn hảo hữu dựng sẵn.
+      const say = m => { if (typeof toast === 'function') toast(m); };
+      if (cache.offline) { say('Đăng nhập để nhận quà từ hảo hữu thật.'); return; }
+      if (!cache.list.length) { say('Chưa có hảo hữu. Mở Thêm bạn bè.'); return; }
       if (typeof friendClaimStamina === 'function') {
-        const n = friendClaimStamina();
-        if (typeof toast === 'function') toast(n ? ('⚡ Nhận ' + n + ' Thể Lực.') : 'Hôm nay đã nhận rồi.');
+        const n = friendClaimStamina(cache.list.length);
+        say(n ? ('⚡ Nhận ' + n + ' Thể Lực từ ' + cache.list.length + ' hảo hữu.') : 'Hôm nay đã nhận rồi.');
       }
       return;
     }
