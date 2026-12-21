@@ -101,6 +101,15 @@ try {
     return { press: r, tiers: k };
   });
 
+  // 3b. SR effect on the altar alone (no pull spent): the x10 above may not hold an SR
+  await open();
+  await record(page, 'hieu-ung-sr', async () => {
+    await sleep(300);
+    await page.evaluate('window.HV_SUMMON_ALTAR.charge("p").then(()=>true)');
+    await sleep(600);
+    return {};
+  });
+
   // 4. SSR: the pity counter is one pull from the guarantee, so the next pull is an SSR
   await open();
   await page.evaluate(`P.pity=${pityAt}-1;renderSummon();true`);

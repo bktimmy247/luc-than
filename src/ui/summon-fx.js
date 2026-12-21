@@ -474,15 +474,17 @@
       land(el, k) {
         if (!img || reduce()) return;
         const b = box(el), rgb = CARD[k] || CARD.w, big = k === 'g' ? 1.5 : k === 'p' ? 1.2 : 1;
-        const sp = Array.from({ length: k === 'w' ? 0 : k === 'p' ? 8 : 16 }, () => ({ a: rnd(-2.9, -0.25), v: rnd(0.8, 1.8) * b.w, s: rnd(0.07, 0.13) * b.w }));
+        const sp = Array.from({ length: k === 'w' ? 6 : k === 'p' ? 12 : 18 }, () => ({ a: rnd(-2.9, -0.25), v: rnd(0.8, 1.8) * b.w, s: rnd(0.07, 0.13) * b.w }));
         add(0.9, (S, q) => {
           const p = q / 0.9;
           for (const side of [-1, 1]) {
             put(S, raw(side < 0 ? 'smoke0' : 'smoke1'), b.x + side * b.w * (0.2 + 0.9 * easeOut(p)), b.y - b.w * 0.05 - b.w * 0.1 * p,
-              b.w * (0.6 + 0.6 * p) * big, b.w * (0.3 + 0.3 * p) * big, { comp: 'source-over', a: 0.55 * (1 - p) });
+              b.w * (0.7 + 0.8 * p) * big, b.w * (0.35 + 0.4 * p) * big, { comp: 'screen', a: 0.85 * (1 - p) });
           }
-          const s = b.w * (0.5 + 1.9 * easeOut(p)) * big;
-          put(S, tint('shock', rgb), b.x, b.y - b.w * 0.04, s, s, { sy: 0.3, a: Math.pow(1 - p, 1.5) });
+          const s = b.w * (0.6 + 2.2 * easeOut(p)) * big;
+          put(S, tint('shock', rgb), b.x, b.y - b.w * 0.04, s, s, { sy: 0.28, a: Math.pow(1 - p, 1.2) });
+          put(S, tint('shock', rgb), b.x, b.y - b.w * 0.04, s * 0.7, s * 0.7, { sy: 0.28, a: Math.pow(1 - p, 1.6) });
+          put(S, tint('orbB', rgb), b.x, b.y - b.w * 0.05, b.w * 1.6 * big, b.w * 0.5 * big, { a: 0.9 * Math.pow(1 - p, 2) });
           for (const e of sp) {
             const x = b.x + Math.cos(e.a) * e.v * q, y = b.y + Math.sin(e.a) * e.v * q + 2.2 * b.w * q * q;
             put(S, tint('ember', rgb), x, y, e.s, e.s, { a: 1 - p });
@@ -527,8 +529,10 @@
         const t = (now - t0) / 1000;
         clear(S);
         const a = Math.min(1, t / 0.6);
-        put(S, tint('rays', PAL.g.b), 500, H * 0.44, 1350, 1350, { rot: t * 0.12, a: (0.42 + 0.08 * Math.sin(t * 1.5)) * a });
-        put(S, tint('rays', PAL.g.a), 500, H * 0.44, 1000, 1000, { rot: -t * 0.17, a: 0.22 * a });
+        put(S, tint('seal', PAL.g.b), 500, H * 0.42, 980, 980, { rot: -t * 0.06, a: 0.28 * a });
+        put(S, tint('rays', PAL.g.b), 500, H * 0.44, 1400, 1400, { rot: t * 0.12, a: (0.8 + 0.15 * Math.sin(t * 1.5)) * a });
+        put(S, tint('rays', PAL.g.l), 500, H * 0.44, 1400, 1400, { rot: t * 0.12, a: 0.35 * a });
+        put(S, tint('rays', PAL.g.a), 500, H * 0.44, 1050, 1050, { rot: -t * 0.17, a: 0.45 * a });
         for (const m of motes) {
           const q = ((t + m.t0) * m.v) % 0.6;
           const x = (m.x + Math.sin(t * 1.3 + m.ph) * m.sway) * 1000, y = (m.y + 0.3 - q) * H;
