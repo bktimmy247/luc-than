@@ -118,9 +118,20 @@ test('battle: every "+N" heal paints a green glow with rising + signs and the HP
   assert.match(battle,/healing\?'#3cf07a'/);
 });
 
+test('battle: the healing rite (owner reference clips 21/12/2026) is a rune circle, a column, two spiral ribbons, leaves and + signs, layered around the healed hero',()=>{
+  // painted inside the back-to-front roster loop: back layer before the hero, front layer right after, so heroes in front cover it
+  for(const fn of ['drawBattleHealBack','drawBattleHealFront','drawBattleHealRibbons','drawBattleHealLeaf','drawBattleHealCross'])assert.ok(battle.includes('function '+fn+'('),fn);
+  assert.match(battle,/drawBattleHealRibbons\(context,f,-1\)/);
+  assert.match(battle,/drawBattleHealRibbons\(context,f,1\)/);
+  const start=battle.indexOf('const BATTLE_HEAL_GREEN='),end=battle.indexOf('const BATTLE_TANK_ARMOR=');
+  const block=battle.slice(start,end);
+  // never white, no additive light (owner 17/12/2026: "ko được dùng chớp trắng nữa")
+  assert.doesNotMatch(block,/#fff\b|#ffffff|255,\s*255,\s*255|"white"|"lighter"|"screen"/i);
+});
+
 test('battle: tank shields are shield objects painted right after their own hero in the back-to-front roster loop',()=>{
   // owner 21/12/2026: "khiên thì học khiên Đình Lôi ... người sau đè người trước lung tung" -> no dome pass after the roster
-  assert.match(battle,/\.forEach\(\(unit\) => \{ drawUnit\(ctx, unit, time\); drawBattleTankShield\(ctx, unit, time\); \}\);/);
+  assert.match(battle,/\.forEach\(\(unit\) => \{ drawBattleHealBack\(ctx, unit, time\); drawUnit\(ctx, unit, time\); drawBattleTankShield\(ctx, unit, time\); drawBattleHealFront\(ctx, unit, time\); \}\);/);
   assert.doesNotMatch(battle,/drawBattleTankArmor/);
   const start=battle.indexOf('const BATTLE_HEAL_GREEN='),end=battle.indexOf('window.__HV_TANK_SHIELDS.push');
   assert.ok(start>0&&end>start);
