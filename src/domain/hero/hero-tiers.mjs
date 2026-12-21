@@ -16,12 +16,12 @@ const HERO_TIER_LABELS = Object.freeze({ ssr: 'SSR', ss: 'SR', sr: 'SR', s: 'S',
 // Bé An: SSR riêng, mọi tài khoản có sẵn từ đầu, không ra từ lượt gọi tướng của Chiêu Mộ.
 const HERO_TIER_SPECIAL_IDS = Object.freeze(['be_an']);
 const HERO_TIERS = Object.freeze({
-  // Owner 21/12/2026 ("e phân chia hệ cho đều"): 14 / 14 / 14 / 14 / 13 tướng, 2 S + 4 SR mỗi hệ; Hồ Nương, Dạ Diệp, Tịnh Mặc
+  // Owner 21/12/2026 ("e phân chia hệ cho đều"): 14 tướng mỗi hệ, 2 S + 4 SR mỗi hệ; Hồ Nương, Dạ Diệp, Tịnh Mặc
   // sang Mộc, Nguyệt Diệp và Bé An sang Thủy. SSR mỗi hệ có đủ damage, tank, hỗ trợ/hồi máu; 3 tướng SSR mới chủ dự án tự thêm
-  // (Long Kỳ Lệnh Chủ, #619, chủ dự án xếp vào Hỏa).
-  // Hỏa: 9 SSR, 4 SR, 2 S
+  // (Long Kỳ Lệnh Chủ, #619; #620 chủ dự án xếp vào Thủy).
+  // Hỏa: 8 SSR, 4 SR, 2 S
   ong_hang_pho: 'ssr', bach_dien: 'ssr', co_nuong: 'ssr', chu_tuoc_hoa_than: 'ssr', hoa_tinh_lan: 'ssr', kim_o_chien_than: 'ssr',
-  nghiep_hoa_tu_la: 'ssr', nyx: 'ssr', long_ky_lenh_chu: 'ssr',
+  nghiep_hoa_tu_la: 'ssr', nyx: 'ssr',
   can_hon_phan_quan: 'ss', chi_dien_hon_su: 'ss', tam_lo_hong_nu: 'ss', xich_nhat_dao_dong: 'ss',
   chuc_long_hoa_dong: 's', huong_hoa_vo_dau_tang: 's',
   // Kim: 8 SSR, 4 SR, 2 S
@@ -34,8 +34,9 @@ const HERO_TIERS = Object.freeze({
   da_diep: 'ssr', tinh_mac: 'ssr',
   dang_phat_yeu_co: 'ss', hoa_nghiet_nu: 'ss', qua_nhan_khong_mat: 'ss', truc_nhan_vo_cot: 'ss',
   nam_doc_tieu_vu: 's', trung_co_dong_tu: 's',
-  // Thủy: 7 SSR (gồm bé An), 4 SR, 2 S
+  // Thủy: 8 SSR (gồm bé An), 4 SR, 2 S
   khaos: 'ssr', khiet_dan: 'ssr', lang_chan: 'ssr', lang_van: 'ssr', ngu_cot_kiem_co: 'ssr', nguyet_diep: 'ssr', be_an: 'ssr',
+  long_ky_lenh_chu: 'ssr',
   bich_diep_thuyen_phu: 'ss', dang_lung_ngu_nu: 'ss', hai_nhan_dong_tu: 'ss', kinh_ho_yeu: 'ss',
   dinh_ba_hai_tac_cam: 's', trieu_cot_ba_bong: 's',
   // Thổ: 8 SSR, 4 SR, 2 S
