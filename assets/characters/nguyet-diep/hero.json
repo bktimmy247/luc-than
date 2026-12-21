@@ -5,12 +5,12 @@
   "slug": "nguyet-diep",
   "identityVersion": "kiemthe-sixstate-20261020-uniform-wide",
   "host": {
-    "he": "soul",
+    "he": "thuy",
     "faction": "am_hon",
-    "archetype": "mystic",
+    "archetype": "support",
     "rarity": "ssr",
     "name": "Nguyệt Diệp",
-    "role": "Pháp sư / Trảm kích / Thanh tẩy",
+    "role": "Hỗ trợ / Thanh tẩy / Hồi máu",
     "col": "#5f8fb8",
     "stats": {
       "hp": 1040,
@@ -38,11 +38,11 @@
     "ultimate": {
       "name": "Nhân Kiếm Hợp Nhất",
       "cost": 60,
-      "desc": "Kiếm từ trời rơi lần lượt xuống vị trí 1-2-3-6-5-4, lặp 3 vòng, vòng sau bằng nửa vòng trước (tổng 185% sát thương phép); bỏ qua 30% phòng ngự địch đang bị giảm giáp; 40% Câm Lặng 1 hiệp. Linh Kính hồi 100 Nộ cho đồng minh gây nhiều sát thương nhất.",
+      "desc": "Kiếm từ trời rơi lần lượt xuống vị trí 1-2-3-6-5-4, lặp 3 vòng, vòng sau bằng nửa vòng trước (tổng 92,5% sát thương phép); bỏ qua 30% phòng ngự địch đang bị giảm giáp; 40% Câm Lặng 1 hiệp. Linh Kính hồi máu cả đội bằng 80% Công của Nguyệt Diệp và hồi 100 Nộ cho đồng minh gây nhiều sát thương nhất.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
-        "power": 1.85
+        "power": 0.925
       }
     }
   },

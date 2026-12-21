@@ -31,7 +31,7 @@ test('Hồ Nương registry: locked kit — Basic Ảnh Bộ + Ultimate Tam Ản
  const hero=getSplusHero('tich_dao');
  assert.equal(hero?.name,'Hồ Nương');
  assert.equal(hero?.fullName,'Ảnh Sát Song Kiếm — Hồ Nương');
- assert.equal(hero?.rarity,'S+');assert.equal(hero?.role,'duelist');assert.equal(hero?.element,'soul');
+ assert.equal(hero?.rarity,'S+');assert.equal(hero?.role,'duelist');assert.equal(hero?.element,'wood'); // owner 21/12/2026: Hỏa -> Mộc
  assert.ok(SPLUS_EXTRA_HEROES.some(h=>h.id==='hero_splus_tich_dao'));
  assert.equal(resolveSplusExtraId('tich-dao'),'hero_splus_tich_dao');
  assert.equal(resolveSplusExtraId('hero_splus_tich_dao'),'hero_splus_tich_dao');

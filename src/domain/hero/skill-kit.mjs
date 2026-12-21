@@ -30,12 +30,13 @@ const ONG_HANG_PHO_KIT = Object.freeze({
       name: 'Thiết Vá Long Triều',
       cost: 60,
       kind: 'aoe',
-      multiplier: 1.38,
+      // Owner 21/12/2026: Ông Phở is the Hỏa SSR tank; the sweep deals half and raises a front-row shield + taunt.
+      multiplier: 0.70,
       target: 'all_enemies',
       animation: 'ong-pho.ultimate',
       vfx: 'ong-pho.long-trieu-reveal',
       sfx: 'ong-pho.hammer-keng',
-      description: 'Quét toàn địch; mỗi tầng Nêm Vị tăng sát thương, đủ 3 tầng sẽ Tiêu Vị và Choáng.'
+      description: 'Quét toàn địch; mỗi tầng Nêm Vị tăng sát thương, đủ 3 tầng sẽ Tiêu Vị và Choáng. Dựng khiên 18% máu tối đa của Ông Phở cho 3 đồng minh hàng trước 2 lượt và khiêu khích địch 2 lượt.'
     })
   }),
   passives: Object.freeze([Object.freeze({

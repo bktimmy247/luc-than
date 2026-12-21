@@ -5,25 +5,25 @@
   "slug": "da-diep",
   "identityVersion": "kiemthe-sixstate-20261202-222121-uniform",
   "host": {
-    "he": "soul",
+    "he": "moc",
     "faction": "am_hon",
-    "archetype": "mystic",
+    "archetype": "guardian",
     "rarity": "ssr",
     "name": "Dạ Diệp",
-    "role": "Đấu Sĩ / Kiểm Soát Diện Rộng",
+    "role": "Hộ vệ / Ma Nhãn / Khiêu khích",
     "col": "#8a2be2",
     "stats": {
-      "hp": 1120,
+      "hp": 1500,
       "mp": 60,
-      "atk": 150,
-      "def": 60,
-      "spd": 104
+      "atk": 110,
+      "def": 135,
+      "spd": 100
     }
   },
   "kit": {
     "passive": {
       "name": "Ánh Nhìn Ác Mộng",
-      "desc": "Kẻ địch tấn công Dạ Diệp bị gieo 1 tầng Ma Nhãn. Mỗi tầng giảm 8% Công và 8% Thủ của mục tiêu (tối đa 3 tầng). Khi mục tiêu mang Ma Nhãn bị hạ gục hoặc kích nổ, Dạ Diệp nhần khiên 12% HP tối đa và +6% Công cộng dồn (tối đa 5 lần)."
+      "desc": "Kẻ địch tấn công Dạ Diệp bị gieo 1 tầng Ma Nhãn. Mỗi tầng giảm 8% Công và 8% Thủ của mục tiêu (tối đa 3 tầng). Khi mục tiêu mang Ma Nhãn bị hạ gục, Dạ Diệp nhận khiên 12% HP tối đa và +6% Công cộng dồn (tối đa 5 lần)."
     },
     "basic": {
       "name": "Điệp Nhận Trảm Hồn",
@@ -38,11 +38,11 @@
     "ultimate": {
       "name": "Vạn Nhãn Huyết Điệp",
       "cost": 60,
-      "desc": "165% Công lên toàn bộ địch. Gieo thêm 1 tầng Ma Nhãn lên mỗi địch. Địch đủ 3 tầng bị kích nổ: nhận 12% HP tối đa làm sát thương (giới hạn theo Công của Dạ Diệp), 40% cơ hội Mê Hoặc trong 1 lượt.",
+      "desc": "82,5% Công lên toàn bộ địch. Gieo thêm 1 tầng Ma Nhãn lên mỗi địch và khiêu khích chúng 1 lượt. Địch đủ 3 tầng bị kích nổ: nhận 12% HP tối đa làm sát thương (giới hạn theo Công của Dạ Diệp), 40% cơ hội Mê Hoặc trong 1 lượt. Dạ Diệp nhận khiên 18% HP tối đa trong 2 lượt.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",
-        "power": 1.65
+        "power": 0.825
       }
     }
   },
