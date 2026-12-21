@@ -5,21 +5,16 @@ import { startBrowser } from './qa-battle-readiness-browser.mjs';
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-// Victory idle layout for the two authored heroes, measured 2026-12-15.
-// Since commit 5963eb74 (2026-10-20, Be An shared hero-box fix) Luc Anh and
-// Linh Dong sit 35-87 px BELOW the wing crest (negative wingOverlap) instead
-// of overlapping it by >= 4 px. Owner accepted this position on 2026-12-15:
-// assert the exact measured values (+/- 3 px), not a loosened floor.
-const ACCEPTED_VICTORY_LAYOUT = {
-  'desktop-luc-anh':   { wingOverlap: -72.2, copyGap: 15.9 },
-  'desktop-linh-dong': { wingOverlap: -86.7, copyGap: 8.3 },
-  'mobile-luc-anh':    { wingOverlap: -35.9, copyGap: 21.2 },
-  'mobile-linh-dong':  { wingOverlap: -57.1, copyGap: 10.3 }
-};
-const LAYOUT_TOLERANCE_PX = 3;
-const withinAccepted = (got, want) => !!got && !!want &&
-  Math.abs(got.wingOverlap - want.wingOverlap) <= LAYOUT_TOLERANCE_PX &&
-  Math.abs(got.copyGap - want.copyGap) <= LAYOUT_TOLERANCE_PX;
+// Result screen v7 (#538, 2026-12-15) hides the v6 wing card (.irv-card) and
+// puts the hero on the arena between the baked title and the MVP plaque. The
+// v6 wing-crest measurements (accepted 2026-12-15, before v7 landed) no longer
+// apply. A hero must now stand clear of both: its drawn pixels start below the
+// title and end above the "Xuất sắc nhất phe ta" label over the plaque.
+const CLEAR_PX = 2;
+const heroClearV7 = l => !!l && l.v7 === true && l.opaqueSamples > 0 &&
+  Number.isFinite(l.titleBottom) && Number.isFinite(l.labelTop) &&
+  l.opaqueTop >= l.titleBottom - CLEAR_PX && l.opaqueBottom <= l.labelTop + CLEAR_PX &&
+  l.opaqueTop >= l.viewportTop && l.opaqueBottom <= l.viewportBottom;
 
 export async function run() {
   const out = resolve('evidence/result-motion');
@@ -98,7 +93,7 @@ export async function run() {
 
           await page.wait(`__HV_RESULT_MOTION_QA.state().hero===${JSON.stringify(expectedHero)} && __HV_RESULT_MOTION_QA.state().phase==="idle" && __HV_RESULT_MOTION_QA.state().idleFrames>=4`, 12000);
           item.victoryIdle = await page.evaluate('__HV_RESULT_MOTION_QA.state()');
-          item.victoryLayout = await page.evaluate(`(()=>{const hero=document.querySelector("#integratedResultV6 .irv-hero.idle"),card=document.querySelector("#integratedResultV6 .irv-card"),copy=document.querySelector("#integratedResultV6 .irv-result");if(!hero||!card||!copy)return null;const h=hero.getBoundingClientRect(),cr=card.getBoundingClientRect(),r=copy.getBoundingClientRect(),ctx=hero.getContext("2d"),data=ctx.getImageData(0,0,hero.width,hero.height).data;let minY=hero.height,maxY=-1,opaque=0;for(let y=0;y<hero.height;y++){for(let x=0;x<hero.width;x+=2){if(data[(y*hero.width+x)*4+3]>16){minY=Math.min(minY,y);maxY=Math.max(maxY,y);opaque++;}}}const opaqueTop=maxY>=0?h.top+(minY/hero.height)*h.height:h.top,opaqueBottom=maxY>=0?h.top+((maxY+1)/hero.height)*h.height:h.bottom;return {cardTop:cr.top,opaqueTop,opaqueBottom,wingOverlap:cr.top-opaqueTop,copyGap:r.top-opaqueBottom,opaqueSamples:opaque};})()`);
+          item.victoryLayout = await page.evaluate(`(()=>{const hero=document.querySelector("#integratedResultV6 .irv-hero.idle"),card=document.querySelector("#integratedResultV6 .irv-card"),copy=document.querySelector("#integratedResultV6 .irv-result");if(!hero||!card||!copy)return null;const h=hero.getBoundingClientRect(),cr=card.getBoundingClientRect(),r=copy.getBoundingClientRect(),ctx=hero.getContext("2d"),data=ctx.getImageData(0,0,hero.width,hero.height).data;let minY=hero.height,maxY=-1,opaque=0;for(let y=0;y<hero.height;y++){for(let x=0;x<hero.width;x+=2){if(data[(y*hero.width+x)*4+3]>16){minY=Math.min(minY,y);maxY=Math.max(maxY,y);opaque++;}}}const opaqueTop=maxY>=0?h.top+(minY/hero.height)*h.height:h.top,opaqueBottom=maxY>=0?h.top+((maxY+1)/hero.height)*h.height:h.bottom;const v7=!!document.querySelector("#integratedResultV6.irv-v7"),tt=document.querySelector("#integratedResultV6 .rv7-title"),lb=document.querySelector("#integratedResultV6 .irv-result small"),vp=document.querySelector("#integratedResultV6 .irv-viewport"),tr=tt?.getBoundingClientRect(),lr=lb?.getBoundingClientRect(),vr=vp.getBoundingClientRect();return {cardTop:cr.top,opaqueTop,opaqueBottom,wingOverlap:cr.top-opaqueTop,copyGap:r.top-opaqueBottom,opaqueSamples:opaque,v7,titleBottom:tr?tr.bottom:null,labelTop:lr&&lr.height>0?lr.top:null,viewportTop:vr.top,viewportBottom:vr.bottom};})()`);
           await page.screenshot(resolve(out, name + '-' + caseName + '-victory-idle.png'));
           item.screenshots.push(name + '-' + caseName + '-victory-idle.png');
 
@@ -114,7 +109,7 @@ export async function run() {
           await sleep(550);
           const authoredHeldB = await page.evaluate('__HV_RESULT_MOTION_QA.state()');
           item.defeatHold = { first:authoredHeldA, after550ms:authoredHeldB };
-          item.defeatLayout = await page.evaluate(`(()=>{const hero=document.querySelector("#integratedResultV6 .irv-hero.fall"),card=document.querySelector("#integratedResultV6 .irv-card"),copy=document.querySelector("#integratedResultV6 .irv-result");if(!hero||!card||!copy)return null;const h=hero.getBoundingClientRect(),cr=card.getBoundingClientRect(),r=copy.getBoundingClientRect(),ctx=hero.getContext("2d"),data=ctx.getImageData(0,0,hero.width,hero.height).data;let minY=hero.height,maxY=-1,opaque=0;for(let y=0;y<hero.height;y++){for(let x=0;x<hero.width;x+=2){if(data[(y*hero.width+x)*4+3]>16){minY=Math.min(minY,y);maxY=Math.max(maxY,y);opaque++;}}}const opaqueTop=maxY>=0?h.top+(minY/hero.height)*h.height:h.top,opaqueBottom=maxY>=0?h.top+((maxY+1)/hero.height)*h.height:h.bottom;return {canvasBottom:h.bottom,cardTop:cr.top,resultTop:r.top,gap:r.top-opaqueBottom,wingOverlap:cr.top-opaqueTop,opaqueTop,opaqueBottom,opaqueSamples:opaque};})()`);
+          item.defeatLayout = await page.evaluate(`(()=>{const hero=document.querySelector("#integratedResultV6 .irv-hero.fall"),card=document.querySelector("#integratedResultV6 .irv-card"),copy=document.querySelector("#integratedResultV6 .irv-result");if(!hero||!card||!copy)return null;const h=hero.getBoundingClientRect(),cr=card.getBoundingClientRect(),r=copy.getBoundingClientRect(),ctx=hero.getContext("2d"),data=ctx.getImageData(0,0,hero.width,hero.height).data;let minY=hero.height,maxY=-1,opaque=0;for(let y=0;y<hero.height;y++){for(let x=0;x<hero.width;x+=2){if(data[(y*hero.width+x)*4+3]>16){minY=Math.min(minY,y);maxY=Math.max(maxY,y);opaque++;}}}const opaqueTop=maxY>=0?h.top+(minY/hero.height)*h.height:h.top,opaqueBottom=maxY>=0?h.top+((maxY+1)/hero.height)*h.height:h.bottom;const v7=!!document.querySelector("#integratedResultV6.irv-v7"),tt=document.querySelector("#integratedResultV6 .rv7-title"),lb=document.querySelector("#integratedResultV6 .irv-result small"),vp=document.querySelector("#integratedResultV6 .irv-viewport"),tr=tt?.getBoundingClientRect(),lr=lb?.getBoundingClientRect(),vr=vp.getBoundingClientRect();return {canvasBottom:h.bottom,cardTop:cr.top,resultTop:r.top,gap:r.top-opaqueBottom,wingOverlap:cr.top-opaqueTop,opaqueTop,opaqueBottom,opaqueSamples:opaque,v7,titleBottom:tr?tr.bottom:null,labelTop:lr&&lr.height>0?lr.top:null,viewportTop:vr.top,viewportBottom:vr.bottom};})()`);
           await page.screenshot(resolve(out, name + '-' + caseName + '-defeat-hold.png'));
           item.screenshots.push(name + '-' + caseName + '-defeat-hold.png');
           await page.evaluate('window.__hideIntegratedResultV6?.()');
@@ -124,13 +119,12 @@ export async function run() {
             runFrames8: item.victoryRun.runFrames >= 8,
             runOnScreen: item.runRect.right > 0 && item.runRect.left < item.runRect.viewport[0],
             idle4: item.victoryIdle.phase === 'idle' && item.victoryIdle.idleFrames >= 4,
-            victoryLayoutAccepted: withinAccepted(item.victoryLayout, ACCEPTED_VICTORY_LAYOUT[name + '-' + caseName]),
+            victoryClearV7: heroClearV7(item.victoryLayout),
             fallNotGeneric: authoredHeldA.generic === false,
             fallOneCycle: authoredHeldA.fallCycles === 1,
             fallEndsOnLastFrame: authoredHeldA.lastFallFrame === authoredHeldA.expectedFallLast,
             fallHeld: authoredHeldB.fallFrames === authoredHeldA.fallFrames && authoredHeldB.lastFallFrame === authoredHeldA.lastFallFrame,
-            defeatTopOnCard: item.defeatLayout?.opaqueTop <= item.defeatLayout?.cardTop + 12,
-            defeatBottomOnCard: item.defeatLayout?.opaqueBottom >= item.defeatLayout?.cardTop + 16,
+            defeatClearV7: heroClearV7(item.defeatLayout),
             defeatGap: item.defeatLayout?.gap >= 4
           };
           item.ok = Object.values(item.checks).every(Boolean);
@@ -148,7 +142,7 @@ export async function run() {
           defeatEndsOnLastFrame: heldA.lastFallFrame === expectedLast,
           defeatHeld: heldB.fallFrames === heldA.fallFrames && heldB.lastFallFrame === heldA.lastFallFrame,
           defeatTransform: heldA.generic ? run.defeatRoot.transform !== 'none' : run.defeatRoot.transform === 'none',
-          defeatCardBottomGap: Number.isFinite(run.defeatRoot.cardBottomGap) && run.defeatRoot.cardBottomGap <= 2,
+          defeatV7CardHidden: /\birv-v7\b/.test(run.defeatRoot.classes) && run.defeatRoot.cardTop === 0 && run.defeatRoot.cardBottom === 0,
           defeatConfirmSize: run.defeatRoot.confirmRect?.w >= 44 && run.defeatRoot.confirmRect?.h >= 44,
           confirmBackToBattle: run.victoryConfirm.mode === 'battle' && run.defeatConfirm.mode === 'battle',
           authored: Object.values(run.authored).every(item => item.ok),
