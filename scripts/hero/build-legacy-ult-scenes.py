@@ -671,20 +671,25 @@ def dang_phat():
                 sprites=[('vine', rgba_sheet(vines, 3, 128, 384), 3, 1), ('bloom', bloom, 1, 1), ('glow', T.sheet(pod, 2, 64, 64, 'RGB'), 2, 1)])
 
 def jade_seal(seed, size=384):
-    """a great jade seal seen from the front (RGBA): a coiled-beast knob on top, a square body with bevelled edges"""
-    Z = 2; s2 = size * Z; xx, yy = P.grid(s2, s2); u = xx / s2; v = yy / s2; n = P.fbm(seed, s2, s2, 30, 5); n2 = P.fbm(seed + 1, s2, s2, 8, 3)
-    body = (u > .12) * (u < .88) * (v > .46) * (v < .96) * 1.0
-    knob = (((u - .5) / .26) ** 2 + ((v - .4) / .16) ** 2 < 1) * (v < .5) * 1.0
-    neck = (np.abs(u - .5) < .18) * (v > .38) * (v < .5) * 1.0
-    m = P.blur(np.maximum(np.maximum(body, knob), neck), 2)
-    bev = np.minimum.reduce([u - .12, .88 - u, v - .46, .96 - v]); bevel = (1 - P.ss(0, .04, bev)) * body
-    jade = P.ramp(.3 + .55 * n + .15 * n2, [(0, '#0a2a1e'), (.4, '#1e6a4a'), (.7, '#3aa07a'), (1, '#8ad8b0')])
-    lit = (1 - v) * .25 + (1 - u) * .1
-    rgb = jade * (.75 + lit[..., None]) + bevel[..., None] * P.col('#b8f0d0') * .3 * (u < .5)[..., None] - bevel[..., None] * .15 * (u >= .5)[..., None]
-    coil = np.exp(-((np.hypot((u - .5) / .26, (v - .41) / .15) - .6) / .08) ** 2) * knob
-    rgb = rgb * (1 - coil[..., None] * .35)
-    band = np.exp(-((v - .53) / .01) ** 2) * body; rgb = rgb + band[..., None] * P.col('#d0a040') * .5
-    return P.to_rgba8(cap(rgb), m).resize((size, size), Image.LANCZOS)
+    """a great jade seal in three-quarter view (RGBA): a coiled-beast knob on a square block; the top face lit, the
+    front face mid, the side face in shade, gold band, carved edges"""
+    Z = 2; s2 = size * Z; n = P.fbm(seed, s2, s2, 30, 5); n2 = P.fbm(seed + 1, s2, s2, 8, 3); xx, yy = P.grid(s2, s2)
+    q = lambda pts: [(x * s2, y * s2) for x, y in pts]
+    top = poly_mask(s2, s2, [q([(.14, .5), (.62, .5), (.86, .38), (.38, .38)])], ss=1)
+    front = poly_mask(s2, s2, [q([(.14, .5), (.62, .5), (.62, .94), (.14, .94)])], ss=1)
+    side = poly_mask(s2, s2, [q([(.62, .5), (.86, .38), (.86, .82), (.62, .94)])], ss=1)
+    knob = np.clip(((((xx / s2 - .5) / .2) ** 2 + ((yy / s2 - .3) / .14) ** 2) < 1) * 1.0 + (((xx / s2 - .5) / .12) ** 2 + ((yy / s2 - .41) / .06) ** 2 < 1), 0, 1)
+    knob = knob * (yy / s2 < .46)
+    jade = lambda t: P.ramp(t, [(0, '#062016'), (.4, '#145a3c'), (.7, '#2e9068'), (1, '#7ad0a8')])
+    tex = .35 + .45 * n + .2 * n2
+    rgb = jade(tex * 1.05 + .15) * top[..., None] + jade(tex * .85) * front[..., None] + jade(tex * .55) * side[..., None]
+    coil = np.exp(-((np.hypot((xx / s2 - .5) / .2, (yy / s2 - .3) / .14) - .55) / .1) ** 2) * knob
+    rgb = rgb * (1 - knob[..., None]) + knob[..., None] * jade(tex * .9 + .2 - coil * .5)
+    band = np.exp(-((yy / s2 - .56) / .012) ** 2) * front + np.exp(-((yy / s2 - .56 + (xx / s2 - .62) * .5) / .012) ** 2) * side
+    rgb = rgb * (1 - band[..., None]) + band[..., None] * P.col('#c89a3a') * (.7 + .3 * n2[..., None])
+    m = np.clip(top + front + side + knob, 0, 1)
+    edge = np.clip(m - P.blur(m, 3), 0, 1); rgb = rgb + edge[..., None] * P.col('#a8f0c8') * .25
+    return P.to_rgba8(cap(rgb), P.blur(m, 1.2)).resize((size, size), Image.LANCZOS)
 
 def seal_print(seed, size=1024):
     """the red imprint the seal leaves on the floor (RGBA, drawn squashed): a cinnabar square, a frame, carved strokes"""
@@ -929,11 +934,13 @@ def iron_crane(seed, w=192, h=112, up=True):
     neck = [(W2 * .7, H2 * .47), (W2 * .9, H2 * .4), (W2 * .99, H2 * .42), (W2 * .9, H2 * .44), (W2 * .72, H2 * .51)]
     tail = [(W2 * .32, H2 * .5), (W2 * .12, H2 * .45), (W2 * .14, H2 * .55)]
     k = -1 if up else 1
-    wing1 = [(W2 * .42, H2 * .5), (W2 * .58, H2 * .5), (W2 * .5, H2 * (.5 + k * .45)), (W2 * .3, H2 * (.5 + k * .48)), (W2 * .36, H2 * (.5 + k * .3))]
-    wing2 = [(W2 * .44, H2 * .52), (W2 * .6, H2 * .52), (W2 * .58, H2 * (.5 - k * .12)), (W2 * .4, H2 * (.5 - k * .14))]
+    wy = lambda y: H2 * (.5 + k * (.5 - y))
+    wing1 = [(W2 * .4, H2 * .5), (W2 * .6, H2 * .5), (W2 * .56, wy(.3)), (W2 * .48, wy(.14)), (W2 * .4, wy(.02)), (W2 * .37, wy(.1)),
+             (W2 * .33, wy(.04)), (W2 * .32, wy(.14)), (W2 * .27, wy(.1)), (W2 * .3, wy(.24)), (W2 * .26, wy(.24)), (W2 * .34, wy(.36))]
+    wing2 = [(W2 * .44, H2 * .52), (W2 * .58, H2 * .52), (W2 * .52, H2 * (.5 - k * .1)), (W2 * .42, H2 * (.5 - k * .12))]
     m = poly_mask(W2, H2, [body, neck, tail, wing1, wing2], ss=2); xx, yy = P.grid(W2, H2); n = P.fbm(seed, W2, H2, 10, 3)
     feath = .5 + .5 * np.sin((xx - yy * .3) / 7)
-    rgb = P.ramp(.3 + .3 * n + .2 * feath * m, [(0, '#0a0e14'), (.5, '#3a4a5a'), (.8, '#7a8a9a'), (1, '#a8b4c0')])
+    rgb = P.ramp(.45 + .3 * n + .2 * feath * m, [(0, '#1a222c'), (.5, '#5a6a7a'), (.8, '#98a8b8'), (1, '#c0ccd8')])
     edge = np.clip(m - P.blur(m, 2.5), 0, 1) * 2; rgb = rgb + edge[..., None] * P.col('#8ac0e0') * .5
     crown = np.exp(-(((xx - W2 * .86) / 5) ** 2 + ((yy - H2 * .41) / 4) ** 2)); rgb = rgb * (1 - crown[..., None]) + crown[..., None] * P.col('#c0201a')
     return P.to_rgba8(cap(rgb), m).resize((w, h), Image.LANCZOS)
