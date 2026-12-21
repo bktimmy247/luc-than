@@ -46,7 +46,9 @@ jobs:
         working-directory: target
         continue-on-error: true
         env:
-          HV_EMIT_FRAMES: '0'
+          HV_EMIT_FRAMES: '1'
+          HV_REC_W: '960'
+          HV_REC_H: '540'
         run: |
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node ../pr/scripts/qa-roster-roles-recording.mjs ${{ matrix.side }}
