@@ -6538,50 +6538,33 @@ const CHAT_CHANNELS={
  guild:{label:'Bang Hội',ic:'🏯',hint:'Trao đổi hoạt động và mục tiêu chung của bang.'},
  team:{label:'Tổ Đội',ic:'⚔',hint:'Kênh chiến thuật của 6 tướng đang ra trận.'}
 };
-const CHAT_AMBIENT={
- world:["Đêm nay ai trực khu chợ không?","Nghe nói tầng cao Thông Thiên Tháp gió mạnh lắm.","Có ai đổi mảnh hồn không, mình dư mấy mảnh nè.","Phở khuya ai ăn không, Ông Phở đãi nước dùng miễn phí kìa!","Boss mai là con nào biết chưa?","Ngáp quá... mà ngủ thì ai gác phố.","Bên Đấu Trường có đội mới lên hạng, dữ lắm.","Hoa đăng tối nay đẹp, ai chưa thả thì thả đi.","Chợ Đêm hôm nay có món ngon, đi lẹ kẻo hết."],
- guild:["Ai còn lượt Boss Bang nhớ đánh trước khi đổi ngày nha.","Công Nghệ Bang nên ưu tiên nhánh nào tối nay?","Bang Chiến còn lượt, ai chưa khóa đội phòng thủ thì khóa nhé.","Thiếu một chút đóng góp để mở mốc chiến dịch kế tiếp.","Hôm nay đội mình giữ cờ khá ổn đó."],
- team:["Nếu gặp tuyến trước cứng thì để Phá Tuyến mở đường trước.","Giữ Nộ một nhịp có khi lời hơn xả ngay.","Đừng quên nhìn mục tiêu trận, không phải lúc nào cũng cần dồn damage.","Có Cơ Hội Chiến Thuật thì phối hợp đúng nhịp sẽ lời hơn.","Nếu ai thấp máu quá thì ưu tiên giữ đội hình trước khi tham sát thương."]
-};
-const CHAT_REPLIES={
- world:["Chuẩn luôn anh!","Nghe hợp lý á.","Để em ghi vô nhật ký liền.","Cả phố tin anh đó!","Hôm nào rảnh chỉ em với nha anh."],
- guild:["Em nhận kèo bang này.","Để em giữ lượt Boss Bang.","Chốt vậy nha, tối nay cùng đẩy mốc.","Đội phòng thủ em khóa rồi."],
- team:["Rõ, em giữ nhịp.","Được, lượt tới em phối hợp theo.","Em sẽ để dành Nộ.","Ưu tiên mục tiêu đó trước."]
-};
-const CHAT_QREPLIES=["Câu này khó à nghen... để em hỏi Ông Chú Wifi.","Em nghĩ là có! Chắc vậy. Hình như vậy.","Cái đó phải hỏi Bà Đồng Nát, bả biết đủ thứ.","Hên xui á anh, như quay sò vậy."];
+// Owner 21/12/2026: "ko chat giả nữa" — chat chỉ hiện người chơi thật, không còn câu nói dựng sẵn hay trả lời tự động.
 const CHAT_QUICK={world:['Ai đi Săn Boss?','Có ai cần hỗ trợ không?','Chúc cả phố một ca trực yên!'],guild:['Tập hợp Boss Bang','Nhớ khóa đội phòng thủ','Còn ai chưa cống hiến?'],team:['Giữ Nộ một lượt','Dồn mục tiêu yếu nhất','Ưu tiên bảo vệ tuyến trước']};
 function socialEnsureDay(){ if(!P.social)P.social={day:-1,posts:0,claimed:false,rep:0,channel:'world',seen:{world:0,guild:0,team:0}}; if(P.social.day!==today()){P.social.day=today();P.social.posts=0;P.social.claimed=false;} if(!P.social.seen)P.social.seen={world:0,guild:0,team:0}; }
 function chatChannelOpen(ch){ if(ch==='guild'&&!myGuild())return false; if(ch==='team'&&!(P.squad||[]).length)return false; return true; }
 function chatPush(who,text,me,channel='world',heroId=null){ if(!P.chat)P.chat=[]; P.chat.push({who,text,me:!!me,channel:channel||'world',heroId:heroId||null,t:Date.now()}); while(P.chat.length>100)P.chat.shift(); persist(); }
 function chatSys(text,channel='world',who='📣 Loa Phố'){ chatPush(who,text,false,channel); }
-function randOwnedHero(){ const o=Object.keys(DATA.heroes).filter(i=>P.heroes[i]&&P.heroes[i].owned); return o[(Math.random()*o.length)|0]; }
-function randChannelHero(ch){ let ids=[]; if(ch==='team')ids=(P.squad||[]).map(x=>x.id).filter(id=>DATA.heroes[id]); else if(ch==='guild'&&myGuild())ids=(myGuild().members||[]).filter(id=>P.heroes[id]?.owned&&DATA.heroes[id]); if(!ids.length)ids=Object.keys(DATA.heroes).filter(i=>P.heroes[i]&&P.heroes[i].owned); return ids[(Math.random()*ids.length)|0]; }
 function socialTrackPost(){ socialEnsureDay(); P.social.posts=Math.min(3,(P.social.posts||0)+1); persist(); }
 function socialClaimDaily(){ socialEnsureDay(); if(P.social.claimed)return false; if((P.social.posts||0)<3){toast('Hôm nay cần trò chuyện đủ 3 lần trước.');return false;} P.social.claimed=true;P.social.rep=(P.social.rep||0)+1;P.gold+=120;persist();refreshResbar();toast('💬 Hoàn thành Giao Lưu Phố: +🪙120 · Uy tín phố +1');return true; }
 function setChatChannel(ch){ socialEnsureDay(); if(!CHAT_CHANNELS[ch]||!chatChannelOpen(ch)){toast(ch==='guild'?'Gia nhập Bang Hội trước đã.':'Cần có đội hình trước đã.');return;} P.social.channel=ch;P.social.seen[ch]=Date.now();persist();renderChat(); }
-function socialUnread(ch){ socialEnsureDay(); const seen=Number(P.social.seen[ch]||0); return (P.chat||[]).filter(m=>(m.channel||'world')===ch&&!m.me&&Number(m.t||0)>seen).length; }
-function sendChat(text){ text=(text||'').trim().slice(0,160); if(!text)return false; socialEnsureDay(); const ch=P.social.channel||'world'; if(!chatChannelOpen(ch))return false; if(ch==='world'&&netOnline()){ netSendChat(text); socialTrackPost(); return true; } chatPush('Anh',text,true,ch);socialTrackPost(); const hid=randChannelHero(ch);const pool=text.includes('?')?CHAT_QREPLIES:(CHAT_REPLIES[ch]||CHAT_REPLIES.world); setTimeout(()=>{ if(!hid)return;chatPush(DATA.heroes[hid].name,pool[(Math.random()*pool.length)|0],false,ch,hid);if(ST.screen==='chat')renderChat(); },700+Math.floor(Math.random()*800)); renderChat(); return true; }
-function chatAmbient(){ if(!P||ST.screen!=='chat')return; socialEnsureDay(); const ch=P.social.channel||'world'; if(ch==='world'&&netOnline())return; if(!chatChannelOpen(ch))return; const hid=randChannelHero(ch);if(!hid)return; const pool=CHAT_AMBIENT[ch]||CHAT_AMBIENT.world; chatPush(DATA.heroes[hid].name,pool[(Math.random()*pool.length)|0],false,ch,hid);renderChat(); }
+function socialUnread(ch){ socialEnsureDay(); const seen=Number(P.social.seen[ch]||0); return (P.chat||[]).filter(m=>(m.channel||'world')===ch&&!m.me&&!m.heroId&&Number(m.t||0)>seen).length; }
+function sendChat(text){ text=(text||'').trim().slice(0,160); if(!text)return false; socialEnsureDay(); if(!netOnline()){ toast('Đăng nhập để trò chuyện với người chơi thật.'); return false; } const ch=P.social.channel||'world'; if(ch!=='world')return false; netSendChat(text); socialTrackPost(); return true; }
 function renderChat(){ const b=document.getElementById('chatBody');socialEnsureDay(); const on=netOnline();let ch=P.social.channel||'world';if(!chatChannelOpen(ch)){ch='world';P.social.channel='world';}
-  if(!P.chat.some(m=>(m.channel||'world')==='world'))chatSys('Chào mừng tới Kênh Giang Hồ — nơi cư dân tám chuyện suốt đêm.','world');
-  if(myGuild()&&!P.chat.some(m=>(m.channel||'world')==='guild'))chatSys('Kênh bang đã mở. Dùng nơi này để nhắc Boss Bang, Công Nghệ và Bang Chiến.','guild','🏯 Bang Vụ');
-  if((P.squad||[]).length&&!P.chat.some(m=>(m.channel||'world')==='team'))chatSys('Kênh tổ đội đã mở. Đây là nơi ghi nhanh ý đồ chiến thuật trước trận.','team','⚔ Chỉ Huy');
   P.social.seen[ch]=Date.now();persist();
   const tabs=Object.entries(CHAT_CHANNELS).map(([k,v])=>{const open=chatChannelOpen(k),u=socialUnread(k);return `<button class="btn ${k===ch?'gold':'ghost'} sm chatTab" data-ch="${k}" ${open?'':'disabled'}>${v.ic} ${v.label}${u?` · ${u}`:''}</button>`;}).join('');
-  const src=(ch==='world'&&on)?netChat:(P.chat||[]).filter(m=>(m.channel||'world')===ch);
+  const src=(ch==='world'&&on)?netChat:[];
   const feed=src.map(m=>{const av=!m.me&&m.heroId?characterAsset(m.heroId,'avatar'):null;return `<div class="chat-line${m.me?' me':''}"><div class="chat-avatar${av?' hero-mini-art':''}" style="${av?heroThumbInline(m.heroId,'avatar'):''}">${av?'':(m.me?'A':esc(String(m.who||'?').slice(0,1)))}</div><div class="chat-bubble-wrap"><span class="chat-who">${esc(m.who)}</span><span class="chat-bubble">${esc(m.text)}</span></div></div>`;}).join('');
   const info=(ch==='world'&&on)?('🌐 TRỰC TUYẾN — người thật trên '+esc(NET.server)+' · tên anh: '+esc(NET.user)):CHAT_CHANNELS[ch].hint;
   const quick=(CHAT_QUICK[ch]||[]).map(x=>`<button class="btn ghost sm chatQuick" data-t="${esc(x)}">${esc(x)}</button>`).join('');
   const posts=Math.min(3,P.social.posts||0); const claimable=posts>=3&&!P.social.claimed;
   b.innerHTML=`<div class="section" style="padding:10px 12px"><div style="display:flex;gap:6px;flex-wrap:wrap">${tabs}</div><div style="font-size:11px;color:${ch==='world'&&on?'#3fd6a0':'var(--muted)'};margin-top:8px">${info}</div></div>
    <div class="section" style="padding:10px 12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><b>Giao Lưu Phố</b> · ${posts}/3 <span style="color:#8790b8">· Uy tín ${P.social.rep||0}</span><div style="font-size:11px;color:#8790b8">Gửi 3 tin/ngày ở bất kỳ kênh nào. Không tạo buff combat.</div></div><button class="btn sm" id="socialClaim" ${claimable?'':'disabled'}>${P.social.claimed?'Đã nhận ✓':'Nhận 🪙120'}</button></div></div>
-   <div class="section" style="max-height:40vh;overflow-y:auto" id="chatFeed">${feed||'<div style="color:#8790b8;font-size:12px">Chưa có tin nào — mở lời đi anh.</div>'}</div>
+   <div class="section" style="max-height:40vh;overflow-y:auto" id="chatFeed">${feed||(on?'<div style="color:#8790b8;font-size:12px">Chưa có tin nào — mở lời đi anh.</div>':'<div style="color:#8790b8;font-size:12px">Chưa nối máy chủ. Đăng nhập để trò chuyện với người chơi thật.</div>')}</div>
    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px">${quick}</div>
    <div style="display:flex;gap:8px"><input id="chatInput" maxlength="160" placeholder="Nhắn vào ${CHAT_CHANNELS[ch].label}..." style="flex:1;background:#10152e;border:1px solid #2a3158;border-radius:10px;color:#e8ecff;padding:10px 12px;font-size:13px;font-family:inherit"><button class="btn sm" id="chatSend">Gửi</button></div>`;
   const cf=document.getElementById('chatFeed');if(cf)cf.scrollTop=99999; const ci=document.getElementById('chatInput'),cs=document.getElementById('chatSend');
   b.querySelectorAll('.chatTab').forEach(x=>x.onclick=()=>setChatChannel(x.dataset.ch)); b.querySelectorAll('.chatQuick').forEach(x=>x.onclick=()=>sendChat(x.dataset.t));
   if(cs)cs.addEventListener('click',()=>{if(ci&&sendChat(ci.value))ci.value='';}); if(ci)ci.addEventListener('keydown',e=>{if(e.key==='Enter'&&sendChat(ci.value))ci.value='';}); const sc=document.getElementById('socialClaim');if(sc)sc.onclick=()=>{if(socialClaimDaily())renderChat();}; if(ch==='world'&&on)netChatPoll(); }
-setInterval(chatAmbient,12000);
 /* ---- Bang Hội v1.9.0 — Social & Guild Depth ---- */
 const GUILDS=[
  {id:'cu_dem',name:'Hội Cú Đêm Trắng',ic:'🦉',stat:'atk',pct:0.05,idle:1,desc:'Coi 2 giờ sáng là buổi trưa. Buff: +CÔNG toàn đội.',members:['meo_9_deadline','anh_shipper_sao_bang','co_phat_thanh_ca_dem']},

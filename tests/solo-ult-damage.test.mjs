@@ -8,7 +8,8 @@ import vm from 'node:vm';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
 const SOLO={can_hon_phan_quan:2.8,mo_bia_kiem_khach:2.8,xich_nhat_dao_dong:2.8,truc_nhan_vo_cot:2.8,dinh_ba_hai_tac_cam:2.8,thiet_hac_dao_nhan:2.8,ngu_cot_kiem_co:2.8,kim_o_chien_than:2.8,thiet_thi_ma_quan:2.8,nghiep_hoa_tu_la:2.8,bach_ho_sat_than:2.8,nyx:3.1,
   // Older kits whose ultimate also hits one enemy (owner 19/12/2026, "Làm cả ba"): same rule, floor = their old total.
-  bach_dien:4.2,lac_an:3.8,minh_toa:2.4,tieu_hon:2.4};
+  // Lạc An, Minh Tỏa, Tiêu Hồn and Dạ Xoa were removed with the 39 unused S+ heroes (owner 21/12/2026).
+  bach_dien:4.2};
 const H=(key,team,slot)=>({id:`${team}:${key}${slot}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e9,maxHp:1e9,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,evasion:0,statuses:[]});
 // The game page runs the folded browser copy (SPLUS42), not the module: both must apply the rule.
 const html=fs.readFileSync(new URL('../src/ui/folded/splus-runtime-v1-head.html',import.meta.url),'utf8');
@@ -40,7 +41,4 @@ test('the game page (folded copy) deals exactly what the engine deals for every 
     const a=dealt(key,'ultimate',foes),b=dealt(key,'ultimate',foes,o=>live.SPLUS42.create(o));
     assert.equal(b.targets,1,key);assert.ok(Math.abs(a.total-b.total)<1e-6,`${key} ${foes} foes: engine ${a.total} vs game ${b.total}`);
   }
-});
-test('Da Xoa keeps its old ult: 240% true damage, about 634% of a normal hit',()=>{
-  for(const foes of [1,3,6])assert.ok(Math.abs(dealt('da_xoa','ultimate',foes).total/unit-6.34)<0.05);
 });
