@@ -5,18 +5,22 @@
   },
   "clips": {
     "vfx-basic": {
-      "file": "vfx-basic-7eaf34f6.webp",
+      "file": "vfx-basic-1b2b79f7.webp",
       "frames": 16,
       "cols": 8,
       "rows": 2,
-      "cellW": 300,
-      "cellH": 169,
-      "atlasWidth": 2400,
-      "atlasHeight": 338,
+      "cellW": 404,
+      "padLeft": 96,
+      "padRight": 8,
+      "padTop": 72,
+      "padBottom": 80,
+      "cellH": 321,
+      "atlasWidth": 3232,
+      "atlasHeight": 642,
       "frameMs": 60,
       "blend": "source-over",
-      "pivot": 150,
-      "foot": 84,
+      "pivot": 246,
+      "foot": 156,
       "sourceClip": "vfxatk---162ad73e-bf34-4db5-ac4e-0733e83ed587.mp4",
       "sourceFrames": [
         0,
@@ -43,10 +47,10 @@
         1920,
         1080
       ],
-      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked",
+      "keying": "difference matte vs border green, alpha 55..150, unmix + spill clamp, Gemini corner masked; corner edges filled by mirror, axis per frame (frame:x 9:156,10:152,11:154,12:154,13:150), corner 39px, no pad; right edge widened 8px with the frame mirrored about its own axis (frame:x 12:154); still-cut borders filled by mirror from the uncut part (owner 20/12/2026, pads L96,T72,B80: axis/diagonal/disc mirror, or border mirror thinning out for trails)",
       "role": "basic VFX (owner clip vfxatk: crescent blue soul-flame slash wave)",
-      "sha256": "7eaf34f6c142af9017637b5352132fc4990690243bf6338253412678774e339b",
-      "bytes": 317402
+      "sha256": "1b2b79f7a351c93c48a89ce94ac5bda053b5dc7172396aba6843ffdd9816ef48",
+      "bytes": 371578
     },
     "vfx-ultimate": {
       "file": "vfx-ultimate-29b85819.webp",
