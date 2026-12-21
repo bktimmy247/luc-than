@@ -4882,12 +4882,14 @@ function splusHeroConfig(raw, index) {
 // While held the body is drawn standing (hp 0 is only swapped for the draw call) and keeps its hit reactions.
 var DEATH_HOLD_DISPLAY_HP=1e-6;
 var deathHold=(()=>{
- const held=new Map();let token=null,replaying=false;
+ const held=new Map(),log=[];let token=null,replaying=false;
+ // QA trace (last 64 steps), read by the recording script through window.__HV_DEATH_HOLD under ?qaPhase01
+ const note=(op,id)=>{log.push({op,id:id??null,at:Math.round(typeof performance!=='undefined'?performance.now():0)});if(log.length>64)log.shift();};
  const unitOf=id=>typeof getUnit==='function'?getUnit(id):null;
  const skipping=()=>typeof __hvIsSkipping==='function'&&__hvIsSkipping();
  function react(t,sourceId){if(t&&held.has(t.id)&&typeof authoredHeldHit==='function')authoredHeldHit(t,unitOf(sourceId));}
- function begin(){release();token={};return token;}
- function end(t){if(t&&t===token){release();token=null;}}
+ function begin(){note('begin');release();token={};return token;}
+ function end(t){note(t===token?'end':'end-stale');if(t&&t===token){release();token=null;}}
  // one S+ action: a nested action (the next turn starting from inside this one) takes the hold over
  async function during(run){const t=begin();try{return await run();}finally{end(t);}}
  function active(){return !!token;}
@@ -4895,7 +4897,7 @@ var deathHold=(()=>{
  function capture(event,replay){
   if(replaying||!token||!event||event.type!=='death'||event.legacyImpact||typeof replay!=='function'||skipping())return false;
   const t=unitOf(event.targetId);if(!t||t.hp>0||t.defeatedAt||held.has(t.id))return false;
-  held.set(t.id,{event,replay});t.deathHeld=true;
+  held.set(t.id,{event,replay});t.deathHeld=true;note('hold',t.id);
   // The killing blow still reads as a hit when the body stays up. A death released in the same tick (the last strike)
   // never gets here, so it falls exactly as before.
   setTimeout(()=>{if(held.get(t.id)?.event===event)react(t,event.sourceId);},0);
@@ -4908,19 +4910,22 @@ var deathHold=(()=>{
   for(const [id,h] of [...held]){
    if(only&&!only.includes(id))continue;
    held.delete(id);const t=unitOf(id);if(t)t.deathHeld=false;
-   if(!t||t.defeatedAt||(t.hp>0&&!force))continue;
+   if(!t||t.defeatedAt||(t.hp>0&&!force)){note('drop',id);continue;}
+   note('fall',id);
    const hp=t.hp;replaying=true;
    try{if(force)t.hp=0;h.replay(h.event);}finally{replaying=false;if(force&&hp>0)t.hp=hp;}
   }
  }
  // A later strike of the same action reaches a held body: play its normal hit reaction.
- function hit(idsHit,sourceId){for(const id of idsHit||[])if(held.has(id))react(unitOf(id),sourceId);}
+ function hit(idsHit,sourceId){for(const id of idsHit||[])if(held.has(id)){note('hit',id);react(unitOf(id),sourceId);}}
  // Release every held unit that no later strike of this action reaches.
- function spent(laterIds){const later=new Set(laterIds||[]);release(ids().filter(id=>!later.has(id)));}
+ function spent(laterIds){const later=new Set(laterIds||[]);note('spent:'+[...later].length);release(ids().filter(id=>!later.has(id)));}
  function clear(){for(const id of held.keys()){const t=unitOf(id);if(t)t.deathHeld=false;}held.clear();token=null;}
  function drawStanding(unit,draw){const hp=unit.hp;unit.hp=DEATH_HOLD_DISPLAY_HP;try{return draw();}finally{unit.hp=hp;}}
- return {begin,end,during,active,capture,isHeld,ids,release,hit,spent,clear,drawStanding};
+ function trace(){return log.slice();}
+ return {begin,end,during,active,capture,isHeld,ids,release,hit,spent,clear,drawStanding,trace};
 })();
+try{if(typeof location!=='undefined'&&new URLSearchParams(location.search).has('qaPhase01'))window.__HV_DEATH_HOLD=deathHold;}catch(_){}
 /* /DEATH_HOLD_V1 */
 function splusEvent(event) {
   // DEATH_HOLD_V1: a death in the middle of an action waits for the action's last strike on that unit

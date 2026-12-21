@@ -88,7 +88,9 @@ async function scene(name,foes,run,actor='nyx'){
 // A step: run the action, then let the recovery, the fall and the floating numbers play out.
 async function steps(page,list){
   const done=[];
-  for(const a of list){const before=await foeHp(page);const ok=await act(page,a);await sleep(2600);done.push({action:a,ok,before,after:await foeHp(page)});}
+  for(const a of list){const before=await foeHp(page);const ok=await act(page,a);await sleep(2600);
+    const trace=await page.evaluate('JSON.stringify(window.__HV_DEATH_HOLD?window.__HV_DEATH_HOLD.trace():null)').then(JSON.parse).catch(e=>String(e));
+    console.log('DH_TRACE',JSON.stringify(trace));done.push({action:a,ok,before,after:await foeHp(page),trace});}
   return {steps:done};
 }
 // Probe (off camera, fresh battle): how much the first ultimate of this actor deals to each foe.
