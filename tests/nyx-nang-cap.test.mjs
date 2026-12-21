@@ -46,14 +46,14 @@ test('NYX extra strike: the roll is exactly 50% and only on the basic',()=>{
   assert.equal(u.events.filter(x=>x.type==='nyxExtra').length,0,'the ultimate never rolls the extra strike');
 });
 
-test('NYX ultimate: three slashes, all crits, 25/30/45 of the single-target power',()=>{
+test('NYX ultimate: three slashes, all crits, 25/30/45 of the single-target power, crits included in the total',()=>{
   for(const foes of [1,3,6]){
     const units=[H('nyx')];for(let i=0;i<foes;i++)units.push(H('a'+i,2,i));
     const e=make(units,.9);e.act('1:nyx','ultimate','2:a0');
     const d=dmg(e);
     assert.equal(d.length,3,foes+' foes: three hits');
     assert.ok(d.every(x=>x.critical&&x.targetId==='2:a0'),'every slash crits, one target');
-    const total=d.reduce((v,x)=>v+x.amount,0)/base/1.5,want=Math.max(3.1,2*foes);
+    const total=d.reduce((v,x)=>v+x.amount,0)/base,want=Math.max(3.1,2*foes); // crits included (owner 20/12: "Giảm ulti Nyx về 1200%")
     assert.ok(Math.abs(total-want)<0.08,`${foes} foes: ${total.toFixed(2)} vs ${want}`);
     assert.ok(d[0].amount<d[1].amount&&d[1].amount<d[2].amount,'each slash heavier, the burst biggest');
   }
