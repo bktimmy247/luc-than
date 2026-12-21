@@ -447,8 +447,14 @@
           sourceStartContextTime = contextNow + Math.max(0, sourceScheduledPerformanceMs - sourceRequestPerformanceMs) / 1000;
         }
       }
-      const expectedAudiblePerformanceMs = sourceScheduledPerformanceMs + Math.max(0, analysis.audibleLeadInMs - sliceFromMs)/playbackRate;
-      const expectedCuePerformanceMs = sourceScheduledPerformanceMs + sampleCueOffsetMs;
+      // LATE_LEAD_IN_TRIM_V1 (owner 21/12/2026 "Dời lúc phát âm"): a cue asked for too late to start the file
+      // early enough would land its hit after the frame. Skip only the quiet part before the sound's onset
+      // (below the -50 dB onset gate, so nothing audible is cut), at most by how late it is, so the hit itself
+      // still lands on the cue. The file and everything from its onset on play unchanged.
+      const lateMs = desiredSourcePerformanceMs === null ? 0 : Math.max(0, sourceScheduledPerformanceMs - desiredSourcePerformanceMs);
+      const leadInSkippedMs = accent ? 0 : Math.min(lateMs, Math.max(0, Number(analysis.audibleLeadInMs) || 0) / playbackRate);
+      const expectedAudiblePerformanceMs = sourceScheduledPerformanceMs + Math.max(0, analysis.audibleLeadInMs - sliceFromMs)/playbackRate - leadInSkippedMs;
+      const expectedCuePerformanceMs = sourceScheduledPerformanceMs + sampleCueOffsetMs - leadInSkippedMs;
       const baseLatency = Number(c.baseLatency), outputLatency = Number(c.outputLatency);
       voice.timingEvent = recordTiming({
         type: 'sfx:scheduled', event, group, playbackRate,
@@ -456,7 +462,7 @@
         actionId: options.actionId || null, cue: options.cue || null, sampleCue,
         requestedPerformanceMs, decodedReadyPerformanceMs,
         cuePerformanceMs, audibleLeadInMs: analysis.audibleLeadInMs,
-        dominantCueMs: analysis.dominantCueMs, sampleCueOffsetMs,
+        dominantCueMs: analysis.dominantCueMs, sampleCueOffsetMs, leadInSkippedMs,
         sourceScheduledPerformanceMs, sourceStartContextTime,
         expectedAudiblePerformanceMs, expectedCuePerformanceMs,
         signedCueOffsetMs: cuePerformanceMs === null ? null : expectedCuePerformanceMs - cuePerformanceMs,
@@ -479,7 +485,8 @@
           gain.gain.linearRampToValueAtTime(0, end);
         } catch (_) {}
         source.start(t0, sliceFromMs / 1000, sliceMs / 1000);
-      } else source.start(sourceStartContextTime);
+      } else if (leadInSkippedMs > 0) source.start(sourceStartContextTime, leadInSkippedMs * playbackRate / 1000);
+      else source.start(sourceStartContextTime);
       stamp('sfxPlayed', ++played); stamp('sfxLast', event); stamp('sfxActive', active.size); stamp('sfxLastResult', 'played');
       return true;
     } catch (error) { report(error); return false; }

@@ -16371,7 +16371,9 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
         const dashMs=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_DASH_END_FRAME)-dashDelay;
         const impactAt=ongPhoSkill1FrameTime(ONG_PHO_SKILL1_IMPACT_FRAME);
         const __hvOngPhoSkillAudioStart=performance.now();
-        void __hvScheduleAuthoredSfx(actor,action,__hvOngPhoSkillAudioStart+dashDelay+motionDuration(dashMs)+Math.max(0,impactAt-dashDelay-dashMs),"contact:sheet-frame-"+ONG_PHO_SKILL1_IMPACT_FRAME,phase1ActionId,__hvActionAssets?.signal||null,"dominant");
+        // Owner 21/12/2026 "Dời lúc phát âm": the sheet frame is picked from real time since setUnitState (no game-speed
+        // scaling, see drawOngPhoGifHero), so the contact frame always shows at start+impactAt. Cue the hit there at every speed.
+        void __hvScheduleAuthoredSfx(actor,action,__hvOngPhoSkillAudioStart+impactAt,"contact:sheet-frame-"+ONG_PHO_SKILL1_IMPACT_FRAME,phase1ActionId,__hvActionAssets?.signal||null,"dominant");
         if(!await sleep(dashDelay,battleId))return; dom.phaseLabel.textContent=isVersionedBasic(actor,action)?"Basic • Bùng tốc":"Kỹ năng • Bùng tốc";
         if(!await tweenUnit(actor,strikePoint.x,strikePoint.y,dashMs,battleId))return;
         if(!await sleepVisualMilliseconds(Math.max(0,impactAt-dashDelay-dashMs),battleId))return;
@@ -16384,7 +16386,8 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
         const dashEndAt = ongPhoUltimateFrameTime(ONG_PHO_ULTIMATE_DASH_END_FRAME);
         const impactAt = ongPhoUltimateFrameTime(ONG_PHO_ULTIMATE_IMPACT_FRAME);
         const __hvOngPhoUltAudioStart=performance.now();
-        void __hvScheduleAuthoredSfx(actor,action,__hvOngPhoUltAudioStart+dashStartAt+motionDuration(dashEndAt-dashStartAt)+Math.max(0,impactAt-dashEndAt),"contact:sheet-frame-"+ONG_PHO_ULTIMATE_IMPACT_FRAME,phase1ActionId,__hvActionAssets?.signal||null,"dominant");
+        // Same real-time sheet clock as the skill above: frame 45 shows at start+impactAt at every speed.
+        void __hvScheduleAuthoredSfx(actor,action,__hvOngPhoUltAudioStart+impactAt,"contact:sheet-frame-"+ONG_PHO_ULTIMATE_IMPACT_FRAME,phase1ActionId,__hvActionAssets?.signal||null,"dominant");
         if(!await sleep(dashStartAt,battleId))return;
         dom.phaseLabel.textContent = "Tuyệt kỹ • Áp sát";
         setStatus(`${actor.name} lao vào tuyến địch`);
