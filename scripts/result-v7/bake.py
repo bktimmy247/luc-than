@@ -1,6 +1,6 @@
 # Bakes the result screen v7 art (painted scenes and Vietnamese titles) from repo art.
 # Usage: python3 scripts/result-v7/bake.py <repo> <out-dir> <Lobster-Regular.ttf>
-# Font: Lobster (SIL OFL 1.1), github.com/google/fonts/tree/main/ofl/lobster. Not committed; titles ship baked.
+# Titles: superseded by bake_titles.py (21/12/2026, Alegreya SC). Font here: Lobster (SIL OFL 1.1), github.com/google/fonts/tree/main/ofl/lobster. Not committed; titles ship baked.
 import sys, numpy as np, hashlib, os, json
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 REPO=sys.argv[1]; OUT=sys.argv[2]; FONT=sys.argv[3]
