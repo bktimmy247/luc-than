@@ -28,7 +28,7 @@
     "basic": {
       "name": "Ma Trảo Xé Gió",
       "cost": 0,
-      "desc": "Gây 100% Công lên 1 mục tiêu, luôn chí mạng, và nhận 1 tầng Áp Suất. 50% tỉ lệ chém thêm 1 nhát 100% Công chí mạng. Hạ gục mục tiêu: truy kích, về vị trí rồi lao lên địch kế tiếp gây 200% Công chí mạng, và truy kích tiếp nếu lại hạ gục.",
+      "desc": "Gây 60% Công lên 1 mục tiêu, luôn chí mạng, và nhận 1 tầng Áp Suất. 50% tỉ lệ chém thêm 1 nhát 60% Công chí mạng. Hạ gục mục tiêu: truy kích, về vị trí rồi lao lên địch kế tiếp gây 100% Công chí mạng, và truy kích tiếp nếu lại hạ gục.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Tử Ảnh Xuyên Tâm",
       "cost": 60,
-      "desc": "Dịch chuyển tới sát kẻ địch có % HP thấp nhất và chém 3 nhát: chém X, chém ngang, đâm xuyên kích nổ. Mọi nhát đều chí mạng, tổng 200% Công nhân số địch còn sống (thấp nhất 310%). Hạ gục: truy kích, về vị trí rồi lao lên địch kế tiếp gây 200% Công chí mạng, và truy kích tiếp nếu lại hạ gục.",
+      "desc": "Dịch chuyển tới sát kẻ địch có % HP thấp nhất và chém 3 nhát: chém X, chém ngang, đâm xuyên kích nổ. Mọi nhát đều chí mạng, tổng 200% Công nhân số địch còn sống (thấp nhất 310%). Hạ gục: truy kích, về vị trí rồi lao lên địch kế tiếp gây 100% Công chí mạng, và truy kích tiếp nếu lại hạ gục.",
       "fx": {
         "kind": "damage",
         "target": "enemy",

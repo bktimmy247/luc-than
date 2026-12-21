@@ -1055,7 +1055,7 @@ export function createSplusMechanics(options={}) {
     // chain on her next target (her own targeting rule), and a chain that kills chains again (NYX_FOLLOW_UP below).
     nyx(actor,target,cast,index){
       const share=cast.kind==='basic'?1:soloUltPower(actor,3.1)*([.25,.30,.45][index]??1/cast.hits)/Math.max(1,n(actor.critDamage,1.5));
-      damage(actor,target,{multiplier:share,action:cast.kind,type:'elemental',forceCrit:true});
+      damage(actor,target,{multiplier:cast.kind==='basic'?share*NYX_BASIC_POWER:share,action:cast.kind,type:'elemental',forceCrit:true});
       nyxAfterStrike(actor,target,cast,cast.kind==='basic');
     },
     tinh_mac(actor,target,cast,index){
@@ -1593,7 +1593,8 @@ export function createSplusMechanics(options={}) {
   // NYX follow-ups (owner 19/12/2026): {type:'extra'} strikes the same foe again, {type:'chain'} blinks to the next
   // foe. Queued on the authored cast; the battle runtime animates each one (nextAuthoredFollowUp / resolveAuthoredFollowUp),
   // the headless engine resolves them right after the hits. A strike that kills always chains; only the basic's own hit rolls the extra.
-  const NYX_EXTRA_CHANCE=.5,NYX_CHAIN_POWER=2,FOLLOW_UP_MAX=8;
+  // Owner 21/12/2026 "Cách 3": every strike still crits; basic and extra slash hit at 60%, truy kích at 100%.
+  const NYX_EXTRA_CHANCE=.5,NYX_CHAIN_POWER=1,NYX_BASIC_POWER=.6,FOLLOW_UP_MAX=8;
   function nyxAfterStrike(actor,target,cast,mayExtra){
     if(!alive(actor))return;
     const queue=cast.followUps??=[];
@@ -1620,7 +1621,7 @@ export function createSplusMechanics(options={}) {
     const target=unit(f.targetId),previous=currentAction,startIndex=events.length;currentAction=cast.action;
     try{
       emit(f.type==='chain'?'nyxChain':'nyxExtra',actor,target,{index:f.index});
-      damage(actor,target,{multiplier:f.type==='chain'?NYX_CHAIN_POWER:1,action:cast.kind,type:'elemental',forceCrit:true});
+      damage(actor,target,{multiplier:f.type==='chain'?NYX_CHAIN_POWER:NYX_BASIC_POWER,action:cast.kind,type:'elemental',forceCrit:true});
       nyxAfterStrike(actor,target,cast,false);
       return {ok:true,type:f.type,targetId:f.targetId,events:events.slice(startIndex)};
     }finally{currentAction=previous;}

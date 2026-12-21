@@ -3,7 +3,7 @@
 // nữa" (anh chọn: "Đánh thường"), "atk hay ulti kết liễu địch sẽ liên kích sang tướng khác", then "sửa lại truy kích ko
 // phải liên kích tức là nhân vật trở lại vị trí rồi mới lại lao lên địch đánh tiếp".
 // Covers: every strike crits, the basic's 50% extra slash, the three ultimate slashes, the 200% chain on a kill (and
-// again on the next kill), the browser copy of the engine matching src, the hero.json staging blocks (own frames,
+// again on the next kill; owner 21/12/2026 "Cách 3": basic and extra at 60%, chain at 100%, every strike still crits), the browser copy of the engine matching src, the hero.json staging blocks (own frames,
 // own cues, no white) and the runtime that stages the follow-ups.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,14 +28,15 @@ test('NYX basic: always a crit, one strike when the 50% roll misses',()=>{
   assert.equal(e.events.filter(x=>x.type==='nyxExtra').length,0);
 });
 
-test('NYX basic: 50% roll hits -> a second 100% crit strike on the same foe',()=>{
+test('NYX basic: 50% roll hits -> a second 60% crit strike on the same foe',()=>{
   const e=make([H('nyx'),H('a',2,0)],.3);
   e.act('1:nyx','basic','2:a');
   const d=dmg(e);
   assert.equal(d.length,2,'struck twice');
   assert.ok(d.every(x=>x.critical&&x.targetId==='2:a'));
   assert.equal(e.events.filter(x=>x.type==='nyxExtra').length,1);
-  assert.ok(Math.abs(d[1].amount/d[0].amount-1)<0.08,'the extra strike is another 100% ATK');
+  assert.ok(Math.abs(d[1].amount/d[0].amount-1)<0.08,'the extra strike hits as hard as the basic');
+  assert.ok(Math.abs(d[0].amount/base/1.5-.6)<0.06,'60% ATK crit (owner 21/12: Cách 3)');
 });
 
 test('NYX extra strike: the roll is exactly 50% and only on the basic',()=>{
@@ -59,7 +60,7 @@ test('NYX ultimate: three slashes, all crits, 25/30/45 of the single-target powe
   }
 });
 
-test('NYX chain: a kill sends a 200% crit to her next target; a chain kill chains again',()=>{
+test('NYX chain: a kill sends a 100% crit to her next target; a chain kill chains again',()=>{
   // a (slot 0, low) dies to the ultimate, b (lowest left) dies to the first chain, c takes the second chain.
   const e=make([H('nyx'),H('a',2,0,{hp:100}),H('b',2,1,{hp:200,maxHp:1e6}),H('c',2,3,{hp:5e5})],.9);
   e.act('1:nyx','ultimate');
@@ -67,7 +68,7 @@ test('NYX chain: a kill sends a 200% crit to her next target; a chain kill chain
   assert.deepEqual(chains,['2:b','2:c']);
   const onC=dmg(e).filter(x=>x.targetId==='2:c');
   assert.equal(onC.length,1);assert.equal(onC[0].critical,true);
-  assert.ok(Math.abs(onC[0].amount/base/1.5-2)<0.1,'200% ATK crit');
+  assert.ok(Math.abs(onC[0].amount/base/1.5-1)<0.08,'100% ATK crit (owner 21/12: Cách 3)');
   assert.ok(e.unit('2:c').hp>0,'c survives, so the chain stops');
 });
 
@@ -123,7 +124,7 @@ test('NYX deferred cast (battle path): follow-ups wait for the runtime and resol
 
 test('NYX kit text: every screen says the new rules (hero.json, catalog, host data, browser copy)',()=>{
   const basic=hero.kit.basic.desc,ult=hero.kit.ultimate.desc;
-  assert.match(basic,/luôn chí mạng/);assert.match(basic,/50%/);assert.match(basic,/truy kích, về vị trí rồi lao lên/);assert.match(basic,/200%/);
+  assert.match(basic,/luôn chí mạng/);assert.match(basic,/50%/);assert.match(basic,/truy kích, về vị trí rồi lao lên/);assert.match(basic,/60% Công/);assert.match(basic,/100% Công chí mạng/);assert.doesNotMatch(basic+ult,/200% Công chí mạng/);
   assert.match(ult,/3 nhát/);assert.match(ult,/chí mạng/);assert.match(ult,/truy kích, về vị trí rồi lao lên/);assert.doesNotMatch(basic+ult,/liên kích/);assert.doesNotMatch(ult,/310% Công\./);
   assert.equal(NYX_HERO.actions.basic.description,basic);assert.equal(NYX_HERO.actions.ultimate.description,ult);
   assert.equal(NYX_KIT.ultimate.hits,3);
