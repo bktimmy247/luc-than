@@ -370,9 +370,24 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
     run.httpErrors = page.events.filter(event=>event.method==='Network.responseReceived'&&event.params.response.status>=400).map(event=>({url:event.params.response.url,status:event.params.response.status}));
     run.criticalHttpErrors = run.httpErrors.filter(item=>!item.url.includes('/favicon.ico'));
     // Name what failed to load, so a red run says which file it was.
-    const requestUrl = new Map(page.events.filter(event=>event.method==='Network.requestWillBeSent').map(event=>[event.params.requestId,event.params.request?.url]));
+    const sentEvents = page.events.filter(event=>event.method==='Network.requestWillBeSent');
+    const requestUrl = new Map(sentEvents.map(event=>[event.params.requestId,event.params.request?.url]));
+    const requestSent = new Map(sentEvents.map(event=>[event.params.requestId,{frameId:event.params.frameId,ts:event.params.timestamp}]));
+    // Each session reset reloads the battle iframe. The browser then cancels whatever the old
+    // document still had in flight (an SFX fetch, a sprite page). Such a cancel says nothing
+    // about whether the file loads, so it is torn-down, not failed: canceled with ERR_ABORTED,
+    // sent from a frame before that same frame started a new document, and cancelled within
+    // 2 s of that navigation. Any other failure, canceled or not, stays critical.
+    const docNavs = sentEvents.filter(event=>event.params.type==='Document').map(event=>({frameId:event.params.frameId,ts:event.params.timestamp}));
+    const tornDownByNavigation = item=>{
+      if (item.canceled!==true || item.errorText!=='net::ERR_ABORTED') return false;
+      const sent = requestSent.get(item.requestId);
+      if (!sent || !Number.isFinite(sent.ts) || !Number.isFinite(item.timestamp)) return false;
+      return docNavs.some(nav=>nav.frameId===sent.frameId && nav.ts>sent.ts && item.timestamp>=nav.ts-0.05 && item.timestamp-nav.ts<2);
+    };
     run.networkFailures = page.events.filter(event=>event.method==='Network.loadingFailed').map(event=>({...event.params,url:requestUrl.get(event.params.requestId)||null}));
-    run.criticalNetworkFailures = run.networkFailures.filter(item=>!(item.canceled===true && item.type==='Media'));
+    run.navigationCancels = run.networkFailures.filter(item=>!(item.canceled===true && item.type==='Media') && tornDownByNavigation(item)).map(item=>({url:item.url,type:item.type}));
+    run.criticalNetworkFailures = run.networkFailures.filter(item=>!(item.canceled===true && item.type==='Media') && !tornDownByNavigation(item));
     run.qaErrors = await page.evaluate('window.__SKILL_TEST_QA__.errors');
     run.ok = run.actions.every(item=>item.ok) && run.lifecycle.muteUnmute?.ok===true && run.lifecycle.exit?.ok===true && run.lifecycle.ultimateNoVoice?.ok===true && run.afterReset.ready===true && run.afterReset.resetCount>=1 && run.exceptions.length===0 && run.criticalHttpErrors.length===0 && run.criticalNetworkFailures.length===0 && run.qaErrors.length===0;
     if (!run.ok) run.errors.push('Direct skill-test browser acceptance failed.');
@@ -400,7 +415,7 @@ export async function run() {
     }
     report.ok=report.runs.every(item=>item.ok);
     writeFileSync(resolve(out,'report.json'),JSON.stringify(report,null,2));
-    console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(item=>({name:item.name,ok:item.ok,actions:item.actions.map(row=>({hero:row.hero,action:row.action,speed:row.speed,temperature:row.temperature,sessionIndex:row.sessionIndex,ok:row.ok,timingOk:row.timingOk,actionId:row.actionId,snapApproach:row.snapApproach,maxOffsetMs:row.timing?.visualCues?.length?Math.max(...row.timing.visualCues.map(c=>Math.abs(Number(c.visualSignedOffsetMs)||0))):null,visualOffsetsMs:(row.timing?.visualCues||[]).map(c=>Number.isFinite(Number(c.visualSignedOffsetMs))?Math.round(Number(c.visualSignedOffsetMs)):null),presentLagMs:(row.result?.evidence?.authoredAudioCues||[]).filter(e=>e?.actionId===row.actionId).map(e=>Number.isFinite(Number(e.presentLagMs))?Math.round(Number(e.presentLagMs)):null),leadInSkippedMs:(row.result?.evidence?.audioTiming||[]).filter(e=>e?.actionId===row.actionId||String(e?.actionId||'').startsWith(row.actionId+':')).map(e=>e.leadInSkippedMs??null),schedulerOffsetMs:row.timing?.cues?.length?Math.max(...row.timing.cues.map(c=>Math.abs(Number(c.signedCueOffsetMs)||0))):null,timingCount:row.timing?.count||0})),lifecycle:item.lifecycle,afterReset:item.afterReset,errors:item.errors,exceptions:item.exceptions?.length,httpErrors:item.httpErrors?.length,criticalHttpErrors:item.criticalHttpErrors?.length,networkFailures:item.networkFailures?.length,criticalNetworkFailures:item.criticalNetworkFailures?.length,criticalNetworkFailureList:(item.criticalNetworkFailures||[]).map(f=>({url:f.url,type:f.type,errorText:f.errorText,canceled:f.canceled})),qaErrors:item.qaErrors?.length}))},null,2));
+    console.log(JSON.stringify({ok:report.ok,runs:report.runs.map(item=>({name:item.name,ok:item.ok,actions:item.actions.map(row=>({hero:row.hero,action:row.action,speed:row.speed,temperature:row.temperature,sessionIndex:row.sessionIndex,ok:row.ok,timingOk:row.timingOk,actionId:row.actionId,snapApproach:row.snapApproach,maxOffsetMs:row.timing?.visualCues?.length?Math.max(...row.timing.visualCues.map(c=>Math.abs(Number(c.visualSignedOffsetMs)||0))):null,visualOffsetsMs:(row.timing?.visualCues||[]).map(c=>Number.isFinite(Number(c.visualSignedOffsetMs))?Math.round(Number(c.visualSignedOffsetMs)):null),presentLagMs:(row.result?.evidence?.authoredAudioCues||[]).filter(e=>e?.actionId===row.actionId).map(e=>Number.isFinite(Number(e.presentLagMs))?Math.round(Number(e.presentLagMs)):null),leadInSkippedMs:(row.result?.evidence?.audioTiming||[]).filter(e=>e?.actionId===row.actionId||String(e?.actionId||'').startsWith(row.actionId+':')).map(e=>e.leadInSkippedMs??null),schedulerOffsetMs:row.timing?.cues?.length?Math.max(...row.timing.cues.map(c=>Math.abs(Number(c.signedCueOffsetMs)||0))):null,timingCount:row.timing?.count||0})),lifecycle:item.lifecycle,afterReset:item.afterReset,errors:item.errors,exceptions:item.exceptions?.length,httpErrors:item.httpErrors?.length,criticalHttpErrors:item.criticalHttpErrors?.length,networkFailures:item.networkFailures?.length,criticalNetworkFailures:item.criticalNetworkFailures?.length,criticalNetworkFailureList:(item.criticalNetworkFailures||[]).map(f=>({url:f.url,type:f.type,errorText:f.errorText,canceled:f.canceled})),navigationCancelList:item.navigationCancels||[],qaErrors:item.qaErrors?.length}))},null,2));
     if(!report.ok) process.exitCode=1;
   } finally {
     await browser.close();
