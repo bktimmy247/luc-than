@@ -11,7 +11,7 @@ const catalog = buildSaveCatalog({ indexHtml: source });
 function section(text, start, end) { const a = text.indexOf(start), b = text.indexOf(end, a + start.length); assert.ok(a >= 0 && b > a, start); return text.slice(a, b); }
 function gameDefaultSave() {
   const cat = extractCatalogFromRuntimeSource(source);
-  const code = section(source, 'function rarityBaseStars(', 'function normalizeRarityStars(') + section(source, 'function defaultPlayer(){', '\nfunction ') + '\nglobalThis.out=defaultPlayer();';
+  const code = section(source, 'function rarityBaseStars(', 'function normalizeRarityStars(') + (source.includes('function newAccountFlags(') ? section(source, 'function newAccountFlags(', '\nfunction ') : '') + section(source, 'function defaultPlayer(){', '\nfunction ') + '\nglobalThis.out=defaultPlayer();';
   const ctx = vm.createContext({ DATA: { heroes: cat.heroes, daily: { stamCap: 120 } }, SAVE_SCHEMA_VERSION: 2, today: () => 1, Date, rollQuests: () => [], weeklyQuestState: () => [] });
   vm.runInContext(code, ctx);
   return JSON.parse(JSON.stringify(ctx.out));
@@ -19,7 +19,10 @@ function gameDefaultSave() {
 const probs = r => (r.problems || []).map(p => p.path + ':' + p.reason);
 
 test('max constants match game code', () => {
-  assert.match(source, /heroLevel\(id\)>=30\) return \{ok:false,msg:"Đã đạt cấp tối đa \(30\)"/);
+  // Main 18/12 doi so 30 thanh hang HERO_LEVEL_CAP; chap nhan ca hai cach viet.
+  assert.match(source, /heroLevel\(id\)>=(?:30|HERO_LEVEL_CAP)\) return \{ok:false,msg:"Đã đạt cấp tối đa \(30\)"/);
+  const cap = source.match(/const HERO_LEVEL_CAP\s*=\s*(\d+)/);
+  if (cap) assert.equal(Number(cap[1]), HERO_MAX_LEVEL);
   assert.match(source, /heroStars\(id\)>=6\) return \{ok:false,msg:"Đã đạt sao tối đa \(6★\)"\}/);
   assert.equal(HERO_MAX_LEVEL, 30); assert.equal(HERO_MAX_STARS, 6);
 });
