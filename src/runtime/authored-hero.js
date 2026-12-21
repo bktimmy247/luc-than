@@ -1525,10 +1525,6 @@ function authoredDrawDemoBurn(ctx,S,d,seed,t){
 // 'rows' = targets split front row then back row, spec.waves hits per row; default = every target every hit.
 function authoredHitPlan(spec,targetIds){
  const n=spec.hits.length,mode=spec.hitTargets;
- // 'spread' (Long Kỳ Lệnh Chủ, owner 21/12/2026): hit i lands on ONE foe with the engine's hit index i, the foes taken in
- // turn; authoredSpreadSync below aligns it with the engine's own plan (marked foes first, later spears of a fallen foe
- // to the living foe with the lowest HP ratio), so the spear, the burst and the damage all land on the same foe.
- if(mode==='spread'){const k=targetIds.length;return spec.hits.map((_,i)=>({targets:k?[targetIds[i%k]]:[],index:i}));}
  if(mode==='sequential')return spec.hits.map((_,i)=>({targets:targetIds[i]?[targetIds[i]]:[],index:0}));
  // 'slotOrder': swords fall one by one in spec.order (formation slots), repeated spec.waves times;
  // occupied slots are packed first so no beat is spent on an empty slot.
@@ -4192,6 +4188,9 @@ async function authoredSolarHits(info,cast,e,wait,hitCues,trace,presentationId){
  for(const id of info.targets)if(!info.solar.some(p=>p.id===id)){e.resolveAuthoredImpact(actor.id,cast.castId,id,0);updateTeamCounters();splusStateView();}
  return true;
 }
+// hitTargets 'spread' (Long Kỳ Lệnh Chủ, owner 21/12/2026): hit i lands on ONE foe with the engine's hit index i. The plan
+// follows the engine's own plan (marked foes first, later spears of a fallen foe to the living foe with the lowest HP ratio),
+// so the spear, the burst and the damage all land on the same foe. Kept outside authoredHitPlan, whose code is pinned.
 function authoredSpreadSync(info,e,actor,from,initial){
  if(!info||!info.plan||!e)return;
  const ids=(info.targets||[]).slice(),eu=id=>typeof e.unit==='function'?e.unit(id):null;
