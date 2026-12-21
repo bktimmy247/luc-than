@@ -158,6 +158,31 @@
     } catch (_) {}
     return null;
   }
+  // 21/12 (anh Cường: "hồ ly ... đang bị bé hơn tướng khác"): Tịch Dao và Hồng Thương vẽ idle trong khung
+  // dọc, ảnh khít theo bề ngang nên thân chỉ chiếm ~56-60% chiều cao khung (tướng khác ~82-96%).
+  // Chỉ phóng to các renderer riêng bị thiếu chiều cao tới mức thân chuẩn; không thu nhỏ tướng nào.
+  const LEGACY_FRAMED = { ky_van: 1, tieu_phong: 1, hong_thuong: 1, tich_dao: 1, dinh_loi: 1, thay_mo: 1 };
+  const BODY_FILL = 0.86;
+  const FILL = Object.create(null);
+  function topOf(cv) {
+    try {
+      const w = cv.width, h = cv.height; if (!w || !h) return null;
+      const d = cv.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+      for (let y = 0; y < h * 0.9; y++) {
+        let n = 0;
+        for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 140) n++;
+        if (n > w * 0.004) return y / h;
+      }
+    } catch (_) {}
+    return null;
+  }
+  function fillOf(id, cv, foot) {
+    if (!LEGACY_FRAMED[id] || !foot) return 1;
+    if (FILL[id]) return FILL[id];
+    const top = topOf(cv);
+    if (top == null || foot.y - top < 0.05) return 1;
+    return (FILL[id] = Math.max(1, Math.min(1.8, BODY_FILL / (foot.y - top))));
+  }
   const FOOT = Object.create(null);
   let pendingStarts = 0;
   function staticArt(slot) {
@@ -264,7 +289,8 @@
       const PED = [[32.55, 38.17], [32.55, 47.52], [32.55, 57.17], [67.9, 38.17], [67.9, 47.52], [67.9, 57.17]]; // owner 07/11: tam vong vang do tren anh (trung diem trai-phai, tren-duoi)
       const pt = PED[i] || PED[0];
       const bx = lr.width * pt[0] / 100, by = lr.width * 1.4156 * pt[1] / 100;
-      const H = lr.width * ((cur.kind === 'static' || usePh) ? 0.24 : cur.h), W = H * w0 / h0;
+      const fill = (cur.kind === 'detail' && !usePh) ? fillOf(cur.id, el, foot) : 1;
+      const H = lr.width * ((cur.kind === 'static' || usePh) ? 0.24 : cur.h) * fill, W = H * w0 / h0;
       Object.assign(cur.wrap.style, {
         width: W.toFixed(1) + 'px', height: H.toFixed(1) + 'px',
         left: (bx - foot.x * W).toFixed(1) + 'px', top: (by - foot.y * H).toFixed(1) + 'px',

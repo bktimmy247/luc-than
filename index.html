@@ -7208,7 +7208,10 @@ function mapLegacyCombatSkill(combatant) {
     if(battleId==='__tower')return {type:'survive',maxRounds:5};
     if(battleId==='__pve')return {type:'ritual',required:8,maxRounds:6};
     if(battleId==='__challenge')return {type:'challenge',maxRounds:15};
-    if(battleId==='__rogue'){const floor=Math.max(1,Number(P.rogue?.floor)||1);const cycle=['eliminate','priority','survive','protect','ritual'];const type=cycle[(floor-1)%cycle.length];return type==='priority'?{type,targetId:enemyLead,maxRounds:6}:type==='protect'?{type,targetId:playerLead,maxRounds:5}:type==='ritual'?{type,required:8,maxRounds:6}:type==='survive'?{type,maxRounds:5}:{type};}
+    /* 21/12 (anh Cường: Hành Tẩu "chưa đánh hết trận đã được thông báo chiến thắng"): các tầng từng xoay vòng
+       luật hạ thủ lĩnh / cầm cự / bảo hộ / phá nghi thức, nhưng bảng mục tiêu bị ẩn trong trận nhúng nên người
+       chơi không biết. Mọi tầng Hành Tẩu giờ chỉ thắng khi hạ hết địch (giới hạn hiệp chung của trận vẫn giữ). */
+    if(battleId==='__rogue')return {type:'eliminate'};
     return {type:'eliminate'};
   }
 
