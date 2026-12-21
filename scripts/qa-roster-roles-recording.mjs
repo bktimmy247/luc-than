@@ -20,7 +20,9 @@ rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
 const report={label,revision:(()=>{try{return execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();}catch{return 'unknown';}})(),
   scope:'Headless Chrome on the production build; battle page driven by its qaPhase01 hook; not a phone',clips:{},probes:{},errors:[],paints:{}};
 const W=Number(process.env.HV_REC_W)||1280,Hh=Number(process.env.HV_REC_H)||720;
-const unit=(id,sourceId,team,slot,extra={})=>({id,sourceId,name:sourceId,team,slot,hp:extra.hp||60000,atk:extra.atk||220,def:80,speed:extra.speed||120,
+// Owner 21/12/2026: "hồi máu là thanh máu phải tăng trở lại thật". Heroes now carry game-sized HP (2400) so a hit takes a
+// visible bite out of the bar and a heal visibly fills it back; the enemies still have a deep pool so nobody falls.
+const unit=(id,sourceId,team,slot,extra={})=>({id,sourceId,name:sourceId,team,slot,hp:extra.hp||2400,atk:extra.atk||220,def:80,speed:extra.speed||120,
   accuracy:10000,evasion:0,crit:0,energy:100,level:30,stars:6,rarity:5});
 const FOES=['lang_van','khiet_dan','hoa_tinh_lan','tieu_linh','khaos','thach_thai_mau'];
 const SFX_LOG=`(()=>{const S=window.HonVietSfx;if(!S||S.__qaLog)return !!S;window.__sfxLog=[];
@@ -33,12 +35,14 @@ async function openBattle(scene,actor){
   const session='rr-'+scene+'-'+label;
   const cfg={embedded:true,autoStart:true,qaMode:true,referenceSimple:true,timingScale:1,sessionId:session,battleId:session,
     objective:{type:'challenge',maxRounds:15},rewards:{items:[]},
+    // a full six on our side, so the front row (0-2) and the back row (3-5) overlap and the shield draw order shows
     heroes:[unit('qa-actor',actor,'player',1,{speed:400}),unit('qa-ally-0','luc_anh','player',0),unit('qa-ally-2','hong_thuong','player',2),
-      ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,hp:900000,atk:2600}))]};
+      unit('qa-ally-3','linh_dong','player',3),unit('qa-ally-4','bach_dien','player',4),unit('qa-ally-5','ky_van','player',5),
+      ...FOES.map((f,i)=>unit('qa-foe-'+i,f,'enemy',i,{speed:10,hp:900000,atk:600}))]};
   await page.send('Page.navigate',{url:browser.origin+'/__rr_blank'});await sleep(400);
   await page.evaluate(`sessionStorage.setItem(${JSON.stringify('hvBattleConfig:'+session)},${JSON.stringify(JSON.stringify(cfg))})`);
   await page.send('Page.navigate',{url:browser.origin+'/battle.html?embedded=1&qaPhase01=1&session='+session});
-  await page.wait('!!window.__HON_VIET__&&window.__HON_VIET__.getUnits().length===9',60000);
+  await page.wait('!!window.__HON_VIET__&&window.__HON_VIET__.getUnits().length===12',60000);
   await page.evaluate(`(()=>{const a=__HON_VIET__;if(a.getState().mode!=='battle'){const b=document.getElementById('startBattle');if(b&&b.offsetParent)b.click();else a.start();}})()`);
   await page.wait('__HON_VIET__.getState().mode==="battle"',30000);
   await page.evaluate(`(()=>{const a=__HON_VIET__;if(a.getState().auto)a.toggleAuto?.();})()`);
@@ -48,6 +52,9 @@ async function openBattle(scene,actor){
   return page;
 }
 const team=page=>page.evaluate(`__HON_VIET__.getUnits().filter(u=>u.team==='player').map(u=>({id:u.id,hp:Math.round(u.hp),maxHp:Math.round(u.maxHp)}))`);
+// what the HP bars actually show (displayHp), sampled while the heal lands
+async function track(page,ms){const rows=[];const t0=Date.now();while(Date.now()-t0<ms){rows.push(await page.evaluate(`({t:Math.round(performance.now()),bars:__HON_VIET__.getUnits().filter(u=>u.team==='player').map(u=>[u.id,Math.round(u.displayHp??u.hp),Math.round(u.hp)])})`).catch(()=>null));await sleep(150);}return rows.filter(Boolean);}
+const shields=page=>page.evaluate(`JSON.stringify(window.__HV_TANK_SHIELDS||[])`).then(JSON.parse).catch(()=>[]);
 const act=(page,id,a)=>page.evaluate(`__HON_VIET__.qaForceAuthoredAction(${JSON.stringify(id)},${JSON.stringify(a)}).then(()=>true,e=>String(e))`,true).catch(e=>String(e));
 const paints=page=>page.evaluate(`({heal:window.__HV_HEAL_GLOW_PAINTS||0,armor:window.__HV_TANK_ARMOR_PAINTS||0})`).catch(()=>({}));
 async function record(page,clip,run){
@@ -83,16 +90,17 @@ async function scene(name,actor,run){
 async function tank(page){
   const before=await team(page);await sleep(400);
   const ok=await act(page,'qa-actor','ultimate');await sleep(3600);
+  const shieldsShown=await shields(page);
   // an enemy swings while the shields stand
   const hit=await act(page,'qa-foe-0','basic');await sleep(2600);
-  return {ok,hit,before,after:await team(page)};
+  return {ok,hit,before,after:await team(page),shieldsShown};
 }
 async function healer(page){
   await sleep(300);
   const hurt=await act(page,'qa-foe-1','ultimate');await sleep(2800);
   const before=await team(page);
-  const ok=await act(page,'qa-actor','ultimate');await sleep(3400);
-  return {hurt,ok,before,after:await team(page)};
+  const pending=act(page,'qa-actor','ultimate');const bars=await track(page,3400);const ok=await pending;
+  return {hurt,ok,before,after:await team(page),bars};
 }
 for(const [name,actor] of [['thiet-thi-ulti','thiet_thi_ma_quan'],['da-diep-ulti','da_diep'],['be-an-ulti','be_an'],['ong-pho-ulti','ong_hang_pho']])
   await scene(name,actor,tank);

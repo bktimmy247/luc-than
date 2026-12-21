@@ -108,17 +108,28 @@ test('tank and support ultimates deal half of a 200% team ultimate, in engine an
   }
 });
 
-test('battle: every "+N" heal paints a green glow with rising + signs, and tank shields paint an armour dome',()=>{
+test('battle: every "+N" heal paints a green glow with rising + signs and the HP bar grows green into the healed part',()=>{
   assert.match(battle,/function addFloater\(unit, text, color, large = false\) \{\n    addBattleHitFloater\(unit,text,color,large\);\n    if\(\/\^\\\+\\s\*\\d\/\.test\(String\(text\?\?''\)\)\)battleHealGlow\(unit\);/);
   assert.match(battle,/drawEffects\(ctx, time\);\n    drawBattleHealGlows\(ctx,time\);/);
-  assert.match(battle,/drawDinhLoiPersistentShields\(ctx,time\);\n    drawBattleTankArmor\(ctx,time\);/);
-  const start=battle.indexOf('const BATTLE_HEAL_GREEN='),end=battle.indexOf('if(typeof window!=="undefined")window.__HV_TANK_ARMOR_PAINTS');
+  // the bar remembers where it stood, paints the healed part green and grows into it over healGrowMs
+  assert.match(battle,/healGrowMs: 650, healHoldMs: 600, gainColor: "#3cf07a"/);
+  assert.match(battle,/fx\.healFrom = chained \? Math\.min\(fx\.healFrom, shown\) : Math\.min\(shown, fx\.lastHp\);/);
+  assert.match(battle,/duration:motionDuration\(unit\.hp>unit\.displayHp\?HP_BAR_FEEL\.healGrowMs:COMBAT_PRESENTATION_STANDARD\.hpTweenMs\)/);
+  assert.match(battle,/healing\?'#3cf07a'/);
+});
+
+test('battle: tank shields are shield objects painted right after their own hero in the back-to-front roster loop',()=>{
+  // owner 21/12/2026: "khiên thì học khiên Đình Lôi ... người sau đè người trước lung tung" -> no dome pass after the roster
+  assert.match(battle,/\.forEach\(\(unit\) => \{ drawUnit\(ctx, unit, time\); drawBattleTankShield\(ctx, unit, time\); \}\);/);
+  assert.doesNotMatch(battle,/drawBattleTankArmor/);
+  const start=battle.indexOf('const BATTLE_HEAL_GREEN='),end=battle.indexOf('window.__HV_TANK_SHIELDS.push');
   assert.ok(start>0&&end>start);
   const block=battle.slice(start,end);
-  // never white (owner 17/12/2026: "ko được dùng chớp trắng nữa")
-  assert.doesNotMatch(block,/#fff\b|#ffffff|255,\s*255,\s*255|"white"/i);
+  // never white (owner 17/12/2026: "ko được dùng chớp trắng nữa"), and no additive light that turns pale on the stone floor
+  assert.doesNotMatch(block,/#fff\b|#ffffff|255,\s*255,\s*255|"white"|"lighter"/i);
   for(const id of ['hero_splus_thiet_thi_ma_quan','hero_splus_da_diep','hero_splus_be_an','ong_hang_pho'])assert.ok(block.includes(id),id);
-  assert.match(battle,/healing\?'#3cf07a'/);
+  // Bé An shielding herself keeps her authored water shield
+  assert.match(block,/src==="hero_splus_be_an"&&typeof beAnPassiveShield==="function"&&beAnPassiveShield\(u\)\)return;/);
 });
 
 test('Ông Phở (legacy battle) ultimate raises the front-row guard and taunts',()=>{

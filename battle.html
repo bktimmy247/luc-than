@@ -14048,15 +14048,16 @@ function drawBattleFootShadow(context,unit,time){
       if(typeof window!=="undefined")window.__HV_HEAL_GLOW_PAINTS=(window.__HV_HEAL_GLOW_PAINTS||0)+1; // QA counter, read-only
     }
   }
-  // Owner 21/12/2026 ("tank thì thường có hiệu ứng lớp giáp như của Đình Lôi hoặc cái khiên như Thổ A ... tương tự"):
-  // a shield or guard raised by the four tanks made on 21/12 paints an armour dome on the protected unit while it
-  // stands on its slot (same idle-slot rule as Đình Lôi and Thổ A). Each tank has its own look, drawn on the canvas:
-  // Kim honeycomb plates, Mộc leaf ring, Thủy water bubble, Hỏa broth-steam ring. Coloured, never a white flash.
+  // Owner 21/12/2026: "tank thì thường có hiệu ứng lớp giáp như của Đình Lôi hoặc cái khiên như Thổ A ... tương tự", then
+  // after review "khiên thì học khiên Đình Lôi ... đang làm khiên kiểu vẽ vòng rồi cho nhân vật vào trong người sau đè người
+  // trước lung tung". The four tanks of 21/12 raise a shield object, not a dome: it floats in front of the guarded hero like
+  // Đình Lôi's drum shield and is painted right after that hero inside the roster's back-to-front loop, so whoever stands
+  // in front covers it. Same idle-slot rule as Đình Lôi. Bé An's own water shield on herself keeps its authored art.
   const BATTLE_TANK_ARMOR=Object.freeze({
-    hero_splus_thiet_thi_ma_quan:{look:"plates",rim:"236,190,84",fill:"170,120,30"},
-    hero_splus_da_diep:{look:"leaves",rim:"92,214,120",fill:"30,110,60"},
-    hero_splus_be_an:{look:"bubble",rim:"110,200,255",fill:"40,120,200"},
-    ong_hang_pho:{look:"steam",rim:"255,160,72",fill:"190,90,30"}
+    hero_splus_thiet_thi_ma_quan:{shape:"kite",aspect:.78,kind:"iron",base:"92,100,118",light:"156,166,186",dark:"30,34,44",rim:"232,188,86",glow:"255,206,116",motifs:6,spin:.5,phase:0},
+    hero_splus_da_diep:{shape:"leaf",aspect:.72,kind:"leaf",base:"44,132,74",light:"124,206,136",dark:"12,56,32",rim:"132,226,146",glow:"150,255,170",motifs:8,spin:-.6,phase:1.3},
+    hero_splus_be_an:{shape:"round",aspect:.88,kind:"water",base:"36,112,196",light:"126,196,252",dark:"12,44,104",rim:"112,206,255",glow:"150,222,255",motifs:6,spin:.7,phase:2.1},
+    ong_hang_pho:{shape:"round",aspect:1,kind:"copper",base:"186,98,40",light:"238,156,88",dark:"86,38,14",rim:"255,166,76",glow:"255,196,116",motifs:5,spin:.45,phase:3.4}
   });
   function battleTankArmorSource(unit){
     for(const s of unit.statuses||[]){
@@ -14067,68 +14068,127 @@ function drawBattleFootShadow(context,unit,time){
     }
     return null;
   }
-  function drawBattleTankArmor(context,time){
-    const list=living(TEAM_PLAYER).concat(living(TEAM_ENEMY));
-    for(const u of list){
-      const src=battleTankArmorSource(u);if(!src)continue;
-      if(typeof window!=="undefined"&&typeof window.authoredShieldShownAtIdleSlot==="function"&&!window.authoredShieldShownAtIdleSlot(u))continue;
-      const look=BATTLE_TANK_ARMOR[src];
-      const body=typeof battleCharacterBody==="function"?battleCharacterBody(u):{centerX:u.x,topY:u.y-140,footY:u.y,height:140};
-      const h=Math.max(60,Number(body.height)||140),cx=body.centerX??u.x,foot=body.footY??u.y;
-      const cy=foot-h*.5,rx=h*.46,ry=h*.62,t=time/1000,pulse=.85+.15*Math.sin(t*2.2+(u.slot||0));
-      context.save();
-      const fill=context.createRadialGradient(cx,cy,rx*.2,cx,cy,Math.max(rx,ry));
-      fill.addColorStop(0,"rgba("+look.fill+",0)");fill.addColorStop(.7,"rgba("+look.fill+","+(.16*pulse).toFixed(3)+")");fill.addColorStop(1,"rgba("+look.fill+","+(.34*pulse).toFixed(3)+")");
-      context.fillStyle=fill;context.beginPath();context.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);context.fill();
-      context.strokeStyle="rgba("+look.rim+","+(.95*pulse).toFixed(3)+")";context.lineWidth=3;
-      context.beginPath();context.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);context.stroke();
-      context.save();context.beginPath();context.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);context.clip();
-      context.strokeStyle="rgba("+look.rim+","+(.5*pulse).toFixed(3)+")";context.fillStyle="rgba("+look.rim+","+(.65*pulse).toFixed(3)+")";context.lineWidth=1.6;
-      if(look.look==="plates"){
-        // honeycomb armour plates
-        const r=h*.11,w=r*Math.sqrt(3);
-        for(let row=-6;row<=6;row++)for(let col=-4;col<=4;col++){
-          const hx=cx+col*w+(row&1)*w/2,hy=cy+row*r*1.5;
-          context.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;context.lineTo(hx+r*Math.cos(a),hy+r*Math.sin(a));}context.closePath();context.stroke();
-        }
-        // a gold glint sweeps across the plates
-        const band=((t*.45)%1.6-.3)*rx*2+cx-rx;
-        const glint=context.createLinearGradient(band-rx*.25,0,band+rx*.25,0);
-        glint.addColorStop(0,"rgba("+look.rim+",0)");glint.addColorStop(.5,"rgba("+look.rim+","+(.28*pulse).toFixed(3)+")");glint.addColorStop(1,"rgba("+look.rim+",0)");
-        context.fillStyle=glint;context.fillRect(cx-rx,cy-ry,rx*2,ry*2);
-      }else if(look.look==="leaves"){
-        // a ring of leaves turning slowly around the dome
-        for(let k=0;k<10;k++){
-          const a=t*.6+k*Math.PI/5,lx=cx+Math.cos(a)*rx*.86,ly=cy+Math.sin(a)*ry*.86;
-          context.save();context.translate(lx,ly);context.rotate(a+Math.PI/2);
-          context.beginPath();context.ellipse(0,0,h*.035,h*.08,0,0,Math.PI*2);context.fill();
-          context.beginPath();context.moveTo(0,-h*.08);context.lineTo(0,h*.08);context.stroke();context.restore();
-        }
-      }else if(look.look==="bubble"){
-        // water bubble: a wobbling inner rim and small bubbles rising inside
-        context.beginPath();
-        for(let k=0;k<=40;k++){const a=k/40*Math.PI*2,wob=1+.035*Math.sin(a*5+t*3);context.lineTo(cx+Math.cos(a)*rx*.9*wob,cy+Math.sin(a)*ry*.9*wob);}
-        context.stroke();
-        for(let k=0;k<7;k++){
-          const q=((t*.35+k/7)%1),bx=cx+Math.sin(k*2.1+t)*rx*.55,by=cy+ry*.8-q*ry*1.6;
-          context.globalAlpha=Math.sin(q*Math.PI);context.beginPath();context.arc(bx,by,h*(.012+.008*(k%3)),0,Math.PI*2);context.stroke();
-        }
-        context.globalAlpha=1;
-      }else{
-        // broth steam: warm wisps curling up the dome
-        for(let k=0;k<6;k++){
-          const q=((t*.4+k/6)%1),sx=cx+(k/5-.5)*rx*1.3,sy=cy+ry*.85-q*ry*1.7;
-          context.globalAlpha=Math.sin(q*Math.PI)*.9;
-          context.beginPath();context.moveTo(sx,sy);
-          context.bezierCurveTo(sx+h*.06,sy-h*.06,sx-h*.06,sy-h*.12,sx+h*.02,sy-h*.18);context.stroke();
-        }
-        context.globalAlpha=1;
-      }
-      context.restore();
-      context.restore();
-      if(typeof window!=="undefined")window.__HV_TANK_ARMOR_PAINTS=(window.__HV_TANK_ARMOR_PAINTS||0)+1; // QA counter, read-only
-    }
+  // Owner 21/12/2026 ("khiên thì học khiên Đình Lôi"): like Đình Lôi's drum shield, each tank's guard is one shield
+  // object floating in front of the guarded hero, painted right after that hero in the roster's back-to-front order, so a
+  // hero standing in front always covers it. Each tank has its own shield; coloured light only, never white.
+  function tankShieldPath(context,shape,w,h){
+    context.beginPath();
+    if(shape==="kite"){ // iron kite shield
+      context.moveTo(0,-h*.5);context.quadraticCurveTo(w*.5,-h*.46,w*.5,-h*.18);context.quadraticCurveTo(w*.46,h*.2,0,h*.5);
+      context.quadraticCurveTo(-w*.46,h*.2,-w*.5,-h*.18);context.quadraticCurveTo(-w*.5,-h*.46,0,-h*.5);
+    }else if(shape==="leaf"){ // leaf blade
+      context.moveTo(0,-h*.5);context.bezierCurveTo(w*.62,-h*.26,w*.56,h*.22,0,h*.5);context.bezierCurveTo(-w*.56,h*.22,-w*.62,-h*.26,0,-h*.5);
+    }else context.ellipse(0,0,w*.5,h*.5,0,0,Math.PI*2);
+    context.closePath();
   }
+  function drawTankShieldArt(context,look,cx,cy,size,t,appear){
+    const k=Math.max(0,Math.min(1,appear)),grow=k<1?(1-Math.pow(1-k,3))*(1+.12*Math.sin(k*Math.PI)):1;
+    const h=size*grow,w=h*look.aspect;if(h<2)return;
+    const C=(rgb,a)=>"rgba("+rgb+","+a.toFixed(3)+")";
+    context.save();context.translate(cx,cy+Math.sin(t*2.1+look.phase)*size*.018);context.globalAlpha*=Math.min(1,k*1.6);
+    // soft coloured halo behind the shield (on the shield, not around the hero)
+    context.save();
+    const halo=context.createRadialGradient(0,0,h*.2,0,0,h*.72);
+    halo.addColorStop(0,C(look.base,.20));halo.addColorStop(.6,C(look.base,.09));halo.addColorStop(1,C(look.glow,0));
+    context.fillStyle=halo;context.beginPath();context.ellipse(0,0,w*.78,h*.66,0,0,Math.PI*2);context.fill();context.restore();
+    // body
+    tankShieldPath(context,look.shape,w,h);
+    const face=context.createLinearGradient(-w*.5,-h*.5,w*.4,h*.5);
+    face.addColorStop(0,C(look.light,.92));face.addColorStop(.45,C(look.base,.9));face.addColorStop(1,C(look.dark,.92));
+    context.fillStyle=face;context.fill();
+    context.lineWidth=Math.max(2,h*.045);context.strokeStyle=C(look.rim,.95);context.stroke();
+    context.lineWidth=Math.max(1,h*.014);context.strokeStyle=C(look.dark,.9);
+    context.save();context.scale(.86,.86);tankShieldPath(context,look.shape,w,h);context.restore();context.stroke();
+    // an engraved band between the rim and the inner line, like the rings on Đình Lôi's drum
+    context.save();tankShieldPath(context,look.shape,w,h);context.clip();
+    context.strokeStyle=C(look.rim,.55);context.lineWidth=Math.max(1,h*.012);
+    for(let i=0;i<28;i++){const a=i/28*Math.PI*2,r1=.88,r2=.97;context.beginPath();context.moveTo(Math.cos(a)*w*.5*r1,Math.sin(a)*h*.5*r1);context.lineTo(Math.cos(a)*w*.5*r2,Math.sin(a)*h*.5*r2);context.stroke();}
+    // bevel: lit upper-left edge, shaded lower-right edge
+    const bevel=context.createLinearGradient(-w*.5,-h*.5,w*.5,h*.5);
+    bevel.addColorStop(0,C(look.light,.35));bevel.addColorStop(.5,C(look.light,0));bevel.addColorStop(1,C(look.dark,.35));
+    context.fillStyle=bevel;context.fillRect(-w,-h,w*2,h*2);
+    context.restore();
+    context.save();tankShieldPath(context,look.shape,w,h);context.clip();
+    if(look.kind==="iron"){
+      // riveted iron bands and a gold talisman disc
+      context.strokeStyle=C(look.dark,.75);context.lineWidth=Math.max(1.5,h*.03);
+      context.beginPath();context.moveTo(-w,-h*.08);context.lineTo(w,-h*.08);context.moveTo(0,-h);context.lineTo(0,h);context.stroke();
+      context.fillStyle=C(look.rim,.95);
+      for(const [px,py] of [[-.3,-.3],[.3,-.3],[-.34,.04],[.34,.04],[0,.34],[0,-.38]]){context.beginPath();context.arc(px*w,py*h,Math.max(1.5,h*.022),0,Math.PI*2);context.fill();}
+      const disc=context.createRadialGradient(0,-h*.08,0,0,-h*.08,h*.17);
+      disc.addColorStop(0,C(look.glow,.95));disc.addColorStop(.55,C(look.rim,.9));disc.addColorStop(1,C(look.dark,.9));
+      context.fillStyle=disc;context.beginPath();context.arc(0,-h*.08,h*.15,0,Math.PI*2);context.fill();
+      context.strokeStyle=C(look.dark,.85);context.lineWidth=Math.max(1,h*.018);
+      for(let i=0;i<8;i++){const a=i*Math.PI/4+t*.6;context.beginPath();context.moveTo(Math.cos(a)*h*.05,-h*.08+Math.sin(a)*h*.05);context.lineTo(Math.cos(a)*h*.12,-h*.08+Math.sin(a)*h*.12);context.stroke();}
+    }else if(look.kind==="leaf"){
+      // layered leaf veins and a jade core
+      context.strokeStyle=C(look.light,.7);context.lineWidth=Math.max(1.5,h*.026);
+      context.beginPath();context.moveTo(0,-h*.46);context.lineTo(0,h*.46);context.stroke();
+      context.lineWidth=Math.max(1,h*.016);
+      for(let i=-3;i<=3;i++){const y=i*h*.12;context.beginPath();context.moveTo(0,y);context.quadraticCurveTo(w*.18,y-h*.06,w*.36,y-h*.12);context.moveTo(0,y);context.quadraticCurveTo(-w*.18,y-h*.06,-w*.36,y-h*.12);context.stroke();}
+      const core=context.createRadialGradient(0,0,0,0,0,h*.16);
+      core.addColorStop(0,C(look.glow,.9*(.75+.25*Math.sin(t*3))));core.addColorStop(1,C(look.glow,0));
+      context.fillStyle=core;context.beginPath();context.arc(0,0,h*.16,0,Math.PI*2);context.fill();
+    }else if(look.kind==="water"){
+      // a mirror of rippling rings and a slow tide band
+      for(let i=1;i<=4;i++){const r=((i/4+t*.18)%1);context.strokeStyle=C(look.light,.55*(1-r));context.lineWidth=Math.max(1,h*.016);
+        context.beginPath();context.ellipse(0,0,w*.46*r,h*.46*r,0,0,Math.PI*2);context.stroke();}
+      context.fillStyle=C(look.light,.35);context.beginPath();
+      for(let x=-w*.5;x<=w*.5;x+=w/24)context.lineTo(x,h*.12+Math.sin(x/w*9+t*2.4)*h*.03);
+      context.lineTo(w*.5,h*.6);context.lineTo(-w*.5,h*.6);context.closePath();context.fill();
+      const pearl=context.createRadialGradient(-h*.04,-h*.06,0,0,-h*.02,h*.13);
+      pearl.addColorStop(0,C(look.glow,.95));pearl.addColorStop(1,C(look.base,0));
+      context.fillStyle=pearl;context.beginPath();context.arc(0,-h*.02,h*.13,0,Math.PI*2);context.fill();
+    }else{
+      // hammered copper pot lid with a handle knob
+      context.fillStyle=C(look.light,.22);
+      for(let i=0;i<14;i++){const a=i*2.39,r=(.12+.3*((i*37)%10)/10)*h;context.beginPath();context.ellipse(Math.cos(a)*r*.9,Math.sin(a)*r*.75,h*.05,h*.035,a,0,Math.PI*2);context.fill();}
+      context.strokeStyle=C(look.dark,.7);context.lineWidth=Math.max(1,h*.02);
+      context.beginPath();context.ellipse(0,0,w*.3,h*.3,0,0,Math.PI*2);context.stroke();
+      const knob=context.createRadialGradient(-h*.03,-h*.05,0,0,-h*.02,h*.11);
+      knob.addColorStop(0,C(look.glow,.95));knob.addColorStop(.6,C(look.rim,.95));knob.addColorStop(1,C(look.dark,.95));
+      context.fillStyle=knob;context.beginPath();context.ellipse(0,-h*.02,h*.1,h*.08,0,0,Math.PI*2);context.fill();
+    }
+    // a coloured sheen sweeping across, like the light on Đình Lôi's drum face
+    const sweep=((t*.35+look.phase*.1)%1.6-.3)*w*1.6-w*.8;
+    const sheen=context.createLinearGradient(sweep-w*.18,-h*.5,sweep+w*.18,h*.5);
+    sheen.addColorStop(0,C(look.glow,0));sheen.addColorStop(.5,C(look.light,.30));sheen.addColorStop(1,C(look.glow,0));
+    context.fillStyle=sheen;context.fillRect(-w,-h,w*2,h*2);
+    context.restore();
+    // small motifs circling the rim (Đình Lôi has birds; each tank has its own)
+    context.save();
+    for(let i=0;i<look.motifs;i++){
+      const a=t*look.spin+i*Math.PI*2/look.motifs,mx=Math.cos(a)*w*.6,my=Math.sin(a)*h*.56;
+      context.globalAlpha=.9*Math.min(1,k*1.6);context.fillStyle=C(look.rim,.95);context.strokeStyle=C(look.dark,.85);context.lineWidth=1.2;
+      context.save();context.translate(mx,my);context.rotate(a+Math.PI/2);
+      if(look.kind==="iron"){context.beginPath();context.moveTo(0,-h*.035);context.lineTo(h*.022,0);context.lineTo(0,h*.035);context.lineTo(-h*.022,0);context.closePath();context.fill();context.stroke();}
+      else if(look.kind==="leaf"){context.beginPath();context.ellipse(0,0,h*.022,h*.05,0,0,Math.PI*2);context.fill();context.stroke();}
+      else if(look.kind==="water"){context.beginPath();context.arc(0,0,h*.024,0,Math.PI*2);context.fill();context.stroke();}
+      else{context.strokeStyle=C(look.rim,.8);context.lineWidth=Math.max(1.5,h*.018);context.beginPath();context.moveTo(0,h*.04);context.bezierCurveTo(h*.035,0,-h*.035,-h*.02,0,-h*.06);context.stroke();}
+      context.restore();
+    }
+    context.restore();
+    context.restore();
+  }
+  const battleTankShieldSince=new Map();
+  function drawBattleTankShield(context,u,time){
+    if(!u||!(u.hp>0))return;
+    const src=battleTankArmorSource(u);
+    if(!src){battleTankShieldSince.delete(u.id);return;}
+    // Bé An shielding herself already shows her authored water shield
+    if(src==="hero_splus_be_an"&&typeof beAnPassiveShield==="function"&&beAnPassiveShield(u))return;
+    if(typeof isCombatFocusUnitVisible==="function"&&!isCombatFocusUnitVisible(state.ultimateFocus,u.id))return;
+    if(typeof window!=="undefined"&&typeof window.authoredShieldShownAtIdleSlot==="function"&&!window.authoredShieldShownAtIdleSlot(u))return;
+    const key=u.id+":"+src;if(!battleTankShieldSince.has(u.id)||battleTankShieldSince.get(u.id).key!==key)battleTankShieldSince.set(u.id,{key,at:time});
+    const appear=REDUCED_MOTION?1:Math.min(1,(time-battleTankShieldSince.get(u.id).at)/420);
+    const body=typeof battleCharacterBody==="function"?battleCharacterBody(u):{centerX:u.x,topY:u.y-140,footY:u.y,height:140};
+    const h=Math.max(60,Number(body.height)||140),cx=body.centerX??u.x,foot=body.footY??u.y,facing=u.team===TEAM_ENEMY?-1:1;
+    drawTankShieldArt(context,BATTLE_TANK_ARMOR[src],cx+facing*h*.2,foot-h*.46,h*.6,time/1000,appear);
+    if(typeof window!=="undefined"){window.__HV_TANK_ARMOR_PAINTS=(window.__HV_TANK_ARMOR_PAINTS||0)+1; // QA counters, read-only
+      if(window.__HV_TANK_SHIELD_FRAME!==time){window.__HV_TANK_SHIELD_FRAME=time;window.__HV_TANK_SHIELDS=[];}
+      window.__HV_TANK_SHIELDS.push({id:u.id,src,x:Math.round(cx),foot:Math.round(foot),h:Math.round(h)});}
+  }
+
 
   function burst(x, y, color, amount = 15, type = "spark") {
     const requested=REDUCED_MOTION?Math.ceil(amount/4):__HV_BATTLE_LOW_MEMORY?Math.max(1,Math.min(12,Math.ceil(amount*.45))):amount; const count=__HV_BATTLE_LOW_MEMORY?Math.min(requested,Math.max(0,72-particles.length)):requested;
@@ -18825,7 +18885,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
      Vệt máu vừa mất màu kem ấm (giữ 0,45 giây rồi tụt theo), rung + nảy lúc trúng đòn, đổi màu theo lượng máu,
      nhấp nháy khi máu thấp, hồi máu thì lấp lánh ở mép. Không chớp trắng: mọi lớp sáng đều có màu ấm. */
   const HP_BAR_FEEL = Object.freeze({ lostHoldMs: 450, lostRate: 5, shakeMs: 220, bounceMs: 460, bounceScale: 1.6, flashMs: 160, healMs: 700,
-    lostColor: "#ffdfa6", flashColor: "#ff5a36", healColor: "#8ff7b8", midColor: "#ff9f2e", lowColor: "#ff3d55", midAt: 0.6, lowAt: 0.3 });
+    lostColor: "#ffdfa6", flashColor: "#ff5a36", healColor: "#8ff7b8", healGrowMs: 650, healHoldMs: 600, gainColor: "#3cf07a", midColor: "#ff9f2e", lowColor: "#ff3d55", midAt: 0.6, lowAt: 0.3 });
   function hpBarFeelUpdate(unit, now, delta) {
     const hp = Number(unit.hp) || 0, maxHp = Math.max(1, Number(unit.maxHp) || 1);
     let fx = unit.hpFx;
@@ -18838,6 +18898,10 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       fx.hitAt = now;
       fx.hitPower = Math.max(0.35, Math.min(1, (fx.lastHp - hp) / maxHp * 4));
     } else if (hp > fx.lastHp + 0.5) {
+      // Owner 21/12/2026 ("hồi máu là thanh máu phải tăng trở lại thật"): remember where the bar stood, so the healed part
+      // shows green at once and the bar visibly grows into it (see drawHpBarFeel and the slower heal tween in updateEffects).
+      const chained = now - fx.healAt < motionDuration(HP_BAR_FEEL.healGrowMs + HP_BAR_FEEL.healHoldMs) && Number.isFinite(fx.healFrom);
+      fx.healFrom = chained ? Math.min(fx.healFrom, shown) : Math.min(shown, fx.lastHp);
       fx.healAt = now;
       fx.lost = Math.min(fx.lost, hp);
     }
@@ -18861,6 +18925,19 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     if (ratio > 0 && ratio <= HP_BAR_FEEL.lowAt) alpha = 0.62 + 0.38 * (0.5 + 0.5 * Math.sin(now * 0.0125));
     context.save(); context.globalAlpha *= alpha; context.fillStyle = hpBarFeelColor(unit, ratio); context.fillRect(x0, y0, fullWidth * ratio, height); context.restore();
     if (!fx) return;
+    const gainAge = now - fx.healAt, gainEnd = motionDuration(HP_BAR_FEEL.healGrowMs + HP_BAR_FEEL.healHoldMs);
+    if (gainAge >= 0 && gainAge < gainEnd && Number.isFinite(fx.healFrom)) {
+      const from = Math.max(0, Math.min(1, fx.healFrom / maxHp)), to = Math.max(0, Math.min(1, (Number(unit.hp) || 0) / maxHp));
+      if (to > from + 0.001) {
+        const holdP = Math.max(0, (gainAge - motionDuration(HP_BAR_FEEL.healGrowMs)) / Math.max(1, motionDuration(HP_BAR_FEEL.healHoldMs)));
+        context.save(); context.fillStyle = HP_BAR_FEEL.gainColor;
+        // the healed part, ahead of the growing fill
+        if (to > ratio) { context.globalAlpha *= 0.95; context.fillRect(x0 + fullWidth * ratio, y0, fullWidth * (to - ratio), height); }
+        // then the healed stretch stays green a moment and fades into the normal colour
+        context.globalAlpha = Math.max(0, 0.9 * (1 - holdP)); context.fillRect(x0 + fullWidth * from, y0, fullWidth * (Math.min(ratio, to) - from), height);
+        context.restore();
+      }
+    }
     const flashP = (now - fx.hitAt) / Math.max(1, motionDuration(HP_BAR_FEEL.flashMs));
     if (flashP >= 0 && flashP < 1) { context.save(); context.globalAlpha *= 0.85 * (1 - flashP); context.fillStyle = HP_BAR_FEEL.flashColor; context.fillRect(x0, y0, fullWidth * Math.max(ratio, 0.04), height); context.restore(); }
     const healP = (now - fx.healAt) / Math.max(1, motionDuration(HP_BAR_FEEL.healMs));
@@ -18964,7 +19041,7 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
     for(const unit of units){
       if(!Number.isFinite(unit.displayHp))unit.displayHp=unit.hp;
       hpBarFeelUpdate(unit,hpNow,delta);
-      if(!unit.hpTween&&Math.abs(unit.displayHp-unit.hp)>.5)unit.hpTween={from:unit.displayHp,to:unit.hp,started:hpNow,duration:motionDuration(COMBAT_PRESENTATION_STANDARD.hpTweenMs)};
+      if(!unit.hpTween&&Math.abs(unit.displayHp-unit.hp)>.5)unit.hpTween={from:unit.displayHp,to:unit.hp,started:hpNow,duration:motionDuration(unit.hp>unit.displayHp?HP_BAR_FEEL.healGrowMs:COMBAT_PRESENTATION_STANDARD.hpTweenMs)};
       if(unit.hpTween){const p=Math.min(1,(hpNow-unit.hpTween.started)/Math.max(1,unit.hpTween.duration));unit.displayHp=unit.hpTween.from+(unit.hpTween.to-unit.hpTween.from)*(1-Math.pow(1-p,3));if(p>=1){unit.displayHp=unit.hp;unit.hpTween=null;}}
     }
     for (let index = particles.length - 1; index >= 0; index -= 1) {
@@ -19648,12 +19725,11 @@ function drawCompactDamageFloater(context,floater,age,visibleFloaterBounds){
       const fa = typeof authoredDrawPriority === 'function' ? authoredDrawPriority(a) : 0;
       const fb = typeof authoredDrawPriority === 'function' ? authoredDrawPriority(b) : 0;
       return (fa - fb) || (a.y - b.y);
-    }).forEach((unit) => drawUnit(ctx, unit, time));
+    }).forEach((unit) => { drawUnit(ctx, unit, time); drawBattleTankShield(ctx, unit, time); });
     // Authored heroes that split into copies (Lang Van's storm) paint on top of the roster.
     if (typeof drawAuthoredClones === 'function') drawAuthoredClones(ctx, time);
     if(__hvFps)__hvFps.lap(2);
     drawDinhLoiPersistentShields(ctx,time);
-    drawBattleTankArmor(ctx,time);
     drawDinhLoiFx(ctx,time);
     drawLucAnhFx(ctx,time);
     drawLinhDongFx(ctx,time);
