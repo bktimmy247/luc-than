@@ -65,7 +65,7 @@ test('stamina gift counts real friends from the server, once a day', () => {
 test('the hall gift button uses the server list and says so when offline or empty', () => {
   const ui = read('src/ui/friends-hall-runtime.js');
   assert.match(ui, /friendClaimStamina\(cache\.list\.length\)/);
-  assert.match(ui, /if \(cache\.offline\) \{ say\('Đăng nhập để nhận quà từ hảo hữu thật\.'\)/);
+  assert.match(ui, /if \(cache\.offline\) \{ say\('Đăng nhập để nhận quà từ hảo hữu\.'\)/);
   assert.match(ui, /if \(!cache\.list\.length\) \{ say\('Chưa có hảo hữu\. Mở Thêm bạn bè\.'\)/);
 });
 
@@ -80,4 +80,15 @@ test('built game carries no prebuilt friends', { skip: !existsSync(join(root, 'd
   const html = read('dist/index.html');
   for (const bad of NPC) assert.doesNotMatch(html, new RegExp(bad), bad);
   assert.match(html, /friendClaimStamina\(cache\.list\.length\)/);
+});
+
+// Owner 21/12/2026: "e ko cần chú thích là kết bạn người chơi thật như thế, game thương mại ai lại ghi thế".
+test('player-facing text never mentions "real players", "real friends" or NPCs', () => {
+  const strip = s => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const files = ['index.html', 'src/ui/friends-hall-runtime.js', 'src/ui/chat-ink.js', 'src/ui/chat-channels-runtime.js',
+    'src/ui/folded/friends-hall-v1-body.html', 'src/ui/folded/forge-skin-a-v1-body.html'];
+  for (const f of files) {
+    const s = strip(read(f));
+    for (const bad of [/người chơi thật/, /hảo hữu thật/, /Không dùng NPC/]) assert.doesNotMatch(s, bad, f + ' ' + bad);
+  }
 });

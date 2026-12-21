@@ -73,7 +73,7 @@
     root.querySelectorAll('[data-fr-tab]').forEach(b => b.classList.toggle('is-on', b.getAttribute('data-fr-tab') === tab));
     if (count) count.textContent = (cache.list.length || 0) + '/' + (cache.cap || 100);
     if (cache.offline) {
-      list.innerHTML = `<div class="hv-fr-empty">Đăng nhập tài khoản để kết bạn <b>người chơi thật</b>. Không dùng NPC.</div>`;
+      list.innerHTML = `<div class="hv-fr-empty">Đăng nhập để kết bạn.</div>`;
       return;
     }
     if (tab === 'inbox') {
@@ -131,7 +131,7 @@
     if (t.hasAttribute('data-fr-gift')) {
       // Owner 21/12/2026: quà Thể Lực chỉ tính theo hảo hữu thật từ server, không còn hảo hữu dựng sẵn.
       const say = m => { if (typeof toast === 'function') toast(m); };
-      if (cache.offline) { say('Đăng nhập để nhận quà từ hảo hữu thật.'); return; }
+      if (cache.offline) { say('Đăng nhập để nhận quà từ hảo hữu.'); return; }
       if (!cache.list.length) { say('Chưa có hảo hữu. Mở Thêm bạn bè.'); return; }
       if (typeof friendClaimStamina === 'function') {
         const n = friendClaimStamina(cache.list.length);

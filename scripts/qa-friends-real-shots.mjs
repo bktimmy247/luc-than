@@ -15,7 +15,7 @@ const stateJs = `(()=>{const t=document.getElementById('toast');const l=document
   const fb=document.getElementById('friendsBody');
   return {screen:ST.screen,stamina:P.stamina,friends:JSON.parse(JSON.stringify(P.friends||null)),
   toast:t&&t.classList.contains('show')?t.textContent:'',list:l?l.innerText.trim().slice(0,400):null,
-  hiddenLegacy:fb?fb.innerText.trim().slice(0,400):null}})()`;
+  hiddenLegacy:fb?fb.innerText.trim().slice(0,400):null,chat:(document.querySelector('#hvChatInk')&&!document.querySelector('#hvChatInk').closest('[hidden]'))?document.querySelector('#hvChatInk').innerText.trim().slice(0,300):null}})()`;
 async function shot(page, name) {
   const file = `${label}-${name}.png`;
   await page.screenshot(resolve(out, file));
@@ -45,6 +45,9 @@ try {
     await page.evaluate('document.querySelector(\'#hvFriendsRoot .hv-fr-tabs [data-fr-tab="add"]\').click()');
     await sleep(600);
     await shot(page, '3-them-ban');
+    await page.evaluate('navTo("chat")');
+    await sleep(1500);
+    await shot(page, '4-tro-chuyen');
   } catch (e) { report.errors.push(String(e.stack || e)); }
   await page.close();
 } finally {
