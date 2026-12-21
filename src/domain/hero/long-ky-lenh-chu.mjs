@@ -10,7 +10,7 @@ export const LONG_KY_LENH_CHU_KIT = Object.freeze({
 
 export const LONG_KY_LENH_CHU_HERO = Object.freeze({
   id: 'hero_splus_long_ky_lenh_chu', key: 'long_ky_lenh_chu', number: null, catalogKind: 'authored-extra',
-  name: "Long Kỳ Lệnh Chủ", fullName: "Long Kỳ Lệnh Chủ — Thương Lệnh Điểm Tướng", rarity: 'S+', element: 'fire', elementName: 'Hỏa', role: 'striker',
+  name: "Long Kỳ Lệnh Chủ", fullName: "Long Kỳ Lệnh Chủ — Thương Lệnh Điểm Tướng", rarity: 'S+', element: 'water', elementName: 'Thủy', role: 'striker',
   recommendedSlots: [0,1,2], weapon: "Giáo cờ",
   profileVersion: 'long-ky-lenh-chu/2026-12-21-scaffold', gender: "Nữ", age: "Thanh niên",
   introduction: "Nữ tướng tuồng cầm giáo cờ, dựng trận Thiên Kỳ Xuyên Vân, mười bốn cây giáo cờ lần lượt xuyên phá đội hình địch.",
