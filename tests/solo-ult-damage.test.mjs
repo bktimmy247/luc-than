@@ -41,6 +41,16 @@ test('the game page (folded copy) deals exactly what the engine deals for every 
     assert.equal(b.targets,1,key);assert.ok(Math.abs(a.total-b.total)<1e-6,`${key} ${foes} foes: engine ${a.total} vs game ${b.total}`);
   }
 });
-test('Da Xoa keeps its old ult: 240% true damage, about 634% of a normal hit',()=>{
-  for(const foes of [1,3,6])assert.ok(Math.abs(dealt('da_xoa','ultimate',foes).total/unit-6.34)<0.05);
+// Owner 21/12/2026 ("1 và 2 nhé"): Dạ Xoa's true-damage ult follows the same rule. Its total equals what a 200% team ult
+// deals as normal damage on that target (200% x living enemies), never below its old 240% true damage (about 634% here).
+test('Da Xoa: true-damage ult = 200% x living enemies of normal damage, floor its old 240% true',()=>{
+  for(const foes of [1,2,3,4,5,6]){
+    const r=dealt('da_xoa','ultimate',foes),want=Math.max(6.34,2*foes);
+    assert.equal(r.targets,1,'still hits one enemy');
+    assert.ok(Math.abs(r.total/unit-want)<0.05,`${foes} foes: ${(r.total/unit).toFixed(2)} vs ${want}`);
+    const team=dealt('mong_diep_lang','ultimate',foes).total;
+    if(foes>=4)assert.ok(Math.abs(r.total/team-1)<0.01,`${foes}: ${r.total} vs team ${team}`);
+    const b=dealt('da_xoa','ultimate',foes,o=>live.SPLUS42.create(o));
+    assert.ok(Math.abs(r.total-b.total)<1e-6,`${foes} foes: engine ${r.total} vs game ${b.total}`);
+  }
 });

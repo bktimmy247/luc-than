@@ -172,6 +172,9 @@ export function createSplusMechanics(options={}) {
   // Owner 20/12/2026: a single-target ult deals in total what a 200% team ult deals across every living enemy (no cap).
   const SOLO_ULT_PER_FOE=2;
   function soloUltPower(actor,base){return Math.max(base,SOLO_ULT_PER_FOE*foes(actor).length);}
+  // Owner 21/12/2026 ("1 và 2 nhé", Dạ Xoa): ulti Dạ Xoa gây sát thương Chuẩn (bỏ qua giáp) nên quy đổi:
+  // tổng = đúng lượng sát thương thường 200% Công × số địch còn sống gây lên chính mục tiêu đó, không thấp hơn mức cũ 240% Chuẩn.
+  function trueSoloUltPower(actor,target,base){const armor=Math.max(0,n(target.def)*(1+modifiers(target).defense));return Math.max(base,SOLO_ULT_PER_FOE*foes(actor).length*100/(100+armor*0.82/scaleOf(target)));}
   const INK_SET=new Set(['inkMark','speedDown','armorDown']);
   function khaosInk(actor,target){
     mark(actor,target,'inkMark',0,{turns:3,stack:true,maxStacks:3,polarity:'debuff',iconId:'inkMark'});
@@ -2269,7 +2272,7 @@ export function createSplusMechanics(options={}) {
       case 'thuy_ngoc':H(ob,0.2);for(const t of ob)energy(actor,t,30,'pearl-ultimate');B(ob,'rageRate',.2,2);return;
       case 'hai_phong':D(all);B(all,'armorDown',0.4);return;
       case 'tram_chau':S(ours,0.3);B(ours,'damageToRage',0.5,1);B(all,'critDown',0.35,2);return;
-      case 'da_xoa':{const t=weakBack;D(t,defaults.singleUltimateMultiplier,{type:'true',bypassGuard:true});if(t&&!alive(t))B(actor,'stealth',0,1);return;}
+      case 'da_xoa':{const t=weakBack;D(t,t?trueSoloUltPower(actor,t,defaults.singleUltimateMultiplier):0,{type:'true',bypassGuard:true});if(t&&!alive(t))B(actor,'stealth',0,1);return;}
       case 'nung':B(actor,'armorUp',0.4,2);B(ff,'burn',0.03,2,{percentMaxHp:0.03,rawPerTick:actor.maxHp*0.03});return;
       case 'hoa_tieu':{hits(all,3,1.8);for(const t of all)detonate(t,isBurn,1.2);return;}
       case 'hoa_khieu':{
