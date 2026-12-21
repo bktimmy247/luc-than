@@ -3568,7 +3568,8 @@ async function performAuthoredAction(actor,action,target,e,battleId){
  const before=Number(intelUnit(actor)?.damage)||0;let cast,completed=false,abortHome=null;
  try{
   authoredPending.push(info);authoredTrace(info,'decode');
-  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[]),...(spec.spearTube?[spec.spearTube.tube,spec.spearTube.spear]:[])].filter(Boolean);
+  const vfxKeys=[spec.projectile?.vfx,spec.impact?.vfx,spec.area?.vfx,spec.roar?.vfx,spec.persistentShield?.vfx,spec.area?.sweep?.trail,spec.area?.sweep?.impact,...(spec.cinematic?.backdrop?.art||[]),...(spec.cinematic?.spectacle?.art||[]),spec.volley?.javelin,spec.volley?.splash,spec.volley?.hitBurst?.vfx,...(spec.volley?.waves||[]).map(W=>W.clip),spec.cinematic?.sweep?.clip,spec.cinematic?.slashes?.clip,spec.cinematic?.linger?.clip,...(spec.wheels?[spec.wheels.vfx,spec.wheels.fire,spec.wheels.beat?.plume]:[])].filter(Boolean);
+  if(spec.spearTube)vfxKeys.push(...[spec.spearTube.tube,spec.spearTube.spear].filter(Boolean)); // Long Kỳ Lệnh Chủ spear tube
   if(!await awaitAuthoredClips(def,[spec.clip,...vfxKeys],battleId))return;
   if(spec.cinematic?.cutin)await authoredUltPrepare(def,spec);
   authoredTrace(info,'sfx');
