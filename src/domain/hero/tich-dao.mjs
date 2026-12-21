@@ -1,9 +1,10 @@
 // Locked kit (owner-approved 2026-10-16): Basic Ảnh Bộ + Ultimate Tam Ảnh Đoạt Mệnh +
 // passive Hoa Ấn. Damage numbers stay tunable; effects are the contract.
 // Temporary avatar and missing SFX are tracked in art.pending.
+// Owner 21/12/2026 ("phân chia hệ cho đều"): Hồ Nương moves from Hỏa (Âm Hồn) to Mộc.
 export const TICH_DAO_HERO=Object.freeze({
  id:'hero_splus_tich_dao',key:'tich_dao',number:null,catalogKind:'authored-extra',
- name:'Hồ Nương',fullName:'Ảnh Sát Song Kiếm — Hồ Nương',rarity:'S+',element: 'soul', elementName: 'Hỏa',role:'duelist',recommendedSlots:[0,1,2],weapon:'Song Đao',
+ name:'Hồ Nương',fullName:'Ảnh Sát Song Kiếm — Hồ Nương',rarity:'S+',element: 'wood', elementName: 'Mộc',role:'duelist',recommendedSlots:[0,1,2],weapon:'Song Đao',
  profileVersion:'tich-dao/2026-10-16-locked-kit',gender:'Nữ',age:'Thanh niên',
  introduction:'Nữ sát thủ song kiếm: luồn qua tuyến trước, thoắt hiện cạnh hàng sau đặt dấu Hoa Ấn, rồi kích nổ bằng Tam Ảnh Đoạt Mệnh.',
  art:{status:'canvas-sprite-runtime-review',portrait:'assets/characters/tich-dao/avatar-cadfac9c.webp',card:'assets/characters/tich-dao/avatar-cadfac9c.webp',hudIcon:'assets/characters/tich-dao/avatar-cadfac9c.webp',atlas:'assets/characters/tich-dao/idle-0-fb32721c.webp',pending:['avatar.webp cắt từ frame 0 của detail Hồ Nương (pack 20261127-192239)','chưa có SFX authored cho basic/ultimate/hit']},

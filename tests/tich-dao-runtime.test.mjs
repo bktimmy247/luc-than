@@ -191,7 +191,7 @@ test('battle patch composes on the real Ká»· VÃ¢n + TiÃªu Phong text and 
 test('host composes after Ká»· VÃ¢n + TiÃªu Phong and registers idle, ATK, run and detail',()=>{
  const shipped=read('index.html')+'\n'+read('src/ui/folded/afk-chest-runtime-v1-body.html');
  assert.match(shipped,/tich_dao:\{slug:'tich-dao'/);
- assert.match(shipped,/ tich_dao:\{he:'soul',faction:'am_hon',archetype:'duelist'/);
+ assert.match(shipped,/ tich_dao:\{he:'moc',faction:'am_hon',archetype:'duelist'/); // owner 21/12/2026: Hỏa -> Mộc
  assert.match(shipped,/startTichDaoDetailIdle\(\)/);
  assert.match(shipped,/Object\.assign\(farmAttackSpecs,\{tich_dao:/);
  // Test the catalog, not the retired default/migration ownership copies.

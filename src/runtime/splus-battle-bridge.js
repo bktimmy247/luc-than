@@ -48,7 +48,7 @@ function splusFloater(target,amount,healing=false,critical=false) {
   // Damage is emitted at the engine's actual impact, including a single HP.
   // Only healing may coalesce; batching damage loses multi-contact feedback.
   if(splusPresentation&&healing){const id=target.id+':heal',previous=splusPresentation.get(id);splusPresentation.set(id,{target,amount:amount+(previous?.amount||0),healing:true,critical:false});return;}
-  addFloater(target,`${!healing&&critical?'BẠO KÍCH ':''}${healing?'+':'−'}${amount}`,healing?'#8fe7bd':critical?'#9e2345':'#ffd34b',critical);
+  addFloater(target,`${!healing&&critical?'BẠO KÍCH ':''}${healing?'+':'−'}${amount}`,healing?'#3cf07a':critical?'#9e2345':'#ffd34b',critical);
 }
 function flushSplusPresentation(){
   const batch=splusPresentation;if(!batch?.size)return;

@@ -6,10 +6,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {createSplusCombat} from '../src/domain/combat/splus-mechanics.mjs';
-const SOLO={can_hon_phan_quan:2.8,mo_bia_kiem_khach:2.8,xich_nhat_dao_dong:2.8,truc_nhan_vo_cot:2.8,dinh_ba_hai_tac_cam:2.8,thiet_hac_dao_nhan:2.8,ngu_cot_kiem_co:2.8,kim_o_chien_than:2.8,thiet_thi_ma_quan:2.8,nghiep_hoa_tu_la:2.8,bach_ho_sat_than:2.8,nyx:3.1,
+const SOLO={can_hon_phan_quan:2.8,mo_bia_kiem_khach:2.8,xich_nhat_dao_dong:2.8,truc_nhan_vo_cot:2.8,dinh_ba_hai_tac_cam:2.8,thiet_hac_dao_nhan:2.8,ngu_cot_kiem_co:2.8,kim_o_chien_than:2.8,nghiep_hoa_tu_la:2.8,bach_ho_sat_than:2.8,nyx:3.1,
   // Older kits whose ultimate also hits one enemy (owner 19/12/2026, "Làm cả ba"): same rule, floor = their old total.
   // Lạc An, Minh Tỏa, Tiêu Hồn and Dạ Xoa were removed with the 39 unused S+ heroes (owner 21/12/2026).
   bach_dien:4.2};
+// Thiết Thi Ma Quân left this list on 21/12/2026: he became the Kim SSR tank and his ultimate hits every enemy (tests/roster-even-roles.test.mjs).
 const H=(key,team,slot)=>({id:`${team}:${key}${slot}`,sourceId:`hero_splus_${key}`,team,slot,hp:1e9,maxHp:1e9,atk:1000,def:200,speed:100,energy:100,crit:0,accuracy:100,evasion:0,statuses:[]});
 // The game page runs the folded browser copy (SPLUS42), not the module: both must apply the rule.
 const html=fs.readFileSync(new URL('../src/ui/folded/splus-runtime-v1-head.html',import.meta.url),'utf8');
