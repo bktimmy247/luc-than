@@ -24,7 +24,7 @@ export const LONG_KY_LENH_CHU_HERO = Object.freeze({
     basic: Object.freeze({ id: 'long_ky_lenh_chu.basic', name: "Thương Lệnh Điểm Tướng", description: "Đâm 1 mục tiêu, 100% Công. Gắn [Tiêu Điểm] 2 lượt: mục tiêu giảm nhẹ Phòng thủ (12%).", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'long_ky_lenh_chu.skill', name: "Thương Lệnh Điểm Tướng", description: "Alias hiển thị của đòn thường, Long Kỳ Lệnh Chủ không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'long_ky_lenh_chu.ultimate', name: "Thiên Kỳ Xuyên Vân Trận", description: "14 giáo cờ xoay thành ống rồi lần lượt lao xuyên địch, mỗi cây nổ tại chỗ xuyên rồi bay ra khỏi màn hình. Tổng 200% Công chia đều cho 14 cây. Phân giáo đều cho các địch còn sống, mục tiêu có [Tiêu Điểm] nhận giáo trước. Địch chết giữa chừng: giáo còn lại chuyển sang địch máu thấp nhất còn sống. Cây giáo cuối: chắc chắn Phá Giáp 2 lượt lên mục tiêu có [Tiêu Điểm] (nếu còn sống).", target: 'Toàn bộ địch',
+    ultimate: Object.freeze({ id: 'long_ky_lenh_chu.ultimate', name: "Thiên Kỳ Xuyên Vân Trận", description: "14 giáo cờ xoay thành ống rồi lần lượt lao xuyên địch, mỗi cây nổ tại chỗ xuyên rồi bay ra khỏi màn hình. Tổng 200% Công × số địch còn sống, chia đều cho 14 cây. Phân giáo đều cho các địch còn sống, mục tiêu có [Tiêu Điểm] nhận giáo trước. Địch chết giữa chừng: giáo còn lại chuyển sang địch máu thấp nhất còn sống. Cây giáo cuối: chắc chắn Phá Giáp 2 lượt lên mục tiêu có [Tiêu Điểm] (nếu còn sống).", target: 'Toàn bộ địch',
       effects: [], cost: 60, cooldown: 0 })
   })
 });

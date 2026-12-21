@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Thiên Kỳ Xuyên Vân Trận",
       "cost": 60,
-      "desc": "14 giáo cờ xoay thành ống rồi lần lượt lao xuyên địch, mỗi cây nổ tại chỗ xuyên rồi bay ra khỏi màn hình. Tổng 200% Công chia đều 14 cây (14,29% mỗi cây). Phân giáo đều cho địch còn sống, mục tiêu có [Tiêu Điểm] nhận giáo trước. Địch chết giữa chừng: giáo còn lại chuyển sang địch máu thấp nhất còn sống. Cây cuối: chắc chắn Phá Giáp 2 lượt (armorDown 25%) lên mục tiêu [Tiêu Điểm] nếu còn sống.",
+      "desc": "14 giáo cờ xoay thành ống rồi lần lượt lao xuyên địch, mỗi cây nổ tại chỗ xuyên rồi bay ra khỏi màn hình. Tổng 200% Công × số địch còn sống, chia đều 14 cây. Phân giáo đều cho địch còn sống, mục tiêu có [Tiêu Điểm] nhận giáo trước. Địch chết giữa chừng: giáo còn lại chuyển sang địch máu thấp nhất còn sống. Cây cuối: chắc chắn Phá Giáp 2 lượt (armorDown 25%) lên mục tiêu [Tiêu Điểm] nếu còn sống.",
       "fx": {
         "kind": "damage",
         "target": "aoe_enemy",

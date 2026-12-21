@@ -1055,7 +1055,7 @@ export function createSplusMechanics(options={}) {
       nyxAfterStrike(actor,target,cast,cast.kind==='basic');
     },
     // Long Kỳ Lệnh Chủ — 14 giáo cờ. Basic 100% ATK + [Tiêu Điểm] (armorDown 12%, 2 lượt; từ brief effects).
-    // Ulti: tổng 200% ATK chia đều 14 cây (2/14 mỗi cây). Kế hoạch phân giáo lập lúc mở ulti (cast.longKyPlan):
+    // Ulti: tổng 200% ATK × số địch còn sống lúc ra đòn (bằng ulti toàn đội), chia đều 14 cây. Kế hoạch phân giáo lập lúc mở ulti (cast.longKyPlan):
     // địch có [Tiêu Điểm] nhận trước, sau đó chia vòng đều cho địch còn sống. Địch chết giữa chừng: các cây chưa
     // bắn chuyển sang địch còn sống máu thấp nhất. Cây cuối (index 13) nếu mục tiêu còn [Tiêu Điểm] → Phá Giáp
     // (armorDown 25%, 2 lượt).
@@ -1069,6 +1069,8 @@ export function createSplusMechanics(options={}) {
       if(!cast.longKyPlan){
         const list=living(),marked=list.filter(t=>has(t,'armorDown')),rest=list.filter(t=>!has(t,'armorDown'));
         const order=[...marked,...rest];
+        // Owner 20/12/2026: tổng ulti chia giáo phải bằng ulti toàn đội = 200% Công × số địch còn sống lúc ra đòn.
+        cast.longKyPower=soloUltPower(actor,2);
         cast.longKyPlan=Array.from({length:cast.hits},(_,i)=>order.length?order[i%order.length].id:null);cast.targetPlan=cast.longKyPlan;
         // Cây cuối phải rơi vào mục tiêu [Tiêu Điểm]: đổi chỗ với cây gần nhất đang nhắm mục tiêu đó (giữ đều số giáo).
         const lastIdx=cast.hits-1,markedIds=new Set(marked.map(t=>t.id));
@@ -1080,7 +1082,7 @@ export function createSplusMechanics(options={}) {
         if(!u||!alive(u)){const w=lowest();plan[j]=w?w.id:null;}
       }
       if(plan[index]!==target.id)return;
-      const dealt=damage(actor,target,{multiplier:2/cast.hits,action:'ultimate',type:'elemental'});
+      const dealt=damage(actor,target,{multiplier:(cast.longKyPower||2)/cast.hits,action:'ultimate',type:'elemental'});
       if(index===cast.hits-1&&dealt>=0&&alive(target)&&has(target,'armorDown'))buff(actor,target,'armorDown',.25,2);
     },
     tinh_mac(actor,target,cast,index){

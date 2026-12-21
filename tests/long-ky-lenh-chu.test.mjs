@@ -93,3 +93,15 @@ test("Long Kỳ Lệnh Chủ: a deferred ultimate resolved one foe per hit (hitT
   assert.equal(n[2],1,'the 1-HP foe falls to its first spear, its later spears go to the living foes');
   assert.ok(e.unit(actor).splus.memory.authoredCast.targetPlan===e.unit(actor).splus.memory.authoredCast.longKyPlan,'one shared live plan');
 });
+
+// Owner 20/12/2026 balance rule: a split ult deals in total what a 200% team ult deals over every living foe.
+test("Long Kỳ Lệnh Chủ ultimate: total damage scales with the living foes (200% × foes, like a team ult)",()=>{
+  const total=foes=>{
+    const e=make([H('long_ky_lenh_chu',1,0),...foes.map((id,i)=>H(id,2,i))]);
+    e.act('1:long_ky_lenh_chu','ultimate','2:'+foes[0]);
+    return foes.reduce((sum,id)=>sum+hits(e,'1:long_ky_lenh_chu','2:'+id,'ultimate').reduce((s,h)=>s+(h.amount||0),0),0);
+  };
+  const one=total(['a']),three=total(['a','b','c']);
+  assert.ok(one>0,'deals damage');
+  assert.ok(Math.abs(three/one-3)<0.05,`three foes take 3x one foe's total (${three} vs ${one})`);
+});
