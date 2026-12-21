@@ -47,7 +47,7 @@
     }
   },
   "art": {
-    "portrait": "assets/characters/long-ky-lenh-chu/portrait-8c5107f3.webp"
+    "portrait": "assets/characters/long-ky-lenh-chu/portrait-a7507c40.webp"
   },
   "clipsMeta": "runtime-meta.json",
   "vfxBase": "assets/vfx/long-ky-lenh-chu/",
@@ -121,7 +121,74 @@
         "lunge": {
           "dashMs": 240
         },
-        "hitTargets": "slotOrder"
+        "hitTargets": "slotOrder",
+        "cinematic": {
+          "source": "owner 14/12/2026 feel rollout applied to Long Kỳ Lệnh Chủ: additive only; clip, hits, release, sfx unchanged. Anticipation before release 1570, impact on hit 0 (1900)",
+          "dim": {
+            "color": "#140c04",
+            "alpha": 0.4,
+            "from": 970,
+            "full": 1570,
+            "to": 2670,
+            "out": 400
+          },
+          "zoom": {
+            "from": 1870,
+            "full": 1900,
+            "to": 2160,
+            "out": 450,
+            "amount": 0.06,
+            "focus": "enemies"
+          },
+          "slowmo": {
+            "at": 1900,
+            "ms": 6,
+            "factor": 0.06
+          },
+          "impact": {
+            "hit": 0,
+            "flash": 0.12,
+            "flashMs": 100,
+            "flashColor": "#fff1c8",
+            "shake": 8,
+            "shakeMs": 420
+          },
+          "feel": {
+            "charge": {
+              "from": 670,
+              "to": 1570,
+              "radius": 1.4,
+              "strength": 0.08
+            },
+            "push": {
+              "from": 470,
+              "full": 1490,
+              "to": 1900,
+              "out": 260,
+              "amount": 0.05
+            },
+            "victim": {
+              "flash": 0.9,
+              "flashMs": 160,
+              "knock": 0.24,
+              "lift": 0.04,
+              "delay": 80,
+              "knockMs": 140,
+              "recoverMs": 520
+            },
+            "shock": {
+              "radius": 1.6,
+              "strength": 0.1,
+              "ms": 560,
+              "squash": 0.42
+            },
+            "scorch": {
+              "ms": 1800,
+              "alpha": 0.3,
+              "glow": "#ffe08a"
+            }
+          }
+        }
       }
     },
     "reactions": {

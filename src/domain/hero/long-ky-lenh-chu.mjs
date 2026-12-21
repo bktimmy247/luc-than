@@ -15,7 +15,7 @@ export const LONG_KY_LENH_CHU_HERO = Object.freeze({
   profileVersion: 'long-ky-lenh-chu/2026-12-21-scaffold', gender: "Nữ", age: "Thanh niên",
   introduction: "Nữ tướng tuồng cầm giáo cờ, dựng trận Thiên Kỳ Xuyên Vân, mười bốn cây giáo cờ lần lượt xuyên phá đội hình địch.",
   voice: Object.freeze({ lobby: "Lệnh cờ đã hạ — kẻ nào dám đứng trước trận?", ultimate: "Thiên Kỳ Xuyên Vân Trận!" }),
-  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/long-ky-lenh-chu/portrait-8c5107f3.webp' }),
+  art: Object.freeze({ status: 'canvas-sprite-runtime-review', portrait: 'assets/characters/long-ky-lenh-chu/portrait-a7507c40.webp' }),
   iconId: 'splus.long_ky_lenh_chu.ultimate', passiveName: "Kỳ Lệnh Tụ Thế",
   passive: Object.freeze({ id: 'long_ky_lenh_chu.passive', name: "Kỳ Lệnh Tụ Thế", target: 'Bản thân',
     description: "Mỗi lần đồng đội đánh trúng địch đang có [Tiêu Điểm], tướng được +5% Tốc độ, cộng dồn tối đa 4 tầng (+20%).",
