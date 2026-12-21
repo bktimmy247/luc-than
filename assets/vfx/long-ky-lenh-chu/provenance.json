@@ -1,0 +1,83 @@
+{
+  "source": {
+    "sfx": "clip audio (extract_sfx.py) + Kiếm Thế SKILLPACK + Pixabay library (sfx-source.mjs)"
+  },
+  "clips": {},
+  "sfx": {
+    "long-ky-lenh-chu-basic": {
+      "file": "long-ky-lenh-chu/basic.wav",
+      "source": "atk.mp4",
+      "trim": [
+        2.05,
+        0.34
+      ],
+      "sha256": "ad4fa499e19938f761d37015c50cad481ce060acf49772798b3c6dd117b0a7a8",
+      "durationMs": 340,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip atk, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "long-ky-lenh-chu-ultimate": {
+      "file": "long-ky-lenh-chu/ultimate.wav",
+      "source": "ultimate.mp4",
+      "trim": [
+        1.57,
+        0.45
+      ],
+      "sha256": "184abe1b3f646a37464651f6682440fe6269055d7678392b35d100d3fffe0804",
+      "durationMs": 450,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip ultimate, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "long-ky-lenh-chu-hit": {
+      "file": "long-ky-lenh-chu/hit.wav",
+      "source": "hit.mp4",
+      "trim": [
+        1.36,
+        0.4
+      ],
+      "sha256": "3c33a579e48625ff23ab7076d327ed92a12468bf40ae930b4e907ddb6a600a61",
+      "durationMs": 400,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "audio of owner clip hit, auto-picked strongest sound event, trimmed (not mixed); owner review pending"
+    },
+    "long-ky-lenh-chu-basic-hit": {
+      "file": "long-ky-lenh-chu/basic-hit.wav",
+      "source": "SKILLPACK/sfx/cuiyan/cy_bhcs_f.wav",
+      "sha256": "f7c3fa07de76f62417e1c0d39a3caab66156338dd311b3ebf485636181d9ee56",
+      "durationMs": 1943,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK cy_bhcs_f (kho Kiếm Thế, phái cuiyan); owner review pending"
+    },
+    "long-ky-lenh-chu-ultimate-vfx": {
+      "file": "long-ky-lenh-chu/ultimate-vfx.wav",
+      "source": "SKILLPACK/sfx/cuiyan/cy_bxxz_f.wav",
+      "sha256": "951377cc588187e256c9b5aa8bdd9a571469f52b744708af8d4f23b3ba3c1f65",
+      "durationMs": 1312,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK cy_bxxz_f (kho Kiếm Thế, phái cuiyan); owner review pending"
+    },
+    "long-ky-lenh-chu-ultimate-hit": {
+      "file": "long-ky-lenh-chu/ultimate-hit.wav",
+      "source": "SKILLPACK/sfx/cuiyan/cy_bzwy_f.wav",
+      "sha256": "4565f429f7a1dbff491f194f2a4d413e92d0ac803a98f2abe9f32ffecd45a5f0",
+      "durationMs": 1813,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK cy_bzwy_f (kho Kiếm Thế, phái cuiyan); owner review pending"
+    },
+    "long-ky-lenh-chu-passive": {
+      "file": "long-ky-lenh-chu/passive.wav",
+      "source": "SKILLPACK/sfx/cuiyan/cy_bhcs_c.wav",
+      "sha256": "8d852e24cd008966f488977ee5c6fb0ba0265fa8c3c9694ec336e46485efbe60",
+      "durationMs": 1352,
+      "sampleRate": 44100,
+      "channels": 1,
+      "provenance": "Kiếm Thế SKILLPACK cy_bhcs_c (kho Kiếm Thế, phái cuiyan); owner review pending"
+    }
+  }
+}

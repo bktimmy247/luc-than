@@ -54,5 +54,6 @@ export const AUTHORED_EFFECTS = Object.freeze({
   tho_a: {"passive":{"effects":[{"when":"roundStart","do":"energy","who":"self","value":5}]},"ultimate":{}},
   khiet_dan: {"passive":{"effects":[{"when":"hit","action":"basic","do":"stack","name":"bangHon","max":5},{"when":"always","do":"stat","stat":"attack","value":0.04,"perStack":"bangHon"}]},"basic":{"effects":[{"do":"status","who":"target","status":"speedDown","value":0.15,"turns":2}]},"ultimate":{"effects":[{"do":"status","who":"target","status":"speedDown","value":0.2,"turns":2},{"do":"status","who":"target","status":"armorDown","value":0.15,"turns":2},{"do":"energy","who":"self","value":15}]}},
   nyx: {"passive":{"effects":[{"when":"hit","action":"basic","do":"stack","name":"apSuat","max":5},{"when":"always","do":"stat","stat":"attack","value":0.08,"perStack":"apSuat"},{"when":"always","do":"stat","stat":"lifesteal","value":0.05,"perStack":"apSuat"}]}},
+  long_ky_lenh_chu: {"passive":{"effects":[{"when":"always","do":"stat","stat":"speed","value":0.05,"perStack":"kyLenh"}]},"basic":{"effects":[{"do":"status","who":"target","status":"armorDown","value":0.12,"turns":2}]}},
   /* @scaffold:effects (one entry per hero above this line) */
 });

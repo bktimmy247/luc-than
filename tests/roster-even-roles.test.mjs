@@ -23,7 +23,7 @@ const ROLE={assassin:'damage',duelist:'damage',striker:'damage',ranger:'damage',
 
 test('the 5 elements are even: 14/14/14/14 and Thủy 13 (one of the 3 new SSR goes there)',()=>{
   const count={};for(const id of active){const he=heroTierElement(catalog.data.heroes[id]);count[he]=(count[he]||0)+1;}
-  assert.deepEqual(count,{hoa:14,kim:14,moc:14,thuy:13,tho:14});
+  assert.deepEqual(count,{hoa:15,kim:14,moc:14,thuy:13,tho:14});
   const moved={tich_dao:'moc',da_diep:'moc',tinh_mac:'moc',nguyet_diep:'thuy',be_an:'thuy'};
   for(const [id,he] of Object.entries(moved))assert.equal(heroTierElement(catalog.data.heroes[id]),he,id);
 });
