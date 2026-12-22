@@ -49,6 +49,17 @@ const shields=page=>page.evaluate(`JSON.stringify({units:__HON_VIET__.getUnits()
   layers:(u.statuses||[]).filter(s=>s.shieldRemaining>0||s.type==='guard').map(s=>[s.type,s.sourceHeroId,Math.round(s.shieldRemaining||0)])})),
   painted:window.__HV_HERO_SHIELDS||window.__HV_TANK_SHIELDS||[],paints:window.__HV_HERO_SHIELD_PAINTS||window.__HV_TANK_ARMOR_PAINTS||0,
   error:window.__HV_HERO_SHIELD_ERROR||null})`).then(JSON.parse).catch(e=>({error:String(e)}));
+// optional (HV_SHIELD_PROFILE=1): where the page's main thread spends its time, and how many frames it paints
+async function profile(page,ms){
+  try{
+    await page.evaluate('window.__hsRaf=0;(function f(){window.__hsRaf++;requestAnimationFrame(f);})();true');
+    await page.send('Profiler.enable');await page.send('Profiler.setSamplingInterval',{interval:250});await page.send('Profiler.start');
+    const r0=await page.evaluate('window.__hsRaf');await sleep(ms);const r1=await page.evaluate('window.__hsRaf');
+    const {profile:p}=await page.send('Profiler.stop');const total={};let all=0;
+    for(const n of p.nodes){const c=n.callFrame;const k=(c.functionName||'(anon)')+'@'+String(c.url||'').split('/').pop().split('?')[0]+':'+c.lineNumber;total[k]=(total[k]||0)+(n.hitCount||0);all+=n.hitCount||0;}
+    return {fps:+((r1-r0)/(ms/1000)).toFixed(1),samples:all,top:Object.entries(total).sort((a,b)=>b[1]-a[1]).slice(0,25)};
+  }catch(e){return {error:String(e)};}
+}
 async function record(page,clip,W,H,run){
   const dir=join(out,clip,'frames');mkdirSync(dir,{recursive:true});
   const frames=[];let on=true;
@@ -78,12 +89,14 @@ async function scene(name,actor,W,H){
     page=await openBattle(name,actor,W,H);
     await record(page,name,W,H,async()=>{
       await sleep(500);
+      const calm=process.env.HV_SHIELD_PROFILE==='1'?await profile(page,2500):null;
       const ok=await act(page,'qa-actor','ultimate');await sleep(3800);
       const raised=await shields(page);
+      const shielded=process.env.HV_SHIELD_PROFILE==='1'?await profile(page,2500):null;
       // the enemies swing one by one: shudder, crack, break
       const hits=[];for(const id of ['qa-foe-0','qa-foe-1','qa-foe-2','qa-foe-3']){hits.push(await act(page,id,'basic'));await sleep(1700);}
       const after=await shields(page);await sleep(600);
-      return {ok,hits,raised,after};
+      return {ok,hits,raised,after,calm,shielded};
     });
   }catch(error){report.errors.push(name+': '+String(error.stack||error));}
   finally{if(page){report.clips[name]??={};report.clips[name].exceptions=page.events.filter(e=>e.method==='Runtime.exceptionThrown').map(e=>e.params.exceptionDetails?.exception?.description||e.params.exceptionDetails?.text).slice(0,5);await page.close().catch(()=>{});}}
