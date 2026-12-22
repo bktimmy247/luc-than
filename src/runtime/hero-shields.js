@@ -30,7 +30,7 @@ const heroShields=(()=>{
  // sizes against the hero's body height: the bubble's diameter (owner's formation is tight, so the bubbles only just
  // touch their neighbours) and the crescent's height
  const BUBBLE=1.32,CRESCENT=1.6;
- const LOOP_MS=95,HIT_MS=45,BREAK_MS=55,POP_MS=90,FADE_MS=520,GONE_MS=720,BREAK_WINDOW=900,VIS_MS=90,HIDE_RESET_MS=600;
+ const LOOP_MS=95,HIT_MS=45,BREAK_MS=55,POP_MS=90,FADE_MS=520,GONE_MS=720,BREAK_WINDOW=900,VIS_MS=90,HIDE_RESET_MS=600,RESUME_MS=300;
  const states=new Map(),warmed=new Set();let battle=null,probeFrame=null;
  const heroKey=id=>String(id||'').replace(/^hero_splus_/,'').replace(/-/g,'_');
  const sm=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t);};
@@ -79,6 +79,9 @@ const heroShields=(()=>{
   let st=states.get(u.id);if(st&&st.frame===time)return st;
   const cur=u.hp>0?liveShield(u):null,show=visible(u);
   if(cur){
+   // the status list is rebuilt between rounds and can miss the shield for a frame: a fade that has only just begun
+   // is taken back instead of raising the shield anew
+   if(st&&st.gone&&st.gone.kind==='fade'&&st.look===cur.look&&time-st.gone.at<RESUME_MS)st.gone=null;
    if(!st||st.gone||st.look!==cur.look){st={look:cur.look,amount:cur.amount,peak:cur.amount,hitAt:-1e9,hits:0,shownAt:null,gone:null,seed:seedOf(u.id)};states.set(u.id,st);warm(cur.look);}
    else{
     if(cur.amount<st.amount-.5&&st.shownAt!=null){st.hitAt=time;st.hits++;}

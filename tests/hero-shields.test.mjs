@@ -85,6 +85,9 @@ for(const [look,form] of Object.entries(LOOKS)){
   layer.shieldRemaining=200;step(300);assert.ok(phases.includes('crack'),'nearly spent it cracks');
   u.statuses=[];step(40);assert.equal(S.states.get('u').gone.kind,'break','struck to nothing it breaks');
   step(900);assert.ok(phases.includes('break'));assert.equal(S.states.has('u'),false,'nothing left after it broke');
+  // a frame where the round's status list misses the shield does not raise it anew
+  const keep={...layer,shieldRemaining:400};foe.statuses=[];t+=16;paint(L,foe,t);foe.statuses=[keep];t+=16;paint(L,foe,t);
+  assert.equal(S.states.get('f').gone,null);assert.ok(S.states.get('f').shownAt<t-500,'still the same shield');
   // the foe's shield runs out without a hit: it fades
   foe.statuses=[];t+=16;paint(L,foe,t);assert.equal(S.states.get('f').gone.kind,'fade');step(900);assert.equal(S.states.has('f'),false);
   assert.equal(L.depth,0);assert.ok(L.draws>0);
