@@ -376,20 +376,24 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
     // Each session reset reloads the battle iframe. The browser then cancels whatever the old
     // document still had in flight (an SFX fetch, a sprite page). Such a cancel says nothing
     // about whether the file loads, so it is torn-down, not failed: canceled with ERR_ABORTED,
-    // sent from a frame before that same frame started a new document, and cancelled within
-    // 2 s of that navigation. Any other failure, canceled or not, stays critical.
+    // sent from a frame before that same frame's new document arrived, and cancelled within
+    // the window below. Any other failure, canceled or not, stays critical.
     // A navigation's old document is torn down when the new one commits, which on a slow CI box
     // can be several seconds after the request starts, so the window runs to the new document's
     // response (plus 1 s), not a fixed 2 s.
+    // The old document keeps running until that commit, so it can still start a fetch after the
+    // navigation began (frame.src set, new document not yet back). Such a request is the old
+    // document's too: what counts is that it was sent before the new document arrived.
     const navDone = new Map();
     for (const event of page.events) {
       if ((event.method==='Network.responseReceived'||event.method==='Network.loadingFinished'||event.method==='Network.loadingFailed') && Number.isFinite(event.params?.timestamp) && !navDone.has(event.params.requestId)) navDone.set(event.params.requestId,event.params.timestamp);
     }
+    const topFrameId = sentEvents.find(event=>event.params.type==='Document')?.params.frameId;
     const docNavs = sentEvents.filter(event=>event.params.type==='Document').map(event=>({frameId:event.params.frameId,ts:event.params.timestamp,done:navDone.get(event.params.requestId)}));
     const navFor = item=>{
       const sent = requestSent.get(item.requestId);
       if (!sent || !Number.isFinite(sent.ts) || !Number.isFinite(item.timestamp)) return null;
-      return docNavs.filter(nav=>nav.frameId===sent.frameId && nav.ts>sent.ts && nav.ts<=item.timestamp+0.05).sort((a,b)=>b.ts-a.ts)[0]||null;
+      return docNavs.filter(nav=>nav.frameId===sent.frameId && sent.ts<(Number.isFinite(nav.done)?nav.done:nav.ts+10) && nav.ts<=item.timestamp+0.05).sort((a,b)=>b.ts-a.ts)[0]||null;
     };
     const tornDownByNavigation = item=>{
       if (item.canceled!==true || item.errorText!=='net::ERR_ABORTED') return false;
@@ -400,7 +404,8 @@ async function runViewport(browser,out,name,width,height,dpr,targetBase) {
     };
     const describeFailure = item=>{
       const nav = navFor(item);
-      return {url:item.url,type:item.type,errorText:item.errorText,canceled:item.canceled,sinceNavMs:nav?Math.round((item.timestamp-nav.ts)*1000):null,navCommitMs:nav&&Number.isFinite(nav.done)?Math.round((nav.done-nav.ts)*1000):null};
+      const sent = requestSent.get(item.requestId);
+      return {url:item.url,type:item.type,errorText:item.errorText,canceled:item.canceled,topFrame:!!sent&&sent.frameId===topFrameId,sentAfterNavMs:nav&&sent?Math.round((sent.ts-nav.ts)*1000):null,sinceNavMs:nav?Math.round((item.timestamp-nav.ts)*1000):null,navCommitMs:nav&&Number.isFinite(nav.done)?Math.round((nav.done-nav.ts)*1000):null};
     };
     run.networkFailures = page.events.filter(event=>event.method==='Network.loadingFailed').map(event=>({...event.params,url:requestUrl.get(event.params.requestId)||null}));
     run.navigationCancels = run.networkFailures.filter(item=>!(item.canceled===true && item.type==='Media') && tornDownByNavigation(item)).map(describeFailure);
