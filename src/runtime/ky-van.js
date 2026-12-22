@@ -50,11 +50,27 @@ function kyVanFrame(durations,elapsed,loop){
  const total=durations.reduce((a,b)=>a+b,0);let t=loop?elapsed%total:Math.min(elapsed,total-.001);
  for(let i=0;i<durations.length;i++){t-=durations[i];if(t<0)return i;}return durations.length-1;
 }
+// Lấy đà (owner 22/12/2026 "Làm cả 3 tướng"): the basic used to stand, then jab. The drawings of the needle raised behind
+// the head come from his own ultimate: [ms on the action clock, clip, drawing]. The needle is drawn back and held, then
+// thrown at 650, where the bolt starts; from there the basic clip runs as before. Release, impact, sound and total stay.
+const KY_VAN_BASIC_WINDUP=[[0,'basic',0],[70,'ultimate',2],[140,'ultimate',3],[220,'ultimate',4],[320,'ultimate',6],[420,'ultimate',7],[600,'ultimate',8],[650,'basic',3]];
+const KY_VAN_BASIC_PULL={from:220,to:600,back:.035};
+function kyVanBasicWindup(elapsed){
+ if(elapsed>=KY_VAN_BASIC_WINDUP.at(-1)[0])return null;
+ let p=KY_VAN_BASIC_WINDUP[0];for(const q of KY_VAN_BASIC_WINDUP){if(elapsed<q[0])break;p=q;}
+ return {key:p[1],frame:p[2]};
+}
+// How far the body slides back from the foe, in body heights: eases out while the pose is held, gone as the throw starts.
+function kyVanWindupBack(elapsed){
+ const p=KY_VAN_BASIC_PULL;if(elapsed<=p.from||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION))return 0;
+ const q=(elapsed-p.from)/(p.to-p.from);if(q<=1)return p.back*(1-(1-q)**2);
+ return Math.max(0,p.back*(1-(elapsed-p.to)/50));
+}
 function kyVanFallDuration(){return 900/Math.max(1,Math.min(3,Number(state.speed)||1));}
 function drawKyVanHero(ctx,u,time){
  if(!isKyVan(u))return false;
  const info=u._kyVanAction,active=info&&info.battleId===state.battleId;
- let key='idle',elapsed=time,loop=true,frame=0,nextPage=null;
+ let key='idle',elapsed=time,loop=true,frame=0,nextPage=null,back=0;
  if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*KY_VAN_META.clips['fall-die'].durationMs/(u.defeatFallDuration||kyVanFallDuration());loop=false;}
  else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<KY_VAN_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
  else if(active){key=info.action;elapsed=kyVanElapsed(info);loop=false;}
@@ -63,8 +79,13 @@ function drawKyVanHero(ctx,u,time){
   frame=kyVanFrame(KY_VAN_META.idleVisual.frameDurationsMs,(typeof idleSway!=='undefined'&&idleSway?idleSway.elapsed(u,elapsed,KY_VAN_META.idleVisual.durationMs):elapsed),true);key='idle-authored-'+Math.floor(frame/KY_VAN_META.idleVisual.pageFrames);frame%=KY_VAN_META.idleVisual.pageFrames;
   // Paint the visible page before admitting speculative work to the shared LRU.
   nextPage='idle-authored-'+((Number(key.slice(14))+1)%KY_VAN_META.idleVisual.pages);
- }else frame=kyVanFrame(KY_VAN_META.clips[key].frameDurationsMs,elapsed,loop);
- ctx.save();ctx.translate(u.x,u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
+ }else{
+  const windup=active&&key==='basic'?kyVanBasicWindup(elapsed):null;
+  if(windup){key=windup.key;frame=windup.frame;back=kyVanWindupBack(elapsed);}
+  else frame=kyVanFrame(KY_VAN_META.clips[key].frameDurationsMs,elapsed,loop);
+ }
+ if(back)back*=battleCharacterBody(u).height*(u.team===TEAM_ENEMY?1:-1);
+ ctx.save();ctx.translate(u.x+back,u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);ctx.scale(scale*(u.team===TEAM_ENEMY?-1:1),scale);
  // Keep a canonical, unscaled body frame in the shared visibility owner.
  // The outer transform owns position, depth and enemy mirroring exactly once.
  // Clip registration is data-driven and fixed for the whole animation.
@@ -79,7 +100,7 @@ async function beginKyVanAction(actor,action,target,battleId){
  const info={actor,action:normalized,battleId,speed,target,startedAt:0,abort:new AbortController(),lease:null};kyVanActive.add(info);
  try{
   if(!__hvIsSkipping()){
-   info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire([normalized,'standing','bolt','impact'].map(kyVanClip),{scope:'battle',owner:'ky-van:'+actor.id,signal:info.abort.signal}),battleId);
+   info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire([...new Set([normalized,'ultimate','standing','bolt','impact'])].map(kyVanClip),{scope:'battle',owner:'ky-van:'+actor.id,signal:info.abort.signal}),battleId);
    if(__hvIsSkipping())info.abort.abort();
    await window.HonVietSfx?.prepare('ky-van-'+normalized+'-x'+speed,{signal:info.abort.signal});
   }

@@ -37,6 +37,22 @@ function hongThuongElapsed(info){return Math.max(0,(performance.now()-info.start
 function hongThuongFrame(durations,elapsed,loop){
  const total=durations.reduce((a,b)=>a+b,0);let t=loop?elapsed%total:Math.min(elapsed,total-.001);
  for(let i=0;i<durations.length;i++){t-=durations[i];if(t<0)return i;}return durations.length-1;}
+// Lấy đà (owner 22/12/2026 "Làm cả 3 tướng"): the first thrust used to start with the spear already level. The drawn-back
+// spear comes from the finisher her ultimate no longer plays: [ms on the action clock, clip, drawing]. The three hits land
+// 100 ms later so the pose can be read; the still drawings at the end give that time back, so the attack is as long as before.
+const HONG_THUONG_BASIC_LEAD=100;
+const HONG_THUONG_BASIC_PLAN=[[0,'basic',0],[40,'ult-finisher',1],[90,'ult-finisher',0],[265,'ult-finisher',2],[300,'ult-finisher',3],[350,'basic',3],[420,'basic',4],[500,'basic',5],[580,'basic',6],[660,'basic',7],[740,'basic',8],[820,'basic',9],[900,'basic',10],[960,'basic',11],[1020,'basic',12],[1070,'basic',13]];
+const HONG_THUONG_BASIC_PULL={from:-60,to:265,back:.22};
+function hongThuongBasicPose(elapsed){
+ let p=HONG_THUONG_BASIC_PLAN[0];for(const q of HONG_THUONG_BASIC_PLAN){if(elapsed<q[0])break;p=q;}
+ return {key:p[1],frame:p[2]};
+}
+// How far the body slides back from the foe, in body heights: eases out while the spear is drawn back, gone with the thrust.
+function hongThuongWindupBack(elapsed){
+ const p=HONG_THUONG_BASIC_PULL;if(elapsed<=p.from||(typeof REDUCED_MOTION!=='undefined'&&REDUCED_MOTION))return 0;
+ const q=(elapsed-p.from)/(p.to-p.from);if(q<=1)return p.back*(1-(1-q)**2);
+ return Math.max(0,p.back*(1-(elapsed-p.to)/45));
+}
 function hongThuongFallDuration(){return HONG_THUONG_META.clips['fall-die'].durationMs/Math.max(1,Math.min(3,Number(state.speed)||1));}
 // Melee presenter: park in front of the victim, glide home at the tail. The
 // finisher parks on the spear side so the reverse thrust points INTO the
@@ -218,7 +234,7 @@ function hongThuongBodyPos(u,elapsed,key){
 function drawHongThuongHero(ctx,u,time){
  if(!isHongThuong(u))return false;
  const info=u._hongThuongAction,active=info&&info.battleId===state.battleId;
- let key='idle',elapsed=time,loop=true,frame=0,nextPage=null;
+ let key='idle',elapsed=time,loop=true,frame=0,nextPage=null,slide=0;
  if(u.hp<=0){key='fall-die';elapsed=Math.max(0,time-u.defeatedAt)*HONG_THUONG_META.clips['fall-die'].durationMs/(u.defeatFallDuration||hongThuongFallDuration());loop=false;}
  else if((u.state==='hurt'||u.state==='hit')&&time-u.stateStarted<HONG_THUONG_META.clips.hit.durationMs){key='hit';elapsed=Math.max(0,time-u.stateStarted);loop=false;}
  else if(active){key=info.action;elapsed=hongThuongElapsed(info);loop=info.loop===true;}
@@ -234,14 +250,17 @@ function drawHongThuongHero(ctx,u,time){
   const local=seg?elapsed-seg.start:Math.max(0,Math.min(elapsed,HONG_THUONG_META.clips['ult-prep'].durationMs-1));
   frame=hongThuongFrame(HONG_THUONG_META.clips[clipKey].frameDurationsMs,local,clipKey==='run');
   key=clipKey;
+ }else if(key==='basic'&&active){
+  const pose=hongThuongBasicPose(elapsed);key=pose.key;frame=pose.frame;
+  const back=info.spot?hongThuongWindupBack(elapsed):0;if(back)slide=back*battleCharacterBody(u).height*(u.team===TEAM_ENEMY?1:-1);
  }else{
   const clipKey=key==='basic'?'basic':key;
   frame=hongThuongFrame(HONG_THUONG_META.clips[clipKey].frameDurationsMs,elapsed,loop&&clipKey!=='basic');
   key=clipKey;
  }
  const bodyPos=hongThuongBodyPos(u,elapsed,info&&info.action);
- ctx.save();ctx.translate(bodyPos?bodyPos.x:u.x,bodyPos?bodyPos.y:u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);// Behind-target finisher faces back into the victim; other clips keep team facing.
- const facing=(u.team===TEAM_ENEMY?-1:1)*(key==='ult-finisher'?-1:1);
+ ctx.save();ctx.translate((bodyPos?bodyPos.x:u.x)+slide,bodyPos?bodyPos.y:u.y);const scale=battleCharacterDepthScale(u)*battleCharacterScale(u);// Behind-target finisher faces back into the victim; other clips keep team facing.
+ const facing=(u.team===TEAM_ENEMY?-1:1)*(key==='ult-finisher'&&info?.action==='ultimate'?-1:1);
  // Owner 2026-10-26: lúc ở trên cao thì chếch người xuống theo hướng địch.
  let tilt=0;
  if(active&&info.action==='ultimate'&&info.ultHover&&key==='ult-cluster'){
@@ -263,7 +282,7 @@ async function beginHongThuongAction(actor,action,target,battleId,engine){
   if(!__hvIsSkipping()){
    const clips=normalized==='ultimate'
     ?['ult-prep','ult-cluster','ult-finisher','run','standing'].map(hongThuongClip)
-    :[...['basic','standing'].map(hongThuongClip)];
+    :[...['basic','ult-finisher','standing'].map(hongThuongClip)];
    clips.push(hongThuongVfxClip('impact'));
    info.lease=await __hvSkipVisualAssets(()=>BACH_DIEN_LOADER.acquire(clips,{scope:'battle',owner:'hong-thuong:'+actor.id,signal:info.abort.signal}),battleId);
    if(__hvIsSkipping())info.abort.abort();
@@ -273,7 +292,7 @@ async function beginHongThuongAction(actor,action,target,battleId,engine){
   info.startedAt=performance.now();actor._hongThuongAction=info;
   window.__HV_HONG_THUONG_ACTION={actorId:actor.id,action:normalized,phase:'playing',battleId};
   const tl=HONG_THUONG_META.ultimateTimeline;
-  info.impactMs=normalized==='basic'?(tl.hitMsBasic?.[0]??384):tl.prepMs+(tl.clusterHitsAt?.[0]??96);
+  info.impactMs=normalized==='basic'?(tl.hitMsBasic?.[0]??384)+HONG_THUONG_BASIC_LEAD:tl.prepMs+(tl.clusterHitsAt?.[0]??96);
   info.actionTotalMs=normalized==='basic'
    ?HONG_THUONG_META.clips.basic.durationMs
    :tl.prepMs+6*(tl.clusterMs+140)+260+tl.finisherMs+420; // provisional — resolve() overrides with the real segment plan
@@ -362,7 +381,7 @@ function drawHongThuongVfx(context,time){
   const result=e.act(actor.id,action,target?.id,{deferHongThuong:true});if(!result.ok)return result;
   const victimUnit=getUnit(target?.id)||actor;
   info.spot=hongThuongSpotFor(actor,victimUnit);
-  const t=HONG_THUONG_META.ultimateTimeline.hitMsBasic||[384,816,864];
+  const t=(HONG_THUONG_META.ultimateTimeline.hitMsBasic||[384,816,864]).map(ms=>ms+HONG_THUONG_BASIC_LEAD);
   for(let i=0;i<3;i++){
    if(!await hitAt(t[i]))return {ok:false};
    e.resolveHongThuongHit(actor.id,result.castId,victimUnit.id,i);
