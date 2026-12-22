@@ -1,0 +1,42 @@
+name: NPC heroes screenshots
+# Before/after pictures of "quái thường là tướng của game" (owner 22/12/2026). "truoc" builds main, "sau" builds the PR head;
+# both run the PR's scripts/qa-npc-heroes-shots.mjs.
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: npc-heroes-shots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  shots:
+    if: github.head_ref == 'feat/npc-la-tuong'
+    strategy:
+      fail-fast: false
+      matrix:
+        side: [truoc, sau]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: pr
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.side == 'truoc' && 'main' || github.event.pull_request.head.sha }}
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build
+        working-directory: target
+        run: npm ci && npm run build
+      - name: Screenshots
+        working-directory: target
+        run: |
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
+          dbus-run-session -- node ../pr/scripts/qa-npc-heroes-shots.mjs ${{ matrix.side }}
