@@ -31,7 +31,7 @@ const heroShields=(()=>{
  // touch their neighbours) and the crescent's height
  const BUBBLE=1.32,CRESCENT=1.6;
  const LOOP_MS=95,HIT_MS=45,BREAK_MS=55,POP_MS=90,FADE_MS=520,GONE_MS=720,BREAK_WINDOW=900,VIS_MS=90,HIDE_RESET_MS=600,RESUME_MS=300;
- const states=new Map(),warmed=new Set();let battle=null,probeFrame=null;
+ const states=new Map(),warmed=new Set();let pruneAt=0,probeFrame=null;
  const heroKey=id=>String(id||'').replace(/^hero_splus_/,'').replace(/-/g,'_');
  const sm=t=>{t=t<0?0:t>1?1:t;return t*t*(3-2*t);};
  const rand=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v);};
@@ -75,7 +75,9 @@ const heroShields=(()=>{
   return true;
  }
  function update(u,time){
-  const bid=typeof state!=='undefined'&&state?state.battleId:null;if(bid!==battle){battle=bid;states.clear();}
+  // forget glass whose hero has not been painted for a while (a battle ended, a unit removed); the battle id itself is not
+  // trusted here: it can change under a running battle and would make every shield vanish and be raised again
+  if(time-pruneAt>1000){pruneAt=time;for(const [id,s] of states)if(time-(s.seen||0)>3000)states.delete(id);}
   let st=states.get(u.id);if(st&&st.frame===time)return st;
   const cur=u.hp>0?liveShield(u):null,show=visible(u);
   if(cur){
@@ -98,7 +100,7 @@ const heroShields=(()=>{
    st.gone={at:time,kind:time-st.hitAt<BREAK_WINDOW?'break':'fade'};
   }
   if(st&&st.gone&&time-st.gone.at>GONE_MS){states.delete(u.id);return null;}
-  if(st)st.frame=time;
+  if(st){st.frame=time;st.seen=time;}
   return st;
  }
  // where and how big: everything scales with the hero's own body
@@ -193,7 +195,7 @@ const heroShields=(()=>{
   if(time!==lastKey){lastKey=time;const p=typeof performance!=='undefined'&&performance.now?performance.now():Date.now();lastNow=Math.max(lastNow+.001,p);}
   return lastNow;
  }
- function reset(){states.clear();warmed.clear();battle=null;}
+ function reset(){states.clear();warmed.clear();}
  return {drawBack:(ctx,u,time)=>drawBack(ctx,u,clock(time)),drawFront:(ctx,u,time)=>drawFront(ctx,u,clock(time)),reset,liveShield,states,LOOK_OF_HERO};
 })();
 function drawHeroShieldBack(context,unit,time){try{heroShields.drawBack(context,unit,time);}catch(error){if(typeof window!=='undefined')window.__HV_HERO_SHIELD_ERROR=String(error&&error.message||error);}}

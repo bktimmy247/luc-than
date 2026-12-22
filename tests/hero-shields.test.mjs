@@ -96,7 +96,7 @@ for(const [look,form] of Object.entries(LOOKS)){
  });
 }
 
-test('hidden while its hero is away from its slot, gone with a dead hero, and it starts again in a new battle',()=>{
+test('hidden while its hero is away from its slot, gone with a dead hero, and forgotten once its hero is no longer painted',()=>{
  const L=load();const S=L.sb.S;let away=false;L.sb.window.authoredShieldShownAtIdleSlot=()=>!away;
  const u={id:'u',x:500,y:600,hp:100,team:'player',statuses:[{type:'shieldLayer',sourceId:'s',sourceHeroId:'hero_splus_be_an',shieldRemaining:500}]};L.units.push(u);
  paint(L,u,1000);paint(L,u,1300);const before=L.draws;assert.ok(before>0);
@@ -106,7 +106,9 @@ test('hidden while its hero is away from its slot, gone with a dead hero, and it
  away=true;for(let t=1448;t<=2200;t+=16)paint(L,u,t);const gone=L.draws;paint(L,u,2216);assert.equal(L.draws,gone,'nothing painted while away');
  away=false;paint(L,u,2232);assert.equal(S.states.get('u').shownAt,2232,'raised again when it is back on its slot');
  u.hp=0;paint(L,u,2248);assert.equal(S.states.has('u'),false);
- u.hp=10;paint(L,u,2264);L.sb.state.battleId=2;paint(L,u,2280);assert.equal(S.states.get('u').shownAt,2280);
+ u.hp=10;paint(L,u,2264);L.sb.state.battleId=2;paint(L,u,2280);assert.equal(S.states.get('u').shownAt,2264,'a battle id change alone does not raise it again');
+ // a hero no longer painted is forgotten
+ paint(L,{id:'other',x:1,y:1,hp:1,statuses:[]},6000);assert.equal(S.states.has('u'),false);
 });
 
 test('a jump of the battle clock (a new round, a pause) does not make the shields vanish and be raised again',()=>{
