@@ -577,7 +577,7 @@ test('NYX v10: after the strike she steps back to the exact slot; a cut action s
   assert.ok(hitWall + l.returnDelayMs + l.returnMs <= wall, 'the step-back fits inside one attack cycle');
 });
 
-test('NYX v10: all other heroes keep their old lunge timing (no clipLeads/returnEarly)', () => {
+test('NYX v10: only NYX and Huyết Ảnh opt into clipLeads/returnEarly, all other heroes keep their old lunge timing', () => {
   const dirs = readdirSync('assets/characters');
   const changed = [];
   for (const d of dirs) {
@@ -589,5 +589,5 @@ test('NYX v10: all other heroes keep their old lunge timing (no clipLeads/return
       if (l && (l.clipLeads || l.returnEarly)) changed.push(`${d}:${kind}`);
     }
   }
-  assert.deepEqual(changed, ['nyx:basic'], 'only NYX basic opts into the new lunge timing');
+  assert.deepEqual(changed, ['huyet-anh:basic', 'nyx:basic'], 'only these basics opt into the new lunge timing');
 });
