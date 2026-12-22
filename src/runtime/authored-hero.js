@@ -4236,13 +4236,42 @@ function drawAuthoredSpearTubes(ctx,time){
    const hit=spec.hits[i],local=age-(hit-lead);if(local<0)continue;
    const lock=info.spearLock||(info.spearLock={}),tid=lock[i]||(lock[i]=info.plan&&info.plan[i]?info.plan[i].targets[0]:(info.targets||[])[Math.min(i,(info.targets||[]).length-1)]);
    const t=tid?getUnit(tid):null;if(!t)continue;
-   const th=authoredBodyHeight(t),sx=o.x+o.f*o.bh*.45,sy=o.y+Math.sin(i*2.1)*o.bh*.45,ex=t.x,ey=t.y-th*.5;
+   const th=authoredBodyHeight(t),fr=Array.isArray(st.from)?st.from[i]:null,sx=fr?o.x+o.f*o.bh*fr[0]:o.x+o.f*o.bh*.45,sy=fr?o.y+o.bh*fr[1]:o.y+Math.sin(i*2.1)*o.bh*.45,ex=t.x,ey=t.y-th*.5; // st.from[i]: where spear i sits on the tube ring at launch (owner 22/12/2026 reference frame)
    const vx=(ex-sx)/lead,vy=(ey-sy)/lead,x=sx+vx*local,y=sy+vy*local;
    if(x<-300||x>W0+300||y<-300||y>H0+300||local>lead+900)continue;
    const mirror=vx<0,angle=Math.atan2(vy,Math.abs(vx))*(mirror?-1:1);
    drawAuthoredVfxClip(ctx,def,st.spear,local%loopMs,x,y,o.bh*(Number(st.spearScale)||.27),{mirror,rotate:angle});
   }
+  if(st.fieldBooms)drawAuthoredSpearFieldBooms(ctx,info,spec,st,def,age,o);
  }
+}
+// spearTube.fieldBooms (owner 22/12/2026 "các vụ nổ cần to và nhân rộng hơn ko chỉ trên người địch"): purely visual
+// extra explosions spread over the enemy side of the field on every hit (seeded, so a replay draws the same field),
+// plus a wider burst on the last hit. They never touch damage or targets. Painted with the impact clip at `alpha`, so
+// heroes and HP bars stay readable under them; they land from the waist down (never over the HP bars); no additive
+// blend (no white).
+function drawAuthoredSpearFieldBooms(ctx,info,spec,st,def,age,o){
+ const fb=st.fieldBooms,key=fb.vfx||spec.impact?.vfx,c=key&&def.clips[key];if(!c)return;
+ const dur=c.frames*(c.frameMs||60);
+ if(!info.spearField){
+  const ids=new Set();(info.plan||[]).forEach(p=>(p?.targets||[]).forEach(id=>ids.add(id)));(info.targets||[]).forEach(id=>ids.add(id));
+  const us=[...ids].map(getUnit).filter(Boolean);if(!us.length)return;
+  const hs=us.map(authoredBodyHeight),bh=hs.reduce((a,b)=>a+b,0)/hs.length;
+  info.spearField={x0:Math.min(...us.map(t=>t.x))-bh*.35,x1:Math.max(...us.map(t=>t.x))+bh*.35,y0:Math.min(...us.map((t,k)=>t.y-hs[k]*.35)),y1:Math.max(...us.map(t=>t.y))+bh*.1,bh};
+ }
+ const F=info.spearField,rnd=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v);};
+ const per=Math.max(0,Math.floor(Number(fb.perHit)||2)),last=spec.hits.length-1,fin=Math.max(0,Math.floor(Number(fb.finale)||0));
+ ctx.save();ctx.globalAlpha*=Number(fb.alpha)||.8;
+ for(let i=0;i<=last;i++){
+  const n=per+(i===last?fin:0);
+  for(let k=0;k<n;k++){
+   const at=spec.hits[i]+k*(Number(fb.stagger)||45),local=age-at;if(local<0||local>dur)continue;
+   const seed=i*17+k*5+1,x=F.x0+(F.x1-F.x0)*rnd(seed),y=F.y0+(F.y1-F.y0)*rnd(seed+.37);
+   const sc=(Number(fb.scale)||2.4)*(.8+.4*rnd(seed+.71))*(i===last&&k>=per?1.25:1);
+   drawAuthoredVfxClip(ctx,def,key,local,x,y,F.bh*sc,{mirror:rnd(seed+.53)<.5});
+  }
+ }
+ ctx.restore();
 }
 // ---- hero.json battle.actions.ultimate.volley (Thổ A, owner 15/12/2026) ------------------------------------------
 // Owner: "dùng chiêu đánh thường ATK để làm thành ulti có thể ném nhiều người nhiều lượt hay nhiều lao hơn", with no
