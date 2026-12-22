@@ -47,7 +47,7 @@
       "power": 2.8,
       "target": "enemy",
       "hits": 5,
-      "desc": "Tan vào khói đen đỏ, hiện ra sau lưng mục tiêu, ưu tiên kẻ mang [Huyết Ấn]. Chém 4 nhát, nhập song kiếm chém một chữ X lớn rồi về chỗ khoanh tay: mọi vết chém cùng lúc vỡ tung. Tổng 200% Công nhân số địch còn sống (thấp nhất 280%), gần nửa dồn vào nhát kết liễu. Mục tiêu dưới 30% máu chịu thêm 25% sát thương."
+      "desc": "Tan vào khói đen đỏ, gọi bốn bóng máu vây quanh mục tiêu, ưu tiên kẻ mang [Huyết Ấn]. Mỗi bóng lao qua chém 1 nhát, rồi chính hắn lao tới chém một chữ X lớn: mọi vết chém cùng lúc vỡ tung. Tổng 200% Công nhân số địch còn sống (thấp nhất 280%), gần nửa dồn vào nhát kết liễu. Mục tiêu dưới 30% máu chịu thêm 25% sát thương."
     }
   }
 }

@@ -5,7 +5,7 @@
   },
   "clips": {
     "vfx-ult-x": {
-      "file": "vfx-ult-x-7626ce4c.webp",
+      "file": "vfx-ult-x-a9e97be2.webp",
       "frames": 8,
       "cols": 4,
       "rows": 2,
@@ -15,12 +15,12 @@
       "atlasHeight": 740,
       "frameMs": 60,
       "blend": "source-over",
-      "pivot": 230.0,
-      "foot": 185.0,
+      "pivot": 230,
+      "foot": 185,
       "role": "chữ X khổng lồ treo trên mục tiêu; khung 4-7 là lúc giữ",
-      "sha256": "7626ce4c3ffda8e61c818400030a11f72d1f00429ed2d70001d917c69e059b0d",
-      "bytes": 372082,
-      "keying": "khoá màu hiệu tuyến tính trên nền xanh, quầng đỏ gỡ ám xanh, sáng nhất 232"
+      "sha256": "a9e97be2b8dafa4f952bbeea1c1533f785270e03cd162f3b74f1427f3910154e",
+      "bytes": 314838,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh, quầng đỏ gỡ ám xanh, sáng nhất 232; lõi sáng đỏ hoá, không còn trắng"
     },
     "vfx-basic": {
       "file": "vfx-basic-1eea0def.webp",
@@ -59,7 +59,7 @@
       "keying": "khoá màu hiệu tuyến tính trên nền xanh, quầng đỏ gỡ ám xanh, sáng nhất 232"
     },
     "vfx-ult-burst": {
-      "file": "vfx-ult-burst-2042de1e.webp",
+      "file": "vfx-ult-burst-ce9885e9.webp",
       "frames": 14,
       "cols": 7,
       "rows": 2,
@@ -72,9 +72,9 @@
       "pivot": 180,
       "foot": 180,
       "role": "mọi dấu chém cùng vỡ: mảnh X bay ra, máu và khói đen đỏ",
-      "sha256": "2042de1e8ae1760b86ada0aaad719408924811fb71713a0ecbad66ac5f7eb20d",
-      "bytes": 573046,
-      "keying": "khoá màu hiệu tuyến tính trên nền xanh, quầng đỏ gỡ ám xanh, sáng nhất 232"
+      "sha256": "ce9885e9a0321b78a6d51a68fce4955e1b03c1a48b4985301ec02544f6939123",
+      "bytes": 560542,
+      "keying": "khoá màu hiệu tuyến tính trên nền xanh, quầng đỏ gỡ ám xanh, sáng nhất 232; lõi sáng đỏ hoá, không còn trắng"
     },
     "vfx-ult-smoke": {
       "file": "vfx-ult-smoke-3130439b.webp",
@@ -93,6 +93,42 @@
       "sha256": "3130439b4a364bd7725ee134db231f110c183ba9a1056ce440fccfc555498110",
       "bytes": 302772,
       "keying": "khoá màu hiệu tuyến tính trên nền xanh, quầng đỏ gỡ ám xanh, sáng nhất 232"
+    },
+    "vfx-ult-shade": {
+      "blend": "source-over",
+      "file": "vfx-ult-shade-d5246c26.webp",
+      "frames": 4,
+      "cols": 4,
+      "rows": 1,
+      "cellW": 336,
+      "cellH": 308,
+      "atlasWidth": 1344,
+      "atlasHeight": 308,
+      "frameMs": 60,
+      "pivot": 168.0,
+      "foot": 285.59999999999997,
+      "sha256": "d5246c2693909b21f3a7978a5f4a07acd0f1a6babe270fde21b1d7fd7de1253a",
+      "bytes": 82392,
+      "role": "bốn bóng máu lao qua mục tiêu, mỗi khung một dáng",
+      "keying": "dáng lấy từ các clip chủ dự án gửi, nhuộm đỏ máu"
+    },
+    "vfx-ult-crack": {
+      "blend": "source-over",
+      "file": "vfx-ult-crack-eb61af9e.webp",
+      "frames": 4,
+      "cols": 2,
+      "rows": 2,
+      "cellW": 600,
+      "cellH": 228,
+      "atlasWidth": 1200,
+      "atlasHeight": 456,
+      "frameMs": 45,
+      "pivot": 300,
+      "foot": 114,
+      "sha256": "eb61af9ee4feb504144913e4ac6317b504ce6926847f1dda858f8bbf2a6df5e5",
+      "bytes": 56798,
+      "role": "vết nứt đỏ dưới chân mục tiêu khi chữ X giáng xuống",
+      "keying": "vẽ bằng mã"
     }
   },
   "sfx": {
@@ -222,19 +258,6 @@
       ],
       "sha256": "c1da8c0fe3429bf789201a92165c75ee9f3321a22efdaf5a50108277c511f9cf",
       "durationMs": 550,
-      "sampleRate": 44100,
-      "channels": 1,
-      "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"
-    },
-    "huyet-anh-ultimate-sheath": {
-      "file": "huyet-anh/ultimate-sheath.wav",
-      "source": "ulti2.mp4",
-      "trim": [
-        2.878,
-        0.32
-      ],
-      "sha256": "66ee76def628f40bb2281030972453f60a21806f4346b141fa3880a33a82d596",
-      "durationMs": 320,
       "sampleRate": 44100,
       "channels": 1,
       "provenance": "âm thanh trong clip chủ dự án gửi 22/12/2026; cắt và chỉnh mức, không pha thêm; chờ chủ dự án nghe duyệt"

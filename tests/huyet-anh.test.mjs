@@ -65,31 +65,32 @@ const hero=JSON.parse(read('assets/characters/huyet-anh/hero.json')),vfx=JSON.pa
 const src=read('src/runtime/authored-hero.js');
 function sandbox(){
  const cut=src.slice(src.indexOf('function authoredCutClips('));
- const box={authoredBodyHeight:()=>200,authoredFacing:u=>u.team===2?-1:1,Number,Math,Promise};vm.createContext(box);vm.runInContext(cut,box);return box;
+ const box={authoredBodyHeight:()=>200,authoredFacing:u=>u.team===2?-1:1,Number,Math};vm.createContext(box);vm.runInContext(cut,box);return box;
 }
-test('ultimate order: vanish, behind the target, four cuts, giant X, home, arms folded, then everything bursts at once',()=>{
- const s=ult.shadowStep,frame=t=>Math.floor(t/(meta.ultimate.durationMs/meta.ultimate.frames));
- assert.ok(s.outAt<s.arriveAt&&s.arriveAt<ult.hits[0]&&ult.hits[3]<ult.cuts.cross.at&&ult.cuts.cross.at<s.returnAt&&s.returnAt<s.homeAt&&s.homeAt<ult.hits[4]);
- assert.ok(frame(s.homeAt)>=24&&frame(ult.hits[4])>=30,'sheathing is painted at home, the burst waits for the folded arms');
- const {authoredCutMarks}=sandbox(),n=t=>authoredCutMarks(ult,t).length;
- assert.deepEqual([700,810,1080,1300,1580,1900,2949].map(n),[0,1,2,3,4,5,5]);
- const boom=authoredCutMarks(ult,2950);assert.equal(boom.length,1);assert.equal(boom[0].vfx,'vfx-ult-burst');
+const act=ult.acting,HT=ult.hits;
+test('ultimate order: gone into smoke, four blood shadows cut through the target, then his own cross breaks every cut at once',()=>{
+ const {authoredCutMarks,authoredActingPlan,authoredActingPose}=sandbox(),n=t=>authoredCutMarks(ult,t).length;
+ assert.equal(HT.length,5);assert.deepEqual([HT[0]-1,...HT.slice(0,4),HT[4]-1].map(n),[0,1,2,3,4,4]);
+ const boom=authoredCutMarks(ult,HT[4]);assert.equal(boom.length,1);assert.equal(boom[0].vfx,'vfx-ult-burst');
+ for(const [team,x,tx] of [[1,100,700],[2,700,100]]){
+  const f=team===1?1:-1,p=authoredActingPlan(act,{team,x,y:50},{id:'t',x:tx,y:60}),body=t=>authoredActingPose(p,act.keys,t),side=q=>(q.x-tx)*f;
+  assert.equal(act.clones.length,4);
+  act.clones.forEach((c,i)=>{const a=authoredActingPose(p,c.keys,HT[i]-60),b=authoredActingPose(p,c.keys,HT[i]+45);assert.ok(side(a)*side(b)<0,`shadow ${i+1} crosses the target on its own hit`);});
+  assert.equal(body(HT[0]).a,0,'the body is away while the shadows cut');
+  assert.ok(side(body(1640))<side(body(HT[4]))&&side(body(HT[4]))<0,'he leans back, then lunges at the target');
+  assert.ok(body(1735).rot-body(1640).rot>=25,'the whole body swings into the last cut');
+  const end=body(ult.recovery);assert.equal(end.x,x);assert.equal(end.y,50);assert.equal(end.a,1);assert.equal(end.home,true,'he stands on his own square again');
+ }
 });
-test('shadowStep stands behind the target facing back, returns home mid-clip, and a skipped or broken action still ends at home',async()=>{
- const box=sandbox(),actor={x:100,y:50,team:1},foe={id:'t',x:500,y:60};
- const info={spec:ult,actor,shadow:box.authoredShadowPlan(ult.shadowStep,actor,foe)},seen=[];
- await box.authoredShadowRun(info,async at=>{seen.push([at,actor.x,info.shadow.hidden,info.shadow.flip]);return true;});
- assert.ok(info.shadow.anchor.x>foe.x,'behind, not in front');
- assert.deepEqual(seen.filter(r=>[ult.shadowStep.outAt,ult.shadowStep.arriveAt,ult.shadowStep.returnAt,ult.shadowStep.homeAt].includes(r[0])).map(r=>[r[1]>foe.x,r[2],r[3]]),[[false,false,false],[false,true,false],[true,false,true],[true,true,true]]);
- assert.equal(actor.x,100);assert.equal(info.shadow.flip,false);assert.equal(info.shadow.hidden,false);assert.equal(info.shadow.puffs.length,4);
- const broken={spec:ult,actor,shadow:box.authoredShadowPlan(ult.shadowStep,actor,foe)};
- await box.authoredShadowRun(broken,async at=>at<ult.shadowStep.returnAt);assert.notEqual(actor.x,100);box.authoredShadowHome(broken);assert.equal(actor.x,100);
- assert.match(src,/if\(info\.shadow&&state\.battleId===battleId\)authoredShadowHome\(info\);/);
- const enemy={x:900,y:50,team:2};assert.ok(box.authoredShadowPlan(ult.shadowStep,enemy,foe).anchor.x<foe.x,'mirrored for the enemy side');
+test('the cast only names frames the atlas has, and draws without moving the hero in the engine',()=>{
+ for(const [,f] of act.frames)assert.ok(f>=0&&f<meta.ultimate.frames);
+ for(const c of act.clones)assert.ok(c.frame<vfx[c.vfx].frames);
+ assert.ok(act.keys.at(-1).at<ult.recovery);
+ const code=src.slice(src.indexOf('function authoredActingPlan('),src.indexOf('function authoredActingClips('));assert.doesNotMatch(code,/actor\.[xy]=|\bu\.[xy]=/);
 });
 test('every clip and cue the actions name is packaged, and no effect flashes white',()=>{
  for(const a of Object.values(hero.battle.actions)){
-  for(const id of [a.shadowStep?.smoke?.vfx,a.cuts.vfx,a.cuts.cross?.vfx,a.cuts.burst.vfx].filter(Boolean))assert.ok(vfx[id],id);
+  for(const id of [a.cuts.vfx,a.cuts.burst.vfx,...[...(a.acting?.layers||[]),...(a.acting?.clones||[])].map(x=>x.vfx)])assert.ok(vfx[id],id);
   for(const s of a.sfx)assert.ok(hero.sfx[s.cue],s.cue);
   const colors=JSON.stringify(a.cinematic).match(/#[0-9a-f]{6}/gi);assert.ok(colors.length);for(const c of colors)assert.ok(parseInt(c.slice(3,5),16)<96&&parseInt(c.slice(5,7),16)<96,c+' must stay dark red');
   assert.equal(a.cinematic.impact?.flash||0,0);assert.ok(a.cinematic.feel.victim.color,'victim light has its own colour');

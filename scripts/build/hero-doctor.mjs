@@ -53,11 +53,7 @@ export async function doctorSource(root) {
   const kits = /const AUTHORED_KITS=\{([^\n]*)\};/.exec(mechanics)?.[1] || '';
   for (const entry of heroes) {
     const { hero, meta } = entry, label = hero.slug, d = battleDescriptor(entry);
-    // An ultimate painted from several source clips may declare its own frame count (hero.json clipFrames.ultimate).
-    // The other clips stay on the shared contract, and every page still has to fit the decode budget below.
-    const declared = hero.clipFrames || {};
-    for (const [clip, n] of Object.entries(declared)) if (clip !== 'ultimate' || !Number.isInteger(n) || n < REQUIRED_CLIPS.ultimate || n > 48) fail(`${label}: clipFrames.${clip}=${n} is not allowed (only ultimate, ${REQUIRED_CLIPS.ultimate} to 48 frames)`);
-    for (const [clip, frames] of Object.entries({ ...REQUIRED_CLIPS, ...(declared.ultimate ? { ultimate: declared.ultimate } : {}) })) {
+    for (const [clip, frames] of Object.entries(REQUIRED_CLIPS)) {
       const c = meta.clips[clip];
       if (!c) { fail(`${label}: required clip ${clip} missing`); continue; }
       if (c.frames !== frames) fail(`${label}: ${clip} has ${c.frames} frames, contract is ${frames}`);

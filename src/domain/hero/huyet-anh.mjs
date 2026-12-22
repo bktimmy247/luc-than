@@ -24,7 +24,7 @@ export const HUYET_ANH_HERO = Object.freeze({
     basic: Object.freeze({ id: 'huyet_anh.basic', name: "Song Ảnh Đoạt Mệnh", description: "Rút song kiếm lướt tới địch hàng sau còn % máu thấp nhất, chém chéo 2 nhát rồi tra kiếm ngay, mỗi nhát 70% Công. Nhát thứ hai đặt [Huyết Ấn] 2 hiệp: mỗi hiệp rút 5% máu tối đa (nhiều nhất bằng 100% Công).", target: '1 địch', cost: 0, cooldown: 0 }),
     // Display-only alias required by the S+ hero contract; combat blocks the skill slot.
     skill: Object.freeze({ id: 'huyet_anh.skill', name: "Song Ảnh Đoạt Mệnh", description: "Alias hiển thị của đòn thường, Huyết Ảnh không có Skill tiêu hao riêng.", target: '1 địch', cost: 0, cooldown: 0 }),
-    ultimate: Object.freeze({ id: 'huyet_anh.ultimate', name: "Huyết Nguyệt Vô Ảnh", description: "Tan vào khói đen đỏ, hiện ra sau lưng mục tiêu, ưu tiên kẻ mang [Huyết Ấn]. Chém 4 nhát, nhập song kiếm chém một chữ X lớn rồi về chỗ khoanh tay: mọi vết chém cùng lúc vỡ tung. Tổng 200% Công nhân số địch còn sống (thấp nhất 280%), gần nửa dồn vào nhát kết liễu. Mục tiêu dưới 30% máu chịu thêm 25% sát thương.", target: '1 địch',
+    ultimate: Object.freeze({ id: 'huyet_anh.ultimate', name: "Huyết Nguyệt Vô Ảnh", description: "Tan vào khói đen đỏ, gọi bốn bóng máu vây quanh mục tiêu, ưu tiên kẻ mang [Huyết Ấn]. Mỗi bóng lao qua chém 1 nhát, rồi chính hắn lao tới chém một chữ X lớn: mọi vết chém cùng lúc vỡ tung. Tổng 200% Công nhân số địch còn sống (thấp nhất 280%), gần nửa dồn vào nhát kết liễu. Mục tiêu dưới 30% máu chịu thêm 25% sát thương.", target: '1 địch',
       effects: ["280% sát thương"], cost: 60, cooldown: 0 })
   })
 });

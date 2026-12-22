@@ -38,7 +38,7 @@
     "ultimate": {
       "name": "Huyết Nguyệt Vô Ảnh",
       "cost": 60,
-      "desc": "Tan vào khói đen đỏ, hiện ra sau lưng mục tiêu, ưu tiên kẻ mang [Huyết Ấn]. Chém 4 nhát, nhập song kiếm chém một chữ X lớn rồi về chỗ khoanh tay: mọi vết chém cùng lúc vỡ tung. Tổng 200% Công nhân số địch còn sống (thấp nhất 280%), gần nửa dồn vào nhát kết liễu. Mục tiêu dưới 30% máu chịu thêm 25% sát thương.",
+      "desc": "Tan vào khói đen đỏ, gọi bốn bóng máu vây quanh mục tiêu, ưu tiên kẻ mang [Huyết Ấn]. Mỗi bóng lao qua chém 1 nhát, rồi chính hắn lao tới chém một chữ X lớn: mọi vết chém cùng lúc vỡ tung. Tổng 200% Công nhân số địch còn sống (thấp nhất 280%), gần nửa dồn vào nhát kết liễu. Mục tiêu dưới 30% máu chịu thêm 25% sát thương.",
       "fx": {
         "kind": "damage",
         "target": "enemy",
@@ -50,9 +50,6 @@
     "portrait": "assets/characters/huyet-anh/portrait-74aaf951.webp"
   },
   "clipsMeta": "runtime-meta.json",
-  "clipFrames": {
-    "ultimate": 35
-  },
   "vfxBase": "assets/vfx/huyet-anh/",
   "vfxMeta": "assets/vfx/huyet-anh/provenance.json",
   "battle": {
@@ -130,26 +127,27 @@
       },
       "ultimate": {
         "clip": "ultimate",
-        "release": 450,
+        "release": 400,
         "hits": [
-          810,
-          1080,
-          1300,
-          1580,
-          2950
+          950,
+          1050,
+          1150,
+          1250,
+          1740
         ],
-        "vfxEnd": 3680,
-        "recovery": 3700,
-        "holdLastMs": 550,
+        "vfxEnd": 3060,
+        "recovery": 3100,
         "sfx": [
           {
             "cue": "huyet-anh-ultimate",
             "at": "release",
-            "lead": 450
+            "lead": 400
           },
           {
             "cue": "huyet-anh-ultimate-vanish",
-            "at": "release"
+            "at": "hit",
+            "hit": 0,
+            "lead": 560
           },
           {
             "cue": "huyet-anh-ultimate-cut-1",
@@ -175,13 +173,7 @@
             "cue": "huyet-anh-ultimate-cross",
             "at": "hit",
             "hit": 4,
-            "lead": 1050
-          },
-          {
-            "cue": "huyet-anh-ultimate-sheath",
-            "at": "hit",
-            "hit": 4,
-            "lead": 340
+            "lead": 140
           },
           {
             "cue": "huyet-anh-ultimate-hit",
@@ -189,95 +181,670 @@
             "hit": 4
           }
         ],
-        "shadowStep": {
-          "outAt": 450,
-          "arriveAt": 560,
-          "returnAt": 2130,
-          "homeAt": 2230,
-          "distanceBodies": 0.55,
-          "smoke": {
-            "vfx": "vfx-ult-smoke",
-            "scale": 1.25,
-            "lead": 110,
-            "cut": 150
-          }
-        },
         "cuts": {
           "vfx": "vfx-ult-cut",
-          "scale": 0.24,
+          "scale": 0.27,
           "marks": [
             {
               "hit": 0,
-              "rotate": -24,
-              "dy": -0.1
+              "rotate": 40
             },
             {
               "hit": 1,
-              "rotate": 31,
-              "dy": 0.02
+              "rotate": -40
             },
             {
               "hit": 2,
-              "rotate": -52,
-              "dx": 0.05
+              "rotate": -20,
+              "dy": 0.05
             },
             {
               "hit": 3,
-              "rotate": 8,
-              "dy": 0.13
+              "rotate": 20,
+              "dy": -0.05
             }
           ],
-          "cross": {
-            "vfx": "vfx-ult-x",
-            "at": 1900,
-            "scale": 1.55
-          },
           "burst": {
             "vfx": "vfx-ult-burst",
             "hit": 4,
-            "scale": 2.1
+            "scale": 2.4
           }
         },
+        "acting": {
+          "keys": [
+            {
+              "at": 0
+            },
+            {
+              "at": 140
+            },
+            {
+              "at": 340,
+              "sx": 1.06,
+              "sy": 0.88,
+              "rot": 5,
+              "ease": "out"
+            },
+            {
+              "at": 410,
+              "a": 0,
+              "sy": 1.1,
+              "sx": 0.9
+            },
+            {
+              "at": 1360,
+              "ref": "target",
+              "dx": -1.35,
+              "dy": 0.06,
+              "s": 1.15,
+              "sx": 1,
+              "sy": 1,
+              "rot": 0,
+              "a": 0,
+              "ease": "step"
+            },
+            {
+              "at": 1430,
+              "a": 1,
+              "ease": "out"
+            },
+            {
+              "at": 1640,
+              "dx": -1.62,
+              "rot": -13,
+              "sx": 0.97,
+              "sy": 1.05,
+              "ease": "out",
+              "shake": 0.01
+            },
+            {
+              "at": 1735,
+              "dx": -0.62,
+              "rot": 14,
+              "s": 1.26,
+              "sx": 1.2,
+              "sy": 0.9,
+              "ease": "in"
+            },
+            {
+              "at": 1840,
+              "dx": -0.52,
+              "rot": 8,
+              "s": 1.2,
+              "sx": 1,
+              "sy": 1,
+              "ease": "hit"
+            },
+            {
+              "at": 2300,
+              "rot": 2,
+              "s": 1.14
+            },
+            {
+              "at": 2660
+            },
+            {
+              "at": 2740,
+              "a": 0
+            },
+            {
+              "at": 2741,
+              "ref": "home",
+              "dx": 0,
+              "dy": 0,
+              "rot": 0,
+              "s": 1
+            },
+            {
+              "at": 2830,
+              "a": 1
+            }
+          ],
+          "frames": [
+            [
+              0,
+              0
+            ],
+            [
+              140,
+              1
+            ],
+            [
+              185,
+              2
+            ],
+            [
+              230,
+              3
+            ],
+            [
+              275,
+              4
+            ],
+            [
+              320,
+              5
+            ],
+            [
+              1350,
+              6
+            ],
+            [
+              1490,
+              7
+            ],
+            [
+              1640,
+              8
+            ],
+            [
+              1710,
+              9
+            ],
+            [
+              2060,
+              10
+            ],
+            [
+              2240,
+              11
+            ],
+            [
+              2310,
+              12
+            ],
+            [
+              2380,
+              13
+            ],
+            [
+              2450,
+              14
+            ],
+            [
+              2520,
+              15
+            ],
+            [
+              2590,
+              16
+            ],
+            [
+              2660,
+              17
+            ],
+            [
+              2741,
+              0
+            ]
+          ],
+          "ghosts": [
+            {
+              "from": 1645,
+              "to": 1715,
+              "every": 24,
+              "ms": 280,
+              "alpha": 0.32
+            }
+          ],
+          "shade": {
+            "alpha": 0.58,
+            "from": 140,
+            "full": 480,
+            "to": 2150,
+            "out": 420,
+            "hole": 1.25
+          },
+          "lines": [
+            {
+              "at": 1640,
+              "ms": 240,
+              "rot": 4,
+              "n": 36
+            }
+          ],
+          "clones": [
+            {
+              "vfx": "vfx-ult-shade",
+              "frame": 0,
+              "ghosts": [
+                {
+                  "from": 895,
+                  "to": 1000,
+                  "every": 12,
+                  "ms": 280,
+                  "alpha": 0.45
+                }
+              ],
+              "keys": [
+                {
+                  "at": 450,
+                  "ref": "target",
+                  "dx": -1.2,
+                  "dy": -0.6,
+                  "rot": 16,
+                  "s": 0.98,
+                  "a": 0,
+                  "flip": false
+                },
+                {
+                  "at": 540,
+                  "a": 0.96,
+                  "ease": "out"
+                },
+                {
+                  "at": 890,
+                  "dx": -1.3679999999999999,
+                  "sx": 1.05,
+                  "sy": 0.92,
+                  "ease": "io"
+                },
+                {
+                  "at": 995,
+                  "dx": 1.5,
+                  "dy": 0.36,
+                  "sx": 1.28,
+                  "sy": 0.88,
+                  "rot": 20,
+                  "ease": "linear"
+                },
+                {
+                  "at": 1140,
+                  "dx": 1.68,
+                  "a": 0,
+                  "ease": "out"
+                }
+              ]
+            },
+            {
+              "vfx": "vfx-ult-shade",
+              "frame": 3,
+              "ghosts": [
+                {
+                  "from": 995,
+                  "to": 1100,
+                  "every": 12,
+                  "ms": 280,
+                  "alpha": 0.45
+                }
+              ],
+              "keys": [
+                {
+                  "at": 540,
+                  "ref": "target",
+                  "dx": 1.2,
+                  "dy": -0.6,
+                  "rot": -16,
+                  "s": 0.98,
+                  "a": 0,
+                  "flip": true
+                },
+                {
+                  "at": 630,
+                  "a": 0.96,
+                  "ease": "out"
+                },
+                {
+                  "at": 990,
+                  "dx": 1.3679999999999999,
+                  "sx": 1.05,
+                  "sy": 0.92,
+                  "ease": "io"
+                },
+                {
+                  "at": 1095,
+                  "dx": -1.5,
+                  "dy": 0.36,
+                  "sx": 1.28,
+                  "sy": 0.88,
+                  "rot": -20,
+                  "ease": "linear"
+                },
+                {
+                  "at": 1240,
+                  "dx": -1.68,
+                  "a": 0,
+                  "ease": "out"
+                }
+              ]
+            },
+            {
+              "vfx": "vfx-ult-shade",
+              "frame": 2,
+              "ghosts": [
+                {
+                  "from": 1095,
+                  "to": 1200,
+                  "every": 12,
+                  "ms": 280,
+                  "alpha": 0.45
+                }
+              ],
+              "keys": [
+                {
+                  "at": 630,
+                  "ref": "target",
+                  "dx": -1.2,
+                  "dy": 0.42,
+                  "rot": 0,
+                  "s": 0.98,
+                  "a": 0,
+                  "flip": false
+                },
+                {
+                  "at": 720,
+                  "a": 0.96,
+                  "ease": "out"
+                },
+                {
+                  "at": 1090,
+                  "dx": -1.3679999999999999,
+                  "sx": 1.05,
+                  "sy": 0.92,
+                  "ease": "io"
+                },
+                {
+                  "at": 1195,
+                  "dx": 1.5,
+                  "dy": -0.5,
+                  "sx": 1.28,
+                  "sy": 0.88,
+                  "rot": -14,
+                  "ease": "linear"
+                },
+                {
+                  "at": 1340,
+                  "dx": 1.68,
+                  "a": 0,
+                  "ease": "out"
+                }
+              ]
+            },
+            {
+              "vfx": "vfx-ult-shade",
+              "frame": 1,
+              "ghosts": [
+                {
+                  "from": 1195,
+                  "to": 1300,
+                  "every": 12,
+                  "ms": 280,
+                  "alpha": 0.45
+                }
+              ],
+              "keys": [
+                {
+                  "at": 720,
+                  "ref": "target",
+                  "dx": 1.2,
+                  "dy": 0.42,
+                  "rot": 0,
+                  "s": 0.98,
+                  "a": 0,
+                  "flip": true
+                },
+                {
+                  "at": 810,
+                  "a": 0.96,
+                  "ease": "out"
+                },
+                {
+                  "at": 1190,
+                  "dx": 1.3679999999999999,
+                  "sx": 1.05,
+                  "sy": 0.92,
+                  "ease": "io"
+                },
+                {
+                  "at": 1295,
+                  "dx": -1.5,
+                  "dy": -0.5,
+                  "sx": 1.28,
+                  "sy": 0.88,
+                  "rot": 14,
+                  "ease": "linear"
+                },
+                {
+                  "at": 1440,
+                  "dx": -1.68,
+                  "a": 0,
+                  "ease": "out"
+                }
+              ]
+            }
+          ],
+          "layers": [
+            {
+              "vfx": "vfx-ult-smoke",
+              "z": "mid",
+              "at": 300,
+              "ref": "home",
+              "dx": 0,
+              "dy": 0,
+              "s": 1.3
+            },
+            {
+              "vfx": "vfx-ult-smoke",
+              "z": "mid",
+              "at": 420,
+              "ref": "target",
+              "dx": -1.2,
+              "dy": -0.6,
+              "s": 1.15
+            },
+            {
+              "vfx": "vfx-ult-smoke",
+              "z": "mid",
+              "at": 510,
+              "ref": "target",
+              "dx": 1.2,
+              "dy": -0.6,
+              "s": 1.15
+            },
+            {
+              "vfx": "vfx-ult-smoke",
+              "z": "mid",
+              "at": 600,
+              "ref": "target",
+              "dx": -1.2,
+              "dy": 0.42,
+              "s": 1.15
+            },
+            {
+              "vfx": "vfx-ult-smoke",
+              "z": "mid",
+              "at": 690,
+              "ref": "target",
+              "dx": 1.2,
+              "dy": 0.42,
+              "s": 1.15
+            },
+            {
+              "vfx": "vfx-ult-cut",
+              "z": "over",
+              "at": 900,
+              "ms": 400,
+              "span": [
+                [
+                  "target",
+                  -1.62,
+                  -1.1
+                ],
+                [
+                  "target",
+                  1.7999999999999998,
+                  -0.06
+                ]
+              ],
+              "draw": 90,
+              "sy": 0.62,
+              "out": 200,
+              "frameMs": 70
+            },
+            {
+              "vfx": "vfx-ult-cut",
+              "z": "over",
+              "at": 1000,
+              "ms": 400,
+              "span": [
+                [
+                  "target",
+                  1.62,
+                  -1.1
+                ],
+                [
+                  "target",
+                  -1.7999999999999998,
+                  -0.06
+                ]
+              ],
+              "draw": 90,
+              "sy": 0.62,
+              "out": 200,
+              "frameMs": 70
+            },
+            {
+              "vfx": "vfx-ult-cut",
+              "z": "over",
+              "at": 1100,
+              "ms": 400,
+              "span": [
+                [
+                  "target",
+                  -1.62,
+                  -0.08000000000000002
+                ],
+                [
+                  "target",
+                  1.7999999999999998,
+                  -0.9199999999999999
+                ]
+              ],
+              "draw": 90,
+              "sy": 0.62,
+              "out": 200,
+              "frameMs": 70
+            },
+            {
+              "vfx": "vfx-ult-cut",
+              "z": "over",
+              "at": 1200,
+              "ms": 400,
+              "span": [
+                [
+                  "target",
+                  1.62,
+                  -0.08000000000000002
+                ],
+                [
+                  "target",
+                  -1.7999999999999998,
+                  -0.9199999999999999
+                ]
+              ],
+              "draw": 90,
+              "sy": 0.62,
+              "out": 200,
+              "frameMs": 70
+            },
+            {
+              "vfx": "vfx-ult-smoke",
+              "z": "mid",
+              "at": 1340,
+              "ref": "target",
+              "dx": -1.35,
+              "dy": 0.06,
+              "s": 1.3
+            },
+            {
+              "vfx": "vfx-ult-x",
+              "z": "over",
+              "at": 1735,
+              "ms": 420,
+              "ref": "target",
+              "dx": 0,
+              "dy": -0.5,
+              "s": 2.5,
+              "out": 260,
+              "frameMs": 70,
+              "grow": [
+                0.85,
+                1.05
+              ],
+              "growMs": 120
+            },
+            {
+              "vfx": "vfx-ult-crack",
+              "z": "floor",
+              "at": 1740,
+              "ms": 1200,
+              "out": 450,
+              "ref": "target",
+              "dx": 0,
+              "dy": 0.02,
+              "s": 1.25
+            },
+            {
+              "vfx": "vfx-ult-smoke",
+              "z": "mid",
+              "at": 2640,
+              "ref": "target",
+              "dx": -0.5,
+              "dy": 0.06,
+              "s": 1.3
+            },
+            {
+              "vfx": "vfx-ult-smoke",
+              "z": "mid",
+              "at": 2710,
+              "ref": "home",
+              "dx": 0,
+              "dy": 0,
+              "s": 1.3
+            }
+          ],
+          "size": 1.16
+        },
         "cinematic": {
-          "source": "thiết kế chủ dự án 22/12/2026; không có lớp chớp trắng nào",
+          "source": "chủ dự án 22/12/2026 \"nhìn ko có lực\"; không có lớp chớp trắng nào",
           "dim": {
             "color": "#0a0305",
-            "alpha": 0.42,
-            "from": 200,
-            "full": 450,
-            "to": 2950,
-            "out": 500
+            "alpha": 0.34,
+            "from": 120,
+            "full": 400,
+            "to": 1990,
+            "out": 450
           },
           "impact": {
             "hit": 4,
             "flash": 0,
-            "shake": 7,
-            "shakeMs": 420
+            "shake": 13,
+            "shakeMs": 460
           },
           "zoom": {
-            "from": 2910,
-            "full": 2950,
-            "to": 3200,
-            "out": 450,
-            "amount": 0.05,
+            "from": 1580,
+            "full": 1740,
+            "to": 1980,
+            "out": 420,
+            "amount": 0.07,
             "focus": "enemies"
           },
           "slowmo": {
-            "at": 2950,
-            "ms": 6,
+            "at": 1740,
+            "ms": 7,
             "factor": 0.06
           },
           "laps": {
-            "hold": 40,
-            "shake": 3,
-            "shakeGrow": 0.2,
+            "hold": 34,
+            "shake": 4,
+            "shakeGrow": 0.25,
             "flash": 0.4,
-            "flashMs": 120,
-            "knock": 0.05,
-            "lift": 0.012,
+            "flashMs": 110,
+            "knock": 0.08,
+            "lift": 0.02,
             "grow": 0.15,
-            "knockMs": 90,
-            "recoverMs": 220,
+            "knockMs": 80,
+            "recoverMs": 200,
             "color": "#8e1620"
           },
           "feel": {
@@ -285,22 +852,22 @@
             "victim": {
               "flash": 0.75,
               "flashMs": 170,
-              "knock": 0.18,
-              "lift": 0.04,
+              "knock": 0.32,
+              "lift": 0.07,
               "delay": 60,
               "knockMs": 140,
-              "recoverMs": 520,
+              "recoverMs": 560,
               "color": "#8e1620"
             },
             "shock": {
-              "radius": 1.7,
-              "strength": 0.08,
-              "ms": 520,
+              "radius": 2,
+              "strength": 0.1,
+              "ms": 560,
               "squash": 0.42
             },
             "scorch": {
               "ms": 1500,
-              "alpha": 0.28,
+              "alpha": 0.3,
               "glow": "#7d1018"
             }
           }
@@ -325,7 +892,6 @@
     "huyet-anh-ultimate-cut-3": "huyet-anh/ultimate-cut-3.wav",
     "huyet-anh-ultimate-cut-4": "huyet-anh/ultimate-cut-4.wav",
     "huyet-anh-ultimate-cross": "huyet-anh/ultimate-cross.wav",
-    "huyet-anh-ultimate-sheath": "huyet-anh/ultimate-sheath.wav",
     "huyet-anh-ultimate-hit": "huyet-anh/ultimate-hit.wav",
     "huyet-anh-hit": "huyet-anh/hit.wav"
   },
@@ -336,9 +902,9 @@
     "battle"
   ],
   "approval": {
-    "animation": "kiemthe-sixstate-20261222-111212-uniform: 8 clip chủ dự án gửi 22/12/2026, tuyệt kỹ 35 khung chọn từ cả 3 clip; chờ duyệt",
-    "vfx": "tách từ 3 clip tuyệt kỹ của chủ dự án; chờ duyệt",
+    "animation": "kiemthe-sixstate-20261222-111212-uniform: 8 clip chủ dự án gửi 22/12/2026, tuyệt kỹ 18 khung chọn từ các clip đó; chủ dự án chọn Tứ Ảnh Tuyệt Sát qua video 22/12/2026",
+    "vfx": "tách từ 3 clip tuyệt kỹ của chủ dự án; duyệt cùng video ulti 22/12/2026",
     "sfx": "cắt từ âm trong các clip, tiếng trầm kết liễu từ thư viện Pixabay của game; chờ nghe duyệt",
-    "timing": "khớp mốc theo khung vẽ; chờ duyệt"
+    "timing": "nhịp ulti duyệt qua video 22/12/2026"
   }
 }
