@@ -1,6 +1,8 @@
 import { hashPassword, randomId, signToken, usernameFromEmail, verifyPassword, verifyToken } from './crypto.mjs';
 import { BROADCAST_COOLDOWN_MS, buildBroadcast, cleanGuildName } from '../domain/social/broadcast.mjs';
+import { buildBroadcastCatalog, verifyBroadcastData } from '../domain/social/broadcast-catalog.mjs';
 import { redeemGiftCode } from '../domain/profile/gift-codes.mjs';
+import { buildSaveCatalog, checkProfileSanity, checkSaveSanity } from '../domain/profile/save-sanity.mjs';
 
 const USER_RE = /^[A-Za-z0-9_]{3,16}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -51,6 +53,16 @@ export function createApp(deps) {
   const fetchImpl = deps.fetchImpl || globalThis.fetch;
   const gifts = deps.gifts || {};
   const giftIndex = deps.giftIndex || { currencies: [], heroes: [], items: [], pets: [] };
+  let broadcastCatalog = deps.broadcastCatalog || null;
+  const getBroadcastCatalog = () => (broadcastCatalog ||= buildBroadcastCatalog());
+  // Ke hoach #543 viec 1.3: SAVE_SANITY_MODE=log|enforce, mac dinh log (chi ghi log, van luu).
+  let saveCatalog = deps.saveCatalog || null;
+  const getSaveCatalog = () => (saveCatalog ||= buildSaveCatalog());
+  const saveSanityMode = () => {
+    const raw = String(deps.saveSanityMode ?? (typeof process !== 'undefined' ? process.env.SAVE_SANITY_MODE : '') ?? '').toLowerCase();
+    return raw === 'enforce' ? 'enforce' : 'log';
+  };
+  const sanityLog = deps.sanityLog || ((...args) => console.warn(...args));
 
   async function currentUser(ctx) {
     const token = bearer(ctx.headers);
@@ -395,8 +407,17 @@ export function createApp(deps) {
     if (m === 'POST' && path === '/api/gift') {
       const preview = redeemGiftCode({ codes: [], gold: 0, gems: 0 }, body.code || query.code, gifts);
       if (!preview.ok) return fail(400, preview.msg);
+      // Ke hoach #543 viec 1.1: nguoi da dang nhap chi nhan moi ma mot lan (ghi o may chu).
+      const giftUser = await currentUser(ctx);
+      let recorded = false;
+      if (giftUser) {
+        const first = await store.claimGiftCode(giftUser.id, preview.key);
+        if (!first) return { status: 409, json: { code: 'GIFT_ALREADY_CLAIMED', error: 'Mã này đã nhận rồi.' } };
+        recorded = true;
+      }
       return ok({
         ok: true,
+        recorded,
         key: preview.key,
         label: preview.label,
         gold: preview.gold,
@@ -414,6 +435,11 @@ export function createApp(deps) {
 
     const user = await currentUser(ctx);
 
+    if (m === 'GET' && path === '/api/gift/claims') {
+      if (!user) return fail(401, 'Chưa đăng nhập.');
+      return ok({ ok: true, codes: await store.listGiftClaims(user.id) });
+    }
+
     if (m === 'GET' && path === '/api/save') {
       if (!user) return fail(401, 'Chưa đăng nhập.');
       return ok(await store.getSaveRecord(user.id));
@@ -428,6 +454,12 @@ export function createApp(deps) {
       }
       const size = Buffer.byteLength(JSON.stringify(save));
       if (size > SAVE_LIMIT) return fail(413, 'Bản lưu quá lớn.');
+      const sanity = checkSaveSanity(save, getSaveCatalog());
+      if (!sanity.ok) {
+        const mode = saveSanityMode();
+        sanityLog('[save-sanity]', JSON.stringify({ mode, userId: user.id, problems: sanity.problems.slice(0, 20) }));
+        if (mode === 'enforce') return { status: 422, json: { error: 'Bản lưu có số liệu không hợp lệ, không đồng bộ được.', code: 'SAVE_INSANE', problems: sanity.problems.slice(0, 50) } };
+      }
       const version = await store.putSaveIfVersion(user.id, save, body.expectedVersion);
       if (version === null) return { status: 409, json: { error: 'Tiến trình đã thay đổi trên thiết bị khác. Hãy tải lại bản lưu trước khi đồng bộ.', code: 'SAVE_CONFLICT' } };
       return ok({ ok: true, version });
@@ -435,6 +467,11 @@ export function createApp(deps) {
 
     if (m === 'POST' && path === '/api/profile') {
       if (!user) return fail(401, 'Chưa đăng nhập.');
+      const profileSanity = checkProfileSanity(body, getSaveCatalog());
+      if (!profileSanity.ok) {
+        sanityLog('[profile-sanity]', JSON.stringify({ userId: user.id, problems: profileSanity.problems.slice(0, 20) }));
+        return { status: 422, json: { error: 'Hồ sơ có số liệu không hợp lệ.', code: 'PROFILE_INSANE', problems: profileSanity.problems.slice(0, 50) } };
+      }
       await ensureProfile(user);
       await store.patchProfileStats(user.id, {
         power: Number(body.power) || 0,
@@ -511,6 +548,13 @@ export function createApp(deps) {
       const last = await store.lastBroadcastAt(user.user);
       if (last && now() - last < BROADCAST_COOLDOWN_MS) return fail(429, 'Loa hệ thống đang hồi, thử lại sau.');
       const b = buildBroadcast(String(body.event || ''), body.data, user.user, now());
+      if (b.ok) {
+        // Ke hoach #543 viec 1.2: chi phat dieu co that (danh muc that + ban luu may cua nguoi gui).
+        const ev = String(body.event || '');
+        const save = (ev === 'ssr' || ev === 'enhance') ? await store.getSave(user.id) : null;
+        const v = verifyBroadcastData(ev, body.data, { catalog: getBroadcastCatalog(), save });
+        if (!v.ok) return { status: 400, json: { error: 'Sự kiện không hợp lệ.', code: 'BROADCAST_UNVERIFIED', reason: v.reason } };
+      }
       if (!b.ok) return fail(400, 'Sự kiện không hợp lệ.');
       const t = now();
       const base = { user: '📢 Hệ Thống', text: b.text, t, kind: 'sys', by: user.user, meta: { event: b.event } };
@@ -647,6 +691,8 @@ export function createApp(deps) {
         return (b.power || 0) - (a.power || 0);
       });
       return ok({
+        // Ke hoach #543 viec 1.4: so lieu do nguoi choi gui, may chu chua kiem.
+        verified: false,
         top: sorted.slice(0, 20).map(p => ({
           user: p.user,
           rank: p.rank,

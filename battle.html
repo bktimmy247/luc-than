@@ -13596,6 +13596,23 @@ function rollbackLegacyShieldGrant(target,amount,{minimum=0}={}){
   })();
   const QA_ULTI = QA_FLAGS.ulti;
   const QA_GOD = QA_FLAGS.god;
+  // Tran thu QA (qaGod/qaUlti) khong tinh thuong: hien nhan nho "QA" o goc de nguoi thu biet.
+  if (QA_FLAGS.god || QA_FLAGS.ulti) {
+    const mountQaBadge = () => {
+      try {
+        if (!document.body || document.getElementById('hvQaNoRewardBadge')) return;
+        const el = document.createElement('div');
+        el.id = 'hvQaNoRewardBadge';
+        el.textContent = 'QA';
+        el.title = 'Trận thử QA (qaGod/qaUlti): không tính thưởng và tiến trình.';
+        el.setAttribute('aria-label', el.title);
+        el.style.cssText = 'position:fixed;top:6px;left:50%;transform:translateX(-50%);z-index:2147483000;pointer-events:none;padding:2px 8px;border-radius:6px;background:rgba(200,30,30,.85);color:#fff;font:700 12px/16px system-ui,sans-serif;letter-spacing:1px;';
+        document.body.appendChild(el);
+      } catch (e) {}
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountQaBadge, { once: true });
+    else mountQaBadge();
+  }
   function qaIsBoss(unit) {
     if (!unit || unit.team !== TEAM_ENEMY) return false;
     const bid = state && state.bossPhase ? state.bossPhase.bossId : null;
@@ -17906,6 +17923,9 @@ window.addEventListener('pagehide',()=>__hvBattleAssets.dispose(),{once:true});
       resultAction: resultAction === "next" ? "next" : "confirm",
       win: state.result === TEAM_PLAYER,
       winner: state.result,
+      qa: (typeof QA_FLAGS === 'object' && QA_FLAGS && (QA_FLAGS.god || QA_FLAGS.ulti))
+        ? { god: !!QA_FLAGS.god, ulti: !!QA_FLAGS.ulti, boss: !!QA_FLAGS.boss }
+        : null,
       rewards: (state.resultSnapshot?.rewards||state.resultRewards||[]).map(item=>({...item})),
       resultSnapshot: state.resultSnapshot ? {victory:state.resultSnapshot.victory,winner:state.resultSnapshot.winner,round:state.resultSnapshot.round,actionCount:state.resultSnapshot.actionCount,grade:state.resultSnapshot.grade,playerAlive:state.resultSnapshot.playerAlive,enemyAlive:state.resultSnapshot.enemyAlive,rewards:state.resultSnapshot.rewards.map(x=>({...x})),player:state.resultSnapshot.player.map(x=>({...x})),enemy:state.resultSnapshot.enemy.map(x=>({...x})),progression:{...state.resultSnapshot.progression},capturedAt:state.resultSnapshot.capturedAt} : null,
       round: state.round,
